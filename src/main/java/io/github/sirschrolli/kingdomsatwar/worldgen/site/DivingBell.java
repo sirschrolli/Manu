@@ -33,8 +33,8 @@ final class DivingBell {
     static final int RIM = 3;
     static final int FLOOR = 4;
     /** Die Außenradien der Glocke von RIM an aufwärts; darüber schließt ein Deckel (Radius {@link #CAP_R}). */
-    static final double[] RADIUS = {5.0, 4.6, 4.6, 4.5, 4.4, 4.1, 3.6, 2.9, 2.0};
-    static final double CAP_R = 1.5;
+    static final double[] RADIUS = {5.0, 4.6, 4.6, 4.6, 4.6, 4.5, 4.3, 3.9, 3.2};
+    static final double CAP_R = 2.3;
     static final int CAP = RIM + RADIUS.length;
     static final BlockPos CHEST = new BlockPos(-3, FLOOR + 1, 0);
 

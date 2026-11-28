@@ -29,7 +29,7 @@ final class DriftRaft {
     static void register() {
         Wonders.add(new Wonders.Wonder(SiteKind.DRIFT_RAFT, "treibgutfloss", "Drift Raft", "Treibgutfloß", 3, Wonders.Ground.WATER, false,
                 DriftRaft::plan, DriftRaft::build, origin -> piece(origin, Rotation.NONE, 0x8A61L),
-                new double[][] {Wonders.view(-11, 6, 10, 0, 0, 0), Wonders.view(7, 3, -9, 0, 1, 0), Wonders.view(3, 1.6, 4.5, -1, 0.5, -3),
+                new double[][] {Wonders.view(-11, 6, 10, 0, 0, 0), Wonders.view(7, 3, -9, 0, 1, 0), Wonders.view(4.5, 1.8, -0.5, -2, 0.5, -3),
                         Wonders.view(4, -6, 7, 0, -1, 0), Wonders.view(0.5, 8, -13, 0, 1, 1)}));
     }
 
