@@ -43,7 +43,7 @@ final class DivingBell {
     static void register() {
         Wonders.add(new Wonders.Wonder(SiteKind.DIVING_BELL, "taucherglocke", "Diving Bell", "Taucherglocke", 3, Wonders.Ground.SEABED, false,
                 DivingBell::plan, DivingBell::build, origin -> piece(origin, Rotation.NONE, 0x8A31L),
-                new double[][] {Wonders.view(-13, 7, 11, 0, 7, 0), Wonders.view(2.3, FLOOR + 2.6, 2.3, -2, FLOOR + 1.5, -1),
+                new double[][] {Wonders.view(-10, 6, 8, 0, 7, 0), Wonders.view(2.3, FLOOR + 2.6, 2.3, -2, FLOOR + 1.5, -1),
                         Wonders.view(2.5, 1.2, -4.5, 0, 4, 0), Wonders.view(8, CAP + 3, 9, 0, CAP - 3, 0), Wonders.view(8, 3, 8, 0, 1, 0)}));
     }
 
@@ -68,7 +68,7 @@ final class DivingBell {
         }
 
         void build() {
-            Kit.clearSea(this.b, 11, 0, CAP + 12);
+            Kit.clearSea(this.b, 13, 0, CAP + 12);
             this.pad();
             this.shell();
             this.legs();

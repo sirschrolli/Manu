@@ -78,6 +78,8 @@ public final class Wonders {
         AbyssRealm.register();
         // das Urmeer
         UrmeerRealm.register();
+        // das Feenreich
+        FaeRealm.register();
     }
 
     private Wonders() {}

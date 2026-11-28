@@ -36,7 +36,7 @@ final class TidePillars {
     static void register() {
         Wonders.add(new Wonders.Wonder(SiteKind.TIDE_PILLARS, "gezeitensaeulen", "Tide Pillars", "Gezeitensäulen", 3, Wonders.Ground.SEABED, false,
                 TidePillars::plan, TidePillars::build, origin -> piece(origin, Rotation.NONE, 0x8A51L),
-                new double[][] {Wonders.view(-17, 9, 17, 0, 6, 0), Wonders.view(0.5, 3.2, 6.5, 0, 1.5, 0), Wonders.view(15, 4, -7, 0, 8, 0),
+                new double[][] {Wonders.view(-12, 7, 11, 0, 6, 0), Wonders.view(0.5, 3.2, 6.5, 0, 1.5, 0), Wonders.view(15, 4, -7, 0, 8, 0),
                         Wonders.view(-7, 2.5, -13, 0, 5, 0), Wonders.view(11, 15, 12, 0, 10, 0)}));
     }
 

@@ -443,6 +443,13 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.TORN_BRIDGE)).add(io.github.sirschrolli.kingdomsatwar.abyss.AbyssBiomes.FRACTURED_LANDS).add(io.github.sirschrolli.kingdomsatwar.abyss.AbyssBiomes.EMBER_FALLS).add(io.github.sirschrolli.kingdomsatwar.abyss.AbyssBiomes.STAR_WRECK).add(io.github.sirschrolli.kingdomsatwar.abyss.AbyssBiomes.SHADOW_CHASM)
                 .add(io.github.sirschrolli.kingdomsatwar.abyss.AbyssBiomes.THE_SEAM);
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.FLOATING_GARDEN)).add(io.github.sirschrolli.kingdomsatwar.abyss.AbyssBiomes.FRACTURED_LANDS).add(io.github.sirschrolli.kingdomsatwar.abyss.AbyssBiomes.STAR_WRECK).add(io.github.sirschrolli.kingdomsatwar.abyss.AbyssBiomes.SHADOW_CHASM);
+        // das Feenreich: jedes Bauwerk in seiner Landschaft
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.MUSHROOM_TEA_HOUSE)).add(io.github.sirschrolli.kingdomsatwar.fae.FaeBiomes.MUSHROOM_GROVE);
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.LAKE_PAVILION)).add(io.github.sirschrolli.kingdomsatwar.fae.FaeBiomes.MOONLIT_LAKES);
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.GINGERBREAD_HOUSE)).add(io.github.sirschrolli.kingdomsatwar.fae.FaeBiomes.GLIMMERWOOD);
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.FAE_MARKET)).add(io.github.sirschrolli.kingdomsatwar.fae.FaeBiomes.FAE_MEADOWS);
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.PUMPKIN_CARRIAGE)).add(io.github.sirschrolli.kingdomsatwar.fae.FaeBiomes.FAE_MEADOWS);
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.THORN_CASTLE)).add(io.github.sirschrolli.kingdomsatwar.fae.FaeBiomes.THORNWILD);
         // das Urmeer: Wracks und Glocken im tiefen Wasser, Säulen auf den Riffen, Floß und Insel auf offener See
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.GALLEON)).add(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.DEEP).add(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.KELP_FOREST).add(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.PEARL_GROUNDS);
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.FISHER_ISLE)).add(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.DEEP).add(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.PEARL_GROUNDS).add(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.CORAL_GARDEN);

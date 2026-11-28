@@ -187,6 +187,25 @@ final class WonderGameTests {
         DWELLERS.put(SiteKind.TIDE_PILLARS, List.of(new Dweller(() -> ModEntities.MERMAID.get(), 1), new Dweller(() -> ModEntities.TRITON.get(), 1)));
         MARKS.put(SiteKind.DRIFT_RAFT, List.of(new Mark(() -> Blocks.SPRUCE_LOG, 20), new Mark(() -> Blocks.CAMPFIRE, 1)));
         DWELLERS.put(SiteKind.DRIFT_RAFT, List.of(new Dweller(() -> ModEntities.SHARK.get(), 2)));
+        MARKS.put(SiteKind.MUSHROOM_TEA_HOUSE, List.of(new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.ROSE_MUSHROOM_CAP.get(), 150),
+                new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.FAE_MUSHROOM_STEM.get(), 60), new Mark(() -> Blocks.CAKE, 2)));
+        DWELLERS.put(SiteKind.MUSHROOM_TEA_HOUSE, List.of(new Dweller(() -> ModEntities.MUSHROOMLING.get(), 2)));
+        MARKS.put(SiteKind.LAKE_PAVILION, List.of(new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.ROSE_GLIMMER_LEAVES.get(), 40),
+                new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.CHISELED_MOONSTONE.get(), 8),
+                new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.MOON_LILY.get(), 2)));
+        DWELLERS.put(SiteKind.LAKE_PAVILION, List.of(new Dweller(() -> ModEntities.FAIRY.get(), 2)));
+        MARKS.put(SiteKind.GINGERBREAD_HOUSE, List.of(new Mark(() -> Blocks.TERRACOTTA, 60), new Mark(() -> Blocks.IRON_BARS, 10),
+                new Mark(() -> Blocks.CONCRETE.pick(net.minecraft.world.item.DyeColor.RED), 6)));
+        DWELLERS.put(SiteKind.GINGERBREAD_HOUSE, List.of(new Dweller(() -> ModEntities.WITCH.get(), 1)));
+        MARKS.put(SiteKind.FAE_MARKET, List.of(new Mark(() -> Blocks.BREWING_STAND, 1), new Mark(() -> Blocks.JUKEBOX, 1), new Mark(() -> Blocks.CAKE, 2),
+                new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.CHISELED_MOONSTONE.get(), 4)));
+        DWELLERS.put(SiteKind.FAE_MARKET, List.of(new Dweller(() -> ModEntities.FAIRY.get(), 3)));
+        MARKS.put(SiteKind.PUMPKIN_CARRIAGE, List.of(new Mark(() -> Blocks.PUMPKIN, 80), new Mark(() -> Blocks.ATTACHED_PUMPKIN_STEM, 4),
+                new Mark(() -> Blocks.GLAZED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.YELLOW), 4)));
+        DWELLERS.put(SiteKind.PUMPKIN_CARRIAGE, List.of(new Dweller(() -> ModEntities.HARE.get(), 2), new Dweller(() -> ModEntities.FAIRY.get(), 1)));
+        MARKS.put(SiteKind.THORN_CASTLE, List.of(new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.THORN_HEDGE.get(), 40),
+                new Mark(() -> Blocks.DEEPSLATE_TILES, 60), new Mark(() -> Blocks.DEEPSLATE_TILE_STAIRS, 100)));
+        DWELLERS.put(SiteKind.THORN_CASTLE, List.of(new Dweller(() -> ModEntities.THORN_WIGHT.get(), 3)));
         for (Wonders.Wonder wonder : Wonders.all()) {
             TESTS.add(ModGameTests.TEST_FUNCTIONS.register("wonder_" + wonder.kind().id(), () -> helper -> test(helper, wonder)));
         }

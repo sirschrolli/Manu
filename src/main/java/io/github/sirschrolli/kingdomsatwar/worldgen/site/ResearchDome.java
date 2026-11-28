@@ -35,7 +35,7 @@ final class ResearchDome {
     static void register() {
         Wonders.add(new Wonders.Wonder(SiteKind.RESEARCH_DOME, "forscherkuppel", "Research Dome", "Forscherkuppel", 3, Wonders.Ground.SEABED, false,
                 ResearchDome::plan, ResearchDome::build, origin -> piece(origin, Rotation.NONE, 0x8A41L),
-                new double[][] {Wonders.view(-16, 10, 15, 0, 3, 0), Wonders.view(3.5, 2.6, 5.5, -3, 1.5, -3), Wonders.view(-3, 2.6, -3, 5, 1.5, 1),
+                new double[][] {Wonders.view(-11, 8, 10, 0, 3, 0), Wonders.view(3.5, 2.6, 5.5, -3, 1.5, -3), Wonders.view(-3, 2.6, -3, 5, 1.5, 1),
                         Wonders.view(3, 3, 17, 0, 2, 10), Wonders.view(9, 16, -11, 0, 4, 0)}));
     }
 

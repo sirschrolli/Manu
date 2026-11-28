@@ -196,7 +196,19 @@ public enum SiteKind implements StringRepresentable {
     /** Gezeitensäulen: ein Kreis mächtiger Säulen auf einem Riff, die aus dem Wasser ragen, mit dem Altar des Meervolks. */
     TIDE_PILLARS(World.URMEER),
     /** Treibgutfloß: das Floß eines Schiffbrüchigen mit Segel, Zelt und Feuerstelle; ringsum Treibgut und Haie. */
-    DRIFT_RAFT(World.URMEER);
+    DRIFT_RAFT(World.URMEER),
+    /** Pilzteestube: ein riesiger Pilz im Pilzhain, in dessen Stiel Pilzlinge eine Teestube mit Terrasse führen. */
+    MUSHROOM_TEA_HOUSE(World.FAE),
+    /** Seepavillon: ein offener Pavillon aus Mondstein mit einem Dach aus Glimmerlaub auf einer Insel im Mondsee. */
+    LAKE_PAVILION(World.FAE),
+    /** Lebkuchenhaus: das Haus der Hexe aus Lebkuchen, Zuckerguss und Zuckerstangen mitten im Glimmerwald. */
+    GINGERBREAD_HOUSE(World.FAE),
+    /** Feenmarkt: eine Marktgasse mit Brunnen, fünf Ständen unter gestreiften Markisen und einer kleinen Bühne. */
+    FAE_MARKET(World.FAE),
+    /** Kürbiskutsche: eine Kutsche aus einem Riesenkürbis am Feldweg, nach Mitternacht liegengeblieben. */
+    PUMPKIN_CARRIAGE(World.FAE),
+    /** Dornenschloss: ein verwunschenes Schloss in der Dornenwildnis; im Thronsaal sitzt die Dornenkönigin. */
+    THORN_CASTLE(World.FAE);
 
     public static final Codec<SiteKind> CODEC = StringRepresentable.fromEnum(SiteKind::values);
 

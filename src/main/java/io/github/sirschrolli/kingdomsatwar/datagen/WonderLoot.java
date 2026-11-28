@@ -7,6 +7,7 @@ import static io.github.sirschrolli.kingdomsatwar.datagen.ModChestLootProvider.p
 
 import io.github.sirschrolli.kingdomsatwar.loot.ModLootTables;
 import io.github.sirschrolli.kingdomsatwar.registry.Cuisine;
+import io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
 import io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks;
 import net.minecraft.core.Holder;
@@ -51,6 +52,7 @@ final class WonderLoot {
         loot.voidRealm();
         loot.abyss();
         loot.urmeer();
+        loot.fae();
     }
 
     private void accept(String name, LootTable.Builder table) {
@@ -561,5 +563,65 @@ final class WonderLoot {
         this.accept("drift_raft_crate", LootTable.lootTable()
                 .withPool(pool(2, 5, item(Cuisine.HARDTACK.get(), 4, 1, 3), item(Items.STRING, 3, 1, 3), item(Items.COAL, 2, 1, 3), item(Items.GOLD_NUGGET, 3, 2, 5),
                         item(Items.GUNPOWDER, 2, 1, 2), item(Items.LEATHER, 2, 1, 2), item(Cuisine.RUM.get(), 2, 1, 1), item(Items.SUGAR, 2, 1, 3))));
+    }
+    private void fae() {
+        // Pilzteestube: die Truhe der Wirte und die Speisekammer
+        this.accept("mushroom_tea_house", coins(LootTable.lootTable().withPool(crystals(5, 6)), 2, 7, 0, 2, 0.05f)
+                .withPool(pool(3, 6, item(Cuisine.FAE_TEA.get(), 5, 1, 3), item(Cuisine.GLIMMER_CUPCAKE.get(), 4, 1, 3), item(Cuisine.FAE_PANCAKES.get(), 3, 1, 2),
+                        item(Items.CAKE, 1, 1, 1), item(Items.COOKIE, 4, 2, 6), item(Items.SUGAR, 3, 1, 4), item(Items.HONEY_BOTTLE, 2, 1, 2),
+                        item(FaeBlocks.LANTERN_MUSHROOM.get(), 3, 1, 4), item(FaeBlocks.FAE_DUST.get(), 2, 1, 2)))
+                .withPool(this.book(0.25f)));
+        this.accept("mushroom_tea_house_pantry", LootTable.lootTable()
+                .withPool(pool(3, 6, item(Cuisine.FAE_BERRIES.get(), 4, 2, 5), item(Items.SUGAR, 4, 2, 5), item(Items.EGG, 3, 1, 3), item(Items.WHEAT, 3, 2, 5),
+                        item(Items.HONEY_BOTTLE, 2, 1, 2), item(Items.BROWN_MUSHROOM, 3, 1, 4), item(Items.RED_MUSHROOM, 3, 1, 4), item(Cuisine.FLOUR.get(), 3, 1, 4))));
+        // Seepavillon: die Truhe der Feen
+        this.accept("lake_pavilion", coins(LootTable.lootTable().withPool(crystals(6, 8)), 2, 8, 0, 3, 0.1f)
+                .withPool(pool(3, 6, item(FaeBlocks.MOON_LILY_ITEM.get(), 4, 1, 3), item(FaeBlocks.MOONSTONE.get(), 3, 1, 3), item(FaeBlocks.FAE_DUST.get(), 4, 1, 4),
+                        item(Cuisine.FAE_TEA.get(), 3, 1, 2), item(Items.AMETHYST_SHARD, 3, 1, 4), item(Items.GLOW_INK_SAC, 2, 1, 3), item(Items.NAME_TAG, 1, 1, 1),
+                        item(Items.BOOK, 2, 1, 2)))
+                .withPool(this.book(0.4f)));
+        // Lebkuchenhaus: die Truhe im Käfig und die Vorräte der Hexe
+        this.accept("gingerbread_house", coins(LootTable.lootTable().withPool(crystals(6, 6)), 3, 9, 1, 3, 0.15f)
+                .withPool(pool(3, 6, item(Cuisine.GINGERBREAD.get(), 6, 2, 6), item(Items.COOKIE, 4, 3, 8), item(Items.SUGAR, 3, 2, 5), item(Cuisine.STAR_CANDY.get(), 3, 1, 3),
+                        item(Cuisine.GLIMMER_CUPCAKE.get(), 3, 1, 2), item(Items.CAKE, 1, 1, 1), item(Items.GOLDEN_APPLE, 1, 1, 1), item(Items.EMERALD, 2, 1, 2)))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(potion(Potions.HEALING, 2)).add(potion(Potions.SWIFTNESS, 2)).add(potion(Potions.INVISIBILITY, 1)).add(potion(Potions.LEAPING, 1))
+                        .add(EmptyLootItem.emptyItem().setWeight(2)))
+                .withPool(this.book(0.35f)));
+        this.accept("gingerbread_house_pantry", LootTable.lootTable()
+                .withPool(pool(3, 6, item(Items.SUGAR, 5, 2, 6), item(Items.EGG, 3, 1, 3), item(Items.WHEAT, 3, 2, 5), item(Items.COCOA_BEANS, 3, 1, 4),
+                        item(Items.HONEY_BOTTLE, 2, 1, 2), item(Cuisine.FLOUR.get(), 4, 2, 5), item(Cuisine.GINGERBREAD.get(), 3, 1, 3))));
+        // Feenmarkt: die Kasse am Edelsteinstand und die Ware der Händler
+        this.accept("fae_market", coins(LootTable.lootTable().withPool(crystals(6, 8)), 4, 12, 1, 4, 0.2f)
+                .withPool(pool(3, 6, item(FaeBlocks.MOONSTONE.get(), 4, 1, 4), item(Items.AMETHYST_SHARD, 4, 2, 6), item(Items.EMERALD, 3, 1, 3),
+                        item(FaeBlocks.FAE_DUST.get(), 4, 2, 5), item(Items.GOLD_INGOT, 2, 1, 2), item(Items.DIAMOND, 1, 1, 1), item(Cuisine.FAE_TEA.get(), 2, 1, 2)))
+                .withPool(this.book(0.4f)));
+        this.accept("fae_market_goods", LootTable.lootTable()
+                .withPool(pool(3, 6, item(Items.BREAD, 4, 1, 4), item(Cuisine.FAE_PANCAKES.get(), 3, 1, 2), item(Cuisine.GLIMMER_CUPCAKE.get(), 3, 1, 3),
+                        item(Items.CAKE, 1, 1, 1), item(Items.MELON_SLICE, 4, 2, 6), item(Items.PUMPKIN_PIE, 3, 1, 2), item(Cuisine.FAE_BERRIES.get(), 4, 2, 5),
+                        item(Items.SUGAR, 3, 1, 4), item(Items.COOKIE, 3, 2, 5))));
+        // Kürbiskutsche: die Truhe der Reisenden und ihr Koffer
+        this.accept("pumpkin_carriage", coins(LootTable.lootTable().withPool(crystals(6, 6)), 3, 10, 1, 3, 0.2f)
+                .withPool(pool(3, 6, item(Items.PUMPKIN_PIE, 5, 1, 3), item(Items.PUMPKIN_SEEDS, 4, 2, 5), item(Items.GOLDEN_CARROT, 3, 1, 3),
+                        item(Items.GOLD_NUGGET, 4, 3, 8), item(Items.GLASS_BOTTLE, 2, 1, 2), item(FaeBlocks.FAE_DUST.get(), 3, 1, 3), item(Items.CLOCK, 2, 1, 1),
+                        item(Items.CAKE, 1, 1, 1)))
+                .withPool(worn(Items.GOLDEN_BOOTS, 0.25f))
+                .withPool(this.book(0.3f)));
+        this.accept("pumpkin_carriage_trunk", LootTable.lootTable()
+                .withPool(pool(2, 5, item(Items.LEATHER, 3, 1, 3), item(Items.STRING, 3, 1, 4), item(Items.BREAD, 4, 1, 3), item(Items.APPLE, 3, 1, 3),
+                        item(Items.PAPER, 2, 1, 3), item(Items.FEATHER, 2, 1, 3), item(Cuisine.FAE_BERRIES.get(), 3, 1, 4))));
+        // Dornenschloss: die Truhe in den Kammern, der Keller und der Schatz der Dornenkönigin
+        this.accept("thorn_castle", coins(LootTable.lootTable().withPool(crystals(8, 8)), 4, 12, 1, 4, 0.25f)
+                .withPool(pool(3, 6, item(Items.GOLD_INGOT, 4, 1, 4), item(Items.EMERALD, 3, 1, 3), item(FaeBlocks.MOONSTONE.get(), 3, 1, 3),
+                        item(Items.AMETHYST_SHARD, 3, 2, 5), item(Items.BOOK, 3, 1, 3), item(Items.CANDLE, 3, 1, 3), item(Items.NAME_TAG, 1, 1, 1),
+                        item(Items.GOLDEN_APPLE, 1, 1, 1)))
+                .withPool(this.book(0.5f)));
+        this.accept("thorn_castle_cellar", LootTable.lootTable()
+                .withPool(pool(2, 5, item(Items.BREAD, 4, 1, 3), item(Cuisine.FAE_BERRIES.get(), 3, 2, 5), item(Items.GLASS_BOTTLE, 2, 1, 3), item(Items.COAL, 3, 1, 4),
+                        item(Items.STRING, 2, 1, 3), item(Items.BONE, 2, 1, 3), item(Cuisine.FAE_TEA.get(), 2, 1, 1))));
+        this.accept("thorn_castle_treasury", coins(LootTable.lootTable().withPool(crystals(14, 12)), 6, 16, 3, 7, 0.45f)
+                .withPool(pool(3, 5, item(Items.DIAMOND, 2, 1, 2), item(Items.GOLD_INGOT, 5, 2, 6), item(Items.EMERALD, 4, 2, 4), item(FaeBlocks.MOONSTONE.get(), 4, 2, 5),
+                        item(Items.GOLDEN_APPLE, 2, 1, 1), item(Items.TOTEM_OF_UNDYING, 1, 1, 1)))
+                .withPool(this.book(0.7f)));
     }
 }
