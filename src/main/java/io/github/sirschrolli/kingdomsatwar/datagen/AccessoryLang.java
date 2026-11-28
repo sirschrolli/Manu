@@ -83,30 +83,30 @@ final class AccessoryLang {
         // --- Wirkungen ---
         stat(text, "attack_damage", "%s Attack Damage", "%s Angriffsschaden");
         stat(text, "attack_speed", "%s%% Attack Speed", "%s %% Angriffstempo");
-        stat(text, "attack_knockback", "%s Attack Knockback", "%s Rückstoß beim Schlag");
-        stat(text, "lifesteal", "%s%% of melee damage healed", "%s %% des Nahkampfschadens heilen");
+        stat(text, "attack_knockback", "%s Knockback", "%s Schlagrückstoß");
+        stat(text, "lifesteal", "%s%% Life Steal", "%s %% Lebensraub");
         stat(text, "max_health", "%s Hearts", "%s Herzen");
-        stat(text, "regeneration", "Heals 1 heart every 8 seconds", "Heilt 1 Herz alle 8 Sekunden");
+        stat(text, "regeneration", "Heals 1 heart every 8 s", "Heilt 1 Herz je 8 s");
         stat(text, "armor", "%s Armor", "%s Rüstung");
         stat(text, "armor_toughness", "%s Armor Toughness", "%s Rüstungshärte");
         stat(text, "knockback_resistance", "%s%% Knockback Resistance", "%s %% Standfestigkeit");
-        stat(text, "thorns", "Reflects %s%% of melee damage", "Wirft %s %% des Nahkampfschadens zurück");
+        stat(text, "thorns", "%s%% Thorns Damage", "%s %% Dornenschaden");
         stat(text, "fire_damage", "%s%% Fire Damage", "%s %% Feuerschaden");
         stat(text, "burning_time", "%s%% Burning Time", "%s %% Brenndauer");
         stat(text, "movement_speed", "%s%% Movement Speed", "%s %% Lauftempo");
         stat(text, "jump_strength", "%s%% Jump Strength", "%s %% Sprungkraft");
-        stat(text, "step_height", "Steps up full blocks", "Steigt ganze Blöcke hinauf");
-        stat(text, "safe_fall", "%s blocks of safe falling", "%s Blöcke Fall ohne Schaden");
+        stat(text, "step_height", "Steps up full blocks", "Steigt Blöcke hinauf");
+        stat(text, "safe_fall", "%s Blocks Safe Fall", "%s Blöcke Fallhöhe");
         stat(text, "fall_damage", "%s%% Fall Damage", "%s %% Fallschaden");
         stat(text, "block_break_speed", "%s%% Mining Speed", "%s %% Abbautempo");
-        stat(text, "block_reach", "%s Block Reach", "%s Reichweite für Blöcke");
-        stat(text, "entity_reach", "%s Entity Reach", "%s Reichweite für Wesen");
+        stat(text, "block_reach", "%s Block Reach", "%s Blockreichweite");
+        stat(text, "entity_reach", "%s Attack Reach", "%s Kampfreichweite");
         stat(text, "luck", "%s Luck", "%s Glück");
-        stat(text, "oxygen", "%s%% Breath Underwater", "%s %% Atemluft unter Wasser");
+        stat(text, "oxygen", "%s%% Breath", "%s %% Atemluft");
         stat(text, "swim_speed", "%s%% Swim Speed", "%s %% Schwimmtempo");
-        stat(text, "submerged_mining", "Full mining speed underwater", "Volles Abbautempo unter Wasser");
+        stat(text, "submerged_mining", "Mines fast underwater", "Baut unter Wasser schnell ab");
         stat(text, "night_vision", "Night Vision", "Nachtsicht");
-        stat(text, "magnet", "Pulls in items (%s blocks)", "Zieht Gegenstände heran (%s Blöcke)");
+        stat(text, "magnet", "Item magnet (%s blocks)", "Magnet (%s Blöcke)");
 
         // --- Fenster, Tasten, Rucksack ---
         text.add("gui.kingdomsatwar.accessories.title", "Accessories", "Zubehör");
