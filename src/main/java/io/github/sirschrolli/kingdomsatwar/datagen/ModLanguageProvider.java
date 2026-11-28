@@ -40,6 +40,7 @@ public class ModLanguageProvider extends LanguageProvider {
         BeastLang.register(this::text);
         CuisineLang.register(this::text);
         MineralLang.register(this::text);
+        PotionLang.register(this::text);
         RelicLang.register(this::text);
         SkyLang.register(this::text);
         VeterancyLang.register(this::text);

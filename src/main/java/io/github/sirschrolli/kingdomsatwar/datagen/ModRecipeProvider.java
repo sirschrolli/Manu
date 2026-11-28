@@ -43,6 +43,7 @@ public class ModRecipeProvider extends RecipeProvider {
     @Override
     protected void buildRecipes() {
         this.minerals();
+        new ModBrewing(this.output).buildRecipes();   // seit 2.0: die eigenen Tränke
         buildingRecipes();
         decorRecipes();
         resourceRecipes();
