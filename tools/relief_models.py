@@ -44,9 +44,8 @@ ITEMS: dict[str, tuple[str, float, float]] = {
     "immortal_apple": ("minecraft:item/generated", 3.5, 0.75),
     # Fischbeutel (0.81): prall gefüllt
     "fish_bag": ("minecraft:item/generated", 3.0, 0.75),
-    # der Rucksack (2.0): prall wie der Fischbeutel, die Erweiterung (eine Bügeltasche) etwas flacher
-    "backpack": ("minecraft:item/generated", 3.0, 0.75),
-    "large_backpack": ("minecraft:item/generated", 3.0, 0.75),
+    # die Rucksack-Erweiterung (2.0): eine pralle Bügeltasche (die Rucksäcke selbst haben echte 3D-Modelle,
+    # siehe tools/backpack_models.py)
     "backpack_upgrade": ("minecraft:item/generated", 2.5, 0.75),
     # der Sternenbogen (0.99): ruhend und drei Stufen gespannt, gehalten wie der Bogen von Minecraft
     "star_bow": ("minecraft:item/bow", 0.75, 0.5),
@@ -131,9 +130,13 @@ DISPLAY["fish_bag"] = dict(held((75, 0, 0), (0, 2.5, 0.5), 0.5), **{
     "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.13, 2.4, 1.13], "scale": [0.54, 0.54, 0.54]},
     "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [1.13, 2.4, 1.13], "scale": [0.54, 0.54, 0.54]},
 })
-# Die Rucksäcke und die Bügeltasche halten sich wie der Fischbeutel.
-for _bag in ("backpack", "large_backpack", "backpack_upgrade"):
-    DISPLAY[_bag] = DISPLAY["fish_bag"]
+# Die Bügeltasche: in fremder Hand wie der Fischbeutel (aufrecht, die Vorderseite nach vorn); aus eigener Sicht kleiner,
+# weiter weg und etwas zur Seite gedreht.
+for _bag in ("backpack_upgrade",):
+    DISPLAY[_bag] = dict(held((75, 0, 0), (0, 2.5, 0.5), 0.5), **{
+        "firstperson_righthand": {"rotation": [0, -70, 16], "translation": [1.6, 2.0, -1.4], "scale": [0.44, 0.44, 0.44]},
+        "firstperson_lefthand": {"rotation": [0, 70, -16], "translation": [1.6, 2.0, -1.4], "scale": [0.44, 0.44, 0.44]},
+    })
 
 
 for _names in GROUPS.values():

@@ -331,6 +331,8 @@ final class Showcase {
                         HoldShowcase.hold(steps);
                     } else if (scene.equals("rucksack")) {
                         BackpackShowcase.backpack(steps);
+                    } else if (scene.equals("rucksack3d")) {
+                        BackpackShowcase.models(steps);
                     } else if (scene.equals("kaw_reise")) {
                         KawShowcase.tour(steps);
                     } else if (scene.equals("angeln_090")) {

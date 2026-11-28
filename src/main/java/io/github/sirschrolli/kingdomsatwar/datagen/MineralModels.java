@@ -29,9 +29,10 @@ final class MineralModels {
                 Minerals.RAW_SEA_SILVER, Minerals.SEA_SILVER_INGOT, Minerals.RAW_CHAOS_IRON, Minerals.CHAOS_IRON_INGOT)) {
             ModModelProvider.flat(items, item.get());
         }
-        // der Rucksack: in der Hand, am Boden und im Rahmen plastisch (siehe tools/relief_models.py)
-        for (var item : java.util.List.of(Backpacks.REINFORCED_LEATHER.get(), Backpacks.BACKPACK.get(), Backpacks.LARGE_BACKPACK.get(),
-                Backpacks.BACKPACK_UPGRADE.get())) {
+        // der Rucksack: die Rucksäcke als echte 3D-Modelle (tools/backpack_models.py), Leder und Erweiterung plastisch
+        ModModelProvider.model3d(items, Backpacks.BACKPACK.get(), "backpack_3d");
+        ModModelProvider.model3d(items, Backpacks.LARGE_BACKPACK.get(), "large_backpack_3d");
+        for (var item : java.util.List.of(Backpacks.REINFORCED_LEATHER.get(), Backpacks.BACKPACK_UPGRADE.get())) {
             ModModelProvider.flat(items, item);
         }
     }

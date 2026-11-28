@@ -73,7 +73,8 @@ final class BackpackShowcase {
         return stack;
     }
 
-    static void backpack(Deque<Step> steps) {
+    /** Die Werkstatt, der Spieler davor, Rucksäcke und Zutaten in der Schnellleiste. */
+    private static void setup(Deque<Step> steps) {
         steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = false));
         for (String command : new String[] {"gamerule advance_time false", "time set 6000", "weather clear", "gamerule spawn_mobs false",
                 "kill @e[type=!minecraft:player]", "clear", "effect clear @s", "gamemode survival"}) {
@@ -116,12 +117,91 @@ final class BackpackShowcase {
         steps.add(Step.hud(true));
         steps.add(Step.waitTicks(40));
         steps.add(Step.waitForChunks(400));
+    }
+
+    /** Eigene Sicht, F5 von vorn und von hinten – für den Gegenstand in der Hand. */
+    private static void handShots(Deque<Step> steps, String name) {
+        steps.add(Step.once(minecraft -> minecraft.options.setCameraType(CameraType.FIRST_PERSON)));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.screenshot(name + "_1ich"));
+        steps.add(Step.hud(false));
+        steps.add(Step.once(minecraft -> minecraft.options.setCameraType(CameraType.THIRD_PERSON_FRONT)));
+        steps.add(Step.waitTicks(4));
+        steps.add(Step.screenshot(name + "_2vorn"));
+        steps.add(Step.once(minecraft -> minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK)));
+        steps.add(Step.waitTicks(4));
+        steps.add(Step.screenshot(name + "_3hinten"));
+        steps.add(Step.hud(true));
+        steps.add(Step.once(minecraft -> minecraft.options.setCameraType(CameraType.FIRST_PERSON)));
+        steps.add(Step.waitTicks(4));
+    }
+
+    /**
+     * Die 3D-Modelle ({@code rucksack3d}): je Rucksack in der Hand (eigene Sicht, F5 vorn und hinten), dann am Boden und im
+     * Rahmen. Mit {@code -Dkingdomsatwar.variants=t1,t2} statt des fertigen Modells die Haltungen zur Wahl (Modelle
+     * {@code item/<name>_3d_t1 …}, die {@code tools/backpack_models.py --variants} schreibt).
+     */
+    static void models(Deque<Step> steps) {
+        setup(steps);
+        String wanted = System.getProperty("kingdomsatwar.variants", "");
+        for (String variant : wanted.isBlank() ? new String[] {""} : wanted.split(",")) {
+            for (int i = 0; i < 2; i++) {
+                Item item = i == 0 ? Backpacks.BACKPACK.get() : Backpacks.LARGE_BACKPACK.get();
+                String base = i == 0 ? "backpack" : "large_backpack";
+                steps.add(Step.server(any -> {
+                    ItemStack stack = new ItemStack(item);
+                    if (!variant.isBlank()) {
+                        stack.set(net.minecraft.core.component.DataComponents.ITEM_MODEL,
+                                io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id(base + "_" + variant));
+                    }
+                    player(any).setItemInHand(InteractionHand.MAIN_HAND, stack);
+                }));
+                handShots(steps, base + "_" + (variant.isBlank() ? "3d" : variant));
+            }
+        }
+        // am Boden (zwei Rucksäcke vor dem Spieler) und im Rahmen an der Wand
+        steps.add(Step.server(any -> {
+            ServerPlayer player = player(any);
+            ServerLevel level = player.level();
+            BlockPos top = origin(level);
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            for (int i = 0; i < 2; i++) {
+                var drop = new net.minecraft.world.entity.item.ItemEntity(level, top.getX() + 0.0 + i * 1.1, top.getY() + 0.05, top.getZ() - 0.6,
+                        new ItemStack(i == 0 ? Backpacks.BACKPACK.get() : Backpacks.LARGE_BACKPACK.get()));
+                drop.setDeltaMovement(0, 0, 0);
+                drop.setNeverPickUp();
+                drop.setUnlimitedLifetime();
+                level.addFreshEntity(drop);
+            }
+            for (int i = 0; i < 2; i++) {
+                var frame = new net.minecraft.world.entity.decoration.ItemFrame(level, top.offset(-1 + i * 2, 2, -4), net.minecraft.core.Direction.SOUTH);
+                frame.setItem(new ItemStack(i == 0 ? Backpacks.BACKPACK.get() : Backpacks.LARGE_BACKPACK.get()));
+                level.addFreshEntity(frame);
+            }
+            player.teleportTo(level, top.getX() + 0.5, top.getY(), top.getZ() + 1.8, Set.of(), 180.0f, 38.0f, true);
+        }));
+        steps.add(Step.hud(false));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.screenshot("rucksack3d_boden"));
+        steps.add(Step.server(any -> {
+            ServerPlayer player = player(any);
+            BlockPos top = origin(player.level());
+            player.teleportTo(player.level(), top.getX() + 0.5, top.getY(), top.getZ() - 0.5, Set.of(), 180.0f, 8.0f, true);
+        }));
+        steps.add(Step.waitTicks(10));
+        steps.add(Step.screenshot("rucksack3d_rahmen"));
+        steps.add(Step.hud(true));
+    }
+
+    static void backpack(Deque<Step> steps) {
+        setup(steps);
 
         // --- in der Hand: der Rucksack und der große Rucksack, eigene Sicht und F5 ---
         for (int slot = 0; slot < 2; slot++) {
             String name = slot == 0 ? "rucksack" : "grosser_rucksack";
             int selected = slot;
-            steps.add(Step.server(any -> player(any).getInventory().setSelectedSlot(selected)));
+            // der gewählte Platz gehört dem Spiel des Spielers (es meldet ihn dann selbst dem Server)
+            steps.add(Step.once(minecraft -> minecraft.player.getInventory().setSelectedSlot(selected)));
             steps.add(Step.once(minecraft -> minecraft.options.setCameraType(CameraType.FIRST_PERSON)));
             steps.add(Step.waitTicks(30));
             steps.add(Step.screenshot(name + "_1ich"));
@@ -137,9 +217,10 @@ final class BackpackShowcase {
         steps.add(Step.once(minecraft -> minecraft.options.setCameraType(CameraType.FIRST_PERSON)));
 
         // --- das Fenster des Rucksacks, mit dem Tooltip des Rucksacks (Maus über seinem Platz in der Schnellleiste) ---
+        steps.add(Step.once(minecraft -> minecraft.player.getInventory().setSelectedSlot(0)));
+        steps.add(Step.waitTicks(4));
         steps.add(Step.server(any -> {
             ServerPlayer player = player(any);
-            player.getInventory().setSelectedSlot(0);
             ItemStack bag = player.getMainHandItem();
             bag.use(player.level(), player, InteractionHand.MAIN_HAND);
         }));
@@ -157,9 +238,10 @@ final class BackpackShowcase {
         steps.add(Step.waitTicks(6));
 
         // --- der große Rucksack: sechs Reihen ---
+        steps.add(Step.once(minecraft -> minecraft.player.getInventory().setSelectedSlot(1)));
+        steps.add(Step.waitTicks(4));
         steps.add(Step.server(any -> {
             ServerPlayer player = player(any);
-            player.getInventory().setSelectedSlot(1);
             player.setItemInHand(InteractionHand.MAIN_HAND, packed(Backpacks.LARGE_BACKPACK.get(), 6));
             player.getMainHandItem().use(player.level(), player, InteractionHand.MAIN_HAND);
         }));

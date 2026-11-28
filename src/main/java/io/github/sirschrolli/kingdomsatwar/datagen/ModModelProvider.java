@@ -887,6 +887,17 @@ public class ModModelProvider extends ModelProvider {
                 net.minecraft.client.data.models.model.ItemModelUtils.when(java.util.List.of(net.minecraft.world.item.ItemDisplayContext.GUI), flat)));
     }
 
+    /** Im Inventar das flache Bild, überall sonst (Hand, Boden, Rahmen, Regal) das 3D-Modell {@code item/<model>}. */
+    static void model3d(ItemModelGenerators items, Item item, String model) {
+        net.minecraft.client.renderer.item.ItemModel.Unbaked flat = net.minecraft.client.data.models.model.ItemModelUtils.plainModel(
+                items.createFlatItemModel(item, ModelTemplates.FLAT_ITEM));
+        net.minecraft.client.renderer.item.ItemModel.Unbaked solid = net.minecraft.client.data.models.model.ItemModelUtils.plainModel(
+                KingdomsAtWar.id("item/" + model));
+        items.itemModelOutput.accept(item, net.minecraft.client.data.models.model.ItemModelUtils.select(
+                new net.minecraft.client.renderer.item.properties.select.DisplayContext(), solid,
+                net.minecraft.client.data.models.model.ItemModelUtils.when(java.util.List.of(net.minecraft.world.item.ItemDisplayContext.GUI), flat)));
+    }
+
     static void ore(BlockModelGenerators blocks, DeferredBlock<? extends Block> ore, Block baseRock, String material) {
         ore(blocks, ore, TextureMapping.getBlockTexture(baseRock), material);
     }

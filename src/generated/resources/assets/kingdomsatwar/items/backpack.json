@@ -12,7 +12,7 @@
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/backpack"
+      "model": "kingdomsatwar:item/backpack_3d"
     },
     "property": "minecraft:display_context"
   }

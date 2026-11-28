@@ -17,7 +17,7 @@ import item_style as st
 
 LEATHER = st.ramp("#9a6436", dark=0.2, light=0.84, chroma_dark=0.9)
 TANNED = st.ramp("#7a4426", dark=0.16, light=0.76, chroma_dark=0.9)
-DARK_LEATHER = st.ramp("#5e3c26", dark=0.14, light=0.74, chroma_dark=0.9)
+DARK_LEATHER = st.ramp("#6a4024", dark=0.14, light=0.74, chroma_dark=1.0)
 STRAP = st.ramp("#5c3820", dark=0.15, light=0.82, chroma_dark=0.9)
 MITHRIL = st.ramp("#cddcee", dark=0.3, light=1.0, chroma_dark=1.3, cool=230)
 CHAOS_IRON = st.ramp("#6a4a86", dark=0.14, light=0.8, cool=300)
