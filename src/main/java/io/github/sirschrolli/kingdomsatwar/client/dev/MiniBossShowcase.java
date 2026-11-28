@@ -38,7 +38,7 @@ final class MiniBossShowcase {
      * Eine Szene: der Mini-Boss, die Kunst (null: er schläft), in Rage?, der Boden, wo der Ritter steht (dx, dz), Kamera,
      * Blickpunkt (relativ zur Mitte), Zeitpunkt des Bildes (Ticks nach dem Auslösen).
      */
-    private record Scene(String name, Supplier<? extends EntityType<? extends Mob>> type, @Nullable String special, boolean enraged, BlockState floor,
+    record Scene(String name, Supplier<? extends EntityType<? extends Mob>> type, @Nullable String special, boolean enraged, BlockState floor,
             double[] knight, double[] cam, double[] focus, int shot) {}
 
     private static final BlockState MOSS = Blocks.PALE_MOSS_BLOCK.defaultBlockState();
@@ -97,6 +97,14 @@ final class MiniBossShowcase {
                     new double[] {0, 2.0, 0}, 16));
 
     static void miniBosses(Deque<Step> steps, String only) {
+        stage(steps, only, SCENES, "miniboss115_", 47000);
+    }
+
+    /**
+     * Die Bühne für eine Liste von Szenen (auch für die Hüter der Wunder, seit 2.0): Bilder heißen {@code prefix + name},
+     * die Bühnen liegen ab x = {@code x0} je 90 Blöcke auseinander.
+     */
+    static void stage(Deque<Step> steps, String only, List<Scene> scenes, String prefix, int x0) {
         steps.add(Step.hud(false));
         steps.add(Step.command("gamemode spectator"));
         steps.add(Step.command("time set 18000"));
@@ -105,8 +113,8 @@ final class MiniBossShowcase {
         steps.add(Step.command("effect give @s minecraft:night_vision infinite 0 true"));
         int index = 0;
         boolean first = true;
-        for (Scene scene : SCENES) {
-            int ox = 47000 + index * 90;
+        for (Scene scene : scenes) {
+            int ox = x0 + index * 90;
             int oz = 47000;
             index++;
             if (!only.isEmpty() && !scene.name().equals(only) && !scene.name().startsWith(only + "_")) {
@@ -187,7 +195,7 @@ final class MiniBossShowcase {
                 LOGGER.info("[Showcase] {}: {} gestartet={} Rage={}", scene.name(), scene.special(), started, mini.isEnraged());
             }));
             steps.add(Step.waitTicks(Math.max(1, scene.shot())));
-            steps.add(Step.screenshot("miniboss115_" + scene.name()));
+            steps.add(Step.screenshot(prefix + scene.name()));
             steps.add(Step.waitTicks(10));
             steps.add(Step.server(level -> {
                 cast.forEach(Entity::discard);

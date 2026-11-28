@@ -237,4 +237,47 @@ final class AccessoryShowcase {
         }
         steps.add(Step.once(minecraft -> minecraft.options.setCameraType(CameraType.FIRST_PERSON)));
     }
+
+    /**
+     * Die Relikte der Hüter der Wunder (2.0): alle sieben in der Schnellleiste, zwei Tooltips im Zubehörfenster, vier davon
+     * in der Hand – aus eigener Sicht und von vorn.
+     */
+    static void relics(Deque<Step> steps) {
+        setup(steps);
+        steps.add(Step.server(any -> {
+            ServerPlayer player = player(any);
+            int slot = 0;
+            for (Accessory accessory : Accessory.values()) {
+                if (accessory.relic()) {
+                    if (slot == 4) {
+                        slot++;   // die Hand bleibt frei
+                    }
+                    player.getInventory().setItem(slot++, piece(accessory));
+                }
+            }
+        }));
+        steps.add(Step.waitTicks(10));
+        steps.add(Step.server(any -> AccessoryMenu.open(player(any))));
+        steps.add(Step.until(() -> Minecraft.getInstance().gui.screen() instanceof AccessoryScreen, 60));
+        steps.add(Step.waitTicks(10));
+        steps.add(Step.once(minecraft -> minecraft.gui.toastManager().clear()));
+        // Tooltips über dem Kompass des Kapitäns (Platz 6) und dem Kerkerreif (Platz 0) in der Schnellleiste
+        int[][] spots = {{6, 1}, {0, 2}, {2, 3}};
+        for (int[] spot : spots) {
+            steps.add(Step.once(minecraft -> hover(minecraft, -169 + 9 + spot[0] * 18 + 8, -102 + 179 + 8)));
+            steps.add(Step.waitTicks(6));
+            steps.add(Step.screenshot("relikte_" + spot[1] + "tooltip"));
+        }
+        steps.add(Step.server(any -> player(any).closeContainer()));
+        steps.add(Step.waitTicks(6));
+        Accessory[] held = {Accessory.CHORUS_RING, Accessory.CAPTAIN_AMULET, Accessory.JAILER_BRACELET, Accessory.CHAIN_BELT};
+        for (Accessory accessory : held) {
+            steps.add(Step.server(any -> player(any).setItemInHand(InteractionHand.MAIN_HAND, piece(accessory))));
+            steps.add(Step.once(minecraft -> minecraft.options.setCameraType(CameraType.FIRST_PERSON)));
+            steps.add(Step.waitTicks(30));
+            steps.add(Step.screenshot("relikte_hand_" + accessory.id() + "_1ich"));
+            thirdPerson(steps, "relikte_hand_" + accessory.id() + "_2vorn", CameraType.THIRD_PERSON_FRONT);
+        }
+        steps.add(Step.once(minecraft -> minecraft.options.setCameraType(CameraType.FIRST_PERSON)));
+    }
 }

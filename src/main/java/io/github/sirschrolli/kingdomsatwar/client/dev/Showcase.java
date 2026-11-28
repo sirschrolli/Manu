@@ -239,6 +239,10 @@ final class Showcase {
                         FuryShowcase.fury(steps, scene.substring(8));
                     } else if (scene.startsWith("miniboss115_")) {
                         MiniBossShowcase.miniBosses(steps, scene.substring(12));
+                    } else if (scene.equals("realmhome") || scene.startsWith("realmhome_")) {
+                        RealmLordShowcase.homes(steps, scene.equals("realmhome") ? "" : scene.substring(10));
+                    } else if (scene.equals("realmart") || scene.startsWith("realmart_")) {
+                        RealmLordShowcase.arts(steps, scene.equals("realmart") ? "" : scene.substring(9));
                     } else if (scene.startsWith("beasts_")) {
                         BeastShowcase.beasts(steps, scene.substring(7));
                     } else if (scene.equals("biome_beasts2") || scene.startsWith("biome_beasts2_")) {
@@ -335,6 +339,10 @@ final class Showcase {
                         BackpackShowcase.models(steps);
                     } else if (scene.equals("zubehoer")) {
                         AccessoryShowcase.accessories(steps);
+                    } else if (scene.equals("relikte")) {
+                        AccessoryShowcase.relics(steps);
+                    } else if (scene.equals("glueck")) {
+                        LuckShowcase.luck(steps);
                     } else if (scene.equals("herold")) {
                         HeraldShowcase.herald(steps);
                     } else if (scene.equals("endbiomes")) {
