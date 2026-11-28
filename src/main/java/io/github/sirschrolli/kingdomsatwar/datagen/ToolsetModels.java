@@ -30,6 +30,11 @@ final class ToolsetModels {
         tool(items, ShadowItems.ABYSSITE_PICKAXE.get(), "abyssite_pickaxe", ToolsetShapes.ABYSSITE_PICKAXE);
         tool(items, ShadowItems.ABYSSITE_SHOVEL.get(), "abyssite_shovel", ToolsetShapes.ABYSSITE_SHOVEL);
         tool(items, ShadowItems.ABYSSITE_HOE.get(), "abyssite_hoe", ToolsetShapes.ABYSSITE_HOE);
+        sword(items, io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_SWORD.get(), "mithril_sword", ToolsetShapes.MITHRIL_SWORD);
+        tool(items, io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_AXE.get(), "mithril_axe", ToolsetShapes.MITHRIL_AXE);
+        tool(items, io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_PICKAXE.get(), "mithril_pickaxe", ToolsetShapes.MITHRIL_PICKAXE);
+        tool(items, io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_SHOVEL.get(), "mithril_shovel", ToolsetShapes.MITHRIL_SHOVEL);
+        tool(items, io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_HOE.get(), "mithril_hoe", ToolsetShapes.MITHRIL_HOE);
         sword(items, ModItems.DRACONIUM_SWORD.get(), "draconium_sword", ToolsetShapes.DRACONIUM_SWORD);
         tool(items, ModItems.DRACONIUM_AXE.get(), "draconium_axe", ToolsetShapes.DRACONIUM_AXE);
         MonsterGearModels.weapon(items, ShadowItems.MOONSILVER_BLADE.get(), "moonsilver_blade", ToolsetShapes.MOONSILVER_BLADE, 0.52f, 2.0f);

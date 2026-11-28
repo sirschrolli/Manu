@@ -176,6 +176,7 @@ public final class UrmeerBiomes {
         BiomeGenerationSettings.Builder builder = new BiomeGenerationSettings.Builder(placed, carvers);
         // seit 0.97: Aquamarinerz in jedem Biom des Urmeers (Adern und Findlinge am Grund)
         builder.addFeature(GenerationStep.Decoration.UNDERGROUND_ORES, UrmeerFeatures.ORE_AQUAMARINE_PLACED);
+        builder.addFeature(GenerationStep.Decoration.UNDERGROUND_ORES, UrmeerFeatures.ORE_SEA_SILVER_PLACED);
         builder.addFeature(GenerationStep.Decoration.LOCAL_MODIFICATIONS, UrmeerFeatures.AQUAMARINE_ROCKS_PLACED);
         for (ResourceKey<PlacedFeature> key : vegetation) {
             String path = key.identifier().getPath();

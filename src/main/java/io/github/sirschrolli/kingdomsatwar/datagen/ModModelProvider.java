@@ -40,7 +40,7 @@ public class ModModelProvider extends ModelProvider {
     private static final TextureSlot GLOW = TextureSlot.create("glow");
     /** Erze mit selbstleuchtendem Kern (eigene Glow-Textur, im Dunkeln voll hell). */
     private static final java.util.Set<String> GLOWING_ORES = java.util.Set.of("aetherit", "draconium", "soul_crystal", "abyssite", "moonstone", "aquamarine", "dusk_quartz", "sky_iron", "chronit",
-            "fire_opal", "phasit", "echo_crystal");
+            "fire_opal", "phasit", "echo_crystal", "chaos_iron");
 
     /**
      * Erz-Modell aus zwei Schichten: unten die echte Vanilla-Textur (Stein oder Tiefenschiefer),
@@ -497,6 +497,7 @@ public class ModModelProvider extends ModelProvider {
         VoidModels.register(blocks, items);
         WeaverModels.register(blocks, items);
         AbyssModels.register(blocks, items);
+        MineralModels.register(blocks, items);
         SeaModels.register(blocks, items);
         FaeModels.register(blocks, items);
         ForgeModels.register(blocks, items);

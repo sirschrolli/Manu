@@ -34,6 +34,10 @@ public final class UrmeerFeatures {
     public static final ResourceKey<Feature> AQUAMARINE_ROCKS = ResourceKey.create(Registries.FEATURE, KingdomsAtWar.id("urmeer/aquamarine_rocks"));
     public static final ResourceKey<PlacedFeature> AQUAMARINE_ROCKS_PLACED = ResourceKey.create(Registries.PLACED_FEATURE,
             KingdomsAtWar.id("urmeer/aquamarine_rocks"));
+    /** Seesilber (seit 2.0): kleine Adern im Gezeitenstein am Grund. */
+    public static final ResourceKey<Feature> ORE_SEA_SILVER = ResourceKey.create(Registries.FEATURE, KingdomsAtWar.id("urmeer/ore_sea_silver"));
+    public static final ResourceKey<PlacedFeature> ORE_SEA_SILVER_PLACED = ResourceKey.create(Registries.PLACED_FEATURE,
+            KingdomsAtWar.id("urmeer/ore_sea_silver"));
     /** Adern je Chunk und ihre Größe. */
     public static final int VEINS = 12;
     public static final int VEIN_SIZE = 6;
@@ -43,6 +47,8 @@ public final class UrmeerFeatures {
     public static void bootstrapFeatures(BootstrapContext<Feature> context) {
         context.register(ORE_AQUAMARINE, new OreFeature(List.of(BlockReplacement.replace(new BlockMatchTest(SeaBlocks.TIDE_STONE.base().get()),
                 SeaGear.AQUAMARINE_ORE.get().defaultBlockState())), VEIN_SIZE, 0.0f));
+        context.register(ORE_SEA_SILVER, new OreFeature(List.of(BlockReplacement.replace(new BlockMatchTest(SeaBlocks.TIDE_STONE.base().get()),
+                io.github.sirschrolli.kingdomsatwar.registry.Minerals.SEA_SILVER_ORE.get().defaultBlockState())), 5, 0.0f));
         // Findlinge am Grund: Gezeitenstein, darin hier und da Aquamarinerz
         context.register(AQUAMARINE_ROCKS, new io.github.sirschrolli.kingdomsatwar.worldgen.overworld.feature.BoulderFeature(
                 SeaBlocks.TIDE_STONE.base().get().defaultBlockState(), SeaBlocks.TIDE_STONE.base().get().defaultBlockState(), 0.0f,
@@ -54,6 +60,9 @@ public final class UrmeerFeatures {
         context.register(ORE_AQUAMARINE_PLACED, new PlacedFeature(features.getOrThrow(ORE_AQUAMARINE), List.of(CountPlacement.of(VEINS),
                 InSquarePlacement.spread(), HeightRangePlacement.uniform(VerticalAnchor.absolute(UrmeerTerrain.MIN_Y + 4),
                         VerticalAnchor.absolute(UrmeerTerrain.SEA_LEVEL + 16)), BiomeFilter.biome())));
+        context.register(ORE_SEA_SILVER_PLACED, new PlacedFeature(features.getOrThrow(ORE_SEA_SILVER), List.of(CountPlacement.of(6),
+                InSquarePlacement.spread(), HeightRangePlacement.triangle(VerticalAnchor.absolute(UrmeerTerrain.MIN_Y + 4),
+                        VerticalAnchor.absolute(UrmeerTerrain.SEA_LEVEL - 20)), BiomeFilter.biome())));
         context.register(AQUAMARINE_ROCKS_PLACED, new PlacedFeature(features.getOrThrow(AQUAMARINE_ROCKS), List.of(
                 RarityFilter.onAverageOnceEvery(2), InSquarePlacement.spread(), HeightmapPlacement.onHeightmap(Heightmap.Types.OCEAN_FLOOR),
                 BiomeFilter.biome())));

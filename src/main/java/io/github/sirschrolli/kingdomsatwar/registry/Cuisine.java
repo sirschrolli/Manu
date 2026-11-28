@@ -225,6 +225,12 @@ public final class Cuisine {
     public static final DeferredItem<BlockItem> FAE_BERRIES = plantable("fae_berries", FAE_BERRY_BUSH, foodValues(2, 0.3f, false),
             eat(1.0f, new MobEffectInstance(MobEffects.REGENERATION, 100, 0)));
     /** Feenpfannkuchen mit Feenbeeren: heilen eine Weile. */
+    /** Salzfisch (seit 2.0): Kabeljau, mit Steinsalz eingerieben und an der Luft getrocknet – hält lange satt. */
+    public static final DeferredItem<Item> SALTED_FISH = food("salted_fish", 6, 0.8f, null);
+    /** Pökelfleisch (seit 2.0): mit Salz haltbar gemachtes Rindfleisch, kräftig und sättigend. */
+    public static final DeferredItem<Item> CURED_MEAT = food("cured_meat", 8, 0.9f, null);
+    /** Salzkartoffeln (seit 2.0): in Salzwasser gegarte Kartoffeln in einer Schüssel. */
+    public static final DeferredItem<Item> SALTED_POTATOES = bowl("salted_potatoes", 7, 0.7f, null);
     public static final DeferredItem<Item> FAE_PANCAKES = item("fae_pancakes",
             p -> p.food(foodValues(8, 0.6f, false), eat(1.6f, new MobEffectInstance(MobEffects.REGENERATION, 300, 0)))
                     .component(DataComponents.LORE, ModItems.lore("fae_pancakes", 1)));
@@ -241,7 +247,8 @@ public final class Cuisine {
         return List.of(CHEESE, CHEESE_SPAETZLE, PRETZEL, RAW_SAUSAGE, SAUSAGE, RUM, EMBER_PEPPER, EMBER_CHILI, FUNGUS_SKEWER, HARDTACK,
                 CHORUS_JAM, DUSK_PORRIDGE, SOUL_BERRY_PIE, STAR_CANDY, UPSIDE_DOWN_CAKE, PILGRIM_RATION, FISH_SOUP, FISH_ROLL, GINGERBREAD,
                 FAE_TEA, GLIMMER_CUPCAKE, RICE_PUDDING, SUSHI, SEA_GRAPES, SEA_GRAPE_SALAD, FLOAT_BERRIES, FLOAT_BERRY_TART, SHADOW_TUBER,
-                ROASTED_SHADOW_TUBER, SHADOW_TUBER_STEW, STARFRUIT, STARFRUIT_JUICE, CHAOS_BEANS, CHAOS_BEAN_STEW, FAE_BERRIES, FAE_PANCAKES);
+                ROASTED_SHADOW_TUBER, SHADOW_TUBER_STEW, STARFRUIT, STARFRUIT_JUICE, CHAOS_BEANS, CHAOS_BEAN_STEW, FAE_BERRIES, FAE_PANCAKES,
+                SALTED_FISH, CURED_MEAT, SALTED_POTATOES);
     }
 
     /** Was man pflanzt (ihre Gegenstandsmodelle kommen mit den Pflanzen). */

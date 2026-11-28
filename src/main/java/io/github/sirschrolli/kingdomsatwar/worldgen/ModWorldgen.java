@@ -135,7 +135,12 @@ public final class ModWorldgen {
             new OreVein("draconium", ModBlocks.DRACONIUM_ORE, ModBlocks.DEEPSLATE_DRACONIUM_ORE,
                     3, 0.7f, 2, true, -80, 8, BiomeTags.IS_OVERWORLD),
             new OreVein("wyvernit", ModBlocks.WYVERNIT_ORE, null,
-                    4, 0.0f, 8, false, 100, 320, BiomeTags.IS_MOUNTAIN));
+                    4, 0.0f, 8, false, 100, 320, BiomeTags.IS_MOUNTAIN),
+            // seit 2.0: Mithril tief unten (selten, meist im Tiefenschiefer), Steinsalz in mittlerer Tiefe (häufig)
+            new OreVein("mithril", io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_ORE,
+                    io.github.sirschrolli.kingdomsatwar.registry.Minerals.DEEPSLATE_MITHRIL_ORE, 5, 0.5f, 3, true, -64, 24, BiomeTags.IS_OVERWORLD),
+            new OreVein("rock_salt", io.github.sirschrolli.kingdomsatwar.registry.Minerals.ROCK_SALT_ORE,
+                    io.github.sirschrolli.kingdomsatwar.registry.Minerals.DEEPSLATE_ROCK_SALT_ORE, 10, 0.0f, 7, false, -16, 112, BiomeTags.IS_OVERWORLD));
 
     /**
      * Feueropal (seit 1.1.6): kleine Knollen im Netherrack und im Schwarzstein, überall im Nether – am häufigsten um die Höhe

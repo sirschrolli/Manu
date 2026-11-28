@@ -32,6 +32,10 @@ IRON = st.ramp("#7e848e", dark=0.18, light=0.9, chroma_dark=1.3)
 BATON_BLUE = st.ramp("#2c4aa0", dark=0.14, light=0.82, cool=270)
 ROD_RED = st.ramp("#b8282a", dark=0.18, light=0.85, cool=350)
 ROD_WHITE = st.ramp("#e8e2d6", dark=0.4, light=1.0, chroma_dark=0.8, cool=60)
+MITHRIL = st.ramp("#cddcee", dark=0.3, light=1.0, chroma_dark=1.3, cool=230)
+BIRCH = st.ramp("#d6c296", dark=0.26, light=0.93, chroma_dark=0.7)
+ICE_LEATHER = st.ramp("#3c5a86", dark=0.14, light=0.74, cool=230)
+MITHRIL_GLOW = st.fixed("#0a2a4a", "#124a7a", "#1e74b0", "#3aa6e0", "#7ad2ff", "#c0ecff", "#f2fbff")
 SAPPHIRE_GLOW = st.fixed("#0c1e5a", "#16348a", "#2452c0", "#3c78f0", "#78a8ff", "#bcd6ff", "#f0f6ff")
 
 
@@ -72,6 +76,11 @@ MATS: dict[str, Mat] = {
     "draconium_sword": Mat(at.DRACONIUM, edge=at.GOLD, wrap=at.DARK_LEATHER, fitting=at.GOLD, glow=at.EMBER),
     "draconium_axe": Mat(at.DRACONIUM, edge=at.GOLD, handle=at.CHARRED, wrap=at.DARK_LEATHER, fitting=at.GOLD, glow=at.EMBER),
     "moonsilver_blade": Mat(MOONSILVER, wrap=MIDNIGHT, fitting=MOONSILVER, glow=at.MOON),
+    "mithril_sword": Mat(MITHRIL, wrap=ICE_LEATHER, fitting=MITHRIL, glow=MITHRIL_GLOW),
+    "mithril_axe": Mat(MITHRIL, handle=BIRCH, wrap=ICE_LEATHER, fitting=MITHRIL, glow=MITHRIL_GLOW),
+    "mithril_pickaxe": Mat(MITHRIL, handle=BIRCH, wrap=ICE_LEATHER, fitting=MITHRIL, glow=MITHRIL_GLOW),
+    "mithril_shovel": Mat(MITHRIL, handle=BIRCH, wrap=ICE_LEATHER, fitting=MITHRIL, glow=MITHRIL_GLOW),
+    "mithril_hoe": Mat(MITHRIL, handle=BIRCH, wrap=ICE_LEATHER, fitting=MITHRIL, glow=MITHRIL_GLOW),
     "troll_club": Mat(CLUB_WOOD, handle=CLUB_WOOD, wrap=at.LEATHER, fitting=IRON),
     "command_baton": Mat(BATON_BLUE, handle=BATON_BLUE, fitting=at.GOLD, glow=SAPPHIRE_GLOW),
     "surveyors_rod": Mat(ROD_RED, handle=ROD_RED, fitting=at.BRASS),

@@ -132,6 +132,13 @@ public final class AbyssFeatures {
     static final Entry LIFT_CRYSTALS = entry(LOCAL, "lift_crystals", () -> new GravityCrystalFeature(true),
             floor(RarityFilter.onAverageOnceEvery(5)));
 
+    /** Chaoseisen (seit 2.0): Adern im Chaosgestein der treibenden Felsen – viele Versuche, denn meist trifft man Luft. */
+    static final Entry ORE_CHAOS_IRON = entry(GenerationStep.Decoration.UNDERGROUND_ORES, "ore_chaos_iron",
+            () -> new net.minecraft.world.level.levelgen.feature.OreFeature(List.of(net.minecraft.world.level.levelgen.feature.BlockReplacement
+                    .replace(new net.minecraft.world.level.levelgen.structure.templatesystem.BlockMatchTest(io.github.sirschrolli.kingdomsatwar.registry.AbyssBlocks.CHAOS_STONE.base().get()),
+                            io.github.sirschrolli.kingdomsatwar.registry.Minerals.CHAOS_IRON_ORE.get().defaultBlockState())), 6, 0.0f),
+            List.of(CountPlacement.of(40), InSquarePlacement.spread(), HeightRangePlacement.uniform(VerticalAnchor.absolute(45), VerticalAnchor.absolute(205)),
+                    BiomeFilter.biome()));
     static final Entry OAKS = existing(VEGETATION, "oaks", TreeFeatures.OAK, floor(RarityFilter.onAverageOnceEvery(2)));
     static final Entry GRASS = entry(VEGETATION, "grass", () -> new SimpleBlockFeature(BlockStateProvider.of(Blocks.SHORT_GRASS)),
             patch(CountPlacement.of(3), 24));
@@ -191,22 +198,22 @@ public final class AbyssFeatures {
     }
 
     static BiomeGenerationSettings fracturedLands(HolderGetter<PlacedFeature> placed, HolderGetter<WorldCarver> carvers) {
-        return settings(placed, carvers, SHARDS_LANDS, OAKS, GRASS, FLOWERS);
+        return settings(placed, carvers, ORE_CHAOS_IRON, SHARDS_LANDS, OAKS, GRASS, FLOWERS);
     }
 
     static BiomeGenerationSettings emberFalls(HolderGetter<PlacedFeature> placed, HolderGetter<WorldCarver> carvers) {
-        return settings(placed, carvers, SHARDS_EMBER, CRIMSON_FUNGI, CRIMSON_ROOTS);
+        return settings(placed, carvers, ORE_CHAOS_IRON, SHARDS_EMBER, CRIMSON_FUNGI, CRIMSON_ROOTS);
     }
 
     static BiomeGenerationSettings starWreck(HolderGetter<PlacedFeature> placed, HolderGetter<WorldCarver> carvers) {
-        return settings(placed, carvers, SHARDS_STAR, CHORUS, VOID_CLUSTERS, VOID_BLOOMS);
+        return settings(placed, carvers, ORE_CHAOS_IRON, SHARDS_STAR, CHORUS, VOID_CLUSTERS, VOID_BLOOMS);
     }
 
     static BiomeGenerationSettings shadowChasm(HolderGetter<PlacedFeature> placed, HolderGetter<WorldCarver> carvers) {
-        return settings(placed, carvers, SHARDS_SHADOW, SHADOW_TREES, PALE_GRASS, SPROUTS);
+        return settings(placed, carvers, ORE_CHAOS_IRON, SHARDS_SHADOW, SHADOW_TREES, PALE_GRASS, SPROUTS);
     }
 
     static BiomeGenerationSettings seam(HolderGetter<PlacedFeature> placed, HolderGetter<WorldCarver> carvers) {
-        return settings(placed, carvers, SHARDS_SEAM, SEAMS_DENSE, GRASS, CRIMSON_ROOTS, VOID_CLUSTERS);
+        return settings(placed, carvers, ORE_CHAOS_IRON, SHARDS_SEAM, SEAMS_DENSE, GRASS, CRIMSON_ROOTS, VOID_CLUSTERS);
     }
 }

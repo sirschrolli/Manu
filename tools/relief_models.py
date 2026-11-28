@@ -59,10 +59,12 @@ GROUPS: dict[tuple[float, float], list[str]] = {
         "abyssite_ingot", "moonsilver_ingot", "nightsteel_ingot", "steel_ingot", "raw_moonsilver", "raw_nightsteel", "steel_blend",
         "sky_iron_ingot", "raw_sky_iron",
         "draconium", "konterit", "carbon", "wyvernit", "aetherit", "moonsilver_nugget", "reinforced_handle", "siege_stone",
+        # die Erze von 2.0
+        "raw_mithril", "mithril_ingot", "mithril_nugget", "raw_sea_silver", "sea_silver_ingot", "raw_chaos_iron", "chaos_iron_ingot", "salt",
     ],
     (1.5, 0.5): [   # Steine, Kristalle, Splitter
         "gemstone", "abyssite_shard", "star_shard", "void_shard", "glitch_shard", "night_crystal_shard", "soul_crystal", "moonstone", "aquamarine", "dusk_quartz",
-        "chronit", "fire_opal", "phasit", "echo_crystal", "mana_crystal", "heart_crystal",
+        "chronit", "fire_opal", "phasit", "echo_crystal", "mana_crystal", "heart_crystal", "rose_quartz",
         "molten_glob", "shadow_heart", "bog_heart", "aether_core", "shadow_essence", "creator_spark",
         "earth_seal_shard", "fire_seal_shard", "ice_seal_shard", "lightning_seal_shard", "nature_seal_shard", "water_seal_shard",
     ],
@@ -83,6 +85,8 @@ GROUPS: dict[tuple[float, float], list[str]] = {
         # die Feldfrüchte der Welten (2.0)
         "rice_pudding", "sushi", "sea_grape_salad", "float_berry_tart", "roasted_shadow_tuber", "shadow_tuber_stew", "starfruit_juice",
         "chaos_bean_stew", "fae_pancakes", "sea_grapes", "float_berries", "chaos_beans", "fae_berries",
+        # mit Salz (2.0)
+        "salted_fish", "cured_meat", "salted_potatoes",
     ],
     (2.0, 0.6): [   # Rundes: Gemüse und Früchte
         "cabbage", "tomato", "moth_cocoon", "ember_pepper", "shadow_tuber", "starfruit",

@@ -149,6 +149,13 @@ public final class FaeFeatures {
             List.of(CountPlacement.of(8), InSquarePlacement.spread(),
                     HeightRangePlacement.triangle(VerticalAnchor.absolute(-8), VerticalAnchor.absolute(68)), BiomeFilter.biome()));
 
+    // --- Rosenquarz (seit 2.0): kleine Adern im Feenstein, nach unten häufiger ---
+    static final Entry ORE_ROSE_QUARTZ = entry(GenerationStep.Decoration.UNDERGROUND_ORES, "ore_rose_quartz", () -> new OreFeature(
+            List.of(BlockReplacement.replace(new BlockMatchTest(FaeBlocks.FAESTONE.base().get()),
+                    io.github.sirschrolli.kingdomsatwar.registry.Minerals.ROSE_QUARTZ_ORE.get().defaultBlockState())), 4, 0.0f),
+            List.of(CountPlacement.of(6), InSquarePlacement.spread(),
+                    HeightRangePlacement.triangle(VerticalAnchor.absolute(-8), VerticalAnchor.absolute(84)), BiomeFilter.biome()));
+
     // --- Der Mondhain (einer pro Feld, in allen Biomen; die Lichtung der Mottenkönigin) ---
     static final Entry MONDHAIN = entry(STRUCTURES, "mondhain", io.github.sirschrolli.kingdomsatwar.fae.feature.MondhainFeature::new,
             List.of(new SpacedPlacement(io.github.sirschrolli.kingdomsatwar.fae.Mondhain.SPACING,
@@ -258,26 +265,26 @@ public final class FaeFeatures {
     }
 
     static BiomeGenerationSettings meadows(HolderGetter<PlacedFeature> placed, HolderGetter<WorldCarver> carvers) {
-        return settings(placed, carvers, ORE_MOONSTONE, BOULDERS, MONDHAIN, MYSTIK_STAGE, MOONSTONE_QUARRY, RUINS, MEADOW_TREES, MUSHROOMS_RARE, SPROUTS_DENSE, MEADOW_FLOWERS, STARLACE,
+        return settings(placed, carvers, ORE_MOONSTONE, ORE_ROSE_QUARTZ, BOULDERS, MONDHAIN, MYSTIK_STAGE, MOONSTONE_QUARRY, RUINS, MEADOW_TREES, MUSHROOMS_RARE, SPROUTS_DENSE, MEADOW_FLOWERS, STARLACE,
                 LANTERNS_RARE, LILIES_RARE, FAIRY_RINGS);
     }
 
     static BiomeGenerationSettings glimmerwood(HolderGetter<PlacedFeature> placed, HolderGetter<WorldCarver> carvers) {
-        return settings(placed, carvers, ORE_MOONSTONE, BOULDERS, MONDHAIN, MYSTIK_STAGE, MOONSTONE_QUARRY, RUINS, GRAND_TREES, FOREST_TREES, MUSHROOMS_RARE, SPROUTS, FLOWERS, STARLACE,
+        return settings(placed, carvers, ORE_MOONSTONE, ORE_ROSE_QUARTZ, BOULDERS, MONDHAIN, MYSTIK_STAGE, MOONSTONE_QUARRY, RUINS, GRAND_TREES, FOREST_TREES, MUSHROOMS_RARE, SPROUTS, FLOWERS, STARLACE,
                 LANTERNS_RARE, LILIES_RARE, FAIRY_RINGS_RARE);
     }
 
     static BiomeGenerationSettings mushroomGrove(HolderGetter<PlacedFeature> placed, HolderGetter<WorldCarver> carvers) {
-        return settings(placed, carvers, ORE_MOONSTONE, BOULDERS_MOSSY, MONDHAIN, MYSTIK_STAGE, MOONSTONE_QUARRY, RUINS, MUSHROOM_CLUSTERS, MUSHROOMS, SPROUTS, FLOWERS, LANTERNS, LILIES_RARE,
+        return settings(placed, carvers, ORE_MOONSTONE, ORE_ROSE_QUARTZ, BOULDERS_MOSSY, MONDHAIN, MYSTIK_STAGE, MOONSTONE_QUARRY, RUINS, MUSHROOM_CLUSTERS, MUSHROOMS, SPROUTS, FLOWERS, LANTERNS, LILIES_RARE,
                 FAIRY_RINGS_RARE);
     }
 
     static BiomeGenerationSettings moonlitLakes(HolderGetter<PlacedFeature> placed, HolderGetter<WorldCarver> carvers) {
-        return settings(placed, carvers, ORE_MOONSTONE, BOULDERS_SHORE, MONDHAIN, MYSTIK_STAGE, MOONSTONE_QUARRY, RUINS, LAKE_TREES, MEADOW_TREES, SPROUTS_DENSE, FLOWERS, STARLACE, LILIES);
+        return settings(placed, carvers, ORE_MOONSTONE, ORE_ROSE_QUARTZ, BOULDERS_SHORE, MONDHAIN, MYSTIK_STAGE, MOONSTONE_QUARRY, RUINS, LAKE_TREES, MEADOW_TREES, SPROUTS_DENSE, FLOWERS, STARLACE, LILIES);
     }
 
     static BiomeGenerationSettings thornwild(HolderGetter<PlacedFeature> placed, HolderGetter<WorldCarver> carvers) {
-        return settings(placed, carvers, ORE_MOONSTONE, BOULDERS, MONDHAIN, MYSTIK_STAGE, MOONSTONE_QUARRY, RUINS, THORN_TREES, SHORE_TREES, MUSHROOMS_RARE, THICKETS, SPROUTS, LANTERNS_RARE,
+        return settings(placed, carvers, ORE_MOONSTONE, ORE_ROSE_QUARTZ, BOULDERS, MONDHAIN, MYSTIK_STAGE, MOONSTONE_QUARRY, RUINS, THORN_TREES, SHORE_TREES, MUSHROOMS_RARE, THICKETS, SPROUTS, LANTERNS_RARE,
                 BRIARS, LILIES_RARE);
     }
 }

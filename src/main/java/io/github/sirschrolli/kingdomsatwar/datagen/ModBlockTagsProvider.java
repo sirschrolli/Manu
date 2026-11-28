@@ -306,6 +306,34 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         add(ModTags.Blocks.STORAGE_BLOCKS_SKY_IRON, io.github.sirschrolli.kingdomsatwar.registry.VoidGear.SKY_IRON_BLOCK);
         tag(Tags.BlockItems.STORAGE_BLOCKS.block()).addTag(ModTags.Blocks.STORAGE_BLOCKS_SKY_IRON);
         add(BlockTags.BEACON_BASE_BLOCKS, io.github.sirschrolli.kingdomsatwar.registry.VoidGear.SKY_IRON_BLOCK);
+        // die Erze von 2.0
+        add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_ORE, io.github.sirschrolli.kingdomsatwar.registry.Minerals.DEEPSLATE_MITHRIL_ORE, io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_BLOCK, io.github.sirschrolli.kingdomsatwar.registry.Minerals.ROCK_SALT_ORE, io.github.sirschrolli.kingdomsatwar.registry.Minerals.DEEPSLATE_ROCK_SALT_ORE, io.github.sirschrolli.kingdomsatwar.registry.Minerals.SALT_BLOCK,
+                io.github.sirschrolli.kingdomsatwar.registry.Minerals.ROSE_QUARTZ_ORE, io.github.sirschrolli.kingdomsatwar.registry.Minerals.ROSE_QUARTZ_BLOCK, io.github.sirschrolli.kingdomsatwar.registry.Minerals.SEA_SILVER_ORE, io.github.sirschrolli.kingdomsatwar.registry.Minerals.SEA_SILVER_BLOCK, io.github.sirschrolli.kingdomsatwar.registry.Minerals.CHAOS_IRON_ORE, io.github.sirschrolli.kingdomsatwar.registry.Minerals.CHAOS_IRON_BLOCK);
+        add(BlockTags.NEEDS_STONE_TOOL, io.github.sirschrolli.kingdomsatwar.registry.Minerals.ROCK_SALT_ORE, io.github.sirschrolli.kingdomsatwar.registry.Minerals.DEEPSLATE_ROCK_SALT_ORE);
+        add(BlockTags.NEEDS_IRON_TOOL, io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_ORE, io.github.sirschrolli.kingdomsatwar.registry.Minerals.DEEPSLATE_MITHRIL_ORE, io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_BLOCK, io.github.sirschrolli.kingdomsatwar.registry.Minerals.ROSE_QUARTZ_ORE, io.github.sirschrolli.kingdomsatwar.registry.Minerals.ROSE_QUARTZ_BLOCK, io.github.sirschrolli.kingdomsatwar.registry.Minerals.SEA_SILVER_ORE,
+                io.github.sirschrolli.kingdomsatwar.registry.Minerals.SEA_SILVER_BLOCK);
+        add(BlockTags.NEEDS_DIAMOND_TOOL, io.github.sirschrolli.kingdomsatwar.registry.Minerals.CHAOS_IRON_ORE, io.github.sirschrolli.kingdomsatwar.registry.Minerals.CHAOS_IRON_BLOCK);
+        add(ModTags.Blocks.ORES_MITHRIL, io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_ORE, io.github.sirschrolli.kingdomsatwar.registry.Minerals.DEEPSLATE_MITHRIL_ORE);
+        add(ModTags.Blocks.ORES_SALT, io.github.sirschrolli.kingdomsatwar.registry.Minerals.ROCK_SALT_ORE, io.github.sirschrolli.kingdomsatwar.registry.Minerals.DEEPSLATE_ROCK_SALT_ORE);
+        add(ModTags.Blocks.ORES_ROSE_QUARTZ, io.github.sirschrolli.kingdomsatwar.registry.Minerals.ROSE_QUARTZ_ORE);
+        add(ModTags.Blocks.ORES_SEA_SILVER, io.github.sirschrolli.kingdomsatwar.registry.Minerals.SEA_SILVER_ORE);
+        add(ModTags.Blocks.ORES_CHAOS_IRON, io.github.sirschrolli.kingdomsatwar.registry.Minerals.CHAOS_IRON_ORE);
+        for (var ores : java.util.List.of(ModTags.Blocks.ORES_MITHRIL, ModTags.Blocks.ORES_SALT, ModTags.Blocks.ORES_ROSE_QUARTZ, ModTags.Blocks.ORES_SEA_SILVER,
+                ModTags.Blocks.ORES_CHAOS_IRON)) {
+            tag(Tags.BlockItems.ORES.block()).addTag(ores);
+            tag(BlockItemTags.ORES.block()).addTag(ores);
+        }
+        add(ModTags.Blocks.STORAGE_BLOCKS_MITHRIL, io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_BLOCK);
+        add(ModTags.Blocks.STORAGE_BLOCKS_SALT, io.github.sirschrolli.kingdomsatwar.registry.Minerals.SALT_BLOCK);
+        add(ModTags.Blocks.STORAGE_BLOCKS_ROSE_QUARTZ, io.github.sirschrolli.kingdomsatwar.registry.Minerals.ROSE_QUARTZ_BLOCK);
+        add(ModTags.Blocks.STORAGE_BLOCKS_SEA_SILVER, io.github.sirschrolli.kingdomsatwar.registry.Minerals.SEA_SILVER_BLOCK);
+        add(ModTags.Blocks.STORAGE_BLOCKS_CHAOS_IRON, io.github.sirschrolli.kingdomsatwar.registry.Minerals.CHAOS_IRON_BLOCK);
+        for (var storage : java.util.List.of(ModTags.Blocks.STORAGE_BLOCKS_MITHRIL, ModTags.Blocks.STORAGE_BLOCKS_SALT, ModTags.Blocks.STORAGE_BLOCKS_ROSE_QUARTZ,
+                ModTags.Blocks.STORAGE_BLOCKS_SEA_SILVER, ModTags.Blocks.STORAGE_BLOCKS_CHAOS_IRON)) {
+            tag(Tags.BlockItems.STORAGE_BLOCKS.block()).addTag(storage);
+        }
+        add(BlockTags.BEACON_BASE_BLOCKS, io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_BLOCK, io.github.sirschrolli.kingdomsatwar.registry.Minerals.SEA_SILVER_BLOCK, io.github.sirschrolli.kingdomsatwar.registry.Minerals.CHAOS_IRON_BLOCK);
+        add(BlockTags.CRYSTAL_SOUND_BLOCKS, io.github.sirschrolli.kingdomsatwar.registry.Minerals.ROSE_QUARTZ_BLOCK);
         // Chronit (seit 1.1)
         add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.AbyssGear.CHRONIT_ORE, io.github.sirschrolli.kingdomsatwar.registry.AbyssGear.CHRONIT_BLOCK);
         add(BlockTags.NEEDS_DIAMOND_TOOL, io.github.sirschrolli.kingdomsatwar.registry.AbyssGear.CHRONIT_ORE, io.github.sirschrolli.kingdomsatwar.registry.AbyssGear.CHRONIT_BLOCK);

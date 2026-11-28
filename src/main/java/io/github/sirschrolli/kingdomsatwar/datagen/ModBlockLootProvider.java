@@ -47,6 +47,25 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
 
     @Override
     protected void generate() {
+        // die Erze von 2.0
+        ore(io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_ORE, io.github.sirschrolli.kingdomsatwar.registry.Minerals.RAW_MITHRIL.get());
+        ore(io.github.sirschrolli.kingdomsatwar.registry.Minerals.DEEPSLATE_MITHRIL_ORE, io.github.sirschrolli.kingdomsatwar.registry.Minerals.RAW_MITHRIL.get());
+        for (var saltOre : java.util.List.of(io.github.sirschrolli.kingdomsatwar.registry.Minerals.ROCK_SALT_ORE,
+                io.github.sirschrolli.kingdomsatwar.registry.Minerals.DEEPSLATE_ROCK_SALT_ORE)) {
+            add(saltOre.get(), block -> createSilkTouchDispatchTable(block,
+                    (net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer.Builder<?>) applyExplosionDecay(block,
+                            LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.Minerals.SALT.get())
+                                    .apply(SetItemCountFunction.setCount(ContextIntProviders.between(2, 4)))
+                                    .apply(ApplyBonusCount.addOreBonusCount(this.enchantments.getOrThrow(Enchantments.FORTUNE))))));
+        }
+        ore(io.github.sirschrolli.kingdomsatwar.registry.Minerals.ROSE_QUARTZ_ORE, io.github.sirschrolli.kingdomsatwar.registry.Minerals.ROSE_QUARTZ.get());
+        ore(io.github.sirschrolli.kingdomsatwar.registry.Minerals.SEA_SILVER_ORE, io.github.sirschrolli.kingdomsatwar.registry.Minerals.RAW_SEA_SILVER.get());
+        ore(io.github.sirschrolli.kingdomsatwar.registry.Minerals.CHAOS_IRON_ORE, io.github.sirschrolli.kingdomsatwar.registry.Minerals.RAW_CHAOS_IRON.get());
+        for (var storage : java.util.List.of(io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_BLOCK,
+                io.github.sirschrolli.kingdomsatwar.registry.Minerals.SALT_BLOCK, io.github.sirschrolli.kingdomsatwar.registry.Minerals.ROSE_QUARTZ_BLOCK,
+                io.github.sirschrolli.kingdomsatwar.registry.Minerals.SEA_SILVER_BLOCK, io.github.sirschrolli.kingdomsatwar.registry.Minerals.CHAOS_IRON_BLOCK)) {
+            dropSelf(storage.get());
+        }
         // Baublöcke
         for (BuildingSet set : ModBlocks.BUILDING_SETS) {
             dropSelf(set.base().get());

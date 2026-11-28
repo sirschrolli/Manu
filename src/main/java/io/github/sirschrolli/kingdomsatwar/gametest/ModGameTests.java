@@ -468,6 +468,24 @@ public final class ModGameTests {
         assertDrops(helper, ModBlocks.AETHERIT_ORE, ModItems.AETHERIT.get());
         assertDrops(helper, ModBlocks.DRACONIUM_ORE, ModItems.DRACONIUM.get());
         assertDrops(helper, ModBlocks.WYVERNIT_ORE, ModItems.WYVERNIT.get());
+        // die Erze von 2.0
+        assertDrops(helper, io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_ORE, io.github.sirschrolli.kingdomsatwar.registry.Minerals.RAW_MITHRIL.get());
+        assertDrops(helper, io.github.sirschrolli.kingdomsatwar.registry.Minerals.DEEPSLATE_MITHRIL_ORE,
+                io.github.sirschrolli.kingdomsatwar.registry.Minerals.RAW_MITHRIL.get());
+        assertDrops(helper, io.github.sirschrolli.kingdomsatwar.registry.Minerals.ROCK_SALT_ORE, io.github.sirschrolli.kingdomsatwar.registry.Minerals.SALT.get());
+        assertDrops(helper, io.github.sirschrolli.kingdomsatwar.registry.Minerals.ROSE_QUARTZ_ORE, io.github.sirschrolli.kingdomsatwar.registry.Minerals.ROSE_QUARTZ.get());
+        assertDrops(helper, io.github.sirschrolli.kingdomsatwar.registry.Minerals.SEA_SILVER_ORE,
+                io.github.sirschrolli.kingdomsatwar.registry.Minerals.RAW_SEA_SILVER.get());
+        assertDrops(helper, io.github.sirschrolli.kingdomsatwar.registry.Minerals.CHAOS_IRON_ORE,
+                io.github.sirschrolli.kingdomsatwar.registry.Minerals.RAW_CHAOS_IRON.get());
+        // Mithril baut ab wie Diamant (auch Obsidian), ist schneller als Eisen und hält weniger als Diamant
+        ItemStack pick = new ItemStack(io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_PICKAXE.get());
+        helper.assertTrue(pick.isCorrectToolForDrops(Blocks.OBSIDIAN.defaultBlockState()), "Mithrilspitzhacke baut keinen Obsidian ab");
+        helper.assertTrue(pick.getDestroySpeed(Blocks.STONE.defaultBlockState()) > new ItemStack(Items.IRON_PICKAXE).getDestroySpeed(Blocks.STONE.defaultBlockState()),
+                "Mithril ist nicht schneller als Eisen");
+        helper.assertTrue(pick.getMaxDamage() > new ItemStack(Items.IRON_PICKAXE).getMaxDamage()
+                && pick.getMaxDamage() < new ItemStack(Items.DIAMOND_PICKAXE).getMaxDamage(), "Mithril hält " + pick.getMaxDamage());
+        helper.assertTrue(pick.is(net.minecraft.tags.ItemTags.PICKAXES), "Mithrilspitzhacke ist keine Spitzhacke");
         helper.succeed();
     }
 

@@ -272,6 +272,12 @@ ITEMS: dict[str, tuple] = {
     "DRACONIUM_AXE": ("draconium_axe", lambda: axe(ToolSpec(glow=True, gem=True))),
     "MOONSILVER_BLADE": ("moonsilver_blade", lambda: sword(SwordSpec(blade_len=16.4, half=0.95, depth=0.5, guard=2.6, quillon=10,
                                                                      grip=5.4, gem=True, glow_fuller=True))),
+    # Mithril (2.0): schlanke, lange Klinge, die Werkzeuge mit Stein im Kopf
+    "MITHRIL_SWORD": ("mithril_sword", lambda: sword(SwordSpec(blade_len=15.4, half=1.1, depth=0.55, guard=3.4, quillon=55, gem=True))),
+    "MITHRIL_AXE": ("mithril_axe", lambda: axe(ToolSpec(gem=True))),
+    "MITHRIL_PICKAXE": ("mithril_pickaxe", lambda: pickaxe(ToolSpec(gem=True))),
+    "MITHRIL_SHOVEL": ("mithril_shovel", lambda: shovel(ToolSpec(handle=18.5))),
+    "MITHRIL_HOE": ("mithril_hoe", lambda: hoe(ToolSpec(gem=True))),
     "TROLL_CLUB": ("troll_club", troll_club),
     "COMMAND_BATON": ("command_baton", command_baton),
     "SURVEYORS_ROD": ("surveyors_rod", surveyors_rod),

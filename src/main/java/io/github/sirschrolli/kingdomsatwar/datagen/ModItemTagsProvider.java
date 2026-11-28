@@ -283,6 +283,42 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
         tag(Tags.Items.INGOTS).addTag(ModTags.Items.INGOTS_SKY_IRON);
         add(ItemTags.BEACON_PAYMENT_ITEMS, io.github.sirschrolli.kingdomsatwar.registry.VoidGear.SKY_IRON_INGOT);
         add(ModTags.Items.REPAIRS_STARWALKER_ARMOR, io.github.sirschrolli.kingdomsatwar.registry.VoidGear.SKY_IRON_INGOT);
+        // die Erze von 2.0
+        copy(ModTags.Blocks.ORES_MITHRIL, ModTags.Items.ORES_MITHRIL);
+        copy(ModTags.Blocks.ORES_SALT, ModTags.Items.ORES_SALT);
+        copy(ModTags.Blocks.ORES_ROSE_QUARTZ, ModTags.Items.ORES_ROSE_QUARTZ);
+        copy(ModTags.Blocks.ORES_SEA_SILVER, ModTags.Items.ORES_SEA_SILVER);
+        copy(ModTags.Blocks.ORES_CHAOS_IRON, ModTags.Items.ORES_CHAOS_IRON);
+        copy(ModTags.Blocks.STORAGE_BLOCKS_MITHRIL, ModTags.Items.STORAGE_BLOCKS_MITHRIL);
+        copy(ModTags.Blocks.STORAGE_BLOCKS_SALT, ModTags.Items.STORAGE_BLOCKS_SALT);
+        copy(ModTags.Blocks.STORAGE_BLOCKS_ROSE_QUARTZ, ModTags.Items.STORAGE_BLOCKS_ROSE_QUARTZ);
+        copy(ModTags.Blocks.STORAGE_BLOCKS_SEA_SILVER, ModTags.Items.STORAGE_BLOCKS_SEA_SILVER);
+        copy(ModTags.Blocks.STORAGE_BLOCKS_CHAOS_IRON, ModTags.Items.STORAGE_BLOCKS_CHAOS_IRON);
+        add(ModTags.Items.RAW_MATERIALS_MITHRIL, io.github.sirschrolli.kingdomsatwar.registry.Minerals.RAW_MITHRIL);
+        add(ModTags.Items.RAW_MATERIALS_SEA_SILVER, io.github.sirschrolli.kingdomsatwar.registry.Minerals.RAW_SEA_SILVER);
+        add(ModTags.Items.RAW_MATERIALS_CHAOS_IRON, io.github.sirschrolli.kingdomsatwar.registry.Minerals.RAW_CHAOS_IRON);
+        for (var raw : java.util.List.of(ModTags.Items.RAW_MATERIALS_MITHRIL, ModTags.Items.RAW_MATERIALS_SEA_SILVER, ModTags.Items.RAW_MATERIALS_CHAOS_IRON)) {
+            tag(Tags.Items.RAW_MATERIALS).addTag(raw);
+        }
+        add(ModTags.Items.INGOTS_MITHRIL, io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_INGOT);
+        add(ModTags.Items.INGOTS_SEA_SILVER, io.github.sirschrolli.kingdomsatwar.registry.Minerals.SEA_SILVER_INGOT);
+        add(ModTags.Items.INGOTS_CHAOS_IRON, io.github.sirschrolli.kingdomsatwar.registry.Minerals.CHAOS_IRON_INGOT);
+        for (var ingots : java.util.List.of(ModTags.Items.INGOTS_MITHRIL, ModTags.Items.INGOTS_SEA_SILVER, ModTags.Items.INGOTS_CHAOS_IRON)) {
+            tag(Tags.Items.INGOTS).addTag(ingots);
+        }
+        add(ModTags.Items.NUGGETS_MITHRIL, io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_NUGGET);
+        tag(Tags.Items.NUGGETS).addTag(ModTags.Items.NUGGETS_MITHRIL);
+        add(ModTags.Items.GEMS_ROSE_QUARTZ, io.github.sirschrolli.kingdomsatwar.registry.Minerals.ROSE_QUARTZ);
+        tag(Tags.Items.GEMS).addTag(ModTags.Items.GEMS_ROSE_QUARTZ);
+        add(ModTags.Items.DUSTS_SALT, io.github.sirschrolli.kingdomsatwar.registry.Minerals.SALT);
+        tag(Tags.Items.DUSTS).addTag(ModTags.Items.DUSTS_SALT);
+        add(ItemTags.BEACON_PAYMENT_ITEMS, io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_INGOT, io.github.sirschrolli.kingdomsatwar.registry.Minerals.SEA_SILVER_INGOT, io.github.sirschrolli.kingdomsatwar.registry.Minerals.CHAOS_IRON_INGOT);
+        add(ModTags.Items.MITHRIL_TOOL_MATERIALS, io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_INGOT);
+        add(ItemTags.SWORDS, io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_SWORD);
+        add(ItemTags.PICKAXES, io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_PICKAXE);
+        add(ItemTags.AXES, io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_AXE);
+        add(ItemTags.SHOVELS, io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_SHOVEL);
+        add(ItemTags.HOES, io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_HOE);
         // Chronit (seit 1.1)
         copy(ModTags.Blocks.ORES_CHRONIT, ModTags.Items.ORES_CHRONIT);
         copy(ModTags.Blocks.STORAGE_BLOCKS_CHRONIT, ModTags.Items.STORAGE_BLOCKS_CHRONIT);

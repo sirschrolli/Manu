@@ -33,6 +33,17 @@ public final class ModTags {
         /** Mondsteinerz (Feenreich, seit 0.96). */
         public static final TagKey<Block> ORES_MOONSTONE = common("ores/moonstone");
         public static final TagKey<Block> ORES_AQUAMARINE = common("ores/aquamarine");
+        // seit 2.0
+        public static final TagKey<Block> ORES_MITHRIL = common("ores/mithril");
+        public static final TagKey<Block> ORES_SALT = common("ores/salt");
+        public static final TagKey<Block> ORES_ROSE_QUARTZ = common("ores/rose_quartz");
+        public static final TagKey<Block> ORES_SEA_SILVER = common("ores/sea_silver");
+        public static final TagKey<Block> ORES_CHAOS_IRON = common("ores/chaos_iron");
+        public static final TagKey<Block> STORAGE_BLOCKS_MITHRIL = common("storage_blocks/mithril");
+        public static final TagKey<Block> STORAGE_BLOCKS_SALT = common("storage_blocks/salt");
+        public static final TagKey<Block> STORAGE_BLOCKS_ROSE_QUARTZ = common("storage_blocks/rose_quartz");
+        public static final TagKey<Block> STORAGE_BLOCKS_SEA_SILVER = common("storage_blocks/sea_silver");
+        public static final TagKey<Block> STORAGE_BLOCKS_CHAOS_IRON = common("storage_blocks/chaos_iron");
         public static final TagKey<Block> ORES_DUSK_QUARTZ = common("ores/dusk_quartz");
         public static final TagKey<Block> ORES_SKY_IRON = common("ores/sky_iron");
         /** Chronit-Erz (Abgrund, seit 1.1). */
@@ -327,6 +338,27 @@ public final class ModTags {
         public static final TagKey<Item> ORES_ABYSSITE = common("ores/abyssite");
         public static final TagKey<Item> ORES_MOONSTONE = common("ores/moonstone");
         public static final TagKey<Item> ORES_AQUAMARINE = common("ores/aquamarine");
+        // seit 2.0
+        public static final TagKey<Item> ORES_MITHRIL = common("ores/mithril");
+        public static final TagKey<Item> ORES_SALT = common("ores/salt");
+        public static final TagKey<Item> ORES_ROSE_QUARTZ = common("ores/rose_quartz");
+        public static final TagKey<Item> ORES_SEA_SILVER = common("ores/sea_silver");
+        public static final TagKey<Item> ORES_CHAOS_IRON = common("ores/chaos_iron");
+        public static final TagKey<Item> STORAGE_BLOCKS_MITHRIL = common("storage_blocks/mithril");
+        public static final TagKey<Item> STORAGE_BLOCKS_SALT = common("storage_blocks/salt");
+        public static final TagKey<Item> STORAGE_BLOCKS_ROSE_QUARTZ = common("storage_blocks/rose_quartz");
+        public static final TagKey<Item> STORAGE_BLOCKS_SEA_SILVER = common("storage_blocks/sea_silver");
+        public static final TagKey<Item> STORAGE_BLOCKS_CHAOS_IRON = common("storage_blocks/chaos_iron");
+        public static final TagKey<Item> RAW_MATERIALS_MITHRIL = common("raw_materials/mithril");
+        public static final TagKey<Item> RAW_MATERIALS_SEA_SILVER = common("raw_materials/sea_silver");
+        public static final TagKey<Item> RAW_MATERIALS_CHAOS_IRON = common("raw_materials/chaos_iron");
+        public static final TagKey<Item> INGOTS_MITHRIL = common("ingots/mithril");
+        public static final TagKey<Item> INGOTS_SEA_SILVER = common("ingots/sea_silver");
+        public static final TagKey<Item> INGOTS_CHAOS_IRON = common("ingots/chaos_iron");
+        public static final TagKey<Item> NUGGETS_MITHRIL = common("nuggets/mithril");
+        public static final TagKey<Item> GEMS_ROSE_QUARTZ = common("gems/rose_quartz");
+        public static final TagKey<Item> DUSTS_SALT = common("dusts/salt");
+        public static final TagKey<Item> MITHRIL_TOOL_MATERIALS = mod("mithril_tool_materials");
         public static final TagKey<Item> ORES_DUSK_QUARTZ = common("ores/dusk_quartz");
         public static final TagKey<Item> ORES_SKY_IRON = common("ores/sky_iron");
         public static final TagKey<Item> ORES_CHRONIT = common("ores/chronit");

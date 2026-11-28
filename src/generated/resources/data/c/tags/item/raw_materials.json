@@ -2,6 +2,9 @@
   "values": [
     "#c:raw_materials/moonsilver",
     "#c:raw_materials/nightsteel",
-    "#c:raw_materials/sky_iron"
+    "#c:raw_materials/sky_iron",
+    "#c:raw_materials/mithril",
+    "#c:raw_materials/sea_silver",
+    "#c:raw_materials/chaos_iron"
   ]
 }

@@ -69,6 +69,7 @@ import items_staff  # noqa: E402
 import kingdom_textures  # noqa: E402
 import lair_textures  # noqa: E402
 import ores_art  # noqa: E402
+import minerals_textures  # noqa: E402
 import pixelart as pa  # noqa: E402
 import region_blocks  # noqa: E402
 import seal_textures  # noqa: E402
@@ -401,6 +402,7 @@ def build_all() -> dict[str, Image.Image]:
     region_blocks.build(put)
     cobble_textures.build(put)
     ores_art.build(put)
+    minerals_textures.build(put)
     crops.build(put)
     shadow_textures.build(put)
     shadow_gear_textures.build(put)

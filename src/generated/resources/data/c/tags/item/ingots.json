@@ -4,6 +4,9 @@
     "#c:ingots/moonsilver",
     "#c:ingots/nightsteel",
     "#c:ingots/abyssite",
-    "#c:ingots/sky_iron"
+    "#c:ingots/sky_iron",
+    "#c:ingots/mithril",
+    "#c:ingots/sea_silver",
+    "#c:ingots/chaos_iron"
   ]
 }

@@ -42,6 +42,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
     @Override
     protected void buildRecipes() {
+        this.minerals();
         buildingRecipes();
         decorRecipes();
         resourceRecipes();
@@ -2040,6 +2041,51 @@ public class ModRecipeProvider extends RecipeProvider {
                     .unlockedBy(getHasName(ore), has(ore)),
                     getItemName(result) + "_from_blasting_" + getItemName(ore));
         }
+    }
+
+    /** Die Erze von 2.0: Schmelzen, Blöcke, Mithrilwerkzeuge und die Speisen mit Salz. */
+    private void minerals() {
+        Item mithril = io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_INGOT.get();
+        smeltOre(mithril, 1.0f, io.github.sirschrolli.kingdomsatwar.registry.Minerals.RAW_MITHRIL.get(),
+                io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_ORE.get(), io.github.sirschrolli.kingdomsatwar.registry.Minerals.DEEPSLATE_MITHRIL_ORE.get());
+        storage(mithril, io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_BLOCK.get());
+        Item nugget = io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_NUGGET.get();
+        shaped(RecipeCategory.MISC, mithril).pattern("###").pattern("###").pattern("###").define('#', nugget)
+                .unlockedBy(getHasName(nugget), has(nugget)).save(output, key("mithril_ingot_from_nuggets"));
+        shapeless(RecipeCategory.MISC, nugget, 9).requires(mithril).unlockedBy(getHasName(mithril), has(mithril))
+                .save(output, key("mithril_nugget"));
+        tools(mithril, io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_SWORD.get(),
+                io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_PICKAXE.get(), io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_AXE.get(),
+                io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_SHOVEL.get(), io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_HOE.get());
+        Item salt = io.github.sirschrolli.kingdomsatwar.registry.Minerals.SALT.get();
+        smeltOre(salt, 0.2f, io.github.sirschrolli.kingdomsatwar.registry.Minerals.ROCK_SALT_ORE.get(),
+                io.github.sirschrolli.kingdomsatwar.registry.Minerals.DEEPSLATE_ROCK_SALT_ORE.get());
+        storage(salt, io.github.sirschrolli.kingdomsatwar.registry.Minerals.SALT_BLOCK.get());
+        Item rose = io.github.sirschrolli.kingdomsatwar.registry.Minerals.ROSE_QUARTZ.get();
+        smeltOre(rose, 1.0f, io.github.sirschrolli.kingdomsatwar.registry.Minerals.ROSE_QUARTZ_ORE.get());
+        storage(rose, io.github.sirschrolli.kingdomsatwar.registry.Minerals.ROSE_QUARTZ_BLOCK.get());
+        Item seaSilver = io.github.sirschrolli.kingdomsatwar.registry.Minerals.SEA_SILVER_INGOT.get();
+        smeltOre(seaSilver, 1.0f, io.github.sirschrolli.kingdomsatwar.registry.Minerals.RAW_SEA_SILVER.get(),
+                io.github.sirschrolli.kingdomsatwar.registry.Minerals.SEA_SILVER_ORE.get());
+        storage(seaSilver, io.github.sirschrolli.kingdomsatwar.registry.Minerals.SEA_SILVER_BLOCK.get());
+        Item chaosIron = io.github.sirschrolli.kingdomsatwar.registry.Minerals.CHAOS_IRON_INGOT.get();
+        smeltOre(chaosIron, 1.5f, io.github.sirschrolli.kingdomsatwar.registry.Minerals.RAW_CHAOS_IRON.get(),
+                io.github.sirschrolli.kingdomsatwar.registry.Minerals.CHAOS_IRON_ORE.get());
+        storage(chaosIron, io.github.sirschrolli.kingdomsatwar.registry.Minerals.CHAOS_IRON_BLOCK.get());
+        // die Speisen mit Salz
+        Item fish = io.github.sirschrolli.kingdomsatwar.registry.Cuisine.SALTED_FISH.get();
+        shapeless(RecipeCategory.FOOD, fish).requires(Items.COD).requires(salt).unlockedBy(getHasName(salt), has(salt))
+                .save(output, key("salted_fish"));
+        shapeless(RecipeCategory.FOOD, fish).requires(Items.SALMON).requires(salt).unlockedBy(getHasName(salt), has(salt))
+                .save(output, key("salted_fish_from_salmon"));
+        Item meat = io.github.sirschrolli.kingdomsatwar.registry.Cuisine.CURED_MEAT.get();
+        shapeless(RecipeCategory.FOOD, meat).requires(Items.BEEF).requires(salt).unlockedBy(getHasName(salt), has(salt))
+                .save(output, key("cured_meat"));
+        shapeless(RecipeCategory.FOOD, meat).requires(Items.PORKCHOP).requires(salt).unlockedBy(getHasName(salt), has(salt))
+                .save(output, key("cured_meat_from_porkchop"));
+        Item potatoes = io.github.sirschrolli.kingdomsatwar.registry.Cuisine.SALTED_POTATOES.get();
+        shapeless(RecipeCategory.FOOD, potatoes).requires(Items.BAKED_POTATO).requires(Items.BAKED_POTATO).requires(salt).requires(Items.BOWL)
+                .unlockedBy(getHasName(salt), has(salt)).save(output, key("salted_potatoes"));
     }
 
     private void storage(ItemLike item, ItemLike block) {
