@@ -4,6 +4,7 @@ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.client.gui.UiMotion;
 import io.github.sirschrolli.kingdomsatwar.client.gui.UiTheme;
 import io.github.sirschrolli.kingdomsatwar.economy.Coin;
+import io.github.sirschrolli.kingdomsatwar.economy.Coins;
 import io.github.sirschrolli.kingdomsatwar.economy.citizen.TradeFace;
 import io.github.sirschrolli.kingdomsatwar.entity.villager.GuildHerald;
 import io.github.sirschrolli.kingdomsatwar.network.QuestActionPayload;
@@ -28,6 +29,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jspecify.annotations.Nullable;
 
@@ -39,12 +41,12 @@ import org.jspecify.annotations.Nullable;
 public class QuestScreen extends Screen implements UiTheme.ParchmentStyle {
     private static final Identifier BACKGROUND = KingdomsAtWar.id("textures/gui/quests.png");
     private static final int WIDTH = 340;
-    private static final int HEIGHT = 214;
-    private static final int COLUMN_W = 154;
+    private static final int HEIGHT = 232;
+    private static final int COLUMN_W = 155;
     private static final int LEFT_X = 12;
-    private static final int RIGHT_X = 174;
+    private static final int RIGHT_X = 173;
     private static final int CARDS_Y = 48;
-    private static final int CARD_H = 48;
+    private static final int CARD_H = 54;
     private static final int CARD_GAP = 4;
 
     // Farben auf dem Pergament (wie im Stadtfenster)
@@ -57,6 +59,8 @@ public class QuestScreen extends Screen implements UiTheme.ParchmentStyle {
     private static final int CARD = 0x26FFF6DC;
     private static final int CARD_BORDER = 0xFFC2A472;
     private static final int STAR = 0xFFC8902A;
+    /** Bild der Heldenerfahrung in der Belohnungszeile. */
+    private static final ItemStack XP_ICON = new ItemStack(Items.EXPERIENCE_BOTTLE);
 
     private QuestBoardPayload data;
     private long receivedAt;
@@ -184,7 +188,7 @@ public class QuestScreen extends Screen implements UiTheme.ParchmentStyle {
         Component done = Component.translatable("gui.kingdomsatwar.quests.done", this.data.done());
         g.text(this.font, done, x0 + WIDTH - 12 - this.font.width(done), y0 + 14, RIBBON_TEXT, true);
 
-        // Spalten
+        // Spalten: links die Angebote, rechts die eigenen Aufträge
         int lx = x0 + LEFT_X;
         int rx = x0 + RIGHT_X;
         int hy = y0 + 35;
@@ -196,7 +200,7 @@ public class QuestScreen extends Screen implements UiTheme.ParchmentStyle {
                 .withStyle(ChatFormatting.BOLD), rx, hy, TEXT, false);
         g.fill(lx, hy + 10, lx + COLUMN_W, hy + 11, LINE);
         g.fill(rx, hy + 10, rx + COLUMN_W, hy + 11, LINE);
-        g.fill(x0 + 168, y0 + 36, x0 + 169, y0 + HEIGHT - 12, 0x40765A34);
+        g.fill(x0 + 169, y0 + 36, x0 + 170, y0 + HEIGHT - 12, 0x40765A34);
 
         boolean full = this.data.active().size() >= Quests.MAX_ACTIVE;
         List<Quest> offered = this.data.offered();
@@ -206,9 +210,14 @@ public class QuestScreen extends Screen implements UiTheme.ParchmentStyle {
         for (int i = 0; i < offered.size(); i++) {
             int cy = y0 + CARDS_Y + i * (CARD_H + CARD_GAP);
             int index = i;
-            this.card(g, lx, cy, offered.get(i), false, mouseX, mouseY);
+            Quest quest = offered.get(i);
+            this.card(g, lx, cy, quest, mouseX, mouseY);
+            this.reward(g, lx + 4, cy + 27, quest, mouseX, mouseY);
+            Component fame = Component.translatable("gui.kingdomsatwar.quests.reward_reputation", quest.reputation());
+            g.text(this.font, fame, lx + 5, cy + CARD_H - 13, MUTED, false);
             Component label = Component.translatable("gui.kingdomsatwar.quests.accept");
-            this.button(g, lx + COLUMN_W - 50, cy + CARD_H - 17, 46, 14, label, !full, mouseX, mouseY,
+            int bw = this.font.width(label) + 12;
+            this.button(g, lx + COLUMN_W - 4 - bw, cy + CARD_H - 17, bw, 14, label, !full, mouseX, mouseY,
                     () -> this.send(Quests.ACCEPT, index), full ? Component.translatable("gui.kingdomsatwar.quests.full") : null);
         }
         List<Quest> active = this.data.active();
@@ -219,12 +228,26 @@ public class QuestScreen extends Screen implements UiTheme.ParchmentStyle {
             int cy = y0 + CARDS_Y + i * (CARD_H + CARD_GAP);
             int index = i;
             Quest quest = active.get(i);
-            boolean ready = this.progress(quest) >= quest.amount();
-            this.card(g, rx, cy, quest, true, mouseX, mouseY);
-            this.button(g, rx + COLUMN_W - 68, cy + CARD_H - 17, 46, 14, Component.translatable("gui.kingdomsatwar.quests.turn_in"), ready, mouseX,
-                    mouseY, () -> this.send(Quests.TURN_IN, index), ready ? null : Component.translatable("gui.kingdomsatwar.quests.not_ready"));
+            int progress = this.progress(quest);
+            boolean ready = progress >= quest.amount();
+            this.card(g, rx, cy, quest, mouseX, mouseY);
+            // Fortschritt: Balken, darunter die Zahl
+            int bx = rx + 4;
+            int by = cy + 27;
+            int barW = COLUMN_W - 8;
+            g.fill(bx, by, bx + barW, by + 6, 0xFF8C7650);
+            g.fill(bx + 1, by + 1, bx + barW - 1, by + 5, 0xFFC9B48A);
+            int fw = Math.round((barW - 2) * Mth.clamp(progress / (float) Math.max(1, quest.amount()), 0.0f, 1.0f));
+            if (fw > 0) {
+                g.fill(bx + 1, by + 1, bx + 1 + fw, by + 5, ready ? 0xFF4E9A3A : 0xFFB0802A);
+                g.fill(bx + 1, by + 1, bx + 1 + fw, by + 2, ready ? 0xFF7CC464 : 0xFFD8A848);
+            }
+            Component count = Component.translatable("gui.kingdomsatwar.quests.count", progress, quest.amount());
+            g.text(this.font, count, rx + 5, cy + CARD_H - 13, ready ? GOOD : TEXT, false);
+            // Knöpfe: Aufgeben (zweimal klicken) ganz rechts, davor Abgeben
             boolean armed = this.confirmAbandon == i && Util.getMillis() < this.confirmUntil;
-            this.button(g, rx + COLUMN_W - 20, cy + CARD_H - 17, 16, 14, Component.literal(armed ? "!" : "✘"), true, mouseX, mouseY, () -> {
+            int ax = rx + COLUMN_W - 4 - 16;
+            this.button(g, ax, cy + CARD_H - 17, 16, 14, Component.literal(armed ? "!" : "✘"), true, mouseX, mouseY, () -> {
                 if (armed) {
                     this.send(Quests.ABANDON, index);
                     this.confirmAbandon = -1;
@@ -233,6 +256,10 @@ public class QuestScreen extends Screen implements UiTheme.ParchmentStyle {
                     this.confirmUntil = Util.getMillis() + 3000L;
                 }
             }, Component.translatable(armed ? "gui.kingdomsatwar.quests.abandon_confirm" : "gui.kingdomsatwar.quests.abandon"));
+            Component label = Component.translatable("gui.kingdomsatwar.quests.turn_in");
+            int bw = this.font.width(label) + 12;
+            this.button(g, ax - 3 - bw, cy + CARD_H - 17, bw, 14, label, ready, mouseX, mouseY, () -> this.send(Quests.TURN_IN, index),
+                    ready ? null : Component.translatable("gui.kingdomsatwar.quests.not_ready"));
         }
     }
 
@@ -245,8 +272,8 @@ public class QuestScreen extends Screen implements UiTheme.ParchmentStyle {
         return template.kind() == QuestTemplate.Kind.HUNT ? quest.progress() : Math.min(quest.amount(), Quests.count(this.minecraft.player, template));
     }
 
-    /** Eine Karte: Bild, Titel, Sterne, was verlangt ist – und darunter die Belohnung (Angebot) oder der Fortschritt (eigener Auftrag). */
-    private void card(GuiGraphicsExtractor g, int x, int y, Quest quest, boolean own, int mouseX, int mouseY) {
+    /** Eine Karte: Bild im Rahmen, Titel, Schwierigkeit als Sterne und was verlangt ist (darunter Belohnung oder Fortschritt). */
+    private void card(GuiGraphicsExtractor g, int x, int y, Quest quest, int mouseX, int mouseY) {
         QuestTemplate template = quest.kind();
         g.fill(x, y, x + COLUMN_W, y + CARD_H, CARD);
         g.outline(x, y, COLUMN_W, CARD_H, CARD_BORDER);
@@ -261,32 +288,25 @@ public class QuestScreen extends Screen implements UiTheme.ParchmentStyle {
         // Titel und Sterne
         int stars = template.tier();
         int starsW = stars * 7;
+        int sx = x + COLUMN_W - 4 - starsW;
         Component title = Component.translatable(template.titleKey()).withStyle(ChatFormatting.BOLD);
-        this.fitted(g, title, x + 25, y + 4, COLUMN_W - 29 - starsW, TEXT);
-        for (int s = 0; s < stars; s++) {
-            g.text(this.font, "★", x + COLUMN_W - 4 - starsW + s * 7, y + 4, STAR, false);
+        this.fitted(g, title, x + 25, y + 4, COLUMN_W - 31 - starsW, TEXT);
+        for (int s = 0; s < 3; s++) {
+            g.text(this.font, "★", sx - (3 - stars) * 7 + s * 7, y + 4, s < 3 - stars ? 0x40765A34 : STAR, false);
         }
         // was verlangt ist
         this.fitted(g, objective(quest, template), x + 25, y + 14, COLUMN_W - 29, MUTED);
-        if (own) {
-            // Fortschritt: Balken mit Zahl
-            int done = this.progress(quest);
-            int bx = x + 4;
-            int by = y + 26;
-            int bw = COLUMN_W - 8;
-            g.fill(bx, by, bx + bw, by + 5, 0xFF8C7650);
-            g.fill(bx + 1, by + 1, bx + bw - 1, by + 4, 0xFFC9B48A);
-            int fw = Math.round((bw - 2) * Mth.clamp(done / (float) Math.max(1, quest.amount()), 0.0f, 1.0f));
-            if (fw > 0) {
-                g.fill(bx + 1, by + 1, bx + 1 + fw, by + 4, done >= quest.amount() ? 0xFF4E9A3A : 0xFFB0802A);
-            }
-            Component count = Component.translatable("gui.kingdomsatwar.quests.count", done, quest.amount());
-            g.text(this.font, count, x + 4, y + CARD_H - 13, done >= quest.amount() ? GOOD : TEXT, false);
-        } else {
-            this.reward(g, x + 4, y + 28, quest, mouseX, mouseY);
-        }
-        if (mouseX >= x + 4 && mouseX < x + 20 && mouseY >= y + 4 && mouseY < y + 20 && template.kind() == QuestTemplate.Kind.COLLECT) {
+        if (mouseY >= y + 3 && mouseY < y + 12 && mouseX >= sx - (3 - stars) * 7 && mouseX < x + COLUMN_W - 3) {
+            g.setTooltipForNextFrame(this.font, Component.translatable("gui.kingdomsatwar.quests.tier", stars), mouseX, mouseY);
+        } else if (mouseX >= x + 4 && mouseX < x + 20 && mouseY >= y + 4 && mouseY < y + 20 && template.kind() == QuestTemplate.Kind.COLLECT) {
             g.setTooltipForNextFrame(this.font, icon, mouseX, mouseY);
+        } else if (mouseX >= x + 25 && mouseX < x + COLUMN_W - 4 && mouseY >= y + 3 && mouseY < y + 23) {
+            // gekürzte Texte stehen ganz im Tooltip
+            Component full = Component.translatable(template.titleKey());
+            MutableComponent goal = objective(quest, template);
+            if (this.font.width(full) > COLUMN_W - 31 - starsW || this.font.width(goal) > COLUMN_W - 29) {
+                g.setComponentTooltipForNextFrame(this.font, List.of(full.copy().withStyle(ChatFormatting.GOLD), goal), mouseX, mouseY);
+            }
         }
     }
 
@@ -300,7 +320,7 @@ public class QuestScreen extends Screen implements UiTheme.ParchmentStyle {
         return Component.translatable("gui.kingdomsatwar.quests.collect", quest.amount(), what);
     }
 
-    /** Die Belohnung in einer Zeile: Münzen, Heldenerfahrung, Ansehen und (manchmal) ein Gegenstand. */
+    /** Die Belohnung in einer Zeile: Münzen, Heldenerfahrung (Fläschchen) und manchmal ein Schmuckstück. */
     private void reward(GuiGraphicsExtractor g, int x, int y, Quest quest, int mouseX, int mouseY) {
         int cx = x;
         int rest = quest.coins();
@@ -309,37 +329,47 @@ public class QuestScreen extends Screen implements UiTheme.ParchmentStyle {
             int n = rest / coin.value();
             rest -= n * coin.value();
             if (n > 0) {
-                g.pose().pushMatrix();
-                g.pose().translate(cx, y - 1);
-                g.pose().scale(0.625f, 0.625f);
-                g.item(new ItemStack(coin.item()), 0, 0);
-                g.pose().popMatrix();
+                this.small(g, new ItemStack(coin.item()), cx, y);
                 String s = String.valueOf(n);
-                g.text(this.font, s, cx + 11, y, TEXT, false);
+                g.text(this.font, s, cx + 11, y + 1, TEXT, false);
                 cx += 11 + this.font.width(s) + 3;
             }
         }
-        Component xp = Component.translatable("gui.kingdomsatwar.quests.xp", quest.experience());
-        g.text(this.font, xp, cx, y, GOOD, false);
-        cx += this.font.width(xp) + 4;
+        boolean overCoins = mouseX >= x && mouseX < cx && mouseY >= y - 1 && mouseY < y + 10;
+        int ex = cx + 2;
+        this.small(g, XP_ICON, ex, y);
+        String xp = String.valueOf(quest.experience());
+        g.text(this.font, xp, ex + 11, y + 1, GOOD, false);
+        int xpEnd = ex + 11 + this.font.width(xp);
+        boolean overXp = mouseX >= ex && mouseX < xpEnd && mouseY >= y - 1 && mouseY < y + 10;
         if (!quest.bonus().isEmpty()) {
+            int bx = xpEnd + 6;
+            g.fill(bx - 1, y - 2, bx + 13, y + 12, 0x30FFE9A8);
+            g.outline(bx - 1, y - 2, 14, 14, 0x80C8902A);
             g.pose().pushMatrix();
-            g.pose().translate(cx, y - 2);
+            g.pose().translate(bx, y - 1);
             g.pose().scale(0.75f, 0.75f);
             g.item(quest.bonus(), 0, 0);
             g.pose().popMatrix();
-            if (mouseX >= cx && mouseX < cx + 12 && mouseY >= y - 2 && mouseY < y + 10) {
+            if (mouseX >= bx - 1 && mouseX < bx + 13 && mouseY >= y - 2 && mouseY < y + 12) {
                 g.setTooltipForNextFrame(this.font, quest.bonus(), mouseX, mouseY);
             }
-            cx += 14;
         }
-        if (mouseX >= x && mouseX < cx && mouseY >= y - 2 && mouseY < y + 10 && (quest.bonus().isEmpty() || mouseX < cx - 14)) {
-            List<Component> lines = List.of(Component.translatable("gui.kingdomsatwar.quests.reward").withStyle(ChatFormatting.GOLD),
-                    io.github.sirschrolli.kingdomsatwar.economy.Coins.format(quest.coins()),
-                    Component.translatable("gui.kingdomsatwar.quests.reward_xp", quest.experience()),
-                    Component.translatable("gui.kingdomsatwar.quests.reward_reputation", quest.reputation()));
-            g.setComponentTooltipForNextFrame(this.font, lines, mouseX, mouseY);
+        if (overCoins) {
+            g.setComponentTooltipForNextFrame(this.font, List.of(Component.translatable("gui.kingdomsatwar.quests.reward").withStyle(ChatFormatting.GOLD),
+                    Coins.format(quest.coins())), mouseX, mouseY);
+        } else if (overXp) {
+            g.setTooltipForNextFrame(this.font, Component.translatable("gui.kingdomsatwar.quests.reward_xp", quest.experience()), mouseX, mouseY);
         }
+    }
+
+    /** Ein Gegenstand in klein (10 Pixel) für die Belohnungszeile. */
+    private void small(GuiGraphicsExtractor g, ItemStack stack, int x, int y) {
+        g.pose().pushMatrix();
+        g.pose().translate(x, y);
+        g.pose().scale(0.625f, 0.625f);
+        g.item(stack, 0, 0);
+        g.pose().popMatrix();
     }
 
     /** Ein hölzerner Knopf wie im Stadtfenster (unter der Maus mit Goldrand); ausgegraut, wenn er nichts tun kann. */

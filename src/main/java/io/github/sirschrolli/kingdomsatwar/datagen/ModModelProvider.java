@@ -393,6 +393,7 @@ public class ModModelProvider extends ModelProvider {
         }
         flat(items, ModItems.BANDIT_SPAWN_EGG.get());
         flat(items, ModItems.VILLAGER_SPAWN_EGG.get());
+        flat(items, ModItems.GUILD_HERALD_SPAWN_EGG.get());
         flat(items, ModItems.BANDIT_ARCHER_SPAWN_EGG.get());
         flat(items, ModItems.DRAGON_HORN.get());
         // Belagerungswaffen: Munition und Bausätze

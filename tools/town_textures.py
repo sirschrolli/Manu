@@ -391,6 +391,21 @@ def trade_gui() -> Image.Image:
     return img
 
 
+
+def quest_gui() -> Image.Image:
+    """Die Auftragstafel des Gildenherolds (340 × 232): Pergament mit Band oben, Holzrahmen, Goldecken."""
+    w, h = 340, 232
+    img = Image.new("RGBA", (w, h), CLEAR)
+    t = 7
+    parchment(img, t, t, w - 2 * t, h - 2 * t, seed=1361)
+    ribbon(img, t, t, w - 2 * t, 22)
+    wood_frame(img, w, h, t, seed=71)
+    gold_corner(img, 1, 1, False, False)
+    gold_corner(img, w - 10, 1, True, False)
+    gold_corner(img, 1, h - 10, False, True)
+    gold_corner(img, w - 10, h - 10, True, True)
+    return img
+
 def build(put) -> None:
     upper, lower = banner_textures()
     put("block/town_banner_cloth_upper", upper)
@@ -399,6 +414,7 @@ def build(put) -> None:
     put("item/blueprint", blueprint_item())
     put("gui/town", town_gui())
     put("gui/trade", trade_gui())
+    put("gui/quests", quest_gui())
 
 
 if __name__ == "__main__":

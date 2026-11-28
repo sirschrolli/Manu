@@ -51,6 +51,7 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         this.add(ModEntities.CITIZEN.get(), LootTable.lootTable());
         // Dorfbewohner lassen nichts fallen (wer sie umbringt, gewinnt nichts außer schlechtem Ruf)
         this.add(ModEntities.VILLAGER.get(), LootTable.lootTable());
+        this.add(ModEntities.GUILD_HERALD.get(), LootTable.lootTable());
         // Drachen-Bosse: viele Schuppen, Draconium und Edelsteine (das Ei erscheint gesondert auf dem Nest)
         this.add(ModEntities.PYRRHON.get(), LootTable.lootTable()
                 .withPool(this.modBook(io.github.sirschrolli.kingdomsatwar.registry.ModTags.Enchantments.LOOT_DRAGON, 100))

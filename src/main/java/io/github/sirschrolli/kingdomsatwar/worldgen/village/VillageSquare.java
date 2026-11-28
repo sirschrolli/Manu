@@ -108,6 +108,8 @@ final class VillageSquare {
         // zwei Wächter auf dem Platz
         piece.guard(b, 2, 1, -r + 2, false, true);
         piece.guard(b, -2, 1, r - 2, b.random.nextBoolean());
+        // der Gildenherold mit seinen Aufträgen
+        piece.herald(b, -2, 1, -r + 2);
     }
 
     private static void clear(VillageBuilder b, int x, int z, int height) {

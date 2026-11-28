@@ -31,6 +31,7 @@ public class ModLanguageProvider extends LanguageProvider {
     protected void addTranslations() {
         EconomyLang.register(this::text);
         VillageLang.register(this::text);
+        QuestLang.register(this::text);
         WarLang.register(this::text);
         ArchitectLang.register(this::text);
         SiegeLang.register(this::text);

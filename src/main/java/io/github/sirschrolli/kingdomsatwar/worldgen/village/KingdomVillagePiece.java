@@ -335,6 +335,15 @@ public class KingdomVillagePiece extends StructurePiece {
         }
     }
 
+    /** Der Gildenherold des Dorfs bei (x, y, z) in Gebäude-Koordinaten (seit 2.0); gesetzt nur in dem Chunk, in dem er steht. */
+    public void herald(VillageBuilder b, int x, int y, int z) {
+        BlockPos pos = b.world(x, y, z);
+        if (!b.inside(pos)) {
+            return;
+        }
+        VillageResidents.herald(b.level, pos, b.random);
+    }
+
     /** Ein Wächter, der um {@code post} (Gebäude-Koordinaten) seine Runde geht; {@code archer}: Bogenschütze. */
     public void guard(VillageBuilder b, int x, int y, int z, boolean archer) {
         this.guard(b, x, y, z, archer, false);

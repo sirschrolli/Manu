@@ -122,7 +122,8 @@ public final class Quests {
         float share = template.max() == template.min() ? 0.5f : (amount - template.min()) / (float) (template.max() - template.min());
         float scale = 0.85f + 0.3f * share;
         int tier = template.tier();
-        int coins = Math.round(COINS[tier] * scale * (0.9f + 0.2f * random.nextFloat()));
+        // in ganzen Silbermünzen (so steht die Belohnung mit höchstens zwei Münzsorten da)
+        int coins = Math.max(9, Math.round(COINS[tier] * scale * (0.9f + 0.2f * random.nextFloat()) / 9.0f) * 9);
         int experience = Math.round(EXPERIENCE[tier] * scale);
         ItemStack bonus = ItemStack.EMPTY;
         if (random.nextFloat() < BONUS_CHANCE[tier]) {

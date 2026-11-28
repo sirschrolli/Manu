@@ -33,6 +33,20 @@ final class VillageResidents {
         level.addFreshEntityWithPassengers(villager);
     }
 
+    /** Der Gildenherold des Dorfs (seit 2.0): steht auf dem Platz, hat dort sein Zuhause und verteilt Aufträge. */
+    static void herald(WorldGenLevel level, BlockPos pos, RandomSource random) {
+        io.github.sirschrolli.kingdomsatwar.entity.villager.GuildHerald herald = ModEntities.GUILD_HERALD.get().create(level.getLevel(),
+                EntitySpawnReason.STRUCTURE);
+        if (herald == null) {
+            return;
+        }
+        int variant = random.nextInt(io.github.sirschrolli.kingdomsatwar.entity.villager.GuildHerald.VARIANTS);
+        herald.setup(variant, TownNames.citizen(random, variant == io.github.sirschrolli.kingdomsatwar.entity.villager.GuildHerald.VARIANTS - 1), pos);
+        herald.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, random.nextFloat() * 360.0f, 0.0f);
+        herald.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.STRUCTURE, null);
+        level.addFreshEntityWithPassengers(herald);
+    }
+
     /** Ein Tier (z. B. Schafe auf der Weide) bei (x, y, z) in Gebäude-Koordinaten, wenn die Stelle im aktuellen Chunk liegt. */
     static void animal(io.github.sirschrolli.kingdomsatwar.worldgen.umbrer.VillageBuilder b, KingdomVillagePiece piece, int x, int y, int z,
             net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> type) {

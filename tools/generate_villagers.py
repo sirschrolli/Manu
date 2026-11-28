@@ -745,6 +745,72 @@ def traveler(look, feminine: bool) -> gs.Skin:
     return s
 
 
+
+ROYAL = pal("#0c1640", "#14246a", "#1d3592", "#2a4cb8", "#4268d2")
+PLUME = pal("#8c887c", "#b4b0a4", "#d6d3ca", "#ebe9e2", "#fbfaf6")
+SEAL = hexc("#a02c24")
+
+
+def herald_panel(seed: str, back: bool):
+    """Vorder- oder Rückteil des Wappenrocks: Königsblau, Goldborte an Kanten und Saum, auf der Brust die goldene Raute."""
+    tabard = cloth(ROYAL, 3, seed, folds=(1, 6))
+    def f(x, y, w, h):
+        if not back and y == 0 and 2 <= x <= 5:
+            return CLEAR                                                    # Halsausschnitt: darunter das weiße Hemd
+        if y == h - 1:
+            return GOLD[3] if x % 2 else GOLD[2]
+        if x in (0, w - 1):
+            return GOLD[2] if y % 3 else GOLD[3]
+        # die Raute (4 × 4, oben und unten spitz)
+        if (y in (2, 5) and x in (3, 4)) or (y in (3, 4) and 2 <= x <= 5):
+            if (x, y) == (3, 3):
+                return GOLD[4]
+            return GOLD[3] if x <= 3 and y <= 3 else GOLD[2]
+        return tabard(x, y, w, h)
+    return f
+
+
+def herald(look, feminine: bool) -> gs.Skin:
+    """
+    Gildenherold: königsblauer Wappenrock (Vorder- und Rückteil auf der äußeren Schicht, an den Seiten offen) mit Goldborte
+    und goldener Raute über einem weißen Hemd, blaue Kappe mit Goldband und weißer Feder, Gürtel mit Goldschnalle und hinten
+    eine Tasche voller gesiegelter Aushänge.
+    """
+    s, skin, hair = base(look, feminine)
+    cap(s, ROYAL, band=GOLD[2], brooch=GOLD)
+    feather(s, PLUME)
+    shirt = cloth(WHITE, 3, "hshirt", folds=(1, 6))
+    def shirt_front(x, y, w, h):
+        if y == 0 and x in (3, 4):
+            return WHITE[4]
+        return shirt(x, y, w, h)
+    torso(s, shirt_front, shirt, shirt, top=WHITE[3])
+    s.fill("jacket", "front", herald_panel("htabardf", False))
+    s.fill("jacket", "back", herald_panel("htabardb", True))
+    # auf den Schultern liegt der Wappenrock auf (Borte quer über die Schulter)
+    s.band("jacket", 0, GOLD[2], ("right", "left"))
+    belt(s, 8, ramp=BROWN, buckle=GOLD)
+    def sleeve(x, y, w, h):
+        if y < 3:                                                           # kurze Flügelärmel des Wappenrocks
+            return ROYAL[3] if (x + y) % 4 else ROYAL[2]
+        if y == 3:
+            return GOLD[2]
+        return WHITE[3] if h01("hsleeve", x, y) > 0.2 else WHITE[2]
+    arms(s, sleeve, 11, skin, cuff=GOLD[3])
+    if feminine:
+        skirt_flaps(s, ROYAL, "hskirt", hem=GOLD[2])
+        dress_legs(s, ROYAL, DARK_BOOTS, "hdress")
+    else:
+        legs(s, cloth(CHARCOAL, 3, "hhose", folds=(2,), shade_bottom=False), DARK_BOOTS, 7)
+    satchel(s, BROWN, flap=LEATHER, buckle=GOLD)
+    # oben schauen gerollte Aushänge mit rotem Siegel heraus
+    x0, y0, w, h = gs.face_rect("satchel", "top")
+    for y in range(h):
+        for x in range(w):
+            s.set(x0 + x, y0 + y, hexc("#f4ecd8") if (x + y) % 2 else hexc("#dccba2"))
+    s.set(x0 + 1, y0, SEAL)
+    return s
+
 # Gesichter: (Hautton, Haare, Augen, Gesicht[, Farbvariante der Gugel])
 PROFESSIONS = {
     "peasant": (peasant, [("medium", "brown", "brown", "stubble", 0), ("light", "blond", "blue", "plain", 1),
@@ -768,6 +834,7 @@ PROFESSIONS = {
     "merchant": (merchant, [("tan", "black", "brown", "beard"), ("light", "gray", "blue", "mustache"), ("medium", "chestnut", "hazel", "woman")]),
     "traveler": (traveler, [("tan", "gray", "brown", "fullbeard"), ("medium", "brown", "green", "mustache"),
                             ("light", "red", "hazel", "woman")]),
+    "herald": (herald, [("light", "brown", "blue", "mustache"), ("dark", "black", "brown", "plain"), ("light", "red", "green", "woman")]),
 }
 
 
