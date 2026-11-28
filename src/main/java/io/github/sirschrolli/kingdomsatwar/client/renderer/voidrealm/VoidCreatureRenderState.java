@@ -17,6 +17,8 @@ public class VoidCreatureRenderState extends CreatureRenderState {
     public double blinkDy;
     public double blinkDz;
     public int seed;
+    /** Der verzerrte Wärter (Mini-Boss der Leere) statt eines Zerrlings? */
+    public boolean keeper;
     /** Sternenrochen: Phase des Flügelschlags, Neigung in der Kurve (Grad) und Steigen/Sinken. */
     public float flap;
     public float bank;

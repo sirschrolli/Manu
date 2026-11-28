@@ -53,6 +53,11 @@ PALETTES = {
                      "flesh": ramp("#301818", "#9a5450", steps=7), "bristle": ramp("#0e0c0c", "#4a4440", steps=7),
                      "cloth": ramp("#141210", "#5e5446", steps=8), "fur": ramp("#12100e", "#4e4a42", steps=7),
                      "paint": None, "glow": hexc("#a0ff80")},
+    # Gorrak, der Kerkermeister (Mini-Boss, 2.0): ein Borstenhüne mit dunkler Haut, schwarzen Borsten, verrußtem Leder und
+    # glutroter Kriegsbemalung
+    "gorrak": {**_COMMON, "skin": ramp("#341410", "#b86a58", steps=10, hue_shift=-0.03),
+               "bristle": ramp("#080404", "#3a1c14", steps=7), "cloth": ramp("#0c0908", "#463a30", steps=8),
+               "fur": ramp("#0a0806", "#54402e", steps=7), "paint": hexc("#ff6a1a")},
 }
 
 LOOKS = ("karmesin", "aschen", "gold")
@@ -123,7 +128,7 @@ def _rotten(ctx: Ctx) -> bool:
 
 
 def _brute(ctx: Ctx) -> bool:
-    return _v(ctx) == "borstenhuene"
+    return _v(ctx) in ("borstenhuene", "gorrak")
 
 
 def _skin(ctx: Ctx, base: float = 0.58, seed: int = 1):

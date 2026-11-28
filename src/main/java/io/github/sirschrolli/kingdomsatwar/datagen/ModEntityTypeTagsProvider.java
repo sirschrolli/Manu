@@ -141,6 +141,14 @@ public class ModEntityTypeTagsProvider extends TagsProvider<EntityType<?>> {
         this.tag(EntityTypeTags.UNDEAD).add(ModEntities.CRYPT_KING.key());
         this.tag(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES).add(ModEntities.CRYPT_KING.key());
         this.tag(EntityTypeTags.FALL_DAMAGE_IMMUNE).add(ModEntities.RUNE_WARDEN.key());
+        // die Hüter der Wunder der Dimensionen (2.0) – auch NICHT in c:bosses: der Kettenfürst und der Geisterkapitän sind
+        // Untote, der Schattenarchivar ein Schattenwesen (Mondsilber trifft ihn, die Umbrer meiden ihn), die Dornenkönigin
+        // gehört zum Feenvolk (Dornenhecken ritzen sie nicht)
+        this.tag(EntityTypeTags.UNDEAD).add(ModEntities.CHAIN_LORD.key()).add(ModEntities.GHOST_CAPTAIN.key());
+        this.tag(EntityTypeTags.AXOLOTL_ALWAYS_HOSTILES).add(ModEntities.GHOST_CAPTAIN.key());
+        this.tag(ModTags.EntityTypes.SHADOW_CREATURES).add(ModEntities.SHADOW_ARCHIVIST.key());
+        this.tag(ModTags.EntityTypes.FAE_CREATURES).add(ModEntities.THORN_QUEEN.key());
+        this.tag(ModTags.EntityTypes.THORN_IMMUNE).add(ModEntities.THORN_QUEEN.key());
         this.tag(EntityTypeTags.DISMOUNTS_UNDERWATER).add(ModEntities.SPIDER.key()).add(ModEntities.ZOMBIE_HORSE.key());
         this.tag(EntityTypeTags.FROG_FOOD).add(ModEntities.SLIME.key());
         this.tag(EntityTypeTags.IMMUNE_TO_OOZING).add(ModEntities.SLIME.key());

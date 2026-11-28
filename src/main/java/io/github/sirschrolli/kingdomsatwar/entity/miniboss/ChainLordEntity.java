@@ -41,7 +41,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Der Kettenfürst (seit 2.0): Herr der Kettenfeste im Abgrund – ein Gerippe aus Chaosgestein-grauen Knochen, in schwere
- * Ketten gewickelt, in denen Weltnähte violett glühen, mit dem Streitkolben in der Faust. Er sitzt oben im Bergfried auf
+ * Ketten gewickelt, in denen Weltnähte violett glühen, mit dem Streitkolben in der Faust. Er wacht oben im Bergfried vor
  * seinem Thron. Seine Künste:
  * <ul>
  *     <li><b>Kettenpeitsche</b> – ein Riss läuft auf das Ziel zu, aus dem Kettenspitzen brechen;</li>

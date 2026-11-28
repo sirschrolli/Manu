@@ -8,12 +8,16 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.Optional;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.common.loot.LootModifier;
@@ -26,6 +30,9 @@ import net.neoforged.neoforge.common.loot.LootModifier;
  * ({@code drop_valuable}); die übrigen Stapel schrumpfen auf {@code keep} ihrer Größe. Ganz leer bleibt keine Truhe, und
  * was man für den Fortgang braucht, wird nie genommen: das Herz des Meeres, die Netherit- und die Abyssit-Vorlage, der
  * Drachenkompass, die Zaubertafeln, die Prüfungsschlüssel und die Herz- und Manakristalle.
+ *
+ * <p>Glück hilft (seit 2.0, siehe {@link LuckLoot}): Wer Glück hat, findet die Truhe voller – mitunter greift er ein zweites
+ * Mal hinein, die Kargheit trifft ihn milder, und manchmal liegt ein Glücksfund obendrauf.
  */
 public class LeanLootModifier extends LootModifier {
     public static final MapCodec<LeanLootModifier> CODEC = RecordCodecBuilder.mapCodec(i -> codecStart(i).and(i.group(
@@ -55,17 +62,37 @@ public class LeanLootModifier extends LootModifier {
             return loot;
         }
         RandomSource random = context.getRandom();
+        ServerLevel level = context.getLevel();
+        // Glück (seit 2.0, siehe LuckLoot): mitunter ein zweiter Griff in die Truhe – ihre Tabelle noch einmal gezogen
+        float luck = Math.max(0.0f, context.getLuck());
+        boolean second = false;
+        if (luck > 0.0f && random.nextFloat() < LuckLoot.secondRoll(luck)) {
+            LootTable table = level.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, id));
+            int before = loot.size();
+            // (was man für den Fortgang braucht – Herz- und Manakristalle, Zaubertafeln, Schlüssel – bringt er nicht)
+            table.getRandomItemsRaw(context, LootTable.createStackSplitter(level, stack -> {
+                if (!needed(stack)) {
+                    loot.add(stack);
+                }
+            }));
+            second = loot.size() > before;
+        }
+        // ... und die Kargheit gemildert: weniger fällt weg, die Stapel schrumpfen weniger
+        float mild = LuckLoot.share(luck);
+        float drop = this.drop * (1.0f - mild);
+        float dropValuable = this.dropValuable * (1.0f - mild);
+        float keep = this.keep + (1.0f - this.keep) * mild;
         ObjectArrayList<ItemStack> kept = new ObjectArrayList<>();
         for (ItemStack stack : loot) {
             if (needed(stack)) {
                 kept.add(stack);
                 continue;
             }
-            if (random.nextFloat() < (valuable(stack) ? this.dropValuable : this.drop)) {
+            if (random.nextFloat() < (valuable(stack) ? dropValuable : drop)) {
                 continue;
             }
             if (stack.getCount() > 1) {
-                stack.setCount(Math.max(1, Math.round(stack.getCount() * this.keep)));
+                stack.setCount(Math.max(1, Math.round(stack.getCount() * keep)));
             }
             kept.add(stack);
         }
@@ -75,6 +102,15 @@ public class LeanLootModifier extends LootModifier {
             least.setCount(1);
             kept.add(least);
         }
+        // ein Glücksfund obendrauf (der bleibt immer liegen)
+        boolean found = false;
+        if (luck > 0.0f && random.nextFloat() < LuckLoot.luckyFind(luck)) {
+            int before = kept.size();
+            level.getServer().reloadableRegistries().getLootTable(ModLootTables.LUCKY_FIND)
+                    .getRandomItemsRaw(context, LootTable.createStackSplitter(level, kept::add));
+            found = kept.size() > before;
+        }
+        LuckLoot.announce(context, second, found);
         return kept;
     }
 
@@ -95,7 +131,7 @@ public class LeanLootModifier extends LootModifier {
     }
 
     /** Wertvoll: Edelsteine und Edelmetall, Verzaubertes, Seltenes, Ausrüstung und (seit 1.3) Schatzkarten. */
-    static boolean valuable(ItemStack stack) {
+    public static boolean valuable(ItemStack stack) {
         return stack.is(Items.DIAMOND) || stack.is(Items.EMERALD) || stack.is(Items.GOLD_INGOT) || stack.is(Items.GOLD_BLOCK)
                 || stack.is(Items.FILLED_MAP)
                 || stack.is(Items.NETHERITE_SCRAP) || stack.is(Items.NETHERITE_INGOT) || stack.is(Items.ENCHANTED_BOOK)

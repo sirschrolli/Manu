@@ -19,6 +19,12 @@ PALETTES = {
         "thorn": ramp("#4a1a6a", "#f0b8ff", steps=6), "glow": ramp("#8a2ad8", "#f4d0ff", steps=5),
         "mask": ramp("#2a1e24", "#9a8478", steps=7),
     },
+    # die Dornenkönigin (Mini-Boss, 2.0): dunkelrote Rosenranke, rosige Dornen und Krone, eine Maske aus bleichem Porzellan
+    "koenigin": {
+        "bark": ramp("#1c0610", "#7a2a40", steps=7), "vine": ramp("#0c1a0e", "#3a6a34", steps=7),
+        "thorn": ramp("#6a1028", "#ffd6e4", steps=6), "glow": ramp("#d81e62", "#ffe0ee", steps=5),
+        "mask": ramp("#7a6a6a", "#fff6f2", steps=7),
+    },
 }
 
 

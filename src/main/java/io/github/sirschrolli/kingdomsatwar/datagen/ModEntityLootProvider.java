@@ -635,6 +635,79 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
                 .withPool(rare(ModItems.GEMSTONE.get(), 0.5f, 0.05f))
                 .withPool(chance(ModItems.TROLL_CLUB.get(), 0.35f))
                 .withPool(hearts(1)));
+        this.realmLords();
+    }
+
+    /**
+     * Die Hüter der Wunder der Dimensionen (2.0): Stoffe ihrer Welt, Münzen und Edelsteine, ihr Relikt (ein episches Zubehör)
+     * nicht immer – nur, wenn ein Spieler sie besiegt, mit Plünderung etwas öfter –, der Herzkristall nur selten.
+     */
+    private void realmLords() {
+        java.util.function.Function<io.github.sirschrolli.kingdomsatwar.accessory.Accessory, LootPool.Builder> relic =
+                accessory -> this.rare(io.github.sirschrolli.kingdomsatwar.registry.AccessoryItems.get(accessory), RELIC_CHANCE, 0.05f);
+        // Gorrak, der Kerkermeister (Nether)
+        this.add(ModEntities.GORRAK.get(), LootTable.lootTable()
+                .withPool(drop(Items.GOLD_INGOT, 2, 4))
+                .withPool(drop(Items.IRON_CHAIN, 1, 3))
+                .withPool(material(io.github.sirschrolli.kingdomsatwar.registry.FlameGear.FIRE_OPAL.get(), 1, 2))
+                .withPool(material(ModItems.GOLD_COIN.get(), 1, 3))
+                .withPool(rare(ModItems.GEMSTONE.get(), 0.5f, 0.05f))
+                .withPool(relic.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.JAILER_BRACELET))
+                .withPool(hearts(1)));
+        // der Gartenhüter (End)
+        this.add(ModEntities.CHORUS_WARDEN.get(), LootTable.lootTable()
+                .withPool(drop(Items.CHORUS_FRUIT, 3, 6))
+                .withPool(drop(Items.ENDER_PEARL, 1, 3))
+                .withPool(material(io.github.sirschrolli.kingdomsatwar.registry.PhaseGear.PHASIT.get(), 1, 2))
+                .withPool(material(ModItems.GOLD_COIN.get(), 1, 3))
+                .withPool(rare(ModItems.GEMSTONE.get(), 0.5f, 0.05f))
+                .withPool(relic.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.CHORUS_RING))
+                .withPool(hearts(1)));
+        // der Archivar (Schattenwelt): Bücher, manchmal mit einer Verzauberung der Mod
+        this.add(ModEntities.SHADOW_ARCHIVIST.get(), LootTable.lootTable()
+                .withPool(drop(Items.BOOK, 2, 4))
+                .withPool(drop(io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.MOONSILVER_NUGGET.get(), 3, 6))
+                .withPool(material(io.github.sirschrolli.kingdomsatwar.registry.ShadowGear.DUSK_QUARTZ.get(), 1, 2))
+                .withPool(this.modBook(io.github.sirschrolli.kingdomsatwar.registry.ModTags.Enchantments.LOOT_ARCANE, 30))
+                .withPool(material(ModItems.GOLD_COIN.get(), 1, 3))
+                .withPool(relic.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.ARCHIVIST_AMULET))
+                .withPool(hearts(1)));
+        // der verzerrte Wärter (Leere)
+        this.add(ModEntities.VOID_KEEPER.get(), LootTable.lootTable()
+                .withPool(drop(io.github.sirschrolli.kingdomsatwar.registry.VoidBlocks.VOID_SHARD.get(), 2, 4))
+                .withPool(material(io.github.sirschrolli.kingdomsatwar.registry.VoidGear.SKY_IRON_INGOT.get(), 1, 2))
+                .withPool(drop(Items.GLOWSTONE_DUST, 2, 5))
+                .withPool(material(ModItems.GOLD_COIN.get(), 1, 3))
+                .withPool(rare(ModItems.GEMSTONE.get(), 0.5f, 0.05f))
+                .withPool(relic.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.BEACON_RING))
+                .withPool(hearts(1)));
+        // der Kettenfürst (Abgrund)
+        this.add(ModEntities.CHAIN_LORD.get(), LootTable.lootTable()
+                .withPool(drop(Items.BONE, 3, 6))
+                .withPool(drop(Items.IRON_CHAIN, 2, 4))
+                .withPool(material(io.github.sirschrolli.kingdomsatwar.registry.Minerals.CHAOS_IRON_INGOT.get(), 1, 1))
+                .withPool(rare(io.github.sirschrolli.kingdomsatwar.registry.AbyssGear.CHRONIT.get(), 0.4f, 0.05f))
+                .withPool(material(ModItems.GOLD_COIN.get(), 1, 3))
+                .withPool(relic.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.CHAIN_BELT))
+                .withPool(hearts(1)));
+        // Kapitän Schwarzflut (Urmeer): der Schatz eines Kapitäns
+        this.add(ModEntities.GHOST_CAPTAIN.get(), LootTable.lootTable()
+                .withPool(drop(io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.PEARL.get(), 1, 3))
+                .withPool(material(io.github.sirschrolli.kingdomsatwar.registry.SeaGear.AQUAMARINE.get(), 1, 2))
+                .withPool(drop(Items.GOLD_NUGGET, 6, 12))
+                .withPool(chance(Items.NAUTILUS_SHELL, 0.5f))
+                .withPool(material(ModItems.GOLD_COIN.get(), 2, 4))
+                .withPool(relic.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.CAPTAIN_AMULET))
+                .withPool(hearts(1)));
+        // die Dornenkönigin (Feenreich)
+        this.add(ModEntities.THORN_QUEEN.get(), LootTable.lootTable()
+                .withPool(drop(io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.FAE_DUST.get(), 2, 4))
+                .withPool(drop(Items.ROSE_BUSH, 1, 2))
+                .withPool(material(io.github.sirschrolli.kingdomsatwar.registry.Minerals.ROSE_QUARTZ.get(), 1, 2))
+                .withPool(material(io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.MOONSTONE.get(), 1, 2))
+                .withPool(material(ModItems.GOLD_COIN.get(), 1, 3))
+                .withPool(relic.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.ROSE_BRACELET))
+                .withPool(hearts(1)));
     }
 
     /** Fleisch: wird gebraten, wenn das Tier brennend stirbt; Plünderung bringt mehr. */
@@ -671,6 +744,8 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
 
     /** So selten fällt das Sonderstück eines Bosses, der mehrfach kommt (und anderes Wertvolle). */
     private static final float RARE = io.github.sirschrolli.kingdomsatwar.entity.boss.BossLoot.SIGNATURE_CHANCE;
+    /** So oft lässt ein Hüter eines Wunders sein Relikt fallen (ohne Plünderung). */
+    static final float RELIC_CHANCE = 0.35f;
 
     /** Das Sonderstück eines Bosses, der mehrfach kommt: bei jedem Sieg selten – auch beim ersten (seit 1.1.5). */
     private static LootTable.Builder signature(LootTable.Builder table, EntityType<?> boss, ItemLike item) {

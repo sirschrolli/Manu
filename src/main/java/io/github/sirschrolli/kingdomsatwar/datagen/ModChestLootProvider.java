@@ -506,8 +506,33 @@ public class ModChestLootProvider implements LootTableSubProvider {
                         this.output.lookup(Registries.LOOT_TABLE).getOrThrow(table))));
     }
 
+    /**
+     * Der Glücksfund (seit 2.0): liegt mitunter obendrauf, wenn ein Spieler mit Glück eine Truhe öffnet (siehe
+     * {@link io.github.sirschrolli.kingdomsatwar.loot.LuckLoot}) – ein Edelstein, Smaragde, Erfahrungsfläschchen, ein Diamant,
+     * ein goldener Apfel, ein Buch der Reiche oder ein Stück Zubehör (keines der Relikte: die tragen die Hüter der Wunder).
+     */
+    private void luckyFind() {
+        LootPool.Builder accessories = LootPool.lootPool().setRolls(ContextIntProviders.exactly(1));
+        for (var entry : io.github.sirschrolli.kingdomsatwar.registry.AccessoryItems.ITEMS.entrySet()) {
+            if (!entry.getKey().relic()) {
+                accessories.add(LootItem.lootTableItem(entry.getValue().get()));
+            }
+        }
+        this.output.accept(ModLootTables.LUCKY_FIND, LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                .add(item(ModItems.GEMSTONE.get(), 20, 1, 1))
+                .add(item(Items.EMERALD, 18, 1, 3))
+                .add(item(Items.EXPERIENCE_BOTTLE, 14, 2, 4))
+                .add(item(Items.DIAMOND, 8, 1, 1))
+                .add(item(Items.GOLDEN_APPLE, 8, 1, 1))
+                .add(LootItem.lootTableItem(Items.BOOK).setWeight(8).apply(EnchantRandomlyFunction.randomEnchantment()
+                        .withOneOf(this.enchantments.getOrThrow(io.github.sirschrolli.kingdomsatwar.registry.ModTags.Enchantments.LOOT_REALM))))
+                .add(net.minecraft.world.level.storage.loot.entries.NestedLootTable.inlineLootTable(
+                        LootTable.lootTable().withPool(accessories).build()).setWeight(4))));
+    }
+
     @Override
     public void run() {
+        this.luckyFind();
         this.mageTowers();
         this.villages();
         this.sites();

@@ -6161,6 +6161,104 @@ def troll_father() -> Image.Image:
                     "F": R("#f0f0ec", dark=0.55, light=1.0), "G": _glow(*["#ff8a3a"] * 7)}, prefer=("A", "B"))
 
 
+
+# =============================================================================
+# Mini-Bosse der Dimensionen (2.0): die Eier ihrer Vorbilder in ihren Farben, dazu Krone, Hut oder Kette
+# =============================================================================
+
+def _recolor(base: Callable[[], Image.Image], ramps: dict, extra: Callable[[Egg], None] | None = None) -> Image.Image:
+    """Das Ei eines Vorbilds in anderen Farben ({@code ramps} ersetzt einzelne Farbreihen); {@code extra} malt danach dazu."""
+    original = Egg.image
+
+    def image(self, colors, prefer=("A", "B", "C", "D", "E", "F", "G"), override=None):
+        if extra is not None:
+            extra(self)
+        return original(self, {**colors, **ramps}, prefer=prefer, override=override)
+
+    Egg.image = image
+    try:
+        return base()
+    finally:
+        Egg.image = original
+
+
+def gorrak() -> Image.Image:
+    """Gorrak, der Kerkermeister: der Borstenhüne mit dunkler Haut, rußschwarzem Helm und glutroter Kriegsbemalung."""
+    return _recolor(piglin_brute, {"A": R("#0c0606", dark=0.05, light=0.4), "B": R("#9a5444", dark=0.25, light=0.88),
+                                   "C": R("#4a4a52", dark=0.15, light=0.8), "E": R("#ff6a1a", dark=0.3, light=0.95)})
+
+
+def chorus_warden() -> Image.Image:
+    """Der Gartenhüter: der Leerwandler in Chorusviolett und Blütenrosa."""
+    return _recolor(enderman, {"A": R("#1c0a20", dark=0.05, light=0.45), "B": R("#26102a", dark=0.04, light=0.4),
+                               "D": R("#f0a0ff", dark=0.3, light=0.97),
+                               "F": _glow("#2a0838", "#6a1478", "#b02ac0", "#e05af0", "#ffb0ff", "#ffffff", "#ffffff"),
+                               "G": _glow("#c02ad0", "#f06aff", "#ffc8ff", "#ffffff", "#ffffff", "#ffffff", "#ffffff")})
+
+
+def shadow_archivist() -> Image.Image:
+    """Der Archivar: der Umbrer in nachtschwarzer Robe mit Gold, dazu der hohe Seherhut."""
+    def hat(e: Egg) -> None:
+        e.draw("""
+.......FF.......
+......FFFF......
+.....FFFFFF.....
+""", legend={"F": ("A", 2)})
+    return _recolor(umbrer, {"A": R("#140c2a", dark=0.06, light=0.55), "D": R("#ffd870", dark=0.3, light=0.98)}, hat)
+
+
+def void_keeper() -> Image.Image:
+    """Der verzerrte Wärter: der Zerrling in den Farben des Leuchtfeuers (Laternengold, Meerblau, Messing)."""
+    return _recolor(distortling, {"A": R("#0a1420", dark=0.05, light=0.45), "B": R("#e4d8b8", dark=0.3, light=0.99),
+                                  "C": R("#ffd27a", dark=0.3, light=0.98), "D": R("#5ab0e0", dark=0.3, light=0.97),
+                                  "G": st.fixed(*["#fff0c0"] * 7)})
+
+
+def chain_lord() -> Image.Image:
+    """Der Kettenfürst: das Brandgebein in Chaosgrau, mit violetten Weltnähten und Ketten über der Brust."""
+    def chains(e: Egg) -> None:
+        e.draw("""
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+...H.H.H.H.H....
+....H.H.H.H.H...
+""", legend={"H": ("C", 5)})
+    return _recolor(wither_skeleton, {"A": R("#2a2632", dark=0.08, light=0.6), "B": R("#4a2a5e", dark=0.12, light=0.65),
+                                      "C": R("#0a080c", dark=0.04, light=0.5), "E": R("#a090b0", dark=0.3, light=0.85),
+                                      "F": _glow("#2a0846", "#5a1488", "#8a2ac0", "#b05af0", "#d090ff", "#f0c8ff", "#fff0ff"),
+                                      "G": _glow(*["#e0a0ff"] * 7)}, chains)
+
+
+def ghost_captain() -> Image.Image:
+    """Kapitän Schwarzflut: die Wasserleiche im marineblauen Rock mit Gold, darüber der schwarze Dreispitz."""
+    def tricorn(e: Egg) -> None:
+        e.draw("""
+................
+.....FFFFFF.....
+...FFFFFFFFFF...
+..FFTTTTTTTTFF..
+""", legend={"F": ("C", 2), "T": ("E", 5)})
+    return _recolor(drowned, {"D": R("#14244e", dark=0.12, light=0.7), "E": R("#f4d060", dark=0.4, light=0.99)}, tricorn)
+
+
+def thorn_queen() -> Image.Image:
+    """Die Dornenkönigin: der Dornwicht in Rosenrot mit rosigen Dornen und goldener Krone."""
+    def crown(e: Egg) -> None:
+        e.draw("""
+....K..K..K.....
+....KKKKKKK.....
+""", legend={"K": ("D", 5)})
+    return _recolor(thorn_wight, {"A": R("#4a1a28", dark=0.2, light=0.75), "B": R("#7a2a40", dark=0.2, light=0.8),
+                                  "D": R("#ffc0d8", dark=0.4, light=1.0), "G": R("#ff4a8a", dark=0.4, light=1.0)}, crown)
+
 def build(put: Callable[[str, Image.Image], None]) -> None:
     put("item/knight_spawn_egg", knight())
     put("item/snow_leopard_spawn_egg", snow_leopard())
@@ -6278,6 +6376,9 @@ def build(put: Callable[[str, Image.Image], None]) -> None:
     put("item/crypt_king_spawn_egg", crypt_king())
     put("item/rune_warden_spawn_egg", rune_warden())
     put("item/troll_father_spawn_egg", troll_father())
+    for name, fn in (("gorrak", gorrak), ("chorus_warden", chorus_warden), ("shadow_archivist", shadow_archivist), ("void_keeper", void_keeper),
+                     ("chain_lord", chain_lord), ("ghost_captain", ghost_captain), ("thorn_queen", thorn_queen)):
+        put(f"item/{name}_spawn_egg", fn())
     for kind in DRAGONS:
         put(f"item/{kind}_dragon_spawn_egg", dragon(kind))
     for kind in MAGES:

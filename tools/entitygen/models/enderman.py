@@ -34,6 +34,14 @@ PALETTES = {
         "rift": [hexc(c) for c in ("#04201e", "#0a4a44", "#148a80", "#2ccab8", "#a0fff0", "#ffffff")],
         "crystal": ramp("#06302c", "#a8fff2", steps=7), "tooth": ramp("#3a5a58", "#d8f4f0"),
     },
+    # der Gartenhüter (Mini-Boss, 2.0): Chorusviolett und Blütenrosa, als wüchsen Chorusblüten in seinen Rissen
+    "gartenhueter": {
+        "void": ramp("#0a040c", "#3e1e40", steps=8), "nebula": ramp("#2a0a2a", "#c050c0"),
+        "star": [hexc(c) for c in ("#8a5a8a", "#c08ac8", "#f0c8f4", "#fff0ff", "#ffffff")],
+        "eye": [hexc(c) for c in ("#6a1070", "#c02ad0", "#f06aff", "#ffc8ff", "#ffffff")],
+        "rift": [hexc(c) for c in ("#2a0838", "#6a1478", "#b02ac0", "#e05af0", "#ffb0ff", "#ffffff")],
+        "crystal": ramp("#3a1240", "#ffd0ff", steps=7), "tooth": ramp("#6a5a6a", "#f6eaf6"),
+    },
 }
 
 

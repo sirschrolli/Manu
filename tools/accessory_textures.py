@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Die Bilder des Zubehörs (2.0): acht Ringe, sieben Amulette, sechs Armreife, fünf Gürtel – und die Symbole der leeren Plätze
-im Zubehörfenster.
+Die Bilder des Zubehörs (2.0): acht Ringe, sieben Amulette, sechs Armreife, fünf Gürtel, die sieben Relikte der Hüter der
+Wunder – und die Symbole der leeren Plätze im Zubehörfenster.
 
   * Ring     – ein Reif, schräg von oben gesehen (vorn breit, hinten schmal, das Loch ein Stück nach oben verschoben), oben
                die Fassung mit dem Stein; die Form des Steins verrät den Ring (rund, Herz, Tropfen, Kleeblatt …);
@@ -45,6 +45,10 @@ METAL = {
     "sea_silver": st.ramp("#86c9bd", dark=0.22, light=0.97, cool=215),
     "chaos_iron": st.ramp("#3e3450", dark=0.12, light=0.70, cool=285, chroma_dark=1.2),
     "copper": st.ramp("#c4703e", dark=0.22, light=0.93, cool=20),
+    # die Relikte der Hüter (2.0)
+    "blackiron": st.ramp("#6a6570", dark=0.16, light=0.86, cool=275, warm=40, chroma_dark=1.2),
+    "purpur": st.ramp("#a97eae", dark=0.22, light=0.96, cool=285, warm=330),
+    "rose_gold": st.ramp("#dc9a82", dark=0.24, light=0.98, cool=355, warm=60),
 }
 
 GEM = {
@@ -70,6 +74,12 @@ GEM = {
     "blaze": st.ramp("#ffb31f", dark=0.34, light=0.99, cool=30, warm=95),
     "map": st.ramp("#d8c79a", dark=0.36, light=0.98, cool=60, warm=90),
     "thorn": st.ramp("#4f9a3a", dark=0.18, light=0.86, cool=160, warm=110),
+    "chorus": st.ramp("#b47fd6", dark=0.24, light=0.99, cool=275, warm=330),
+    "void_crystal": st.ramp("#4fe3f2", dark=0.22, light=1.0, cool=230, warm=170),
+    "lantern": st.ramp("#ffc95a", dark=0.36, light=1.0, cool=25, warm=80),
+    "rose": st.ramp("#d02a46", dark=0.20, light=0.94, cool=345, warm=15, chroma_dark=1.1),
+    "ink": st.ramp("#8a5cff", dark=0.20, light=0.98, cool=270, warm=310),
+    "parchment": st.ramp("#e8dcbc", dark=0.40, light=1.0, cool=60, warm=80),
 }
 
 LEATHER = {
@@ -79,6 +89,7 @@ LEATHER = {
     "teal": st.ramp("#2f6e72", dark=0.14, light=0.78, cool=230),
     "red": st.ramp("#7e2e2a", dark=0.14, light=0.74, cool=350),
     "green": st.ramp("#4c6a34", dark=0.14, light=0.78, cool=150),
+    "black": st.ramp("#3c3440", dark=0.12, light=0.66, cool=290),
 }
 
 
@@ -595,6 +606,215 @@ BELTS = {
 }
 
 
+# ------------------------------------------------------------------------------------------------ Relikte der Hüter
+
+def jailer_bracelet() -> Image.Image:
+    """Kerkerreif (Gorrak): eine Fessel aus geschwärztem Eisen mit Goldnieten, vorn ein glühender Feueropal, rechts ein Kettenglied."""
+    c = Canvas()
+    metal = METAL["blackiron"]
+    band = bangle(c, metal)
+    gold = METAL["gold"]
+    # Goldnieten oben und unten auf der Außenseite
+    for (x, y) in ((5, 1), (3, 3), (3, 12), (5, 14)):
+        if (x, y) in band:
+            c.put(x, y, gold, "gold", 6)
+            if (x + 1, y + 1) in band:
+                c.put(x + 1, y + 1, gold, "gold", 2)
+    # das Kettenglied rechts an der Fessel (ein Oval, halb über dem Reif)
+    link = border(ell(13.0, 11.5, 1.7, 2.6))
+    for (x, y) in link:
+        c.put(x, y, METAL["iron"], "link", 4 if y < 11 else 2)
+    stone = ell(3.0, 8.0, 1.9, 1.9)
+    c.shade(grow(stone, 1) - stone, gold, "gold", cuts=(0.0, 0.4, 0.75, 0.93), low=2)
+    gem_shade(c, stone, GEM["fire_opal"])
+    return c.image(prefer=("gem", "gold", "link"))
+
+
+def chorus_ring() -> Image.Image:
+    """Chorusring (Gartenhüter): ein Reif aus Purpur, oben eine fünfblättrige Chorusblüte mit hellem Herz."""
+    c = Canvas()
+    metal = METAL["purpur"]
+    ring_band(c, metal)
+    gem = GEM["chorus"]
+    cx, cy = 7.5, 4.4
+    petals = []
+    for i in range(5):
+        a = -math.pi / 2 + i * 2 * math.pi / 5
+        petals.append(ell(cx + math.cos(a) * 2.3, cy + math.sin(a) * 2.2, 1.45, 1.45))
+    bloom = set().union(*petals)
+    # jedes Blatt gewölbt, zwischen den Blättern ein dunkler Spalt
+    for petal in petals:
+        lv = st.levels(st.light_field(petal, roundness=1.0), cuts=(-0.2, 0.3, 0.65, 0.9), low=2)
+        c.paint(petal, gem, "gem", {k: v for k, v in lv.items()})
+    for i in range(5):
+        for j in range(i + 1, 5):
+            for p in petals[i] & petals[j]:
+                c.put(p[0], p[1], gem, "gem", 1)
+    # das helle Herz der Blüte
+    heart_px = ell(cx, cy, 1.1, 1.1)
+    for (x, y) in heart_px:
+        c.put(x, y, GEM["feather"], "pistil", 5)
+    c.put(7, 4, GEM["feather"], "pistil", 6)
+    del bloom
+    return c.image(prefer=("pistil", "gem"))
+
+
+def archivist_amulet() -> Image.Image:
+    """Amulett des Archivars: ein aufgeschlagenes Buch aus Nacht, auf den Seiten Zeilen und ein violett glühendes Zeichen."""
+    c = Canvas()
+    chain(c, METAL["nightsteel"], bottom=7.5)
+    cover = METAL["nightsteel"]
+    page = GEM["parchment"]
+    ink = GEM["ink"]
+    # die Seiten wölben sich vom Rücken weg nach oben
+    left = st.polygon([(2.6, 9.0), (7.5, 10.2), (7.5, 15.0), (2.6, 13.8)])
+    right = st.polygon([(7.5, 10.2), (12.4, 9.0), (12.4, 13.8), (7.5, 15.0)])
+    pages = left | right
+    case = grow(pages, 1) - pages
+    case = {(x, y) for (x, y) in case if y >= 10 or x <= 2 or x >= 12}
+    c.shade(case, cover, "cover", cuts=(0.0, 0.45, 0.8, 0.95), low=1)
+    lv = {}
+    for (x, y) in pages:
+        lv[(x, y)] = 5 if x < 7 else 4
+    c.paint(pages, page, "page", lv)
+    # Zeilen auf den Seiten
+    for (x, y) in pages:
+        edge = (x - 1, y) not in pages or (x + 1, y) not in pages or (x, y - 1) not in pages or (x, y + 1) not in pages
+        if not edge and y % 2 == 0 and x not in (7, 8):
+            c.put(x, y, page, "page", 3 if x < 7 else 2)
+    # das glühende Zeichen in der Mitte jeder Seite
+    for (x, y, lvl) in ((5, 12, 6), (4, 11, 4), (10, 12, 6), (11, 11, 4)):
+        c.put(x, y, ink, "ink", lvl)
+    # der Rücken
+    for y in range(10, 15):
+        c.put(7, y, cover, "cover", 1)
+    for (x, y) in ((7, 8), (7, 9)):
+        c.put(x, y, cover, "chain", 3)
+    return c.image(prefer=("ink", "page", "cover"))
+
+
+def beacon_ring() -> Image.Image:
+    """Leuchtfeuerring (verzerrter Wärter): ein Reif aus Himmelseisen, oben eine kleine Laterne – Leerenkristall mit goldenem Licht."""
+    c = Canvas()
+    ring_band(c, METAL["sky_iron"])
+    gold = METAL["gold"]
+    glass = GEM["void_crystal"]
+    flame = GEM["lantern"]
+    body = {(x, y) for x in range(6, 10) for y in range(2, 7)}
+    frame = {(x, 1) for x in range(6, 10)} | {(x, 7) for x in range(5, 11)} | {(5, y) for y in range(2, 7)} | {(10, y) for y in range(2, 7)}
+    c.shade(frame, gold, "frame", cuts=(0.0, 0.4, 0.75, 0.93), low=2)
+    c.put(7, 0, gold, "frame", 5)
+    c.put(8, 0, gold, "frame", 3)
+    lv = {}
+    for (x, y) in body:
+        lv[(x, y)] = 4 if x < 8 else 3
+    c.paint(body, glass, "glass", lv)
+    # das Licht in der Mitte
+    for (x, y, lvl) in ((7, 3, 6), (8, 3, 5), (7, 4, 6), (8, 4, 6), (7, 5, 4), (8, 5, 3)):
+        c.put(x, y, flame, "flame", lvl)
+    c.put(6, 2, glass, "glass", 6)
+    return c.image(prefer=("flame", "glass", "frame"))
+
+
+def chain_belt() -> Image.Image:
+    """Kettengürtel (Kettenfürst): ein Gürtel aus Kettengliedern, die Schnalle aus Chaoseisen mit einer glühenden Weltnaht."""
+    c = Canvas()
+    cx, cy = 7.5, 8.6
+    rx, ry = 7.45, 4.6
+    thick = 2.7
+    outer = ell(cx, cy, rx, ry)
+    hole = ell(cx, cy - 1.0, rx - thick, ry - thick * 0.82)
+    strap = outer - hole
+    iron = METAL["iron"]
+    lv = {}
+    for (x, y) in strap:
+        px, py = x + 0.5 - cx, y + 0.5 - cy
+        ang = math.atan2(py / ry, px / rx)
+        front = math.sin(ang) > -0.1
+        side = -math.cos(ang)
+        v = (0.5 + 0.22 * side) if front else (0.18 + 0.2 * side)
+        base = 1 + max(0, min(4, int(v * 4.6)))
+        # Glieder: abwechselnd hell (die Bögen) und dunkel (die Durchblicke)
+        if (x + y * 2) % 4 == 0:
+            base = max(0, base - 2)
+        elif (x + y * 2) % 4 == 2:
+            base = min(5, base + 1)
+        lv[(x, y)] = base
+    c.paint(strap, iron, "metal", lv)
+    frame = {(x, y) for x in range(4, 10) for y in range(9, 15)} - {(4, 9), (9, 9), (4, 14), (9, 14)}
+    inner = {(x, y) for x in range(5, 9) for y in range(10, 14)}
+    c.shade(frame - inner, METAL["chaos_iron"], "buckle", cuts=(0.0, 0.4, 0.75, 0.93), low=1)
+    gem_shade(c, inner, GEM["chaos"], sparkle=False)
+    # die Weltnaht: ein heller Riss quer durch die Schnalle
+    for (x, y, lvl) in ((5, 10, 3), (6, 11, 6), (7, 12, 6), (8, 13, 3), (7, 11, 4)):
+        c.put(x, y, GEM["chaos"], "gem", lvl)
+    return c.image(prefer=("buckle", "gem"))
+
+
+def captain_amulet() -> Image.Image:
+    """Kompass des Kapitäns: ein goldener Kompass an der Kette; die rote Spitze der Nadel zeigt nach unten."""
+    c = Canvas()
+    gold = METAL["gold"]
+    chain(c, gold, bottom=6.6)
+    disc = ell(7.5, 11.0, 4.3, 4.3)
+    rim = border(disc)
+    face = disc - rim
+    c.shade(rim, gold, "metal", cuts=(0.0, 0.4, 0.75, 0.93), low=1)
+    sea = GEM["aquamarine"]
+    lv = {}
+    for (x, y) in face:
+        lv[(x, y)] = 2 if (x + y) % 3 else 3
+    c.paint(face, sea, "face", lv)
+    # die Striche der Himmelsrichtungen
+    for (x, y) in ((7, 8), (4, 11), (11, 11), (7, 14)):
+        if (x, y) in face:
+            c.put(x, y, GEM["pearl"], "mark", 4)
+    # die Nadel: schräg, oben Perlweiß, unten rot
+    for (x, y, lvl) in ((9, 8, 5), (9, 9, 5), (8, 9, 4), (8, 10, 5)):
+        c.put(x, y, GEM["pearl"], "needle", lvl)
+    for (x, y, lvl) in ((7, 12, 4), (6, 12, 3), (6, 13, 4), (6, 14, 3)):
+        c.put(x, y, GEM["red"], "tip", lvl)
+    c.put(7, 11, gold, "metal", 6)
+    c.put(8, 11, gold, "metal", 3)
+    c.put(7, 6, gold, "metal", 4)
+    c.put(8, 6, gold, "metal", 3)
+    return c.image(prefer=("metal", "tip", "needle"))
+
+
+def rose_bracelet() -> Image.Image:
+    """Rosenreif der Königin: Rotgold mit Dornen, vorn eine aufgeblühte rote Rose mit zwei Blättern."""
+    c = Canvas()
+    metal = METAL["rose_gold"]
+    bangle(c, metal, rx=5.0, ry=6.8)
+    thorn = GEM["thorn"]
+    for (x, y, lvl) in ((2, 1, 3), (7, 0, 3), (12, 4, 2), (13, 9, 2), (12, 13, 2), (7, 15, 2), (3, 15, 2), (1, 12, 3)):
+        c.put(x, y, thorn, "thorn", lvl)
+    # die Rose: Blütenblätter in einer Spirale (von oben gesehen), unten zwei Blätter
+    grid = ["_454_",
+            "42533",
+            "54124",
+            "32343",
+            "_323_"]
+    for j, row in enumerate(grid):
+        for i, ch in enumerate(row):
+            if ch != "_":
+                c.put(1 + i, 6 + j, GEM["rose"], "rose", int(ch))
+    for (x, y, lvl) in ((0, 11, 3), (1, 11, 4), (2, 11, 2), (4, 11, 2), (5, 11, 4), (6, 11, 3)):
+        c.put(x, y, thorn, "leaf", lvl)
+    return c.image(prefer=("rose", "leaf", "thorn"))
+
+
+RELICS = {
+    "jailer_bracelet": jailer_bracelet,
+    "chorus_ring": chorus_ring,
+    "archivist_amulet": archivist_amulet,
+    "beacon_ring": beacon_ring,
+    "chain_belt": chain_belt,
+    "captain_amulet": captain_amulet,
+    "rose_bracelet": rose_bracelet,
+}
+
+
 # ------------------------------------------------------------------------------------------------ leere Plätze
 
 SLOT_COLOR = (85, 85, 85, 255)
@@ -651,6 +871,8 @@ def items() -> dict[str, Image.Image]:
         out[name] = bracelet(kind)
     for name, (leather, metal, emblem, mark) in BELTS.items():
         out[name] = belt(LEATHER[leather], METAL[metal], GEM[emblem], mark)
+    for name, make in RELICS.items():
+        out[name] = make()
     return out
 
 

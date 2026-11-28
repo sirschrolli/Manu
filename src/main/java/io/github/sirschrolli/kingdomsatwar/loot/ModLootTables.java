@@ -20,6 +20,9 @@ public final class ModLootTables {
     /** Froschlichter: frisst ein eigener Frosch einen kleinen Magmawürfel (über einen globalen Loot-Modifier). */
     public static final ResourceKey<LootTable> FROGLIGHTS =
             ResourceKey.create(Registries.LOOT_TABLE, KingdomsAtWar.id("gameplay/froglights"));
+    /** Ein Glücksfund (seit 2.0): liegt mitunter obendrauf, wenn ein Spieler mit Glück eine Truhe öffnet (siehe LuckLoot). */
+    public static final ResourceKey<LootTable> LUCKY_FIND =
+            ResourceKey.create(Registries.LOOT_TABLE, KingdomsAtWar.id("gameplay/lucky_find"));
     /** Angeln (seit 0.79): die Truhe im Drill, wenn in Lava geangelt wird. */
     public static final ResourceKey<LootTable> FISHING_TREASURE_LAVA =
             ResourceKey.create(Registries.LOOT_TABLE, KingdomsAtWar.id("gameplay/fishing/treasure_lava"));

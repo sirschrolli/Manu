@@ -21,7 +21,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  * Das Dornenschloss (seit 2.0): in der Dornenwildnis ein verwunschenes Schloss aus Feenstein, von Dornen überwuchert. Eine
  * Ringmauer mit runden Ecktürmen und einem Torhaus umschließt den verwilderten Rosengarten mit einem schwarzen Dornbaum.
  * Im Norden der Palast mit drei Geschossen: unten der Rittersaal mit der langen Tafel und dem Kamin, darüber die Kammern
- * mit Betten und Büchern, ganz oben der Thronsaal, in dem die Dornenkönigin auf ihrem Thron aus Dornen sitzt. Laternen,
+ * mit Betten und Büchern, ganz oben der Thronsaal, in dem die Dornenkönigin (ein Mini-Boss, seit 2.0) vor ihrem Thron aus Dornen wacht. Laternen,
  * Leuchtranken und violettes Glas, Dornengeister streifen umher.
  *
  * <p>Eigene Koordinaten: y = 0 ist der Hof (Fußboden y = -1); das Tor liegt im Süden.
@@ -32,7 +32,7 @@ final class ThornCastle {
     static final int EAVES = 15;
     /** Der Palast: x -8 … 8, z -12 … -3 (die Nordmauer ist seine Rückwand). */
     static final int PX = 8, PZ0 = -12, PZ1 = -3;
-    /** Hier sitzt die Dornenkönigin. */
+    /** Hier wacht die Dornenkönigin: auf dem Podest vor ihrem Thron aus Dornen, den Blick zur Tür. */
     static final BlockPos THRONE = new BlockPos(0, FLOORS[2] + 1, -10);
     static final BlockPos CHEST = new BlockPos(-6, FLOORS[1] + 1, -10);
     static final double PAD = 16.5;
@@ -82,6 +82,8 @@ final class ThornCastle {
             Kit.mob(this.b, ModEntities.THORN_WIGHT.get(), -6, 0, 4, Direction.EAST);
             Kit.mob(this.b, ModEntities.THORN_WIGHT.get(), 6, 0, 0, Direction.WEST);
             Kit.mob(this.b, ModEntities.THORN_WIGHT.get(), 2, FLOORS[1] + 1, -6, Direction.SOUTH);
+            // die Königin steht auf dem Podest (eine untere Stufe)
+            DeepLair.boss(this.b, ModEntities.THORN_QUEEN.get(), THRONE.getX(), THRONE.getY(), THRONE.getZ(), 0.5, Direction.SOUTH);
         }
 
         private BlockState bricks(int x, int y, int z) {

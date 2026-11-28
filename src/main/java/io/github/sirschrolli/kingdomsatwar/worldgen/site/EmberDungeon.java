@@ -24,7 +24,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  * Zinnen und vier Ecktürmen, das Tor mit hochgezogenem Fallgitter, im Hof ein Becken voll Lava und ein Galgen, hinten der
  * Wachturm der Schergen. In seinem Boden führt eine breite Treppe hinab zum Zellengang: sechs Zellen hinter Gittern, mit
  * Ketten, Gebeinen und einem Spawner, an seinem Ende die Halle des Kerkermeisters mit Folterbank, Lavakesseln und seiner Truhe.
- * Brandgebeine halten Wache.
+ * Brandgebeine halten Wache; in der Halle wacht Gorrak, der Kerkermeister (ein Mini-Boss, seit 2.0).
  *
  * <p>Eigene Koordinaten: Mitte des Hofs bei (0, 0, 0), y = 0 ist der Boden des Hofs; vorn (+z) das Tor. Der Zellengang liegt
  * unter dem Wachturm und dem Hof (Boden y = -7, Decke y = -2).
@@ -40,7 +40,7 @@ final class EmberDungeon {
     static final int HALL_Z0 = 9, HALL_Z1 = 14;
     static final BlockPos KEEP_CHEST = new BlockPos(5, 0, -9);
     static final BlockPos VAULT_CHEST = new BlockPos(0, DEEP + 2, HALL_Z1);
-    /** Hier wird später der Kerkermeister stehen (Mitte der Halle). */
+    /** Hier wacht Gorrak, der Kerkermeister (vorn in der Halle, den Blick zum Zellengang). */
     static final BlockPos MASTER = new BlockPos(0, DEEP + 1, 10);
     static final double PAD = 13.5;
 
@@ -86,6 +86,7 @@ final class EmberDungeon {
             this.cells();
             this.hall();
             this.guards();
+            DeepLair.boss(this.b, ModEntities.GORRAK.get(), MASTER.getX(), MASTER.getY(), MASTER.getZ(), 0.0, Direction.NORTH);
         }
 
         /** Mauerwerk: polierte Schwarzsteinziegel, manche rissig, selten vergoldet. */

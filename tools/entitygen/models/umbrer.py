@@ -41,6 +41,8 @@ PALETTES = {
     "seer": _pal(("#28144c", "#8a5ad0"), ("#8a7ac8", "#f4eeff"), star=("#b8a8ff", "#ffffff")),
     "farmer": _pal(("#382e24", "#a08a70"), ("#6a5a3a", "#c8b47a"), straw=("#6a5424", "#e8d084")),
     "guard": _pal(("#18203c", "#5a6aa0"), ("#7a84a4", "#eef2ff"), plume=("#3a1a6a", "#a070e0")),
+    # der Archivar (Mini-Boss, 2.0): die Tracht der Seher in Nachtschwarz und altem Gold
+    "archivar": _pal(("#0c0818", "#4a3a7a"), ("#6a4a14", "#ffd870"), star=("#c8a8ff", "#ffffff")),
 }
 
 # Welches Zubehör trägt welcher Beruf (Knochen-Namen)?
@@ -51,6 +53,7 @@ GEAR = {
     "seer": {"hood", "seer_hat", "amulet"},
     "farmer": {"straw_hat"},
     "guard": {"helmet", "armor", "pauldron_l", "pauldron_r", "spear", "cape"},
+    "archivar": {"hood", "seer_hat", "amulet"},
 }
 ALL_GEAR = set().union(*GEAR.values())
 
@@ -197,7 +200,7 @@ def _robe(ctx: Ctx):
         return pick(ctx.pal["trim"], 0.55 if ctx.t == ctx.h - 1 else 0.35)
     if ctx.face == "front" and abs(ctx.local[0]) < 0.6:
         col = pick(ctx.pal["trim"], 0.3)
-    if variant == "seer" and hash01(ctx.u, ctx.v, 212) > 0.965:
+    if variant in ("seer", "archivar") and hash01(ctx.u, ctx.v, 212) > 0.965:
         star = pick(ctx.pal["star"], 0.6)
         ctx.glow = star
         return star
@@ -217,7 +220,7 @@ def _torso(ctx: Ctx):
             return pick(ctx.pal["trim"], 0.45)
         if abs(lx) < 0.5:
             return pick(ctx.pal["trim"], 0.3 if ctx.t % 3 else 0.7)
-    if ctx.params.get("variant") == "seer" and hash01(ctx.u, ctx.v, 214) > 0.965:
+    if ctx.params.get("variant") in ("seer", "archivar") and hash01(ctx.u, ctx.v, 214) > 0.965:
         star = pick(ctx.pal["star"], 0.6)
         ctx.glow = star
         return star
@@ -244,7 +247,7 @@ def _hood(ctx: Ctx):
     if _hidden(ctx):
         return None
     col = _cloth(ctx, "robe", 0.38, 0.08)
-    if ctx.params.get("variant") == "seer" and hash01(ctx.u, ctx.v, 216) > 0.96:
+    if ctx.params.get("variant") in ("seer", "archivar") and hash01(ctx.u, ctx.v, 216) > 0.96:
         star = pick(ctx.pal["star"], 0.7)
         ctx.glow = star
         return star

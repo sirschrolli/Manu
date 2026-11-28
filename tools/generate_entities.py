@@ -350,7 +350,7 @@ def main():
                 "piglin", piglin.PALETTES, preview)
     write_model(piglin_baby, "BorstlingBabyGeometry",
                 "Geometrie der jungen Borstlinge und Moderborstlinge (Knochen wie beim Vanilla-Piglin-Kind).",
-                "piglin/baby", {k: v for k, v in piglin_baby.PALETTES.items() if k != "borstenhuene"}, preview)
+                "piglin/baby", {k: v for k, v in piglin_baby.PALETTES.items() if k not in ("borstenhuene", "gorrak")}, preview)
     write_model(hoglin, "GlutkeilerGeometry",
                 "Geometrie der Glutkeiler und Moderkeiler (Knochen wie beim Vanilla-Hoglin; Pilze nur beim Karmesinkeiler, Kruste nur beim Schlackenkeiler bemalt).",
                 "hoglin", hoglin.PALETTES, preview)

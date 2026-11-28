@@ -22,7 +22,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  * Die Galeone (seit 2.0): ein großes Kriegsschiff, gesunken und auf die Seite gekippt im Sand des Urmeers. Ein hohes Heck
  * mit der Kajüte des Kapitäns, ein Vorderkastell, Stückpforten mit Kanonen an beiden Seiten, zwei Decks, im Bauch die
  * Ladung. Der Großmast ist gebrochen und liegt neben dem Rumpf, am Fockmast hängen noch Fetzen der Segel. Korallen und
- * Tang überwuchern das Holz, Gold liegt verstreut im Laderaum. In der Kajüte wartet der Geisterkapitän; Ertrunkene
+ * Tang überwuchern das Holz, Gold liegt verstreut im Laderaum. In der Kajüte wartet der Geisterkapitän (ein Mini-Boss, seit 2.0); Ertrunkene
  * treiben über dem Deck, ein Hai zieht seine Kreise.
  *
  * <p>Eigene Koordinaten: y = 0 ist der Meeresgrund (Sand y = -1); der Bug zeigt nach vorn (+z).
@@ -30,7 +30,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 final class Galleon {
     static final int LEN = 17;
     static final int DECK = 6;
-    /** Der Kapitän erscheint in seiner Kajüte im Heck. */
+    /** Hier wartet Kapitän Schwarzflut, der Geisterkapitän: in seiner Kajüte im Heck, den Blick zum Bug. */
     static final BlockPos CAPTAIN = new BlockPos(0, DECK + 1, -12);
     static final BlockPos CHEST = new BlockPos(0, DECK + 1, -15);
     /** Wie stark das Schiff zur Seite gekippt liegt (Blöcke Höhe je Block Breite). */
@@ -77,6 +77,8 @@ final class Galleon {
             Kit.mob(this.b, ModEntities.DROWNED.get(), 1, DECK + 2, -4, Direction.NORTH);
             Kit.mob(this.b, ModEntities.SHARK.get(), 10, 9, -6, Direction.NORTH);
             Kit.mob(this.b, ModEntities.ANGLERFISH.get(), 1, 2, -4, Direction.SOUTH);
+            DeepLair.boss(this.b, ModEntities.GHOST_CAPTAIN.get(), CAPTAIN.getX(), CAPTAIN.getY() + (int) Math.round(CAPTAIN.getX() * ROLL),
+                    CAPTAIN.getZ(), 0.0, Direction.SOUTH);
         }
 
         private BlockState water() {

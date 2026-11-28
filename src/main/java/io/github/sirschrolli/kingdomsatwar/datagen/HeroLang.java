@@ -191,7 +191,13 @@ final class HeroLang {
         talent(text, "arcana", "Arcana", "Zauberkunst", "+%s mana", "+%s Mana",
                 "+8 mana and 4 % faster mana recovery per point", "+8 Mana und 4 % schnellere Erholung des Manas je Punkt");
         talent(text, "fortune", "Fortune", "Glück", "+%s luck", "+%s Glück",
-                "+0.2 luck per point – better loot in chests", "+0,2 Glück je Punkt – bessere Beute in Truhen");
+                "+0.2 luck per point: chests stay fuller, often you reach in a second time, and now and then a lucky find lies on top "
+                        + "(gems, diamonds, books, accessories)",
+                "+0,2 Glück je Punkt: Truhen bleiben voller, oft greifst du ein zweites Mal hinein, und mitunter liegt ein Glücksfund "
+                        + "obendrauf (Edelsteine, Diamanten, Bücher, Zubehör)");
+        text.add("loot.kingdomsatwar.luck.second", "✦ Luck: you reach into the chest a second time", "✦ Glück: ein zweiter Griff in die Truhe");
+        text.add("loot.kingdomsatwar.luck.find", "✦ Luck: a lucky find!", "✦ Glück: ein Glücksfund!");
+        text.add("loot.kingdomsatwar.luck.both", "✦ Luck: a second reach – and a lucky find!", "✦ Glück: ein zweiter Griff – und ein Glücksfund!");
         talent(text, "fishing", "Angling", "Angelkunst", "+%s %% bite", "+%s %% Biss",
                 "Fish bite 1.5 % sooner and the catch zone in the fight grows by 1 % per point; in mastery 1 % sooner, 1 % more zone and "
                         + "0.1 luck for fishing per point (rarer fish, less junk, more chests)",

@@ -25,7 +25,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  * Die Kettenfeste (seit 2.0): eine Burg aus Chaosgestein auf einem treibenden Felsen, der an vier gewaltigen Ketten von
  * Ankerfelsen hoch darüber hängt. Eine runde Ringmauer mit vier Türmen umschließt den Hof, in der Mitte steht der
  * Bergfried mit drei Geschossen: unten die Rüstkammer, darüber die Zellen mit Ketten an den Wänden, oben die Halle mit
- * dem Thron des Kettenfürsten. Weltnähte glühen im Fels. Skelette halten Wache.
+ * dem Thron des Kettenfürsten (ein Mini-Boss, seit 2.0). Weltnähte glühen im Fels. Skelette halten Wache.
  *
  * <p>Eigene Koordinaten: y = 0 ist der Hof (Fußboden y = -1).
  */
@@ -34,7 +34,7 @@ final class ChainKeep {
     static final int K = 4;
     static final int[] FLOORS = {-1, 5, 10};
     static final int ROOF = 15;
-    /** Hier thront der Kettenfürst (oben in der Halle). */
+    /** Hier wacht der Kettenfürst: oben in der Halle vor seinem Thron, den Blick zur Treppe. */
     static final BlockPos THRONE = new BlockPos(0, FLOORS[2] + 1, -2);
     static final BlockPos CHEST = new BlockPos(-3, 0, -3);
     static final double ROCK = 12.5;
@@ -95,6 +95,7 @@ final class ChainKeep {
                 }
             }
             Kit.mob(this.b, ModEntities.SKELETON.get(), 0, FLOORS[1] + 1, 2, Direction.NORTH);
+            DeepLair.boss(this.b, ModEntities.CHAIN_LORD.get(), THRONE.getX(), THRONE.getY(), THRONE.getZ(), 0.0, Direction.SOUTH);
         }
 
         private BlockState bricks(int x, int y, int z) {

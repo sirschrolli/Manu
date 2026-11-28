@@ -11,6 +11,7 @@ import io.github.sirschrolli.kingdomsatwar.network.QuestBoardPayload;
 import io.github.sirschrolli.kingdomsatwar.registry.AccessoryItems;
 import io.github.sirschrolli.kingdomsatwar.registry.ModAttachments;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -127,7 +128,8 @@ public final class Quests {
         int experience = Math.round(EXPERIENCE[tier] * scale);
         ItemStack bonus = ItemStack.EMPTY;
         if (random.nextFloat() < BONUS_CHANCE[tier]) {
-            Accessory[] all = Accessory.values();
+            // (die Relikte gibt es nur bei den Hütern der Wunder)
+            Accessory[] all = Arrays.stream(Accessory.values()).filter(accessory -> !accessory.relic()).toArray(Accessory[]::new);
             bonus = new ItemStack(AccessoryItems.get(all[random.nextInt(all.length)]));
         }
         return new Quest(template.id(), amount, 0, coins, experience, REPUTATION[tier], bonus);

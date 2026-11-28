@@ -23,14 +23,14 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  * Der Chorusgarten (seit 2.0): Auf einer Insel des End hat jemand einen Garten angelegt – eine niedrige Mauer aus
  * Endsteinziegeln mit Purpurpfosten und Endstäben, Wege aus Purpur, in den Beeten hohe Chorusgewächse und Sträucher voller
  * Schwebebeeren. In der Mitte ein Brunnen unter einem Pavillon aus Purpur und violettem Glas, hinten das Gärtnerhaus mit
- * Vorräten an Chorusmarmelade. Ein Leerwandler pflegt die Beete.
+ * Vorräten an Chorusmarmelade. Ein Leerwandler pflegt die Beete; am Brunnen schläft der Gartenhüter (ein Mini-Boss, seit 2.0).
  *
  * <p>Eigene Koordinaten: y = 0 ist der Boden des Gartens (Fußboden y = -1); vorn (+z) das Tor, die Mitte bei (0, 0, 0).
  */
 final class ChorusGarden {
     static final int WALL = 12;
     static final BlockPos CHEST = new BlockPos(10, 0, -10);
-    /** Der Platz am Brunnen (hier kann später der Wächter des Gartens stehen). */
+    /** Der Platz am Brunnen: Hier schläft der Gartenhüter, den Blick zum Tor. */
     static final BlockPos CENTER = new BlockPos(0, 0, 3);
     static final double PAD = 14.5;
 
@@ -72,6 +72,7 @@ final class ChorusGarden {
             this.pavilion();
             this.hut();
             Kit.mob(this.b, ModEntities.ENDERMAN.get(), -5, 0, 5, Direction.EAST);
+            DeepLair.boss(this.b, ModEntities.CHORUS_WARDEN.get(), CENTER.getX(), CENTER.getY(), CENTER.getZ(), 0.0, Direction.SOUTH);
         }
 
         private BlockState rod(Direction up) {

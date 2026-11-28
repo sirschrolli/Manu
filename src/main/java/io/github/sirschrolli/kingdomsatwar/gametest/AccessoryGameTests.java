@@ -347,12 +347,12 @@ final class AccessoryGameTests {
         Item leather = Backpacks.REINFORCED_LEATHER.get();
         ItemStack belt = craft(helper, leather, gold, leather, null, Items.GOLDEN_APPLE, null);
         helper.assertTrue(belt.is(AccessoryItems.get(Accessory.VITALITY_BELT)), "Lebensgürtel: " + belt);
-        // jedes Teil hat ein Rezept
+        // jedes Teil hat ein Rezept – nur die Relikte nicht (die tragen die Hüter der Wunder)
         for (Accessory accessory : Accessory.values()) {
             Item item = AccessoryItems.get(accessory);
             boolean found = helper.getLevel().getServer().getRecipeManager().getRecipes().stream()
                     .anyMatch(holder -> holder.id().identifier().getPath().equals(accessory.id()));
-            helper.assertTrue(found, "Kein Rezept für " + item);
+            helper.assertTrue(found != accessory.relic(), (accessory.relic() ? "Rezept für das Relikt " : "Kein Rezept für ") + item);
         }
         helper.succeed();
     }

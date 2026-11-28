@@ -21,7 +21,8 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  * mit Büchern ausgekleidet, eine Galerie läuft auf halber Höhe rings um den Lichthof, eine Treppe führt hinauf. In der
  * Mitte steht ein Zaubertisch im Kreis der Regale, darüber hängt an einer langen Kette der Leuchter aus der gestuften
  * Kuppel, durch deren Auge violettes Licht fällt. Hohe blaue Fenster, ein Säulenportal im Süden, Glimmerranken unter der
- * Kuppel, Spinnweben auf der Galerie. Ein Schattenpirscher hat sich hier eingenistet, Seelenlichter schweben im Hof.
+ * Kuppel, Spinnweben auf der Galerie. Ein Schattenpirscher hat sich hier eingenistet, Seelenlichter schweben im Hof; am
+ * Zaubertisch wacht der Archivar (ein Mini-Boss, seit 2.0).
  *
  * <p>Eigene Koordinaten: y = 0 ist der Boden (Fußboden y = -1); das Portal liegt im Süden (+z).
  */
@@ -33,6 +34,8 @@ final class ShadowLibrary {
     /** Die Oberkante der Mauer; darüber die Kuppel. */
     static final int WALL = 11;
     static final BlockPos CHEST = new BlockPos(0, GALLERY + 1, -7);
+    /** Hier wacht der Archivar: vor dem Kreis der Regale um den Zaubertisch, den Blick zum Portal. */
+    static final BlockPos ARCHIVIST = new BlockPos(0, 0, 3);
     static final double PAD = 14.5;
 
     private ShadowLibrary() {}
@@ -79,6 +82,7 @@ final class ShadowLibrary {
             Kit.mob(this.b, ModEntities.SHADE_STALKER.get(), -6, GALLERY + 1, 4, Direction.EAST);
             Kit.mob(this.b, ModEntities.GLIMMER_MOTH.get(), 2, 4, -2, Direction.SOUTH);
             Kit.mob(this.b, ModEntities.GLIMMER_MOTH.get(), -3, 7, 2, Direction.NORTH);
+            DeepLair.boss(this.b, ModEntities.SHADOW_ARCHIVIST.get(), ARCHIVIST.getX(), ARCHIVIST.getY(), ARCHIVIST.getZ(), 0.0, Direction.SOUTH);
         }
 
         /** Gehört (x, z) zum Achteck mit Halbmesser r? */

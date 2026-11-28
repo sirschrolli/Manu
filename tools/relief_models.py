@@ -107,6 +107,8 @@ ACCESSORIES = [
     "ember_amulet", "tide_amulet", "moon_amulet", "heart_amulet", "summit_amulet", "feather_amulet", "chaos_amulet",
     "force_bracelet", "steadfast_bracelet", "bulwark_bracelet", "quick_bracelet", "magnet_bracelet", "thorn_bracelet",
     "traveler_belt", "power_belt", "leaper_belt", "swimmer_belt", "vitality_belt",
+    # die Relikte der Hüter der Wunder
+    "jailer_bracelet", "chorus_ring", "archivist_amulet", "beacon_ring", "chain_belt", "captain_amulet", "rose_bracelet",
 ]
 GROUPS |= {
     (1.0, 0.45): ACCESSORIES,

@@ -37,8 +37,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Der verzerrte Wärter (seit 2.0): Einst hielt er das Leuchtfeuer am Rand der Leere am Brennen; die Leere hat ihn verzerrt,
- * bis nur ein flackerndes Bruchstückwesen blieb – mit einer Laterne aus Leerenkristall, wo sein Herz war. Er wacht vor
- * seinem Haus am Fuß des Turms. Seine Künste:
+ * bis nur ein flackerndes Bruchstückwesen blieb – mit einer Laterne aus Leerenkristall, wo sein Herz war. Er wacht auf
+ * der Plattform vor dem Turm, über dem Abgrund. Seine Künste:
  * <ul>
  *     <li><b>Rissprung</b> – er flackert und steht im Rücken seines Ziels, dann ein lähmender Hieb;</li>
  *     <li><b>Leuchtpfad</b> – ein Riss läuft auf das Ziel zu, aus dem Lichtsäulen schießen;</li>

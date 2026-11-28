@@ -6,6 +6,8 @@ import net.minecraft.world.entity.AnimationState;
 
 /** Zeichenzustand der Umbrer und ihrer Wächter. */
 public class UmbrerRenderState extends LivingEntityRenderState {
+    /** Der Archivar (Mini-Boss der Schattenwelt) statt eines Umbrers? */
+    public boolean archivist;
     public UmbrerProfession profession = UmbrerProfession.MOONSMITH;
     /** Handelt gerade (zeigt die Ware). */
     public boolean trading;

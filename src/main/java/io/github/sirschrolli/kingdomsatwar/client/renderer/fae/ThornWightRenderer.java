@@ -14,20 +14,27 @@ import net.minecraft.resources.Identifier;
 public class ThornWightRenderer extends MobRenderer<ThornWightEntity, FaeRenderState, ThornWightModel> {
     private static final Identifier TEXTURE = KingdomsAtWar.id("textures/entity/thorn_wight/thorn_wight.png");
     private static final RenderType GLOW = RenderTypes.eyes(KingdomsAtWar.id("textures/entity/thorn_wight/thorn_wight_glow.png"));
+    /** Die Dornenkönigin (Mini-Boss, seit 2.0): dieselbe Gestalt in Rosenrot mit goldener Krone. */
+    private static final Identifier QUEEN = KingdomsAtWar.id("textures/entity/thorn_wight/koenigin.png");
+    private static final RenderType QUEEN_GLOW = RenderTypes.eyes(KingdomsAtWar.id("textures/entity/thorn_wight/koenigin_glow.png"));
+
+    public static class State extends FaeRenderState {
+        public boolean queen;
+    }
 
     public ThornWightRenderer(EntityRendererProvider.Context context) {
         super(context, new ThornWightModel(context.bakeLayer(ModModelLayers.THORN_WIGHT)), 0.6f);
-        this.addLayer(new GlowLayer<>(this, state -> GLOW));
+        this.addLayer(new GlowLayer<>(this, state -> state instanceof State s && s.queen ? QUEEN_GLOW : GLOW));
     }
 
     @Override
     public Identifier getTextureLocation(FaeRenderState state) {
-        return TEXTURE;
+        return state instanceof State s && s.queen ? QUEEN : TEXTURE;
     }
 
     @Override
     public FaeRenderState createRenderState() {
-        return new FaeRenderState();
+        return new State();
     }
 
     @Override
@@ -35,5 +42,8 @@ public class ThornWightRenderer extends MobRenderer<ThornWightEntity, FaeRenderS
         super.extractRenderState(entity, state, partialTicks);
         state.slash.copyFrom(entity.slashAnimation);
         state.volley.copyFrom(entity.volleyAnimation);
+        if (state instanceof State s) {
+            s.queen = entity instanceof io.github.sirschrolli.kingdomsatwar.entity.miniboss.ThornQueenEntity;
+        }
     }
 }

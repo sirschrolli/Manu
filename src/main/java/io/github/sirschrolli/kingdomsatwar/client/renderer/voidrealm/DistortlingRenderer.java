@@ -25,17 +25,15 @@ public class DistortlingRenderer extends MobRenderer<DistortlingEntity, VoidCrea
     private static final Identifier TEXTURE = KingdomsAtWar.id("textures/entity/distortling/distortling.png");
     private static final RenderType GLOW = RenderTypes.eyes(KingdomsAtWar.id("textures/entity/distortling/distortling_glow.png"));
     private static final RenderType GHOST = RenderTypes.entityTranslucentEmissive(KingdomsAtWar.id("textures/entity/distortling/distortling_ghost.png"));
+    /** Der verzerrte Wärter (Mini-Boss, seit 2.0): dieselbe Gestalt in den Farben des Leuchtfeuers. */
+    private static final Identifier KEEPER = KingdomsAtWar.id("textures/entity/distortling/waerter.png");
+    private static final RenderType KEEPER_GLOW = RenderTypes.eyes(KingdomsAtWar.id("textures/entity/distortling/waerter_glow.png"));
     private static final int CYAN = 0x5AF0FF;
     private static final int MAGENTA = 0xFF5AE0;
 
     public DistortlingRenderer(EntityRendererProvider.Context context) {
         super(context, new DistortlingModel(context.bakeLayer(ModModelLayers.DISTORTLING)), 0.45f);
-        this.addLayer(new EyesLayer<>(this) {
-            @Override
-            public RenderType renderType() {
-                return GLOW;
-            }
-        });
+        this.addLayer(new io.github.sirschrolli.kingdomsatwar.client.renderer.monster.GlowLayer<>(this, state -> state.keeper ? KEEPER_GLOW : GLOW));
         this.addLayer(new RenderLayer<>(this) {
             @Override
             public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, VoidCreatureRenderState state, float yRot,
@@ -80,7 +78,7 @@ public class DistortlingRenderer extends MobRenderer<DistortlingEntity, VoidCrea
 
     @Override
     public Identifier getTextureLocation(VoidCreatureRenderState state) {
-        return TEXTURE;
+        return state.keeper ? KEEPER : TEXTURE;
     }
 
     @Override
@@ -92,6 +90,7 @@ public class DistortlingRenderer extends MobRenderer<DistortlingEntity, VoidCrea
     public void extractRenderState(DistortlingEntity entity, VoidCreatureRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.attack.copyFrom(entity.attackAnimation);
+        state.keeper = entity instanceof io.github.sirschrolli.kingdomsatwar.entity.miniboss.VoidKeeperEntity;
         state.seed = entity.getId();
         state.sinceBlink = entity.tickCount - entity.blinkTick + partialTicks;
         double x = Mth.lerp(partialTicks, entity.xOld, entity.getX());

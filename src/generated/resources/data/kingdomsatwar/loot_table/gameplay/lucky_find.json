@@ -1,0 +1,202 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 1,
+              "min": 1
+            }
+          },
+          "name": "kingdomsatwar:gemstone",
+          "weight": 20
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 3,
+              "min": 1
+            }
+          },
+          "name": "minecraft:emerald",
+          "weight": 18
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 4,
+              "min": 2
+            }
+          },
+          "name": "minecraft:experience_bottle",
+          "weight": 14
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 1,
+              "min": 1
+            }
+          },
+          "name": "minecraft:diamond",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 1,
+              "min": 1
+            }
+          },
+          "name": "minecraft:golden_apple",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:enchant_randomly",
+            "options": "#kingdomsatwar:loot/realm"
+          },
+          "name": "minecraft:book",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": {
+            "pools": [
+              {
+                "entries": [
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:strength_ring"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:life_ring"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:swiftness_ring"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:warding_ring"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:miner_ring"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:fortune_ring"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:reach_ring"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:vampire_ring"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:ember_amulet"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:tide_amulet"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:moon_amulet"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:heart_amulet"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:summit_amulet"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:feather_amulet"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:chaos_amulet"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:force_bracelet"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:steadfast_bracelet"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:bulwark_bracelet"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:quick_bracelet"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:magnet_bracelet"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:thorn_bracelet"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:traveler_belt"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:power_belt"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:leaper_belt"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:swimmer_belt"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:vitality_belt"
+                  }
+                ],
+                "rolls": 1
+              }
+            ]
+          },
+          "weight": 4
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "kingdomsatwar:gameplay/lucky_find"
+}

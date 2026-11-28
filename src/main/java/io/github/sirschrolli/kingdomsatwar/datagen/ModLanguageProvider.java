@@ -993,6 +993,21 @@ public class ModLanguageProvider extends LanguageProvider {
         creature(ModEntities.TROLL_FATHER, io.github.sirschrolli.kingdomsatwar.registry.DeepLairs.TROLL_FATHER_SPAWN_EGG,
                 "Grumbold, the Troll Father", "Grumbold, der Trollvater", "Trollvater");
         add(ModEntities.TROLL_BOULDER.get(), pick("Troll Boulder", "Trollbrocken"));
+        // die Hüter der Wunder der Dimensionen (2.0)
+        add(ModEntities.GORRAK.get(), pick("Gorrak, the Jailer", "Gorrak, der Kerkermeister"));
+        item(io.github.sirschrolli.kingdomsatwar.registry.RealmLairs.GORRAK_SPAWN_EGG, "Gorrak Spawn Egg", "Gorrak-Spawn-Ei");
+        creature(ModEntities.CHORUS_WARDEN, io.github.sirschrolli.kingdomsatwar.registry.RealmLairs.CHORUS_WARDEN_SPAWN_EGG,
+                "Chorus Warden", "Gartenhüter", "Gartenhüter");
+        creature(ModEntities.SHADOW_ARCHIVIST, io.github.sirschrolli.kingdomsatwar.registry.RealmLairs.SHADOW_ARCHIVIST_SPAWN_EGG,
+                "Shadow Archivist", "Schattenarchivar", "Schattenarchivar");
+        creature(ModEntities.VOID_KEEPER, io.github.sirschrolli.kingdomsatwar.registry.RealmLairs.VOID_KEEPER_SPAWN_EGG,
+                "Warped Keeper", "Verzerrter Wärter", "Wärter");
+        creature(ModEntities.CHAIN_LORD, io.github.sirschrolli.kingdomsatwar.registry.RealmLairs.CHAIN_LORD_SPAWN_EGG,
+                "Chain Lord", "Kettenfürst", "Kettenfürst");
+        add(ModEntities.GHOST_CAPTAIN.get(), pick("Captain Blacktide", "Kapitän Schwarzflut"));
+        item(io.github.sirschrolli.kingdomsatwar.registry.RealmLairs.GHOST_CAPTAIN_SPAWN_EGG, "Ghost Captain Spawn Egg", "Geisterkapitän-Spawn-Ei");
+        creature(ModEntities.THORN_QUEEN, io.github.sirschrolli.kingdomsatwar.registry.RealmLairs.THORN_QUEEN_SPAWN_EGG,
+                "Thorn Queen", "Dornenkönigin", "Dornenkönigin");
         text("miniboss.kingdomsatwar.awake", "%s awakens!", "%s erwacht!");
         text("miniboss.kingdomsatwar.enraged", "%s flies into a rage!", "%s gerät in Rage!");
         // der Steinhüter und der alte Mondsteinbruch (0.96)

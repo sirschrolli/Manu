@@ -34,7 +34,8 @@ import net.minecraft.world.item.Rarity;
 
 /**
  * Das Zubehör (seit 2.0): acht Ringe, sieben Amulette, sechs Armreife und fünf Gürtel. Jedes Teil hat feste Wirkungen; zwei
- * gleiche Teile wirken nur einmal – Kombinationen verschiedener Teile summieren sich.
+ * gleiche Teile wirken nur einmal – Kombinationen verschiedener Teile summieren sich. Dazu kommen sieben Relikte (episch, ohne
+ * Rezept): Jeder Hüter eines Wunders der Dimensionen trägt eines und lässt es manchmal fallen.
  */
 public enum Accessory {
     // --- Ringe ---
@@ -66,7 +67,15 @@ public enum Accessory {
     POWER_BELT("power_belt", AccessorySlot.BELT, Rarity.UNCOMMON, ATTACK_DAMAGE, 1.0, KNOCKBACK_RESISTANCE, 0.1),
     LEAPER_BELT("leaper_belt", AccessorySlot.BELT, Rarity.UNCOMMON, JUMP_STRENGTH, 0.10, SAFE_FALL, 3.0),
     SWIMMER_BELT("swimmer_belt", AccessorySlot.BELT, Rarity.UNCOMMON, SWIM_SPEED, 0.5, OXYGEN, 1.0),
-    VITALITY_BELT("vitality_belt", AccessorySlot.BELT, Rarity.UNCOMMON, MAX_HEALTH, 6.0);
+    VITALITY_BELT("vitality_belt", AccessorySlot.BELT, Rarity.UNCOMMON, MAX_HEALTH, 6.0),
+    // --- Relikte: die Beute der Hüter der Wunder (episch, ohne Rezept) ---
+    JAILER_BRACELET("jailer_bracelet", AccessorySlot.BRACELET, Rarity.EPIC, ATTACK_DAMAGE, 1.5, KNOCKBACK_RESISTANCE, 0.2, FIRE_DAMAGE, -0.25),
+    CHORUS_RING("chorus_ring", AccessorySlot.RING, Rarity.EPIC, MOVEMENT_SPEED, 0.08, SAFE_FALL, 4.0, ENTITY_REACH, 0.5),
+    ARCHIVIST_AMULET("archivist_amulet", AccessorySlot.NECKLACE, Rarity.EPIC, BLOCK_REACH, 1.0, LUCK, 2.0, NIGHT_VISION, 1.0),
+    BEACON_RING("beacon_ring", AccessorySlot.RING, Rarity.EPIC, ATTACK_SPEED, 0.12, MOVEMENT_SPEED, 0.05),
+    CHAIN_BELT("chain_belt", AccessorySlot.BELT, Rarity.EPIC, ARMOR, 2.0, ARMOR_TOUGHNESS, 2.0, KNOCKBACK_RESISTANCE, 0.15),
+    CAPTAIN_AMULET("captain_amulet", AccessorySlot.NECKLACE, Rarity.EPIC, OXYGEN, 3.0, SWIM_SPEED, 0.6, SUBMERGED_MINING, 1.0),
+    ROSE_BRACELET("rose_bracelet", AccessorySlot.BRACELET, Rarity.EPIC, MAX_HEALTH, 4.0, THORNS, 0.3);
 
     private final String id;
     private final AccessorySlot slot;
@@ -95,6 +104,11 @@ public enum Accessory {
 
     public Rarity rarity() {
         return this.rarity;
+    }
+
+    /** Ein Relikt: die Beute eines Hüters (episch); es hat kein Rezept und ist keine Belohnung der Gilde. */
+    public boolean relic() {
+        return this.rarity == Rarity.EPIC;
     }
 
     /** Die Wirkungen dieses Teils (in der Reihenfolge von {@link AccessoryStat}). */

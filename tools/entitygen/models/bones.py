@@ -78,6 +78,12 @@ PALETTES = {
                          "eye": ramp("#04304e", "#d4f8ff")},
                         gold=("#4a2c00", "#ffd848"), gem=("#4a0008", "#ff3048"), cloth=("#16081e", "#6c3a96"),
                         trim=("#4a3410", "#f4d47a"), fur=("#7e7a74", "#ffffff"), spot=("#030303", "#2c2a2a")),
+    # der Kettenfürst (Mini-Boss, 2.0): Knochen grau wie Chaosgestein, in seinen Ketten glühen Weltnähte violett
+    "kettenfuerst": _pal({"bone": ramp("#1a1820", "#8a8494", steps=8), "stain": ramp("#120f16", "#3a3442"), "socket": _SOCKET,
+                          "eye": ramp("#2a0846", "#f0c8ff")},
+                         ash=("#24202a", "#8a8296"), ember=("#2a0846", "#e0a0ff"), flame=("#3a0a5a", "#f8e0ff"),
+                         cloth=("#120818", "#5a2a6e"), trim=("#2a2230", "#a090b0"), mail=("#08070a", "#5a5466"),
+                         leather=("#0a080a", "#3a3036"), brass=("#2a2430", "#a898b8"), rust=("#100c14", "#3e2e48")),
 }
 
 # Zubehör je Bild (Knochen-Namen); was nicht dabei ist, bleibt durchsichtig
@@ -91,6 +97,7 @@ GEAR = {
     "brandgebein": {"garb", "collar", "flames"},
     "seelengebein": {"garb", "collar", "flames"},
     "gruftkoenig": {"garb", "collar"},
+    "kettenfuerst": {"garb", "collar", "flames"},
 }
 ALL_GEAR = {"garb", "collar", "quiver", "mushrooms", "flames"}
 
@@ -165,7 +172,7 @@ def _variant(ctx: Ctx) -> str:
 
 def _kind(ctx: Ctx) -> str:
     v = _variant(ctx)
-    if v == "seelengebein":
+    if v in ("seelengebein", "kettenfuerst"):
         return "brandgebein"
     return "gerippe" if v.startswith("gerippe") else v
 
@@ -482,7 +489,7 @@ def _hat(ctx: Ctx):
             ctx.glow = mix(col, (0, 0, 0, 255), 0.55)
             return col
         return None
-    if v in ("brandgebein", "seelengebein"):
+    if v in ("brandgebein", "seelengebein", "kettenfuerst"):
         # Glutkranz: mitten auf dem Scheitel (unter den Flammen) Glut, ringsum Asche mit Lücken, am Rand ein paar Funken
         if face == "bottom":
             return None
@@ -743,7 +750,7 @@ def _garb(ctx: Ctx):
                 return None
             return _cloth(ctx, "sand", 0.46, seed=745)
         return None
-    if v in ("brandgebein", "seelengebein"):
+    if v in ("brandgebein", "seelengebein", "kettenfuerst"):
         # angesengter Wappenrock in den Farben des Aschenkönigs: Bahn vorn und hinten, Gürtel, die Dreizackkrone auf der
         # Brust, Brandlöcher mit glimmenden Rändern, unten verkohlt und ausgefranst
         if face == "top":
@@ -870,7 +877,7 @@ def _collar(ctx: Ctx):
             return pick(ctx.pal["spot"], 0.4)
         x, y, z = ctx.world
         return pick(ctx.pal["fur"], 0.6 + (noise3(x * 1.3, y * 0.4, z * 1.3, 798) - 0.5) * 0.3)
-    if v in ("brandgebein", "seelengebein"):
+    if v in ("brandgebein", "seelengebein", "kettenfuerst"):
         # geschwärzte Kettenglieder, ein paar glühen noch
         if last and hash01(ctx.s, face, 771) > 0.6:
             return None

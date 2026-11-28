@@ -27,6 +27,16 @@ PALETTES = {
         "eye": [hexc(c) for c in ("#2ad8f0", "#8af4ff", "#e8ffff", "#ffffff")],
         "claw": [hexc(c) for c in ("#2a2440", "#4a4268", "#7a7098", "#b8b0d4")],
     },
+    # der verzerrte Wärter (Mini-Boss, 2.0): die Farben des Leuchtfeuers – Laternengold statt Türkis, Meerblau statt Magenta,
+    # die Gesichtsplatten aus angelaufenem Messing
+    "waerter": {
+        "void": [hexc(c) for c in ("#03060a", "#060c14", "#0a1420", "#101e2e", "#18283c", "#22344c")],
+        "cyan": [hexc(c) for c in ("#7a4a0a", "#c8861e", "#ffd27a", "#fff4d0")],
+        "magenta": [hexc(c) for c in ("#0a3a5a", "#1a6a9a", "#5ab0e0", "#c8ecff")],
+        "mask": [hexc(c) for c in ("#5a4a2a", "#86704a", "#ae9a6e", "#ccbc92", "#e4d8b8", "#f6f0de")],
+        "eye": [hexc(c) for c in ("#ffb02a", "#ffd27a", "#fff0c0", "#ffffff")],
+        "claw": [hexc(c) for c in ("#1e1a14", "#3e3628", "#6a5e48", "#a8987a")],
+    },
 }
 
 GAP = 0.8

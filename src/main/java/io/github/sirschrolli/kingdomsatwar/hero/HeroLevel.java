@@ -161,7 +161,10 @@ public final class HeroLevel {
         TOUGHNESS(() -> Items.IRON_CHESTPLATE, 0.4, 0.4, 0xFFB8C4D6, Pot.COMBAT),
         /** +8 Mana und +4 % Erholung je Punkt (20 Punkte: +160 Mana, +80 %; 40 Punkte: +320 Mana, +160 %). */
         ARCANA(() -> io.github.sirschrolli.kingdomsatwar.registry.ModItems.MANA_CRYSTAL.get(), 8.0, 8.0, 0xFF6FA8FF, Pot.COMBAT),
-        /** +0,2 Glück je Punkt (bessere Beute in Truhen; 20 Punkte: +4, 40 Punkte: +8). */
+        /**
+         * +0,2 Glück je Punkt (20 Punkte: +4, 40 Punkte: +8): Truhen bleiben voller, oft ein zweiter Griff hinein, mitunter
+         * ein Glücksfund obendrauf (siehe {@link io.github.sirschrolli.kingdomsatwar.loot.LuckLoot}).
+         */
         FORTUNE(() -> Items.RABBIT_FOOT, 0.2, 0.2, 0xFFF2C14E, Pot.COMBAT),
         /**
          * Angelkunst (seit 1.9.2): Die Fische beißen je Punkt 1,5 % schneller (in der Meisterschaft 1 %; 20 Punkte: 30 %, 40

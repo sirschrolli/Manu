@@ -66,6 +66,21 @@ final class AccessoryLang {
                 "A pearl from the primal sea carries you through the water.", "Eine Perle aus dem Urmeer trägt durchs Wasser.");
         item(text, "vitality_belt", "Belt of Vitality", "Lebensgürtel",
                 "A golden apple set in leather.", "Ein goldener Apfel, in Leder gefasst.");
+        // --- Relikte der Hüter ---
+        item(text, "jailer_bracelet", "Jailer's Cuff", "Kerkerreif",
+                "Gorrak's shackle – it no longer fears the embers.", "Gorraks Fessel – sie fürchtet keine Glut mehr.");
+        item(text, "chorus_ring", "Chorus Ring", "Chorusring",
+                "A blossom from the warden's garden: light steps, long reach.", "Eine Blüte aus dem Garten des Hüters: leichte Schritte, weiter Griff.");
+        item(text, "archivist_amulet", "Archivist's Amulet", "Amulett des Archivars",
+                "It reads in the dark and reaches the highest shelves.", "Es liest im Dunkeln und reicht bis ins oberste Regal.");
+        item(text, "beacon_ring", "Beacon Ring", "Leuchtfeuerring",
+                "The keeper's lantern flickers – and the hand with it.", "Die Laterne des Wärters flackert – und die Hand mit ihr.");
+        item(text, "chain_belt", "Chain Lord's Belt", "Kettengürtel",
+                "Links that never let go – not even of their wearer.", "Glieder, die nie loslassen – auch ihren Träger nicht.");
+        item(text, "captain_amulet", "Captain's Compass", "Kompass des Kapitäns",
+                "It always points down – to where the treasure lies.", "Er zeigt immer nach unten – dorthin, wo der Schatz liegt.");
+        item(text, "rose_bracelet", "Queen's Rose", "Rosenreif der Königin",
+                "Beautiful, alive – and it stings.", "Schön, lebendig – und sie sticht.");
 
         // --- Plätze und Tooltip ---
         text.add("accessory.kingdomsatwar.slot.back", "Back (backpack)", "Rücken (Rucksack)");
@@ -78,6 +93,7 @@ final class AccessoryLang {
         text.add("accessory.kingdomsatwar.worn_as.bracelet", "Worn on the wrist:", "Am Handgelenk getragen:");
         text.add("accessory.kingdomsatwar.worn_as.belt", "Worn around the waist:", "Um die Hüfte getragen:");
         text.add("accessory.kingdomsatwar.hint", "Right-click: equip · %s: accessories", "Rechtsklick: anlegen · %s: Zubehör");
+        text.add("accessory.kingdomsatwar.relic", "Relic of a wonder's guardian", "Relikt eines Hüters der Wunder");
         text.add("accessory.kingdomsatwar.decimal", "%s.%s", "%s,%s");
 
         // --- Wirkungen ---

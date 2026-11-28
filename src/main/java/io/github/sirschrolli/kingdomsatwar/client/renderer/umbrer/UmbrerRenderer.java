@@ -34,13 +34,17 @@ public class UmbrerRenderer<T extends PathfinderMob & UmbrerLike> extends MobRen
         }
     }
 
+    /** Der Archivar (Mini-Boss der Schattenwelt, seit 2.0): die Tracht der Seher in seinen eigenen Farben. */
+    private static final Identifier ARCHIVIST = KingdomsAtWar.id("textures/entity/umbrer/archivar.png");
+    private static final RenderType ARCHIVIST_GLOW = RenderTypes.eyes(KingdomsAtWar.id("textures/entity/umbrer/archivar_glow.png"));
+
     public UmbrerRenderer(EntityRendererProvider.Context context) {
         super(context, new UmbrerModel(context.bakeLayer(ModModelLayers.UMBRER)), 0.5f);
         this.addLayer(new RenderLayer<UmbrerRenderState, UmbrerModel>(this) {
             @Override
             public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, UmbrerRenderState state, float yRot,
                     float xRot) {
-                collector.order(1).submitModel(this.getParentModel(), state, poseStack, GLOW.get(state.profession), lightCoords,
+                collector.order(1).submitModel(this.getParentModel(), state, poseStack, state.archivist ? ARCHIVIST_GLOW : GLOW.get(state.profession), lightCoords,
                         OverlayTexture.NO_OVERLAY, state.outlineColor);
             }
         });
@@ -48,7 +52,7 @@ public class UmbrerRenderer<T extends PathfinderMob & UmbrerLike> extends MobRen
 
     @Override
     public Identifier getTextureLocation(UmbrerRenderState state) {
-        return TEXTURES.get(state.profession);
+        return state.archivist ? ARCHIVIST : TEXTURES.get(state.profession);
     }
 
     @Override
@@ -60,6 +64,7 @@ public class UmbrerRenderer<T extends PathfinderMob & UmbrerLike> extends MobRen
     public void extractRenderState(T entity, UmbrerRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.profession = entity.profession();
+        state.archivist = entity instanceof io.github.sirschrolli.kingdomsatwar.entity.miniboss.ShadowArchivistEntity;
         if (entity instanceof UmbrerEntity umbrer) {
             state.trading = umbrer.isShowingTrade();
             state.unhappy = umbrer.getUnhappyCounter() > 0;

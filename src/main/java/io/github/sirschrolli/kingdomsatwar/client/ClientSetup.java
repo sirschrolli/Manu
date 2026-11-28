@@ -326,6 +326,19 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.RUNE_WARDEN.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.miniboss.RuneWardenRenderer::new);
         event.registerEntityRenderer(ModEntities.TROLL_FATHER.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.miniboss.TrollFatherRenderer::new);
         event.registerEntityRenderer(ModEntities.TROLL_BOULDER.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.miniboss.TrollBoulderRenderer::new);
+        // die Mini-Bosse der Dimensionen (2.0): vorhandene Gestalten in eigenen Bildern
+        event.registerEntityRenderer(ModEntities.GORRAK.get(), context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.nether.BorstlingRenderer(context,
+                io.github.sirschrolli.kingdomsatwar.client.renderer.nether.NetherRenderers.BORSTLING, net.minecraft.client.model.geom.ModelLayers.PIGLIN_BRUTE_ARMOR,
+                net.minecraft.client.model.geom.ModelLayers.PIGLIN_BRUTE_ARMOR));
+        event.registerEntityRenderer(ModEntities.CHORUS_WARDEN.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.miniboss.ChorusWardenRenderer::new);
+        event.registerEntityRenderer(ModEntities.SHADOW_ARCHIVIST.get(),
+                io.github.sirschrolli.kingdomsatwar.client.renderer.umbrer.UmbrerRenderer<io.github.sirschrolli.kingdomsatwar.entity.miniboss.ShadowArchivistEntity>::new);
+        event.registerEntityRenderer(ModEntities.VOID_KEEPER.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.voidrealm.DistortlingRenderer::new);
+        event.registerEntityRenderer(ModEntities.CHAIN_LORD.get(), context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.monster.BonesRenderer<io.github.sirschrolli.kingdomsatwar.entity.miniboss.ChainLordEntity>(
+                context, new String[] {"kettenfuerst"}, lord -> 0));
+        event.registerEntityRenderer(ModEntities.GHOST_CAPTAIN.get(), context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.monster.RevenantRenderer<io.github.sirschrolli.kingdomsatwar.entity.miniboss.GhostCaptainEntity>(
+                context, new String[] {"drowned_kapitaen"}, captain -> 0, 1.0f, true));
+        event.registerEntityRenderer(ModEntities.THORN_QUEEN.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.fae.ThornWightRenderer::new);
         event.registerEntityRenderer(ModEntities.LINDWORM.get(), LindwormRenderer::new);
         event.registerEntityRenderer(ModEntities.WEREWOLF.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.monster.WerewolfRenderer::new);
         event.registerEntityRenderer(ModEntities.MIRE_SHAMBLER.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.monster.MireShamblerRenderer::new);

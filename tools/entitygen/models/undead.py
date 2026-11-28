@@ -57,6 +57,10 @@ PALETTES = {
                             rope=("#3a3a2a", "#a09a7a"), hair=("#0e2a10", "#4a8a3a"), shoe=("#0e1418", "#3a4a50")),
     "drowned_fischer": _pal(_SOAKED, cloth=("#4a4410", "#c8b84a"), knit=("#2a1a2a", "#7a4a6a"), trousers=("#1e2a2a", "#5a6e6a"),
                             rope=("#3a3a2a", "#a09a7a"), hair=("#1a120c", "#5a4a3a"), shoe=("#0e1418", "#3a4a50")),
+    # Kapitän Schwarzflut (Mini-Boss, 2.0): zerschlissener Kapitänsrock in Marineblau mit Goldlitzen, Dreispitz, hohe Stiefel
+    "drowned_kapitaen": _pal(_SOAKED, cloth=("#0c1428", "#4a6698"), trim=("#5a3a08", "#f4d060"), trousers=("#141414", "#54514a"),
+                             shirt=("#6a7270", "#e4ece6"), felt=("#08080c", "#3a3a48"), rope=("#3a3a2a", "#a09a7a"),
+                             hair=("#0e2a10", "#4a8a3a"), shoe=("#08090b", "#34383e")),
 }
 
 # Zubehör je Bild (Knochen-Namen); was nicht dabei ist, bleibt durchsichtig
@@ -68,12 +72,14 @@ GEAR = {
     "husk_wuestling": {"jaw", "robe"},
     "drowned_matrose": {"jaw"},
     "drowned_fischer": {"jaw", "skirt"},
+    "drowned_kapitaen": {"jaw", "skirt"},
 }
 ALL_GEAR = set().union(*GEAR.values())
 
 # Was der Hut-Knochen (das Vanilla-Überlager) zeigt
 HAT = {"zombie_bauer": "hair", "zombie_soeldner": "coif", "zombie_moench": "hood", "husk_mumie": "wraps",
-       "husk_wuestling": "turban", "drowned_matrose": "kelp", "drowned_fischer": "knit"}
+       "husk_wuestling": "turban", "drowned_matrose": "kelp", "drowned_fischer": "knit",
+       "drowned_kapitaen": "tricorn"}
 
 
 def build() -> Model:
@@ -315,6 +321,20 @@ def _hat(ctx: Ctx):
             return pick(ctx.pal["kelp"], 0.45) if t <= 1 and hash01(s, 360) > 0.4 else None
         length = 3 + int(hash01(ctx.u, 361) * 5)
         return pick(ctx.pal["kelp"], 0.3 + hash01(ctx.u, ctx.v, 362) * 0.3) if t < length else None
+    if style == "tricorn":
+        # Dreispitz aus nassem Filz mit Goldborte; darunter hängt Seetang über den Nacken
+        if face == "bottom":
+            return None
+        if face == "top":
+            return pick(ctx.pal["felt"], 0.42 + (0.08 if (s + t) % 3 == 0 else 0.0))
+        if t <= 1:
+            col = pick(ctx.pal["felt"], 0.36 + (0.06 if s % 2 else 0.0))
+            return pick(ctx.pal["trim"], 0.62 if s % 2 else 0.5) if t == 1 else col
+        if face == "front":
+            return None
+        if face == "back" and t <= 5:
+            return pick(ctx.pal["kelp"], 0.3 + hash01(ctx.u, ctx.v, 364) * 0.3) if hash01(ctx.u, 365) > 0.35 else None
+        return None
     if style == "knit":
         # Strickmütze des Fischers mit umgeschlagenem Rand, darunter nasse Haarsträhnen
         if face == "top":
@@ -400,6 +420,27 @@ def _torso(ctx: Ctx):
         if noise3(x * 0.4, y * 0.3, z * 0.4, 386) > 0.72:
             col = mix(col, pick(ctx.pal["kelp"], 0.4), 0.6)
         return col
+    if v == "drowned_kapitaen":
+        # der Kapitänsrock: vorn offen über dem zerrissenen Hemd, Goldlitzen an den Kanten, Goldknöpfe, ein breiter Gürtel
+        if t == 8 and face != "top":
+            return pick(ctx.pal["rope"], 0.3 + (0.35 if face == "front" and s in (3, 4) else 0.0))
+        if face == "front":
+            if s in (1, 6):
+                return pick(ctx.pal["trim"], 0.55 + (0.15 if t % 3 == 1 else 0.0))       # Litzen und Knöpfe
+            if 2 <= s <= 5:
+                if t <= 1:
+                    return _skin(ctx, 0.42)
+                shirt = pick(ctx.pal["shirt"], 0.45 + hash01(ctx.u, ctx.v, 388) * 0.1)
+                return shirt if hash01(ctx.u, ctx.v, 389) > 0.22 else _ribs(ctx)
+        col = _cloth(ctx, "cloth", 0.42, tear=0.06, seed=390)
+        if col is None:
+            return _ribs(ctx)
+        if face in ("west", "east") and t <= 1:
+            return pick(ctx.pal["trim"], 0.5)                                              # Epauletten
+        x, y, z = ctx.world
+        if noise3(x * 0.4, y * 0.3, z * 0.4, 391) > 0.74:
+            col = mix(col, pick(ctx.pal["kelp"], 0.4), 0.6)
+        return col
     if v == "husk_wuestling":
         # weites Wüstengewand mit Schärpe, vertrocknete Haut am Hals
         if face == "front" and t <= 1 and 2 <= s <= 5:
@@ -440,6 +481,11 @@ def _skirt(ctx: Ctx):
         if ctx.t == ctx.h - 1 and ctx.s % 2:
             return None
         return pick(ctx.pal["linen"], 0.62 + (0.1 if ctx.s % 2 else -0.04))
+    if _variant(ctx) == "drowned_kapitaen":
+        # die Schöße des Kapitänsrocks: Goldborte am Saum
+        if ctx.t >= ctx.h - 1:
+            return pick(ctx.pal["trim"], 0.5) if hash01(ctx.u, 393) > 0.2 else None
+        return _cloth(ctx, "cloth", 0.4, tear=0.04, seed=394)
     if ctx.t >= ctx.h - 1:
         return _cloth(ctx, "cloth", 0.35) if hash01(ctx.u, 391) > 0.45 else None            # ausgefranster Saum
     return _cloth(ctx, "cloth", 0.42, tear=0.08, seed=392)
@@ -478,8 +524,10 @@ def _arm(ctx: Ctx):
         return _mail(ctx) if ry < 0.5 or left else _wound(ctx, _skin(ctx, 0.48))
     # Ärmel: links kurz und zerrissen, rechts lang
     sleeve_end = 0.38 if left else 0.62
-    if v in ("zombie_moench", "husk_wuestling", "drowned_fischer"):
+    if v in ("zombie_moench", "husk_wuestling", "drowned_fischer", "drowned_kapitaen"):
         sleeve_end = 0.66                                                                 # weite, lange Ärmel
+    if v == "drowned_kapitaen" and 0.56 <= ry < sleeve_end:
+        return pick(ctx.pal["trim"], 0.55 + (0.1 if ctx.s % 2 else 0.0))                  # Goldaufschlag
     if ry < sleeve_end:
         col = _cloth(ctx, "cloth", 0.44, tear=0.08, seed=397)
         if col is not None:
@@ -495,6 +543,11 @@ def _leg(ctx: Ctx):
     ry = rel_y(ctx)
     if kind == "mummy":
         return _bandage(ctx)
+    if v == "drowned_kapitaen" and ry > 0.5:
+        # hohe Stiefel mit umgeschlagenem Schaft
+        if ctx.face == "bottom":
+            return pick(ctx.pal["shoe"], 0.2)
+        return pick(ctx.pal["shoe"], (0.5 if 0.5 < ry < 0.6 else 0.36) + hash01(ctx.u, ctx.v) * 0.08)
     if ctx.face == "bottom" or ry > 0.85:
         barefoot = kind == "drowned" and v == "drowned_matrose" or ctx.cube.bone.name == "left_leg" and v == "zombie_bauer"
         if barefoot:

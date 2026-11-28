@@ -76,7 +76,7 @@ final class WonderGameTests {
         // Unterwelt
         MARKS.put(SiteKind.EMBER_DUNGEON, List.of(new Mark(() -> Blocks.IRON_BARS, 20), new Mark(() -> Blocks.SOUL_CAMPFIRE, 4),
                 new Mark(() -> Blocks.SPAWNER, 1), new Mark(() -> Blocks.LAVA_CAULDRON, 2)));
-        DWELLERS.put(SiteKind.EMBER_DUNGEON, List.of(new Dweller(() -> ModEntities.WITHER_SKELETON.get(), 2)));
+        DWELLERS.put(SiteKind.EMBER_DUNGEON, List.of(new Dweller(() -> ModEntities.WITHER_SKELETON.get(), 2), new Dweller(() -> ModEntities.GORRAK.get(), 1)));
         MARKS.put(SiteKind.STRIDER_RANCH, List.of(new Mark(() -> Cuisine.EMBER_PEPPERS.get(), 6), new Mark(() -> Blocks.NETHER_BRICK_FENCE, 20),
                 new Mark(() -> Blocks.LAVA_CAULDRON, 1)));
         DWELLERS.put(SiteKind.STRIDER_RANCH, List.of(new Dweller(() -> ModEntities.STRIDER.get(), 3), new Dweller(() -> ModEntities.PIGLIN.get(), 1)));
@@ -99,7 +99,7 @@ final class WonderGameTests {
         DWELLERS.put(SiteKind.AIRSHIP_WRECK, List.of(new Dweller(() -> ModEntities.ENDERMAN.get(), 2), new Dweller(() -> ModEntities.ENDERMITE.get(), 2)));
         MARKS.put(SiteKind.CHORUS_GARDEN, List.of(new Mark(() -> Cuisine.FLOAT_BERRY_BUSH.get(), 4), new Mark(() -> Blocks.CHORUS_PLANT, 5),
                 new Mark(() -> Blocks.PURPUR_PILLAR, 4), new Mark(() -> Blocks.END_ROD, 4)));
-        DWELLERS.put(SiteKind.CHORUS_GARDEN, List.of(new Dweller(() -> ModEntities.ENDERMAN.get(), 1)));
+        DWELLERS.put(SiteKind.CHORUS_GARDEN, List.of(new Dweller(() -> ModEntities.ENDERMAN.get(), 1), new Dweller(() -> ModEntities.CHORUS_WARDEN.get(), 1)));
         MARKS.put(SiteKind.PURPUR_WATCHTOWER, List.of(new Mark(() -> Blocks.PURPUR_STAIRS, 20), new Mark(() -> Blocks.PURPUR_PILLAR, 30),
                 new Mark(() -> Blocks.END_ROD, 8), new Mark(() -> Blocks.STAINED_GLASS_PANE.pick(net.minecraft.world.item.DyeColor.MAGENTA), 6)));
         DWELLERS.put(SiteKind.PURPUR_WATCHTOWER, List.of(new Dweller(() -> ModEntities.SHULKER.get(), 2)));
@@ -130,14 +130,16 @@ final class WonderGameTests {
         DWELLERS.put(SiteKind.HERB_HUT, List.of(new Dweller(() -> ModEntities.GLIMMER_MOTH.get(), 2), new Dweller(() -> ModEntities.UMBRER.get(), 1)));
         MARKS.put(SiteKind.SHADOW_LIBRARY, List.of(new Mark(() -> Blocks.BOOKSHELF, 150), new Mark(() -> Blocks.ENCHANTING_TABLE, 1),
                 new Mark(() -> Blocks.LECTERN, 4), new Mark(() -> Blocks.DEEPSLATE_TILE_STAIRS, 60)));
-        DWELLERS.put(SiteKind.SHADOW_LIBRARY, List.of(new Dweller(() -> ModEntities.SHADE_STALKER.get(), 1), new Dweller(() -> ModEntities.GLIMMER_MOTH.get(), 2)));
+        DWELLERS.put(SiteKind.SHADOW_LIBRARY, List.of(new Dweller(() -> ModEntities.SHADE_STALKER.get(), 1), new Dweller(() -> ModEntities.GLIMMER_MOTH.get(), 2),
+                new Dweller(() -> ModEntities.SHADOW_ARCHIVIST.get(), 1)));
         MARKS.put(SiteKind.SKY_HERMITAGE, List.of(new Mark(() -> Blocks.LIGHTNING_ROD.waxed().unaffected(), 2), new Mark(() -> Blocks.CARTOGRAPHY_TABLE, 1),
                 new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.ShadowBlocks.SHADOW_STONE.base().get(), 200)));
         DWELLERS.put(SiteKind.SKY_HERMITAGE, List.of(new Dweller(() -> ModEntities.UMBRER.get(), 1), new Dweller(() -> ModEntities.GLIMMER_MOTH.get(), 2)));
         // Leere
         MARKS.put(SiteKind.VOID_BEACON, List.of(new Mark(() -> Blocks.SEA_LANTERN, 2), new Mark(() -> Blocks.IRON_BARS, 20),
                 new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.VoidBlocks.ASTRAL_PILLAR.get(), 20), new Mark(() -> Blocks.SOUL_CAMPFIRE, 2)));
-        DWELLERS.put(SiteKind.VOID_BEACON, List.of(new Dweller(() -> ModEntities.STAR_RAY.get(), 2), new Dweller(() -> ModEntities.DISTORTLING.get(), 1)));
+        DWELLERS.put(SiteKind.VOID_BEACON, List.of(new Dweller(() -> ModEntities.STAR_RAY.get(), 2), new Dweller(() -> ModEntities.DISTORTLING.get(), 1),
+                new Dweller(() -> ModEntities.VOID_KEEPER.get(), 1)));
         MARKS.put(SiteKind.WORLD_ARCHIVE, List.of(new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.VoidBlocks.ASTRAL_PILLAR.get(), 40), new Mark(() -> Blocks.GLASS, 10),
                 new Mark(() -> Blocks.CHISELED_BOOKSHELF, 5), new Mark(() -> Blocks.MOSS_BLOCK, 3)));
         DWELLERS.put(SiteKind.WORLD_ARCHIVE, List.of(new Dweller(() -> ModEntities.SHARD_WARDEN.get(), 1), new Dweller(() -> ModEntities.DISTORTLING.get(), 2)));
@@ -159,7 +161,7 @@ final class WonderGameTests {
         DWELLERS.put(SiteKind.INVERTED_HOUSE, List.of(new Dweller(() -> ModEntities.VEX.get(), 2)));
         MARKS.put(SiteKind.CHAIN_KEEP, List.of(new Mark(() -> Blocks.IRON_CHAIN, 40), new Mark(() -> Blocks.IRON_BARS, 10), new Mark(() -> Blocks.ANVIL, 1),
                 new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.AbyssBlocks.CHISELED_CHAOS_STONE.get(), 2)));
-        DWELLERS.put(SiteKind.CHAIN_KEEP, List.of(new Dweller(() -> ModEntities.SKELETON.get(), 3)));
+        DWELLERS.put(SiteKind.CHAIN_KEEP, List.of(new Dweller(() -> ModEntities.SKELETON.get(), 3), new Dweller(() -> ModEntities.CHAIN_LORD.get(), 1)));
         MARKS.put(SiteKind.PILGRIM_REST, List.of(new Mark(() -> Blocks.CAKE, 1), new Mark(() -> Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.WHITE), 20), new Mark(() -> Blocks.CAMPFIRE, 2),
                 new Mark(() -> Blocks.BED.pick(net.minecraft.world.item.DyeColor.BROWN), 4)));
         DWELLERS.put(SiteKind.PILGRIM_REST, List.of(new Dweller(() -> ModEntities.UMBRER.get(), 1)));
@@ -173,7 +175,8 @@ final class WonderGameTests {
                 new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.Cuisine.CHAOS_BEAN_BUSH.get(), 4), new Mark(() -> Blocks.WATER, 10)));
         MARKS.put(SiteKind.GALLEON, List.of(new Mark(() -> Blocks.DARK_OAK_PLANKS, 60), new Mark(() -> Blocks.POLISHED_BASALT, 8),
                 new Mark(() -> Blocks.STRIPPED_DARK_OAK_LOG, 20)));
-        DWELLERS.put(SiteKind.GALLEON, List.of(new Dweller(() -> ModEntities.DROWNED.get(), 2), new Dweller(() -> ModEntities.SHARK.get(), 1)));
+        DWELLERS.put(SiteKind.GALLEON, List.of(new Dweller(() -> ModEntities.DROWNED.get(), 2), new Dweller(() -> ModEntities.SHARK.get(), 1),
+                new Dweller(() -> ModEntities.GHOST_CAPTAIN.get(), 1)));
         MARKS.put(SiteKind.FISHER_ISLE, List.of(new Mark(() -> Blocks.SAND, 100), new Mark(() -> Blocks.JUNGLE_LOG, 10),
                 new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.Cuisine.SEA_GRAPE_PLANT.get(), 8), new Mark(() -> Blocks.COBWEB, 4)));
         DWELLERS.put(SiteKind.FISHER_ISLE, List.of(new Dweller(() -> ModEntities.MERMAID.get(), 1)));
@@ -205,7 +208,7 @@ final class WonderGameTests {
         DWELLERS.put(SiteKind.PUMPKIN_CARRIAGE, List.of(new Dweller(() -> ModEntities.HARE.get(), 2), new Dweller(() -> ModEntities.FAIRY.get(), 1)));
         MARKS.put(SiteKind.THORN_CASTLE, List.of(new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.THORN_HEDGE.get(), 40),
                 new Mark(() -> Blocks.DEEPSLATE_TILES, 60), new Mark(() -> Blocks.DEEPSLATE_TILE_STAIRS, 100)));
-        DWELLERS.put(SiteKind.THORN_CASTLE, List.of(new Dweller(() -> ModEntities.THORN_WIGHT.get(), 3)));
+        DWELLERS.put(SiteKind.THORN_CASTLE, List.of(new Dweller(() -> ModEntities.THORN_WIGHT.get(), 3), new Dweller(() -> ModEntities.THORN_QUEEN.get(), 1)));
         for (Wonders.Wonder wonder : Wonders.all()) {
             TESTS.add(ModGameTests.TEST_FUNCTIONS.register("wonder_" + wonder.kind().id(), () -> helper -> test(helper, wonder)));
         }

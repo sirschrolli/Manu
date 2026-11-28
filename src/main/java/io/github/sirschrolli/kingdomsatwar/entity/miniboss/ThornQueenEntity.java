@@ -40,7 +40,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Die Dornenkönigin (seit 2.0): Herrin des Dornenschlosses – hochgewachsen wie die Dornwichte, aber aus dunkelroter
  * Rosenranke, mit einer goldenen Dornenkrone und einer Maske aus bleichem Porzellan, durch deren Augen rosiges Licht
- * glüht. Sie sitzt oben im Thronsaal auf ihrem Thron aus Dornen. Ihre Künste:
+ * glüht. Sie wacht oben im Thronsaal vor ihrem Thron aus Dornen. Ihre Künste:
  * <ul>
  *     <li><b>Rankenpfad</b> – ein Riss läuft auf das Ziel zu, aus dem Dornenranken peitschen (Gift);</li>
  *     <li><b>Rosenblüten</b> – riesige Blüten wachsen rings um das Ziel und stoßen ihre Sporen aus;</li>

@@ -265,6 +265,7 @@ public final class ModGameTests {
         BackpackGameTests.init();  // seit 2.0: der Rucksack
         AccessoryGameTests.init();  // seit 2.0: das Zubehör
         QuestGameTests.init();      // seit 2.0: die Gildenherolde und ihre Aufträge
+        RealmLordGameTests.init();  // seit 2.0: die Hüter der Wunder der Dimensionen
         EndRealmGameTests.init();  // seit 2.0: die End-Biome
         OutlawGameTests.init();    // die übrigen eigenen Monster
         WaterGameTests.init();     // die eigenen Wassertiere
@@ -409,6 +410,7 @@ public final class ModGameTests {
         BackpackGameTests.register(event, environment);
         AccessoryGameTests.register(event, environment);
         QuestGameTests.register(event, environment);
+        RealmLordGameTests.register(event, environment);
         EndRealmGameTests.register(event, environment);
         OutlawGameTests.register(event, environment);
         WaterGameTests.register(event, environment);

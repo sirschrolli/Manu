@@ -20,15 +20,16 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  * Das Leuchtfeuer (seit 2.0): ein Leuchtturm am Rand eines Bruchstücks, der den Reisenden durch die Leere den Weg weist –
  * ein runder Turm aus Astralmarmor mit dunklen Bändern, innen eine Wendeltreppe um eine Säule, oben die Galerie und die
  * gläserne Laternenstube mit dem Licht aus Leerenkristall und Meereslaternen, darüber ein spitzes Dach. Am Fuß das Haus des
- * Wärters, vorn eine Plattform hinaus über den Abgrund mit einem Signalfeuer. Sternrochen ziehen um den Turm.
+ * Wärters, vorn eine Plattform hinaus über den Abgrund mit einem Signalfeuer. Sternrochen ziehen um den Turm; auf der
+ * Plattform wacht der verzerrte Wärter (ein Mini-Boss, seit 2.0).
  *
  * <p>Eigene Koordinaten: y = 0 ist der Boden (Fußboden y = -1); +z zeigt hinaus in die Leere, das Haus steht hinten.
  */
 final class VoidBeacon {
     /** Die Galerie (Fußboden) oben am Turm. */
     static final int TOP = 24;
-    /** Hier wacht der Leuchtfeuerwärter (in der Laternenstube). */
-    static final BlockPos KEEPER = new BlockPos(0, TOP + 1, 2);
+    /** Hier wacht der verzerrte Wärter: auf der Plattform vor dem Turm, den Blick zum Turm. */
+    static final BlockPos KEEPER = new BlockPos(0, 0, 9);
     static final BlockPos CHEST = new BlockPos(3, 0, -10);
     private static final int[][] RING = {{1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1}, {1, 0}};
     private static final Direction[] UP = {Direction.WEST, Direction.WEST, Direction.NORTH, Direction.NORTH, Direction.EAST, Direction.EAST,
@@ -75,6 +76,7 @@ final class VoidBeacon {
             Kit.mob(this.b, ModEntities.STAR_RAY.get(), 6, 14, 6, Direction.WEST);
             Kit.mob(this.b, ModEntities.STAR_RAY.get(), -7, 20, 3, Direction.EAST);
             Kit.mob(this.b, ModEntities.DISTORTLING.get(), -5, 0, -4, Direction.EAST);
+            DeepLair.boss(this.b, ModEntities.VOID_KEEPER.get(), KEEPER.getX(), KEEPER.getY(), KEEPER.getZ(), 0.0, Direction.NORTH);
         }
 
         private BlockState marble() {

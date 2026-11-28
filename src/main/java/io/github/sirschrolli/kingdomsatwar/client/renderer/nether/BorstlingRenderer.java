@@ -20,6 +20,8 @@ public class BorstlingRenderer extends PiglinRenderer {
     private static final Identifier[] ADULT = new Identifier[LOOKS.length];
     private static final Identifier[] BABY = new Identifier[LOOKS.length];
     private static final Identifier BRUTE = NetherRenderers.texture("piglin", "borstenhuene");
+    /** Gorrak, der Kerkermeister (Mini-Boss des Nethers, seit 2.0): ein Borstenhüne in Ruß, Leder und Ketten. */
+    private static final Identifier GORRAK = NetherRenderers.texture("piglin", "gorrak");
 
     static {
         for (int i = 0; i < LOOKS.length; i++) {
@@ -30,6 +32,7 @@ public class BorstlingRenderer extends PiglinRenderer {
 
     public static class State extends PiglinRenderState {
         public int look;
+        public boolean gorrak;
     }
 
     public BorstlingRenderer(EntityRendererProvider.Context context, ModelLayerLocation baby, ArmorModelSet<ModelLayerLocation> armor,
@@ -48,11 +51,15 @@ public class BorstlingRenderer extends PiglinRenderer {
         state.isBrute = entity instanceof PiglinBrute;
         if (state instanceof State s) {
             s.look = entity instanceof Borstling borstling ? borstling.getLook().ordinal() : 0;
+            s.gorrak = entity instanceof io.github.sirschrolli.kingdomsatwar.entity.miniboss.GorrakEntity;
         }
     }
 
     @Override
     public Identifier getTextureLocation(PiglinRenderState state) {
+        if (state instanceof State s && s.gorrak) {
+            return GORRAK;
+        }
         if (state.isBrute) {
             return BRUTE;
         }

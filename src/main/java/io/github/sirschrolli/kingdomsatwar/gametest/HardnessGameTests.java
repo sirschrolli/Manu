@@ -73,6 +73,8 @@ final class HardnessGameTests {
             ModGameTests.TEST_FUNCTIONS.register("hard_loot", () -> HardnessGameTests::loot);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DEER =
             ModGameTests.TEST_FUNCTIONS.register("hard_deer", () -> HardnessGameTests::deer);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LUCK =
+            ModGameTests.TEST_FUNCTIONS.register("hard_luck", () -> HardnessGameTests::luck);
 
     private HardnessGameTests() {}
 
@@ -80,7 +82,7 @@ final class HardnessGameTests {
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(COMBAT, WORLD, LOOT, DEER)) {
+        for (var test : List.of(COMBAT, WORLD, LOOT, DEER, LUCK)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 200, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -319,6 +321,44 @@ final class HardnessGameTests {
         }
         helper.assertTrue(bones >= 580 && bones <= 720 && spared == 300,
                 "Monsterbeute: " + bones + " von 1000 Knochen, " + spared + " von 300 Lohenruten/Münzen/Pelzen");
+        helper.succeed();
+    }
+
+    /**
+     * Glück macht Truhen reicher (seit 2.0): Mit 4 Glück (20 Punkte im Talent) liegt in den Truhen der Burgruinen spürbar mehr,
+     * mit 8 Glück noch mehr und öfter Wertvolles; ohne Glück bleibt alles beim Alten. Herzkristalle werden durch Glück nicht
+     * häufiger (der zweite Griff bringt keine).
+     */
+    private static void luck(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var table = level.getServer().reloadableRegistries().getLootTable(io.github.sirschrolli.kingdomsatwar.loot.ModLootTables.CASTLE_RUIN_CHEST);
+        float[] lucks = {0.0f, 4.0f, 8.0f};
+        int rolls = 1500;
+        int[] items = new int[lucks.length];
+        int[] valuable = new int[lucks.length];
+        int[] hearts = new int[lucks.length];
+        for (int k = 0; k < lucks.length; k++) {
+            for (int roll = 0; roll < rolls; roll++) {
+                LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, helper.absoluteVec(net.minecraft.world.phys.Vec3.ZERO))
+                        .withLuck(lucks[k]).create(LootContextParamSets.CHEST);
+                for (ItemStack stack : table.getRandomItems(params)) {
+                    items[k] += stack.getCount();
+                    if (io.github.sirschrolli.kingdomsatwar.loot.LeanLootModifier.valuable(stack)) {
+                        valuable[k] += stack.getCount();
+                    }
+                    if (stack.is(ModItems.HEART_CRYSTAL.get())) {
+                        hearts[k] += stack.getCount();
+                    }
+                }
+            }
+        }
+        String numbers = "Gegenstände " + java.util.Arrays.toString(items) + ", Wertvolles " + java.util.Arrays.toString(valuable)
+                + ", Herzkristalle " + java.util.Arrays.toString(hearts) + " bei Glück " + java.util.Arrays.toString(lucks);
+        KingdomsAtWar.LOGGER.info("[Glück] {} Truhen: {}", rolls, numbers);
+        helper.assertTrue(items[1] >= items[0] * 1.3, "4 Glück bringen kaum mehr: " + numbers);
+        helper.assertTrue(items[2] >= items[1] * 1.15, "8 Glück bringen kaum mehr als 4: " + numbers);
+        helper.assertTrue(valuable[2] >= valuable[0] * 1.5, "mit 8 Glück kaum mehr Wertvolles: " + numbers);
+        helper.assertTrue(hearts[2] <= Math.max(6, hearts[0] * 2), "Glück macht Herzkristalle häufiger: " + numbers);
         helper.succeed();
     }
 
