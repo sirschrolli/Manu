@@ -125,6 +125,13 @@ public final class ModAttachments {
                     .copyOnDeath()
                     .build());
 
+    /** Die Aufträge der Abenteurergilde (seit 2.0): Angebote des Tages, eigene Aufträge, wie viele erfüllt (bleibt nach dem Tod). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.quest.QuestLog>> QUEST_LOG = ATTACHMENTS.register("quest_log",
+            () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.quest.QuestLog.EMPTY)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.quest.QuestLog.CODEC.fieldOf("quests"))
+                    .copyOnDeath()
+                    .build());
+
     /** Ansehen des Spielers (Punkte; bleibt nach dem Tod) – auch sein Spiel kennt es, für Rang und Rabatt in den Fenstern. */
     public static final Supplier<AttachmentType<Integer>> REPUTATION = ATTACHMENTS.register("reputation",
             () -> AttachmentType.builder(() -> 0).serialize(Codec.INT.fieldOf("points"))

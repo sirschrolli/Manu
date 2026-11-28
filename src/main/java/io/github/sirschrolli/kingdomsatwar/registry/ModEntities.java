@@ -345,6 +345,10 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.villager.TravelingMerchant>> WANDERING_TRADER = ENTITIES.registerEntityType(
             "wandering_trader", io.github.sirschrolli.kingdomsatwar.entity.villager.TravelingMerchant::new, MobCategory.CREATURE, builder -> builder
                     .sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10));
+    /** Der Gildenherold auf dem Dorfplatz: gibt Aufträge (seit 2.0). */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.villager.GuildHerald>> GUILD_HERALD = ENTITIES.registerEntityType(
+            "guild_herald", io.github.sirschrolli.kingdomsatwar.entity.villager.GuildHerald::new, MobCategory.MISC, builder -> builder
+                    .sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10));
 
     // ---------------------------------------------------------------- Nether-Volk (E5a)
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.creature.nether.Borstling>> PIGLIN = ENTITIES.registerEntityType(
@@ -1049,6 +1053,7 @@ public final class ModEntities {
         event.put(SNIFFER.get(), net.minecraft.world.entity.animal.sniffer.Sniffer.createAttributes().build());
         event.put(HAPPY_GHAST.get(), net.minecraft.world.entity.animal.happyghast.HappyGhast.createAttributes().build());
         event.put(WANDERING_TRADER.get(), net.minecraft.world.entity.Mob.createMobAttributes().build());
+        event.put(GUILD_HERALD.get(), io.github.sirschrolli.kingdomsatwar.entity.villager.GuildHerald.createAttributes().build());
         event.put(PIGLIN.get(), net.minecraft.world.entity.monster.piglin.Piglin.createAttributes().build());
         event.put(PIGLIN_BRUTE.get(), net.minecraft.world.entity.monster.piglin.PiglinBrute.createAttributes().build());
         event.put(ZOMBIFIED_PIGLIN.get(), net.minecraft.world.entity.monster.zombie.ZombifiedPiglin.createAttributes().build());

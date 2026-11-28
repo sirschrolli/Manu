@@ -51,6 +51,7 @@ public final class ModNetwork {
         toServer(registrar, RequestChroniclePayload.TYPE, RequestChroniclePayload.STREAM_CODEC, RequestChroniclePayload::handle);
         toServer(registrar, RequestFishBookPayload.TYPE, RequestFishBookPayload.STREAM_CODEC, RequestFishBookPayload::handle);
         toServer(registrar, AccessoryPayload.TYPE, AccessoryPayload.STREAM_CODEC, AccessoryPayload::handle);
+        toServer(registrar, QuestActionPayload.TYPE, QuestActionPayload.STREAM_CODEC, QuestActionPayload::handle);
         toServer(registrar, FishingResultPayload.TYPE, FishingResultPayload.STREAM_CODEC, FishingResultPayload::handle);
         toServer(registrar, FishBagTakePayload.TYPE, FishBagTakePayload.STREAM_CODEC, FishBagTakePayload::handle);
         toServer(registrar, HealPayload.TYPE, HealPayload.STREAM_CODEC, HealPayload::handle);
@@ -74,6 +75,7 @@ public final class ModNetwork {
         toClient(registrar, PlanListPayload.TYPE, PlanListPayload.STREAM_CODEC);
         toClient(registrar, ImportListPayload.TYPE, ImportListPayload.STREAM_CODEC);
         toClient(registrar, OpenTradePayload.TYPE, OpenTradePayload.STREAM_CODEC);
+        toClient(registrar, QuestBoardPayload.TYPE, QuestBoardPayload.STREAM_CODEC);
         toClient(registrar, OpenTownPayload.TYPE, OpenTownPayload.STREAM_CODEC);
         toClient(registrar, StartIntroPayload.TYPE, StartIntroPayload.STREAM_CODEC);
         toClient(registrar, OpenRecruitScreenPayload.TYPE, OpenRecruitScreenPayload.STREAM_CODEC);

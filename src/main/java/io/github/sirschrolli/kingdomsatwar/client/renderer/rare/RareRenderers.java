@@ -47,5 +47,6 @@ public final class RareRenderers {
         event.registerEntityRenderer(ModEntities.SNIFFER.get(), PrimevalDiggerRenderer::new);
         event.registerEntityRenderer(ModEntities.HAPPY_GHAST.get(), CloudJellyRenderer::new);
         event.registerEntityRenderer(ModEntities.WANDERING_TRADER.get(), TravelingMerchantRenderer::new);
+        event.registerEntityRenderer(ModEntities.GUILD_HERALD.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.GuildHeraldRenderer::new);
     }
 }
