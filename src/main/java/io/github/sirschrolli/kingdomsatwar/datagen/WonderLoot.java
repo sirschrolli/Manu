@@ -46,6 +46,7 @@ final class WonderLoot {
         loot.overworld();
         loot.nether();
         loot.end();
+        loot.shadow();
     }
 
     private void accept(String name, LootTable.Builder table) {
@@ -292,5 +293,88 @@ final class WonderLoot {
                         item(Items.SHULKER_SHELL, 1, 1, 1)))
                 .withPool(scales)
                 .withPool(this.book(0.6f)));
+    }
+
+    private void shadow() {
+        // Inselkloster: die Sakristei hinter dem Altar, die Vorräte der Mönche, die Schreibstube
+        this.accept("island_monastery", coins(LootTable.lootTable().withPool(crystals(10, 10)), 3, 10, 1, 4, 0.2f)
+                .withPool(pool(3, 6, item(io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.MOONSILVER_INGOT.get(), 4, 1, 3),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.MOONSILVER_NUGGET.get(), 6, 2, 6),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.NIGHT_CRYSTAL_SHARD.get(), 4, 1, 3),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.SOUL_CRYSTAL.get(), 2, 1, 1), item(Items.CANDLE, 4, 1, 3),
+                        item(Items.BOOK, 4, 1, 3), item(Items.PAPER, 3, 2, 5), item(io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.DUSK_BREAD.get(), 4, 1, 3),
+                        item(Items.EXPERIENCE_BOTTLE, 2, 1, 2), item(Items.GOLDEN_APPLE, 1, 1, 1)))
+                .withPool(this.book(0.5f)));
+        this.accept("island_monastery_cellar", LootTable.lootTable()
+                .withPool(pool(3, 6, item(io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.DUSK_BREAD.get(), 6, 1, 4),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.DUSKGRAIN.get(), 6, 2, 6),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.SOUL_BERRIES.get(), 5, 2, 5), item(Cuisine.SHADOW_TUBER.get(), 4, 1, 4),
+                        item(Cuisine.SOUL_BERRY_PIE.get(), 2, 1, 1), item(Cuisine.DUSK_PORRIDGE.get(), 3, 1, 2), item(Cuisine.SHADOW_TUBER_STEW.get(), 2, 1, 1),
+                        item(Items.CANDLE, 3, 1, 3), item(Items.WOOL.pick(DyeColor.GRAY), 2, 1, 2), item(Items.HONEY_BOTTLE, 2, 1, 2))));
+        this.accept("island_monastery_scriptorium", LootTable.lootTable()
+                .withPool(pool(3, 6, item(Items.PAPER, 6, 2, 8), item(Items.BOOK, 5, 1, 3), item(Items.INK_SAC, 4, 1, 3), item(Items.FEATHER, 4, 1, 3),
+                        item(Items.WRITABLE_BOOK, 2, 1, 1), item(Items.MAP, 2, 1, 1), item(Items.CANDLE, 3, 1, 2), item(Items.GLOW_INK_SAC, 2, 1, 2)))
+                .withPool(this.book(0.45f)));
+        // Nachtkarawane: die Truhe des Händlers und die Waren aus allen Welten
+        this.accept("night_caravan", coins(LootTable.lootTable().withPool(crystals(6, 6)), 4, 12, 2, 6, 0.3f)
+                .withPool(pool(3, 6, item(io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.MOONSILVER_INGOT.get(), 4, 1, 3),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.NIGHT_CRYSTAL_SHARD.get(), 4, 1, 4),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.ShadowGear.DUSK_QUARTZ.get(), 4, 1, 4),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.SOUL_CRYSTAL.get(), 2, 1, 1), item(Items.EMERALD, 3, 1, 3),
+                        item(Items.WOOL.pick(DyeColor.PURPLE), 3, 1, 3), item(Items.DYE.pick(DyeColor.PURPLE), 2, 1, 3), item(Items.LEAD, 2, 1, 1),
+                        item(Items.SADDLE, 1, 1, 1), item(Items.SPYGLASS, 1, 1, 1),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.SHADOW_ESSENCE.get(), 2, 1, 2))));
+        this.accept("night_caravan_goods", LootTable.lootTable()
+                .withPool(pool(3, 6, item(io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.DUSK_BREAD.get(), 5, 1, 4),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.SOUL_BERRIES.get(), 5, 2, 5), item(Cuisine.SOUL_BERRY_PIE.get(), 2, 1, 1),
+                        item(Cuisine.SHADOW_TUBER_STEW.get(), 2, 1, 1), item(Cuisine.RICE.get(), 3, 2, 5), item(Cuisine.EMBER_PEPPER.get(), 3, 1, 4),
+                        item(Cuisine.FLOAT_BERRIES.get(), 3, 1, 4), item(Cuisine.HARDTACK.get(), 3, 1, 4), item(Items.SUGAR, 3, 1, 4),
+                        item(Cuisine.RUM.get(), 2, 1, 2))));
+        // Mondbrunnen: die Opfergaben auf dem Absatz
+        this.accept("moon_well", coins(LootTable.lootTable().withPool(crystals(8, 10)), 3, 9, 1, 3, 0.15f)
+                .withPool(pool(3, 5, item(io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.MOONSILVER_NUGGET.get(), 6, 3, 9),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.MOONSILVER_INGOT.get(), 3, 1, 2),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.NIGHT_CRYSTAL_SHARD.get(), 4, 1, 3),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.SOUL_CRYSTAL.get(), 2, 1, 1),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.ShadowBlocks.STAR_BLOSSOM.get(), 3, 1, 3), item(Items.CANDLE, 3, 1, 3),
+                        item(Items.EMERALD, 2, 1, 2), item(Items.GLISTERING_MELON_SLICE, 2, 1, 2)))
+                .withPool(this.book(0.3f)));
+        // Kräuterhütte: die Truhe der Kräuterkundigen und ihr Regal
+        this.accept("herb_hut", coins(LootTable.lootTable().withPool(crystals(4, 8)), 2, 7, 0, 2, 0.05f)
+                .withPool(pool(3, 6, item(io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.SOUL_BERRIES.get(), 6, 2, 6),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.ShadowBlocks.GHOSTCAP.get(), 5, 1, 4),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.ShadowBlocks.STAR_BLOSSOM.get(), 3, 1, 3), item(Cuisine.SHADOW_TUBER.get(), 4, 1, 4),
+                        item(Items.GLASS_BOTTLE, 4, 1, 4), item(Items.GLOWSTONE_DUST, 3, 1, 3), item(Items.SUGAR, 3, 1, 3),
+                        item(Items.FERMENTED_SPIDER_EYE, 2, 1, 1), item(Cuisine.DUSK_PORRIDGE.get(), 2, 1, 1),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.SHADOW_ESSENCE.get(), 2, 1, 2)))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.between(1, 2))
+                        .add(potion(Potions.HEALING, 3)).add(potion(Potions.REGENERATION, 2)).add(potion(Potions.NIGHT_VISION, 3))
+                        .add(potion(Potions.SLOW_FALLING, 2)).add(EmptyLootItem.emptyItem().setWeight(3))));
+        this.accept("herb_hut_shelf", LootTable.lootTable()
+                .withPool(pool(3, 6, item(io.github.sirschrolli.kingdomsatwar.registry.ShadowBlocks.GHOSTCAP.get(), 5, 1, 4),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.SOUL_BERRIES.get(), 5, 2, 5),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.DUSKGRAIN.get(), 4, 2, 6), item(Cuisine.SHADOW_TUBER.get(), 4, 1, 4),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.ShadowBlocks.SOUL_REEDS.get(), 3, 1, 4),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.ShadowBlocks.STAR_BLOSSOM.get(), 3, 1, 3), item(Items.BONE_MEAL, 3, 2, 6),
+                        item(Items.BOWL, 2, 1, 2))));
+        // Schattenbibliothek: die Truhe auf der Galerie und das Pult unten
+        this.accept("shadow_library", coins(LootTable.lootTable().withPool(crystals(8, 16)), 3, 9, 1, 3, 0.15f)
+                .withPool(pool(2, 4, item(Items.BOOK, 5, 2, 5), item(Items.PAPER, 4, 3, 8), item(Items.MAP, 2, 1, 1), item(Items.INK_SAC, 3, 1, 3),
+                        item(Items.GLOW_INK_SAC, 2, 1, 2), item(Items.EXPERIENCE_BOTTLE, 4, 1, 4), item(Items.LAPIS_LAZULI, 4, 2, 6),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.SHADOW_ESSENCE.get(), 2, 1, 2), item(Items.AMETHYST_SHARD, 2, 1, 3)))
+                .withPool(this.book(0.8f))
+                .withPool(this.book(0.4f)));
+        this.accept("shadow_library_desk", LootTable.lootTable()
+                .withPool(pool(3, 6, item(Items.PAPER, 6, 2, 8), item(Items.BOOK, 5, 1, 3), item(Items.FEATHER, 4, 1, 3), item(Items.INK_SAC, 4, 1, 3),
+                        item(Items.CANDLE, 3, 1, 2), item(Items.WRITABLE_BOOK, 1, 1, 1), item(Items.LAPIS_LAZULI, 2, 1, 3))));
+        // Schwebende Einsiedelei: die Truhe des Sterndeuters
+        this.accept("sky_hermitage", coins(LootTable.lootTable().withPool(crystals(8, 8)), 3, 9, 1, 3, 0.15f)
+                .withPool(pool(3, 6, item(Items.SPYGLASS, 2, 1, 1), item(Items.MAP, 3, 1, 1), item(Items.COMPASS, 2, 1, 1), item(Items.CLOCK, 1, 1, 1),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.ShadowBlocks.STAR_BLOSSOM.get(), 3, 1, 3),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.MOONSILVER_NUGGET.get(), 4, 2, 6),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.NIGHT_CRYSTAL_SHARD.get(), 3, 1, 3), item(Items.PHANTOM_MEMBRANE, 2, 1, 2),
+                        item(Items.FEATHER, 4, 2, 6), item(io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.DUSK_BREAD.get(), 4, 1, 3),
+                        item(Items.ENDER_PEARL, 1, 1, 1)))
+                .withPool(this.book(0.4f)));
     }
 }

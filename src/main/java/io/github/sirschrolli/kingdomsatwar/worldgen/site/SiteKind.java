@@ -148,7 +148,19 @@ public enum SiteKind implements StringRepresentable {
     /** Endsteinbruch: eine gestufte Grube mit Phasitadern, Kran, Lore und der Hütte der Steinmetze. */
     END_QUARRY(World.END),
     /** Drachengrab: das Gerippe eines riesigen Drachen aus Knochen, umgeben von Obsidiansplittern und einem Altar. */
-    DRAGON_GRAVE(World.END);
+    DRAGON_GRAVE(World.END),
+    /** Inselkloster: ein Kloster der Umbrer um einen Kreuzgang auf einer Felsinsel im Abgrundmeer, mit Kirche und Glockenturm. */
+    ISLAND_MONASTERY(World.SHADOW),
+    /** Nachtkarawane: ein Lager reisender Händler – Planwagen um ein Seelenfeuer, Zelte, ein Pferch mit Mondhirschen. */
+    NIGHT_CARAVAN(World.SHADOW),
+    /** Mondbrunnen: ein Stufenbrunnen, neun Stufen hinab zum Wasser, mit Pavillons und dem Mondtor. */
+    MOON_WELL(World.SHADOW),
+    /** Kräuterhütte: ein Stelzenhaus im Seelenmoor mit Kesseln, Kräutergarten und Tümpel. */
+    HERB_HUT(World.SHADOW),
+    /** Schattenbibliothek: ein achteckiger Kuppelbau voller Bücher, mit Galerie und Zaubertisch. */
+    SHADOW_LIBRARY(World.SHADOW),
+    /** Schwebende Einsiedelei: ein eigener Fels zwischen den schwebenden Inseln mit Klause und Fernrohr. */
+    SKY_HERMITAGE(World.SHADOW);
 
     public static final Codec<SiteKind> CODEC = StringRepresentable.fromEnum(SiteKind::values);
 

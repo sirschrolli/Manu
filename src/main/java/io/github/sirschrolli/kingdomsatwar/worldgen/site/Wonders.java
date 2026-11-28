@@ -70,6 +70,8 @@ public final class Wonders {
         Nether.register();
         // das End
         End.register();
+        // die Schattenwelt
+        Shadow.register();
     }
 
     private Wonders() {}

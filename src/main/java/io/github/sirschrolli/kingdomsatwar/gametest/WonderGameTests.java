@@ -113,6 +113,27 @@ final class WonderGameTests {
         MARKS.put(SiteKind.DRAGON_GRAVE, List.of(new Mark(() -> Blocks.BONE_BLOCK, 150), new Mark(() -> Blocks.CRYING_OBSIDIAN, 2),
                 new Mark(() -> Blocks.OBSIDIAN, 20), new Mark(() -> Blocks.END_ROD, 5)));
         DWELLERS.put(SiteKind.DRAGON_GRAVE, List.of(new Dweller(() -> ModEntities.ENDERMITE.get(), 3), new Dweller(() -> ModEntities.RIFT_HOUND.get(), 1)));
+        // Schattenwelt
+        MARKS.put(SiteKind.ISLAND_MONASTERY, List.of(new Mark(() -> Blocks.BELL, 1), new Mark(() -> Blocks.LECTERN, 3), new Mark(() -> Blocks.BOOKSHELF, 6),
+                new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.ShadowBlocks.DUSKGRAIN.get(), 4)));
+        DWELLERS.put(SiteKind.ISLAND_MONASTERY, List.of(new Dweller(() -> ModEntities.UMBRER.get(), 2)));
+        MARKS.put(SiteKind.NIGHT_CARAVAN, List.of(new Mark(() -> Blocks.SOUL_CAMPFIRE, 1), new Mark(() -> Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.PURPLE), 8),
+                new Mark(() -> Blocks.HAY_BLOCK, 2)));
+        DWELLERS.put(SiteKind.NIGHT_CARAVAN, List.of(new Dweller(() -> ModEntities.UMBRER.get(), 2), new Dweller(() -> ModEntities.UMBRER_GUARD.get(), 2),
+                new Dweller(() -> ModEntities.MOON_STAG.get(), 2)));
+        MARKS.put(SiteKind.MOON_WELL, List.of(new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.ShadowBlocks.MOONSILVER_BLOCK.get(), 10),
+                new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.ShadowBlocks.MOON_LANTERN.get(), 12), new Mark(() -> Blocks.WATER, 20)));
+        DWELLERS.put(SiteKind.MOON_WELL, List.of(new Dweller(() -> ModEntities.GLIMMER_MOTH.get(), 2)));
+        MARKS.put(SiteKind.HERB_HUT, List.of(new Mark(() -> Blocks.BREWING_STAND, 1), new Mark(() -> Blocks.WATER_CAULDRON, 2),
+                new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.ShadowBlocks.SOUL_BERRY_BUSH.get(), 4),
+                new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.ShadowBlocks.GLIMMER_VINES.get(), 3)));
+        DWELLERS.put(SiteKind.HERB_HUT, List.of(new Dweller(() -> ModEntities.GLIMMER_MOTH.get(), 2), new Dweller(() -> ModEntities.UMBRER.get(), 1)));
+        MARKS.put(SiteKind.SHADOW_LIBRARY, List.of(new Mark(() -> Blocks.BOOKSHELF, 150), new Mark(() -> Blocks.ENCHANTING_TABLE, 1),
+                new Mark(() -> Blocks.LECTERN, 4), new Mark(() -> Blocks.DEEPSLATE_TILE_STAIRS, 60)));
+        DWELLERS.put(SiteKind.SHADOW_LIBRARY, List.of(new Dweller(() -> ModEntities.SHADE_STALKER.get(), 1), new Dweller(() -> ModEntities.GLIMMER_MOTH.get(), 2)));
+        MARKS.put(SiteKind.SKY_HERMITAGE, List.of(new Mark(() -> Blocks.LIGHTNING_ROD.waxed().unaffected(), 2), new Mark(() -> Blocks.CARTOGRAPHY_TABLE, 1),
+                new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.ShadowBlocks.SHADOW_STONE.base().get(), 200)));
+        DWELLERS.put(SiteKind.SKY_HERMITAGE, List.of(new Dweller(() -> ModEntities.UMBRER.get(), 1), new Dweller(() -> ModEntities.GLIMMER_MOTH.get(), 2)));
         for (Wonders.Wonder wonder : Wonders.all()) {
             TESTS.add(ModGameTests.TEST_FUNCTIONS.register("wonder_" + wonder.kind().id(), () -> helper -> test(helper, wonder)));
         }
