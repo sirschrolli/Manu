@@ -68,6 +68,7 @@ final class DivingBell {
         }
 
         void build() {
+            Kit.clearSea(this.b, 11, 0, CAP + 12);
             this.pad();
             this.shell();
             this.legs();

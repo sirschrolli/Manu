@@ -726,6 +726,34 @@ final class Kit {
         return (a * (1 - tx) + c * tx) * (1 - tz) + (d * (1 - tx) + e * tx) * tz;
     }
 
+    /**
+     * Unter Wasser: Tang, Riesentang und die Bäume des Meeres (Stämme und Laub) im Umkreis {@code r} fort, Wasser an ihre
+     * Stelle (über dem Spiegel Luft) – damit ein Bauwerk am Grund nicht im Tangwald verschwindet.
+     */
+    static void clearSea(VillageBuilder b, double r, int y0, int y1) {
+        int R = (int) Math.ceil(r);
+        for (int x = -R; x <= R; x++) {
+            for (int z = -R; z <= R; z++) {
+                if (x * x + z * z > r * r || !b.here(x, 0, z)) {
+                    continue;
+                }
+                for (int y = y0; y <= y1; y++) {
+                    BlockState old = b.get(x, y, z);
+                    if (!(old.is(BlockTags.LOGS) || old.is(BlockTags.LEAVES) || old.is(Blocks.KELP) || old.is(Blocks.KELP_PLANT)
+                            || old.is(io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.GIANT_KELP.get())
+                            || old.is(io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.GIANT_KELP_PLANT.get()))) {
+                        continue;
+                    }
+                    boolean wet = old.getFluidState().is(net.minecraft.tags.FluidTags.WATER);
+                    for (Direction d : Direction.values()) {
+                        wet |= d != Direction.DOWN && b.get(x + d.getStepX(), y + d.getStepY(), z + d.getStepZ()).getFluidState().is(net.minecraft.tags.FluidTags.WATER);
+                    }
+                    b.set(x, y, z, wet ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState());
+                }
+            }
+        }
+    }
+
     /** Unter Wasser: der Zustand, mit Wasser gefüllt, wo er das kann (Treppen, Stufen, Zäune, Laternen, Truhen …). */
     static BlockState wet(BlockState state) {
         return state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED)

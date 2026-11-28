@@ -60,6 +60,7 @@ final class ResearchDome {
         }
 
         void build() {
+            Kit.clearSea(this.b, 15, 0, 16);
             this.floor();
             this.shell();
             this.airlock();

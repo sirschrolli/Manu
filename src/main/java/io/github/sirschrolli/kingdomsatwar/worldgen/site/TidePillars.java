@@ -62,6 +62,7 @@ final class TidePillars {
         }
 
         void build() {
+            Kit.clearSea(this.b, 16, -1, MAX_TOP + 3);
             int surface = 0;
             while (surface < MAX_TOP && this.b.get(0, surface, 0).getFluidState().is(FluidTags.WATER)) {
                 surface++;
