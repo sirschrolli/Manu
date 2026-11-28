@@ -39,7 +39,7 @@ final class FloatingGarden {
         Wonders.add(new Wonders.Wonder(SiteKind.FLOATING_GARDEN, "schwebegarten", "Floating Garden", "Schwebegarten", 3, Wonders.Ground.AIR, false,
                 FloatingGarden::plan, FloatingGarden::build, origin -> piece(origin, Rotation.NONE, 0x7B61L),
                 new double[][] {Wonders.view(-15, 11, 15, 0, 4, -1), Wonders.view(14, -8, -12, 0, 0, 0), Wonders.view(4.5, 1.6, 5.5, -2, 0.5, 0),
-                        Wonders.view(LX + 3.5, UPPER + 1.7, LZ + 2.5, LX, UPPER + 0.5, LZ - 2), Wonders.view(-6, 2.6, -8, 1, 4, -4)}));
+                        Wonders.view(LX + 3.5, UPPER + 1.7, LZ + 2.5, LX, UPPER + 0.5, LZ - 2), Wonders.view(-13, 0.8, -10.5, 0, 3, -2)}));
     }
 
     static Optional<Structure.GenerationStub> plan(Structure.GenerationContext context, SiteTerrain terrain, long seed) {

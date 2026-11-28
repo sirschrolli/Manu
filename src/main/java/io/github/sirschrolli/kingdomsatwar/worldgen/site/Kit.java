@@ -80,6 +80,12 @@ final class Kit {
                     Kit.mod(name + "_door", fallback.door), Kit.mod(name + "_trapdoor", fallback.trapdoor), fallback.plate, fallback.shelf);
         }
 
+        /** Ein Holz des Urmeers (Tangholz, Korallenholz …) als Baustoffsatz. */
+        static Wood sea(io.github.sirschrolli.kingdomsatwar.registry.SeaWoods.SeaWood w, Wood fallback) {
+            return new Wood(w.log.get(), w.strippedLog.get(), w.wood.get(), w.planks.base().get(), w.planks.stairs().get(), w.planks.slab().get(),
+                    w.fence.get(), w.fenceGate.get(), w.door.get(), w.trapdoor.get(), fallback.plate, fallback.shelf);
+        }
+
         BlockState logY() {
             return this.log.defaultBlockState();
         }
@@ -718,6 +724,12 @@ final class Kit {
         double d = b.noise(ix, salt, iz + 1);
         double e = b.noise(ix + 1, salt, iz + 1);
         return (a * (1 - tx) + c * tx) * (1 - tz) + (d * (1 - tx) + e * tx) * tz;
+    }
+
+    /** Unter Wasser: der Zustand, mit Wasser gefüllt, wo er das kann (Treppen, Stufen, Zäune, Laternen, Truhen …). */
+    static BlockState wet(BlockState state) {
+        return state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED)
+                ? state.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED, true) : state;
     }
 
     /** Ein Schlüssel für die Beute einer Truhe eines Bauwerks von 2.0. */

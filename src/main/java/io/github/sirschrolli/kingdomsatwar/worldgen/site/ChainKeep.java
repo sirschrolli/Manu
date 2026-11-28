@@ -44,7 +44,7 @@ final class ChainKeep {
     static void register() {
         Wonders.add(new Wonders.Wonder(SiteKind.CHAIN_KEEP, "kettenfeste", "Chain Keep", "Kettenfeste", 3, Wonders.Ground.AIR, false,
                 ChainKeep::plan, ChainKeep::build, origin -> piece(origin, Rotation.NONE, 0x7B21L),
-                new double[][] {Wonders.view(-21, 16, 22, 0, 8, 0), Wonders.view(18, -10, -18, 0, 6, 0), Wonders.view(0.5, 1.6, 7, 0, 4, 0),
+                new double[][] {Wonders.view(-21, 16, 22, 0, 8, 0), Wonders.view(18, -10, -18, 0, 6, 0), Wonders.view(-7, 7.5, 7, 0, 4, 0),
                         Wonders.view(2.5, FLOORS[2] + 2.6, 2.5, 0, FLOORS[2] + 1.5, -2), Wonders.view(-2.5, FLOORS[1] + 2.6, 2.5, -2, FLOORS[1] + 1.5, -2)}));
     }
 

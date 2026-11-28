@@ -27,6 +27,8 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 final class BellTower {
     /** Die Böden im Gerüst (je eine Glocke darunter hängt am Balken). */
     static final int[] LEVELS = {5, 10, 15};
+    /** Der Kranz unter dem Dach, an dessen Mittelbalken die große Glocke hängt. */
+    static final int CROWN = LEVELS[2] + 7;
     static final BlockPos CHEST = new BlockPos(6, 0, -2);
 
     private BellTower() {}
@@ -34,8 +36,8 @@ final class BellTower {
     static void register() {
         Wonders.add(new Wonders.Wonder(SiteKind.BELL_TOWER, "glockenstuhl", "Bell Tower", "Glockenstuhl", 3, Wonders.Ground.AIR, false,
                 BellTower::plan, BellTower::build, origin -> piece(origin, Rotation.NONE, 0x7B41L),
-                new double[][] {Wonders.view(-13, 12, 12, 0, 8, 0), Wonders.view(11, -9, -10, 0, -3, 0), Wonders.view(1.5, LEVELS[0] + 1.6, 1.5, 0, LEVELS[0] - 1, 0),
-                        Wonders.view(7.5, 1.6, 1.5, 6, 0.6, -1), Wonders.view(-1.5, LEVELS[2] + 1.6, -1.5, 3, 5, 3)}));
+                new double[][] {Wonders.view(-17, 15, 16, 0, 12, 0), Wonders.view(11, -9, -10, 0, -3, 0), Wonders.view(-7.5, 20.5, 8.5, 0, 19, 0),
+                        Wonders.view(6.5, 1.6, 0.5, 7.5, 0.6, -2.5), Wonders.view(17, 7, -13, 2, 9, 0)}));
     }
 
     static Optional<Structure.GenerationStub> plan(Structure.GenerationContext context, SiteTerrain terrain, long seed) {
@@ -44,7 +46,7 @@ final class BellTower {
     }
 
     static SitePiece piece(BlockPos origin, Rotation rotation, long seed) {
-        return new SitePiece(SiteKind.BELL_TOWER, 0, origin, rotation, seed, new int[0], SitePiece.box(origin, rotation, -12, -22, -12, 12, 28, 12));
+        return new SitePiece(SiteKind.BELL_TOWER, 0, origin, rotation, seed, new int[0], SitePiece.box(origin, rotation, -12, -22, -12, 12, 34, 12));
     }
 
     static void build(VillageBuilder b, SitePiece piece) {
@@ -62,7 +64,7 @@ final class BellTower {
         void build() {
             for (int x = -11; x <= 11; x++) {
                 for (int z = -11; z <= 11; z++) {
-                    for (int y = -20; y <= 22; y++) {
+                    for (int y = -20; y <= 32; y++) {
                         if (!this.b.get(x, y, z).isAir()) {
                             this.b.set(x, y, z, Kit.s(Blocks.AIR));
                         }
@@ -148,17 +150,75 @@ final class BellTower {
             this.b.set(0, 3, 0, Kit.s(Blocks.IRON_CHAIN));
         }
 
-        /** Das spitze Dach über dem obersten Boden, darauf eine Wetterstange. */
+        /**
+         * Die Glockenstube über dem obersten Boden: die Pfosten laufen bis zum Kranz unter dem Dach weiter, an dessen
+         * Mittelbalken die große Glocke aus Kupfer hängt – oben eine Krone, darunter ein Leib, unten der ausgestellte Rand
+         * und als Klöppel eine echte Glocke, die man läuten kann. Darüber das spitze Dach mit Wetterstange.
+         */
         private void roof() {
-            int top = this.b.hipRoof(-4, -4, 4, 4, LEVELS[2] + 3, Blocks.DARK_OAK_STAIRS, Kit.s(Blocks.DARK_OAK_PLANKS));
             for (int[] p : new int[][] {{-3, -3}, {3, -3}, {-3, 3}, {3, 3}}) {
-                for (int y = LEVELS[2] + 1; y <= LEVELS[2] + 2; y++) {
+                for (int y = LEVELS[2] + 1; y <= CROWN; y++) {
                     this.b.set(p[0], y, p[1], this.dark.logY());
                 }
             }
+            for (int i = -3; i <= 3; i++) {
+                this.b.set(i, CROWN, -3, this.beam(Direction.Axis.X));
+                this.b.set(i, CROWN, 3, this.beam(Direction.Axis.X));
+                this.b.set(-3, CROWN, i, this.beam(Direction.Axis.Z));
+                this.b.set(3, CROWN, i, this.beam(Direction.Axis.Z));
+            }
+            for (int x = -2; x <= 2; x++) {
+                this.b.set(x, CROWN, 0, this.beam(Direction.Axis.X));
+            }
+            for (int[] p : new int[][] {{-2, -3, 1}, {2, -3, 0}, {-2, 3, 1}, {2, 3, 0}}) {
+                this.b.set(p[0], CROWN - 1, p[1], VillageBuilder.stairs(Blocks.DARK_OAK_STAIRS, p[2] == 1 ? Direction.WEST : Direction.EAST,
+                        net.minecraft.world.level.block.state.properties.Half.TOP));
+            }
+            this.bigBell();
+            int top = this.b.hipRoof(-4, -4, 4, 4, CROWN + 1, Blocks.DARK_OAK_STAIRS, Kit.s(Blocks.DARK_OAK_PLANKS));
             this.b.set(0, top + 1, 0, this.dark.fence().defaultBlockState());
             this.b.set(0, top + 2, 0, this.dark.fence().defaultBlockState());
             this.b.set(0, top + 3, 0, Blocks.LIGHTNING_ROD.waxed().exposed().defaultBlockState());
+        }
+
+        /** Die große Glocke: Kupfer, an manchen Stellen schon grün angelaufen, fünf breit am Rand. */
+        private void bigBell() {
+            int y = CROWN - 1;
+            this.b.set(0, y, 0, this.bronze(0, y, 0, Blocks.COPPER_BLOCK.waxed().exposed(), Blocks.COPPER_BLOCK.waxed().weathered()).defaultBlockState());
+            for (Direction d : new Direction[] {Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST}) {
+                this.b.set(d.getStepX(), y, d.getStepZ(), VillageBuilder.stairs(this.bronze(d.getStepX(), y, d.getStepZ(),
+                        Blocks.CUT_COPPER_STAIRS.waxed().exposed(), Blocks.CUT_COPPER_STAIRS.waxed().weathered()), d.getOpposite(),
+                        net.minecraft.world.level.block.state.properties.Half.BOTTOM));
+            }
+            for (int dy = 1; dy <= 3; dy++) {
+                for (int x = -1; x <= 1; x++) {
+                    for (int z = -1; z <= 1; z++) {
+                        this.b.set(x, y - dy, z, this.bronze(x, y - dy, z, Blocks.CUT_COPPER.waxed().exposed(), Blocks.CUT_COPPER.waxed().weathered())
+                                .defaultBlockState());
+                    }
+                }
+            }
+            int lip = y - 3;
+            for (int x = -2; x <= 2; x++) {
+                for (int z = -2; z <= 2; z++) {
+                    if (Math.max(Math.abs(x), Math.abs(z)) != 2 || Math.abs(x) + Math.abs(z) == 4) {
+                        continue;
+                    }
+                    Direction in = Math.abs(x) == 2 ? (x > 0 ? Direction.WEST : Direction.EAST) : (z > 0 ? Direction.NORTH : Direction.SOUTH);
+                    this.b.set(x, lip, z, VillageBuilder.stairs(this.bronze(x, lip, z, Blocks.CUT_COPPER_STAIRS.waxed().exposed(),
+                            Blocks.CUT_COPPER_STAIRS.waxed().weathered()), in, net.minecraft.world.level.block.state.properties.Half.BOTTOM));
+                }
+            }
+            this.b.set(0, lip - 1, 0, Blocks.BELL.defaultBlockState().setValue(BellBlock.ATTACHMENT, BellAttachType.CEILING)
+                    .setValue(BellBlock.FACING, Direction.SOUTH));
+            this.b.set(2, CROWN - 1, 0, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+            this.b.set(-2, CROWN - 1, 0, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+        }
+
+        /** Kupfer der Glocke: meist angelaufen, an einzelnen Stellen schon grün. */
+        private net.minecraft.world.level.block.Block bronze(int x, int y, int z, net.minecraft.world.level.block.Block base,
+                net.minecraft.world.level.block.Block green) {
+            return this.b.chance(x, y + 300, z, 0.3f) ? green : base;
         }
 
         /** Die Hütte des Glöckners: klein, aus Bruchstein und Holz, mit Truhe, Lesepult und Bett. */
