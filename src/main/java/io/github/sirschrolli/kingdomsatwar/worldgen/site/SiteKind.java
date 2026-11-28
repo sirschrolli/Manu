@@ -184,7 +184,19 @@ public enum SiteKind implements StringRepresentable {
     /** Zerrissene Brücke: eine Steinbrücke zwischen zwei Torhäusern, deren Abschnitte auseinandertreiben. */
     TORN_BRIDGE(World.ABYSS),
     /** Schwebegarten: Gärten auf treibenden Inseln, ein Teich, ein Kirschbaum, ein Hubkristall hinauf zur kleinen Insel. */
-    FLOATING_GARDEN(World.ABYSS);
+    FLOATING_GARDEN(World.ABYSS),
+    /** Galeone: ein gesunkenes, auf die Seite gekipptes Kriegsschiff mit Kanonen, Kajüte und Laderaum; dort spukt der Geisterkapitän. */
+    GALLEON(World.URMEER),
+    /** Fischerinsel: eine Sandinsel mit Palmen, der Pfahlhütte eines Fischers, einem Steg und seinem Meertraubenfeld unter Wasser. */
+    FISHER_ISLE(World.URMEER),
+    /** Taucherglocke: eine Kupferglocke über dem Grund, unten offen, mit Luftblase und Station; eine Kette führt zum Floß oben. */
+    DIVING_BELL(World.URMEER),
+    /** Forscherkuppel: eine trockene Glaskuppel auf dem Grund mit Becken, Bücherei, Labor und einem Versuchsfeld davor. */
+    RESEARCH_DOME(World.URMEER),
+    /** Gezeitensäulen: ein Kreis mächtiger Säulen auf einem Riff, die aus dem Wasser ragen, mit dem Altar des Meervolks. */
+    TIDE_PILLARS(World.URMEER),
+    /** Treibgutfloß: das Floß eines Schiffbrüchigen mit Segel, Zelt und Feuerstelle; ringsum Treibgut und Haie. */
+    DRIFT_RAFT(World.URMEER);
 
     public static final Codec<SiteKind> CODEC = StringRepresentable.fromEnum(SiteKind::values);
 

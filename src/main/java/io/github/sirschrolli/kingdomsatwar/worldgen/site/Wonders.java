@@ -76,6 +76,8 @@ public final class Wonders {
         VoidRealm.register();
         // der Abgrund
         AbyssRealm.register();
+        // das Urmeer
+        UrmeerRealm.register();
     }
 
     private Wonders() {}

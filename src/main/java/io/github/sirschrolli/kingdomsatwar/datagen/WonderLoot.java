@@ -8,6 +8,7 @@ import static io.github.sirschrolli.kingdomsatwar.datagen.ModChestLootProvider.p
 import io.github.sirschrolli.kingdomsatwar.loot.ModLootTables;
 import io.github.sirschrolli.kingdomsatwar.registry.Cuisine;
 import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
+import io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.data.loot.LootTableSubProvider;
@@ -49,6 +50,7 @@ final class WonderLoot {
         loot.shadow();
         loot.voidRealm();
         loot.abyss();
+        loot.urmeer();
     }
 
     private void accept(String name, LootTable.Builder table) {
@@ -493,5 +495,71 @@ final class WonderLoot {
                         item(Cuisine.STARFRUIT.get(), 3, 1, 3), item(Items.HONEYCOMB, 3, 1, 3), item(Items.HONEY_BOTTLE, 3, 1, 2), item(Items.BONE_MEAL, 4, 2, 6),
                         item(Items.CHERRY_SAPLING, 2, 1, 1), item(Items.PINK_PETALS, 2, 1, 4), item(Cuisine.CHAOS_BEAN_STEW.get(), 2, 1, 1)))
                 .withPool(worn(Items.SHEARS, 0.4f)));
+    }
+    private void urmeer() {
+        // Galeone: die Truhe in der Kajüte des Kapitäns und die Ladung im Bauch
+        this.accept("galleon", coins(LootTable.lootTable().withPool(crystals(10, 8)), 5, 14, 2, 6, 0.35f)
+                .withPool(pool(3, 6, item(Items.GOLD_INGOT, 5, 2, 6), item(Items.EMERALD, 3, 1, 3), item(SeaBlocks.PEARL.get(), 4, 1, 3),
+                        item(Items.HEART_OF_THE_SEA, 1, 1, 1), item(Items.NAUTILUS_SHELL, 3, 1, 2), item(Items.MAP, 2, 1, 1), item(Items.COMPASS, 2, 1, 1),
+                        item(Items.SPYGLASS, 1, 1, 1), item(Cuisine.RUM.get(), 3, 1, 2), item(Items.GOLDEN_APPLE, 1, 1, 1)))
+                .withPool(worn(Items.TRIDENT, 0.08f))
+                .withPool(this.book(0.5f)));
+        this.accept("galleon_cargo", LootTable.lootTable()
+                .withPool(pool(3, 6, item(Items.GUNPOWDER, 4, 2, 5), item(Items.IRON_INGOT, 3, 1, 3), item(Items.GOLD_NUGGET, 5, 3, 8),
+                        item(Cuisine.HARDTACK.get(), 4, 1, 4), item(Cuisine.RUM.get(), 3, 1, 2), item(Items.STRING, 3, 2, 5), item(Items.PAPER, 3, 2, 5),
+                        item(Items.COCOA_BEANS, 2, 2, 4), item(Items.SUGAR, 2, 1, 4), item(SeaBlocks.PEARL.get(), 2, 1, 2))));
+        // Fischerinsel: die Truhe des Fischers und sein Fang
+        this.accept("fisher_isle", coins(LootTable.lootTable().withPool(crystals(5, 5)), 2, 7, 0, 2, 0.05f)
+                .withPool(pool(3, 6, item(Items.COD, 4, 1, 4), item(Items.SALMON, 4, 1, 3), item(Cuisine.SEA_GRAPES.get(), 4, 2, 5),
+                        item(Cuisine.FISH_SOUP.get(), 2, 1, 2), item(Cuisine.SUSHI.get(), 2, 1, 2), item(Items.STRING, 3, 2, 5), item(Items.DRIED_KELP, 3, 2, 6),
+                        item(Items.LEAD, 1, 1, 1), item(SeaBlocks.CRAB_MEAT.get(), 2, 1, 3), item(Items.NAME_TAG, 1, 1, 1)))
+                .withPool(worn(Items.FISHING_ROD, 0.5f))
+                .withPool(this.book(0.25f)));
+        this.accept("fisher_isle_catch", LootTable.lootTable()
+                .withPool(pool(3, 6, item(Items.COD, 5, 2, 5), item(Items.SALMON, 4, 1, 4), item(Items.TROPICAL_FISH, 2, 1, 2), item(Items.PUFFERFISH, 1, 1, 1),
+                        item(Items.DRIED_KELP, 4, 3, 8), item(Cuisine.SEA_GRAPES.get(), 3, 2, 4), item(SeaBlocks.CRAB_MEAT.get(), 2, 1, 2), item(Items.INK_SAC, 2, 1, 3))));
+        // Taucherglocke: die Kiste des Tauchers, seine Ausrüstung und die Vorräte draußen
+        this.accept("diving_bell", coins(LootTable.lootTable().withPool(crystals(6, 6)), 3, 9, 1, 3, 0.15f)
+                .withPool(pool(3, 6, item(Items.TURTLE_HELMET, 1, 1, 1), item(Items.COPPER_INGOT, 4, 2, 6), item(Items.IRON_INGOT, 3, 1, 3),
+                        item(SeaBlocks.PEARL.get(), 3, 1, 2), item(SeaBlocks.GLOW_JELLY.get(), 3, 1, 3), item(Items.MAP, 2, 1, 1), item(Items.COMPASS, 2, 1, 1),
+                        item(Items.CLOCK, 1, 1, 1), item(Items.PRISMARINE_CRYSTALS, 3, 1, 4), item(Items.NAUTILUS_SHELL, 2, 1, 1)))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(potion(Potions.WATER_BREATHING, 3)).add(potion(Potions.LONG_WATER_BREATHING, 2)).add(potion(Potions.NIGHT_VISION, 2))
+                        .add(EmptyLootItem.emptyItem().setWeight(2))));
+        this.accept("diving_bell_gear", LootTable.lootTable()
+                .withPool(pool(2, 5, item(Items.COPPER_INGOT, 4, 2, 5), item(Items.IRON_CHAIN, 3, 1, 3), item(Items.LEAD, 2, 1, 2), item(Items.STRING, 3, 2, 5),
+                        item(Items.GLASS, 3, 2, 5), item(Items.LANTERN, 2, 1, 2), item(Items.TORCH, 3, 2, 6), item(Cuisine.HARDTACK.get(), 3, 1, 3),
+                        item(Items.DRIED_KELP, 3, 2, 5))));
+        this.accept("diving_bell_crate", LootTable.lootTable()
+                .withPool(pool(2, 5, item(Cuisine.HARDTACK.get(), 4, 1, 4), item(Items.DRIED_KELP, 4, 2, 6), item(Items.COPPER_INGOT, 3, 1, 4),
+                        item(Items.COAL, 3, 1, 4), item(Items.STRING, 3, 1, 3), item(Cuisine.RUM.get(), 2, 1, 1))));
+        // Forscherkuppel: die Truhe der Forscherin und ihre Proben (mit Meertrauben zum Anpflanzen)
+        this.accept("research_dome", coins(LootTable.lootTable().withPool(crystals(6, 8)), 2, 8, 0, 3, 0.1f)
+                .withPool(pool(3, 6, item(Items.BOOK, 4, 1, 3), item(Items.WRITABLE_BOOK, 2, 1, 1), item(Items.PAPER, 3, 2, 5), item(Items.GLASS_BOTTLE, 3, 1, 4),
+                        item(SeaBlocks.GLOW_JELLY.get(), 4, 1, 3), item(SeaBlocks.PEARL.get(), 3, 1, 2), item(Items.PRISMARINE_CRYSTALS, 3, 1, 4),
+                        item(Items.PRISMARINE_SHARD, 3, 1, 4), item(Items.SPYGLASS, 1, 1, 1), item(Items.EXPERIENCE_BOTTLE, 2, 1, 3), item(Cuisine.SEA_GRAPES.get(), 3, 2, 4)))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(potion(Potions.WATER_BREATHING, 3)).add(potion(Potions.NIGHT_VISION, 2)).add(potion(Potions.SWIFTNESS, 1))
+                        .add(EmptyLootItem.emptyItem().setWeight(2)))
+                .withPool(this.book(0.45f)));
+        this.accept("research_dome_samples", LootTable.lootTable()
+                .withPool(pool(3, 6, item(Cuisine.SEA_GRAPES.get(), 5, 2, 6), item(Items.SEA_PICKLE, 3, 1, 3), item(Items.KELP, 3, 2, 5), item(Items.SEAGRASS, 2, 1, 3),
+                        item(Items.TUBE_CORAL, 2, 1, 2), item(Items.BRAIN_CORAL_FAN, 2, 1, 2), item(SeaBlocks.GLOW_JELLY.get(), 3, 1, 2),
+                        item(SeaBlocks.SHARK_TOOTH.get(), 2, 1, 2), item(Items.SPONGE, 1, 1, 1), item(Items.TURTLE_SCUTE, 1, 1, 1))));
+        // Gezeitensäulen: die Opfergaben vor dem Altar
+        this.accept("tide_pillars", coins(LootTable.lootTable().withPool(crystals(8, 8)), 4, 12, 1, 5, 0.3f)
+                .withPool(pool(3, 6, item(SeaBlocks.PEARL.get(), 5, 1, 4), item(Items.NAUTILUS_SHELL, 3, 1, 2), item(Items.PRISMARINE_CRYSTALS, 3, 2, 5),
+                        item(Items.GOLD_INGOT, 3, 1, 3), item(Items.EMERALD, 2, 1, 2), item(Items.HEART_OF_THE_SEA, 1, 1, 1), item(Items.DIAMOND, 1, 1, 1),
+                        item(Items.SEA_LANTERN, 2, 1, 2), item(SeaBlocks.SHARK_TOOTH.get(), 2, 1, 2)))
+                .withPool(this.book(0.5f)));
+        // Treibgutfloß: was der Schiffbrüchige retten konnte, und eine treibende Kiste
+        this.accept("drift_raft", coins(LootTable.lootTable().withPool(crystals(4, 5)), 1, 6, 0, 2, 0.05f)
+                .withPool(pool(3, 6, item(Cuisine.HARDTACK.get(), 4, 1, 3), item(Cuisine.RUM.get(), 3, 1, 2), item(Items.STRING, 3, 2, 4), item(Items.STICK, 3, 2, 6),
+                        item(Items.PAPER, 2, 1, 3), item(Items.MAP, 2, 1, 1), item(Items.COMPASS, 2, 1, 1), item(Items.COD, 3, 1, 3), item(Items.DRIED_KELP, 3, 2, 5),
+                        item(Items.BOWL, 2, 1, 2)))
+                .withPool(worn(Items.STONE_AXE, 0.4f)));
+        this.accept("drift_raft_crate", LootTable.lootTable()
+                .withPool(pool(2, 5, item(Cuisine.HARDTACK.get(), 4, 1, 3), item(Items.STRING, 3, 1, 3), item(Items.COAL, 2, 1, 3), item(Items.GOLD_NUGGET, 3, 2, 5),
+                        item(Items.GUNPOWDER, 2, 1, 2), item(Items.LEATHER, 2, 1, 2), item(Cuisine.RUM.get(), 2, 1, 1), item(Items.SUGAR, 2, 1, 3))));
     }
 }

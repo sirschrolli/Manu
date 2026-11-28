@@ -516,6 +516,8 @@ public final class ModStructures {
                                 net.minecraft.world.level.levelgen.structure.BuiltinStructureSets.END_CITIES), 4));
                 case SHADOW -> java.util.Optional.of(new net.minecraft.world.level.levelgen.structure.placement.AbstractSpreadingStructurePlacement
                         .ExclusionZone(context.lookup(Registries.STRUCTURE_SET).getOrThrow(UMBRER_VILLAGES), 5));
+                case URMEER -> java.util.Optional.of(new net.minecraft.world.level.levelgen.structure.placement.AbstractSpreadingStructurePlacement
+                        .ExclusionZone(context.lookup(Registries.STRUCTURE_SET).getOrThrow(SEA_VILLAGES), 4));
                 default -> java.util.Optional.<net.minecraft.world.level.levelgen.structure.placement.AbstractSpreadingStructurePlacement.ExclusionZone>empty();
             };
             context.register(wonderSet(world), new StructureSet(entries, new net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement(

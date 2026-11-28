@@ -171,9 +171,26 @@ final class WonderGameTests {
         DWELLERS.put(SiteKind.TORN_BRIDGE, List.of(new Dweller(() -> ModEntities.SKELETON.get(), 2), new Dweller(() -> ModEntities.PHANTOM.get(), 1)));
         MARKS.put(SiteKind.FLOATING_GARDEN, List.of(new Mark(() -> Blocks.CHERRY_LEAVES, 20), new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.AbyssBlocks.LIFT_CRYSTAL.get(), 1),
                 new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.Cuisine.CHAOS_BEAN_BUSH.get(), 4), new Mark(() -> Blocks.WATER, 10)));
+        MARKS.put(SiteKind.GALLEON, List.of(new Mark(() -> Blocks.DARK_OAK_PLANKS, 60), new Mark(() -> Blocks.POLISHED_BASALT, 8),
+                new Mark(() -> Blocks.STRIPPED_DARK_OAK_LOG, 20)));
+        DWELLERS.put(SiteKind.GALLEON, List.of(new Dweller(() -> ModEntities.DROWNED.get(), 2), new Dweller(() -> ModEntities.SHARK.get(), 1)));
+        MARKS.put(SiteKind.FISHER_ISLE, List.of(new Mark(() -> Blocks.SAND, 100), new Mark(() -> Blocks.JUNGLE_LOG, 10),
+                new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.Cuisine.SEA_GRAPE_PLANT.get(), 8), new Mark(() -> Blocks.COBWEB, 4)));
+        DWELLERS.put(SiteKind.FISHER_ISLE, List.of(new Dweller(() -> ModEntities.MERMAID.get(), 1)));
+        MARKS.put(SiteKind.DIVING_BELL, List.of(new Mark(() -> Blocks.CUT_COPPER.waxed().oxidized(), 15), new Mark(() -> Blocks.LADDER, 4),
+                new Mark(() -> Blocks.GLASS, 8), new Mark(() -> Blocks.DARK_OAK_PLANKS, 20)));
+        MARKS.put(SiteKind.RESEARCH_DOME, List.of(new Mark(() -> Blocks.GLASS, 100), new Mark(() -> Blocks.BOOKSHELF, 10), new Mark(() -> Blocks.IRON_DOOR, 2),
+                new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.Cuisine.SEA_GRAPE_PLANT.get(), 8)));
+        DWELLERS.put(SiteKind.RESEARCH_DOME, List.of(new Dweller(() -> ModEntities.GLOW_JELLYFISH.get(), 1)));
+        MARKS.put(SiteKind.TIDE_PILLARS, List.of(new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.TIDE_STONE_BRICKS.base().get(), 150),
+                new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.CHISELED_TIDE_STONE.get(), 10)));
+        DWELLERS.put(SiteKind.TIDE_PILLARS, List.of(new Dweller(() -> ModEntities.MERMAID.get(), 1), new Dweller(() -> ModEntities.TRITON.get(), 1)));
+        MARKS.put(SiteKind.DRIFT_RAFT, List.of(new Mark(() -> Blocks.SPRUCE_LOG, 20), new Mark(() -> Blocks.CAMPFIRE, 1)));
+        DWELLERS.put(SiteKind.DRIFT_RAFT, List.of(new Dweller(() -> ModEntities.SHARK.get(), 2)));
         for (Wonders.Wonder wonder : Wonders.all()) {
             TESTS.add(ModGameTests.TEST_FUNCTIONS.register("wonder_" + wonder.kind().id(), () -> helper -> test(helper, wonder)));
         }
+        TESTS.add(ModGameTests.TEST_FUNCTIONS.register("wonder_air_pockets", () -> WonderGameTests::airPockets));
     }
 
     private WonderGameTests() {}
@@ -223,5 +240,35 @@ final class WonderGameTests {
             e.discard();
         }
         helper.succeed();
+    }
+    private static Wonders.Wonder wonder(SiteKind kind) {
+        return Wonders.all().stream().filter(w -> w.kind() == kind).findFirst().orElseThrow();
+    }
+
+    /**
+     * Die Luftblasen im Urmeer bleiben trocken: In der Taucherglocke (unten offen) und in der Forscherkuppel (Eisentür) steht
+     * auch nach hundert Ticks kein Wasser – unten in der Glocke aber schon, und im Becken der Kuppel auch.
+     */
+    private static void airPockets(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos bell = new BlockPos(48000, 140, 48800);
+        BlockPos dome = new BlockPos(48160, 140, 48800);
+        WonderGround.build(level, wonder(SiteKind.DIVING_BELL), bell);
+        WonderGround.build(level, wonder(SiteKind.RESEARCH_DOME), dome);
+        helper.runAfterDelay(100, () -> {
+            for (int[] p : new int[][] {{1, 5, 0}, {0, 7, 0}, {-1, 6, 1}, {2, 5, -1}, {0, 9, 0}, {0, 4, -1}, {1, 8, -1}}) {
+                helper.assertTrue(level.getFluidState(bell.offset(p[0], p[1], p[2])).isEmpty(), "Taucherglocke geflutet bei " + java.util.Arrays.toString(p));
+            }
+            helper.assertTrue(level.getFluidState(bell.offset(1, 3, 1)).is(net.minecraft.tags.FluidTags.WATER), "Taucherglocke unten nicht offen");
+            for (int[] p : new int[][] {{4, 1, 0}, {0, 1, 5}, {0, 1, 8}, {0, 2, 10}, {-3, 2, -3}, {0, 6, 0}, {3, 6, 3}, {-5, 3, 3}}) {
+                helper.assertTrue(level.getFluidState(dome.offset(p[0], p[1], p[2])).isEmpty(), "Forscherkuppel geflutet bei " + java.util.Arrays.toString(p));
+            }
+            helper.assertTrue(level.getFluidState(dome.offset(0, 2, 0)).is(net.minecraft.tags.FluidTags.WATER), "Becken der Forscherkuppel leer");
+            AABB area = new AABB(bell).inflate(80);
+            for (Entity e : level.getEntities((Entity) null, area.minmax(new AABB(dome).inflate(80)), e -> !(e instanceof net.minecraft.world.entity.player.Player))) {
+                e.discard();
+            }
+            helper.succeed();
+        });
     }
 }
