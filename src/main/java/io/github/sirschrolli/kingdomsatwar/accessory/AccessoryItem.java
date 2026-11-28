@@ -39,6 +39,8 @@ public class AccessoryItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
+        // erst ein Satz über das Teil, dann wo es getragen wird und was es bewirkt
+        builder.accept(Component.translatable("lore.kingdomsatwar." + this.accessory.id() + ".1").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         builder.accept(Component.empty());
         builder.accept(Component.translatable("accessory.kingdomsatwar.worn_as." + this.accessory.slot().id()).withStyle(ChatFormatting.GRAY));
         for (Map.Entry<AccessoryStat, Double> entry : this.accessory.stats().entrySet()) {

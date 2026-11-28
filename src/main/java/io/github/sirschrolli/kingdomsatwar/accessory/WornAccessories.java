@@ -54,8 +54,6 @@ public final class WornAccessories {
     /** Wie viel das Herzamulett heilt (ein Herz) und wie oft (alle acht Sekunden). */
     public static final float REGENERATION_AMOUNT = 2.0f;
     public static final int REGENERATION_TICKS = 160;
-    /** Wie lange die Nachtsicht des Mondamuletts nachwirkt (sie wird aufgefrischt, bevor sie zu flackern beginnt). */
-    private static final int NIGHT_VISION_TICKS = 400;
 
     private WornAccessories() {}
 
@@ -215,14 +213,18 @@ public final class WornAccessories {
         }
     }
 
-    /** Das Mondamulett: Nachtsicht ohne Symbol und ohne Partikel; wird es abgelegt, endet sie gleich. */
+    /**
+     * Das Mondamulett: Nachtsicht ohne Ende (im Inventar mit ∞), ohne Symbol und ohne Partikel – solange es getragen wird; wird
+     * es abgelegt, endet sie gleich. (Ein Trank der Nachtsicht bleibt unberührt.)
+     */
     private static void nightVision(ServerPlayer player, boolean on) {
         MobEffectInstance current = player.getEffect(MobEffects.NIGHT_VISION);
+        boolean ours = current != null && current.isInfiniteDuration() && current.isAmbient() && !current.isVisible();
         if (on) {
-            if (current == null || current.getDuration() < NIGHT_VISION_TICKS - 100) {
-                player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, NIGHT_VISION_TICKS, 0, true, false, false));
+            if (!ours) {
+                player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, MobEffectInstance.INFINITE_DURATION, 0, true, false, false));
             }
-        } else if (current != null && current.isAmbient() && !current.isVisible() && current.getDuration() <= NIGHT_VISION_TICKS) {
+        } else if (ours) {
             player.removeEffect(MobEffects.NIGHT_VISION);
         }
     }

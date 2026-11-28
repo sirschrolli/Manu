@@ -25,8 +25,7 @@ public final class AccessoryItems {
         for (Accessory accessory : Accessory.values()) {
             DeferredItem<AccessoryItem> item = ModItems.ITEMS.registerItem(accessory.id(), p -> new AccessoryItem(accessory, p),
                     p -> {
-                        Item.Properties properties = p.stacksTo(1).rarity(accessory.rarity())
-                                .component(net.minecraft.core.component.DataComponents.LORE, ModItems.lore(accessory.id(), 1));
+                        Item.Properties properties = p.stacksTo(1).rarity(accessory.rarity());
                         return accessory == Accessory.EMBER_AMULET ? properties.fireResistant() : properties;
                     });
             ITEMS_MUTABLE.put(accessory, item);

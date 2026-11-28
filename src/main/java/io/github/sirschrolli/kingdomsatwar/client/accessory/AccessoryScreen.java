@@ -48,7 +48,7 @@ import org.joml.Vector3f;
  * </ul>
  */
 public class AccessoryScreen extends AbstractContainerScreen<AccessoryMenu> implements UiTheme.HeroStyle {
-    private static final int WIDTH = 318;
+    private static final int WIDTH = 338;
     private static final int HEIGHT = 204;
     private static final int DOLL_X0 = 30;
     private static final int DOLL_Y0 = 20;
@@ -56,7 +56,7 @@ public class AccessoryScreen extends AbstractContainerScreen<AccessoryMenu> impl
     private static final int DOLL_Y1 = 102;
     private static final int PANEL_X = 180;
     private static final int PANEL_Y = 20;
-    private static final int PANEL_W = 130;
+    private static final int PANEL_W = 150;
     private static final int PANEL_H = 176;
 
     private static final int BAD = 0xFFFF7A6A;
@@ -171,7 +171,7 @@ public class AccessoryScreen extends AbstractContainerScreen<AccessoryMenu> impl
             living.scale = 1.0f;
         }
         Vector3f translation = new Vector3f(0.0f, state.boundingBoxHeight / 2.0f + 0.0625f, 0.0f);
-        g.entity(state, 34.0f * s, translation, rotation, camera, x0, y0, x1, y1);
+        g.entity(state, 37.0f * s, translation, rotation, camera, x0, y0, x1, y1);
     }
 
     @Override
@@ -214,6 +214,11 @@ public class AccessoryScreen extends AbstractContainerScreen<AccessoryMenu> impl
         }
         int listTop = top + 18;
         int footer = PANEL_Y + PANEL_H - 9;
+        // unten: gleiche Teile wirken nur einmal (orange, wenn gerade eins doppelt getragen wird)
+        boolean twice = twice(stacks);
+        Component note = Component.translatable(twice ? "gui.kingdomsatwar.accessories.twice" : "gui.kingdomsatwar.accessories.once");
+        List<FormattedCharSequence> noteLines = this.font.split(note, w);
+        int noteTop = footer - noteLines.size() * 9;
         if (lines.isEmpty()) {
             int yy = listTop;
             for (FormattedCharSequence part : this.font.split(Component.translatable("gui.kingdomsatwar.accessories.none"), w)) {
@@ -234,7 +239,7 @@ public class AccessoryScreen extends AbstractContainerScreen<AccessoryMenu> impl
                 }
             }
             int lineH = 10;
-            int available = footer - 14 - listTop;
+            int available = noteTop - 6 - listTop;
             float scale = Math.min(1.0f, available / (float) (parts.size() * lineH));
             g.pose().pushMatrix();
             g.pose().translate(x, listTop);
@@ -251,11 +256,7 @@ public class AccessoryScreen extends AbstractContainerScreen<AccessoryMenu> impl
             }
             g.pose().popMatrix();
         }
-        // unten: gleiche Teile wirken nur einmal (orange, wenn gerade eins doppelt getragen wird)
-        boolean twice = twice(stacks);
-        Component note = Component.translatable(twice ? "gui.kingdomsatwar.accessories.twice" : "gui.kingdomsatwar.accessories.once");
-        List<FormattedCharSequence> noteLines = this.font.split(note, w);
-        int ny = footer - noteLines.size() * 9;
+        int ny = noteTop;
         g.fill(x, ny - 4, x + w, ny - 3, 0x33F2C14E);
         for (FormattedCharSequence part : noteLines) {
             g.text(this.font, part, x, ny, twice ? WARN : HeroGui.MUTED, false);

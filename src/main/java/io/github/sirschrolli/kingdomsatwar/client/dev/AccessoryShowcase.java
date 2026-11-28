@@ -124,8 +124,20 @@ final class AccessoryShowcase {
         }
     }
 
+    /** Der Leib in Blickrichtung (nach dem Teleport bleibt er sonst schräg stehen), um {@code turn} Grad gedreht. */
+    private static void straighten(Minecraft minecraft, float turn) {
+        minecraft.player.setYBodyRot(minecraft.player.getYRot() + turn);
+        minecraft.player.yBodyRotO = minecraft.player.yBodyRot;
+        minecraft.player.setYHeadRot(minecraft.player.getYRot());
+        minecraft.player.yHeadRotO = minecraft.player.getYRot();
+    }
+
     private static void thirdPerson(Deque<Step> steps, String name, CameraType camera) {
         steps.add(Step.hud(false));
+        steps.add(Step.once(minecraft -> {
+            minecraft.gui.toastManager().clear();
+            straighten(minecraft, 0.0f);
+        }));
         steps.add(Step.once(minecraft -> minecraft.options.setCameraType(camera)));
         steps.add(Step.waitTicks(8));
         steps.add(Step.screenshot(name));
@@ -139,22 +151,27 @@ final class AccessoryShowcase {
         steps.add(Step.server(any -> AccessoryMenu.open(player(any))));
         steps.add(Step.until(() -> Minecraft.getInstance().gui.screen() instanceof AccessoryScreen, 60));
         steps.add(Step.waitTicks(10));
-        steps.add(Step.once(minecraft -> hover(minecraft, 400, 300)));
+        steps.add(Step.once(minecraft -> {
+            minecraft.gui.toastManager().clear();
+            hover(minecraft, 40, -60);
+        }));
         steps.add(Step.waitTicks(4));
         steps.add(Step.screenshot("zubehoer_1fenster"));
-        // Tooltip über dem Ring des Vampirs (Platz 4: x 9, y 83; Fenster 318 × 204)
-        steps.add(Step.once(minecraft -> hover(minecraft, -159 + 9 + 8, -102 + 83 + 8)));
+        // Tooltip über dem Ring des Vampirs (Platz 4: x 9, y 83; Fenster 338 × 204)
+        steps.add(Step.once(minecraft -> hover(minecraft, -169 + 9 + 8, -102 + 83 + 8)));
         steps.add(Step.waitTicks(6));
         steps.add(Step.screenshot("zubehoer_2tooltip"));
         // Tooltip über dem Chaosamulett in der Schnellleiste (Inventar ab y 121, Schnellleiste y 179)
         steps.add(Step.once(minecraft -> {
-            int chaos = -1;
-            for (int i = 0; i < 9; i++) {
+            int chaos = 0;
+            for (int i = 0; i < 36; i++) {
                 if (minecraft.player.getInventory().getItem(i).is(AccessoryItems.get(Accessory.CHAOS_AMULET))) {
                     chaos = i;
                 }
             }
-            hover(minecraft, -159 + 9 + Math.max(0, chaos) * 18 + 8, -102 + 179 + 8);
+            int row = chaos < 9 ? -1 : (chaos - 9) / 9;
+            int y = row < 0 ? 179 : 121 + row * 18;
+            hover(minecraft, -169 + 9 + (chaos % 9) * 18 + 8, -102 + y + 8);
         }));
         steps.add(Step.waitTicks(6));
         steps.add(Step.screenshot("zubehoer_3tooltip_chaos"));
@@ -163,7 +180,7 @@ final class AccessoryShowcase {
             if (minecraft.gui.screen() instanceof AccessoryScreen screen) {
                 screen.turn(155.0f);
             }
-            hover(minecraft, 400, 300);
+            hover(minecraft, 40, -60);
         }));
         steps.add(Step.waitTicks(6));
         steps.add(Step.screenshot("zubehoer_4gedreht"));
@@ -185,10 +202,7 @@ final class AccessoryShowcase {
         // halb von der Seite: der Leib dreht sich gegen den Blick
         steps.add(Step.hud(false));
         steps.add(Step.once(minecraft -> minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK)));
-        steps.add(Step.once(minecraft -> {
-            minecraft.player.setYBodyRot(minecraft.player.getYRot() + 48.0f);
-            minecraft.player.yBodyRotO = minecraft.player.yBodyRot;
-        }));
+        steps.add(Step.once(minecraft -> straighten(minecraft, 48.0f)));
         steps.add(Step.waitTicks(2));
         steps.add(Step.screenshot("zubehoer_8ruecken_seite"));
         steps.add(Step.hud(true));

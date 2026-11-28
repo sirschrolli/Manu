@@ -173,6 +173,8 @@ public final class ClientSetup {
         event.registerLayerDefinition(ModModelLayers.THORN_VINE, io.github.sirschrolli.kingdomsatwar.client.model.geom.ThornVineGeometry::createLayer);
         event.registerLayerDefinition(io.github.sirschrolli.kingdomsatwar.client.creator.CreatorGearLayer.LAYER,
                 io.github.sirschrolli.kingdomsatwar.client.creator.CreatorGearLayer::createLayer);
+        event.registerLayerDefinition(io.github.sirschrolli.kingdomsatwar.client.accessory.BackpackLayer.STRAPS,
+                io.github.sirschrolli.kingdomsatwar.client.accessory.BackpackLayer::createStraps);
         event.registerLayerDefinition(ModModelLayers.POISON_FLOWER,
                 io.github.sirschrolli.kingdomsatwar.client.model.geom.PoisonFlowerGeometry::createLayer);
     }
@@ -187,6 +189,7 @@ public final class ClientSetup {
         var armorParts = event.getEntityModels().bakeLayer(io.github.sirschrolli.kingdomsatwar.client.armor.ArmorPartsLayer.LAYER);
         // die Ausrüstung des Schöpfers: Schwingen aus Federn, Heiligenschein, Räder (seit 0.78)
         var gear = event.getEntityModels().bakeLayer(io.github.sirschrolli.kingdomsatwar.client.creator.CreatorGearLayer.LAYER);
+        var straps = event.getEntityModels().bakeLayer(io.github.sirschrolli.kingdomsatwar.client.accessory.BackpackLayer.STRAPS);
         for (var skin : event.getSkins()) {
             var player = event.getPlayerRenderer(skin);
             if (player != null) {
@@ -194,7 +197,7 @@ public final class ClientSetup {
                 player.addLayer(new io.github.sirschrolli.kingdomsatwar.client.armor.ArmorPartsLayer<>(player, armorParts));
                 player.addLayer(new io.github.sirschrolli.kingdomsatwar.client.creator.CreatorGearLayer<>(player, gear));
                 // der Rucksack auf dem Rücken (seit 2.0)
-                player.addLayer(new io.github.sirschrolli.kingdomsatwar.client.accessory.BackpackLayer(player));
+                player.addLayer(new io.github.sirschrolli.kingdomsatwar.client.accessory.BackpackLayer(player, straps));
             }
         }
         if (event.getRenderer(net.minecraft.world.entity.EntityTypes.ARMOR_STAND)

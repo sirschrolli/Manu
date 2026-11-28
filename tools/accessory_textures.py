@@ -654,11 +654,52 @@ def items() -> dict[str, Image.Image]:
     return out
 
 
+def straps() -> Image.Image:
+    """
+    Die Schulterriemen des getragenen Rucksacks (32 × 16, Würfel-Abwicklung wie in BackpackLayer): vorn zwei Riemen über der
+    Brust mit einer kleinen Schnalle, oben über den Schultern nach hinten. Farben wie die Riemen des Rucksacks.
+    """
+    import backpack_textures as bt
+    strap = bt.STRAP
+    iron = METAL["iron"]
+    img = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
+
+    def face(u: int, v: int, w: int, h: int, lit: bool) -> None:
+        for y in range(v, v + h):
+            for x in range(u, u + w):
+                lvl = 3
+                if w >= 2 and x == u:
+                    lvl = 4 if lit else 3
+                elif w >= 2 and x == u + w - 1:
+                    lvl = 2
+                img.putpixel((x, y), strap[lvl + (1 if lit and h <= 2 else 0)])
+
+    # Riemen vorn: Würfel 2 × 8 × 1 ab (0, 0)
+    face(1, 0, 2, 1, True)      # oben
+    face(3, 0, 2, 1, False)     # unten
+    face(0, 1, 1, 8, False)     # Seite
+    face(1, 1, 2, 8, True)      # vorn (zum Betrachter)
+    face(3, 1, 1, 8, False)     # Seite
+    face(4, 1, 2, 8, False)     # hinten (am Körper)
+    # die Schnalle vorn auf Brusthöhe
+    for (x, y, lvl) in ((1, 6, 5), (2, 6, 4), (1, 7, 3), (2, 7, 2)):
+        img.putpixel((x, y), iron[lvl])
+    # Riemen über der Schulter: Würfel 2 × 1 × 6 ab (0, 9)
+    face(6, 9, 2, 6, True)      # oben
+    face(8, 9, 2, 6, False)     # unten
+    face(0, 15, 6, 1, False)    # Seite
+    face(6, 15, 2, 1, True)     # vorn
+    face(8, 15, 6, 1, False)    # Seite
+    face(14, 15, 2, 1, False)   # hinten
+    return img
+
+
 def build(put: Callable[[str, Image.Image], None]) -> None:
     for name, img in items().items():
         put(f"item/{name}", img)
     for name, img in slot_icons().items():
         put(f"gui/sprites/container/slot/{name}", img)
+    put("entity/backpack_straps", straps())
 
 
 def main() -> None:

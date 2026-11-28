@@ -99,12 +99,17 @@ GROUPS: dict[tuple[float, float], list[str]] = {
         "ember_fang", "werewolf_claw", "crab_claw", "shark_tooth", "bog_root", "dragon_horn", "tide_horn", "gemstone_crown",
         "shattered_crown", "rift_key", "angler_lure",
         "chronicle",
-        # das Zubehör (2.0): Ringe, Amulette, Armreife, Gürtel
-        "strength_ring", "life_ring", "swiftness_ring", "warding_ring", "miner_ring", "fortune_ring", "reach_ring", "vampire_ring",
-        "ember_amulet", "tide_amulet", "moon_amulet", "heart_amulet", "summit_amulet", "feather_amulet", "chaos_amulet",
-        "force_bracelet", "steadfast_bracelet", "bulwark_bracelet", "quick_bracelet", "magnet_bracelet", "thorn_bracelet",
-        "traveler_belt", "power_belt", "leaper_belt", "swimmer_belt", "vitality_belt",
     ],
+}
+# das Zubehör (2.0): Ringe, Amulette, Armreife, Gürtel – Schmuck, gleichmäßig dünn
+ACCESSORIES = [
+    "strength_ring", "life_ring", "swiftness_ring", "warding_ring", "miner_ring", "fortune_ring", "reach_ring", "vampire_ring",
+    "ember_amulet", "tide_amulet", "moon_amulet", "heart_amulet", "summit_amulet", "feather_amulet", "chaos_amulet",
+    "force_bracelet", "steadfast_bracelet", "bulwark_bracelet", "quick_bracelet", "magnet_bracelet", "thorn_bracelet",
+    "traveler_belt", "power_belt", "leaper_belt", "swimmer_belt", "vitality_belt",
+]
+GROUPS |= {
+    (1.0, 0.45): ACCESSORIES,
 }
 for (_half, _slope), _names in GROUPS.items():
     for _name in _names:
@@ -147,6 +152,13 @@ for _bag in ("backpack_upgrade",):
 for _names in GROUPS.values():
     for _name in _names:
         DISPLAY[_name] = {**DISPLAY.get(_name, {}), **_FIRST_PERSON}
+
+# Schmuck ist klein: in fremder Hand wie ein Apfel (aufrecht, etwas kleiner), aus eigener Sicht kleiner und höher – ganz im Bild
+for _name in ACCESSORIES:
+    DISPLAY[_name] = dict(held((75, 0, 0), (0, 2.5, 0.5), 0.42), **{
+        "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [0.0, 5.0, 1.13], "scale": [0.42, 0.42, 0.42]},
+        "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [0.0, 5.0, 1.13], "scale": [0.42, 0.42, 0.42]},
+    })
 
 
 def distance(mask: set[tuple[int, int]]) -> dict[tuple[int, int], float]:
