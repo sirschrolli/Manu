@@ -420,13 +420,21 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.NIGHT_CARAVAN))
                 .add(io.github.sirschrolli.kingdomsatwar.shadow.ShadowBiomes.PALE_WASTES).add(io.github.sirschrolli.kingdomsatwar.shadow.ShadowBiomes.GLIMMER_MEADOWS);
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.MOON_WELL))
-                .add(io.github.sirschrolli.kingdomsatwar.shadow.ShadowBiomes.GLIMMER_MEADOWS).add(io.github.sirschrolli.kingdomsatwar.shadow.ShadowBiomes.SHADOW_FOREST);
+                .add(io.github.sirschrolli.kingdomsatwar.shadow.ShadowBiomes.GLIMMER_MEADOWS);
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.HERB_HUT))
-                .add(io.github.sirschrolli.kingdomsatwar.shadow.ShadowBiomes.SOUL_MARSH).add(io.github.sirschrolli.kingdomsatwar.shadow.ShadowBiomes.SHADOW_FOREST);
+                .add(io.github.sirschrolli.kingdomsatwar.shadow.ShadowBiomes.SOUL_MARSH);
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.SHADOW_LIBRARY))
                 .add(io.github.sirschrolli.kingdomsatwar.shadow.ShadowBiomes.SHADOW_FOREST).add(io.github.sirschrolli.kingdomsatwar.shadow.ShadowBiomes.GLIMMER_MEADOWS);
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.SKY_HERMITAGE))
                 .add(io.github.sirschrolli.kingdomsatwar.shadow.ShadowBiomes.FLOATING_ISLES);
+        // Leere: am Rand der Bruchstücke, auf den Ruinen und Sternenstaubfeldern, das Floß im Sternennichts
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.VOID_BEACON)).add(io.github.sirschrolli.kingdomsatwar.voidrealm.VoidBiomes.CRYSTAL_FOREST).add(io.github.sirschrolli.kingdomsatwar.voidrealm.VoidBiomes.WEIGHTLESS_RUINS)
+                .add(io.github.sirschrolli.kingdomsatwar.voidrealm.VoidBiomes.STARDUST_FIELDS).add(io.github.sirschrolli.kingdomsatwar.voidrealm.VoidBiomes.SHARD_CLIFFS);
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.WORLD_ARCHIVE)).add(io.github.sirschrolli.kingdomsatwar.voidrealm.VoidBiomes.WEIGHTLESS_RUINS).add(io.github.sirschrolli.kingdomsatwar.voidrealm.VoidBiomes.STARDUST_FIELDS);
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.STAR_RAFT)).add(io.github.sirschrolli.kingdomsatwar.voidrealm.VoidBiomes.EXPANSE);
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.SKY_STAIRS)).add(io.github.sirschrolli.kingdomsatwar.voidrealm.VoidBiomes.WEIGHTLESS_RUINS).add(io.github.sirschrolli.kingdomsatwar.voidrealm.VoidBiomes.CRYSTAL_FOREST).add(io.github.sirschrolli.kingdomsatwar.voidrealm.VoidBiomes.SHARD_CLIFFS);
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.STAR_FOUNTAIN)).add(io.github.sirschrolli.kingdomsatwar.voidrealm.VoidBiomes.STARDUST_FIELDS).add(io.github.sirschrolli.kingdomsatwar.voidrealm.VoidBiomes.WEIGHTLESS_RUINS);
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.STRANDED_CAMP)).add(io.github.sirschrolli.kingdomsatwar.voidrealm.VoidBiomes.WORLD_REMNANTS);
     }
 
     private void overworldBiomes() {

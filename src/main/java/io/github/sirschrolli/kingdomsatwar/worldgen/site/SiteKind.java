@@ -160,7 +160,19 @@ public enum SiteKind implements StringRepresentable {
     /** Schattenbibliothek: ein achteckiger Kuppelbau voller Bücher, mit Galerie und Zaubertisch. */
     SHADOW_LIBRARY(World.SHADOW),
     /** Schwebende Einsiedelei: ein eigener Fels zwischen den schwebenden Inseln mit Klause und Fernrohr. */
-    SKY_HERMITAGE(World.SHADOW);
+    SKY_HERMITAGE(World.SHADOW),
+    /** Leuchtfeuer: ein Leuchtturm am Rand eines Bruchstücks, mit Laternenstube, Wärterhaus und Plattform über der Leere. */
+    VOID_BEACON(World.VOID),
+    /** Weltenarchiv: ein Tempel aus Astralmarmor mit Weltkugel und Vitrinen voller Proben fremder Welten. */
+    WORLD_ARCHIVE(World.VOID),
+    /** Sternenfloß: ein Floß mit Segel und Kajüte, das durch die Leere treibt. */
+    STAR_RAFT(World.VOID),
+    /** Himmelstreppe: schwebende Stufen in weitem Bogen hinauf zu einem Pavillon über dem Abgrund. */
+    SKY_STAIRS(World.VOID),
+    /** Sternbrunnen: ein Platz mit Säulenkranz und einem Brunnen in drei Schalen – ein Wunschbrunnen. */
+    STAR_FOUNTAIN(World.VOID),
+    /** Gestrandetes Lager: das Lager gestrandeter Abenteurer auf einem Weltenrest, mit zerbrochenem Portal und SOS. */
+    STRANDED_CAMP(World.VOID);
 
     public static final Codec<SiteKind> CODEC = StringRepresentable.fromEnum(SiteKind::values);
 

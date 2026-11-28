@@ -47,6 +47,7 @@ final class WonderLoot {
         loot.nether();
         loot.end();
         loot.shadow();
+        loot.voidRealm();
     }
 
     private void accept(String name, LootTable.Builder table) {
@@ -376,5 +377,65 @@ final class WonderLoot {
                         item(Items.FEATHER, 4, 2, 6), item(io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.DUSK_BREAD.get(), 4, 1, 3),
                         item(Items.ENDER_PEARL, 1, 1, 1)))
                 .withPool(this.book(0.4f)));
+    }
+
+    private void voidRealm() {
+        var skyIron = io.github.sirschrolli.kingdomsatwar.registry.VoidGear.SKY_IRON_INGOT.get();
+        var rawSkyIron = io.github.sirschrolli.kingdomsatwar.registry.VoidGear.RAW_SKY_IRON.get();
+        var shard = io.github.sirschrolli.kingdomsatwar.registry.VoidBlocks.VOID_SHARD.get();
+        // Leuchtfeuer: die Truhe des Wärters und das Lampenöl
+        this.accept("void_beacon", coins(LootTable.lootTable().withPool(crystals(8, 8)), 3, 9, 1, 3, 0.15f)
+                .withPool(pool(3, 6, item(skyIron, 3, 1, 2), item(rawSkyIron, 4, 1, 3), item(shard, 3, 1, 3), item(Items.GLOWSTONE_DUST, 4, 2, 6),
+                        item(Items.MAP, 2, 1, 1), item(Items.SPYGLASS, 1, 1, 1), item(Items.COMPASS, 2, 1, 1), item(Items.CANDLE, 3, 1, 3),
+                        item(Cuisine.STAR_CANDY.get(), 3, 1, 3), item(Cuisine.STARFRUIT.get(), 4, 1, 3), item(Cuisine.PILGRIM_RATION.get(), 2, 1, 2)))
+                .withPool(this.book(0.35f)));
+        this.accept("void_beacon_oil", LootTable.lootTable()
+                .withPool(pool(3, 6, item(Items.GLOWSTONE_DUST, 6, 2, 8), item(Items.GLOWSTONE, 2, 1, 2), item(Items.COAL, 4, 2, 6),
+                        item(Items.GLASS_BOTTLE, 3, 1, 3), item(Items.SEA_LANTERN, 1, 1, 1), item(Items.PRISMARINE_CRYSTALS, 2, 1, 3),
+                        item(Items.CANDLE, 3, 1, 3))));
+        // Weltenarchiv: die Truhe des Archivars (mit Saatgut aus allen Welten) und das Fass mit Proben
+        this.accept("world_archive", coins(LootTable.lootTable().withPool(crystals(12, 18)), 4, 12, 2, 6, 0.3f)
+                .withPool(pool(2, 4, item(Items.BOOK, 5, 2, 5), item(Items.PAPER, 4, 3, 8), item(Items.MAP, 2, 1, 1), item(skyIron, 3, 1, 2),
+                        item(shard, 3, 1, 3), item(Items.AMETHYST_SHARD, 3, 2, 5), item(Items.EXPERIENCE_BOTTLE, 4, 1, 4)))
+                .withPool(pool(2, 4, item(Cuisine.RICE.get(), 3, 1, 4), item(Cuisine.EMBER_PEPPER.get(), 3, 1, 3), item(Cuisine.FLOAT_BERRIES.get(), 3, 1, 3),
+                        item(Cuisine.SHADOW_TUBER.get(), 3, 1, 3), item(Cuisine.STARFRUIT.get(), 3, 1, 3), item(Cuisine.CHAOS_BEANS.get(), 2, 1, 3),
+                        item(Cuisine.FAE_BERRIES.get(), 3, 1, 3), item(Cuisine.SEA_GRAPES.get(), 3, 1, 3)))
+                .withPool(this.book(0.8f))
+                .withPool(this.book(0.5f)));
+        this.accept("world_archive_case", LootTable.lootTable()
+                .withPool(pool(3, 6, item(Items.GRASS_BLOCK, 4, 1, 3), item(Items.SAND, 4, 1, 4), item(Items.PACKED_ICE, 3, 1, 3), item(Items.NETHERRACK, 3, 1, 4),
+                        item(Items.END_STONE, 3, 1, 4), item(Items.PRISMARINE_SHARD, 3, 1, 4), item(Items.MYCELIUM, 2, 1, 2), item(Items.AMETHYST_SHARD, 3, 1, 3),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.ShadowBlocks.SHADOW_GRASS.get(), 2, 1, 2))));
+        // Sternenfloß: die Truhe des Steuermanns und die Ladung
+        this.accept("star_raft", coins(LootTable.lootTable().withPool(crystals(6, 6)), 3, 9, 1, 3, 0.15f)
+                .withPool(pool(3, 6, item(Items.COMPASS, 2, 1, 1), item(Items.MAP, 3, 1, 1), item(Items.SPYGLASS, 1, 1, 1), item(Cuisine.STAR_CANDY.get(), 3, 1, 3),
+                        item(Cuisine.STARFRUIT.get(), 4, 1, 3), item(Cuisine.HARDTACK.get(), 4, 1, 4), item(Cuisine.RUM.get(), 3, 1, 2), item(skyIron, 2, 1, 2),
+                        item(Items.STRING, 3, 2, 5), item(Items.LEAD, 2, 1, 1))));
+        this.accept("star_raft_cargo", LootTable.lootTable()
+                .withPool(pool(3, 6, item(Cuisine.STARFRUIT.get(), 6, 2, 6), item(Cuisine.STARFRUIT_JUICE.get(), 3, 1, 2), item(Cuisine.STAR_CANDY.get(), 4, 1, 3),
+                        item(Cuisine.PILGRIM_RATION.get(), 3, 1, 2), item(Cuisine.HARDTACK.get(), 4, 1, 4), item(Items.STRING, 3, 2, 5),
+                        item(Items.LEATHER, 3, 1, 3), item(rawSkyIron, 2, 1, 2))));
+        // Himmelstreppe: der Schatz im Pavillon hoch über der Leere
+        LootPool.Builder boots = LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                .add(LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.VoidGear.STARWALKER_BOOTS.get()).setWeight(1)).add(EmptyLootItem.emptyItem().setWeight(7));
+        this.accept("sky_stairs", coins(LootTable.lootTable().withPool(crystals(14, 14)), 5, 14, 3, 7, 0.4f)
+                .withPool(pool(3, 5, item(skyIron, 4, 1, 3), item(shard, 3, 1, 3), item(Items.EXPERIENCE_BOTTLE, 4, 2, 5), item(Items.GOLDEN_APPLE, 2, 1, 1),
+                        item(Items.DIAMOND, 1, 1, 1), item(Items.PHANTOM_MEMBRANE, 2, 1, 2), item(Items.ENDER_PEARL, 2, 1, 2)))
+                .withPool(boots)
+                .withPool(this.book(0.7f)));
+        // Sternbrunnen: was die Reisenden in den Wunschbrunnen warfen
+        this.accept("star_fountain", coins(LootTable.lootTable().withPool(crystals(10, 10)), 8, 20, 4, 10, 0.5f)
+                .withPool(pool(2, 4, item(Items.EMERALD, 4, 1, 3), item(Items.AMETHYST_SHARD, 4, 2, 5), item(Items.GOLD_NUGGET, 5, 3, 9), item(Items.DIAMOND, 1, 1, 1),
+                        item(shard, 2, 1, 2), item(Items.LAPIS_LAZULI, 3, 2, 5))));
+        // Gestrandetes Lager: die Habe der Gestrandeten
+        this.accept("stranded_camp", LootTable.lootTable().withPool(crystals(4, 4))
+                .withPool(pool(3, 6, item(Items.WRITABLE_BOOK, 2, 1, 1), item(Items.MAP, 2, 1, 1), item(Items.COMPASS, 2, 1, 1), item(Items.BREAD, 5, 1, 4),
+                        item(Items.APPLE, 4, 1, 3), item(Items.COOKED_BEEF, 3, 1, 2), item(Items.TORCH, 4, 2, 8), item(Items.IRON_INGOT, 3, 1, 3),
+                        item(Items.FLINT_AND_STEEL, 2, 1, 1), item(Items.OBSIDIAN, 2, 1, 3)))
+                .withPool(worn(Items.IRON_SWORD, 0.4f)));
+        this.accept("stranded_camp_crate", LootTable.lootTable()
+                .withPool(pool(3, 6, item(Items.COAL, 4, 2, 6), item(Items.STRING, 3, 1, 4), item(Items.WOOL.pick(DyeColor.WHITE), 3, 1, 3),
+                        item(Items.WHEAT_SEEDS, 4, 2, 6), item(Items.POTATO, 3, 1, 4), item(Items.CARROT, 3, 1, 4), item(Items.BONE_MEAL, 3, 2, 5),
+                        item(Items.BREAD, 3, 1, 3), item(Items.OAK_SAPLING, 2, 1, 2))));
     }
 }

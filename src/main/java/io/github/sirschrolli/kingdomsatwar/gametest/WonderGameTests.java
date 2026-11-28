@@ -134,6 +134,25 @@ final class WonderGameTests {
         MARKS.put(SiteKind.SKY_HERMITAGE, List.of(new Mark(() -> Blocks.LIGHTNING_ROD.waxed().unaffected(), 2), new Mark(() -> Blocks.CARTOGRAPHY_TABLE, 1),
                 new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.ShadowBlocks.SHADOW_STONE.base().get(), 200)));
         DWELLERS.put(SiteKind.SKY_HERMITAGE, List.of(new Dweller(() -> ModEntities.UMBRER.get(), 1), new Dweller(() -> ModEntities.GLIMMER_MOTH.get(), 2)));
+        // Leere
+        MARKS.put(SiteKind.VOID_BEACON, List.of(new Mark(() -> Blocks.SEA_LANTERN, 2), new Mark(() -> Blocks.IRON_BARS, 20),
+                new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.VoidBlocks.ASTRAL_PILLAR.get(), 20), new Mark(() -> Blocks.SOUL_CAMPFIRE, 2)));
+        DWELLERS.put(SiteKind.VOID_BEACON, List.of(new Dweller(() -> ModEntities.STAR_RAY.get(), 2), new Dweller(() -> ModEntities.DISTORTLING.get(), 1)));
+        MARKS.put(SiteKind.WORLD_ARCHIVE, List.of(new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.VoidBlocks.ASTRAL_PILLAR.get(), 40), new Mark(() -> Blocks.GLASS, 10),
+                new Mark(() -> Blocks.CHISELED_BOOKSHELF, 5), new Mark(() -> Blocks.MOSS_BLOCK, 3)));
+        DWELLERS.put(SiteKind.WORLD_ARCHIVE, List.of(new Dweller(() -> ModEntities.SHARD_WARDEN.get(), 1), new Dweller(() -> ModEntities.DISTORTLING.get(), 2)));
+        MARKS.put(SiteKind.STAR_RAFT, List.of(new Mark(() -> Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.LIGHT_BLUE), 10),
+                new Mark(() -> Blocks.DARK_OAK_LOG, 60), new Mark(() -> Blocks.IRON_CHAIN, 10), new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.VoidBlocks.VOID_CRYSTAL.get(), 2)));
+        DWELLERS.put(SiteKind.STAR_RAFT, List.of(new Dweller(() -> ModEntities.STAR_RAY.get(), 2)));
+        MARKS.put(SiteKind.SKY_STAIRS, List.of(new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.VoidBlocks.ASTRAL_MARBLE_BRICKS.base().get(), 150), new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.VoidBlocks.VOID_CRYSTAL.get(), 1),
+                new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.VoidBlocks.STAR_VINES.get(), 3)));
+        DWELLERS.put(SiteKind.SKY_STAIRS, List.of(new Dweller(() -> ModEntities.SHARD_WARDEN.get(), 1), new Dweller(() -> ModEntities.STAR_RAY.get(), 2)));
+        MARKS.put(SiteKind.STAR_FOUNTAIN, List.of(new Mark(() -> Blocks.WATER, 40), new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.VoidBlocks.ASTRAL_PILLAR.get(), 30),
+                new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.VoidBlocks.VOID_BLOOM.get(), 6), new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.VoidBlocks.VOID_CRYSTAL.get(), 1)));
+        DWELLERS.put(SiteKind.STAR_FOUNTAIN, List.of(new Dweller(() -> ModEntities.DISTORTLING.get(), 2)));
+        MARKS.put(SiteKind.STRANDED_CAMP, List.of(new Mark(() -> Blocks.OBSIDIAN, 8), new Mark(() -> Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE), 30),
+                new Mark(() -> Blocks.CAMPFIRE, 1), new Mark(() -> Blocks.FARMLAND, 10)));
+        DWELLERS.put(SiteKind.STRANDED_CAMP, List.of(new Dweller(() -> ModEntities.SKELETON.get(), 1), new Dweller(() -> ModEntities.DISTORTLING.get(), 1)));
         for (Wonders.Wonder wonder : Wonders.all()) {
             TESTS.add(ModGameTests.TEST_FUNCTIONS.register("wonder_" + wonder.kind().id(), () -> helper -> test(helper, wonder)));
         }

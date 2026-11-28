@@ -72,6 +72,8 @@ public final class Wonders {
         End.register();
         // die Schattenwelt
         Shadow.register();
+        // die Leere
+        VoidRealm.register();
     }
 
     private Wonders() {}
