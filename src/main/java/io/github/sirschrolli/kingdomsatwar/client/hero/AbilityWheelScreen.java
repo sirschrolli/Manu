@@ -160,7 +160,13 @@ public class AbilityWheelScreen extends Screen implements UiTheme.HeroStyle {
             // unten läge der Hinweis auf der Schnellleiste: dann über dem Rad
             hintY = Math.max(2, cy - Math.round(SIZE / 2.0f * scale) - 12);
         }
-        g.centeredText(this.font, hint, cx, hintY, ARGB.color(Math.round(open * 200), 0xE0D0B0));
+        // zu breit für schmale Fenster (720p): etwas kleiner statt abgeschnitten
+        float hs = Math.min(1.0f, (this.width - 8) / (float) Math.max(1, this.font.width(hint)));
+        g.pose().pushMatrix();
+        g.pose().translate(cx, hintY);
+        g.pose().scale(hs, hs);
+        g.centeredText(this.font, hint, 0, 0, ARGB.color(Math.round(open * 200), 0xE0D0B0));
+        g.pose().popMatrix();
     }
 
     private void drawRunes(GuiGraphicsExtractor g, long now, float open) {

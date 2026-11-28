@@ -36,7 +36,10 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  */
 public final class HeroLevelUpOverlay {
     public static final Identifier LAYER = KingdomsAtWar.id("hero_level_up");
+    /** So lange läuft die Szene: mit neuem Rang, neuer Fähigkeit oder neuem Titel länger, sonst kürzer (seit 2.0). */
     private static final float DURATION = 4.6f;
+    private static final float DURATION_SHORT = 3.4f;
+    private static float duration = DURATION;
     private static final float FADE = 0.7f;
 
     private static long start = -1L;
@@ -62,6 +65,11 @@ public final class HeroLevelUpOverlay {
         to = Math.max(from, toLevel);
         rank = HeroLevel.Rank.of(to);
         rankUp = HeroLevel.Rank.of(from) != rank;
+        boolean news = rankUp || HeroLevel.Title.of(to) != HeroLevel.Title.of(from);
+        for (HeroAbility ability : HeroAbility.values()) {
+            news |= ability.level() > from && ability.level() <= to;
+        }
+        duration = news ? DURATION : DURATION_SHORT;
         start = Util.getMillis();
         SPARKS.clear();
         RandomSource random = RandomSource.create(start);
@@ -76,7 +84,7 @@ public final class HeroLevelUpOverlay {
 
     /** Läuft die Szene gerade? */
     public static boolean active() {
-        return start >= 0L && (Util.getMillis() - start) / 1000.0f < DURATION;
+        return start >= 0L && (Util.getMillis() - start) / 1000.0f < duration;
     }
 
     public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
@@ -85,7 +93,7 @@ public final class HeroLevelUpOverlay {
         }
         Minecraft mc = Minecraft.getInstance();
         float t = (Util.getMillis() - start) / 1000.0f;
-        if (t >= DURATION || mc.player == null) {
+        if (t >= duration || mc.player == null) {
             start = -1L;
             return;
         }
@@ -95,9 +103,9 @@ public final class HeroLevelUpOverlay {
         Font font = mc.font;
         float cx = g.guiWidth() / 2.0f;
         float base = rankUp ? 1.6f : 1.4f;
-        // viele Zeilen (z. B. die Legende): die Szene rückt nach oben, damit sie nicht in die Heldenleiste über den Herzen
-        // läuft; reicht auch das nicht (kleine Fenster), entfällt das nächste Ziel
-        float floor = g.guiHeight() - mc.gui.hud.leftHeight - 34.0f;
+        // viele Zeilen (z. B. die Legende): die Szene rückt nach oben, damit sie nicht in die Herzen und die Statuszeile darüber
+        // läuft; reicht auch das nicht (kleine Fenster), entfällt das nächste Ziel (die Heldenleiste steht seit 2.0 oben links)
+        float floor = g.guiHeight() - Math.max(mc.gui.hud.leftHeight, 62) - 12.0f;
         showGoal = true;
         float below = 24.0f * base + 12.0f + linesHeight();
         if (floor - below < 30.0f) {
@@ -105,7 +113,7 @@ public final class HeroLevelUpOverlay {
             below = 24.0f * base + 12.0f + linesHeight();
         }
         float cy = Math.max(30.0f, Math.min(Math.max(46.0f, g.guiHeight() * 0.3f), floor - below));
-        float out = 1.0f - HeroGui.span(t, DURATION - FADE, DURATION);
+        float out = 1.0f - HeroGui.span(t, duration - FADE, duration);
         int color = HeroGui.rankColor(rank);
 
         // ein weicher dunkler Grund hinter den Zeilen (seit 1.12): vor hellem Himmel blieb die Schrift sonst blass

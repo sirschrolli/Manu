@@ -35,11 +35,11 @@ import org.jspecify.annotations.Nullable;
  * Das Charakterfenster (Taste K) im dunkelgoldenen Stil der Heldenstufe:
  *
  * <ul>
- *   <li>links der Held selbst (er folgt der Maus), sein Rang, seine Werte (Leben, Mana, Rüstung, Schaden), was er gefunden
- *       hat (Herz- und Manakristalle, Biome) und die Knöpfe;</li>
+ *   <li>links der Held selbst (er folgt der Maus) im Licht seines Rangs, sein Rang, seine Werte mit Namen (Leben, Mana,
+ *       Rüstung, Schaden), was er gefunden hat (Herz- und Manakristalle, Biome), das nächste Ziel und der Weg;</li>
  *   <li>rechts oben das Rangabzeichen mit der Stufe (Strahlen drehen sich dahinter; darüber verrät ein Hinweis die
- *       Heldenkraft und das Licht der Unsterblichkeit), die Leiste der Heldenerfahrung (sie füllt sich beim Öffnen) und der
- *       Heldenweg: die elf Ränge auf einer Linie, der nächste leuchtet;</li>
+ *       Heldenkraft und das Licht der Unsterblichkeit) und die Leiste der Heldenerfahrung (sie füllt sich beim Öffnen) – die
+ *       elf Ränge zeigt seit 2.0 nur noch der Heldenweg, das Fenster passt dafür bei 1080p in voller Größe;</li>
  *   <li>darunter, je nach Reiter (seit 1.11 hängen drei Lesezeichen am rechten Rand): die Kampftalente oder das Handwerk
  *       als Karten – Bild, Name, was die Punkte bringen, zwanzig Kästchen in der Farbe des Talents (in der Meisterschaft,
  *       ab Punkt 21, werden sie nacheinander golden) und ein goldener Plus-Knopf, der pulsiert, solange Punkte frei sind;
@@ -50,10 +50,12 @@ import org.jspecify.annotations.Nullable;
  */
 public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
     private static final int WIDTH = 324;
-    private static final int HEIGHT = 268;
+    private static final int HEIGHT = 256;
     private static final int LEFT_W = 90;
     private static final int RIGHT_X = 116;
-    private static final int CARD_Y = 108;
+    private static final int CARD_Y = 80;
+    /** Höhe des Rahmens mit dem Helden links oben. */
+    private static final int MODEL_H = 100;
     private static final int CARD_H = 20;
     private static final int CARD_GAP = 2;
     private static final int TAB_W = 26;
@@ -114,16 +116,23 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
                 int y = this.top + CARD_Y + i * (CARD_H + CARD_GAP) + 4;
                 this.plus.add(this.addRenderableWidget(HeroButton.plus(this.left + RIGHT_X + rw - 16, y,
                         Component.translatable("gui.kingdomsatwar.character.talent.spend"),
-                        button -> ClientPacketDistributor.sendToServer(new HeroTalentPayload(talent.ordinal())))));
+                        button -> {
+                            // mit Umschalt gleich fünf Punkte (der Server prüft jeden einzeln)
+                            int times = this.minecraft.hasShiftDown() ? 5 : 1;
+                            for (int k = 0; k < times; k++) {
+                                ClientPacketDistributor.sendToServer(new HeroTalentPayload(talent.ordinal()));
+                            }
+                        })));
             }
         }
         int bx = this.left + 12;
-        this.reset = this.addRenderableWidget(HeroButton.text(bx, this.top + HEIGHT - 58, LEFT_W,
-                Component.translatable("gui.kingdomsatwar.character.reset"),
+        Component resetLabel = Component.translatable("gui.kingdomsatwar.character.reset");
+        int resetW = this.font.width(resetLabel) + 12;
+        this.reset = this.addRenderableWidget(HeroButton.small(this.left + RIGHT_X + rw - resetW, this.top + CARD_Y - 16, resetW, 13, resetLabel,
                 button -> ClientPacketDistributor.sendToServer(new HeroTalentPayload(this.pot() == HeroLevel.Pot.CRAFT ? HeroTalentPayload.RESET_CRAFT
                         : HeroTalentPayload.RESET))));
         this.reset.visible = this.tab != Tab.ABILITIES;
-        this.addRenderableWidget(HeroButton.text(bx, this.top + HEIGHT - 34, LEFT_W, Component.translatable("gui.kingdomsatwar.character.path"),
+        this.addRenderableWidget(HeroButton.text(bx, this.top + HEIGHT - 32, LEFT_W, Component.translatable("gui.kingdomsatwar.character.path"),
                 button -> this.minecraft.gui.setScreen(new HeroPathScreen())));
         this.updateButtons();
     }
@@ -182,9 +191,11 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
         int cost = HeroLevel.resetCost(hero, pot);
         boolean affordable = player.hasInfiniteMaterials() || Coins.canAfford(player, cost);
         this.reset.active = hero.spent(pot) > 0 && affordable;
+        Component spentLine = Component.translatable("gui.kingdomsatwar.character.spent", hero.spent(pot), hero.earned(pot));
         this.reset.setTooltip(Tooltip.create(hero.spent(pot) == 0 ? Component.translatable("gui.kingdomsatwar.character.reset.none")
-                : Component.translatable(pot == HeroLevel.Pot.CRAFT ? "gui.kingdomsatwar.character.reset.hint_craft"
-                        : "gui.kingdomsatwar.character.reset.hint", Coins.format(cost)).withStyle(affordable ? ChatFormatting.WHITE : ChatFormatting.RED)));
+                : spentLine.copy().withStyle(ChatFormatting.GOLD).append(Component.literal("\n")).append(Component.translatable(
+                        pot == HeroLevel.Pot.CRAFT ? "gui.kingdomsatwar.character.reset.hint_craft" : "gui.kingdomsatwar.character.reset.hint",
+                        Coins.format(cost)).withStyle(affordable ? ChatFormatting.WHITE : ChatFormatting.RED))));
     }
 
     @Override
@@ -241,10 +252,22 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
             }
         }
         g.blitSprite(RenderPipelines.GUI_TEXTURED, HeroGui.PANEL, this.left, this.top, WIDTH, HEIGHT);
+        // Tiefe: oben ein Hauch Gold, unten dunkler (seit 2.0)
+        g.fillGradient(this.left + 10, this.top + 10, this.left + WIDTH - 10, this.top + 70, 0x1AE2B24A, 0x00E2B24A);
+        g.fillGradient(this.left + 10, this.top + HEIGHT - 80, this.left + WIDTH - 10, this.top + HEIGHT - 10, 0x00000000, 0x38000000);
         this.drawTab(g, this.tab, mouseX, mouseY);
         this.embers(g);
-        // links: der Held in seinem Rahmen
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, HeroGui.INSET, this.left + 12, this.top + 12, LEFT_W, 98);
+        // links: der Held in seinem Rahmen, hinter ihm das Licht seines Rangs und ein Lichtkreis zu seinen Füßen
+        g.blitSprite(RenderPipelines.GUI_TEXTURED, HeroGui.INSET, this.left + 12, this.top + 12, LEFT_W, MODEL_H);
+        if (this.minecraft.player != null) {
+            int color = HeroGui.rankColor(HeroLevel.of(this.minecraft.player).rank());
+            float pulse = 0.85f + 0.15f * Mth.sin(HeroGui.seconds() * 1.6f);
+            g.enableScissor(this.left + 13, this.top + 13, this.left + 12 + LEFT_W - 1, this.top + 12 + MODEL_H - 1);
+            HeroGui.light(g, HeroGui.GLOW, this.left + 12 + LEFT_W / 2.0f, this.top + 12 + MODEL_H * 0.42f, 130.0f, 0.0f, color, 0.55f * pulse);
+            HeroGui.lightRect(g, HeroGui.GLOW, this.left + 12 + LEFT_W / 2.0f, this.top + 12 + MODEL_H - 8.0f, 74.0f, 14.0f, color, 0.9f);
+            HeroGui.lightRect(g, HeroGui.GLOW, this.left + 12 + LEFT_W / 2.0f, this.top + 12 + MODEL_H - 8.0f, 40.0f, 6.0f, 0xFFFFF4D0, 0.6f);
+            g.disableScissor();
+        }
         // die goldene Trennlinie zwischen den Spalten, oben und unten ein Ziernagel
         int lx = this.left + RIGHT_X - 9;
         g.fillGradient(lx, this.top + 16, lx + 1, this.top + HEIGHT - 16, 0x00B5832C, 0xFFB5832C);
@@ -303,12 +326,11 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
         int y0 = this.top;
         // die Figur wird als eigenes Bild eingesetzt (ohne den Maßstab): Lage und Größe auf dem echten Bildschirm
         InventoryScreen.extractEntityInInventoryFollowsMouse(g, this.real(x0 + 13), this.real(y0 + 13), this.real(x0 + 12 + LEFT_W - 1),
-                this.real(y0 + 109), Math.round(40 * this.fit), 0.0625f, realX, realY, player);
-        this.drawLeft(g, player, hero, x0 + 12, y0 + 114, mouseX, mouseY);
+                this.real(y0 + 12 + MODEL_H - 5), Math.round(40 * this.fit), 0.0625f, realX, realY, player);
+        this.drawLeft(g, player, hero, x0 + 12, y0 + 12 + MODEL_H + 5, mouseX, mouseY);
         int rx = x0 + RIGHT_X;
         int rw = WIDTH - RIGHT_X - 12;
         this.drawHeader(g, player, hero, rx, y0 + 12, rw, mouseX, mouseY);
-        this.drawTrack(g, hero, rx, y0 + 68, rw, mouseX, mouseY);
         if (this.tab == Tab.ABILITIES) {
             this.drawAbilities(g, player, hero, rx, y0, rw, mouseX, mouseY);
             return;
@@ -318,23 +340,18 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
         boolean craft = pot == HeroLevel.Pot.CRAFT;
         Component points = unspent > 0 ? Component.translatable(craft ? "gui.kingdomsatwar.character.craft_points" : "gui.kingdomsatwar.character.points",
                 unspent) : Component.translatable(craft ? "gui.kingdomsatwar.character.craft_points.none" : "gui.kingdomsatwar.character.points.none");
-        HeroGui.text(g, this.font, points, rx + 2, y0 + CARD_Y - 11, unspent > 0 ? HeroGui.GOOD : HeroGui.MUTED);
+        HeroGui.text(g, this.font, points, rx + 2, y0 + CARD_Y - 13, unspent > 0 ? HeroGui.GOOD : HeroGui.MUTED);
         if (unspent > 0) {
             float pulse = 0.5f + 0.5f * Mth.sin(HeroGui.seconds() * 4.5f);
             int sx = rx + 2 + this.font.width(points) + 4;
-            HeroGui.light(g, HeroGui.GLOW, sx + 3.5f, y0 + CARD_Y - 7.5f, 18.0f, 0.0f, HeroGui.GOLD, 0.3f + 0.4f * pulse);
-            g.text(this.font, "★", sx, y0 + CARD_Y - 11, ARGB.color(Math.round(170 + 85 * pulse), 0xFFE7A0), false);
+            HeroGui.light(g, HeroGui.GLOW, sx + 3.5f, y0 + CARD_Y - 9.5f, 18.0f, 0.0f, HeroGui.GOLD, 0.3f + 0.4f * pulse);
+            g.text(this.font, "★", sx, y0 + CARD_Y - 13, ARGB.color(Math.round(170 + 85 * pulse), 0xFFE7A0), false);
         }
-        // klein und rechtsbündig, damit auch "Talentpunkte: 219" mit dem Stern daneben Platz hat – und nur, wo es Platz hat
-        // (sonst liefe "Alle Talentpunkte verteilt" hinein)
-        Component spent = Component.translatable("gui.kingdomsatwar.character.spent", hero.spent(pot), hero.earned(pot));
-        int left = this.font.width(points) + (unspent > 0 ? 14 : 0);
-        if (left + 6 + this.font.width(spent) * 0.75f <= rw - 4) {
-            g.pose().pushMatrix();
-            g.pose().translate(rx + rw - 2, y0 + CARD_Y - 9);
-            g.pose().scale(0.75f, 0.75f);
-            g.text(this.font, spent, -this.font.width(spent), 0, HeroGui.MUTED, false);
-            g.pose().popMatrix();
+        // (wie viele verteilt sind, steht im Hinweis von „Neu verteilen“ rechts daneben)
+        if (mouseX >= rx && mouseX < rx + this.font.width(points) + 14 && mouseY >= y0 + CARD_Y - 13 && mouseY < y0 + CARD_Y - 2) {
+            g.setTooltipForNextFrame(this.font, this.lines(List.of(Component.translatable("gui.kingdomsatwar.character.spent", hero.spent(pot),
+                    hero.earned(pot)).withStyle(ChatFormatting.GOLD), Component.translatable(craft ? "gui.kingdomsatwar.character.points.hint_craft"
+                    : "gui.kingdomsatwar.character.points.hint").withStyle(ChatFormatting.GRAY))), mouseX, mouseY);
         }
         for (int i = 0; i < this.shown.size(); i++) {
             this.drawTalent(g, hero, this.shown.get(i), i, rx, y0 + CARD_Y + i * (CARD_H + CARD_GAP), rw, mouseX, mouseY);
@@ -475,11 +492,11 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
         int count = io.github.sirschrolli.kingdomsatwar.hero.HeroAbility.count(level);
         Component head = Component.translatable("gui.kingdomsatwar.character.abilities", count,
                 io.github.sirschrolli.kingdomsatwar.hero.HeroAbility.values().length);
-        HeroGui.text(g, this.font, head, rx + 2, y0 + CARD_Y - 11, count > 0 ? HeroGui.TEXT : HeroGui.MUTED);
+        HeroGui.text(g, this.font, head, rx + 2, y0 + CARD_Y - 13, count > 0 ? HeroGui.TEXT : HeroGui.MUTED);
         Component key = Component.translatable("gui.kingdomsatwar.character.abilities.key",
                 io.github.sirschrolli.kingdomsatwar.client.ModKeyMappings.ABILITY.getTranslatedKeyMessage());
         g.pose().pushMatrix();
-        g.pose().translate(rx + rw - 2, y0 + CARD_Y - 9);
+        g.pose().translate(rx + rw - 2, y0 + CARD_Y - 11);
         g.pose().scale(0.75f, 0.75f);
         g.text(this.font, key, -this.font.width(key), 0, HeroGui.MUTED, false);
         g.pose().popMatrix();
@@ -598,6 +615,18 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
         g.pose().scale(0.75f, 0.75f);
         g.text(this.font, numbers, -this.font.width(numbers), 0, HeroGui.MUTED, false);
         g.pose().popMatrix();
+        if (!max) {
+            // links: wie viel bis zur nächsten Stufe fehlt (in der Farbe des Rangs)
+            Component rest = Component.translatable("gui.kingdomsatwar.character.to_next", HeroGui.number(HeroLevel.total(hero.level() + 1)
+                    - hero.experience()));
+            if (this.font.width(rest) * 0.75f + this.font.width(numbers) * 0.75f + 6 <= bw) {
+                g.pose().pushMatrix();
+                g.pose().translate(tx, y + 41);
+                g.pose().scale(0.75f, 0.75f);
+                g.text(this.font, rest, 0, 0, ARGB.srgbLerp(0.35f, color, 0xFFEDE3C8), false);
+                g.pose().popMatrix();
+            }
+        }
         if (mouseX >= x && mouseX < tx + bw && mouseY >= y && mouseY < y + 27) {
             g.setTooltipForNextFrame(this.font, this.lines(this.mightLines(player, hero)), mouseX, mouseY);
         }
@@ -610,73 +639,6 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
             }
             lines.add(Component.translatable("gui.kingdomsatwar.character.sources").withStyle(ChatFormatting.GRAY));
             g.setTooltipForNextFrame(this.font, this.lines(lines), mouseX, mouseY);
-        }
-    }
-
-    /** Der Heldenweg: elf kleine Abzeichen auf einer Linie, erreichte golden, der nächste Rang leuchtet. */
-    private void drawTrack(GuiGraphicsExtractor g, HeroLevel.Hero hero, int x, int y, int width, int mouseX, int mouseY) {
-        HeroLevel.Rank[] ranks = HeroLevel.Rank.values();
-        int level = hero.level();
-        int n = ranks.length;
-        float step = (width - 22) / (float) (n - 1);
-        int ly = y + 7;
-        // die Linie: erreicht golden, bis zum nächsten Rang anteilig gefüllt
-        int startX = x + 11;
-        int endX = Math.round(x + 11 + step * (n - 1));
-        g.fill(startX, ly, endX, ly + 2, 0xFF2E2840);
-        float reached = 0.0f;
-        for (int i = 0; i < n - 1; i++) {
-            if (level >= ranks[i + 1].minLevel()) {
-                reached = i + 1;
-            } else if (level >= ranks[i].minLevel()) {
-                int from = HeroLevel.total(ranks[i].minLevel());
-                int to = HeroLevel.total(ranks[i + 1].minLevel());
-                reached = i + Mth.clamp((hero.experience() - from) / (float) (to - from), 0.0f, 1.0f);
-            }
-        }
-        reached *= HeroGui.easeOutCubic(HeroGui.span(this.age(), 0.2f, 1.0f));
-        int fillTo = Math.round(startX + step * reached);
-        g.fillGradient(startX, ly, fillTo, ly + 2, 0xFFFFE7A0, 0xFFB5832C);
-        HeroLevel.Rank current = hero.rank();
-        HeroLevel.@Nullable Rank next = current.next();
-        for (int i = 0; i < n; i++) {
-            HeroLevel.Rank rank = ranks[i];
-            float cx = x + 11 + step * i;
-            boolean got = level >= rank.minLevel();
-            if (rank == next) {
-                float pulse = 0.5f + 0.5f * Mth.sin(HeroGui.seconds() * 3.0f);
-                HeroGui.light(g, HeroGui.GLOW, cx, ly + 1, 34.0f, 0.0f, rank.color(), 0.25f + 0.3f * pulse);
-            } else if (rank == current) {
-                HeroGui.light(g, HeroGui.GLOW, cx, ly + 1, 30.0f, 0.0f, HeroGui.rankColor(rank), 0.35f);
-            }
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, HeroGui.badge(rank), Math.round(cx - 7.5f), ly - 6, HeroGui.BADGE, HeroGui.BADGE,
-                    got || rank == next ? 0xFFFFFFFF : 0xFF5A5468);
-            String label = String.valueOf(rank.minLevel());
-            g.pose().pushMatrix();
-            g.pose().translate(cx, ly + 10);
-            g.pose().scale(0.75f, 0.75f);
-            g.text(this.font, label, -this.font.width(label) / 2, 0, got ? HeroGui.rankColor(rank) : HeroGui.MUTED, false);
-            g.pose().popMatrix();
-            if (Math.abs(mouseX - cx) <= 8 && mouseY >= ly - 7 && mouseY <= ly + 16) {
-                List<Component> lines = new ArrayList<>();
-                lines.add(Component.translatable(rank.translationKey()).withColor(rank.color() & 0xFFFFFF).withStyle(ChatFormatting.BOLD));
-                lines.add(Component.translatable("gui.kingdomsatwar.character.rank.from", rank.minLevel(), HeroGui.number(HeroLevel.total(rank.minLevel())))
-                        .withStyle(ChatFormatting.GRAY));
-                if (rank.ordinal() > 0) {
-                    lines.add(Component.translatable("gui.kingdomsatwar.character.rank.bonus", HeroLevel.RANK_BONUS).withStyle(ChatFormatting.GREEN));
-                }
-                if (rank == HeroLevel.Rank.LEGEND) {
-                    lines.add(Component.translatable("gui.kingdomsatwar.character.rank.reward", Component.keybind("key.kingdomsatwar.pat"))
-                            .withStyle(ChatFormatting.LIGHT_PURPLE));
-                }
-                if (rank == HeroLevel.Rank.IMMORTAL) {
-                    lines.add(Component.translatable("gui.kingdomsatwar.character.rank.reward.immortal", HeroLevel.IMMORTAL_MINUTES)
-                            .withStyle(ChatFormatting.GOLD));
-                }
-                lines.add(Component.translatable(got ? "gui.kingdomsatwar.character.rank.reached" : "gui.kingdomsatwar.character.rank.ahead")
-                        .withStyle(got ? ChatFormatting.GOLD : ChatFormatting.DARK_GRAY));
-                g.setTooltipForNextFrame(this.font, this.lines(lines), mouseX, mouseY);
-            }
         }
     }
 
@@ -832,9 +794,9 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
         return lines;
     }
 
-    /** Links unter dem Bild: Rang, Werte mit kleinen Bildern, dann Kristalle und Biome. */
+    /** Links unter dem Bild: Rang (und Titel), die Werte mit Bild und Namen, was er gefunden hat, und das nächste Ziel. */
     private void drawLeft(GuiGraphicsExtractor g, Player player, HeroLevel.Hero hero, int x, int y, int mouseX, int mouseY) {
-        int line = 11;
+        int line = 10;
         int w = LEFT_W;
         HeroLevel.Rank rank = hero.rank();
         Component rankName = Component.translatable(rank.translationKey());
@@ -859,40 +821,65 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
             }
             sy += 9;
         }
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, HEART, x + 2, sy, 9, 9);
-        HeroGui.text(g, this.font, Component.literal(HeroGui.decimal(player.getMaxHealth() / 2.0)), x + 13, sy + 1, HeroGui.TEXT);
-        icon(g, new ItemStack(ModItems.MANA_CRYSTAL.get()), x + 1, sy + line - 1);
-        HeroGui.text(g, this.font, Component.literal(String.valueOf(Math.round(Mana.maxFor(player)))), x + 13, sy + line + 1, HeroGui.TEXT);
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, ARMOR, x + 46, sy, 9, 9);
-        HeroGui.text(g, this.font, Component.literal(HeroGui.decimal(player.getAttributeValue(Attributes.ARMOR))), x + 57, sy + 1, HeroGui.TEXT);
-        icon(g, new ItemStack(Items.IRON_SWORD), x + 45, sy + line - 1);
-        HeroGui.text(g, this.font, Component.literal(HeroGui.decimal(damage(player, hero))), x + 57, sy + line + 1, HeroGui.TEXT);
-        if (mouseX >= x && mouseX < x + w && mouseY >= sy && mouseY < sy + 2 * line) {
+        // die Werte: Bild, Name, Zahl (rechtsbündig) – jede zweite Zeile ein Hauch heller
+        for (int i = 0; i < 4; i++) {
+            int ry = sy + i * line;
+            if (i % 2 == 0) {
+                g.fill(x, ry - 1, x + w, ry + line - 1, 0x0FFFFFFF);
+            }
+            String value;
+            String key;
+            switch (i) {
+                case 0 -> {
+                    g.blitSprite(RenderPipelines.GUI_TEXTURED, HEART, x + 2, ry, 9, 9);
+                    key = "health";
+                    value = HeroGui.decimal(player.getMaxHealth() / 2.0);
+                }
+                case 1 -> {
+                    icon(g, new ItemStack(ModItems.MANA_CRYSTAL.get()), x + 1, ry - 1);
+                    key = "mana";
+                    value = String.valueOf(Math.round(Mana.maxFor(player)));
+                }
+                case 2 -> {
+                    g.blitSprite(RenderPipelines.GUI_TEXTURED, ARMOR, x + 2, ry, 9, 9);
+                    key = "armor";
+                    value = HeroGui.decimal(player.getAttributeValue(Attributes.ARMOR));
+                }
+                default -> {
+                    icon(g, new ItemStack(Items.IRON_SWORD), x + 1, ry - 1);
+                    key = "damage";
+                    value = HeroGui.decimal(damage(player, hero));
+                }
+            }
+            g.text(this.font, Component.translatable("gui.kingdomsatwar.character.stat." + key), x + 14, ry + 1, HeroGui.MUTED, false);
+            HeroGui.text(g, this.font, Component.literal(value), x + w - 2 - this.font.width(value), ry + 1, HeroGui.TEXT);
+        }
+        if (mouseX >= x && mouseX < x + w && mouseY >= sy - 1 && mouseY < sy + 4 * line - 1) {
             List<Component> lines = new ArrayList<>(List.of(Component.translatable("gui.kingdomsatwar.character.stats")
                     .withStyle(ChatFormatting.GOLD), Component.translatable("gui.kingdomsatwar.character.stats.hint").withStyle(ChatFormatting.GRAY)));
             lines.addAll(this.mightLines(player, hero));
             g.setTooltipForNextFrame(this.font, this.lines(lines), mouseX, mouseY);
         }
-        // was er gefunden hat
+        // was er gefunden hat: Herz- und Manakristalle, Biome – in einer Zeile
         Crystals.Count crystals = Crystals.of(player);
-        int cy = sy + 2 * line + 5;
-        g.fillGradient(x + 4, cy - 3, x + w / 2, cy - 2, 0x00B5832C, 0xFFB5832C);
-        g.fillGradient(x + w / 2, cy - 3, x + w - 4, cy - 2, 0xFFB5832C, 0x00B5832C);
-        icon(g, new ItemStack(ModItems.HEART_CRYSTAL.get()), x + 1, cy);
-        g.text(this.font, crystals.hearts() + "/" + Crystals.MAX, x + 13, cy + 2, HeroGui.MUTED, false);
-        icon(g, new ItemStack(ModItems.MANA_CRYSTAL.get()), x + 45, cy);
-        g.text(this.font, crystals.mana() + "/" + Crystals.MAX, x + 57, cy + 2, HeroGui.MUTED, false);
-        icon(g, new ItemStack(Items.FILLED_MAP), x + 1, cy + line);
-        g.text(this.font, String.valueOf(hero.discoveries()), x + 13, cy + line + 2, HeroGui.MUTED, false);
-        if (mouseX >= x && mouseX < x + w && mouseY >= cy - 1 && mouseY < cy + 2 * line + 1) {
+        int cy = sy + 4 * line + 4;
+        g.fillGradient(x + 4, cy - 2, x + w / 2, cy - 1, 0x00B5832C, 0xFFB5832C);
+        g.fillGradient(x + w / 2, cy - 2, x + w - 4, cy - 1, 0xFFB5832C, 0x00B5832C);
+        icon(g, new ItemStack(ModItems.HEART_CRYSTAL.get()), x, cy + 1);
+        g.text(this.font, String.valueOf(crystals.hearts()), x + 12, cy + 3, crystals.hearts() >= Crystals.MAX ? HeroGui.GOLD : HeroGui.TEXT, false);
+        icon(g, new ItemStack(ModItems.MANA_CRYSTAL.get()), x + 31, cy + 1);
+        g.text(this.font, String.valueOf(crystals.mana()), x + 43, cy + 3, crystals.mana() >= Crystals.MAX ? HeroGui.GOLD : HeroGui.TEXT, false);
+        icon(g, new ItemStack(Items.FILLED_MAP), x + 62, cy + 1);
+        g.text(this.font, String.valueOf(hero.discoveries()), x + 74, cy + 3, HeroGui.TEXT, false);
+        if (mouseX >= x && mouseX < x + w && mouseY >= cy && mouseY < cy + 12) {
             g.setTooltipForNextFrame(this.font, this.lines(List.of(
                     Component.translatable("gui.kingdomsatwar.character.hearts", crystals.hearts(), Crystals.MAX).withStyle(ChatFormatting.RED),
                     Component.translatable("gui.kingdomsatwar.character.mana", crystals.mana(), Crystals.MAX).withStyle(ChatFormatting.AQUA),
                     Component.translatable("gui.kingdomsatwar.character.biomes", hero.discoveries()).withStyle(ChatFormatting.GREEN))),
                     mouseX, mouseY);
         }
-        // darunter: das nächste Ziel auf dem Weg (bis über die Knöpfe ist Platz)
-        this.drawGoal(g, hero, x, cy + 2 * line + 3, w, this.top + HEIGHT - 61, mouseX, mouseY);
+        // darunter: das nächste Ziel auf dem Weg (bis über den Knopf ist Platz)
+        this.drawGoal(g, hero, x, cy + 16, w, this.top + HEIGHT - 37, mouseX, mouseY);
     }
 
     /**

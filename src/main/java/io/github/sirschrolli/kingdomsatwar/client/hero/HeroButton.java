@@ -35,6 +35,11 @@ public class HeroButton extends Button {
         return new HeroButton(x, y, width, 20, message, onPress, false);
     }
 
+    /** Ein kleiner Knopf mit Text (seit 2.0, z. B. „Neu verteilen“ neben den Talentpunkten). */
+    public static HeroButton small(int x, int y, int width, int height, Component message, OnPress onPress) {
+        return new HeroButton(x, y, width, height, message, onPress, false);
+    }
+
     /** Der runde Plus-Knopf (13 × 13). */
     public static HeroButton plus(int x, int y, Component narration, OnPress onPress) {
         return new HeroButton(x, y, 13, 13, narration, onPress, true);
@@ -66,7 +71,7 @@ public class HeroButton extends Button {
         Component label = this.label;
         int color = !this.active ? 0xFF6E6880 : io.github.sirschrolli.kingdomsatwar.client.gui.UiMotion.mix(HeroGui.TEXT, 0xFFFFE7A0, glow);
         int x = this.getX() + (this.getWidth() - font.width(label)) / 2;
-        int y = this.getY() + (this.getHeight() - 8) / 2;
+        int y = this.getY() + (this.getHeight() - 7) / 2;
         g.text(font, label, x + 1, y + 1, 0xFF0B0910, false);
         g.text(font, label, x, y, color, false);
     }

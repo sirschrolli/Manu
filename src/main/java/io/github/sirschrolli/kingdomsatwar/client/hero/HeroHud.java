@@ -15,9 +15,10 @@ import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Bekommt der Held Heldenerfahrung, erscheint links über der Schnellleiste sein Rangabzeichen mit der Stufe, eine goldene
- * Leiste, die sich fließend füllt (das Neue leuchtet kurz auf), und eine Zahl "+40", die nach oben schwebt – dann
- * verblasst alles. Was schnell hintereinander kommt (im Kampf), wird zusammengezählt.
+ * Bekommt der Held Heldenerfahrung, erscheint oben links (seit 2.0; vorher über den Herzen) sein Rangabzeichen mit der Stufe,
+ * der Rang, eine Leiste in seiner Farbe, die sich fließend füllt (das Neue leuchtet kurz auf), darunter wie viel bis zur
+ * nächsten Stufe fehlt und eine Zahl "+40", die hereinspringt – dann verblasst alles. Was schnell hintereinander kommt (im
+ * Kampf), wird zusammengezählt.
  */
 public final class HeroHud {
     public static final Identifier LAYER = KingdomsAtWar.id("hero_experience");
@@ -32,6 +33,8 @@ public final class HeroHud {
     private static long levelAt = -100_000L;
     /** So viele Stufen vor einem neuen Rang, einer Fähigkeit oder einem Titel meldet die Leiste das Ziel. */
     private static final int NEAR = 3;
+    /** Breite der Leiste (so bleibt die Anzeige links neben den Bossleisten in der Mitte). */
+    private static final int BAR_W = 88;
     private static float shown;
     private static float fresh;
     private static long lastFrame;
@@ -77,7 +80,7 @@ public final class HeroHud {
         // die Leiste läuft dem Wert weich hinterher
         shown += (progress - shown) * Math.min(1.0f, dt * 5.0f);
         long age = now - shownAt;
-        if (age > SHOW || mc.gui.hud.isHidden() || player.isSpectator()) {
+        if (age > SHOW || mc.gui.hud.isHidden() || player.isSpectator() || mc.getDebugOverlay().showDebugScreen()) {
             fresh = progress;
             return;
         }
@@ -93,21 +96,25 @@ public final class HeroHud {
         HeroGoals.Goal goal = HeroGoals.next(hero.level());
         int remaining = goal == null ? 0 : goal.level() - hero.level();
         boolean near = goal != null && remaining <= NEAR;
-        int x = g.guiWidth() / 2 - 91;
-        int y = g.guiHeight() - mc.gui.hud.leftHeight - 20 - (near ? 8 : 0) + Math.round(4 * (1.0f - appear));
-        int bx = x + 18;
-        int bw = 74;
+        // seit 2.0 oben links (dort ist sonst nichts): über den Herzen stieß sie an die Statuszeile und an die Aufstiegs-Szene
+        int x = 6;
+        int y = 6 - Math.round(4 * (1.0f - appear));
+        int bx = x + 22;
+        int bw = BAR_W;
 
         // ein weicher dunkler Grund: so bleibt alles auch vor hellem Himmel und Schnee lesbar
-        HeroGui.shade(g, x + 50.0f, y + 7.0f + (near ? 4.0f : 0.0f), 168.0f, near ? 46.0f : 36.0f, 0.5f * alpha);
+        HeroGui.shade(g, x + 60.0f, y + 12.0f + (near ? 4.0f : 0.0f), 150.0f, near ? 50.0f : 40.0f, 0.55f * alpha);
 
         // das Abzeichen mit der Stufe – bei einer neuen Stufe hüpft es und glüht auf
         float bump = 1.0f + 0.3f * (1.0f - HeroGui.easeOutCubic(Mth.clamp((now - levelAt) / 500.0f, 0.0f, 1.0f)));
         float pulse = 0.8f + 0.2f * Mth.sin(now / 1000.0f * 3.0f);
-        HeroGui.light(g, HeroGui.GLOW, x + 7.5f, y + 7.5f, 24.0f * bump, 0.0f, color, (0.28f * pulse + 0.4f * (bump - 1.0f) / 0.3f) * alpha);
+        float bs = 18.0f / HeroGui.BADGE;
+        float bcx = x + 9.0f;
+        float bcy = y + 9.0f;
+        HeroGui.light(g, HeroGui.GLOW, bcx, bcy, 30.0f * bump, 0.0f, color, (0.3f * pulse + 0.4f * (bump - 1.0f) / 0.3f) * alpha);
         g.pose().pushMatrix();
-        g.pose().translate(x + 7.5f, y + 7.5f);
-        g.pose().scale(bump, bump);
+        g.pose().translate(bcx, bcy);
+        g.pose().scale(bump * bs, bump * bs);
         g.pose().translate(-7.5f, -7.5f);
         g.blitSprite(RenderPipelines.GUI_TEXTURED, HeroGui.badge(rank), 0, 0, HeroGui.BADGE, HeroGui.BADGE, ARGB.white(alpha));
         String level = String.valueOf(hero.level());
@@ -118,41 +125,61 @@ public final class HeroHud {
         g.text(font, level, -lw / 2, 0, ARGB.color(Math.round(255 * alpha), color & 0xFFFFFF), false);
         g.pose().popMatrix();
 
-        // Leiste
+        // oben der Rang, rechts daneben klein die Stufe
+        Component name = Component.translatable(rank.translationKey());
+        HeroGui.text(g, font, name, bx, y + 1, ARGB.color(Math.round(240 * alpha), color & 0xFFFFFF));
+        Component lv = Component.translatable("hud.kingdomsatwar.hero.level", hero.level());
+        g.pose().pushMatrix();
+        g.pose().translate(bx + font.width(name) + 4, y + 2.5f);
+        g.pose().scale(0.75f, 0.75f);
+        g.text(font, lv, 0, 0, ARGB.color(Math.round(200 * alpha), 0xC9BFA3), false);
+        g.pose().popMatrix();
+
+        // die Leiste
         float flash = 1.0f - Mth.clamp((now - gainAt) / 900.0f, 0.0f, 1.0f);
-        drawBar(g, bx, y + 8, bw, alpha, shown, fresh, flash, color, now);
+        drawBar(g, bx, y + 11, bw, alpha, shown, fresh, flash, color, now);
         if (flash <= 0.0f) {
             fresh = shown;
         }
-
-        // Rang darüber, die Stufe klein dahinter
-        Component name = Component.translatable(rank.translationKey());
-        HeroGui.text(g, font, name, bx, y - 1, ARGB.color(Math.round(235 * alpha), color & 0xFFFFFF));
-        // die neue Erfahrung springt herein, steigt und glüht kurz
+        // darunter: die neue Erfahrung springt herein und glüht kurz (rechts), links wie viel bis zur nächsten Stufe fehlt (das
+        // weicht, wenn beides nicht nebeneinander passt)
+        float plusLeft = bx + bw;
         if (gained > 0 && now - gainAt < SHOW) {
-            float rise = Mth.clamp((now - gainAt) / 1200.0f, 0.0f, 1.0f);
             float pop = HeroGui.easeOutBack(Mth.clamp((now - gainAt) / 280.0f, 0.0f, 1.0f));
+            float rise = HeroGui.easeOutCubic(Mth.clamp((now - gainAt) / 600.0f, 0.0f, 1.0f));
             Component plus = Component.translatable("hud.kingdomsatwar.hero.plus", HeroGui.number(gained));
-            float px = bx + bw + 5;
-            float py = y + 4.5f - 5.0f * HeroGui.easeOutCubic(rise);
+            float pw = font.width(plus);
+            float px = bx + bw - pw;
+            plusLeft = px;
+            float py = y + 19.0f + 3.0f * (1.0f - rise);
             float glow = 1.0f - Mth.clamp((now - gainAt) / 700.0f, 0.0f, 1.0f);
-            HeroGui.light(g, HeroGui.GLOW, px + font.width(plus) / 2.0f, py + 3.5f, 22.0f + font.width(plus), 0.0f, 0xFFF2C14E, 0.45f * glow * alpha);
+            HeroGui.light(g, HeroGui.GLOW, px + pw / 2.0f, py + 4.0f, 22.0f + pw, 0.0f, 0xFFF2C14E, 0.45f * glow * alpha);
             g.pose().pushMatrix();
-            g.pose().translate(px, py + 3.5f);
-            float ps = 0.7f + 0.3f * pop;
+            g.pose().translate(px + pw / 2.0f, py + 4.0f);
+            float ps = 0.75f + 0.25f * pop;
             g.pose().scale(ps, ps);
-            HeroGui.text(g, font, plus, 0, -4, ARGB.color(Math.round(255 * alpha), 0xFFE7A0));
+            HeroGui.text(g, font, plus, -Math.round(pw / 2.0f), -4, ARGB.color(Math.round(255 * alpha), 0xFFE7A0));
             g.pose().popMatrix();
+        }
+        if (hero.level() < HeroLevel.MAX_LEVEL) {
+            Component rest = Component.translatable("hud.kingdomsatwar.hero.to_next", HeroGui.number(HeroLevel.total(hero.level() + 1) - hero.experience()));
+            if (bx + font.width(rest) * 0.75f + 4.0f <= plusLeft) {
+                g.pose().pushMatrix();
+                g.pose().translate(bx, y + 20.0f);
+                g.pose().scale(0.75f, 0.75f);
+                g.text(font, rest, 0, 0, ARGB.color(Math.round(200 * alpha), 0xC9BFA3), false);
+                g.pose().popMatrix();
+            }
         }
         // ein Ziel ist nah: „Noch 2 Stufen: Rang Held“
         if (near) {
             float in = HeroGui.easeOutCubic(Math.min(1.0f, age / 400.0f));
             int a = Math.round(255 * alpha * in);
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, goal.icon(), bx, y + 15, 8, 8, ARGB.white(alpha * in));
+            g.blitSprite(RenderPipelines.GUI_TEXTURED, goal.icon(), bx, y + 28, 8, 8, ARGB.white(alpha * in));
             Component hint = Component.translatable(remaining == 1 ? "hud.kingdomsatwar.hero.goal.one" : "hud.kingdomsatwar.hero.goal", remaining,
                     goal.label());
             g.pose().pushMatrix();
-            g.pose().translate(bx + 10, y + 16.5f);
+            g.pose().translate(bx + 10, y + 29.5f);
             g.pose().scale(0.75f, 0.75f);
             HeroGui.text(g, font, hint, 0, 0, ARGB.color(a, goal.color() & 0xFFFFFF));
             g.pose().popMatrix();
@@ -161,12 +188,12 @@ public final class HeroHud {
 
     private static void drawBar(GuiGraphicsExtractor g, int x, int y, int w, float alpha, float progress, float fresh, float flash, int color, long now) {
         int a = Math.round(255 * alpha);
-        g.fill(x, y, x + w, y + 5, ARGB.color(Math.round(a * 0.8f), 11, 9, 16));
-        g.fill(x + 1, y + 1, x + w - 1, y + 4, ARGB.color(Math.round(a * 0.85f), 36, 31, 52));
+        g.fill(x, y, x + w, y + 6, ARGB.color(Math.round(a * 0.8f), 11, 9, 16));
+        g.fill(x + 1, y + 1, x + w - 1, y + 5, ARGB.color(Math.round(a * 0.85f), 36, 31, 52));
         int fill = Math.round((w - 2) * Mth.clamp(progress, 0.0f, 1.0f));
         if (fill > 0) {
             int top = ARGB.srgbLerp(0.45f, color, 0xFFFFFFFF);
-            g.fillGradient(x + 1, y + 1, x + 1 + fill, y + 4, ARGB.color(a, top & 0xFFFFFF), ARGB.color(a, color & 0xFFFFFF));
+            g.fillGradient(x + 1, y + 1, x + 1 + fill, y + 5, ARGB.color(a, top & 0xFFFFFF), ARGB.color(a, color & 0xFFFFFF));
             // ein Schimmer wandert durch die Füllung
             float t = (now / 1000.0f * 0.6f) % 1.0f;
             int sx = x + 1 + Math.round((w + 10) * t) - 8;
@@ -174,14 +201,14 @@ public final class HeroHud {
                 int px = sx + i;
                 if (px >= x + 1 && px < x + 1 + fill) {
                     float k = 1.0f - Math.abs(i - 2.5f) / 3.0f;
-                    g.fill(px, y + 1, px + 1, y + 4, ARGB.color(Math.round(a * 0.35f * k), 255, 255, 255));
+                    g.fill(px, y + 1, px + 1, y + 5, ARGB.color(Math.round(a * 0.35f * k), 255, 255, 255));
                 }
             }
             if (flash > 0.0f && fresh < progress) {
                 int from = x + 1 + Math.round((w - 2) * Mth.clamp(fresh, 0.0f, 1.0f));
-                g.fill(from, y + 1, x + 1 + fill, y + 4, ARGB.color(Math.round(a * 0.75f * flash), 255, 250, 225));
+                g.fill(from, y + 1, x + 1 + fill, y + 5, ARGB.color(Math.round(a * 0.75f * flash), 255, 250, 225));
             }
-            g.fill(x + fill, y + 1, x + 1 + fill, y + 4, ARGB.color(a, 255, 255, 235));
+            g.fill(x + fill, y + 1, x + 1 + fill, y + 5, ARGB.color(a, 255, 255, 235));
         }
     }
 }

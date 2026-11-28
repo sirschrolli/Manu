@@ -65,22 +65,36 @@ final class HeroLang {
         text.add("gui.kingdomsatwar.character.immortal.rest", "Light of immortality: rests for %s more minutes",
                 "Licht der Unsterblichkeit: ruht noch %s Minuten");
         text.add("gui.kingdomsatwar.character.sources.title", "Hero experience", "Heldenerfahrung");
+        // seit 2.0: die Werte mit Namen, wie viel bis zur nächsten Stufe fehlt, ein Hinweis zu den Punkten
+        text.add("gui.kingdomsatwar.character.stat.health", "Health", "Leben");
+        text.add("gui.kingdomsatwar.character.stat.mana", "Mana", "Mana");
+        text.add("gui.kingdomsatwar.character.stat.armor", "Armor", "Rüstung");
+        text.add("gui.kingdomsatwar.character.stat.damage", "Damage", "Schaden");
+        text.add("gui.kingdomsatwar.character.to_next", "%s to go", "noch %s");
+        text.add("hud.kingdomsatwar.hero.level", "Level %s", "Stufe %s");
+        text.add("hud.kingdomsatwar.hero.to_next", "%s to go", "noch %s");
+        text.add("gui.kingdomsatwar.character.points.hint", "The hero's path brings one about every two and a half levels, every new rank two more",
+                "Der Heldenweg bringt etwa alle zweieinhalb Stufen einen, jeder neue Rang zwei dazu");
+        text.add("gui.kingdomsatwar.character.points.hint_craft", "The hero's path brings a craft point every few levels",
+                "Der Heldenweg bringt alle paar Stufen einen Handwerkspunkt");
         text.add("gui.kingdomsatwar.character.sources",
                 "You gain it for defeated monsters and bosses (a quarter also for those your soldiers and dragons defeat), for ore you "
-                        + "mine, for advancements, for every biome you set foot in for the first time and for every castle you conquer. "
+                        + "mine, for advancements, for every biome you set foot in for the first time, for every castle you conquer and for the "
+                        + "quests of the guild heralds. "
                         + "About every two and a half levels bring a talent point, every new rank two more, and every level makes you a little "
                         + "stronger by itself (hero's might). Hero level 100 – the Legend – takes about 1.17 million hero experience, hero "
                         + "level 200 – the Immortal – about 4.3 million, the end of the path at level 500 about 20.9 million. Minecraft's own "
                         + "experience stays exactly as it is.",
                 "Es gibt sie für besiegte Monster und Bosse (ein Viertel auch für die, die deine Soldaten und Drachen besiegen), für Erz, "
-                        + "das du abbaust, für Fortschritte, für jedes Biom, das du zum ersten Mal betrittst, und für jede eroberte Burg. "
+                        + "das du abbaust, für Fortschritte, für jedes Biom, das du zum ersten Mal betrittst, für jede eroberte Burg und für die "
+                        + "Aufträge der Gildenherolde. "
                         + "Etwa alle zweieinhalb Stufen gibt es einen Talentpunkt, jeder neue Rang bringt zwei dazu, und jede Stufe macht von "
                         + "selbst ein wenig stärker (Heldenkraft). Heldenstufe 100 – die Legende – braucht rund 1,17 Millionen Heldenerfahrung, "
                         + "Heldenstufe 200 – der Unsterbliche – rund 4,3 Millionen, das Ende des Weges auf Stufe 500 rund 20,9 Millionen. Die "
                         + "Erfahrung von Minecraft bleibt genau, wie sie ist.");
         text.add("gui.kingdomsatwar.character.points", "Talent points: %s", "Talentpunkte: %s");
         text.add("gui.kingdomsatwar.character.points.none", "All talent points spent", "Alle Talentpunkte verteilt");
-        text.add("gui.kingdomsatwar.character.talent.spend", "Click: spend a point", "Klick: einen Punkt verteilen");
+        text.add("gui.kingdomsatwar.character.talent.spend", "Click: spend a point · Shift-click: five", "Klick: einen Punkt verteilen · mit Umschalt: fünf");
         text.add("gui.kingdomsatwar.character.talent.no_points", "No talent point left – the hero's path brings one about every two and a half "
                 + "levels", "Kein Talentpunkt frei – der Heldenweg bringt etwa alle zweieinhalb Stufen einen");
         text.add("gui.kingdomsatwar.character.talent.full", "This talent is mastered (%s points)", "Dieses Talent ist gemeistert (%s Punkte)");
