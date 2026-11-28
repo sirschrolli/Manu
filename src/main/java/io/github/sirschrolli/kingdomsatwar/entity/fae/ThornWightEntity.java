@@ -43,8 +43,8 @@ import org.jspecify.annotations.Nullable;
  * – dort aber auch im Abendlicht.
  */
 public class ThornWightEntity extends Monster {
-    private static final byte EVENT_SLASH = 70;
-    private static final byte EVENT_VOLLEY = 71;
+    protected static final byte EVENT_SLASH = 70;
+    protected static final byte EVENT_VOLLEY = 71;
 
     public final AnimationState slashAnimation = new AnimationState();
     public final AnimationState volleyAnimation = new AnimationState();

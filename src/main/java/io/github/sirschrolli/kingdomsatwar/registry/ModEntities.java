@@ -977,6 +977,43 @@ public final class ModEntities {
             ENTITIES.registerEntityType("troll_boulder", io.github.sirschrolli.kingdomsatwar.entity.miniboss.TrollBoulderEntity::new,
                     MobCategory.MISC, builder -> builder.sized(0.9f, 0.9f).noLootTable().clientTrackingRange(10).updateInterval(1));
 
+    // ---------------------------------------------------------------- Mini-Bosse der Dimensionen (2.0)
+    /** Gorrak, der Kerkermeister: wacht in der Halle unter dem Glutkerker (Nether). */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.miniboss.GorrakEntity>> GORRAK =
+            ENTITIES.registerEntityType("gorrak", io.github.sirschrolli.kingdomsatwar.entity.miniboss.GorrakEntity::new,
+                    MobCategory.MONSTER, builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.79f).fireImmune().notInPeaceful().clientTrackingRange(12)
+                            .updateInterval(2));
+    /** Der Gartenhüter: schläft am Brunnen des Chorusgartens (End). */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.miniboss.ChorusWardenEntity>> CHORUS_WARDEN =
+            ENTITIES.registerEntityType("chorus_warden", io.github.sirschrolli.kingdomsatwar.entity.miniboss.ChorusWardenEntity::new,
+                    MobCategory.MONSTER, builder -> builder.sized(0.6f, 2.9f).eyeHeight(2.55f).notInPeaceful().clientTrackingRange(12)
+                            .updateInterval(2));
+    /** Der Archivar: wacht unter der Kuppel der Schattenbibliothek (Schattenwelt). */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.miniboss.ShadowArchivistEntity>> SHADOW_ARCHIVIST =
+            ENTITIES.registerEntityType("shadow_archivist", io.github.sirschrolli.kingdomsatwar.entity.miniboss.ShadowArchivistEntity::new,
+                    MobCategory.MONSTER, builder -> builder.sized(0.6f, 2.15f).eyeHeight(1.9f).notInPeaceful().clientTrackingRange(12)
+                            .updateInterval(2));
+    /** Der verzerrte Wärter: vor seinem Haus am Fuß des Leuchtfeuers (Leere). */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.miniboss.VoidKeeperEntity>> VOID_KEEPER =
+            ENTITIES.registerEntityType("void_keeper", io.github.sirschrolli.kingdomsatwar.entity.miniboss.VoidKeeperEntity::new,
+                    MobCategory.MONSTER, builder -> builder.sized(0.7f, 2.3f).eyeHeight(2.0f).notInPeaceful().clientTrackingRange(12)
+                            .updateInterval(2));
+    /** Der Kettenfürst: auf seinem Thron oben im Bergfried der Kettenfeste (Abgrund). */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.miniboss.ChainLordEntity>> CHAIN_LORD =
+            ENTITIES.registerEntityType("chain_lord", io.github.sirschrolli.kingdomsatwar.entity.miniboss.ChainLordEntity::new,
+                    MobCategory.MONSTER, builder -> builder.sized(0.6f, 1.99f).eyeHeight(1.74f).notInPeaceful().clientTrackingRange(12)
+                            .updateInterval(2));
+    /** Kapitän Schwarzflut: in seiner Kajüte im Heck der Galeone (Urmeer). */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.miniboss.GhostCaptainEntity>> GHOST_CAPTAIN =
+            ENTITIES.registerEntityType("ghost_captain", io.github.sirschrolli.kingdomsatwar.entity.miniboss.GhostCaptainEntity::new,
+                    MobCategory.MONSTER, builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.74f).notInPeaceful().clientTrackingRange(12)
+                            .updateInterval(2));
+    /** Die Dornenkönigin: auf ihrem Thron im Dornenschloss (Feenreich). */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.miniboss.ThornQueenEntity>> THORN_QUEEN =
+            ENTITIES.registerEntityType("thorn_queen", io.github.sirschrolli.kingdomsatwar.entity.miniboss.ThornQueenEntity::new,
+                    MobCategory.MONSTER, builder -> builder.sized(0.8f, 2.3f).eyeHeight(2.0f).notInPeaceful().clientTrackingRange(12)
+                            .updateInterval(2));
+
     private ModEntities() {}
 
     public static void registerAttributes(EntityAttributeCreationEvent event) {
@@ -984,6 +1021,13 @@ public final class ModEntities {
         event.put(CRYPT_KING.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.CryptKingEntity.createAttributes().build());
         event.put(RUNE_WARDEN.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.RuneWardenEntity.createAttributes().build());
         event.put(TROLL_FATHER.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.TrollFatherEntity.createAttributes().build());
+        event.put(GORRAK.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.GorrakEntity.createAttributes().build());
+        event.put(CHORUS_WARDEN.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.ChorusWardenEntity.createAttributes().build());
+        event.put(SHADOW_ARCHIVIST.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.ShadowArchivistEntity.createAttributes().build());
+        event.put(VOID_KEEPER.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.VoidKeeperEntity.createAttributes().build());
+        event.put(CHAIN_LORD.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.ChainLordEntity.createAttributes().build());
+        event.put(GHOST_CAPTAIN.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.GhostCaptainEntity.createAttributes().build());
+        event.put(THORN_QUEEN.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.ThornQueenEntity.createAttributes().build());
         DRAGONS.values().forEach(type -> event.put(type.get(), DragonEntity.createAttributes().build()));
         SOLDIERS.values().forEach(type -> event.put(type.get(), SoldierEntity.createAttributes().build()));
         event.put(BANDIT.get(), BanditEntity.createAttributes().build());

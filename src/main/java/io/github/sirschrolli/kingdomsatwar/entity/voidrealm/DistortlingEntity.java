@@ -113,7 +113,7 @@ public class DistortlingEntity extends Monster {
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         boolean hurt = super.hurtServer(level, source, amount);
-        if (hurt && this.isAlive() && this.random.nextFloat() < 0.45f && source.getEntity() instanceof LivingEntity attacker) {
+        if (hurt && this.fleesWhenHurt() && this.isAlive() && this.random.nextFloat() < 0.45f && source.getEntity() instanceof LivingEntity attacker) {
             // weg vom Angreifer, vier bis acht Blöcke
             Vec3 away = this.position().subtract(attacker.position()).multiply(1.0, 0.0, 1.0);
             away = away.lengthSqr() < 1.0e-4 ? new Vec3(1.0, 0.0, 0.0) : away.normalize();
@@ -122,6 +122,11 @@ public class DistortlingEntity extends Monster {
             }
         }
         return hurt;
+    }
+
+    /** Springt er getroffen oft davon? (Der verzerrte Wärter, ein Mini-Boss mit derselben Gestalt, tut es nicht.) */
+    protected boolean fleesWhenHurt() {
+        return true;
     }
 
     /** Sucht um {@code center} eine Stelle, an der er stehen kann, und springt dorthin. */

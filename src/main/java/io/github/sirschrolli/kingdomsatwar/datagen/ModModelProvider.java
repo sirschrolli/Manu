@@ -469,6 +469,7 @@ public class ModModelProvider extends ModelProvider {
         io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.spawnEggs().forEach(egg -> flat(items, egg.get()));
         // die Mini-Bosse der Hallen der Tiefe (1.15)
         io.github.sirschrolli.kingdomsatwar.registry.DeepLairs.spawnEggs().forEach(egg -> flat(items, egg.get()));
+        io.github.sirschrolli.kingdomsatwar.registry.RealmLairs.spawnEggs().forEach(egg -> flat(items, egg.get()));
 
         // --- Magie ---
         staffModel(items, ModItems.AETHERIT_STAFF.get());
