@@ -329,6 +329,8 @@ final class Showcase {
                         FishingShowcase.line2(steps);
                     } else if (scene.equals("halten")) {
                         HoldShowcase.hold(steps);
+                    } else if (scene.equals("rucksack")) {
+                        BackpackShowcase.backpack(steps);
                     } else if (scene.equals("kaw_reise")) {
                         KawShowcase.tour(steps);
                     } else if (scene.equals("angeln_090")) {

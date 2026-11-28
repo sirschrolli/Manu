@@ -44,6 +44,10 @@ ITEMS: dict[str, tuple[str, float, float]] = {
     "immortal_apple": ("minecraft:item/generated", 3.5, 0.75),
     # Fischbeutel (0.81): prall gefüllt
     "fish_bag": ("minecraft:item/generated", 3.0, 0.75),
+    # der Rucksack (2.0): prall wie der Fischbeutel, die Erweiterung (eine Bügeltasche) etwas flacher
+    "backpack": ("minecraft:item/generated", 3.0, 0.75),
+    "large_backpack": ("minecraft:item/generated", 3.0, 0.75),
+    "backpack_upgrade": ("minecraft:item/generated", 2.5, 0.75),
     # der Sternenbogen (0.99): ruhend und drei Stufen gespannt, gehalten wie der Bogen von Minecraft
     "star_bow": ("minecraft:item/bow", 0.75, 0.5),
     "star_bow_pulling_0": ("minecraft:item/bow", 0.75, 0.5),
@@ -74,6 +78,7 @@ GROUPS: dict[tuple[float, float], list[str]] = {
         "earth_rune", "fire_rune", "ice_rune", "lightning_rune", "nature_rune", "water_rune",
         "earth_spell_tablet", "fire_spell_tablet", "ice_spell_tablet", "lightning_spell_tablet", "nature_spell_tablet",
         "water_spell_tablet", "creator_halo", "creator_rings",
+        "reinforced_leather",
     ],
     (1.75, 0.5): [  # Essen und Trinken
         "apple_pie", "bread_roll", "cooked_crab_meat", "cooked_venison", "crab_meat", "dusk_bread", "garlic_bread", "meat_pie",
@@ -126,6 +131,9 @@ DISPLAY["fish_bag"] = dict(held((75, 0, 0), (0, 2.5, 0.5), 0.5), **{
     "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.13, 2.4, 1.13], "scale": [0.54, 0.54, 0.54]},
     "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [1.13, 2.4, 1.13], "scale": [0.54, 0.54, 0.54]},
 })
+# Die Rucksäcke und die Bügeltasche halten sich wie der Fischbeutel.
+for _bag in ("backpack", "large_backpack", "backpack_upgrade"):
+    DISPLAY[_bag] = DISPLAY["fish_bag"]
 
 
 for _names in GROUPS.values():

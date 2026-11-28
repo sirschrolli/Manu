@@ -262,6 +262,7 @@ public final class ModGameTests {
         CuisineGameTests.init();   // seit 2.0: die Küche der Welten
         WonderGameTests.init();    // seit 2.0: sechs neue Bauwerke je Dimension
         PotionGameTests.init();    // seit 2.0: eigene Tränke
+        BackpackGameTests.init();  // seit 2.0: der Rucksack
         OutlawGameTests.init();    // die übrigen eigenen Monster
         WaterGameTests.init();     // die eigenen Wassertiere
         ArmyGameTests.init();      // Ausbildung, Söldnertafel und Söldnerhaus
@@ -402,6 +403,7 @@ public final class ModGameTests {
         CuisineGameTests.register(event, environment);
         WonderGameTests.register(event, environment);
         PotionGameTests.register(event, environment);
+        BackpackGameTests.register(event, environment);
         OutlawGameTests.register(event, environment);
         WaterGameTests.register(event, environment);
         ArmyGameTests.register(event, environment);

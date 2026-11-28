@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.datagen;
 
 import io.github.sirschrolli.kingdomsatwar.registry.AbyssBlocks;
+import io.github.sirschrolli.kingdomsatwar.registry.Backpacks;
 import io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.Minerals;
 import io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks;
@@ -8,7 +9,7 @@ import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.world.level.block.Blocks;
 
-/** Modelle der Erze von 2.0: Erze (Einschluss über dem Gestein), Rohstoffblöcke, Rohstücke, Barren, Salz und die Salzspeisen. */
+/** Modelle der Erze von 2.0: Erze (Einschluss über dem Gestein), Rohstoffblöcke, Rohstücke, Barren, Salz, die Salzspeisen und der Rucksack. */
 final class MineralModels {
     private MineralModels() {}
 
@@ -27,6 +28,11 @@ final class MineralModels {
         for (var item : java.util.List.of(Minerals.RAW_MITHRIL, Minerals.MITHRIL_INGOT, Minerals.MITHRIL_NUGGET, Minerals.SALT, Minerals.ROSE_QUARTZ,
                 Minerals.RAW_SEA_SILVER, Minerals.SEA_SILVER_INGOT, Minerals.RAW_CHAOS_IRON, Minerals.CHAOS_IRON_INGOT)) {
             ModModelProvider.flat(items, item.get());
+        }
+        // der Rucksack: in der Hand, am Boden und im Rahmen plastisch (siehe tools/relief_models.py)
+        for (var item : java.util.List.of(Backpacks.REINFORCED_LEATHER.get(), Backpacks.BACKPACK.get(), Backpacks.LARGE_BACKPACK.get(),
+                Backpacks.BACKPACK_UPGRADE.get())) {
+            ModModelProvider.flat(items, item);
         }
     }
 }

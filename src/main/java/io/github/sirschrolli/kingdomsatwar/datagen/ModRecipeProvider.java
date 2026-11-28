@@ -43,6 +43,7 @@ public class ModRecipeProvider extends RecipeProvider {
     @Override
     protected void buildRecipes() {
         this.minerals();
+        this.backpacks();
         new ModBrewing(this.output).buildRecipes();   // seit 2.0: die eigenen Tränke
         buildingRecipes();
         decorRecipes();
@@ -2087,6 +2088,51 @@ public class ModRecipeProvider extends RecipeProvider {
         Item potatoes = io.github.sirschrolli.kingdomsatwar.registry.Cuisine.SALTED_POTATOES.get();
         shapeless(RecipeCategory.FOOD, potatoes).requires(Items.BAKED_POTATO).requires(Items.BAKED_POTATO).requires(salt).requires(Items.BOWL)
                 .unlockedBy(getHasName(salt), has(salt)).save(output, key("salted_potatoes"));
+    }
+
+    /**
+     * Der Rucksack: verstärktes Leder (Leder, Faden, Eisen), dann der Rucksack (verstärktes Leder, Mithril, Truhe); die
+     * Erweiterung braucht Seesilber aus dem Urmeer und Chaoseisen aus dem Abgrund, der große Rucksack entsteht am Schmiedetisch
+     * (der Inhalt bleibt erhalten).
+     */
+    private void backpacks() {
+        Item leather = io.github.sirschrolli.kingdomsatwar.registry.Backpacks.REINFORCED_LEATHER.get();
+        Item backpack = io.github.sirschrolli.kingdomsatwar.registry.Backpacks.BACKPACK.get();
+        Item upgrade = io.github.sirschrolli.kingdomsatwar.registry.Backpacks.BACKPACK_UPGRADE.get();
+        Item mithril = io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_INGOT.get();
+        Item seaSilver = io.github.sirschrolli.kingdomsatwar.registry.Minerals.SEA_SILVER_INGOT.get();
+        Item chaosIron = io.github.sirschrolli.kingdomsatwar.registry.Minerals.CHAOS_IRON_INGOT.get();
+        shaped(RecipeCategory.MISC, leather, 2)
+                .pattern("SLS")
+                .pattern("LIL")
+                .pattern("SLS")
+                .define('S', Items.STRING)
+                .define('L', Items.LEATHER)
+                .define('I', Items.IRON_INGOT)
+                .unlockedBy(getHasName(Items.LEATHER), has(Items.LEATHER))
+                .save(output, key("reinforced_leather"));
+        shaped(RecipeCategory.TOOLS, backpack)
+                .pattern("RMR")
+                .pattern("RCR")
+                .pattern("RMR")
+                .define('R', leather)
+                .define('M', mithril)
+                .define('C', Items.CHEST)
+                .unlockedBy(getHasName(leather), has(leather))
+                .save(output, key("backpack"));
+        shaped(RecipeCategory.MISC, upgrade)
+                .pattern("SXS")
+                .pattern("XRX")
+                .pattern("SXS")
+                .define('S', seaSilver)
+                .define('X', chaosIron)
+                .define('R', leather)
+                .unlockedBy(getHasName(chaosIron), has(chaosIron))
+                .save(output, key("backpack_upgrade"));
+        SmithingTransformRecipeBuilder.smithing(Ingredient.of(upgrade), Ingredient.of(backpack), Ingredient.of(leather), RecipeCategory.TOOLS,
+                        io.github.sirschrolli.kingdomsatwar.registry.Backpacks.LARGE_BACKPACK.get())
+                .unlocks(getHasName(upgrade), has(upgrade))
+                .save(output, key("large_backpack_smithing"));
     }
 
     private void storage(ItemLike item, ItemLike block) {

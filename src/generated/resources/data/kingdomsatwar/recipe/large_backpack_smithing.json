@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "kingdomsatwar:reinforced_leather",
+  "base": "kingdomsatwar:backpack",
+  "result": {
+    "id": "kingdomsatwar:large_backpack"
+  },
+  "template": "kingdomsatwar:backpack_upgrade"
+}
