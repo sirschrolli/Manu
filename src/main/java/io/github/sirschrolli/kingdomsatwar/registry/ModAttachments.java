@@ -113,6 +113,18 @@ public final class ModAttachments {
             () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL.fieldOf("godslayer"))
                     .sync((holder, to) -> true, net.minecraft.network.codec.ByteBufCodecs.BOOL).copyOnDeath().build());
 
+    /**
+     * Das Zubehör des Spielers (seit 2.0): Rucksack, Amulette, Ringe, Armreife, Gürtel. Alle, die ihn sehen, bekommen es
+     * zugeschickt (ohne den Inhalt des Rucksacks) – der Rucksack hängt sichtbar auf seinem Rücken. Bleibt nach dem Tod nur, wo
+     * auch das Inventar bleibt (sonst fällt es vorher zu Boden, siehe {@link io.github.sirschrolli.kingdomsatwar.accessory.WornAccessories}).
+     */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.accessory.Worn>> ACCESSORIES = ATTACHMENTS.register("accessories",
+            () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.accessory.Worn.EMPTY)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.accessory.Worn.CODEC.fieldOf("worn"), worn -> !worn.isEmpty())
+                    .sync((holder, to) -> true, io.github.sirschrolli.kingdomsatwar.accessory.Worn.STREAM_CODEC)
+                    .copyOnDeath()
+                    .build());
+
     /** Ansehen des Spielers (Punkte; bleibt nach dem Tod) – auch sein Spiel kennt es, für Rang und Rabatt in den Fenstern. */
     public static final Supplier<AttachmentType<Integer>> REPUTATION = ATTACHMENTS.register("reputation",
             () -> AttachmentType.builder(() -> 0).serialize(Codec.INT.fieldOf("points"))

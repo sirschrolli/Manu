@@ -263,6 +263,7 @@ public final class ModGameTests {
         WonderGameTests.init();    // seit 2.0: sechs neue Bauwerke je Dimension
         PotionGameTests.init();    // seit 2.0: eigene Tränke
         BackpackGameTests.init();  // seit 2.0: der Rucksack
+        AccessoryGameTests.init();  // seit 2.0: das Zubehör
         EndRealmGameTests.init();  // seit 2.0: die End-Biome
         OutlawGameTests.init();    // die übrigen eigenen Monster
         WaterGameTests.init();     // die eigenen Wassertiere
@@ -405,6 +406,7 @@ public final class ModGameTests {
         WonderGameTests.register(event, environment);
         PotionGameTests.register(event, environment);
         BackpackGameTests.register(event, environment);
+        AccessoryGameTests.register(event, environment);
         EndRealmGameTests.register(event, environment);
         OutlawGameTests.register(event, environment);
         WaterGameTests.register(event, environment);

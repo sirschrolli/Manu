@@ -50,6 +50,7 @@ public final class ModNetwork {
         toServer(registrar, DragonBreathPayload.TYPE, DragonBreathPayload.STREAM_CODEC, DragonBreathPayload::handle);
         toServer(registrar, RequestChroniclePayload.TYPE, RequestChroniclePayload.STREAM_CODEC, RequestChroniclePayload::handle);
         toServer(registrar, RequestFishBookPayload.TYPE, RequestFishBookPayload.STREAM_CODEC, RequestFishBookPayload::handle);
+        toServer(registrar, AccessoryPayload.TYPE, AccessoryPayload.STREAM_CODEC, AccessoryPayload::handle);
         toServer(registrar, FishingResultPayload.TYPE, FishingResultPayload.STREAM_CODEC, FishingResultPayload::handle);
         toServer(registrar, FishBagTakePayload.TYPE, FishBagTakePayload.STREAM_CODEC, FishBagTakePayload::handle);
         toServer(registrar, HealPayload.TYPE, HealPayload.STREAM_CODEC, HealPayload::handle);

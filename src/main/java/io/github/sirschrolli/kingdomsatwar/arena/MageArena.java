@@ -440,6 +440,7 @@ public final class MageArena {
         player.getInventory().clearContent();
         player.containerMenu.setCarried(ItemStack.EMPTY);
         player.inventoryMenu.getCraftSlots().clearContent();
+        io.github.sirschrolli.kingdomsatwar.accessory.WornAccessories.clear(player);  // auch das Zubehör (seit 2.0)
         player.sendSystemMessage(Component.translatable("message.kingdomsatwar.arena.lost_everything").withStyle(ChatFormatting.DARK_RED));
     }
 

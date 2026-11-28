@@ -333,6 +333,8 @@ final class Showcase {
                         BackpackShowcase.backpack(steps);
                     } else if (scene.equals("rucksack3d")) {
                         BackpackShowcase.models(steps);
+                    } else if (scene.equals("zubehoer")) {
+                        AccessoryShowcase.accessories(steps);
                     } else if (scene.equals("endbiomes")) {
                         EndBiomeShowcase.endBiomes(steps);
                     } else if (scene.equals("kaw_reise")) {

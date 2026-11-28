@@ -35,5 +35,9 @@ final class MineralModels {
         for (var item : java.util.List.of(Backpacks.REINFORCED_LEATHER.get(), Backpacks.BACKPACK_UPGRADE.get())) {
             ModModelProvider.flat(items, item);
         }
+        // das Zubehör (2.0): im Inventar flach, in der Hand plastisch
+        for (var item : io.github.sirschrolli.kingdomsatwar.registry.AccessoryItems.ITEMS.values()) {
+            ModModelProvider.flat(items, item.get());
+        }
     }
 }

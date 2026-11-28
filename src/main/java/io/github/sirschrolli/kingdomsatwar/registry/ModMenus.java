@@ -16,5 +16,10 @@ public final class ModMenus {
     public static final DeferredHolder<MenuType<?>, MenuType<MagicTableMenu>> MAGIC_TABLE =
             MENUS.register("magic_table", () -> IMenuTypeExtension.create(MagicTableMenu::new));
 
+    /** Zubehör: Rücken, Amulette, Ringe, Armreife, Gürtel (seit 2.0). */
+    public static final DeferredHolder<MenuType<?>, MenuType<io.github.sirschrolli.kingdomsatwar.accessory.AccessoryMenu>> ACCESSORIES =
+            MENUS.register("accessories", () -> IMenuTypeExtension.create((id, inventory, buf) ->
+                    new io.github.sirschrolli.kingdomsatwar.accessory.AccessoryMenu(id, inventory)));
+
     private ModMenus() {}
 }

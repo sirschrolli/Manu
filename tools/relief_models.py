@@ -99,6 +99,11 @@ GROUPS: dict[tuple[float, float], list[str]] = {
         "ember_fang", "werewolf_claw", "crab_claw", "shark_tooth", "bog_root", "dragon_horn", "tide_horn", "gemstone_crown",
         "shattered_crown", "rift_key", "angler_lure",
         "chronicle",
+        # das Zubehör (2.0): Ringe, Amulette, Armreife, Gürtel
+        "strength_ring", "life_ring", "swiftness_ring", "warding_ring", "miner_ring", "fortune_ring", "reach_ring", "vampire_ring",
+        "ember_amulet", "tide_amulet", "moon_amulet", "heart_amulet", "summit_amulet", "feather_amulet", "chaos_amulet",
+        "force_bracelet", "steadfast_bracelet", "bulwark_bracelet", "quick_bracelet", "magnet_bracelet", "thorn_bracelet",
+        "traveler_belt", "power_belt", "leaper_belt", "swimmer_belt", "vitality_belt",
     ],
 }
 for (_half, _slope), _names in GROUPS.items():

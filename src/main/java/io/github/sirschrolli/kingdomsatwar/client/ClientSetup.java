@@ -193,6 +193,8 @@ public final class ClientSetup {
                 player.addLayer(new io.github.sirschrolli.kingdomsatwar.client.armor.MonsterArmorLayer<>(player, parts));
                 player.addLayer(new io.github.sirschrolli.kingdomsatwar.client.armor.ArmorPartsLayer<>(player, armorParts));
                 player.addLayer(new io.github.sirschrolli.kingdomsatwar.client.creator.CreatorGearLayer<>(player, gear));
+                // der Rucksack auf dem Rücken (seit 2.0)
+                player.addLayer(new io.github.sirschrolli.kingdomsatwar.client.accessory.BackpackLayer(player));
             }
         }
         if (event.getRenderer(net.minecraft.world.entity.EntityTypes.ARMOR_STAND)

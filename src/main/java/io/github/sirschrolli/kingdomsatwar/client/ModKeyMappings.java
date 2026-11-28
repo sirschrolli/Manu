@@ -48,6 +48,13 @@ public final class ModKeyMappings {
     public static final KeyMapping ABILITY = new KeyMapping("key.kingdomsatwar.ability", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYBOARD, InputConstants.KEY_Z, HERO);
 
+    /** Das Zubehörfenster: Rücken, Amulette, Ringe, Armreife, Gürtel (seit 2.0, Standard: I). */
+    public static final KeyMapping ACCESSORIES = new KeyMapping("key.kingdomsatwar.accessories", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYBOARD, InputConstants.KEY_I, HERO);
+    /** Den Rucksack auf dem Rücken öffnen (seit 2.0, Standard: B). */
+    public static final KeyMapping BACKPACK = new KeyMapping("key.kingdomsatwar.backpack", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYBOARD, InputConstants.KEY_B, HERO);
+
     private ModKeyMappings() {}
 
     @SubscribeEvent
@@ -62,6 +69,8 @@ public final class ModKeyMappings {
         event.register(CHRONICLE);
         event.register(FISH_BOOK);
         event.register(ABILITY);
+        event.register(ACCESSORIES);
+        event.register(BACKPACK);
     }
 
     @SubscribeEvent
@@ -80,6 +89,18 @@ public final class ModKeyMappings {
         while (FISH_BOOK.consumeClick()) {
             if (minecraft.player != null && minecraft.gui.screen() == null) {
                 ClientPacketDistributor.sendToServer(io.github.sirschrolli.kingdomsatwar.network.RequestFishBookPayload.INSTANCE);
+            }
+        }
+        while (ACCESSORIES.consumeClick()) {
+            if (minecraft.player != null && minecraft.gui.screen() == null) {
+                ClientPacketDistributor.sendToServer(new io.github.sirschrolli.kingdomsatwar.network.AccessoryPayload(
+                        io.github.sirschrolli.kingdomsatwar.network.AccessoryPayload.OPEN));
+            }
+        }
+        while (BACKPACK.consumeClick()) {
+            if (minecraft.player != null && minecraft.gui.screen() == null) {
+                ClientPacketDistributor.sendToServer(new io.github.sirschrolli.kingdomsatwar.network.AccessoryPayload(
+                        io.github.sirschrolli.kingdomsatwar.network.AccessoryPayload.BACKPACK));
             }
         }
         while (DRAGON_BREATH.consumeClick()) {

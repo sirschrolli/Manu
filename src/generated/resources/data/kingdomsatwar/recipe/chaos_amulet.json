@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": "kingdomsatwar:chronit",
+    "K": "minecraft:iron_chain",
+    "S": "kingdomsatwar:chaos_iron_ingot"
+  },
+  "pattern": [
+    "K K",
+    " S ",
+    " G "
+  ],
+  "result": {
+    "id": "kingdomsatwar:chaos_amulet"
+  }
+}

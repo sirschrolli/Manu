@@ -73,6 +73,7 @@ import minerals_textures  # noqa: E402
 import potion_icons  # noqa: E402
 import backpack_textures  # noqa: E402
 import end_textures  # noqa: E402
+import accessory_textures  # noqa: E402
 import pixelart as pa  # noqa: E402
 import region_blocks  # noqa: E402
 import seal_textures  # noqa: E402
@@ -409,6 +410,7 @@ def build_all() -> dict[str, Image.Image]:
     potion_icons.build(put)
     backpack_textures.build(put)
     end_textures.build(put)
+    accessory_textures.build(put)
     crops.build(put)
     shadow_textures.build(put)
     shadow_gear_textures.build(put)

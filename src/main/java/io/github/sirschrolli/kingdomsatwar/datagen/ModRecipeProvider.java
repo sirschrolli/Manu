@@ -44,6 +44,7 @@ public class ModRecipeProvider extends RecipeProvider {
     protected void buildRecipes() {
         this.minerals();
         this.backpacks();
+        this.accessories();
         new ModBrewing(this.output).buildRecipes();   // seit 2.0: die eigenen Tränke
         buildingRecipes();
         decorRecipes();
@@ -2155,6 +2156,115 @@ public class ModRecipeProvider extends RecipeProvider {
                         io.github.sirschrolli.kingdomsatwar.registry.Backpacks.LARGE_BACKPACK.get())
                 .unlocks(getHasName(upgrade), has(upgrade))
                 .save(output, key("large_backpack_smithing"));
+    }
+
+    /**
+     * Das Zubehör (2.0): Ringe (drei Barren als Reif, oben der Stein), Amulette (zwei Ketten, eine Fassung, der Anhänger),
+     * Armreife (fünf Barren und ein Stein) und Gürtel (verstärktes Leder, eine Schnalle, das Zeichen) – mit Stoffen aus allen
+     * Welten: Feueropal und Glutwurmschuppen aus dem Nether, Phasit und Enderperlen aus dem End, Rosenquarz und Mondstein aus
+     * dem Feenreich, Dämmerquarz, Nachtstahl und Mondsilber aus der Schattenwelt, Himmelseisen aus der Leere, Chaoseisen und
+     * Chronit aus dem Abgrund, Aquamarin, Seesilber und Perlen aus dem Urmeer.
+     */
+    private void accessories() {
+        java.util.function.Function<io.github.sirschrolli.kingdomsatwar.accessory.Accessory, Item> of =
+                a -> io.github.sirschrolli.kingdomsatwar.registry.AccessoryItems.get(a);
+        Item mithril = io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_INGOT.get();
+        Item seaSilver = io.github.sirschrolli.kingdomsatwar.registry.Minerals.SEA_SILVER_INGOT.get();
+        Item chaosIron = io.github.sirschrolli.kingdomsatwar.registry.Minerals.CHAOS_IRON_INGOT.get();
+        Item roseQuartz = io.github.sirschrolli.kingdomsatwar.registry.Minerals.ROSE_QUARTZ.get();
+        Item nightsteel = io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.NIGHTSTEEL_INGOT.get();
+        Item moonsilver = io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.MOONSILVER_INGOT.get();
+        Item skyIron = io.github.sirschrolli.kingdomsatwar.registry.VoidGear.SKY_IRON_INGOT.get();
+        Item pearl = io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.PEARL.get();
+        Item leather = io.github.sirschrolli.kingdomsatwar.registry.Backpacks.REINFORCED_LEATHER.get();
+        // Ringe
+        ring(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.STRENGTH_RING),
+                io.github.sirschrolli.kingdomsatwar.registry.FlameGear.FIRE_OPAL.get(), Items.GOLD_INGOT);
+        ring(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.LIFE_RING), roseQuartz, Items.GOLD_INGOT);
+        ring(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.SWIFTNESS_RING),
+                io.github.sirschrolli.kingdomsatwar.registry.PhaseGear.PHASIT.get(), mithril);
+        ring(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.WARDING_RING), Items.DIAMOND, Items.IRON_INGOT);
+        ring(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.MINER_RING),
+                io.github.sirschrolli.kingdomsatwar.registry.EchoGear.ECHO_CRYSTAL.get(), Items.IRON_INGOT);
+        ring(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.FORTUNE_RING), Items.EMERALD, Items.GOLD_INGOT);
+        ring(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.REACH_RING), Items.ENDER_PEARL, skyIron);
+        ring(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.VAMPIRE_RING),
+                io.github.sirschrolli.kingdomsatwar.registry.ShadowGear.DUSK_QUARTZ.get(), nightsteel);
+        // Amulette
+        amulet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.EMBER_AMULET),
+                io.github.sirschrolli.kingdomsatwar.registry.MonsterGear.EMBER_SCALE.get(), Items.GOLD_INGOT);
+        amulet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.TIDE_AMULET),
+                io.github.sirschrolli.kingdomsatwar.registry.SeaGear.AQUAMARINE.get(), seaSilver);
+        amulet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.MOON_AMULET),
+                io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.MOONSTONE.get(), moonsilver);
+        amulet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.HEART_AMULET), Items.GLISTERING_MELON_SLICE, Items.GOLD_INGOT);
+        amulet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.SUMMIT_AMULET), Items.AMETHYST_SHARD, Items.GOLD_INGOT);
+        amulet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.FEATHER_AMULET), Items.FEATHER, Items.GOLD_INGOT);
+        amulet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.CHAOS_AMULET),
+                io.github.sirschrolli.kingdomsatwar.registry.AbyssGear.CHRONIT.get(), chaosIron);
+        // Armreife
+        bracelet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.FORCE_BRACELET), Items.COPPER_BLOCK.weathering().unaffected(), Items.IRON_INGOT, null);
+        bracelet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.STEADFAST_BRACELET), Items.OBSIDIAN, Items.IRON_INGOT, null);
+        bracelet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.BULWARK_BRACELET), Items.DIAMOND, mithril, null);
+        bracelet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.QUICK_BRACELET), pearl, seaSilver, null);
+        bracelet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.MAGNET_BRACELET), Items.LODESTONE, Items.IRON_INGOT, null);
+        bracelet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.THORN_BRACELET), Items.EMERALD, moonsilver, Items.CACTUS);
+        // Gürtel
+        belt(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.TRAVELER_BELT), Items.MAP, Items.IRON_INGOT, leather);
+        belt(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.POWER_BELT), Items.BLAZE_ROD, Items.GOLD_INGOT, leather);
+        belt(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.LEAPER_BELT), Items.SLIME_BALL, Items.GOLD_INGOT, leather);
+        belt(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.SWIMMER_BELT), pearl, seaSilver, leather);
+        belt(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.VITALITY_BELT), Items.GOLDEN_APPLE, Items.GOLD_INGOT, leather);
+    }
+
+    /** Ring: oben der Stein, darunter drei Barren als Reif. */
+    private void ring(Item ring, Item gem, Item band) {
+        shaped(RecipeCategory.TOOLS, ring)
+                .pattern(" G ")
+                .pattern("B B")
+                .pattern(" B ")
+                .define('G', gem)
+                .define('B', band)
+                .unlockedBy(getHasName(gem), has(gem))
+                .save(output, key(getItemName(ring)));
+    }
+
+    /** Amulett: zwei Ketten, die Fassung, darunter der Anhänger. */
+    private void amulet(Item amulet, Item pendant, Item setting) {
+        shaped(RecipeCategory.TOOLS, amulet)
+                .pattern("K K")
+                .pattern(" S ")
+                .pattern(" G ")
+                .define('K', Items.IRON_CHAIN)
+                .define('S', setting)
+                .define('G', pendant)
+                .unlockedBy(getHasName(pendant), has(pendant))
+                .save(output, key(getItemName(amulet)));
+    }
+
+    /** Armreif: fünf Barren im Bogen, oben der Stein (beim Dornenreif unten ein Kaktus). */
+    private void bracelet(Item bracelet, Item gem, Item band, @org.jspecify.annotations.Nullable Item extra) {
+        var recipe = shaped(RecipeCategory.TOOLS, bracelet)
+                .pattern("BGB")
+                .pattern(extra == null ? "B B" : "BXB")
+                .define('G', gem)
+                .define('B', band);
+        if (extra != null) {
+            recipe.define('X', extra);
+        }
+        recipe.unlockedBy(getHasName(gem), has(gem)).save(output, key(getItemName(bracelet)));
+    }
+
+    /** Gürtel: verstärktes Leder links und rechts der Schnalle, darunter das Zeichen. */
+    private void belt(Item belt, Item emblem, Item buckle, Item leather) {
+        shaped(RecipeCategory.TOOLS, belt)
+                .pattern("LBL")
+                .pattern(" G ")
+                .define('L', leather)
+                .define('B', buckle)
+                .define('G', emblem)
+                .unlockedBy(getHasName(leather), has(leather))
+                .save(output, key(getItemName(belt)));
     }
 
     private void storage(ItemLike item, ItemLike block) {

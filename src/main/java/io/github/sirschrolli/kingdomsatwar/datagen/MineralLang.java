@@ -52,6 +52,7 @@ final class MineralLang {
         text.add("lore.kingdomsatwar.backpack_upgrade.2", "makes the large backpack (54 slots, contents stay)",
                 "ergibt den großen Rucksack (54 Plätze, Inhalt bleibt)");
         text.add("item.kingdomsatwar.backpack.slots", "%1$s / %2$s slots used", "%1$s / %2$s Plätze belegt");
-        text.add("item.kingdomsatwar.backpack.hint", "Right-click: open", "Rechtsklick: öffnen");
+        text.add("item.kingdomsatwar.backpack.hint", "Right-click: open · Sneak + right-click: wear on your back",
+                "Rechtsklick: öffnen · Schleichen + Rechtsklick: auf den Rücken");
     }
 }

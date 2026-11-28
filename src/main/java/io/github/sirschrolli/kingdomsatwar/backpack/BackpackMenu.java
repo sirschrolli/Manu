@@ -8,20 +8,24 @@ import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Das Fenster des Rucksacks – auf dem Server; der Spieler sieht das gewöhnliche Truhenfenster (drei oder sechs Reihen). Der
  * Rucksack selbst bleibt, wo er ist (sein Platz ist gesperrt, und mit den Zifferntasten lässt er sich nicht wegtauschen), und
  * was nicht hinein darf (Rucksäcke, Shulkerkisten), nehmen die Plätze gar nicht erst an. Liegt der Rucksack nicht mehr in der
  * Hand, schließt sich das Fenster.
+ *
+ * <p>Seit 2.0 auch für den Rucksack auf dem Rücken ({@code hand} null, Taste B): Er liegt dann gar nicht im Inventar, und das
+ * Fenster schließt sich, sobald er nicht mehr auf dem Rücken hängt.
  */
 public class BackpackMenu extends ChestMenu {
     private final ItemStack stack;
-    private final InteractionHand hand;
+    private final @Nullable InteractionHand hand;
     private final int selected;
     private final int heldSlot;
 
-    public BackpackMenu(int id, Inventory inventory, ItemStack stack, InteractionHand hand, int selected, int rows) {
+    public BackpackMenu(int id, Inventory inventory, ItemStack stack, @Nullable InteractionHand hand, int selected, int rows) {
         super(rows == 6 ? MenuType.GENERIC_9x6 : MenuType.GENERIC_9x3, id, inventory, new BackpackContainer(stack, rows), rows);
         this.stack = stack;
         this.hand = hand;
@@ -60,7 +64,11 @@ public class BackpackMenu extends ChestMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return !this.stack.isEmpty() && player.getItemInHand(this.hand) == this.stack;
+        if (this.stack.isEmpty()) {
+            return false;
+        }
+        return this.hand == null ? io.github.sirschrolli.kingdomsatwar.accessory.WornAccessories.back(player) == this.stack
+                : player.getItemInHand(this.hand) == this.stack;
     }
 
     @Override
