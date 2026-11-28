@@ -37,7 +37,7 @@ final class BellTower {
         Wonders.add(new Wonders.Wonder(SiteKind.BELL_TOWER, "glockenstuhl", "Bell Tower", "Glockenstuhl", 3, Wonders.Ground.AIR, false,
                 BellTower::plan, BellTower::build, origin -> piece(origin, Rotation.NONE, 0x7B41L),
                 new double[][] {Wonders.view(-17, 15, 16, 0, 12, 0), Wonders.view(11, -9, -10, 0, -3, 0), Wonders.view(-7.5, 20.5, 8.5, 0, 19, 0),
-                        Wonders.view(6.5, 1.6, 0.5, 7.5, 0.6, -2.5), Wonders.view(17, 7, -13, 2, 9, 0)}));
+                        Wonders.view(6.5, 1.6, 0.5, 7.5, 0.6, -2.5), Wonders.view(10, 5, -8, 1, 8, 0)}));
     }
 
     static Optional<Structure.GenerationStub> plan(Structure.GenerationContext context, SiteTerrain terrain, long seed) {
