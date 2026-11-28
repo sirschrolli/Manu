@@ -52,6 +52,7 @@ public final class KingdomsAtWar {
         io.github.sirschrolli.kingdomsatwar.registry.AbyssGear.init();
         io.github.sirschrolli.kingdomsatwar.registry.Minerals.init();   // seit 2.0: Mithril, Steinsalz, Rosenquarz, Seesilber, Chaoseisen
         io.github.sirschrolli.kingdomsatwar.registry.Backpacks.init();  // seit 2.0: der Rucksack
+        io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.init();  // seit 2.0: Enderholz, Moos und Pflanzen der End-Biome
         io.github.sirschrolli.kingdomsatwar.registry.ClockTower.init();   // seit 1.1: der Uhrturm und der Stundenwächter
         io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.init();
         io.github.sirschrolli.kingdomsatwar.registry.SeaWoods.init();

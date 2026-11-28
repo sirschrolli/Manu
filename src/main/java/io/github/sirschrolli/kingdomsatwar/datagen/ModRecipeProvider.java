@@ -808,6 +808,28 @@ public class ModRecipeProvider extends RecipeProvider {
         fenceGateBuilder(FaeBlocks.GLIMMERWOOD_FENCE_GATE.get(), glimmerPlanks).unlockedBy(getHasName(planks), has(planks))
                 .save(output, key("glimmerwood_fence_gate"));
 
+        // Enderholz (2.0)
+        ItemLike enderPlanks = io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_PLANKS.base().get();
+        shapeless(RecipeCategory.BUILDING_BLOCKS, enderPlanks, 4)
+                .requires(ModTags.Items.ENDERWOOD_LOGS)
+                .unlockedBy("has_enderwood_log", has(ModTags.Items.ENDERWOOD_LOGS))
+                .save(output, key("enderwood_planks"));
+        wood(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_WOOD.get(), io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_LOG.get(), "enderwood_wood");
+        wood(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.STRIPPED_ENDERWOOD_WOOD.get(), io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.STRIPPED_ENDERWOOD_LOG.get(), "stripped_enderwood_wood");
+        Ingredient enderIngredient = Ingredient.of(enderPlanks);
+        doorBuilder(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_DOOR.get(), enderIngredient).unlockedBy(getHasName(enderPlanks), has(enderPlanks))
+                .save(output, key("enderwood_door"));
+        trapdoorBuilder(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_TRAPDOOR.get(), enderIngredient).unlockedBy(getHasName(enderPlanks), has(enderPlanks))
+                .save(output, key("enderwood_trapdoor"));
+        fenceBuilder(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_FENCE.get(), enderIngredient).unlockedBy(getHasName(enderPlanks), has(enderPlanks))
+                .save(output, key("enderwood_fence"));
+        fenceGateBuilder(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_FENCE_GATE.get(), enderIngredient).unlockedBy(getHasName(enderPlanks), has(enderPlanks))
+                .save(output, key("enderwood_fence_gate"));
+        shapeless(RecipeCategory.MISC, Items.DYE.pick(net.minecraft.world.item.DyeColor.LIGHT_BLUE))
+                .requires(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDER_BELL.get())
+                .unlockedBy(getHasName(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDER_BELL.get()), has(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDER_BELL.get()))
+                .save(output, key("light_blue_dye_from_ender_bell"));
+
         // die Meereshölzer (0.92): Bretter, Holz, Tür, Falltür, Zaun und Zauntor wie bei jedem Holz
         for (io.github.sirschrolli.kingdomsatwar.registry.SeaWoods.SeaWood sea : io.github.sirschrolli.kingdomsatwar.registry.SeaWoods.ALL) {
             ItemLike seaPlanks = sea.planks.base().get();

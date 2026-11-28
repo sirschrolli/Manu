@@ -264,6 +264,7 @@ public final class ModWorldgen {
         io.github.sirschrolli.kingdomsatwar.abyss.AbyssFeatures.bootstrapFeatures(context);
         io.github.sirschrolli.kingdomsatwar.fae.FaeFeatures.bootstrapFeatures(context);
         io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerFeatures.bootstrapFeatures(context);
+        io.github.sirschrolli.kingdomsatwar.end.EndRealms.bootstrapFeatures(context);
         io.github.sirschrolli.kingdomsatwar.worldgen.tree.ModTrees.bootstrapModFeatures(context);
         io.github.sirschrolli.kingdomsatwar.worldgen.overworld.OverworldFeatures.bootstrapFeatures(context);
         WildCrops.bootstrapFeatures(context);
@@ -336,6 +337,7 @@ public final class ModWorldgen {
         io.github.sirschrolli.kingdomsatwar.abyss.AbyssFeatures.bootstrapPlacedFeatures(context);
         io.github.sirschrolli.kingdomsatwar.fae.FaeFeatures.bootstrapPlacedFeatures(context);
         io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerFeatures.bootstrapPlacedFeatures(context);
+        io.github.sirschrolli.kingdomsatwar.end.EndRealms.bootstrapPlacedFeatures(context);
         io.github.sirschrolli.kingdomsatwar.worldgen.overworld.OverworldFeatures.bootstrapPlacedFeatures(context);
         WildCrops.bootstrapPlacedFeatures(context);
         io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageTrees.bootstrapPlacedFeatures(context);
@@ -440,7 +442,10 @@ public final class ModWorldgen {
                 HolderSet.direct(biomes.getOrThrow(net.minecraft.world.level.biome.Biomes.END_HIGHLANDS),
                         biomes.getOrThrow(net.minecraft.world.level.biome.Biomes.END_MIDLANDS),
                         biomes.getOrThrow(net.minecraft.world.level.biome.Biomes.END_BARRENS),
-                        biomes.getOrThrow(net.minecraft.world.level.biome.Biomes.SMALL_END_ISLANDS)),
+                        biomes.getOrThrow(net.minecraft.world.level.biome.Biomes.SMALL_END_ISLANDS),
+                        biomes.getOrThrow(io.github.sirschrolli.kingdomsatwar.end.EndRealms.ENDER_FOREST),
+                        biomes.getOrThrow(io.github.sirschrolli.kingdomsatwar.end.EndRealms.PEARL_GROVE),
+                        biomes.getOrThrow(io.github.sirschrolli.kingdomsatwar.end.EndRealms.CHORUS_THICKET)),
                 HolderSet.direct(placed.getOrThrow(ORE_PHASIT_PLACED)),
                 GenerationStep.Decoration.UNDERGROUND_ORES));
         context.register(ADD_ORE_ECHO_CRYSTAL, new BiomeModifiers.AddFeaturesBiomeModifier(

@@ -104,6 +104,38 @@
       "burn_odds": 5,
       "ignite_odds": 5
     },
+    "kingdomsatwar:enderwood_fence": {
+      "burn_odds": 20,
+      "ignite_odds": 5
+    },
+    "kingdomsatwar:enderwood_fence_gate": {
+      "burn_odds": 20,
+      "ignite_odds": 5
+    },
+    "kingdomsatwar:enderwood_leaves": {
+      "burn_odds": 60,
+      "ignite_odds": 30
+    },
+    "kingdomsatwar:enderwood_log": {
+      "burn_odds": 5,
+      "ignite_odds": 5
+    },
+    "kingdomsatwar:enderwood_plank_slab": {
+      "burn_odds": 20,
+      "ignite_odds": 5
+    },
+    "kingdomsatwar:enderwood_plank_stairs": {
+      "burn_odds": 20,
+      "ignite_odds": 5
+    },
+    "kingdomsatwar:enderwood_planks": {
+      "burn_odds": 20,
+      "ignite_odds": 5
+    },
+    "kingdomsatwar:enderwood_wood": {
+      "burn_odds": 5,
+      "ignite_odds": 5
+    },
     "kingdomsatwar:fae_mushroom_stem": {
       "burn_odds": 5,
       "ignite_odds": 5
@@ -265,6 +297,14 @@
       "ignite_odds": 5
     },
     "kingdomsatwar:stripped_coralwood_wood": {
+      "burn_odds": 5,
+      "ignite_odds": 5
+    },
+    "kingdomsatwar:stripped_enderwood_log": {
+      "burn_odds": 5,
+      "ignite_odds": 5
+    },
+    "kingdomsatwar:stripped_enderwood_wood": {
       "burn_odds": 5,
       "ignite_odds": 5
     },

@@ -91,7 +91,7 @@ public final class WildCrops {
             new Patch("ember_peppers", Cuisine.EMBER_PEPPERS, net.minecraft.world.level.block.NetherWartBlock.AGE, 2, 3, 3, 20, 4, Ground.NETHER,
                     List.of(Biomes.SOUL_SAND_VALLEY)),
             new Patch("float_berries", Cuisine.FLOAT_BERRY_BUSH, BUSH_AGE, 2, 3, 6, 14, 4, Ground.LAND,
-                    List.of(Biomes.END_HIGHLANDS, Biomes.END_MIDLANDS)),
+                    List.of(Biomes.END_HIGHLANDS, Biomes.END_MIDLANDS, io.github.sirschrolli.kingdomsatwar.end.EndRealms.PEARL_GROVE)),
             new Patch("shadow_tubers", Cuisine.SHADOW_TUBERS, net.minecraft.world.level.block.CropBlock.AGE, 5, 7, 5, 18, 4, Ground.LAND,
                     List.of(ShadowBiomes.SHADOW_FOREST, ShadowBiomes.GLIMMER_MEADOWS, ShadowBiomes.SOUL_MARSH)),
             new Patch("starfruit", Cuisine.STARFRUIT_BUSH, BUSH_AGE, 2, 3, 5, 12, 4, Ground.LAND,

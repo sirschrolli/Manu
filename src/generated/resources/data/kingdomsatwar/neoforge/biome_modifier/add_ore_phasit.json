@@ -4,7 +4,10 @@
     "minecraft:end_highlands",
     "minecraft:end_midlands",
     "minecraft:end_barrens",
-    "minecraft:small_end_islands"
+    "minecraft:small_end_islands",
+    "kingdomsatwar:ender_forest",
+    "kingdomsatwar:pearl_grove",
+    "kingdomsatwar:chorus_thicket"
   ],
   "features": "kingdomsatwar:ore_phasit",
   "step": "underground_ores"

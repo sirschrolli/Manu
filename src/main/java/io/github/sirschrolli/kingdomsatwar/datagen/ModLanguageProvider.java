@@ -906,6 +906,7 @@ public class ModLanguageProvider extends LanguageProvider {
         block(io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.POTTED_GLIMMERWOOD_SAPLING, "Potted Glimmerwood Sapling",
                 "Eingetopfter Glimmerholzsetzling");
         seaWoods();
+        endRealms();
         block(io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.FAE_MUSHROOM_STEM, "Giant Mushroom Stem", "Riesenpilzstiel");
         block(io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.ROSE_MUSHROOM_CAP, "Rose Mushroom Cap", "Rosenpilzhut");
         block(io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.AZURE_MUSHROOM_CAP, "Sky Mushroom Cap", "Himmelspilzhut");
@@ -2800,6 +2801,31 @@ public class ModLanguageProvider extends LanguageProvider {
         subtitle("block.creator_altar.awaken", "Altar awakens", "Altar erwacht");
         subtitle("block.creator_altar.hum", "Altar hums", "Altar summt");
         subtitle("item.creator_scepter.cast", "Spear casts", "Speer wirkt");
+    }
+
+    /** Die End-Biome (2.0): Biome, Enderholz, Moos und Pflanzen. */
+    private void endRealms() {
+        text("biome.kingdomsatwar.ender_forest", "Ender Forest", "Enderwald");
+        text("biome.kingdomsatwar.pearl_grove", "Pearl Grove", "Perlenhain");
+        text("biome.kingdomsatwar.chorus_thicket", "Chorus Thicket", "Chorusdickicht");
+        block(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_LOG, "Enderwood Log", "Enderholzstamm");
+        block(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_WOOD, "Enderwood", "Enderholz");
+        block(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.STRIPPED_ENDERWOOD_LOG, "Stripped Enderwood Log", "Entrindeter Enderholzstamm");
+        block(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.STRIPPED_ENDERWOOD_WOOD, "Stripped Enderwood", "Entrindetes Enderholz");
+        roof("enderwood_planks", "enderwood_plank", "Enderwood Planks", "Enderholzbretter", "Enderwood", "Enderholz");
+        block(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_DOOR, "Enderwood Door", "Enderholztür");
+        block(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_TRAPDOOR, "Enderwood Trapdoor", "Enderholzfalltür");
+        block(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_FENCE, "Enderwood Fence", "Enderholzzaun");
+        block(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_FENCE_GATE, "Enderwood Fence Gate", "Enderholzzauntor");
+        block(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_LEAVES, "Ender Leaves", "Enderlaub");
+        block(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_SAPLING, "Enderwood Sapling", "Enderholzsetzling");
+        block(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.POTTED_ENDERWOOD_SAPLING, "Potted Enderwood Sapling", "Eingetopfter Enderholzsetzling");
+        block(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDER_MOSS, "Ender Moss", "Endermoos");
+        block(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.CHORUS_MOSS, "Chorus Moss", "Chorusmoos");
+        block(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDER_FERN, "Ender Fern", "Enderfarn");
+        block(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDER_BELL, "Ender Bell", "Enderglocke");
+        block(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.POTTED_ENDER_FERN, "Potted Ender Fern", "Eingetopfter Enderfarn");
+        block(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.POTTED_ENDER_BELL, "Potted Ender Bell", "Eingetopfte Enderglocke");
     }
 
     /** Die Meereshölzer (0.92): Tangholz, Korallenholz, Perlholz, Tiefseeholz – je Stamm, Holz, Bretter, Laub, Setzling … */

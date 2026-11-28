@@ -436,6 +436,26 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         add(BlockItemTags.DIRT.block(), FaeBlocks.FAE_SOIL, FaeBlocks.FAE_GRASS);
         add(BlockItemTags.MOSS_BLOCKS.block(), FaeBlocks.FAE_MOSS);
         add(BlockTags.SUPPORTS_VEGETATION, FaeBlocks.FAE_SOIL, FaeBlocks.FAE_GRASS, FaeBlocks.FAE_MOSS);
+        // die End-Biome (2.0): Enderholz, Moos und Pflanzen
+        add(ModTags.Blocks.ENDERWOOD_LOGS, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_LOG, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_WOOD, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.STRIPPED_ENDERWOOD_LOG, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.STRIPPED_ENDERWOOD_WOOD);
+        tag(BlockItemTags.LOGS_THAT_BURN.block()).addTag(ModTags.Blocks.ENDERWOOD_LOGS);
+        tag(BlockTags.LOGS).addTag(ModTags.Blocks.ENDERWOOD_LOGS);
+        add(BlockItemTags.PLANKS.block(), io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_PLANKS.base());
+        add(BlockItemTags.WOODEN_STAIRS.block(), io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_PLANKS.stairs());
+        add(BlockItemTags.WOODEN_SLABS.block(), io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_PLANKS.slab());
+        add(BlockItemTags.WOODEN_DOORS.block(), io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_DOOR);
+        add(BlockItemTags.WOODEN_TRAPDOORS.block(), io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_TRAPDOOR);
+        add(BlockItemTags.WOODEN_FENCES.block(), io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_FENCE);
+        add(BlockItemTags.FENCE_GATES.block(), io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_FENCE_GATE);
+        add(BlockTags.LEAVES, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_LEAVES);
+        add(BlockItemTags.SAPLINGS.block(), io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_SAPLING);
+        add(BlockTags.FLOWER_POTS, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.POTTED_ENDERWOOD_SAPLING, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.POTTED_ENDER_FERN, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.POTTED_ENDER_BELL);
+        add(BlockTags.MINEABLE_WITH_AXE, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_LOG, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_WOOD, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.STRIPPED_ENDERWOOD_LOG, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.STRIPPED_ENDERWOOD_WOOD,
+                io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_DOOR, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_TRAPDOOR, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_FENCE, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_FENCE_GATE);
+        add(BlockTags.MINEABLE_WITH_HOE, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_LEAVES);
+        add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDER_MOSS, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.CHORUS_MOSS);
+        add(BlockTags.SWORD_EFFICIENT, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_LEAVES, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDER_FERN, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDER_BELL);
+        add(BlockItemTags.SMALL_FLOWERS.block(), io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDER_BELL);
         add(BlockTags.ANIMALS_SPAWNABLE_ON, FaeBlocks.FAE_GRASS, FaeBlocks.FAE_MOSS);
         add(BlockTags.RABBITS_SPAWNABLE_ON, FaeBlocks.FAE_GRASS, FaeBlocks.FAE_MOSS);
         add(BlockTags.FOXES_SPAWNABLE_ON, FaeBlocks.FAE_GRASS, FaeBlocks.FAE_MOSS);

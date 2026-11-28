@@ -498,6 +498,7 @@ public class ModModelProvider extends ModelProvider {
         WeaverModels.register(blocks, items);
         AbyssModels.register(blocks, items);
         MineralModels.register(blocks, items);
+        EndModels.register(blocks, items);
         SeaModels.register(blocks, items);
         FaeModels.register(blocks, items);
         ForgeModels.register(blocks, items);

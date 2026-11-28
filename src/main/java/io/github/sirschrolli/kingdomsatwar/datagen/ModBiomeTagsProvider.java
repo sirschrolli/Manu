@@ -131,10 +131,14 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
                 .add(Biomes.END_HIGHLANDS)
                 .add(Biomes.END_MIDLANDS)
                 .add(Biomes.END_BARRENS)
-                .add(Biomes.SMALL_END_ISLANDS);
+                .add(Biomes.SMALL_END_ISLANDS)
+                .add(io.github.sirschrolli.kingdomsatwar.end.EndRealms.ENDER_FOREST).add(io.github.sirschrolli.kingdomsatwar.end.EndRealms.PEARL_GROVE).add(io.github.sirschrolli.kingdomsatwar.end.EndRealms.CHORUS_THICKET);
         this.tag(ModTags.Biomes.HAS_CHORUS_MAWS)
                 .add(Biomes.END_HIGHLANDS)
-                .add(Biomes.END_MIDLANDS);
+                .add(Biomes.END_MIDLANDS)
+                .add(io.github.sirschrolli.kingdomsatwar.end.EndRealms.CHORUS_THICKET).add(io.github.sirschrolli.kingdomsatwar.end.EndRealms.PEARL_GROVE);
+        // die End-Biome (2.0) gehören zum Ende (Endstädte gibt es in dieser Mod nicht – an ihrer Stelle die Sternwarte)
+        this.tag(BiomeTags.IS_END).add(io.github.sirschrolli.kingdomsatwar.end.EndRealms.ENDER_FOREST).add(io.github.sirschrolli.kingdomsatwar.end.EndRealms.PEARL_GROVE).add(io.github.sirschrolli.kingdomsatwar.end.EndRealms.CHORUS_THICKET);
 
         // Drachennester (je eins pro Welt): jede Art in ihrem eigenen Gebiet – Eis im Eis-Biom, Wasser im tiefen Ozean
         var nests = ModTags.Biomes.HAS_DRAGON_NESTS;
@@ -346,11 +350,12 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.FLAME_SANCTUARY)).addTag(BiomeTags.IS_NETHER);
         // das Phasenheiligtum (1.5): über den großen äußeren Inseln (nicht über der Hauptinsel des Drachen)
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.PHASE_SANCTUARY)).add(net.minecraft.world.level.biome.Biomes.END_HIGHLANDS)
-                .add(net.minecraft.world.level.biome.Biomes.END_MIDLANDS);
+                .add(net.minecraft.world.level.biome.Biomes.END_MIDLANDS).add(io.github.sirschrolli.kingdomsatwar.end.EndRealms.PEARL_GROVE).add(io.github.sirschrolli.kingdomsatwar.end.EndRealms.CHORUS_THICKET);
         this.tag(BiomeTags.HAS_RUINED_PORTAL_NETHER).replace();
         // die Sternwarte auf den äußeren Inseln des Ends (statt der Endstadt)
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.STARWATCH))
-                .add(net.minecraft.world.level.biome.Biomes.END_HIGHLANDS).add(net.minecraft.world.level.biome.Biomes.END_MIDLANDS);
+                .add(net.minecraft.world.level.biome.Biomes.END_HIGHLANDS).add(net.minecraft.world.level.biome.Biomes.END_MIDLANDS)
+                .add(io.github.sirschrolli.kingdomsatwar.end.EndRealms.PEARL_GROVE).add(io.github.sirschrolli.kingdomsatwar.end.EndRealms.CHORUS_THICKET);
         // die Fehlerzone (Anni der Troll): auf festem, eher flachem Land – Wiesen, Wälder, Savannen, Schnee, Wüste und Tafelberge
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.ERROR_ZONE)).addTag(BiomeTags.IS_FOREST).addTag(BiomeTags.IS_TAIGA)
                 .addTag(BiomeTags.IS_SAVANNA).addTag(BiomeTags.IS_BADLANDS).add(net.minecraft.world.level.biome.Biomes.PLAINS)
@@ -406,14 +411,17 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.BROKEN_BRIDGE)).add(Biomes.NETHER_WASTES).add(Biomes.CRIMSON_FOREST)
                 .add(Biomes.WARPED_FOREST).add(Biomes.SOUL_SAND_VALLEY).add(Biomes.BASALT_DELTAS);
         // End: nur auf den äußeren Inseln (nie auf der Hauptinsel des Drachen); der Leerenangler auch an ihren kargen Rändern
-        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.AIRSHIP_WRECK)).add(Biomes.END_HIGHLANDS).add(Biomes.END_MIDLANDS);
-        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.CHORUS_GARDEN)).add(Biomes.END_HIGHLANDS);
-        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.PURPUR_WATCHTOWER)).add(Biomes.END_HIGHLANDS).add(Biomes.END_MIDLANDS);
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.AIRSHIP_WRECK)).add(Biomes.END_HIGHLANDS).add(Biomes.END_MIDLANDS)
+                .add(io.github.sirschrolli.kingdomsatwar.end.EndRealms.PEARL_GROVE).add(io.github.sirschrolli.kingdomsatwar.end.EndRealms.CHORUS_THICKET);
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.CHORUS_GARDEN)).add(Biomes.END_HIGHLANDS).add(io.github.sirschrolli.kingdomsatwar.end.EndRealms.CHORUS_THICKET);
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.PURPUR_WATCHTOWER)).add(Biomes.END_HIGHLANDS).add(Biomes.END_MIDLANDS)
+                .add(io.github.sirschrolli.kingdomsatwar.end.EndRealms.PEARL_GROVE).add(io.github.sirschrolli.kingdomsatwar.end.EndRealms.CHORUS_THICKET);
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.VOID_ANGLER)).add(Biomes.END_HIGHLANDS).add(Biomes.END_MIDLANDS)
-                .add(Biomes.END_BARRENS);
-        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.END_QUARRY)).add(Biomes.END_HIGHLANDS).add(Biomes.END_MIDLANDS);
+                .add(Biomes.END_BARRENS).add(io.github.sirschrolli.kingdomsatwar.end.EndRealms.PEARL_GROVE);
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.END_QUARRY)).add(Biomes.END_HIGHLANDS).add(Biomes.END_MIDLANDS)
+                .add(io.github.sirschrolli.kingdomsatwar.end.EndRealms.CHORUS_THICKET);
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.DRAGON_GRAVE)).add(Biomes.END_HIGHLANDS).add(Biomes.END_MIDLANDS)
-                .add(Biomes.END_BARRENS);
+                .add(Biomes.END_BARRENS).add(io.github.sirschrolli.kingdomsatwar.end.EndRealms.PEARL_GROVE).add(io.github.sirschrolli.kingdomsatwar.end.EndRealms.ENDER_FOREST);
         // Schattenwelt
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.ISLAND_MONASTERY))
                 .add(io.github.sirschrolli.kingdomsatwar.shadow.ShadowBiomes.ABYSSAL_SEA);

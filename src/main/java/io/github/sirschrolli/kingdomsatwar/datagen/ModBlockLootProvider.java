@@ -451,6 +451,25 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
                 NORMAL_LEAVES_SAPLING_CHANCES));
         dropPottedContents(FaeBlocks.POTTED_GLIMMERWOOD_SAPLING.get());
         add(FaeBlocks.GLIMMERWOOD_DOOR.get(), this::createDoorTable);
+        // die End-Biome (2.0): Enderholz, Moos (ohne Behutsamkeit nur der Endstein) und Pflanzen
+        for (DeferredBlock<? extends Block> block : java.util.List.of(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_LOG,
+                io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_WOOD, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.STRIPPED_ENDERWOOD_LOG,
+                io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.STRIPPED_ENDERWOOD_WOOD, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_TRAPDOOR,
+                io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_FENCE, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_FENCE_GATE,
+                io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_SAPLING, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDER_BELL)) {
+            dropSelf(block.get());
+        }
+        add(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_LEAVES.get(), block -> createLeavesDrops(block,
+                io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_SAPLING.get(), NORMAL_LEAVES_SAPLING_CHANCES));
+        add(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_DOOR.get(), this::createDoorTable);
+        dropPottedContents(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.POTTED_ENDERWOOD_SAPLING.get());
+        dropPottedContents(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.POTTED_ENDER_FERN.get());
+        dropPottedContents(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.POTTED_ENDER_BELL.get());
+        for (DeferredBlock<? extends Block> moss : java.util.List.of(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDER_MOSS,
+                io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.CHORUS_MOSS)) {
+            add(moss.get(), block -> createSingleItemTableWithSilkTouch(block, net.minecraft.world.level.block.Blocks.END_STONE));
+        }
+        add(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDER_FERN.get(), block -> this.createShearsOnlyDrop(block));
         add(FaeBlocks.FAE_SPROUTS.get(), block -> this.createShearsOnlyDrop(block));
         add(FaeBlocks.STARLACE.get(), block -> this.createSinglePropConditionTable(block, net.minecraft.world.level.block.DoublePlantBlock.HALF,
                 net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER));

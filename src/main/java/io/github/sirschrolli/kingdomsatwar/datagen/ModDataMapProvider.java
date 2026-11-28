@@ -49,6 +49,14 @@ public class ModDataMapProvider extends DataMapProvider {
             flammable.add(wood.key(), LIKE_PLANKS, false);
         }
         flammable.add(ShadowBlocks.SHADOW_LEAVES.key(), new Flammable(FireBlock.IGNITE_EASY, FireBlock.BURN_EASY), false);
+        // Enderholz (2.0)
+        for (var wood : io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.logs()) {
+            flammable.add(wood.key(), LIKE_LOGS, false);
+        }
+        for (var wood : java.util.List.of(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_FENCE, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_FENCE_GATE)) {
+            flammable.add(wood.key(), LIKE_PLANKS, false);
+        }
+        flammable.add(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_LEAVES.key(), new Flammable(FireBlock.IGNITE_EASY, FireBlock.BURN_EASY), false);
         // Feenreich: Glimmerholz, Laub, Pilze und Dornen
         for (var wood : java.util.List.of(io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.GLIMMERWOOD_LOG,
                 io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.GLIMMERWOOD_WOOD,

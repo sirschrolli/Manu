@@ -2,7 +2,8 @@
   "type": "neoforge:add_features",
   "biomes": [
     "minecraft:end_highlands",
-    "minecraft:end_midlands"
+    "minecraft:end_midlands",
+    "kingdomsatwar:pearl_grove"
   ],
   "features": "kingdomsatwar:wild_float_berries",
   "step": "vegetal_decoration"

@@ -21,6 +21,7 @@ public final class ModTags {
         public static final TagKey<Block> SHADOW_LOGS = mod("shadow_logs");
         /** Glimmerholz-Stämme (Feenreich). */
         public static final TagKey<Block> GLIMMERWOOD_LOGS = mod("glimmerwood_logs");
+        public static final TagKey<Block> ENDERWOOD_LOGS = mod("enderwood_logs");
         /** Bruchstein aus eigenem Gestein (für Steinwerkzeuge, Öfen und Braustände). */
         public static final TagKey<Block> COBBLED_STONES = mod("cobbled_stones");
         /** Gestein der Schattenwelt, in dem Erze entstehen können. */
@@ -325,6 +326,7 @@ public final class ModTags {
         public static final TagKey<Item> UNFIT_FOOD = mod("unfit_food");
         public static final TagKey<Item> SHADOW_LOGS = mod("shadow_logs");
         public static final TagKey<Item> GLIMMERWOOD_LOGS = mod("glimmerwood_logs");
+        public static final TagKey<Item> ENDERWOOD_LOGS = mod("enderwood_logs");
         /** Bruchstein aus eigenem Gestein (für Steinwerkzeuge, Öfen und Braustände). */
         public static final TagKey<Item> COBBLED_STONES = mod("cobbled_stones");
         public static final TagKey<Item> NIGHTSTEEL_TOOL_MATERIALS = mod("nightsteel_tool_materials");
