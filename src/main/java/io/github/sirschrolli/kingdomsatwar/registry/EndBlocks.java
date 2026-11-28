@@ -76,7 +76,7 @@ public final class EndBlocks {
     /** Enderlaub: Perlenteal, leuchtet schwach; ab und zu steigen Teilchen wie aus einem Enderportal auf. */
     public static final DeferredBlock<UntintedParticleLeavesBlock> ENDERWOOD_LEAVES = ModBlocks.blockWithItem("enderwood_leaves",
             p -> new UntintedParticleLeavesBlock(0.01f, ParticleTypes.REVERSE_PORTAL, AmbientLeavesBlockSoundPlayer.noAmbientSound(), p),
-            p -> p.mapColor(MapColor.COLOR_CYAN).strength(0.2f).randomTicks().sound(SoundType.AZALEA_LEAVES).noOcclusion().lightLevel(s -> 5)
+            p -> p.mapColor(MapColor.COLOR_CYAN).strength(0.2f).randomTicks().sound(SoundType.AZALEA_LEAVES).noOcclusion().lightLevel(s -> 7)
                     .isValidSpawn((state, level, pos, type) -> false).isSuffocating((state, level, pos) -> false)
                     .isViewBlocking((state, level, pos, box) -> false).ignitedByLava().pushReaction(PushReaction.POPPED)
                     .isRedstoneConductor((state, level, pos) -> false),

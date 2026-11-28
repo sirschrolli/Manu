@@ -33,9 +33,7 @@
   "features": [
     [],
     [],
-    [
-      "kingdomsatwar:end/chorus_moss"
-    ],
+    [],
     [],
     [
       "minecraft:end_gateway_return"
@@ -47,6 +45,9 @@
     [
       "kingdomsatwar:end/ender_ferns_sparse",
       "kingdomsatwar:end/dense_chorus"
+    ],
+    [
+      "kingdomsatwar:end/chorus_moss"
     ]
   ],
   "has_precipitation": false,

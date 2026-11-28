@@ -241,22 +241,23 @@ public final class EndRealms {
         return () -> new SimpleBlockFeature(BlockStateProvider.of(block.get()));
     }
 
-    private static final GenerationStep.Decoration LOCAL = GenerationStep.Decoration.LOCAL_MODIFICATIONS;
+    /** Das Moos zuletzt: Chorus wurzelt nur auf blankem Endstein, Farne und Glocken bekommen ihr Moos darunter. */
+    private static final GenerationStep.Decoration TOP = GenerationStep.Decoration.TOP_LAYER_MODIFICATION;
     private static final GenerationStep.Decoration VEGETATION = GenerationStep.Decoration.VEGETAL_DECORATION;
 
     // --- der Boden (einmal je Chunk) ---
-    static final Entry ENDER_MOSS = entry(LOCAL, "ender_moss", () -> new EndGroundCoverFeature(
+    static final Entry ENDER_MOSS = entry(TOP, "ender_moss", () -> new EndGroundCoverFeature(
             EndBlocks.ENDER_MOSS.get().defaultBlockState(), 0.88f), List.of(BiomeFilter.biome()));
-    static final Entry ENDER_MOSS_SPARSE = entry(LOCAL, "ender_moss_sparse", () -> new EndGroundCoverFeature(
+    static final Entry ENDER_MOSS_SPARSE = entry(TOP, "ender_moss_sparse", () -> new EndGroundCoverFeature(
             EndBlocks.ENDER_MOSS.get().defaultBlockState(), 0.68f), List.of(BiomeFilter.biome()));
-    static final Entry CHORUS_MOSS = entry(LOCAL, "chorus_moss", () -> new EndGroundCoverFeature(
+    static final Entry CHORUS_MOSS = entry(TOP, "chorus_moss", () -> new EndGroundCoverFeature(
             EndBlocks.CHORUS_MOSS.get().defaultBlockState(), 0.78f), List.of(BiomeFilter.biome()));
 
     // --- Bäume ---
     static final Entry FOREST_TREES = entry(VEGETATION, "ender_trees", () -> new EnderTreeFeature(EnderTreeFeature.Kind.LARGE),
-            ground(CountPlacement.of(5)));
-    static final Entry FOREST_YOUNG_TREES = entry(VEGETATION, "young_ender_trees", () -> new EnderTreeFeature(EnderTreeFeature.Kind.SMALL),
             ground(CountPlacement.of(3)));
+    static final Entry FOREST_YOUNG_TREES = entry(VEGETATION, "young_ender_trees", () -> new EnderTreeFeature(EnderTreeFeature.Kind.SMALL),
+            ground(CountPlacement.of(2)));
     static final Entry GROVE_TREES = entry(VEGETATION, "grove_ender_trees", () -> new EnderTreeFeature(EnderTreeFeature.Kind.LARGE),
             ground(RarityFilter.onAverageOnceEvery(3)));
     static final Entry GROVE_YOUNG_TREES = entry(VEGETATION, "grove_young_ender_trees", () -> new EnderTreeFeature(EnderTreeFeature.Kind.SMALL),
@@ -265,7 +266,7 @@ public final class EndRealms {
     // --- Pflanzen ---
     static final Entry FERNS = entry(VEGETATION, "ender_ferns", block(EndBlocks.ENDER_FERN), patch(CountPlacement.of(4), 28, 5));
     static final Entry FERNS_SPARSE = entry(VEGETATION, "ender_ferns_sparse", block(EndBlocks.ENDER_FERN), patch(CountPlacement.of(1), 16, 4));
-    static final Entry BELLS = entry(VEGETATION, "ender_bells", block(EndBlocks.ENDER_BELL), patch(CountPlacement.of(1), 14, 4));
+    static final Entry BELLS = entry(VEGETATION, "ender_bells", block(EndBlocks.ENDER_BELL), patch(CountPlacement.of(2), 16, 5));
     static final Entry BELLS_MEADOW = entry(VEGETATION, "ender_bells_meadow", block(EndBlocks.ENDER_BELL), patch(CountPlacement.of(3), 24, 6));
 
     /** Für die Setzlinge: die Baumformen als eigene Features. */

@@ -68,7 +68,10 @@ public record EnderTreeFeature(Kind kind) implements Feature {
         final Map<BlockPos, BlockState> leaves = new LinkedHashMap<>();
 
         void log(BlockPos pos, Direction.Axis axis) {
-            this.logs.put(pos.immutable(), EndBlocks.ENDERWOOD_LOG.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis));
+            // waagerechtes Holz (Wurzeln, Äste) rundum mit Rinde: keine hellen Schnittflächen
+            BlockState state = (axis == Direction.Axis.Y ? EndBlocks.ENDERWOOD_LOG : EndBlocks.ENDERWOOD_WOOD).get().defaultBlockState()
+                    .setValue(RotatedPillarBlock.AXIS, axis);
+            this.logs.put(pos.immutable(), state);
             this.leaves.remove(pos);
         }
 

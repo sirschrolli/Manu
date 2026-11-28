@@ -33,9 +33,7 @@
   "features": [
     [],
     [],
-    [
-      "kingdomsatwar:end/ender_moss"
-    ],
+    [],
     [],
     [
       "minecraft:end_gateway_return"
@@ -49,6 +47,9 @@
       "kingdomsatwar:end/young_ender_trees",
       "kingdomsatwar:end/ender_ferns",
       "kingdomsatwar:end/ender_bells"
+    ],
+    [
+      "kingdomsatwar:end/ender_moss"
     ]
   ],
   "has_precipitation": false,

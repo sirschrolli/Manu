@@ -33,9 +33,7 @@
   "features": [
     [],
     [],
-    [
-      "kingdomsatwar:end/ender_moss_sparse"
-    ],
+    [],
     [],
     [],
     [],
@@ -48,6 +46,9 @@
       "kingdomsatwar:end/ender_ferns_sparse",
       "kingdomsatwar:end/ender_bells_meadow",
       "minecraft:chorus_plant"
+    ],
+    [
+      "kingdomsatwar:end/ender_moss_sparse"
     ]
   ],
   "has_precipitation": false,

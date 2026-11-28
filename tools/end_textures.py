@@ -39,7 +39,7 @@ ENDER = swt.Wood("enderwood", 93100,
                  wood=vs.tones("#9a86b4", 6, spread=0.22, cool=270, warm=300, hue=8, sat=0.04),
                  stripped=vs.tones("#806c9c", 5, spread=0.22, cool=270, warm=300, hue=8, sat=0.04),
                  planks=vs.tones("#6c5a84", 7, spread=0.27, cool=275, warm=300, hue=10, sat=0.05),
-                 leaf=[hexc("#0b3e38"), hexc("#13604f"), hexc("#1f876f"), hexc("#3ab597"), hexc("#a6f5df")],
+                 leaf=[hexc("#0a3c44"), hexc("#0f6068"), hexc("#18898c"), hexc("#34bdb4"), hexc("#b2fbf2")],
                  accent=[hexc("#27c9a6"), hexc("#7cf7dc"), hexc("#e2fff7")],
                  metal=[hexc("#3e2452"), hexc("#9064b0"), hexc("#e0c4f2")],
                  specks=[hexc("#36dcbc"), hexc("#9af6e2")])

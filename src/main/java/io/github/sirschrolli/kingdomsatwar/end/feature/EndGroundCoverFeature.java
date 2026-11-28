@@ -14,7 +14,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 
 /**
- * Moos auf dem Endstein (2.0): einmal je Chunk über alle 16 x 16 Säulen – der oberste Endstein (mit Luft darüber) wird zu Moos,
+ * Moos auf dem Endstein (2.0): einmal je Chunk über alle 16 x 16 Säulen – der oberste Endstein (mit Luft oder einer Pflanze des Endes
+ * darüber; unter Chorus und Bäumen bleibt er) wird zu Moos,
  * in weichen Flecken nach einem Rauschen über die ganze Welt (so passen die Flecken über Chunkgrenzen hinweg zusammen).
  * {@code coverage} ist der Anteil, der bedeckt wird.
  */
@@ -42,7 +43,12 @@ public record EndGroundCoverFeature(BlockState moss, float coverage) implements 
                 int z = z0 + dz;
                 int y = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1;
                 at.set(x, y, z);
-                if (!level.getBlockState(at).is(Blocks.END_STONE) || !level.getBlockState(at.above()).isAir()) {
+                if (level.getBlockState(at).getBlock() instanceof io.github.sirschrolli.kingdomsatwar.block.end.EndPlantBlock) {
+                    at.move(net.minecraft.core.Direction.DOWN);  // unter einen Farn oder eine Glocke
+                }
+                BlockState above = level.getBlockState(at.above());
+                if (!level.getBlockState(at).is(Blocks.END_STONE)
+                        || !(above.isAir() || above.getBlock() instanceof io.github.sirschrolli.kingdomsatwar.block.end.EndPlantBlock)) {
                     continue;
                 }
                 if (noise(x, z) > threshold) {
