@@ -74,6 +74,8 @@ public final class Wonders {
         Shadow.register();
         // die Leere
         VoidRealm.register();
+        // der Abgrund
+        AbyssRealm.register();
     }
 
     private Wonders() {}

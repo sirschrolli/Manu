@@ -1,0 +1,34 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 20265585,
+    "separation": 9,
+    "spacing": 19
+  },
+  "structures": [
+    {
+      "structure": "kingdomsatwar:inverted_house",
+      "weight": 3
+    },
+    {
+      "structure": "kingdomsatwar:chain_keep",
+      "weight": 3
+    },
+    {
+      "structure": "kingdomsatwar:pilgrim_rest",
+      "weight": 3
+    },
+    {
+      "structure": "kingdomsatwar:bell_tower",
+      "weight": 3
+    },
+    {
+      "structure": "kingdomsatwar:torn_bridge",
+      "weight": 3
+    },
+    {
+      "structure": "kingdomsatwar:floating_garden",
+      "weight": 3
+    }
+  ]
+}

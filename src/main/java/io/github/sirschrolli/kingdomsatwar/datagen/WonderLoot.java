@@ -48,6 +48,7 @@ final class WonderLoot {
         loot.end();
         loot.shadow();
         loot.voidRealm();
+        loot.abyss();
     }
 
     private void accept(String name, LootTable.Builder table) {
@@ -437,5 +438,60 @@ final class WonderLoot {
                 .withPool(pool(3, 6, item(Items.COAL, 4, 2, 6), item(Items.STRING, 3, 1, 4), item(Items.WOOL.pick(DyeColor.WHITE), 3, 1, 3),
                         item(Items.WHEAT_SEEDS, 4, 2, 6), item(Items.POTATO, 3, 1, 4), item(Items.CARROT, 3, 1, 4), item(Items.BONE_MEAL, 3, 2, 5),
                         item(Items.BREAD, 3, 1, 3), item(Items.OAK_SAPLING, 2, 1, 2))));
+    }
+
+    private void abyss() {
+        // Verkehrtes Haus: die Truhe an der Decke und die Speisekammer
+        this.accept("inverted_house", coins(LootTable.lootTable().withPool(crystals(6, 6)), 2, 8, 0, 3, 0.1f)
+                .withPool(pool(3, 6, item(Items.BOOK, 3, 1, 2), item(Items.BREAD, 4, 1, 3), item(Items.APPLE, 4, 1, 3), item(Items.CANDLE, 3, 1, 3),
+                        item(Items.STRING, 3, 1, 4), item(Items.IRON_INGOT, 3, 1, 3), item(Items.CLOCK, 1, 1, 1), item(Items.COMPASS, 1, 1, 1),
+                        item(Items.MAP, 2, 1, 1), item(Items.SLIME_BALL, 2, 1, 3), item(Items.GOLDEN_CARROT, 1, 1, 2)))
+                .withPool(this.book(0.35f)));
+        this.accept("inverted_house_pantry", LootTable.lootTable()
+                .withPool(pool(3, 6, item(Items.BREAD, 5, 1, 4), item(Items.POTATO, 4, 1, 4), item(Items.CARROT, 4, 1, 4), item(Items.BEETROOT, 3, 1, 3),
+                        item(Items.WHEAT, 3, 1, 4), item(Items.SUGAR, 3, 1, 3), item(Items.EGG, 3, 1, 3), item(Items.CAKE, 1, 1, 1))));
+        // Kettenfeste: Rüstkammer, Zellen und der Hort des Kettenfürsten
+        this.accept("chain_keep", coins(LootTable.lootTable().withPool(crystals(8, 6)), 3, 10, 1, 4, 0.2f)
+                .withPool(pool(3, 6, item(Items.CHAINMAIL_HELMET, 2, 1, 1), item(Items.CHAINMAIL_CHESTPLATE, 2, 1, 1), item(Items.CHAINMAIL_LEGGINGS, 2, 1, 1),
+                        item(Items.CHAINMAIL_BOOTS, 2, 1, 1), item(Items.IRON_INGOT, 4, 1, 3), item(Items.ARROW, 5, 4, 12), item(Items.IRON_CHAIN, 4, 1, 4),
+                        item(Items.CROSSBOW, 1, 1, 1), item(Items.SHIELD, 2, 1, 1)))
+                .withPool(worn(Items.IRON_SWORD, 0.4f)));
+        this.accept("chain_keep_cell", LootTable.lootTable()
+                .withPool(pool(2, 5, item(Items.BONE, 6, 1, 4), item(Items.ROTTEN_FLESH, 5, 1, 3), item(Items.IRON_NUGGET, 4, 1, 5), item(Items.IRON_CHAIN, 3, 1, 2),
+                        item(Items.STRING, 3, 1, 3), item(Items.SKELETON_SKULL, 1, 1, 1))));
+        this.accept("chain_keep_hoard", coins(LootTable.lootTable().withPool(crystals(14, 12)), 6, 16, 3, 7, 0.45f)
+                .withPool(pool(3, 5, item(Items.GOLD_INGOT, 5, 2, 5), item(Items.DIAMOND, 2, 1, 2), item(Items.EMERALD, 3, 1, 3), item(Items.GOLDEN_APPLE, 1, 1, 1),
+                        item(Items.NETHERITE_SCRAP, 1, 1, 1), item(Items.IRON_BLOCK, 1, 1, 1), item(Items.IRON_CHAIN, 3, 2, 5)))
+                .withPool(this.book(0.6f)));
+        // Pilgerrast: die Truhe des Wirts und die Speisekammer
+        this.accept("pilgrim_rest", coins(LootTable.lootTable().withPool(crystals(5, 5)), 2, 8, 0, 3, 0.1f)
+                .withPool(pool(3, 6, item(Cuisine.PILGRIM_RATION.get(), 6, 1, 4), item(Items.BREAD, 4, 1, 3), item(Items.MAP, 2, 1, 1), item(Items.COMPASS, 2, 1, 1),
+                        item(Items.TORCH, 4, 2, 6), item(Items.CANDLE, 3, 1, 3), item(Items.LEAD, 1, 1, 1), item(Items.HONEY_BOTTLE, 2, 1, 2),
+                        item(Cuisine.HARDTACK.get(), 3, 1, 3)))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(potion(Potions.WATER, 3)).add(potion(Potions.HEALING, 1)).add(potion(Potions.SLOW_FALLING, 2)).add(EmptyLootItem.emptyItem().setWeight(3))));
+        this.accept("pilgrim_rest_pantry", LootTable.lootTable()
+                .withPool(pool(3, 6, item(Cuisine.PILGRIM_RATION.get(), 5, 1, 3), item(Items.BREAD, 5, 1, 4), item(Items.APPLE, 4, 1, 3), item(Items.BAKED_POTATO, 4, 1, 4),
+                        item(Items.COOKED_CHICKEN, 3, 1, 2), item(Cuisine.CHAOS_BEANS.get(), 2, 1, 3), item(Items.SWEET_BERRIES, 3, 2, 5))));
+        // Glockenstuhl: die Truhe des Glöckners
+        this.accept("bell_tower", coins(LootTable.lootTable().withPool(crystals(6, 6)), 3, 9, 1, 3, 0.15f)
+                .withPool(pool(3, 6, item(Items.BELL, 1, 1, 1), item(Items.CANDLE, 3, 1, 3), item(Items.STRING, 3, 2, 5), item(Items.IRON_INGOT, 3, 1, 3),
+                        item(Items.GOLD_NUGGET, 4, 2, 6), item(Items.AMETHYST_SHARD, 2, 1, 3), item(Items.NOTE_BLOCK, 1, 1, 1), item(Items.GOAT_HORN, 1, 1, 1),
+                        item(Cuisine.PILGRIM_RATION.get(), 2, 1, 2)))
+                .withPool(this.book(0.3f)));
+        // Zerrissene Brücke: die Wachstube im Torhaus und der Zoll
+        this.accept("torn_bridge", coins(LootTable.lootTable().withPool(crystals(8, 8)), 4, 12, 2, 5, 0.25f)
+                .withPool(pool(3, 6, item(Items.GOLD_NUGGET, 5, 2, 8), item(Items.IRON_INGOT, 4, 1, 3), item(Items.ARROW, 5, 4, 10), item(Items.CROSSBOW, 1, 1, 1),
+                        item(Items.STRING, 3, 1, 4), item(Items.LEATHER, 3, 1, 3), item(Items.EMERALD, 2, 1, 2), item(Cuisine.RUM.get(), 2, 1, 2)))
+                .withPool(this.book(0.35f)));
+        this.accept("torn_bridge_toll", LootTable.lootTable()
+                .withPool(pool(2, 5, item(ModItems.BRONZE_COIN.get(), 5, 1, 4), item(Items.GOLD_NUGGET, 5, 2, 6), item(Items.IRON_NUGGET, 4, 2, 6),
+                        item(Items.STRING, 3, 1, 3), item(Items.LEATHER, 3, 1, 2), item(Items.BREAD, 3, 1, 2))));
+        // Schwebegarten: die Truhe des Gärtners auf der kleinen Insel
+        this.accept("floating_garden", coins(LootTable.lootTable().withPool(crystals(6, 8)), 2, 7, 0, 2, 0.05f)
+                .withPool(pool(3, 6, item(Cuisine.CHAOS_BEANS.get(), 5, 2, 5), item(Cuisine.FLOAT_BERRIES.get(), 4, 2, 5), item(Cuisine.FAE_BERRIES.get(), 4, 2, 5),
+                        item(Cuisine.STARFRUIT.get(), 3, 1, 3), item(Items.HONEYCOMB, 3, 1, 3), item(Items.HONEY_BOTTLE, 3, 1, 2), item(Items.BONE_MEAL, 4, 2, 6),
+                        item(Items.CHERRY_SAPLING, 2, 1, 1), item(Items.PINK_PETALS, 2, 1, 4), item(Cuisine.CHAOS_BEAN_STEW.get(), 2, 1, 1)))
+                .withPool(worn(Items.SHEARS, 0.4f)));
     }
 }

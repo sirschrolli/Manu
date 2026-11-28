@@ -172,7 +172,19 @@ public enum SiteKind implements StringRepresentable {
     /** Sternbrunnen: ein Platz mit Säulenkranz und einem Brunnen in drei Schalen – ein Wunschbrunnen. */
     STAR_FOUNTAIN(World.VOID),
     /** Gestrandetes Lager: das Lager gestrandeter Abenteurer auf einem Weltenrest, mit zerbrochenem Portal und SOS. */
-    STRANDED_CAMP(World.VOID);
+    STRANDED_CAMP(World.VOID),
+    /** Verkehrtes Haus: ein Haus, das kopfüber unter einem treibenden Erdbrocken hängt. */
+    INVERTED_HOUSE(World.ABYSS),
+    /** Kettenfeste: eine Burg auf einem Felsen, der an vier Ketten von Ankerfelsen hängt; oben thront der Kettenfürst. */
+    CHAIN_KEEP(World.ABYSS),
+    /** Pilgerrast: eine Herberge für die, die den Abgrund durchqueren, mit Brunnen, Schrein und Wegweiser. */
+    PILGRIM_REST(World.ABYSS),
+    /** Glockenstuhl: ein hohes Gerüst mit drei Glocken übereinander und der Hütte des Glöckners. */
+    BELL_TOWER(World.ABYSS),
+    /** Zerrissene Brücke: eine Steinbrücke zwischen zwei Torhäusern, deren Abschnitte auseinandertreiben. */
+    TORN_BRIDGE(World.ABYSS),
+    /** Schwebegarten: Gärten auf treibenden Inseln, ein Teich, ein Kirschbaum, ein Hubkristall hinauf zur kleinen Insel. */
+    FLOATING_GARDEN(World.ABYSS);
 
     public static final Codec<SiteKind> CODEC = StringRepresentable.fromEnum(SiteKind::values);
 

@@ -435,6 +435,14 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.SKY_STAIRS)).add(io.github.sirschrolli.kingdomsatwar.voidrealm.VoidBiomes.WEIGHTLESS_RUINS).add(io.github.sirschrolli.kingdomsatwar.voidrealm.VoidBiomes.CRYSTAL_FOREST).add(io.github.sirschrolli.kingdomsatwar.voidrealm.VoidBiomes.SHARD_CLIFFS);
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.STAR_FOUNTAIN)).add(io.github.sirschrolli.kingdomsatwar.voidrealm.VoidBiomes.STARDUST_FIELDS).add(io.github.sirschrolli.kingdomsatwar.voidrealm.VoidBiomes.WEIGHTLESS_RUINS);
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.STRANDED_CAMP)).add(io.github.sirschrolli.kingdomsatwar.voidrealm.VoidBiomes.WORLD_REMNANTS);
+        // Abgrund
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.INVERTED_HOUSE)).add(io.github.sirschrolli.kingdomsatwar.abyss.AbyssBiomes.FRACTURED_LANDS);
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.CHAIN_KEEP)).add(io.github.sirschrolli.kingdomsatwar.abyss.AbyssBiomes.THE_SEAM).add(io.github.sirschrolli.kingdomsatwar.abyss.AbyssBiomes.EMBER_FALLS).add(io.github.sirschrolli.kingdomsatwar.abyss.AbyssBiomes.SHADOW_CHASM);
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.PILGRIM_REST)).add(io.github.sirschrolli.kingdomsatwar.abyss.AbyssBiomes.FRACTURED_LANDS).add(io.github.sirschrolli.kingdomsatwar.abyss.AbyssBiomes.SHADOW_CHASM).add(io.github.sirschrolli.kingdomsatwar.abyss.AbyssBiomes.STAR_WRECK);
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.BELL_TOWER)).add(io.github.sirschrolli.kingdomsatwar.abyss.AbyssBiomes.FRACTURED_LANDS).add(io.github.sirschrolli.kingdomsatwar.abyss.AbyssBiomes.SHADOW_CHASM).add(io.github.sirschrolli.kingdomsatwar.abyss.AbyssBiomes.THE_SEAM);
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.TORN_BRIDGE)).add(io.github.sirschrolli.kingdomsatwar.abyss.AbyssBiomes.FRACTURED_LANDS).add(io.github.sirschrolli.kingdomsatwar.abyss.AbyssBiomes.EMBER_FALLS).add(io.github.sirschrolli.kingdomsatwar.abyss.AbyssBiomes.STAR_WRECK).add(io.github.sirschrolli.kingdomsatwar.abyss.AbyssBiomes.SHADOW_CHASM)
+                .add(io.github.sirschrolli.kingdomsatwar.abyss.AbyssBiomes.THE_SEAM);
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.FLOATING_GARDEN)).add(io.github.sirschrolli.kingdomsatwar.abyss.AbyssBiomes.FRACTURED_LANDS).add(io.github.sirschrolli.kingdomsatwar.abyss.AbyssBiomes.STAR_WRECK).add(io.github.sirschrolli.kingdomsatwar.abyss.AbyssBiomes.SHADOW_CHASM);
     }
 
     private void overworldBiomes() {

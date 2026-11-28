@@ -153,6 +153,23 @@ final class WonderGameTests {
         MARKS.put(SiteKind.STRANDED_CAMP, List.of(new Mark(() -> Blocks.OBSIDIAN, 8), new Mark(() -> Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE), 30),
                 new Mark(() -> Blocks.CAMPFIRE, 1), new Mark(() -> Blocks.FARMLAND, 10)));
         DWELLERS.put(SiteKind.STRANDED_CAMP, List.of(new Dweller(() -> ModEntities.SKELETON.get(), 1), new Dweller(() -> ModEntities.DISTORTLING.get(), 1)));
+        // Abgrund
+        MARKS.put(SiteKind.INVERTED_HOUSE, List.of(new Mark(() -> Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.WHITE), 20), new Mark(() -> Blocks.BOOKSHELF, 4), new Mark(() -> Blocks.LADDER, 6),
+                new Mark(() -> Blocks.GRASS_BLOCK, 30)));
+        DWELLERS.put(SiteKind.INVERTED_HOUSE, List.of(new Dweller(() -> ModEntities.VEX.get(), 2)));
+        MARKS.put(SiteKind.CHAIN_KEEP, List.of(new Mark(() -> Blocks.IRON_CHAIN, 40), new Mark(() -> Blocks.IRON_BARS, 10), new Mark(() -> Blocks.ANVIL, 1),
+                new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.AbyssBlocks.CHISELED_CHAOS_STONE.get(), 2)));
+        DWELLERS.put(SiteKind.CHAIN_KEEP, List.of(new Dweller(() -> ModEntities.SKELETON.get(), 3)));
+        MARKS.put(SiteKind.PILGRIM_REST, List.of(new Mark(() -> Blocks.CAKE, 1), new Mark(() -> Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.WHITE), 20), new Mark(() -> Blocks.CAMPFIRE, 2),
+                new Mark(() -> Blocks.BED.pick(net.minecraft.world.item.DyeColor.BROWN), 4)));
+        DWELLERS.put(SiteKind.PILGRIM_REST, List.of(new Dweller(() -> ModEntities.UMBRER.get(), 1)));
+        MARKS.put(SiteKind.BELL_TOWER, List.of(new Mark(() -> Blocks.BELL, 5), new Mark(() -> Blocks.LADDER, 10), new Mark(() -> Blocks.STRIPPED_DARK_OAK_LOG, 30)));
+        DWELLERS.put(SiteKind.BELL_TOWER, List.of(new Dweller(() -> ModEntities.VEX.get(), 2)));
+        MARKS.put(SiteKind.TORN_BRIDGE, List.of(new Mark(() -> Blocks.SOUL_LANTERN, 5), new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.AbyssBlocks.CHAOS_STONE_BRICKS.base().get(), 100),
+                new Mark(() -> Blocks.CAVE_VINES, 4), new Mark(() -> Blocks.IRON_CHAIN, 10)));
+        DWELLERS.put(SiteKind.TORN_BRIDGE, List.of(new Dweller(() -> ModEntities.SKELETON.get(), 2), new Dweller(() -> ModEntities.PHANTOM.get(), 1)));
+        MARKS.put(SiteKind.FLOATING_GARDEN, List.of(new Mark(() -> Blocks.CHERRY_LEAVES, 20), new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.AbyssBlocks.LIFT_CRYSTAL.get(), 1),
+                new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.Cuisine.CHAOS_BEAN_BUSH.get(), 4), new Mark(() -> Blocks.WATER, 10)));
         for (Wonders.Wonder wonder : Wonders.all()) {
             TESTS.add(ModGameTests.TEST_FUNCTIONS.register("wonder_" + wonder.kind().id(), () -> helper -> test(helper, wonder)));
         }
