@@ -831,7 +831,7 @@ final class VillageShowcase {
         steps.add(Step.waitTicks(20));
     }
 
-    private static void locate(ServerLevel level, VillageStyle style, double[] c) {
+    static void locate(ServerLevel level, VillageStyle style, double[] c) {
         long started = System.currentTimeMillis();
         Holder<Structure> holder = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(ModStructures.village(style));
         var found = level.getChunkSource().getGenerator().findNearestMapStructure(level, HolderSet.direct(holder), new BlockPos(0, 80, 0), 300,

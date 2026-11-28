@@ -393,8 +393,8 @@ def trade_gui() -> Image.Image:
 
 
 def quest_gui() -> Image.Image:
-    """Die Auftragstafel des Gildenherolds (340 × 232): Pergament mit Band oben, Holzrahmen, Goldecken."""
-    w, h = 340, 232
+    """Die Auftragstafel des Gildenherolds (380 × 232): Pergament mit Band oben, Holzrahmen, Goldecken."""
+    w, h = 380, 232
     img = Image.new("RGBA", (w, h), CLEAR)
     t = 7
     parchment(img, t, t, w - 2 * t, h - 2 * t, seed=1361)

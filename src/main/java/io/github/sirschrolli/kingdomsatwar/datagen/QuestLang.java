@@ -20,36 +20,36 @@ final class QuestLang {
     private static void titles(EconomyLang.Text t) {
         // Stufe 1
         title(t, "harvest", "Harvest for the Mill", "Ernte für die Mühle");
-        title(t, "timber", "Timber for the Palisade", "Holz für die Palisade");
-        title(t, "coal", "Coal for the Forge", "Kohle für die Schmiede");
-        title(t, "bread", "Bread for the Garrison", "Brot für die Garnison");
-        title(t, "wool", "Wool for the Weavers", "Wolle für die Weber");
-        title(t, "leather", "Leather for the Saddler", "Leder für den Sattler");
-        title(t, "iron", "Iron for the Armoury", "Eisen für die Rüstkammer");
-        title(t, "salt", "Salt for the Larder", "Salz für die Vorratskammer");
+        title(t, "timber", "Palisade Timber", "Palisadenholz");
+        title(t, "coal", "Coal for the Forge", "Kohle für die Esse");
+        title(t, "bread", "Garrison Bread", "Brot für die Wache");
+        title(t, "wool", "Weaver's Wool", "Wolle für die Weber");
+        title(t, "leather", "Saddler's Leather", "Sattlerleder");
+        title(t, "iron", "Armoury Iron", "Eisen für Waffen");
+        title(t, "salt", "Salt for the Larder", "Salz für den Winter");
         title(t, "night_watch", "Night Watch", "Nachtwache");
         title(t, "rest_for_the_dead", "Rest for the Dead", "Ruhe für die Toten");
         // Stufe 2
-        title(t, "treasury", "Gold for the Treasury", "Gold für die Schatzkammer");
+        title(t, "treasury", "The Royal Treasury", "Der Kronschatz");
         title(t, "crown_jewels", "Crown Jewels", "Kronjuwelen");
         title(t, "master_smith", "The Master Smith", "Der Meisterschmied");
-        title(t, "quartz", "Quartz for the Glaziers", "Quarz für die Glaser");
-        title(t, "alchemist", "The Alchemist's Order", "Bestellung des Alchemisten");
-        title(t, "observatory", "Pearls for the Observatory", "Perlen für die Sternwarte");
-        title(t, "enderwood", "Wood from the Edge of the World", "Holz vom Rand der Welt");
-        title(t, "rose_quartz", "Rose Quartz for the Court", "Rosenquarz für den Hof");
+        title(t, "quartz", "Glazier's Quartz", "Quarz für Glaser");
+        title(t, "alchemist", "Alchemist's Order", "Alchemistenbedarf");
+        title(t, "observatory", "The Observatory", "Für die Sternwarte");
+        title(t, "enderwood", "Enderwood", "Enderholz");
+        title(t, "rose_quartz", "Rose Quartz", "Rosenquarz");
         title(t, "trial_by_fire", "Trial by Fire", "Feuerprobe");
         title(t, "shadow_hunt", "Shadow Hunt", "Schattenjagd");
         title(t, "fae_thorns", "Thorns of the Fae", "Dornen im Feenreich");
         title(t, "beyond_the_end", "Beyond the End", "Jenseits des Endes");
         // Stufe 3
-        title(t, "sea_silver", "Sea Silver for the Fleet", "Seesilber für die Flotte");
-        title(t, "aquamarine", "Aquamarines for the Queen", "Aquamarine für die Königin");
+        title(t, "sea_silver", "Sea Silver", "Seesilber");
+        title(t, "aquamarine", "For the Queen", "Für die Königin");
         title(t, "dusk_quartz", "Dusk Quartz", "Dämmerquarz");
         title(t, "sky_iron", "Iron from the Sky", "Eisen vom Himmel");
         title(t, "chaos_iron", "Chaos Iron", "Chaoseisen");
-        title(t, "clockmaker", "The Clockmaker's Wish", "Der Wunsch des Uhrmachers");
-        title(t, "phasit", "Phasit for the Mages", "Phasit für die Magier");
+        title(t, "clockmaker", "For the Clockmaker", "Für den Uhrmacher");
+        title(t, "phasit", "For the Mages", "Für die Magier");
         title(t, "moonstone", "Moonstones", "Mondsteine");
         title(t, "void_wardens", "Wardens of the Void", "Wächter der Leere");
         title(t, "into_chaos", "Into Chaos", "Hinab ins Chaos");
@@ -85,7 +85,7 @@ final class QuestLang {
         String p = "gui.kingdomsatwar.quests.";
         t.add(p + "title", "Quest Board", "Auftragstafel");
         t.add(p + "done", "Completed: %s", "Erfüllt: %s");
-        t.add(p + "offers", "Today's Offers", "Angebote des Tages");
+        t.add(p + "offers", "Offers", "Angebote");
         t.add(p + "fresh", "new in %s", "neue in %s");
         t.add(p + "active", "Your Quests (%s/%s)", "Deine Aufträge (%s/%s)");
         t.add(p + "no_offers", "No more offers today – come back tomorrow.", "Heute gibt es keine Angebote mehr – komm morgen wieder.");
