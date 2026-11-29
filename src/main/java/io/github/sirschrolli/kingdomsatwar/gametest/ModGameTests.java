@@ -263,6 +263,7 @@ public final class ModGameTests {
         CuisineGameTests.init();   // seit 2.0: die Küche der Welten
         BreweryGameTests.init();   // seit 2.2: die Brauerei
         PantryGameTests.init();    // seit 2.2: Räucherei und Vorrat
+        SmithingGameTests.init();  // seit 2.2: Schmieden im Takt
         WonderGameTests.init();    // seit 2.0: sechs neue Bauwerke je Dimension
         PotionGameTests.init();    // seit 2.0: eigene Tränke
         BackpackGameTests.init();  // seit 2.0: der Rucksack
@@ -415,6 +416,7 @@ public final class ModGameTests {
         CuisineGameTests.register(event, environment);
         BreweryGameTests.register(event, environment);
         PantryGameTests.register(event, environment);
+        SmithingGameTests.register(event, environment);
         WonderGameTests.register(event, environment);
         PotionGameTests.register(event, environment);
         BackpackGameTests.register(event, environment);

@@ -11,7 +11,6 @@ import io.github.sirschrolli.kingdomsatwar.loot.ModLootTables;
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 import io.github.sirschrolli.kingdomsatwar.worldgen.umbrer.VillageBuilder;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.block.AnvilBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CandleBlock;
@@ -75,7 +74,9 @@ final class VillageWorkshops {
         a.chimney(1, 2, 4, top);
         b.set(0, 1, 1, furnace(Blocks.BLAST_FURNACE, Direction.EAST));
         // Amboss, Schmiedetisch, Schleifstein, Wasserbottich
-        b.set(3, 1, 1, Blocks.ANVIL.defaultBlockState().setValue(AnvilBlock.FACING, Direction.EAST));
+        // der Schmiedeamboss (seit 2.2): hier schmiedet man im Takt
+        b.set(3, 1, 1, io.github.sirschrolli.kingdomsatwar.registry.Smithing.SMITHING_ANVIL.get().defaultBlockState()
+                .setValue(io.github.sirschrolli.kingdomsatwar.smithing.SmithingAnvilBlock.FACING, Direction.EAST));
         b.set(4, 1, 2, Blocks.SMITHING_TABLE.defaultBlockState());
         b.set(5, 1, 2, Blocks.GRINDSTONE.defaultBlockState().setValue(GrindstoneBlock.FACE, AttachFace.FLOOR)
                 .setValue(GrindstoneBlock.FACING, Direction.EAST));

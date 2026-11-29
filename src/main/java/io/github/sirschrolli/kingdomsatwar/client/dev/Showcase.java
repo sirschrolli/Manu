@@ -184,6 +184,7 @@ final class Showcase {
                 case "fledermaus" -> VampireShowcase.batForm(steps);
                 case "brauerei" -> BreweryShowcase.brewery(steps);
                 case "raeucherei" -> PantryShowcase.pantry(steps);
+                case "schmiede" -> SmithingShowcase.smithy(steps);
                 case "rucksackb" -> BackpackShowcase.worn(steps);
                 case "pat" -> HeroShowcase.pat(steps);
                 case "reiter" -> HeroShowcase.tabs(steps);

@@ -491,7 +491,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         add(BlockTags.MINEABLE_WITH_AXE, ModBlocks.MERCENARY_BOARD);
         // die Brauerei (2.2)
         add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.Brewery.BREW_KETTLE,
-                io.github.sirschrolli.kingdomsatwar.registry.Brewery.STILL);
+                io.github.sirschrolli.kingdomsatwar.registry.Brewery.STILL, io.github.sirschrolli.kingdomsatwar.registry.Smithing.SMITHING_ANVIL);
         add(BlockTags.MINEABLE_WITH_AXE, io.github.sirschrolli.kingdomsatwar.registry.Brewery.FERMENTING_BARREL,
                 io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKEHOUSE);
         ModBlocks.BATTLEMENTS.keySet().forEach(battlement -> add(BlockTags.MINEABLE_WITH_PICKAXE, battlement));

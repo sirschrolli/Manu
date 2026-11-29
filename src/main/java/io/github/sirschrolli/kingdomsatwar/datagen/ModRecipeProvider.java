@@ -2037,6 +2037,11 @@ public class ModRecipeProvider extends RecipeProvider {
 
         // Räucherei und Vorrat (2.2): die Räucherkammer, Einmachgläser und Eingemachtes
         pantry(garlic);
+        // der Schmiedeamboss (2.2): ein Amboss auf einem Klotz
+        shapeless(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Smithing.SMITHING_ANVIL.get())
+                .requires(Items.ANVIL).requires(ItemTags.LOGS)
+                .unlockedBy("has_anvil", has(Items.ANVIL))
+                .save(output, key("smithing_anvil"));
 
         // Festmahl: Braten, Geflügel und Wildbret mit Beilagen auf einem Holzbrett
         shapeless(RecipeCategory.FOOD, ModBlocks.FEAST.get())

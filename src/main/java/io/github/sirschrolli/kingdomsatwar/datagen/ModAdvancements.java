@@ -298,6 +298,16 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("kingdoms/distiller", "kingdoms/brewing", () -> io.github.sirschrolli.kingdomsatwar.registry.Brewery.STILL.get())
                 .when("distiller", p -> granted())
                 .text("Spirit from the Still", "Geist aus der Blase", "Distil a spirit in a still", "Brenne einen Brand in der Brennblase");
+        // das Schmieden (2.2)
+        node("kingdoms/forge", "kingdoms/root", () -> io.github.sirschrolli.kingdomsatwar.registry.Smithing.SMITHING_ANVIL.get())
+                .when("forge", p -> granted())
+                .text("Strike While the Iron Is Hot", "Schmiede das Eisen", "Forge a weapon, tool or armour at a smithing anvil",
+                        "Schmiede eine Waffe, ein Werkzeug oder eine Rüstung am Schmiedeamboss");
+        node("kingdoms/masterwork", "kingdoms/forge", vanilla(Items.IRON_SWORD)).goal().when("masterwork", p -> granted())
+                .text("Masterwork", "Meisterstück", "Forge something of masterwork quality", "Schmiede etwas Meisterhaftes");
+        node("kingdoms/legendary_forge", "kingdoms/masterwork", vanilla(Items.NETHERITE_SWORD)).challenge().when("legendary", p -> granted())
+                .text("Legend of the Forge", "Legende der Esse", "Forge something legendary – five perfect strikes",
+                        "Schmiede etwas Legendäres – fünf meisterhafte Schläge");
         // Räucherei und Vorrat (2.2)
         node("kingdoms/smokehouse", "kingdoms/root", () -> io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKEHOUSE.get()).any()
                 .when("meat", p -> p.has(io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKED_MEAT.get()))
