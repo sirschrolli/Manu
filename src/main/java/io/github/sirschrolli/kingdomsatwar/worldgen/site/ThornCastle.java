@@ -32,8 +32,10 @@ final class ThornCastle {
     static final int EAVES = 15;
     /** Der Palast: x -8 … 8, z -12 … -3 (die Nordmauer ist seine Rückwand). */
     static final int PX = 8, PZ0 = -12, PZ1 = -3;
-    /** Hier wacht die Dornenkönigin: auf dem Podest vor ihrem Thron aus Dornen, den Blick zur Tür. */
+    /** Der Thron aus Dornen (auf dem Podest). */
     static final BlockPos THRONE = new BlockPos(0, FLOORS[2] + 1, -10);
+    /** Hier wacht die Dornenkönigin: auf dem Teppich vor dem Podest ihres Throns, den Blick zur Tür. */
+    static final BlockPos QUEEN = new BlockPos(0, FLOORS[2] + 1, -8);
     static final BlockPos CHEST = new BlockPos(-6, FLOORS[1] + 1, -10);
     static final double PAD = 16.5;
 
@@ -82,8 +84,7 @@ final class ThornCastle {
             Kit.mob(this.b, ModEntities.THORN_WIGHT.get(), -6, 0, 4, Direction.EAST);
             Kit.mob(this.b, ModEntities.THORN_WIGHT.get(), 6, 0, 0, Direction.WEST);
             Kit.mob(this.b, ModEntities.THORN_WIGHT.get(), 2, FLOORS[1] + 1, -6, Direction.SOUTH);
-            // die Königin steht auf dem Podest (eine untere Stufe)
-            DeepLair.boss(this.b, ModEntities.THORN_QUEEN.get(), THRONE.getX(), THRONE.getY(), THRONE.getZ(), 0.5, Direction.SOUTH);
+            DeepLair.boss(this.b, ModEntities.THORN_QUEEN.get(), QUEEN.getX(), QUEEN.getY(), QUEEN.getZ(), 0.0, Direction.SOUTH);
         }
 
         private BlockState bricks(int x, int y, int z) {

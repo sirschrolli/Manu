@@ -107,6 +107,29 @@ final class RealmLordGameTests {
         }
     }
 
+    /** Ein Hüter daheim: sein Wunder und wo (in eigenen Koordinaten des Wunders) ihn ein Ritter stellt. */
+    private record Home(String name, io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind kind,
+            Supplier<? extends EntityType<? extends Mob>> type, int x, int y, int z) {}
+
+    private static final List<Home> HOMES = List.of(
+            new Home("gorrak", io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.EMBER_DUNGEON, ModEntities.GORRAK, 4, -6, 12),
+            new Home("garden", io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.CHORUS_GARDEN, ModEntities.CHORUS_WARDEN, 0, 0, 9),
+            new Home("archivist", io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.SHADOW_LIBRARY, ModEntities.SHADOW_ARCHIVIST, 0, 0, 7),
+            new Home("keeper", io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.VOID_BEACON, ModEntities.VOID_KEEPER, 1, 0, 12),
+            new Home("chainlord", io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.CHAIN_KEEP, ModEntities.CHAIN_LORD, 2, 11, 2),
+            new Home("captain", io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.GALLEON, ModEntities.GHOST_CAPTAIN, 0, 7, -7),
+            new Home("queen", io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.THORN_CASTLE, ModEntities.THORN_QUEEN, 0, 11, -5));
+
+    private static final List<DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>>> HOME_TESTS = new ArrayList<>();
+
+    static {
+        for (int i = 0; i < HOMES.size(); i++) {
+            Home home = HOMES.get(i);
+            int index = i;
+            HOME_TESTS.add(ModGameTests.TEST_FUNCTIONS.register("realmlord_home_" + home.name(), () -> helper -> home(helper, home, index)));
+        }
+    }
+
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RULES =
             ModGameTests.TEST_FUNCTIONS.register("realmlord_rules", () -> RealmLordGameTests::rules);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOOT =
@@ -122,6 +145,10 @@ final class RealmLordGameTests {
         for (var test : all) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, TOWN, 300, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
+        }
+        for (var test : HOME_TESTS) {
+            event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
+                    new TestData<>(environment, Level.OVERWORLD, TOWN, 700, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
     }
 
@@ -186,6 +213,101 @@ final class RealmLordGameTests {
             ModGameTests.await(helper, () -> c.minions() ? core.minionCount(level) >= 1 : hurt(knight) > 0.0f, 220,
                     () -> c.name() + ": nichts geschehen (Schaden " + hurt(knight) + ", Diener " + core.minionCount(level) + ")", helper::succeed);
         });
+    }
+
+    /**
+     * Ein Hüter daheim: Sein Wunder wird gebaut; er steht frei (in keinem Block), schläft und ist zu Hause. Stört ihn ein
+     * Ritter, erwacht er, kommt durch sein Lager zu ihm (bis auf Armeslänge oder mit einem Sprung) und trifft ihn.
+     */
+    private static void home(GameTestHelper helper, Home home, int index) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = new BlockPos(56000 + index * 160, 140, 56000);
+        var wonder = io.github.sirschrolli.kingdomsatwar.worldgen.site.Wonders.all().stream().filter(w -> w.kind() == home.kind()).findFirst().orElseThrow();
+        var piece = io.github.sirschrolli.kingdomsatwar.worldgen.site.WonderGround.build(level, wonder, origin);
+        net.minecraft.world.phys.AABB area = net.minecraft.world.phys.AABB.of(piece.getBoundingBox()).inflate(3.0);
+        // das Wunder liegt fern vom Test: seine Abschnitte festhalten, damit dort etwas geschieht
+        var bounds = piece.getBoundingBox();
+        List<long[]> forced = new ArrayList<>();
+        for (int cx = (bounds.minX() - 16) >> 4; cx <= (bounds.maxX() + 16) >> 4; cx++) {
+            for (int cz = (bounds.minZ() - 16) >> 4; cz <= (bounds.maxZ() + 16) >> 4; cz++) {
+                level.setChunkForced(cx, cz, true);
+                forced.add(new long[] {cx, cz});
+            }
+        }
+        List<Mob> found = level.getEntitiesOfClass(Mob.class, area, e -> e.getType() == home.type().get());
+        helper.assertTrue(found.size() == 1, home.name() + ": " + found.size() + " Hüter im Wunder");
+        Mob lord = found.getFirst();
+        String name = lord.getName().getString();
+        helper.assertTrue(level.noCollision(lord, lord.getBoundingBox().deflate(0.02)), name + " steckt in einem Block bei " + lord.blockPosition());
+        helper.assertFalse(((MiniBoss) lord).isAwake(), name + " ist wach, bevor jemand kommt");
+        // die anderen Wesen fort, damit nur der Hüter und der Ritter bleiben
+        for (Mob other : level.getEntitiesOfClass(Mob.class, area, e -> e != lord)) {
+            other.discard();
+        }
+        duel(helper, lord, origin.offset(home.x(), home.y(), home.z()), 3, () -> {
+            for (Mob mob : level.getEntitiesOfClass(Mob.class, area.inflate(16.0), e -> true)) {
+                mob.discard();
+            }
+            for (long[] chunk : forced) {
+                level.setChunkForced((int) chunk[0], (int) chunk[1], false);
+            }
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Ein Mini-Boss in seinem Lager stellt sich: Ein Ritter (still, zäh) steht auf dem nächsten freien Platz nahe {@code want}
+     * (bis {@code radius} Blöcke daneben) und stört ihn; der Boss muss erwachen, durch sein Lager bis auf Armeslänge zu ihm
+     * kommen (oder springen) und ihn treffen – sonst schlägt der Test fehl, mit seinem Verlauf in der Meldung.
+     */
+    static void duel(GameTestHelper helper, Mob lord, BlockPos want, int radius, Runnable then) {
+        ServerLevel level = helper.getLevel();
+        String name = lord.getName().getString();
+        EntityType<?> knightType = ModEntities.SOLDIERS.get(SoldierType.KNIGHT).get();
+        BlockPos stand = null;
+        search:
+        for (int r = 0; r <= radius; r++) {
+            for (int dy : new int[] {0, -1, 1, -2, 2}) {
+                for (BlockPos pos : BlockPos.betweenClosed(want.offset(-r, dy, -r), want.offset(r, dy, r))) {
+                    if (Math.max(Math.abs(pos.getX() - want.getX()), Math.abs(pos.getZ() - want.getZ())) != r
+                            || level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty()
+                            || !level.getFluidState(pos).isEmpty() && !level.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER)) {
+                        continue;
+                    }
+                    if (level.noCollision(knightType.getSpawnAABB(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5))) {
+                        stand = pos.immutable();
+                        break search;
+                    }
+                }
+            }
+        }
+        helper.assertTrue(stand != null, name + ": kein Platz für den Ritter bei " + want);
+        BlockPos at = stand;
+        Mob knight = (Mob) knightType.create(level, EntitySpawnReason.MOB_SUMMONED);
+        knight.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0.0f, 0.0f);
+        knight.setNoAi(true);
+        knight.getAttribute(Attributes.MAX_HEALTH).setBaseValue(800.0);
+        knight.setHealth(800.0f);
+        knight.setPersistenceRequired();
+        level.addFreshEntity(knight);
+        // der Ritter stört ihn
+        boolean struck = lord.hurtServer(level, level.damageSources().mobAttack(knight), 1.0f);
+        int born = lord.tickCount;
+        double[] closest = {lord.distanceTo(knight)};
+        String[] seen = {""};
+        ModGameTests.await(helper, () -> {
+            closest[0] = Math.min(closest[0], lord.distanceTo(knight));
+            if (lord.tickCount % 40 == 0 && seen[0].length() < 300) {
+                seen[0] += " [" + (lord.tickCount - born) + ": wach " + ((MiniBoss) lord).isAwake() + ", Ziel "
+                        + (lord.getTarget() == null ? "-" : lord.getTarget().getType().toShortString()) + ", " + lord.blockPosition().toShortString() + "]";
+            }
+            return ((MiniBoss) lord).isAwake() && knight.getLastHurtByMob() == lord && closest[0] < 4.0;
+        }, 640, () -> name + " daheim: gestört " + struck + ", wach " + ((MiniBoss) lord).isAwake() + ", Ritter getroffen "
+                + (knight.getLastHurtByMob() == lord) + ", am nächsten " + String.format(java.util.Locale.ROOT, "%.1f", closest[0])
+                + " (Ritter bei " + at.toShortString() + ")" + seen[0], () -> {
+                    knight.discard();
+                    then.run();
+                });
     }
 
     /**

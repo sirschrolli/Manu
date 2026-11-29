@@ -157,6 +157,15 @@ public class GorrakEntity extends PiglinBrute implements MiniBoss {
         return data;
     }
 
+    /**
+     * Sein Ziel wie bei gewöhnlichen Wesen: Der Borstenhüne fragt sonst sein Gehirn nach dem Ziel – das schweigt bei Gorrak,
+     * und ohne Ziel bliebe er wach, aber reglos stehen.
+     */
+    @Override
+    public @Nullable LivingEntity getTarget() {
+        return this.asValidTarget(this.getTargetUnchecked());
+    }
+
     /** Das Gehirn des Borstenhünen bleibt still (er wird auch nie zum Moderborstling): nur die eigenen Absichten und Künste. */
     @Override
     protected void customServerAiStep(ServerLevel level) {

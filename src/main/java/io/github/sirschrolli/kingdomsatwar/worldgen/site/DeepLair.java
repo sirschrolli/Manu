@@ -81,7 +81,8 @@ final class DeepLair {
 
     /**
      * Setzt den Mini-Boss an seinen Platz (Füße bei y, mittig im Block (x, z), der Blick nach {@code facing}): er schläft,
-     * bis jemand kommt, und kehrt immer hierher zurück. {@code dy} hebt ihn an (eine Sitzfläche aus einer Stufe).
+     * bis jemand kommt, und kehrt immer hierher zurück. {@code dy} hebt ihn an (eine Sitzfläche aus einer Stufe); liegt an
+     * seinem Platz etwas Flaches (ein Teppich, eine untere Stufe), steht er von selbst darauf statt darin.
      */
     static void boss(VillageBuilder b, EntityType<? extends Mob> type, int x, int y, int z, double dy, Direction facing) {
         BlockPos pos = b.world(x, y, z);
@@ -93,7 +94,10 @@ final class DeepLair {
             return;
         }
         float yaw = b.worldDirection(facing).toYRot();
-        mob.snapTo(pos.getX() + 0.5, pos.getY() + dy, pos.getZ() + 0.5, yaw, 0.0f);
+        net.minecraft.world.phys.shapes.VoxelShape shape = b.level.getBlockState(pos).getCollisionShape(b.level, pos);
+        double floor = shape.isEmpty() ? 0.0 : shape.max(Direction.Axis.Y);
+        double lift = Math.max(dy, floor < 1.0 ? floor : 0.0);
+        mob.snapTo(pos.getX() + 0.5, pos.getY() + lift, pos.getZ() + 0.5, yaw, 0.0f);
         mob.setYHeadRot(yaw);
         mob.setYBodyRot(yaw);
         mob.finalizeSpawn(b.level, b.level.getCurrentDifficultyAt(pos), EntitySpawnReason.STRUCTURE, null);

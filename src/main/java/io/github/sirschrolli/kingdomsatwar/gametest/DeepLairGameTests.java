@@ -63,7 +63,7 @@ final class DeepLairGameTests {
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
         for (var test : List.of(CRYPT, BROOD_GROTTO, DWARF_HALL, TROLL_DEN)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
-                    new TestData<>(environment, Level.OVERWORLD, TOWN, 120, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
+                    new TestData<>(environment, Level.OVERWORLD, TOWN, 800, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
     }
 
@@ -147,6 +147,40 @@ final class DeepLairGameTests {
         }
     }
 
+    /**
+     * Der Kampf daheim (seit 2.0): Der Mini-Boss steht frei (in keinem Block), ein Ritter stört ihn – nahe {@code want} oder,
+     * ohne Angabe, fünf bis sieben Blöcke von ihm entfernt –, und er kommt durch sein Lager zu ihm und trifft ihn.
+     */
+    private static void fightAtHome(GameTestHelper helper, EntityType<? extends Mob> type, @org.jspecify.annotations.Nullable BlockPos want) {
+        ServerLevel level = helper.getLevel();
+        List<? extends Mob> found = level.getEntities(type, AABB.encapsulatingFullBlocks(helper.absolutePos(BlockPos.ZERO),
+                helper.absolutePos(new BlockPos(47, 29, 47))), Entity::isAlive);
+        Mob boss = found.getFirst();
+        helper.assertTrue(level.noCollision(boss, boss.getBoundingBox().deflate(0.02)), boss.getName().getString() + " steckt in einem Block bei "
+                + boss.blockPosition().toShortString());
+        BlockPos place = want;
+        if (place == null) {
+            // fünf bis sieben Blöcke weit, wo er stehen kann – nach allen Seiten probiert
+            BlockPos home = boss.blockPosition();
+            outer:
+            for (int d = 6; d >= 4; d--) {
+                for (int[] dir : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {-1, -1}, {1, -1}, {-1, 1}}) {
+                    for (int dy : new int[] {0, -1, 1, -2, 2, -3, 3}) {
+                        BlockPos pos = home.offset(dir[0] * d, dy, dir[1] * d);
+                        if (!level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty()
+                                && level.noCollision(ModEntities.SOLDIERS.get(io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType.KNIGHT).get()
+                                        .getSpawnAABB(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5))) {
+                            place = pos;
+                            break outer;
+                        }
+                    }
+                }
+            }
+            helper.assertTrue(place != null, boss.getName().getString() + ": kein Platz für einen Gegner in seinem Lager");
+        }
+        RealmLordGameTests.duel(helper, boss, place, 2, helper::succeed);
+    }
+
     // =====================================================================================
 
     /**
@@ -192,7 +226,7 @@ final class DeepLairGameTests {
             }
         }
         helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
-        helper.succeed();
+        fightAtHome(helper, ModEntities.CRYPT_KING.get(), o.offset(0, 2, -2));
     }
 
     /** Die Brutgrotte: die Brutmutter auf ihrem Hügel, zwei Nester mit Spawnern, zwei Truhen der Opfer, Eiersäcke, Netze, Fäden. */
@@ -220,7 +254,7 @@ final class DeepLairGameTests {
             problems.add("zu wenig Höhle: " + air);
         }
         helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
-        helper.succeed();
+        fightAtHome(helper, ModEntities.BROOD_MOTHER.get(), null);
     }
 
     /**
@@ -273,7 +307,7 @@ final class DeepLairGameTests {
                 problems.add("der Knopf öffnet die Tür nicht");
             }
             helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
-            helper.succeed();
+            fightAtHome(helper, ModEntities.RUNE_WARDEN.get(), null);
         });
     }
 
@@ -300,6 +334,6 @@ final class DeepLairGameTests {
             problems.add("Wurzeln und Tropfsteine: " + count(helper, st -> st.is(Blocks.POINTED_DRIPSTONE) || st.is(Blocks.HANGING_ROOTS)));
         }
         helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
-        helper.succeed();
+        fightAtHome(helper, ModEntities.TROLL_FATHER.get(), null);
     }
 }
