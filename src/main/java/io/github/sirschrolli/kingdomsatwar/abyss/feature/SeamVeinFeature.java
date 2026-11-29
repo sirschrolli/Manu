@@ -44,7 +44,10 @@ public record SeamVeinFeature() implements Feature {
         int length = 6 + random.nextInt(12);
         int placed = 0;
         for (int i = 0; i < length; i++) {
-            if (AbyssBuild.inReach(origin, pos) && level.getBlockState(pos).isSolidRender()) {
+            // nicht unter Chorus: der wurzelt nur in Endstein (die Naht nähme ihm den Halt)
+            if (AbyssBuild.inReach(origin, pos) && level.getBlockState(pos).isSolidRender()
+                    && !(level.getBlockState(pos.above()).getBlock() instanceof net.minecraft.world.level.block.ChorusPlantBlock)
+                    && !(level.getBlockState(pos.above()).getBlock() instanceof net.minecraft.world.level.block.ChorusFlowerBlock)) {
                 level.setBlock(pos, seam, 2);
                 placed++;
                 // geronnene Zeit: Chronit unter der Naht und ab und zu daneben

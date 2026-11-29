@@ -122,7 +122,8 @@ public final class Settle {
                     BlockState state = level.getBlockState(p.set(x, y, z));
                     if (loose(state)) {
                         work.add(p.immutable());
-                    } else if (own != null && zone != Zone.MARGIN && chorus(state)) {
+                    } else if (own != null && chorus(state)) {
+                        // auch am Rand des Nachbarn: ein Ast, dessen Stamm hier stand, hängt jetzt dort in der Luft
                         chorus.add(p.immutable());
                     }
                 }

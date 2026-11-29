@@ -357,8 +357,11 @@ final class QuetzaraGameTests {
             AABB area, Runnable tidy, Runnable then) {
         place(serpent, knight, spot, 10.0, hp, QuetzaraEntity.Attack.RAIN);
         int last = QuetzaraEntity.RAIN_BURSTS[QuetzaraEntity.RAIN_BURSTS.length - 1];
+        // die Kreise dieses Regens (greift sie danach von sich aus wieder an, plant sie neue)
+        List<Vec3> planned = new java.util.ArrayList<>();
         helper.runAfterDelay(QuetzaraEntity.RAIN_BURSTS[0] + 1, () -> tidyOnFailure(tidy, () -> {
             List<Vec3> spots = serpent.rainSpots();
+            planned.addAll(spots);
             helper.assertTrue(spots.size() == QuetzaraEntity.RAIN_DROPS, "Der Giftregen plant nicht " + QuetzaraEntity.RAIN_DROPS
                     + " Tropfen: " + spots.size());
             Vec3 first = spots.getFirst();
@@ -370,12 +373,13 @@ final class QuetzaraGameTests {
             helper.assertTrue(drops == QuetzaraEntity.RAIN_DROPS, "Es fliegen nicht " + QuetzaraEntity.RAIN_DROPS + " Tropfen: " + drops);
         }));
         helper.runAfterDelay(last + 58, () -> tidyOnFailure(tidy, () -> {
-            List<VenomGlobEntity> flying = level.getEntitiesOfClass(VenomGlobEntity.class, area);
+            // nur die Tropfen dieses Regens (die jüngsten Klumpen stammen von ihren eigenen Angriffen danach – der Ritter ist ihr Ziel)
+            List<VenomGlobEntity> flying = level.getEntitiesOfClass(VenomGlobEntity.class, area, d -> d.tickCount >= 50);
             helper.assertTrue(flying.isEmpty(), "Es fliegen noch Tropfen: " + flying.stream().map(d -> helper.relativeVec(d.position())
-                    + " seit " + d.tickCount + " Ticks, " + d.getDeltaMovement()).toList() + " (Kreise " + serpent.rainSpots().stream()
+                    + " seit " + d.tickCount + " Ticks, " + d.getDeltaMovement()).toList() + " (Kreise " + planned.stream()
                     .map(helper::relativeVec).toList() + ")");
             List<AreaEffectCloud> clouds = level.getEntitiesOfClass(AreaEffectCloud.class, area);
-            for (Vec3 p : serpent.rainSpots()) {
+            for (Vec3 p : planned) {
                 double best = clouds.stream().mapToDouble(c -> Math.hypot(c.getX() - p.x, c.getZ() - p.z)).min().orElse(99.0);
                 helper.assertTrue(best < 1.2, "Ein Tropfen fällt nicht in seinen Kreis (" + fmt(best) + " daneben)");
             }

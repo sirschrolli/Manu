@@ -8,6 +8,7 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **2.0 – Welten voller Wunder.** Jede der acht Welten bekommt **sechs neue Bauwerke** – 48 Wunder mit eigener Beute und eigenen Bewohnern, dazu tief unter der Oberwelt die **Kristallgrotte** und das **Vergessene Gewölbe**. In sieben Wundern schlafen die **Hüter der Wunder**: Mini-Bosse mit je vier angekündigten Künsten, eigener Lebensleiste und einem seltenen **Relikt**. Neu sind die **Küche der Welten** (22 Speisen, Käselaib, Glutschote), eine eigene **Feldfrucht** für jede Welt, fünf **Erze** (Mithril, Steinsalz, Rosenquarz, Seesilber, Chaoseisen), sieben **Tränke**, der **Rucksack** (27 oder 54 Plätze, auch auf dem Rücken getragen) und **Zubehör** – 26 Ringe, Amulette, Armreife und Gürtel in acht Plätzen. Das End wächst um **fünf Biome** mit Enderholz, Sternquarz und Riesen-Enderpilzen. In jedem Dorf verteilt der **Gildenherold** Aufträge, der **Heldenweg** (Taste K) ist eine Belohnungsleiste bis Stufe 500, das Charakterfenster ist neu, und Glück macht Truhen reicher. Beim Erstellen einer Welt wählt man **Standard, Hardcore, Kreativ oder Vampir** – im **Vampir-Modus** jagen nachts Vampire, und wen sie töten, der kehrt selbst als Vampir zurück (Blutpunkte, Sonnenbrand, Sarg). **Glutsalamander und Pilzling** lassen sich zähmen, und statt der Fortschritte von Minecraft gibt es **sechs eigene Reiter** mit über 150 Fortschritten. Alle Bauwerke wurden in echtem Gelände geprüft: keine Wesen in Wänden, keine zugestellten Türen, kein schwebender Bewuchs.
 > **1.15 – Die Hallen der Tiefe.** Tief unter der Oberwelt warten vier neue Bauwerke, jedes mit einem eigenen **Mini-Boss**: Unter einem verwitterten Mausoleum mit kleinem Friedhof führt eine Wendeltreppe in die **Gruft der Vergessenen** – Beinhäuser voller Schädel, eine gewölbte Halle mit Sarkophagen und Seelenlaternen, und am Ende sitzt **Morvan, der Gruftkönig**, schlafend auf seinem Thron. In der **Brutgrotte** hängen Eiersäcke und bleiche Fäden, eingesponnene Opfer stehen herum, und auf einem Hügel aus Seide ruht die **Brutmutter**. Die **Zwergenhalle** ist eine Pfeilerhalle mit Runenfries, großer Esse, langen Tafeln, Erzstollen mit Schienen und einer Schatzkammer – davor wacht der **Runenwächter**. In der **Trollhöhle** glimmt eine Feuerstelle neben dem Hort, und auf seinem Lager aus Knochen und Fellen schläft **Grumbold, der Trollvater**. Jeder Mini-Boss erwacht, wenn man ihm nahe kommt, hat eine eigene Bossleiste und **vier besondere Angriffe** (einer nur in Rage, ab 40 % seiner Kraft), die sich alle ankündigen – Netzsalven, Sprünge und Giftwolken, Totenruf, Seelenschnitt und Knochenpfad, Runenbeben, Runenblick und Runenfallen, Felswurf, Erdstoß, Trollgebrüll mit Steinschlag und Keulenwirbel. Wer davonläuft, lässt ihn geheilt an seinen Platz zurückkehren.
 > **1.14 – Kampfstile und der Zorn der Bosse.** Kein Kampf gleicht mehr dem anderen: Jedes angreifende Monster hat ein **eigenes Temperament** – ungestüm, lauernd, zäh, rasend oder (selten) ein Anführer – und **zwei bis vier besondere Angriffe** aus dem Können seiner Art; beides wird ausgewürfelt, wenn es in die Welt kommt, und so kämpfen zwei Wiedergänger fast nie gleich. Wiedergänger springen dich an, umklammern dich und schlagen den Boden, Gerippe schießen Salven und lange gezielte Schüsse, Spinnen speien Netze, Kriecher täuschen an und ziehen dich mit Ranken heran, Hexen werfen Tränke im Hagel und ziehen Fluchkreise, Schlächter wirbeln mit der Axt, Verwüster stürmen, Glutgeister legen Feuerringe – 31 Angriffe insgesamt, jeder mit eigener Haltung und eigenem Warnzeichen, und wer aufpasst, weicht aus. Die **Bosse** werden richtig ungemütlich: Jeder hat **zwei Zornangriffe** in seinem Element (Einschläge, Ringwellen, Risslinien, Sog, kreisende Strahlen, aufbrechende Bodenfelder), die neben seinen eigenen Angriffen herlaufen, und ab halber Kraft gerät er **in Zorn** – Wutausbruch, schneller und härter, die Zornangriffe kommen doppelt so oft, und dazu die **Vernichtung**, vor der nur Deckung hinter Blöcken schützt. Außerdem freigegeben: **Mouse Tweaks**, **uku's Armor HUD**, **Roughly Enough Items**, **SpruceUI**, **Zoomify**, **Swinging Lanterns**, **ShulkerBoxTooltip** und **LambDynamicLights** (mit Licht für die leuchtenden Gegenstände und Wesen der Mod).
 > **1.13 – Neue Angriffe für die Bosse.** Jeder Boss hat einen **weiteren eigenen Angriff** gelernt – mit eigener Haltung, eigenen Effekten und Klängen, und jeder lässt sich durchschauen: **Pyrrhon** schlägt **Flammensicheln** über den Boden (darüber springen), **Glaciara** dreht sich im **Eiswirbel** mit ihrem Frostodem einmal um sich selbst, **Voltarion** legt ein **Blitzgitter** über das Nest (zwischen den Linien ist man sicher), **Verdantis** lässt im Bogen **Rankenpeitschen** aus dem Boden brechen, unter **Terragons** Gegnern schlagen **Steinfäuste** empor, **Thalassa** schneidet mit der **Hydroklinge** quer über den Grund, und **Nyxar** fesselt bis zu vier Gegner mit **Seelenfesseln** und zieht sie heran (Deckung zerreißt sie). **Phasmor** starrt im **Leerenblick** – wer ihm in die Augen sieht, den trifft die Leere (wegsehen, hinter ihn treten oder einen Kürbis aufsetzen); **Quetzara** speit einen **Giftregen**, der genau in grüne Warnkreise fällt; der **Steinhüter** schließt dich in einen **Mondsteinkäfig** mit nur einer Lücke; **Sordin** lauscht dem **Nachhall** deiner Schritte – wo du standest, hallt es zurück; **Malleus** schlägt dreimal aufs Dach, und Felder wie auf einem Schachbrett brechen als **Glutrost** auf; **Ignara** zieht einen **Flammenkranz** um dich zusammen; **Noctua** lässt einen Strahl in einer **Mondlichtspirale** über den Boden wandern; und der **Zerbrochene König** steigt hoch über dich und stürzt im **Königssturz** hinein. Außerdem behoben: Ein Drache im Luftangriff des eigenen Heeres wechselt jetzt sein Ziel, statt immer denselben Gegner anzufliegen; das **Wurfnetz** der Gladiatoren hält sein Opfer fest, statt es fortzustoßen; die **Leerenrisse** des Zerbrochenen Königs laufen nicht mehr knapp am Ziel vorbei; der **Seelenreiher** verliert sein Ziel im Flug nicht mehr; Bebenringe von Feuer- und Wasserbossen sprühen jetzt Flammen und Gischt statt violetter Funken; und einige Prüfungen warten auf geladenes Land, statt zufällig zu scheitern.
@@ -493,6 +494,13 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weitere Mods freigegeben** (seit 1.14): Mouse Tweaks, uku's Armor HUD, Roughly Enough Items, SpruceUI, Zoomify, Swinging Lanterns, ShulkerBoxTooltip, LambDynamicLights (mit eigenen Lichtquellen) | ✅ fertig |
 | **Hallen der Tiefe** (seit 1.15): Gruft der Vergessenen (mit Mausoleum, Friedhof und Wendeltreppe), Brutgrotte, Zwergenhalle und Trollhöhle – tief unter der Oberwelt, mit Spawnern, eigener Beute und je einem Mini-Boss | ✅ fertig |
 | **Mini-Bosse** (seit 1.15): Brutmutter, Morvan der Gruftkönig, Runenwächter und Grumbold der Trollvater – Schlaf und Erwachen, eigene Bossleiste, je vier angekündigte Angriffe, Rage ab 40 %, Heimkehr, Diener, eigene Gestalt und Haltungen | ✅ fertig |
+| **Welten voller Wunder** (seit 2.0): 48 neue Bauwerke in allen acht Welten und zwei unter der Erde, sieben Hüter der Wunder mit Relikten, gemeinsames Aufräumen nach dem Bauen und nach dem Bewuchs, Prüfwerkzeug für alle Bauwerke in echtem Gelände | ✅ fertig |
+| **Küche, Feldfrüchte, Erze und Tränke** (seit 2.0): 22 Speisen, eine Feldfrucht je Welt mit neun Gerichten, Mithril, Steinsalz, Rosenquarz, Seesilber, Chaoseisen, sieben Tränke | ✅ fertig |
+| **Rucksack und Zubehör** (seit 2.0): Rucksack (27) und großer Rucksack (54), auf dem Rücken getragen; 26 Ringe, Amulette, Armreife und Gürtel in acht Plätzen | ✅ fertig |
+| **Das End wächst** (seit 2.0): Enderwald, Perlenhain, Chorusdickicht, Sternquarzklüfte und Enderpilzwald mit Enderholz, Moosen, Sternquarz und Riesen-Enderpilzen | ✅ fertig |
+| **Gildenherold, Charakterfenster und Heldenweg** (seit 2.0): Aufträge in jedem Dorf, neues Charakterfenster, Heldenweg als Belohnungsleiste bis Stufe 500, Glück in Truhen | ✅ fertig |
+| **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
+| **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 
 ![Designs geprüft und repariert in 1.12.1: Drachenschwingen ohne Stacheln, Jungtiere in halber Größe, der Schlammbatzen des Moorschlurfers, Aschengeist, Hase und Zylinder – je vorher und nachher](docs/bilder/designs_1_12_1.jpg)
 
@@ -505,6 +513,10 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![Die Hallen der Tiefe aus 1.15: das Mausoleum über der Gruft, die Gruft mit dem schlafenden Gruftkönig, die Brutgrotte, die Zwergenhalle mit dem Runenwächter, ihre Schatzkammer und die Trollhöhle](docs/bilder/hallen_1_15.jpg)
 
 ![Die Mini-Bosse aus 1.15 im Kampf: Netzsalve und Giftwolke der Brutmutter, Totenruf und Gruftkälte des Gruftkönigs, Runenbeben und Runenblick des Runenwächters, Felswurf und Erdstoß des Trollvaters](docs/bilder/minibosse_1_15.jpg)
+
+![Welten voller Wunder (2.0): neue Bauwerke aus allen acht Welten](docs/bilder/wunder_2_0.jpg)
+
+![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ---
 
@@ -520,7 +532,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 1. Auf GitHub oben auf **Actions** klicken.
 2. Den neuesten erfolgreichen Lauf von **Build** öffnen (grüner Haken).
-3. Unten bei **Artifacts** die Datei **kingdomsatwar-1.15.0.jar** herunterladen
+3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.0.0.jar** herunterladen
    (dafür musst du bei GitHub angemeldet sein).
 
 Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
@@ -528,7 +540,7 @@ Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
 **Installieren**
 
 1. NeoForge für 26.3 installieren und das NeoForge-Profil einmal im Launcher starten.
-2. Die Datei `kingdomsatwar-1.15.0.jar` in den Ordner `mods` kopieren
+2. Die Datei `kingdomsatwar-2.0.0.jar` in den Ordner `mods` kopieren
    (Windows: `%appdata%\.minecraft\mods`).
 3. Minecraft mit dem NeoForge-Profil starten und eine **neue** Welt anlegen: Die neuen Biome gibt es nur in neu
    angelegten Welten; Dörfer, die neuen Bauwerke, Erze, Kreaturen, Blumen, der Siegelkreis, die Drachennester und
@@ -549,13 +561,13 @@ Im Kreativmodus gibt es sechzehn eigene Tabs.
 Kingdoms at War läuft nur mit freigegebenen Mods (siehe „Regeln“) – dazu gehört **Essential**
 ([essential.gg](https://essential.gg/)). Damit öffnest du deine Welt für Freunde, ohne selbst einen Server aufzusetzen:
 
-1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-1.15.0.jar` in den Ordner `mods` legen.
+1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.0.0.jar` in den Ordner `mods` legen.
 2. Deine Welt starten, mit **Esc** das Pausenmenü öffnen, im Menü von Essential auf **Host** und dann **Start Hosting**
    klicken und Freunde einladen (bis zu acht spielen gleichzeitig).
 3. Jeder Mitspieler braucht genau dasselbe: NeoForge 26.3, **dieselbe Version** von Kingdoms at War und Essential.
 
 Dein Spiel ist dabei der Server – solange du spielst, können die anderen in deine Welt. Statt Essential geht auch
-**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-1.15.0.jar` im Ordner `mods`. Jeder hat seinen
+**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.0.0.jar` im Ordner `mods`. Jeder hat seinen
 eigenen Helden, sein eigenes Heer, seine eigenen Siedlungen, sein Fangbuch und sein Intro; die Geschichte der Welt (die
 Chronik), die Bosse und die fremden Reiche erlebt ihr gemeinsam. Tipp: Mit `/gamerule pvp false` können Spieler einander
 nicht verletzen – und ihre Heere verschonen einander dann auch.
@@ -572,6 +584,89 @@ Rat behält der Herr; mit ✘ setzt er einen Mitregenten ab, und jeder Mitregent
 ---
 
 ## Inhalte
+
+### Neu in 2.0: Welten voller Wunder
+
+**Die Wunder der Welten.** Jede der acht Welten hat sechs neue Bauwerke – mit eigener Beute, eigenen Bewohnern und
+ihrem eigenen Gelände (auf Inselkanten, im Lavameer, auf treibenden Felsen, am Meeresgrund). Sie entstehen nach Bäumen,
+Erzen und Quellen; was im Weg stand, räumen sie sauber fort.
+
+| Welt | Bauwerke |
+|---|---|
+| Oberwelt | Sennhütte, Schmugglerhöhle, Imkerei, Hünengrab, Alchemistenturm, Jagdhütte – und tief im Fels die **Kristallgrotte** (eine Geode mit See, Drusen und dem Lager verschollener Forscher) und das **Vergessene Gewölbe** (Zellen, Gruft mit Spawner, eine Schatzkammer hinter brüchigen Ziegeln) |
+| Nether | Glutkerker, Schreiterhof, Warzenbrauerei, Seelenkapelle, Borstling-Goldmine, Zerbrochene Brücke |
+| End | Luftschiffwrack, Chorusgarten, Purpurwarte, Leerenangler, Endsteinbruch, Drachengrab |
+| Schattenwelt | Inselkloster, Nachtkarawane, Mondbrunnen, Kräuterhütte, Schattenbibliothek, Schwebende Einsiedelei |
+| Leere | Leuchtfeuer, Weltenarchiv, Sternenfloß, Himmelstreppe, Sternbrunnen, Gestrandetes Lager |
+| Abgrund | Verkehrtes Haus, Kettenfeste, Pilgerrast, Glockenstuhl, Zerrissene Brücke, Schwebegarten |
+| Urmeer | Galeone, Fischerinsel, Taucherglocke (mit Luftblase), Forscherkuppel, Gezeitensäulen, Treibgutfloß |
+| Feenreich | Pilzteestube, Seepavillon, Lebkuchenhaus, Feenmarkt, Kürbiskutsche, Dornenschloss |
+
+**Die Hüter der Wunder.** In sieben Wundern schläft ein Mini-Boss an seinem Platz, bis man ihn stört. Jeder hat vier
+Künste, die sich ankündigen (eine nur in Rage), eine eigene Lebensleiste mit Rahmen, Bildnis und Elementfarbe – und
+mit 35 % sein **Relikt**, episches Zubehör ohne Rezept.
+
+| Hüter | Wunder | Relikt |
+|---|---|---|
+| Gorrak, der Kerkermeister | Glutkerker | Kerkerreif |
+| Gartenhüter | Chorusgarten | Chorusring |
+| Schattenarchivar | Schattenbibliothek | Amulett des Archivars |
+| Verzerrter Wärter | Leuchtfeuer | Leuchtfeuerring |
+| Kettenfürst | Kettenfeste | Kettengürtel |
+| Kapitän Schwarzflut | Galeone | Kompass des Kapitäns |
+| Dornenkönigin | Dornenschloss | Rosenreif der Königin |
+
+**Küche und Feldfrüchte.** 22 neue Speisen – von Käsespätzle, Brezel und Bratwurst über Glutchili und Chorusmarmelade
+bis zu Feentee und Glimmerküchlein –, dazu Mehl, Bergkäse und der Käselaib (vier Stücke vom Block). Jede Welt hat ihre
+eigene Pflanze zum Finden, Pflanzen und Kochen: **Reis** im seichten Wasser, **Meertrauben** am Grund des Urmeers,
+**Schwebebeeren** auf Endstein, **Schattenknollen** (wachsen auch im Dunkeln), **Sternfrüchte** auf Leerenmoos,
+**Chaosbohnen** (zufällige Wirkung), **Feenbeeren** und die **Glutschote** auf Seelenerde – mit neun Gerichten daraus.
+
+**Erze und Tränke.** **Mithril** tief in der Oberwelt (Werkzeuge, Barren, Block), **Steinsalz** für Salzfisch und
+Pökelfleisch, **Rosenquarz** im Feenstein, **Seesilber** im Gezeitenstein und glimmendes **Chaoseisen** im Abgrund.
+Sieben neue Tränke, gebraut aus Stoffen aller Welten: Tiefenatem, Steinhaut, Chaosrausch, Sternenschritt, Feenglück,
+Gluthaut und Läuterung – je normal, lang und stark, als Trank, Wurf- und Verweiltrank.
+
+**Rucksack und Zubehör.** Der **Rucksack** (27 Plätze; mit der Erweiterung am Schmiedetisch der **große Rucksack** mit
+54) trägt seinen Inhalt in sich und hängt sich mit Schleichen + Rechtsklick auf den Rücken – dort als echtes 3D-Modell
+mit Schulterriemen; Taste **B** öffnet ihn. Acht Zubehörplätze (Rücken, zwei Amulette, zwei Ringe, zwei Armreife,
+Gürtel) nehmen **26 Ringe, Amulette, Armreife und Gürtel** mit Werten und Sonderwirkungen auf (Nachtsicht, Heilung,
+Lebensraub, Dornen, Magnet, Feuerschutz …); Taste **I** öffnet das Zubehörfenster mit drehbarem Helden.
+
+**Das End: fünf neue Biome.** Auf den äußeren Inseln teilen sich die Gebiete in das Land von Minecraft, das Enderland und
+das Chorusland: der **Enderwald** mit Schirmbäumen aus Enderholz (violettschwarze Rinde, leuchtende Adern), der
+**Perlenhain**, das **Chorusdickicht**, die **Sternquarzklüfte** (geneigte Spitzen aus leuchtendem Sternquarz mit
+Drusen) und der **Enderpilzwald** (Endermyzel, Riesen-Enderpilze mit flachen Hüten, kleine leuchtende Enderpilze) – auch
+in bestehenden Welten, in neuen Chunks.
+
+**Gildenherold und Heldenweg.** In jedem Dorf steht ein **Gildenherold** mit einer Auftragstafel auf Pergament: Dinge
+bringen, Monster jagen, mit Sternen und Belohnung. Das **Charakterfenster** wurde neu gestaltet (passt bei 1080p in
+voller Größe, der Held im Licht seines Rangs), und der **Heldenweg** (Taste **K**) ist jetzt eine Belohnungsleiste bis
+Stufe 500: Band der Ränge mit Titelsiegeln, der Held über seiner Karte, unten die gewählte Stufe mit allen
+Belohnungen und die nächsten Meilensteine. **Glück** macht Truhen reicher (oft ein zweiter Griff hinein, mitunter ein
+Glücksfund mit Funkeln).
+
+**Weltmodi und Vampir-Modus.** Beim Erstellen einer Welt gibt es nur noch **Standard, Hardcore, Kreativ und Vampir**
+(Schwierigkeit fest auf Schwer). Im **Vampir-Modus** jagen nachts Vampire mit Biss und Schattenschritt. Wen sie töten,
+der kehrt als Vampir zurück: kein Aufstieg mehr, am Tag geschwächt und von der Sonne verbrannt, nachts gestärkt. Jede
+Beute gibt **Blutpunkte**, die nach zwei Minuten verfallen – jeder Punkt stärkt mehr als der vorige. Im **Sarg**
+verschläft ein Vampir den Tag; die **Blutphiole** ist seltene Beute.
+
+**Begleiter.** Neben dem Schneeleopard lassen sich jetzt der **Glutsalamander** (mit Magmacreme; kämpft mit
+Feuerbiss) und der **Pilzling** (mit einem Pilz; heilt seinen Herrn und dessen Tiere) zähmen – sie sitzen auf Befehl,
+folgen und verteidigen ihren Herrn.
+
+**Eigene Fortschritte.** Statt der Fortschritte von Minecraft gibt es sechs eigene Reiter – **Königreiche, Drachen,
+Held, Welten, Bosse und Abenteuer** –, jeder auf seinem eigenen Hintergrund, mit über 150 Fortschritten: Münzen und
+Aufträge, Eier, Schlüpfen und Reiten, Ränge und Titel des Helden, jede Welt und jedes Wunder, alle Mini-Bosse,
+Magier und großen Gegner bis zum Weltenfresser.
+
+**Geprüfte Bauwerke.** Ein Prüfwerkzeug sucht jedes Bauwerk in echtem Gelände und prüft es Block für Block: Wesen
+erscheinen erst, wenn alles steht, und nie in einer Wand; Türen sind nicht zugestellt, Leitern haben eine Wand und
+Laternen eine Kette; was ein Bauwerk haltlos gemacht hat (Gras über Luft, Tang ohne Fuß, Flechten ohne Wand,
+schwebender Chorus), verschwindet, und Pilze wachsen nicht mehr auf Dielen oder in der Sonne.
+
+![Welten voller Wunder](docs/bilder/wunder_2_0.jpg)
 
 ### Die Geschichte: „Das Siegel“
 
@@ -5520,7 +5615,7 @@ Das Projekt ist ein normales NeoForge-Projekt mit [ModDevGradle](https://github.
 
 | Befehl | Wirkung |
 |---|---|
-| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-1.15.0.jar` |
+| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.0.0.jar` |
 | `./gradlew runClient` | Minecraft mit der Mod zum Testen starten |
 | `./gradlew runData` | Modelle, Rezepte, Loot-Tables, Tags, Weltgenerierung und Übersetzungen neu erzeugen |
 | `./gradlew runGameTestServer` | Automatische Tests in einem Minecraft-Server ausführen |

@@ -54,10 +54,24 @@ final class BuildAudit {
             }
             if (!(state.getBlock() instanceof CropBlock) && !(state.getBlock() instanceof LiquidBlock) && !state.canSurvive(level, pos)) {
                 problems.add(name(state) + " ohne Halt bei " + where.apply(pos) + " (darüber " + name(level.getBlockState(pos.above()))
-                        + ", darunter " + name(level.getBlockState(pos.below())) + ")");
+                        + ", darunter " + name(level.getBlockState(pos.below())) + faces(level, pos, state) + ")");
             }
         }
         return problems;
+    }
+
+    /** Bei Ranken: an welchen Seiten sie hängen und was dort ist (zum Aufspüren, wer ihnen die Wand genommen hat). */
+    private static String faces(ServerLevel level, BlockPos pos, BlockState state) {
+        if (!(state.getBlock() instanceof net.minecraft.world.level.block.VineBlock)) {
+            return "";
+        }
+        StringBuilder out = new StringBuilder();
+        for (Direction dir : Direction.values()) {
+            if (dir != Direction.DOWN && state.getValue(net.minecraft.world.level.block.VineBlock.getPropertyForFace(dir))) {
+                out.append(", ").append(dir.getSerializedName()).append(": ").append(name(level.getBlockState(pos.relative(dir))));
+            }
+        }
+        return out.toString();
     }
 
     private static void bed(ServerLevel level, BlockPos pos, BlockState state, BoundingBox outer, Function<BlockPos, String> where,

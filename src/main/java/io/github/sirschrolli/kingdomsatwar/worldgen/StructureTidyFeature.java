@@ -149,13 +149,17 @@ public record StructureTidyFeature() implements Feature {
         }
     }
 
-    /** Was der Bewuchs gesetzt haben kann und an derselben Stelle Halt braucht (Felder legt das Bauwerk selbst an). */
+    /**
+     * Was der Bewuchs gesetzt haben kann und an derselben Stelle Halt braucht (Felder legt das Bauwerk selbst an) – und
+     * Moosteppiche, die auf einer solchen Pflanze lagen.
+     */
     private static boolean plant(BlockState state) {
         Block block = state.getBlock();
         if (block instanceof CropBlock || block instanceof StemBlock) {
             return false;
         }
-        return block instanceof VegetationBlock || block instanceof GrowingPlantBlock || block instanceof SnowLayerBlock;
+        return block instanceof VegetationBlock || block instanceof GrowingPlantBlock || block instanceof SnowLayerBlock
+                || block instanceof net.minecraft.world.level.block.CarpetBlock;
     }
 
     private static boolean keep(WorldGenLevel level, BlockPos pos, BlockState state) {
