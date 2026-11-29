@@ -16,7 +16,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class ModNetwork {
     /** Erhöhen, wenn sich Nachrichten ändern – Client und Server müssen zusammenpassen. */
-    private static final String PROTOCOL = "19";   // 2.2.2: Schmieden im Takt
+    private static final String PROTOCOL = "20";   // 2.3.1: Blutpfad der Vampire
 
     /** Eine angemeldete Nachricht: ihre Art, ihr Codec und die Richtung ({@code toServer}: vom Spiel zum Server). */
     public record Registered(CustomPacketPayload.Type<?> type, StreamCodec<? super RegistryFriendlyByteBuf, ?> codec, boolean toServer) {}
@@ -72,6 +72,7 @@ public final class ModNetwork {
         toServer(registrar, SavePlanPayload.TYPE, SavePlanPayload.STREAM_CODEC, SavePlanPayload::handle);
         toServer(registrar, WaystoneCompassPayload.TYPE, WaystoneCompassPayload.STREAM_CODEC, WaystoneCompassPayload::handle);
         toServer(registrar, BatFormPayload.TYPE, BatFormPayload.STREAM_CODEC, BatFormPayload::handle);
+        toServer(registrar, BloodSkillPayload.TYPE, BloodSkillPayload.STREAM_CODEC, BloodSkillPayload::handle);
         toServer(registrar, ForgeStrikePayload.TYPE, ForgeStrikePayload.STREAM_CODEC, ForgeStrikePayload::handle);
         toClient(registrar, OpenSavePlanPayload.TYPE, OpenSavePlanPayload.STREAM_CODEC);
         toClient(registrar, ForgeStartPayload.TYPE, ForgeStartPayload.STREAM_CODEC);

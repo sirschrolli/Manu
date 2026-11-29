@@ -232,14 +232,17 @@ public final class Vampirism {
                 blood.add(until);
             }
         }
+        int ticks = BloodPath.bloodTicks(player);   // mit Blutdurst hält es länger (seit 2.3.1)
         for (int i = 0; i < points; i++) {
-            blood.add(now + BLOOD_TICKS);
+            blood.add(now + ticks);
         }
         blood.sort(Long::compare);
         while (blood.size() > MAX_BLOOD) {
             blood.removeFirst();
         }
         player.setData(ModAttachments.VAMPIRE, new State(true, blood, state.fresh()));
+        // jeder aufgenommene Tropfen bringt ihn auf dem Blutpfad weiter (seit 2.3.1)
+        BloodPath.gain(player, points);
         update(player);
         if (blood.size() >= MAX_BLOOD) {
             io.github.sirschrolli.kingdomsatwar.advancement.Achievements.grant(player, "hero/bloodlust");
@@ -306,7 +309,9 @@ public final class Vampirism {
         Phase phase = phase(player.level());
         double phaseSpeed = phase == Phase.DAY ? DAY_SPEED : phase == Phase.NIGHT ? NIGHT_SPEED : 0.0;
         // Tag und Nacht wirken auf Faust und Waffe, nicht auf die Heldenkraft und die Stärke des Helden (seit 2.2.4)
-        modifier(damage, PHASE_DAMAGE, phaseDamage(phase) * naturalDamage(damage), AttributeModifier.Operation.ADD_VALUE);
+        // dazu der Nachtjäger des Blutpfads (seit 2.3.1): nachts stärker, am Tag weniger geschwächt
+        modifier(damage, PHASE_DAMAGE, (phaseDamage(phase) + BloodPath.hunter(player, phase)) * naturalDamage(damage),
+                AttributeModifier.Operation.ADD_VALUE);
         modifier(speed, PHASE_SPEED, phaseSpeed, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         int points = state.points(player.level().getGameTime());
         modifier(damage, BLOOD_DAMAGE, bloodDamage(points), AttributeModifier.Operation.ADD_VALUE);
@@ -395,7 +400,7 @@ public final class Vampirism {
         if (phase == Phase.DAY && !player.isCreative() && !player.isSpectator() && !player.isSleeping() && inSun(player)) {
             DamageSource sun = new DamageSource(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE)
                     .getOrThrow(ModDamageTypes.SUNLIGHT));
-            player.hurtServer(level, sun, SUN_DAMAGE);
+            player.hurtServer(level, sun, SUN_DAMAGE * BloodPath.sunFactor(player));
             level.sendParticles(ParticleTypes.SMOKE, player.getX(), player.getY(0.8), player.getZ(), 6, 0.3, 0.4, 0.3, 0.01);
             if (player.getRandom().nextInt(3) == 0) {
                 level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.35f, 1.6f);
@@ -511,7 +516,8 @@ public final class Vampirism {
     static void onDamage(LivingDamageEvent.Post event) {
         if (event.getSource().getEntity() instanceof ServerPlayer hunter && isVampire(hunter) && event.getInflictedDamage() > 0.0f
                 && event.getEntity() != hunter) {
-            float steal = bloodSteal(blood(hunter));
+            // Lebensraub aus dem Blut, dazu die Fähigkeit des Blutpfads (seit 2.3.1, auch ohne Blut)
+            float steal = bloodSteal(blood(hunter)) + BloodPath.drain(hunter);
             if (steal > 0.0f) {
                 hunter.heal(event.getInflictedDamage() * steal);
             }

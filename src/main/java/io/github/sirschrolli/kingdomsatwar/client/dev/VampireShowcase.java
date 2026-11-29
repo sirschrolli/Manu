@@ -508,6 +508,73 @@ final class VampireShowcase {
         steps.add(Step.command("effect clear @s"));
     }
 
+    /**
+     * Der Blutpfad (2.3.1, {@code blutpfad}): die Anzeige mit Blutstufe und freien Punkten, das Fenster des Blutpfads mitten auf
+     * dem Weg (mit dem Nachtjäger unter der Maus) und ganz oben, und der Aufstieg auf eine neue Blutstufe.
+     */
+    static void bloodPath(Deque<Step> steps) {
+        steps.add(Step.command("difficulty hard"));
+        steps.add(Step.command("gamerule spawn_monsters false"));
+        steps.add(Step.command("gamerule advance_time false"));
+        steps.add(Step.command("weather clear"));
+        steps.add(Step.command("gamemode creative"));
+        steps.add(Step.server(level -> stage(level, Showcase.ground)));
+        steps.add(Step.once(minecraft -> minecraft.options.fov().set(60)));
+        steps.add(Step.command("time set 18000"));
+        arrive(steps, X + 0.5, 0.0, Z - 6.0, X + 0.5, 1.5, Z + 4.0);
+        steps.add(Step.command("gamemode survival"));
+        steps.add(Step.command("clear @s"));
+        steps.add(Step.command("item replace entity @s weapon.mainhand with kingdomsatwar:steel_sword"));
+        steps.add(Step.server(level -> {
+            ServerPlayer player = player(level);
+            player.setData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.VAMPIRE, new Vampirism.State(true, java.util.List.of(), false));
+            io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.set(player, new io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.Path(
+                    io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.total(7) + 18, java.util.List.of(2, 1, 1, 0, 0)));
+            Vampirism.feed(player, 9);
+            Vampirism.update(player);
+        }));
+        steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = false));
+        steps.add(Step.hud(true));
+        steps.add(Step.waitTicks(40));
+        steps.add(Step.screenshot("blutpfad_1_anzeige"));
+        steps.add(Step.screen(minecraft -> new io.github.sirschrolli.kingdomsatwar.client.vampire.BloodPathScreen()));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.once(minecraft -> hover(minecraft, -32, 12)));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.screenshot("blutpfad_2_fenster"));
+        steps.add(Step.once(minecraft -> minecraft.gui.setScreen(null)));
+        // der Aufstieg: drei Tropfen fehlen bis Stufe 8
+        steps.add(Step.server(level -> {
+            ServerPlayer player = player(level);
+            io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.set(player, new io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.Path(
+                    io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.total(8) - 2, java.util.List.of(2, 1, 1, 0, 0)));
+        }));
+        steps.add(Step.waitTicks(10));
+        steps.add(Step.server(level -> Vampirism.feed(player(level), 2)));
+        steps.add(Step.waitTicks(6));
+        steps.add(Step.screenshot("blutpfad_3_aufstieg"));
+        // ganz oben: alle Ränge
+        steps.add(Step.server(level -> {
+            ServerPlayer player = player(level);
+            io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.set(player, new io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.Path(
+                    io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.total(15), java.util.List.of(3, 3, 3, 3, 3)));
+        }));
+        steps.add(Step.waitTicks(10));
+        steps.add(Step.screen(minecraft -> new io.github.sirschrolli.kingdomsatwar.client.vampire.BloodPathScreen()));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.once(minecraft -> hover(minecraft, 20, 60)));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.screenshot("blutpfad_4_vollendet"));
+        steps.add(Step.once(minecraft -> minecraft.gui.setScreen(null)));
+        steps.add(Step.server(level -> {
+            ServerPlayer player = player(level);
+            player.setData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.VAMPIRE, Vampirism.State.NONE);
+            io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.set(player, io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.Path.NONE);
+            Vampirism.update(player);
+        }));
+        steps.add(Step.command("gamemode creative"));
+    }
+
     /** Setzt die Maus (in Oberflächen-Einheiten, vom Bildschirmmittelpunkt aus). */
     private static void hover(net.minecraft.client.Minecraft minecraft, double fromCenterX, double fromCenterY) {
         double scale = minecraft.getWindow().getGuiScale();

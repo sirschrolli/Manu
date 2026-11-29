@@ -380,6 +380,7 @@ public class ModModelProvider extends ModelProvider {
         SmithingModels.register(blocks);
         TailoringModels.register(blocks);
         TailoringModels.registerItems(items);
+        TradeModels.register(blocks);
 
         // --- Gegenstände (flache 2D-Modelle) ---
         // Samen und Zwiebel bekommen ihr Modell schon über createCropBlock (Gegenstand der Feldfrucht).

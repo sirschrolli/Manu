@@ -46,6 +46,44 @@ final class VampireLang {
         text.add("hud.kingdomsatwar.vampire.hungry", "Kill to drink blood", "Töte, um Blut zu trinken");
         text.add("hud.kingdomsatwar.vampire.bonus", "+%s damage · +%s%% speed · %s%% lifesteal", "+%s Schaden · +%s %% Tempo · %s %% Lebensraub");
         text.add("screen.kingdomsatwar.character.vampire", "Vampire – the blood replaces leveling", "Vampir – das Blut ersetzt den Aufstieg");
+        // der Blutpfad (2.3.1)
+        text.add("gui.kingdomsatwar.blood_path.title", "The Blood Path", "Der Blutpfad");
+        text.add("gui.kingdomsatwar.blood_path.level", "Blood level %s of %s", "Blutstufe %s von %s");
+        text.add("gui.kingdomsatwar.blood_path.drops", "%s / %s drops", "%s / %s Tropfen");
+        text.add("gui.kingdomsatwar.blood_path.max", "highest level", "höchste Stufe");
+        text.add("gui.kingdomsatwar.blood_path.point", "1 point free", "1 Punkt frei");
+        text.add("gui.kingdomsatwar.blood_path.points", "%s points free", "%s Punkte frei");
+        text.add("gui.kingdomsatwar.blood_path.none", "All points spent", "Alle Punkte verteilt");
+        text.add("gui.kingdomsatwar.blood_path.tier", "from level %s", "ab Stufe %s");
+        text.add("gui.kingdomsatwar.blood_path.rank", "Rank %s: %s", "Rang %s: %s");
+        text.add("gui.kingdomsatwar.blood_path.locked", "From blood level %s", "Ab Blutstufe %s");
+        text.add("gui.kingdomsatwar.blood_path.learn", "A point is free – click +", "Ein Punkt ist frei – klick auf +");
+        text.add("gui.kingdomsatwar.blood_path.hero_path", "Hero's path", "Heldenweg");
+        text.add("vampire.kingdomsatwar.path.level_up", "Blood level %s!", "Blutstufe %s!");
+        text.add("vampire.kingdomsatwar.path.title", "Blood level %s", "Blutstufe %s");
+        text.add("vampire.kingdomsatwar.path.level_up.hint", "A point is free – the K key opens the blood path.",
+                "Ein Punkt ist frei – Taste K öffnet den Blutpfad.");
+        text.add("hud.kingdomsatwar.vampire.path", "Blood level %s · %s drops to go", "Blutstufe %s · noch %s Tropfen");
+        text.add("hud.kingdomsatwar.vampire.path.max", "Blood level %s · complete", "Blutstufe %s · vollendet");
+        text.add("hud.kingdomsatwar.vampire.path.points", "+%s (%s)", "+%s (%s)");
+        text.add("vampire.kingdomsatwar.skill.bloodthirst", "Bloodthirst", "Blutdurst");
+        text.add("vampire.kingdomsatwar.skill.bloodthirst.desc", "Your blood points last longer.", "Deine Blutpunkte halten länger.");
+        text.add("vampire.kingdomsatwar.skill.bloodthirst.rank", "blood lasts %s", "Blut hält %s");
+        text.add("vampire.kingdomsatwar.skill.sunskin", "Sun Skin", "Sonnenhaut");
+        text.add("vampire.kingdomsatwar.skill.sunskin.desc", "The sun burns you less.", "Die Sonne brennt dich weniger.");
+        text.add("vampire.kingdomsatwar.skill.sunskin.rank", "the sun burns %s %% less", "die Sonne brennt %s %% weniger");
+        text.add("vampire.kingdomsatwar.skill.night_hunter", "Night Hunter", "Nachtjäger");
+        text.add("vampire.kingdomsatwar.skill.night_hunter.desc", "Fist and weapon: stronger at night, less weakened by day.",
+                "Faust und Waffe: nachts stärker, am Tag weniger geschwächt.");
+        text.add("vampire.kingdomsatwar.skill.night_hunter.rank", "night +%s %%, day only −%s %%", "nachts +%s %%, am Tag nur −%s %%");
+        text.add("vampire.kingdomsatwar.skill.life_drain", "Life Drain", "Lebensraub");
+        text.add("vampire.kingdomsatwar.skill.life_drain.desc", "Every hit heals you – even without blood.",
+                "Jeder Treffer heilt dich – auch ohne Blut.");
+        text.add("vampire.kingdomsatwar.skill.life_drain.rank", "+%s %% life drain", "+%s %% Lebensraub");
+        text.add("vampire.kingdomsatwar.skill.shadow_wings", "Shadow Wings", "Schattenschwinge");
+        text.add("vampire.kingdomsatwar.skill.shadow_wings.desc", "As a bat, each drop of blood carries you longer.",
+                "Als Fledermaus trägt dich jeder Tropfen länger.");
+        text.add("vampire.kingdomsatwar.skill.shadow_wings.rank", "a drop carries you %s seconds", "ein Tropfen trägt %s Sekunden");
         text.add("gui.kingdomsatwar.character.vampire.keeps", "As a vampire you keep all your hero's might – day and night only touch fist and weapon",
                 "Als Vampir behältst du deine ganze Heldenkraft – Tag und Nacht wirken nur auf Faust und Waffe");
         text.add("gui.kingdomsatwar.character.vampire.day", "Day: fist and weapon 25 % weaker", "Tag: Faust und Waffe 25 % schwächer");

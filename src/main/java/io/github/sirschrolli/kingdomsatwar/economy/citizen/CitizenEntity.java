@@ -104,6 +104,8 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
         this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Monster.class, 10.0f, 1.0, 1.3));
         this.goalSelector.addGoal(2, new CitizenGoals.Sleep(this));
         this.goalSelector.addGoal(3, new CitizenGoals.Serve(this));
+        // seit 2.3: zum Marktstand eines Spielers, wenn der ihn als Kunden ruft
+        this.goalSelector.addGoal(3, new io.github.sirschrolli.kingdomsatwar.trade.MarketVisitGoal(this, 0.6));
         this.goalSelector.addGoal(4, new CitizenGoals.Work(this));
         this.goalSelector.addGoal(5, new OpenDoorGoal(this, true));
         this.goalSelector.addGoal(6, new CitizenGoals.StayInTown(this));

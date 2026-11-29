@@ -265,6 +265,7 @@ public final class ModGameTests {
         PantryGameTests.init();    // seit 2.2: Räucherei und Vorrat
         SmithingGameTests.init();  // seit 2.2: Schmieden im Takt
         TailoringGameTests.init(); // seit 2.2: Schneiderei
+        TradeGameTests.init();     // seit 2.3: Handel
         WonderGameTests.init();    // seit 2.0: sechs neue Bauwerke je Dimension
         PotionGameTests.init();    // seit 2.0: eigene Tränke
         BackpackGameTests.init();  // seit 2.0: der Rucksack
@@ -419,6 +420,7 @@ public final class ModGameTests {
         PantryGameTests.register(event, environment);
         SmithingGameTests.register(event, environment);
         TailoringGameTests.register(event, environment);
+        TradeGameTests.register(event, environment);
         WonderGameTests.register(event, environment);
         PotionGameTests.register(event, environment);
         BackpackGameTests.register(event, environment);

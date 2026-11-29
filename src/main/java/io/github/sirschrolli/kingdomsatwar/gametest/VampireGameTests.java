@@ -85,6 +85,8 @@ final class VampireGameTests {
             ModGameTests.TEST_FUNCTIONS.register("vampire_bat_form", () -> VampireGameTests::batForm);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BAT_SUN =
             ModGameTests.TEST_FUNCTIONS.register("vampire_bat_sun", () -> VampireGameTests::batSun);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BLOOD_PATH =
+            ModGameTests.TEST_FUNCTIONS.register("vampire_blood_path", () -> VampireGameTests::bloodPath);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KEEPS_MIGHT =
             ModGameTests.TEST_FUNCTIONS.register("vampire_keeps_might", () -> VampireGameTests::keepsMight);
 
@@ -96,7 +98,7 @@ final class VampireGameTests {
         Holder<TestEnvironmentDefinition<?>> plain = event.registerEnvironment(KingdomsAtWar.id("vampire"));
         Holder<TestEnvironmentDefinition<?>> day = event.registerEnvironment(KingdomsAtWar.id("vampire_day"));
         Holder<TestEnvironmentDefinition<?>> night = event.registerEnvironment(KingdomsAtWar.id("vampire_night"));
-        for (var test : List.of(RULES, CONVERSION, FEEDING, KIN, SHADOW_STEP, BITE, TRADE, SHUNNED, VILLAGE, BAT_FORM)) {
+        for (var test : List.of(RULES, CONVERSION, FEEDING, KIN, SHADOW_STEP, BITE, TRADE, SHUNNED, VILLAGE, BAT_FORM, BLOOD_PATH)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(plain, Level.OVERWORLD, ARENA, 300, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -468,6 +470,62 @@ final class VampireGameTests {
             }
             helper.succeed();
         });
+    }
+
+    /**
+     * Der Blutpfad (seit 2.3.1): Tropfen bringen Stufen (10 bis Stufe 2, 595 bis Stufe 15), je Stufe ein Punkt; die Reihen
+     * verlangen ihre Stufe; die Fähigkeiten wirken (Blut hält länger, Sonne, Lebensraub, Fledermaus); ein Mensch sammelt nichts.
+     */
+    private static void bloodPath(GameTestHelper helper) {
+        floor(helper, Blocks.STONE);
+        ServerPlayer player = survivor(helper, new Vec3(4.5, 1, 4.5));
+        try {
+            helper.assertTrue(io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.total(2) == 10
+                    && io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.total(15) == 595, "Schwellen des Blutpfads");
+            // ein Mensch sammelt keine Tropfen
+            io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.gain(player, 50);
+            helper.assertTrue(io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.of(player).essence() == 0, "Ein Mensch sammelt Tropfen");
+            Vampirism.turn(player, false);
+            var path = io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.of(player);
+            helper.assertTrue(path.level() == 1 && path.unspent() == 1, "Ein frischer Vampir: Stufe 1 mit einem Punkt");
+            // Blut trinken bringt ihn weiter
+            Vampirism.feed(player, 10);
+            path = io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.of(player);
+            helper.assertTrue(path.essence() == 10 && path.level() == 2 && path.unspent() == 2, "Nach zehn Tropfen nicht Stufe 2: " + path);
+            // die zweite Reihe erst ab Stufe 5
+            helper.assertFalse(io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.learn(player,
+                    io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.Skill.NIGHT_HUNTER), "Nachtjäger schon auf Stufe 2");
+            helper.assertTrue(io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.learn(player,
+                    io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.Skill.BLOODTHIRST), "Blutdurst lässt sich nicht lernen");
+            helper.assertTrue(io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.learn(player,
+                    io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.Skill.SUNSKIN), "Sonnenhaut lässt sich nicht lernen");
+            helper.assertFalse(io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.learn(player,
+                    io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.Skill.SUNSKIN), "Mehr Ränge als Punkte");
+            // Blutdurst: ein neuer Tropfen hält 30 Sekunden länger; Sonnenhaut: ein Viertel weniger Sonne
+            long now = player.level().getGameTime();
+            Vampirism.feed(player, 1);
+            long newest = player.getData(ModAttachments.VAMPIRE).blood().stream().mapToLong(Long::longValue).max().orElse(0L);
+            helper.assertTrue(newest - now == Vampirism.BLOOD_TICKS + 600, "Blutdurst verlängert das Blut nicht: " + (newest - now));
+            helper.assertTrue(Math.abs(io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.sunFactor(player) - 0.75f) < 1.0e-6,
+                    "Sonnenhaut wirkt nicht");
+            // ganz oben: alle Ränge, Lebensraub und Schattenschwinge
+            io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.set(player, new io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.Path(
+                    io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.total(15), List.of(3, 3, 3, 3, 2)));
+            path = io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.of(player);
+            helper.assertTrue(path.level() == 15 && path.unspent() == 1, "Stufe 15 mit einem letzten Punkt: " + path);
+            helper.assertTrue(io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.learn(player,
+                    io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.Skill.SHADOW_WINGS), "Der letzte Rang lässt sich nicht lernen");
+            helper.assertTrue(io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.of(player).unspent() == 0, "Punkte übrig");
+            helper.assertTrue(Math.abs(io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.drain(player) - 0.09f) < 1.0e-6, "Lebensraub");
+            helper.assertTrue(io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.batTicks(player) == 1000, "Schattenschwinge");
+            // mehr Tropfen als bis Stufe 15 nötig zählen nicht weiter
+            io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.gain(player, 500);
+            helper.assertTrue(io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.of(player).essence()
+                    == io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.total(15), "Über die höchste Stufe hinaus gesammelt");
+        } finally {
+            leave(player);
+        }
+        helper.succeed();
     }
 
     /**

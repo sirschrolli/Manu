@@ -8,6 +8,7 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **2.3.0 – Marktstand und Blutpfad.** Der neue **Marktstand** bringt Waren unter die Leute: eine Theke mit gestreiftem Tuch, dahinter Kiste, Sack und Fass, darüber auf vier Pfosten eine schräge **Markise** mit gebogtem Saum – zwei Blöcke hoch und in sechzehn Farben (mit Farbstoff umfärben). In die **Auslage** legt man, was der Markt nimmt – Feldfrüchte, Fleisch und Fisch, Brot und Gebratenes, Wolle, Leder, Holz und Stein, Bier, Wein und Brände (mehr Sterne bringen mehr), Geräuchertes, Eingemachtes und Kleidung –, und sieht sie auf der Theke liegen. Am Tag kommt, wenn Dorfbewohner oder Bürger in der Nähe sind, dann und wann einer herüber, sieht sich die Waren an und kauft einen **Posten** zum Marktpreis: so viel, wie einem auch die Dorfbewohner zahlen (unter voller Härte 70 %). Die Münzen landen in der **Kasse**. Gut jede Minute kommt ein Kunde, mit mehr Leuten ringsum öfter; nachts ist der Markt geschlossen, und Erze, Barren, Edelsteine, Waffen und Rüstungen nimmt er gar nicht. Und wer **Vampir** ist, hat jetzt seinen eigenen kleinen **Blutpfad** (Taste K): Jeder aufgenommene Bluttropfen bringt ihn weiter, bis Blutstufe 15, und jede Stufe gibt einen Punkt für fünf Fähigkeiten mit je drei Rängen – **Blutdurst** (Blut hält länger), **Sonnenhaut** (die Sonne brennt weniger), **Nachtjäger** (nachts stärker, am Tag weniger geschwächt), **Lebensraub** (Treffer heilen, auch ohne Blut) und **Schattenschwinge** (die Fledermaus fliegt länger).
 > **2.2.4 – Vampire behalten ihre Heldenkraft.** Ein **Vampir** behält jetzt seine ganze **Heldenkraft** und die **Stärke** seiner Talente: Tag und Nacht wirken nur noch auf Faust und Waffe (vorher schwächte der Tag alles um ein Viertel – ein Held auf Stufe 500 machte als Vampir am Tag deutlich weniger Schaden als vorher). Das **Charakterfenster** zeigt beim Vampir den wahren Schaden mit Blut und Tageszeit, und unter der Maus steht, was gerade wirkt. Die **Aufträge** der Gildenherolde passen jetzt zur kargen Beute: Sie verlangen anderthalbmal so viel und bringen weniger – 18, 54 oder 135 Bronze statt 36, 108 oder 260, 100, 320 oder 850 Heldenerfahrung statt 150, 500 oder 1400, und ein Zubehörteil nur noch selten als Zugabe (4 und 10 % statt 15 und 35 %).
 > **2.2.3 – Schneiderei.** Kleider machen Leute: **Kapuze**, **Wappenrock** und **Umhang** aus Wolle – gefärbt wie Leder und am neuen **Schneidertisch** mit dem **Wappen eines Banners** bestickt (das Banner bleibt, es ist nur die Vorlage). Getragen werden sie auf drei neuen Zubehörplätzen unter dem Helden oder einfach mit Rechtsklick: die Kapuze um den Kopf mit Zipfel und Kragen, der Wappenrock vorn und hinten über der Rüstung (er schwingt im Lauf mit den Beinen), der Umhang mit dem Wappen auf dem Rücken bis in die Kniekehlen – er weht wie der Umhang von Minecraft und ersetzt ihn. So sieht man jedem Ritter an, zu welchem Haus er gehört.
 > **2.2.2 – Schmieden im Takt.** Am neuen **Schmiedeamboss** schmiedet man Waffen, Werkzeuge und Rüstungen: Auf dem Amboss liegt das Stück, darüber hebt sich der Hammer, und unten wandert ein Zeiger über die Leiste – fünf Schläge im Takt, jeder schneller und enger. Trifft man die goldene Mitte, stieben die Funken. Je genauer, desto besser die **Schmiedegüte**: solide, fein, meisterhaft oder legendär – mehr Schaden, schnelleres Abbauen, mehr Rüstung und Härte und bis zu 60 % mehr Haltbarkeit, und der Name leuchtet in der Farbe der Seltenheit. Jeder Schmiedegang kostet ein Stück des Materials; neu geschmiedet ersetzt die alte Güte – auch durch eine schlechtere. In den Schmieden der Dörfer steht jetzt ein Schmiedeamboss.
@@ -509,6 +510,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Der Blutpfad der Vampire** (seit 2.3.0): 15 Blutstufen durch aufgenommene Bluttropfen, ein Punkt je Stufe, fünf Fähigkeiten mit je drei Rängen in drei Reihen (Blutdurst, Sonnenhaut, Nachtjäger, Lebensraub, Schattenschwinge), Fenster mit Taste K, Anzeige mit Blutstufe | ✅ fertig |
+| **Der Marktstand** (seit 2.3.0): zwei Blöcke hoch, 16 Farben, Auslage mit neun Plätzen und Kasse, Waren auf der Theke, Dorfbewohner und Bürger kommen am Tag und kaufen zum Marktpreis, Fenster mit Marktbericht und Preisen, Trichter für die Kasse | ✅ fertig |
 | **Vampire behalten ihre Heldenkraft, Aufträge als Arbeit** (seit 2.2.4): Tag und Nacht wirken beim Vampir nur auf Faust und Waffe, der wahre Schaden im Charakterfenster; Aufträge verlangen anderthalbmal so viel, Lohn passend zur kargen Beute | ✅ fertig |
 | **Schneiderei** (seit 2.2.3): Schneidertisch mit Vorschau des Wappens, Kapuze, Wappenrock und Umhang (gefärbt wie Leder, mit Bannerwappen), drei neue Zubehörplätze, am Spieler in jeder Sicht | ✅ fertig |
 | **Schmieden im Takt** (seit 2.2.2): Schmiedeamboss, Fenster mit Zeiger, Zonen, Hammer und Funken; fünf Schläge, vier Gütestufen mit Schaden, Abbauen, Rüstung, Härte, Haltbarkeit und Seltenheit; Schmiedeambosse in den Dorfschmieden | ✅ fertig |
@@ -534,6 +537,10 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Der Blutpfad (2.3.0): das Fenster des Blutpfads auf Stufe 7 und ganz oben, der Aufstieg auf eine neue Blutstufe und die Anzeige des Vampirs](docs/bilder/blutpfad_2_3_0.jpg)
+
+![Der Marktstand (2.3.0): ein kleiner Markt mit drei Ständen, ein Stand aus der Nähe, ein Kunde kauft, der Stand von hinten, das Fenster mit Auslage, Kasse und Marktpreis, der Stand in der Hand](docs/bilder/marktstand_2_3_0.jpg)
 
 ![Vampire behalten ihre Heldenkraft (2.2.4): das Charakterfenster eines Vampirs auf Stufe 500 bei Nacht und am Tag – die Heldenkraft bleibt, nur Faust und Waffe folgen der Tageszeit](docs/bilder/vampir_2_2_4.jpg)
 
@@ -561,7 +568,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 1. Auf GitHub oben auf **Actions** klicken.
 2. Den neuesten erfolgreichen Lauf von **Build** öffnen (grüner Haken).
-3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.2.4.jar** herunterladen
+3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.3.0.jar** herunterladen
    (dafür musst du bei GitHub angemeldet sein).
 
 Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
@@ -569,7 +576,7 @@ Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
 **Installieren**
 
 1. NeoForge für 26.3 installieren und das NeoForge-Profil einmal im Launcher starten.
-2. Die Datei `kingdomsatwar-2.2.4.jar` in den Ordner `mods` kopieren
+2. Die Datei `kingdomsatwar-2.3.0.jar` in den Ordner `mods` kopieren
    (Windows: `%appdata%\.minecraft\mods`).
 3. Minecraft mit dem NeoForge-Profil starten und eine **neue** Welt anlegen: Die neuen Biome gibt es nur in neu
    angelegten Welten; Dörfer, die neuen Bauwerke, Erze, Kreaturen, Blumen, der Siegelkreis, die Drachennester und
@@ -590,13 +597,13 @@ Im Kreativmodus gibt es sechzehn eigene Tabs.
 Kingdoms at War läuft nur mit freigegebenen Mods (siehe „Regeln“) – dazu gehört **Essential**
 ([essential.gg](https://essential.gg/)). Damit öffnest du deine Welt für Freunde, ohne selbst einen Server aufzusetzen:
 
-1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.2.4.jar` in den Ordner `mods` legen.
+1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.3.0.jar` in den Ordner `mods` legen.
 2. Deine Welt starten, mit **Esc** das Pausenmenü öffnen, im Menü von Essential auf **Host** und dann **Start Hosting**
    klicken und Freunde einladen (bis zu acht spielen gleichzeitig).
 3. Jeder Mitspieler braucht genau dasselbe: NeoForge 26.3, **dieselbe Version** von Kingdoms at War und Essential.
 
 Dein Spiel ist dabei der Server – solange du spielst, können die anderen in deine Welt. Statt Essential geht auch
-**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.2.4.jar` im Ordner `mods`. Jeder hat seinen
+**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.3.0.jar` im Ordner `mods`. Jeder hat seinen
 eigenen Helden, sein eigenes Heer, seine eigenen Siedlungen, sein Fangbuch und sein Intro; die Geschichte der Welt (die
 Chronik), die Bosse und die fremden Reiche erlebt ihr gemeinsam. Tipp: Mit `/gamerule pvp false` können Spieler einander
 nicht verletzen – und ihre Heere verschonen einander dann auch.
@@ -613,6 +620,16 @@ Rat behält der Herr; mit ✘ setzt er einen Mitregenten ab, und jeder Mitregent
 ---
 
 ## Inhalte
+
+### Neu in 2.3.0: Marktstand und Blutpfad
+
+**Der Stand.** Aus drei Wolle (oben), zwei Stöcken, zwei Brettern und einem Fass baut man den **Marktstand**: unten eine Theke aus Fichte mit einem gestreiften Tuch davor und einer Platte aus Eiche, dahinter eine Kiste mit einem Sack und ein Fass, oben auf vier Pfosten eine schräge Markise mit gebogtem Saum. Er ist zwei Blöcke hoch; die Vorderseite zeigt zum Spieler, der ihn aufstellt, und dort stehen die Kunden. Mit einem **Farbstoff** färbt man Markise und Tuch um (sechzehn Farben). Er gehört dem, der ihn aufstellt – andere erfahren mit einem Rechtsklick, wem.
+
+**Auslage und Kasse.** Im Fenster liegen oben neun Plätze für die Waren, darunter die **Kasse** (Gold, Silber und Bronze, nur zum Herausnehmen) und ein Schild mit dem **Marktbericht**: ob geöffnet ist und wie viele Leute in der Nähe sind, wann der nächste Kunde kommt, wie viele Posten heute verkauft wurden und was sie eingebracht haben. Unter der Maus zeigt jede Ware ihren **Marktpreis** (zum Beispiel 20 Weizen für 3,5 Bronze); was der Markt nicht nimmt, sagt es auch. Die ersten sechs Waren liegen auf der Theke – ein großer Stapel als kleines Häufchen, Kürbis, Melone und Heu stehen –, und ist Geld in der Kasse, liegt hinten ein Türmchen Münzen. Ein **Trichter** von der Seite legt Waren nach, einer darunter holt die Münzen heraus.
+
+**Die Kundschaft.** Am Tag (wenn auch die Dorfbewohner arbeiten) sieht sich der Stand nach Leuten um: Dorfbewohner und Bürger der eigenen Siedlung in 24 Blöcken. Sind welche da, geht dann und wann einer herüber, stellt sich vor die Theke, sieht sich die Waren zwei Sekunden lang an und kauft einen **Posten** – so viel, wie einem auch die Dorfbewohner abkaufen (20 Weizen, 6 Leder, 18 Wolle, 16 Stämme …) –, mit Münzklang, einem zufriedenen Laut und grünen Funken. Im Schnitt kommt gut jede Minute ein Kunde, mit mehr Leuten ringsum öfter (höchstens fast doppelt so oft); nachts ist der Markt geschlossen. Die Preise sind die der Dorfbewohner, und unter voller Härte zahlt der Markt wie sie nur 70 %: Selbstgemachtes (Brot, Gebratenes, Bier, Wein und Brände, Geräuchertes, Eingemachtes, Kleidung) bringt etwas mehr als seine Zutaten, ein Getränk mit fünf Sternen mehr als eins mit drei, und Erze, Barren, Edelsteine, Waffen und Rüstungen nimmt der Markt nicht – die kaufen Schmied und Händler. Neue Fortschritte: **Markttag** (der erste Verkauf am eigenen Stand) und **Krämerseele** (eine Goldmünze an einem Stand).
+
+**Der Blutpfad.** Ein Vampir steigt nicht mehr als Held auf – dafür hat er seinen eigenen kleinen Pfad. Jeder **Bluttropfen**, den er aufnimmt (einer für ein Wesen, zwei für einen Dorfbewohner, Soldaten oder Spieler, fünf für einen Boss, dazu die Blutphiole), bringt ihn weiter: Blutstufe 2 nach zehn Tropfen, danach braucht jede Stufe fünf mehr, bis **Blutstufe 15** (zusammen 595 Tropfen). Jede Stufe gibt einen **Punkt**, und es gibt **fünf Fähigkeiten mit je drei Rängen** – genau so viele Ränge wie Punkte, ganz oben ist also alles ausgebaut. Ab Stufe 1: **Blutdurst** (jeder Blutpunkt hält 30 Sekunden länger, bis dreieinhalb Minuten) und **Sonnenhaut** (die Sonne brennt je Rang ein Viertel weniger); ab Stufe 5: **Nachtjäger** (Faust und Waffe nachts je Rang 5 % stärker und am Tag 5 % weniger geschwächt) und **Lebensraub** (jeder Treffer heilt je Rang 3 % des Schadens, auch ohne Blut); ab Stufe 10: **Schattenschwinge** (ein Tropfen trägt die Fledermaus je Rang 10 Sekunden länger, bis 50). Mit **Taste K** öffnet ein Vampir den Blutpfad statt des Heldenwegs (von dort geht es weiter zum Heldenweg): oben die Blutstufe und wie viele Tropfen bis zur nächsten fehlen, darunter die Fähigkeiten als kleiner Baum in drei Reihen, mit den Rängen und einem Plus-Knopf, solange ein Punkt frei ist; unter der Maus steht, was jeder Rang bringt. Die Anzeige oben links zeigt die Blutstufe, die fehlenden Tropfen und freie Punkte, und beim Aufstieg steht die neue Blutstufe groß in der Mitte. Neue Fortschritte: **Der Blutpfad** und **Herr der Nacht**.
 
 ### Neu in 2.2.4: Vampire behalten ihre Heldenkraft
 
@@ -5858,7 +5875,7 @@ Das Projekt ist ein normales NeoForge-Projekt mit [ModDevGradle](https://github.
 
 | Befehl | Wirkung |
 |---|---|
-| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.2.4.jar` |
+| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.3.0.jar` |
 | `./gradlew runClient` | Minecraft mit der Mod zum Testen starten |
 | `./gradlew runData` | Modelle, Rezepte, Loot-Tables, Tags, Weltgenerierung und Übersetzungen neu erzeugen |
 | `./gradlew runGameTestServer` | Automatische Tests in einem Minecraft-Server ausführen |

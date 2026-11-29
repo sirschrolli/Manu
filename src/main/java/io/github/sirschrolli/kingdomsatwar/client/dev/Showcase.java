@@ -183,6 +183,8 @@ final class Showcase {
                 case "sarg" -> VampireShowcase.coffinTest(steps);
                 case "fledermaus" -> VampireShowcase.batForm(steps);
                 case "vampir500" -> VampireShowcase.level500(steps);
+                case "blutpfad" -> VampireShowcase.bloodPath(steps);
+                case "markt" -> TradeShowcase.market(steps);
                 case "brauerei" -> BreweryShowcase.brewery(steps);
                 case "raeucherei" -> PantryShowcase.pantry(steps);
                 case "schmiede" -> SmithingShowcase.smithy(steps);

@@ -252,6 +252,15 @@ public final class ModAttachments {
      * wann, wann der nächste Blutpunkt fällig ist, ab wann er sich wieder verwandeln kann. Alle, die ihn sehen, bekommen es
      * zugeschickt (sie sehen eine Fledermaus); gespeichert wird es nur, solange er eine ist – nach dem Tod ist er es nicht mehr.
      */
+    /** Der Blutpfad eines Vampirs (seit 2.3.1): aufgenommene Tropfen und die Ränge seiner Fähigkeiten – nur er selbst sieht ihn. */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.Path>> BLOOD_PATH = ATTACHMENTS.register("blood_path",
+            () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.Path.NONE)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.Path.CODEC.fieldOf("path"),
+                            path -> path.essence() > 0 || !path.ranks().isEmpty())
+                    .sync((holder, to) -> holder == to, io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.Path.STREAM_CODEC)
+                    .copyOnDeath()
+                    .build());
+
     public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.vampire.BatForm.State>> BAT_FORM = ATTACHMENTS.register("bat_form",
             () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.vampire.BatForm.State.NONE)
                     .serialize(io.github.sirschrolli.kingdomsatwar.vampire.BatForm.State.CODEC.fieldOf("bat"),

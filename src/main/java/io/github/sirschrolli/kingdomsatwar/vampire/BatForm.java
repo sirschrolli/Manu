@@ -139,6 +139,11 @@ public final class BatForm {
      * sie den frischesten Punkt, und Punkte verfliegen derweil wie immer. Für die Anzeige.
      */
     public static long remaining(Vampirism.State blood, State bat, long now) {
+        return remaining(blood, bat, now, DRAIN_TICKS);
+    }
+
+    /** Wie {@link #remaining(Vampirism.State, State, long)}, mit {@code drainTicks} je Blutpunkt (Schattenschwinge, seit 2.3.1). */
+    public static long remaining(Vampirism.State blood, State bat, long now, int drainTicks) {
         if (!bat.active()) {
             return 0L;
         }
@@ -157,7 +162,7 @@ public final class BatForm {
                 return at - now;
             }
             points.removeLast();
-            at += DRAIN_TICKS;
+            at += drainTicks;
         }
     }
 
@@ -216,7 +221,7 @@ public final class BatForm {
         if (player.isFallFlying()) {
             player.stopFallFlying();
         }
-        player.setData(ModAttachments.BAT_FORM, new State(now, now + DRAIN_TICKS, 0L));
+        player.setData(ModAttachments.BAT_FORM, new State(now, now + BloodPath.batTicks(player), 0L));
         // halb so viel Leben: das Leben schrumpft mit (wer 14 von 20 hat, hat als Fledermaus 7 von 10)
         float health = player.getHealth();
         apply(player);
@@ -401,7 +406,7 @@ public final class BatForm {
                 revert(player, Reason.BLOOD);
                 return;
             }
-            player.setData(ModAttachments.BAT_FORM, new State(state.since(), now + DRAIN_TICKS, 0L));
+            player.setData(ModAttachments.BAT_FORM, new State(state.since(), now + BloodPath.batTicks(player), 0L));
             if (!free) {
                 level.sendParticles(new DustParticleOptions(0x8A0A1A, 0.9f), player.getX(), player.getY() + 0.4, player.getZ(), 6, 0.2, 0.2, 0.2, 0.0);
             }

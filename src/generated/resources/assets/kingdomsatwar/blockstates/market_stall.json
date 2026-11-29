@@ -1,0 +1,484 @@
+{
+  "variants": {
+    "color=black,facing=east,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_black",
+      "y": 90
+    },
+    "color=black,facing=east,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_black",
+      "y": 90
+    },
+    "color=black,facing=north,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_black"
+    },
+    "color=black,facing=north,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_black"
+    },
+    "color=black,facing=south,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_black",
+      "y": 180
+    },
+    "color=black,facing=south,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_black",
+      "y": 180
+    },
+    "color=black,facing=west,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_black",
+      "y": 270
+    },
+    "color=black,facing=west,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_black",
+      "y": 270
+    },
+    "color=blue,facing=east,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_blue",
+      "y": 90
+    },
+    "color=blue,facing=east,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_blue",
+      "y": 90
+    },
+    "color=blue,facing=north,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_blue"
+    },
+    "color=blue,facing=north,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_blue"
+    },
+    "color=blue,facing=south,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_blue",
+      "y": 180
+    },
+    "color=blue,facing=south,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_blue",
+      "y": 180
+    },
+    "color=blue,facing=west,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_blue",
+      "y": 270
+    },
+    "color=blue,facing=west,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_blue",
+      "y": 270
+    },
+    "color=brown,facing=east,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_brown",
+      "y": 90
+    },
+    "color=brown,facing=east,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_brown",
+      "y": 90
+    },
+    "color=brown,facing=north,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_brown"
+    },
+    "color=brown,facing=north,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_brown"
+    },
+    "color=brown,facing=south,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_brown",
+      "y": 180
+    },
+    "color=brown,facing=south,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_brown",
+      "y": 180
+    },
+    "color=brown,facing=west,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_brown",
+      "y": 270
+    },
+    "color=brown,facing=west,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_brown",
+      "y": 270
+    },
+    "color=cyan,facing=east,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_cyan",
+      "y": 90
+    },
+    "color=cyan,facing=east,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_cyan",
+      "y": 90
+    },
+    "color=cyan,facing=north,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_cyan"
+    },
+    "color=cyan,facing=north,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_cyan"
+    },
+    "color=cyan,facing=south,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_cyan",
+      "y": 180
+    },
+    "color=cyan,facing=south,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_cyan",
+      "y": 180
+    },
+    "color=cyan,facing=west,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_cyan",
+      "y": 270
+    },
+    "color=cyan,facing=west,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_cyan",
+      "y": 270
+    },
+    "color=gray,facing=east,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_gray",
+      "y": 90
+    },
+    "color=gray,facing=east,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_gray",
+      "y": 90
+    },
+    "color=gray,facing=north,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_gray"
+    },
+    "color=gray,facing=north,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_gray"
+    },
+    "color=gray,facing=south,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_gray",
+      "y": 180
+    },
+    "color=gray,facing=south,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_gray",
+      "y": 180
+    },
+    "color=gray,facing=west,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_gray",
+      "y": 270
+    },
+    "color=gray,facing=west,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_gray",
+      "y": 270
+    },
+    "color=green,facing=east,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_green",
+      "y": 90
+    },
+    "color=green,facing=east,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_green",
+      "y": 90
+    },
+    "color=green,facing=north,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_green"
+    },
+    "color=green,facing=north,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_green"
+    },
+    "color=green,facing=south,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_green",
+      "y": 180
+    },
+    "color=green,facing=south,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_green",
+      "y": 180
+    },
+    "color=green,facing=west,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_green",
+      "y": 270
+    },
+    "color=green,facing=west,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_green",
+      "y": 270
+    },
+    "color=light_blue,facing=east,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_light_blue",
+      "y": 90
+    },
+    "color=light_blue,facing=east,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_light_blue",
+      "y": 90
+    },
+    "color=light_blue,facing=north,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_light_blue"
+    },
+    "color=light_blue,facing=north,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_light_blue"
+    },
+    "color=light_blue,facing=south,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_light_blue",
+      "y": 180
+    },
+    "color=light_blue,facing=south,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_light_blue",
+      "y": 180
+    },
+    "color=light_blue,facing=west,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_light_blue",
+      "y": 270
+    },
+    "color=light_blue,facing=west,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_light_blue",
+      "y": 270
+    },
+    "color=light_gray,facing=east,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_light_gray",
+      "y": 90
+    },
+    "color=light_gray,facing=east,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_light_gray",
+      "y": 90
+    },
+    "color=light_gray,facing=north,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_light_gray"
+    },
+    "color=light_gray,facing=north,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_light_gray"
+    },
+    "color=light_gray,facing=south,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_light_gray",
+      "y": 180
+    },
+    "color=light_gray,facing=south,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_light_gray",
+      "y": 180
+    },
+    "color=light_gray,facing=west,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_light_gray",
+      "y": 270
+    },
+    "color=light_gray,facing=west,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_light_gray",
+      "y": 270
+    },
+    "color=lime,facing=east,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_lime",
+      "y": 90
+    },
+    "color=lime,facing=east,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_lime",
+      "y": 90
+    },
+    "color=lime,facing=north,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_lime"
+    },
+    "color=lime,facing=north,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_lime"
+    },
+    "color=lime,facing=south,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_lime",
+      "y": 180
+    },
+    "color=lime,facing=south,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_lime",
+      "y": 180
+    },
+    "color=lime,facing=west,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_lime",
+      "y": 270
+    },
+    "color=lime,facing=west,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_lime",
+      "y": 270
+    },
+    "color=magenta,facing=east,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_magenta",
+      "y": 90
+    },
+    "color=magenta,facing=east,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_magenta",
+      "y": 90
+    },
+    "color=magenta,facing=north,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_magenta"
+    },
+    "color=magenta,facing=north,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_magenta"
+    },
+    "color=magenta,facing=south,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_magenta",
+      "y": 180
+    },
+    "color=magenta,facing=south,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_magenta",
+      "y": 180
+    },
+    "color=magenta,facing=west,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_magenta",
+      "y": 270
+    },
+    "color=magenta,facing=west,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_magenta",
+      "y": 270
+    },
+    "color=orange,facing=east,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_orange",
+      "y": 90
+    },
+    "color=orange,facing=east,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_orange",
+      "y": 90
+    },
+    "color=orange,facing=north,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_orange"
+    },
+    "color=orange,facing=north,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_orange"
+    },
+    "color=orange,facing=south,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_orange",
+      "y": 180
+    },
+    "color=orange,facing=south,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_orange",
+      "y": 180
+    },
+    "color=orange,facing=west,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_orange",
+      "y": 270
+    },
+    "color=orange,facing=west,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_orange",
+      "y": 270
+    },
+    "color=pink,facing=east,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_pink",
+      "y": 90
+    },
+    "color=pink,facing=east,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_pink",
+      "y": 90
+    },
+    "color=pink,facing=north,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_pink"
+    },
+    "color=pink,facing=north,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_pink"
+    },
+    "color=pink,facing=south,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_pink",
+      "y": 180
+    },
+    "color=pink,facing=south,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_pink",
+      "y": 180
+    },
+    "color=pink,facing=west,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_pink",
+      "y": 270
+    },
+    "color=pink,facing=west,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_pink",
+      "y": 270
+    },
+    "color=purple,facing=east,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_purple",
+      "y": 90
+    },
+    "color=purple,facing=east,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_purple",
+      "y": 90
+    },
+    "color=purple,facing=north,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_purple"
+    },
+    "color=purple,facing=north,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_purple"
+    },
+    "color=purple,facing=south,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_purple",
+      "y": 180
+    },
+    "color=purple,facing=south,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_purple",
+      "y": 180
+    },
+    "color=purple,facing=west,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_purple",
+      "y": 270
+    },
+    "color=purple,facing=west,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_purple",
+      "y": 270
+    },
+    "color=red,facing=east,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_red",
+      "y": 90
+    },
+    "color=red,facing=east,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_red",
+      "y": 90
+    },
+    "color=red,facing=north,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_red"
+    },
+    "color=red,facing=north,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_red"
+    },
+    "color=red,facing=south,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_red",
+      "y": 180
+    },
+    "color=red,facing=south,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_red",
+      "y": 180
+    },
+    "color=red,facing=west,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_red",
+      "y": 270
+    },
+    "color=red,facing=west,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_red",
+      "y": 270
+    },
+    "color=white,facing=east,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_white",
+      "y": 90
+    },
+    "color=white,facing=east,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_white",
+      "y": 90
+    },
+    "color=white,facing=north,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_white"
+    },
+    "color=white,facing=north,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_white"
+    },
+    "color=white,facing=south,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_white",
+      "y": 180
+    },
+    "color=white,facing=south,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_white",
+      "y": 180
+    },
+    "color=white,facing=west,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_white",
+      "y": 270
+    },
+    "color=white,facing=west,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_white",
+      "y": 270
+    },
+    "color=yellow,facing=east,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_yellow",
+      "y": 90
+    },
+    "color=yellow,facing=east,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_yellow",
+      "y": 90
+    },
+    "color=yellow,facing=north,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_yellow"
+    },
+    "color=yellow,facing=north,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_yellow"
+    },
+    "color=yellow,facing=south,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_yellow",
+      "y": 180
+    },
+    "color=yellow,facing=south,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_yellow",
+      "y": 180
+    },
+    "color=yellow,facing=west,half=lower": {
+      "model": "kingdomsatwar:block/market_stall_lower_yellow",
+      "y": 270
+    },
+    "color=yellow,facing=west,half=upper": {
+      "model": "kingdomsatwar:block/market_stall_upper_yellow",
+      "y": 270
+    }
+  }
+}

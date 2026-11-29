@@ -2039,6 +2039,7 @@ public class ModRecipeProvider extends RecipeProvider {
         pantry(garlic);
         // die Schneiderei (2.2): Schneidertisch, Kapuze, Wappenrock, Umhang – gefärbt wie Leder
         tailoring();
+        trade();
         // der Schmiedeamboss (2.2): ein Amboss auf einem Klotz
         shapeless(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Smithing.SMITHING_ANVIL.get())
                 .requires(Items.ANVIL).requires(ItemTags.LOGS)
@@ -2057,6 +2058,15 @@ public class ModRecipeProvider extends RecipeProvider {
                 .requires(ItemTags.WOODEN_SLABS)
                 .unlockedBy(getHasName(ModItems.COOKED_VENISON.get()), has(ModItems.COOKED_VENISON.get()))
                 .save(output, key("feast"));
+    }
+
+    /** Der Handel (2.3): der Marktstand – Markise aus Wolle, zwei Pfosten, Theke mit Fass. */
+    private void trade() {
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Trade.MARKET_STALL.get())
+                .pattern("WWW").pattern("S S").pattern("PBP")
+                .define('W', ItemTags.WOOL).define('S', Items.STICK).define('P', ItemTags.PLANKS).define('B', Items.BARREL)
+                .unlockedBy("has_coin", has(ModItems.BRONZE_COIN.get()))
+                .save(output, key("market_stall"));
     }
 
     /** Die Schneiderei (2.2): der Tisch und die drei Kleidungsstücke (aus Wolle, gefärbt wie Leder). */

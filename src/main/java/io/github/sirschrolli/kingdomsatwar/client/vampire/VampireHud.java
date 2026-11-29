@@ -102,7 +102,7 @@ public final class VampireHud {
         int y = 6;
         boolean bat = io.github.sirschrolli.kingdomsatwar.vampire.BatForm.isBat(player);
         // ein weicher dunkler Grund (wie bei der Heldenstufe), in der Sonne rötlich
-        HeroGui.shade(g, x + 62.0f, y + (bat ? 19.0f : 15.0f), 150.0f, bat ? 52.0f : 44.0f, 0.55f);
+        HeroGui.shade(g, x + 62.0f, y + (bat ? 23.0f : 19.0f), 150.0f, bat ? 60.0f : 52.0f, 0.55f);
         if (burn > 0.01f) {
             HeroGui.light(g, HeroGui.GLOW, x + 8.0f, y + 8.0f, 44.0f, 0.0f, 0xFFFF3020, 0.5f * burn);
         }
@@ -173,7 +173,7 @@ public final class VampireHud {
         if (points > 0) {
             String damage = String.format(java.util.Locale.ROOT, "%.1f", Vampirism.bloodDamage(points)).replace('.', ',');
             int speed = Math.round((float) Vampirism.bloodSpeed(points) * 100.0f);
-            int steal = Math.round(Vampirism.bloodSteal(points) * 100.0f);
+            int steal = Math.round((Vampirism.bloodSteal(points) + io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.drain(player)) * 100.0f);
             info = Component.translatable("hud.kingdomsatwar.vampire.bonus", damage, speed, steal);
         } else {
             info = Component.translatable("hud.kingdomsatwar.vampire.hungry");
@@ -195,7 +195,7 @@ public final class VampireHud {
                 line = Component.translatable("hud.kingdomsatwar.vampire.bat_free");
             } else {
                 long left = io.github.sirschrolli.kingdomsatwar.vampire.BatForm.remaining(state,
-                        player.getData(ModAttachments.BAT_FORM), time);
+                        player.getData(ModAttachments.BAT_FORM), time, io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.batTicks(player));
                 int s = (int) (left / 20);
                 line = Component.translatable("hud.kingdomsatwar.vampire.bat", String.format("%d:%02d", s / 60, s % 60));
                 if (left < 10 * 20 && (now / 220) % 2 == 0) {
@@ -204,6 +204,25 @@ public final class VampireHud {
             }
             g.text(font, line, 0, 22, color, true);
         }
+        // der Blutpfad (seit 2.3.1): Stufe, wie viele Tropfen noch fehlen, freie Punkte
+        io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.Path path = io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.of(player);
+        int py = bat ? 33 : 22;
+        int level = path.level();
+        Component stage = level >= io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.MAX_LEVEL
+                ? Component.translatable("hud.kingdomsatwar.vampire.path.max", level)
+                : Component.translatable("hud.kingdomsatwar.vampire.path", level,
+                        io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.total(level + 1) - path.essence());
+        g.text(font, stage, 0, py, 0xFFD06070, true);
+        if (path.unspent() > 0) {
+            Component free = Component.translatable("hud.kingdomsatwar.vampire.path.points", path.unspent(),
+                    io.github.sirschrolli.kingdomsatwar.client.ModKeyMappings.CHARACTER.getTranslatedKeyMessage());
+            float pulse = 0.7f + 0.3f * Mth.sin(seconds * 4.0f);
+            g.text(font, free, font.width(stage) + 6, py, ARGB.color(Math.round(255 * pulse), 0xFFD27A), true);
+        }
+        // eine feine Leiste darunter
+        float progress = io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.progress(path.essence());
+        g.fill(0, py + 10, 100, py + 11, 0x60401018);
+        g.fill(0, py + 10, Math.round(100 * progress), py + 11, 0xFFB0142A);
         g.pose().popMatrix();
 
         // in der Sonne: die Warnung

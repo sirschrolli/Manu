@@ -75,6 +75,7 @@ public final class KingdomsAtWar {
         io.github.sirschrolli.kingdomsatwar.registry.Pantry.init();          // seit 2.2: Räucherei und Vorrat
         io.github.sirschrolli.kingdomsatwar.registry.Smithing.init();        // seit 2.2: Schmieden im Takt
         io.github.sirschrolli.kingdomsatwar.registry.Tailoring.init();       // seit 2.2: Schneiderei
+        io.github.sirschrolli.kingdomsatwar.registry.Trade.init();           // seit 2.3: Handel
         io.github.sirschrolli.kingdomsatwar.registry.ArenaGear.init();       // seit 1.9: Arenasiegel, Sturmdreizack, Wurfnetz, Ventor
         io.github.sirschrolli.kingdomsatwar.registry.SerpentGear.init();     // seit 1.10: Schlangenaltar, Schlangenzahn, Quetzalfedern
         io.github.sirschrolli.kingdomsatwar.registry.PhaseSanctuary.init();   // seit 1.5: Leerenthron, Phasenklinge, Phasmor

@@ -86,6 +86,55 @@ public final class VillageLocator {
         return null;
     }
 
+    /**
+     * Alle Dörfer in {@code radius} Blöcken (waagrecht) um {@code from} – für den Kartentisch (seit 2.3.1). Gesucht wird in allen
+     * Rasterfeldern, die der Umkreis berührt; jedes Dorf nur einmal.
+     */
+    public static List<Found> within(ServerLevel level, BlockPos from, int radius) {
+        var registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+        List<Holder<Structure>> villages = new ArrayList<>();
+        for (VillageStyle style : VillageStyle.values()) {
+            registry.get(ModStructures.village(style)).ifPresent(villages::add);
+        }
+        List<Found> found = new ArrayList<>();
+        if (villages.isEmpty()) {
+            return found;
+        }
+        ChunkGeneratorStructureState state = level.getChunkSource().getGeneratorState();
+        RandomSpreadStructurePlacement spread = null;
+        for (StructurePlacement placement : state.getPlacementsForStructure(villages.get(0))) {
+            if (placement instanceof RandomSpreadStructurePlacement random) {
+                spread = random;
+            }
+        }
+        if (spread == null) {
+            return found;
+        }
+        StructureManager structures = level.structureManager();
+        int rings = radius / (spread.spacing() * 16) + 1;
+        int ox = from.getX() >> 4;
+        int oz = from.getZ() >> 4;
+        java.util.Set<ChunkPos> seen = new java.util.HashSet<>();
+        for (int x = -rings; x <= rings; x++) {
+            for (int z = -rings; z <= rings; z++) {
+                ChunkPos target = spread.getPotentialStructureChunk(state.getLevelSeed(), ox + spread.spacing() * x, oz + spread.spacing() * z);
+                if (!seen.add(target) || !spread.isStructureChunk(state, target.x(), target.z())) {
+                    continue;
+                }
+                int dx = target.getMiddleBlockX() - from.getX();
+                int dz = target.getMiddleBlockZ() - from.getZ();
+                if (dx * (long) dx + dz * (long) dz > (long) (radius + 64) * (radius + 64)) {
+                    continue;
+                }
+                Found village = at(level, structures, villages, spread, target);
+                if (village != null && village.center().distSqr(from) <= (long) radius * radius) {
+                    found.add(village);
+                }
+            }
+        }
+        return found;
+    }
+
     private static @Nullable Found at(ServerLevel level, StructureManager structures, List<Holder<Structure>> villages,
             RandomSpreadStructurePlacement spread, ChunkPos target) {
         for (Holder<Structure> village : villages) {

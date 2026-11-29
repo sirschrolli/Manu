@@ -318,6 +318,12 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .goal().when("arms", p -> granted())
                 .text("Coat of Arms", "Wappenträger", "Put the coat of arms of a banner on a garment",
                         "Bring das Wappen eines Banners auf ein Kleidungsstück");
+        // der Handel (2.3)
+        node("kingdoms/market_day", "kingdoms/root", () -> io.github.sirschrolli.kingdomsatwar.registry.Trade.MARKET_STALL.get())
+                .when("sale", p -> granted())
+                .text("Market Day", "Markttag", "Sell something at your own market stall", "Verkaufe etwas an deinem eigenen Marktstand");
+        node("kingdoms/market_gold", "kingdoms/market_day", ModItems.GOLD_COIN).goal().when("gold", p -> granted())
+                .text("Shopkeeper", "Krämerseele", "Earn a gold coin at one market stall", "Nimm an einem Marktstand eine Goldmünze ein");
         // Räucherei und Vorrat (2.2)
         node("kingdoms/smokehouse", "kingdoms/root", () -> io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKEHOUSE.get()).any()
                 .when("meat", p -> p.has(io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKED_MEAT.get()))
@@ -547,6 +553,11 @@ final class ModAdvancements extends AdvancementSubProvider {
                         "Nimm als Vampir die Gestalt einer Fledermaus an");
         node("hero/bloodlust", "hero/vampire", ModItems.BLOOD_VIAL).challenge().hidden().when("full", p -> granted())
                 .text("Bloodlust", "Blutrausch", "Hold the most blood points a vampire can carry", "Trage so viele Blutpunkte, wie ein Vampir nur kann");
+        // der Blutpfad (2.3.1)
+        node("hero/blood_skill", "hero/vampire", ModItems.BLOOD_VIAL).hidden().when("learned", p -> granted())
+                .text("The Blood Path", "Der Blutpfad", "Learn a skill on the blood path", "Lerne eine Fähigkeit des Blutpfads");
+        node("hero/blood_path", "hero/blood_skill", () -> net.minecraft.world.item.Items.WITHER_ROSE).challenge().hidden().when("max", p -> granted())
+                .text("Lord of the Night", "Herr der Nacht", "Reach the highest blood level", "Erreiche die höchste Blutstufe");
     }
 
     private static String englishArticle(String en) {
