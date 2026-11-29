@@ -138,6 +138,9 @@ final class AccessoryLang {
         text.add("key.kingdomsatwar.accessories", "Accessories", "Zubehör");
         text.add("key.kingdomsatwar.backpack", "Open worn backpack", "Getragenen Rucksack öffnen");
         text.add("message.kingdomsatwar.backpack.none", "You are not wearing a backpack.", "Du trägst keinen Rucksack auf dem Rücken.");
+        text.add("message.kingdomsatwar.backpack.worn", "Backpack on your back – open it with %s or the button in your inventory.",
+                "Rucksack auf dem Rücken – öffnen mit %s oder dem Knopf im Inventar.");
+        text.add("gui.kingdomsatwar.backpack.open", "Open backpack", "Rucksack öffnen");
     }
 
     private static void stat(HeroLang.Text text, String key, String english, String deutsch) {

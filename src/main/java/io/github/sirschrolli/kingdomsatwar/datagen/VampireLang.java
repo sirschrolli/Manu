@@ -43,6 +43,7 @@ final class VampireLang {
         text.add("hud.kingdomsatwar.vampire.timeless", "No day here", "Hier gibt es keinen Tag");
         text.add("hud.kingdomsatwar.vampire.sun", "THE SUN BURNS!", "DIE SONNE BRENNT!");
         text.add("hud.kingdomsatwar.vampire.fades", "next drop fades in %s", "nächster Tropfen verfliegt in %s");
+        text.add("hud.kingdomsatwar.vampire.hungry", "Kill to drink blood", "Töte, um Blut zu trinken");
         text.add("hud.kingdomsatwar.vampire.bonus", "+%s damage · +%s%% speed · %s%% lifesteal", "+%s Schaden · +%s %% Tempo · %s %% Lebensraub");
         text.add("screen.kingdomsatwar.character.vampire", "Vampire – the blood replaces leveling", "Vampir – das Blut ersetzt den Aufstieg");
         // der Vampir, die Blutphiole und der Sarg

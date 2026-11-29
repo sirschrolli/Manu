@@ -210,6 +210,93 @@ def blood_vial() -> Image.Image:
     return img
 
 
+# ----------------------------------------------------------------------------------------------- Anzeige des Vampirs
+
+def _art(rows: list[str], colors: dict) -> Image.Image:
+    img = Image.new("RGBA", (len(rows[0]), len(rows)), (0, 0, 0, 0))
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch in colors:
+                img.putpixel((x, y), colors[ch])
+    return img
+
+
+HUD_COLORS = {
+    "o": hexc("#1e0206"), "R": hexc("#c0182a"), "D": hexc("#7c0a16"), "L": hexc("#e8404e"), "w": hexc("#ffb0b0"),
+    "e": hexc("#3a1a1e", 170), "E": hexc("#5a2a30", 200),
+    "y": hexc("#ffd24a"), "Y": hexc("#fff4b0"), "O": hexc("#ff9a1a"), "q": hexc("#8a4a08"),
+    "m": hexc("#dfe6f4"), "M": hexc("#ffffff"), "n": hexc("#8a96b4"), "s": hexc("#4a5470"),
+    "b": hexc("#140206"), "B": hexc("#3a0610"), "r": hexc("#8a0e1e"), "f": hexc("#f4ece0"),
+}
+
+DROP_FULL = [
+    "...o...",
+    "..oLo..",
+    "..oRo..",
+    ".oLRRo.",
+    ".owRRo.",
+    "oLwRRDo",
+    "oRRRRDo",
+    "oDRRDDo",
+    ".oDDDo.",
+    "..ooo..",
+]
+DROP_EMPTY = [
+    "...o...",
+    "..oEo..",
+    "..oeo..",
+    ".oEeeo.",
+    ".oeeeo.",
+    "oEeeeeo",
+    "oeeeeeo",
+    "oeeeeeo",
+    ".oeeeo.",
+    "..ooo..",
+]
+SUN = [
+    "....y....",
+    ".y..y..y.",
+    "..yOOOy..",
+    "..OYYYO..",
+    "yyOYYYOyy",
+    "..OYYYO..",
+    "..yOOOy..",
+    ".y..y..y.",
+    "....y....",
+]
+MOON = [
+    "...sss...",
+    "..smmms..",
+    ".smMms...",
+    ".smMs..n.",
+    ".smMs....",
+    ".smMms...",
+    "..smmmms.",
+    "...ssss..",
+    ".........",
+]
+BAT = [
+    "................",
+    "................",
+    "..b..........b..",
+    ".bBb..b..b..bBb.",
+    ".bBBb.bbbb.bBBb.",
+    ".bBrBbbBBbbBrBb.",
+    ".bBrrBBrrBBrrBb.",
+    "..bBrrrrrrrrBb..",
+    "..bBrBrrrrBrBb..",
+    "...bb.bRRb.bb...",
+    "......bffb......",
+    ".......bb.......",
+    "................",
+]
+
+
+def hud_sprites() -> dict[str, Image.Image]:
+    return {"drop_full": _art(DROP_FULL, HUD_COLORS), "drop_empty": _art(DROP_EMPTY, HUD_COLORS), "sun": _art(SUN, HUD_COLORS),
+            "moon": _art(MOON, HUD_COLORS), "emblem": _art(BAT, HUD_COLORS)}
+
+
 OUTPUTS = {
     "block/coffin_wood": coffin_wood, "block/coffin_lid": coffin_lid, "block/coffin_rim": coffin_rim,
     "block/coffin_velvet": coffin_velvet, "block/coffin_silk": coffin_silk, "block/coffin_silver": coffin_silver,
@@ -225,6 +312,11 @@ def main() -> None:
         out.parent.mkdir(parents=True, exist_ok=True)
         img.save(out)
         images[key] = img
+    for name, img in hud_sprites().items():
+        out = TEX / "gui/sprites/vampire" / f"{name}.png"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        img.save(out)
+        images["gui/" + name] = img.resize((16, 16), Image.NEAREST) if img.size != (16, 16) else img
     if len(sys.argv) > 1:
         zoom = 10
         sheet = Image.new("RGBA", (len(images) * (16 * zoom + 8), 16 * zoom), (40, 40, 48, 255))

@@ -4,7 +4,6 @@ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.rules.WorldModes;
 import java.util.Map;
 import java.util.WeakHashMap;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.Tooltip;
@@ -33,17 +32,18 @@ import org.jspecify.annotations.Nullable;
 public final class WorldModeButton {
     /** Die vier Modi. */
     public enum Mode {
-        STANDARD("standard", WorldCreationUiState.SelectedGameMode.SURVIVAL, false, ChatFormatting.WHITE),
-        HARDCORE("hardcore", WorldCreationUiState.SelectedGameMode.HARDCORE, false, ChatFormatting.RED),
-        CREATIVE("creative", WorldCreationUiState.SelectedGameMode.CREATIVE, false, ChatFormatting.AQUA),
-        VAMPIRE("vampire", WorldCreationUiState.SelectedGameMode.SURVIVAL, true, ChatFormatting.DARK_RED);
+        STANDARD("standard", WorldCreationUiState.SelectedGameMode.SURVIVAL, false, 0xFFFFFF),
+        HARDCORE("hardcore", WorldCreationUiState.SelectedGameMode.HARDCORE, false, 0xFFB040),
+        CREATIVE("creative", WorldCreationUiState.SelectedGameMode.CREATIVE, false, 0x7AE8FF),
+        VAMPIRE("vampire", WorldCreationUiState.SelectedGameMode.SURVIVAL, true, 0xFF5A70);
 
         final String id;
         final WorldCreationUiState.SelectedGameMode gameMode;
         final boolean vampire;
-        final ChatFormatting color;
+        /** Die Farbe des Namens (hell genug für den grauen Knopf). */
+        final int color;
 
-        Mode(String id, WorldCreationUiState.SelectedGameMode gameMode, boolean vampire, ChatFormatting color) {
+        Mode(String id, WorldCreationUiState.SelectedGameMode gameMode, boolean vampire, int color) {
             this.id = id;
             this.gameMode = gameMode;
             this.vampire = vampire;
@@ -51,7 +51,7 @@ public final class WorldModeButton {
         }
 
         Component label() {
-            return Component.translatable("worldmode.kingdomsatwar." + this.id).withStyle(this.color);
+            return Component.translatable("worldmode.kingdomsatwar." + this.id).withColor(this.color);
         }
 
         Component info() {
@@ -95,6 +95,20 @@ public final class WorldModeButton {
         }
         state.setGameRules(rules);
         state.setGameMode(mode.gameMode);
+    }
+
+    /** Für die Vorführung: stellt das Fenster auf diesen Modus (wie ein Klick auf den Knopf). */
+    public static void select(CreateWorldScreen screen, Mode mode) {
+        apply(screen.getUiState(), mode);
+        Ui ui = OPEN.get(screen);
+        if (ui != null) {
+            syncing = true;
+            try {
+                ui.mode().setValue(mode);
+            } finally {
+                syncing = false;
+            }
+        }
     }
 
     @SubscribeEvent

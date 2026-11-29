@@ -1,0 +1,437 @@
+package io.github.sirschrolli.kingdomsatwar.gametest;
+
+import com.mojang.authlib.GameProfile;
+import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.entity.monster.VampireEntity;
+import io.github.sirschrolli.kingdomsatwar.hero.HeroLevel;
+import io.github.sirschrolli.kingdomsatwar.registry.ModAttachments;
+import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
+import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
+import io.github.sirschrolli.kingdomsatwar.rules.WorldModes;
+import io.github.sirschrolli.kingdomsatwar.vampire.CoffinBlock;
+import io.github.sirschrolli.kingdomsatwar.vampire.Vampirism;
+import io.netty.channel.ChannelHandler;
+import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.List;
+import java.util.UUID;
+import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.gametest.framework.FunctionGameTestInstance;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.TestData;
+import net.minecraft.gametest.framework.TestEnvironmentDefinition;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+
+/**
+ * Tests des Vampir-Modus (2.0): Weltmodus, Verwandlung, kein Aufstieg, Blutpunkte (Verfall, Obergrenze, jeder Punkt stärker),
+ * Tag und Nacht, Sonne, Vampire (Biss, Schattenschritt, seinesgleichen verschont), Särge. Die Tests mit Tageszeit laufen in
+ * eigenen Umgebungen (eigene Durchgänge), damit sie die Uhr der Welt stellen dürfen, ohne andere Tests zu stören.
+ */
+final class VampireGameTests {
+    private static final Identifier ARENA = KingdomsAtWar.id("test_arena");
+
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RULES =
+            ModGameTests.TEST_FUNCTIONS.register("vampire_rules", () -> VampireGameTests::rules);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONVERSION =
+            ModGameTests.TEST_FUNCTIONS.register("vampire_conversion", () -> VampireGameTests::conversion);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FEEDING =
+            ModGameTests.TEST_FUNCTIONS.register("vampire_feeding", () -> VampireGameTests::feeding);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KIN =
+            ModGameTests.TEST_FUNCTIONS.register("vampire_spares_kin", () -> VampireGameTests::kin);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHADOW_STEP =
+            ModGameTests.TEST_FUNCTIONS.register("vampire_shadow_step", () -> VampireGameTests::shadowStep);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BITE =
+            ModGameTests.TEST_FUNCTIONS.register("vampire_bite", () -> VampireGameTests::bite);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DAY =
+            ModGameTests.TEST_FUNCTIONS.register("vampire_day", () -> VampireGameTests::day);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COFFIN_DAY =
+            ModGameTests.TEST_FUNCTIONS.register("vampire_coffin_day", () -> VampireGameTests::coffinDay);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NIGHT =
+            ModGameTests.TEST_FUNCTIONS.register("vampire_night", () -> VampireGameTests::night);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COFFIN_NIGHT =
+            ModGameTests.TEST_FUNCTIONS.register("vampire_coffin_night", () -> VampireGameTests::coffinNight);
+
+    private VampireGameTests() {}
+
+    static void init() {}
+
+    static void register(RegisterGameTestsEvent event) {
+        Holder<TestEnvironmentDefinition<?>> plain = event.registerEnvironment(KingdomsAtWar.id("vampire"));
+        Holder<TestEnvironmentDefinition<?>> day = event.registerEnvironment(KingdomsAtWar.id("vampire_day"));
+        Holder<TestEnvironmentDefinition<?>> night = event.registerEnvironment(KingdomsAtWar.id("vampire_night"));
+        for (var test : List.of(RULES, CONVERSION, FEEDING, KIN, SHADOW_STEP, BITE)) {
+            event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
+                    new TestData<>(plain, Level.OVERWORLD, ARENA, 300, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
+        }
+        for (var test : List.of(DAY, COFFIN_DAY)) {
+            event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
+                    new TestData<>(day, Level.OVERWORLD, ARENA, 300, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
+        }
+        for (var test : List.of(NIGHT, COFFIN_NIGHT)) {
+            event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
+                    new TestData<>(night, Level.OVERWORLD, ARENA, 300, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
+        }
+    }
+
+    // =====================================================================================
+    // Hilfen
+    // =====================================================================================
+
+    /** Ein Spieler im Überlebensmodus (der Test-Spieler des Spiels ist im Kreativmodus – den verbrennt keine Sonne). */
+    static ServerPlayer survivor(GameTestHelper helper, Vec3 at) {
+        ServerLevel level = helper.getLevel();
+        CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-vampire"), false);
+        ServerPlayer player = new ServerPlayer(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation()) {
+            @Override
+            public GameType gameMode() {
+                return GameType.SURVIVAL;
+            }
+        };
+        Connection connection = new Connection(PacketFlow.SERVERBOUND);
+        new EmbeddedChannel(new ChannelHandler[] {connection});
+        level.getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
+        Vec3 abs = helper.absoluteVec(at);
+        player.snapTo(abs.x, abs.y, abs.z, 0.0f, 0.0f);
+        player.connection.markClientLoaded();   // sonst ist er unverwundbar wie ein Spieler, der gerade erst die Welt lädt
+        player.setGameMode(GameType.SURVIVAL);   // die Fähigkeiten (unverwundbar?) folgen dem Spielmodus des Servers
+        return player;
+    }
+
+    private static void leave(ServerPlayer player) {
+        player.level().getServer().getPlayerList().remove(player);
+    }
+
+    /** Stellt die Uhr der Oberwelt (die Helligkeit folgt im nächsten Tick). */
+    private static void time(GameTestHelper helper, int ticks) {
+        ServerLevel level = helper.getLevel();
+        level.dimensionType().defaultClock().ifPresent(clock -> level.getServer().clockManager().setTotalTicks(clock, ticks));
+    }
+
+    private static void floor(GameTestHelper helper, Block block) {
+        for (int x = 0; x < 9; x++) {
+            for (int z = 0; z < 9; z++) {
+                helper.setBlock(x, 0, z, block);
+            }
+        }
+    }
+
+    // =====================================================================================
+    // Regeln, Blut, kein Aufstieg
+    // =====================================================================================
+
+    private static void rules(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        boolean before = WorldModes.vampire(level);
+        WorldModes.force(level.getServer(), true);
+        helper.assertTrue(WorldModes.vampire(level), "Der Vampir-Modus lässt sich nicht einschalten");
+        WorldModes.force(level.getServer(), false);
+        helper.assertFalse(WorldModes.vampire(level), "Der Vampir-Modus lässt sich nicht ausschalten");
+        // ohne Vampir-Modus kommen keine Vampire (Spawnregel)
+        BlockPos pos = helper.absolutePos(new BlockPos(4, 1, 4));
+        helper.assertFalse(VampireEntity.checkVampireSpawnRules(ModEntities.VAMPIRE.get(), level, EntitySpawnReason.NATURAL, pos, level.getRandom()),
+                "Vampire erscheinen auch ohne Vampir-Modus");
+        WorldModes.force(level.getServer(), before);
+
+        // jeder Blutpunkt stärkt mehr als der vorige
+        for (int p = 0; p < Vampirism.MAX_BLOOD - 1; p++) {
+            double now = Vampirism.bloodDamage(p + 1) - Vampirism.bloodDamage(p);
+            double next = Vampirism.bloodDamage(p + 2) - Vampirism.bloodDamage(p + 1);
+            helper.assertTrue(next > now, "Der Punkt " + (p + 2) + " stärkt nicht mehr als der vorige");
+            helper.assertTrue(Vampirism.bloodSpeed(p + 2) - Vampirism.bloodSpeed(p + 1) > Vampirism.bloodSpeed(p + 1) - Vampirism.bloodSpeed(p),
+                    "Das Tempo wächst nicht mit jedem Punkt stärker");
+        }
+
+        ServerPlayer player = survivor(helper, new Vec3(4.5, 1, 4.5));
+        try {
+            // kein Aufstieg mehr
+            int xp = HeroLevel.of(player).experience();
+            Vampirism.turn(player, false);
+            helper.assertTrue(Vampirism.isVampire(player), "Kein Vampir nach der Verwandlung");
+            HeroLevel.award(player, 5000);
+            helper.assertTrue(HeroLevel.of(player).experience() == xp, "Ein Vampir bekommt noch Heldenerfahrung");
+            // Blut: höchstens 20, Schaden und Tempo wachsen
+            double base = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+            Vampirism.feed(player, 3);
+            helper.assertTrue(Vampirism.blood(player) == 3, "Drei Blutpunkte erwartet, " + Vampirism.blood(player) + " gefunden");
+            helper.assertTrue(player.getAttributeValue(Attributes.ATTACK_DAMAGE) > base, "Blut stärkt die Schläge nicht");
+            Vampirism.feed(player, 40);
+            helper.assertTrue(Vampirism.blood(player) == Vampirism.MAX_BLOOD, "Mehr als " + Vampirism.MAX_BLOOD + " Blutpunkte");
+            // Blut verfällt
+            long now = level.getGameTime();
+            player.setData(ModAttachments.VAMPIRE, new Vampirism.State(true, List.of(now - 5, now - 1, now + 200), false));
+            Vampirism.second(player);
+            helper.assertTrue(Vampirism.blood(player) == 1, "Verfallenes Blut zählt noch: " + Vampirism.blood(player));
+            helper.assertTrue(player.getData(ModAttachments.VAMPIRE).blood().size() == 1, "Verfallenes Blut wird nicht entfernt");
+            // die Blutphiole: +3 für Vampire
+            ItemStack vial = new ItemStack(ModItems.BLOOD_VIAL.get());
+            vial.finishUsingItem(level, player);
+            helper.assertTrue(Vampirism.blood(player) == 4, "Die Blutphiole gibt keine drei Blutpunkte");
+        } finally {
+            leave(player);
+        }
+        helper.succeed();
+    }
+
+    // =====================================================================================
+    // Verwandlung
+    // =====================================================================================
+
+    private static void conversion(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        boolean before = WorldModes.vampire(level);
+        floor(helper, Blocks.STONE);
+        VampireEntity vampire = helper.spawnWithNoFreeWill(ModEntities.VAMPIRE.get(), new BlockPos(2, 1, 2));
+        Monster zombie = helper.spawnWithNoFreeWill(ModEntities.ZOMBIE.get(), new BlockPos(6, 1, 2));
+        ServerPlayer bitten = survivor(helper, new Vec3(2.5, 1, 4.5));
+        ServerPlayer outside = survivor(helper, new Vec3(4.5, 1, 4.5));
+        ServerPlayer clawed = survivor(helper, new Vec3(6.5, 1, 4.5));
+        try {
+            // im Vampir-Modus: wen ein Vampir tötet, der wird einer – wen ein Zombie tötet, nicht
+            WorldModes.force(level.getServer(), true);
+            bitten.hurtServer(level, level.damageSources().mobAttack(vampire), 1000.0f);
+            helper.assertTrue(Vampirism.isVampire(bitten), "Vom Vampir getötet, aber kein Vampir");
+            helper.assertTrue(bitten.getData(ModAttachments.VAMPIRE).fresh(), "Die Verwandlung wird beim Wiedererscheinen nicht gemeldet");
+            clawed.hurtServer(level, level.damageSources().mobAttack(zombie), 1000.0f);
+            helper.assertFalse(Vampirism.isVampire(clawed), "Vom Zombie getötet und doch ein Vampir");
+            // ohne Vampir-Modus: keine Verwandlung
+            WorldModes.force(level.getServer(), false);
+            outside.hurtServer(level, level.damageSources().mobAttack(vampire), 1000.0f);
+            helper.assertFalse(Vampirism.isVampire(outside), "Verwandlung ohne Vampir-Modus");
+        } finally {
+            WorldModes.force(level.getServer(), before);
+            leave(bitten);
+            leave(outside);
+            leave(clawed);
+        }
+        helper.succeed();
+    }
+
+    /** Wer als Vampir tötet, trinkt: Blutpunkte (Dorfbewohner zwei, Bosse fünf) und ein Herz. */
+    private static void feeding(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        floor(helper, Blocks.STONE);
+        ServerPlayer player = survivor(helper, new Vec3(4.5, 1, 4.5));
+        try {
+            Vampirism.turn(player, false);
+            player.setHealth(10.0f);
+            Monster zombie = helper.spawnWithNoFreeWill(ModEntities.ZOMBIE.get(), new BlockPos(2, 1, 2));
+            zombie.hurtServer(level, level.damageSources().playerAttack(player), 1000.0f);
+            helper.assertTrue(Vampirism.blood(player) == 1, "Ein Zombie gibt nicht einen Blutpunkt: " + Vampirism.blood(player));
+            helper.assertTrue(player.getHealth() > 10.0f, "Das Trinken heilt nicht");
+            var villager = helper.spawnWithNoFreeWill(ModEntities.VILLAGER.get(), new BlockPos(6, 1, 6));
+            villager.hurtServer(level, level.damageSources().playerAttack(player), 1000.0f);
+            helper.assertTrue(Vampirism.blood(player) == 3, "Ein Dorfbewohner gibt nicht zwei Blutpunkte: " + Vampirism.blood(player));
+            // jeder Treffer stillt mit Blut etwas Leben
+            player.setHealth(10.0f);
+            Monster target = helper.spawnWithNoFreeWill(ModEntities.ZOMBIE.get(), new BlockPos(6, 1, 2));
+            target.hurtServer(level, level.damageSources().playerAttack(player), 4.0f);
+            helper.assertTrue(player.getHealth() > 10.0f, "Treffer mit Blut stillen kein Leben");
+        } finally {
+            leave(player);
+        }
+        helper.succeed();
+    }
+
+    // =====================================================================================
+    // Der Vampir
+    // =====================================================================================
+
+    /** Einen Spieler, der selbst Vampir ist, verschont er (es sei denn, der greift ihn an). */
+    private static void kin(GameTestHelper helper) {
+        floor(helper, Blocks.STONE);
+        VampireEntity vampire = helper.spawnWithNoFreeWill(ModEntities.VAMPIRE.get(), new BlockPos(2, 1, 2));
+        ServerPlayer human = survivor(helper, new Vec3(6.5, 1, 6.5));
+        ServerPlayer kin = survivor(helper, new Vec3(6.5, 1, 2.5));
+        try {
+            vampire.setTarget(human);
+            helper.assertTrue(vampire.getTarget() == human, "Der Vampir jagt keinen Menschen");
+            Vampirism.turn(kin, false);
+            vampire.setTarget(kin);
+            helper.assertTrue(vampire.getTarget() == null, "Der Vampir jagt seinesgleichen");
+            helper.assertFalse(vampire.isPreventingPlayerRest(helper.getLevel(), kin), "Der Vampir stört seinesgleichen im Sarg");
+            helper.assertTrue(vampire.isPreventingPlayerRest(helper.getLevel(), human), "Der Vampir lässt Menschen ruhig schlafen");
+        } finally {
+            leave(human);
+            leave(kin);
+        }
+        helper.succeed();
+    }
+
+    /** Der Schattenschritt: der Vampir löst sich auf und steht hinter seinem Opfer. */
+    private static void shadowStep(GameTestHelper helper) {
+        floor(helper, Blocks.STONE);
+        VampireEntity vampire = helper.spawnWithNoFreeWill(ModEntities.VAMPIRE.get(), new BlockPos(1, 1, 1));
+        var villager = helper.spawnWithNoFreeWill(ModEntities.VILLAGER.get(), new BlockPos(5, 1, 5));
+        // das Opfer schaut nach Norden (−z): „hinter“ ihm ist Süden
+        villager.setYRot(180.0f);
+        villager.setYHeadRot(180.0f);
+        villager.setYBodyRot(180.0f);
+        helper.runAfterDelay(2, () -> {
+            vampire.setTarget(villager);
+            helper.assertTrue(vampire.forceShadowStep(villager), "Kein Platz für den Schattenschritt");
+        });
+        // gemessen gleich nach dem Auftauchen (sein Biss danach stößt das Opfer fort)
+        helper.runAfterDelay(2 + VampireEntity.VANISH_TICKS + 2, () -> {
+            Vec3 to = vampire.position().subtract(villager.position());
+            helper.assertTrue(to.horizontalDistance() < 3.0, "Der Vampir steht nicht beim Opfer: " + to.horizontalDistance());
+            Vec3 look = Vec3.directionFromRotation(0.0f, villager.getYRot());
+            helper.assertTrue(to.x * look.x + to.z * look.z < 0.0, "Der Vampir steht nicht hinter dem Opfer");
+            helper.succeed();
+        });
+    }
+
+    /** Der Biss stillt dem Vampir die Hälfte des Schadens als Leben. */
+    private static void bite(GameTestHelper helper) {
+        floor(helper, Blocks.STONE);
+        VampireEntity vampire = helper.spawnWithNoFreeWill(ModEntities.VAMPIRE.get(), new BlockPos(3, 1, 3));
+        var villager = helper.spawnWithNoFreeWill(ModEntities.VILLAGER.get(), new BlockPos(4, 1, 3));
+        vampire.setHealth(10.0f);
+        helper.runAfterDelay(2, () -> {
+            float before = villager.getHealth();
+            vampire.doHurtTarget(helper.getLevel(), villager);
+            helper.assertTrue(villager.getHealth() < before, "Der Biss trifft nicht");
+            helper.assertTrue(vampire.getHealth() > 10.0f, "Der Biss heilt den Vampir nicht");
+            helper.succeed();
+        });
+    }
+
+    // =====================================================================================
+    // Tag und Nacht, Sonne, Särge
+    // =====================================================================================
+
+    /** Am Tag: schwächer und langsamer, unter freiem Himmel brennt die Sonne. */
+    private static void day(GameTestHelper helper) {
+        time(helper, 6000);
+        floor(helper, Blocks.STONE);
+        ServerPlayer player = survivor(helper, new Vec3(4.5, 1, 4.5));
+        Vampirism.turn(player, false);
+        helper.runAfterDelay(3, () -> {
+            try {
+                helper.assertTrue(Vampirism.phase(helper.getLevel()) == Vampirism.Phase.DAY, "Mittag ist kein Tag");
+                double damage = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+                double base = player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE);
+                float health = player.getHealth();
+                helper.assertTrue(Vampirism.inSun(player), "Unter freiem Himmel am Mittag keine Sonne");
+                Vampirism.second(player);
+                helper.assertTrue(player.getAttributeValue(Attributes.ATTACK_DAMAGE) < base * 0.9,
+                        "Am Tag nicht geschwächt (" + player.getAttributeValue(Attributes.ATTACK_DAMAGE) + " von " + damage + ")");
+                helper.assertTrue(player.getHealth() < health, "Die Sonne brennt nicht");
+            } finally {
+                leave(player);
+            }
+            helper.succeed();
+        });
+    }
+
+    /** Am Tag legt sich ein Vampir in den Sarg (der Deckel schließt sich) – ein Mensch nicht. */
+    private static void coffinDay(GameTestHelper helper) {
+        time(helper, 6000);
+        floor(helper, Blocks.STONE);
+        BlockPos foot = new BlockPos(4, 1, 5);
+        BlockPos head = new BlockPos(4, 1, 4);
+        placeCoffin(helper, foot, head);
+        ServerPlayer human = survivor(helper, new Vec3(2.5, 1, 4.5));
+        ServerPlayer vampire = survivor(helper, new Vec3(6.5, 1, 4.5));
+        Vampirism.turn(vampire, false);
+        helper.runAfterDelay(3, () -> {
+            try {
+                use(helper, human, head);
+                helper.assertFalse(human.isSleeping(), "Ein Mensch legt sich in den Sarg");
+                use(helper, vampire, head);
+                helper.assertTrue(vampire.isSleeping(), "Der Vampir legt sich am Tag nicht in den Sarg");
+                helper.assertTrue(Vampirism.inCoffin(vampire), "Der Vampir liegt nicht im Sarg");
+                helper.assertTrue(helper.getBlockState(head).getValue(CoffinBlock.OCCUPIED), "Der Deckel schließt sich nicht");
+                helper.assertTrue(helper.getBlockState(foot).getValue(CoffinBlock.OCCUPIED), "Der Deckel am Fußende schließt sich nicht");
+                helper.assertTrue(vampire.getY() - helper.absolutePos(head).getY() < 0.3, "Der Vampir liegt nicht im Sarg, sondern darauf");
+                // der Sarg ist sein Wiedereinstiegspunkt
+                var respawn = vampire.getRespawnConfig();
+                helper.assertTrue(respawn != null && respawn.respawnData().pos().equals(helper.absolutePos(head)), "Der Sarg ist kein Wiedereinstiegspunkt");
+                vampire.stopSleepInBed(true, true);
+                helper.assertFalse(helper.getBlockState(head).getValue(CoffinBlock.OCCUPIED), "Der Deckel öffnet sich nicht wieder");
+            } finally {
+                leave(human);
+                leave(vampire);
+            }
+            helper.succeed();
+        });
+    }
+
+    /** In der Nacht: stärker, schneller, Nachtsicht – und im Sarg keine Ruhe. */
+    private static void night(GameTestHelper helper) {
+        time(helper, 18000);
+        floor(helper, Blocks.STONE);
+        ServerPlayer player = survivor(helper, new Vec3(4.5, 1, 4.5));
+        Vampirism.turn(player, false);
+        helper.runAfterDelay(3, () -> {
+            try {
+                helper.assertTrue(Vampirism.phase(helper.getLevel()) == Vampirism.Phase.NIGHT, "Mitternacht ist keine Nacht");
+                double base = player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE);
+                float health = player.getHealth();
+                Vampirism.second(player);
+                helper.assertTrue(player.getAttributeValue(Attributes.ATTACK_DAMAGE) > base * 1.1, "In der Nacht nicht gestärkt");
+                helper.assertTrue(player.getAttributeValue(Attributes.MOVEMENT_SPEED) > player.getAttributeBaseValue(Attributes.MOVEMENT_SPEED),
+                        "In der Nacht nicht schneller");
+                helper.assertTrue(player.hasEffect(MobEffects.NIGHT_VISION), "Keine Nachtsicht in der Nacht");
+                helper.assertTrue(player.getHealth() >= health, "Die Nacht verbrennt ihn");
+            } finally {
+                leave(player);
+            }
+            helper.succeed();
+        });
+    }
+
+    private static void coffinNight(GameTestHelper helper) {
+        time(helper, 18000);
+        floor(helper, Blocks.STONE);
+        BlockPos foot = new BlockPos(4, 1, 5);
+        BlockPos head = new BlockPos(4, 1, 4);
+        placeCoffin(helper, foot, head);
+        ServerPlayer vampire = survivor(helper, new Vec3(6.5, 1, 4.5));
+        Vampirism.turn(vampire, false);
+        helper.runAfterDelay(3, () -> {
+            try {
+                use(helper, vampire, head);
+                helper.assertFalse(vampire.isSleeping(), "Der Vampir verschläft die Nacht im Sarg");
+            } finally {
+                leave(vampire);
+            }
+            helper.succeed();
+        });
+    }
+
+    private static void placeCoffin(GameTestHelper helper, BlockPos foot, BlockPos head) {
+        BlockState state = ModBlocks.COFFIN.get().defaultBlockState().setValue(CoffinBlock.FACING, Direction.NORTH);
+        helper.setBlock(foot, state.setValue(CoffinBlock.PART, BedPart.FOOT));
+        helper.setBlock(head, state.setValue(CoffinBlock.PART, BedPart.HEAD));
+    }
+
+    private static void use(GameTestHelper helper, ServerPlayer player, BlockPos rel) {
+        BlockPos pos = helper.absolutePos(rel);
+        BlockState state = helper.getLevel().getBlockState(pos);
+        state.useWithoutItem(helper.getLevel(), player, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+    }
+}

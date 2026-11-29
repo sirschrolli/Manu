@@ -237,6 +237,7 @@ public final class ModGameTests {
         WaystoneGameTests.init(); // seit 1.12: Wegkompass und Wegsteine
         AnniGameTests.init();     // Anni der Troll, Fehlerkern, Wiederherstellung als Anni 2.0, Bannhammer, Fehlerflügel
         BeastGameTests.init();    // die neuen Monster: Werwolf, Moorschlurfer, Glutwurm, Aschengeist
+        VampireGameTests.init();    // der Vampir-Modus (2.0)
         GearGameTests.init();     // Waffen und Rüstungen aus Monsterteilen
         RealmGameTests.init();    // Monster der Schattenwelt und des Ends
         AbyssGameTests.init();    // der Abgrund
@@ -355,6 +356,7 @@ public final class ModGameTests {
         WaystoneGameTests.register(event, environment);
         AnniGameTests.register(event, environment);
         BeastGameTests.register(event, environment);
+        VampireGameTests.register(event);
         GearGameTests.register(event, environment);
         RealmGameTests.register(event, environment);
         AbyssGameTests.register(event, environment);

@@ -63,9 +63,16 @@ public final class WornAccessories {
 
     /** Setzt das Zubehör (wird an alle verschickt, die den Spieler sehen) und passt auf dem Server die Werte an. */
     public static void set(Player player, Worn worn) {
+        boolean hadBackpack = back(player).getItem() instanceof io.github.sirschrolli.kingdomsatwar.backpack.BackpackItem;
         player.setData(ModAttachments.ACCESSORIES, worn);
         if (player instanceof ServerPlayer server) {
             apply(server);
+            // eben aufgesetzt: wie man ihn öffnet (Taste B oder der Knopf im Inventar)
+            if (!hadBackpack && back(player).getItem() instanceof io.github.sirschrolli.kingdomsatwar.backpack.BackpackItem) {
+                server.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.kingdomsatwar.backpack.worn",
+                        net.minecraft.network.chat.Component.keybind("key.kingdomsatwar.backpack")
+                                .withStyle(net.minecraft.ChatFormatting.GOLD)).withStyle(net.minecraft.ChatFormatting.GRAY));
+            }
         }
     }
 

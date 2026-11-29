@@ -287,9 +287,13 @@ public final class Vampirism {
 
     @SubscribeEvent
     static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 20 != 0) {
-            return;
+        if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 20 == 0) {
+            second(player);
         }
+    }
+
+    /** Was jede Sekunde geschieht: Blut verfällt, Tag und Nacht wirken, die Sonne brennt (auch für Tests). */
+    public static void second(ServerPlayer player) {
         State state = player.getData(ModAttachments.VAMPIRE);
         if (!state.vampire()) {
             return;

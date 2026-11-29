@@ -176,6 +176,8 @@ final class Showcase {
                 case "conquest" -> CastleShowcase.conquest(steps);
                 case "crystals" -> HeroShowcase.crystals(steps);
                 case "character" -> HeroShowcase.character(steps);
+                case "vampir" -> VampireShowcase.vampire(steps);
+                case "rucksackb" -> BackpackShowcase.worn(steps);
                 case "pat" -> HeroShowcase.pat(steps);
                 case "reiter" -> HeroShowcase.tabs(steps);
                 case "reiterx" -> HeroShowcase.tabsExternal(steps);

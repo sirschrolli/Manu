@@ -55,6 +55,43 @@ final class BackpackShowcase {
         }
     }
 
+    /**
+     * Der getragene Rucksack öffnet sich (2.0, {@code rucksackb}): erst mit der echten Taste B (wie ein Spieler sie drückt),
+     * dann über den neuen Knopf im Inventar.
+     */
+    static void worn(Deque<Step> steps) {
+        steps.add(Step.command("gamemode survival"));
+        steps.add(Step.command("clear @s"));
+        steps.add(Step.server(level -> {
+            var player = level.getServer().getPlayerList().getPlayers().getFirst();
+            io.github.sirschrolli.kingdomsatwar.accessory.WornAccessories.set(player,
+                    io.github.sirschrolli.kingdomsatwar.accessory.Worn.EMPTY.with(
+                            io.github.sirschrolli.kingdomsatwar.accessory.AccessorySlot.BACK.first(),
+                            packed(io.github.sirschrolli.kingdomsatwar.registry.Backpacks.BACKPACK.get(), 3)));
+        }));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.screenshot("rucksack_b_0_hinweis"));
+        // die Taste B, wie sie ein Spieler drückt
+        steps.add(Step.once(minecraft -> net.minecraft.client.KeyMapping.click(
+                io.github.sirschrolli.kingdomsatwar.client.ModKeyMappings.BACKPACK.getKey())));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.screenshot("rucksack_b_1_taste"));
+        steps.add(Step.once(minecraft -> {
+            io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info("[Showcase] Rucksack mit B: {}",
+                    minecraft.gui.screen() == null ? "nichts offen" : minecraft.gui.screen().getClass().getSimpleName());
+            if (minecraft.player != null) {
+                minecraft.player.closeContainer();
+            }
+        }));
+        steps.add(Step.waitTicks(10));
+        // das Inventar mit dem Knopf über dem des Zubehörs
+        steps.add(Step.once(minecraft -> minecraft.gui.setScreen(
+                new net.minecraft.client.gui.screens.inventory.InventoryScreen(minecraft.player))));
+        steps.add(Step.waitTicks(10));
+        steps.add(Step.screenshot("rucksack_b_2_inventar"));
+        steps.add(Step.once(minecraft -> minecraft.gui.setScreen(null)));
+    }
+
     /** Ein Rucksack, wie man ihn nach einem Ausflug trägt. */
     private static ItemStack packed(Item bag, int rows) {
         ItemStack stack = new ItemStack(bag);

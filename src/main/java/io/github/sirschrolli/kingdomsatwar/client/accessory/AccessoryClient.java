@@ -95,11 +95,55 @@ public final class AccessoryClient {
         }
     }
 
+    /**
+     * Der Rucksack auf dem Rücken (seit 2.0): ein zweiter Knopf über dem des Zubehörs öffnet ihn – sichtbar, solange einer
+     * dort hängt (wie die Taste B).
+     */
+    static final class BackpackButton extends Button {
+        BackpackButton(int x, int y) {
+            super(x, y, 18, 18, Component.translatable("gui.kingdomsatwar.backpack.open"),
+                    button -> ClientPacketDistributor.sendToServer(new AccessoryPayload(AccessoryPayload.BACKPACK)), DEFAULT_NARRATION);
+            this.setTooltip(Tooltip.create(Component.translatable("gui.kingdomsatwar.backpack.open")));
+        }
+
+        @Override
+        protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+            Player player = Minecraft.getInstance().player;
+            ItemStack back = player == null ? ItemStack.EMPTY : WornAccessories.back(player);
+            g.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, this.isHovered() ? BUTTON_HOVER : BUTTON,
+                    this.getX(), this.getY(), this.getWidth(), this.getHeight());
+            if (!back.isEmpty()) {
+                g.item(back, this.getX() + 1, this.getY() + 1);
+            }
+        }
+    }
+
+    private static boolean wearsBackpack() {
+        Player player = Minecraft.getInstance().player;
+        return player != null && WornAccessories.back(player).getItem() instanceof BackpackItem;
+    }
+
     @SubscribeEvent
     static void onScreenInit(ScreenEvent.Init.Post event) {
         if (event.getScreen() instanceof InventoryScreen screen && Minecraft.getInstance().player != null
                 && !Minecraft.getInstance().player.isSpectator()) {
             event.addListener(new OpenButton(screen.getLeftPos() + BUTTON_X, screen.getTopPos() + BUTTON_Y));
+            BackpackButton backpack = new BackpackButton(screen.getLeftPos() + BUTTON_X, screen.getTopPos() + BUTTON_Y - 19);
+            backpack.visible = wearsBackpack();
+            event.addListener(backpack);
+        }
+    }
+
+    /**
+     * B öffnet den getragenen Rucksack auch aus dem Inventar und dem Zubehörfenster heraus (wer ihn dort eben aufgesetzt hat,
+     * drückt die Taste meist sofort – vorher wirkte sie nur ohne offenes Fenster).
+     */
+    @SubscribeEvent
+    static void onScreenKey(ScreenEvent.KeyPressed.Pre event) {
+        if ((event.getScreen() instanceof InventoryScreen || event.getScreen() instanceof AccessoryScreen)
+                && io.github.sirschrolli.kingdomsatwar.client.ModKeyMappings.BACKPACK.matches(event.getKeyEvent()) && wearsBackpack()) {
+            ClientPacketDistributor.sendToServer(new AccessoryPayload(AccessoryPayload.BACKPACK));
+            event.setCanceled(true);
         }
     }
 
@@ -111,6 +155,11 @@ public final class AccessoryClient {
                 if (child instanceof OpenButton button) {
                     button.setX(screen.getLeftPos() + BUTTON_X);
                     button.setY(screen.getTopPos() + BUTTON_Y);
+                } else if (child instanceof BackpackButton button) {
+                    button.setX(screen.getLeftPos() + BUTTON_X);
+                    button.setY(screen.getTopPos() + BUTTON_Y - 19);
+                    button.visible = wearsBackpack();
+                    button.active = button.visible;
                 }
             }
         }
