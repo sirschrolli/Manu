@@ -197,6 +197,12 @@ public final class ModBlocks {
             p -> p.mapColor(MapColor.COLOR_RED).instrument(NoteBlockInstrument.BASS).strength(2.5f, 3.0f).sound(SoundType.WOOD)
                     .noOcclusion().ignitedByLava(),
             ip -> ip.rarity(Rarity.RARE).component(DataComponents.LORE, ModItems.lore("throne", 1)), BUILDING_TAB);
+    /** Sarg (2.0, Vampir-Modus): ein Vampir verschläft darin den Tag. */
+    public static final DeferredBlock<io.github.sirschrolli.kingdomsatwar.vampire.CoffinBlock> COFFIN = blockWithItem("coffin",
+            io.github.sirschrolli.kingdomsatwar.vampire.CoffinBlock::new,
+            p -> p.mapColor(MapColor.COLOR_BLACK).instrument(NoteBlockInstrument.BASS).strength(2.0f, 3.0f).sound(SoundType.WOOD)
+                    .noOcclusion().ignitedByLava().pushReaction(PushReaction.POPPED),
+            ip -> ip.stacksTo(1).rarity(Rarity.UNCOMMON).component(DataComponents.LORE, ModItems.lore("coffin", 2)), BUILDING_TAB);
 
     // =====================================================================================
     // Dragon Warfare – Erze & Rohstoffe (Bild "Dragon Warfare – Erze")

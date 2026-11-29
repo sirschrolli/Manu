@@ -145,6 +145,10 @@ public class ModEntityTypeTagsProvider extends TagsProvider<EntityType<?>> {
         // Untote, der Schattenarchivar ein Schattenwesen (Mondsilber trifft ihn, die Umbrer meiden ihn), die Dornenkönigin
         // gehört zum Feenvolk (Dornenhecken ritzen sie nicht)
         this.tag(EntityTypeTags.UNDEAD).add(ModEntities.CHAIN_LORD.key()).add(ModEntities.GHOST_CAPTAIN.key());
+        // der Vampir (2.0): ein Untoter, den die Sonne verbrennt; er trägt Münzen bei sich
+        this.tag(EntityTypeTags.UNDEAD).add(ModEntities.VAMPIRE.key());
+        this.tag(EntityTypeTags.BURN_IN_DAYLIGHT).add(ModEntities.VAMPIRE.key());
+        this.tag(ModTags.EntityTypes.DROPS_COINS).add(ModEntities.VAMPIRE.key());
         this.tag(EntityTypeTags.AXOLOTL_ALWAYS_HOSTILES).add(ModEntities.GHOST_CAPTAIN.key());
         this.tag(ModTags.EntityTypes.SHADOW_CREATURES).add(ModEntities.SHADOW_ARCHIVIST.key());
         this.tag(ModTags.EntityTypes.FAE_CREATURES).add(ModEntities.THORN_QUEEN.key());

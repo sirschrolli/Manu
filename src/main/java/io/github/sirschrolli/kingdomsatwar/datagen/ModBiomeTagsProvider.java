@@ -116,6 +116,23 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
                 .addTag(BiomeTags.IS_TAIGA)
                 .add(Biomes.PALE_GARDEN)
                 .add(OverworldBiomes.PRIMEVAL_FOREST);
+        // Vampire (2.0, nur im Vampir-Modus): fast überall in der Oberwelt – nicht auf den Pilzinseln, nicht im Meer
+        this.tag(ModTags.Biomes.HAS_VAMPIRES)
+                .addTag(BiomeTags.IS_FOREST)
+                .addTag(BiomeTags.IS_TAIGA)
+                .addTag(BiomeTags.IS_MOUNTAIN)
+                .addTag(BiomeTags.IS_HILL)
+                .addTag(BiomeTags.IS_BADLANDS)
+                .addTag(BiomeTags.IS_SAVANNA)
+                .addTag(BiomeTags.IS_JUNGLE)
+                .addTag(BiomeTags.IS_BEACH)
+                .addTag(Tags.Biomes.IS_PLAINS)
+                .addTag(Tags.Biomes.IS_SWAMP)
+                .addTag(Tags.Biomes.IS_DESERT)
+                .addTag(Tags.Biomes.IS_SNOWY_PLAINS)
+                .add(Biomes.PALE_GARDEN)
+                .add(OverworldBiomes.PRIMEVAL_FOREST)
+                .add(OverworldBiomes.MIST_MOOR);
         this.tag(ModTags.Biomes.HAS_MIRE_SHAMBLERS)
                 .addTag(Tags.Biomes.IS_SWAMP)
                 .add(OverworldBiomes.MIST_MOOR);

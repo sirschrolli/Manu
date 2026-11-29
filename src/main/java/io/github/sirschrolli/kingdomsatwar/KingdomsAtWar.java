@@ -41,6 +41,7 @@ public final class KingdomsAtWar {
         ModSounds.SOUNDS.register(modBus);
         io.github.sirschrolli.kingdomsatwar.registry.AmbientSounds.SOUNDS.register(modBus);
         ModAttachments.ATTACHMENTS.register(modBus);
+        io.github.sirschrolli.kingdomsatwar.rules.WorldModes.GAME_RULES.register(modBus);   // seit 2.0: der Vampir-Modus
         io.github.sirschrolli.kingdomsatwar.registry.ShadowBlocks.init();
         io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.init();
         io.github.sirschrolli.kingdomsatwar.registry.ShadowGear.init();

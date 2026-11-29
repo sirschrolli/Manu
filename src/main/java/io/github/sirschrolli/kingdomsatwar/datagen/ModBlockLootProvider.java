@@ -292,6 +292,9 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
         dropWhenSilkTouch(ModBlocks.LEADED_GLASS.get());
         dropWhenSilkTouch(ModBlocks.LEADED_GLASS_PANE.get());
         add(ModBlocks.CASTLE_DOOR.get(), this::createDoorTable);
+        // der Sarg (2.0): wie ein Bett nur aus dem Kopfteil
+        add(ModBlocks.COFFIN.get(), block -> this.createSinglePropConditionTable(block,
+                net.minecraft.world.level.block.AbstractBedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD));
         for (DeferredBlock<? extends Block> block : java.util.List.of(ModBlocks.GREEN_SHUTTERS, ModBlocks.RED_SHUTTERS,
                 ModBlocks.STEEL_LANTERN, ModBlocks.AETHERIT_LANTERN, ModBlocks.CHANDELIER, ModBlocks.OAK_CHAIR, ModBlocks.OAK_BENCH,
                 ModBlocks.OAK_TABLE, ModBlocks.THRONE)) {

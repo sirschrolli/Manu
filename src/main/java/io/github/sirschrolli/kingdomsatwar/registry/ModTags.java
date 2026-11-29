@@ -179,6 +179,8 @@ public final class ModTags {
         public static final TagKey<Biome> HAS_CAVE_TROLLS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_cave_trolls"));
         public static final TagKey<Biome> HAS_LINDWORMS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_lindworms"));
         public static final TagKey<Biome> HAS_WEREWOLVES = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_werewolves"));
+        /** Wo im Vampir-Modus nachts Vampire umgehen (2.0): fast überall in der Oberwelt, nur nicht auf den Pilzinseln. */
+        public static final TagKey<Biome> HAS_VAMPIRES = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_vampires"));
         public static final TagKey<Biome> HAS_MIRE_SHAMBLERS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_mire_shamblers"));
         public static final TagKey<Biome> HAS_EMBER_WYRMS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_ember_wyrms"));
         public static final TagKey<Biome> HAS_ASH_WRAITHS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_ash_wraiths"));

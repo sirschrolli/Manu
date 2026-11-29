@@ -458,7 +458,7 @@ public class ModModelProvider extends ModelProvider {
             flat(items, item.get());
         }
         for (DeferredItem<?> item : java.util.List.of(ModItems.WILD_BOAR_SPAWN_EGG, ModItems.DEER_SPAWN_EGG, ModItems.GOOSE_SPAWN_EGG,
-                ModItems.WILL_O_WISP_SPAWN_EGG, ModItems.CAVE_TROLL_SPAWN_EGG, ModItems.LINDWORM_SPAWN_EGG, ModItems.WEREWOLF_SPAWN_EGG,
+                ModItems.WILL_O_WISP_SPAWN_EGG, ModItems.CAVE_TROLL_SPAWN_EGG, ModItems.LINDWORM_SPAWN_EGG, ModItems.WEREWOLF_SPAWN_EGG, ModItems.VAMPIRE_SPAWN_EGG, ModItems.BLOOD_VIAL,
                 ModItems.MIRE_SHAMBLER_SPAWN_EGG, ModItems.EMBER_WYRM_SPAWN_EGG, ModItems.ASH_WRAITH_SPAWN_EGG,
                 ModItems.SOUL_HERON_SPAWN_EGG, ModItems.NIGHT_RAM_SPAWN_EGG, ModItems.RIFT_HOUND_SPAWN_EGG, ModItems.CHORUS_MAW_SPAWN_EGG, ModItems.VENISON,
                 ModItems.COOKED_VENISON, ModItems.WISP_DUST, ModItems.GARLIC_BREAD, ModItems.ALE, ModItems.WINE, ModItems.MEAD)) {
@@ -826,6 +826,8 @@ public class ModModelProvider extends ModelProvider {
                 .put(DecorModels.GOLD, vanilla("gold_block")).put(TextureSlot.PARTICLE, darkOak);
         Block throne = ModBlocks.THRONE.get();
         facing(blocks, throne, DecorModels.throne().create(throne, royal, blocks.modelOutput));
+        // der Sarg (2.0, Vampir-Modus)
+        VampireModels.register(blocks);
     }
 
     /** Block, der sich nach der Blickrichtung beim Setzen dreht (Modell mit Blick nach Norden). */

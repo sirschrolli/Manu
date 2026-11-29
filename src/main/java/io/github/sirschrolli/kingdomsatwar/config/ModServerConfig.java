@@ -21,6 +21,11 @@ public final class ModServerConfig {
     public static final ModConfigSpec.IntValue RAID_INTERVAL_DAYS;
     /** Sprechen die eigenen Truppen (Anwerben, Befehle, Angriff, Sieg)? Seit 0.79 aus. */
     public static final ModConfigSpec.BooleanValue SOLDIER_VOICES;
+    /**
+     * Neue Welten im Vampir-Modus (seit 2.0; für Server, deren Welt nicht im Fenster „Welt erstellen“ entsteht): gilt nur beim
+     * ersten Start einer Welt, danach hält die Welt ihren Modus fest.
+     */
+    public static final ModConfigSpec.BooleanValue VAMPIRE_MODE_FOR_NEW_WORLDS;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -52,6 +57,10 @@ public final class ModServerConfig {
                 .comment("Die eigenen Truppen sprechen (beim Anwerben, bei Befehlen, im Angriff, nach dem Sieg). Seit 0.79 aus: Sie salutieren und kämpfen stumm.")
                 .translation("kingdomsatwar.configuration.soldierVoices")
                 .define("soldierVoices", false);
+        VAMPIRE_MODE_FOR_NEW_WORLDS = builder
+                .comment("Neue Welten im Vampir-Modus: nachts jagen Vampire, und wen sie töten, der wird selbst einer. Gilt nur beim ersten Start einer Welt.")
+                .translation("kingdomsatwar.configuration.vampireModeForNewWorlds")
+                .define("vampireModeForNewWorlds", false);
         SPEC = builder.build();
     }
 

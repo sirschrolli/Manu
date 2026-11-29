@@ -100,6 +100,7 @@ public final class ClientSetup {
         event.registerLayerDefinition(ModModelLayers.CAVE_TROLL, CaveTrollGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.LINDWORM, LindwormGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.WEREWOLF, io.github.sirschrolli.kingdomsatwar.client.model.geom.WerewolfGeometry::createLayer);
+        event.registerLayerDefinition(ModModelLayers.VAMPIRE, io.github.sirschrolli.kingdomsatwar.client.model.geom.VampireGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.MIRE_SHAMBLER, io.github.sirschrolli.kingdomsatwar.client.model.geom.MireShamblerGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.MUD_BALL, io.github.sirschrolli.kingdomsatwar.client.model.geom.MudBallGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.EMBER_WYRM, io.github.sirschrolli.kingdomsatwar.client.model.geom.EmberWyrmGeometry::createLayer);
@@ -341,6 +342,7 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.THORN_QUEEN.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.fae.ThornWightRenderer::new);
         event.registerEntityRenderer(ModEntities.LINDWORM.get(), LindwormRenderer::new);
         event.registerEntityRenderer(ModEntities.WEREWOLF.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.monster.WerewolfRenderer::new);
+        event.registerEntityRenderer(ModEntities.VAMPIRE.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.monster.VampireRenderer::new);
         event.registerEntityRenderer(ModEntities.MIRE_SHAMBLER.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.monster.MireShamblerRenderer::new);
         event.registerEntityRenderer(ModEntities.EMBER_WYRM.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.monster.EmberWyrmRenderer::new);
         event.registerEntityRenderer(ModEntities.ASH_WRAITH.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.monster.AshWraithRenderer::new);

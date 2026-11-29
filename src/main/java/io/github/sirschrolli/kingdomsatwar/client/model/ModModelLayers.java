@@ -46,6 +46,7 @@ public final class ModModelLayers {
     public static final ModelLayerLocation CAVE_TROLL = new ModelLayerLocation(KingdomsAtWar.id("cave_troll"), "main");
     public static final ModelLayerLocation LINDWORM = new ModelLayerLocation(KingdomsAtWar.id("lindworm"), "main");
     public static final ModelLayerLocation WEREWOLF = new ModelLayerLocation(KingdomsAtWar.id("werewolf"), "main");
+    public static final ModelLayerLocation VAMPIRE = new ModelLayerLocation(KingdomsAtWar.id("vampire"), "main");
     public static final ModelLayerLocation MIRE_SHAMBLER = new ModelLayerLocation(KingdomsAtWar.id("mire_shambler"), "main");
     /** Schlammbatzen des Moorschlurfers (1.12.1). */
     public static final ModelLayerLocation MUD_BALL = new ModelLayerLocation(KingdomsAtWar.id("mud_ball"), "main");

@@ -639,6 +639,10 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.monster.WerewolfEntity>> WEREWOLF = ENTITIES.registerEntityType(
             "werewolf", io.github.sirschrolli.kingdomsatwar.entity.monster.WerewolfEntity::new, MobCategory.MONSTER,
             builder -> builder.sized(1.0f, 2.35f).eyeHeight(2.05f).clientTrackingRange(10));
+    /** Vampir (2.0): nur im Vampir-Modus, nachts – wen er tötet, der wird selbst einer. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.monster.VampireEntity>> VAMPIRE = ENTITIES.registerEntityType(
+            "vampire", io.github.sirschrolli.kingdomsatwar.entity.monster.VampireEntity::new, MobCategory.MONSTER,
+            builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.74f).clientTrackingRange(10));
     /** Moorschlurfer: lauert halb versunken in Sümpfen und Mooren. */
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.monster.MireShamblerEntity>> MIRE_SHAMBLER = ENTITIES.registerEntityType(
             "mire_shambler", io.github.sirschrolli.kingdomsatwar.entity.monster.MireShamblerEntity::new, MobCategory.MONSTER,
@@ -1157,6 +1161,7 @@ public final class ModEntities {
         event.put(CAVE_TROLL.get(), CaveTrollEntity.createAttributes().build());
         event.put(LINDWORM.get(), LindwormEntity.createAttributes().build());
         event.put(WEREWOLF.get(), io.github.sirschrolli.kingdomsatwar.entity.monster.WerewolfEntity.createAttributes().build());
+        event.put(VAMPIRE.get(), io.github.sirschrolli.kingdomsatwar.entity.monster.VampireEntity.createAttributes().build());
         event.put(MIRE_SHAMBLER.get(), io.github.sirschrolli.kingdomsatwar.entity.monster.MireShamblerEntity.createAttributes().build());
         event.put(EMBER_WYRM.get(), io.github.sirschrolli.kingdomsatwar.entity.monster.EmberWyrmEntity.createAttributes().build());
         event.put(ASH_WRAITH.get(), io.github.sirschrolli.kingdomsatwar.entity.monster.AshWraithEntity.createAttributes().build());
@@ -1319,6 +1324,8 @@ public final class ModEntities {
         event.register(LINDWORM.get(), ground, surface, LindwormEntity::checkLindwormSpawnRules, replace);
         // Neue Monster: Werwölfe in den Wäldern, Moorschlurfer in den Sümpfen, Glutwürmer in der Lava, Aschengeister im Nether
         event.register(WEREWOLF.get(), ground, surface, io.github.sirschrolli.kingdomsatwar.entity.monster.WerewolfEntity::checkWerewolfSpawnRules, replace);
+        // Vampire (2.0): nur im Vampir-Modus, nachts
+        event.register(VAMPIRE.get(), ground, surface, io.github.sirschrolli.kingdomsatwar.entity.monster.VampireEntity::checkVampireSpawnRules, replace);
         event.register(MIRE_SHAMBLER.get(), ground, surface, io.github.sirschrolli.kingdomsatwar.entity.monster.MireShamblerEntity::checkShamblerSpawnRules, replace);
         event.register(EMBER_WYRM.get(), SpawnPlacementTypes.IN_LAVA, surface, io.github.sirschrolli.kingdomsatwar.entity.monster.EmberWyrmEntity::checkWyrmSpawnRules, replace);
         event.register(ASH_WRAITH.get(), ground, surface, io.github.sirschrolli.kingdomsatwar.entity.monster.AshWraithEntity::checkWraithSpawnRules, replace);

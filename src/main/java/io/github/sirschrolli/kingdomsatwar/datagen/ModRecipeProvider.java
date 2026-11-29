@@ -1873,6 +1873,16 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('P', Items.DARK_OAK_PLANKS)
                 .unlockedBy("has_gold_ingot", has(Items.GOLD_INGOT))
                 .save(output, key("throne"));
+        // der Sarg (2.0): dunkles Holz, innen roter Samt, Silbergriffe
+        shaped(RecipeCategory.DECORATIONS, ModBlocks.COFFIN.get())
+                .pattern("PWP")
+                .pattern("PIP")
+                .pattern("PPP")
+                .define('P', Items.DARK_OAK_PLANKS)
+                .define('W', Items.WOOL.red())
+                .define('I', Items.IRON_NUGGET)
+                .unlockedBy("has_dark_oak_planks", has(Items.DARK_OAK_PLANKS))
+                .save(output, key("coffin"));
     }
 
     private void shutters(ItemLike shutters, ItemLike dye) {

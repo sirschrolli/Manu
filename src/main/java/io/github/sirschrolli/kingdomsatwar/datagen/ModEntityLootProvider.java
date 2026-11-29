@@ -279,6 +279,11 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
                 .withPool(rare(ModItems.GEMSTONE.get(), 0.06f, 0.02f))
                 .withPool(rare(io.github.sirschrolli.kingdomsatwar.registry.MonsterGear.WEREWOLF_PELT.get(), 0.3f, 0.06f))
                 .withPool(drop(io.github.sirschrolli.kingdomsatwar.registry.MonsterGear.WEREWOLF_CLAW.get(), 0, 1)));
+        // der Vampir (2.0): der Schmuck eines Edelmanns, ein Edelstein, selten ein Fläschchen Blut
+        this.add(ModEntities.VAMPIRE.get(), LootTable.lootTable()
+                .withPool(drop(Items.GOLD_NUGGET, 1, 4))
+                .withPool(rare(ModItems.GEMSTONE.get(), 0.08f, 0.03f))
+                .withPool(rare(io.github.sirschrolli.kingdomsatwar.registry.ModItems.BLOOD_VIAL.get(), 0.3f, 0.06f)));
         this.add(ModEntities.MIRE_SHAMBLER.get(), LootTable.lootTable()
                 .withPool(drop(Items.CLAY_BALL, 1, 3))
                 .withPool(drop(Items.MUD, 0, 2))

@@ -45,6 +45,7 @@ public class ModLanguageProvider extends LanguageProvider {
         PotionLang.register(this::text);
         RelicLang.register(this::text);
         SkyLang.register(this::text);
+        VampireLang.register(this::text);
         VeterancyLang.register(this::text);
         RulesLang.register(this::text);
         PlaceLang.register(this::text);
@@ -2324,6 +2325,7 @@ public class ModLanguageProvider extends LanguageProvider {
         creature(ModEntities.LINDWORM, ModItems.LINDWORM_SPAWN_EGG, "Lindworm", "Lindwurm", "Lindwurm");
         // Neue Monster (0.69)
         creature(ModEntities.WEREWOLF, ModItems.WEREWOLF_SPAWN_EGG, "Werewolf", "Werwolf", "Werwolf");
+        creature(ModEntities.VAMPIRE, ModItems.VAMPIRE_SPAWN_EGG, "Vampire", "Vampir", "Vampir");
         creature(ModEntities.MIRE_SHAMBLER, ModItems.MIRE_SHAMBLER_SPAWN_EGG, "Mire Shambler", "Moorschlurfer", "Moorschlurfer");
         creature(ModEntities.EMBER_WYRM, ModItems.EMBER_WYRM_SPAWN_EGG, "Ember Wyrm", "Glutwurm", "Glutwurm");
         creature(ModEntities.ASH_WRAITH, ModItems.ASH_WRAITH_SPAWN_EGG, "Ash Wraith", "Aschengeist", "Aschengeist");

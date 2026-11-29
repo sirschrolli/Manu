@@ -227,5 +227,25 @@ public final class ModAttachments {
                     .sync((holder, to) -> true, io.github.sirschrolli.kingdomsatwar.entity.combat.Act.STREAM_CODEC)
                     .build());
 
+    /**
+     * Der Modus der Welt (seit 2.0, siehe {@link io.github.sirschrolli.kingdomsatwar.rules.WorldModes}): beim ersten Start aus
+     * dem Fenster „Welt erstellen“ festgeschrieben – „standard“ oder „vampire“ (leer: noch nicht festgelegt). Hängt an der
+     * Oberwelt.
+     */
+    public static final Supplier<AttachmentType<String>> WORLD_MODE = ATTACHMENTS.register("world_mode",
+            () -> AttachmentType.builder(() -> "").serialize(Codec.STRING.fieldOf("mode"), mode -> !mode.isEmpty()).build());
+
+    /**
+     * Der Vampir in einem Spieler (seit 2.0, siehe {@link io.github.sirschrolli.kingdomsatwar.vampire.Vampirism}): ob er einer
+     * ist und wann seine Blutpunkte verfallen. Alle, die ihn sehen, bekommen es zugeschickt (seine Augen glühen rot); bleibt
+     * nach dem Tod.
+     */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.State>> VAMPIRE = ATTACHMENTS.register("vampire",
+            () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.State.NONE)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.State.CODEC.fieldOf("vampire"), state -> state.vampire())
+                    .sync((holder, to) -> true, io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.State.STREAM_CODEC)
+                    .copyOnDeath()
+                    .build());
+
     private ModAttachments() {}
 }

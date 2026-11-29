@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "I": "minecraft:iron_nugget",
+    "P": "minecraft:dark_oak_planks",
+    "W": "minecraft:red_wool"
+  },
+  "pattern": [
+    "PWP",
+    "PIP",
+    "PPP"
+  ],
+  "result": {
+    "id": "kingdomsatwar:coffin"
+  }
+}

@@ -41,7 +41,7 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               quetzara, quetzara_segment, quetzara_tail, quetzara_feather, venom_glob,
                               schrolli, seraphling, divine_spear, divine_feather, divine_halo, divine_planet,
                               snow_leopard, primeval_elk, storm_gull, griffin, ember_salamander, mire_snapper, flamingo, butterfly,
-                              mud_ball)
+                              mud_ball, vampire)
 from entitygen.paint import paint_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -163,6 +163,7 @@ def main():
     write_model(cave_troll, "CaveTrollGeometry", "Geometrie des Höhlentrolls.", "cave_troll", cave_troll.PALETTES, preview)
     # Neue Monster (0.69)
     write_model(werewolf, "WerewolfGeometry", "Geometrie des Werwolfs.", "werewolf", werewolf.PALETTES, preview)
+    write_model(vampire, "VampireGeometry", "Geometrie des Vampirs (2.0).", "vampire", vampire.PALETTES, preview)
     write_model(mire_shambler, "MireShamblerGeometry", "Geometrie des Moorschlurfers.", "mire_shambler", mire_shambler.PALETTES, preview)
     write_model(ember_wyrm, "EmberWyrmGeometry", "Geometrie des Glutwurms (Schädel als Ursprung, sechs Glieder).", "ember_wyrm",
                 ember_wyrm.PALETTES, preview)

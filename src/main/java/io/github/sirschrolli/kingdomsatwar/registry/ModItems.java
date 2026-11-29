@@ -241,6 +241,14 @@ public final class ModItems {
     public static final DeferredItem<SpawnEggItem> LINDWORM_SPAWN_EGG = creatureEgg("lindworm", () -> ModEntities.LINDWORM.get());
     // Neue Monster (0.69)
     public static final DeferredItem<SpawnEggItem> WEREWOLF_SPAWN_EGG = creatureEgg("werewolf", () -> ModEntities.WEREWOLF.get());
+    /** Vampir (2.0). */
+    public static final DeferredItem<SpawnEggItem> VAMPIRE_SPAWN_EGG = creatureEgg("vampire", () -> ModEntities.VAMPIRE.get());
+    /** Blutphiole (2.0): fällt selten von Vampiren – ein Vampir trinkt sie für Blutpunkte, jedem anderen wird übel. */
+    public static final DeferredItem<io.github.sirschrolli.kingdomsatwar.vampire.BloodVialItem> BLOOD_VIAL = addTo(FARMING_TAB, ITEMS.registerItem(
+            "blood_vial", io.github.sirschrolli.kingdomsatwar.vampire.BloodVialItem::new,
+            () -> new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON).usingConvertsTo(Items.GLASS_BOTTLE)
+                    .component(DataComponents.CONSUMABLE, Consumables.defaultDrink().build())
+                    .component(DataComponents.LORE, lore("blood_vial", 2))));
     public static final DeferredItem<SpawnEggItem> MIRE_SHAMBLER_SPAWN_EGG = creatureEgg("mire_shambler", () -> ModEntities.MIRE_SHAMBLER.get());
     public static final DeferredItem<SpawnEggItem> EMBER_WYRM_SPAWN_EGG = creatureEgg("ember_wyrm", () -> ModEntities.EMBER_WYRM.get());
     public static final DeferredItem<SpawnEggItem> ASH_WRAITH_SPAWN_EGG = creatureEgg("ash_wraith", () -> ModEntities.ASH_WRAITH.get());

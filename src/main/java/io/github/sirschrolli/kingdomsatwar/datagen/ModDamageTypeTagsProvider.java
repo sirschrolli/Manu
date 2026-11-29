@@ -29,5 +29,10 @@ public class ModDamageTypeTagsProvider extends DamageTypeTagsProvider {
         // der Bannpfeil der Himmelswacht: ein Geschoss (Schusssicher hilft), der Sturz kommt vom Flugbann, nicht vom Stoß
         this.tag(DamageTypeTags.IS_PROJECTILE).add(ModDamageTypes.SKY_BOLT);
         this.tag(DamageTypeTags.NO_KNOCKBACK).add(ModDamageTypes.SKY_BOLT);
+        // die Sonne auf der Haut eines Vampirs (2.0): keine Rüstung, kein Schild, kein Rückstoß, nicht zu verzaubern
+        this.tag(DamageTypeTags.BYPASSES_ARMOR).add(ModDamageTypes.SUNLIGHT);
+        this.tag(DamageTypeTags.BYPASSES_SHIELD).add(ModDamageTypes.SUNLIGHT);
+        this.tag(DamageTypeTags.BYPASSES_ENCHANTMENTS).add(ModDamageTypes.SUNLIGHT);
+        this.tag(DamageTypeTags.NO_KNOCKBACK).add(ModDamageTypes.SUNLIGHT);
     }
 }

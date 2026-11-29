@@ -716,7 +716,8 @@ public final class HeroLevel {
      * und den Talentpunkt dazu.
      */
     public static void award(ServerPlayer player, int amount) {
-        if (amount <= 0 || player.isSpectator()) {
+        // ein Vampir (2.0, Vampir-Modus) steigt nicht mehr auf: seine Kraft kommt aus dem Blut
+        if (amount <= 0 || player.isSpectator() || io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.isVampire(player)) {
             return;
         }
         Hero hero = of(player);

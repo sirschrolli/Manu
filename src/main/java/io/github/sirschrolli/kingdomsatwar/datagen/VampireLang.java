@@ -1,0 +1,59 @@
+package io.github.sirschrolli.kingdomsatwar.datagen;
+
+/** Texte der Weltmodi und des Vampir-Modus (2.0): Modi im Fenster „Welt erstellen“, Vampire, Blut, Särge, Sonne. */
+final class VampireLang {
+    private VampireLang() {}
+
+    static void register(HeroLang.Text text) {
+        // die Weltmodi
+        text.add("worldmode.kingdomsatwar.standard", "Standard", "Standard");
+        text.add("worldmode.kingdomsatwar.standard.info", "Survival with all the hardships of Kingdoms at War – heroes rise level by level, monsters hit hard.",
+                "Überleben mit allen Härten von Kingdoms at War – Helden steigen Stufe um Stufe auf, Monster schlagen hart zu.");
+        text.add("worldmode.kingdomsatwar.hardcore", "Hardcore", "Hardcore");
+        text.add("worldmode.kingdomsatwar.hardcore.info", "One life. Whoever dies loses the world.",
+                "Ein Leben. Wer stirbt, verliert die Welt.");
+        text.add("worldmode.kingdomsatwar.creative", "Creative", "Kreativ");
+        text.add("worldmode.kingdomsatwar.creative.info", "Build freely – unlimited blocks, flight, no danger.",
+                "Frei bauen – unbegrenzte Blöcke, Fliegen, keine Gefahr.");
+        text.add("worldmode.kingdomsatwar.vampire", "Vampire", "Vampir");
+        text.add("worldmode.kingdomsatwar.vampire.info",
+                "Survival with vampires: whoever they kill rises as one of them. Vampires no longer level up, burn in the sun, grow strong at night – and live on blood.",
+                "Überleben mit Vampiren: Wen sie töten, der kehrt als einer von ihnen zurück. Vampire steigen nicht mehr auf, die Sonne verbrennt sie, nachts sind sie stark – und sie leben von Blut.");
+        text.add("worldmode.kingdomsatwar.difficulty", "Kingdoms at War is always hard.", "Kingdoms at War ist immer schwer.");
+        text.add("gamerule.kingdomsatwar.vampire_mode", "Vampire mode", "Vampir-Modus");
+        text.add("gamerule.kingdomsatwar.vampire_mode.description",
+                "Vampires roam the night, and whoever they kill becomes a vampire. Fixed when the world is created.",
+                "Vampire gehen nachts um, und wen sie töten, der wird zum Vampir. Wird beim Erstellen der Welt festgelegt.");
+        text.add("kingdomsatwar.configuration.vampireModeForNewWorlds", "Vampire mode for new worlds (servers)", "Vampir-Modus für neue Welten (Server)");
+        text.add("kingdomsatwar.configuration.vampireModeForNewWorlds.tooltip",
+                "A dedicated server has no “Create World” screen: if this is on, a new world starts in vampire mode.",
+                "Ein Server hat kein Fenster „Welt erstellen“: Ist das an, beginnt eine neue Welt im Vampir-Modus.");
+        // die Verwandlung
+        text.add("vampire.kingdomsatwar.turned", "YOU ARE A VAMPIRE", "DU BIST EIN VAMPIR");
+        text.add("vampire.kingdomsatwar.turned.sub", "No more leveling – blood is your strength. Beware the sun.",
+                "Kein Aufstieg mehr – Blut ist deine Kraft. Hüte dich vor der Sonne.");
+        text.add("death.attack.kingdomsatwar.sunlight", "%1$s crumbled to ash in the sunlight", "%1$s zerfiel im Sonnenlicht zu Asche");
+        text.add("death.attack.kingdomsatwar.sunlight.player", "%1$s crumbled to ash in the sunlight while fleeing %2$s",
+                "%1$s zerfiel auf der Flucht vor %2$s im Sonnenlicht zu Asche");
+        // die Anzeige des Vampirs
+        text.add("hud.kingdomsatwar.vampire.title", "VAMPIRE", "VAMPIR");
+        text.add("hud.kingdomsatwar.vampire.blood", "Blood %s/%s", "Blut %s/%s");
+        text.add("hud.kingdomsatwar.vampire.day", "Day – weakened", "Tag – geschwächt");
+        text.add("hud.kingdomsatwar.vampire.night", "Night – strengthened", "Nacht – gestärkt");
+        text.add("hud.kingdomsatwar.vampire.timeless", "No day here", "Hier gibt es keinen Tag");
+        text.add("hud.kingdomsatwar.vampire.sun", "THE SUN BURNS!", "DIE SONNE BRENNT!");
+        text.add("hud.kingdomsatwar.vampire.fades", "next drop fades in %s", "nächster Tropfen verfliegt in %s");
+        text.add("hud.kingdomsatwar.vampire.bonus", "+%s damage · +%s%% speed · %s%% lifesteal", "+%s Schaden · +%s %% Tempo · %s %% Lebensraub");
+        text.add("screen.kingdomsatwar.character.vampire", "Vampire – the blood replaces leveling", "Vampir – das Blut ersetzt den Aufstieg");
+        // der Vampir, die Blutphiole und der Sarg
+        text.add("item.kingdomsatwar.blood_vial", "Blood Vial", "Blutphiole");
+        text.add("lore.kingdomsatwar.blood_vial.1", "Vampires: +3 blood and two hearts", "Vampire: +3 Blut und zwei Herzen");
+        text.add("lore.kingdomsatwar.blood_vial.2", "Anyone else: nausea and hunger", "Alle anderen: Übelkeit und Hunger");
+        text.add("block.kingdomsatwar.coffin", "Coffin", "Sarg");
+        text.add("lore.kingdomsatwar.coffin.1", "A vampire sleeps through the day in it", "Ein Vampir verschläft darin den Tag");
+        text.add("lore.kingdomsatwar.coffin.2", "Becomes the vampire's respawn point", "Wird zum Wiedereinstiegspunkt des Vampirs");
+        text.add("block.kingdomsatwar.coffin.no_sleep", "The night calls – a vampire finds no rest now.",
+                "Die Nacht ruft – jetzt findet ein Vampir keine Ruhe.");
+        text.add("block.kingdomsatwar.coffin.not_vampire", "Only a vampire finds rest in a coffin.", "Nur ein Vampir findet in einem Sarg Ruhe.");
+    }
+}

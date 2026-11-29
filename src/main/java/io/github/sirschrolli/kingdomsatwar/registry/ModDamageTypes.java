@@ -20,6 +20,8 @@ public final class ModDamageTypes {
     public static final ResourceKey<DamageType> DIVINE = key("divine");
     /** Der Bannpfeil der Himmelswacht (seit 0.82): „… wurde von Pyrrhon vom Himmel geholt“. */
     public static final ResourceKey<DamageType> SKY_BOLT = key("sky_bolt");
+    /** Die Sonne auf der Haut eines Vampirs (2.0): durch jede Rüstung, ohne Rückstoß – „… zerfiel im Sonnenlicht zu Asche“. */
+    public static final ResourceKey<DamageType> SUNLIGHT = key("sunlight");
 
     private ModDamageTypes() {}
 
@@ -29,6 +31,8 @@ public final class ModDamageTypes {
         context.register(BATTERING_RAM, new DamageType(KingdomsAtWar.MODID + ".battering_ram", DamageScaling.WHEN_CAUSED_BY_LIVING_NON_PLAYER, 0.1f));
         context.register(DIVINE, new DamageType(KingdomsAtWar.MODID + ".divine", DamageScaling.WHEN_CAUSED_BY_LIVING_NON_PLAYER, 0.0f));
         context.register(SKY_BOLT, new DamageType(KingdomsAtWar.MODID + ".sky_bolt", DamageScaling.WHEN_CAUSED_BY_LIVING_NON_PLAYER, 0.1f));
+        context.register(SUNLIGHT, new DamageType(KingdomsAtWar.MODID + ".sunlight", DamageScaling.NEVER, 0.0f,
+                net.minecraft.world.damagesource.DamageEffects.BURNING));
     }
 
     private static ResourceKey<DamageType> key(String name) {
