@@ -42,11 +42,15 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 public final class Quests {
     public static final int MAX_ACTIVE = 3;
     public static final int OFFERS = 3;
-    /** Belohnung je Stufe (Index 1–3): Bronze, Heldenerfahrung, Ansehen, Wahrscheinlichkeit eines Zubehörteils. */
-    static final int[] COINS = {0, 36, 108, 260};
-    static final int[] EXPERIENCE = {0, 150, 500, 1400};
+    /**
+     * Belohnung je Stufe (Index 1–3): Bronze, Heldenerfahrung, Ansehen, Wahrscheinlichkeit eines Zubehörteils. Seit 2.2.4 an den
+     * Rest der Beute angepasst – etwa der Marktwert der Waren und ein wenig mehr, nicht das Vielfache (vorher 36/108/260 Bronze,
+     * 150/500/1400 Erfahrung und 15/35 % Zubehör).
+     */
+    static final int[] COINS = {0, 18, 54, 135};
+    static final int[] EXPERIENCE = {0, 100, 320, 850};
     static final int[] REPUTATION = {0, 4, 8, 16};
-    static final float[] BONUS_CHANCE = {0.0f, 0.0f, 0.15f, 0.35f};
+    static final float[] BONUS_CHANCE = {0.0f, 0.0f, 0.04f, 0.10f};
     /** So nah muss man beim Herold stehen. */
     public static final double REACH = 8.0;
 

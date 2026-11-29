@@ -46,6 +46,11 @@ final class VampireLang {
         text.add("hud.kingdomsatwar.vampire.hungry", "Kill to drink blood", "Töte, um Blut zu trinken");
         text.add("hud.kingdomsatwar.vampire.bonus", "+%s damage · +%s%% speed · %s%% lifesteal", "+%s Schaden · +%s %% Tempo · %s %% Lebensraub");
         text.add("screen.kingdomsatwar.character.vampire", "Vampire – the blood replaces leveling", "Vampir – das Blut ersetzt den Aufstieg");
+        text.add("gui.kingdomsatwar.character.vampire.keeps", "As a vampire you keep all your hero's might – day and night only touch fist and weapon",
+                "Als Vampir behältst du deine ganze Heldenkraft – Tag und Nacht wirken nur auf Faust und Waffe");
+        text.add("gui.kingdomsatwar.character.vampire.day", "Day: fist and weapon 25 % weaker", "Tag: Faust und Waffe 25 % schwächer");
+        text.add("gui.kingdomsatwar.character.vampire.night", "Night: fist and weapon 25 % stronger", "Nacht: Faust und Waffe 25 % stärker");
+        text.add("gui.kingdomsatwar.character.vampire.blood", "Blood: +%s damage", "Blut: +%s Schaden");
         // der Vampir, die Blutphiole und der Sarg
         text.add("item.kingdomsatwar.blood_vial", "Blood Vial", "Blutphiole");
         text.add("lore.kingdomsatwar.blood_vial.1", "Vampires: +3 blood and two hearts", "Vampire: +3 Blut und zwei Herzen");

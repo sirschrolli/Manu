@@ -56,10 +56,11 @@ import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
  * Der Vampir in einem Spieler (seit 2.0, nur im Vampir-Modus, siehe {@link WorldModes}). Wen ein Vampir tötet – ein
  * {@link VampireEntity} oder ein Spieler, der selbst einer ist –, der kehrt als Vampir zurück, für immer:
  * <ul>
- *     <li><b>Kein Aufstieg mehr</b> – er bekommt keine Heldenerfahrung (Stufe und Talente bleiben, wie sie sind).</li>
- *     <li><b>Am Tag</b> ist er geschwächt (25 % schwächere Schläge, 10 % langsamer); unter offenem Himmel brennt ihn die Sonne
- *     (jede Sekunde ein halbes Herz, durch jede Rüstung – nur Schatten, Regen und Wasser schützen).</li>
- *     <li><b>In der Nacht</b> ist er gestärkt (25 % stärkere Schläge, 12 % schneller) und sieht im Dunkeln.</li>
+ *     <li><b>Kein Aufstieg mehr</b> – er bekommt keine Heldenerfahrung (Stufe und Talente bleiben, wie sie sind, und mit ihnen
+ *     die ganze Heldenkraft: Tag und Nacht wirken seit 2.2.4 nur auf Faust und Waffe, nicht auf Heldenkraft und Stärke).</li>
+ *     <li><b>Am Tag</b> ist er geschwächt (Faust und Waffe 25 % schwächer, 10 % langsamer); unter offenem Himmel brennt ihn die
+ *     Sonne (jede Sekunde ein halbes Herz, durch jede Rüstung – nur Schatten, Regen und Wasser schützen).</li>
+ *     <li><b>In der Nacht</b> ist er gestärkt (Faust und Waffe 25 % stärker, 12 % schneller) und sieht im Dunkeln.</li>
  *     <li><b>Blutpunkte</b> – jedes getötete Wesen gibt einen (ein Spieler, Dorfbewohner oder Soldat zwei, ein Boss fünf) und
  *     stillt ein Herz; jeder Punkt hält {@value #BLOOD_TICKS} Ticks (zwei Minuten), höchstens {@value #MAX_BLOOD}. Jeder Punkt
  *     stärkt mehr als der vorige: zusätzlicher Schaden {@code 0,15·p + 0,012·p²}, Tempo {@code 0,4 %·p + 0,03 %·p²}, und
@@ -303,13 +304,45 @@ public final class Vampirism {
             return;
         }
         Phase phase = phase(player.level());
-        double phaseDamage = phase == Phase.DAY ? DAY_DAMAGE : phase == Phase.NIGHT ? NIGHT_DAMAGE : 0.0;
         double phaseSpeed = phase == Phase.DAY ? DAY_SPEED : phase == Phase.NIGHT ? NIGHT_SPEED : 0.0;
-        modifier(damage, PHASE_DAMAGE, phaseDamage, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        // Tag und Nacht wirken auf Faust und Waffe, nicht auf die Heldenkraft und die Stärke des Helden (seit 2.2.4)
+        modifier(damage, PHASE_DAMAGE, phaseDamage(phase) * naturalDamage(damage), AttributeModifier.Operation.ADD_VALUE);
         modifier(speed, PHASE_SPEED, phaseSpeed, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         int points = state.points(player.level().getGameTime());
         modifier(damage, BLOOD_DAMAGE, bloodDamage(points), AttributeModifier.Operation.ADD_VALUE);
         modifier(speed, BLOOD_SPEED, bloodSpeed(points), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+    }
+
+    /** Um welchen Anteil die Tageszeit Faust und Waffe schwächt oder stärkt (am Tag −25 %, in der Nacht +25 %). */
+    public static double phaseDamage(Phase phase) {
+        return phase == Phase.DAY ? DAY_DAMAGE : phase == Phase.NIGHT ? NIGHT_DAMAGE : 0.0;
+    }
+
+    /**
+     * Der Schaden aus Faust, Waffe und allem Übrigen – ohne die Heldenkraft, die Stärke des Helden und das Blut: Nur darauf
+     * wirken Tag und Nacht. Was der Held erkämpft hat, bleibt dem Vampir ganz.
+     */
+    static double naturalDamage(AttributeInstance damage) {
+        double natural = damage.getBaseValue();
+        for (AttributeModifier modifier : damage.getModifiers()) {
+            if (modifier.operation() == AttributeModifier.Operation.ADD_VALUE && !modifier.id().equals(PHASE_DAMAGE)
+                    && !modifier.id().equals(BLOOD_DAMAGE) && !io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.heroDamage(modifier.id())) {
+                natural += modifier.amount();
+            }
+        }
+        return Math.max(0.0, natural);
+    }
+
+    /** Spieler, deren Waffe eben gewechselt hat: im nächsten Tick neu rechnen (die neue Waffe wirkt erst nach dem Ereignis). */
+    private static final java.util.Set<java.util.UUID> REWEIGH = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** Wechselt ein Vampir die Waffe, gilt die Tageszeit gleich für die neue (nicht erst in der nächsten Sekunde). */
+    @SubscribeEvent
+    static void onEquipment(net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && event.getSlot() == net.minecraft.world.entity.EquipmentSlot.MAINHAND
+                && isVampire(player)) {
+            REWEIGH.add(player.getUUID());
+        }
     }
 
     private static void modifier(AttributeInstance attribute, Identifier id, double amount, AttributeModifier.Operation operation) {
@@ -327,8 +360,13 @@ public final class Vampirism {
 
     @SubscribeEvent
     static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 20 == 0) {
-            second(player);
+        if (event.getEntity() instanceof ServerPlayer player) {
+            if (player.tickCount % 20 == 0) {
+                REWEIGH.remove(player.getUUID());
+                second(player);
+            } else if (!REWEIGH.isEmpty() && REWEIGH.remove(player.getUUID())) {
+                update(player);
+            }
         }
     }
 

@@ -1167,6 +1167,14 @@ public final class HeroLevel {
     private static final Identifier LEVEL_TOUGHNESS_ID = KingdomsAtWar.id("hero_level_toughness");
     private static final Identifier MASTERY_TOUGHNESS_ID = KingdomsAtWar.id("hero_toughness_mastery");
 
+    /**
+     * Gehört diese Steigerung des Schadens dem Helden selbst – der Heldenkraft seiner Stufe oder dem Talent Stärke? (Seit 2.2.4:
+     * Tag und Nacht des Vampirs wirken nicht darauf – was der Held erkämpft hat, behält er.)
+     */
+    public static boolean heroDamage(Identifier id) {
+        return id.equals(LEVEL_DAMAGE_ID) || id.equals(Talent.STRENGTH.modifierId());
+    }
+
     /** Die Talente und die Heldenkraft als dauerhafte Steigerungen der Werte des Spielers. */
     public static void apply(Player player) {
         Hero hero = of(player);

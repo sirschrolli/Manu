@@ -8,6 +8,7 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **2.2.4 – Vampire behalten ihre Heldenkraft.** Ein **Vampir** behält jetzt seine ganze **Heldenkraft** und die **Stärke** seiner Talente: Tag und Nacht wirken nur noch auf Faust und Waffe (vorher schwächte der Tag alles um ein Viertel – ein Held auf Stufe 500 machte als Vampir am Tag deutlich weniger Schaden als vorher). Das **Charakterfenster** zeigt beim Vampir den wahren Schaden mit Blut und Tageszeit, und unter der Maus steht, was gerade wirkt. Die **Aufträge** der Gildenherolde passen jetzt zur kargen Beute: Sie verlangen anderthalbmal so viel und bringen weniger – 18, 54 oder 135 Bronze statt 36, 108 oder 260, 100, 320 oder 850 Heldenerfahrung statt 150, 500 oder 1400, und ein Zubehörteil nur noch selten als Zugabe (4 und 10 % statt 15 und 35 %).
 > **2.2.3 – Schneiderei.** Kleider machen Leute: **Kapuze**, **Wappenrock** und **Umhang** aus Wolle – gefärbt wie Leder und am neuen **Schneidertisch** mit dem **Wappen eines Banners** bestickt (das Banner bleibt, es ist nur die Vorlage). Getragen werden sie auf drei neuen Zubehörplätzen unter dem Helden oder einfach mit Rechtsklick: die Kapuze um den Kopf mit Zipfel und Kragen, der Wappenrock vorn und hinten über der Rüstung (er schwingt im Lauf mit den Beinen), der Umhang mit dem Wappen auf dem Rücken bis in die Kniekehlen – er weht wie der Umhang von Minecraft und ersetzt ihn. So sieht man jedem Ritter an, zu welchem Haus er gehört.
 > **2.2.2 – Schmieden im Takt.** Am neuen **Schmiedeamboss** schmiedet man Waffen, Werkzeuge und Rüstungen: Auf dem Amboss liegt das Stück, darüber hebt sich der Hammer, und unten wandert ein Zeiger über die Leiste – fünf Schläge im Takt, jeder schneller und enger. Trifft man die goldene Mitte, stieben die Funken. Je genauer, desto besser die **Schmiedegüte**: solide, fein, meisterhaft oder legendär – mehr Schaden, schnelleres Abbauen, mehr Rüstung und Härte und bis zu 60 % mehr Haltbarkeit, und der Name leuchtet in der Farbe der Seltenheit. Jeder Schmiedegang kostet ein Stück des Materials; neu geschmiedet ersetzt die alte Güte – auch durch eine schlechtere. In den Schmieden der Dörfer steht jetzt ein Schmiedeamboss.
 > **2.2.1 – Räucherei und Vorrat.** Die **Räucherkammer** über dem Lagerfeuer räuchert Fleisch, Fisch und Wurst – durch ihre Lattentür sieht man Schinken, Würste und Fische an drei Stangen hängen, und Geräuchertes sättigt mehr als Gebratenes. Im **Einmachglas** legt man Sauerkraut, Rote Bete, Zwiebeln, Knoblauch, Apfelmus, Beeren und Rollmops ein – jedes mit eigener Wirkung, das Glas bleibt übrig. Den **Essig** dafür gärt man im Gärfass aus gepanschtem Sud. Der **Rollmops** vertreibt den Kater, und **eingelegter Knoblauch** hält die Vampire fern – einem Vampir selbst wird davon speiübel. In jeder Metzgerei hängt jetzt eine Räucherkammer über dem Feuer.
@@ -508,6 +509,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Vampire behalten ihre Heldenkraft, Aufträge als Arbeit** (seit 2.2.4): Tag und Nacht wirken beim Vampir nur auf Faust und Waffe, der wahre Schaden im Charakterfenster; Aufträge verlangen anderthalbmal so viel, Lohn passend zur kargen Beute | ✅ fertig |
 | **Schneiderei** (seit 2.2.3): Schneidertisch mit Vorschau des Wappens, Kapuze, Wappenrock und Umhang (gefärbt wie Leder, mit Bannerwappen), drei neue Zubehörplätze, am Spieler in jeder Sicht | ✅ fertig |
 | **Schmieden im Takt** (seit 2.2.2): Schmiedeamboss, Fenster mit Zeiger, Zonen, Hammer und Funken; fünf Schläge, vier Gütestufen mit Schaden, Abbauen, Rüstung, Härte, Haltbarkeit und Seltenheit; Schmiedeambosse in den Dorfschmieden | ✅ fertig |
 | **Räucherei und Vorrat** (seit 2.2.1): Räucherkammer über dem Lagerfeuer (neun Haken, sichtbar durch die Lattentür), fünf Räucherwaren, Einmachglas mit sieben Eingemachten, Essig aus dem Gärfass, Rollmops gegen den Kater, Knoblauchatem gegen Vampire, Räucherkammern in den Metzgereien | ✅ fertig |
@@ -533,6 +535,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Vampire behalten ihre Heldenkraft (2.2.4): das Charakterfenster eines Vampirs auf Stufe 500 bei Nacht und am Tag – die Heldenkraft bleibt, nur Faust und Waffe folgen der Tageszeit](docs/bilder/vampir_2_2_4.jpg)
+
 ![Schneiderei (2.2.3): die Werkstatt mit dem Schneidertisch, der Held in Kapuze, Wappenrock und Umhang von vorn und von hinten, als Ritter in Rüstung, das Fenster des Schneidertischs, das Zubehörfenster mit den neuen Plätzen und der Umhang in der Hand](docs/bilder/schneiderei_2_2_3.jpg)
 
 ![Schmieden im Takt (2.2.2): die Werkstatt mit dem Schmiedeamboss, das Fenster mitten im Schmiedegang und mit seinem Ergebnis, geschmiedete Stücke mit ihrer Güte](docs/bilder/schmieden_2_2_2.jpg)
@@ -557,7 +561,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 1. Auf GitHub oben auf **Actions** klicken.
 2. Den neuesten erfolgreichen Lauf von **Build** öffnen (grüner Haken).
-3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.2.3.jar** herunterladen
+3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.2.4.jar** herunterladen
    (dafür musst du bei GitHub angemeldet sein).
 
 Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
@@ -565,7 +569,7 @@ Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
 **Installieren**
 
 1. NeoForge für 26.3 installieren und das NeoForge-Profil einmal im Launcher starten.
-2. Die Datei `kingdomsatwar-2.2.3.jar` in den Ordner `mods` kopieren
+2. Die Datei `kingdomsatwar-2.2.4.jar` in den Ordner `mods` kopieren
    (Windows: `%appdata%\.minecraft\mods`).
 3. Minecraft mit dem NeoForge-Profil starten und eine **neue** Welt anlegen: Die neuen Biome gibt es nur in neu
    angelegten Welten; Dörfer, die neuen Bauwerke, Erze, Kreaturen, Blumen, der Siegelkreis, die Drachennester und
@@ -586,13 +590,13 @@ Im Kreativmodus gibt es sechzehn eigene Tabs.
 Kingdoms at War läuft nur mit freigegebenen Mods (siehe „Regeln“) – dazu gehört **Essential**
 ([essential.gg](https://essential.gg/)). Damit öffnest du deine Welt für Freunde, ohne selbst einen Server aufzusetzen:
 
-1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.2.3.jar` in den Ordner `mods` legen.
+1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.2.4.jar` in den Ordner `mods` legen.
 2. Deine Welt starten, mit **Esc** das Pausenmenü öffnen, im Menü von Essential auf **Host** und dann **Start Hosting**
    klicken und Freunde einladen (bis zu acht spielen gleichzeitig).
 3. Jeder Mitspieler braucht genau dasselbe: NeoForge 26.3, **dieselbe Version** von Kingdoms at War und Essential.
 
 Dein Spiel ist dabei der Server – solange du spielst, können die anderen in deine Welt. Statt Essential geht auch
-**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.2.3.jar` im Ordner `mods`. Jeder hat seinen
+**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.2.4.jar` im Ordner `mods`. Jeder hat seinen
 eigenen Helden, sein eigenes Heer, seine eigenen Siedlungen, sein Fangbuch und sein Intro; die Geschichte der Welt (die
 Chronik), die Bosse und die fremden Reiche erlebt ihr gemeinsam. Tipp: Mit `/gamerule pvp false` können Spieler einander
 nicht verletzen – und ihre Heere verschonen einander dann auch.
@@ -609,6 +613,12 @@ Rat behält der Herr; mit ✘ setzt er einen Mitregenten ab, und jeder Mitregent
 ---
 
 ## Inhalte
+
+### Neu in 2.2.4: Vampire behalten ihre Heldenkraft
+
+**Heldenkraft bleibt.** Wer Vampir wird, steigt nicht mehr auf – aber alles, was er sich als Held erkämpft hat, bleibt ihm ganz: die **Heldenkraft** seiner Stufe und die **Stärke** seiner Talente. Am Tag sind nur noch **Faust und Waffe** ein Viertel schwächer, in der Nacht ein Viertel stärker (vorher wirkte die Tageszeit auf alles, und ein Held auf Stufe 500 schlug als Vampir am Tag deutlich schwächer zu als vorher). Wechselt er die Waffe, gilt das sofort für die neue. Im **Charakterfenster** steht beim Vampir der wahre Schaden mit Blut und Tageszeit; unter der Maus steht, dass die Heldenkraft bleibt, was die Tageszeit gerade macht und was das Blut dazugibt.
+
+**Aufträge sind Arbeit.** Die Gildenherolde verlangen **anderthalbmal so viel** wie bisher (zum Beispiel 48 bis 72 Weizen statt 32 bis 48, 15 bis 24 Eisenbarren statt 10 bis 16, 5 bis 8 Diamanten statt 3 bis 5), und der Lohn passt zur kargen Beute der Truhen: **18, 54 oder 135 Bronze** (statt 36, 108 oder 260), **100, 320 oder 850 Heldenerfahrung** (statt 150, 500 oder 1400), das Ansehen bleibt, und ein Zubehörteil gibt es nur noch selten als Zugabe (4 % auf der zweiten, 10 % auf der dritten Stufe statt 15 und 35 %).
 
 ### Neu in 2.2.3: Schneiderei
 
@@ -880,7 +890,7 @@ Glücksfund mit Funkeln).
 
 **Weltmodi und Vampir-Modus.** Beim Erstellen einer Welt gibt es nur noch **Standard, Hardcore, Kreativ und Vampir**
 (Schwierigkeit fest auf Schwer). Im **Vampir-Modus** jagen nachts Vampire mit Biss und Schattenschritt. Wen sie töten,
-der kehrt als Vampir zurück: kein Aufstieg mehr, am Tag geschwächt und von der Sonne verbrannt, nachts gestärkt. Jede
+der kehrt als Vampir zurück: kein Aufstieg mehr (Heldenkraft und Talente bleiben), am Tag geschwächt und von der Sonne verbrannt, nachts gestärkt. Jede
 Beute gibt **Blutpunkte**, die nach zwei Minuten verfallen – jeder Punkt stärkt mehr als der vorige. Im **Sarg**
 verschläft ein Vampir den Tag; die **Blutphiole** ist seltene Beute.
 
@@ -5848,7 +5858,7 @@ Das Projekt ist ein normales NeoForge-Projekt mit [ModDevGradle](https://github.
 
 | Befehl | Wirkung |
 |---|---|
-| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.2.3.jar` |
+| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.2.4.jar` |
 | `./gradlew runClient` | Minecraft mit der Mod zum Testen starten |
 | `./gradlew runData` | Modelle, Rezepte, Loot-Tables, Tags, Weltgenerierung und Übersetzungen neu erzeugen |
 | `./gradlew runGameTestServer` | Automatische Tests in einem Minecraft-Server ausführen |

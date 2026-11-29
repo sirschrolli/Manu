@@ -456,6 +456,74 @@ final class VampireShowcase {
         return mob;
     }
 
+    /**
+     * Ein Vampir auf Stufe 500 ({@code vampir500}): die Anzeige bei Nacht mit Blut und am Tag in der Sonne, das
+     * Charakterfenster und der Heldenweg – Heldenkraft und Blut zusammen.
+     */
+    static void level500(Deque<Step> steps) {
+        steps.add(Step.command("difficulty hard"));
+        steps.add(Step.command("gamerule spawn_monsters false"));
+        steps.add(Step.command("gamerule advance_time false"));
+        steps.add(Step.command("weather clear"));
+        steps.add(Step.command("gamemode creative"));
+        steps.add(Step.server(level -> stage(level, Showcase.ground)));
+        steps.add(Step.once(minecraft -> minecraft.options.fov().set(60)));
+        steps.add(Step.command("time set 18000"));
+        arrive(steps, X + 0.5, 0.0, Z - 6.0, X + 0.5, 1.5, Z + 4.0);
+        steps.add(Step.command("gamemode survival"));
+        steps.add(Step.command("clear @s"));
+        steps.add(Step.command("item replace entity @s weapon.mainhand with kingdomsatwar:steel_sword"));
+        steps.add(Step.server(level -> {
+            ServerPlayer player = player(level);
+            io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.set(player, new io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.Hero(
+                    io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.total(500), java.util.List.of(40, 40, 40, 40, 40, 40, 31, 31, 31, 31), 61));
+            player.setData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.VAMPIRE, new Vampirism.State(true, java.util.List.of(), false));
+            Vampirism.feed(player, 9);
+            Vampirism.update(player);
+            player.setHealth(player.getMaxHealth());
+        }));
+        steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = false));
+        steps.add(Step.hud(true));
+        steps.add(Step.waitTicks(60));
+        steps.add(Step.screenshot("v500_0_nacht"));
+        steps.add(Step.screen(minecraft -> new io.github.sirschrolli.kingdomsatwar.client.hero.CharacterScreen()));
+        steps.add(Step.waitTicks(40));
+        steps.add(Step.once(minecraft -> hover(minecraft, -120, 46)));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.screenshot("v500_1_charakter"));
+        steps.add(Step.screen(minecraft -> new io.github.sirschrolli.kingdomsatwar.client.hero.HeroPathScreen()));
+        steps.add(Step.waitTicks(100));
+        steps.add(Step.screenshot("v500_2_heldenweg"));
+        steps.add(Step.once(minecraft -> minecraft.gui.setScreen(null)));
+        steps.add(Step.command("time set 6000"));
+        steps.add(Step.command("effect give @s minecraft:resistance 30 4 true"));
+        steps.add(Step.waitTicks(50));
+        steps.add(Step.screenshot("v500_3_tag"));
+        steps.add(Step.screen(minecraft -> new io.github.sirschrolli.kingdomsatwar.client.hero.CharacterScreen()));
+        steps.add(Step.waitTicks(40));
+        steps.add(Step.once(minecraft -> hover(minecraft, -120, 46)));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.screenshot("v500_4_charakter_tag"));
+        steps.add(Step.once(minecraft -> minecraft.gui.setScreen(null)));
+        steps.add(Step.command("effect clear @s"));
+    }
+
+    /** Setzt die Maus (in Oberflächen-Einheiten, vom Bildschirmmittelpunkt aus). */
+    private static void hover(net.minecraft.client.Minecraft minecraft, double fromCenterX, double fromCenterY) {
+        double scale = minecraft.getWindow().getGuiScale();
+        double x = (minecraft.getWindow().getGuiScaledWidth() / 2.0 + fromCenterX) * scale;
+        double y = (minecraft.getWindow().getGuiScaledHeight() / 2.0 + fromCenterY) * scale;
+        try {
+            for (String name : new String[] {"xpos", "ypos"}) {
+                java.lang.reflect.Field field = minecraft.mouseHandler.getClass().getDeclaredField(name);
+                field.setAccessible(true);
+                field.setDouble(minecraft.mouseHandler, name.equals("xpos") ? x : y);
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     private static void arrive(Deque<Step> steps, double x, double dy, double z, double tx, double tdy, double tz) {
         steps.add(look(x, dy, z, tx, tdy, tz));
         steps.add(Step.waitTicks(60));

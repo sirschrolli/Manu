@@ -85,6 +85,8 @@ final class VampireGameTests {
             ModGameTests.TEST_FUNCTIONS.register("vampire_bat_form", () -> VampireGameTests::batForm);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BAT_SUN =
             ModGameTests.TEST_FUNCTIONS.register("vampire_bat_sun", () -> VampireGameTests::batSun);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KEEPS_MIGHT =
+            ModGameTests.TEST_FUNCTIONS.register("vampire_keeps_might", () -> VampireGameTests::keepsMight);
 
     private VampireGameTests() {}
 
@@ -98,7 +100,7 @@ final class VampireGameTests {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(plain, Level.OVERWORLD, ARENA, 300, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
-        for (var test : List.of(DAY, COFFIN_DAY, BAT_SUN)) {
+        for (var test : List.of(DAY, COFFIN_DAY, BAT_SUN, KEEPS_MIGHT)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(day, Level.OVERWORLD, ARENA, 300, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -465,6 +467,44 @@ final class VampireGameTests {
                 leave(player);
             }
             helper.succeed();
+        });
+    }
+
+    /**
+     * Ein Held auf Stufe 500 wird Vampir (seit 2.2.4): Heldenkraft und Stärke bleiben ihm ganz – der Tag schwächt nur Faust und
+     * Waffe, auch mit einem Schwert in der Hand und gleich nach dem Wechsel der Waffe.
+     */
+    private static void keepsMight(GameTestHelper helper) {
+        time(helper, 6000);
+        floor(helper, Blocks.STONE);
+        ServerPlayer player = survivor(helper, new Vec3(4.5, 1, 4.5));
+        io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.set(player, new io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.Hero(
+                io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.total(500), List.of(40, 40, 40, 40, 40, 40, 31, 31, 31, 31), 0));
+        helper.runAfterDelay(2, () -> {
+            double human = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+            double fist = player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE);
+            double might = human - fist;
+            helper.assertTrue(might > 19.0, "Stärke und Heldenkraft fehlen (" + might + ")");
+            Vampirism.turn(player, false);
+            Vampirism.second(player);
+            double vampire = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+            helper.assertTrue(Math.abs(vampire - (might + fist * 0.75)) < 1.0e-6,
+                    "Am Tag schwächt der Tag die Heldenkraft mit (" + vampire + " statt " + (might + fist * 0.75) + ")");
+            // mit dem Schwert: nur Faust und Klinge werden schwächer
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+            player.doTick();   // der Test-Spieler läuft nicht mit dem Server: einen Tick lang Ausrüstung prüfen (Ereignis, neue Waffe)
+            helper.runAfterDelay(1, () -> {
+                player.doTick();   // … und im nächsten Tick rechnet der Vampir mit der neuen Klinge
+                try {
+                    double sword = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+                    double natural = fist + 5.0;
+                    helper.assertTrue(Math.abs(sword - (might + natural * 0.75)) < 1.0e-6,
+                            "Mit dem Schwert am Tag " + sword + " statt " + (might + natural * 0.75));
+                } finally {
+                    leave(player);
+                }
+                helper.succeed();
+            });
         });
     }
 

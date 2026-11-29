@@ -778,6 +778,21 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
                 .withStyle(ChatFormatting.RED));
         lines.add(Component.translatable("gui.kingdomsatwar.character.might.damage", HeroGui.decimal2(HeroLevel.levelDamage(level)))
                 .withStyle(ChatFormatting.YELLOW));
+        if (io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.isVampire(player)) {
+            // seit 2.2.4: die Heldenkraft bleibt dem Vampir ganz – Tag und Nacht wirken nur auf Faust und Waffe
+            lines.add(Component.translatable("gui.kingdomsatwar.character.vampire.keeps").withStyle(ChatFormatting.DARK_RED));
+            var phase = io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.phase(player.level());
+            if (phase != io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.Phase.NONE) {
+                lines.add(Component.translatable("gui.kingdomsatwar.character.vampire." + (phase == io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.Phase.DAY
+                        ? "day" : "night")).withStyle(phase == io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.Phase.DAY ? ChatFormatting.GOLD
+                        : ChatFormatting.BLUE));
+            }
+            int blood = io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.blood(player);
+            if (blood > 0) {
+                lines.add(Component.translatable("gui.kingdomsatwar.character.vampire.blood", HeroGui.decimal(
+                        io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.bloodDamage(blood))).withStyle(ChatFormatting.RED));
+            }
+        }
         lines.add(Component.translatable("gui.kingdomsatwar.character.might.mana", HeroLevel.levelMana(level),
                 Math.round(HeroLevel.levelRegen(level) * 100.0f)).withStyle(ChatFormatting.AQUA));
         lines.add(Component.translatable("gui.kingdomsatwar.character.might.toughness", HeroGui.decimal(HeroLevel.levelToughness(level)))
@@ -965,11 +980,18 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
      * Server), also hier selbst: Grundwert, Stärke und die Waffe in der Hand.
      */
     private static double damage(Player player, HeroLevel.Hero hero) {
-        double base = player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE) + HeroLevel.Talent.STRENGTH.value(hero.points(HeroLevel.Talent.STRENGTH))
-                + HeroLevel.levelDamage(hero.level());
-        return player.getMainHandItem().getOrDefault(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS,
-                net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY).compute(Attributes.ATTACK_DAMAGE, base,
-                net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+        double might = HeroLevel.Talent.STRENGTH.value(hero.points(HeroLevel.Talent.STRENGTH)) + HeroLevel.levelDamage(hero.level());
+        net.minecraft.world.item.component.ItemAttributeModifiers weapon = player.getMainHandItem().getOrDefault(
+                net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS, net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY);
+        double base = player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE);
+        if (io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.isVampire(player)) {
+            // der Vampir (seit 2.2.4): Heldenkraft und Stärke ganz, Faust und Waffe nach der Tageszeit, dazu das Blut
+            double natural = weapon.compute(Attributes.ATTACK_DAMAGE, base, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+            var phase = io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.phase(player.level());
+            return might + natural * (1.0 + io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.phaseDamage(phase))
+                    + io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.bloodDamage(io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.blood(player));
+        }
+        return weapon.compute(Attributes.ATTACK_DAMAGE, base + might, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
     }
 
     /** Ein Gegenstand als kleines Bild (11 Pixel). */
