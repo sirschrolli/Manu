@@ -186,6 +186,7 @@ final class Showcase {
                 case "reiter" -> HeroShowcase.tabs(steps);
                 case "reiterx" -> HeroShowcase.tabsExternal(steps);
                 case "path" -> HeroShowcase.path(steps);
+                case "pathstart" -> HeroShowcase.pathStart(steps);
                 case "path500" -> HeroShowcase.path500(steps);
                 case "ascension" -> HeroShowcase.ascension(steps);
                 case "leveln" -> HeroShowcase.leveln(steps);

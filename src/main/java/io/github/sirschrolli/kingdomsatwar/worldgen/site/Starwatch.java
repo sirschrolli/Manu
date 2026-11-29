@@ -377,12 +377,20 @@ final class Starwatch {
             this.relics();
         }
 
-        /** Die Wendeltreppe: vorn links im Turm um eine Säule, je Geschoss eine ganze Drehung (acht Stufen). */
+        /**
+         * Die Wendeltreppe: vorn links im Turm um eine Säule, je Geschoss eine ganze Drehung (acht Stufen). Sie steht frei,
+         * eine Blockreihe vor der Turmmauer (seit 2.1; vorher stieß ihre vordere linke Ecke an die schräge Mauer, und auf die
+         * Stufe dort kam man nur mit einem Sprung).
+         */
         static final int SPIRAL_X = -2;
-        static final int SPIRAL_Z = 3;
+        static final int SPIRAL_Z = 2;
         private static final int[][] RING = {{1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1}};
-        private static final Direction[] STEP = {Direction.SOUTH, Direction.WEST, Direction.WEST, Direction.NORTH, Direction.NORTH,
-                Direction.EAST, Direction.EAST, Direction.SOUTH};
+        /**
+         * Wohin jede Stufe steigt: so, wie man sie betritt – auch die Ecken (seit 2.1; vorher stiegen sie schon in die neue
+         * Richtung, und man kam auf ihre untere Hälfte nur mit einem Sprung, weil sie schmaler ist als der Spieler).
+         */
+        private static final Direction[] STEP = {Direction.SOUTH, Direction.SOUTH, Direction.WEST, Direction.WEST, Direction.NORTH,
+                Direction.NORTH, Direction.EAST, Direction.EAST};
 
         /**
          * Vom Boden der Halle bis hinauf in die Kuppel: Stufe um Stufe um die Säule, jede eine höher, unter jeder eine
@@ -445,8 +453,9 @@ final class Starwatch {
                     }
                 }
             }
-            this.b.set(-1, fl + 1, TOWER_Z + 1, Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, Direction.SOUTH));
+            // die Lesepulte rechts der Wendeltreppe
             this.b.set(1, fl + 1, TOWER_Z + 1, Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, Direction.SOUTH));
+            this.b.set(3, fl + 1, TOWER_Z + 1, Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, Direction.SOUTH));
             this.b.set(0, fl + 1, TOWER_Z - 2, s(Blocks.CARTOGRAPHY_TABLE));
             this.b.chest(-2, fl + 1, TOWER_Z - 3, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH),
                     ModLootTables.SITE_STARWATCH);
@@ -459,8 +468,8 @@ final class Starwatch {
         void instruments() {
             int fl = FLOORS[2];
             int cy = fl + 4;
-            // die Sphäre steht rechts hinten (links vorn läuft die Wendeltreppe)
-            int sx0 = 1;
+            // die Sphäre steht rechts hinten (links vorn läuft die Wendeltreppe; ihre Ringe reichen nicht in sie hinein)
+            int sx0 = 2;
             int sz0 = TOWER_Z - 1;
             // drei Ringe aus dünnen Kupferstäben – waagrecht und zweimal senkrecht –, jeder Stab längs des Rings gelegt
             for (int a = 0; a < 48; a++) {

@@ -435,7 +435,7 @@ public final class WalkAudit {
             }
             // wohin keiner ohne Springen kommt – weder vor die Treppe (oder gleich daneben: dort steht vielleicht etwas davor) noch
             // auf eine ihrer Stufen –, das ist ein Dach oder Zierrat
-            if (used != null && !this.around(used, first.relative(up.getOpposite()))
+            if (used != null && !this.beside(used, first, up)
                     && run.stream().noneMatch(st -> used.contains(st.asLong()) || used.contains(st.above().asLong()))) {
                 continue;
             }
@@ -484,13 +484,17 @@ public final class WalkAudit {
         }
     }
 
-    /** War er mit den Füßen im Block {@code pos} oder in einem der acht Blöcke rings darum (auf gleicher Höhe)? */
-    private boolean around(LongOpenHashSet used, BlockPos pos) {
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dz = -1; dz <= 1; dz++) {
-                if (used.contains(BlockPos.asLong(pos.getX() + dx, pos.getY(), pos.getZ() + dz))) {
-                    return true;
-                }
+    /**
+     * War er mit den Füßen vor der untersten Stufe {@code first} oder gleich daneben – neben dem Platz davor (steht dort etwas,
+     * ein Fass etwa, kommt er von der Seite) oder neben der Stufe selbst? (Nicht aber hinter dem Platz davor: Ist dort eine
+     * Mauer, steht er auf der anderen Seite, in einem anderen Raum – und die „Treppe“ ist die Traufe eines Dachs.)
+     */
+    private boolean beside(LongOpenHashSet used, BlockPos first, Direction up) {
+        BlockPos approach = first.relative(up.getOpposite());
+        for (BlockPos p : new BlockPos[] {approach, approach.relative(up.getClockWise()), approach.relative(up.getCounterClockWise()),
+                first.relative(up.getClockWise()), first.relative(up.getCounterClockWise())}) {
+            if (used.contains(p.asLong())) {
+                return true;
             }
         }
         return false;

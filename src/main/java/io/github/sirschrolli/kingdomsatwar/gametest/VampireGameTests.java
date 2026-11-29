@@ -459,6 +459,8 @@ final class VampireGameTests {
                 var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
                 vampire.interact(mortal, hand, vampire.position());
                 helper.assertTrue(vampire.getCustomer() == null, "Der Vampir handelt mit einem Menschen");
+                // (ruft ein Vampirdorf der Tests nebenan die Vampire der Nacht, jagt er dort – mitten in der Jagd handelt er nicht)
+                vampire.setTarget(null);
                 vampire.interact(kin, hand, vampire.position());
                 helper.assertTrue(vampire.getCustomer() == kin, "Der Vampir handelt nicht mit seinesgleichen");
                 helper.assertTrue(vampire.baseOffers().stream().anyMatch(o -> o.get().is(ModItems.BLOOD_VIAL.get())), "Der Vampir hat kein Blut");

@@ -422,8 +422,8 @@ final class Caravanserai {
          */
         boolean sandy(int x, int z) {
             int ring = this.ring(x, z);
-            if (ring == 5) {
-                return false;
+            if (ring == 5 || ring == 7) {
+                return false;                   // nicht in den Bögen zum Hof, nicht in den Türen der Kammern
             }
             if (ring != 6) {
                 return true;

@@ -36,7 +36,9 @@ import org.jspecify.annotations.Nullable;
  *       (erreicht) oder ein Schloss. Erreichte Karten haben einen Goldrahmen, die eigene glüht und hebt sich, darüber
  *       schwebt der Kopf des Helden; darunter läuft eine goldene Schiene bis zu ihm (mit dem Stück bis zur nächsten Stufe).</li>
  *   <li>Unten die Einzelheiten der Karte unter der Maus (oder der gewählten, sonst der eigenen): alles, was die Stufe gibt,
- *       und wie viel Heldenerfahrung noch fehlt; ganz unten der ganze Weg im Kleinen (anklicken oder ziehen springt).</li>
+ *       und wie viel Heldenerfahrung noch fehlt, darunter (seit 2.1) „als Nächstes“ die folgenden Stufen mit ihren Belohnungen,
+ *       so viele, wie Platz haben; daneben die nächsten Meilensteine; ganz unten der ganze Weg im Kleinen (anklicken oder
+ *       ziehen springt).</li>
  *   <li>Mausrad, Ziehen, Pfeiltasten (mit Umschalt je zehn), Pos1/Ende und Leertaste (zum Helden). Beim Öffnen fährt die
  *       Ansicht von Stufe 1 zum Helden, und die Karten leuchten nacheinander auf.</li>
  * </ul>
@@ -45,7 +47,8 @@ import org.jspecify.annotations.Nullable;
 public class HeroPathScreen extends Screen implements UiTheme.HeroStyle {
     private static final int PITCH = 32;
     private static final int CARD_W = 28;
-    private static final int MARGIN = 44;
+    /** Rand vor der ersten und hinter der letzten Karte (seit 2.1 schmal: am Anfang des Wegs war links zu viel leer). */
+    private static final int MARGIN = 14;
     private static final int HEADER = 38;
     private static final int FOOTER = 30;
     private static final float INTRO = 1.4f;
@@ -403,6 +406,11 @@ public class HeroPathScreen extends Screen implements UiTheme.HeroStyle {
             String range = rank.minLevel() + "–" + lastLevel;
             float labelW = 12 + this.font.width(name) * 0.75f + 4 + this.font.width(range) * 0.6f;
             float lx = Mth.clamp(4.0f, x0 + 2, Math.max(x0 + 2, x1 - labelW - 4));
+            // nicht unter dem Kopf des Helden (der schwebt über seiner Karte und reicht bis ins Band): dann gleich rechts daneben
+            float head = worldX(hero.level()) - this.scroll + CARD_W / 2.0f;
+            if (!this.intro && lx < head + 13 && lx + labelW > head - 13 && head + 13 + labelW <= x1 - 4) {
+                lx = head + 13;
+            }
             if (x1 - lx < labelW) {
                 continue;
             }
@@ -691,6 +699,19 @@ public class HeroPathScreen extends Screen implements UiTheme.HeroStyle {
         int rows = Math.max(1, (y1 - 6 - top - (total ? 14 : 0)) / lineH);
         int cols = rewards.size() > rows ? 2 : 1;
         int colW = (x1 - x0 - 16) / cols;
+        // darunter, wo Platz ist: was die nächsten Stufen bringen (am Anfang des Wegs stand dort sonst eine leere Fläche)
+        if (cols == 1 && level < HeroLevel.MAX_LEVEL) {
+            int ny = top + rewards.size() * lineH + 3;
+            int bottom = y1 - 6 - (total ? 14 : 0);
+            int count = (bottom - ny - 11) / lineH;
+            if (count >= 2) {
+                g.fill(x0 + 7, ny - 1, x1 - 7, ny, 0x30EDE3C8);
+                small(g, Component.translatable("gui.kingdomsatwar.path.next_levels"), x0 + 9, ny + 3, 0xFFFFE7A0, 0.65f, false);
+                for (int k = 1; k <= count && level + k <= HeroLevel.MAX_LEVEL; k++) {
+                    this.drawNextLevel(g, hero, level + k, x0 + 9, ny + 2 + k * lineH, x1 - 9);
+                }
+            }
+        }
         for (int i = 0; i < rewards.size(); i++) {
             int c = i / rows;
             int r = i % rows;
@@ -711,6 +732,53 @@ public class HeroPathScreen extends Screen implements UiTheme.HeroStyle {
                 g.text(font, text.getFirst(), 0, 0, reward.color(), true);
                 g.pose().popMatrix();
             }
+        }
+    }
+
+    /**
+     * Eine Zeile „als Nächstes“: links die Stufe in einem kleinen Schild, daneben das Zeichen und der Text der Belohnungen (ohne
+     * die Heldenerfahrung, ab der sie kommt) – was nicht mehr in die Zeile passt, fällt weg.
+     */
+    private void drawNextLevel(GuiGraphicsExtractor g, HeroLevel.Hero hero, int level, int x0, int y, int x1) {
+        boolean reached = hero.level() >= level;
+        List<Reward> rewards = rewards(level);
+        rewards = rewards.subList(0, Math.max(0, rewards.size() - 1));
+        // das Schild mit der Stufe (zehnte Stufen golden umrandet)
+        String number = String.valueOf(level);
+        int pillW = 15;
+        g.fill(x0, y, x0 + pillW, y + 8, level % 10 == 0 ? 0xFF7A5A22 : 0xFF2A2440);
+        g.fill(x0 + 1, y + 1, x0 + pillW - 1, y + 7, reached ? 0xFF3A3020 : 0xFF17131F);
+        HeroGui.centered(g, this.font, Component.literal(number), x0 + pillW / 2.0f, y + 1.5f, reached ? 0xFFFFE7A0 : 0xFFB0A8C0, 0.55f);
+        if (rewards.isEmpty()) {
+            return;
+        }
+        Reward first = rewards.getFirst();
+        int tx = x0 + pillW + 4;
+        if (first.icon() != null) {
+            icon(g, first.icon(), tx + 3.5f, y + 4.0f, first.iconW(), first.iconH(), first.iconScale() * 0.9f, reached ? 0xFFFFFFFF : 0xFFC8C0D8);
+            tx += 10;
+        }
+        // so viele Belohnungen, wie ganz in die Zeile passen (keine halben)
+        int room = Math.max(20, Math.round((x1 - tx) / 0.7f));
+        net.minecraft.network.chat.MutableComponent line = Component.empty();
+        for (int i = 0; i < rewards.size(); i++) {
+            net.minecraft.network.chat.MutableComponent part = Component.empty();
+            if (i > 0) {
+                part.append(Component.literal("  ·  ").withColor(0x6E6880));
+            }
+            part.append(rewards.get(i).text().copy().withColor(rewards.get(i).color() & 0xFFFFFF));
+            if (i > 0 && this.font.width(line) + this.font.width(part) > room) {
+                break;
+            }
+            line.append(part);
+        }
+        List<FormattedCharSequence> text = this.font.split(line, room);
+        if (!text.isEmpty()) {
+            g.pose().pushMatrix();
+            g.pose().translate(tx, y + 1);
+            g.pose().scale(0.7f, 0.7f);
+            g.text(this.font, text.getFirst(), 0, 0, 0xFFFFFFFF, true);
+            g.pose().popMatrix();
         }
     }
 

@@ -117,6 +117,7 @@ final class HeroLang {
         text.add("gui.kingdomsatwar.path.vampire", "As a vampire you no longer rise on the path", "Als Vampir steigst du nicht mehr auf");
         text.add("gui.kingdomsatwar.path.reward.rank", "New rank: %s", "Neuer Rang: %s");
         text.add("gui.kingdomsatwar.path.milestones", "Next milestones", "Die nächsten Meilensteine");
+        text.add("gui.kingdomsatwar.path.next_levels", "Coming up", "Als Nächstes");
         text.add("gui.kingdomsatwar.path.at_level", "Level %s", "Stufe %s");
         text.add("gui.kingdomsatwar.path.levels_left", "%s levels to go", "noch %s Stufen");
         text.add("gui.kingdomsatwar.path.level_left", "1 level to go", "noch 1 Stufe");

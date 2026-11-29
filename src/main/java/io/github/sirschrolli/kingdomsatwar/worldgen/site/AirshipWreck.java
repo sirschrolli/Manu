@@ -89,12 +89,16 @@ final class AirshipWreck {
             return z >= 1 && z <= 2 || z == 0 && this.b.chance(x, y + 5, z, 0.5f) || z == 3 && this.b.chance(x, y + 7, z, 0.4f);
         }
 
-        /** Der Krater um den Bug: aufgewühlter Endstein, ein Graben, in dem der Bug steckt. */
+        /**
+         * Der Krater um den Bug: aufgewühlter Endstein, ein Graben, in dem der Bug steckt. Vor der Spitze des Bugs bleibt ein
+         * Wall aus Endstein stehen, den er vor sich her geschoben hat (seit 2.1): über ihn geht man ebenen Fußes an Bord – vorher
+         * lag die Spitze zwei Blöcke über dem Grund des Kraters, und an Bord kam man nur, wo zufällig Geröll lag.
+         */
         private void crater() {
             for (int x = -6; x <= 6; x++) {
                 for (int z = 4; z <= LEN + 3; z++) {
                     double d = Math.sqrt(x * x * 0.8 + (z - 9) * (z - 9) * 0.35);
-                    if (d > 5.0) {
+                    if (d > 5.0 || Math.abs(x) <= 1 && z > LEN) {
                         continue;
                     }
                     int depth = (int) Math.round(3.5 - d * 0.6);

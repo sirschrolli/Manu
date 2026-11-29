@@ -10876,6 +10876,7 @@
   "gui.kingdomsatwar.path.missing_short": "%s to go",
   "gui.kingdomsatwar.path.needs": "From %s hero experience",
   "gui.kingdomsatwar.path.next_level": "To level %s",
+  "gui.kingdomsatwar.path.next_levels": "Coming up",
   "gui.kingdomsatwar.path.point": "+1 talent point",
   "gui.kingdomsatwar.path.reward.immortal": "Reward: immortality",
   "gui.kingdomsatwar.path.reward.pat": "Reward: patting",

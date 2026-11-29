@@ -239,6 +239,16 @@ final class WonderGameTests {
         SitePiece piece = WonderGround.build(level, wonder, origin);
         BoundingBox box = piece.getBoundingBox();
         BuildAudit.log(level, box, piece.origin(), "Wunder " + wonder.kind().id());
+        // zur Fehlersuche: die Karte der Begehbarkeit (-Dkingdomsatwar.walkmap=id1,id2)
+        if (List.of(System.getProperty("kingdomsatwar.walkmap", "").split(",")).contains(wonder.kind().id())) {
+            List<String> rows = WalkAudit.map(level, box);
+            BlockPos o = piece.origin();
+            KingdomsAtWar.LOGGER.info("[Karte] {}: x {}..{} (Ursprung {}), y ab {} (Ursprung {})", wonder.kind().id(), box.minX() - o.getX(),
+                    box.maxX() - o.getX(), o.getX(), box.minY() - o.getY(), o.getY());
+            for (int i = 0; i < rows.size(); i++) {
+                KingdomsAtWar.LOGGER.info("[Karte] {} z={} {}", wonder.kind().id(), box.minZ() + i - o.getZ(), rows.get(i));
+            }
+        }
         // Truhen und Fässer mit Beute, die es gibt
         int containers = 0;
         Map<Block, Integer> counts = new java.util.HashMap<>();

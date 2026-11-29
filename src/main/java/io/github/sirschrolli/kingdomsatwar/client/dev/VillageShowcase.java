@@ -348,10 +348,10 @@ final class VillageShowcase {
                     build(level, piece);
                     if (piece.building() != null && house[3] == 0 && (piece.building() == VillageBuilding.HOUSE
                             || piece.building() == VillageBuilding.HOUSE_LARGE)) {
-                        aim(piece, piece.building().width / 2.0, 3.5, -7.5, piece.building().width / 2.0, 1.0, 2.0, house);
+                        aim(piece, piece.building().width / 2.0, 4.5, -4.5, piece.building().width / 2.0, 2.0, 1.0, house);
                     }
                     if (piece.building() == VillageBuilding.GRAVEYARD && grave[3] == 0) {
-                        aim(piece, 5.5, 6.0, -6.5, 5.5, 0.5, 7.0, grave);
+                        aim(piece, 5.5, 8.5, -2.5, 5.5, 0.0, 7.0, grave);
                     }
                 }
                 // ein Sarg in einem der Häuser: von einer freien Stelle daneben aus gesehen
@@ -367,16 +367,19 @@ final class VillageShowcase {
                                         != net.minecraft.world.level.block.state.properties.BedPart.HEAD) {
                             continue;
                         }
-                        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                        // von der Seite und von oben auf die Mitte des Sargs (zwischen Kopf- und Fußteil)
+                        net.minecraft.core.Direction facing = s.getValue(io.github.sirschrolli.kingdomsatwar.vampire.CoffinBlock.FACING);
+                        BlockPos foot = p.relative(facing.getOpposite());
+                        for (net.minecraft.core.Direction d : new net.minecraft.core.Direction[] {facing.getClockWise(), facing.getCounterClockWise()}) {
                             BlockPos spot = p.relative(d, 2);
                             if (level.getBlockState(spot).isAir() && level.getBlockState(spot.above()).isAir()
-                                    && level.getBlockState(p.relative(d)).getCollisionShape(level, p.relative(d)).isEmpty()) {
-                                coffin[0] = spot.getX() + 0.5;
-                                coffin[1] = spot.getY() + 0.3;
-                                coffin[2] = spot.getZ() + 0.5;
-                                coffin[3] = p.getX() + 0.5;
-                                coffin[4] = p.getY() - 1.0;
-                                coffin[5] = p.getZ() + 0.5;
+                                    && level.getBlockState(spot.relative(facing.getOpposite())).isAir()) {
+                                coffin[0] = (spot.getX() + spot.relative(facing.getOpposite()).getX()) / 2.0 + 0.5;
+                                coffin[1] = spot.getY() + 0.4;
+                                coffin[2] = (spot.getZ() + spot.relative(facing.getOpposite()).getZ()) / 2.0 + 0.5;
+                                coffin[3] = (p.getX() + foot.getX()) / 2.0 + 0.5;
+                                coffin[4] = p.getY() - 0.4;
+                                coffin[5] = (p.getZ() + foot.getZ()) / 2.0 + 0.5;
                                 break;
                             }
                         }
@@ -399,6 +402,42 @@ final class VillageShowcase {
             steps.add(Step.command("time set 15000"));
             steps.add(Step.waitTicks(200));
             steps.add(Step.screenshot(name + "_nacht"));
+            // ein Bewohner aus der Nähe: angehalten, mit Blick zur Kamera
+            double[] face = new double[6];
+            steps.add(Step.server(level -> {
+                var residents = level.getEntitiesOfClass(io.github.sirschrolli.kingdomsatwar.entity.villager.VillagerEntity.class,
+                        new net.minecraft.world.phys.AABB(x - 60, ground[0] - 10, z - 60, x + 60, ground[0] + 30, z + 60),
+                        v -> v.isVampire() && !v.isSleeping() && v.onGround());
+                residents.sort(java.util.Comparator.comparingDouble(v -> v.distanceToSqr(x + 0.5, ground[0], z + 0.5)));
+                for (var v : residents) {
+                    // vor ihm (nach Süden) zwei Blöcke frei für die Kamera
+                    BlockPos at = v.blockPosition();
+                    if (!level.getBlockState(at.south()).isAir() || !level.getBlockState(at.south(2)).isAir()
+                            || !level.getBlockState(at.south(2).above()).isAir()) {
+                        continue;
+                    }
+                    v.setNoAi(true);
+                    v.snapTo(at.getX() + 0.5, v.getY(), at.getZ() + 0.5, 0.0f, 0.0f);
+                    v.setYHeadRot(0.0f);
+                    v.setYBodyRot(0.0f);
+                    face[0] = at.getX() + 0.5;
+                    face[1] = v.getY() - 0.1;
+                    face[2] = at.getZ() + 2.3;
+                    face[3] = at.getX() + 0.5;
+                    face[4] = v.getEyeY() - 0.15;
+                    face[5] = at.getZ() + 0.5;
+                    KingdomsAtWar.LOGGER.info("[Showcase] Bewohner {} ({}) bei {}", v.getName().getString(), v.getProfession().id(), at.toShortString());
+                    break;
+                }
+            }));
+            steps.add(Step.waitTicks(5));
+            steps.add(Step.once(minecraft -> {
+                if (face[3] != 0) {
+                    view(face).run(minecraft, 0);
+                }
+            }));
+            steps.add(Step.waitTicks(30));
+            steps.add(Step.screenshot(name + "_bewohner"));
             steps.add(view(house));
             steps.add(Step.waitTicks(30));
             steps.add(Step.screenshot(name + "_haus"));

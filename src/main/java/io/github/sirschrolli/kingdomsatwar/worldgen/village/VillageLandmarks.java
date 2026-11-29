@@ -495,8 +495,9 @@ final class VillageLandmarks {
     /**
      * Der Friedhof eines Vampirdorfs: eine niedrige Mauer aus dunklem Stein mit Seelenlaternen auf den Eckpfeilern, vorn ein
      * Tor, ein Weg aus Erde zur kleinen Gruft am hinteren Ende (offen, darin ein steinerner Sarkophag mit Kerzen), zu beiden
-     * Seiten Gräber – Grabsteine an der Mauer, davor die Grabhügel, auf manchen Steinen brennt eine Kerze –, und ein toter
-     * Baum in der Ecke.
+     * Seiten Gräber – Grabsteine an der Mauer, davor eine Grabplatte aus dunklem Stein oder ein Grabhügel mit einem dürren
+     * Strauch, auf manchen Steinen brennt eine Kerze –, dazwischen welkes Gras und ein toter Baum in der Ecke. Der Boden ist
+     * meist dunkle Erde (seit 2.1; vorher war der Friedhof eine grüne Wiese mit ein paar Steinen).
      */
     static void graveyard(Arch a, KingdomVillagePiece piece) {
         VillageBuilder b = a.b;
@@ -504,7 +505,7 @@ final class VillageLandmarks {
         for (int x = 0; x <= 10; x++) {
             for (int z = 0; z <= 12; z++) {
                 float n = b.noise(x, 0, z);
-                b.set(x, 0, z, (n < 0.22f ? Blocks.PODZOL : n < 0.4f ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK).defaultBlockState());
+                b.set(x, 0, z, (n < 0.42f ? Blocks.PODZOL : n < 0.7f ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK).defaultBlockState());
                 boolean rim = x == 0 || x == 10 || z == 0 || z == 12;
                 if (rim) {
                     boolean corner = (x == 0 || x == 10) && (z == 0 || z == 12);
@@ -521,16 +522,22 @@ final class VillageLandmarks {
             b.set(5, 0, z, (z % 4 == 3 ? Blocks.COARSE_DIRT : Blocks.DIRT_PATH).defaultBlockState());
         }
         VillageBuildings.entrance(a, piece, 5, 5);
-        // die Gräber: frei stehende Grabsteine, davor zum Weg hin der Hügel
+        // die Gräber: frei stehende Grabsteine, davor zum Weg hin die Grabplatte oder der Hügel (ein Platz bleibt frei)
         Block[] stones = {Blocks.POLISHED_BLACKSTONE_BRICK_WALL, Blocks.DEEPSLATE_BRICK_WALL, Blocks.MOSSY_STONE_BRICK_WALL,
                 Blocks.POLISHED_DEEPSLATE_WALL, Blocks.STONE_BRICK_WALL};
+        int free = (int) (b.noise(0, 7, 0) * 8);
         for (int gz = 2; gz <= 8; gz += 2) {
             for (int side = 0; side < 2; side++) {
                 int stoneX = side == 0 ? 2 : 8;
                 int dir = side == 0 ? 1 : -1;
                 float n = b.noise(stoneX, 1, gz);
-                if (n > 0.85f) {
-                    continue;       // ein leerer Platz – noch frei
+                if ((gz / 2 - 1) * 2 + side == free) {
+                    // ein offenes Grab, frisch ausgehoben, daneben der Haufen Erde
+                    b.set(stoneX + dir, 0, gz, Blocks.AIR.defaultBlockState());
+                    b.set(stoneX + dir, -1, gz, Blocks.COARSE_DIRT.defaultBlockState());
+                    b.set(stoneX + dir * 2, 0, gz, Blocks.ROOTED_DIRT.defaultBlockState());
+                    b.set(stoneX + dir * 2, 1, gz, Arch.slab(Blocks.MUD_BRICK_SLAB, SlabType.BOTTOM));
+                    continue;
                 }
                 Block stone = stones[(int) (n * 97) % stones.length];
                 b.set(stoneX, 1, gz, stone.defaultBlockState());
@@ -543,8 +550,30 @@ final class VillageLandmarks {
                     Block candle = Blocks.DYED_CANDLE.pick(n > 0.7f ? net.minecraft.world.item.DyeColor.RED : net.minecraft.world.item.DyeColor.BLACK);
                     b.set(stoneX, 2, gz, candle.defaultBlockState().setValue(CandleBlock.LIT, true).setValue(CandleBlock.CANDLES, 1 + (int) (n * 10) % 3));
                 }
-                for (int k = 1; k <= 2; k++) {
-                    b.set(stoneX + dir * k, 0, gz, (k == 1 ? Blocks.ROOTED_DIRT : Blocks.COARSE_DIRT).defaultBlockState());
+                if (b.noise(stoneX, 3, gz) < 0.5f) {
+                    // eine Grabplatte aus dunklem Stein
+                    for (int k = 1; k <= 2; k++) {
+                        b.set(stoneX + dir * k, 0, gz, Blocks.COARSE_DIRT.defaultBlockState());
+                        b.set(stoneX + dir * k, 1, gz, Arch.slab(k == 1 ? Blocks.POLISHED_DEEPSLATE_SLAB : Blocks.DEEPSLATE_TILE_SLAB,
+                                SlabType.BOTTOM));
+                    }
+                } else {
+                    // ein Grabhügel, darauf ein dürrer Strauch
+                    b.set(stoneX + dir, 0, gz, Blocks.ROOTED_DIRT.defaultBlockState());
+                    b.set(stoneX + dir * 2, 0, gz, Blocks.COARSE_DIRT.defaultBlockState());
+                    b.set(stoneX + dir, 1, gz, Blocks.DEAD_BUSH.defaultBlockState());
+                }
+            }
+        }
+        // welkes Gras zwischen den Gräbern und an der Mauer
+        for (int x = 1; x <= 9; x++) {
+            for (int z = 1; z <= 9; z++) {
+                if (x == 5 || z % 2 == 0 && (x >= 2 && x <= 4 || x >= 6 && x <= 8) || !b.get(x, 1, z).isAir()) {
+                    continue;
+                }
+                float n = b.noise(x, 5, z);
+                if (n < 0.16f) {
+                    b.set(x, 1, z, (n < 0.06f ? Blocks.DEAD_BUSH : Blocks.SHORT_DRY_GRASS).defaultBlockState());
                 }
             }
         }

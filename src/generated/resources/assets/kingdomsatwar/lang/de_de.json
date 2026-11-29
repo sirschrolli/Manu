@@ -10876,6 +10876,7 @@
   "gui.kingdomsatwar.path.missing_short": "noch %s",
   "gui.kingdomsatwar.path.needs": "Ab %s Heldenerfahrung",
   "gui.kingdomsatwar.path.next_level": "Bis Stufe %s",
+  "gui.kingdomsatwar.path.next_levels": "Als Nächstes",
   "gui.kingdomsatwar.path.point": "+1 Talentpunkt",
   "gui.kingdomsatwar.path.reward.immortal": "Belohnung: Unsterblichkeit",
   "gui.kingdomsatwar.path.reward.pat": "Belohnung: Streicheln",

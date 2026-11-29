@@ -412,6 +412,42 @@ final class HeroShowcase {
         steps.add(Step.hud(false));
     }
 
+    /**
+     * Der Heldenweg am Anfang (2.1, {@code pathstart}): ein neuer Held auf Stufe 1 und einer auf Stufe 6 – so sieht ihn,
+     * wer gerade erst anfängt; dazu dieselben Stufen in einem höheren Fenster (kleinere GUI-Skala).
+     */
+    static void pathStart(Deque<Step> steps) {
+        int[][] cases = {{1, 0}, {6, 2}};
+        for (int[] c : cases) {
+            int lvl = c[0];
+            steps.add(Step.server(level -> {
+                ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+                HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(lvl) + (HeroLevel.total(lvl + 1) - HeroLevel.total(lvl)) / 3,
+                        java.util.List.of(0, 0, 0, 0, 0, 0), c[1]));
+            }));
+            steps.add(Step.command("gamemode survival"));
+            steps.add(Step.hud(true));
+            steps.add(Step.waitForChunks(200));
+            for (int scale : new int[] {3, 2}) {
+                steps.add(Step.once(minecraft -> {
+                    minecraft.options.guiScale().set(scale);
+                    minecraft.resizeGui();
+                }));
+                steps.add(Step.screen(minecraft -> new io.github.sirschrolli.kingdomsatwar.client.hero.HeroPathScreen()));
+                steps.add(Step.once(Showcase::parkMouse));
+                steps.add(Step.waitTicks(50));
+                steps.add(Step.screenshot("pathstart_" + lvl + "_gui" + scale));
+                steps.add(Step.screen(minecraft -> null));
+            }
+        }
+        steps.add(Step.once(minecraft -> {
+            minecraft.options.guiScale().set(0);
+            minecraft.resizeGui();
+        }));
+        steps.add(Step.command("gamemode spectator"));
+        steps.add(Step.hud(false));
+    }
+
     /** Nur der Weg zur Legende (schnell zu prüfen). */
     static void path(Deque<Step> steps) {
         steps.add(Step.server(level -> {

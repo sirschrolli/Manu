@@ -826,8 +826,11 @@ final class VillagePlanner {
         BlockPos origin = front.subtract(new BlockPos(w / 2, 0, 0).rotate(rotation));
         BoundingBox rect = KingdomVillagePiece.footprint(origin, rotation, w, d, 0, 0);
         BoundingBox padded = rect.inflatedBy(1, 0, 1);
+        // zu einem anderen Haus zwei Blöcke Abstand (seit 2.1): Die Dächer stehen einen Block über – mit nur einem Block
+        // dazwischen stießen die Traufen zweier Häuser aneinander, oder die eine lag vor den Fenstern des anderen
+        BoundingBox apart = rect.inflatedBy(2, 0, 2);
         for (BoundingBox other : this.taken) {
-            if (padded.intersects(other)) {
+            if ((this.lots.contains(other) ? apart : padded).intersects(other)) {
                 return this.why(kind, this.roadAreas.contains(other) ? "road" : this.lots.contains(other) ? "lot" : "square");
             }
         }

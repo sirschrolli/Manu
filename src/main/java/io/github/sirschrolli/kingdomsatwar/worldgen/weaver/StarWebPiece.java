@@ -312,7 +312,10 @@ public class StarWebPiece extends StructurePiece {
             }
         }
 
-        /** Ein Tau vom Rand der Platte zum Ankerfels (dick, hängt durch). */
+        /**
+         * Ein Tau vom Rand der Platte zum Ankerfels (dick, hängt durch). Es beginnt bündig mit der Platte (seit 2.1; vorher ragte
+         * es einen Block über sie hinaus, und aufs Tau kam man nur mit einem Sprung).
+         */
         private void rope(int k) {
             Anchor a = this.anchors[k];
             double ang = Math.atan2(a.z() - (this.cz + 0.5), a.x() - (this.cx + 0.5));
@@ -324,7 +327,7 @@ public class StarWebPiece extends StructurePiece {
             double x1 = a.x() - dx / d * a.size() * 0.7;
             double z1 = a.z() - dz / d * a.size() * 0.7;
             double sag = 1.5 + this.ctx.rand(k, 21, 23) * 1.5;
-            this.line(x0, this.f - 0.5, z0, x1, a.y() + a.size() * 0.3, z1, sag, StarWeaver.STAR_SILK.get().defaultBlockState(), true);
+            this.line(x0, this.f - 1.5, z0, x1, a.y() + a.size() * 0.3, z1, sag, StarWeaver.STAR_SILK.get().defaultBlockState(), true);
         }
 
         /** Ein Faden von der Sternenkrone hinab zum Ankerfels (dünn, kaum durchhängend). */

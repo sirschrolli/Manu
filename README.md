@@ -8,6 +8,7 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **2.1 – Kinder der Nacht.** Im **Vampir-Modus** stehen jetzt **Vampirdörfer** in dunklen Wäldern und Blassgärten: Fachwerk aus schwarzem Holz, Särge statt Betten, ein **Friedhof** mit Grabsteinen und einer kleinen Gruft, ein toter Baum auf dem Platz. Ihre bleichen Bewohner mit glühend roten Augen schlafen am Tag in ihren Särgen und leben, arbeiten und handeln in der Nacht – mit jedem, der selbst **Vampir** ist; einen Menschen jagen dort die Vampire der Nacht. Wer Vampir ist, **handelt mit seinesgleichen** (auch mit den wilden Vampiren: Blut, Kerzen und Tränke gegen Gold und Edelsteine) – in den Dörfern der Menschen aber schlagen die Bewohner Alarm, fliehen und rufen die Wachen, und der Eisenwächter greift an. Wer im **Sarg** liegt, liegt jetzt still (vorher zuckte man darin auf und ab). Der **Heldenweg** (Taste K) hat am Anfang keine leere Fläche mehr: Die Karten beginnen am linken Rand, und unter der gewählten Stufe steht „Als Nächstes“, was die folgenden Stufen bringen. Und jedes Bauwerk wurde **zu Fuß abgelaufen**: Ein Prüfgang geht wie ein Spieler zu jeder Truhe, jedem Bett und jedem Arbeitsplatz und jede Treppe hinauf – in über 25 Bauwerken waren Treppen zugestellt, endeten unter einer Decke oder an einer Wand oder ließen sich nur mit Sprüngen nehmen (die Wendeltreppe der Sternwarte, das Luftschiffwrack, die Karawanserei, der Uhrturm, das Dornenschloss, die Kettenfeste und viele mehr); das ist repariert.
 > **2.0 – Welten voller Wunder.** Jede der acht Welten bekommt **sechs neue Bauwerke** – 48 Wunder mit eigener Beute und eigenen Bewohnern, dazu tief unter der Oberwelt die **Kristallgrotte** und das **Vergessene Gewölbe**. In sieben Wundern schlafen die **Hüter der Wunder**: Mini-Bosse mit je vier angekündigten Künsten, eigener Lebensleiste und einem seltenen **Relikt**. Neu sind die **Küche der Welten** (22 Speisen, Käselaib, Glutschote), eine eigene **Feldfrucht** für jede Welt, fünf **Erze** (Mithril, Steinsalz, Rosenquarz, Seesilber, Chaoseisen), sieben **Tränke**, der **Rucksack** (27 oder 54 Plätze, auch auf dem Rücken getragen) und **Zubehör** – 26 Ringe, Amulette, Armreife und Gürtel in acht Plätzen. Das End wächst um **fünf Biome** mit Enderholz, Sternquarz und Riesen-Enderpilzen. In jedem Dorf verteilt der **Gildenherold** Aufträge, der **Heldenweg** (Taste K) ist eine Belohnungsleiste bis Stufe 500, das Charakterfenster ist neu, und Glück macht Truhen reicher. Beim Erstellen einer Welt wählt man **Standard, Hardcore, Kreativ oder Vampir** – im **Vampir-Modus** jagen nachts Vampire, und wen sie töten, der kehrt selbst als Vampir zurück (Blutpunkte, Sonnenbrand, Sarg). **Glutsalamander und Pilzling** lassen sich zähmen, und statt der Fortschritte von Minecraft gibt es **sechs eigene Reiter** mit über 150 Fortschritten. Alle Bauwerke wurden in echtem Gelände geprüft: keine Wesen in Wänden, keine zugestellten Türen, kein schwebender Bewuchs.
 > **1.15 – Die Hallen der Tiefe.** Tief unter der Oberwelt warten vier neue Bauwerke, jedes mit einem eigenen **Mini-Boss**: Unter einem verwitterten Mausoleum mit kleinem Friedhof führt eine Wendeltreppe in die **Gruft der Vergessenen** – Beinhäuser voller Schädel, eine gewölbte Halle mit Sarkophagen und Seelenlaternen, und am Ende sitzt **Morvan, der Gruftkönig**, schlafend auf seinem Thron. In der **Brutgrotte** hängen Eiersäcke und bleiche Fäden, eingesponnene Opfer stehen herum, und auf einem Hügel aus Seide ruht die **Brutmutter**. Die **Zwergenhalle** ist eine Pfeilerhalle mit Runenfries, großer Esse, langen Tafeln, Erzstollen mit Schienen und einer Schatzkammer – davor wacht der **Runenwächter**. In der **Trollhöhle** glimmt eine Feuerstelle neben dem Hort, und auf seinem Lager aus Knochen und Fellen schläft **Grumbold, der Trollvater**. Jeder Mini-Boss erwacht, wenn man ihm nahe kommt, hat eine eigene Bossleiste und **vier besondere Angriffe** (einer nur in Rage, ab 40 % seiner Kraft), die sich alle ankündigen – Netzsalven, Sprünge und Giftwolken, Totenruf, Seelenschnitt und Knochenpfad, Runenbeben, Runenblick und Runenfallen, Felswurf, Erdstoß, Trollgebrüll mit Steinschlag und Keulenwirbel. Wer davonläuft, lässt ihn geheilt an seinen Platz zurückkehren.
 > **1.14 – Kampfstile und der Zorn der Bosse.** Kein Kampf gleicht mehr dem anderen: Jedes angreifende Monster hat ein **eigenes Temperament** – ungestüm, lauernd, zäh, rasend oder (selten) ein Anführer – und **zwei bis vier besondere Angriffe** aus dem Können seiner Art; beides wird ausgewürfelt, wenn es in die Welt kommt, und so kämpfen zwei Wiedergänger fast nie gleich. Wiedergänger springen dich an, umklammern dich und schlagen den Boden, Gerippe schießen Salven und lange gezielte Schüsse, Spinnen speien Netze, Kriecher täuschen an und ziehen dich mit Ranken heran, Hexen werfen Tränke im Hagel und ziehen Fluchkreise, Schlächter wirbeln mit der Axt, Verwüster stürmen, Glutgeister legen Feuerringe – 31 Angriffe insgesamt, jeder mit eigener Haltung und eigenem Warnzeichen, und wer aufpasst, weicht aus. Die **Bosse** werden richtig ungemütlich: Jeder hat **zwei Zornangriffe** in seinem Element (Einschläge, Ringwellen, Risslinien, Sog, kreisende Strahlen, aufbrechende Bodenfelder), die neben seinen eigenen Angriffen herlaufen, und ab halber Kraft gerät er **in Zorn** – Wutausbruch, schneller und härter, die Zornangriffe kommen doppelt so oft, und dazu die **Vernichtung**, vor der nur Deckung hinter Blöcken schützt. Außerdem freigegeben: **Mouse Tweaks**, **uku's Armor HUD**, **Roughly Enough Items**, **SpruceUI**, **Zoomify**, **Swinging Lanterns**, **ShulkerBoxTooltip** und **LambDynamicLights** (mit Licht für die leuchtenden Gegenstände und Wesen der Mod).
@@ -501,6 +502,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Gildenherold, Charakterfenster und Heldenweg** (seit 2.0): Aufträge in jedem Dorf, neues Charakterfenster, Heldenweg als Belohnungsleiste bis Stufe 500, Glück in Truhen | ✅ fertig |
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
+| **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Begehbarkeit aller Bauwerke** (seit 2.1): Prüfgang wie ein Spieler (Truhen, Betten, Arbeitsplätze, Treppen, Sprünge unter Dach) in echtem Gelände; zugestellte und schlecht erreichbare Treppen in über 25 Bauwerken repariert | ✅ fertig |
 
 ![Designs geprüft und repariert in 1.12.1: Drachenschwingen ohne Stacheln, Jungtiere in halber Größe, der Schlammbatzen des Moorschlurfers, Aschengeist, Hase und Zylinder – je vorher und nachher](docs/bilder/designs_1_12_1.jpg)
 
@@ -532,7 +535,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 1. Auf GitHub oben auf **Actions** klicken.
 2. Den neuesten erfolgreichen Lauf von **Build** öffnen (grüner Haken).
-3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.0.0.jar** herunterladen
+3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.1.0.jar** herunterladen
    (dafür musst du bei GitHub angemeldet sein).
 
 Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
@@ -540,7 +543,7 @@ Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
 **Installieren**
 
 1. NeoForge für 26.3 installieren und das NeoForge-Profil einmal im Launcher starten.
-2. Die Datei `kingdomsatwar-2.0.0.jar` in den Ordner `mods` kopieren
+2. Die Datei `kingdomsatwar-2.1.0.jar` in den Ordner `mods` kopieren
    (Windows: `%appdata%\.minecraft\mods`).
 3. Minecraft mit dem NeoForge-Profil starten und eine **neue** Welt anlegen: Die neuen Biome gibt es nur in neu
    angelegten Welten; Dörfer, die neuen Bauwerke, Erze, Kreaturen, Blumen, der Siegelkreis, die Drachennester und
@@ -561,13 +564,13 @@ Im Kreativmodus gibt es sechzehn eigene Tabs.
 Kingdoms at War läuft nur mit freigegebenen Mods (siehe „Regeln“) – dazu gehört **Essential**
 ([essential.gg](https://essential.gg/)). Damit öffnest du deine Welt für Freunde, ohne selbst einen Server aufzusetzen:
 
-1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.0.0.jar` in den Ordner `mods` legen.
+1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.1.0.jar` in den Ordner `mods` legen.
 2. Deine Welt starten, mit **Esc** das Pausenmenü öffnen, im Menü von Essential auf **Host** und dann **Start Hosting**
    klicken und Freunde einladen (bis zu acht spielen gleichzeitig).
 3. Jeder Mitspieler braucht genau dasselbe: NeoForge 26.3, **dieselbe Version** von Kingdoms at War und Essential.
 
 Dein Spiel ist dabei der Server – solange du spielst, können die anderen in deine Welt. Statt Essential geht auch
-**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.0.0.jar` im Ordner `mods`. Jeder hat seinen
+**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.1.0.jar` im Ordner `mods`. Jeder hat seinen
 eigenen Helden, sein eigenes Heer, seine eigenen Siedlungen, sein Fangbuch und sein Intro; die Geschichte der Welt (die
 Chronik), die Bosse und die fremden Reiche erlebt ihr gemeinsam. Tipp: Mit `/gamerule pvp false` können Spieler einander
 nicht verletzen – und ihre Heere verschonen einander dann auch.
@@ -584,6 +587,45 @@ Rat behält der Herr; mit ✘ setzt er einen Mitregenten ab, und jeder Mitregent
 ---
 
 ## Inhalte
+
+### Neu in 2.1: Kinder der Nacht
+
+**Vampirdörfer.** Nur in Welten im **Vampir-Modus** und nur in dunklen Wäldern und Blassgärten: ein Fachwerkdorf der
+Nacht – schwarzes Fachwerk, Laternen mit Seelenfeuer, auf dem Platz ein toter Baum mit kahlen, verkrümmten Ästen, an
+denen Seelenlaternen hängen, die Marktstände rot, schwarz und purpurn, mit Kürbislaternen, Schädeln und Weinfässern. In
+den Häusern stehen **Särge** statt Betten, die Schenke ist eine **Blutschenke**, und
+am Rand liegt ein **Friedhof** mit niedriger Mauer, Grabsteinen, brennenden Kerzen und einer kleinen Gruft. Die Bewohner
+sind Vampire: bleich, mit glühend roten Augen und dunkler Tracht. Sie schlafen am Tag in ihren Särgen und stehen bei
+Einbruch der Nacht auf, um zu arbeiten und zu handeln.
+
+**Handel unter Vampiren.** Wer selbst Vampir ist, handelt mit seinesgleichen: mit den Bewohnern der Vampirdörfer (dieselben
+Handwerke wie bei den Menschen; der Wirt schenkt Blut aus, der Steinmetz zimmert Särge, die Kräuterkundige füllt Blut in
+Phiolen) und mit den **wilden Vampiren**, die nachts umgehen – sie haben Blut, Kerzen und Tränke bei sich und nehmen Gold und
+Edelsteine (mitten in der Jagd allerdings handeln sie nicht).
+
+**Gejagt.** In den Dörfern der Menschen ist ein Vampir nicht willkommen: Die Bewohner fliehen vor ihm, schlagen Alarm und
+handeln nicht mit ihm, die Wachen greifen ihn an, und der Eisenwächter des Dorfs auch. Umgekehrt wird ein Mensch im
+Vampirdorf zur Beute: Die Bewohner rufen die Vampire der Nacht herbei, die dort im Schein der Laternen umgehen.
+
+**Der Sarg liegt still.** Wer im Sarg schlief, steckte bisher mitten im Holz – das Spiel ließ ihn hindurch fallen und holte
+ihn wieder zurück, und so zuckte man im Sarg auf und ab (stand der Sarg auf einem Teppich oder über einer Stufe, besonders
+heftig). Jetzt ist der geschlossene Sarg innen hohl, und man liegt ruhig auf dem Samt.
+
+**Der Heldenweg, kompakter.** Am Anfang des Wegs (Taste K) war viel leere Fläche: links vor der ersten Karte ein breiter
+Rand, unter der Stufe ein fast leerer Kasten, und der Kopf des Helden verdeckte den Namen seines Rangs. Jetzt beginnen die
+Karten am linken Rand, das Schild des Rangs weicht dem Kopf aus, und unter der gewählten Stufe steht **„Als Nächstes“**: die
+folgenden Stufen mit allem, was sie bringen – Talentpunkte, Handwerkspunkte, Heldenkraft, Fähigkeiten und Ränge –, so viele,
+wie Platz haben.
+
+**Zu Fuß geprüft.** Ein neuer Prüfgang läuft jedes Bauwerk ab wie ein Spieler – in echtem Gelände wie in den Tests: Kommt
+man zu jeder Truhe, jedem Bett und jedem Arbeitsplatz? Kommt man jede Treppe hinauf, ohne mit dem Kopf anzustoßen oder springen
+zu müssen? In über 25 Bauwerken waren Treppen zugestellt, endeten unter einer Decke oder an einer Wand, standen Fässer oder
+Sandhaufen im Weg oder ließen sich Stufen nur mit einem Sprung nehmen – unter anderem in der Sternwarte (die Wendeltreppe
+stieß an die Turmmauer), im Luftschiffwrack (an Bord kam man nur über zufälliges Geröll), in der Karawanserei (Flugsand in
+den Türen der Kammern), im Uhrturm, im Dornenschloss, in der Kettenfeste, im Flammenheiligtum, in der Zerbrochenen Brücke, im
+Verschütteten Kloster, im Alchemistenturm und im Sternennetz (die Taue ragten über die Netzplatte). Das ist alles repariert.
+In den Dörfern stehen die Häuser jetzt zwei Blöcke auseinander: Vorher stießen die Traufen benachbarter Häuser aneinander,
+oder ein Dach lag vor den Fenstern des Nachbarn.
 
 ### Neu in 2.0: Welten voller Wunder
 
@@ -5615,7 +5657,7 @@ Das Projekt ist ein normales NeoForge-Projekt mit [ModDevGradle](https://github.
 
 | Befehl | Wirkung |
 |---|---|
-| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.0.0.jar` |
+| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.1.0.jar` |
 | `./gradlew runClient` | Minecraft mit der Mod zum Testen starten |
 | `./gradlew runData` | Modelle, Rezepte, Loot-Tables, Tags, Weltgenerierung und Übersetzungen neu erzeugen |
 | `./gradlew runGameTestServer` | Automatische Tests in einem Minecraft-Server ausführen |
