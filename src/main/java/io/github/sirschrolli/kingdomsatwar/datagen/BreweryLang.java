@@ -19,7 +19,6 @@ final class BreweryLang {
         // Zutat und Sud
         text.add("item.kingdomsatwar.roasted_barley", "Roasted Barley", "Geröstete Gerste");
         text.add("item.kingdomsatwar.brew_must", "Brew", "Sud");
-        text.add("lore.kingdomsatwar.brew_must.1", "Ferments in the fermenting cask", "Gärt im Gärfass");
         text.add("item.kingdomsatwar.brew_must.ale", "Ale Wort", "Bierwürze");
         text.add("item.kingdomsatwar.brew_must.wheat_beer", "Wheat Wort", "Weizenwürze");
         text.add("item.kingdomsatwar.brew_must.dark_beer", "Dark Wort", "Dunkle Würze");
@@ -69,6 +68,9 @@ final class BreweryLang {
         text.add("block.kingdomsatwar.still.running", "distilling %s%%", "brennt %s %%");
         text.add("block.kingdomsatwar.still.needs_two", "needs two drinks", "braucht zwei Getränke");
         text.add("block.kingdomsatwar.still.ready", "%s× %s ready – take it with a glass bottle", "%s× %s fertig – mit einer Glasflasche abfüllen");
+        text.add("tooltip.kingdomsatwar.brew_kettle.shift", "Hold Shift for the recipes", "Umschalt halten: die Rezepte");
+        text.add("tooltip.kingdomsatwar.brew_kettle.recipes", "For three bottles:", "Für drei Flaschen:");
+        text.add("tooltip.kingdomsatwar.brew_kettle.time", " · %s s", " · %s s");
         // Sterne und Fass
         text.add("tooltip.kingdomsatwar.brew.spoiled", "Spoiled – it ferments into nothing", "Gepanscht – er gärt zu nichts");
         text.add("tooltip.kingdomsatwar.brew.ferments", "Ferments into %s in the fermenting cask", "Gärt im Gärfass zu %s");

@@ -62,7 +62,7 @@ public final class Brewery {
             p -> p.compostable(ContextIntProviders.COMPOSTABLE_MEDIUM)));
     /** Der Sud aus dem Braukessel: was er ist und wie gut, steht an der Flasche; im Gärfass wird er zum Getränk. */
     public static final DeferredItem<Item> BREW_MUST = add(ModItems.ITEMS.registerSimpleItem("brew_must",
-            p -> p.stacksTo(16).component(DataComponents.LORE, ModItems.lore("brew_must", 1))));
+            p -> p.stacksTo(16)));
 
     // ---------------------------------------------------------------- Getränke (Bier, Ale, Wein und Met stehen in ModItems)
 

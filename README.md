@@ -8,6 +8,7 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **2.2 – Brauerei und Brennerei.** Bier, Wein und Met braut man jetzt selbst: Im **Braukessel** über dem Lagerfeuer kocht ein Sud aus Gerste und Hopfen, Weizen, gerösteter Gerste, Honig, Trauben, Äpfeln, Beeren oder Zuckerrohr – je genauer Rezept und Kochzeit, desto mehr **Sterne** (eins bis fünf). Im **Gärfass** gärt der Sud in einem Spieltag zum Getränk, Wein, Met und Brände reifen darin nach, und die **Brennblase** brennt aus zwei Getränken einen Brand: Kornbrand, Weinbrand, Obstler, Bärenfang und Rum. Fünf Sterne wirken doppelt so lange und eine Stufe stärker – aber wer zu viel trinkt, wird beschwipst, betrunken oder vergiftet sich. In den Gasthäusern der Dörfer stehen Gärfässer hinter dem Schanktisch. Und als **Fledermaus** hat ein Vampir jetzt immer nur das halbe Leben.
 > **2.1.1 – Fledermausgestalt.** Wer selbst **Vampir** ist, verwandelt sich mit der Taste **N** in eine **Vampirfledermaus** mit glühenden Augen und karmesinroten Flughäuten – halb so groß (sie passt durch jedes Loch von einem Block), sie fliegt, fällt sanft und wird von Monstern erst aus halber Entfernung bemerkt. Dafür hält sie nichts, kämpft nicht und baut nichts; die Verwandlung kostet einen **Blutpunkt** und das Fliegen alle 20 Sekunden einen weiteren. Die **Sonne**, ein Treffer, Wasser oder leeres Blut holen sie herunter.
 > **2.1 – Kinder der Nacht.** Im **Vampir-Modus** stehen jetzt **Vampirdörfer** in dunklen Wäldern und Blassgärten: Fachwerk aus schwarzem Holz, Särge statt Betten, ein **Friedhof** mit Grabsteinen und einer kleinen Gruft, ein toter Baum auf dem Platz. Ihre bleichen Bewohner mit glühend roten Augen schlafen am Tag in ihren Särgen und leben, arbeiten und handeln in der Nacht – mit jedem, der selbst **Vampir** ist; einen Menschen jagen dort die Vampire der Nacht. Wer Vampir ist, **handelt mit seinesgleichen** (auch mit den wilden Vampiren: Blut, Kerzen und Tränke gegen Gold und Edelsteine) – in den Dörfern der Menschen aber schlagen die Bewohner Alarm, fliehen und rufen die Wachen, und der Eisenwächter greift an. Wer im **Sarg** liegt, liegt jetzt still (vorher zuckte man darin auf und ab). Der **Heldenweg** (Taste K) hat am Anfang keine leere Fläche mehr: Die Karten beginnen am linken Rand, und unter der gewählten Stufe steht „Als Nächstes“, was die folgenden Stufen bringen. Und jedes Bauwerk wurde **zu Fuß abgelaufen**: Ein Prüfgang geht wie ein Spieler zu jeder Truhe, jedem Bett und jedem Arbeitsplatz und jede Treppe hinauf – in über 25 Bauwerken waren Treppen zugestellt, endeten unter einer Decke oder an einer Wand oder ließen sich nur mit Sprüngen nehmen (die Wendeltreppe der Sternwarte, das Luftschiffwrack, die Karawanserei, der Uhrturm, das Dornenschloss, die Kettenfeste und viele mehr); das ist repariert.
 > **2.0 – Welten voller Wunder.** Jede der acht Welten bekommt **sechs neue Bauwerke** – 48 Wunder mit eigener Beute und eigenen Bewohnern, dazu tief unter der Oberwelt die **Kristallgrotte** und das **Vergessene Gewölbe**. In sieben Wundern schlafen die **Hüter der Wunder**: Mini-Bosse mit je vier angekündigten Künsten, eigener Lebensleiste und einem seltenen **Relikt**. Neu sind die **Küche der Welten** (22 Speisen, Käselaib, Glutschote), eine eigene **Feldfrucht** für jede Welt, fünf **Erze** (Mithril, Steinsalz, Rosenquarz, Seesilber, Chaoseisen), sieben **Tränke**, der **Rucksack** (27 oder 54 Plätze, auch auf dem Rücken getragen) und **Zubehör** – 26 Ringe, Amulette, Armreife und Gürtel in acht Plätzen. Das End wächst um **fünf Biome** mit Enderholz, Sternquarz und Riesen-Enderpilzen. In jedem Dorf verteilt der **Gildenherold** Aufträge, der **Heldenweg** (Taste K) ist eine Belohnungsleiste bis Stufe 500, das Charakterfenster ist neu, und Glück macht Truhen reicher. Beim Erstellen einer Welt wählt man **Standard, Hardcore, Kreativ oder Vampir** – im **Vampir-Modus** jagen nachts Vampire, und wen sie töten, der kehrt selbst als Vampir zurück (Blutpunkte, Sonnenbrand, Sarg). **Glutsalamander und Pilzling** lassen sich zähmen, und statt der Fortschritte von Minecraft gibt es **sechs eigene Reiter** mit über 150 Fortschritten. Alle Bauwerke wurden in echtem Gelände geprüft: keine Wesen in Wänden, keine zugestellten Türen, kein schwebender Bewuchs.
@@ -504,6 +505,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Brauerei und Brennerei** (seit 2.2): Braukessel (acht Sude, Güte nach Rezept und Kochzeit), Gärfass (gären und reifen), Brennblase mit Kühlfass (fünf Brände), Sterne, Rausch, Gärfässer in den Gasthäusern | ✅ fertig |
 | **Fledermausgestalt** (seit 2.1.1): Vampire verwandeln sich mit N in eine Fledermaus – halb so groß, fliegend, wehrlos, kaum zu sehen; kostet Blut, Sonne, Treffer und Wasser holen sie herunter | ✅ fertig |
 | **Begehbarkeit aller Bauwerke** (seit 2.1): Prüfgang wie ein Spieler (Truhen, Betten, Arbeitsplätze, Treppen, Sprünge unter Dach) in echtem Gelände; zugestellte und schlecht erreichbare Treppen in über 25 Bauwerken repariert | ✅ fertig |
 
@@ -525,6 +527,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Brauerei und Brennerei (2.2): Braukessel über dem Lagerfeuer, der Sud von oben, die Brennblase mit ihrem Kühlfass, das Gärfass mit Sud und reifendem Wein, die Flaschen mit ihren Sternen](docs/bilder/brauerei_2_2.jpg)
+
 ![Fledermausgestalt (2.1.1): die Vampirfledermaus von vorn und von hinten, aus der eigenen Sicht, die Verwandlung, im Inventar und wie die Sonne sie herunterholt](docs/bilder/fledermaus_2_1_1.jpg)
 
 ---
@@ -541,7 +545,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 1. Auf GitHub oben auf **Actions** klicken.
 2. Den neuesten erfolgreichen Lauf von **Build** öffnen (grüner Haken).
-3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.1.1.jar** herunterladen
+3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.2.0.jar** herunterladen
    (dafür musst du bei GitHub angemeldet sein).
 
 Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
@@ -549,7 +553,7 @@ Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
 **Installieren**
 
 1. NeoForge für 26.3 installieren und das NeoForge-Profil einmal im Launcher starten.
-2. Die Datei `kingdomsatwar-2.1.1.jar` in den Ordner `mods` kopieren
+2. Die Datei `kingdomsatwar-2.2.0.jar` in den Ordner `mods` kopieren
    (Windows: `%appdata%\.minecraft\mods`).
 3. Minecraft mit dem NeoForge-Profil starten und eine **neue** Welt anlegen: Die neuen Biome gibt es nur in neu
    angelegten Welten; Dörfer, die neuen Bauwerke, Erze, Kreaturen, Blumen, der Siegelkreis, die Drachennester und
@@ -570,13 +574,13 @@ Im Kreativmodus gibt es sechzehn eigene Tabs.
 Kingdoms at War läuft nur mit freigegebenen Mods (siehe „Regeln“) – dazu gehört **Essential**
 ([essential.gg](https://essential.gg/)). Damit öffnest du deine Welt für Freunde, ohne selbst einen Server aufzusetzen:
 
-1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.1.1.jar` in den Ordner `mods` legen.
+1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.2.0.jar` in den Ordner `mods` legen.
 2. Deine Welt starten, mit **Esc** das Pausenmenü öffnen, im Menü von Essential auf **Host** und dann **Start Hosting**
    klicken und Freunde einladen (bis zu acht spielen gleichzeitig).
 3. Jeder Mitspieler braucht genau dasselbe: NeoForge 26.3, **dieselbe Version** von Kingdoms at War und Essential.
 
 Dein Spiel ist dabei der Server – solange du spielst, können die anderen in deine Welt. Statt Essential geht auch
-**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.1.1.jar` im Ordner `mods`. Jeder hat seinen
+**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.2.0.jar` im Ordner `mods`. Jeder hat seinen
 eigenen Helden, sein eigenes Heer, seine eigenen Siedlungen, sein Fangbuch und sein Intro; die Geschichte der Welt (die
 Chronik), die Bosse und die fremden Reiche erlebt ihr gemeinsam. Tipp: Mit `/gamerule pvp false` können Spieler einander
 nicht verletzen – und ihre Heere verschonen einander dann auch.
@@ -593,6 +597,54 @@ Rat behält der Herr; mit ✘ setzt er einen Mitregenten ab, und jeder Mitregent
 ---
 
 ## Inhalte
+
+### Neu in 2.2: Brauerei und Brennerei
+
+**Der Braukessel.** Ein Kupferkessel aus sieben Kupferbarren (wie ein Kessel gelegt). Er gehört über Feuer: Auf einem
+Lagerfeuer sitzt er mitten in den Flammen, auf Magma, Lava oder offenem Feuer kocht er auch. Ein Wassereimer füllt ihn (drei
+Flaschen, eine Wasserflasche gibt eine), dann kommen die Zutaten hinein – einzeln mit Rechtsklick, mit Schleichen der ganze
+Stapel. Der Sud färbt den Kessel, Dampf und Blasen steigen auf; ist er gar, glitzern goldene Funken, brennt er an, steigt
+Rauch auf. Mit Glasflaschen füllt man ihn ab. Mit leerer Hand sieht man, was darin ist (Zutaten grün, wenn sie stimmen, rot,
+wenn es zu viel ist) und wie weit der Sud ist; mit Schleichen und leerer Hand kippt man ihn aus. Die Rezepte stehen am Kessel
+selbst (Umschalttaste halten).
+
+| Sud | Zutaten (für drei Flaschen) | Kochzeit | gärt zu | gebrannt zu |
+|---|---|---|---|---|
+| Bierwürze | 4 Gerste, 1 Hopfen | 45 s | Bier (Stärke) | Kornbrand (Stärke II) |
+| Weizenwürze | 4 Weizen, 1 Hopfen | 40 s | Weizenbier (Eile) | Kornbrand |
+| Dunkle Würze | 2 Gerste, 2 geröstete Gerste, 1 Hopfen | 60 s | Dunkelbier (Resistenz) | Kornbrand |
+| Honigansatz | 2 Honigflaschen | 30 s | Met (Absorption) | Bärenfang (Absorption II) |
+| Traubenmost | 6 Weintrauben | 25 s | Rotwein (Regeneration) | Weinbrand (Regeneration II) |
+| Apfelmost | 4 Äpfel | 30 s | Apfelwein (Tempo) | Obstler (Tempo II) |
+| Beerenmost | 8 Süßbeeren | 25 s | Beerenwein (Glück) | Obstler |
+| Zuckerrohrsaft | 6 Zuckerrohr | 50 s | Zuckerrohrwein (Sprungkraft) | Rum (Resistenz) |
+
+Geröstete Gerste kommt aus dem Ofen, dem Räucherofen oder vom Lagerfeuer.
+
+**Sterne.** Jede Flasche hat eine Güte von einem bis fünf Sternen. Fünf gibt es nur mit genau den Zutaten des Rezepts und
+der richtigen Kochzeit; jede Zutat zu viel oder zu wenig kostet einen Stern, zu kurz gekocht einen (roh drei), zu lange einen
+oder zwei. Wer viel zu lange kocht, dem brennt der Sud an, und wer Zutaten mischt, die in keinen Sud gehören, hat Gepanschtes –
+beides gärt zu nichts. Die Wirkungen halten bei einem Stern halb so lange, bei drei wie gewohnt, bei vier anderthalbmal und bei
+fünf doppelt so lange – und eine Stufe stärker.
+
+**Das Gärfass.** Ein liegendes Eichenfass auf seinem Gestell, mit Messinghahn (aus einem Fass, Brettern und zwei
+Eisenbarren). Neun Plätze; ein Sud gärt darin in einem Spieltag zu seinem Getränk, das sieht man an der Flasche („Gegoren:
+40 %“). Wein, Met, Beerenwein und alle Brände reifen weiter: alle zwei Spieltage einen Stern mehr, höchstens zweimal. In den
+Gasthäusern der Dörfer stehen zwei Gärfässer hinter dem Schanktisch.
+
+**Die Brennblase.** Ein bauchiger Kupferkessel mit Helm und Schwanenhals, der in ein hölzernes Kühlfass führt (aus dem
+Braukessel, drei Kupferbarren und einer Glasflasche). Auch sie gehört über Feuer. Man gießt vergorene Getränke hinein (die
+Flasche bleibt in der Hand, bis zu vier), und aus je zweien wird in einer halben Minute ein Brand – so gut wie die beiden im
+Mittel; am Auslauf tropft es. Mischen lässt sie sich nicht. Den Brand füllt man mit einer Glasflasche ab.
+
+**Der Rausch.** Jedes Getränk hebt den Pegel – Bier um eins, Wein, Met und Most um zwei, ein Brand um vier –, und alle halbe
+Minute sinkt er um eins. Ab drei dreht sich die Welt, ab sechs wird man langsam, ab zehn kommen Schwäche und ein kurzer
+Filmriss hinzu, ab vierzehn eine Alkoholvergiftung. Die alten Werkbank-Rezepte für Bier, Wein, Met und Rum gibt es nicht mehr;
+gefundene und gekaufte Flaschen haben drei Sterne. Neue Fortschritte: **Hopfen und Malz**, **Braumeister** (fünf Sterne) und
+**Geist aus der Blase**.
+
+**Fledermaus mit halbem Leben.** Als Fledermaus hat ein Vampir immer die Hälfte: halb so viele Herzen, und beim Verwandeln wird
+sein Leben halbiert, beim Zurückverwandeln wieder verdoppelt – ein Treffer zählt also doppelt.
 
 ### Neu in 2.1.1: Fledermausgestalt
 
@@ -5690,7 +5742,7 @@ Das Projekt ist ein normales NeoForge-Projekt mit [ModDevGradle](https://github.
 
 | Befehl | Wirkung |
 |---|---|
-| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.1.1.jar` |
+| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.2.0.jar` |
 | `./gradlew runClient` | Minecraft mit der Mod zum Testen starten |
 | `./gradlew runData` | Modelle, Rezepte, Loot-Tables, Tags, Weltgenerierung und Übersetzungen neu erzeugen |
 | `./gradlew runGameTestServer` | Automatische Tests in einem Minecraft-Server ausführen |

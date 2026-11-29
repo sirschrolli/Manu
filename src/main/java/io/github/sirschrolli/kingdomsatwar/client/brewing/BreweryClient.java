@@ -46,6 +46,35 @@ public final class BreweryClient {
         }), Brewery.BREW_KETTLE.get());
     }
 
+    /** Am Braukessel: mit gedrückter Umschalttaste alle Rezepte (Zutaten für drei Flaschen und die Kochzeit). */
+    @SubscribeEvent
+    static void onKettleTooltip(ItemTooltipEvent event) {
+        if (!event.getItemStack().is(Brewery.BREW_KETTLE.get().asItem())) {
+            return;
+        }
+        List<Component> lines = event.getToolTip();
+        if (!net.minecraft.client.Minecraft.getInstance().hasShiftDown()) {
+            lines.add(Component.translatable("tooltip.kingdomsatwar.brew_kettle.shift").withStyle(ChatFormatting.DARK_GRAY));
+            return;
+        }
+        lines.add(Component.translatable("tooltip.kingdomsatwar.brew_kettle.recipes").withStyle(ChatFormatting.GOLD));
+        for (BrewKind kind : BrewKind.values()) {
+            net.minecraft.network.chat.MutableComponent line = Component.translatable("item.kingdomsatwar.brew_must." + kind.getSerializedName())
+                    .withStyle(ChatFormatting.YELLOW).append(Component.literal(": ").withStyle(ChatFormatting.GRAY));
+            boolean first = true;
+            for (var entry : kind.recipe().entrySet()) {
+                if (!first) {
+                    line.append(Component.literal(", ").withStyle(ChatFormatting.GRAY));
+                }
+                first = false;
+                line.append(Component.literal(entry.getValue() + "× ").withStyle(ChatFormatting.WHITE))
+                        .append(entry.getKey().getDefaultInstance().getHoverName().copy().withStyle(ChatFormatting.WHITE));
+            }
+            line.append(Component.translatable("tooltip.kingdomsatwar.brew_kettle.time", kind.cookTicks() / 20).withStyle(ChatFormatting.GRAY));
+            lines.add(line);
+        }
+    }
+
     @SubscribeEvent
     static void onTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();

@@ -177,7 +177,7 @@ final class VillageWorkshops {
 
     /**
      * Gasthaus: im Erdgeschoss die Wirtsstube mit langen Tafeln, Kronleuchter, Kamin und dem Schanktisch vor den
-     * Fässern; oben die Kammern für Gäste. Über der Tür ein Wirtshausschild.
+     * Fässern (zwei davon Gärfässer); oben die Kammern für Gäste. Über der Tür ein Wirtshausschild.
      */
     static void tavern(Arch a, KingdomVillagePiece piece) {
         VillageBuilder b = a.b;
@@ -223,10 +223,11 @@ final class VillageWorkshops {
         b.set(8, 3, -1, a.p.trim.fence().defaultBlockState());
         b.set(8, 4, -1, a.p.post(Direction.Axis.Z));
         b.set(8, 2, -1, Blocks.BARREL.defaultBlockState());
-        // Schanktisch und Fässer hinten
+        // Schanktisch und Fässer hinten – zwei davon Gärfässer mit Hahn (seit 2.2)
         for (int x = 2; x <= 8; x++) {
             b.set(x, 1, 7, Arch.slab(a.p.trim.slab(), SlabType.TOP));
-            b.set(x, 1, 9, barrel(Direction.NORTH));
+            b.set(x, 1, 9, x == 3 || x == 7 ? io.github.sirschrolli.kingdomsatwar.registry.Brewery.FERMENTING_BARREL.get().defaultBlockState()
+                    .setValue(io.github.sirschrolli.kingdomsatwar.brewing.FermentingBarrelBlock.FACING, Direction.NORTH) : barrel(Direction.NORTH));
             if (x % 2 == 0) {
                 b.set(x, 2, 9, barrel(Direction.NORTH));
             }
