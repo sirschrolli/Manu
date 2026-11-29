@@ -55,6 +55,10 @@ public final class ModKeyMappings {
     public static final KeyMapping BACKPACK = new KeyMapping("key.kingdomsatwar.backpack", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYBOARD, InputConstants.KEY_B, HERO);
 
+    /** Vampire: in eine Fledermaus verwandeln und zurück (seit 2.1.1, Standard: N). */
+    public static final KeyMapping BAT_FORM = new KeyMapping("key.kingdomsatwar.bat_form", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYBOARD, InputConstants.KEY_N, HERO);
+
     private ModKeyMappings() {}
 
     @SubscribeEvent
@@ -71,6 +75,7 @@ public final class ModKeyMappings {
         event.register(ABILITY);
         event.register(ACCESSORIES);
         event.register(BACKPACK);
+        event.register(BAT_FORM);
     }
 
     @SubscribeEvent
@@ -101,6 +106,16 @@ public final class ModKeyMappings {
             if (minecraft.player != null && minecraft.gui.screen() == null) {
                 ClientPacketDistributor.sendToServer(new io.github.sirschrolli.kingdomsatwar.network.AccessoryPayload(
                         io.github.sirschrolli.kingdomsatwar.network.AccessoryPayload.BACKPACK));
+            }
+        }
+        while (BAT_FORM.consumeClick()) {
+            if (minecraft.player != null && minecraft.gui.screen() == null) {
+                if (io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.isVampire(minecraft.player)) {
+                    ClientPacketDistributor.sendToServer(io.github.sirschrolli.kingdomsatwar.network.BatFormPayload.INSTANCE);
+                } else {
+                    minecraft.player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.kingdomsatwar.bat.not_vampire")
+                            .withStyle(net.minecraft.ChatFormatting.GRAY));
+                }
             }
         }
         while (DRAGON_BREATH.consumeClick()) {

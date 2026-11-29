@@ -16,7 +16,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class ModNetwork {
     /** Erhöhen, wenn sich Nachrichten ändern – Client und Server müssen zusammenpassen. */
-    private static final String PROTOCOL = "17";   // 1.12: Wegkompass
+    private static final String PROTOCOL = "18";   // 2.1.1: Fledermausgestalt
 
     /** Eine angemeldete Nachricht: ihre Art, ihr Codec und die Richtung ({@code toServer}: vom Spiel zum Server). */
     public record Registered(CustomPacketPayload.Type<?> type, StreamCodec<? super RegistryFriendlyByteBuf, ?> codec, boolean toServer) {}
@@ -71,6 +71,7 @@ public final class ModNetwork {
         toServer(registrar, SelectSpellPayload.TYPE, SelectSpellPayload.STREAM_CODEC, SelectSpellPayload::handle);
         toServer(registrar, SavePlanPayload.TYPE, SavePlanPayload.STREAM_CODEC, SavePlanPayload::handle);
         toServer(registrar, WaystoneCompassPayload.TYPE, WaystoneCompassPayload.STREAM_CODEC, WaystoneCompassPayload::handle);
+        toServer(registrar, BatFormPayload.TYPE, BatFormPayload.STREAM_CODEC, BatFormPayload::handle);
         toClient(registrar, OpenSavePlanPayload.TYPE, OpenSavePlanPayload.STREAM_CODEC);
         toClient(registrar, PlanListPayload.TYPE, PlanListPayload.STREAM_CODEC);
         toClient(registrar, ImportListPayload.TYPE, ImportListPayload.STREAM_CODEC);

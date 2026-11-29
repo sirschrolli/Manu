@@ -153,6 +153,11 @@ public final class HeroAbilities {
         if (player.isSpectator() || !player.isAlive()) {
             return false;
         }
+        // als Fledermaus (seit 2.1.1) kämpft er nicht
+        if (io.github.sirschrolli.kingdomsatwar.vampire.BatForm.isBat(player)) {
+            player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.bat.no_ability").withStyle(ChatFormatting.GRAY));
+            return false;
+        }
         int level = HeroLevel.of(player).level();
         if (!ability.unlocked(level)) {
             player.sendOverlayMessage(Component.translatable("hero.kingdomsatwar.ability.locked", Component.translatable(ability.translationKey()),

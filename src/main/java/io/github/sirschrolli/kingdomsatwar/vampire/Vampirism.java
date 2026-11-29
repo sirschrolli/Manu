@@ -243,6 +243,31 @@ public final class Vampirism {
         }
     }
 
+    /**
+     * Zieht ihm {@code points} Blutpunkte ab (seit 2.1.1, für die Fledermausgestalt) – die frischesten zuerst, damit es
+     * wirklich etwas kostet; false (und nichts abgezogen), wenn er so viele nicht hat.
+     */
+    public static boolean spend(ServerPlayer player, int points) {
+        State state = player.getData(ModAttachments.VAMPIRE);
+        long now = player.level().getGameTime();
+        List<Long> blood = new ArrayList<>();
+        for (long until : state.blood()) {
+            if (until > now) {
+                blood.add(until);
+            }
+        }
+        if (!state.vampire() || blood.size() < points) {
+            return false;
+        }
+        blood.sort(Long::compare);
+        for (int i = 0; i < points; i++) {
+            blood.removeLast();
+        }
+        player.setData(ModAttachments.VAMPIRE, new State(true, blood, state.fresh()));
+        update(player);
+        return true;
+    }
+
     /** Der Titel der Verwandlung, mit Klang und dunklem Nebel. */
     static void announce(ServerPlayer player) {
         player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 30));
@@ -253,6 +278,7 @@ public final class Vampirism {
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BAT_TAKEOFF, SoundSource.PLAYERS, 1.2f, 0.7f);
         level.sendParticles(new DustParticleOptions(0x7A0C1C, 1.4f), player.getX(), player.getY(1.0), player.getZ(), 60, 0.6, 0.9, 0.6, 0.0);
         level.sendParticles(ParticleTypes.SQUID_INK, player.getX(), player.getY(0.6), player.getZ(), 30, 0.5, 0.6, 0.5, 0.02);
+        BatForm.hint(player);
     }
 
     // =====================================================================================

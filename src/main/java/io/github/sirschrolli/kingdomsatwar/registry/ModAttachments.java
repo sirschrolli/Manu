@@ -247,5 +247,17 @@ public final class ModAttachments {
                     .copyOnDeath()
                     .build());
 
+    /**
+     * Die Fledermausgestalt eines Vampirs (seit 2.1.1, siehe {@link io.github.sirschrolli.kingdomsatwar.vampire.BatForm}): seit
+     * wann, wann der nächste Blutpunkt fällig ist, ab wann er sich wieder verwandeln kann. Alle, die ihn sehen, bekommen es
+     * zugeschickt (sie sehen eine Fledermaus); gespeichert wird es nur, solange er eine ist – nach dem Tod ist er es nicht mehr.
+     */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.vampire.BatForm.State>> BAT_FORM = ATTACHMENTS.register("bat_form",
+            () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.vampire.BatForm.State.NONE)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.vampire.BatForm.State.CODEC.fieldOf("bat"),
+                            io.github.sirschrolli.kingdomsatwar.vampire.BatForm.State::active)
+                    .sync((holder, to) -> true, io.github.sirschrolli.kingdomsatwar.vampire.BatForm.State.STREAM_CODEC)
+                    .build());
+
     private ModAttachments() {}
 }

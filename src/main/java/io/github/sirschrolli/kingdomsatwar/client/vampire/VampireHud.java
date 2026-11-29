@@ -28,7 +28,8 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
  * lebt vom Blut: die rote Fledermaus, „VAMPIR“, daneben Sonne oder Mond (geschwächt oder gestärkt), darunter zwanzig Tropfen –
  * so viele leuchten rot, wie er Blutpunkte hat; der Tropfen, der als nächster verfliegt, flackert in seinen letzten
  * Sekunden. Was das Blut gerade bringt, steht klein darunter. Steht er in der Sonne, glüht alles rot, die Ränder des
- * Bildschirms brennen, und „DIE SONNE BRENNT!“ blinkt.
+ * Bildschirms brennen, und „DIE SONNE BRENNT!“ blinkt. Als Fledermaus (seit 2.1.1) schlägt das Wappen mit den Flügeln, und
+ * eine Zeile sagt, wie lange das Blut sie noch trägt.
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID, value = Dist.CLIENT)
 public final class VampireHud {
@@ -44,6 +45,9 @@ public final class VampireHud {
     private static long gainAt = -100_000L;
     private static float burn;
     private static long lastFrame;
+    /** Wann er sich zuletzt verwandelt hat (für den kurzen Schleier über dem Bild). */
+    private static boolean lastBat;
+    private static long shiftAt = -100_000L;
 
     private VampireHud() {}
 
@@ -78,6 +82,16 @@ public final class VampireHud {
         float seconds = now / 1000.0f;
         Font font = mc.font;
 
+        // beim Verwandeln (und zurück) zieht kurz ein dunkelroter Schleier über das Bild
+        boolean batNow = io.github.sirschrolli.kingdomsatwar.vampire.BatForm.isBat(player);
+        if (batNow != lastBat) {
+            lastBat = batNow;
+            shiftAt = now;
+        }
+        float shift = 1.0f - Mth.clamp((now - shiftAt) / 650.0f, 0.0f, 1.0f);
+        if (shift > 0.01f) {
+            shroud(g, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight(), shift * shift);
+        }
         // die Ränder brennen in der Sonne
         if (burn > 0.01f) {
             float flicker = 0.75f + 0.25f * Mth.sin(seconds * 9.0f);
@@ -86,8 +100,9 @@ public final class VampireHud {
 
         int x = 6;
         int y = 6;
+        boolean bat = io.github.sirschrolli.kingdomsatwar.vampire.BatForm.isBat(player);
         // ein weicher dunkler Grund (wie bei der Heldenstufe), in der Sonne rötlich
-        HeroGui.shade(g, x + 62.0f, y + 15.0f, 150.0f, 44.0f, 0.55f);
+        HeroGui.shade(g, x + 62.0f, y + (bat ? 19.0f : 15.0f), 150.0f, bat ? 52.0f : 44.0f, 0.55f);
         if (burn > 0.01f) {
             HeroGui.light(g, HeroGui.GLOW, x + 8.0f, y + 8.0f, 44.0f, 0.0f, 0xFFFF3020, 0.5f * burn);
         }
@@ -95,9 +110,11 @@ public final class VampireHud {
         float gain = 1.0f - Mth.clamp((now - gainAt) / 700.0f, 0.0f, 1.0f);
         float bump = 1.0f + 0.25f * HeroGui.easeOutCubic(gain);
         HeroGui.light(g, HeroGui.GLOW, x + 8.0f, y + 7.0f, 26.0f * bump, 0.0f, BLOOD_RED, 0.25f + 0.5f * gain);
+        // als Fledermaus schlägt sie mit den Flügeln
+        float flap = bat ? 0.72f + 0.28f * Mth.cos(seconds * 15.0f) : 1.0f;
         g.pose().pushMatrix();
         g.pose().translate(x + 8.0f, y + 6.5f);
-        g.pose().scale(bump, bump);
+        g.pose().scale(bump * flap, bump);
         g.blitSprite(RenderPipelines.GUI_TEXTURED, EMBLEM, -8, -6, 16, 13);
         g.pose().popMatrix();
 
@@ -170,6 +187,23 @@ public final class VampireHud {
             Component fades = Component.translatable("hud.kingdomsatwar.vampire.fades", String.format("%d:%02d", s / 60, s % 60));
             g.text(font, fades, 0, 11, next < 15 * 20 ? 0xFFFF6A6A : 0xFF9A90A4, true);
         }
+        // als Fledermaus: wie lange das Blut sie noch trägt
+        if (bat) {
+            Component line;
+            int color = 0xFFC8A2FF;
+            if (player.isCreative()) {
+                line = Component.translatable("hud.kingdomsatwar.vampire.bat_free");
+            } else {
+                long left = io.github.sirschrolli.kingdomsatwar.vampire.BatForm.remaining(state,
+                        player.getData(ModAttachments.BAT_FORM), time);
+                int s = (int) (left / 20);
+                line = Component.translatable("hud.kingdomsatwar.vampire.bat", String.format("%d:%02d", s / 60, s % 60));
+                if (left < 10 * 20 && (now / 220) % 2 == 0) {
+                    color = 0xFFFF6A6A;
+                }
+            }
+            g.text(font, line, 0, 22, color, true);
+        }
         g.pose().popMatrix();
 
         // in der Sonne: die Warnung
@@ -181,6 +215,12 @@ public final class VampireHud {
             int sy = mc.getWindow().getGuiScaledHeight() / 2 + 18;
             HeroGui.text(g, font, warn, sx, sy, ARGB.color(Math.round(255 * burn * blink), 255, 70, 50));
         }
+    }
+
+    /** Der Schleier der Verwandlung: das ganze Bild dunkelrot, zu den Rändern hin dichter. */
+    private static void shroud(GuiGraphicsExtractor g, int w, int h, float strength) {
+        g.fill(0, 0, w, h, ARGB.color(Math.round(110 * strength), 40, 0, 8));
+        vignette(g, w, h, strength);
     }
 
     /** Ein roter Rand, der zur Mitte hin ausläuft. */

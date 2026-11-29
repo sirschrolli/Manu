@@ -172,6 +172,87 @@ final class VampireShowcase {
     }
 
     /**
+     * Die Fledermausgestalt (2.1.1, {@code fledermaus}): Ein Vampir verwandelt sich nachts auf dem Friedhof – vorher mit dem
+     * Schwert in der Hand, im Rauch der Verwandlung, aus der eigenen Sicht (ohne Hand), von hinten, von vorn, im Inventar –
+     * und wie ihn am Tag die Sonne herunterholt.
+     */
+    static void batForm(Deque<Step> steps) {
+        steps.add(Step.command("difficulty hard"));
+        steps.add(Step.command("gamerule spawn_monsters false"));
+        steps.add(Step.command("gamerule advance_time false"));
+        steps.add(Step.command("weather clear"));
+        steps.add(Step.command("gamemode creative"));
+        steps.add(Step.server(level -> stage(level, Showcase.ground)));
+        steps.add(Step.once(minecraft -> minecraft.options.fov().set(70)));
+        steps.add(Step.command("time set 18000"));
+        steps.add(Step.command("gamemode survival"));
+        steps.add(Step.command("clear @s"));
+        steps.add(Step.command("item replace entity @s weapon.mainhand with kingdomsatwar:steel_sword"));
+        steps.add(Step.command("item replace entity @s hotbar.1 with kingdomsatwar:blood_vial 3"));
+        steps.add(Step.command("item replace entity @s armor.chest with minecraft:iron_chestplate"));
+        steps.add(Step.server(level -> {
+            ServerPlayer player = player(level);
+            player.setData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.VAMPIRE, new Vampirism.State(true, java.util.List.of(), false));
+            Vampirism.feed(player, 9);
+        }));
+        steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = false));
+        steps.add(Step.hud(true));
+        arrive(steps, X + 0.5, 0.0, Z - 6.0, X + 0.5, 1.2, Z + 4.0);
+        steps.add(Step.screenshot("fledermaus_0_vorher"));
+        // die Verwandlung: Rauch, rote Funken – und keine Hand mehr
+        steps.add(Step.server(level -> io.github.sirschrolli.kingdomsatwar.vampire.BatForm.transform(player(level))));
+        steps.add(Step.waitTicks(5));
+        steps.add(Step.screenshot("fledermaus_1_verwandlung"));
+        steps.add(Step.waitTicks(30));
+        // in der Luft über dem Friedhof
+        steps.add(look(X + 0.5, 2.6, Z - 5.0, X + 0.5, 1.0, Z + 6.0));
+        steps.add(Step.waitTicks(25));
+        steps.add(Step.screenshot("fledermaus_2_sicht"));
+        for (net.minecraft.client.CameraType camera : new net.minecraft.client.CameraType[] {net.minecraft.client.CameraType.THIRD_PERSON_BACK,
+                net.minecraft.client.CameraType.THIRD_PERSON_FRONT}) {
+            steps.add(Step.once(minecraft -> {
+                minecraft.player.setYBodyRot(minecraft.player.getYRot());
+                minecraft.player.yBodyRotO = minecraft.player.yBodyRot;
+                minecraft.options.setCameraType(camera);
+            }));
+            steps.add(Step.waitTicks(10));
+            steps.add(Step.screenshot(camera == net.minecraft.client.CameraType.THIRD_PERSON_BACK ? "fledermaus_3_hinten" : "fledermaus_4_vorn"));
+        }
+        // im Flug: von hinten, nach vorn geneigt
+        steps.add(Step.once(minecraft -> minecraft.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK)));
+        for (int i = 0; i < 6; i++) {
+            steps.add(Step.once(minecraft -> {
+                Vec3 ahead = Vec3.directionFromRotation(0.0f, minecraft.player.getYRot());
+                minecraft.player.setDeltaMovement(ahead.x * 0.55, 0.0, ahead.z * 0.55);
+            }));
+            steps.add(Step.waitTicks(1));
+        }
+        steps.add(Step.screenshot("fledermaus_7_flug"));
+        steps.add(Step.once(minecraft -> minecraft.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON)));
+        // im Inventar: auch dort eine Fledermaus
+        steps.add(Step.screen(minecraft -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(minecraft.player)));
+        steps.add(Step.waitTicks(10));
+        steps.add(Step.screenshot("fledermaus_5_inventar"));
+        steps.add(Step.screen(minecraft -> null));
+        // am Tag holt die Sonne sie herunter
+        steps.add(Step.command("effect give @s minecraft:resistance 30 4 true"));
+        steps.add(Step.command("time set 6000"));
+        steps.add(Step.waitTicks(8));
+        steps.add(Step.screenshot("fledermaus_6_sonne"));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.command("effect clear @s"));
+        steps.add(Step.command("gamemode creative"));
+        steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = true));
+        steps.add(Step.hud(false));
+        steps.add(Step.server(level -> {
+            ServerPlayer player = player(level);
+            io.github.sirschrolli.kingdomsatwar.vampire.BatForm.revert(player, io.github.sirschrolli.kingdomsatwar.vampire.BatForm.Reason.GONE);
+            player.setData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.VAMPIRE, Vampirism.State.NONE);
+            Vampirism.update(player);
+        }));
+    }
+
+    /**
      * Fehlersuche (2.1, {@code sarg}): Liegt ein Vampir im Sarg ruhig? Je Tick die Lage im Spiel und auf dem Server, die
      * Kamera und die Haltung ins Protokoll ({@code [Sarg]}); dazu Bilder aus der eigenen Sicht und von hinten.
      */

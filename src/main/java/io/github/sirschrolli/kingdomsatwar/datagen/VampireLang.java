@@ -58,6 +58,26 @@ final class VampireLang {
         text.add("block.kingdomsatwar.coffin.not_vampire", "Only a vampire finds rest in a coffin.", "Nur ein Vampir findet in einem Sarg Ruhe.");
         text.add("block.kingdomsatwar.coffin.sleeper", "%s sleeps in this coffin – come back after dusk.",
                 "%s schläft in diesem Sarg – komm nach der Dämmerung wieder.");
+        // die Fledermausgestalt (2.1.1)
+        text.add("key.kingdomsatwar.bat_form", "Bat form (vampires)", "Fledermausgestalt (Vampire)");
+        text.add("vampire.kingdomsatwar.bat_hint", "Press %s to take the shape of a bat – it costs blood, and the sun brings you down.",
+                "Mit %s nimmst du die Gestalt einer Fledermaus an – das kostet Blut, und die Sonne holt dich herunter.");
+        text.add("hud.kingdomsatwar.vampire.bat", "Bat form · blood carries you %s", "Fledermaus · das Blut trägt dich noch %s");
+        text.add("hud.kingdomsatwar.vampire.bat_free", "Bat form", "Fledermausgestalt");
+        text.add("message.kingdomsatwar.bat.not_vampire", "Only a vampire can take the shape of a bat.",
+                "Nur ein Vampir kann die Gestalt einer Fledermaus annehmen.");
+        text.add("message.kingdomsatwar.bat.no_blood", "Too little blood – kill to drink.", "Zu wenig Blut – töte, um zu trinken.");
+        text.add("message.kingdomsatwar.bat.sun", "Not in the sunlight!", "Nicht im Sonnenlicht!");
+        text.add("message.kingdomsatwar.bat.water", "Bats don't swim.", "Fledermäuse schwimmen nicht.");
+        text.add("message.kingdomsatwar.bat.riding", "Not while riding.", "Nicht, solange du reitest.");
+        text.add("message.kingdomsatwar.bat.no_ability", "A bat has no hero abilities.", "Eine Fledermaus hat keine Heldenfähigkeiten.");
+        text.add("message.kingdomsatwar.bat.gathering", "Your shape is still gathering …", "Deine Gestalt sammelt sich noch …");
+        text.add("message.kingdomsatwar.bat.forced.sun", "The sun forces you back into your own shape!",
+                "Die Sonne zwingt dich in deine Gestalt zurück!");
+        text.add("message.kingdomsatwar.bat.forced.blood", "Your blood is spent – you fall back into your own shape.",
+                "Dein Blut ist verbraucht – du fällst in deine Gestalt zurück.");
+        text.add("message.kingdomsatwar.bat.forced.hit", "Struck – the bat shape breaks!", "Getroffen – die Fledermausgestalt zerbricht!");
+        text.add("message.kingdomsatwar.bat.forced.water", "The water washes the bat shape away.", "Das Wasser spült die Fledermausgestalt fort.");
         // Handel unter Vampiren, Dörfer der Menschen und der Vampire (2.1)
         text.add("entity.kingdomsatwar.vampire.trader", "Night Wanderer", "Nachtwandler");
         text.add("message.kingdomsatwar.vampire.hunting", "%s is on the hunt – no trading now.", "%s ist auf der Jagd – jetzt wird nicht gehandelt.");

@@ -497,6 +497,9 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .text("Child of the Night", "Kind der Nacht", "Become a vampire", "Werde zum Vampir");
         node("hero/coffin", "hero/vampire", () -> ModBlocks.COFFIN.get()).hidden().when("slept", p -> granted())
                 .text("Sleeping Through the Day", "Den Tag verschlafen", "Sleep through the day in a coffin", "Verschlafe den Tag in einem Sarg");
+        node("hero/bat", "hero/vampire", () -> net.minecraft.world.item.Items.PHANTOM_MEMBRANE).hidden().when("flew", p -> granted())
+                .text("On Leathery Wings", "Auf ledernen Schwingen", "Take the shape of a bat as a vampire",
+                        "Nimm als Vampir die Gestalt einer Fledermaus an");
         node("hero/bloodlust", "hero/vampire", ModItems.BLOOD_VIAL).challenge().hidden().when("full", p -> granted())
                 .text("Bloodlust", "Blutrausch", "Hold the most blood points a vampire can carry", "Trage so viele Blutpunkte, wie ein Vampir nur kann");
     }

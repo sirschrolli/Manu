@@ -9,6 +9,7 @@ import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
 import io.github.sirschrolli.kingdomsatwar.rules.WorldModes;
+import io.github.sirschrolli.kingdomsatwar.vampire.BatForm;
 import io.github.sirschrolli.kingdomsatwar.vampire.CoffinBlock;
 import io.github.sirschrolli.kingdomsatwar.vampire.Vampirism;
 import io.netty.channel.ChannelHandler;
@@ -48,7 +49,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
  * Tests des Vampir-Modus (2.0): Weltmodus, Verwandlung, kein Aufstieg, Blutpunkte (Verfall, Obergrenze, jeder Punkt stärker),
- * Tag und Nacht, Sonne, Vampire (Biss, Schattenschritt, seinesgleichen verschont), Särge. Die Tests mit Tageszeit laufen in
+ * Tag und Nacht, Sonne, Vampire (Biss, Schattenschritt, seinesgleichen verschont), Särge, die Fledermausgestalt (2.1.1). Die Tests mit Tageszeit laufen in
  * eigenen Umgebungen (eigene Durchgänge), damit sie die Uhr der Welt stellen dürfen, ohne andere Tests zu stören.
  */
 final class VampireGameTests {
@@ -80,6 +81,10 @@ final class VampireGameTests {
             ModGameTests.TEST_FUNCTIONS.register("vampire_shunned", () -> VampireGameTests::shunned);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VILLAGE =
             ModGameTests.TEST_FUNCTIONS.register("vampire_village_plan", () -> VampireGameTests::villagePlan);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BAT_FORM =
+            ModGameTests.TEST_FUNCTIONS.register("vampire_bat_form", () -> VampireGameTests::batForm);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BAT_SUN =
+            ModGameTests.TEST_FUNCTIONS.register("vampire_bat_sun", () -> VampireGameTests::batSun);
 
     private VampireGameTests() {}
 
@@ -89,11 +94,11 @@ final class VampireGameTests {
         Holder<TestEnvironmentDefinition<?>> plain = event.registerEnvironment(KingdomsAtWar.id("vampire"));
         Holder<TestEnvironmentDefinition<?>> day = event.registerEnvironment(KingdomsAtWar.id("vampire_day"));
         Holder<TestEnvironmentDefinition<?>> night = event.registerEnvironment(KingdomsAtWar.id("vampire_night"));
-        for (var test : List.of(RULES, CONVERSION, FEEDING, KIN, SHADOW_STEP, BITE, TRADE, SHUNNED, VILLAGE)) {
+        for (var test : List.of(RULES, CONVERSION, FEEDING, KIN, SHADOW_STEP, BITE, TRADE, SHUNNED, VILLAGE, BAT_FORM)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(plain, Level.OVERWORLD, ARENA, 300, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
-        for (var test : List.of(DAY, COFFIN_DAY)) {
+        for (var test : List.of(DAY, COFFIN_DAY, BAT_SUN)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(day, Level.OVERWORLD, ARENA, 300, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -323,6 +328,109 @@ final class VampireGameTests {
             helper.assertTrue(vampire.getHealth() > 10.0f, "Der Biss heilt den Vampir nicht");
             helper.succeed();
         });
+    }
+
+    // =====================================================================================
+    // Die Fledermausgestalt (2.1.1)
+    // =====================================================================================
+
+    /**
+     * Nur ein Vampir mit Blut wird zur Fledermaus: halb so groß, fliegend, wehrlos; das Fliegen kostet Blut, ein Treffer holt
+     * sie herunter, danach sammelt sich die Gestalt kurz – und ohne Blut fällt sie zurück.
+     */
+    private static void batForm(GameTestHelper helper) {
+        floor(helper, Blocks.STONE);
+        // ein Dach: Am Tag holte ihn sonst die Sonne herunter (das Licht braucht ein paar Ticks)
+        helper.setBlock(4, 3, 4, Blocks.STONE);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = survivor(helper, new Vec3(4.5, 1, 4.5));
+        var villager = helper.spawnWithNoFreeWill(ModEntities.VILLAGER.get(), new BlockPos(5, 1, 4));
+        helper.runAfterDelay(20, () -> batFormChecks(helper, level, player, villager));
+    }
+
+    private static void batFormChecks(GameTestHelper helper, ServerLevel level, ServerPlayer player, net.minecraft.world.entity.LivingEntity villager) {
+        try {
+            helper.assertFalse(BatForm.transform(player), "Ein Mensch wird zur Fledermaus");
+            Vampirism.turn(player, false);
+            helper.assertFalse(BatForm.transform(player), "Ohne Blut zur Fledermaus geworden");
+            Vampirism.feed(player, 3);
+            helper.assertTrue(BatForm.transform(player), "Mit Blut keine Fledermaus");
+            helper.assertTrue(BatForm.isBat(player), "Verwandelt, aber keine Fledermaus");
+            helper.assertTrue(Vampirism.blood(player) == 2, "Die Verwandlung kostet nicht einen Blutpunkt: " + Vampirism.blood(player));
+            helper.assertTrue(Math.abs(player.getScale() - 0.5f) < 0.01f, "Die Fledermaus ist nicht halb so groß: " + player.getScale());
+            helper.assertTrue(player.getBbHeight() < 1.0f, "Die Fledermaus passt durch kein Loch: " + player.getBbHeight());
+            helper.assertTrue(player.mayFly() && player.getAbilities().flying, "Die Fledermaus fliegt nicht");
+            // wehrlos: sie schlägt nicht zu
+            float before = villager.getHealth();
+            player.attack(villager);
+            helper.assertTrue(villager.getHealth() == before, "Die Fledermaus schlägt zu");
+            // die Anzeige rechnet wie der Server: zwei Punkte tragen sie noch zweimal 20 Sekunden plus den Rest
+            long now = level.getGameTime();
+            BatForm.State state = player.getData(ModAttachments.BAT_FORM);
+            long left = BatForm.remaining(player.getData(ModAttachments.VAMPIRE), state, now);
+            helper.assertTrue(left == state.nextDrain() - now + 2L * BatForm.DRAIN_TICKS, "Falsche Flugzeit in der Anzeige: " + left);
+            // das Fliegen kostet Blut
+            player.setData(ModAttachments.BAT_FORM, new BatForm.State(state.since(), now, 0L));
+            BatForm.tick(player);
+            helper.assertTrue(BatForm.isBat(player), "Nach dem ersten Blutpunkt keine Fledermaus mehr");
+            helper.assertTrue(Vampirism.blood(player) == 1, "Das Fliegen kostet kein Blut: " + Vampirism.blood(player));
+            // ein Treffer holt sie herunter
+            player.hurtServer(level, level.damageSources().generic(), 1.0f);
+            helper.assertFalse(BatForm.isBat(player), "Nach einem Treffer noch Fledermaus");
+            helper.assertTrue(Math.abs(player.getScale() - 1.0f) < 0.01f, "Nach der Rückverwandlung nicht wieder groß: " + player.getScale());
+            helper.assertFalse(player.mayFly(), "Nach der Rückverwandlung fliegt er noch");
+            // gleich danach sammelt sich die Gestalt noch
+            helper.assertFalse(BatForm.transform(player), "Ohne Pause wieder zur Fledermaus");
+            // ohne Blut fällt sie zurück
+            player.setData(ModAttachments.BAT_FORM, BatForm.State.NONE);
+            helper.assertTrue(BatForm.transform(player), "Mit dem letzten Blutpunkt keine Fledermaus");
+            helper.assertTrue(Vampirism.blood(player) == 0, "Der letzte Blutpunkt bleibt: " + Vampirism.blood(player));
+            BatForm.State last = player.getData(ModAttachments.BAT_FORM);
+            player.setData(ModAttachments.BAT_FORM, new BatForm.State(last.since(), level.getGameTime(), 0L));
+            BatForm.tick(player);
+            helper.assertFalse(BatForm.isBat(player), "Ohne Blut noch Fledermaus");
+            helper.assertFalse(player.mayFly(), "Ohne Blut fliegt er noch");
+        } finally {
+            leave(player);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * In der Sonne verwandelt sich kein Vampir – im Schatten schon, und fliegt die Fledermaus ins Licht, holt es sie herunter.
+     * Das Dach steht von Anfang an (Licht und Schatten folgen einem neuen Block erst einige Ticks später).
+     */
+    private static void batSun(GameTestHelper helper) {
+        time(helper, 6000);
+        floor(helper, Blocks.STONE);
+        helper.setBlock(2, 3, 2, Blocks.STONE);
+        Vec3 open = new Vec3(6.5, 1, 6.5);
+        Vec3 shade = new Vec3(2.5, 1, 2.5);
+        ServerPlayer player = survivor(helper, open);
+        Vampirism.turn(player, false);
+        Vampirism.feed(player, 5);
+        helper.runAfterDelay(20, () -> {
+            try {
+                helper.assertTrue(Vampirism.inSun(player), "Unter freiem Himmel am Mittag keine Sonne");
+                helper.assertFalse(BatForm.transform(player), "In der Sonne zur Fledermaus geworden");
+                move(helper, player, shade);
+                helper.assertFalse(Vampirism.inSun(player), "Unter dem Dach noch Sonne");
+                helper.assertTrue(BatForm.transform(player), "Im Schatten keine Fledermaus");
+                BatForm.tick(player);
+                helper.assertTrue(BatForm.isBat(player), "Im Schatten zurückverwandelt");
+                move(helper, player, open);
+                BatForm.tick(player);
+                helper.assertFalse(BatForm.isBat(player), "In der Sonne noch Fledermaus");
+            } finally {
+                leave(player);
+            }
+            helper.succeed();
+        });
+    }
+
+    private static void move(GameTestHelper helper, ServerPlayer player, Vec3 to) {
+        Vec3 abs = helper.absoluteVec(to);
+        player.snapTo(abs.x, abs.y, abs.z, 0.0f, 0.0f);
     }
 
     // =====================================================================================

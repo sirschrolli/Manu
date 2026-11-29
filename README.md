@@ -8,6 +8,7 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **2.1.1 – Fledermausgestalt.** Wer selbst **Vampir** ist, verwandelt sich mit der Taste **N** in eine **Vampirfledermaus** mit glühenden Augen und karmesinroten Flughäuten – halb so groß (sie passt durch jedes Loch von einem Block), sie fliegt, fällt sanft und wird von Monstern erst aus halber Entfernung bemerkt. Dafür hält sie nichts, kämpft nicht und baut nichts; die Verwandlung kostet einen **Blutpunkt** und das Fliegen alle 20 Sekunden einen weiteren. Die **Sonne**, ein Treffer, Wasser oder leeres Blut holen sie herunter.
 > **2.1 – Kinder der Nacht.** Im **Vampir-Modus** stehen jetzt **Vampirdörfer** in dunklen Wäldern und Blassgärten: Fachwerk aus schwarzem Holz, Särge statt Betten, ein **Friedhof** mit Grabsteinen und einer kleinen Gruft, ein toter Baum auf dem Platz. Ihre bleichen Bewohner mit glühend roten Augen schlafen am Tag in ihren Särgen und leben, arbeiten und handeln in der Nacht – mit jedem, der selbst **Vampir** ist; einen Menschen jagen dort die Vampire der Nacht. Wer Vampir ist, **handelt mit seinesgleichen** (auch mit den wilden Vampiren: Blut, Kerzen und Tränke gegen Gold und Edelsteine) – in den Dörfern der Menschen aber schlagen die Bewohner Alarm, fliehen und rufen die Wachen, und der Eisenwächter greift an. Wer im **Sarg** liegt, liegt jetzt still (vorher zuckte man darin auf und ab). Der **Heldenweg** (Taste K) hat am Anfang keine leere Fläche mehr: Die Karten beginnen am linken Rand, und unter der gewählten Stufe steht „Als Nächstes“, was die folgenden Stufen bringen. Und jedes Bauwerk wurde **zu Fuß abgelaufen**: Ein Prüfgang geht wie ein Spieler zu jeder Truhe, jedem Bett und jedem Arbeitsplatz und jede Treppe hinauf – in über 25 Bauwerken waren Treppen zugestellt, endeten unter einer Decke oder an einer Wand oder ließen sich nur mit Sprüngen nehmen (die Wendeltreppe der Sternwarte, das Luftschiffwrack, die Karawanserei, der Uhrturm, das Dornenschloss, die Kettenfeste und viele mehr); das ist repariert.
 > **2.0 – Welten voller Wunder.** Jede der acht Welten bekommt **sechs neue Bauwerke** – 48 Wunder mit eigener Beute und eigenen Bewohnern, dazu tief unter der Oberwelt die **Kristallgrotte** und das **Vergessene Gewölbe**. In sieben Wundern schlafen die **Hüter der Wunder**: Mini-Bosse mit je vier angekündigten Künsten, eigener Lebensleiste und einem seltenen **Relikt**. Neu sind die **Küche der Welten** (22 Speisen, Käselaib, Glutschote), eine eigene **Feldfrucht** für jede Welt, fünf **Erze** (Mithril, Steinsalz, Rosenquarz, Seesilber, Chaoseisen), sieben **Tränke**, der **Rucksack** (27 oder 54 Plätze, auch auf dem Rücken getragen) und **Zubehör** – 26 Ringe, Amulette, Armreife und Gürtel in acht Plätzen. Das End wächst um **fünf Biome** mit Enderholz, Sternquarz und Riesen-Enderpilzen. In jedem Dorf verteilt der **Gildenherold** Aufträge, der **Heldenweg** (Taste K) ist eine Belohnungsleiste bis Stufe 500, das Charakterfenster ist neu, und Glück macht Truhen reicher. Beim Erstellen einer Welt wählt man **Standard, Hardcore, Kreativ oder Vampir** – im **Vampir-Modus** jagen nachts Vampire, und wen sie töten, der kehrt selbst als Vampir zurück (Blutpunkte, Sonnenbrand, Sarg). **Glutsalamander und Pilzling** lassen sich zähmen, und statt der Fortschritte von Minecraft gibt es **sechs eigene Reiter** mit über 150 Fortschritten. Alle Bauwerke wurden in echtem Gelände geprüft: keine Wesen in Wänden, keine zugestellten Türen, kein schwebender Bewuchs.
 > **1.15 – Die Hallen der Tiefe.** Tief unter der Oberwelt warten vier neue Bauwerke, jedes mit einem eigenen **Mini-Boss**: Unter einem verwitterten Mausoleum mit kleinem Friedhof führt eine Wendeltreppe in die **Gruft der Vergessenen** – Beinhäuser voller Schädel, eine gewölbte Halle mit Sarkophagen und Seelenlaternen, und am Ende sitzt **Morvan, der Gruftkönig**, schlafend auf seinem Thron. In der **Brutgrotte** hängen Eiersäcke und bleiche Fäden, eingesponnene Opfer stehen herum, und auf einem Hügel aus Seide ruht die **Brutmutter**. Die **Zwergenhalle** ist eine Pfeilerhalle mit Runenfries, großer Esse, langen Tafeln, Erzstollen mit Schienen und einer Schatzkammer – davor wacht der **Runenwächter**. In der **Trollhöhle** glimmt eine Feuerstelle neben dem Hort, und auf seinem Lager aus Knochen und Fellen schläft **Grumbold, der Trollvater**. Jeder Mini-Boss erwacht, wenn man ihm nahe kommt, hat eine eigene Bossleiste und **vier besondere Angriffe** (einer nur in Rage, ab 40 % seiner Kraft), die sich alle ankündigen – Netzsalven, Sprünge und Giftwolken, Totenruf, Seelenschnitt und Knochenpfad, Runenbeben, Runenblick und Runenfallen, Felswurf, Erdstoß, Trollgebrüll mit Steinschlag und Keulenwirbel. Wer davonläuft, lässt ihn geheilt an seinen Platz zurückkehren.
@@ -503,6 +504,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Fledermausgestalt** (seit 2.1.1): Vampire verwandeln sich mit N in eine Fledermaus – halb so groß, fliegend, wehrlos, kaum zu sehen; kostet Blut, Sonne, Treffer und Wasser holen sie herunter | ✅ fertig |
 | **Begehbarkeit aller Bauwerke** (seit 2.1): Prüfgang wie ein Spieler (Truhen, Betten, Arbeitsplätze, Treppen, Sprünge unter Dach) in echtem Gelände; zugestellte und schlecht erreichbare Treppen in über 25 Bauwerken repariert | ✅ fertig |
 
 ![Designs geprüft und repariert in 1.12.1: Drachenschwingen ohne Stacheln, Jungtiere in halber Größe, der Schlammbatzen des Moorschlurfers, Aschengeist, Hase und Zylinder – je vorher und nachher](docs/bilder/designs_1_12_1.jpg)
@@ -523,6 +525,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Fledermausgestalt (2.1.1): die Vampirfledermaus von vorn und von hinten, aus der eigenen Sicht, die Verwandlung, im Inventar und wie die Sonne sie herunterholt](docs/bilder/fledermaus_2_1_1.jpg)
+
 ---
 
 ## Herunterladen und spielen
@@ -537,7 +541,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 1. Auf GitHub oben auf **Actions** klicken.
 2. Den neuesten erfolgreichen Lauf von **Build** öffnen (grüner Haken).
-3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.1.0.jar** herunterladen
+3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.1.1.jar** herunterladen
    (dafür musst du bei GitHub angemeldet sein).
 
 Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
@@ -545,7 +549,7 @@ Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
 **Installieren**
 
 1. NeoForge für 26.3 installieren und das NeoForge-Profil einmal im Launcher starten.
-2. Die Datei `kingdomsatwar-2.1.0.jar` in den Ordner `mods` kopieren
+2. Die Datei `kingdomsatwar-2.1.1.jar` in den Ordner `mods` kopieren
    (Windows: `%appdata%\.minecraft\mods`).
 3. Minecraft mit dem NeoForge-Profil starten und eine **neue** Welt anlegen: Die neuen Biome gibt es nur in neu
    angelegten Welten; Dörfer, die neuen Bauwerke, Erze, Kreaturen, Blumen, der Siegelkreis, die Drachennester und
@@ -566,13 +570,13 @@ Im Kreativmodus gibt es sechzehn eigene Tabs.
 Kingdoms at War läuft nur mit freigegebenen Mods (siehe „Regeln“) – dazu gehört **Essential**
 ([essential.gg](https://essential.gg/)). Damit öffnest du deine Welt für Freunde, ohne selbst einen Server aufzusetzen:
 
-1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.1.0.jar` in den Ordner `mods` legen.
+1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.1.1.jar` in den Ordner `mods` legen.
 2. Deine Welt starten, mit **Esc** das Pausenmenü öffnen, im Menü von Essential auf **Host** und dann **Start Hosting**
    klicken und Freunde einladen (bis zu acht spielen gleichzeitig).
 3. Jeder Mitspieler braucht genau dasselbe: NeoForge 26.3, **dieselbe Version** von Kingdoms at War und Essential.
 
 Dein Spiel ist dabei der Server – solange du spielst, können die anderen in deine Welt. Statt Essential geht auch
-**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.1.0.jar` im Ordner `mods`. Jeder hat seinen
+**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.1.1.jar` im Ordner `mods`. Jeder hat seinen
 eigenen Helden, sein eigenes Heer, seine eigenen Siedlungen, sein Fangbuch und sein Intro; die Geschichte der Welt (die
 Chronik), die Bosse und die fremden Reiche erlebt ihr gemeinsam. Tipp: Mit `/gamerule pvp false` können Spieler einander
 nicht verletzen – und ihre Heere verschonen einander dann auch.
@@ -589,6 +593,30 @@ Rat behält der Herr; mit ✘ setzt er einen Mitregenten ab, und jeder Mitregent
 ---
 
 ## Inhalte
+
+### Neu in 2.1.1: Fledermausgestalt
+
+**Die Verwandlung.** Wer im Vampir-Modus selbst zum Vampir geworden ist, verwandelt sich mit der Taste **N** (änderbar unter
+Optionen → Steuerung) in eine **Vampirfledermaus** und mit derselben Taste zurück. Ein dunkelroter Schleier zieht über das
+Bild, die anderen sehen eine Wolke aus Rauch und roten Funken – und dann eine große Fledermaus mit glühend roten Augen,
+Fangzähnen und karmesinroten Flughäuten, ohne Namen über dem Kopf.
+
+**Klein, flink, kaum zu sehen.** Die Fledermaus ist halb so groß wie ihr Vampir und passt durch jedes Loch von einem Block.
+Ein Sprung hebt sie in die Luft, Schleichen lässt sie sinken; am Boden krabbelt sie langsam, und sie fällt sanft und ohne
+Schaden. Nachts fliegt sie schneller als am Tag. Monster bemerken sie erst aus halber Entfernung.
+
+**Wehrlos.** Eine Fledermaus hält nichts in den Klauen: Rüstung, Schwert und Rucksack verschwinden mit dem Körper, in der
+eigenen Sicht ist keine Hand zu sehen und kein Rahmen um den Block davor. Sie schlägt nicht zu, benutzt nichts, öffnet keine
+Türen und Truhen, baut nichts ab und nichts an, und sie hat keine Heldenfähigkeiten.
+
+**Blut.** Die Verwandlung kostet einen Blutpunkt, das Fliegen alle 20 Sekunden einen weiteren (den frischesten) – die
+Anzeige oben links sagt, wie lange das Blut die Fledermaus noch trägt, und ihr Wappen schlägt mit den Flügeln. Ohne Blut
+keine Fledermaus.
+
+**Zerbrechlich.** Die **Sonne** zwingt die Fledermaus in ihre Gestalt zurück (verwandeln kann man sich in ihr gar nicht
+erst), ebenso ein Treffer, Wasser, ein Reittier, der Schlaf und leeres Blut. Wer dabei in der Luft ist, sinkt ein paar
+Sekunden lang langsam zu Boden; danach sammelt sich die Gestalt zwei Sekunden lang. Im Kreativmodus kostet die Fledermaus
+kein Blut. Ein neuer Fortschritt: **Auf ledernen Schwingen**.
 
 ### Neu in 2.1: Kinder der Nacht
 
@@ -5638,6 +5666,7 @@ Zahn und Scharte. Der **Kronleuchter** hängt an der Decke.
 | **K** | Der Heldenweg (die Heldenstufe als Pfad); von dort Talente & Werte (änderbar unter Optionen → Steuerung) |
 | **J** | die Chronik des Siegels aufschlagen (seit 0.79 statt des Buchs; änderbar unter Optionen → Steuerung) |
 | **H** | das Fischbuch aufschlagen (änderbar unter Optionen → Steuerung) |
+| **N** | als Vampir: in eine Fledermaus verwandeln und zurück (seit 2.1.1; kostet Blut; änderbar unter Optionen → Steuerung) |
 | **G** / Schleichen + Rechtsklick | als Legende (Heldenstufe 100) das Wesen vor dir streicheln, gedrückt halten streichelt weiter (G änderbar unter Optionen → Steuerung) |
 | `showIntro` (Client) | Intro beim ersten Betreten einer Welt zeigen (Standard: an) |
 | `narratorVoice` (Client) | Der Erzähler spricht zu den Kapiteln der Geschichte (Standard: an; aus: nur der Text) |
@@ -5659,7 +5688,7 @@ Das Projekt ist ein normales NeoForge-Projekt mit [ModDevGradle](https://github.
 
 | Befehl | Wirkung |
 |---|---|
-| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.1.0.jar` |
+| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.1.1.jar` |
 | `./gradlew runClient` | Minecraft mit der Mod zum Testen starten |
 | `./gradlew runData` | Modelle, Rezepte, Loot-Tables, Tags, Weltgenerierung und Übersetzungen neu erzeugen |
 | `./gradlew runGameTestServer` | Automatische Tests in einem Minecraft-Server ausführen |
