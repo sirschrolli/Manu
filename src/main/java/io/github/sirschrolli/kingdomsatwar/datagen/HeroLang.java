@@ -105,12 +105,26 @@ final class HeroLang {
         text.add("gui.kingdomsatwar.character.path", "Path", "Zum Weg");
         text.add("gui.kingdomsatwar.path.title", "The Hero's Path", "Der Heldenweg");
         text.add("gui.kingdomsatwar.path.talents", "Talents & values", "Talente & Werte");
-        text.add("gui.kingdomsatwar.path.total", "%s %% of the path · %s / %s hero experience", "%s %% des Weges · %s / %s Heldenerfahrung");
+        text.add("gui.kingdomsatwar.path.way", "%s %% of the path · %s / %s", "%s %% des Weges · %s / %s");
+        text.add("gui.kingdomsatwar.path.next_level", "To level %s", "Bis Stufe %s");
+        text.add("gui.kingdomsatwar.path.missing_short", "%s to go", "noch %s");
+        text.add("gui.kingdomsatwar.path.complete", "The path is complete", "Der Weg ist vollendet");
+        text.add("gui.kingdomsatwar.path.to_me", "To me", "Zu mir");
+        text.add("gui.kingdomsatwar.path.you", "YOU", "DU");
+        text.add("gui.kingdomsatwar.path.status.here", "You are here", "Hier stehst du");
+        text.add("gui.kingdomsatwar.path.status.reached", "Reached", "Erreicht");
+        text.add("gui.kingdomsatwar.path.start", "The beginning of the path", "Der Anfang des Weges");
+        text.add("gui.kingdomsatwar.path.vampire", "As a vampire you no longer rise on the path", "Als Vampir steigst du nicht mehr auf");
+        text.add("gui.kingdomsatwar.path.reward.rank", "New rank: %s", "Neuer Rang: %s");
+        text.add("gui.kingdomsatwar.path.milestones", "Next milestones", "Die nächsten Meilensteine");
+        text.add("gui.kingdomsatwar.path.at_level", "Level %s", "Stufe %s");
+        text.add("gui.kingdomsatwar.path.levels_left", "%s levels to go", "noch %s Stufen");
+        text.add("gui.kingdomsatwar.path.level_left", "1 level to go", "noch 1 Stufe");
+        text.add("gui.kingdomsatwar.path.so_far", "Up to here: %s talent points · %s craft points", "Bis hierhin: %s Talentpunkte · %s Handwerkspunkte");
+        text.add("gui.kingdomsatwar.path.reward.title_named", "Title: %s", "Titel: %s");
         text.add("gui.kingdomsatwar.path.reward.points", "+%s talent points", "+%s Talentpunkte");
         text.add("gui.kingdomsatwar.path.reward.pat", "Reward: patting", "Belohnung: Streicheln");
         text.add("gui.kingdomsatwar.path.reward.immortal", "Reward: immortality", "Belohnung: Unsterblichkeit");
-        text.add("gui.kingdomsatwar.path.hint", "Mouse wheel, drag or arrow keys: along the path · click here: jump",
-                "Mausrad, Ziehen oder Pfeiltasten: den Weg entlang · hier klicken: dorthin springen");
         text.add("gui.kingdomsatwar.path.needs", "From %s hero experience", "Ab %s Heldenerfahrung");
         text.add("gui.kingdomsatwar.path.missing", "%s hero experience to go", "Noch %s Heldenerfahrung");
         text.add("gui.kingdomsatwar.path.point", "+1 talent point", "+1 Talentpunkt");
@@ -339,10 +353,6 @@ final class HeroLang {
         text.add("hero.kingdomsatwar.title.starforger", "Starforger", "Sternenschmied");
         text.add("hero.kingdomsatwar.title.worldkeeper", "Worldkeeper", "Weltenhüter");
         text.add("hero.kingdomsatwar.title.eternal", "The Eternal", "Der Ewige");
-        text.add("gui.kingdomsatwar.path.reward.title", "Title", "Titel");
-        text.add("gui.kingdomsatwar.path.title_from", "From hero level %s (%s hero experience)", "Ab Heldenstufe %s (%s Heldenerfahrung)");
-        text.add("gui.kingdomsatwar.path.title_hint", "A title for the long road – no points, but everyone sees how far you have come",
-                "Ein Titel für den langen Weg – keine Punkte, aber jeder sieht, wie weit du gekommen bist");
         text.add("gui.kingdomsatwar.path.ability", "New ability: %s", "Neue Fähigkeit: %s");
         text.add("gui.kingdomsatwar.path.craft_point", "+1 craft point", "+1 Handwerkspunkt");
         text.add("gui.kingdomsatwar.ability_wheel", "Ability wheel", "Fähigkeitenrad");

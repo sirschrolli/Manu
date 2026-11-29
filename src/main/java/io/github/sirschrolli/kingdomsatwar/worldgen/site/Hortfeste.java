@@ -262,7 +262,7 @@ final class Hortfeste {
             mob.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, this.b.noise(x, y, z) * 360.0f, 0.0f);
             mob.finalizeSpawn(this.b.level, this.b.level.getCurrentDifficultyAt(pos), EntitySpawnReason.STRUCTURE, null);
             mob.setPersistenceRequired();
-            this.b.level.addFreshEntityWithPassengers(mob);
+            this.b.spawn(mob);
         }
 
         // =====================================================================================

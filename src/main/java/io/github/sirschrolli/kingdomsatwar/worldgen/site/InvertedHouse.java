@@ -167,7 +167,8 @@ final class InvertedHouse {
         /** Drinnen kleben die Möbel an der Decke: Truhe, Regale, Ofen, Werkbank, ein Fass; die Laternen stehen kopf. */
         private void inside() {
             int y = CEIL - 1;
-            Kit.chest(this.b, CHEST.getX(), CHEST.getY(), CHEST.getZ(), Direction.NORTH, Kit.loot("inverted_house"));
+            // die Truhe klebt kopfüber am Boden – ein Truhendeckel ginge so nicht auf, darum eine Kiste (ein Fass), die sich öffnen lässt
+            Kit.lootBarrel(this.b, CHEST.getX(), CHEST.getY(), CHEST.getZ(), Kit.loot("inverted_house"));
             for (int x = -4; x <= -2; x++) {
                 this.b.set(x, y, -3, Kit.s(Blocks.BOOKSHELF));
                 this.b.set(x, y - 1, -3, Kit.s(Blocks.BOOKSHELF));

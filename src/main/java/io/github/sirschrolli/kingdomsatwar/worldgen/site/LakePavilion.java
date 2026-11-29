@@ -135,7 +135,7 @@ final class LakePavilion {
             this.b.set(0, 11, 0, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
             this.b.hangingLantern(0, 5, 0, Blocks.SOUL_LANTERN);
             for (int[] p : new int[][] {{3, 0}, {-3, 0}, {0, 3}, {0, -3}}) {
-                this.b.hangingLantern(p[0], 4, p[1], Blocks.LANTERN);
+                this.b.hangingLantern(p[0], 3, p[1], Blocks.LANTERN);      // an einer kurzen Kette aus dem Laubdach
             }
         }
 

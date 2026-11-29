@@ -131,7 +131,8 @@ final class BellTower {
             // die Leiter an der Südostecke innen
             this.b.ladder(2, 0, LEVELS[2] + 1, 2, Direction.NORTH);
             for (int y = 0; y <= LEVELS[2] + 1; y++) {
-                if (this.b.get(2, y, 3).isAir() || this.b.get(2, y, 3).is(this.dark.fence())) {
+                // hinter der Leiter ein voller Balken (auch dort, wo sonst Geländer oder eine Strebe stünde – an deren Seite hielte sie nicht)
+                if (!this.b.get(2, y, 3).isSolidRender()) {
                     this.b.set(2, y, 3, this.beam(Direction.Axis.Y));
                 }
             }

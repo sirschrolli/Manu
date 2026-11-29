@@ -305,7 +305,7 @@ final class CoralPalace {
                 if (keeper != null) {
                     keeper.setPersistenceRequired();
                     keeper.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 180.0f, 0.0f);
-                    this.b.level.addFreshEntity(keeper);
+                    this.b.spawn(keeper);
                 }
             }
         }

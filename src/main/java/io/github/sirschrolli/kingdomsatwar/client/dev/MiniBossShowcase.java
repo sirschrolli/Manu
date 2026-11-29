@@ -96,6 +96,74 @@ final class MiniBossShowcase {
             new Scene("troll_spin", () -> ModEntities.TROLL_FATHER.get(), "spin", true, DEN, new double[] {0, 3}, new double[] {5.5, 3.5, 6.0},
                     new double[] {0, 2.0, 0}, 16));
 
+    /**
+     * Die eigenen Lebensleisten der Mini-Bosse (seit 2.0, {@code minibars}): jeder Boss erwacht vor dem Betrachter und wird
+     * einmal voll und einmal angeschlagen (unter der Rage-Marke) gezeigt.
+     */
+    static void bars(Deque<Step> steps) {
+        List<Supplier<? extends EntityType<? extends Mob>>> types = List.of(ModEntities.BROOD_MOTHER, ModEntities.CRYPT_KING,
+                ModEntities.RUNE_WARDEN, ModEntities.TROLL_FATHER, ModEntities.GORRAK, ModEntities.CHORUS_WARDEN, ModEntities.SHADOW_ARCHIVIST,
+                ModEntities.VOID_KEEPER, ModEntities.CHAIN_LORD, ModEntities.GHOST_CAPTAIN, ModEntities.THORN_QUEEN);
+        int ox = 56000;
+        int oz = 47000;
+        steps.add(Step.hud(true));
+        steps.add(Step.command("gamemode spectator"));
+        steps.add(Step.command("time set 6000"));
+        steps.add(Step.command("gamerule advance_time false"));
+        steps.add(Step.command("weather clear"));
+        steps.add(Showcase.tp(ox + 0.5, 40, oz - 9.5, 0, 12));
+        steps.add(Step.waitTicks(100));
+        steps.add(Step.waitForChunks(600));
+        steps.add(Step.server(level -> {
+            int g = Showcase.ground;
+            Showcase.fill(level, new BlockPos(ox - 14, g - 3, oz - 14), new BlockPos(ox + 14, g - 1, oz + 14), Blocks.GRASS_BLOCK.defaultBlockState());
+            Showcase.fill(level, new BlockPos(ox - 14, g, oz - 14), new BlockPos(ox + 14, g + 14, oz + 14), Blocks.AIR.defaultBlockState());
+        }));
+        steps.add(Step.once(minecraft -> minecraft.player.connection.sendCommand(String.format(Locale.ROOT, "tp @s %.1f %d %.1f 0 12",
+                ox + 0.5, Showcase.ground + 3, oz - 9.5))));
+        steps.add(Step.waitTicks(20));
+        for (Supplier<? extends EntityType<? extends Mob>> type : types) {
+            Mob[] boss = new Mob[1];
+            String name = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type.get()).getPath();
+            steps.add(Step.server(level -> {
+                Mob mob = type.get().create(level, EntitySpawnReason.COMMAND);
+                if (mob == null) {
+                    return;
+                }
+                mob.snapTo(ox + 0.5, Showcase.ground, oz + 0.5, 180.0f, 0.0f);
+                mob.setYBodyRot(180.0f);
+                mob.setYHeadRot(180.0f);
+                mob.setPersistenceRequired();
+                level.addFreshEntity(mob);
+                if (mob instanceof MiniBoss mini) {
+                    mini.miniBoss().wake(level, null);
+                }
+                boss[0] = mob;
+            }));
+            steps.add(Step.waitTicks(30));
+            steps.add(Step.once(minecraft -> minecraft.gui.hud.getChat().clearMessages(false)));
+            steps.add(Step.screenshot("minibar_" + name + "_100"));
+            steps.add(Step.server(level -> {
+                if (boss[0] != null) {
+                    boss[0].setHealth(boss[0].getMaxHealth() * 0.3f);
+                }
+            }));
+            steps.add(Step.waitTicks(16));
+            steps.add(Step.once(minecraft -> minecraft.gui.hud.getChat().clearMessages(false)));
+            steps.add(Step.screenshot("minibar_" + name + "_30"));
+            steps.add(Step.server(level -> {
+                if (boss[0] != null) {
+                    boss[0].discard();
+                }
+                for (Entity e : level.getEntities((Entity) null, new AABB(ox - 30, Showcase.ground - 5, oz - 30, ox + 30, Showcase.ground + 30, oz + 30),
+                        e -> !(e instanceof net.minecraft.world.entity.player.Player))) {
+                    e.discard();
+                }
+            }));
+            steps.add(Step.waitTicks(6));
+        }
+    }
+
     static void miniBosses(Deque<Step> steps, String only) {
         stage(steps, only, SCENES, "miniboss115_", 47000);
     }

@@ -1,9 +1,12 @@
 package io.github.sirschrolli.kingdomsatwar.client.hero;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import io.github.sirschrolli.kingdomsatwar.client.gui.UiTheme;
+import io.github.sirschrolli.kingdomsatwar.hero.HeroAbility;
 import io.github.sirschrolli.kingdomsatwar.hero.HeroLevel;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -18,56 +21,65 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Player;
-import com.mojang.blaze3d.platform.InputConstants;
-import io.github.sirschrolli.kingdomsatwar.client.gui.UiTheme;
+import org.jspecify.annotations.Nullable;
 
 /**
- * Der Heldenweg (Taste K): Die Heldenstufe als Pfad über eine nächtliche Landschaft.
+ * Der Heldenweg (seit 2.0 neu gestaltet): alle 500 Heldenstufen als Reihe von Karten – wie eine Belohnungsleiste.
  *
  * <ul>
- *   <li>Hinten Sternenhimmel und Mond, ferne Berge und nahe Hügel mit Tannen, die beim Fahren verschieden schnell
- *       vorbeiziehen; jeder Rang färbt seinen Abschnitt und hat sein Wahrzeichen am Horizont (Dorf, Wachturm, Burg,
- *       Schrein im Wald, Festung, Gipfel mit Kronenburg – seit 0.77 dahinter ein Tempel mit schwebendem Kristall, ein
- *       Wolkenpalast, ein Koloss, eine Sternwarte und die Himmelszitadelle mit ihrem Lichtring).</li>
- *   <li>Der Weg aus Steinen schlängelt sich von Stufe 1 bis 500 (bis 1.9: 200); jede Stufe ein Stein, jede zehnte ein
- *       großer, jeder Rang sein Abzeichen mit Band und Belohnung – hinter dem Unsterblichen (200) geht er im Licht seines
- *       Rangs weiter bis zum Polarlicht am Ende, alle fünfzig Stufen ein Titelstein mit seinem Siegel (seit 1.11); wo eine
- *       Fähigkeit freigeschaltet wird, schwebt ihr Bild über dem Stein. Gegangen ist er golden und Licht fließt darauf zum Helden; voraus liegt
- *       er im Nebel.</li>
- *   <li>Über der eigenen Stufe schwebt der Kopf des Helden in einem Goldrahmen, das Stück bis zur nächsten Stufe leuchtet
- *       so weit, wie er gekommen ist.</li>
- *   <li>Beim Öffnen fliegt die Ansicht von Stufe 1 bis zum Helden, die Steine leuchten nacheinander auf, dann sprühen
- *       Funken. Mausrad, Ziehen oder die Pfeiltasten fahren den Weg ab; unten zeigt eine Übersicht den ganzen Weg
- *       (anklicken springt dorthin).</li>
+ *   <li>Oben der Held: sein Kopf im Goldrahmen, „Heldenweg“, Stufe und Rang, rechts die Leiste bis zur nächsten Stufe und
+ *       wie weit der ganze Weg gegangen ist.</li>
+ *   <li>Darunter das Band der Ränge (jeder in seiner Farbe, mit Abzeichen, Namen und Stufen; der Name bleibt am linken Rand
+ *       stehen, solange man durch seinen Rang fährt) und alle fünfzig Stufen das Siegel eines Titels.</li>
+ *   <li>Die Karten: oben die Zahl, in der Mitte die wichtigste Belohnung (Rang, Titel, Fähigkeit, Talentpunkt,
+ *       Handwerkspunkt – sonst das Zeichen der Heldenkraft), klein daneben, was es sonst noch gibt, unten ein Haken
+ *       (erreicht) oder ein Schloss. Erreichte Karten haben einen Goldrahmen, die eigene glüht und hebt sich, darüber
+ *       schwebt der Kopf des Helden; darunter läuft eine goldene Schiene bis zu ihm (mit dem Stück bis zur nächsten Stufe).</li>
+ *   <li>Unten die Einzelheiten der Karte unter der Maus (oder der gewählten, sonst der eigenen): alles, was die Stufe gibt,
+ *       und wie viel Heldenerfahrung noch fehlt; ganz unten der ganze Weg im Kleinen (anklicken oder ziehen springt).</li>
+ *   <li>Mausrad, Ziehen, Pfeiltasten (mit Umschalt je zehn), Pos1/Ende und Leertaste (zum Helden). Beim Öffnen fährt die
+ *       Ansicht von Stufe 1 zum Helden, und die Karten leuchten nacheinander auf.</li>
  * </ul>
+ * Ein Vampir (Vampir-Modus) steigt nicht mehr auf: Der Weg zeigt dann, wo er stehen geblieben ist.
  */
 public class HeroPathScreen extends Screen implements UiTheme.HeroStyle {
-    private static final int STEP = 34;
-    private static final int MARGIN = 96;
-    private static final int HEADER = 46;
-    private static final int FOOTER = 44;
-    private static final float INTRO = 1.7f;
-    private static final Identifier MOUNTAINS = sprite("ridge");
-    private static final Identifier HILLS = sprite("hills_near");
-    private static final Identifier STONE = sprite("stone");
-    private static final Identifier STONE_LIT = sprite("stone_lit");
-    private static final Identifier BANNER = sprite("banner");
-    private static final Identifier MOON = sprite("moon");
-    private static final Identifier FOREGROUND = sprite("foreground");
+    private static final int PITCH = 32;
+    private static final int CARD_W = 28;
+    private static final int MARGIN = 44;
+    private static final int HEADER = 38;
+    private static final int FOOTER = 30;
+    private static final float INTRO = 1.4f;
+    private static final Identifier CARD_FACE = sprite("card_face");
+    private static final Identifier CARD_FRAME = sprite("card_frame");
+    private static final Identifier RIBBON = sprite("ribbon");
+    private static final Identifier TALENT = sprite("talent");
+    private static final Identifier CRAFT = sprite("craft");
+    private static final Identifier MIGHT = sprite("might");
+    private static final Identifier LOCK = sprite("lock");
+    private static final Identifier CHECK = sprite("check");
+    private static final Identifier MARKER = sprite("marker");
+    private static final int LOCKED_FRAME = 0xFF3A3452;
+    private static final int DONE_FRAME = 0xFFC8963A;
 
     private float scroll;
     private float target;
     private long openedAt;
     private long lastFrame;
     private boolean intro = true;
-    private int lastLevel = -1;
+    /** Die angeklickte Stufe (Einzelheiten unten), sonst 0. */
+    private int selected;
+    private float lift;
+    private boolean dragging;
+    private boolean scrubbing;
+    /** Die Zeilen der Meilensteine (x0, y0, x1, y1, Stufe) – zum Anklicken. */
+    private final List<int[]> milestoneRows = new ArrayList<>();
 
     public HeroPathScreen() {
         super(Component.translatable("gui.kingdomsatwar.path.title"));
     }
 
     private static Identifier sprite(String name) {
-        return io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("hero/path/" + name);
+        return io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("hero/trail/" + name);
     }
 
     @Override
@@ -77,10 +89,18 @@ public class HeroPathScreen extends Screen implements UiTheme.HeroStyle {
             this.lastFrame = this.openedAt;
             this.scroll = 0.0f;
         }
-        this.addRenderableWidget(HeroButton.text(12, this.height - 26, 120, Component.translatable("gui.kingdomsatwar.path.talents"),
+        int y = this.height - 22;
+        this.addRenderableWidget(HeroButton.text(8, y, 112, Component.translatable("gui.kingdomsatwar.path.talents"),
                 button -> this.minecraft.gui.setScreen(new CharacterScreen())));
-        this.addRenderableWidget(HeroButton.text(this.width - 12 - 80, this.height - 26, 80, Component.translatable("gui.kingdomsatwar.character.done"),
+        this.addRenderableWidget(HeroButton.text(this.width - 8 - 72, y, 72, Component.translatable("gui.kingdomsatwar.character.done"),
                 button -> this.onClose()));
+        if (this.width >= 300) {
+            this.addRenderableWidget(HeroButton.text(this.width / 2 - 40, y, 80, Component.translatable("gui.kingdomsatwar.path.to_me"), button -> {
+                this.intro = false;
+                this.selected = 0;
+                this.target = this.scrollFor(this.heroLevel());
+            }));
+        }
     }
 
     @Override
@@ -88,23 +108,14 @@ public class HeroPathScreen extends Screen implements UiTheme.HeroStyle {
         return false;
     }
 
-    // ------------------------------------------------------------------------------------------------ Lage des Weges
+    // ------------------------------------------------------------------------------------------------ Lage
 
     private static float worldX(float level) {
-        return MARGIN + (level - 1.0f) * STEP;
+        return MARGIN + (level - 1.0f) * PITCH;
     }
 
     private static float worldWidth() {
-        return worldX(HeroLevel.MAX_LEVEL) + MARGIN;
-    }
-
-    private float baseY() {
-        return HEADER + (this.height - HEADER - FOOTER) * 0.6f;
-    }
-
-    /** Höhe des Weges bei Stufe {@code level} (auch zwischen den Stufen): zwei Wellen übereinander. */
-    private float pathY(float level) {
-        return this.baseY() + 26.0f * Mth.sin(level * 0.47f) + 14.0f * Mth.sin(level * 0.17f + 1.2f);
+        return worldX(HeroLevel.MAX_LEVEL) + CARD_W + MARGIN;
     }
 
     private float maxScroll() {
@@ -113,7 +124,41 @@ public class HeroPathScreen extends Screen implements UiTheme.HeroStyle {
 
     /** Wohin die Ansicht schaut, damit {@code level} etwas links der Mitte steht. */
     private float scrollFor(float level) {
-        return Mth.clamp(worldX(level) - this.width * 0.45f, 0.0f, this.maxScroll());
+        return Mth.clamp(worldX(level) + CARD_W / 2.0f - this.width * 0.42f, 0.0f, this.maxScroll());
+    }
+
+    private int ribbonY() {
+        return HEADER + 8;
+    }
+
+    private int cardsY() {
+        return HEADER + 30;
+    }
+
+    /** Höhe der Karten: ein Viertel der Mitte – zwischen 44 und 60. */
+    private int cardH() {
+        return Mth.clamp((this.height - HEADER - FOOTER) / 4, 44, 60);
+    }
+
+    private int railY() {
+        return this.cardsY() + this.cardH() + 6;
+    }
+
+    private int infoY() {
+        return this.railY() + 9;
+    }
+
+    private int infoBottom() {
+        return this.height - FOOTER - 3;
+    }
+
+    private int scrubberY() {
+        return this.height - FOOTER + 2;
+    }
+
+    private int heroLevel() {
+        Player player = this.minecraft == null ? null : this.minecraft.player;
+        return player == null ? 1 : HeroLevel.of(player).level();
     }
 
     /** Wie weit der Held auf dem Weg ist: seine Stufe plus der Teil bis zur nächsten. */
@@ -121,11 +166,27 @@ public class HeroPathScreen extends Screen implements UiTheme.HeroStyle {
         return hero.level() >= HeroLevel.MAX_LEVEL ? HeroLevel.MAX_LEVEL : hero.level() + HeroLevel.progress(hero.experience());
     }
 
-    /** Springt (ohne Anflug) zu einer Stufe – für Vorführungen. */
+    /** Springt (ohne Anfahrt) zu einer Stufe – für Vorführungen. */
     public void jumpTo(float level) {
         this.intro = false;
         this.target = this.scrollFor(level);
         this.scroll = this.target;
+    }
+
+    /** Wählt eine Stufe (für Vorführungen): ihre Einzelheiten stehen unten. */
+    public void select(int level) {
+        this.selected = Mth.clamp(level, 1, HeroLevel.MAX_LEVEL);
+    }
+
+    private int levelAt(double mouseX, double mouseY) {
+        if (mouseY < this.cardsY() - 3 || mouseY > this.cardsY() + this.cardH() + 3) {
+            return 0;
+        }
+        float world = (float) mouseX + this.scroll - MARGIN;
+        int index = (int) Math.floor(world / PITCH);
+        float inCard = world - index * PITCH;
+        int level = index + 1;
+        return inCard <= CARD_W && level >= 1 && level <= HeroLevel.MAX_LEVEL ? level : 0;
     }
 
     // ------------------------------------------------------------------------------------------------ Eingaben
@@ -133,13 +194,21 @@ public class HeroPathScreen extends Screen implements UiTheme.HeroStyle {
     @Override
     public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
         this.intro = false;
-        this.target = Mth.clamp(this.target - (float) (scrollY + scrollX) * STEP * 1.6f, 0.0f, this.maxScroll());
+        this.target = Mth.clamp(this.target - (float) (scrollY + scrollX) * PITCH * 2.0f, 0.0f, this.maxScroll());
         return true;
     }
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
-        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && event.y() > HEADER && event.y() < this.height - FOOTER) {
+        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
+            return super.mouseDragged(event, dx, dy);
+        }
+        if (this.scrubbing) {
+            this.scrubTo(event.x());
+            return true;
+        }
+        if (this.dragging || event.y() > HEADER && event.y() < this.railY() + 4) {
+            this.dragging = true;
             this.intro = false;
             this.target = Mth.clamp(this.target - (float) dx, 0.0f, this.maxScroll());
             this.scroll = this.target;
@@ -149,21 +218,46 @@ public class HeroPathScreen extends Screen implements UiTheme.HeroStyle {
     }
 
     @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        this.dragging = false;
+        this.scrubbing = false;
+        return super.mouseReleased(event);
+    }
+
+    @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (super.mouseClicked(event, doubleClick)) {
             return true;
         }
-        // die Übersicht unten: dorthin springen
-        int mx0 = 150;
-        int mx1 = this.width - 110;
-        int my = this.height - FOOTER + 6;
-        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && event.y() >= my - 5 && event.y() <= my + 7 && event.x() >= mx0 && event.x() <= mx1) {
-            this.intro = false;
-            float level = 1.0f + (float) ((event.x() - mx0) / (mx1 - mx0)) * (HeroLevel.MAX_LEVEL - 1);
-            this.target = this.scrollFor(level);
+        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
+            return false;
+        }
+        int sy = this.scrubberY();
+        if (event.y() >= sy - 4 && event.y() <= sy + 6 && event.x() >= 8 && event.x() <= this.width - 8) {
+            this.scrubbing = true;
+            this.scrubTo(event.x());
+            return true;
+        }
+        for (int[] row : this.milestoneRows) {
+            if (event.x() >= row[0] && event.x() < row[2] && event.y() >= row[1] && event.y() < row[3]) {
+                this.intro = false;
+                this.selected = row[4];
+                this.target = this.scrollFor(row[4]);
+                return true;
+            }
+        }
+        int level = this.levelAt(event.x(), event.y());
+        if (level > 0) {
+            this.selected = level == this.selected ? 0 : level;
             return true;
         }
         return false;
+    }
+
+    private void scrubTo(double x) {
+        this.intro = false;
+        float k = Mth.clamp((float) ((x - 8) / (this.width - 16)), 0.0f, 1.0f);
+        this.target = this.scrollFor(1.0f + k * (HeroLevel.MAX_LEVEL - 1));
     }
 
     @Override
@@ -173,10 +267,26 @@ public class HeroPathScreen extends Screen implements UiTheme.HeroStyle {
             return true;
         }
         int key = event.key();
-        if (key == InputConstants.KEY_LEFT || key == InputConstants.KEY_RIGHT || key == InputConstants.KEY_HOME || key == InputConstants.KEY_END) {
+        if (key == InputConstants.KEY_SPACE && this.getFocused() != null) {
+            return super.keyPressed(event);             // Leertaste drückt den gewählten Knopf
+        }
+        int base = this.selected > 0 ? this.selected : this.heroLevel();
+        int step = event.hasShiftDown() ? 10 : 1;                   // Umschalt: zehn Stufen
+        int next = switch (key) {
+            case InputConstants.KEY_LEFT -> base - step;
+            case InputConstants.KEY_RIGHT -> base + step;
+            case InputConstants.KEY_HOME -> 1;
+            case InputConstants.KEY_END -> HeroLevel.MAX_LEVEL;
+            case InputConstants.KEY_SPACE -> this.heroLevel();
+            default -> -1;
+        };
+        if (next > 0 || key == InputConstants.KEY_LEFT) {
             this.intro = false;
-            this.target = key == InputConstants.KEY_HOME ? 0.0f : key == InputConstants.KEY_END ? this.maxScroll()
-                    : Mth.clamp(this.target + (key == InputConstants.KEY_RIGHT ? 1 : -1) * STEP * 3.0f, 0.0f, this.maxScroll());
+            this.selected = Mth.clamp(next, 1, HeroLevel.MAX_LEVEL);
+            float x = worldX(this.selected) - this.target;
+            if (x < 24 || x > this.width - CARD_W - 24 || key == InputConstants.KEY_HOME || key == InputConstants.KEY_END || key == InputConstants.KEY_SPACE) {
+                this.target = this.scrollFor(this.selected);
+            }
             return true;
         }
         return super.keyPressed(event);
@@ -186,76 +296,18 @@ public class HeroPathScreen extends Screen implements UiTheme.HeroStyle {
 
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        // eigener Hintergrund über den ganzen Bildschirm (kein Abdunkeln der Welt)
-        float horizon = this.baseY() - 30.0f;
-        g.fillGradient(0, 0, this.width, Math.round(horizon), 0xFF0A0918, 0xFF2B2150);
-        g.fillGradient(0, Math.round(horizon), this.width, this.height, 0xFF1A1530, 0xFF07060E);
+        // ein ruhiger, dunkler Grund (kein Abdunkeln der Welt): oben Nachtblau, unten fast schwarz, eine leise Aufhellung hinter
+        // den Karten und ein paar treibende Goldfunken
+        g.fillGradient(0, 0, this.width, this.height, 0xFF141024, 0xFF07060C);
         float time = HeroGui.seconds();
-        // Sterne (ganz langsam mitziehend) und Mond
-        for (int i = 0; i < 150; i++) {
-            float hx = hash(i * 7 + 1);
-            float hy = hash(i * 13 + 5);
-            float x = ((hx * (this.width + 400) - this.scroll * 0.08f) % (this.width + 400) + this.width + 400) % (this.width + 400) - 200;
-            float y = HEADER - 30 + hy * (horizon - HEADER + 10);
-            float twinkle = 0.5f + 0.5f * Mth.sin(time * (1.5f + hash(i) * 2.5f) + i);
-            int alpha = Math.round((80 + 150 * twinkle) * (0.4f + 0.6f * hash(i * 3 + 2)));
-            int size = hash(i * 5 + 3) > 0.92f ? 2 : 1;
-            g.fill(Math.round(x), Math.round(y), Math.round(x) + size, Math.round(y) + size, ARGB.color(alpha, 235, 230, 255));
-        }
-        // Polarlicht über dem Ende des Weges (der Legende)
-        float endX = worldX(HeroLevel.MAX_LEVEL) - this.scroll;
-        if (endX > -360 && endX < this.width + 360) {
-            for (int k = 0; k < 5; k++) {
-                float sway = Mth.sin(time * 0.6f + k * 1.3f) * 18.0f;
-                float glow = 0.16f + 0.08f * Mth.sin(time * 1.1f + k);
-                HeroGui.lightRect(g, HeroGui.GLOW, endX - 120 + k * 60 + sway, HEADER + 34 + k * 7, 220.0f, 70.0f,
-                        k % 2 == 0 ? 0xFF6EE2F5 : 0xFFB070FF, glow);
-            }
-        }
-        float moonX = this.width * 0.78f - this.scroll * 0.03f;
-        // in niedrigen Fenstern reichen die fernen Berge bis unter die Kopfzeile: dann steht der Mond hinter ihnen, und
-        // nur sein Schein leuchtet über die Gipfel (halb verdeckt sah er aus wie angebissen)
-        float peaks = horizon - 66 + 13;
-        boolean moon = HEADER + 14 + 40 <= peaks + 6;
-        HeroGui.light(g, HeroGui.GLOW, moonX + 20, moon ? HEADER + 34 : peaks + 4, 140.0f, 0.0f, 0xFF8C86C8, moon ? 0.35f : 0.42f);
-        if (moon) {
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, MOON, Math.round(moonX), HEADER + 14, 40, 40);
-        }
-        // ferne Berge und nahe Hügel (verschieden schnell)
-        tile(g, MOUNTAINS, 256, 80, this.scroll * 0.25f, Math.round(horizon - 66));
-        this.regionTint(g, horizon);
-        tile(g, HILLS, 256, 64, this.scroll * 0.55f, Math.round(horizon - 22));
-    }
-
-    /** Ein waagerecht kachelbares Bild über die ganze Breite, um {@code offset} verschoben. */
-    private void tile(GuiGraphicsExtractor g, Identifier sprite, int w, int h, float offset, int y) {
-        int start = -Math.floorMod(Math.round(offset), w);
-        for (int x = start; x < this.width; x += w) {
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, w, h);
-        }
-    }
-
-    /** Jeder Rang färbt seinen Abschnitt leicht ein, und sein Wahrzeichen steht am Horizont in seinem Licht. */
-    private void regionTint(GuiGraphicsExtractor g, float horizon) {
-        HeroLevel.Rank[] ranks = HeroLevel.Rank.values();
-        for (int i = 0; i < ranks.length; i++) {
-            HeroLevel.Rank rank = ranks[i];
-            float from = worldX(rank.minLevel()) - STEP * 0.5f - this.scroll;
-            float to = i + 1 < ranks.length ? worldX(ranks[i + 1].minLevel()) - STEP * 0.5f - this.scroll : worldWidth() - this.scroll;
-            if (to < 0 || from > this.width) {
-                continue;
-            }
-            int x0 = Math.max(0, Math.round(from));
-            int x1 = Math.min(this.width, Math.round(to));
-            g.fillGradient(x0, Math.round(horizon - 70), x1, Math.round(horizon + 40), ARGB.color(0, rank.color() & 0xFFFFFF),
-                    ARGB.color(34, rank.color() & 0xFFFFFF));
-            // das Wahrzeichen über dem Rangstein, im Licht seiner Farbe
-            float lx = worldX(rank.minLevel()) - this.scroll;
-            if (lx > -80 && lx < this.width + 80) {
-                HeroGui.light(g, HeroGui.GLOW, lx, horizon - 24, 170.0f, 0.0f, rank.color(), 0.32f);
-                g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("landmark_" + rank.getSerializedName()), Math.round(lx - 48), Math.round(horizon - 66),
-                        96, 72);
-            }
+        int cy = this.cardsY() + this.cardH() / 2;
+        HeroGui.lightRect(g, HeroGui.GLOW, this.width / 2.0f, cy, this.width * 1.4f, this.cardH() * 3.2f, 0xFF3A2E6A, 0.55f);
+        for (int i = 0; i < 46; i++) {
+            float x = ((hash(i * 7 + 1) * (this.width + 120) - this.scroll * (0.05f + 0.1f * hash(i))) % (this.width + 120) + this.width + 120)
+                    % (this.width + 120) - 60;
+            float y = HEADER + hash(i * 13 + 5) * (this.height - HEADER - FOOTER) - (time * (4.0f + 6.0f * hash(i * 3))) % 40.0f;
+            float twinkle = 0.5f + 0.5f * Mth.sin(time * (1.2f + hash(i) * 2.0f) + i);
+            HeroGui.light(g, HeroGui.GLOW, x, y, 5.0f + 4.0f * hash(i * 17), 0.0f, i % 4 == 0 ? 0xFFB8C8FF : 0xFFF2C14E, 0.12f + 0.25f * twinkle);
         }
     }
 
@@ -275,164 +327,558 @@ public class HeroPathScreen extends Screen implements UiTheme.HeroStyle {
         this.lastFrame = now;
         float age = (now - this.openedAt) / 1000.0f;
         float here = position(hero);
-        if (this.lastLevel < 0) {
-            this.lastLevel = hero.level();
-        }
-        // die Ansicht: beim Öffnen von Stufe 1 bis zum Helden fliegen, danach weich dem Ziel folgen
         float lit;
         if (this.intro) {
-            float k = HeroGui.easeInOut(HeroGui.span(age, 0.15f, 0.15f + INTRO));
+            float k = HeroGui.easeInOut(HeroGui.span(age, 0.1f, 0.1f + INTRO));
             this.scroll = Mth.lerp(k, 0.0f, this.scrollFor(here));
             this.target = this.scroll;
             lit = Mth.lerp(k, 1.0f, here);
-            if (age > 0.15f + INTRO) {
+            if (age > 0.1f + INTRO) {
                 this.intro = false;
             }
         } else {
-            this.scroll += (this.target - this.scroll) * Math.min(1.0f, dt * 9.0f);
+            this.scroll += (this.target - this.scroll) * Math.min(1.0f, dt * 10.0f);
             lit = here;
         }
+        this.lift += ((this.intro ? 0.0f : 1.0f) - this.lift) * Math.min(1.0f, dt * 8.0f);
         float time = HeroGui.seconds();
+        int hover = this.dragging ? 0 : this.levelAt(mouseX, mouseY);
 
-        // der Weg: Steine im Abstand von gut fünf Pixeln, gegangen golden mit fließendem Licht
-        float dl = 5.5f / STEP;
-        float first = Math.max(1.0f, 1.0f + (this.scroll - MARGIN - 20) / STEP);
-        float last = Math.min(HeroLevel.MAX_LEVEL, 1.0f + (this.scroll + this.width - MARGIN + 20) / STEP);
-        for (float l = first - (first % dl); l <= last; l += dl) {
-            if (l < 1.0f) {
-                continue;
-            }
-            float sx = worldX(l) - this.scroll;
-            float sy = this.pathY(l);
-            boolean on = l <= lit;
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, on ? STONE_LIT : STONE, Math.round(sx - 3), Math.round(sy - 2), 6, 5);
-            if (on) {
-                HeroGui.light(g, HeroGui.GLOW, sx, sy, 12.0f, 0.0f, 0xFFF2C14E, 0.12f);
-                float wave = Mth.sin((l - time * 2.2f) * 1.3f);
-                if (wave > 0.6f) {
-                    HeroGui.light(g, HeroGui.GLOW, sx, sy, 16.0f, 0.0f, 0xFFF2C14E, (wave - 0.6f) * 1.4f);
-                }
-            }
+        this.drawRibbon(g, hero, time);
+        int first = Math.max(1, (int) Math.floor((this.scroll - MARGIN) / PITCH));
+        int last = Math.min(HeroLevel.MAX_LEVEL, (int) Math.ceil((this.scroll + this.width - MARGIN) / PITCH) + 1);
+        this.drawRail(g, lit, first, last);
+        for (int level = first; level <= last; level++) {
+            this.drawCard(g, level, hero, lit, hover == level, time);
         }
-        // Glühwürmchen über dem Weg
-        for (int i = 0; i < 70; i++) {
-            float wx = hash(i * 11 + 4) * worldWidth() + time * (3.0f + hash(i) * 5.0f);
-            wx = wx % worldWidth();
-            float sx = wx - this.scroll;
-            if (sx < -10 || sx > this.width + 10) {
-                continue;
-            }
-            float level = 1.0f + (wx - MARGIN) / STEP;
-            float sy = this.pathY(Mth.clamp(level, 1.0f, HeroLevel.MAX_LEVEL)) - 18.0f - hash(i * 7 + 9) * 70.0f + Mth.sin(time * 1.3f + i) * 6.0f;
-            float twinkle = 0.5f + 0.5f * Mth.sin(time * (2.0f + hash(i * 5) * 3.0f) + i * 2.1f);
-            HeroGui.light(g, HeroGui.GLOW, sx, sy, 7.0f + 3.0f * hash(i * 13), 0.0f, i % 3 == 0 ? 0xFFB8FF8A : 0xFFFFD27A, 0.25f + 0.45f * twinkle);
-        }
-        // Nebel voraus: vom Helden an zunehmend dunkel
-        float fogStart = worldX(lit) - this.scroll + 20;
-        for (int i = 0; i < 24; i++) {
-            int x0 = Math.round(fogStart + i * 6);
-            if (x0 > this.width) {
-                break;
-            }
-            int x1 = i == 23 ? this.width : Math.round(fogStart + (i + 1) * 6);
-            g.fill(Math.max(0, x0), HEADER, Math.min(this.width, x1), this.height - FOOTER, ARGB.color(Math.round(7.0f * (i + 1)), 6, 5, 14));
-        }
-
-        // die Stufen
-        List<Component> tooltip = null;
-        for (int level = Math.max(1, (int) first - 1); level <= Math.min(HeroLevel.MAX_LEVEL, (int) last + 1); level++) {
-            float sx = worldX(level) - this.scroll;
-            float sy = this.pathY(level);
-            boolean done = level <= lit;
-            boolean current = level == hero.level() && !this.intro;
-            HeroLevel.Rank rank = rankAt(level);
-            HeroLevel.Title title = titleAt(level);
-            io.github.sirschrolli.kingdomsatwar.hero.HeroAbility ability = io.github.sirschrolli.kingdomsatwar.hero.HeroAbility.unlockedAt(level);
-            if (ability != null) {
-                // eine neue Fähigkeit: ihr Bild schwebt hoch über dem Stein, darunter klein ihr Name – über einem Rang- oder
-                // Titelstein noch über dessen Belohnung, damit beides nicht wie eins aussieht; steht der Held darauf, über seinem Kopf
-                boolean marked = rank != null || title != null;
-                float bob = Mth.sin(time * 1.7f + level) * 2.0f;
-                float ay = sy - (marked ? 82 : current ? 68 : 48) + bob;
-                HeroGui.light(g, HeroGui.GLOW, sx, ay, 40.0f, 0.0f, ability.color(), done ? 0.55f : 0.25f);
-                g.blitSprite(RenderPipelines.GUI_TEXTURED, ability.icon(), Math.round(sx - 10), Math.round(ay - 10), 20, 20, done ? 0xFFFFFFFF : 0xFF77708A);
-                HeroGui.centered(g, this.font, Component.translatable(ability.translationKey()), sx, ay + 12, done ? ability.color() : 0xFFB8B0C8, 0.75f);
-                float stemEnd = sy - (current ? (marked ? 42 : 34) : marked ? 44 : 9);
-                if (stemEnd > ay + 21) {
-                    g.fill(Math.round(sx), Math.round(ay + 21), Math.round(sx) + 1, Math.round(stemEnd), done ? 0x80F2C14E : 0x405A5468);
-                }
-                if (Math.abs(mouseX - sx) <= 11 && mouseY >= ay - 11 && mouseY <= ay + 19) {
-                    tooltip = this.abilityTooltip(ability, hero);
-                }
-            }
-            if (title != null) {
-                if (done) {
-                    HeroGui.lightRect(g, HeroGui.GLOW, sx, sy - 70, 30.0f, 200.0f, title.color(), 0.3f + 0.1f * Mth.sin(time * 2.0f + level));
-                }
-                this.drawTitleNode(g, title, sx, sy, done, current, time);
-                if (Math.abs(mouseX - sx) <= 18 && Math.abs(mouseY - sy) <= 18) {
-                    tooltip = this.titleTooltip(title, hero);
-                }
-            } else if (rank != null) {
-                if (done) {
-                    HeroGui.lightRect(g, HeroGui.GLOW, sx, sy - 70, 30.0f, 200.0f, HeroGui.rankColor(rank), 0.3f + 0.1f * Mth.sin(time * 2.0f + level));
-                }
-                this.drawRankNode(g, rank, sx, sy, done, current, time);
-                if (Math.abs(mouseX - sx) <= 18 && Math.abs(mouseY - sy) <= 18) {
-                    tooltip = this.rankTooltip(rank, hero);
-                }
-            } else {
-                boolean big = level % 10 == 0;
-                String state = current ? "current" : done ? "done" : "locked";
-                int size = big ? 19 : 13;
-                if (current) {
-                    HeroGui.light(g, HeroGui.GLOW, sx, sy, 44.0f + 6.0f * Mth.sin(time * 4.0f), 0.0f, 0xFFFFE58A, 0.75f);
-                }
-                g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("node_" + (big ? "big_" : "small_") + state), Math.round(sx - size / 2.0f),
-                        Math.round(sy - size / 2.0f), size, size);
-                if (big || level % 5 == 0) {
-                    String number = String.valueOf(level);
-                    g.pose().pushMatrix();
-                    g.pose().translate(sx, big ? sy - 3 : sy + 8);
-                    g.pose().scale(big ? 0.75f : 0.5f, big ? 0.75f : 0.5f);
-                    g.text(this.font, number, -this.font.width(number) / 2, 0, big ? (done ? 0xFF3A2208 : 0xFFB8B0C8) : (done ? HeroGui.GOLD : HeroGui.MUTED),
-                            false);
-                    g.pose().popMatrix();
-                }
-                if (Math.abs(mouseX - sx) <= size / 2.0f + 1 && Math.abs(mouseY - sy) <= size / 2.0f + 1) {
-                    tooltip = this.levelTooltip(level, hero);
-                }
-            }
-        }
-
-        // der Held auf seiner Stufe
+        // der Held über seiner Karte
         if (!this.intro) {
-            float sx = worldX(Math.min(hero.level(), HeroLevel.MAX_LEVEL)) - this.scroll;
-            float sy = this.pathY(hero.level()) - (rankAt(hero.level()) != null || titleAt(hero.level()) != null ? 30 : 22) + Mth.sin(time * 3.0f) * 2.0f;
-            float burst = 1.0f - HeroGui.span(age, 0.15f + INTRO, 0.15f + INTRO + 0.9f);
-            if (burst > 0.0f && burst < 1.0f) {
-                for (int i = 0; i < 18; i++) {
-                    float ang = i * Mth.TWO_PI / 18.0f + hash(i) * 0.4f;
-                    float r = (1.0f - burst) * (40.0f + 30.0f * hash(i * 3));
-                    HeroGui.light(g, HeroGui.SPARKLE, sx + Mth.cos(ang) * r, sy + 10 + Mth.sin(ang) * r, 8.0f, (1.0f - burst) * 4.0f,
-                            i % 3 == 0 ? 0xFFFFFFFF : 0xFFF2C14E, burst);
+            float sx = worldX(hero.level()) - this.scroll + CARD_W / 2.0f;
+            if (sx > -30 && sx < this.width + 30) {
+                float burst = 1.0f - HeroGui.span(age, 0.1f + INTRO, 0.1f + INTRO + 0.8f);
+                float sy = this.cardsY() - 4 - 3.0f * this.lift + Mth.sin(time * 3.0f) * 1.5f;
+                if (burst > 0.0f && burst < 1.0f) {
+                    for (int i = 0; i < 16; i++) {
+                        float ang = i * Mth.TWO_PI / 16.0f + hash(i) * 0.4f;
+                        float r = (1.0f - burst) * (34.0f + 26.0f * hash(i * 3));
+                        HeroGui.light(g, HeroGui.SPARKLE, sx + Mth.cos(ang) * r, this.cardsY() + this.cardH() / 2.0f + Mth.sin(ang) * r, 8.0f,
+                                (1.0f - burst) * 4.0f, i % 3 == 0 ? 0xFFFFFFFF : HeroGui.GOLD, burst);
+                    }
                 }
-                HeroGui.light(g, HeroGui.RING, sx, sy + 10, 20.0f + 90.0f * (1.0f - burst), 0.0f, 0xFFF2C14E, burst * 0.8f);
+                this.drawMarker(g, player, sx, sy);
             }
-            HeroGui.lightRect(g, HeroGui.GLOW, sx, sy - 110, 22.0f, 260.0f, 0xFFFFE58A, 0.35f + 0.1f * Mth.sin(time * 3.0f));
-            this.drawMarker(g, player, sx, sy);
         }
-
-        // Vordergrund: Gras, Büsche und Steine ganz vorn, schneller als der Weg
-        tile(g, FOREGROUND, 256, 56, this.scroll * 1.3f, this.height - FOOTER - 40);
         this.drawHeader(g, hero);
-        this.drawOverview(g, hero, here);
-        if (tooltip != null) {
-            g.setTooltipForNextFrame(this.font, this.lines(tooltip), mouseX, mouseY);
+        this.drawInfo(g, hero, hover > 0 ? hover : this.selected > 0 ? this.selected : hero.level(), mouseX, mouseY);
+        this.drawScrubber(g, hero, here);
+        if (io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.isVampire(player)) {
+            Component rest = Component.translatable("gui.kingdomsatwar.path.vampire");
+            HeroGui.centered(g, this.font, rest, this.width / 2.0f, this.ribbonY() - 9, 0xFFFF5A70, 0.75f);
         }
     }
 
-    private static HeroLevel.@org.jspecify.annotations.Nullable Title titleAt(int level) {
+    // ------------------------------------------------------------------------------------------------ Band der Ränge
+
+    private void drawRibbon(GuiGraphicsExtractor g, HeroLevel.Hero hero, float time) {
+        HeroLevel.Rank[] ranks = HeroLevel.Rank.values();
+        int y = this.ribbonY();
+        for (int i = 0; i < ranks.length; i++) {
+            HeroLevel.Rank rank = ranks[i];
+            int lastLevel = i + 1 < ranks.length ? ranks[i + 1].minLevel() - 1 : HeroLevel.MAX_LEVEL;
+            float x0 = worldX(rank.minLevel()) - this.scroll;
+            float x1 = worldX(lastLevel) - this.scroll + CARD_W;
+            if (x1 < 0 || x0 > this.width) {
+                continue;
+            }
+            boolean reached = hero.level() >= rank.minLevel();
+            int color = HeroGui.rankColor(rank);
+            int tint = reached ? ARGB.color(235, color & 0xFFFFFF) : ARGB.color(140, ARGB.srgbLerp(0.55f, color, 0xFF2A2440) & 0xFFFFFF);
+            int rx0 = Math.max(-4, Math.round(x0));
+            int rx1 = Math.min(this.width + 4, Math.round(x1));
+            if (rx1 - rx0 > 4) {
+                g.blitSprite(RenderPipelines.GUI_TEXTURED, RIBBON, rx0, y, rx1 - rx0, 12, tint);
+            }
+            // Abzeichen, Name und Stufen – am linken Rand haftend, solange der Rang zu sehen ist
+            Component name = Component.translatable(rank.translationKey());
+            String range = rank.minLevel() + "–" + lastLevel;
+            float labelW = 12 + this.font.width(name) * 0.75f + 4 + this.font.width(range) * 0.6f;
+            float lx = Mth.clamp(4.0f, x0 + 2, Math.max(x0 + 2, x1 - labelW - 4));
+            if (x1 - lx < labelW) {
+                continue;
+            }
+            g.pose().pushMatrix();
+            g.pose().translate(lx + 5, y + 6);
+            g.pose().scale(0.62f, 0.62f);
+            g.blitSprite(RenderPipelines.GUI_TEXTURED, HeroGui.badge(rank), -8, -8, HeroGui.BADGE, HeroGui.BADGE, reached ? 0xFFFFFFFF : 0xFF8A8499);
+            g.pose().popMatrix();
+            int text = reached ? 0xFF140F1C : 0xFFD8D0E4;
+            g.pose().pushMatrix();
+            g.pose().translate(lx + 12, y + 3.5f);
+            g.pose().scale(0.75f, 0.75f);
+            g.text(this.font, name, 0, 0, text, false);
+            g.pose().popMatrix();
+            g.pose().pushMatrix();
+            g.pose().translate(lx + 12 + this.font.width(name) * 0.75f + 4, y + 4.5f);
+            g.pose().scale(0.6f, 0.6f);
+            g.text(this.font, range, 0, 0, ARGB.color(190, text & 0xFFFFFF), false);
+            g.pose().popMatrix();
+        }
+        // die Titel hinter dem Unsterblichen: ihr Siegel auf dem Band
+        for (HeroLevel.Title title : HeroLevel.Title.values()) {
+            float x = worldX(title.minLevel()) - this.scroll + CARD_W / 2.0f;
+            if (x < -12 || x > this.width + 12) {
+                continue;
+            }
+            boolean got = hero.level() >= title.minLevel();
+            if (got) {
+                HeroGui.light(g, HeroGui.GLOW, x, y + 6, 26.0f, 0.0f, title.color(), 0.5f + 0.15f * Mth.sin(time * 2.0f + title.ordinal()));
+            }
+            g.blitSprite(RenderPipelines.GUI_TEXTURED, title.sprite(), Math.round(x - 8), y - 2, 16, 16, got ? 0xFFFFFFFF : 0xFF77708A);
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ Schiene
+
+    private void drawRail(GuiGraphicsExtractor g, float lit, int first, int last) {
+        int y = this.railY();
+        int x0 = Math.max(0, Math.round(worldX(1) - this.scroll));
+        int x1 = Math.min(this.width, Math.round(worldX(HeroLevel.MAX_LEVEL) - this.scroll + CARD_W));
+        if (x1 <= x0) {
+            return;
+        }
+        g.fill(x0, y - 1, x1, y + 3, 0xFF07060B);
+        g.fill(x0, y, x1, y + 2, 0xFF2A2440);
+        // golden bis zum Helden (das angebrochene Stück seiner Karte dazu)
+        float litX = worldX((float) Math.floor(lit)) - this.scroll + CARD_W * (lit - (float) Math.floor(lit)) + (lit >= HeroLevel.MAX_LEVEL ? CARD_W : 0);
+        int fx = Math.min(x1, Math.round(litX));
+        if (fx > x0) {
+            g.fillGradient(x0, y, fx, y + 2, 0xFFFFE7A0, 0xFFB5832C);
+            HeroGui.light(g, HeroGui.GLOW, fx, y + 1, 16.0f, 0.0f, HeroGui.GOLD, 0.8f);
+        }
+        for (int level = first; level <= last; level++) {
+            int cx = Math.round(worldX(level) - this.scroll + CARD_W / 2.0f);
+            boolean on = level <= lit;
+            g.fill(cx - 1, y - 2, cx + 1, y + 4, on ? 0xFFFFE7A0 : 0xFF4A4262);
+            g.fill(cx, y - 6, cx + 1, y - 2, on ? 0x80F2C14E : 0x403A3452);
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ Karten
+
+    private void drawCard(GuiGraphicsExtractor g, int level, HeroLevel.Hero hero, float lit, boolean hovered, float time) {
+        int h = this.cardH();
+        float cx = worldX(level) - this.scroll;
+        boolean done = level <= lit;
+        boolean current = level == hero.level() && !this.intro;
+        boolean picked = level == this.selected;
+        HeroLevel.Rank rank = rankAt(level);
+        HeroLevel.Title title = titleAt(level);
+        HeroAbility ability = HeroAbility.unlockedAt(level);
+        int talents = level > 1 ? HeroLevel.pointsFor(level) - HeroLevel.pointsFor(level - 1) : 0;
+        int crafts = level > 1 ? HeroLevel.craftPointsFor(level) - HeroLevel.craftPointsFor(level - 1) : 0;
+        int x = Math.round(cx);
+        int y = this.cardsY() - (current ? Math.round(3.0f * this.lift) : 0) - (hovered && !current ? 1 : 0);
+        // die Farbe des Rahmens: eigene Karte golden glühend, Rang und Titel in ihrer Farbe, erreichte golden, sonst grau
+        int accent = rank != null ? HeroGui.rankColor(rank) : title != null ? title.color() : ability != null ? ability.color() : 0;
+        int frame = current ? ARGB.srgbLerp(0.5f + 0.5f * Mth.sin(time * 4.0f), 0xFFFFE7A0, 0xFFF2C14E)
+                : accent != 0 ? (done ? accent : ARGB.srgbLerp(0.55f, accent, LOCKED_FRAME))
+                : done ? DONE_FRAME : LOCKED_FRAME;
+        if (current) {
+            HeroGui.light(g, HeroGui.GLOW, cx + CARD_W / 2.0f, y + h / 2.0f, 78.0f + 6.0f * Mth.sin(time * 4.0f), 0.0f, 0xFFFFE58A, 0.6f);
+        } else if (accent != 0 && done) {
+            HeroGui.light(g, HeroGui.GLOW, cx + CARD_W / 2.0f, y + h / 2.0f, 54.0f, 0.0f, accent, 0.35f);
+        }
+        int face = done || current ? 0xFFFFFFFF : 0xFF9A96A8;
+        g.blitSprite(RenderPipelines.GUI_TEXTURED, CARD_FACE, x, y, CARD_W, h, face);
+        g.blitSprite(RenderPipelines.GUI_TEXTURED, CARD_FRAME, x, y, CARD_W, h, frame);
+        if (hovered || picked) {
+            g.fill(x + 2, y + 2, x + CARD_W - 2, y + h - 2, picked ? 0x30FFE7A0 : 0x20FFFFFF);
+        }
+        // die Zahl (zehnte Stufen größer, mit einer goldenen Kerbe)
+        boolean milestone = level % 10 == 0;
+        String number = String.valueOf(level);
+        float ns = milestone ? 0.8f : number.length() >= 3 ? 0.62f : 0.7f;
+        int numberColor = current ? 0xFFFFFFFF : done ? (milestone ? 0xFFFFE7A0 : 0xFFE8D8B0) : 0xFF8F86A3;
+        g.pose().pushMatrix();
+        g.pose().translate(cx + CARD_W / 2.0f, y + 3.5f + (milestone ? 0.0f : 0.5f));
+        g.pose().scale(ns, ns);
+        g.text(this.font, number, -this.font.width(number) / 2, 0, numberColor, false);
+        g.pose().popMatrix();
+        if (milestone && accent == 0) {
+            g.fill(x + CARD_W / 2 - 3, y, x + CARD_W / 2 + 3, y + 1, done ? 0xFFF2C14E : 0xFF5A5468);
+        }
+        // die wichtigste Belohnung in der Mitte
+        float mx = cx + CARD_W / 2.0f;
+        float my = y + 13 + (h - 13 - 12) / 2.0f;
+        int tint = done || current ? 0xFFFFFFFF : 0xFF8A8499;
+        boolean talentShown = false;
+        boolean craftShown = false;
+        if (rank != null) {
+            icon(g, HeroGui.badge(rank), mx, my, HeroGui.BADGE, HeroGui.BADGE, 1.1f, tint);
+        } else if (title != null) {
+            icon(g, title.sprite(), mx, my, 24, 24, 0.7f, tint);
+        } else if (ability != null) {
+            icon(g, ability.icon(), mx, my, 24, 24, 0.7f, tint);
+        } else if (talents > 0) {
+            icon(g, TALENT, mx, my - 1, 12, 12, 1.0f, tint);
+            talentShown = true;
+        } else if (crafts > 0) {
+            icon(g, CRAFT, mx, my - 1, 12, 12, 1.0f, tint);
+            craftShown = true;
+        } else {
+            icon(g, MIGHT, mx, my, 9, 9, 1.0f, done || current ? 0xC0F2C14E : 0x705A5468);
+        }
+        // klein darunter: was die Stufe sonst noch gibt
+        int extras = (talents > 0 && !talentShown ? 1 : 0) + (crafts > 0 && !craftShown ? 1 : 0);
+        float ex = mx - (extras - 1) * 4.5f;
+        float ey = my + (rank != null || title != null || ability != null ? 9.5f : 8.5f);
+        if (talents > 0 && !talentShown) {
+            icon(g, TALENT, ex, ey, 12, 12, 0.55f, tint);
+            ex += 9.0f;
+        }
+        if (crafts > 0 && !craftShown) {
+            icon(g, CRAFT, ex, ey, 12, 12, 0.55f, tint);
+        }
+        if (talents > 1 && (talentShown || rank != null)) {
+            String plus = "+" + talents;
+            g.pose().pushMatrix();
+            g.pose().translate(x + CARD_W - 3, y + 14);
+            g.pose().scale(0.5f, 0.5f);
+            g.text(this.font, plus, -this.font.width(plus), 0, done ? HeroGui.GOOD : 0xFF8F86A3, true);
+            g.pose().popMatrix();
+        }
+        // unten: erreicht oder verschlossen
+        int by = y + h - 10;
+        if (current) {
+            g.fill(x + 3, by - 1, x + CARD_W - 3, by + 7, ARGB.color(220, 0xFFE7A0));
+            HeroGui.centered(g, this.font, Component.translatable("gui.kingdomsatwar.path.you"), mx, by + 0.5f, 0xFF140F1C, 0.6f);
+        } else if (done) {
+            g.blitSprite(RenderPipelines.GUI_TEXTURED, CHECK, Math.round(mx - 4), by, 8, 7);
+        } else {
+            g.blitSprite(RenderPipelines.GUI_TEXTURED, LOCK, Math.round(mx - 3.5f), by - 1, 7, 9, 0xFFB0A8C0);
+        }
+    }
+
+    private static void icon(GuiGraphicsExtractor g, Identifier sprite, float cx, float cy, int w, int h, float scale, int tint) {
+        g.pose().pushMatrix();
+        g.pose().translate(cx, cy);
+        g.pose().scale(scale, scale);
+        g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, -w / 2, -h / 2, w, h, tint);
+        g.pose().popMatrix();
+    }
+
+    /** Der Kopf des Helden im Goldrahmen mit einer Spitze nach unten. */
+    private void drawMarker(GuiGraphicsExtractor g, Player player, float x, float bottom) {
+        int fx = Math.round(x - 11);
+        int fy = Math.round(bottom - 24);
+        HeroGui.light(g, HeroGui.GLOW, x, fy + 10, 44.0f, 0.0f, 0xFFFFE58A, 0.55f);
+        g.blitSprite(RenderPipelines.GUI_TEXTURED, MARKER, fx, fy, 22, 24);
+        if (player instanceof AbstractClientPlayer client) {
+            PlayerFaceExtractor.extractRenderState(g, client.getSkin(), fx + 3, fy + 3, 16);
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ Kopf
+
+    private void drawHeader(GuiGraphicsExtractor g, HeroLevel.Hero hero) {
+        g.fillGradient(0, 0, this.width, HEADER + 4, 0xF20B0910, 0x000B0910);
+        g.fill(0, HEADER - 1, this.width, HEADER, 0x50B5832C);
+        HeroLevel.Rank rank = hero.rank();
+        // links: Rangabzeichen mit Stufe, „Heldenweg“, darunter Stufe und Rang
+        HeroGui.emblem(g, this.font, rank, hero.level(), 22, 19, 0.6f, 1.0f, 1.0f, true);
+        g.pose().pushMatrix();
+        g.pose().translate(42, 6);
+        g.pose().scale(1.4f, 1.4f);
+        Component title = Component.translatable("gui.kingdomsatwar.path.title");
+        g.text(this.font, title, 1, 1, 0xFF0B0910, false);
+        g.text(this.font, title, 0, 0, 0xFFFFE7A0, false);
+        g.pose().popMatrix();
+        Component level = Component.translatable("gui.kingdomsatwar.character.level", hero.level()).append(" · ")
+                .append(Component.translatable(rank.translationKey()).withColor(HeroGui.rankColor(rank) & 0xFFFFFF));
+        HeroGui.text(g, this.font, level, 42, 23, HeroGui.TEXT);
+        // rechts: bis zur nächsten Stufe, darunter der ganze Weg
+        int bw = Mth.clamp(this.width / 3, 96, 180);
+        int rx = this.width - 10 - bw;
+        int left = 42 + Math.max(this.font.width(level), Math.round(this.font.width(title) * 1.4f)) + 10;
+        if (rx < left) {
+            bw = Math.max(60, this.width - 10 - left);
+            rx = this.width - 10 - bw;
+        }
+        boolean max = hero.level() >= HeroLevel.MAX_LEVEL;
+        Component next = max ? Component.translatable("gui.kingdomsatwar.path.complete")
+                : Component.translatable("gui.kingdomsatwar.path.next_level", hero.level() + 1);
+        small(g, next, rx, 6, HeroGui.TEXT, 0.75f, false);
+        if (!max) {
+            Component missing = Component.translatable("gui.kingdomsatwar.path.missing_short",
+                    HeroGui.number(HeroLevel.total(hero.level() + 1) - hero.experience()));
+            small(g, missing, rx + bw, 6, HeroGui.MUTED, 0.75f, true);
+        }
+        HeroGui.bar(g, rx, 14, bw, 8, max ? 1.0f : HeroLevel.progress(hero.experience()), 1.0f, 0.0f, HeroGui.rankColor(rank));
+        float total = HeroLevel.total(HeroLevel.MAX_LEVEL);
+        int percent = Math.min(100, (int) Math.floor(hero.experience() * 100.0f / total));
+        Component way = Component.translatable("gui.kingdomsatwar.path.way", percent, HeroGui.number(hero.experience()), HeroGui.number((long) total));
+        small(g, way, rx + bw, 25, HeroGui.MUTED, 0.6f, true);
+    }
+
+    private void small(GuiGraphicsExtractor g, Component text, float x, float y, int color, float scale, boolean right) {
+        g.pose().pushMatrix();
+        g.pose().translate(x, y);
+        g.pose().scale(scale, scale);
+        g.text(this.font, text, right ? -this.font.width(text) : 0, 0, color, true);
+        g.pose().popMatrix();
+    }
+
+    // ------------------------------------------------------------------------------------------------ Einzelheiten
+
+    private void drawInfo(GuiGraphicsExtractor g, HeroLevel.Hero hero, int level, int mouseX, int mouseY) {
+        int y0 = this.infoY();
+        int y1 = this.infoBottom();
+        this.milestoneRows.clear();
+        if (y1 - y0 < 18) {
+            return;
+        }
+        int x0 = 8;
+        int x1 = this.width - 8;
+        // rechts die nächsten Meilensteine (nur wenn Platz ist)
+        boolean split = this.width >= 360 && y1 - y0 >= 44;
+        int mid = split ? x0 + Math.round((x1 - x0) * 0.5f) : x1;
+        this.drawLevelPanel(g, hero, level, x0, y0, split ? mid - 3 : x1, y1);
+        if (split) {
+            this.drawMilestones(g, hero, mid + 3, y0, x1, y1, mouseX, mouseY);
+        }
+    }
+
+    /** Links: die gewählte Stufe mit ihrem Rang, dem Stand und allem, was sie gibt. */
+    private void drawLevelPanel(GuiGraphicsExtractor g, HeroLevel.Hero hero, int level, int x0, int y0, int x1, int y1) {
+        g.blitSprite(RenderPipelines.GUI_TEXTURED, HeroGui.PANEL, x0, y0, x1 - x0, y1 - y0);
+        Font font = this.font;
+        boolean reached = hero.level() >= level;
+        boolean here = hero.level() == level;
+        HeroLevel.Rank rankHere = HeroLevel.Rank.of(level);
+        boolean roomy = y1 - y0 >= 50;
+        // oben: das Rangabzeichen mit der Stufe, daneben die Stufe groß, der Rang und der Stand
+        int lx = x0 + 9;
+        if (roomy) {
+            HeroGui.emblem(g, font, rankHere, level, x0 + 21, y0 + 19, 0.5f, reached ? 1.0f : 0.55f, 1.0f, reached);
+            lx = x0 + 38;
+        }
+        g.pose().pushMatrix();
+        g.pose().translate(lx, y0 + 7);
+        g.pose().scale(1.2f, 1.2f);
+        Component title = Component.translatable("gui.kingdomsatwar.character.level", level);
+        g.text(font, title, 1, 1, 0xFF0B0910, false);
+        g.text(font, title, 0, 0, here ? 0xFFFFFFFF : reached ? 0xFFFFE7A0 : HeroGui.TEXT, false);
+        g.pose().popMatrix();
+        Component status = here ? Component.translatable("gui.kingdomsatwar.path.status.here")
+                : reached ? Component.translatable("gui.kingdomsatwar.path.status.reached")
+                : Component.translatable("gui.kingdomsatwar.path.missing", HeroGui.number(HeroLevel.total(level) - hero.experience()));
+        Component line = Component.translatable(rankHere.translationKey()).withColor(HeroGui.rankColor(rankHere) & 0xFFFFFF)
+                .append(Component.literal("  ·  ").withColor(0x6E6880))
+                .append(status.copy().withColor((here ? 0xFFE7A0 : reached ? HeroGui.GOOD : HeroGui.MUTED) & 0xFFFFFF));
+        small(g, line, lx, y0 + 20, HeroGui.TEXT, 0.7f, false);
+        // darunter, was die Stufe gibt
+        int top = y0 + (roomy ? 36 : 30);
+        g.fill(x0 + 7, top - 4, x1 - 7, top - 3, 0x30EDE3C8);
+        List<Reward> rewards = rewards(level);
+        int lineH = 10;
+        // ganz unten, wenn Platz ist: was man bis zu dieser Stufe insgesamt bekommen hat
+        boolean total = y1 - 6 - top >= (rewards.size() + 2) * lineH;
+        if (total) {
+            Component sum = Component.translatable("gui.kingdomsatwar.path.so_far", HeroLevel.pointsFor(level), HeroLevel.craftPointsFor(level));
+            g.fill(x0 + 7, y1 - 19, x1 - 7, y1 - 18, 0x30EDE3C8);
+            small(g, sum, x0 + 9, y1 - 14, HeroGui.MUTED, 0.65f, false);
+        }
+        int rows = Math.max(1, (y1 - 6 - top - (total ? 14 : 0)) / lineH);
+        int cols = rewards.size() > rows ? 2 : 1;
+        int colW = (x1 - x0 - 16) / cols;
+        for (int i = 0; i < rewards.size(); i++) {
+            int c = i / rows;
+            int r = i % rows;
+            if (c >= cols) {
+                break;
+            }
+            Reward reward = rewards.get(i);
+            int rx = x0 + 9 + c * colW;
+            int ry = top + r * lineH;
+            if (reward.icon() != null) {
+                icon(g, reward.icon(), rx + 4, ry + 3.5f, reward.iconW(), reward.iconH(), reward.iconScale(), reached ? 0xFFFFFFFF : 0xFFB0A8C0);
+            }
+            List<FormattedCharSequence> text = font.split(reward.text(), Math.round((colW - 14) / 0.75f));
+            if (!text.isEmpty()) {
+                g.pose().pushMatrix();
+                g.pose().translate(rx + 11, ry + 1);
+                g.pose().scale(0.75f, 0.75f);
+                g.text(font, text.getFirst(), 0, 0, reward.color(), true);
+                g.pose().popMatrix();
+            }
+        }
+    }
+
+    /** Ein Meilenstein vor dem Helden: Rang, Titel oder Fähigkeit. */
+    private record Milestone(int level, Identifier icon, int iconW, int iconH, float iconScale, Component name, int color) {}
+
+    /** Die nächsten {@code count} Meilensteine hinter Stufe {@code from}. */
+    private static List<Milestone> milestones(int from, int count) {
+        List<Milestone> out = new ArrayList<>();
+        for (int level = from + 1; level <= HeroLevel.MAX_LEVEL && out.size() < count; level++) {
+            HeroLevel.Rank rank = rankAt(level);
+            HeroLevel.Title title = titleAt(level);
+            HeroAbility ability = HeroAbility.unlockedAt(level);
+            if (rank != null) {
+                out.add(new Milestone(level, HeroGui.badge(rank), HeroGui.BADGE, HeroGui.BADGE, 0.8f, Component.translatable(
+                        "gui.kingdomsatwar.path.reward.rank", Component.translatable(rank.translationKey())), HeroGui.rankColor(rank)));
+            }
+            if (title != null) {
+                out.add(new Milestone(level, title.sprite(), 24, 24, 0.5f, Component.translatable("gui.kingdomsatwar.path.reward.title_named",
+                        Component.translatable(title.translationKey())), title.color()));
+            }
+            if (ability != null) {
+                out.add(new Milestone(level, ability.icon(), 24, 24, 0.5f, Component.translatable("gui.kingdomsatwar.path.ability",
+                        Component.translatable(ability.translationKey())), ability.color()));
+            }
+        }
+        return out.size() > count ? out.subList(0, count) : out;
+    }
+
+    /** Rechts: die nächsten Meilensteine mit dem Weg dorthin (anklicken: dorthin). */
+    private void drawMilestones(GuiGraphicsExtractor g, HeroLevel.Hero hero, int x0, int y0, int x1, int y1, int mouseX, int mouseY) {
+        g.blitSprite(RenderPipelines.GUI_TEXTURED, HeroGui.PANEL, x0, y0, x1 - x0, y1 - y0);
+        Font font = this.font;
+        small(g, Component.translatable("gui.kingdomsatwar.path.milestones"), x0 + 9, y0 + 7, 0xFFFFE7A0, 0.8f, false);
+        int rowH = 19;
+        int top = y0 + 18;
+        int count = Math.max(1, (y1 - 6 - top) / rowH);
+        List<Milestone> list = milestones(hero.level(), count);
+        if (list.isEmpty()) {
+            small(g, Component.translatable("gui.kingdomsatwar.path.complete"), x0 + 9, top + 4, HeroGui.MUTED, 0.75f, false);
+            return;
+        }
+        long have = hero.experience();
+        long from = HeroLevel.total(hero.level());
+        for (int i = 0; i < list.size(); i++) {
+            Milestone m = list.get(i);
+            int rx0 = x0 + 6;
+            int rx1 = x1 - 6;
+            int ry0 = top + i * rowH;
+            int ry1 = ry0 + rowH - 2;
+            boolean hover = mouseX >= rx0 && mouseX < rx1 && mouseY >= ry0 && mouseY < ry1;
+            g.blitSprite(RenderPipelines.GUI_TEXTURED, HeroGui.CARD, rx0, ry0, rx1 - rx0, ry1 - ry0, hover ? 0xFFFFFFFF : 0xFFC8C0D8);
+            if (hover) {
+                g.fill(rx0 + 2, ry0 + 2, rx1 - 2, ry1 - 2, 0x18FFE7A0);
+            }
+            icon(g, m.icon(), rx0 + 10, ry0 + (ry1 - ry0) / 2.0f, m.iconW(), m.iconH(), m.iconScale(), 0xFFFFFFFF);
+            // rechts: die Stufe und wie viele Stufen noch
+            Component at = Component.translatable("gui.kingdomsatwar.path.at_level", m.level());
+            int steps = m.level() - hero.level();
+            Component left = steps == 1 ? Component.translatable("gui.kingdomsatwar.path.level_left")
+                    : Component.translatable("gui.kingdomsatwar.path.levels_left", steps);
+            float rw = Math.max(font.width(at) * 0.7f, font.width(left) * 0.6f);
+            small(g, at, rx1 - 5, ry0 + 3, HeroGui.TEXT, 0.7f, true);
+            small(g, left, rx1 - 5, ry0 + 10, HeroGui.MUTED, 0.6f, true);
+            // der Name (gekürzt, wenn er nicht passt)
+            int nameW = Math.round((rx1 - rx0 - 22 - rw - 8) / 0.75f);
+            List<FormattedCharSequence> name = font.split(m.name(), Math.max(20, nameW));
+            if (!name.isEmpty()) {
+                g.pose().pushMatrix();
+                g.pose().translate(rx0 + 19, ry0 + 4);
+                g.pose().scale(0.75f, 0.75f);
+                g.text(font, name.getFirst(), 0, 0, m.color(), true);
+                g.pose().popMatrix();
+            }
+            // der Weg dorthin: wie viel der Heldenerfahrung bis zu diesem Meilenstein schon gesammelt ist
+            long need = HeroLevel.total(m.level());
+            float k = need <= from ? 1.0f : Mth.clamp((float) (have - from) / (float) (need - from), 0.0f, 1.0f);
+            int bx0 = rx0 + 19;
+            int bx1 = Math.round(rx1 - 8 - rw);
+            if (bx1 - bx0 > 12) {
+                g.fill(bx0, ry0 + 11, bx1, ry0 + 13, 0xFF1A1628);
+                g.fill(bx0, ry0 + 11, bx0 + Math.max(1, Math.round((bx1 - bx0) * k)), ry0 + 13, ARGB.color(255, m.color() & 0xFFFFFF));
+            }
+            this.milestoneRows.add(new int[] {rx0, ry0, rx1, ry1, m.level()});
+        }
+    }
+
+    /** Eine Zeile der Einzelheiten: Symbol und Text. */
+    private record Reward(@Nullable Identifier icon, int iconW, int iconH, float iconScale, Component text, int color) {}
+
+    private static List<Reward> rewards(int level) {
+        List<Reward> out = new ArrayList<>();
+        HeroLevel.Rank rank = rankAt(level);
+        HeroLevel.Title title = titleAt(level);
+        HeroAbility ability = HeroAbility.unlockedAt(level);
+        if (rank != null) {
+            out.add(new Reward(HeroGui.badge(rank), HeroGui.BADGE, HeroGui.BADGE, 0.6f, Component.translatable("gui.kingdomsatwar.path.reward.rank",
+                    Component.translatable(rank.translationKey())), rank.color()));
+            if (rank == HeroLevel.Rank.LEGEND) {
+                out.add(new Reward(null, 0, 0, 0, Component.translatable("gui.kingdomsatwar.path.reward.pat"), 0xFFE0B8FF));
+            } else if (rank == HeroLevel.Rank.IMMORTAL) {
+                out.add(new Reward(null, 0, 0, 0, Component.translatable("gui.kingdomsatwar.path.reward.immortal"), 0xFFFFE9A6));
+            }
+        }
+        if (title != null) {
+            out.add(new Reward(title.sprite(), 24, 24, 0.33f, Component.translatable("gui.kingdomsatwar.path.reward.title_named",
+                    Component.translatable(title.translationKey())), title.color()));
+        }
+        if (ability != null) {
+            out.add(new Reward(ability.icon(), 24, 24, 0.33f, Component.translatable("gui.kingdomsatwar.path.ability",
+                    Component.translatable(ability.translationKey())), ability.color()));
+        }
+        if (level > 1) {
+            int talents = HeroLevel.pointsFor(level) - HeroLevel.pointsFor(level - 1);
+            if (talents > 0) {
+                out.add(new Reward(TALENT, 12, 12, 0.6f, talents == 1 ? Component.translatable("gui.kingdomsatwar.path.point")
+                        : Component.translatable("gui.kingdomsatwar.path.reward.points", talents), 0xFFFFE7A0));
+            }
+            int crafts = HeroLevel.craftPointsFor(level) - HeroLevel.craftPointsFor(level - 1);
+            if (crafts > 0) {
+                out.add(new Reward(CRAFT, 12, 12, 0.6f, Component.translatable("gui.kingdomsatwar.path.craft_point"), 0xFFB8E4FF));
+            }
+            Component might = HeroGui.might(level - 1, level);
+            if (!might.getString().isEmpty()) {
+                out.add(new Reward(MIGHT, 9, 9, 0.7f, Component.translatable("hero.kingdomsatwar.level_up.might", might), 0xFFE8D8B0));
+            }
+        } else {
+            out.add(new Reward(null, 0, 0, 0, Component.translatable("gui.kingdomsatwar.path.start"), HeroGui.TEXT));
+        }
+        out.add(new Reward(null, 0, 0, 0, Component.translatable("gui.kingdomsatwar.path.needs", HeroGui.number(HeroLevel.total(level))), HeroGui.MUTED));
+        return out;
+    }
+
+    // ------------------------------------------------------------------------------------------------ der ganze Weg im Kleinen
+
+    private void drawScrubber(GuiGraphicsExtractor g, HeroLevel.Hero hero, float here) {
+        int y = this.scrubberY();
+        int x0 = 8;
+        int x1 = this.width - 8;
+        float span = x1 - x0;
+        g.fill(x0 - 1, y - 1, x1 + 1, y + 3, 0xFF07060B);
+        HeroLevel.Rank[] ranks = HeroLevel.Rank.values();
+        for (int i = 0; i < ranks.length; i++) {
+            int from = ranks[i].minLevel();
+            int to = i + 1 < ranks.length ? ranks[i + 1].minLevel() : HeroLevel.MAX_LEVEL + 1;
+            int a = Math.round(x0 + span * (from - 1) / HeroLevel.MAX_LEVEL);
+            int b = Math.round(x0 + span * (to - 1) / HeroLevel.MAX_LEVEL);
+            boolean reached = hero.level() >= from;
+            int color = ranks[i].color();
+            g.fill(a, y, b, y + 2, reached ? ARGB.color(255, color & 0xFFFFFF) : ARGB.color(255, ARGB.srgbLerp(0.7f, color, 0xFF1A1628) & 0xFFFFFF));
+        }
+        // das sichtbare Stück
+        float from = 1.0f + (this.scroll - MARGIN) / PITCH;
+        float to = 1.0f + (this.scroll + this.width - MARGIN) / PITCH;
+        int vx0 = Math.round(x0 + span * Mth.clamp((from - 1.0f) / HeroLevel.MAX_LEVEL, 0.0f, 1.0f));
+        int vx1 = Math.round(x0 + span * Mth.clamp((to - 1.0f) / HeroLevel.MAX_LEVEL, 0.0f, 1.0f));
+        g.fill(vx0, y - 2, vx1, y - 1, 0xC0EDE3C8);
+        g.fill(vx0, y + 3, vx1, y + 4, 0xC0EDE3C8);
+        g.fill(vx0, y - 2, vx0 + 1, y + 4, 0xC0EDE3C8);
+        g.fill(vx1 - 1, y - 2, vx1, y + 4, 0xC0EDE3C8);
+        int hx = Math.round(x0 + span * (here - 1.0f) / HeroLevel.MAX_LEVEL);
+        HeroGui.light(g, HeroGui.GLOW, hx, y + 1, 14.0f, 0.0f, 0xFFFFE58A, 0.9f);
+        g.fill(hx - 1, y - 2, hx + 1, y + 4, 0xFFFFFFFF);
+    }
+
+    // ------------------------------------------------------------------------------------------------ Hilfen
+
+    private static HeroLevel.@Nullable Title titleAt(int level) {
         for (HeroLevel.Title title : HeroLevel.Title.values()) {
             if (title.minLevel() == level) {
                 return title;
@@ -441,55 +887,7 @@ public class HeroPathScreen extends Screen implements UiTheme.HeroStyle {
         return null;
     }
 
-    /**
-     * Ein Titelstein (seit 1.11, hinter dem Unsterblichen alle fünfzig Stufen): das Siegel des Titels in einem Lichtkranz,
-     * darunter das Band mit dem Namen, darüber „Titel“.
-     */
-    private void drawTitleNode(GuiGraphicsExtractor g, HeroLevel.Title title, float x, float y, boolean done, boolean here, float time) {
-        int tint = done ? 0xFFFFFFFF : 0xFF77708A;
-        if (done) {
-            HeroGui.light(g, HeroGui.RAYS, x, y, 64.0f, time * 0.25f, title.color(), 0.35f);
-        }
-        HeroGui.light(g, HeroGui.GLOW, x, y, 46.0f, 0.0f, title.color(), done ? 0.6f : 0.2f);
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, title.sprite(), Math.round(x - 16), Math.round(y - 16), 32, 32, tint);
-        Component name = Component.translatable(title.translationKey());
-        int w = this.font.width(name) + 22;
-        int by = Math.round(y + 20);
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, BANNER, Math.round(x - w / 2.0f), by, w, 14, done ? 0xFFFFFFFF : 0xFF8A8499);
-        g.text(this.font, name, Math.round(x - this.font.width(name) / 2.0f) + 1, by + 4, 0xFF0B0910, false);
-        g.text(this.font, name, Math.round(x - this.font.width(name) / 2.0f), by + 3, done ? title.color() : 0xFFB8B0C8, false);
-        float bob = Mth.sin(time * 2.0f + title.ordinal()) * 1.5f + (here ? 76.0f : 0.0f);
-        HeroGui.centered(g, this.font, Component.translatable("gui.kingdomsatwar.path.reward.title"), x, y - 36 + bob, done ? title.color() : 0xFFB8B0C8,
-                1.0f);
-    }
-
-    private List<Component> titleTooltip(HeroLevel.Title title, HeroLevel.Hero hero) {
-        List<Component> lines = new ArrayList<>();
-        boolean got = hero.level() >= title.minLevel();
-        lines.add(Component.translatable(title.translationKey()).withColor(title.color() & 0xFFFFFF).withStyle(ChatFormatting.BOLD));
-        lines.add(Component.translatable("gui.kingdomsatwar.path.title_from", title.minLevel(), HeroGui.number(HeroLevel.total(title.minLevel())))
-                .withStyle(ChatFormatting.GRAY));
-        lines.add(Component.translatable("gui.kingdomsatwar.path.title_hint").withStyle(ChatFormatting.DARK_AQUA));
-        lines.add(got ? Component.translatable("gui.kingdomsatwar.character.rank.reached").withStyle(ChatFormatting.GOLD)
-                : Component.translatable("gui.kingdomsatwar.path.missing", HeroGui.number(HeroLevel.total(title.minLevel()) - hero.experience()))
-                        .withStyle(ChatFormatting.DARK_GRAY));
-        return lines;
-    }
-
-    private List<Component> abilityTooltip(io.github.sirschrolli.kingdomsatwar.hero.HeroAbility ability, HeroLevel.Hero hero) {
-        List<Component> lines = new ArrayList<>();
-        boolean got = ability.unlocked(hero.level());
-        lines.add(Component.translatable("gui.kingdomsatwar.path.ability", Component.translatable(ability.translationKey())
-                .withColor(ability.color() & 0xFFFFFF)).withStyle(ChatFormatting.BOLD));
-        lines.add(Component.translatable(ability.translationKey() + ".desc").withStyle(ChatFormatting.GRAY));
-        lines.add(Component.translatable("gui.kingdomsatwar.character.ability.cooldown", ability.cooldownSeconds()).withStyle(ChatFormatting.DARK_AQUA));
-        lines.add(got ? Component.translatable("gui.kingdomsatwar.character.rank.reached").withStyle(ChatFormatting.GOLD)
-                : Component.translatable("gui.kingdomsatwar.path.missing", HeroGui.number(HeroLevel.total(ability.level()) - hero.experience()))
-                        .withStyle(ChatFormatting.DARK_GRAY));
-        return lines;
-    }
-
-    private static HeroLevel.Rank rankAt(int level) {
+    private static HeroLevel.@Nullable Rank rankAt(int level) {
         for (HeroLevel.Rank rank : HeroLevel.Rank.values()) {
             if (rank.minLevel() == level) {
                 return rank;
@@ -498,206 +896,7 @@ public class HeroPathScreen extends Screen implements UiTheme.HeroStyle {
         return null;
     }
 
-    /**
-     * Ein Rangstein: das Abzeichen (erreicht mit Strahlen, sonst grau), darunter das Band, darüber die Belohnung – steht der
-     * Held selbst auf dem Stein (sein Kopf schwebt darüber), unter dem Band.
-     */
-    private void drawRankNode(GuiGraphicsExtractor g, HeroLevel.Rank rank, float x, float y, boolean done, boolean here, float time) {
-        int tint = done ? 0xFFFFFFFF : 0xFF77708A;
-        HeroGui.emblem(g, this.font, rank, rank.minLevel(), x, y, 0.8f, 1.0f, 1.0f, done, tint);
-        Component name = Component.translatable(rank.translationKey());
-        int w = this.font.width(name) + 22;
-        int by = Math.round(y + 20);
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, BANNER, Math.round(x - w / 2.0f), by, w, 14, done ? 0xFFFFFFFF : 0xFF8A8499);
-        g.text(this.font, name, Math.round(x - this.font.width(name) / 2.0f) + 1, by + 4, 0xFF0B0910, false);
-        g.text(this.font, name, Math.round(x - this.font.width(name) / 2.0f), by + 3, done ? HeroGui.rankColor(rank) : 0xFFB8B0C8, false);
-        // die Belohnung über dem Abzeichen
-        Component reward = rank == HeroLevel.Rank.LEGEND ? Component.translatable("gui.kingdomsatwar.path.reward.pat")
-                : rank == HeroLevel.Rank.IMMORTAL ? Component.translatable("gui.kingdomsatwar.path.reward.immortal")
-                : rank.ordinal() > 0 ? Component.translatable("gui.kingdomsatwar.path.reward.points", HeroLevel.RANK_BONUS) : null;
-        if (reward != null) {
-            float bob = Mth.sin(time * 2.0f + rank.ordinal()) * 1.5f + (here ? 76.0f : 0.0f);
-            int color = rank == HeroLevel.Rank.LEGEND ? 0xFFE0B8FF : rank == HeroLevel.Rank.IMMORTAL ? 0xFFFFE9A6 : done ? HeroGui.GOOD : 0xFFB8B0C8;
-            if (rank == HeroLevel.Rank.LEGEND) {
-                HeroGui.light(g, HeroGui.GLOW, x, y - 32 + bob, 70.0f, 0.0f, 0xFFB070FF, 0.4f + 0.2f * Mth.sin(time * 3.0f));
-            }
-            if (rank == HeroLevel.Rank.IMMORTAL) {
-                HeroGui.light(g, HeroGui.GLOW, x, y - 32 + bob, 90.0f, 0.0f, 0xFFFFE27A, 0.45f + 0.2f * Mth.sin(time * 3.0f));
-                HeroGui.light(g, HeroGui.RAYS, x, y - 32 + bob, 80.0f, time * 0.3f, 0xFFFFF4E0, 0.25f);
-            }
-            HeroGui.centered(g, this.font, reward, x, y - 36 + bob, color, 1.0f);
-        }
-    }
-
-    /** Der Kopf des Helden in einem Goldrahmen mit einer kleinen Spitze nach unten. */
-    private void drawMarker(GuiGraphicsExtractor g, Player player, float x, float y) {
-        int fx = Math.round(x - 9);
-        int fy = Math.round(y - 9);
-        HeroGui.light(g, HeroGui.GLOW, x, y, 46.0f, 0.0f, 0xFFFFE58A, 0.5f);
-        g.fill(fx - 1, fy - 1, fx + 19, fy + 19, 0xFF0B0910);
-        g.fill(fx, fy, fx + 18, fy + 18, 0xFFE2B24A);
-        g.fill(fx, fy, fx + 18, fy + 1, 0xFFFFE7A0);
-        g.fill(fx, fy, fx + 1, fy + 18, 0xFFFFE7A0);
-        if (player instanceof AbstractClientPlayer client) {
-            PlayerFaceExtractor.extractRenderState(g, client.getSkin(), fx + 1, fy + 1, 16);
-        }
-        for (int i = 0; i < 4; i++) {
-            g.fill(Math.round(x) - 3 + i, fy + 19 + i, Math.round(x) + 3 - i, fy + 20 + i, i == 0 ? 0xFFE2B24A : 0xFFB5832C);
-        }
-    }
-
-    /** Oben: Titel, Stufe und Rang, die Leiste bis zur nächsten Stufe und wie weit es noch bis zur Legende ist. */
-    private void drawHeader(GuiGraphicsExtractor g, HeroLevel.Hero hero) {
-        g.fillGradient(0, 0, this.width, HEADER + 10, 0xF00B0910, 0x000B0910);
-        g.fill(0, HEADER - 1, this.width, HEADER, 0x60B5832C);
-        g.pose().pushMatrix();
-        g.pose().translate(14, 10);
-        g.pose().scale(1.6f, 1.6f);
-        Component title = Component.translatable("gui.kingdomsatwar.path.title");
-        g.text(this.font, title, 1, 1, 0xFF0B0910, false);
-        g.text(this.font, title, 0, 0, 0xFFFFE7A0, false);
-        g.pose().popMatrix();
-        // rechts: Abzeichen, Stufe, Rang, Leiste (auf schmalen Bildschirmen etwas schmaler)
-        HeroLevel.Rank rank = hero.rank();
-        int bw = Mth.clamp(this.width / 2 - 50, 110, 170);
-        int rx = this.width - 14 - bw;
-        float total = HeroLevel.total(HeroLevel.MAX_LEVEL);
-        int percent = Math.min(100, Math.round(hero.experience() * 100.0f / total));
-        // links unter dem Titel: wie weit der ganze Weg gegangen ist – passt die Zeile nicht bis vor das Abzeichen, kleiner und
-        // notfalls auf zwei Zeilen
-        Component progress = Component.translatable("gui.kingdomsatwar.path.total", percent, HeroGui.number(hero.experience()),
-                HeroGui.number((long) total));
-        int room = rx - 40 - 14;
-        if (this.font.width(progress) <= room) {
-            HeroGui.text(g, this.font, progress, 14, 30, HeroGui.MUTED);
-        } else {
-            List<FormattedCharSequence> lines = this.font.split(progress, Math.round(room / 0.75f));
-            g.pose().pushMatrix();
-            g.pose().translate(14, lines.size() > 1 ? 27 : 31);
-            g.pose().scale(0.75f, 0.75f);
-            for (int i = 0; i < Math.min(2, lines.size()); i++) {
-                g.text(this.font, lines.get(i), 0, i * 9, HeroGui.MUTED, true);
-            }
-            g.pose().popMatrix();
-        }
-        HeroGui.emblem(g, this.font, rank, hero.level(), rx - 20, 22, 0.62f, 1.0f, 1.0f, true);
-        Component level = Component.translatable("gui.kingdomsatwar.character.level", hero.level()).append(" · ")
-                .append(Component.translatable(rank.translationKey()).withColor(HeroGui.rankColor(rank) & 0xFFFFFF));
-        float fit = Math.min(1.0f, bw / (float) this.font.width(level));
-        if (fit < 1.0f) {
-            g.pose().pushMatrix();
-            g.pose().translate(rx, 8 + 4.0f * (1.0f - fit));
-            g.pose().scale(fit, fit);
-            HeroGui.text(g, this.font, level, 0, 0, 0xFFFFE7A0);
-            g.pose().popMatrix();
-        } else {
-            HeroGui.text(g, this.font, level, rx, 8, 0xFFFFE7A0);
-        }
-        HeroGui.bar(g, rx, 20, bw, 8, HeroLevel.progress(hero.experience()), 1.0f, 0.0f, HeroGui.rankColor(rank));
-        boolean max = hero.level() >= HeroLevel.MAX_LEVEL;
-        Component numbers = max ? Component.translatable("gui.kingdomsatwar.character.experience.max", HeroGui.number(hero.experience()))
-                : Component.translatable("gui.kingdomsatwar.character.next", HeroGui.number(HeroLevel.total(hero.level() + 1) - hero.experience()),
-                        hero.level() + 1);
-        g.pose().pushMatrix();
-        g.pose().translate(rx + bw, 31);
-        g.pose().scale(0.75f, 0.75f);
-        g.text(this.font, numbers, -this.font.width(numbers), 0, HeroGui.MUTED, false);
-        g.pose().popMatrix();
-    }
-
-    /** Unten: der ganze Weg im Kleinen – Ränge, der Held, und welches Stück gerade zu sehen ist. */
-    private void drawOverview(GuiGraphicsExtractor g, HeroLevel.Hero hero, float here) {
-        g.fillGradient(0, this.height - FOOTER - 8, this.width, this.height, 0x000B0910, 0xF00B0910);
-        int x0 = 150;
-        int x1 = this.width - 110;
-        int y = this.height - FOOTER + 6;
-        if (x1 - x0 < 60) {
-            return;
-        }
-        float span = x1 - x0;
-        g.fill(x0, y, x1, y + 2, 0xFF2E2840);
-        int heroX = Math.round(x0 + span * (here - 1.0f) / (HeroLevel.MAX_LEVEL - 1));
-        g.fillGradient(x0, y, heroX, y + 2, 0xFFFFE7A0, 0xFFB5832C);
-        // sichtbares Stück
-        float from = 1.0f + (this.scroll - MARGIN) / STEP;
-        float to = 1.0f + (this.scroll + this.width - MARGIN) / STEP;
-        int vx0 = Math.round(x0 + span * Mth.clamp((from - 1.0f) / (HeroLevel.MAX_LEVEL - 1), 0.0f, 1.0f));
-        int vx1 = Math.round(x0 + span * Mth.clamp((to - 1.0f) / (HeroLevel.MAX_LEVEL - 1), 0.0f, 1.0f));
-        g.fill(vx0, y - 4, vx1, y - 3, 0x80EDE3C8);
-        g.fill(vx0, y + 5, vx1, y + 6, 0x80EDE3C8);
-        for (HeroLevel.Rank rank : HeroLevel.Rank.values()) {
-            int rx = Math.round(x0 + span * (rank.minLevel() - 1.0f) / (HeroLevel.MAX_LEVEL - 1));
-            g.pose().pushMatrix();
-            g.pose().translate(rx, y + 1);
-            g.pose().scale(0.6f, 0.6f);
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, HeroGui.badge(rank), -8, -8, HeroGui.BADGE, HeroGui.BADGE,
-                    hero.level() >= rank.minLevel() ? 0xFFFFFFFF : 0xFF6E6880);
-            g.pose().popMatrix();
-        }
-        HeroGui.light(g, HeroGui.GLOW, heroX, y + 1, 16.0f, 0.0f, 0xFFFFE58A, 0.9f);
-        g.fill(heroX - 1, y - 2, heroX + 2, y + 4, 0xFFFFFFFF);
-        // der Hinweis bleibt zwischen den Knöpfen (auf schmalen Bildschirmen auf zwei Zeilen)
-        List<FormattedCharSequence> hint = this.font.split(Component.translatable("gui.kingdomsatwar.path.hint"), Math.round((x1 - x0) / 0.75f));
-        g.pose().pushMatrix();
-        g.pose().translate((x0 + x1) / 2.0f, y + 9);
-        g.pose().scale(0.75f, 0.75f);
-        for (int i = 0; i < Math.min(2, hint.size()); i++) {
-            g.text(this.font, hint.get(i), -this.font.width(hint.get(i)) / 2, i * 9, HeroGui.MUTED, false);
-        }
-        g.pose().popMatrix();
-    }
-
-    private List<Component> levelTooltip(int level, HeroLevel.Hero hero) {
-        List<Component> lines = new ArrayList<>();
-        lines.add(Component.translatable("gui.kingdomsatwar.character.level", level).withStyle(ChatFormatting.GOLD));
-        lines.add(Component.translatable("gui.kingdomsatwar.path.needs", HeroGui.number(HeroLevel.total(level))).withStyle(ChatFormatting.GRAY));
-        if (hero.level() >= level) {
-            lines.add(Component.translatable("gui.kingdomsatwar.character.rank.reached").withStyle(ChatFormatting.GREEN));
-        } else {
-            lines.add(Component.translatable("gui.kingdomsatwar.path.missing", HeroGui.number(HeroLevel.total(level) - hero.experience()))
-                    .withStyle(ChatFormatting.DARK_GRAY));
-        }
-        if (HeroLevel.pointsFor(level) > HeroLevel.pointsFor(level - 1)) {
-            lines.add(Component.translatable("gui.kingdomsatwar.path.point").withStyle(ChatFormatting.YELLOW));
-        }
-        if (HeroLevel.craftPointsFor(level) > HeroLevel.craftPointsFor(level - 1)) {
-            lines.add(Component.translatable("gui.kingdomsatwar.path.craft_point").withStyle(ChatFormatting.AQUA));
-        }
-        Component might = HeroGui.might(level - 1, level);
-        if (level > 1 && !might.getString().isEmpty()) {
-            lines.add(Component.translatable("hero.kingdomsatwar.level_up.might", might).withStyle(ChatFormatting.GOLD));
-        }
-        return lines;
-    }
-
-    private List<Component> rankTooltip(HeroLevel.Rank rank, HeroLevel.Hero hero) {
-        List<Component> lines = new ArrayList<>();
-        boolean got = hero.level() >= rank.minLevel();
-        lines.add(Component.translatable(rank.translationKey()).withColor(rank.color() & 0xFFFFFF).withStyle(ChatFormatting.BOLD));
-        lines.add(Component.translatable("gui.kingdomsatwar.character.rank.from", rank.minLevel(), HeroGui.number(HeroLevel.total(rank.minLevel())))
-                .withStyle(ChatFormatting.GRAY));
-        if (rank.ordinal() > 0) {
-            lines.add(Component.translatable("gui.kingdomsatwar.character.rank.bonus", HeroLevel.RANK_BONUS).withStyle(ChatFormatting.GREEN));
-        }
-        if (rank == HeroLevel.Rank.LEGEND) {
-            lines.add(Component.translatable("gui.kingdomsatwar.character.rank.reward", Component.keybind("key.kingdomsatwar.pat"))
-                    .withStyle(ChatFormatting.LIGHT_PURPLE));
-        }
-        if (rank == HeroLevel.Rank.IMMORTAL) {
-            lines.add(Component.translatable("gui.kingdomsatwar.character.rank.reward.immortal", HeroLevel.IMMORTAL_MINUTES)
-                    .withStyle(ChatFormatting.GOLD));
-        }
-        lines.add(got ? Component.translatable("gui.kingdomsatwar.character.rank.reached").withStyle(ChatFormatting.GOLD)
-                : Component.translatable("gui.kingdomsatwar.path.missing", HeroGui.number(HeroLevel.total(rank.minLevel()) - hero.experience()))
-                        .withStyle(ChatFormatting.DARK_GRAY));
-        return lines;
-    }
-
-    private List<FormattedCharSequence> lines(List<Component> components) {
-        return components.stream().flatMap(c -> this.font.split(c, 240).stream()).toList();
-    }
-
-    /** Eine feste Zufallszahl (0 bis 1) je Nummer – Sterne und Funken sehen jedes Mal gleich aus. */
+    /** Eine feste Zufallszahl (0 bis 1) je Nummer – Funken sehen jedes Mal gleich aus. */
     private static float hash(int i) {
         int x = i * 0x27d4eb2d + 0x165667b1;
         x ^= x >>> 15;

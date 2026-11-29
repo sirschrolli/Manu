@@ -480,7 +480,7 @@ final class Kit {
         mob.setYBodyRot(yaw);
         mob.finalizeSpawn(b.level, b.level.getCurrentDifficultyAt(pos), EntitySpawnReason.STRUCTURE, null);
         mob.setPersistenceRequired();
-        b.level.addFreshEntityWithPassengers(mob);
+        b.spawn(mob);
         return mob;
     }
 

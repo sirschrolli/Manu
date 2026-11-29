@@ -105,7 +105,7 @@ final class DeepLair {
         if (mob instanceof MiniBoss boss) {
             boss.miniBoss().setHome(dy > 0.01 ? pos.above() : pos);
         }
-        b.level.addFreshEntityWithPassengers(mob);
+        b.spawn(mob);
     }
 
     /**

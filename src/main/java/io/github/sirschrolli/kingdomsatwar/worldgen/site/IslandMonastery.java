@@ -328,7 +328,9 @@ final class IslandMonastery {
             int x0 = -15, x1 = -11, z0 = -12, z1 = -8;
             this.house(x0, z0, x1, z1, 15, this.polished());
             this.b.door(x0, 0, -10, this.shadow.door(), Direction.EAST);
-            this.b.door(x1, 0, -10, this.shadow.door(), Direction.EAST);
+            // zur Kirche hin nur ein Durchgang: Gleich dahinter liegt die Kirchentür (zwei Türen hintereinander sperrten sich)
+            this.b.set(x1, 0, -10, Kit.s(Blocks.AIR));
+            this.b.set(x1, 1, -10, Kit.s(Blocks.AIR));
             this.b.ladder(-12, 0, 13, z0 + 1, Direction.SOUTH);
             // Zwischenböden aus Brettern (mit Loch für die Leiter)
             for (int y : new int[] {5, 10}) {
@@ -396,13 +398,15 @@ final class IslandMonastery {
             for (int z = -4; z <= 1; z++) {
                 Kit.table(this.b, -8, 0, z, this.shadow);
                 Kit.chair(this.b, -9, 0, z, this.shadow, Direction.EAST);
-                Kit.chair(this.b, -7, 0, z, this.shadow, Direction.WEST);
+                if (z != 0) {
+                    Kit.chair(this.b, -7, 0, z, this.shadow, Direction.WEST);     // vor der Tür bleibt frei
+                }
             }
             // die Küche am Südende: Räucherofen, Herd, ein Kessel, der Kamin hinaus
             Kit.facing(this.b, -9, 0, 4, Blocks.SMOKER, Direction.NORTH);
             Kit.facing(this.b, -8, 0, 4, Blocks.FURNACE, Direction.NORTH);
             this.b.set(-7, 0, 4, Kit.s(Blocks.CAULDRON));
-            Kit.barrel(this.b, -9, 0, 3, Direction.UP);
+            Kit.barrel(this.b, -7, 0, 3, Direction.UP);     // neben dem Kessel (vor Räucherofen und Herd bleibt frei)
             for (int y = 0; y <= 10; y++) {
                 this.b.set(-11, y, 4, this.bricks(-11, y, 4));
             }

@@ -1011,6 +1011,11 @@ public class ModLanguageProvider extends LanguageProvider {
                 "Thorn Queen", "Dornenkönigin", "Dornenkönigin");
         text("miniboss.kingdomsatwar.awake", "%s awakens!", "%s erwacht!");
         text("miniboss.kingdomsatwar.enraged", "%s flies into a rage!", "%s gerät in Rage!");
+        // die eigenen Leisten der Mini-Bosse (2.0): der Schlüssel wählt Rahmen und Bildnis, gezeigt wird der Name des Wesens
+        for (String style : new String[] {"brood_mother", "crypt_king", "rune_warden", "troll_father", "gorrak", "chorus_warden", "shadow_archivist",
+                "void_keeper", "chain_lord", "ghost_captain", "thorn_queen"}) {
+            text("boss.kingdomsatwar." + style + ".named", "%s", "%s");
+        }
         // der Steinhüter und der alte Mondsteinbruch (0.96)
         creature(ModEntities.STONE_KEEPER, io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.STONE_KEEPER_SPAWN_EGG,
                 "Stone Keeper", "Steinhüter", "Steinhüter");

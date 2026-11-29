@@ -231,6 +231,30 @@ public final class BossBarRenderer {
         // seines Schlunds; Ruf der Welten, Zorn, Ruf der Welten
         STYLES.put("world_eater", style("world_eater", 0xFF8A3A, new float[] {0.66f, 0.5f, 0.33f},
                 new Motes(Drift.EMBER, 5.0f, 0xFFE0A0, 0xFF7418, 0xA01C08), new Motes(Drift.SHARD, 1.5f, 0xF0E6FF, 0xA47CF0)));
+        // die Mini-Bosse (seit 2.0): je eine eigene Leiste, Rage bei 40 % (dort zerspringt der Edelstein)
+        float[] rage = {io.github.sirschrolli.kingdomsatwar.entity.miniboss.MiniBossCore.ENRAGE_AT};
+        STYLES.put("brood_mother", style("brood_mother", 0x9CF04A, rage, new Motes(Drift.DRIP, 2.0f, 0x9CF04A, 0x3E8A1A),
+                new Motes(Drift.GLITTER, 1.0f, 0xDEDAE6, 0xEAFFC8)));
+        STYLES.put("crypt_king", style("crypt_king", 0x8AD8FF, rage, new Motes(Drift.SNOW, 3.0f, 0xEFFBFF, 0x8AD8FF),
+                new Motes(Drift.SMOKE, 1.0f, 0xCFC8C0, 0x5A5664)));
+        STYLES.put("rune_warden", style("rune_warden", 0x48F0E0, rage, new Motes(Drift.GLITTER, 3.0f, 0xE0FFFA, 0x48F0E0),
+                new Motes(Drift.DUST, 1.5f, 0xA8B0B6, 0x4A5056)));
+        STYLES.put("troll_father", style("troll_father", 0x9AC850, rage, new Motes(Drift.DUST, 3.0f, 0xA08060, 0x4E3A24),
+                new Motes(Drift.LEAF, 1.2f, 0x9AC850, 0x4A7420)));
+        STYLES.put("gorrak", style("gorrak", 0xFFB020, rage, new Motes(Drift.EMBER, 4.0f, 0xFFF0B0, 0xFFB020, 0xC8580A),
+                new Motes(Drift.GLITTER, 1.2f, 0xF4C84A, 0xFFF0B0)));
+        STYLES.put("chorus_warden", style("chorus_warden", 0xD68AF0, rage, new Motes(Drift.GLITTER, 3.0f, 0xFBEAFF, 0xD68AF0),
+                new Motes(Drift.LEAF, 1.0f, 0xB896C0, 0x7A3A9A)));
+        STYLES.put("shadow_archivist", style("shadow_archivist", 0xA87AFF, rage, new Motes(Drift.SMOKE, 3.0f, 0xA87AFF, 0x4E2E9A, 0xF0E6FF),
+                new Motes(Drift.TWINKLE, 1.0f, 0xF0E6FF)));
+        STYLES.put("void_keeper", style("void_keeper", 0xC86AFF, rage, new Motes(Drift.TWINKLE, 3.0f, 0xF8EAFF, 0xC86AFF),
+                new Motes(Drift.SHARD, 1.2f, 0xA8A0C4, 0x6A1EA0)));
+        STYLES.put("chain_lord", style("chain_lord", 0xFF6A3A, rage, new Motes(Drift.EMBER, 3.0f, 0xFFE0C8, 0xFF6A3A, 0x9A2A10),
+                new Motes(Drift.DUST, 1.2f, 0xBAB2C0, 0x6E6670)));
+        STYLES.put("ghost_captain", style("ghost_captain", 0x5AF0C0, rage, new Motes(Drift.BUBBLE, 3.0f, 0xE8FFF6, 0x5AF0C0),
+                new Motes(Drift.SMOKE, 1.0f, 0x9AB8A8, 0x3A5048)));
+        STYLES.put("thorn_queen", style("thorn_queen", 0xFF4A6A, rage, new Motes(Drift.LEAF, 3.0f, 0xE01838, 0xFF8AA0, 0x3E2E30),
+                new Motes(Drift.GLITTER, 1.0f, 0xFFE0E8, 0xFF4A6A)));
     }
 
     private static Style style(String key, int color, float[] phases, Motes... motes) {

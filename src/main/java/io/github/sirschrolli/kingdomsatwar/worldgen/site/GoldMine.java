@@ -162,7 +162,11 @@ final class GoldMine {
                 int here = this.floorOf(0, z);
                 int next = this.floorOf(0, z - 1);
                 if (next > here) {
+                    BlockState wall = this.b.get(0, here, z).isSolidRender() ? this.b.get(0, here, z) : Blocks.BLACKSTONE.defaultBlockState();
                     for (int y = here + 1; y <= next; y++) {
+                        if (!this.b.get(0, y, z - 1).isSolidRender()) {
+                            this.b.set(0, y, z - 1, wall);          // die Leiter braucht eine feste Wand dahinter
+                        }
                         this.b.set(0, y, z, Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING, Direction.SOUTH));
                     }
                 }

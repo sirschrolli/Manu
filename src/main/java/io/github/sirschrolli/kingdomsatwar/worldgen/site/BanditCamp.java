@@ -254,7 +254,7 @@ final class BanditCamp {
                                     (seed & 1) == 0), null, "", null, null, seed);
                     captive.setPersistenceRequired();
                     captive.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.0f, 0.0f);
-                    this.b.level.addFreshEntity(captive);
+                    this.b.spawn(captive);
                 }
             }
         }

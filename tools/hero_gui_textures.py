@@ -991,20 +991,10 @@ def main() -> None:
     save(light(64, ring), sprites / "ring.png")
     save(sparkle(), sprites / "sparkle.png")
     path = sprites / "path"
-    save(mountains_far(), path / "ridge.png")
     # Platzhalter: Das höchste Bild im Bilderatlas der Oberfläche fehlt im Spiel (es bleibt das Ersatzbild) – dieses leere
-    # Bild ist höher als alle anderen und nimmt diesen Platz ein, damit die Berge erscheinen
+    # Bild ist höher als alle anderen und nimmt diesen Platz ein. (Die Landschaft des alten Heldenwegs ist seit 2.0 durch
+    # die Karten aus tools/hero_trail_textures.py ersetzt.)
     save(Image.new("RGBA", (8, 160), CLEAR), path / "atlas_spacer.png")
-    save(hills_near(), path / "hills_near.png")
-    save(foreground(), path / "foreground.png")
-    save(stone(False), path / "stone.png")
-    save(stone(True), path / "stone_lit.png")
-    for kind in ("small_locked", "small_done", "small_current", "big_locked", "big_done", "big_current"):
-        save(node(kind), path / f"node_{kind}.png")
-    save(banner(), path / "banner.png", (64, 14, 7, 4, 7, 4))
-    save(moon(), path / "moon.png")
-    for rank in RANKS:
-        save(landmark(rank), path / f"landmark_{rank}.png")
     print("Grafiken der Heldenstufe geschrieben nach", out)
 
 

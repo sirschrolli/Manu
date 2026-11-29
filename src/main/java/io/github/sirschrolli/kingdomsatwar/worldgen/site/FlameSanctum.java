@@ -430,9 +430,13 @@ final class FlameSanctum {
                     this.b.set(x, y, z, state);
                 }
             }
-            // Laternen an den Säulen der Wand
-            this.b.set(-4, 1, z + 1, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
-            this.b.set(4, 1, z + 1, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
+            // Laternen an den Säulen der Wand – jede auf einem kleinen Pfosten (sonst stünde sie in der Luft)
+            for (int x : new int[] {-4, 4}) {
+                if (!this.b.get(x, 0, z + 1).isSolidRender()) {
+                    this.b.set(x, 0, z + 1, s(Blocks.POLISHED_BLACKSTONE_BRICK_WALL));
+                }
+                this.b.set(x, 1, z + 1, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
+            }
         }
 
         private static boolean flameWindow(int x, int y) {

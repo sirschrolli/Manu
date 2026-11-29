@@ -64,8 +64,17 @@ public final class MiniBossCore {
     public MiniBossCore(Mob mob, BossEvent.BossBarColor color) {
         this.mob = mob;
         this.boss = (MiniBoss) mob;
-        this.bar = new ServerBossEvent(UUID.randomUUID(), mob.getDisplayName(), color, BossEvent.BossBarOverlay.NOTCHED_10);
+        this.bar = new ServerBossEvent(UUID.randomUUID(), barName(mob), color, BossEvent.BossBarOverlay.NOTCHED_10);
         this.bar.setVisible(false);
+    }
+
+    /**
+     * Der Name der Leiste (seit 2.0): {@code boss.kingdomsatwar.<art>.named} mit dem Namen des Wesens – so erkennt die
+     * Anzeige die eigene Leiste des Mini-Bosses (Rahmen, Bildnis, Farben) und zeigt trotzdem einen Namen vom Namensschild.
+     */
+    public static net.minecraft.network.chat.Component barName(Mob mob) {
+        String style = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getPath();
+        return net.minecraft.network.chat.Component.translatable("boss.kingdomsatwar." + style + ".named", mob.getDisplayName());
     }
 
     public MiniBossCore special(MiniSpecial special) {
@@ -107,7 +116,7 @@ public final class MiniBossCore {
         }
         if (this.mob.tickCount % 5 == 0) {
             this.bar.setProgress(this.mob.getHealth() / this.mob.getMaxHealth());
-            this.bar.setName(this.mob.getDisplayName());
+            this.bar.setName(barName(this.mob));
         }
         if (!this.boss.isAwake()) {
             this.sleep(level);

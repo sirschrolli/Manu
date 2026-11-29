@@ -157,13 +157,16 @@ final class FloatingGarden {
         /** Beete mit Früchten aus allen Welten, eingefasst von Stufen. */
         private void beds() {
             Block[] bushes = {Cuisine.CHAOS_BEAN_BUSH.get(), Cuisine.FLOAT_BERRY_BUSH.get(), Cuisine.FAE_BERRY_BUSH.get(), Cuisine.STARFRUIT_BUSH.get()};
+            // jeder Strauch in der Erde seiner Welt (sonst fiele er beim nächsten Anstoß ab)
+            Block[] soils = {Blocks.ROOTED_DIRT, Blocks.END_STONE, io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.FAE_SOIL.get(),
+                    io.github.sirschrolli.kingdomsatwar.registry.VoidBlocks.VOID_MOSS.get()};
             int[][] beds = {{6, -4}, {8, -4}, {1, 6}, {4, 6}};
             for (int i = 0; i < beds.length; i++) {
                 int bx = beds[i][0];
                 int bz = beds[i][1];
                 for (int x = bx; x <= bx + 1; x++) {
                     for (int z = bz; z <= bz + 2; z++) {
-                        this.b.set(x, -1, z, Kit.s(Blocks.ROOTED_DIRT));
+                        this.b.set(x, -1, z, soils[i].defaultBlockState());
                         BlockState bush = bushes[i].defaultBlockState();
                         if (bush.hasProperty(BerryBushBlock.AGE)) {
                             bush = bush.setValue(BerryBushBlock.AGE, 2 + Math.floorMod(x + z, 2));

@@ -215,9 +215,9 @@ final class HuntingLodge {
             this.b.set(10, 6, -4, Kit.s(Blocks.CAMPFIRE));
             this.b.door(9, 0, z1, Blocks.SPRUCE_DOOR, Direction.NORTH);
             Kit.facing(this.b, 8, 0, -4, Blocks.SMOKER, Direction.SOUTH);
-            Kit.facing(this.b, 10, 0, -4, Blocks.SMOKER, Direction.SOUTH);
+            Kit.facing(this.b, 10, 0, -3, Blocks.SMOKER, Direction.WEST);      // schaut in den Raum (nicht auf das Fass)
             this.b.set(9, 0, -4, Kit.s(Blocks.CAMPFIRE));
-            Kit.lootBarrel(this.b, 10, 0, -3, Kit.loot("hunting_lodge_smokehouse"));
+            Kit.lootBarrel(this.b, 10, 0, -4, Kit.loot("hunting_lodge_smokehouse"));
             this.b.hangingLantern(8, 2, -3, Blocks.LANTERN);
         }
 

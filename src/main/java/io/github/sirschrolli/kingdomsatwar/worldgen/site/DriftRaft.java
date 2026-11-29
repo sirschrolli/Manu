@@ -113,15 +113,19 @@ final class DriftRaft {
             this.b.set(0, 7, 1, Kit.s(Blocks.WOOL.pick(DyeColor.RED)));
         }
 
-        /** Das Zelt im Heck: zwei Wände aus Wolle, ein First darüber, drinnen ein Schlafplatz. */
+        /** Das Zelt im Heck: zwei Wände aus Wolle, ein First darüber, hinten zu, drinnen ein Schlafplatz (mit Luft über dem Bett). */
         private void tent() {
             for (int z = -4; z <= -2; z++) {
-                this.b.set(-3, 0, z, Kit.s(Blocks.WOOL.pick(DyeColor.BROWN)));
-                this.b.set(-1, 0, z, Kit.s(Blocks.WOOL.pick(DyeColor.BROWN)));
-                this.b.set(-2, 1, z, Kit.s(Blocks.WOOL.pick(DyeColor.BROWN)));
-                this.b.set(-3, 1, z, Kit.s(Blocks.CARPET.pick(DyeColor.BROWN)));
-                this.b.set(-1, 1, z, Kit.s(Blocks.CARPET.pick(DyeColor.BROWN)));
+                for (int y = 0; y <= 1; y++) {
+                    this.b.set(-3, y, z, Kit.s(Blocks.WOOL.pick(DyeColor.BROWN)));
+                    this.b.set(-1, y, z, Kit.s(Blocks.WOOL.pick(DyeColor.BROWN)));
+                }
+                this.b.set(-2, 2, z, Kit.s(Blocks.WOOL.pick(DyeColor.BROWN)));
+                this.b.set(-3, 2, z, Kit.s(Blocks.CARPET.pick(DyeColor.BROWN)));
+                this.b.set(-1, 2, z, Kit.s(Blocks.CARPET.pick(DyeColor.BROWN)));
             }
+            this.b.set(-2, 0, -5, Kit.s(Blocks.WOOL.pick(DyeColor.BROWN)));
+            this.b.set(-2, 1, -5, Kit.s(Blocks.WOOL.pick(DyeColor.BROWN)));
             this.b.bed(-2, 0, -3, Blocks.BED.pick(DyeColor.BROWN), Direction.NORTH);
             this.b.set(-2, 0, -2, Kit.s(Blocks.CARPET.pick(DyeColor.WHITE)));
         }

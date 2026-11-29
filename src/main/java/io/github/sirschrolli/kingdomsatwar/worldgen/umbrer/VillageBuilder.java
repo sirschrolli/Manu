@@ -51,6 +51,19 @@ public final class VillageBuilder {
     private final List<BlockPos> shaped = new ArrayList<>();
     /** Zierrat, der Halt braucht (Ranken, Flechten, Schnee, Seegurken, Korallenfächer, Pflanzen) – wird am Ende geprüft. */
     private final List<BlockPos> fragile = new ArrayList<>();
+    /** Leitern: Fehlt am Ende die Wand dahinter (ein Fenster, eine Strebe), wird sie aus dem Stoff darunter ergänzt. */
+    private final List<BlockPos> ladders = new ArrayList<>();
+    /** Laternen: Hat eine am Ende keinen Halt, hängt sie an einer Kette, steht auf dem Boden – oder fällt weg. */
+    private final List<BlockPos> lanterns = new ArrayList<>();
+    /** Tiefster und höchster Block, den dieses Gebäude in diesem Chunk gesetzt hat (dazwischen wird am Ende aufgeräumt). */
+    private int lowest = Integer.MAX_VALUE;
+    private int highest = Integer.MIN_VALUE;
+    /**
+     * Die Wesen des Gebäudes: Sie kommen erst am Ende in die Welt, wenn alle Blöcke dieses Chunks stehen – an einem freien
+     * Platz (nicht in einer Wand, die erst nach ihnen gebaut wurde) und mit allem, was ihnen danach noch gegeben wurde
+     * (in der Weltgenerierung wird ein Wesen beim Hinzufügen sofort gespeichert; späteres Ausrüsten ginge verloren).
+     */
+    private final List<net.minecraft.world.entity.Mob> mobs = new ArrayList<>();
     /**
      * Wo man vor dem Gebäude steht, um hineinzugehen (Gebäude-Koordinaten): vor der ersten Haustür bzw. am ersten Zugang
      * von der Straße. Die Bewohner nehmen diesen Platz als Zwischenziel, wenn sie von weit her heimkommen.
@@ -105,23 +118,38 @@ public final class VillageBuilder {
             // ein Trampelpfad unter einem festen Block würde beim nächsten Anstoß zu Erde: dann gleich Erde (unter Wänden,
             // Zelten, Fässern …) – in beiden Reihenfolgen, Pfad zuerst oder Block darüber zuerst
             BlockState place = state;
-            if (state.is(Blocks.DIRT_PATH) && coversPath(this.level.getBlockState(pos.above()))) {
-                place = Blocks.DIRT.defaultBlockState();
+            if (state.getBlock() instanceof net.minecraft.world.level.block.PathBlock && coversPath(this.level.getBlockState(pos.above()))) {
+                place = pathBase(state);
             } else if (coversPath(state)) {
                 BlockPos below = pos.below();
-                if (this.inside(below) && this.level.getBlockState(below).is(Blocks.DIRT_PATH)) {
-                    this.level.setBlock(below, Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                BlockState under = this.inside(below) ? this.level.getBlockState(below) : Blocks.AIR.defaultBlockState();
+                if (under.getBlock() instanceof net.minecraft.world.level.block.PathBlock) {
+                    this.level.setBlock(below, pathBase(under), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                 }
             }
             // wie bei der Weltgenerierung: keine Formänderungen der Nachbarn (sonst fielen in Tests und Vorführungen,
             // die direkt in die Welt bauen, Wandbanner und Fackeln ab, deren Halt erst ein später gebauter Chunk setzt)
             this.level.setBlock(pos, place, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            this.lowest = Math.min(this.lowest, pos.getY());
+            this.highest = Math.max(this.highest, pos.getY());
             if (needsShape(place)) {
                 this.shaped.add(pos.immutable());
             } else if (fragile(place)) {
                 this.fragile.add(pos.immutable());
+            } else if (place.getBlock() instanceof LadderBlock) {
+                this.ladders.add(pos.immutable());
+            } else if (place.getBlock() instanceof LanternBlock) {
+                this.lanterns.add(pos.immutable());
             }
         }
+    }
+
+    /** Woraus ein Pfad getreten wurde (Trampelpfad: Erde, Schattenpfad: Schattenerde). */
+    private static BlockState pathBase(BlockState path) {
+        if (path.is(io.github.sirschrolli.kingdomsatwar.registry.ShadowBlocks.SHADOW_PATH.get())) {
+            return io.github.sirschrolli.kingdomsatwar.registry.ShadowBlocks.SHADOW_SOIL.get().defaultBlockState();
+        }
+        return Blocks.DIRT.defaultBlockState();
     }
 
     /** Ließe {@code above} einen Trampelpfad darunter zu Erde werden (wie im Spiel: alles Feste außer Zauntoren)? */
@@ -225,21 +253,20 @@ public final class VillageBuilder {
      * hohe Halle), hängt es an einer Kette vom nächsten Balken, Boden oder Dach herab – höchstens neun Glieder.
      */
     public void hang(int x, int y, int z, BlockState state) {
-        int support = -1;
+        int top = -1;               // der erste Block darüber (oder -1: nur Luft – das Dach kommt vielleicht erst noch)
         for (int yy = y + 1; yy <= y + 10; yy++) {
             BlockPos pos = this.world(x, yy, z);
             if (!this.inside(pos)) {
                 break;
             }
-            if (Block.canSupportCenter(this.level, pos, Direction.DOWN)) {
-                support = yy;
-                break;
-            }
             if (!this.level.getBlockState(pos).isAir()) {
+                top = yy;
                 break;
             }
         }
-        for (int yy = y + 1; yy < support; yy++) {
+        // eine Kette bis zum Balken – auch bis ins Laub einer Krone (die Kette selbst braucht keinen Halt); was am Ende
+        // trotzdem keinen Halt hat, richtet {@link #finish} (siehe {@link #fixLantern})
+        for (int yy = y + 1; yy < top; yy++) {
             this.set(x, yy, z, Blocks.IRON_CHAIN.defaultBlockState());
         }
         this.set(x, y, z, state);
@@ -441,6 +468,227 @@ public final class VillageBuilder {
             }
         }
         this.fragile.clear();
+        for (BlockPos pos : this.ladders) {
+            this.backLadder(pos);
+        }
+        this.ladders.clear();
+        for (BlockPos pos : this.lanterns) {
+            this.fixLantern(pos);
+        }
+        this.lanterns.clear();
+        this.settle();
+        for (net.minecraft.world.entity.Mob mob : this.mobs) {
+            this.makeRoom(mob);
+            this.level.addFreshEntityWithPassengers(mob);
+        }
+        this.mobs.clear();
+    }
+
+    /** Gibt einer Leiter ohne Halt eine Wand: den nächsten vollen Block derselben Säule (darunter oder darüber), kopiert. */
+    private void backLadder(BlockPos pos) {
+        BlockState state = this.level.getBlockState(pos);
+        if (!(state.getBlock() instanceof LadderBlock) || state.canSurvive(this.level, pos)) {
+            return;
+        }
+        BlockPos support = pos.relative(state.getValue(LadderBlock.FACING).getOpposite());
+        BlockState current = this.inside(support) ? this.level.getBlockState(support) : Blocks.BEDROCK.defaultBlockState();
+        if (current.isSolidRender() || current.hasBlockEntity() || current.getBlock() instanceof DoorBlock || current.getBlock() instanceof BedBlock) {
+            return;     // außerhalb des Chunks, schon fest – oder etwas, das nicht weichen darf (Tür, Bett, Truhe)
+        }
+        for (int d = 1; d <= 4; d++) {
+            for (BlockPos q : new BlockPos[] {support.below(d), support.above(d)}) {
+                BlockState material = this.level.getBlockState(q);
+                if (material.isSolidRender() && !material.hasBlockEntity() && !(material.getBlock() instanceof net.minecraft.world.level.block.FallingBlock)) {
+                    this.level.setBlock(support, material, Block.UPDATE_CLIENTS);
+                    return;
+                }
+            }
+        }
+    }
+
+    /**
+     * Eine Laterne ohne Halt: Hängend bekommt sie eine Kette bis zum nächsten Block darüber (auch Laub), stehend hängt sie
+     * sich an die Decke, wenn eine da ist; sonst steht bzw. hängt sie andersherum – und wenn gar nichts hält, fällt sie weg
+     * (in der Luft stünde sie nur, bis sie der nächste Anstoß herunterwirft).
+     */
+    private void fixLantern(BlockPos pos) {
+        BlockState state = this.level.getBlockState(pos);
+        if (!(state.getBlock() instanceof LanternBlock) || state.canSurvive(this.level, pos)) {
+            return;
+        }
+        BlockState flipped = state.setValue(LanternBlock.HANGING, !state.getValue(LanternBlock.HANGING));
+        if (state.getValue(LanternBlock.HANGING)) {
+            int top = -1;
+            for (int d = 1; d <= 10; d++) {
+                BlockPos up = pos.above(d);
+                if (!this.inside(up)) {
+                    break;
+                }
+                if (!this.level.getBlockState(up).isAir()) {
+                    top = d;
+                    break;
+                }
+            }
+            if (top > 1) {
+                for (int d = 1; d < top; d++) {
+                    this.level.setBlock(pos.above(d), Blocks.IRON_CHAIN.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+                return;
+            }
+        }
+        if (flipped.canSurvive(this.level, pos)) {
+            this.level.setBlock(pos, flipped, Block.UPDATE_CLIENTS);
+        } else {
+            this.level.setBlock(pos, state.getFluidState().createLegacyBlock(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    /** Ein Wesen des Gebäudes: Es erscheint am Ende des Chunks (siehe {@link #mobs}). */
+    public void spawn(net.minecraft.world.entity.Mob mob) {
+        this.mobs.add(mob);
+    }
+
+    /** Was ohne Halt nicht bleiben kann und darum verschwindet, wenn das Gebäude ihm den Halt genommen hat. */
+    private static boolean loose(BlockState state) {
+        Block block = state.getBlock();
+        if (block instanceof net.minecraft.world.level.block.MushroomBlock || block instanceof net.minecraft.world.level.block.CropBlock
+                || block instanceof net.minecraft.world.level.block.StemBlock) {
+            return false;       // hängen (auch) am Licht – das gibt es beim Bauen noch nicht
+        }
+        return block instanceof net.minecraft.world.level.block.VegetationBlock || block instanceof net.minecraft.world.level.block.GrowingPlantBlock
+                || block instanceof net.minecraft.world.level.block.VineBlock || block instanceof net.minecraft.world.level.block.MultifaceBlock
+                || block instanceof net.minecraft.world.level.block.SnowLayerBlock || block instanceof net.minecraft.world.level.block.CarpetBlock
+                || block instanceof net.minecraft.world.level.block.SeaPickleBlock || block instanceof net.minecraft.world.level.block.BaseCoralPlantTypeBlock
+                || block instanceof net.minecraft.world.level.block.CactusBlock || block instanceof net.minecraft.world.level.block.SugarCaneBlock;
+    }
+
+    /** Hängt seitlich (sein Halt kann jenseits der Chunkgrenze liegen)? */
+    private static boolean sideways(BlockState state) {
+        Block block = state.getBlock();
+        return block instanceof net.minecraft.world.level.block.VineBlock || block instanceof net.minecraft.world.level.block.MultifaceBlock
+                || block instanceof net.minecraft.world.level.block.BaseCoralWallFanBlock;
+    }
+
+    /**
+     * Räumt auf, was das Gebäude haltlos gemacht hat: Gras und Blumen auf Steinboden oder über Luft, Seetang, dessen Fuß
+     * weggeräumt wurde (samt dem ganzen Strang darüber), Ranken ohne Decke, Teppiche und Schnee über Luft. Bauwerke, die nach
+     * dem Bewuchs gebaut werden, räumen so auch den Bewuchs des Geländes auf, dem sie den Boden genommen haben. Seitlich
+     * Hängendes bleibt am Chunkrand stehen – sein Halt kommt vielleicht erst mit dem Nachbarn.
+     */
+    private void settle() {
+        if (this.lowest > this.highest) {
+            return;
+        }
+        int y0 = Math.max(this.level.getMinY(), this.lowest - 1);
+        int y1 = Math.min(this.level.getMaxY() - 1, this.highest + 1);
+        java.util.ArrayDeque<BlockPos> work = new java.util.ArrayDeque<>();
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int x = this.chunkBox.minX(); x <= this.chunkBox.maxX(); x++) {
+            for (int z = this.chunkBox.minZ(); z <= this.chunkBox.maxZ(); z++) {
+                for (int y = y0; y <= y1; y++) {
+                    if (loose(this.level.getBlockState(p.set(x, y, z)))) {
+                        work.add(p.immutable());
+                    }
+                }
+            }
+        }
+        int removed = 0;
+        while (!work.isEmpty() && removed < 16384) {
+            BlockPos pos = work.poll();
+            if (!this.inside(pos)) {
+                continue;
+            }
+            BlockState state = this.level.getBlockState(pos);
+            if (!loose(state) || state.canSurvive(this.level, pos)) {
+                continue;
+            }
+            if (sideways(state) && (pos.getX() == this.chunkBox.minX() || pos.getX() == this.chunkBox.maxX()
+                    || pos.getZ() == this.chunkBox.minZ() || pos.getZ() == this.chunkBox.maxZ())) {
+                continue;
+            }
+            this.level.setBlock(pos, state.getFluidState().createLegacyBlock(), Block.UPDATE_CLIENTS);
+            removed++;
+            for (Direction dir : Direction.values()) {
+                work.add(pos.relative(dir));      // der Strang darüber, die obere Hälfte, die Ranke darunter …
+            }
+        }
+    }
+
+    /**
+     * Steckt ein Wesen in Blöcken (eine Wand, ein Zaun, ein Heuballen, die Decke über einem großen Wesen), sucht es sich den
+     * nächsten freien Platz mit Boden unter den Füßen – erst gleich darüber, dann ringsum, höchstens fünf Blöcke weit, und nur
+     * in diesem Chunk. Shulker sitzen absichtlich an ihrem Block.
+     */
+    private void makeRoom(net.minecraft.world.entity.Mob mob) {
+        if (mob instanceof net.minecraft.world.entity.monster.Shulker) {
+            return;
+        }
+        net.minecraft.world.phys.AABB box = mob.getBoundingBox();
+        if (!this.blocked(mob, box)) {
+            return;
+        }
+        BlockPos start = mob.blockPosition();
+        int[][] first = {{0, 1, 0}, {0, 2, 0}};
+        for (int[] d : first) {
+            if (this.tryMove(mob, box, start, d[0], d[1], d[2])) {
+                return;
+            }
+        }
+        for (int r = 1; r <= 5; r++) {
+            for (int dy : new int[] {0, 1, -1}) {
+                for (int dx = -r; dx <= r; dx++) {
+                    for (int dz = -r; dz <= r; dz++) {
+                        if (Math.max(Math.abs(dx), Math.abs(dz)) == r && this.tryMove(mob, box, start, dx, dy, dz)) {
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private boolean tryMove(net.minecraft.world.entity.Mob mob, net.minecraft.world.phys.AABB box, BlockPos start, int dx, int dy, int dz) {
+        BlockPos at = start.offset(dx, dy, dz);
+        if (!this.inside(at)) {
+            return false;
+        }
+        net.minecraft.world.phys.AABB moved = box.move(dx, dy, dz);
+        if (this.blocked(mob, moved)) {
+            return false;
+        }
+        BlockPos below = at.below();
+        boolean footing = !this.level.getBlockState(below).getCollisionShape(this.level, below).isEmpty() || !this.level.getFluidState(at).isEmpty()
+                || mob.isNoGravity();
+        if (!footing) {
+            return false;
+        }
+        mob.snapTo(mob.getX() + dx, mob.getY() + dy, mob.getZ() + dz, mob.getYRot(), mob.getXRot());
+        return true;
+    }
+
+    /** Ragt {@code box} in feste Blöcke (oder, für Wesen, die brennen, in Lava)? */
+    private boolean blocked(net.minecraft.world.entity.Mob mob, net.minecraft.world.phys.AABB box) {
+        net.minecraft.world.phys.AABB inner = box.deflate(1.0E-3);
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int x = net.minecraft.util.Mth.floor(inner.minX); x <= net.minecraft.util.Mth.floor(inner.maxX); x++) {
+            for (int y = net.minecraft.util.Mth.floor(inner.minY); y <= net.minecraft.util.Mth.floor(inner.maxY); y++) {
+                for (int z = net.minecraft.util.Mth.floor(inner.minZ); z <= net.minecraft.util.Mth.floor(inner.maxZ); z++) {
+                    BlockState state = this.level.getBlockState(p.set(x, y, z));
+                    if (state.isAir()) {
+                        continue;
+                    }
+                    if (!mob.fireImmune() && state.getFluidState().is(net.minecraft.tags.FluidTags.LAVA)) {
+                        return true;
+                    }
+                    for (net.minecraft.world.phys.AABB part : state.getCollisionShape(this.level, p).toAabbs()) {
+                        if (part.move(x, y, z).intersects(inner)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     private void reshape(BlockPos pos) {

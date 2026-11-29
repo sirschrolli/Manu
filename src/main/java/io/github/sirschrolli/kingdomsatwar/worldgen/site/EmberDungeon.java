@@ -200,8 +200,8 @@ final class EmberDungeon {
                             }
                         }
                     }
-                    this.b.set(cx, 9, cz, Kit.s(Blocks.POLISHED_BLACKSTONE_BRICK_SLAB));
-                    this.b.set(cx, 10, cz, Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
+                    // die Seelenlaterne steht zwischen den vier Zinnen auf dem Turm (auf einer halben Stufe schwebte sie)
+                    this.b.set(cx, 9, cz, Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
                     // Schießscharten nach außen
                     this.b.set(cx + sx * 1, 5, cz, Kit.s(Blocks.IRON_BARS));
                     this.b.set(cx, 5, cz + sz * 1, Kit.s(Blocks.IRON_BARS));

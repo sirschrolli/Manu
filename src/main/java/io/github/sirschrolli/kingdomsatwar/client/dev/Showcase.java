@@ -120,6 +120,7 @@ final class Showcase {
                 case "combat114" -> CombatShowcase.combat(steps, "");
                 case "fury114" -> FuryShowcase.fury(steps, "");
                 case "miniboss115" -> MiniBossShowcase.miniBosses(steps, "");
+                case "minibars" -> MiniBossShowcase.bars(steps);
                 case "raid" -> RaidShowcase.raid(steps);
                 case "troops" -> TroopShowcase.troops(steps);
                 case "dragonwar" -> DragonWarShowcase.dragonWar(steps);
@@ -395,6 +396,8 @@ final class Showcase {
                         VoidShowcase.views(steps, scene.equals("void") ? "" : scene.substring(5));
                     } else if (scene.startsWith("ambience_")) {
                         AmbienceShowcase.listen(steps, scene.substring(9));
+                    } else if (scene.startsWith("worldsiteaudit")) {
+                        SiteAudit.audit(steps, scene.length() > 15 ? scene.substring(15) : "");
                     } else if (scene.equals("worldsites")) {
                         WorldSitesShowcase.sites(steps, "");
                     } else if (scene.startsWith("worldsite_")) {

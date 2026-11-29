@@ -435,6 +435,22 @@ final class HeroShowcase {
         }));
         steps.add(Step.waitTicks(10));
         steps.add(Step.screenshot("hero_p2_legend"));
+        // eine gewählte Stufe: unten alle ihre Belohnungen (der Rang der Legende bei 100)
+        steps.add(Step.once(minecraft -> {
+            if (minecraft.gui.screen() instanceof io.github.sirschrolli.kingdomsatwar.client.hero.HeroPathScreen path) {
+                path.select(100);
+            }
+        }));
+        steps.add(Step.waitTicks(6));
+        steps.add(Step.screenshot("hero_p3_select"));
+        steps.add(Step.once(minecraft -> {
+            if (minecraft.gui.screen() instanceof io.github.sirschrolli.kingdomsatwar.client.hero.HeroPathScreen path) {
+                path.jumpTo(250.0f);
+                path.select(250);
+            }
+        }));
+        steps.add(Step.waitTicks(10));
+        steps.add(Step.screenshot("hero_p4_title"));
         steps.add(Step.screen(minecraft -> null));
         steps.add(Step.command("gamemode spectator"));
         steps.add(Step.hud(false));

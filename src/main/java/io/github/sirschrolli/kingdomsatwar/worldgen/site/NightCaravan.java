@@ -157,7 +157,8 @@ final class NightCaravan {
             int lx = cx - ax;
             int lz = cz - az;
             if (index == 0) {
-                Kit.chest(this.b, CHEST.getX(), CHEST.getY(), CHEST.getZ(), side, Kit.loot("night_caravan"));
+                // ein Fass statt einer Truhe: unter der Plane ginge ein Truhendeckel nicht auf
+                Kit.lootBarrel(this.b, CHEST.getX(), CHEST.getY(), CHEST.getZ(), Kit.loot("night_caravan"));
             } else {
                 Kit.barrel(this.b, lx, 2, lz, Direction.UP);
             }

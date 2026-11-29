@@ -520,7 +520,8 @@ def deco_nature(img: Image.Image, pal: dict) -> None:
     """Ranken winden sich um den Rahmen, mit Blättern und ein paar Blüten; ein Blatt als Spitze."""
     px = img.load()
     f0, f1, f2, f3 = (c(pal, k) for k in ("f0", "f1", "f2", "f3"))
-    blossom = hexc("#f07ab0")
+    blossom = hexc(pal.get("blossom", "#f07ab0"))
+    blossom_light = hexc(pal.get("blossom_light", "#ffd0e4"))
     top, bottom = BAR_Y - 3, BAR_Y + BAR_H + 2
 
     def leaf(x: int, y: int, d: int):
@@ -541,7 +542,7 @@ def deco_nature(img: Image.Image, pal: dict) -> None:
             leaf(x, yb + 2, -1 if (x // 11) % 2 else 1)
         if x % 31 == 13:
             put(px, img, x, yt - 3, blossom)
-            put(px, img, x + 1, yt - 3, hexc("#ffd0e4"))
+            put(px, img, x + 1, yt - 3, blossom_light)
     for ang in range(-170, 180, 34):
         a = math.radians(ang)
         leaf(round(EMB_X + math.cos(a) * (EMB_R + 0.5)), round(EMB_Y + math.sin(a) * (EMB_R + 0.5)), 1 if ang < 0 else -1)
@@ -3912,6 +3913,244 @@ def banner_cap(element: str) -> Image.Image:
     return img
 
 
+
+# =============================================================================================
+# Mini-Bosse (seit 2.0): die vier Herren der Hallen der Tiefe und die sieben Hüter der Wunder
+# =============================================================================================
+# Jeder Mini-Boss bekommt eine eigene Leiste: eigene Metalle und Farben, eine Verzierung (eigene für Brutmutter und
+# Kettenfürst, sonst die der Elemente in seinen Farben), das Füllmuster eines Elements, sein Bildnis aus dem Modell und
+# einen Edelstein bei 40 % (dort gerät er in Rage, siehe MiniBossCore.ENRAGE_AT).
+
+def deco_web(img: Image.Image, pal: dict) -> None:
+    """Brutmutter: Spinnennetze in den Ecken von Medaillon und Leiste, Fäden, die über den Rahmen laufen, kleine Spinnen,
+    die an Fäden unter der Leiste hängen, und ein Kokon als Spitze."""
+    px = img.load()
+    silk, silk_dark = hexc(pal.get("silk", "#d8d4e0")), hexc(pal.get("silk_dark", "#6a6478"))
+    f2, f3 = c(pal, "f2"), c(pal, "f3")
+    m0 = c(pal, "m0")
+    top, bottom = BAR_Y - 3, BAR_Y + BAR_H + 2
+
+    def line(x0: float, y0: float, x1: float, y1: float, col, step: int = 1):
+        n = max(1, int(max(abs(x1 - x0), abs(y1 - y0))))
+        for k in range(0, n + 1, step):
+            t = k / n
+            put(px, img, round(x0 + (x1 - x0) * t), round(y0 + (y1 - y0) * t), col)
+
+    def web(cx: int, cy: int, r: int, a0: float, a1: float, rings: int):
+        spokes = 5
+        pts = []
+        for s in range(spokes):
+            ang = math.radians(a0 + (a1 - a0) * s / (spokes - 1))
+            pts.append(ang)
+            line(cx, cy, cx + math.cos(ang) * r, cy + math.sin(ang) * r, silk_dark)
+        for ring in range(1, rings + 1):
+            rr = r * ring / rings
+            for s in range(spokes - 1):
+                a, b = pts[s], pts[s + 1]
+                # leicht durchhängende Bögen zwischen den Speichen
+                xa, ya = cx + math.cos(a) * rr, cy + math.sin(a) * rr
+                xb, yb = cx + math.cos(b) * rr, cy + math.sin(b) * rr
+                mx, my = (xa + xb) / 2, (ya + yb) / 2
+                sag = 0.18 * rr
+                mx -= math.cos((a + b) / 2) * sag
+                my -= math.sin((a + b) / 2) * sag
+                line(xa, ya, mx, my, silk)
+                line(mx, my, xb, yb, silk)
+
+    # Netze: hinter dem Medaillon oben links und an den beiden Enden der Leiste
+    web(EMB_X - 4, EMB_Y - 4, 17, 180, 270, 3)
+    web(BAR_X + BAR_W - 1, top - 1, 12, 270, 360, 2)
+    web(BAR_X + 70, bottom + 1, 9, 30, 150, 2)
+    # Fäden über den Rahmen
+    for x in range(BAR_X, BAR_X + BAR_W, 2):
+        if math.sin(x * 0.13) > 0.55:
+            put(px, img, x, top - 1 - round(1.2 * math.sin(x * 0.4)), silk_dark)
+    # kleine Spinnen an Fäden unter der Leiste
+    for i, x in enumerate((BAR_X + 30, BAR_X + 112, BAR_X + 156)):
+        drop = 3 + (i * 3) % 6
+        for k in range(drop):
+            put(px, img, x, bottom + 1 + k, silk)
+        sy = bottom + 1 + drop
+        for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1), (-1, 0), (2, 1)):
+            put(px, img, x + dx, sy + dy, m0)
+        put(px, img, x, sy, f3)                              # ein glänzendes Auge
+        for dx in (-2, 3):
+            put(px, img, x + (dx if dx > 0 else dx), sy - 1, m0)
+            put(px, img, x + (dx if dx > 0 else dx), sy + 2, m0)
+    # ein Kokon als Spitze
+    ex, ey = BAR_X + BAR_W + 3, BAR_Y + BAR_H // 2
+    for k in range(10):
+        half = round(4.2 * math.sin(math.pi * (k + 0.5) / 10))
+        for dy in range(-half, half + 1):
+            band = (k + dy) % 3 == 0
+            col = OUTLINE if abs(dy) == half else (silk if not band else silk_dark)
+            put(px, img, ex + k, ey + dy, col)
+    put(px, img, ex + 4, ey - 1, f2)
+    put(px, img, ex + 5, ey, f3)
+
+
+def deco_chains(img: Image.Image, pal: dict) -> None:
+    """Kettenfürst: schwere Glieder hängen in Bögen unter der Leiste, Ketten laufen über den Rahmen, ein Ring mit Haken am
+    Medaillon, eine offene Fessel als Spitze."""
+    px = img.load()
+    iron, iron_light, iron_dark = hexc(pal.get("iron", "#7a7480")), hexc(pal.get("iron_light", "#c8c2d0")), hexc(pal.get("iron_dark", "#2e2a34"))
+    f2, f3 = c(pal, "f2"), c(pal, "f3")
+    top, bottom = BAR_Y - 3, BAR_Y + BAR_H + 2
+
+    def link(x: int, y: int, upright: bool):
+        # ein Kettenglied: 3 × 5 Ring (stehend) oder 5 × 3 (liegend)
+        w, h = (3, 5) if upright else (5, 3)
+        for dy in range(h):
+            for dx in range(w):
+                edge = dx in (0, w - 1) or dy in (0, h - 1)
+                corner = dx in (0, w - 1) and dy in (0, h - 1)
+                if edge and not corner:
+                    col = iron_light if (dx == 0 or dy == 0) else iron_dark
+                    put(px, img, x + dx, y + dy, col)
+                elif corner:
+                    put(px, img, x + dx, y + dy, iron)
+
+    def chain(x0: float, y0: float, x1: float, y1: float, sag: float):
+        n = int(math.hypot(x1 - x0, y1 - y0) / 3.2) + 1
+        for k in range(n + 1):
+            t = k / n
+            x = x0 + (x1 - x0) * t
+            y = y0 + (y1 - y0) * t + sag * math.sin(math.pi * t)
+            link(round(x) - 1, round(y) - 2, k % 2 == 0)
+    # Bögen unter der Leiste
+    xs = list(range(BAR_X + 4, BAR_X + BAR_W, 36))
+    for a, b in zip(xs, xs[1:]):
+        chain(a, bottom + 2, b, bottom + 2, 6)
+    # Ketten über dem Rahmen (flach)
+    for x in range(BAR_X + 2, BAR_X + BAR_W - 2, 5):
+        link(x, top - 3, False)
+    # Ring mit Haken am Medaillon
+    for ang in range(0, 360, 12):
+        a = math.radians(ang)
+        x = round(EMB_X + math.cos(a) * (EMB_R + 1.5))
+        y = round(EMB_Y + math.sin(a) * (EMB_R + 1.5))
+        put(px, img, x, y, iron_light if ang % 24 == 0 else iron)
+    # Fessel als Spitze
+    ex, ey = BAR_X + BAR_W + 3, BAR_Y + BAR_H // 2
+    for ang in range(-120, 121, 8):
+        a = math.radians(ang)
+        for rr in (4.5, 3.5):
+            put(px, img, ex + 4 + round(math.cos(a) * rr), ey + round(math.sin(a) * rr), iron_light if rr > 4 else iron_dark)
+    for k in range(4):
+        put(px, img, ex + k, ey - 4, iron)
+        put(px, img, ex + k, ey + 4, iron_dark)
+    put(px, img, ex + 8, ey, f3)
+    put(px, img, ex + 7, ey, f2)
+
+
+# Farben: Metall (m0–m2), Akzent und Leuchten, dunkler Grund, Füllung (f0–f3)
+ELEMENTS.update({
+    # die Brutmutter: schwarzer Chitin, giftgrünes Leuchten, Füllung Gift mit Netzmustern
+    "brood_mother": dict(m0="#0e0b10", m1="#3a2e3e", m2="#8a7a90", acc="#9cf04a", glow="#eaffc8", deep="#0c160a",
+                         f0="#16300c", f1="#3e8a1a", f2="#9cf04a", f3="#eaffc8", silk="#dedae6", silk_dark="#77708a"),
+    # der Gruftkönig: altes Knochenweiß und Eisblau, Eiszapfen
+    "crypt_king": dict(m0="#1c1a20", m1="#5a5664", m2="#cfc8c0", acc="#8ad8ff", glow="#effbff", deep="#0a1824",
+                       f0="#0c2a4a", f1="#2a78b8", f2="#8ad8ff", f3="#effbff"),
+    # der Runenwächter: Granit und Runenlicht (türkis) – die Felszacken tragen Runensteine statt Bernstein
+    "rune_warden": dict(m0="#141618", m1="#4a5056", m2="#a8b0b6", acc="#48f0e0", glow="#e0fffa", deep="#04161a",
+                        f0="#043a3a", f1="#0e9a92", f2="#48f0e0", f3="#e0fffa"),
+    # der Trollvater: Holz und Moos, Ranken mit Pilzen
+    "troll_father": dict(m0="#18120c", m1="#4e3a24", m2="#a08060", acc="#9ac850", glow="#f0ffd0", deep="#10160a",
+                         f0="#1e2e0c", f1="#4a7420", f2="#9ac850", f3="#eaf8c0", blossom="#c87a3a", blossom_light="#f0c08a"),
+    # Gorrak: Gold und Netherrack, Flammen aus geschmolzenem Gold
+    "gorrak": dict(m0="#1e1206", m1="#7a5414", m2="#f4c84a", acc="#ffb020", glow="#fff0b0", deep="#2a0a04",
+                   f0="#5a1c04", f1="#c8580a", f2="#ffb020", f3="#fff0b0"),
+    # der Gartenhüter: Purpur und Chorus, Ranken mit Chorusblüten
+    "chorus_warden": dict(m0="#140c18", m1="#4e3058", m2="#b896c0", acc="#d68af0", glow="#fbeaff", deep="#140818",
+                          f0="#2e0e3a", f1="#7a3a9a", f2="#d68af0", f3="#fbeaff", blossom="#f4e8ff", blossom_light="#ffffff"),
+    # der Schattenarchivar: Tinte und Violett, Schatten
+    "shadow_archivist": dict(m0="#0a0810", m1="#2e2640", m2="#8a7aa8", acc="#a87aff", glow="#f0e6ff", deep="#0c0818",
+                             f0="#1a0e3a", f1="#4e2e9a", f2="#a87aff", f3="#f0e6ff"),
+    # der Wärter der Leere: kaltes Silber, violette Risse wie Blitze
+    "void_keeper": dict(m0="#0e0c14", m1="#3c3850", m2="#a8a0c4", acc="#c86aff", glow="#f8eaff", deep="#0a0614",
+                        f0="#240a3a", f1="#6a1ea0", f2="#c86aff", f3="#f8eaff"),
+    # der Kettenfürst: rostiges Eisen und Seelenfeuer
+    "chain_lord": dict(m0="#120e10", m1="#4a3c3a", m2="#a08a80", acc="#ff5a3a", glow="#ffe0c8", deep="#1a0806",
+                       f0="#3a0c06", f1="#9a2a10", f2="#ff6a3a", f3="#ffe0c8",
+                       iron="#6e6670", iron_light="#bab2c0", iron_dark="#2a262e"),
+    # der Geisterkapitän: grünliches Messing und Geisterlicht, Wellen und Gischt
+    "ghost_captain": dict(m0="#0c1412", m1="#3a5048", m2="#9ab8a8", acc="#5af0c0", glow="#e8fff6", deep="#041a14",
+                          f0="#063a2c", f1="#128a6a", f2="#5af0c0", f3="#e8fff6"),
+    # die Dornenkönigin: dunkles Laub, Dornenranken mit roten Rosen
+    "thorn_queen": dict(m0="#100c0c", m1="#3e2e30", m2="#a08a8c", acc="#ff4a6a", glow="#ffe0e8", deep="#1a060c",
+                        f0="#3a0614", f1="#9a1430", f2="#ff4a6a", f3="#ffe0e8", blossom="#e01838", blossom_light="#ff8aa0"),
+})
+MINI_STYLES = tuple(k for k in ("brood_mother", "crypt_king", "rune_warden", "troll_father", "gorrak", "chorus_warden",
+                                "shadow_archivist", "void_keeper", "chain_lord", "ghost_captain", "thorn_queen"))
+PHASES.update({k: (0.4,) for k in MINI_STYLES})
+# Füllmuster der Elemente
+MINI_FILL = {"brood_mother": "nature", "crypt_king": "ice", "rune_warden": "lightning", "troll_father": "earth", "gorrak": "fire",
+             "chorus_warden": "nature", "shadow_archivist": "shadow", "void_keeper": "void", "chain_lord": "earth",
+             "ghost_captain": "water", "thorn_queen": "nature"}
+# Bildnis: Modell, Bemalung, welche Knochen bleiben, Blick, Ausschnitt, Helligkeit
+MINI_PORTRAIT = {
+    "brood_mother": ("spider", "brutmutter", None, ["head"], 1.0, -30, 22, 1.7),
+    "crypt_king": ("bones", "gruftkoenig", {"head", "jaw", "body", "garb", "collar", "hat"}, ["head"], 1.2, -26, 6, 1.6),
+    "rune_warden": ("iron_golem", "runenwaechter", {"head", "body"}, ["head"], 1.1, -28, 6, 1.5),
+    "troll_father": ("cave_troll", "trollvater", {"body", "head", "left_ear", "right_ear"}, ["head"], 1.3, -26, -10, 1.6),
+    "gorrak": ("piglin", "gorrak", {"head", "hat", "left_ear", "right_ear", "body"}, ["head"], 1.15, -28, 6, 1.5),
+    "chorus_warden": ("enderman", "gartenhueter", {"head", "hat", "halo", "shard_0", "shard_1", "shard_2", "body"}, ["head"], 1.25, -24, 6, 2.2),
+    "shadow_archivist": ("umbrer", "archivar", {"body", "head", "ear_l", "ear_r", "hood", "seer_hat", "amulet"}, ["head"], 1.5, -24, 6, 1.8),
+    "void_keeper": ("distortling", "waerter", {"body", "chest", "chest_slice", "chest_slice2", "head", "head_slice", "jaw", "head_shards"},
+                    ["head"], 1.1, -24, 6, 1.5),
+    "chain_lord": ("bones", "kettenfuerst", {"head", "jaw", "body", "garb", "collar", "flames", "flame_1", "flame_2"}, ["head"], 1.2, -26, 6, 1.6),
+    "ghost_captain": ("undead", "drowned_kapitaen", {"head", "hat", "jaw", "body"}, ["head"], 1.2, -26, 6, 1.5),
+    "thorn_queen": ("thorn_wight", "koenigin", {"wight", "body", "spine0", "spine1", "spine2", "spine3", "head", "horn0", "horn1", "horn2",
+                                                 "horn3", "horn4"}, ["head"], 1.0, -24, 6, 1.6),
+}
+
+
+def mini_portrait(element: str) -> Image.Image:
+    """Bildnis eines Mini-Bosses: Kopf und Schultern seines Modells in seiner Bemalung, kreisrund mit dunkler Kontur."""
+    import importlib
+    from entitygen.paint import paint_model
+    from entitygen.preview import render
+    module, variant, keep, focus, zoom, yaw, pitch, bright = MINI_PORTRAIT[element]
+    mod = importlib.import_module("entitygen.models." + module)
+    m = mod.build()
+    m.pack()
+    tex, glow = paint_model(m, mod.materials(variant), mod.PALETTES[variant], seed=100, params={"variant": variant})
+    gear = getattr(mod, "GEAR", {}).get(variant)
+    all_gear = getattr(mod, "ALL_GEAR", set())
+
+    def strip(bone):
+        hidden = (keep is not None and bone.name not in keep) or (bone.name in all_gear and (gear is None or bone.name not in gear))
+        if hidden:
+            bone.cubes.clear()
+        for child in bone.children:
+            strip(child)
+    strip(m.root)
+    big = render(m, tex, glow, yaw, pitch, 448, background=(0, 0, 0, 0), zoom=zoom, focus=focus)
+    img = big.resize((64, 64), Image.LANCZOS)
+    img = ImageEnhance.Brightness(img).enhance(bright)
+    img = ImageEnhance.Color(img).enhance(1.15)
+    img = ImageEnhance.Contrast(img).enhance(1.12)
+    px = img.load()
+    solid = [[False] * 64 for _ in range(64)]
+    for y in range(64):
+        for x in range(64):
+            r, g, b, a = px[x, y]
+            on = a > 140 and math.hypot(x - 31.5, y - 31.5) <= 29.5
+            solid[x][y] = on
+            px[x, y] = (r, g, b, 255) if on else (0, 0, 0, 0)
+    out = Image.new("RGBA", (64, 64), CLEAR)
+    op = out.load()
+    for y in range(64):
+        for x in range(64):
+            if solid[x][y]:
+                op[x, y] = px[x, y]
+                continue
+            near = any(0 <= x + dx < 64 and 0 <= y + dy < 64 and solid[x + dx][y + dy]
+                       for dx in (-2, -1, 0, 1, 2) for dy in (-2, -1, 0, 1, 2) if abs(dx) + abs(dy) <= 3)
+            if near and math.hypot(x - 31.5, y - 31.5) <= 31.5:
+                op[x, y] = (10, 8, 12, 255)
+    return out
+
 POST = {"schrolli": post_schrolli, "schrolli_true": post_schrolli, "schrolli_almighty": post_almighty,
         "world_eater": post_world_eater, "kraken": post_kraken, "keeper": post_keeper, "sea_witch": post_sea_witch,
         "soul_shepherd": post_soul_shepherd, "star_weaver": post_star_weaver, "ignara": post_ignara, "phasmor": post_phasmor,
@@ -3924,7 +4163,11 @@ DECOS = {"schrolli": deco_schrolli, "schrolli_true": deco_schrolli, "schrolli_al
          "water": deco_water, "kraken": deco_kraken, "keeper": deco_keeper, "sea_witch": deco_sea_witch,
          "soul_shepherd": deco_soul_shepherd, "star_weaver": deco_star_weaver, "hour_warden": deco_hour_warden,
          "ignara": deco_ignara, "phasmor": deco_phasmor, "sordin": deco_sordin, "robber_knight": deco_robber_knight,
-         "ventor": deco_ventor, "quetzara": deco_quetzara}
+         "ventor": deco_ventor, "quetzara": deco_quetzara,
+         # die Mini-Bosse (2.0)
+         "brood_mother": deco_web, "crypt_king": deco_ice, "rune_warden": deco_earth, "troll_father": deco_nature, "gorrak": deco_fire,
+         "chorus_warden": deco_nature, "shadow_archivist": deco_shadow, "void_keeper": deco_lightning, "chain_lord": deco_chains,
+         "ghost_captain": deco_water, "thorn_queen": deco_nature}
 
 
 def frame(element: str, phases: tuple | None = None) -> Image.Image:
@@ -3946,6 +4189,7 @@ def frame(element: str, phases: tuple | None = None) -> Image.Image:
 
 def fill_value(element: str, x: int, y: int) -> float:
     tau = math.tau
+    element = MINI_FILL.get(element, element)
     if element == "fire":
         return 0.5 + 0.5 * math.sin(tau * x / 32 + 1.6 * math.sin(tau * y / 9 + tau * x / 64))
     if element == "ice":
@@ -4330,6 +4574,8 @@ def _sun_behind(head: Image.Image) -> Image.Image:
 def portrait(element: str) -> Image.Image:
     """Kopf des Bosses schräg von vorn, aus dem Modell gerendert und auf 64 x 64 verkleinert, kreisrund beschnitten,
     mit dunkler Kontur (2 Pixel = 1 Pixel im Spiel), damit er sich vom Grund des Medaillons abhebt."""
+    if element in MINI_PORTRAIT:
+        return mini_portrait(element)
     from entitygen.models import (asteria, boss_earth, boss_fire, boss_ice, boss_lightning, boss_nature, boss_shadow, boss_water,
                                   glutschmied, kraken, miss_mystik, moth_queen, reef_colossus, shattered_king, anni_troll,
                                   schrolli, sea_witch, soul_shepherd, star_weaver, stone_keeper, world_eater, hour_warden, ignara,

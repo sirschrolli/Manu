@@ -31,4 +31,11 @@ public class StarVinesBlock extends GrowingPlantHeadBlock {
     protected boolean canGrowInto(BlockState state) {
         return state.isAir();
     }
+
+    /** Hängt auch an Laub (aus den Kronen der Bäume) – Vanilla verlangt eine feste Unterseite, die Laub nicht hat. */
+    @Override
+    protected boolean canSurvive(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.LevelReader level,
+            net.minecraft.core.BlockPos pos) {
+        return level.getBlockState(pos.above()).is(net.minecraft.tags.BlockTags.LEAVES) || super.canSurvive(state, level, pos);
+    }
 }
