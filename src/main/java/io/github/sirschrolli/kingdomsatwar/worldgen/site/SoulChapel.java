@@ -215,10 +215,9 @@ final class SoulChapel {
             this.b.set(-1, 2, TZ1, VillageBuilder.stairs(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Direction.EAST, Half.TOP));
             this.b.set(1, 2, TZ1, VillageBuilder.stairs(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Direction.WEST, Half.TOP));
             this.b.set(0, -1, TZ1 + 1, VillageBuilder.stairs(Blocks.POLISHED_BLACKSTONE_STAIRS, Direction.NORTH, Half.BOTTOM));
-            // die Leiter zur Glockenstube, an der Westwand
-            this.b.ladder(-1, 0, top - 1, TZ1 - 1, Direction.NORTH);
-            this.b.set(-1, top - 1, TZ1 - 1, Blocks.LADDER.defaultBlockState()
-                    .setValue(net.minecraft.world.level.block.LadderBlock.FACING, Direction.NORTH));
+            // die Leiter zur Glockenstube, an der Westwand (nicht an der Vorderwand: dort sitzt neben ihr der Bogen des Eingangs,
+            // eine Treppenstufe, an der keine Leiter hält)
+            this.b.ladder(-1, 0, top - 1, TZ1 - 1, Direction.EAST);
             this.b.set(1, 0, TZ0 + 1, Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
             // seitliche Schlitzfenster
             for (int y : new int[] {4, 8}) {

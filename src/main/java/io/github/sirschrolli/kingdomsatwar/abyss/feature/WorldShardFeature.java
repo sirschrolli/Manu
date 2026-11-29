@@ -118,6 +118,9 @@ public record WorldShardFeature(List<Integer> palettes, int minRadius, int maxRa
         List<BlockPos> skin = new ArrayList<>();
         List<BlockPos> rim = new ArrayList<>();
         int placed = 0;
+        // wie weit der Splitter reicht (für das Aufräumen am Ende)
+        int[] lo = {Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE};
+        int[] hi = {Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE};
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         for (int dx = -ext; dx <= ext; dx++) {
             for (int dy = -ext; dy <= ext; dy++) {
@@ -154,6 +157,12 @@ public record WorldShardFeature(List<Integer> palettes, int minRadius, int maxRa
                     at.set(origin.getX() + dx, origin.getY() + dy, origin.getZ() + dz);
                     if (AbyssBuild.place(level, origin, at, state)) {
                         placed++;
+                        lo[0] = Math.min(lo[0], at.getX());
+                        lo[1] = Math.min(lo[1], at.getY());
+                        lo[2] = Math.min(lo[2], at.getZ());
+                        hi[0] = Math.max(hi[0], at.getX());
+                        hi[1] = Math.max(hi[1], at.getY());
+                        hi[2] = Math.max(hi[2], at.getZ());
                         if (fromTop < 1.0) {
                             skin.add(at.immutable());
                             if (r > 0.82) {
@@ -198,6 +207,15 @@ public record WorldShardFeature(List<Integer> palettes, int minRadius, int maxRa
                 level.setBlock(edge, crystal.defaultBlockState().setValue(AmethystClusterBlock.FACING, Direction.UP), 2);
             }
         }
+        // Splitter treiben ineinander: Was dieser einem älteren genommen hat (der Kaktus, an den jetzt Fels stößt, der Chorus,
+        // dessen Ast er abgeschnitten hat) oder was auf seinen eigenen Stufen keinen Halt fand, verschwindet – wie im Spiel beim
+        // nächsten Anstoß. Bis über die Kronen der Bäume und die Chorusgewächse, die auf ihm wachsen, und unter die hängenden.
+        int spread = p.id() == END ? 6 : 3;
+        int over = up.y >= 0 ? (p.id() == END ? 24 : 9) : 1;
+        int under = up.y < 0 ? 9 : 1;
+        net.minecraft.world.level.levelgen.structure.BoundingBox box = new net.minecraft.world.level.levelgen.structure.BoundingBox(
+                lo[0] - spread, lo[1] - under, lo[2] - spread, hi[0] + spread, hi[1] + over, hi[2] + spread);
+        io.github.sirschrolli.kingdomsatwar.worldgen.Settle.run(level, box, box.minY(), box.maxY(), java.util.Set.of());
         return true;
     }
 
@@ -259,9 +277,11 @@ public record WorldShardFeature(List<Integer> palettes, int minRadius, int maxRa
             }
             case DESERT -> {
                 if (roll < 3 && AbyssBuild.inReach(origin, pos.above(2)) && level.isEmptyBlock(pos.above()) && level.isEmptyBlock(pos.above(2))) {
+                    // nur, wo er stehen kann (auf den schrägen Splittern stößt sonst die nächste Stufe an ihn)
                     int h = 1 + random.nextInt(3);
-                    for (int i = 0; i < h; i++) {
-                        level.setBlock(pos.above(i), Blocks.CACTUS.defaultBlockState(), 2);
+                    BlockState cactus = Blocks.CACTUS.defaultBlockState();
+                    for (int i = 0; i < h && cactus.canSurvive(level, pos.above(i)); i++) {
+                        level.setBlock(pos.above(i), cactus, 2);
                     }
                 } else if (roll < 9) {
                     level.setBlock(pos, Blocks.DEAD_BUSH.defaultBlockState(), 2);

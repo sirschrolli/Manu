@@ -376,11 +376,11 @@ final class ModAdvancements extends AdvancementSubProvider {
             String id = type.id();
             String en = elementEn(type);
             node("dragons/egg_" + id, "dragons/root", ModBlocks.DRAGON_EGGS.get(type)).when("egg", p -> p.has(ModBlocks.DRAGON_EGGS.get(type).get()))
-                    .text("Egg of " + en, eggDe(type), "Find a " + en.toLowerCase(Locale.ROOT) + " dragon egg",
+                    .text("Egg of " + en, eggDe(type), "Find " + englishArticle(en) + en.toLowerCase(Locale.ROOT) + " dragon egg",
                             "Finde ein " + dragonDe(type).replace("drache", "drachen-Ei"));
             node("dragons/hatch_" + id, "dragons/egg_" + id, ModBlocks.DRAGON_EGGS.get(type)).goal()
                     .when("hatched", p -> p.tamed(ModEntities.DRAGONS.get(type).get()))
-                    .text("Hatched: " + en + " Dragon", "Geschlüpft: " + dragonDe(type), "Hatch and raise a " + en.toLowerCase(Locale.ROOT) + " dragon",
+                    .text("Hatched: " + en + " Dragon", "Geschlüpft: " + dragonDe(type), "Hatch and raise " + englishArticle(en) + en.toLowerCase(Locale.ROOT) + " dragon",
                             "Lass einen " + dragonDe(type) + "n schlüpfen und zieh ihn auf");
         }
         B keeper = node("dragons/keeper", "dragons/root", ModItems.DRAGON_FOOD).challenge();
@@ -644,7 +644,7 @@ final class ModAdvancements extends AdvancementSubProvider {
                 new Object[][] {
                         {ModEntities.STONE_KEEPER, vanilla(Items.CHISELED_STONE_BRICKS), "Set in Stone", "In Stein gemeißelt", "the Stone Keeper",
                                 "den Steinhüter"},
-                        {ModEntities.ANNI_TROLL, ModItems.TROLL_CLUB, "Troll Toll", "Trollzoll", "Anni the Troll", "Anni den Troll"},
+                        {ModEntities.ANNI_TROLL, ModItems.TROLL_CLUB, "Fatal Error", "Systemabsturz", "Anni the Troll", "Anni den Troll"},
                         {ModEntities.QUETZARA, vanilla(Items.FEATHER), "Feathered and Fallen", "Gefedert und gefallen", "Quetzara, the Feathered Serpent",
                                 "Quetzara, die Gefiederte Schlange"},
                         {ModEntities.VENTOR, vanilla(Items.WIND_CHARGE), "Calm Winds", "Windstille", "Ventor, Gladiator of the Winds",
@@ -732,7 +732,7 @@ final class ModAdvancements extends AdvancementSubProvider {
                         "Finde den Tempel der Schlange"},
                 {"robber_castle", ModItems.STEEL_SWORD, "Robbers' Nest", "Räubernest", "Find the castle of the robber knight",
                         "Finde die Burg des Raubritters"},
-                {"fallen_star", vanilla(Items.NETHER_STAR), "Starstruck", "Sternschnuppe", "Find a fallen star", "Finde einen gefallenen Stern"},
+                {"fallen_star", vanilla(Items.NETHER_STAR), "Starstruck", "Vom Himmel gefallen", "Find a fallen star", "Finde einen gefallenen Stern"},
                 {"alchemist_tower", vanilla(Items.BREWING_STAND), "Alchemy", "Alchemie", "Find an alchemist's tower", "Finde einen Alchemistenturm"},
                 {"witch_tree", vanilla(Items.CAULDRON), "Witching Hour", "Hexenstunde", "Find a witch tree", "Finde einen Hexenbaum"},
                 {"lighthouse", vanilla(Items.LANTERN), "Guiding Light", "Leuchtfeuer", "Find a lighthouse", "Finde einen Leuchtturm"},

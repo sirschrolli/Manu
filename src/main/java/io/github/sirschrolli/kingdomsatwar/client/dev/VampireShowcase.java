@@ -140,6 +140,10 @@ final class VampireShowcase {
         steps.add(Step.waitTicks(8));
         steps.add(Step.screenshot("vampir_8_sarg_zu"));
         steps.add(Step.server(level -> coffinLid(level, false)));
+        // ganz nah: das Polster, die Beschläge, der Deckel daneben
+        steps.add(look(X + 22.4, 0.1, Z + 3.7, X + 20.5, 0.35, Z + 1.7));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.screenshot("vampir_7b_sarg_nah"));
         // von innen: am Tag legt er sich hinein
         steps.add(Step.command("time set 6000"));
         steps.add(Step.command("gamemode survival"));

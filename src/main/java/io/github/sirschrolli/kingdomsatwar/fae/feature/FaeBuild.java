@@ -86,6 +86,11 @@ public final class FaeBuild {
      * leuchtender Spitze. Sie wächst nicht weiter (sonst hingen die Wälder bald bis zum Grund voll).
      */
     static int hangVines(WorldGenLevel level, BlockPos origin, BlockPos from, int max, RandomSource random) {
+        // nur an Laub oder einer festen Unterseite (nicht an Hecken, Zäunen, Laternen – dort fiele sie beim nächsten Anstoß ab)
+        BlockState anchor = level.getBlockState(from);
+        if (!anchor.is(net.minecraft.tags.BlockTags.LEAVES) && !anchor.isFaceSturdy(level, from, Direction.DOWN)) {
+            return 0;
+        }
         int length = 1 + random.nextInt(Math.max(1, max));
         BlockPos.MutableBlockPos pos = from.mutable().move(Direction.DOWN);
         int made = 0;

@@ -54,19 +54,23 @@ final class SiteAudit {
             var registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
             registry.listElements().forEach(holder -> {
                 Identifier id = holder.key().identifier();
-                if (id.getNamespace().equals(KingdomsAtWar.MODID) && (filter.isEmpty() || id.getPath().contains(filter))) {
+                // mehrere Bauwerke mit „+“: worldsiteaudit_village+end_quarry
+                if (id.getNamespace().equals(KingdomsAtWar.MODID) && (filter.isEmpty()
+                        || java.util.Arrays.stream(filter.split("\\+")).anyMatch(part -> id.getPath().contains(part)))) {
                     targets.add(new Target(holder, id.getPath()));
                 }
             });
             targets.sort(java.util.Comparator.comparing(Target::name));
             KingdomsAtWar.LOGGER.info("[Audit] {} Bauwerke zu prüfen", targets.size());
         }));
+        // der Bericht über die Wesen eines Bauwerks, wenn sie beim Prüfen noch nicht geladen waren (siehe check)
+        java.util.concurrent.atomic.AtomicReference<Runnable> later = new java.util.concurrent.atomic.AtomicReference<>();
         for (int n = 0; n < SLOTS; n++) {
             int slot = n;
             steps.add(Step.server(level -> {
                 views.clear();
                 if (slot < targets.size()) {
-                    check(level, targets.get(slot), views);
+                    check(level, targets.get(slot), views, later);
                 }
                 slotDone.set(slot);
             }));
@@ -90,12 +94,18 @@ final class SiteAudit {
                     return Step.screenshot(String.format(Locale.ROOT, "audit_%03d_%s_%d", slot, views.get(index).name(), index)).run(minecraft, ticks);
                 });
             }
+            steps.add(Step.server(level -> {
+                Runnable report = later.getAndSet(null);
+                if (report != null) {
+                    report.run();
+                }
+            }));
         }
         steps.add(Step.server(level -> KingdomsAtWar.LOGGER.info("[Audit] fertig")));
     }
 
     /** Sucht das Bauwerk in allen Welten, erzeugt es ganz, prüft es und legt zwei Blickpunkte fest. */
-    private static void check(ServerLevel any, Target target, List<View> views) {
+    private static void check(ServerLevel any, Target target, List<View> views, java.util.concurrent.atomic.AtomicReference<Runnable> later) {
         long started = System.currentTimeMillis();
         for (ServerLevel level : any.getServer().getAllLevels()) {
             var generator = level.getChunkSource().getGenerator();
@@ -115,31 +125,47 @@ final class SiteAudit {
                 }
             }
             List<String> problems = new ArrayList<>(io.github.sirschrolli.kingdomsatwar.gametest.SiteAuditChecks.blocks(level, box));
-            int mobs = 0;
-            for (Mob mob : level.getEntitiesOfClass(Mob.class, AABB.of(box).inflate(2.0))) {
-                mobs++;
-                String stuck = stuck(level, mob);
-                if (stuck != null) {
-                    problems.add("Wesen steckt fest: " + BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getPath() + " bei "
-                            + mob.blockPosition().toShortString() + " in " + stuck);
-                }
-            }
             int surface = level.getHeight(Heightmap.Types.WORLD_SURFACE, box.getCenter().getX(), box.getCenter().getZ());
-            KingdomsAtWar.LOGGER.info("[Audit] {} in {} bei {} ({}×{}×{}, y {}..{}, Oberfläche {}), {} Wesen, {} Probleme, {} ms", target.name(),
-                    level.dimension().identifier().getPath(), box.getCenter().toShortString(), box.getXSpan(), box.getYSpan(), box.getZSpan(),
-                    box.minY(), box.maxY(), surface, mobs, problems.size(), System.currentTimeMillis() - started);
-            for (String p : problems.subList(0, Math.min(problems.size(), 25))) {
-                KingdomsAtWar.LOGGER.info("[Audit]   {}: {}", target.name(), p);
-            }
-            if (problems.size() > 25) {
-                KingdomsAtWar.LOGGER.info("[Audit]   {}: … und {} weitere", target.name(), problems.size() - 25);
-                // dann wenigstens, welcher Art sie sind (ohne die Stellen)
-                java.util.Map<String, Integer> kinds = new java.util.TreeMap<>();
-                for (String p : problems) {
-                    kinds.merge(p.replaceAll("-?\\d+, -?\\d+, -?\\d+", "…"), 1, Integer::sum);
+            long took = System.currentTimeMillis() - started;
+            Runnable report = () -> {
+                int mobs = 0;
+                for (Mob mob : level.getEntitiesOfClass(Mob.class, AABB.of(box).inflate(2.0))) {
+                    mobs++;
+                    String stuck = stuck(level, mob);
+                    if (stuck != null) {
+                        problems.add("Wesen steckt fest: " + BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getPath() + " bei "
+                                + mob.blockPosition().toShortString() + local(start, mob.blockPosition()) + " in " + stuck);
+                    }
                 }
-                kinds.entrySet().stream().sorted(java.util.Map.Entry.<String, Integer>comparingByValue().reversed()).limit(15)
-                        .forEach(e -> KingdomsAtWar.LOGGER.info("[Audit]   {}: {}× {}", target.name(), e.getValue(), e.getKey()));
+                KingdomsAtWar.LOGGER.info("[Audit] {} in {} bei {} ({}×{}×{}, y {}..{}, Oberfläche {}), {} Wesen, {} Probleme, {} ms", target.name(),
+                        level.dimension().identifier().getPath(), box.getCenter().toShortString(), box.getXSpan(), box.getYSpan(), box.getZSpan(),
+                        box.minY(), box.maxY(), surface, mobs, problems.size(), took);
+                for (String p : problems.subList(0, Math.min(problems.size(), 25))) {
+                    KingdomsAtWar.LOGGER.info("[Audit]   {}: {}", target.name(), p);
+                }
+                if (problems.size() > 25) {
+                    KingdomsAtWar.LOGGER.info("[Audit]   {}: … und {} weitere", target.name(), problems.size() - 25);
+                    // dann wenigstens, welcher Art sie sind (ohne die Stellen)
+                    java.util.Map<String, Integer> kinds = new java.util.TreeMap<>();
+                    for (String p : problems) {
+                        kinds.merge(p.replaceAll("-?\\d+, -?\\d+, -?\\d+", "…"), 1, Integer::sum);
+                    }
+                    kinds.entrySet().stream().sorted(java.util.Map.Entry.<String, Integer>comparingByValue().reversed()).limit(15)
+                            .forEach(e -> KingdomsAtWar.LOGGER.info("[Audit]   {}: {}× {}", target.name(), e.getValue(), e.getKey()));
+                }
+            };
+            // Wesen von Chunks, die schon einmal erzeugt und wieder entladen wurden (etwa beim Bauwerk davor), lädt das Spiel
+            // erst nach und nach von der Platte – dann erst zählen, wenn die Kamera dort war
+            boolean loaded = true;
+            for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
+                for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {
+                    loaded &= level.areEntitiesLoaded(ChunkPos.pack(cx, cz));
+                }
+            }
+            if (loaded) {
+                report.run();
+            } else {
+                later.set(report);
             }
             // von außen schräg von oben
             double cx = box.getCenter().getX() + 0.5;
@@ -171,6 +197,23 @@ final class SiteAudit {
     }
 
     /** Woran ein Wesen festhängt (oder {@code null}). */
+    /** Die Stelle in Bauwerks-Koordinaten (wie der Baumeister sie schreibt), wenn das Bauwerk eins der Wunder ist. */
+    private static String local(StructureStart start, BlockPos pos) {
+        for (var piece : start.getPieces()) {
+            if (piece instanceof io.github.sirschrolli.kingdomsatwar.worldgen.site.SitePiece site) {
+                BlockPos d = pos.subtract(site.origin());
+                // die Drehung rückgängig machen
+                BlockPos l = d.rotate(switch (site.rotation()) {
+                    case CLOCKWISE_90 -> net.minecraft.world.level.block.Rotation.COUNTERCLOCKWISE_90;
+                    case COUNTERCLOCKWISE_90 -> net.minecraft.world.level.block.Rotation.CLOCKWISE_90;
+                    default -> site.rotation();
+                });
+                return " [im Bauwerk " + l.getX() + ", " + l.getY() + ", " + l.getZ() + "]";
+            }
+        }
+        return "";
+    }
+
     private static String stuck(ServerLevel level, Mob mob) {
         AABB box = mob.getBoundingBox().deflate(0.08);
         for (VoxelShape shape : level.getBlockCollisions(mob, box)) {

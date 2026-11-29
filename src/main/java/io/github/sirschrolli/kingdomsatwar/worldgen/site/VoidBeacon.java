@@ -205,8 +205,9 @@ final class VoidBeacon {
             this.b.set(0, TOP + 2, 0, Kit.s(Blocks.SEA_LANTERN));
             this.b.set(0, TOP + 3, 0, Kit.s(VoidBlocks.VOID_CRYSTAL.get()));
             this.b.set(0, TOP + 4, 0, Kit.s(Blocks.SEA_LANTERN));
-            for (int[] c : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
-                this.b.set(c[0], TOP + 3, c[1], Kit.s(VoidBlocks.VOID_CRYSTAL_CLUSTER.get()));
+            // Strahlen aus dem Kristall nach allen Seiten (Drusen fänden dort keinen Boden)
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                this.b.set(side.getStepX(), TOP + 3, side.getStepZ(), Kit.s(Blocks.END_ROD).setValue(net.minecraft.world.level.block.EndRodBlock.FACING, side));
             }
             // die Decke der Stube und das spitze Dach
             Kit.disc(this.b, 0, 0, 3.5, TOP + 5, this.marble());

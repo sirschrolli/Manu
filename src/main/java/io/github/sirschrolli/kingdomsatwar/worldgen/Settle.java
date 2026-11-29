@@ -10,16 +10,24 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.BaseCoralPlantTypeBlock;
 import net.minecraft.world.level.block.BaseCoralWallFanBlock;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CactusBlock;
+import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.CarpetBlock;
 import net.minecraft.world.level.block.ChorusFlowerBlock;
 import net.minecraft.world.level.block.ChorusPlantBlock;
+import net.minecraft.world.level.block.CocoaBlock;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.GrowingPlantBlock;
+import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.MushroomBlock;
 import net.minecraft.world.level.block.SeaPickleBlock;
@@ -28,17 +36,9 @@ import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.SugarCaneBlock;
 import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.VineBlock;
-import net.minecraft.world.level.block.AmethystClusterBlock;
-import net.minecraft.world.level.block.BedBlock;
-import net.minecraft.world.level.block.CandleBlock;
-import net.minecraft.world.level.block.CocoaBlock;
-import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.FallingBlock;
-import net.minecraft.world.level.block.LadderBlock;
-import net.minecraft.world.level.block.LanternBlock;
-import org.jspecify.annotations.Nullable;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Das Aufräumen nach dem Bauen (seit 2.0), für alle Bauwerke, die Chunk für Chunk entstehen: Was das Bauwerk haltlos
@@ -174,6 +174,9 @@ public final class Settle {
             }
             return MultifaceBlock.availableFaces(result).isEmpty() ? gone : result;
         }
+        if (block instanceof VineBlock) {
+            return vine(level, box, pos, state, gone);
+        }
         BlockPos hook = hook(state, pos);
         if (hook != null) {
             Zone at = zone(box, hook.getX(), hook.getZ());
@@ -190,10 +193,41 @@ public final class Settle {
         if (block instanceof MushroomBlock) {
             return mushroomStays(level, pos) ? state : gone;
         }
-        if (zone == Zone.EDGE && (block instanceof VineBlock || block instanceof BaseCoralWallFanBlock)) {
+        if (zone == Zone.EDGE && block instanceof BaseCoralWallFanBlock) {
             return state;       // hängt vielleicht am Nachbarn, der noch nicht gebaut ist
         }
         return state.canSurvive(level, pos) ? state : gone;
+    }
+
+    /**
+     * Ranken wie im Spiel, Seite für Seite: eine Seite hält an einem festen Block oder an der Ranke darüber (mit derselben
+     * Seite). Geprüft werden nur Seiten an Blöcken dieses Chunks – auch bei Ranken des Nachbarn, die an einer Mauer dieses
+     * Chunks hingen, die das Bauwerk fortgeräumt hat; was am Nachbarn hängt, bleibt (der baut vielleicht erst).
+     */
+    private static BlockState vine(WorldGenLevel level, BoundingBox box, BlockPos pos, BlockState state, BlockState gone) {
+        BlockState result = state;
+        BlockState above = level.getBlockState(pos.above());
+        for (Direction dir : Direction.values()) {
+            if (dir == Direction.DOWN || !result.getValue(VineBlock.getPropertyForFace(dir))) {
+                continue;
+            }
+            BlockPos at = pos.relative(dir);
+            Zone there = zone(box, at.getX(), at.getZ());
+            if (there == Zone.MARGIN || there == Zone.OUTSIDE) {
+                continue;
+            }
+            boolean held = VineBlock.isAcceptableNeighbour(level, at, dir)
+                    || dir != Direction.UP && above.getBlock() instanceof VineBlock && above.getValue(VineBlock.getPropertyForFace(dir));
+            if (!held) {
+                result = result.setValue(VineBlock.getPropertyForFace(dir), false);
+            }
+        }
+        for (Direction dir : Direction.values()) {
+            if (dir != Direction.DOWN && result.getValue(VineBlock.getPropertyForFace(dir))) {
+                return result;
+            }
+        }
+        return gone;
     }
 
     /**
@@ -281,7 +315,9 @@ public final class Settle {
 
     /**
      * Chorus, den das Bauwerk entwurzelt hat: Ein Gewächs (alle zusammenhängenden Chorusblöcke), von dem kein Block mehr auf
-     * Endstein steht, schwebt – und verschwindet ganz. Gewächse, die das Bauwerk selbst gepflanzt hat, bleiben.
+     * Endstein steht, schwebt – und verschwindet ganz. Wurzelt es noch, fallen die Glieder, die nach den Regeln des Spiels
+     * keinen Halt mehr haben (ein Ast, dem das Bauwerk die Stütze genommen hat), wie beim nächsten Anstoß im Spiel. Gewächse,
+     * die das Bauwerk selbst gepflanzt hat, bleiben, wie sie sind.
      */
     private static void uprootChorus(WorldGenLevel level, List<BlockPos> seeds, Set<BlockPos> own) {
         Set<BlockPos> seen = new HashSet<>();
@@ -293,12 +329,15 @@ public final class Settle {
             ArrayDeque<BlockPos> queue = new ArrayDeque<>();
             queue.add(seed);
             boolean rooted = false;
-            while (!queue.isEmpty() && !rooted) {
+            boolean keep = false;       // gepflanzt, zu groß oder über die Schreibzone hinaus: unangetastet lassen
+            while (!queue.isEmpty()) {
                 BlockPos pos = queue.poll();
                 plant.add(pos);
-                if (own.contains(pos) || plant.size() > CHORUS_LIMIT || level.getBlockState(pos.below()).is(BlockTags.SUPPORTS_CHORUS_PLANT)) {
+                if (own.contains(pos) || plant.size() > CHORUS_LIMIT) {
+                    keep = true;
+                }
+                if (level.getBlockState(pos.below()).is(BlockTags.SUPPORTS_CHORUS_PLANT)) {
                     rooted = true;
-                    break;
                 }
                 for (Direction dir : Direction.values()) {
                     BlockPos next = pos.relative(dir);
@@ -306,18 +345,43 @@ public final class Settle {
                         continue;
                     }
                     if (!writable(level, next)) {
-                        rooted = true;      // reicht über die Schreibzone hinaus: unbekannt, also lieber stehen lassen
-                        break;
+                        keep = true;
+                        continue;
                     }
                     if (chorus(level.getBlockState(next))) {
                         seen.add(next);
                         queue.add(next);
                     }
                 }
+                if (plant.size() > CHORUS_LIMIT) {
+                    break;
+                }
+            }
+            if (keep) {
+                continue;
             }
             if (!rooted) {
                 for (BlockPos pos : plant) {
                     level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+                continue;
+            }
+            // es wurzelt: nur, was nach den Regeln des Spiels keinen Halt hat, fällt (und was daran hing)
+            ArrayDeque<BlockPos> work = new ArrayDeque<>(plant);
+            int removed = 0;
+            while (!work.isEmpty() && removed < CHORUS_LIMIT) {
+                BlockPos pos = work.poll();
+                BlockState state = level.getBlockState(pos);
+                if (!chorus(state) || state.canSurvive(level, pos)) {
+                    continue;
+                }
+                level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                removed++;
+                for (Direction dir : Direction.values()) {
+                    BlockPos next = pos.relative(dir);
+                    if (writable(level, next) && chorus(level.getBlockState(next))) {
+                        work.add(next);
+                    }
                 }
             }
         }

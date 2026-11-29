@@ -370,7 +370,10 @@ final class QuetzaraGameTests {
             helper.assertTrue(drops == QuetzaraEntity.RAIN_DROPS, "Es fliegen nicht " + QuetzaraEntity.RAIN_DROPS + " Tropfen: " + drops);
         }));
         helper.runAfterDelay(last + 58, () -> tidyOnFailure(tidy, () -> {
-            helper.assertTrue(level.getEntitiesOfClass(VenomGlobEntity.class, area).isEmpty(), "Es fliegen noch Tropfen");
+            List<VenomGlobEntity> flying = level.getEntitiesOfClass(VenomGlobEntity.class, area);
+            helper.assertTrue(flying.isEmpty(), "Es fliegen noch Tropfen: " + flying.stream().map(d -> helper.relativeVec(d.position())
+                    + " seit " + d.tickCount + " Ticks, " + d.getDeltaMovement()).toList() + " (Kreise " + serpent.rainSpots().stream()
+                    .map(helper::relativeVec).toList() + ")");
             List<AreaEffectCloud> clouds = level.getEntitiesOfClass(AreaEffectCloud.class, area);
             for (Vec3 p : serpent.rainSpots()) {
                 double best = clouds.stream().mapToDouble(c -> Math.hypot(c.getX() - p.x, c.getZ() - p.z)).min().orElse(99.0);

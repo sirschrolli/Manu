@@ -319,6 +319,8 @@ final class SmugglerCove {
             // Strohlager
             this.b.bed(-3, 0, -22, Blocks.STRAW_BED, Direction.NORTH);
             this.b.bed(-2, 0, -22, Blocks.STRAW_BED, Direction.NORTH);
+            // am Fußende eine Seemannskiste (ein Fass)
+            Kit.barrel(this.b, -3, 0, -21, Direction.UP);
             // Kisten mit Schmuggelgut (Kisten aus Brettern und Falltüren)
             this.b.set(3, 0, -19, Kit.s(Blocks.SPRUCE_PLANKS));
             Kit.lid(this.b, 3, 1, -19, Blocks.SPRUCE_TRAPDOOR);

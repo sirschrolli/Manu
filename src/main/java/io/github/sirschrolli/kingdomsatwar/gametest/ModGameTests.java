@@ -268,6 +268,9 @@ public final class ModGameTests {
         QuestGameTests.init();      // seit 2.0: die Gildenherolde und ihre Aufträge
         RealmLordGameTests.init();  // seit 2.0: die Hüter der Wunder der Dimensionen
         EndRealmGameTests.init();  // seit 2.0: die End-Biome
+        SettleGameTests.init();    // seit 2.0: Aufräumen nach dem Bauen
+        CompanionGameTests.init(); // seit 2.0: zähmbare Begleiter
+        AdvancementGameTests.init(); // seit 2.0: nur noch eigene Fortschritte
         OutlawGameTests.init();    // die übrigen eigenen Monster
         WaterGameTests.init();     // die eigenen Wassertiere
         ArmyGameTests.init();      // Ausbildung, Söldnertafel und Söldnerhaus
@@ -414,6 +417,9 @@ public final class ModGameTests {
         QuestGameTests.register(event, environment);
         RealmLordGameTests.register(event, environment);
         EndRealmGameTests.register(event, environment);
+        SettleGameTests.register(event, environment);
+        CompanionGameTests.register(event, environment);
+        AdvancementGameTests.register(event, environment);
         OutlawGameTests.register(event, environment);
         WaterGameTests.register(event, environment);
         ArmyGameTests.register(event, environment);

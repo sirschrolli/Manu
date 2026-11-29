@@ -121,6 +121,8 @@ final class Showcase {
                 case "fury114" -> FuryShowcase.fury(steps, "");
                 case "miniboss115" -> MiniBossShowcase.miniBosses(steps, "");
                 case "minibars" -> MiniBossShowcase.bars(steps);
+                case "fortschritte" -> AdvancementShowcase.advancements(steps);
+                case "begleiter" -> CompanionShowcase.companions(steps);
                 case "raid" -> RaidShowcase.raid(steps);
                 case "troops" -> TroopShowcase.troops(steps);
                 case "dragonwar" -> DragonWarShowcase.dragonWar(steps);

@@ -26,14 +26,13 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 
 /**
  * Räumt nach dem Bewuchs in den eigenen Bauwerken auf (seit 2.0): Dörfer und die älteren Bauwerke entstehen vor Bäumen und
  * Blumen. Danach streuen die Pilzflecken der Biome auch auf Dielen, Fässer, Mauern und sonnige Wege (Licht gibt es beim
  * Erzeugen noch nicht – im Spiel fielen sie beim nächsten Anstoß ab), und manches Gewächs landet, wo es keinen Halt hat.
- * Läuft als letztes Feature eines Chunks über die Teile der eigenen Bauwerke, die ihn berühren – in ihm und in den Streifen
+ * Läuft als letztes Feature eines Chunks über den Raum der eigenen Bauwerke, die ihn berühren – in ihm und in den Streifen
  * der Nachbarn, in die der Bewuchs dieses Chunks reicht: Pilze bleiben nur auf natürlichem Grund im Schatten, Pflanzen nur, wo sie stehen
  * können.
  */
@@ -63,20 +62,18 @@ public record StructureTidyFeature() implements Feature {
         int low = Integer.MAX_VALUE;
         int high = Integer.MIN_VALUE;
         // nur die Bauwerke, die dieser Chunk kennt (wie beim Bauen: deren Anfänge sind beim Erzeugen sicher erreichbar – die
-        // Verweise der Nachbarn zeigen womöglich auf Chunks, die die Weltgenerierung hier nicht hergibt)
+        // Verweise der Nachbarn zeigen womöglich auf Chunks, die die Weltgenerierung hier nicht hergibt). Aufgeräumt wird ihr
+        // ganzer Raum, nicht nur der ihrer Teile: auch zwischen den Häusern eines Dorfs, auf den Hängen über ihnen und in
+        // Chunks, die nur der Rand des Dorfs streift, stünden sonst Pilze in der Sonne.
         for (StructureStart start : structures.startsForStructure(chunk.x(), chunk.z(), StructureTidyFeature::ours)) {
-            if (!seen.add(start) || !start.getBoundingBox().intersects(area)) {
+            BoundingBox box = start.getBoundingBox();
+            if (!seen.add(start) || !box.intersects(area)) {
                 continue;
             }
-            for (StructurePiece piece : start.getPieces()) {
-                BoundingBox box = piece.getBoundingBox();
-                if (box.intersects(area)) {
-                    parts.add(box);
-                }
-                if (box.intersects(own)) {
-                    low = Math.min(low, box.minY());
-                    high = Math.max(high, box.maxY());
-                }
+            parts.add(box);
+            if (box.intersects(own)) {
+                low = Math.min(low, box.minY());
+                high = Math.max(high, box.maxY());
             }
         }
         if (parts.isEmpty()) {
@@ -86,11 +83,26 @@ public record StructureTidyFeature() implements Feature {
         if (low <= high) {
             Settle.run(level, own, low, high, null);
         }
-        // in den Streifen der Nachbarn: was der Bewuchs dieses Chunks dorthin gestreut hat
+        // in den Streifen der Nachbarn: was der Bewuchs dieses Chunks dorthin gestreut hat – jede Säule nur einmal, von der
+        // tiefsten bis zur höchsten Stelle der Bauwerke über ihr (manche überlappen sich)
+        int size = area.getXSpan();
+        int[] lows = new int[size * size];
+        int[] highs = new int[size * size];
+        java.util.Arrays.fill(lows, Integer.MAX_VALUE);
+        java.util.Arrays.fill(highs, Integer.MIN_VALUE);
         for (BoundingBox box : parts) {
-            tidy(region, own, Math.max(box.minX(), area.minX()), Math.max(box.minY() - 1, area.minY()), Math.max(box.minZ(), area.minZ()),
-                    Math.min(box.maxX(), area.maxX()), Math.min(box.maxY() + 1, area.maxY()), Math.min(box.maxZ(), area.maxZ()));
+            for (int x = Math.max(box.minX(), area.minX()); x <= Math.min(box.maxX(), area.maxX()); x++) {
+                for (int z = Math.max(box.minZ(), area.minZ()); z <= Math.min(box.maxZ(), area.maxZ()); z++) {
+                    if (own.isInside(x, own.minY(), z)) {
+                        continue;
+                    }
+                    int i = (x - area.minX()) * size + (z - area.minZ());
+                    lows[i] = Math.min(lows[i], Math.max(box.minY() - 1, area.minY()));
+                    highs[i] = Math.max(highs[i], Math.min(box.maxY() + 1, area.maxY()));
+                }
+            }
         }
+        tidy(region, area, size, lows, highs);
         return true;
     }
 
@@ -100,19 +112,22 @@ public record StructureTidyFeature() implements Feature {
         return type != null && type.getNamespace().equals(KingdomsAtWar.MODID);
     }
 
-    /** Räumt die Säulen von x0..x1 × z0..z1 außerhalb des Chunks {@code own} auf (Pflanzen, die am selben Fleck Halt brauchen). */
-    private static void tidy(WorldGenRegion level, BoundingBox own, int x0, int y0, int z0, int x1, int y1, int z1) {
+    /** Räumt die Säulen des Streifens auf, über denen Teile stehen (Pflanzen, die am selben Fleck Halt brauchen). */
+    private static void tidy(WorldGenRegion level, BoundingBox area, int size, int[] lows, int[] highs) {
         ArrayDeque<BlockPos> work = new ArrayDeque<>();
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        for (int x = x0; x <= x1; x++) {
-            for (int z = z0; z <= z1; z++) {
-                if (own.isInside(x, own.minY(), z) || !level.isWithinWriteZone(p.set(x, y0, z))) {
-                    continue;
-                }
-                for (int y = y0; y <= y1; y++) {
-                    if (plant(level.getBlockState(p.set(x, y, z)))) {
-                        work.add(p.immutable());
-                    }
+        for (int i = 0; i < lows.length; i++) {
+            if (lows[i] > highs[i]) {
+                continue;
+            }
+            int x = area.minX() + i / size;
+            int z = area.minZ() + i % size;
+            if (!level.isWithinWriteZone(p.set(x, lows[i], z))) {
+                continue;
+            }
+            for (int y = lows[i]; y <= highs[i]; y++) {
+                if (plant(level.getBlockState(p.set(x, y, z)))) {
+                    work.add(p.immutable());
                 }
             }
         }

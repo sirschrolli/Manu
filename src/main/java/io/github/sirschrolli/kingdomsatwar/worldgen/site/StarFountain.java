@@ -113,6 +113,8 @@ final class StarFountain {
             this.b.set(0, 7, 0, Kit.s(VoidBlocks.VOID_CRYSTAL.get()));
             this.b.set(0, 8, 0, Kit.s(VoidBlocks.VOID_CRYSTAL_CLUSTER.get()));
             for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                // die Drusen stehen auf vollen Steinen des Schalenrands (auf einer halben Stufe hielten sie nicht)
+                this.b.set(d[0], 6, d[1], VillageBuilder.slab(VoidBlocks.ASTRAL_MARBLE_BRICKS.slab().get(), SlabType.DOUBLE));
                 this.b.set(d[0], 7, d[1], Kit.s(VoidBlocks.VOID_CRYSTAL_CLUSTER.get()));
             }
             // der Wunschbrunnen: die Truhe im Grund der untersten Schale
