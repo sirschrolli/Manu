@@ -129,7 +129,80 @@ final class TradeModels {
                 .put(VALANCE, tex("market_stall_valance_" + color.getSerializedName())).put(TextureSlot.PARTICLE, post);
     }
 
+    // =====================================================================================
+    // Kartentisch (2.3.1)
+    // =====================================================================================
+
+    static final TextureSlot LEG = TextureSlot.create("leg");
+    static final TextureSlot MAP = TextureSlot.create("map");
+    static final TextureSlot PAPER = TextureSlot.create("paper");
+    static final TextureSlot THINGS = TextureSlot.create("things");
+
+    /**
+     * Der Kartentisch (Blick nach Norden: vorn liegen Tintenfass mit Feder und Kompass): vier Beine aus entrindeter dunkler Eiche
+     * mit Zargen und einem Quersteg, die Platte aus dunkler Eiche, darauf die große Karte und hinten zwei gerollte Karten.
+     */
+    static ModelTemplate mapTable() {
+        ExtendedModelTemplateBuilder b = BreweryModels.builder(LEG, PLANKS, MAP, PAPER, THINGS);
+        // Beine, Zargen, Quersteg
+        for (float[] p : new float[][] {{1, 1}, {12.5f, 1}, {1, 12.5f}, {12.5f, 12.5f}}) {
+            b.element(e -> box(e, p[0], 0, p[1], p[0] + 2.5f, 12, p[1] + 2.5f, all(LEG)));
+        }
+        b.element(e -> box(e, 3.5f, 9.5f, 1.75f, 12.5f, 12, 2.75f, all(PLANKS)));
+        b.element(e -> box(e, 3.5f, 9.5f, 13.25f, 12.5f, 12, 14.25f, all(PLANKS)));
+        b.element(e -> box(e, 1.75f, 9.5f, 3.5f, 2.75f, 12, 12.5f, all(PLANKS)));
+        b.element(e -> box(e, 13.25f, 9.5f, 3.5f, 14.25f, 12, 12.5f, all(PLANKS)));
+        b.element(e -> box(e, 2, 3, 7.25f, 14, 4.5f, 8.75f, all(PLANKS)));
+        // die Platte
+        b.element(e -> box(e, 0, 12, 0, 16, 14.5f, 16, all(PLANKS)));
+        // die Karte: um 180° gedreht, damit sie von vorn richtig herum liegt
+        b.element(e -> e.from(1, 14.5f, 1.5f).to(15, 14.6f, 14.5f)
+                .face(Direction.UP, f -> f.uvs(15, 14.5f, 1, 1.5f).texture(MAP))
+                .face(Direction.NORTH, f -> f.uvs(1, 0, 15, 0.1f).texture(PAPER))
+                .face(Direction.SOUTH, f -> f.uvs(1, 0, 15, 0.1f).texture(PAPER))
+                .face(Direction.EAST, f -> f.uvs(1, 0, 14, 0.1f).texture(PAPER))
+                .face(Direction.WEST, f -> f.uvs(1, 0, 14, 0.1f).texture(PAPER)));
+        // Tintenfass mit Feder (vorn links aus Sicht des Spielers)
+        b.element(e -> e.from(11.5f, 14.6f, 2.5f).to(13.5f, 16.4f, 4.5f)
+                .face(Direction.UP, f -> f.uvs(0, 0, 2, 2).texture(THINGS))
+                .face(Direction.NORTH, f -> f.uvs(0, 3, 2, 12).texture(THINGS))
+                .face(Direction.SOUTH, f -> f.uvs(2, 3, 4, 12).texture(THINGS))
+                .face(Direction.EAST, f -> f.uvs(0, 3, 2, 12).texture(THINGS))
+                .face(Direction.WEST, f -> f.uvs(2, 3, 4, 12).texture(THINGS)));
+        b.element(e -> e.from(11.75f, 15.6f, 3.5f).to(13.25f, 19.6f, 3.5f)
+                .rotation(r -> r.origin(12.5f, 15.6f, 3.5f).singleAxis(Direction.Axis.Z, -22.5f))
+                .face(Direction.NORTH, f -> f.uvs(10, 0, 16, 16).texture(THINGS))
+                .face(Direction.SOUTH, f -> f.uvs(16, 0, 10, 16).texture(THINGS)));
+        // der Kompass (vorn rechts)
+        b.element(e -> e.from(2.5f, 14.6f, 2.5f).to(5.5f, 15.2f, 5.5f)
+                .face(Direction.UP, f -> f.uvs(4, 0, 10, 6).texture(THINGS))
+                .face(Direction.NORTH, f -> f.uvs(4, 7, 10, 8).texture(THINGS))
+                .face(Direction.SOUTH, f -> f.uvs(4, 7, 10, 8).texture(THINGS))
+                .face(Direction.EAST, f -> f.uvs(4, 7, 10, 8).texture(THINGS))
+                .face(Direction.WEST, f -> f.uvs(4, 7, 10, 8).texture(THINGS)));
+        // zwei gerollte Karten hinten
+        b.element(e -> box(e, 2, 14.6f, 12.4f, 10.5f, 16.1f, 13.9f, all(PAPER)));
+        b.element(e -> box(e, 11.2f, 14.6f, 7, 12.6f, 15.9f, 14.2f, all(PAPER)));
+        return b.build();
+    }
+
+    static TextureMapping mapTableTextures() {
+        Material leg = new Material(Identifier.withDefaultNamespace("block/stripped_dark_oak_log"));
+        return new TextureMapping().put(LEG, leg).put(PLANKS, new Material(Identifier.withDefaultNamespace("block/dark_oak_planks")))
+                .put(MAP, tex("map_table_map")).put(PAPER, tex("map_table_paper")).put(THINGS, tex("map_table_things"))
+                .put(TextureSlot.PARTICLE, new Material(Identifier.withDefaultNamespace("block/dark_oak_planks")));
+    }
+
+    static void registerMapTable(BlockModelGenerators blocks) {
+        Block block = Trade.MAP_TABLE.get();
+        Identifier model = mapTable().create(block, mapTableTextures(), blocks.modelOutput);
+        blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, BlockModelGenerators.plainVariant(model))
+                .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
+        blocks.itemModelOutput.accept(block.asItem(), ItemModelUtils.plainModel(model));
+    }
+
     static void register(BlockModelGenerators blocks) {
+        registerMapTable(blocks);
         Block block = Trade.MARKET_STALL.get();
         ModelTemplate lower = half(false);
         ModelTemplate upper = half(true);

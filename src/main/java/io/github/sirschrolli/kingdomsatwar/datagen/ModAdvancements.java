@@ -324,6 +324,14 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .text("Market Day", "Markttag", "Sell something at your own market stall", "Verkaufe etwas an deinem eigenen Marktstand");
         node("kingdoms/market_gold", "kingdoms/market_day", ModItems.GOLD_COIN).goal().when("gold", p -> granted())
                 .text("Shopkeeper", "Krämerseele", "Earn a gold coin at one market stall", "Nimm an einem Marktstand eine Goldmünze ein");
+        // Kartentisch und Karawane (2.3.1)
+        node("kingdoms/caravan", "kingdoms/market_day", () -> io.github.sirschrolli.kingdomsatwar.registry.Trade.MAP_TABLE.get())
+                .when("dispatched", p -> granted())
+                .text("Long-Distance Trade", "Fernhandel", "Send a trade caravan from your map table to another village",
+                        "Schicke von deinem Kartentisch eine Handelskarawane in ein anderes Dorf");
+        node("kingdoms/caravan_gold", "kingdoms/caravan", () -> net.minecraft.world.item.Items.CHEST).goal().when("gold", p -> granted())
+                .text("Rich Cargo", "Reiche Fracht", "Have a caravan bring home at least a gold coin from a single journey",
+                        "Lass eine Karawane von einer einzigen Fahrt mindestens eine Goldmünze heimbringen");
         // Räucherei und Vorrat (2.2)
         node("kingdoms/smokehouse", "kingdoms/root", () -> io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKEHOUSE.get()).any()
                 .when("meat", p -> p.has(io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKED_MEAT.get()))

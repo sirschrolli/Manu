@@ -473,15 +473,19 @@ final class VampireGameTests {
     }
 
     /**
-     * Der Blutpfad (seit 2.3.1): Tropfen bringen Stufen (10 bis Stufe 2, 595 bis Stufe 15), je Stufe ein Punkt; die Reihen
+     * Der Blutpfad (seit 2.3.1): Tropfen bringen Stufen (ein langer Weg: 25 bis Stufe 2, 7175 bis Stufe 15), je Stufe ein Punkt; die Reihen
      * verlangen ihre Stufe; die Fähigkeiten wirken (Blut hält länger, Sonne, Lebensraub, Fledermaus); ein Mensch sammelt nichts.
      */
     private static void bloodPath(GameTestHelper helper) {
         floor(helper, Blocks.STONE);
         ServerPlayer player = survivor(helper, new Vec3(4.5, 1, 4.5));
         try {
-            helper.assertTrue(io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.total(2) == 10
-                    && io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.total(15) == 595, "Schwellen des Blutpfads");
+            // seit 2.3.1 ein langer Pfad: 25 Tropfen bis Stufe 2, 350 bis Stufe 5, 2325 bis Stufe 10, 7175 bis Stufe 15
+            helper.assertTrue(io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.total(2) == 25
+                    && io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.total(5) == 350
+                    && io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.total(10) == 2325
+                    && io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.total(15) == io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.TOTAL
+                    && io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.TOTAL == 7175, "Schwellen des Blutpfads");
             // ein Mensch sammelt keine Tropfen
             io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.gain(player, 50);
             helper.assertTrue(io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.of(player).essence() == 0, "Ein Mensch sammelt Tropfen");
@@ -489,9 +493,12 @@ final class VampireGameTests {
             var path = io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.of(player);
             helper.assertTrue(path.level() == 1 && path.unspent() == 1, "Ein frischer Vampir: Stufe 1 mit einem Punkt");
             // Blut trinken bringt ihn weiter
-            Vampirism.feed(player, 10);
+            Vampirism.feed(player, 24);
             path = io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.of(player);
-            helper.assertTrue(path.essence() == 10 && path.level() == 2 && path.unspent() == 2, "Nach zehn Tropfen nicht Stufe 2: " + path);
+            helper.assertTrue(path.essence() == 24 && path.level() == 1, "Schon vor 25 Tropfen Stufe 2: " + path);
+            Vampirism.feed(player, 1);
+            path = io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.of(player);
+            helper.assertTrue(path.essence() == 25 && path.level() == 2 && path.unspent() == 2, "Nach 25 Tropfen nicht Stufe 2: " + path);
             // die zweite Reihe erst ab Stufe 5
             helper.assertFalse(io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.learn(player,
                     io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.Skill.NIGHT_HUNTER), "Nachtjäger schon auf Stufe 2");
@@ -518,6 +525,16 @@ final class VampireGameTests {
             helper.assertTrue(io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.of(player).unspent() == 0, "Punkte übrig");
             helper.assertTrue(Math.abs(io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.drain(player) - 0.09f) < 1.0e-6, "Lebensraub");
             helper.assertTrue(io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.batTicks(player) == 1000, "Schattenschwinge");
+            // wer aus der Zeit vor 2.3.1 mehr Ränge hat, als seine Stufe jetzt hergibt, bekommt die Punkte zurück
+            io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.set(player, new io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.Path(
+                    595, List.of(3, 3, 2, 1, 1)));
+            helper.assertTrue(io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.check(player), "Zu viele Ränge bleiben stehen");
+            path = io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.of(player);
+            helper.assertTrue(path.essence() == 595 && path.spent() == 0 && path.level() == 6 && path.unspent() == 6,
+                    "Nach dem Zurücksetzen: " + path);
+            helper.assertFalse(io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.check(player), "Ein gültiger Pfad wird zurückgesetzt");
+            io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.set(player, new io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.Path(
+                    io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.TOTAL, List.of(3, 3, 3, 3, 3)));
             // mehr Tropfen als bis Stufe 15 nötig zählen nicht weiter
             io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.gain(player, 500);
             helper.assertTrue(io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.of(player).essence()

@@ -1102,6 +1102,7 @@ public final class ModEntities {
         event.put(HAPPY_GHAST.get(), net.minecraft.world.entity.animal.happyghast.HappyGhast.createAttributes().build());
         event.put(WANDERING_TRADER.get(), net.minecraft.world.entity.Mob.createMobAttributes().build());
         event.put(GUILD_HERALD.get(), io.github.sirschrolli.kingdomsatwar.entity.villager.GuildHerald.createAttributes().build());
+        event.put(Trade.CARAVAN_LEADER.get(), io.github.sirschrolli.kingdomsatwar.trade.CaravanLeader.createAttributes().build());
         event.put(PIGLIN.get(), net.minecraft.world.entity.monster.piglin.Piglin.createAttributes().build());
         event.put(PIGLIN_BRUTE.get(), net.minecraft.world.entity.monster.piglin.PiglinBrute.createAttributes().build());
         event.put(ZOMBIFIED_PIGLIN.get(), net.minecraft.world.entity.monster.zombie.ZombifiedPiglin.createAttributes().build());

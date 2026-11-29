@@ -63,7 +63,9 @@ final class VampireLang {
         text.add("vampire.kingdomsatwar.path.title", "Blood level %s", "Blutstufe %s");
         text.add("vampire.kingdomsatwar.path.level_up.hint", "A point is free – the K key opens the blood path.",
                 "Ein Punkt ist frei – Taste K öffnet den Blutpfad.");
-        text.add("hud.kingdomsatwar.vampire.path", "Blood level %s · %s drops to go", "Blutstufe %s · noch %s Tropfen");
+        text.add("vampire.kingdomsatwar.path.reset", "The blood path now demands far more blood: you are blood level %s, your points have been returned – spend them anew (K).",
+                "Der Blutpfad verlangt jetzt viel mehr Blut: Du bist Blutstufe %s, deine Punkte sind zurückgegeben – verteile sie neu (K).");
+        text.add("hud.kingdomsatwar.vampire.path","Blood level %s · %s drops to go", "Blutstufe %s · noch %s Tropfen");
         text.add("hud.kingdomsatwar.vampire.path.max", "Blood level %s · complete", "Blutstufe %s · vollendet");
         text.add("hud.kingdomsatwar.vampire.path.points", "+%s (%s)", "+%s (%s)");
         text.add("vampire.kingdomsatwar.skill.bloodthirst", "Bloodthirst", "Blutdurst");

@@ -449,6 +449,9 @@ public final class Vampirism {
     @SubscribeEvent
     static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            if (isVampire(player)) {
+                BloodPath.check(player);   // seit 2.3.1 braucht der Blutpfad mehr Blut: zu viele Ränge? Dann Punkte zurück
+            }
             update(player);
         }
     }

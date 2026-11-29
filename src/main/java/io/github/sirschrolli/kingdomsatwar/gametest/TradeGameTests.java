@@ -6,6 +6,8 @@ import io.github.sirschrolli.kingdomsatwar.entity.villager.VillagerEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
 import io.github.sirschrolli.kingdomsatwar.registry.Trade;
+import io.github.sirschrolli.kingdomsatwar.trade.Caravan;
+import io.github.sirschrolli.kingdomsatwar.trade.CaravanLeader;
 import io.github.sirschrolli.kingdomsatwar.trade.MarketPrices;
 import io.github.sirschrolli.kingdomsatwar.trade.MarketStallBlock;
 import io.github.sirschrolli.kingdomsatwar.trade.MarketStallBlockEntity;
@@ -42,7 +44,9 @@ import net.neoforged.neoforge.registries.DeferredHolder;
  * Tests des Handels (2.3): die Marktpreise (Posten, Härte, Sterne, was der Markt nicht nimmt), der Marktstand mit zwei Hälften
  * (aufstellen, umfärben, abbauen), die Kasse (Münzen werden gewechselt), das Fenster (nur Marktwaren in die Auslage), der Verkauf
  * an einen Dorfbewohner, der selbst hinübergeht, und die Nacht (geschlossen). Die Tests mit Tageszeit laufen in eigenen
- * Durchgängen (sie stellen die Uhr der Welt).
+ * Durchgängen (sie stellen die Uhr der Welt). Seit 2.3.1 der Kartentisch: die Rechnung der Karawane (Weite, Nachfrage, Sättigung,
+ * Proviant, Gefahr, Dauer), der Tisch selbst, der Aufbruch (Kosten, Ladung, Lamas, die niemand anfassen kann, der Tisch hält),
+ * die Heimkehr mit dem Erlös (nach einem Überfall die Hälfte) und die Landkarte.
  */
 final class TradeGameTests {
     private static final Identifier ARENA = KingdomsAtWar.id("test_arena");
@@ -59,13 +63,24 @@ final class TradeGameTests {
             ModGameTests.TEST_FUNCTIONS.register("market_stall_sale", () -> TradeGameTests::sale);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NIGHT =
             ModGameTests.TEST_FUNCTIONS.register("market_stall_night", () -> TradeGameTests::night);
+    // Kartentisch und Karawane (2.3.1)
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CARAVAN =
+            ModGameTests.TEST_FUNCTIONS.register("caravan_math", () -> TradeGameTests::caravanMath);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MAP_TABLE =
+            ModGameTests.TEST_FUNCTIONS.register("map_table_place", () -> TradeGameTests::mapTablePlace);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DISPATCH =
+            ModGameTests.TEST_FUNCTIONS.register("map_table_dispatch", () -> TradeGameTests::dispatch);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HOMECOMING =
+            ModGameTests.TEST_FUNCTIONS.register("map_table_homecoming", () -> TradeGameTests::homecoming);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TERRAIN =
+            ModGameTests.TEST_FUNCTIONS.register("map_table_terrain", () -> TradeGameTests::terrain);
 
     private TradeGameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(PRICES, STALL, TILL, MENU)) {
+        for (var test : List.of(PRICES, STALL, TILL, MENU, CARAVAN, MAP_TABLE, DISPATCH, HOMECOMING, TERRAIN)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 200, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -263,5 +278,221 @@ final class TradeGameTests {
             helper.assertTrue(stall.getItem(0).getCount() == 22 && stall.till() == 0, "Die Ware ist weg");
             helper.succeed();
         });
+    }
+
+    // =====================================================================================
+    // Kartentisch und Karawane (2.3.1)
+    // =====================================================================================
+
+    /** Stellt einen Kartentisch auf (Blick nach Norden) und gibt ihn {@code owner} (oder niemandem). */
+    private static io.github.sirschrolli.kingdomsatwar.trade.MapTableBlockEntity mapTable(GameTestHelper helper, BlockPos pos,
+            @org.jspecify.annotations.Nullable ServerPlayer owner) {
+        helper.setBlock(pos, Trade.MAP_TABLE.get().defaultBlockState());
+        BlockPos abs = helper.absolutePos(pos);
+        if (owner != null) {
+            Trade.MAP_TABLE.get().setPlacedBy(helper.getLevel(), abs, helper.getLevel().getBlockState(abs), owner, new ItemStack(Trade.MAP_TABLE.get()));
+        }
+        if (!(helper.getLevel().getBlockEntity(abs) instanceof io.github.sirschrolli.kingdomsatwar.trade.MapTableBlockEntity table)) {
+            throw helper.assertionException("Kein Kartentisch bei " + pos);
+        }
+        return table;
+    }
+
+    /**
+     * Die Rechnung der Karawane: Weite (je 100 Blöcke 2,5 %, höchstens 40 %), Proviant und Geleit, Gefahr (mit Geleit zwei Fünftel),
+     * Dauer, Nachfrage (+20 %), Sättigung (das zweite Bündel derselben Ware bringt 15 % weniger – Aufteilen hilft nicht, Mischen
+     * schon), die Hälfte nach einem Überfall, was ein Dorf sucht (fest für drei Tage) und eine Fahrt, die gespeichert wird.
+     */
+    private static void caravanMath(GameTestHelper helper) {
+        helper.assertTrue(Caravan.distanceBonus(0) == 0.0 && Math.abs(Caravan.distanceBonus(400) - 0.10) < 1.0e-9
+                && Caravan.distanceBonus(50000) == 0.40, "Weite");
+        helper.assertTrue(Caravan.fee(150) == 2 && Caravan.fee(600) == 5 && Caravan.escortFee(600) == 13, "Proviant und Geleit");
+        helper.assertTrue(Math.abs(Caravan.risk(600, false) - 0.10) < 1.0e-9 && Math.abs(Caravan.risk(600, true) - 0.04) < 1.0e-9
+                && Caravan.risk(100000, false) == 0.20, "Gefahr");
+        helper.assertTrue(Caravan.duration(600) == 9200, "Dauer: " + Caravan.duration(600));
+        List<ItemStack> one = List.of(new ItemStack(Items.WHEAT, 64));
+        double full = Caravan.revenue(one, 0, List.of(), false);
+        helper.assertTrue(Math.abs(full - 16.0) < 1.0e-9, "64 Weizen: " + full);
+        double two = Caravan.revenue(List.of(new ItemStack(Items.WHEAT, 64), new ItemStack(Items.WHEAT, 64)), 0, List.of(), false);
+        helper.assertTrue(Math.abs(two - 16.0 * 1.85) < 1.0e-9, "Das zweite Bündel ist nicht weniger wert: " + two);
+        double split = Caravan.revenue(List.of(new ItemStack(Items.WHEAT, 32), new ItemStack(Items.WHEAT, 32), new ItemStack(Items.WHEAT, 32),
+                new ItemStack(Items.WHEAT, 32)), 0, List.of(), false);
+        helper.assertTrue(Math.abs(split - two) < 1.0e-9, "Aufteilen umgeht die Sättigung: " + split);
+        double mixed = Caravan.revenue(List.of(new ItemStack(Items.WHEAT, 64), new ItemStack(Items.CARROT, 64)), 0, List.of(), false);
+        helper.assertTrue(mixed > two, "Gemischte Ladung bringt nicht mehr");
+        double many = Caravan.revenue(java.util.Collections.nCopies(9, new ItemStack(Items.WHEAT, 64)), 0, List.of(), false);
+        helper.assertTrue(Math.abs(many - 16.0 * (1 + 0.85 + 0.7 + 0.55 + 0.4 * 5)) < 1.0e-9, "Neun Stapel Weizen: " + many);
+        double wanted = Caravan.revenue(one, 0, List.of(MarketPrices.Category.GRAIN), false);
+        helper.assertTrue(Math.abs(wanted - 16.0 * 1.2) < 1.0e-9, "Gesuchtes bringt nicht 20 % mehr: " + wanted);
+        double far = Caravan.revenue(one, 400, List.of(), true);
+        helper.assertTrue(Math.abs(far - 16.0 * 0.7 * 1.1) < 1.0e-6, "Weite und Härte: " + far);
+        helper.assertTrue(Caravan.revenue(List.of(new ItemStack(Items.DIAMOND, 10)), 400, List.of(), false) == 0.0, "Diamanten verkauft");
+        BlockPos village = new BlockPos(812, 70, -340);
+        Caravan.Trip trip = new Caravan.Trip(village, "Eichenfurt", one, 100L, 9300L, true, 31, true, List.of(0, 3));
+        helper.assertTrue(trip.payout() == 15, "Nach dem Überfall nicht die Hälfte");
+        helper.assertTrue(trip.leg(100L) == 0 && trip.leg(4100L) == 1 && trip.leg(9000L) == 2, "Wegstücke");
+        var saved = Caravan.Trip.CODEC.encodeStart(helper.getLevel().registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), trip)
+                .getOrThrow();
+        Caravan.Trip loaded = Caravan.Trip.CODEC.parse(helper.getLevel().registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), saved)
+                .getOrThrow();
+        helper.assertTrue(loaded.target().equals(village) && loaded.name().equals("Eichenfurt") && loaded.revenue() == 31 && loaded.robbed()
+                && loaded.escort() && loaded.back() == 9300L && loaded.cargo().size() == 1 && loaded.cargo().get(0).getCount() == 64
+                && loaded.demanded().equals(List.of(0, 3)), "Die Fahrt übersteht das Speichern nicht");
+        // was ein Dorf sucht: zwei verschiedene Gruppen, drei Tage lang dieselben, irgendwann andere
+        List<MarketPrices.Category> first = Caravan.demand(village, 0);
+        helper.assertTrue(first.size() == 2 && first.get(0) != first.get(1), "Nicht zwei verschiedene Gruppen gesucht");
+        helper.assertTrue(first.equals(Caravan.demand(village, 2)), "Die Nachfrage wechselt vor dem dritten Tag");
+        boolean changes = false;
+        for (long day = 3; day < 90 && !changes; day += 3) {
+            changes = !Caravan.demand(village, day).equals(first);
+        }
+        helper.assertTrue(changes, "Die Nachfrage wechselt nie");
+        helper.succeed();
+    }
+
+    /** Der Tisch: Besitzer, Ladung nur aus Marktwaren, die Kasse wechselt, beim Abbau fällt alles heraus. */
+    private static void mapTablePlace(GameTestHelper helper) {
+        floor(helper);
+        ServerPlayer owner = helper.makeMockServerPlayerInLevel();
+        BlockPos pos = new BlockPos(4, 1, 4);
+        var table = mapTable(helper, pos, owner);
+        helper.assertTrue(table.mayOpen(owner) && table.ownerName().equals(owner.getName().getString()), "Der Tisch gehört nicht dem, der ihn aufstellt");
+        helper.assertTrue(table.canPlaceItem(0, new ItemStack(Items.WHEAT)), "Weizen lässt sich nicht laden");
+        helper.assertFalse(table.canPlaceItem(0, new ItemStack(Items.DIAMOND)), "Diamanten als Ladung");
+        helper.assertFalse(table.canPlaceItem(io.github.sirschrolli.kingdomsatwar.trade.MapTableBlockEntity.BRONZE, new ItemStack(Coin.BRONZE.item())),
+                "Münzen in die Kasse gelegt");
+        var menu = (io.github.sirschrolli.kingdomsatwar.trade.MapTableMenu) table.createMenu(1, owner.getInventory(), owner);
+        helper.assertTrue(menu != null && !menu.getSlot(0).mayPlace(new ItemStack(Items.IRON_INGOT)) && menu.getSlot(8).mayPlace(new ItemStack(Items.BEEF)),
+                "Das Fenster nimmt die falschen Waren");
+        table.deposit(100);
+        helper.assertTrue(table.till() == 100 && table.getItem(io.github.sirschrolli.kingdomsatwar.trade.MapTableBlockEntity.GOLD).getCount() == 1,
+                "Die Kasse wechselt nicht: " + table.till());
+        table.setItem(0, new ItemStack(Items.WHEAT, 10));
+        helper.assertFalse(table.away(), "Ohne Fahrt unterwegs");
+        helper.getLevel().destroyBlock(helper.absolutePos(pos), true);
+        helper.runAfterDelay(2, () -> {
+            helper.assertItemEntityPresent(Trade.MAP_TABLE.get().asItem(), pos, 3.0);
+            helper.assertItemEntityPresent(Items.WHEAT, pos, 3.0);
+            helper.assertItemEntityPresent(Coin.GOLD.item(), pos, 3.0);
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Der Aufbruch: Das nahe Dorf lässt sich nicht wählen, das ferne schon; die Karawane nimmt nur Marktwaren mit, der Proviant
+     * wird bezahlt, eine zweite Fahrt und der Geleitschutz lassen sich nicht mehr ändern, und der Tisch hält. Der Führer zieht mit
+     * zwei Packlamas los – an die sich niemand heranmachen kann.
+     */
+    private static void dispatch(GameTestHelper helper) {
+        floor(helper);
+        ServerPlayer owner = helper.makeMockServerPlayerInLevel();
+        owner.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        owner.getInventory().clearContent();
+        owner.getInventory().setItem(5, new ItemStack(Coin.SILVER.item(), 2));
+        BlockPos pos = new BlockPos(4, 1, 4);
+        var table = mapTable(helper, pos, owner);
+        BlockPos abs = helper.absolutePos(pos);
+        table.setVillages(List.of(new io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageLocator.Found(abs.offset(400, 0, 0), "Eichenfurt",
+                        io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageStyle.TIMBER),
+                new io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageLocator.Found(abs.offset(60, 0, 30), "Nahdorf",
+                        io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageStyle.CLAY)));
+        helper.assertFalse(table.select(0), "Ein Dorf um die Ecke lässt sich wählen");
+        helper.assertTrue(table.select(1), "Das ferne Dorf lässt sich nicht wählen");
+        helper.assertFalse(table.dispatch(owner), "Ohne Ladung aufgebrochen");
+        table.setItem(0, new ItemStack(Items.WHEAT, 64));
+        table.setItem(2, new ItemStack(Items.DIAMOND, 3));
+        helper.assertTrue(table.cost() == 4, "Proviant für 400 Blöcke: " + table.cost());
+        helper.assertTrue(table.dispatch(owner), "Die Karawane bricht nicht auf");
+        helper.assertTrue(table.trip() != null && table.trip().name().equals("Eichenfurt") && table.getItem(0).isEmpty(), "Die Ladung ist nicht fort");
+        helper.assertTrue(table.getItem(2).is(Items.DIAMOND), "Die Diamanten gingen mit");
+        helper.assertTrue(io.github.sirschrolli.kingdomsatwar.economy.Coins.total(owner) == 14, "Proviant nicht bezahlt: "
+                + io.github.sirschrolli.kingdomsatwar.economy.Coins.total(owner));
+        long day = Math.floorDiv(helper.getLevel().getOverworldClockTime(), 24000L);
+        boolean grain = Caravan.demand(abs.offset(400, 0, 0), day).contains(MarketPrices.Category.GRAIN);
+        int expected = (int) Math.floor(16.0 * (1.1 + (grain ? Caravan.DEMAND_BONUS : 0.0)));
+        helper.assertTrue(table.trip().revenue() == expected, "Erlös für 64 Weizen über 400 Blöcke: " + table.trip().revenue() + " statt " + expected);
+        // eine zweite Fahrt, der Geleitschutz während der Fahrt, Abbauen: alles nicht
+        table.setItem(0, new ItemStack(Items.CARROT, 20));
+        helper.assertFalse(table.dispatch(owner), "Zwei Karawanen zugleich");
+        var menu = (io.github.sirschrolli.kingdomsatwar.trade.MapTableMenu) table.createMenu(1, owner.getInventory(), owner);
+        menu.clickMenuButton(owner, io.github.sirschrolli.kingdomsatwar.trade.MapTableMenu.ESCORT);
+        helper.assertFalse(table.escort(), "Geleitschutz während der Fahrt gebucht");
+        helper.assertTrue(table.away(), "Der Tisch weiß nicht, dass die Karawane fort ist");
+        helper.assertTrue(helper.getLevel().getBlockState(abs).getDestroyProgress(owner, helper.getLevel(), abs) == 0.0f, "Der Tisch lässt sich abbauen");
+        helper.runAfterDelay(3, () -> {
+            List<CaravanLeader> leaders = helper.getLevel().getEntitiesOfClass(CaravanLeader.class, new net.minecraft.world.phys.AABB(abs).inflate(10),
+                    leader -> !leader.delivering());
+            helper.assertTrue(leaders.size() == 1, "Kein aufbrechender Karawanenführer: " + leaders.size());
+            CaravanLeader leader = leaders.get(0);
+            helper.assertTrue(leader.pack().size() == 2, "Nicht zwei Packlamas");
+            for (var llama : leader.pack()) {
+                helper.assertTrue(llama.entityTags().contains(CaravanLeader.PACK_TAG) && llama.isLeashed() && llama.isInvulnerable() && llama.hasChest(),
+                        "Ein Packlama ohne Schlagwort, Strick, Kisten oder Schutz");
+                owner.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                owner.interactOn(llama, InteractionHand.MAIN_HAND, llama.position());
+                helper.assertTrue(llama.isLeashed() && !llama.isVehicle(), "Am Packlama lässt sich etwas machen");
+            }
+            leader.discard();
+            helper.runAfterDelay(1, () -> {
+                for (var llama : leader.pack()) {
+                    helper.assertTrue(llama.isRemoved(), "Die Lamas bleiben, wenn der Führer geht");
+                }
+                helper.succeed();
+            });
+        });
+    }
+
+    /**
+     * Die Heimkehr: Ist die Fahrt um und jemand in der Nähe, kommt die Karawane aus der Richtung des Dorfs und legt den Erlös in die
+     * Kasse, sobald sie am Tisch ist; nach einem Überfall ist es nur die Hälfte. Danach lässt sich der Tisch wieder abbauen.
+     */
+    private static void homecoming(GameTestHelper helper) {
+        floor(helper);
+        BlockPos pos = new BlockPos(4, 1, 4);
+        var table = mapTable(helper, pos, null);
+        BlockPos abs = helper.absolutePos(pos);
+        long now = helper.getLevel().getGameTime();
+        // die Fahrt ist noch nicht um (sonst legte der Tisch selbst den Erlös hin, weil niemand zusieht) – die Heimkehr lösen wir selbst aus
+        table.setTrip(new Caravan.Trip(abs.offset(0, 0, 500), "Eichenfurt", List.of(new ItemStack(Items.WHEAT, 64)), now - 1000L, now + 100000L,
+                false, 100, false, List.of()));
+        helper.assertTrue(table.away(), "Während der Fahrt nicht unterwegs");
+        // im Spiel erscheint sie 34 Blöcke vor dem Tisch; im Test läuft die Welt nur rund um den Tisch – hier also näher
+        helper.assertTrue(table.homecoming(helper.getLevel(), 4.0), "Die Karawane kommt nicht heim");
+        // (nur die heimkehrende Karawane dieses Tischs – die Tests laufen nebeneinander)
+        List<CaravanLeader> leaders = helper.getLevel().getEntitiesOfClass(CaravanLeader.class, new net.minecraft.world.phys.AABB(abs).inflate(8),
+                CaravanLeader::delivering);
+        helper.assertTrue(leaders.size() == 1, "Kein heimkehrender Karawanenführer: " + leaders.size());
+        CaravanLeader leader = leaders.get(0);
+        helper.assertTrue(leader.getZ() > abs.getZ() + 3, "Die Karawane kommt nicht aus der Richtung des Dorfs");
+        // ein Stück weiter ist er am Tisch
+        leader.snapTo(abs.getX() + 0.5, abs.getY(), abs.getZ() + 2.5, 180.0f, 0.0f);
+        helper.runAfterDelay(3, () -> {
+            helper.assertTrue(table.trip() == null && table.till() == 100 && table.lastPayout() == 100 && !table.lastRobbed(),
+                    "Der Erlös ist nicht in der Kasse: " + table.till());
+            helper.assertFalse(table.away(), "Nach der Heimkehr noch unterwegs");
+            helper.assertFalse(leader.delivering(), "Der Führer liefert zweimal");
+            // ein Überfall: nur die Hälfte
+            long later = helper.getLevel().getGameTime();
+            table.setTrip(new Caravan.Trip(abs.offset(500, 0, 0), "Eichenfurt", List.of(new ItemStack(Items.WHEAT, 64)), later - 1000L, later - 1L,
+                    false, 31, true, List.of()));
+            table.arrive(helper.getLevel());
+            helper.assertTrue(table.till() == 115 && table.lastPayout() == 15 && table.lastRobbed() && table.trips() == 2,
+                    "Nach dem Überfall: " + table.till());
+            leader.discard();
+            helper.succeed();
+        });
+    }
+
+    /** Die Landkarte: 128 × 128 Punkte, jede Landschaft bekannt, die Schummerung in drei Stufen. */
+    private static void terrain(GameTestHelper helper) {
+        byte[] map = io.github.sirschrolli.kingdomsatwar.trade.TerrainMap.renderNow(helper.getLevel(), 0, 0);
+        int size = io.github.sirschrolli.kingdomsatwar.trade.TerrainMap.SIZE;
+        helper.assertTrue(map.length == size * size, "Die Karte hat " + map.length + " Punkte");
+        for (byte b : map) {
+            int kind = b & 31;
+            int shade = (b >> 5) & 3;
+            helper.assertTrue(kind <= io.github.sirschrolli.kingdomsatwar.trade.TerrainMap.MAGIC && shade <= 2, "Unbekannter Punkt " + b);
+        }
+        helper.succeed();
     }
 }

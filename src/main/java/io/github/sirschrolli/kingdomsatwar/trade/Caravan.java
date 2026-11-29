@@ -15,7 +15,9 @@ import net.minecraft.world.item.ItemStack;
  * 40 %), und was das Dorf gerade sucht, bringt noch einmal 20 % mehr. Dafür dauert die Fahrt (hin und zurück drei Blöcke je
  * Sekunde, dazu eine Minute auf dem Markt), kostet Proviant – und unterwegs lauern Banditen: je weiter, desto eher (4 % und je
  * 100 Blöcke 1 % mehr, höchstens 20 %). Ein Überfall kostet die Hälfte des Erlöses. Wer {@linkplain #escortFee Geleitschutz}
- * bezahlt, wird nur noch selten überfallen (zwei Fünftel).
+ * bezahlt, wird nur noch selten überfallen (zwei Fünftel). Und kein Dorf kauft beliebig viel vom Selben: Von jeder Ware gehen die
+ * ersten 64 Stück zum vollen Preis, jedes weitere Bündel von 64 bringt 15 % weniger (bis auf 40 % – siehe {@link #saturation}).
+ * Wer gemischte Ladung schickt, fährt besser.
  */
 public final class Caravan {
     /** So schnell zieht die Karawane (Blöcke je Sekunde). */
@@ -65,24 +67,55 @@ public final class Caravan {
         return List.of(all[first], all[second]);
     }
 
+    /** Sättigung: So viel vom Preis bringt das {@code bundle}-te Bündel (je 64 Stück) derselben Ware – 1, 0,85, 0,7 … bis 0,4. */
+    public static double saturation(int bundle) {
+        return Math.max(0.4, 1.0 - 0.15 * bundle);
+    }
+
     /**
      * Was die Waren in diesem Dorf bringen (Bronze, ohne Überfall): Marktpreis (unter Härte 70 %) mal Weite, das Gesuchte noch
-     * einmal mehr.
+     * einmal mehr – und vom Selben nimmt das Dorf nur die ersten 64 Stück zum vollen Preis ({@link #saturation}).
      */
     public static double revenue(List<ItemStack> cargo, double distance, List<Category> demanded, boolean hard) {
         double total = 0.0;
+        List<ItemStack> kinds = new ArrayList<>();
+        List<Integer> loaded = new ArrayList<>();
         for (ItemStack stack : cargo) {
-            double value = MarketPrices.value(stack, stack.getCount(), hard);
+            int count = stack.getCount();
+            double value = MarketPrices.value(stack, count, hard);
+            if (value <= 0.0) {
+                continue;
+            }
+            // wie viel von dieser Ware schon auf den Lamas liegt
+            int kind = -1;
+            for (int i = 0; i < kinds.size() && kind < 0; i++) {
+                if (ItemStack.isSameItemSameComponents(kinds.get(i), stack)) {
+                    kind = i;
+                }
+            }
+            int before = 0;
+            if (kind < 0) {
+                kinds.add(stack);
+                loaded.add(count);
+            } else {
+                before = loaded.get(kind);
+                loaded.set(kind, before + count);
+            }
+            double units = 0.0;
+            for (int n = 0; n < count; n++) {
+                units += saturation((before + n) / 64);
+            }
             Category category = MarketPrices.category(stack);
             double bonus = 1.0 + distanceBonus(distance) + (category != null && demanded.contains(category) ? DEMAND_BONUS : 0.0);
-            total += value * bonus;
+            total += value / count * units * bonus;
         }
         return total;
     }
 
     /**
      * Eine Fahrt: wohin (Mitte des Dorfs und sein Name), was geladen ist, wann sie aufbrach und wann sie zurück ist, ob mit
-     * Geleitschutz, was sie einbringt und ob sie überfallen wird (beides beim Aufbruch ausgewürfelt), und was das Dorf suchte.
+     * Geleitschutz, was die Waren im Dorf bringen ({@code revenue}, ohne Überfall) und ob sie überfallen wird (beides beim Aufbruch
+     * ausgewürfelt), und was das Dorf suchte.
      */
     public record Trip(BlockPos target, String name, List<ItemStack> cargo, long start, long back, boolean escort, int revenue, boolean robbed,
                        List<Integer> demanded) {
@@ -100,6 +133,11 @@ public final class Caravan {
         public Trip {
             cargo = List.copyOf(cargo);
             demanded = List.copyOf(demanded);
+        }
+
+        /** Was sie heimbringt (Bronze): den Erlös – nach einem Überfall nur die Hälfte. */
+        public int payout() {
+            return this.robbed ? this.revenue / 2 : this.revenue;
         }
 
         /** Wie weit die Fahrt ist (0 beim Aufbruch, 1 zurück). */

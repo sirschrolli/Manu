@@ -2060,13 +2060,20 @@ public class ModRecipeProvider extends RecipeProvider {
                 .save(output, key("feast"));
     }
 
-    /** Der Handel (2.3): der Marktstand – Markise aus Wolle, zwei Pfosten, Theke mit Fass. */
+    /** Der Handel (2.3): der Marktstand – Markise aus Wolle, zwei Pfosten, Theke mit Fass; der Kartentisch (2.3.1). */
     private void trade() {
         shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Trade.MARKET_STALL.get())
                 .pattern("WWW").pattern("S S").pattern("PBP")
                 .define('W', ItemTags.WOOL).define('S', Items.STICK).define('P', ItemTags.PLANKS).define('B', Items.BARREL)
                 .unlockedBy("has_coin", has(ModItems.BRONZE_COIN.get()))
                 .save(output, key("market_stall"));
+        // der Kartentisch (2.3.1): Karte und Kompass auf einem Tisch aus dunkler Eiche
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Trade.MAP_TABLE.get())
+                .pattern("PMC").pattern("SSS").pattern("L L")
+                .define('P', Items.PAPER).define('M', Items.MAP).define('C', Items.COMPASS).define('S', Items.DARK_OAK_SLAB)
+                .define('L', Items.STRIPPED_DARK_OAK_LOG)
+                .unlockedBy("has_compass", has(Items.COMPASS))
+                .save(output, key("map_table"));
     }
 
     /** Die Schneiderei (2.2): der Tisch und die drei Kleidungsstücke (aus Wolle, gefärbt wie Leder). */

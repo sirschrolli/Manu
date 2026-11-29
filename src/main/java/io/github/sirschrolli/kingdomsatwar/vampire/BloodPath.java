@@ -26,10 +26,13 @@ import net.minecraft.world.entity.player.Player;
  * auf seinem eigenen kleinen Pfad weiter: {@value #MAX_LEVEL} Blutstufen, für jede einen Punkt, und fünf Fähigkeiten mit je
  * {@value Skill#MAX_RANK} Rängen (also genau so viele Ränge wie Punkte – ganz oben ist alles ausgebaut). Die Fähigkeiten stehen
  * in drei Reihen: ab Stufe 1 Blutdurst und Sonnenhaut, ab Stufe 5 Nachtjäger und Lebensraub, ab Stufe 10 die Schattenschwinge.
- * Wie viele Tropfen es bis zur nächsten Stufe braucht, wächst: erst 10, dann je 5 mehr (bis Stufe 15 zusammen 595).
+ * Wie viele Tropfen es bis zur nächsten Stufe braucht, wächst kräftig (seit 2.3.1): erst 25, dann immer mehr – für die letzte
+ * Stufe 1260, bis Stufe 15 zusammen {@value #TOTAL}. Der Pfad ist lang: Wer ihn ganz gehen will, muss sehr viel Blut trinken.
  */
 public final class BloodPath {
     public static final int MAX_LEVEL = 15;
+    /** So viele Tropfen braucht es bis zur höchsten Stufe (seit 2.3.1; zuvor 595). */
+    public static final int TOTAL = 7175;
 
     /** Die Fähigkeiten des Blutpfads: ab welcher Blutstufe es sie gibt. */
     public enum Skill implements StringRepresentable {
@@ -128,11 +131,16 @@ public final class BloodPath {
     // Stufen
     // =====================================================================================
 
-    /** So viele Tropfen braucht es bis Blutstufe {@code level} (insgesamt): Stufe 2 bei 10, dann je Stufe 5 mehr als zuvor. */
+    /**
+     * So viele Tropfen braucht es bis Blutstufe {@code level} (insgesamt). Der Schritt auf Stufe {@code k + 1} kostet
+     * {@code 20·k + 5·k²}: 25 bis Stufe 2, 60 bis Stufe 3 … 1260 für die letzte – zusammen 350 bis Stufe 5, 2325 bis Stufe 10
+     * und {@value #TOTAL} bis Stufe 15.
+     */
     public static int total(int level) {
         int total = 0;
         for (int l = 2; l <= Math.min(level, MAX_LEVEL); l++) {
-            total += 10 + 5 * (l - 2);
+            int k = l - 1;
+            total += 20 * k + 5 * k * k;
         }
         return total;
     }
@@ -216,6 +224,27 @@ public final class BloodPath {
         io.github.sirschrolli.kingdomsatwar.advancement.Achievements.grant(player, "hero/blood_skill");
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.6f, 0.7f);
         Vampirism.update(player);
+        return true;
+    }
+
+    /**
+     * Passen die Ränge noch zur Blutstufe? Seit 2.3.1 braucht der Pfad viel mehr Blut – wer vorher schon weiter war, hat
+     * vielleicht mehr Ränge, als seine Stufe jetzt hergibt (oder eine Fähigkeit über seiner Stufe). Dann bekommt er alle Punkte
+     * zurück und verteilt sie neu; die gesammelten Tropfen bleiben. {@code true}, wenn zurückgesetzt wurde.
+     */
+    public static boolean check(ServerPlayer player) {
+        Path path = of(player);
+        boolean invalid = path.spent() > path.level();
+        for (Skill skill : Skill.values()) {
+            if (path.rank(skill) > 0 && skill.level() > path.level()) {
+                invalid = true;
+            }
+        }
+        if (!invalid) {
+            return false;
+        }
+        player.setData(ModAttachments.BLOOD_PATH, new Path(path.essence(), List.of()));
+        player.sendSystemMessage(Component.translatable("vampire.kingdomsatwar.path.reset", path.level()).withStyle(ChatFormatting.DARK_RED));
         return true;
     }
 
