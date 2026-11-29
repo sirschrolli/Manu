@@ -33,8 +33,8 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
  * Räumt nach dem Bewuchs in den eigenen Bauwerken auf (seit 2.0): Dörfer und die älteren Bauwerke entstehen vor Bäumen und
  * Blumen. Danach streuen die Pilzflecken der Biome auch auf Dielen, Fässer, Mauern und sonnige Wege (Licht gibt es beim
  * Erzeugen noch nicht – im Spiel fielen sie beim nächsten Anstoß ab), und manches Gewächs landet, wo es keinen Halt hat.
- * Läuft als letztes Feature eines Chunks über die Teile der eigenen Bauwerke in ihm und in den Streifen der Nachbarn, in
- * die der Bewuchs dieses Chunks reicht: Pilze bleiben nur auf natürlichem Grund im Schatten, Pflanzen nur, wo sie stehen
+ * Läuft als letztes Feature eines Chunks über die Teile der eigenen Bauwerke, die ihn berühren – in ihm und in den Streifen
+ * der Nachbarn, in die der Bewuchs dieses Chunks reicht: Pilze bleiben nur auf natürlichem Grund im Schatten, Pflanzen nur, wo sie stehen
  * können.
  */
 public record StructureTidyFeature() implements Feature {
@@ -62,25 +62,20 @@ public record StructureTidyFeature() implements Feature {
         java.util.List<BoundingBox> parts = new java.util.ArrayList<>();
         int low = Integer.MAX_VALUE;
         int high = Integer.MIN_VALUE;
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dz = -1; dz <= 1; dz++) {
-                if (!region.hasChunk(chunk.x() + dx, chunk.z() + dz)) {
-                    continue;
+        // nur die Bauwerke, die dieser Chunk kennt (wie beim Bauen: deren Anfänge sind beim Erzeugen sicher erreichbar – die
+        // Verweise der Nachbarn zeigen womöglich auf Chunks, die die Weltgenerierung hier nicht hergibt)
+        for (StructureStart start : structures.startsForStructure(chunk.x(), chunk.z(), StructureTidyFeature::ours)) {
+            if (!seen.add(start) || !start.getBoundingBox().intersects(area)) {
+                continue;
+            }
+            for (StructurePiece piece : start.getPieces()) {
+                BoundingBox box = piece.getBoundingBox();
+                if (box.intersects(area)) {
+                    parts.add(box);
                 }
-                for (StructureStart start : structures.startsForStructure(chunk.x() + dx, chunk.z() + dz, StructureTidyFeature::ours)) {
-                    if (!seen.add(start) || !start.getBoundingBox().intersects(area)) {
-                        continue;
-                    }
-                    for (StructurePiece piece : start.getPieces()) {
-                        BoundingBox box = piece.getBoundingBox();
-                        if (box.intersects(area)) {
-                            parts.add(box);
-                        }
-                        if (box.intersects(own)) {
-                            low = Math.min(low, box.minY());
-                            high = Math.max(high, box.maxY());
-                        }
-                    }
+                if (box.intersects(own)) {
+                    low = Math.min(low, box.minY());
+                    high = Math.max(high, box.maxY());
                 }
             }
         }
