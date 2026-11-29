@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "G": "minecraft:glass_bottle",
+    "K": "kingdomsatwar:brew_kettle"
+  },
+  "pattern": [
+    " C ",
+    "CKC",
+    " G "
+  ],
+  "result": {
+    "id": "kingdomsatwar:still"
+  }
+}

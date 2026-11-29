@@ -601,7 +601,9 @@ Optionen → Steuerung) in eine **Vampirfledermaus** und mit derselben Taste zur
 Bild, die anderen sehen eine Wolke aus Rauch und roten Funken – und dann eine große Fledermaus mit glühend roten Augen,
 Fangzähnen und karmesinroten Flughäuten, ohne Namen über dem Kopf.
 
-**Klein, flink, kaum zu sehen.** Die Fledermaus ist halb so groß wie ihr Vampir und passt durch jedes Loch von einem Block.
+**Klein, flink, kaum zu sehen – und zerbrechlich.** Die Fledermaus ist halb so groß wie ihr Vampir und passt durch jedes Loch
+von einem Block. Sie hat immer nur das halbe Leben (seit 2.2): halb so viele Herzen, und beim Verwandeln wird das Leben halbiert,
+beim Zurückverwandeln wieder verdoppelt – ein Treffer zählt also doppelt.
 Ein Sprung hebt sie in die Luft, Schleichen lässt sie sinken; am Boden krabbelt sie langsam, und sie fällt sanft und ohne
 Schaden. Nachts fliegt sie schneller als am Tag. Monster bemerken sie erst aus halber Entfernung.
 

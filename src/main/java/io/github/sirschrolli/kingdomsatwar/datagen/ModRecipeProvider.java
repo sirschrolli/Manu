@@ -1007,9 +1007,6 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(rawSausage), has(rawSausage)), "sausage_from_smoking");
         save(SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(rawSausage), RecipeCategory.FOOD, sausage, 0.35f, 600)
                 .unlockedBy(getHasName(rawSausage), has(rawSausage)), "sausage_from_campfire_cooking");
-        shapeless(RecipeCategory.FOOD, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.RUM.get())
-                .requires(Items.SUGAR_CANE, 2).requires(Items.SUGAR).requires(Items.GLASS_BOTTLE)
-                .unlockedBy("has_sugar_cane", has(Items.SUGAR_CANE)).save(output, key("rum"));
         shapeless(RecipeCategory.FOOD, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.EMBER_CHILI.get())
                 .requires(pepper, 2).requires(Items.COOKED_PORKCHOP).requires(ModItems.TOMATO.get()).requires(Items.BOWL)
                 .unlockedBy(getHasName(pepper), has(pepper)).save(output, key("ember_chili"));
@@ -2012,23 +2009,31 @@ public class ModRecipeProvider extends RecipeProvider {
                 .requires(garlic)
                 .unlockedBy(getHasName(garlic), has(garlic))
                 .save(output, key("garlic_bread"));
-        shapeless(RecipeCategory.FOOD, ModItems.ALE.get())
-                .requires(ModItems.BARLEY.get(), 2)
-                .requires(hops)
-                .requires(Items.GLASS_BOTTLE)
+        // Bier, Wein und Met gibt es seit 2.2 nur noch aus der Brauerei (Braukessel, Gärfass, Brennblase)
+        Item barley = ModItems.BARLEY.get();
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Brewery.BREW_KETTLE.get())
+                .pattern("C C").pattern("C C").pattern("CCC")
+                .define('C', Items.COPPER_INGOT)
                 .unlockedBy(getHasName(hops), has(hops))
-                .save(output, key("ale"));
-        shapeless(RecipeCategory.FOOD, ModItems.WINE.get())
-                .requires(ModItems.GRAPES.get(), 3)
-                .requires(Items.GLASS_BOTTLE)
-                .unlockedBy(getHasName(ModItems.GRAPES.get()), has(ModItems.GRAPES.get()))
-                .save(output, key("wine"));
-        shapeless(RecipeCategory.FOOD, ModItems.MEAD.get())
-                .requires(Items.HONEYCOMB, 2)
-                .requires(hops)
-                .requires(Items.GLASS_BOTTLE)
-                .unlockedBy("has_honeycomb", has(Items.HONEYCOMB))
-                .save(output, key("mead"));
+                .save(output, key("brew_kettle"));
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Brewery.FERMENTING_BARREL.get())
+                .pattern("PIP").pattern("PBP").pattern("PIP")
+                .define('P', net.minecraft.tags.ItemTags.PLANKS).define('I', Items.IRON_INGOT).define('B', Items.BARREL)
+                .unlockedBy("has_barrel", has(Items.BARREL))
+                .save(output, key("fermenting_barrel"));
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Brewery.STILL.get())
+                .pattern(" C ").pattern("CKC").pattern(" G ")
+                .define('C', Items.COPPER_INGOT).define('K', io.github.sirschrolli.kingdomsatwar.registry.Brewery.BREW_KETTLE.get())
+                .define('G', Items.GLASS_BOTTLE)
+                .unlockedBy("has_brew_kettle", has(io.github.sirschrolli.kingdomsatwar.registry.Brewery.BREW_KETTLE.get()))
+                .save(output, key("still"));
+        Item roasted = io.github.sirschrolli.kingdomsatwar.registry.Brewery.ROASTED_BARLEY.get();
+        save(SimpleCookingRecipeBuilder.smelting(Ingredient.of(barley), RecipeCategory.FOOD, CookingBookCategory.FOOD, roasted, 0.1f, 200)
+                .unlockedBy(getHasName(barley), has(barley)), "roasted_barley");
+        save(SimpleCookingRecipeBuilder.smoking(Ingredient.of(barley), RecipeCategory.FOOD, roasted, 0.1f, 100)
+                .unlockedBy(getHasName(barley), has(barley)), "roasted_barley_from_smoking");
+        save(SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(barley), RecipeCategory.FOOD, roasted, 0.1f, 600)
+                .unlockedBy(getHasName(barley), has(barley)), "roasted_barley_from_campfire_cooking");
 
         // Festmahl: Braten, Geflügel und Wildbret mit Beilagen auf einem Holzbrett
         shapeless(RecipeCategory.FOOD, ModBlocks.FEAST.get())

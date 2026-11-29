@@ -354,7 +354,12 @@ final class VampireGameTests {
             Vampirism.turn(player, false);
             helper.assertFalse(BatForm.transform(player), "Ohne Blut zur Fledermaus geworden");
             Vampirism.feed(player, 3);
+            player.setHealth(14.0f);
+            float maxBefore = player.getMaxHealth();
             helper.assertTrue(BatForm.transform(player), "Mit Blut keine Fledermaus");
+            helper.assertTrue(Math.abs(player.getMaxHealth() - maxBefore / 2.0f) < 0.01f, "Die Fledermaus hat nicht halb so viele Herzen: "
+                    + player.getMaxHealth() + " von " + maxBefore);
+            helper.assertTrue(Math.abs(player.getHealth() - 7.0f) < 0.01f, "Das Leben schrumpft nicht mit: " + player.getHealth());
             helper.assertTrue(BatForm.isBat(player), "Verwandelt, aber keine Fledermaus");
             helper.assertTrue(Vampirism.blood(player) == 2, "Die Verwandlung kostet nicht einen Blutpunkt: " + Vampirism.blood(player));
             helper.assertTrue(Math.abs(player.getScale() - 0.5f) < 0.01f, "Die Fledermaus ist nicht halb so groß: " + player.getScale());
@@ -374,9 +379,11 @@ final class VampireGameTests {
             BatForm.tick(player);
             helper.assertTrue(BatForm.isBat(player), "Nach dem ersten Blutpunkt keine Fledermaus mehr");
             helper.assertTrue(Vampirism.blood(player) == 1, "Das Fliegen kostet kein Blut: " + Vampirism.blood(player));
-            // ein Treffer holt sie herunter
+            // ein Treffer holt sie herunter (und zählt doppelt: 7 − 1 = 6 als Fledermaus, also 12 danach)
             player.hurtServer(level, level.damageSources().generic(), 1.0f);
             helper.assertFalse(BatForm.isBat(player), "Nach einem Treffer noch Fledermaus");
+            helper.assertTrue(Math.abs(player.getMaxHealth() - maxBefore) < 0.01f, "Nach der Rückverwandlung nicht wieder alle Herzen: " + player.getMaxHealth());
+            helper.assertTrue(Math.abs(player.getHealth() - 12.0f) < 0.01f, "Das Leben wächst nicht mit: " + player.getHealth());
             helper.assertTrue(Math.abs(player.getScale() - 1.0f) < 0.01f, "Nach der Rückverwandlung nicht wieder groß: " + player.getScale());
             helper.assertFalse(player.mayFly(), "Nach der Rückverwandlung fliegt er noch");
             // gleich danach sammelt sich die Gestalt noch

@@ -67,8 +67,8 @@ public final class Cuisine {
 
     // ---------------------------------------------------------------- Schmugglerhöhle und Galeone
 
-    /** Rum aus Zuckerrohr: macht mutig und zäh – aber wer zu viel trinkt, dem dreht sich die Welt. */
-    public static final DeferredItem<Item> RUM = drink("rum", 2, 0.3f, 0.4f, new MobEffectInstance(MobEffects.RESISTANCE, 900, 0));
+    /** Rum aus Zuckerrohr: macht mutig und zäh – aber wer zu viel trinkt, dem dreht sich die Welt (seit 2.2: der Rausch, siehe Drinks). */
+    public static final DeferredItem<Item> RUM = drink("rum", 2, 0.3f, 0.0f, new MobEffectInstance(MobEffects.RESISTANCE, 900, 0));
 
     // ---------------------------------------------------------------- Unterwelt (Schreiterhof)
 

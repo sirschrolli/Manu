@@ -50,6 +50,8 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  *     <li><b>Klein und flink</b> – halb so groß (passt durch jedes Loch von einem Block), fliegt (ein Sprung hebt ab, Schleichen
  *     sinkt, am Boden krabbelt sie langsam), fällt sanft und nimmt keinen Fallschaden. Nachts fliegt sie schneller.</li>
+ *     <li><b>Halbes Leben</b> (seit 2.2) – immer die Hälfte: halb so viele Herzen, und das Leben wird beim Verwandeln halbiert und
+ *     beim Zurückverwandeln wieder verdoppelt (ein Treffer zählt so doppelt).</li>
  *     <li><b>Kaum zu sehen</b> – Monster bemerken sie erst aus halber Entfernung, und über ihr steht kein Name.</li>
  *     <li><b>Wehrlos</b> – sie hält nichts, benutzt nichts, schlägt nicht und baut nichts ab oder an.</li>
  *     <li><b>Blut</b> – die Verwandlung kostet einen Blutpunkt, das Fliegen alle {@value #DRAIN_TICKS} Ticks (20 Sekunden)
@@ -78,6 +80,7 @@ public final class BatForm {
     static final Identifier FLIGHT = KingdomsAtWar.id("bat_form_flight");
     static final Identifier CRAWL = KingdomsAtWar.id("bat_form_crawl");
     static final Identifier GRAVITY = KingdomsAtWar.id("bat_form_gravity");
+    static final Identifier HEALTH = KingdomsAtWar.id("bat_form_health");
     /** Die gewöhnliche Fluggeschwindigkeit der Spieler (Kreativmodus). */
     private static final float DEFAULT_FLIGHT = 0.05f;
 
@@ -214,7 +217,10 @@ public final class BatForm {
             player.stopFallFlying();
         }
         player.setData(ModAttachments.BAT_FORM, new State(now, now + DRAIN_TICKS, 0L));
+        // halb so viel Leben: das Leben schrumpft mit (wer 14 von 20 hat, hat als Fledermaus 7 von 10)
+        float health = player.getHealth();
         apply(player);
+        player.setHealth(health * (float) SIZE);
         Abilities abilities = player.getAbilities();
         abilities.flying = true;
         player.onUpdateAbilities();
@@ -237,7 +243,12 @@ public final class BatForm {
         }
         boolean airborne = !player.onGround() && !player.isInWater() && !player.isPassenger();
         player.setData(ModAttachments.BAT_FORM, new State(-1L, 0L, player.level().getGameTime() + COOLDOWN_TICKS));
+        // das Leben wächst wieder mit (7 von 10 werden 14 von 20)
+        float health = player.getHealth();
         strip(player);
+        if (player.isAlive()) {
+            player.setHealth(Math.min(player.getMaxHealth(), health / (float) SIZE));
+        }
         player.resetFallDistance();
         if (airborne && !player.isCreative() && !player.isSpectator()) {
             player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, SAFE_FALL_TICKS, 0, false, false, true));
@@ -257,6 +268,7 @@ public final class BatForm {
         modifier(player, NeoForgeMod.CREATIVE_FLIGHT, FLIGHT, 1.0, AttributeModifier.Operation.ADD_VALUE);
         modifier(player, Attributes.MOVEMENT_SPEED, CRAWL, -0.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         modifier(player, Attributes.GRAVITY, GRAVITY, -0.6, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        modifier(player, Attributes.MAX_HEALTH, HEALTH, SIZE - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         // gleich kleiner (sonst erst beim nächsten Tick des Spielers)
         if (player.getBbHeight() > player.getDimensions(player.getPose()).height() + 1.0e-3f
                 || player.getBbHeight() < player.getDimensions(player.getPose()).height() - 1.0e-3f) {
@@ -276,6 +288,7 @@ public final class BatForm {
         remove(player, NeoForgeMod.CREATIVE_FLIGHT, FLIGHT);
         remove(player, Attributes.MOVEMENT_SPEED, CRAWL);
         remove(player, Attributes.GRAVITY, GRAVITY);
+        remove(player, Attributes.MAX_HEALTH, HEALTH);
         player.refreshDimensions();
         Abilities abilities = player.getAbilities();
         boolean changed = false;

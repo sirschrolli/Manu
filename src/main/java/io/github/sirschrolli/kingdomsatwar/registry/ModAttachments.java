@@ -259,5 +259,11 @@ public final class ModAttachments {
                     .sync((holder, to) -> true, io.github.sirschrolli.kingdomsatwar.vampire.BatForm.State.STREAM_CODEC)
                     .build());
 
+    /** Der Rausch eines Spielers (seit 2.2, siehe {@link io.github.sirschrolli.kingdomsatwar.brewing.Drinks}) – nur auf dem Server; der Tod macht nüchtern. */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.brewing.Drinks.Tipsy>> TIPSY = ATTACHMENTS.register("tipsy",
+            () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.brewing.Drinks.Tipsy.NONE)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.brewing.Drinks.Tipsy.CODEC.fieldOf("tipsy"), tipsy -> tipsy.level() > 0.0f)
+                    .build());
+
     private ModAttachments() {}
 }

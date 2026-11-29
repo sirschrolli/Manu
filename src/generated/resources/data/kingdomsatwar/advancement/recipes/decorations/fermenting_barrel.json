@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_hops": {
+    "has_barrel": {
       "conditions": {
         "items": [
           {
-            "items": "kingdomsatwar:hops"
+            "items": "minecraft:barrel"
           }
         ]
       },
@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "kingdomsatwar:ale"
+        "recipes": "kingdomsatwar:fermenting_barrel"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -21,12 +21,12 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_hops"
+      "has_barrel"
     ]
   ],
   "rewards": {
     "recipes": [
-      "kingdomsatwar:ale"
+      "kingdomsatwar:fermenting_barrel"
     ]
   }
 }

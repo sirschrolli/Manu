@@ -81,5 +81,11 @@ public final class ModDataComponents {
                     .networkSynchronized(io.github.sirschrolli.kingdomsatwar.waystone.Waypoints.STREAM_CODEC)
                     .cacheEncoding());
 
+    /** Brauerei (seit 2.2): was ein Sud ist, die Güte einer Flasche und wie lange sie schon im Gärfass liegt. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<io.github.sirschrolli.kingdomsatwar.brewing.Brew>> BREW =
+            COMPONENTS.registerComponentType("brew", builder -> builder
+                    .persistent(io.github.sirschrolli.kingdomsatwar.brewing.Brew.CODEC)
+                    .networkSynchronized(io.github.sirschrolli.kingdomsatwar.brewing.Brew.STREAM_CODEC));
+
     private ModDataComponents() {}
 }

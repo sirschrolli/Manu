@@ -372,6 +372,9 @@ public class ModModelProvider extends ModelProvider {
         for (DeferredItem<? extends Item> food : io.github.sirschrolli.kingdomsatwar.registry.Cuisine.foods()) {
             flat(items, food.get());
         }
+        // die Brauerei (2.2)
+        BreweryModels.register(blocks);
+        BreweryModels.registerItems(items);
 
         // --- Gegenstände (flache 2D-Modelle) ---
         // Samen und Zwiebel bekommen ihr Modell schon über createCropBlock (Gegenstand der Feldfrucht).

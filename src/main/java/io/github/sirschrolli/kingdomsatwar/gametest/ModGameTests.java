@@ -261,6 +261,7 @@ public final class ModGameTests {
         MiniBossGameTests.init();  // seit 1.15: die Mini-Bosse der Tiefe
         DeepLairGameTests.init();  // seit 1.15: die Hallen der Tiefe
         CuisineGameTests.init();   // seit 2.0: die Küche der Welten
+        BreweryGameTests.init();   // seit 2.2: die Brauerei
         WonderGameTests.init();    // seit 2.0: sechs neue Bauwerke je Dimension
         PotionGameTests.init();    // seit 2.0: eigene Tränke
         BackpackGameTests.init();  // seit 2.0: der Rucksack
@@ -411,6 +412,7 @@ public final class ModGameTests {
         MiniBossGameTests.register(event, environment);
         DeepLairGameTests.register(event, environment);
         CuisineGameTests.register(event, environment);
+        BreweryGameTests.register(event, environment);
         WonderGameTests.register(event, environment);
         PotionGameTests.register(event, environment);
         BackpackGameTests.register(event, environment);
@@ -534,7 +536,8 @@ public final class ModGameTests {
                 "draconium_axe", "fire_dragon_scale_helmet", "water_dragon_scale_boots", "wyvernit_glider", "gemstone_crown",
                 "steel_dragon_armor", "draconium_dragon_armor", "cooked_venison", "cooked_venison_from_campfire_cooking",
                 "white_plaster", "clay_plaster_stairs", "leaded_glass", "leaded_glass_pane", "castle_door", "green_shutters",
-                "steel_lantern", "aetherit_lantern", "chandelier", "medieval_stone_battlement", "ale", "wine", "mead",
+                "steel_lantern", "aetherit_lantern", "chandelier", "medieval_stone_battlement", "brew_kettle", "fermenting_barrel", "still",
+                "roasted_barley",
                 "garlic_bread", "feast", "aetherit_staff",
                 "medieval_stone_battlement_from_medieval_stone_stonecutting", "oak_chair", "oak_bench", "oak_table", "throne",
                 "reinforced_handle", "ancient_planks", "charred_planks", "charred_plank_stairs", "silver_coin_from_bronze_coins",

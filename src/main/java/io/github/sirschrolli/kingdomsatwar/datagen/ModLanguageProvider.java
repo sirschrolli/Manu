@@ -46,6 +46,7 @@ public class ModLanguageProvider extends LanguageProvider {
         RelicLang.register(this::text);
         SkyLang.register(this::text);
         VampireLang.register(this::text);
+        BreweryLang.register(this::text);
         ModAdvancements.lang(this::text);
         VeterancyLang.register(this::text);
         RulesLang.register(this::text);

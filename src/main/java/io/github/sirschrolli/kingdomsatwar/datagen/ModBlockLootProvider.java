@@ -340,6 +340,10 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
         crop(ModBlocks.GARLIC_CROP, ModItems.GARLIC.get(), ModItems.GARLIC.get());
         // Das Festmahl isst man auf, abgebaut bleibt nichts übrig (wie beim Kuchen)
         add(ModBlocks.FEAST.get(), noDrop());
+        // die Brauerei (2.2): Kessel, Fass und Brennblase geben sich selbst (der Inhalt des Fasses fällt heraus)
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Brewery.BREW_KETTLE.get());
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Brewery.FERMENTING_BARREL.get());
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Brewery.STILL.get());
         // die Küche der Welten (1.16): der Käselaib gibt sich selbst, solange er nicht angeschnitten ist; die Glutschote wie
         // Netherwarze (reif zwei bis vier Schoten, mit Glück mehr – unreif nur die eine, aus der sie wuchs)
         Block wheel = io.github.sirschrolli.kingdomsatwar.registry.Cuisine.CHEESE_WHEEL.get();

@@ -300,13 +300,13 @@ public final class ModItems {
             new FoodProperties.Builder().nutrition(1).saturationModifier(0.3f).build());
     public static final DeferredItem<Item> GARLIC_BREAD = food("garlic_bread", 7, 0.7f, null);
     /** Ale aus Gerste und Hopfen: macht stark – aber wer zu viel trinkt, dem wird schwindelig. */
-    public static final DeferredItem<Item> ALE = drink("ale", 3, 0.3f, 0.3f,
+    public static final DeferredItem<Item> ALE = drink("ale", 3, 0.3f,
             new MobEffectInstance(MobEffects.STRENGTH, 900, 0));
     /** Rotwein aus Weintrauben: wärmt und heilt langsam. */
-    public static final DeferredItem<Item> WINE = drink("wine", 2, 0.4f, 0.2f,
+    public static final DeferredItem<Item> WINE = drink("wine", 2, 0.4f,
             new MobEffectInstance(MobEffects.REGENERATION, 240, 0));
     /** Honigmet, der Trank der Helden: ein Polster aus Lebenskraft. */
-    public static final DeferredItem<Item> MEAD = drink("mead", 4, 0.4f, 0.15f,
+    public static final DeferredItem<Item> MEAD = drink("mead", 4, 0.4f,
             new MobEffectInstance(MobEffects.ABSORPTION, 2400, 0));
 
     // =====================================================================================
@@ -644,10 +644,10 @@ public final class ModItems {
     }
 
     /** Getränk in der Flasche: immer trinkbar, gibt seine Wirkung, mit etwas Glück auch Übelkeit; die Flasche bleibt. */
-    private static DeferredItem<Item> drink(String name, int nutrition, float saturation, float nauseaChance, MobEffectInstance effect) {
+    /** Ein Getränk in der Flasche (den Rausch rechnet seit 2.2 {@link io.github.sirschrolli.kingdomsatwar.brewing.Drinks}). */
+    private static DeferredItem<Item> drink(String name, int nutrition, float saturation, MobEffectInstance effect) {
         Consumable consumable = Consumables.defaultDrink()
                 .onConsume(new ApplyStatusEffectsConsumeEffect(effect))
-                .onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(MobEffects.NAUSEA, 140, 0), nauseaChance))
                 .build();
         FoodProperties food = new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation).alwaysEdible().build();
         return item(name, p -> p.food(food, consumable).usingConvertsTo(Items.GLASS_BOTTLE).stacksTo(16)

@@ -71,6 +71,7 @@ public final class KingdomsAtWar {
         io.github.sirschrolli.kingdomsatwar.registry.DeepLairs.init();       // seit 1.15: die Mini-Bosse der Hallen der Tiefe
         io.github.sirschrolli.kingdomsatwar.registry.RealmLairs.init();      // seit 2.0: die Mini-Bosse der Dimensionen
         io.github.sirschrolli.kingdomsatwar.registry.Cuisine.init();         // seit 1.16: die Küche der Welten
+        io.github.sirschrolli.kingdomsatwar.registry.Brewery.init();         // seit 2.2: Brauerei und Brennerei
         io.github.sirschrolli.kingdomsatwar.registry.ArenaGear.init();       // seit 1.9: Arenasiegel, Sturmdreizack, Wurfnetz, Ventor
         io.github.sirschrolli.kingdomsatwar.registry.SerpentGear.init();     // seit 1.10: Schlangenaltar, Schlangenzahn, Quetzalfedern
         io.github.sirschrolli.kingdomsatwar.registry.PhaseSanctuary.init();   // seit 1.5: Leerenthron, Phasenklinge, Phasmor

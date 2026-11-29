@@ -289,6 +289,15 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .text("Silver Lining", "Silberstreif", "Get a silver coin", "Besitze eine Silbermünze");
         node("kingdoms/gold", "kingdoms/silver", ModItems.GOLD_COIN).goal().when("coin", p -> p.has(ModItems.GOLD_COIN.get()))
                 .text("Golden Times", "Goldene Zeiten", "Get a gold coin", "Besitze eine Goldmünze");
+        // die Brauerei (2.2)
+        node("kingdoms/brewing", "kingdoms/root", () -> io.github.sirschrolli.kingdomsatwar.registry.Brewery.BREW_KETTLE.get())
+                .when("brewing", p -> granted())
+                .text("Hops and Malt", "Hopfen und Malz", "Put ingredients into a brew kettle over a fire", "Gib Zutaten in einen Braukessel über dem Feuer");
+        node("kingdoms/brewmaster", "kingdoms/brewing", ModItems.ALE).challenge().when("brewmaster", p -> granted())
+                .text("Brewmaster", "Braumeister", "Bottle a five-star brew", "Fülle einen Sud mit fünf Sternen ab");
+        node("kingdoms/distiller", "kingdoms/brewing", () -> io.github.sirschrolli.kingdomsatwar.registry.Brewery.STILL.get())
+                .when("distiller", p -> granted())
+                .text("Spirit from the Still", "Geist aus der Blase", "Distil a spirit in a still", "Brenne einen Brand in der Brennblase");
         node("kingdoms/village", "kingdoms/root", vanilla(Items.BELL)).any()
                 .when("timber", p -> p.visit("village_timber")).when("nordic", p -> p.visit("village_nordic"))
                 .when("clay", p -> p.visit("village_clay")).when("stilt", p -> p.visit("village_stilt"))

@@ -194,7 +194,7 @@ final class CuisineGameTests {
     private static void recipes(GameTestHelper helper) {
         var recipes = helper.getLevel().getServer().getRecipeManager().recipeMap();
         for (String name : List.of("flour", "flour_from_barley", "cheese_wheel", "cheese_wheel_from_cheese", "cheese", "cheese_spaetzle", "pretzel",
-                "raw_sausage", "sausage", "sausage_from_smoking", "sausage_from_campfire_cooking", "rum", "ember_chili", "fungus_skewer", "hardtack",
+                "raw_sausage", "sausage", "sausage_from_smoking", "sausage_from_campfire_cooking", "ember_chili", "fungus_skewer", "hardtack",
                 "chorus_jam", "dusk_porridge", "soul_berry_pie", "star_candy", "upside_down_cake", "pilgrim_ration", "fish_soup_from_cod",
                 "fish_soup_from_salmon", "fish_roll_from_cod", "fish_roll_from_salmon", "gingerbread", "fae_tea", "glimmer_cupcake", "rice_pudding",
                 "sushi_from_cod", "sushi_from_salmon", "sea_grape_salad", "float_berry_tart", "roasted_shadow_tuber", "roasted_shadow_tuber_from_smoking",
