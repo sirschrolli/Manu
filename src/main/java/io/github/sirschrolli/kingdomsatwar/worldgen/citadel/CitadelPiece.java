@@ -196,6 +196,8 @@ public class CitadelPiece extends StructurePiece {
         }
         this.gateDetails(ctx);
         this.throneCore(ctx);
+        // was das Bauwerk haltlos gemacht hat, verschwindet (Pflanzen ohne Boden, Tang ohne Fuß, Flechten ohne Wand …)
+        io.github.sirschrolli.kingdomsatwar.worldgen.Settle.run(level, chunkBB, this.boundingBox.minY(), this.boundingBox.maxY(), java.util.Set.of());
     }
 
     private BlockState s(net.minecraft.world.level.block.Block block) {

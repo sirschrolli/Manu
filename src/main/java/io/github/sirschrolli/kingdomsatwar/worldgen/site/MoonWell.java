@@ -210,7 +210,8 @@ final class MoonWell {
             Kit.chest(this.b, CHEST.getX(), y, CHEST.getZ(), Direction.SOUTH, Kit.loot("moon_well"));
             this.b.set(c, y, c, Kit.s(Blocks.WATER_CAULDRON));
             this.b.set(-c, y, c, Kit.s(Blocks.WATER_CAULDRON));
-            this.b.set(c, y, -c, VillageBuilder.slab(ShadowBlocks.POLISHED_SHADOW_STONE.slab().get(), SlabType.BOTTOM));
+            // ein kleiner Opferstein (auf einer halben Stufe fänden die Kerzen keinen Halt)
+            this.b.set(c, y, -c, this.polished());
             Kit.candles(this.b, c, y + 1, -c, Blocks.CANDLE, 3, true);
             for (int m : new int[] {7, 4}) {
                 int yy = floorAt(m) + 1;

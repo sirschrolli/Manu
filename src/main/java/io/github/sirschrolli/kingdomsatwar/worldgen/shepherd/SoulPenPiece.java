@@ -156,6 +156,8 @@ public class SoulPenPiece extends StructurePiece {
     public void postProcess(WorldGenLevel level, StructureManager structureManager, ChunkGenerator generator, RandomSource random,
             BoundingBox chunkBB, net.minecraft.world.level.ChunkPos chunkPos, BlockPos referencePos) {
         build(level, chunkBB, this.center, this.seed, this.sea, random, this);
+        // was das Bauwerk haltlos gemacht hat, verschwindet (Pflanzen ohne Boden, Tang ohne Fuß, Flechten ohne Wand …)
+        io.github.sirschrolli.kingdomsatwar.worldgen.Settle.run(level, chunkBB, this.boundingBox.minY(), this.boundingBox.maxY(), java.util.Set.of());
     }
 
     /**

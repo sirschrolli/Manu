@@ -44,6 +44,6 @@ public class MushroomlingRenderer extends MobRenderer<MushroomlingEntity, FaeRen
     public void extractRenderState(MushroomlingEntity entity, FaeRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.variant = entity.getVariant();
-        state.hide = Anim.follow(entity, 0, entity.isHiding() ? 1.0f : 0.0f, state.ageInTicks, 6.0f);
+        state.hide = Anim.follow(entity, 0, entity.isHiding() || entity.isInSittingPose() ? 1.0f : 0.0f, state.ageInTicks, 6.0f);
     }
 }

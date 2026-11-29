@@ -107,7 +107,8 @@ final class EndRealmGameTests {
         }
         for (EndRealms.Theme theme : EndRealms.Theme.values()) {
             double share = counts.getOrDefault(theme, 0) / (double) samples;
-            helper.assertTrue(share > 0.12 && share < 0.6, "Anteil von " + theme + ": " + share);
+            // seit 2.0: Minecraft 10 %, Quarz- und Pilzland je 15 %, Enderland 35 %, Chorusland 25 %
+            helper.assertTrue(share > 0.05 && share < 0.6, "Anteil von " + theme + ": " + share);
         }
         // gleich bleibend und je Ort eindeutig
         helper.assertTrue(EndRealms.theme(salt, 5000, -7000) == EndRealms.theme(salt, 5000, -7000), "Die Gebiete sind nicht fest");

@@ -14,6 +14,9 @@ final class BeastLang {
     }
 
     static void register(HeroLang.Text text) {
+        // --- Begleiter (seit 2.0) ---
+        text.add("message.kingdomsatwar.companion.tamed", "%s is now your companion", "%s ist jetzt dein Begleiter");
+        text.add("message.kingdomsatwar.companion.hint", "Right-click: sit or follow", "Rechtsklick: sitzen oder folgen");
         beast(text, "snow_leopard", "Snow Leopard", "Schneeleopard", "Schneeleoparden");
         subtitle(text, "entity.snow_leopard.ambient", "Snow leopard chuffs", "Schneeleopard prustet");
         subtitle(text, "entity.snow_leopard.purr", "Snow leopard purrs", "Schneeleopard schnurrt");

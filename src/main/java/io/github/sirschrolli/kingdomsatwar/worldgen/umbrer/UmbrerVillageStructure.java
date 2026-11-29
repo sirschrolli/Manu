@@ -522,7 +522,8 @@ public class UmbrerVillageStructure extends Structure {
             }
             return false;
         }
-        int floor = Math.clamp(Math.round(sum / (float) xs.length), roadY - 1, roadY + 1);
+        // nie tiefer als die Straße: eine Stufe hinab vor der Tür ließe unter dem Türsturz keinen Platz zum Hineingehen
+        int floor = Math.clamp(Math.round(sum / (float) xs.length), roadY, roadY + 1);
         pieces.add(UmbrerVillagePiece.building(kind, origin.atY(floor), rotation, random.nextLong(), center, floor - roadY));
         taken.add(rect);
         return true;

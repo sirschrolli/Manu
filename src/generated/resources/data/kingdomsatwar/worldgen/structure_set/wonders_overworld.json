@@ -33,6 +33,14 @@
     {
       "structure": "kingdomsatwar:hunting_lodge",
       "weight": 3
+    },
+    {
+      "structure": "kingdomsatwar:crystal_grotto",
+      "weight": 3
+    },
+    {
+      "structure": "kingdomsatwar:forgotten_vault",
+      "weight": 3
     }
   ]
 }

@@ -480,8 +480,24 @@ public final class FishSpecies implements StringRepresentable {
     }
 
     /** Die Arten, die nur in diesem Biom leben. */
+    /**
+     * Die Biome des Endes von 2.0 teilen die Leere mit dem Teil des Endes, in dem sie liegen: Wer dort angelt, fängt die
+     * Arten des Hochlands, des Mittellands oder des Karglands.
+     */
+    private static final Map<String, String> SHARED = Map.of(
+            "kingdomsatwar:ender_forest", "minecraft:end_highlands",
+            "kingdomsatwar:chorus_thicket", "minecraft:end_highlands",
+            "kingdomsatwar:pearl_grove", "minecraft:end_midlands",
+            "kingdomsatwar:ender_mushroom_woods", "minecraft:end_midlands",
+            "kingdomsatwar:star_quartz_rifts", "minecraft:end_barrens");
+
+    /** Das Biom, dessen Arten in {@code biome} leben (meist es selbst). */
+    public static String waters(String biome) {
+        return SHARED.getOrDefault(biome, biome);
+    }
+
     public static List<FishSpecies> ofBiome(String biome) {
-        List<FishSpecies> list = BY_BIOME.get(biome);
+        List<FishSpecies> list = BY_BIOME.get(waters(biome));
         return list == null ? List.of() : java.util.Collections.unmodifiableList(list);
     }
 
@@ -671,7 +687,7 @@ public final class FishSpecies implements StringRepresentable {
     /** Lebt die Art an diesem Platz? 0: nein · 1: ja · 2: ja, und es ist ihr besonderer Ort (dort zeigt sie sich öfter). */
     private int home(Spot spot) {
         if (this.biome != null) {
-            return this.biome.equals(spot.biome()) && this.media.contains(spot.medium()) ? 2 : 0;
+            return this.biome.equals(waters(spot.biome())) && this.media.contains(spot.medium()) ? 2 : 0;
         }
         int home = 0;
         for (Habitat habitat : this.habitats) {
@@ -742,7 +758,7 @@ public final class FishSpecies implements StringRepresentable {
 
     /** Die Arten, die an diesem Platz überhaupt leben können: die Allerweltsfische und die des Bioms. */
     public static List<FishSpecies> candidates(Spot spot) {
-        List<FishSpecies> local = BY_BIOME.get(spot.biome());
+        List<FishSpecies> local = BY_BIOME.get(waters(spot.biome()));
         if (local == null) {
             return GENERAL;
         }

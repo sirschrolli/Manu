@@ -149,7 +149,7 @@ final class StriderRanch {
             Kit.chest(this.b, CHEST.getX(), CHEST.getY(), CHEST.getZ(), Direction.EAST, Kit.loot("strider_ranch"));
             Kit.facing(this.b, -3, 1, -9, Blocks.SMOKER, Direction.SOUTH);
             this.b.set(-4, 1, -9, Kit.s(Blocks.CRAFTING_TABLE));
-            Kit.lootBarrel(this.b, -3, 1, -8, Kit.loot("strider_ranch_pantry"));
+            Kit.lootBarrel(this.b, -3, 1, -6, Kit.loot("strider_ranch_pantry"));     // vor dem Räucherofen bleibt frei
             Kit.table(this.b, -4, 1, -7, this.crimson);
             Kit.chair(this.b, -4, 1, -6, this.crimson, Direction.NORTH);
             this.b.hangingLantern(-5, 4, -7, Blocks.SOUL_LANTERN);

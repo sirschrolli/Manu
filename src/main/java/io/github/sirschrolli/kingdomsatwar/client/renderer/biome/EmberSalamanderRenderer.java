@@ -52,7 +52,7 @@ public class EmberSalamanderRenderer extends MobRenderer<EmberSalamanderEntity, 
     public void extractRenderState(EmberSalamanderEntity entity, EmberSalamanderRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.variant = entity.getVariant();
-        state.bask = Anim.follow(entity, 0, entity.isBasking() ? 1.0f : 0.0f, state.ageInTicks, 3.0f);
+        state.bask = Anim.follow(entity, 0, entity.isBasking() || entity.isInSittingPose() ? 1.0f : 0.0f, state.ageInTicks, 3.0f);
         state.offset = (entity.getId() * 13.7f) % 100.0f;
     }
 }

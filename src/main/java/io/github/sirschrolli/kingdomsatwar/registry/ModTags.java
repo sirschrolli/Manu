@@ -186,6 +186,8 @@ public final class ModTags {
         public static final TagKey<Biome> HAS_ASH_WRAITHS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_ash_wraiths"));
         public static final TagKey<Biome> HAS_RIFT_HOUNDS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_rift_hounds"));
         public static final TagKey<Biome> HAS_CHORUS_MAWS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_chorus_maws"));
+        /** Biome, in denen eigene Bauwerke entstehen: Dort räumt nach dem Bewuchs {@code structure_tidy} in ihnen auf (2.0). */
+        public static final TagKey<Biome> HAS_STRUCTURE_TIDY = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_structure_tidy"));
         /** Wo Drachennester der jeweiligen Art entstehen. */
         public static final java.util.Map<io.github.sirschrolli.kingdomsatwar.dragon.DragonType, TagKey<Biome>> HAS_DRAGON_NESTS = nestTags();
         public static final TagKey<Biome> HAS_CASTLE_RUINS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_castle_ruins"));

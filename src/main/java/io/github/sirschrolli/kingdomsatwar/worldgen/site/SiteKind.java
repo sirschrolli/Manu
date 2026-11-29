@@ -208,7 +208,11 @@ public enum SiteKind implements StringRepresentable {
     /** Kürbiskutsche: eine Kutsche aus einem Riesenkürbis am Feldweg, nach Mitternacht liegengeblieben. */
     PUMPKIN_CARRIAGE(World.FAE),
     /** Dornenschloss: ein verwunschenes Schloss in der Dornenwildnis; im Thronsaal sitzt die Dornenkönigin. */
-    THORN_CASTLE(World.FAE);
+    THORN_CASTLE(World.FAE),
+    /** Kristallgrotte (seit 2.0): eine Höhle tief im Fels wie eine Geode, mit See, Tropfsteinen und dem Lager verschollener Forscher. */
+    CRYSTAL_GROTTO(World.OVERWORLD),
+    /** Vergessenes Gewölbe (seit 2.0): das verschüttete Verlies einer verschwundenen Burg – Zellen, ein Sarg, die Schatzkammer. */
+    FORGOTTEN_VAULT(World.OVERWORLD);
 
     public static final Codec<SiteKind> CODEC = StringRepresentable.fromEnum(SiteKind::values);
 

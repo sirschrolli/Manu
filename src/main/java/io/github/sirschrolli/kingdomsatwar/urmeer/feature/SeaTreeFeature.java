@@ -295,6 +295,7 @@ public record SeaTreeFeature(Kind kind) implements Feature {
                 boolean root = entry.getValue().getValue(RotatedPillarBlock.AXIS) != Direction.Axis.Y && SeaSaplingBlock.soil(old);
                 if (open(old) || root) {
                     level.setBlock(pos, entry.getValue(), 2);
+                    uproot(level, pos);
                     placed++;
                 }
             }
@@ -312,9 +313,28 @@ public record SeaTreeFeature(Kind kind) implements Feature {
                     BlockState leaf = entry.getValue().setValue(LeavesBlock.DISTANCE, d)
                             .setValue(LeavesBlock.WATERLOGGED, old.getFluidState().is(Fluids.WATER));
                     level.setBlock(pos, leaf, 2);
+                    uproot(level, pos);
                 }
             }
             return true;
+        }
+    }
+
+    /**
+     * Wo der Baum in einen Tangstrang oder hohes Seegras gewachsen ist, verschwindet der Rest darüber (er stünde sonst auf
+     * Laub, das ihn nicht trägt, und triebe beim nächsten Anstoß davon).
+     */
+    private static void uproot(WorldGenLevel level, BlockPos pos) {
+        BlockPos.MutableBlockPos up = pos.mutable();
+        for (int i = 0; i < 64; i++) {
+            up.move(Direction.UP);
+            BlockState state = level.getBlockState(up);
+            boolean plant = state.getBlock() instanceof net.minecraft.world.level.block.GrowingPlantBlock
+                    || state.getBlock() instanceof net.minecraft.world.level.block.VegetationBlock;
+            if (!plant || state.canSurvive(level, up)) {
+                return;
+            }
+            level.setBlock(up, state.getFluidState().createLegacyBlock(), 2);
         }
     }
 

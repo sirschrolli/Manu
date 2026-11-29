@@ -56,10 +56,15 @@ import org.jspecify.annotations.Nullable;
  *     leuchtende Enderglocken, ein tealfarbener Dunst und schwebende Sporen;</li>
  *     <li><b>Perlenhain</b> – an den Hängen desselben Gebiets: lichte Wiesen aus Endermoos voller Enderglocken, einzelne
  *     junge Bäume und Chorus;</li>
- *     <li><b>Chorusdickicht</b> – Hochland und Hänge voller Chorus über fliederfarbenem Chorusmoos, in purpurnem Dunst.</li>
+ *     <li><b>Chorusdickicht</b> – Hochland und Hänge voller Chorus über fliederfarbenem Chorusmoos, in purpurnem Dunst;</li>
+ *     <li><b>Sternquarzklüfte</b> (seit 2.0) – blanker Endstein, aus dem Spitzen aus leuchtendem Sternquarz wachsen, Drusen
+ *     am Boden, ein kalter, blauer Dunst mit treibenden Lichtfunken;</li>
+ *     <li><b>Enderpilzwald</b> (seit 2.0) – Riesenpilze mit flachen, violetten Hüten über Endermyzel, dazwischen kleine
+ *     leuchtende Enderpilze und fallende Sporen.</li>
  * </ul>
- * Die Verteilung: Die äußeren Inseln teilen sich in Gebiete (Voronoi-Zellen von etwa 700 Blöcken); jedes ist Minecraft (40 %),
- * Enderland (35 %: Enderwald und Perlenhain) oder Chorusland (25 %). Ödland und kleine Inseln bleiben, wie sie sind, die
+ * Die Verteilung: Die äußeren Inseln teilen sich in Gebiete (Voronoi-Zellen von etwa 700 Blöcken); jedes ist Minecraft (10 %),
+ * Quarzland (15 %), Pilzland (15 %), Enderland (35 %: Enderwald und Perlenhain) oder Chorusland (25 %) – Enderland und
+ * Chorusland liegen dabei dort, wo sie vor 2.0 lagen; Quarz- und Pilzland nehmen sich Gebiete, die bis dahin Minecraft waren. Ödland und kleine Inseln bleiben, wie sie sind, die
  * Hauptinsel auch. Die Lage der Gebiete hängt am Startwert der Welt. So bekommen auch bestehende
  * Welten die Biome – in Chunks, die noch nicht erzeugt sind (siehe mixin.TheEndBiomeSourceMixin).
  */
@@ -69,7 +74,9 @@ public final class EndRealms {
     public static final ResourceKey<Biome> ENDER_FOREST = key("ender_forest");
     public static final ResourceKey<Biome> PEARL_GROVE = key("pearl_grove");
     public static final ResourceKey<Biome> CHORUS_THICKET = key("chorus_thicket");
-    public static final List<ResourceKey<Biome>> ALL = List.of(ENDER_FOREST, PEARL_GROVE, CHORUS_THICKET);
+    public static final ResourceKey<Biome> STAR_QUARTZ_RIFTS = key("star_quartz_rifts");
+    public static final ResourceKey<Biome> ENDER_MUSHROOM_WOODS = key("ender_mushroom_woods");
+    public static final List<ResourceKey<Biome>> ALL = List.of(ENDER_FOREST, PEARL_GROVE, CHORUS_THICKET, STAR_QUARTZ_RIFTS, ENDER_MUSHROOM_WOODS);
 
     private static ResourceKey<Biome> key(String name) {
         return ResourceKey.create(Registries.BIOME, KingdomsAtWar.id(name));
@@ -79,12 +86,13 @@ public final class EndRealms {
     // Die Verteilung (für den Mixin in TheEndBiomeSource)
     // =====================================================================================
 
-    /** Gebiete: Minecraft, Enderland, Chorusland. */
-    public enum Theme { VANILLA, ENDER, CHORUS }
+    /** Gebiete: Minecraft, Enderland, Chorusland, Quarzland, Pilzland. */
+    public enum Theme { VANILLA, ENDER, CHORUS, QUARTZ, FUNGAL }
 
     private static final int CELL = 704;
 
-    private record Holders(Object source, Holder<Biome> forest, Holder<Biome> grove, Holder<Biome> thicket) {}
+    private record Holders(Object source, Holder<Biome> forest, Holder<Biome> grove, Holder<Biome> thicket, Holder<Biome> rifts,
+            Holder<Biome> mushrooms) {}
 
     private static volatile @Nullable Holders holders;
 
@@ -118,10 +126,12 @@ public final class EndRealms {
         Optional<Holder.Reference<Biome>> forest = getter.get(ENDER_FOREST);
         Optional<Holder.Reference<Biome>> grove = getter.get(PEARL_GROVE);
         Optional<Holder.Reference<Biome>> thicket = getter.get(CHORUS_THICKET);
-        if (forest.isEmpty() || grove.isEmpty() || thicket.isEmpty()) {
+        Optional<Holder.Reference<Biome>> rifts = getter.get(STAR_QUARTZ_RIFTS);
+        Optional<Holder.Reference<Biome>> mushrooms = getter.get(ENDER_MUSHROOM_WOODS);
+        if (forest.isEmpty() || grove.isEmpty() || thicket.isEmpty() || rifts.isEmpty() || mushrooms.isEmpty()) {
             return null;
         }
-        cached = new Holders(source, forest.get(), grove.get(), thicket.get());
+        cached = new Holders(source, forest.get(), grove.get(), thicket.get(), rifts.get(), mushrooms.get());
         holders = cached;
         return cached;
     }
@@ -138,7 +148,7 @@ public final class EndRealms {
     /** Die eigenen Biome für die Liste der möglichen Biome der Quelle ({@code vanilla}: irgendein Biom der Quelle). */
     public static Stream<Holder<Biome>> possible(@Nullable Holder<Biome> vanilla) {
         Holders h = holders(vanilla);
-        return h == null ? Stream.empty() : Stream.of(h.forest(), h.grove(), h.thicket());
+        return h == null ? Stream.empty() : Stream.of(h.forest(), h.grove(), h.thicket(), h.rifts(), h.mushrooms());
     }
 
     /** Ein Wert aus dem Startwert der Welt (ohne laufenden Server 0: dann liegen die Gebiete in jeder Welt gleich). */
@@ -179,7 +189,8 @@ public final class EndRealms {
             }
         }
         int pick = (int) Long.remainderUnsigned(owner >>> 32, 100);
-        return pick < 40 ? Theme.VANILLA : pick < 75 ? Theme.ENDER : Theme.CHORUS;
+        // Ender- und Chorusland wie vor 2.0; das frühere Minecraft-Land teilen sich Quarz- und Pilzland mit Minecraft
+        return pick < 10 ? Theme.VANILLA : pick < 25 ? Theme.QUARTZ : pick < 40 ? Theme.FUNGAL : pick < 75 ? Theme.ENDER : Theme.CHORUS;
     }
 
     /**
@@ -203,6 +214,8 @@ public final class EndRealms {
             case VANILLA -> null;
             case ENDER -> highlands ? h.forest() : h.grove();
             case CHORUS -> h.thicket();
+            case QUARTZ -> h.rifts();
+            case FUNGAL -> h.mushrooms();
         };
     }
 
@@ -269,6 +282,17 @@ public final class EndRealms {
     static final Entry BELLS = entry(VEGETATION, "ender_bells", block(EndBlocks.ENDER_BELL), patch(CountPlacement.of(2), 16, 5));
     static final Entry BELLS_MEADOW = entry(VEGETATION, "ender_bells_meadow", block(EndBlocks.ENDER_BELL), patch(CountPlacement.of(3), 24, 6));
 
+    // --- Sternquarzklüfte und Enderpilzwald (seit 2.0) ---
+    static final Entry ENDER_MYCELIUM = entry(TOP, "ender_mycelium", () -> new EndGroundCoverFeature(
+            EndBlocks.ENDER_MYCELIUM.get().defaultBlockState(), 0.86f), List.of(BiomeFilter.biome()));
+    static final Entry QUARTZ_SPIRES = entry(VEGETATION, "star_quartz_spires",
+            io.github.sirschrolli.kingdomsatwar.end.feature.StarQuartzSpireFeature::new, ground(CountPlacement.of(2)));
+    static final Entry QUARTZ_CLUSTERS = entry(VEGETATION, "star_quartz_clusters", block(EndBlocks.STAR_QUARTZ_CLUSTER),
+            patch(CountPlacement.of(2), 10, 4));
+    static final Entry HUGE_MUSHROOMS = entry(VEGETATION, "huge_ender_mushrooms",
+            io.github.sirschrolli.kingdomsatwar.end.feature.HugeEnderMushroomFeature::new, ground(CountPlacement.of(3)));
+    static final Entry SHROOMS = entry(VEGETATION, "ender_shrooms", block(EndBlocks.ENDER_SHROOM), patch(CountPlacement.of(3), 20, 5));
+
     /** Für die Setzlinge: die Baumformen als eigene Features. */
     public static final ResourceKey<Feature> ENDER_TREE = FOREST_TREES.featureKey();
     public static final ResourceKey<Feature> SMALL_ENDER_TREE = FOREST_YOUNG_TREES.featureKey();
@@ -321,6 +345,16 @@ public final class EndRealms {
         add(thicket, CHORUS_MOSS, FERNS_SPARSE);
         thicket.addFeature(VEGETATION, DENSE_CHORUS);
         context.register(CHORUS_THICKET, biome(thicket, 0x24152E, ParticleTypes.REVERSE_PORTAL, 0.006f));
+
+        BiomeGenerationSettings.Builder rifts = new BiomeGenerationSettings.Builder(placed, carvers)
+                .addFeature(GenerationStep.Decoration.SURFACE_STRUCTURES, EndPlacements.END_GATEWAY_RETURN);
+        add(rifts, QUARTZ_SPIRES, QUARTZ_CLUSTERS, FERNS_SPARSE);
+        context.register(STAR_QUARTZ_RIFTS, biome(rifts, 0x151A3C, ParticleTypes.END_ROD, 0.0035f));
+
+        BiomeGenerationSettings.Builder mushrooms = new BiomeGenerationSettings.Builder(placed, carvers)
+                .addFeature(GenerationStep.Decoration.SURFACE_STRUCTURES, EndPlacements.END_GATEWAY_RETURN);
+        add(mushrooms, ENDER_MYCELIUM, HUGE_MUSHROOMS, SHROOMS);
+        context.register(ENDER_MUSHROOM_WOODS, biome(mushrooms, 0x24163A, ParticleTypes.SPORE_BLOSSOM_AIR, 0.004f));
     }
 
     /** Fügt die Features in der Reihenfolge der Liste ENTRIES hinzu (gleiche Reihenfolge in allen Biomen). */

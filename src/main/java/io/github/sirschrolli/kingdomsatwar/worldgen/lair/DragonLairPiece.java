@@ -63,6 +63,8 @@ public class DragonLairPiece extends StructurePiece {
         this.paintBiome(level, chunkPos, design, ctx);
         design.buildZone(ctx);
         design.build(ctx);
+        // was das Bauwerk haltlos gemacht hat, verschwindet (Pflanzen ohne Boden, Tang ohne Fuß, Flechten ohne Wand …)
+        io.github.sirschrolli.kingdomsatwar.worldgen.Settle.run(level, chunkBB, this.boundingBox.minY(), this.boundingBox.maxY(), java.util.Set.of());
     }
 
     private void paintBiome(WorldGenLevel level, ChunkPos chunkPos, LairDesign design, LairContext ctx) {

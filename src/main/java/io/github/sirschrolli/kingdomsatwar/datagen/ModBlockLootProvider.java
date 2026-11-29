@@ -473,6 +473,17 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
             add(moss.get(), block -> createSingleItemTableWithSilkTouch(block, net.minecraft.world.level.block.Blocks.END_STONE));
         }
         add(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDER_FERN.get(), block -> this.createShearsOnlyDrop(block));
+        // Sternquarzklüfte und Enderpilzwald (seit 2.0)
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.STAR_QUARTZ.get());
+        add(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.STAR_QUARTZ_CLUSTER.get(), block -> createSilkTouchDispatchTable(block, this.applyExplosionDecay(block,
+                net.minecraft.world.level.storage.loot.entries.LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.STAR_QUARTZ.get())
+                        .apply(net.minecraft.world.level.storage.loot.functions.SetItemCountFunction.setCount(
+                                net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders.exactly(1))))));
+        add(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDER_MYCELIUM.get(), block -> createSingleItemTableWithSilkTouch(block, net.minecraft.world.level.block.Blocks.END_STONE));
+        add(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDER_MUSHROOM_CAP.get(), block -> createMushroomBlockDrop(block, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDER_SHROOM.get()));
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDER_MUSHROOM_STEM.get());
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDER_SHROOM.get());
+        dropPottedContents(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.POTTED_ENDER_SHROOM.get());
         add(FaeBlocks.FAE_SPROUTS.get(), block -> this.createShearsOnlyDrop(block));
         add(FaeBlocks.STARLACE.get(), block -> this.createSinglePropConditionTable(block, net.minecraft.world.level.block.DoublePlantBlock.HALF,
                 net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER));

@@ -205,6 +205,7 @@ public final class Vampirism {
             announce(player);
         }
         update(player);
+        io.github.sirschrolli.kingdomsatwar.advancement.Achievements.grant(player, "hero/vampire");
     }
 
     /** Gibt ihm Blutpunkte (jeder hält {@link #BLOOD_TICKS} Ticks; die ältesten fallen weg, wenn es zu viele sind). */
@@ -229,6 +230,9 @@ public final class Vampirism {
         }
         player.setData(ModAttachments.VAMPIRE, new State(true, blood, state.fresh()));
         update(player);
+        if (blood.size() >= MAX_BLOOD) {
+            io.github.sirschrolli.kingdomsatwar.advancement.Achievements.grant(player, "hero/bloodlust");
+        }
     }
 
     /** Der Titel der Verwandlung, mit Klang und dunklem Nebel. */
@@ -388,6 +392,11 @@ public final class Vampirism {
     static void onSleepFinished(SleepFinishedTimeEvent event) {
         if (event.getLevel() instanceof ServerLevel level && level.players().stream().anyMatch(Vampirism::inCoffin)) {
             event.setAdjustment(new ClockAdjustment.Marker(ClockTimeMarkers.NIGHT));
+            for (ServerPlayer player : level.players()) {
+                if (inCoffin(player)) {
+                    io.github.sirschrolli.kingdomsatwar.advancement.Achievements.grant(player, "hero/coffin");
+                }
+            }
         }
     }
 

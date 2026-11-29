@@ -203,7 +203,7 @@ final class NightCaravan {
             this.b.set(x1 - 1, 0, z0 + 1, Kit.s(Blocks.HAY_BLOCK));
             this.b.set(x0 + 1, 0, z0 + 1, Kit.s(Blocks.WATER_CAULDRON));
             Kit.mob(this.b, ModEntities.MOON_STAG.get(), x0 + 2, 0, z0 + 2, Direction.SOUTH);
-            Kit.mob(this.b, ModEntities.MOON_STAG.get(), x0 + 3, 0, z0 + 3, Direction.WEST);
+            Kit.mob(this.b, ModEntities.MOON_STAG.get(), x0 + 3, 0, z0 + 2, Direction.WEST);     // (z0 + 3 wäre schon der Zaun)
         }
 
         /** Waren am Lager: Ballen, Fässer, Teppiche zum Ausbreiten. */

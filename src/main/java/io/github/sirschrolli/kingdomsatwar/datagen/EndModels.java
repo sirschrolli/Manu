@@ -49,6 +49,16 @@ final class EndModels {
         blocks.createPlantWithDefaultItem(EndBlocks.ENDER_FERN.get(), EndBlocks.POTTED_ENDER_FERN.get(), BlockModelGenerators.PlantType.NOT_TINTED);
         blocks.createPlantWithDefaultItem(EndBlocks.ENDER_BELL.get(), EndBlocks.POTTED_ENDER_BELL.get(),
                 BlockModelGenerators.PlantType.NOT_TINTED);
+
+        // Sternquarzklüfte und Enderpilzwald (seit 2.0)
+        blocks.createTrivialCube(EndBlocks.STAR_QUARTZ.get());
+        blocks.createAmethystCluster(EndBlocks.STAR_QUARTZ_CLUSTER.get());
+        blocks.registerSimpleFlatItemModel(EndBlocks.STAR_QUARTZ_CLUSTER.get());
+        moss(blocks, EndBlocks.ENDER_MYCELIUM.get());
+        blocks.createMushroomBlock(EndBlocks.ENDER_MUSHROOM_CAP.get());
+        blocks.createMushroomBlock(EndBlocks.ENDER_MUSHROOM_STEM.get());
+        blocks.createPlantWithDefaultItem(EndBlocks.ENDER_SHROOM.get(), EndBlocks.POTTED_ENDER_SHROOM.get(),
+                BlockModelGenerators.PlantType.NOT_TINTED);
     }
 
     /** Moos auf Endstein: oben das Moos, unten und an den Seiten der Endstein von Minecraft, darüber der Saum. */

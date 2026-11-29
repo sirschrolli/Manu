@@ -131,6 +131,124 @@ def bell() -> Image.Image:
     return pa.sprite(ENDER_BELL, {"s": STEM[3], "l": MOSS[3], "b": BELL[3], "B": BELL[5], "W": BELL[6], "c": BELL[2]})
 
 
+# --- Sternquarzklüfte und Enderpilzwald (seit 2.0) ---
+QUARTZ = st.ramp("#7ec8e8", dark=0.3, light=1.0, cool=215)
+MYCEL = st.ramp("#8a3e96", dark=0.22, light=0.86, cool=300, chroma_dark=1.1)
+CAP = st.ramp("#5a2482", dark=0.2, light=0.8, cool=285, chroma_dark=1.15)
+STALK = st.ramp("#c4b0dc", dark=0.45, light=1.0, cool=275)
+GLOW = [hexc("#2a8c8a"), hexc("#5ee6cf"), hexc("#c8fff4")]
+
+
+def star_quartz() -> Image.Image:
+    """Sternquarz: Kristallflächen (Zellen eines verschobenen Gitters, je Fläche eine Helligkeit), dunkle Kanten, Glanzpunkte."""
+    img = Image.new("RGBA", (N, N), CLEAR)
+    rnd = st.seeded(94101)
+    pts = []
+    for gy in range(4):
+        for gx in range(4):
+            pts.append((gx * 4 + 0.5 + rnd.random() * 3.0, gy * 4 + 0.5 + rnd.random() * 3.0, rnd.randrange(3, 6)))
+    for y in range(N):
+        for x in range(N):
+            best = []
+            for (px, py, lvl) in pts:
+                for ox in (-N, 0, N):
+                    for oy in (-N, 0, N):
+                        d = ((x + 0.5 - px - ox) ** 2 + (y + 0.5 - py - oy) ** 2) ** 0.5
+                        best.append((d, lvl))
+            best.sort()
+            lvl = best[0][1]
+            if best[1][0] - best[0][0] < 0.7:
+                lvl = max(1, lvl - 2)          # Kante zwischen zwei Flächen
+            img.putpixel((x, y), QUARTZ[lvl])
+    for _ in range(6):
+        x, y = rnd.randrange(N), rnd.randrange(N)
+        img.putpixel((x, y), QUARTZ[6])
+    return img
+
+
+STAR_CLUSTER = [
+    "................",
+    "........W.......",
+    ".......oWo......",
+    ".......oBo......",
+    "..W....oBo......",
+    ".oWo...oBbo..W..",
+    ".oBo..obBbo.oWo.",
+    ".oBbo.obBbo.oBo.",
+    ".obBo.obBbo.oBbo",
+    "..obBoobBbo.obBo",
+    "..obBoobBbooobBo",
+    "...obBbbBbbobBo.",
+    "...oobbBbbbbbo..",
+    ".....obbbbbbo...",
+    "......oooooo....",
+    "................",
+]
+
+
+def star_cluster() -> Image.Image:
+    return pa.sprite(STAR_CLUSTER, {"o": QUARTZ[1], "b": QUARTZ[3], "B": QUARTZ[5], "W": QUARTZ[6]})
+
+
+def mushroom_cap() -> Image.Image:
+    """Der Hut: tiefes Violett, fleckig, mit leuchtenden türkisen Tupfen (und ein paar rosafarbenen)."""
+    img = Image.new("RGBA", (N, N), CLEAR)
+    for y in range(N):
+        for x in range(N):
+            n = st.smooth_noise(94201, x, y, 3.2) + 0.35 * st.smooth_noise(94202, x, y, 1.4)
+            lvl = 4 if n > 0.35 else 3 if n > -0.35 else 2
+            img.putpixel((x, y), CAP[lvl])
+    spots = [(3, 3), (10, 2), (13, 8), (6, 9), (2, 13), (11, 13)]
+    for i, (x, y) in enumerate(spots):
+        glow = GLOW if i % 3 else [hexc("#8c3c8a"), hexc("#e48ef2"), hexc("#ffe0ff")]
+        img.putpixel((x, y), glow[2])
+        for dx, dy in ((1, 0), (0, 1), (-1, 0), (0, -1)):
+            img.putpixel(((x + dx) % N, (y + dy) % N), glow[1])
+        img.putpixel(((x + 1) % N, (y + 1) % N), glow[0])
+    return img
+
+
+def mushroom_stem() -> Image.Image:
+    """Der Stiel: blasses Flieder mit senkrechten Fasern."""
+    img = Image.new("RGBA", (N, N), CLEAR)
+    rnd = st.seeded(94301)
+    cols = [rnd.choice((3, 4, 4, 5)) for _ in range(N)]
+    for y in range(N):
+        for x in range(N):
+            lvl = cols[x]
+            if st.smooth_noise(94302, x, y, 2.0) > 0.55:
+                lvl = max(2, lvl - 1)
+            img.putpixel((x, y), STALK[lvl])
+    for _ in range(5):
+        x, y = rnd.randrange(N), rnd.randrange(N)
+        img.putpixel((x, y), STALK[6])
+    return img
+
+
+ENDER_SHROOM = [
+    "................",
+    "................",
+    "....cCCc........",
+    "...cCGCCc.......",
+    "..cCCCCGCc......",
+    "..cdddddc...cCc.",
+    "....sS.....cGCCc",
+    "....sS.....cdddc",
+    "....sS.......sS.",
+    "....sS.......sS.",
+    "...sSS.......sS.",
+    "...sS.......sSS.",
+    "....sS......sS..",
+    "....sS.......sS.",
+    "...sSSs.....sSs.",
+    "................",
+]
+
+
+def shroom() -> Image.Image:
+    return pa.sprite(ENDER_SHROOM, {"c": CAP[2], "C": CAP[4], "G": GLOW[2], "d": CAP[1], "s": STALK[3], "S": STALK[5]})
+
+
 def build(put: Callable[[str, Image.Image], None]) -> None:
     w = ENDER
     n = w.name
@@ -152,6 +270,13 @@ def build(put: Callable[[str, Image.Image], None]) -> None:
     put("block/chorus_moss_side_overlay", moss_side(CHORUS, 93302))
     put("block/ender_fern", fern())
     put("block/ender_bell", bell())
+    put("block/star_quartz", star_quartz())
+    put("block/star_quartz_cluster", star_cluster())
+    put("block/ender_mycelium_top", moss_top(MYCEL, 94401, GLOW[2]))
+    put("block/ender_mycelium_side_overlay", moss_side(MYCEL, 94402))
+    put("block/ender_mushroom_cap", mushroom_cap())
+    put("block/ender_mushroom_stem", mushroom_stem())
+    put("block/ender_shroom", shroom())
 
 
 def main() -> None:

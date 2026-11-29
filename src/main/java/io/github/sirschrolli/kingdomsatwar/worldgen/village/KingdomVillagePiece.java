@@ -40,7 +40,7 @@ public class KingdomVillagePiece extends StructurePiece {
     /** Mitte des Dorfplatzes (an sie sind die Bewohner gebunden). */
     private final BlockPos center;
     private final String villageName;
-    /** Gebäude: welches; um wie viel der Fußboden über dem Weg vor der Tür liegt (−1, 0, 1). */
+    /** Gebäude: welches; um wie viel der Fußboden über dem Weg vor der Tür liegt (0 oder 1). */
     private final @Nullable VillageBuilding building;
     private final int step;
     /** Weg: Richtung, Höhen (oberster Block) je Schritt ab dem Ursprung, Merkmale je Schritt, ab welchem Schritt gebaut wird. */
@@ -249,7 +249,7 @@ public class KingdomVillagePiece extends StructurePiece {
         return this.building;
     }
 
-    /** Um wie viel der Fußboden über dem Weg vor der Tür liegt (−1, 0 oder 1). */
+    /** Um wie viel der Fußboden über dem Weg vor der Tür liegt (0 oder 1; −1 nur in Dörfern, die vor 2.0 geplant wurden). */
     public int step() {
         return this.step;
     }

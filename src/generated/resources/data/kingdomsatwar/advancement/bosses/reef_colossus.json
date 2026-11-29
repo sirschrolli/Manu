@@ -1,0 +1,35 @@
+{
+  "parent": "kingdomsatwar:bosses/sea",
+  "criteria": {
+    "killed": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:reef_colossus"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.bosses.reef_colossus.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:brain_coral_block"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bosses.reef_colossus.title"
+    }
+  },
+  "requirements": [
+    [
+      "killed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

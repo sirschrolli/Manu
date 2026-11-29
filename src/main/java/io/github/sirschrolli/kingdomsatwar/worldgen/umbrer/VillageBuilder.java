@@ -58,6 +58,8 @@ public final class VillageBuilder {
     /** Tiefster und höchster Block, den dieses Gebäude in diesem Chunk gesetzt hat (dazwischen wird am Ende aufgeräumt). */
     private int lowest = Integer.MAX_VALUE;
     private int highest = Integer.MIN_VALUE;
+    /** Chorus, den das Gebäude selbst gepflanzt hat: bleibt beim Aufräumen (sein Fuß steht vielleicht im Nachbarchunk). */
+    private final java.util.Set<BlockPos> chorus = new java.util.HashSet<>();
     /**
      * Die Wesen des Gebäudes: Sie kommen erst am Ende in die Welt, wenn alle Blöcke dieses Chunks stehen – an einem freien
      * Platz (nicht in einer Wand, die erst nach ihnen gebaut wurde) und mit allem, was ihnen danach noch gegeben wurde
@@ -140,6 +142,9 @@ public final class VillageBuilder {
                 this.ladders.add(pos.immutable());
             } else if (place.getBlock() instanceof LanternBlock) {
                 this.lanterns.add(pos.immutable());
+            } else if (place.getBlock() instanceof net.minecraft.world.level.block.ChorusPlantBlock
+                    || place.getBlock() instanceof net.minecraft.world.level.block.ChorusFlowerBlock) {
+                this.chorus.add(pos.immutable());
             }
         }
     }
@@ -548,70 +553,17 @@ public final class VillageBuilder {
         this.mobs.add(mob);
     }
 
-    /** Was ohne Halt nicht bleiben kann und darum verschwindet, wenn das Gebäude ihm den Halt genommen hat. */
-    private static boolean loose(BlockState state) {
-        Block block = state.getBlock();
-        if (block instanceof net.minecraft.world.level.block.MushroomBlock || block instanceof net.minecraft.world.level.block.CropBlock
-                || block instanceof net.minecraft.world.level.block.StemBlock) {
-            return false;       // hängen (auch) am Licht – das gibt es beim Bauen noch nicht
-        }
-        return block instanceof net.minecraft.world.level.block.VegetationBlock || block instanceof net.minecraft.world.level.block.GrowingPlantBlock
-                || block instanceof net.minecraft.world.level.block.VineBlock || block instanceof net.minecraft.world.level.block.MultifaceBlock
-                || block instanceof net.minecraft.world.level.block.SnowLayerBlock || block instanceof net.minecraft.world.level.block.CarpetBlock
-                || block instanceof net.minecraft.world.level.block.SeaPickleBlock || block instanceof net.minecraft.world.level.block.BaseCoralPlantTypeBlock
-                || block instanceof net.minecraft.world.level.block.CactusBlock || block instanceof net.minecraft.world.level.block.SugarCaneBlock;
-    }
-
-    /** Hängt seitlich (sein Halt kann jenseits der Chunkgrenze liegen)? */
-    private static boolean sideways(BlockState state) {
-        Block block = state.getBlock();
-        return block instanceof net.minecraft.world.level.block.VineBlock || block instanceof net.minecraft.world.level.block.MultifaceBlock
-                || block instanceof net.minecraft.world.level.block.BaseCoralWallFanBlock;
-    }
-
     /**
-     * Räumt auf, was das Gebäude haltlos gemacht hat: Gras und Blumen auf Steinboden oder über Luft, Seetang, dessen Fuß
-     * weggeräumt wurde (samt dem ganzen Strang darüber), Ranken ohne Decke, Teppiche und Schnee über Luft. Bauwerke, die nach
-     * dem Bewuchs gebaut werden, räumen so auch den Bewuchs des Geländes auf, dem sie den Boden genommen haben. Seitlich
-     * Hängendes bleibt am Chunkrand stehen – sein Halt kommt vielleicht erst mit dem Nachbarn.
+     * Räumt auf, was das Gebäude haltlos gemacht hat – im Chunk und am Rand der Nachbarn (siehe {@link
+     * io.github.sirschrolli.kingdomsatwar.worldgen.Settle}): Gras und Blumen auf Steinboden oder über Luft, Seetang ohne
+     * Fuß, Flechten ohne Wand, Pilze in der Sonne, schwebenden Chorus … Bauwerke, die nach dem Bewuchs gebaut werden, räumen
+     * so auch den Bewuchs des Geländes auf, dem sie den Boden genommen haben.
      */
     private void settle() {
-        if (this.lowest > this.highest) {
-            return;
+        if (this.lowest <= this.highest) {
+            io.github.sirschrolli.kingdomsatwar.worldgen.Settle.run(this.level, this.chunkBox, this.lowest, this.highest, this.chorus);
         }
-        int y0 = Math.max(this.level.getMinY(), this.lowest - 1);
-        int y1 = Math.min(this.level.getMaxY() - 1, this.highest + 1);
-        java.util.ArrayDeque<BlockPos> work = new java.util.ArrayDeque<>();
-        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        for (int x = this.chunkBox.minX(); x <= this.chunkBox.maxX(); x++) {
-            for (int z = this.chunkBox.minZ(); z <= this.chunkBox.maxZ(); z++) {
-                for (int y = y0; y <= y1; y++) {
-                    if (loose(this.level.getBlockState(p.set(x, y, z)))) {
-                        work.add(p.immutable());
-                    }
-                }
-            }
-        }
-        int removed = 0;
-        while (!work.isEmpty() && removed < 16384) {
-            BlockPos pos = work.poll();
-            if (!this.inside(pos)) {
-                continue;
-            }
-            BlockState state = this.level.getBlockState(pos);
-            if (!loose(state) || state.canSurvive(this.level, pos)) {
-                continue;
-            }
-            if (sideways(state) && (pos.getX() == this.chunkBox.minX() || pos.getX() == this.chunkBox.maxX()
-                    || pos.getZ() == this.chunkBox.minZ() || pos.getZ() == this.chunkBox.maxZ())) {
-                continue;
-            }
-            this.level.setBlock(pos, state.getFluidState().createLegacyBlock(), Block.UPDATE_CLIENTS);
-            removed++;
-            for (Direction dir : Direction.values()) {
-                work.add(pos.relative(dir));      // der Strang darüber, die obere Hälfte, die Ranke darunter …
-            }
-        }
+        this.chorus.clear();
     }
 
     /**

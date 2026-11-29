@@ -1,0 +1,48 @@
+{
+  "parent": "kingdomsatwar:adventure/home_cooking",
+  "criteria": {
+    "ale": {
+      "conditions": {
+        "item": {
+          "items": "kingdomsatwar:ale"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    },
+    "mead": {
+      "conditions": {
+        "item": {
+          "items": "kingdomsatwar:mead"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    },
+    "wine": {
+      "conditions": {
+        "item": {
+          "items": "kingdomsatwar:wine"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.tavern.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:ale"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.tavern.title"
+    }
+  },
+  "requirements": [
+    [
+      "ale",
+      "wine",
+      "mead"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

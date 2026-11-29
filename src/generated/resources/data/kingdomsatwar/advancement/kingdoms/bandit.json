@@ -1,0 +1,47 @@
+{
+  "parent": "kingdomsatwar:kingdoms/root",
+  "criteria": {
+    "archer": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:bandit_archer"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "bandit": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:bandit"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.bandit.description"
+    },
+    "icon": {
+      "id": "minecraft:iron_sword"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.bandit.title"
+    }
+  },
+  "requirements": [
+    [
+      "bandit",
+      "archer"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

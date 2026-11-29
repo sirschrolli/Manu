@@ -61,7 +61,7 @@ final class VillageResidents {
         mob.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, b.random.nextFloat() * 360.0f, 0.0f);
         mob.finalizeSpawn(b.level, b.level.getCurrentDifficultyAt(pos), EntitySpawnReason.STRUCTURE, null);
         mob.setPersistenceRequired();
-        b.level.addFreshEntityWithPassengers(mob);
+        b.spawn(mob);       // erscheint erst, wenn alles steht (und rückt aus Zäunen und Wänden heraus)
     }
 
     /** Ein Ruderboot auf dem Wasser bei (x, z) in Gebäude-Koordinaten (sucht die Wasseroberfläche unterhalb). */

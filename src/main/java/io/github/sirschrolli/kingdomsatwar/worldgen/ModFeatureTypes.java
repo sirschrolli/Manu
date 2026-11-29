@@ -111,6 +111,13 @@ public final class ModFeatureTypes {
             FEATURE_TYPES.register("ender_tree", () -> io.github.sirschrolli.kingdomsatwar.end.feature.EnderTreeFeature.CODEC);
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<io.github.sirschrolli.kingdomsatwar.end.feature.EndGroundCoverFeature>> END_GROUND_COVER =
             FEATURE_TYPES.register("end_ground_cover", () -> io.github.sirschrolli.kingdomsatwar.end.feature.EndGroundCoverFeature.CODEC);
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<io.github.sirschrolli.kingdomsatwar.end.feature.StarQuartzSpireFeature>> STAR_QUARTZ_SPIRE =
+            FEATURE_TYPES.register("star_quartz_spire", () -> io.github.sirschrolli.kingdomsatwar.end.feature.StarQuartzSpireFeature.CODEC);
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<io.github.sirschrolli.kingdomsatwar.end.feature.HugeEnderMushroomFeature>> HUGE_ENDER_MUSHROOM =
+            FEATURE_TYPES.register("huge_ender_mushroom", () -> io.github.sirschrolli.kingdomsatwar.end.feature.HugeEnderMushroomFeature.CODEC);
+    /** Aufräumen nach dem Bewuchs in den eigenen Bauwerken (2.0): Pilze auf Dielen und in der Sonne, Pflanzen ohne Halt. */
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<StructureTidyFeature>> STRUCTURE_TIDY =
+            FEATURE_TYPES.register("structure_tidy", () -> StructureTidyFeature.CODEC);
     /** Die Bäume der Meereshölzer (0.92). */
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<io.github.sirschrolli.kingdomsatwar.urmeer.feature.SeaTreeFeature>> SEA_TREE =
             FEATURE_TYPES.register("sea_tree", () -> io.github.sirschrolli.kingdomsatwar.urmeer.feature.SeaTreeFeature.CODEC);

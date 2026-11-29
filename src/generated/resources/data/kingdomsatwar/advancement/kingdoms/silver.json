@@ -1,0 +1,32 @@
+{
+  "parent": "kingdomsatwar:kingdoms/coin",
+  "criteria": {
+    "coin": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:silver_coin"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.silver.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:silver_coin"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.silver.title"
+    }
+  },
+  "requirements": [
+    [
+      "coin"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -35,7 +35,9 @@ public final class Wonders {
         /** Steilküste: vorn (+z) Meer, dahinter Strand, hinten (−z) eine Klippe zehn Blöcke über dem Meer */
         COAST,
         /** Inselkante (End, Leere): Boden bis z = 6, vorn (+z) dahinter nur noch Leere */
-        EDGE
+        EDGE,
+        /** tief im Fels: Stein rundum (das Bauwerk höhlt sich seinen Raum selbst aus), oben Gras */
+        ROCK
     }
 
     @FunctionalInterface

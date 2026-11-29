@@ -7,7 +7,9 @@
     "minecraft:small_end_islands",
     "kingdomsatwar:ender_forest",
     "kingdomsatwar:pearl_grove",
-    "kingdomsatwar:chorus_thicket"
+    "kingdomsatwar:chorus_thicket",
+    "kingdomsatwar:star_quartz_rifts",
+    "kingdomsatwar:ender_mushroom_woods"
   ],
   "features": "kingdomsatwar:ore_phasit",
   "step": "underground_ores"

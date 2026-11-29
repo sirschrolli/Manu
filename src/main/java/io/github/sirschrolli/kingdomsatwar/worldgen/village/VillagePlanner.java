@@ -758,7 +758,8 @@ final class VillagePlanner {
         if (max - min > 3) {
             return this.why(kind, "steep " + (max - min));
         }
-        int floor = Math.max(Math.clamp(Math.round(sum / (float) n), roadY - 1, roadY + 1), this.terrain.seaLevel() + 1);
+        // nie tiefer als der Weg: eine Stufe hinab vor der Tür ließe unter dem Türsturz keinen Platz zum Hineingehen
+        int floor = Math.max(Math.clamp(Math.round(sum / (float) n), roadY, roadY + 1), this.terrain.seaLevel() + 1);
         if (floor - min > 4 || max - floor > 3 || Math.abs(floor - roadY) > 1) {
             return this.why(kind, "slope");
         }
@@ -841,7 +842,8 @@ final class VillagePlanner {
             if (max - min > spread) {
                 return this.why(kind, "steep " + (max - min));
             }
-            floor = Math.clamp(Math.round(sum / (float) n), roadY - 1, roadY + 1);
+            // nie tiefer als der Weg (siehe oben)
+            floor = Math.clamp(Math.round(sum / (float) n), roadY, roadY + 1);
             if (floor - min > 4 || max - floor > 3) {
                 return this.why(kind, "slope");
             }

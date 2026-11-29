@@ -377,6 +377,7 @@ public class SnowLeopardEntity extends TamableAnimal {
                     this.setTarget(null);
                     this.setOrderedToSit(true);
                     this.level().broadcastEntityEvent(this, (byte) 7);
+                    io.github.sirschrolli.kingdomsatwar.entity.creature.Companions.welcome(player, this);
                 } else {
                     this.level().broadcastEntityEvent(this, (byte) 6);
                 }

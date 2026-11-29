@@ -46,6 +46,7 @@ public class ModLanguageProvider extends LanguageProvider {
         RelicLang.register(this::text);
         SkyLang.register(this::text);
         VampireLang.register(this::text);
+        ModAdvancements.lang(this::text);
         VeterancyLang.register(this::text);
         RulesLang.register(this::text);
         PlaceLang.register(this::text);
@@ -2832,6 +2833,15 @@ public class ModLanguageProvider extends LanguageProvider {
         text("biome.kingdomsatwar.ender_forest", "Ender Forest", "Enderwald");
         text("biome.kingdomsatwar.pearl_grove", "Pearl Grove", "Perlenhain");
         text("biome.kingdomsatwar.chorus_thicket", "Chorus Thicket", "Chorusdickicht");
+        text("biome.kingdomsatwar.star_quartz_rifts", "Star Quartz Rifts", "Sternquarzklüfte");
+        text("biome.kingdomsatwar.ender_mushroom_woods", "Ender Mushroom Woods", "Enderpilzwald");
+        block(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.STAR_QUARTZ, "Star Quartz", "Sternquarz");
+        block(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.STAR_QUARTZ_CLUSTER, "Star Quartz Cluster", "Sternquarzdruse");
+        block(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDER_MYCELIUM, "Ender Mycelium", "Endermyzel");
+        block(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDER_MUSHROOM_CAP, "Ender Mushroom Cap", "Enderpilzhut");
+        block(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDER_MUSHROOM_STEM, "Ender Mushroom Stem", "Enderpilzstiel");
+        block(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDER_SHROOM, "Ender Shroom", "Enderpilz");
+        block(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.POTTED_ENDER_SHROOM, "Potted Ender Shroom", "Eingetopfter Enderpilz");
         block(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_LOG, "Enderwood Log", "Enderholzstamm");
         block(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_WOOD, "Enderwood", "Enderholz");
         block(io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.STRIPPED_ENDERWOOD_LOG, "Stripped Enderwood Log", "Entrindeter Enderholzstamm");

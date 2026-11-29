@@ -118,6 +118,44 @@ public final class EndBlocks {
             p -> new FlowerPotBlock(() -> (FlowerPotBlock) Blocks.FLOWER_POT, ENDER_BELL, p),
             p -> p.instabreak().noOcclusion().pushReaction(PushReaction.POPPED).lightLevel(s -> 10));
 
+    // =====================================================================================
+    // Sternquarzklüfte und Enderpilzwald (seit 2.0)
+    // =====================================================================================
+
+    /** Sternquarz: ein blasser, von innen leuchtender Kristall, der in Spitzen aus den Klüften wächst. */
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> STAR_QUARTZ = ModBlocks.blockWithItem("star_quartz",
+            net.minecraft.world.level.block.Block::new,
+            p -> p.mapColor(MapColor.COLOR_LIGHT_BLUE).strength(1.5f).sound(SoundType.AMETHYST).requiresCorrectToolForDrops().lightLevel(s -> 7),
+            UnaryOperator.identity(), ModBlocks.NATURE_TAB);
+    /** Sternquarzdruse: eine Gruppe Kristallspitzen auf dem Boden und an den Spitzen. */
+    public static final DeferredBlock<net.minecraft.world.level.block.AmethystClusterBlock> STAR_QUARTZ_CLUSTER = ModBlocks.blockWithItem(
+            "star_quartz_cluster", p -> new net.minecraft.world.level.block.AmethystClusterBlock(7.0f, 3.0f, p),
+            p -> p.mapColor(MapColor.COLOR_LIGHT_BLUE).forceSolidOn().noOcclusion().strength(1.5f).sound(SoundType.AMETHYST_CLUSTER)
+                    .lightLevel(s -> 6).pushReaction(PushReaction.POPPED),
+            UnaryOperator.identity(), ModBlocks.NATURE_TAB);
+    /** Endermyzel: violettes Pilzgeflecht auf dem Endstein, im Enderpilzwald. */
+    public static final DeferredBlock<EndMossBlock> ENDER_MYCELIUM = moss("ender_mycelium", MapColor.COLOR_MAGENTA);
+    /** Hut eines Riesen-Enderpilzes: tiefviolett mit leuchtenden, türkisen Tupfen. */
+    public static final DeferredBlock<net.minecraft.world.level.block.HugeMushroomBlock> ENDER_MUSHROOM_CAP = ModBlocks.blockWithItem(
+            "ender_mushroom_cap", net.minecraft.world.level.block.HugeMushroomBlock::new,
+            p -> p.mapColor(MapColor.COLOR_PURPLE).instrument(NoteBlockInstrument.BASS).strength(0.2f).sound(SoundType.WOOD).ignitedByLava()
+                    .lightLevel(s -> 8),
+            UnaryOperator.identity(), ModBlocks.NATURE_TAB);
+    /** Stiel eines Riesen-Enderpilzes: blass fliederfarben, faserig. */
+    public static final DeferredBlock<net.minecraft.world.level.block.HugeMushroomBlock> ENDER_MUSHROOM_STEM = ModBlocks.blockWithItem(
+            "ender_mushroom_stem", net.minecraft.world.level.block.HugeMushroomBlock::new,
+            p -> p.mapColor(MapColor.TERRACOTTA_WHITE).instrument(NoteBlockInstrument.BASS).strength(0.2f).sound(SoundType.WOOD).ignitedByLava(),
+            UnaryOperator.identity(), ModBlocks.NATURE_TAB);
+    /** Enderpilz: ein kleiner leuchtender Pilz auf dem Endermyzel. */
+    public static final DeferredBlock<EndPlantBlock> ENDER_SHROOM = ModBlocks.blockWithItem("ender_shroom", EndPlantBlock::new,
+            p -> p.mapColor(MapColor.COLOR_MAGENTA).noCollision().instabreak().sound(SoundType.FUNGUS).lightLevel(s -> 7)
+                    .offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.POPPED),
+            ip -> ip.compostable(net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders.COMPOSTABLE_MEDIUM),
+            ModBlocks.NATURE_TAB);
+    public static final DeferredBlock<FlowerPotBlock> POTTED_ENDER_SHROOM = ModBlocks.BLOCKS.registerBlock("potted_ender_shroom",
+            p -> new FlowerPotBlock(() -> (FlowerPotBlock) Blocks.FLOWER_POT, ENDER_SHROOM, p),
+            p -> p.instabreak().noOcclusion().pushReaction(PushReaction.POPPED).lightLevel(s -> 7));
+
     /** Die Stämme und Hölzer (für Tags, Brennbarkeit und das Entrinden). */
     public static List<DeferredBlock<RotatedPillarBlock>> logs() {
         return List.of(ENDERWOOD_LOG, ENDERWOOD_WOOD, STRIPPED_ENDERWOOD_LOG, STRIPPED_ENDERWOOD_WOOD);

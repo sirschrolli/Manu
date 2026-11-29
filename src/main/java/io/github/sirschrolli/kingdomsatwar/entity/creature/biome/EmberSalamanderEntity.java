@@ -35,7 +35,16 @@ import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.goal.FollowOwnerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -60,8 +69,11 @@ import org.jspecify.annotations.Nullable;
  * Lava und Magma – dann glüht er heller. Er ist scheu und huscht davon, wenn man sich nähert (außer man schleicht); wer
  * ihn trotzdem schlägt, verbrennt sich an seiner glühenden Haut. Wasser verträgt er nicht. Mit Magmacreme lockt man ihn
  * an und zieht Junge auf.
+ *
+ * <p>Seit 2.0 ein Begleiter: Mit Magmacreme lässt er sich zähmen (jedes dritte Mal). Dann folgt er seinem Herrn – auch über
+ * Lava –, setzt sich auf Befehl (Rechtsklick) und kämpft an seiner Seite: Sein Biss setzt den Gegner in Brand.
  */
-public class EmberSalamanderEntity extends Animal {
+public class EmberSalamanderEntity extends TamableAnimal {
     /** Zwei Arten: der orangerot glühende Glutsalamander und der gelb glühende Goldsalamander. */
     public static final int VARIANTS = 2;
 
@@ -82,6 +94,7 @@ public class EmberSalamanderEntity extends Animal {
         return Animal.createAnimalAttributes()
                 .add(Attributes.MAX_HEALTH, 12.0)
                 .add(Attributes.MOVEMENT_SPEED, 0.24)
+                .add(Attributes.ATTACK_DAMAGE, 4.0)
                 .add(Attributes.FOLLOW_RANGE, 16.0);
     }
 
@@ -101,16 +114,33 @@ public class EmberSalamanderEntity extends Animal {
                 return EmberSalamanderEntity.this.isInWater() && super.canUse();
             }
         });
-        this.goalSelector.addGoal(1, new PanicGoal(this, 1.6));
-        this.goalSelector.addGoal(2, new BreedGoal(this, 1.0));
-        this.goalSelector.addGoal(3, new TemptGoal(this, 1.1, stack -> stack.is(Items.MAGMA_CREAM), false));
-        this.goalSelector.addGoal(4, new AvoidEntityGoal<>(this, Player.class, 6.0f, 1.1, 1.5,
-                e -> !e.isDiscrete() && !(e instanceof Player p && (p.isSpectator() || p.isCreative()))));
-        this.goalSelector.addGoal(5, new FollowParentGoal(this, 1.1));
-        this.goalSelector.addGoal(6, new BaskGoal());
-        this.goalSelector.addGoal(7, new RandomStrollGoal(this, 0.85, 100));
-        this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 6.0f));
-        this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
+        // wild flieht er, wenn man ihn schlägt; gezähmt wehrt er sich
+        this.goalSelector.addGoal(1, new PanicGoal(this, 1.6) {
+            @Override
+            public boolean canUse() {
+                return !EmberSalamanderEntity.this.isTame() && super.canUse();
+            }
+        });
+        this.goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));
+        this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.35, true));
+        this.goalSelector.addGoal(4, new FollowOwnerGoal(this, 1.2, 10.0f, 2.5f));
+        this.goalSelector.addGoal(5, new BreedGoal(this, 1.0));
+        this.goalSelector.addGoal(6, new TemptGoal(this, 1.1, stack -> stack.is(Items.MAGMA_CREAM), false));
+        this.goalSelector.addGoal(7, new AvoidEntityGoal<>(this, Player.class, 6.0f, 1.1, 1.5,
+                e -> !this.isTame() && !e.isDiscrete() && !(e instanceof Player p && (p.isSpectator() || p.isCreative()))));
+        this.goalSelector.addGoal(8, new FollowParentGoal(this, 1.1));
+        this.goalSelector.addGoal(9, new BaskGoal());
+        this.goalSelector.addGoal(10, new RandomStrollGoal(this, 0.85, 100));
+        this.goalSelector.addGoal(11, new LookAtPlayerGoal(this, Player.class, 6.0f));
+        this.goalSelector.addGoal(12, new RandomLookAroundGoal(this));
+        this.targetSelector.addGoal(1, new OwnerHurtByTargetGoal(this));
+        this.targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
+        this.targetSelector.addGoal(3, new HurtByTargetGoal(this) {
+            @Override
+            public boolean canUse() {
+                return EmberSalamanderEntity.this.isTame() && super.canUse();
+            }
+        });
     }
 
     /** Läuft über Lava (wie ein Schreiter): ein Wegfinder, für den Lava fester Boden ist. */
@@ -240,6 +270,63 @@ public class EmberSalamanderEntity extends Animal {
         return hurt;
     }
 
+    // ------------------------------------------------------------------ Begleiter
+
+    @Override
+    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (this.isTame()) {
+            if (this.isFood(stack) && this.getHealth() < this.getMaxHealth()) {
+                this.feed(player, hand, stack, 2.0f, 4.0f);
+                return InteractionResult.SUCCESS;
+            }
+            InteractionResult result = super.mobInteract(player, hand);
+            if (!result.consumesAction() && this.isOwnedBy(player)) {
+                this.setOrderedToSit(!this.isOrderedToSit());
+                this.jumping = false;
+                this.navigation.stop();
+                this.setTarget(null);
+                return InteractionResult.SUCCESS.withoutItem();
+            }
+            return result;
+        }
+        if (this.isFood(stack) && !this.isBaby()) {
+            if (!this.level().isClientSide()) {
+                stack.consume(1, player);
+                this.playSound(ModSounds.EMBER_SALAMANDER_AMBIENT.get(), 0.8f, 1.3f);
+                if (this.random.nextInt(3) == 0 && !net.neoforged.neoforge.event.EventHooks.onAnimalTame(this, player)) {
+                    this.tame(player);
+                    this.navigation.stop();
+                    this.setTarget(null);
+                    this.setBasking(false);
+                    this.setOrderedToSit(true);
+                    this.level().broadcastEntityEvent(this, (byte) 7);
+                    io.github.sirschrolli.kingdomsatwar.entity.creature.Companions.welcome(player, this);
+                } else {
+                    this.level().broadcastEntityEvent(this, (byte) 6);
+                }
+            }
+            return InteractionResult.SUCCESS;
+        }
+        return super.mobInteract(player, hand);
+    }
+
+    /** Sein Biss brennt: Der Gegner fängt Feuer. */
+    @Override
+    public boolean doHurtTarget(ServerLevel level, net.minecraft.world.entity.Entity target) {
+        boolean hit = super.doHurtTarget(level, target);
+        if (hit && !target.fireImmune()) {
+            target.igniteForSeconds(4.0f);
+            level.sendParticles(ParticleTypes.FLAME, target.getX(), target.getY(0.5), target.getZ(), 8, 0.25, 0.3, 0.25, 0.02);
+        }
+        return hit;
+    }
+
+    @Override
+    public boolean wantsToAttack(LivingEntity target, LivingEntity owner) {
+        return io.github.sirschrolli.kingdomsatwar.entity.creature.Companions.wantsToAttack(target, owner);
+    }
+
     // ------------------------------------------------------------------ Zucht
 
     @Override
@@ -253,6 +340,10 @@ public class EmberSalamanderEntity extends Animal {
         if (baby != null) {
             baby.setVariant(this.random.nextBoolean() ? this.getVariant()
                     : partner instanceof EmberSalamanderEntity other ? other.getVariant() : this.getVariant());
+            if (this.getOwnerReference() != null) {
+                baby.setOwnerReference(this.getOwnerReference());
+                baby.setTame(true, true);
+            }
         }
         return baby;
     }
@@ -310,7 +401,8 @@ public class EmberSalamanderEntity extends Animal {
         @Override
         public boolean canUse() {
             EmberSalamanderEntity me = EmberSalamanderEntity.this;
-            return me.onGround() && !me.isBaby() && me.getRandom().nextInt(reducedTickDelay(200)) == 0 && this.nearHeat();
+            return me.onGround() && !me.isBaby() && !me.isOrderedToSit() && me.getTarget() == null
+                    && me.getRandom().nextInt(reducedTickDelay(200)) == 0 && this.nearHeat();
         }
 
         private boolean nearHeat() {

@@ -88,7 +88,10 @@ final class WartBrewery {
             for (int z = Z0 + 1; z <= Z1 - 1; z++) {
                 for (int y = CELLAR; y <= CELLAR + 1; y++) {
                     if (z != -2) {
-                        Kit.barrel(this.b, X0 + 1, y, z, Direction.EAST);
+                        // über der Truhe am Ende der Reihe bleibt frei (sonst ließe sie sich nicht öffnen)
+                        if (z != CELLAR_CHEST.getZ()) {
+                            Kit.barrel(this.b, X0 + 1, y, z, Direction.EAST);
+                        }
                         Kit.barrel(this.b, X1 - 1, y, z, Direction.WEST);
                     }
                 }

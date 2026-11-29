@@ -115,6 +115,8 @@ public class SealCirclePiece extends StructurePiece {
         for (int i = 0; i < 12; i++) {
             this.outerPillar(ctx, i);
         }
+        // was das Bauwerk haltlos gemacht hat, verschwindet (Pflanzen ohne Boden, Tang ohne Fuß, Flechten ohne Wand …)
+        io.github.sirschrolli.kingdomsatwar.worldgen.Settle.run(level, chunkBB, this.boundingBox.minY(), this.boundingBox.maxY(), java.util.Set.of());
     }
 
     // =====================================================================================

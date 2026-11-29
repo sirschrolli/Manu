@@ -63,6 +63,13 @@ final class WonderGameTests {
                 new Mark(() -> Blocks.STONE_BRICK_STAIRS, 8)));
         DWELLERS.put(SiteKind.SMUGGLER_COVE, List.of(new Dweller(() -> ModEntities.BANDIT.get(), 2),
                 new Dweller(() -> ModEntities.BANDIT_ARCHER.get(), 1), new Dweller(() -> net.minecraft.world.entity.EntityTypes.OAK_BOAT, 1)));
+        // unter der Erde (seit 2.0)
+        MARKS.put(SiteKind.CRYSTAL_GROTTO, List.of(new Mark(() -> Blocks.AMETHYST_BLOCK, 30), new Mark(() -> Blocks.CALCITE, 60),
+                new Mark(() -> Blocks.WATER, 8), new Mark(() -> Blocks.POINTED_DRIPSTONE, 2)));
+        DWELLERS.put(SiteKind.CRYSTAL_GROTTO, List.of(new Dweller(() -> ModEntities.ZOMBIE.get(), 1), new Dweller(() -> ModEntities.BAT.get(), 2)));
+        MARKS.put(SiteKind.FORGOTTEN_VAULT, List.of(new Mark(() -> Blocks.IRON_BARS, 12), new Mark(() -> Blocks.SPAWNER, 1),
+                new Mark(() -> Blocks.CRACKED_STONE_BRICKS, 4), new Mark(() -> Blocks.STONE_BRICK_STAIRS, 10)));
+        DWELLERS.put(SiteKind.FORGOTTEN_VAULT, List.of(new Dweller(() -> ModEntities.SKELETON.get(), 2), new Dweller(() -> ModEntities.ZOMBIE.get(), 1)));
         MARKS.put(SiteKind.APIARY, List.of(new Mark(() -> Blocks.BEEHIVE, 6), new Mark(() -> Blocks.HONEYCOMB_BLOCK, 2),
                 new Mark(() -> Blocks.HAY_BLOCK, 8)));
         DWELLERS.put(SiteKind.APIARY, List.of(new Dweller(() -> ModEntities.BEE.get(), 3)));

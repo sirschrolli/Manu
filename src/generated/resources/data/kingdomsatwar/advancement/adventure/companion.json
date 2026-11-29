@@ -1,0 +1,99 @@
+{
+  "parent": "kingdomsatwar:adventure/root",
+  "criteria": {
+    "cat": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:cat"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    },
+    "ember_salamander": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:ember_salamander"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    },
+    "mushroomling": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:mushroomling"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    },
+    "parrot": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:parrot"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    },
+    "snow_leopard": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:snow_leopard"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    },
+    "wolf": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:wolf"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.companion.description"
+    },
+    "icon": {
+      "id": "minecraft:lead"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.companion.title"
+    }
+  },
+  "requirements": [
+    [
+      "snow_leopard",
+      "ember_salamander",
+      "mushroomling",
+      "wolf",
+      "cat",
+      "parrot"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

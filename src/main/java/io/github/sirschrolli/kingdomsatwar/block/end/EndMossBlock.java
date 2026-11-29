@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.lighting.LightEngine;
 
 /**
- * Moos auf dem Endstein (2.0): Endermoos im Enderwald, Chorusmoos im Chorusdickicht. Wie Nezel im Nether: Wird es zugedeckt,
+ * Moos auf dem Endstein (2.0): Endermoos im Enderwald, Chorusmoos im Chorusdickicht, Endermyzel im Enderpilzwald. Wie Nezel im Nether: Wird es zugedeckt,
  * stirbt es ab und es bleibt Endstein; mit Knochenmehl sprießen ringsum Enderfarne und Enderglocken.
  */
 public class EndMossBlock extends Block implements BonemealableBlock {
@@ -57,7 +57,9 @@ public class EndMossBlock extends Block implements BonemealableBlock {
             if (!(ground.getBlock() instanceof EndMossBlock) || !level.getBlockState(above).isAir()) {
                 continue;
             }
-            BlockState plant = (random.nextInt(4) == 0 ? EndBlocks.ENDER_BELL : EndBlocks.ENDER_FERN).get().defaultBlockState();
+            // auf Endermyzel sprießen Enderpilze, sonst Farne und Glocken
+            BlockState plant = (ground.is(EndBlocks.ENDER_MYCELIUM.get()) ? EndBlocks.ENDER_SHROOM
+                    : random.nextInt(4) == 0 ? EndBlocks.ENDER_BELL : EndBlocks.ENDER_FERN).get().defaultBlockState();
             if (plant.canSurvive(level, above)) {
                 level.setBlock(above, plant, Block.UPDATE_ALL);
             }

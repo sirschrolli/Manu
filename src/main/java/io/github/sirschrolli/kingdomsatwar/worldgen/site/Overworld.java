@@ -1,6 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.worldgen.site;
 
-/** Die sechs Bauwerke von 2.0 in der Oberwelt. */
+/** Die Bauwerke von 2.0 in der Oberwelt: sechs auf dem Land und an der Küste, zwei tief unter der Erde. */
 final class Overworld {
     private Overworld() {}
 
@@ -11,5 +11,8 @@ final class Overworld {
         Barrow.register();
         AlchemistTower.register();
         HuntingLodge.register();
+        // unter der Erde (seit 2.0)
+        CrystalGrotto.register();
+        ForgottenVault.register();
     }
 }

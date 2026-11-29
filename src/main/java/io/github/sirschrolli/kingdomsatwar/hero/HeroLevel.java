@@ -742,6 +742,7 @@ public final class HeroLevel {
      * aufsteigt, und Funken – bei einem neuen Rang dazu ein Feuerwerk, eine Fanfare und eine Nachricht im Chat.
      */
     private static void celebrate(ServerPlayer player, int from, int level) {
+        io.github.sirschrolli.kingdomsatwar.advancement.Achievements.heroLevel(player, level);
         ServerLevel world = player.level();
         Rank rank = Rank.of(level);
         boolean rankUp = Rank.of(from) != rank;
@@ -927,9 +928,18 @@ public final class HeroLevel {
 
     @SubscribeEvent
     static void onAdvancement(AdvancementEvent.AdvancementEarnEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) {
-            event.getAdvancement().value().display().ifPresent(display -> award(player, advancementExperience(display)));
+        // die Wurzeln der Reiter (die jeder sofort hat) bringen nichts – und auch nicht die Fortschritte, die die Mod selbst
+        // verleiht (Rang, Titel, Aufträge, Vampir): Sie feiern, was schon Erfahrung gebracht hat
+        net.minecraft.advancements.Advancement advancement = event.getAdvancement().value();
+        if (event.getEntity() instanceof ServerPlayer player && advancement.parent().isPresent() && !granted(advancement)) {
+            advancement.display().ifPresent(display -> award(player, advancementExperience(display)));
         }
+    }
+
+    /** Wird der Fortschritt nur von der Mod verliehen (lauter Kriterien, die nie von selbst eintreten)? */
+    private static boolean granted(net.minecraft.advancements.Advancement advancement) {
+        return !advancement.criteria().isEmpty() && advancement.criteria().values().stream()
+                .allMatch(criterion -> criterion.trigger() == net.minecraft.advancements.triggers.CriteriaTriggers.IMPOSSIBLE);
     }
 
     /** Alle zwei Sekunden: Ist der Held in einem Biom, das er noch nie betreten hat? */

@@ -1,0 +1,7 @@
+{
+  "type": "kingdomsatwar:site",
+  "biomes": "#kingdomsatwar:has_site/crystal_grotto",
+  "kind": "crystal_grotto",
+  "spawn_overrides": {},
+  "step": "top_layer_modification"
+}

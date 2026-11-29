@@ -555,10 +555,13 @@ final class HeroGameTests {
                     > HeroLevel.oreExperience(net.minecraft.world.level.block.Blocks.COAL_ORE.defaultBlockState()), "Eisen lohnt nicht mehr als Kohle");
             helper.assertValueEqual(HeroLevel.oreExperience(net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()), 0, "Stein gibt etwas");
             helper.assertTrue(HeroLevel.oreExperience(ModBlocks.GEMSTONE_ORE.get().defaultBlockState()) >= 5, "Edelsteinerz gibt zu wenig");
-            // Fortschritte
-            var task = advancements.get(net.minecraft.resources.Identifier.withDefaultNamespace("story/mine_stone"));
-            var challenge = advancements.get(net.minecraft.resources.Identifier.withDefaultNamespace("adventure/kill_all_mobs"));
-            helper.assertTrue(task != null && challenge != null, "Vanilla-Fortschritte fehlen");
+            // Fortschritte: nur noch die eigenen (die von Minecraft sind fort), eine Herausforderung lohnt mehr als eine Aufgabe
+            helper.assertTrue(advancements.get(net.minecraft.resources.Identifier.withDefaultNamespace("story/mine_stone")) == null
+                    && advancements.get(net.minecraft.resources.Identifier.withDefaultNamespace("adventure/kill_all_mobs")) == null,
+                    "Fortschritte von Minecraft sind noch da");
+            var task = advancements.get(io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("kingdoms/coin"));
+            var challenge = advancements.get(io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("bosses/world_eater"));
+            helper.assertTrue(task != null && challenge != null, "eigene Fortschritte fehlen");
             helper.assertTrue(HeroLevel.advancementExperience(challenge.value().display().orElseThrow())
                     > HeroLevel.advancementExperience(task.value().display().orElseThrow()), "Herausforderung lohnt nicht mehr als Aufgabe");
             helper.succeed();

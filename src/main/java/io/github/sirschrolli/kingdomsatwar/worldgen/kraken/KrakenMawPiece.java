@@ -174,6 +174,8 @@ public class KrakenMawPiece extends StructurePiece {
                     .setValue(net.minecraft.world.level.block.ChestBlock.FACING, Direction.Plane.HORIZONTAL.getRandomDirection(random))
                     .setValue(net.minecraft.world.level.block.ChestBlock.WATERLOGGED, true));
         }
+        // was das Bauwerk haltlos gemacht hat, verschwindet (Pflanzen ohne Boden, Tang ohne Fuß, Flechten ohne Wand …)
+        io.github.sirschrolli.kingdomsatwar.worldgen.Settle.run(level, chunkBB, this.boundingBox.minY(), this.boundingBox.maxY(), java.util.Set.of());
     }
 
     /** Eine Säule: Grund (im Schlund der Trichter), darüber Wasser bis zum Meeresspiegel, darüber Luft. Gibt die Oberkante zurück. */

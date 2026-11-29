@@ -8,6 +8,8 @@
     "kingdomsatwar:chronit_block",
     "kingdomsatwar:fire_opal_block",
     "kingdomsatwar:phasit_block",
-    "kingdomsatwar:echo_crystal_block"
+    "kingdomsatwar:echo_crystal_block",
+    "kingdomsatwar:star_quartz",
+    "kingdomsatwar:star_quartz_cluster"
   ]
 }

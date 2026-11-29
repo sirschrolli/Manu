@@ -175,6 +175,15 @@ public final class ModWorldgen {
             KingdomsAtWar.id("ore_echo_crystal"));
     public static final ResourceKey<BiomeModifier> ADD_ORE_ECHO_CRYSTAL = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS,
             KingdomsAtWar.id("add_ore_echo_crystal"));
+    /**
+     * Aufräumen nach dem Bewuchs (seit 2.0): als letztes Feature jedes Chunks, in dem eins der eigenen Bauwerke steht (siehe
+     * {@link StructureTidyFeature}); einmal je Chunk, in allen Biomen, in denen eigene Bauwerke entstehen.
+     */
+    public static final ResourceKey<Feature> STRUCTURE_TIDY = ResourceKey.create(Registries.FEATURE, KingdomsAtWar.id("structure_tidy"));
+    public static final ResourceKey<PlacedFeature> STRUCTURE_TIDY_PLACED = ResourceKey.create(Registries.PLACED_FEATURE,
+            KingdomsAtWar.id("structure_tidy"));
+    public static final ResourceKey<BiomeModifier> ADD_STRUCTURE_TIDY = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS,
+            KingdomsAtWar.id("add_structure_tidy"));
     public static final int ECHO_CRYSTAL_VEINS = 6;
     public static final int ECHO_CRYSTAL_SIZE = 4;
 
@@ -248,6 +257,8 @@ public final class ModWorldgen {
                 BlockReplacement.replace(deepslate, io.github.sirschrolli.kingdomsatwar.registry.EchoGear.ECHO_CRYSTAL_ORE.get().defaultBlockState())),
                 ECHO_CRYSTAL_SIZE, 0.3f));
 
+        context.register(STRUCTURE_TIDY, new StructureTidyFeature());
+
         for (FlowerPatch patch : FLOWER_PATCHES) {
             context.register(patch.featureKey(), new SimpleBlockFeature(BlockStateProvider.of(patch.flower().get())));
         }
@@ -284,6 +295,8 @@ public final class ModWorldgen {
             context.register(vein.placedKey(), new PlacedFeature(features.getOrThrow(vein.featureKey()), placement));
         }
 
+        // einmal je Chunk, an seiner Ecke (das Feature sucht sich die Bauwerke selbst)
+        context.register(STRUCTURE_TIDY_PLACED, new PlacedFeature(features.getOrThrow(STRUCTURE_TIDY), List.of()));
         context.register(ORE_FIRE_OPAL_PLACED, new PlacedFeature(features.getOrThrow(ORE_FIRE_OPAL), List.of(
                 CountPlacement.of(FIRE_OPAL_VEINS),
                 InSquarePlacement.spread(),
@@ -435,6 +448,10 @@ public final class ModWorldgen {
                     GenerationStep.Decoration.UNDERGROUND_ORES));
         }
 
+        context.register(ADD_STRUCTURE_TIDY, new BiomeModifiers.AddFeaturesBiomeModifier(
+                biomes.getOrThrow(ModTags.Biomes.HAS_STRUCTURE_TIDY),
+                HolderSet.direct(placed.getOrThrow(STRUCTURE_TIDY_PLACED)),
+                GenerationStep.Decoration.TOP_LAYER_MODIFICATION));
         context.register(ADD_ORE_FIRE_OPAL, new BiomeModifiers.AddFeaturesBiomeModifier(
                 biomes.getOrThrow(BiomeTags.IS_NETHER),
                 HolderSet.direct(placed.getOrThrow(ORE_FIRE_OPAL_PLACED)),
@@ -446,7 +463,9 @@ public final class ModWorldgen {
                         biomes.getOrThrow(net.minecraft.world.level.biome.Biomes.SMALL_END_ISLANDS),
                         biomes.getOrThrow(io.github.sirschrolli.kingdomsatwar.end.EndRealms.ENDER_FOREST),
                         biomes.getOrThrow(io.github.sirschrolli.kingdomsatwar.end.EndRealms.PEARL_GROVE),
-                        biomes.getOrThrow(io.github.sirschrolli.kingdomsatwar.end.EndRealms.CHORUS_THICKET)),
+                        biomes.getOrThrow(io.github.sirschrolli.kingdomsatwar.end.EndRealms.CHORUS_THICKET),
+                        biomes.getOrThrow(io.github.sirschrolli.kingdomsatwar.end.EndRealms.STAR_QUARTZ_RIFTS),
+                        biomes.getOrThrow(io.github.sirschrolli.kingdomsatwar.end.EndRealms.ENDER_MUSHROOM_WOODS)),
                 HolderSet.direct(placed.getOrThrow(ORE_PHASIT_PLACED)),
                 GenerationStep.Decoration.UNDERGROUND_ORES));
         context.register(ADD_ORE_ECHO_CRYSTAL, new BiomeModifiers.AddFeaturesBiomeModifier(

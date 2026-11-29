@@ -87,7 +87,9 @@ public final class DataGenerators {
                         new LootTableProvider.SubProviderEntry(ModChestLootProvider::new, LootContextParamSets.CHEST),
                         new LootTableProvider.SubProviderEntry(ModFishingLootProvider::new, LootContextParamSets.FISHING),
                         new LootTableProvider.SubProviderEntry(ModArchaeologyLootProvider::new, LootContextParamSets.ARCHAEOLOGY))
-                .recipe(ModRecipeProvider::new);
+                .recipe(ModRecipeProvider::new)
+                // die eigenen Fortschritte (seit 2.0)
+                .advancement(ModAdvancements::new);
         // Vanilla-Einträge, die die Mod ersetzt: die Oberwelt-Oberflächen, die Weltvoreinstellungen mit den eigenen Biomen
         // und die Bäume (neue Gestalten unter den alten Namen)
         event.gatherFor("minecraft")
@@ -100,6 +102,8 @@ public final class DataGenerators {
     @SubscribeEvent
     public static void gatherData(GatherDataEvent.Client event) {
         event.createProvider(ModModelProvider::new);
+        // die Fortschritte von Minecraft gibt es nicht mehr – nur noch die eigenen
+        event.createProvider(ModAdvancements.VanillaRemoval::new);
         event.createProvider(ModEquipmentAssetProvider::new);
         event.createBlockAndItemTags(ModBlockTagsProvider::new, ModItemTagsProvider::new);
         event.createProvider(output -> new ModLanguageProvider(output, "en_us"));

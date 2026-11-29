@@ -76,7 +76,7 @@ public class UmbrerVillagePiece extends StructurePiece {
     private final long seed;
     /** Mitte des Dorfplatzes – an sie sind die Bewohner gebunden. */
     private final BlockPos center;
-    /** Nur bei Gebäuden: um wie viel der Fußboden über dem Weg vor der Tür liegt (−1, 0 oder 1). */
+    /** Nur bei Gebäuden: um wie viel der Fußboden über dem Weg vor der Tür liegt (0 oder 1; −1 nur in Dörfern, die vor 2.0 geplant wurden). */
     private final int step;
     /** Nur beim Weg: Richtung, Höhe (oberster Block) und Brücke ja/nein (1/0) je Schritt ab der Platzmitte. */
     private final Direction roadDirection;
@@ -213,7 +213,7 @@ public class UmbrerVillagePiece extends StructurePiece {
         return this.rotation;
     }
 
-    /** Um wie viel der Fußboden über dem Weg vor der Tür liegt (−1, 0 oder 1). */
+    /** Um wie viel der Fußboden über dem Weg vor der Tür liegt (0 oder 1; −1 nur in Dörfern, die vor 2.0 geplant wurden). */
     int step() {
         return this.step;
     }
@@ -269,7 +269,7 @@ public class UmbrerVillagePiece extends StructurePiece {
         mob.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, b.random.nextFloat() * 360.0f, 0.0f);
         mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.STRUCTURE, null);
         mob.setPersistenceRequired();
-        level.addFreshEntityWithPassengers(mob);
+        b.spawn(mob);       // erscheint erst, wenn das Haus steht (und rückt aus Wänden heraus)
     }
 
     /** Die Mitte des Dorfplatzes (für die Bindung der Bewohner). */

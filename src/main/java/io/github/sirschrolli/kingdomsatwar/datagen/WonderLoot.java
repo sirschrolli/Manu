@@ -113,6 +113,39 @@ final class WonderLoot {
                         item(Items.AMETHYST_SHARD, 3, 2, 5), item(Items.EMERALD, 3, 1, 3), item(Items.GOLDEN_HELMET, 1, 1, 1),
                         item(Items.GOLDEN_APPLE, 1, 1, 1), item(Items.DIAMOND, 1, 1, 1)))
                 .withPool(this.book(0.5f)));
+        // Kristallgrotte (unter der Erde): die Truhe der verschollenen Forscher und ihre Vorräte
+        this.accept("crystal_grotto", coins(LootTable.lootTable().withPool(crystals(10, 8)), 2, 8, 1, 3, 0.15f)
+                .withPool(pool(3, 6, item(Items.AMETHYST_SHARD, 8, 3, 8), item(Items.TORCH, 6, 4, 12), item(Items.IRON_INGOT, 5, 2, 5),
+                        item(Items.GOLD_INGOT, 3, 1, 3), item(Items.REDSTONE, 4, 3, 9), item(Items.LAPIS_LAZULI, 4, 3, 9), item(Items.SPYGLASS, 1, 1, 1),
+                        item(Items.COMPASS, 2, 1, 1), item(Items.MAP, 2, 1, 1), item(Items.DIAMOND, 1, 1, 2), item(ModItems.GEMSTONE.get(), 2, 1, 2),
+                        item(Items.GLOW_BERRIES, 4, 2, 6)))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(LootItem.lootTableItem(Items.IRON_PICKAXE).apply(SetItemDamageFunction.setDamage(ContextFloatProviders.between(0.3f, 0.7f))))
+                        .add(LootItem.lootTableItem(Items.DIAMOND_PICKAXE).apply(SetItemDamageFunction.setDamage(ContextFloatProviders.between(0.5f, 0.9f)))
+                                .setWeight(1))
+                        .add(EmptyLootItem.emptyItem().setWeight(3)))
+                .withPool(this.book(0.3f)));
+        this.accept("crystal_grotto_supplies", LootTable.lootTable()
+                .withPool(pool(2, 5, item(Items.BREAD, 6, 1, 4), item(Items.COOKED_BEEF, 3, 1, 3), item(Items.TORCH, 6, 3, 10),
+                        item(Items.STRING, 4, 2, 6), item(Items.COAL, 5, 2, 6), item(Items.LANTERN, 2, 1, 1),
+                        item(Items.LEAD, 2, 1, 1), item(Items.GLASS_BOTTLE, 2, 1, 3))));
+        // Vergessenes Gewölbe (unter der Erde): was in den Zellen blieb – und der Schatz des Burgherrn
+        this.accept("forgotten_vault_cell", LootTable.lootTable()
+                .withPool(pool(1, 4, item(Items.BONE, 8, 1, 4), item(Items.ROTTEN_FLESH, 6, 1, 3), item(Items.STRING, 4, 1, 3),
+                        item(Items.IRON_NUGGET, 4, 1, 5), item(Items.BREAD, 2, 1, 1), item(Items.CANDLE, 2, 1, 2), item(Items.PAPER, 3, 1, 3),
+                        item(Items.GOLD_NUGGET, 2, 1, 4), item(Items.IRON_CHAIN, 3, 1, 2))));
+        this.accept("forgotten_vault", coins(LootTable.lootTable().withPool(crystals(14, 10)), 6, 14, 2, 6, 0.35f)
+                .withPool(pool(3, 6, item(Items.GOLD_INGOT, 6, 2, 6), item(Items.GOLD_NUGGET, 5, 4, 10), item(Items.EMERALD, 4, 1, 4),
+                        item(ModItems.GEMSTONE.get(), 3, 1, 3), item(Items.DIAMOND, 2, 1, 2), item(Items.GOLDEN_APPLE, 1, 1, 1),
+                        item(Items.NAME_TAG, 2, 1, 1), item(Items.SADDLE, 2, 1, 1), item(Items.GOLDEN_HORSE_ARMOR, 1, 1, 1),
+                        item(Items.MUSIC_DISC_13, 1, 1, 1)))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(LootItem.lootTableItem(Items.IRON_SWORD).apply(SetItemDamageFunction.setDamage(ContextFloatProviders.between(0.1f, 0.4f))))
+                        .add(LootItem.lootTableItem(Items.CHAINMAIL_CHESTPLATE)
+                                .apply(SetItemDamageFunction.setDamage(ContextFloatProviders.between(0.2f, 0.6f))))
+                        .add(LootItem.lootTableItem(Items.CROSSBOW).apply(SetItemDamageFunction.setDamage(ContextFloatProviders.between(0.2f, 0.6f))))
+                        .add(EmptyLootItem.emptyItem().setWeight(2)))
+                .withPool(this.book(0.6f)));
         // Alchemistenturm: Zutaten im Labor, Tränke und Seltenes in der Truhe der Alchemistin
         this.accept("alchemist_tower", LootTable.lootTable()
                 .withPool(pool(3, 6, item(Items.GLASS_BOTTLE, 6, 1, 4), item(Items.GLOWSTONE_DUST, 5, 1, 4), item(Items.REDSTONE, 5, 1, 4),

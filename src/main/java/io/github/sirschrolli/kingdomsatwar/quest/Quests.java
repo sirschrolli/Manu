@@ -213,6 +213,10 @@ public final class Quests {
         }
         set(player, log.remove(index, true));
         reward(player, quest, template);
+        io.github.sirschrolli.kingdomsatwar.advancement.Achievements.grant(player, "kingdoms/quest");
+        if (of(player).done() >= 10) {
+            io.github.sirschrolli.kingdomsatwar.advancement.Achievements.grant(player, "kingdoms/quests_10");
+        }
         return true;
     }
 

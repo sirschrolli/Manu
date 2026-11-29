@@ -453,7 +453,12 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         add(BlockTags.MINEABLE_WITH_AXE, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_LOG, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_WOOD, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.STRIPPED_ENDERWOOD_LOG, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.STRIPPED_ENDERWOOD_WOOD,
                 io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_DOOR, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_TRAPDOOR, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_FENCE, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_FENCE_GATE);
         add(BlockTags.MINEABLE_WITH_HOE, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_LEAVES);
-        add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDER_MOSS, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.CHORUS_MOSS);
+        add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDER_MOSS, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.CHORUS_MOSS,
+                io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDER_MYCELIUM, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.STAR_QUARTZ, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.STAR_QUARTZ_CLUSTER);
+        add(BlockTags.MINEABLE_WITH_AXE, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDER_MUSHROOM_CAP, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDER_MUSHROOM_STEM);
+        add(BlockTags.FLOWER_POTS, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.POTTED_ENDER_SHROOM);
+        add(BlockTags.SWORD_EFFICIENT, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDER_SHROOM);
+        add(BlockTags.CRYSTAL_SOUND_BLOCKS, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.STAR_QUARTZ, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.STAR_QUARTZ_CLUSTER);
         add(BlockTags.SWORD_EFFICIENT, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDERWOOD_LEAVES, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDER_FERN, io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDER_BELL);
         add(BlockItemTags.SMALL_FLOWERS.block(), io.github.sirschrolli.kingdomsatwar.registry.EndBlocks.ENDER_BELL);
         add(BlockTags.ANIMALS_SPAWNABLE_ON, FaeBlocks.FAE_GRASS, FaeBlocks.FAE_MOSS);

@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:worlds/urmeer",
+  "criteria": {
+    "visited": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:sea_village"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.worlds.sea_village.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:pearl"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.worlds.sea_village.title"
+    }
+  },
+  "requirements": [
+    [
+      "visited"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

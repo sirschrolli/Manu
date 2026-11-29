@@ -98,6 +98,8 @@ public final class WonderGround {
                                 state = dy == -1 ? grass : dy < -1 && dy >= -depth ? soil : state;
                             }
                         }
+                        case ROCK -> state = dy == 30 ? grass : dy < 30 && dy >= 27 ? soil : dy < 27 && dy >= -10
+                                ? (dy < 0 ? Blocks.DEEPSLATE.defaultBlockState() : Blocks.STONE.defaultBlockState()) : state;
                         case AIR -> {
                         }
                     }

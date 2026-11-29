@@ -107,33 +107,31 @@ public record AncientTreeFeature(int minHeight, int maxHeight, int thickness, fl
             this.arm(level, logs, leaves, log, leaf, random, cx, cz, startY, angle, reach * (0.75 + random.nextDouble() * 0.35),
                     0.3 + random.nextDouble() * 0.3, reach * 0.52, reach * 0.36, t, true);
         }
-        // Ranken mit Leuchtbeeren unter der Krone
-        int r = (int) Math.ceil(reach * 1.4);
-        for (int dx = -r; dx <= r; dx++) {
-            for (int dz = -r; dz <= r; dz++) {
-                if (random.nextFloat() > 0.045f) {
-                    continue;
-                }
-                int vx = (int) Math.floor(cx) + dx;
-                int vz = (int) Math.floor(cz) + dz;
-                for (int y = top + (int) reach; y > origin.getY() + 3; y--) {
-                    BlockPos pos = new BlockPos(vx, y, vz);
-                    if (leaves.contains(pos.above()) && level.getBlockState(pos).isAir()) {
-                        int wanted = 2 + random.nextInt(6);
-                        int length = 0;
-                        while (length < wanted && level.getBlockState(pos.below(length)).isAir() && level.getBlockState(pos.below(length + 1)).isAir()) {
-                            length++;
-                        }
-                        for (int k = 0; k < length; k++) {
-                            BlockPos v = pos.below(k);
-                            boolean end = k == length - 1;
-                            BlockState vine = (end ? Blocks.CAVE_VINES : Blocks.CAVE_VINES_PLANT).defaultBlockState()
-                                    .setValue(CaveVines.BERRIES, random.nextFloat() < 0.35f);
-                            level.setBlock(v, vine, 2);
-                        }
-                        break;
-                    }
-                }
+        // Ranken mit Leuchtbeeren: Sie hängen von den Ästen (unter Laub fänden sie keinen Halt – wie im Spiel)
+        java.util.List<BlockPos> hooks = new java.util.ArrayList<>();
+        for (BlockPos wood : logs) {
+            BlockPos below = wood.below();
+            if (wood.getY() > origin.getY() + 4 && !logs.contains(below) && !leaves.contains(below) && level.getBlockState(below).isAir()
+                    && level.getBlockState(wood).isFaceSturdy(level, wood, net.minecraft.core.Direction.DOWN)) {
+                hooks.add(below);
+            }
+        }
+        hooks.sort(java.util.Comparator.comparingLong(BlockPos::asLong));    // feste Reihenfolge (die Menge hat keine)
+        for (BlockPos pos : hooks) {
+            if (random.nextFloat() > 0.16f) {
+                continue;
+            }
+            int wanted = 2 + random.nextInt(6);
+            int length = 0;
+            while (length < wanted && level.getBlockState(pos.below(length)).isAir() && level.getBlockState(pos.below(length + 1)).isAir()) {
+                length++;
+            }
+            for (int k = 0; k < length; k++) {
+                BlockPos v = pos.below(k);
+                boolean end = k == length - 1;
+                BlockState vine = (end ? Blocks.CAVE_VINES : Blocks.CAVE_VINES_PLANT).defaultBlockState()
+                        .setValue(CaveVines.BERRIES, random.nextFloat() < 0.35f);
+                level.setBlock(v, vine, 2);
             }
         }
         // Moos am Fuß

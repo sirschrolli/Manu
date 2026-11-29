@@ -122,7 +122,7 @@ public final class AmbienceProfiles {
      * der Bosse.
      */
     public static final List<ResourceKey<Biome>> EXTRA = List.of(Biomes.THE_END, Biomes.END_HIGHLANDS, Biomes.END_MIDLANDS,
-            Biomes.SMALL_END_ISLANDS, Biomes.END_BARRENS, Biomes.DEEP_DARK, io.github.sirschrolli.kingdomsatwar.end.EndRealms.ENDER_FOREST, io.github.sirschrolli.kingdomsatwar.end.EndRealms.PEARL_GROVE, io.github.sirschrolli.kingdomsatwar.end.EndRealms.CHORUS_THICKET);
+            Biomes.SMALL_END_ISLANDS, Biomes.END_BARRENS, Biomes.DEEP_DARK, io.github.sirschrolli.kingdomsatwar.end.EndRealms.ENDER_FOREST, io.github.sirschrolli.kingdomsatwar.end.EndRealms.PEARL_GROVE, io.github.sirschrolli.kingdomsatwar.end.EndRealms.CHORUS_THICKET, io.github.sirschrolli.kingdomsatwar.end.EndRealms.STAR_QUARTZ_RIFTS, io.github.sirschrolli.kingdomsatwar.end.EndRealms.ENDER_MUSHROOM_WOODS);
 
     private static void put(ResourceKey<Biome> biome, AmbienceProfile.Builder builder) {
         PROFILES.put(biome, builder.build());
@@ -793,7 +793,7 @@ public final class AmbienceProfiles {
 
     private static void theEnd() {
         putAll(List.of(Biomes.THE_END, Biomes.END_HIGHLANDS, Biomes.END_MIDLANDS, Biomes.SMALL_END_ISLANDS, Biomes.END_BARRENS,
-                io.github.sirschrolli.kingdomsatwar.end.EndRealms.ENDER_FOREST, io.github.sirschrolli.kingdomsatwar.end.EndRealms.PEARL_GROVE, io.github.sirschrolli.kingdomsatwar.end.EndRealms.CHORUS_THICKET), b -> b
+                io.github.sirschrolli.kingdomsatwar.end.EndRealms.ENDER_FOREST, io.github.sirschrolli.kingdomsatwar.end.EndRealms.PEARL_GROVE, io.github.sirschrolli.kingdomsatwar.end.EndRealms.CHORUS_THICKET, io.github.sirschrolli.kingdomsatwar.end.EndRealms.STAR_QUARTZ_RIFTS, io.github.sirschrolli.kingdomsatwar.end.EndRealms.ENDER_MUSHROOM_WOODS), b -> b
                 .everywhere("void_hum", 0.3f, 0.5f)
                 .wind("void_wind", 0.22f)
                 .far("star_song", 0.4f, ALWAYS)

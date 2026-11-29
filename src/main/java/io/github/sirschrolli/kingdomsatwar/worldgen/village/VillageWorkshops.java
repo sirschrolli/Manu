@@ -439,7 +439,8 @@ final class VillageWorkshops {
             case TIMBER -> new Block[] {ModBlocks.LAVENDER.get(), ModBlocks.GARDEN_ROSE.get(), Blocks.CORNFLOWER, Blocks.ALLIUM};
             case NORDIC -> new Block[] {ModBlocks.FROST_FLOWER.get(), Blocks.LILY_OF_THE_VALLEY, Blocks.BLUE_ORCHID, Blocks.FERN};
             case CLAY -> new Block[] {ModBlocks.FIRE_LILY.get(), Blocks.ORANGE_TULIP, Blocks.DEAD_BUSH, Blocks.TORCHFLOWER};
-            case STILT -> new Block[] {Blocks.BLUE_ORCHID, ModBlocks.MOONFLOWER.get(), Blocks.FERN, Blocks.BROWN_MUSHROOM};
+            // (kein Pilz: im sonnigen Beet hielte er sich nicht)
+            case STILT -> new Block[] {Blocks.BLUE_ORCHID, ModBlocks.MOONFLOWER.get(), Blocks.FERN, Blocks.FIREFLY_BUSH};
         };
         return flowers[(int) (n * 97) % flowers.length].defaultBlockState();
     }

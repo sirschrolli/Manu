@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:hero/title_worldkeeper",
+  "criteria": {
+    "reached": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.hero.title_eternal.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:beacon"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hero.title_eternal.title"
+    }
+  },
+  "requirements": [
+    [
+      "reached"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
