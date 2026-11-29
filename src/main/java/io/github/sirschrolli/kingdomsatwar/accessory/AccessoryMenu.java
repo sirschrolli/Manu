@@ -26,7 +26,9 @@ public class AccessoryMenu extends AbstractContainerMenu {
     public static final int TOP_Y = 23;
     public static final int ROW = 20;
     public static final int INVENTORY_X = 9;
-    public static final int INVENTORY_Y = 121;
+    public static final int INVENTORY_Y = 143;
+    /** Die Kleidung (seit 2.2): eine Reihe unter dem Helden. */
+    public static final int CLOTHES_Y = 106;
     /** Platz -> (x, y) im Fenster. */
     public static final int[][] POSITIONS = {
             {RIGHT_X, TOP_Y},               // Rücken
@@ -37,6 +39,9 @@ public class AccessoryMenu extends AbstractContainerMenu {
             {RIGHT_X, TOP_Y + ROW},         // Armreif 1
             {RIGHT_X, TOP_Y + 2 * ROW},     // Armreif 2
             {RIGHT_X, TOP_Y + 3 * ROW},     // Gürtel
+            {59, CLOTHES_Y},                // Kapuze
+            {80, CLOTHES_Y},                // Wappenrock
+            {101, CLOTHES_Y},               // Umhang
     };
 
     private final Container worn;

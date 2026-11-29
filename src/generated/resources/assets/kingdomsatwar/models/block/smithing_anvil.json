@@ -112,7 +112,14 @@
           "texture": "#iron"
         },
         "up": {
-          "texture": "#iron_top"
+          "rotation": 90,
+          "texture": "#iron_top",
+          "uv": [
+            4.75,
+            2.0,
+            11.25,
+            14.0
+          ]
         },
         "west": {
           "texture": "#iron"
@@ -272,7 +279,7 @@
           "texture": "#iron"
         },
         "up": {
-          "texture": "#iron_top"
+          "texture": "#iron"
         },
         "west": {
           "texture": "#iron"

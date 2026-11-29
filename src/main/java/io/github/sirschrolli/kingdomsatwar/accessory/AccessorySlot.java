@@ -7,18 +7,22 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Die acht Zubehörplätze (seit 2.0): Rücken (der Rucksack), zwei Amulette, zwei Ringe, zwei Armreife und ein Gürtel. Die
- * Nummern sind die Plätze in {@link Worn} und im Zubehörfenster.
+ * Die Zubehörplätze (seit 2.0): Rücken (der Rucksack), zwei Amulette, zwei Ringe, zwei Armreife und ein Gürtel – und seit 2.2
+ * die Kleidung aus der Schneiderei: Kapuze, Wappenrock und Umhang. Die Nummern sind die Plätze in {@link Worn} und im
+ * Zubehörfenster.
  */
 public enum AccessorySlot {
     BACK("back", 0, 1),
     NECKLACE("necklace", 1, 2),
     RING("ring", 3, 2),
     BRACELET("bracelet", 5, 2),
-    BELT("belt", 7, 1);
+    BELT("belt", 7, 1),
+    HOOD("hood", 8, 1),
+    TABARD("tabard", 9, 1),
+    CLOAK("cloak", 10, 1);
 
     /** Zahl aller Plätze. */
-    public static final int SIZE = 8;
+    public static final int SIZE = 11;
 
     private final String name;
     private final int first;
@@ -62,6 +66,9 @@ public enum AccessorySlot {
     public static @Nullable AccessorySlot of(ItemStack stack) {
         if (stack.getItem() instanceof BackpackItem) {
             return BACK;
+        }
+        if (stack.getItem() instanceof io.github.sirschrolli.kingdomsatwar.tailoring.GarmentItem garment) {
+            return garment.garment().slot();
         }
         return stack.getItem() instanceof AccessoryItem item ? item.accessory().slot() : null;
     }

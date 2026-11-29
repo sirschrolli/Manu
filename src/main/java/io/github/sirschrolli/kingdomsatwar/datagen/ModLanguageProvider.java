@@ -49,6 +49,7 @@ public class ModLanguageProvider extends LanguageProvider {
         BreweryLang.register(this::text);
         PantryLang.register(this::text);
         SmithingLang.register(this::text);
+        TailoringLang.register(this::text);
         ModAdvancements.lang(this::text);
         VeterancyLang.register(this::text);
         RulesLang.register(this::text);

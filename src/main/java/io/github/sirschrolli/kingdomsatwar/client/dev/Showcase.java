@@ -185,6 +185,7 @@ final class Showcase {
                 case "brauerei" -> BreweryShowcase.brewery(steps);
                 case "raeucherei" -> PantryShowcase.pantry(steps);
                 case "schmiede" -> SmithingShowcase.smithy(steps);
+                case "schneiderei" -> TailoringShowcase.tailor(steps);
                 case "rucksackb" -> BackpackShowcase.worn(steps);
                 case "pat" -> HeroShowcase.pat(steps);
                 case "reiter" -> HeroShowcase.tabs(steps);

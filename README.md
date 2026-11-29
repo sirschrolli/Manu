@@ -8,6 +8,7 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **2.2.3 – Schneiderei.** Kleider machen Leute: **Kapuze**, **Wappenrock** und **Umhang** aus Wolle – gefärbt wie Leder und am neuen **Schneidertisch** mit dem **Wappen eines Banners** bestickt (das Banner bleibt, es ist nur die Vorlage). Getragen werden sie auf drei neuen Zubehörplätzen unter dem Helden oder einfach mit Rechtsklick: die Kapuze um den Kopf mit Zipfel und Kragen, der Wappenrock vorn und hinten über der Rüstung (er schwingt im Lauf mit den Beinen), der Umhang mit dem Wappen auf dem Rücken bis in die Kniekehlen – er weht wie der Umhang von Minecraft und ersetzt ihn. So sieht man jedem Ritter an, zu welchem Haus er gehört.
 > **2.2.2 – Schmieden im Takt.** Am neuen **Schmiedeamboss** schmiedet man Waffen, Werkzeuge und Rüstungen: Auf dem Amboss liegt das Stück, darüber hebt sich der Hammer, und unten wandert ein Zeiger über die Leiste – fünf Schläge im Takt, jeder schneller und enger. Trifft man die goldene Mitte, stieben die Funken. Je genauer, desto besser die **Schmiedegüte**: solide, fein, meisterhaft oder legendär – mehr Schaden, schnelleres Abbauen, mehr Rüstung und Härte und bis zu 60 % mehr Haltbarkeit, und der Name leuchtet in der Farbe der Seltenheit. Jeder Schmiedegang kostet ein Stück des Materials; neu geschmiedet ersetzt die alte Güte – auch durch eine schlechtere. In den Schmieden der Dörfer steht jetzt ein Schmiedeamboss.
 > **2.2.1 – Räucherei und Vorrat.** Die **Räucherkammer** über dem Lagerfeuer räuchert Fleisch, Fisch und Wurst – durch ihre Lattentür sieht man Schinken, Würste und Fische an drei Stangen hängen, und Geräuchertes sättigt mehr als Gebratenes. Im **Einmachglas** legt man Sauerkraut, Rote Bete, Zwiebeln, Knoblauch, Apfelmus, Beeren und Rollmops ein – jedes mit eigener Wirkung, das Glas bleibt übrig. Den **Essig** dafür gärt man im Gärfass aus gepanschtem Sud. Der **Rollmops** vertreibt den Kater, und **eingelegter Knoblauch** hält die Vampire fern – einem Vampir selbst wird davon speiübel. In jeder Metzgerei hängt jetzt eine Räucherkammer über dem Feuer.
 > **2.2 – Brauerei und Brennerei.** Bier, Wein und Met braut man jetzt selbst: Im **Braukessel** über dem Lagerfeuer kocht ein Sud aus Gerste und Hopfen, Weizen, gerösteter Gerste, Honig, Trauben, Äpfeln, Beeren oder Zuckerrohr – je genauer Rezept und Kochzeit, desto mehr **Sterne** (eins bis fünf). Im **Gärfass** gärt der Sud in einem Spieltag zum Getränk, Wein, Met und Brände reifen darin nach, und die **Brennblase** brennt aus zwei Getränken einen Brand: Kornbrand, Weinbrand, Obstler, Bärenfang und Rum. Fünf Sterne wirken doppelt so lange und eine Stufe stärker – aber wer zu viel trinkt, wird beschwipst, betrunken oder vergiftet sich. In den Gasthäusern der Dörfer stehen Gärfässer hinter dem Schanktisch. Und als **Fledermaus** hat ein Vampir jetzt immer nur das halbe Leben.
@@ -507,6 +508,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Schneiderei** (seit 2.2.3): Schneidertisch mit Vorschau des Wappens, Kapuze, Wappenrock und Umhang (gefärbt wie Leder, mit Bannerwappen), drei neue Zubehörplätze, am Spieler in jeder Sicht | ✅ fertig |
 | **Schmieden im Takt** (seit 2.2.2): Schmiedeamboss, Fenster mit Zeiger, Zonen, Hammer und Funken; fünf Schläge, vier Gütestufen mit Schaden, Abbauen, Rüstung, Härte, Haltbarkeit und Seltenheit; Schmiedeambosse in den Dorfschmieden | ✅ fertig |
 | **Räucherei und Vorrat** (seit 2.2.1): Räucherkammer über dem Lagerfeuer (neun Haken, sichtbar durch die Lattentür), fünf Räucherwaren, Einmachglas mit sieben Eingemachten, Essig aus dem Gärfass, Rollmops gegen den Kater, Knoblauchatem gegen Vampire, Räucherkammern in den Metzgereien | ✅ fertig |
 | **Brauerei und Brennerei** (seit 2.2): Braukessel (acht Sude, Güte nach Rezept und Kochzeit), Gärfass (gären und reifen), Brennblase mit Kühlfass (fünf Brände), Sterne, Rausch, Gärfässer in den Gasthäusern | ✅ fertig |
@@ -531,6 +533,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Schneiderei (2.2.3): die Werkstatt mit dem Schneidertisch, der Held in Kapuze, Wappenrock und Umhang von vorn und von hinten, als Ritter in Rüstung, das Fenster des Schneidertischs, das Zubehörfenster mit den neuen Plätzen und der Umhang in der Hand](docs/bilder/schneiderei_2_2_3.jpg)
+
 ![Schmieden im Takt (2.2.2): die Werkstatt mit dem Schmiedeamboss, das Fenster mitten im Schmiedegang und mit seinem Ergebnis, geschmiedete Stücke mit ihrer Güte](docs/bilder/schmieden_2_2_2.jpg)
 
 ![Räucherei und Vorrat (2.2.1): zwei Räucherkammern über dem Lagerfeuer, Schinken, Würste und Fische hinter der Lattentür, die Regale voller Einmachgläser, die Räucherkammer offen und die Gläser mit ihren Wirkungen](docs/bilder/raeucherei_2_2_1.jpg)
@@ -553,7 +557,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 1. Auf GitHub oben auf **Actions** klicken.
 2. Den neuesten erfolgreichen Lauf von **Build** öffnen (grüner Haken).
-3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.2.2.jar** herunterladen
+3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.2.3.jar** herunterladen
    (dafür musst du bei GitHub angemeldet sein).
 
 Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
@@ -561,7 +565,7 @@ Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
 **Installieren**
 
 1. NeoForge für 26.3 installieren und das NeoForge-Profil einmal im Launcher starten.
-2. Die Datei `kingdomsatwar-2.2.2.jar` in den Ordner `mods` kopieren
+2. Die Datei `kingdomsatwar-2.2.3.jar` in den Ordner `mods` kopieren
    (Windows: `%appdata%\.minecraft\mods`).
 3. Minecraft mit dem NeoForge-Profil starten und eine **neue** Welt anlegen: Die neuen Biome gibt es nur in neu
    angelegten Welten; Dörfer, die neuen Bauwerke, Erze, Kreaturen, Blumen, der Siegelkreis, die Drachennester und
@@ -582,13 +586,13 @@ Im Kreativmodus gibt es sechzehn eigene Tabs.
 Kingdoms at War läuft nur mit freigegebenen Mods (siehe „Regeln“) – dazu gehört **Essential**
 ([essential.gg](https://essential.gg/)). Damit öffnest du deine Welt für Freunde, ohne selbst einen Server aufzusetzen:
 
-1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.2.2.jar` in den Ordner `mods` legen.
+1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.2.3.jar` in den Ordner `mods` legen.
 2. Deine Welt starten, mit **Esc** das Pausenmenü öffnen, im Menü von Essential auf **Host** und dann **Start Hosting**
    klicken und Freunde einladen (bis zu acht spielen gleichzeitig).
 3. Jeder Mitspieler braucht genau dasselbe: NeoForge 26.3, **dieselbe Version** von Kingdoms at War und Essential.
 
 Dein Spiel ist dabei der Server – solange du spielst, können die anderen in deine Welt. Statt Essential geht auch
-**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.2.2.jar` im Ordner `mods`. Jeder hat seinen
+**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.2.3.jar` im Ordner `mods`. Jeder hat seinen
 eigenen Helden, sein eigenes Heer, seine eigenen Siedlungen, sein Fangbuch und sein Intro; die Geschichte der Welt (die
 Chronik), die Bosse und die fremden Reiche erlebt ihr gemeinsam. Tipp: Mit `/gamerule pvp false` können Spieler einander
 nicht verletzen – und ihre Heere verschonen einander dann auch.
@@ -605,6 +609,28 @@ Rat behält der Herr; mit ✘ setzt er einen Mitregenten ab, und jeder Mitregent
 ---
 
 ## Inhalte
+
+### Neu in 2.2.3: Schneiderei
+
+**Kapuze, Wappenrock und Umhang.** Drei Kleidungsstücke aus Wolle: die **Kapuze** (fünf Wolle wie ein Helm), der **Wappenrock**
+(sieben Wolle und ein Faden) und der **Umhang** (sechs Wolle, zwei Fäden und ein Goldnugget als Schließe). Ungefärbt ist die
+Kapuze braun, der Wappenrock leinenweiß und der Umhang karmesinrot; mit Farbstoffen färbt man sie wie Lederrüstung.
+
+**Der Schneidertisch.** Ein Fichtentisch mit Stoffballen, Garnrolle und Schere (aus Schere, Wolle, Faden, drei Brettern und zwei
+Stämmen). Oben legt man das Kleidungsstück hinein, darunter ein Banner – in der Mitte zeigt das Tuch das Wappen, rechts liegt
+das fertige Stück in der Farbe des Banners und mit seinem Wappen. Das Banner bleibt liegen, es ist nur die Vorlage; ein
+schlichtes Banner färbt nur um und nimmt ein altes Wappen ab.
+
+**Tragen.** Jedes Stück hat seinen eigenen Zubehörplatz – eine neue Reihe unter dem Helden im Zubehörfenster (Taste I) –, oder
+man zieht es mit Rechtsklick an. Die **Kapuze** liegt um den Kopf, das Gesicht bleibt frei, hinten fällt ein Zipfel, auf den
+Schultern liegt ein kurzer Kragen (unter einem Helm sieht man sie nicht). Der **Wappenrock** hängt vorn und hinten über der
+Rüstung bis über die Knie und schwingt im Lauf mit den Beinen. Der **Umhang** trägt das Wappen auf dem Rücken, reicht bis in die
+Kniekehlen und weht wie der Umhang von Minecraft (den er ersetzt); unter einem Rucksack und mit Elytren bleibt er weg. Umhang
+und Wappenrock zeigen die Muster genau wie das Banner. Neue Fortschritte: **Das tapfere Schneiderlein** und **Wappenträger**.
+
+**Außerdem.** Der Schmiedeamboss hatte oben an beiden Enden der Bahn einen Spalt: Die Ambossfläche von Minecraft ist links und
+rechts durchsichtig – jetzt liegt sie gedreht auf, nur ihr fester Teil. Alle Modelle wurden darauf geprüft; keins greift mehr
+in durchsichtige Stellen einer Textur.
 
 ### Neu in 2.2.2: Schmieden im Takt
 
@@ -5822,7 +5848,7 @@ Das Projekt ist ein normales NeoForge-Projekt mit [ModDevGradle](https://github.
 
 | Befehl | Wirkung |
 |---|---|
-| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.2.2.jar` |
+| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.2.3.jar` |
 | `./gradlew runClient` | Minecraft mit der Mod zum Testen starten |
 | `./gradlew runData` | Modelle, Rezepte, Loot-Tables, Tags, Weltgenerierung und Übersetzungen neu erzeugen |
 | `./gradlew runGameTestServer` | Automatische Tests in einem Minecraft-Server ausführen |

@@ -2037,6 +2037,8 @@ public class ModRecipeProvider extends RecipeProvider {
 
         // Räucherei und Vorrat (2.2): die Räucherkammer, Einmachgläser und Eingemachtes
         pantry(garlic);
+        // die Schneiderei (2.2): Schneidertisch, Kapuze, Wappenrock, Umhang – gefärbt wie Leder
+        tailoring();
         // der Schmiedeamboss (2.2): ein Amboss auf einem Klotz
         shapeless(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Smithing.SMITHING_ANVIL.get())
                 .requires(Items.ANVIL).requires(ItemTags.LOGS)
@@ -2055,6 +2057,33 @@ public class ModRecipeProvider extends RecipeProvider {
                 .requires(ItemTags.WOODEN_SLABS)
                 .unlockedBy(getHasName(ModItems.COOKED_VENISON.get()), has(ModItems.COOKED_VENISON.get()))
                 .save(output, key("feast"));
+    }
+
+    /** Die Schneiderei (2.2): der Tisch und die drei Kleidungsstücke (aus Wolle, gefärbt wie Leder). */
+    private void tailoring() {
+        Item table = io.github.sirschrolli.kingdomsatwar.registry.Tailoring.TAILOR_TABLE.get().asItem();
+        shaped(RecipeCategory.DECORATIONS, table)
+                .pattern("SWT").pattern("PPP").pattern("L L")
+                .define('S', Items.SHEARS).define('W', ItemTags.WOOL).define('T', Items.STRING).define('P', ItemTags.PLANKS).define('L', ItemTags.LOGS)
+                .unlockedBy("has_wool", has(ItemTags.WOOL))
+                .save(output, key("tailor_table"));
+        Item hood = io.github.sirschrolli.kingdomsatwar.registry.Tailoring.get(io.github.sirschrolli.kingdomsatwar.tailoring.Garment.HOOD).get();
+        Item tabard = io.github.sirschrolli.kingdomsatwar.registry.Tailoring.get(io.github.sirschrolli.kingdomsatwar.tailoring.Garment.TABARD).get();
+        Item cloak = io.github.sirschrolli.kingdomsatwar.registry.Tailoring.get(io.github.sirschrolli.kingdomsatwar.tailoring.Garment.CLOAK).get();
+        shaped(RecipeCategory.COMBAT, hood).pattern("WWW").pattern("W W")
+                .define('W', ItemTags.WOOL).unlockedBy("has_wool", has(ItemTags.WOOL)).save(output, key("hood"));
+        shaped(RecipeCategory.COMBAT, tabard).pattern("W W").pattern("WSW").pattern("WWW")
+                .define('W', ItemTags.WOOL).define('S', Items.STRING).unlockedBy("has_wool", has(ItemTags.WOOL)).save(output, key("tabard"));
+        shaped(RecipeCategory.COMBAT, cloak).pattern("SGS").pattern("WWW").pattern("WWW")
+                .define('W', ItemTags.WOOL).define('S', Items.STRING).define('G', Items.GOLD_NUGGET)
+                .unlockedBy("has_wool", has(ItemTags.WOOL)).save(output, key("cloak"));
+        for (Item garment : new Item[] {hood, tabard, cloak}) {
+            net.minecraft.data.recipes.CustomCraftingRecipeBuilder.customCrafting(RecipeCategory.MISC,
+                            (common, book) -> new net.minecraft.world.item.crafting.DyeRecipe(common, book, Ingredient.of(garment), this.tag(ItemTags.DYES),
+                                    new net.minecraft.world.item.ItemStackTemplate(garment)))
+                    .unlockedBy(getHasName(garment), has(garment)).group("dyed_garment")
+                    .save(output, key(getItemName(garment) + "_dyed"));
+        }
     }
 
     /** Räucherei und Vorrat (2.2): Räucherkammer, Einmachglas und was man darin einlegt. */

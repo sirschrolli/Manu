@@ -43,13 +43,14 @@ import org.joml.Vector3f;
  *     Rucksack auf seinem Rücken);</li>
  *     <li>links von ihm zwei Amulette und zwei Ringe, rechts der Rücken, zwei Armreife und der Gürtel – leere Plätze zeigen den
  *     Umriss dessen, was hineingehört;</li>
+ *     <li>unter ihm die Kleidung aus der Schneiderei (seit 2.2): Kapuze, Wappenrock und Umhang;</li>
  *     <li>rechts die Wirkungen von allem, was er trägt (zusammengezählt; gleiche Teile wirken nur einmal);</li>
  *     <li>unten das Inventar.</li>
  * </ul>
  */
 public class AccessoryScreen extends AbstractContainerScreen<AccessoryMenu> implements UiTheme.HeroStyle {
     private static final int WIDTH = 338;
-    private static final int HEIGHT = 204;
+    private static final int HEIGHT = 226;
     private static final int DOLL_X0 = 30;
     private static final int DOLL_Y0 = 20;
     private static final int DOLL_X1 = 148;
@@ -57,7 +58,7 @@ public class AccessoryScreen extends AbstractContainerScreen<AccessoryMenu> impl
     private static final int PANEL_X = 180;
     private static final int PANEL_Y = 20;
     private static final int PANEL_W = 150;
-    private static final int PANEL_H = 176;
+    private static final int PANEL_H = 198;
 
     private static final int BAD = 0xFFFF7A6A;
     private static final int SPECIAL = 0xFFF2C14E;
@@ -201,6 +202,15 @@ public class AccessoryScreen extends AbstractContainerScreen<AccessoryMenu> impl
         if (back.getItem() instanceof BackpackItem backpack) {
             lines.add(new Line(Component.translatable("gui.kingdomsatwar.accessories.backpack", backpack.rows() * 9,
                     Component.keybind(ModKeyMappings.BACKPACK.getName())), SPECIAL));
+        }
+        // die Kleidung aus der Schneiderei (seit 2.2): ohne Wirkung, aber mit Wappen
+        for (AccessorySlot clothes : new AccessorySlot[] {AccessorySlot.HOOD, AccessorySlot.TABARD, AccessorySlot.CLOAK}) {
+            ItemStack worn = stacks.get(clothes.first());
+            if (!worn.isEmpty()) {
+                boolean arms = !io.github.sirschrolli.kingdomsatwar.tailoring.GarmentItem.patterns(worn).layers().isEmpty();
+                lines.add(new Line(Component.translatable(arms ? "gui.kingdomsatwar.accessories.garment_arms" : "gui.kingdomsatwar.accessories.garment",
+                        worn.getHoverName()), HeroGui.MUTED));
+            }
         }
         Map<AccessoryStat, Double> totals = Worn.totals(Worn.active(stacks));
         for (Map.Entry<AccessoryStat, Double> entry : totals.entrySet()) {

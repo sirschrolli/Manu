@@ -308,6 +308,16 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("kingdoms/legendary_forge", "kingdoms/masterwork", vanilla(Items.NETHERITE_SWORD)).challenge().when("legendary", p -> granted())
                 .text("Legend of the Forge", "Legende der Esse", "Forge something legendary – five perfect strikes",
                         "Schmiede etwas Legendäres – fünf meisterhafte Schläge");
+        // die Schneiderei (2.2)
+        node("kingdoms/tailor", "kingdoms/root", () -> io.github.sirschrolli.kingdomsatwar.registry.Tailoring.TAILOR_TABLE.get())
+                .when("tailor", p -> granted())
+                .text("The Valiant Little Tailor", "Das tapfere Schneiderlein", "Make something at a tailor's table",
+                        "Schneidere etwas am Schneidertisch");
+        node("kingdoms/coat_of_arms", "kingdoms/tailor",
+                () -> io.github.sirschrolli.kingdomsatwar.registry.Tailoring.get(io.github.sirschrolli.kingdomsatwar.tailoring.Garment.TABARD).get())
+                .goal().when("arms", p -> granted())
+                .text("Coat of Arms", "Wappenträger", "Put the coat of arms of a banner on a garment",
+                        "Bring das Wappen eines Banners auf ein Kleidungsstück");
         // Räucherei und Vorrat (2.2)
         node("kingdoms/smokehouse", "kingdoms/root", () -> io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKEHOUSE.get()).any()
                 .when("meat", p -> p.has(io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKED_MEAT.get()))

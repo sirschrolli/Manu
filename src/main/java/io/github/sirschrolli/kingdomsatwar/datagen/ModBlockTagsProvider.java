@@ -493,7 +493,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.Brewery.BREW_KETTLE,
                 io.github.sirschrolli.kingdomsatwar.registry.Brewery.STILL, io.github.sirschrolli.kingdomsatwar.registry.Smithing.SMITHING_ANVIL);
         add(BlockTags.MINEABLE_WITH_AXE, io.github.sirschrolli.kingdomsatwar.registry.Brewery.FERMENTING_BARREL,
-                io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKEHOUSE);
+                io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKEHOUSE, io.github.sirschrolli.kingdomsatwar.registry.Tailoring.TAILOR_TABLE);
         ModBlocks.BATTLEMENTS.keySet().forEach(battlement -> add(BlockTags.MINEABLE_WITH_PICKAXE, battlement));
 
         // --- Erze ---

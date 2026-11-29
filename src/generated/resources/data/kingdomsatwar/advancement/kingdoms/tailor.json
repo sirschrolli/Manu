@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/root",
+  "criteria": {
+    "tailor": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.tailor.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:tailor_table"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.tailor.title"
+    }
+  },
+  "requirements": [
+    [
+      "tailor"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
