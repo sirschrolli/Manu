@@ -66,6 +66,8 @@ final class VillageGameTests {
             ModGameTests.TEST_FUNCTIONS.register("village_buildings", () -> VillageGameTests::buildings);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VILLAGER_SLEEPS =
             ModGameTests.TEST_FUNCTIONS.register("villager_sleeps", () -> VillageGameTests::sleeps);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VAMPIRE_SLEEPS =
+            ModGameTests.TEST_FUNCTIONS.register("villager_sleeps_coffin", () -> VillageGameTests::sleepsInCoffins);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VILLAGER_WORKS =
             ModGameTests.TEST_FUNCTIONS.register("villager_works", () -> VillageGameTests::works);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VILLAGER_TRADES =
@@ -84,6 +86,7 @@ final class VillageGameTests {
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
         add(event, environment, VILLAGE_BUILDINGS, 200);
         add(event, environment, VILLAGER_SLEEPS, 1600);
+        add(event, environment, VAMPIRE_SLEEPS, 1600);
         add(event, environment, VILLAGER_WORKS, 1200);
         add(event, environment, VILLAGER_TRADES, 200);
         add(event, environment, VILLAGE_GUARDS, 200);
@@ -330,6 +333,48 @@ final class VillageGameTests {
                     .toList();
             if (!awake.isEmpty()) {
                 helper.fail("noch wach: " + String.join(", ", awake));
+            }
+            VillagerGoals.allowShortcuts = true;
+        });
+    }
+
+    /**
+     * Im Vampirdorf (2.1): Am Tag – ihrer Nacht – legen sich die Bewohner der Wohnhäuser und der Blutschenke in ihre Särge, und
+     * der Deckel schließt sich; abends stehen sie wieder auf.
+     */
+    private static void sleepsInCoffins(GameTestHelper helper) {
+        clear(helper);
+        VillagerGoals.allowShortcuts = false;
+        ServerLevel level = helper.getLevel();
+        int night = VillageStyle.NIGHT;
+        for (Object[] b : new Object[][] {{VillageBuilding.HOUSE, new BlockPos(2, 0, 4)}, {VillageBuilding.HOUSE_LARGE, new BlockPos(14, 0, 4)},
+                {VillageBuilding.TAVERN, new BlockPos(4, 0, 26)}}) {
+            BlockPos origin = helper.absolutePos((BlockPos) b[1]);
+            KingdomVillagePiece piece = KingdomVillagePiece.single(VillageStyle.TIMBER, night, (VillageBuilding) b[0], origin, Rotation.NONE,
+                    31L * ((VillageBuilding) b[0]).ordinal() + 7);
+            BoundingBox box = piece.getBoundingBox();
+            piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), RandomSource.create(7),
+                    new BoundingBox(box.minX(), level.getMinY(), box.minZ(), box.maxX(), level.getMaxY(), box.maxZ()), ChunkPos.containing(origin), origin);
+        }
+        List<VillagerEntity> sleepers = villagers(helper).stream().filter(v -> v.getBed() != null).toList();
+        helper.assertTrue(sleepers.size() >= 4, "zu wenige Bewohner mit Sarg: " + sleepers.size());
+        for (VillagerEntity v : sleepers) {
+            helper.assertTrue(v.isVampire(), v.getName().getString() + " ist kein Vampir");
+            helper.assertTrue(level.getBlockState(v.getBed()).getBlock() instanceof io.github.sirschrolli.kingdomsatwar.vampire.CoffinBlock,
+                    v.getName().getString() + ": kein Sarg, sondern " + BuildAudit.name(level.getBlockState(v.getBed())));
+        }
+        // ihre Nacht: der Tag der Welt (ihre Uhr ist um einen halben Tag versetzt; die Testuhr gilt schon versetzt)
+        sleepers.forEach(v -> v.setTimeOverride(13000));
+        helper.succeedWhen(() -> {
+            List<String> awake = sleepers.stream().filter(v -> !v.isSleeping())
+                    .map(v -> v.getProfession().id() + " bei " + helper.relativePos(v.blockPosition()) + " (Sarg " + helper.relativePos(v.getBed()) + ")")
+                    .toList();
+            if (!awake.isEmpty()) {
+                helper.fail("noch wach: " + String.join(", ", awake));
+            }
+            for (VillagerEntity v : sleepers) {
+                BlockState coffin = level.getBlockState(v.getBed());
+                helper.assertTrue(coffin.getValue(net.minecraft.world.level.block.AbstractBedBlock.OCCUPIED), "der Deckel bleibt offen");
             }
             VillagerGoals.allowShortcuts = true;
         });
