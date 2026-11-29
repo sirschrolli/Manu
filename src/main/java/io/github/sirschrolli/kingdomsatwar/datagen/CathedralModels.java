@@ -43,11 +43,13 @@ final class CathedralModels {
         b.element(e -> {
             e.from(x0, y0, z0).to(x1, y1, z1);
             e.allFaces((direction, face) -> {
+                // über dem Block (das Notenpult) in die Textur geschoben, sonst griffe die Seite in den Texturatlas
+                float[] v = BreweryModels.fit(16.0f - y1, 16.0f - y0);
                 switch (direction) {
                     case UP, DOWN -> face.uvs(x0, z0, x1, z1).texture(top);
-                    case NORTH -> face.uvs(x0, 16.0f - y1, x1, 16.0f - y0).texture(north);
-                    case SOUTH -> face.uvs(x0, 16.0f - y1, x1, 16.0f - y0).texture(side);
-                    default -> face.uvs(z0, 16.0f - y1, z1, 16.0f - y0).texture(side);
+                    case NORTH -> face.uvs(x0, v[0], x1, v[1]).texture(north);
+                    case SOUTH -> face.uvs(x0, v[0], x1, v[1]).texture(side);
+                    default -> face.uvs(z0, v[0], z1, v[1]).texture(side);
                 }
                 if (direction == Direction.DOWN && y0 <= 0.0f) {
                     face.cullface(Direction.DOWN);

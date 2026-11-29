@@ -375,6 +375,8 @@ public class ModModelProvider extends ModelProvider {
         // die Brauerei (2.2)
         BreweryModels.register(blocks);
         BreweryModels.registerItems(items);
+        PantryModels.register(blocks);
+        PantryModels.registerItems(items);
 
         // --- Gegenstände (flache 2D-Modelle) ---
         // Samen und Zwiebel bekommen ihr Modell schon über createCropBlock (Gegenstand der Feldfrucht).

@@ -31,7 +31,7 @@ import org.jspecify.annotations.Nullable;
  * Der Inhalt des Gärfasses (seit 2.2): neun Plätze. Jede Sekunde zählt das Fass bei jeder Flasche mit, wie lange sie schon
  * darin liegt (in der Flasche selbst, so sieht man es im Tooltip): Ein Sud wird nach {@link Brew#FERMENT_TICKS} zu seinem
  * Getränk; Wein, Met, Beerenwein und alle Brände werden alle {@link Brew#AGE_TICKS} um einen Stern besser (höchstens
- * {@link Brew#MAX_AGED}-mal). Gepanschter Sud gärt zu nichts.
+ * {@link Brew#MAX_AGED}-mal). Gepanschter Sud wird zu Essig.
  */
 public class FermentingBarrelBlockEntity extends BlockEntity implements Container, MenuProvider {
     public static final int SLOTS = 9;
@@ -91,7 +91,16 @@ public class FermentingBarrelBlockEntity extends BlockEntity implements Containe
         Brew brew = stack.get(ModDataComponents.BREW.get());
         // ein Sud gärt zu seinem Getränk
         if (stack.is(Brewery.BREW_MUST.get())) {
-            if (brew == null || brew.kind().isEmpty()) {
+            if (brew == null) {
+                return stack;
+            }
+            // gepanschter Sud wird zu Essig (seit 2.2)
+            if (brew.kind().isEmpty()) {
+                int age = brew.age() + ticks;
+                if (age >= Brew.FERMENT_TICKS) {
+                    return new ItemStack(io.github.sirschrolli.kingdomsatwar.registry.Pantry.VINEGAR.get(), stack.getCount());
+                }
+                stack.set(ModDataComponents.BREW.get(), brew.withAge(age));
                 return stack;
             }
             int age = brew.age() + ticks;

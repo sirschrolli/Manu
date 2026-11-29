@@ -121,8 +121,32 @@ public final class Drinks {
             if (drink != null) {
                 drank(player, drink.strength());
             }
+            if (event.getItem().is(io.github.sirschrolli.kingdomsatwar.registry.Pantry.ROLLMOPS.get())) {
+                hangoverCure(player);
+            }
         }
     }
+
+    /**
+     * Der Rollmops gegen den Kater (seit 2.2): Der Pegel sinkt um {@value #ROLLMOPS_CURE}, Übelkeit, Langsamkeit, Schwäche und
+     * Blindheit vergehen.
+     */
+    public static void hangoverCure(ServerPlayer player) {
+        long now = player.level().getGameTime();
+        float before = player.getData(ModAttachments.TIPSY).now(now);
+        player.setData(ModAttachments.TIPSY, new Tipsy(Math.max(0.0f, before - ROLLMOPS_CURE), now));
+        boolean eased = player.removeEffect(MobEffects.NAUSEA) | player.removeEffect(MobEffects.SLOWNESS)
+                | player.removeEffect(MobEffects.WEAKNESS) | player.removeEffect(MobEffects.BLINDNESS);
+        if (before >= 1.0f || eased) {
+            player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.tipsy.cured").withStyle(ChatFormatting.GREEN));
+        }
+        if (before >= 6.0f) {
+            io.github.sirschrolli.kingdomsatwar.advancement.Achievements.grant(player, "kingdoms/hangover");
+        }
+    }
+
+    /** So viel nimmt der Rollmops vom Pegel. */
+    public static final int ROLLMOPS_CURE = 6;
 
     /** Hebt den Pegel und lässt ihn spüren, wie weit er schon ist (auch für Tests). */
     public static float drank(ServerPlayer player, int strength) {

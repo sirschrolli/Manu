@@ -31,6 +31,13 @@ public final class ModEffects {
             () -> new Simple(MobEffectCategory.HARMFUL, 0x8FA0C8).addAttributeModifier(net.neoforged.neoforge.common.NeoForgeMod.GLIDING_FLIGHT,
                     KingdomsAtWar.id("effect.flight_ban"), -1.0, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 
+    /**
+     * Knoblauchatem (seit 2.2): Vampire meiden, wer eingelegten Knoblauch gegessen hat – sie greifen ihn nicht an (siehe
+     * {@code brewing.Pantry}).
+     */
+    public static final DeferredHolder<MobEffect, MobEffect> GARLIC_BREATH = EFFECTS.register("garlic_breath",
+            () -> new Simple(MobEffectCategory.BENEFICIAL, 0xE8E0C0));
+
     // =====================================================================================
     // Die Tränke von 2.0 (siehe ModPotions; was nicht über Merkmale geht, steht in potion.PotionEffects)
     // =====================================================================================

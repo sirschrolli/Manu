@@ -344,6 +344,7 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Brewery.BREW_KETTLE.get());
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Brewery.FERMENTING_BARREL.get());
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Brewery.STILL.get());
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKEHOUSE.get());
         // die Küche der Welten (1.16): der Käselaib gibt sich selbst, solange er nicht angeschnitten ist; die Glutschote wie
         // Netherwarze (reif zwei bis vier Schoten, mit Glück mehr – unreif nur die eine, aus der sie wuchs)
         Block wheel = io.github.sirschrolli.kingdomsatwar.registry.Cuisine.CHEESE_WHEEL.get();

@@ -49,7 +49,7 @@ final class BreweryModels {
 
     private BreweryModels() {}
 
-    private static ExtendedModelTemplateBuilder builder(TextureSlot... slots) {
+    static ExtendedModelTemplateBuilder builder(TextureSlot... slots) {
         ExtendedModelTemplateBuilder b = ExtendedModelTemplateBuilder.builder()
                 .parent(Identifier.withDefaultNamespace("block/block"))
                 .requiredTextureSlot(TextureSlot.PARTICLE);
@@ -59,22 +59,44 @@ final class BreweryModels {
         return b;
     }
 
-    /** Ein Quader; jede Seite zeigt die Textur dort, wo der Quader im Block liegt. */
-    private static ElementBuilder box(ElementBuilder e, float x1, float y1, float z1, float x2, float y2, float z2, Function<Direction, TextureSlot> texture) {
+    /**
+     * Ein Quader; jede Seite zeigt die Textur dort, wo der Quader im Block liegt. Ragt er über den Block hinaus (unter das
+     * Lagerfeuer, über das Dach), wird der Ausschnitt in die Textur geschoben – sonst griffe die Seite in die Nachbarn im
+     * Texturatlas.
+     */
+    static ElementBuilder box(ElementBuilder e, float x1, float y1, float z1, float x2, float y2, float z2, Function<Direction, TextureSlot> texture) {
         return e.from(x1, y1, z1).to(x2, y2, z2).allFaces((direction, face) -> {
-            switch (direction) {
-                case DOWN -> face.uvs(x1, 16 - z2, x2, 16 - z1);
-                case UP -> face.uvs(x1, z1, x2, z2);
-                case NORTH -> face.uvs(16 - x2, 16 - y2, 16 - x1, 16 - y1);
-                case SOUTH -> face.uvs(x1, 16 - y2, x2, 16 - y1);
-                case WEST -> face.uvs(z1, 16 - y2, z2, 16 - y1);
-                case EAST -> face.uvs(16 - z2, 16 - y2, 16 - z1, 16 - y1);
-            }
+            float[] uv = switch (direction) {
+                case DOWN -> new float[] {x1, 16 - z2, x2, 16 - z1};
+                case UP -> new float[] {x1, z1, x2, z2};
+                case NORTH -> new float[] {16 - x2, 16 - y2, 16 - x1, 16 - y1};
+                case SOUTH -> new float[] {x1, 16 - y2, x2, 16 - y1};
+                case WEST -> new float[] {z1, 16 - y2, z2, 16 - y1};
+                case EAST -> new float[] {16 - z2, 16 - y2, 16 - z1, 16 - y1};
+            };
+            float[] u = fit(uv[0], uv[2]);
+            float[] v = fit(uv[1], uv[3]);
+            face.uvs(u[0], v[0], u[1], v[1]);
             face.texture(texture.apply(direction));
         });
     }
 
-    private static Function<Direction, TextureSlot> all(TextureSlot slot) {
+    /** Schiebt einen Ausschnitt (höchstens 16 Pixel) in die Textur: erst um ganze Blöcke, dann so wenig wie nötig. */
+    static float[] fit(float lo, float hi) {
+        if (hi - lo > 16.0f) {
+            throw new IllegalArgumentException("Seite größer als die Textur: " + lo + ".." + hi);
+        }
+        float shift = (float) -Math.floor(lo / 16.0f) * 16.0f;
+        lo += shift;
+        hi += shift;
+        if (hi > 16.0f) {
+            lo -= hi - 16.0f;
+            hi = 16.0f;
+        }
+        return new float[] {lo, hi};
+    }
+
+    static Function<Direction, TextureSlot> all(TextureSlot slot) {
         return d -> slot;
     }
 
@@ -233,7 +255,7 @@ final class BreweryModels {
         items.generateItemWithTintedOverlay(must, "_overlay", new CustomModelDataSource(0, 0xFFD9A23A));
     }
 
-    private static Material tex(String name) {
+    static Material tex(String name) {
         return new Material(KingdomsAtWar.id("block/" + name));
     }
 }

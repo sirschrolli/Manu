@@ -250,22 +250,40 @@
           "texture": "#rack",
           "uv": [
             9.0,
-            -1.0,
+            15.0,
             11.0,
-            0.0
+            16.0
           ]
         },
         "north": {
-          "texture": "#rack"
+          "texture": "#rack",
+          "uv": [
+            1.5,
+            15.0,
+            14.5,
+            16.0
+          ]
         },
         "south": {
-          "texture": "#rack"
+          "texture": "#rack",
+          "uv": [
+            1.5,
+            15.0,
+            14.5,
+            16.0
+          ]
         },
         "up": {
           "texture": "#rack"
         },
         "west": {
-          "texture": "#rack"
+          "texture": "#rack",
+          "uv": [
+            9.0,
+            15.0,
+            11.0,
+            16.0
+          ]
         }
       },
       "from": [

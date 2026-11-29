@@ -298,6 +298,22 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("kingdoms/distiller", "kingdoms/brewing", () -> io.github.sirschrolli.kingdomsatwar.registry.Brewery.STILL.get())
                 .when("distiller", p -> granted())
                 .text("Spirit from the Still", "Geist aus der Blase", "Distil a spirit in a still", "Brenne einen Brand in der Brennblase");
+        // Räucherei und Vorrat (2.2)
+        node("kingdoms/smokehouse", "kingdoms/root", () -> io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKEHOUSE.get()).any()
+                .when("meat", p -> p.has(io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKED_MEAT.get()))
+                .when("ham", p -> p.has(io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKED_HAM.get()))
+                .when("fish", p -> p.has(io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKED_FISH.get()))
+                .when("salmon", p -> p.has(io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKED_SALMON.get()))
+                .when("sausage", p -> p.has(io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKED_SAUSAGE.get()))
+                .text("Smoke Signals", "Rauchzeichen", "Smoke meat or fish in a smokehouse", "Räuchere Fleisch oder Fisch in einer Räucherkammer");
+        B preserved = node("kingdoms/preserves", "kingdoms/smokehouse", io.github.sirschrolli.kingdomsatwar.registry.Pantry.SAUERKRAUT).any();
+        for (var jar : io.github.sirschrolli.kingdomsatwar.registry.Pantry.jars()) {
+            preserved.when(jar.getId().getPath(), p -> p.eat(jar.get()));
+        }
+        preserved.text("Well Preserved", "Gut eingemacht", "Eat something from a preserving jar", "Iss etwas aus dem Einmachglas");
+        node("kingdoms/hangover", "kingdoms/preserves", io.github.sirschrolli.kingdomsatwar.registry.Pantry.ROLLMOPS).hidden()
+                .when("hangover", p -> granted())
+                .text("Hangover Breakfast", "Katerfrühstück", "Cure a hangover with a rollmops", "Vertreib den Kater mit einem Rollmops");
         node("kingdoms/village", "kingdoms/root", vanilla(Items.BELL)).any()
                 .when("timber", p -> p.visit("village_timber")).when("nordic", p -> p.visit("village_nordic"))
                 .when("clay", p -> p.visit("village_clay")).when("stilt", p -> p.visit("village_stilt"))

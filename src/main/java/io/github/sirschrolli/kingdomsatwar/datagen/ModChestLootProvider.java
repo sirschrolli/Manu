@@ -120,7 +120,9 @@ public class ModChestLootProvider implements LootTableSubProvider {
                         item(ModItems.MEAT_PIE.get(), 6, 1, 3), item(ModItems.COOKED_VENISON.get(), 6, 1, 3),
                         item(ModItems.VEGETABLE_STEW.get(), 4, 1, 1), item(ModItems.BREAD_ROLL.get(), 8, 2, 5),
                         item(Items.CANDLE, 4, 1, 3), item(ModItems.HOPS.get(), 4, 2, 5), item(ModItems.GRAPES.get(), 3, 2, 5),
-                        item(Items.MUSIC_DISC_CAT, 1, 1, 1), item(Items.GLASS_BOTTLE, 4, 1, 4))));
+                        item(Items.MUSIC_DISC_CAT, 1, 1, 1), item(Items.GLASS_BOTTLE, 4, 1, 4),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.Pantry.ROLLMOPS.get(), 3, 1, 2),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKED_SAUSAGE.get(), 3, 1, 2))));
         this.output.accept(ModLootTables.VILLAGE_SCRIPTORIUM, coins(LootTable.lootTable(), 2, 6, 0, 2, 0.0f)
                 .withPool(pool(3, 5,
                         item(Items.PAPER, 10, 2, 8), item(Items.BOOK, 8, 1, 3), item(Items.WRITABLE_BOOK, 3, 1, 1), item(Items.INK_SAC, 6, 1, 4),
@@ -149,7 +151,9 @@ public class ModChestLootProvider implements LootTableSubProvider {
                 .withPool(pool(3, 6,
                         item(Items.BEEF, 8, 1, 3), item(Items.PORKCHOP, 8, 1, 3), item(Items.MUTTON, 6, 1, 3), item(Items.CHICKEN, 6, 1, 3),
                         item(Items.COOKED_BEEF, 4, 1, 2), item(Items.COOKED_PORKCHOP, 4, 1, 2), item(ModItems.VENISON.get(), 4, 1, 3),
-                        item(Items.LEATHER, 5, 1, 3), item(Items.COAL, 5, 1, 4), item(Items.WHEAT, 4, 1, 4), item(Items.RABBIT, 3, 1, 2))));
+                        item(Items.LEATHER, 5, 1, 3), item(Items.COAL, 5, 1, 4), item(Items.WHEAT, 4, 1, 4), item(Items.RABBIT, 3, 1, 2),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKED_HAM.get(), 3, 1, 2),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKED_SAUSAGE.get(), 4, 1, 3))));
         this.output.accept(ModLootTables.VILLAGE_TANNERY, coins(LootTable.lootTable(), 1, 6, 0, 2, 0.0f)
                 .withPool(pool(2, 5,
                         item(Items.LEATHER, 10, 1, 4), item(Items.RABBIT_HIDE, 6, 1, 3), item(Items.LEATHER_CHESTPLATE, 2, 1, 1),

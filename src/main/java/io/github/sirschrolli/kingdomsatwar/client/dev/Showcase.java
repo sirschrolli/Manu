@@ -183,6 +183,7 @@ final class Showcase {
                 case "sarg" -> VampireShowcase.coffinTest(steps);
                 case "fledermaus" -> VampireShowcase.batForm(steps);
                 case "brauerei" -> BreweryShowcase.brewery(steps);
+                case "raeucherei" -> PantryShowcase.pantry(steps);
                 case "rucksackb" -> BackpackShowcase.worn(steps);
                 case "pat" -> HeroShowcase.pat(steps);
                 case "reiter" -> HeroShowcase.tabs(steps);

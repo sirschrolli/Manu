@@ -32,6 +32,11 @@ public final class BreweryClient {
     private BreweryClient() {}
 
     @SubscribeEvent
+    static void registerRenderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKEHOUSE_ENTITY.get(), SmokehouseRenderer::new);
+    }
+
+    @SubscribeEvent
     static void registerBlockTints(RegisterColorHandlersEvent.BlockTintSources event) {
         event.register(List.of(new BlockTintSource() {
             @Override
@@ -88,6 +93,10 @@ public final class BreweryClient {
         int at = Math.min(1, lines.size());
         if (brew != null && brew.spoiled()) {
             lines.add(at, Component.translatable("tooltip.kingdomsatwar.brew.spoiled").withStyle(ChatFormatting.DARK_GREEN));
+            if (brew.age() > 0) {
+                lines.add(at + 1, Component.translatable("tooltip.kingdomsatwar.brew.souring", brew.age() * 100 / Brew.FERMENT_TICKS)
+                        .withStyle(ChatFormatting.DARK_AQUA));
+            }
             return;
         }
         int quality = brew == null ? 3 : brew.quality();

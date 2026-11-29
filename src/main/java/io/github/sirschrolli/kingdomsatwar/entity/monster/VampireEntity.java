@@ -34,6 +34,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.FleeSunGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -119,6 +120,9 @@ public class VampireEntity extends Monster implements CoinTrader {
         // er meidet die Sonne – und brennt er, flieht er in den Schatten
         this.goalSelector.addGoal(1, new RestrictSunGoal(this));
         this.goalSelector.addGoal(2, new FleeSunGoal(this, 1.2));
+        // Knoblauchatem (seit 2.2) treibt ihn zurück – es sei denn, man greift ihn an
+        this.goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Player.class, 6.0f, 1.0, 1.25,
+                target -> Vampirism.garlic(target) && this.getLastHurtByMob() != target));
         this.goalSelector.addGoal(3, new ShadowStepGoal(this));
         this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.15, false));
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8));
@@ -126,7 +130,8 @@ public class VampireEntity extends Monster implements CoinTrader {
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this, VampireEntity.class));
         // seinesgleichen jagt er nicht
-        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, (target, level) -> !Vampirism.isVampire(target)));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true,
+                (target, level) -> !Vampirism.isVampire(target) && !Vampirism.garlic(target)));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, false));
         // die Bewohner der Vampirdörfer sind seinesgleichen
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, VillagerEntity.class, false,
@@ -137,9 +142,10 @@ public class VampireEntity extends Monster implements CoinTrader {
     @Override
     public @Nullable LivingEntity getTarget() {
         LivingEntity target = super.getTarget();
-        // wer inzwischen selbst Vampir ist, ist kein Opfer mehr (es sei denn, er hat ihn angegriffen); solange er handelt,
-        // ruht die Jagd
+        // wer inzwischen selbst Vampir ist oder nach Knoblauch riecht, ist kein Opfer mehr (es sei denn, er hat ihn
+        // angegriffen); solange er handelt, ruht die Jagd
         if (target != null && (this.customer != null || Vampirism.isVampire(target) && this.getLastHurtByMob() != target
+                || Vampirism.garlic(target) && this.getLastHurtByMob() != target
                 || target instanceof VillagerEntity villager && villager.isVampire() && this.getLastHurtByMob() != target)) {
             return null;
         }

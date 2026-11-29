@@ -452,7 +452,7 @@ final class VillageWorkshops {
     // Metzgerei (9 × 7)
     // =====================================================================================
 
-    /** Metzgerei: Räucherofen, Hackklotz, Fässer und Heu; hinten das Bett des Metzgers. */
+    /** Metzgerei: Räucherofen, Räucherkammer überm Lagerfeuer, Hackklotz, Fässer und Heu; hinten das Bett des Metzgers. */
     static void butchery(Arch a, KingdomVillagePiece piece) {
         VillageBuilder b = a.b;
         VillageBuildings.shell(a, 9, 7, 13);
@@ -473,6 +473,11 @@ final class VillageWorkshops {
         b.set(5, 1, 3, Blocks.STRIPPED_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y));
         b.set(6, 1, 5, barrel(Direction.UP));
         b.set(5, 1, 5, Blocks.HAY_BLOCK.defaultBlockState());
+        // die Räucherkammer (seit 2.2) über einem Lagerfeuer
+        b.set(4, 1, 5, Blocks.CAMPFIRE.defaultBlockState());
+        b.set(4, 2, 5, io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKEHOUSE.get().defaultBlockState()
+                .setValue(io.github.sirschrolli.kingdomsatwar.brewing.SmokehouseBlock.FACING, Direction.NORTH)
+                .setValue(io.github.sirschrolli.kingdomsatwar.brewing.SmokehouseBlock.LOW, true));
         b.bed(1, 1, 3, a.bed(false), Direction.SOUTH);
         chest(a, 3, 1, 5, Direction.NORTH, ModLootTables.VILLAGE_BUTCHERY);
         a.hangingLantern(4, 3, 3);

@@ -2035,6 +2035,9 @@ public class ModRecipeProvider extends RecipeProvider {
         save(SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(barley), RecipeCategory.FOOD, roasted, 0.1f, 600)
                 .unlockedBy(getHasName(barley), has(barley)), "roasted_barley_from_campfire_cooking");
 
+        // Räucherei und Vorrat (2.2): die Räucherkammer, Einmachgläser und Eingemachtes
+        pantry(garlic);
+
         // Festmahl: Braten, Geflügel und Wildbret mit Beilagen auf einem Holzbrett
         shapeless(RecipeCategory.FOOD, ModBlocks.FEAST.get())
                 .requires(Items.COOKED_PORKCHOP)
@@ -2047,6 +2050,43 @@ public class ModRecipeProvider extends RecipeProvider {
                 .requires(ItemTags.WOODEN_SLABS)
                 .unlockedBy(getHasName(ModItems.COOKED_VENISON.get()), has(ModItems.COOKED_VENISON.get()))
                 .save(output, key("feast"));
+    }
+
+    /** Räucherei und Vorrat (2.2): Räucherkammer, Einmachglas und was man darin einlegt. */
+    private void pantry(Item garlic) {
+        Item jar = io.github.sirschrolli.kingdomsatwar.registry.Pantry.GLASS_JAR.get();
+        Item vinegar = io.github.sirschrolli.kingdomsatwar.registry.Pantry.VINEGAR.get();
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKEHOUSE.get())
+                .pattern("SSS").pattern("PIP").pattern("P P")
+                .define('S', ItemTags.WOODEN_SLABS).define('P', ItemTags.PLANKS).define('I', Items.IRON_BARS)
+                .unlockedBy("has_campfire", has(Items.CAMPFIRE))
+                .save(output, key("smokehouse"));
+        shaped(RecipeCategory.MISC, jar, 4)
+                .pattern(" N ").pattern("G G").pattern("GGG")
+                .define('N', Items.IRON_NUGGET).define('G', Items.GLASS)
+                .unlockedBy("has_glass", has(Items.GLASS))
+                .save(output, key("glass_jar"));
+        shapeless(RecipeCategory.FOOD, io.github.sirschrolli.kingdomsatwar.registry.Pantry.SAUERKRAUT.get())
+                .requires(jar).requires(ModItems.CABBAGE.get(), 3).requires(io.github.sirschrolli.kingdomsatwar.registry.Minerals.SALT.get())
+                .unlockedBy(getHasName(jar), has(jar)).save(output, key("sauerkraut"));
+        shapeless(RecipeCategory.FOOD, io.github.sirschrolli.kingdomsatwar.registry.Pantry.PICKLED_BEETS.get())
+                .requires(jar).requires(Items.BEETROOT, 3).requires(vinegar)
+                .unlockedBy(getHasName(vinegar), has(vinegar)).save(output, key("pickled_beets"));
+        shapeless(RecipeCategory.FOOD, io.github.sirschrolli.kingdomsatwar.registry.Pantry.PICKLED_ONIONS.get())
+                .requires(jar).requires(ModItems.ONION.get(), 3).requires(vinegar)
+                .unlockedBy(getHasName(vinegar), has(vinegar)).save(output, key("pickled_onions"));
+        shapeless(RecipeCategory.FOOD, io.github.sirschrolli.kingdomsatwar.registry.Pantry.PICKLED_GARLIC.get())
+                .requires(jar).requires(garlic, 3).requires(vinegar)
+                .unlockedBy(getHasName(vinegar), has(vinegar)).save(output, key("pickled_garlic"));
+        shapeless(RecipeCategory.FOOD, io.github.sirschrolli.kingdomsatwar.registry.Pantry.APPLE_SAUCE.get())
+                .requires(jar).requires(Items.APPLE, 3).requires(Items.SUGAR)
+                .unlockedBy(getHasName(jar), has(jar)).save(output, key("apple_sauce"));
+        shapeless(RecipeCategory.FOOD, io.github.sirschrolli.kingdomsatwar.registry.Pantry.PRESERVED_BERRIES.get())
+                .requires(jar).requires(Items.SWEET_BERRIES, 4).requires(Items.SUGAR)
+                .unlockedBy(getHasName(jar), has(jar)).save(output, key("preserved_berries"));
+        shapeless(RecipeCategory.FOOD, io.github.sirschrolli.kingdomsatwar.registry.Pantry.ROLLMOPS.get())
+                .requires(jar).requires(Items.COD, 2).requires(ModItems.ONION.get()).requires(vinegar)
+                .unlockedBy(getHasName(vinegar), has(vinegar)).save(output, key("rollmops"));
     }
 
     // =====================================================================================

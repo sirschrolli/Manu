@@ -8,6 +8,7 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **2.2.1 – Räucherei und Vorrat.** Die **Räucherkammer** über dem Lagerfeuer räuchert Fleisch, Fisch und Wurst – durch ihre Lattentür sieht man Schinken, Würste und Fische an drei Stangen hängen, und Geräuchertes sättigt mehr als Gebratenes. Im **Einmachglas** legt man Sauerkraut, Rote Bete, Zwiebeln, Knoblauch, Apfelmus, Beeren und Rollmops ein – jedes mit eigener Wirkung, das Glas bleibt übrig. Den **Essig** dafür gärt man im Gärfass aus gepanschtem Sud. Der **Rollmops** vertreibt den Kater, und **eingelegter Knoblauch** hält die Vampire fern – einem Vampir selbst wird davon speiübel. In jeder Metzgerei hängt jetzt eine Räucherkammer über dem Feuer.
 > **2.2 – Brauerei und Brennerei.** Bier, Wein und Met braut man jetzt selbst: Im **Braukessel** über dem Lagerfeuer kocht ein Sud aus Gerste und Hopfen, Weizen, gerösteter Gerste, Honig, Trauben, Äpfeln, Beeren oder Zuckerrohr – je genauer Rezept und Kochzeit, desto mehr **Sterne** (eins bis fünf). Im **Gärfass** gärt der Sud in einem Spieltag zum Getränk, Wein, Met und Brände reifen darin nach, und die **Brennblase** brennt aus zwei Getränken einen Brand: Kornbrand, Weinbrand, Obstler, Bärenfang und Rum. Fünf Sterne wirken doppelt so lange und eine Stufe stärker – aber wer zu viel trinkt, wird beschwipst, betrunken oder vergiftet sich. In den Gasthäusern der Dörfer stehen Gärfässer hinter dem Schanktisch. Und als **Fledermaus** hat ein Vampir jetzt immer nur das halbe Leben.
 > **2.1.1 – Fledermausgestalt.** Wer selbst **Vampir** ist, verwandelt sich mit der Taste **N** in eine **Vampirfledermaus** mit glühenden Augen und karmesinroten Flughäuten – halb so groß (sie passt durch jedes Loch von einem Block), sie fliegt, fällt sanft und wird von Monstern erst aus halber Entfernung bemerkt. Dafür hält sie nichts, kämpft nicht und baut nichts; die Verwandlung kostet einen **Blutpunkt** und das Fliegen alle 20 Sekunden einen weiteren. Die **Sonne**, ein Treffer, Wasser oder leeres Blut holen sie herunter.
 > **2.1 – Kinder der Nacht.** Im **Vampir-Modus** stehen jetzt **Vampirdörfer** in dunklen Wäldern und Blassgärten: Fachwerk aus schwarzem Holz, Särge statt Betten, ein **Friedhof** mit Grabsteinen und einer kleinen Gruft, ein toter Baum auf dem Platz. Ihre bleichen Bewohner mit glühend roten Augen schlafen am Tag in ihren Särgen und leben, arbeiten und handeln in der Nacht – mit jedem, der selbst **Vampir** ist; einen Menschen jagen dort die Vampire der Nacht. Wer Vampir ist, **handelt mit seinesgleichen** (auch mit den wilden Vampiren: Blut, Kerzen und Tränke gegen Gold und Edelsteine) – in den Dörfern der Menschen aber schlagen die Bewohner Alarm, fliehen und rufen die Wachen, und der Eisenwächter greift an. Wer im **Sarg** liegt, liegt jetzt still (vorher zuckte man darin auf und ab). Der **Heldenweg** (Taste K) hat am Anfang keine leere Fläche mehr: Die Karten beginnen am linken Rand, und unter der gewählten Stufe steht „Als Nächstes“, was die folgenden Stufen bringen. Und jedes Bauwerk wurde **zu Fuß abgelaufen**: Ein Prüfgang geht wie ein Spieler zu jeder Truhe, jedem Bett und jedem Arbeitsplatz und jede Treppe hinauf – in über 25 Bauwerken waren Treppen zugestellt, endeten unter einer Decke oder an einer Wand oder ließen sich nur mit Sprüngen nehmen (die Wendeltreppe der Sternwarte, das Luftschiffwrack, die Karawanserei, der Uhrturm, das Dornenschloss, die Kettenfeste und viele mehr); das ist repariert.
@@ -505,6 +506,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Räucherei und Vorrat** (seit 2.2.1): Räucherkammer über dem Lagerfeuer (neun Haken, sichtbar durch die Lattentür), fünf Räucherwaren, Einmachglas mit sieben Eingemachten, Essig aus dem Gärfass, Rollmops gegen den Kater, Knoblauchatem gegen Vampire, Räucherkammern in den Metzgereien | ✅ fertig |
 | **Brauerei und Brennerei** (seit 2.2): Braukessel (acht Sude, Güte nach Rezept und Kochzeit), Gärfass (gären und reifen), Brennblase mit Kühlfass (fünf Brände), Sterne, Rausch, Gärfässer in den Gasthäusern | ✅ fertig |
 | **Fledermausgestalt** (seit 2.1.1): Vampire verwandeln sich mit N in eine Fledermaus – halb so groß, fliegend, wehrlos, kaum zu sehen; kostet Blut, Sonne, Treffer und Wasser holen sie herunter | ✅ fertig |
 | **Begehbarkeit aller Bauwerke** (seit 2.1): Prüfgang wie ein Spieler (Truhen, Betten, Arbeitsplätze, Treppen, Sprünge unter Dach) in echtem Gelände; zugestellte und schlecht erreichbare Treppen in über 25 Bauwerken repariert | ✅ fertig |
@@ -527,6 +529,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Räucherei und Vorrat (2.2.1): zwei Räucherkammern über dem Lagerfeuer, Schinken, Würste und Fische hinter der Lattentür, die Regale voller Einmachgläser, die Räucherkammer offen und die Gläser mit ihren Wirkungen](docs/bilder/raeucherei_2_2_1.jpg)
+
 ![Brauerei und Brennerei (2.2): Braukessel über dem Lagerfeuer, der Sud von oben, die Brennblase mit ihrem Kühlfass, das Gärfass mit Sud und reifendem Wein, die Flaschen mit ihren Sternen](docs/bilder/brauerei_2_2.jpg)
 
 ![Fledermausgestalt (2.1.1): die Vampirfledermaus von vorn und von hinten, aus der eigenen Sicht, die Verwandlung, im Inventar und wie die Sonne sie herunterholt](docs/bilder/fledermaus_2_1_1.jpg)
@@ -545,7 +549,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 1. Auf GitHub oben auf **Actions** klicken.
 2. Den neuesten erfolgreichen Lauf von **Build** öffnen (grüner Haken).
-3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.2.0.jar** herunterladen
+3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.2.1.jar** herunterladen
    (dafür musst du bei GitHub angemeldet sein).
 
 Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
@@ -553,7 +557,7 @@ Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
 **Installieren**
 
 1. NeoForge für 26.3 installieren und das NeoForge-Profil einmal im Launcher starten.
-2. Die Datei `kingdomsatwar-2.2.0.jar` in den Ordner `mods` kopieren
+2. Die Datei `kingdomsatwar-2.2.1.jar` in den Ordner `mods` kopieren
    (Windows: `%appdata%\.minecraft\mods`).
 3. Minecraft mit dem NeoForge-Profil starten und eine **neue** Welt anlegen: Die neuen Biome gibt es nur in neu
    angelegten Welten; Dörfer, die neuen Bauwerke, Erze, Kreaturen, Blumen, der Siegelkreis, die Drachennester und
@@ -574,13 +578,13 @@ Im Kreativmodus gibt es sechzehn eigene Tabs.
 Kingdoms at War läuft nur mit freigegebenen Mods (siehe „Regeln“) – dazu gehört **Essential**
 ([essential.gg](https://essential.gg/)). Damit öffnest du deine Welt für Freunde, ohne selbst einen Server aufzusetzen:
 
-1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.2.0.jar` in den Ordner `mods` legen.
+1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.2.1.jar` in den Ordner `mods` legen.
 2. Deine Welt starten, mit **Esc** das Pausenmenü öffnen, im Menü von Essential auf **Host** und dann **Start Hosting**
    klicken und Freunde einladen (bis zu acht spielen gleichzeitig).
 3. Jeder Mitspieler braucht genau dasselbe: NeoForge 26.3, **dieselbe Version** von Kingdoms at War und Essential.
 
 Dein Spiel ist dabei der Server – solange du spielst, können die anderen in deine Welt. Statt Essential geht auch
-**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.2.0.jar` im Ordner `mods`. Jeder hat seinen
+**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.2.1.jar` im Ordner `mods`. Jeder hat seinen
 eigenen Helden, sein eigenes Heer, seine eigenen Siedlungen, sein Fangbuch und sein Intro; die Geschichte der Welt (die
 Chronik), die Bosse und die fremden Reiche erlebt ihr gemeinsam. Tipp: Mit `/gamerule pvp false` können Spieler einander
 nicht verletzen – und ihre Heere verschonen einander dann auch.
@@ -597,6 +601,53 @@ Rat behält der Herr; mit ✘ setzt er einen Mitregenten ab, und jeder Mitregent
 ---
 
 ## Inhalte
+
+### Neu in 2.2.1: Räucherei und Vorrat
+
+**Die Räucherkammer.** Ein verrußter Holzschrank auf vier Stelzen, mit Lattentür, drei Stangen und einem Rauchabzug im Dach
+(aus drei Holzstufen, vier Brettern und Eisengittern). Über einem brennenden Lagerfeuer stehen ihre Stelzen auf den Scheiten,
+und sie räuchert, was an ihren neun Haken hängt: ein Stück gut eine halbe Minute, ein voller Stapel einige Minuten. Was darin
+hängt, sieht man durch die Latten, und oben quillt der Rauch heraus. Ohne Feuer räuchert sie nichts; Trichter hängen nur ein,
+was sich räuchern lässt.
+
+| Roh | Geräuchert | Hungerpunkte |
+|---|---|---|
+| Rind, Hammel, Huhn, Kaninchen, Wild | Rauchfleisch | 9 |
+| Schweinekotelett | Räucherschinken | 9 |
+| Kabeljau | Räucherfisch | 6 |
+| Lachs | Räucherlachs | 7 |
+| rohe Wurst | Räucherwurst | 8 |
+
+Geräuchertes sättigt mehr als Gebratenes und hält lange vor.
+
+**Einmachglas und Essig.** Aus fünf Glas und einem Eisennugget werden vier Einmachgläser. Den Essig gärt man im Gärfass:
+Gepanschter Sud, aus dem kein Getränk wird, wird dort in einem Spieltag sauer (an der Flasche steht, wie weit). Beim Einlegen
+bleibt die Essigflasche übrig, beim Essen das Glas.
+
+| Eingemachtes | Zutaten (mit einem Einmachglas) | Wirkung |
+|---|---|---|
+| Sauerkraut | 3 Kohl, 1 Salz | Regeneration (5 s) |
+| Eingelegte Rote Bete | 3 Rote Bete, 1 Essig | Eile (45 s) |
+| Eingelegte Zwiebeln | 3 Zwiebeln, 1 Essig | Nachtsicht (60 s) |
+| Eingelegter Knoblauch | 3 Knoblauch, 1 Essig | Knoblauchatem (3 min) |
+| Apfelmus | 3 Äpfel, 1 Zucker | sättigt gut |
+| Eingemachte Beeren | 4 Süßbeeren, 1 Zucker | Absorption (60 s) |
+| Rollmops | 2 Kabeljau, 1 Zwiebel, 1 Essig | Wasseratmung (30 s), vertreibt den Kater |
+
+**Der Rollmops gegen den Kater.** Wer zu tief ins Glas geschaut hat, isst einen Rollmops: Der Pegel sinkt um sechs, und
+Übelkeit, Langsamkeit, Schwäche und Blindheit vergehen.
+
+**Knoblauch gegen Vampire.** Eingelegter Knoblauch gibt drei Minuten **Knoblauchatem**: Vampire jagen einen nicht mehr und
+weichen zurück – greift man sie an, wehren sie sich aber. Wer selbst Vampir ist, verträgt keinen Knoblauch: roher Knoblauch,
+Knoblauchbrot und Eingelegtes machen ihm Übelkeit, Schwäche und Hunger.
+
+**In den Dörfern.** In jeder Metzgerei hängt eine Räucherkammer über einem Lagerfeuer; in den Truhen der Metzger liegen
+Räucherschinken und Räucherwurst, in den Gasthäusern Rollmops und Wurst. Neue Fortschritte: **Rauchzeichen**, **Gut
+eingemacht** und (versteckt) **Katerfrühstück**.
+
+**Außerdem.** Braukessel und Brennblase auf dem Lagerfeuer zeigten an ihren unteren Seiten Fetzen fremder Texturen (die
+Seiten griffen über ihr Bild hinaus in den Texturatlas) – das ist behoben, ebenso ein Streifen am Notenpult der Orgel. Weinbrand
+und Bärenfang haben jetzt eigene Beschreibungen in beiden Sprachen.
 
 ### Neu in 2.2: Brauerei und Brennerei
 
@@ -624,7 +675,7 @@ Geröstete Gerste kommt aus dem Ofen, dem Räucherofen oder vom Lagerfeuer.
 **Sterne.** Jede Flasche hat eine Güte von einem bis fünf Sternen. Fünf gibt es nur mit genau den Zutaten des Rezepts und
 der richtigen Kochzeit; jede Zutat zu viel oder zu wenig kostet einen Stern, zu kurz gekocht einen (roh drei), zu lange einen
 oder zwei. Wer viel zu lange kocht, dem brennt der Sud an, und wer Zutaten mischt, die in keinen Sud gehören, hat Gepanschtes –
-beides gärt zu nichts. Die Wirkungen halten bei einem Stern halb so lange, bei drei wie gewohnt, bei vier anderthalbmal und bei
+daraus wird kein Getränk (seit 2.2.1 wird es im Gärfass zu Essig). Die Wirkungen halten bei einem Stern halb so lange, bei drei wie gewohnt, bei vier anderthalbmal und bei
 fünf doppelt so lange – und eine Stufe stärker.
 
 **Das Gärfass.** Ein liegendes Eichenfass auf seinem Gestell, mit Messinghahn (aus einem Fass, Brettern und zwei
@@ -5742,7 +5793,7 @@ Das Projekt ist ein normales NeoForge-Projekt mit [ModDevGradle](https://github.
 
 | Befehl | Wirkung |
 |---|---|
-| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.2.0.jar` |
+| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.2.1.jar` |
 | `./gradlew runClient` | Minecraft mit der Mod zum Testen starten |
 | `./gradlew runData` | Modelle, Rezepte, Loot-Tables, Tags, Weltgenerierung und Übersetzungen neu erzeugen |
 | `./gradlew runGameTestServer` | Automatische Tests in einem Minecraft-Server ausführen |

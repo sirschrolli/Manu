@@ -49,6 +49,8 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.jspecify.annotations.Nullable;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 
 /**
  * Der Vampir in einem Spieler (seit 2.0, nur im Vampir-Modus, siehe {@link WorldModes}). Wen ein Vampir tötet – ein
@@ -413,6 +415,38 @@ public final class Vampirism {
         if (event.getEntity() instanceof ServerPlayer player) {
             update(player);
         }
+    }
+
+    // =====================================================================================
+    // Knoblauch (seit 2.2)
+    // =====================================================================================
+
+    /** Riecht er nach Knoblauch (eingelegter Knoblauch)? Dann meiden ihn die Vampire, solange er sie nicht angreift. */
+    public static boolean garlic(@Nullable Entity entity) {
+        return entity instanceof LivingEntity living && living.hasEffect(io.github.sirschrolli.kingdomsatwar.registry.ModEffects.GARLIC_BREATH);
+    }
+
+    /** Knoblauch, Knoblauchbrot oder eingelegter Knoblauch? */
+    public static boolean isGarlic(ItemStack stack) {
+        return stack.is(io.github.sirschrolli.kingdomsatwar.registry.ModItems.GARLIC.get())
+                || stack.is(io.github.sirschrolli.kingdomsatwar.registry.ModItems.GARLIC_BREAD.get())
+                || stack.is(io.github.sirschrolli.kingdomsatwar.registry.Pantry.PICKLED_GARLIC.get());
+    }
+
+    /** Ein Vampir, der Knoblauch isst, dem wird speiübel: Übelkeit, Schwäche und Hunger; Knoblauchatem hilft ihm nicht. */
+    @SubscribeEvent
+    static void onEat(LivingEntityUseItemEvent.Finish event) {
+        if (event.getEntity() instanceof ServerPlayer player && isVampire(player) && isGarlic(event.getItem())) {
+            garlicSick(player);
+        }
+    }
+
+    public static void garlicSick(ServerPlayer player) {
+        player.removeEffect(io.github.sirschrolli.kingdomsatwar.registry.ModEffects.GARLIC_BREATH);
+        player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 240, 0));
+        player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 600, 0));
+        player.addEffect(new MobEffectInstance(MobEffects.HUNGER, 400, 1));
+        player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.vampire.garlic").withStyle(ChatFormatting.DARK_GREEN));
     }
 
     /** Liegt er im Sarg (seit 2.0)? */

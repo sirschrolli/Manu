@@ -36,9 +36,9 @@ final class BreweryLang {
                 {"berry_wine", "Berry Wine", "Beerenwein", "Luck – richer loot", "Glück – reichere Beute"},
                 {"cane_wine", "Cane Wine", "Zuckerrohrwein", "Sweet and springy: jump boost", "Süß und federnd: Sprungkraft"},
                 {"grain_spirit", "Grain Spirit", "Kornbrand", "Strength II – strong stuff", "Stärke II – starkes Zeug"},
-                {"brandy", "Brandy", "Weinbrand", "Regeneration II", "Regeneration II"},
+                {"brandy", "Brandy", "Weinbrand", "Regeneration II – warms from within", "Regeneration II – wärmt von innen"},
                 {"fruit_spirit", "Fruit Brandy", "Obstler", "Speed II", "Tempo II"},
-                {"honey_spirit", "Honey Liqueur", "Bärenfang", "Absorption II", "Absorption II"},
+                {"honey_spirit", "Honey Liqueur", "Bärenfang", "Absorption II – sweet and strong", "Absorption II – süß und stark"},
         };
         for (String[] d : drinks) {
             text.add("item.kingdomsatwar." + d[0], d[1], d[2]);
@@ -72,7 +72,7 @@ final class BreweryLang {
         text.add("tooltip.kingdomsatwar.brew_kettle.recipes", "For three bottles:", "Für drei Flaschen:");
         text.add("tooltip.kingdomsatwar.brew_kettle.time", " · %s s", " · %s s");
         // Sterne und Fass
-        text.add("tooltip.kingdomsatwar.brew.spoiled", "Spoiled – it ferments into nothing", "Gepanscht – er gärt zu nichts");
+        text.add("tooltip.kingdomsatwar.brew.spoiled", "Spoiled – it turns to vinegar in the cask", "Gepanscht – im Gärfass wird er zu Essig");
         text.add("tooltip.kingdomsatwar.brew.ferments", "Ferments into %s in the fermenting cask", "Gärt im Gärfass zu %s");
         text.add("tooltip.kingdomsatwar.brew.fermenting", "Fermented: %s%%", "Gegoren: %s %%");
         text.add("tooltip.kingdomsatwar.brew.aged", "Fully aged", "Ausgereift");

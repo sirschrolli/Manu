@@ -190,7 +190,7 @@ final class BreweryGameTests {
     // Das Gärfass
     // =====================================================================================
 
-    /** Der Sud gärt in einem Tag zum Getränk; Wein reift zweimal um einen Stern; Gepanschtes gärt zu nichts. */
+    /** Der Sud gärt in einem Tag zum Getränk; Wein reift zweimal um einen Stern; Gepanschtes wird zu Essig. */
     private static void barrel(GameTestHelper helper) {
         floor(helper);
         helper.setBlock(4, 1, 4, Brewery.FERMENTING_BARREL.get());
@@ -218,7 +218,8 @@ final class BreweryGameTests {
         helper.assertTrue(Brew.quality(barrel.getItem(1)) == 5, "Der Wein reift über fünf Sterne hinaus");
         // Bier reift nicht
         helper.assertTrue(Brew.quality(barrel.getItem(0)) == 4, "Das Bier reift im Fass: " + Brew.quality(barrel.getItem(0)));
-        helper.assertTrue(barrel.getItem(2).is(Brewery.BREW_MUST.get()), "Gepanschter Sud gärt zu etwas: " + barrel.getItem(2));
+        helper.assertTrue(barrel.getItem(2).is(io.github.sirschrolli.kingdomsatwar.registry.Pantry.VINEGAR.get()),
+                "Gepanschter Sud wird nicht zu Essig: " + barrel.getItem(2));
         helper.succeed();
     }
 
