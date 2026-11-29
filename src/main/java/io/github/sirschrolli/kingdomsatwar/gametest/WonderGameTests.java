@@ -238,6 +238,7 @@ final class WonderGameTests {
         BlockPos origin = new BlockPos(48000 + wonder.kind().ordinal() * 160, 140, 48000);
         SitePiece piece = WonderGround.build(level, wonder, origin);
         BoundingBox box = piece.getBoundingBox();
+        BuildAudit.log(level, box, piece.origin(), "Wunder " + wonder.kind().id());
         // Truhen und Fässer mit Beute, die es gibt
         int containers = 0;
         Map<Block, Integer> counts = new java.util.HashMap<>();

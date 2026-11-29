@@ -144,6 +144,13 @@ public class TravelingMerchant extends WanderingTrader implements CoinTrader, Re
             if (hand == InteractionHand.MAIN_HAND) {
                 player.awardStat(Stats.TALKED_TO_VILLAGER);
             }
+            if (io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.shunned(player)) {
+                // mit einem Vampir handelt er nicht (seit 2.1)
+                serverPlayer.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.kingdomsatwar.merchant.vampire", this.getName())
+                        .withStyle(net.minecraft.ChatFormatting.DARK_RED));
+                this.playSound(net.minecraft.sounds.SoundEvents.VILLAGER_NO, 1.0f, 0.9f);
+                return InteractionResult.SUCCESS;
+            }
             Trading.open(serverPlayer, this);
         }
         return InteractionResult.SUCCESS;

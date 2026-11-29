@@ -54,6 +54,10 @@ public class IronSentinel extends IronGolem implements Monsters.Varied, Replaces
         super.registerGoals();
         this.goalSelector.addGoal(3, new MoveTowardsRestrictionGoal(this, 0.6));
         this.targetSelector.addGoal(1, new GolemGoals.DefendVillagers(this));
+        // der Eisenwächter eines Dorfs duldet keinen Vampir (seit 2.1; der eines Spielers schon)
+        this.targetSelector.addGoal(2, new net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal<>(this,
+                net.minecraft.world.entity.player.Player.class, 10, true, false,
+                (target, level) -> !this.isPlayerCreated() && io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.shunned(target)));
     }
 
     @Override

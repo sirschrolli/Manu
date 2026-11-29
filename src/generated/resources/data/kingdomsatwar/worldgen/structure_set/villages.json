@@ -23,6 +23,10 @@
     {
       "structure": "kingdomsatwar:village_stilt",
       "weight": 1
+    },
+    {
+      "structure": "kingdomsatwar:village_vampire",
+      "weight": 1
     }
   ]
 }

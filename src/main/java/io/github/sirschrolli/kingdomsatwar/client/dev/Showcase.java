@@ -180,6 +180,7 @@ final class Showcase {
                 case "crystals" -> HeroShowcase.crystals(steps);
                 case "character" -> HeroShowcase.character(steps);
                 case "vampir" -> VampireShowcase.vampire(steps);
+                case "sarg" -> VampireShowcase.coffinTest(steps);
                 case "rucksackb" -> BackpackShowcase.worn(steps);
                 case "pat" -> HeroShowcase.pat(steps);
                 case "reiter" -> HeroShowcase.tabs(steps);
@@ -210,7 +211,11 @@ final class Showcase {
                     steps.add(Step.waitTicks(40));
                 }
                 default -> {
-                    if (scene.equals("umbrer_layouts")) {
+                    if (scene.equals("vampirdorf")) {
+                        int[] g = new int[1];
+                        steps.add(Step.once(minecraft -> g[0] = ground));
+                        VillageShowcase.vampires(steps, g);
+                    } else if (scene.equals("umbrer_layouts")) {
                         int[] g = new int[1];
                         steps.add(Step.once(minecraft -> g[0] = ground));
                         VillageShowcase.umbrerLayouts(steps, g);

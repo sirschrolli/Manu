@@ -148,7 +148,9 @@ final class VoidBeacon {
                     this.b.set(0, y, 0, this.pillar());
                 }
                 int i = y % 8;
-                this.b.set(RING[i][0], y, RING[i][1], VillageBuilder.stairs(VoidBlocks.ASTRAL_MARBLE_BRICKS.stairs().get(), UP[i], Half.BOTTOM));
+                // die letzte Stufe (im Boden oben) führt geradeaus hinaus, wie die beiden davor
+                Direction up = y == TOP ? UP[(TOP - 1) % 8] : UP[i];
+                this.b.set(RING[i][0], y, RING[i][1], VillageBuilder.stairs(VoidBlocks.ASTRAL_MARBLE_BRICKS.stairs().get(), up, Half.BOTTOM));
             }
             for (int y = 3; y < TOP; y += 6) {
                 boolean east = y % 12 < 6;
@@ -159,8 +161,10 @@ final class VoidBeacon {
 
         /** Oben: die Galerie mit Geländer, die gläserne Laternenstube mit dem Licht, ein spitzes Dach. */
         private void lanternRoom() {
+            // über den drei letzten Stufen bleibt der Boden offen (Kopffreiheit auch beim Schritt auf die nächste)
             int below = (TOP - 1) % 8;
             int below2 = (TOP - 2) % 8;
+            int below3 = (TOP - 3) % 8;
             int exit = TOP % 8;
             for (int x = -5; x <= 5; x++) {
                 for (int z = -5; z <= 5; z++) {
@@ -168,7 +172,8 @@ final class VoidBeacon {
                     if (d > 5.0) {
                         continue;
                     }
-                    boolean hole = x == RING[below][0] && z == RING[below][1] || x == RING[below2][0] && z == RING[below2][1];
+                    boolean hole = x == RING[below][0] && z == RING[below][1] || x == RING[below2][0] && z == RING[below2][1]
+                            || x == RING[below3][0] && z == RING[below3][1];
                     boolean step = x == RING[exit][0] && z == RING[exit][1];
                     if (hole) {
                         this.b.set(x, TOP, z, Kit.s(Blocks.AIR));

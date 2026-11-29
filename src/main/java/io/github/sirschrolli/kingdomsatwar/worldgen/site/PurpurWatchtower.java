@@ -199,7 +199,9 @@ final class PurpurWatchtower {
                     this.b.set(0, y, 0, this.pillar());
                 }
                 int i = y % 8;
-                this.b.set(RING[i][0], y, RING[i][1], VillageBuilder.stairs(Blocks.PURPUR_STAIRS, UP[i], Half.BOTTOM));
+                // die letzte Stufe (in der Plattform) führt geradeaus hinaus, wie die beiden davor
+                Direction up = y == TOP ? UP[(TOP - 1) % 8] : UP[i];
+                this.b.set(RING[i][0], y, RING[i][1], VillageBuilder.stairs(Blocks.PURPUR_STAIRS, up, Half.BOTTOM));
             }
             for (int y = 3; y < TOP; y += 4) {
                 boolean east = y % 8 < 4;
@@ -209,9 +211,11 @@ final class PurpurWatchtower {
 
         /** Die Plattform: über den Turm hinaus, Zinnen aus Purpursäulen mit Endstäben, das Signalfeuer, die Truhe. */
         private void top() {
-            // die Stufen unter der Plattform brauchen Kopffreiheit: dort bleibt sie offen
+            // die Stufen unter der Plattform brauchen Kopffreiheit: über den drei letzten bleibt sie offen (beim Schritt auf die
+            // nächste Stufe ist der Kopf noch über der vorigen)
             int below = (TOP - 1) % 8;
             int below2 = (TOP - 2) % 8;
+            int below3 = (TOP - 3) % 8;
             int exit = TOP % 8;
             for (int x = -4; x <= 4; x++) {
                 for (int z = -4; z <= 4; z++) {
@@ -219,7 +223,8 @@ final class PurpurWatchtower {
                         continue;
                     }
                     boolean rim = Math.abs(x) == 4 || Math.abs(z) == 4 || Math.abs(x) + Math.abs(z) == 7;
-                    boolean hole = x == RING[below][0] && z == RING[below][1] || x == RING[below2][0] && z == RING[below2][1];
+                    boolean hole = x == RING[below][0] && z == RING[below][1] || x == RING[below2][0] && z == RING[below2][1]
+                            || x == RING[below3][0] && z == RING[below3][1];
                     boolean step = x == RING[exit][0] && z == RING[exit][1];
                     if (hole) {
                         this.b.set(x, TOP, z, Kit.s(Blocks.AIR));
@@ -239,7 +244,7 @@ final class PurpurWatchtower {
                 }
             }
             // ein Geländer an der Treppenöffnung (der Ausgang bleibt frei)
-            for (int[] g : new int[][] {{2, -1}, {2, 0}, {1, -2}, {0, -1}, {0, 0}}) {
+            for (int[] g : new int[][] {{2, -1}, {2, 0}, {1, -2}, {0, -2}, {-1, -1}, {0, 0}}) {
                 this.b.set(g[0], TOP + 1, g[1], Kit.s(Blocks.IRON_BARS));
             }
             // das Signalfeuer: eine Säule, auf ihr violettes Glas, ringsum Endstäbe

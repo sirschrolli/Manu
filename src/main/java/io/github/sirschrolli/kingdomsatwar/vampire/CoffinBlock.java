@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -35,6 +36,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  *
  * <p>Die Umrisse stehen in {@link #HEAD_SEGMENTS} und {@link #FOOT_SEGMENTS} (Blick nach Norden: das Kopfende liegt im
  * Norden des Kopfblocks) – dieselben Zahlen bauen auch das Modell (Datengenerierung).
+ *
+ * <p>Liegt jemand darin, ist der Sarg innen hohl (seit 2.1): Boden, Wände und Deckel sind fest, der Schläfer liegt auf dem
+ * Samt. Vorher steckte er mitten im Holz – das Spiel ließ ihn durch den Sarg fallen, und stand der Sarg nicht auf einem
+ * vollen Block (Teppich, Stufe, Halbblock, Grube), sank er immer weiter, bis der Server ihn zurückholte: Er zuckte im Sarg auf
+ * und ab.
  */
 public class CoffinBlock extends AbstractBedBlock {
     /** Die Abschnitte des Kopfteils: {z0, z1, x0, x1} in Pixeln, Kopfende bei z = 0. */
@@ -58,6 +64,8 @@ public class CoffinBlock extends AbstractBedBlock {
     private static final Map<Direction, VoxelShape> HEAD_CLOSED = shapes(HEAD_SEGMENTS, LID);
     private static final Map<Direction, VoxelShape> FOOT_OPEN = shapes(FOOT_SEGMENTS, WALLS);
     private static final Map<Direction, VoxelShape> FOOT_CLOSED = shapes(FOOT_SEGMENTS, LID);
+    private static final Map<Direction, VoxelShape> HEAD_HOLLOW = hollow(HEAD_SEGMENTS, true);
+    private static final Map<Direction, VoxelShape> FOOT_HOLLOW = hollow(FOOT_SEGMENTS, false);
 
     public CoffinBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -69,6 +77,32 @@ public class CoffinBlock extends AbstractBedBlock {
             north = Shapes.or(north, Block.box(s[2], 0.0, s[0], s[3], height, s[1]));
         }
         return new EnumMap<>(Shapes.rotateHorizontal(north.optimize()));
+    }
+
+    /**
+     * Der geschlossene Sarg, innen hohl: der Boden (bis {@link #FLOOR}), die Wände (ein Pixel stark, an den Stirnseiten auch)
+     * und der Deckel (ab {@link #WALLS}) – dazwischen der Raum, in dem der Schläfer liegt.
+     */
+    private static Map<Direction, VoxelShape> hollow(float[][] segments, boolean head) {
+        VoxelShape north = Shapes.empty();
+        for (int i = 0; i < segments.length; i++) {
+            float[] s = segments[i];
+            VoxelShape outer = Block.box(s[2], 0.0, s[0], s[3], LID, s[1]);
+            float z0 = head && i == 0 ? s[0] + 1 : s[0];
+            float z1 = !head && i == segments.length - 1 ? s[1] - 1 : s[1];
+            VoxelShape cavity = Block.box(s[2] + 1, FLOOR, z0, s[3] - 1, WALLS, z1);
+            north = Shapes.or(north, Shapes.join(outer, cavity, BooleanOp.ONLY_FIRST));
+        }
+        return new EnumMap<>(Shapes.rotateHorizontal(north.optimize()));
+    }
+
+    /** Liegt jemand darin, ist der Sarg innen hohl: Er liegt auf dem Samt, nicht im Holz (und sinkt nicht durch den Boden). */
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        if (state.getValue(OCCUPIED)) {
+            return (state.getValue(PART) == BedPart.HEAD ? HEAD_HOLLOW : FOOT_HOLLOW).get(state.getValue(FACING));
+        }
+        return this.getShape(state, level, pos, context);
     }
 
     @Override
@@ -106,6 +140,16 @@ public class CoffinBlock extends AbstractBedBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+        // darin schläft ein Bewohner des Vampirdorfs (seit 2.1): der Deckel bleibt zu
+        if (!level.isClientSide() && state.getValue(OCCUPIED)) {
+            BlockPos head = state.getValue(PART) == BedPart.HEAD ? pos : pos.relative(state.getValue(FACING));
+            var sleepers = level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new net.minecraft.world.phys.AABB(head).inflate(0.5),
+                    e -> !(e instanceof Player) && e.getSleepingPos().map(head::equals).orElse(false));
+            if (!sleepers.isEmpty()) {
+                player.sendOverlayMessage(Component.translatable("block.kingdomsatwar.coffin.sleeper", sleepers.getFirst().getName()));
+                return InteractionResult.SUCCESS_SERVER;
+            }
+        }
         if (!level.isClientSide() && !Vampirism.isVampire(player)) {
             player.sendOverlayMessage(Component.translatable("block.kingdomsatwar.coffin.not_vampire"));
             return InteractionResult.SUCCESS_SERVER;

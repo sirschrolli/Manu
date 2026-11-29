@@ -171,7 +171,47 @@ final class FlameSanctum {
     /** Ein Steg nach eigenem +z (Länge bis zum Fels, Stollen – 0: Anlegestelle). */
     static SitePiece bridgePiece(BlockPos origin, Rotation rotation, long seed, int len, int tunnel) {
         return new SitePiece(SiteKind.FLAME_SANCTUARY, BRIDGE, origin, rotation, seed, new int[] {len, tunnel},
-                SitePiece.box(origin, rotation, -4, -DEPTH - 4, R - 1, 4, 6, len + Math.max(tunnel, 6) + 2));
+                SitePiece.box(origin, rotation, -4, -DEPTH - 4, R - 1, 4, 6, len + Math.max(tunnel, 6) + 2 + DESCENT));
+    }
+
+    /** So viele Stufen führen am Ende eines Stollens höchstens hinab in die Höhle dahinter. */
+    static final int DESCENT = 8;
+
+    /**
+     * Am Ende eines Stollens (ab {@code z0}): Liegt der Boden der Höhle dahinter tiefer als der Stollen, führt eine Treppe
+     * hinab – so kommt man aus der Höhle zu Fuß herauf. Jede Stufe liegt einen Block tiefer und weiter, darunter eine Stütze
+     * bis zum Grund, darüber Luft.
+     */
+    private static void descent(VillageBuilder b, int z0) {
+        int y = -1;     // die Schicht der letzten Stufe (zuerst: der Boden des Stollens)
+        for (int z = z0; z < z0 + DESCENT; z++) {
+            int ground = Integer.MIN_VALUE;
+            for (int g = y; g >= y - 16; g--) {
+                BlockState s = b.get(0, g, z);
+                if (s.isSolidRender() || s.getFluidState().is(net.minecraft.tags.FluidTags.LAVA)) {
+                    ground = s.isSolidRender() ? g : Integer.MIN_VALUE;
+                    break;
+                }
+            }
+            if (ground == Integer.MIN_VALUE || ground >= y) {
+                return;     // ebener Boden (oder Lava, eine Schlucht): hier endet die Treppe
+            }
+            for (int x = -1; x <= 1; x++) {
+                b.set(x, y, z, VillageBuilder.stairs(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Direction.NORTH, Half.BOTTOM));
+                for (int u = y + 1; u <= y + 3; u++) {
+                    if (!b.get(x, u, z).isAir()) {
+                        b.set(x, u, z, s(Blocks.AIR));
+                    }
+                }
+                for (int d = y - 1; d > y - 17; d--) {
+                    if (b.get(x, d, z).isSolidRender()) {
+                        break;
+                    }
+                    b.set(x, d, z, s(Blocks.POLISHED_BLACKSTONE));
+                }
+            }
+            y--;
+        }
     }
 
     /** Der Halbmesser der Kuppel in Richtung {@code angle}: 21 bis 27 Blöcke, unregelmäßig. */
@@ -516,6 +556,7 @@ final class FlameSanctum {
                     b.set(1, 2, z, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
                 }
             }
+            descent(b, len + tunnel + 1);
         } else {
             // die Anlegestelle über der Lava
             for (int z = len + 1; z <= len + 5; z++) {

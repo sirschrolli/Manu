@@ -126,10 +126,15 @@ final class WitchTree {
                 double z = Math.sin(a) * 3.0;
                 double y = 1.5;
                 for (int step = 0; step < 6; step++) {
-                    this.b.set((int) Math.round(x), (int) Math.round(y), (int) Math.round(z), Blocks.MANGROVE_ROOTS.defaultBlockState());
-                    BlockState below = this.b.get((int) Math.round(x), (int) Math.round(y) - 1, (int) Math.round(z));
-                    if (below.isAir()) {
-                        this.b.set((int) Math.round(x), (int) Math.round(y) - 1, (int) Math.round(z), Blocks.MANGROVE_ROOTS.defaultBlockState());
+                    int rx = (int) Math.round(x);
+                    int ry = (int) Math.round(y);
+                    int rz = (int) Math.round(z);
+                    // nicht in die Tür und nicht davor (dort führt der Weg hinein)
+                    if (!(Math.abs(rx) <= 1 && rz >= 2)) {
+                        this.b.set(rx, ry, rz, Blocks.MANGROVE_ROOTS.defaultBlockState());
+                        if (this.b.get(rx, ry - 1, rz).isAir()) {
+                            this.b.set(rx, ry - 1, rz, Blocks.MANGROVE_ROOTS.defaultBlockState());
+                        }
                     }
                     x += Math.cos(a) * 1.0;
                     z += Math.sin(a) * 1.0;

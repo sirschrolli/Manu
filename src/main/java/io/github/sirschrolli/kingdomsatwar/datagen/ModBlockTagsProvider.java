@@ -65,7 +65,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         add(BlockTags.MINEABLE_WITH_PICKAXE, ModBlocks.GOLD_LEAF_BLOCK);
         add(BlockTags.MINEABLE_WITH_PICKAXE, ModBlocks.MAGIC_TABLE);
         add(BlockTags.MINEABLE_WITH_AXE, ModBlocks.TIMBER_BEAM, ModBlocks.TIMBER_FRAME,
-                ModBlocks.TIMBER_FRAME_DIAGONAL, ModBlocks.TIMBER_FRAME_CROSS, ModBlocks.TOWN_BANNER);
+                ModBlocks.TIMBER_FRAME_DIAGONAL, ModBlocks.TIMBER_FRAME_CROSS, ModBlocks.DARK_TIMBER_FRAME, ModBlocks.DARK_TIMBER_FRAME_DIAGONAL,
+                ModBlocks.DARK_TIMBER_FRAME_CROSS, ModBlocks.TOWN_BANNER);
         // das Stadtbanner überlebt Drachen und Wither (die Siedlung hängt an ihm)
         add(BlockTags.DRAGON_IMMUNE, ModBlocks.TOWN_BANNER);
         add(BlockTags.WITHER_IMMUNE, ModBlocks.TOWN_BANNER);

@@ -446,11 +446,16 @@ final class ShadowSites {
             }
         }
         b.air(-6, -4, 4, 7, -1, 11);
-        // Treppe hinab
+        // Treppe hinab: die oberste Stufe liegt bündig im Boden des Schiffs (y = 2), davor bleibt frei
         Block stairs = ShadowBlocks.SHADOW_STONE_BRICKS.stairs().get();
-        for (int k = 0; k <= 5; k++) {
-            int y = 1 - k;
-            int z = -1 + k;
+        for (int x : new int[] {6, 7}) {
+            for (int y = 3; y <= 4; y++) {
+                b.set(x, y, -3, Blocks.AIR.defaultBlockState());
+            }
+        }
+        for (int k = 0; k <= 6; k++) {
+            int y = 2 - k;
+            int z = -2 + k;
             for (int x : new int[] {6, 7}) {
                 b.set(x, y, z, VillageBuilder.stairs(stairs, Direction.NORTH, Half.BOTTOM));
                 for (int above = 1; above <= 3; above++) {

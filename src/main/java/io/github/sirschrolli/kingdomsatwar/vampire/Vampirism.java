@@ -144,6 +144,14 @@ public final class Vampirism {
         return entity instanceof Player player && player.getData(ModAttachments.VAMPIRE).vampire();
     }
 
+    /**
+     * Jagen die Dörfer der Menschen diesen Spieler davon (seit 2.1)? Einen Vampir – Wachen und Eisenwächter greifen ihn an,
+     * die Bewohner fliehen und handeln nicht mit ihm (außer im Kreativ- und im Zuschauermodus).
+     */
+    public static boolean shunned(@Nullable Entity entity) {
+        return entity instanceof Player player && !player.isCreative() && !player.isSpectator() && isVampire(player);
+    }
+
     /** Die Blutpunkte eines Spielers jetzt. */
     public static int blood(Player player) {
         return player.getData(ModAttachments.VAMPIRE).points(player.level().getGameTime());

@@ -28,7 +28,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  */
 final class AirshipWreck {
     static final int LEN = 12;
-    static final BlockPos CHEST = new BlockPos(0, 0, -9);
+    static final BlockPos CHEST = new BlockPos(0, 0, -10);
     static final double PAD = 12.5;
 
     private AirshipWreck() {}
@@ -126,7 +126,12 @@ final class AirshipWreck {
                         }
                         BlockState state;
                         if (y == deck) {
-                            state = this.b.chance(x, y, z, 0.12f) ? Kit.s(Blocks.AIR) : Kit.s(Blocks.SPRUCE_PLANKS);
+                            // das Deck steigt zum Heck hin an: wo es eine Stufe höher liegt als vorn, eine Treppenstufe
+                            // (so geht man vom Bug, der im Boden steckt, zu Fuß hinauf)
+                            boolean rise = z < LEN && deck > this.keel(z + 1) + 4;
+                            state = !rise && this.b.chance(x, y, z, 0.12f) ? Kit.s(Blocks.AIR) : rise
+                                    ? VillageBuilder.stairs(Blocks.SPRUCE_STAIRS, Direction.NORTH, net.minecraft.world.level.block.state.properties.Half.BOTTOM)
+                                    : Kit.s(Blocks.SPRUCE_PLANKS);
                         } else if (y == bottom || side) {
                             state = this.b.chance(x, y + 40, z, 0.07f) ? Kit.s(Blocks.AIR) : Kit.s(Blocks.DARK_OAK_PLANKS);
                         } else {
@@ -138,13 +143,24 @@ final class AirshipWreck {
                     for (int y = deck + 1; y <= deck + 4; y++) {
                         this.b.set(x, y, z, Kit.s(Blocks.AIR));
                     }
-                    if (side && !this.breach(x, deck + 1, z) && this.b.chance(x, 9, z, 0.85f)) {
+                    // die Reling (am Bug, wo das Deck im Boden steckt, ist sie weggebrochen: dort steigt man an Bord)
+                    if (side && z < LEN - 2 && !this.breach(x, deck + 1, z) && this.b.chance(x, 9, z, 0.85f)) {
                         this.b.set(x, deck + 1, z, Kit.s(Blocks.DARK_OAK_FENCE));
                     }
                 }
                 // der Kiel unten in der Mitte
                 if (!this.breach(0, keel - 1, z)) {
                     this.b.set(0, keel - 1, z, Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z));
+                }
+            }
+            // über den Riss mittschiffs haben Überlebende zwei Bohlen gelegt: so kommt man vom Bug aufs Heck
+            int mid = this.keel(0) + 4;
+            for (int z = 0; z <= 3; z++) {
+                for (int x = 0; x <= 1; x++) {
+                    this.b.set(x, mid, z, Kit.s(Blocks.STRIPPED_SPRUCE_LOG).setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z));
+                    for (int y = mid + 1; y <= mid + 3; y++) {
+                        this.b.set(x, y, z, Kit.s(Blocks.AIR));
+                    }
                 }
             }
             // die Propeller am Heck: ein Kreuz aus Falltüren an der Achse
@@ -174,7 +190,10 @@ final class AirshipWreck {
                 for (int z = z0; z <= z1; z++) {
                     boolean wall = Math.abs(x) == 2 || z == z0 || z == z1;
                     int base = this.keel(z) + 4;
-                    this.b.set(x, base, z, Kit.s(Blocks.SPRUCE_PLANKS));
+                    // der Boden steigt wie das Deck zum Heck hin an: an der Stufe eine Treppenstufe
+                    this.b.set(x, base, z, base > this.keel(z + 1) + 4 && !wall
+                            ? VillageBuilder.stairs(Blocks.SPRUCE_STAIRS, Direction.NORTH, net.minecraft.world.level.block.state.properties.Half.BOTTOM)
+                            : Kit.s(Blocks.SPRUCE_PLANKS));
                     for (int y = base + 1; y <= floor + 3; y++) {
                         this.b.set(x, y, z, wall ? (Math.abs(x) == 2 && (z == z0 || z == z1) ? Kit.s(Blocks.STRIPPED_DARK_OAK_LOG)
                                 : Kit.s(Blocks.DARK_OAK_PLANKS)) : Kit.s(Blocks.AIR));
@@ -190,8 +209,8 @@ final class AirshipWreck {
                 this.b.set(-2, base + 2, z, this.b.chance(-2, 1, z, 0.4f) ? Kit.s(Blocks.AIR) : Kit.s(Blocks.GLASS_PANE));
                 this.b.set(2, base + 2, z, this.b.chance(2, 1, z, 0.4f) ? Kit.s(Blocks.AIR) : Kit.s(Blocks.GLASS_PANE));
             }
-            // drinnen: der Kartentisch, die Truhe, eine Laterne, eine umgestürzte Kiste
-            int y = this.keel(-9) + 5;
+            // drinnen: der Kartentisch, die Truhe (hinten auf dem höheren Boden, nicht auf der Stufe), eine Laterne, eine Kiste
+            int y = this.keel(CHEST.getZ()) + 5;
             Kit.chest(this.b, CHEST.getX(), y, CHEST.getZ(), Direction.SOUTH, Kit.loot("airship_wreck"));
             this.b.set(-1, this.keel(-8) + 5, -8, Kit.s(Blocks.CARTOGRAPHY_TABLE));
             this.b.set(1, this.keel(-7) + 5, -7, Kit.s(Blocks.BARREL));

@@ -213,10 +213,11 @@ final class VillageSquare {
 
     /**
      * Dorflinde: ein mächtiger Laubbaum, um den Stamm ein Kranz aus Steinstufen zum Sitzen, an einem Pfosten daneben die
-     * Glocke.
+     * Glocke. Im Vampirdorf (seit 2.1) ist es ein toter Baum aus dunklem Holz: kahle, verkrümmte Äste, an Ketten hängen
+     * Seelenlaternen.
      */
     static void linden(VillageBuilder b, Arch a, VillagePalette p) {
-        BlockState log = Blocks.OAK_LOG.defaultBlockState();
+        BlockState log = (p.night ? Blocks.DARK_OAK_LOG : Blocks.OAK_LOG).defaultBlockState();
         BlockState leaves = Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true);
         // Sitzkranz
         for (int x = -2; x <= 2; x++) {
@@ -244,15 +245,19 @@ final class VillageSquare {
             b.set(arm[0], 6, arm[1], log.setValue(RotatedPillarBlock.AXIS, arm[0] != 0 ? Direction.Axis.X : Direction.Axis.Z));
             b.set(arm[0] * 2, 7, arm[1] * 2, log.setValue(RotatedPillarBlock.AXIS, arm[0] != 0 ? Direction.Axis.X : Direction.Axis.Z));
         }
-        for (int x = -5; x <= 5; x++) {
-            for (int z = -5; z <= 5; z++) {
-                for (int y = 6; y <= 11; y++) {
-                    double ex = x / 5.2;
-                    double ez = z / 5.2;
-                    double ey = (y - 8.6) / 3.0;
-                    double e = ex * ex + ey * ey + ez * ez;
-                    if (e <= 1.0 - 0.25 * b.noise(x, y, z) && b.get(x, y, z).isAir()) {
-                        b.set(x, y, z, leaves);
+        if (p.night) {
+            deadCrown(b, p, log, arms);
+        } else {
+            for (int x = -5; x <= 5; x++) {
+                for (int z = -5; z <= 5; z++) {
+                    for (int y = 6; y <= 11; y++) {
+                        double ex = x / 5.2;
+                        double ez = z / 5.2;
+                        double ey = (y - 8.6) / 3.0;
+                        double e = ex * ex + ey * ey + ez * ez;
+                        if (e <= 1.0 - 0.25 * b.noise(x, y, z) && b.get(x, y, z).isAir()) {
+                            b.set(x, y, z, leaves);
+                        }
                     }
                 }
             }
@@ -263,6 +268,32 @@ final class VillageSquare {
         b.set(4, 3, -4, p.post(Direction.Axis.Y));
         b.set(3, 3, -4, p.post(Direction.Axis.X));
         b.set(3, 2, -4, Blocks.BELL.defaultBlockState().setValue(BellBlock.FACING, Direction.NORTH).setValue(BellBlock.ATTACHMENT, BellAttachType.CEILING));
+    }
+
+    /**
+     * Die kahle Krone des toten Baums im Vampirdorf: vier Äste, die sich nach außen und oben krümmen, dazwischen dünne
+     * Zweige (Zäune), am Ende zweier Äste hängt an einer Kette eine Seelenlaterne.
+     */
+    private static void deadCrown(VillageBuilder b, VillagePalette p, BlockState log, int[][] arms) {
+        b.set(0, 8, 0, log);
+        b.set(0, 9, 0, p.fence());
+        for (int i = 0; i < arms.length; i++) {
+            int[] arm = arms[i];
+            Direction.Axis axis = arm[0] != 0 ? Direction.Axis.X : Direction.Axis.Z;
+            // der Ast steigt nach außen an
+            b.set(arm[0] * 3, 8, arm[1] * 3, log.setValue(RotatedPillarBlock.AXIS, axis));
+            b.set(arm[0] * 3, 9, arm[1] * 3, log);
+            b.set(arm[0] * 4, 10, arm[1] * 4, log.setValue(RotatedPillarBlock.AXIS, axis));
+            // Zweige: einer steht auf dem Ast, einer wächst zur Seite, einer aus der Spitze
+            b.set(arm[0] * 2, 8, arm[1] * 2, p.fence());
+            b.set(arm[0] * 3 + arm[1], 9, arm[1] * 3 + arm[0], p.fence());
+            b.set(arm[0] * 4, 11, arm[1] * 4, p.fence());
+            if (i % 2 == 0) {
+                // eine Seelenlaterne an einer Kette unter dem Ast
+                b.set(arm[0] * 4, 9, arm[1] * 4, Blocks.IRON_CHAIN.defaultBlockState());
+                b.set(arm[0] * 4, 8, arm[1] * 4, p.lantern.defaultBlockState().setValue(LanternBlock.HANGING, true));
+            }
+        }
     }
 
     /** Maibaum: ein hoher, geschälter Stamm mit einem Kranz aus Laub und bunten Bändern; ringsum ein Steinkreis. */
@@ -402,14 +433,15 @@ final class VillageSquare {
         Direction side = dir.getClockWise();
         int depth = r - 2;
         int[] colors = {0, 1, 2};
-        Block[] awnings = switch (p.style) {
+        // im Vampirdorf (2.1): Rot, Schwarz und Purpur
+        Block[] awnings = p.night ? new Block[] {Blocks.WOOL.red(), Blocks.WOOL.black(), Blocks.WOOL.purple()} : switch (p.style) {
             case TIMBER -> new Block[] {Blocks.WOOL.red(), Blocks.WOOL.blue(), Blocks.WOOL.green()};
             case NORDIC -> new Block[] {Blocks.WOOL.red(), Blocks.WOOL.gray(), Blocks.WOOL.white()};
             case CLAY -> new Block[] {Blocks.WOOL.orange(), Blocks.WOOL.cyan(), Blocks.WOOL.yellow()};
             case STILT -> new Block[] {Blocks.WOOL.green(), Blocks.WOOL.brown(), Blocks.WOOL.lime()};
         };
         Block awning = awnings[colors[index % 3]];
-        Block stripe = Blocks.WOOL.white();
+        Block stripe = p.night ? Blocks.WOOL.gray() : Blocks.WOOL.white();
         for (int w = -1; w <= 1; w++) {
             int x = dir.getStepX() * depth + side.getStepX() * w;
             int z = dir.getStepZ() * depth + side.getStepZ() * w;
@@ -434,7 +466,12 @@ final class VillageSquare {
         // Waren auf der Theke
         int cx = dir.getStepX() * depth;
         int cz = dir.getStepZ() * depth;
-        BlockState goods = switch (index % 3) {
+        BlockState goods = p.night ? switch (index % 3) {
+            // was Vampire feilbieten: Kürbislaternen, Schädel, Weinfässer
+            case 0 -> Blocks.JACK_O_LANTERN.defaultBlockState();
+            case 1 -> Blocks.SKELETON_SKULL.defaultBlockState();
+            default -> Blocks.BARREL.defaultBlockState();
+        } : switch (index % 3) {
             case 0 -> Blocks.CARVED_PUMPKIN.defaultBlockState();
             case 1 -> Blocks.MELON.defaultBlockState();
             default -> Blocks.HAY_BLOCK.defaultBlockState();

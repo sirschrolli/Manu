@@ -435,7 +435,9 @@ final class VillageWorkshops {
         if (n < 0.3f) {
             return Blocks.SWEET_BERRY_BUSH.defaultBlockState().setValue(SweetBerryBushBlock.AGE, 3);
         }
-        Block[] flowers = switch (a.style) {
+        // im Vampirdorf (2.1) wächst im Kräutergarten, was die Nacht liebt
+        Block[] flowers = a.p.night ? new Block[] {Blocks.CLOSED_EYEBLOSSOM, Blocks.LILY_OF_THE_VALLEY, ModBlocks.MOONFLOWER.get(), Blocks.POPPY}
+                : switch (a.style) {
             case TIMBER -> new Block[] {ModBlocks.LAVENDER.get(), ModBlocks.GARDEN_ROSE.get(), Blocks.CORNFLOWER, Blocks.ALLIUM};
             case NORDIC -> new Block[] {ModBlocks.FROST_FLOWER.get(), Blocks.LILY_OF_THE_VALLEY, Blocks.BLUE_ORCHID, Blocks.FERN};
             case CLAY -> new Block[] {ModBlocks.FIRE_LILY.get(), Blocks.ORANGE_TULIP, Blocks.DEAD_BUSH, Blocks.TORCHFLOWER};

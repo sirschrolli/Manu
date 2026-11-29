@@ -915,7 +915,7 @@ final class Blueprints {
         for (int x = -1; x <= 1; x++) {
             b.set(x, 1, 2, barrel(Direction.NORTH));
         }
-        b.set(1, 1, 4, barrel(Direction.UP));
+        // (bei x = 1 bleibt Platz: dort geht es hinter der Theke zur Treppe)
         b.set(0, 1, 4, barrel(Direction.UP));
         b.set(0, 2, 4, barrel(Direction.UP));
         b.set(-1, 1, 4, s(Blocks.SMOKER).setValue(FurnaceBlock.FACING, Direction.NORTH));
@@ -990,9 +990,10 @@ final class Blueprints {
         window(b, 3, 7, -1, 2, Direction.EAST, Direction.SOUTH, shutter);
         window(b, 0, 7, 4, 2, Direction.SOUTH, Direction.EAST, shutter);
         // Treppe an der linken Wand nach oben: fünf Stufen bis auf den Boden des Obergeschosses (die oberste liegt in
-        // ihm), darüber ein Treppenloch mit Geländer – drei Blöcke Kopffreiheit über jeder Stufe
+        // ihm), darüber ein Treppenloch mit Geländer – drei Blöcke Kopffreiheit über jeder Stufe. Sie beginnt an der
+        // Rückwand: die unterste Stufe ist zur Seitenwand gedreht, so betritt man sie vom Raum aus
         for (int i = 1; i <= 5; i++) {
-            b.set(-2, i, 4 - i, PlanBuilder.stairs(Blocks.SPRUCE_STAIRS, Direction.NORTH, Half.BOTTOM));
+            b.set(-2, i, 4 - i, PlanBuilder.stairs(Blocks.SPRUCE_STAIRS, i == 1 ? Direction.WEST : Direction.NORTH, Half.BOTTOM));
         }
         b.air(-2, 5, 0, -2, 5, 2);
         b.set(-1, 6, 0, s(Blocks.SPRUCE_FENCE));

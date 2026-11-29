@@ -148,19 +148,20 @@ final class AlchemistTower {
             }
         }
 
-        /** Gerade Treppen an der Nordseite (z = -1) von Stockwerk zu Stockwerk; darüber eine Öffnung im Boden. */
+        /**
+         * Gerade Treppen an der Nordseite (z = -1) von Stockwerk zu Stockwerk; darüber eine Öffnung im Boden. Sie beginnen an
+         * der Westwand: Die unterste Stufe ist nach Süden gedreht, dort betritt man sie vom Raum aus (geradeaus stünde man vor
+         * der Mauer).
+         */
         private void stairs() {
             for (int level : new int[] {0, 6}) {
                 int cx = lean(level);
                 for (int k = 0; k < 6; k++) {
                     int x = cx - 3 + k;
                     int y = level + k;
-                    this.b.set(x, y, -1, VillageBuilder.stairs(this.dark.stairs(), Direction.EAST, Half.BOTTOM));
+                    this.b.set(x, y, -1, VillageBuilder.stairs(this.dark.stairs(), k == 0 ? Direction.NORTH : Direction.EAST, Half.BOTTOM));
                     if (k >= 1 && k <= 4) {
                         this.b.set(x, level + 5, -1, Kit.s(Blocks.AIR));
-                    }
-                    if (k == 0) {
-                        this.b.set(x - 1, level + 5, -1, Kit.s(Blocks.AIR));
                     }
                 }
                 // ein Geländer an der Öffnung oben
@@ -207,10 +208,10 @@ final class AlchemistTower {
 
         /** Das Labor: Braustände, Kessel über Feuer und Glut, ein Zauberkreis im Boden, Fässer mit Zutaten. */
         private void lab() {
-            for (int z = 0; z <= 1; z++) {
-                this.b.set(-3, 0, z, VillageBuilder.stairs(Blocks.POLISHED_ANDESITE_STAIRS, Direction.EAST, Half.TOP));
-                this.b.set(-3, 1, z, Kit.s(Blocks.BREWING_STAND));
-            }
+            // ein Brautisch an der Wand (daneben, bei z = 0, betritt man die Treppe), ein zweiter Braustand auf einem Fass
+            this.b.set(-3, 0, 1, VillageBuilder.stairs(Blocks.POLISHED_ANDESITE_STAIRS, Direction.EAST, Half.TOP));
+            this.b.set(-3, 1, 1, Kit.s(Blocks.BREWING_STAND));
+            this.b.set(-1, 1, 3, Kit.s(Blocks.BREWING_STAND));
             Kit.candles(this.b, -2, 0, -2, Blocks.DYED_CANDLE.pick(DyeColor.PURPLE), 3, true);
             this.b.set(2, 0, 2, Kit.s(Blocks.CAMPFIRE));
             this.b.set(2, 1, 2, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 2));
@@ -233,7 +234,8 @@ final class AlchemistTower {
             for (int dx = -3; dx <= 3; dx++) {
                 for (int dz = -3; dz <= 3; dz++) {
                     double d = Math.sqrt(dx * dx + dz * dz);
-                    if (d > 2.6 && d <= IN && dz >= 0) {
+                    // (nicht neben der untersten Stufe der Treppe nach oben: dort betritt man sie)
+                    if (d > 2.6 && d <= IN && dz >= 0 && !(dx == -3 && dz == 0)) {
                         for (int y = 6; y <= 8; y++) {
                             if (this.b.get(cx + dx, y, dz).isAir()) {
                                 this.b.set(cx + dx, y, dz, Kit.s(y == 7 && (dx + dz) % 3 == 0 ? Blocks.CHISELED_BOOKSHELF : Blocks.BOOKSHELF));

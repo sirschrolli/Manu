@@ -19,6 +19,9 @@ import net.minecraft.world.item.ItemStack;
 public class VillagerRenderer extends HumanoidMobRenderer<VillagerEntity, CitizenRenderState, CitizenModel> {
     public VillagerRenderer(EntityRendererProvider.Context context) {
         super(context, new CitizenModel(context.bakeLayer(ModModelLayers.CITIZEN)), 0.5f);
+        // die Vampire der Vampirdörfer: rot glühende Augen, auch in finsterer Nacht
+        this.addLayer(new io.github.sirschrolli.kingdomsatwar.client.renderer.monster.GlowLayer<>(this,
+                state -> state.glow == null ? null : net.minecraft.client.renderer.rendertype.RenderTypes.eyes(state.glow)));
     }
 
     /** Was ein Bewohner dieses Berufs trägt. */
@@ -49,7 +52,8 @@ public class VillagerRenderer extends HumanoidMobRenderer<VillagerEntity, Citize
     public void extractRenderState(VillagerEntity villager, CitizenRenderState state, float partialTicks) {
         super.extractRenderState(villager, state, partialTicks);
         VillageProfession profession = villager.getProfession();
-        state.texture = VillagerEntity.texture(profession, villager.getVariant());
+        state.texture = VillagerEntity.texture(profession, villager.getVariant(), villager.isVampire());
+        state.glow = villager.isVampire() && !villager.isSleeping() ? glow(state.texture) : null;
         state.parts = parts(profession);
         state.feminine = villager.isFeminine();
         state.working = villager.isWorking();
@@ -65,6 +69,12 @@ public class VillagerRenderer extends HumanoidMobRenderer<VillagerEntity, Citize
             return HumanoidModel.ArmPose.EMPTY;
         }
         return arm == villager.getMainArm() ? HumanoidModel.ArmPose.ITEM : HumanoidModel.ArmPose.EMPTY;
+    }
+
+    /** Die Leucht-Textur zu einer Haut ({@code …_glow.png}: nur die Augen). */
+    private static Identifier glow(Identifier skin) {
+        String path = skin.getPath();
+        return Identifier.fromNamespaceAndPath(skin.getNamespace(), path.substring(0, path.length() - 4) + "_glow.png");
     }
 
     @Override

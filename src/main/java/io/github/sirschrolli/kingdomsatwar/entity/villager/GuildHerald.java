@@ -149,6 +149,13 @@ public class GuildHerald extends PathfinderMob {
         }
         if (player instanceof ServerPlayer server) {
             this.getLookControl().setLookAt(player, 30.0f, 30.0f);
+            if (io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.shunned(player)) {
+                // für Vampire hat der Herold keine Aufträge (seit 2.1)
+                server.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.kingdomsatwar.herald.vampire", this.getName())
+                        .withStyle(net.minecraft.ChatFormatting.DARK_RED));
+                this.playSound(SoundEvents.VILLAGER_NO, 1.0f, 0.9f);
+                return InteractionResult.SUCCESS;
+            }
             this.playSound(SoundEvents.BOOK_PAGE_TURN, 0.8f, 1.0f);
             Quests.open(server, this);
         }

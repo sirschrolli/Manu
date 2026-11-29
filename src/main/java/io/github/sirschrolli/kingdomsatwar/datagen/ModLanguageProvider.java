@@ -163,6 +163,9 @@ public class ModLanguageProvider extends LanguageProvider {
         block(ModBlocks.TIMBER_FRAME, "Half-Timbering", "Fachwerk");
         block(ModBlocks.TIMBER_FRAME_DIAGONAL, "Half-Timbering (Diagonal)", "Fachwerk (diagonal)");
         block(ModBlocks.TIMBER_FRAME_CROSS, "Half-Timbering (Cross)", "Fachwerk (Kreuz)");
+        block(ModBlocks.DARK_TIMBER_FRAME, "Dark Half-Timbering", "Dunkles Fachwerk");
+        block(ModBlocks.DARK_TIMBER_FRAME_DIAGONAL, "Dark Half-Timbering (Diagonal)", "Dunkles Fachwerk (diagonal)");
+        block(ModBlocks.DARK_TIMBER_FRAME_CROSS, "Dark Half-Timbering (Cross)", "Dunkles Fachwerk (Kreuz)");
 
         // --- Dächer ---
         roof("red_roof_tiles", "red_roof_tile", "Red Roof Tiles", "Rote Dachziegel", "Red Roof Tile", "Rote Dachziegel");

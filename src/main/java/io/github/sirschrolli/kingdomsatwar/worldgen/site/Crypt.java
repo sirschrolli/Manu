@@ -427,7 +427,8 @@ final class Crypt {
         /** Die Wendeltreppe: eine Stufe je Block Höhe, acht Stufen je Runde um den Mittelpfeiler, die letzte bündig mit dem Boden oben. */
         void shaft() {
             int s = this.surface;
-            for (int y = 6; y < s; y++) {
+            // bis in die Höhe des Bodens oben (dort lag die Grasnarbe: sie deckte das Treppenloch bis auf die letzte Stufe zu)
+            for (int y = 6; y <= s; y++) {
                 for (int x = -2; x <= 2; x++) {
                     for (int z = SHAFT_Z - 2; z <= SHAFT_Z + 2; z++) {
                         boolean edge = Math.abs(x) == 2 || Math.abs(z - SHAFT_Z) == 2;

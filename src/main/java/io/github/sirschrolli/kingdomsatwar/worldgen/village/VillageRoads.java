@@ -33,16 +33,14 @@ final class VillageRoads {
             int cz = start.getZ() + dir.getStepZ() * t;
             boolean bridge = (flags[t] & KingdomVillagePiece.BRIDGE) != 0;
             boolean railings = bridge && (!stilt || overWater(b, cx, y, cz));
-            // Stufe: der höhere Block bekommt eine Treppe zum niedrigeren Nachbarn hin
+            // Stufe: der höhere Block bekommt eine Treppe zum niedrigeren Nachbarn hin (auf Brücken und Stegen aus Holz)
             int prev = t > 0 ? heights[t - 1] : y;
             int next = t < length ? heights[t + 1] : y;
             Direction stairs = null;
-            if (!bridge && !stilt) {
-                if (prev == y - 1 && next >= y) {
-                    stairs = dir;
-                } else if (next == y - 1 && prev >= y) {
-                    stairs = dir.getOpposite();
-                }
+            if (prev == y - 1 && next >= y) {
+                stairs = dir;
+            } else if (next == y - 1 && prev >= y) {
+                stairs = dir.getOpposite();
             }
             int reach = railings ? 2 : 1;
             for (int w = -reach; w <= reach; w++) {
@@ -54,7 +52,7 @@ final class VillageRoads {
                 pos.set(x, y, z);
                 boolean edge = Math.abs(w) == 2;
                 if (bridge || stilt) {
-                    b.setWorld(pos, edge ? p.trimPlanks() : p.planks());
+                    b.setWorld(pos, edge ? p.trimPlanks() : stairs != null ? woodStairs(p, stairs) : p.planks());
                     // Pfosten an den Rändern bis zum Grund
                     if (Math.abs(w) == reach && t % (stilt ? 3 : 4) == 0 && (bridge || stilt && y > ground(b, x, y, z) + 1)) {
                         post(b, p, x, y - 1, z);
@@ -101,6 +99,10 @@ final class VillageRoads {
         h = (h ^ (h >>> 27)) * 0x94D049BB133111EBL;
         h ^= h >>> 31;
         return (h >>> 40) / (float) (1L << 24);
+    }
+
+    static BlockState woodStairs(VillagePalette p, Direction facing) {
+        return p.wood.stairs().defaultBlockState().setValue(StairBlock.FACING, facing).setValue(StairBlock.HALF, Half.BOTTOM);
     }
 
     static BlockState stoneStairs(VillagePalette p, Direction facing) {

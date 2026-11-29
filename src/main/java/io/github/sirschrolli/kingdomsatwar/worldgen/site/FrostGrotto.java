@@ -280,13 +280,15 @@ final class FrostGrotto {
                 }
             }
             for (int x = -5; x <= -1; x++) {
-                this.b.set(x, -5, -2, Blocks.STONE_BRICKS);
-                for (int y = -4; y <= -3; y++) {
+                for (int y = -5; y <= -3; y++) {
                     if (x != -3) {
                         this.b.set(x, y, -2, Blocks.STONE_BRICKS);
                     }
                 }
             }
+            // die Leiter reicht bis auf den Boden des Kellers (sonst hinge sie einen Block darüber)
+            this.b.set(-3, -5, -3, Blocks.STONE_BRICKS);
+            this.b.set(-3, -5, -2, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH));
             this.b.set(-5, -5, 2, Blocks.BREWING_STAND);
             this.b.set(-4, -5, 2, Blocks.CAULDRON);
             this.b.set(-1, -5, 2, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP));

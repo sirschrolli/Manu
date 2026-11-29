@@ -15,6 +15,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class VillagePalette {
     public final VillageStyle style;
     public final int variant;
+    /** Ein Vampirdorf (seit 2.1): dunkles Fachwerk, Särge statt Betten, Pflanzen der Nacht. */
+    public final boolean night;
     /** Sockel, Fundament, Brunnen und Treppenstufen draußen. */
     public final BuildingSet stone;
     /** Eingestreuter zweiter Stein (alt, bemoost). */
@@ -31,8 +33,14 @@ public final class VillagePalette {
 
     VillagePalette(VillageStyle style, int variant, BuildingSet stone, BuildingSet stoneAlt, VillageStyle.WoodSet wood,
             VillageStyle.WoodSet trim, BuildingSet roof, BuildingSet roofAlt, Block shutter, Block pane, Block lantern) {
+        this(style, variant, false, stone, stoneAlt, wood, trim, roof, roofAlt, shutter, pane, lantern);
+    }
+
+    VillagePalette(VillageStyle style, int variant, boolean night, BuildingSet stone, BuildingSet stoneAlt, VillageStyle.WoodSet wood,
+            VillageStyle.WoodSet trim, BuildingSet roof, BuildingSet roofAlt, Block shutter, Block pane, Block lantern) {
         this.style = style;
         this.variant = variant;
+        this.night = night;
         this.stone = stone;
         this.stoneAlt = stoneAlt;
         this.wood = wood;

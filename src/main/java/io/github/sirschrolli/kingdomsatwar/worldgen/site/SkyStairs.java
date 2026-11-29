@@ -118,12 +118,11 @@ final class SkyStairs {
             for (int i = 0; i < STEPS; i++) {
                 int[] p = step(i);
                 int y = i - 1;
+                // je drei mal drei, die Ecken aus Stufenplatten (fehlten sie, lägen manche Stufen nur über Eck beieinander –
+                // dorthin spränge man nur schräg über den Abgrund)
                 for (int dx = -1; dx <= 1; dx++) {
                     for (int dz = -1; dz <= 1; dz++) {
                         boolean corner = Math.abs(dx) + Math.abs(dz) == 2;
-                        if (corner && i % 2 == 1) {
-                            continue;
-                        }
                         this.b.set(p[0] + dx, y, p[1] + dz, corner ? VillageBuilder.slab(VoidBlocks.ASTRAL_MARBLE_BRICKS.slab().get(), SlabType.TOP)
                                 : this.marble());
                         for (int yy = y + 1; yy <= y + 3; yy++) {
@@ -180,8 +179,9 @@ final class SkyStairs {
                     double t = Math.max(0, Math.min(1, ((x - last[0]) * vx + (z - last[1]) * vz) / len2));
                     double dx = x - (last[0] + t * vx);
                     double dz = z - (last[1] + t * vz);
-                    boolean onStep = Math.abs(x - last[0]) <= 0 && Math.abs(z - last[1]) <= 0;
-                    if (dx * dx + dz * dz <= 1.1 && !onStep && this.b.get(x, TOP, z).isAir()) {
+                    // nicht über der letzten Stufe (ihr ganzes Viereck: sonst stieße man sich dort den Kopf und käme nicht hinauf)
+                    boolean onStep = Math.abs(x - last[0]) <= 1 && Math.abs(z - last[1]) <= 1;
+                    if (dx * dx + dz * dz <= 1.6 && !onStep && this.b.get(x, TOP, z).isAir()) {
                         this.b.set(x, TOP, z, this.marble());
                     }
                 }

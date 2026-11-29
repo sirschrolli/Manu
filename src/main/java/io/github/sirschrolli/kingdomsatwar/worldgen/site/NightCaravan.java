@@ -164,7 +164,8 @@ final class NightCaravan {
             }
             this.b.set(cx + ax, 2, cz + az, index % 2 == 0 ? Kit.s(Blocks.WOOL.pick(DyeColor.LIGHT_GRAY)) : Kit.s(Blocks.HAY_BLOCK));
             if (index == 2) {
-                Kit.lootBarrel(this.b, cx, 2, cz, Kit.loot("night_caravan_goods"));
+                // in der Bordwand zum Lager hin (mitten auf der Ladefläche käme man vom Boden aus nicht heran)
+                Kit.lootBarrel(this.b, cx + sx, 2, cz + sz, Kit.loot("night_caravan_goods"));
             }
         }
 

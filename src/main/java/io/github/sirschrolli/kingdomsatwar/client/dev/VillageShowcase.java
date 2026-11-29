@@ -294,6 +294,155 @@ final class VillageShowcase {
     }
 
     /**
+     * Das Vampirdorf (2.1, {@code vampirdorf}): ein Haufendorf und ein Angerdorf der Nacht auf ebenem Waldboden – von oben,
+     * schräg auf den Platz, am Tag und in der Nacht (dann sind die Bewohner unterwegs), dazu ein Haus von innen (die Särge)
+     * und der Friedhof.
+     */
+    static void vampires(Deque<Step> steps, int[] ground) {
+        steps.add(Step.hud(false));
+        steps.add(Step.once(minecraft -> minecraft.options.renderDistance().set(12)));
+        steps.add(Step.command("gamerule advance_time false"));
+        steps.add(Step.command("gamerule spawn_monsters false"));
+        steps.add(Step.command("weather clear"));
+        steps.add(Step.command("gamemode spectator"));
+        record Case(io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageLayout layout, long seed) {}
+        List<Case> cases = List.of(new Case(io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageLayout.HAUFENDORF, 31L),
+                new Case(io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageLayout.ANGERDORF, 33L));
+        int index = 0;
+        for (Case c : cases) {
+            String name = "vampirdorf_" + c.layout().id();
+            int x = 26000 + index * 320;
+            int z = 26000;
+            index++;
+            double[] cam = new double[6];
+            // ein Wohnhaus und ein Friedhof (Mitte der Vorderseite, Blickrichtung hinein) für die Nahaufnahmen
+            double[] house = new double[6];
+            double[] grave = new double[6];
+            double[] coffin = new double[6];
+            steps.add(Step.command("time set 6000"));
+            steps.add(Step.command(String.format(Locale.ROOT, "tp @s %d %d %d 0 90", x, ground[0] + 78, z)));
+            steps.add(Step.waitTicks(20));
+            steps.add(Step.waitForChunks(1200));
+            steps.add(Step.server(level -> {
+                BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+                for (int dx = -90; dx <= 90; dx++) {
+                    for (int dz = -90; dz <= 90; dz++) {
+                        pos.set(x + dx, ground[0] - 1, z + dz);
+                        int n = Math.floorMod(dx * 31 + dz * 17 + dx * dz, 7);
+                        level.setBlock(pos, (n == 0 ? Blocks.PODZOL : n == 1 ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK).defaultBlockState(), 2);
+                    }
+                }
+                List<KingdomVillagePiece> pieces = io.github.sirschrolli.kingdomsatwar.worldgen.village.KingdomVillageStructure.planFlat(
+                        VillageStyle.TIMBER, c.layout(), x, z, ground[0] - 1, c.seed(), true);
+                KingdomsAtWar.LOGGER.info("[Showcase] Vampirdorf {}: {} Teile, Name {}", name, pieces.size(),
+                        pieces.isEmpty() ? "-" : pieces.getFirst().villageName());
+                double gy = ground[0];
+                double r = pieces.isEmpty() ? 8.0 : pieces.getFirst().radius();
+                cam[0] = x + 0.5 - (r + 9.0);
+                cam[2] = z + 0.5 - (r + 11.0);
+                cam[1] = gy + 15.0;
+                cam[3] = x + 0.5;
+                cam[5] = z + 0.5;
+                cam[4] = gy;
+                for (KingdomVillagePiece piece : pieces) {
+                    build(level, piece);
+                    if (piece.building() != null && house[3] == 0 && (piece.building() == VillageBuilding.HOUSE
+                            || piece.building() == VillageBuilding.HOUSE_LARGE)) {
+                        aim(piece, piece.building().width / 2.0, 3.5, -7.5, piece.building().width / 2.0, 1.0, 2.0, house);
+                    }
+                    if (piece.building() == VillageBuilding.GRAVEYARD && grave[3] == 0) {
+                        aim(piece, 5.5, 6.0, -6.5, 5.5, 0.5, 7.0, grave);
+                    }
+                }
+                // ein Sarg in einem der Häuser: von einer freien Stelle daneben aus gesehen
+                for (KingdomVillagePiece piece : pieces) {
+                    if (piece.building() == null || coffin[3] != 0) {
+                        continue;
+                    }
+                    BoundingBox box = piece.getBoundingBox();
+                    for (BlockPos p : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+                        BlockState s = level.getBlockState(p);
+                        if (!(s.getBlock() instanceof io.github.sirschrolli.kingdomsatwar.vampire.CoffinBlock)
+                                || s.getValue(io.github.sirschrolli.kingdomsatwar.vampire.CoffinBlock.PART)
+                                        != net.minecraft.world.level.block.state.properties.BedPart.HEAD) {
+                            continue;
+                        }
+                        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                            BlockPos spot = p.relative(d, 2);
+                            if (level.getBlockState(spot).isAir() && level.getBlockState(spot.above()).isAir()
+                                    && level.getBlockState(p.relative(d)).getCollisionShape(level, p.relative(d)).isEmpty()) {
+                                coffin[0] = spot.getX() + 0.5;
+                                coffin[1] = spot.getY() + 0.3;
+                                coffin[2] = spot.getZ() + 0.5;
+                                coffin[3] = p.getX() + 0.5;
+                                coffin[4] = p.getY() - 1.0;
+                                coffin[5] = p.getZ() + 0.5;
+                                break;
+                            }
+                        }
+                        if (coffin[3] != 0) {
+                            break;
+                        }
+                    }
+                }
+            }));
+            steps.add(Step.waitTicks(60));
+            steps.add(Step.waitForChunks(1200));
+            steps.add(Step.waitTicks(40));
+            steps.add(Step.screenshot(name + "_oben"));
+            steps.add(view(cam));
+            steps.add(Step.waitTicks(20));
+            steps.add(Step.waitForChunks(600));
+            steps.add(Step.waitTicks(30));
+            steps.add(Step.screenshot(name + "_tag"));
+            // in der Nacht: die Bewohner stehen auf
+            steps.add(Step.command("time set 15000"));
+            steps.add(Step.waitTicks(200));
+            steps.add(Step.screenshot(name + "_nacht"));
+            steps.add(view(house));
+            steps.add(Step.waitTicks(30));
+            steps.add(Step.screenshot(name + "_haus"));
+            steps.add(view(grave));
+            steps.add(Step.waitTicks(30));
+            steps.add(Step.screenshot(name + "_friedhof"));
+            steps.add(view(coffin));
+            steps.add(Step.waitTicks(30));
+            steps.add(Step.screenshot(name + "_sarg_nacht"));
+            // am Tag: die Bewohner schlafen in den Särgen (der Deckel ist zu)
+            steps.add(Step.command("time set 6000"));
+            steps.add(Step.waitTicks(400));
+            steps.add(Step.screenshot(name + "_sarg_tag"));
+            steps.add(view(grave));
+            steps.add(Step.waitTicks(30));
+            steps.add(Step.screenshot(name + "_friedhof_tag"));
+        }
+    }
+
+    /** Ein Blick aus (x, y, z) auf (tx, ty, tz), alles im Rahmen des Gebäudes; in {@code out} als Weltkoordinaten. */
+    private static void aim(KingdomVillagePiece piece, double x, double y, double z, double tx, double ty, double tz, double[] out) {
+        BlockPos from = world(piece, (int) Math.floor(x), (int) Math.floor(y), (int) Math.floor(z));
+        BlockPos to = world(piece, (int) Math.floor(tx), (int) Math.floor(ty), (int) Math.floor(tz));
+        out[0] = from.getX() + 0.5;
+        out[1] = from.getY();
+        out[2] = from.getZ() + 0.5;
+        out[3] = to.getX() + 0.5;
+        out[4] = to.getY();
+        out[5] = to.getZ() + 0.5;
+    }
+
+    /** Teleportiert den Spieler nach (cam[0..2]) mit Blick auf (cam[3..5]). */
+    private static Step view(double[] cam) {
+        return Step.once(minecraft -> {
+            double lx = cam[3] - cam[0];
+            double ly = cam[4] - (cam[1] + 1.62);
+            double lz = cam[5] - cam[2];
+            float yaw = (float) (-Math.atan2(lx, lz) * 180.0 / Math.PI);
+            float pitch = (float) (-Math.atan2(ly, Math.sqrt(lx * lx + lz * lz)) * 180.0 / Math.PI);
+            minecraft.player.connection.sendCommand(String.format(Locale.ROOT, "tp @s %.2f %.2f %.2f %.1f %.1f", cam[0], cam[1], cam[2], yaw, pitch));
+        });
+    }
+
+    /**
      * Baut auf ebenem Land je ein Dorf der Umbrer in jedem Grundriss (Stern, Gasse, Dreiweg, Ring), jedes mit einem
      * anderen Mittelstück, und fotografiert es von oben und den Platz von schräg oben.
      */

@@ -42,7 +42,7 @@ public final class Arch {
         this.style = p.style;
         this.random = b.random;
         this.roof = this.random.nextFloat() < 0.3f ? p.roofAlt : p.roof;
-        this.shutter = this.style == VillageStyle.TIMBER && this.random.nextFloat() < 0.35f
+        this.shutter = this.style == VillageStyle.TIMBER && !p.night && this.random.nextFloat() < 0.35f
                 ? (p.shutter == ModBlocks.GREEN_SHUTTERS.get() ? ModBlocks.RED_SHUTTERS.get() : ModBlocks.GREEN_SHUTTERS.get())
                 : p.shutter;
         this.whitewashed = this.style == VillageStyle.CLAY && this.random.nextFloat() < 0.45f;
@@ -60,11 +60,30 @@ public final class Arch {
     /** Putz bzw. Füllung der Wände (Lehmbau: Lehm- oder Kalkputz, Pfahlbau: Bretter). */
     public BlockState fill() {
         return switch (this.style) {
-            case TIMBER -> ModBlocks.TIMBER_FRAME.get().defaultBlockState();
+            case TIMBER -> this.frame();
             case NORDIC -> this.p.planks();
             case CLAY -> (this.whitewashed ? ModBlocks.WHITE_PLASTER : ModBlocks.CLAY_PLASTER).base().get().defaultBlockState();
             case STILT -> this.p.planks();
         };
+    }
+
+    /** Ein Gefach des Fachwerks: Kalkputz zwischen braunen Balken, im Vampirdorf Aschgrau zwischen fast schwarzen. */
+    private BlockState frame() {
+        return (this.p.night ? ModBlocks.DARK_TIMBER_FRAME : ModBlocks.TIMBER_FRAME).get().defaultBlockState();
+    }
+
+    private BlockState frameDiagonal() {
+        return (this.p.night ? ModBlocks.DARK_TIMBER_FRAME_DIAGONAL : ModBlocks.TIMBER_FRAME_DIAGONAL).get().defaultBlockState();
+    }
+
+    private BlockState frameCross() {
+        return (this.p.night ? ModBlocks.DARK_TIMBER_FRAME_CROSS : ModBlocks.TIMBER_FRAME_CROSS).get().defaultBlockState();
+    }
+
+    /** Ein Balken des Fachwerks (Eckpfosten, Schwelle, Rähm): gehobelt, im Vampirdorf aus dunkler Eiche. */
+    private BlockState timberBeam(Direction.Axis axis) {
+        return this.p.night ? this.p.beam(axis)
+                : ModBlocks.TIMBER_BEAM.get().defaultBlockState().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, axis);
     }
 
     public BuildingSet plaster() {
@@ -218,20 +237,19 @@ public final class Arch {
         switch (this.style) {
             case TIMBER -> {
                 if (corner) {
-                    return ModBlocks.TIMBER_BEAM.get().defaultBlockState().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS,
-                            Direction.Axis.Y);
+                    return this.timberBeam(Direction.Axis.Y);
                 }
                 if (y == y0 && !this.upper) {
                     return this.stone(x, y, z);
                 }
                 if (y == y1 || y == y0) {
-                    return ModBlocks.TIMBER_BEAM.get().defaultBlockState().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, axis);
+                    return this.timberBeam(axis);
                 }
                 // Streben neben den Ecken in der obersten Gefachreihe
                 if (y == y1 - 1 && y1 - y0 >= 3 && (fromStart == 1 || fromEnd == 1)) {
-                    return ModBlocks.TIMBER_FRAME_DIAGONAL.get().defaultBlockState();
+                    return this.frameDiagonal();
                 }
-                return ModBlocks.TIMBER_FRAME.get().defaultBlockState();
+                return this.frame();
             }
             case NORDIC -> {
                 if (y == y0 && !this.upper) {
@@ -300,7 +318,7 @@ public final class Arch {
             this.b.entrance = new BlockPos(x, 1, z - 1);
         }
         switch (this.style) {
-            case TIMBER -> this.b.set(x, 3, z, ModBlocks.TIMBER_FRAME_CROSS.get());
+            case TIMBER -> this.b.set(x, 3, z, this.frameCross());
             case CLAY -> {
                 // Sturz aus Sandstein und ein buntes Sonnensegel über der Tür
                 this.b.set(x, 3, z, Blocks.CUT_SANDSTONE.defaultBlockState());
@@ -388,7 +406,9 @@ public final class Arch {
 
     /** Ein Topf mit einer Blume, die zum Land passt. */
     public BlockState flower(int x, int y, int z) {
-        Block[] choices = switch (this.style) {
+        // im Vampirdorf: was in der Nacht gedeiht (Wither-Rosen, Karmesinpilze, verdorrte Büsche)
+        Block[] choices = this.p.night ? new Block[] {Blocks.POTTED_WITHER_ROSE, Blocks.POTTED_CRIMSON_FUNGUS, Blocks.POTTED_DEAD_BUSH,
+                Blocks.POTTED_CRIMSON_ROOTS, Blocks.POTTED_RED_MUSHROOM} : switch (this.style) {
             case TIMBER -> new Block[] {Blocks.POTTED_RED_TULIP, Blocks.POTTED_POPPY, ModBlocks.POTTED_LAVENDER.get(), ModBlocks.POTTED_GARDEN_ROSE.get(),
                     Blocks.POTTED_OXEYE_DAISY, Blocks.POTTED_CORNFLOWER};
             case NORDIC -> new Block[] {Blocks.POTTED_SPRUCE_SAPLING, Blocks.POTTED_FERN, Blocks.POTTED_LILY_OF_THE_VALLEY, Blocks.POTTED_BLUE_ORCHID,
@@ -469,7 +489,7 @@ public final class Arch {
     /** Füllung der Giebel: Fachwerk, Bretter, Putz. */
     private BlockState gableFill(boolean edge, int h, int y) {
         return switch (this.style) {
-            case TIMBER -> h == y + 1 ? ModBlocks.TIMBER_FRAME.get().defaultBlockState() : ModBlocks.TIMBER_FRAME.get().defaultBlockState();
+            case TIMBER -> this.frame();
             case NORDIC -> this.p.planks();
             case CLAY -> this.fill();
             case STILT -> edge ? this.p.post(Direction.Axis.Y) : this.p.planks();
@@ -569,7 +589,7 @@ public final class Arch {
 
     /** Teppichfarbe des Hauses. */
     public Block carpet() {
-        Block[] carpets = switch (this.style) {
+        Block[] carpets = this.p.night ? new Block[] {Blocks.CARPET.red(), Blocks.CARPET.black(), Blocks.CARPET.purple()} : switch (this.style) {
             case TIMBER -> new Block[] {Blocks.CARPET.red(), Blocks.CARPET.green(), Blocks.CARPET.brown()};
             case NORDIC -> new Block[] {Blocks.CARPET.gray(), Blocks.CARPET.lightGray(), Blocks.CARPET.red()};
             case CLAY -> new Block[] {Blocks.CARPET.orange(), Blocks.CARPET.cyan(), Blocks.CARPET.yellow()};
@@ -580,6 +600,10 @@ public final class Arch {
 
     /** Bettfarbe (die einfachen Häuser schlafen auf Stroh). */
     public Block bed(boolean straw) {
+        if (this.p.night) {
+            // im Vampirdorf schläft jeder im Sarg
+            return ModBlocks.COFFIN.get();
+        }
         if (straw) {
             return Blocks.STRAW_BED;
         }

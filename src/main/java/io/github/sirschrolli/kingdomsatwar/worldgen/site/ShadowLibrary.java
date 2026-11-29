@@ -188,7 +188,8 @@ final class ShadowLibrary {
             for (int z = 1; z <= 3; z++) {
                 this.b.set(-5, GALLERY + 1, z, this.shadow.fence().defaultBlockState());
             }
-            Kit.lootBarrel(this.b, -5, 0, 4, Kit.loot("shadow_library_desk"));
+            // das Fass in der Ecke daneben (vor der untersten Stufe bleibt der Weg frei: sonst käme man nur mit einem Sprung hinauf)
+            Kit.lootBarrel(this.b, -5, 0, 5, Kit.loot("shadow_library_desk"));
         }
 
         /** Hohe Fenster aus blauem Glas auf vier Seiten, unten und auf der Galerie. */

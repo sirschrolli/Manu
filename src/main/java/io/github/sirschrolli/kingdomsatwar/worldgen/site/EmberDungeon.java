@@ -311,8 +311,8 @@ final class EmberDungeon {
             this.b.bed(-5, 5, -9, Blocks.BED.pick(net.minecraft.world.item.DyeColor.BLACK), Direction.SOUTH);
             this.b.bed(-3, 5, -9, Blocks.BED.pick(net.minecraft.world.item.DyeColor.RED), Direction.SOUTH);
             Kit.barrel(this.b, 5, 5, -9, Direction.UP);
+            // die Leiter reicht bis in die Öffnung im Boden oben (dort steigt man aus)
             this.b.ladder(-6, 0, 4, -6, Direction.EAST);
-            this.b.set(-6, 4, -6, Kit.s(Blocks.AIR));
             this.b.hangingLantern(0, 3, -6, Blocks.SOUL_LANTERN);
             this.b.hangingLantern(4, 7, -5, Blocks.SOUL_LANTERN);
         }
@@ -387,6 +387,12 @@ final class EmberDungeon {
                     this.b.set(side * 4, DEEP + 1, za, Kit.s(Blocks.CARPET.pick(net.minecraft.world.item.DyeColor.BROWN)));
                     if (i == 2) {
                         Kit.lootBarrel(this.b, side * 6, DEEP + 1, zb, Kit.loot("ember_dungeon_cell"));
+                        // die Zelle mit dem Fass hat eine eiserne Tür; der Hebel davor im Gang öffnet sie
+                        Direction out = side > 0 ? Direction.WEST : Direction.EAST;
+                        this.b.door(side * 2, DEEP + 1, za + 1, Blocks.IRON_DOOR, out);
+                        this.b.set(side, DEEP + 1, za + 1, Blocks.LEVER.defaultBlockState()
+                                .setValue(net.minecraft.world.level.block.LeverBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR)
+                                .setValue(net.minecraft.world.level.block.LeverBlock.FACING, out));
                     }
                     Kit.cobwebs(this.b, Math.min(side * 6, side * 4), -3, za, Math.max(side * 6, side * 4), -3, zb, 0.25f);
                 }

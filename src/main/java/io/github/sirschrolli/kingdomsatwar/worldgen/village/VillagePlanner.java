@@ -41,6 +41,8 @@ final class VillagePlanner {
     private final int variant;
     private final String name;
     private final boolean stilt;
+    /** Ein Vampirdorf (seit 2.1): dunkle Spielart, Bewohner der Nacht, Friedhöfe statt Felder. */
+    private final boolean night;
     private final List<KingdomVillagePiece> pieces = new ArrayList<>();
     private final List<BoundingBox> taken = new ArrayList<>();
     private final List<BoundingBox> roadAreas = new ArrayList<>();
@@ -93,14 +95,16 @@ final class VillagePlanner {
         }
     }
 
-    private VillagePlanner(VillageStyle style, VillageGround terrain, long seed, @Nullable VillageLayout forced) {
+    private VillagePlanner(VillageStyle style, VillageGround terrain, long seed, @Nullable VillageLayout forced, boolean night) {
         this.style = style;
         this.terrain = terrain;
         this.forced = forced;
         this.seed = seed;
         this.random = RandomSource.create(seed);
-        this.variant = this.random.nextInt(3);
-        this.name = TownNames.town(this.random);
+        int variant = this.random.nextInt(3);
+        this.night = night;
+        this.variant = night ? VillageStyle.NIGHT + variant : variant;
+        this.name = night ? io.github.sirschrolli.kingdomsatwar.vampire.VampireNames.village(this.random) : TownNames.town(this.random);
         this.stilt = style == VillageStyle.STILT;
     }
 
@@ -110,7 +114,13 @@ final class VillagePlanner {
 
     /** Plant ein Dorf; {@code layout}: vorgegebener Grundriss (sonst nach Zufall und Bauweise). Leer, wenn der Ort nicht taugt. */
     static List<KingdomVillagePiece> plan(VillageStyle style, int cx, int cz, long seed, VillageGround terrain, @Nullable VillageLayout layout) {
-        VillagePlanner planner = new VillagePlanner(style, terrain, seed, layout);
+        return plan(style, cx, cz, seed, terrain, layout, false);
+    }
+
+    /** Wie {@link #plan(VillageStyle, int, int, long, VillageGround, VillageLayout)}; {@code night}: ein Vampirdorf (seit 2.1). */
+    static List<KingdomVillagePiece> plan(VillageStyle style, int cx, int cz, long seed, VillageGround terrain, @Nullable VillageLayout layout,
+            boolean night) {
+        VillagePlanner planner = new VillagePlanner(style, terrain, seed, layout, night);
         return planner.run(cx, cz) ? planner.pieces : List.of();
     }
 
@@ -472,7 +482,9 @@ final class VillagePlanner {
                 break;
             }
             waterRun = water ? waterRun + 1 : 0;
-            int y = Math.max(previous - 1, Math.min(previous + 1, target));
+            // der erste Block nach dem Anschluss liegt auf dessen Höhe: eine Stufe gleich am Anschluss (tiefer als der Weg,
+            // von dem er abzweigt) hätte keine Treppe – die läge auf dem anderen Weg
+            int y = t == skip && skip > 0 ? previous : Math.max(previous - 1, Math.min(previous + 1, target));
             heights[t] = y;
             boolean bridge = this.stilt || water || y > ground + 2;
             flags[t] = bridge ? KingdomVillagePiece.BRIDGE : 0;
@@ -480,6 +492,10 @@ final class VillagePlanner {
         }
         // nicht mitten auf einer Brücke enden
         while (end > skip && (flags[end] & KingdomVillagePiece.BRIDGE) != 0 && !this.stilt) {
+            end--;
+        }
+        // und nicht mit Stufen hinauf (dort endet der Weg am Hang: oben stieße man an den Fels)
+        while (end > skip && !this.stilt && heights[end] > heights[end - 1]) {
             end--;
         }
         if (end < skip + 8) {
@@ -529,11 +545,14 @@ final class VillagePlanner {
     private void planBuildings() {
         List<VillageBuilding> wanted = new ArrayList<>();
         // was ein Dorf ausmacht – Gasthaus, Schmiede, Söldnerhaus, Bäckerei, ein erstes Wohnhaus und meist eine Kapelle
+        // (im Vampirdorf: die Blutschenke, die Schmiede, ein Wohnhaus und immer die Gruftkapelle – keine Söldner, kein Brot)
         wanted.add(VillageBuilding.TAVERN);
         wanted.add(VillageBuilding.SMITHY);
         // im Söldnerhaus warten Ritter und andere Kämpfer darauf, angeheuert zu werden
-        wanted.add(VillageBuilding.MERCENARY_HALL);
-        wanted.add(VillageBuilding.BAKERY);
+        if (!this.night) {
+            wanted.add(VillageBuilding.MERCENARY_HALL);
+            wanted.add(VillageBuilding.BAKERY);
+        }
         wanted.add(VillageBuilding.HOUSE);
         // im Angerdorf gehört die Kapelle an den Anger, im Rundling fehlt sie öfter (die Dorflinde ist der Mittelpunkt)
         float chapel = switch (this.layout) {
@@ -541,12 +560,16 @@ final class VillagePlanner {
             case RUNDLING -> 0.6f;
             default -> 0.8f;
         };
-        if (this.random.nextFloat() < chapel) {
+        if (this.random.nextFloat() < chapel || this.night) {
             wanted.add(VillageBuilding.CHAPEL);
         }
         // dazu einige Handwerker (vor den übrigen Wohnhäusern: sie sind es, mit denen man handelt)
         List<VillageBuilding> crafts = new ArrayList<>(List.of(VillageBuilding.SCRIPTORIUM, VillageBuilding.MAP_HOUSE, VillageBuilding.HERB_HOUSE,
                 VillageBuilding.BUTCHERY, VillageBuilding.TANNERY, VillageBuilding.MASONRY, VillageBuilding.BOWYER));
+        if (this.night) {
+            // Bogner gibt es unter Vampiren nicht
+            crafts.remove(VillageBuilding.BOWYER);
+        }
         Collections.shuffle(crafts, new java.util.Random(this.seed ^ 0x51AFL));
         // Straßendörfer und Rundlinge sind Bauerndörfer mit weniger Handwerk
         int craftCount = switch (this.layout) {
@@ -559,22 +582,30 @@ final class VillagePlanner {
                 VillageBuilding.HOUSE_SMALL));
         // Dorfrand
         List<VillageBuilding> outskirts = new ArrayList<>();
-        // Weide, Mühle und Scheune brauchen einen Platz am Weg, die Felder kommen zuletzt (sie passen auch hinter die Häuser)
-        if (this.layout == VillageLayout.RUNDLING || this.random.nextFloat() < 0.7f) {
-            outskirts.add(VillageBuilding.SHEEPFOLD);
-        }
-        outskirts.add(VillageBuilding.WINDMILL);
-        outskirts.add(VillageBuilding.BARN);
-        int fields = this.layout == VillageLayout.RUNDLING ? 3 + this.random.nextInt(3) : 2 + this.random.nextInt(3);
-        for (int i = 0; i < fields; i++) {
-            outskirts.add(VillageBuilding.FIELD);
-        }
-        // eine Fischerhütte, wo ein Weg am Wasser endet oder das Ufer hinter einem Bauplatz liegt (im Moor überall)
-        outskirts.addFirst(VillageBuilding.FISHING_HUT);
-        if (this.stilt) {
-            // im Moor keine Mühle und weniger Felder
-            outskirts.remove(VillageBuilding.WINDMILL);
-            outskirts.remove(VillageBuilding.FIELD);
+        if (this.night) {
+            // im Vampirdorf: Friedhöfe statt Weide, Mühle, Scheune und Felder
+            int graves = 1 + this.random.nextInt(2);
+            for (int i = 0; i < graves; i++) {
+                outskirts.add(VillageBuilding.GRAVEYARD);
+            }
+        } else {
+            // Weide, Mühle und Scheune brauchen einen Platz am Weg, die Felder kommen zuletzt (sie passen auch hinter die Häuser)
+            if (this.layout == VillageLayout.RUNDLING || this.random.nextFloat() < 0.7f) {
+                outskirts.add(VillageBuilding.SHEEPFOLD);
+            }
+            outskirts.add(VillageBuilding.WINDMILL);
+            outskirts.add(VillageBuilding.BARN);
+            int fields = this.layout == VillageLayout.RUNDLING ? 3 + this.random.nextInt(3) : 2 + this.random.nextInt(3);
+            for (int i = 0; i < fields; i++) {
+                outskirts.add(VillageBuilding.FIELD);
+            }
+            // eine Fischerhütte, wo ein Weg am Wasser endet oder das Ufer hinter einem Bauplatz liegt (im Moor überall)
+            outskirts.addFirst(VillageBuilding.FISHING_HUT);
+            if (this.stilt) {
+                // im Moor keine Mühle und weniger Felder
+                outskirts.remove(VillageBuilding.WINDMILL);
+                outskirts.remove(VillageBuilding.FIELD);
+            }
         }
         // Wachtürme an bis zu zwei Wegenden
         int towers = 0;
@@ -613,8 +644,9 @@ final class VillagePlanner {
             }
             // Felder brauchen keinen Weg vor dem Tor: sie liegen am liebsten hinter den Häusern am Dorfrand (die Weide nicht –
             // der Schäfer wohnt dort und muss abends heimfinden, auch wenn das Gelände hinter den Häusern steil abfällt)
-            boolean behind = kind == VillageBuilding.FIELD && this.placeBehindLots(kind);
-            if (!behind && !this.placeAlongRoads(kind, true) && !this.placeAtRoadEnds(kind) && kind != VillageBuilding.FIELD) {
+            boolean field = kind == VillageBuilding.FIELD || kind == VillageBuilding.GRAVEYARD;
+            boolean behind = field && this.placeBehindLots(kind);
+            if (!behind && !this.placeAlongRoads(kind, true) && !this.placeAtRoadEnds(kind) && !field) {
                 // zur Not auch weiter drinnen (eine Weide oder Scheune zwischen den Häusern)
                 this.placeAlongRoads(kind, false);
             }
@@ -838,7 +870,7 @@ final class VillagePlanner {
                 return this.why(kind, "hill");
             }
         } else {
-            int spread = kind == VillageBuilding.FIELD ? 4 : 5;
+            int spread = kind == VillageBuilding.FIELD || kind == VillageBuilding.GRAVEYARD ? 4 : 5;
             if (max - min > spread) {
                 return this.why(kind, "steep " + (max - min));
             }

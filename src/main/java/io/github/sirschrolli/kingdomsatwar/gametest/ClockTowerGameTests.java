@@ -476,6 +476,31 @@ final class ClockTowerGameTests {
                 helper.assertFalse(free(level, chestPos.below()), "Die Truhe schwebt: " + chestPos.subtract(c));
                 helper.assertTrue(free(level, chestPos.above()), "Die Truhe lässt sich nicht öffnen: " + chestPos.subtract(c));
             }
+            // zu Fuß vom Zifferblatt über die Brücke und die Treppe zu beiden Truhen (seit 2.0.1)
+            List<String> walk = new ArrayList<>();
+            for (WalkAudit.Finding f : WalkAudit.check(level, ClockTowerPiece.makeBox(c), p -> p.subtract(c).toShortString(), List.of(c))) {
+                walk.add(f.text());
+            }
+            KingdomsAtWar.LOGGER.info("[Bauprüfung] Uhrturm: {}", walk);
+            if (!walk.isEmpty()) {
+                // zur Fehlersuche: je Säule im Turm die Höhe der Stufe und wo man gestanden hat
+                java.util.Set<BlockPos> been = WalkAudit.reached(level, ClockTowerPiece.makeBox(c), List.of(c));
+                BlockPos tw = ClockTowerPiece.tower(c);
+                for (int k = 0; k <= ClockTowerPiece.BELL_ROOM + 1; k++) {
+                    StringBuilder row = new StringBuilder();
+                    for (int dz = -5; dz <= 5; dz++) {
+                        for (int dx = -5; dx <= 5; dx++) {
+                            BlockPos p = tw.offset(dx, k, dz);
+                            BlockState st = level.getBlockState(p);
+                            char ch = been.contains(p) ? (st.is(stairs) ? 'S' : 'o') : st.is(stairs) ? 's' : st.isAir() ? '.' : '#';
+                            row.append(ch);
+                        }
+                        row.append(' ');
+                    }
+                    KingdomsAtWar.LOGGER.info("[Uhrturm] +{} {}", k < 10 ? "0" + k : "" + k, row);
+                }
+            }
+            helper.assertTrue(walk.stream().noneMatch(t -> t.contains("erreichbar")), "Im Uhrturm kommt man nicht zu Fuß hin: " + walk);
             // die schwebenden Zahnräder (fern von Zifferblatt und Turm)
             int gears = 0;
             BoundingBox box = ClockTowerPiece.makeBox(c);

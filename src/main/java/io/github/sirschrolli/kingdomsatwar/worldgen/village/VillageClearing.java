@@ -34,8 +34,8 @@ public final class VillageClearing {
     public static boolean isNearVillage(WorldGenLevel level, BlockPos pos, int margin) {
         var registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
         LongSet seen = new LongOpenHashSet();
-        for (VillageStyle style : VillageStyle.values()) {
-            Structure village = registry.getValue(ModStructures.village(style));
+        for (var villageKey : ModStructures.villageKeys()) {
+            Structure village = registry.getValue(villageKey);
             if (village == null) {
                 continue;
             }

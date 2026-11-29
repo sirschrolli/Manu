@@ -265,16 +265,30 @@ final class ThornCastle {
             }
         }
 
-        /** Treppen an der Ost- und Westwand von Geschoss zu Geschoss (zwei breit, mit Kopffreiheit). */
-        private void stairs(int x0, int floor, Direction up, int zStart) {
-            for (int k = 0; k <= 4; k++) {
-                int z = zStart + up.getStepZ() * k;
+        /**
+         * Treppen an der Ost- und Westwand von Geschoss zu Geschoss (zwei breit, nach Norden hinauf): eine Stufe je Block
+         * Höhe, die letzte liegt bündig im Boden oben. Darüber drei Blöcke Luft – so bleibt der Boden oben über den letzten
+         * Stufen offen (Kopffreiheit auch beim Schritt auf die nächste Stufe); um das Loch ein Geländer.
+         */
+        private void stairs(int x0, int floor, int next, int zStart) {
+            int rise = next - floor;
+            for (int k = 0; k < rise; k++) {
+                int z = zStart - k;
                 for (int dx = 0; dx <= 1; dx++) {
-                    this.b.set(x0 + dx, floor + 1 + k, z, VillageBuilder.stairs(this.dark.stairs(), up, Half.BOTTOM));
-                    for (int y = floor + 2 + k; y <= floor + 3 + k; y++) {
+                    this.b.set(x0 + dx, floor + 1 + k, z, VillageBuilder.stairs(this.dark.stairs(), Direction.NORTH, Half.BOTTOM));
+                    for (int y = floor + 2 + k; y <= floor + 4 + k; y++) {
                         this.b.set(x0 + dx, y, z, Kit.s(Blocks.AIR));
                     }
                 }
+            }
+            // das Geländer oben: an der Innenseite des Lochs und vorn (die Ankunft hinten bleibt frei)
+            int inner = x0 < 0 ? x0 + 2 : x0 - 1;
+            int front = zStart - (rise - 4);
+            for (int z = front - 2; z <= front; z++) {
+                this.b.set(inner, next + 1, z, this.dark.fence().defaultBlockState());
+            }
+            for (int x = x0; x <= x0 + 1; x++) {
+                this.b.set(x, next + 1, front + 1, this.dark.fence().defaultBlockState());
             }
         }
 
@@ -301,7 +315,7 @@ final class ThornCastle {
                 this.b.set(x, 2, PZ0 + 1, Blocks.WALL_BANNER.pick(DyeColor.PURPLE).defaultBlockState().setValue(WallBannerBlock.FACING, Direction.SOUTH));
             }
             Kit.lootBarrel(this.b, 6, 0, -11, Kit.loot("thorn_castle_cellar"));
-            this.stairs(PX - 2, FLOORS[0], Direction.NORTH, -5);
+            this.stairs(PX - 2, FLOORS[0], FLOORS[1], -5);
         }
 
         /** Die Kammern im ersten Stock: zwei Betten, Bücher, die Truhe; die Treppe weiter nach oben an der Westwand. */
@@ -309,7 +323,6 @@ final class ThornCastle {
             int y = FLOORS[1] + 1;
             this.b.bed(6, y, -5, Blocks.BED.pick(DyeColor.PURPLE), Direction.SOUTH);
             this.b.bed(7, y, -5, Blocks.BED.pick(DyeColor.MAGENTA), Direction.SOUTH);
-            this.railing(PX - 2, y);
             Kit.chest(this.b, CHEST.getX(), CHEST.getY(), CHEST.getZ(), Direction.EAST, Kit.loot("thorn_castle"));
             for (int x = 1; x <= 4; x++) {
                 for (int yy = y; yy <= y + 2; yy++) {
@@ -320,19 +333,7 @@ final class ThornCastle {
             this.b.set(-1, y, -5, Blocks.DYED_CANDLE.pick(DyeColor.PURPLE).defaultBlockState().setValue(CandleBlock.CANDLES, 3).setValue(CandleBlock.LIT, true));
             this.b.hangingLantern(-3, y + 2, -6, Blocks.SOUL_LANTERN);
             this.b.hangingLantern(3, y + 2, -6, Blocks.SOUL_LANTERN);
-            this.stairs(-PX + 1, FLOORS[1], Direction.NORTH, -5);
-            this.railing(-PX + 1, FLOORS[2] + 1);
-        }
-
-        /** Ein Geländer um das Treppenloch (x0 … x0 + 1, z -8 … -9) auf Höhe y: an der Innenseite und vorn. */
-        private void railing(int x0, int y) {
-            int inner = x0 < 0 ? x0 + 2 : x0 - 1;
-            for (int z = -9; z <= -8; z++) {
-                this.b.set(inner, y, z, this.dark.fence().defaultBlockState());
-            }
-            for (int x = x0; x <= x0 + 1; x++) {
-                this.b.set(x, y, -7, this.dark.fence().defaultBlockState());
-            }
+            this.stairs(-PX + 1, FLOORS[1], FLOORS[2], -5);
         }
 
         /** Der Thronsaal: ein Teppich zum Thron aus Dornen, Banner, Kerzenständer, die Schatztruhe der Königin. */

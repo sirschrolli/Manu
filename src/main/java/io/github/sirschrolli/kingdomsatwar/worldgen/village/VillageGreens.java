@@ -275,7 +275,9 @@ final class VillageGreens {
 
     /** Blumen und Gras auf dem Rasen (nur wo Rasen liegt und darüber frei ist). */
     private static void flowers(VillageBuilder b, VillagePalette p, Green g, int hw, int hl) {
-        Block[] kinds = switch (p.style) {
+        // im Vampirdorf (2.1): Farn, Maiglöckchen, Mohn wie Blutstropfen und Augenblüten, die sich nachts öffnen
+        Block[] kinds = p.night ? new Block[] {Blocks.SHORT_GRASS, Blocks.FERN, Blocks.LILY_OF_THE_VALLEY, Blocks.CLOSED_EYEBLOSSOM, Blocks.POPPY,
+                Blocks.SHORT_GRASS} : switch (p.style) {
             case NORDIC -> new Block[] {Blocks.FERN, Blocks.SHORT_GRASS, Blocks.LILY_OF_THE_VALLEY, Blocks.SHORT_GRASS};
             case CLAY -> new Block[] {Blocks.DEAD_BUSH, Blocks.SHORT_GRASS, Blocks.ORANGE_TULIP};
             default -> new Block[] {Blocks.SHORT_GRASS, Blocks.DANDELION, Blocks.POPPY, Blocks.OXEYE_DAISY, Blocks.CORNFLOWER, Blocks.AZURE_BLUET,

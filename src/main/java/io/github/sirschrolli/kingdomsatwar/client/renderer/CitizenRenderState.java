@@ -7,6 +7,8 @@ import org.jspecify.annotations.Nullable;
 /** Was das Modell eines Bürgers oder Dorfbewohners für ein Bild braucht. */
 public class CitizenRenderState extends HumanoidRenderState {
     public @Nullable Identifier texture;
+    /** Ein Vampir aus dem Vampirdorf (seit 2.1): seine Augen glühen rot ({@code null}: keine leuchtenden Augen). */
+    public @Nullable Identifier glow;
     /** Getragene Zusatzteile (Bitmaske, siehe {@link io.github.sirschrolli.kingdomsatwar.client.model.CitizenModel}). */
     public int parts;
     public boolean feminine;

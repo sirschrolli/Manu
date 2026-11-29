@@ -16,9 +16,12 @@ import org.jspecify.annotations.Nullable;
 final class VillageResidents {
     private VillageResidents() {}
 
-    /** Ein Dorfbewohner mit Beruf, Gesicht, Namen, Bett, Arbeitsplatz und Dorf. */
+    /**
+     * Ein Dorfbewohner mit Beruf, Gesicht, Namen, Bett, Arbeitsplatz und Dorf; {@code vampire}: ein Bewohner eines
+     * Vampirdorfs (seit 2.1: schläft am Tag im Sarg, handelt nur mit Vampiren).
+     */
     static void villager(WorldGenLevel level, BlockPos pos, VillageProfession profession, @Nullable BlockPos bed, @Nullable BlockPos work,
-            @Nullable BlockPos door, @Nullable BoundingBox house, BlockPos center, String villageName,
+            @Nullable BlockPos door, @Nullable BoundingBox house, BlockPos center, String villageName, boolean vampire,
             RandomSource random) {
         VillagerEntity villager = ModEntities.VILLAGER.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
         if (villager == null) {
@@ -26,7 +29,10 @@ final class VillageResidents {
         }
         int variant = random.nextInt(profession.variants());
         boolean feminine = variant == profession.variants() - 1;
-        villager.setup(profession, variant, TownNames.citizen(random, feminine), center, villageName, bed, work, random.nextLong());
+        String name = vampire ? io.github.sirschrolli.kingdomsatwar.vampire.VampireNames.resident(random, feminine)
+                : TownNames.citizen(random, feminine);
+        villager.setup(profession, variant, name, center, villageName, bed, work, random.nextLong());
+        villager.setVampire(vampire);
         villager.setHouse(door, house);
         villager.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, random.nextFloat() * 360.0f, 0.0f);
         villager.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.STRUCTURE, null);

@@ -153,6 +153,14 @@ final class ForgottenVault {
                                 : Blocks.IRON_BARS.defaultBlockState());
                     }
                 }
+                if (c != 1) {
+                    // eine eiserne Zellentür; der Hebel davor in der Halle öffnet sie (die mittlere Zelle steht offen)
+                    Direction out = side > 0 ? Direction.WEST : Direction.EAST;
+                    this.b.door(wx, 1, z0 + 1, Blocks.IRON_DOOR, out);
+                    this.b.set(wx - side, 1, z0 + 1, Blocks.LEVER.defaultBlockState()
+                            .setValue(net.minecraft.world.level.block.LeverBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR)
+                            .setValue(net.minecraft.world.level.block.LeverBlock.FACING, out));
+                }
                 int inner = side > 0 ? x1 : x0;
                 // was in der Zelle liegt
                 if (c != 1) {

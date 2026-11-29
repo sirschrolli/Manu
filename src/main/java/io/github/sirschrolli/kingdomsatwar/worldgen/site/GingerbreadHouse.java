@@ -197,6 +197,10 @@ final class GingerbreadHouse {
                     this.b.set(x, 3, z, Kit.s(Blocks.IRON_BARS));
                 }
             }
+            // vorn eine eiserne Käfigtür; davor auf dem Boden der Hebel, der sie öffnet
+            this.b.door(2, 0, 3, Blocks.IRON_DOOR, Direction.NORTH);
+            this.b.set(2, 0, 4, Blocks.LEVER.defaultBlockState().setValue(net.minecraft.world.level.block.LeverBlock.FACE,
+                    net.minecraft.world.level.block.state.properties.AttachFace.FLOOR).setValue(net.minecraft.world.level.block.LeverBlock.FACING, Direction.SOUTH));
             Kit.chest(this.b, CHEST.getX(), CHEST.getY(), CHEST.getZ(), Direction.SOUTH, Kit.loot("gingerbread_house"));
             this.b.set(2, 1, 2, Kit.s(Blocks.COBWEB));
             this.b.hangingLantern(-1, 3, 2, Blocks.LANTERN);

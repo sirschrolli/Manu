@@ -74,6 +74,12 @@ final class VampireGameTests {
             ModGameTests.TEST_FUNCTIONS.register("vampire_night", () -> VampireGameTests::night);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COFFIN_NIGHT =
             ModGameTests.TEST_FUNCTIONS.register("vampire_coffin_night", () -> VampireGameTests::coffinNight);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TRADE =
+            ModGameTests.TEST_FUNCTIONS.register("vampire_trade", () -> VampireGameTests::trade);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHUNNED =
+            ModGameTests.TEST_FUNCTIONS.register("vampire_shunned", () -> VampireGameTests::shunned);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VILLAGE =
+            ModGameTests.TEST_FUNCTIONS.register("vampire_village_plan", () -> VampireGameTests::villagePlan);
 
     private VampireGameTests() {}
 
@@ -83,7 +89,7 @@ final class VampireGameTests {
         Holder<TestEnvironmentDefinition<?>> plain = event.registerEnvironment(KingdomsAtWar.id("vampire"));
         Holder<TestEnvironmentDefinition<?>> day = event.registerEnvironment(KingdomsAtWar.id("vampire_day"));
         Holder<TestEnvironmentDefinition<?>> night = event.registerEnvironment(KingdomsAtWar.id("vampire_night"));
-        for (var test : List.of(RULES, CONVERSION, FEEDING, KIN, SHADOW_STEP, BITE)) {
+        for (var test : List.of(RULES, CONVERSION, FEEDING, KIN, SHADOW_STEP, BITE, TRADE, SHUNNED, VILLAGE)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(plain, Level.OVERWORLD, ARENA, 300, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -367,6 +373,10 @@ final class VampireGameTests {
                 helper.assertTrue(helper.getBlockState(head).getValue(CoffinBlock.OCCUPIED), "Der Deckel schließt sich nicht");
                 helper.assertTrue(helper.getBlockState(foot).getValue(CoffinBlock.OCCUPIED), "Der Deckel am Fußende schließt sich nicht");
                 helper.assertTrue(vampire.getY() - helper.absolutePos(head).getY() < 0.3, "Der Vampir liegt nicht im Sarg, sondern darauf");
+                // er liegt auf dem Samt, nicht im Holz (sonst sinkt er im Spiel durch den Sarg und zuckt auf und ab)
+                net.minecraft.world.phys.AABB body = vampire.getBoundingBox();
+                helper.assertTrue(helper.getLevel().noCollision(vampire, body.deflate(1.0E-4)), "Der Vampir steckt im Holz des Sargs");
+                helper.assertFalse(helper.getLevel().noCollision(vampire, body.move(0.0, -0.05, 0.0)), "Der Vampir liegt nicht auf dem Boden des Sargs");
                 // der Sarg ist sein Wiedereinstiegspunkt
                 var respawn = vampire.getRespawnConfig();
                 helper.assertTrue(respawn != null && respawn.respawnData().pos().equals(helper.absolutePos(head)), "Der Sarg ist kein Wiedereinstiegspunkt");
@@ -421,6 +431,122 @@ final class VampireGameTests {
             }
             helper.succeed();
         });
+    }
+
+    // =====================================================================================
+    // Handel unter Vampiren, Dörfer der Menschen und der Vampire (2.1)
+    // =====================================================================================
+
+    /**
+     * Ein Vampir handelt mit einem Spieler, der selbst Vampir ist (Blut im Angebot), nicht mit einem Menschen; der Wirt der
+     * Menschen weist den Vampir ab, der Wirt der Blutschenke im Vampirdorf den Menschen.
+     */
+    private static void trade(GameTestHelper helper) {
+        floor(helper, Blocks.STONE);
+        VampireEntity vampire = helper.spawnWithNoFreeWill(ModEntities.VAMPIRE.get(), new BlockPos(4, 1, 4));
+        io.github.sirschrolli.kingdomsatwar.entity.villager.VillagerEntity human = helper.spawnWithNoFreeWill(ModEntities.VILLAGER.get(),
+                new BlockPos(2, 1, 6));
+        human.setup(io.github.sirschrolli.kingdomsatwar.entity.villager.VillageProfession.INNKEEPER, 0, "Agnes", null, "", null, null, 7L);
+        io.github.sirschrolli.kingdomsatwar.entity.villager.VillagerEntity night = helper.spawnWithNoFreeWill(ModEntities.VILLAGER.get(),
+                new BlockPos(6, 1, 6));
+        night.setup(io.github.sirschrolli.kingdomsatwar.entity.villager.VillageProfession.INNKEEPER, 0, "Vlad", null, "", null, null, 7L);
+        night.setVampire(true);
+        ServerPlayer mortal = survivor(helper, new Vec3(4.5, 1, 2.5));
+        ServerPlayer kin = survivor(helper, new Vec3(4.5, 1, 6.5));
+        Vampirism.turn(kin, false);
+        helper.runAfterDelay(3, () -> {
+            try {
+                var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+                vampire.interact(mortal, hand, vampire.position());
+                helper.assertTrue(vampire.getCustomer() == null, "Der Vampir handelt mit einem Menschen");
+                vampire.interact(kin, hand, vampire.position());
+                helper.assertTrue(vampire.getCustomer() == kin, "Der Vampir handelt nicht mit seinesgleichen");
+                helper.assertTrue(vampire.baseOffers().stream().anyMatch(o -> o.get().is(ModItems.BLOOD_VIAL.get())), "Der Vampir hat kein Blut");
+                human.interact(kin, hand, human.position());
+                helper.assertTrue(human.getCustomer() == null, "Der Wirt der Menschen handelt mit einem Vampir");
+                human.interact(mortal, hand, human.position());
+                helper.assertTrue(human.getCustomer() == mortal, "Der Wirt der Menschen handelt nicht mit einem Menschen");
+                night.interact(mortal, hand, night.position());
+                helper.assertTrue(night.getCustomer() == null, "Der Wirt der Blutschenke handelt mit einem Menschen");
+                night.interact(kin, hand, night.position());
+                helper.assertTrue(night.getCustomer() == kin, "Der Wirt der Blutschenke handelt nicht mit einem Vampir");
+                helper.assertTrue(night.baseOffers().stream().anyMatch(o -> o.get().is(ModItems.BLOOD_VIAL.get())),
+                        "In der Blutschenke gibt es kein Blut");
+            } finally {
+                leave(mortal);
+                leave(kin);
+            }
+            helper.succeed();
+        });
+    }
+
+    /** Die Wache eines Dorfs greift einen Spieler an, der Vampir ist – einen Menschen nicht. */
+    private static void shunned(GameTestHelper helper) {
+        floor(helper, Blocks.STONE);
+        BlockPos post = new BlockPos(2, 1, 4);
+        io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity guard = helper.spawn(
+                ModEntities.SOLDIERS.get(io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType.SWORDSMAN).get(), post);
+        guard.guardVillage("Testdorf", helper.absolutePos(post));
+        ServerPlayer mortal = survivor(helper, new Vec3(6.5, 1, 2.5));
+        ServerPlayer kin = survivor(helper, new Vec3(6.5, 1, 6.5));
+        Vampirism.turn(kin, false);
+        helper.runAfterDelay(60, () -> {
+            try {
+                helper.assertTrue(guard.getTarget() != mortal, "Die Wache greift einen Menschen an");
+                helper.assertTrue(guard.getTarget() == kin, "Die Wache greift den Vampir nicht an (Ziel " + guard.getTarget() + ")");
+            } finally {
+                leave(mortal);
+                leave(kin);
+                guard.discard();
+            }
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Ein Vampirdorf (geplant auf ebenem Land): alles in der Spielart der Nacht, Blutschenke, Schmiede, Gruftkapelle, ein
+     * Friedhof – keine Felder, Weiden, Mühlen, Scheunen, Bäckereien, Söldner oder Bogner. Ein Dorf der Menschen aus
+     * demselben Startwert ist davon unberührt.
+     */
+    private static void villagePlan(GameTestHelper helper) {
+        java.util.Set<io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageBuilding> kinds = new java.util.HashSet<>();
+        int villages = 0;
+        for (long seed : new long[] {31L, 33L, 35L, 37L}) {
+            var pieces = io.github.sirschrolli.kingdomsatwar.worldgen.village.KingdomVillageStructure.planFlat(
+                    io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageStyle.TIMBER, null, 0, 0, 64, seed, true);
+            if (pieces.isEmpty()) {
+                continue;
+            }
+            villages++;
+            for (var piece : pieces) {
+                helper.assertTrue(piece.night(), "Ein Teil des Vampirdorfs ist nicht in der Spielart der Nacht: " + piece.kind());
+                if (piece.building() != null) {
+                    kinds.add(piece.building());
+                }
+            }
+            var human = io.github.sirschrolli.kingdomsatwar.worldgen.village.KingdomVillageStructure.planFlat(
+                    io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageStyle.TIMBER, null, 0, 0, 64, seed);
+            helper.assertTrue(!human.isEmpty() && human.stream().noneMatch(io.github.sirschrolli.kingdomsatwar.worldgen.village.KingdomVillagePiece::night),
+                    "Das Dorf der Menschen gerät in die Nacht");
+        }
+        helper.assertTrue(villages >= 3, "Zu wenige Vampirdörfer geplant: " + villages);
+        for (var want : List.of(io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageBuilding.TAVERN,
+                io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageBuilding.SMITHY,
+                io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageBuilding.CHAPEL,
+                io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageBuilding.GRAVEYARD)) {
+            helper.assertTrue(kinds.contains(want), "Im Vampirdorf fehlt " + want.id() + " (" + kinds + ")");
+        }
+        for (var never : List.of(io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageBuilding.FIELD,
+                io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageBuilding.SHEEPFOLD,
+                io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageBuilding.WINDMILL,
+                io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageBuilding.BARN,
+                io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageBuilding.BAKERY,
+                io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageBuilding.MERCENARY_HALL,
+                io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageBuilding.BOWYER,
+                io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageBuilding.FISHING_HUT)) {
+            helper.assertFalse(kinds.contains(never), "Im Vampirdorf steht " + never.id());
+        }
+        helper.succeed();
     }
 
     private static void placeCoffin(GameTestHelper helper, BlockPos foot, BlockPos head) {

@@ -83,6 +83,9 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.TIMBER_FRAME.get());
         dropSelf(ModBlocks.TIMBER_FRAME_DIAGONAL.get());
         dropSelf(ModBlocks.TIMBER_FRAME_CROSS.get());
+        dropSelf(ModBlocks.DARK_TIMBER_FRAME.get());
+        dropSelf(ModBlocks.DARK_TIMBER_FRAME_DIAGONAL.get());
+        dropSelf(ModBlocks.DARK_TIMBER_FRAME_CROSS.get());
         dropSelf(ModBlocks.RECRUITMENT_TABLE.get());
         dropSelf(ModBlocks.MAGIC_TABLE.get());
         add(ModBlocks.WAYSTONE.get(), this::createNameableBlockEntityTable);

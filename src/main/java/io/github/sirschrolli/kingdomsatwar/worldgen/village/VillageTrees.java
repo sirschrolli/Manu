@@ -99,6 +99,11 @@ public final class VillageTrees {
             new Wrap("trees_old_growth_spruce_taiga", VegetationPlacements.TREES_OLD_GROWTH_SPRUCE_TAIGA,
                     VegetationFeatures.TREES_OLD_GROWTH_SPRUCE_TAIGA, trees(PlacementUtils.countExtra(10, 0.1f, 1), null),
                     GenerationStep.Decoration.VEGETAL_DECORATION, List.of(Biomes.OLD_GROWTH_SPRUCE_TAIGA)),
+            // die Wälder der Vampirdörfer (2.1)
+            new Wrap("dark_forest_vegetation", VegetationPlacements.DARK_FOREST_VEGETATION, VegetationFeatures.DARK_FOREST_VEGETATION,
+                    trees(CountPlacement.of(16), null), GenerationStep.Decoration.VEGETAL_DECORATION, List.of(Biomes.DARK_FOREST)),
+            new Wrap("pale_garden_vegetation", VegetationPlacements.PALE_GARDEN_VEGETATION, VegetationFeatures.PALE_GARDEN_VEGETATION,
+                    trees(CountPlacement.of(16), null), GenerationStep.Decoration.VEGETAL_DECORATION, List.of(Biomes.PALE_GARDEN)),
             new Wrap("trees_savanna", VegetationPlacements.TREES_SAVANNA, VegetationFeatures.TREES_SAVANNA,
                     trees(PlacementUtils.countExtra(1, 0.1f, 1), null), GenerationStep.Decoration.VEGETAL_DECORATION, List.of(Biomes.SAVANNA)),
             new Wrap("trees_swamp", VegetationPlacements.TREES_SWAMP, TreeFeatures.SWAMP_OAK,

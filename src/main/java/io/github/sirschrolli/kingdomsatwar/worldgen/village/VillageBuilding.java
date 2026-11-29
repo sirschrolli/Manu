@@ -30,7 +30,9 @@ public enum VillageBuilding {
     WATCHTOWER(5, 5, 17, true),
     /** Fischerhütte am Ufer: vorn die Hütte, hinten ein Steg ins Wasser. */
     FISHING_HUT(7, 10, 10, true),
-    MARKET_STALL(5, 4, 6, false);
+    MARKET_STALL(5, 4, 6, false),
+    /** Friedhof eines Vampirdorfs (seit 2.1): Grabsteine, eine kleine Gruft, ein toter Baum, Seelenlaternen. */
+    GRAVEYARD(11, 13, 9, true);
 
     public final int width;
     public final int depth;

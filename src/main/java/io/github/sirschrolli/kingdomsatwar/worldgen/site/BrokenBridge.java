@@ -44,7 +44,7 @@ final class BrokenBridge {
     }
 
     static SitePiece piece(BlockPos origin, Rotation rotation, long seed) {
-        return new SitePiece(SiteKind.BROKEN_BRIDGE, 0, origin, rotation, seed, new int[0], SitePiece.box(origin, rotation, -9, -26, -END - 9, 9, 20, END + 9));
+        return new SitePiece(SiteKind.BROKEN_BRIDGE, 0, origin, rotation, seed, new int[0], SitePiece.box(origin, rotation, -9, -26, -END - 17, 9, 20, END + 17));
     }
 
     static void build(VillageBuilder b, SitePiece piece) {
@@ -64,6 +64,7 @@ final class BrokenBridge {
             this.breach();
             this.tollTower();
             this.gatehouse();
+            this.landings();
             this.lights();
             this.dwellers();
         }
@@ -267,6 +268,45 @@ final class BrokenBridge {
             Kit.crumble(this.b, -4, z0, 4, z1, 8, 11, 0.45f);
             Kit.lootBarrel(this.b, 1, DECK + 1, z0 + 2, Kit.loot("broken_bridge_toll"));
             Kit.barrel(this.b, 1, DECK + 2, z0 + 2, Direction.UP);
+        }
+
+        /**
+         * An beiden Enden führt vom Durchgang eine Treppe hinab zu einem Anleger über der Lava (seit 2.0.1): Wer übers Lavameer
+         * kommt, steigt dort zu Fuß hinauf auf die Brücke.
+         */
+        private void landings() {
+            for (int dir : new int[] {-1, 1}) {
+                int start = dir < 0 ? -END - 7 : END + 5;            // der erste Block vor dem Zollturm, vor dem Torhaus
+                Direction up = dir < 0 ? Direction.SOUTH : Direction.NORTH;
+                for (int k = 0; k < DECK + 3; k++) {
+                    int z = start + dir * k;
+                    int step = DECK - k;                              // die Schicht der Stufe (6 … 1), danach der Anleger
+                    int top = Math.max(step, 0);
+                    for (int x = -2; x <= 2; x++) {
+                        boolean rail = Math.abs(x) == 2;
+                        this.b.column(x, z, this.brick(x, -1, z), 0);
+                        for (int y = -1; y < top; y++) {
+                            this.b.set(x, y, z, this.brick(x, y, z));
+                        }
+                        if (rail) {
+                            this.b.set(x, top, z, this.brick(x, top, z));
+                            this.b.set(x, top + 1, z, Kit.s(Blocks.NETHER_BRICK_FENCE));
+                        } else {
+                            this.b.set(x, top, z, step > 0 ? VillageBuilder.stairs(Blocks.NETHER_BRICK_STAIRS, up, Half.BOTTOM)
+                                    : Kit.s(Blocks.RED_NETHER_BRICKS));
+                        }
+                        for (int y = top + (rail ? 2 : 1); y <= top + 3; y++) {
+                            this.b.set(x, y, z, Kit.s(Blocks.AIR));
+                        }
+                    }
+                }
+                // am Ende des Anlegers eine Seelenlaterne auf jeder Seite
+                int end = start + dir * (DECK + 2);
+                for (int x : new int[] {-2, 2}) {
+                    this.b.set(x, 1, end, Kit.s(Blocks.NETHER_BRICK_WALL));
+                    this.b.set(x, 2, end, Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
+                }
+            }
         }
 
         /** Seelenlaternen auf der Brüstung, alle acht Blöcke. */

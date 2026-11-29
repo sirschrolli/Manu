@@ -56,5 +56,19 @@ final class VampireLang {
         text.add("block.kingdomsatwar.coffin.no_sleep", "The night calls – a vampire finds no rest now.",
                 "Die Nacht ruft – jetzt findet ein Vampir keine Ruhe.");
         text.add("block.kingdomsatwar.coffin.not_vampire", "Only a vampire finds rest in a coffin.", "Nur ein Vampir findet in einem Sarg Ruhe.");
+        text.add("block.kingdomsatwar.coffin.sleeper", "%s sleeps in this coffin – come back after dusk.",
+                "%s schläft in diesem Sarg – komm nach der Dämmerung wieder.");
+        // Handel unter Vampiren, Dörfer der Menschen und der Vampire (2.1)
+        text.add("entity.kingdomsatwar.vampire.trader", "Night Wanderer", "Nachtwandler");
+        text.add("message.kingdomsatwar.vampire.hunting", "%s is on the hunt – no trading now.", "%s ist auf der Jagd – jetzt wird nicht gehandelt.");
+        text.add("message.kingdomsatwar.villager.vampire", "%s backs away: “A vampire! Guards!”", "%s weicht zurück: „Ein Vampir! Wachen!“");
+        text.add("message.kingdomsatwar.villager.human", "%s eyes you hungrily: “We do not deal with mortals.”",
+                "%s mustert dich hungrig: „Mit Sterblichen handeln wir nicht.“");
+        text.add("message.kingdomsatwar.villager.alarm_vampire", "%s screams: “A vampire!”", "%s schreit: „Ein Vampir!“");
+        text.add("message.kingdomsatwar.villager.alarm_human", "%s hisses: “A mortal …”", "%s zischt: „Ein Sterblicher …“");
+        text.add("message.kingdomsatwar.herald.vampire", "%s: “No quests for your kind, bloodsucker.”",
+                "%s: „Für deinesgleichen gibt es hier keine Aufträge, Blutsauger.“");
+        text.add("message.kingdomsatwar.merchant.vampire", "%s: “Keep away from me, creature of the night!”",
+                "%s: „Bleib mir vom Leib, Kreatur der Nacht!“");
     }
 }

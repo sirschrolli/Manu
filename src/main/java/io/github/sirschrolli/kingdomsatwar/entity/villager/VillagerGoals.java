@@ -45,9 +45,16 @@ public final class VillagerGoals {
     /** Nur für Tests: findet ein Bewohner keinen Weg ins Bett, darf er nicht hineinspringen (so fallen Wegprobleme auf). */
     public static boolean allowShortcuts = true;
 
+    /** Die Tageszeit, nach der er lebt – ein Vampir aus dem Vampirdorf um einen halben Tag versetzt (sein Morgen ist die Dämmerung). */
     static long time(VillagerEntity v) {
-        return v.timeOverride >= 0 ? v.timeOverride : Math.floorMod(v.level().getOverworldClockTime(), 24000L);
+        if (v.timeOverride >= 0) {
+            return v.timeOverride;
+        }
+        return Math.floorMod(v.level().getOverworldClockTime() + (v.isVampire() ? VAMPIRE_SHIFT : 0L), 24000L);
     }
+
+    /** Um so viel versetzt lebt ein Vampir aus dem Vampirdorf: Er schläft vom Sonnenaufgang bis kurz vor der Dämmerung. */
+    static final long VAMPIRE_SHIFT = 12000;
 
     static boolean workHours(VillagerEntity v) {
         long t = time(v);

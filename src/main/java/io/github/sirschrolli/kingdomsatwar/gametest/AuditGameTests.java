@@ -24,6 +24,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
@@ -41,8 +42,10 @@ final class AuditGameTests {
 
     static {
         for (VillageStyle style : VillageStyle.values()) {
-            TESTS.add(ModGameTests.TEST_FUNCTIONS.register("audit_village_" + style.id(), () -> helper -> villages(helper, style)));
+            TESTS.add(ModGameTests.TEST_FUNCTIONS.register("audit_village_" + style.id(), () -> helper -> villages(helper, style, false)));
         }
+        // das Vampirdorf (2.1): Fachwerk in der Spielart der Nacht – Särge statt Betten, ein Friedhof
+        TESTS.add(ModGameTests.TEST_FUNCTIONS.register("audit_village_vampire", () -> helper -> villages(helper, VillageStyle.TIMBER, true)));
         for (Rotation rotation : Rotation.values()) {
             TESTS.add(ModGameTests.TEST_FUNCTIONS.register("audit_town_" + rotation.ordinal(), () -> helper -> town(helper, rotation)));
         }
@@ -62,22 +65,32 @@ final class AuditGameTests {
 
     // =====================================================================================
 
-    /** Jedes Dorfgebäude einer Bauweise in allen vier Drehungen (je Drehung eine andere Spielart und ein anderer Zufall). */
-    private static void villages(GameTestHelper helper, VillageStyle style) {
+    /**
+     * Jedes Dorfgebäude einer Bauweise in allen vier Drehungen (je Drehung eine andere Spielart und ein anderer Zufall);
+     * {@code night}: in den Spielarten des Vampirdorfs.
+     */
+    private static void villages(GameTestHelper helper, VillageStyle style, boolean night) {
         ServerLevel level = helper.getLevel();
         List<String> problems = new ArrayList<>();
         for (VillageBuilding kind : VillageBuilding.values()) {
             for (Rotation rotation : Rotation.values()) {
                 TownGameTests.clearArea(helper);
-                int floor = style == VillageStyle.STILT ? 2 : 0;
+                // wie im Dorf: der Fußboden in der Schicht des Wegs (der Weg vor der Tür gleich hoch); im Pfahldorf darüber
+                int ground = TownGameTests.ground(helper);
+                int floor = style == VillageStyle.STILT ? ground + 2 : ground - 1;
                 BlockPos origin = centered(helper, new BlockPos(24, floor, 24), kind.width, kind.depth, rotation);
                 long seed = 31L * kind.ordinal() + style.ordinal() + 1000L * rotation.ordinal();
-                KingdomVillagePiece piece = KingdomVillagePiece.single(style, rotation.ordinal() % 3, kind, origin, rotation, seed);
+                KingdomVillagePiece piece = KingdomVillagePiece.single(style, (night ? VillageStyle.NIGHT : 0) + rotation.ordinal() % 3, kind, origin,
+                        rotation, seed);
                 BoundingBox box = piece.getBoundingBox();
                 BoundingBox all = new BoundingBox(box.minX(), level.getMinY(), box.minZ(), box.maxX(), level.getMaxY(), box.maxZ());
                 piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), RandomSource.create(7), all,
                         ChunkPos.containing(origin), origin);
-                String name = style.id() + "/" + kind.id() + " " + rotation.name().toLowerCase();
+                if (style == VillageStyle.STILT) {
+                    // im Pfahldorf führen Stege zum Haus: hier eine Treppe vom Boden hinauf zum Steg vor der Tür
+                    stiltAccess(helper, level, origin, rotation, kind.width, ground);
+                }
+                String name = (night ? "vampire" : style.id()) + "/" + kind.id() + " " + rotation.name().toLowerCase();
                 BoundingBox scan = new BoundingBox(box.minX(), origin.getY() - 2, box.minZ(), box.maxX(), origin.getY() + kind.height + 2, box.maxZ());
                 for (String p : BuildAudit.check(level, scan, local(origin, rotation))) {
                     problems.add(name + ": " + p);
@@ -85,7 +98,7 @@ final class AuditGameTests {
             }
         }
         TownGameTests.clearArea(helper);
-        report(helper, "Dorf " + style.id(), problems);
+        report(helper, "Dorf " + (night ? "vampire" : style.id()), problems);
     }
 
     /** Jeder Entwurf jedes Gebäudes der eigenen Siedlung in einer Drehung. */
@@ -123,7 +136,8 @@ final class AuditGameTests {
         for (UmbrerVillagePiece.Kind kind : UmbrerVillagePiece.Kind.values()) {
             for (Rotation rotation : Rotation.values()) {
                 TownGameTests.clearArea(helper);
-                BlockPos origin = centered(helper, new BlockPos(24, 1, 24), kind.width(), kind.depth(), rotation);
+                // wie im Dorf: der Fußboden in der Schicht des Wegs
+                BlockPos origin = centered(helper, new BlockPos(24, TownGameTests.ground(helper) - 1, 24), kind.width(), kind.depth(), rotation);
                 UmbrerVillagePiece piece = UmbrerVillagePiece.single(kind, origin, rotation, 1234L + 77L * rotation.ordinal());
                 BoundingBox box = piece.getBoundingBox();
                 BoundingBox all = new BoundingBox(box.minX(), level.getMinY(), box.minZ(), box.maxX(), level.getMaxY(), box.maxZ());
@@ -141,6 +155,32 @@ final class AuditGameTests {
     }
 
     // =====================================================================================
+
+    /**
+     * Eine Treppe vom Boden (erste Luftschicht {@code ground} im Testbereich) hinauf zum Steg vor der Tür eines Pfahlhauses
+     * (Gebäude-Koordinaten: der Steg bei z = −1, y = 0, über der ganzen Breite der Tür) – im Dorf führen andere Stege hin.
+     */
+    private static void stiltAccess(GameTestHelper helper, ServerLevel level, BlockPos origin, Rotation rotation, int width, int ground) {
+        int groundY = helper.absolutePos(new BlockPos(0, ground, 0)).getY();
+        int rise = origin.getY() + 1 - groundY;
+        Direction toHouse = rotation.rotate(Direction.SOUTH);
+        for (int x = 0; x < width; x++) {
+            BlockPos walk = origin.offset(new BlockPos(x, 0, -1).rotate(rotation));
+            if (level.getBlockState(walk).isAir() || !level.getBlockState(walk.above()).isAir()) {
+                continue;       // kein Steg (oder kein Platz darüber)
+            }
+            // die oberste Stufe neben dem Steg (ihre hohe Hälfte gleich hoch wie er), jede weitere eins tiefer und weiter draußen
+            for (int k = 1; k <= rise; k++) {
+                BlockPos at = origin.offset(new BlockPos(x, 1 - k, -1 - k).rotate(rotation));
+                level.setBlock(at, net.minecraft.world.level.block.Blocks.OAK_STAIRS.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.StairBlock.FACING, toHouse), 2 | 16);
+                for (int y = at.getY() - 1; y >= groundY; y--) {
+                    level.setBlock(new BlockPos(at.getX(), y, at.getZ()), net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState(), 2 | 16);
+                }
+            }
+            return;
+        }
+    }
 
     /** Ursprung (vorne links) so, dass das gedrehte Gebäude mitten auf der Testfläche steht. */
     private static BlockPos centered(GameTestHelper helper, BlockPos center, int width, int depth, Rotation rotation) {

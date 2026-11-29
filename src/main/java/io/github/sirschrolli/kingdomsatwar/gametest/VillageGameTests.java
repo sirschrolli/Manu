@@ -166,9 +166,10 @@ final class VillageGameTests {
                 String name = style.id() + "/" + kind.id();
                 int before = problems.size();
                 List<VillagerEntity> here = villagers(helper);
-                // Kapelle und Wachturm haben keine Bewohner, im Söldnerhaus warten Söldner (siehe ArmyGameTests)
+                // Kapelle, Wachturm und Friedhof (im Vampirdorf) haben keine Bewohner, im Söldnerhaus warten Söldner (siehe
+                // ArmyGameTests)
                 boolean expectsResidents = kind != VillageBuilding.CHAPEL && kind != VillageBuilding.WATCHTOWER
-                        && kind != VillageBuilding.MERCENARY_HALL;
+                        && kind != VillageBuilding.MERCENARY_HALL && kind != VillageBuilding.GRAVEYARD;
                 if (expectsResidents && here.isEmpty()) {
                     problems.add(name + ": keine Bewohner");
                 }

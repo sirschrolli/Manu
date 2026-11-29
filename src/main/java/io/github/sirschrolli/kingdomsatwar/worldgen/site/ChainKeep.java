@@ -197,21 +197,12 @@ final class ChainKeep {
                 }
                 Kit.window(this.b, w[0], 2, w[1], 1, Kit.s(Blocks.IRON_BARS));
             }
-            // Treppen an der Ostwand: von Geschoss zu Geschoss, Löcher in den Decken darüber
-            for (int f = 0; f < 2; f++) {
-                int base = FLOORS[f] + 1;
-                int rise = FLOORS[f + 1] - FLOORS[f];
-                for (int i = 0; i < rise; i++) {
-                    int z = 3 - i;
-                    this.b.set(3, base + i, z, VillageBuilder.stairs(Blocks.DARK_OAK_STAIRS, Direction.NORTH, Half.BOTTOM));
-                    for (int y = base; y < base + i; y++) {
-                        this.b.set(3, y, z, Kit.s(Blocks.DARK_OAK_PLANKS));
-                    }
-                }
-                for (int z = 3 - rise + 1; z <= 3; z++) {
-                    this.b.set(3, FLOORS[f + 1], z, Kit.s(Blocks.AIR));
-                }
-            }
+            // die Treppe an der Ostwand, zweiläufig: unten an der Mauer nach Norden hinauf (die unterste Stufe zur Wand gedreht –
+            // geradeaus stünde man vor der Südmauer –, so betritt man sie vom Raum aus), oben daneben wieder nach Süden; die
+            // oberste Stufe jedes Laufs liegt in der Decke, darüber Löcher (übereinander gebaut, stießen die Stützen des oberen
+            // Laufs dem, der unten hinaufgeht, an den Kopf)
+            this.flight(3, FLOORS[0], FLOORS[1], 3, Direction.NORTH, true);
+            this.flight(2, FLOORS[1], FLOORS[2], -2, Direction.SOUTH, false);
             // eine Leiter aufs Dach
             this.b.ladder(-3, FLOORS[2] + 1, ROOF, -3, Direction.SOUTH);
             this.b.set(-3, ROOF, -3, Kit.s(Blocks.AIR));
@@ -232,6 +223,27 @@ final class ChainKeep {
             Kit.barrel(this.b, -3, 0, 0, Direction.UP);
             this.b.set(1, 0, -3, Kit.s(Blocks.SMITHING_TABLE));
             this.b.set(-3, 0, 2, Kit.s(Blocks.FLETCHING_TABLE));
+        }
+
+        /**
+         * Ein Lauf der Treppe in der Spalte x, von Geschoss {@code floor} zu {@code next}: die erste Stufe bei z0, jede weitere
+         * eine höher und einen Block weiter in Richtung {@code up}, darunter Bretter; die oberste bündig in der Decke, über den
+         * letzten Stufen ein Loch in ihr. {@code winder}: die erste Stufe ist zur Wand gedreht (man betritt sie von der Seite).
+         */
+        private void flight(int x, int floor, int next, int z0, Direction up, boolean winder) {
+            int rise = next - floor;
+            for (int i = 0; i < rise; i++) {
+                int z = z0 + up.getStepZ() * i;
+                int y = floor + 1 + i;
+                // das Loch oben: über jeder Stufe, über der man den Kopf in die Decke stieße
+                if (y + 3 >= next && i < rise - 1) {
+                    this.b.set(x, next, z, Kit.s(Blocks.AIR));
+                }
+                this.b.set(x, y, z, VillageBuilder.stairs(Blocks.DARK_OAK_STAIRS, winder && i == 0 ? Direction.EAST : up, Half.BOTTOM));
+                for (int yy = floor + 1; yy < y; yy++) {
+                    this.b.set(x, yy, z, Kit.s(Blocks.DARK_OAK_PLANKS));
+                }
+            }
         }
 
         /** In der Mitte die Zellen: Gitter, Ketten an den Wänden, Gebeine. */

@@ -269,6 +269,7 @@ public final class ModGameTests {
         RealmLordGameTests.init();  // seit 2.0: die Hüter der Wunder der Dimensionen
         EndRealmGameTests.init();  // seit 2.0: die End-Biome
         SettleGameTests.init();    // seit 2.0: Aufräumen nach dem Bauen
+        WalkGameTests.init();      // seit 2.0.1: Begehbarkeit der Bauwerke
         CompanionGameTests.init(); // seit 2.0: zähmbare Begleiter
         AdvancementGameTests.init(); // seit 2.0: nur noch eigene Fortschritte
         OutlawGameTests.init();    // die übrigen eigenen Monster
@@ -418,6 +419,7 @@ public final class ModGameTests {
         RealmLordGameTests.register(event, environment);
         EndRealmGameTests.register(event, environment);
         SettleGameTests.register(event, environment);
+        WalkGameTests.register(event, environment);
         CompanionGameTests.register(event, environment);
         AdvancementGameTests.register(event, environment);
         OutlawGameTests.register(event, environment);

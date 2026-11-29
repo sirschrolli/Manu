@@ -171,6 +171,118 @@ final class VampireShowcase {
         }));
     }
 
+    /**
+     * Fehlersuche (2.1, {@code sarg}): Liegt ein Vampir im Sarg ruhig? Je Tick die Lage im Spiel und auf dem Server, die
+     * Kamera und die Haltung ins Protokoll ({@code [Sarg]}); dazu Bilder aus der eigenen Sicht und von hinten.
+     */
+    static void coffinTest(Deque<Step> steps) {
+        steps.add(Step.command("difficulty hard"));
+        steps.add(Step.command("gamerule spawn_monsters false"));
+        steps.add(Step.command("gamerule advance_time false"));
+        steps.add(Step.command("weather clear"));
+        // der Schlaf soll nicht enden (sonst steht er nach fünf Sekunden wieder auf)
+        steps.add(Step.command("gamerule players_sleeping_percentage 101"));
+        steps.add(Step.server(level -> stage(level, Showcase.ground)));
+        steps.add(Step.command("gamemode survival"));
+        // zum Vergleich: ein Bett aus Minecraft, nachts (gleiche Bühne, gleiche Schritte)
+        steps.add(Step.command("time set 18000"));
+        steps.add(Step.server(level -> {
+            BlockPos bed = coffinHead().east(3);
+            BlockState red = Blocks.BED.red().defaultBlockState().setValue(net.minecraft.world.level.block.BedBlock.FACING, Direction.NORTH);
+            level.setBlock(bed.south(), red.setValue(net.minecraft.world.level.block.BedBlock.PART, BedPart.FOOT), 3);
+            level.setBlock(bed, red.setValue(net.minecraft.world.level.block.BedBlock.PART, BedPart.HEAD), 3);
+            player(level).teleportTo(level, bed.getX() + 1.5, bed.getY(), bed.getZ() + 0.5, Set.of(), 90.0f, 0.0f, true);
+        }));
+        steps.add(Step.waitTicks(40));
+        steps.add(Step.server(level -> {
+            BlockPos bed = coffinHead().east(3);
+            BlockState state = level.getBlockState(bed);
+            state.useWithoutItem(level, player(level), new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(bed), Direction.UP, bed, false));
+        }));
+        for (int i = 0; i < 8; i++) {
+            int t = i;
+            steps.add(Step.once(minecraft -> io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info(String.format(Locale.ROOT,
+                    "[Sarg] Bett t=%d Spiel %.4f %.4f %.4f schläft %s Kamera %.4f", t, minecraft.player.getX(), minecraft.player.getY(),
+                    minecraft.player.getZ(), minecraft.player.isSleeping(), minecraft.gameRenderer.mainCamera().position().y))));
+            steps.add(Step.server(level -> { }));
+            if (t == 3) {
+                steps.add(Step.screenshot("sarg_test_bett_3"));
+            }
+            steps.add(Step.waitTicks(1));
+        }
+        steps.add(Step.server(level -> player(level).stopSleepInBed(true, true)));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.command("time set 6000"));
+        steps.add(Step.server(level -> {
+            // der Sarg steht auf einem Teppich über einer Grube (nicht auf vollem Stein)
+            BlockPos top = coffinHead();
+            for (BlockPos p : new BlockPos[] {top.below(), top.south().below()}) {
+                level.setBlock(p.below(), Blocks.AIR.defaultBlockState(), 3);
+                level.setBlock(p, Blocks.CARPET.red().defaultBlockState(), 3);
+            }
+            ServerPlayer player = player(level);
+            player.setData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.VAMPIRE, new Vampirism.State(true, java.util.List.of(), false));
+            Vampirism.update(player);
+            BlockPos head = coffinHead();
+            player.teleportTo(level, head.getX() + 2.5, head.getY(), head.getZ() + 0.5, Set.of(), 90.0f, 0.0f, true);
+        }));
+        steps.add(Step.waitTicks(40));
+        steps.add(Step.server(level -> {
+            ServerPlayer player = player(level);
+            BlockPos head = coffinHead();
+            BlockState state = level.getBlockState(head);
+            state.useWithoutItem(level, player, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(head), Direction.UP, head, false));
+        }));
+        for (int i = 0; i < 70; i++) {
+            int t = i;
+            steps.add(Step.once(minecraft -> {
+                var p = minecraft.player;
+                if (p == null) {
+                    return;
+                }
+                var camera = minecraft.gameRenderer.mainCamera();
+                Vec3 cam = camera.position();
+                BlockState inCamera = minecraft.level.getBlockState(camera.blockPosition());
+                BlockState coffin = minecraft.level.getBlockState(coffinHead());
+                io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info(String.format(Locale.ROOT,
+                        "[Sarg] t=%d Spiel %.4f %.4f %.4f Bewegung %.4f %.4f %.4f Boden %s schläft %s Haltung %s Kamera %.4f %.4f %.4f Blick %.1f %.1f "
+                                + "in %s Sarg %s Bett-Richtung %s Fenster %s",
+                        t, p.getX(), p.getY(), p.getZ(), p.getDeltaMovement().x, p.getDeltaMovement().y, p.getDeltaMovement().z, p.onGround(),
+                        p.isSleeping(), p.getPose(), cam.x, cam.y, cam.z, camera.yRot(), camera.xRot(), inCamera, coffin, p.getBedOrientation(),
+                        minecraft.gui.screen() == null ? "-" : minecraft.gui.screen().getClass().getSimpleName()));
+            }));
+            steps.add(Step.server(level -> {
+                ServerPlayer p = player(level);
+                io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info(String.format(Locale.ROOT,
+                        "[Sarg] t=%d Server %.4f %.4f %.4f schläft %s Haltung %s", t, p.getX(), p.getY(), p.getZ(), p.isSleeping(), p.getPose()));
+            }));
+            if (t == 3 || t == 25 || t == 60) {
+                steps.add(Step.screenshot("sarg_test_" + t));
+            }
+            if (t == 30) {
+                // ohne das Fenster „Aufstehen“ (es schließen hieße aufstehen – nur verstecken)
+                steps.add(Step.hud(false));
+                steps.add(Step.screenshot("sarg_test_ohne_hud"));
+                steps.add(Step.hud(true));
+            }
+            if (t == 40) {
+                // von hinten (im Liegen)
+                steps.add(Step.once(minecraft -> minecraft.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK)));
+                steps.add(Step.waitTicks(5));
+                steps.add(Step.screenshot("sarg_test_liegend_hinten"));
+                steps.add(Step.once(minecraft -> minecraft.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON)));
+            }
+            steps.add(Step.waitTicks(1));
+        }
+        steps.add(Step.once(minecraft -> minecraft.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK)));
+        steps.add(Step.waitTicks(10));
+        steps.add(Step.screenshot("sarg_test_hinten"));
+        steps.add(Step.once(minecraft -> minecraft.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON)));
+        steps.add(Step.server(level -> player(level).stopSleepInBed(true, true)));
+        steps.add(Step.waitTicks(10));
+        steps.add(Step.screenshot("sarg_test_aufgestanden"));
+    }
+
     // =====================================================================================
     // Bühne: ein Friedhof mit Gruft
     // =====================================================================================

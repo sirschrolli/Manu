@@ -1746,6 +1746,15 @@ public class ModRecipeProvider extends RecipeProvider {
         cycle(ModBlocks.TIMBER_FRAME.get(), ModBlocks.TIMBER_FRAME_DIAGONAL.get(), "timber_frame_diagonal");
         cycle(ModBlocks.TIMBER_FRAME_DIAGONAL.get(), ModBlocks.TIMBER_FRAME_CROSS.get(), "timber_frame_cross");
         cycle(ModBlocks.TIMBER_FRAME_CROSS.get(), ModBlocks.TIMBER_FRAME.get(), "timber_frame_from_cross");
+        // dunkles Fachwerk (2.1): Balken und Tuffstein; die Muster wechseln wie beim hellen
+        shapeless(RecipeCategory.BUILDING_BLOCKS, ModBlocks.DARK_TIMBER_FRAME.get(), 2)
+                .requires(ModBlocks.TIMBER_BEAM.get())
+                .requires(Blocks.TUFF)
+                .unlockedBy("has_timber_beam", has(ModBlocks.TIMBER_BEAM.get()))
+                .save(output, key("dark_timber_frame"));
+        cycle(ModBlocks.DARK_TIMBER_FRAME.get(), ModBlocks.DARK_TIMBER_FRAME_DIAGONAL.get(), "dark_timber_frame_diagonal");
+        cycle(ModBlocks.DARK_TIMBER_FRAME_DIAGONAL.get(), ModBlocks.DARK_TIMBER_FRAME_CROSS.get(), "dark_timber_frame_cross");
+        cycle(ModBlocks.DARK_TIMBER_FRAME_CROSS.get(), ModBlocks.DARK_TIMBER_FRAME.get(), "dark_timber_frame_from_cross");
     }
 
     // =====================================================================================

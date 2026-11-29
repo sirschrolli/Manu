@@ -20,7 +20,9 @@ import net.minecraft.world.level.block.Blocks;
  *   <li><b>Pfahlbau</b> (Sumpf, Moor): Holzhäuser auf Pfählen über Wasser und Schlamm, Stege statt Wegen,
  *       Schindeldächer.</li>
  * </ul>
- * Jedes Dorf würfelt eine Spielart ({@code variant}, 0–2): Dachfarbe, Läden, Holz.
+ * Jedes Dorf würfelt eine Spielart ({@code variant}, 0–2): Dachfarbe, Läden, Holz. Die Spielarten ab {@link #NIGHT} (3–5)
+ * sind die <b>Vampirdörfer</b> (seit 2.1, nur im Vampir-Modus): Fachwerk in Schwarz und Aschgrau auf dunklem Stein, Schiefer,
+ * rote Läden, Seelenlaternen – und Särge statt Betten.
  */
 public enum VillageStyle implements StringRepresentable {
     TIMBER,
@@ -29,6 +31,8 @@ public enum VillageStyle implements StringRepresentable {
     STILT;
 
     public static final Codec<VillageStyle> CODEC = StringRepresentable.fromEnum(VillageStyle::values);
+    /** Ab dieser Spielart ist es ein Vampirdorf (die Spielart darin ist {@code variant - NIGHT}). */
+    public static final int NIGHT = 3;
 
     public String id() {
         return this.name().toLowerCase(Locale.ROOT);
@@ -39,9 +43,17 @@ public enum VillageStyle implements StringRepresentable {
         return this.id();
     }
 
-    /** Die Baustoffe dieser Bauweise in der Spielart {@code variant} (0–2). */
+    /** Die Baustoffe dieser Bauweise in der Spielart {@code variant} (0–2; ab {@link #NIGHT}: die eines Vampirdorfs). */
     public VillagePalette palette(int variant) {
         int v = Math.floorMod(variant, 3);
+        if (variant >= NIGHT) {
+            // das Vampirdorf: dunkler Stein, dunkle Eiche, Schiefer; rote Läden, Bleiglas, Seelenlaternen
+            return new VillagePalette(this, v, true,
+                    ModBlocks.DARK_STONE_BRICKS, ModBlocks.CRACKED_STONE_BLOCKS,
+                    WoodSet.DARK_OAK, WoodSet.DARK_OAK,
+                    ModBlocks.DARK_SLATE_SHINGLES, v == 2 ? ModBlocks.WOODEN_SHINGLES : ModBlocks.DARK_SLATE_SHINGLES,
+                    v == 1 ? Blocks.DARK_OAK_TRAPDOOR : ModBlocks.RED_SHUTTERS.get(), ModBlocks.LEADED_GLASS_PANE.get(), Blocks.SOUL_LANTERN);
+        }
         return switch (this) {
             case TIMBER -> new VillagePalette(this, v,
                     ModBlocks.MEDIEVAL_STONE, ModBlocks.ROUGH_FIELDSTONE,

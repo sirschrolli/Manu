@@ -53,6 +53,7 @@ final class VillageBuildings {
             case SHEEPFOLD -> VillageLandmarks.sheepfold(a, piece);
             case FIELD -> VillageLandmarks.field(a, piece);
             case FISHING_HUT -> VillageLandmarks.fishingHut(a, piece);
+            case GRAVEYARD -> VillageLandmarks.graveyard(a, piece);
             case MARKET_STALL -> {
             }
         }
@@ -185,12 +186,17 @@ final class VillageBuildings {
         a.window(x, y, z, left ? Direction.WEST : Direction.EAST, h);
     }
 
-    /** Einfache Holztreppe im Haus von (x, 1, zFrom) hinauf nach Norden bis auf das Obergeschoss (Boden bei y = top). */
+    /**
+     * Einfache Holztreppe im Haus von (x, 1, zFrom) hinauf nach Norden bis auf das Obergeschoss (Boden bei y = top). Sie
+     * beginnt an der Rückwand: Die unterste Stufe ist zur Seitenwand gedreht, damit man sie vom Raum aus betritt (geradeaus
+     * stünde man vor der Wand, und von der Seite käme man auf eine gerade Stufe nur mit einem Sprung).
+     */
     static void staircase(Arch a, int x, int zFrom, int top) {
+        Direction wall = x <= 1 ? Direction.WEST : Direction.EAST;
         for (int k = 0; k < top; k++) {
             int y = 1 + k;
             int z = zFrom - k;
-            a.b.set(x, y, z, Arch.stairs(a.p.wood.stairs(), Direction.NORTH, Half.BOTTOM));
+            a.b.set(x, y, z, Arch.stairs(a.p.wood.stairs(), k == 0 ? wall : Direction.NORTH, Half.BOTTOM));
             // darunter massiv, darüber frei
             for (int below = 1; below < y; below++) {
                 a.b.set(x, below, z, a.p.planks());

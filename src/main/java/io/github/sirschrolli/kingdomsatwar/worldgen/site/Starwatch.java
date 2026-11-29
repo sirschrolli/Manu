@@ -386,7 +386,8 @@ final class Starwatch {
 
         /**
          * Vom Boden der Halle bis hinauf in die Kuppel: Stufe um Stufe um die Säule, jede eine höher, unter jeder eine
-         * Platte; in jedem Boden zwei Löcher über den letzten Stufen, damit man oben nicht mit dem Kopf anstößt.
+         * Platte; in jedem Boden drei Löcher über den letzten Stufen, damit man oben nicht mit dem Kopf anstößt (auch nicht
+         * beim Schritt auf die nächste Stufe, wenn der Kopf noch über der vorigen ist).
          */
         void spiral() {
             for (int y = 1; y <= DECK; y++) {
@@ -403,7 +404,7 @@ final class Starwatch {
                 }
             }
             for (int fl : new int[] {8, 16, 24, DECK}) {
-                for (int p = 5; p <= 6; p++) {
+                for (int p = 4; p <= 6; p++) {
                     this.b.set(SPIRAL_X + RING[p][0], fl, TOWER_Z + SPIRAL_Z + RING[p][1], AIR);
                 }
             }

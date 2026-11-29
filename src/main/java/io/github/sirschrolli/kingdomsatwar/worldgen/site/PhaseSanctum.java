@@ -97,7 +97,7 @@ final class PhaseSanctum {
         // die schwebenden Stufen: so viele, bis eine die Insel erreicht
         int steps = MAX_STEPS;
         for (int i = 0; i < MAX_STEPS; i++) {
-            BlockPos q = origin.offset(new BlockPos(0, 0, R + 2 + i * 2).rotate(rotation));
+            BlockPos q = origin.offset(new BlockPos(0, 0, R + 1 + i * 2).rotate(rotation));
             if (terrain.ground(q.getX(), q.getZ()) >= y - 2 - i) {
                 steps = i;
                 break;
@@ -359,10 +359,13 @@ final class PhaseSanctum {
             return dx * dx + dy * dy <= 1.0 && !(x == 0 && y == 7);
         }
 
-        /** Vorn schweben Stufen aus Endsteinziegeln hinab auf die Insel (jede eine Höhe tiefer, mit Abstand). */
+        /**
+         * Vorn schweben Stufen aus Endsteinziegeln hinab auf die Insel (jede eine Höhe tiefer); die oberste schließt an den
+         * Rand der Plattform an (eine Lücke davor ließe sich nur mit Anlauf überspringen).
+         */
         private void stepsDown() {
             for (int i = 0; i < this.steps; i++) {
-                int z = R + 2 + i * 2;
+                int z = R + 1 + i * 2;
                 int y = -2 - i;
                 for (int x = -1; x <= 1; x++) {
                     for (int dz = 0; dz <= 1; dz++) {

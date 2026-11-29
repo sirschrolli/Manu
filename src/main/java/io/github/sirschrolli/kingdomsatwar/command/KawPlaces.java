@@ -187,6 +187,11 @@ public final class KawPlaces {
     public static final Map<DragonType, Site> LAIRS = Collections.unmodifiableMap(lairs());
     public static final Map<DragonType, Site> MAGE_TOWERS = Collections.unmodifiableMap(mageTowers());
     public static final Map<VillageStyle, Site> VILLAGES = Collections.unmodifiableMap(villages());
+    /** Das Vampirdorf (seit 2.1): nur in Welten im Vampir-Modus – sonst gibt es keins (und gesucht wird gar nicht erst). */
+    public static final Site VAMPIRE_VILLAGE = register(new Site("vampirdorf", Level.OVERWORLD, ModStructures.VAMPIRE_VILLAGE,
+            (level, from) -> io.github.sirschrolli.kingdomsatwar.rules.WorldModes.vampire(level)
+                    ? structure(ModStructures.VAMPIRE_VILLAGE).find(level, from) : null,
+            approach(Approach.CENTER, 0)));
     public static final Site REALM_CASTLE = register(new Site("stammburg", Level.OVERWORLD, ModStructures.REALM_CASTLE_STRUCTURE,
             KawPlaces::nearestCastle, approach(Approach.FRONT, 48)));
     public static final Site SEAL_CIRCLE = register(new Site("siegelkreis", Level.OVERWORLD, ModStructures.SEAL_CIRCLE_STRUCTURE,

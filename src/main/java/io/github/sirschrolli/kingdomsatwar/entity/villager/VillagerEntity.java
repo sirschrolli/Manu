@@ -5,7 +5,10 @@ import io.github.sirschrolli.kingdomsatwar.economy.Reputation;
 import io.github.sirschrolli.kingdomsatwar.economy.citizen.CoinTrader;
 import io.github.sirschrolli.kingdomsatwar.economy.citizen.Trading;
 import io.github.sirschrolli.kingdomsatwar.economy.town.TownNames;
+import io.github.sirschrolli.kingdomsatwar.entity.monster.VampireEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
+import io.github.sirschrolli.kingdomsatwar.vampire.VampireTrades;
+import io.github.sirschrolli.kingdomsatwar.vampire.Vampirism;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -68,11 +71,15 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader {
     private static final EntityDataAccessor<Byte> DATA_VARIANT = SynchedEntityData.defineId(VillagerEntity.class, EntityDataSerializers.BYTE);
     /** Gerade bei der Arbeit (für Werkzeug und Haltung). */
     private static final EntityDataAccessor<Boolean> DATA_WORKING = SynchedEntityData.defineId(VillagerEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Ein Vampir aus einem Vampirdorf (seit 2.1): lebt nachts, schläft am Tag im Sarg, handelt nur mit Vampiren. */
+    private static final EntityDataAccessor<Boolean> DATA_VAMPIRE = SynchedEntityData.defineId(VillagerEntity.class, EntityDataSerializers.BOOLEAN);
 
     /** Wie weit sich ein Bewohner von der Dorfmitte entfernt, bevor er umkehrt. */
     public static final int VILLAGE_RADIUS = 48;
     /** Ansehen, das ein Spieler verliert, der einen Dorfbewohner tötet. */
     public static final int MURDER_PENALTY = 40;
+    /** So lange (Ticks) schlägt ein Bewohner nicht wieder Alarm. */
+    private static final int ALARM_TICKS = 200;
 
     private String villageName = "";
     private @Nullable BlockPos villageCenter;
@@ -91,6 +98,8 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader {
     /** Spieler, der gerade das Handelsfenster offen hat (der Bewohner bleibt dann stehen und schaut ihn an). */
     private @Nullable Player customer;
     private int customerTicks;
+    /** Bis zu welchem Tick der Bewohner nicht wieder Alarm schlägt (wenn er einen Vampir bzw. einen Menschen sieht). */
+    private int alarmUntil;
     /** Bis zu welchem Tick der Bewohner nach einer Arbeitsschicht Pause macht. */
     int restUntil;
     /** Nur für Tests: eine feste Tageszeit statt der Uhr der Welt (−1: die Uhr der Welt). */
@@ -123,8 +132,13 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader {
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new PanicGoal(this, 1.35));
-        this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Mob.class, target -> target instanceof Enemy, 10.0f, 0.8, 1.25,
+        // vor Monstern flieht er (ein Vampir aus dem Vampirdorf nicht vor seinesgleichen), vor einem Spieler, der Vampir ist,
+        // auch (seit 2.1)
+        this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Mob.class,
+                target -> target instanceof Enemy && !(this.isVampire() && target instanceof VampireEntity), 10.0f, 0.8, 1.25,
                 EntitySelector.NO_CREATIVE_OR_SPECTATOR));
+        this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Player.class, target -> !this.isVampire() && Vampirism.shunned(target), 12.0f,
+                0.8, 1.3, EntitySelector.NO_CREATIVE_OR_SPECTATOR));
         this.goalSelector.addGoal(2, new VillagerGoals.Sleep(this));
         this.goalSelector.addGoal(3, new VillagerGoals.Serve(this));
         this.goalSelector.addGoal(4, new VillagerGoals.Shelter(this));
@@ -148,6 +162,7 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader {
         builder.define(DATA_PROFESSION, (byte) 0);
         builder.define(DATA_VARIANT, (byte) 0);
         builder.define(DATA_WORKING, false);
+        builder.define(DATA_VAMPIRE, false);
     }
 
     @Override
@@ -176,6 +191,9 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader {
         output.putInt("TradesUsed", this.tradesUsed);
         output.putLong("ClosedUntil", this.closedUntil);
         output.putBoolean("Initialized", this.initialized);
+        if (this.isVampire()) {
+            output.putBoolean("Vampire", true);
+        }
     }
 
     @Override
@@ -194,6 +212,7 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader {
         this.tradesUsed = input.getIntOr("TradesUsed", 0);
         this.closedUntil = input.getLongOr("ClosedUntil", 0L);
         this.initialized = input.getBooleanOr("Initialized", true);
+        this.setVampire(input.getBooleanOr("Vampire", false));
         if (this.villageCenter != null) {
             this.setHomeTo(this.villageCenter, VILLAGE_RADIUS - 8);
         }
@@ -258,6 +277,23 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader {
 
     public boolean isWorking() {
         return this.entityData.get(DATA_WORKING);
+    }
+
+    /** Ein Vampir aus einem Vampirdorf (seit 2.1)? */
+    public boolean isVampire() {
+        return this.entityData.get(DATA_VAMPIRE);
+    }
+
+    public void setVampire(boolean vampire) {
+        this.entityData.set(DATA_VAMPIRE, vampire);
+    }
+
+    /**
+     * Würde er mit diesem Spieler handeln (seit 2.1)? Ein Mensch nicht mit einem Vampir, ein Vampir nicht mit einem Menschen
+     * – nur im Kreativmodus ist das allen gleich.
+     */
+    public boolean dealsWith(Player player) {
+        return player.isCreative() || this.isVampire() == Vampirism.isVampire(player);
     }
 
     public void setWorking(boolean working) {
@@ -334,7 +370,9 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader {
 
     @Override
     public List<Trading.Offer> baseOffers() {
-        return VillageTrades.offers(this.getProfession(), this.registryAccess(), this.tradeSeed * 31L + this.stock);
+        long seed = this.tradeSeed * 31L + this.stock;
+        return this.isVampire() ? VampireTrades.offers(this.getProfession(), this.registryAccess(), seed)
+                : VillageTrades.offers(this.getProfession(), this.registryAccess(), seed);
     }
 
     @Override
@@ -379,13 +417,18 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader {
 
     @Override
     public String skinTexture() {
-        return texture(this.getProfession(), this.getVariant()).toString();
+        return texture(this.getProfession(), this.getVariant(), this.isVampire()).toString();
     }
 
     /** Die Haut eines Bewohners dieses Berufs mit diesem Gesicht. */
     public static net.minecraft.resources.Identifier texture(VillageProfession profession, int variant) {
+        return texture(profession, variant, false);
+    }
+
+    /** Wie {@link #texture(VillageProfession, int)}; ein Vampir ist bleich, hat rote Augen und trägt dunklere Tracht. */
+    public static net.minecraft.resources.Identifier texture(VillageProfession profession, int variant, boolean vampire) {
         int v = Mth.clamp(variant, 0, profession.variants() - 1);
-        return KingdomsAtWar.id("textures/entity/villager/" + profession.id() + "_" + (v + 1) + ".png");
+        return KingdomsAtWar.id("textures/entity/villager/" + (vampire ? "vampire/" : "") + profession.id() + "_" + (v + 1) + ".png");
     }
 
     @Override
@@ -410,6 +453,9 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader {
         }
         if (this.customer != null && (--this.customerTicks <= 0 || !this.customer.isAlive() || this.customer.distanceToSqr(this) > 64.0)) {
             this.customer = null;
+        }
+        if (!this.isSleeping()) {
+            this.watch();
         }
         // bei der Arbeit das Werkzeug des Berufs in der Hand, sonst nichts
         ItemStack want = this.isWorking() ? this.getProfession().workItem() : ItemStack.EMPTY;
@@ -463,7 +509,9 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader {
             return InteractionResult.SUCCESS;
         }
         if (player instanceof ServerPlayer serverPlayer) {
-            if (player.isSecondaryUseActive() || !this.canTrade()) {
+            if (!this.dealsWith(player)) {
+                this.refuse(serverPlayer);
+            } else if (player.isSecondaryUseActive() || !this.canTrade()) {
                 this.getLookControl().setLookAt(player);
                 VillageRumors.talk(serverPlayer, this);
             } else {
@@ -471,6 +519,41 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader {
             }
         }
         return InteractionResult.SUCCESS;
+    }
+
+    /**
+     * Weist einen Spieler ab, mit dem er nicht handelt (seit 2.1): Ein Mensch schreit beim Anblick eines Vampirs nach den
+     * Wachen, ein Vampir mustert einen Menschen hungrig – und ruft die Vampire der Nacht.
+     */
+    private void refuse(ServerPlayer player) {
+        this.getLookControl().setLookAt(player);
+        String key = this.isVampire() ? "message.kingdomsatwar.villager.human" : "message.kingdomsatwar.villager.vampire";
+        player.sendOverlayMessage(Component.translatable(key, this.getName()).withStyle(ChatFormatting.DARK_RED));
+        this.playSound(this.isVampire() ? SoundEvents.ILLUSIONER_AMBIENT : SoundEvents.VILLAGER_NO, 1.0f, this.getVoicePitch());
+        if (!player.isCreative()) {
+            this.callGuards(player);
+            this.alarmUntil = this.tickCount + ALARM_TICKS;
+        }
+    }
+
+    /**
+     * Schlägt Alarm, wenn er einen sieht, der hier nichts verloren hat (seit 2.1): ein Mensch einen Vampir (die Wachen kommen),
+     * ein Vampir aus dem Vampirdorf einen Menschen (die Vampire der Nacht kommen).
+     */
+    private void watch() {
+        if (this.tickCount < this.alarmUntil || this.tickCount % 20 != 0) {
+            return;
+        }
+        Player intruder = this.level().getNearestPlayer(this.getX(), this.getY(), this.getZ(), 10.0,
+                p -> p instanceof Player player && (this.isVampire() ? !player.isCreative() && !player.isSpectator() && !Vampirism.isVampire(player)
+                        : Vampirism.shunned(player)) && this.hasLineOfSight(player));
+        if (intruder instanceof ServerPlayer player) {
+            this.alarmUntil = this.tickCount + ALARM_TICKS;
+            this.callGuards(player);
+            player.sendOverlayMessage(Component.translatable(this.isVampire() ? "message.kingdomsatwar.villager.alarm_human"
+                    : "message.kingdomsatwar.villager.alarm_vampire", this.getName()).withStyle(ChatFormatting.DARK_RED));
+            this.playSound(this.isVampire() ? SoundEvents.ILLUSIONER_PREPARE_MIRROR : SoundEvents.VILLAGER_NO, 1.2f, this.getVoicePitch());
+        }
     }
 
     /** „Agnes, Bäckerin aus Weidenbach“. */
@@ -499,9 +582,22 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader {
         return hurt;
     }
 
-    /** Die Wachen in der Nähe greifen den Angreifer an. */
+    /**
+     * Die Wachen in der Nähe greifen den Angreifer an – im Vampirdorf die Vampire, die nachts umgehen (einen Spieler, der
+     * selbst Vampir ist, rufen sie dort nicht herbei).
+     */
     private void callGuards(LivingEntity enemy) {
         if (enemy instanceof Player player && (player.isCreative() || player.isSpectator())) {
+            return;
+        }
+        if (this.isVampire()) {
+            if (Vampirism.isVampire(enemy) || enemy instanceof VampireEntity) {
+                return;
+            }
+            for (VampireEntity vampire : this.level().getEntitiesOfClass(VampireEntity.class, this.getBoundingBox().inflate(32.0),
+                    v -> v.isAlive() && v.getTarget() == null)) {
+                vampire.setTarget(enemy);
+            }
             return;
         }
         for (SoldierEntity guard : this.level().getEntitiesOfClass(SoldierEntity.class, this.getBoundingBox().inflate(32.0),
@@ -513,7 +609,8 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader {
     @Override
     public void die(DamageSource source) {
         super.die(source);
-        if (source.getEntity() instanceof ServerPlayer player && !player.isCreative()) {
+        // (wer einen Vampir im Vampirdorf erschlägt, verliert bei den Menschen kein Ansehen)
+        if (source.getEntity() instanceof ServerPlayer player && !player.isCreative() && !(this.isVampire() && !Vampirism.isVampire(player))) {
             Reputation.add(player, -MURDER_PENALTY);
             player.sendSystemMessage(Component.translatable("message.kingdomsatwar.villager.murdered", this.getName(), MURDER_PENALTY)
                     .withStyle(ChatFormatting.RED));

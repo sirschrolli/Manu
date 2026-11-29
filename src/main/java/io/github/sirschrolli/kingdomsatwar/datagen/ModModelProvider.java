@@ -151,6 +151,9 @@ public class ModModelProvider extends ModelProvider {
         blocks.createTrivialCube(ModBlocks.TIMBER_FRAME.get());
         blocks.createTrivialCube(ModBlocks.TIMBER_FRAME_DIAGONAL.get());
         blocks.createTrivialCube(ModBlocks.TIMBER_FRAME_CROSS.get());
+        blocks.createTrivialCube(ModBlocks.DARK_TIMBER_FRAME.get());
+        blocks.createTrivialCube(ModBlocks.DARK_TIMBER_FRAME_DIAGONAL.get());
+        blocks.createTrivialCube(ModBlocks.DARK_TIMBER_FRAME_CROSS.get());
 
         // --- Fenster, Türen, Fensterläden und Licht ---
         blocks.createGlassBlocks(ModBlocks.LEADED_GLASS.get(), ModBlocks.LEADED_GLASS_PANE.get());

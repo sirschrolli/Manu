@@ -76,7 +76,7 @@ final class SiteAudit {
             }));
             // die Prüfung läuft auf dem Server: erst weiter, wenn sie fertig ist (sonst fehlen die Blickpunkte)
             steps.add((minecraft, ticks) -> slotDone.get() >= slot);
-            for (int v = 0; v < 2; v++) {
+            for (int v = 0; v < 5; v++) {
                 int index = v;
                 steps.add(Step.once(minecraft -> {
                     if (slot < targets.size() && index < views.size()) {
@@ -125,6 +125,22 @@ final class SiteAudit {
                 }
             }
             List<String> problems = new ArrayList<>(io.github.sirschrolli.kingdomsatwar.gametest.SiteAuditChecks.blocks(level, box));
+            long walkStarted = System.currentTimeMillis();
+            List<io.github.sirschrolli.kingdomsatwar.gametest.WalkAudit.Finding> walk = io.github.sirschrolli.kingdomsatwar.gametest.SiteAuditChecks
+                    .walk(level, box, pos -> pos.toShortString() + local(start, pos), inside(start));
+            long walkTook = System.currentTimeMillis() - walkStarted;
+            for (var finding : walk) {
+                problems.add(finding.text());
+            }
+            // zur Fehlersuche: die Karte der Begehbarkeit (-Dkingdomsatwar.auditmap=name1,name2)
+            if (java.util.List.of(System.getProperty("kingdomsatwar.auditmap", "").split(",")).contains(target.name())) {
+                List<String> rows = io.github.sirschrolli.kingdomsatwar.gametest.WalkAudit.map(level, box);
+                KingdomsAtWar.LOGGER.info("[Audit] Karte {} (x {}..{}, z {}..{}, y ab {}{}):", target.name(), box.minX(), box.maxX(), box.minZ(),
+                        box.maxZ(), box.minY(), local(start, new BlockPos(box.minX(), box.minY(), box.minZ())));
+                for (int i = 0; i < rows.size(); i++) {
+                    KingdomsAtWar.LOGGER.info("[Audit] Karte {} z={} {}", target.name(), box.minZ() + i, rows.get(i));
+                }
+            }
             int surface = level.getHeight(Heightmap.Types.WORLD_SURFACE, box.getCenter().getX(), box.getCenter().getZ());
             long took = System.currentTimeMillis() - started;
             Runnable report = () -> {
@@ -140,6 +156,7 @@ final class SiteAudit {
                 KingdomsAtWar.LOGGER.info("[Audit] {} in {} bei {} ({}×{}×{}, y {}..{}, Oberfläche {}), {} Wesen, {} Probleme, {} ms", target.name(),
                         level.dimension().identifier().getPath(), box.getCenter().toShortString(), box.getXSpan(), box.getYSpan(), box.getZSpan(),
                         box.minY(), box.maxY(), surface, mobs, problems.size(), took);
+                KingdomsAtWar.LOGGER.info("[Audit]   {}: Begehbarkeit in {} ms, {} Funde", target.name(), walkTook, walk.size());
                 for (String p : problems.subList(0, Math.min(problems.size(), 25))) {
                     KingdomsAtWar.LOGGER.info("[Audit]   {}: {}", target.name(), p);
                 }
@@ -182,6 +199,12 @@ final class SiteAudit {
                 views.add(view(level.dimension(), inside.getX() + 0.5, inside.getY(), inside.getZ() + 0.5, cx + 6, inside.getY() + 1.2, cz + 9,
                         target.name()));
             }
+            // die ersten Funde der Begehbarkeit aus der Nähe
+            for (int i = 0; i < Math.min(Integer.getInteger("kingdomsatwar.auditviews", 0), walk.size()); i++) {
+                BlockPos p = walk.get(i).pos();
+                views.add(view(level.dimension(), p.getX() + 3.5, p.getY() + 1.5, p.getZ() + 3.5, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5,
+                        target.name() + "_weg" + i));
+            }
             return;
         }
         KingdomsAtWar.LOGGER.info("[Audit] {} nicht gefunden ({} ms)", target.name(), System.currentTimeMillis() - started);
@@ -196,7 +219,25 @@ final class SiteAudit {
         return new View(dim, x, y, z, yaw, pitch, name);
     }
 
-    /** Woran ein Wesen festhängt (oder {@code null}). */
+    /**
+     * Wo man drinnen zu prüfen beginnt, wenn man von außen nicht hineinkommt: am Ursprung des ersten Bauteils (dort, wo
+     * die Baumeister ihren Boden haben – auf ihm oder eine Schicht darüber).
+     */
+    private static List<BlockPos> inside(StructureStart start) {
+        for (var piece : start.getPieces()) {
+            if (piece instanceof io.github.sirschrolli.kingdomsatwar.worldgen.site.SitePiece site) {
+                return List.of(site.origin(), site.origin().above(), site.origin().above(2));
+            }
+            if (piece instanceof io.github.sirschrolli.kingdomsatwar.worldgen.clock.ClockTowerPiece clock) {
+                return List.of(clock.center());        // auf dem Zifferblatt (dort kommt man im Abgrund an)
+            }
+            if (piece instanceof io.github.sirschrolli.kingdomsatwar.worldgen.weaver.StarWebPiece web) {
+                return List.of(web.center(), web.center().above());      // auf der Netzplatte
+            }
+        }
+        return List.of();
+    }
+
     /** Die Stelle in Bauwerks-Koordinaten (wie der Baumeister sie schreibt), wenn das Bauwerk eins der Wunder ist. */
     private static String local(StructureStart start, BlockPos pos) {
         for (var piece : start.getPieces()) {
@@ -210,11 +251,26 @@ final class SiteAudit {
                 });
                 return " [im Bauwerk " + l.getX() + ", " + l.getY() + ", " + l.getZ() + "]";
             }
+            // im Dorf: welches Gebäude, und wo darin (vorn ist z = 0)
+            if (piece instanceof io.github.sirschrolli.kingdomsatwar.worldgen.village.KingdomVillagePiece village && village.building() != null
+                    && village.getBoundingBox().isInside(pos)) {
+                BlockPos d = pos.subtract(village.origin());
+                BlockPos l = d.rotate(switch (village.rotation()) {
+                    case CLOCKWISE_90 -> net.minecraft.world.level.block.Rotation.COUNTERCLOCKWISE_90;
+                    case COUNTERCLOCKWISE_90 -> net.minecraft.world.level.block.Rotation.CLOCKWISE_90;
+                    default -> village.rotation();
+                });
+                return " [" + village.building().id() + " " + l.getX() + ", " + l.getY() + ", " + l.getZ() + "]";
+            }
         }
         return "";
     }
 
+    /** Woran ein Wesen festhängt (oder {@code null}). */
     private static String stuck(ServerLevel level, Mob mob) {
+        if (mob.noPhysics) {
+            return null;        // Plagegeister fliegen durch Wände
+        }
         AABB box = mob.getBoundingBox().deflate(0.08);
         for (VoxelShape shape : level.getBlockCollisions(mob, box)) {
             if (!shape.isEmpty()) {

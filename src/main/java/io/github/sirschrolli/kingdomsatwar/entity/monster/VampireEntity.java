@@ -1,19 +1,31 @@
 package io.github.sirschrolli.kingdomsatwar.entity.monster;
 
+import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.economy.citizen.CoinTrader;
+import io.github.sirschrolli.kingdomsatwar.economy.citizen.TradeFace;
+import io.github.sirschrolli.kingdomsatwar.economy.citizen.Trading;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
+import io.github.sirschrolli.kingdomsatwar.entity.villager.VillagerEntity;
 import io.github.sirschrolli.kingdomsatwar.rules.WorldModes;
+import io.github.sirschrolli.kingdomsatwar.vampire.VampireTrades;
 import io.github.sirschrolli.kingdomsatwar.vampire.Vampirism;
 import java.util.EnumSet;
+import java.util.List;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Entity;
@@ -35,9 +47,14 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -49,8 +66,11 @@ import org.jspecify.annotations.Nullable;
  * Opfer einige Schritte entfernt, löst er sich in Schatten und Fledermausflügel auf und taucht <b>hinter</b> ihm wieder auf
  * (Schattenschritt) – und beißt sofort zu. Die Sonne verbrennt ihn, also meidet er sie; Bann (Smite) trifft ihn wie alle
  * Untoten. Wen er tötet, der kehrt als Vampir zurück (siehe {@link Vampirism}).
+ *
+ * <p>Seit 2.1 handelt er mit seinesgleichen: Wer selbst Vampir ist, kauft bei ihm Blut, Kerzen und Tränke und verkauft ihm
+ * Gold und Edelsteine (siehe {@link VampireTrades}) – mitten in der Jagd allerdings nicht.
  */
-public class VampireEntity extends Monster {
+public class VampireEntity extends Monster implements CoinTrader {
     public static final byte EVENT_BITE = 70;
     public static final byte EVENT_VANISH = 71;
     public static final byte EVENT_APPEAR = 72;
@@ -58,6 +78,10 @@ public class VampireEntity extends Monster {
     public static final float BITE_HEAL = 0.5f;
     /** So lange (Ticks) dauert das Verschwinden vor dem Schattenschritt. */
     public static final int VANISH_TICKS = 8;
+    /** Das Gesicht im Handelsfenster (Haut 128 × 128, Gesicht bei 8/8). */
+    private static final TradeFace FACE = new TradeFace(8, 8, 8, 128, 128, -1, -1, 16);
+    /** So lange (Ticks) bleibt er bei einem Kunden stehen, der nichts mehr tut. */
+    private static final int CUSTOMER_TICKS = 400;
 
     public final AnimationState biteAnimation = new AnimationState();
     public final AnimationState vanishAnimation = new AnimationState();
@@ -66,6 +90,13 @@ public class VampireEntity extends Monster {
     private int vanishTicks;
     private int ambushTicks;
     private @Nullable Vec3 stepTo;
+    // Handel (seit 2.1)
+    private int tradesUsed;
+    private long closedUntil;
+    private long tradeSeed;
+    private int stock;
+    private @Nullable Player customer;
+    private int customerTicks;
 
     public VampireEntity(EntityType<? extends VampireEntity> type, Level level) {
         super(type, level);
@@ -97,18 +128,150 @@ public class VampireEntity extends Monster {
         // seinesgleichen jagt er nicht
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, (target, level) -> !Vampirism.isVampire(target)));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, false));
-        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, io.github.sirschrolli.kingdomsatwar.entity.villager.VillagerEntity.class, false));
+        // die Bewohner der Vampirdörfer sind seinesgleichen
+        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, VillagerEntity.class, false,
+                (target, level) -> !(target instanceof VillagerEntity villager && villager.isVampire())));
         this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, SoldierEntity.class, true));
     }
 
     @Override
     public @Nullable LivingEntity getTarget() {
         LivingEntity target = super.getTarget();
-        // wer inzwischen selbst Vampir ist, ist kein Opfer mehr (es sei denn, er hat ihn angegriffen)
-        if (target != null && Vampirism.isVampire(target) && this.getLastHurtByMob() != target) {
+        // wer inzwischen selbst Vampir ist, ist kein Opfer mehr (es sei denn, er hat ihn angegriffen); solange er handelt,
+        // ruht die Jagd
+        if (target != null && (this.customer != null || Vampirism.isVampire(target) && this.getLastHurtByMob() != target
+                || target instanceof VillagerEntity villager && villager.isVampire() && this.getLastHurtByMob() != target)) {
             return null;
         }
         return target;
+    }
+
+    // =====================================================================================
+    // Handel mit seinesgleichen (seit 2.1)
+    // =====================================================================================
+
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        ItemStack held = player.getItemInHand(hand);
+        if (held.is(Items.NAME_TAG) || held.getItem() instanceof SpawnEggItem || !this.isAlive() || !Vampirism.isVampire(player)) {
+            return super.mobInteract(player, hand);
+        }
+        if (player instanceof ServerPlayer serverPlayer) {
+            LivingEntity prey = super.getTarget();
+            if (prey != null && prey.isAlive() && prey != player && this.customer == null) {
+                // mitten in der Jagd handelt er nicht
+                serverPlayer.sendOverlayMessage(Component.translatable("message.kingdomsatwar.vampire.hunting", this.getName())
+                        .withStyle(ChatFormatting.DARK_RED));
+                return InteractionResult.CONSUME;
+            }
+            this.getNavigation().stop();
+            Trading.open(serverPlayer, this);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public boolean canTrade() {
+        return true;
+    }
+
+    @Override
+    public List<Trading.Offer> baseOffers() {
+        if (this.tradeSeed == 0L) {
+            this.tradeSeed = this.random.nextLong() | 1L;
+        }
+        return VampireTrades.offers(null, this.registryAccess(), this.tradeSeed * 31L + this.stock);
+    }
+
+    @Override
+    public int tradesUsed() {
+        return this.tradesUsed;
+    }
+
+    @Override
+    public long closedUntil() {
+        return this.closedUntil;
+    }
+
+    /** Nach der Pause hat er wieder andere Waren bei sich. */
+    @Override
+    public boolean isClosed() {
+        if (this.closedUntil > 0 && System.currentTimeMillis() >= this.closedUntil) {
+            this.closedUntil = 0;
+            this.tradesUsed = 0;
+            this.stock++;
+        }
+        return this.closedUntil > 0;
+    }
+
+    @Override
+    public void recordTrade(int limit, long pauseMillis) {
+        this.tradesUsed++;
+        if (this.tradesUsed >= limit) {
+            this.closedUntil = System.currentTimeMillis() + pauseMillis;
+        }
+    }
+
+    @Override
+    public @Nullable Player getCustomer() {
+        return this.customer;
+    }
+
+    /** Solange jemand mit ihm handelt, bleibt er stehen und schaut ihn an. */
+    @Override
+    public void setCustomer(@Nullable Player customer) {
+        this.customer = customer;
+        this.customerTicks = customer == null ? 0 : CUSTOMER_TICKS;
+    }
+
+    @Override
+    public String skinTexture() {
+        return KingdomsAtWar.id("textures/entity/vampire/vampire.png").toString();
+    }
+
+    @Override
+    public TradeFace face() {
+        return FACE;
+    }
+
+    @Override
+    public SoundEvent openSound() {
+        return SoundEvents.ILLUSIONER_AMBIENT;
+    }
+
+    @Override
+    public SoundEvent agreeSound() {
+        return SoundEvents.ARMOR_EQUIP_LEATHER.value();
+    }
+
+    @Override
+    public String professionKey() {
+        return "entity.kingdomsatwar.vampire.trader";
+    }
+
+    /** Im Handelsfenster: sein Name (Namensschild) oder „Vampir“. */
+    @Override
+    public Component traderName() {
+        Component custom = this.getCustomName();
+        return custom != null ? custom : Component.translatable(this.getType().getDescriptionId());
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("TradesUsed", this.tradesUsed);
+        output.putLong("ClosedUntil", this.closedUntil);
+        output.putLong("TradeSeed", this.tradeSeed);
+        output.putInt("Stock", this.stock);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.tradesUsed = input.getIntOr("TradesUsed", 0);
+        this.closedUntil = input.getLongOr("ClosedUntil", 0L);
+        this.tradeSeed = input.getLongOr("TradeSeed", 0L);
+        this.stock = input.getIntOr("Stock", 0);
     }
 
     /** Seinesgleichen stört er nicht im Sarg. */
@@ -144,6 +307,15 @@ public class VampireEntity extends Monster {
         super.customServerAiStep(level);
         if (this.stepCooldown > 0) {
             this.stepCooldown--;
+        }
+        // beim Handeln steht er still und schaut den Kunden an – bis der geht (oder nichts mehr tut)
+        if (this.customer != null) {
+            if (--this.customerTicks <= 0 || !this.customer.isAlive() || this.customer.distanceToSqr(this) > 64.0) {
+                this.setCustomer(null);
+            } else {
+                this.getNavigation().stop();
+                this.getLookControl().setLookAt(this.customer, 30.0f, 30.0f);
+            }
         }
         // der Schattenschritt: erst löst er sich auf, dann steht er hinter dem Opfer
         if (this.vanishTicks > 0) {
@@ -267,17 +439,34 @@ public class VampireEntity extends Monster {
         }
     }
 
-    /** Nur im Vampir-Modus, nachts (oder aus einem Spawner). */
+    /**
+     * Nur im Vampir-Modus, nachts (oder aus einem Spawner). In einem Vampirdorf (seit 2.1) erscheinen sie nachts auch im Licht
+     * der Laternen – aber nie mehr als {@value #VILLAGE_WATCH} auf einmal.
+     */
     public static boolean checkVampireSpawnRules(EntityType<? extends Monster> type, ServerLevelAccessor level, EntitySpawnReason reason,
             BlockPos pos, RandomSource random) {
+        Level world = level.getLevel();
+        if (!EntitySpawnReason.isSpawner(reason) && WorldModes.vampire(world) && world.isDarkOutside() && inVampireVillage(level, pos)) {
+            return Monster.checkAnyLightMonsterSpawnRules(type, level, reason, pos, random)
+                    && level.getEntitiesOfClass(VampireEntity.class, new AABB(pos).inflate(48.0, 24.0, 48.0)).size() < VILLAGE_WATCH;
+        }
         if (!Monster.checkMonsterSpawnRules(type, level, reason, pos, random)) {
             return false;
         }
         if (EntitySpawnReason.isSpawner(reason)) {
             return true;
         }
-        Level world = level.getLevel();
         return WorldModes.vampire(world) && world.isDarkOutside();
+    }
+
+    /** So viele Vampire gehen nachts höchstens in einem Vampirdorf um. */
+    public static final int VILLAGE_WATCH = 6;
+
+    /** Liegt die Stelle in einem Vampirdorf (in einem seiner Bauteile)? */
+    static boolean inVampireVillage(ServerLevelAccessor level, BlockPos pos) {
+        return level.getLevel().structureManager()
+                .getStructureWithPieceAt(pos, holder -> holder.is(io.github.sirschrolli.kingdomsatwar.worldgen.lair.ModStructures.VAMPIRE_VILLAGE))
+                .isValid();
     }
 
     // ------------------------------------------------------------------ Geräusche (die eines Edelmanns, der keiner mehr ist)

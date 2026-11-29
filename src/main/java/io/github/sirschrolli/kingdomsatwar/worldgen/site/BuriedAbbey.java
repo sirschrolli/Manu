@@ -162,13 +162,21 @@ final class BuriedAbbey {
         }
 
         /**
+         * Oberkante der Turmmauern: Die Glockenstube schaut gerade aus dem Waldboden (ihr Boden liegt auf Höhe der Erde), so
+         * steigt man durch ihre Schallfenster hinein.
+         */
+        int top() {
+            return this.surface + 3;
+        }
+
+        /**
          * Der Glockenturm in der Nordostecke: vom Kloster bis über die Erde (die Spitze mit der Glocke schaut heraus), innen
          * eine Leiter – der Weg hinab.
          */
         void tower() {
             int cx = TOWER_X;
             int cz = TOWER_Z;
-            int top = Math.max(this.surface + 6, 12);
+            int top = this.top();
             for (int x = -2; x <= 2; x++) {
                 for (int z = -2; z <= 2; z++) {
                     boolean shell = Math.abs(x) == 2 || Math.abs(z) == 2;
@@ -239,6 +247,15 @@ final class BuriedAbbey {
                     if (d > 5.6 || Math.abs(dx) <= 2 && Math.abs(dz) <= 2 || !SiteCave.column(this.b, x, z)) {
                         continue;
                     }
+                    if (Math.abs(dx) == 3 && Math.abs(dz) <= 1 || Math.abs(dz) == 3 && Math.abs(dx) <= 1) {
+                        // vor den Schallfenstern: eine Schwelle auf Höhe des Bodens der Glockenstube, darüber frei
+                        int top = this.top();
+                        this.b.set(x, top - 3, z, this.b.chance(x, 93, z, 0.5f) ? Blocks.MOSSY_COBBLESTONE.defaultBlockState()
+                                : Blocks.COBBLESTONE.defaultBlockState());
+                        this.b.set(x, top - 2, z, Blocks.AIR.defaultBlockState());
+                        this.b.set(x, top - 1, z, Blocks.AIR.defaultBlockState());
+                        continue;
+                    }
                     int y = this.surfaceAt(x, z);
                     if (y < 7) {
                         continue;
@@ -302,7 +319,7 @@ final class BuriedAbbey {
                         }
                         continue;
                     }
-                    if (!this.b.get(x, 1, z).isAir()) {
+                    if (!this.b.get(x, 1, z).isAir() || this.clear(x, z)) {
                         continue;
                     }
                     float n = this.b.noise(x, 41, z);
@@ -316,6 +333,13 @@ final class BuriedAbbey {
                     }
                 }
             }
+        }
+
+        /** Wo kein Geröll liegt: im Turm und vor seinen Türen (dort kommt man von der Leiter in den Gang). */
+        boolean clear(int x, int z) {
+            int dx = x - TOWER_X;
+            int dz = z - TOWER_Z;
+            return Math.abs(dx) <= 2 && Math.abs(dz) <= 2 || dx == -3 && dz == 0 || dx == 0 && dz == 3;
         }
 
         void brushable(int x, int y, int z, boolean rare) {

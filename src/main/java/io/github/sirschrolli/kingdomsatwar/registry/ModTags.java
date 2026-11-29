@@ -224,6 +224,8 @@ public final class ModTags {
         public static final java.util.Map<io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageStyle, TagKey<Biome>> HAS_VILLAGE = villageTags();
         /** Wo die eigenen Bauwerke der Oberwelt stehen können (je Art). */
         public static final java.util.Map<io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind, TagKey<Biome>> HAS_SITE = siteTags();
+        /** Wo Vampirdörfer stehen (seit 2.1, nur im Vampir-Modus): dunkle Wälder, der fahle Garten, alte Fichten- und Kiefernwälder. */
+        public static final TagKey<Biome> HAS_VAMPIRE_VILLAGE = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_village/vampire"));
         /** Alle Biome, in denen Dörfer stehen können – dort halten Bäume und Felsen Abstand zu den Häusern und Wegen. */
         public static final TagKey<Biome> VILLAGE_GROUND = TagKey.create(Registries.BIOME, KingdomsAtWar.id("village_ground"));
 

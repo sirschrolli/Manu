@@ -1591,6 +1591,9 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
         this.targetSelector.addGoal(2, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Mob.class, 5, true, false,
                 (target, level) -> this.isHostile(target)));
+        // die Wachen eines Dorfs jagen jeden Vampir davon (seit 2.1)
+        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
+                (target, level) -> this.isVillageGuard() && io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.shunned(target)));
     }
 
     /** Folgt dem Besitzer; fällt der Soldat zu weit zurück, springt er zu ihm. */

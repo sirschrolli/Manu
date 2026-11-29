@@ -155,6 +155,19 @@ public final class ModStructures {
         return ResourceKey.create(Registries.STRUCTURE, KingdomsAtWar.id("village_" + style.id()));
     }
 
+    /** Das Vampirdorf (seit 2.1, nur im Vampir-Modus): dunkles Fachwerk in dunklen Wäldern. */
+    public static final ResourceKey<Structure> VAMPIRE_VILLAGE = ResourceKey.create(Registries.STRUCTURE, KingdomsAtWar.id("village_vampire"));
+
+    /** Alle Dörfer: die vier Bauweisen und das Vampirdorf. */
+    public static java.util.List<ResourceKey<Structure>> villageKeys() {
+        java.util.List<ResourceKey<Structure>> keys = new java.util.ArrayList<>();
+        for (var style : io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageStyle.values()) {
+            keys.add(village(style));
+        }
+        keys.add(VAMPIRE_VILLAGE);
+        return keys;
+    }
+
     /** Alle Dörfer teilen sich eine Verteilung (wie die Dörfer früher): je Feld höchstens eins, nie nahe der Nester. */
     public static final ResourceKey<StructureSet> VILLAGES = ResourceKey.create(Registries.STRUCTURE_SET, KingdomsAtWar.id("villages"));
 
@@ -393,6 +406,18 @@ public final class ModStructures {
                             .terrainAdapation(TerrainAdjustment.NONE)
                             .build(), style));
         }
+        // das Vampirdorf: nachts gehen dort Vampire um (sie erscheinen auch im Licht der Laternen, siehe VampireEntity)
+        context.register(VAMPIRE_VILLAGE, new io.github.sirschrolli.kingdomsatwar.worldgen.village.KingdomVillageStructure(
+                new Structure.StructureSettings.Builder(biomes.getOrThrow(ModTags.Biomes.HAS_VAMPIRE_VILLAGE))
+                        .spawnOverrides(java.util.Map.of(net.minecraft.world.entity.MobCategory.MONSTER,
+                                new net.minecraft.world.level.levelgen.structure.StructureSpawnOverride(
+                                        net.minecraft.world.level.levelgen.structure.StructureSpawnOverride.BoundingBoxType.STRUCTURE,
+                                        net.minecraft.util.random.WeightedList.of(new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
+                                                io.github.sirschrolli.kingdomsatwar.registry.ModEntities.VAMPIRE.get(),
+                                                new net.minecraft.util.valueproviders.ConstantInt(1))))))
+                        .generationStep(GenerationStep.Decoration.SURFACE_STRUCTURES)
+                        .terrainAdapation(TerrainAdjustment.NONE)
+                        .build(), io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageStyle.TIMBER, true));
         for (var kind : io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.values()) {
             context.register(site(kind), new io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteStructure(
                     new Structure.StructureSettings.Builder(biomes.getOrThrow(ModTags.Biomes.HAS_SITE.get(kind)))
@@ -708,6 +733,7 @@ public final class ModStructures {
         for (var style : io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageStyle.values()) {
             villageEntries.add(StructureSet.entry(structures.getOrThrow(village(style))));
         }
+        villageEntries.add(StructureSet.entry(structures.getOrThrow(VAMPIRE_VILLAGE)));
         context.register(VILLAGES, new StructureSet(villageEntries, new io.github.sirschrolli.kingdomsatwar.worldgen.village.VillagePlacement(wider(40), gap(wider(40)),
                 10_387_312, java.util.Optional.empty(), 28, 10)));
         var villages = context.lookup(Registries.STRUCTURE_SET).getOrThrow(VILLAGES);

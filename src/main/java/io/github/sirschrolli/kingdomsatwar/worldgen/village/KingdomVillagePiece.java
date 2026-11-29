@@ -229,6 +229,11 @@ public class KingdomVillagePiece extends StructurePiece {
         return this.variant;
     }
 
+    /** Gehört der Bauteil zu einem Vampirdorf (seit 2.1; Spielart ab {@link VillageStyle#NIGHT})? */
+    public boolean night() {
+        return this.variant >= VillageStyle.NIGHT;
+    }
+
     public BlockPos origin() {
         return this.origin;
     }
@@ -316,7 +321,8 @@ public class KingdomVillagePiece extends StructurePiece {
         BoundingBox house = this.building == null ? null
                 : footprint(this.origin, this.rotation, this.building.width, this.building.depth, this.origin.getY() - 2, this.origin.getY() + this.building.height);
         VillageResidents.villager(b.level, pos, profession, bed == null ? null : b.world(bed.getX(), bed.getY(), bed.getZ()),
-                work == null ? null : b.world(work.getX(), work.getY(), work.getZ()), door, house, this.center, this.villageName, b.random);
+                work == null ? null : b.world(work.getX(), work.getY(), work.getZ()), door, house, this.center, this.villageName, this.night(),
+                b.random);
     }
 
     /**
@@ -335,10 +341,13 @@ public class KingdomVillagePiece extends StructurePiece {
         }
     }
 
-    /** Der Gildenherold des Dorfs bei (x, y, z) in Gebäude-Koordinaten (seit 2.0); gesetzt nur in dem Chunk, in dem er steht. */
+    /**
+     * Der Gildenherold des Dorfs bei (x, y, z) in Gebäude-Koordinaten (seit 2.0); gesetzt nur in dem Chunk, in dem er steht.
+     * Im Vampirdorf gibt es keinen (die Gilde schickt niemanden zu Vampiren).
+     */
     public void herald(VillageBuilder b, int x, int y, int z) {
         BlockPos pos = b.world(x, y, z);
-        if (!b.inside(pos)) {
+        if (!b.inside(pos) || this.night()) {
             return;
         }
         VillageResidents.herald(b.level, pos, b.random);
@@ -352,7 +361,8 @@ public class KingdomVillagePiece extends StructurePiece {
     /** Wie {@link #guard(VillageBuilder, int, int, int, boolean)}; mit {@code sentinel} ruft er den Eisenwächter des Dorfs. */
     public void guard(VillageBuilder b, int x, int y, int z, boolean archer, boolean sentinel) {
         BlockPos pos = b.world(x, y, z);
-        if (!b.inside(pos)) {
+        // das Vampirdorf hat keine Wachen: Nachts gehen dort die Vampire um (siehe VampireEntity)
+        if (!b.inside(pos) || this.night()) {
             return;
         }
         VillageResidents.guard(b.level, pos, archer, sentinel, this.center, this.villageName, b.random);

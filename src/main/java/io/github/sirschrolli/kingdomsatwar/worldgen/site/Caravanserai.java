@@ -35,6 +35,8 @@ import net.minecraft.world.level.storage.loot.LootTable;
  */
 final class Caravanserai {
     static final int HALF = 11;
+    /** Was in den Kammern steht (x, z; siehe {@code rooms()}): daneben häuft sich kein Flugsand. */
+    static final int[][] GOODS = {{8, 5}, {9, 5}, {9, 4}, {10, 6}, {10, 4}, {-9, -5}, {-9, -4}, {-10, -6}, {-8, 8}, {-9, 9}};
 
     private Caravanserai() {}
 
@@ -414,21 +416,72 @@ final class Caravanserai {
             this.b.set(-9, 4, 9, Blocks.COBWEB);
         }
 
-        /** Flugsand in Kammern, Gang und Hof; Schutt an der eingestürzten Ecke. */
+        /**
+         * Darf auf (x, z) Flugsand liegen? Im Laubengang nur, wo daneben ein offener Bogen zum Hof ist (dort geht man um den
+         * Haufen herum – neben einem Pfeiler und in den Ecken versperrte er den Gang), in den Bögen selbst nie.
+         */
+        boolean sandy(int x, int z) {
+            int ring = this.ring(x, z);
+            if (ring == 5) {
+                return false;
+            }
+            if (ring != 6) {
+                return true;
+            }
+            if (Math.abs(x) == 6 && Math.abs(z) == 6) {
+                return false;
+            }
+            int along = Math.abs(x) == 6 ? z : x;
+            return !(along == -5 || along == -2 || along == 2 || along == 5);
+        }
+
+        /** Steht neben (x, z) (auch schräg) etwas aus den Kammern – eine Truhe, ein Fass, ein Webstuhl, Heu, ein Kessel? */
+        boolean besideGoods(int x, int z) {
+            for (int[] g : GOODS) {
+                if (Math.abs(g[0] - x) <= 1 && Math.abs(g[1] - z) <= 1) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /** Steht (x, z) vor oder hinter einer Tür zwischen Laubengang und Kammer? */
+        boolean doorway(int x, int z) {
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                for (int s : new int[] {-6, 0, 6}) {
+                    for (int r : new int[] {6, 8}) {
+                        if (x == d.getStepX() * r + (d.getAxis() == Direction.Axis.Z ? s : 0)
+                                && z == d.getStepZ() * r + (d.getAxis() == Direction.Axis.X ? s : 0)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
+        /**
+         * Flugsand in Kammern, Gang und Hof; Schutt an der eingestürzten Ecke. Vor und hinter den Türen der Kammern bleibt der
+         * Weg frei, und Haufen (zwei hoch, über die man nicht springt) liegen nur an der Außenmauer.
+         */
         void sand() {
             for (int x = -HALF + 1; x <= HALF - 1; x++) {
                 for (int z = -HALF + 1; z <= HALF - 1; z++) {
                     if (!this.b.get(x, 1, z).isAir()) {
                         continue;
                     }
-                    if (Math.abs(x) <= 2 && Math.abs(z) <= 2) {
+                    if (Math.abs(x) <= 2 && Math.abs(z) <= 2 || this.doorway(x, z) || !this.sandy(x, z)) {
                         continue;
                     }
                     float n = this.b.noise(x, 41, z);
                     boolean nearWall = this.ring(x, z) >= 9 || this.ring(x, z) == 6;
-                    if (n < (nearWall ? 0.3f : 0.12f)) {
+                    // in den Kammern nur an der Außenmauer – und nie neben einer Truhe, einem Webstuhl oder Fass: sonst käme
+                    // man nur mit einem Sprung auf den Sandhaufen an sie heran
+                    boolean room = this.ring(x, z) >= 8;
+                    boolean drift = !room || this.ring(x, z) == HALF - 1 && !this.besideGoods(x, z);
+                    if (drift && n < (nearWall ? 0.3f : 0.12f)) {
                         this.b.set(x, 1, z, Blocks.SAND.defaultBlockState());
-                        if (n < 0.08f && this.b.get(x, 2, z).isAir()) {
+                        if (n < 0.08f && this.ring(x, z) == HALF - 1 && this.b.get(x, 2, z).isAir()) {
                             this.b.set(x, 2, z, Blocks.SAND.defaultBlockState());
                         }
                     }

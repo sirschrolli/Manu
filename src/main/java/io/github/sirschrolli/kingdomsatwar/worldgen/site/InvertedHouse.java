@@ -208,10 +208,12 @@ final class InvertedHouse {
                     }
                 }
             }
-            for (int[] d : new int[][] {{1, -1}, {-1, -1}, {0, 0}, {0, -2}, {1, 0}, {-1, 0}, {1, -2}, {-1, -2}}) {
+            // der Brunnenrand, vorn offen: dort steigt man in den Schacht (über den Rand käme man nicht)
+            for (int[] d : new int[][] {{1, -1}, {-1, -1}, {0, -2}, {1, 0}, {-1, 0}, {1, -2}, {-1, -2}}) {
                 this.b.set(d[0], 0, d[1], Kit.s(Blocks.COBBLESTONE_WALL));
             }
             this.b.set(0, 0, -1, Kit.s(Blocks.AIR));
+            this.b.set(0, 0, 0, Kit.s(Blocks.AIR));
             for (int[] p : new int[][] {{1, 0}, {-1, 0}, {1, -2}, {-1, -2}}) {
                 this.b.set(p[0], 1, p[1], Kit.s(Blocks.SPRUCE_FENCE));
             }
@@ -220,7 +222,8 @@ final class InvertedHouse {
                     this.b.set(x, 2, z, Kit.s(Blocks.SPRUCE_SLAB));
                 }
             }
-            this.b.set(0, 1, -1, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+            // die Laterne auf dem Rand (über dem Schacht hinge sie im Weg)
+            this.b.set(1, 1, -1, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
             // ein kleiner Baum am Rand
             for (int y = 0; y <= 3; y++) {
                 this.b.set(-5, y, 3, Kit.s(Blocks.OAK_LOG));

@@ -289,10 +289,14 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
                 .add(Biomes.DESERT).add(Biomes.SAVANNA);
         this.tag(v.get(io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageStyle.STILT))
                 .add(Biomes.SWAMP).add(Biomes.MANGROVE_SWAMP).add(OverworldBiomes.MIST_MOOR);
+        // die Vampirdörfer (2.1, nur im Vampir-Modus): in dunklen Wäldern, im fahlen Garten, in alten Fichtenwäldern
+        this.tag(ModTags.Biomes.HAS_VAMPIRE_VILLAGE).add(Biomes.DARK_FOREST).add(Biomes.PALE_GARDEN).add(Biomes.OLD_GROWTH_SPRUCE_TAIGA)
+                .add(Biomes.OLD_GROWTH_PINE_TAIGA);
         var ground = this.tag(ModTags.Biomes.VILLAGE_GROUND);
         for (var style : io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageStyle.values()) {
             ground.addTag(v.get(style));
         }
+        ground.addTag(ModTags.Biomes.HAS_VAMPIRE_VILLAGE);
         // keine Dörfer und Außenposten aus Vanilla mehr
         for (TagKey<Biome> old : java.util.List.of(BiomeTags.HAS_VILLAGE_PLAINS, BiomeTags.HAS_VILLAGE_DESERT, BiomeTags.HAS_VILLAGE_SAVANNA,
                 BiomeTags.HAS_VILLAGE_SNOWY, BiomeTags.HAS_VILLAGE_TAIGA, BiomeTags.HAS_PILLAGER_OUTPOST)) {

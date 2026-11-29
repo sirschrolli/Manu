@@ -117,6 +117,10 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> TIMBER_FRAME = timberFrame("timber_frame");
     public static final DeferredBlock<Block> TIMBER_FRAME_DIAGONAL = timberFrame("timber_frame_diagonal");
     public static final DeferredBlock<Block> TIMBER_FRAME_CROSS = timberFrame("timber_frame_cross");
+    /** Dunkles Fachwerk (seit 2.1): aschgrauer Putz zwischen fast schwarzen Balken – so bauen die Vampirdörfer. */
+    public static final DeferredBlock<Block> DARK_TIMBER_FRAME = timberFrame("dark_timber_frame");
+    public static final DeferredBlock<Block> DARK_TIMBER_FRAME_DIAGONAL = timberFrame("dark_timber_frame_diagonal");
+    public static final DeferredBlock<Block> DARK_TIMBER_FRAME_CROSS = timberFrame("dark_timber_frame_cross");
 
     // 3. Dachblöcke
     public static final BuildingSet RED_ROOF_TILES = roofSet("red_roof_tiles", "red_roof_tile",
@@ -688,7 +692,8 @@ public final class ModBlocks {
      */
     public static List<DeferredBlock<? extends Block>> woodenBlocks() {
         List<DeferredBlock<? extends Block>> blocks = new ArrayList<>(
-                List.of(TIMBER_BEAM, TIMBER_FRAME, TIMBER_FRAME_DIAGONAL, TIMBER_FRAME_CROSS, OAK_CHAIR, OAK_BENCH, OAK_TABLE, THRONE));
+                List.of(TIMBER_BEAM, TIMBER_FRAME, TIMBER_FRAME_DIAGONAL, TIMBER_FRAME_CROSS, DARK_TIMBER_FRAME, DARK_TIMBER_FRAME_DIAGONAL,
+                        DARK_TIMBER_FRAME_CROSS, OAK_CHAIR, OAK_BENCH, OAK_TABLE, THRONE));
         for (BuildingSet set : BUILDING_SETS) {
             if (set.tool() == BuildingSet.Tool.AXE) {
                 blocks.addAll(set.all());

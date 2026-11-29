@@ -144,9 +144,8 @@ final class WartBrewery {
                 this.b.set(X0 + 1, y, Z0, Kit.s(Blocks.RED_NETHER_BRICKS));
             }
             Kit.campfire(this.b, X0 + 1, 12, Z0, Blocks.CAMPFIRE, true);
-            // Leiter nach oben
+            // Leiter nach oben (bis in die Öffnung im Boden der Stube: so steigt man oben aus)
             this.b.ladder(X1 - 1, 0, 4, Z1 - 1, Direction.NORTH);
-            this.b.set(X1 - 1, 4, Z1 - 1, Kit.s(Blocks.AIR));
         }
 
         /** Das Sudhaus: drei Kessel über Magma, die Theke mit Brauständen, Regale, Werkbänke, eine Hängelaterne. */

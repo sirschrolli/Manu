@@ -901,18 +901,18 @@ final class SiteGameTests {
         if (count(helper, lo, hi, s -> s.is(Blocks.BELL)) != 1) {
             problems.add("keine Glocke");
         }
-        // die Erde endet bei y = 13: darüber stehen die Glockenstube (y 17–18) und das Dach
-        if (!helper.getLevel().getBlockState(o.offset(9, 18, -9)).is(Blocks.BELL)) {
+        // die Erde endet bei y = 13: darüber stehen die Glockenstube (y 14–15, man steigt durch ihre Fenster hinein) und das Dach
+        if (!helper.getLevel().getBlockState(o.offset(9, 15, -9)).is(Blocks.BELL)) {
             problems.add("die Glocke hängt nicht über der Erde");
         }
-        if (count(helper, o.offset(7, 17, -11), o.offset(11, 18, -7), BlockState::isAir) < 8) {
+        if (count(helper, o.offset(7, 14, -11), o.offset(11, 15, -7), BlockState::isAir) < 8) {
             problems.add("die Glockenstube ist zu");
         }
-        int ladder = count(helper, o.offset(9, 1, -10), o.offset(9, 16, -10), s -> s.is(Blocks.LADDER));
-        if (ladder != 16) {
+        int ladder = count(helper, o.offset(9, 1, -10), o.offset(9, 13, -10), s -> s.is(Blocks.LADDER));
+        if (ladder != 13) {
             problems.add("Leiter im Turm: " + ladder);
         }
-        if (!helper.getLevel().getBlockState(o.offset(9, 23, -9)).is(Blocks.LIGHTNING_ROD.waxed().oxidized())) {
+        if (!helper.getLevel().getBlockState(o.offset(9, 20, -9)).is(Blocks.LIGHTNING_ROD.waxed().oxidized())) {
             problems.add("keine Turmspitze");
         }
         // rings um den Turm Geröll statt Gras (eine Lichtung), an den Ecken Mauerstümpfe

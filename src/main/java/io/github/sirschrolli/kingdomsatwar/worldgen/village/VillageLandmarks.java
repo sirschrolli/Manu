@@ -489,6 +489,104 @@ final class VillageLandmarks {
     }
 
     // =====================================================================================
+    // Friedhof (11 × 13, seit 2.1: nur im Vampirdorf)
+    // =====================================================================================
+
+    /**
+     * Der Friedhof eines Vampirdorfs: eine niedrige Mauer aus dunklem Stein mit Seelenlaternen auf den Eckpfeilern, vorn ein
+     * Tor, ein Weg aus Erde zur kleinen Gruft am hinteren Ende (offen, darin ein steinerner Sarkophag mit Kerzen), zu beiden
+     * Seiten Gräber – Grabsteine an der Mauer, davor die Grabhügel, auf manchen Steinen brennt eine Kerze –, und ein toter
+     * Baum in der Ecke.
+     */
+    static void graveyard(Arch a, KingdomVillagePiece piece) {
+        VillageBuilder b = a.b;
+        a.foundation(0, 0, 10, 12, 8);
+        for (int x = 0; x <= 10; x++) {
+            for (int z = 0; z <= 12; z++) {
+                float n = b.noise(x, 0, z);
+                b.set(x, 0, z, (n < 0.22f ? Blocks.PODZOL : n < 0.4f ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK).defaultBlockState());
+                boolean rim = x == 0 || x == 10 || z == 0 || z == 12;
+                if (rim) {
+                    boolean corner = (x == 0 || x == 10) && (z == 0 || z == 12);
+                    b.set(x, 1, z, corner ? a.p.stone() : a.p.stoneWall());
+                    if (corner) {
+                        b.set(x, 2, z, a.p.lantern.defaultBlockState());
+                    }
+                }
+            }
+        }
+        // das Tor zum Weg (offen) und der Weg zur Gruft
+        b.set(5, 1, 0, a.p.trim.fenceGate().defaultBlockState().setValue(FenceGateBlock.FACING, Direction.NORTH).setValue(FenceGateBlock.OPEN, true));
+        for (int z = 0; z <= 9; z++) {
+            b.set(5, 0, z, (z % 4 == 3 ? Blocks.COARSE_DIRT : Blocks.DIRT_PATH).defaultBlockState());
+        }
+        VillageBuildings.entrance(a, piece, 5, 5);
+        // die Gräber: frei stehende Grabsteine, davor zum Weg hin der Hügel
+        Block[] stones = {Blocks.POLISHED_BLACKSTONE_BRICK_WALL, Blocks.DEEPSLATE_BRICK_WALL, Blocks.MOSSY_STONE_BRICK_WALL,
+                Blocks.POLISHED_DEEPSLATE_WALL, Blocks.STONE_BRICK_WALL};
+        for (int gz = 2; gz <= 8; gz += 2) {
+            for (int side = 0; side < 2; side++) {
+                int stoneX = side == 0 ? 2 : 8;
+                int dir = side == 0 ? 1 : -1;
+                float n = b.noise(stoneX, 1, gz);
+                if (n > 0.85f) {
+                    continue;       // ein leerer Platz – noch frei
+                }
+                Block stone = stones[(int) (n * 97) % stones.length];
+                b.set(stoneX, 1, gz, stone.defaultBlockState());
+                if (n < 0.3f) {
+                    // ein hohes Grabmal
+                    b.set(stoneX, 2, gz, stone.defaultBlockState());
+                }
+                if (n > 0.55f) {
+                    // eine Kerze brennt auf dem Stein
+                    Block candle = Blocks.DYED_CANDLE.pick(n > 0.7f ? net.minecraft.world.item.DyeColor.RED : net.minecraft.world.item.DyeColor.BLACK);
+                    b.set(stoneX, 2, gz, candle.defaultBlockState().setValue(CandleBlock.LIT, true).setValue(CandleBlock.CANDLES, 1 + (int) (n * 10) % 3));
+                }
+                for (int k = 1; k <= 2; k++) {
+                    b.set(stoneX + dir * k, 0, gz, (k == 1 ? Blocks.ROOTED_DIRT : Blocks.COARSE_DIRT).defaultBlockState());
+                }
+            }
+        }
+        // die Gruft am hinteren Ende: offen zum Weg, darin der Sarkophag
+        for (int x = 3; x <= 7; x++) {
+            for (int z = 10; z <= 12; z++) {
+                b.set(x, 0, z, Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+                boolean wall = x == 3 || x == 7 || z == 12;
+                for (int y = 1; y <= 3; y++) {
+                    b.set(x, y, z, wall ? a.stone(x, y, z) : Blocks.AIR.defaultBlockState());
+                }
+                b.set(x, 4, z, a.p.stone());
+            }
+            // Sturz über dem Eingang
+            b.set(x, 3, 10, x == 3 || x == 7 ? a.p.stone() : Arch.slab(a.p.stoneSlab(), SlabType.TOP));
+        }
+        for (int z = 10; z <= 12; z++) {
+            b.set(3, 5, z, Arch.stairs(a.p.stoneStairs(), Direction.EAST, Half.BOTTOM));
+            b.set(7, 5, z, Arch.stairs(a.p.stoneStairs(), Direction.WEST, Half.BOTTOM));
+            for (int x = 4; x <= 6; x++) {
+                b.set(x, 5, z, x == 5 ? a.p.stone() : Arch.slab(a.p.stoneSlab(), SlabType.BOTTOM));
+            }
+        }
+        b.set(5, 6, 11, a.p.stoneWall());
+        // der Sarkophag mit Kerzen
+        b.set(4, 1, 11, Arch.slab(Blocks.POLISHED_DEEPSLATE_SLAB, SlabType.BOTTOM));
+        b.set(5, 1, 11, Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+        b.set(6, 1, 11, Arch.slab(Blocks.POLISHED_DEEPSLATE_SLAB, SlabType.BOTTOM));
+        b.set(5, 2, 11, Blocks.DYED_CANDLE.pick(net.minecraft.world.item.DyeColor.RED).defaultBlockState().setValue(CandleBlock.LIT, true)
+                .setValue(CandleBlock.CANDLES, 3));
+        // ein toter Baum in der Ecke
+        b.set(9, 0, 11, Blocks.COARSE_DIRT.defaultBlockState());
+        for (int y = 1; y <= 4; y++) {
+            b.set(9, y, 11, a.p.post(Direction.Axis.Y));
+        }
+        b.set(8, 4, 11, a.p.post(Direction.Axis.X));
+        b.set(9, 5, 10, a.p.post(Direction.Axis.Z));
+        b.set(8, 3, 11, a.p.fence());
+        b.set(9, 5, 11, a.p.fence());
+    }
+
+    // =====================================================================================
     // Fischerhütte (7 × 10)
     // =====================================================================================
 

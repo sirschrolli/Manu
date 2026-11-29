@@ -932,17 +932,22 @@ public class ClockTowerPiece extends StructurePiece {
 
         // ------------------------------------------------------------------ Truhen und Herz
 
-        /** Zwei Truhen: in der Uhrwerkkammer und in der Glockenstube (in Ecken, über denen die Treppe hoch genug ist). */
+        /**
+         * Zwei Truhen: in der Uhrwerkkammer in einer Nische des Kerns, an der die Treppe vorbeiführt (die Truhe steht auf
+         * Höhe der Stufe davor), und in der Glockenstube in einer Ecke.
+         */
         void chests(RandomSource random, @Nullable ClockTowerPiece piece) {
-            this.chest(random, piece, gearRoomChest(new BlockPos(this.cx, this.f, this.cz)));
-            this.chest(random, piece, bellRoomChest(new BlockPos(this.cx, this.f, this.cz)));
+            BlockPos gear = gearRoomChest(new BlockPos(this.cx, this.f, this.cz));
+            this.set(gear.getX(), gear.getY() + 1, gear.getZ(), Blocks.AIR.defaultBlockState());
+            this.chest(random, piece, gear, Direction.WEST);
+            BlockPos bell = bellRoomChest(new BlockPos(this.cx, this.f, this.cz));
+            this.chest(random, piece, bell, Direction.fromYRot(Math.toDegrees(Math.atan2(this.tz - bell.getZ(), this.tx - bell.getX())) - 90.0));
         }
 
-        void chest(RandomSource random, @Nullable ClockTowerPiece piece, BlockPos pos) {
+        void chest(RandomSource random, @Nullable ClockTowerPiece piece, BlockPos pos, Direction facing) {
             if (!this.box.isInside(pos)) {
                 return;
             }
-            Direction facing = Direction.fromYRot(Math.toDegrees(Math.atan2(this.tz - pos.getZ(), this.tx - pos.getX())) - 90.0);
             BlockState state = Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, facing);
             if (piece != null) {
                 piece.createChest(this.level, this.box, random, pos, ModLootTables.CLOCK_TOWER_CHEST, state);
@@ -966,9 +971,12 @@ public class ClockTowerPiece extends StructurePiece {
         }
     }
 
-    /** Die Truhe der Uhrwerkkammer: in einer äußeren Ecke, über der die Treppe erst weit oben vorbeiführt. */
+    /**
+     * Die Truhe der Uhrwerkkammer: in einer Nische im Westen des Kerns aus Uhrwerk, neben der Stufe der Wendeltreppe davor
+     * (auf deren Höhe – im Vorbeigehen greift man hinein; auf dem Boden unter der Treppe käme man nicht an sie heran).
+     */
     public static BlockPos gearRoomChest(BlockPos center) {
-        return roomCorner(center, GEAR_ROOM, 21);
+        return tower(center).offset(-2, Builder.step(-3, 0) + 1, 0);
     }
 
     /** Die Truhe der Glockenstube. */
