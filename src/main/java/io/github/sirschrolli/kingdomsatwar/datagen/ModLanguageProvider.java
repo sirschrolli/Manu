@@ -54,6 +54,7 @@ public class ModLanguageProvider extends LanguageProvider {
         BountyLang.register(this::text);
         RiddleLang.register(this::text);
         BorderLang.register(this::text);
+        EnvoyLang.register(this::text);
         BloodMoonLang.register(this::text);
         SeasonLang.register(this::text);
         MeteorLang.register(this::text);

@@ -359,7 +359,7 @@ public final class RealmBorders {
         RealmState state = RealmState.of(level);
         for (Realm realm : realms) {
             boolean already = state.atWar(realm, player.getUUID());
-            state.declareWar(realm, player.getUUID());
+            Diplomacy.war(level, realm, player.getUUID());
             if (!already) {
                 player.sendSystemMessage(Component.translatable("border.kingdomsatwar.desecrated", realm.displayName()).withStyle(ChatFormatting.RED));
             }

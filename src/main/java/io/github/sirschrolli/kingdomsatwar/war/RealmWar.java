@@ -169,6 +169,7 @@ public final class RealmWar {
                 remember(level, piece);
                 reinforce(level, piece);
                 payTribute(level, piece);
+                Diplomacy.ensureEnvoy(level, piece);
             }
         }
     }
@@ -327,6 +328,8 @@ public final class RealmWar {
             player.sendSystemMessage(Component.translatable("realm.kingdomsatwar.discover.hint", realm.displayName(), realm.ruler())
                     .withStyle(ChatFormatting.GRAY));
             player.sendSystemMessage(traits(realm));
+            // seit 3.0.2: wie man verhandelt
+            player.sendSystemMessage(Component.translatable("realm.kingdomsatwar.discover.envoy").withStyle(ChatFormatting.DARK_GRAY));
         }
         level.playSound(null, player.blockPosition(), SoundEvents.RAID_HORN.value(), SoundSource.AMBIENT, 0.6f, 1.15f);
     }
@@ -582,6 +585,13 @@ public final class RealmWar {
                 w -> w.realm() == realm)) {
             level.sendParticles(ParticleTypes.POOF, warrior.getX(), warrior.getY() + 1.0, warrior.getZ(), 12, 0.3, 0.6, 0.3, 0.02);
             warrior.discard();
+        }
+        // seit 3.0.2: auch der Gesandte verlässt den Hof – mit dem Eroberer verhandelt niemand mehr
+        for (io.github.sirschrolli.kingdomsatwar.entity.realm.RealmEnvoyEntity envoy : level.getEntitiesOfClass(
+                io.github.sirschrolli.kingdomsatwar.entity.realm.RealmEnvoyEntity.class, AABB.of(piece.getBoundingBox()).inflate(32.0),
+                e -> e.realm() == realm)) {
+            level.sendParticles(ParticleTypes.POOF, envoy.getX(), envoy.getY() + 1.0, envoy.getZ(), 12, 0.3, 0.6, 0.3, 0.02);
+            envoy.discard();
         }
         BlockPos standard = piece.world(piece.plan().standard());
         level.playSound(null, standard, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.2f, 1.0f);

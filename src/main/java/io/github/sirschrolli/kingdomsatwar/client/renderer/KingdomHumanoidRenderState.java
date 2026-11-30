@@ -10,6 +10,8 @@ public class KingdomHumanoidRenderState extends HumanoidRenderState {
     /** Fortschritt der Gesten (0 = keine). */
     public float salute;
     public float cheer;
+    /** Seit 3.0.2: wie weit er auf ein Knie gesunken ist (0 steht, 1 kniet) – wer sich ergeben hat. */
+    public float kneel;
     /** Zusatzteile am Modell. */
     public boolean cape;
     public boolean plume;

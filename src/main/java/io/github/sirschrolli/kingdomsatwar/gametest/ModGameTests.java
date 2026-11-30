@@ -303,6 +303,7 @@ public final class ModGameTests {
         WarGameTests.init();       // Krieg der Königreiche: Stammburgen und ihre Besatzung
         RealmsGameTests.init();    // die vielen Reiche (3.0): Namen, Bergfried, Burg, Eroberung, Stärken und Schwächen
         BorderGameTests.init();    // Land und Grenzen (3.0.1): Grenzsteine, Wachtürme, eigenes Land, Wachen
+        DiplomacyGameTests.init(); // Verhandeln (3.0.2): Frieden, Verträge, Tribut, weiße Fahne, Gefangene, Ehrenwort
         RulesGameTests.init();     // Regeln: Mod-Sperre, Koordinaten, Härte, Verzauberungen
         KawCommandGameTests.init(); // /kaw: Dimensionen, Bosse, Bauwerke, Landeplätze, Reisen per Klick
         BossLootGameTests.init(); // Beute der Bosse, die mehrfach kommen: Sonderstück beim ersten Sieg sicher, danach selten
@@ -399,6 +400,7 @@ public final class ModGameTests {
         WarGameTests.register(event, environment);
         RealmsGameTests.register(event, environment);
         BorderGameTests.register(event, environment);
+        DiplomacyGameTests.register(event, environment);
         RulesGameTests.register(event, environment);
         KawCommandGameTests.register(event, environment);
         BossLootGameTests.register(event, environment);

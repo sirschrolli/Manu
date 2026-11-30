@@ -46,6 +46,10 @@ public class RealmWarriorRenderer extends HumanoidMobRenderer<RealmWarriorEntity
         state.plume = role == WarriorRole.CAPTAIN || role == WarriorRole.KNIGHT && warrior.variant() == 1;
         state.quiver = role.ranged();
         state.rank = 0;
+        state.kneel = warrior.kneel(partialTicks);
+        if (state.kneel > 0.0f) {
+            state.isCrouching = false;
+        }
         SoldierRenderer.extractCape(warrior, state, partialTicks);
     }
 

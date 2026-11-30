@@ -45,6 +45,11 @@ public interface CastlePlan {
     /** Die Schatztruhe des Herrschers (hierhin fließt nach der Eroberung der Tribut). */
     BlockPos treasury();
 
+    /** Wo der Gesandte des Reichs steht (seit 3.0.2): neben dem Herrscher, zwei Schritte vor dem Thron und zwei zur Seite. */
+    default BlockPos envoy() {
+        return this.throne().offset(2, -1, 2);
+    }
+
     /** Wo die Besatzung steht. */
     List<RealmCastle.Post> posts();
 

@@ -189,6 +189,88 @@ def lord(realm: dict) -> gs.Skin:
     return s
 
 
+# Seit 3.0.2: die Gesandten – je Reich einer (die kleineren Reiche je Feldfarbe), ohne Rüstung
+ENVOYS = [("light", "brown", "hazel", "plain", False)]
+GREAT_ENVOYS = {
+    "eisenmark": ("light", "gray", "blue", "mustache", False),
+    "rabenstein": ("light", "black", "gray", "plain", False),
+    "dornfels": ("tan", "black", "brown", "beard", False),
+    "silberau": ("light", "blond", "green", "plain", False),
+}
+
+
+def envoy(realm: dict, args) -> gs.Skin:
+    """
+    Ein Gesandter: Barett im Rock des Reichs mit Goldband und weißer Feder, ein Wappenrock mit dem Zeichen des Reichs über einem
+    Hemd mit weißem Kragen, Gürtel mit Tasche, Ärmel mit Goldbund, dunkle Hosen und Stiefel, ein Umhang mit Goldsaum und dem Zeichen.
+    """
+    skin_name, hair_name, iris, face, feminine = args
+    with Colors(realm):
+        s = gs.Skin()
+        skin, hair = gs.SKINS[skin_name], gs.HAIRS[hair_name]
+        gs.paint_head(s, skin, hair, gs.IRISES[iris], face, long_hair=feminine)
+        t = gs.tabard_codes({"W": hexc("#f2efe6"), "w": hexc("#d6d0c2"), "S": skin[2], "s": skin[1]})
+        # das Barett: oben weich in der Farbe des Reichs, unten das Goldband; das Gesicht bleibt frei
+        s.art("hat", "top", ["rrRRRRrr", "rRRRRRRr", "RRRRRRRR", "RRRRRRRR", "RRRRRRRR", "RRRRRRRR", "rRRRRRRr", "rrRRRRrr"], t)
+        s.art("hat", "front", ["rRRRRRRr", "GgGyyGgG", "        ", "        ", "        ", "        ", "        ", "        "], t)
+        for face_ in ("right", "left"):
+            s.art("hat", face_, ["rRRRRRRR", "GGGGGGGG", "        ", "        ", "        ", "        ", "        ", "        "], t)
+        s.art("hat", "back", ["RRRRRRRR", "GGGGGGGG", "rRRRRRRr", "        ", "        ", "        ", "        ", "        "], t)
+        s.clear("hat", ("bottom",))
+        gs.paint_plume(s, hexc("#ece6d8"), hexc("#fbf8f1"), hexc("#bdb5a4"))
+        # der Rock: weißer Kragen, darunter der Wappenrock (das Zeichen setzt stamp), Gürtel mit Schnalle und Tasche, Saum
+        front = ["wWWWWWWw", "RRRRRRRR", "RRRRRRRR", "RRRRRRRR", "RRRRRRRR", "RRRRRRRR", "RRRRRRRR", "lLLGyLLl",
+                 "RRRRRRLR", "RRRRRRnR", "RRRRRRRR", "gGgggGgg"]
+        back = ["wWWWWWWw", "RRRRRRRR", "RRRRRRRR", "RRRRRRRR", "RRRRRRRR", "RRRRRRRR", "RRRRRRRR", "lLLLLLLl",
+                "RRRRRRRR", "RRRRRRRR", "RRRRRRRR", "gGggggGg"]
+        for part in ("body", "jacket"):
+            s.art(part, "front", front, t)
+            s.art(part, "back", back, t)
+            for side_ in ("right", "left"):
+                s.art(part, side_, ["wWWw", "RRRR", "RRRR", "RRRR", "RRRR", "RRRR", "RRRR", "lLLl", "RRRR", "RRRR", "RRRR", "gGgg"], t)
+            s.art(part, "top", ["wWWWWWWw", "WWwWWwWW", "WWwWWwWW", "wWWWWWWw"], t)
+            s.fill(part, "bottom", gs.RED[1])
+        # die Ärmel: Stoff des Reichs, ein Goldbund am Handgelenk, die Hände frei
+        for arm, sleeve in (("rarm", "rsleeve"), ("larm", "lsleeve")):
+            s.fill_all(arm, gs.cloth(gs.RED, 3, arm, folds=(2,)), ("top", "right", "front", "left", "back"))
+            s.band(arm, 8, gs.GOLD[3])
+            s.rows(arm, 9, 11, lambda x, y, w, h: skin[2] if y < 11 else skin[1])
+            s.fill(arm, "bottom", skin[1])
+            s.clear(sleeve)
+        # dunkle Hosen und Stiefel
+        for leg, pants in (("rleg", "rpants"), ("lleg", "lpants")):
+            s.fill_all(leg, gs.cloth(gs.WOOL, 1, leg, shade_bottom=False), ("top", "right", "front", "left", "back"))
+            gs.boots(s, leg, 7, pal("#120e0c", "#1e1814", "#2c241e", "#3c3229", "#5a4a3c"))
+            s.clear(pants)
+        # der Umhang: Stoff des Reichs mit Goldsaum, hinten das Zeichen
+        cape_out = []
+        for y in range(16):
+            row = ""
+            for x in range(10):
+                if y == 0:
+                    row += "o"
+                elif x in (0, 9) or y == 15:
+                    row += "G" if (x + y) % 2 else "g"
+                elif y == 14:
+                    row += "q"
+                else:
+                    row += "R"
+            cape_out.append(row)
+        s.art("cape", "back", cape_out, t)
+        s.art("cape", "front", ["o" * 10] + ["q" + "r" * 8 + "q" for _ in range(14)] + ["g" * 10], t)
+        s.fill("cape", "right", gs.GOLD[2])
+        s.fill("cape", "left", gs.GOLD[2])
+        s.fill("cape", "top", gs.GOLD[1])
+        s.fill("cape", "bottom", gs.GOLD[2])
+    stamp(s, realm, (1, 6))
+    x0, y0, w, h = gs.face_rect("cape", "back")
+    for y, row in enumerate(MARKS[realm["mark"]]):
+        for x, ch in enumerate(row):
+            if ch == "#":
+                s.set(x0 + 2 + x, y0 + 4 + y, realm["charge"])
+    return s
+
+
 def all_skins() -> dict[str, Image.Image]:
     out: dict[str, Image.Image] = {}
     for rid, realm in REALMS.items():
@@ -203,6 +285,7 @@ def all_skins() -> dict[str, Image.Image]:
         for i, args in enumerate(CAPTAINS):
             out[f"{rid}/captain_{i + 1}"] = captain(realm, args).img
         out[f"{rid}/lord_1"] = lord(realm).img
+        out[f"{rid}/envoy"] = envoy(realm, GREAT_ENVOYS[rid]).img
     for color, base in LESSER.items():
         rid = f"lesser/{color}"
         for i, args in enumerate(FOOTMEN):
@@ -217,6 +300,7 @@ def all_skins() -> dict[str, Image.Image]:
             out[f"{rid}/captain_{i + 1}"] = captain(base, args).img
         for i, face in enumerate(LESSER_LORDS):
             out[f"{rid}/lord_{i + 1}"] = lord(dict(base, lord=face)).img
+        out[f"{rid}/envoy"] = envoy(base, ENVOYS[0]).img
     return out
 
 

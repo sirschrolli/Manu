@@ -16,7 +16,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class ModNetwork {
     /** Erhöhen, wenn sich Nachrichten ändern – Client und Server müssen zusammenpassen. */
-    private static final String PROTOCOL = "24";   // 2.4.2: Sternschnuppen
+    private static final String PROTOCOL = "25";   // 3.0.2: Verhandeln
 
     /** Eine angemeldete Nachricht: ihre Art, ihr Codec und die Richtung ({@code toServer}: vom Spiel zum Server). */
     public record Registered(CustomPacketPayload.Type<?> type, StreamCodec<? super RegistryFriendlyByteBuf, ?> codec, boolean toServer) {}
@@ -75,6 +75,7 @@ public final class ModNetwork {
         toServer(registrar, BloodSkillPayload.TYPE, BloodSkillPayload.STREAM_CODEC, BloodSkillPayload::handle);
         toServer(registrar, ForgeStrikePayload.TYPE, ForgeStrikePayload.STREAM_CODEC, ForgeStrikePayload::handle);
         toServer(registrar, TakeWantedPayload.TYPE, TakeWantedPayload.STREAM_CODEC, TakeWantedPayload::handle);
+        toServer(registrar, EnvoyActionPayload.TYPE, EnvoyActionPayload.STREAM_CODEC, EnvoyActionPayload::handle);
         toClient(registrar, OpenSavePlanPayload.TYPE, OpenSavePlanPayload.STREAM_CODEC);
         toClient(registrar, ForgeStartPayload.TYPE, ForgeStartPayload.STREAM_CODEC);
         toClient(registrar, PlanListPayload.TYPE, PlanListPayload.STREAM_CODEC);
@@ -106,6 +107,7 @@ public final class ModNetwork {
         toClient(registrar, OpenRiddlePayload.TYPE, OpenRiddlePayload.STREAM_CODEC);
         toClient(registrar, BloodMoonPayload.TYPE, BloodMoonPayload.STREAM_CODEC);
         toClient(registrar, MeteorShowerPayload.TYPE, MeteorShowerPayload.STREAM_CODEC);
+        toClient(registrar, OpenEnvoyPayload.TYPE, OpenEnvoyPayload.STREAM_CODEC);
     }
 
     private static <T extends CustomPacketPayload> void toServer(PayloadRegistrar registrar, CustomPacketPayload.Type<T> type,

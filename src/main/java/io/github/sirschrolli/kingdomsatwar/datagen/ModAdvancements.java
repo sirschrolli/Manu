@@ -410,6 +410,18 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .when("land", p -> granted())
                 .text("My Land", "Mein Land", "Stake out the land of your settlement with border stones",
                         "Stecke mit Grenzsteinen das Land deiner Siedlung ab");
+        // Verhandeln (3.0.2)
+        node("kingdoms/envoy", "kingdoms/realm_castle", () -> io.github.sirschrolli.kingdomsatwar.registry.Envoys.CHARTER.get())
+                .when("treaty", p -> granted())
+                .text("At the Negotiating Table", "Am Verhandlungstisch", "Make peace or a treaty with the envoy of a realm",
+                        "Schließe beim Gesandten eines Reichs Frieden oder einen Vertrag");
+        node("kingdoms/parole", "kingdoms/realm_warrior", () -> io.github.sirschrolli.kingdomsatwar.registry.Envoys.PAROLE.get())
+                .when("parole", p -> granted())
+                .text("On My Honour", "Auf mein Ehrenwort", "Defeat a knight who yields and gives you his word",
+                        "Besiege einen Ritter, der sich ergibt und dir sein Ehrenwort gibt");
+        node("kingdoms/alliance", "kingdoms/envoy", vanilla(Items.SHIELD)).goal()
+                .when("alliance", p -> granted())
+                .text("Brothers in Arms", "Waffenbrüder", "Forge an alliance with a realm", "Schließe ein Bündnis mit einem Reich");
         node("kingdoms/siege", "kingdoms/realm_warrior", ModItems.CATAPULT_KIT).any()
                 .when("catapult", p -> p.has(ModItems.CATAPULT_KIT.get())).when("trebuchet", p -> p.has(ModItems.TREBUCHET_KIT.get()))
                 .when("ballista", p -> p.has(ModItems.BALLISTA_KIT.get())).when("ram", p -> p.has(ModItems.BATTERING_RAM_KIT.get()))

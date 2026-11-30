@@ -121,6 +121,7 @@ final class WarGameTests {
         if (warriors.stream().anyMatch(w -> w.realm() != Realm.DORNFELS)) {
             problems.add("Krieger eines fremden Reichs");
         }
+        problems.addAll(RealmsGameTests.envoy(level, piece, Realm.DORNFELS));
         int chests = 0;
         int banners = 0;
         int painted = 0;

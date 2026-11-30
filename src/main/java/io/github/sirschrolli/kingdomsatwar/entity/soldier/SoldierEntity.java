@@ -768,6 +768,10 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
             if (other.getUUID().equals(owner)) {
                 return true;
             }
+            // seit 3.0.2: die Waffenhilfe eines verbündeten Reichs kämpft an der Seite des Herrn
+            if (other instanceof io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity warrior && owner.equals(warrior.escortOf())) {
+                return true;
+            }
             if (other instanceof OwnableEntity ownable && ownable.getOwnerReference() != null
                     && owner.equals(ownable.getOwnerReference().getUUID())) {
                 return true;
@@ -821,6 +825,12 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
     /** Monster (außer Creepern und "neutralen" Wesen wie Endermen) und Banditen sind Feinde. */
     private boolean isHostile(LivingEntity target) {
         if (!(target instanceof Enemy) || target instanceof Creeper || target instanceof NeutralMob || this.isAlliedTo(target)) {
+            return false;
+        }
+        // seit 3.0.2: die Krieger eines Reichs, mit dem der Herr nicht im Krieg liegt, sind keine Feinde
+        if (target instanceof io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity warrior && this.getOwnerId() != null
+                && this.level() instanceof ServerLevel level
+                && !io.github.sirschrolli.kingdomsatwar.war.RealmState.of(level).atWar(warrior.realm(), this.getOwnerId())) {
             return false;
         }
         // wer Stellung hält, jagt keine Feinde weit weg vom Posten
@@ -1562,6 +1572,10 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
 
     @Override
     public void die(DamageSource source) {
+        // seit 3.0.2: gegen die Krieger eines Reichs gerät mancher in Gefangenschaft, statt zu fallen
+        if (this.level() instanceof ServerLevel captive && io.github.sirschrolli.kingdomsatwar.war.Diplomacy.capture(captive, this, source)) {
+            return;
+        }
         super.die(source);
         if (this.level() instanceof ServerLevel level) {
             io.github.sirschrolli.kingdomsatwar.army.ArmyRoster.discharge(level.getServer(), this.getUUID());

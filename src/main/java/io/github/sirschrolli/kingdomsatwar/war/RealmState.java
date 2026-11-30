@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.sirschrolli.kingdomsatwar.registry.ModAttachments;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -13,15 +14,143 @@ import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Der Zustand der vier Reiche (Anhang an der Oberwelt): Lage und Drehung der Stammburg (sobald sie erzeugt wurde), ob
  * der Herrscher gefallen ist, wer die Burg erobert hat und seit wann, wer mit dem Reich im Krieg liegt, wie viele
- * Krieger gefallen sind und wann zuletzt Tribut gezahlt wurde.
+ * Krieger gefallen sind und wann zuletzt Tribut gezahlt wurde. Seit 3.0.2 auch, was jeder Spieler mit dem Reich abgemacht hat
+ * ({@link Pact}), welche seiner Soldaten das Reich gefangen hält und wann sein Gesandter gefallen ist.
  */
 public final class RealmState {
+    /** Ein Vertrag mit einem Reich (seit 3.0.2). */
+    public enum Treaty {
+        NONE, TRADE, ALLIANCE;
+
+        static final Codec<Treaty> CODEC = Codec.STRING.xmap(id -> {
+            for (Treaty treaty : values()) {
+                if (treaty.name().equalsIgnoreCase(id)) {
+                    return treaty;
+                }
+            }
+            return NONE;
+        }, treaty -> treaty.name().toLowerCase(java.util.Locale.ROOT));
+    }
+
+    /**
+     * Was ein Spieler mit einem Reich abgemacht hat (seit 3.0.2): welcher Vertrag seit wann, ob das Reich ihm Tribut zahlt (und ab
+     * wann er anfällt), wann zuletzt Frieden geschlossen wurde (−1: nie), bis wann das Reich nicht mit ihm verhandelt, wann es zuletzt
+     * Waffenhilfe schickte (−1: nie) und bis wann seine weiße Fahne nichts gilt.
+     */
+    public static final class Pact {
+        static final Codec<Pact> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Treaty.CODEC.optionalFieldOf("treaty", Treaty.NONE).forGetter(p -> p.treaty),
+                Codec.LONG.optionalFieldOf("since", 0L).forGetter(p -> p.since),
+                Codec.BOOL.optionalFieldOf("tributary", false).forGetter(p -> p.tributary),
+                Codec.LONG.optionalFieldOf("tribute_from", 0L).forGetter(p -> p.tributeFrom),
+                Codec.LONG.optionalFieldOf("peace_at", -1L).forGetter(p -> p.peaceAt),
+                Codec.LONG.optionalFieldOf("refuse_until", 0L).forGetter(p -> p.refuseUntil),
+                Codec.LONG.optionalFieldOf("aid_at", -1L).forGetter(p -> p.aidAt),
+                Codec.LONG.optionalFieldOf("faithless_until", 0L).forGetter(p -> p.faithlessUntil)
+        ).apply(instance, Pact::new));
+
+        private Treaty treaty = Treaty.NONE;
+        private long since;
+        private boolean tributary;
+        private long tributeFrom;
+        private long peaceAt = -1L;
+        private long refuseUntil;
+        private long aidAt = -1L;
+        private long faithlessUntil;
+
+        Pact() {}
+
+        private Pact(Treaty treaty, long since, boolean tributary, long tributeFrom, long peaceAt, long refuseUntil, long aidAt,
+                long faithlessUntil) {
+            this.treaty = treaty;
+            this.since = since;
+            this.tributary = tributary;
+            this.tributeFrom = tributeFrom;
+            this.peaceAt = peaceAt;
+            this.refuseUntil = refuseUntil;
+            this.aidAt = aidAt;
+            this.faithlessUntil = faithlessUntil;
+        }
+
+        public Treaty treaty() {
+            return this.treaty;
+        }
+
+        public void setTreaty(Treaty treaty) {
+            this.treaty = treaty;
+        }
+
+        /** Seit wann der Vertrag gilt (Spielzeit). */
+        public long since() {
+            return this.since;
+        }
+
+        public void setSince(long since) {
+            this.since = since;
+        }
+
+        /** Zahlt das Reich dem Spieler Tribut (es hat sich unterworfen)? */
+        public boolean tributary() {
+            return this.tributary;
+        }
+
+        public void setTributary(boolean tributary) {
+            this.tributary = tributary;
+        }
+
+        /** Ab wann der noch nicht abgeholte Tribut anfällt (Spielzeit). */
+        public long tributeFrom() {
+            return this.tributeFrom;
+        }
+
+        public void setTributeFrom(long tributeFrom) {
+            this.tributeFrom = tributeFrom;
+        }
+
+        /** Wann zuletzt Frieden geschlossen wurde (−1: nie). */
+        public long peaceAt() {
+            return this.peaceAt;
+        }
+
+        public void setPeaceAt(long peaceAt) {
+            this.peaceAt = peaceAt;
+        }
+
+        /** Bis wann das Reich nicht mit dem Spieler verhandelt (Spielzeit). */
+        public long refuseUntil() {
+            return this.refuseUntil;
+        }
+
+        public void setRefuseUntil(long refuseUntil) {
+            this.refuseUntil = refuseUntil;
+        }
+
+        /** Wann das Reich zuletzt Waffenhilfe schickte (−1: nie). */
+        public long aidAt() {
+            return this.aidAt;
+        }
+
+        public void setAidAt(long aidAt) {
+            this.aidAt = aidAt;
+        }
+
+        /** Bis wann die weiße Fahne des Spielers nichts gilt (nach Verrat). */
+        public long faithlessUntil() {
+            return this.faithlessUntil;
+        }
+
+        public void setFaithlessUntil(long faithlessUntil) {
+            this.faithlessUntil = faithlessUntil;
+        }
+    }
+
     /** Ein Reich. */
     public static final class Entry {
         static final Codec<Entry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -34,7 +163,19 @@ public final class RealmState {
                 Codec.INT.optionalFieldOf("fallen", 0).forGetter(e -> e.fallen),
                 Codec.LONG.optionalFieldOf("last_tribute", 0L).forGetter(e -> e.lastTribute),
                 Codec.INT.optionalFieldOf("garrison", 0).forGetter(e -> e.garrison),
-                Codec.LONG.optionalFieldOf("last_reinforcement", 0L).forGetter(e -> e.lastReinforcement)
+                Codec.LONG.optionalFieldOf("last_reinforcement", 0L).forGetter(e -> e.lastReinforcement),
+                Codec.unboundedMap(UUIDUtil.STRING_CODEC, Pact.CODEC).optionalFieldOf("pacts", Map.of()).forGetter(e -> Map.copyOf(e.pacts)),
+                Codec.unboundedMap(UUIDUtil.STRING_CODEC, CompoundTag.CODEC.listOf()).optionalFieldOf("prisoners", Map.of())
+                        .forGetter(e -> {
+                            Map<UUID, List<CompoundTag>> out = new LinkedHashMap<>();
+                            e.prisoners.forEach((player, list) -> {
+                                if (!list.isEmpty()) {
+                                    out.put(player, List.copyOf(list));
+                                }
+                            });
+                            return out;
+                        }),
+                Codec.LONG.optionalFieldOf("envoy_gone", 0L).forGetter(e -> e.envoyGone)
         ).apply(instance, Entry::new));
 
         private @Nullable BlockPos castle;
@@ -47,13 +188,18 @@ public final class RealmState {
         private long lastTribute;
         private int garrison;
         private long lastReinforcement;
+        /** Seit 3.0.2: was jeder Spieler mit dem Reich abgemacht hat, welche seiner Soldaten es gefangen hält, wann der Gesandte fiel. */
+        private final Map<UUID, Pact> pacts = new HashMap<>();
+        private final Map<UUID, List<CompoundTag>> prisoners = new HashMap<>();
+        private long envoyGone;
         /** Spielzeit des letzten Alarms (nicht gespeichert). */
         private long lastAlarm = -100000L;
 
         Entry() {}
 
         private Entry(Optional<BlockPos> castle, int rotation, boolean lordFallen, Optional<UUID> conqueror, long conqueredAt,
-                List<UUID> enemies, int fallen, long lastTribute, int garrison, long lastReinforcement) {
+                List<UUID> enemies, int fallen, long lastTribute, int garrison, long lastReinforcement, Map<UUID, Pact> pacts,
+                Map<UUID, List<CompoundTag>> prisoners, long envoyGone) {
             this.castle = castle.orElse(null);
             this.rotation = rotation;
             this.lordFallen = lordFallen;
@@ -64,6 +210,9 @@ public final class RealmState {
             this.lastTribute = lastTribute;
             this.garrison = garrison;
             this.lastReinforcement = lastReinforcement;
+            this.pacts.putAll(pacts);
+            prisoners.forEach((player, list) -> this.prisoners.put(player, new ArrayList<>(list)));
+            this.envoyGone = envoyGone;
         }
     }
 
@@ -233,6 +382,34 @@ public final class RealmState {
         }
         entry.lastAlarm = gameTime;
         return true;
+    }
+
+    // =====================================================================================
+    // Verhandeln (seit 3.0.2)
+    // =====================================================================================
+
+    /** Was der Spieler mit dem Reich abgemacht hat (wird angelegt, wenn es noch nichts gibt). */
+    public Pact pact(Realm realm, UUID player) {
+        return this.entry(realm).pacts.computeIfAbsent(player, id -> new Pact());
+    }
+
+    /** Was der Spieler mit dem Reich abgemacht hat ({@code null}: nichts). */
+    public @Nullable Pact pactIfPresent(Realm realm, UUID player) {
+        return this.entry(realm).pacts.get(player);
+    }
+
+    /** Die Soldaten des Spielers, die das Reich gefangen hält (veränderbar; die ältesten zuerst). */
+    public List<CompoundTag> prisoners(Realm realm, UUID player) {
+        return this.entry(realm).prisoners.computeIfAbsent(player, id -> new ArrayList<>());
+    }
+
+    /** Wann der Gesandte des Reichs zuletzt gefallen ist (0: nie). */
+    public long envoyGone(Realm realm) {
+        return this.entry(realm).envoyGone;
+    }
+
+    public void setEnvoyGone(Realm realm, long gameTime) {
+        this.entry(realm).envoyGone = gameTime;
     }
 
     /** Alles zurück auf Anfang (nur für Befehle und Tests). */

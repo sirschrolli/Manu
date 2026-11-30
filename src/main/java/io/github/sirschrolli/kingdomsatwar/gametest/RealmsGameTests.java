@@ -270,9 +270,34 @@ final class RealmsGameTests {
                 || treasury.getLootTable() == null || !treasury.getLootTable().equals(ModLootTables.REALM_LESSER_TREASURY)) {
             problems.add("keine karge Schatztruhe bei " + plan.treasury());
         }
+        problems.addAll(envoy(level, piece, realm));
         for (RealmWarriorEntity warrior : warriors) {
             warrior.discard();
         }
+        return problems;
+    }
+
+    /** Seit 3.0.2: genau ein Gesandter des Reichs, frei stehend im Thronsaal neben dem Herrscher (danach entfernt). */
+    static List<String> envoy(ServerLevel level, RealmCastlePiece piece, Realm realm) {
+        List<String> problems = new ArrayList<>();
+        List<io.github.sirschrolli.kingdomsatwar.entity.realm.RealmEnvoyEntity> envoys = level.getEntitiesOfClass(
+                io.github.sirschrolli.kingdomsatwar.entity.realm.RealmEnvoyEntity.class, AABB.of(piece.getBoundingBox()));
+        if (envoys.size() != 1 || envoys.getFirst().realm() != realm) {
+            problems.add(envoys.size() + " Gesandte");
+        } else {
+            BlockPos feet = piece.world(piece.plan().envoy());
+            BlockState below = level.getBlockState(feet.below());
+            if (level.getBlockState(feet).getCollisionShape(level, feet).max(Direction.Axis.Y) > 0.2
+                    || !level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty()) {
+                problems.add("der Gesandte steckt in " + level.getBlockState(feet));
+            } else if (below.getCollisionShape(level, feet.below()).isEmpty()) {
+                problems.add("der Gesandte schwebt über " + below);
+            }
+            if (!envoys.getFirst().blockPosition().equals(feet)) {
+                problems.add("der Gesandte steht bei " + envoys.getFirst().blockPosition() + " statt " + feet);
+            }
+        }
+        envoys.forEach(net.minecraft.world.entity.Entity::discard);
         return problems;
     }
 

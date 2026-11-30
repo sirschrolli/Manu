@@ -122,6 +122,52 @@ Grenzsteine der Reiche. **Wachen** (`LandWatch`): Ein Soldat, der Wache hält od
 einen Banditen oder einen Plünderer angreift, meldet es den Herren der Siedlung (wer, wie viele, wo vom Stadtbanner aus) und läutet
 eine Glocke in bis zu sechs Blöcken – höchstens einmal je Minute und Siedlung.
 
+## Verhandeln (3.0.2)
+
+**Der Gesandte** (`RealmEnvoyEntity`, `realm_envoy`): An jedem Hof steht neben dem Herrscher ein Gesandter (Thron + (2, −1, 2) in
+Burgkoordinaten, `CastlePlan#envoy`) – im Rock seines Reichs mit dem Zeichen auf der Brust, Barett mit Goldband und weißer Feder,
+Umhang und einer gesiegelten Urkunde in der Hand. Er kommt mit der Burg (beim Bau) und in alten Welten, sobald die Burg geladen ist
+und niemand im Saal zusieht; nicht in eroberten Reichen (bei der Eroberung verlässt er den Hof). Er kämpft nicht. Wer ihn angreift,
+liegt mit dem Reich im Krieg und kann drei Tage nicht verhandeln; fällt er, kommt nach einem Tag ein neuer. Ist der Herrscher gefallen,
+gibt es niemanden mehr, mit dem man verhandeln könnte.
+
+**Wer durch das Tor darf** (`Diplomacy#welcome`): wer eine **weiße Fahne** hält (ein weißes Banner ohne Muster) – auch im Krieg –, und
+wer im Frieden einen Vertrag mit dem Reich hat oder dem es Tribut zahlt. Die Krieger lassen sie in Ruhe (auch Turmwachen und
+Streifen). Wer unter der weißen Fahne einen Krieger angreift, begeht **Verrat**: einen Tag gilt seine Fahne nichts, drei Tage
+verhandelt das Reich nicht, und es ist Krieg. Wer mit einem Vertrag einen Krieger angreift, bricht ihn (Krieg). Eigene Soldaten
+greifen die Krieger eines Reichs nur an, wenn ihr Herr mit ihm im Krieg liegt.
+
+**Das Fenster des Gesandten** (Rechtsklick): der Gesandte im Bilderrahmen, darunter das Wappen, daneben Reich, Herrscher, Stärke und
+Schwäche und wie man zueinander steht (im Krieg auch, wie viel seiner Besatzung das Reich verloren hat); darunter die Angebote, die
+gerade passen (was noch nicht geht, mit dem Grund), unten Börse, Gefangene und Ehrenworte.
+
+| Angebot | wann | Preis | Wirkung |
+|---|---|---|---|
+| Frieden | im Krieg | Sühnegeld: 4 Silber × Größe, weniger, je mehr Krieger das Reich verloren hat (bei der Hälfte nichts) | kein Krieg mehr; drei Tage Waffenruhe – wer sie bricht, ist wortbrüchig (drei Tage keine Verhandlung) |
+| Unterwerfung | im Krieg, wenn das Reich die Hälfte seiner Besatzung verloren hat | – | Frieden, und das Reich ist tributpflichtig |
+| Tribut | tributpflichtig | – (man bekommt) | je Tag 6 Bronze nach dem Reichtum des Reichs (halb so viel wie ein erobertes), höchstens sieben Tage, beim Gesandten abzuholen |
+| Handelsvertrag | im Frieden | 3 Silber × Größe | 10 % Rabatt in den Dörfern des Reichs; seine Krieger lassen einen ziehen |
+| Bündnis | Handelsvertrag seit drei Tagen | 1 Gold × Größe | 15 % Rabatt; seine Krieger greifen an, wer einen in der Nähe angreift; Waffenhilfe |
+| Waffenhilfe | im Bündnis, alle drei Tage | – | 2–4 Krieger (Bergfried 2, Burg 3, sonst 4) folgen einen Tag lang und kämpfen an der Seite |
+| Gefangene austauschen | Ehrenworte des Reichs und eigene Gefangene | – | je ein Ehrenwort gegen einen eigenen Soldaten |
+| Lösegeld fordern | Ehrenworte des Reichs | – (man bekommt) | Ritter 2 Silber, Hauptmann 3 Silber (reiche Reiche anderthalbmal, arme halb so viel) |
+| Freikaufen | eigene Gefangene | 3 Silber je Rang (der Grundrang zählt mit) | ein eigener Soldat kommt frei |
+
+Größe: Bergfried 1, Burg 2, Festung 3, Stammburg 4. Was mit wem abgemacht ist, steht je Spieler im Zustand des Reichs
+(`RealmState.Pact`: Vertrag und seit wann, Tribut und ab wann, letzter Frieden, Verweigerung, Waffenhilfe, Verrat).
+
+**Krieg bricht Verträge:** Wer mit einem Reich in den Krieg zieht (einen Krieger erschlagen, Grenzfrevel, Landnahme, Verrat), dessen
+Handelsvertrag, Bündnis und Tribut sind nichtig (`Diplomacy#war` statt `RealmState#declareWar`).
+
+**Gefangene und Ehrenwort:** Ritter (30 %) und Hauptleute (20 %), die ein Spieler besiegt, ergeben sich manchmal, statt zu fallen: Sie
+sinken auf ein Knie, legen Schwert und Schild ab, geben ihr **Ehrenwort** (ein gesiegelter Brief mit Rang, Name und Reich) und ziehen ab – für ihr Reich
+wie gefallen, und es ist Krieg. Eigene Soldaten, die gegen Krieger eines Reichs fallen, geraten zu 40 % in **Gefangenschaft** – mit
+allem, was sie sind (Rang, Erfahrung, Ausrüstung); höchstens sechs je Reich und Spieler, sonst geht der älteste verloren. Beim Gesandten
+kommen sie frei (Austausch oder Freikaufen) und folgen wieder ihrem Herrn.
+
+Drei neue Fortschritte: **Am Verhandlungstisch** (Frieden oder einen Vertrag schließen), **Auf mein Ehrenwort** (ein Ritter ergibt
+sich) und **Waffenbrüder** (ein Bündnis).
+
 ## Die Schritte
 
 1. **Umbau ohne neue Inhalte:** Das Reich ist kein festes Aufzählungsglied mehr, sondern ein Wert mit Kennung; der Zustand

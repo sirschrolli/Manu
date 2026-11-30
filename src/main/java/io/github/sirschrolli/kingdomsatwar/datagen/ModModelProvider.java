@@ -386,6 +386,10 @@ public class ModModelProvider extends ModelProvider {
         BountyModels.register(blocks);
         BountyModels.registerItems(items);
         BorderModels.register(blocks);
+        // Verhandeln (3.0.2): das Ehrenwort und die Urkunde des Gesandten
+        items.generateFlatItem(io.github.sirschrolli.kingdomsatwar.registry.Envoys.PAROLE.get(), net.minecraft.client.data.models.model.ModelTemplates.FLAT_ITEM);
+        items.generateFlatItem(io.github.sirschrolli.kingdomsatwar.registry.Envoys.CHARTER.get(),
+                net.minecraft.client.data.models.model.ModelTemplates.FLAT_HANDHELD_ITEM);
         // der Blutmondsplitter (2.4.0): plastisch außerhalb des Inventars
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Sky.BLOOD_MOON_SHARD.get());
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Sky.RAW_METEORIC_IRON.get());

@@ -79,6 +79,7 @@ public final class KingdomsAtWar {
         io.github.sirschrolli.kingdomsatwar.registry.Bounty.init();          // seit 2.3.2: Gesuchte Banditen
         io.github.sirschrolli.kingdomsatwar.registry.Riddles.init();         // seit 2.6.0: Rätsel-Schatzsuche
         io.github.sirschrolli.kingdomsatwar.registry.Borders.init();         // seit 3.0.1: Land und Grenzen
+        io.github.sirschrolli.kingdomsatwar.registry.Envoys.init();          // seit 3.0.2: Verhandeln
         io.github.sirschrolli.kingdomsatwar.registry.Sky.init();             // seit 2.4.0: Himmel und Jahreszeiten
         io.github.sirschrolli.kingdomsatwar.registry.Knights.init();         // seit 2.5.0: Ritter und Reiter
         io.github.sirschrolli.kingdomsatwar.registry.ArenaGear.init();       // seit 1.9: Arenasiegel, Sturmdreizack, Wurfnetz, Ventor

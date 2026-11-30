@@ -331,9 +331,8 @@ public final class TownLand {
         if (warning != null && warning.realm() == realm && now - warning.time() < CONFIRM) {
             // die Landnahme: das Reich liegt nun mit dem Spieler (und dem Herrn der Siedlung) im Krieg
             WARNINGS.remove(player.getUUID());
-            state.declareWar(realm, player.getUUID());
-            state.declareWar(realm, town.owner());
-            state.save(level);
+            Diplomacy.war(level, realm, player.getUUID());
+            Diplomacy.war(level, realm, town.owner());
             player.sendSystemMessage(Component.translatable("border.kingdomsatwar.seized", realm.displayName()).withStyle(ChatFormatting.RED));
             level.playSound(null, pos, SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 1.4f, 1.0f);
             return null;

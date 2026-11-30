@@ -229,6 +229,8 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.BANDIT.get(), BanditRenderer::new);
         ModEntities.REALM_WARRIORS.values().forEach(type -> event.registerEntityRenderer(type.get(),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.RealmWarriorRenderer::new));
+        event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Envoys.REALM_ENVOY.get(),
+                io.github.sirschrolli.kingdomsatwar.client.renderer.RealmEnvoyRenderer::new);
         ModEntities.MAGES.values().forEach(type -> event.registerEntityRenderer(type.get(),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.mage.MageRenderer::new));
         event.registerEntityRenderer(ModEntities.MAGE_IMAGE.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.mage.MageRenderer::new);

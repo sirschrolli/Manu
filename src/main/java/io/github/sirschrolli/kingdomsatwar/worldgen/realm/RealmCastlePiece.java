@@ -105,7 +105,7 @@ public class RealmCastlePiece extends StructurePiece {
     }
 
     /** Der Blick nach Süden in Burgkoordinaten als Gierwinkel der Welt (0° ist Süden). */
-    private float southYaw() {
+    public float southYaw() {
         return switch (this.rotation) {
             case NONE -> 0.0f;
             case CLOCKWISE_90 -> 90.0f;
@@ -133,6 +133,10 @@ public class RealmCastlePiece extends StructurePiece {
                 this.realm.has(Realm.Trait.HUNGRY) ? ModLootTables.REALM_MEAGRE_STORES : ModLootTables.REALM_STORES);
         builder.finish();
         this.spawnGarrison(level, chunkBB);
+        // seit 3.0.2: der Gesandte neben dem Herrscher
+        if (chunkBB.isInside(this.world(this.plan.envoy()))) {
+            io.github.sirschrolli.kingdomsatwar.war.Diplomacy.spawnEnvoy(level, this);
+        }
     }
 
     /** Die Besatzung: auf jeden Posten in diesem Chunk ein Krieger des Reichs. */

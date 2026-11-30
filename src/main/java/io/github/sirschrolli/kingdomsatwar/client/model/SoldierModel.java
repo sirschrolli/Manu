@@ -21,15 +21,30 @@ import net.minecraft.util.Mth;
  * (bei Befehlen) und Jubeln mit erhobener Waffe (nach einem Sieg).
  */
 public class SoldierModel extends HumanoidModel<KingdomHumanoidRenderState> {
+    /** Wie tief der Körper beim Knien sinkt (Pixel): die Länge des Unterschenkels weniger seiner halben Dicke. */
+    private static final float KNEEL_DROP = 4.0f;
+
     private final ModelPart cape;
     private final ModelPart plume;
     private final ModelPart quiver;
+    private final ModelPart rightPants;
+    private final ModelPart leftPants;
+    private final ModelPart rightThigh;
+    private final ModelPart rightShin;
+    private final ModelPart leftThigh;
+    private final ModelPart leftShin;
 
     public SoldierModel(ModelPart root) {
         super(root);
         this.cape = this.body.getChild("cape");
         this.plume = this.head.getChild("plume");
         this.quiver = this.body.getChild("quiver");
+        this.rightPants = this.rightLeg.getChild("right_pants");
+        this.leftPants = this.leftLeg.getChild("left_pants");
+        this.rightThigh = this.rightLeg.getChild("right_thigh");
+        this.rightShin = this.rightLeg.getChild("right_shin");
+        this.leftThigh = this.leftLeg.getChild("left_thigh");
+        this.leftShin = this.leftLeg.getChild("left_shin");
     }
 
     public static LayerDefinition createLayer() {
@@ -58,6 +73,30 @@ public class SoldierModel extends HumanoidModel<KingdomHumanoidRenderState> {
                         .texOffs(64, 32).addBox(-2.0f, -1.0f, 0.0f, 4.0f, 11.0f, 3.0f)
                         .texOffs(64, 48).addBox(-1.5f, -4.0f, 0.5f, 3.0f, 3.0f, 2.0f),
                 PartPose.offsetAndRotation(0.5f, 1.0f, 2.3f, 0.0f, 0.0f, -0.5f));
+        // Knien (seit 3.0.2): jedes Bein noch einmal als Ober- und Unterschenkel mit Knie, aus denselben Stellen der Textur
+        // (die obere und die untere Hälfte des Beins); sonst unsichtbar. Der Unterschenkel reicht zwei Pixel in den Oberschenkel
+        // hinein (so klafft am gebeugten Knie keine Lücke) und ist ein Hauch schmaler (so flimmern die Seiten nicht).
+        CubeDeformation pants = deformation.extend(0.25f);
+        CubeDeformation inner = deformation.extend(-0.02f);
+        CubeDeformation innerPants = deformation.extend(0.23f);
+        PartDefinition rightLeg = root.getChild("right_leg");
+        PartDefinition leftLeg = root.getChild("left_leg");
+        rightLeg.addOrReplaceChild("right_thigh", CubeListBuilder.create()
+                        .texOffs(0, 16).addBox(-2.0f, 0.0f, -2.0f, 4.0f, 6.0f, 4.0f, deformation)
+                        .texOffs(0, 32).addBox(-2.0f, 0.0f, -2.0f, 4.0f, 6.0f, 4.0f, pants),
+                PartPose.ZERO);
+        rightLeg.addOrReplaceChild("right_shin", CubeListBuilder.create()
+                        .texOffs(0, 20).addBox(-2.0f, -2.0f, -2.0f, 4.0f, 8.0f, 4.0f, inner)
+                        .texOffs(0, 36).addBox(-2.0f, -2.0f, -2.0f, 4.0f, 8.0f, 4.0f, innerPants),
+                PartPose.offset(0.0f, 6.0f, 0.0f));
+        leftLeg.addOrReplaceChild("left_thigh", CubeListBuilder.create()
+                        .texOffs(16, 48).addBox(-2.0f, 0.0f, -2.0f, 4.0f, 6.0f, 4.0f, deformation)
+                        .texOffs(0, 48).addBox(-2.0f, 0.0f, -2.0f, 4.0f, 6.0f, 4.0f, pants),
+                PartPose.ZERO);
+        leftLeg.addOrReplaceChild("left_shin", CubeListBuilder.create()
+                        .texOffs(16, 52).addBox(-2.0f, -2.0f, -2.0f, 4.0f, 8.0f, 4.0f, inner)
+                        .texOffs(0, 52).addBox(-2.0f, -2.0f, -2.0f, 4.0f, 8.0f, 4.0f, innerPants),
+                PartPose.offset(0.0f, 6.0f, 0.0f));
         return LayerDefinition.create(mesh, 128, 64);
     }
 
@@ -83,6 +122,7 @@ public class SoldierModel extends HumanoidModel<KingdomHumanoidRenderState> {
             this.leftArm.zRot = Mth.lerp(e, this.leftArm.zRot, 0.15f);
             this.head.xRot = Mth.lerp(e, this.head.xRot, -0.35f);
         }
+        this.kneel(state.kneel);
         this.cape.visible = state.cape;
         this.plume.visible = state.plume;
         this.quiver.visible = state.quiver;
@@ -92,6 +132,49 @@ public class SoldierModel extends HumanoidModel<KingdomHumanoidRenderState> {
                 this.cape.xRot += 0.3f;
             }
         }
+    }
+
+    /**
+     * Auf ein Knie (wer sich ergeben hat): das rechte Knie am Boden, der Unterschenkel flach nach hinten; der linke Fuß steht vorn,
+     * der Unterschenkel senkrecht; der Kopf gesenkt, die rechte Hand hängt, die linke ruht auf dem linken Knie.
+     * {@code amount} 0 steht, 1 kniet – dazwischen sinkt er nieder.
+     */
+    private void kneel(float amount) {
+        boolean kneeling = amount > 0.0f;
+        // beim Knien zeichnen Ober- und Unterschenkel das Bein (stehend liegen sie genau übereinander wie das ganze Bein)
+        this.rightLeg.skipDraw = kneeling;
+        this.leftLeg.skipDraw = kneeling;
+        this.rightPants.visible = !kneeling;
+        this.leftPants.visible = !kneeling;
+        this.rightThigh.visible = kneeling;
+        this.rightShin.visible = kneeling;
+        this.leftThigh.visible = kneeling;
+        this.leftShin.visible = kneeling;
+        if (!kneeling) {
+            return;
+        }
+        float e = amount * amount * (3.0f - 2.0f * amount);
+        this.root.y += KNEEL_DROP * e;
+        // rechts: Oberschenkel fast senkrecht, Unterschenkel liegt flach hinter dem Knie
+        this.rightLeg.xRot = Mth.lerp(e, this.rightLeg.xRot, 0.15f);
+        this.rightLeg.yRot = Mth.lerp(e, this.rightLeg.yRot, 0.0f);
+        this.rightLeg.zRot = Mth.lerp(e, this.rightLeg.zRot, 0.05f);
+        this.rightShin.xRot = e * (Mth.HALF_PI - 0.15f);
+        // links: Oberschenkel nach vorn, Unterschenkel senkrecht zum Fuß
+        this.leftLeg.xRot = Mth.lerp(e, this.leftLeg.xRot, -1.31f);
+        this.leftLeg.yRot = Mth.lerp(e, this.leftLeg.yRot, -0.1f);
+        this.leftLeg.zRot = Mth.lerp(e, this.leftLeg.zRot, 0.0f);
+        this.leftShin.xRot = e * 1.31f;
+        // Kopf gesenkt, die Arme
+        this.head.xRot = Mth.lerp(e, this.head.xRot, 0.45f);
+        this.head.yRot = Mth.lerp(e, this.head.yRot, 0.0f);
+        this.body.xRot = Mth.lerp(e, this.body.xRot, 0.08f);
+        this.rightArm.xRot = Mth.lerp(e, this.rightArm.xRot, -0.12f);
+        this.rightArm.yRot = Mth.lerp(e, this.rightArm.yRot, 0.0f);
+        this.rightArm.zRot = Mth.lerp(e, this.rightArm.zRot, 0.1f);
+        this.leftArm.xRot = Mth.lerp(e, this.leftArm.xRot, -0.5f);
+        this.leftArm.yRot = Mth.lerp(e, this.leftArm.yRot, 0.15f);
+        this.leftArm.zRot = Mth.lerp(e, this.leftArm.zRot, -0.05f);
     }
 
     /** Sanft hinein, halten, sanft heraus. */
