@@ -64,7 +64,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 /**
  * Tests der Tiere der eigenen Biome (0.85): Grundlagen (Werte, Beute, Spawn-Eier, Biome), der Schneeleopard (zähmen, jagen),
  * der Urelch (Truhe, Sattel, reiten; der Bulle stürmt auf seinen Angreifer), die Sturmmöwe (fliegt auf, klaut Fisch aus der
- * Hand) und der Greif (jagt im Sturzflug, wehrt sich am Boden).
+ * Hand) und der Greif (jagt im Sturzflug, wehrt sich am Boden; seit 2.5.3 zähmen, satteln, reiten, fliegen, folgen, der Zugriff aus dem
+ * Sturzflug mit Reiter).
  */
 final class BiomeBeastGameTests {
     private static final Identifier ARENA = KingdomsAtWar.id("test_arena");
@@ -87,6 +88,15 @@ final class BiomeBeastGameTests {
             ModGameTests.TEST_FUNCTIONS.register("biome_beast_griffin_hunt", () -> BiomeBeastGameTests::griffinHunt);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GRIFFIN_DEFEND =
             ModGameTests.TEST_FUNCTIONS.register("biome_beast_griffin_defend", () -> BiomeBeastGameTests::griffinDefend);
+    // Greif zähmen (2.5.3)
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GRIFFIN_TAME =
+            ModGameTests.TEST_FUNCTIONS.register("biome_beast_griffin_taming", () -> BiomeBeastGameTests::griffinTaming);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GRIFFIN_RIDE =
+            ModGameTests.TEST_FUNCTIONS.register("biome_beast_griffin_ride", () -> BiomeBeastGameTests::griffinRide);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GRIFFIN_FOLLOW =
+            ModGameTests.TEST_FUNCTIONS.register("biome_beast_griffin_follow", () -> BiomeBeastGameTests::griffinFollow);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GRIFFIN_DIVE =
+            ModGameTests.TEST_FUNCTIONS.register("biome_beast_griffin_dive", () -> BiomeBeastGameTests::griffinDive);
     // 0.86
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BASICS_86 =
             ModGameTests.TEST_FUNCTIONS.register("biome_beast_basics_86", () -> BiomeBeastGameTests::basics86);
@@ -110,11 +120,12 @@ final class BiomeBeastGameTests {
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
         event.registerTest(BASICS.getId(), new FunctionGameTestInstance(BASICS.key(),
                 new TestData<>(environment, Level.OVERWORLD, ARENA, 100, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
-        for (var test : List.of(LEOPARD_TAME, ELK_RIDE, GULL_FLEE, BASICS_86, SALAMANDER_LAVA, SALAMANDER_BURNS, SNAPPER_SHELL, FLAMINGO_WADE)) {
+        for (var test : List.of(LEOPARD_TAME, ELK_RIDE, GULL_FLEE, BASICS_86, SALAMANDER_LAVA, SALAMANDER_BURNS, SNAPPER_SHELL, FLAMINGO_WADE,
+                GRIFFIN_TAME, GRIFFIN_RIDE, GRIFFIN_DIVE)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 200, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
-        for (var test : List.of(LEOPARD_HUNT, ELK_CHARGE, GULL_STEAL, GRIFFIN_HUNT, GRIFFIN_DEFEND, SNAPPER_SNAP, BUTTERFLY_PERCH)) {
+        for (var test : List.of(LEOPARD_HUNT, ELK_CHARGE, GULL_STEAL, GRIFFIN_HUNT, GRIFFIN_DEFEND, GRIFFIN_FOLLOW, SNAPPER_SNAP, BUTTERFLY_PERCH)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 900, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -406,6 +417,143 @@ final class BiomeBeastGameTests {
             helper.assertTrue(attacker.getHealth() < before || !attacker.isAlive(), "Der Greif wehrt sich nicht"
                     + (target == null ? " (kein Ziel)" : ""));
             cleanup(helper, griffin);
+        });
+    }
+
+    /** Ein Spieler im Überlebensmodus, der wirklich etwas aus der Hand gibt (die Tests beginnen sonst im Kreativmodus). */
+    private static ServerPlayer feeder(GameTestHelper helper, BlockPos pos, float yaw) {
+        ServerPlayer player = survivor(helper, pos, yaw);
+        player.getAbilities().instabuild = false;
+        player.getAbilities().invulnerable = false;
+        player.getAbilities().mayfly = false;
+        player.getAbilities().flying = false;
+        player.onUpdateAbilities();
+        return player;
+    }
+
+    /**
+     * Greif zähmen (2.5.3): Wer aufrecht kommt, vor dem scheut er (ein Schrei, er fliegt auf, das Fleisch bleibt in der Hand); geduckt
+     * frisst er aus der Hand und nimmt den Spender bald als Herrn an – mit mehr Leben, und er setzt sich.
+     */
+    private static void griffinTaming(GameTestHelper helper) {
+        pen(helper, Blocks.COARSE_DIRT);
+        GriffinEntity griffin = own(helper, helper.spawnWithNoFreeWill(BiomeBeasts.GRIFFIN.get(), new BlockPos(4, 1, 5)));
+        griffin.setAge(0);
+        ServerPlayer owner = feeder(helper, new BlockPos(4, 1, 3), 0.0f);
+        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.RABBIT, 4));
+        griffin.mobInteract(owner, InteractionHand.MAIN_HAND);
+        helper.assertTrue(owner.getMainHandItem().getCount() == 4, "Aufrecht frisst er doch aus der Hand");
+        helper.assertTrue(griffin.isFlying(), "Aufrecht scheut er nicht");
+        helper.assertFalse(griffin.isTame(), "Aufrecht ist er gleich zahm");
+        griffin.land();
+        owner.setShiftKeyDown(true);
+        for (int i = 0; i < 120 && !griffin.isTame(); i++) {
+            owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.RABBIT, 4));
+            griffin.mobInteract(owner, InteractionHand.MAIN_HAND);
+            helper.assertTrue(owner.getMainHandItem().getCount() == 3, "Geduckt frisst er nicht aus der Hand");
+        }
+        helper.assertTrue(griffin.isTame() && griffin.isOwnedBy(owner), "Der Greif lässt sich nicht zähmen");
+        helper.assertTrue(griffin.getMaxHealth() == (float) GriffinEntity.TAME_HEALTH, "Gezähmt hat er nicht mehr Leben");
+        helper.assertTrue(griffin.isOrderedToSit(), "Gezähmt setzt er sich nicht");
+        remove(helper, owner);
+        cleanup(helper);
+        helper.succeed();
+    }
+
+    /**
+     * Gezähmt nimmt er den Sattel (ein Junges nicht), sein Herr sitzt auf (Rechtsklick), auf die Sprungtaste hebt er ab – auch auf dem
+     * Server, sonst würfe ein Server ohne „allow-flight“ den Reiter hinaus – und am Boden, ohne Sprung, landet er wieder.
+     */
+    private static void griffinRide(GameTestHelper helper) {
+        pen(helper, Blocks.COARSE_DIRT);
+        GriffinEntity griffin = own(helper, helper.spawnWithNoFreeWill(BiomeBeasts.GRIFFIN.get(), new BlockPos(4, 1, 5)));
+        griffin.setAge(0);
+        GriffinEntity chick = own(helper, helper.spawnWithNoFreeWill(BiomeBeasts.GRIFFIN.get(), new BlockPos(2, 1, 2)));
+        chick.setAge(net.minecraft.world.entity.AgeableMob.BABY_START_AGE);
+        ServerPlayer owner = feeder(helper, new BlockPos(4, 1, 3), 0.0f);
+        griffin.tame(owner);
+        // mit eigenem Willen (ohne lenkt ihn kein Reiter – wie bei den Tieren von Minecraft)
+        griffin.setNoAi(false);
+        chick.tame(owner);
+        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SADDLE));
+        owner.interactOn(chick, InteractionHand.MAIN_HAND, chick.position().add(0.0, 0.4, 0.0));
+        helper.assertFalse(chick.isSaddled(), "Ein Junges trägt einen Sattel");
+        owner.interactOn(griffin, InteractionHand.MAIN_HAND, griffin.position().add(0.0, 1.0, 0.0));
+        helper.assertTrue(griffin.isSaddled(), "Der Greif nimmt den Sattel nicht");
+        helper.assertTrue(owner.getMainHandItem().isEmpty(), "Der Sattel ist noch in der Hand");
+        owner.interactOn(griffin, InteractionHand.MAIN_HAND, griffin.position().add(0.0, 1.0, 0.0));
+        helper.assertTrue(owner.getVehicle() == griffin && griffin.getControllingPassenger() == owner, "Der Herr sitzt nicht auf");
+        owner.setLastClientInput(new net.minecraft.world.entity.player.Input(false, false, false, false, true, false, false));
+        boolean[] flew = {false};
+        helper.onEachTick(() -> {
+            if (griffin.isFlying() && !flew[0]) {
+                flew[0] = true;
+                helper.assertTrue(griffin.isFlyingVehicle(), "Fliegend gilt er nicht als fliegendes Reittier");
+                // loslassen und wieder am Boden (das meldete der Client des Reiters)
+                owner.setLastClientInput(net.minecraft.world.entity.player.Input.EMPTY);
+                griffin.setOnGround(true);
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(flew[0], "Der Greif hebt auf die Sprungtaste nicht ab");
+            helper.assertFalse(griffin.isFlying(), "Am Boden landet er nicht");
+            owner.stopRiding();
+            remove(helper, owner);
+            cleanup(helper);
+        });
+    }
+
+    /** Steht sein Herr hoch oben, fliegt der gezähmte Greif zu ihm hinauf. */
+    private static void griffinFollow(GameTestHelper helper) {
+        pen(helper, Blocks.COARSE_DIRT);
+        keepLoaded(helper);
+        for (int y = 1; y <= 5; y++) {
+            helper.setBlock(1, y, 1, Blocks.STONE);
+        }
+        ServerPlayer owner = feeder(helper, new BlockPos(1, 6, 1), 0.0f);
+        GriffinEntity griffin = own(helper, helper.spawn(BiomeBeasts.GRIFFIN.get(), new BlockPos(6, 1, 6)));
+        griffin.setAge(0);
+        griffin.tame(owner);
+        griffin.setOrderedToSit(false);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(griffin.isFlying(), "Er fliegt seinem Herrn nicht nach");
+            remove(helper, owner);
+            cleanup(helper, griffin);
+        });
+    }
+
+    /**
+     * Mit Reiter steil hinab: ein Sturzflug, und wen er dabei erreicht, den schlägt er mit den Fängen (die Bewegung käme vom Client
+     * des Reiters – hier zieht der Test den Greifen Takt für Takt hinab).
+     */
+    private static void griffinDive(GameTestHelper helper) {
+        pen(helper, Blocks.COARSE_DIRT);
+        keepLoaded(helper);
+        Mob target = own(helper, helper.spawnWithNoFreeWill(ModEntities.HUSK.get(), new BlockPos(4, 1, 6)));
+        GriffinEntity griffin = own(helper, helper.spawnWithNoFreeWill(BiomeBeasts.GRIFFIN.get(), new BlockPos(4, 9, 2)));
+        griffin.setAge(0);
+        ServerPlayer owner = feeder(helper, new BlockPos(4, 9, 2), 0.0f);
+        griffin.tame(owner);
+        griffin.setNoAi(false);
+        griffin.setItemSlot(EquipmentSlot.SADDLE, new ItemStack(Items.SADDLE));
+        griffin.setFlying(true);
+        helper.assertTrue(owner.startRiding(griffin, true, true), "Der Herr sitzt nicht auf");
+        float before = target.getHealth();
+        Vec3 aim = target.position().add(0.0, 1.0, 0.0);
+        boolean[] dove = {false};
+        helper.onEachTick(() -> {
+            dove[0] |= griffin.isDiving();
+            Vec3 to = aim.subtract(griffin.position());
+            if (to.length() > 0.3 && target.getHealth() >= before) {
+                griffin.setPos(griffin.position().add(to.normalize().scale(Math.min(0.8, to.length()))));
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(dove[0], "Steil hinab stürzt er nicht");
+            helper.assertTrue(target.getHealth() < before || !target.isAlive(), "Der Zugriff aus dem Sturzflug trifft nicht");
+            owner.stopRiding();
+            remove(helper, owner);
+            cleanup(helper);
         });
     }
 

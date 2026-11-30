@@ -6,6 +6,10 @@ import net.minecraft.world.entity.AnimationState;
 /** Zeichenzustand des Greifen. */
 public class GriffinRenderState extends LivingEntityRenderState {
     public int variant;
+    /** Trägt einen Sattel (2.5.3). */
+    public boolean saddled;
+    /** Trägt einen Reiter (Neigung und Schräglage nur halb – der Reiter sitzt aufrecht). */
+    public boolean ridden;
     /** In der Luft (0..1, weich): Schwingen ausgebreitet, Läufe angelegt. */
     public float fly;
     /** Wie kräftig er gerade schlägt (0 = segeln, 1 = schlagen; weich). */

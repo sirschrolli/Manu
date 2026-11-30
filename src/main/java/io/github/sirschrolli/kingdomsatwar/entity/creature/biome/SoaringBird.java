@@ -11,9 +11,9 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -28,8 +28,11 @@ import org.jspecify.annotations.Nullable;
  * sanft auf ein Ziel zu (keine Wegsuche, keine Schwerkraft) und dreht dabei weite Kreise um einen Mittelpunkt in der Höhe;
  * nach einer Weile sucht er sich einen Landeplatz, sinkt darauf zu und setzt auf. Am Boden geht er umher, bis er wieder
  * auffliegt – aus Laune, oder weil ihm jemand zu nahe kommt. Fallschaden nimmt er nie.
+ *
+ * <p>Seit 2.5.3 lässt sich ein solcher Vogel zähmen (der Greif): Ein gezähmter kreist und landet nicht mehr nach eigener
+ * Laune – das lenken seine eigenen Ziele (bei seinem Herrn bleiben, sitzen, ihn tragen).
  */
-public abstract class SoaringBird extends Animal {
+public abstract class SoaringBird extends TamableAnimal {
     private static final EntityDataAccessor<Boolean> DATA_FLYING = SynchedEntityData.defineId(SoaringBird.class, EntityDataSerializers.BOOLEAN);
 
     /** Mittelpunkt der Kreise in der Luft. */
@@ -327,7 +330,7 @@ public abstract class SoaringBird extends Animal {
         @Override
         public boolean canUse() {
             SoaringBird bird = SoaringBird.this;
-            return bird.isFlying() && !bird.busy && bird.airTicks < bird.airBudget;
+            return bird.isFlying() && !bird.busy && !bird.isTame() && bird.airTicks < bird.airBudget;
         }
 
         @Override
@@ -382,7 +385,7 @@ public abstract class SoaringBird extends Animal {
         @Override
         public boolean canUse() {
             SoaringBird bird = SoaringBird.this;
-            if (!bird.isFlying() || bird.busy || bird.airTicks < bird.airBudget) {
+            if (!bird.isFlying() || bird.busy || bird.isTame() || bird.airTicks < bird.airBudget) {
                 return false;
             }
             this.spot = bird.findLandingSpot();
@@ -395,7 +398,7 @@ public abstract class SoaringBird extends Animal {
 
         @Override
         public boolean canContinueToUse() {
-            return SoaringBird.this.isFlying() && this.spot != null && this.ticks < 600 && !SoaringBird.this.busy;
+            return SoaringBird.this.isFlying() && this.spot != null && this.ticks < 600 && !SoaringBird.this.busy && !SoaringBird.this.isTame();
         }
 
         @Override
@@ -444,7 +447,7 @@ public abstract class SoaringBird extends Animal {
         @Override
         public boolean canUse() {
             SoaringBird bird = SoaringBird.this;
-            return !bird.isFlying() && !bird.busy && !bird.isBaby() && bird.groundTicks > bird.groundBudget
+            return !bird.isFlying() && !bird.busy && !bird.isBaby() && !bird.isTame() && bird.groundTicks > bird.groundBudget
                     && (bird.onGround() || bird.isInWater());
         }
 

@@ -61,6 +61,8 @@ public final class ModModelLayers {
     public static final ModelLayerLocation PRIMEVAL_ELK = new ModelLayerLocation(KingdomsAtWar.id("primeval_elk"), "main");
     public static final ModelLayerLocation STORM_GULL = new ModelLayerLocation(KingdomsAtWar.id("storm_gull"), "main");
     public static final ModelLayerLocation GRIFFIN = new ModelLayerLocation(KingdomsAtWar.id("griffin"), "main");
+    /** Der Sattel des Greifen (2.5.3): dieselben Knochen, nur Satteldecke, Sitz, Gurt und Taschen am Leib. */
+    public static final ModelLayerLocation GRIFFIN_SADDLE = new ModelLayerLocation(KingdomsAtWar.id("griffin"), "saddle");
     public static final ModelLayerLocation EMBER_SALAMANDER = new ModelLayerLocation(KingdomsAtWar.id("ember_salamander"), "main");
     public static final ModelLayerLocation MIRE_SNAPPER = new ModelLayerLocation(KingdomsAtWar.id("mire_snapper"), "main");
     public static final ModelLayerLocation FLAMINGO = new ModelLayerLocation(KingdomsAtWar.id("flamingo"), "main");

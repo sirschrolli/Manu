@@ -670,7 +670,7 @@ final class BiomeBeastShowcase {
      * Eine Felsschlucht: trockenes Gras, grober Boden und Geröll, gebänderte Felsnadeln, hinten die Schluchtwand, Akazien. Rechts
      * hinten eine hohe Nadel mit flacher Kuppe (darauf sitzt der Greif), links ein niedriger Felsen und ein Felsblock.
      */
-    private static void gorge(ServerLevel level, int cx, int y, int cz) {
+    static void gorge(ServerLevel level, int cx, int y, int cz) {
         clearAbove(level, cx, y, cz);
         RandomSource random = RandomSource.create(88);
         Showcase.fill(level, new BlockPos(cx - 46, y - 4, cz - 30), new BlockPos(cx + 46, y - 2, cz + 58), Blocks.TUFF.defaultBlockState());

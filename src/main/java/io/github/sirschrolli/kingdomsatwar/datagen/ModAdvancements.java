@@ -913,7 +913,20 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .when("mushroomling", p -> p.tamed(ModEntities.MUSHROOMLING.get()))
                 .when("wolf", p -> p.tamed(ModEntities.WOLF.get())).when("cat", p -> p.tamed(ModEntities.CAT.get()))
                 .when("parrot", p -> p.tamed(ModEntities.PARROT.get()))
+                .when("griffin", p -> p.tamed(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.GRIFFIN.get()))
                 .text("Faithful Friend", "Treuer Gefährte", "Tame a companion", "Zähme einen Begleiter");
+        // der Greif (2.5.3): zähmen, fliegen, der Zugriff aus dem Sturzflug
+        node("adventure/griffin", "adventure/companion", vanilla(Items.RABBIT))
+                .when("griffin", p -> p.tamed(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.GRIFFIN.get()))
+                .text("Griffin Tamer", "Greifenzähmer", "Tame a griffin", "Zähme einen Greif");
+        node("adventure/griffin_flight", "adventure/griffin", vanilla(Items.SADDLE)).goal()
+                .when("flight", p -> granted())
+                .text("High on a Griffin", "Hoch zu Greif", "Fly your griffin 30 blocks above the ground",
+                        "Flieg auf deinem Greif dreißig Blöcke über dem Boden");
+        node("adventure/griffin_dive", "adventure/griffin_flight", vanilla(Items.FEATHER)).challenge()
+                .when("dive", p -> granted())
+                .text("Talons First", "Fänge voran", "Strike a creature from your griffin's back in a dive",
+                        "Schlag vom Rücken deines Greifen im Sturzflug zu");
         node("adventure/companions_all", "adventure/companion", vanilla(Items.RED_MUSHROOM)).challenge()
                 .when("snow_leopard", p -> p.tamed(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.SNOW_LEOPARD.get()))
                 .when("ember_salamander", p -> p.tamed(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.EMBER_SALAMANDER.get()))

@@ -116,6 +116,7 @@ public final class ClientSetup {
         event.registerLayerDefinition(ModModelLayers.PRIMEVAL_ELK, io.github.sirschrolli.kingdomsatwar.client.model.geom.PrimevalElkGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.STORM_GULL, io.github.sirschrolli.kingdomsatwar.client.model.geom.StormGullGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.GRIFFIN, io.github.sirschrolli.kingdomsatwar.client.model.geom.GriffinGeometry::createLayer);
+        event.registerLayerDefinition(ModModelLayers.GRIFFIN_SADDLE, io.github.sirschrolli.kingdomsatwar.client.model.geom.GriffinSaddleGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.EMBER_SALAMANDER, io.github.sirschrolli.kingdomsatwar.client.model.geom.EmberSalamanderGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.MIRE_SNAPPER, io.github.sirschrolli.kingdomsatwar.client.model.geom.MireSnapperGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.FLAMINGO, io.github.sirschrolli.kingdomsatwar.client.model.geom.FlamingoGeometry::createLayer);

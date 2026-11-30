@@ -75,13 +75,15 @@ final class DragonCombatGameTests {
             ModGameTests.TEST_FUNCTIONS.register("dragon_fight_forest", () -> DragonCombatGameTests::forest);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LANDS =
             ModGameTests.TEST_FUNCTIONS.register("dragon_fight_lands", () -> DragonCombatGameTests::lands);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RIDE =
+            ModGameTests.TEST_FUNCTIONS.register("dragon_fight_ride", () -> DragonCombatGameTests::ride);
 
     private DragonCombatGameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(DEFEND, DEFEND_AIR, ASSIST, ARCHER, BLAZE, PILLAR, FOREST, LANDS)) {
+        for (var test : List.of(DEFEND, DEFEND_AIR, ASSIST, ARCHER, BLAZE, PILLAR, FOREST, LANDS, RIDE)) {
             add(event, environment, test, 900);
         }
         add(event, environment, BOSS, 1500);
@@ -360,6 +362,38 @@ final class DragonCombatGameTests {
             leave(helper, owner);
             f.close();
         });
+    }
+
+    /**
+     * Der Herr sitzt auf und hält die Sprungtaste: Der Drache hebt ab – auch auf dem Server (bis 2.5.3 flog er nur auf dem Client, und ein
+     * Server ohne „allow-flight“ warf den Reiter nach vier Sekunden in der Luft hinaus); lässt er sie am Boden los, landet er wieder.
+     */
+    private static void ride(GameTestHelper helper) {
+        String name = "reitet";
+        Field f = field(helper, 10, 24);
+        ServerLevel level = f.level();
+        ServerPlayer owner = survivor(helper, f.at(0.5, 0.0, 0.5), 400.0);
+        DragonEntity[] dragon = {null};
+        boolean[] flew = {false};
+        run(helper, name, f, () -> {
+            dragon[0] = dragon(level, DragonType.NATURE, f.at(4.5, 0.0, 4.5), owner, false);
+            owner.startRiding(dragon[0], true, true);
+            owner.setLastClientInput(new net.minecraft.world.entity.player.Input(false, false, false, false, true, false, false));
+        }, 300, t -> {
+            if (!flew[0] && dragon[0].isFlying()) {
+                flew[0] = true;
+                if (!dragon[0].isFlyingVehicle()) {
+                    throw new IllegalStateException("fliegend gilt der Drache nicht als fliegendes Reittier");
+                }
+                owner.setLastClientInput(net.minecraft.world.entity.player.Input.EMPTY);
+                dragon[0].setOnGround(true);
+            }
+        }, () -> flew[0] && !dragon[0].isFlying(), () -> flew[0] ? "der Drache landet nicht wieder" : "der Drache hebt auf dem Server nicht ab",
+                () -> {
+                    owner.stopRiding();
+                    leave(helper, owner);
+                    f.close();
+                });
     }
 
     /** Der Herr schlägt einen Knochenmann – der Drache greift ihn mit an. */

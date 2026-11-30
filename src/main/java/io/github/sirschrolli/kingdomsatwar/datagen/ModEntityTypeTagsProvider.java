@@ -114,6 +114,8 @@ public class ModEntityTypeTagsProvider extends TagsProvider<EntityType<?>> {
         this.tag(EntityTypeTags.CAN_EQUIP_SADDLE).add(ModEntities.CAMEL.key());
         // der Urelch trägt einen Sattel (0.85)
         this.tag(EntityTypeTags.CAN_EQUIP_SADDLE).add(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.PRIMEVAL_ELK.key());
+        // gezähmt trägt auch der Greif einen Sattel (2.5.3)
+        this.tag(EntityTypeTags.CAN_EQUIP_SADDLE).add(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.GRIFFIN.key());
         this.tag(EntityTypeTags.CAN_FLOAT_WHILE_RIDDEN).add(ModEntities.CAMEL.key());
         this.tag(EntityTypeTags.DISMOUNTS_UNDERWATER).add(ModEntities.CAMEL.key()).add(ModEntities.LLAMA.key())
                 .add(ModEntities.TRADER_LLAMA.key());

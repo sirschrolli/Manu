@@ -156,6 +156,12 @@ public class GriffinModel extends EntityModel<GriffinRenderState> {
             this.head.xRot -= 0.45f * fly;
         }
 
+        // ------------------------------------------------------------ mit Reiter: Hals und Kopf vorgestreckt (der Reiter sieht über ihn hinweg)
+        if (state.ridden) {
+            this.neck.xRot += 0.35f;
+            this.head.xRot -= 0.35f;
+        }
+
         // ------------------------------------------------------------ Gehen: Kreuzgang, Kopf nickt, Schwanz pendelt
         float wp = pos * 0.7f;
         this.frontL.xRot += Mth.cos(wp) * 0.55f * speed;

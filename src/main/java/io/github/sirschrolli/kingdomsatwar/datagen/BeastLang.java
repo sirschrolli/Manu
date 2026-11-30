@@ -48,6 +48,15 @@ final class BeastLang {
         subtitle(text, "entity.griffin.death", "Griffin dies", "Greif stirbt");
         subtitle(text, "entity.griffin.strike", "Talons strike", "Krallen schlagen zu");
         subtitle(text, "entity.griffin.step", "Talons click", "Krallen klicken");
+        // Greif zähmen (2.5.3)
+        text.add("message.kingdomsatwar.griffin.shy", "The griffin shies away – approach it crouching",
+                "Der Greif scheut – nähere dich ihm geduckt");
+        text.add("message.kingdomsatwar.griffin.tamed_hint",
+                "Put a saddle on your griffin and it will carry you into the sky. Crouch and right-click: sit or follow",
+                "Leg deinem Greif einen Sattel auf, dann trägt er dich in die Lüfte. Geduckt Rechtsklick: sitzen oder folgen");
+        text.add("message.kingdomsatwar.griffin.ride_hint", "%1$s: take off and climb · %2$s: fly where you look · %3$s: dismount",
+                "%1$s: abheben und steigen · %2$s: fliegen, wohin du schaust · %3$s: absteigen");
+        text.add("message.kingdomsatwar.griffin.too_young", "%s is too young for a saddle", "%s ist noch zu jung für einen Sattel");
         // 0.86
         beast(text, "ember_salamander", "Ember Salamander", "Glutsalamander", "Glutsalamander");
         subtitle(text, "entity.ember_salamander.ambient", "Ember Salamander squeaks", "Glutsalamander quiekt");

@@ -407,7 +407,7 @@ public class DragonEntity extends TamableAnimal {
                     up *= -0.4f;
                 }
             }
-            if (controller.isJumping()) {
+            if (io.github.sirschrolli.kingdomsatwar.entity.RiderInput.jumping(controller)) {
                 up += 0.6f;
             }
             return new Vec3(strafe, up, forward).scale(4.2);
@@ -427,7 +427,10 @@ public class DragonEntity extends TamableAnimal {
         yRot += Mth.wrapDegrees(rotation.y - yRot) * (this.isFlying() ? 0.12f : 0.25f);
         this.setRot(yRot, this.isFlying() ? rotation.x : 0.0f);
         this.yRotO = this.yBodyRot = this.yHeadRot = yRot;
-        if (!this.isFlying() && controller.isJumping() && this.onGround()) {
+        // abheben: auf dem Client sofort, auf dem Server, sobald der Client den Sprung meldet (dort ist der Drache dann oft schon in
+        // der Luft – darum ohne „am Boden“), damit beide Seiten wissen, dass er fliegt
+        if (!this.isFlying() && io.github.sirschrolli.kingdomsatwar.entity.RiderInput.jumping(controller)
+                && (this.onGround() || !this.level().isClientSide())) {
             this.takeOff();
         }
     }
@@ -807,7 +810,7 @@ public class DragonEntity extends TamableAnimal {
         }
         if (this.isFlying()) {
             this.flightTicks++;
-            boolean riderWantsUp = this.getControllingPassenger() instanceof Player p && p.isJumping();
+            boolean riderWantsUp = this.getControllingPassenger() instanceof Player p && io.github.sirschrolli.kingdomsatwar.entity.RiderInput.jumping(p);
             if (this.onGround() && !riderWantsUp && this.flightTicks > 20) {
                 this.groundTicks++;
                 if (this.groundTicks > 5) {

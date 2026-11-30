@@ -25,6 +25,18 @@
       },
       "trigger": "minecraft:tame_animal"
     },
+    "griffin": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:griffin"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    },
     "mushroomling": {
       "conditions": {
         "entity": {
@@ -92,7 +104,8 @@
       "mushroomling",
       "wolf",
       "cat",
-      "parrot"
+      "parrot",
+      "griffin"
     ]
   ],
   "sends_telemetry_event": true

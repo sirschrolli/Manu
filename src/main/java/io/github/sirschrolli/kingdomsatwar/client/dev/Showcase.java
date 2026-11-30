@@ -194,6 +194,7 @@ final class Showcase {
                 case "wurfwaffen" -> ThrowingShowcase.throwing(steps);
                 case "rossharnische" -> BardingShowcase.bardings(steps);
                 case "berittener_kampf" -> LanceShowcase.tournament(steps);
+                case "greif_zaehmen" -> GriffinShowcase.griffins(steps);
                 case "brauerei" -> BreweryShowcase.brewery(steps);
                 case "raeucherei" -> PantryShowcase.pantry(steps);
                 case "schmiede" -> SmithingShowcase.smithy(steps);
