@@ -389,6 +389,11 @@ public class ModModelProvider extends ModelProvider {
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Sky.BLOOD_MOON_SHARD.get());
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Sky.RAW_METEORIC_IRON.get());
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Sky.METEORIC_IRON_INGOT.get());
+        // die Leckereien der Dorffeste (2.4.3)
+        flat(items, io.github.sirschrolli.kingdomsatwar.registry.Sky.MAY_PUNCH.get());
+        flat(items, io.github.sirschrolli.kingdomsatwar.registry.Sky.STICK_BREAD.get());
+        flat(items, io.github.sirschrolli.kingdomsatwar.registry.Sky.CANDY_APPLE.get());
+        flat(items, io.github.sirschrolli.kingdomsatwar.registry.Sky.CANDIED_ALMONDS.get());
 
         // --- Gegenstände (flache 2D-Modelle) ---
         // Samen und Zwiebel bekommen ihr Modell schon über createCropBlock (Gegenstand der Feldfrucht).

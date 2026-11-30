@@ -868,6 +868,13 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("adventure/four_seasons", "adventure/root", vanilla(Items.CLOCK)).when("year", p -> granted())
                 .text("A Whole Year", "Ein ganzes Jahr", "Live through spring, summer, autumn and winter",
                         "Erlebe Frühling, Sommer, Herbst und Winter");
+        // die Dorffeste (2.4.3)
+        node("adventure/village_festival", "adventure/four_seasons", () -> io.github.sirschrolli.kingdomsatwar.registry.Sky.CANDY_APPLE.get())
+                .when("festival", p -> granted())
+                .text("Village Fair", "Dorffest", "Celebrate a village festival", "Feiere ein Dorffest mit");
+        node("adventure/festival_year", "adventure/village_festival", vanilla(Items.FIREWORK_ROCKET)).goal().when("year", p -> granted())
+                .text("A Year of Festivals", "Ein Jahr voller Feste", "Celebrate the May Day, Midsummer, Harvest and Lights festivals",
+                        "Feiere Maifest, Sonnwendfest, Erntedankfest und Lichterfest");
         // Küche und Taverne
         node("adventure/home_cooking", "adventure/root", ModItems.VEGETABLE_STEW).any()
                 .when("stew", p -> p.eat(ModItems.VEGETABLE_STEW.get())).when("meat_pie", p -> p.eat(ModItems.MEAT_PIE.get()))

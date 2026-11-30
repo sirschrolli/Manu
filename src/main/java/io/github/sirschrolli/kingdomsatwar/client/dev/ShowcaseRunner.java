@@ -86,7 +86,7 @@ public final class ShowcaseRunner {
                 || SCENES.contains("phasmor_boss") || SCENES.contains("star_boss") || SCENES.contains("anni_boss") || SCENES.contains("boss_arena")
                 || SCENES.contains("creator_boss") || SCENES.contains("creator_melee") || SCENES.contains("kaw_reise")
                 || SCENES.contains("herold") || SCENES.contains("karawane") || SCENES.contains("steckbrief")
-                || SCENES.contains("blutmond") || SCENES.contains("jahreszeiten") || SCENES.contains("meteor"));
+                || SCENES.contains("blutmond") || SCENES.contains("jahreszeiten") || SCENES.contains("meteor") || SCENES.contains("dorffest"));
         try {
             String folder = FileUtil.findAvailableName(minecraft.getLevelSource().getBaseDir(), "Showcase", "");
             LevelSettings settings = new LevelSettings("Showcase", GameType.CREATIVE,
@@ -111,6 +111,29 @@ public final class ShowcaseRunner {
     static void onRenderGuiLayer(net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Pre event) {
         if (enabled() && bareHud) {
             event.setCanceled(true);
+        }
+    }
+
+    /** Wann die Welt anhalten soll (Spielzeit der Oberwelt). */
+    private static volatile long freezeAt = Long.MAX_VALUE;
+    private static boolean freezeHooked;
+
+    /**
+     * Hält die Welt an, sobald die Spielzeit {@code at} erreicht ist – auf dem Server und damit auch beim Zuschauer: Flug, Funken,
+     * Rauch und Staub stehen still (seit 2.4.2). So ist genau der richtige Augenblick im Bild, egal wie langsam der Rechner zeichnet.
+     * Was der Zuschauer erst zeigt, wenn er weiterrechnet (Funken eines eben eingetroffenen Einschlags), braucht ein paar Ticks
+     * Vorlauf. Weiter geht es mit {@link Step#thaw()}.
+     */
+    public static void freezeAt(long at) {
+        freezeAt = at;
+        if (!freezeHooked) {
+            freezeHooked = true;
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.tick.ServerTickEvent.Post.class, event -> {
+                if (event.getServer().overworld().getGameTime() >= freezeAt) {
+                    freezeAt = Long.MAX_VALUE;
+                    event.getServer().tickRateManager().setFrozen(true);
+                }
+            });
         }
     }
 
@@ -237,6 +260,22 @@ public final class ShowcaseRunner {
 
         static Step until(BooleanSupplier condition, int maxTicks) {
             return (minecraft, ticks) -> ticks > maxTicks || condition.getAsBoolean();
+        }
+
+        /** Wartet, bis die Welt auch beim Zuschauer steht (siehe {@link ShowcaseRunner#freezeAt}). */
+        static Step frozen() {
+            return until(() -> Minecraft.getInstance().level != null && Minecraft.getInstance().level.tickRateManager().isFrozen(), 600);
+        }
+
+        /** Die angehaltene Welt läuft weiter (und der nächste Schritt wartet, bis sie es auch beim Zuschauer tut). */
+        static Step thaw() {
+            return (minecraft, ticks) -> {
+                if (ticks == 1) {
+                    var server = minecraft.getSingleplayerServer();
+                    server.execute(() -> server.tickRateManager().setFrozen(false));
+                }
+                return ticks > 200 || minecraft.level != null && !minecraft.level.tickRateManager().isFrozen();
+            };
         }
 
         static Step hud(boolean visible) {

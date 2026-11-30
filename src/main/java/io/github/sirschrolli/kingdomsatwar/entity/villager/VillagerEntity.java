@@ -373,8 +373,17 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader {
     @Override
     public List<Trading.Offer> baseOffers() {
         long seed = this.tradeSeed * 31L + this.stock;
-        return this.isVampire() ? VampireTrades.offers(this.getProfession(), this.registryAccess(), seed)
-                : VillageTrades.offers(this.getProfession(), this.registryAccess(), seed);
+        if (this.isVampire()) {
+            return VampireTrades.offers(this.getProfession(), this.registryAccess(), seed);
+        }
+        List<Trading.Offer> offers = VillageTrades.offers(this.getProfession(), this.registryAccess(), seed);
+        // am Festtag (seit 2.4.3) verkaufen Bäcker und Wirt die Leckerei des Fests – ganz hinten, so bleibt die Reihenfolge
+        io.github.sirschrolli.kingdomsatwar.festival.Festival festival = io.github.sirschrolli.kingdomsatwar.festival.Festivals.active(this.level());
+        if (festival != null && (this.getProfession() == VillageProfession.BAKER || this.getProfession() == VillageProfession.INNKEEPER)) {
+            offers = new java.util.ArrayList<>(offers);
+            offers.add(io.github.sirschrolli.kingdomsatwar.festival.Festivals.treat(festival));
+        }
+        return offers;
     }
 
     @Override

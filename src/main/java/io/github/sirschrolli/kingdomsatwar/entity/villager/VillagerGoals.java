@@ -31,7 +31,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * Der Tagesablauf der Dorfbewohner (Tageszeit 0 = Sonnenaufgang): Bis zur zweiten Stunde ist Morgen, dann wird
  * gearbeitet (mit Pausen), am Nachmittag ({@link #GATHER_FROM}) trifft man sich auf dem Dorfplatz, am Abend
- * ({@link #HOME_FROM}) geht es heim, und ab Einbruch der Nacht ({@link #SLEEP_FROM}) wird geschlafen.
+ * ({@link #HOME_FROM}) geht es heim, und ab Einbruch der Nacht ({@link #SLEEP_FROM}) wird geschlafen. Am Tag eines Dorffests
+ * (seit 2.4.3) ruht die Arbeit: Von sieben Uhr früh bis kurz vor Mitternacht feiert man auf dem Dorfplatz.
  */
 public final class VillagerGoals {
     static final long WORK_FROM = 1000;
@@ -56,18 +57,29 @@ public final class VillagerGoals {
     /** Um so viel versetzt lebt ein Vampir aus dem Vampirdorf: Er schläft vom Sonnenaufgang bis kurz vor der Dämmerung. */
     static final long VAMPIRE_SHIFT = 12000;
 
-    static boolean workHours(VillagerEntity v) {
-        long t = time(v);
-        return t >= WORK_FROM && t < GATHER_FROM;
+    /** Heute ist Dorffest, und er feiert mit (Vampire nicht – Feste der Menschen gehen sie nichts an). */
+    public static boolean festive(VillagerEntity v) {
+        return !v.isVampire() && v.getVillageCenter() != null && io.github.sirschrolli.kingdomsatwar.festival.Festivals.today(v.level()) != null;
     }
 
-    static boolean gatherHours(VillagerEntity v) {
+    public static boolean workHours(VillagerEntity v) {
         long t = time(v);
+        return t >= WORK_FROM && t < GATHER_FROM && !festive(v);
+    }
+
+    public static boolean gatherHours(VillagerEntity v) {
+        long t = time(v);
+        if (festive(v)) {
+            return t >= io.github.sirschrolli.kingdomsatwar.festival.Festivals.FROM && t < io.github.sirschrolli.kingdomsatwar.festival.Festivals.UNTIL;
+        }
         return t >= GATHER_FROM && t < HOME_FROM;
     }
 
-    static boolean evening(VillagerEntity v) {
+    public static boolean evening(VillagerEntity v) {
         long t = time(v);
+        if (festive(v)) {
+            return t >= io.github.sirschrolli.kingdomsatwar.festival.Festivals.UNTIL && t < WAKE;
+        }
         return t >= HOME_FROM && t < WAKE;
     }
 
@@ -690,6 +702,9 @@ public final class VillagerGoals {
                 return;
             }
             if (walk(this.v, Vec3.atBottomCenterOf(this.spot), 0.55, 1.5, this.repath)) {
+                if (festive(this.v)) {
+                    this.celebrate();
+                }
                 if (++this.linger > 300 + this.v.getRandom().nextInt(300)) {
                     this.linger = 0;
                     BlockPos next = this.pick();
@@ -698,6 +713,16 @@ public final class VillagerGoals {
                     }
                 }
             }
+        }
+
+        /** Am Festtag: ab und zu ein Freudensprung, ein Jubeln, ein paar grüne Funken. */
+        private void celebrate() {
+            if (this.v.getRandom().nextInt(260) != 0 || !this.v.onGround() || !(this.v.level() instanceof ServerLevel level)) {
+                return;
+            }
+            this.v.getJumpControl().jump();
+            this.v.playSound(net.minecraft.sounds.SoundEvents.VILLAGER_CELEBRATE, 0.8f, 0.9f + this.v.getRandom().nextFloat() * 0.25f);
+            level.sendParticles(ParticleTypes.HAPPY_VILLAGER, this.v.getX(), this.v.getY() + 2.1, this.v.getZ(), 4, 0.3, 0.2, 0.3, 0.0);
         }
 
         /** Eine Stelle auf dem Platz (oder kurz dahinter) zum Stehen. */

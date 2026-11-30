@@ -94,6 +94,8 @@ GROUPS: dict[tuple[float, float], list[str]] = {
         "chaos_bean_stew", "fae_pancakes", "sea_grapes", "float_berries", "chaos_beans", "fae_berries",
         # mit Salz (2.0)
         "salted_fish", "cured_meat", "salted_potatoes",
+        # die Leckereien der Dorffeste (2.4.3)
+        "may_punch", "stick_bread", "candy_apple", "candied_almonds",
     ],
     (2.0, 0.6): [   # Rundes: Gemüse und Früchte
         "cabbage", "tomato", "moth_cocoon", "ember_pepper", "shadow_tuber", "starfruit",

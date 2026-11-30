@@ -3,15 +3,10 @@ package io.github.sirschrolli.kingdomsatwar.client.renderer.sky;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import com.mojang.renderpearl.api.pipeline.BlendFunction;
-import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import com.mojang.renderpearl.api.pipeline.CompareOp;
-import com.mojang.renderpearl.api.pipeline.DepthStencilState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.client.renderer.ColorGlow;
 import io.github.sirschrolli.kingdomsatwar.registry.Sky;
 import io.github.sirschrolli.kingdomsatwar.sky.MeteoriteEntity;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.block.BlockModelResolver;
@@ -19,8 +14,6 @@ import net.minecraft.client.renderer.entity.EndermanRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.rendertype.RenderSetup;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.ARGB;
@@ -30,7 +23,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import org.joml.Matrix4fc;
 import org.joml.Vector3f;
 
@@ -48,18 +40,6 @@ public class MeteoriteRenderer extends EntityRenderer<MeteoriteEntity, Meteorite
     private static final float TAIL = 34.0f;
     private static final int HALO_SIDES = 20;
     private static final int TAIL_STEPS = 12;
-    /**
-     * Das Leuchten: hellt auf, was dahinter ist (wie ein Blitz), von beiden Seiten sichtbar – und es verdeckt nichts, auch sich
-     * selbst nicht (so addieren sich Schein, Schweif und Kern, egal in welcher Reihenfolge).
-     */
-    static final RenderPipeline GLOW_PIPELINE = RenderPipeline.builder(RenderPipelines.LIGHTNING_SNIPPET)
-            .withLocation(KingdomsAtWar.id("pipeline/meteor_glow"))
-            .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
-            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
-            .withCull(false)
-            .build();
-    private static final RenderType GLOW = RenderType.create("kingdomsatwar_meteor_glow", RenderSetup.builder(GLOW_PIPELINE).createRenderSetup());
-
     public static class State extends EntityRenderState {
         public final BlockModelRenderState block = new BlockModelRenderState();
         public float spin;
@@ -83,11 +63,6 @@ public class MeteoriteRenderer extends EntityRenderer<MeteoriteEntity, Meteorite
     @SubscribeEvent
     static void register(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(Sky.METEORITE_ENTITY.get(), MeteoriteRenderer::new);
-    }
-
-    @SubscribeEvent
-    static void registerPipelines(RegisterRenderPipelinesEvent event) {
-        event.registerPipeline(GLOW_PIPELINE);
     }
 
     @Override
@@ -163,50 +138,25 @@ public class MeteoriteRenderer extends EntityRenderer<MeteoriteEntity, Meteorite
         float impact = state.impact;
         float tail = impact < 0.0f ? state.tail : state.tail * (1.0f - impact);
         float fall = impact < 0.0f ? fade : fade * (1.0f - impact);
-        collector.submitCustomGeometry(poseStack, GLOW, (pose, buffer) -> {
+        collector.submitCustomGeometry(poseStack, ColorGlow.GLOW, (pose, buffer) -> {
             Matrix4fc m = pose.pose();
             // ein weiter, schwacher Schein um den Schweif, dann der helle Schweif selbst
             ribbon(m, buffer, head, back, across, tail * 0.85f, 5.5f, 0.4f * fall, 0xFF7A20, 0xB02008);
             ribbon(m, buffer, head, back, across, tail, 2.2f, fall, 0xFFF0C4, 0xE04818);
             if (impact < 0.0f) {
                 // der Feuerball: ein weiter orangeroter Schein, darin ein gelber und ganz innen ein weißer Kern
-                halo(m, buffer, glow, right, up, 7.0f, ARGB.color(Math.round(125 * fade), 0xFF6A1A));
-                halo(m, buffer, glow, right, up, 3.4f, ARGB.color(Math.round(175 * fade), 0xFFB048));
-                halo(m, buffer, glow, right, up, 1.7f, ARGB.color(Math.round(255 * fade), 0xFFF6DC));
+                ColorGlow.halo(m, buffer, glow, right, up, 7.0f, ARGB.color(Math.round(125 * fade), 0xFF6A1A), HALO_SIDES);
+                ColorGlow.halo(m, buffer, glow, right, up, 3.4f, ARGB.color(Math.round(175 * fade), 0xFFB048), HALO_SIDES);
+                ColorGlow.halo(m, buffer, glow, right, up, 1.7f, ARGB.color(Math.round(255 * fade), 0xFFF6DC), HALO_SIDES);
             } else {
                 // der Einschlag: ein greller Blitz, der sich rasch ausbreitet und verlischt
                 float left = (1.0f - impact) * (1.0f - impact);
                 float grow = 1.0f - (1.0f - impact) * (1.0f - impact) * (1.0f - impact);
-                halo(m, buffer, glow, right, up, 9.0f + 22.0f * grow, ARGB.color(Math.round(170 * left), 0xFF7020));
-                halo(m, buffer, glow, right, up, 5.0f + 9.0f * grow, ARGB.color(Math.round(220 * left), 0xFFC060));
-                halo(m, buffer, glow, right, up, 2.5f + 3.0f * grow, ARGB.color(Math.round(255 * left), 0xFFFAEA));
+                ColorGlow.halo(m, buffer, glow, right, up, 9.0f + 22.0f * grow, ARGB.color(Math.round(170 * left), 0xFF7020), HALO_SIDES);
+                ColorGlow.halo(m, buffer, glow, right, up, 5.0f + 9.0f * grow, ARGB.color(Math.round(220 * left), 0xFFC060), HALO_SIDES);
+                ColorGlow.halo(m, buffer, glow, right, up, 2.5f + 3.0f * grow, ARGB.color(Math.round(255 * left), 0xFFFAEA), HALO_SIDES);
             }
         });
-    }
-
-    /** Eine leuchtende Scheibe: in der Mitte hell, schon bald halb so hell, am Rand verlöschend (ein weicher Schein). */
-    private static void halo(Matrix4fc m, VertexConsumer buffer, Vector3f center, Vector3f right, Vector3f up, float radius, int color) {
-        int middle = ARGB.color(Math.round(ARGB.alpha(color) * 0.45f), color);
-        int rim = ARGB.color(0, color);
-        Vector3f a = new Vector3f();
-        Vector3f b = new Vector3f();
-        Vector3f c = new Vector3f();
-        Vector3f d = new Vector3f();
-        for (int i = 0; i < HALO_SIDES; i++) {
-            float t0 = i * Mth.TWO_PI / HALO_SIDES;
-            float t1 = (i + 1) * Mth.TWO_PI / HALO_SIDES;
-            rimPoint(center, right, up, radius * 0.35f, t0, a);
-            rimPoint(center, right, up, radius * 0.35f, t1, b);
-            rimPoint(center, right, up, radius, t0, c);
-            rimPoint(center, right, up, radius, t1, d);
-            quad(m, buffer, center, color, a, middle, b, middle, center, color);
-            quad(m, buffer, a, middle, c, rim, d, rim, b, middle);
-        }
-    }
-
-    private static void rimPoint(Vector3f center, Vector3f right, Vector3f up, float radius, float angle, Vector3f out) {
-        out.set(right).mul(Mth.cos(angle) * radius).add(up.x * Mth.sin(angle) * radius, up.y * Mth.sin(angle) * radius, up.z * Mth.sin(angle) * radius)
-                .add(center);
     }
 
     /**
@@ -237,8 +187,8 @@ public class MeteoriteRenderer extends EntityRenderer<MeteoriteEntity, Meteorite
             r1.set(across).mul(h1).add(c1);
             int k0 = shade(from, to, s0, alpha);
             int k1 = shade(from, to, s1, alpha);
-            quad(m, buffer, l0, ARGB.color(0, k0), c0, k0, c1, k1, l1, ARGB.color(0, k1));
-            quad(m, buffer, c0, k0, r0, ARGB.color(0, k0), r1, ARGB.color(0, k1), c1, k1);
+            ColorGlow.quad(m, buffer, l0, ARGB.color(0, k0), c0, k0, c1, k1, l1, ARGB.color(0, k1));
+            ColorGlow.quad(m, buffer, c0, k0, r0, ARGB.color(0, k0), r1, ARGB.color(0, k1), c1, k1);
         }
     }
 
@@ -250,13 +200,5 @@ public class MeteoriteRenderer extends EntityRenderer<MeteoriteEntity, Meteorite
     private static int shade(int from, int to, float s, float alpha) {
         float fall = (1.0f - s) * (1.0f - s);
         return ARGB.color(Math.round(255 * alpha * fall), ARGB.srgbLerp(Math.min(1.0f, s * 1.6f), from, to));
-    }
-
-    /** Ein Viereck (das Leuchten zeigt beide Seiten). */
-    private static void quad(Matrix4fc m, VertexConsumer buffer, Vector3f a, int ca, Vector3f b, int cb, Vector3f c, int cc, Vector3f d, int cd) {
-        buffer.addVertex(m, a.x, a.y, a.z).setColor(ca);
-        buffer.addVertex(m, b.x, b.y, b.z).setColor(cb);
-        buffer.addVertex(m, c.x, c.y, c.z).setColor(cc);
-        buffer.addVertex(m, d.x, d.y, d.z).setColor(cd);
     }
 }

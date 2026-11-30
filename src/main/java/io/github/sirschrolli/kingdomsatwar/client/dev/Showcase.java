@@ -190,6 +190,7 @@ final class Showcase {
                 case "blutmond" -> BloodMoonShowcase.bloodMoon(steps);
                 case "jahreszeiten" -> SeasonShowcase.seasons(steps);
                 case "meteor" -> MeteorShowcase.meteors(steps);
+                case "dorffest" -> FestivalShowcase.festivals(steps);
                 case "brauerei" -> BreweryShowcase.brewery(steps);
                 case "raeucherei" -> PantryShowcase.pantry(steps);
                 case "schmiede" -> SmithingShowcase.smithy(steps);

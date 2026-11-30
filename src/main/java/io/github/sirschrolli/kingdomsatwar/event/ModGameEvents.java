@@ -83,7 +83,8 @@ public final class ModGameEvents {
                 .then(io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.command())
                 .then(bloodMoonCommand())
                 .then(seasonCommand())
-                .then(meteorCommand()));
+                .then(meteorCommand())
+                .then(festivalCommand()));
     }
 
     /**
@@ -102,6 +103,49 @@ public final class ModGameEvents {
                             : "command.kingdomsatwar.meteor.none"), true);
                     return falls ? 1 : 0;
                 }));
+    }
+
+    /**
+     * {@code /kaw fest}: welches Fest heute ist oder wann das nächste kommt; mit Cheats {@code /kaw fest an|aus} lässt die Dörfer
+     * heute feiern (das Fest der Jahreszeit) oder beendet das, und {@code /kaw fest maifest|sonnwendfest|erntedankfest|lichterfest}
+     * springt zum Morgen des nächsten solchen Festtags (seit 2.4.3).
+     */
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> festivalCommand() {
+        var node = Commands.literal("fest").executes(context -> {
+            var level = context.getSource().getServer().overworld();
+            var today = io.github.sirschrolli.kingdomsatwar.festival.Festivals.today(level);
+            if (today != null && io.github.sirschrolli.kingdomsatwar.festival.Festivals.time(level) < io.github.sirschrolli.kingdomsatwar.festival.Festivals.UNTIL) {
+                context.getSource().sendSuccess(() -> Component.translatable("command.kingdomsatwar.festival.today", Component.translatable(today.key())), false);
+                return 1;
+            }
+            long day = io.github.sirschrolli.kingdomsatwar.season.Seasons.day(level);
+            long until = io.github.sirschrolli.kingdomsatwar.festival.Festivals.daysUntil(day + 1) + 1;
+            var next = io.github.sirschrolli.kingdomsatwar.festival.Festival.of(io.github.sirschrolli.kingdomsatwar.season.Seasons.of(day + until));
+            context.getSource().sendSuccess(() -> until == 1
+                    ? Component.translatable("command.kingdomsatwar.festival.tomorrow", Component.translatable(next.key()))
+                    : Component.translatable("command.kingdomsatwar.festival.next", Component.translatable(next.key()), until), false);
+            return 1;
+        });
+        node.then(Commands.literal("an").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(context -> {
+            var level = context.getSource().getServer().overworld();
+            io.github.sirschrolli.kingdomsatwar.festival.Festivals.force(level, true);
+            var festival = io.github.sirschrolli.kingdomsatwar.festival.Festival.of(io.github.sirschrolli.kingdomsatwar.season.Seasons.current(level));
+            context.getSource().sendSuccess(() -> Component.translatable("command.kingdomsatwar.festival.on", Component.translatable(festival.key())), true);
+            return 1;
+        }));
+        node.then(Commands.literal("aus").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(context -> {
+            io.github.sirschrolli.kingdomsatwar.festival.Festivals.force(context.getSource().getServer().overworld(), false);
+            context.getSource().sendSuccess(() -> Component.translatable("command.kingdomsatwar.festival.off"), true);
+            return 1;
+        }));
+        for (var festival : io.github.sirschrolli.kingdomsatwar.festival.Festival.values()) {
+            node.then(Commands.literal(festival.command()).requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(context -> {
+                io.github.sirschrolli.kingdomsatwar.festival.Festivals.jump(context.getSource().getServer().overworld(), festival);
+                context.getSource().sendSuccess(() -> Component.translatable("command.kingdomsatwar.festival.set", Component.translatable(festival.key())), true);
+                return 1;
+            }));
+        }
+        return node;
     }
 
     private static int meteorShower(net.minecraft.commands.CommandSourceStack source, boolean on) {

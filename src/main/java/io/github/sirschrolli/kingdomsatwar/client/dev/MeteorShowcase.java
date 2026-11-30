@@ -99,37 +99,6 @@ final class MeteorShowcase {
         return null;
     }
 
-    /** Wann die Welt anhalten soll (Spielzeit der Oberwelt). */
-    private static volatile long freezeAt = Long.MAX_VALUE;
-    private static boolean hooked;
-
-    /**
-     * Hält die Welt an, sobald die Spielzeit {@code at} erreicht ist – auf dem Server und damit auch beim Zuschauer: Flug, Funken,
-     * Rauch und Staub stehen still. So ist genau der richtige Augenblick im Bild, egal wie langsam der Rechner zeichnet.
-     */
-    private static void freezeAt(long at) {
-        freezeAt = at;
-        if (!hooked) {
-            hooked = true;
-            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.tick.ServerTickEvent.Post.class, event -> {
-                if (event.getServer().overworld().getGameTime() >= freezeAt) {
-                    freezeAt = Long.MAX_VALUE;
-                    event.getServer().tickRateManager().setFrozen(true);
-                }
-            });
-        }
-    }
-
-    /** Wartet, bis die Welt auch beim Zuschauer steht. */
-    private static Step frozen() {
-        return Step.until(() -> Minecraft.getInstance().level != null && Minecraft.getInstance().level.tickRateManager().isFrozen(), 600);
-    }
-
-    /** Die Welt läuft weiter. */
-    private static Step thaw() {
-        return Step.server(level -> level.getServer().tickRateManager().setFrozen(false));
-    }
-
     private static void aim(ServerPlayer player, BlockPos from, Vec3 at) {
         CaravanShowcase.look(player, from.getX() + 0.5, from.getY(), from.getZ() + 0.5, at.x, at.y, at.z);
     }
@@ -201,19 +170,18 @@ final class MeteorShowcase {
             double view = Math.atan2(stage[0].getZ() - stage[1].getZ(), stage[0].getX() - stage[1].getX());
             MeteoriteEntity meteorite = Meteorites.fall(level, stage[0], view + 1.35);
             impact[0] = level.getGameTime() + meteorite.flight();
-            freezeAt(level.getGameTime() + Math.round(meteorite.flight() * 0.66f));
+            ShowcaseRunner.freezeAt(level.getGameTime() + Math.round(meteorite.flight() * 0.66f));
         }));
-        steps.add(frozen());
+        steps.add(Step.frozen());
         steps.add(Step.screenshot("meteor_2_fall"));
         // der Einschlag: die Kamera schaut tiefer; sieben Ticks nach dem Einschlag hält die Welt an (der Lichtblitz breitet sich
         // aus, Feuer und Staub fliegen – so lange braucht der Zuschauer, um sie zu zeigen)
         steps.add(Step.server(any -> {
             aim(player(any), stage[1], Vec3.atBottomCenterOf(stage[0]).add(0.0, 6.0, 0.0));
-            freezeAt(impact[0] + 7);
+            ShowcaseRunner.freezeAt(impact[0] + 7);
         }));
-        steps.add(thaw());
-        steps.add(Step.until(() -> Minecraft.getInstance().level != null && !Minecraft.getInstance().level.tickRateManager().isFrozen(), 200));
-        steps.add(frozen());
+        steps.add(Step.thaw());
+        steps.add(Step.frozen());
         steps.add(Step.until(() -> {
             Minecraft minecraft = Minecraft.getInstance();
             if (minecraft.level == null || stage[0] == null) {
@@ -227,7 +195,7 @@ final class MeteorShowcase {
             return false;
         }, 300));
         steps.add(Step.screenshot("meteor_3_einschlag"));
-        steps.add(thaw());
+        steps.add(Step.thaw());
         // der Krater bei Nacht aus der Nähe, mit der Nachricht
         steps.add(Step.waitTicks(60));
         steps.add(Step.server(any -> {
@@ -329,17 +297,17 @@ final class MeteorShowcase {
                 int hit = MeteorBladeItem.shock(level, player(any), target[0]);
                 KingdomsAtWar.LOGGER.info("[Showcase] Die Druckwelle trifft {}", hit);
                 // acht Ticks danach (die Untoten fliegen noch, Feuer und Staub sind beim Zuschauer angekommen) hält die Welt an
-                freezeAt(level.getGameTime() + 8);
+                ShowcaseRunner.freezeAt(level.getGameTime() + 8);
             }
         }));
-        steps.add(frozen());
+        steps.add(Step.frozen());
         steps.add(Step.until(() -> {
             Minecraft minecraft = Minecraft.getInstance();
             return minecraft.level != null && target[0] != null && !minecraft.level.getEntitiesOfClass(Mob.class,
                     new AABB(target[0].blockPosition()).inflate(6.0), mob -> mob.hurtTime > 0).isEmpty();
         }, 80));
         steps.add(Step.screenshot("meteor_9_druckwelle"));
-        steps.add(thaw());
+        steps.add(Step.thaw());
         steps.add(Step.waitTicks(40));
         // in der Hand: auf freiem Grund zwölf Blöcke vor dem Krater, mit Blick darauf
         steps.add(Step.server(any -> {

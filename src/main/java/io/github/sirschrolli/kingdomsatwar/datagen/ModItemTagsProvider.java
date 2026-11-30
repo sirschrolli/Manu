@@ -499,6 +499,11 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
         // die Küche der Welten (1.16)
         add(Tags.Items.FOODS_BREAD, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.PRETZEL, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.HARDTACK);
         add(Tags.Items.FOODS_CANDY, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.STAR_CANDY);
+        // die Leckereien der Dorffeste (2.4.3)
+        add(Tags.Items.FOODS_CANDY, io.github.sirschrolli.kingdomsatwar.registry.Sky.CANDY_APPLE, io.github.sirschrolli.kingdomsatwar.registry.Sky.CANDIED_ALMONDS);
+        add(Tags.Items.FOODS_BREAD, io.github.sirschrolli.kingdomsatwar.registry.Sky.STICK_BREAD);
+        add(Tags.Items.DRINKS, io.github.sirschrolli.kingdomsatwar.registry.Sky.MAY_PUNCH);
+        add(Tags.Items.DRINK_CONTAINING_BOTTLE, io.github.sirschrolli.kingdomsatwar.registry.Sky.MAY_PUNCH);
         add(Tags.Items.FOODS_COOKIE, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.GINGERBREAD);
         add(Tags.Items.FOODS_VEGETABLE, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.EMBER_PEPPER);
         add(Tags.Items.FOODS_SOUP, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.EMBER_CHILI, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.FISH_SOUP,
