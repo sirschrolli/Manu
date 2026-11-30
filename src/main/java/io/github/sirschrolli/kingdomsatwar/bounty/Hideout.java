@@ -31,6 +31,9 @@ import org.jspecify.annotations.Nullable;
 public final class Hideout {
     /** So weit (Blöcke um die Mitte) reicht das Lager. */
     static final int SIZE = 4;
+    /** So viele Blöcke höher (abgetragen) oder tiefer (aufgefüllt) darf der Boden im Lager liegen – er wird eingeebnet. */
+    static final int STEP = 3;
+    static final int FILL = 2;
 
     private Hideout() {}
 
@@ -53,42 +56,64 @@ public final class Hideout {
 
     /** Ist das natürlicher Boden (Erde, Gras, Sand, Kies, Stein, Lehm, Moos, Schlamm, Terrakotta)? */
     static boolean soil(BlockState state) {
-        return state.is(BlockTags.DIRT) || state.is(BlockTags.SAND) || state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(Blocks.GRAVEL)
+        return state.is(BlockTags.SUBSTRATE_OVERWORLD) || state.is(BlockTags.DIRT) || state.is(BlockTags.SAND) || state.is(BlockTags.BASE_STONE_OVERWORLD)
+                || state.is(Blocks.GRAVEL)
                 || state.is(Blocks.CLAY) || state.is(BlockTags.TERRACOTTA) || state.is(Blocks.SANDSTONE) || state.is(Blocks.RED_SANDSTONE)
                 || state.is(Blocks.MOSS_BLOCK) || state.is(Blocks.MUD) || state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.POWDER_SNOW);
     }
 
-    /** Was über dem Boden weichen darf: Luft, Gras, Blumen, Schnee, Setzlinge (kein Laub, keine Stämme – das wären Bäume). */
+    /**
+     * Was über dem Boden weichen darf: Luft und alles, durch das man hindurchgeht (Gras, Blumen, Pilze, Laubstreu, Schnee), dazu
+     * Kürbisse und Melonen – kein Laub, keine Stämme (das wären Bäume), kein Wasser.
+     */
     static boolean clearable(BlockState state) {
-        return state.isAir() || state.canBeReplaced() && state.getFluidState().isEmpty() || state.is(BlockTags.FLOWERS)
-                || state.is(BlockTags.SAPLINGS) || state.is(Blocks.SWEET_BERRY_BUSH) || state.is(Blocks.SNOW);
+        return state.isAir() || !state.is(BlockTags.BLOCKS_MOTION_IN_HEIGHTMAP) && state.getFluidState().isEmpty() && !state.is(BlockTags.LEAVES)
+                || state.is(BlockTags.FLOWERS) || state.is(BlockTags.SAPLINGS) || state.is(Blocks.SWEET_BERRY_BUSH) || state.is(Blocks.SNOW)
+                || state.is(Blocks.PUMPKIN) || state.is(Blocks.MELON);
     }
 
     /**
-     * Wie viel steht dem Lager um die Mitte im Weg? −1: Hier geht es nicht (Wasser, Gebautes, uneben – höchstens ein Block höher oder
-     * tiefer wird eingeebnet), sonst wie viele Blöcke Bäume (Stämme, Laub) gefällt werden müssten; 0: frei.
+     * Die Höhe des Bodens in der Spalte ({@code x}, {@code z}) nahe {@code near}: über dem obersten Erdblock (Bäume, Pflanzen und Schnee
+     * zählen nicht). {@link Integer#MIN_VALUE}, wenn dort Wasser oder etwas Gebautes ist.
+     */
+    private static int surface(ServerLevel level, int x, int z, int near) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, near + STEP + 2, z);
+        for (int i = 0; i < 2 * STEP + 8; i++) {
+            BlockState state = level.getBlockState(pos);
+            if (soil(state)) {
+                return pos.getY() + 1;
+            }
+            if (!clearable(state) && !tree(state)) {
+                return Integer.MIN_VALUE;
+            }
+            pos.move(Direction.DOWN);
+        }
+        return Integer.MIN_VALUE;
+    }
+
+    /**
+     * Wie viel steht dem Lager um die Mitte im Weg? −1: Hier geht es nicht (Wasser, Gebautes, zu steil – bis {@link #STEP} Blöcke höher
+     * wird abgetragen, bis {@link #FILL} tiefer aufgefüllt), sonst wie viele Blöcke Bäume (Stämme, Laub) gefällt werden müssten; 0: frei.
      */
     public static int obstacles(ServerLevel level, BlockPos center) {
         int trees = 0;
         for (int dx = -SIZE; dx <= SIZE; dx++) {
             for (int dz = -SIZE; dz <= SIZE; dz++) {
-                BlockPos column = center.offset(dx, 0, dz);
-                BlockState here = level.getBlockState(column);
-                BlockState below = level.getBlockState(column.below());
-                boolean raised = soil(here);
-                boolean sunk = (clearable(below) || tree(below)) && soil(level.getBlockState(column.below(2)));
-                if (!raised && !sunk && !soil(below)) {
+                int x = center.getX() + dx;
+                int z = center.getZ() + dz;
+                int h = surface(level, x, z, center.getY());
+                if (h == Integer.MIN_VALUE || h - center.getY() > STEP || center.getY() - h > FILL) {
                     return -1;
                 }
-                if (!level.getFluidState(column).isEmpty() || !level.getFluidState(column.below()).isEmpty()) {
-                    return -1;
-                }
-                for (int dy = raised ? 1 : 0; dy <= 3; dy++) {
-                    BlockPos p = column.above(dy);
-                    BlockState state = level.getBlockState(p);
+                for (int y = Math.min(h, center.getY()); y <= center.getY() + 3; y++) {
+                    BlockPos p = new BlockPos(x, y, z);
                     if (level.getBlockEntity(p) != null) {
                         return -1;
                     }
+                    if (y < h) {
+                        continue;   // Erde, die abgetragen wird
+                    }
+                    BlockState state = level.getBlockState(p);
                     if (tree(state)) {
                         trees++;
                     } else if (!clearable(state)) {
@@ -140,7 +165,47 @@ public final class Hideout {
                 }
             }
         }
+        if (best == null) {
+            debug(level, camp);
+        }
         return best;
+    }
+
+    /** Warum um {@code camp} kein Platz ist (ins Protokoll; zum Nachsehen). */
+    private static void debug(ServerLevel level, BlockPos camp) {
+        java.util.Map<String, Integer> reasons = new java.util.TreeMap<>();
+        for (int ix = -2; ix <= 2; ix++) {
+            for (int iz = -2; iz <= 2; iz++) {
+                BlockPos center = ground(level, camp.offset(ix * 4, 0, iz * 4));
+                String reason = "frei";
+                outer:
+                for (int dx = -SIZE; dx <= SIZE; dx++) {
+                    for (int dz = -SIZE; dz <= SIZE; dz++) {
+                        int h = surface(level, center.getX() + dx, center.getZ() + dz, center.getY());
+                        if (h == Integer.MIN_VALUE) {
+                            BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(center.getX() + dx, center.getY() + STEP + 2, center.getZ() + dz);
+                            String what = "?";
+                            for (int i = 0; i < 2 * STEP + 8; i++) {
+                                BlockState state = level.getBlockState(pos);
+                                if (!soil(state) && !clearable(state) && !tree(state)) {
+                                    what = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+                                    break;
+                                }
+                                pos.move(Direction.DOWN);
+                            }
+                            reason = "Boden " + what;
+                            break outer;
+                        }
+                        if (h - center.getY() > STEP || center.getY() - h > FILL) {
+                            reason = "steil " + (h - center.getY());
+                            break outer;
+                        }
+                    }
+                }
+                reasons.merge(reason, 1, Integer::sum);
+            }
+        }
+        io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info("[Kopfgeld] Kein Platz für das Lager bei {}: {}", camp, reasons);
     }
 
     /**
@@ -217,27 +282,45 @@ public final class Hideout {
         if (!free(level, center)) {
             fell(level, center);
         }
-        // Platz schaffen: Pflanzen und Schnee fort, den Boden einebnen (Buckel ab, Löcher zu), um das Feuer zertretene Erde
+        // Platz schaffen: Pflanzen und Schnee fort, den Boden einebnen (Buckel ab, Mulden aufgefüllt, oben wieder Gras oder Sand), um
+        // das Feuer zertretene Erde
+        int cy = center.getY();
         for (int dx = -SIZE; dx <= SIZE; dx++) {
             for (int dz = -SIZE; dz <= SIZE; dz++) {
-                for (int dy = 0; dy <= 3; dy++) {
-                    BlockPos p = center.offset(dx, dy, dz);
+                int x = center.getX() + dx;
+                int z = center.getZ() + dz;
+                int h = surface(level, x, z, cy);
+                BlockState top = h == Integer.MIN_VALUE ? Blocks.GRASS_BLOCK.defaultBlockState() : level.getBlockState(new BlockPos(x, h - 1, z));
+                if (!top.is(Blocks.GRASS_BLOCK) && !top.is(Blocks.PODZOL) && !top.is(Blocks.MYCELIUM) && !top.is(BlockTags.SAND)
+                        && !top.is(Blocks.SNOW_BLOCK) && !top.is(Blocks.COARSE_DIRT) && !top.is(Blocks.MOSS_BLOCK)) {
+                    top = null;
+                } else if (top.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.SNOWY)) {
+                    top = top.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.SNOWY, false);
+                }
+                for (int y = cy + STEP; y >= cy; y--) {
+                    BlockPos p = new BlockPos(x, y, z);
                     if (!level.getBlockState(p).isAir()) {
                         level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
                     }
                 }
-                BlockPos below = center.offset(dx, -1, dz);
+                // Mulden auffüllen
+                BlockState fill = top != null && top.is(BlockTags.SAND) ? top : Blocks.DIRT.defaultBlockState();
+                for (int y = Math.max(h == Integer.MIN_VALUE ? cy - 1 : h, cy - FILL - 1); y < cy - 1; y++) {
+                    level.setBlock(new BlockPos(x, y, z), fill, Block.UPDATE_CLIENTS);
+                }
+                BlockPos below = new BlockPos(x, cy - 1, z);
                 BlockState floor = level.getBlockState(below);
-                if (!soil(floor)) {
-                    BlockState fill = soil(level.getBlockState(below.below())) && level.getBlockState(below.below()).is(BlockTags.SAND)
-                            ? level.getBlockState(below.below()) : Blocks.DIRT.defaultBlockState();
+                if (top != null) {
+                    level.setBlock(below, top, Block.UPDATE_CLIENTS);
+                    floor = top;
+                } else if (!soil(floor)) {
                     level.setBlock(below, fill, Block.UPDATE_CLIENTS);
                     floor = fill;
                 }
                 int ring = Math.max(Math.abs(dx), Math.abs(dz));
-                long h = (seed ^ (dx * 73856093L) ^ (dz * 19349663L)) & 7;
-                if (ring <= 2 && h < 5 && (floor.is(Blocks.GRASS_BLOCK) || floor.is(Blocks.DIRT) || floor.is(Blocks.PODZOL))) {
-                    level.setBlock(below, (h & 1) == 0 ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.DIRT_PATH.defaultBlockState(), Block.UPDATE_CLIENTS);
+                long r = (seed ^ (dx * 73856093L) ^ (dz * 19349663L)) & 7;
+                if (ring <= 2 && r < 5 && (floor.is(Blocks.GRASS_BLOCK) || floor.is(Blocks.DIRT) || floor.is(Blocks.PODZOL))) {
+                    level.setBlock(below, (r & 1) == 0 ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.DIRT_PATH.defaultBlockState(), Block.UPDATE_CLIENTS);
                 }
             }
         }

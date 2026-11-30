@@ -75,9 +75,13 @@ final class BountyGameTests {
     }
 
     private static void floor(GameTestHelper helper) {
+        floor(helper, Blocks.STONE);
+    }
+
+    private static void floor(GameTestHelper helper, net.minecraft.world.level.block.Block ground) {
         for (int x = 0; x < 9; x++) {
             for (int z = 0; z < 9; z++) {
-                helper.setBlock(x, 0, z, Blocks.STONE);
+                helper.setBlock(x, 0, z, ground);
                 for (int y = 1; y < 6; y++) {
                     helper.setBlock(x, y, z, Blocks.AIR);
                 }
@@ -250,7 +254,7 @@ final class BountyGameTests {
      * Hauptmann besiegt, nimmt seinen Ring; an der Tafel gibt es dafür Kopfgeld und Beute – einmal.
      */
     private static void hideout(GameTestHelper helper) {
-        floor(helper);
+        floor(helper, Blocks.GRASS_BLOCK);
         ServerLevel level = helper.getLevel();
         BlockPos center = helper.absolutePos(new BlockPos(4, 1, 4));
         Gangs gangs = Gangs.of(level.getServer());
@@ -328,10 +332,10 @@ final class BountyGameTests {
      * Gebautes gehen nicht. Der Boden liegt unter dem Baum, nicht auf ihm.
      */
     private static void clearing(GameTestHelper helper) {
-        floor(helper);
+        floor(helper, Blocks.GRASS_BLOCK);
         ServerLevel level = helper.getLevel();
         BlockPos center = helper.absolutePos(new BlockPos(4, 1, 4));
-        helper.assertTrue(Hideout.ground(level, center).equals(center), "Der Boden liegt nicht auf dem Stein");
+        helper.assertTrue(Hideout.ground(level, center).equals(center), "Der Boden liegt nicht auf dem Gras");
         helper.assertTrue(Hideout.obstacles(level, center) == 0, "Auf freiem Boden ist kein Platz: " + Hideout.obstacles(level, center));
         // ein Baum im Lager
         for (int y = 1; y <= 5; y++) {
@@ -362,7 +366,17 @@ final class BountyGameTests {
         // Wasser und Gebautes: nicht hier
         helper.setBlock(new BlockPos(1, 0, 1), Blocks.WATER);
         helper.assertTrue(Hideout.obstacles(level, center) < 0, "Das Lager entsteht im Wasser");
-        helper.setBlock(new BlockPos(1, 0, 1), Blocks.STONE);
+        helper.setBlock(new BlockPos(1, 0, 1), Blocks.GRASS_BLOCK);
+        // ein Buckel (zwei Blöcke hoch) wird abgetragen, ein Hügel (vier Blöcke) nicht
+        helper.setBlock(new BlockPos(2, 1, 6), Blocks.DIRT);
+        helper.setBlock(new BlockPos(2, 2, 6), Blocks.GRASS_BLOCK);
+        helper.assertTrue(Hideout.obstacles(level, center) == 0, "Ein Buckel verhindert das Lager");
+        helper.setBlock(new BlockPos(2, 3, 6), Blocks.DIRT);
+        helper.setBlock(new BlockPos(2, 4, 6), Blocks.GRASS_BLOCK);
+        helper.assertTrue(Hideout.obstacles(level, center) < 0, "Das Lager entsteht an einem Hang");
+        for (int y = 1; y <= 4; y++) {
+            helper.setBlock(new BlockPos(2, y, 6), Blocks.AIR);
+        }
         helper.setBlock(new BlockPos(7, 1, 7), Blocks.CHEST);
         helper.assertTrue(Hideout.obstacles(level, center) < 0, "Das Lager entsteht um eine Kiste");
         helper.succeed();

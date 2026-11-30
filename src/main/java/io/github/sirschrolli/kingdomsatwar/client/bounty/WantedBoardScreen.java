@@ -97,12 +97,12 @@ public class WantedBoardScreen extends Screen {
         int cx = x + POSTER_W / 2;
         WantedArt.centered(g, this.font, Component.translatable("gui.kingdomsatwar.wanted.title"), cx, y + 9, WantedArt.RED, 1.25f);
         WantedArt.portrait(g, poster.face(), cx - 20, y + 24, 40);
-        WantedArt.centered(g, this.font, Gang.name(poster.first(), poster.epithet()), cx, y + 70, WantedArt.INK, 0.8f);
+        WantedArt.fitted(g, this.font, Gang.name(poster.first(), poster.epithet()), cx, y + 70, WantedArt.INK, 0.8f, POSTER_W - 10);
         WantedArt.centered(g, this.font, Component.translatable("gui.kingdomsatwar.wanted.reward"), cx, y + 84, WantedArt.MUTED, 0.75f);
         int width = WantedArt.coinsWidth(this.font, poster.reward(), 0.75f);
         WantedArt.coins(g, this.font, cx - width / 2, y + 94, poster.reward(), 0.75f);
-        WantedArt.centered(g, this.font, io.github.sirschrolli.kingdomsatwar.bounty.Bounties.direction(net.minecraft.core.BlockPos.ZERO,
-                new net.minecraft.core.BlockPos(poster.dx(), 0, poster.dz())), cx, y + 110, WantedArt.BROWN, 0.7f);
+        WantedArt.fitted(g, this.font, io.github.sirschrolli.kingdomsatwar.bounty.Bounties.direction(net.minecraft.core.BlockPos.ZERO,
+                new net.minecraft.core.BlockPos(poster.dx(), 0, poster.dz())), cx, y + 110, WantedArt.BROWN, 0.7f, POSTER_W - 12);
         WantedArt.centered(g, this.font, Component.translatable("gui.kingdomsatwar.wanted.alive"), cx, y + 124, WantedArt.MUTED, 0.6f);
         if (poster.state() >= 0) {
             String key = switch (poster.state()) {

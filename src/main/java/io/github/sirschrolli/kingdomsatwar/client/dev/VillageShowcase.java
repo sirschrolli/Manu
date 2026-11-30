@@ -272,6 +272,16 @@ final class VillageShowcase {
                 for (KingdomVillagePiece piece : pieces) {
                     build(level, piece);
                 }
+                // die Steckbrieftafel des Platzes (seit 2.3.2)
+                BlockPos found = null;
+                for (BlockPos p : BlockPos.betweenClosed(x - 24, ground[0] - 3, z - 24, x + 24, ground[0] + 4, z + 24)) {
+                    if (level.getBlockState(p).is(io.github.sirschrolli.kingdomsatwar.registry.Bounty.WANTED_BOARD.get())) {
+                        found = p.immutable();
+                    }
+                }
+                KingdomsAtWar.LOGGER.info("[Showcase] Steckbrieftafel {}: {}", name, found == null ? "keine"
+                        : (found.getX() - x) + " / " + (found.getZ() - z) + " Blick "
+                        + level.getBlockState(found).getValue(io.github.sirschrolli.kingdomsatwar.bounty.WantedBoardBlock.FACING));
             }));
             steps.add(Step.waitTicks(60));
             steps.add(Step.waitForChunks(1200));

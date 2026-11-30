@@ -205,10 +205,11 @@ public final class Bounties {
             return null;
         }
         Holder<Biome> biome = level.getUncachedNoiseBiome(x >> 2, y >> 2, z >> 2);
-        // auf offenem Land: nicht am Wasser, nicht auf Bergen, nicht im Wald oder Sumpf (dort fände die Bande keine Lichtung)
-        if (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_RIVER) || biome.is(BiomeTags.IS_BEACH) || biome.is(BiomeTags.IS_MOUNTAIN)
-                || biome.is(BiomeTags.IS_HILL) || biome.is(BiomeTags.IS_FOREST) || biome.is(BiomeTags.IS_TAIGA) || biome.is(BiomeTags.IS_JUNGLE)
-                || biome.is(Biomes.SWAMP) || biome.is(Biomes.MANGROVE_SWAMP) || biome.is(Biomes.MUSHROOM_FIELDS)) {
+        // nicht am Wasser, nicht auf Gipfeln, nicht im Dschungel, im dunklen Wald oder im Sumpf (dort fände die Bande keinen Platz)
+        if (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_RIVER) || biome.is(BiomeTags.IS_BEACH) || biome.is(BiomeTags.IS_JUNGLE)
+                || biome.is(Biomes.FROZEN_PEAKS) || biome.is(Biomes.JAGGED_PEAKS) || biome.is(Biomes.STONY_PEAKS) || biome.is(Biomes.SNOWY_SLOPES)
+                || biome.is(Biomes.DARK_FOREST) || biome.is(Biomes.PALE_GARDEN) || biome.is(Biomes.SWAMP) || biome.is(Biomes.MANGROVE_SWAMP)
+                || biome.is(Biomes.MUSHROOM_FIELDS)) {
             return null;
         }
         for (int[] d : new int[][] {{7, 0}, {-7, 0}, {0, 7}, {0, -7}}) {
@@ -326,7 +327,9 @@ public final class Bounties {
         for (Gang gang : gangs.all()) {
             BlockPos camp = gang.camp();
             if (gang.state() == Gang.WAITING) {
-                if (near(level, camp, APPROACH) && level.isPositionEntityTicking(camp)) {
+                // erst, wenn rings um das Lager alles geladen ist (dort sucht die Bande ihren Platz)
+                if (near(level, camp, APPROACH) && level.isPositionEntityTicking(camp)
+                        && level.hasChunksAt(camp.getX() - 64, camp.getZ() - 64, camp.getX() + 64, camp.getZ() + 64)) {
                     materialize(level, gang);
                 }
             } else if (gang.state() == Gang.CAMPED && gang.captain().isPresent()) {

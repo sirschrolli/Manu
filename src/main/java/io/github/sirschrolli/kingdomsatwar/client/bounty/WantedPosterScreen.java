@@ -52,7 +52,7 @@ public class WantedPosterScreen extends Screen {
         int y = this.top;
         WantedArt.centered(g, this.font, this.title, cx, y + 12, WantedArt.RED, 2.2f);
         WantedArt.portrait(g, this.wanted.face(), cx - 32, y + 38, 64);
-        WantedArt.centered(g, this.font, this.wanted.name(), cx, y + 110, WantedArt.INK, 1.15f);
+        WantedArt.fitted(g, this.font, this.wanted.name(), cx, y + 110, WantedArt.INK, 1.15f, W - 24);
         WantedArt.centered(g, this.font, Component.translatable("gui.kingdomsatwar.wanted.alive"), cx, y + 124, WantedArt.MUTED, 0.7f);
         WantedArt.centered(g, this.font, Component.translatable("gui.kingdomsatwar.wanted.reward"), cx, y + 138, WantedArt.BROWN, 0.85f);
         int width = WantedArt.coinsWidth(this.font, this.wanted.reward(), 0.85f);
@@ -67,7 +67,7 @@ public class WantedPosterScreen extends Screen {
         BlockPos camp = this.wanted.camp();
         if (this.minecraft.player != null) {
             Component where = Component.translatable("gui.kingdomsatwar.wanted.camp", Bounties.direction(this.minecraft.player.blockPosition(), camp));
-            WantedArt.centered(g, this.font, where, cx, line + 2, WantedArt.BROWN, 0.75f);
+            WantedArt.fitted(g, this.font, where, cx, line + 2, WantedArt.BROWN, 0.75f, W - 20);
         }
         WantedArt.centered(g, this.font, Component.translatable("gui.kingdomsatwar.wanted.coords", camp.getX(), camp.getZ()), cx, line + 12,
                 WantedArt.MUTED, 0.7f);

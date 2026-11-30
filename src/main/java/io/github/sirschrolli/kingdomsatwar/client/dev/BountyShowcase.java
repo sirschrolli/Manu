@@ -100,6 +100,37 @@ final class BountyShowcase {
         look(player, at.x, y, at.z, center.x, center.y + 0.55, center.z);
     }
 
+    /** Die Kamera schräg vor die Tafel: frei, ohne Dach über sich, mit freiem Blick auf die Steckbriefe. */
+    private static void frameBoard(ServerLevel level, ServerPlayer player, BlockPos board) {
+        Direction facing = level.getBlockState(board).getOptionalValue(WantedBoardBlock.FACING).orElse(Direction.SOUTH);
+        Direction right = facing.getClockWise();
+        Vec3 center = Vec3.atBottomCenterOf(board);
+        Vec3 target = center.add(0.0, 0.55, 0.0);
+        for (double out : new double[] {2.3, 2.8, 1.9, 3.4}) {
+            for (double side : new double[] {0.9, -0.9, 1.5, -1.5, 0.4, -0.4, 0.0}) {
+                for (double up : new double[] {0.3, 0.0, 0.7}) {
+                    Vec3 at = center.add(facing.getStepX() * out + right.getStepX() * side, 0.0, facing.getStepZ() * out + right.getStepZ() * side);
+                    double y = ground(level, at, center.y) + up;
+                    BlockPos foot = BlockPos.containing(at.x, y, at.z);
+                    boolean open = true;
+                    for (int h = 0; h <= 4 && open; h++) {
+                        open = level.getBlockState(foot.above(h)).isAir();
+                    }
+                    if (!open) {
+                        continue;
+                    }
+                    Vec3 eye = new Vec3(at.x, y + 1.62, at.z);
+                    var hit = level.clip(new ClipContext(eye, target, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player));
+                    if (hit.getType() == HitResult.Type.MISS || hit.getBlockPos().equals(board)) {
+                        look(player, at.x, y, at.z, target.x, target.y, target.z);
+                        return;
+                    }
+                }
+            }
+        }
+        atBoard(player, board, 3.0, 1.0, 0.4);
+    }
+
     /** Die Kamera schräg über das Lager (Feuer und beide Zelte im Bild), wo frei ist und man alles sieht. */
     private static void frameCamp(ServerLevel level, ServerPlayer player, BlockPos center) {
         Vec3 aim = Vec3.atBottomCenterOf(center).add(0.5, 0.6, -0.8);
@@ -107,8 +138,8 @@ final class BountyShowcase {
                 Vec3.atBottomCenterOf(center).add(3.0, 0.6, -1.0)};
         player.getAbilities().flying = true;
         player.onUpdateAbilities();
-        for (double distance : new double[] {11.0, 13.0, 9.0, 15.0}) {
-            for (double up : new double[] {4.5, 6.5, 3.0, 9.0}) {
+        for (double distance : new double[] {7.5, 9.0, 11.0, 13.0}) {
+            for (double up : new double[] {6.0, 4.5, 7.5, 3.0}) {
                 for (int k = 0; k < 16; k++) {
                     // zuerst von Südwesten (beide Zelte hinter dem Feuer), dann ringsum
                     double angle = Math.toRadians(135.0) + Math.toRadians(22.5) * ((k + 1) / 2) * ((k & 1) == 0 ? 1 : -1);
@@ -142,20 +173,32 @@ final class BountyShowcase {
         Vec3 away = new Vec3(p.x - (center.getX() + 0.5), 0.0, p.z - (center.getZ() + 0.5));
         double base = away.lengthSqr() < 0.01 ? 0.0 : Math.atan2(away.z, away.x);
         Vec3 head = p.add(0.0, 1.5, 0.0);
-        for (double distance : new double[] {2.8, 3.4, 2.4}) {
-            for (int k = 0; k < 16; k++) {
-                double angle = base + Math.toRadians(22.5) * ((k + 1) / 2) * ((k & 1) == 0 ? 1 : -1);
+        Vec3[] body = {p.add(0.0, 0.7, 0.0), p.add(0.0, 1.1, 0.0), head, p.add(0.0, 1.85, 0.0)};
+        for (double[] pose : new double[][] {{2.8, -0.2}, {3.4, 0.4}, {2.8, 0.6}, {4.0, 0.8}, {3.4, 1.2}, {4.6, 1.4}}) {
+            double distance = pose[0];
+            for (int k = 0; k < 24; k++) {
+                double angle = base + Math.toRadians(15.0) * ((k + 1) / 2) * ((k & 1) == 0 ? 1 : -1);
                 Vec3 cam = p.add(Math.cos(angle) * distance, 0.0, Math.sin(angle) * distance);
-                double y = p.y - 0.2;
+                double y = p.y + pose[1];
                 BlockPos foot = BlockPos.containing(cam.x, y, cam.z);
                 if (!level.getBlockState(foot).isAir() && !level.getBlockState(foot).canBeReplaced() || !level.getBlockState(foot.above()).isAir()
                         || !level.getBlockState(foot.above(2)).isAir()) {
                     continue;
                 }
                 Vec3 eye = new Vec3(cam.x, y + 1.62, cam.z);
-                if (level.clip(new ClipContext(eye, head, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player)).getType() != HitResult.Type.MISS
-                        || level.clip(new ClipContext(eye, p.add(0.0, 0.4, 0.0), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player)).getType()
-                        != HitResult.Type.MISS) {
+                boolean hidden = false;
+                Vec3 side = new Vec3(-(p.z - cam.z), 0.0, p.x - cam.x).normalize().scale(0.25);
+                for (Vec3 point : body) {
+                    for (Vec3 target : new Vec3[] {point, point.add(side), point.subtract(side)}) {
+                        hidden |= level.clip(new ClipContext(eye, target, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player)).getType()
+                                != HitResult.Type.MISS;
+                        for (net.minecraft.world.entity.Entity other : level.getEntities(captain, new AABB(eye, target).inflate(1.0),
+                                e -> e != player && !e.isInvisible())) {
+                            hidden |= other.getBoundingBox().inflate(0.1).clip(eye, target).isPresent() || other.getBoundingBox().contains(eye);
+                        }
+                    }
+                }
+                if (hidden) {
                     continue;
                 }
                 float yaw = (float) (Math.atan2(-(cam.x - p.x), cam.z - p.z) * 180.0 / Math.PI);
@@ -166,6 +209,7 @@ final class BountyShowcase {
                 player.onUpdateAbilities();
                 // ein wenig zur Seite gedreht, damit der Umhang zu sehen ist
                 look(player, cam.x, y, cam.z, p.x, p.y + 1.2, p.z);
+                KingdomsAtWar.LOGGER.info("[Showcase] Hauptmann von {} Blöcken, {} hoch", distance, pose[1]);
                 return;
             }
         }
@@ -178,7 +222,7 @@ final class BountyShowcase {
         Vec3 front = Vec3.atBottomCenterOf(board).add(facing.getStepX() * 2.0, 0.0, facing.getStepZ() * 2.0);
         Direction side = facing.getCounterClockWise();
         for (net.minecraft.world.entity.Mob mob : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
-                new AABB(front, front).inflate(2.6, 2.0, 2.6))) {
+                new AABB(front, front).inflate(3.5, 2.0, 3.5))) {
             Vec3 to = mob.position().add(side.getStepX() * 5.0, 0.0, side.getStepZ() * 5.0);
             mob.teleportTo(to.x, ground(level, to, mob.getY()), to.z);
             mob.setNoAi(true);
@@ -242,9 +286,9 @@ final class BountyShowcase {
             board[0] = board(level, c);
             clearFront(level, board[0]);
             ServerPlayer player = player(any);
-            player.getAbilities().flying = false;
+            player.getAbilities().flying = true;
             player.onUpdateAbilities();
-            atBoard(player, board[0], 3.4, 1.6, 0.0);
+            frameBoard(level, player, board[0]);
         }));
         steps.add(Step.waitTicks(40));
         steps.add(Step.until(() -> {
@@ -255,6 +299,7 @@ final class BountyShowcase {
         }, 1200));
         steps.add(Step.waitTicks(60));
         steps.add(Step.waitForChunks(1200));
+        steps.add(Step.server(any -> clearFront(any.getServer().overworld(), board[0])));
         steps.add(Step.waitTicks(40));
         steps.add(Step.screenshot("steckbrief_1_tafel"));
         // das Fenster der Tafel: drei Steckbriefe
@@ -350,6 +395,13 @@ final class BountyShowcase {
                 return;
             }
             captain.setNoAi(true);
+            // seine Leute treten für das Bild weit zur Seite, damit niemand vor ihm steht
+            for (BanditEntity bandit : level.getEntitiesOfClass(BanditEntity.class, new AABB(gang.camp()).inflate(40), b -> b.gang() == gang.id())) {
+                if (bandit != captain) {
+                    Vec3 away = Vec3.atBottomCenterOf(gang.camp()).add(0.0, 0.0, -24.0);
+                    bandit.teleportTo(away.x, ground(level, away, gang.camp().getY()), away.z);
+                }
+            }
             frameCaptain(level, player(any), captain, gang.camp());
         }));
         steps.add(Step.waitTicks(30));
@@ -419,7 +471,7 @@ final class BountyShowcase {
         String[] names = {"steckbrief", "ring", "tafel"};
         for (int slot = 0; slot < 3; slot++) {
             int s = slot;
-            steps.add(Step.server(any -> player(any).getInventory().setSelectedSlot(s)));
+            steps.add(Step.once(minecraft -> minecraft.player.getInventory().setSelectedSlot(s)));
             steps.add(Step.once(minecraft -> minecraft.options.setCameraType(CameraType.FIRST_PERSON)));
             steps.add(Step.waitTicks(25));
             steps.add(Step.screenshot("steckbrief_10_hand_" + names[s]));

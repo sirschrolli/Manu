@@ -42,6 +42,13 @@ final class WantedArt {
         g.pose().popMatrix();
     }
 
+    /** Wie {@link #centered}, aber höchstens {@code maxWidth} breit (sonst kleiner). */
+    static void fitted(GuiGraphicsExtractor g, Font font, Component text, int cx, int y, int color, float scale, int maxWidth) {
+        int width = font.width(text);
+        float fit = width * scale > maxWidth ? maxWidth / (float) width : scale;
+        centered(g, font, text, cx, y + Math.round((scale - fit) * 4.0f), color, fit);
+    }
+
     /** Ein Text in {@code scale}-facher Größe. */
     static void text(GuiGraphicsExtractor g, Font font, Component text, int x, int y, int color, float scale) {
         g.pose().pushMatrix();

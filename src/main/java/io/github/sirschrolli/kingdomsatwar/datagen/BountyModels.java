@@ -8,7 +8,6 @@ import io.github.sirschrolli.kingdomsatwar.registry.Bounty;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
-import net.minecraft.client.data.models.model.ItemModelUtils;
 import net.minecraft.client.data.models.model.ModelTemplate;
 import net.minecraft.client.data.models.model.ModelTemplates;
 import net.minecraft.client.data.models.model.TextureMapping;
@@ -56,11 +55,12 @@ final class BountyModels {
         Identifier model = board().create(block, textures, blocks.modelOutput);
         blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, BlockModelGenerators.plainVariant(model))
                 .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
-        blocks.itemModelOutput.accept(block.asItem(), ItemModelUtils.plainModel(model));
+        // in der Hand und im Inventar ein Bild wie bei Schildern (das Modell zeigte von dort nur das Dach)
     }
 
     static void registerItems(ItemModelGenerators items) {
         items.generateFlatItem(Bounty.WANTED_POSTER.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(Bounty.CAPTAIN_RING.get(), ModelTemplates.FLAT_ITEM);
+        items.generateFlatItem(Bounty.WANTED_BOARD.get().asItem(), ModelTemplates.FLAT_ITEM);
     }
 }

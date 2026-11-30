@@ -110,19 +110,38 @@ final class VillageSquare {
         piece.guard(b, -2, 1, r - 2, b.random.nextBoolean());
         // der Gildenherold mit seinen Aufträgen; gegenüber am Rand die Steckbrieftafel (2.3.2) mit Blick auf den Platz
         piece.herald(b, -2, 1, -r + 2);
-        wantedBoard(b, p, 2, -(r - 1), Direction.SOUTH);
+        wantedBoard(b, p, Direction.SOUTH, new int[] {2, -(r - 1)}, new int[] {3, -(r - 1)}, new int[] {-3, -(r - 1)}, new int[] {4, -(r - 2)});
     }
 
     /**
-     * Die Steckbrieftafel des Dorfs (seit 2.3.2): ein Block auf dem Platz, die Seite mit den Steckbriefen nach {@code facing} – nur
-     * wenn dort Platz ist (Luft über festem Boden). Das Vampirdorf hat keine: Dort fragt niemand nach Banditen.
+     * Die Steckbrieftafel des Dorfs (seit 2.3.2): ein Block am Rand des Platzes, die Seite mit den Steckbriefen nach {@code facing} – am
+     * ersten der Plätze {@code spots} (je x, z), der frei ist (Luft oder Blumen über festem Boden; Blumen weichen). Das Vampirdorf hat
+     * keine: Dort fragt niemand nach Banditen.
      */
-    static void wantedBoard(VillageBuilder b, VillagePalette p, int x, int z, Direction facing) {
-        if (p.night || !b.get(x, 1, z).isAir() || !b.get(x, 2, z).isAir() || b.get(x, 0, z).isAir()) {
-            return;
+    static boolean wantedBoard(VillageBuilder b, VillagePalette p, Direction facing, int[]... spots) {
+        if (p.night) {
+            return false;
         }
-        b.set(x, 1, z, io.github.sirschrolli.kingdomsatwar.registry.Bounty.WANTED_BOARD.get().defaultBlockState()
-                .setValue(io.github.sirschrolli.kingdomsatwar.bounty.WantedBoardBlock.FACING, facing));
+        for (int[] spot : spots) {
+            int x = spot[0];
+            int z = spot[1];
+            if (!softer(b.get(x, 1, z)) || !softer(b.get(x, 2, z)) || b.get(x, 0, z).isAir() || !b.get(x, 0, z).getFluidState().isEmpty()) {
+                continue;
+            }
+            if (!b.get(x, 2, z).isAir()) {
+                b.set(x, 2, z, Blocks.AIR.defaultBlockState());
+            }
+            b.set(x, 1, z, io.github.sirschrolli.kingdomsatwar.registry.Bounty.WANTED_BOARD.get().defaultBlockState()
+                    .setValue(io.github.sirschrolli.kingdomsatwar.bounty.WantedBoardBlock.FACING, facing));
+            return true;
+        }
+        return false;
+    }
+
+    /** Luft, Gras oder Blumen – was einer Tafel weichen darf. */
+    private static boolean softer(BlockState state) {
+        return state.isAir() || state.getFluidState().isEmpty() && (state.canBeReplaced() || state.is(net.minecraft.tags.BlockTags.FLOWERS)
+                || state.is(net.minecraft.tags.BlockTags.SMALL_FLOWERS));
     }
 
     private static void clear(VillageBuilder b, int x, int z, int height) {

@@ -102,7 +102,9 @@ final class VillageGreens {
         piece.guard(b, g.x(-1, pondAt - pondV - 2), 1, g.z(-1, pondAt - pondV - 2), b.random.nextBoolean());
         piece.herald(b, g.x(-1, wellAt + 4), 1, g.z(-1, wellAt + 4));
         // gegenüber, beim Brunnen, die Steckbrieftafel (2.3.2) mit Blick auf den Pfad
-        VillageSquare.wantedBoard(b, p, g.x(2, wellAt + 3), g.z(2, wellAt + 3), g.dir(Direction.WEST));
+        VillageSquare.wantedBoard(b, p, g.dir(Direction.WEST), new int[] {g.x(2, wellAt + 3), g.z(2, wellAt + 3)},
+                new int[] {g.x(2, wellAt + 4), g.z(2, wellAt + 4)}, new int[] {g.x(3, wellAt + 5), g.z(3, wellAt + 5)},
+                new int[] {g.x(2, wellAt + 6), g.z(2, wellAt + 6)});
     }
 
     // =====================================================================================
@@ -163,7 +165,8 @@ final class VillageGreens {
         piece.guard(b, -3, 1, r - 3, b.random.nextBoolean());
         piece.herald(b, -3, 1, -(r - 3));
         // gegenüber am Rand der Wiese die Steckbrieftafel (2.3.2), mit Blick auf den Weg ringsum
-        VillageSquare.wantedBoard(b, p, 3, -(r - 1), Direction.SOUTH);
+        VillageSquare.wantedBoard(b, p, Direction.SOUTH, new int[] {3, -(r - 1)}, new int[] {4, -(r - 1)}, new int[] {2, -(r - 1)},
+                new int[] {-3, -(r - 1)});
     }
 
     // =====================================================================================
