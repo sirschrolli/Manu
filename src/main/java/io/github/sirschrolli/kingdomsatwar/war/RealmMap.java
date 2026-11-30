@@ -349,6 +349,65 @@ public final class RealmMap {
         return owner(level, pos.getX(), pos.getZ());
     }
 
+    /**
+     * Wem ein Ort gehört, wie es bei der Weltentstehung aussieht (seit 3.0.1, für die Wachtürme an den Grenzen): nach allen Sitzen –
+     * ob ihre Burg steht, weiß man dort noch nicht. In neuen Welten ist das dasselbe wie {@link #owner(ServerLevel, int, int)}.
+     */
+    public static Realm ownerAtGeneration(ChunkGeneratorStructureState state, int x, int z) {
+        Claim best = null;
+        for (Map.Entry<Realm, ChunkPos> great : RealmLocator.find(state).entrySet()) {
+            best = better(best, great.getKey(), great.getValue().getMiddleBlockX(), great.getValue().getMiddleBlockZ(), x, z);
+        }
+        int cellX = Math.floorDiv(x, CELL);
+        int cellZ = Math.floorDiv(z, CELL);
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                Site site = site(state, cellX + dx, cellZ + dz);
+                if (site != null) {
+                    best = better(best, site.realm(), site.x(), site.z(), x, z);
+                }
+            }
+        }
+        return best != null ? best.realm() : Realm.EISENMARK;
+    }
+
+    /**
+     * Liegt der Ort nahe einer Stammburg, einem Drachennest, dem Siegelkreis oder einem Bauwerk in den Ringen um den Ursprung (zwei
+     * Fünftel der Abstände, die ein Sitz hält)? Für die Wachtürme (seit 3.0.1).
+     */
+    public static boolean nearLandmark(ChunkGeneratorStructureState state, int x, int z) {
+        for (int[] a : context(state).avoid) {
+            double dx = a[0] - x;
+            double dz = a[1] - z;
+            double r = a[2] * 0.4;
+            if (dx * dx + dz * dz < r * r) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Der Weltzustand zum Rauschzustand (für Bauwerke, die nur ihn kennen; {@code null}, solange noch nichts gerechnet wurde). */
+    public static @Nullable ChunkGeneratorStructureState stateOf(net.minecraft.world.level.levelgen.RandomState randomState) {
+        Context context = BY_NOISE.get(randomState);
+        return context == null ? null : context.state.get();
+    }
+
+    /** Könnte näher als {@code distance} Blöcke an (x, z) ein Dorf entstehen? (seit 3.0.1 auch für die Wachtürme) */
+    public static boolean nearVillage(ChunkGeneratorStructureState state, int x, int z, int distance) {
+        return nearVillage(state, context(state), x, z, distance);
+    }
+
+    /** Wo der Sitz eines Reichs ist (Mitte des Bauplatzes): Stammburg oder Sitz eines kleineren Reichs ({@code null}: unbekannt). */
+    public static @Nullable BlockPos seatAtGeneration(ChunkGeneratorStructureState state, Realm realm) {
+        if (realm.great()) {
+            ChunkPos chunk = RealmLocator.find(state).get(realm);
+            return chunk == null ? null : new BlockPos(chunk.getMiddleBlockX(), 0, chunk.getMiddleBlockZ());
+        }
+        Site site = site(state, realm.cellX(), realm.cellZ());
+        return site != null && site.realm() == realm ? new BlockPos(site.x(), 0, site.z()) : null;
+    }
+
     private static Claim better(@Nullable Claim best, Realm realm, int sx, int sz, int x, int z) {
         double dx = sx - x;
         double dz = sz - z;

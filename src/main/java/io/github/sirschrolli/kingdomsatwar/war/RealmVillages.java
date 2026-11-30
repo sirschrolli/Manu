@@ -101,7 +101,14 @@ public final class RealmVillages {
         RealmState state = RealmState.of(level);
         Component name = Component.literal(village.name().isEmpty() ? "?" : village.name());
         Component message;
-        if (state.isConquered(owner) && player.getUUID().equals(state.conqueror(owner))) {
+        // seit 3.0.1: ein Dorf im abgesteckten Land einer Siedlung gehört zu deren Land
+        io.github.sirschrolli.kingdomsatwar.economy.town.Town land = TownLand.at(level, village.center());
+        if (land != null) {
+            message = land.mayManage(player.getUUID())
+                    ? Component.translatable("realm.kingdomsatwar.village.own_land", name, land.name()).withStyle(ChatFormatting.GOLD)
+                    : Component.translatable("realm.kingdomsatwar.village.town_land", name, land.name(), land.ownerName())
+                            .withStyle(ChatFormatting.YELLOW);
+        } else if (state.isConquered(owner) && player.getUUID().equals(state.conqueror(owner))) {
             message = Component.translatable("realm.kingdomsatwar.village.yours", name, owner.displayName()).withStyle(ChatFormatting.GOLD);
         } else if (state.isConquered(owner)) {
             message = Component.translatable("realm.kingdomsatwar.village.conquered", name, owner.displayName()).withStyle(ChatFormatting.GRAY);
@@ -214,6 +221,10 @@ public final class RealmVillages {
 
     /** Was auf dem Banner eines Dorfs zu sehen ist: das Wappen des Reichs, nach der Eroberung das des Eroberers. */
     static ItemStack heraldry(ServerLevel level, BlockPos center) {
+        if (TownLand.at(level, center) != null) {
+            // im Land einer Siedlung: das Wappen der Spieler (seit 3.0.1)
+            return RealmWar.kingdomBanner(level);
+        }
         Realm owner = RealmMap.owner(level, center);
         return RealmState.of(level).isConquered(owner) ? RealmWar.kingdomBanner(level) : owner.banner(level.registryAccess());
     }
@@ -258,6 +269,11 @@ public final class RealmVillages {
     public static int discount(Player player, Entity trader) {
         if (!(trader.level() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) {
             return 0;
+        }
+        io.github.sirschrolli.kingdomsatwar.economy.town.Town land = TownLand.at(level, trader.blockPosition());
+        if (land != null) {
+            // im eigenen Land wie in einem eroberten Reich (seit 3.0.1); im Land eines anderen Spielers nichts
+            return land.mayManage(player.getUUID()) ? CONQUERED_DISCOUNT : 0;
         }
         Realm owner = RealmMap.owner(level, trader.blockPosition());
         RealmState state = RealmState.of(level);

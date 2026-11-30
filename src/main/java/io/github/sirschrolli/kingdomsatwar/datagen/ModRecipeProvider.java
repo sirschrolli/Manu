@@ -1765,6 +1765,15 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('C', Items.STONE_BRICKS)
                 .unlockedBy("has_banner", has(ItemTags.BANNERS))
                 .save(output, key("town_banner"));
+        // der Grenzstein (3.0.1): oben der gemeißelte Kopf, darunter zwei Steinziegel
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Borders.BORDER_STONE.get())
+                .pattern("C")
+                .pattern("S")
+                .pattern("S")
+                .define('C', Items.CHISELED_STONE_BRICKS)
+                .define('S', Items.STONE_BRICKS)
+                .unlockedBy("has_stone_bricks", has(Items.STONE_BRICKS))
+                .save(output, key("border_stone"));
     }
 
     // =====================================================================================

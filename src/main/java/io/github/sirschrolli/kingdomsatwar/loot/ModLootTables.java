@@ -160,6 +160,8 @@ public final class ModLootTables {
     public static final ResourceKey<LootTable> REALM_LESSER_ARMORY = realm("lesser_armory");
     /** Die Vorräte eines Reichs mit kargen Vorräten. */
     public static final ResourceKey<LootTable> REALM_MEAGRE_STORES = realm("meagre_stores");
+    /** Seit 3.0.1: die Wachstube in einem Wachturm an der Grenze. */
+    public static final ResourceKey<LootTable> REALM_WATCHTOWER = realm("watchtower");
 
     private static ResourceKey<LootTable> realm(String name) {
         return ResourceKey.create(Registries.LOOT_TABLE, KingdomsAtWar.id("chests/realm/" + name));

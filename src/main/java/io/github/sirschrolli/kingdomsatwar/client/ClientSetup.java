@@ -439,6 +439,9 @@ public final class ClientSetup {
                 io.github.sirschrolli.kingdomsatwar.client.renderer.abyss.WorldEaterTrophyRenderer::new);
         event.registerBlockEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.AbyssBlocks.SEAL_SHARD_ENTITY.get(),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.abyss.SealShardRenderer::new);
+        // seit 3.0.1: die Wappen auf den Grenzsteinen
+        event.registerBlockEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Borders.BORDER_STONE_ENTITY.get(),
+                io.github.sirschrolli.kingdomsatwar.client.renderer.BorderStoneRenderer::new);
         event.registerEntityRenderer(ModEntities.MANTA_RAY.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.sea.MantaRayRenderer::new);
         event.registerEntityRenderer(ModEntities.GLOW_JELLYFISH.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.sea.GlowJellyfishRenderer::new);
         event.registerEntityRenderer(ModEntities.SHARK.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.sea.SharkRenderer::new);

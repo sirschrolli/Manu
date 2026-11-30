@@ -90,6 +90,19 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
     /** Heerhaufen, zu dem der Krieger gehört (sonst {@code null}: er bewacht seine Burg), und wohin er zieht. */
     private java.util.@Nullable UUID raid;
     private @Nullable BlockPos raidGoal;
+    /**
+     * Seit 3.0.1: Die Turmwache auf einem Wachturm an der Grenze kennt die Glocke ihres Turms; sie hält nach Feinden ihres Reichs
+     * Ausschau, läutet und schickt eine Streife. {@code null}: keine Turmwache.
+     */
+    private @Nullable BlockPos watch;
+    /** Wann die Turmwache zuletzt Alarm geschlagen hat (Spielzeit). */
+    private long alarmAt = Long.MIN_VALUE / 2;
+    /** Ob die Turmwache schon nachgesehen hat, wem ihr Land gehört (nicht gespeichert: nach jedem Laden einmal). */
+    private boolean watchChecked;
+    /** Seit 3.0.1: Die Streife eines Wachturms – wohin sie heimkehrt, wen sie jagt und bis wann. */
+    private @Nullable BlockPos patrolHome;
+    private java.util.@Nullable UUID quarry;
+    private long patrolUntil;
     private final @Nullable ServerBossEvent bossEvent;
     private int shieldTicks;
     private int shieldCooldown;
@@ -264,6 +277,113 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
         return this.raidGoal;
     }
 
+    // =====================================================================================
+    // Turmwache und Streife (seit 3.0.1)
+    // =====================================================================================
+
+    /** Die Streifen der Wachtürme ziehen unter dieser Kennung (sie gehören zu keinem Heerhaufen). */
+    public static final java.util.UUID PATROL = new java.util.UUID(0x4B41_5700_0000_0001L, 0x5041_5452_4F4C_0001L);
+    /** So weit sieht die Turmwache Feinde ihres Reichs. */
+    public static final double WATCH_RANGE = 48.0;
+    /** So lange (Ticks) bleibt es nach einem Alarm still: dann erst schickt der Turm die nächste Streife. */
+    public static final long ALARM_COOLDOWN = 6000L;
+    /** So lange (Ticks) jagt eine Streife; danach kehrt sie heim. */
+    public static final long PATROL_TIME = 2400L;
+
+    /** Macht den Krieger zur Turmwache des Turms mit der Glocke bei {@code bell}. */
+    public void setWatch(BlockPos bell) {
+        this.watch = bell.immutable();
+        this.setBase(Attributes.FOLLOW_RANGE, WATCH_RANGE);
+    }
+
+    public @Nullable BlockPos watch() {
+        return this.watch;
+    }
+
+    /** Wann die Turmwache zuletzt Alarm geschlagen hat (Spielzeit). */
+    public long alarmAt() {
+        return this.alarmAt;
+    }
+
+    /** Der Krieger geht mit der Streife eines Wachturms: Er jagt {@code quarry} bis {@code until} und kehrt dann zu {@code home} zurück. */
+    public void joinPatrol(BlockPos home, LivingEntity quarry, long until) {
+        this.joinRaid(PATROL, quarry.blockPosition());
+        this.patrolHome = home.immutable();
+        this.quarry = quarry.getUUID();
+        this.patrolUntil = until;
+    }
+
+    /** Gehört der Krieger zur Streife eines Wachturms? */
+    public boolean onPatrol() {
+        return this.patrolHome != null;
+    }
+
+    /**
+     * Die Turmwache hat einen Feind ihres Reichs gesehen: Sie läutet die Glocke des Turms, und – wenn der letzte Alarm lange genug
+     * her ist – zieht eine Streife aus, die ihn jagt.
+     */
+    private void towerAlarm(LivingEntity target) {
+        if (!(this.level() instanceof ServerLevel level) || this.watch == null) {
+            return;
+        }
+        long now = level.getGameTime();
+        if (now - this.alarmAt < ALARM_COOLDOWN) {
+            return;
+        }
+        this.alarmAt = now;
+        net.minecraft.world.level.block.state.BlockState bell = level.getBlockState(this.watch);
+        if (bell.getBlock() instanceof net.minecraft.world.level.block.BellBlock block) {
+            block.attemptToRing(this, level, this.watch, null);
+        }
+        level.playSound(null, this.watch, SoundEvents.BELL_BLOCK, this.getSoundSource(), 3.0f, 0.75f);
+        Realm realm = this.realm();
+        Component message = Component.translatable("realm.kingdomsatwar.tower.alarm", realm.shortName()).withStyle(net.minecraft.ChatFormatting.RED);
+        java.util.UUID owner = io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonWar.ownerOf(target);
+        for (ServerPlayer player : level.players()) {
+            if (player.distanceToSqr(this) < 80.0 * 80.0 && (player == target || player.getUUID().equals(owner))) {
+                player.sendSystemMessage(message);
+                io.github.sirschrolli.kingdomsatwar.advancement.Achievements.grant(player, "kingdoms/watchtower");
+            }
+        }
+        int spawned = io.github.sirschrolli.kingdomsatwar.war.RealmTowers.sendPatrol(level, this, target);
+        io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info("Turmwache von {} schlägt Alarm ({} Krieger auf Streife)", realm.id(), spawned);
+    }
+
+    /** Jede Sekunde: die Streife jagt, kehrt nach ihrer Zeit heim und verschwindet am Turm; die Turmwache prüft ihr Reich. */
+    private void watchTick(ServerLevel level) {
+        if (this.watch != null && !this.watchChecked && this.castle != null) {
+            this.watchChecked = true;
+            // in alten Welten kann das Land an der Grenze einem anderen Reich gehören als bei der Entstehung des Turms
+            Realm owner = io.github.sirschrolli.kingdomsatwar.war.RealmMap.owner(level, this.castle);
+            if (owner != this.realm()) {
+                this.setRealm(owner);
+            }
+        }
+        if (this.patrolHome == null) {
+            return;
+        }
+        long now = level.getGameTime();
+        if (now < this.patrolUntil) {
+            // der Gejagte: wo er zuletzt war, dahin zieht die Streife
+            if (this.quarry != null && this.getTarget() == null && level.getEntity(this.quarry) instanceof LivingEntity hunted
+                    && hunted.isAlive() && hunted.distanceToSqr(this) < 64.0 * 64.0) {
+                this.setRaidGoal(hunted.blockPosition());
+            }
+            return;
+        }
+        // die Zeit ist um: heim zum Turm; wer dort ist (oder zu lange unterwegs), verschwindet
+        if (!this.patrolHome.equals(this.raidGoal)) {
+            this.setRaidGoal(this.patrolHome);
+            if (this.getTarget() != null && this.getTarget().distanceToSqr(this) > 12.0 * 12.0) {
+                this.setTarget(null);
+            }
+        }
+        if (this.blockPosition().closerThan(this.patrolHome, 4.0) || now > this.patrolUntil + PATROL_TIME) {
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, this.getX(), this.getY() + 1.0, this.getZ(), 10, 0.3, 0.6, 0.3, 0.02);
+            this.discard();
+        }
+    }
+
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
@@ -284,6 +404,15 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
             output.store("Raid", net.minecraft.core.UUIDUtil.CODEC, this.raid);
             output.store("RaidGoal", BlockPos.CODEC, this.raidGoal);
         }
+        if (this.watch != null) {
+            output.store("Watch", BlockPos.CODEC, this.watch);
+            output.putLong("AlarmAt", this.alarmAt);
+        }
+        if (this.patrolHome != null) {
+            output.store("PatrolHome", BlockPos.CODEC, this.patrolHome);
+            output.putLong("PatrolUntil", this.patrolUntil);
+            output.storeNullable("Quarry", net.minecraft.core.UUIDUtil.CODEC, this.quarry);
+        }
     }
 
     @Override
@@ -302,6 +431,11 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
         if (raidId != null && goal != null) {
             this.joinRaid(raidId, goal);
         }
+        input.read("Watch", BlockPos.CODEC).ifPresent(this::setWatch);
+        this.alarmAt = input.getLongOr("AlarmAt", Long.MIN_VALUE / 2);
+        this.patrolHome = input.read("PatrolHome", BlockPos.CODEC).orElse(null);
+        this.patrolUntil = input.getLongOr("PatrolUntil", 0L);
+        this.quarry = input.read("Quarry", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
     }
 
     // =====================================================================================
@@ -341,6 +475,9 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
         }
         if (this.raid != null) {
             return this.raidEnemy(target);
+        }
+        if (this.watch != null) {
+            return this.watchEnemy(target);
         }
         if (this.castle == null) {
             return this.distanceToSqr(target) < 16.0 * 16.0;
@@ -390,6 +527,31 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
         return false;
     }
 
+    /**
+     * Feinde der Turmwache: wer mit ihrem Reich im Krieg liegt (Spieler, ihre Soldaten und Drachen) und in Sichtweite ist – wer in
+     * Frieden vorbeizieht, den lässt sie ziehen; ist ihr Reich erobert, hält sie nach niemandem mehr Ausschau.
+     */
+    private boolean watchEnemy(LivingEntity target) {
+        if (!(this.level() instanceof ServerLevel level)) {
+            return false;
+        }
+        double dx = target.getX() - this.getX();
+        double dz = target.getZ() - this.getZ();
+        if (dx * dx + dz * dz > WATCH_RANGE * WATCH_RANGE) {
+            return false;
+        }
+        RealmState state = RealmState.of(level);
+        if (state.isConquered(this.realm())) {
+            return false;
+        }
+        if (target instanceof Player player) {
+            return !player.isCreative() && !player.isSpectator() && state.atWar(this.realm(), player.getUUID());
+        }
+        java.util.UUID owner = io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonWar.ownerOf(target);
+        return (target instanceof SoldierEntity || target instanceof io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity)
+                && owner != null && state.atWar(this.realm(), owner);
+    }
+
     private boolean near(LivingEntity target, double radius) {
         BlockPos home = this.post != null ? this.post : this.blockPosition();
         return target.distanceToSqr(Vec3.atCenterOf(home)) < radius * radius;
@@ -407,14 +569,21 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
     public void setTarget(@Nullable LivingEntity target) {
         LivingEntity before = this.getTarget();
         super.setTarget(target);
-        if (before == null && target != null && (target instanceof Player || target instanceof SoldierEntity)) {
-            this.raiseAlarm(target);
+        // nur wenn der Gegner wirklich Ziel wurde (Kreative und Unverwundbare lehnt das Spiel ab – sonst riefen sich die Krieger
+        // gegenseitig ohne Ende zu Hilfe)
+        LivingEntity now = this.getTarget();
+        if (before == null && now != null && (now instanceof Player || now instanceof SoldierEntity)) {
+            this.raiseAlarm(now);
         }
     }
 
     /** Alarm: die Krieger in der Nähe greifen denselben Eindringling an, die Glocke der Burg läutet. */
     private void raiseAlarm(LivingEntity target) {
         if (!(this.level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (this.watch != null) {
+            this.towerAlarm(target);
             return;
         }
         AABB box = this.getBoundingBox().inflate(24.0, 10.0, 24.0);
@@ -451,6 +620,9 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
         this.updateShield();
         if (this.role == WarriorRole.LORD) {
             this.lordTick(level);
+        }
+        if ((this.watch != null || this.patrolHome != null) && this.tickCount % 20 == 0) {
+            this.watchTick(level);
         }
     }
 
@@ -552,7 +724,8 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
                         player.sendSystemMessage(hint);
                     }
                 }
-            } else if (this.raid == null) {
+            } else if (this.raid == null && this.watch == null) {
+                // die Besatzung der Burg (eine Turmwache wird nicht ersetzt: ihr Turm schweigt fortan)
                 state.warriorFallen(this.realm());
                 state.save(level);
             }

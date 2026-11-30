@@ -150,6 +150,13 @@ public final class RealmWar {
         if (time % 40L == 20L) {
             RealmVillages.tick(level);
         }
+        // seit 3.0.1: Grenzsteine an den Grenzen der Reiche, die Grenzen des eigenen Landes für den, der einen Stein hält
+        if (time % 40L == 30L) {
+            RealmBorders.tick(level);
+        }
+        if (time % 10L == 3L) {
+            TownLand.show(level);
+        }
         if (time % 10L == 7L) {
             beckon(level);
         }
@@ -251,21 +258,32 @@ public final class RealmWar {
         return activeCache;
     }
 
-    /** In wessen Land jeder Spieler gerade steht (nicht gespeichert: nach dem Einloggen wird es neu bestimmt). */
-    private static final java.util.Map<java.util.UUID, Realm> WHERE = new java.util.HashMap<>();
+    /**
+     * In wessen Land jeder Spieler gerade steht: die Kennung des Reichs oder (seit 3.0.1) {@code town:…} für das Land einer Siedlung
+     * (nicht gespeichert: nach dem Einloggen wird es neu bestimmt).
+     */
+    private static final java.util.Map<java.util.UUID, String> WHERE = new java.util.HashMap<>();
 
     /**
      * Wer ein Reich zum ersten Mal betritt, erfährt groß, wessen Land er betritt (seit 3.0 nach dem Land, nicht mehr nur nahe der
-     * Burg); wer später die Grenze überschreitet, liest es kurz über der Leiste.
+     * Burg); wer später die Grenze überschreitet, liest es kurz über der Leiste. Seit 3.0.1 auch beim Land einer Siedlung.
      */
     private static void discover(ServerLevel level) {
         for (ServerPlayer player : level.players()) {
             if (player.isSpectator() || player.tickCount < 600) {
                 continue;
             }
-            Realm realm = RealmMap.owner(level, player.blockPosition());
-            Realm before = WHERE.put(player.getUUID(), realm);
-            if (realm == before) {
+            io.github.sirschrolli.kingdomsatwar.economy.town.Town land = TownLand.at(level, player.blockPosition());
+            Realm realm = land == null ? RealmMap.owner(level, player.blockPosition()) : null;
+            String key = land != null ? io.github.sirschrolli.kingdomsatwar.block.entity.BorderStoneBlockEntity.townSide(land.id()) : realm.id();
+            String before = WHERE.put(player.getUUID(), key);
+            if (key.equals(before)) {
+                continue;
+            }
+            if (land != null) {
+                if (before != null) {
+                    TownLand.announce(player, land);
+                }
                 continue;
             }
             List<String> seen = player.getData(ModAttachments.REALMS_SEEN);

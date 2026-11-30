@@ -54,6 +54,14 @@ public final class ModStructures {
             REALM_CASTLE = TYPES.register("realm_castle", () -> () -> io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmCastleStructure.CODEC);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> REALM_CASTLE_PIECE =
             PIECES.register("realm_castle", () -> (StructurePieceType.ContextlessType) io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmCastlePiece::new);
+    /** Seit 3.0.1: die Wachtürme an den Grenzen der Reiche. */
+    public static final DeferredHolder<MapCodec<? extends StructurePlacement>, MapCodec<io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmTowerPlacement>>
+            REALM_TOWER_PLACEMENT = PLACEMENTS.register("realm_tower",
+                    () -> io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmTowerPlacement.CODEC);
+    public static final DeferredHolder<StructureType<?>, StructureType<io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmTowerStructure>>
+            REALM_TOWER = TYPES.register("realm_tower", () -> () -> io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmTowerStructure.CODEC);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> REALM_TOWER_PIECE =
+            PIECES.register("realm_tower", () -> (StructurePieceType.ContextlessType) io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmTowerPiece::new);
 
     public static final DeferredHolder<StructureType<?>, StructureType<io.github.sirschrolli.kingdomsatwar.worldgen.umbrer.UmbrerVillageStructure>>
             UMBRER_VILLAGE = TYPES.register("umbrer_village", () -> () -> io.github.sirschrolli.kingdomsatwar.worldgen.umbrer.UmbrerVillageStructure.CODEC);
@@ -238,6 +246,9 @@ public final class ModStructures {
     /** Die Stammburgen der vier Reiche (ein Bauwerk: welches Reich dort herrscht, steht im Bauteil). */
     public static final ResourceKey<Structure> REALM_CASTLE_STRUCTURE = ResourceKey.create(Registries.STRUCTURE, KingdomsAtWar.id("realm_castle"));
     public static final ResourceKey<StructureSet> REALM_CASTLES = ResourceKey.create(Registries.STRUCTURE_SET, KingdomsAtWar.id("realm_castles"));
+    /** Seit 3.0.1: die Wachtürme an den Grenzen der Reiche. */
+    public static final ResourceKey<Structure> REALM_TOWER_STRUCTURE = ResourceKey.create(Registries.STRUCTURE, KingdomsAtWar.id("realm_tower"));
+    public static final ResourceKey<StructureSet> REALM_TOWERS = ResourceKey.create(Registries.STRUCTURE_SET, KingdomsAtWar.id("realm_towers"));
 
     public static final ResourceKey<Structure> SEAL_CIRCLE_STRUCTURE = ResourceKey.create(Registries.STRUCTURE, KingdomsAtWar.id("seal_circle"));
     public static final ResourceKey<StructureSet> SEAL_CIRCLE_SET = ResourceKey.create(Registries.STRUCTURE_SET, KingdomsAtWar.id("seal_circle"));
@@ -391,6 +402,12 @@ public final class ModStructures {
                                 new net.minecraft.world.level.levelgen.structure.StructureSpawnOverride(
                                         net.minecraft.world.level.levelgen.structure.StructureSpawnOverride.BoundingBoxType.STRUCTURE,
                                         net.minecraft.util.random.WeightedList.of())))
+                        .generationStep(GenerationStep.Decoration.TOP_LAYER_MODIFICATION)
+                        .terrainAdapation(TerrainAdjustment.NONE)
+                        .build()));
+        // die Wachtürme an den Grenzen (seit 3.0.1): ganz zum Schluss, damit der Schnee danach auf ihre Dächer fällt
+        context.register(REALM_TOWER_STRUCTURE, new io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmTowerStructure(
+                new Structure.StructureSettings.Builder(biomes.getOrThrow(BiomeTags.IS_OVERWORLD))
                         .generationStep(GenerationStep.Decoration.TOP_LAYER_MODIFICATION)
                         .terrainAdapation(TerrainAdjustment.NONE)
                         .build()));
@@ -745,6 +762,9 @@ public final class ModStructures {
         context.register(REALM_CASTLES, new StructureSet(structures.getOrThrow(REALM_CASTLE_STRUCTURE),
                 new io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmCastlePlacement(900, 2400,
                         biomes.getOrThrow(ModTags.Biomes.HAS_REALM_CASTLE), 70_717)));
+        // die Wachtürme: an Kreuzungen der Grenzen mit dem Raster von 256 Blöcken (seit 3.0.1)
+        context.register(REALM_TOWERS, new StructureSet(structures.getOrThrow(REALM_TOWER_STRUCTURE),
+                new io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmTowerPlacement(30_011)));
         context.register(SEAL_CIRCLE_SET, new StructureSet(structures.getOrThrow(SEAL_CIRCLE_STRUCTURE),
                 new io.github.sirschrolli.kingdomsatwar.worldgen.seal.SealCirclePlacement(220, 640,
                         biomes.getOrThrow(ModTags.Biomes.HAS_SEAL_CIRCLE), 51_731)));

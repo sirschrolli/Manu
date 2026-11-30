@@ -870,6 +870,10 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
         if (target != null && previous == null && !this.level().isClientSide() && this.random.nextInt(3) == 0) {
             this.speak("attack");
         }
+        // seit 3.0.1: Wachen im eigenen Land melden Eindringlinge (und läuten die Glocke)
+        if (target != null && previous == null && !this.level().isClientSide()) {
+            io.github.sirschrolli.kingdomsatwar.war.LandWatch.spotted(this, target);
+        }
     }
 
     @Override

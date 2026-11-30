@@ -547,6 +547,10 @@ public class ModChestLootProvider implements LootTableSubProvider {
         this.output.accept(ModLootTables.REALM_MEAGRE_STORES, LootTable.lootTable()
                 .withPool(pool(2, 3, item(ModItems.BREAD_ROLL.get(), 8, 1, 3), item(Items.WHEAT, 5, 2, 5), item(Items.CARROT, 4, 1, 3),
                         item(Items.POTATO, 4, 1, 3), item(Items.APPLE, 3, 1, 2))));
+        // seit 3.0.1: die Wachstube im Wachturm an der Grenze – Pfeile, ein Kanten Brot, Fackeln, selten ein Fernrohr
+        this.output.accept(ModLootTables.REALM_WATCHTOWER, coins(LootTable.lootTable(), 0, 3, 0, 0, 0.0f)
+                .withPool(pool(1, 3, item(Items.ARROW, 8, 3, 8), item(ModItems.BREAD_ROLL.get(), 6, 1, 2), item(Items.TORCH, 5, 2, 4),
+                        item(Items.STRING, 3, 1, 3), item(Items.FLINT, 2, 1, 2), item(Items.SPYGLASS, 1, 1, 1))));
     }
 
     /**

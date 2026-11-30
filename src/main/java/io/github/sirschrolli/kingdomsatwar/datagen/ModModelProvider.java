@@ -385,6 +385,7 @@ public class ModModelProvider extends ModelProvider {
         TradeModels.register(blocks);
         BountyModels.register(blocks);
         BountyModels.registerItems(items);
+        BorderModels.register(blocks);
         // der Blutmondsplitter (2.4.0): plastisch außerhalb des Inventars
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Sky.BLOOD_MOON_SHARD.get());
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Sky.RAW_METEORIC_IRON.get());

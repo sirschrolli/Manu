@@ -757,6 +757,8 @@ public final class TownManager {
         ServerLevel level = server.getLevel(town.dimension());
         Towns towns = Towns.of(server);
         towns.remove(town);
+        // ihr abgestecktes Land gibt es nicht mehr (seit 3.0.1; die Steine bleiben stehen)
+        io.github.sirschrolli.kingdomsatwar.war.TownLand.forget(server, town.id());
         if (level != null) {
             for (Town.Resident r : town.residents()) {
                 if (level.getEntity(r.entity()) instanceof CitizenEntity citizen) {

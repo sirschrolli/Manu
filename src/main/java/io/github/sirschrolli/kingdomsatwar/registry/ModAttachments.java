@@ -109,6 +109,17 @@ public final class ModAttachments {
             ATTACHMENTS.register("realm_villages", () -> AttachmentType.<java.util.List<io.github.sirschrolli.kingdomsatwar.war.RealmVillages.Pole>>builder(
                     () -> java.util.List.of()).serialize(io.github.sirschrolli.kingdomsatwar.war.RealmVillages.Pole.CODEC.listOf().fieldOf("poles")).build());
 
+    /** Die Abschnitte des Grenzrasters, deren Grenzsteine schon gesetzt sind (seit 3.0.1, {@code RealmBorders}). */
+    public static final Supplier<AttachmentType<java.util.List<Long>>> BORDER_MARKS = ATTACHMENTS.register("border_marks",
+            () -> AttachmentType.<java.util.List<Long>>builder(() -> java.util.List.of())
+                    .serialize(Codec.LONG.listOf().fieldOf("segments")).build());
+
+    /** Das abgesteckte Land der Siedlungen: je Siedlung ihre Grenzsteine (seit 3.0.1, {@code TownLand}). */
+    public static final Supplier<AttachmentType<java.util.Map<java.util.UUID, java.util.List<net.minecraft.core.BlockPos>>>> TOWN_LANDS =
+            ATTACHMENTS.register("town_lands", () -> AttachmentType.<java.util.Map<java.util.UUID, java.util.List<net.minecraft.core.BlockPos>>>builder(
+                    () -> java.util.Map.of()).serialize(Codec.unboundedMap(net.minecraft.core.UUIDUtil.STRING_CODEC,
+                            net.minecraft.core.BlockPos.CODEC.listOf()).fieldOf("lands")).build());
+
     public static final Supplier<AttachmentType<java.util.List<String>>> REALMS_SEEN = ATTACHMENTS.register("realms_seen",
             () -> AttachmentType.<java.util.List<String>>builder(() -> java.util.List.of())
                     .serialize(Codec.STRING.listOf().fieldOf("realms")).copyOnDeath().build());

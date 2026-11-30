@@ -400,6 +400,16 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("kingdoms/realm_lord", "kingdoms/realm_castle", ModItems.GEMSTONE_CROWN).challenge()
                 .when("lord", p -> p.kill(ModEntities.REALM_WARRIORS.get(WarriorRole.LORD).get()))
                 .text("Regicide", "Thronsturz", "Defeat the ruler of a foreign realm", "Besiege den Herrscher eines fremden Reiches");
+        // Land und Grenzen (3.0.1)
+        node("kingdoms/border_stone", "kingdoms/realm_warrior", () -> io.github.sirschrolli.kingdomsatwar.registry.Borders.BORDER_STONE.get())
+                .when("border", p -> granted())
+                .text("Border Walker", "Grenzgänger", "Read a border stone between two realms", "Lies einen Grenzstein zwischen zwei Reichen");
+        node("kingdoms/watchtower", "kingdoms/border_stone", () -> net.minecraft.world.item.Items.BELL).when("spotted", p -> granted())
+                .text("Spotted", "Entdeckt", "Be spotted by the watch of a border tower", "Lass dich von der Wache eines Grenzturms entdecken");
+        node("kingdoms/own_land", "kingdoms/border_stone", () -> io.github.sirschrolli.kingdomsatwar.registry.Borders.BORDER_STONE.get()).goal()
+                .when("land", p -> granted())
+                .text("My Land", "Mein Land", "Stake out the land of your settlement with border stones",
+                        "Stecke mit Grenzsteinen das Land deiner Siedlung ab");
         node("kingdoms/siege", "kingdoms/realm_warrior", ModItems.CATAPULT_KIT).any()
                 .when("catapult", p -> p.has(ModItems.CATAPULT_KIT.get())).when("trebuchet", p -> p.has(ModItems.TREBUCHET_KIT.get()))
                 .when("ballista", p -> p.has(ModItems.BALLISTA_KIT.get())).when("ram", p -> p.has(ModItems.BATTERING_RAM_KIT.get()))
