@@ -200,6 +200,8 @@ public final class ModTags {
         public static final TagKey<Biome> HAS_SEAL_CIRCLE = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_seal_circle"));
         /** Wo die Stammburgen der fremden Reiche stehen dürfen (ebenes, offenes Land). */
         public static final TagKey<Biome> HAS_REALM_CASTLE = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_realm_castle"));
+        /** Wo die Sitze der kleineren Reiche stehen können (seit 3.0): fast überall an Land, nicht im Meer, im Fluss, im Sumpf, auf Gipfeln. */
+        public static final TagKey<Biome> HAS_REALM_SEAT = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_realm_seat"));
         /** Wo in der Schattenwelt Dörfer der Umbrer liegen können. */
         public static final TagKey<Biome> HAS_UMBRER_VILLAGE = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_umbrer_village"));
         /** Wo Nyxars Schattenzitadelle stehen kann (weites, festes Land der Schattenwelt). */

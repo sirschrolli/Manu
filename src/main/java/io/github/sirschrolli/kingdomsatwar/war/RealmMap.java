@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.war;
 
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import io.github.sirschrolli.kingdomsatwar.worldgen.lair.ModStructures;
+import io.github.sirschrolli.kingdomsatwar.registry.ModTags;
 import io.github.sirschrolli.kingdomsatwar.worldgen.lair.NestLocator;
 import io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmCastlePlacement;
 import io.github.sirschrolli.kingdomsatwar.worldgen.seal.SealCircleLocator;
@@ -55,8 +56,10 @@ public final class RealmMap {
     private static final int SEAL_CLEARANCE = 420;
     private static final int RING_CLEARANCE = 160;
     /** So weit (plus der Bauplatz) bleibt ein Sitz von jedem möglichen Dorf. */
-    private static final int VILLAGE_CLEARANCE = 150;
-    private static final int TRIES = 14;
+    private static final int VILLAGE_CLEARANCE = 96;
+    private static final int TRIES = 32;
+    /** Nicht an der Küste: Kontinentalität mindestens „nahes Inland“. */
+    private static final float NEAR_INLAND = -0.11f;
 
     private RealmMap() {}
 
@@ -202,10 +205,11 @@ public final class RealmMap {
             if (blocked(context.avoid, x, z) || nearVillage(state, context, x, z, VILLAGE_CLEARANCE + area)) {
                 continue;
             }
-            if (!NestLocator.fitsArea(resolver, sampler, context.biomes, true, x, z, area)) {
+            if (!NestLocator.fitsArea(resolver, sampler, biome -> biome.is(ModTags.Biomes.HAS_REALM_SEAT), NEAR_INLAND, x, z, area)) {
                 continue;
             }
-            if (SealCircleLocator.relief(state.randomState(), x, z) <= (i < TRIES / 2 ? 8 : 12)) {
+            // die Burgen passen sich dem Gelände an: ein Hang ist kein Hindernis, nur kein Gebirge
+            if (SealCircleLocator.relief(state.randomState(), x, z) <= (i < TRIES / 2 ? 14 : 20)) {
                 return new Site(realm, x, z);
             }
         }

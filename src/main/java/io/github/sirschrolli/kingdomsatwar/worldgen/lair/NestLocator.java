@@ -188,6 +188,29 @@ public final class NestLocator {
         return true;
     }
 
+    /**
+     * Wie {@link #fitsArea(BiomeResolver, Climate.Sampler, HolderSet, boolean, int, int, int)}, aber mit einer Bedingung für die
+     * Landschaft und einer eigenen Mindest-Kontinentalität (seit 3.0, für die Sitze der kleineren Reiche).
+     */
+    public static boolean fitsArea(BiomeResolver resolver, Climate.Sampler sampler, java.util.function.Predicate<Holder<Biome>> biomes,
+            float continentalness, int x, int z, int area) {
+        long min = Climate.quantizeCoord(continentalness);
+        int[][] rings = {{0, 1}, {area / 3, 6}, {area * 2 / 3, 10}, {area, 16}};
+        for (int[] ring : rings) {
+            double r = ring[0];
+            for (int k = 0; k < ring[1]; k++) {
+                double a = (k + 0.5 * (r / 16 % 2)) * Mth.TWO_PI / ring[1];
+                int px = x + (int) Math.round(Math.cos(a) * r);
+                int pz = z + (int) Math.round(Math.sin(a) * r);
+                if (sampler.sample(QuartPos.fromBlock(px), 0, QuartPos.fromBlock(pz)).continentalness() < min
+                        || !biomes.test(surfaceBiome(resolver, sampler, px, pz))) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
     /** Landesinneres: Kontinentalität mindestens „mittleres Inland“ (Küsten und Flachland am Meer fallen weg). */
     private static final long INLAND = Climate.quantizeCoord(0.03f);
 

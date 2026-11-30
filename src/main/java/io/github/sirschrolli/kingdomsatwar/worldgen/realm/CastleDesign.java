@@ -117,8 +117,8 @@ public final class CastleDesign implements CastlePlan {
         boolean small = this.seat == Realm.Seat.KEEP;
         boolean big = this.seat == Realm.Seat.FORTRESS;
         // die Ringmauer
-        this.hx = small ? 9 + r.nextInt(5) : big ? 23 + r.nextInt(6) : 15 + r.nextInt(7);
-        this.hz = small ? 9 + r.nextInt(5) : big ? 22 + r.nextInt(6) : 15 + r.nextInt(6);
+        this.hx = small ? 11 + r.nextInt(4) : big ? 23 + r.nextInt(6) : 15 + r.nextInt(7);
+        this.hz = small ? 10 + r.nextInt(5) : big ? 22 + r.nextInt(6) : 15 + r.nextInt(6);
         this.walk = small ? 4 + r.nextInt(3) : big ? 8 + r.nextInt(2) : 6 + r.nextInt(3);
         this.thickness = small ? 1 : 2;
         this.buttresses = r.nextInt(small ? 2 : 3) == 0;
@@ -162,10 +162,13 @@ public final class CastleDesign implements CastlePlan {
         }
         // der Bergfried: hinten in der Mitte oder in einer hinteren Ecke, nie in den Ecktürmen
         int inward = this.inward();
-        int kh = Math.min(small ? 4 + r.nextInt(3) : big ? 7 + r.nextInt(3) : 6 + r.nextInt(3), this.hx - this.thickness - inward - 1);
-        kh = Math.max(4, Math.min(kh, this.hx - inward - 2));
-        int minDepth = small ? 8 : 10;
-        int depth = small ? 8 + r.nextInt(4) : big ? 12 + r.nextInt(4) : 10 + r.nextInt(4);
+        // neben dem Bergfried bleibt an wenigstens einer Seite Platz für ein Gebäude (Unterstand 4, Kaserne 6 breit)
+        int ix0 = this.hx - this.thickness;
+        int kh = small ? 4 + r.nextInt(2) : big ? 7 + r.nextInt(2) : 5 + r.nextInt(3);
+        kh = Math.min(kh, Math.min(ix0 - (small ? 6 : 8), this.hx - inward - 2));
+        kh = Math.max(4, kh);
+        int minDepth = small ? 8 : 9;
+        int depth = small ? 8 + r.nextInt(3) : big ? 11 + r.nextInt(4) : 9 + r.nextInt(4);
         int space = small ? 6 : 9;
         int zn = -this.hz + this.thickness + 1;
         int kx = 0;
@@ -218,7 +221,7 @@ public final class CastleDesign implements CastlePlan {
         CastleKit.Keep k = this.keep;
         int road = this.passage;
         // belegt: der Bergfried (mit Platz vor der Tür), der Torbau, der Weg, die Ecktürme
-        this.taken.add(new Rect(k.cx() - k.half() - 2, k.zn() - 2, k.cx() + k.half() + 2, k.zs() + 2));
+        this.taken.add(new Rect(k.cx() - k.half() - 1, k.zn() - 1, k.cx() + k.half() + 1, k.zs() + 3));
         this.taken.add(new Rect(-this.gateHalf - 1, this.gateZ0 - 3, this.gateHalf + 1, this.hz));
         this.taken.add(new Rect(-road, k.zs() + 1, road, this.gateZ0));
         this.taken.add(new Rect(Math.min(0, k.cx()) - road, k.zs() + 1, Math.max(0, k.cx()) + road, k.zs() + 1 + 2 * road));
@@ -253,9 +256,9 @@ public final class CastleDesign implements CastlePlan {
         int middle = (k.zs() + this.gateZ0) / 2;
         for (Room room : wanted) {
             Placed placed = switch (room) {
-                case BARRACKS, STABLE -> this.alongWall(room, 7, new int[] {13, 11, 9}, westFirst ^ (room == Room.STABLE), middle);
+                case BARRACKS, STABLE -> this.alongWall(room, 6, new int[] {11, 9, 7}, westFirst ^ (room == Room.STABLE), middle);
                 case SHELTER -> this.alongWall(room, 4, new int[] {7, 5}, westFirst, middle);
-                case SMITHY -> this.alongWall(room, 7, new int[] {6}, !westFirst, this.gateZ0 - 6);
+                case SMITHY -> this.alongWall(room, 6, new int[] {5}, !westFirst, this.gateZ0 - 6);
                 case WELL -> this.free(room, 3, 3, (westFirst ? 1 : -1) * (road + 5), middle);
             };
             if (placed != null) {
@@ -574,6 +577,27 @@ public final class CastleDesign implements CastlePlan {
     public void build(VillageBuilder b, Realm realm, CastleStyle style, CastleStyle.Climate climate, ResourceKey<LootTable> treasury,
             ResourceKey<LootTable> armory, ResourceKey<LootTable> stores) {
         new DesignedCastle(b, realm, style, climate, treasury, armory, stores, this).build();
+    }
+
+    /** Für die Vorführung: Lage des Bergfrieds (Mitte x, Nord- und Südwand), Boden des Thronsaals, Höhe des Wehrgangs. */
+    public int keepX() {
+        return this.keep.cx();
+    }
+
+    public int keepNorth() {
+        return this.keep.zn();
+    }
+
+    public int keepSouth() {
+        return this.keep.zs();
+    }
+
+    public int hallFloor() {
+        return this.keep.hall();
+    }
+
+    public int keepRoof() {
+        return this.keep.roof();
     }
 
     @Override

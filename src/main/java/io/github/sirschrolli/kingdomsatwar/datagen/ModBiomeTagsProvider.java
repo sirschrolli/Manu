@@ -210,6 +210,16 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
                 .add(Biomes.FOREST).add(Biomes.FLOWER_FOREST).add(Biomes.BIRCH_FOREST).add(Biomes.TAIGA).add(Biomes.SNOWY_PLAINS)
                 .add(Biomes.DESERT).add(OverworldBiomes.ROYAL_MEADOWS);
 
+        // Sitze der kleineren Reiche (seit 3.0): fast überall an Land – die Burgen passen sich dem Gelände an
+        this.tag(ModTags.Biomes.HAS_REALM_SEAT)
+                .add(Biomes.PLAINS).add(Biomes.SUNFLOWER_PLAINS).add(Biomes.MEADOW).add(Biomes.CHERRY_GROVE).add(Biomes.SAVANNA)
+                .add(Biomes.SAVANNA_PLATEAU).add(Biomes.WINDSWEPT_SAVANNA).add(Biomes.FOREST).add(Biomes.FLOWER_FOREST).add(Biomes.BIRCH_FOREST)
+                .add(Biomes.OLD_GROWTH_BIRCH_FOREST).add(Biomes.DARK_FOREST).add(Biomes.TAIGA).add(Biomes.OLD_GROWTH_PINE_TAIGA)
+                .add(Biomes.OLD_GROWTH_SPRUCE_TAIGA).add(Biomes.SNOWY_PLAINS).add(Biomes.SNOWY_TAIGA).add(Biomes.GROVE).add(Biomes.DESERT)
+                .add(Biomes.BADLANDS).add(Biomes.WOODED_BADLANDS).add(Biomes.WINDSWEPT_HILLS).add(Biomes.WINDSWEPT_FOREST)
+                .add(Biomes.SPARSE_JUNGLE).add(Biomes.JUNGLE)
+                .add(OverworldBiomes.ROYAL_MEADOWS).add(OverworldBiomes.PRIMEVAL_FOREST).add(OverworldBiomes.MIST_MOOR);
+
         // Dörfer der Umbrer: offene Wiesen, lichte Wälder, die fahle Ödnis und die Ränder der Seelenmarsch
         this.tag(ModTags.Biomes.HAS_MOON_TEMPLE)
                 .add(io.github.sirschrolli.kingdomsatwar.shadow.ShadowBiomes.SHADOW_FOREST)

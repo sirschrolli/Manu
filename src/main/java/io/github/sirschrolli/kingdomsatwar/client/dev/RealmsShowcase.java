@@ -49,27 +49,69 @@ final class RealmsShowcase {
     private static final Pick[] PICKS = {
             new Pick("feldstein", CastleStyle.FELDSTEIN, Realm.Seat.KEEP, Biomes.PLAINS),
             new Pick("backstein", CastleStyle.BACKSTEIN, Realm.Seat.CASTLE, Biomes.PLAINS),
-            new Pick("weiss", CastleStyle.WEISS, Realm.Seat.CASTLE, Biomes.SUNFLOWER_PLAINS),
+            new Pick("weiss", CastleStyle.WEISS, Realm.Seat.FORTRESS, Biomes.SUNFLOWER_PLAINS),
             new Pick("tuff", CastleStyle.TUFF, Realm.Seat.KEEP, Biomes.MEADOW),
             new Pick("schiefer", CastleStyle.SCHIEFER, Realm.Seat.CASTLE, Biomes.SNOWY_PLAINS),
             new Pick("lehm", CastleStyle.LEHM, Realm.Seat.KEEP, Biomes.SAVANNA),
-            new Pick("rotsand", CastleStyle.ROTSAND, Realm.Seat.CASTLE, Biomes.DESERT)};
+            new Pick("rotsand", CastleStyle.ROTSAND, Realm.Seat.FORTRESS, Biomes.DESERT),
+            new Pick("grau", CastleStyle.EISENMARK, Realm.Seat.CASTLE, Biomes.FOREST)};
 
     /** Die Reiche der gebauten Burgen (für den Titel an der Grenze). */
     private static final Realm[] BUILT = new Realm[PICKS.length];
 
-    /** Blickwinkel (Füße x, y, z; Ziel x, y, z) in Burgkoordinaten: schräg von vorn, von hinten oben, im Thronsaal. */
-    private static double[][] views(Realm.Seat seat) {
-        if (seat == Realm.Seat.KEEP) {
-            return new double[][] {
-                    {25, 17, 32, 0, 9, -3},
-                    {-30, 30, -26, 0, 7, -2},
-                    {0.5, 7, -0.6, 0, 9.4, -9}};
+    /**
+     * Blickwinkel (Füße x, y, z; Ziel x, y, z) in Burgkoordinaten nach der Größe der Burg: schräg von vorn, von hinten oben, im
+     * Thronsaal. {@code c}: 0–4 wie in {@link CastleShowcase}, 5 Größe, 6 Bergfried x, 7 Saalboden, 8 Südwand, 9 Nordwand, 10 Wehrgang.
+     */
+    private static double[] view(double[] c, int kind) {
+        double p = c[5];
+        double mid = Math.max(6.0, c[10] * 0.5);
+        return switch (kind) {
+            case 0 -> new double[] {1.05 * p, 0.7 * p, 1.5 * p, 0, mid, -0.12 * p};
+            case 1 -> new double[] {-1.35 * p, 1.2 * p, -1.15 * p, 0, mid * 0.6, 0};
+            default -> new double[] {c[6] + 0.5, c[7] + 1, c[8] - 0.6, c[6], c[7] + 3.4, c[9] + 1};
+        };
+    }
+
+    /** Wie {@link CastleShowcase#at}, aber der Blickwinkel wird erst berechnet, wenn die Burg steht. */
+    private static Step at(double[] c, int kind) {
+        return Step.once(minecraft -> {
+            if (c[3] < 0) {
+                return;
+            }
+            double[] v = view(c, kind);
+            Rotation rotation = Rotation.values()[(int) c[4]];
+            double[] eye = turn(v[0], v[2], rotation);
+            double[] look = turn(v[3], v[5], rotation);
+            double lx = look[0] - eye[0];
+            double ly = v[4] - (v[1] + 1.62);
+            double lz = look[1] - eye[1];
+            float yaw = (float) (-Math.atan2(lx, lz) * 180.0 / Math.PI);
+            float pitch = (float) (-Math.atan2(ly, Math.sqrt(lx * lx + lz * lz)) * 180.0 / Math.PI);
+            minecraft.player.connection.sendCommand(String.format(java.util.Locale.ROOT,
+                    "execute in minecraft:overworld run tp @s %.2f %.2f %.2f %.1f %.1f", c[0] + eye[0], c[2] + v[1], c[1] + eye[1], yaw, pitch));
+        });
+    }
+
+    private static double[] turn(double x, double z, Rotation rotation) {
+        return switch (rotation) {
+            case NONE -> new double[] {x, z};
+            case CLOCKWISE_90 -> new double[] {-z, x};
+            case CLOCKWISE_180 -> new double[] {-x, -z};
+            case COUNTERCLOCKWISE_90 -> new double[] {z, -x};
+        };
+    }
+
+    /** Größe und Bergfried der Burg in {@code c} merken (für die Blickwinkel). */
+    private static void measure(double[] c, io.github.sirschrolli.kingdomsatwar.worldgen.realm.CastlePlan plan) {
+        c[5] = plan.platform();
+        if (plan instanceof io.github.sirschrolli.kingdomsatwar.worldgen.realm.CastleDesign design) {
+            c[6] = design.keepX();
+            c[7] = design.hallFloor();
+            c[8] = design.keepSouth();
+            c[9] = design.keepNorth();
+            c[10] = design.keepRoof();
         }
-        return new double[][] {
-                {39, 25, 49, 0, 9, -4},
-                {-46, 42, -40, 0, 6, -2},
-                {0.5, 7, -7.6, 0, 9.4, -18}};
     }
 
     static void realms(Deque<Step> steps) {
@@ -92,23 +134,23 @@ final class RealmsShowcase {
             }
             Pick pick = PICKS[i];
             int index = i;
-            double[] c = new double[5];
+            double[] c = new double[20];
             steps.add(Step.server(level -> place(level, pick, index, c)));
             steps.add(Step.until(() -> c[3] != 0, 6000));
-            int n = 0;
-            for (double[] v : extrasOnly ? new double[0][] : views(pick.seat())) {
-                steps.add(CastleShowcase.at(c, v));
+            for (int n = 0; n < (extrasOnly ? 0 : 3); n++) {
+                steps.add(n == 0 ? atWorld(c) : at(c, n));
                 steps.add(Step.waitTicks(n == 0 ? 160 : 60));
                 steps.add(Step.waitForChunks(1500));
-                steps.add(Step.screenshot("reich_" + index + "_" + pick.name() + "_" + n++));
+                steps.add(Step.screenshot("reich_" + index + "_" + pick.name() + "_" + n));
             }
             if (index == 0) {
                 village(steps, c);
             }
             if (index == 2) {
                 // an der Grenze: der Titel beim ersten Betreten
-                steps.add(CastleShowcase.at(c, new double[] {39, 25, 49, 0, 9, -4}));
-                steps.add(Step.waitTicks(40));
+                steps.add(atWorld(c));
+                steps.add(Step.waitTicks(extrasOnly ? 160 : 40));
+                steps.add(Step.waitForChunks(1500));
                 steps.add(Step.hud(true));
                 steps.add(Step.server(level -> {
                     ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
@@ -126,6 +168,228 @@ final class RealmsShowcase {
             warriors(steps);
             banners(steps);
         }
+    }
+
+    // =====================================================================================
+    // Von der Welt erzeugt
+    // =====================================================================================
+
+    /**
+     * {@code reichswelt}: Die Welt erzeugt die Burgen der kleineren Reiche an ihren berechneten Orten rings um den Ursprung – so, wie
+     * man sie im Spiel findet (mit Bäumen, Schnee und Gelände); je zwei Blicke.
+     */
+    static void world(Deque<Step> steps) {
+        steps.add(Step.hud(false));
+        steps.add(Step.once(minecraft -> minecraft.options.renderDistance().set(8)));
+        steps.add(Step.command("time set 6000"));
+        steps.add(Step.command("weather clear"));
+        // wie dicht die Reiche sitzen (Felder ohne Sitz: Meer, Gebirge, Stammburgen, Nester, Siegelkreis)
+        steps.add(Step.server(level -> {
+            int seats = 0;
+            int cells = 0;
+            StringBuilder map = new StringBuilder();
+            for (int cz = -6; cz <= 6; cz++) {
+                map.append('\n');
+                for (int cx = -6; cx <= 6; cx++) {
+                    cells++;
+                    var site = io.github.sirschrolli.kingdomsatwar.war.RealmMap.site(level, cx, cz);
+                    if (site != null) {
+                        seats++;
+                    }
+                    map.append(site == null ? '.' : switch (site.realm().seat()) {
+                        case KEEP -> 'k';
+                        case CASTLE -> 'B';
+                        default -> 'F';
+                    });
+                }
+            }
+            KingdomsAtWar.LOGGER.info("[Showcase] Sitze: {} von {} Feldern{}", seats, cells, map);
+        }));
+        // eine bunte Auswahl: Bergfried, Burg und Festung im Grünen, dazu je eine im Norden und in der Steppe oder Wüste
+        steps.add(Step.server(RealmsShowcase::chooseCells));
+        for (int i = 0; i < CHOSEN.length; i++) {
+            int index = i;
+            double[] c = new double[20];
+            steps.add(Step.server(level -> {
+                if (CHOSEN[index] == null) {
+                    c[3] = -1;
+                    return;
+                }
+                generate(level, CHOSEN[index][0], CHOSEN[index][1], c);
+            }));
+            steps.add(Step.until(() -> c[3] != 0, 6000));
+            for (int n = 0; n < 2; n++) {
+                int kind = n;
+                steps.add(kind == 0 ? atWorld(c) : at(c, kind));
+                steps.add(Step.waitTicks(kind == 0 ? 160 : 60));
+                steps.add(Step.waitForChunks(1500));
+                steps.add(Step.screenshot("reichswelt_" + index + "_" + n));
+            }
+        }
+    }
+
+    /** Die Felder, deren Burgen die Welt zeigt (von {@link #chooseCells} gewählt). */
+    private static final int[][] CHOSEN = new int[8][];
+
+    /**
+     * Wählt rings um den Ursprung Sitze aus: im gemäßigten Land je einen Bergfried, eine Burg und eine Festung, dazu zwei im Norden
+     * und zwei in Steppe oder Wüste, und noch einen beliebigen – nach Klima und Größe verschieden.
+     */
+    private static void chooseCells(ServerLevel level) {
+        var generator = level.getChunkSource().getGenerator();
+        var random = level.getChunkSource().randomState();
+        var resolver = generator.getBiomeSource().createResolver(
+                random.createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.EMPTY_UNCACHED));
+        String[] wanted = {"TEMPERATE/KEEP", "TEMPERATE/CASTLE", "TEMPERATE/FORTRESS", "COLD/*", "ARID/*", "COLD/*", "ARID/*", "*/*"};
+        boolean[] filled = new boolean[wanted.length];
+        java.util.Arrays.fill(CHOSEN, null);
+        for (int ring = 0; ring <= 10; ring++) {
+            for (int cx = -ring; cx <= ring; cx++) {
+                for (int cz = -ring; cz <= ring; cz++) {
+                    if (Math.max(Math.abs(cx), Math.abs(cz)) != ring) {
+                        continue;
+                    }
+                    var site = io.github.sirschrolli.kingdomsatwar.war.RealmMap.site(level, cx, cz);
+                    if (site == null) {
+                        continue;
+                    }
+                    int y = generator.getBaseHeight(site.x(), site.z(), Heightmap.Types.WORLD_SURFACE_WG, level, random);
+                    CastleStyle.Climate climate = CastleStyle.Climate.of(resolver.getNoiseBiome(QuartPos.fromBlock(site.x()), QuartPos.fromBlock(y),
+                            QuartPos.fromBlock(site.z())).value());
+                    String seat = site.realm().seat().name();
+                    for (int i = 0; i < wanted.length; i++) {
+                        String[] w = wanted[i].split("/");
+                        if (!filled[i] && (w[0].equals("*") || w[0].equals(climate.name())) && (w[1].equals("*") || w[1].equals(seat))) {
+                            filled[i] = true;
+                            CHOSEN[i] = new int[] {cx, cz};
+                            KingdomsAtWar.LOGGER.info("[Showcase] gewählt {}: Feld {}/{} ({} {})", wanted[i], cx, cz, climate, seat);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** Zum besten Blick (in Weltkoordinaten, von {@link #bestView} gesucht). */
+    private static Step atWorld(double[] c) {
+        return Step.once(minecraft -> {
+            if (c[3] < 0) {
+                return;
+            }
+            double lx = c[15] - c[12];
+            double ly = c[16] - (c[13] + 1.62);
+            double lz = c[17] - c[14];
+            float yaw = (float) (-Math.atan2(lx, lz) * 180.0 / Math.PI);
+            float pitch = (float) (-Math.atan2(ly, Math.sqrt(lx * lx + lz * lz)) * 180.0 / Math.PI);
+            minecraft.player.connection.sendCommand(String.format(java.util.Locale.ROOT,
+                    "execute in minecraft:overworld run tp @s %.2f %.2f %.2f %.1f %.1f", c[12], c[13], c[14], yaw, pitch));
+        });
+    }
+
+    /**
+     * Der freieste Blick auf die Burg: rundum und in drei Höhen der, bei dem am wenigsten Bäume und Gelände zwischen Auge und Burg
+     * stehen (die Torseite leicht bevorzugt). Ergebnis in {@code c[12..17]} (Auge, Ziel).
+     */
+    private static void bestView(ServerLevel level, double[] c, RealmCastlePiece piece) {
+        double p = c[5];
+        BlockPos center = piece.center();
+        double tx = center.getX() + 0.5;
+        double ty = center.getY() + Math.max(6.0, c[10] * 0.55);
+        double tz = center.getZ() + 0.5;
+        double gate = switch (piece.rotation()) {
+            case NONE -> Math.PI / 2;
+            case CLOCKWISE_90 -> Math.PI;
+            case CLOCKWISE_180 -> -Math.PI / 2;
+            case COUNTERCLOCKWISE_90 -> 0.0;
+        };
+        double best = Double.MAX_VALUE;
+        for (int a = 0; a < 24; a++) {
+            double ang = a * Math.PI / 12;
+            for (double h : new double[] {0.5, 0.75, 1.0}) {
+                double ex = tx + Math.cos(ang) * 1.75 * p;
+                double ez = tz + Math.sin(ang) * 1.75 * p;
+                double ey = center.getY() + h * p;
+                int blocked = obstruction(level, ex, ey + 1.62, ez, tx, ty, tz, center, p);
+                double off = Math.abs(Math.atan2(Math.sin(ang - gate), Math.cos(ang - gate)));
+                double score = blocked * 10.0 + off * 4.0 + Math.abs(h - 0.75) * 6.0;
+                if (score < best) {
+                    best = score;
+                    c[12] = ex;
+                    c[13] = ey;
+                    c[14] = ez;
+                }
+            }
+        }
+        c[15] = tx;
+        c[16] = ty;
+        c[17] = tz;
+    }
+
+    /** Was zwischen Auge und Burg steht (Laub, Stämme, Gelände) – gezählt nur außerhalb der Burg. */
+    private static int obstruction(ServerLevel level, double x0, double y0, double z0, double x1, double y1, double z1, BlockPos center,
+            double radius) {
+        int count = 0;
+        BlockPos last = null;
+        double length = Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0) + (z1 - z0) * (z1 - z0));
+        for (double d = 0.0; d < length; d += 0.5) {
+            double t = d / length;
+            double x = x0 + (x1 - x0) * t;
+            double y = y0 + (y1 - y0) * t;
+            double z = z0 + (z1 - z0) * t;
+            if (Math.abs(x - center.getX()) < radius && Math.abs(z - center.getZ()) < radius) {
+                break;
+            }
+            BlockPos pos = BlockPos.containing(x, y, z);
+            if (pos.equals(last)) {
+                continue;
+            }
+            last = pos;
+            if (!level.getBlockState(pos).isAir()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /** Die Burg im Feld (cellX, cellZ) von der Welt erzeugen lassen. */
+    private static void generate(ServerLevel level, int cellX, int cellZ, double[] c) {
+        long started = System.currentTimeMillis();
+        io.github.sirschrolli.kingdomsatwar.war.RealmMap.Site site = io.github.sirschrolli.kingdomsatwar.war.RealmMap.site(level, cellX, cellZ);
+        if (site == null) {
+            KingdomsAtWar.LOGGER.info("[Showcase] Feld {}/{}: kein Sitz", cellX, cellZ);
+            c[3] = -1;
+            return;
+        }
+        Holder<net.minecraft.world.level.levelgen.structure.Structure> holder = level.registryAccess()
+                .lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
+                .getOrThrow(io.github.sirschrolli.kingdomsatwar.worldgen.lair.ModStructures.REALM_CASTLE_STRUCTURE);
+        var start = level.getChunk(site.x() >> 4, site.z() >> 4, ChunkStatus.STRUCTURE_STARTS, true).getStartForStructure(holder.value());
+        if (start == null || !start.isValid() || !(start.getPieces().getFirst() instanceof RealmCastlePiece piece)) {
+            KingdomsAtWar.LOGGER.info("[Showcase] Feld {}/{}: Sitz von {} bei {}/{}, aber keine Burg erzeugt", cellX, cellZ, site.realm().id(),
+                    site.x(), site.z());
+            c[3] = -1;
+            return;
+        }
+        BoundingBox box = piece.getBoundingBox();
+        for (int cx = (box.minX() >> 4) - 1; cx <= (box.maxX() >> 4) + 1; cx++) {
+            for (int cz = (box.minZ() >> 4) - 1; cz <= (box.maxZ() >> 4) + 1; cz++) {
+                level.getChunk(cx, cz, ChunkStatus.FULL, true);
+            }
+        }
+        BlockPos center = piece.center();
+        measure(c, piece.plan());
+        c[0] = center.getX() + 0.5;
+        c[1] = center.getZ() + 0.5;
+        c[2] = center.getY();
+        c[4] = piece.rotation().ordinal();
+        bestView(level, c, piece);
+        c[3] = 1;
+        Holder<Biome> biome = level.getBiome(center);
+        KingdomsAtWar.LOGGER.info("[Showcase] Feld {}/{}: {} ({}) bei {} ({}, {}), Bauweise {} – {}, {} ms", cellX, cellZ,
+                piece.realm().displayName().getString(), piece.realm().id(), center, piece.rotation(),
+                biome.unwrapKey().map(k -> k.identifier().getPath()).orElse("?"), styleName(piece.style()), piece.plan(),
+                System.currentTimeMillis() - started);
     }
 
     // =====================================================================================
@@ -163,17 +427,20 @@ final class RealmsShowcase {
             dz /= len;
             // schräg von vorn und etwas erhöht auf das Banner – von der Seite, auf der weniger im Weg steht
             double best = Double.MAX_VALUE;
-            for (int side = -1; side <= 1; side += 2) {
-                for (double reach : new double[] {5.0, 4.0, 6.5}) {
-                    double ex = banner.getX() + 0.5 + dx * reach + dz * side * 4.0;
-                    double ey = banner.getY() + 1.4;
-                    double ez = banner.getZ() + 0.5 + dz * reach - dx * side * 4.0;
-                    int blocked = blocked(level, ex, ey + 1.62, ez, banner.getX() + 0.5, banner.getY() + 0.6, banner.getZ() + 0.5);
-                    if (blocked < best) {
-                        best = blocked;
-                        v[0] = ex;
-                        v[1] = ey;
-                        v[2] = ez;
+            for (int side = -2; side <= 2; side++) {
+                for (double reach : new double[] {6.0, 8.0, 10.0}) {
+                    for (double up : new double[] {1.5, 3.5, 5.5}) {
+                        double ex = banner.getX() + 0.5 + dx * reach + dz * side * 2.5;
+                        double ey = banner.getY() + up;
+                        double ez = banner.getZ() + 0.5 + dz * reach - dx * side * 2.5;
+                        int blocked = blocked(level, ex, ey + 1.62, ez, banner.getX() + 0.5, banner.getY() + 0.6, banner.getZ() + 0.5);
+                        double score = blocked * 10.0 + Math.abs(reach - 7.0) + Math.abs(up - 3.5) * 0.5 + Math.abs(side) * 0.3;
+                        if (score < best) {
+                            best = score;
+                            v[0] = ex;
+                            v[1] = ey;
+                            v[2] = ez;
+                        }
                     }
                 }
             }
@@ -217,7 +484,7 @@ final class RealmsShowcase {
     private static int blocked(ServerLevel level, double x0, double y0, double z0, double x1, double y1, double z1) {
         int count = 0;
         BlockPos last = null;
-        for (double t = 0.05; t < 0.92; t += 0.02) {
+        for (double t = 0.0; t < 0.9; t += 0.02) {
             BlockPos pos = BlockPos.containing(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z0 + (z1 - z0) * t);
             if (!pos.equals(last) && !level.getBlockState(pos).isAir()) {
                 count++;
@@ -309,6 +576,7 @@ final class RealmsShowcase {
         BUILT[index] = realm;
         BlockPos center = new BlockPos(x, floor, z);
         RealmCastlePiece piece = new RealmCastlePiece(realm, center, Rotation.NONE, 300L + index, climate);
+        measure(c, piece.plan());
         BoundingBox box = piece.getBoundingBox();
         for (int cx = (box.minX() >> 4) - 1; cx <= (box.maxX() >> 4) + 1; cx++) {
             for (int cz = (box.minZ() >> 4) - 1; cz <= (box.maxZ() >> 4) + 1; cz++) {
@@ -325,12 +593,13 @@ final class RealmsShowcase {
         c[1] = z + 0.5;
         c[2] = floor;
         c[4] = Rotation.NONE.ordinal();
+        bestView(level, c, piece);
         c[3] = 1;
         KingdomsAtWar.LOGGER.info("[Showcase] Reich {}: {} ({}), Sitz {}, Bauweise {} (gewünscht {}), Klima {}, {} bei {} (Unebenheit {}), {} ms",
                 index, realm.displayName().getString(), realm.id(), realm.seat(), styleName(piece.style()), pick.name(), climate,
                 biome.unwrapKey().map(k -> k.identifier().getPath()).orElse("?"), center, bestRelief, System.currentTimeMillis() - started);
-        KingdomsAtWar.LOGGER.info("[Showcase]   Herrscher {}, Stärke {}, Schwäche {}", realm.ruler().getString(), realm.strength().id(),
-                realm.weakness().id());
+        KingdomsAtWar.LOGGER.info("[Showcase]   Herrscher {}, Stärke {}, Schwäche {} – {}", realm.ruler().getString(), realm.strength().id(),
+                realm.weakness().id(), piece.plan());
     }
 
     private static String styleName(CastleStyle style) {

@@ -287,6 +287,7 @@ final class RealmsGameTests {
             Set<String> looks = new HashSet<>();
             Set<Integer> sizes = new HashSet<>();
             int n = 0;
+            int roomless = 0;
             for (long s = 1; s < 20_000 && n < 120; s++) {
                 Realm realm = Realm.lesser(700 + (int) (s % 11), 700 - (int) (s % 13), s * 0x2545F491L);
                 if (realm.seat() != seat) {
@@ -295,6 +296,10 @@ final class RealmsGameTests {
                 n++;
                 CastlePlan plan = CastlePlan.of(realm);
                 String text = plan.toString();
+                int rooms = Integer.parseInt(text.replaceAll(".*, (\\d+) Gebäude.*", "$1"));
+                if (rooms < (seat == Realm.Seat.KEEP ? 2 : seat == Realm.Seat.CASTLE ? 3 : 4)) {
+                    roomless++;
+                }
                 looks.add(text.replaceAll(", \\d+ Gebäude, \\d+ Posten", ""));
                 sizes.add(plan.platform());
                 List<RealmCastle.Post> posts = plan.posts();
@@ -316,6 +321,9 @@ final class RealmsGameTests {
                 if (problems.size() > 6) {
                     break;
                 }
+            }
+            if (roomless > n / 5) {
+                problems.add(seat + ": " + roomless + " von " + n + " Burgen mit zu wenig Gebäuden im Hof");
             }
             if (looks.size() < n * 0.6 || sizes.size() < 4) {
                 problems.add(seat + ": nur " + looks.size() + " verschiedene von " + n + " Burgen, " + sizes.size() + " Größen");

@@ -304,8 +304,9 @@ final class DesignedCastle extends CastleKit {
             }
             this.b.set(cx + sx, 4, cz, Blocks.AIR);
             this.b.set(cx, 4, cz + sz, Blocks.AIR);
-            int peak = this.d.towerRoof == CastleDesign.TowerRoof.HELM ? this.spire(cx - 1, cz - 1, cx + 1, cz + 1, top + 1)
-                    : this.b.hipRoof(cx - 1, cz - 1, cx + 1, cz + 1, top + 1, this.s.roofStairs(), this.s.roof().defaultBlockState());
+            // das Helmdach steht über (5 × 5), das Zeltdach sitzt knapp (3 × 3)
+            int over = this.d.towerRoof == CastleDesign.TowerRoof.HELM ? 2 : 1;
+            int peak = this.b.hipRoof(cx - over, cz - over, cx + over, cz + over, top + 1, this.s.roofStairs(), this.s.roof().defaultBlockState());
             this.b.set(cx, peak + 1, cz, this.s.fence());
         }
     }
