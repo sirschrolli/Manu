@@ -848,6 +848,13 @@ final class ModAdvancements extends AdvancementSubProvider {
         }
         monsters.text("Monster Hunter", "Monsterjäger", "Defeat a werewolf, a vampire, a cave troll and a lindworm",
                 "Besiege einen Werwolf, einen Vampir, einen Höhlentroll und einen Lindwurm");
+        // der Blutmond (2.4.0)
+        node("adventure/blood_moon", "adventure/root", () -> io.github.sirschrolli.kingdomsatwar.registry.Sky.BLOOD_MOON_SHARD.get())
+                .when("survived", p -> granted())
+                .text("Blood Moon", "Blutmond", "Survive a night under the blood moon", "Überstehe eine Nacht unter dem Blutmond");
+        node("adventure/blood_moon_hunter", "adventure/blood_moon", vanilla(Items.NETHERITE_SWORD)).challenge().when("hunted", p -> granted())
+                .text("Under a Red Sky", "Unter rotem Himmel", "Defeat 25 monsters during a single blood moon",
+                        "Besiege in einer einzigen Blutmondnacht 25 Monster");
         // Küche und Taverne
         node("adventure/home_cooking", "adventure/root", ModItems.VEGETABLE_STEW).any()
                 .when("stew", p -> p.eat(ModItems.VEGETABLE_STEW.get())).when("meat_pie", p -> p.eat(ModItems.MEAT_PIE.get()))

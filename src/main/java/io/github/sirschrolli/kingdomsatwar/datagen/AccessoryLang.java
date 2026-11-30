@@ -42,6 +42,8 @@ final class AccessoryLang {
                 "Light as a feather – even when falling.", "Leicht wie eine Feder – auch im Fallen.");
         item(text, "chaos_amulet", "Chaos Amulet", "Chaosamulett",
                 "More strength, less armor: the abyss always takes something.", "Mehr Kraft, weniger Schutz: Der Abgrund nimmt immer etwas.");
+        item(text, "blood_moon_amulet", "Blood Moon Amulet", "Blutmondamulett",
+                "Four shards of the blood moon, still warm and thirsty.", "Vier Splitter des Blutmonds, noch warm und durstig.");
         // --- Armreife ---
         item(text, "force_bracelet", "Bracelet of Force", "Wuchtreif",
                 "Every blow drives the foe back.", "Jeder Schlag treibt den Feind zurück.");

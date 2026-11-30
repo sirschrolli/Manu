@@ -55,6 +55,8 @@ public enum Accessory {
     SUMMIT_AMULET("summit_amulet", AccessorySlot.NECKLACE, Rarity.UNCOMMON, STEP_HEIGHT, 0.5),
     FEATHER_AMULET("feather_amulet", AccessorySlot.NECKLACE, Rarity.UNCOMMON, SAFE_FALL, 4.0, FALL_DAMAGE, -0.4),
     CHAOS_AMULET("chaos_amulet", AccessorySlot.NECKLACE, Rarity.RARE, ATTACK_DAMAGE, 2.0, ATTACK_SPEED, 0.10, ARMOR, -3.0),
+    // seit 2.4.0: aus den Splittern des Blutmonds
+    BLOOD_MOON_AMULET("blood_moon_amulet", AccessorySlot.NECKLACE, Rarity.RARE, ATTACK_DAMAGE, 1.5, LIFESTEAL, 0.05),
     // --- Armreife ---
     FORCE_BRACELET("force_bracelet", AccessorySlot.BRACELET, Rarity.UNCOMMON, ATTACK_KNOCKBACK, 0.5),
     STEADFAST_BRACELET("steadfast_bracelet", AccessorySlot.BRACELET, Rarity.UNCOMMON, KNOCKBACK_RESISTANCE, 0.3),

@@ -64,6 +64,7 @@ GEM = {
     "aquamarine": st.ramp("#2f9cc4", dark=0.22, light=0.98, cool=245, warm=190),
     "moonstone": st.ramp("#a9b8e6", dark=0.36, light=0.99, cool=255, warm=200),
     "heart": st.ramp("#e2263c", dark=0.24, light=0.95, cool=345, warm=30, chroma_dark=1.1),
+    "blood_moon": st.ramp("#b3161c", dark=0.16, light=0.90, cool=345, warm=20, chroma_dark=1.15),
     "amethyst": st.ramp("#9a5ad6", dark=0.24, light=0.96, cool=285, warm=320),
     "feather": st.ramp("#e8e2d4", dark=0.40, light=1.0, cool=250, warm=80),
     "chaos": st.ramp("#b13ce0", dark=0.22, light=0.97, cool=290, warm=320),
@@ -353,6 +354,16 @@ def pendant(kind: str, metal: st.Ramp, gem: st.Ramp) -> Image.Image:
         # ein kleiner Stern in der Öffnung
         c.put(11, 12, metal, "metal", 6)
         bail = {(7, 6)}
+    elif kind == "bloodmoon":          # Blutmondamulett (2.4.0): ein voller, blutroter Mond mit Kratern in goldener Fassung
+        disc = ell(7.5, 11.0, 4.1, 4.1)
+        frame = border(disc)
+        stone = disc - frame
+        c.shade(frame, metal, "metal", cuts=(0.0, 0.4, 0.75, 0.93), low=1)
+        gem_shade(c, stone, gem)
+        for (x, y) in ((6, 12), (9, 10), (8, 13)):
+            if (x, y) in stone:
+                c.put(x, y, gem, "gem", 1)
+        bail = {(7, 6)}
     elif kind == "heart":              # Herzamulett
         stone = heart(7.5, 11.1, 3.3)
         frame = grow(stone, 1) - stone
@@ -435,6 +446,7 @@ AMULETS = {
     "summit_amulet": ("mountain", "gold", "amethyst"),
     "feather_amulet": ("feather", "gold", "feather"),
     "chaos_amulet": ("chaos", "chaos_iron", "chaos"),
+    "blood_moon_amulet": ("bloodmoon", "gold", "blood_moon"),
 }
 
 

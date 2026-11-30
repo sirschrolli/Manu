@@ -527,7 +527,8 @@ final class RealmGameTests {
                     moved = maw.forceReplant();
                 }
                 helper.assertTrue(moved && maw.position().distanceTo(from) > 0.5, "Er verpflanzt sich nicht");
-                helper.assertTrue(maw.position().distanceTo(from) <= 9.0, "Er verpflanzt sich zu weit (" + maw.position().distanceTo(from) + ")");
+                // höchstens sechs Blöcke in jede Richtung (und sechs hinauf, dann sinkt er auf festen Boden): gut zehn Blöcke weit
+                helper.assertTrue(maw.position().distanceTo(from) <= 11.0, "Er verpflanzt sich zu weit (" + maw.position().distanceTo(from) + ")");
                 helper.assertTrue(maw.onGround() || !level.getBlockState(maw.blockPosition().below()).isAir(), "Er wurzelt nicht auf festem Boden");
                 maw.discard();
                 villager.discard();

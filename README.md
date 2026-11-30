@@ -8,6 +8,7 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **2.4.0 – Blutmond.** Manchmal geht der volle Mond **blutrot** auf – im Schnitt jeder dritte Vollmond, frühestens in der zweiten Woche einer Welt, kurz vor Sonnenuntergang angekündigt: „Der Mond geht heute blutrot auf …“. Dann färben sich Himmel und Dunst rot, der Mond glüht mit rotem Hof, und es kommen **mehr Monster**, die **stärker** sind (40 % mehr Leben, ein Viertel mehr Schaden, roter Dunst steigt von ihnen auf). In dieser Nacht findet **niemand Schlaf** – nur Vampire nährt der Blutmond. Wer ein Monster des Blutmonds besiegt, findet selten einen **Blutmondsplitter**; vier davon fassen ein **Blutmondamulett** (+1,5 Angriffsschaden, 5 % Lebensraub).
 > **2.3.3 – Vampire im Sarg.** In den Vampirdörfern schlafen jetzt auch die **Vampire** am Tag in **Särgen**: In der Morgendämmerung geht jeder zu seinem Sarg, legt sich hinein, und der Deckel schließt sich über ihm – erst in der Abenddämmerung steht er wieder auf. Die **Gruftkapelle** des Vampirdorfs hat dafür statt der Bänke sechs Särge, in dreien wohnen von Anfang an Vampire des Dorfs. Wer nachts dazukommt, sucht sich am Morgen einen freien Sarg (nie den eines Bewohners) und bleibt dann im Dorf. Ein Klick auf einen geschlossenen Sarg verrät, wer darin schläft – und wer einen schlafenden Vampir mit einem Hieb weckt, hat ihn sofort am Hals.
 > **2.3.2 – Gesuchte Banditen.** Auf dem Platz jedes Dorfs steht jetzt eine **Steckbrieftafel**: drei gesuchte **Bandenhauptleute** je Gegend und Woche, jeder mit Bild, Namen („Ulf der Rote“), **Kopfgeld** und der Richtung seines **Lagers**, 350 bis 1100 Blöcke entfernt. Wer einen Steckbrief nimmt, dem gehört die Jagd. Draußen wartet dann das **Versteck** der Bande – Feuer, zwei Zelte, eine Kiste mit Beute – mit dem **Hauptmann** (Umhang, Federhut, sein Name über dem Kopf, 80 Leben) und zwei bis vier seiner Leute. Wer ihn besiegt, nimmt seinen **Siegelring** und bekommt dafür an der Tafel das Kopfgeld: 18 Bronze und je 40 Blöcke eine mehr. Wird eine **Karawane überfallen**, liegt am Kartentisch ein Steckbrief für ihre Bande – das Lager liegt am Weg, und wer sie aushebt, holt mit dem Kopfgeld die **Beute** zurück. Alle Lager der Gegend stehen auch auf der Karte des Kartentischs.
 > **2.3.1 – Kartentisch und Handelskarawane.** Der neue **Kartentisch** zeigt die **Landkarte der Gegend** – gut 8000 Blöcke weit, gezeichnet wie eine alte Karte, mit Küsten, Flüssen, Wäldern, Gebirgen und allen **Dörfern** ringsum. Ein Klick wählt ein Dorf, bis zu neun Stapel Marktwaren kommen in die Kiste, und die **Handelskarawane** bricht auf: ein Karawanenführer mit zwei Packlamas zieht los, verkauft im fernen Dorf und kommt mit dem **Erlös** zurück in die Kasse. Je weiter das Dorf, desto besser der Preis, und was es gerade **sucht**, bringt 20 % mehr – vom Selben nimmt aber kein Dorf beliebig viel. Unterwegs lauern **Banditen**: Ein Überfall kostet die Hälfte, **Geleitschutz** macht ihn viel seltener. Außerdem verlangt der **Blutpfad** der Vampire jetzt viel mehr Blut: Blutstufe 15 erst nach 7175 Tropfen (statt 595).
@@ -513,6 +514,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Blutmond** (seit 2.4.0): im Schnitt jeder dritte Vollmond (nicht in der ersten Woche), vorher angekündigt; roter Himmel und Dunst, glühender Mond mit Hof; mehr und stärkere Monster (+40 % Leben, +25 % Schaden, roter Dunst), kein Schlaf, Vampire gestärkt; Blutmondsplitter (5 %) und Blutmondamulett; zwei Fortschritte; `/kaw blutmond` | ✅ fertig |
 | **Vampire im Sarg** (seit 2.3.3): Gruftkapelle mit sechs Särgen und drei Vampiren des Dorfs; Vampire schlafen von der Morgen- bis zur Abenddämmerung im Sarg (Deckel zu), suchen sich sonst einen freien und bleiben dann im Dorf; nur ein Hieb weckt sie | ✅ fertig |
 | **Gesuchte Banditen** (seit 2.3.2): Steckbrieftafel auf jedem Dorfplatz (auch zum Bauen), drei Steckbriefe je Gegend und Woche, Verstecke mit Zelten und Beutekiste auf einer Lichtung, Bandenhauptmann mit Umhang, Namen und Siegelring, Kopfgeld nach Weite, Steckbrief nach einem Überfall auf die Karawane (mit der Beute zurück), Lager auf dem Kartentisch | ✅ fertig |
 | **Kartentisch und Handelskarawane** (seit 2.3.1): Landkarte der Gegend (gut 8000 Blöcke, Küsten, Flüsse, Gebirge, Gradnetz, alle Dörfer), Ladung 3 × 3, Kasse, Karawane mit Führer und zwei Packlamas, Preis nach Weite und Nachfrage, Sättigung, Überfälle und Geleitschutz; der Blutpfad verlangt 7175 Tropfen | ✅ fertig |
@@ -543,6 +545,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Blutmond (2.4.0): der Titel über dem Dorf, der rote Himmel über den Dächern, der Mond aus der Nähe, Monster des Blutmonds im roten Dunst, kein Schlaf im Bett, Blutmondsplitter und Blutmondamulett im Fenster und in der Hand und der Morgen danach](docs/bilder/blutmond_2_4_0.jpg)
 
 ![Vampire im Sarg (2.3.3): die Gruftkapelle des Vampirdorfs, ihre sechs Särge in der Nacht, am Tag mit geschlossenen Deckeln, wer darin schläft, und das Aufstehen in der Abenddämmerung](docs/bilder/vampirsarg_2_3_3.jpg)
 
@@ -580,7 +584,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 1. Auf GitHub oben auf **Actions** klicken.
 2. Den neuesten erfolgreichen Lauf von **Build** öffnen (grüner Haken).
-3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.3.3.jar** herunterladen
+3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.4.0.jar** herunterladen
    (dafür musst du bei GitHub angemeldet sein).
 
 Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
@@ -588,7 +592,7 @@ Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
 **Installieren**
 
 1. NeoForge für 26.3 installieren und das NeoForge-Profil einmal im Launcher starten.
-2. Die Datei `kingdomsatwar-2.3.3.jar` in den Ordner `mods` kopieren
+2. Die Datei `kingdomsatwar-2.4.0.jar` in den Ordner `mods` kopieren
    (Windows: `%appdata%\.minecraft\mods`).
 3. Minecraft mit dem NeoForge-Profil starten und eine **neue** Welt anlegen: Die neuen Biome gibt es nur in neu
    angelegten Welten; Dörfer, die neuen Bauwerke, Erze, Kreaturen, Blumen, der Siegelkreis, die Drachennester und
@@ -609,13 +613,13 @@ Im Kreativmodus gibt es sechzehn eigene Tabs.
 Kingdoms at War läuft nur mit freigegebenen Mods (siehe „Regeln“) – dazu gehört **Essential**
 ([essential.gg](https://essential.gg/)). Damit öffnest du deine Welt für Freunde, ohne selbst einen Server aufzusetzen:
 
-1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.3.3.jar` in den Ordner `mods` legen.
+1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.4.0.jar` in den Ordner `mods` legen.
 2. Deine Welt starten, mit **Esc** das Pausenmenü öffnen, im Menü von Essential auf **Host** und dann **Start Hosting**
    klicken und Freunde einladen (bis zu acht spielen gleichzeitig).
 3. Jeder Mitspieler braucht genau dasselbe: NeoForge 26.3, **dieselbe Version** von Kingdoms at War und Essential.
 
 Dein Spiel ist dabei der Server – solange du spielst, können die anderen in deine Welt. Statt Essential geht auch
-**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.3.3.jar` im Ordner `mods`. Jeder hat seinen
+**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.4.0.jar` im Ordner `mods`. Jeder hat seinen
 eigenen Helden, sein eigenes Heer, seine eigenen Siedlungen, sein Fangbuch und sein Intro; die Geschichte der Welt (die
 Chronik), die Bosse und die fremden Reiche erlebt ihr gemeinsam. Tipp: Mit `/gamerule pvp false` können Spieler einander
 nicht verletzen – und ihre Heere verschonen einander dann auch.
@@ -632,6 +636,18 @@ Rat behält der Herr; mit ✘ setzt er einen Mitregenten ab, und jeder Mitregent
 ---
 
 ## Inhalte
+
+### Neu in 2.4.0: Blutmond
+
+**Wann.** Manchmal geht der volle Mond blutrot auf: im Schnitt **jeder dritte Vollmond**, frühestens in der zweiten Woche einer Welt – für jede Welt fest, aber nicht vorherzusagen. Kurz vor Sonnenuntergang steht es im Chat: „Der Mond geht heute blutrot auf …“. Mit Einbruch der Nacht erscheint der Titel **Blutmond** – „Heute Nacht findet niemand Schlaf.“ –, ein Horn tönt, und bis zur Morgendämmerung steht er am Himmel.
+
+**Der Himmel.** In der Abenddämmerung zieht langsam ein dunkles Rot über den Himmel, der Dunst am Horizont färbt sich mit, und der Mond glüht blutrot in einem roten Hof, der leise pulsiert. In der Morgendämmerung verblasst alles wieder („Der Blutmond ist untergegangen.“). Nur in der Oberwelt, und bei Regen nur halb so rot.
+
+**Die Nacht.** Es kommen **mehr Monster**: Solange weniger als 14 um einen Spieler sind, erscheinen alle fünf Sekunden 18 bis 36 Blöcke entfernt bis zu zwei weitere – von der Art, die dort auch sonst nachts umgeht (nicht auf friedlich und nicht, wenn keine Monster erscheinen sollen). Und jedes Monster, das in dieser Nacht erscheint, ist **stärker**: 40 % mehr Leben, ein Viertel mehr Schaden, es wittert die Hälfte weiter – man sieht es am **roten Dunst**, der von ihm aufsteigt. **Niemand findet Schlaf** („Unter dem Blutmond findet niemand Schlaf.“), die Nacht muss man durchstehen. Nur wer selbst ein **Vampir** ist, den nährt der Blutmond: Stärke, die ganze Nacht.
+
+**Splitter und Amulett.** Wer ein Monster des Blutmonds besiegt, findet selten (5 %) einen **Blutmondsplitter**. Vier davon fassen mit zwei Ketten und einem Goldbarren ein **Blutmondamulett**: +1,5 Angriffsschaden und 5 % Lebensraub („Vier Splitter des Blutmonds, noch warm und durstig.“). In Truhen liegt es nie.
+
+Neue Fortschritte: **Blutmond** (eine Blutmondnacht überstehen, ohne zu sterben) und **Unter rotem Himmel** (in einer Blutmondnacht 25 Monster besiegen). Mit `/kaw blutmond [an|aus]` ruft man (mit Cheats) für diese oder die kommende Nacht den Blutmond herbei oder schickt ihn wieder fort.
 
 ### Neu in 2.3.3: Vampire im Sarg
 
@@ -5893,6 +5909,7 @@ Zahn und Scharte. Der **Kronleuchter** hängt an der Decke.
 | `/kaw story reset\|card <Kapitel>\|chronicle` | (nur Operatoren) Geschichte zurücksetzen, eine Titelkarte zeigen, die Chronik als Buch geben (seit 0.79 sonst nur noch per Taste J) |
 | `/kaw seal` · `/kaw seal shard\|insert <Element>` · `/kaw seal break\|reset` | (nur Operatoren) Zustand des Siegels, Splitter geben oder einsetzen, das Siegel brechen oder zurücksetzen |
 | `/kaw realms` · `/kaw realms check` · `/kaw realms reset` | (nur Operatoren) Lage und Zustand der vier Reiche, prüfen, ob die Stammburgen in der Welt stehen, alle Reiche zurücksetzen |
+| `/kaw blutmond` · `/kaw blutmond an\|aus` | (mit Cheats, seit 2.4.0) für diese Nacht (am Tag: die kommende) den Blutmond herbeirufen oder den herbeigerufenen wieder fortschicken |
 | `/kaw raid [Reich]` · `/kaw raid stop` | (nur Operatoren) sofort einen Heerhaufen gegen die eigene Siedlung schicken (das Reich erklärt dafür den Krieg), alle Heerhaufen abziehen |
 | **R** | Drachenodem beim Reiten (änderbar unter Optionen → Steuerung) |
 | **V** (halten) | Zauberkreis: Zauber des Aetherit-Stabs wählen (änderbar unter Optionen → Steuerung) |
@@ -5921,7 +5938,7 @@ Das Projekt ist ein normales NeoForge-Projekt mit [ModDevGradle](https://github.
 
 | Befehl | Wirkung |
 |---|---|
-| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.3.3.jar` |
+| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.4.0.jar` |
 | `./gradlew runClient` | Minecraft mit der Mod zum Testen starten |
 | `./gradlew runData` | Modelle, Rezepte, Loot-Tables, Tags, Weltgenerierung und Übersetzungen neu erzeugen |
 | `./gradlew runGameTestServer` | Automatische Tests in einem Minecraft-Server ausführen |

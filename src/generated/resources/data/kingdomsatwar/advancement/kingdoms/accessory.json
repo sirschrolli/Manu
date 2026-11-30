@@ -21,6 +21,16 @@
       },
       "trigger": "minecraft:inventory_changed"
     },
+    "blood_moon_amulet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:blood_moon_amulet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
     "bulwark_bracelet": {
       "conditions": {
         "items": [
@@ -360,6 +370,7 @@
       "summit_amulet",
       "feather_amulet",
       "chaos_amulet",
+      "blood_moon_amulet",
       "force_bracelet",
       "steadfast_bracelet",
       "bulwark_bracelet",

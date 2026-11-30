@@ -70,6 +70,7 @@ GROUPS: dict[tuple[float, float], list[str]] = {
         "chronit", "fire_opal", "phasit", "echo_crystal", "mana_crystal", "heart_crystal", "rose_quartz",
         "molten_glob", "shadow_heart", "bog_heart", "aether_core", "shadow_essence", "creator_spark",
         "earth_seal_shard", "fire_seal_shard", "ice_seal_shard", "lightning_seal_shard", "nature_seal_shard", "water_seal_shard",
+        "blood_moon_shard",
     ],
     (1.0, 0.5): [   # flache Dinge: Schuppen, Münzen, Runen, Tafeln, Muscheln
         "earth_dragon_scale", "fire_dragon_scale", "ice_dragon_scale", "lightning_dragon_scale", "nature_dragon_scale",
@@ -104,7 +105,7 @@ GROUPS: dict[tuple[float, float], list[str]] = {
 # das Zubehör (2.0): Ringe, Amulette, Armreife, Gürtel – Schmuck, gleichmäßig dünn
 ACCESSORIES = [
     "strength_ring", "life_ring", "swiftness_ring", "warding_ring", "miner_ring", "fortune_ring", "reach_ring", "vampire_ring",
-    "ember_amulet", "tide_amulet", "moon_amulet", "heart_amulet", "summit_amulet", "feather_amulet", "chaos_amulet",
+    "ember_amulet", "tide_amulet", "moon_amulet", "heart_amulet", "summit_amulet", "feather_amulet", "chaos_amulet", "blood_moon_amulet",
     "force_bracelet", "steadfast_bracelet", "bulwark_bracelet", "quick_bracelet", "magnet_bracelet", "thorn_bracelet",
     "traveler_belt", "power_belt", "leaper_belt", "swimmer_belt", "vitality_belt",
     # die Relikte der Hüter der Wunder

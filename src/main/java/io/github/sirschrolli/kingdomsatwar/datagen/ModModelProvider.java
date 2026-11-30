@@ -383,6 +383,8 @@ public class ModModelProvider extends ModelProvider {
         TradeModels.register(blocks);
         BountyModels.register(blocks);
         BountyModels.registerItems(items);
+        // der Blutmondsplitter (2.4.0): plastisch außerhalb des Inventars
+        flat(items, io.github.sirschrolli.kingdomsatwar.registry.Sky.BLOOD_MOON_SHARD.get());
 
         // --- Gegenstände (flache 2D-Modelle) ---
         // Samen und Zwiebel bekommen ihr Modell schon über createCropBlock (Gegenstand der Feldfrucht).

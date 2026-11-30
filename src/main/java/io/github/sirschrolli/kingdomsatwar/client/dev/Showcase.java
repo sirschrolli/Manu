@@ -187,6 +187,7 @@ final class Showcase {
                 case "markt" -> TradeShowcase.market(steps);
                 case "karawane" -> CaravanShowcase.caravan(steps);
                 case "steckbrief" -> BountyShowcase.wanted(steps);
+                case "blutmond" -> BloodMoonShowcase.bloodMoon(steps);
                 case "brauerei" -> BreweryShowcase.brewery(steps);
                 case "raeucherei" -> PantryShowcase.pantry(steps);
                 case "schmiede" -> SmithingShowcase.smithy(steps);

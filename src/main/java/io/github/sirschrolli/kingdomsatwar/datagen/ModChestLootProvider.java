@@ -522,7 +522,8 @@ public class ModChestLootProvider implements LootTableSubProvider {
     private void luckyFind() {
         LootPool.Builder accessories = LootPool.lootPool().setRolls(ContextIntProviders.exactly(1));
         for (var entry : io.github.sirschrolli.kingdomsatwar.registry.AccessoryItems.ITEMS.entrySet()) {
-            if (!entry.getKey().relic()) {
+            // (das Blutmondamulett gibt es nur aus den Splittern des Blutmonds)
+            if (!entry.getKey().relic() && entry.getKey() != io.github.sirschrolli.kingdomsatwar.accessory.Accessory.BLOOD_MOON_AMULET) {
                 accessories.add(LootItem.lootTableItem(entry.getValue().get()));
             }
         }

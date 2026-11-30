@@ -2323,6 +2323,18 @@ public class ModRecipeProvider extends RecipeProvider {
         amulet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.FEATHER_AMULET), Items.FEATHER, Items.GOLD_INGOT);
         amulet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.CHAOS_AMULET),
                 io.github.sirschrolli.kingdomsatwar.registry.AbyssGear.CHRONIT.get(), chaosIron);
+        // das Blutmondamulett (2.4.0): vier Splitter um einen Goldbarren, an einer Kette
+        Item bloodMoonAmulet = of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.BLOOD_MOON_AMULET);
+        Item shard = io.github.sirschrolli.kingdomsatwar.registry.Sky.BLOOD_MOON_SHARD.get();
+        shaped(RecipeCategory.TOOLS, bloodMoonAmulet)
+                .pattern("KSK")
+                .pattern("SGS")
+                .pattern(" S ")
+                .define('K', Items.IRON_CHAIN)
+                .define('S', shard)
+                .define('G', Items.GOLD_INGOT)
+                .unlockedBy(getHasName(shard), has(shard))
+                .save(output, key(getItemName(bloodMoonAmulet)));
         // Armreife
         bracelet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.FORCE_BRACELET), Items.COPPER_BLOCK.weathering().unaffected(), Items.IRON_INGOT, null);
         bracelet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.STEADFAST_BRACELET), Items.OBSIDIAN, Items.IRON_INGOT, null);

@@ -267,6 +267,7 @@ public final class ModGameTests {
         TailoringGameTests.init(); // seit 2.2: Schneiderei
         TradeGameTests.init();     // seit 2.3: Handel
         BountyGameTests.init();    // seit 2.3.2: gesuchte Banditen
+        BloodMoonGameTests.init(); // seit 2.4.0: der Blutmond
         WonderGameTests.init();    // seit 2.0: sechs neue Bauwerke je Dimension
         PotionGameTests.init();    // seit 2.0: eigene Tränke
         BackpackGameTests.init();  // seit 2.0: der Rucksack
@@ -423,6 +424,7 @@ public final class ModGameTests {
         TailoringGameTests.register(event, environment);
         TradeGameTests.register(event, environment);
         BountyGameTests.register(event, environment);
+        BloodMoonGameTests.register(event);
         WonderGameTests.register(event, environment);
         PotionGameTests.register(event, environment);
         BackpackGameTests.register(event, environment);

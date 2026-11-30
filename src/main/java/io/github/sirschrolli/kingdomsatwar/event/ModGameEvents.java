@@ -80,7 +80,22 @@ public final class ModGameEvents {
                 .then(sealCommand())
                 .then(io.github.sirschrolli.kingdomsatwar.war.RealmWar.command())
                 .then(io.github.sirschrolli.kingdomsatwar.war.RealmRaids.command())
-                .then(io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.command()));
+                .then(io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.command())
+                .then(bloodMoonCommand()));
+    }
+
+    /** {@code /kaw blutmond [an|aus]}: ruft für diese (oder die kommende) Nacht den Blutmond herbei oder schickt ihn fort. */
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> bloodMoonCommand() {
+        return Commands.literal("blutmond").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .executes(context -> bloodMoon(context.getSource(), true))
+                .then(Commands.literal("an").executes(context -> bloodMoon(context.getSource(), true)))
+                .then(Commands.literal("aus").executes(context -> bloodMoon(context.getSource(), false)));
+    }
+
+    private static int bloodMoon(net.minecraft.commands.CommandSourceStack source, boolean on) {
+        io.github.sirschrolli.kingdomsatwar.sky.BloodMoon.force(source.getServer().overworld(), on);
+        source.sendSuccess(() -> Component.translatable(on ? "command.kingdomsatwar.blood_moon.on" : "command.kingdomsatwar.blood_moon.off"), true);
+        return 1;
     }
 
     /** {@code /kaw story reset|card <Kapitel>|chronicle}: Geschichte zurücksetzen, Titelkarte zeigen, Chronik geben. */

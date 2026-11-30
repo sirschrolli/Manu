@@ -22,6 +22,8 @@ final class ReliefNames {
             "archivist_amulet",
             "backpack_upgrade",
             "beacon_ring",
+            "blood_moon_amulet",
+            "blood_moon_shard",
             "bog_heart",
             "bog_root",
             "bread_roll",
