@@ -129,7 +129,7 @@ final class RealmsShowcase {
         steps.add(Step.command("time set 6000"));
         steps.add(Step.command("weather clear"));
         for (int i = 0; i < PICKS.length; i++) {
-            if (extrasOnly && i != 0 && i != 2) {
+            if (extrasOnly && i != 2) {
                 continue;
             }
             Pick pick = PICKS[i];
@@ -143,10 +143,8 @@ final class RealmsShowcase {
                 steps.add(Step.waitForChunks(1500));
                 steps.add(Step.screenshot("reich_" + index + "_" + pick.name() + "_" + n));
             }
-            if (index == 0) {
-                village(steps, c);
-            }
             if (index == 2) {
+                village(steps, c);
                 // an der Grenze: der Titel beim ersten Betreten
                 steps.add(atWorld(c));
                 steps.add(Step.waitTicks(extrasOnly ? 160 : 40));
@@ -427,14 +425,18 @@ final class RealmsShowcase {
             dz /= len;
             // schräg von vorn und etwas erhöht auf das Banner – von der Seite, auf der weniger im Weg steht
             double best = Double.MAX_VALUE;
+            // auch von außen über den Mast hinweg auf den Platz (das Banner zeigt beidseitig sein Wappen)
+            for (int way = -1; way <= 1; way += 2) {
             for (int side = -2; side <= 2; side++) {
-                for (double reach : new double[] {6.0, 8.0, 10.0}) {
-                    for (double up : new double[] {1.5, 3.5, 5.5}) {
-                        double ex = banner.getX() + 0.5 + dx * reach + dz * side * 2.5;
+                for (double reach : new double[] {5.0, 7.0, 9.0}) {
+                    for (double up : new double[] {1.0, 2.5, 4.5}) {
+                        double ex = banner.getX() + 0.5 + way * dx * reach + dz * side * 2.5;
                         double ey = banner.getY() + up;
-                        double ez = banner.getZ() + 0.5 + dz * reach - dx * side * 2.5;
-                        int blocked = blocked(level, ex, ey + 1.62, ez, banner.getX() + 0.5, banner.getY() + 0.6, banner.getZ() + 0.5);
-                        double score = blocked * 10.0 + Math.abs(reach - 7.0) + Math.abs(up - 3.5) * 0.5 + Math.abs(side) * 0.3;
+                        double ez = banner.getZ() + 0.5 + way * dz * reach - dx * side * 2.5;
+                        int blocked = blocked(level, ex, ey + 1.62, ez, banner.getX() + 0.5, banner.getY() + 0.6, banner.getZ() + 0.5)
+                                + clutter(level, ex, ey + 1.62, ez);
+                        double score = blocked * 10.0 + Math.abs(reach - 6.0) + Math.abs(up - 2.5) * 0.5 + Math.abs(side) * 0.3
+                                + (way > 0 ? 1.5 : 0.0);
                         if (score < best) {
                             best = score;
                             v[0] = ex;
@@ -443,6 +445,7 @@ final class RealmsShowcase {
                         }
                     }
                 }
+            }
             }
             v[3] = banner.getX() + 0.5;
             v[4] = banner.getY() + 0.6;
@@ -479,6 +482,21 @@ final class RealmsShowcase {
     }
 
     private static final VillageLocator.Found[] VILLAGE = new VillageLocator.Found[1];
+
+    /** Was dicht vor dem Auge steht (Pfosten, Ketten, Laub): verdeckt das halbe Bild. */
+    private static int clutter(ServerLevel level, double x, double y, double z) {
+        int count = 0;
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dy = -2; dy <= 2; dy++) {
+                for (int dz = -2; dz <= 2; dz++) {
+                    if (!level.getBlockState(BlockPos.containing(x + dx, y + dy, z + dz)).isAir()) {
+                        count++;
+                    }
+                }
+            }
+        }
+        return count / 4;
+    }
 
     /** Wie viele feste Blöcke zwischen Auge und Ziel stehen (für einen freien Blick). */
     private static int blocked(ServerLevel level, double x0, double y0, double z0, double x1, double y1, double z1) {

@@ -8,6 +8,8 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.0.0 – Viele Reiche.** Die Welt gehört jetzt vielen Reichen: Neben den vier großen herrschen überall **kleinere Reiche** – Königreiche, Herzogtümer, Fürstentümer, Grafschaften, Markgrafschaften und Baronien, jedes mit eigenem Namen, einem Herrscher oder einer Herrscherin und eigenem **Wappen** (zwölf neue Wappenzeichen vom Löwen bis zum Mond). **Keine Burg gleicht der anderen:** Bergfried, Burg oder Festung, jede mit eigener Größe und eigenem Grundriss, runden oder eckigen Türmen, Kegel-, Helm-, Zelt- oder Zinnendächern, Torbogen, Torturm oder Torhaus – gebaut nach dem Land (Feldstein, Tuff, Backstein, Weiß, im Norden Schiefer, in Steppe und Wüste Lehm oder roter Sandstein) und **mitten in die Landschaft gesetzt**: Fundamente bis zum Boden, Bäume bis an die Mauern, Schnee auf den Zinnen, der Weg zum Tor als Rampe oder Hohlweg. Jedes Reich hat eine **Stärke** und eine **Schwäche**, die wirklich wirken (zähe Krieger, gute Schützen, Reiterei, ein großes Heer, Händler … arm, schwach besetzt, träge, zerstritten …). **Jedes Dorf gehört einem Reich:** Auf dem Dorfplatz weht sein Banner, beim Betreten liest man, wem es gehört; in Händlerreichen kauft man günstiger, im Krieg wird es teurer. Wer eine Grenze überschreitet, erfährt, wessen Land er betritt. Jedes Reich lässt sich erobern und zahlt dann Tribut – kleine Reiche weniger, und ihre Truhen sind karg.
+>
 > **2.6.0 – Rätsel-Schatzsuche.** In manchen Truhen liegt jetzt eine **Rätselkarte**: ein vergilbtes Blatt voller Verse. Wer sie zum ersten Mal liest, entrollt sie – und von genau dieser Stelle aus führen ihre Verse über **zwei Wahrzeichen** zu einem vergrabenen **Schatz**: „geh 170 Schritte gen Morgen …“. Die Windrose auf der Karte nennt die alten Himmelsgegenden – Mitternacht, Morgen, Mittag, Abend. Am Ziel liest man die Karte erneut, dann wird der nächste Vers lesbar. Unterwegs warten ein **Steinmann**, ein **Steinkreis**, ein **toter Baum** oder ein **Wegkreuz**, jedes mit einem gemeißelten **Rätselstein**; am Ende ein **Kreuz aus grober Erde** – zwei Spaten tief darunter liegt die Truhe. Der Schatz bleibt karg: ein paar Münzen, eine, zwei Kostbarkeiten, selten ein Buch, ein Kristall oder die nächste Karte. Neuer Fortschritt **Des Rätsels Lösung**.
 >
 > **2.5.4 – Neue Begleiter: Rabe, Eule und Fuchs.** In den dunklen Wäldern, Taigas und auf den windigen Höhen ziehen jetzt **Raben** in kleinen Trupps (der Kolkrabe, selten die Nebelkrähe), in den Wäldern und im Schnee leben **Eulen** (der Uhu und die Schneeeule) – bei Tag dösen sie mit geschlossenen Augen, den Kopf drehen sie weit herum. Beide sind scheu: Wer sich **geduckt** nähert, kann dem Raben ein **Goldklümpchen**, der Eule **rohes Kaninchen** reichen – etwa jeder fünfte Bissen macht sie zu Gefährten. Der gezähmte Rabe ist ein **Späher**: Monster nahe seinem Herrn leuchten auf, und er krächzt eine Warnung. Die gezähmte Eule hält **Nachtwache**: Bei Nacht sieht ihr Herr in ihrer Nähe mit ihren Augen, und sie jagt die Phantome. Und der **Fuchs** lässt sich mit **rohem Hühnchen** zähmen – er vertraut seinem Herrn, folgt ihm, verteidigt ihn, lässt dessen Hühner in Ruhe und **gräbt ihm hin und wieder etwas aus**. Vier neue Fortschritte.
@@ -530,6 +532,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Viele Reiche** (seit 3.0.0): kleinere Reiche in der ganzen Oberwelt (Sitze fast überall an Land, das Land gehört dem nächsten Sitz) – sechs Arten, erzeugte Namen, Herrscher und Herrscherinnen, Wappen nach der Farbregel mit zwölf neuen Wappenzeichen; jede Burg nach eigenem Entwurf (Größe, Grundriss, Türme, Dächer, Tor, Bergfried, Hof) in elf Bauweisen nach dem Klima, ins Gelände gesetzt (Fundamente bis zum Boden, nur der Hof eingeebnet, Weg als Rampe oder Hohlweg); Stärken und Schwächen mit Wirkung (auch bei den großen Reichen); Krieger in den Farben ihres Reichs; jedes Dorf mit dem Banner seines Reichs, Rabatt in Händlerreichen, Aufschlag im Krieg; Grenzmeldung; Krieg, Heerhaufen, Eroberung und Tribut für jedes Reich | ✅ fertig |
 | **Rätsel-Schatzsuche** (seit 2.6.0): Rätselkarte (in Räuberlagern, Karawansereien, Köhlereien, im Verschütteten Kloster, in Grüften, in Banditenverstecken und in der Fracht des Seedrachens); beim ersten Lesen eine Jagd von dort aus über zwei Wahrzeichen (Steinmann, Steinkreis, toter Baum, Wegkreuz, jedes mit Rätselstein) zum Schatz zwei Spaten unter einem Kreuz aus grober Erde; Verse mit Schritten und den alten Himmelsgegenden, Windrose auf dem Blatt, am Ziel erneut lesen; karger Schatz (4–8 Bronzemünzen, eine, zwei Kostbarkeiten, selten Buch, Kristall oder neue Karte); ein Fortschritt | ✅ fertig |
 | **Neue Begleiter** (seit 2.5.4): Rabe (Kolkrabe, Nebelkrähe) und Eule (Uhu, Schneeeule) mit eigenem Modell, eigenen Klängen und eigenem Auftreten; geduckt zähmen (Goldklümpchen, rohes Kaninchen; etwa jeder fünfte Bissen), folgen im Flug, landen neben dem Herrn, sitzen auf Befehl, kämpfen mit; der Rabe als Späher (Monster leuchten auf), die Eule als Nachtwache (Nachtsicht, jagt Phantome); der Fuchs mit rohem Hühnchen zähmbar (vertraut, folgt, verteidigt, verschont Hühner, bringt alle fünf bis zehn Minuten einen Fund); vier Fortschritte | ✅ fertig |
 | **Greif zähmen** (seit 2.5.3): geduckt mit rohem Kaninchen- oder Hühnerfleisch zähmen (etwa jeder sechste Bissen; aufrecht scheut er und fliegt auf), gezähmt 50 Leben, folgt zu Fuß und im Flug, sitzt auf Befehl, kämpft für seinen Herrn; Sattel (Decke, Sitz, Gurt, Taschen); reiten am Boden und in der Luft, Sturzflug mit Zugriff (7,5 bis 12 Schaden); Junge; drei Fortschritte; Drachen heben auch auf dem Server ab | ✅ fertig |
@@ -570,6 +573,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Viele Reiche (3.0.0): Burgen, wie die Welt sie erzeugt – eine Festung im Wald, eine Burg am Hang, Bergfriede im Schnee, im Norden und in den Tafelbergen, eine graue Festung auf der Königswiese und eine Burg aus Tuff; der Thronsaal mit dem Reichsbanner, der Titel an der Grenze, das Banner eines Reichs auf dem Dorfplatz und die Krieger der Reiche in ihren Farben](docs/bilder/reiche_3_0_0.jpg)
 
 ![Rätsel-Schatzsuche (2.6.0): die Rätselkarte mit dem ersten Vers und der Windrose; Steinmann, Steinkreis, toter Baum und Wegkreuz; unterwegs mit zwei gelösten Versen; das Kreuz aus grober Erde, der Schatz in der Truhe und die gelöste Karte](docs/bilder/raetsel_2_6_0.jpg)
 
@@ -627,7 +632,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 1. Auf GitHub oben auf **Actions** klicken.
 2. Den neuesten erfolgreichen Lauf von **Build** öffnen (grüner Haken).
-3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.6.0.jar** herunterladen
+3. Unten bei **Artifacts** die Datei **kingdomsatwar-3.0.0.jar** herunterladen
    (dafür musst du bei GitHub angemeldet sein).
 
 Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
@@ -635,7 +640,7 @@ Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
 **Installieren**
 
 1. NeoForge für 26.3 installieren und das NeoForge-Profil einmal im Launcher starten.
-2. Die Datei `kingdomsatwar-2.6.0.jar` in den Ordner `mods` kopieren
+2. Die Datei `kingdomsatwar-3.0.0.jar` in den Ordner `mods` kopieren
    (Windows: `%appdata%\.minecraft\mods`).
 3. Minecraft mit dem NeoForge-Profil starten und eine **neue** Welt anlegen: Die neuen Biome gibt es nur in neu
    angelegten Welten; Dörfer, die neuen Bauwerke, Erze, Kreaturen, Blumen, der Siegelkreis, die Drachennester und
@@ -656,13 +661,13 @@ Im Kreativmodus gibt es sechzehn eigene Tabs.
 Kingdoms at War läuft nur mit freigegebenen Mods (siehe „Regeln“) – dazu gehört **Essential**
 ([essential.gg](https://essential.gg/)). Damit öffnest du deine Welt für Freunde, ohne selbst einen Server aufzusetzen:
 
-1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.6.0.jar` in den Ordner `mods` legen.
+1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-3.0.0.jar` in den Ordner `mods` legen.
 2. Deine Welt starten, mit **Esc** das Pausenmenü öffnen, im Menü von Essential auf **Host** und dann **Start Hosting**
    klicken und Freunde einladen (bis zu acht spielen gleichzeitig).
 3. Jeder Mitspieler braucht genau dasselbe: NeoForge 26.3, **dieselbe Version** von Kingdoms at War und Essential.
 
 Dein Spiel ist dabei der Server – solange du spielst, können die anderen in deine Welt. Statt Essential geht auch
-**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.6.0.jar` im Ordner `mods`. Jeder hat seinen
+**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-3.0.0.jar` im Ordner `mods`. Jeder hat seinen
 eigenen Helden, sein eigenes Heer, seine eigenen Siedlungen, sein Fangbuch und sein Intro; die Geschichte der Welt (die
 Chronik), die Bosse und die fremden Reiche erlebt ihr gemeinsam. Tipp: Mit `/gamerule pvp false` können Spieler einander
 nicht verletzen – und ihre Heere verschonen einander dann auch.
@@ -679,6 +684,67 @@ Rat behält der Herr; mit ✘ setzt er einen Mitregenten ab, und jeder Mitregent
 ---
 
 ## Inhalte
+
+### Neu in 3.0.0: Viele Reiche
+
+**Das Land.** Die Oberwelt ist in Felder von 1024 × 1024 Blöcken geteilt; in vielen davon liegt der Sitz eines Reichs – fast überall
+an Land, auch am Hang, im Wald, in der Steppe und im Schnee, nur nicht im Meer, an der Küste, im Fluss, im Sumpf oder im Hochgebirge,
+und fern von Drachennestern, dem Siegelkreis, den Stammburgen und den Dörfern. Jeder Ort gehört dem nächsten Sitz (große Reiche und
+große Burgen reichen weiter), und damit gehört auch jedes Dorf einem Reich. In alten Welten entstehen in schon erkundeten Gegenden
+keine neuen Burgen; ihr Land fällt an die Nachbarn.
+
+**Die Reiche.** Neben den vier großen Reichen herrschen nun überall kleinere: Königreiche, Herzogtümer, Fürstentümer, Grafschaften,
+Markgrafschaften und Baronien. Jedes trägt einen eigenen Namen (Falkenstein, Eschenau, Wolfsgrund …), wird von einem Herrscher oder
+einer Herrscherin regiert – „Gräfin Kunigunde die Rote“, „Baron Anselm der Junge“ – und führt ein eigenes Wappen nach der alten
+Farbregel (Farbe auf Metall, Metall auf Farbe): ein Wappentier oder -zeichen – **Löwe, Adler, Hirsch, Keiler, Wolf, Bär, Drache, Krone,
+Schlüssel, Schwert, Stern, Mond** – oder ein Heroldsbild (Pfahl, Balken, Schrägbalken, Kreuz, Sparren, Raute …), manchmal mit Bordüre.
+Seine Krieger tragen den Wappenrock in der Farbe seines Feldes und sein Wappen auf dem Schild.
+
+**Die Burgen – keine gleicht der anderen.** Wie mächtig ein Reich ist, zeigt sein Sitz: ein **Bergfried** hinter einer kleinen
+Ringmauer mit Ecktürmchen (sieben Mann Besatzung), eine **Burg** mit Wehrgang, Ecktürmen, Kaserne, Stall und Schmiede (vierzehn) oder
+eine **Festung** (zweiundzwanzig). Aber jede sieht anders aus: Aus der Kennung des Reichs folgen Größe und Grundriss der Ringmauer
+(oft rechteckig), die Höhe der Mauern, runde oder eckige Ecktürme mit Kegel-, Helm-, Zelt- oder Zinnendach, Schalentürme an den
+Flanken, Strebepfeiler, das Tor (ein Torbogen, ein Torturm oder ein Torhaus aus zwei Türmen), Lage, Größe, Höhe und Dach des
+Bergfrieds (Zeltdach, Spitzdach oder flach mit einem Wachtürmchen; mal hinten in der Mitte, mal in einer Ecke) und wo im Hof was
+steht. In jedem Bergfried liegen unten Vorräte und Waffen, darüber der Thronsaal mit dem dreibahnigen Reichsbanner hinter dem Thron –
+hier wird die Burg erobert, wie bei den Stammburgen –, darüber die Kammer des Herrschers mit der Schatztruhe.
+
+**Mitten in der Landschaft.** Die Burgen sitzen im Gelände statt auf einem flachen Sockel: Mauern, Türme und Torbau stehen auf einem
+Fundament bis hinab zum Boden – am Hang sieht man es als hohen Sockel –, nur der Hof wird eingeebnet und trägt den Boden der Gegend
+(Wiese, Sand, Podsol; im Norden legt sich Schnee auf Mauern und Dächer), die Bäume stehen bis an die Mauern, zu hohes Gelände dicht an
+der Mauer wird abgetragen, und der Weg zum Tor führt als Rampe oder Hohlweg ins Land. Gebaut wird nach dem Klima: in gemäßigten
+Gegenden in **Feldstein** (Bruchstein mit Eckquadern, dunkle Holzschindeln), **Tuff** (graugrüne Quader, rotbraune Schindeln),
+**Backstein** (rote Ziegel, helle Zierkanten, Kupferdächer mit Patina), **Weiß** (helle Mauern, tiefblaue Dächer) oder Grau, im Norden
+auch in **Schiefer** (dunkle Quader, Fichtenschindeln), in Steppe und Wüste in **Lehm** (Lehmziegel, Akaziendächer), **Rotsand** (roter
+Sandstein, schwarze Dächer) oder Sandstein.
+
+**Stärken und Schwächen.** Jedes Reich hat eine Stärke und eine Schwäche; wer es zum ersten Mal betritt, liest sie im Chat (mit der
+Wirkung beim Darüberfahren):
+
+| Stärke | Wirkung | Schwäche | Wirkung |
+|---|---|---|---|
+| Reiche Schatzkammer | erobert anderthalbmal so viel Tribut | Arm | erobert nur halb so viel Tribut |
+| Wehrhaft | die Krieger halten ein Viertel mehr aus | Schwach besetzt | jeder dritte Posten der Fußknechte und Schützen bleibt leer |
+| Gute Schützen | zielen fast doppelt so genau, schießen schneller | Schlechte Schützen | zielen viel schlechter, schießen langsamer |
+| Reiterei | Ritter schon im ersten Heerhaufen, doppelt so viele | Träge | gefallene Wachen werden nur halb so schnell ersetzt |
+| Großes Heer | drei Krieger mehr in jedem Heerhaufen | Zerstritten | Heerhaufen kommen anderthalbmal so selten |
+| Händler | in seinen Dörfern ein Fünftel günstiger | Karge Vorräte | in den Lagern liegt wenig |
+
+Auch die großen Reiche haben ihre: Eisenmark ist wehrhaft und träge, Rabenstein hat ein großes Heer und ist arm, Dornfels ist reich
+und schwach besetzt, Silberau hat gute Schützen und ist zerstritten.
+
+**Grenzen und Dörfer.** Wer ein Reich zum ersten Mal betritt, erfährt groß, wessen Land es ist und wer dort herrscht; später steht beim
+Überschreiten der Grenze der Name über der Leiste. **Jedes Dorf gehört dem Reich, in dessen Land es liegt:** Kommt man zum ersten Mal
+in die Nähe, steht auf dem Dorfplatz ein Fahnenmast mit seinem Banner, und wer das Dorf betritt, liest, wem es gehört. In den Dörfern
+eines Händlerreichs kauft man ein Fünftel günstiger; liegt man mit dem Reich im Krieg, verlangen seine Händler ein Viertel mehr. Ist
+das Reich erobert, weht im Dorf das Banner des Eroberers, und er bekommt dort ein Zehntel Rabatt.
+
+**Krieg und Eroberung.** Mit jedem Reich lässt sich Krieg führen wie mit den großen: Wer seine Krieger angreift, liegt mit ihm im
+Krieg, und es schickt Heerhaufen gegen die eigene Siedlung – kleine Reiche kleinere (ein Bergfried zwei, eine Burg einen Krieger
+weniger). Erobert wird jedes Reich wie eine Stammburg: den Herrscher besiegen, dann das Reichsbanner hinter dem Thron ergreifen.
+Danach zahlt es Tribut – ein Bergfried zwei Fünftel, eine Burg drei Fünftel dessen, was eine Stammburg zahlt. Die Truhen der kleineren
+Reiche sind karg, denn es gibt viele davon: ein paar Münzen und Kostbarkeiten, selten ein Buch, ein Kristall oder eine Rätselkarte;
+ihre Herrscher lassen ihr Schwert nur manchmal fallen. `/kaw realms` zeigt die großen Reiche und die in der Nähe.
 
 ### Neu in 2.6.0: Rätsel-Schatzsuche
 
@@ -6117,7 +6183,7 @@ Zahn und Scharte. Der **Kronleuchter** hängt an der Decke.
 | **Koordinaten anklicken** | (mit Cheats, seit 1.1.2) die grünen Koordinaten in der Ausgabe von `/kaw boss`, `/kaw structure`, `/kaw seal` und `/kaw realms` anklicken – man reist sofort hin, auch in eine andere Dimension (ohne Cheats passiert nichts) |
 | `/kaw story reset\|card <Kapitel>\|chronicle` | (nur Operatoren) Geschichte zurücksetzen, eine Titelkarte zeigen, die Chronik als Buch geben (seit 0.79 sonst nur noch per Taste J) |
 | `/kaw seal` · `/kaw seal shard\|insert <Element>` · `/kaw seal break\|reset` | (nur Operatoren) Zustand des Siegels, Splitter geben oder einsetzen, das Siegel brechen oder zurücksetzen |
-| `/kaw realms` · `/kaw realms check` · `/kaw realms reset` | (nur Operatoren) Lage und Zustand der vier Reiche, prüfen, ob die Stammburgen in der Welt stehen, alle Reiche zurücksetzen |
+| `/kaw realms` · `/kaw realms check` · `/kaw realms reset` | (nur Operatoren) Lage und Zustand der vier großen Reiche und der Reiche in der Nähe (seit 3.0), prüfen, ob die Stammburgen in der Welt stehen, alle Reiche zurücksetzen |
 | `/kaw fest` · `/kaw fest an\|aus` · `/kaw fest maifest\|sonnwendfest\|erntedankfest\|lichterfest` | welches Dorffest heute ist oder wann das nächste kommt; (mit Cheats, seit 2.4.3) die Dörfer heute feiern lassen oder das Fest beenden; zum Morgen des nächsten solchen Festtags springen |
 | `/kaw meteor` · `/kaw meteor an\|aus` · `/kaw meteor einschlag` | (mit Cheats, seit 2.4.2) für diese Nacht (am Tag: die kommende) Sternschnuppen herbeirufen oder die herbeigerufenen fortschicken; einen Meteoriten 24 bis 48 Blöcke entfernt einschlagen lassen (auf freiem, natürlichem Land) |
 | `/kaw jahreszeit` · `/kaw jahreszeit fruehling\|sommer\|herbst\|winter` | (seit 2.4.1) welche Jahreszeit ist und der wievielte Tag; mit Cheats zum Anfang der nächsten solchen Jahreszeit springen (die Tageszeit bleibt) |
@@ -6150,7 +6216,7 @@ Das Projekt ist ein normales NeoForge-Projekt mit [ModDevGradle](https://github.
 
 | Befehl | Wirkung |
 |---|---|
-| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.6.0.jar` |
+| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-3.0.0.jar` |
 | `./gradlew runClient` | Minecraft mit der Mod zum Testen starten |
 | `./gradlew runData` | Modelle, Rezepte, Loot-Tables, Tags, Weltgenerierung und Übersetzungen neu erzeugen |
 | `./gradlew runGameTestServer` | Automatische Tests in einem Minecraft-Server ausführen |
@@ -6221,7 +6287,9 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
      eigenen Wesen.
 2. **Krieg der Königreiche** – die vier Reiche mit ihren Stammburgen, die Belagerungswaffen, die Heerhaufen, die neuen
    Truppen, die Drachen im Krieg und die Fahrzeuge (Belagerungsturm und Planwagen) sind fertig
-   ([docs/KRIEG.md](docs/KRIEG.md)).
+   ([docs/KRIEG.md](docs/KRIEG.md)); seit 3.0 gibt es viele Reiche, und jedes Dorf gehört einem davon
+   ([docs/KOENIGREICHE.md](docs/KOENIGREICHE.md)); als Nächstes kommen Grenzen, Verhandeln und der Mehrspieler
+   ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
    eingebauter Bauplan und als .litematic) sind fertig.

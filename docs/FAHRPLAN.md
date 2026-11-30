@@ -7,7 +7,7 @@ Für alles gilt weiter: Die Mod bleibt schwer, Belohnungen bleiben karg (auch be
 nie sicher. Mini-Bosse geben 120 Erfahrung, Bosse 450, und keiner der neuen Gegner kommt in die Liste der Bosse
 (`c:bosses`).
 
-## 2.6.0 Rätsel-Schatzsuche
+## 2.6.0 Rätsel-Schatzsuche ✅
 
 Rätselkarten führen über zwei Wahrzeichen (Steinmann, Steinkreis, toter Baum, Wegkreuz) zu einem vergrabenen Schatz.
 
@@ -29,7 +29,7 @@ In Schritten:
 
 | Schritt | Inhalt |
 |---|---|
-| 3.0.0 | **Viele Reiche:** Die vier großen Reiche bleiben (mit ihren Stammburgen und allem, was in alten Welten schon geschehen ist); dazu kommen überall in der Welt kleinere Reiche mit erzeugtem Namen, Herrscher und Wappen, eigener Bauweise, je einer Stärke und einer Schwäche und einer Burg in ihrer Größe (Bergfried, Burg, Festung). Jedes Dorf gehört zu dem Reich, in dessen Land es liegt. |
+| 3.0.0 ✅ | **Viele Reiche:** Die vier großen Reiche bleiben (mit ihren Stammburgen und allem, was in alten Welten schon geschehen ist); dazu kommen überall in der Welt kleinere Reiche mit erzeugtem Namen, Herrscher und Wappen, eigener Bauweise, je einer Stärke und einer Schwäche und einer Burg in ihrer Größe (Bergfried, Burg, Festung). Jedes Dorf gehört zu dem Reich, in dessen Land es liegt. |
 | 3.0.1 | **Land und Grenzen:** das Land jedes Reichs mit Grenzsteinen und Wachtürmen; man erfährt, wessen Land man betritt; das eigene Land abstecken. |
 | 3.0.2 | **Verhandeln:** an jedem Hof ein Gesandter – Handel, Frieden, Bündnis, Tribut, Gefangenenaustausch. |
 | 3.0.3 | **Mehrspieler:** Reiche von Spielern, verbündet oder verfeindet, Vasallen anderer Spieler. |

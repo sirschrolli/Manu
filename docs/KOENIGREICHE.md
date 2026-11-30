@@ -17,8 +17,9 @@ und im Mehrspieler spielt man mit- oder gegeneinander. Die Schritte stehen in [F
 ## Das Land
 
 Die Oberwelt ist in Felder von 1024 × 1024 Blöcken geteilt. In jedem Feld kann der Sitz eines kleineren Reichs liegen –
-an einer leicht verschobenen Stelle auf ebenem, offenem Land, nicht im Meer, weit genug von Drachennestern, dem
-Siegelkreis und den Stammburgen. Felder, in denen oder nahe denen eine Stammburg steht, gehören zum Stammland ihres
+an einer leicht verschobenen Stelle fast überall an Land (Biom-Tag `has_realm_seat`; auch am Hang bis 14, notfalls 20 Blöcke
+Unterschied), nicht im Meer, an der Küste, im Fluss, im Sumpf oder im Hochgebirge, weit genug von Drachennestern, dem
+Siegelkreis, den Stammburgen und den Dörfern. Felder, in denen oder nahe denen eine Stammburg steht, gehören zum Stammland ihres
 großen Reichs.
 
 Wem ein Ort gehört, entscheidet der nächste Sitz (gewichtet: große Reiche und große Burgen reichen weiter). So gehört
@@ -48,11 +49,22 @@ Suchen von Bauwerken). In schon erkundeten Gegenden entstehen keine neuen Burgen
 
 ## Die Burgen
 
-| Größe | Bauplatz | Besatzung | Was dazugehört |
+Jede Burg hat ihren eigenen Entwurf (`CastleDesign`), der aus der Kennung des Reichs folgt – keine gleicht der anderen:
+
+| Größe | Ringmauer | Besatzung | Was dazugehört |
 |---|---|---|---|
-| Bergfried | etwa 25 × 25 | 6–8 | hoher Wohnturm mit Saal und Banner, kleine Ringmauer, Tor |
-| Burg | etwa 45 × 45 | 12–16 | Ringmauer mit Ecktürmen, Torhaus, Bergfried mit Thronsaal, Kaserne, Stall |
-| Festung | wie die Stammburg | 20–28 | die große Burg in der Bauweise des Reichs |
+| Bergfried | 23–29 × 21–29, ohne Wehrgang | 7 | hoher Wohnturm mit Thronsaal, kleine Ringmauer mit Ecktürmchen, Torbogen oder Torturm, Unterstand, Brunnen |
+| Burg | 31–43 × 31–41, mit Wehrgang | 14 | Ecktürme, oft Schalentürme, Torturm oder Torhaus, Bergfried mit Thronsaal, Kaserne, Stall, Schmiede, Brunnen |
+| Festung | 47–57 × 45–55, mit Wehrgang | 22 | große Ecktürme, Schalentürme, Torhaus, großer Bergfried, zwei Kasernen, Stall, Schmiede, Brunnen |
+
+Was wechselt: Größe und Seitenverhältnis der Ringmauer, Mauerhöhe, Strebepfeiler, runde oder eckige Ecktürme mit Kegel-, Helm-,
+Zelt- oder Zinnendach, Schalentürme, das Tor (Torbogen, Torturm, Torhaus aus zwei Türmen), Lage (Mitte oder Ecke), Größe, Höhe und
+Dach des Bergfrieds (Zeltdach, Spitzdach, flach mit Wachtürmchen) und die Lage der Gebäude im Hof.
+
+**Im Gelände:** Mauern, Türme und Torbau stehen auf einem Fundament aus dem Sockelstein des Reichs bis zum Boden; nur der Hof wird
+eingeebnet und bekommt den Boden der Gegend; zu hohes Gelände dicht an der Mauer wird abgetragen; der Weg zum Tor führt als Rampe
+oder Hohlweg ins Land. Die Burg entsteht erst nach Bäumen und Pflanzen (Schritt „oberste Schicht“): innen wird freigeräumt, außen
+bleibt der Wald stehen, und Schnee fällt danach auf Mauern und Dächer.
 
 ## Die Schritte
 
@@ -65,4 +77,4 @@ Suchen von Bauwerken). In schon erkundeten Gegenden entstehen keine neuen Burgen
 4. **Dörfer:** Jedes Dorf zeigt das Banner seines Reichs; wer ein Dorf betritt, erfährt, wem es gehört; Krieg mit einem
    Reich spüren auch seine Dörfer.
 5. **Stärken und Schwächen wirken** (Besatzung, Tribut, Heerhaufen, Handel).
-6. Spieltests, Vorführung, Bildtafel, Doku – Version 3.0.0.
+6. Spieltests, Vorführung, Bildtafel, Doku – Version 3.0.0 (alles erledigt).
