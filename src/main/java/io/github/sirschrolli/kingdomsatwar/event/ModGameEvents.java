@@ -81,7 +81,33 @@ public final class ModGameEvents {
                 .then(io.github.sirschrolli.kingdomsatwar.war.RealmWar.command())
                 .then(io.github.sirschrolli.kingdomsatwar.war.RealmRaids.command())
                 .then(io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.command())
-                .then(bloodMoonCommand()));
+                .then(bloodMoonCommand())
+                .then(seasonCommand()));
+    }
+
+    /**
+     * {@code /kaw jahreszeit}: welche Jahreszeit ist und der wievielte Tag; mit Cheats {@code /kaw jahreszeit
+     * fruehling|sommer|herbst|winter} springt zum ersten Tag der nächsten solchen Jahreszeit (die Tageszeit bleibt).
+     */
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> seasonCommand() {
+        var node = Commands.literal("jahreszeit").executes(context -> {
+            var level = context.getSource().getServer().overworld();
+            long day = io.github.sirschrolli.kingdomsatwar.season.Seasons.day(level);
+            var season = io.github.sirschrolli.kingdomsatwar.season.Seasons.of(day);
+            context.getSource().sendSuccess(() -> Component.translatable("command.kingdomsatwar.season.now",
+                    Component.translatable("season.kingdomsatwar." + season.id()), io.github.sirschrolli.kingdomsatwar.season.Seasons.dayOf(day) + 1,
+                    io.github.sirschrolli.kingdomsatwar.season.Seasons.DAYS), false);
+            return 1;
+        });
+        for (var season : io.github.sirschrolli.kingdomsatwar.season.Season.values()) {
+            node.then(Commands.literal(season.command()).requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(context -> {
+                io.github.sirschrolli.kingdomsatwar.season.Seasons.jump(context.getSource().getServer().overworld(), season);
+                context.getSource().sendSuccess(() -> Component.translatable("command.kingdomsatwar.season.set",
+                        Component.translatable("season.kingdomsatwar." + season.id())), true);
+                return 1;
+            }));
+        }
+        return node;
     }
 
     /** {@code /kaw blutmond [an|aus]}: ruft für diese (oder die kommende) Nacht den Blutmond herbei oder schickt ihn fort. */

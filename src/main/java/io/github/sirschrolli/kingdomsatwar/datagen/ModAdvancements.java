@@ -855,6 +855,10 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("adventure/blood_moon_hunter", "adventure/blood_moon", vanilla(Items.NETHERITE_SWORD)).challenge().when("hunted", p -> granted())
                 .text("Under a Red Sky", "Unter rotem Himmel", "Defeat 25 monsters during a single blood moon",
                         "Besiege in einer einzigen Blutmondnacht 25 Monster");
+        // die Jahreszeiten (2.4.1)
+        node("adventure/four_seasons", "adventure/root", vanilla(Items.CLOCK)).when("year", p -> granted())
+                .text("A Whole Year", "Ein ganzes Jahr", "Live through spring, summer, autumn and winter",
+                        "Erlebe Frühling, Sommer, Herbst und Winter");
         // Küche und Taverne
         node("adventure/home_cooking", "adventure/root", ModItems.VEGETABLE_STEW).any()
                 .when("stew", p -> p.eat(ModItems.VEGETABLE_STEW.get())).when("meat_pie", p -> p.eat(ModItems.MEAT_PIE.get()))

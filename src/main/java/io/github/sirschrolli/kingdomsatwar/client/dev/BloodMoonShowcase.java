@@ -57,6 +57,11 @@ final class BloodMoonShowcase {
      * höchstens eine Stufe, fester Boden, kein Wasser, kein Laub darüber.
      */
     static BlockPos strip(ServerLevel level, double[] c) {
+        return strip(level, c, pos -> true);
+    }
+
+    /** Wie {@link #strip(ServerLevel, double[])}, nur an Stellen, die {@code where} gefallen (an beiden Enden). */
+    static BlockPos strip(ServerLevel level, double[] c, java.util.function.Predicate<BlockPos> where) {
         int cx = Mth.floor(c[0]);
         int cz = Mth.floor(c[1]);
         for (int r = 4; r < 90; r++) {
@@ -65,7 +70,7 @@ final class BloodMoonShowcase {
                 int x = cx + (int) Math.round(Math.cos(a) * r);
                 int z = cz + (int) Math.round(Math.sin(a) * r);
                 int y = height(level, x, z);
-                if (open(level, x, y, z)) {
+                if (open(level, x, y, z) && where.test(new BlockPos(x, y, z)) && where.test(new BlockPos(x + 11, y, z))) {
                     return new BlockPos(x, y, z);
                 }
             }

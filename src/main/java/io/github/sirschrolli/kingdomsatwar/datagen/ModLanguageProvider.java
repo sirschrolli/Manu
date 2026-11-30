@@ -53,6 +53,7 @@ public class ModLanguageProvider extends LanguageProvider {
         TradeLang.register(this::text);
         BountyLang.register(this::text);
         BloodMoonLang.register(this::text);
+        SeasonLang.register(this::text);
         ModAdvancements.lang(this::text);
         VeterancyLang.register(this::text);
         RulesLang.register(this::text);
