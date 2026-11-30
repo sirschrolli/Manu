@@ -79,6 +79,15 @@ public class RealmTowerPiece extends StructurePiece {
         return this.center;
     }
 
+    public Design design() {
+        return this.design;
+    }
+
+    /** Wie hoch die Plattform über dem Boden des Turms liegt. */
+    public int platform() {
+        return RealmWatchtower.height(this.design, this.seed);
+    }
+
     @Override
     public void postProcess(WorldGenLevel level, StructureManager structureManager, ChunkGenerator generator, RandomSource random,
             BoundingBox chunkBB, ChunkPos chunkPos, BlockPos referencePos) {

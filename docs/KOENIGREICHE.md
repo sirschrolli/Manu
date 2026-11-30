@@ -66,6 +66,62 @@ eingeebnet und bekommt den Boden der Gegend; zu hohes Gelände dicht an der Maue
 oder Hohlweg ins Land. Die Burg entsteht erst nach Bäumen und Pflanzen (Schritt „oberste Schicht“): innen wird freigeräumt, außen
 bleibt der Wald stehen, und Schnee fällt danach auf Mauern und Dächer.
 
+## Land und Grenzen (3.0.1)
+
+**Grenzsteine der Reiche** (`RealmBorders`): Auf den Linien eines Rasters von 64 Blöcken wird alle 16 Blöcke nachgesehen, wem das Land
+gehört; wechselt der Herr, sucht eine Halbierung die Stelle auf den Block genau. Dort steht der Stein – seine Vorderseite zeigt zum
+Reich davor, möglichst quer zur Grenze (dazu wird die Grenze acht Blöcke daneben noch einmal gesucht). Gesetzt wird zur Laufzeit,
+sobald ein Spieler (kein Zuschauer) näher als 96 Blöcke ist und die Chunks geladen sind – nach dem Land, wie es gerade ist (mit den
+stehenden Burgen), also auch in alten Welten. Nur auf gewachsenem Boden (Erde, Sand, Kies, Fels, Schnee, Terrakotta), auf einem freien
+oder bewachsenen Platz, ohne Wasser und ohne Gebautes ringsum; nie in einer Siedlung oder im abgesteckten Land eines Spielers.
+Erledigte Abschnitte merkt sich die Welt (`border_marks`), Abschnitte ohne Grenze kosten nichts.
+
+**Grenzfrevel:** Wer einen Grenzstein der Reiche bricht (nicht im Kreativmodus), liegt mit beiden Reichen im Krieg (außer mit einem,
+das er erobert hat); wer ihn anschlägt, liest vorher eine Warnung. Die Steine der Reiche geben nichts her.
+
+**Wachtürme** (`RealmTowers`, Bauwerk `realm_tower`): Wo eine Grenze das Raster von 256 Blöcken kreuzt (nach dem Land, wie es bei der
+Weltentstehung aussieht), steht bei etwa jeder zweiten Kreuzung ein Turm – auf der Seite eines der beiden Reiche, 10 bis 15 Blöcke
+ins Land (±4 seitlich), nicht näher als 200 Blöcke an einem Sitz, nicht bei Dörfern, Nestern, Siegelkreis und Stammburgen, nie im
+Wasser oder am Steilhang. Gebaut in der Bauweise des Reichs (nach dem Klima an seinem Sitz), Schritt „oberste Schicht“ (Schnee fällt
+danach). Zwei Entwürfe:
+
+| Entwurf | Gestalt | Plattform |
+|---|---|---|
+| eckig | Schaft 5 × 5 auf rauem Sockel, Eckquader, schmale Fenster | 7 × 7 auf Kragsteinen, Brüstung, vier Eckpfosten, Zeltdach, Glocke, zwei Laternen |
+| rund | runder Turm (Halbmesser 3,2) mit rauem Sockel | Zinnenkranz, vier Pfosten, offener Umgang, Kegeldach, Glocke, Laterne |
+
+Höhe der Plattform 10–12 (eckig) bzw. 11–13 (rund); innen Leiter, Luke, Zwischenboden und die Truhe der Wachstube
+(`chests/realm/watchtower`: ein paar Pfeile, Brot, Fackeln, Schnur, Feuerstein, selten ein Fernrohr, ein paar Münzen); außen das Banner
+des Reichs zur Grenze und über der Tür, die Fahne auf der Spitze.
+
+**Die Turmwache:** ein Bogenschütze des Reichs auf der Plattform. Er sieht bis 48 Blöcke weit, greift aber nur an, wer mit seinem
+Reich im Krieg liegt (Spieler, ihre Soldaten und Drachen; ist das Reich erobert, niemanden). Beim ersten Feind läutet er die Glocke,
+und – höchstens alle fünf Minuten – zieht eine **Streife** aus: Bergfried 2, Burg 3, Festung und große Reiche 4 Krieger, ein großes Heer
+einen mehr; vorn ein Fußknecht (mit Reiterei ein Ritter), dann Bogenschütze, Fußknecht, Armbrustschütze (gute Schützen: Bogenschütze).
+Die Streife jagt den Entdeckten zwei Minuten lang, kehrt dann heim und verschwindet am Turm (spätestens nach weiteren zwei Minuten).
+Eine gefallene Turmwache wird nicht ersetzt; in alten Welten prüft sie beim Laden, welchem Reich ihr Turm jetzt gehört.
+
+**Das eigene Land** (`TownLand`): die Grenzsteine einer Siedlung (`town_lands`); ab drei Steinen die konvexe Hülle (dazu immer der
+Umkreis der Siedlung). Höchstens 16 Steine, höchstens so weit vom Stadtbanner:
+
+| Stufe | Lager | Weiler | Dorf | Marktflecken | Stadt |
+|---|---|---|---|---|---|
+| Reichweite der Steine | 80 | 112 | 144 | 176 | 208 |
+
+Wer darf: wer die Siedlung regiert (Herr oder Mitregent), in ihrer Welt. Wessen Land es ist: erobert (vom Spieler oder einem
+Verbündeten) – frei; von anderen erobert oder abgesteckt – nein; dicht an einer Burg (ihr Bauplatz plus 32 Blöcke) – nein; ein
+fremdes Reich – **Landnahme**: der erste Stein wird mit einer Warnung zurückgegeben, wer ihn binnen einer Minute noch einmal setzt,
+nimmt das Land, und das Reich liegt mit ihm und dem Herrn der Siedlung im Krieg; liegt man schon im Krieg, gilt es ohne Warnung.
+
+Die Steine zeigen vorn ins Land das Wappen der Spieler (blau, goldenes Kreuz, goldener Rand), hinten den Nachbarn; abbauen können sie
+nur die Herren der Siedlung; fällt einer (auch gesprengt), schrumpft das Land. Wer einen Grenzstein hält, sieht die Grenze (golden),
+die Steine (kleine Säulen) und die Reichweite (blass) bis 64 Blöcke weit.
+
+Im eigenen Land: Meldung beim Betreten (über der Leiste), Dörfer mit dem Wappen der Spieler und 10 % Rabatt für die Herren, keine
+Grenzsteine der Reiche. **Wachen** (`LandWatch`): Ein Soldat, der Wache hält oder Streife geht und im Land einen Krieger eines Reichs,
+einen Banditen oder einen Plünderer angreift, meldet es den Herren der Siedlung (wer, wie viele, wo vom Stadtbanner aus) und läutet
+eine Glocke in bis zu sechs Blöcken – höchstens einmal je Minute und Siedlung.
+
 ## Die Schritte
 
 1. **Umbau ohne neue Inhalte:** Das Reich ist kein festes Aufzählungsglied mehr, sondern ein Wert mit Kennung; der Zustand

@@ -178,6 +178,8 @@ final class Showcase {
                 case "reiche" -> RealmsShowcase.realms(steps);
                 case "reiche_grenze" -> RealmsShowcase.extras(steps);
                 case "reichswelt" -> RealmsShowcase.world(steps);
+                case "grenzen" -> BordersShowcase.borders(steps);
+                case "grenzland" -> BordersShowcase.landOnly(steps);
                 case "castleworld" -> CastleShowcase.castleWorld(steps);
                 case "conquest" -> CastleShowcase.conquest(steps);
                 case "crystals" -> HeroShowcase.crystals(steps);

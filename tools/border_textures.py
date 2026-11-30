@@ -5,7 +5,9 @@ Texturen des Grenzsteins (3.0.1), selbst gezeichnet:
 - border_stone.png (Seiten): verwitterter, warm-grauer Kalkstein mit feinen Meißelspuren, an den Kanten etwas dunkler (wie
   gefast), unten vom Boden angeschmutzt und bemoost, an den Rändern ein paar gelbgrüne und graue Flechten – die Mitte bleibt
   frei, dort malt das Spiel das Wappen hin;
-- border_stone_top.png (oben): derselbe Stein, quer darüber die Weisung – eine gemeißelte Rille, die zeigt, wie die Grenze läuft.
+- border_stone_top.png (oben): derselbe Stein, quer darüber die Weisung – eine gemeißelte Rille, die zeigt, wie die Grenze läuft;
+- border_stone_front.png (nur für den Gegenstand): die Seite mit dem gemalten Wappen der Spieler – ein blauer Schild mit goldenem
+  Kreuz in dunklem Rand, wie ihn die eigenen Steine zeigen (im Inventar und in der Hand malt das Spiel keine Wappen).
 
 Aufruf (aus dem Projektordner):  python3 tools/border_textures.py [--preview DATEI]
 """
@@ -103,8 +105,39 @@ def border_stone_top() -> Image.Image:
     return img
 
 
+# das Wappen der Spieler (wie es das Spiel auf die eigenen Steine malt): Rand, Feld blau, Kreuz golden
+RIM = (0x2E, 0x2A, 0x26)
+BLUE = [(0x2C, 0x33, 0x86), (0x3C, 0x44, 0xAA), (0x51, 0x5A, 0xC2)]
+GOLD = [(0xC2, 0x93, 0x2B), (0xF2, 0xC9, 0x4C), (0xFF, 0xE2, 0x7A)]
+SHIELD = [
+    "RRRRRRRR",
+    "RbBYYBBR",
+    "RBBYyBBR",
+    "RYYYYYyR",
+    "RBBYyBdR",
+    "RBBYyBdR",
+    ".RBYyBR.",
+    "..RYyR..",
+    "...RR...",
+]
+
+
+def border_stone_front() -> Image.Image:
+    """Die Seite des Steins (wie border_stone.png) mit dem gemalten Schild: u 4–11, v 6–14 – dort, wo im Spiel das Wappen sitzt."""
+    img = border_stone_side()
+    colours = {"R": RIM, "B": BLUE[1], "b": BLUE[2], "d": BLUE[0], "Y": GOLD[1], "y": GOLD[0]}
+    for row, line in enumerate(SHIELD):
+        for col, key in enumerate(line):
+            if key in colours:
+                img.putpixel((4 + col, 6 + row), colours[key] + (255,))
+    # ein Hauch Licht oben links auf dem Kreuz
+    img.putpixel((7, 7), GOLD[2] + (255,))
+    return img
+
+
 def main() -> None:
-    out = {"border_stone.png": border_stone_side(), "border_stone_top.png": border_stone_top()}
+    out = {"border_stone.png": border_stone_side(), "border_stone_top.png": border_stone_top(),
+           "border_stone_front.png": border_stone_front()}
     for name, img in out.items():
         img.save(TEX / name)
         print("geschrieben:", TEX / name)

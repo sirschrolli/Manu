@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "kingdomsatwar:block/border_stone"
+    "model": "kingdomsatwar:item/border_stone"
   }
 }

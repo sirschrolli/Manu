@@ -27,6 +27,8 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoublePlantBlock;
+import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -144,13 +146,21 @@ public final class RealmBorders {
 
     private enum Outcome { PLACED, SKIPPED, NOT_LOADED }
 
+    /** Die erledigten Abschnitte als Menge – zu der gespeicherten Liste, aus der sie stammt (nicht gespeichert). */
+    private static @Nullable List<Long> doneList;
+    private static Set<Long> doneSet = new HashSet<>();
+
     /** Alle zwei Sekunden (aus {@link RealmWar}): die Grenzsteine rings um jeden Spieler setzen. */
     static void tick(ServerLevel level) {
         if (level.players().isEmpty()) {
             return;
         }
         List<Long> saved = level.getData(ModAttachments.BORDER_MARKS);
-        Set<Long> done = new HashSet<>(saved);
+        if (saved != doneList) {
+            doneSet = new HashSet<>(saved);
+            doneList = saved;
+        }
+        Set<Long> done = doneSet;
         int before = done.size();
         Owners owners = (x, z) -> RealmMap.owner(level, x, z);
         for (ServerPlayer player : level.players()) {
@@ -185,8 +195,15 @@ public final class RealmBorders {
             }
         }
         if (done.size() != before) {
-            level.setData(ModAttachments.BORDER_MARKS, List.copyOf(done));
+            List<Long> updated = List.copyOf(done);
+            level.setData(ModAttachments.BORDER_MARKS, updated);
+            doneList = updated;
         }
+    }
+
+    /** Setzt den Stein einer Marke, wenn der Platz es zulässt (auch für Tests). Gibt zurück, ob er steht. */
+    public static boolean placeMark(ServerLevel level, Mark mark) {
+        return place(level, mark) == Outcome.PLACED;
     }
 
     /** Den Stein einer Marke setzen – auf natürlichem Boden an der Kreuzung oder gleich daneben. */
@@ -226,7 +243,7 @@ public final class RealmBorders {
      * Ein Platz auf natürlichem Boden: darunter Erde, Sand, Kies, Stein oder Schnee (kein Weg, keine Planke), der Platz frei oder
      * mit Gras bewachsen, kein Wasser, und ringsum nichts Gebautes.
      */
-    static @Nullable BlockPos spot(ServerLevel level, int x, int z) {
+    public static @Nullable BlockPos spot(ServerLevel level, int x, int z) {
         int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
         BlockPos pos = new BlockPos(x, top, z);
         BlockState ground = level.getBlockState(pos.below());
@@ -234,14 +251,14 @@ public final class RealmBorders {
             return null;
         }
         BlockState here = level.getBlockState(pos);
-        if (!(here.isAir() || here.canBeReplaced() && here.getFluidState().isEmpty() && !here.is(BlockTags.CROPS))) {
+        if (!(here.isAir() || wild(here) && !here.is(BlockTags.CROPS) && !(here.getBlock() instanceof DoublePlantBlock))) {
             return null;
         }
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 for (int dy = -1; dy <= 1; dy++) {
                     BlockState near = level.getBlockState(pos.offset(dx, dy, dz));
-                    if (!near.isAir() && !near.canBeReplaced() && !natural(near) && !near.is(BlockTags.LEAVES) && !near.is(BlockTags.LOGS)) {
+                    if (!near.isAir() && !wild(near) && !natural(near) && !near.is(BlockTags.LEAVES) && !near.is(BlockTags.LOGS)) {
                         return null;
                     }
                     if (!near.getFluidState().isEmpty()) {
@@ -253,9 +270,16 @@ public final class RealmBorders {
         return pos;
     }
 
+    /** Was wild wächst: Gras, Farn, Blumen, Büsche, Setzlinge, Pilze, Schnee (ein Feld aber nicht: Feldfrüchte sind Gebautes). */
+    private static boolean wild(BlockState state) {
+        return state.getFluidState().isEmpty() && !state.is(BlockTags.CROPS)
+                && (state.canBeReplaced() || state.getBlock() instanceof VegetationBlock || state.is(BlockTags.FLOWERS)
+                        || state.is(BlockTags.SAPLINGS) || state.is(Blocks.SNOW));
+    }
+
     /** Gewachsener Boden: Erde und Gras, Sand, Kies, Ton, Schnee, Fels und Terrakotta der Tafelberge. */
     private static boolean natural(BlockState state) {
-        return state.is(BlockTags.DIRT) || state.is(BlockTags.SAND) || state.is(BlockTags.BASE_STONE_OVERWORLD)
+        return state.is(BlockTags.SUBSTRATE_OVERWORLD) || state.is(BlockTags.SAND) || state.is(BlockTags.BASE_STONE_OVERWORLD)
                 || state.is(BlockTags.TERRACOTTA) || state.is(Blocks.GRAVEL) || state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.CLAY)
                 || state.is(Blocks.POWDER_SNOW) || state.is(Blocks.PACKED_ICE) || state.is(Blocks.CALCITE);
     }

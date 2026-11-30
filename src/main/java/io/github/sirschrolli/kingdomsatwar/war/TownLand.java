@@ -407,9 +407,10 @@ public final class TownLand {
         player.sendSystemMessage(message, true);
     }
 
-    private static final DustParticleOptions EDGE = new DustParticleOptions(0xF2C94C, 1.3f);
-    private static final DustParticleOptions LIMIT = new DustParticleOptions(0xB8B8C8, 0.9f);
-    private static final double SHOW = 40.0;
+    private static final DustParticleOptions EDGE = new DustParticleOptions(0xF2C94C, 1.8f);
+    private static final DustParticleOptions LIMIT = new DustParticleOptions(0xB8B8C8, 1.2f);
+    /** So weit (waagrecht vom Spieler) sieht man die Grenze; die Punkte werden auch von fern gezeichnet. */
+    private static final double SHOW = 64.0;
 
     /** Zweimal je Sekunde: Wer einen Grenzstein in der Hand hält, sieht die Grenzen seines Landes und wie weit er gehen darf. */
     static void show(ServerLevel level) {
@@ -441,9 +442,9 @@ public final class TownLand {
             }
             // die Steine: eine kleine Säule über jedem
             for (BlockPos stone : stones(level.getServer(), town.id())) {
-                if (Math.abs(stone.getX() - px) < 64 && Math.abs(stone.getZ() - pz) < 64) {
+                if (Math.abs(stone.getX() - px) < SHOW && Math.abs(stone.getZ() - pz) < SHOW) {
                     for (int k = 1; k <= 3; k++) {
-                        level.sendParticles(player, EDGE, false, false, stone.getX() + 0.5, stone.getY() + 0.6 + k * 0.5, stone.getZ() + 0.5, 1,
+                        level.sendParticles(player, EDGE, true, false, stone.getX() + 0.5, stone.getY() + 0.6 + k * 0.5, stone.getZ() + 0.5, 1,
                                 0.0, 0.0, 0.0, 0.0);
                     }
                 }
@@ -467,6 +468,6 @@ public final class TownLand {
             return;
         }
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z));
-        level.sendParticles(player, dust, false, false, x, y + 0.25, z, 1, 0.0, 0.0, 0.0, 0.0);
+        level.sendParticles(player, dust, true, false, x, y + 0.25, z, 1, 0.0, 0.0, 0.0, 0.0);
     }
 }

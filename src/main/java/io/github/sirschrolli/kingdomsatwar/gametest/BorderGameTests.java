@@ -67,6 +67,8 @@ final class BorderGameTests {
             ModGameTests.TEST_FUNCTIONS.register("borders_crossings", () -> BorderGameTests::crossings);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TOWER_SITES =
             ModGameTests.TEST_FUNCTIONS.register("borders_tower_sites", () -> BorderGameTests::towerSites);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPOT =
+            ModGameTests.TEST_FUNCTIONS.register("borders_spot", () -> BorderGameTests::spot);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HULL =
             ModGameTests.TEST_FUNCTIONS.register("borders_hull", () -> BorderGameTests::hull);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STONE =
@@ -83,7 +85,7 @@ final class BorderGameTests {
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(CROSSINGS, TOWER_SITES, HULL, STONE, LAND, TOWER, WATCH)) {
+        for (var test : List.of(CROSSINGS, TOWER_SITES, SPOT, HULL, STONE, LAND, TOWER, WATCH)) {
             boolean big = test == TOWER || test == LAND;
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, big ? 1200 : 300, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
@@ -188,6 +190,62 @@ final class BorderGameTests {
             }
         }
         helper.assertValueEqual(blocked, 0, "Türme trotz Sperre");
+        helper.succeed();
+    }
+
+    /**
+     * Wo ein Grenzstein der Reiche hin darf: auf Wiese zwischen Blumen und Gras (die Blume weicht), nicht auf einen Acker, nicht
+     * zwischen Gebautes, nicht ins Wasser.
+     */
+    private static void spot(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Realm a = RealmsGameTests.pick(Realm.Seat.KEEP, r -> true);
+        Realm b = RealmsGameTests.pick(Realm.Seat.CASTLE, r -> true);
+        BlockPos base = helper.absolutePos(new BlockPos(-5200, 0, -5200));
+        load(level, base, 40);
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, base.getX(), base.getZ());
+        // vier Felder nebeneinander: Wiese mit Blumen, ein Acker, zwischen Zaunpfählen, ein Teich
+        BlockState[] flowers = {Blocks.POPPY.defaultBlockState(), Blocks.DANDELION.defaultBlockState(), Blocks.SHORT_GRASS.defaultBlockState()};
+        List<String> problems = new ArrayList<>();
+        for (int field = 0; field < 4; field++) {
+            BlockPos center = new BlockPos(base.getX() + field * 16, y, base.getZ());
+            for (int dx = -3; dx <= 3; dx++) {
+                for (int dz = -3; dz <= 3; dz++) {
+                    BlockPos ground = center.offset(dx, -1, dz);
+                    level.setBlock(ground, field == 3 && Math.abs(dx) <= 1 && Math.abs(dz) <= 1 ? Blocks.WATER.defaultBlockState()
+                            : Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
+                    level.setBlock(ground.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                    level.setBlock(ground.above(2), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                }
+            }
+            for (int dx = -3; dx <= 3; dx++) {
+                for (int dz = -3; dz <= 3; dz++) {
+                    BlockPos plant = center.offset(dx, 0, dz);
+                    if (field == 0 && (dx + dz) % 2 == 0) {
+                        level.setBlock(plant, flowers[Math.floorMod(dx * 3 + dz, flowers.length)], Block.UPDATE_ALL);
+                    }
+                    if (field == 1) {
+                        level.setBlock(plant.below(), Blocks.FARMLAND.defaultBlockState(), Block.UPDATE_ALL);
+                        level.setBlock(plant, Blocks.WHEAT.defaultBlockState(), Block.UPDATE_ALL);
+                    }
+                    if (field == 2 && dx % 2 == 0 && dz % 2 == 0) {
+                        level.setBlock(plant, Blocks.OAK_FENCE.defaultBlockState(), Block.UPDATE_ALL);
+                    }
+                }
+            }
+            // die Marke in der Mitte (im Feld der Zaunpfähle stößt jeder Platz ringsum an einen)
+            RealmBorders.Mark mark = new RealmBorders.Mark(center.getX(), center.getZ(), Direction.NORTH, a, b);
+            boolean placed = RealmBorders.placeMark(level, mark);
+            boolean expected = field == 0;
+            if (placed != expected) {
+                int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, center.getX(), center.getZ());
+                problems.add("Feld " + field + (placed ? ": Stein gesetzt" : ": kein Stein") + " (Höhe " + top + " statt " + y + ", unten "
+                        + level.getBlockState(center.below()) + ", Platz " + level.getBlockState(center) + ", Stelle "
+                        + RealmBorders.spot(level, center.getX(), center.getZ()) + ", geladen " + level.hasChunk(center.getX() >> 4, center.getZ() >> 4)
+                        + ", Siedlung " + TownLand.at(level, center) + ")");
+            }
+        }
+        helper.assertTrue(problems.isEmpty(), problems.toString());
         helper.succeed();
     }
 
@@ -434,7 +492,8 @@ final class BorderGameTests {
         player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         player.getAbilities().invulnerable = false;
         player.getAbilities().instabuild = false;
-        BlockPos near = alarmedPiece.center().offset(0, 0, 24);
+        // nah genug, dass jeder Krieger der Streife ihn sieht (sie jagen bis 28 Blöcke weit)
+        BlockPos near = alarmedPiece.center().offset(0, 0, 16);
         player.snapTo(near.getX() + 0.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, near.getX(), near.getZ()), near.getZ() + 0.5);
         Realm realm = alarmed.realm();
         RealmState realms = RealmState.of(level);

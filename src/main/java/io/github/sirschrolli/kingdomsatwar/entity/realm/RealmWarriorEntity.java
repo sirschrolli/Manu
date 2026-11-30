@@ -292,8 +292,49 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
 
     /** Macht den Krieger zur Turmwache des Turms mit der Glocke bei {@code bell}. */
     public void setWatch(BlockPos bell) {
+        boolean first = this.watch == null;
         this.watch = bell.immutable();
         this.setBase(Attributes.FOLLOW_RANGE, WATCH_RANGE);
+        if (first) {
+            // die Turmwache schaut über die Brüstung: sie sieht, was vom Rand der Plattform aus zu sehen ist
+            this.targetSelector.addGoal(2, new WatchTargetGoal<>(this, Player.class,
+                    (target, level) -> this.watchEnemy(target) && this.watchSees(target)));
+            this.targetSelector.addGoal(3, new WatchTargetGoal<>(this, SoldierEntity.class,
+                    (target, level) -> this.watchEnemy(target) && this.watchSees(target)));
+        }
+    }
+
+    /**
+     * Wen die Turmwache entdeckt: wie {@link NearestAttackableTargetGoal}, nur ohne den Blick aus ihren eigenen Augen – der bliebe an
+     * der Brüstung hängen (das Spiel prüft ihn auch dann, wenn das Ziel nicht zu sehen sein muss); ob sie den Feind sieht, entscheidet
+     * {@link #watchSees}.
+     */
+    private static final class WatchTargetGoal<T extends LivingEntity> extends NearestAttackableTargetGoal<T> {
+        WatchTargetGoal(RealmWarriorEntity watchman, Class<T> type, net.minecraft.world.entity.ai.targeting.TargetingConditions.Selector selector) {
+            super(watchman, type, 10, false, false, selector);
+            this.targetConditions.ignoreLineOfSight();
+        }
+    }
+
+    /**
+     * Sieht die Turmwache den Feind? Sie lehnt sich über die Brüstung: Gerechnet wird in Augenhöhe vom Rand der Plattform in seiner
+     * Richtung (gut vier Blöcke von der Mitte des Turms) – Pfosten, Brüstung und Dach des eigenen Turms verdecken nichts.
+     */
+    private boolean watchSees(LivingEntity target) {
+        BlockPos tower = this.castle;
+        if (tower == null) {
+            return this.getSensing().hasLineOfSight(target);
+        }
+        double dx = target.getX() - (tower.getX() + 0.5);
+        double dz = target.getZ() - (tower.getZ() + 0.5);
+        double length = Math.sqrt(dx * dx + dz * dz);
+        if (length < 5.0) {
+            return this.getSensing().hasLineOfSight(target);
+        }
+        Vec3 from = new Vec3(tower.getX() + 0.5 + dx / length * 4.6, this.getEyeY(), tower.getZ() + 0.5 + dz / length * 4.6);
+        Vec3 to = target.getEyePosition();
+        return this.level().clip(new net.minecraft.world.level.ClipContext(from, to, net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                net.minecraft.world.level.ClipContext.Fluid.NONE, this)).getType() == net.minecraft.world.phys.HitResult.Type.MISS;
     }
 
     public @Nullable BlockPos watch() {

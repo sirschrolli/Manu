@@ -42,7 +42,7 @@ final class RealmWatchtower extends CastleKit {
     /** Wo die Glocke hängt (eigene Koordinaten). */
     static BlockPos bell(RealmTowerPiece.Design design, long seed) {
         int h = height(design, seed);
-        return design == RealmTowerPiece.Design.SQUARE ? new BlockPos(0, h + 3, 0) : new BlockPos(0, h + 2, 0);
+        return new BlockPos(0, h + 3, 0);
     }
 
     /** Wo die Turmwache steht (eigene Koordinaten): oben auf der Plattform, mit Blick über die Grenze. */
@@ -193,22 +193,36 @@ final class RealmWatchtower extends CastleKit {
                 this.window(0, y, 3);
             }
         }
-        // vier Pfosten tragen das Kegeldach; darunter hängt die Glocke an einer Balkendecke
-        for (int[] p : new int[][] {{1, 1}, {1, -1}, {-1, 1}, {-1, -1}}) {
-            this.b.set(p[0], h + 1, p[1], this.s.log());
-            this.b.set(p[0], h + 2, p[1], this.s.log());
+        // oben ein offener Umgang: nur ein Kranz niedriger Zinnen (jeder zweite Stein), darüber frei bis zum Dach – die Turmwache
+        // sieht hinaus, und man sieht sie; vier Pfosten auf dem Mauerkranz tragen das Kegeldach
+        for (int x = -3; x <= 3; x++) {
+            for (int z = -3; z <= 3; z++) {
+                double d = Math.sqrt(x * x + z * z);
+                if (d <= r && d > r - 1.5) {
+                    this.b.set(x, h + 2, z, Blocks.AIR);
+                    if (Math.floorMod(x + z, 2) != 0) {
+                        this.b.set(x, h + 1, z, Blocks.AIR);
+                    }
+                }
+            }
+        }
+        for (int[] p : new int[][] {{2, 2}, {2, -2}, {-2, 2}, {-2, -2}}) {
+            for (int y = h + 1; y <= h + 3; y++) {
+                this.b.set(p[0], y, p[1], this.s.log());
+            }
         }
         double roof = 3.9;
         for (int x = -3; x <= 3; x++) {
             for (int z = -3; z <= 3; z++) {
                 if (Math.sqrt(x * x + z * z) <= roof - 1.25) {
-                    this.b.set(x, h + 3, z, this.s.planks());
+                    this.b.set(x, h + 4, z, this.s.planks());
                 }
             }
         }
-        int peak = this.cone(0, 0, h + 3, roof);
-        this.b.set(0, h + 2, 0, Blocks.BELL.defaultBlockState().setValue(BellBlock.ATTACHMENT, BellAttachType.CEILING)
+        int peak = this.cone(0, 0, h + 4, roof);
+        this.b.set(0, h + 3, 0, Blocks.BELL.defaultBlockState().setValue(BellBlock.ATTACHMENT, BellAttachType.CEILING)
                 .setValue(BellBlock.FACING, Direction.SOUTH));
+        this.b.hangingLantern(-1, h + 3, 1, Blocks.LANTERN);
         this.wallBanner(0, h - 3, -4, Direction.NORTH);
         this.wallBanner(0, 5, 4, Direction.SOUTH);
         this.flag(0, peak + 1, 0, 0);

@@ -194,6 +194,9 @@ public final class KawPlaces {
             approach(Approach.CENTER, 0)));
     public static final Site REALM_CASTLE = register(new Site("stammburg", Level.OVERWORLD, ModStructures.REALM_CASTLE_STRUCTURE,
             KawPlaces::nearestCastle, approach(Approach.FRONT, 48)));
+    /** Seit 3.0.1: der nächste Wachturm an einer Grenze der Reiche. */
+    public static final Site REALM_TOWER = register(new Site("wachturm", Level.OVERWORLD, ModStructures.REALM_TOWER_STRUCTURE,
+            KawPlaces::nearestTower, approach(Approach.FRONT, 20)));
     public static final Site SEAL_CIRCLE = register(new Site("siegelkreis", Level.OVERWORLD, ModStructures.SEAL_CIRCLE_STRUCTURE,
             (level, from) -> sealCircle(level), approach(Approach.FRONT, 9)));
 
@@ -580,6 +583,51 @@ public final class KawPlaces {
         }
         BoundingBox box = start.getBoundingBox();
         return new Spot(new BlockPos((box.minX() + box.maxX()) / 2, box.minY(), (box.minZ() + box.maxZ()) / 2), false, box);
+    }
+
+    /**
+     * Der nächste Wachturm (seit 3.0.1): Wachtürme stehen, wo eine Grenze das Raster von 256 Blöcken kreuzt (nach dem Land, wie es bei
+     * der Weltentstehung aussieht) – die Kreuzungen werden von nah nach fern durchgesehen, die ersten Fundstellen auch auf das Bauwerk
+     * selbst (am Steilhang oder im Wasser steht keins).
+     */
+    private static @Nullable Spot nearestTower(ServerLevel level, BlockPos from) {
+        var state = level.getChunkSource().getGeneratorState();
+        Holder<Structure> holder = holder(level, ModStructures.REALM_TOWER_STRUCTURE);
+        int cx = from.getX() >> 4;
+        int cz = from.getZ() >> 4;
+        int range = 160;
+        List<int[]> candidates = new ArrayList<>();
+        for (int line = Math.floorDiv(cx - range, 16); line <= Math.floorDiv(cx + range, 16); line++) {
+            for (int c = cz - range; c <= cz + range; c++) {
+                candidates.add(new int[] {line * 16, c});
+            }
+        }
+        for (int line = Math.floorDiv(cz - range, 16); line <= Math.floorDiv(cz + range, 16); line++) {
+            for (int c = cx - range; c <= cx + range; c++) {
+                candidates.add(new int[] {c, line * 16});
+            }
+        }
+        candidates.sort(java.util.Comparator.comparingDouble(p -> (double) (p[0] - cx) * (p[0] - cx) + (double) (p[1] - cz) * (p[1] - cz)));
+        int checked = 0;
+        for (int[] chunk : candidates) {
+            io.github.sirschrolli.kingdomsatwar.war.RealmTowers.Site site = io.github.sirschrolli.kingdomsatwar.war.RealmTowers.at(state, chunk[0],
+                    chunk[1]);
+            if (site == null) {
+                continue;
+            }
+            if (holder == null) {
+                return new Spot(new BlockPos(site.x(), level.getSeaLevel(), site.z()), false, null);
+            }
+            StructureStart start = start(level, holder.value(), new ChunkPos(chunk[0], chunk[1]));
+            if (start != null) {
+                BoundingBox box = start.getBoundingBox();
+                return new Spot(new BlockPos((box.minX() + box.maxX()) / 2, box.minY(), (box.minZ() + box.maxZ()) / 2), false, box);
+            }
+            if (++checked > 24) {
+                break;
+            }
+        }
+        return null;
     }
 
     /** Der Siegelkreis: genau, wenn er schon gefunden wurde, sonst ungefähr (Höhe unbekannt). */

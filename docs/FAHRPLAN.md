@@ -30,7 +30,7 @@ In Schritten:
 | Schritt | Inhalt |
 |---|---|
 | 3.0.0 ✅ | **Viele Reiche:** Die vier großen Reiche bleiben (mit ihren Stammburgen und allem, was in alten Welten schon geschehen ist); dazu kommen überall in der Welt kleinere Reiche mit erzeugtem Namen, Herrscher und Wappen, eigener Bauweise, je einer Stärke und einer Schwäche und einer Burg in ihrer Größe (Bergfried, Burg, Festung). Jedes Dorf gehört zu dem Reich, in dessen Land es liegt. |
-| 3.0.1 | **Land und Grenzen:** das Land jedes Reichs mit Grenzsteinen und Wachtürmen; man erfährt, wessen Land man betritt; das eigene Land abstecken. |
+| 3.0.1 ✅ | **Land und Grenzen:** Grenzsteine an allen Grenzen der Reiche (mit dem Wappen beider Seiten; Grenzfrevel heißt Krieg), Wachtürme mit Turmwache, Glocke und Streife; das eigene Land mit Grenzsteinen abstecken (Landnahme heißt Krieg), Dörfer darin, Wachen melden Eindringlinge. |
 | 3.0.2 | **Verhandeln:** an jedem Hof ein Gesandter – Handel, Frieden, Bündnis, Tribut, Gefangenenaustausch. |
 | 3.0.3 | **Mehrspieler:** Reiche von Spielern, verbündet oder verfeindet, Vasallen anderer Spieler. |
 | 3.0.4 | **Herrschen:** Steuern und Aufstände, Lehnswesen, königliche Erlasse, Spione. |

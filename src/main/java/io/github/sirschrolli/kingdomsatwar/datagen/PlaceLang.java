@@ -96,6 +96,7 @@ final class PlaceLang {
         map.put("pfahldorf", new String[] {"Stilt Village", "Pfahldorf"});
         map.put("vampirdorf", new String[] {"Vampire Village", "Vampirdorf"});
         map.put("stammburg", new String[] {"Realm Castle", "Stammburg"});
+        map.put("wachturm", new String[] {"Watchtower", "Wachturm"});
         map.put("siegelkreis", new String[] {"Seal Circle", "Siegelkreis"});
         // Nether
         map.put("aschenesse", new String[] {"Ash Forge", "Aschenesse"});
