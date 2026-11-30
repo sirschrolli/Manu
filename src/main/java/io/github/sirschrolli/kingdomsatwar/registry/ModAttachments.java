@@ -279,5 +279,10 @@ public final class ModAttachments {
                     .serialize(io.github.sirschrolli.kingdomsatwar.brewing.Drinks.Tipsy.CODEC.fieldOf("tipsy"), tipsy -> tipsy.level() > 0.0f)
                     .build());
 
+    /** Die Orte der Rätselkarten, die noch entstehen müssen (seit 2.6.0, an der Oberwelt). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.riddle.RiddleSites>> RIDDLE_SITES = ATTACHMENTS.register(
+            "riddle_sites", () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.riddle.RiddleSites::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.riddle.RiddleSites.CODEC.fieldOf("sites")).build());
+
     private ModAttachments() {}
 }

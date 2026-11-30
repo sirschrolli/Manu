@@ -317,6 +317,7 @@ public final class ModGameTests {
         ArmoryGameTests.init();    // die Waffenkammer: Waffen, Spitzhacken, Schilde
         BiomeBeastGameTests.init();    // die Tiere der eigenen Biome: Schneeleopard, Urelch, Sturmmöwe, Greif
         WildCompanionGameTests.init(); // die neuen Begleiter (2.5.4): Rabe, Eule und Fuchs
+        RiddleGameTests.init();       // die Rätsel-Schatzsuche (2.6.0)
         AuditGameTests.init();     // Bauprüfung aller Gebäude (Betten, Türen, Halt)
         DragonAttackGameTests.init(); // die großen eigenen Angriffe der Drachen-Bosse
     }
@@ -413,6 +414,7 @@ public final class ModGameTests {
         KnightGameTests.register(event, environment);
         BiomeBeastGameTests.register(event, environment);
         WildCompanionGameTests.register(event, environment);
+        RiddleGameTests.register(event, environment);
         AuditGameTests.register(event, environment);
         DragonAttackGameTests.register(event, environment);
         // eigene Gruppe: die Siedlungstests räumen zwischendurch alle Siedlungen weg

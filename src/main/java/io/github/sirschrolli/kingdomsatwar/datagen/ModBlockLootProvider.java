@@ -351,6 +351,7 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
         add(io.github.sirschrolli.kingdomsatwar.registry.Trade.MARKET_STALL.get(), this::createDoorTable);
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Trade.MAP_TABLE.get());
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Bounty.WANTED_BOARD.get());
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Riddles.RIDDLE_STONE.get());
         // der Meteorit (2.4.2): ein Brocken Meteoreisen (mit Behutsamkeit der Block), das Glück hilft nicht
         add(io.github.sirschrolli.kingdomsatwar.registry.Sky.METEORITE.get(), block -> createSilkTouchDispatchTable(block,
                 (net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer.Builder<?>) applyExplosionDecay(block,

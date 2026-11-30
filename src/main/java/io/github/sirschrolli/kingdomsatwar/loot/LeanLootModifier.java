@@ -29,7 +29,8 @@ import net.neoforged.neoforge.common.loot.LootModifier;
  * weg, Wertvolles (Diamanten, Smaragde, Gold, Netherit, Edelsteine, verzauberte und seltene Dinge, Ausrüstung) noch öfter
  * ({@code drop_valuable}); die übrigen Stapel schrumpfen auf {@code keep} ihrer Größe. Ganz leer bleibt keine Truhe, und
  * was man für den Fortgang braucht, wird nie genommen: das Herz des Meeres, die Netherit- und die Abyssit-Vorlage, der
- * Drachenkompass, die Zaubertafeln, die Prüfungsschlüssel und die Herz- und Manakristalle.
+ * Drachenkompass, die Zaubertafeln, die Prüfungsschlüssel, die Herz- und Manakristalle und (seit 2.6.0) die Rätselkarten –
+ * die sind kein Schatz, sondern erst der Weg zu einem.
  *
  * <p>Glück hilft (seit 2.0, siehe {@link LuckLoot}): Wer Glück hat, findet die Truhe voller – mitunter greift er ein zweites
  * Mal hinein, die Kargheit trifft ihn milder, und manchmal liegt ein Glücksfund obendrauf.
@@ -115,11 +116,12 @@ public class LeanLootModifier extends LootModifier {
     }
 
     /** Was man für den Fortgang braucht und anders kaum bekommt. */
-    static boolean needed(ItemStack stack) {
+    public static boolean needed(ItemStack stack) {
         if (stack.is(Items.HEART_OF_THE_SEA) || stack.is(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE) || stack.is(Items.TRIAL_KEY)
                 || stack.is(Items.OMINOUS_TRIAL_KEY) || stack.is(ModItems.DRAGON_COMPASS.get())
                 || stack.is(io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.ABYSSITE_UPGRADE_SMITHING_TEMPLATE.get())
-                || stack.is(ModItems.HEART_CRYSTAL.get()) || stack.is(ModItems.MANA_CRYSTAL.get())) {
+                || stack.is(ModItems.HEART_CRYSTAL.get()) || stack.is(ModItems.MANA_CRYSTAL.get())
+                || stack.is(io.github.sirschrolli.kingdomsatwar.registry.Riddles.RIDDLE_MAP.get())) {
             return true;
         }
         for (var tablet : ModItems.SPELL_TABLETS.values()) {

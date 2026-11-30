@@ -261,7 +261,8 @@ final class KnightGameTests {
         helper.assertFalse(bandit.isArcher(), "Der Bandit ist ein Bogenschütze");
         helper.assertTrue(bandit.goalSelector.getAvailableGoals().stream().anyMatch(g -> g.getGoal() instanceof ThrowKnifeGoal),
                 "Der Bandit wirft keine Messer");
-        Mob zombie = helper.spawnWithNoFreeWill(ModEntities.ZOMBIE.get(), new BlockPos(4, 1, 8));
+        // (nah genug, dass die Streuung des Wurfs – sie hängt vom Schwierigkeitsgrad ab – ihn nie vorbeigehen lässt)
+        Mob zombie = helper.spawnWithNoFreeWill(ModEntities.ZOMBIE.get(), new BlockPos(4, 1, 5));
         ThrownWeaponEntity knife = ThrowKnifeGoal.throwAt(level, bandit, zombie);
         helper.assertTrue(knife.pickup == AbstractArrow.Pickup.DISALLOWED, "Die Messer der Banditen lassen sich aufheben");
         helper.assertTrue(knife.getDeltaMovement().z > 1.0, "Das Messer fliegt nicht auf das Ziel zu");

@@ -952,6 +952,11 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .when("mushroomling", p -> p.tamed(ModEntities.MUSHROOMLING.get()))
                 .text("Menagerie", "Tierische Gefährten", "Tame a snow leopard, an ember salamander and a mushroomling",
                         "Zähme einen Schneeleoparden, einen Glutsalamander und einen Pilzling");
+        // Rätsel-Schatzsuche (2.6.0): einen Rätselschatz heben
+        node("adventure/riddle_treasure", "adventure/root", () -> io.github.sirschrolli.kingdomsatwar.registry.Riddles.RIDDLE_MAP.get())
+                .when("treasure", p -> granted())
+                .text("The Riddle's Answer", "Des Rätsels Lösung", "Follow every verse of a riddle map to its buried treasure",
+                        "Folge allen Versen einer Rätselkarte bis zu ihrem vergrabenen Schatz");
         node("adventure/fishing", "adventure/root", vanilla(Items.FISHING_ROD)).when("caught", ModAdvancements::fished)
                 .text("Gone Fishing", "Petri Heil", "Catch something with a fishing rod", "Fang etwas mit der Angel");
         node("adventure/waystone", "adventure/root", ModItems.WAYSTONE_COMPASS).when("compass", p -> p.has(ModItems.WAYSTONE_COMPASS.get()))

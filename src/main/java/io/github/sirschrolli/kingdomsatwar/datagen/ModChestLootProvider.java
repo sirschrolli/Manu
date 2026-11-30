@@ -68,6 +68,13 @@ public class ModChestLootProvider implements LootTableSubProvider {
         return pool.add(EmptyLootItem.emptyItem().setWeight(100 - heart - mana));
     }
 
+    /** Mit der Wahrscheinlichkeit {@code chance} eine (ungelesene) Rätselkarte (seit 2.6.0). */
+    static LootPool.Builder riddleMap(float chance) {
+        return LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                .add(LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.Riddles.RIDDLE_MAP.get()))
+                .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(chance));
+    }
+
     static UniformContainerBase.Builder<?> item(ItemLike item, int weight, int min, int max) {
         return LootItem.lootTableItem(item).setWeight(weight).apply(SetItemCountFunction.setCount(ContextIntProviders.between(min, max)));
     }
@@ -292,7 +299,8 @@ public class ModChestLootProvider implements LootTableSubProvider {
                         .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.4f))));
         // Seedrache: die verschluckte Fracht eines Schiffs (Seekarte, Vorräte, Schatz)
         this.output.accept(ModLootTables.SITE_SEA_DRAGON_MAP, coins(vanilla(net.minecraft.world.level.storage.loot.BuiltInLootTables.SHIPWRECK_MAP),
-                1, 5, 0, 1, 0.0f));
+                1, 5, 0, 1, 0.0f)
+                .withPool(riddleMap(0.25f)));
         this.output.accept(ModLootTables.SITE_SEA_DRAGON_CARGO, coins(vanilla(net.minecraft.world.level.storage.loot.BuiltInLootTables.SHIPWRECK_SUPPLY),
                 1, 4, 0, 0, 0.0f)
                 .withPool(pool(0, 2, item(Items.BONE, 6, 1, 4), item(Items.BONE_MEAL, 4, 2, 6))));
@@ -305,7 +313,8 @@ public class ModChestLootProvider implements LootTableSubProvider {
         this.output.accept(ModLootTables.SITE_CARAVANSERAI_TRAVELER, coins(LootTable.lootTable(), 2, 8, 0, 3, 0.05f)
                 .withPool(pool(3, 6, item(Items.BREAD, 6, 1, 3), item(Items.APPLE, 5, 1, 3), item(Items.STRING, 5, 2, 6), item(Items.LEATHER, 4, 1, 3),
                         item(Items.CARPET.pick(net.minecraft.world.item.DyeColor.RED), 3, 1, 3), item(Items.DYE.pick(net.minecraft.world.item.DyeColor.ORANGE), 3, 1, 4), item(Items.CACTUS, 3, 1, 4), item(Items.SADDLE, 1, 1, 1),
-                        item(Items.LEAD, 2, 1, 1), item(ModItems.WAYSTONE_COMPASS.get(), 1, 1, 1), item(Items.GLASS_BOTTLE, 4, 1, 3))));
+                        item(Items.LEAD, 2, 1, 1), item(ModItems.WAYSTONE_COMPASS.get(), 1, 1, 1), item(Items.GLASS_BOTTLE, 4, 1, 3)))
+                .withPool(riddleMap(0.08f)));
         // Schlangentempel: die Opfergaben (wie im Dschungeltempel), dazu Gold und Smaragde
         this.output.accept(ModLootTables.SITE_SERPENT_TEMPLE, coins(vanilla(net.minecraft.world.level.storage.loot.BuiltInLootTables.JUNGLE_TEMPLE).withPool(crystals(10, 8)),
                 0, 4, 2, 6, 0.4f)
@@ -329,15 +338,31 @@ public class ModChestLootProvider implements LootTableSubProvider {
         // Räuberlager: die Beute der Wegelagerer (wie im Außenposten, mit Armbrust und Wachposten-Besatz)
         this.output.accept(ModLootTables.SITE_BANDIT_CAMP, coins(vanilla(net.minecraft.world.level.storage.loot.BuiltInLootTables.PILLAGER_OUTPOST),
                 4, 12, 1, 4, 0.2f)
-                .withPool(pool(0, 2, item(ModItems.STEEL_INGOT.get(), 3, 1, 2), item(Items.LEATHER, 4, 1, 3), item(Items.GOLD_NUGGET, 4, 2, 6))));
+                .withPool(pool(0, 2, item(ModItems.STEEL_INGOT.get(), 3, 1, 2), item(Items.LEATHER, 4, 1, 3), item(Items.GOLD_NUGGET, 4, 2, 6)))
+                .withPool(riddleMap(0.08f)));
         // Versteck einer gesuchten Bande (2.3.2): karg – Vorräte, Pfeile, ein paar Münzen
+        // Rätselkarte (2.6.0): der vergrabene Schatz, der Lohn einer langen Suche – darum nimmt die karge Truhe hier nichts fort (die
+        // Tabelle liegt nicht unter chests/), dafür ist er selbst knapp bemessen: ein paar Münzen, eine, zwei Kostbarkeiten, selten ein
+        // Buch, ein Kristall oder die nächste Karte
+        this.output.accept(ModLootTables.RIDDLE_TREASURE, LootTable.lootTable()
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1)).add(item(ModItems.BRONZE_COIN.get(), 1, 4, 8)))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.between(1, 2))
+                        .add(item(Items.GOLD_INGOT, 4, 1, 2)).add(item(Items.GOLD_NUGGET, 6, 3, 6)).add(item(Items.EMERALD, 4, 1, 1))
+                        .add(item(Items.IRON_INGOT, 5, 1, 3)).add(item(ModItems.GEMSTONE.get(), 2, 1, 1)).add(item(Items.AMETHYST_SHARD, 3, 2, 4)))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(LootItem.lootTableItem(Items.BOOK).apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.enchantments)))
+                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.15f)))
+                .withPool(crystals(10, 10))
+                .withPool(riddleMap(0.1f)));
         this.output.accept(ModLootTables.BOUNTY_HIDEOUT, coins(LootTable.lootTable()
                 .withPool(pool(2, 4, item(Items.BREAD, 6, 1, 3), item(Items.ARROW, 6, 3, 9), item(Items.LEATHER, 4, 1, 3), item(Items.COOKED_PORKCHOP, 4, 1, 2),
-                        item(Items.TORCH, 4, 2, 5), item(Items.IRON_NUGGET, 3, 2, 6), item(Items.STRING, 3, 1, 4), item(Items.FLINT, 2, 1, 3))), 2, 8, 0, 1, 0.0f));
+                        item(Items.TORCH, 4, 2, 5), item(Items.IRON_NUGGET, 3, 2, 6), item(Items.STRING, 3, 1, 4), item(Items.FLINT, 2, 1, 3))), 2, 8, 0, 1, 0.0f)
+                .withPool(riddleMap(0.1f)));
         // Köhlerei: Vorräte und Karten der Köhler (wie im verlassenen Lager), im Versteck die geheimen Karten
         this.output.accept(ModLootTables.SITE_CHARCOAL_CAMP, coins(vanilla(net.minecraft.world.level.storage.loot.BuiltInLootTables
                 .ABANDONED_CAMP_COMMON_CHEST), 1, 5, 0, 1, 0.0f)
-                .withPool(pool(1, 2, item(Items.CHARCOAL, 6, 4, 12), item(Items.STONE_AXE, 2, 1, 1), item(Items.BREAD, 3, 1, 3))));
+                .withPool(pool(1, 2, item(Items.CHARCOAL, 6, 4, 12), item(Items.STONE_AXE, 2, 1, 1), item(Items.BREAD, 3, 1, 3)))
+                .withPool(riddleMap(0.06f)));
         this.output.accept(ModLootTables.SITE_CHARCOAL_CAMP_SECRET, coins(vanilla(net.minecraft.world.level.storage.loot.BuiltInLootTables
                 .ABANDONED_CAMP_SECRET_CHEST), 0, 0, 2, 6, 0.4f));
         // Sternwarte: der Schatz des Ordens (wie in der Endstadt)
@@ -366,7 +391,8 @@ public class ModChestLootProvider implements LootTableSubProvider {
                         item(Items.CANDLE, 4, 1, 3), item(Items.BREAD, 3, 1, 2), item(Items.BRUSH, 2, 1, 1), item(Items.GOLD_NUGGET, 3, 2, 6)))
                 .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
                         .add(LootItem.lootTableItem(Items.BOOK).apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.enchantments)))
-                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.5f))));
+                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.5f)))
+                .withPool(riddleMap(0.08f)));
         this.greatSites();
     }
 
@@ -433,7 +459,8 @@ public class ModChestLootProvider implements LootTableSubProvider {
         this.output.accept(ModLootTables.SITE_CRYPT, coins(vanilla(net.minecraft.world.level.storage.loot.BuiltInLootTables.SIMPLE_DUNGEON)
                 .withPool(crystals(6, 6)), 1, 5, 0, 2, 0.05f)
                 .withPool(pool(1, 3, item(Items.BONE, 5, 2, 6), item(Items.CANDLE, 3, 1, 3), item(Items.ARROW, 3, 3, 9), item(Items.IRON_NUGGET, 3, 2, 6),
-                        item(Items.SKELETON_SKULL, 1, 1, 1))));
+                        item(Items.SKELETON_SKULL, 1, 1, 1)))
+                .withPool(riddleMap(0.05f)));
         this.output.accept(ModLootTables.SITE_CRYPT_HOARD, coins(LootTable.lootTable().withPool(crystals(14, 10)), 6, 16, 2, 6, 0.4f)
                 .withPool(pool(2, 4, item(Items.GOLD_INGOT, 5, 2, 5), item(ModItems.GEMSTONE.get(), 3, 1, 2), item(Items.EMERALD, 3, 1, 3),
                         item(Items.DIAMOND, 1, 1, 1), item(Items.GOLDEN_APPLE, 1, 1, 1), item(Items.AMETHYST_SHARD, 2, 2, 4)))

@@ -8,6 +8,8 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **2.6.0 – Rätsel-Schatzsuche.** In manchen Truhen liegt jetzt eine **Rätselkarte**: ein vergilbtes Blatt voller Verse. Wer sie zum ersten Mal liest, entrollt sie – und von genau dieser Stelle aus führen ihre Verse über **zwei Wahrzeichen** zu einem vergrabenen **Schatz**: „geh 170 Schritte gen Morgen …“. Die Windrose auf der Karte nennt die alten Himmelsgegenden – Mitternacht, Morgen, Mittag, Abend. Am Ziel liest man die Karte erneut, dann wird der nächste Vers lesbar. Unterwegs warten ein **Steinmann**, ein **Steinkreis**, ein **toter Baum** oder ein **Wegkreuz**, jedes mit einem gemeißelten **Rätselstein**; am Ende ein **Kreuz aus grober Erde** – zwei Spaten tief darunter liegt die Truhe. Der Schatz bleibt karg: ein paar Münzen, eine, zwei Kostbarkeiten, selten ein Buch, ein Kristall oder die nächste Karte. Neuer Fortschritt **Des Rätsels Lösung**.
+>
 > **2.5.4 – Neue Begleiter: Rabe, Eule und Fuchs.** In den dunklen Wäldern, Taigas und auf den windigen Höhen ziehen jetzt **Raben** in kleinen Trupps (der Kolkrabe, selten die Nebelkrähe), in den Wäldern und im Schnee leben **Eulen** (der Uhu und die Schneeeule) – bei Tag dösen sie mit geschlossenen Augen, den Kopf drehen sie weit herum. Beide sind scheu: Wer sich **geduckt** nähert, kann dem Raben ein **Goldklümpchen**, der Eule **rohes Kaninchen** reichen – etwa jeder fünfte Bissen macht sie zu Gefährten. Der gezähmte Rabe ist ein **Späher**: Monster nahe seinem Herrn leuchten auf, und er krächzt eine Warnung. Die gezähmte Eule hält **Nachtwache**: Bei Nacht sieht ihr Herr in ihrer Nähe mit ihren Augen, und sie jagt die Phantome. Und der **Fuchs** lässt sich mit **rohem Hühnchen** zähmen – er vertraut seinem Herrn, folgt ihm, verteidigt ihn, lässt dessen Hühner in Ruhe und **gräbt ihm hin und wieder etwas aus**. Vier neue Fortschritte.
 >
 > **2.5.3 – Greif zähmen.** Der **Greif** der Felsschluchten lässt sich zähmen: Wer sich ihm **geduckt** nähert, kann ihm rohes Kaninchen- oder Hühnerfleisch reichen – meist frisst er nur, etwa jeder sechste Bissen macht den Spender zu seinem Herrn; wer aufrecht kommt, vor dem scheut er und fliegt auf. Gezähmt hat er mehr Leben, bleibt bei seinem Herrn (geht neben ihm her, fliegt ihm nach und landet wieder neben ihm), sitzt auf Befehl und stößt auf jeden herab, mit dem sein Herr kämpft. Mit einem **Sattel** – blaue Decke mit Goldborte, Ledersitz, Satteltaschen – **trägt er dich**: am Boden wie ein Pferd, mit der Sprungtaste hebt er ab und steigt, in der Luft fliegt er, wohin du schaust (gut 20 Blöcke je Sekunde). Steil hinab wird es ein **Sturzflug**, und wen er dabei erreicht, den schlägt er mit den Fängen. Zwei gezähmte Greife bekommen ein Junges. Drei neue Fortschritte: **Greifenzähmer**, **Hoch zu Greif** und **Fänge voran**. Außerdem heben gerittene **Drachen** jetzt auch auf dem Server ab – ein Server ohne „allow-flight“ warf Drachenreiter bisher nach vier Sekunden in der Luft hinaus.
@@ -528,6 +530,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Rätsel-Schatzsuche** (seit 2.6.0): Rätselkarte (in Räuberlagern, Karawansereien, Köhlereien, im Verschütteten Kloster, in Grüften, in Banditenverstecken und in der Fracht des Seedrachens); beim ersten Lesen eine Jagd von dort aus über zwei Wahrzeichen (Steinmann, Steinkreis, toter Baum, Wegkreuz, jedes mit Rätselstein) zum Schatz zwei Spaten unter einem Kreuz aus grober Erde; Verse mit Schritten und den alten Himmelsgegenden, Windrose auf dem Blatt, am Ziel erneut lesen; karger Schatz (4–8 Bronzemünzen, eine, zwei Kostbarkeiten, selten Buch, Kristall oder neue Karte); ein Fortschritt | ✅ fertig |
 | **Neue Begleiter** (seit 2.5.4): Rabe (Kolkrabe, Nebelkrähe) und Eule (Uhu, Schneeeule) mit eigenem Modell, eigenen Klängen und eigenem Auftreten; geduckt zähmen (Goldklümpchen, rohes Kaninchen; etwa jeder fünfte Bissen), folgen im Flug, landen neben dem Herrn, sitzen auf Befehl, kämpfen mit; der Rabe als Späher (Monster leuchten auf), die Eule als Nachtwache (Nachtsicht, jagt Phantome); der Fuchs mit rohem Hühnchen zähmbar (vertraut, folgt, verteidigt, verschont Hühner, bringt alle fünf bis zehn Minuten einen Fund); vier Fortschritte | ✅ fertig |
 | **Greif zähmen** (seit 2.5.3): geduckt mit rohem Kaninchen- oder Hühnerfleisch zähmen (etwa jeder sechste Bissen; aufrecht scheut er und fliegt auf), gezähmt 50 Leben, folgt zu Fuß und im Flug, sitzt auf Befehl, kämpft für seinen Herrn; Sattel (Decke, Sitz, Gurt, Taschen); reiten am Boden und in der Luft, Sturzflug mit Zugriff (7,5 bis 12 Schaden); Junge; drei Fortschritte; Drachen heben auch auf dem Server ab | ✅ fertig |
 | **Berittener Kampf** (seit 2.5.2): Ritterlanze (eingelegt Schaden nach der Wucht des Anritts, erst ab 7,5 Blöcken je Sekunde; hebt Reiter aus dem Sattel, splittert; ruhend aufrecht getragen; gefärbt mit Wimpel und Spirale), Reiterhieb (bis anderthalbfach im Galopp), Stechpuppe (Wertung Treffer, guter Stoß, Meisterstoß; kreisender Balken; Sandsack für die Langsamen), Lanzenreiter mit Ritterlanze; zwei Fortschritte | ✅ fertig |
@@ -567,6 +570,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Rätsel-Schatzsuche (2.6.0): die Rätselkarte mit dem ersten Vers und der Windrose; Steinmann, Steinkreis, toter Baum und Wegkreuz; unterwegs mit zwei gelösten Versen; das Kreuz aus grober Erde, der Schatz in der Truhe und die gelöste Karte](docs/bilder/raetsel_2_6_0.jpg)
 
 ![Neue Begleiter (2.5.4): Raben auf der Lichtung – einer krächzt, die Nebelkrähe auf dem Zaunpfahl; geduckt mit einem Goldklümpchen – der Rabe nimmt an; der Späher bei Nacht, die Monster im Wald leuchten; der Uhu in der Dämmerung, die Schneeeule im Schnee; bei Tag die dösende Eule und die, die den Kopf ganz herumdreht; die Eule im Nachtflug; der Fuchs bringt seinem Herrn einen Fund; alle drei zusammen](docs/bilder/begleiter_2_5_4.jpg)
 
@@ -622,7 +627,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 1. Auf GitHub oben auf **Actions** klicken.
 2. Den neuesten erfolgreichen Lauf von **Build** öffnen (grüner Haken).
-3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.5.4.jar** herunterladen
+3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.6.0.jar** herunterladen
    (dafür musst du bei GitHub angemeldet sein).
 
 Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
@@ -630,7 +635,7 @@ Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
 **Installieren**
 
 1. NeoForge für 26.3 installieren und das NeoForge-Profil einmal im Launcher starten.
-2. Die Datei `kingdomsatwar-2.5.4.jar` in den Ordner `mods` kopieren
+2. Die Datei `kingdomsatwar-2.6.0.jar` in den Ordner `mods` kopieren
    (Windows: `%appdata%\.minecraft\mods`).
 3. Minecraft mit dem NeoForge-Profil starten und eine **neue** Welt anlegen: Die neuen Biome gibt es nur in neu
    angelegten Welten; Dörfer, die neuen Bauwerke, Erze, Kreaturen, Blumen, der Siegelkreis, die Drachennester und
@@ -651,13 +656,13 @@ Im Kreativmodus gibt es sechzehn eigene Tabs.
 Kingdoms at War läuft nur mit freigegebenen Mods (siehe „Regeln“) – dazu gehört **Essential**
 ([essential.gg](https://essential.gg/)). Damit öffnest du deine Welt für Freunde, ohne selbst einen Server aufzusetzen:
 
-1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.5.4.jar` in den Ordner `mods` legen.
+1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.6.0.jar` in den Ordner `mods` legen.
 2. Deine Welt starten, mit **Esc** das Pausenmenü öffnen, im Menü von Essential auf **Host** und dann **Start Hosting**
    klicken und Freunde einladen (bis zu acht spielen gleichzeitig).
 3. Jeder Mitspieler braucht genau dasselbe: NeoForge 26.3, **dieselbe Version** von Kingdoms at War und Essential.
 
 Dein Spiel ist dabei der Server – solange du spielst, können die anderen in deine Welt. Statt Essential geht auch
-**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.5.4.jar` im Ordner `mods`. Jeder hat seinen
+**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.6.0.jar` im Ordner `mods`. Jeder hat seinen
 eigenen Helden, sein eigenes Heer, seine eigenen Siedlungen, sein Fangbuch und sein Intro; die Geschichte der Welt (die
 Chronik), die Bosse und die fremden Reiche erlebt ihr gemeinsam. Tipp: Mit `/gamerule pvp false` können Spieler einander
 nicht verletzen – und ihre Heere verschonen einander dann auch.
@@ -674,6 +679,37 @@ Rat behält der Herr; mit ✘ setzt er einen Mitregenten ab, und jeder Mitregent
 ---
 
 ## Inhalte
+
+### Neu in 2.6.0: Rätsel-Schatzsuche
+
+**Die Rätselkarte.** In manchen Truhen liegt ein vergilbtes Blatt voller Verse: in Räuberlagern, Karawansereien und Köhlereien, im
+Verschütteten Kloster, in Grüften, in den Verstecken gesuchter Banden und in der verschluckten Fracht des Seedrachens (die karge Truhe
+lässt sie immer liegen). Rechtsklick liest sie. Beim ersten Mal erwacht sie, und von genau dieser Stelle aus führen ihre Verse über
+zwei Wahrzeichen zu einem vergrabenen Schatz – nur in der Oberwelt, und nie mitten auf dem Meer oder in einem Fluss.
+
+**Die Verse.** Jeder Vers sagt, wohin und wie weit – „Von dort, wo du dies Blatt zuerst entrollt hast, geh 170 Schritte gen Morgen“ –
+und was dort steht. Die Richtungen tragen die alten Namen der Himmelsgegenden: **Mitternacht** (Norden), **Morgen** (Osten), **Mittag**
+(Süden), **Abend** (Westen) und die Richtungen dazwischen; die Windrose oben links auf der Karte nennt sie. Der erste Weg ist 120 bis
+210 Schritte lang, der zweite 90 bis 160, der letzte zum Schatz nur 8 bis 16. Am Ziel liest man die Karte erneut: Ein Klang, ein
+Funkeln – und der nächste Vers wird lesbar, der gelöste steht abgehakt darüber. Wer sich verlaufen hat: Unten auf der Karte steht,
+wo sie entrollt wurde.
+
+**Die Wahrzeichen.** Sie entstehen erst, wenn man in ihre Nähe kommt, und tragen jedes einen **Rätselstein** (eine Spirale auf den
+Seiten, ein Stern obenauf):
+
+- der **Steinmann** – ein Kegel aus Bruch- und Moossteinen mit Stufen nach außen, obenauf der Rätselstein und ein schmaler Stein als
+  Spitze, ringsum ein paar Kiesel;
+- der **Steinkreis** – acht graue Steine im Ring, manche bemoost, in der Mitte der Rätselstein zwischen zwei Stufen;
+- der **tote Baum** – ein kahler, grauer Stamm mit drei verdorrten Ästen und dürren Zweigen, zwischen seinen Wurzeln der
+  Rätselstein, ringsum dürrer Boden und vertrocknete Büsche;
+- das **Wegkreuz** – ein Kreuz aus Fichtenholz auf einem kleinen Sockel, eine Laterne am Arm, davor der Rätselstein und Blumen.
+
+**Der Schatz.** Der letzte Vers führt zu einem **Kreuz aus grober Erde** im Boden; zwei Spaten tief darunter liegt die Truhe. Der
+Schatz ist der Lohn einer langen Suche – die karge Truhe nimmt hier nichts fort –, aber knapp bemessen: 4 bis 8 Bronzemünzen, eine
+oder zwei Kostbarkeiten (Gold, ein Smaragd, Eisen, Amethyst, selten ein Edelstein), selten ein verzaubertes Buch, ein Herz- oder ein
+Manakristall (je 5 %) oder eine neue Rätselkarte (10 %).
+
+Neuer Fortschritt: **Des Rätsels Lösung** (allen Versen einer Rätselkarte bis zu ihrem Schatz folgen).
 
 ### Neu in 2.5.4: Neue Begleiter – Rabe, Eule und Fuchs
 
@@ -6114,7 +6150,7 @@ Das Projekt ist ein normales NeoForge-Projekt mit [ModDevGradle](https://github.
 
 | Befehl | Wirkung |
 |---|---|
-| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.5.4.jar` |
+| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.6.0.jar` |
 | `./gradlew runClient` | Minecraft mit der Mod zum Testen starten |
 | `./gradlew runData` | Modelle, Rezepte, Loot-Tables, Tags, Weltgenerierung und Übersetzungen neu erzeugen |
 | `./gradlew runGameTestServer` | Automatische Tests in einem Minecraft-Server ausführen |
@@ -6287,6 +6323,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    Damit ist der Weg der Geschichte vollständig – vom Siegel der sechs Drachen bis zum Weltenfresser im Abgrund.
 
    **Als Nächstes geplant:** die Überarbeitung aller Klänge, danach weitere Bosse, Erze und Bauwerke für die anderen Dimensionen.
+
+   **Der Fahrplan ab 2.6** (Königreiche, Abenteuer, Burg und Garten und alles Weitere) steht in [docs/FAHRPLAN.md](docs/FAHRPLAN.md).
 
    Die Bosse werden in dieser Reihenfolge stärker: Karkinos und Noctua (früh im Spiel) → Steinhüter → Erzmagier → MissMystik →
    Malleus → Meerhexe → Drachen → Seelenhirte → Asteria → Kraken → Anni der Troll → Sternenweberin → Stundenwächter →

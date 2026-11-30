@@ -122,6 +122,11 @@ public final class ModLootTables {
     public static final ResourceKey<LootTable> SITE_BANDIT_CAMP = site("bandit_camp");
     /** Das Versteck einer gesuchten Bande (seit 2.3.2): karg – Vorräte, Pfeile, ein paar Münzen. */
     public static final ResourceKey<LootTable> BOUNTY_HIDEOUT = site("bounty_hideout");
+    /**
+     * Der Schatz einer Rätselkarte (seit 2.6.0): vergraben unter einem Kreuz aus grober Erde. Absichtlich nicht unter {@code chests/}:
+     * Der Lohn einer langen Suche soll nicht vom Zufall der kargen Truhe abhängen – die Tabelle selbst ist knapp bemessen.
+     */
+    public static final ResourceKey<LootTable> RIDDLE_TREASURE = ResourceKey.create(Registries.LOOT_TABLE, KingdomsAtWar.id("riddle/treasure"));
     public static final ResourceKey<LootTable> SITE_CHARCOAL_CAMP = site("charcoal_camp");
     public static final ResourceKey<LootTable> SITE_CHARCOAL_CAMP_SECRET = site("charcoal_camp_secret");
     public static final ResourceKey<LootTable> SITE_EMBER_GATE = site("ember_gate");

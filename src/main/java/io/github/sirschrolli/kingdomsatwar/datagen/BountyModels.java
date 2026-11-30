@@ -45,6 +45,9 @@ final class BountyModels {
     }
 
     static void register(BlockModelGenerators blocks) {
+        // der Rätselstein (2.6.0): ringsum die Spirale, oben ein eingemeißeltes Kreuz
+        blocks.createTrivialBlock(io.github.sirschrolli.kingdomsatwar.registry.Riddles.RIDDLE_STONE.get(),
+                net.minecraft.client.data.models.model.TexturedModel.COLUMN);
         Block block = Bounty.WANTED_BOARD.get();
         TextureMapping textures = new TextureMapping()
                 .put(POST, new Material(Identifier.withDefaultNamespace("block/stripped_spruce_log")))
@@ -59,6 +62,8 @@ final class BountyModels {
     }
 
     static void registerItems(ItemModelGenerators items) {
+        // die Rätselkarte (2.6.0) – flach wie der Steckbrief
+        items.generateFlatItem(io.github.sirschrolli.kingdomsatwar.registry.Riddles.RIDDLE_MAP.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(Bounty.WANTED_POSTER.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(Bounty.CAPTAIN_RING.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(Bounty.WANTED_BOARD.get().asItem(), ModelTemplates.FLAT_ITEM);

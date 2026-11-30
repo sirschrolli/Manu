@@ -103,6 +103,7 @@ public final class ModNetwork {
         toClient(registrar, MapTablePayload.TYPE, MapTablePayload.STREAM_CODEC);
         toClient(registrar, WantedBoardPayload.TYPE, WantedBoardPayload.STREAM_CODEC);
         toClient(registrar, OpenWantedPayload.TYPE, OpenWantedPayload.STREAM_CODEC);
+        toClient(registrar, OpenRiddlePayload.TYPE, OpenRiddlePayload.STREAM_CODEC);
         toClient(registrar, BloodMoonPayload.TYPE, BloodMoonPayload.STREAM_CODEC);
         toClient(registrar, MeteorShowerPayload.TYPE, MeteorShowerPayload.STREAM_CODEC);
     }
