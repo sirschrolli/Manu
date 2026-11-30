@@ -1,6 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.datagen;
 
-/** Texte der Tiere der eigenen Biome (0.85): Namen, Spawn-Eier und Untertitel ihrer Geräusche. */
+/** Texte der Tiere der eigenen Biome (0.85, Begleiter 2.5.4): Namen, Spawn-Eier, Untertitel ihrer Geräusche und Hinweise. */
 final class BeastLang {
     private BeastLang() {}
 
@@ -78,5 +78,32 @@ final class BeastLang {
         subtitle(text, "entity.flamingo.flap", "Wings flutter", "Flügel flattern");
         subtitle(text, "entity.flamingo.step", "Water splashes", "Wasser plätschert");
         beast(text, "butterfly", "Butterfly", "Schmetterling", "Schmetterlings");
+        // die neuen Begleiter (2.5.4): Rabe, Eule und Fuchs
+        beast(text, "raven", "Raven", "Rabe", "Raben");
+        subtitle(text, "entity.raven.caw", "Raven croaks", "Rabe krächzt");
+        subtitle(text, "entity.raven.hurt", "Raven hurts", "Rabe wird verletzt");
+        subtitle(text, "entity.raven.death", "Raven dies", "Rabe stirbt");
+        subtitle(text, "entity.raven.flap", "Wings swish", "Flügel rauschen");
+        text.add("message.kingdomsatwar.raven.shy", "The raven flies off – approach it crouching",
+                "Der Rabe fliegt auf – nähere dich ihm geduckt");
+        text.add("message.kingdomsatwar.raven.tamed_hint",
+                "Your raven keeps watch: monsters near you light up and it croaks a warning. Right-click: sit or follow",
+                "Dein Rabe hält Ausschau: Monster in deiner Nähe leuchten auf, und er krächzt eine Warnung. Rechtsklick: sitzen oder folgen");
+        beast(text, "owl", "Owl", "Eule", "Eulen");
+        subtitle(text, "entity.owl.hoot", "Owl hoots", "Eule ruft");
+        subtitle(text, "entity.owl.hurt", "Owl screeches", "Eule kreischt");
+        subtitle(text, "entity.owl.death", "Owl dies", "Eule stirbt");
+        subtitle(text, "entity.owl.flap", "Soft wingbeats", "Leise Flügelschläge");
+        text.add("message.kingdomsatwar.owl.shy", "The owl flies off – approach it crouching",
+                "Die Eule fliegt auf – nähere dich ihr geduckt");
+        text.add("message.kingdomsatwar.owl.tamed_hint",
+                "At night you see with your owl's eyes while it is near, and it hunts the phantoms. Right-click: sit or follow",
+                "Bei Nacht siehst du mit den Augen deiner Eule, solange sie bei dir ist, und sie jagt die Phantome. Rechtsklick: sitzen oder folgen");
+        text.add("message.kingdomsatwar.fox.shy", "The fox shies away – approach it crouching",
+                "Der Fuchs scheut – nähere dich ihm geduckt");
+        text.add("message.kingdomsatwar.fox.tamed_hint",
+                "Your fox follows you, defends you and now and then digs something up for you. Raw chicken heals it. Right-click: sit or follow",
+                "Dein Fuchs folgt dir, verteidigt dich und gräbt dir hin und wieder etwas aus. Rohes Hühnchen heilt ihn. Rechtsklick: sitzen oder folgen");
+        text.add("message.kingdomsatwar.fox.find", "%s brings you: %s", "%s bringt dir: %s");
     }
 }

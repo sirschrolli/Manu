@@ -443,6 +443,11 @@ public class GriffinEntity extends SoaringBird {
     }
 
     @Override
+    protected boolean isEating() {
+        return this.eatTicks > 0;
+    }
+
+    @Override
     protected void onTakeOff() {
         this.setResting(false);
         this.playSound(ModSounds.GRIFFIN_WINGS.get(), 1.4f, 0.9f + this.random.nextFloat() * 0.15f);
@@ -859,21 +864,6 @@ public class GriffinEntity extends SoaringBird {
     // Ziele
     // =====================================================================================
 
-    /** Der Herr, wenn er da ist (lebt, in derselben Welt, kein Zuschauer). */
-    private @Nullable LivingEntity presentOwner() {
-        LivingEntity owner = this.getOwner();
-        return owner != null && owner.isAlive() && !owner.isSpectator() && owner.level() == this.level() ? owner : null;
-    }
-
-    /** Ist der Herr in der Luft (Elytren, Kreativflug, auf einem fliegenden Reittier)? */
-    private static boolean aloft(LivingEntity owner) {
-        if (owner.onGround() || owner.isInWater()) {
-            return false;
-        }
-        return owner.isFallFlying() || owner instanceof Player p && p.getAbilities().flying
-                || owner.getVehicle() != null && owner.getVehicle().isFlyingVehicle();
-    }
-
     /**
      * Angriff aus der Luft: über dem Ziel kreisen und Höhe gewinnen, dann im Sturzflug hinab – Schwingen zurück, Fänge
      * voran –, zuschlagen und wieder aufsteigen; das so lange, bis das Ziel erledigt oder entkommen ist.
@@ -1081,134 +1071,6 @@ public class GriffinEntity extends SoaringBird {
         @Override
         public void stop() {
             GriffinEntity.this.setResting(false);
-        }
-    }
-
-    /**
-     * Gezähmt: bleibt bei seinem Herrn. Ist er nah, geht er neben ihm her; ist er weit fort, hoch über ihm oder selbst in der Luft,
-     * fliegt er ihm nach und kreist über ihm – und landet wieder neben ihm, sobald der Herr steht. Ist er sehr weit fort, kommt er
-     * nach (wie ein Wolf).
-     */
-    final class AccompanyGoal extends Goal {
-        private double angle;
-        private int repath;
-
-        AccompanyGoal() {
-            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
-        }
-
-        @Override
-        public boolean canUse() {
-            GriffinEntity griffin = GriffinEntity.this;
-            if (!griffin.isTame() || griffin.isOrderedToSit() || griffin.isVehicle() || griffin.isPassenger() || griffin.busy
-                    || griffin.eatTicks > 0 || griffin.isLeashed()) {
-                return false;
-            }
-            LivingEntity owner = griffin.presentOwner();
-            return owner != null && (griffin.isFlying() || griffin.distanceTo(owner) > 6.0);
-        }
-
-        @Override
-        public boolean canContinueToUse() {
-            GriffinEntity griffin = GriffinEntity.this;
-            LivingEntity owner = griffin.presentOwner();
-            return owner != null && griffin.isTame() && !griffin.isOrderedToSit() && !griffin.isVehicle() && !griffin.busy
-                    && !griffin.isLeashed() && (griffin.isFlying() || griffin.distanceTo(owner) > 3.0);
-        }
-
-        @Override
-        public void start() {
-            GriffinEntity griffin = GriffinEntity.this;
-            LivingEntity owner = griffin.presentOwner();
-            this.angle = owner == null ? 0.0 : Math.atan2(griffin.getZ() - owner.getZ(), griffin.getX() - owner.getX());
-            this.repath = 0;
-        }
-
-        @Override
-        public void stop() {
-            GriffinEntity.this.getNavigation().stop();
-        }
-
-        @Override
-        public boolean requiresUpdateEveryTick() {
-            return true;
-        }
-
-        @Override
-        public void tick() {
-            GriffinEntity griffin = GriffinEntity.this;
-            LivingEntity owner = griffin.presentOwner();
-            if (owner == null) {
-                return;
-            }
-            griffin.getLookControl().setLookAt(owner, 10.0f, griffin.getMaxHeadXRot());
-            double dist = griffin.distanceTo(owner);
-            boolean ownerAloft = aloft(owner);
-            if (dist > 48.0) {
-                griffin.tryToTeleportToOwner();
-                return;
-            }
-            if (!griffin.isFlying()) {
-                boolean far = dist > 14.0 || ownerAloft || owner.getY() - griffin.getY() > 4.0;
-                if (far && !griffin.isBaby()) {
-                    griffin.takeOff();
-                    return;
-                }
-                if (far && dist > 14.0) {
-                    griffin.tryToTeleportToOwner();
-                    return;
-                }
-                if (--this.repath <= 0) {
-                    this.repath = 10;
-                    griffin.getNavigation().moveTo(owner, dist > 9.0 ? 1.3 : 1.0);
-                }
-                return;
-            }
-            if (!ownerAloft && dist < 9.0) {
-                // neben ihm landen
-                double tx = owner.getX() + Math.cos(this.angle) * 2.6;
-                double tz = owner.getZ() + Math.sin(this.angle) * 2.6;
-                griffin.flyTo(tx, griffin.groundY(tx, tz) + 0.05, tz, 0.6);
-                if (griffin.onGround() || griffin.verticalCollisionBelow) {
-                    griffin.land();
-                }
-                return;
-            }
-            // hinterher, und über ihm kreisen
-            this.angle += 0.06;
-            double radius = ownerAloft ? 4.5 : 3.0;
-            double tx = owner.getX() + Math.cos(this.angle) * radius;
-            double tz = owner.getZ() + Math.sin(this.angle) * radius;
-            double ty = Math.max(owner.getY() + (ownerAloft ? 1.0 : 4.0), griffin.groundY(tx, tz) + 2.0);
-            griffin.flyTo(tx, ty, tz, dist > 16.0 ? 1.8 : 1.1);
-        }
-    }
-
-    /** Gezähmt in der Luft, aber zum Sitzen geschickt (oder der Herr ist fort): hinab und landen. */
-    final class SettleGoal extends Goal {
-        SettleGoal() {
-            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
-        }
-
-        @Override
-        public boolean canUse() {
-            GriffinEntity griffin = GriffinEntity.this;
-            return griffin.isTame() && griffin.isFlying() && !griffin.isVehicle() && !griffin.busy
-                    && (griffin.isOrderedToSit() || griffin.presentOwner() == null);
-        }
-
-        @Override
-        public boolean requiresUpdateEveryTick() {
-            return true;
-        }
-
-        @Override
-        public void tick() {
-            GriffinEntity griffin = GriffinEntity.this;
-            griffin.flyTo(griffin.getX(), griffin.groundY(griffin.getX(), griffin.getZ()) + 0.05, griffin.getZ(), 0.5);
-            if (griffin.onGround() || griffin.verticalCollisionBelow || griffin.isInWater()) {
-                griffin.land();
-            }
         }
     }
 }

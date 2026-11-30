@@ -71,6 +71,16 @@ public final class BiomeBeasts {
             "butterfly", ButterflyEntity::new, MobCategory.AMBIENT,
             builder -> builder.sized(0.35f, 0.3f).eyeHeight(0.15f).clientTrackingRange(8));
 
+    /** Rabe (2.5.4): Kolkrabe und Nebelkrähe in dunklen Wäldern, Taigas und windigen Höhen; zahm ein Späher. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.creature.biome.RavenEntity>> RAVEN =
+            ModEntities.ENTITIES.registerEntityType("raven", io.github.sirschrolli.kingdomsatwar.entity.creature.biome.RavenEntity::new,
+                    MobCategory.CREATURE, builder -> builder.sized(0.5f, 0.55f).eyeHeight(0.45f).clientTrackingRange(10));
+
+    /** Eule (2.5.4): Uhu im Wald, Schneeeule im Schnee; döst bei Tag, wacht bei Nacht; zahm schenkt sie Nachtsicht. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.creature.biome.OwlEntity>> OWL =
+            ModEntities.ENTITIES.registerEntityType("owl", io.github.sirschrolli.kingdomsatwar.entity.creature.biome.OwlEntity::new,
+                    MobCategory.CREATURE, builder -> builder.sized(0.55f, 0.8f).eyeHeight(0.65f).clientTrackingRange(10));
+
     public static final DeferredItem<SpawnEggItem> SNOW_LEOPARD_SPAWN_EGG = egg("snow_leopard", () -> SNOW_LEOPARD.get());
     public static final DeferredItem<SpawnEggItem> PRIMEVAL_ELK_SPAWN_EGG = egg("primeval_elk", () -> PRIMEVAL_ELK.get());
     public static final DeferredItem<SpawnEggItem> STORM_GULL_SPAWN_EGG = egg("storm_gull", () -> STORM_GULL.get());
@@ -79,10 +89,12 @@ public final class BiomeBeasts {
     public static final DeferredItem<SpawnEggItem> MIRE_SNAPPER_SPAWN_EGG = egg("mire_snapper", () -> MIRE_SNAPPER.get());
     public static final DeferredItem<SpawnEggItem> FLAMINGO_SPAWN_EGG = egg("flamingo", () -> FLAMINGO.get());
     public static final DeferredItem<SpawnEggItem> BUTTERFLY_SPAWN_EGG = egg("butterfly", () -> BUTTERFLY.get());
+    public static final DeferredItem<SpawnEggItem> RAVEN_SPAWN_EGG = egg("raven", () -> RAVEN.get());
+    public static final DeferredItem<SpawnEggItem> OWL_SPAWN_EGG = egg("owl", () -> OWL.get());
 
     public static List<DeferredItem<SpawnEggItem>> spawnEggs() {
         return List.of(SNOW_LEOPARD_SPAWN_EGG, PRIMEVAL_ELK_SPAWN_EGG, STORM_GULL_SPAWN_EGG, GRIFFIN_SPAWN_EGG, EMBER_SALAMANDER_SPAWN_EGG,
-                MIRE_SNAPPER_SPAWN_EGG, FLAMINGO_SPAWN_EGG, BUTTERFLY_SPAWN_EGG);
+                MIRE_SNAPPER_SPAWN_EGG, FLAMINGO_SPAWN_EGG, BUTTERFLY_SPAWN_EGG, RAVEN_SPAWN_EGG, OWL_SPAWN_EGG);
     }
 
     public static void registerAttributes(EntityAttributeCreationEvent event) {
@@ -94,6 +106,8 @@ public final class BiomeBeasts {
         event.put(MIRE_SNAPPER.get(), MireSnapperEntity.createAttributes().build());
         event.put(FLAMINGO.get(), FlamingoEntity.createAttributes().build());
         event.put(BUTTERFLY.get(), ButterflyEntity.createAttributes().build());
+        event.put(RAVEN.get(), io.github.sirschrolli.kingdomsatwar.entity.creature.biome.RavenEntity.createAttributes().build());
+        event.put(OWL.get(), io.github.sirschrolli.kingdomsatwar.entity.creature.biome.OwlEntity.createAttributes().build());
     }
 
     public static void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
@@ -114,6 +128,10 @@ public final class BiomeBeasts {
                 FlamingoEntity::checkFlamingoSpawnRules, replace);
         event.register(BUTTERFLY.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 ButterflyEntity::checkButterflySpawnRules, replace);
+        event.register(RAVEN.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                io.github.sirschrolli.kingdomsatwar.entity.creature.biome.RavenEntity::checkRavenSpawnRules, replace);
+        event.register(OWL.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                io.github.sirschrolli.kingdomsatwar.entity.creature.biome.OwlEntity::checkOwlSpawnRules, replace);
     }
 
     private static DeferredItem<SpawnEggItem> egg(String name, Supplier<EntityType<? extends Mob>> type) {

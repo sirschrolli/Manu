@@ -174,6 +174,9 @@ public final class ModTags {
         public static final TagKey<Biome> HAS_MIRE_SNAPPERS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_mire_snappers"));
         public static final TagKey<Biome> HAS_FLAMINGOS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_flamingos"));
         public static final TagKey<Biome> HAS_BUTTERFLIES = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_butterflies"));
+        /** Die neuen Begleiter (2.5.4): Raben in dunklen Wäldern, Taigas und windigen Höhen, Eulen in den Wäldern und im Schnee. */
+        public static final TagKey<Biome> HAS_RAVENS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_ravens"));
+        public static final TagKey<Biome> HAS_OWLS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_owls"));
         public static final TagKey<Biome> HAS_GEESE = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_geese"));
         public static final TagKey<Biome> HAS_WILL_O_WISPS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_will_o_wisps"));
         public static final TagKey<Biome> HAS_CAVE_TROLLS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_cave_trolls"));

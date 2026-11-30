@@ -25,6 +25,18 @@
       },
       "trigger": "minecraft:tame_animal"
     },
+    "fox": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:fox"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    },
     "griffin": {
       "conditions": {
         "entity": {
@@ -49,6 +61,18 @@
       },
       "trigger": "minecraft:tame_animal"
     },
+    "owl": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:owl"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    },
     "parrot": {
       "conditions": {
         "entity": {
@@ -56,6 +80,18 @@
           "entity": "this",
           "predicate": {
             "minecraft:entity_type": "kingdomsatwar:parrot"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    },
+    "raven": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:raven"
           }
         }
       },
@@ -105,7 +141,10 @@
       "wolf",
       "cat",
       "parrot",
-      "griffin"
+      "griffin",
+      "raven",
+      "owl",
+      "fox"
     ]
   ],
   "sends_telemetry_event": true

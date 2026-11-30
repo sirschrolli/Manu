@@ -121,6 +121,8 @@ public final class ClientSetup {
         event.registerLayerDefinition(ModModelLayers.MIRE_SNAPPER, io.github.sirschrolli.kingdomsatwar.client.model.geom.MireSnapperGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.FLAMINGO, io.github.sirschrolli.kingdomsatwar.client.model.geom.FlamingoGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.BUTTERFLY, io.github.sirschrolli.kingdomsatwar.client.model.geom.ButterflyGeometry::createLayer);
+        event.registerLayerDefinition(ModModelLayers.RAVEN, io.github.sirschrolli.kingdomsatwar.client.model.geom.RavenGeometry::createLayer);
+        event.registerLayerDefinition(ModModelLayers.OWL, io.github.sirschrolli.kingdomsatwar.client.model.geom.OwlGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.SOLDIER, SoldierModel::createLayer);
         event.registerLayerDefinition(ModModelLayers.SOLDIER_RANK,
                 () -> SoldierModel.createLayer(new net.minecraft.client.model.geom.builders.CubeDeformation(0.3f)));
@@ -370,6 +372,15 @@ public final class ClientSetup {
                 io.github.sirschrolli.kingdomsatwar.client.renderer.biome.FlamingoRenderer::new);
         event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.BUTTERFLY.get(),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.biome.ButterflyRenderer::new);
+        // die neuen Begleiter (2.5.4): Kolkrabe und Nebelkrähe, Uhu und Schneeeule
+        event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.RAVEN.get(),
+                context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.biome.CompanionBirdRenderer<>(context,
+                        new io.github.sirschrolli.kingdomsatwar.client.renderer.biome.RavenModel(context.bakeLayer(ModModelLayers.RAVEN)), 0.3f,
+                        KingdomsAtWar.id("textures/entity/raven/raven.png"), KingdomsAtWar.id("textures/entity/raven/hooded_crow.png")));
+        event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.OWL.get(),
+                context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.biome.CompanionBirdRenderer<>(context,
+                        new io.github.sirschrolli.kingdomsatwar.client.renderer.biome.OwlModel(context.bakeLayer(ModModelLayers.OWL)), 0.35f,
+                        KingdomsAtWar.id("textures/entity/owl/eagle_owl.png"), KingdomsAtWar.id("textures/entity/owl/snowy_owl.png")));
         event.registerEntityRenderer(ModEntities.MONSTER_SHOT.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.monster.MonsterShotRenderer::new);
         // Drachen-Bosse (Modell in Grundgröße, im Spiel ×2,1)
         event.registerEntityRenderer(ModEntities.PYRRHON.get(), context -> new DragonBossRenderer<>(context,

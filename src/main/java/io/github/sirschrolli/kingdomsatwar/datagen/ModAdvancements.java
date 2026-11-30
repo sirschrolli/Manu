@@ -914,7 +914,26 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .when("wolf", p -> p.tamed(ModEntities.WOLF.get())).when("cat", p -> p.tamed(ModEntities.CAT.get()))
                 .when("parrot", p -> p.tamed(ModEntities.PARROT.get()))
                 .when("griffin", p -> p.tamed(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.GRIFFIN.get()))
+                .when("raven", p -> p.tamed(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.RAVEN.get()))
+                .when("owl", p -> p.tamed(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.OWL.get()))
+                .when("fox", p -> p.tamed(ModEntities.FOX.get()))
                 .text("Faithful Friend", "Treuer Gefährte", "Tame a companion", "Zähme einen Begleiter");
+        // die neuen Begleiter (2.5.4): Rabe, Eule und Fuchs – und alle drei
+        node("adventure/raven", "adventure/companion", io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.RAVEN_SPAWN_EGG)
+                .when("raven", p -> p.tamed(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.RAVEN.get()))
+                .text("A Glint of Gold", "Glänzende Freundschaft", "Win a raven over with gold", "Gewinne einen Raben mit Gold");
+        node("adventure/owl", "adventure/companion", io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.OWL_SPAWN_EGG)
+                .when("owl", p -> p.tamed(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.OWL.get()))
+                .text("Night Watch", "Nachtwache", "Tame an owl", "Zähme eine Eule");
+        node("adventure/fox", "adventure/companion", vanilla(Items.CHICKEN))
+                .when("fox", p -> p.tamed(ModEntities.FOX.get()))
+                .text("Sly Companion", "Schlauer Gefährte", "Tame a fox with raw chicken", "Zähme einen Fuchs mit rohem Hühnchen");
+        node("adventure/wild_companions", "adventure/companion", vanilla(Items.SPYGLASS)).challenge()
+                .when("raven", p -> p.tamed(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.RAVEN.get()))
+                .when("owl", p -> p.tamed(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.OWL.get()))
+                .when("fox", p -> p.tamed(ModEntities.FOX.get()))
+                .text("Feather, Fang and Fur", "Feder, Fang und Fell", "Tame a raven, an owl and a fox",
+                        "Zähme einen Raben, eine Eule und einen Fuchs");
         // der Greif (2.5.3): zähmen, fliegen, der Zugriff aus dem Sturzflug
         node("adventure/griffin", "adventure/companion", vanilla(Items.RABBIT))
                 .when("griffin", p -> p.tamed(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.GRIFFIN.get()))

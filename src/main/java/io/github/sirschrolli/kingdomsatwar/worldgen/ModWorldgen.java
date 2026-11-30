@@ -380,6 +380,8 @@ public final class ModWorldgen {
     public static final ResourceKey<BiomeModifier> PRIMEVAL_ELK_SPAWNS = spawnModifier("add_primeval_elk_spawns");
     public static final ResourceKey<BiomeModifier> STORM_GULL_SPAWNS = spawnModifier("add_storm_gull_spawns");
     public static final ResourceKey<BiomeModifier> GRIFFIN_SPAWNS = spawnModifier("add_griffin_spawns");
+    public static final ResourceKey<BiomeModifier> RAVEN_SPAWNS = spawnModifier("add_raven_spawns");
+    public static final ResourceKey<BiomeModifier> OWL_SPAWNS = spawnModifier("add_owl_spawns");
     public static final ResourceKey<BiomeModifier> EMBER_SALAMANDER_SPAWNS = spawnModifier("add_ember_salamander_spawns");
     public static final ResourceKey<BiomeModifier> MIRE_SNAPPER_SPAWNS = spawnModifier("add_mire_snapper_spawns");
     public static final ResourceKey<BiomeModifier> FLAMINGO_SPAWNS = spawnModifier("add_flamingo_spawns");
@@ -547,6 +549,11 @@ public final class ModWorldgen {
                 io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.STORM_GULL.get(), 10, 3, 6));
         context.register(GRIFFIN_SPAWNS, spawns(biomes, ModTags.Biomes.HAS_GRIFFINS,
                 io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.GRIFFIN.get(), 3, 1, 2));
+        // 2.5.4: Raben in kleinen Trupps, Eulen einzeln oder zu zweit
+        context.register(RAVEN_SPAWNS, spawns(biomes, ModTags.Biomes.HAS_RAVENS,
+                io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.RAVEN.get(), 5, 2, 3));
+        context.register(OWL_SPAWNS, spawns(biomes, ModTags.Biomes.HAS_OWLS,
+                io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.OWL.get(), 3, 1, 2));
         context.register(EMBER_SALAMANDER_SPAWNS, spawns(biomes, ModTags.Biomes.HAS_EMBER_SALAMANDERS,
                 io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.EMBER_SALAMANDER.get(), 8, 1, 3));
         context.register(MIRE_SNAPPER_SPAWNS, spawns(biomes, ModTags.Biomes.HAS_MIRE_SNAPPERS,

@@ -251,6 +251,11 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         this.add(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.FLAMINGO.get(), LootTable.lootTable()
                 .withPool(drop(Items.FEATHER, 0, 2)));
         this.add(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.BUTTERFLY.get(), LootTable.lootTable());
+        // 2.5.4: Rabe und Eule – ein paar Federn
+        this.add(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.RAVEN.get(), LootTable.lootTable()
+                .withPool(drop(Items.FEATHER, 0, 1)));
+        this.add(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.OWL.get(), LootTable.lootTable()
+                .withPool(drop(Items.FEATHER, 0, 2)));
 
         // Wilde Kreaturen
         this.add(ModEntities.WILD_BOAR.get(), LootTable.lootTable()

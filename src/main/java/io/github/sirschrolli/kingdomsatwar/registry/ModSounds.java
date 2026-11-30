@@ -697,6 +697,15 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> FLAMINGO_DEATH = register("entity.flamingo.death");
     public static final DeferredHolder<SoundEvent, SoundEvent> FLAMINGO_FLAP = register("entity.flamingo.flap");
     public static final DeferredHolder<SoundEvent, SoundEvent> FLAMINGO_STEP = register("entity.flamingo.step");
+    // Begleiter (2.5.4): Rabe und Eule
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAVEN_CAW = register("entity.raven.caw");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAVEN_HURT = register("entity.raven.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAVEN_DEATH = register("entity.raven.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAVEN_FLAP = register("entity.raven.flap");
+    public static final DeferredHolder<SoundEvent, SoundEvent> OWL_HOOT = register("entity.owl.hoot");
+    public static final DeferredHolder<SoundEvent, SoundEvent> OWL_HURT = register("entity.owl.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> OWL_DEATH = register("entity.owl.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> OWL_FLAP = register("entity.owl.flap");
 
     private ModSounds() {}
 

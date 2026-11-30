@@ -67,6 +67,9 @@ public final class ModModelLayers {
     public static final ModelLayerLocation MIRE_SNAPPER = new ModelLayerLocation(KingdomsAtWar.id("mire_snapper"), "main");
     public static final ModelLayerLocation FLAMINGO = new ModelLayerLocation(KingdomsAtWar.id("flamingo"), "main");
     public static final ModelLayerLocation BUTTERFLY = new ModelLayerLocation(KingdomsAtWar.id("butterfly"), "main");
+    /** Die neuen Begleiter (2.5.4). */
+    public static final ModelLayerLocation RAVEN = new ModelLayerLocation(KingdomsAtWar.id("raven"), "main");
+    public static final ModelLayerLocation OWL = new ModelLayerLocation(KingdomsAtWar.id("owl"), "main");
 
     /** Zauberwirkungen und Zaubergeschosse. */
     public static final ModelLayerLocation PHOENIX = new ModelLayerLocation(KingdomsAtWar.id("phoenix"), "main");

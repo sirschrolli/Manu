@@ -2,7 +2,8 @@
 """
 Erzeugt die Klänge der Tiere der eigenen Biome (0.85/0.86), für die Minecraft keine passenden Laute hat: das lachende
 "kjau-kjau-kjau" der Sturmmöwe, ihr Kreischen und Flügelklatschen, der durchdringende Adlerschrei des Greifs, sein
-löwenhaftes Grollen und seine schweren Schwingenschläge, das nasale Schnattern der Flamingos. Alles entsteht aus Rauschen und Tönen (Bausteine aus
+löwenhaftes Grollen und seine schweren Schwingenschläge, das nasale Schnattern der Flamingos, das hohle "krok" des Raben
+und das tiefe "u-huu" des Uhus (2.5.4). Alles entsteht aus Rauschen und Tönen (Bausteine aus
 monster_sounds.py und ambience_dsp.py); es werden keine Minecraft-Dateien kopiert.
 
 Aufruf (aus dem Projektordner):
@@ -225,6 +226,115 @@ def flamingo_step(seed: int) -> np.ndarray:
 
 
 # =====================================================================================
+# Rabe und Eule (2.5.4)
+# =====================================================================================
+
+def _croak(seed: int, f0: float, dur: float, shape, vowel: str = "a") -> np.ndarray:
+    """Eine Silbe des Rabenrufs: ein tiefes, hohles, rau knarrendes "krok"."""
+    r = rng(seed)
+    n = int(dur * SR)
+    f = f0 * curve(n, shape)
+    amp = curve(n, [(0, 0), (0.08, 1), (0.5, 0.9), (1, 0)])
+    return pulse_voice(f, amp, seed, vowel=vowel, size=1.2, jitter=0.1, shimmer=0.3, sub=0.45, breath=0.12,
+                       bright=4200 + r.uniform(-300, 300))
+
+
+def raven_caw(seed: int) -> np.ndarray:
+    """Der Ruf des Kolkraben: zwei, drei tiefe, hohle "krok – krok", das dritte etwas höher."""
+    r = rng(seed)
+    y = np.zeros(int(1.8 * SR))
+    t = 0.02
+    base = r.uniform(380, 460)
+    for k in range(2 + int(r.integers(0, 2))):
+        f0 = base * r.uniform(0.95, 1.06) * (1.08 if k == 2 else 1.0)
+        mix_at(y, _croak(seed + k, f0, r.uniform(0.22, 0.3), [(0, 0.92), (0.25, 1.08), (1, 0.86)], "o" if k == 1 else "a"), t,
+               1.0 - k * 0.08)
+        t += r.uniform(0.38, 0.5)
+    return y
+
+
+def raven_hurt(seed: int) -> np.ndarray:
+    """Schmerz: ein kurzes, heiseres "kraak!"."""
+    r = rng(seed)
+    return _croak(seed, r.uniform(580, 660), 0.2, [(0, 1.0), (0.2, 1.2), (1, 0.9)])
+
+
+def raven_death(seed: int) -> np.ndarray:
+    """Tod: ein langes, absinkendes, brechendes Krächzen."""
+    r = rng(seed)
+    return _croak(seed, r.uniform(400, 440), 0.65, [(0, 1.05), (0.2, 1.12), (1, 0.6)])
+
+
+def raven_flap(seed: int) -> np.ndarray:
+    """Auffliegen: drei, vier rauschende, "wuschende" Flügelschläge (Raben hört man fliegen)."""
+    r = rng(seed)
+    y = np.zeros(int(1.0 * SR))
+    for k in range(3 + int(r.integers(0, 2))):
+        mix_at(y, swept(0.15, [(0, 380), (0.5, 1100), (1, 650)], 1.2, [(0, 0), (0.35, 1), (1, 0)], seed + k, flicker=0.35,
+                        flicker_rate=(30.0, 45.0)), k * r.uniform(0.18, 0.21), 1.0 - k * 0.1)
+    return y
+
+
+def _hoo(seed: int, f: np.ndarray, amp: np.ndarray) -> np.ndarray:
+    """Ein Eulenlaut: fast ein reiner Ton, dumpf ("u"), mit einem Hauch Atem."""
+    return tone_voice(f, amp, seed, harmonics=((1, 1.0), (2, 0.18), (3, 0.05)), vib_depth=0.004, vowel="u", wet=0.4, breath=0.05)
+
+
+def owl_hoot(seed: int) -> np.ndarray:
+    """Der Ruf des Uhus: ein tiefes, weiches "u-huu" – die erste Silbe kurz und leise, die zweite voll und leicht absinkend;
+    manchmal folgt nach einer Pause ein zweites."""
+    r = rng(seed)
+    y = np.zeros(int(2.8 * SR))
+    base = r.uniform(300, 340)
+    t = 0.02
+    for rep in range(1 + int(r.integers(0, 2))):
+        n1 = int(0.14 * SR)
+        mix_at(y, _hoo(seed + rep * 2, base * 1.08 * curve(n1, [(0, 0.96), (0.4, 1.0), (1, 0.98)]),
+                       curve(n1, [(0, 0), (0.3, 1), (1, 0)])), t, 0.55)
+        n2 = int(r.uniform(0.38, 0.46) * SR)
+        mix_at(y, _hoo(seed + rep * 2 + 1, base * curve(n2, [(0, 0.98), (0.2, 1.03), (1, 0.9)]),
+                       curve(n2, [(0, 0), (0.12, 1), (0.6, 0.85), (1, 0)])), t + 0.2, 1.0)
+        t += 1.2 + r.uniform(0, 0.2)
+    return y
+
+
+def owl_hurt(seed: int) -> np.ndarray:
+    """Schmerz: ein heiseres Kreischen, das in ein Fauchen übergeht (dazu ein Schnabelknappen)."""
+    r = rng(seed)
+    n = int(0.24 * SR)
+    y = np.zeros(int(0.6 * SR))
+    f = r.uniform(820, 920) * curve(n, [(0, 1.0), (0.25, 1.15), (1, 0.8)])
+    mix_at(y, pulse_voice(f, curve(n, [(0, 0), (0.06, 1), (1, 0)]), seed, vowel="e", size=1.3, jitter=0.12, shimmer=0.35, breath=0.5,
+                          bright=6000), 0.0, 1.0)
+    mix_at(y, swept(0.28, [(0, 2400), (1, 3600)], 1.2, [(0, 0), (0.2, 0.8), (1, 0)], seed + 1), 0.16, 0.45)
+    mix_at(y, clack([(1800, 1.0), (3200, 0.5)], 0.012, seed + 2, q=14), 0.02, 0.5)
+    return y
+
+
+def owl_death(seed: int) -> np.ndarray:
+    """Tod: ein langes, heiseres, absinkendes "huuu"."""
+    r = rng(seed)
+    n = int(0.9 * SR)
+    f = r.uniform(330, 360) * curve(n, [(0, 1.05), (0.25, 1.08), (1, 0.62)])
+    y = _hoo(seed, f, curve(n, [(0, 0), (0.1, 1), (0.6, 0.7), (1, 0)]))
+    hiss = swept(n / SR, [(0, 1600), (1, 900)], 1.4, [(0, 0), (0.3, 0.5), (1, 0)], seed + 1)
+    out = np.zeros(len(y))
+    mix_at(out, y, 0.0, 1.0)
+    mix_at(out, hiss[:len(y)], 0.0, 0.2)
+    return out
+
+
+def owl_flap(seed: int) -> np.ndarray:
+    """Auffliegen: zwei, drei kaum hörbare, weiche Flügelschläge (die Eule fliegt fast lautlos)."""
+    r = rng(seed)
+    y = np.zeros(int(0.9 * SR))
+    for k in range(2 + int(r.integers(0, 2))):
+        mix_at(y, swept(0.22, [(0, 200), (0.5, 520), (1, 300)], 1.0, [(0, 0), (0.4, 1), (1, 0)], seed + k, flicker=0.2,
+                        flicker_rate=(20.0, 30.0)), k * r.uniform(0.26, 0.3), 1.0 - k * 0.15)
+    return y
+
+
+# =====================================================================================
 # Ausgabe
 # =====================================================================================
 
@@ -245,6 +355,14 @@ SYNTH = {
     "flamingo_call": (flamingo_call, 4, (0.9, 0.15), -15.0),
     "flamingo_flap": (flamingo_flap, 3, (0.4, 0.08), -18.0),
     "flamingo_step": (flamingo_step, 4, None, -26.0),
+    "raven_caw": (raven_caw, 4, (1.4, 0.2), -14.0),
+    "raven_hurt": (raven_hurt, 3, (0.5, 0.1), -15.0),
+    "raven_death": (raven_death, 1, (0.9, 0.15), -15.0),
+    "raven_flap": (raven_flap, 3, (0.4, 0.08), -19.0),
+    "owl_hoot": (owl_hoot, 4, (2.2, 0.3), -15.0),
+    "owl_hurt": (owl_hurt, 3, (0.5, 0.1), -15.0),
+    "owl_death": (owl_death, 1, (1.2, 0.2), -16.0),
+    "owl_flap": (owl_flap, 3, (0.4, 0.08), -27.0),
 }
 
 # Wesen: {Klang: Reichweite in Blöcken}
@@ -252,6 +370,8 @@ REACH = {
     "storm_gull": {"call": 48, "hurt": 20, "death": 24, "flap": 16, "step": 10},
     "griffin": {"screech": 96, "growl": 24, "wings": 32, "hurt": 32, "death": 48, "strike": 20, "step": 14},
     "flamingo": {"call": 40, "flap": 16, "step": 10},
+    "raven": {"caw": 48, "hurt": 16, "death": 20, "flap": 14},
+    "owl": {"hoot": 64, "hurt": 16, "death": 20, "flap": 8},
 }
 
 EVENTS = {f"entity.{creature}.{sound}": ([f"{creature}_{sound}"], reach)

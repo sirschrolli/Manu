@@ -41,7 +41,7 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               quetzara, quetzara_segment, quetzara_tail, quetzara_feather, venom_glob,
                               schrolli, seraphling, divine_spear, divine_feather, divine_halo, divine_planet,
                               snow_leopard, primeval_elk, storm_gull, griffin, ember_salamander, mire_snapper, flamingo, butterfly,
-                              mud_ball, vampire)
+                              mud_ball, vampire, raven, owl)
 from entitygen.paint import paint_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -199,6 +199,11 @@ def main():
                 mire_snapper.PALETTES, preview, same_seed=True)
     write_model(flamingo, "FlamingoGeometry", "Geometrie des Flamingos (Ruhehaltung: Flügel ausgebreitet).", "flamingo",
                 flamingo.PALETTES, preview, same_seed=True)
+    # Begleiter (2.5.4)
+    write_model(raven, "RavenGeometry", "Geometrie des Raben (Ruhehaltung: Flügel ausgebreitet).", "raven",
+                raven.PALETTES, preview, same_seed=True)
+    write_model(owl, "OwlGeometry", "Geometrie der Eule (Ruhehaltung: Flügel ausgebreitet, Leib waagrecht).", "owl",
+                owl.PALETTES, preview, same_seed=True)
     write_model(butterfly, "ButterflyGeometry", "Geometrie der Schmetterlinge (Flügelform in der Textur).", "butterfly",
                 butterfly.PALETTES, preview, same_seed=True)
     # Eigene Tiere (ersetzen die Vanilla-Tiere)

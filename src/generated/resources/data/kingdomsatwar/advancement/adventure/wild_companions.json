@@ -1,0 +1,65 @@
+{
+  "parent": "kingdomsatwar:adventure/companion",
+  "criteria": {
+    "fox": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:fox"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    },
+    "owl": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:owl"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    },
+    "raven": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:raven"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.wild_companions.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:spyglass"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.wild_companions.title"
+    }
+  },
+  "requirements": [
+    [
+      "raven"
+    ],
+    [
+      "owl"
+    ],
+    [
+      "fox"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

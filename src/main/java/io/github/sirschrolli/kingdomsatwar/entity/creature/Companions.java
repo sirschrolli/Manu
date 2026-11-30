@@ -10,14 +10,14 @@ import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Das Gemeinsame der zähmbaren Begleiter (seit 2.0: Glutsalamander, Pilzling, dazu der Schneeleopard): die Begrüßung nach
- * dem Zähmen und wen ein Begleiter angreifen darf.
+ * Das Gemeinsame der zähmbaren Begleiter (seit 2.0: Glutsalamander, Pilzling, dazu der Schneeleopard; 2.5.3 der Greif, 2.5.4
+ * Rabe, Eule und Fuchs): die Begrüßung nach dem Zähmen und wen ein Begleiter angreifen darf.
  */
 public final class Companions {
     private Companions() {}
 
     /** Nach dem Zähmen: eine Zeile im Chat und der Hinweis, wie man ihn sitzen lässt. */
-    public static void welcome(Player player, TamableAnimal animal) {
+    public static void welcome(Player player, LivingEntity animal) {
         if (player instanceof ServerPlayer server) {
             server.sendSystemMessage(Component.translatable("message.kingdomsatwar.companion.tamed", animal.getDisplayName())
                     .withStyle(ChatFormatting.GREEN));
@@ -36,6 +36,8 @@ public final class Companions {
         if (target instanceof net.minecraft.world.entity.animal.equine.AbstractHorse horse && horse.isTamed()) {
             return false;
         }
-        return !(target instanceof TamableAnimal animal && animal.isTame());
+        // keine gezähmten Tiere (auch kein gezähmter Fuchs)
+        return !(target instanceof TamableAnimal animal && animal.isTame())
+                && !(target instanceof io.github.sirschrolli.kingdomsatwar.entity.creature.wild.WildFox fox && fox.isTame());
     }
 }

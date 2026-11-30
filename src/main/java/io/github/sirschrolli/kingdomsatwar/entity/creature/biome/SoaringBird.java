@@ -10,10 +10,12 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -29,8 +31,9 @@ import org.jspecify.annotations.Nullable;
  * nach einer Weile sucht er sich einen Landeplatz, sinkt darauf zu und setzt auf. Am Boden geht er umher, bis er wieder
  * auffliegt – aus Laune, oder weil ihm jemand zu nahe kommt. Fallschaden nimmt er nie.
  *
- * <p>Seit 2.5.3 lässt sich ein solcher Vogel zähmen (der Greif): Ein gezähmter kreist und landet nicht mehr nach eigener
- * Laune – das lenken seine eigenen Ziele (bei seinem Herrn bleiben, sitzen, ihn tragen).
+ * <p>Seit 2.5.3 lässt sich ein solcher Vogel zähmen (der Greif, seit 2.5.4 auch Rabe und Eule): Ein gezähmter kreist und landet
+ * nicht mehr nach eigener Laune – er bleibt bei seinem Herrn ({@link AccompanyGoal}), landet auf Befehl ({@link SettleGoal}) und
+ * sitzt dann.
  */
 public abstract class SoaringBird extends TamableAnimal {
     private static final EntityDataAccessor<Boolean> DATA_FLYING = SynchedEntityData.defineId(SoaringBird.class, EntityDataSerializers.BOOLEAN);
@@ -202,7 +205,7 @@ public abstract class SoaringBird extends TamableAnimal {
         for (int i = 0; i < 24; i++) {
             int x = Mth.floor(this.getX()) + this.random.nextInt(r * 2 + 1) - r;
             int z = Mth.floor(this.getZ()) + this.random.nextInt(r * 2 + 1) - r;
-            int y = this.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            int y = this.level().getHeight(this.landingHeightmap(), x, z);
             BlockPos pos = new BlockPos(x, y, z);
             BlockState ground = this.level().getBlockState(pos.below());
             if (!this.level().getBlockState(pos).isAir() && !this.level().getBlockState(pos).canBeReplaced()) {
@@ -218,6 +221,11 @@ public abstract class SoaringBird extends TamableAnimal {
             }
         }
         return best;
+    }
+
+    /** Wo er landet: auf dem Boden (unter dem Laub) – die Eule auch oben in den Wipfeln. */
+    protected Heightmap.Types landingHeightmap() {
+        return Heightmap.Types.MOTION_BLOCKING_NO_LEAVES;
     }
 
     /** Wie gern er hier landet (höher ist besser). */
@@ -258,6 +266,50 @@ public abstract class SoaringBird extends TamableAnimal {
     /** Fliegt auf, wenn man ihn trifft (Möwe ja, Greif nein). */
     protected boolean shouldFleeUpward() {
         return true;
+    }
+
+    // =====================================================================================
+    // Gezähmt: beim Herrn bleiben
+    // =====================================================================================
+
+    /** Ab dieser Entfernung zu seinem Herrn geht er ihm nach (am Boden). */
+    protected double followDistance() {
+        return 6.0;
+    }
+
+    /** Ab dieser Entfernung (oder wenn der Herr hoch oben oder selbst in der Luft ist) fliegt er ihm nach. */
+    protected double flightDistance() {
+        return 14.0;
+    }
+
+    /** So weit neben seinem Herrn landet er. */
+    protected double landingDistance() {
+        return 2.6;
+    }
+
+    /** So weit kreist er über seinem Herrn. */
+    protected double circleRadius() {
+        return 3.0;
+    }
+
+    /** Frisst gerade (dann folgt er nicht). */
+    protected boolean isEating() {
+        return false;
+    }
+
+    /** Der Herr, wenn er da ist (lebt, in derselben Welt, kein Zuschauer). */
+    public @Nullable LivingEntity presentOwner() {
+        LivingEntity owner = this.getOwner();
+        return owner != null && owner.isAlive() && !owner.isSpectator() && owner.level() == this.level() ? owner : null;
+    }
+
+    /** Ist der Herr in der Luft (Elytren, Kreativflug, auf einem fliegenden Reittier)? */
+    protected static boolean aloft(LivingEntity owner) {
+        if (owner.onGround() || owner.isInWater()) {
+            return false;
+        }
+        return owner.isFallFlying() || owner instanceof Player p && p.getAbilities().flying
+                || owner.getVehicle() != null && owner.getVehicle().isFlyingVehicle();
     }
 
     // =====================================================================================
@@ -499,6 +551,134 @@ public abstract class SoaringBird extends TamableAnimal {
         @Override
         public void tick() {
             this.goal.tick();
+        }
+    }
+
+    /**
+     * Gezähmt: bleibt bei seinem Herrn. Ist er nah, geht er neben ihm her; ist er weit fort, hoch über ihm oder selbst in der Luft,
+     * fliegt er ihm nach und kreist über ihm – und landet wieder neben ihm, sobald der Herr steht. Ist er sehr weit fort, kommt er
+     * nach (wie ein Wolf). Junge, die noch nicht fliegen, laufen und kommen nach.
+     */
+    protected final class AccompanyGoal extends Goal {
+        private double angle;
+        private int repath;
+
+        public AccompanyGoal() {
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            SoaringBird bird = SoaringBird.this;
+            if (!bird.isTame() || bird.isOrderedToSit() || bird.isVehicle() || bird.isPassenger() || bird.busy || bird.isEating()
+                    || bird.isLeashed()) {
+                return false;
+            }
+            LivingEntity owner = bird.presentOwner();
+            return owner != null && (bird.isFlying() || bird.distanceTo(owner) > bird.followDistance());
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            SoaringBird bird = SoaringBird.this;
+            LivingEntity owner = bird.presentOwner();
+            return owner != null && bird.isTame() && !bird.isOrderedToSit() && !bird.isVehicle() && !bird.busy && !bird.isLeashed()
+                    && (bird.isFlying() || bird.distanceTo(owner) > bird.followDistance() * 0.5);
+        }
+
+        @Override
+        public void start() {
+            SoaringBird bird = SoaringBird.this;
+            LivingEntity owner = bird.presentOwner();
+            this.angle = owner == null ? 0.0 : Math.atan2(bird.getZ() - owner.getZ(), bird.getX() - owner.getX());
+            this.repath = 0;
+        }
+
+        @Override
+        public void stop() {
+            SoaringBird.this.getNavigation().stop();
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            SoaringBird bird = SoaringBird.this;
+            LivingEntity owner = bird.presentOwner();
+            if (owner == null) {
+                return;
+            }
+            bird.getLookControl().setLookAt(owner, 10.0f, bird.getMaxHeadXRot());
+            double dist = bird.distanceTo(owner);
+            boolean ownerAloft = aloft(owner);
+            if (dist > 48.0) {
+                bird.tryToTeleportToOwner();
+                return;
+            }
+            if (!bird.isFlying()) {
+                boolean far = dist > bird.flightDistance() || ownerAloft || owner.getY() - bird.getY() > 4.0;
+                if (far && !bird.isBaby()) {
+                    bird.takeOff();
+                    return;
+                }
+                if (far && dist > bird.flightDistance()) {
+                    bird.tryToTeleportToOwner();
+                    return;
+                }
+                if (--this.repath <= 0) {
+                    this.repath = 10;
+                    bird.getNavigation().moveTo(owner, dist > bird.followDistance() * 1.5 ? 1.3 : 1.0);
+                }
+                return;
+            }
+            if (!ownerAloft && dist < bird.flightDistance() * 0.65) {
+                // neben ihm landen
+                double tx = owner.getX() + Math.cos(this.angle) * bird.landingDistance();
+                double tz = owner.getZ() + Math.sin(this.angle) * bird.landingDistance();
+                bird.flyTo(tx, bird.groundY(tx, tz) + 0.05, tz, 0.6);
+                if (bird.onGround() || bird.verticalCollisionBelow) {
+                    bird.land();
+                }
+                return;
+            }
+            // hinterher, und über ihm kreisen
+            this.angle += 0.06 * 3.0 / Math.max(1.0, bird.circleRadius());
+            double radius = bird.circleRadius() * (ownerAloft ? 1.5 : 1.0);
+            double tx = owner.getX() + Math.cos(this.angle) * radius;
+            double tz = owner.getZ() + Math.sin(this.angle) * radius;
+            double ty = Math.max(owner.getY() + (ownerAloft ? 1.0 : radius + 1.0), bird.groundY(tx, tz) + 2.0);
+            bird.flyTo(tx, ty, tz, dist > 16.0 ? 1.8 : 1.1);
+        }
+    }
+
+    /** Gezähmt in der Luft, aber zum Sitzen geschickt (oder der Herr ist fort): hinab und landen. */
+    protected final class SettleGoal extends Goal {
+        public SettleGoal() {
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            SoaringBird bird = SoaringBird.this;
+            return bird.isTame() && bird.isFlying() && !bird.isVehicle() && !bird.busy
+                    && (bird.isOrderedToSit() || bird.presentOwner() == null);
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            SoaringBird bird = SoaringBird.this;
+            bird.flyTo(bird.getX(), bird.groundY(bird.getX(), bird.getZ()) + 0.05, bird.getZ(), 0.5);
+            if (bird.onGround() || bird.verticalCollisionBelow || bird.isInWater()) {
+                bird.land();
+            }
         }
     }
 }

@@ -78,6 +78,28 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
                 .add(Biomes.MEADOW)
                 .add(Biomes.SUNFLOWER_PLAINS)
                 .add(Biomes.CHERRY_GROVE);
+        // 2.5.4: Raben (Kolkrabe, selten Nebelkrähe) in den dunklen Wäldern, Taigas, im bleichen Garten und auf den windigen
+        // Höhen; Eulen (Uhu, im Schnee die Schneeeule) in den Wäldern und verschneiten Ebenen
+        this.tag(ModTags.Biomes.HAS_RAVENS)
+                .add(Biomes.DARK_FOREST)
+                .add(Biomes.PALE_GARDEN)
+                .add(Biomes.TAIGA)
+                .add(Biomes.SNOWY_TAIGA)
+                .add(Biomes.OLD_GROWTH_PINE_TAIGA)
+                .add(Biomes.OLD_GROWTH_SPRUCE_TAIGA)
+                .add(Biomes.WINDSWEPT_HILLS)
+                .add(Biomes.WINDSWEPT_FOREST)
+                .add(Biomes.WINDSWEPT_GRAVELLY_HILLS)
+                .add(OverworldBiomes.PRIMEVAL_FOREST)
+                .add(OverworldBiomes.MIST_MOOR);
+        this.tag(ModTags.Biomes.HAS_OWLS)
+                .add(Biomes.FOREST)
+                .add(Biomes.BIRCH_FOREST)
+                .add(Biomes.OLD_GROWTH_BIRCH_FOREST)
+                .add(Biomes.DARK_FOREST)
+                .add(Biomes.SNOWY_PLAINS)
+                .add(Biomes.SNOWY_TAIGA)
+                .add(OverworldBiomes.PRIMEVAL_FOREST);
         this.tag(ModTags.Biomes.HAS_GEESE)
                 .addTag(BiomeTags.IS_RIVER)
                 .addTag(Tags.Biomes.IS_SWAMP)

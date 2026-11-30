@@ -136,7 +136,7 @@ final class BiomeBeastGameTests {
     // =====================================================================================
 
     /** Boden und eine Mauer rundum (drei hoch), damit niemand davonläuft; darüber frei. */
-    private static void pen(GameTestHelper helper, Block ground) {
+    static void pen(GameTestHelper helper, Block ground) {
         for (int x = 0; x < 9; x++) {
             for (int z = 0; z < 9; z++) {
                 helper.setBlock(x, 0, z, ground);
@@ -149,7 +149,7 @@ final class BiomeBeastGameTests {
     }
 
     /** Die eigene Arena, nach oben weit (fliegende Tiere); die Nachbartests liegen 14 Blöcke weiter. */
-    private static AABB area(GameTestHelper helper) {
+    static AABB area(GameTestHelper helper) {
         return new AABB(Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(-2, -1, -2))),
                 Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(11, 40, 11))));
     }
@@ -158,7 +158,7 @@ final class BiomeBeastGameTests {
      * Räumt die eigene Arena auf – aber nur, was diesem Test gehört (oder niemandem, wie liegengebliebene Gegenstände):
      * Möwen und Falter fliegen weit, und früher räumte der Nachbartest sie mitunter einfach mit ab.
      */
-    private static void cleanup(GameTestHelper helper, Entity... extra) {
+    static void cleanup(GameTestHelper helper, Entity... extra) {
         String mine = owner(helper);
         for (Entity e : helper.getLevel().getEntitiesOfClass(Entity.class, area(helper), e -> !(e instanceof Player))) {
             boolean foreign = e.entityTags().stream().anyMatch(tag -> tag.startsWith(OWNER_TAG) && !tag.equals(mine));
@@ -178,7 +178,7 @@ final class BiomeBeastGameTests {
      * Test mit (sonst blieb eine Möwe mitunter in einem ungeladenen Chunk mitten in der Luft stehen). Freigegeben wird nicht:
      * Nachbartests teilen sich die Chunks, und die Testwelt wird ohnehin verworfen.
      */
-    private static void keepLoaded(GameTestHelper helper) {
+    static void keepLoaded(GameTestHelper helper) {
         BlockPos center = helper.absolutePos(new BlockPos(4, 0, 4));
         int cx = center.getX() >> 4;
         int cz = center.getZ() >> 4;
@@ -190,12 +190,12 @@ final class BiomeBeastGameTests {
     }
 
     /** Kennzeichnet ein Wesen als zu diesem Test gehörig (siehe {@link #cleanup}). */
-    private static <T extends Entity> T own(GameTestHelper helper, T entity) {
+    static <T extends Entity> T own(GameTestHelper helper, T entity) {
         entity.addTag(owner(helper));
         return entity;
     }
 
-    private static String owner(GameTestHelper helper) {
+    static String owner(GameTestHelper helper) {
         return OWNER_TAG + helper.absolutePos(BlockPos.ZERO).asLong();
     }
 
@@ -206,7 +206,7 @@ final class BiomeBeastGameTests {
     }
 
     /** Ein Spieler, der wirklich im Überlebensmodus ist (der Test-Spieler des Frameworks gilt immer als kreativ). */
-    private static ServerPlayer survivor(GameTestHelper helper, BlockPos pos, float yaw) {
+    static ServerPlayer survivor(GameTestHelper helper, BlockPos pos, float yaw) {
         ServerLevel level = helper.getLevel();
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-survivor"), false);
         ServerPlayer player = new ServerPlayer(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation()) {
@@ -221,18 +221,18 @@ final class BiomeBeastGameTests {
         return place(helper, player, pos, yaw);
     }
 
-    private static ServerPlayer place(GameTestHelper helper, ServerPlayer player, BlockPos pos, float yaw) {
+    static ServerPlayer place(GameTestHelper helper, ServerPlayer player, BlockPos pos, float yaw) {
         Vec3 at = helper.absoluteVec(Vec3.atBottomCenterOf(pos));
         player.snapTo(at.x, at.y, at.z, yaw, 0.0f);
         player.setYHeadRot(yaw);
         return player;
     }
 
-    private static void remove(GameTestHelper helper, ServerPlayer player) {
+    static void remove(GameTestHelper helper, ServerPlayer player) {
         helper.getLevel().getServer().getPlayerList().remove(player);
     }
 
-    private static void expect(GameTestHelper helper, HolderLookup.RegistryLookup<Biome> biomes, ResourceKey<Biome> biome, TagKey<Biome> tag,
+    static void expect(GameTestHelper helper, HolderLookup.RegistryLookup<Biome> biomes, ResourceKey<Biome> biome, TagKey<Biome> tag,
             boolean in) {
         helper.assertTrue(biomes.getOrThrow(biome).is(tag) == in, biome.identifier().getPath() + (in ? " fehlt in " : " gehört nicht in ")
                 + tag.location().getPath());
@@ -421,7 +421,7 @@ final class BiomeBeastGameTests {
     }
 
     /** Ein Spieler im Überlebensmodus, der wirklich etwas aus der Hand gibt (die Tests beginnen sonst im Kreativmodus). */
-    private static ServerPlayer feeder(GameTestHelper helper, BlockPos pos, float yaw) {
+    static ServerPlayer feeder(GameTestHelper helper, BlockPos pos, float yaw) {
         ServerPlayer player = survivor(helper, pos, yaw);
         player.getAbilities().instabuild = false;
         player.getAbilities().invulnerable = false;

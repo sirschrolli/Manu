@@ -8,6 +8,8 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **2.5.4 – Neue Begleiter: Rabe, Eule und Fuchs.** In den dunklen Wäldern, Taigas und auf den windigen Höhen ziehen jetzt **Raben** in kleinen Trupps (der Kolkrabe, selten die Nebelkrähe), in den Wäldern und im Schnee leben **Eulen** (der Uhu und die Schneeeule) – bei Tag dösen sie mit geschlossenen Augen, den Kopf drehen sie weit herum. Beide sind scheu: Wer sich **geduckt** nähert, kann dem Raben ein **Goldklümpchen**, der Eule **rohes Kaninchen** reichen – etwa jeder fünfte Bissen macht sie zu Gefährten. Der gezähmte Rabe ist ein **Späher**: Monster nahe seinem Herrn leuchten auf, und er krächzt eine Warnung. Die gezähmte Eule hält **Nachtwache**: Bei Nacht sieht ihr Herr in ihrer Nähe mit ihren Augen, und sie jagt die Phantome. Und der **Fuchs** lässt sich mit **rohem Hühnchen** zähmen – er vertraut seinem Herrn, folgt ihm, verteidigt ihn, lässt dessen Hühner in Ruhe und **gräbt ihm hin und wieder etwas aus**. Vier neue Fortschritte.
+>
 > **2.5.3 – Greif zähmen.** Der **Greif** der Felsschluchten lässt sich zähmen: Wer sich ihm **geduckt** nähert, kann ihm rohes Kaninchen- oder Hühnerfleisch reichen – meist frisst er nur, etwa jeder sechste Bissen macht den Spender zu seinem Herrn; wer aufrecht kommt, vor dem scheut er und fliegt auf. Gezähmt hat er mehr Leben, bleibt bei seinem Herrn (geht neben ihm her, fliegt ihm nach und landet wieder neben ihm), sitzt auf Befehl und stößt auf jeden herab, mit dem sein Herr kämpft. Mit einem **Sattel** – blaue Decke mit Goldborte, Ledersitz, Satteltaschen – **trägt er dich**: am Boden wie ein Pferd, mit der Sprungtaste hebt er ab und steigt, in der Luft fliegt er, wohin du schaust (gut 20 Blöcke je Sekunde). Steil hinab wird es ein **Sturzflug**, und wen er dabei erreicht, den schlägt er mit den Fängen. Zwei gezähmte Greife bekommen ein Junges. Drei neue Fortschritte: **Greifenzähmer**, **Hoch zu Greif** und **Fänge voran**. Außerdem heben gerittene **Drachen** jetzt auch auf dem Server ab – ein Server ohne „allow-flight“ warf Drachenreiter bisher nach vier Sekunden in der Luft hinaus.
 >
 > **2.5.2 – Berittener Kampf.** Die **Ritterlanze**: lang, mit Brechscheibe und Stahlspitze. Gedrückt halten legt sie ein – getroffen wird mit der Wucht, mit der man anreitet: im Galopp gewaltig (bis 19 Schaden), zu Fuß gar nicht. Wer im Sattel sitzt, fliegt hinaus und taumelt; harte Stöße lassen Holz splittern. Ruhend trägt man sie aufrecht; gefärbt trägt sie einen **Wimpel** mit Schwalbenschwanz und eine Spirale um den Schaft. Der **Reiterhieb**: Schwert, Axt und Keule treffen aus dem Sattel im Galopp bis anderthalbfach. Die **Stechpuppe**: ein Übungsziel mit Schild und Sandsack – im Galopp getroffen kreist der Balken, und die Wucht wird bewertet (Treffer, guter Stoß, Meisterstoß); wer zu langsam ist, den holt der Sandsack aus dem Sattel. Die Lanzenreiter des Heeres tragen jetzt die Ritterlanze mit blauem Wimpel. Zwei neue Fortschritte: **Aus dem Sattel** und **Meisterstoß**.
@@ -526,6 +528,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Neue Begleiter** (seit 2.5.4): Rabe (Kolkrabe, Nebelkrähe) und Eule (Uhu, Schneeeule) mit eigenem Modell, eigenen Klängen und eigenem Auftreten; geduckt zähmen (Goldklümpchen, rohes Kaninchen; etwa jeder fünfte Bissen), folgen im Flug, landen neben dem Herrn, sitzen auf Befehl, kämpfen mit; der Rabe als Späher (Monster leuchten auf), die Eule als Nachtwache (Nachtsicht, jagt Phantome); der Fuchs mit rohem Hühnchen zähmbar (vertraut, folgt, verteidigt, verschont Hühner, bringt alle fünf bis zehn Minuten einen Fund); vier Fortschritte | ✅ fertig |
 | **Greif zähmen** (seit 2.5.3): geduckt mit rohem Kaninchen- oder Hühnerfleisch zähmen (etwa jeder sechste Bissen; aufrecht scheut er und fliegt auf), gezähmt 50 Leben, folgt zu Fuß und im Flug, sitzt auf Befehl, kämpft für seinen Herrn; Sattel (Decke, Sitz, Gurt, Taschen); reiten am Boden und in der Luft, Sturzflug mit Zugriff (7,5 bis 12 Schaden); Junge; drei Fortschritte; Drachen heben auch auf dem Server ab | ✅ fertig |
 | **Berittener Kampf** (seit 2.5.2): Ritterlanze (eingelegt Schaden nach der Wucht des Anritts, erst ab 7,5 Blöcken je Sekunde; hebt Reiter aus dem Sattel, splittert; ruhend aufrecht getragen; gefärbt mit Wimpel und Spirale), Reiterhieb (bis anderthalbfach im Galopp), Stechpuppe (Wertung Treffer, guter Stoß, Meisterstoß; kreisender Balken; Sandsack für die Langsamen), Lanzenreiter mit Ritterlanze; zwei Fortschritte | ✅ fertig |
 | **Rossharnische** (seit 2.5.1): Kettenharnisch (Rüstung 6), Stahlharnisch (9, Härte 1) und Mithrilharnisch (13, Härte 2,5) fürs Pferd; gefärbt mit Schabracke (Tuch mit goldenem Saum und Lilien, bis über die Knie, unter dem Sattel, schwingt im Gang), im Kessel abzuwaschen; das Schlachtross der Lanzenreiter im Stahlharnisch mit blauer Schabracke | ✅ fertig |
@@ -564,6 +567,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Neue Begleiter (2.5.4): Raben auf der Lichtung – einer krächzt, die Nebelkrähe auf dem Zaunpfahl; geduckt mit einem Goldklümpchen – der Rabe nimmt an; der Späher bei Nacht, die Monster im Wald leuchten; der Uhu in der Dämmerung, die Schneeeule im Schnee; bei Tag die dösende Eule und die, die den Kopf ganz herumdreht; die Eule im Nachtflug; der Fuchs bringt seinem Herrn einen Fund; alle drei zusammen](docs/bilder/begleiter_2_5_4.jpg)
 
 ![Greif zähmen (2.5.3): der wilde Greif auf seiner Felsnadel, geduckt mit rohem Kaninchen – er nimmt an, gezähmt sitzend mit seinem Jungen, gesattelt (der goldene und der Rostgreif), aufgesessen, das Abheben, hoch über der Schlucht, von der Seite und von vorn, aus eigener Sicht, der Sturzflug auf einen Banditen und der Zugriff mit den Fängen](docs/bilder/greif_2_5_3.jpg)
 
@@ -617,7 +622,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 1. Auf GitHub oben auf **Actions** klicken.
 2. Den neuesten erfolgreichen Lauf von **Build** öffnen (grüner Haken).
-3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.5.3.jar** herunterladen
+3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.5.4.jar** herunterladen
    (dafür musst du bei GitHub angemeldet sein).
 
 Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
@@ -625,7 +630,7 @@ Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
 **Installieren**
 
 1. NeoForge für 26.3 installieren und das NeoForge-Profil einmal im Launcher starten.
-2. Die Datei `kingdomsatwar-2.5.3.jar` in den Ordner `mods` kopieren
+2. Die Datei `kingdomsatwar-2.5.4.jar` in den Ordner `mods` kopieren
    (Windows: `%appdata%\.minecraft\mods`).
 3. Minecraft mit dem NeoForge-Profil starten und eine **neue** Welt anlegen: Die neuen Biome gibt es nur in neu
    angelegten Welten; Dörfer, die neuen Bauwerke, Erze, Kreaturen, Blumen, der Siegelkreis, die Drachennester und
@@ -646,13 +651,13 @@ Im Kreativmodus gibt es sechzehn eigene Tabs.
 Kingdoms at War läuft nur mit freigegebenen Mods (siehe „Regeln“) – dazu gehört **Essential**
 ([essential.gg](https://essential.gg/)). Damit öffnest du deine Welt für Freunde, ohne selbst einen Server aufzusetzen:
 
-1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.5.3.jar` in den Ordner `mods` legen.
+1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.5.4.jar` in den Ordner `mods` legen.
 2. Deine Welt starten, mit **Esc** das Pausenmenü öffnen, im Menü von Essential auf **Host** und dann **Start Hosting**
    klicken und Freunde einladen (bis zu acht spielen gleichzeitig).
 3. Jeder Mitspieler braucht genau dasselbe: NeoForge 26.3, **dieselbe Version** von Kingdoms at War und Essential.
 
 Dein Spiel ist dabei der Server – solange du spielst, können die anderen in deine Welt. Statt Essential geht auch
-**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.5.3.jar` im Ordner `mods`. Jeder hat seinen
+**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.5.4.jar` im Ordner `mods`. Jeder hat seinen
 eigenen Helden, sein eigenes Heer, seine eigenen Siedlungen, sein Fangbuch und sein Intro; die Geschichte der Welt (die
 Chronik), die Bosse und die fremden Reiche erlebt ihr gemeinsam. Tipp: Mit `/gamerule pvp false` können Spieler einander
 nicht verletzen – und ihre Heere verschonen einander dann auch.
@@ -669,6 +674,26 @@ Rat behält der Herr; mit ✘ setzt er einen Mitregenten ab, und jeder Mitregent
 ---
 
 ## Inhalte
+
+### Neu in 2.5.4: Neue Begleiter – Rabe, Eule und Fuchs
+
+**Der Rabe.** In den dunklen Wäldern, den Taigas, im bleichen Garten, im Urhain, im Nebelmoor und auf den windigen Höhen leben Raben in kleinen Trupps: meist der Kolkrabe – ganz schwarz mit blauviolettem Schimmer, schwerem Schnabel und struppiger Kehle –, selten die Nebelkrähe mit aschgrauem Rücken. Sie ziehen über die Wipfel, landen, schreiten und hüpfen umher, picken, legen neugierig den Kopf schief und krächzen ihr hohles „krok – krok“; dabei verbeugen sie sich und wippen mit dem Schwanz.
+
+**Die Eule.** In den Wäldern lebt der Uhu – rund, mit großem Kopf, Federohren und riesigen orangen Augen –, in den verschneiten Ebenen und der Schneetaiga die weiße Schneeeule mit gelben Augen. Bei Tag sitzt sie still, am liebsten oben in den Bäumen, und döst mit geschlossenen Lidern; erst in der Dämmerung erwacht sie, zieht lautlos ihre Kreise und ruft ihr tiefes „u-huu“. Sie sitzt aufrecht, die Flügel um den Leib gelegt, und dreht den Kopf weit herum (bis 135° zu jeder Seite), ehe sie sich umwendet.
+
+**Zähmen.** Beide sind scheu: Wer aufrecht näher kommt, vor dem fliegen sie auf. Geduckt (Schleichen) reicht man dem Raben ein **Goldklümpchen** – Raben lieben Glänzendes –, der Eule **rohes Kaninchen**. Meist fressen sie nur (Rauch); etwa jeder fünfte Bissen macht den Spender zu ihrem Herrn (Herzen). Gezähmt haben sie doppelt so viel Leben (Rabe 12, Eule 16), folgen ihrem Herrn im Flug, kreisen über ihm und landen neben ihm, sitzen auf Befehl (Rechtsklick mit leerer Hand), fressen verletzt aus der Hand (zwei Herzen) und hacken jeden, mit dem ihr Herr kämpft. Gepaart werden sie nicht – jeder will einzeln gewonnen sein.
+
+**Der Späher.** Ein gezähmter Rabe hält Ausschau: Alle fünf Sekunden lässt er bis zu sechs Monster auf zwanzig Blöcke um seinen Herrn sechs Sekunden lang aufleuchten – auch durch Wände –, und für jede neue Gefahr krächzt er eine Warnung. Gezähmte Tiere lässt er aus, und sitzend späht er nicht.
+
+**Die Nachtwache.** Bei Nacht sieht der Herr einer gezähmten Eule mit ihren Augen: In ihrer Nähe (16 Blöcke) hat er **Nachtsicht**, die laufend erneuert wird und darum nie flackert. Und sie jagt die Phantome, die ihn in der Nacht heimsuchen.
+
+**Der Fuchs.** Füchse lassen sich jetzt zähmen: Wer sich geduckt heranschleicht, kann einem ausgewachsenen Fuchs ein **rohes Hühnchen** reichen (Beeren bleiben fürs Züchten) – etwa jedes fünfte macht ihn zum Gefährten; aufrecht kommt man ohnehin nicht nahe genug heran. Gezähmt vertraut er seinem Herrn wie einem Züchter, hat 20 statt 10 Leben, folgt ihm (ist der weit fort, kommt er nach), sitzt auf Befehl (Rechtsklick mit leerer Hand), verteidigt ihn und fällt an, wen sein Herr angreift – aber dessen Hühner und Kaninchen lässt er in Ruhe. Rohes Hühnchen heilt ihn, und die Jungen gezähmter Füchse gehören demselben Herrn.
+
+**Der Spürfuchs.** Alle fünf bis zehn Minuten schnüffelt der gezähmte Fuchs am Boden, scharrt, gräbt etwas aus und bringt es seinem Herrn: meist Kleinkram – Knochen, Stöcke, Federn, Kaninchenfell, Faden, Feuerstein, Leder, Pilze, ein Ei –, selten eine Hasenpfote oder ein Goldklümpchen.
+
+**Klänge.** Das hohle Krächzen des Raben und sein rauschender Flügelschlag; das tiefe „u-huu“ des Uhus, sein Kreischen und Fauchen und seine fast lautlosen Flügelschläge.
+
+Neue Fortschritte: **Glänzende Freundschaft** (einen Raben mit Gold gewinnen), **Nachtwache** (eine Eule zähmen), **Schlauer Gefährte** (einen Fuchs mit rohem Hühnchen zähmen) und die Herausforderung **Feder, Fang und Fell** (alle drei zähmen). Rabe, Eule und Fuchs zählen auch für **Treuer Gefährte**.
 
 ### Neu in 2.5.3: Greif zähmen
 
@@ -3273,6 +3298,8 @@ mit eigenem Modell, eigenen Bewegungen und eigenen Klängen, alle mit Spawn-Ei.
 | **Urelch** | Urhain, alte Kiefern- und Fichtentaiga | Bulle, Kuh, Kalb | in kleinen Herden; die Bullen tragen **bemooste Schaufeln mit glühenden Leuchtbeeren** und röhren; zähmbar wie ein Pferd (Weizen, Äpfel, Beeren, Heu), mit **Sattel** reitbar und mit **Truhe** ein Packtier; ein angegriffener Bulle **stürmt mit gesenkten Schaufeln** und stößt fort, die Kühe fliehen; Hirschfleisch und Leder |
 | **Sturmmöwe** | Sturmküste, steinige Ufer, Strände | Sturmmöwe (hell), Mantelmöwe (dunkel) | kleine Schwärme kreisen in Bögen über der Küste, landen auf Pfählen, Felsen und dem Wasser, schwimmen, picken und lachen; fliegen auf, wenn man ihnen zu nahe kommt (außer schleichend); **klauen einen gewöhnlichen Fisch aus der Hand** und fliegen damit fort – getroffen lassen sie ihn fallen, nach einer Weile ist er gefressen |
 | **Greif** | Felsschluchten, zerklüftete Savanne | golden (weißer Kopf), Rostgreif | kreist hoch über den Schluchten, landet auf den **höchsten Felsnadeln** und sitzt dort aufrecht; jagt Hasen, Hühner und Gürteltiere im **Sturzflug** (Schwingen zurück, Fänge voran) und frisst nach der Landung; lässt Menschen in Ruhe, warnt mit einem Schrei, wer ihm beim Ruhen nahe kommt, und greift jeden, der ihn angreift, **immer wieder aus der Luft** an – am Boden mit den Krallen; kein Fallschaden; Federn und Leder; seit 2.5.3 **zähmbar** (geduckt mit rohem Kaninchen- oder Hühnerfleisch) und mit **Sattel** zu reiten – am Boden und in der Luft |
+| **Rabe** (2.5.4) | dunkler Wald, Taigas, bleicher Garten, windige Höhen, Urhain, Nebelmoor | Kolkrabe, Nebelkrähe (selten) | in kleinen Trupps; zieht über die Wipfel, landet, schreitet und hüpft, pickt und **krächzt mit Verbeugung**; fliegt auf, wenn man ihm zu nahe kommt (außer schleichend); **zähmbar** mit Goldklümpchen – gezähmt ein **Späher**, der Monster aufleuchten lässt; Federn |
+| **Eule** (2.5.4) | Wälder, Birkenwälder, dunkler Wald, Urhain, verschneite Ebenen, Schneetaiga | Uhu, Schneeeule (im Schnee) | sitzt aufrecht, am liebsten oben in den Bäumen; **döst bei Tag** mit geschlossenen Lidern, erwacht in der Dämmerung, fliegt lautlos und ruft „u-huu“; dreht den Kopf weit herum; **zähmbar** mit rohem Kaninchen – gezähmt hält sie **Nachtwache** (Nachtsicht) und jagt Phantome; Federn |
 | **Glutsalamander** (0.86) | Aschefelder | Glutsalamander (orangerot), Goldsalamander (gelb) | schwarz wie erkaltete Schlacke, Flecken und Risse **leuchten wie Glut** (auch im Dunkeln); feuerfest, **läuft über Lava** wie über festen Boden und sucht sie sogar auf; sonnt sich an Lava und Magma und glüht dann heller; scheu (huscht davon, außer man schleicht); wer ihn schlägt, **verbrennt sich an seiner Haut**; Wasser schadet ihm; mit **Magmacreme** zieht man Junge auf; Magmacreme |
 | **Moorschnapper** (0.86) | Nebelmoor, Sümpfe | – | riesige Schnappschildkröte mit gezacktem, bemoostem Panzer und Hakenschnabel; **lauert reglos** im flachen Wasser und Schlamm, nur Panzer und Kopf ragen heraus; **schnappt blitzschnell** nach Spielern, Monstern, Fröschen, Hasen und Hühnern vor seiner Nase; **faucht** jeden an, der näher kommt; getroffen **zieht er sich in den Panzer zurück** (nimmt dann nur ein Drittel des Schadens) und schnappt danach nach dem Angreifer; atmet unter Wasser, an Land langsam; 30 Leben, starke Panzerung; Schildkrötenschuppen |
 | **Flamingo** (0.86) | Korallenküste, Mangrovensümpfe | Rosaflamingo, Kubaflamingo (kräftig rot) | in **Scharen** von vier bis acht im flachen Wasser; watet mit nach hinten knickenden Fersen, **gründelt mit dem Kopf nach unten**, ruht **auf einem Bein** und steckt nachts den Kopf ins Gefieder; läuft davon, wenn man näher kommt, und **fliegt auf**, wenn man ihm dicht auf den Fersen ist – Hals vor, Beine zurück, rot-schwarze Schwingen –, landet bald wieder im Wasser; Federn |
@@ -6087,7 +6114,7 @@ Das Projekt ist ein normales NeoForge-Projekt mit [ModDevGradle](https://github.
 
 | Befehl | Wirkung |
 |---|---|
-| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.5.3.jar` |
+| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.5.4.jar` |
 | `./gradlew runClient` | Minecraft mit der Mod zum Testen starten |
 | `./gradlew runData` | Modelle, Rezepte, Loot-Tables, Tags, Weltgenerierung und Übersetzungen neu erzeugen |
 | `./gradlew runGameTestServer` | Automatische Tests in einem Minecraft-Server ausführen |
