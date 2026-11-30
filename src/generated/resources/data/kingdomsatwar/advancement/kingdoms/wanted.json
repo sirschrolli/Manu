@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/root",
+  "criteria": {
+    "taken": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.wanted.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:wanted_board"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.wanted.title"
+    }
+  },
+  "requirements": [
+    [
+      "taken"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

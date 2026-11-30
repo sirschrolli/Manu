@@ -381,6 +381,8 @@ public class ModModelProvider extends ModelProvider {
         TailoringModels.register(blocks);
         TailoringModels.registerItems(items);
         TradeModels.register(blocks);
+        BountyModels.register(blocks);
+        BountyModels.registerItems(items);
 
         // --- Gegenstände (flache 2D-Modelle) ---
         // Samen und Zwiebel bekommen ihr Modell schon über createCropBlock (Gegenstand der Feldfrucht).

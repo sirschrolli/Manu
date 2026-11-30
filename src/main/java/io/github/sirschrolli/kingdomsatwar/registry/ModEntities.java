@@ -1035,6 +1035,7 @@ public final class ModEntities {
         DRAGONS.values().forEach(type -> event.put(type.get(), DragonEntity.createAttributes().build()));
         SOLDIERS.values().forEach(type -> event.put(type.get(), SoldierEntity.createAttributes().build()));
         event.put(BANDIT.get(), BanditEntity.createAttributes().build());
+        event.put(Bounty.BANDIT_CAPTAIN.get(), io.github.sirschrolli.kingdomsatwar.bounty.BanditCaptain.createAttributes().build());
         REALM_WARRIORS.values().forEach(type -> event.put(type.get(),
                 io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity.createAttributes().build()));
         event.put(CITIZEN.get(), io.github.sirschrolli.kingdomsatwar.economy.citizen.CitizenEntity.createAttributes().build());

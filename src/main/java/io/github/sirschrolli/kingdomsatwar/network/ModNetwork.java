@@ -16,7 +16,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class ModNetwork {
     /** Erhöhen, wenn sich Nachrichten ändern – Client und Server müssen zusammenpassen. */
-    private static final String PROTOCOL = "21";   // 2.3.1: Kartentisch
+    private static final String PROTOCOL = "22";   // 2.3.2: Steckbriefe
 
     /** Eine angemeldete Nachricht: ihre Art, ihr Codec und die Richtung ({@code toServer}: vom Spiel zum Server). */
     public record Registered(CustomPacketPayload.Type<?> type, StreamCodec<? super RegistryFriendlyByteBuf, ?> codec, boolean toServer) {}
@@ -74,6 +74,7 @@ public final class ModNetwork {
         toServer(registrar, BatFormPayload.TYPE, BatFormPayload.STREAM_CODEC, BatFormPayload::handle);
         toServer(registrar, BloodSkillPayload.TYPE, BloodSkillPayload.STREAM_CODEC, BloodSkillPayload::handle);
         toServer(registrar, ForgeStrikePayload.TYPE, ForgeStrikePayload.STREAM_CODEC, ForgeStrikePayload::handle);
+        toServer(registrar, TakeWantedPayload.TYPE, TakeWantedPayload.STREAM_CODEC, TakeWantedPayload::handle);
         toClient(registrar, OpenSavePlanPayload.TYPE, OpenSavePlanPayload.STREAM_CODEC);
         toClient(registrar, ForgeStartPayload.TYPE, ForgeStartPayload.STREAM_CODEC);
         toClient(registrar, PlanListPayload.TYPE, PlanListPayload.STREAM_CODEC);
@@ -100,6 +101,8 @@ public final class ModNetwork {
         toClient(registrar, HeroPatEffectPayload.TYPE, HeroPatEffectPayload.STREAM_CODEC);
         toClient(registrar, ItemActivationPayload.TYPE, ItemActivationPayload.STREAM_CODEC);
         toClient(registrar, MapTablePayload.TYPE, MapTablePayload.STREAM_CODEC);
+        toClient(registrar, WantedBoardPayload.TYPE, WantedBoardPayload.STREAM_CODEC);
+        toClient(registrar, OpenWantedPayload.TYPE, OpenWantedPayload.STREAM_CODEC);
     }
 
     private static <T extends CustomPacketPayload> void toServer(PayloadRegistrar registrar, CustomPacketPayload.Type<T> type,

@@ -51,6 +51,7 @@ public class ModLanguageProvider extends LanguageProvider {
         SmithingLang.register(this::text);
         TailoringLang.register(this::text);
         TradeLang.register(this::text);
+        BountyLang.register(this::text);
         ModAdvancements.lang(this::text);
         VeterancyLang.register(this::text);
         RulesLang.register(this::text);

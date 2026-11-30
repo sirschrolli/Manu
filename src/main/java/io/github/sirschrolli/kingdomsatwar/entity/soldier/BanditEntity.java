@@ -112,12 +112,38 @@ public class BanditEntity extends Monster implements RangedAttackMob {
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putInt("Variant", this.getVariant());
+        if (this.gang > 0) {
+            output.putInt("Gang", this.gang);
+        }
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         this.setVariant(input.getIntOr("Variant", 0));
+        this.gang = input.getIntOr("Gang", 0);
+        if (this.gang > 0 && this.hasHome()) {
+            this.goalSelector.addGoal(5, new net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal(this, 1.0));
+        }
+    }
+
+    // =====================================================================================
+    // Gesuchte Banden (seit 2.3.2)
+    // =====================================================================================
+
+    /** Zu welcher gesuchten Bande er gehört (0: zu keiner). */
+    private int gang;
+
+    public int gang() {
+        return this.gang;
+    }
+
+    /** Er gehört zur Bande {@code gang} und bleibt in der Nähe ihres Lagers ({@code radius} Blöcke um {@code camp}). */
+    public void joinGang(int gang, BlockPos camp, int radius) {
+        this.gang = gang;
+        this.setHomeTo(camp, radius);
+        this.setPersistenceRequired();
+        this.goalSelector.addGoal(5, new net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal(this, 1.0));
     }
 
     // =====================================================================================

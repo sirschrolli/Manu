@@ -69,6 +69,8 @@ public class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
     private @Nullable Button dispatchButton;
     /** Das Dorf unter der Maus (Platz in der Liste, −1: keins). */
     private int hovered = -1;
+    /** Das Lager einer gesuchten Bande unter der Maus (seit 2.3.2; −1: keins). */
+    private int hoveredCamp = -1;
     private float age;
 
     public MapTableScreen(MapTableMenu menu, Inventory inventory, Component title) {
@@ -226,6 +228,34 @@ public class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
         return x >= this.leftPos + MAP_X + 2 && x < this.leftPos + MAP_X + MAP - 2 && y >= this.topPos + MAP_Y + 2 && y < this.topPos + MAP_Y + MAP - 2;
     }
 
+    /** Das Lager unter der Maus (oder −1) – nur, wenn es näher ist als jedes Dorf. */
+    private int campAt(double mouseX, double mouseY) {
+        if (this.payload == null) {
+            return -1;
+        }
+        int best = -1;
+        double bestDistance = 6.0 * 6.0;
+        List<MapTablePayload.Camp> camps = this.payload.camps();
+        for (int i = 0; i < camps.size(); i++) {
+            float cx = this.mapX(camps.get(i).dx());
+            float cy = this.mapY(camps.get(i).dz());
+            double d = (cx - mouseX) * (cx - mouseX) + (cy - mouseY) * (cy - mouseY);
+            if (d < bestDistance && this.onMap(cx, cy)) {
+                best = i;
+                bestDistance = d;
+            }
+        }
+        int village = this.villageAt(mouseX, mouseY);
+        if (best >= 0 && village >= 0) {
+            MapTablePayload.Village v = this.villages().get(village);
+            double dv = (this.mapX(v.dx()) - mouseX) * (this.mapX(v.dx()) - mouseX) + (this.mapY(v.dz()) - mouseY) * (this.mapY(v.dz()) - mouseY);
+            if (dv < bestDistance) {
+                return -1;
+            }
+        }
+        return best;
+    }
+
     /** Das Dorf unter der Maus (oder −1). */
     private int villageAt(double mouseX, double mouseY) {
         int best = -1;
@@ -266,10 +296,12 @@ public class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
                 g.fill(x + MAP_X + MAP / 2 - 7 + i * 6, y + MAP_Y + MAP / 2 + 6, x + MAP_X + MAP / 2 - 4 + i * 6, y + MAP_Y + MAP / 2 + 9, color);
             }
             this.hovered = -1;
+            this.hoveredCamp = -1;
             return;
         }
         g.blit(RenderPipelines.GUI_TEXTURED, map, x + MAP_X, y + MAP_Y, 0.0f, 0.0f, MAP, MAP, MAP, MAP);
-        this.hovered = this.villageAt(mouseX, mouseY);
+        this.hoveredCamp = this.campAt(mouseX, mouseY);
+        this.hovered = this.hoveredCamp >= 0 ? -1 : this.villageAt(mouseX, mouseY);
         float cx = this.mapX(0.0);
         float cy = this.mapY(0.0);
         int phase = this.menu.phase();
@@ -299,6 +331,21 @@ public class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
             if (i == this.menu.selected() || target == village) {
                 g.blit(RenderPipelines.GUI_TEXTURED, ICONS, vx - 6, vy - 7, 30.0f, 9.0f, 13, 13, 64, 64);
             }
+        }
+        // die Lager gesuchter Banden: gekreuzte Schwerter (grau, wenn der Hauptmann besiegt ist)
+        List<MapTablePayload.Camp> camps = this.payload.camps();
+        for (int i = 0; i < camps.size(); i++) {
+            MapTablePayload.Camp camp = camps.get(i);
+            int kx = Math.round(this.mapX(camp.dx()));
+            int ky = Math.round(this.mapY(camp.dz()));
+            if (!this.onMap(kx, ky)) {
+                continue;
+            }
+            if (i == this.hoveredCamp) {
+                g.fill(kx - 6, ky - 6, kx + 6, ky + 6, 0x40FFF6DA);
+            }
+            int tint = camp.state() == io.github.sirschrolli.kingdomsatwar.bounty.Gang.BROKEN ? 0xFF9C9C9C : 0xFFFFFFFF;
+            g.blit(RenderPipelines.GUI_TEXTURED, ICONS, kx - 4, ky - 4, 44.0f, 9.0f, 9, 9, 64, 64, tint);
         }
         // das Fähnchen des Tischs
         g.blit(RenderPipelines.GUI_TEXTURED, ICONS, Math.round(cx), Math.round(cy) - 10, 22.0f, 9.0f, 7, 11, 64, 64);
@@ -589,7 +636,7 @@ public class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        int index = this.villageAt(event.x(), event.y());
+        int index = this.campAt(event.x(), event.y()) >= 0 ? -1 : this.villageAt(event.x(), event.y());
         if (index >= 0 && event.button() == 0 && this.menu.phase() == MapTableBlockEntity.IDLE) {
             MapTablePayload.Village village = this.village(index);
             if (village != null && reachable(village)) {
@@ -604,6 +651,10 @@ public class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
     @Override
     protected void extractTooltip(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         super.extractTooltip(g, mouseX, mouseY);
+        if (this.payload != null && this.hoveredCamp >= 0 && this.hoveredCamp < this.payload.camps().size() && this.menu.getCarried().isEmpty()) {
+            g.setComponentTooltipForNextFrame(this.font, this.campTooltip(this.payload.camps().get(this.hoveredCamp)), mouseX, mouseY);
+            return;
+        }
         MapTablePayload.Village village = this.village(this.hovered);
         if (village != null && this.menu.getCarried().isEmpty()) {
             g.setComponentTooltipForNextFrame(this.font, this.villageTooltip(village), mouseX, mouseY);
@@ -624,6 +675,26 @@ public class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
                 && by >= BOARD_Y + 17 && by < BOARD_Y + 28) {
             g.setComponentTooltipForNextFrame(this.font, this.demandTooltip(selected), mouseX, mouseY);
         }
+    }
+
+    /** Unter der Maus: das Lager einer gesuchten Bande (seit 2.3.2). */
+    private List<Component> campTooltip(MapTablePayload.Camp camp) {
+        List<Component> lines = new ArrayList<>();
+        lines.add(Component.translatable("gui.kingdomsatwar.map_table.camp", io.github.sirschrolli.kingdomsatwar.bounty.Gang.name(camp.first(), camp.epithet()))
+                .withStyle(ChatFormatting.GOLD));
+        String state = switch (camp.state()) {
+            case io.github.sirschrolli.kingdomsatwar.bounty.Gang.CAMPED -> "camped";
+            case io.github.sirschrolli.kingdomsatwar.bounty.Gang.BROKEN -> "broken";
+            default -> "waiting";
+        };
+        lines.add(Component.translatable("gui.kingdomsatwar.map_table.camp." + state).withStyle(camp.state() == 2 ? ChatFormatting.GREEN : ChatFormatting.GRAY));
+        lines.add(io.github.sirschrolli.kingdomsatwar.bounty.Bounties.direction(net.minecraft.core.BlockPos.ZERO,
+                new net.minecraft.core.BlockPos(camp.dx(), 0, camp.dz())).copy().withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable("item.kingdomsatwar.wanted_poster.reward").withStyle(ChatFormatting.GRAY).append(" ").append(Coins.format(camp.reward())));
+        if (camp.loot() > 0) {
+            lines.add(Component.translatable("item.kingdomsatwar.wanted_poster.loot").withStyle(ChatFormatting.GRAY).append(" ").append(Coins.format(camp.loot())));
+        }
+        return lines;
     }
 
     private List<Component> villageTooltip(MapTablePayload.Village village) {

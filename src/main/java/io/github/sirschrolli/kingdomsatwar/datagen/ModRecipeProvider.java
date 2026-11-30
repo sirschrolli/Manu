@@ -2074,6 +2074,12 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('L', Items.STRIPPED_DARK_OAK_LOG)
                 .unlockedBy("has_compass", has(Items.COMPASS))
                 .save(output, key("map_table"));
+        // die Steckbrieftafel (2.3.2): drei Papiere auf Brettern, zwei Pfosten
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Bounty.WANTED_BOARD.get())
+                .pattern("SPS").pattern("SWS").pattern("S S")
+                .define('P', Items.PAPER).define('W', ItemTags.PLANKS).define('S', Items.STICK)
+                .unlockedBy("has_paper", has(Items.PAPER))
+                .save(output, key("wanted_board"));
     }
 
     /** Die Schneiderei (2.2): der Tisch und die drei Kleidungsstücke (aus Wolle, gefärbt wie Leder). */

@@ -108,8 +108,21 @@ final class VillageSquare {
         // zwei Wächter auf dem Platz
         piece.guard(b, 2, 1, -r + 2, false, true);
         piece.guard(b, -2, 1, r - 2, b.random.nextBoolean());
-        // der Gildenherold mit seinen Aufträgen
+        // der Gildenherold mit seinen Aufträgen; gegenüber am Rand die Steckbrieftafel (2.3.2) mit Blick auf den Platz
         piece.herald(b, -2, 1, -r + 2);
+        wantedBoard(b, p, 2, -(r - 1), Direction.SOUTH);
+    }
+
+    /**
+     * Die Steckbrieftafel des Dorfs (seit 2.3.2): ein Block auf dem Platz, die Seite mit den Steckbriefen nach {@code facing} – nur
+     * wenn dort Platz ist (Luft über festem Boden). Das Vampirdorf hat keine: Dort fragt niemand nach Banditen.
+     */
+    static void wantedBoard(VillageBuilder b, VillagePalette p, int x, int z, Direction facing) {
+        if (p.night || !b.get(x, 1, z).isAir() || !b.get(x, 2, z).isAir() || b.get(x, 0, z).isAir()) {
+            return;
+        }
+        b.set(x, 1, z, io.github.sirschrolli.kingdomsatwar.registry.Bounty.WANTED_BOARD.get().defaultBlockState()
+                .setValue(io.github.sirschrolli.kingdomsatwar.bounty.WantedBoardBlock.FACING, facing));
     }
 
     private static void clear(VillageBuilder b, int x, int z, int height) {

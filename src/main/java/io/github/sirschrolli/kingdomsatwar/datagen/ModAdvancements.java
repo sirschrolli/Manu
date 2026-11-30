@@ -329,6 +329,16 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .when("dispatched", p -> granted())
                 .text("Long-Distance Trade", "Fernhandel", "Send a trade caravan from your map table to another village",
                         "Schicke von deinem Kartentisch eine Handelskarawane in ein anderes Dorf");
+        // Gesuchte Banditen (2.3.2)
+        node("kingdoms/wanted", "kingdoms/root", () -> io.github.sirschrolli.kingdomsatwar.registry.Bounty.WANTED_BOARD.get())
+                .when("taken", p -> granted())
+                .text("Wanted!", "Gesucht!", "Take a wanted poster from a wanted board", "Nimm einen Steckbrief von einer Steckbrieftafel");
+        node("kingdoms/bounty", "kingdoms/wanted", () -> io.github.sirschrolli.kingdomsatwar.registry.Bounty.CAPTAIN_RING.get()).goal()
+                .when("paid", p -> granted())
+                .text("Bounty Hunter", "Kopfgeldjäger", "Bring a bandit captain's signet ring to a wanted board",
+                        "Bring den Siegelring eines Bandenhauptmanns zu einer Steckbrieftafel");
+        node("kingdoms/avenged", "kingdoms/bounty", () -> net.minecraft.world.item.Items.CHEST).challenge().hidden().when("avenged", p -> granted())
+                .text("Settled Accounts", "Abgerechnet", "Win back the loot of a robbed caravan", "Hol die Beute einer überfallenen Karawane zurück");
         node("kingdoms/caravan_gold", "kingdoms/caravan", () -> net.minecraft.world.item.Items.CHEST).goal().when("gold", p -> granted())
                 .text("Rich Cargo", "Reiche Fracht", "Have a caravan bring home at least a gold coin from a single journey",
                         "Lass eine Karawane von einer einzigen Fahrt mindestens eine Goldmünze heimbringen");

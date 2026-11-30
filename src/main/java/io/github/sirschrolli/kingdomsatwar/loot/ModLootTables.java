@@ -120,6 +120,8 @@ public final class ModLootTables {
     public static final ResourceKey<LootTable> SITE_FROST_GROTTO = site("frost_grotto");
     public static final ResourceKey<LootTable> SITE_FROST_GROTTO_CELLAR = site("frost_grotto_cellar");
     public static final ResourceKey<LootTable> SITE_BANDIT_CAMP = site("bandit_camp");
+    /** Das Versteck einer gesuchten Bande (seit 2.3.2): karg – Vorräte, Pfeile, ein paar Münzen. */
+    public static final ResourceKey<LootTable> BOUNTY_HIDEOUT = site("bounty_hideout");
     public static final ResourceKey<LootTable> SITE_CHARCOAL_CAMP = site("charcoal_camp");
     public static final ResourceKey<LootTable> SITE_CHARCOAL_CAMP_SECRET = site("charcoal_camp_secret");
     public static final ResourceKey<LootTable> SITE_EMBER_GATE = site("ember_gate");

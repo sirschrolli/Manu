@@ -328,6 +328,10 @@ public class ModChestLootProvider implements LootTableSubProvider {
         this.output.accept(ModLootTables.SITE_BANDIT_CAMP, coins(vanilla(net.minecraft.world.level.storage.loot.BuiltInLootTables.PILLAGER_OUTPOST),
                 4, 12, 1, 4, 0.2f)
                 .withPool(pool(0, 2, item(ModItems.STEEL_INGOT.get(), 3, 1, 2), item(Items.LEATHER, 4, 1, 3), item(Items.GOLD_NUGGET, 4, 2, 6))));
+        // Versteck einer gesuchten Bande (2.3.2): karg – Vorräte, Pfeile, ein paar Münzen
+        this.output.accept(ModLootTables.BOUNTY_HIDEOUT, coins(LootTable.lootTable()
+                .withPool(pool(2, 4, item(Items.BREAD, 6, 1, 3), item(Items.ARROW, 6, 3, 9), item(Items.LEATHER, 4, 1, 3), item(Items.COOKED_PORKCHOP, 4, 1, 2),
+                        item(Items.TORCH, 4, 2, 5), item(Items.IRON_NUGGET, 3, 2, 6), item(Items.STRING, 3, 1, 4), item(Items.FLINT, 2, 1, 3))), 2, 8, 0, 1, 0.0f));
         // Köhlerei: Vorräte und Karten der Köhler (wie im verlassenen Lager), im Versteck die geheimen Karten
         this.output.accept(ModLootTables.SITE_CHARCOAL_CAMP, coins(vanilla(net.minecraft.world.level.storage.loot.BuiltInLootTables
                 .ABANDONED_CAMP_COMMON_CHEST), 1, 5, 0, 1, 0.0f)

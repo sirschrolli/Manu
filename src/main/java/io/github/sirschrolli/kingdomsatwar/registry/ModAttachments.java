@@ -73,6 +73,11 @@ public final class ModAttachments {
             () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.economy.town.Towns::new)
                     .serialize(io.github.sirschrolli.kingdomsatwar.economy.town.Towns.CODEC.fieldOf("towns")).build());
 
+    /** Die gesuchten Banden der Welt (seit 2.3.2, an der Oberwelt). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.bounty.Gangs>> GANGS = ATTACHMENTS.register("gangs",
+            () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.bounty.Gangs::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.bounty.Gangs.CODEC.fieldOf("gangs")).build());
+
     /** Die Stammrolle: welche Soldaten welchem Spieler gehören (an der Oberwelt). */
     public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.army.ArmyRoster>> ARMY_ROSTER = ATTACHMENTS.register(
             "army_roster", () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.army.ArmyRoster::new)

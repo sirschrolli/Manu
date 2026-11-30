@@ -350,6 +350,7 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
         // der Marktstand (2.3): zwei Hälften wie eine Tür – nur die untere gibt den Stand
         add(io.github.sirschrolli.kingdomsatwar.registry.Trade.MARKET_STALL.get(), this::createDoorTable);
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Trade.MAP_TABLE.get());
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Bounty.WANTED_BOARD.get());
         // die Küche der Welten (1.16): der Käselaib gibt sich selbst, solange er nicht angeschnitten ist; die Glutschote wie
         // Netherwarze (reif zwei bis vier Schoten, mit Glück mehr – unreif nur die eine, aus der sie wuchs)
         Block wheel = io.github.sirschrolli.kingdomsatwar.registry.Cuisine.CHEESE_WHEEL.get();

@@ -134,6 +134,8 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         this.add(ModEntities.BANDIT.get(), banditLoot(false));
         ModEntities.REALM_WARRIORS.forEach((role, type) -> this.add(type.get(), this.warriorLoot(role)));
         this.add(ModEntities.BANDIT_ARCHER.get(), banditLoot(true));
+        // der Hauptmann einer gesuchten Bande (2.3.2): wie seine Leute – den Siegelring lässt er immer fallen (im Code)
+        this.add(io.github.sirschrolli.kingdomsatwar.registry.Bounty.BANDIT_CAPTAIN.get(), banditLoot(false));
 
         // Eigene Hof- und Weidetiere: dieselbe Beute wie die Vanilla-Tiere (Wolle nach Farbe, Braten im Feuer …)
         this.add(ModEntities.CATTLE.get(), vanillaLoot(net.minecraft.world.entity.EntityTypes.COW));

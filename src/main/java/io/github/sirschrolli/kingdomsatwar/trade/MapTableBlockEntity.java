@@ -286,7 +286,17 @@ public class MapTableBlockEntity extends BlockEntity implements WorldlyContainer
             list.add(new MapTablePayload.Village(village.center().getX() - this.worldPosition.getX(),
                     village.center().getZ() - this.worldPosition.getZ(), village.name(), village.style().ordinal(), demand));
         }
-        return new MapTablePayload(this.worldPosition, this.map != null ? this.map : new byte[0], list);
+        // die Lager gesuchter Banden auf der Karte (seit 2.3.2), solange das Kopfgeld nicht ausgezahlt ist
+        List<MapTablePayload.Camp> camps = new ArrayList<>();
+        for (io.github.sirschrolli.kingdomsatwar.bounty.Gang gang : io.github.sirschrolli.kingdomsatwar.bounty.Gangs.of(level.getServer())
+                .near(this.worldPosition, REACH + 200)) {
+            int dx = gang.camp().getX() - this.worldPosition.getX();
+            int dz = gang.camp().getZ() - this.worldPosition.getZ();
+            if (gang.state() < io.github.sirschrolli.kingdomsatwar.bounty.Gang.CLOSED && Math.abs(dx) <= REACH && Math.abs(dz) <= REACH) {
+                camps.add(new MapTablePayload.Camp(dx, dz, gang.first(), gang.epithet(), gang.reward(), gang.loot(), gang.state()));
+            }
+        }
+        return new MapTablePayload(this.worldPosition, this.map != null ? this.map : new byte[0], list, camps);
     }
 
     // =====================================================================================
@@ -546,10 +556,34 @@ public class MapTableBlockEntity extends BlockEntity implements WorldlyContainer
         level.playSound(null, this.worldPosition, SoundEvents.LLAMA_AMBIENT, SoundSource.NEUTRAL, 0.6f, 1.1f);
         level.sendParticles(trip.robbed() ? ParticleTypes.SMOKE : ParticleTypes.HAPPY_VILLAGER, top.x, top.y, top.z, 6, 0.3, 0.1, 0.3, 0.0);
         ServerPlayer owner = this.owner == null ? null : level.getServer().getPlayerList().getPlayer(this.owner);
+        // überfallen: Die Bande wird gesucht – ihr Steckbrief liegt am Tisch (in der Ladung, sonst obendrauf)
+        net.minecraft.network.chat.Component wanted = null;
+        if (trip.robbed()) {
+            ItemStack poster = io.github.sirschrolli.kingdomsatwar.bounty.Bounties.robbed(level, this.worldPosition, trip);
+            io.github.sirschrolli.kingdomsatwar.bounty.Wanted info = poster.get(io.github.sirschrolli.kingdomsatwar.registry.Bounty.WANTED.get());
+            if (info != null) {
+                wanted = Component.translatable("message.kingdomsatwar.map_table.wanted", info.name(),
+                        io.github.sirschrolli.kingdomsatwar.bounty.Bounties.direction(this.worldPosition, info.camp()));
+            }
+            boolean placed = false;
+            for (int i = 0; i < CARGO && !placed; i++) {
+                if (this.items.get(i).isEmpty()) {
+                    this.items.set(i, poster);
+                    placed = true;
+                }
+            }
+            if (!placed) {
+                Containers.dropItemStack(level, this.worldPosition.getX() + 0.5, this.worldPosition.getY() + 1.1, this.worldPosition.getZ() + 0.5, poster);
+            }
+            this.setChanged();
+        }
         if (owner != null) {
             if (trip.robbed()) {
                 owner.sendSystemMessage(Component.translatable("message.kingdomsatwar.map_table.robbed", trip.name(), Coins.format(payout))
                         .withStyle(ChatFormatting.RED));
+                if (wanted != null) {
+                    owner.sendSystemMessage(wanted.copy().withStyle(ChatFormatting.GOLD));
+                }
             } else {
                 owner.sendSystemMessage(Component.translatable("message.kingdomsatwar.map_table.returned", trip.name(), Coins.format(payout))
                         .withStyle(ChatFormatting.GREEN));

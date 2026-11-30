@@ -44,7 +44,7 @@ final class CaravanShowcase {
     }
 
     /** Ein ebener, freier Platz (3 × 3) nah am Dorfplatz: dort steht der Tisch. */
-    private static BlockPos spot(ServerLevel level, double[] c) {
+    static BlockPos spot(ServerLevel level, double[] c) {
         int cx = (int) Math.floor(c[0]);
         int cz = (int) Math.floor(c[1]);
         for (int r = 4; r < 20; r++) {
@@ -76,7 +76,7 @@ final class CaravanShowcase {
     }
 
     /** Kamera: die Füße bei ({@code x}, {@code y}, {@code z}), Blick auf ({@code tx}, {@code ty}, {@code tz}). */
-    private static void look(ServerPlayer player, double x, double y, double z, double tx, double ty, double tz) {
+    static void look(ServerPlayer player, double x, double y, double z, double tx, double ty, double tz) {
         double lx = tx - x;
         double ly = ty - (y + 1.62);
         double lz = tz - z;
@@ -95,7 +95,7 @@ final class CaravanShowcase {
     }
 
     /** Setzt die Maus (in Oberflächen-Einheiten, vom Bildschirmmittelpunkt aus). */
-    private static void hover(Minecraft minecraft, double fromCenterX, double fromCenterY) {
+    static void hover(Minecraft minecraft, double fromCenterX, double fromCenterY) {
         double scale = minecraft.getWindow().getGuiScale();
         double x = (minecraft.getWindow().getGuiScaledWidth() / 2.0 + fromCenterX) * scale;
         double y = (minecraft.getWindow().getGuiScaledHeight() / 2.0 + fromCenterY) * scale;
@@ -400,7 +400,7 @@ final class CaravanShowcase {
     }
 
     /** Der Boden für die Kamera (wie für die Karawane: in der Nähe der Höhe des Tischs). */
-    private static final class CaravanLeaderGround {
+    static final class CaravanLeaderGround {
         static double y(ServerLevel level, Vec3 at, double nearY) {
             int bx = (int) Math.floor(at.x);
             int bz = (int) Math.floor(at.z);

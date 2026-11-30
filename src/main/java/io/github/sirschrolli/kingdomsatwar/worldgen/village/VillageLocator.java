@@ -107,6 +107,54 @@ public final class VillageLocator {
      * könnte, kostet einen Blick auf den Bauplatz – liegt dort eins, muss sein Anfang erzeugt werden. Ein paar Felder je Tick, damit
      * der Server nicht stockt.
      */
+    /**
+     * Wo in {@code radius} Blöcken um {@code from} ein Dorf stehen könnte: die Mitte des Startchunks jedes Rasterfelds, das ein Dorf
+     * tragen darf – ohne Biom und Gelände zu prüfen, also schnell (seit 2.3.2, damit die Lager gesuchter Banden Dörfern fernbleiben).
+     */
+    public static List<BlockPos> candidates(ServerLevel level, BlockPos from, int radius) {
+        List<BlockPos> list = new ArrayList<>();
+        var registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+        Holder<Structure> village = null;
+        for (VillageStyle style : VillageStyle.values()) {
+            var holder = registry.get(ModStructures.village(style));
+            if (holder.isPresent()) {
+                village = holder.get();
+                break;
+            }
+        }
+        if (village == null) {
+            return list;
+        }
+        ChunkGeneratorStructureState state = level.getChunkSource().getGeneratorState();
+        RandomSpreadStructurePlacement spread = null;
+        for (StructurePlacement placement : state.getPlacementsForStructure(village)) {
+            if (placement instanceof RandomSpreadStructurePlacement random) {
+                spread = random;
+            }
+        }
+        if (spread == null) {
+            return list;
+        }
+        int rings = radius / (spread.spacing() * 16) + 1;
+        int ox = from.getX() >> 4;
+        int oz = from.getZ() >> 4;
+        java.util.Set<ChunkPos> seen = new java.util.HashSet<>();
+        for (int x = -rings; x <= rings; x++) {
+            for (int z = -rings; z <= rings; z++) {
+                ChunkPos target = spread.getPotentialStructureChunk(state.getLevelSeed(), ox + spread.spacing() * x, oz + spread.spacing() * z);
+                if (!seen.add(target)) {
+                    continue;
+                }
+                long dx = target.getMiddleBlockX() - (long) from.getX();
+                long dz = target.getMiddleBlockZ() - (long) from.getZ();
+                if (dx * dx + dz * dz <= (long) radius * radius && spread.isStructureChunk(state, target.x(), target.z())) {
+                    list.add(new BlockPos(target.getMiddleBlockX(), 64, target.getMiddleBlockZ()));
+                }
+            }
+        }
+        return list;
+    }
+
     public static final class Search {
         private final ServerLevel level;
         private final BlockPos from;
