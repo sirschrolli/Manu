@@ -140,6 +140,7 @@ final class ReliefNames {
             "power_belt",
             "pretzel",
             "quick_bracelet",
+            "quintain",
             "raw_chaos_iron",
             "raw_meteoric_iron",
             "raw_mithril",

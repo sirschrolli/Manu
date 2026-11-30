@@ -77,6 +77,10 @@ public class SoldierRenderer extends HumanoidMobRenderer<SoldierEntity, KingdomH
         if (mob.isUsingItem() && mob.getUsedItemHand().asArm(mob.getMainArm()) == arm && held.has(DataComponents.BLOCKS_ATTACKS)) {
             return HumanoidModel.ArmPose.BLOCK;
         }
+        // eine eingelegte Lanze (seit 2.5.2: die Ritterlanze ist kein Speer – ruhend trägt man sie aufrecht wie jeden Gegenstand)
+        if (mob.isUsingItem() && mob.getUsedItemHand().asArm(mob.getMainArm()) == arm && held.has(DataComponents.KINETIC_WEAPON)) {
+            return HumanoidModel.ArmPose.SPEAR;
+        }
         if (held.getItem() instanceof BowItem && mob.isAggressive() && mob.getMainArm() == arm) {
             return HumanoidModel.ArmPose.BOW_AND_ARROW;
         }

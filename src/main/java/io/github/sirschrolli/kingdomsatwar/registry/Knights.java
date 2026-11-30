@@ -1,6 +1,8 @@
 package io.github.sirschrolli.kingdomsatwar.registry;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.knight.QuintainEntity;
+import io.github.sirschrolli.kingdomsatwar.knight.QuintainItem;
 import io.github.sirschrolli.kingdomsatwar.knight.ThrowingWeaponItem;
 import io.github.sirschrolli.kingdomsatwar.knight.ThrownWeaponEntity;
 import java.util.List;
@@ -18,8 +20,9 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 
 /**
- * Ritter und Reiter (seit 2.5): die Wurfwaffen – Wurfmesser, Wurfbeil, Wurfspeer und Bola (seit 2.5.0) – und die Rossharnische –
- * Kettenharnisch, Stahlharnisch und Mithrilharnisch, gefärbt mit Schabracke (seit 2.5.1).
+ * Ritter und Reiter (seit 2.5): die Wurfwaffen – Wurfmesser, Wurfbeil, Wurfspeer und Bola (seit 2.5.0) –, die Rossharnische –
+ * Kettenharnisch, Stahlharnisch und Mithrilharnisch, gefärbt mit Schabracke (seit 2.5.1) – und der berittene Kampf: Ritterlanze und
+ * Stechpuppe (seit 2.5.2).
  */
 public final class Knights {
     private Knights() {}
@@ -62,6 +65,24 @@ public final class Knights {
     public static final DeferredItem<Item> CHAIN_BARDING = barding("chain_barding", CHAIN_BARDING_MATERIAL);
     public static final DeferredItem<Item> STEEL_BARDING = barding("steel_barding", STEEL_BARDING_MATERIAL);
     public static final DeferredItem<Item> MITHRIL_BARDING = barding("mithril_barding", MITHRIL_BARDING_MATERIAL);
+
+    // =====================================================================================
+    // Berittener Kampf (2.5.2)
+    // =====================================================================================
+
+    /** Die Ritterlanze: im Galopp eingelegt trifft sie mit der Wucht des Rosses und hebt Reiter aus dem Sattel. */
+    public static final DeferredItem<Item> KNIGHT_LANCE = ModItems.ITEMS.registerItem("knight_lance", Item::new,
+            () -> io.github.sirschrolli.kingdomsatwar.knight.KnightLance.properties().component(DataComponents.LORE, ModItems.lore("knight_lance", 3)));
+    /** Die Stechpuppe: das Übungsziel für den Lanzenritt (aufgestellt wie ein Rüstungsständer). */
+    public static final DeferredItem<QuintainItem> QUINTAIN = ModItems.ITEMS.registerItem("quintain", QuintainItem::new,
+            () -> new Item.Properties().stacksTo(16).component(DataComponents.LORE, ModItems.lore("quintain", 2)));
+    public static final DeferredHolder<EntityType<?>, EntityType<QuintainEntity>> QUINTAIN_ENTITY = ModEntities.ENTITIES.registerEntityType(
+            "quintain", QuintainEntity::new, MobCategory.MISC, builder -> builder.sized(1.4f, 2.7f).noLootTable().clientTrackingRange(10));
+
+    static {
+        ModItems.EQUIPMENT_TAB.add(KNIGHT_LANCE);
+        ModItems.EQUIPMENT_TAB.add(QUINTAIN);
+    }
 
     /** Alle Rossharnische der Mod (in dieser Reihenfolge: Kette, Stahl, Mithril). */
     public static List<DeferredItem<Item>> bardings() {

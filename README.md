@@ -8,6 +8,8 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **2.5.2 – Berittener Kampf.** Die **Ritterlanze**: lang, mit Brechscheibe und Stahlspitze. Gedrückt halten legt sie ein – getroffen wird mit der Wucht, mit der man anreitet: im Galopp gewaltig (bis 19 Schaden), zu Fuß gar nicht. Wer im Sattel sitzt, fliegt hinaus und taumelt; harte Stöße lassen Holz splittern. Ruhend trägt man sie aufrecht; gefärbt trägt sie einen **Wimpel** mit Schwalbenschwanz und eine Spirale um den Schaft. Der **Reiterhieb**: Schwert, Axt und Keule treffen aus dem Sattel im Galopp bis anderthalbfach. Die **Stechpuppe**: ein Übungsziel mit Schild und Sandsack – im Galopp getroffen kreist der Balken, und die Wucht wird bewertet (Treffer, guter Stoß, Meisterstoß); wer zu langsam ist, den holt der Sandsack aus dem Sattel. Die Lanzenreiter des Heeres tragen jetzt die Ritterlanze mit blauem Wimpel. Zwei neue Fortschritte: **Aus dem Sattel** und **Meisterstoß**.
+>
 > **2.5.1 – Rossharnische.** Drei neue Harnische fürs Pferd: der **Kettenharnisch** (Kettengeflecht, lederne Stirnplatte), der **Stahlharnisch** (Platten mit Messingnieten von der Stirn bis zur Kruppe) und der **Mithrilharnisch** (hell und leicht, mit goldenen Ranken). Färbt man einen, trägt das Pferd darüber eine **Schabracke** in dieser Farbe – Tuch mit goldenem Saum und Lilien, das bis über die Knie fällt, unter dem Sattel liegt, im Gang mitschwingt und mitgeht, wenn das Pferd steigt; im Kessel wäscht man sie wieder ab. Die Lanzenreiter des eigenen Heeres reiten jetzt im Stahlharnisch mit blauer Schabracke.
 >
 > **2.5.0 – Wurfwaffen.** Neu im Kampf: Waffen zum Werfen. Das **Wurfmesser** fliegt schnell und gerade (gleich das nächste hinterher), das **Wurfbeil** überschlägt sich, trifft hart, stößt zurück und bleibt mit der Schneide im Holz stecken, den **Wurfspeer** holt man aus wie einen Dreizack – je länger, desto weiter und härter; in der Hand ist er lang wie ein Speer. Die **Bola** wickelt sich um die Beine: Wer getroffen ist, kommt ein paar Sekunden kaum vom Fleck (Reittiere auch). Was geworfen ist, steckt oder liegt und lässt sich wieder aufheben – manchmal zerbricht es. **Banditen** mit Nahkampfwaffe werfen jetzt auch Messer. Zwei neue Fortschritte: **Messerwerfer** und **Ins Schwarze**.
@@ -522,6 +524,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Berittener Kampf** (seit 2.5.2): Ritterlanze (eingelegt Schaden nach der Wucht des Anritts, erst ab 7,5 Blöcken je Sekunde; hebt Reiter aus dem Sattel, splittert; ruhend aufrecht getragen; gefärbt mit Wimpel und Spirale), Reiterhieb (bis anderthalbfach im Galopp), Stechpuppe (Wertung Treffer, guter Stoß, Meisterstoß; kreisender Balken; Sandsack für die Langsamen), Lanzenreiter mit Ritterlanze; zwei Fortschritte | ✅ fertig |
 | **Rossharnische** (seit 2.5.1): Kettenharnisch (Rüstung 6), Stahlharnisch (9, Härte 1) und Mithrilharnisch (13, Härte 2,5) fürs Pferd; gefärbt mit Schabracke (Tuch mit goldenem Saum und Lilien, bis über die Knie, unter dem Sattel, schwingt im Gang), im Kessel abzuwaschen; das Schlachtross der Lanzenreiter im Stahlharnisch mit blauer Schabracke | ✅ fertig |
 | **Wurfwaffen** (seit 2.5.0): Wurfmesser (4 Schaden, schnell), Wurfbeil (7, überschlägt sich, stößt zurück, steckt mit der Schneide), Wurfspeer (bis 9, ausholen wie ein Dreizack, in der Hand lang wie ein Speer) und Bola (fesselt 4 Sekunden, auch Reittiere; hängt um die Beine, prallt von Wänden ab); bleiben stecken, lassen sich wieder aufheben, zerbrechen manchmal; Banditen werfen Messer; zwei Fortschritte | ✅ fertig |
 | **Dorffeste** (seit 2.4.3): am vierten Tag jeder Jahreszeit Maifest, Sonnwendfest, Erntedankfest oder Lichterfest (7 bis 23:30 Uhr) mit Ankündigung und Begrüßung; Wimpelketten zwischen geschmückten Masten über dem Dorfplatz (nie durch Häuser), Lichterketten zum Lichterfest, Feuerwerk in der Nacht; die Bewohner feiern statt zu arbeiten (Vampire nicht); Bäcker und Wirt verkaufen Maibowle, Stockbrot, Liebesapfel oder gebrannte Mandeln; zwei Fortschritte; `/kaw fest` | ✅ fertig |
@@ -558,6 +561,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Berittener Kampf (2.5.2): der Turnierplatz, die Stechpuppe, im Sattel mit eingelegter Lanze vor dem Schild und beim Meisterstoß, der kreisende Balken mit fliegendem Sandsack, ein Lanzenreiter im Galopp, drei Ritter mit Wimpeln, die Lanze über der Schulter (von hinten) und eingelegt im Sattel (von vorn), die Lanze ruhend in der Hand und Lanze und Stechpuppe im Fenster](docs/bilder/berittener_kampf_2_5_2.jpg)
 
 ![Rossharnische (2.5.1): Kettenharnisch, Stahlharnisch und Mithrilharnisch am Pferd, dieselben gefärbt mit grüner, roter und blauer Schabracke, ein Pferd von vorn, eines, das sich aufbäumt, das Schlachtross eines Ritters, die Koppel und die Harnische im Fenster](docs/bilder/rossharnische_2_5_1.jpg)
 
@@ -607,7 +612,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 1. Auf GitHub oben auf **Actions** klicken.
 2. Den neuesten erfolgreichen Lauf von **Build** öffnen (grüner Haken).
-3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.5.1.jar** herunterladen
+3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.5.2.jar** herunterladen
    (dafür musst du bei GitHub angemeldet sein).
 
 Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
@@ -615,7 +620,7 @@ Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
 **Installieren**
 
 1. NeoForge für 26.3 installieren und das NeoForge-Profil einmal im Launcher starten.
-2. Die Datei `kingdomsatwar-2.5.1.jar` in den Ordner `mods` kopieren
+2. Die Datei `kingdomsatwar-2.5.2.jar` in den Ordner `mods` kopieren
    (Windows: `%appdata%\.minecraft\mods`).
 3. Minecraft mit dem NeoForge-Profil starten und eine **neue** Welt anlegen: Die neuen Biome gibt es nur in neu
    angelegten Welten; Dörfer, die neuen Bauwerke, Erze, Kreaturen, Blumen, der Siegelkreis, die Drachennester und
@@ -636,13 +641,13 @@ Im Kreativmodus gibt es sechzehn eigene Tabs.
 Kingdoms at War läuft nur mit freigegebenen Mods (siehe „Regeln“) – dazu gehört **Essential**
 ([essential.gg](https://essential.gg/)). Damit öffnest du deine Welt für Freunde, ohne selbst einen Server aufzusetzen:
 
-1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.5.1.jar` in den Ordner `mods` legen.
+1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.5.2.jar` in den Ordner `mods` legen.
 2. Deine Welt starten, mit **Esc** das Pausenmenü öffnen, im Menü von Essential auf **Host** und dann **Start Hosting**
    klicken und Freunde einladen (bis zu acht spielen gleichzeitig).
 3. Jeder Mitspieler braucht genau dasselbe: NeoForge 26.3, **dieselbe Version** von Kingdoms at War und Essential.
 
 Dein Spiel ist dabei der Server – solange du spielst, können die anderen in deine Welt. Statt Essential geht auch
-**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.5.1.jar` im Ordner `mods`. Jeder hat seinen
+**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.5.2.jar` im Ordner `mods`. Jeder hat seinen
 eigenen Helden, sein eigenes Heer, seine eigenen Siedlungen, sein Fangbuch und sein Intro; die Geschichte der Welt (die
 Chronik), die Bosse und die fremden Reiche erlebt ihr gemeinsam. Tipp: Mit `/gamerule pvp false` können Spieler einander
 nicht verletzen – und ihre Heere verschonen einander dann auch.
@@ -659,6 +664,30 @@ Rat behält der Herr; mit ✘ setzt er einen Mitregenten ab, und jeder Mitregent
 ---
 
 ## Inhalte
+
+### Neu in 2.5.2: Berittener Kampf
+
+**Die Ritterlanze** – aus der Werkbank (unter Kampf): ein Stahlbarren oben rechts, darunter schräg zwei Stöcke, links daneben zwei Eisenbarren für die Brechscheibe (`  S` / `IT ` / `TI `). Man legt sie ein wie einen Speer – Taste gedrückt halten –, und getroffen wird mit der Wucht, mit der man anreitet:
+
+| | Ritterlanze | zum Vergleich: Eisenspeer |
+|---|---|---|
+| Schaden eingelegt | 1 + 1,3 je Block und Sekunde, erst ab 7,5 Blöcken je Sekunde – zu Fuß also gar nicht, im Galopp 14 bis 19 | 1 + 0,95 je Block und Sekunde, ab 4,6 |
+| Aus dem Sattel heben | ab 8 Blöcken je Sekunde | ab 11 |
+| Reichweite | 2,5 bis 5,5 Blöcke | 2 bis 4,5 |
+| Stoß (Klick) | 3,5, langsam | 3 |
+| Haltbarkeit | 640 (Stahl), verzaubern wie ein Speer | 250 |
+
+Eingelegt ist sie nach gut einer halben Sekunde, und sie bleibt es zwölf Sekunden (Reiter heben vier, zurückstoßen sieben). Wen sie aus dem Sattel hebt, der taumelt zwei Sekunden (Langsamkeit und Schwäche) – das gilt für jede eingelegte Lanze und jeden Speer, auch gegen dich. Trifft sie mit voller Wucht (ab 14), splittert Holz. **Wie man sie hält:** Ruhend trägt man sie aufrecht – aus eigener Sicht steht sie rechts im Bild, von außen neben dem Kopf; eingelegt liegt sie waagrecht, von außen ein wenig nach rechts und angehoben (so sieht man sie auch von hinten über der Schulter). Mit links genauso, nur gespiegelt.
+
+**Der Wimpel.** Färbt man die Ritterlanze in der Werkbank (wie Lederrüstung), trägt sie unter der Spitze einen Wimpel mit Schwalbenschwanz und eine Spirale um den Schaft in dieser Farbe. Der Wimpel hängt immer nach unten – ruhend und eingelegt, aus eigener Sicht und von außen. Im Wasserkessel wäscht man ihn wieder ab.
+
+**Der Reiterhieb.** Wer vom Pferd (auch Esel, Maultier oder Kamel) mit Schwert, Axt oder Keule zuschlägt, trifft mit dem Schwung des Rosses: ab einem flotten Trab (4 Blöcke je Sekunde) härter, im vollen Galopp bis anderthalbfach – mit den Funken eines kritischen Treffers (vom Pferd aus gibt es sonst keine). Nur mit vollem Schwung.
+
+**Die Stechpuppe** – aus Schild, Stock und Wolle über einem Zaun auf drei Brettern (`STW` / ` F ` / `PPP`). Man stellt sie auf wie einen Rüstungsständer, den Schild zu sich. Am drehbaren Balken hängt links der Schild, rechts am Strick ein Sandsack. Wer den Schild im Galopp mit eingelegter Lanze trifft, bringt den Balken zum Kreisen – je mehr Wucht, desto schneller –, und über der Schnellleiste steht die Wertung: **Treffer** ab Wucht 8, **guter Stoß** ab 13 (Holz splittert), **Meisterstoß** ab 18. Wer zu langsam ist oder nur zuschlägt, dem kommt der Balken langsam herum: Nach gut einer halben Sekunde trifft ihn der Sandsack – aus dem Sattel und ein halbes Herz. Danach dreht ein Gegengewicht den Balken in seine Ruhelage zurück, den Schild wieder vorn. Schleichend geschlagen fällt die Puppe um und lässt sich wieder aufheben. Am besten reitet man so an ihr vorbei, dass man sie zur Rechten hat – dort hängt der Schild.
+
+**Das Heer.** Die Lanzenreiter des eigenen Heeres tragen die Ritterlanze mit dem blauen Wimpel des Heeres (wer neu angeworben oder ausgebildet wird).
+
+Neue Fortschritte: **Aus dem Sattel** (einen Reiter mit eingelegter Lanze oder einem Speer aus dem Sattel stoßen) und **Meisterstoß** (eine Stechpuppe mit einem Meisterstoß treffen).
 
 ### Neu in 2.5.1: Rossharnische
 
@@ -2659,7 +2688,7 @@ Münzen. Am **Feldherrentisch** (2 Smaragde, Buch, 3 Bretter, 2 Stöcke) heilst 
 | Armbrustschütze | Söldnerhaus (ab 1 Gold 2 Silber) oder Ausbildung | spannt langsam, schießt weit, flach und härter als ein Bogen – nie auf Freunde |
 | Schildträger | Söldnerhaus (ab 1 Gold 4 Silber) oder Ausbildung | hält den großen Schild fast immer oben, schlägt darauf und zieht die Angreifer seiner Kameraden auf sich |
 | Waffenknecht | Söldnerhaus (ab 3 Gold) oder Ausbildung | Plattenpanzer (Pfeile gleiten oft ab), der Streitkolben trifft auch die Gegner neben dem Ziel |
-| Lanzenreiter | Söldnerhaus (ab 4 Gold 3 Silber) oder Ausbildung | reitet sein eigenes Schlachtross, Lanzenangriff mit gesenkter Lanze – je schneller, desto härter |
+| Lanzenreiter | Söldnerhaus (ab 4 Gold 3 Silber) oder Ausbildung | reitet sein eigenes Schlachtross, Lanzenangriff mit gesenkter Lanze – je schneller, desto härter (seit 2.5.2 mit der Ritterlanze und dem blauen Wimpel des Heeres) |
 | Belagerungsknecht | Söldnerhaus (ab 1 Gold 1 Silber) oder Ausbildung | lädt Belagerungswaffen um die Hälfte schneller nach und bessert sie aus |
 
 ![Die neuen Truppen: Speerträger, Schildträger, Belagerungsknecht, Lanzenreiter, Waffenknecht, Armbrustschütze](docs/bilder/truppen.jpg)
@@ -6035,7 +6064,7 @@ Das Projekt ist ein normales NeoForge-Projekt mit [ModDevGradle](https://github.
 
 | Befehl | Wirkung |
 |---|---|
-| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.5.1.jar` |
+| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.5.2.jar` |
 | `./gradlew runClient` | Minecraft mit der Mod zum Testen starten |
 | `./gradlew runData` | Modelle, Rezepte, Loot-Tables, Tags, Weltgenerierung und Übersetzungen neu erzeugen |
 | `./gradlew runGameTestServer` | Automatische Tests in einem Minecraft-Server ausführen |

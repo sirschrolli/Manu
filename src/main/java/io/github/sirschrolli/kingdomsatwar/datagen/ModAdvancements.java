@@ -379,6 +379,14 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .when("bullseye", p -> granted())
                 .text("Bullseye", "Ins Schwarze", "Hit a creature with a throwing knife from 20 blocks away",
                         "Triff ein Wesen mit einem Wurfmesser aus 20 Blöcken Entfernung");
+        // der berittene Kampf (2.5.2)
+        node("kingdoms/unhorse", "kingdoms/bandit", () -> io.github.sirschrolli.kingdomsatwar.registry.Knights.KNIGHT_LANCE.get())
+                .when("unhorse", p -> granted())
+                .text("Unhorsed", "Aus dem Sattel", "Knock a rider out of the saddle with a lowered lance or spear",
+                        "Stoß einen Reiter mit eingelegter Lanze oder einem Speer aus dem Sattel");
+        node("kingdoms/master_thrust", "kingdoms/unhorse", () -> io.github.sirschrolli.kingdomsatwar.registry.Knights.QUINTAIN.get()).goal()
+                .when("master_thrust", p -> granted())
+                .text("Master Thrust", "Meisterstoß", "Strike a quintain with a master thrust", "Triff eine Stechpuppe mit einem Meisterstoß");
         node("kingdoms/robber_knight", "kingdoms/bandit", ModItems.STEEL_SWORD).goal().when("kuno", p -> p.kill(ModEntities.ROBBER_KNIGHT.get()))
                 .text("The Fall of Ravenrock", "Der Fall von Rabenfels", "Defeat Kuno of Ravenrock, the robber knight",
                         "Besiege Kuno von Rabenfels, den Raubritter");

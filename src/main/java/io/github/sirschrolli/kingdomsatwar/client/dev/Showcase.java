@@ -193,6 +193,7 @@ final class Showcase {
                 case "dorffest" -> FestivalShowcase.festivals(steps);
                 case "wurfwaffen" -> ThrowingShowcase.throwing(steps);
                 case "rossharnische" -> BardingShowcase.bardings(steps);
+                case "berittener_kampf" -> LanceShowcase.tournament(steps);
                 case "brauerei" -> BreweryShowcase.brewery(steps);
                 case "raeucherei" -> PantryShowcase.pantry(steps);
                 case "schmiede" -> SmithingShowcase.smithy(steps);

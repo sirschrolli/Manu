@@ -218,7 +218,7 @@ final class TroopGameTests {
                 {SoldierType.CROSSBOWMAN, Items.CROSSBOW, null},
                 {SoldierType.SHIELDBEARER, Items.IRON_SWORD, Items.SHIELD},
                 {SoldierType.MAN_AT_ARMS, Items.MACE, null},
-                {SoldierType.LANCER, Items.IRON_SPEAR, null},
+                {SoldierType.LANCER, io.github.sirschrolli.kingdomsatwar.registry.Knights.KNIGHT_LANCE.get(), null},
                 {SoldierType.ENGINEER, Items.IRON_AXE, null}};
         int i = 0;
         for (Object[] kit : kits) {

@@ -1,6 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.datagen;
 
-/** Texte von Ritter und Reiter (seit 2.5): die Wurfwaffen (2.5.0) und die Rossharnische (2.5.1). */
+/** Texte von Ritter und Reiter (seit 2.5): die Wurfwaffen (2.5.0), die Rossharnische (2.5.1) und der berittene Kampf (2.5.2). */
 final class KnightLang {
     private KnightLang() {}
 
@@ -31,5 +31,22 @@ final class KnightLang {
             text.add("lore.kingdomsatwar." + barding + ".2", "Dyed, the horse wears a caparison over it (wash it off in a cauldron)",
                     "Gefärbt trägt das Ross eine Schabracke darüber (im Kessel abwaschen)");
         }
+        // der berittene Kampf (2.5.2)
+        text.add("item.kingdomsatwar.knight_lance", "Knight's Lance", "Ritterlanze");
+        text.add("lore.kingdomsatwar.knight_lance.1", "Hold to lower it – at a gallop it strikes with the force of the horse",
+                "Gedrückt halten zum Einlegen – im Galopp trifft sie mit der Wucht des Rosses");
+        text.add("lore.kingdomsatwar.knight_lance.2", "Lifts riders out of the saddle", "Hebt Reiter aus dem Sattel");
+        text.add("lore.kingdomsatwar.knight_lance.3", "Dyed, it carries a pennant (wash it off in a cauldron)",
+                "Gefärbt trägt sie einen Wimpel (im Kessel abwaschen)");
+        text.add("item.kingdomsatwar.quintain", "Quintain", "Stechpuppe");
+        text.add("entity.kingdomsatwar.quintain", "Quintain", "Stechpuppe");
+        text.add("lore.kingdomsatwar.quintain.1", "A target for the lance: strike the shield at a gallop",
+                "Übungsziel für die Lanze: den Schild im Galopp treffen");
+        text.add("lore.kingdomsatwar.quintain.2", "Too slow, and the sandbag catches you", "Wer zu langsam ist, den holt der Sandsack ein");
+        text.add("quintain.kingdomsatwar.weak", "Too slow – mind the sandbag!", "Zu langsam – Vorsicht, der Sandsack!");
+        text.add("quintain.kingdomsatwar.hit", "Hit! Force %s", "Treffer! Wucht %s");
+        text.add("quintain.kingdomsatwar.good", "Good thrust! Force %s", "Guter Stoß! Wucht %s");
+        text.add("quintain.kingdomsatwar.master", "Master thrust! Force %s", "Meisterstoß! Wucht %s");
+        text.add("quintain.kingdomsatwar.sandbag", "The sandbag got you!", "Der Sandsack hat dich erwischt!");
     }
 }

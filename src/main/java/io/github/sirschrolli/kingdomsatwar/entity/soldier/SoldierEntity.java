@@ -956,7 +956,8 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
      * dafür ausgebildet).
      */
     private float spearBonus(Entity target) {
-        if (!this.soldierType.spear() || !this.getMainHandItem().is(ItemTags.SPEARS)) {
+        if (!this.soldierType.spear() || !this.getMainHandItem().is(ItemTags.SPEARS)
+                && !io.github.sirschrolli.kingdomsatwar.knight.KnightLance.is(this.getMainHandItem())) {
             return 1.0f;
         }
         boolean big = target.isPassenger() || target.isVehicle() || target instanceof AbstractHorse || target.getBbWidth() > 1.2f
@@ -1118,7 +1119,9 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
             }
             case MAN_AT_ARMS -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.MACE));
             case LANCER -> {
-                this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SPEAR));
+                // seit 2.5.2 die Ritterlanze mit dem blauen Wimpel des Heeres
+                this.setItemSlot(EquipmentSlot.MAINHAND, io.github.sirschrolli.kingdomsatwar.knight.KnightLance.withPennant(
+                        io.github.sirschrolli.kingdomsatwar.knight.Bardings.ARMY_BLUE));
                 this.steedWanted = !this.isPassenger();
             }
             case ENGINEER -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));

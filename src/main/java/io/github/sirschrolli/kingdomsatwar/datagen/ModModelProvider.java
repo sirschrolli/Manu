@@ -400,6 +400,9 @@ public class ModModelProvider extends ModelProvider {
         for (var barding : io.github.sirschrolli.kingdomsatwar.registry.Knights.bardings()) {
             barding(items, barding.get());
         }
+        // der berittene Kampf (2.5.2): die Ritterlanze in 3D, gefärbt mit Wimpel und Spirale; die Stechpuppe als Bild
+        LanceModels.register(items);
+        flat(items, io.github.sirschrolli.kingdomsatwar.registry.Knights.QUINTAIN.get());
         // die Leckereien der Dorffeste (2.4.3)
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Sky.MAY_PUNCH.get());
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Sky.STICK_BREAD.get());

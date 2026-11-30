@@ -823,6 +823,34 @@ public class ModRecipeProvider extends RecipeProvider {
                     .unlockedBy(getHasName(barding), has(barding)).group("dyed_barding")
                     .save(output, key(getItemName(barding) + "_dyed"));
         }
+        // der berittene Kampf (2.5.2): die Ritterlanze (Stahlspitze, Schaft, Brechscheibe aus Eisen um den Griff), gefärbt mit Wimpel;
+        // die Stechpuppe aus Schild, Balken, Sandsack (Wolle), Pfosten (Zaun) und Füßen (Bretter)
+        Item knightLance = io.github.sirschrolli.kingdomsatwar.registry.Knights.KNIGHT_LANCE.get();
+        shaped(RecipeCategory.COMBAT, knightLance)
+                .pattern("  S")
+                .pattern("IT ")
+                .pattern("TI ")
+                .define('S', steelIngot)
+                .define('T', Items.STICK)
+                .define('I', Items.IRON_INGOT)
+                .unlockedBy(getHasName(steelIngot), has(steelIngot))
+                .save(output, key("knight_lance"));
+        net.minecraft.data.recipes.CustomCraftingRecipeBuilder.customCrafting(RecipeCategory.MISC,
+                        (common, book) -> new net.minecraft.world.item.crafting.DyeRecipe(common, book, Ingredient.of(knightLance), this.tag(ItemTags.DYES),
+                                new net.minecraft.world.item.ItemStackTemplate(knightLance)))
+                .unlockedBy(getHasName(knightLance), has(knightLance))
+                .save(output, key("knight_lance_dyed"));
+        shaped(RecipeCategory.COMBAT, io.github.sirschrolli.kingdomsatwar.registry.Knights.QUINTAIN.get())
+                .pattern("STW")
+                .pattern(" F ")
+                .pattern("PPP")
+                .define('S', Items.SHIELD)
+                .define('T', Items.STICK)
+                .define('W', ItemTags.WOOL)
+                .define('F', ItemTags.WOODEN_FENCES)
+                .define('P', ItemTags.PLANKS)
+                .unlockedBy(getHasName(Items.SHIELD), has(Items.SHIELD))
+                .save(output, key("quintain"));
         // Chronit und die Rüstung der Zeitwächter (1.1)
         Item chronit = io.github.sirschrolli.kingdomsatwar.registry.AbyssGear.CHRONIT.get();
         storage(chronit, io.github.sirschrolli.kingdomsatwar.registry.AbyssGear.CHRONIT_BLOCK.get());

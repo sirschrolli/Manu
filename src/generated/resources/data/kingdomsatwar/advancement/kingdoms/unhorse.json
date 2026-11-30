@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/bandit",
+  "criteria": {
+    "unhorse": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.unhorse.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:knight_lance"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.unhorse.title"
+    }
+  },
+  "requirements": [
+    [
+      "unhorse"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

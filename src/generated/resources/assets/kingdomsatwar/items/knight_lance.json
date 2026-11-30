@@ -1,0 +1,235 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "cases": [
+      {
+        "model": {
+          "type": "minecraft:condition",
+          "component": "minecraft:dyed_color",
+          "on_false": {
+            "type": "minecraft:model",
+            "model": "kingdomsatwar:item/knight_lance"
+          },
+          "on_true": {
+            "type": "minecraft:model",
+            "model": "kingdomsatwar:item/knight_lance_pennant",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": -1
+              },
+              {
+                "type": "minecraft:dye",
+                "default": 16777215
+              }
+            ]
+          },
+          "property": "minecraft:has_component"
+        },
+        "when": [
+          "gui",
+          "ground",
+          "fixed",
+          "on_shelf"
+        ]
+      },
+      {
+        "model": {
+          "type": "minecraft:condition",
+          "component": "minecraft:dyed_color",
+          "on_false": {
+            "type": "minecraft:condition",
+            "on_false": {
+              "type": "minecraft:model",
+              "model": "kingdomsatwar:item/knight_lance_in_hand"
+            },
+            "on_true": {
+              "type": "minecraft:model",
+              "model": "kingdomsatwar:item/knight_lance_lowered"
+            },
+            "property": "minecraft:using_item"
+          },
+          "on_true": {
+            "type": "minecraft:condition",
+            "on_false": {
+              "type": "minecraft:model",
+              "model": "kingdomsatwar:item/knight_lance_in_hand_pennant_zn",
+              "tints": [
+                {
+                  "type": "minecraft:dye",
+                  "default": 16777215
+                }
+              ]
+            },
+            "on_true": {
+              "type": "minecraft:model",
+              "model": "kingdomsatwar:item/knight_lance_lowered_pennant_zp",
+              "tints": [
+                {
+                  "type": "minecraft:dye",
+                  "default": 16777215
+                }
+              ]
+            },
+            "property": "minecraft:using_item"
+          },
+          "property": "minecraft:has_component"
+        },
+        "when": "firstperson_righthand"
+      },
+      {
+        "model": {
+          "type": "minecraft:condition",
+          "component": "minecraft:dyed_color",
+          "on_false": {
+            "type": "minecraft:condition",
+            "on_false": {
+              "type": "minecraft:model",
+              "model": "kingdomsatwar:item/knight_lance_in_hand"
+            },
+            "on_true": {
+              "type": "minecraft:model",
+              "model": "kingdomsatwar:item/knight_lance_lowered"
+            },
+            "property": "minecraft:using_item"
+          },
+          "on_true": {
+            "type": "minecraft:condition",
+            "on_false": {
+              "type": "minecraft:model",
+              "model": "kingdomsatwar:item/knight_lance_in_hand_pennant_zp",
+              "tints": [
+                {
+                  "type": "minecraft:dye",
+                  "default": 16777215
+                }
+              ]
+            },
+            "on_true": {
+              "type": "minecraft:model",
+              "model": "kingdomsatwar:item/knight_lance_lowered_pennant_zn",
+              "tints": [
+                {
+                  "type": "minecraft:dye",
+                  "default": 16777215
+                }
+              ]
+            },
+            "property": "minecraft:using_item"
+          },
+          "property": "minecraft:has_component"
+        },
+        "when": "firstperson_lefthand"
+      },
+      {
+        "model": {
+          "type": "minecraft:condition",
+          "component": "minecraft:dyed_color",
+          "on_false": {
+            "type": "minecraft:condition",
+            "on_false": {
+              "type": "minecraft:model",
+              "model": "kingdomsatwar:item/knight_lance_in_hand"
+            },
+            "on_true": {
+              "type": "minecraft:model",
+              "model": "kingdomsatwar:item/knight_lance_lowered"
+            },
+            "property": "minecraft:using_item"
+          },
+          "on_true": {
+            "type": "minecraft:condition",
+            "on_false": {
+              "type": "minecraft:model",
+              "model": "kingdomsatwar:item/knight_lance_in_hand_pennant_zn",
+              "tints": [
+                {
+                  "type": "minecraft:dye",
+                  "default": 16777215
+                }
+              ]
+            },
+            "on_true": {
+              "type": "minecraft:model",
+              "model": "kingdomsatwar:item/knight_lance_lowered_pennant_xp",
+              "tints": [
+                {
+                  "type": "minecraft:dye",
+                  "default": 16777215
+                }
+              ]
+            },
+            "property": "minecraft:using_item"
+          },
+          "property": "minecraft:has_component"
+        },
+        "when": "thirdperson_righthand"
+      },
+      {
+        "model": {
+          "type": "minecraft:condition",
+          "component": "minecraft:dyed_color",
+          "on_false": {
+            "type": "minecraft:condition",
+            "on_false": {
+              "type": "minecraft:model",
+              "model": "kingdomsatwar:item/knight_lance_in_hand"
+            },
+            "on_true": {
+              "type": "minecraft:model",
+              "model": "kingdomsatwar:item/knight_lance_lowered"
+            },
+            "property": "minecraft:using_item"
+          },
+          "on_true": {
+            "type": "minecraft:condition",
+            "on_false": {
+              "type": "minecraft:model",
+              "model": "kingdomsatwar:item/knight_lance_in_hand_pennant_xn",
+              "tints": [
+                {
+                  "type": "minecraft:dye",
+                  "default": 16777215
+                }
+              ]
+            },
+            "on_true": {
+              "type": "minecraft:model",
+              "model": "kingdomsatwar:item/knight_lance_lowered_pennant_zn",
+              "tints": [
+                {
+                  "type": "minecraft:dye",
+                  "default": 16777215
+                }
+              ]
+            },
+            "property": "minecraft:using_item"
+          },
+          "property": "minecraft:has_component"
+        },
+        "when": "thirdperson_lefthand"
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:condition",
+      "component": "minecraft:dyed_color",
+      "on_false": {
+        "type": "minecraft:model",
+        "model": "kingdomsatwar:item/knight_lance_in_hand"
+      },
+      "on_true": {
+        "type": "minecraft:model",
+        "model": "kingdomsatwar:item/knight_lance_in_hand_pennant_zn",
+        "tints": [
+          {
+            "type": "minecraft:dye",
+            "default": 16777215
+          }
+        ]
+      },
+      "property": "minecraft:has_component"
+    },
+    "property": "minecraft:display_context"
+  },
+  "swap_animation_scale": 1.95
+}

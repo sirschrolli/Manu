@@ -59,6 +59,8 @@ ITEMS: dict[str, tuple[str, float, float]] = {
     "javelin": ("minecraft:item/handheld", 0.75, 0.5),
     "javelin_in_hand": ("minecraft:item/spear_in_hand", 0.75, 0.5),
     "bola": ("minecraft:item/generated", 1.5, 0.75),
+    # die Stechpuppe (2.5.2): in der Hand wie ein Rüstungsständer, nur plastisch
+    "quintain": ("minecraft:item/generated", 1.25, 0.5),
 }
 # Gegenstände mit eigener Haltung (siehe unten), die nicht wie Götzenbild oder Apfel in fremder Hand liegen
 OWN_HOLD = {"throwing_knife", "throwing_axe", "javelin", "javelin_in_hand", "bola"}

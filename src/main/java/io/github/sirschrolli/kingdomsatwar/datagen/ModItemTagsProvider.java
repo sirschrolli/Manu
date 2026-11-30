@@ -504,6 +504,12 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
             add(io.github.sirschrolli.kingdomsatwar.registry.ModTags.Items.BARDINGS, barding);
             add(ItemTags.CAULDRON_CAN_REMOVE_DYE, barding);
         }
+        // die Ritterlanze (2.5.2): verzaubern wie ein Speer (aber kein Speer – sie hat ihre eigene Haltung); der Wimpel im Kessel
+        // abzuwaschen
+        for (TagKey<Item> enchantable : List.of(ItemTags.MELEE_WEAPON_ENCHANTABLE, ItemTags.LUNGE_ENCHANTABLE, ItemTags.DURABILITY_ENCHANTABLE)) {
+            add(enchantable, io.github.sirschrolli.kingdomsatwar.registry.Knights.KNIGHT_LANCE);
+        }
+        add(ItemTags.CAULDRON_CAN_REMOVE_DYE, io.github.sirschrolli.kingdomsatwar.registry.Knights.KNIGHT_LANCE);
         // die Leckereien der Dorffeste (2.4.3)
         add(Tags.Items.FOODS_CANDY, io.github.sirschrolli.kingdomsatwar.registry.Sky.CANDY_APPLE, io.github.sirschrolli.kingdomsatwar.registry.Sky.CANDIED_ALMONDS);
         add(Tags.Items.FOODS_BREAD, io.github.sirschrolli.kingdomsatwar.registry.Sky.STICK_BREAD);

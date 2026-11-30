@@ -157,7 +157,8 @@ public enum SoldierType {
         return switch (this) {
             case ARCHER -> Items.BOW;
             case CROSSBOWMAN -> Items.CROSSBOW;
-            case SPEARMAN, LANCER -> Items.IRON_SPEAR;
+            case SPEARMAN -> Items.IRON_SPEAR;
+            case LANCER -> io.github.sirschrolli.kingdomsatwar.registry.Knights.KNIGHT_LANCE.get();
             case MAN_AT_ARMS -> Items.MACE;
             case ENGINEER -> Items.IRON_AXE;
             case KNIGHT, CAPTAIN -> ModItems.STEEL_SWORD.get();
