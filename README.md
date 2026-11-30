@@ -8,6 +8,8 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **2.5.0 – Wurfwaffen.** Neu im Kampf: Waffen zum Werfen. Das **Wurfmesser** fliegt schnell und gerade (gleich das nächste hinterher), das **Wurfbeil** überschlägt sich, trifft hart, stößt zurück und bleibt mit der Schneide im Holz stecken, den **Wurfspeer** holt man aus wie einen Dreizack – je länger, desto weiter und härter; in der Hand ist er lang wie ein Speer. Die **Bola** wickelt sich um die Beine: Wer getroffen ist, kommt ein paar Sekunden kaum vom Fleck (Reittiere auch). Was geworfen ist, steckt oder liegt und lässt sich wieder aufheben – manchmal zerbricht es. **Banditen** mit Nahkampfwaffe werfen jetzt auch Messer. Zwei neue Fortschritte: **Messerwerfer** und **Ins Schwarze**.
+>
 > **2.4.3 – Dorffeste.** In der Mitte jeder Jahreszeit feiern die Dörfer: **Maifest**, **Sonnwendfest**, **Erntedankfest** und **Lichterfest**. Über dem Dorfplatz hängen **Wimpelketten** in den Farben des Fests zwischen geschmückten Masten (Blütenkränze, Laternen, Kürbislaternen; zum Lichterfest leuchten bunte Lichterketten), die Bewohner lassen die Arbeit ruhen und feiern bis kurz vor Mitternacht auf dem Platz, und nach Einbruch der Nacht steigt **Feuerwerk** auf. Bäcker und Wirt verkaufen die **Leckerei des Fests**: Maibowle, Stockbrot, Liebesapfel oder gebrannte Mandeln. Wer alle vier Feste erlebt, hat **ein Jahr voller Feste** hinter sich.
 >
 > **2.4.2 – Sternschnuppen und Meteoriten.** In manchen klaren Nächten ziehen **Sternschnuppen** über den Himmel – im Sommer in fast jeder dritten Nacht, im Frühling und Herbst seltener, im Winter kaum, nie unter dem Blutmond. Dann fällt manchmal ein **Meteorit** in der Nähe vom Himmel: ein glühender Brocken mit Feuerschweif, ein Donnerschlag, und wer in der Nähe ist, erfährt, wo er einschlug („Ein Meteorit ist eingeschlagen – etwa 90 Blöcke nordöstlich.“). Im **Krater** liegt der Meteorit; mit einer Eisenspitzhacke gibt jeder Block einen **Meteoreisenbrocken**. Aus zwei Barren Meteoreisen, Gold und einer Lohenrute schmiedet man die **Meteorklinge** (8 Schaden): Wer mit ihr aus dem Sprung zuschlägt, schlägt ein wie ein Meteorit – eine Druckwelle trifft alles ringsum.
@@ -518,6 +520,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Wurfwaffen** (seit 2.5.0): Wurfmesser (4 Schaden, schnell), Wurfbeil (7, überschlägt sich, stößt zurück, steckt mit der Schneide), Wurfspeer (bis 9, ausholen wie ein Dreizack, in der Hand lang wie ein Speer) und Bola (fesselt 4 Sekunden, auch Reittiere; hängt um die Beine, prallt von Wänden ab); bleiben stecken, lassen sich wieder aufheben, zerbrechen manchmal; Banditen werfen Messer; zwei Fortschritte | ✅ fertig |
 | **Dorffeste** (seit 2.4.3): am vierten Tag jeder Jahreszeit Maifest, Sonnwendfest, Erntedankfest oder Lichterfest (7 bis 23:30 Uhr) mit Ankündigung und Begrüßung; Wimpelketten zwischen geschmückten Masten über dem Dorfplatz (nie durch Häuser), Lichterketten zum Lichterfest, Feuerwerk in der Nacht; die Bewohner feiern statt zu arbeiten (Vampire nicht); Bäcker und Wirt verkaufen Maibowle, Stockbrot, Liebesapfel oder gebrannte Mandeln; zwei Fortschritte; `/kaw fest` | ✅ fertig |
 | **Sternschnuppen und Meteoriten** (seit 2.4.2): Sternschnuppennächte (Sommer 30 %, Frühling und Herbst 12 %, Winter 6 %, nie unter dem Blutmond) mit Leuchtspuren am Himmel; Meteoriten mit Feuerschweif, Donner und Krater auf freiem, natürlichem Land (nie in Bauten, Wäldern oder Wasser), höchstens zwei je Spieler und Nacht, Nachricht mit Richtung; Meteorit (nur mit Eisen), Meteoreisen, Meteoreisenblock, Meteorklinge in 3D mit Druckwelle beim Sprungschlag; drei Fortschritte; `/kaw meteor` | ✅ fertig |
 | **Jahreszeiten** (seit 2.4.1): vier Jahreszeiten zu acht Tagen (von Vollmond zu Vollmond) mit Titel zum Beginn; Gras und Laub färben sich in drei Tagen um (Herbst rot, orange, golden, Birken golden; Winter welk und fahl); kühler Herbst, kalter Winter mit Schnee statt Regen und zugefrorenen Seen in den gemäßigten Landschaften (Meere, Dschungel, Savannen, Tafelberge und Wüsten nicht), erster Schnee zu Winterbeginn, Tauwetter; Felder im Winter draußen halb so schnell, im Frühling etwas schneller; Fortschritt „Ein ganzes Jahr“; `/kaw jahreszeit` | ✅ fertig |
@@ -552,6 +555,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Wurfwaffen (2.5.0): das Wurfmesser im Flug, das Wurfbeil in der Scheibe, der Wurfspeer im Flug, die Bola im Flug und um die Beine eines Untoten, ein Bandit wirft ein Messer, der Wurfspeer ausgeholt (von vorn und aus eigener Sicht) und in der Hand, das Wurfmesser aus eigener Sicht, die Bola in der Hand und der Wurfspeer im Fenster](docs/bilder/wurfwaffen_2_5_0.jpg)
 
 ![Dorffeste (2.4.3): das Maifest mit Begrüßung, Wimpel über dem Platz, das Sonnwendfest am Abend und mit Feuerwerk, das Erntedankfest, das Lichterfest im Schnee, der Bäcker mit der Leckerei des Fests, die vier Leckereien und der Liebesapfel in der Hand](docs/bilder/dorffest_2_4_3.jpg)
 
@@ -597,7 +602,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 1. Auf GitHub oben auf **Actions** klicken.
 2. Den neuesten erfolgreichen Lauf von **Build** öffnen (grüner Haken).
-3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.4.3.jar** herunterladen
+3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.5.0.jar** herunterladen
    (dafür musst du bei GitHub angemeldet sein).
 
 Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
@@ -605,7 +610,7 @@ Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
 **Installieren**
 
 1. NeoForge für 26.3 installieren und das NeoForge-Profil einmal im Launcher starten.
-2. Die Datei `kingdomsatwar-2.4.3.jar` in den Ordner `mods` kopieren
+2. Die Datei `kingdomsatwar-2.5.0.jar` in den Ordner `mods` kopieren
    (Windows: `%appdata%\.minecraft\mods`).
 3. Minecraft mit dem NeoForge-Profil starten und eine **neue** Welt anlegen: Die neuen Biome gibt es nur in neu
    angelegten Welten; Dörfer, die neuen Bauwerke, Erze, Kreaturen, Blumen, der Siegelkreis, die Drachennester und
@@ -626,13 +631,13 @@ Im Kreativmodus gibt es sechzehn eigene Tabs.
 Kingdoms at War läuft nur mit freigegebenen Mods (siehe „Regeln“) – dazu gehört **Essential**
 ([essential.gg](https://essential.gg/)). Damit öffnest du deine Welt für Freunde, ohne selbst einen Server aufzusetzen:
 
-1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.4.3.jar` in den Ordner `mods` legen.
+1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.5.0.jar` in den Ordner `mods` legen.
 2. Deine Welt starten, mit **Esc** das Pausenmenü öffnen, im Menü von Essential auf **Host** und dann **Start Hosting**
    klicken und Freunde einladen (bis zu acht spielen gleichzeitig).
 3. Jeder Mitspieler braucht genau dasselbe: NeoForge 26.3, **dieselbe Version** von Kingdoms at War und Essential.
 
 Dein Spiel ist dabei der Server – solange du spielst, können die anderen in deine Welt. Statt Essential geht auch
-**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.4.3.jar` im Ordner `mods`. Jeder hat seinen
+**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.5.0.jar` im Ordner `mods`. Jeder hat seinen
 eigenen Helden, sein eigenes Heer, seine eigenen Siedlungen, sein Fangbuch und sein Intro; die Geschichte der Welt (die
 Chronik), die Bosse und die fremden Reiche erlebt ihr gemeinsam. Tipp: Mit `/gamerule pvp false` können Spieler einander
 nicht verletzen – und ihre Heere verschonen einander dann auch.
@@ -649,6 +654,27 @@ Rat behält der Herr; mit ✘ setzt er einen Mitregenten ab, und jeder Mitregent
 ---
 
 ## Inhalte
+
+### Neu in 2.5.0: Wurfwaffen
+
+**Die Waffen.** Vier Waffen zum Werfen, alle aus der Werkbank (unter Kampf):
+
+| Waffe | Schaden | Wurf | Stapel | Rezept |
+|---|---|---|---|---|
+| **Wurfmesser** | 4 | sofort, dann 0,4 s Pause | 16 | 2 Stahlbarren übereinander, darunter Leder → 6 Stück |
+| **Wurfbeil** | 7 | sofort, dann 1,1 s Pause | 4 | 2 Stahlbarren nebeneinander, unter dem rechten ein Stock → 2 Stück |
+| **Wurfspeer** | bis 9 | ausholen (mindestens ½ s, ganz nach 1 s) und loslassen | 4 | Stahlbarren, Stock und Leder schräg von rechts oben nach links unten → 3 Stück |
+| **Bola** | 1 | sofort, dann 1 s Pause | 8 | 3 Eisenklumpen (oben links, oben rechts, unten Mitte) und in der Mitte eine Schnur → 2 Stück |
+
+**Wie sie fliegen.** Das Messer fliegt am schnellsten und überschlägt sich, das Beil wirbelt schwer um seinen Kopf und stößt den Getroffenen zurück, der Speer fliegt am weitesten und mit der Spitze voran, die Bola wirbelt flach durch die Luft. Den Wurfspeer hält man wie einen Speer, zum Ausholen hebt man ihn über die Schulter (wie den Dreizack); kurz ausgeholt fliegt er nur halb so schnell und trifft halb so hart, unter einer halben Sekunde gar nicht.
+
+**Die Bola** wickelt sich um die Beine des Getroffenen und hängt dort vier Sekunden: So lange kommt er kaum vom Fleck (Langsamkeit V) – wer reitet, dessen Reittier ebenso. Dann fällt sie ab und lässt sich aufheben; in einem von vier Fällen reißt sie dabei. An Wänden bleibt sie nicht hängen, sie prallt ab und fällt zu Boden.
+
+**Wiederfinden.** Was trifft, prallt ab und fällt zu Boden; was danebengeht, bleibt in Holz, Stein oder Erde stecken (das Beil mit der Schneide) – aufheben, indem man darüber läuft. Bei einem Treffer zerbricht eine Wurfwaffe manchmal (Messer 8 %, Beil 6 %, Speer 4 %). Im Kreativmodus bleibt der Stapel voll.
+
+**Banditen.** Banditen mit Nahkampfwaffe werfen jetzt auch Messer – auf 5 bis 14 Blöcke, alle paar Sekunden, auf höherer Schwierigkeit genauer. Ihre Messer lassen sich nicht aufheben.
+
+Neue Fortschritte: **Messerwerfer** (ein Wesen mit einer Wurfwaffe treffen) und **Ins Schwarze** (ein Wesen mit einem Wurfmesser aus mindestens 20 Blöcken treffen).
 
 ### Neu in 2.4.3: Dorffeste
 
@@ -5990,7 +6016,7 @@ Das Projekt ist ein normales NeoForge-Projekt mit [ModDevGradle](https://github.
 
 | Befehl | Wirkung |
 |---|---|
-| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.4.3.jar` |
+| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.5.0.jar` |
 | `./gradlew runClient` | Minecraft mit der Mod zum Testen starten |
 | `./gradlew runData` | Modelle, Rezepte, Loot-Tables, Tags, Weltgenerierung und Übersetzungen neu erzeugen |
 | `./gradlew runGameTestServer` | Automatische Tests in einem Minecraft-Server ausführen |

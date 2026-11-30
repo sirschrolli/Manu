@@ -52,7 +52,16 @@ ITEMS: dict[str, tuple[str, float, float]] = {
     "star_bow_pulling_0": ("minecraft:item/bow", 0.75, 0.5),
     "star_bow_pulling_1": ("minecraft:item/bow", 0.75, 0.5),
     "star_bow_pulling_2": ("minecraft:item/bow", 0.75, 0.5),
+    # die Wurfwaffen (2.5.0): gehalten wie Werkzeug, flach wie eine Klinge; die Bola wie ein Gegenstand. Den Wurfspeer hält man
+    # wie die Speere von Minecraft – lang, nach einem eigenen Bild (32 x 32); beim Ausholen wie den Dreizack (javelin_throwing)
+    "throwing_knife": ("minecraft:item/handheld", 0.75, 0.5),
+    "throwing_axe": ("minecraft:item/handheld", 1.0, 0.5),
+    "javelin": ("minecraft:item/handheld", 0.75, 0.5),
+    "javelin_in_hand": ("minecraft:item/spear_in_hand", 0.75, 0.5),
+    "bola": ("minecraft:item/generated", 1.5, 0.75),
 }
+# Gegenstände mit eigener Haltung (siehe unten), die nicht wie Götzenbild oder Apfel in fremder Hand liegen
+OWN_HOLD = {"throwing_knife", "throwing_axe", "javelin", "javelin_in_hand", "bola"}
 
 # Seit 0.88: die übrigen Gegenstände, die man in die Hand nimmt – Barren, Steine, Schuppen, Monsterteile, Runen, Münzen,
 # Essen und Trinken, Hörner, Kronen, Laternen … (nicht: Fische, Spawn-Eier, Pflanzen, Saatgut, Bausätze, Pläne und Papier).
@@ -141,7 +150,7 @@ APPLE_HELD = held((75, 0, 0), (0, 2.5, 0.5), 0.45)
 # (Der Sternenbogen bekommt keine eigene Haltung: Er erbt die des Bogens von Minecraft – früher hielt man ihn in fremder
 # Hand wie einen Apfel, klein und aufrecht vor der Brust.)
 DISPLAY: dict[str, dict] = {name: (TOTEM_HELD if name.startswith("totem_") else APPLE_HELD) for name in ITEMS
-                            if not name.startswith("star_bow")}
+                            if not name.startswith("star_bow") and name not in OWN_HOLD}
 # Der Fischbeutel ist prall: In der eigenen Hand säße er sonst zu groß im Bild – etwas kleiner und tiefer, in beiden Händen.
 DISPLAY["fish_bag"] = dict(held((75, 0, 0), (0, 2.5, 0.5), 0.5), **{
     "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.13, 2.4, 1.13], "scale": [0.54, 0.54, 0.54]},
@@ -159,6 +168,40 @@ for _bag in ("backpack_upgrade",):
 for _names in GROUPS.values():
     for _name in _names:
         DISPLAY[_name] = {**DISPLAY.get(_name, {}), **_FIRST_PERSON}
+
+
+
+def hands(view: str, rotation, translation, scale, mirror: bool = False) -> dict:
+    """Haltung in beiden Händen (view: "firstperson" oder "thirdperson"). Ohne mirror liegt der Gegenstand in der
+    linken Hand wie bei Werkzeug von Minecraft (dieselbe Drehung, Minecraft spiegelt nur die Lage); mit mirror gespiegelt
+    (wie flache Gegenstände)."""
+    scale = list(scale) if isinstance(scale, (list, tuple)) else [scale, scale, scale]
+    right = {"rotation": list(rotation), "translation": list(translation), "scale": scale}
+    out = {f"{view}_righthand": right}
+    if not mirror:
+        rx, ry, rz = rotation
+        out[f"{view}_lefthand"] = {"rotation": [rx, -ry, -rz], "translation": list(translation), "scale": scale}
+    return out
+
+
+# Die Wurfwaffen (2.5.0). Das Wurfmesser ist kein Schwert: in beiden Ansichten kleiner, der Griff bleibt in der Faust
+# (nachgerechnet: die Faust sitzt, wo Minecraft den Griff eines Schwerts hinlegt). Das Wurfbeil etwas kleiner als eine Axt.
+DISPLAY["throwing_knife"] = {**hands("firstperson", (0, -90, 25), (1.13, 3.0, 0.83), 0.5),
+                             **hands("thirdperson", (0, -90, 55), (0, 2.78, 0.71), 0.6)}
+DISPLAY["throwing_axe"] = {**hands("firstperson", (0, -90, 25), (1.13, 2.72, 0.96), 0.6),
+                           **hands("thirdperson", (0, -90, 55), (0, 3.37, 0.61), 0.75)}
+# Die Bola hängt in fremder Hand am oberen Gewicht aus der Faust, die beiden anderen baumeln darunter, die Vorderseite nach vorn;
+# aus eigener Sicht zeigt sie sich schräg von vorn, unten rechts im Bild.
+DISPLAY["bola"] = {**hands("thirdperson", (-90, 0, 180), (0.27, 1.0, -3.03), 0.55, mirror=True),
+                   **hands("firstperson", (0, -38, 10), (0.3, 4.0, -0.5), 0.5, mirror=True)}
+# Beim Ausholen (javelin_throwing, erbt das Modell von javelin_in_hand): über der Schulter, die Spitze nach vorn – aus eigener Sicht
+# genau wie der Dreizack von Minecraft (dieselbe Lage der Spitze), in fremder Hand im hoch erhobenen Arm, die Spitze voraus.
+THROWING = {
+    "javelin_throwing": ("kingdomsatwar:item/relief/javelin_in_hand", {
+        **hands("firstperson", (0, -90, -20), (5.0, -1.77, 0.93), (1.36, 1.36, 0.68)),
+        **hands("thirdperson", (-170, 90, -45), (0, -6.13, 1.27), (1.7, 1.7, 0.85)),
+    }),
+}
 
 # Schmuck ist klein: in fremder Hand wie ein Apfel (aufrecht, etwas kleiner), aus eigener Sicht kleiner und höher – ganz im Bild
 for _name in ACCESSORIES:
@@ -245,9 +288,10 @@ def model(name: str, img: Image.Image, parent: str, max_half: float, slope: floa
             faces["up"] = {"uv": [u0, v0, u1, v0 + scale], "texture": "#layer0"}
         if lower([(x, y1) for x in range(x0, x1)]):
             faces["down"] = {"uv": [u0, v1 - scale, u1, v1], "texture": "#layer0"}
+        # die Dicke in Modelleinheiten wie bei einem Bild von 16 x 16 (sonst wären feiner gemalte Bilder dünner)
         elements.append({
-            "from": [x0 * scale, 16.0 - y1 * scale, 8.0 - h * scale],
-            "to": [x1 * scale, 16.0 - y0 * scale, 8.0 + h * scale],
+            "from": [x0 * scale, 16.0 - y1 * scale, 8.0 - h],
+            "to": [x1 * scale, 16.0 - y0 * scale, 8.0 + h],
             "faces": faces,
         })
     texture = f"kingdomsatwar:item/{name}"
@@ -293,6 +337,11 @@ def main() -> None:
     for name, data in models.items():
         with open(os.path.join(MODELS, name + ".json"), "w", encoding="utf-8") as f:
             json.dump(data, f, separators=(",", ":"))
+            f.write("\n")
+    # Haltungen, die nur die Lage ändern (die Gestalt erben sie)
+    for name, (parent, display) in THROWING.items():
+        with open(os.path.join(MODELS, name + ".json"), "w", encoding="utf-8") as f:
+            json.dump({"parent": parent, "display": display}, f, separators=(",", ":"))
             f.write("\n")
 
 

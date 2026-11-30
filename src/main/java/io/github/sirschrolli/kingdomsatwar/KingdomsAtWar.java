@@ -78,6 +78,7 @@ public final class KingdomsAtWar {
         io.github.sirschrolli.kingdomsatwar.registry.Trade.init();           // seit 2.3: Handel
         io.github.sirschrolli.kingdomsatwar.registry.Bounty.init();          // seit 2.3.2: Gesuchte Banditen
         io.github.sirschrolli.kingdomsatwar.registry.Sky.init();             // seit 2.4.0: Himmel und Jahreszeiten
+        io.github.sirschrolli.kingdomsatwar.registry.Knights.init();         // seit 2.5.0: Ritter und Reiter
         io.github.sirschrolli.kingdomsatwar.registry.ArenaGear.init();       // seit 1.9: Arenasiegel, Sturmdreizack, Wurfnetz, Ventor
         io.github.sirschrolli.kingdomsatwar.registry.SerpentGear.init();     // seit 1.10: Schlangenaltar, Schlangenzahn, Quetzalfedern
         io.github.sirschrolli.kingdomsatwar.registry.PhaseSanctuary.init();   // seit 1.5: Leerenthron, Phasenklinge, Phasmor

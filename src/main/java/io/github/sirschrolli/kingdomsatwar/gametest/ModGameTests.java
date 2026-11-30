@@ -271,6 +271,7 @@ public final class ModGameTests {
         SeasonGameTests.init();    // seit 2.4.1: die Jahreszeiten
         MeteorGameTests.init();    // seit 2.4.2: Sternschnuppen und Meteoriten
         FestivalGameTests.init();  // seit 2.4.3: die Dorffeste
+        KnightGameTests.init();    // seit 2.5.0: Ritter und Reiter (Wurfwaffen)
         WonderGameTests.init();    // seit 2.0: sechs neue Bauwerke je Dimension
         PotionGameTests.init();    // seit 2.0: eigene Tränke
         BackpackGameTests.init();  // seit 2.0: der Rucksack
@@ -408,6 +409,7 @@ public final class ModGameTests {
         HeroGameTests.register(event, environment);
         VeterancyGameTests.register(event, environment);
         ArmoryGameTests.register(event, environment);
+        KnightGameTests.register(event, environment);
         BiomeBeastGameTests.register(event, environment);
         AuditGameTests.register(event, environment);
         DragonAttackGameTests.register(event, environment);

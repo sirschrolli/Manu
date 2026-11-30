@@ -56,6 +56,7 @@ public class ModLanguageProvider extends LanguageProvider {
         SeasonLang.register(this::text);
         MeteorLang.register(this::text);
         FestivalLang.register(this::text);
+        KnightLang.register(this::text);
         ModAdvancements.lang(this::text);
         VeterancyLang.register(this::text);
         RulesLang.register(this::text);

@@ -371,6 +371,14 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("kingdoms/bandit", "kingdoms/root", vanilla(Items.IRON_SWORD)).any()
                 .when("bandit", p -> p.kill(ModEntities.BANDIT.get())).when("archer", p -> p.kill(ModEntities.BANDIT_ARCHER.get()))
                 .text("Highway Robbery", "Wegelagerei", "Defeat a bandit", "Besiege einen Banditen");
+        // die Wurfwaffen (2.5.0)
+        node("kingdoms/thrown", "kingdoms/bandit", () -> io.github.sirschrolli.kingdomsatwar.registry.Knights.THROWING_KNIFE.get())
+                .when("thrown", p -> granted())
+                .text("Knife Thrower", "Messerwerfer", "Hit a creature with a throwing weapon", "Triff ein Wesen mit einer Wurfwaffe");
+        node("kingdoms/bullseye", "kingdoms/thrown", () -> io.github.sirschrolli.kingdomsatwar.registry.Knights.JAVELIN.get()).goal()
+                .when("bullseye", p -> granted())
+                .text("Bullseye", "Ins Schwarze", "Hit a creature with a throwing knife from 20 blocks away",
+                        "Triff ein Wesen mit einem Wurfmesser aus 20 Blöcken Entfernung");
         node("kingdoms/robber_knight", "kingdoms/bandit", ModItems.STEEL_SWORD).goal().when("kuno", p -> p.kill(ModEntities.ROBBER_KNIGHT.get()))
                 .text("The Fall of Ravenrock", "Der Fall von Rabenfels", "Defeat Kuno of Ravenrock, the robber knight",
                         "Besiege Kuno von Rabenfels, den Raubritter");

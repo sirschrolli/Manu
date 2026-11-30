@@ -60,6 +60,8 @@ public class BanditEntity extends Monster implements RangedAttackMob {
             this.goalSelector.addGoal(3, new RangedBowAttackGoal<>(this, 1.0, 25, 15.0f));
         } else {
             this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.2, false));
+            // seit 2.5.0: wer mit der Axt kämpft, wirft vorher ab und zu ein Messer
+            this.goalSelector.addGoal(2, new io.github.sirschrolli.kingdomsatwar.knight.ThrowKnifeGoal(this));
         }
         this.xpReward = 8;
     }

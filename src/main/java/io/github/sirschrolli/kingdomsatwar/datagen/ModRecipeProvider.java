@@ -752,6 +752,40 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('B', Items.BLAZE_ROD)
                 .unlockedBy(getHasName(meteoricIron), has(meteoricIron))
                 .save(output, key(getItemName(io.github.sirschrolli.kingdomsatwar.registry.Sky.METEOR_BLADE.get())));
+        // die Wurfwaffen (2.5.0): aus Stahl, mit Lederwicklung oder Holzstiel; die Bola aus Eisengewichten und Schnur
+        Item steelIngot = ModItems.STEEL_INGOT.get();
+        shaped(RecipeCategory.COMBAT, io.github.sirschrolli.kingdomsatwar.registry.Knights.THROWING_KNIFE.get(), 6)
+                .pattern("S")
+                .pattern("S")
+                .pattern("L")
+                .define('S', steelIngot)
+                .define('L', Items.LEATHER)
+                .unlockedBy(getHasName(steelIngot), has(steelIngot))
+                .save(output, key("throwing_knife"));
+        shaped(RecipeCategory.COMBAT, io.github.sirschrolli.kingdomsatwar.registry.Knights.THROWING_AXE.get(), 2)
+                .pattern("SS")
+                .pattern(" T")
+                .define('S', steelIngot)
+                .define('T', Items.STICK)
+                .unlockedBy(getHasName(steelIngot), has(steelIngot))
+                .save(output, key("throwing_axe"));
+        shaped(RecipeCategory.COMBAT, io.github.sirschrolli.kingdomsatwar.registry.Knights.JAVELIN.get(), 3)
+                .pattern("  S")
+                .pattern(" T ")
+                .pattern("L  ")
+                .define('S', steelIngot)
+                .define('T', Items.STICK)
+                .define('L', Items.LEATHER)
+                .unlockedBy(getHasName(steelIngot), has(steelIngot))
+                .save(output, key("javelin"));
+        shaped(RecipeCategory.COMBAT, io.github.sirschrolli.kingdomsatwar.registry.Knights.BOLA.get(), 2)
+                .pattern("N N")
+                .pattern(" W ")
+                .pattern(" N ")
+                .define('N', Items.IRON_NUGGET)
+                .define('W', Items.STRING)
+                .unlockedBy(getHasName(Items.STRING), has(Items.STRING))
+                .save(output, key("bola"));
         // Chronit und die Rüstung der Zeitwächter (1.1)
         Item chronit = io.github.sirschrolli.kingdomsatwar.registry.AbyssGear.CHRONIT.get();
         storage(chronit, io.github.sirschrolli.kingdomsatwar.registry.AbyssGear.CHRONIT_BLOCK.get());
