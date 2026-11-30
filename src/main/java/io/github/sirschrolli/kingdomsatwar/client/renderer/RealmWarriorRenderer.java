@@ -20,7 +20,15 @@ public class RealmWarriorRenderer extends HumanoidMobRenderer<RealmWarriorEntity
         super(context, new SoldierModel(context.bakeLayer(ModModelLayers.SOLDIER)), 0.5f);
     }
 
+    /**
+     * Die Haut eines Kriegers: die großen Reiche haben je einen eigenen Satz, die kleineren Reiche (seit 3.0) tragen den Wappenrock
+     * in der Farbe ihres Feldes – der Herrscher als lord_1, die Herrscherin als lord_2.
+     */
     public static Identifier texture(Realm realm, WarriorRole role, int variant) {
+        if (!realm.great()) {
+            int index = role == WarriorRole.LORD ? (realm.femaleRuler() ? 2 : 1) : variant + 1;
+            return KingdomsAtWar.id("textures/entity/realm/lesser/" + realm.field().getSerializedName() + "/" + role.id() + "_" + index + ".png");
+        }
         return KingdomsAtWar.id("textures/entity/realm/" + realm.id() + "/" + role.id() + "_" + (variant + 1) + ".png");
     }
 

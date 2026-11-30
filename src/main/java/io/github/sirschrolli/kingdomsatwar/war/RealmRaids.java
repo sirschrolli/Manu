@@ -561,12 +561,7 @@ public final class RealmRaids {
     }
 
     private static BossEvent.BossBarColor color(Realm realm) {
-        return switch (realm) {
-            case EISENMARK -> BossEvent.BossBarColor.PURPLE;
-            case RABENSTEIN -> BossEvent.BossBarColor.RED;
-            case DORNFELS -> BossEvent.BossBarColor.YELLOW;
-            case SILBERAU -> BossEvent.BossBarColor.GREEN;
-        };
+        return realm.barColor();
     }
 
     /** Geschlagen: die Kriegskasse des Heerhaufens kommt ins Lager (was nicht passt, liegt am Banner). */

@@ -4,8 +4,8 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.sirschrolli.kingdomsatwar.registry.ModAttachments;
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -67,10 +67,11 @@ public final class RealmState {
         }
     }
 
+    /** Gespeichert nach der Kennung des Reichs (die großen Reiche wie eh und je, seit 3.0 auch die anderen). */
     public static final Codec<RealmState> CODEC = Codec.unboundedMap(Realm.CODEC, Entry.CODEC)
-            .xmap(RealmState::new, state -> new EnumMap<>(state.entries));
+            .xmap(RealmState::new, state -> new LinkedHashMap<>(state.entries));
 
-    private final Map<Realm, Entry> entries = new EnumMap<>(Realm.class);
+    private final Map<Realm, Entry> entries = new LinkedHashMap<>();
 
     public RealmState() {
         this(Map.of());
@@ -80,6 +81,7 @@ public final class RealmState {
         for (Realm realm : Realm.values()) {
             this.entries.put(realm, entries.getOrDefault(realm, new Entry()));
         }
+        entries.forEach(this.entries::putIfAbsent);
     }
 
     public static RealmState of(ServerLevel level) {
@@ -92,7 +94,12 @@ public final class RealmState {
     }
 
     private Entry entry(Realm realm) {
-        return this.entries.get(realm);
+        return this.entries.computeIfAbsent(realm, r -> new Entry());
+    }
+
+    /** Die Reiche, von denen etwas gespeichert ist (die großen immer, die anderen, sobald etwas mit ihnen geschah). */
+    public List<Realm> known() {
+        return List.copyOf(this.entries.keySet());
     }
 
     // =====================================================================================
@@ -166,7 +173,7 @@ public final class RealmState {
     /** Alle Reiche, mit denen der Spieler im Krieg liegt. */
     public List<Realm> wars(UUID player) {
         List<Realm> out = new ArrayList<>();
-        for (Realm realm : Realm.values()) {
+        for (Realm realm : this.known()) {
             if (this.atWar(realm, player)) {
                 out.add(realm);
             }

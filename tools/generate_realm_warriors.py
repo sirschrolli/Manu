@@ -5,6 +5,8 @@ Fußknecht, Bogenschütze, Armbrustschütze, Ritter, Hauptmann und der Herrscher
 (Feldfarbe), mit Besätzen in der Farbe des Wappenzeichens und dem Zeichen selbst auf der Brust.
 
   * entity/realm/<reich>/footman_1..3, archer_1..3, crossbowman_1..2, knight_1..2, captain_1, lord_1
+  * seit 3.0 entity/realm/lesser/<feldfarbe>/… – die Krieger der kleineren Reiche (je Feldfarbe, mit schlichtem Kreuz auf der
+    Brust; der Herrscher als lord_1, die Herrscherin als lord_2)
 
 Der Herrscher trägt eine Krone, einen Hermelinkragen und seinen eigenen Umhang; jedes Reich hat sein eigenes Gesicht
 (König Harald der Graue, Herzogin Morwen, Fürst Kasimir, Graf Ansgar).
@@ -51,6 +53,24 @@ REALMS = {
     "silberau": {"tabard": GREEN, "trim": SILVER, "mark": "swan", "charge": hexc("#f4f6f8"),
                  "lord": ("light", "blond", "blue", "beard", False)},
 }
+
+# Seit 3.0: die Krieger der kleineren Reiche – je Feldfarbe ein Satz (das Wappen selbst tragen sie auf dem Schild); als Zeichen auf
+# der Brust ein schlichtes Kreuz in der Farbe des Metalls, der Herrscher als Mann und als Frau
+BLUE_FIELD = pal("#0f1838", "#18265a", "#22357c", "#2e469c", "#405cb8", "#5a78d0")
+BLACK_FIELD = pal("#0c0c10", "#16161c", "#202028", "#2c2c36", "#3a3a46", "#4c4c5a")
+GOLD_FIELD = pal("#4a3405", "#6e4f0a", "#937012", "#b8901c", "#d4ac2e", "#e8c650")
+WHITE_FIELD = pal("#6a6e76", "#8a8f98", "#a9aeb6", "#c6cad0", "#dfe2e6", "#f2f4f6")
+MARKS["cross"] = ["..##..", "..##..", "######", "######", "..##..", "..##.."]
+LESSER = {
+    "red": {"tabard": CRIMSON, "trim": GOLD, "mark": "cross", "charge": hexc("#f7dc80")},
+    "blue": {"tabard": BLUE_FIELD, "trim": SILVER, "mark": "cross", "charge": hexc("#eef1f4")},
+    "green": {"tabard": GREEN, "trim": GOLD, "mark": "cross", "charge": hexc("#f7dc80")},
+    "black": {"tabard": BLACK_FIELD, "trim": GOLD, "mark": "cross", "charge": hexc("#f7dc80")},
+    "purple": {"tabard": PURPLE, "trim": GOLD, "mark": "cross", "charge": hexc("#f7dc80")},
+    "yellow": {"tabard": GOLD_FIELD, "trim": IRON, "mark": "cross", "charge": hexc("#7a1414")},
+    "white": {"tabard": WHITE_FIELD, "trim": IRON, "mark": "cross", "charge": hexc("#1c2a6e")},
+}
+LESSER_LORDS = [("light", "brown", "blue", "fullbeard", False), ("light", "chestnut", "green", "woman", True)]
 
 FOOTMEN = [("light", "brown", "blue", "beard", False), ("tan", "black", "brown", "stubble", False), ("medium", "red", "green", "mustache", False)]
 ARCHERS = [("medium", "blond", "blue", "plain", False), ("dark", "black", "brown", "plain", False), ("light", "chestnut", "green", "freckles", True)]
@@ -183,6 +203,20 @@ def all_skins() -> dict[str, Image.Image]:
         for i, args in enumerate(CAPTAINS):
             out[f"{rid}/captain_{i + 1}"] = captain(realm, args).img
         out[f"{rid}/lord_1"] = lord(realm).img
+    for color, base in LESSER.items():
+        rid = f"lesser/{color}"
+        for i, args in enumerate(FOOTMEN):
+            out[f"{rid}/footman_{i + 1}"] = footman(base, args).img
+        for i, args in enumerate(ARCHERS):
+            out[f"{rid}/archer_{i + 1}"] = archer(base, args).img
+        for i, args in enumerate(CROSSBOWMEN):
+            out[f"{rid}/crossbowman_{i + 1}"] = crossbowman(base, args).img
+        for i in range(2):
+            out[f"{rid}/knight_{i + 1}"] = knight(base, i).img
+        for i, args in enumerate(CAPTAINS):
+            out[f"{rid}/captain_{i + 1}"] = captain(base, args).img
+        for i, face in enumerate(LESSER_LORDS):
+            out[f"{rid}/lord_{i + 1}"] = lord(dict(base, lord=face)).img
     return out
 
 

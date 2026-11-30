@@ -366,7 +366,7 @@ public final class SiegeImpacts {
             if (level == level.getServer().overworld()) {
                 RealmCastlePiece castle = RealmWar.castleAt(level, BlockPos.containing(at));
                 if (castle != null) {
-                    standard = castle.world(RealmCastle.STANDARD).above();
+                    standard = castle.world(castle.plan().standard()).above();
                 }
             }
             return new Protection(level, standard, !Towns.of(level.getServer()).all().isEmpty());

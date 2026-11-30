@@ -61,7 +61,8 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Der Krieg der Königreiche auf dem Server: Wer sich einer Stammburg nähert, erfährt, wessen Land er betritt. Gefallene
+ * Der Krieg der Königreiche auf dem Server: Wer das Land eines Reichs betritt, erfährt, wem es gehört (seit 3.0 jedes Reich, groß
+ * oder klein, siehe {@link RealmMap}). Gefallene
  * Krieger ersetzt das Reich nach und nach, solange niemand in der Nähe ist (der Herrscher kehrt nie zurück). Ist der
  * Herrscher gefallen und verteidigt niemand mehr das Reichsbanner, erobert der Spieler die Burg mit einem Griff an das
  * Banner (Rechtsklick auf das Tuch oder die Wand dahinter – oder er will es abreißen): Alle Banner tragen dann sein
@@ -70,8 +71,6 @@ import org.jspecify.annotations.Nullable;
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class RealmWar {
-    /** Ab welcher Entfernung zur Burgmitte der Spieler erfährt, wessen Land er betritt. */
-    private static final double DISCOVER = 150.0;
     /** Nachschub rückt nur nach, wenn kein Spieler näher an der Burgmitte ist. */
     private static final double UNSEEN = 72.0;
     /** Alle so viele Ticks Abwesenheit rückt ein Krieger nach (eine Minute). */
@@ -88,9 +87,18 @@ public final class RealmWar {
     // Die Burg finden
     // =====================================================================================
 
-    /** Das Bauteil der Stammburg eines Reichs (nur wenn ihr Mittelpunkt geladen ist). */
+    /** Der Chunk mit der Burg eines Reichs: die Stammburg der großen Reiche, der Sitz der kleineren ({@link RealmMap}). */
+    public static @Nullable ChunkPos seatChunk(ServerLevel overworld, Realm realm) {
+        if (realm.great()) {
+            return RealmLocator.find(overworld, realm);
+        }
+        RealmMap.Site site = RealmMap.site(overworld, realm);
+        return site != null ? site.chunk() : null;
+    }
+
+    /** Das Bauteil der Burg eines Reichs (nur wenn ihr Mittelpunkt geladen ist). */
     public static @Nullable RealmCastlePiece castle(ServerLevel overworld, Realm realm) {
-        ChunkPos chunk = RealmLocator.find(overworld, realm);
+        ChunkPos chunk = seatChunk(overworld, realm);
         if (chunk == null || !overworld.hasChunk(chunk.x(), chunk.z())) {
             return null;
         }
@@ -108,8 +116,12 @@ public final class RealmWar {
     /** Die Burg, in der dieser Punkt liegt (oder {@code null}). */
     public static @Nullable RealmCastlePiece castleAt(ServerLevel overworld, BlockPos pos) {
         int reach = RealmCastle.REACH + 24;
-        for (Realm realm : Realm.values()) {
-            ChunkPos chunk = RealmLocator.find(overworld, realm);
+        List<Realm> candidates = new ArrayList<>(List.of(Realm.values()));
+        for (RealmMap.Site site : RealmMap.around(overworld, pos, 1)) {
+            candidates.add(site.realm());
+        }
+        for (Realm realm : candidates) {
+            ChunkPos chunk = seatChunk(overworld, realm);
             if (chunk == null || Math.abs(chunk.getMiddleBlockX() - pos.getX()) > reach || Math.abs(chunk.getMiddleBlockZ() - pos.getZ()) > reach) {
                 continue;
             }
@@ -139,7 +151,8 @@ public final class RealmWar {
         }
         // reihum alle fünf Sekunden ein Reich: Lage merken, Nachschub, Tribut
         if (time % 100L == 50L) {
-            Realm realm = Realm.values()[(int) (time / 100L % Realm.values().length)];
+            List<Realm> active = active(level);
+            Realm realm = active.get((int) (time / 100L % active.size()));
             RealmCastlePiece piece = castle(level, realm);
             if (piece != null) {
                 remember(level, piece);
@@ -158,22 +171,23 @@ public final class RealmWar {
             return;
         }
         RealmState state = RealmState.of(level);
-        for (Realm realm : Realm.values()) {
-            ChunkPos chunk = state.isLordFallen(realm) && !state.isConquered(realm) ? RealmLocator.find(level, realm) : null;
-            if (chunk == null || !anyoneNear(level, chunk.getMiddleBlockX(), chunk.getMiddleBlockZ(), RealmCastle.REACH + 32)) {
+        for (Realm realm : active(level)) {
+            ChunkPos chunk = state.isLordFallen(realm) && !state.isConquered(realm) ? seatChunk(level, realm) : null;
+            if (chunk == null || !anyoneNear(level, chunk.getMiddleBlockX(), chunk.getMiddleBlockZ(),
+                    io.github.sirschrolli.kingdomsatwar.worldgen.realm.CastlePlan.of(realm.seat()).reach() + 32)) {
                 continue;
             }
             RealmCastlePiece piece = castle(level, realm);
             if (piece == null) {
                 continue;
             }
-            BlockPos standard = piece.world(RealmCastle.STANDARD.above());
+            BlockPos standard = piece.world(piece.plan().standard().above());
             if (level.getNearestPlayer(standard.getX() + 0.5, standard.getY(), standard.getZ() + 0.5, 28.0, p -> !p.isSpectator()) == null) {
                 continue;
             }
             Direction facing = piece.rotation().rotate(Direction.SOUTH);
             for (int x = -1; x <= 1; x++) {
-                Vec3 lane = Vec3.atCenterOf(piece.world(RealmCastle.STANDARD.offset(x, 1, 0)))
+                Vec3 lane = Vec3.atCenterOf(piece.world(piece.plan().standard().offset(x, 1, 0)))
                         .add(facing.getStepX() * -0.3, -0.45, facing.getStepZ() * -0.3);
                 level.sendParticles(ParticleTypes.END_ROD, lane.x, lane.y, lane.z, 1, 0.22, 0.5, 0.22, 0.008);
                 level.sendParticles(ParticleTypes.WAX_ON, lane.x, lane.y, lane.z, 3, 0.25, 0.55, 0.25, 0.0);
@@ -205,33 +219,62 @@ public final class RealmWar {
         }
     }
 
-    /** Wer zum ersten Mal in die Nähe einer Stammburg kommt, erfährt, wessen Land er betritt. */
-    private static void discover(ServerLevel level) {
+    /** Die Reiche, die gerade zählen: die vier großen und die kleineren, deren Sitz ein Spieler nahe ist (je fünf Sekunden neu). */
+    private static List<Realm> activeCache = List.of();
+    private static long activeTime = Long.MIN_VALUE;
+
+    /** Die Reiche, um die sich gerade jemand kümmern muss: die vier großen und die kleineren mit einem Spieler in der Nähe. */
+    static List<Realm> active(ServerLevel level) {
+        long now = level.getGameTime();
+        if (now - activeTime < 100L && !activeCache.isEmpty()) {
+            return activeCache;
+        }
+        List<Realm> out = new ArrayList<>(List.of(Realm.values()));
         for (ServerPlayer player : level.players()) {
             if (player.isSpectator()) {
                 continue;
             }
+            for (RealmMap.Site site : RealmMap.around(level, player.blockPosition(), 1)) {
+                double dx = site.x() - player.getX();
+                double dz = site.z() - player.getZ();
+                if (dx * dx + dz * dz < 320.0 * 320.0 && !out.contains(site.realm())) {
+                    out.add(site.realm());
+                }
+            }
+        }
+        activeCache = List.copyOf(out);
+        activeTime = now;
+        return activeCache;
+    }
+
+    /** In wessen Land jeder Spieler gerade steht (nicht gespeichert: nach dem Einloggen wird es neu bestimmt). */
+    private static final java.util.Map<java.util.UUID, Realm> WHERE = new java.util.HashMap<>();
+
+    /**
+     * Wer ein Reich zum ersten Mal betritt, erfährt groß, wessen Land er betritt (seit 3.0 nach dem Land, nicht mehr nur nahe der
+     * Burg); wer später die Grenze überschreitet, liest es kurz über der Leiste.
+     */
+    private static void discover(ServerLevel level) {
+        for (ServerPlayer player : level.players()) {
+            if (player.isSpectator() || player.tickCount < 600) {
+                continue;
+            }
+            Realm realm = RealmMap.owner(level, player.blockPosition());
+            Realm before = WHERE.put(player.getUUID(), realm);
+            if (realm == before) {
+                continue;
+            }
             List<String> seen = player.getData(ModAttachments.REALMS_SEEN);
-            for (Realm realm : Realm.values()) {
-                if (seen.contains(realm.id())) {
-                    continue;
-                }
-                ChunkPos chunk = RealmLocator.find(level, realm);
-                if (chunk == null) {
-                    continue;
-                }
-                double dx = player.getX() - chunk.getMiddleBlockX();
-                double dz = player.getZ() - chunk.getMiddleBlockZ();
-                if (dx * dx + dz * dz > DISCOVER * DISCOVER) {
-                    continue;
-                }
+            if (!seen.contains(realm.id())) {
                 List<String> updated = new ArrayList<>(seen);
                 updated.add(realm.id());
                 player.setData(ModAttachments.REALMS_SEEN, List.copyOf(updated));
                 announceBorder(level, player, realm);
-                break;
+            } else if (before != null) {
+                player.sendSystemMessage(Component.translatable("realm.kingdomsatwar.enter", realm.displayName()), true);
             }
         }
+        WHERE.keySet().removeIf(id -> level.getServer().getPlayerList().getPlayer(id) == null);
     }
 
     private static void announceBorder(ServerLevel level, ServerPlayer player, Realm realm) {
@@ -295,7 +338,7 @@ public final class RealmWar {
             }
         }
         int added = 0;
-        for (RealmCastle.Post post : RealmCastle.posts()) {
+        for (RealmCastle.Post post : piece.plan().posts()) {
             if (added >= due || state.fallen(realm) <= 0) {
                 break;
             }
@@ -363,7 +406,7 @@ public final class RealmWar {
     /** Gehört dieses Banner zum Reichsbanner hinter dem Thron (eine seiner drei Bahnen)? */
     public static boolean isStandard(RealmCastlePiece piece, BlockPos pos) {
         for (int x = -1; x <= 1; x++) {
-            if (piece.world(RealmCastle.STANDARD.offset(x, 1, 0)).equals(pos)) {
+            if (piece.world(piece.plan().standard().offset(x, 1, 0)).equals(pos)) {
                 return true;
             }
         }
@@ -379,7 +422,7 @@ public final class RealmWar {
         for (int x = -1; x <= 1; x++) {
             for (int y = 0; y <= 1; y++) {
                 for (int z = -1; z <= 0; z++) {
-                    if (piece.world(RealmCastle.STANDARD.offset(x, y, z)).equals(pos)) {
+                    if (piece.world(piece.plan().standard().offset(x, y, z)).equals(pos)) {
                         return true;
                     }
                 }
@@ -428,7 +471,7 @@ public final class RealmWar {
                     : "realm.kingdomsatwar.conquer.taken", realm.shortName());
         }
         if (!state.isLordFallen(realm)) {
-            if (lord(level, piece) != null || !level.hasChunkAt(piece.world(RealmCastle.THRONE))) {
+            if (lord(level, piece) != null || !level.hasChunkAt(piece.world(piece.plan().throne()))) {
                 return Component.translatable("realm.kingdomsatwar.conquer.lord_alive", realm.ruler()).withStyle(ChatFormatting.RED);
             }
             // der Herrscher ist verschwunden, ohne zu fallen (etwa auf friedlicher Schwierigkeit) – dann gilt er als gefallen
@@ -446,7 +489,7 @@ public final class RealmWar {
     /** Die Krieger des Reichs, die das Reichsbanner noch verteidigen (im Thronsaal und rings um ihn). */
     public static List<RealmWarriorEntity> defenders(ServerLevel level, RealmCastlePiece piece) {
         Realm realm = piece.realm();
-        AABB guard = new AABB(piece.world(RealmCastle.STANDARD)).inflate(GUARD_RADIUS, 6.0, GUARD_RADIUS);
+        AABB guard = new AABB(piece.world(piece.plan().standard())).inflate(GUARD_RADIUS, 6.0, GUARD_RADIUS);
         return level.getEntitiesOfClass(RealmWarriorEntity.class, guard, w -> w.realm() == realm && w.isAlive());
     }
 
@@ -505,7 +548,7 @@ public final class RealmWar {
             level.sendParticles(ParticleTypes.POOF, warrior.getX(), warrior.getY() + 1.0, warrior.getZ(), 12, 0.3, 0.6, 0.3, 0.02);
             warrior.discard();
         }
-        BlockPos standard = piece.world(RealmCastle.STANDARD);
+        BlockPos standard = piece.world(piece.plan().standard());
         level.playSound(null, standard, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.2f, 1.0f);
         level.playSound(null, standard, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2.0f, 0.9f);
         level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getY() + 1.6, player.getZ(), 60, 0.6, 0.8, 0.6, 0.4);
@@ -528,7 +571,7 @@ public final class RealmWar {
     private static void restoreStandard(ServerLevel level, RealmCastlePiece piece) {
         Direction facing = piece.rotation().rotate(Direction.SOUTH);
         for (int x = -1; x <= 1; x++) {
-            BlockPos pos = piece.world(RealmCastle.STANDARD.offset(x, 1, 0));
+            BlockPos pos = piece.world(piece.plan().standard().offset(x, 1, 0));
             BlockPos wall = pos.relative(facing.getOpposite());
             BlockState here = level.getBlockState(pos);
             if (here.getBlock() instanceof WallBannerBlock || !here.canBeReplaced() || !level.getBlockState(wall).isFaceSturdy(level, wall, facing)) {
@@ -604,7 +647,7 @@ public final class RealmWar {
         if (days <= 0) {
             return 0;
         }
-        BlockPos chest = piece.world(RealmCastle.TREASURY);
+        BlockPos chest = piece.world(piece.plan().treasury());
         if (!level.isLoaded(chest) || !(level.getBlockEntity(chest) instanceof Container container)) {
             return 0;
         }
@@ -655,7 +698,7 @@ public final class RealmWar {
                 .then(Commands.literal("reset").executes(context -> {
                     ServerLevel overworld = context.getSource().getServer().overworld();
                     RealmState state = RealmState.of(overworld);
-                    for (Realm realm : Realm.values()) {
+                    for (Realm realm : state.known()) {
                         state.reset(realm);
                     }
                     state.save(overworld);
@@ -693,12 +736,25 @@ public final class RealmWar {
         return found;
     }
 
+    /** Ungefähre Mitte der Burg eines Reichs (Höhe unbekannt: Meereshöhe). */
+    private static @Nullable BlockPos approximateCenter(ServerLevel overworld, Realm realm) {
+        if (realm.great()) {
+            return RealmLocator.approximateCenter(overworld, realm);
+        }
+        RealmMap.Site site = RealmMap.site(overworld, realm);
+        return site != null ? new BlockPos(site.x(), overworld.getSeaLevel(), site.z()) : null;
+    }
+
     private static int list(CommandSourceStack source) {
         ServerLevel overworld = source.getServer().overworld();
         RealmState state = RealmState.of(overworld);
         source.sendSuccess(() -> Component.translatable("command.kingdomsatwar.realms.header").withStyle(ChatFormatting.GOLD), false);
-        for (Realm realm : Realm.values()) {
-            BlockPos center = state.castle(realm) != null ? state.castle(realm) : RealmLocator.approximateCenter(overworld, realm);
+        List<Realm> realms = new ArrayList<>(List.of(Realm.values()));
+        for (RealmMap.Site site : RealmMap.around(overworld, BlockPos.containing(source.getPosition()), 2)) {
+            realms.add(site.realm());
+        }
+        for (Realm realm : realms) {
+            BlockPos center = state.castle(realm) != null ? state.castle(realm) : approximateCenter(overworld, realm);
             if (center == null) {
                 continue;
             }

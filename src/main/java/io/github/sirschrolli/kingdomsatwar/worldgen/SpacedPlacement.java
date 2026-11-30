@@ -65,7 +65,8 @@ public record SpacedPlacement(int spacing, int separation, int salt, int nestDis
                 }
             }
         }
-        if (io.github.sirschrolli.kingdomsatwar.war.RealmLocator.near(state, x, z, Math.min(distance, 140))) {
+        if (io.github.sirschrolli.kingdomsatwar.war.RealmLocator.near(state, x, z, Math.min(distance, 140))
+                || io.github.sirschrolli.kingdomsatwar.war.RealmMap.nearSeat(state, x, z, Math.min(distance, 110))) {
             return false;
         }
         ChunkPos circle = io.github.sirschrolli.kingdomsatwar.worldgen.seal.SealCircleLocator.find(state);

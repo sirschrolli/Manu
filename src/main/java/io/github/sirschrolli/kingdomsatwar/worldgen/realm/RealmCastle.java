@@ -87,6 +87,50 @@ public final class RealmCastle {
 
     private RealmCastle() {}
 
+    /** Der Bauplan der großen Burg (Stammburg und Festung). */
+    public static final CastlePlan PLAN = new CastlePlan() {
+        @Override
+        public int platform() {
+            return PLATFORM;
+        }
+
+        @Override
+        public int blend() {
+            return BLEND;
+        }
+
+        @Override
+        public int height() {
+            return HEIGHT;
+        }
+
+        @Override
+        public BlockPos standard() {
+            return STANDARD;
+        }
+
+        @Override
+        public BlockPos throne() {
+            return THRONE;
+        }
+
+        @Override
+        public BlockPos treasury() {
+            return TREASURY;
+        }
+
+        @Override
+        public List<Post> posts() {
+            return RealmCastle.posts();
+        }
+
+        @Override
+        public void build(VillageBuilder b, Realm realm, CastleStyle style, ResourceKey<LootTable> treasury,
+                ResourceKey<LootTable> armory, ResourceKey<LootTable> stores) {
+            new Builder(b, realm, style, treasury, armory, stores).build();
+        }
+    };
+
     /** Ein Wächterposten (für die Besatzung): Rolle und Ort in eigenen Koordinaten (y = Standhöhe). */
     public record Post(String role, int x, int y, int z) {}
 
@@ -126,11 +170,6 @@ public final class RealmCastle {
         return posts;
     }
 
-    static void build(VillageBuilder b, Realm realm, ResourceKey<LootTable> treasury, ResourceKey<LootTable> armory,
-            ResourceKey<LootTable> stores) {
-        new Builder(b, realm, treasury, armory, stores).build();
-    }
-
     private static final class Builder {
         private final VillageBuilder b;
         private final Realm realm;
@@ -139,10 +178,11 @@ public final class RealmCastle {
         private final ResourceKey<LootTable> armory;
         private final ResourceKey<LootTable> stores;
 
-        Builder(VillageBuilder b, Realm realm, ResourceKey<LootTable> treasury, ResourceKey<LootTable> armory, ResourceKey<LootTable> stores) {
+        Builder(VillageBuilder b, Realm realm, CastleStyle style, ResourceKey<LootTable> treasury, ResourceKey<LootTable> armory,
+                ResourceKey<LootTable> stores) {
             this.b = b;
             this.realm = realm;
-            this.s = realm.style();
+            this.s = style;
             this.treasury = treasury;
             this.armory = armory;
             this.stores = stores;

@@ -7,7 +7,6 @@ import io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmCastlePlacement;
 import io.github.sirschrolli.kingdomsatwar.worldgen.seal.SealCircleLocator;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -115,7 +114,7 @@ public final class RealmLocator {
     }
 
     private static Map<Realm, ChunkPos> compute(ChunkGeneratorStructureState state) {
-        Map<Realm, ChunkPos> result = new EnumMap<>(Realm.class);
+        Map<Realm, ChunkPos> result = new java.util.LinkedHashMap<>();
         RealmCastlePlacement placement = null;
         for (Holder<StructureSet> set : state.possibleStructureSets()) {
             if (set.value().placement() instanceof RealmCastlePlacement p) {

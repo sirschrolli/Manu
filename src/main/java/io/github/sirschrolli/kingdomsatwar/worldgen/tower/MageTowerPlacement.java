@@ -54,7 +54,8 @@ public class MageTowerPlacement extends RandomSpreadStructurePlacement {
                 return false;
             }
         }
-        if (io.github.sirschrolli.kingdomsatwar.war.RealmLocator.near(state, sourceX * 16 + 8, sourceZ * 16 + 8, CASTLE_DISTANCE)) {
+        if (io.github.sirschrolli.kingdomsatwar.war.RealmLocator.near(state, sourceX * 16 + 8, sourceZ * 16 + 8, CASTLE_DISTANCE)
+                || io.github.sirschrolli.kingdomsatwar.war.RealmMap.nearSeat(state, sourceX * 16 + 8, sourceZ * 16 + 8, 160)) {
             return false;
         }
         return !this.near(SealCircleLocator.find(state), sourceX, sourceZ);

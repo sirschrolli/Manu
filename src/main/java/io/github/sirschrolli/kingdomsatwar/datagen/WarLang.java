@@ -23,6 +23,20 @@ final class WarLang {
         emblem(text, "raven", "Raven", "Rabe", true);
         emblem(text, "sun", "Sun", "Sonne", false);
         emblem(text, "swan", "Swan", "Schwan", true);
+        // seit 3.0: die Wappenzeichen der kleineren Reiche
+        emblem(text, "lion", "Lion", "Löwe", true);
+        emblem(text, "eagle", "Eagle", "Adler", true);
+        emblem(text, "stag", "Stag", "Hirsch", true);
+        emblem(text, "boar", "Boar", "Keiler", true);
+        emblem(text, "wolf", "Wolf", "Wolf", true);
+        emblem(text, "bear", "Bear", "Bär", true);
+        emblem(text, "dragon", "Dragon", "Drache", true);
+        emblem(text, "crown", "Crown", "Krone", false);
+        emblem(text, "key", "Key", "Schlüssel", true);
+        emblemNeuter(text, "sword", "Sword", "Schwert");
+        emblem(text, "star", "Star", "Stern", true);
+        emblem(text, "moon", "Crescent", "Mond", true);
+        realms(text);
         // Grenze, Alarm, Fall des Herrschers
         text.add("realm.kingdomsatwar.discover.ruler", "Ruled by %s", "Es herrscht %s");
         text.add("realm.kingdomsatwar.discover.leaderless", "The realm mourns its fallen ruler", "Das Reich trauert um seinen gefallenen Herrscher");
@@ -101,6 +115,63 @@ final class WarLang {
         text.add(key, nameEn, nameDe);
         text.add(key + ".short", shortName, shortName);
         text.add(key + ".ruler", rulerEn, rulerDe);
+    }
+
+    /** Die kleineren Reiche (seit 3.0): Arten, Titel, Beinamen, Stärken und Schwächen, die Grenze. */
+    private static void realms(Text text) {
+        String[][] kinds = {
+                {"kingdom", "Kingdom of %s", "Königreich %s", "King", "Queen", "König", "Königin"},
+                {"duchy", "Duchy of %s", "Herzogtum %s", "Duke", "Duchess", "Herzog", "Herzogin"},
+                {"principality", "Principality of %s", "Fürstentum %s", "Prince", "Princess", "Fürst", "Fürstin"},
+                {"county", "County of %s", "Grafschaft %s", "Count", "Countess", "Graf", "Gräfin"},
+                {"march", "March of %s", "Markgrafschaft %s", "Margrave", "Margravine", "Markgraf", "Markgräfin"},
+                {"barony", "Barony of %s", "Baronie %s", "Baron", "Baroness", "Baron", "Baronin"}};
+        for (String[] kind : kinds) {
+            text.add("realm.kingdomsatwar.kind." + kind[0], kind[1], kind[2]);
+            text.add("realm.kingdomsatwar.title." + kind[0] + ".m", kind[3], kind[5]);
+            text.add("realm.kingdomsatwar.title." + kind[0] + ".f", kind[4], kind[6]);
+        }
+        text.add("realm.kingdomsatwar.ruler_name", "%s %s %s", "%s %s %s");
+        String[][] epithets = {
+                {"bold", "the Bold", "der Kühne", "die Kühne"}, {"wise", "the Wise", "der Weise", "die Weise"},
+                {"pious", "the Pious", "der Fromme", "die Fromme"}, {"stern", "the Stern", "der Strenge", "die Strenge"},
+                {"just", "the Just", "der Gerechte", "die Gerechte"}, {"red", "the Red", "der Rote", "die Rote"},
+                {"old", "the Old", "der Alte", "die Alte"}, {"young", "the Young", "der Junge", "die Junge"},
+                {"iron", "the Iron", "der Eiserne", "die Eiserne"}, {"quiet", "the Quiet", "der Stille", "die Stille"},
+                {"splendid", "the Splendid", "der Prächtige", "die Prächtige"}, {"black", "the Black", "der Schwarze", "die Schwarze"},
+                {"mild", "the Mild", "der Milde", "die Milde"}, {"cunning", "the Cunning", "der Listige", "die Listige"},
+                {"grim", "the Grim", "der Grimmige", "die Grimmige"}, {"fair", "the Fair", "der Schöne", "die Schöne"},
+                {"great", "the Great", "der Große", "die Große"}, {"lame", "the Lame", "der Lahme", "die Lahme"},
+                {"proud", "the Proud", "der Stolze", "die Stolze"}, {"generous", "the Generous", "der Freigebige", "die Freigebige"}};
+        for (String[] epithet : epithets) {
+            text.add("realm.kingdomsatwar.epithet." + epithet[0] + ".m", epithet[1], epithet[2]);
+            text.add("realm.kingdomsatwar.epithet." + epithet[0] + ".f", epithet[1], epithet[3]);
+        }
+        String[][] traits = {
+                {"rich", "Rich treasury", "Reiche Schatzkammer", "Pays half again as much tribute once conquered.",
+                        "Zahlt erobert anderthalbmal so viel Tribut."},
+                {"stalwart", "Stalwart", "Wehrhaft", "Its warriors endure a quarter more.", "Seine Krieger halten ein Viertel mehr aus."},
+                {"marksmen", "Marksmen", "Gute Schützen", "Its archers aim better and shoot faster.", "Seine Schützen zielen besser und schießen schneller."},
+                {"cavalry", "Cavalry", "Reiterei", "Its war bands bring more knights.", "Seine Heerhaufen bringen mehr Ritter mit."},
+                {"host", "Great host", "Großes Heer", "Its war bands are larger.", "Seine Heerhaufen sind größer."},
+                {"traders", "Traders", "Händler", "Trading in its villages is cheaper.", "In seinen Dörfern handelt es sich günstiger."},
+                {"poor", "Poor", "Arm", "Pays only half the tribute once conquered.", "Zahlt erobert nur halb so viel Tribut."},
+                {"undermanned", "Undermanned", "Schwach besetzt", "Its castle has fewer guards.", "Seine Burg hat weniger Wachen."},
+                {"poor_aim", "Poor marksmen", "Schlechte Schützen", "Its archers aim worse.", "Seine Schützen zielen schlechter."},
+                {"slow", "Sluggish", "Träge", "Fallen guards are replaced more slowly.", "Gefallene Wachen werden langsamer ersetzt."},
+                {"quarrelsome", "Quarrelsome", "Zerstritten", "Its war bands come more rarely.", "Seine Heerhaufen kommen seltener."},
+                {"hungry", "Meagre stores", "Karge Vorräte", "Its stores hold little.", "In seinen Lagern liegt wenig."}};
+        for (String[] trait : traits) {
+            text.add("realm.kingdomsatwar.trait." + trait[0], trait[1], trait[2]);
+            text.add("realm.kingdomsatwar.trait." + trait[0] + ".desc", trait[3], trait[4]);
+        }
+        text.add("realm.kingdomsatwar.enter", "Border – %s", "Grenze – %s");
+    }
+
+    private static void emblemNeuter(Text text, String id, String nounEn, String nounDe) {
+        for (DyeColor color : DyeColor.values()) {
+            text.add("block.kingdomsatwar.banner." + id + "." + color.getName(), colorEn(color) + " " + nounEn, colorDe(color) + "es " + nounDe);
+        }
     }
 
     private static void emblem(Text text, String id, String nounEn, String nounDe, boolean masculine) {

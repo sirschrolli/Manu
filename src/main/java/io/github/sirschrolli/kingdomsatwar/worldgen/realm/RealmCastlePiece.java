@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.worldgen.realm;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
 import io.github.sirschrolli.kingdomsatwar.loot.ModLootTables;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+import io.github.sirschrolli.kingdomsatwar.war.CastleStyle;
 import io.github.sirschrolli.kingdomsatwar.war.Realm;
 import io.github.sirschrolli.kingdomsatwar.war.WarriorRole;
 import io.github.sirschrolli.kingdomsatwar.worldgen.lair.ModStructures;
@@ -30,31 +31,42 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
  * freigeräumt, ringsum ein sanfter Übergang ins Gelände), dann setzt {@link RealmCastle} die Burg darauf.
  */
 public class RealmCastlePiece extends StructurePiece {
-    private static final int CLEAR = RealmCastle.HEIGHT + 4;
     private final Realm realm;
+    /** Der Bauplan nach der Größe des Sitzes (folgt aus dem Reich). */
+    private final CastlePlan plan;
     private final BlockPos center;
     private final Rotation rotation;
     private final long seed;
+    /** Das Klima am Sitz (seit 3.0): danach wählt ein kleineres Reich seine Bauweise. */
+    private final CastleStyle.Climate climate;
 
     public RealmCastlePiece(Realm realm, BlockPos center, Rotation rotation, long seed) {
-        super(ModStructures.REALM_CASTLE_PIECE.get(), 0, makeBox(center));
+        this(realm, center, rotation, seed, CastleStyle.Climate.TEMPERATE);
+    }
+
+    public RealmCastlePiece(Realm realm, BlockPos center, Rotation rotation, long seed, CastleStyle.Climate climate) {
+        super(ModStructures.REALM_CASTLE_PIECE.get(), 0, makeBox(center, CastlePlan.of(realm.seat())));
         this.realm = realm;
+        this.plan = CastlePlan.of(realm.seat());
         this.center = center;
         this.rotation = rotation;
         this.seed = seed;
+        this.climate = climate;
     }
 
     public RealmCastlePiece(CompoundTag tag) {
         super(ModStructures.REALM_CASTLE_PIECE.get(), tag);
         this.realm = Realm.byId(tag.getStringOr("Realm", Realm.EISENMARK.id()));
+        this.plan = CastlePlan.of(this.realm.seat());
         this.center = new BlockPos(tag.getIntOr("CX", 0), tag.getIntOr("CY", 64), tag.getIntOr("CZ", 0));
         this.rotation = Rotation.values()[Math.floorMod(tag.getIntOr("Rot", 0), Rotation.values().length)];
         this.seed = tag.getLongOr("Seed", 0L);
+        this.climate = CastleStyle.Climate.byOrdinal(tag.getIntOr("Climate", 0));
     }
 
-    private static BoundingBox makeBox(BlockPos center) {
-        int r = RealmCastle.REACH;
-        return new BoundingBox(center.getX() - r, center.getY() - 26, center.getZ() - r, center.getX() + r, center.getY() + CLEAR,
+    private static BoundingBox makeBox(BlockPos center, CastlePlan plan) {
+        int r = plan.reach();
+        return new BoundingBox(center.getX() - r, center.getY() - 26, center.getZ() - r, center.getX() + r, center.getY() + plan.height() + 4,
                 center.getZ() + r);
     }
 
@@ -66,10 +78,16 @@ public class RealmCastlePiece extends StructurePiece {
         tag.putInt("CZ", this.center.getZ());
         tag.putInt("Rot", this.rotation.ordinal());
         tag.putLong("Seed", this.seed);
+        tag.putInt("Climate", this.climate.ordinal());
     }
 
     public Realm realm() {
         return this.realm;
+    }
+
+    /** Der Bauplan dieser Burg (Banner, Thron, Schatztruhe, Posten). */
+    public CastlePlan plan() {
+        return this.plan;
     }
 
     /** Mitte des Burghofs (oberste Schicht des Bodens). */
@@ -79,6 +97,11 @@ public class RealmCastlePiece extends StructurePiece {
 
     public Rotation rotation() {
         return this.rotation;
+    }
+
+    /** Die Bauweise dieser Burg. */
+    public CastleStyle style() {
+        return CastleStyle.of(this.realm, this.climate);
     }
 
     /** Weltlage eines Punktes in den Koordinaten der Burg. */
@@ -91,7 +114,8 @@ public class RealmCastlePiece extends StructurePiece {
             BoundingBox chunkBB, ChunkPos chunkPos, BlockPos referencePos) {
         this.prepareGround(level, chunkBB);
         VillageBuilder builder = new VillageBuilder(level, chunkBB, this.center, this.rotation, this.seed);
-        RealmCastle.build(builder, this.realm, ModLootTables.REALM_TREASURY, ModLootTables.REALM_ARMORY, ModLootTables.REALM_STORES);
+        this.plan.build(builder, this.realm, this.style(), ModLootTables.REALM_TREASURY, ModLootTables.REALM_ARMORY,
+                ModLootTables.REALM_STORES);
         builder.finish();
         this.spawnGarrison(level, chunkBB);
     }
@@ -99,7 +123,7 @@ public class RealmCastlePiece extends StructurePiece {
     /** Die Besatzung: auf jeden Posten in diesem Chunk ein Krieger des Reichs. */
     private void spawnGarrison(WorldGenLevel level, BoundingBox chunkBB) {
         RandomSource random = RandomSource.create(this.seed ^ chunkBB.minX() * 341873128712L ^ chunkBB.minZ() * 132897987541L);
-        for (RealmCastle.Post post : RealmCastle.posts()) {
+        for (RealmCastle.Post post : this.plan.posts()) {
             BlockPos pos = this.world(new BlockPos(post.x(), post.y(), post.z()));
             if (!chunkBB.isInside(pos)) {
                 continue;
@@ -129,10 +153,10 @@ public class RealmCastlePiece extends StructurePiece {
             for (int z = chunkBB.minZ(); z <= chunkBB.maxZ(); z++) {
                 int lx = Math.abs(x - this.center.getX());
                 int lz = Math.abs(z - this.center.getZ());
-                double qx = Math.max(0, lx - RealmCastle.PLATFORM);
-                double qz = Math.max(0, lz - RealmCastle.PLATFORM);
+                double qx = Math.max(0, lx - this.plan.platform());
+                double qz = Math.max(0, lz - this.plan.platform());
                 double outside = Math.sqrt(qx * qx + qz * qz);
-                if (outside > RealmCastle.BLEND) {
+                if (outside > this.plan.blend()) {
                     continue;
                 }
                 int ground = groundY(level, pos, x, z, floor);
@@ -141,7 +165,7 @@ public class RealmCastlePiece extends StructurePiece {
                 if (outside <= 0.0) {
                     this.platformColumn(level, pos, x, z, ground, surface);
                 } else {
-                    double t = smooth(Mth.clamp(outside / RealmCastle.BLEND, 0.0, 1.0));
+                    double t = smooth(Mth.clamp(outside / this.plan.blend(), 0.0, 1.0));
                     int target = (int) Math.round(Mth.lerp(t, floor, ground));
                     this.blendColumn(level, pos, x, z, ground, target, surface);
                 }
@@ -152,7 +176,7 @@ public class RealmCastlePiece extends StructurePiece {
     /** Bauplatz: bis zur Hofhöhe auffüllen, darüber freiräumen. */
     private void platformColumn(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int z, int ground, BlockState surface) {
         int floor = this.center.getY();
-        for (int y = floor + 1; y <= floor + CLEAR; y++) {
+        for (int y = floor + 1; y <= floor + this.plan.height() + 4; y++) {
             if (!level.getBlockState(pos.set(x, y, z)).isAir()) {
                 level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }

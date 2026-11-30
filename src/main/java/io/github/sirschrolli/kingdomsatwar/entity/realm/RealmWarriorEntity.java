@@ -72,7 +72,8 @@ import org.jspecify.annotations.Nullable;
  * ihre Stellung auf Mauer und Turm, Ritter und Herrscher verlassen den Thronsaal nicht.
  */
 public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io.github.sirschrolli.kingdomsatwar.entity.boss.PartyBoss {
-    private static final EntityDataAccessor<Byte> DATA_REALM = SynchedEntityData.defineId(RealmWarriorEntity.class, EntityDataSerializers.BYTE);
+    /** Die Kennung des Reichs (seit 3.0: daraus kennt auch der Client Farben und Wappen). */
+    private static final EntityDataAccessor<String> DATA_REALM = SynchedEntityData.defineId(RealmWarriorEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Byte> DATA_VARIANT = SynchedEntityData.defineId(RealmWarriorEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> DATA_CHARGING = SynchedEntityData.defineId(RealmWarriorEntity.class,
             EntityDataSerializers.BOOLEAN);
@@ -175,17 +176,17 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(DATA_REALM, (byte) 0);
+        builder.define(DATA_REALM, Realm.EISENMARK.id());
         builder.define(DATA_VARIANT, (byte) 0);
         builder.define(DATA_CHARGING, false);
     }
 
     public Realm realm() {
-        return Realm.values()[Mth.clamp(this.entityData.get(DATA_REALM), 0, Realm.values().length - 1)];
+        return Realm.byId(this.entityData.get(DATA_REALM));
     }
 
     public void setRealm(Realm realm) {
-        this.entityData.set(DATA_REALM, (byte) realm.ordinal());
+        this.entityData.set(DATA_REALM, realm.id());
         if (this.bossEvent != null) {
             this.bossEvent.setName(this.getDisplayName());
             this.bossEvent.setColor(barColor(realm));
@@ -296,12 +297,7 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
     }
 
     private static BossEvent.BossBarColor barColor(Realm realm) {
-        return switch (realm) {
-            case EISENMARK -> BossEvent.BossBarColor.PURPLE;
-            case RABENSTEIN -> BossEvent.BossBarColor.RED;
-            case DORNFELS -> BossEvent.BossBarColor.YELLOW;
-            case SILBERAU -> BossEvent.BossBarColor.GREEN;
-        };
+        return realm.barColor();
     }
 
     // =====================================================================================
