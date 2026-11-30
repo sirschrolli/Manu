@@ -14,7 +14,8 @@ import net.neoforged.neoforge.common.Tags;
 
 /**
  * Die Landkarte des Kartentischs (seit 2.3.1): {@value #SIZE} × {@value #SIZE} Punkte, jeder {@value #STEP} Blöcke breit – also
- * 2048 Blöcke weit um den Tisch. Für jeden Punkt die Landschaft (Meer, Fluss, Strand, Wiese, Wald, Taiga, Dschungel, Sumpf,
+ * gut 8000 Blöcke weit um den Tisch (die Dörfer liegen weit auseinander – ein Dorf auf gut 1000 × 1000 Blöcke, und nur wo das Land
+ * passt). Im Fenster ist jeder Punkt ein Pixel. Für jeden Punkt die Landschaft (Meer, Fluss, Strand, Wiese, Wald, Taiga, Dschungel, Sumpf,
  * Savanne, Wüste, Tafelberge, Schnee, Gebirge …) und die Höhe des Geländes, aus der eine Schummerung wird (Hänge nach
  * Nordwesten hell, nach Südosten dunkel). Gezeichnet wird aus dem Weltgenerator, ohne dass ein Chunk erzeugt werden muss – in
  * einem eigenen Faden, damit der Server nicht stockt.
@@ -23,8 +24,8 @@ import net.neoforged.neoforge.common.Tags;
  * in den Bits 5–6.
  */
 public final class TerrainMap {
-    public static final int SIZE = 128;
-    public static final int STEP = 16;
+    public static final int SIZE = 168;
+    public static final int STEP = 48;
 
     // die Landschaften
     public static final int DEEP_WATER = 0;

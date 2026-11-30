@@ -31,7 +31,7 @@ final class TradeLang {
     /** Der Kartentisch und die Handelskarawane (2.3.1). */
     private static void mapTable(HeroLang.Text text) {
         text.add("block.kingdomsatwar.map_table", "Map Table", "Kartentisch");
-        text.add("lore.kingdomsatwar.map_table.1", "Shows the land 2048 blocks wide, with every village", "Zeigt das Land 2048 Blöcke weit, mit allen Dörfern");
+        text.add("lore.kingdomsatwar.map_table.1", "Shows the land 8000 blocks wide, with every village", "Zeigt das Land 8000 Blöcke weit, mit allen Dörfern");
         text.add("lore.kingdomsatwar.map_table.2", "Sends trade caravans to other villages", "Schickt Handelskarawanen in andere Dörfer");
         text.add("lore.kingdomsatwar.map_table.3", "Far villages pay more – but bandits lurk", "Ferne Dörfer zahlen mehr – doch Banditen lauern");
         text.add("entity.kingdomsatwar.caravan_leader", "Caravan Leader", "Karawanenführer");
@@ -57,7 +57,7 @@ final class TradeLang {
         text.add("gui.kingdomsatwar.map_table.blocked.cargo", "Load market goods first", "Lade erst Marktwaren auf");
         text.add("gui.kingdomsatwar.map_table.blocked.money", "Not enough money for the provisions (%s)", "Zu wenig Geld für den Proviant (%s)");
         text.add("gui.kingdomsatwar.map_table.drawing", "Drawing the map …", "Die Karte wird gezeichnet …");
-        text.add("gui.kingdomsatwar.map_table.scale", "256 blocks", "256 Blöcke");
+        text.add("gui.kingdomsatwar.map_table.scale", "1024 blocks", "1024 Blöcke");
         text.add("gui.kingdomsatwar.map_table.outbound", "On the road", "Unterwegs");
         text.add("gui.kingdomsatwar.map_table.outbound.place", "to %s", "nach %s");
         text.add("gui.kingdomsatwar.map_table.market", "At the market", "Auf dem Markt");
@@ -74,8 +74,7 @@ final class TradeLang {
         text.add("gui.kingdomsatwar.map_table.distance", "%s blocks · %s min", "%s Blöcke · %s Min.");
         text.add("gui.kingdomsatwar.map_table.wants", "Wants:", "Sucht:");
         text.add("gui.kingdomsatwar.map_table.wants.tip", "Wants right now: %s", "Sucht gerade: %s");
-        text.add("gui.kingdomsatwar.map_table.wants.bonus", "Pays %s %% more for it (changes every three days)",
-                "Zahlt dafür %s %% mehr (wechselt alle drei Tage)");
+        text.add("gui.kingdomsatwar.map_table.wants.bonus", "Pays %s %% more for it (new every 3 days)", "Zahlt dafür %s %% mehr (alle 3 Tage neu)");
         text.add("gui.kingdomsatwar.map_table.wanted_here", "Wanted in %s: +%s %%", "Gesucht in %s: +%s %%");
         text.add("gui.kingdomsatwar.map_table.estimate", "Revenue ≈", "Erlös ≈");
         text.add("gui.kingdomsatwar.map_table.estimate.none", "load goods", "Waren laden");
@@ -87,13 +86,13 @@ final class TradeLang {
         text.add("gui.kingdomsatwar.map_table.hint.3", "load market goods", "lade Marktwaren");
         text.add("gui.kingdomsatwar.map_table.hint.4", "into the crate.", "in die Kiste.");
         text.add("gui.kingdomsatwar.map_table.no_villages.1", "No village in reach", "Kein Dorf in Reichweite");
-        text.add("gui.kingdomsatwar.map_table.no_villages.2", "(150 to 1100 blocks)", "(150 bis 1100 Blöcke)");
+        text.add("gui.kingdomsatwar.map_table.no_villages.2", "(150 to 4000 blocks)", "(150 bis 4000 Blöcke)");
         text.add("gui.kingdomsatwar.map_table.last", "Last journey:", "Letzte Fahrt:");
         text.add("gui.kingdomsatwar.map_table.last.robbed", "Raided! Only:", "Überfallen! Nur:");
         text.add("gui.kingdomsatwar.map_table.till", "Till", "Kasse");
         text.add("gui.kingdomsatwar.map_table.till.hint", "The caravan's takings land here", "Hier landet der Erlös der Karawane");
         text.add("gui.kingdomsatwar.map_table.too_close", "Too close for a caravan (under 150 blocks)", "Zu nah für eine Karawane (unter 150 Blöcken)");
-        text.add("gui.kingdomsatwar.map_table.too_far", "Too far for a caravan (over 1100 blocks)", "Zu weit für eine Karawane (über 1100 Blöcke)");
+        text.add("gui.kingdomsatwar.map_table.too_far", "Too far for a caravan (over 4000 blocks)", "Zu weit für eine Karawane (über 4000 Blöcke)");
         text.add("gui.kingdomsatwar.map_table.click", "Click to choose", "Klicken zum Auswählen");
         // Meldungen
         text.add("message.kingdomsatwar.map_table.foreign", "This map table belongs to %s.", "Dieser Kartentisch gehört %s.");

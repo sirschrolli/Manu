@@ -51,7 +51,7 @@ public class CaravanLeader extends PathfinderMob {
     /** So nah (Blöcke) muss er dem Ziel kommen. */
     static final double REACH = 2.5;
     /** Schritttempo (wie ein gemächlich wandernder Händler – die Lamas sollen mitkommen). */
-    static final double SPEED = 0.55;
+    static final double SPEED = 0.4;
 
     private @Nullable Vec3 goal;
     private @Nullable BlockPos table;

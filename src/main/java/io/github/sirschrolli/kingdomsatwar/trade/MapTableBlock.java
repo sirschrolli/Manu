@@ -36,7 +36,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Der Kartentisch (seit 2.3.1): ein schwerer Tisch aus dunkler Eiche, darauf eine große Landkarte, Zirkel, Tintenfass mit Feder,
- * ein Kompass und gerollte Karten. Wer ihn aufstellt, dem gehört er. Im Fenster liegt die Karte der Gegend – 2048 Blöcke weit, mit
+ * ein Kompass und gerollte Karten. Wer ihn aufstellt, dem gehört er. Im Fenster liegt die Karte der Gegend – gut 8000 Blöcke weit, mit
  * allen Dörfern ringsum –, und von hier schickt man Handelskarawanen in die Dörfer (siehe {@link MapTableBlockEntity}). Solange
  * eine unterwegs ist, lässt sich der Tisch nicht abbauen.
  */

@@ -36,7 +36,7 @@ import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Das Fenster des Kartentischs (seit 2.3.1): links die Landkarte der Gegend (2048 Blöcke weit, siehe {@link MapTableTexture}) mit
+ * Das Fenster des Kartentischs (seit 2.3.1): links die Landkarte der Gegend (gut 8000 Blöcke weit, siehe {@link MapTableTexture}) mit
  * Windrose, Maßstab, dem Fähnchen des Tischs und den Dörfern als kleine Häuser in den Farben ihrer Bauweise – grau, wenn sie zu
  * nah oder zu weit für eine Karawane sind. Ein Klick wählt ein Dorf; unter der Maus steht, wie es heißt, wie weit es ist und was
  * es sucht. Zum gewählten Dorf führt eine gepunktete Route; ist die Karawane unterwegs, zieht ihr Planwagen darauf entlang.
@@ -86,15 +86,20 @@ public class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
         }
     }
 
+    /** Liegt die Landkarte schon da (für Vorführungen)? */
+    public boolean ready() {
+        return this.payload != null && this.payload.map().length > 0;
+    }
+
     @Override
     protected void init() {
         super.init();
         int x = this.leftPos;
         int y = this.topPos;
         this.escortButton = this.addRenderableWidget(Button.builder(Component.empty(), b -> this.click(MapTableMenu.ESCORT))
-                .bounds(x + 246, y + 79, 43, 20).build());
+                .bounds(x + 246, y + 79, 48, 20).build());
         this.dispatchButton = this.addRenderableWidget(Button.builder(Component.translatable("gui.kingdomsatwar.map_table.dispatch"),
-                b -> this.click(MapTableMenu.DISPATCH)).bounds(x + 292, y + 79, 59, 20).build());
+                b -> this.click(MapTableMenu.DISPATCH)).bounds(x + 297, y + 79, 54, 20).build());
         this.refreshButtons();
     }
 
@@ -273,9 +278,9 @@ public class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
         // die Route: zum gewählten Dorf gepunktet, die laufende Fahrt gestrichelt und in Bewegung
         if (phase != MapTableBlockEntity.IDLE && target != null) {
             float flow = this.age * 0.35f * (phase == MapTableBlockEntity.HOMEBOUND || phase == MapTableBlockEntity.ARRIVING ? -1.0f : 1.0f);
-            route(g, cx, cy, this.mapX(target.dx()), this.mapY(target.dz()), 0xFF6E2A14, 4, 3, flow);
+            route(g, cx, cy, this.mapX(target.dx()), this.mapY(target.dz()), 0xFF5E1E0E, 4, 3, flow);
         } else if (selected != null) {
-            route(g, cx, cy, this.mapX(selected.dx()), this.mapY(selected.dz()), 0xFFA3301F, 2, 3, 0.0f);
+            route(g, cx, cy, this.mapX(selected.dx()), this.mapY(selected.dz()), 0xFFB0301C, 3, 3, 0.0f);
         }
         // die Dörfer
         List<MapTablePayload.Village> villages = this.villages();
@@ -297,21 +302,18 @@ public class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
         }
         // das Fähnchen des Tischs
         g.blit(RenderPipelines.GUI_TEXTURED, ICONS, Math.round(cx), Math.round(cy) - 10, 22.0f, 9.0f, 7, 11, 64, 64);
-        // die Karawane auf ihrem Weg
-        if (phase != MapTableBlockEntity.IDLE && target != null) {
-            this.caravan(g, cx, cy, target, phase);
-        }
         // Windrose und Maßstab
         int rx = x + MAP_X + MAP - 27;
         int ry = y + MAP_Y + 9;
         g.blit(RenderPipelines.GUI_TEXTURED, ICONS, rx, ry, 0.0f, 24.0f, 21, 21, 64, 64);
         this.small(g, Component.literal("N"), rx + 9, ry - 7, INK, 0.75f);
         this.scale(g, x + MAP_X + 7, y + MAP_Y + MAP - 9);
-        // das gewählte Dorf mit Namen
-        if (selected != null) {
-            this.label(g, selected);
-        } else if (target != null) {
-            this.label(g, target);
+        // das Ziel mit Namen (auf der Seite, die die Route frei lässt) und darüber die Karawane auf ihrem Weg
+        if (phase != MapTableBlockEntity.IDLE && target != null) {
+            this.label(g, target, cy);
+            this.caravan(g, cx, cy, target, phase);
+        } else if (selected != null) {
+            this.label(g, selected, cy);
         }
     }
 
@@ -335,7 +337,7 @@ public class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
                 int px = Math.round(x0 + ux * u);
                 int py = Math.round(y0 + uy * u);
                 if (px != lastX || py != lastY) {
-                    g.fill(px, py, px + 1, py + 1, color);
+                    g.fill(px, py, px + 2, py + 2, color);
                     lastX = px;
                     lastY = py;
                 }
@@ -375,17 +377,20 @@ public class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
         g.blit(RenderPipelines.GUI_TEXTURED, ICONS, wx - 5, wy - 8 - bob, right ? 0.0f : 11.0f, 9.0f, 11, 9, 64, 64);
     }
 
-    /** Der Maßstab: 256 Blöcke, in zwei Hälften. */
+    /** Der Maßstab: 1024 Blöcke, in zwei Hälften. */
     private void scale(GuiGraphicsExtractor g, int x, int y) {
-        int w = (int) Math.round(256.0 / MapTableTexture.BLOCKS);
+        int w = (int) Math.round(1024.0 / MapTableTexture.BLOCKS);
         g.fill(x - 1, y - 1, x + w + 1, y + 3, INK);
         g.fill(x, y, x + w / 2, y + 2, 0xFF2E2216);
         g.fill(x + w / 2, y, x + w, y + 2, 0xFFF0E6CC);
         this.small(g, Component.translatable("gui.kingdomsatwar.map_table.scale"), x - 1, y - 8, INK, 0.75f);
     }
 
-    /** Der Name eines Dorfs auf einem kleinen Schild unter seinem Haus. */
-    private void label(GuiGraphicsExtractor g, MapTablePayload.Village village) {
+    /**
+     * Der Name eines Dorfs auf einem kleinen Schild – über oder unter seinem Haus, auf der Seite, von der die Route nicht kommt
+     * ({@code tableY}: wo der Tisch auf der Karte liegt).
+     */
+    private void label(GuiGraphicsExtractor g, MapTablePayload.Village village, float tableY) {
         float vx = this.mapX(village.dx());
         float vy = this.mapY(village.dz());
         if (!this.onMap(vx, vy)) {
@@ -394,9 +399,12 @@ public class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
         float scale = 0.75f;
         int w = Math.round(this.font.width(village.name()) * scale);
         int lx = Mth.clamp(Math.round(vx) - w / 2, this.leftPos + MAP_X + 2, this.leftPos + MAP_X + MAP - 2 - w);
-        int ly = Math.round(vy) + 6;
+        boolean above = tableY > vy;
+        int ly = above ? Math.round(vy) - 18 : Math.round(vy) + 6;
         if (ly + 9 > this.topPos + MAP_Y + MAP - 2) {
             ly = Math.round(vy) - 18;
+        } else if (ly < this.topPos + MAP_Y + 3) {
+            ly = Math.round(vy) + 6;
         }
         g.fill(lx - 2, ly - 2, lx + w + 2, ly + 8, 0xFF4E3B27);
         g.fill(lx - 1, ly - 1, lx + w + 1, ly + 7, 0xFFF4EAD0);
@@ -449,8 +457,9 @@ public class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
         Component left = phase == MapTableBlockEntity.ARRIVING ? Component.translatable("gui.kingdomsatwar.map_table.arriving.soon")
                 : Component.translatable("gui.kingdomsatwar.map_table.left", String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60));
         this.small(g, left, x, y + 28, BROWN, 0.75f);
-        this.small(g, Component.translatable("gui.kingdomsatwar.map_table.goods"), x, y + 37, BROWN, 0.75f);
-        this.coins(g, x + 40, y + 36, this.menu.tripRevenue());
+        Component goods = Component.translatable("gui.kingdomsatwar.map_table.goods");
+        this.small(g, goods, x, y + 37, BROWN, 0.75f);
+        this.coins(g, x + this.smallWidth(goods) + 3, y + 36, this.menu.tripRevenue());
         this.small(g, Component.translatable(this.menu.escort() ? "gui.kingdomsatwar.map_table.with_escort" : "gui.kingdomsatwar.map_table.without_escort"),
                 x, y + 47, MUTED, 0.75f);
     }
@@ -475,17 +484,28 @@ public class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
             g.pose().popMatrix();
             ix += 12;
         }
-        this.small(g, Component.translatable("gui.kingdomsatwar.map_table.estimate"), x, y + 30, BROWN, 0.75f);
+        Component estimate = Component.translatable("gui.kingdomsatwar.map_table.estimate");
+        Component costLabel = Component.translatable("gui.kingdomsatwar.map_table.cost");
+        int column = x + Math.max(this.smallWidth(estimate), this.smallWidth(costLabel)) + 4;
         List<ItemStack> cargo = this.cargo();
-        if (cargo.isEmpty()) {
-            this.small(g, Component.translatable("gui.kingdomsatwar.map_table.estimate.none"), x + 40, y + 30, MUTED, 0.75f);
+        int last = this.menu.lastPayout();
+        if (cargo.isEmpty() && last >= 0) {
+            // noch nichts geladen: was die letzte Fahrt heimbrachte
+            boolean robbed = this.menu.lastRobbed();
+            Component label = Component.translatable(robbed ? "gui.kingdomsatwar.map_table.last.robbed" : "gui.kingdomsatwar.map_table.last");
+            this.small(g, label, x, y + 30, robbed ? RED : GREEN, 0.75f);
+            this.coins(g, x + this.smallWidth(label) + 3, y + 29, last);
+        } else if (cargo.isEmpty()) {
+            this.small(g, estimate, x, y + 30, BROWN, 0.75f);
+            this.small(g, Component.translatable("gui.kingdomsatwar.map_table.estimate.none"), column, y + 30, MUTED, 0.75f);
         } else {
-            this.coins(g, x + 40, y + 29, this.estimate(village));
+            this.small(g, estimate, x, y + 30, BROWN, 0.75f);
+            this.coins(g, column, y + 29, this.estimate(village));
         }
         int cost = this.cost(village);
         boolean afford = this.minecraft.player == null || Coins.canAfford(this.minecraft.player, cost);
-        this.small(g, Component.translatable("gui.kingdomsatwar.map_table.cost"), x, y + 40, afford ? BROWN : RED, 0.75f);
-        this.coins(g, x + 40, y + 39, cost);
+        this.small(g, costLabel, x, y + 40, afford ? BROWN : RED, 0.75f);
+        this.coins(g, column, y + 39, cost);
         double risk = Caravan.risk(distance, this.menu.escort());
         this.small(g, Component.translatable("gui.kingdomsatwar.map_table.risk", percent(risk)), x, y + 50, risk >= 0.1 ? RED : MUTED, 0.75f);
     }
@@ -506,9 +526,9 @@ public class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
         int last = this.menu.lastPayout();
         if (last >= 0) {
             boolean robbed = this.menu.lastRobbed();
-            this.small(g, Component.translatable(robbed ? "gui.kingdomsatwar.map_table.last.robbed" : "gui.kingdomsatwar.map_table.last"),
-                    x, y + 47, robbed ? RED : GREEN, 0.75f);
-            this.coins(g, x + 56, y + 46, last);
+            Component label = Component.translatable(robbed ? "gui.kingdomsatwar.map_table.last.robbed" : "gui.kingdomsatwar.map_table.last");
+            this.small(g, label, x, y + 47, robbed ? RED : GREEN, 0.75f);
+            this.coins(g, x + this.smallWidth(label) + 3, y + 46, last);
         }
     }
 
@@ -533,6 +553,11 @@ public class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
                 any = true;
             }
         }
+    }
+
+    /** Wie breit ein Text in drei Viertel Größe ist. */
+    private int smallWidth(Component text) {
+        return Math.round(this.font.width(text) * 0.75f);
     }
 
     /** Ein Text in kleinerer Schrift. */

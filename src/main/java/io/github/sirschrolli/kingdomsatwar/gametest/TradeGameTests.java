@@ -299,17 +299,17 @@ final class TradeGameTests {
     }
 
     /**
-     * Die Rechnung der Karawane: Weite (je 100 Blöcke 2,5 %, höchstens 40 %), Proviant und Geleit, Gefahr (mit Geleit zwei Fünftel),
+     * Die Rechnung der Karawane: Weite (je 100 Blöcke 1,5 %, höchstens 40 %), Proviant und Geleit, Gefahr (mit Geleit zwei Fünftel),
      * Dauer, Nachfrage (+20 %), Sättigung (das zweite Bündel derselben Ware bringt 15 % weniger – Aufteilen hilft nicht, Mischen
      * schon), die Hälfte nach einem Überfall, was ein Dorf sucht (fest für drei Tage) und eine Fahrt, die gespeichert wird.
      */
     private static void caravanMath(GameTestHelper helper) {
-        helper.assertTrue(Caravan.distanceBonus(0) == 0.0 && Math.abs(Caravan.distanceBonus(400) - 0.10) < 1.0e-9
+        helper.assertTrue(Caravan.distanceBonus(0) == 0.0 && Math.abs(Caravan.distanceBonus(400) - 0.06) < 1.0e-9
                 && Caravan.distanceBonus(50000) == 0.40, "Weite");
         helper.assertTrue(Caravan.fee(150) == 2 && Caravan.fee(600) == 5 && Caravan.escortFee(600) == 13, "Proviant und Geleit");
-        helper.assertTrue(Math.abs(Caravan.risk(600, false) - 0.10) < 1.0e-9 && Math.abs(Caravan.risk(600, true) - 0.04) < 1.0e-9
-                && Caravan.risk(100000, false) == 0.20, "Gefahr");
-        helper.assertTrue(Caravan.duration(600) == 9200, "Dauer: " + Caravan.duration(600));
+        helper.assertTrue(Math.abs(Caravan.risk(600, false) - 0.08) < 1.0e-9 && Math.abs(Caravan.risk(600, true) - 0.032) < 1.0e-9
+                && Caravan.risk(100000, false) == 0.25, "Gefahr");
+        helper.assertTrue(Caravan.duration(600) == 5200, "Dauer: " + Caravan.duration(600));
         List<ItemStack> one = List.of(new ItemStack(Items.WHEAT, 64));
         double full = Caravan.revenue(one, 0, List.of(), false);
         helper.assertTrue(Math.abs(full - 16.0) < 1.0e-9, "64 Weizen: " + full);
@@ -325,7 +325,7 @@ final class TradeGameTests {
         double wanted = Caravan.revenue(one, 0, List.of(MarketPrices.Category.GRAIN), false);
         helper.assertTrue(Math.abs(wanted - 16.0 * 1.2) < 1.0e-9, "Gesuchtes bringt nicht 20 % mehr: " + wanted);
         double far = Caravan.revenue(one, 400, List.of(), true);
-        helper.assertTrue(Math.abs(far - 16.0 * 0.7 * 1.1) < 1.0e-6, "Weite und Härte: " + far);
+        helper.assertTrue(Math.abs(far - 16.0 * 0.7 * 1.06) < 1.0e-6, "Weite und Härte: " + far);
         helper.assertTrue(Caravan.revenue(List.of(new ItemStack(Items.DIAMOND, 10)), 400, List.of(), false) == 0.0, "Diamanten verkauft");
         BlockPos village = new BlockPos(812, 70, -340);
         Caravan.Trip trip = new Caravan.Trip(village, "Eichenfurt", one, 100L, 9300L, true, 31, true, List.of(0, 3));
@@ -409,7 +409,7 @@ final class TradeGameTests {
                 + io.github.sirschrolli.kingdomsatwar.economy.Coins.total(owner));
         long day = Math.floorDiv(helper.getLevel().getOverworldClockTime(), 24000L);
         boolean grain = Caravan.demand(abs.offset(400, 0, 0), day).contains(MarketPrices.Category.GRAIN);
-        int expected = (int) Math.floor(16.0 * (1.1 + (grain ? Caravan.DEMAND_BONUS : 0.0)));
+        int expected = (int) Math.floor(16.0 * (1.06 + (grain ? Caravan.DEMAND_BONUS : 0.0)));
         helper.assertTrue(table.trip().revenue() == expected, "Erlös für 64 Weizen über 400 Blöcke: " + table.trip().revenue() + " statt " + expected);
         // eine zweite Fahrt, der Geleitschutz während der Fahrt, Abbauen: alles nicht
         table.setItem(0, new ItemStack(Items.CARROT, 20));
@@ -483,7 +483,7 @@ final class TradeGameTests {
         });
     }
 
-    /** Die Landkarte: 128 × 128 Punkte, jede Landschaft bekannt, die Schummerung in drei Stufen. */
+    /** Die Landkarte: 168 × 168 Punkte, jede Landschaft bekannt, die Schummerung in drei Stufen. */
     private static void terrain(GameTestHelper helper) {
         byte[] map = io.github.sirschrolli.kingdomsatwar.trade.TerrainMap.renderNow(helper.getLevel(), 0, 0);
         int size = io.github.sirschrolli.kingdomsatwar.trade.TerrainMap.SIZE;

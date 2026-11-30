@@ -14,11 +14,11 @@ import org.jspecify.annotations.Nullable;
 /**
  * Die Landkarte des Kartentischs als Bild (seit 2.3.1): {@value #SIZE} × {@value #SIZE} Pixel, genau so groß, wie sie im Fenster
  * liegt – so bleibt jedes Pixel scharf. Gezeichnet wie eine alte Karte: Landschaften in gedeckten Farben auf Pergament, Hänge
- * geschummert, Wälder getüpfelt, die Küsten mit Tinte nachgezogen, im Meer Uferlinien, ein feines Gradnetz alle 512 Blöcke und
+ * geschummert, Wälder getüpfelt, die Küsten mit Tinte nachgezogen, im Meer Uferlinien, ein feines Gradnetz alle 2048 Blöcke und
  * zum Rand hin nachgedunkelt. Es gibt immer nur eine solche Textur; eine neue Karte ersetzt die alte.
  */
 final class MapTableTexture {
-    static final int SIZE = 168;
+    static final int SIZE = TerrainMap.SIZE;
     /** So viele Blöcke deckt ein Pixel. */
     static final double BLOCKS = TerrainMap.SIZE * TerrainMap.STEP / (double) SIZE;
 
@@ -100,6 +100,36 @@ final class MapTableTexture {
                 shade[py * s + px] = (b >> 5) & 3;
             }
         }
+        // ein Flusspunkt ohne Wasser daneben ist ein Zufallstreffer (die Karte tastet nur alle {@code STEP} Blöcke ab): dann Land
+        int[] cleaned = kind.clone();
+        for (int py = 0; py < s; py++) {
+            for (int px = 0; px < s; px++) {
+                int i = py * s + px;
+                if (kind[i] != TerrainMap.RIVER) {
+                    continue;
+                }
+                int land = -1;
+                boolean wet = false;
+                int[][] around = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {-1, -1}, {1, -1}, {-1, 1}};
+                for (int[] a : around) {
+                    int nx = px + a[0];
+                    int ny = py + a[1];
+                    if (nx < 0 || ny < 0 || nx >= s || ny >= s) {
+                        continue;
+                    }
+                    int k = kind[ny * s + nx];
+                    if (TerrainMap.water(k)) {
+                        wet = true;
+                    } else if (land < 0) {
+                        land = k;
+                    }
+                }
+                if (!wet && land >= 0) {
+                    cleaned[i] = land;
+                }
+            }
+        }
+        System.arraycopy(cleaned, 0, kind, 0, kind.length);
         // wie weit ein Meerespixel vom Land ist (für die Uferlinien)
         int[] dist = new int[s * s];
         ArrayDeque<Integer> queue = new ArrayDeque<>();
@@ -129,14 +159,14 @@ final class MapTableTexture {
                 }
             }
         }
-        // das Gradnetz: alle 512 Blöcke (in Weltkoordinaten)
+        // das Gradnetz: alle 2048 Blöcke (in Weltkoordinaten)
         double x0 = table.getX() - TerrainMap.SIZE * TerrainMap.STEP / 2.0;
         double z0 = table.getZ() - TerrainMap.SIZE * TerrainMap.STEP / 2.0;
         boolean[] gridX = new boolean[s];
         boolean[] gridZ = new boolean[s];
         for (int p = 1; p < s; p++) {
-            gridX[p] = Math.floorDiv((long) Math.floor(x0 + p * BLOCKS), 512L) != Math.floorDiv((long) Math.floor(x0 + (p - 1) * BLOCKS), 512L);
-            gridZ[p] = Math.floorDiv((long) Math.floor(z0 + p * BLOCKS), 512L) != Math.floorDiv((long) Math.floor(z0 + (p - 1) * BLOCKS), 512L);
+            gridX[p] = Math.floorDiv((long) Math.floor(x0 + p * BLOCKS), 2048L) != Math.floorDiv((long) Math.floor(x0 + (p - 1) * BLOCKS), 2048L);
+            gridZ[p] = Math.floorDiv((long) Math.floor(z0 + p * BLOCKS), 2048L) != Math.floorDiv((long) Math.floor(z0 + (p - 1) * BLOCKS), 2048L);
         }
         NativeImage image = new NativeImage(s, s, false);
         for (int py = 0; py < s; py++) {

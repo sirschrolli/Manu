@@ -185,6 +185,7 @@ final class Showcase {
                 case "vampir500" -> VampireShowcase.level500(steps);
                 case "blutpfad" -> VampireShowcase.bloodPath(steps);
                 case "markt" -> TradeShowcase.market(steps);
+                case "karawane" -> CaravanShowcase.caravan(steps);
                 case "brauerei" -> BreweryShowcase.brewery(steps);
                 case "raeucherei" -> PantryShowcase.pantry(steps);
                 case "schmiede" -> SmithingShowcase.smithy(steps);

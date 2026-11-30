@@ -11,30 +11,30 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * Die Handelskarawane (seit 2.3.1): Vom Kartentisch aus zieht eine Karawane mit bis zu neun Stapeln Waren in ein anderes Dorf,
- * verkauft dort und kommt mit dem Erlös zurück. Je weiter das Dorf, desto besser der Preis (je 100 Blöcke 2,5 % mehr, höchstens
- * 40 %), und was das Dorf gerade sucht, bringt noch einmal 20 % mehr. Dafür dauert die Fahrt (hin und zurück drei Blöcke je
+ * verkauft dort und kommt mit dem Erlös zurück. Je weiter das Dorf, desto besser der Preis (je 100 Blöcke 1,5 % mehr, höchstens
+ * 40 %), und was das Dorf gerade sucht, bringt noch einmal 20 % mehr. Dafür dauert die Fahrt (hin und zurück sechs Blöcke je
  * Sekunde, dazu eine Minute auf dem Markt), kostet Proviant – und unterwegs lauern Banditen: je weiter, desto eher (4 % und je
- * 100 Blöcke 1 % mehr, höchstens 20 %). Ein Überfall kostet die Hälfte des Erlöses. Wer {@linkplain #escortFee Geleitschutz}
+ * 150 Blöcke 1 % mehr, höchstens 25 %). Ein Überfall kostet die Hälfte des Erlöses. Wer {@linkplain #escortFee Geleitschutz}
  * bezahlt, wird nur noch selten überfallen (zwei Fünftel). Und kein Dorf kauft beliebig viel vom Selben: Von jeder Ware gehen die
  * ersten 64 Stück zum vollen Preis, jedes weitere Bündel von 64 bringt 15 % weniger (bis auf 40 % – siehe {@link #saturation}).
  * Wer gemischte Ladung schickt, fährt besser.
  */
 public final class Caravan {
     /** So schnell zieht die Karawane (Blöcke je Sekunde). */
-    public static final double SPEED = 3.0;
+    public static final double SPEED = 6.0;
     /** So lange (Ticks) bleibt sie auf dem Markt des Dorfs. */
     public static final int MARKET_TICKS = 1200;
     public static final double DEMAND_BONUS = 0.20;
-    /** So weit (Blöcke) darf ein Dorf höchstens entfernt sein (die Karte reicht 1024 Blöcke in jede Richtung). */
-    public static final int MAX_DISTANCE = 1100;
+    /** So weit (Blöcke) darf ein Dorf höchstens entfernt sein (die Karte reicht gut 4000 Blöcke in jede Richtung). */
+    public static final int MAX_DISTANCE = 4000;
     /** So nah muss ein Dorf mindestens sein – ein Nachbar um die Ecke ist kein Handelsweg. */
     public static final int MIN_DISTANCE = 150;
 
     private Caravan() {}
 
-    /** Mehr für die Waren, je weiter das Dorf (je 100 Blöcke 2,5 %, höchstens 40 %). */
+    /** Mehr für die Waren, je weiter das Dorf (je 100 Blöcke 1,5 %, höchstens 40 %). */
     public static double distanceBonus(double distance) {
-        return Math.min(0.40, distance / 100.0 * 0.025);
+        return Math.min(0.40, distance / 100.0 * 0.015);
     }
 
     /** Proviant für die Fahrt (Bronze): 2 und je 200 Blöcke eine mehr. */
@@ -47,9 +47,9 @@ public final class Caravan {
         return 9 + (int) (distance / 150.0);
     }
 
-    /** Wie wahrscheinlich ein Überfall ist (4 % und je 100 Blöcke 1 % mehr, höchstens 20 %; mit Geleitschutz zwei Fünftel davon). */
+    /** Wie wahrscheinlich ein Überfall ist (4 % und je 150 Blöcke 1 % mehr, höchstens 25 %; mit Geleitschutz zwei Fünftel davon). */
     public static double risk(double distance, boolean escort) {
-        double risk = Math.min(0.20, 0.04 + distance / 10000.0);
+        double risk = Math.min(0.25, 0.04 + distance / 15000.0);
         return escort ? risk * 0.4 : risk;
     }
 

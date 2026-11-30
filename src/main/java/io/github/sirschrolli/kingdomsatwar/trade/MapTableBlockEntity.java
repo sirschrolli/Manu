@@ -108,6 +108,7 @@ public class MapTableBlockEntity extends BlockEntity implements WorldlyContainer
     /** Bis wann die heimkehrende Karawane am Tisch sein muss (0: keine unterwegs). */
     private long arriveBy;
     private @Nullable List<VillageLocator.Found> villages;
+    private VillageLocator.@Nullable Search search;
     private @Nullable CompletableFuture<byte[]> drawing;
     private byte @Nullable [] map;
     private final Set<UUID> waiting = new HashSet<>();
@@ -176,20 +177,35 @@ public class MapTableBlockEntity extends BlockEntity implements WorldlyContainer
     // Karte und Dörfer
     // =====================================================================================
 
-    /** Die Dörfer auf der Karte, das nächste zuerst (einmal gesucht, dann gemerkt). */
-    public List<VillageLocator.Found> villages(ServerLevel level) {
+    /** Die Dörfer auf der Karte, das nächste zuerst – {@code null}, solange noch gesucht wird. */
+    public @Nullable List<VillageLocator.Found> villages() {
+        return this.villages;
+    }
+
+    /** Die Dörfer auf der Karte – wenn nötig gleich gesucht (für Tests und Vorführungen; im Spiel sucht der Tisch in Häppchen). */
+    public List<VillageLocator.Found> villagesNow(ServerLevel level) {
         if (this.villages == null) {
-            List<VillageLocator.Found> found = new ArrayList<>();
-            for (VillageLocator.Found village : VillageLocator.within(level, this.worldPosition, Caravan.MAX_DISTANCE)) {
-                if (Math.abs(village.center().getX() - this.worldPosition.getX()) <= REACH
-                        && Math.abs(village.center().getZ() - this.worldPosition.getZ()) <= REACH) {
-                    found.add(village);
-                }
+            VillageLocator.Search search = this.search != null ? this.search : new VillageLocator.Search(level, this.worldPosition, Caravan.MAX_DISTANCE);
+            while (!search.step(64)) {
+                // weiter
             }
-            found.sort(Comparator.comparingDouble(village -> this.distance(village.center())));
-            this.villages = List.copyOf(found);
+            this.search = null;
+            this.found(search.found());
         }
         return this.villages;
+    }
+
+    /** Die Suche ist fertig: was auf der Karte liegt, das nächste zuerst. */
+    private void found(List<VillageLocator.Found> all) {
+        List<VillageLocator.Found> found = new ArrayList<>();
+        for (VillageLocator.Found village : all) {
+            if (Math.abs(village.center().getX() - this.worldPosition.getX()) <= REACH
+                    && Math.abs(village.center().getZ() - this.worldPosition.getZ()) <= REACH) {
+                found.add(village);
+            }
+        }
+        found.sort(Comparator.comparingDouble(village -> this.distance(village.center())));
+        this.villages = List.copyOf(found);
     }
 
     /** Für Tests und Vorführungen: Diese Dörfer liegen auf der Karte. */
@@ -230,18 +246,23 @@ public class MapTableBlockEntity extends BlockEntity implements WorldlyContainer
         return index < 0 ? null : this.villages.get(index);
     }
 
-    /** Für die Karte im Fenster: Die Landkarte wird (einmal) gezeichnet; ist sie fertig, bekommt der Spieler sie. */
-    void opened(ServerPlayer player) {
+    /**
+     * Für die Karte im Fenster: Die Landkarte wird (einmal) gezeichnet und die Dörfer (einmal) gesucht – beides nebenher; ist es
+     * fertig, bekommt der Spieler die Karte.
+     */
+    public void opened(ServerPlayer player) {
         ServerLevel level = player.level();
-        this.villages(level);
-        if (this.map != null) {
-            ModNetwork.send(player, this.payload(level));
-            return;
+        if (this.villages == null && this.search == null) {
+            this.search = new VillageLocator.Search(level, this.worldPosition, Caravan.MAX_DISTANCE);
         }
-        if (this.drawing == null) {
+        if (this.map == null && this.drawing == null) {
             this.drawing = TerrainMap.render(level, this.worldPosition.getX(), this.worldPosition.getZ());
         }
-        this.waiting.add(player.getUUID());
+        if (this.map != null && this.villages != null) {
+            ModNetwork.send(player, this.payload(level));
+        } else {
+            this.waiting.add(player.getUUID());
+        }
     }
 
     /** Die Karte gleich zeichnen (für Tests). */
@@ -257,7 +278,7 @@ public class MapTableBlockEntity extends BlockEntity implements WorldlyContainer
     public MapTablePayload payload(ServerLevel level) {
         long day = Math.floorDiv(level.getOverworldClockTime(), 24000L);
         List<MapTablePayload.Village> list = new ArrayList<>();
-        for (VillageLocator.Found village : this.villages(level)) {
+        for (VillageLocator.Found village : this.villages != null ? this.villages : List.<VillageLocator.Found>of()) {
             int demand = 0;
             for (Category category : Caravan.demand(village.center(), day)) {
                 demand |= 1 << category.ordinal();
@@ -420,7 +441,11 @@ public class MapTableBlockEntity extends BlockEntity implements WorldlyContainer
     }
 
     public void serverTick(ServerLevel level) {
-        // die Karte ist fertig gezeichnet: an alle, die darauf warten
+        // die Dörfer suchen (ein paar Rasterfelder je Tick) und die Karte zeichnen lassen; ist beides fertig, an alle, die warten
+        if (this.search != null && this.search.step(2)) {
+            this.found(this.search.found());
+            this.search = null;
+        }
         if (this.drawing != null && this.drawing.isDone()) {
             try {
                 this.map = this.drawing.join();
@@ -429,6 +454,8 @@ public class MapTableBlockEntity extends BlockEntity implements WorldlyContainer
                 this.map = new byte[TerrainMap.SIZE * TerrainMap.SIZE];
             }
             this.drawing = null;
+        }
+        if (!this.waiting.isEmpty() && this.map != null && this.villages != null) {
             for (UUID id : this.waiting) {
                 ServerPlayer player = level.getServer().getPlayerList().getPlayer(id);
                 if (player != null && player.containerMenu instanceof MapTableMenu menu && menu.table() == this) {

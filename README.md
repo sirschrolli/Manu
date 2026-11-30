@@ -8,6 +8,7 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **2.3.1 – Kartentisch und Handelskarawane.** Der neue **Kartentisch** zeigt die **Landkarte der Gegend** – gut 8000 Blöcke weit, gezeichnet wie eine alte Karte, mit Küsten, Flüssen, Wäldern, Gebirgen und allen **Dörfern** ringsum. Ein Klick wählt ein Dorf, bis zu neun Stapel Marktwaren kommen in die Kiste, und die **Handelskarawane** bricht auf: ein Karawanenführer mit zwei Packlamas zieht los, verkauft im fernen Dorf und kommt mit dem **Erlös** zurück in die Kasse. Je weiter das Dorf, desto besser der Preis, und was es gerade **sucht**, bringt 20 % mehr – vom Selben nimmt aber kein Dorf beliebig viel. Unterwegs lauern **Banditen**: Ein Überfall kostet die Hälfte, **Geleitschutz** macht ihn viel seltener. Außerdem verlangt der **Blutpfad** der Vampire jetzt viel mehr Blut: Blutstufe 15 erst nach 7175 Tropfen (statt 595).
 > **2.3.0 – Marktstand und Blutpfad.** Der neue **Marktstand** bringt Waren unter die Leute: eine Theke mit gestreiftem Tuch, dahinter Kiste, Sack und Fass, darüber auf vier Pfosten eine schräge **Markise** mit gebogtem Saum – zwei Blöcke hoch und in sechzehn Farben (mit Farbstoff umfärben). In die **Auslage** legt man, was der Markt nimmt – Feldfrüchte, Fleisch und Fisch, Brot und Gebratenes, Wolle, Leder, Holz und Stein, Bier, Wein und Brände (mehr Sterne bringen mehr), Geräuchertes, Eingemachtes und Kleidung –, und sieht sie auf der Theke liegen. Am Tag kommt, wenn Dorfbewohner oder Bürger in der Nähe sind, dann und wann einer herüber, sieht sich die Waren an und kauft einen **Posten** zum Marktpreis: so viel, wie einem auch die Dorfbewohner zahlen (unter voller Härte 70 %). Die Münzen landen in der **Kasse**. Gut jede Minute kommt ein Kunde, mit mehr Leuten ringsum öfter; nachts ist der Markt geschlossen, und Erze, Barren, Edelsteine, Waffen und Rüstungen nimmt er gar nicht. Und wer **Vampir** ist, hat jetzt seinen eigenen kleinen **Blutpfad** (Taste K): Jeder aufgenommene Bluttropfen bringt ihn weiter, bis Blutstufe 15, und jede Stufe gibt einen Punkt für fünf Fähigkeiten mit je drei Rängen – **Blutdurst** (Blut hält länger), **Sonnenhaut** (die Sonne brennt weniger), **Nachtjäger** (nachts stärker, am Tag weniger geschwächt), **Lebensraub** (Treffer heilen, auch ohne Blut) und **Schattenschwinge** (die Fledermaus fliegt länger).
 > **2.2.4 – Vampire behalten ihre Heldenkraft.** Ein **Vampir** behält jetzt seine ganze **Heldenkraft** und die **Stärke** seiner Talente: Tag und Nacht wirken nur noch auf Faust und Waffe (vorher schwächte der Tag alles um ein Viertel – ein Held auf Stufe 500 machte als Vampir am Tag deutlich weniger Schaden als vorher). Das **Charakterfenster** zeigt beim Vampir den wahren Schaden mit Blut und Tageszeit, und unter der Maus steht, was gerade wirkt. Die **Aufträge** der Gildenherolde passen jetzt zur kargen Beute: Sie verlangen anderthalbmal so viel und bringen weniger – 18, 54 oder 135 Bronze statt 36, 108 oder 260, 100, 320 oder 850 Heldenerfahrung statt 150, 500 oder 1400, und ein Zubehörteil nur noch selten als Zugabe (4 und 10 % statt 15 und 35 %).
 > **2.2.3 – Schneiderei.** Kleider machen Leute: **Kapuze**, **Wappenrock** und **Umhang** aus Wolle – gefärbt wie Leder und am neuen **Schneidertisch** mit dem **Wappen eines Banners** bestickt (das Banner bleibt, es ist nur die Vorlage). Getragen werden sie auf drei neuen Zubehörplätzen unter dem Helden oder einfach mit Rechtsklick: die Kapuze um den Kopf mit Zipfel und Kragen, der Wappenrock vorn und hinten über der Rüstung (er schwingt im Lauf mit den Beinen), der Umhang mit dem Wappen auf dem Rücken bis in die Kniekehlen – er weht wie der Umhang von Minecraft und ersetzt ihn. So sieht man jedem Ritter an, zu welchem Haus er gehört.
@@ -510,6 +511,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Kartentisch und Handelskarawane** (seit 2.3.1): Landkarte der Gegend (gut 8000 Blöcke, Küsten, Flüsse, Gebirge, Gradnetz, alle Dörfer), Ladung 3 × 3, Kasse, Karawane mit Führer und zwei Packlamas, Preis nach Weite und Nachfrage, Sättigung, Überfälle und Geleitschutz; der Blutpfad verlangt 7175 Tropfen | ✅ fertig |
 | **Der Blutpfad der Vampire** (seit 2.3.0): 15 Blutstufen durch aufgenommene Bluttropfen, ein Punkt je Stufe, fünf Fähigkeiten mit je drei Rängen in drei Reihen (Blutdurst, Sonnenhaut, Nachtjäger, Lebensraub, Schattenschwinge), Fenster mit Taste K, Anzeige mit Blutstufe | ✅ fertig |
 | **Der Marktstand** (seit 2.3.0): zwei Blöcke hoch, 16 Farben, Auslage mit neun Plätzen und Kasse, Waren auf der Theke, Dorfbewohner und Bürger kommen am Tag und kaufen zum Marktpreis, Fenster mit Marktbericht und Preisen, Trichter für die Kasse | ✅ fertig |
 | **Vampire behalten ihre Heldenkraft, Aufträge als Arbeit** (seit 2.2.4): Tag und Nacht wirken beim Vampir nur auf Faust und Waffe, der wahre Schaden im Charakterfenster; Aufträge verlangen anderthalbmal so viel, Lohn passend zur kargen Beute | ✅ fertig |
@@ -537,6 +539,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Kartentisch und Handelskarawane (2.3.1): der Tisch im Dorf, die Karte der Gegend mit gewähltem Dorf und einem Dorf unter der Maus, der Aufbruch mit zwei Packlamas, der Planwagen auf der Route, die Heimkehr, der Erlös in der Kasse und der Tisch in der Hand](docs/bilder/kartentisch_2_3_1.jpg)
 
 ![Der Blutpfad (2.3.0): das Fenster des Blutpfads auf Stufe 7 und ganz oben, der Aufstieg auf eine neue Blutstufe und die Anzeige des Vampirs](docs/bilder/blutpfad_2_3_0.jpg)
 
@@ -568,7 +572,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 1. Auf GitHub oben auf **Actions** klicken.
 2. Den neuesten erfolgreichen Lauf von **Build** öffnen (grüner Haken).
-3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.3.0.jar** herunterladen
+3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.3.1.jar** herunterladen
    (dafür musst du bei GitHub angemeldet sein).
 
 Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
@@ -576,7 +580,7 @@ Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
 **Installieren**
 
 1. NeoForge für 26.3 installieren und das NeoForge-Profil einmal im Launcher starten.
-2. Die Datei `kingdomsatwar-2.3.0.jar` in den Ordner `mods` kopieren
+2. Die Datei `kingdomsatwar-2.3.1.jar` in den Ordner `mods` kopieren
    (Windows: `%appdata%\.minecraft\mods`).
 3. Minecraft mit dem NeoForge-Profil starten und eine **neue** Welt anlegen: Die neuen Biome gibt es nur in neu
    angelegten Welten; Dörfer, die neuen Bauwerke, Erze, Kreaturen, Blumen, der Siegelkreis, die Drachennester und
@@ -597,13 +601,13 @@ Im Kreativmodus gibt es sechzehn eigene Tabs.
 Kingdoms at War läuft nur mit freigegebenen Mods (siehe „Regeln“) – dazu gehört **Essential**
 ([essential.gg](https://essential.gg/)). Damit öffnest du deine Welt für Freunde, ohne selbst einen Server aufzusetzen:
 
-1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.3.0.jar` in den Ordner `mods` legen.
+1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.3.1.jar` in den Ordner `mods` legen.
 2. Deine Welt starten, mit **Esc** das Pausenmenü öffnen, im Menü von Essential auf **Host** und dann **Start Hosting**
    klicken und Freunde einladen (bis zu acht spielen gleichzeitig).
 3. Jeder Mitspieler braucht genau dasselbe: NeoForge 26.3, **dieselbe Version** von Kingdoms at War und Essential.
 
 Dein Spiel ist dabei der Server – solange du spielst, können die anderen in deine Welt. Statt Essential geht auch
-**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.3.0.jar` im Ordner `mods`. Jeder hat seinen
+**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.3.1.jar` im Ordner `mods`. Jeder hat seinen
 eigenen Helden, sein eigenes Heer, seine eigenen Siedlungen, sein Fangbuch und sein Intro; die Geschichte der Welt (die
 Chronik), die Bosse und die fremden Reiche erlebt ihr gemeinsam. Tipp: Mit `/gamerule pvp false` können Spieler einander
 nicht verletzen – und ihre Heere verschonen einander dann auch.
@@ -620,6 +624,18 @@ Rat behält der Herr; mit ✘ setzt er einen Mitregenten ab, und jeder Mitregent
 ---
 
 ## Inhalte
+
+### Neu in 2.3.1: Kartentisch und Handelskarawane
+
+**Der Tisch.** Aus Papier, einer leeren Karte, einem Kompass, drei Stufen aus dunkler Eiche und zwei entrindeten Stämmen baut man den **Kartentisch**: ein schwerer Tisch mit Zargen und Quersteg, auf der Platte eine große Karte, vorn ein Tintenfass mit Feder und ein Kompass, hinten zwei gerollte Karten. Er gehört dem, der ihn aufstellt – andere erfahren mit einem Rechtsklick, wem.
+
+**Die Karte.** Im Fenster liegt links die **Landkarte der Gegend**: 168 × 168 Punkte, jeder 48 Blöcke breit – gut 8000 Blöcke weit um den Tisch, gezeichnet aus dem Weltgenerator (ohne dass ein Chunk erzeugt werden muss) und beim ersten Öffnen nebenher gesucht, damit nichts stockt. Sie sieht aus wie eine alte Karte: Wiesen, Wälder (getüpfelt), Taiga, Dschungel, Sümpfe, Savanne, Wüste, Tafelberge, Schnee und Gebirge in gedeckten Farben auf Pergament, Hänge geschummert, die **Küsten mit Tinte** nachgezogen, im Meer Uferlinien, Flüsse, ein feines Gradnetz alle 2048 Blöcke, zum Rand hin nachgedunkelt; dazu Windrose und Maßstab. Der Tisch ist ein rotes **Fähnchen** in der Mitte, und jedes **Dorf** ist ein kleines Haus in der Farbe seiner Bauweise (rote Ziegel, Schiefer, Lehm, Reet) – grau, wenn es zu nah (unter 150 Blöcken, also das eigene) oder zu weit (über 4000 Blöcke) für eine Karawane ist. Unter der Maus steht, wie ein Dorf heißt, wie es gebaut ist, wie weit es ist, wie lange die Fahrt dauert und was es gerade **sucht**; ein Klick wählt es, und eine gepunktete Route führt hin.
+
+**Die Fahrt.** Rechts liegt die **Ladung** (drei mal drei Plätze, nur was der Markt nimmt – wie am Marktstand), daneben ein Pergament mit allem zur Fahrt: Weite und Dauer, was das Dorf sucht, was die Ladung dort bringt, was die Fahrt kostet und wie groß die Gefahr eines Überfalls ist. **Aufbruch** schickt die Karawane los: Ein **Karawanenführer** mit breitem Hut und zwei **Packlamas** (Kisten an den Flanken, rote und gelbe Decken) zieht vom Tisch in Richtung des Dorfs davon. Hin und zurück geht es mit sechs Blöcken je Sekunde, dazu eine Minute auf dem Markt – zu einem Dorf in 2000 Blöcken gut zwölf Minuten. Im Fenster zieht derweil ein kleiner **Planwagen** über die Karte, mit der Zeit bis zur Heimkehr. Ist die Fahrt um und jemand in der Nähe, kommt die Karawane aus der Richtung des Dorfs heim und legt den **Erlös** in die **Kasse** (Gold, Silber, Bronze); ist niemand da, liegt er einfach in der Kasse, wenn man wiederkommt. Solange die Karawane unterwegs ist, lässt sich der Tisch nicht abbauen. Führer und Lamas sind nur ein Bild der Fahrt: unverwundbar, nicht anzufassen, und sie verschwinden in der Ferne.
+
+**Der Preis.** Die Waren gehen zum **Marktpreis** (unter voller Härte 70 %, wie am Marktstand) – je weiter das Dorf, desto mehr: je 100 Blöcke **1,5 %**, höchstens **40 %**. Jedes Dorf **sucht** zwei Warengruppen (Getreide, Obst und Gemüse, Fleisch, Fisch, Getränke, Tuch und Leder, Baustoffe, Vorräte), alle drei Tage andere; was es sucht, bringt noch einmal **20 %** mehr. Aber kein Dorf kauft beliebig viel vom Selben: Von jeder Ware gehen die ersten **64 Stück** zum vollen Preis, jedes weitere Bündel von 64 bringt 15 % weniger (bis auf 40 %) – gemischte Ladung fährt besser. Die Fahrt kostet **Proviant** (2 Bronze und je 200 Blöcke eine mehr, gleich zu bezahlen), und unterwegs lauern **Banditen**: 4 % und je 150 Blöcke 1 % mehr, höchstens 25 %. Ein **Überfall** kostet die Hälfte des Erlöses. Wer **Geleitschutz** bucht (eine Silbermünze und je 150 Blöcke eine Bronze mehr), wird nur noch zu zwei Fünfteln so oft überfallen. Neue Fortschritte: **Fernhandel** (die erste Karawane) und **Reiche Fracht** (eine Fahrt bringt mindestens eine Goldmünze).
+
+**Der Blutpfad ist lang.** Ein Vampir muss jetzt **sehr viel Blut** trinken, um auf seinem Pfad weiterzukommen: Blutstufe 2 nach 25 Tropfen, Stufe 5 nach 350, Stufe 10 nach 2325 und Stufe 15 erst nach **7175 Tropfen** (bisher 595). Wer in 2.3.0 schon mehr Ränge verteilt hat, als seine Stufe jetzt hergibt, bekommt beim Anmelden alle Punkte zurück und verteilt sie neu – die gesammelten Tropfen bleiben.
 
 ### Neu in 2.3.0: Marktstand und Blutpfad
 
@@ -5875,7 +5891,7 @@ Das Projekt ist ein normales NeoForge-Projekt mit [ModDevGradle](https://github.
 
 | Befehl | Wirkung |
 |---|---|
-| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.3.0.jar` |
+| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.3.1.jar` |
 | `./gradlew runClient` | Minecraft mit der Mod zum Testen starten |
 | `./gradlew runData` | Modelle, Rezepte, Loot-Tables, Tags, Weltgenerierung und Übersetzungen neu erzeugen |
 | `./gradlew runGameTestServer` | Automatische Tests in einem Minecraft-Server ausführen |
