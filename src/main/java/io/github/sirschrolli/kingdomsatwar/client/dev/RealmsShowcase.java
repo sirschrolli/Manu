@@ -6,7 +6,9 @@ import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.war.CastleStyle;
 import io.github.sirschrolli.kingdomsatwar.war.Realm;
+import io.github.sirschrolli.kingdomsatwar.war.RealmVillages;
 import io.github.sirschrolli.kingdomsatwar.war.RealmWar;
+import io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageLocator;
 import io.github.sirschrolli.kingdomsatwar.war.WarriorRole;
 import io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmCastlePiece;
 import java.util.ArrayList;
@@ -48,7 +50,7 @@ final class RealmsShowcase {
             new Pick("feldstein", CastleStyle.FELDSTEIN, Realm.Seat.KEEP, Biomes.PLAINS),
             new Pick("backstein", CastleStyle.BACKSTEIN, Realm.Seat.CASTLE, Biomes.PLAINS),
             new Pick("weiss", CastleStyle.WEISS, Realm.Seat.CASTLE, Biomes.SUNFLOWER_PLAINS),
-            new Pick("tuff", CastleStyle.TUFF, Realm.Seat.KEEP, Biomes.TAIGA),
+            new Pick("tuff", CastleStyle.TUFF, Realm.Seat.KEEP, Biomes.MEADOW),
             new Pick("schiefer", CastleStyle.SCHIEFER, Realm.Seat.CASTLE, Biomes.SNOWY_PLAINS),
             new Pick("lehm", CastleStyle.LEHM, Realm.Seat.KEEP, Biomes.SAVANNA),
             new Pick("rotsand", CastleStyle.ROTSAND, Realm.Seat.CASTLE, Biomes.DESERT)};
@@ -60,43 +62,58 @@ final class RealmsShowcase {
     private static double[][] views(Realm.Seat seat) {
         if (seat == Realm.Seat.KEEP) {
             return new double[][] {
-                    {23, 12, 31, 0, 9, -3},
-                    {-28, 27, -25, 0, 7, -2},
+                    {25, 17, 32, 0, 9, -3},
+                    {-30, 30, -26, 0, 7, -2},
                     {0.5, 7, -0.6, 0, 9.4, -9}};
         }
         return new double[][] {
-                {37, 19, 47, 0, 9, -4},
-                {-44, 38, -38, 0, 6, -2},
+                {39, 25, 49, 0, 9, -4},
+                {-46, 42, -40, 0, 6, -2},
                 {0.5, 7, -7.6, 0, 9.4, -18}};
     }
 
     static void realms(Deque<Step> steps) {
+        realms(steps, false);
+    }
+
+    /** Nur das Dorf und die Grenze ({@code reiche_grenze}; dieselbe Welt, dieselben Burgen). */
+    static void extras(Deque<Step> steps) {
+        realms(steps, true);
+    }
+
+    private static void realms(Deque<Step> steps, boolean extrasOnly) {
         steps.add(Step.hud(false));
         steps.add(Step.once(minecraft -> minecraft.options.renderDistance().set(8)));
         steps.add(Step.command("time set 6000"));
         steps.add(Step.command("weather clear"));
         for (int i = 0; i < PICKS.length; i++) {
+            if (extrasOnly && i != 0 && i != 2) {
+                continue;
+            }
             Pick pick = PICKS[i];
             int index = i;
             double[] c = new double[5];
             steps.add(Step.server(level -> place(level, pick, index, c)));
             steps.add(Step.until(() -> c[3] != 0, 6000));
             int n = 0;
-            for (double[] v : views(pick.seat())) {
+            for (double[] v : extrasOnly ? new double[0][] : views(pick.seat())) {
                 steps.add(CastleShowcase.at(c, v));
                 steps.add(Step.waitTicks(n == 0 ? 160 : 60));
                 steps.add(Step.waitForChunks(1500));
                 steps.add(Step.screenshot("reich_" + index + "_" + pick.name() + "_" + n++));
             }
             if (index == 0) {
+                village(steps, c);
+            }
+            if (index == 2) {
                 // an der Grenze: der Titel beim ersten Betreten
-                steps.add(CastleShowcase.at(c, new double[] {6, 1, 40, 0, 8, 0}));
+                steps.add(CastleShowcase.at(c, new double[] {39, 25, 49, 0, 9, -4}));
                 steps.add(Step.waitTicks(40));
                 steps.add(Step.hud(true));
                 steps.add(Step.server(level -> {
                     ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
-                    if (BUILT[0] != null) {
-                        RealmWar.announceBorder(level, player, BUILT[0]);
+                    if (BUILT[2] != null) {
+                        RealmWar.announceBorder(level, player, BUILT[2]);
                     }
                 }));
                 steps.add(Step.waitTicks(30));
@@ -105,8 +122,110 @@ final class RealmsShowcase {
                 steps.add(Step.waitTicks(130));
             }
         }
-        warriors(steps);
-        banners(steps);
+        if (!extrasOnly) {
+            warriors(steps);
+            banners(steps);
+        }
+    }
+
+    // =====================================================================================
+    // Ein Dorf des Reichs
+    // =====================================================================================
+
+    /** Das nächste Dorf: sein Fahnenmast mit dem Banner des Reichs, dem es gehört, und die Meldung beim Betreten. */
+    private static void village(Deque<Step> steps, double[] c) {
+        double[] v = new double[8];
+        steps.add(Step.server(level -> {
+            BlockPos from = new BlockPos((int) c[0], (int) c[2], (int) c[1]);
+            VillageLocator.Found found = VillageLocator.nearest(level, from, null, 8);
+            if (found == null) {
+                KingdomsAtWar.LOGGER.info("[Showcase] kein Dorf in der Nähe von {}", from);
+                v[7] = -1;
+                return;
+            }
+            BlockPos center = found.center();
+            for (int cx = (center.getX() >> 4) - 3; cx <= (center.getX() >> 4) + 3; cx++) {
+                for (int cz = (center.getZ() >> 4) - 3; cz <= (center.getZ() >> 4) + 3; cz++) {
+                    level.getChunk(cx, cz, ChunkStatus.FULL, true);
+                }
+            }
+            RealmVillages.Pole pole = RealmVillages.pole(level, found);
+            if (pole == null || !(level.getBlockState(pole.banner()).getBlock() instanceof BannerBlock)) {
+                KingdomsAtWar.LOGGER.info("[Showcase] Dorf {} bei {}: kein Fahnenmast", found.name(), center);
+                v[7] = -1;
+                return;
+            }
+            BlockPos banner = pole.banner();
+            double dx = center.getX() + 0.5 - (banner.getX() + 0.5);
+            double dz = center.getZ() + 0.5 - (banner.getZ() + 0.5);
+            double len = Math.max(0.5, Math.sqrt(dx * dx + dz * dz));
+            dx /= len;
+            dz /= len;
+            // schräg von vorn und etwas erhöht auf das Banner – von der Seite, auf der weniger im Weg steht
+            double best = Double.MAX_VALUE;
+            for (int side = -1; side <= 1; side += 2) {
+                for (double reach : new double[] {5.0, 4.0, 6.5}) {
+                    double ex = banner.getX() + 0.5 + dx * reach + dz * side * 4.0;
+                    double ey = banner.getY() + 1.4;
+                    double ez = banner.getZ() + 0.5 + dz * reach - dx * side * 4.0;
+                    int blocked = blocked(level, ex, ey + 1.62, ez, banner.getX() + 0.5, banner.getY() + 0.6, banner.getZ() + 0.5);
+                    if (blocked < best) {
+                        best = blocked;
+                        v[0] = ex;
+                        v[1] = ey;
+                        v[2] = ez;
+                    }
+                }
+            }
+            v[3] = banner.getX() + 0.5;
+            v[4] = banner.getY() + 0.6;
+            v[5] = banner.getZ() + 0.5;
+            v[7] = 1;
+            KingdomsAtWar.LOGGER.info("[Showcase] Dorf {} bei {}: Fahnenmast bei {}, Reich {}", found.name(), center, banner,
+                    io.github.sirschrolli.kingdomsatwar.war.RealmMap.owner(level, center).displayName().getString());
+            v[6] = 0;
+            VILLAGE[0] = found;
+        }));
+        steps.add(Step.until(() -> v[7] != 0, 4000));
+        steps.add(Step.once(minecraft -> {
+            if (v[7] > 0) {
+                double lx = v[3] - v[0];
+                double ly = v[4] - (v[1] + 1.62);
+                double lz = v[5] - v[2];
+                float yaw = (float) (-Math.atan2(lx, lz) * 180.0 / Math.PI);
+                float pitch = (float) (-Math.atan2(ly, Math.sqrt(lx * lx + lz * lz)) * 180.0 / Math.PI);
+                minecraft.player.connection.sendCommand(String.format(java.util.Locale.ROOT,
+                        "execute in minecraft:overworld run tp @s %.2f %.2f %.2f %.1f %.1f", v[0], v[1], v[2], yaw, pitch));
+            }
+        }));
+        steps.add(Step.waitTicks(120));
+        steps.add(Step.waitForChunks(1500));
+        steps.add(Step.hud(true));
+        steps.add(Step.server(level -> {
+            if (VILLAGE[0] != null) {
+                RealmVillages.announce(level, level.getServer().getPlayerList().getPlayers().getFirst(), VILLAGE[0]);
+            }
+        }));
+        steps.add(Step.waitTicks(10));
+        steps.add(Step.screenshot("reich_dorf"));
+        steps.add(Step.hud(false));
+    }
+
+    private static final VillageLocator.Found[] VILLAGE = new VillageLocator.Found[1];
+
+    /** Wie viele feste Blöcke zwischen Auge und Ziel stehen (für einen freien Blick). */
+    private static int blocked(ServerLevel level, double x0, double y0, double z0, double x1, double y1, double z1) {
+        int count = 0;
+        BlockPos last = null;
+        for (double t = 0.05; t < 0.92; t += 0.02) {
+            BlockPos pos = BlockPos.containing(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z0 + (z1 - z0) * t);
+            if (!pos.equals(last) && !level.getBlockState(pos).isAir()) {
+                count++;
+            }
+            last = pos;
+        }
+        // auch der Platz des Auges selbst muss frei sein
+        return count + (level.getBlockState(BlockPos.containing(x0, y0, z0)).isAir() ? 0 : 10);
     }
 
     // =====================================================================================
@@ -139,18 +258,19 @@ final class RealmsShowcase {
         var resolver = generator.getBiomeSource().createResolver(
                 random.createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.EMPTY_UNCACHED));
         BlockPos origin = new BlockPos(-9000 + index * 1600, 80, 9000);
-        var found = level.findClosestBiome3d(h -> h.is(pick.biome()), origin, 6400, 32, 64);
+        var found = level.findClosestBiome3d(h -> h.is(pick.biome()), origin, 6400, 32, 24);
         BlockPos near = found == null ? origin : found.getFirst();
         int half = pick.seat() == Realm.Seat.KEEP ? 24 : 36;
         int[] best = {near.getX(), near.getZ()};
         int bestRelief = Integer.MAX_VALUE;
-        for (int r = 0; r <= 480 && bestRelief > 3; r += 24) {
+        for (int r = 0; r <= 720 && bestRelief > 3; r += 24) {
             int count = Math.max(1, r / 12);
             for (int a = 0; a < count; a++) {
                 double ang = a * Math.PI * 2 / count;
                 int x = near.getX() + (int) Math.round(Math.cos(ang) * r);
                 int z = near.getZ() + (int) Math.round(Math.sin(ang) * r);
-                Holder<Biome> biome = resolver.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(70), QuartPos.fromBlock(z));
+                int surface0 = generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, random);
+                Holder<Biome> biome = resolver.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(surface0), QuartPos.fromBlock(z));
                 if (!biome.is(pick.biome())) {
                     continue;
                 }
@@ -261,14 +381,14 @@ final class RealmsShowcase {
     private static void warriors(Deque<Step> steps) {
         DyeColor[][] groups = {{DyeColor.RED, DyeColor.BLUE, DyeColor.GREEN, DyeColor.BLACK}, {DyeColor.PURPLE, DyeColor.YELLOW, DyeColor.WHITE}};
         steps.add(Step.server(RealmsShowcase::stage));
+        BiomeBeastShowcase.look(steps, KX + 0.5, SY + 2.6, KZ + 9.0, KX + 0.5, SY + 2.4, KZ - 2.5);
+        steps.add(Step.waitTicks(160));
+        steps.add(Step.waitForChunks(1500));
         int g = 0;
         for (DyeColor[] group : groups) {
             int gi = g++;
             steps.add(Step.server(level -> lineUp(level, group, gi)));
-            steps.add(Step.waitTicks(20));
-            BiomeBeastShowcase.look(steps, KX + 0.5, SY + 2.6, KZ + 9.0, KX + 0.5, SY + 2.4, KZ - 2.5);
-            steps.add(Step.waitTicks(80));
-            steps.add(Step.waitForChunks(800));
+            steps.add(Step.waitTicks(60));
             steps.add(Step.screenshot("reich_krieger_" + gi));
         }
     }

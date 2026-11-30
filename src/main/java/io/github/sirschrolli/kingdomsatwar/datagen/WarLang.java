@@ -99,7 +99,7 @@ final class WarLang {
         text.add("item.kingdomsatwar.map.realm", "Map to a Royal Castle", "Karte zu einer Stammburg");
         text.add("item.kingdomsatwar.map.realm_castle", "Map to the Castle of %s", "Karte zur Stammburg von %s");
         // Befehl
-        text.add("command.kingdomsatwar.realms.header", "The four realms:", "Die vier Reiche:");
+        text.add("command.kingdomsatwar.realms.header", "The great realms and those nearby:", "Die großen Reiche und die in der Nähe:");
         text.add("command.kingdomsatwar.realms.entry", "%s at %s – %s (%s fallen warriors)", "%s bei %s – %s (%s gefallene Krieger)");
         text.add("command.kingdomsatwar.realms.ruled", "ruled by %s", "es herrscht %s");
         text.add("command.kingdomsatwar.realms.leaderless", "ruler fallen", "Herrscher gefallen");

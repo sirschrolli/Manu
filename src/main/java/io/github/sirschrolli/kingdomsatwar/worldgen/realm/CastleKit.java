@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.state.properties.RotationSegment;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
- * Werkzeug für die Burgen der kleineren Reiche (seit 3.0, {@link RealmKeep}, {@link RealmBurg}): Mauerwerk mit Moos und
+ * Werkzeug für die Burgen der kleineren Reiche (seit 3.0, {@link DesignedCastle}): Mauerwerk mit Moos und
  * Bruchstellen nach der Bauweise des Reichs, Zinnen, runde und eckige Türme mit Kegel- und Zeltdach, Fahnen, Banner im Wappen des
  * Reichs, Fenster, Laternen und Truhen.
  */
@@ -273,26 +273,46 @@ abstract class CastleKit {
     // Der Bergfried
     // =================================================================================
 
+    /** Das Dach des Bergfrieds. */
+    public enum KeepRoof {
+        /** Ein Zeltdach über dem Wehrgang. */
+        HIP,
+        /** Ein steiles, hohes Zeltdach. */
+        SPIRE,
+        /** Flach mit Zinnen; an einer Ecke ein Wachtürmchen mit Spitzdach. */
+        FLAT
+    }
+
     /**
-     * Ein Bergfried: x −{@code half}..{@code half}, z {@code zn}..{@code zs} (Eingang im Süden bei x = 0); Böden auf {@code hall}
-     * (Thronsaal), {@code upper} (Kammer des Herrschers) und {@code roof} (Wehrgang).
+     * Ein Bergfried: x {@code cx}−{@code half}..{@code cx}+{@code half}, z {@code zn}..{@code zs} (Eingang im Süden bei x = cx);
+     * Böden auf {@code hall} (Thronsaal), {@code upper} (Kammer des Herrschers) und {@code roof} (Wehrgang).
      */
-    protected record Keep(int half, int zn, int zs, int hall, int upper, int roof) {
+    protected record Keep(int cx, int half, int zn, int zs, int hall, int upper, int roof, KeepRoof top) {
         /** Mitte des dreibahnigen Reichsbanners an der Nordwand des Thronsaals. */
         BlockPos standard() {
-            return new BlockPos(0, this.hall + 3, this.zn + 1);
+            return new BlockPos(this.cx, this.hall + 3, this.zn + 1);
         }
 
         BlockPos throne() {
-            return new BlockPos(0, this.hall + 2, this.zn + 2);
+            return new BlockPos(this.cx, this.hall + 2, this.zn + 2);
         }
 
         BlockPos treasury() {
-            return new BlockPos(-3, this.upper + 1, this.zn + 1);
+            return new BlockPos(this.cx - 3, this.upper + 1, this.zn + 1);
         }
 
         int mid() {
             return (this.zn + this.zs) / 2;
+        }
+
+        /** Wie hoch der Bergfried samt Dach und Fahne reicht. */
+        int peak() {
+            int inner = Math.max(1, Math.min(this.half * 2 - 3, this.zs - this.zn - 3));
+            return switch (this.top) {
+                case HIP -> this.roof + 1 + (inner + 1) / 2 + 4;
+                case SPIRE -> this.roof + 1 + inner + 4;
+                case FLAT -> this.roof + 12;
+            };
         }
     }
 
@@ -307,44 +327,51 @@ abstract class CastleKit {
     /** Mauern und Böden, der Eingang mit Bogen, die Leiter durch alle Geschosse, die Fenster. */
     private void keepShell(Keep k) {
         int h = k.half();
+        int c = k.cx();
         for (int x = -h; x <= h; x++) {
             for (int z = k.zn(); z <= k.zs(); z++) {
                 boolean shell = x == -h || x == h || z == k.zn() || z == k.zs();
                 boolean corner = (x == -h || x == h) && (z == k.zn() || z == k.zs());
-                this.b.set(x, 0, z, shell ? this.s.base() : this.s.floor());
+                this.b.set(c + x, 0, z, shell ? this.s.base() : this.s.floor());
                 for (int y = 1; y < k.roof(); y++) {
                     if (shell) {
                         boolean course = y == k.hall() || y == k.upper();
-                        this.b.set(x, y, z, corner || course ? this.s.trim().defaultBlockState() : this.stone(x, y, z));
+                        this.b.set(c + x, y, z, corner || course ? this.s.trim().defaultBlockState() : this.stone(c + x, y, z));
                     } else {
-                        this.b.set(x, y, z, y == k.hall() || y == k.upper() ? this.s.planks() : Blocks.AIR);
+                        this.b.set(c + x, y, z, y == k.hall() || y == k.upper() ? this.s.planks() : Blocks.AIR);
                     }
                 }
             }
         }
         // der Eingang mit Bogen und Banner darüber
-        this.b.door(0, 1, k.zs(), this.s.door(), Direction.NORTH);
-        this.b.set(-1, 3, k.zs(), this.trimStairs(Direction.EAST, Half.TOP));
-        this.b.set(1, 3, k.zs(), this.trimStairs(Direction.WEST, Half.TOP));
-        this.b.set(0, 3, k.zs() + 1, this.trimStairs(Direction.NORTH, Half.TOP));
-        this.wallBanner(0, 5, k.zs() + 1, Direction.SOUTH);
+        this.b.door(c, 1, k.zs(), this.s.door(), Direction.NORTH);
+        this.b.set(c - 1, 3, k.zs(), this.trimStairs(Direction.EAST, Half.TOP));
+        this.b.set(c + 1, 3, k.zs(), this.trimStairs(Direction.WEST, Half.TOP));
+        this.b.set(c, 3, k.zs() + 1, this.trimStairs(Direction.NORTH, Half.TOP));
+        this.wallBanner(c, 5, k.zs() + 1, Direction.SOUTH);
         // Leiter durch alle Böden bis auf den Wehrgang (Südostecke)
-        this.b.ladder(h - 1, 1, k.roof(), k.zs() - 1, Direction.NORTH);
+        this.b.ladder(c + h - 1, 1, k.roof(), k.zs() - 1, Direction.NORTH);
         // Fenster: unten Schlitze, im Saal und in der Kammer Glas
         int mid = k.mid();
         for (int side = -1; side <= 1; side += 2) {
-            this.b.set(side * h, 3, mid, Blocks.AIR);
+            this.b.set(c + side * h, 3, mid, Blocks.AIR);
             for (int z : new int[] {mid - 2, mid + 2}) {
                 for (int y : new int[] {k.hall() + 2, k.hall() + 3, k.upper() + 2, k.upper() + 3}) {
-                    this.window(side * h, y, z);
+                    this.window(c + side * h, y, z);
                 }
             }
         }
         for (int x = 3; x <= h - 2; x += 2) {
             for (int side = -1; side <= 1; side += 2) {
                 for (int y : new int[] {k.hall() + 2, k.hall() + 3, k.upper() + 2, k.upper() + 3}) {
-                    this.window(side * x, y, k.zs());
+                    this.window(c + side * x, y, k.zs());
                 }
+            }
+        }
+        // höhere Bergfriede: noch ein Fensterpaar über der Kammer
+        if (k.roof() - k.upper() >= 7) {
+            for (int side = -1; side <= 1; side += 2) {
+                this.window(c + side * h, k.roof() - 2, mid);
             }
         }
     }
@@ -352,64 +379,68 @@ abstract class CastleKit {
     /** Unten: Vorräte und Waffen. */
     private void keepGround(Keep k) {
         int h = k.half();
-        this.chest(-h + 1, 1, k.zn() + 1, Direction.SOUTH, this.stores);
-        this.chest(h - 1, 1, k.zn() + 1, Direction.SOUTH, this.armory);
-        this.b.set(-h + 1, 1, k.zn() + 2, Blocks.BARREL);
-        this.b.set(-h + 2, 1, k.zn() + 1, Blocks.BARREL);
-        this.b.set(-h + 1, 2, k.zn() + 1, Blocks.BARREL);
-        this.b.set(h - 2, 1, k.zn() + 1, Blocks.GRINDSTONE);
-        this.b.set(-h + 1, 1, k.mid() + 2, Blocks.HAY_BLOCK);
-        this.b.set(-h + 1, 1, k.mid() + 3, Blocks.HAY_BLOCK);
-        this.b.hangingLantern(0, k.hall() - 1, k.mid(), Blocks.LANTERN);
+        int c = k.cx();
+        this.chest(c - h + 1, 1, k.zn() + 1, Direction.SOUTH, this.stores);
+        this.chest(c + h - 1, 1, k.zn() + 1, Direction.SOUTH, this.armory);
+        this.b.set(c - h + 1, 1, k.zn() + 2, Blocks.BARREL);
+        this.b.set(c - h + 2, 1, k.zn() + 1, Blocks.BARREL);
+        this.b.set(c - h + 1, 2, k.zn() + 1, Blocks.BARREL);
+        this.b.set(c + h - 2, 1, k.zn() + 1, Blocks.GRINDSTONE);
+        this.b.set(c - h + 1, 1, k.mid() + 2, Blocks.HAY_BLOCK);
+        this.b.set(c - h + 1, 1, k.mid() + 3, Blocks.HAY_BLOCK);
+        this.b.hangingLantern(c, k.hall() - 1, k.mid(), Blocks.LANTERN);
     }
 
     /** Der Thronsaal: Teppich zum Podest, der Thron unter dem dreibahnigen Reichsbanner, Fahnen an den Wänden. */
     private void keepHall(Keep k) {
         int h = k.half();
+        int c = k.cx();
         int floor = k.hall();
         for (int z = k.zn() + 3; z <= k.zs() - 1; z++) {
             for (int x = -2; x <= 2; x++) {
-                this.b.set(x, floor + 1, z, Math.abs(x) == 2 ? this.trimCarpet() : this.carpet());
+                this.b.set(c + x, floor + 1, z, Math.abs(x) == 2 ? this.trimCarpet() : this.carpet());
             }
         }
         this.throne(k.throne(), 3);
         this.standard(k.standard());
-        this.wallBanner(-h + 1, floor + 4, k.mid(), Direction.EAST);
-        this.wallBanner(h - 1, floor + 4, k.mid(), Direction.WEST);
-        this.b.set(0, k.upper() - 1, k.mid(), chain());
-        this.b.hangingLantern(0, k.upper() - 2, k.mid(), Blocks.LANTERN);
-        this.b.set(-h + 1, floor + 1, k.zs() - 1, Blocks.BARREL);
+        this.wallBanner(c - h + 1, floor + 4, k.mid(), Direction.EAST);
+        this.wallBanner(c + h - 1, floor + 4, k.mid(), Direction.WEST);
+        this.b.set(c, k.upper() - 1, k.mid(), chain());
+        this.b.hangingLantern(c, k.upper() - 2, k.mid(), Blocks.LANTERN);
+        this.b.set(c - h + 1, floor + 1, k.zs() - 1, Blocks.BARREL);
         for (int side = -1; side <= 1; side += 2) {
-            this.b.set(side * (h - 1), floor + 1, k.zn() + 1, this.s.planks());
-            this.b.set(side * (h - 1), floor + 2, k.zn() + 1, Blocks.LANTERN);
+            this.b.set(c + side * (h - 1), floor + 1, k.zn() + 1, this.s.planks());
+            this.b.set(c + side * (h - 1), floor + 2, k.zn() + 1, Blocks.LANTERN);
         }
     }
 
     /** Die Kammer des Herrschers: Bett in den Farben des Reichs, Schatztruhe, Bücher, Kartentisch. */
     private void keepChamber(Keep k) {
+        int c = k.cx();
         int floor = k.upper();
         int mid = k.mid();
-        this.b.bed(-3, floor + 1, mid - 1, Blocks.BED.pick(this.realm.field()), Direction.NORTH);
+        this.b.bed(c - 3, floor + 1, mid - 1, Blocks.BED.pick(this.realm.field()), Direction.NORTH);
         BlockPos chest = k.treasury();
         this.chest(chest.getX(), chest.getY(), chest.getZ(), Direction.SOUTH, this.treasury);
         for (int x : new int[] {-1, 1}) {
-            this.b.set(x, floor + 1, k.zn() + 1, Blocks.BOOKSHELF);
-            this.b.set(x, floor + 2, k.zn() + 1, Blocks.BOOKSHELF);
+            this.b.set(c + x, floor + 1, k.zn() + 1, Blocks.BOOKSHELF);
+            this.b.set(c + x, floor + 2, k.zn() + 1, Blocks.BOOKSHELF);
         }
-        this.b.set(3, floor + 1, mid - 1, Blocks.CARTOGRAPHY_TABLE);
-        this.b.set(3, floor + 1, mid - 2, Blocks.LECTERN);
+        this.b.set(c + 3, floor + 1, mid - 1, Blocks.CARTOGRAPHY_TABLE);
+        this.b.set(c + 3, floor + 1, mid - 2, Blocks.LECTERN);
         for (int x = -2; x <= 2; x++) {
             for (int z = mid; z <= mid + 2; z++) {
-                this.b.set(x, floor + 1, z, this.carpet());
+                this.b.set(c + x, floor + 1, z, this.carpet());
             }
         }
-        this.wallBanner(-3, floor + 4, k.zn() + 1, Direction.SOUTH);
-        this.b.hangingLantern(0, k.roof() - 1, mid, Blocks.LANTERN);
+        this.wallBanner(c - 3, floor + 4, k.zn() + 1, Direction.SOUTH);
+        this.b.hangingLantern(c, k.roof() - 1, mid, Blocks.LANTERN);
     }
 
-    /** Der Wehrgang: auf Kragsteinen vorgekragt, mit Zinnen; darüber ein spitzes Zeltdach mit der Fahne des Reichs. */
+    /** Der Wehrgang: auf Kragsteinen vorgekragt, mit Zinnen; darüber ein Zeltdach (flach, steil oder ein Wachtürmchen). */
     private void keepBattlements(Keep k) {
         int h = k.half();
+        int c = k.cx();
         int roof = k.roof();
         for (int x = -h - 1; x <= h + 1; x++) {
             for (int z = k.zn() - 1; z <= k.zs() + 1; z++) {
@@ -420,10 +451,10 @@ abstract class CastleKit {
                 }
                 if (!(edgeX && edgeZ)) {
                     Direction in = edgeX ? (x < 0 ? Direction.EAST : Direction.WEST) : (z < k.mid() ? Direction.SOUTH : Direction.NORTH);
-                    this.b.set(x, roof - 1, z, this.trimStairs(in, Half.TOP));
+                    this.b.set(c + x, roof - 1, z, this.trimStairs(in, Half.TOP));
                 }
-                this.b.set(x, roof, z, this.s.trim());
-                this.merlon(x, roof + 1, z);
+                this.b.set(c + x, roof, z, this.s.trim());
+                this.merlon(c + x, roof + 1, z);
             }
         }
         for (int x = -h; x <= h; x++) {
@@ -431,11 +462,80 @@ abstract class CastleKit {
                 if (x == h - 1 && z == k.zs() - 1) {
                     continue;
                 }
-                this.b.set(x, roof, z, VillageBuilder.slab(this.s.wallSlab(), net.minecraft.world.level.block.state.properties.SlabType.TOP));
+                this.b.set(c + x, roof, z, VillageBuilder.slab(this.s.wallSlab(), net.minecraft.world.level.block.state.properties.SlabType.TOP));
             }
         }
-        int peak = this.b.hipRoof(-h + 2, k.zn() + 2, h - 2, k.zs() - 2, roof + 1, this.s.roofStairs(), this.s.roof().defaultBlockState());
-        this.flag(0, peak + 1, k.mid(), 0);
+        switch (k.top()) {
+            case HIP -> {
+                int peak = this.b.hipRoof(c - h + 2, k.zn() + 2, c + h - 2, k.zs() - 2, roof + 1, this.s.roofStairs(),
+                        this.s.roof().defaultBlockState());
+                this.flag(c, peak + 1, k.mid(), 0);
+            }
+            case SPIRE -> {
+                int peak = this.spire(c - h + 2, k.zn() + 2, c + h - 2, k.zs() - 2, roof + 1);
+                this.flag(c, peak + 1, k.mid(), 0);
+            }
+            case FLAT -> {
+                // ein Wachtürmchen an der Nordwestecke, darüber die Fahne
+                int x0 = c - h;
+                int z0 = k.zn();
+                for (int x = x0; x <= x0 + 2; x++) {
+                    for (int z = z0; z <= z0 + 2; z++) {
+                        boolean rim = x != x0 + 1 || z != z0 + 1;
+                        for (int y = roof + 1; y <= roof + 4; y++) {
+                            this.b.set(x, y, z, rim ? (y == roof + 3 ? this.s.trim().defaultBlockState() : this.stone(x, y, z))
+                                    : Blocks.AIR.defaultBlockState());
+                        }
+                    }
+                }
+                this.b.set(x0 + 1, roof + 2, z0 + 2, Blocks.AIR);
+                this.b.set(x0 + 2, roof + 2, z0 + 1, Blocks.AIR);
+                int peak = this.b.hipRoof(x0 - 1, z0 - 1, x0 + 3, z0 + 3, roof + 5, this.s.roofStairs(), this.s.roof().defaultBlockState());
+                this.flag(x0 + 1, peak + 1, z0 + 1, 0);
+            }
+        }
+    }
+
+    /** Ein steiles Zeltdach: jeder Ring steigt um zwei Blöcke (unten voll, oben die Treppe). Gibt die Höhe der Spitze zurück. */
+    protected int spire(int x0, int z0, int x1, int z1, int y) {
+        for (int k = 0; ; k++) {
+            int xa = x0 + k;
+            int xb = x1 - k;
+            int za = z0 + k;
+            int zb = z1 - k;
+            int h = y + 2 * k;
+            if (xa > xb || za > zb) {
+                return h - 1;
+            }
+            if (xa == xb || za == zb) {
+                this.b.fill(xa, h, za, xb, h + 1, zb, this.s.roof().defaultBlockState());
+                return h + 1;
+            }
+            for (int x = xa; x <= xb; x++) {
+                for (int z = za; z <= zb; z++) {
+                    boolean ring = x == xa || x == xb || z == za || z == zb;
+                    if (ring) {
+                        this.b.set(x, h, z, this.s.roof());
+                    }
+                }
+            }
+            for (int x = xa + 1; x < xb; x++) {
+                this.b.set(x, h + 1, za, this.roofStairs(Direction.SOUTH, Half.BOTTOM));
+                this.b.set(x, h + 1, zb, this.roofStairs(Direction.NORTH, Half.BOTTOM));
+            }
+            for (int z = za + 1; z < zb; z++) {
+                this.b.set(xa, h + 1, z, this.roofStairs(Direction.EAST, Half.BOTTOM));
+                this.b.set(xb, h + 1, z, this.roofStairs(Direction.WEST, Half.BOTTOM));
+            }
+            this.b.set(xa, h + 1, za, VillageBuilder.stairs(this.s.roofStairs(), Direction.SOUTH, Half.BOTTOM,
+                    net.minecraft.world.level.block.state.properties.StairsShape.OUTER_LEFT));
+            this.b.set(xb, h + 1, za, VillageBuilder.stairs(this.s.roofStairs(), Direction.SOUTH, Half.BOTTOM,
+                    net.minecraft.world.level.block.state.properties.StairsShape.OUTER_RIGHT));
+            this.b.set(xa, h + 1, zb, VillageBuilder.stairs(this.s.roofStairs(), Direction.NORTH, Half.BOTTOM,
+                    net.minecraft.world.level.block.state.properties.StairsShape.OUTER_RIGHT));
+            this.b.set(xb, h + 1, zb, VillageBuilder.stairs(this.s.roofStairs(), Direction.NORTH, Half.BOTTOM,
+                    net.minecraft.world.level.block.state.properties.StairsShape.OUTER_LEFT));
+        }
     }
 
     /** Ein kleiner Brunnen mit Wasser, Winde und Dach. */

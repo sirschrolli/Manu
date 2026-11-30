@@ -178,7 +178,7 @@ public final class RealmWar {
         for (Realm realm : active(level)) {
             ChunkPos chunk = state.isLordFallen(realm) && !state.isConquered(realm) ? seatChunk(level, realm) : null;
             if (chunk == null || !anyoneNear(level, chunk.getMiddleBlockX(), chunk.getMiddleBlockZ(),
-                    io.github.sirschrolli.kingdomsatwar.worldgen.realm.CastlePlan.of(realm.seat()).reach() + 32)) {
+                    io.github.sirschrolli.kingdomsatwar.worldgen.realm.CastlePlan.of(realm).reach() + 32)) {
                 continue;
             }
             RealmCastlePiece piece = castle(level, realm);

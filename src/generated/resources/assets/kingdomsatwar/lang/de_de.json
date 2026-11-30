@@ -1879,7 +1879,7 @@
   "command.kingdomsatwar.realms.check.none": "%s: kein Platz für eine Burg gefunden",
   "command.kingdomsatwar.realms.conquered": "erobert",
   "command.kingdomsatwar.realms.entry": "%s bei %s – %s (%s gefallene Krieger)",
-  "command.kingdomsatwar.realms.header": "Die vier Reiche:",
+  "command.kingdomsatwar.realms.header": "Die großen Reiche und die in der Nähe:",
   "command.kingdomsatwar.realms.leaderless": "Herrscher gefallen",
   "command.kingdomsatwar.realms.reset": "Alle Reiche wurden zurückgesetzt.",
   "command.kingdomsatwar.realms.ruled": "es herrscht %s",

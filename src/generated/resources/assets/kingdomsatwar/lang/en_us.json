@@ -1879,7 +1879,7 @@
   "command.kingdomsatwar.realms.check.none": "%s: no place for a castle found",
   "command.kingdomsatwar.realms.conquered": "conquered",
   "command.kingdomsatwar.realms.entry": "%s at %s – %s (%s fallen warriors)",
-  "command.kingdomsatwar.realms.header": "The four realms:",
+  "command.kingdomsatwar.realms.header": "The great realms and those nearby:",
   "command.kingdomsatwar.realms.leaderless": "ruler fallen",
   "command.kingdomsatwar.realms.reset": "All realms have been reset.",
   "command.kingdomsatwar.realms.ruled": "ruled by %s",

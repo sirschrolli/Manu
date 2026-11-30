@@ -45,9 +45,9 @@ public class RealmCastlePiece extends StructurePiece {
     }
 
     public RealmCastlePiece(Realm realm, BlockPos center, Rotation rotation, long seed, CastleStyle.Climate climate) {
-        super(ModStructures.REALM_CASTLE_PIECE.get(), 0, makeBox(center, CastlePlan.of(realm.seat())));
+        super(ModStructures.REALM_CASTLE_PIECE.get(), 0, makeBox(center, CastlePlan.of(realm)));
         this.realm = realm;
-        this.plan = CastlePlan.of(realm.seat());
+        this.plan = CastlePlan.of(realm);
         this.center = center;
         this.rotation = rotation;
         this.seed = seed;
@@ -57,7 +57,7 @@ public class RealmCastlePiece extends StructurePiece {
     public RealmCastlePiece(CompoundTag tag) {
         super(ModStructures.REALM_CASTLE_PIECE.get(), tag);
         this.realm = Realm.byId(tag.getStringOr("Realm", Realm.EISENMARK.id()));
-        this.plan = CastlePlan.of(this.realm.seat());
+        this.plan = CastlePlan.of(this.realm);
         this.center = new BlockPos(tag.getIntOr("CX", 0), tag.getIntOr("CY", 64), tag.getIntOr("CZ", 0));
         this.rotation = Rotation.values()[Math.floorMod(tag.getIntOr("Rot", 0), Rotation.values().length)];
         this.seed = tag.getLongOr("Seed", 0L);
@@ -104,6 +104,16 @@ public class RealmCastlePiece extends StructurePiece {
         return CastleStyle.of(this.realm, this.climate);
     }
 
+    /** Der Blick nach Süden in Burgkoordinaten als Gierwinkel der Welt (0° ist Süden). */
+    private float southYaw() {
+        return switch (this.rotation) {
+            case NONE -> 0.0f;
+            case CLOCKWISE_90 -> 90.0f;
+            case CLOCKWISE_180 -> 180.0f;
+            case COUNTERCLOCKWISE_90 -> 270.0f;
+        };
+    }
+
     /** Weltlage eines Punktes in den Koordinaten der Burg. */
     public BlockPos world(BlockPos local) {
         return this.center.offset(local.rotate(this.rotation));
@@ -112,10 +122,12 @@ public class RealmCastlePiece extends StructurePiece {
     @Override
     public void postProcess(WorldGenLevel level, StructureManager structureManager, ChunkGenerator generator, RandomSource random,
             BoundingBox chunkBB, ChunkPos chunkPos, BlockPos referencePos) {
-        this.prepareGround(level, chunkBB);
+        if (!this.plan.adaptsTerrain()) {
+            this.prepareGround(level, chunkBB);
+        }
         VillageBuilder builder = new VillageBuilder(level, chunkBB, this.center, this.rotation, this.seed);
         // die kleineren Reiche haben kargere Truhen (es gibt viele davon), Reiche mit kargen Vorräten wenig zu essen
-        this.plan.build(builder, this.realm, this.style(),
+        this.plan.build(builder, this.realm, this.style(), this.climate,
                 this.realm.great() ? ModLootTables.REALM_TREASURY : ModLootTables.REALM_LESSER_TREASURY,
                 this.realm.great() ? ModLootTables.REALM_ARMORY : ModLootTables.REALM_LESSER_ARMORY,
                 this.realm.has(Realm.Trait.HUNGRY) ? ModLootTables.REALM_MEAGRE_STORES : ModLootTables.REALM_STORES);
@@ -137,7 +149,11 @@ public class RealmCastlePiece extends StructurePiece {
                 continue;
             }
             warrior.setRealm(this.realm);
-            warrior.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, random.nextFloat() * 360.0f, 0.0f);
+            // Herrscher und Ritter schauen zum Eingang des Saals (in Burgkoordinaten nach Süden), die anderen irgendwohin
+            float yaw = role == WarriorRole.LORD || role == WarriorRole.KNIGHT ? this.southYaw() : random.nextFloat() * 360.0f;
+            warrior.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, yaw, 0.0f);
+            warrior.setYHeadRot(yaw);
+            warrior.setYBodyRot(yaw);
             warrior.setPost(pos, this.center);
             warrior.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.STRUCTURE, null);
             warrior.setPersistenceRequired();

@@ -176,6 +176,7 @@ final class Showcase {
                 case "sites" -> SitesShowcase.sites(steps);
                 case "castles" -> CastleShowcase.castles(steps);
                 case "reiche" -> RealmsShowcase.realms(steps);
+                case "reiche_grenze" -> RealmsShowcase.extras(steps);
                 case "castleworld" -> CastleShowcase.castleWorld(steps);
                 case "conquest" -> CastleShowcase.conquest(steps);
                 case "crystals" -> HeroShowcase.crystals(steps);

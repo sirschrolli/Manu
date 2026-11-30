@@ -28,6 +28,14 @@ public interface CastlePlan {
     /** Wie hoch die Burg über den Hof reicht (Fahnen eingeschlossen). */
     int height();
 
+    /**
+     * Passt sich die Burg selbst dem Gelände an (Fundamente bis zum Boden, nur der Hof eingeebnet)? Sonst ebnet das Bauteil vorher
+     * einen Bauplatz mit Übergang ein (die Stammburgen der großen Reiche, wie eh und je).
+     */
+    default boolean adaptsTerrain() {
+        return false;
+    }
+
     /** Mitte des dreibahnigen Reichsbanners (hier wird die Burg erobert). */
     BlockPos standard();
 
@@ -62,15 +70,11 @@ public interface CastlePlan {
     }
 
     /** Baut die Burg in der Bauweise {@code style} (bei den großen Reichen immer die eigene, sonst nach dem Klima am Sitz). */
-    void build(VillageBuilder b, Realm realm, CastleStyle style, ResourceKey<LootTable> treasury, ResourceKey<LootTable> armory,
-            ResourceKey<LootTable> stores);
+    void build(VillageBuilder b, Realm realm, CastleStyle style, CastleStyle.Climate climate, ResourceKey<LootTable> treasury,
+            ResourceKey<LootTable> armory, ResourceKey<LootTable> stores);
 
-    /** Der Bauplan zur Größe des Sitzes. */
-    static CastlePlan of(Realm.Seat seat) {
-        return switch (seat) {
-            case KEEP -> RealmKeep.PLAN;
-            case CASTLE -> RealmBurg.PLAN;
-            case FORTRESS, STRONGHOLD -> RealmCastle.PLAN;
-        };
+    /** Der Bauplan eines Reichs: die Stammburg der großen Reiche, sonst der eigene Entwurf des Reichs (seit 3.0). */
+    static CastlePlan of(Realm realm) {
+        return realm.great() ? RealmCastle.PLAN : CastleDesign.of(realm);
     }
 }

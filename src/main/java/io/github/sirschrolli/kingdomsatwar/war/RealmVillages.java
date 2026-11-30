@@ -96,7 +96,7 @@ public final class RealmVillages {
     }
 
     /** Wem das Dorf gehört – über der Leiste, wenn man es betritt. */
-    private static void announce(ServerLevel level, ServerPlayer player, VillageLocator.Found village) {
+    public static void announce(ServerLevel level, ServerPlayer player, VillageLocator.Found village) {
         Realm owner = RealmMap.owner(level, village.center());
         RealmState state = RealmState.of(level);
         Component name = Component.literal(village.name().isEmpty() ? "?" : village.name());
@@ -119,7 +119,7 @@ public final class RealmVillages {
     // =====================================================================================
 
     /** Der Fahnenmast des Dorfs – gesetzt, sobald der Dorfplatz geladen ist (oder {@code null}, solange nicht). */
-    static @Nullable Pole pole(ServerLevel level, VillageLocator.Found village) {
+    public static @Nullable Pole pole(ServerLevel level, VillageLocator.Found village) {
         List<Pole> poles = level.getServer().overworld().getData(ModAttachments.REALM_VILLAGES);
         for (Pole pole : poles) {
             if (pole.center().equals(village.center())) {

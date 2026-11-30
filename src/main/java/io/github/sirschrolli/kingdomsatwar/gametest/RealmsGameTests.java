@@ -61,9 +61,13 @@ final class RealmsGameTests {
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NAMES =
             ModGameTests.TEST_FUNCTIONS.register("realms_names", () -> RealmsGameTests::names);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KEEP =
-            ModGameTests.TEST_FUNCTIONS.register("realms_keep", () -> helper -> seat(helper, Realm.Seat.KEEP, 3600, -3600));
+            ModGameTests.TEST_FUNCTIONS.register("realms_keep", () -> helper -> seat(helper, Realm.Seat.KEEP, 3600, -3600, 4));
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BURG =
-            ModGameTests.TEST_FUNCTIONS.register("realms_burg", () -> helper -> seat(helper, Realm.Seat.CASTLE, -3600, -3600));
+            ModGameTests.TEST_FUNCTIONS.register("realms_burg", () -> helper -> seat(helper, Realm.Seat.CASTLE, -3600, -3600, 4));
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FORTRESS =
+            ModGameTests.TEST_FUNCTIONS.register("realms_fortress", () -> helper -> seat(helper, Realm.Seat.FORTRESS, -3600, 3600, 2));
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DESIGNS =
+            ModGameTests.TEST_FUNCTIONS.register("realms_designs", () -> RealmsGameTests::designs);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONQUEST =
             ModGameTests.TEST_FUNCTIONS.register("realms_conquest", () -> RealmsGameTests::conquest);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TRAITS =
@@ -74,8 +78,8 @@ final class RealmsGameTests {
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(NAMES, KEEP, BURG, CONQUEST, TRAITS)) {
-            boolean big = test == KEEP || test == BURG || test == CONQUEST;
+        for (var test : List.of(NAMES, KEEP, BURG, FORTRESS, DESIGNS, CONQUEST, TRAITS)) {
+            boolean big = test == KEEP || test == BURG || test == FORTRESS || test == CONQUEST;
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, big ? 1200 : 200, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -184,15 +188,30 @@ final class RealmsGameTests {
      * ihren Posten (mit Herrscher), hinter dem Thron hängt das dreibahnige Reichsbanner im Wappen des Reichs, alle Banner tragen es, und
      * es gibt Vorräte, Waffenkammer und die (karge) Schatztruhe.
      */
-    private static void seat(GameTestHelper helper, Realm.Seat seat, int dx, int dz) {
+    private static void seat(GameTestHelper helper, Realm.Seat seat, int dx, int dz, int count) {
+        List<String> problems = new ArrayList<>();
+        Rotation[] rotations = Rotation.values();
+        for (int i = 0; i < count; i++) {
+            int n = i;
+            Realm realm = pick(seat, r -> !r.has(Realm.Trait.UNDERMANNED) && !r.has(Realm.Trait.HUNGRY) && r.seed() % count == n % count);
+            List<String> found = castle(helper, realm, rotations[i % rotations.length], dx + i * 160, dz);
+            if (!found.isEmpty()) {
+                problems.add(realm.id() + " (" + CastlePlan.of(realm) + "): " + found);
+            }
+        }
+        helper.assertTrue(problems.isEmpty(), seat + ": " + problems);
+        helper.succeed();
+    }
+
+    /** Eine Burg bauen und prüfen; gibt die Mängel zurück. */
+    private static List<String> castle(GameTestHelper helper, Realm realm, Rotation rotation, int dx, int dz) {
         ServerLevel level = helper.getLevel();
-        Realm realm = pick(seat, r -> !r.has(Realm.Trait.UNDERMANNED) && !r.has(Realm.Trait.HUNGRY));
-        RealmCastlePiece piece = WarGameTests.buildCastle(helper, realm, Rotation.CLOCKWISE_90, dx, dz);
+        RealmCastlePiece piece = WarGameTests.buildCastle(helper, realm, rotation, dx, dz);
         CastlePlan plan = piece.plan();
         BoundingBox box = piece.getBoundingBox();
         List<String> problems = new ArrayList<>();
-        if (plan != CastlePlan.of(seat)) {
-            problems.add("falscher Bauplan für " + seat);
+        if (plan != CastlePlan.of(realm)) {
+            problems.add("falscher Bauplan");
         }
         for (RealmCastle.Post post : plan.posts()) {
             BlockPos feet = piece.world(new BlockPos(post.x(), post.y(), post.z()));
@@ -254,7 +273,55 @@ final class RealmsGameTests {
         for (RealmWarriorEntity warrior : warriors) {
             warrior.discard();
         }
-        helper.assertTrue(problems.isEmpty(), seat + " von " + realm.id() + ": " + problems);
+        return problems;
+    }
+
+    /**
+     * Die Entwürfe: Keine zwei Burgen gleichen sich (Größe, Türme, Dächer, Tor und Bergfried verschieden genug), jede hat ihre Besatzung
+     * (Herrscher im Thronsaal, Ritter, Schützen, Wachen), der Bergfried steht ganz im Hof und nicht in den Ecktürmen, die Gebäude
+     * überlappen sich nicht, und kein Posten liegt außerhalb der Mauern.
+     */
+    private static void designs(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>();
+        for (Realm.Seat seat : new Realm.Seat[] {Realm.Seat.KEEP, Realm.Seat.CASTLE, Realm.Seat.FORTRESS}) {
+            Set<String> looks = new HashSet<>();
+            Set<Integer> sizes = new HashSet<>();
+            int n = 0;
+            for (long s = 1; s < 20_000 && n < 120; s++) {
+                Realm realm = Realm.lesser(700 + (int) (s % 11), 700 - (int) (s % 13), s * 0x2545F491L);
+                if (realm.seat() != seat) {
+                    continue;
+                }
+                n++;
+                CastlePlan plan = CastlePlan.of(realm);
+                String text = plan.toString();
+                looks.add(text.replaceAll(", \\d+ Gebäude, \\d+ Posten", ""));
+                sizes.add(plan.platform());
+                List<RealmCastle.Post> posts = plan.posts();
+                long lords = posts.stream().filter(p -> p.role().equals("lord")).count();
+                long knights = posts.stream().filter(p -> p.role().equals("knight")).count();
+                int expected = seat == Realm.Seat.KEEP ? 6 : seat == Realm.Seat.CASTLE ? 14 : 22;
+                if (lords != 1 || knights < 1 || posts.size() < expected) {
+                    problems.add(realm.id() + ": " + posts.size() + " Posten, " + lords + " Herrscher, " + knights + " Ritter – " + text);
+                }
+                BlockPos throne = plan.throne();
+                for (RealmCastle.Post post : posts) {
+                    if (Math.abs(post.x()) > plan.platform() || Math.abs(post.z()) > plan.platform() + 4) {
+                        problems.add(realm.id() + ": Posten " + post + " außerhalb – " + text);
+                    }
+                }
+                if (Math.abs(throne.getX()) > plan.platform() || throne.getZ() > 0) {
+                    problems.add(realm.id() + ": Thron bei " + throne + " – " + text);
+                }
+                if (problems.size() > 6) {
+                    break;
+                }
+            }
+            if (looks.size() < n * 0.6 || sizes.size() < 4) {
+                problems.add(seat + ": nur " + looks.size() + " verschiedene von " + n + " Burgen, " + sizes.size() + " Größen");
+            }
+        }
+        helper.assertTrue(problems.isEmpty(), "Entwürfe: " + problems);
         helper.succeed();
     }
 
@@ -353,10 +420,10 @@ final class RealmsGameTests {
         }
         // schwach besetzt
         Realm undermanned = pick(Realm.Seat.CASTLE, r -> r.has(Realm.Trait.UNDERMANNED));
-        CastlePlan plan = CastlePlan.of(Realm.Seat.CASTLE);
+        CastlePlan plan = CastlePlan.of(undermanned);
         List<RealmCastle.Post> garrison = plan.garrison(undermanned);
         if (garrison.size() >= plan.posts().size() || garrison.stream().noneMatch(p -> p.role().equals("lord"))
-                || plan.garrison(plain).size() != plan.posts().size()) {
+                || CastlePlan.of(plain).garrison(plain).size() != CastlePlan.of(plain).posts().size()) {
             problems.add("Besatzung: schwach besetzt " + garrison.size() + " von " + plan.posts().size());
         }
         // Heerhaufen

@@ -125,7 +125,7 @@ public final class RealmCastle {
         }
 
         @Override
-        public void build(VillageBuilder b, Realm realm, CastleStyle style, ResourceKey<LootTable> treasury,
+        public void build(VillageBuilder b, Realm realm, CastleStyle style, CastleStyle.Climate climate, ResourceKey<LootTable> treasury,
                 ResourceKey<LootTable> armory, ResourceKey<LootTable> stores) {
             new Builder(b, realm, style, treasury, armory, stores).build();
         }

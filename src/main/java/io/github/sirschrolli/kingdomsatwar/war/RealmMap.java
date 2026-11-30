@@ -189,11 +189,8 @@ public final class RealmMap {
         }
         long seed = cellSeed(context.seed, cellX, cellZ);
         Realm realm = Realm.lesser(cellX, cellZ, seed);
-        int area = switch (realm.seat()) {
-            case KEEP -> 18;
-            case CASTLE -> 28;
-            default -> 44;
-        };
+        // so groß wie die Burg des Reichs (ihr Entwurf folgt aus der Kennung)
+        int area = io.github.sirschrolli.kingdomsatwar.worldgen.realm.CastlePlan.of(realm).platform() + 4;
         Climate.Sampler sampler = state.randomState().createClimateSampler(SamplerContext.EMPTY_UNCACHED);
         BiomeResolver resolver = source.createResolver(sampler);
         java.util.Random random = new java.util.Random(seed ^ 0x51735L);

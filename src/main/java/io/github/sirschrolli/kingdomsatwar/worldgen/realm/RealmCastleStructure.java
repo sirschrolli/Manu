@@ -43,7 +43,7 @@ public class RealmCastleStructure extends Structure {
         int x = chunk.getMiddleBlockX();
         int z = chunk.getMiddleBlockZ();
         // die Höhe des Hofs: der Median des Geländes auf dem Bauplatz
-        int half = Math.max(8, CastlePlan.of(realm.seat()).platform() - 6) / 8 * 8;
+        int half = Math.max(8, CastlePlan.of(realm).platform() - 6) / 8 * 8;
         int side = half / 8 * 2 + 1;
         int[] heights = new int[side * side];
         int n = 0;
