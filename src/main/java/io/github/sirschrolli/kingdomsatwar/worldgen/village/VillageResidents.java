@@ -39,6 +39,20 @@ final class VillageResidents {
         level.addFreshEntityWithPassengers(villager);
     }
 
+    /** Ein Vampir der Gruftkapelle (seit 2.3.3) mit seinem Sarg; er bleibt im Dorf. */
+    static void vampire(WorldGenLevel level, BlockPos pos, BlockPos coffin, RandomSource random) {
+        io.github.sirschrolli.kingdomsatwar.entity.monster.VampireEntity vampire = ModEntities.VAMPIRE.get().create(level.getLevel(),
+                EntitySpawnReason.STRUCTURE);
+        if (vampire == null) {
+            return;
+        }
+        vampire.setCoffin(coffin);
+        vampire.setPersistenceRequired();
+        vampire.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, random.nextFloat() * 360.0f, 0.0f);
+        vampire.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.STRUCTURE, null);
+        level.addFreshEntityWithPassengers(vampire);
+    }
+
     /** Der Gildenherold des Dorfs (seit 2.0): steht auf dem Platz, hat dort sein Zuhause und verteilt Aufträge. */
     static void herald(WorldGenLevel level, BlockPos pos, RandomSource random) {
         io.github.sirschrolli.kingdomsatwar.entity.villager.GuildHerald herald = ModEntities.GUILD_HERALD.get().create(level.getLevel(),

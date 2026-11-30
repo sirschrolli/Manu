@@ -70,6 +70,11 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Seit 2.1 handelt er mit seinesgleichen: Wer selbst Vampir ist, kauft bei ihm Blut, Kerzen und Tränke und verkauft ihm
  * Gold und Edelsteine (siehe {@link VampireTrades}) – mitten in der Jagd allerdings nicht.
+ *
+ * <p>Seit 2.3.3 schläft er am Tag im <b>Sarg</b>: In der Morgendämmerung geht er zu seinem Sarg (die Vampire der Gruftkapelle
+ * haben dort ihren eigenen; wer in der Nacht kam, sucht sich einen freien, der keinem Bewohner gehört), legt sich hinein, und
+ * der Deckel schließt sich über ihm. Erst in der Abenddämmerung steht er wieder auf – oder wenn ihn jemand weckt, mit einem
+ * Hieb. Wer einen Sarg hat, bleibt im Dorf (er verschwindet nicht, wenn niemand in der Nähe ist).
  */
 public class VampireEntity extends Monster implements CoinTrader {
     public static final byte EVENT_BITE = 70;
@@ -98,6 +103,11 @@ public class VampireEntity extends Monster implements CoinTrader {
     private int stock;
     private @Nullable Player customer;
     private int customerTicks;
+    // der Sarg (seit 2.3.3): Kopfende; die Wartezeit bis zur nächsten Suche nach einem freien
+    private @Nullable BlockPos coffin;
+    private int coffinSearch;
+    /** Für Tests: die Tageszeit, die er annimmt (−1: die der Welt). */
+    public long timeOverride = -1;
 
     public VampireEntity(EntityType<? extends VampireEntity> type, Level level) {
         super(type, level);
@@ -124,6 +134,8 @@ public class VampireEntity extends Monster implements CoinTrader {
         this.goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Player.class, 6.0f, 1.0, 1.25,
                 target -> Vampirism.garlic(target) && this.getLastHurtByMob() != target));
         this.goalSelector.addGoal(3, new ShadowStepGoal(this));
+        // am Tag in den Sarg (seit 2.3.3)
+        this.goalSelector.addGoal(3, new CoffinGoal(this));
         this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.15, false));
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8));
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 12.0f));
@@ -269,6 +281,9 @@ public class VampireEntity extends Monster implements CoinTrader {
         output.putLong("ClosedUntil", this.closedUntil);
         output.putLong("TradeSeed", this.tradeSeed);
         output.putInt("Stock", this.stock);
+        if (this.coffin != null) {
+            output.putLong("Coffin", this.coffin.asLong());
+        }
     }
 
     @Override
@@ -278,6 +293,127 @@ public class VampireEntity extends Monster implements CoinTrader {
         this.closedUntil = input.getLongOr("ClosedUntil", 0L);
         this.tradeSeed = input.getLongOr("TradeSeed", 0L);
         this.stock = input.getIntOr("Stock", 0);
+        this.coffin = input.getLong("Coffin").map(BlockPos::of).orElse(null);
+    }
+
+    // =====================================================================================
+    // Der Sarg (seit 2.3.3)
+    // =====================================================================================
+
+    /** Gibt ihm seinen Sarg (Kopf- oder Fußteil). */
+    public void setCoffin(@Nullable BlockPos coffin) {
+        this.coffin = coffin == null ? null : coffin.immutable();
+    }
+
+    /** Sein Sarg (Kopfteil) – oder {@code null}. */
+    public @Nullable BlockPos coffin() {
+        return this.coffin;
+    }
+
+    /** Zeit zum Schlafen? Von der Morgendämmerung bis zur Abenddämmerung (Tageszeit {@code time}, 0 bis 23999). */
+    public static boolean bedtime(long time) {
+        long t = Math.floorMod(time, 24000L);
+        return t >= 22300L || t < 13000L;
+    }
+
+    /** Ist für ihn gerade Schlafenszeit (nicht dort, wo es keinen Tag gibt)? */
+    public boolean bedtime() {
+        if (this.timeOverride >= 0) {
+            return bedtime(this.timeOverride);
+        }
+        return !this.level().dimensionType().hasFixedTime() && bedtime(this.level().getOverworldClockTime());
+    }
+
+    /** Das Kopfteil des Sargs bei {@code pos} (Kopf oder Fuß) – oder {@code null}, wenn dort keiner steht. */
+    static @Nullable BlockPos coffinHead(Level level, @Nullable BlockPos pos) {
+        if (pos == null) {
+            return null;
+        }
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof io.github.sirschrolli.kingdomsatwar.vampire.CoffinBlock)) {
+            return null;
+        }
+        return state.getValue(net.minecraft.world.level.block.BedBlock.PART) == net.minecraft.world.level.block.state.properties.BedPart.HEAD ? pos
+                : pos.relative(state.getValue(net.minecraft.world.level.block.BedBlock.FACING));
+    }
+
+    /**
+     * Sein Sarg, wenn er noch steht – sonst ein freier in der Nähe (höchstens alle fünf Sekunden gesucht): keiner, in dem schon
+     * jemand liegt, keiner, der einem Bewohner gehört oder einem anderen Vampir.
+     */
+    @Nullable BlockPos findCoffin(ServerLevel level) {
+        BlockPos own = coffinHead(level, this.coffin);
+        if (own != null) {
+            this.coffin = own;
+            return own;
+        }
+        this.coffin = null;
+        if (this.coffinSearch > 0) {
+            return null;
+        }
+        this.coffinSearch = 100 + this.random.nextInt(40);
+        AABB area = this.getBoundingBox().inflate(40.0, 12.0, 40.0);
+        java.util.Set<BlockPos> taken = new java.util.HashSet<>();
+        for (VillagerEntity villager : level.getEntitiesOfClass(VillagerEntity.class, area)) {
+            BlockPos bed = coffinHead(level, villager.getBed());
+            if (bed != null) {
+                taken.add(bed);
+            }
+        }
+        for (VampireEntity other : level.getEntitiesOfClass(VampireEntity.class, area, other -> other != this && other.coffin != null)) {
+            taken.add(other.coffin);
+        }
+        BlockPos best = null;
+        double nearest = Double.MAX_VALUE;
+        BlockPos here = this.blockPosition();
+        for (BlockPos pos : BlockPos.betweenClosed(here.offset(-20, -6, -20), here.offset(20, 6, 20))) {
+            BlockState state = level.getBlockState(pos);
+            if (state.getBlock() instanceof io.github.sirschrolli.kingdomsatwar.vampire.CoffinBlock
+                    && state.getValue(net.minecraft.world.level.block.BedBlock.PART) == net.minecraft.world.level.block.state.properties.BedPart.HEAD
+                    && !state.getValue(net.minecraft.world.level.block.BedBlock.OCCUPIED) && !taken.contains(pos)) {
+                double d = pos.distSqr(here);
+                if (d < nearest) {
+                    nearest = d;
+                    best = pos.immutable();
+                }
+            }
+        }
+        this.coffin = best;
+        return best;
+    }
+
+    /** Im Schlaf hört er nichts – nur wer ihn schlägt, weckt ihn (und den nimmt er sich vor). */
+    @Override
+    public void setTarget(@Nullable LivingEntity target) {
+        if (target != null && this.isSleeping() && target != this.getLastHurtByMob()) {
+            return;
+        }
+        super.setTarget(target);
+    }
+
+    /** Wer einen Sarg hat, bleibt (er verschwindet nicht, wenn niemand in der Nähe ist). */
+    @Override
+    public boolean removeWhenFarAway(double distance) {
+        return this.coffin == null && super.removeWhenFarAway(distance);
+    }
+
+    @Override
+    public boolean isPushable() {
+        return !this.isSleeping() && super.isPushable();
+    }
+
+    /** Verschwindet er im Schlaf (friedlich, getötet), öffnet sich der Sarg wieder. */
+    @Override
+    public void remove(Entity.RemovalReason reason) {
+        if (reason.shouldDestroy() && this.isSleeping() && !this.level().isClientSide()) {
+            this.stopSleeping();
+        }
+        super.remove(reason);
+    }
+
+    @Override
+    protected @Nullable SoundEvent getAmbientSound() {
+        return this.isSleeping() ? null : SoundEvents.ILLUSIONER_AMBIENT;
     }
 
     /** Seinesgleichen stört er nicht im Sarg. */
@@ -313,6 +449,9 @@ public class VampireEntity extends Monster implements CoinTrader {
         super.customServerAiStep(level);
         if (this.stepCooldown > 0) {
             this.stepCooldown--;
+        }
+        if (this.coffinSearch > 0) {
+            this.coffinSearch--;
         }
         // beim Handeln steht er still und schaut den Kunden an – bis der geht (oder nichts mehr tut)
         if (this.customer != null) {
@@ -478,11 +617,6 @@ public class VampireEntity extends Monster implements CoinTrader {
     // ------------------------------------------------------------------ Geräusche (die eines Edelmanns, der keiner mehr ist)
 
     @Override
-    protected @Nullable SoundEvent getAmbientSound() {
-        return SoundEvents.ILLUSIONER_AMBIENT;
-    }
-
-    @Override
     public float getVoicePitch() {
         return super.getVoicePitch() * 0.8f;
     }
@@ -504,6 +638,106 @@ public class VampireEntity extends Monster implements CoinTrader {
     }
 
     // ------------------------------------------------------------------ Ziele
+
+    /**
+     * Am Tag in den Sarg (seit 2.3.3): von der Morgendämmerung an geht er zu seinem Sarg und legt sich hinein (der Deckel
+     * schließt sich), in der Abenddämmerung steht er auf. Kommt er nicht voran, steigt er hinein, sobald es niemand sieht.
+     */
+    static final class CoffinGoal extends Goal {
+        private final VampireEntity vampire;
+        private @Nullable BlockPos coffin;
+        private int repath;
+        private int stuck;
+        private double lastDist;
+
+        CoffinGoal(VampireEntity vampire) {
+            this.vampire = vampire;
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP));
+        }
+
+        private boolean awake() {
+            return this.vampire.getTarget() == null && this.vampire.customer == null && this.vampire.vanishTicks == 0;
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!(this.vampire.level() instanceof ServerLevel level) || !this.vampire.bedtime() || !this.awake()) {
+                return false;
+            }
+            this.coffin = this.vampire.findCoffin(level);
+            return this.coffin != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return this.coffin != null && this.vampire.bedtime() && this.awake() && coffinHead(this.vampire.level(), this.coffin) != null;
+        }
+
+        @Override
+        public void start() {
+            this.repath = 0;
+            this.stuck = 0;
+            this.lastDist = Double.MAX_VALUE;
+        }
+
+        @Override
+        public void tick() {
+            if (this.vampire.isSleeping() || this.coffin == null) {
+                this.vampire.getNavigation().stop();
+                return;
+            }
+            Level level = this.vampire.level();
+            BlockState state = level.getBlockState(this.coffin);
+            Direction facing = state.getValue(net.minecraft.world.level.block.BedBlock.FACING);
+            Vec3 spot = net.minecraft.world.level.block.AbstractBedBlock.findStandUpPosition(this.vampire.getType(), level, this.coffin, facing,
+                    this.vampire.getYRot()).orElse(Vec3.atBottomCenterOf(this.coffin.above()));
+            double dist = this.vampire.position().distanceTo(spot);
+            Vec3 center = Vec3.atBottomCenterOf(this.coffin);
+            boolean beside = Math.abs(this.vampire.getY() - this.coffin.getY()) <= 1.0
+                    && this.vampire.position().subtract(center).horizontalDistance() < 2.3;
+            if (dist < 1.6 || beside) {
+                this.vampire.getNavigation().stop();
+                this.vampire.getLookControl().setLookAt(Vec3.atCenterOf(this.coffin));
+                if (state.getValue(net.minecraft.world.level.block.BedBlock.OCCUPIED)) {
+                    // da liegt schon einer: einen anderen suchen
+                    this.vampire.coffin = null;
+                    this.coffin = null;
+                    return;
+                }
+                if (this.vampire.startSleeping(this.coffin)) {
+                    level.playSound(null, this.coffin, SoundEvents.WOODEN_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.8f, 0.55f);
+                    level.playSound(null, this.coffin, SoundEvents.CHEST_CLOSE, SoundSource.BLOCKS, 0.5f, 0.5f);
+                }
+                return;
+            }
+            if (--this.repath <= 0) {
+                this.repath = 20;
+                this.vampire.getNavigation().moveTo(spot.x, spot.y, spot.z, 1.0);
+            }
+            // kommt er nicht voran, steigt er hinein, sobald es niemand sieht
+            if (dist < this.lastDist - 0.5) {
+                this.lastDist = dist;
+                this.stuck = 0;
+            } else if (++this.stuck > 600 && dist < 48 && level.getNearestPlayer(this.vampire, 24.0) == null) {
+                this.vampire.teleportTo(spot.x, spot.y, spot.z);
+                this.stuck = 0;
+            }
+        }
+
+        @Override
+        public void stop() {
+            if (this.vampire.isSleeping()) {
+                // (der Sarg öffnet sich hörbar, siehe CoffinBlock#onStopSleeping)
+                this.vampire.stopSleeping();
+            }
+            this.vampire.getNavigation().stop();
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+    }
 
     /** Ist das Opfer vier bis 16 Blöcke entfernt, löst er sich auf und tritt hinter ihm aus dem Schatten. */
     private static final class ShadowStepGoal extends Goal {

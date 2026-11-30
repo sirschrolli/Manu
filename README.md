@@ -8,6 +8,7 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **2.3.3 – Vampire im Sarg.** In den Vampirdörfern schlafen jetzt auch die **Vampire** am Tag in **Särgen**: In der Morgendämmerung geht jeder zu seinem Sarg, legt sich hinein, und der Deckel schließt sich über ihm – erst in der Abenddämmerung steht er wieder auf. Die **Gruftkapelle** des Vampirdorfs hat dafür statt der Bänke sechs Särge, in dreien wohnen von Anfang an Vampire des Dorfs. Wer nachts dazukommt, sucht sich am Morgen einen freien Sarg (nie den eines Bewohners) und bleibt dann im Dorf. Ein Klick auf einen geschlossenen Sarg verrät, wer darin schläft – und wer einen schlafenden Vampir mit einem Hieb weckt, hat ihn sofort am Hals.
 > **2.3.2 – Gesuchte Banditen.** Auf dem Platz jedes Dorfs steht jetzt eine **Steckbrieftafel**: drei gesuchte **Bandenhauptleute** je Gegend und Woche, jeder mit Bild, Namen („Ulf der Rote“), **Kopfgeld** und der Richtung seines **Lagers**, 350 bis 1100 Blöcke entfernt. Wer einen Steckbrief nimmt, dem gehört die Jagd. Draußen wartet dann das **Versteck** der Bande – Feuer, zwei Zelte, eine Kiste mit Beute – mit dem **Hauptmann** (Umhang, Federhut, sein Name über dem Kopf, 80 Leben) und zwei bis vier seiner Leute. Wer ihn besiegt, nimmt seinen **Siegelring** und bekommt dafür an der Tafel das Kopfgeld: 18 Bronze und je 40 Blöcke eine mehr. Wird eine **Karawane überfallen**, liegt am Kartentisch ein Steckbrief für ihre Bande – das Lager liegt am Weg, und wer sie aushebt, holt mit dem Kopfgeld die **Beute** zurück. Alle Lager der Gegend stehen auch auf der Karte des Kartentischs.
 > **2.3.1 – Kartentisch und Handelskarawane.** Der neue **Kartentisch** zeigt die **Landkarte der Gegend** – gut 8000 Blöcke weit, gezeichnet wie eine alte Karte, mit Küsten, Flüssen, Wäldern, Gebirgen und allen **Dörfern** ringsum. Ein Klick wählt ein Dorf, bis zu neun Stapel Marktwaren kommen in die Kiste, und die **Handelskarawane** bricht auf: ein Karawanenführer mit zwei Packlamas zieht los, verkauft im fernen Dorf und kommt mit dem **Erlös** zurück in die Kasse. Je weiter das Dorf, desto besser der Preis, und was es gerade **sucht**, bringt 20 % mehr – vom Selben nimmt aber kein Dorf beliebig viel. Unterwegs lauern **Banditen**: Ein Überfall kostet die Hälfte, **Geleitschutz** macht ihn viel seltener. Außerdem verlangt der **Blutpfad** der Vampire jetzt viel mehr Blut: Blutstufe 15 erst nach 7175 Tropfen (statt 595).
 > **2.3.0 – Marktstand und Blutpfad.** Der neue **Marktstand** bringt Waren unter die Leute: eine Theke mit gestreiftem Tuch, dahinter Kiste, Sack und Fass, darüber auf vier Pfosten eine schräge **Markise** mit gebogtem Saum – zwei Blöcke hoch und in sechzehn Farben (mit Farbstoff umfärben). In die **Auslage** legt man, was der Markt nimmt – Feldfrüchte, Fleisch und Fisch, Brot und Gebratenes, Wolle, Leder, Holz und Stein, Bier, Wein und Brände (mehr Sterne bringen mehr), Geräuchertes, Eingemachtes und Kleidung –, und sieht sie auf der Theke liegen. Am Tag kommt, wenn Dorfbewohner oder Bürger in der Nähe sind, dann und wann einer herüber, sieht sich die Waren an und kauft einen **Posten** zum Marktpreis: so viel, wie einem auch die Dorfbewohner zahlen (unter voller Härte 70 %). Die Münzen landen in der **Kasse**. Gut jede Minute kommt ein Kunde, mit mehr Leuten ringsum öfter; nachts ist der Markt geschlossen, und Erze, Barren, Edelsteine, Waffen und Rüstungen nimmt er gar nicht. Und wer **Vampir** ist, hat jetzt seinen eigenen kleinen **Blutpfad** (Taste K): Jeder aufgenommene Bluttropfen bringt ihn weiter, bis Blutstufe 15, und jede Stufe gibt einen Punkt für fünf Fähigkeiten mit je drei Rängen – **Blutdurst** (Blut hält länger), **Sonnenhaut** (die Sonne brennt weniger), **Nachtjäger** (nachts stärker, am Tag weniger geschwächt), **Lebensraub** (Treffer heilen, auch ohne Blut) und **Schattenschwinge** (die Fledermaus fliegt länger).
@@ -512,6 +513,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Vampire im Sarg** (seit 2.3.3): Gruftkapelle mit sechs Särgen und drei Vampiren des Dorfs; Vampire schlafen von der Morgen- bis zur Abenddämmerung im Sarg (Deckel zu), suchen sich sonst einen freien und bleiben dann im Dorf; nur ein Hieb weckt sie | ✅ fertig |
 | **Gesuchte Banditen** (seit 2.3.2): Steckbrieftafel auf jedem Dorfplatz (auch zum Bauen), drei Steckbriefe je Gegend und Woche, Verstecke mit Zelten und Beutekiste auf einer Lichtung, Bandenhauptmann mit Umhang, Namen und Siegelring, Kopfgeld nach Weite, Steckbrief nach einem Überfall auf die Karawane (mit der Beute zurück), Lager auf dem Kartentisch | ✅ fertig |
 | **Kartentisch und Handelskarawane** (seit 2.3.1): Landkarte der Gegend (gut 8000 Blöcke, Küsten, Flüsse, Gebirge, Gradnetz, alle Dörfer), Ladung 3 × 3, Kasse, Karawane mit Führer und zwei Packlamas, Preis nach Weite und Nachfrage, Sättigung, Überfälle und Geleitschutz; der Blutpfad verlangt 7175 Tropfen | ✅ fertig |
 | **Der Blutpfad der Vampire** (seit 2.3.0): 15 Blutstufen durch aufgenommene Bluttropfen, ein Punkt je Stufe, fünf Fähigkeiten mit je drei Rängen in drei Reihen (Blutdurst, Sonnenhaut, Nachtjäger, Lebensraub, Schattenschwinge), Fenster mit Taste K, Anzeige mit Blutstufe | ✅ fertig |
@@ -541,6 +543,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Vampire im Sarg (2.3.3): die Gruftkapelle des Vampirdorfs, ihre sechs Särge in der Nacht, am Tag mit geschlossenen Deckeln, wer darin schläft, und das Aufstehen in der Abenddämmerung](docs/bilder/vampirsarg_2_3_3.jpg)
 
 ![Gesuchte Banditen (2.3.2): die Steckbrieftafel auf dem Dorfplatz, ihr Fenster mit drei Steckbriefen, ein Steckbrief groß, das Versteck der Bande, der Hauptmann aus der Nähe, sein Siegelring, das Kopfgeld an der Tafel und die Lager auf dem Kartentisch](docs/bilder/steckbrief_2_3_2.jpg)
 
@@ -576,7 +580,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 1. Auf GitHub oben auf **Actions** klicken.
 2. Den neuesten erfolgreichen Lauf von **Build** öffnen (grüner Haken).
-3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.3.2.jar** herunterladen
+3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.3.3.jar** herunterladen
    (dafür musst du bei GitHub angemeldet sein).
 
 Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
@@ -584,7 +588,7 @@ Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
 **Installieren**
 
 1. NeoForge für 26.3 installieren und das NeoForge-Profil einmal im Launcher starten.
-2. Die Datei `kingdomsatwar-2.3.2.jar` in den Ordner `mods` kopieren
+2. Die Datei `kingdomsatwar-2.3.3.jar` in den Ordner `mods` kopieren
    (Windows: `%appdata%\.minecraft\mods`).
 3. Minecraft mit dem NeoForge-Profil starten und eine **neue** Welt anlegen: Die neuen Biome gibt es nur in neu
    angelegten Welten; Dörfer, die neuen Bauwerke, Erze, Kreaturen, Blumen, der Siegelkreis, die Drachennester und
@@ -605,13 +609,13 @@ Im Kreativmodus gibt es sechzehn eigene Tabs.
 Kingdoms at War läuft nur mit freigegebenen Mods (siehe „Regeln“) – dazu gehört **Essential**
 ([essential.gg](https://essential.gg/)). Damit öffnest du deine Welt für Freunde, ohne selbst einen Server aufzusetzen:
 
-1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.3.2.jar` in den Ordner `mods` legen.
+1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.3.3.jar` in den Ordner `mods` legen.
 2. Deine Welt starten, mit **Esc** das Pausenmenü öffnen, im Menü von Essential auf **Host** und dann **Start Hosting**
    klicken und Freunde einladen (bis zu acht spielen gleichzeitig).
 3. Jeder Mitspieler braucht genau dasselbe: NeoForge 26.3, **dieselbe Version** von Kingdoms at War und Essential.
 
 Dein Spiel ist dabei der Server – solange du spielst, können die anderen in deine Welt. Statt Essential geht auch
-**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.3.2.jar` im Ordner `mods`. Jeder hat seinen
+**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.3.3.jar` im Ordner `mods`. Jeder hat seinen
 eigenen Helden, sein eigenes Heer, seine eigenen Siedlungen, sein Fangbuch und sein Intro; die Geschichte der Welt (die
 Chronik), die Bosse und die fremden Reiche erlebt ihr gemeinsam. Tipp: Mit `/gamerule pvp false` können Spieler einander
 nicht verletzen – und ihre Heere verschonen einander dann auch.
@@ -628,6 +632,14 @@ Rat behält der Herr; mit ✘ setzt er einen Mitregenten ab, und jeder Mitregent
 ---
 
 ## Inhalte
+
+### Neu in 2.3.3: Vampire im Sarg
+
+**Am Tag im Sarg.** Bisher schliefen nur die Bewohner der Vampirdörfer am Tag in ihren Särgen; die Vampire, die nachts umgehen, flohen bei Sonnenaufgang in den Schatten. Jetzt legen auch sie sich hin: Ab der Morgendämmerung geht jeder Vampir zu seinem Sarg, legt sich hinein, und der Deckel schließt sich über ihm. Erst in der Abenddämmerung öffnet sich der Sarg wieder, und er steht auf.
+
+**Die Gruftkapelle.** Die Kapelle des Vampirdorfs hat statt der Bänke **sechs Särge** – je drei an den Wänden, die Köpfe zur Wand, dazwischen der Gang zum Altar. In dreien wohnen von Anfang an Vampire des Dorfs. Wer in der Nacht dazukommt, sucht sich am Morgen einen freien Sarg in der Nähe (nie den eines Bewohners und nie den eines anderen Vampirs) und bleibt dann im Dorf: Ein Vampir mit Sarg verschwindet nicht mehr, wenn niemand in der Nähe ist.
+
+**Wer stört, …** Ein Klick auf einen geschlossenen Sarg verrät, wer darin schläft. Schritte und Stimmen wecken einen schlafenden Vampir nicht – aber wer ihn mit einem Hieb weckt, hat ihn sofort am Hals.
 
 ### Neu in 2.3.2: Gesuchte Banditen
 
@@ -5909,7 +5921,7 @@ Das Projekt ist ein normales NeoForge-Projekt mit [ModDevGradle](https://github.
 
 | Befehl | Wirkung |
 |---|---|
-| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.3.2.jar` |
+| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.3.3.jar` |
 | `./gradlew runClient` | Minecraft mit der Mod zum Testen starten |
 | `./gradlew runData` | Modelle, Rezepte, Loot-Tables, Tags, Weltgenerierung und Übersetzungen neu erzeugen |
 | `./gradlew runGameTestServer` | Automatische Tests in einem Minecraft-Server ausführen |

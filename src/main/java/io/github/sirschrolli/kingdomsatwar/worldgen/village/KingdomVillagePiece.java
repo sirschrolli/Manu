@@ -326,6 +326,18 @@ public class KingdomVillagePiece extends StructurePiece {
     }
 
     /**
+     * Ein Vampir der Gruftkapelle (seit 2.3.3): erscheint bei (x, y, z) und hat seinen Sarg bei {@code coffin} (beides in
+     * Gebäude-Koordinaten) – darin schläft er am Tag. Gesetzt wird er nur in dem Chunk, in dem er steht.
+     */
+    public void vampire(VillageBuilder b, int x, int y, int z, BlockPos coffin) {
+        BlockPos pos = b.world(x, y, z);
+        if (!b.inside(pos)) {
+            return;
+        }
+        VillageResidents.vampire(b.level, pos, b.world(coffin.getX(), coffin.getY(), coffin.getZ()), b.random);
+    }
+
+    /**
      * Die Söldnertafel bei (x, y, z) mit Blick nach {@code facing} (Gebäude-Koordinaten); die Söldner warten an
      * {@code spots}. Die Tafel selbst ruft sie herbei, sobald jemand in die Nähe kommt.
      */

@@ -226,6 +226,10 @@ final class Showcase {
                         int[] g = new int[1];
                         steps.add(Step.once(minecraft -> g[0] = ground));
                         VillageShowcase.vampires(steps, g);
+                    } else if (scene.equals("vampirsarg")) {
+                        int[] g = new int[1];
+                        steps.add(Step.once(minecraft -> g[0] = ground));
+                        VillageShowcase.cryptChapel(steps, g);
                     } else if (scene.equals("umbrer_layouts")) {
                         int[] g = new int[1];
                         steps.add(Step.once(minecraft -> g[0] = ground));

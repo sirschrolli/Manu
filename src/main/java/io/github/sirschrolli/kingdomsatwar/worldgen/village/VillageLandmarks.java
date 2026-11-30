@@ -115,9 +115,22 @@ final class VillageLandmarks {
         for (int z = 5; z <= 11; z++) {
             b.set(4, 1, z, Blocks.CARPET.red().defaultBlockState());
         }
-        for (int z = 6; z <= 11; z += 2) {
-            for (int x : new int[] {1, 2, 3, 5, 6, 7}) {
-                b.set(x, 1, z, a.bench(Direction.SOUTH));
+        if (a.p.night) {
+            // die Gruftkapelle des Vampirdorfs (seit 2.3.3): statt der Bänke sechs Särge, die Köpfe zur Wand – darin schlafen am
+            // Tag die Vampire des Dorfs (drei wohnen hier schon)
+            Block coffin = a.bed(false);
+            for (int z = 6; z <= 10; z += 2) {
+                b.bed(2, 1, z, coffin, Direction.WEST);
+                b.bed(6, 1, z, coffin, Direction.EAST);
+            }
+            piece.vampire(b, 3, 1, 6, new BlockPos(1, 1, 6));
+            piece.vampire(b, 5, 1, 8, new BlockPos(7, 1, 8));
+            piece.vampire(b, 3, 1, 10, new BlockPos(1, 1, 10));
+        } else {
+            for (int z = 6; z <= 11; z += 2) {
+                for (int x : new int[] {1, 2, 3, 5, 6, 7}) {
+                    b.set(x, 1, z, a.bench(Direction.SOUTH));
+                }
             }
         }
         b.fill(3, 1, 13, 5, 1, 13, ModBlocks.LIMESTONE_BRICKS.base().get().defaultBlockState());

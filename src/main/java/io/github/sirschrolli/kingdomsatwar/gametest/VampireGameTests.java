@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.gametest;
 import com.mojang.authlib.GameProfile;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.entity.monster.VampireEntity;
+import io.github.sirschrolli.kingdomsatwar.entity.villager.VillagerEntity;
 import io.github.sirschrolli.kingdomsatwar.hero.HeroLevel;
 import io.github.sirschrolli.kingdomsatwar.registry.ModAttachments;
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
@@ -89,6 +90,11 @@ final class VampireGameTests {
             ModGameTests.TEST_FUNCTIONS.register("vampire_blood_path", () -> VampireGameTests::bloodPath);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KEEPS_MIGHT =
             ModGameTests.TEST_FUNCTIONS.register("vampire_keeps_might", () -> VampireGameTests::keepsMight);
+    // die Vampire schlafen am Tag im Sarg (2.3.3)
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COFFIN_SLEEP =
+            ModGameTests.TEST_FUNCTIONS.register("vampire_coffin_sleep", () -> VampireGameTests::coffinSleep);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COFFIN_FREE =
+            ModGameTests.TEST_FUNCTIONS.register("vampire_coffin_free", () -> VampireGameTests::coffinFree);
 
     private VampireGameTests() {}
 
@@ -98,7 +104,8 @@ final class VampireGameTests {
         Holder<TestEnvironmentDefinition<?>> plain = event.registerEnvironment(KingdomsAtWar.id("vampire"));
         Holder<TestEnvironmentDefinition<?>> day = event.registerEnvironment(KingdomsAtWar.id("vampire_day"));
         Holder<TestEnvironmentDefinition<?>> night = event.registerEnvironment(KingdomsAtWar.id("vampire_night"));
-        for (var test : List.of(RULES, CONVERSION, FEEDING, KIN, SHADOW_STEP, BITE, TRADE, SHUNNED, VILLAGE, BAT_FORM, BLOOD_PATH)) {
+        for (var test : List.of(RULES, CONVERSION, FEEDING, KIN, SHADOW_STEP, BITE, TRADE, SHUNNED, VILLAGE, BAT_FORM, BLOOD_PATH, COFFIN_SLEEP,
+                COFFIN_FREE)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(plain, Level.OVERWORLD, ARENA, 300, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -779,6 +786,94 @@ final class VampireGameTests {
             helper.assertFalse(kinds.contains(never), "Im Vampirdorf steht " + never.id());
         }
         helper.succeed();
+    }
+
+    // =====================================================================================
+    // Am Tag im Sarg (2.3.3)
+    // =====================================================================================
+
+    /**
+     * Von der Morgendämmerung bis zur Abenddämmerung ist Schlafenszeit; dann geht der Vampir zu seinem Sarg, legt sich hinein
+     * (der Deckel schließt sich), und wer einen Sarg hat, verschwindet nicht. Ein Hieb weckt ihn, nachts steht er auf, am
+     * nächsten Tag liegt er wieder darin – und verschwindet er im Schlaf, öffnet sich der Sarg.
+     */
+    private static void coffinSleep(GameTestHelper helper) {
+        floor(helper, Blocks.STONE);
+        roof(helper);
+        helper.assertTrue(VampireEntity.bedtime(23000L) && VampireEntity.bedtime(6000L) && VampireEntity.bedtime(12900L) && VampireEntity.bedtime(22300L)
+                && !VampireEntity.bedtime(13000L) && !VampireEntity.bedtime(18000L) && !VampireEntity.bedtime(22299L), "Schlafenszeit falsch");
+        ServerLevel level = helper.getLevel();
+        placeCoffin(helper, new BlockPos(4, 1, 5), new BlockPos(4, 1, 4));
+        BlockPos head = helper.absolutePos(new BlockPos(4, 1, 4));
+        VampireEntity vampire = helper.spawn(ModEntities.VAMPIRE.get(), new BlockPos(4, 1, 7));
+        vampire.timeOverride = 6000L;
+        vampire.setCoffin(helper.absolutePos(new BlockPos(4, 1, 5)));
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(vampire.isSleeping() && vampire.getSleepingPos().filter(head::equals).isPresent()
+                        && level.getBlockState(head).getValue(CoffinBlock.OCCUPIED), "Der Vampir legt sich nicht in seinen Sarg"))
+                .thenExecute(() -> {
+                    helper.assertTrue(head.equals(vampire.coffin()), "Sein Sarg ist nicht das Kopfteil: " + vampire.coffin());
+                    helper.assertFalse(vampire.removeWhenFarAway(200.0), "Ein Vampir mit Sarg verschwindet, wenn niemand da ist");
+                    // ein Hieb weckt ihn
+                    vampire.hurtServer(level, level.damageSources().playerAttack(player), 1.0f);
+                    helper.assertFalse(vampire.isSleeping(), "Er schläft trotz Hieb weiter");
+                    helper.assertFalse(level.getBlockState(head).getValue(CoffinBlock.OCCUPIED), "Der Sarg bleibt nach dem Hieb zu");
+                    // nachts steht er auf
+                    vampire.timeOverride = 18000L;
+                })
+                .thenIdle(20)
+                .thenExecute(() -> {
+                    helper.assertFalse(vampire.isSleeping(), "In der Nacht liegt er im Sarg");
+                    vampire.timeOverride = 1000L;
+                })
+                .thenWaitUntil(() -> helper.assertTrue(vampire.isSleeping(), "Am nächsten Morgen liegt er nicht wieder im Sarg"))
+                .thenExecute(() -> {
+                    vampire.discard();
+                    helper.assertFalse(level.getBlockState(head).getValue(CoffinBlock.OCCUPIED), "Der Sarg bleibt zu, als er verschwindet");
+                })
+                .thenSucceed();
+    }
+
+    /**
+     * Ein Vampir ohne eigenen Sarg (er kam in der Nacht) sucht sich am Morgen einen freien – nicht den eines Bewohners – und
+     * behält ihn (dann verschwindet er nicht mehr).
+     */
+    private static void coffinFree(GameTestHelper helper) {
+        floor(helper, Blocks.STONE);
+        roof(helper);
+        ServerLevel level = helper.getLevel();
+        placeCoffin(helper, new BlockPos(2, 1, 5), new BlockPos(2, 1, 4));
+        placeCoffin(helper, new BlockPos(6, 1, 5), new BlockPos(6, 1, 4));
+        BlockPos owned = helper.absolutePos(new BlockPos(2, 1, 4));
+        BlockPos free = helper.absolutePos(new BlockPos(6, 1, 4));
+        VillagerEntity villager = helper.spawn(ModEntities.VILLAGER.get(), new BlockPos(1, 1, 7));
+        villager.setup(io.github.sirschrolli.kingdomsatwar.entity.villager.VillageProfession.INNKEEPER, 0, "Vlad", null, "", owned, null, 7L);
+        villager.setVampire(true);
+        villager.setTimeOverride(8000L);   // seine Arbeitszeit: Er ist wach (der Sarg gehört trotzdem ihm)
+        // näher am Sarg des Bewohners als am freien
+        VampireEntity vampire = helper.spawn(ModEntities.VAMPIRE.get(), new BlockPos(2, 1, 7));
+        vampire.timeOverride = 3000L;
+        helper.assertTrue(vampire.removeWhenFarAway(200.0), "Ein Vampir ohne Sarg bleibt für immer");
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(vampire.isSleeping(), "Der Vampir findet keinen freien Sarg"))
+                .thenExecute(() -> {
+                    helper.assertTrue(vampire.getSleepingPos().filter(free::equals).isPresent(), "Er legt sich in den Sarg eines Bewohners");
+                    helper.assertTrue(free.equals(vampire.coffin()) && !vampire.removeWhenFarAway(200.0), "Er behält den Sarg nicht");
+                    helper.assertFalse(level.getBlockState(owned).getValue(CoffinBlock.OCCUPIED), "Der Sarg des Bewohners ist belegt");
+                    vampire.discard();
+                    villager.discard();
+                })
+                .thenSucceed();
+    }
+
+    /** Ein Dach über dem Feld: Unter freiem Himmel verbrennt der Vampir am Tag (und flieht vor der Sonne statt zu schlafen). */
+    private static void roof(GameTestHelper helper) {
+        for (int x = 0; x < 9; x++) {
+            for (int z = 0; z < 9; z++) {
+                helper.setBlock(x, 5, z, Blocks.STONE);
+            }
+        }
     }
 
     private static void placeCoffin(GameTestHelper helper, BlockPos foot, BlockPos head) {

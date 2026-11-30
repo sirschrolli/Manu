@@ -492,6 +492,131 @@ final class VillageShowcase {
     }
 
     /**
+     * Die Gruftkapelle eines Vampirdorfs (2.3.3, {@code vampirsarg}): sechs Särge statt der Bänke, drei Vampire des Dorfs. In der
+     * Nacht stehen sie zwischen den offenen Särgen, in der Morgendämmerung legt sich jeder in seinen (der Deckel schließt sich),
+     * am Tag sind drei Särge zu – wer einen anklickt, erfährt, wer darin schläft –, und in der Abenddämmerung stehen sie auf.
+     */
+    static void cryptChapel(Deque<Step> steps, int[] ground) {
+        steps.add(Step.hud(false));
+        steps.add(Step.once(minecraft -> minecraft.options.renderDistance().set(10)));
+        for (String command : new String[] {"gamerule advance_time false", "gamerule spawn_monsters false", "weather clear", "difficulty normal",
+                "gamemode spectator", "time set 18000"}) {
+            steps.add(Step.command(command));
+        }
+        int x = 27000;
+        int z = 27000;
+        double[] aisle = new double[6];
+        double[] corner = new double[6];
+        double[] outside = new double[6];
+        BoundingBox[] chapel = new BoundingBox[1];
+        BlockPos[] clicked = new BlockPos[1];
+        steps.add(Step.command(String.format(Locale.ROOT, "tp @s %d %d %d 0 90", x, ground[0] + 60, z)));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.waitForChunks(1200));
+        steps.add(Step.server(level -> {
+            BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+            for (int dx = -90; dx <= 90; dx++) {
+                for (int dz = -90; dz <= 90; dz++) {
+                    pos.set(x + dx, ground[0] - 1, z + dz);
+                    int n = Math.floorMod(dx * 31 + dz * 17 + dx * dz, 7);
+                    level.setBlock(pos, (n == 0 ? Blocks.PODZOL : n == 1 ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK).defaultBlockState(), 2);
+                }
+            }
+            List<KingdomVillagePiece> pieces = io.github.sirschrolli.kingdomsatwar.worldgen.village.KingdomVillageStructure.planFlat(
+                    VillageStyle.TIMBER, io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageLayout.HAUFENDORF, x, z, ground[0] - 1, 31L, true);
+            for (KingdomVillagePiece piece : pieces) {
+                build(level, piece);
+                if (piece.building() == VillageBuilding.CHAPEL && chapel[0] == null) {
+                    chapel[0] = piece.getBoundingBox();
+                    // den Mittelgang hinab (vom Altar zur Tür), schräg aus der Ecke, und von außen auf Turm und Schiff
+                    aim(piece, 4.0, 2.0, 12.0, 4.0, 0.0, 6.0, aisle);
+                    aim(piece, 7.0, 2.0, 12.0, 2.0, 0.0, 7.0, corner);
+                    clicked[0] = world(piece, 1, 1, 6);
+                    // von außen: vor dem Turm, wo die Straße frei ist
+                    for (int d = 7; d <= 18; d++) {
+                        BlockPos cam = world(piece, 4, 3, -d);
+                        if (level.getBlockState(cam).isAir() && level.getBlockState(cam.above()).isAir() && level.getBlockState(cam.above(2)).isAir()) {
+                            aim(piece, 4.0, 3.0, -d, 4.0, 5.0, 5.0, outside);
+                            break;
+                        }
+                    }
+                }
+            }
+            KingdomsAtWar.LOGGER.info("[Showcase] Gruftkapelle: {}", chapel[0]);
+        }));
+        steps.add(Step.waitTicks(60));
+        steps.add(Step.waitForChunks(1200));
+        steps.add(view(aisle));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.screenshot("vampirsarg_2_nacht"));
+        // die Morgendämmerung: jeder geht zu seinem Sarg
+        steps.add(Step.command("time set 22900"));
+        steps.add(Step.until(() -> {
+            var server = Minecraft.getInstance().getSingleplayerServer();
+            if (server == null || chapel[0] == null) {
+                return false;
+            }
+            var box = net.minecraft.world.phys.AABB.of(chapel[0]).inflate(2.0);
+            var vampires = server.overworld().getEntitiesOfClass(io.github.sirschrolli.kingdomsatwar.entity.monster.VampireEntity.class, box);
+            return !vampires.isEmpty() && vampires.stream().allMatch(net.minecraft.world.entity.LivingEntity::isSleeping);
+        }, 1200));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.server(level -> {
+            var vampires = level.getEntitiesOfClass(io.github.sirschrolli.kingdomsatwar.entity.monster.VampireEntity.class,
+                    net.minecraft.world.phys.AABB.of(chapel[0]).inflate(2.0));
+            KingdomsAtWar.LOGGER.info("[Showcase] In den Särgen: {} von {}", vampires.stream().filter(v -> v.isSleeping()).count(), vampires.size());
+        }));
+        steps.add(Step.command("time set 6000"));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.screenshot("vampirsarg_3_tag"));
+        steps.add(view(corner));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.screenshot("vampirsarg_4_tag_ecke"));
+        steps.add(Step.once(minecraft -> {
+            if (outside[3] != 0) {
+                view(outside).run(minecraft, 0);
+            }
+        }));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.waitForChunks(600));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.screenshot("vampirsarg_1_kapelle"));
+        // wer schläft darin? (ein Klick auf einen geschlossenen Sarg)
+        steps.add(Step.command("gamemode creative"));
+        steps.add(view(aisle));
+        steps.add(Step.waitTicks(10));
+        steps.add(Step.hud(true));
+        steps.add(Step.server(level -> {
+            var player = level.getServer().getPlayerList().getPlayers().getFirst();
+            player.getAbilities().flying = true;
+            player.onUpdateAbilities();
+            for (BlockPos pos : BlockPos.betweenClosed(chapel[0].minX(), chapel[0].minY(), chapel[0].minZ(), chapel[0].maxX(), chapel[0].maxY(), chapel[0].maxZ())) {
+                BlockState state = level.getBlockState(pos);
+                if (state.getBlock() instanceof io.github.sirschrolli.kingdomsatwar.vampire.CoffinBlock
+                        && state.getValue(io.github.sirschrolli.kingdomsatwar.vampire.CoffinBlock.OCCUPIED)) {
+                    BlockPos at = pos.immutable();
+                    state.useWithoutItem(level, player, new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(at),
+                            net.minecraft.core.Direction.UP, at, false));
+                    break;
+                }
+            }
+        }));
+        steps.add(Step.waitTicks(10));
+        steps.add(Step.screenshot("vampirsarg_5_wer"));
+        steps.add(Step.hud(false));
+        steps.add(Step.command("gamemode spectator"));
+        // die Abenddämmerung: sie stehen auf
+        steps.add(Step.command("time set 13100"));
+        steps.add(Step.waitTicks(40));
+        steps.add(view(aisle));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.screenshot("vampirsarg_6_abend"));
+        steps.add(view(corner));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.screenshot("vampirsarg_7_abend_ecke"));
+    }
+
+    /**
      * Baut auf ebenem Land je ein Dorf der Umbrer in jedem Grundriss (Stern, Gasse, Dreiweg, Ring), jedes mit einem
      * anderen Mittelstück, und fotografiert es von oben und den Platz von schräg oben.
      */
