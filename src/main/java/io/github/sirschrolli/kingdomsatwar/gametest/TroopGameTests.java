@@ -311,7 +311,10 @@ final class TroopGameTests {
                 .thenExecute(() -> {
                     Warhorse horse = (Warhorse) lancer[0].getVehicle();
                     helper.assertTrue(horse.isTamed() && horse.isSaddled(), "Schlachtross nicht gezähmt oder ohne Sattel");
-                    helper.assertTrue(horse.getItemBySlot(EquipmentSlot.BODY).is(Items.IRON_HORSE_ARMOR), "Schlachtross ohne Rossharnisch");
+                    // seit 2.5.1 im Stahlharnisch mit der blauen Schabracke des Heeres
+                    helper.assertTrue(horse.getItemBySlot(EquipmentSlot.BODY).is(io.github.sirschrolli.kingdomsatwar.registry.Knights.STEEL_BARDING.get())
+                            && io.github.sirschrolli.kingdomsatwar.knight.Bardings.caparison(horse.getItemBySlot(EquipmentSlot.BODY))
+                                    == io.github.sirschrolli.kingdomsatwar.knight.Bardings.ARMY_BLUE, "Schlachtross ohne Stahlharnisch mit Schabracke");
                     helper.assertTrue(horse.getOwnerReference() != null && horse.getOwnerReference().getUUID().equals(player.getUUID()),
                             "das Schlachtross gehört nicht dem Spieler");
                     helper.assertTrue(lancer[0].isAlliedTo(horse) && horse.isAlliedTo(lancer[0]), "Reiter und Ross sind keine Verbündeten");

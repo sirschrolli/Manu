@@ -402,6 +402,8 @@ public final class ModTags {
         public static final TagKey<Item> STORAGE_BLOCKS_DUSK_QUARTZ = common("storage_blocks/dusk_quartz");
         public static final TagKey<Item> STORAGE_BLOCKS_SKY_IRON = common("storage_blocks/sky_iron");
         public static final TagKey<Item> DRAGON_SCALES = mod("dragon_scales");
+        /** Die Rossharnische der Mod (2.5.1): Gefärbt tragen sie eine Schabracke. */
+        public static final TagKey<Item> BARDINGS = mod("bardings");
         public static final TagKey<Item> ORES_CARBON = common("ores/carbon");
         public static final TagKey<Item> ORES_GEMSTONE = common("ores/gemstone");
         public static final TagKey<Item> ORES_KONTERIT = common("ores/konterit");

@@ -52,6 +52,9 @@ public final class ClientSetup {
     static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(ModModelLayers.DRAGON, DragonGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.DRAGON_ARMOR, DragonArmorGeometry::createLayer);
+        // die Schabracke über einem gefärbten Rossharnisch (2.5.1)
+        event.registerLayerDefinition(io.github.sirschrolli.kingdomsatwar.client.renderer.knight.CaparisonModel.LAYER,
+                io.github.sirschrolli.kingdomsatwar.client.renderer.knight.CaparisonModel::createLayer);
         io.github.sirschrolli.kingdomsatwar.client.renderer.farm.FarmRenderers.registerLayers(event);
         io.github.sirschrolli.kingdomsatwar.client.renderer.wild.WildRenderers.registerLayers(event);
         io.github.sirschrolli.kingdomsatwar.client.renderer.monster.MonsterRenderers.registerLayers(event);

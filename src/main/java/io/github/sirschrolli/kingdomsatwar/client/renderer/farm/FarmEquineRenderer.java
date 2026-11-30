@@ -21,7 +21,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Renderer für Pferd, Esel und Maultier: eigene Modelle und Fellbilder, aber Sattel, Rossharnisch und Packtaschen-Sattel
- * von Vanilla (das Skelett ist dasselbe, also sitzt alles wie gewohnt). Fohlen sind halb so groß mit größerem Kopf.
+ * von Vanilla (das Skelett ist dasselbe, also sitzt alles wie gewohnt). Fohlen sind halb so groß mit größerem Kopf. Über einem
+ * gefärbten Rossharnisch der Mod liegt eine Schabracke (seit 2.5.1).
  */
 public class FarmEquineRenderer<T extends AbstractHorse>
         extends AbstractHorseRenderer<T, FarmEquineRenderState, AbstractEquineModel<FarmEquineRenderState>> {
@@ -43,6 +44,8 @@ public class FarmEquineRenderer<T extends AbstractHorse>
         if (armor) {
             this.addLayer(new SimpleEquipmentLayer<>(this, context.getEquipmentRenderer(), EquipmentClientInfo.LayerType.HORSE_BODY,
                     state -> state.bodyArmorItem, new HorseModel(context.bakeLayer(ModelLayers.HORSE_ARMOR)), null, 2));
+            // über einem gefärbten Rossharnisch der Mod: die Schabracke (2.5.1)
+            this.addLayer(new io.github.sirschrolli.kingdomsatwar.client.renderer.knight.CaparisonLayer<>(this, context.getModelSet()));
         }
         this.addLayer(new SimpleEquipmentLayer<>(this, context.getEquipmentRenderer(), saddleLayer, state -> state.saddle,
                 new EquineSaddleModel(context.bakeLayer(saddleModel)), null, 2));

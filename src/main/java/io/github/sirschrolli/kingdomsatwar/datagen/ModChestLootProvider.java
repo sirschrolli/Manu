@@ -107,7 +107,9 @@ public class ModChestLootProvider implements LootTableSubProvider {
                         item(Items.IRON_SWORD, 3, 1, 1), item(Items.IRON_PICKAXE, 3, 1, 1), item(Items.IRON_SHOVEL, 3, 1, 1),
                         item(Items.IRON_HELMET, 2, 1, 1), item(Items.IRON_CHESTPLATE, 2, 1, 1), item(Items.CHAINMAIL_BOOTS, 2, 1, 1),
                         item(Items.SHIELD, 2, 1, 1), item(Items.OBSIDIAN, 3, 1, 4), item(Items.BREAD, 4, 1, 3),
-                        item(Items.DIAMOND, 1, 1, 2), item(Items.SADDLE, 1, 1, 1), item(Items.IRON_HORSE_ARMOR, 1, 1, 1))));
+                        item(Items.DIAMOND, 1, 1, 2), item(Items.SADDLE, 1, 1, 1), item(Items.IRON_HORSE_ARMOR, 1, 1, 1),
+                        // selten: ein Kettenharnisch (2.5.1)
+                        item(io.github.sirschrolli.kingdomsatwar.registry.Knights.CHAIN_BARDING.get(), 1, 1, 1))));
         this.output.accept(ModLootTables.VILLAGE_BAKERY, coins(LootTable.lootTable(), 1, 6, 0, 1, 0.0f)
                 .withPool(pool(3, 6,
                         item(Items.BREAD, 10, 1, 4), item(ModItems.BREAD_ROLL.get(), 10, 2, 6), item(Items.WHEAT, 8, 2, 8),

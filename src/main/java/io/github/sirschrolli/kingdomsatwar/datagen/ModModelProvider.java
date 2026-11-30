@@ -396,6 +396,10 @@ public class ModModelProvider extends ModelProvider {
             flat(items, weapon.get());
         }
         javelin(items, io.github.sirschrolli.kingdomsatwar.registry.Knights.JAVELIN.get());
+        // die Rossharnische (2.5.1): gefärbt mit der Schabracke in der Farbe darüber
+        for (var barding : io.github.sirschrolli.kingdomsatwar.registry.Knights.bardings()) {
+            barding(items, barding.get());
+        }
         // die Leckereien der Dorffeste (2.4.3)
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Sky.MAY_PUNCH.get());
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Sky.STICK_BREAD.get());
@@ -945,6 +949,23 @@ public class ModModelProvider extends ModelProvider {
                         net.minecraft.world.item.ItemDisplayContext.GROUND, net.minecraft.world.item.ItemDisplayContext.FIXED,
                         net.minecraft.world.item.ItemDisplayContext.ON_SHELF, net.minecraft.world.item.ItemDisplayContext.HEAD), relief)),
                 new net.minecraft.client.renderer.item.ClientItem.Properties(true, false, 1.95f));
+    }
+
+    /**
+     * Ein Rossharnisch (2.5.1): das Bild des Harnischs; ist er gefärbt, liegt darüber eine zweite Ebene – die Schabracke – in der
+     * Farbe des Färbens.
+     */
+    static void barding(ItemModelGenerators items, Item item) {
+        Identifier id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
+        net.minecraft.client.renderer.item.ItemModel.Unbaked plain = net.minecraft.client.data.models.model.ItemModelUtils.plainModel(
+                items.createFlatItemModel(item, ModelTemplates.FLAT_ITEM));
+        Identifier dyedModel = ModelTemplates.TWO_LAYERED_ITEM.create(ModelLocationUtils.getModelLocation(item, "_caparison"),
+                TextureMapping.layered(new Material(KingdomsAtWar.id("item/" + id.getPath())), new Material(KingdomsAtWar.id("item/barding_caparison"))),
+                items.modelOutput);
+        net.minecraft.client.renderer.item.ItemModel.Unbaked dyed = net.minecraft.client.data.models.model.ItemModelUtils.tintedModel(dyedModel,
+                net.minecraft.client.data.models.model.ItemModelUtils.constantTint(-1), new net.minecraft.client.color.item.Dye(0xFFFFFF));
+        items.itemModelOutput.accept(item, net.minecraft.client.data.models.model.ItemModelUtils.conditional(
+                net.minecraft.client.data.models.model.ItemModelUtils.hasComponent(net.minecraft.core.component.DataComponents.DYED_COLOR), dyed, plain));
     }
 
     /** Im Inventar das flache Bild, überall sonst (Hand, Boden, Rahmen, Regal) das 3D-Modell {@code item/<model>}. */

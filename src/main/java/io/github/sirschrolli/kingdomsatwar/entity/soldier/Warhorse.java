@@ -44,7 +44,7 @@ public class Warhorse extends FarmHorse {
 
     /**
      * Ein neues Schlachtross für den Reiter {@code rider} an seiner Stelle: gezähmt (dem Herrn des Reiters), gesattelt und
-     * im Rossharnisch; ein Rappe (Friese) oder ein Schimmel, je nach Gesicht des Reiters.
+     * im Stahlharnisch mit blauer Schabracke; ein Rappe (Friese) oder ein Schimmel, je nach Gesicht des Reiters.
      */
     public static @Nullable Warhorse saddleUp(ServerLevel level, SoldierEntity rider) {
         Warhorse horse = ModEntities.WARHORSE.get().create(level, EntitySpawnReason.MOB_SUMMONED);
@@ -61,7 +61,9 @@ public class Warhorse extends FarmHorse {
             horse.setOwner(player);
         }
         horse.setItemSlot(EquipmentSlot.SADDLE, new ItemStack(Items.SADDLE));
-        horse.setItemSlot(EquipmentSlot.BODY, new ItemStack(Items.IRON_HORSE_ARMOR));
+        // im Stahlharnisch, darüber die Schabracke in der Farbe des Heeres (seit 2.5.1)
+        horse.setItemSlot(EquipmentSlot.BODY, io.github.sirschrolli.kingdomsatwar.knight.Bardings.caparisoned(
+                io.github.sirschrolli.kingdomsatwar.registry.Knights.STEEL_BARDING.get(), io.github.sirschrolli.kingdomsatwar.knight.Bardings.ARMY_BLUE));
         horse.setDropChance(EquipmentSlot.SADDLE, 0.0f);
         horse.setDropChance(EquipmentSlot.BODY, 0.0f);
         horse.setHealth(horse.getMaxHealth());

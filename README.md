@@ -8,6 +8,8 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **2.5.1 – Rossharnische.** Drei neue Harnische fürs Pferd: der **Kettenharnisch** (Kettengeflecht, lederne Stirnplatte), der **Stahlharnisch** (Platten mit Messingnieten von der Stirn bis zur Kruppe) und der **Mithrilharnisch** (hell und leicht, mit goldenen Ranken). Färbt man einen, trägt das Pferd darüber eine **Schabracke** in dieser Farbe – Tuch mit goldenem Saum und Lilien, das bis über die Knie fällt, unter dem Sattel liegt, im Gang mitschwingt und mitgeht, wenn das Pferd steigt; im Kessel wäscht man sie wieder ab. Die Lanzenreiter des eigenen Heeres reiten jetzt im Stahlharnisch mit blauer Schabracke.
+>
 > **2.5.0 – Wurfwaffen.** Neu im Kampf: Waffen zum Werfen. Das **Wurfmesser** fliegt schnell und gerade (gleich das nächste hinterher), das **Wurfbeil** überschlägt sich, trifft hart, stößt zurück und bleibt mit der Schneide im Holz stecken, den **Wurfspeer** holt man aus wie einen Dreizack – je länger, desto weiter und härter; in der Hand ist er lang wie ein Speer. Die **Bola** wickelt sich um die Beine: Wer getroffen ist, kommt ein paar Sekunden kaum vom Fleck (Reittiere auch). Was geworfen ist, steckt oder liegt und lässt sich wieder aufheben – manchmal zerbricht es. **Banditen** mit Nahkampfwaffe werfen jetzt auch Messer. Zwei neue Fortschritte: **Messerwerfer** und **Ins Schwarze**.
 >
 > **2.4.3 – Dorffeste.** In der Mitte jeder Jahreszeit feiern die Dörfer: **Maifest**, **Sonnwendfest**, **Erntedankfest** und **Lichterfest**. Über dem Dorfplatz hängen **Wimpelketten** in den Farben des Fests zwischen geschmückten Masten (Blütenkränze, Laternen, Kürbislaternen; zum Lichterfest leuchten bunte Lichterketten), die Bewohner lassen die Arbeit ruhen und feiern bis kurz vor Mitternacht auf dem Platz, und nach Einbruch der Nacht steigt **Feuerwerk** auf. Bäcker und Wirt verkaufen die **Leckerei des Fests**: Maibowle, Stockbrot, Liebesapfel oder gebrannte Mandeln. Wer alle vier Feste erlebt, hat **ein Jahr voller Feste** hinter sich.
@@ -520,6 +522,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Rossharnische** (seit 2.5.1): Kettenharnisch (Rüstung 6), Stahlharnisch (9, Härte 1) und Mithrilharnisch (13, Härte 2,5) fürs Pferd; gefärbt mit Schabracke (Tuch mit goldenem Saum und Lilien, bis über die Knie, unter dem Sattel, schwingt im Gang), im Kessel abzuwaschen; das Schlachtross der Lanzenreiter im Stahlharnisch mit blauer Schabracke | ✅ fertig |
 | **Wurfwaffen** (seit 2.5.0): Wurfmesser (4 Schaden, schnell), Wurfbeil (7, überschlägt sich, stößt zurück, steckt mit der Schneide), Wurfspeer (bis 9, ausholen wie ein Dreizack, in der Hand lang wie ein Speer) und Bola (fesselt 4 Sekunden, auch Reittiere; hängt um die Beine, prallt von Wänden ab); bleiben stecken, lassen sich wieder aufheben, zerbrechen manchmal; Banditen werfen Messer; zwei Fortschritte | ✅ fertig |
 | **Dorffeste** (seit 2.4.3): am vierten Tag jeder Jahreszeit Maifest, Sonnwendfest, Erntedankfest oder Lichterfest (7 bis 23:30 Uhr) mit Ankündigung und Begrüßung; Wimpelketten zwischen geschmückten Masten über dem Dorfplatz (nie durch Häuser), Lichterketten zum Lichterfest, Feuerwerk in der Nacht; die Bewohner feiern statt zu arbeiten (Vampire nicht); Bäcker und Wirt verkaufen Maibowle, Stockbrot, Liebesapfel oder gebrannte Mandeln; zwei Fortschritte; `/kaw fest` | ✅ fertig |
 | **Sternschnuppen und Meteoriten** (seit 2.4.2): Sternschnuppennächte (Sommer 30 %, Frühling und Herbst 12 %, Winter 6 %, nie unter dem Blutmond) mit Leuchtspuren am Himmel; Meteoriten mit Feuerschweif, Donner und Krater auf freiem, natürlichem Land (nie in Bauten, Wäldern oder Wasser), höchstens zwei je Spieler und Nacht, Nachricht mit Richtung; Meteorit (nur mit Eisen), Meteoreisen, Meteoreisenblock, Meteorklinge in 3D mit Druckwelle beim Sprungschlag; drei Fortschritte; `/kaw meteor` | ✅ fertig |
@@ -555,6 +558,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Rossharnische (2.5.1): Kettenharnisch, Stahlharnisch und Mithrilharnisch am Pferd, dieselben gefärbt mit grüner, roter und blauer Schabracke, ein Pferd von vorn, eines, das sich aufbäumt, das Schlachtross eines Ritters, die Koppel und die Harnische im Fenster](docs/bilder/rossharnische_2_5_1.jpg)
 
 ![Wurfwaffen (2.5.0): das Wurfmesser im Flug, das Wurfbeil in der Scheibe, der Wurfspeer im Flug, die Bola im Flug und um die Beine eines Untoten, ein Bandit wirft ein Messer, der Wurfspeer ausgeholt (von vorn und aus eigener Sicht) und in der Hand, das Wurfmesser aus eigener Sicht, die Bola in der Hand und der Wurfspeer im Fenster](docs/bilder/wurfwaffen_2_5_0.jpg)
 
@@ -602,7 +607,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 1. Auf GitHub oben auf **Actions** klicken.
 2. Den neuesten erfolgreichen Lauf von **Build** öffnen (grüner Haken).
-3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.5.0.jar** herunterladen
+3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.5.1.jar** herunterladen
    (dafür musst du bei GitHub angemeldet sein).
 
 Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
@@ -610,7 +615,7 @@ Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
 **Installieren**
 
 1. NeoForge für 26.3 installieren und das NeoForge-Profil einmal im Launcher starten.
-2. Die Datei `kingdomsatwar-2.5.0.jar` in den Ordner `mods` kopieren
+2. Die Datei `kingdomsatwar-2.5.1.jar` in den Ordner `mods` kopieren
    (Windows: `%appdata%\.minecraft\mods`).
 3. Minecraft mit dem NeoForge-Profil starten und eine **neue** Welt anlegen: Die neuen Biome gibt es nur in neu
    angelegten Welten; Dörfer, die neuen Bauwerke, Erze, Kreaturen, Blumen, der Siegelkreis, die Drachennester und
@@ -631,13 +636,13 @@ Im Kreativmodus gibt es sechzehn eigene Tabs.
 Kingdoms at War läuft nur mit freigegebenen Mods (siehe „Regeln“) – dazu gehört **Essential**
 ([essential.gg](https://essential.gg/)). Damit öffnest du deine Welt für Freunde, ohne selbst einen Server aufzusetzen:
 
-1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.5.0.jar` in den Ordner `mods` legen.
+1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.5.1.jar` in den Ordner `mods` legen.
 2. Deine Welt starten, mit **Esc** das Pausenmenü öffnen, im Menü von Essential auf **Host** und dann **Start Hosting**
    klicken und Freunde einladen (bis zu acht spielen gleichzeitig).
 3. Jeder Mitspieler braucht genau dasselbe: NeoForge 26.3, **dieselbe Version** von Kingdoms at War und Essential.
 
 Dein Spiel ist dabei der Server – solange du spielst, können die anderen in deine Welt. Statt Essential geht auch
-**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.5.0.jar` im Ordner `mods`. Jeder hat seinen
+**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.5.1.jar` im Ordner `mods`. Jeder hat seinen
 eigenen Helden, sein eigenes Heer, seine eigenen Siedlungen, sein Fangbuch und sein Intro; die Geschichte der Welt (die
 Chronik), die Bosse und die fremden Reiche erlebt ihr gemeinsam. Tipp: Mit `/gamerule pvp false` können Spieler einander
 nicht verletzen – und ihre Heere verschonen einander dann auch.
@@ -654,6 +659,20 @@ Rat behält der Herr; mit ✘ setzt er einen Mitregenten ab, und jeder Mitregent
 ---
 
 ## Inhalte
+
+### Neu in 2.5.1: Rossharnische
+
+**Drei Harnische fürs Pferd** – in den Rüstungsplatz des Pferdes, wie der Rossharnisch von Minecraft:
+
+| Harnisch | Rüstung | Aussehen | Rezept |
+|---|---|---|---|
+| **Kettenharnisch** | 6 | Kettengeflecht über Hals und Rumpf, eine lederne Stirnplatte mit Stahlnieten | 7 Eisenketten und ein Leder (`C C` / `CCC` / `CLC`) |
+| **Stahlharnisch** | 9, Härte 1, Standfestigkeit +5 % | Stirn- und Wangenplatten, Halsschienen, Flanken-, Brust- und Kruppenplatten mit Messingnieten | 7 Stahlbarren und ein Leder (`S S` / `SSS` / `SLS`) |
+| **Mithrilharnisch** | 13, Härte 2,5, Standfestigkeit +10 % | hell und leicht, mit goldenen Ranken und Lilien | ein Stahlharnisch zwischen 6 Mithrilbarren (`M M` / `MBM` / `M M`) |
+
+**Die Schabracke.** Färbt man einen Rossharnisch in der Werkbank (wie Lederrüstung, auch mehrere Farbstoffe gemischt), trägt das Pferd darüber eine Schabracke in dieser Farbe: Tuch in Falten mit goldenem Saum über dem gezackten Rand und goldenen Lilien – an den Seiten bis über die Knie, vorn vor der Brust, hinten über der Kruppe (der Schweif kommt durch den Schlitz). Sie liegt unter dem Sattel, schwingt im Gang mit den Beinen und geht mit, wenn das Pferd steigt; Kopf und Hals zeigen weiter den Harnisch. Im Wasserkessel wäscht man sie wieder ab. Im Fenster zeigt das Bild des Harnischs die Schabracke in ihrer Farbe.
+
+**Das Schlachtross.** Die Lanzenreiter des eigenen Heeres reiten jetzt im Stahlharnisch mit der blauen Schabracke des Heeres. Einen Kettenharnisch findet man selten auch in der Truhe einer Dorfschmiede.
 
 ### Neu in 2.5.0: Wurfwaffen
 
@@ -2677,7 +2696,7 @@ Art mit den Pfeilen neben ihrem Namen:
 | Schwertkämpfer → Belagerungsknecht | 4 Silber + 3 Eisenbarren + 1 Werkbank | lädt Belagerungswaffen schneller nach, bessert sie aus |
 | Bogenschütze → Armbrustschütze | 5 Silber + 1 Armbrust | schießt weiter und härter |
 | Ritter → Hauptmann | 2 Gold + 1 Edelstein | wird Hauptmann – Name und Rang bleiben |
-| Ritter → Lanzenreiter | 2 Gold + 1 Sattel + 2 Stahlbarren | bekommt sein Schlachtross (gesattelt, im Rossharnisch) |
+| Ritter → Lanzenreiter | 2 Gold + 1 Sattel + 2 Stahlbarren | bekommt sein Schlachtross (gesattelt, im Stahlharnisch mit blauer Schabracke) |
 | Ritter → Waffenknecht | 1 Gold 3 Silber + 4 Stahlbarren | Plattenpanzer und Streitkolben |
 
 Name, Rang, Kampferfahrung und Herr bleiben bei jeder Ausbildung; eine Frau bleibt eine Frau, ein Mann ein Mann.
@@ -6016,7 +6035,7 @@ Das Projekt ist ein normales NeoForge-Projekt mit [ModDevGradle](https://github.
 
 | Befehl | Wirkung |
 |---|---|
-| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.5.0.jar` |
+| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.5.1.jar` |
 | `./gradlew runClient` | Minecraft mit der Mod zum Testen starten |
 | `./gradlew runData` | Modelle, Rezepte, Loot-Tables, Tags, Weltgenerierung und Übersetzungen neu erzeugen |
 | `./gradlew runGameTestServer` | Automatische Tests in einem Minecraft-Server ausführen |

@@ -74,6 +74,14 @@ public class ModEquipmentAssetProvider extends EquipmentAssetProvider {
                 .addLayers(EquipmentClientInfo.LayerType.WINGS,
                         new EquipmentClientInfo.Layer(ModEquipment.GLIDER_ASSET.identifier(), Optional.empty(), false))
                 .build());
+        // die Rossharnische (2.5.1): nur am Pferd (die Schabracke zeichnet CaparisonLayer)
+        for (ResourceKey<EquipmentAsset> barding : java.util.List.of(io.github.sirschrolli.kingdomsatwar.registry.Knights.CHAIN_BARDING_ASSET,
+                io.github.sirschrolli.kingdomsatwar.registry.Knights.STEEL_BARDING_ASSET,
+                io.github.sirschrolli.kingdomsatwar.registry.Knights.MITHRIL_BARDING_ASSET)) {
+            output.accept(barding, EquipmentClientInfo.builder()
+                    .addLayers(EquipmentClientInfo.LayerType.HORSE_BODY, new EquipmentClientInfo.Layer(barding.identifier()))
+                    .build());
+        }
     }
 
     private static void humanoid(BiConsumer<ResourceKey<EquipmentAsset>, EquipmentClientInfo> output, ResourceKey<EquipmentAsset> asset) {

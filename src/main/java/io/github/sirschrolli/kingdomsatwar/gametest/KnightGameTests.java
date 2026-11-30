@@ -37,7 +37,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 /**
  * Tests von Ritter und Reiter (seit 2.5): die Wurfwaffen (2.5.0) – ein Wurfmesser trifft und bleibt in der Wand stecken, wo man es
  * wieder aufhebt; der Wurfspeer fliegt erst, wenn er ausgeholt ist; die Bola fesselt; Banditen werfen Messer, die man nicht
- * aufheben kann.
+ * aufheben kann – und die Rossharnische (2.5.1): Ein Pferd trägt sie und ist gepanzert, Färben gibt eine Schabracke, der Kessel
+ * wäscht sie ab, das Schlachtross trägt Stahl mit blauer Schabracke.
  */
 final class KnightGameTests {
     private static final Identifier ARENA = KingdomsAtWar.id("test_arena");
@@ -54,13 +55,21 @@ final class KnightGameTests {
             ModGameTests.TEST_FUNCTIONS.register("throwing_bola_wall", () -> KnightGameTests::bolaWall);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BANDIT =
             ModGameTests.TEST_FUNCTIONS.register("throwing_bandit", () -> KnightGameTests::bandit);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BARDING =
+            ModGameTests.TEST_FUNCTIONS.register("barding_horse", () -> KnightGameTests::barding);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BARDING_DYE =
+            ModGameTests.TEST_FUNCTIONS.register("barding_dye", () -> KnightGameTests::bardingDye);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BARDING_WASH =
+            ModGameTests.TEST_FUNCTIONS.register("barding_wash", () -> KnightGameTests::bardingWash);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BARDING_WARHORSE =
+            ModGameTests.TEST_FUNCTIONS.register("barding_warhorse", () -> KnightGameTests::bardingWarhorse);
 
     private KnightGameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(KNIFE, PICKUP, JAVELIN, BOLA, BOLA_WALL, BANDIT)) {
+        for (var test : List.of(KNIFE, PICKUP, JAVELIN, BOLA, BOLA_WALL, BANDIT, BARDING, BARDING_DYE, BARDING_WASH, BARDING_WARHORSE)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 200, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -235,5 +244,82 @@ final class KnightGameTests {
             helper.assertTrue(zombie.getHealth() < health, "Das Messer des Banditen trifft nicht");
             cleanup(helper);
         });
+    }
+
+    /** Ein Pferd trägt jeden Rossharnisch der Mod im Rüstungsplatz – und ist damit so gepanzert, wie der Harnisch verspricht. */
+    private static void barding(GameTestHelper helper) {
+        var horse = helper.spawnWithNoFreeWill(ModEntities.FARM_HORSE.get(), new BlockPos(4, 1, 4));
+        horse.setTamed(true);
+        int[] armor = {6, 9, 13};
+        List<net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item>> bardings = Knights.bardings();
+        for (var barding : bardings) {
+            helper.assertTrue(horse.isEquippableInSlot(new ItemStack(barding.get()), net.minecraft.world.entity.EquipmentSlot.BODY),
+                    "Das Pferd trägt keinen " + barding.getId().getPath());
+        }
+        double base = horse.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
+        int[] step = {0};
+        horse.setItemSlot(net.minecraft.world.entity.EquipmentSlot.BODY, new ItemStack(bardings.getFirst().get()));
+        helper.succeedWhen(() -> {
+            double now = horse.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
+            helper.assertTrue(Math.abs(now - base - armor[step[0]]) < 0.01,
+                    bardings.get(step[0]).getId().getPath() + ": Rüstung " + (now - base) + " statt " + armor[step[0]]);
+            if (step[0] < bardings.size() - 1) {
+                step[0]++;
+                horse.setItemSlot(net.minecraft.world.entity.EquipmentSlot.BODY, new ItemStack(bardings.get(step[0]).get()));
+                helper.fail("weiter mit dem nächsten Harnisch");
+            }
+            cleanup(helper);
+        });
+    }
+
+    /** Färben (in der Werkbank, wie Lederrüstung) gibt dem Rossharnisch eine Schabracke in der Farbe. */
+    private static void bardingDye(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        for (var barding : Knights.bardings()) {
+            net.minecraft.world.item.crafting.CraftingInput input = net.minecraft.world.item.crafting.CraftingInput.of(2, 1,
+                    List.of(new ItemStack(barding.get()), new ItemStack(net.minecraft.world.item.Items.DYE.red())));
+            var recipe = level.recipeAccess().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, level);
+            helper.assertTrue(recipe.isPresent(), barding.getId().getPath() + " lässt sich nicht färben");
+            ItemStack dyed = recipe.get().value().assemble(input);
+            helper.assertTrue(dyed.is(barding.get()), "Beim Färben wird aus " + barding.getId().getPath() + " etwas anderes");
+            int color = io.github.sirschrolli.kingdomsatwar.knight.Bardings.caparison(dyed);
+            helper.assertTrue(color >= 0 && (color >> 16 & 0xFF) > (color & 0xFF), barding.getId().getPath() + ": keine rote Schabracke (" + color + ")");
+        }
+        helper.assertTrue(io.github.sirschrolli.kingdomsatwar.knight.Bardings.caparison(new ItemStack(Knights.STEEL_BARDING.get())) < 0,
+                "Ein ungefärbter Harnisch hat eine Schabracke");
+        helper.succeed();
+    }
+
+    /** Im Wasserkessel wäscht man die Schabracke wieder ab (der Kessel verliert Wasser). */
+    private static void bardingWash(GameTestHelper helper) {
+        BlockPos cauldron = new BlockPos(4, 1, 4);
+        helper.setBlock(cauldron, Blocks.WATER_CAULDRON.defaultBlockState().setValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL, 3));
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        ItemStack dyed = io.github.sirschrolli.kingdomsatwar.knight.Bardings.caparisoned(Knights.MITHRIL_BARDING.get(), 0x3355CC);
+        player.setItemInHand(InteractionHand.MAIN_HAND, dyed);
+        BlockPos at = helper.absolutePos(cauldron);
+        var state = helper.getLevel().getBlockState(at);
+        net.minecraft.core.cauldron.CauldronInteractions.WATER.get(dyed).interact(state, helper.getLevel(), at, player, InteractionHand.MAIN_HAND, dyed);
+        helper.assertTrue(io.github.sirschrolli.kingdomsatwar.knight.Bardings.caparison(player.getMainHandItem()) < 0, "Die Schabracke ist nicht abgewaschen");
+        helper.assertTrue(helper.getLevel().getBlockState(at).getValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL) == 2,
+                "Der Kessel hat kein Wasser verloren");
+        remove(helper, player);
+        helper.setBlock(cauldron, Blocks.AIR);
+        helper.succeed();
+    }
+
+    /** Das Schlachtross eines Lanzenreiters trägt Stahl und darüber die blaue Schabracke des Heeres. */
+    private static void bardingWarhorse(GameTestHelper helper) {
+        var knight = helper.spawnWithNoFreeWill(ModEntities.SOLDIERS.get(io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType.KNIGHT).get(),
+                new BlockPos(4, 1, 4));
+        var horse = io.github.sirschrolli.kingdomsatwar.entity.soldier.Warhorse.saddleUp(helper.getLevel(), knight);
+        helper.assertTrue(horse != null, "Kein Schlachtross");
+        ItemStack body = horse.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.BODY);
+        helper.assertTrue(body.is(Knights.STEEL_BARDING.get()), "Das Schlachtross trägt keinen Stahlharnisch");
+        helper.assertTrue(io.github.sirschrolli.kingdomsatwar.knight.Bardings.caparison(body) == io.github.sirschrolli.kingdomsatwar.knight.Bardings.ARMY_BLUE,
+                "Die Schabracke ist nicht blau");
+        cleanup(helper);
+        helper.succeed();
     }
 }

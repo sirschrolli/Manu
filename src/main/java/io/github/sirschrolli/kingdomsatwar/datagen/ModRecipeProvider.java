@@ -786,6 +786,43 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('W', Items.STRING)
                 .unlockedBy(getHasName(Items.STRING), has(Items.STRING))
                 .save(output, key("bola"));
+        // die Rossharnische (2.5.1): aus Ketten oder Stahl mit einem Lederpolster; der Mithrilharnisch auf einem Stahlharnisch.
+        // Gefärbt tragen sie eine Schabracke (im Kessel wieder abzuwaschen)
+        Item chainBarding = io.github.sirschrolli.kingdomsatwar.registry.Knights.CHAIN_BARDING.get();
+        Item steelBarding = io.github.sirschrolli.kingdomsatwar.registry.Knights.STEEL_BARDING.get();
+        Item mithrilBarding = io.github.sirschrolli.kingdomsatwar.registry.Knights.MITHRIL_BARDING.get();
+        Item mithril = io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_INGOT.get();
+        shaped(RecipeCategory.COMBAT, chainBarding)
+                .pattern("C C")
+                .pattern("CCC")
+                .pattern("CLC")
+                .define('C', Items.IRON_CHAIN)
+                .define('L', Items.LEATHER)
+                .unlockedBy(getHasName(Items.IRON_CHAIN), has(Items.IRON_CHAIN))
+                .save(output, key("chain_barding"));
+        shaped(RecipeCategory.COMBAT, steelBarding)
+                .pattern("S S")
+                .pattern("SSS")
+                .pattern("SLS")
+                .define('S', steelIngot)
+                .define('L', Items.LEATHER)
+                .unlockedBy(getHasName(steelIngot), has(steelIngot))
+                .save(output, key("steel_barding"));
+        shaped(RecipeCategory.COMBAT, mithrilBarding)
+                .pattern("M M")
+                .pattern("MBM")
+                .pattern("M M")
+                .define('M', mithril)
+                .define('B', steelBarding)
+                .unlockedBy(getHasName(mithril), has(mithril))
+                .save(output, key("mithril_barding"));
+        for (Item barding : new Item[] {chainBarding, steelBarding, mithrilBarding}) {
+            net.minecraft.data.recipes.CustomCraftingRecipeBuilder.customCrafting(RecipeCategory.MISC,
+                            (common, book) -> new net.minecraft.world.item.crafting.DyeRecipe(common, book, Ingredient.of(barding), this.tag(ItemTags.DYES),
+                                    new net.minecraft.world.item.ItemStackTemplate(barding)))
+                    .unlockedBy(getHasName(barding), has(barding)).group("dyed_barding")
+                    .save(output, key(getItemName(barding) + "_dyed"));
+        }
         // Chronit und die Rüstung der Zeitwächter (1.1)
         Item chronit = io.github.sirschrolli.kingdomsatwar.registry.AbyssGear.CHRONIT.get();
         storage(chronit, io.github.sirschrolli.kingdomsatwar.registry.AbyssGear.CHRONIT_BLOCK.get());
