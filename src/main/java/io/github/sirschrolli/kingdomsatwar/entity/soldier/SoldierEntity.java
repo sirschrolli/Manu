@@ -784,11 +784,13 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
             return true; // das eigene Ross und die Rosse der Kameraden
         }
         if (owner != null && this.level() instanceof ServerLevel level) {
-            // Mehrspieler: Wer mit dem Herrn eine Siedlung regiert (Mitregent), dessen Leute sind Verbündete – samt ihm selbst
+            // Mehrspieler: Wer mit dem Herrn eine Siedlung regiert (Mitregent), dessen Leute sind Verbündete – samt ihm selbst; seit
+            // 3.0.3 auch die verbündeten Reiche, der Lehnsherr und die Lehen
             UUID otherLord = other instanceof Player player ? player.getUUID()
                     : other instanceof OwnableEntity ownable && ownable.getOwnerReference() != null ? ownable.getOwnerReference().getUUID() : null;
             if (otherLord != null && !otherLord.equals(owner)
-                    && io.github.sirschrolli.kingdomsatwar.economy.town.Towns.of(level.getServer()).allied(owner, otherLord)) {
+                    && (io.github.sirschrolli.kingdomsatwar.economy.town.Towns.of(level.getServer()).allied(owner, otherLord)
+                    || io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.friends(level.getServer(), owner, otherLord))) {
                 return true;
             }
         }
@@ -810,7 +812,15 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
             return false;
         }
         Player other = target instanceof Player player ? player : playerBehind(target);
-        return other != null && other != owner && !owner.canHarmPlayer(other);
+        if (other == null || other == owner) {
+            return false;
+        }
+        // seit 3.0.3: In einer Fehde kämpfen die Heere gegeneinander – auch wo Spieler gegen Spieler aus ist (die Herren selbst nicht)
+        if (other != target && this.level() instanceof ServerLevel level
+                && io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.enemies(level.getServer(), owner.getUUID(), other.getUUID())) {
+            return false;
+        }
+        return !owner.canHarmPlayer(other);
     }
 
     /** Der Spieler, dem ein Wesen gehört (bei einem Ross: dem sein Reiter gehört) – oder {@code null}. */
@@ -822,8 +832,22 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
         return owner instanceof Player player ? player : null;
     }
 
+    /** Gehört {@code target} (ein Spieler oder ein Soldat) zu einem Reich, mit dem das Reich des Herrn in Fehde liegt (seit 3.0.3)? */
+    private boolean feudFoe(LivingEntity target) {
+        UUID owner = this.getOwnerId();
+        if (owner == null || !(this.level() instanceof ServerLevel level) || !(target instanceof Player || target instanceof SoldierEntity)) {
+            return false;
+        }
+        UUID lord = io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.lordOf(target);
+        return lord != null && !lord.equals(owner) && io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.enemies(level.getServer(), owner, lord);
+    }
+
     /** Monster (außer Creepern und "neutralen" Wesen wie Endermen) und Banditen sind Feinde. */
     private boolean isHostile(LivingEntity target) {
+        // seit 3.0.3: die Soldaten eines Reichs, mit dem das Reich des Herrn in Fehde liegt
+        if (this.feudFoe(target)) {
+            return this.post == null || this.getMode() == MODE_FOLLOW || target.blockPosition().closerThan(this.post, 20.0);
+        }
         if (!(target instanceof Enemy) || target instanceof Creeper || target instanceof NeutralMob || this.isAlliedTo(target)) {
             return false;
         }
@@ -1612,9 +1636,11 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
         this.targetSelector.addGoal(2, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Mob.class, 5, true, false,
                 (target, level) -> this.isHostile(target)));
-        // die Wachen eines Dorfs jagen jeden Vampir davon (seit 2.1)
+        // die Wachen eines Dorfs jagen jeden Vampir davon (seit 2.1) – und seit 3.0.3 jeder Soldat den Herrn eines Reichs, mit dem
+        // seines in Fehde liegt (nur wo Spieler gegen Spieler erlaubt ist: das prüft canAttack)
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
-                (target, level) -> this.isVillageGuard() && io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.shunned(target)));
+                (target, level) -> this.isVillageGuard() && io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.shunned(target)
+                        || this.feudFoe(target)));
     }
 
     /** Folgt dem Besitzer; fällt der Soldat zu weit zurück, springt er zu ihm. */

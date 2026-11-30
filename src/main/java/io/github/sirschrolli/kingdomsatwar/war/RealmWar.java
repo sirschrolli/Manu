@@ -160,6 +160,10 @@ public final class RealmWar {
         if (time % 10L == 7L) {
             beckon(level);
         }
+        // seit 3.0.3: der Tribut der Vasallen unter den Spielern, alte Waffenruhen
+        if (time % 100L == 75L) {
+            PlayerRealms.tick(level);
+        }
         // reihum alle fünf Sekunden ein Reich: Lage merken, Nachschub, Tribut
         if (time % 100L == 50L) {
             List<Realm> active = active(level);
@@ -284,6 +288,8 @@ public final class RealmWar {
             if (land != null) {
                 if (before != null) {
                     TownLand.announce(player, land);
+                    // seit 3.0.3: ein Feind (in einer Fehde) im Land – die Wachen melden ihn
+                    LandWatch.trespass(level, land, player);
                 }
                 continue;
             }

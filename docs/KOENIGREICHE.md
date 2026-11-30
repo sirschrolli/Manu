@@ -168,6 +168,33 @@ kommen sie frei (Austausch oder Freikaufen) und folgen wieder ihrem Herrn.
 Drei neue Fortschritte: **Am Verhandlungstisch** (Frieden oder einen Vertrag schließen), **Auf mein Ehrenwort** (ein Ritter ergibt
 sich) und **Waffenbrüder** (ein Bündnis).
 
+## Reiche der Spieler (3.0.3)
+
+**Was gilt** (`war/LordBonds`, Anhang `lord_bonds` an der Oberwelt): Bündnisse und Fehden zwischen zwei Siedlungen (mit Beginn), die
+Waffenruhe nach einem Frieden (drei Tage) und je Vasall sein Lehen: Lehnsherr, Beginn, letzter abgerechneter Tag, offener Tribut
+(höchstens sieben Tage) und gezahlter, der den Lehnsherrn noch nicht erreicht hat. Wird eine Siedlung aufgelöst, ist alles vergessen.
+
+**Wie zwei stehen** (`war/PlayerRealms`): Das Reich eines Spielers ist die Siedlung, die er (als Herr oder Mitregent) regiert, wenn sie ein
+Banner hat. Ein Lehen gehört zu seinem Herrn: Gezählt wird zwischen den obersten Siedlungen – derselbe Herr heißt „zusammen“, ein
+Bündnis „verbündet“, eine Fehde „Feind“, sonst neutral. Daraus folgen die Heere (verbündet: `considersEntityAsAlly`; Feind: Soldaten
+jagen die Soldaten des anderen und – nur mit PvP – ihn selbst), die Wachen (`LandWatch`: Feinde sind Eindringlinge, die Meldung geht
+auch an den Lehnsherrn; wer als Feind das Land betritt, wird gemeldet) und der Grenztitel („verbündet“, „Feindesland!“, „dein Lehen“,
+„dein Lehnsherr“).
+
+**Was geht** (nur der Herr; Mitregenten sehen es): Bündnis anbieten (Frieden oder Waffenruhe), Fehde ansagen (nur im Frieden, nicht in
+der Waffenruhe), um Frieden bitten (in der Fehde), den Lehnseid anbieten (wer Vasallen hat, nicht), Bündnis lösen, einen Vasallen
+freilassen, sich vom Lehnsherrn lossagen (Lehnsbruch: Fehde). Ein Vasall verhandelt nicht selbst; mit ihm verhandelt man über seinen
+Herrn. Angebote gelten fünf Minuten (nicht gespeichert); bieten beide dasselbe an, gilt es gleich. Der Herold ruft Bündnis, Fehde,
+Frieden, Lehnseid, Freilassen, Lehnsbruch und Lösen für alle aus. Annehmen und Ablehnen gehen auch im Chat
+(`/kaw reich annehmen|ablehnen <Kennung>`, zum Anklicken).
+
+**Tribut:** je Tag nach der Stufe des Vasallen (Lager 3, Weiler 6, Dorf 9, Marktflecken 14, Stadt 18 Bronze), alle fünf Sekunden
+abgerechnet: Die Schuld wächst je neuem Tag, der Vasall zahlt aus seinem Geldbeutel, sobald er da ist (im Kreativmodus nicht), der
+Lehnsherr bekommt es, sobald er da ist.
+
+**Das Fenster:** `TownView.LordView` je anderes Reich (Stand, über den Lehnsherrn bestimmt, Angebote, Waffenruhe in Tagen, Tribut und
+Schuld, ob der Herr da ist, was der Betrachter tun kann); im Stadtfenster der Reiter „Reiche“ (`TownActions.REALM`).
+
 ## Die Schritte
 
 1. **Umbau ohne neue Inhalte:** Das Reich ist kein festes Aufzählungsglied mehr, sondern ein Wert mit Kennung; der Zustand

@@ -759,6 +759,8 @@ public final class TownManager {
         towns.remove(town);
         // ihr abgestecktes Land gibt es nicht mehr (seit 3.0.1; die Steine bleiben stehen)
         io.github.sirschrolli.kingdomsatwar.war.TownLand.forget(server, town.id());
+        // und ihre Bündnisse, Fehden und Lehen (seit 3.0.3)
+        io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.forget(server, town.id());
         if (level != null) {
             for (Town.Resident r : town.residents()) {
                 if (level.getEntity(r.entity()) instanceof CitizenEntity citizen) {

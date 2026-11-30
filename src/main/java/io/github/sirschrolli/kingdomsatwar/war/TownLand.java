@@ -398,12 +398,44 @@ public final class TownLand {
     // Anzeige
     // =====================================================================================
 
-    /** Wer das Land einer Siedlung betritt, liest, wessen Land es ist (über der Leiste). */
+    /**
+     * Wer das Land einer Siedlung betritt, liest, wessen Land es ist (über der Leiste) – seit 3.0.3 auch, wie sein Reich dazu steht:
+     * verbündet, Feindesland, das eigene Lehen oder das Land des Lehnsherrn.
+     */
     public static void announce(ServerPlayer player, Town town) {
-        Component message = town.mayManage(player.getUUID())
-                ? Component.translatable("border.kingdomsatwar.enter_own", town.name()).withStyle(ChatFormatting.GOLD)
-                : Component.translatable("border.kingdomsatwar.enter_town", town.name(), town.ownerName()).withStyle(ChatFormatting.YELLOW);
-        player.sendSystemMessage(message, true);
+        if (town.mayManage(player.getUUID())) {
+            player.sendSystemMessage(Component.translatable("border.kingdomsatwar.enter_own", town.name()).withStyle(ChatFormatting.GOLD), true);
+            return;
+        }
+        MinecraftServer server = player.level().getServer();
+        Town mine = PlayerRealms.realmOf(server, player.getUUID());
+        PlayerRealms.Standing standing = mine == null ? null
+                : PlayerRealms.standing(LordBonds.of(server), mine.id(), town.id(), server.overworld().getGameTime());
+        String key = "enter_town";
+        ChatFormatting color = ChatFormatting.YELLOW;
+        if (standing != null) {
+            switch (standing) {
+                case ALLIANCE, FELLOW -> {
+                    key = "enter_town_allied";
+                    color = ChatFormatting.GREEN;
+                }
+                case WAR -> {
+                    key = "enter_town_enemy";
+                    color = ChatFormatting.RED;
+                }
+                case VASSAL -> {
+                    key = "enter_town_vassal";
+                    color = ChatFormatting.GOLD;
+                }
+                case LIEGE -> {
+                    key = "enter_town_liege";
+                    color = ChatFormatting.GOLD;
+                }
+                default -> {
+                }
+            }
+        }
+        player.sendSystemMessage(Component.translatable("border.kingdomsatwar." + key, town.name(), town.ownerName()).withStyle(color), true);
     }
 
     private static final DustParticleOptions EDGE = new DustParticleOptions(0xF2C94C, 1.8f);

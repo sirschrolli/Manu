@@ -120,6 +120,11 @@ public final class ModAttachments {
                     () -> java.util.Map.of()).serialize(Codec.unboundedMap(net.minecraft.core.UUIDUtil.STRING_CODEC,
                             net.minecraft.core.BlockPos.CODEC.listOf()).fieldOf("lands")).build());
 
+    /** Was zwischen den Reichen der Spieler gilt: Bündnisse, Fehden, Waffenruhen, Lehen (seit 3.0.3, {@code PlayerRealms}). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.war.LordBonds>> LORD_BONDS = ATTACHMENTS.register("lord_bonds",
+            () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.LordBonds::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.war.LordBonds.CODEC.fieldOf("bonds")).build());
+
     public static final Supplier<AttachmentType<java.util.List<String>>> REALMS_SEEN = ATTACHMENTS.register("realms_seen",
             () -> AttachmentType.<java.util.List<String>>builder(() -> java.util.List.of())
                     .serialize(Codec.STRING.listOf().fieldOf("realms")).copyOnDeath().build());

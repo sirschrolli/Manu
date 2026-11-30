@@ -76,7 +76,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
     private static final int VISIBLE_ROWS = 7;
 
     enum Tab {
-        OVERVIEW("overview"), HIRE("hire"), RESIDENTS("residents"), BUILD("build"), COUNCIL("council"), CROWN("crown");
+        OVERVIEW("overview"), HIRE("hire"), RESIDENTS("residents"), BUILD("build"), REALMS("realms"), COUNCIL("council"), CROWN("crown");
 
         final String id;
 
@@ -94,6 +94,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                 case HIRE -> new ItemStack(ModItems.GOLD_COIN.get());
                 case RESIDENTS -> new ItemStack(Items.BED.red());
                 case BUILD -> new ItemStack(ModItems.BLUEPRINT.get());
+                case REALMS -> new ItemStack(io.github.sirschrolli.kingdomsatwar.registry.Envoys.CHARTER.get());
                 case COUNCIL -> new ItemStack(Items.BELL);
                 case CROWN -> new ItemStack(ModItems.GEMSTONE_CROWN.get());
             };
@@ -125,6 +126,9 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
     /** Wen der Herr absetzen will (oder ob ein Mitregent niederlegen will) – zweiter Klick bestätigt. */
     private @Nullable String confirmCouncil;
     private int confirmTicks;
+    /** Seit 3.0.3, Reiter „Reiche“: wie weit geblättert ist, und welche Handlung gerade bestätigt werden soll („Kennung/Handlung“). */
+    private int realmScroll;
+    private @Nullable String confirmRealm;
     /** Dragon Architect: eigene Baupläne statt der Baupläne der Siedlung zeigen (im Reiter Bauen). */
     private boolean showPlans;
     private List<io.github.sirschrolli.kingdomsatwar.architect.PlanInfo> plans =
@@ -244,6 +248,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
             this.confirmDismiss = -1;
             this.confirmDelete = null;
             this.confirmCouncil = null;
+            this.confirmRealm = null;
         }
         // alle zwei Sekunden auffrischen (Bewohner wandern, Baustellen wachsen)
         if (this.ticks % 40 == 0) {
@@ -280,6 +285,10 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (this.tab == Tab.REALMS) {
+            this.realmScroll = Math.max(0, this.realmScroll - (int) Math.signum(scrollY));   // nach oben begrenzt beim Zeichnen
+            return true;
+        }
         if (this.tab == Tab.RESIDENTS) {
             int max = Math.max(0, this.view.residents().size() - VISIBLE_ROWS);
             this.residentScroll = Mth.clamp(this.residentScroll - (int) Math.signum(scrollY), 0, max);
@@ -405,6 +414,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                     this.drawBuild(g, x, y, mouseX, mouseY);
                 }
             }
+            case REALMS -> this.drawRealms(g, x, y, mouseX, mouseY);
             case COUNCIL -> this.drawCouncil(g, x, y, mouseX, mouseY);
             case CROWN -> this.drawCrown(g, x, y, mouseX, mouseY);
         }
@@ -522,6 +532,10 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
         TownView v = this.view;
         List<Tab> tabs = new java.util.ArrayList<>(v.isOwner() ? List.of(Tab.OVERVIEW, Tab.HIRE, Tab.RESIDENTS, Tab.BUILD)
                 : List.of(Tab.OVERVIEW, Tab.RESIDENTS, Tab.BUILD));
+        // seit 3.0.3: die Reiche der anderen Spieler – sobald es welche gibt (oder hier noch jemand mitspielt)
+        if (v.isOwner() && (!v.lords().isEmpty() || this.withOthers())) {
+            tabs.add(Tab.REALMS);
+        }
         if (v.lord() ? !v.council().isEmpty() || !v.candidates().isEmpty() || this.withOthers() : v.isOwner()) {
             tabs.add(Tab.COUNCIL);
         }
@@ -1087,6 +1101,216 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                 : net.minecraft.client.resources.DefaultPlayerSkin.getDefaultSkin();
         g.fill(x - 1, y - 1, x + size + 1, y + size + 1, 0xFF5C4527);
         net.minecraft.client.gui.components.PlayerFaceExtractor.extractRenderState(g, skin, x, y, size);
+    }
+
+    // ---------------------------------------------------------------- Reiche (seit 3.0.3)
+
+    /** Die Handlungen in der Reihenfolge ihrer Knöpfe (höchstens drei je Zeile). */
+    private static final io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.Action[] REALM_ORDER = {
+            io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.Action.ACCEPT, io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.Action.DECLINE,
+            io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.Action.ALLIANCE, io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.Action.PEACE,
+            io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.Action.FEALTY, io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.Action.WAR,
+            io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.Action.DISSOLVE, io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.Action.RELEASE,
+            io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.Action.RENOUNCE};
+    private static final int REALM_ROW_H = 21;
+
+    /**
+     * Die Reiche der anderen Spieler: je Zeile Gesicht und Name des Herrn, das Reich, wie es zu einem steht (Bündnis, Fehde, Lehen …)
+     * oder was es anbietet – und rechts die Knöpfe für das, was der Herr gerade tun kann. Wer etwas anbietet, steht oben und leuchtet
+     * golden; Fehde, Lehnseid, Lösen, Freilassen und Lossagen fragen erst nach.
+     */
+    private void drawRealms(GuiGraphicsExtractor g, int x0, int y0, int mouseX, int mouseY) {
+        TownView v = this.view;
+        int x = x0 + 4;
+        int y = y0 + 3;
+        int w = CONTENT_W - 8;
+        List<TownView.LordView> rows = v.lords();
+        g.text(this.font, Component.translatable("gui.kingdomsatwar.town.realms.title"), x, y, MUTED, false);
+        Component self = this.realmSelf(rows);
+        g.text(this.font, self, x + w - this.font.width(self), y, 0xFF8A5A10, false);
+        g.fill(x, y + 10, x + w, y + 11, 0x40765A34);
+        int top = y + 14;
+        if (rows.isEmpty()) {
+            this.wrapped(g, Component.translatable("gui.kingdomsatwar.town.realms.none").withStyle(ChatFormatting.ITALIC), x + 2, top + 3,
+                    w - 4, MUTED);
+            return;
+        }
+        // unten: was die Bande bedeuten (dem Herrn, wenn Platz ist) – oder, für Mitregenten, wer verhandelt
+        Component foot = v.lord() ? Component.translatable("gui.kingdomsatwar.town.realms.rules")
+                : Component.translatable("gui.kingdomsatwar.town.realms.co_ruler", Component.literal(v.owner()));
+        List<FormattedCharSequence> lines = this.font.split(foot.copy().withStyle(ChatFormatting.ITALIC), w - 4);
+        int bottom = y0 + CONTENT_H - 2;
+        int footer = bottom - 10 * lines.size();
+        boolean showFoot = !v.lord() || top + rows.size() * REALM_ROW_H <= footer - 5;
+        int visible = Math.max(1, ((showFoot ? footer - 5 : bottom) - top) / REALM_ROW_H);
+        this.realmScroll = Mth.clamp(this.realmScroll, 0, Math.max(0, rows.size() - visible));
+        int ry = top;
+        for (int i = this.realmScroll; i < rows.size() && i < this.realmScroll + visible; i++) {
+            this.realmRow(g, rows.get(i), x, ry, w, REALM_ROW_H, mouseX, mouseY);
+            ry += REALM_ROW_H;
+        }
+        if (rows.size() > visible) {
+            // geblättert wird mit dem Mausrad: wo man ist, neben der Überschrift
+            String page = (this.realmScroll + 1) + "–" + Math.min(rows.size(), this.realmScroll + visible) + " / " + rows.size() + " ↕";
+            g.text(this.font, page, x + this.font.width(Component.translatable("gui.kingdomsatwar.town.realms.title")) + 8, y, MUTED, false);
+        }
+        if (showFoot) {
+            g.fill(x, footer - 4, x + w, footer - 3, 0x40765A34);
+            int fy = footer - 1;
+            for (FormattedCharSequence line : lines) {
+                g.text(this.font, line, x + 2, fy, MUTED, false);
+                fy += 10;
+            }
+        }
+    }
+
+    /** Oben rechts: das eigene Reich – frei, Vasall von …, Lehnsherr über … */
+    private Component realmSelf(List<TownView.LordView> rows) {
+        int vassals = 0;
+        for (TownView.LordView row : rows) {
+            if (row.standing() == io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.Standing.LIEGE.ordinal()) {
+                return Component.translatable("gui.kingdomsatwar.town.realms.vassal_of", Component.literal(row.name()));
+            }
+            if (row.standing() == io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.Standing.VASSAL.ordinal()) {
+                vassals++;
+            }
+        }
+        return vassals > 0 ? Component.translatable("gui.kingdomsatwar.town.realms.liege_of", vassals)
+                : Component.translatable("gui.kingdomsatwar.town.realms.free");
+    }
+
+    private void realmRow(GuiGraphicsExtractor g, TownView.LordView row, int x, int y, int w, int h, int mouseX, int mouseY) {
+        var standings = io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.Standing.values();
+        var standing = standings[Mth.clamp(row.standing(), 0, standings.length - 1)];
+        boolean offer = row.incoming() >= 0;
+        boolean war = standing == io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.Standing.WAR;
+        boolean hover = mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h - 1;
+        int base = offer ? 0x3CF2C94C : war ? 0x24B03A2E : 0x14FFF6DC;
+        g.fill(x, y, x + w, y + h - 1, UiMotion.mix(base, CARD_HOVER, UiMotion.hover(x, y, w, h - 1, hover)));
+        if (offer || war) {
+            g.fill(x, y, x + 2, y + h - 1, offer ? 0xFFE0B04A : 0xFFA02818);
+        }
+        this.playerFace(g, row.lord(), x + 4, y + (h - 13) / 2, 12);
+        // ein Punkt am Gesicht: grün, wenn sein Herr gerade da ist (und antworten kann)
+        int dx = x + 4 + 10;
+        int dy = y + (h - 13) / 2 + 10;
+        g.fill(dx - 1, dy - 1, dx + 4, dy + 4, 0xFF3B2611);
+        g.fill(dx, dy, dx + 3, dy + 3, row.online() ? 0xFF4CC85A : 0xFF9A9080);
+        // die Knöpfe von rechts
+        List<io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.Action> buttons = new ArrayList<>();
+        for (var action : REALM_ORDER) {
+            if ((row.actions() & action.bit()) != 0 && buttons.size() < 3) {
+                buttons.add(action);
+            }
+        }
+        int bw = 46;
+        int gap = 2;
+        int bx = x + w - 3 - buttons.size() * bw - Math.max(0, buttons.size() - 1) * gap;
+        int tx = x + 20;
+        int textW = (buttons.isEmpty() ? x + w - 4 : bx - 5) - tx;
+        // erste Zeile: das Reich (fett), zweite: sein Herr und wie es steht
+        g.text(this.font, this.clipped(Component.literal(row.name()).withStyle(ChatFormatting.BOLD), textW), tx, y + 2, TEXT, false);
+        MutableComponent lord = Component.literal(row.lord());
+        MutableComponent line = lord.withStyle(style -> style.withColor(MUTED & 0xFFFFFF)).append(Component.literal(" · ").withColor(MUTED & 0xFFFFFF))
+                .append(this.realmStatus(row, standing).withColor(this.realmColor(row, standing) & 0xFFFFFF));
+        g.text(this.font, this.clipped(line, textW), tx, y + 11, MUTED, false);
+        for (var action : buttons) {
+            boolean surrender = action == io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.Action.FEALTY && war;
+            String key = row.id() + "/" + action.id();
+            boolean confirming = key.equals(this.confirmRealm);
+            Component label = Component.translatable(confirming ? "gui.kingdomsatwar.town.realms.confirm"
+                    : "gui.kingdomsatwar.town.realms.do." + (surrender ? "surrender" : action.id()));
+            boolean ask = action != io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.Action.ACCEPT
+                    && action != io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.Action.DECLINE
+                    && action != io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.Action.ALLIANCE
+                    && action != io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.Action.PEACE;
+            int by = y + (h - 14) / 2;
+            this.woodButton(g, bx, by, bw, 14, label, true, mouseX, mouseY, () -> {
+                if (ask && !key.equals(this.confirmRealm)) {
+                    this.confirmRealm = key;
+                    this.confirmTicks = 60;
+                    return;
+                }
+                this.confirmRealm = null;
+                this.send(TownActions.REALM, action.ordinal(), row.id());
+            }, null);
+            if (mouseX >= bx && mouseX < bx + bw && mouseY >= by && mouseY < by + 14) {
+                g.setTooltipForNextFrame(this.font, this.realmHint(row, action, surrender), mouseX, mouseY);
+            }
+            bx += bw + gap;
+        }
+    }
+
+    /** Wie das Reich steht – oder was es anbietet, worauf man wartet. */
+    private MutableComponent realmStatus(TownView.LordView row, io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.Standing standing) {
+        var proposals = io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.Proposal.values();
+        if (row.incoming() >= 0 && row.incoming() < proposals.length) {
+            return Component.translatable("gui.kingdomsatwar.town.realms.incoming." + proposals[row.incoming()].id());
+        }
+        if (row.outgoing() >= 0) {
+            return Component.translatable("gui.kingdomsatwar.town.realms.outgoing");
+        }
+        MutableComponent text = switch (standing) {
+            case TRUCE -> Component.translatable("gui.kingdomsatwar.town.realms.status.truce", row.days());
+            case WAR -> Component.translatable("gui.kingdomsatwar.town.realms.status.war");
+            case VASSAL -> Component.translatable("gui.kingdomsatwar.town.realms.status.vassal", Coins.format(row.tribute()));
+            case LIEGE -> Component.translatable("gui.kingdomsatwar.town.realms.status.liege", Coins.format(row.tribute()));
+            default -> Component.translatable("lords.kingdomsatwar.standing." + standing.id());
+        };
+        if (row.owed() > 0) {
+            text.append(" · ").append(Component.translatable("gui.kingdomsatwar.town.realms.owed", Coins.format(row.owed())));
+        }
+        if (row.derived()) {
+            text.append(" ").append(Component.translatable("gui.kingdomsatwar.town.realms.derived"));
+        }
+        return text;
+    }
+
+    private int realmColor(TownView.LordView row, io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.Standing standing) {
+        if (row.incoming() >= 0) {
+            return 0xFF9A6A00;
+        }
+        if (row.outgoing() >= 0) {
+            return MUTED;
+        }
+        return switch (standing) {
+            case WAR -> 0xFFA02818;
+            case ALLIANCE, FELLOW -> 0xFF2E7D32;
+            case VASSAL, LIEGE -> 0xFF8A5A10;
+            case TRUCE -> 0xFF2C6E7A;
+            case PEACE -> MUTED;
+        };
+    }
+
+    /** Der Tipp zu einem Knopf: was er bewirkt (umbrochen). */
+    private List<FormattedCharSequence> realmHint(TownView.LordView row, io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.Action action,
+            boolean surrender) {
+        Component name = Component.literal(row.name()).withStyle(ChatFormatting.BOLD);
+        int tier = Mth.clamp(this.view.tier(), 0, io.github.sirschrolli.kingdomsatwar.economy.town.TownTier.values().length - 1);
+        Component tribute = Coins.format(io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.tribute(
+                io.github.sirschrolli.kingdomsatwar.economy.town.TownTier.values()[tier]));
+        String id = surrender ? "surrender" : action.id();
+        Component hint = switch (action) {
+            case FEALTY -> Component.translatable("gui.kingdomsatwar.town.realms.hint." + id, name, tribute);
+            default -> Component.translatable("gui.kingdomsatwar.town.realms.hint." + id, name);
+        };
+        List<FormattedCharSequence> lines = new ArrayList<>(this.font.split(hint, 200));
+        var proposals = io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.Proposal.values();
+        if (action == io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.Action.ACCEPT && row.incoming() >= 0 && row.incoming() < proposals.length) {
+            lines.addAll(this.font.split(Component.translatable("lords.kingdomsatwar.accept_hint." + proposals[row.incoming()].id())
+                    .withStyle(ChatFormatting.GRAY), 200));
+        }
+        return lines;
+    }
+
+    /** Ein Text, auf {@code width} gekürzt (mit „…“) – samt seinen Farben. */
+    private FormattedCharSequence clipped(Component text, int width) {
+        if (this.font.width(text) <= width) {
+            return text.getVisualOrderText();
+        }
+        net.minecraft.network.chat.FormattedText cut = this.font.substrByWidth(text, Math.max(0, width - this.font.width("…")));
+        return net.minecraft.locale.Language.getInstance().getVisualOrder(
+                net.minecraft.network.chat.FormattedText.composite(cut, net.minecraft.network.chat.FormattedText.of("…")));
     }
 
     // ---------------------------------------------------------------- Bauen

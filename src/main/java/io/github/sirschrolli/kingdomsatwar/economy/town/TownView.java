@@ -18,7 +18,41 @@ import net.minecraft.server.level.ServerPlayer;
  */
 public record TownView(String name, String owner, boolean isOwner, int tier, int capacity, int radius, int reputation, boolean crowned,
         boolean queen, List<ResidentView> residents, List<HireView> hires, List<BuildView> builds, List<ProjectView> projects, int crown,
-        boolean storage, List<Integer> stock, int food, boolean lord, List<String> council, List<String> candidates) {
+        boolean storage, List<Integer> stock, int food, boolean lord, List<String> council, List<String> candidates, List<LordView> lords) {
+
+    /**
+     * Seit 3.0.3: ein anderes Reich eines Spielers, wie es zum eigenen steht (für den Reiter „Reiche“). {@code id}: Kennung der Siedlung;
+     * {@code standing}: {@link io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.Standing}; {@code derived}: bestimmt über einen
+     * Lehnsherrn; {@code incoming}/{@code outgoing}: offenes Angebot von ihm / an ihn ({@link
+     * io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.Proposal}, −1: keines); {@code days}: Tage Waffenruhe; {@code tribute}: Tribut
+     * am Tag (bei Lehen), {@code owed}: was offen ist; {@code online}: sein Herr ist da; {@code actions}: was der Betrachter tun kann
+     * (Bits von {@link io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.Action}).
+     */
+    public record LordView(String id, String name, String lord, int tier, int standing, boolean derived, int incoming, int outgoing, int days,
+            int tribute, int owed, boolean online, int actions) {
+        static final StreamCodec<RegistryFriendlyByteBuf, LordView> STREAM_CODEC = StreamCodec.of(LordView::write, LordView::read);
+
+        private static void write(RegistryFriendlyByteBuf buf, LordView v) {
+            buf.writeUtf(v.id, 64);
+            buf.writeUtf(v.name, 128);
+            buf.writeUtf(v.lord, 64);
+            buf.writeVarInt(v.tier);
+            buf.writeVarInt(v.standing);
+            buf.writeBoolean(v.derived);
+            buf.writeVarInt(v.incoming);
+            buf.writeVarInt(v.outgoing);
+            buf.writeVarInt(v.days);
+            buf.writeVarInt(v.tribute);
+            buf.writeVarInt(v.owed);
+            buf.writeBoolean(v.online);
+            buf.writeVarInt(v.actions);
+        }
+
+        private static LordView read(RegistryFriendlyByteBuf buf) {
+            return new LordView(buf.readUtf(64), buf.readUtf(128), buf.readUtf(64), buf.readVarInt(), buf.readVarInt(), buf.readBoolean(),
+                    buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readVarInt());
+        }
+    }
 
     /** Ein Bürger: Name, Beruf, Zustand (0 = unterwegs, 1 = bei der Arbeit, 2 = schläft, 3 = fern, 4 = hungrig), mit Bett und Werkstatt. */
     public record ResidentView(String name, int profession, int variant, int state, boolean bed, boolean work) {
@@ -156,7 +190,12 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
         buf.writeBoolean(v.lord);
         NAMES.encode(buf, v.council);
         NAMES.encode(buf, v.candidates);
+        LORDS.encode(buf, v.lords);
     }
+
+    /** Die anderen Reiche (höchstens so viele, wie das Fenster zeigt). */
+    private static final StreamCodec<RegistryFriendlyByteBuf, List<LordView>> LORDS = LordView.STREAM_CODEC.apply(
+            ByteBufCodecs.list(io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.MAX_ROWS));
 
     /** Spielernamen (eine Handvoll). */
     private static final StreamCodec<io.netty.buffer.ByteBuf, List<String>> NAMES = ByteBufCodecs.stringUtf8(64).apply(ByteBufCodecs.list(16));
@@ -169,7 +208,7 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
                 BuildView.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf),
                 ProjectView.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf),
                 buf.readVarInt(), buf.readBoolean(), ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()).decode(buf), buf.readVarInt(),
-                buf.readBoolean(), NAMES.decode(buf), NAMES.decode(buf));
+                buf.readBoolean(), NAMES.decode(buf), NAMES.decode(buf), LORDS.decode(buf));
     }
 
     public TownTier tierValue() {
@@ -219,9 +258,13 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
         int food = level == null ? 0 : TownFood.pantry(level, town);
         boolean lord = town.owner().equals(player.getUUID());
         List<String> council = town.coRulers().stream().map(Town.CoRuler::name).toList();
+        // seit 3.0.3: die Reiche der anderen Spieler – für Herrn und Mitregenten (verhandeln darf nur der Herr)
+        List<LordView> lords = town.mayManage(player.getUUID()) && town.hasBanner()
+                ? io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.rows(player, town) : List.of();
         return new TownView(town.name(), town.ownerName(), town.mayManage(player.getUUID()), town.tier().ordinal(), town.capacity(),
                 town.radius(), Reputation.points(player), town.crowned(), town.queen(), residents, hires, builds, projects,
-                Coronation.requirements(player, town), storage, ints(stock), food, lord, council, lord ? candidates(player, town) : List.of());
+                Coronation.requirements(player, town), storage, ints(stock), food, lord, council, lord ? candidates(player, town) : List.of(),
+                lords);
     }
 
     /** Wen der Herr ernennen könnte: Spieler bei ihm am Banner, die noch nicht im Rat sitzen. */

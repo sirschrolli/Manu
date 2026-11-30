@@ -422,6 +422,16 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("kingdoms/alliance", "kingdoms/envoy", vanilla(Items.SHIELD)).goal()
                 .when("alliance", p -> granted())
                 .text("Brothers in Arms", "Waffenbrüder", "Forge an alliance with a realm", "Schließe ein Bündnis mit einem Reich");
+        // Reiche der Spieler (3.0.3)
+        node("kingdoms/lords_alliance", "kingdoms/own_land", () -> io.github.sirschrolli.kingdomsatwar.registry.Envoys.CHARTER.get())
+                .when("alliance", p -> granted())
+                .text("League of Lords", "Bund der Herren", "Forge an alliance with the realm of another player",
+                        "Schließe ein Bündnis mit dem Reich eines anderen Spielers");
+        node("kingdoms/feud", "kingdoms/own_land", vanilla(Items.IRON_SWORD)).when("feud", p -> granted())
+                .text("Letter of Defiance", "Fehdebrief", "Declare a feud on the realm of another player",
+                        "Sage dem Reich eines anderen Spielers die Fehde an");
+        node("kingdoms/liege", "kingdoms/lords_alliance", ModItems.GEMSTONE_CROWN).goal().when("liege", p -> granted())
+                .text("Liege Lord", "Lehnsherr", "Take the oath of fealty of another player", "Nimm den Lehnseid eines anderen Spielers an");
         node("kingdoms/siege", "kingdoms/realm_warrior", ModItems.CATAPULT_KIT).any()
                 .when("catapult", p -> p.has(ModItems.CATAPULT_KIT.get())).when("trebuchet", p -> p.has(ModItems.TREBUCHET_KIT.get()))
                 .when("ballista", p -> p.has(ModItems.BALLISTA_KIT.get())).when("ram", p -> p.has(ModItems.BATTERING_RAM_KIT.get()))

@@ -8,6 +8,8 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.0.3 – Mehrspieler: Reiche der Spieler.** Jede Siedlung mit Stadtbanner ist jetzt ein **Reich**, und ihr Herr verhandelt mit den anderen Spielern – im Stadtfenster im neuen Reiter **„Reiche“**. Ein **Bündnis** (der eine bietet es an, der andere nimmt an – auch mit einem Klick im Chat) lässt die Heere Seite an Seite kämpfen. Eine **Fehde** ruft ein **Herold** im ganzen Land aus: Die Soldaten beider Reiche greifen einander an (die Spieler selbst nur, wo Spieler gegen Spieler erlaubt ist), und die Wachen melden den Feind im Land. Nach dem **Frieden** ruht die Fehde drei Tage. Wer einem anderen den **Lehnseid** leistet, wird sein **Vasall**: Er zahlt ihm jeden Tag **Tribut** (nach der Größe seiner Siedlung, 3 Bronze bis 2 Silber) und folgt ihm in jede Fehde – dessen Verbündete und Feinde sind auch seine; mit anderen verhandelt er nicht selbst. Der Lehnsherr kann ihn freilassen; sagt er sich los, ist das **Lehnsbruch** und heißt Fehde. An der Grenze liest man, wie man steht: „verbündet“, „Feindesland!“, „dein Lehen“. Neu sind auch `/kaw reich` und drei Fortschritte.
+>
 > **3.0.2 – Verhandeln.** An jedem Hof steht jetzt ein **Gesandter** neben dem Herrscher – im Rock seines Reichs, mit Federbarett und gesiegelter Urkunde. Mit einer **weißen Fahne** (einem weißen Banner) kommt man auch im Krieg unbehelligt bis zu ihm. Bei ihm schließt man **Frieden** (gegen Sühnegeld – je mehr Krieger das Reich verloren hat, desto weniger; ein geschlagenes Reich **unterwirft sich** und zahlt **Tribut**), einen **Handelsvertrag** (10 % günstiger in seinen Dörfern) und später ein **Bündnis** (15 %, seine Krieger stehen einem bei, und es schickt **Waffenhilfe**). Ritter ergeben sich manchmal – sie sinken auf ein Knie, legen Schwert und Schild ab und geben ihr **Ehrenwort** – beim Gesandten tauscht man es gegen eigene Soldaten, die in **Gefangenschaft** geraten sind, oder fordert Lösegeld. Wer die Waffenruhe bricht oder unter der weißen Fahne angreift, mit dem verhandelt das Reich drei Tage nicht.
 >
 > **3.0.1 – Land und Grenzen.** Die Grenzen der Reiche sind jetzt zu sehen: An jeder Grenze stehen **Grenzsteine** mit dem gemalten **Wappen** beider Reiche – und wer einen bricht, begeht **Grenzfrevel** und liegt mit beiden im Krieg. Dahinter wachen **Wachtürme** (eckig mit überstehender Plattform oder rund mit Kegeldach) in der Bauweise ihres Reichs: Oben steht eine **Turmwache**, und wer mit ihrem Reich im Krieg liegt, den sieht sie von weitem – sie läutet die Glocke, und eine **Streife** zieht aus. Wer eine Siedlung regiert, **steckt sein eigenes Land ab**: drei bis sechzehn Grenzsteine, innen das eigene Wappen, außen das des Nachbarn; mit einem Stein in der Hand leuchtet die Grenze golden. Fremdes Land abzustecken ist **Landnahme** – nach einer Warnung heißt das Krieg. Die Dörfer im eigenen Land tragen das eigene Wappen, und die **Wachen melden Eindringlinge** und läuten Sturm.
@@ -536,6 +538,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Reiche der Spieler** (seit 3.0.3): jede Siedlung mit Banner ist ein Reich; Reiter „Reiche“ im Stadtfenster; Bündnis (anbieten, annehmen, auch im Chat), Fehde mit Herold (die Heere kämpfen, die Wachen melden den Feind, Grenztitel „Feindesland“), Frieden mit drei Tagen Waffenruhe, Lehnseid mit täglichem Tribut (der Vasall folgt seinem Herrn), Freilassen und Lehnsbruch; `/kaw reich`; drei Fortschritte | ✅ fertig |
 | **Verhandeln** (seit 3.0.2): ein Gesandter an jedem Hof (mit der Burg und in alten Welten; eigenes Fenster); weiße Fahne; Frieden gegen Sühnegeld, Unterwerfung mit Tribut, Handelsvertrag, Bündnis mit Waffenhilfe; Wortbruch und Verrat; Ritter ergeben sich und geben ihr Ehrenwort; eigene Soldaten in Gefangenschaft, Austausch, Lösegeld und Freikaufen; drei Fortschritte | ✅ fertig |
 | **Land und Grenzen** (seit 3.0.1): Grenzsteine an allen Grenzen der Reiche (zur Laufzeit gesetzt, auch in alten Welten; beide Wappen gemalt; Rechtsklick liest sie; Grenzfrevel heißt Krieg mit beiden Reichen); Wachtürme an den Grenzen (Bauwerk, zwei Entwürfe in der Bauweise des Reichs) mit Turmwache, Glocke und Streife; das eigene Land mit Grenzsteinen abstecken (Hülle, Reichweite nach der Stufe, Landnahme mit Warnung und Krieg, Grenzen sichtbar mit dem Stein in der Hand); Dörfer im eigenen Land; Wachen melden Eindringlinge; drei Fortschritte | ✅ fertig |
 | **Viele Reiche** (seit 3.0.0): kleinere Reiche in der ganzen Oberwelt (Sitze fast überall an Land, das Land gehört dem nächsten Sitz) – sechs Arten, erzeugte Namen, Herrscher und Herrscherinnen, Wappen nach der Farbregel mit zwölf neuen Wappenzeichen; jede Burg nach eigenem Entwurf (Größe, Grundriss, Türme, Dächer, Tor, Bergfried, Hof) in elf Bauweisen nach dem Klima, ins Gelände gesetzt (Fundamente bis zum Boden, nur der Hof eingeebnet, Weg als Rampe oder Hohlweg); Stärken und Schwächen mit Wirkung (auch bei den großen Reichen); Krieger in den Farben ihres Reichs; jedes Dorf mit dem Banner seines Reichs, Rabatt in Händlerreichen, Aufschlag im Krieg; Grenzmeldung; Krieg, Heerhaufen, Eroberung und Tribut für jedes Reich | ✅ fertig |
@@ -579,6 +582,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Mehrspieler (3.0.3): der Chat mit dem Herold und zwei Angeboten zum Anklicken; der Reiter „Reiche“ im Stadtfenster mit Angeboten, Fehde, Bündnis und Frieden; der Tipp zum Lehnseid; angenommen – eine Vasallin und ein Bündnis mehr; ihr Tribut; die Fehde auf dem Feld; Feindesland; verbündetes Land; `/kaw reich`](docs/bilder/mehrspieler_3_0_3.jpg)
 
 ![Verhandeln (3.0.2): der Hof mit dem Gesandten neben dem Herrscher, der Gesandte aus der Nähe; sein Fenster im Krieg, nach dem Frieden und im Bündnis; die Waffenhilfe zieht mit hinaus; unter der weißen Fahne; ein Ritter ergibt sich und kniet nieder, sein Ehrenwort; Gefangene austauschen beim Gesandten, der Freigelassene; die weiße Fahne mitten im Krieg im Hof der Burg](docs/bilder/verhandeln_3_0_2.jpg)
 
@@ -642,7 +647,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 1. Auf GitHub oben auf **Actions** klicken.
 2. Den neuesten erfolgreichen Lauf von **Build** öffnen (grüner Haken).
-3. Unten bei **Artifacts** die Datei **kingdomsatwar-3.0.2.jar** herunterladen
+3. Unten bei **Artifacts** die Datei **kingdomsatwar-3.0.3.jar** herunterladen
    (dafür musst du bei GitHub angemeldet sein).
 
 Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
@@ -650,7 +655,7 @@ Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
 **Installieren**
 
 1. NeoForge für 26.3 installieren und das NeoForge-Profil einmal im Launcher starten.
-2. Die Datei `kingdomsatwar-3.0.2.jar` in den Ordner `mods` kopieren
+2. Die Datei `kingdomsatwar-3.0.3.jar` in den Ordner `mods` kopieren
    (Windows: `%appdata%\.minecraft\mods`).
 3. Minecraft mit dem NeoForge-Profil starten und eine **neue** Welt anlegen: Die neuen Biome gibt es nur in neu
    angelegten Welten; Dörfer, die neuen Bauwerke, Erze, Kreaturen, Blumen, der Siegelkreis, die Drachennester und
@@ -671,13 +676,13 @@ Im Kreativmodus gibt es sechzehn eigene Tabs.
 Kingdoms at War läuft nur mit freigegebenen Mods (siehe „Regeln“) – dazu gehört **Essential**
 ([essential.gg](https://essential.gg/)). Damit öffnest du deine Welt für Freunde, ohne selbst einen Server aufzusetzen:
 
-1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-3.0.2.jar` in den Ordner `mods` legen.
+1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-3.0.3.jar` in den Ordner `mods` legen.
 2. Deine Welt starten, mit **Esc** das Pausenmenü öffnen, im Menü von Essential auf **Host** und dann **Start Hosting**
    klicken und Freunde einladen (bis zu acht spielen gleichzeitig).
 3. Jeder Mitspieler braucht genau dasselbe: NeoForge 26.3, **dieselbe Version** von Kingdoms at War und Essential.
 
 Dein Spiel ist dabei der Server – solange du spielst, können die anderen in deine Welt. Statt Essential geht auch
-**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-3.0.2.jar` im Ordner `mods`. Jeder hat seinen
+**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-3.0.3.jar` im Ordner `mods`. Jeder hat seinen
 eigenen Helden, sein eigenes Heer, seine eigenen Siedlungen, sein Fangbuch und sein Intro; die Geschichte der Welt (die
 Chronik), die Bosse und die fremden Reiche erlebt ihr gemeinsam. Tipp: Mit `/gamerule pvp false` können Spieler einander
 nicht verletzen – und ihre Heere verschonen einander dann auch.
@@ -691,9 +696,44 @@ die mit dir am Banner stehen, zu **Mitregenten** (bis zu sieben): Sie heuern an,
 nicht online bist –, ihre Heere zählen zu deiner Siedlung und sind mit deinem verbündet. Umbenennen, die Krone und den
 Rat behält der Herr; mit ✘ setzt er einen Mitregenten ab, und jeder Mitregent kann sein Amt selbst niederlegen.
 
+**Reiche der Spieler (seit 3.0.3):** Wer eine Siedlung mit Stadtbanner regiert, hat ein **Reich**. Im Stadtfenster stehen im Reiter
+**„Reiche“** die Reiche der anderen Spieler – mit ihrem Herrn (ein grüner Punkt: er ist gerade da), wie sie zu deinem stehen und
+Knöpfen für das, was gerade geht. **Bündnis** anbieten (der andere nimmt im Fenster oder mit einem Klick im Chat an): Eure Heere
+kämpfen Seite an Seite. **Fehde** ansagen (ein Herold ruft sie für alle aus): Eure Soldaten greifen einander an – auch wenn Spieler
+gegen Spieler aus ist; die Herren selbst nur, wo es erlaubt ist –, und die Wachen melden den Feind, sobald er das Land betritt.
+**Frieden** (der eine bittet, der andere nimmt an): drei Tage Waffenruhe. **Lehnseid** (im Krieg heißt der Knopf „Ergeben“): Du wirst
+Vasall des anderen, zahlst ihm jeden Tag Tribut nach der Größe deiner Siedlung (Lager 3 Bronze, Weiler 6, Dorf 1 Silber, Marktflecken
+14 Bronze, Stadt 2 Silber – gezahlt wird, sobald du da bist und Geld hast; höchstens eine Woche bleibt offen) und folgst ihm: seine
+Verbündeten und Feinde sind deine, mit anderen verhandelt er für dich. Wer Vasallen hat, wird nicht selbst Vasall. Der Lehnsherr
+kann seinen Vasallen **freilassen**; sagt sich der Vasall **los**, ist das Lehnsbruch – und Fehde. Verhandeln darf nur der Herr einer
+Siedlung, seine Mitregenten sehen, wie es steht. `/kaw reich` zeigt es im Chat.
+
 ---
 
 ## Inhalte
+
+### Neu in 3.0.3: Reiche der Spieler
+
+**Das eigene Reich.** Jede Siedlung mit Stadtbanner ist ein Reich – ihr Herr verhandelt am Banner mit den Herren der anderen. Im
+Stadtfenster zeigt der neue Reiter **„Reiche“** (mit der gesiegelten Urkunde) alle anderen Reiche: ihren Herrn (ein grüner Punkt am
+Gesicht, wenn er gerade da ist), wie sie zu deinem stehen – **Frieden**, **Waffenruhe**, **Bündnis**, **Fehde!**, **dein Vasall**,
+**dein Lehnsherr** –, was sie dir anbieten (golden, ganz oben) und rechts die Knöpfe für das, was gerade geht. Was schwer wiegt (Fehde,
+Lehnseid, Lösen, Freilassen, Lossagen), fragt einmal nach: „Sicher?“.
+
+**Bündnis, Fehde, Frieden.** Ein **Bündnis** bietet man an, der andere nimmt an (im Fenster – oder mit einem Klick auf „[Annehmen]“ im
+Chat): Dann kämpfen eure Heere Seite an Seite. Eine **Fehde** sagt man an, und ein **Herold** ruft sie für alle aus: Die Soldaten beider
+Reiche gehen aufeinander los – auch dort, wo Spieler gegen Spieler aus ist (die Herren selbst greifen sie nur an, wo es erlaubt ist) –,
+die Wachen melden den Feind, und wer sein Land betritt, liest „Feindesland!“. Um **Frieden** bittet man, der andere nimmt an; danach
+ruht die Fehde drei Tage.
+
+**Lehnseid und Tribut.** Wer einem anderen Herrn den **Lehnseid** leistet (im Krieg heißt das „Ergeben“), wird sein **Vasall**: Er zahlt
+jeden Tag **Tribut** – vom Lager 3 Bronze bis zur Stadt 2 Silber –, aus seinem Geldbeutel, sobald er da ist (höchstens eine Woche
+bleibt offen), und der Lehnsherr bekommt ihn, sobald er da ist. Der Vasall folgt seinem Herrn in jede Fehde und in jedes Bündnis; mit
+anderen verhandelt nur sein Herr, auch für ihn. Greift jemand sein Land an, erfährt es auch der Lehnsherr. Der Lehnsherr kann ihn
+**freilassen**; sagt der Vasall sich **los**, ist das Lehnsbruch – und Fehde. Wer selbst Vasallen hat, wird nicht Vasall.
+
+**Drei Fortschritte:** „Bund der Herren“, „Fehdebrief“ und „Lehnsherr“. `/kaw reich` zeigt im Chat, wie die Reiche der anderen zu deinem
+stehen.
 
 ### Neu in 3.0.2: Verhandeln
 
@@ -6299,7 +6339,7 @@ Das Projekt ist ein normales NeoForge-Projekt mit [ModDevGradle](https://github.
 
 | Befehl | Wirkung |
 |---|---|
-| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-3.0.2.jar` |
+| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-3.0.3.jar` |
 | `./gradlew runClient` | Minecraft mit der Mod zum Testen starten |
 | `./gradlew runData` | Modelle, Rezepte, Loot-Tables, Tags, Weltgenerierung und Übersetzungen neu erzeugen |
 | `./gradlew runGameTestServer` | Automatische Tests in einem Minecraft-Server ausführen |
@@ -6371,7 +6411,7 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
 2. **Krieg der Königreiche** – die vier Reiche mit ihren Stammburgen, die Belagerungswaffen, die Heerhaufen, die neuen
    Truppen, die Drachen im Krieg und die Fahrzeuge (Belagerungsturm und Planwagen) sind fertig
    ([docs/KRIEG.md](docs/KRIEG.md)); seit 3.0 gibt es viele Reiche, und jedes Dorf gehört einem davon
-   ([docs/KOENIGREICHE.md](docs/KOENIGREICHE.md)); seit 3.0.1 Grenzsteine, Wachtürme und das eigene Land, seit 3.0.2 Gesandte, Verträge und Gefangene; als Nächstes kommt der Mehrspieler
+   ([docs/KOENIGREICHE.md](docs/KOENIGREICHE.md)); seit 3.0.1 Grenzsteine, Wachtürme und das eigene Land, seit 3.0.2 Gesandte, Verträge und Gefangene, seit 3.0.3 Bündnisse, Fehden und Lehen unter Spielern; als Nächstes kommt das Herrschen (Steuern, Lehnswesen, Erlasse, Spione)
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als

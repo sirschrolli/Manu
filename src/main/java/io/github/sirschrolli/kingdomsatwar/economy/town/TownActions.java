@@ -39,6 +39,11 @@ public final class TownActions {
     public static final int APPOINT = 15;
     /** Der Herr setzt einen Mitregenten ab – oder ein Mitregent legt sein Amt nieder ({@code text} = sein Name). */
     public static final int DEPOSE = 16;
+    /**
+     * Seit 3.0.3: Der Herr verhandelt mit dem Reich eines anderen Spielers ({@code arg} = {@link
+     * io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.Action}, {@code text} = Kennung von dessen Siedlung).
+     */
+    public static final int REALM = 17;
 
     /** Wie weit man vom Banner weg sein darf, solange das Fenster offen ist. */
     public static final double RANGE = 16.0;
@@ -170,6 +175,20 @@ public final class TownActions {
                 TownManager.CouncilResult result = friend == null ? TownManager.CouncilResult.NOT_NEAR : TownManager.appoint(player, town, friend);
                 good = result == TownManager.CouncilResult.APPOINTED;
                 notice = Component.translatable(result.key(), text);
+            }
+            case REALM -> {
+                var actions = io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.Action.values();
+                java.util.UUID other;
+                try {
+                    other = java.util.UUID.fromString(text);
+                } catch (IllegalArgumentException e) {
+                    other = null;
+                }
+                if (other != null && arg >= 0 && arg < actions.length) {
+                    var result = io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.act(player, town, other, actions[arg]);
+                    good = result.success();
+                    notice = result.message();
+                }
             }
             case DEPOSE -> {
                 Town.CoRuler ruler = town.coRulers().stream().filter(r -> r.name().equals(text)).findFirst().orElse(null);

@@ -139,7 +139,8 @@ public final class Towns {
         return null;
     }
 
-    void add(Town town) {
+    /** Nimmt eine Siedlung auf (gegründet wird am Banner – {@link TownManager#placeBanner}; direkt nur für Tests und Vorführungen). */
+    public void add(Town town) {
         this.towns.add(town);
     }
 

@@ -64,7 +64,7 @@ final class DiplomacyShowcase {
     }
 
     /** Die Kamera an (Auge) mit Blick auf (Ziel); die Füße stehen 1,62 unter dem Auge. */
-    private static void look(Minecraft minecraft, double ex, double ey, double ez, double tx, double ty, double tz) {
+    static void look(Minecraft minecraft, double ex, double ey, double ez, double tx, double ty, double tz) {
         double lx = tx - ex;
         double ly = ty - ey;
         double lz = tz - ez;
@@ -96,7 +96,7 @@ final class DiplomacyShowcase {
      * Titel und Chat leeren: Die Vorführburg steht im Land eines Nachbarreichs – dessen Grenztitel und Kunde sollen nicht hinter dem
      * Fenster durchscheinen (in einer echten Welt steht jede Burg im Land ihres eigenen Reichs).
      */
-    private static Step quiet() {
+    static Step quiet() {
         return Step.once(minecraft -> {
             minecraft.gui.hud.clearTitles();
             minecraft.gui.hud.getChat().clearMessages(false);
@@ -116,7 +116,14 @@ final class DiplomacyShowcase {
      * ohne Bäume; dort ein Stück von 13 × 13 Blöcken eingeebnet und das hohe Gras niedergetreten (sonst verschwindet darin, wer
      * kniet). In {@code out}: 0..2 die Mitte (Füße), 3 fertig, 4..5 die Richtung von der Burg weg, 6..7 quer dazu.
      */
-    private static void meadow(ServerLevel level, BlockPos castle, int reach, double[] out) {
+    static void meadow(ServerLevel level, BlockPos castle, int reach, double[] out) {
+        // erst das Land laden (sonst kennt die Höhenkarte es nicht)
+        int span = reach + 34 + 10;
+        for (int cx = (castle.getX() - span) >> 4; cx <= (castle.getX() + span) >> 4; cx++) {
+            for (int cz = (castle.getZ() - span) >> 4; cz <= (castle.getZ() + span) >> 4; cz++) {
+                level.getChunk(cx, cz, ChunkStatus.FULL, true);
+            }
+        }
         int bestX = castle.getX() + reach + 18;
         int bestZ = castle.getZ() + 6;
         int bestScore = Integer.MAX_VALUE;
@@ -180,15 +187,49 @@ final class DiplomacyShowcase {
         KingdomsAtWar.LOGGER.info("[Showcase] Wiese bei {} {} {} (Unebenheit {})", bestX, y, bestZ, bestScore);
     }
 
+    /**
+     * Unter den Kandidaten die trockenste, ebenste Gegend (nach dem Gelände, wie es entsteht – schnell, ohne etwas zu laden): je 7 × 7
+     * Punkte im Abstand von 8 Blöcken; Wasser zählt schwer.
+     */
+    static BlockPos flattest(ServerLevel level, List<BlockPos> candidates) {
+        var generator = level.getChunkSource().getGenerator();
+        var random = level.getChunkSource().randomState();
+        BlockPos best = candidates.getFirst();
+        int bestScore = Integer.MAX_VALUE;
+        for (BlockPos c : candidates) {
+            int min = Integer.MAX_VALUE;
+            int max = Integer.MIN_VALUE;
+            int water = 0;
+            for (int dx = -24; dx <= 24; dx += 8) {
+                for (int dz = -24; dz <= 24; dz += 8) {
+                    int floor = generator.getBaseHeight(c.getX() + dx, c.getZ() + dz, Heightmap.Types.OCEAN_FLOOR_WG, level, random);
+                    int surface = generator.getBaseHeight(c.getX() + dx, c.getZ() + dz, Heightmap.Types.WORLD_SURFACE_WG, level, random);
+                    if (surface > floor) {
+                        water++;
+                    }
+                    min = Math.min(min, floor);
+                    max = Math.max(max, floor);
+                }
+            }
+            int score = (max - min) * 2 + water * 25;
+            if (score < bestScore) {
+                bestScore = score;
+                best = c;
+            }
+        }
+        KingdomsAtWar.LOGGER.info("[Showcase] Flachste Gegend bei {} (Wert {})", best, bestScore);
+        return best;
+    }
+
     /** Kann hier jemand stehen (Füße und Kopf frei, darunter fester Boden)? */
-    private static boolean free(ServerLevel level, BlockPos feet) {
+    static boolean free(ServerLevel level, BlockPos feet) {
         return level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
                 && level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty()
                 && !level.getBlockState(feet.below()).getCollisionShape(level, feet.below()).isEmpty();
     }
 
     /** Wie uneben eine Stelle ist (Höhenunterschied, Bäume, Wasser, kein Gras): 0 ist eine ebene Wiese. */
-    private static int roughness(ServerLevel level, int x, int z) {
+    static int roughness(ServerLevel level, int x, int z) {
         int min = Integer.MAX_VALUE;
         int max = Integer.MIN_VALUE;
         int penalty = 0;
