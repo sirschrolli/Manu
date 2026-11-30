@@ -35,6 +35,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -74,6 +75,8 @@ import org.jspecify.annotations.Nullable;
 public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io.github.sirschrolli.kingdomsatwar.entity.boss.PartyBoss {
     /** Die Kennung des Reichs (seit 3.0: daraus kennt auch der Client Farben und Wappen). */
     private static final EntityDataAccessor<String> DATA_REALM = SynchedEntityData.defineId(RealmWarriorEntity.class, EntityDataSerializers.STRING);
+    /** Der Zuschlag auf die Lebenskraft wehrhafter Reiche. */
+    private static final net.minecraft.resources.Identifier STALWART = io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("realm_stalwart");
     private static final EntityDataAccessor<Byte> DATA_VARIANT = SynchedEntityData.defineId(RealmWarriorEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> DATA_CHARGING = SynchedEntityData.defineId(RealmWarriorEntity.class,
             EntityDataSerializers.BOOLEAN);
@@ -187,6 +190,23 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
 
     public void setRealm(Realm realm) {
         this.entityData.set(DATA_REALM, realm.id());
+        // wehrhafte Reiche: ein Viertel mehr Lebenskraft (bleibt beim Speichern erhalten)
+        var health = this.getAttribute(Attributes.MAX_HEALTH);
+        if (health != null) {
+            boolean full = this.getHealth() >= this.getMaxHealth() - 0.01f;
+            health.removeModifier(STALWART);
+            if (realm.healthFactor() > 1.0) {
+                health.addPermanentModifier(new AttributeModifier(STALWART, realm.healthFactor() - 1.0,
+                        AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+            }
+            if (full) {
+                this.setHealth(this.getMaxHealth());
+            }
+        }
+        // die Herrscher der kleineren Reiche lassen ihr Schwert nur manchmal fallen (es gibt viele von ihnen)
+        if (this.role == WarriorRole.LORD) {
+            this.setDropChance(EquipmentSlot.MAINHAND, realm.great() ? 1.0f : 0.25f);
+        }
         if (this.bossEvent != null) {
             this.bossEvent.setName(this.getDisplayName());
             this.bossEvent.setColor(barColor(realm));
@@ -564,8 +584,14 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
         double dy = target.getY(0.3333) - arrow.getY();
         double dz = target.getZ() - this.getZ();
         double distance = Math.sqrt(dx * dx + dz * dz);
-        Projectile.spawnProjectileUsingShoot(arrow, level, arrowStack, dx, dy + distance * 0.2, dz, 1.7f, 4.0f);
+        Projectile.spawnProjectileUsingShoot(arrow, level, arrowStack, dx, dy + distance * 0.2, dz, 1.7f, 4.0f * this.realm().aimFactor());
         this.playSound(SoundEvents.ARROW_SHOOT, 1.0f, 1.0f / (this.random.nextFloat() * 0.4f + 0.8f));
+    }
+
+    /** Die Streuung der Armbrust: gute Schützen zielen genauer, schlechte schlechter. */
+    @Override
+    public float rangedAttackUncertainty(Level level) {
+        return (14 - level.getDifficulty().getId() * 4) * this.realm().aimFactor();
     }
 
     @Override
@@ -836,7 +862,7 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
                 if (visible && ticks >= 20) {
                     self.stopUsingItem();
                     self.performRangedAttack(target, BowItem.getPowerForTime(ticks));
-                    this.cooldown = 20 + self.random.nextInt(15);
+                    this.cooldown = Math.round((20 + self.random.nextInt(15)) * self.realm().shotPauseFactor());
                 }
             } else if (this.cooldown <= 0 && visible && this.seen > 5) {
                 self.startUsingItem(ProjectileUtil.getWeaponHoldingHand(self, item -> item instanceof BowItem));
@@ -851,7 +877,7 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
             if (CrossbowItem.isCharged(weapon)) {
                 if (visible && this.seen > 8 && this.cooldown <= 0) {
                     self.performRangedAttack(target, 1.0f);
-                    this.cooldown = 25 + self.random.nextInt(20);
+                    this.cooldown = Math.round((25 + self.random.nextInt(20)) * self.realm().shotPauseFactor());
                 }
             } else if (self.isUsingItem()) {
                 if (self.getTicksUsingItem() >= CrossbowItem.getChargeDuration(weapon, self)) {

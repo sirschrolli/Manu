@@ -284,7 +284,7 @@ final class CastleShowcase {
         };
     }
 
-    private static Step at(double[] c, double[] v) {
+    static Step at(double[] c, double[] v) {
         return Step.once(minecraft -> {
             if (c[3] < 0) {
                 return;

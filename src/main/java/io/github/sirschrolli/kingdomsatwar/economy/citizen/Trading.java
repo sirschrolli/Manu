@@ -173,7 +173,12 @@ public final class Trading {
 
     /** Wie viel günstiger bzw. besser es für diesen Spieler ist (in Prozent). */
     public static int discount(Player player, CoinTrader trader) {
-        return Reputation.rank(player).discount();
+        int discount = Reputation.rank(player).discount();
+        // seit 3.0: die Dorfbewohner gehören einem Reich – Händlerreiche geben Rabatt, im Krieg wird es teurer
+        if (trader instanceof io.github.sirschrolli.kingdomsatwar.entity.villager.VillagerEntity villager) {
+            discount += io.github.sirschrolli.kingdomsatwar.war.RealmVillages.discount(player, villager);
+        }
+        return discount;
     }
 
     /** Der gekrönte Herrscher bekommt bei den eigenen Bürgern alles umsonst. */

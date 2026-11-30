@@ -300,12 +300,13 @@ public final class RealmRaids {
                 continue;
             }
             Feud due = null;
-            for (Realm realm : Realm.values()) {
-                if (realms.isConquered(realm) || !realms.atWar(realm, player.getUUID())) {
+            // seit 3.0 alle Reiche, mit denen der Spieler im Krieg liegt (auch die kleineren); zerstrittene kommen seltener
+            for (Realm realm : realms.wars(player.getUUID())) {
+                if (realms.isConquered(realm)) {
                     continue;
                 }
                 Feud feud = feud(state, realm, player.getUUID(), now);
-                if (now - feud.last >= interval && (due == null || feud.last < due.last)) {
+                if (now - feud.last >= Math.round(interval * realm.raidIntervalFactor()) && (due == null || feud.last < due.last)) {
                     due = feud;
                 }
             }
@@ -337,7 +338,7 @@ public final class RealmRaids {
         Raid raid = new Raid(UUID.randomUUID(), realm, player.getUUID(), town.id(), banner, muster, now, number, List.of(), List.of(), Phase.MARCH,
                 0L, 0);
         RandomSource random = level.getRandom();
-        for (WarriorRole role : band(number, town.tier().ordinal(), random)) {
+        for (WarriorRole role : band(realm, number, town.tier().ordinal(), random)) {
             RealmWarriorEntity warrior = ModEntities.REALM_WARRIORS.get(role).get().create(level, EntitySpawnReason.EVENT);
             if (warrior == null) {
                 continue;
@@ -373,16 +374,41 @@ public final class RealmRaids {
      * Ritter. Größe: 6 beim ersten, je Heerhaufen einer mehr und für jede Stufe der Siedlung noch einer (höchstens 14).
      */
     public static List<WarriorRole> band(int number, int tier, RandomSource random) {
-        int size = Mth.clamp(5 + number + tier, 6, MAX_BAND);
+        return band(null, number, tier, random);
+    }
+
+    /**
+     * Der Heerhaufen eines bestimmten Reichs (seit 3.0): Kleine Reiche schicken weniger Krieger (ein Bergfried zwei, eine Burg einen
+     * weniger), ein großes Heer drei mehr; mit Reiterei reiten schon beim ersten Mal und doppelt so oft Ritter mit; gute Schützen
+     * bringen mehr Bogenschützen, schlechte weniger.
+     */
+    public static List<WarriorRole> band(@Nullable Realm realm, int number, int tier, RandomSource random) {
+        int bonus = 0;
+        int max = MAX_BAND;
+        if (realm != null) {
+            bonus = switch (realm.seat()) {
+                case KEEP -> -2;
+                case CASTLE -> -1;
+                default -> 0;
+            };
+            if (realm.has(Realm.Trait.HOST)) {
+                bonus += 3;
+                max += 3;
+            }
+        }
+        boolean cavalry = realm != null && realm.has(Realm.Trait.CAVALRY);
+        int archers = realm == null ? 18 : realm.has(Realm.Trait.MARKSMEN) ? 28 : realm.has(Realm.Trait.POOR_AIM) ? 10 : 18;
+        int size = Mth.clamp(5 + number + tier + bonus, 5, max);
+        int knights = cavalry ? 24 : 12;
         List<WarriorRole> band = new ArrayList<>();
         band.add(WarriorRole.CAPTAIN);
         while (band.size() < size) {
             int roll = random.nextInt(100);
-            if (number >= 2 && roll < 12) {
+            if ((number >= 2 || cavalry) && roll < knights) {
                 band.add(WarriorRole.KNIGHT);
-            } else if (roll < 30) {
+            } else if (roll < knights + archers) {
                 band.add(WarriorRole.ARCHER);
-            } else if (roll < 44) {
+            } else if (roll < knights + archers + 14) {
                 band.add(WarriorRole.CROSSBOWMAN);
             } else {
                 band.add(WarriorRole.FOOTMAN);

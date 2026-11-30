@@ -155,6 +155,11 @@ public final class ModLootTables {
     public static final ResourceKey<LootTable> REALM_TREASURY = realm("treasury");
     public static final ResourceKey<LootTable> REALM_ARMORY = realm("armory");
     public static final ResourceKey<LootTable> REALM_STORES = realm("stores");
+    /** Seit 3.0: die Burgen der kleineren Reiche (es gibt viele davon, darum karger als die Stammburgen). */
+    public static final ResourceKey<LootTable> REALM_LESSER_TREASURY = realm("lesser_treasury");
+    public static final ResourceKey<LootTable> REALM_LESSER_ARMORY = realm("lesser_armory");
+    /** Die Vorräte eines Reichs mit kargen Vorräten. */
+    public static final ResourceKey<LootTable> REALM_MEAGRE_STORES = realm("meagre_stores");
 
     private static ResourceKey<LootTable> realm(String name) {
         return ResourceKey.create(Registries.LOOT_TABLE, KingdomsAtWar.id("chests/realm/" + name));

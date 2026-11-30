@@ -104,6 +104,11 @@ public final class ModAttachments {
                     .serialize(io.github.sirschrolli.kingdomsatwar.arena.BossFights.CODEC.fieldOf("fights")).build());
 
     /** Welche fremden Reiche der Spieler schon betreten hat (Kennungen; bleibt nach dem Tod). */
+    /** Die Fahnenmasten der Dörfer (seit 3.0, an der Oberwelt): welches Dorf schon einen hat und wo sein Banner steht. */
+    public static final Supplier<AttachmentType<java.util.List<io.github.sirschrolli.kingdomsatwar.war.RealmVillages.Pole>>> REALM_VILLAGES =
+            ATTACHMENTS.register("realm_villages", () -> AttachmentType.<java.util.List<io.github.sirschrolli.kingdomsatwar.war.RealmVillages.Pole>>builder(
+                    () -> java.util.List.of()).serialize(io.github.sirschrolli.kingdomsatwar.war.RealmVillages.Pole.CODEC.listOf().fieldOf("poles")).build());
+
     public static final Supplier<AttachmentType<java.util.List<String>>> REALMS_SEEN = ATTACHMENTS.register("realms_seen",
             () -> AttachmentType.<java.util.List<String>>builder(() -> java.util.List.of())
                     .serialize(Codec.STRING.listOf().fieldOf("realms")).copyOnDeath().build());

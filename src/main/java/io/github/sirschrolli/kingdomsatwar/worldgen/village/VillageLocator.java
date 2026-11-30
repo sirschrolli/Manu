@@ -27,8 +27,12 @@ import org.jspecify.annotations.Nullable;
 public final class VillageLocator {
     private VillageLocator() {}
 
-    /** Ein Dorf: Mitte des Dorfplatzes, Name und Bauweise. */
-    public record Found(BlockPos center, String name, VillageStyle style) {}
+    /** Ein Dorf: Mitte des Dorfplatzes, Name und Bauweise; {@code night}: ein Vampirdorf. */
+    public record Found(BlockPos center, String name, VillageStyle style, boolean night) {
+        public Found(BlockPos center, String name, VillageStyle style) {
+            this(center, name, style, false);
+        }
+    }
 
     /**
      * Das nächste Dorf von {@code from} aus, höchstens {@code rings} Rasterfelder entfernt (ein Feld sind 34 Chunks);
@@ -253,7 +257,7 @@ public final class VillageLocator {
             StructureStart start = structures.getStartForStructure(village.value(), chunk);
             if (start != null && start.isValid() && !start.getPieces().isEmpty()
                     && start.getPieces().getFirst() instanceof KingdomVillagePiece square) {
-                return new Found(square.center(), square.villageName(), square.style());
+                return new Found(square.center(), square.villageName(), square.style(), square.night());
             }
         }
         return null;

@@ -27,6 +27,7 @@ import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -145,6 +146,9 @@ public final class RealmWar {
         long time = level.getGameTime();
         if (time % 40L == 0L) {
             discover(level);
+        }
+        if (time % 40L == 20L) {
+            RealmVillages.tick(level);
         }
         if (time % 10L == 7L) {
             beckon(level);
@@ -277,7 +281,17 @@ public final class RealmWar {
         WHERE.keySet().removeIf(id -> level.getServer().getPlayerList().getPlayer(id) == null);
     }
 
-    private static void announceBorder(ServerLevel level, ServerPlayer player, Realm realm) {
+    /** Stärke und Schwäche eines Reichs als Zeile (mit der Wirkung beim Darüberfahren). */
+    public static Component traits(Realm realm) {
+        Component strength = realm.strength().displayName().copy().withStyle(style -> style.withColor(ChatFormatting.GREEN)
+                .withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(realm.strength().description())));
+        Component weakness = realm.weakness().displayName().copy().withStyle(style -> style.withColor(ChatFormatting.RED)
+                .withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(realm.weakness().description())));
+        return Component.translatable("realm.kingdomsatwar.discover.traits", strength, weakness).withStyle(ChatFormatting.GRAY);
+    }
+
+    /** Der Titel beim ersten Betreten eines Reichs (auch für die Vorführung). */
+    public static void announceBorder(ServerLevel level, ServerPlayer player, Realm realm) {
         RealmState state = RealmState.of(level);
         boolean conquered = state.isConquered(realm);
         player.connection.send(new ClientboundSetTitlesAnimationPacket(15, 80, 25));
@@ -294,6 +308,7 @@ public final class RealmWar {
         if (!conquered) {
             player.sendSystemMessage(Component.translatable("realm.kingdomsatwar.discover.hint", realm.displayName(), realm.ruler())
                     .withStyle(ChatFormatting.GRAY));
+            player.sendSystemMessage(traits(realm));
         }
         level.playSound(null, player.blockPosition(), SoundEvents.RAID_HORN.value(), SoundSource.AMBIENT, 0.6f, 1.15f);
     }
@@ -326,7 +341,9 @@ public final class RealmWar {
             state.save(level);
             return 0;
         }
-        long due = (now - state.lastReinforcement(realm)) / REINFORCEMENT;
+        // träge Reiche brauchen doppelt so lange
+        long interval = Math.round(REINFORCEMENT * realm.reinforcementFactor());
+        long due = (now - state.lastReinforcement(realm)) / interval;
         if (due <= 0) {
             return 0;
         }
@@ -338,7 +355,7 @@ public final class RealmWar {
             }
         }
         int added = 0;
-        for (RealmCastle.Post post : piece.plan().posts()) {
+        for (RealmCastle.Post post : piece.plan().garrison(realm)) {
             if (added >= due || state.fallen(realm) <= 0) {
                 break;
             }
@@ -361,7 +378,7 @@ public final class RealmWar {
             added++;
         }
         // was nicht nachrücken konnte (alle Posten besetzt), verfällt
-        state.setLastReinforcement(realm, added >= due ? state.lastReinforcement(realm) + added * REINFORCEMENT : now);
+        state.setLastReinforcement(realm, added >= due ? state.lastReinforcement(realm) + added * interval : now);
         state.save(level);
         return added;
     }
@@ -652,22 +669,35 @@ public final class RealmWar {
             return 0;
         }
         int pay = (int) Math.min(days, MAX_TRIBUTE_DAYS);
+        // kleine Reiche zahlen weniger, reiche mehr, arme weniger (Realm#tributeScale)
+        double scale = realm.tributeScale();
+        RandomSource random = level.getRandom();
         for (int day = 0; day < pay; day++) {
             // nur Bronze: Silber und Gold entstehen allein durch Zusammenlegen und im Handel
-            insert(container, new ItemStack(ModItems.BRONZE_COIN.get(), 8 + level.getRandom().nextInt(9)));
-            insert(container, switch (level.getRandom().nextInt(6)) {
-                case 0 -> new ItemStack(Items.WHEAT, 8 + level.getRandom().nextInt(9));
-                case 1 -> new ItemStack(Items.IRON_INGOT, 2 + level.getRandom().nextInt(3));
-                case 2 -> new ItemStack(ModItems.BREAD_ROLL.get(), 4 + level.getRandom().nextInt(5));
-                case 3 -> new ItemStack(Items.LEATHER, 2 + level.getRandom().nextInt(4));
-                case 4 -> new ItemStack(Items.EMERALD, 1 + level.getRandom().nextInt(2));
-                default -> new ItemStack(Items.GOLD_NUGGET, 4 + level.getRandom().nextInt(6));
+            insert(container, new ItemStack(ModItems.BRONZE_COIN.get(), scaled(8 + random.nextInt(9), scale)));
+            // Waren: bei kleinen und armen Reichen nicht jeden Tag, bei reichen mehr
+            if (random.nextDouble() >= Math.min(1.0, scale)) {
+                continue;
+            }
+            double goods = Math.max(1.0, scale);
+            insert(container, switch (random.nextInt(6)) {
+                case 0 -> new ItemStack(Items.WHEAT, scaled(8 + random.nextInt(9), goods));
+                case 1 -> new ItemStack(Items.IRON_INGOT, scaled(2 + random.nextInt(3), goods));
+                case 2 -> new ItemStack(ModItems.BREAD_ROLL.get(), scaled(4 + random.nextInt(5), goods));
+                case 3 -> new ItemStack(Items.LEATHER, scaled(2 + random.nextInt(4), goods));
+                case 4 -> new ItemStack(Items.EMERALD, scaled(1 + random.nextInt(2), goods));
+                default -> new ItemStack(Items.GOLD_NUGGET, scaled(4 + random.nextInt(6), goods));
             });
         }
         state.setLastTribute(realm, state.lastTribute(realm) + days * DAY);
         state.save(level);
         container.setChanged();
         return pay;
+    }
+
+    /** Eine Menge nach dem Tribut des Reichs, wenigstens eins. */
+    private static int scaled(int count, double scale) {
+        return Math.max(1, (int) Math.round(count * scale));
     }
 
     private static void insert(Container container, ItemStack stack) {

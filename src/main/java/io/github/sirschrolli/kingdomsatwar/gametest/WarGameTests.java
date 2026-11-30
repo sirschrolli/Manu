@@ -71,7 +71,7 @@ final class WarGameTests {
      * es gibt Schatztruhe, Waffenkammer und Vorräte und die Banner tragen das Wappen des Reichs.
      */
     /** Eine Stammburg weit draußen bauen (Chunks laden, dann Chunk für Chunk errichten wie bei der Weltgenerierung). */
-    private static RealmCastlePiece buildCastle(GameTestHelper helper, Realm realm, Rotation rotation, int dx, int dz) {
+    static RealmCastlePiece buildCastle(GameTestHelper helper, Realm realm, Rotation rotation, int dx, int dz) {
         ServerLevel level = helper.getLevel();
         BlockPos base = helper.absolutePos(BlockPos.ZERO);
         BlockPos center = new BlockPos(base.getX() + dx, level.getSeaLevel() + 20, base.getZ() + dz);
@@ -110,8 +110,10 @@ final class WarGameTests {
         }
         AABB area = AABB.of(box);
         List<RealmWarriorEntity> warriors = level.getEntitiesOfClass(RealmWarriorEntity.class, area);
-        if (warriors.size() != RealmCastle.posts().size()) {
-            problems.add(warriors.size() + " Krieger statt " + RealmCastle.posts().size());
+        // Dornfels ist schwach besetzt: jeder dritte Posten der einfachen Krieger bleibt leer
+        int garrison = piece.plan().garrison(Realm.DORNFELS).size();
+        if (warriors.size() != garrison || garrison >= RealmCastle.posts().size()) {
+            problems.add(warriors.size() + " Krieger statt " + garrison + " (von " + RealmCastle.posts().size() + " Posten)");
         }
         if (warriors.stream().noneMatch(w -> w.role() == WarriorRole.LORD)) {
             problems.add("kein Herrscher");

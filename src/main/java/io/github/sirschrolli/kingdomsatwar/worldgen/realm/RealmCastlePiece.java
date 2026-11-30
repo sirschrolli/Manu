@@ -114,8 +114,11 @@ public class RealmCastlePiece extends StructurePiece {
             BoundingBox chunkBB, ChunkPos chunkPos, BlockPos referencePos) {
         this.prepareGround(level, chunkBB);
         VillageBuilder builder = new VillageBuilder(level, chunkBB, this.center, this.rotation, this.seed);
-        this.plan.build(builder, this.realm, this.style(), ModLootTables.REALM_TREASURY, ModLootTables.REALM_ARMORY,
-                ModLootTables.REALM_STORES);
+        // die kleineren Reiche haben kargere Truhen (es gibt viele davon), Reiche mit kargen Vorräten wenig zu essen
+        this.plan.build(builder, this.realm, this.style(),
+                this.realm.great() ? ModLootTables.REALM_TREASURY : ModLootTables.REALM_LESSER_TREASURY,
+                this.realm.great() ? ModLootTables.REALM_ARMORY : ModLootTables.REALM_LESSER_ARMORY,
+                this.realm.has(Realm.Trait.HUNGRY) ? ModLootTables.REALM_MEAGRE_STORES : ModLootTables.REALM_STORES);
         builder.finish();
         this.spawnGarrison(level, chunkBB);
     }
@@ -123,7 +126,7 @@ public class RealmCastlePiece extends StructurePiece {
     /** Die Besatzung: auf jeden Posten in diesem Chunk ein Krieger des Reichs. */
     private void spawnGarrison(WorldGenLevel level, BoundingBox chunkBB) {
         RandomSource random = RandomSource.create(this.seed ^ chunkBB.minX() * 341873128712L ^ chunkBB.minZ() * 132897987541L);
-        for (RealmCastle.Post post : this.plan.posts()) {
+        for (RealmCastle.Post post : this.plan.garrison(this.realm)) {
             BlockPos pos = this.world(new BlockPos(post.x(), post.y(), post.z()));
             if (!chunkBB.isInside(pos)) {
                 continue;

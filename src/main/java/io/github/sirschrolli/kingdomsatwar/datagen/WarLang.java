@@ -166,6 +166,12 @@ final class WarLang {
             text.add("realm.kingdomsatwar.trait." + trait[0] + ".desc", trait[3], trait[4]);
         }
         text.add("realm.kingdomsatwar.enter", "Border – %s", "Grenze – %s");
+        text.add("realm.kingdomsatwar.discover.traits", "Strength: %s · Weakness: %s", "Stärke: %s · Schwäche: %s");
+        // die Dörfer der Reiche
+        text.add("realm.kingdomsatwar.village", "%s · %s", "%s · %s");
+        text.add("realm.kingdomsatwar.village.yours", "%s · your land (once %s)", "%s · dein Land (einst %s)");
+        text.add("realm.kingdomsatwar.village.conquered", "%s · conquered land (once %s)", "%s · erobertes Land (einst %s)");
+        text.add("realm.kingdomsatwar.village.war", "%s · %s – at war with you!", "%s · %s – im Krieg mit dir!");
     }
 
     private static void emblemNeuter(Text text, String id, String nounEn, String nounDe) {

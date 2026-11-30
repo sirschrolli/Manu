@@ -279,6 +279,54 @@ public final class Realm implements StringRepresentable {
         return this.strength == trait || this.weakness == trait;
     }
 
+    // ---------------------------------------------------------------------------------
+    // Was Stärke und Schwäche im Spiel bewirken
+    // ---------------------------------------------------------------------------------
+
+    /**
+     * Faktor auf den Tribut eines eroberten Reichs: nach der Größe des Sitzes (ein Bergfried zahlt zwei Fünftel einer Stammburg),
+     * mit reicher Schatzkammer anderthalbmal, arm nur halb so viel.
+     */
+    public double tributeScale() {
+        double seat = switch (this.seat) {
+            case KEEP -> 0.4;
+            case CASTLE -> 0.6;
+            case FORTRESS -> 0.85;
+            case STRONGHOLD -> 1.0;
+        };
+        return seat * (this.has(Trait.RICH) ? 1.5 : this.has(Trait.POOR) ? 0.5 : 1.0);
+    }
+
+    /** Faktor auf die Lebenskraft der Krieger (wehrhaft: ein Viertel mehr). */
+    public double healthFactor() {
+        return this.has(Trait.STALWART) ? 1.25 : 1.0;
+    }
+
+    /** Faktor auf die Streuung der Schützen (gute Schützen zielen fast doppelt so genau, schlechte viel schlechter). */
+    public float aimFactor() {
+        return this.has(Trait.MARKSMEN) ? 0.55f : this.has(Trait.POOR_AIM) ? 1.8f : 1.0f;
+    }
+
+    /** Faktor auf die Pause zwischen zwei Schüssen. */
+    public float shotPauseFactor() {
+        return this.has(Trait.MARKSMEN) ? 0.75f : this.has(Trait.POOR_AIM) ? 1.25f : 1.0f;
+    }
+
+    /** Faktor auf die Zeit, bis eine gefallene Wache ersetzt wird (träge: doppelt so lang). */
+    public double reinforcementFactor() {
+        return this.has(Trait.SLOW) ? 2.0 : 1.0;
+    }
+
+    /** Faktor auf die Zeit zwischen zwei Heerhaufen (zerstritten: anderthalbmal so lang). */
+    public double raidIntervalFactor() {
+        return this.has(Trait.QUARRELSOME) ? 1.5 : 1.0;
+    }
+
+    /** Wie viel Rabatt die Händler in den Dörfern dieses Reichs geben (Händler: ein Fünftel). */
+    public float tradeDiscount() {
+        return this.has(Trait.TRADERS) ? 0.2f : 0.0f;
+    }
+
     /** Feld der Welt eines kleineren Reichs (x). */
     public int cellX() {
         return this.cellX;

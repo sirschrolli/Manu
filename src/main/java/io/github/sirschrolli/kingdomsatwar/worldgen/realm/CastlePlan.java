@@ -40,6 +40,27 @@ public interface CastlePlan {
     /** Wo die Besatzung steht. */
     List<RealmCastle.Post> posts();
 
+    /**
+     * Die Besatzung eines bestimmten Reichs: Ist es schwach besetzt, bleibt jeder dritte Posten der Fußknechte und Schützen leer
+     * (Herrscher, Ritter und Hauptmann stehen immer).
+     */
+    default List<RealmCastle.Post> garrison(Realm realm) {
+        List<RealmCastle.Post> all = this.posts();
+        if (!realm.has(Realm.Trait.UNDERMANNED)) {
+            return all;
+        }
+        List<RealmCastle.Post> out = new java.util.ArrayList<>();
+        int plain = 0;
+        for (RealmCastle.Post post : all) {
+            boolean simple = post.role().equals("footman") || post.role().equals("archer") || post.role().equals("crossbowman");
+            if (simple && plain++ % 3 == 2) {
+                continue;
+            }
+            out.add(post);
+        }
+        return List.copyOf(out);
+    }
+
     /** Baut die Burg in der Bauweise {@code style} (bei den großen Reichen immer die eigene, sonst nach dem Klima am Sitz). */
     void build(VillageBuilder b, Realm realm, CastleStyle style, ResourceKey<LootTable> treasury, ResourceKey<LootTable> armory,
             ResourceKey<LootTable> stores);

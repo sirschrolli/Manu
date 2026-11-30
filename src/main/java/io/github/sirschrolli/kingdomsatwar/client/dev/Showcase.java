@@ -175,6 +175,7 @@ final class Showcase {
                 case "citadelmap" -> CitadelShowcase.citadel(steps, false, true);
                 case "sites" -> SitesShowcase.sites(steps);
                 case "castles" -> CastleShowcase.castles(steps);
+                case "reiche" -> RealmsShowcase.realms(steps);
                 case "castleworld" -> CastleShowcase.castleWorld(steps);
                 case "conquest" -> CastleShowcase.conquest(steps);
                 case "crystals" -> HeroShowcase.crystals(steps);

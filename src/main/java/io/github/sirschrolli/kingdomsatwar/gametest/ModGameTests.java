@@ -301,6 +301,7 @@ public final class ModGameTests {
         NetworkGameTests.init();   // Mehrspieler: Nachrichten, Gegenstände und Spielerdaten kommen übers Netz heil an
         PartyGameTests.init();     // Mehrspieler: Bosse gemeinsam bekämpfen (stärker je Mitstreiter, Beute für jeden)
         WarGameTests.init();       // Krieg der Königreiche: Stammburgen und ihre Besatzung
+        RealmsGameTests.init();    // die vielen Reiche (3.0): Namen, Bergfried, Burg, Eroberung, Stärken und Schwächen
         RulesGameTests.init();     // Regeln: Mod-Sperre, Koordinaten, Härte, Verzauberungen
         KawCommandGameTests.init(); // /kaw: Dimensionen, Bosse, Bauwerke, Landeplätze, Reisen per Klick
         BossLootGameTests.init(); // Beute der Bosse, die mehrfach kommen: Sonderstück beim ersten Sieg sicher, danach selten
@@ -395,6 +396,7 @@ public final class ModGameTests {
         VillageGameTests.register(event, environment);
         SiteGameTests.register(event, environment);
         WarGameTests.register(event, environment);
+        RealmsGameTests.register(event, environment);
         RulesGameTests.register(event, environment);
         KawCommandGameTests.register(event, environment);
         BossLootGameTests.register(event, environment);

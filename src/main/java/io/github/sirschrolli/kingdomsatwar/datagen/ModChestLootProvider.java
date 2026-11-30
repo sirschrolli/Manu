@@ -523,6 +523,30 @@ public class ModChestLootProvider implements LootTableSubProvider {
                 .withPool(pool(4, 7, item(ModItems.BREAD_ROLL.get(), 8, 2, 6), item(ModItems.COOKED_VENISON.get(), 5, 1, 4),
                         item(ModItems.ALE.get(), 5, 1, 3), item(ModItems.WINE.get(), 3, 1, 2), item(Items.WHEAT, 5, 3, 9),
                         item(Items.CARROT, 4, 2, 6), item(Items.POTATO, 4, 2, 6), item(Items.APPLE, 4, 1, 4), item(Items.SALMON, 2, 1, 3))));
+        // seit 3.0: die Bergfriede und Burgen der kleineren Reiche – es gibt viele davon, darum karg (keine Krone, kein Diamant)
+        this.output.accept(ModLootTables.REALM_LESSER_TREASURY, coins(LootTable.lootTable().withPool(crystals(10, 8)), 6, 16, 0, 2, 0.0f)
+                .withPool(pool(2, 4, item(Items.GOLD_NUGGET, 6, 3, 8), item(Items.EMERALD, 4, 1, 2), item(Items.GOLD_INGOT, 3, 1, 2),
+                        item(Items.IRON_INGOT, 5, 1, 3), item(ModItems.GEMSTONE.get(), 1, 1, 1), item(Items.AMETHYST_SHARD, 3, 2, 4)))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(LootItem.lootTableItem(Items.BOOK).setWeight(2).apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.enchantments)))
+                        .add(EmptyLootItem.emptyItem().setWeight(10)))
+                .withPool(riddleMap(0.05f)));
+        this.output.accept(ModLootTables.REALM_LESSER_ARMORY, coins(LootTable.lootTable(), 0, 4, 0, 0, 0.0f)
+                .withPool(pool(2, 4, item(Items.ARROW, 6, 4, 12), item(Items.IRON_INGOT, 4, 1, 3), item(Items.LEATHER, 3, 1, 4),
+                        item(Items.STRING, 3, 2, 5), item(Items.IRON_NUGGET, 4, 3, 8), item(Items.SHIELD, 1, 1, 1)))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(LootItem.lootTableItem(Items.IRON_SWORD).setWeight(3)
+                                .apply(SetItemDamageFunction.setDamage(ContextFloatProviders.between(0.3f, 0.8f))))
+                        .add(LootItem.lootTableItem(ModItems.STEEL_SWORD.get()).setWeight(1)
+                                .apply(SetItemDamageFunction.setDamage(ContextFloatProviders.between(0.4f, 0.9f))))
+                        .add(LootItem.lootTableItem(Items.CROSSBOW).setWeight(2)
+                                .apply(SetItemDamageFunction.setDamage(ContextFloatProviders.between(0.3f, 0.8f))))
+                        .add(LootItem.lootTableItem(Items.IRON_HELMET).setWeight(2)
+                                .apply(SetItemDamageFunction.setDamage(ContextFloatProviders.between(0.3f, 0.8f))))
+                        .add(EmptyLootItem.emptyItem().setWeight(8))));
+        this.output.accept(ModLootTables.REALM_MEAGRE_STORES, LootTable.lootTable()
+                .withPool(pool(2, 3, item(ModItems.BREAD_ROLL.get(), 8, 1, 3), item(Items.WHEAT, 5, 2, 5), item(Items.CARROT, 4, 1, 3),
+                        item(Items.POTATO, 4, 1, 3), item(Items.APPLE, 3, 1, 2))));
     }
 
     /**
