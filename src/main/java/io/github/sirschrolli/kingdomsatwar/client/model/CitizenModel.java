@@ -209,11 +209,12 @@ public class CitizenModel extends HumanoidModel<CitizenRenderState> {
             this.rightLeg.yRot = Mth.lerp(s, this.rightLeg.yRot, 0.28f);
             this.leftLeg.xRot = Mth.lerp(s, this.leftLeg.xRot, -1.45f);
             this.leftLeg.yRot = Mth.lerp(s, this.leftLeg.yRot, -0.28f);
+            // die Hände hoch und weit auseinander (ein V über den Schultern – sonst verschwinden sie neben dem Kopf)
             float tremble = Mth.sin(state.ageInTicks * 0.9f) * 0.03f;
-            this.rightArm.xRot = Mth.lerp(s, this.rightArm.xRot, -2.95f + tremble);
-            this.rightArm.zRot = Mth.lerp(s, this.rightArm.zRot, 0.32f);
-            this.leftArm.xRot = Mth.lerp(s, this.leftArm.xRot, -2.95f - tremble);
-            this.leftArm.zRot = Mth.lerp(s, this.leftArm.zRot, -0.32f);
+            this.rightArm.xRot = Mth.lerp(s, this.rightArm.xRot, -2.7f + tremble);
+            this.rightArm.zRot = Mth.lerp(s, this.rightArm.zRot, -0.62f);
+            this.leftArm.xRot = Mth.lerp(s, this.leftArm.xRot, -2.7f - tremble);
+            this.leftArm.zRot = Mth.lerp(s, this.leftArm.zRot, 0.62f);
             this.head.xRot = Mth.lerp(s, this.head.xRot, 0.38f);
             // was an den Beinen hängt (Schurz, Rock), folgt ihnen nach vorn
             this.flapFront.xRot = Mth.lerp(s, this.flapFront.xRot, -1.3f);

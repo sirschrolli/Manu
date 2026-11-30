@@ -47,7 +47,7 @@ final class ReignLang {
                         "Taxes bring a quarter more, and the traders in your land give 5 % more.",
                         "Steuern bringen ein Viertel mehr, und die Händler in deinem Land geben 5 % mehr Rabatt.",
                         "The citizens grumble about the tolls (mood −1 a day).", "Die Bürger murren über die Zölle (Stimmung −1 am Tag).",
-                        "+25 % taxes, 5 % off in your land", "+25 % Steuern, 5 % Rabatt im Land", "Mood −1 a day", "Stimmung −1 am Tag"},
+                        "+25 % taxes, traders −5 %", "+25 % Steuern, Händler −5 %", "Mood −1 a day", "Stimmung −1 am Tag"},
                 {"corvee", "Corvée", "Frondienst",
                         "The peasants help on the building sites – your builders work faster.",
                         "Die Bauern helfen auf den Baustellen – deine Baumeister bauen schneller.",
@@ -78,7 +78,7 @@ final class ReignLang {
             }
         }
         text.add("reign.kingdomsatwar.decree.set.none", "The decree is revoked.", "Der Erlass ist aufgehoben.");
-        text.add("reign.kingdomsatwar.decree.herald", "📜 Hear ye! In %s the following now applies: %s.", "📜 Hört, hört! In %s gilt nun: %s.");
+        text.add("reign.kingdomsatwar.decree.herald", "⚜ Hear ye! In %s the following now applies: %s.", "⚜ Hört, hört! In %s gilt nun: %s.");
 
         // Spione
         text.add("reign.kingdomsatwar.spy.sent.plans", "A spy sets out for %s to steal its war plans.",
@@ -128,7 +128,8 @@ final class ReignLang {
         text.add("gui.kingdomsatwar.town.tab.reign", "Rule", "Herrschaft");
         text.add("gui.kingdomsatwar.town.reign.taxes", "Taxes", "Steuern");
         text.add("gui.kingdomsatwar.town.reign.per_day", "a day", "am Tag");
-        text.add("gui.kingdomsatwar.town.reign.tax_line", "%s – %s per citizen a day", "%s – %s je Bürger am Tag");
+        text.add("gui.kingdomsatwar.town.reign.per_day_short", "/day", "/Tag");
+        text.add("gui.kingdomsatwar.town.reign.tax_line", "%s – %s per citizen", "%s – %s je Bürger");
         text.add("gui.kingdomsatwar.town.reign.tax_free", "%s – the citizens pay nothing", "%s – die Bürger zahlen nichts");
         text.add("gui.kingdomsatwar.town.reign.tax.pays", "%s per citizen and day", "%s je Bürger und Tag");
         text.add("gui.kingdomsatwar.town.reign.tax.free", "The citizens pay nothing", "Die Bürger zahlen nichts");
@@ -159,6 +160,8 @@ final class ReignLang {
         text.add("gui.kingdomsatwar.town.reign.collect.hint", "Take what lies in the treasury. It holds at most a week's income (%s).",
                 "Nimm, was in der Stadtkasse liegt. Sie fasst höchstens, was in einer Woche einkommt (%s).");
         text.add("gui.kingdomsatwar.town.reign.income.rising", "No taxes during the uprising", "Im Aufstand keine Steuern");
+        text.add("gui.kingdomsatwar.town.reign.income.hint", "A day: %s in taxes, %s from the fief villages",
+                "Am Tag: %s Steuern, %s aus den Lehensdörfern");
         text.add("gui.kingdomsatwar.town.reign.fiefs", "Fief villages: %s", "Lehensdörfer: %s");
         text.add("gui.kingdomsatwar.town.reign.no_fiefs", "No village in your land", "Kein Dorf in deinem Land");
         text.add("gui.kingdomsatwar.town.reign.fiefs.hint",
@@ -166,7 +169,8 @@ final class ReignLang {
                 "Dörfer in deinem abgesteckten Land sind deine Lehen: Jedes zahlt %s am Tag in die Stadtkasse und schickt Männer, wenn du den Heerbann rufst.");
         text.add("gui.kingdomsatwar.town.reign.no_fiefs.hint", "Stake out land with border stones – the villages inside it become your fiefs.",
                 "Stecke mit Grenzsteinen Land ab – die Dörfer darin werden deine Lehen.");
-        text.add("gui.kingdomsatwar.town.reign.levy", "Call the levy", "Heerbann rufen");
+        text.add("gui.kingdomsatwar.town.reign.levy", "Levy", "Heerbann");
+        text.add("gui.kingdomsatwar.town.reign.levy.call", "Call the levy", "Heerbann rufen");
         text.add("gui.kingdomsatwar.town.reign.levy.men", "%s men", "%s Mann");
         text.add("gui.kingdomsatwar.town.reign.levy.tomorrow", "again tomorrow", "morgen wieder");
         text.add("gui.kingdomsatwar.town.reign.levy.days", "in %s days", "in %s Tagen");
@@ -200,10 +204,11 @@ final class ReignLang {
         text.add("gui.kingdomsatwar.town.reign.mission.cost", "Costs %s · back after half a day", "Kostet %s · zurück nach einem halben Tag");
         text.add("gui.kingdomsatwar.town.reign.mission.risk", "If he is caught, the realm takes it as a declaration of war.",
                 "Wird er gefasst, gilt das als Kriegserklärung.");
-        text.add("gui.kingdomsatwar.town.reign.spies.away", "In %s (%s) – back in %s min.", "In %s (%s) – zurück in %s Min.");
-        text.add("gui.kingdomsatwar.town.reign.spies.report.success", "Last: %s in %s – done ✔", "Zuletzt: %s in %s – gelungen ✔");
-        text.add("gui.kingdomsatwar.town.reign.spies.report.failed", "Last: %s in %s – in vain", "Zuletzt: %s in %s – vergebens");
-        text.add("gui.kingdomsatwar.town.reign.spies.report.caught", "Last: %s in %s – caught!", "Zuletzt: %s in %s – gefasst!");
+        text.add("gui.kingdomsatwar.town.reign.spies.away", "%s: back in %s min.", "%s: noch %s Min.");
+        text.add("gui.kingdomsatwar.town.reign.spies.away.hint", "Your spy is in %s.", "Dein Spion ist in %s.");
+        text.add("gui.kingdomsatwar.town.reign.spies.report.success", "✔ %s in %s", "✔ %s in %s");
+        text.add("gui.kingdomsatwar.town.reign.spies.report.failed", "✘ %s in %s – in vain", "✘ %s in %s – vergebens");
+        text.add("gui.kingdomsatwar.town.reign.spies.report.caught", "⚔ %s in %s – caught!", "⚔ %s in %s – gefasst!");
         text.add("gui.kingdomsatwar.town.reign.spies.idle", "A spy stays away for half a day.", "Ein Spion bleibt einen halben Tag fort.");
     }
 }

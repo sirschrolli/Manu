@@ -127,8 +127,11 @@ final class RebelGoals {
                 }
             } else {
                 this.citizen.getNavigation().stop();
-                if (town != null) {
-                    // zum Banner hin – dem Sitz des Herrn
+                // wer zuschaut, wird angefunkelt – sonst geht der Blick zum Banner, dem Sitz des Herrn
+                Player near = this.citizen.level().getNearestPlayer(this.citizen, 16.0);
+                if (near != null && !near.isSpectator()) {
+                    this.citizen.getLookControl().setLookAt(near, 10.0f, 30.0f);
+                } else if (town != null) {
                     BlockPos banner = town.banner();
                     this.citizen.getLookControl().setLookAt(banner.getX() + 0.5, banner.getY() + 1.5, banner.getZ() + 0.5, 10.0f, 30.0f);
                 }
@@ -139,15 +142,20 @@ final class RebelGoals {
             }
         }
 
-        /** Ein Platz drei bis sechs Blöcke vor dem Stadtbanner. */
+        /** Ein Platz drei bis sechs Blöcke vor dem Stadtbanner – auf der Seite, von der er kommt. */
         private @Nullable BlockPos pick() {
             Town town = this.citizen.town();
             if (town == null || this.citizen.level().dimension() != town.dimension()) {
                 return null;
             }
             BlockPos banner = town.banner();
+            double dx = this.citizen.getX() - (banner.getX() + 0.5);
+            double dz = this.citizen.getZ() - (banner.getZ() + 0.5);
+            boolean near = dx * dx + dz * dz < 1.0;
+            double from = Math.atan2(dz, dx);
             for (int attempt = 0; attempt < 8; attempt++) {
-                double angle = this.citizen.getRandom().nextDouble() * Math.PI * 2.0;
+                double angle = near ? this.citizen.getRandom().nextDouble() * Math.PI * 2.0
+                        : from + (this.citizen.getRandom().nextDouble() - 0.5) * 0.8;
                 double r = 3.0 + this.citizen.getRandom().nextDouble() * 3.0;
                 BlockPos column = banner.offset((int) Math.round(Math.cos(angle) * r), 0, (int) Math.round(Math.sin(angle) * r));
                 BlockPos top = this.citizen.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);

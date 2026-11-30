@@ -195,6 +195,44 @@ Lehnsherr bekommt es, sobald er da ist.
 **Das Fenster:** `TownView.LordView` je anderes Reich (Stand, über den Lehnsherrn bestimmt, Angebote, Waffenruhe in Tagen, Tribut und
 Schuld, ob der Herr da ist, was der Betrachter tun kann); im Stadtfenster der Reiter „Reiche“ (`TownActions.REALM`).
 
+## Herrschen (3.0.4)
+
+**Wie regiert wird** (`war/ReignState`, Anhang `reign` an der Oberwelt, nach der Kennung der Siedlung): Steuer, Stimmung (0–100,
+anfangs 60), Stadtkasse, der zuletzt abgerechnete Tag, Erlass (mit dem Tag seiner letzten Änderung), wann zuletzt der Heerbann kam,
+wer sich gerade erhoben hat (und wie viele es anfangs waren), der Spion unterwegs (Reich, Mission, wer ihn schickte, wann er zurück
+ist), der letzte Bericht und die Zahl der Lehensdörfer. Wird eine Siedlung aufgelöst, ist alles vergessen.
+
+**Jeden Morgen** (`war/Reign`, alle fünf Sekunden aus `RealmWar` geprüft; nach einem Zeitsprung höchstens sieben Tage): Steuern
+(je Bürger 0, 1, 2, 3, 4 Bronze; Marktrecht ein Viertel mehr) und der Zins der Lehensdörfer (4 Bronze je Dorf) fließen in die Kasse
+(höchstens eine Woche Einkommen, mindestens 1 Gold; im Aufstand nichts); Festtage kosten 9 Bronze (oder enden); die Stimmung ändert
+sich nach Steuer (+3, +1, 0, −3, −6), Erlass und Hunger (−5, wenn ein Drittel der anwesenden Bürger hungert). Unter 25 bricht mit
+(25 − Stimmung) × 4 % ein Aufstand los (nicht mit strengem Recht, erst ab drei Bürgern), sonst wird der Herr gewarnt.
+
+**Aufstand:** Ein Drittel der anwesenden Bürger (2 bis 6) erhebt sich (`CitizenEntity`, Zustand 1): Werkzeug oder Fackel in der Hand,
+vorrangige Ziele (`RebelGoals`): zuschlagen (immer 3 Schaden), sonst auf der eigenen Seite des Banners zusammenrotten und Zuschauer
+anfunkeln. Ziele sind Herr, Mitregenten (nicht im Kreativmodus) und deren Soldaten; die Soldaten des Herrn greifen sie ihrerseits an.
+Bei 30 % Gesundheit gibt ein Aufständischer auf (Zustand 2: sitzt mit erhobenen Händen; Herr, Mitregenten und ihre Leute können ihm
+nichts mehr tun). Sind alle besiegt (oder fort), ist der Aufstand niedergeschlagen: Stimmung mindestens 40, alle kommen zur Ruhe und zu
+Kräften. Steuer „keine“ beendet ihn sofort (Stimmung +10). Wer nicht geladen war, kommt beim Laden zur Ruhe.
+
+**Erlasse** (nur gekrönt, höchstens eine Änderung am Tag; ohne Krone gilt keiner): Marktrecht (Steuern +25 %, Händler im eigenen Land
++5 % Rabatt; −1), Frondienst (Baumeister: kürzere Pausen zwischen den Blöcken; −2), Wehrpflicht (Heerbann 3 statt 2 Mann je Dorf, alle
+zwei statt drei Tage; −2), strenges Recht (kein Aufstand; −3), Festtage (+5; 9 Bronze am Tag). Ein Herold verkündet sie in der Siedlung.
+
+**Lehen und Heerbann:** Lehensdörfer sind die Dörfer (keine Vampirdörfer) im abgesteckten Land (Hülle der Grenzsteine), einmal je
+Minute gezählt. Der Heerbann: 2 Mann je Dorf (höchstens drei Dörfer) – Spießträger und Bogenschützen, Rekruten –, die dem Herrn
+folgen und nach einem Tag heimgehen (`SoldierEntity.levyUntil`).
+
+**Spione:** in die Reiche, die der Spieler gesehen hat (ohne eroberte und herrscherlose), 18 Bronze, einer je Siedlung, zurück nach
+einem halben Tag. Gelingen zu 65 % (zerstritten +15, schwach besetzt +10, wehrhaft −10; 30–90 %), sonst je zur Hälfte vergebens oder
+gefasst (`Diplomacy.war`). Pläne: Lage der Burg (Richtung, Entfernung von der Siedlung, Koordinaten) und Wachen; drei Tage +15 %
+Schaden der eigenen Soldaten gegen seine Krieger (`Pact.intelUntil` für Herr, Mitregenten und Absender). Sabotage: drei Tage kein
+Nachschub, seine Krieger −20 % Schaden (`sabotagedUntil` am Reich). Gerüchte: drei Tage ergeben sich Ritter und Hauptleute doppelt
+so oft, Frieden ein Drittel billiger (`Pact.rumourUntil`).
+
+**Das Fenster:** `TownView.ReignView` (nur für Herr und Mitregenten); im Stadtfenster der Reiter „Herrschaft“ mit vier Feldern
+(`TownActions.TAX`, `DECREE`, `TREASURY`, `LEVY`, `SPY`); hat das Fenster viele Reiter, zeigen die nicht gewählten nur ihr Bild.
+
 ## Die Schritte
 
 1. **Umbau ohne neue Inhalte:** Das Reich ist kein festes Aufzählungsglied mehr, sondern ein Wert mit Kennung; der Zustand

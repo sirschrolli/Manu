@@ -8,7 +8,7 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
-> **3.0.3 – Mehrspieler: Reiche der Spieler.** Jede Siedlung mit Stadtbanner ist jetzt ein **Reich**, und ihr Herr verhandelt mit den anderen Spielern – im Stadtfenster im neuen Reiter **„Reiche“**. Ein **Bündnis** (der eine bietet es an, der andere nimmt an – auch mit einem Klick im Chat) lässt die Heere Seite an Seite kämpfen. Eine **Fehde** ruft ein **Herold** im ganzen Land aus: Die Soldaten beider Reiche greifen einander an (die Spieler selbst nur, wo Spieler gegen Spieler erlaubt ist), und die Wachen melden den Feind im Land. Nach dem **Frieden** ruht die Fehde drei Tage. Wer einem anderen den **Lehnseid** leistet, wird sein **Vasall**: Er zahlt ihm jeden Tag **Tribut** (nach der Größe seiner Siedlung, 3 Bronze bis 2 Silber) und folgt ihm in jede Fehde – dessen Verbündete und Feinde sind auch seine; mit anderen verhandelt er nicht selbst. Der Lehnsherr kann ihn freilassen; sagt er sich los, ist das **Lehnsbruch** und heißt Fehde. An der Grenze liest man, wie man steht: „verbündet“, „Feindesland!“, „dein Lehen“. Neu sind auch `/kaw reich` und drei Fortschritte.
+> **3.0.4 – Herrschen.** Im Stadtfenster regierst du jetzt im neuen Reiter **„Herrschaft“**: Du legst die **Steuern** fest (keine bis erdrückend, 0 bis 4 Bronze je Bürger und Tag), die jeden Morgen in die **Stadtkasse** fließen – doch je höher, desto unzufriedener die Bürger. Sinkt ihre **Stimmung** unter 25, gärt es, und eines Morgens bricht ein **Aufstand** los: Bürger greifen zu Mistgabel, Axt und Fackel und gehen auf dich, deine Mitregenten und eure Soldaten los. Wer besiegt ist, gibt auf und bittet mit erhobenen Händen um Gnade – erlässt du die Steuern, legen sie die Waffen nieder. Die Dörfer in deinem Land sind deine **Lehen**: Sie zahlen Zins in die Stadtkasse und stellen auf Ruf den **Heerbann** – Bauern mit Spieß und Bogen, die einen Tag mit dir ziehen. Als gekrönter Herrscher verkündest du **königliche Erlasse** (Marktrecht, Frondienst, Wehrpflicht, strenges Recht, Festtage – jedes Gesetz mit Vor- und Nachteil), und deine **Spione** stehlen die Kriegspläne fremder Reiche, sabotieren ihren Nachschub oder streuen Gerüchte – wer gefasst wird, bringt Krieg. Dazu fünf Fortschritte.
 >
 > **3.0.2 – Verhandeln.** An jedem Hof steht jetzt ein **Gesandter** neben dem Herrscher – im Rock seines Reichs, mit Federbarett und gesiegelter Urkunde. Mit einer **weißen Fahne** (einem weißen Banner) kommt man auch im Krieg unbehelligt bis zu ihm. Bei ihm schließt man **Frieden** (gegen Sühnegeld – je mehr Krieger das Reich verloren hat, desto weniger; ein geschlagenes Reich **unterwirft sich** und zahlt **Tribut**), einen **Handelsvertrag** (10 % günstiger in seinen Dörfern) und später ein **Bündnis** (15 %, seine Krieger stehen einem bei, und es schickt **Waffenhilfe**). Ritter ergeben sich manchmal – sie sinken auf ein Knie, legen Schwert und Schild ab und geben ihr **Ehrenwort** – beim Gesandten tauscht man es gegen eigene Soldaten, die in **Gefangenschaft** geraten sind, oder fordert Lösegeld. Wer die Waffenruhe bricht oder unter der weißen Fahne angreift, mit dem verhandelt das Reich drei Tage nicht.
 >
@@ -538,6 +538,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Herrschen** (seit 3.0.4): Reiter „Herrschaft“ im Stadtfenster (kompakte Reiterleiste bei vielen Reitern); Steuern in fünf Stufen, Stadtkasse (eine Woche), Stimmung der Bürger; Aufstand mit Werkzeug und Fackel (die Aufständischen rotten sich am Banner zusammen, gehen auf Herrn, Mitregenten und Soldaten los, geben besiegt auf und bitten um Gnade; niedergeschlagen oder durch erlassene Steuern beendet); Lehensdörfer zahlen Zins und stellen den Heerbann; fünf königliche Erlasse mit Vor- und Nachteil (nur gekrönt); Spione: Pläne, Sabotage, Gerüchte – oder gefasst und Krieg; fünf Fortschritte | ✅ fertig |
 | **Reiche der Spieler** (seit 3.0.3): jede Siedlung mit Banner ist ein Reich; Reiter „Reiche“ im Stadtfenster; Bündnis (anbieten, annehmen, auch im Chat), Fehde mit Herold (die Heere kämpfen, die Wachen melden den Feind, Grenztitel „Feindesland“), Frieden mit drei Tagen Waffenruhe, Lehnseid mit täglichem Tribut (der Vasall folgt seinem Herrn), Freilassen und Lehnsbruch; `/kaw reich`; drei Fortschritte | ✅ fertig |
 | **Verhandeln** (seit 3.0.2): ein Gesandter an jedem Hof (mit der Burg und in alten Welten; eigenes Fenster); weiße Fahne; Frieden gegen Sühnegeld, Unterwerfung mit Tribut, Handelsvertrag, Bündnis mit Waffenhilfe; Wortbruch und Verrat; Ritter ergeben sich und geben ihr Ehrenwort; eigene Soldaten in Gefangenschaft, Austausch, Lösegeld und Freikaufen; drei Fortschritte | ✅ fertig |
 | **Land und Grenzen** (seit 3.0.1): Grenzsteine an allen Grenzen der Reiche (zur Laufzeit gesetzt, auch in alten Welten; beide Wappen gemalt; Rechtsklick liest sie; Grenzfrevel heißt Krieg mit beiden Reichen); Wachtürme an den Grenzen (Bauwerk, zwei Entwürfe in der Bauweise des Reichs) mit Turmwache, Glocke und Streife; das eigene Land mit Grenzsteinen abstecken (Hülle, Reichweite nach der Stufe, Landnahme mit Warnung und Krieg, Grenzen sichtbar mit dem Stein in der Hand); Dörfer im eigenen Land; Wachen melden Eindringlinge; drei Fortschritte | ✅ fertig |
@@ -582,6 +583,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Herrschen (3.0.4): der Reiter „Herrschaft“ im Stadtfenster mit Steuern, Stimmung, Stadtkasse, Lehen, Erlass und Spionen; der Tipp zu den erdrückenden Steuern; der Tipp zu den Festtagen; der Tipp zur Mission „Pläne“; der Heerbann aus den Lehensdörfern; der Herold verkündet die Festtage, ein Spion bringt die Kriegspläne; Aufstand – die Bürger rotten sich mit Werkzeug und Fackel vor dem Banner zusammen; zwei sind besiegt und bitten um Gnade; die Wachen des Herrn stellen sich den übrigen](docs/bilder/herrschen_3_0_4.jpg)
 
 ![Mehrspieler (3.0.3): der Chat mit dem Herold und zwei Angeboten zum Anklicken; der Reiter „Reiche“ im Stadtfenster mit Angeboten, Fehde, Bündnis und Frieden; der Tipp zum Lehnseid; angenommen – eine Vasallin und ein Bündnis mehr; ihr Tribut; die Fehde auf dem Feld; Feindesland; verbündetes Land; `/kaw reich`](docs/bilder/mehrspieler_3_0_3.jpg)
 
@@ -647,7 +650,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 1. Auf GitHub oben auf **Actions** klicken.
 2. Den neuesten erfolgreichen Lauf von **Build** öffnen (grüner Haken).
-3. Unten bei **Artifacts** die Datei **kingdomsatwar-3.0.3.jar** herunterladen
+3. Unten bei **Artifacts** die Datei **kingdomsatwar-3.0.4.jar** herunterladen
    (dafür musst du bei GitHub angemeldet sein).
 
 Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
@@ -655,7 +658,7 @@ Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
 **Installieren**
 
 1. NeoForge für 26.3 installieren und das NeoForge-Profil einmal im Launcher starten.
-2. Die Datei `kingdomsatwar-3.0.3.jar` in den Ordner `mods` kopieren
+2. Die Datei `kingdomsatwar-3.0.4.jar` in den Ordner `mods` kopieren
    (Windows: `%appdata%\.minecraft\mods`).
 3. Minecraft mit dem NeoForge-Profil starten und eine **neue** Welt anlegen: Die neuen Biome gibt es nur in neu
    angelegten Welten; Dörfer, die neuen Bauwerke, Erze, Kreaturen, Blumen, der Siegelkreis, die Drachennester und
@@ -676,13 +679,13 @@ Im Kreativmodus gibt es sechzehn eigene Tabs.
 Kingdoms at War läuft nur mit freigegebenen Mods (siehe „Regeln“) – dazu gehört **Essential**
 ([essential.gg](https://essential.gg/)). Damit öffnest du deine Welt für Freunde, ohne selbst einen Server aufzusetzen:
 
-1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-3.0.3.jar` in den Ordner `mods` legen.
+1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-3.0.4.jar` in den Ordner `mods` legen.
 2. Deine Welt starten, mit **Esc** das Pausenmenü öffnen, im Menü von Essential auf **Host** und dann **Start Hosting**
    klicken und Freunde einladen (bis zu acht spielen gleichzeitig).
 3. Jeder Mitspieler braucht genau dasselbe: NeoForge 26.3, **dieselbe Version** von Kingdoms at War und Essential.
 
 Dein Spiel ist dabei der Server – solange du spielst, können die anderen in deine Welt. Statt Essential geht auch
-**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-3.0.3.jar` im Ordner `mods`. Jeder hat seinen
+**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-3.0.4.jar` im Ordner `mods`. Jeder hat seinen
 eigenen Helden, sein eigenes Heer, seine eigenen Siedlungen, sein Fangbuch und sein Intro; die Geschichte der Welt (die
 Chronik), die Bosse und die fremden Reiche erlebt ihr gemeinsam. Tipp: Mit `/gamerule pvp false` können Spieler einander
 nicht verletzen – und ihre Heere verschonen einander dann auch.
@@ -708,9 +711,52 @@ Verbündeten und Feinde sind deine, mit anderen verhandelt er für dich. Wer Vas
 kann seinen Vasallen **freilassen**; sagt sich der Vasall **los**, ist das Lehnsbruch – und Fehde. Verhandeln darf nur der Herr einer
 Siedlung, seine Mitregenten sehen, wie es steht. `/kaw reich` zeigt es im Chat.
 
+**Herrschen (seit 3.0.4):** Steuern, Stadtkasse, Heerbann und Spione stehen dem Herrn **und seinen Mitregenten** offen – nur Erlasse
+braucht die Krone. Ein Aufstand richtet sich gegen alle, die die Siedlung regieren, und gegen ihre Soldaten.
+
 ---
 
 ## Inhalte
+
+### Neu in 3.0.4: Herrschen
+
+**Der Reiter „Herrschaft“.** Im Stadtfenster (mit dem Buch und der Feder) regierst du deine Siedlung in vier Feldern: **Steuern und
+Stimmung**, **Stadtkasse und Lehen**, den **königlichen Erlass** und die **Spione**. Hat das Fenster viele Reiter, zeigen die übrigen nur
+ihr Bild – ihren Namen liest man beim Darüberfahren.
+
+**Steuern und Stimmung.** Fünf Stufen: **keine**, **mild** (1 Bronze je Bürger und Tag), **gerecht** (2), **hoch** (3) und
+**erdrückend** (4). Jeden Morgen fließen sie in die **Stadtkasse** (sie fasst höchstens, was in einer Woche einkommt; mit „Einnehmen“
+kommt es in den Geldbeutel). Die **Stimmung** der Bürger (0 bis 100) steigt ohne Steuern um 3 am Tag und mit milden um 1, bleibt bei
+gerechten und sinkt bei hohen um 3, bei erdrückenden um 6 – hungern viele Bürger, sinkt sie um weitere 5.
+
+**Aufstand.** Unter 25 gärt es (du erfährst es jeden Morgen), und jeden Morgen kann ein **Aufstand** losbrechen – je zorniger die
+Bürger, desto eher (bei 0 sicher). Ein Drittel der Bürger (zwei bis sechs) lässt alles liegen und greift zu **Werkzeug und Fackel**:
+der Bauer zur Mistgabel, der Holzfäller zur Axt, der Schmied zum Hammer, Händler und Wirt zur Fackel. Sie rotten sich vor dem Banner
+zusammen, recken ihre Waffen, funkeln jeden an, der zuschaut – und gehen auf den Herrn, seine Mitregenten und deren Soldaten los
+(deine Garnison stellt sich ihnen auch ohne dich). Solange der Aufstand währt, zahlt niemand Steuern. Wer besiegt ist, **stirbt nicht**:
+Er setzt sich, hebt die Hände und bittet um Gnade – dann kann ihm keiner von euch mehr etwas tun. Sind alle besiegt, ist der Aufstand
+**niedergeschlagen** (die Stimmung steigt auf 40, alle gehen wieder an die Arbeit). Erlässt du die Steuern ganz, legen sie sofort die
+Waffen nieder (Stimmung +10).
+
+**Lehen und Heerbann.** Die Dörfer in deinem mit Grenzsteinen abgesteckten Land sind deine **Lehensdörfer**: Jedes zahlt jeden Tag
+4 Bronze in die Stadtkasse. Rufst du den **Heerbann**, kommen aus jedem Lehensdorf (höchstens drei) zwei Bauern mit Spieß oder Bogen;
+sie ziehen einen Tag lang mit dir und gehen dann heim. Gerufen werden darf er alle drei Tage.
+
+**Königliche Erlasse.** Nur ein **gekrönter Herrscher** erlässt Gesetze – eins zur Zeit, geändert höchstens einmal am Tag:
+**Marktrecht** (ein Viertel mehr Steuern, die Händler in deinem Land geben 5 % mehr Rabatt; Stimmung −1 am Tag), **Frondienst** (die
+Baumeister bauen schneller; −2), **Wehrpflicht** (der Heerbann stellt drei Mann je Dorf und darf jeden zweiten Tag gerufen werden; −2),
+**strenges Recht** (kein Aufstand, wie zornig die Bürger auch sind; −3) und **Festtage** (Stimmung +5 am Tag, kostet jeden Tag 1 Silber
+aus der Stadtkasse – ist sie leer, endet das Fest). Ein Herold verkündet jedes Gesetz in der Siedlung.
+
+**Spione.** In jedes Reich, das du kennst (solange es einen Herrscher hat und keinem gehört), schickst du für 2 Silber einen Spion – einer
+zur Zeit; nach einem halben Tag ist er zurück. **Pläne** stehlen: Du erfährst, wo die Burg liegt und wie viele Wachen sie hat, und drei
+Tage lang treffen deine Soldaten seine Krieger härter. **Sabotage**: Drei Tage lang rücken keine gefallenen Wachen nach, und seine
+Krieger schlagen schwächer zu. **Gerüchte** streuen: Drei Tage lang ergeben sich seine Ritter und Hauptleute doppelt so oft, und Frieden
+kostet ein Drittel weniger. Etwa zwei von drei Missionen gelingen (an einem zerstrittenen oder schwach besetzten Hof öfter, an einem
+wehrhaften seltener); misslingt eine, kehrt der Spion mit leeren Händen zurück – oder er wird **gefasst**, und das gilt als
+Kriegserklärung.
+
+**Fünf Fortschritte:** „Steuereintreiber“, „Ruhe und Ordnung“, „Zu den Waffen!“, „Von Gottes Gnaden“ und „Meister der Flüsterer“.
 
 ### Neu in 3.0.3: Reiche der Spieler
 
@@ -6339,7 +6385,7 @@ Das Projekt ist ein normales NeoForge-Projekt mit [ModDevGradle](https://github.
 
 | Befehl | Wirkung |
 |---|---|
-| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-3.0.3.jar` |
+| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-3.0.4.jar` |
 | `./gradlew runClient` | Minecraft mit der Mod zum Testen starten |
 | `./gradlew runData` | Modelle, Rezepte, Loot-Tables, Tags, Weltgenerierung und Übersetzungen neu erzeugen |
 | `./gradlew runGameTestServer` | Automatische Tests in einem Minecraft-Server ausführen |
@@ -6411,7 +6457,7 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
 2. **Krieg der Königreiche** – die vier Reiche mit ihren Stammburgen, die Belagerungswaffen, die Heerhaufen, die neuen
    Truppen, die Drachen im Krieg und die Fahrzeuge (Belagerungsturm und Planwagen) sind fertig
    ([docs/KRIEG.md](docs/KRIEG.md)); seit 3.0 gibt es viele Reiche, und jedes Dorf gehört einem davon
-   ([docs/KOENIGREICHE.md](docs/KOENIGREICHE.md)); seit 3.0.1 Grenzsteine, Wachtürme und das eigene Land, seit 3.0.2 Gesandte, Verträge und Gefangene, seit 3.0.3 Bündnisse, Fehden und Lehen unter Spielern; als Nächstes kommt das Herrschen (Steuern, Lehnswesen, Erlasse, Spione)
+   ([docs/KOENIGREICHE.md](docs/KOENIGREICHE.md)); seit 3.0.1 Grenzsteine, Wachtürme und das eigene Land, seit 3.0.2 Gesandte, Verträge und Gefangene, seit 3.0.3 Bündnisse, Fehden und Lehen unter Spielern, seit 3.0.4 das Herrschen (Steuern und Aufstände, Lehensdörfer und Heerbann, Erlasse, Spione); als Nächstes kommen Ritterturniere und Heerlager
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als

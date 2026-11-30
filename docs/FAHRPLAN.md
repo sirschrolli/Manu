@@ -33,7 +33,7 @@ In Schritten:
 | 3.0.1 ✅ | **Land und Grenzen:** Grenzsteine an allen Grenzen der Reiche (mit dem Wappen beider Seiten; Grenzfrevel heißt Krieg), Wachtürme mit Turmwache, Glocke und Streife; das eigene Land mit Grenzsteinen abstecken (Landnahme heißt Krieg), Dörfer darin, Wachen melden Eindringlinge. |
 | 3.0.2 ✅ | **Verhandeln:** an jedem Hof ein Gesandter – Frieden gegen Sühnegeld, Unterwerfung mit Tribut, Handelsvertrag, Bündnis mit Waffenhilfe; die weiße Fahne; Ritter ergeben sich und geben ihr Ehrenwort; Gefangenenaustausch, Lösegeld, Freikaufen. |
 | 3.0.3 ✅ | **Mehrspieler:** Jede Siedlung mit Banner ist ein Reich; im Stadtfenster (Reiter „Reiche“) Bündnis, Fehde mit Herold, Frieden mit Waffenruhe und Lehnseid mit täglichem Tribut unter Spielern; Heere, Wachen und Grenze richten sich danach. |
-| 3.0.4 | **Herrschen:** Steuern und Aufstände, Lehnswesen, königliche Erlasse, Spione. |
+| 3.0.4 ✅ | **Herrschen:** im Stadtfenster (Reiter „Herrschaft“) Steuern mit Stadtkasse und Stimmung, Aufstände (besiegte Aufständische geben auf), Lehensdörfer mit Zins und Heerbann, königliche Erlasse mit Vor- und Nachteil, Spione (Pläne, Sabotage, Gerüchte). |
 | 3.0.5 | **Ritterturniere und Heerlager.** |
 
 Dazu die ausgewählten Ideen:

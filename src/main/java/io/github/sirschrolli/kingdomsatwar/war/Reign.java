@@ -376,17 +376,24 @@ public final class Reign {
 
     /** Ein Aufstand bricht los: Ein Teil der Bürger, die gerade da sind, erhebt sich. Gibt zurück, ob es geschah. */
     static boolean rise(ServerLevel level, Town town, Rule rule) {
+        return rise(level, town, rule, null);
+    }
+
+    /** Wie oben; {@code chosen}: genau diese Bürger erheben sich (für Vorführungen), sonst ein Drittel (zwei bis sechs). */
+    private static boolean rise(ServerLevel level, Town town, Rule rule, @Nullable List<CitizenEntity> chosen) {
         List<CitizenEntity> present = new ArrayList<>();
         for (Town.Resident r : town.residents()) {
-            if (level.getEntity(r.entity()) instanceof CitizenEntity citizen && citizen.isAlive()) {
+            if (level.getEntity(r.entity()) instanceof CitizenEntity citizen && citizen.isAlive() && (chosen == null || chosen.contains(citizen))) {
                 present.add(citizen);
             }
         }
-        if (present.size() < 2) {
+        if (present.size() < (chosen == null ? 2 : 1)) {
             return false;
         }
-        int count = Math.min(present.size(), Mth.clamp(town.residents().size() / 3, 2, MAX_REBELS));
-        net.minecraft.util.Util.shuffle(present, level.getRandom());
+        int count = chosen != null ? present.size() : Math.min(present.size(), Mth.clamp(town.residents().size() / 3, 2, MAX_REBELS));
+        if (chosen == null) {
+            net.minecraft.util.Util.shuffle(present, level.getRandom());
+        }
         rule.rebels().clear();
         for (CitizenEntity citizen : present.subList(0, count)) {
             citizen.rise();
@@ -404,8 +411,13 @@ public final class Reign {
 
     /** Für Befehle und Tests: sofort einen Aufstand auslösen. */
     public static boolean forceUprising(ServerLevel level, Town town) {
+        return forceUprising(level, town, null);
+    }
+
+    /** Für Vorführungen: sofort einen Aufstand dieser Bürger auslösen ({@code null}: wie am Morgen ein Drittel). */
+    public static boolean forceUprising(ServerLevel level, Town town, @Nullable List<CitizenEntity> chosen) {
         Rule rule = rule(level.getServer(), town.id());
-        boolean risen = rise(level, town, rule);
+        boolean risen = rise(level, town, rule, chosen);
         ReignState.of(level.getServer()).save(level.getServer());
         return risen;
     }
@@ -637,7 +649,9 @@ public final class Reign {
         ReignState.of(server).save(server);
         level.playSound(null, player.blockPosition(), SoundEvents.RAID_HORN.value(), SoundSource.PLAYERS, 0.5f, 1.3f);
         Achievements.grant(player, "kingdoms/levy");
-        return new Result(true, Component.translatable("reign.kingdomsatwar.levy", came, Math.min(LEVY_FIEFS, rule.fiefs())));
+        Component message = Component.translatable("reign.kingdomsatwar.levy", came, Math.min(LEVY_FIEFS, rule.fiefs()));
+        player.sendSystemMessage(message.copy().withStyle(ChatFormatting.GOLD));
+        return new Result(true, message);
     }
 
     /** Eine freie Stelle in der Nähe, auf der ein Mann stehen kann (sonst die Stelle selbst). */
