@@ -497,6 +497,9 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         add(BlockTags.MINEABLE_WITH_AXE, io.github.sirschrolli.kingdomsatwar.registry.Trade.MARKET_STALL);
         add(BlockTags.MINEABLE_WITH_AXE, io.github.sirschrolli.kingdomsatwar.registry.Trade.MAP_TABLE);
         add(BlockTags.MINEABLE_WITH_AXE, io.github.sirschrolli.kingdomsatwar.registry.Bounty.WANTED_BOARD);
+        // Meteoriten (2.4.2): nur mit Eisen abzubauen
+        add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.Sky.METEORITE, io.github.sirschrolli.kingdomsatwar.registry.Sky.METEORIC_IRON_BLOCK);
+        add(BlockTags.NEEDS_IRON_TOOL, io.github.sirschrolli.kingdomsatwar.registry.Sky.METEORITE, io.github.sirschrolli.kingdomsatwar.registry.Sky.METEORIC_IRON_BLOCK);
         ModBlocks.BATTLEMENTS.keySet().forEach(battlement -> add(BlockTags.MINEABLE_WITH_PICKAXE, battlement));
 
         // --- Erze ---

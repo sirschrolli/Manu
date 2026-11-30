@@ -16,7 +16,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class ModNetwork {
     /** Erhöhen, wenn sich Nachrichten ändern – Client und Server müssen zusammenpassen. */
-    private static final String PROTOCOL = "23";   // 2.4.0: Blutmond
+    private static final String PROTOCOL = "24";   // 2.4.2: Sternschnuppen
 
     /** Eine angemeldete Nachricht: ihre Art, ihr Codec und die Richtung ({@code toServer}: vom Spiel zum Server). */
     public record Registered(CustomPacketPayload.Type<?> type, StreamCodec<? super RegistryFriendlyByteBuf, ?> codec, boolean toServer) {}
@@ -104,6 +104,7 @@ public final class ModNetwork {
         toClient(registrar, WantedBoardPayload.TYPE, WantedBoardPayload.STREAM_CODEC);
         toClient(registrar, OpenWantedPayload.TYPE, OpenWantedPayload.STREAM_CODEC);
         toClient(registrar, BloodMoonPayload.TYPE, BloodMoonPayload.STREAM_CODEC);
+        toClient(registrar, MeteorShowerPayload.TYPE, MeteorShowerPayload.STREAM_CODEC);
     }
 
     private static <T extends CustomPacketPayload> void toServer(PayloadRegistrar registrar, CustomPacketPayload.Type<T> type,

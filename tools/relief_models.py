@@ -64,6 +64,8 @@ GROUPS: dict[tuple[float, float], list[str]] = {
         "draconium", "konterit", "carbon", "wyvernit", "aetherit", "moonsilver_nugget", "reinforced_handle", "siege_stone",
         # die Erze von 2.0
         "raw_mithril", "mithril_ingot", "mithril_nugget", "raw_sea_silver", "sea_silver_ingot", "raw_chaos_iron", "chaos_iron_ingot", "salt",
+        # Meteoreisen (2.4.2)
+        "raw_meteoric_iron", "meteoric_iron_ingot",
     ],
     (1.5, 0.5): [   # Steine, Kristalle, Splitter
         "gemstone", "abyssite_shard", "star_shard", "void_shard", "glitch_shard", "night_crystal_shard", "soul_crystal", "moonstone", "aquamarine", "dusk_quartz",

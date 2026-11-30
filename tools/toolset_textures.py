@@ -37,6 +37,10 @@ BIRCH = st.ramp("#d6c296", dark=0.26, light=0.93, chroma_dark=0.7)
 ICE_LEATHER = st.ramp("#3c5a86", dark=0.14, light=0.74, cool=230)
 MITHRIL_GLOW = st.fixed("#0a2a4a", "#124a7a", "#1e74b0", "#3aa6e0", "#7ad2ff", "#c0ecff", "#f2fbff")
 SAPPHIRE_GLOW = st.fixed("#0c1e5a", "#16348a", "#2452c0", "#3c78f0", "#78a8ff", "#bcd6ff", "#f0f6ff")
+# Meteoreisen (2.4.2): dunkles, bläuliches Eisen, die Schneiden hell geschliffen; der Griff eine Lohenrute
+METEORIC = st.ramp("#4a505e", dark=0.1, light=0.78, chroma_dark=1.2, cool=230)
+METEORIC_EDGE = st.ramp("#8e98aa", dark=0.3, light=1.0, chroma_dark=1.1, cool=220)
+BLAZE_ROD = st.ramp("#e09a1c", dark=0.3, light=1.0, cool=40)
 
 
 @dataclass
@@ -81,6 +85,7 @@ MATS: dict[str, Mat] = {
     "mithril_pickaxe": Mat(MITHRIL, handle=BIRCH, wrap=ICE_LEATHER, fitting=MITHRIL, glow=MITHRIL_GLOW),
     "mithril_shovel": Mat(MITHRIL, handle=BIRCH, wrap=ICE_LEATHER, fitting=MITHRIL, glow=MITHRIL_GLOW),
     "mithril_hoe": Mat(MITHRIL, handle=BIRCH, wrap=ICE_LEATHER, fitting=MITHRIL, glow=MITHRIL_GLOW),
+    "meteor_blade": Mat(METEORIC, edge=METEORIC_EDGE, handle=BLAZE_ROD, wrap=at.DARK_LEATHER, fitting=at.GOLD, glow=at.EMBER),
     "troll_club": Mat(CLUB_WOOD, handle=CLUB_WOOD, wrap=at.LEATHER, fitting=IRON),
     "command_baton": Mat(BATON_BLUE, handle=BATON_BLUE, fitting=at.GOLD, glow=SAPPHIRE_GLOW),
     "surveyors_rod": Mat(ROD_RED, handle=ROD_RED, fitting=at.BRASS),
@@ -246,7 +251,7 @@ def _rod(name: str, m: Mat) -> tuple[Image.Image, Image.Image]:
 
 def atlas(name: str) -> tuple[Image.Image, Image.Image]:
     m = MATS[name]
-    if name.endswith("_sword") or name == "moonsilver_blade":
+    if name.endswith("_sword") or name in ("moonsilver_blade", "meteor_blade"):
         return _sword(name, m)
     if name == "troll_club":
         return _club(name, m)

@@ -8,6 +8,7 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **2.4.2 – Sternschnuppen und Meteoriten.** In manchen klaren Nächten ziehen **Sternschnuppen** über den Himmel – im Sommer in fast jeder dritten Nacht, im Frühling und Herbst seltener, im Winter kaum, nie unter dem Blutmond. Dann fällt manchmal ein **Meteorit** in der Nähe vom Himmel: ein glühender Brocken mit Feuerschweif, ein Donnerschlag, und wer in der Nähe ist, erfährt, wo er einschlug („Ein Meteorit ist eingeschlagen – etwa 90 Blöcke nordöstlich.“). Im **Krater** liegt der Meteorit; mit einer Eisenspitzhacke gibt jeder Block einen **Meteoreisenbrocken**. Aus zwei Barren Meteoreisen, Gold und einer Lohenrute schmiedet man die **Meteorklinge** (8 Schaden): Wer mit ihr aus dem Sprung zuschlägt, schlägt ein wie ein Meteorit – eine Druckwelle trifft alles ringsum.
 > **2.4.1 – Jahreszeiten.** Ein Jahr hat jetzt vier **Jahreszeiten** zu je acht Tagen – von Vollmond zu Vollmond, beginnend mit dem Frühling am ersten Tag einer Welt. Gras und Laub färben sich mit: im **Herbst** rot, orange und golden (die Birken golden), im **Winter** welk und fahl. Im Herbst wird es kühler, im **Winter** kalt: In den gemäßigten Landschaften schneit es statt zu regnen, Seen und Flüsse frieren zu, und zu Winterbeginn fällt der erste Schnee – im Frühling taut alles wieder. Auf den Feldern wächst im Winter unter freiem Himmel nur halb so viel (unter Dach und Glas wie immer), im Frühling etwas mehr. Neuer Fortschritt „Ein ganzes Jahr“; `/kaw jahreszeit` sagt, welche Jahreszeit ist.
 > **2.4.0 – Blutmond.** Manchmal geht der volle Mond **blutrot** auf – im Schnitt jeder dritte Vollmond, frühestens in der zweiten Woche einer Welt, kurz vor Sonnenuntergang angekündigt: „Der Mond geht heute blutrot auf …“. Dann färben sich Himmel und Dunst rot, der Mond glüht mit rotem Hof, und es kommen **mehr Monster**, die **stärker** sind (40 % mehr Leben, ein Viertel mehr Schaden, roter Dunst steigt von ihnen auf). In dieser Nacht findet **niemand Schlaf** – nur Vampire nährt der Blutmond. Wer ein Monster des Blutmonds besiegt, findet selten einen **Blutmondsplitter**; vier davon fassen ein **Blutmondamulett** (+1,5 Angriffsschaden, 5 % Lebensraub).
 > **2.3.3 – Vampire im Sarg.** In den Vampirdörfern schlafen jetzt auch die **Vampire** am Tag in **Särgen**: In der Morgendämmerung geht jeder zu seinem Sarg, legt sich hinein, und der Deckel schließt sich über ihm – erst in der Abenddämmerung steht er wieder auf. Die **Gruftkapelle** des Vampirdorfs hat dafür statt der Bänke sechs Särge, in dreien wohnen von Anfang an Vampire des Dorfs. Wer nachts dazukommt, sucht sich am Morgen einen freien Sarg (nie den eines Bewohners) und bleibt dann im Dorf. Ein Klick auf einen geschlossenen Sarg verrät, wer darin schläft – und wer einen schlafenden Vampir mit einem Hieb weckt, hat ihn sofort am Hals.
@@ -515,6 +516,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Sternschnuppen und Meteoriten** (seit 2.4.2): Sternschnuppennächte (Sommer 30 %, Frühling und Herbst 12 %, Winter 6 %, nie unter dem Blutmond) mit Leuchtspuren am Himmel; Meteoriten mit Feuerschweif, Donner und Krater auf freiem, natürlichem Land (nie in Bauten, Wäldern oder Wasser), höchstens zwei je Spieler und Nacht, Nachricht mit Richtung; Meteorit (nur mit Eisen), Meteoreisen, Meteoreisenblock, Meteorklinge in 3D mit Druckwelle beim Sprungschlag; drei Fortschritte; `/kaw meteor` | ✅ fertig |
 | **Jahreszeiten** (seit 2.4.1): vier Jahreszeiten zu acht Tagen (von Vollmond zu Vollmond) mit Titel zum Beginn; Gras und Laub färben sich in drei Tagen um (Herbst rot, orange, golden, Birken golden; Winter welk und fahl); kühler Herbst, kalter Winter mit Schnee statt Regen und zugefrorenen Seen in den gemäßigten Landschaften (Meere, Dschungel, Savannen, Tafelberge und Wüsten nicht), erster Schnee zu Winterbeginn, Tauwetter; Felder im Winter draußen halb so schnell, im Frühling etwas schneller; Fortschritt „Ein ganzes Jahr“; `/kaw jahreszeit` | ✅ fertig |
 | **Blutmond** (seit 2.4.0): im Schnitt jeder dritte Vollmond (nicht in der ersten Woche), vorher angekündigt; roter Himmel und Dunst, glühender Mond mit Hof; mehr und stärkere Monster (+40 % Leben, +25 % Schaden, roter Dunst), kein Schlaf, Vampire gestärkt; Blutmondsplitter (5 %) und Blutmondamulett; zwei Fortschritte; `/kaw blutmond` | ✅ fertig |
 | **Vampire im Sarg** (seit 2.3.3): Gruftkapelle mit sechs Särgen und drei Vampiren des Dorfs; Vampire schlafen von der Morgen- bis zur Abenddämmerung im Sarg (Deckel zu), suchen sich sonst einen freien und bleiben dann im Dorf; nur ein Hieb weckt sie | ✅ fertig |
@@ -547,6 +549,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Sternschnuppen und Meteoriten (2.4.2): Sternschnuppen über dem Wald, ein Meteorit im Fall, der Einschlag, der Krater bei Nacht und bei Tag, Meteoreisenbrocken, Barren und Meteorklinge im Fenster, die Druckwelle der Klinge und die Klinge in der Hand](docs/bilder/meteor_2_4_2.jpg)
 
 ![Jahreszeiten (2.4.1): dasselbe Dorf im Frühling, Sommer, Herbst und Winter, der Titel zum Herbstanfang, Bäume und Gras im Herbst und im Winter aus der Nähe und Eis auf dem Wasser](docs/bilder/jahreszeiten_2_4_1.jpg)
 
@@ -588,7 +592,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 1. Auf GitHub oben auf **Actions** klicken.
 2. Den neuesten erfolgreichen Lauf von **Build** öffnen (grüner Haken).
-3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.4.1.jar** herunterladen
+3. Unten bei **Artifacts** die Datei **kingdomsatwar-2.4.2.jar** herunterladen
    (dafür musst du bei GitHub angemeldet sein).
 
 Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
@@ -596,7 +600,7 @@ Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
 **Installieren**
 
 1. NeoForge für 26.3 installieren und das NeoForge-Profil einmal im Launcher starten.
-2. Die Datei `kingdomsatwar-2.4.1.jar` in den Ordner `mods` kopieren
+2. Die Datei `kingdomsatwar-2.4.2.jar` in den Ordner `mods` kopieren
    (Windows: `%appdata%\.minecraft\mods`).
 3. Minecraft mit dem NeoForge-Profil starten und eine **neue** Welt anlegen: Die neuen Biome gibt es nur in neu
    angelegten Welten; Dörfer, die neuen Bauwerke, Erze, Kreaturen, Blumen, der Siegelkreis, die Drachennester und
@@ -617,13 +621,13 @@ Im Kreativmodus gibt es sechzehn eigene Tabs.
 Kingdoms at War läuft nur mit freigegebenen Mods (siehe „Regeln“) – dazu gehört **Essential**
 ([essential.gg](https://essential.gg/)). Damit öffnest du deine Welt für Freunde, ohne selbst einen Server aufzusetzen:
 
-1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.4.1.jar` in den Ordner `mods` legen.
+1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-2.4.2.jar` in den Ordner `mods` legen.
 2. Deine Welt starten, mit **Esc** das Pausenmenü öffnen, im Menü von Essential auf **Host** und dann **Start Hosting**
    klicken und Freunde einladen (bis zu acht spielen gleichzeitig).
 3. Jeder Mitspieler braucht genau dasselbe: NeoForge 26.3, **dieselbe Version** von Kingdoms at War und Essential.
 
 Dein Spiel ist dabei der Server – solange du spielst, können die anderen in deine Welt. Statt Essential geht auch
-**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.4.1.jar` im Ordner `mods`. Jeder hat seinen
+**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-2.4.2.jar` im Ordner `mods`. Jeder hat seinen
 eigenen Helden, sein eigenes Heer, seine eigenen Siedlungen, sein Fangbuch und sein Intro; die Geschichte der Welt (die
 Chronik), die Bosse und die fremden Reiche erlebt ihr gemeinsam. Tipp: Mit `/gamerule pvp false` können Spieler einander
 nicht verletzen – und ihre Heere verschonen einander dann auch.
@@ -640,6 +644,18 @@ Rat behält der Herr; mit ✘ setzt er einen Mitregenten ab, und jeder Mitregent
 ---
 
 ## Inhalte
+
+### Neu in 2.4.2: Sternschnuppen und Meteoriten
+
+**Sternschnuppennächte.** In manchen klaren Nächten ziehen Sternschnuppen über den Himmel: helle Leuchtspuren, die aufblitzen und wieder verlöschen. Im **Sommer** geschieht das in fast jeder dritten Nacht, im Frühling und Herbst in etwa jeder achten, im Winter kaum (6 %) – nie in einer Blutmondnacht, nie bei Regen und nicht in den ersten Nächten einer Welt. Zu Beginn steht es im Chat: „Sternschnuppen ziehen über den Himmel …“.
+
+**Der Meteorit.** In einer solchen Nacht fällt manchmal ein **Meteorit** vom Himmel, 60 bis 150 Blöcke von einem Spieler entfernt (höchstens zwei je Spieler und Nacht): ein glühender, sich überschlagender Brocken in einem Feuerball, der einen langen, leuchtenden Schweif hinter sich herzieht (nachts weithin zu sehen), dazu Funken und eine Rauchfahne. Er schlägt mit einem grellen Lichtblitz und einem Donnerschlag ein – nur auf freiem, natürlichem Land (Gras, Erde, Sand, Kies, Stein, Schnee), nie in Wasser, Wäldern oder neben etwas Gebautem. Die Druckwelle wirft ringsum Staub auf und wirft um, was nah ist, zerstört aber nichts. Wer in der Nähe ist, erfährt, wo er einschlug: „Ein Meteorit ist eingeschlagen – etwa 90 Blöcke nordöstlich.“
+
+**Der Krater.** Der Einschlag hinterlässt eine Mulde, in der Mitte drei, vier Blöcke tief, mit verbranntem Grund (grobe Erde, Schwarzstein, Basalt, Kies), Glut und Feuer, ringsum einen Wall aus Auswurf. In der Mitte liegt der **Meteorit**: drei bis fünf Blöcke schwarzes Gestein mit glühenden Rissen (er leuchtet ein wenig). Abbauen lässt er sich nur mit einer Spitzhacke aus Eisen oder besser, dann gibt jeder Block einen **Meteoreisenbrocken** (Glück hilft nicht, mit Behutsamkeit bekommt man den Block selbst).
+
+**Meteoreisen und die Meteorklinge.** Im Ofen oder Schmelzofen wird aus dem Brocken ein **Meteoreisenbarren**; neun Barren ergeben einen **Meteoreisenblock**. Aus zwei Barren, zwei Goldbarren (die Parierstange) und einer Lohenrute (der Griff) schmiedet man die **Meteorklinge**: ein breites, dunkles Schwert mit glühender Hohlkehle und einem Stück Meteorit im Knauf, in der Hand in 3D. Sie macht 8 Schaden bei 1,4 Schlägen je Sekunde, hält 1900 Schläge, verbrennt nicht – und wer mit ihr **aus dem Sprung** zuschlägt (ein kritischer Treffer), schlägt ein wie ein Meteorit: Eine Druckwelle trifft alles im Umkreis von zweieinhalb Blöcken um das Ziel (4 Schaden) und wirft es zurück – nur nicht den, der schlägt, seine Verbündeten und seine Tiere; Staub fliegt auf, und ein Ring aus Feuer glimmt am Boden. Ausgebessert wird sie mit Meteoreisen.
+
+Neue Fortschritte: **Sternschnuppen** (eine Sternschnuppennacht erleben), **Vom Himmel gefallen** (Meteoreisen gewinnen) und **Sternenschmied** (die Meteorklinge schmieden). Mit Cheats ruft `/kaw meteor [an|aus]` Sternschnuppen herbei oder schickt sie fort, und `/kaw meteor einschlag` lässt gleich einen Meteoriten in der Nähe einschlagen.
 
 ### Neu in 2.4.1: Jahreszeiten
 
@@ -5925,6 +5941,7 @@ Zahn und Scharte. Der **Kronleuchter** hängt an der Decke.
 | `/kaw story reset\|card <Kapitel>\|chronicle` | (nur Operatoren) Geschichte zurücksetzen, eine Titelkarte zeigen, die Chronik als Buch geben (seit 0.79 sonst nur noch per Taste J) |
 | `/kaw seal` · `/kaw seal shard\|insert <Element>` · `/kaw seal break\|reset` | (nur Operatoren) Zustand des Siegels, Splitter geben oder einsetzen, das Siegel brechen oder zurücksetzen |
 | `/kaw realms` · `/kaw realms check` · `/kaw realms reset` | (nur Operatoren) Lage und Zustand der vier Reiche, prüfen, ob die Stammburgen in der Welt stehen, alle Reiche zurücksetzen |
+| `/kaw meteor` · `/kaw meteor an\|aus` · `/kaw meteor einschlag` | (mit Cheats, seit 2.4.2) für diese Nacht (am Tag: die kommende) Sternschnuppen herbeirufen oder die herbeigerufenen fortschicken; einen Meteoriten 24 bis 48 Blöcke entfernt einschlagen lassen (auf freiem, natürlichem Land) |
 | `/kaw jahreszeit` · `/kaw jahreszeit fruehling\|sommer\|herbst\|winter` | (seit 2.4.1) welche Jahreszeit ist und der wievielte Tag; mit Cheats zum Anfang der nächsten solchen Jahreszeit springen (die Tageszeit bleibt) |
 | `/kaw blutmond` · `/kaw blutmond an\|aus` | (mit Cheats, seit 2.4.0) für diese Nacht (am Tag: die kommende) den Blutmond herbeirufen oder den herbeigerufenen wieder fortschicken |
 | `/kaw raid [Reich]` · `/kaw raid stop` | (nur Operatoren) sofort einen Heerhaufen gegen die eigene Siedlung schicken (das Reich erklärt dafür den Krieg), alle Heerhaufen abziehen |
@@ -5955,7 +5972,7 @@ Das Projekt ist ein normales NeoForge-Projekt mit [ModDevGradle](https://github.
 
 | Befehl | Wirkung |
 |---|---|
-| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.4.1.jar` |
+| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-2.4.2.jar` |
 | `./gradlew runClient` | Minecraft mit der Mod zum Testen starten |
 | `./gradlew runData` | Modelle, Rezepte, Loot-Tables, Tags, Weltgenerierung und Übersetzungen neu erzeugen |
 | `./gradlew runGameTestServer` | Automatische Tests in einem Minecraft-Server ausführen |

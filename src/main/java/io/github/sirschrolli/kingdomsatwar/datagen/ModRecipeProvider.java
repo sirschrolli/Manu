@@ -739,6 +739,19 @@ public class ModRecipeProvider extends RecipeProvider {
         storage(skyIron, io.github.sirschrolli.kingdomsatwar.registry.VoidGear.SKY_IRON_BLOCK.get());
         smeltOre(skyIron, 1.2f, io.github.sirschrolli.kingdomsatwar.registry.VoidGear.RAW_SKY_IRON.get(), io.github.sirschrolli.kingdomsatwar.registry.VoidGear.SKY_IRON_ORE.get());
         this.starwalkerArmor(skyIron);
+        // Meteoreisen und die Meteorklinge (2.4.2): zwei Barren Meteoreisen, die Parierstange aus Gold, der Griff eine Lohenrute
+        Item meteoricIron = io.github.sirschrolli.kingdomsatwar.registry.Sky.METEORIC_IRON_INGOT.get();
+        storage(meteoricIron, io.github.sirschrolli.kingdomsatwar.registry.Sky.METEORIC_IRON_BLOCK.get());
+        smeltOre(meteoricIron, 1.5f, io.github.sirschrolli.kingdomsatwar.registry.Sky.RAW_METEORIC_IRON.get());
+        shaped(RecipeCategory.COMBAT, io.github.sirschrolli.kingdomsatwar.registry.Sky.METEOR_BLADE.get())
+                .pattern(" M ")
+                .pattern(" M ")
+                .pattern("GBG")
+                .define('M', meteoricIron)
+                .define('G', Items.GOLD_INGOT)
+                .define('B', Items.BLAZE_ROD)
+                .unlockedBy(getHasName(meteoricIron), has(meteoricIron))
+                .save(output, key(getItemName(io.github.sirschrolli.kingdomsatwar.registry.Sky.METEOR_BLADE.get())));
         // Chronit und die Rüstung der Zeitwächter (1.1)
         Item chronit = io.github.sirschrolli.kingdomsatwar.registry.AbyssGear.CHRONIT.get();
         storage(chronit, io.github.sirschrolli.kingdomsatwar.registry.AbyssGear.CHRONIT_BLOCK.get());

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "minecraft:blaze_rod",
+    "G": "minecraft:gold_ingot",
+    "M": "kingdomsatwar:meteoric_iron_ingot"
+  },
+  "pattern": [
+    " M ",
+    " M ",
+    "GBG"
+  ],
+  "result": {
+    "id": "kingdomsatwar:meteor_blade"
+  }
+}

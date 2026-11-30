@@ -210,6 +210,9 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
         add(ModTags.Items.REPAIRS_CLAW_BLADE, io.github.sirschrolli.kingdomsatwar.registry.MonsterGear.WEREWOLF_CLAW);
         add(ModTags.Items.REPAIRS_BOG_CLUB, io.github.sirschrolli.kingdomsatwar.registry.MonsterGear.BOG_ROOT);
         add(ModTags.Items.REPAIRS_EMBER_FANG, io.github.sirschrolli.kingdomsatwar.registry.MonsterGear.EMBER_SCALE);
+        // die Meteorklinge (2.4.2)
+        add(io.github.sirschrolli.kingdomsatwar.registry.Sky.REPAIRS_METEOR_BLADE, io.github.sirschrolli.kingdomsatwar.registry.Sky.METEORIC_IRON_INGOT);
+        add(ItemTags.SWORDS, io.github.sirschrolli.kingdomsatwar.registry.Sky.METEOR_BLADE);
         add(ModTags.Items.REPAIRS_SOUL_SCYTHE, io.github.sirschrolli.kingdomsatwar.registry.MonsterGear.SOUL_ASH);
         add(ModTags.Items.REPAIRS_PELT_ARMOR, io.github.sirschrolli.kingdomsatwar.registry.MonsterGear.WEREWOLF_PELT);
         add(ModTags.Items.REPAIRS_EMBER_ARMOR, io.github.sirschrolli.kingdomsatwar.registry.MonsterGear.EMBER_SCALE);

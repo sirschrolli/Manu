@@ -36,6 +36,7 @@ final class ToolsetModels {
         tool(items, io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_SHOVEL.get(), "mithril_shovel", ToolsetShapes.MITHRIL_SHOVEL);
         tool(items, io.github.sirschrolli.kingdomsatwar.registry.Minerals.MITHRIL_HOE.get(), "mithril_hoe", ToolsetShapes.MITHRIL_HOE);
         sword(items, ModItems.DRACONIUM_SWORD.get(), "draconium_sword", ToolsetShapes.DRACONIUM_SWORD);
+        sword(items, io.github.sirschrolli.kingdomsatwar.registry.Sky.METEOR_BLADE.get(), "meteor_blade", ToolsetShapes.METEOR_BLADE);
         tool(items, ModItems.DRACONIUM_AXE.get(), "draconium_axe", ToolsetShapes.DRACONIUM_AXE);
         MonsterGearModels.weapon(items, ShadowItems.MOONSILVER_BLADE.get(), "moonsilver_blade", ToolsetShapes.MOONSILVER_BLADE, 0.52f, 2.0f);
         MonsterGearModels.weapon(items, ModItems.TROLL_CLUB.get(), "troll_club", ToolsetShapes.TROLL_CLUB, 0.54f, 3.0f);

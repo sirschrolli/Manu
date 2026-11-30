@@ -217,6 +217,8 @@ public class ModModelProvider extends ModelProvider {
         glowingCube(blocks, ModBlocks.AETHERIT_BLOCK.get());
         glowingCube(blocks, ModBlocks.DRACONIUM_BLOCK.get());
         blocks.createTrivialCube(ModBlocks.WYVERNIT_BLOCK.get());
+        blocks.createTrivialCube(io.github.sirschrolli.kingdomsatwar.registry.Sky.METEORITE.get());
+        blocks.createTrivialCube(io.github.sirschrolli.kingdomsatwar.registry.Sky.METEORIC_IRON_BLOCK.get());
         blocks.createTrivialCube(ModBlocks.STEEL_BLOCK.get());
 
         // --- Dracheneier: heil (hatch=0) und drei Riss-Stufen beim Brüten ---
@@ -385,6 +387,8 @@ public class ModModelProvider extends ModelProvider {
         BountyModels.registerItems(items);
         // der Blutmondsplitter (2.4.0): plastisch außerhalb des Inventars
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Sky.BLOOD_MOON_SHARD.get());
+        flat(items, io.github.sirschrolli.kingdomsatwar.registry.Sky.RAW_METEORIC_IRON.get());
+        flat(items, io.github.sirschrolli.kingdomsatwar.registry.Sky.METEORIC_IRON_INGOT.get());
 
         // --- Gegenstände (flache 2D-Modelle) ---
         // Samen und Zwiebel bekommen ihr Modell schon über createCropBlock (Gegenstand der Feldfrucht).

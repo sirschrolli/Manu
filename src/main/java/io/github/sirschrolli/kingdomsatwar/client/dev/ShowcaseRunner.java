@@ -25,6 +25,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ExtractBlockScreenEffectEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import org.slf4j.Logger;
 
@@ -85,7 +86,7 @@ public final class ShowcaseRunner {
                 || SCENES.contains("phasmor_boss") || SCENES.contains("star_boss") || SCENES.contains("anni_boss") || SCENES.contains("boss_arena")
                 || SCENES.contains("creator_boss") || SCENES.contains("creator_melee") || SCENES.contains("kaw_reise")
                 || SCENES.contains("herold") || SCENES.contains("karawane") || SCENES.contains("steckbrief")
-                || SCENES.contains("blutmond") || SCENES.contains("jahreszeiten"));
+                || SCENES.contains("blutmond") || SCENES.contains("jahreszeiten") || SCENES.contains("meteor"));
         try {
             String folder = FileUtil.findAvailableName(minecraft.getLevelSource().getBaseDir(), "Showcase", "");
             LevelSettings settings = new LevelSettings("Showcase", GameType.CREATIVE,
@@ -111,6 +112,14 @@ public final class ShowcaseRunner {
         if (enabled() && bareHud) {
             event.setCanceled(true);
         }
+    }
+
+    /** Wie viele Bilder schon gezeichnet sind (ein langsamer Rechner rechnet mehrere Ticks je Bild). */
+    private static long frames;
+
+    @SubscribeEvent
+    static void onRenderFrame(RenderFrameEvent.Post event) {
+        frames++;
     }
 
     @SubscribeEvent
@@ -269,9 +278,14 @@ public final class ShowcaseRunner {
         }
 
         static Step screenshot(String name) {
-            // drei Ticks warten, damit Änderungen (HUD aus, Chat geleert) sicher im Bild angekommen sind
+            // drei Ticks und zwei gezeichnete Bilder warten, damit Änderungen (HUD aus, Chat geleert, was eben geschah) sicher
+            // im Bild angekommen sind – sonst hielte der Screenshot das vorige Bild fest
+            long[] since = {-1L};
             return (minecraft, ticks) -> {
-                if (ticks < 3) {
+                if (since[0] < 0) {
+                    since[0] = frames;
+                }
+                if (ticks < 3 || frames - since[0] < 2) {
                     // Hinweise wie „Rezept freigeschaltet“ gehören nicht ins Bild
                     minecraft.gui.toastManager().clear();
                     return false;

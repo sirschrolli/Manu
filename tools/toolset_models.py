@@ -278,6 +278,10 @@ ITEMS: dict[str, tuple] = {
     "MITHRIL_PICKAXE": ("mithril_pickaxe", lambda: pickaxe(ToolSpec(gem=True))),
     "MITHRIL_SHOVEL": ("mithril_shovel", lambda: shovel(ToolSpec(handle=18.5))),
     "MITHRIL_HOE": ("mithril_hoe", lambda: hoe(ToolSpec(gem=True))),
+    # die Meteorklinge (2.4.2): breit und schwer, die Parierstange nach unten geschwungen, im Knauf ein Stück Meteorit, in der
+    # Hohlkehle glühendes Eisen
+    "METEOR_BLADE": ("meteor_blade", lambda: sword(SwordSpec(blade_len=15.0, half=1.5, depth=0.7, guard=3.9, quillon=-20, grip=5.0,
+                                                             gem=True, glow_fuller=True))),
     "TROLL_CLUB": ("troll_club", troll_club),
     "COMMAND_BATON": ("command_baton", command_baton),
     "SURVEYORS_ROD": ("surveyors_rod", surveyors_rod),

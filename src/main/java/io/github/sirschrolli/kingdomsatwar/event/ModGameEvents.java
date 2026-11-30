@@ -82,7 +82,32 @@ public final class ModGameEvents {
                 .then(io.github.sirschrolli.kingdomsatwar.war.RealmRaids.command())
                 .then(io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.command())
                 .then(bloodMoonCommand())
-                .then(seasonCommand()));
+                .then(seasonCommand())
+                .then(meteorCommand()));
+    }
+
+    /**
+     * {@code /kaw meteor [an|aus|einschlag]}: ruft für diese (oder die kommende) Nacht Sternschnuppen herbei, schickt sie fort
+     * oder lässt gleich einen Meteoriten in der Nähe einschlagen (24 bis 48 Blöcke entfernt).
+     */
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> meteorCommand() {
+        return Commands.literal("meteor").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .executes(context -> meteorShower(context.getSource(), true))
+                .then(Commands.literal("an").executes(context -> meteorShower(context.getSource(), true)))
+                .then(Commands.literal("aus").executes(context -> meteorShower(context.getSource(), false)))
+                .then(Commands.literal("einschlag").executes(context -> {
+                    var player = context.getSource().getPlayerOrException();
+                    boolean falls = io.github.sirschrolli.kingdomsatwar.sky.Meteorites.fall(context.getSource().getServer().overworld(), player, 24, 48);
+                    context.getSource().sendSuccess(() -> Component.translatable(falls ? "command.kingdomsatwar.meteor.fall"
+                            : "command.kingdomsatwar.meteor.none"), true);
+                    return falls ? 1 : 0;
+                }));
+    }
+
+    private static int meteorShower(net.minecraft.commands.CommandSourceStack source, boolean on) {
+        io.github.sirschrolli.kingdomsatwar.sky.Meteorites.force(source.getServer().overworld(), on);
+        source.sendSuccess(() -> Component.translatable(on ? "command.kingdomsatwar.meteor.on" : "command.kingdomsatwar.meteor.off"), true);
+        return 1;
     }
 
     /**

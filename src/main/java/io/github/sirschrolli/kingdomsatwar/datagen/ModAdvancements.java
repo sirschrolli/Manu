@@ -855,6 +855,15 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("adventure/blood_moon_hunter", "adventure/blood_moon", vanilla(Items.NETHERITE_SWORD)).challenge().when("hunted", p -> granted())
                 .text("Under a Red Sky", "Unter rotem Himmel", "Defeat 25 monsters during a single blood moon",
                         "Besiege in einer einzigen Blutmondnacht 25 Monster");
+        // Sternschnuppen und Meteoriten (2.4.2)
+        node("adventure/meteor_shower", "adventure/root", vanilla(Items.FIREWORK_STAR)).when("shower", p -> granted())
+                .text("Shooting Stars", "Sternschnuppen", "Watch a night of shooting stars", "Erlebe eine Sternschnuppennacht");
+        node("adventure/meteorite", "adventure/meteor_shower", () -> io.github.sirschrolli.kingdomsatwar.registry.Sky.RAW_METEORIC_IRON.get())
+                .when("iron", p -> p.has(io.github.sirschrolli.kingdomsatwar.registry.Sky.RAW_METEORIC_IRON.get()))
+                .text("Fallen from the Sky", "Vom Himmel gefallen", "Mine meteoric iron from a meteorite", "Gewinne Meteoreisen aus einem Meteoriten");
+        node("adventure/meteor_blade", "adventure/meteorite", () -> io.github.sirschrolli.kingdomsatwar.registry.Sky.METEOR_BLADE.get()).goal()
+                .when("blade", p -> p.has(io.github.sirschrolli.kingdomsatwar.registry.Sky.METEOR_BLADE.get()))
+                .text("Starsmith", "Sternenschmied", "Forge the Meteor Blade", "Schmiede die Meteorklinge");
         // die Jahreszeiten (2.4.1)
         node("adventure/four_seasons", "adventure/root", vanilla(Items.CLOCK)).when("year", p -> granted())
                 .text("A Whole Year", "Ein ganzes Jahr", "Live through spring, summer, autumn and winter",
