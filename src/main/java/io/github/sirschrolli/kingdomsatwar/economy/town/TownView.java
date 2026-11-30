@@ -18,7 +18,98 @@ import net.minecraft.server.level.ServerPlayer;
  */
 public record TownView(String name, String owner, boolean isOwner, int tier, int capacity, int radius, int reputation, boolean crowned,
         boolean queen, List<ResidentView> residents, List<HireView> hires, List<BuildView> builds, List<ProjectView> projects, int crown,
-        boolean storage, List<Integer> stock, int food, boolean lord, List<String> council, List<String> candidates, List<LordView> lords) {
+        boolean storage, List<Integer> stock, int food, boolean lord, List<String> council, List<String> candidates, List<LordView> lords,
+        java.util.Optional<ReignView> reign) {
+
+    /**
+     * Seit 3.0.4: wie die Siedlung regiert wird (für den Reiter „Herrschaft“). {@code tax}: {@link
+     * io.github.sirschrolli.kingdomsatwar.war.ReignState.Tax}; {@code mood}: Stimmung (0–100), {@code trend}: wie sie sich jeden Tag
+     * ändert, {@code chance}: wie wahrscheinlich morgen ein Aufstand losbricht (Prozent); {@code treasury}/{@code capacity}: Stadtkasse und
+     * was sie fasst, {@code income}: was am Tag einkommt, {@code taxes}: davon die Steuern; {@code fiefs}: Lehensdörfer, {@code levy}:
+     * so viele Mann stellt der Heerbann, {@code levyWait}: in so vielen Tagen wieder; {@code decree}: {@link
+     * io.github.sirschrolli.kingdomsatwar.war.ReignState.Decree}, {@code decreeLocked}: heute schon geändert; {@code rebels}: wie viele
+     * noch kämpfen, {@code risen}: wie viele sich erhoben haben; {@code hungry}: Bürger ohne Mahlzeit; {@code targets}: Reiche für die
+     * Spione (Kennung) mit {@code chances} (Prozent); {@code spyRealm}/{@code spyMission}/{@code spyTicks}: der Spion unterwegs (leer:
+     * keiner); {@code reportRealm}/{@code reportMission}/{@code reportOutcome}: wie die letzte Mission ausging (leer: noch keine).
+     */
+    public record ReignView(int tax, int mood, int trend, int chance, int treasury, int capacity, int income, int taxes, int fiefs, int levy,
+            int levyWait, int decree, boolean decreeLocked, int rebels, int risen, int hungry, List<String> targets, List<Integer> chances,
+            String spyRealm, int spyMission, int spyTicks, String reportRealm, int reportMission, int reportOutcome) {
+        static final StreamCodec<RegistryFriendlyByteBuf, ReignView> STREAM_CODEC = StreamCodec.of(ReignView::write, ReignView::read);
+        private static final StreamCodec<io.netty.buffer.ByteBuf, List<String>> IDS = ByteBufCodecs.stringUtf8(64).apply(ByteBufCodecs.list(64));
+        private static final StreamCodec<io.netty.buffer.ByteBuf, List<Integer>> INTS = ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(64));
+
+        private static void write(RegistryFriendlyByteBuf buf, ReignView v) {
+            buf.writeVarInt(v.tax);
+            buf.writeVarInt(v.mood);
+            buf.writeInt(v.trend);
+            buf.writeVarInt(v.chance);
+            buf.writeVarInt(v.treasury);
+            buf.writeVarInt(v.capacity);
+            buf.writeVarInt(v.income);
+            buf.writeVarInt(v.taxes);
+            buf.writeVarInt(v.fiefs);
+            buf.writeVarInt(v.levy);
+            buf.writeVarInt(v.levyWait);
+            buf.writeVarInt(v.decree);
+            buf.writeBoolean(v.decreeLocked);
+            buf.writeVarInt(v.rebels);
+            buf.writeVarInt(v.risen);
+            buf.writeVarInt(v.hungry);
+            IDS.encode(buf, v.targets);
+            INTS.encode(buf, v.chances);
+            buf.writeUtf(v.spyRealm, 64);
+            buf.writeVarInt(v.spyMission);
+            buf.writeVarInt(v.spyTicks);
+            buf.writeUtf(v.reportRealm, 64);
+            buf.writeVarInt(v.reportMission);
+            buf.writeVarInt(v.reportOutcome);
+        }
+
+        private static ReignView read(RegistryFriendlyByteBuf buf) {
+            return new ReignView(buf.readVarInt(), buf.readVarInt(), buf.readInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
+                    buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean(),
+                    buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), IDS.decode(buf), INTS.decode(buf), buf.readUtf(64), buf.readVarInt(),
+                    buf.readVarInt(), buf.readUtf(64), buf.readVarInt(), buf.readVarInt());
+        }
+
+        /** Was der Herr gerade sieht – auf dem Server gebaut. */
+        static ReignView of(ServerPlayer player, Town town) {
+            net.minecraft.server.MinecraftServer server = player.level().getServer();
+            var rule = io.github.sirschrolli.kingdomsatwar.war.Reign.rule(server, town.id());
+            ServerLevel level = server.getLevel(town.dimension());
+            int hungry = 0;
+            if (level != null) {
+                for (Town.Resident r : town.residents()) {
+                    if (level.getEntity(r.entity()) instanceof CitizenEntity citizen && citizen.isHungry()) {
+                        hungry++;
+                    }
+                }
+            }
+            List<String> targets = new ArrayList<>();
+            List<Integer> chances = new ArrayList<>();
+            for (io.github.sirschrolli.kingdomsatwar.war.Realm realm : io.github.sirschrolli.kingdomsatwar.war.Reign.spyTargets(player)) {
+                if (targets.size() >= 64) {
+                    break;
+                }
+                targets.add(realm.id());
+                chances.add(Math.round(io.github.sirschrolli.kingdomsatwar.war.Reign.spyChance(realm) * 100.0f));
+            }
+            var spy = rule.spy();
+            var report = rule.report();
+            long now = server.overworld().getGameTime();
+            return new ReignView(rule.tax().ordinal(), rule.mood(), io.github.sirschrolli.kingdomsatwar.war.Reign.trend(rule),
+                    io.github.sirschrolli.kingdomsatwar.war.Reign.uprisingChance(town, rule), rule.treasury(),
+                    io.github.sirschrolli.kingdomsatwar.war.Reign.capacity(town, rule), io.github.sirschrolli.kingdomsatwar.war.Reign.income(town, rule),
+                    rule.rising() ? 0 : io.github.sirschrolli.kingdomsatwar.war.Reign.taxes(town, rule), rule.fiefs(),
+                    io.github.sirschrolli.kingdomsatwar.war.Reign.levySize(rule), io.github.sirschrolli.kingdomsatwar.war.Reign.levyWait(server, rule),
+                    town.crowned() ? rule.decree().ordinal() : 0, rule.decreeDay() == io.github.sirschrolli.kingdomsatwar.war.Reign.day(server),
+                    rule.rebels().size(), rule.risen(), hungry, targets, chances, spy == null ? "" : spy.realm(),
+                    spy == null ? -1 : spy.mission().ordinal(), spy == null ? 0 : (int) Math.max(0L, spy.back() - now),
+                    report == null ? "" : report.realm(), report == null ? -1 : report.mission().ordinal(),
+                    report == null ? -1 : report.outcome().ordinal());
+        }
+    }
 
     /**
      * Seit 3.0.3: ein anderes Reich eines Spielers, wie es zum eigenen steht (für den Reiter „Reiche“). {@code id}: Kennung der Siedlung;
@@ -54,7 +145,10 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
         }
     }
 
-    /** Ein Bürger: Name, Beruf, Zustand (0 = unterwegs, 1 = bei der Arbeit, 2 = schläft, 3 = fern, 4 = hungrig), mit Bett und Werkstatt. */
+    /**
+     * Ein Bürger: Name, Beruf, Zustand (0 = unterwegs, 1 = bei der Arbeit, 2 = schläft, 3 = fern, 4 = hungrig, 5 = im Aufstand,
+     * 6 = hat aufgegeben), mit Bett und Werkstatt.
+     */
     public record ResidentView(String name, int profession, int variant, int state, boolean bed, boolean work) {
         static final StreamCodec<RegistryFriendlyByteBuf, ResidentView> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.STRING_UTF8, ResidentView::name,
@@ -191,6 +285,7 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
         NAMES.encode(buf, v.council);
         NAMES.encode(buf, v.candidates);
         LORDS.encode(buf, v.lords);
+        ByteBufCodecs.optional(ReignView.STREAM_CODEC).encode(buf, v.reign);
     }
 
     /** Die anderen Reiche (höchstens so viele, wie das Fenster zeigt). */
@@ -208,7 +303,7 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
                 BuildView.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf),
                 ProjectView.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf),
                 buf.readVarInt(), buf.readBoolean(), ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()).decode(buf), buf.readVarInt(),
-                buf.readBoolean(), NAMES.decode(buf), NAMES.decode(buf), LORDS.decode(buf));
+                buf.readBoolean(), NAMES.decode(buf), NAMES.decode(buf), LORDS.decode(buf), ByteBufCodecs.optional(ReignView.STREAM_CODEC).decode(buf));
     }
 
     public TownTier tierValue() {
@@ -226,7 +321,9 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
         for (Town.Resident r : town.residents()) {
             int state = 3;
             if (level != null && level.getEntity(r.entity()) instanceof CitizenEntity citizen) {
-                state = citizen.isSleeping() ? 2 : citizen.isHungry() ? 4 : citizen.isWorking() ? 1 : 0;
+                // seit 3.0.4: 5 – im Aufstand, 6 – hat aufgegeben
+                state = citizen.isRebel() ? 5 : citizen.hasSurrendered() ? 6 : citizen.isSleeping() ? 2 : citizen.isHungry() ? 4
+                        : citizen.isWorking() ? 1 : 0;
             }
             residents.add(new ResidentView(r.name(), r.profession().ordinal(), r.variant(), state, r.bed().isPresent(),
                     r.work().isPresent() || r.profession().workplace() == null));
@@ -264,7 +361,7 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
         return new TownView(town.name(), town.ownerName(), town.mayManage(player.getUUID()), town.tier().ordinal(), town.capacity(),
                 town.radius(), Reputation.points(player), town.crowned(), town.queen(), residents, hires, builds, projects,
                 Coronation.requirements(player, town), storage, ints(stock), food, lord, council, lord ? candidates(player, town) : List.of(),
-                lords);
+                lords, town.mayManage(player.getUUID()) && town.hasBanner() ? java.util.Optional.of(ReignView.of(player, town)) : java.util.Optional.empty());
     }
 
     /** Wen der Herr ernennen könnte: Spieler bei ihm am Banner, die noch nicht im Rat sitzen. */

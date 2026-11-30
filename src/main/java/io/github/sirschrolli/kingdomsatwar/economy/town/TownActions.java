@@ -44,6 +44,16 @@ public final class TownActions {
      * io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.Action}, {@code text} = Kennung von dessen Siedlung).
      */
     public static final int REALM = 17;
+    /** Seit 3.0.4, Herrschaft: die Steuer festsetzen ({@code arg} = {@link io.github.sirschrolli.kingdomsatwar.war.ReignState.Tax}). */
+    public static final int TAX = 18;
+    /** Einen Erlass verkünden ({@code arg} = {@link io.github.sirschrolli.kingdomsatwar.war.ReignState.Decree}). */
+    public static final int DECREE = 19;
+    /** Die Stadtkasse leeren. */
+    public static final int TREASURY = 20;
+    /** Den Heerbann rufen. */
+    public static final int LEVY = 21;
+    /** Einen Spion schicken ({@code arg} = {@link io.github.sirschrolli.kingdomsatwar.war.ReignState.Mission}, {@code text} = Reich). */
+    public static final int SPY = 22;
 
     /** Wie weit man vom Banner weg sein darf, solange das Fenster offen ist. */
     public static final double RANGE = 16.0;
@@ -189,6 +199,17 @@ public final class TownActions {
                     good = result.success();
                     notice = result.message();
                 }
+            }
+            case TAX, DECREE, TREASURY, LEVY, SPY -> {
+                var result = switch (action) {
+                    case TAX -> io.github.sirschrolli.kingdomsatwar.war.Reign.setTax(player, town, arg);
+                    case DECREE -> io.github.sirschrolli.kingdomsatwar.war.Reign.setDecree(player, town, arg);
+                    case TREASURY -> io.github.sirschrolli.kingdomsatwar.war.Reign.collect(player, town);
+                    case LEVY -> io.github.sirschrolli.kingdomsatwar.war.Reign.levy(player, town);
+                    default -> io.github.sirschrolli.kingdomsatwar.war.Reign.spy(player, town, text, arg);
+                };
+                good = result.success();
+                notice = result.message();
             }
             case DEPOSE -> {
                 Town.CoRuler ruler = town.coRulers().stream().filter(r -> r.name().equals(text)).findFirst().orElse(null);

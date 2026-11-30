@@ -189,6 +189,12 @@ public final class Coronation {
         return t >= DURATION;
     }
 
+    /** Für Tests und Vorführungen: die Siedlung ohne Feier krönen (oder die Krone wieder nehmen). */
+    public static void crownForTests(MinecraftServer server, Town town, boolean crowned) {
+        town.setCrowned(crowned);
+        Towns.of(server).save(server);
+    }
+
     private static void crown(ServerPlayer player, Town town, BlockPos throne) {
         MinecraftServer server = player.level().getServer();
         town.setCrowned(true);

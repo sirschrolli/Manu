@@ -352,7 +352,7 @@ public final class Diplomacy {
             if (beaten(level, realm)) {
                 out.add(gate(Offer.SUBMIT, 0, refusal, Component.translatable("diplomacy.kingdomsatwar.note.submit", Coins.format(tributePerDay(realm)))));
             }
-            int price = peacePrice(level, realm);
+            int price = Reign.peacePrice(level, realm, id);
             out.add(gate(Offer.PEACE, price, refusal != null ? refusal : afford(player, price), null));
         } else {
             if (pact != null && pact.tributary()) {

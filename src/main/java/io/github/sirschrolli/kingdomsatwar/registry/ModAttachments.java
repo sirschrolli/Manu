@@ -125,6 +125,11 @@ public final class ModAttachments {
             () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.LordBonds::new)
                     .serialize(io.github.sirschrolli.kingdomsatwar.war.LordBonds.CODEC.fieldOf("bonds")).build());
 
+    /** Wie jede Siedlung regiert wird: Steuern, Stimmung, Stadtkasse, Erlass, Aufstand, Heerbann, Spione (seit 3.0.4, {@code Reign}). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.war.ReignState>> REIGN = ATTACHMENTS.register("reign",
+            () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.ReignState::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.war.ReignState.CODEC.fieldOf("rules")).build());
+
     public static final Supplier<AttachmentType<java.util.List<String>>> REALMS_SEEN = ATTACHMENTS.register("realms_seen",
             () -> AttachmentType.<java.util.List<String>>builder(() -> java.util.List.of())
                     .serialize(Codec.STRING.listOf().fieldOf("realms")).copyOnDeath().build());

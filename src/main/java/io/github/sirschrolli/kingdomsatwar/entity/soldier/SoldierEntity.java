@@ -172,6 +172,8 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
     /** Lanzenreiter: soll ein (neues) Schlachtross bekommen; die Kennung seines Rosses. */
     private boolean steedWanted;
     private @Nullable UUID steedId;
+    /** Seit 3.0.4: Heerbann aus den Lehensdörfern – bis wann (Spielzeit) er mitzieht, dann geht er heim (0: kein Heerbann). */
+    private long levyUntil;
 
     // nur im Spiel (Client): Startzeitpunkte der Gesten für die Animation
     private int saluteStart = -1000;
@@ -289,6 +291,9 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
         if (this.steedId != null) {
             output.store("Steed", net.minecraft.core.UUIDUtil.CODEC, this.steedId);
         }
+        if (this.levyUntil > 0L) {
+            output.putLong("LevyUntil", this.levyUntil);
+        }
     }
 
     @Override
@@ -329,6 +334,30 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
         this.entityData.set(DATA_CAMPAIGN, input.getBooleanOr("Campaign", this.getOwnerReference() != null));
         this.steedWanted = input.getBooleanOr("SteedWanted", false);
         this.steedId = input.read("Steed", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
+        this.levyUntil = input.getLongOr("LevyUntil", 0L);
+    }
+
+    /** Seit 3.0.4: Er kommt mit dem Heerbann und zieht bis {@code until} (Spielzeit) mit, dann geht er heim. */
+    public void setLevy(long until) {
+        this.levyUntil = until;
+    }
+
+    /** Gehört er zum Heerbann (geht bald wieder heim)? */
+    public boolean isLevy() {
+        return this.levyUntil > 0L;
+    }
+
+    /** Der Mann des Heerbanns hat seinen Tag gedient: Er grüßt und geht heim (der Herr erfährt es). */
+    private void goHome(ServerLevel level) {
+        if (this.getOwner() instanceof net.minecraft.server.level.ServerPlayer lord) {
+            lord.sendSystemMessage(Component.translatable("reign.kingdomsatwar.levy_home", this.getDisplayName()).withStyle(ChatFormatting.GRAY),
+                    true);
+        }
+        level.sendParticles(ParticleTypes.CLOUD, this.getX(), this.getY() + 0.6, this.getZ(), 10, 0.35, 0.5, 0.35, 0.02);
+        this.ejectPassengers();
+        this.stopRiding();
+        this.setOwner(null);
+        this.discard();
     }
 
     // =====================================================================================
@@ -844,6 +873,10 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
 
     /** Monster (außer Creepern und "neutralen" Wesen wie Endermen) und Banditen sind Feinde. */
     private boolean isHostile(LivingEntity target) {
+        // seit 3.0.4: Bürger, die sich gegen den Herrn erhoben haben
+        if (io.github.sirschrolli.kingdomsatwar.war.Reign.rebelAgainst(target, this.getOwnerId())) {
+            return this.post == null || this.getMode() == MODE_FOLLOW || target.blockPosition().closerThan(this.post, 32.0);
+        }
         // seit 3.0.3: die Soldaten eines Reichs, mit dem das Reich des Herrn in Fehde liegt
         if (this.feudFoe(target)) {
             return this.post == null || this.getMode() == MODE_FOLLOW || target.blockPosition().closerThan(this.post, 20.0);
@@ -968,6 +1001,10 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
             }
         }
         float bonus = this.spearBonus(target);
+        // seit 3.0.4: gestohlene Kriegspläne – wer die Schwächen des Reichs kennt, trifft seine Krieger härter
+        if (target instanceof io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity warrior) {
+            bonus *= io.github.sirschrolli.kingdomsatwar.war.Reign.intelBonus(level, warrior.realm(), this.getOwnerId());
+        }
         AttributeInstance damage = this.getAttribute(Attributes.ATTACK_DAMAGE);
         if (bonus > 1.0f && damage != null) {
             damage.addOrUpdateTransientModifier(new AttributeModifier(SPEAR_BONUS, bonus - 1.0f, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
@@ -1229,6 +1266,11 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
         }
         if ((this.tickCount + this.getId()) % 100 == 0) {
             this.rationTick(level);
+        }
+        // seit 3.0.4: Der Heerbann geht nach seinem Tag heim ins Dorf
+        if (this.levyUntil > 0L && (this.tickCount + this.getId()) % 20 == 0 && level.getGameTime() >= this.levyUntil && this.getTarget() == null) {
+            this.goHome(level);
+            return;
         }
         // langsame Heilung außerhalb des Kampfes – nur wer satt ist; ein Meister (und eine Legende) erholt sich doppelt so schnell
         boolean master = this.getRank() >= 3;

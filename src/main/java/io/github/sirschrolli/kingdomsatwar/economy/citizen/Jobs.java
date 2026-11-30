@@ -650,8 +650,9 @@ final class Jobs {
             this.citizen.swingArm();
             work.advance();
             this.stalled = 0;
-            // Wegräumen geht schneller als Bauen
-            this.cooldown = step.state().isAir() ? 0 : 2;
+            // Wegräumen geht schneller als Bauen; im Frondienst (seit 3.0.4) helfen die Bauern mit
+            this.cooldown = step.state().isAir() ? 0
+                    : io.github.sirschrolli.kingdomsatwar.war.Reign.corvee(this.level().getServer(), this.town()) ? 1 : 2;
             if (project.fast) {
                 this.section(project, work, step);
             }
@@ -737,7 +738,8 @@ final class Jobs {
             if (placed > 0) {
                 this.level().sendParticles(ParticleTypes.POOF, origin.getX() + 0.5, origin.getY() + 0.8, origin.getZ() + 0.5, 6, 1.2, 0.4, 1.2, 0.01);
                 this.level().playSound(null, origin, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.6f, 0.75f);
-                this.cooldown = TURBO ? 0 : clearing ? 2 : 6;
+                this.cooldown = TURBO ? 0 : clearing ? 2
+                        : io.github.sirschrolli.kingdomsatwar.war.Reign.corvee(this.level().getServer(), this.town()) ? 4 : 6;
             }
         }
 

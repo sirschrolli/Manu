@@ -305,6 +305,7 @@ public final class ModGameTests {
         BorderGameTests.init();    // Land und Grenzen (3.0.1): Grenzsteine, Wachtürme, eigenes Land, Wachen
         DiplomacyGameTests.init(); // Verhandeln (3.0.2): Frieden, Verträge, Tribut, weiße Fahne, Gefangene, Ehrenwort
         LordGameTests.init(); // Mehrspieler (3.0.3): Bündnis, Fehde, Frieden, Lehnseid und Tribut unter Spielern
+        ReignGameTests.init(); // Herrschen (3.0.4): Steuern, Aufstand, Erlasse, Heerbann, Spione
         RulesGameTests.init();     // Regeln: Mod-Sperre, Koordinaten, Härte, Verzauberungen
         KawCommandGameTests.init(); // /kaw: Dimensionen, Bosse, Bauwerke, Landeplätze, Reisen per Klick
         BossLootGameTests.init(); // Beute der Bosse, die mehrfach kommen: Sonderstück beim ersten Sieg sicher, danach selten
@@ -403,6 +404,7 @@ public final class ModGameTests {
         BorderGameTests.register(event, environment);
         DiplomacyGameTests.register(event, environment);
         LordGameTests.register(event);
+        ReignGameTests.register(event);
         RulesGameTests.register(event, environment);
         KawCommandGameTests.register(event, environment);
         BossLootGameTests.register(event, environment);

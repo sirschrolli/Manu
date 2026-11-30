@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/envoy",
+  "criteria": {
+    "spy": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.spy.description"
+    },
+    "icon": {
+      "id": "minecraft:spyglass"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.spy.title"
+    }
+  },
+  "requirements": [
+    [
+      "spy"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

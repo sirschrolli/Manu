@@ -273,7 +273,7 @@ public final class RealmVillages {
         io.github.sirschrolli.kingdomsatwar.economy.town.Town land = TownLand.at(level, trader.blockPosition());
         if (land != null) {
             // im eigenen Land wie in einem eroberten Reich (seit 3.0.1); im Land eines anderen Spielers nichts
-            return land.mayManage(player.getUUID()) ? CONQUERED_DISCOUNT : 0;
+            return land.mayManage(player.getUUID()) ? CONQUERED_DISCOUNT + Reign.marketBonus(level.getServer(), land) : 0;
         }
         Realm owner = RealmMap.owner(level, trader.blockPosition());
         RealmState state = RealmState.of(level);

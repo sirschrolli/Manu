@@ -59,6 +59,12 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
     private static final EntityDataAccessor<Boolean> DATA_WORKING = SynchedEntityData.defineId(CitizenEntity.class, EntityDataSerializers.BOOLEAN);
     /** Hungrig: heute keine Mahlzeit aus dem Lager bekommen – arbeitet und handelt nicht. */
     private static final EntityDataAccessor<Boolean> DATA_HUNGRY = SynchedEntityData.defineId(CitizenEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Seit 3.0.4, der Aufstand: 0 – friedlich, 1 – im Aufstand, 2 – hat aufgegeben (sitzt mit erhobenen Händen). */
+    private static final EntityDataAccessor<Byte> DATA_REBEL = SynchedEntityData.defineId(CitizenEntity.class, EntityDataSerializers.BYTE);
+    /** So hart trifft ein Aufständischer (mit welchem Werkzeug auch immer). */
+    public static final float REBEL_DAMAGE = 3.0f;
+    /** Bei so viel Gesundheit (Anteil) gibt ein Aufständischer auf, statt zu fallen. */
+    private static final float SURRENDER_AT = 0.3f;
 
     /** Waren, die der Bürger bei sich trägt, bis er sie in die Truhe seiner Werkstatt bringt. */
     private final SimpleContainer carried = new SimpleContainer(12);
@@ -94,14 +100,32 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 20.0)
                 .add(Attributes.MOVEMENT_SPEED, 0.3)
+                .add(Attributes.ATTACK_DAMAGE, REBEL_DAMAGE)
                 .add(Attributes.FOLLOW_RANGE, 48.0);
     }
 
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(1, new PanicGoal(this, 1.3));
-        this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Monster.class, 10.0f, 1.0, 1.3));
+        // seit 3.0.4: im Aufstand – aufgeben, zuschlagen, sich auf dem Platz zusammenrotten (verdrängt alles andere)
+        this.goalSelector.addGoal(0, new RebelGoals.Yielded(this));
+        this.goalSelector.addGoal(0, new RebelGoals.Strike(this));
+        this.goalSelector.addGoal(0, new RebelGoals.Riot(this));
+        this.targetSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal<>(this,
+                net.minecraft.world.entity.LivingEntity.class, 5, true, false,
+                (target, level) -> this.isRebel() && io.github.sirschrolli.kingdomsatwar.war.Reign.oppressor(level.getServer(), this, target)));
+        this.goalSelector.addGoal(1, new PanicGoal(this, 1.3) {
+            @Override
+            public boolean canUse() {
+                return CitizenEntity.this.rebelState() == 0 && super.canUse();
+            }
+        });
+        this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Monster.class, 10.0f, 1.0, 1.3) {
+            @Override
+            public boolean canUse() {
+                return CitizenEntity.this.rebelState() == 0 && super.canUse();
+            }
+        });
         this.goalSelector.addGoal(2, new CitizenGoals.Sleep(this));
         this.goalSelector.addGoal(3, new CitizenGoals.Serve(this));
         // seit 2.3: zum Marktstand eines Spielers, wenn der ihn als Kunden ruft
@@ -125,6 +149,7 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
         builder.define(DATA_VARIANT, (byte) 0);
         builder.define(DATA_WORKING, false);
         builder.define(DATA_HUNGRY, false);
+        builder.define(DATA_REBEL, (byte) 0);
     }
 
     @Override
@@ -148,6 +173,9 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
         output.putLong("DeliveredDay", this.deliveredDay);
         output.putLong("FedDay", this.fedDay);
         output.putBoolean("Hungry", this.isHungry());
+        if (this.rebelState() != 0) {
+            output.putInt("Rebel", this.rebelState());
+        }
     }
 
     @Override
@@ -175,6 +203,7 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
         this.deliveredDay = input.getLongOr("DeliveredDay", -1L);
         this.fedDay = input.getLongOr("FedDay", Long.MIN_VALUE);
         this.entityData.set(DATA_HUNGRY, input.getBooleanOr("Hungry", false));
+        this.entityData.set(DATA_REBEL, (byte) Mth.clamp(input.getIntOr("Rebel", 0), 0, 2));
     }
 
     /** Wie viele Einheiten eines Baustoffs der Bürger bei sich hat. */
@@ -226,6 +255,88 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
 
     public long fedDay() {
         return this.fedDay;
+    }
+
+    // =====================================================================================
+    // Aufstand (seit 3.0.4)
+    // =====================================================================================
+
+    /** 0 – friedlich, 1 – im Aufstand, 2 – hat aufgegeben. */
+    public int rebelState() {
+        return this.entityData.get(DATA_REBEL);
+    }
+
+    /** Im Aufstand (kämpft noch)? */
+    public boolean isRebel() {
+        return this.rebelState() == 1;
+    }
+
+    /** Hat im Aufstand aufgegeben und wartet, bis es vorbei ist? */
+    public boolean hasSurrendered() {
+        return this.rebelState() == 2;
+    }
+
+    /** Der Bürger erhebt sich: Er lässt alles liegen und greift zu Werkzeug oder Fackel. */
+    public void rise() {
+        if (this.isSleeping()) {
+            this.stopSleeping();
+        }
+        this.setWorking(false);
+        this.customer = null;
+        this.navigation.stop();
+        this.entityData.set(DATA_REBEL, (byte) 1);
+        this.setItemSlot(EquipmentSlot.MAINHAND, this.rebelWeapon());
+        if (this.level() instanceof ServerLevel level) {
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.ANGRY_VILLAGER, this.getX(), this.getY() + 2.1, this.getZ(), 3, 0.3, 0.1, 0.3, 0.0);
+        }
+    }
+
+    /** Der Aufstand ist vorbei: Der Bürger steht auf, legt die Waffe weg und kommt wieder zu Kräften. */
+    public void calm() {
+        this.entityData.set(DATA_REBEL, (byte) 0);
+        this.setTarget(null);
+        this.navigation.stop();
+        this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        this.setHealth(this.getMaxHealth());
+    }
+
+    /**
+     * Besiegt: Der Aufständische setzt sich, hebt die Hände und bittet um Gnade. Wer ihn bedrängt hat, lässt von ihm ab; der Herr und
+     * seine Leute können ihm nichts mehr tun.
+     */
+    private void surrender(ServerLevel level, net.minecraft.world.entity.@Nullable Entity by) {
+        this.entityData.set(DATA_REBEL, (byte) 2);
+        this.setTarget(null);
+        this.navigation.stop();
+        this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        for (Mob mob : level.getEntitiesOfClass(Mob.class, this.getBoundingBox().inflate(32.0), m -> m.getTarget() == this)) {
+            mob.setTarget(null);
+        }
+        level.playSound(null, this.blockPosition(), SoundEvents.VILLAGER_NO, this.getSoundSource(), 1.0f, this.getVoicePitch());
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, this.getX(), this.getY() + 0.6, this.getZ(), 6, 0.3, 0.2, 0.3, 0.01);
+        io.github.sirschrolli.kingdomsatwar.war.Reign.rebelDown(level, this, by);
+    }
+
+    /** Womit er sich erhebt: Bauer, Holzfäller, Bergmann und Baumeister mit ihrem Werkzeug, der Schmied mit dem Hammer, die anderen mit einer Fackel. */
+    public ItemStack rebelWeapon() {
+        return switch (this.getProfession()) {
+            case BUILDER, FARMER, LUMBERJACK, MINER, SMITH -> this.getProfession().workItem();
+            default -> new ItemStack(Items.TORCH);
+        };
+    }
+
+    /** Wer im Aufstand zuschlägt, trifft immer gleich hart – das Werkzeug ist keine Kriegswaffe. */
+    @Override
+    public boolean doHurtTarget(ServerLevel level, net.minecraft.world.entity.Entity target) {
+        DamageSource source = this.damageSources().mobAttack(this);
+        boolean hurt = target.hurtServer(level, source, REBEL_DAMAGE);
+        if (hurt) {
+            this.setLastHurtMob(target);
+            if (this.getMainHandItem().is(Items.TORCH) && this.random.nextInt(4) == 0) {
+                target.igniteForSeconds(2.0f);
+            }
+        }
+        return hurt;
     }
 
     /**
@@ -396,8 +507,14 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
             if (this.customer != null && (--this.customerTicks <= 0 || !this.customer.isAlive() || this.customer.distanceToSqr(this) > 64.0)) {
                 this.customer = null;
             }
-            // Werkzeug in der Hand: bei der Arbeit das Werkzeug des Berufs, sonst leer (Händler immer leer)
-            ItemStack want = this.isWorking() ? this.getProfession().workItem() : ItemStack.EMPTY;
+            // seit 3.0.4: Ist der Aufstand vorbei (oder die Siedlung fort), kommt der Bürger zur Ruhe
+            if (this.rebelState() != 0 && (this.tickCount + this.getId()) % 40 == 0 && this.level() instanceof ServerLevel riotLevel
+                    && io.github.sirschrolli.kingdomsatwar.war.Reign.rebelState(riotLevel.getServer(), this) == 0) {
+                this.calm();
+            }
+            // Werkzeug in der Hand: bei der Arbeit das Werkzeug des Berufs, sonst leer (Händler immer leer); im Aufstand seine Waffe
+            ItemStack want = this.isRebel() ? this.rebelWeapon() : this.isWorking() && this.rebelState() == 0 ? this.getProfession().workItem()
+                    : ItemStack.EMPTY;
             if (!ItemStack.isSameItem(this.getMainHandItem(), want)) {
                 this.setItemSlot(EquipmentSlot.MAINHAND, want.copy());
             }
@@ -431,6 +548,13 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
             }
             return InteractionResult.SUCCESS;
         }
+        if (this.rebelState() != 0) {
+            if (!this.level().isClientSide()) {
+                player.sendOverlayMessage(Component.translatable(this.isRebel() ? "message.kingdomsatwar.citizen.rebel"
+                        : "message.kingdomsatwar.citizen.yielded", this.getName()).withStyle(this.isRebel() ? ChatFormatting.RED : ChatFormatting.GRAY));
+            }
+            return InteractionResult.SUCCESS;
+        }
         if (player instanceof ServerPlayer serverPlayer) {
             if (this.isHungry()) {
                 serverPlayer.sendOverlayMessage(Component.translatable("message.kingdomsatwar.citizen.hungry", this.getName())
@@ -459,12 +583,29 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
         if (this.isSleeping()) {
             this.stopSleeping();
         }
+        // seit 3.0.4: Wer im Aufstand aufgegeben hat, dem tun der Herr und seine Leute nichts mehr – wer noch kämpft, gibt auf, statt zu fallen
+        if (this.hasSurrendered() && io.github.sirschrolli.kingdomsatwar.war.Reign.byRulers(this, source.getEntity())) {
+            return false;
+        }
+        if (this.isRebel() && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            float floor = this.getMaxHealth() * SURRENDER_AT;
+            if (this.getHealth() - damage <= floor) {
+                super.hurtServer(level, source, Math.max(0.0f, this.getHealth() - floor));
+                if (this.isAlive()) {
+                    this.surrender(level, source.getEntity());
+                }
+                return true;
+            }
+        }
         return super.hurtServer(level, source, damage);
     }
 
     @Override
     public void die(DamageSource source) {
         super.die(source);
+        if (this.rebelState() != 0 && this.level() instanceof ServerLevel riotLevel) {
+            io.github.sirschrolli.kingdomsatwar.war.Reign.rebelDown(riotLevel, this, null);
+        }
         if (this.level() instanceof ServerLevel level) {
             TownManager.onCitizenDied(level, this, source);
         }

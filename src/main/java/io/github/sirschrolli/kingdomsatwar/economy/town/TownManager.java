@@ -761,6 +761,8 @@ public final class TownManager {
         io.github.sirschrolli.kingdomsatwar.war.TownLand.forget(server, town.id());
         // und ihre Bündnisse, Fehden und Lehen (seit 3.0.3)
         io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.forget(server, town.id());
+        // und wie sie regiert wurde (seit 3.0.4)
+        io.github.sirschrolli.kingdomsatwar.war.Reign.forget(server, town.id());
         if (level != null) {
             for (Town.Resident r : town.residents()) {
                 if (level.getEntity(r.entity()) instanceof CitizenEntity citizen) {

@@ -432,6 +432,20 @@ final class ModAdvancements extends AdvancementSubProvider {
                         "Sage dem Reich eines anderen Spielers die Fehde an");
         node("kingdoms/liege", "kingdoms/lords_alliance", ModItems.GEMSTONE_CROWN).goal().when("liege", p -> granted())
                 .text("Liege Lord", "Lehnsherr", "Take the oath of fealty of another player", "Nimm den Lehnseid eines anderen Spielers an");
+        // Herrschen (3.0.4)
+        node("kingdoms/taxes", "kingdoms/own_land", ModItems.SILVER_COIN).when("taxes", p -> granted())
+                .text("Tax Collector", "Steuereintreiber", "Levy taxes on the citizens of your settlement",
+                        "Erhebe Steuern von den Bürgern deiner Siedlung");
+        node("kingdoms/uprising", "kingdoms/taxes", vanilla(Items.TORCH)).goal().when("quelled", p -> granted())
+                .text("Peace and Order", "Ruhe und Ordnung", "Put down an uprising of your citizens",
+                        "Schlag einen Aufstand deiner Bürger nieder");
+        node("kingdoms/levy", "kingdoms/own_land", vanilla(Items.GOAT_HORN)).when("levy", p -> granted())
+                .text("To Arms!", "Zu den Waffen!", "Call the levy of your fief villages", "Rufe den Heerbann deiner Lehensdörfer");
+        node("kingdoms/decree", "kingdoms/taxes", vanilla(Items.WRITABLE_BOOK)).goal().when("decree", p -> granted())
+                .text("By the Grace of God", "Von Gottes Gnaden", "Proclaim a royal decree", "Verkünde einen königlichen Erlass");
+        node("kingdoms/spy", "kingdoms/envoy", vanilla(Items.SPYGLASS)).when("spy", p -> granted())
+                .text("Master of Whisperers", "Meister der Flüsterer", "Complete a mission with one of your spies",
+                        "Schließe eine Mission mit einem deiner Spione erfolgreich ab");
         node("kingdoms/siege", "kingdoms/realm_warrior", ModItems.CATAPULT_KIT).any()
                 .when("catapult", p -> p.has(ModItems.CATAPULT_KIT.get())).when("trebuchet", p -> p.has(ModItems.TREBUCHET_KIT.get()))
                 .when("ballista", p -> p.has(ModItems.BALLISTA_KIT.get())).when("ram", p -> p.has(ModItems.BATTERING_RAM_KIT.get()))

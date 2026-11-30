@@ -755,8 +755,25 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
         if (this.isUsingItem()) {
             this.stopUsingItem();
         }
-        return super.doHurtTarget(level, target);
+        // seit 3.0.4: Saboteure haben die Waffenkammer verdorben – stumpfe Klingen, morsche Schäfte
+        float weakness = io.github.sirschrolli.kingdomsatwar.war.Reign.sabotage(level, this.realm());
+        net.minecraft.world.entity.ai.attributes.AttributeInstance damage =
+                this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+        if (weakness < 1.0f && damage != null) {
+            damage.addOrUpdateTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(SABOTAGED, weakness - 1.0f,
+                    net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        }
+        try {
+            return super.doHurtTarget(level, target);
+        } finally {
+            if (damage != null) {
+                damage.removeModifier(SABOTAGED);
+            }
+        }
     }
+
+    /** Für einen Schlag: die verdorbene Waffenkammer (seit 3.0.4). */
+    private static final net.minecraft.resources.Identifier SABOTAGED = io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("sabotaged");
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
@@ -792,6 +809,10 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
         }
         float chance = this.role == WarriorRole.KNIGHT ? io.github.sirschrolli.kingdomsatwar.war.Diplomacy.KNIGHT_YIELDS
                 : this.role == WarriorRole.CAPTAIN ? io.github.sirschrolli.kingdomsatwar.war.Diplomacy.CAPTAIN_YIELDS : 0.0f;
+        // seit 3.0.4: gehen Gerüchte über die Schwäche des Herrschers um (Spione des Spielers), ergeben sie sich doppelt so oft
+        if (io.github.sirschrolli.kingdomsatwar.war.Reign.rumoured(level, this.realm(), player.getUUID())) {
+            chance *= 2.0f;
+        }
         if (chance <= 0.0f || this.random.nextFloat() >= chance) {
             return false;
         }

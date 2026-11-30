@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/own_land",
+  "criteria": {
+    "levy": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.levy.description"
+    },
+    "icon": {
+      "id": "minecraft:goat_horn"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.levy.title"
+    }
+  },
+  "requirements": [
+    [
+      "levy"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

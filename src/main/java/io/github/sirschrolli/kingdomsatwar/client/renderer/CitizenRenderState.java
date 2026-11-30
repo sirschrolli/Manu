@@ -17,4 +17,8 @@ public class CitizenRenderState extends HumanoidRenderState {
     public boolean hammer;
     /** Wie weit der Hammer gerade bereitgehalten wird (0..1, weich). */
     public float ready;
+    /** Seit 3.0.4: Wie sehr er im Aufstand Werkzeug und Faust reckt (0..1, weich). */
+    public float rebel;
+    /** Seit 3.0.4: Wie weit er besiegt am Boden sitzt und die Hände hebt (0..1, weich). */
+    public float yielded;
 }

@@ -185,5 +185,39 @@ public class CitizenModel extends HumanoidModel<CitizenRenderState> {
             // Schmied und Steinmetz halten den Hammer bereit (weich hinein und heraus)
             this.rightArm.xRot = Mth.lerp(state.ready, this.rightArm.xRot, Math.min(this.rightArm.xRot, -0.45f));
         }
+        if (state.rebel > 0.001f && state.swingAnimation <= 0.0f) {
+            // seit 3.0.4, im Aufstand: das Werkzeug hoch über dem Kopf geschüttelt, die andere Faust geballt nach vorn
+            float r = state.rebel;
+            float shake = Mth.sin(state.ageInTicks * 0.42f) * 0.22f;
+            this.rightArm.xRot = Mth.lerp(r, this.rightArm.xRot, -2.75f + shake);
+            this.rightArm.zRot = Mth.lerp(r, this.rightArm.zRot, -0.12f);
+            this.leftArm.xRot = Mth.lerp(r, this.leftArm.xRot, -1.15f - shake * 0.6f);
+            this.leftArm.zRot = Mth.lerp(r, this.leftArm.zRot, 0.1f);
+            this.head.xRot = Mth.lerp(r, this.head.xRot, Math.min(this.head.xRot, -0.12f));
+        }
+        if (state.yielded > 0.001f) {
+            // seit 3.0.4, besiegt: am Boden sitzen, die Beine vor sich, beide Hände erhoben, den Kopf gesenkt
+            float s = state.yielded;
+            float drop = 10.0f * s;
+            this.head.y += drop;
+            this.body.y += drop;
+            this.rightArm.y += drop;
+            this.leftArm.y += drop;
+            this.rightLeg.y += drop;
+            this.leftLeg.y += drop;
+            this.rightLeg.xRot = Mth.lerp(s, this.rightLeg.xRot, -1.45f);
+            this.rightLeg.yRot = Mth.lerp(s, this.rightLeg.yRot, 0.28f);
+            this.leftLeg.xRot = Mth.lerp(s, this.leftLeg.xRot, -1.45f);
+            this.leftLeg.yRot = Mth.lerp(s, this.leftLeg.yRot, -0.28f);
+            float tremble = Mth.sin(state.ageInTicks * 0.9f) * 0.03f;
+            this.rightArm.xRot = Mth.lerp(s, this.rightArm.xRot, -2.95f + tremble);
+            this.rightArm.zRot = Mth.lerp(s, this.rightArm.zRot, 0.32f);
+            this.leftArm.xRot = Mth.lerp(s, this.leftArm.xRot, -2.95f - tremble);
+            this.leftArm.zRot = Mth.lerp(s, this.leftArm.zRot, -0.32f);
+            this.head.xRot = Mth.lerp(s, this.head.xRot, 0.38f);
+            // was an den Beinen hängt (Schurz, Rock), folgt ihnen nach vorn
+            this.flapFront.xRot = Mth.lerp(s, this.flapFront.xRot, -1.3f);
+            this.flapBack.xRot = Mth.lerp(s, this.flapBack.xRot, 0.0f);
+        }
     }
 }

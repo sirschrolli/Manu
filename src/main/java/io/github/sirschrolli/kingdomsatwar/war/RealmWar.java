@@ -164,6 +164,10 @@ public final class RealmWar {
         if (time % 100L == 75L) {
             PlayerRealms.tick(level);
         }
+        // seit 3.0.4: Steuern, Stimmung und Aufstände, Lehensdörfer, Spione
+        if (time % 100L == 25L) {
+            Reign.tick(level);
+        }
         // reihum alle fünf Sekunden ein Reich: Lage merken, Nachschub, Tribut
         if (time % 100L == 50L) {
             List<Realm> active = active(level);
@@ -361,6 +365,12 @@ public final class RealmWar {
             return 0;
         }
         BlockPos center = piece.center();
+        // seit 3.0.4: Saboteure halten den Nachschub auf
+        if (state.sabotaged(realm, now)) {
+            state.setLastReinforcement(realm, now);
+            state.save(level);
+            return 0;
+        }
         if (state.fallen(realm) <= 0 || level.getNearestPlayer(center.getX() + 0.5, center.getY(), center.getZ() + 0.5, UNSEEN,
                 player -> !player.isSpectator()) != null) {
             // solange jemand in der Nähe ist (oder niemand fehlt), sammelt sich kein Nachschub an

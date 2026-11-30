@@ -53,7 +53,9 @@ public final class RealmState {
                 Codec.LONG.optionalFieldOf("peace_at", -1L).forGetter(p -> p.peaceAt),
                 Codec.LONG.optionalFieldOf("refuse_until", 0L).forGetter(p -> p.refuseUntil),
                 Codec.LONG.optionalFieldOf("aid_at", -1L).forGetter(p -> p.aidAt),
-                Codec.LONG.optionalFieldOf("faithless_until", 0L).forGetter(p -> p.faithlessUntil)
+                Codec.LONG.optionalFieldOf("faithless_until", 0L).forGetter(p -> p.faithlessUntil),
+                Codec.LONG.optionalFieldOf("intel_until", 0L).forGetter(p -> p.intelUntil),
+                Codec.LONG.optionalFieldOf("rumour_until", 0L).forGetter(p -> p.rumourUntil)
         ).apply(instance, Pact::new));
 
         private Treaty treaty = Treaty.NONE;
@@ -64,11 +66,14 @@ public final class RealmState {
         private long refuseUntil;
         private long aidAt = -1L;
         private long faithlessUntil;
+        /** Seit 3.0.4: bis wann die gestohlenen Kriegspläne gelten und bis wann die Gerüchte der Spione wirken. */
+        private long intelUntil;
+        private long rumourUntil;
 
         Pact() {}
 
         private Pact(Treaty treaty, long since, boolean tributary, long tributeFrom, long peaceAt, long refuseUntil, long aidAt,
-                long faithlessUntil) {
+                long faithlessUntil, long intelUntil, long rumourUntil) {
             this.treaty = treaty;
             this.since = since;
             this.tributary = tributary;
@@ -77,6 +82,8 @@ public final class RealmState {
             this.refuseUntil = refuseUntil;
             this.aidAt = aidAt;
             this.faithlessUntil = faithlessUntil;
+            this.intelUntil = intelUntil;
+            this.rumourUntil = rumourUntil;
         }
 
         public Treaty treaty() {
@@ -149,6 +156,24 @@ public final class RealmState {
         public void setFaithlessUntil(long faithlessUntil) {
             this.faithlessUntil = faithlessUntil;
         }
+
+        /** Seit 3.0.4: Bis wann die Soldaten des Spielers die Schwächen des Reichs kennen (gestohlene Kriegspläne). */
+        public long intelUntil() {
+            return this.intelUntil;
+        }
+
+        public void setIntelUntil(long intelUntil) {
+            this.intelUntil = intelUntil;
+        }
+
+        /** Seit 3.0.4: Bis wann die Gerüchte der Spione des Spielers im Reich umgehen. */
+        public long rumourUntil() {
+            return this.rumourUntil;
+        }
+
+        public void setRumourUntil(long rumourUntil) {
+            this.rumourUntil = rumourUntil;
+        }
     }
 
     /** Ein Reich. */
@@ -175,7 +200,8 @@ public final class RealmState {
                             });
                             return out;
                         }),
-                Codec.LONG.optionalFieldOf("envoy_gone", 0L).forGetter(e -> e.envoyGone)
+                Codec.LONG.optionalFieldOf("envoy_gone", 0L).forGetter(e -> e.envoyGone),
+                Codec.LONG.optionalFieldOf("sabotaged_until", 0L).forGetter(e -> e.sabotagedUntil)
         ).apply(instance, Entry::new));
 
         private @Nullable BlockPos castle;
@@ -192,6 +218,8 @@ public final class RealmState {
         private final Map<UUID, Pact> pacts = new HashMap<>();
         private final Map<UUID, List<CompoundTag>> prisoners = new HashMap<>();
         private long envoyGone;
+        /** Seit 3.0.4: bis wann Saboteure den Nachschub aufhalten und die Waffenkammer verdorben haben. */
+        private long sabotagedUntil;
         /** Spielzeit des letzten Alarms (nicht gespeichert). */
         private long lastAlarm = -100000L;
 
@@ -199,7 +227,7 @@ public final class RealmState {
 
         private Entry(Optional<BlockPos> castle, int rotation, boolean lordFallen, Optional<UUID> conqueror, long conqueredAt,
                 List<UUID> enemies, int fallen, long lastTribute, int garrison, long lastReinforcement, Map<UUID, Pact> pacts,
-                Map<UUID, List<CompoundTag>> prisoners, long envoyGone) {
+                Map<UUID, List<CompoundTag>> prisoners, long envoyGone, long sabotagedUntil) {
             this.castle = castle.orElse(null);
             this.rotation = rotation;
             this.lordFallen = lordFallen;
@@ -213,6 +241,7 @@ public final class RealmState {
             this.pacts.putAll(pacts);
             prisoners.forEach((player, list) -> this.prisoners.put(player, new ArrayList<>(list)));
             this.envoyGone = envoyGone;
+            this.sabotagedUntil = sabotagedUntil;
         }
     }
 
@@ -410,6 +439,24 @@ public final class RealmState {
 
     public void setEnvoyGone(Realm realm, long gameTime) {
         this.entry(realm).envoyGone = gameTime;
+    }
+
+    // =====================================================================================
+    // Spione (seit 3.0.4)
+    // =====================================================================================
+
+    /** Bis wann das Reich sabotiert ist: kein Nachschub, schwächere Hiebe (0: nie). */
+    public long sabotagedUntil(Realm realm) {
+        return this.entry(realm).sabotagedUntil;
+    }
+
+    public void setSabotagedUntil(Realm realm, long gameTime) {
+        this.entry(realm).sabotagedUntil = gameTime;
+    }
+
+    /** Ist das Reich gerade sabotiert? */
+    public boolean sabotaged(Realm realm, long now) {
+        return this.entry(realm).sabotagedUntil > now;
     }
 
     /** Alles zurück auf Anfang (nur für Befehle und Tests). */

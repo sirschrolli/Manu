@@ -53,6 +53,8 @@ public class CitizenRenderer extends HumanoidMobRenderer<CitizenEntity, CitizenR
         state.hammer = profession == Profession.SMITH;
         state.ready = Anim.follow(citizen, 0,
                 state.working && state.hammer ? 1.0f : 0.0f, state.ageInTicks, 5.0f);
+        state.rebel = Anim.follow(citizen, 1, citizen.isRebel() ? 1.0f : 0.0f, state.ageInTicks, 4.0f);
+        state.yielded = Anim.follow(citizen, 2, citizen.hasSurrendered() ? 1.0f : 0.0f, state.ageInTicks, 3.0f);
     }
 
     @Override

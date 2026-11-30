@@ -56,6 +56,7 @@ public class ModLanguageProvider extends LanguageProvider {
         BorderLang.register(this::text);
         EnvoyLang.register(this::text);
         LordLang.register(this::text);
+        ReignLang.register(this::text);
         BloodMoonLang.register(this::text);
         SeasonLang.register(this::text);
         MeteorLang.register(this::text);

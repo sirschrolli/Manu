@@ -76,7 +76,8 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
     private static final int VISIBLE_ROWS = 7;
 
     enum Tab {
-        OVERVIEW("overview"), HIRE("hire"), RESIDENTS("residents"), BUILD("build"), REALMS("realms"), COUNCIL("council"), CROWN("crown");
+        OVERVIEW("overview"), HIRE("hire"), RESIDENTS("residents"), BUILD("build"), REALMS("realms"), COUNCIL("council"), CROWN("crown"),
+        REIGN("reign");
 
         final String id;
 
@@ -97,6 +98,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                 case REALMS -> new ItemStack(io.github.sirschrolli.kingdomsatwar.registry.Envoys.CHARTER.get());
                 case COUNCIL -> new ItemStack(Items.BELL);
                 case CROWN -> new ItemStack(ModItems.GEMSTONE_CROWN.get());
+                case REIGN -> new ItemStack(Items.WRITABLE_BOOK);
             };
         }
     }
@@ -129,6 +131,9 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
     /** Seit 3.0.3, Reiter „Reiche“: wie weit geblättert ist, und welche Handlung gerade bestätigt werden soll („Kennung/Handlung“). */
     private int realmScroll;
     private @Nullable String confirmRealm;
+    /** Seit 3.0.4, Reiter „Herrschaft“: welches Reich die Spione als Ziel haben (Kennung) und welche Mission bestätigt werden soll. */
+    private @Nullable String spyTarget;
+    private @Nullable String confirmSpy;
     /** Dragon Architect: eigene Baupläne statt der Baupläne der Siedlung zeigen (im Reiter Bauen). */
     private boolean showPlans;
     private List<io.github.sirschrolli.kingdomsatwar.architect.PlanInfo> plans =
@@ -249,6 +254,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
             this.confirmDelete = null;
             this.confirmCouncil = null;
             this.confirmRealm = null;
+            this.confirmSpy = null;
         }
         // alle zwei Sekunden auffrischen (Bewohner wandern, Baustellen wachsen)
         if (this.ticks % 40 == 0) {
@@ -287,6 +293,10 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (this.tab == Tab.REALMS) {
             this.realmScroll = Math.max(0, this.realmScroll - (int) Math.signum(scrollY));   // nach oben begrenzt beim Zeichnen
+            return true;
+        }
+        if (this.tab == Tab.REIGN && scrollY != 0.0) {
+            this.cycleSpyTarget(scrollY > 0.0 ? -1 : 1);
             return true;
         }
         if (this.tab == Tab.RESIDENTS) {
@@ -417,6 +427,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
             case REALMS -> this.drawRealms(g, x, y, mouseX, mouseY);
             case COUNCIL -> this.drawCouncil(g, x, y, mouseX, mouseY);
             case CROWN -> this.drawCrown(g, x, y, mouseX, mouseY);
+            case REIGN -> this.drawReign(g, x, y, mouseX, mouseY);
         }
         g.pose().popMatrix();
         Runnable overlay = this.overlay;
@@ -532,6 +543,10 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
         TownView v = this.view;
         List<Tab> tabs = new java.util.ArrayList<>(v.isOwner() ? List.of(Tab.OVERVIEW, Tab.HIRE, Tab.RESIDENTS, Tab.BUILD)
                 : List.of(Tab.OVERVIEW, Tab.RESIDENTS, Tab.BUILD));
+        // seit 3.0.4: Steuern, Stimmung, Stadtkasse, Lehen, Erlasse und Spione
+        if (v.isOwner() && v.reign().isPresent()) {
+            tabs.add(Tab.REIGN);
+        }
         // seit 3.0.3: die Reiche der anderen Spieler – sobald es welche gibt (oder hier noch jemand mitspielt)
         if (v.isOwner() && (!v.lords().isEmpty() || this.withOthers())) {
             tabs.add(Tab.REALMS);
@@ -566,14 +581,26 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
         int pad = natural + tabs.length * (10 + 3 + 8) <= room ? 4 : 2;
         float textScale = Math.min(1.0f, (room - tabs.length * (10 + 3 + 2 * pad)) / (float) Math.max(1, natural));
         int[] widths = new int[tabs.length];
-        int total = 0;
-        for (int i = 0; i < tabs.length; i++) {
-            widths[i] = pad + 10 + 3 + (int) Math.ceil(text[i] * textScale) + pad;
-            total += widths[i];
-        }
-        int spare = Math.max(0, room - total);
-        for (int i = 0; i < tabs.length; i++) {
-            widths[i] += spare / tabs.length + (i < spare % tabs.length ? 1 : 0);
+        // seit 3.0.4: Wären die Namen zu klein, zeigen die übrigen Reiter nur ihr Bild (der Name beim Darüberfahren) – der gewählte
+        // bekommt den Platz für Bild und Namen
+        boolean compact = textScale < 0.9f;
+        if (compact) {
+            int active = Math.max(0, java.util.Arrays.asList(tabs).indexOf(this.tab));
+            int iconW = 20;
+            for (int i = 0; i < tabs.length; i++) {
+                widths[i] = i == active ? room - iconW * (tabs.length - 1) : iconW;
+            }
+            textScale = Math.min(1.0f, (widths[active] - (10 + 3 + 8)) / (float) Math.max(1, text[active]));
+        } else {
+            int total = 0;
+            for (int i = 0; i < tabs.length; i++) {
+                widths[i] = pad + 10 + 3 + (int) Math.ceil(text[i] * textScale) + pad;
+                total += widths[i];
+            }
+            int spare = Math.max(0, room - total);
+            for (int i = 0; i < tabs.length; i++) {
+                widths[i] += spare / tabs.length + (i < spare % tabs.length ? 1 : 0);
+            }
         }
         int x = this.left + CONTENT_X;
         int y = this.top + 32;
@@ -591,6 +618,22 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                 g.fill(x + 1, y + 1, x + w - 1, y + 2, 0xFFFFF6DA);
             } else {
                 g.fill(x, y + 16, x + w, y + 17, 0xFF9C7F52);
+            }
+            if (compact && !active) {
+                // nur das Bild, etwas größer; der Name beim Darüberfahren
+                this.itemScaled(g, t.icon(), x + (w - 12) / 2, y + 2, 0.75f);
+                if (hover) {
+                    g.setTooltipForNextFrame(this.font, List.of(t.title().getVisualOrderText()), mouseX, mouseY);
+                }
+                this.hotspots.add(new Hotspot(x, y, w, 17, true, () -> {
+                    this.tab = t;
+                    this.confirmDismiss = -1;
+                    this.showPlans = false;
+                    this.showImport = false;
+                    this.updateWidgets();
+                }));
+                x += w + gap;
+                continue;
             }
             int inner = 10 + 3 + Math.round(this.font.width(t.title()) * textScale);
             int ix = x + (w - inner) / 2;
@@ -930,8 +973,8 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
             int stateColor = switch (r.state()) {
                 case 1 -> GOOD;
                 case 2 -> 0xFF3F5A8A;
-                case 3 -> MUTED;
-                case 4 -> BAD;
+                case 3, 6 -> MUTED;
+                case 4, 5 -> BAD;
                 default -> TEXT;
             };
             g.text(this.font, this.ellipsize(Component.translatable("gui.kingdomsatwar.town.state." + r.state()).getString(), 52), x + 172,
@@ -1101,6 +1144,406 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                 : net.minecraft.client.resources.DefaultPlayerSkin.getDefaultSkin();
         g.fill(x - 1, y - 1, x + size + 1, y + size + 1, 0xFF5C4527);
         net.minecraft.client.gui.components.PlayerFaceExtractor.extractRenderState(g, skin, x, y, size);
+    }
+
+    // ---------------------------------------------------------------- Herrschaft (seit 3.0.4)
+
+    /**
+     * Herrschaft: vier Felder – links oben Steuern und Stimmung, rechts oben Stadtkasse, Lehensdörfer und Heerbann, links unten der
+     * königliche Erlass, rechts unten die Spione.
+     */
+    private void drawReign(GuiGraphicsExtractor g, int x0, int y0, int mouseX, int mouseY) {
+        TownView.ReignView r = this.view.reign().orElse(null);
+        if (r == null) {
+            return;
+        }
+        int cw = 148;
+        int ch = 71;
+        int rx = x0 + CONTENT_W - cw;
+        int ty = y0 + 1;
+        int by = y0 + CONTENT_H - ch - 1;
+        this.drawTaxes(g, r, x0, ty, cw, ch, mouseX, mouseY);
+        this.drawTreasury(g, r, rx, ty, cw, ch, mouseX, mouseY);
+        this.drawDecree(g, r, x0, by, cw, ch, mouseX, mouseY);
+        this.drawSpies(g, r, rx, by, cw, ch, mouseX, mouseY);
+    }
+
+    private static int moodColor(int mood) {
+        return mood >= 60 ? 0xFF5E8C3A : mood >= 40 ? 0xFFB0902A : mood >= io.github.sirschrolli.kingdomsatwar.war.Reign.UNREST ? 0xFFC8702A
+                : 0xFFA83224;
+    }
+
+    private static String moodWord(int mood) {
+        return mood >= 80 ? "jubilant" : mood >= 60 ? "content" : mood >= 40 ? "calm"
+                : mood >= io.github.sirschrolli.kingdomsatwar.war.Reign.UNREST ? "grumbling" : "angry";
+    }
+
+    /** „+3 am Tag“ (grün), „−4 am Tag“ (rot) oder „gleichbleibend“. */
+    private static MutableComponent trendText(int trend) {
+        if (trend > 0) {
+            return Component.translatable("gui.kingdomsatwar.town.reign.trend.up", trend).withColor(GOOD & 0xFFFFFF);
+        }
+        if (trend < 0) {
+            return Component.translatable("gui.kingdomsatwar.town.reign.trend.down", -trend).withColor(BAD & 0xFFFFFF);
+        }
+        return Component.translatable("gui.kingdomsatwar.town.reign.trend.steady").withColor(MUTED & 0xFFFFFF);
+    }
+
+    /** Hungert mindestens ein Drittel der Bürger, die gerade da sind? (dann sinkt die Stimmung zusätzlich) */
+    private boolean starving(TownView.ReignView r) {
+        long present = this.view.residents().stream().filter(res -> res.state() != 3).count();
+        return present > 0 && r.hungry() * 3L >= present;
+    }
+
+    /** Überschrift eines Felds (fett), rechts davon Platz für eine Angabe. */
+    private void reignTitle(GuiGraphicsExtractor g, String key, int x, int y) {
+        g.text(this.font, Component.translatable(key).withStyle(ChatFormatting.BOLD), x, y, TEXT, false);
+    }
+
+    /** Ein Betrag als Münzen, rechtsbündig bei {@code right}, und gibt zurück, wo er beginnt. */
+    private int priceRight(GuiGraphicsExtractor g, int right, int y, int amount, int color) {
+        int w = this.priceWidth(amount);
+        this.price(g, right - w, y, amount, color);
+        return right - w;
+    }
+
+    private boolean inside(int mouseX, int mouseY, int x, int y, int w, int h) {
+        return mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
+    }
+
+    private void drawTaxes(GuiGraphicsExtractor g, TownView.ReignView r, int x, int y, int w, int h, int mouseX, int mouseY) {
+        this.card(g, x, y, w, h, false);
+        int ix = x + 5;
+        int iy = y + 5;
+        int iw = w - 10;
+        var taxes = io.github.sirschrolli.kingdomsatwar.war.ReignState.Tax.values();
+        var current = taxes[Mth.clamp(r.tax(), 0, taxes.length - 1)];
+        this.reignTitle(g, "gui.kingdomsatwar.town.reign.taxes", ix, iy);
+        // rechts: was die Steuern am Tag bringen
+        Component perDay = Component.translatable("gui.kingdomsatwar.town.reign.per_day");
+        g.text(this.font, perDay, ix + iw - this.font.width(perDay), iy, MUTED, false);
+        this.priceRight(g, ix + iw - this.font.width(perDay) - 3, iy - 2, r.taxes(), TEXT);
+        // die fünf Stufen: wie viel Bronze jeder Bürger am Tag zahlt
+        int bw = (iw - 4 * 2) / taxes.length;
+        int by = iy + 12;
+        for (int i = 0; i < taxes.length; i++) {
+            var tax = taxes[i];
+            int bx = ix + i * (bw + 2);
+            Component label = Component.literal(tax.perHead() == 0 ? "–" : String.valueOf(tax.perHead()));
+            final int level = i;
+            if (tax == current) {
+                this.choice(g, bx, by, bw, 14, label, true, mouseX, mouseY, () -> { });
+            } else {
+                this.woodButton(g, bx, by, bw, 14, label, true, mouseX, mouseY, () -> this.send(TownActions.TAX, level, ""), null);
+            }
+            if (this.inside(mouseX, mouseY, bx, by, bw, 14)) {
+                List<FormattedCharSequence> tip = new ArrayList<>();
+                tip.add(Component.translatable("reign.kingdomsatwar.tax." + tax.id()).withStyle(ChatFormatting.GOLD).getVisualOrderText());
+                tip.add((tax.perHead() == 0 ? Component.translatable("gui.kingdomsatwar.town.reign.tax.free")
+                        : Component.translatable("gui.kingdomsatwar.town.reign.tax.pays", Coins.format(tax.perHead())))
+                        .withStyle(ChatFormatting.GRAY).getVisualOrderText());
+                tip.add((tax.mood() == 0 ? Component.translatable("gui.kingdomsatwar.town.reign.tax.mood_steady").withStyle(ChatFormatting.GRAY)
+                        : Component.translatable("gui.kingdomsatwar.town.reign.tax.mood", (tax.mood() > 0 ? "+" : "−") + Math.abs(tax.mood()))
+                                .withStyle(tax.mood() > 0 ? ChatFormatting.GREEN : ChatFormatting.RED)).getVisualOrderText());
+                if (tax.perHead() == 0 && r.rebels() > 0) {
+                    tip.addAll(this.font.split(Component.translatable("gui.kingdomsatwar.town.reign.tax.appease").withStyle(ChatFormatting.YELLOW), 200));
+                }
+                g.setTooltipForNextFrame(this.font, tip, mouseX, mouseY);
+            }
+        }
+        // was die gewählte Stufe heißt
+        Component name = Component.translatable("reign.kingdomsatwar.tax." + current.id()).withStyle(ChatFormatting.BOLD);
+        Component line = current.perHead() == 0 ? Component.translatable("gui.kingdomsatwar.town.reign.tax_free", name)
+                : Component.translatable("gui.kingdomsatwar.town.reign.tax_line", name, Coins.format(current.perHead()));
+        this.fitted(g, line, ix, by + 18, iw, MUTED);
+        // Stimmung: Balken (mit Marke an der Schwelle zur Unruhe), darunter Wort und Tendenz – oder der Aufstand
+        int my = by + 31;
+        Component moodLabel = Component.translatable("gui.kingdomsatwar.town.reign.mood");
+        g.text(this.font, moodLabel, ix, my, MUTED, false);
+        int barX = ix + this.font.width(moodLabel) + 5;
+        int barW = ix + iw - barX;
+        this.bar(g, barX, my, barW, 8, r.mood() / 100.0f, moodColor(r.mood()));
+        int mark = barX + 1 + Math.round((barW - 2) * io.github.sirschrolli.kingdomsatwar.war.Reign.UNREST / 100.0f);
+        g.fill(mark, my - 1, mark + 1, my + 9, 0xC0A83224);
+        boolean starving = this.starving(r);
+        int trend = r.trend() + (starving ? io.github.sirschrolli.kingdomsatwar.war.Reign.HUNGER_MOOD : 0);
+        Component status;
+        int color = TEXT;
+        if (r.rebels() > 0) {
+            boolean blink = (Util.getMillis() / 500L) % 2L == 0L;
+            status = Component.translatable("gui.kingdomsatwar.town.reign.rising", r.rebels(), r.risen()).withStyle(ChatFormatting.BOLD);
+            color = blink ? BAD : 0xFF7A2A1E;
+        } else if (r.chance() > 0) {
+            status = Component.translatable("gui.kingdomsatwar.town.reign.unrest", r.chance());
+            color = BAD;
+        } else {
+            status = Component.translatable("gui.kingdomsatwar.town.reign.mood." + moodWord(r.mood())).withStyle(ChatFormatting.BOLD)
+                    .append(Component.literal(" · ").withStyle(style -> style.withBold(false))).append(trendText(trend).withStyle(style -> style.withBold(false)));
+        }
+        this.fitted(g, status, ix, my + 12, iw, color);
+        if (this.inside(mouseX, mouseY, ix, my - 1, iw, 22)) {
+            var decrees = io.github.sirschrolli.kingdomsatwar.war.ReignState.Decree.values();
+            var decree = decrees[Mth.clamp(r.decree(), 0, decrees.length - 1)];
+            List<FormattedCharSequence> tip = new ArrayList<>();
+            tip.add(Component.translatable("gui.kingdomsatwar.town.reign.mood.hint.value", r.mood()).withStyle(ChatFormatting.GOLD).getVisualOrderText());
+            tip.add(Component.translatable("gui.kingdomsatwar.town.reign.mood.hint.tax", Component.translatable("reign.kingdomsatwar.tax." + current.id()),
+                    trendText(current.mood())).withStyle(ChatFormatting.GRAY).getVisualOrderText());
+            if (decree.mood() != 0) {
+                tip.add(Component.translatable("gui.kingdomsatwar.town.reign.mood.hint.decree", Component.translatable("reign.kingdomsatwar.decree." + decree.id()),
+                        trendText(decree.mood())).withStyle(ChatFormatting.GRAY).getVisualOrderText());
+            }
+            if (starving) {
+                tip.add(Component.translatable("gui.kingdomsatwar.town.reign.mood.hint.hunger", trendText(io.github.sirschrolli.kingdomsatwar.war.Reign.HUNGER_MOOD))
+                        .withStyle(ChatFormatting.GRAY).getVisualOrderText());
+            }
+            tip.addAll(this.font.split(Component.translatable("gui.kingdomsatwar.town.reign.mood.hint.rule").withStyle(ChatFormatting.DARK_GRAY), 200));
+            g.setTooltipForNextFrame(this.font, tip, mouseX, mouseY);
+        }
+    }
+
+    private void drawTreasury(GuiGraphicsExtractor g, TownView.ReignView r, int x, int y, int w, int h, int mouseX, int mouseY) {
+        this.card(g, x, y, w, h, false);
+        int ix = x + 5;
+        int iy = y + 5;
+        int iw = w - 10;
+        this.reignTitle(g, "gui.kingdomsatwar.town.reign.treasury", ix, iy);
+        this.priceRight(g, ix + iw, iy - 2, r.treasury(), TEXT);
+        // wie voll die Kasse ist
+        this.bar(g, ix, iy + 11, iw, 4, r.capacity() <= 0 ? 0.0f : r.treasury() / (float) r.capacity(), 0xFFC89A2E);
+        // Einnehmen – daneben, was am Tag hineinfließt
+        int cy = iy + 19;
+        this.woodButton(g, ix, cy, 62, 14, Component.translatable("gui.kingdomsatwar.town.reign.collect"), r.treasury() > 0, mouseX, mouseY,
+                () -> this.send(TownActions.TREASURY, 0, ""), null);
+        if (this.inside(mouseX, mouseY, ix, cy, 62, 14)) {
+            g.setTooltipForNextFrame(this.font, this.font.split(Component.translatable("gui.kingdomsatwar.town.reign.collect.hint",
+                    Coins.format(r.capacity())), 200), mouseX, mouseY);
+        }
+        if (r.rebels() > 0) {
+            this.fitted(g, Component.translatable("gui.kingdomsatwar.town.reign.income.rising"), ix + 67, cy + 3, iw - 67, BAD);
+        } else {
+            Component perDay = Component.translatable("gui.kingdomsatwar.town.reign.per_day");
+            g.text(this.font, perDay, ix + iw - this.font.width(perDay), cy + 3, MUTED, false);
+            int start = this.priceRight(g, ix + iw - this.font.width(perDay) - 3, cy + 1, r.income(), GOOD);
+            g.text(this.font, "+", start - 7, cy + 3, GOOD, false);
+        }
+        g.fill(ix, iy + 37, ix + iw, iy + 38, 0x40765A34);
+        // Lehensdörfer
+        int fy = iy + 42;
+        this.itemScaled(g, new ItemStack(Items.HAY_BLOCK), ix, fy - 3, 0.75f);
+        Component fiefs = r.fiefs() > 0 ? Component.translatable("gui.kingdomsatwar.town.reign.fiefs", r.fiefs())
+                : Component.translatable("gui.kingdomsatwar.town.reign.no_fiefs");
+        this.fitted(g, fiefs, ix + 15, fy, iw - 15, r.fiefs() > 0 ? TEXT : MUTED);
+        if (this.inside(mouseX, mouseY, ix, fy - 3, iw, 12)) {
+            g.setTooltipForNextFrame(this.font, this.font.split(r.fiefs() > 0
+                    ? Component.translatable("gui.kingdomsatwar.town.reign.fiefs.hint", Coins.format(io.github.sirschrolli.kingdomsatwar.war.Reign.FIEF_TRIBUTE))
+                    : Component.translatable("gui.kingdomsatwar.town.reign.no_fiefs.hint"), 200), mouseX, mouseY);
+        }
+        // der Heerbann
+        int ly = iy + 52;
+        boolean ready = r.fiefs() > 0 && r.levyWait() == 0;
+        this.woodButton(g, ix, ly, 82, 14, Component.translatable("gui.kingdomsatwar.town.reign.levy"), ready, mouseX, mouseY,
+                () -> this.send(TownActions.LEVY, 0, ""), null);
+        this.itemScaled(g, new ItemStack(Items.GOAT_HORN), ix + 2, ly + 2, 0.625f);
+        if (r.fiefs() > 0) {
+            Component info = r.levyWait() == 0 ? Component.translatable("gui.kingdomsatwar.town.reign.levy.men", r.levy())
+                    : r.levyWait() == 1 ? Component.translatable("gui.kingdomsatwar.town.reign.levy.tomorrow")
+                    : Component.translatable("gui.kingdomsatwar.town.reign.levy.days", r.levyWait());
+            this.fitted(g, info, ix + 87, ly + 3, iw - 87, r.levyWait() == 0 ? TEXT : MUTED);
+        }
+        if (this.inside(mouseX, mouseY, ix, ly, 82, 14)) {
+            int cooldown = io.github.sirschrolli.kingdomsatwar.war.Reign.LEVY_COOLDOWN
+                    - (r.decree() == io.github.sirschrolli.kingdomsatwar.war.ReignState.Decree.CONSCRIPTION.ordinal() ? 1 : 0);
+            g.setTooltipForNextFrame(this.font, this.font.split(r.fiefs() > 0 ? Component.translatable("gui.kingdomsatwar.town.reign.levy.hint", cooldown)
+                    : Component.translatable("gui.kingdomsatwar.town.reign.no_fiefs.hint"), 200), mouseX, mouseY);
+        }
+    }
+
+    /** Das Bild eines Erlasses. */
+    private static ItemStack decreeIcon(io.github.sirschrolli.kingdomsatwar.war.ReignState.Decree decree) {
+        return switch (decree) {
+            case MARKET -> new ItemStack(Items.EMERALD);
+            case CORVEE -> new ItemStack(Items.SCAFFOLDING);
+            case CONSCRIPTION -> new ItemStack(Items.IRON_SPEAR);
+            case HARSH_LAW -> new ItemStack(Items.IRON_CHAIN);
+            case FEAST -> new ItemStack(Items.CAKE);
+            case NONE -> ItemStack.EMPTY;
+        };
+    }
+
+    private void drawDecree(GuiGraphicsExtractor g, TownView.ReignView r, int x, int y, int w, int h, int mouseX, int mouseY) {
+        this.card(g, x, y, w, h, false);
+        int ix = x + 5;
+        int iy = y + 5;
+        int iw = w - 10;
+        boolean crowned = this.view.crowned();
+        this.reignTitle(g, "gui.kingdomsatwar.town.reign.decree", ix, iy);
+        if (crowned) {
+            this.itemScaled(g, new ItemStack(ModItems.GEMSTONE_CROWN.get()), ix + iw - 10, iy - 2, 0.625f);
+        }
+        var decrees = io.github.sirschrolli.kingdomsatwar.war.ReignState.Decree.values();
+        var current = decrees[Mth.clamp(r.decree(), 0, decrees.length - 1)];
+        // die fünf Gesetze als Bilder
+        int n = decrees.length - 1;
+        int bw = 24;
+        int bh = 20;
+        int gap = (iw - n * bw) / (n - 1);
+        int bx = ix + (iw - n * bw - (n - 1) * gap) / 2;
+        int by = iy + 11;
+        for (int i = 1; i < decrees.length; i++) {
+            var decree = decrees[i];
+            boolean selected = decree == current;
+            boolean hover = this.inside(mouseX, mouseY, bx, by, bw, bh);
+            if (selected) {
+                g.fill(bx, by, bx + bw, by + bh, 0xFF8C5F16);
+                g.fill(bx + 1, by + 1, bx + bw - 1, by + bh - 1, 0xFFE8BD52);
+                g.fill(bx + 1, by + 1, bx + bw - 1, by + 2, 0xFFF7DC80);
+                g.fill(bx + 1, by + bh - 2, bx + bw - 1, by + bh - 1, 0xFFC8932C);
+                this.hotspots.add(new Hotspot(bx, by, bw, bh, true, () -> this.send(TownActions.DECREE, 0, "")));
+            } else {
+                this.woodButton(g, bx, by, bw, bh, Component.empty(), crowned, mouseX, mouseY,
+                        () -> this.send(TownActions.DECREE, decree.ordinal(), ""), null);
+            }
+            this.itemScaled(g, decreeIcon(decree), bx + (bw - 16) / 2, by + (bh - 16) / 2, 1.0f);
+            if (!crowned) {
+                g.fill(bx + 1, by + 1, bx + bw - 1, by + bh - 1, 0x70C9B48A); // verblasst: ohne Krone kein Gesetz
+            }
+            if (hover) {
+                List<FormattedCharSequence> tip = new ArrayList<>();
+                tip.add(Component.translatable("reign.kingdomsatwar.decree." + decree.id()).withStyle(ChatFormatting.GOLD).getVisualOrderText());
+                tip.addAll(this.font.split(Component.translatable("reign.kingdomsatwar.decree." + decree.id() + ".pro").withStyle(ChatFormatting.GREEN), 200));
+                tip.addAll(this.font.split(Component.translatable("reign.kingdomsatwar.decree." + decree.id() + ".con").withStyle(ChatFormatting.RED), 200));
+                if (!crowned) {
+                    tip.add(Component.translatable("gui.kingdomsatwar.town.reign.decree.crown_only").withStyle(ChatFormatting.DARK_GRAY).getVisualOrderText());
+                } else if (r.decreeLocked() && !selected) {
+                    tip.add(Component.translatable("gui.kingdomsatwar.town.reign.decree.locked").withStyle(ChatFormatting.DARK_GRAY).getVisualOrderText());
+                } else {
+                    tip.add(Component.translatable(selected ? "gui.kingdomsatwar.town.reign.decree.revoke" : "gui.kingdomsatwar.town.reign.decree.proclaim")
+                            .withStyle(ChatFormatting.DARK_GRAY).getVisualOrderText());
+                }
+                g.setTooltipForNextFrame(this.font, tip, mouseX, mouseY);
+            }
+            bx += bw + gap;
+        }
+        // darunter: was gerade gilt
+        int ty = by + bh + 4;
+        if (!crowned) {
+            this.wrapped(g, Component.translatable("gui.kingdomsatwar.town.reign.decree.crown_only").withStyle(ChatFormatting.ITALIC), ix, ty + 4, iw, MUTED);
+        } else if (current == io.github.sirschrolli.kingdomsatwar.war.ReignState.Decree.NONE) {
+            g.text(this.font, Component.translatable("gui.kingdomsatwar.town.reign.decree.none").withStyle(ChatFormatting.BOLD), ix, ty, MUTED, false);
+            this.fitted(g, Component.translatable("gui.kingdomsatwar.town.reign.decree.choose").withStyle(ChatFormatting.ITALIC), ix, ty + 11, iw, MUTED);
+        } else {
+            this.fitted(g, Component.translatable("reign.kingdomsatwar.decree." + current.id()).withStyle(ChatFormatting.BOLD), ix, ty, iw, 0xFF8C5F16);
+            this.fitted(g, Component.literal("+ ").append(Component.translatable("reign.kingdomsatwar.decree." + current.id() + ".short_pro")), ix, ty + 11,
+                    iw, GOOD);
+            this.fitted(g, Component.literal("− ").append(Component.translatable("reign.kingdomsatwar.decree." + current.id() + ".short_con")), ix, ty + 21,
+                    iw, BAD);
+        }
+    }
+
+    /** Das Ziel der Spione eins weiter (oder zurück). */
+    private void cycleSpyTarget(int step) {
+        List<String> targets = this.view.reign().map(TownView.ReignView::targets).orElse(List.of());
+        if (targets.isEmpty()) {
+            return;
+        }
+        int index = Math.max(0, targets.indexOf(this.spyTarget));
+        this.spyTarget = targets.get(Math.floorMod(index + step, targets.size()));
+        this.confirmSpy = null;
+    }
+
+    private void drawSpies(GuiGraphicsExtractor g, TownView.ReignView r, int x, int y, int w, int h, int mouseX, int mouseY) {
+        this.card(g, x, y, w, h, false);
+        int ix = x + 5;
+        int iy = y + 5;
+        int iw = w - 10;
+        this.reignTitle(g, "gui.kingdomsatwar.town.reign.spies", ix, iy);
+        this.itemScaled(g, new ItemStack(Items.SPYGLASS), ix + this.font.width(Component.translatable("gui.kingdomsatwar.town.reign.spies")
+                .withStyle(ChatFormatting.BOLD)) + 4, iy - 2, 0.625f);
+        this.priceRight(g, ix + iw, iy - 2, io.github.sirschrolli.kingdomsatwar.war.Reign.SPY_COST, MUTED);
+        List<String> targets = r.targets();
+        boolean away = !r.spyRealm().isEmpty();
+        int sy = iy + 12;
+        if (targets.isEmpty()) {
+            this.wrapped(g, Component.translatable("gui.kingdomsatwar.town.reign.spies.none").withStyle(ChatFormatting.ITALIC), ix, sy + 2, iw, MUTED);
+        } else {
+            if (this.spyTarget == null || !targets.contains(this.spyTarget)) {
+                this.spyTarget = targets.get(0);
+            }
+            int index = targets.indexOf(this.spyTarget);
+            int chance = index < r.chances().size() ? r.chances().get(index) : 0;
+            io.github.sirschrolli.kingdomsatwar.war.Realm realm = io.github.sirschrolli.kingdomsatwar.war.Realm.byId(this.spyTarget);
+            // ◀ Reich ▶ (mit der Farbe seines Wappens)
+            this.woodButton(g, ix, sy, 14, 14, Component.literal("◀"), targets.size() > 1, mouseX, mouseY, () -> this.cycleSpyTarget(-1), null);
+            this.woodButton(g, ix + iw - 14, sy, 14, 14, Component.literal("▶"), targets.size() > 1, mouseX, mouseY, () -> this.cycleSpyTarget(1), null);
+            int fx = ix + 16;
+            int fw = iw - 32;
+            g.fill(fx, sy, fx + fw, sy + 14, 0x30765A34);
+            g.fill(fx + 3, sy + 4, fx + 9, sy + 10, 0xFF000000 | (realm.color() & 0xFFFFFF));
+            g.outline(fx + 3, sy + 4, 6, 6, 0xFF3B2611);
+            Component pct = Component.literal(chance + " %");
+            g.text(this.font, pct, fx + fw - 3 - this.font.width(pct), sy + 3, MUTED, false);
+            this.fitted(g, realm.shortName(), fx + 12, sy + 3, fw - 18 - this.font.width(pct), TEXT);
+            if (this.inside(mouseX, mouseY, fx, sy, fw, 14)) {
+                g.setTooltipForNextFrame(this.font, List.of(realm.displayName().getVisualOrderText(),
+                        Component.translatable("gui.kingdomsatwar.town.reign.mission.chance", chance).withStyle(ChatFormatting.GRAY).getVisualOrderText(),
+                        Component.translatable("gui.kingdomsatwar.town.reign.spies.target").withStyle(ChatFormatting.DARK_GRAY).getVisualOrderText()),
+                        mouseX, mouseY);
+            }
+            // die drei Missionen (zweiter Klick bestätigt – sie kosten Geld und bergen Gefahr)
+            var missions = io.github.sirschrolli.kingdomsatwar.war.ReignState.Mission.values();
+            int mw = (iw - 2 * 3) / missions.length;
+            int my = sy + 18;
+            for (int i = 0; i < missions.length; i++) {
+                var mission = missions[i];
+                int mx = ix + i * (mw + 3);
+                String key = this.spyTarget + "/" + mission.id();
+                boolean confirming = key.equals(this.confirmSpy);
+                Component label = Component.translatable(confirming ? "gui.kingdomsatwar.town.realms.confirm"
+                        : "gui.kingdomsatwar.town.reign.mission." + mission.id());
+                final String target = this.spyTarget;
+                this.woodButton(g, mx, my, mw, 14, label, !away, mouseX, mouseY, () -> {
+                    if (!key.equals(this.confirmSpy)) {
+                        this.confirmSpy = key;
+                        this.confirmTicks = 60;
+                        return;
+                    }
+                    this.confirmSpy = null;
+                    this.send(TownActions.SPY, mission.ordinal(), target);
+                }, null);
+                if (this.inside(mouseX, mouseY, mx, my, mw, 14)) {
+                    List<FormattedCharSequence> tip = new ArrayList<>();
+                    tip.add(Component.translatable("gui.kingdomsatwar.town.reign.mission." + mission.id()).append(" – ").append(realm.shortName())
+                            .withStyle(ChatFormatting.GOLD).getVisualOrderText());
+                    tip.addAll(this.font.split(Component.translatable("gui.kingdomsatwar.town.reign.mission." + mission.id() + ".hint")
+                            .withStyle(ChatFormatting.GRAY), 210));
+                    tip.add(Component.translatable("gui.kingdomsatwar.town.reign.mission.chance", chance).withStyle(ChatFormatting.YELLOW).getVisualOrderText());
+                    tip.add(Component.translatable("gui.kingdomsatwar.town.reign.mission.cost", Coins.format(io.github.sirschrolli.kingdomsatwar.war.Reign.SPY_COST))
+                            .withStyle(ChatFormatting.GRAY).getVisualOrderText());
+                    tip.addAll(this.font.split(Component.translatable("gui.kingdomsatwar.town.reign.mission.risk").withStyle(ChatFormatting.RED), 210));
+                    g.setTooltipForNextFrame(this.font, tip, mouseX, mouseY);
+                }
+            }
+        }
+        // unten: wo der Spion gerade ist – oder wie die letzte Mission ausging
+        int ty = iy + 50;
+        var missions = io.github.sirschrolli.kingdomsatwar.war.ReignState.Mission.values();
+        if (away) {
+            var mission = missions[Mth.clamp(r.spyMission(), 0, missions.length - 1)];
+            int minutes = Math.max(1, (r.spyTicks() + 1199) / 1200);
+            this.fitted(g, Component.translatable("gui.kingdomsatwar.town.reign.spies.away", io.github.sirschrolli.kingdomsatwar.war.Realm.byId(r.spyRealm())
+                    .shortName(), Component.translatable("gui.kingdomsatwar.town.reign.mission." + mission.id()), minutes), ix, ty, iw, TEXT);
+        } else if (!r.reportRealm().isEmpty() && r.reportMission() >= 0 && r.reportOutcome() >= 0) {
+            var mission = missions[Mth.clamp(r.reportMission(), 0, missions.length - 1)];
+            var outcomes = io.github.sirschrolli.kingdomsatwar.war.ReignState.Outcome.values();
+            var outcome = outcomes[Mth.clamp(r.reportOutcome(), 0, outcomes.length - 1)];
+            this.fitted(g, Component.translatable("gui.kingdomsatwar.town.reign.spies.report." + outcome.id(),
+                    Component.translatable("gui.kingdomsatwar.town.reign.mission." + mission.id()),
+                    io.github.sirschrolli.kingdomsatwar.war.Realm.byId(r.reportRealm()).shortName()), ix, ty, iw,
+                    outcome == io.github.sirschrolli.kingdomsatwar.war.ReignState.Outcome.SUCCESS ? GOOD
+                            : outcome == io.github.sirschrolli.kingdomsatwar.war.ReignState.Outcome.CAUGHT ? BAD : MUTED);
+        } else if (!targets.isEmpty()) {
+            this.fitted(g, Component.translatable("gui.kingdomsatwar.town.reign.spies.idle").withStyle(ChatFormatting.ITALIC), ix, ty, iw, MUTED);
+        }
     }
 
     // ---------------------------------------------------------------- Reiche (seit 3.0.3)
