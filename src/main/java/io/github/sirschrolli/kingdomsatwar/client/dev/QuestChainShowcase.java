@@ -63,6 +63,8 @@ final class QuestChainShowcase {
     private static final double[] S = new double[10];
     /** Wo der Herold stand, ehe er für die Schatulle auf den Dorfplatz kam. */
     private static final double[] H = new double[3];
+    /** Wer für die Bilder beim Herold stillsteht. */
+    private static final List<net.minecraft.world.entity.Mob> STILL = new ArrayList<>();
 
     private static ServerPlayer player(ServerLevel any) {
         return any.getServer().getPlayerList().getPlayers().getFirst();
@@ -361,6 +363,17 @@ final class QuestChainShowcase {
                 herald.setYBodyRot(0.0f);
                 int py = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(hx), (int) Math.floor(hz + 3.6));
                 player.teleportTo(level, hx, py, hz + 3.6, Set.of(), 180.0f, 2.0f, true);
+                // wer sonst auf dem Platz herumläuft, tritt beiseite und bleibt stehen (sonst drängten sich Bürger ins Bild)
+                for (var mob : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new AABB(hx - 16, hy - 4, hz - 16, hx + 16, hy + 8, hz + 16),
+                        mob -> mob != herald && !mob.isNoAi())) {
+                    if (Math.abs(mob.getX() - hx) < 9 && mob.getZ() - hz > -10 && mob.getZ() - hz < 8) {
+                        double nx = hx + (mob.getX() < hx ? -22 : 22);
+                        int ny = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(nx), (int) Math.floor(mob.getZ()));
+                        mob.snapTo(nx, ny, mob.getZ(), mob.getYRot(), 0.0f);
+                    }
+                    mob.setNoAi(true);
+                    STILL.add(mob);
+                }
             }
         }));
         steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = false));
@@ -381,6 +394,10 @@ final class QuestChainShowcase {
             if (herald != null && H[1] != 0) {
                 herald.snapTo(H[0], H[1], H[2], 0.0f, 0.0f);
             }
+            for (var mob : STILL) {
+                mob.setNoAi(false);
+            }
+            STILL.clear();
         }));
 
         // 8. ein Stellmacherwinkel: Wagenräder an der Wand, eins liegt, eins hängt
