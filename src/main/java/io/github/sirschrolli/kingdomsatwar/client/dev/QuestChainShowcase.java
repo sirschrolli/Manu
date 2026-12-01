@@ -453,28 +453,38 @@ final class QuestChainShowcase {
             }
         }
         player.setData(ModAttachments.REALMS_SEEN, List.copyOf(seen));
+        // das Land ringsum ganz laden (sonst hinge die Wahl davon ab, wie weit der Server gerade ist)
+        int cx = (int) Math.floor(V[0]) >> 4;
+        int cz = (int) Math.floor(V[1]) >> 4;
+        for (int x = cx - 9; x <= cx + 9; x++) {
+            for (int z = cz - 9; z <= cz + 9; z++) {
+                level.getChunk(x, z);
+            }
+        }
         List<BlockPos> spots = new ArrayList<>();
-        for (int distance : new int[] {44, 56, 68, 80}) {
-            for (int k = 0; k < 16 && spots.size() < 3; k++) {
-                double angle = Math.toRadians(k * 22.5);
-                int x = (int) Math.round(V[0] + Math.sin(angle) * distance);
-                int z = (int) Math.round(V[1] - Math.cos(angle) * distance);
-                BlockPos ground = Hideout.ground(level, new BlockPos(x, (int) V[2], z));
-                BlockPos spot = Hideout.find(level, ground);
-                if (spot == null || Hideout.obstacles(level, spot) != 0 || spots.stream().anyMatch(other -> other.distSqr(spot) < 26 * 26)) {
-                    continue;
+        for (int pass = 0; pass < 2 && spots.size() < 3; pass++) {
+            for (int distance : new int[] {44, 56, 68, 80, 92}) {
+                for (int k = 0; k < 16 && spots.size() < 3; k++) {
+                    double angle = Math.toRadians(k * 22.5);
+                    int x = (int) Math.round(V[0] + Math.sin(angle) * distance);
+                    int z = (int) Math.round(V[1] - Math.cos(angle) * distance);
+                    BlockPos ground = Hideout.ground(level, new BlockPos(x, (int) V[2], z));
+                    BlockPos spot = Hideout.find(level, ground);
+                    if (spot == null || Hideout.obstacles(level, spot) != 0 || spots.stream().anyMatch(other -> other.distSqr(spot) < 26 * 26)) {
+                        continue;
+                    }
+                    // der Stellmacherwinkel braucht freie Sicht ringsum (sonst stünde er in einer Senke zwischen Erdwänden oder im Wald)
+                    if (spots.size() == 2 && pass == 0 && !open(level, spot)) {
+                        continue;
+                    }
+                    spots.add(spot);
                 }
-                // der Stellmacherwinkel braucht freie Sicht ringsum (sonst stünde er in einer Senke zwischen Erdwänden)
-                if (spots.size() == 2 && !open(level, spot)) {
-                    continue;
-                }
-                spots.add(spot);
             }
         }
         if (spots.size() < 3) {
             KingdomsAtWar.LOGGER.info("[Showcase] Nur {} ebene Plätze beim Dorf", spots.size());
             while (spots.size() < 3) {
-                spots.add(Hideout.ground(level, BlockPos.containing(V[0] + 40 + 30 * spots.size(), V[2], V[1])));
+                spots.add(level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(V[0] + 40 + 30 * spots.size(), V[2], V[1])));
             }
         }
         BlockPos site = AmbushSite.build(level, spots.get(0), 31L);
