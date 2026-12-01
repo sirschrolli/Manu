@@ -112,6 +112,13 @@ public class QuestScreen extends Screen implements UiTheme.ParchmentStyle {
         }
     }
 
+    /** Gleich die Questreihen zeigen, rechts die Reihe {@code chain}. */
+    public void chains(QuestChain chain) {
+        this.chainsTab = true;
+        this.selected = chain.ordinal();
+        this.confirmChainAbandon = false;
+    }
+
     private QuestChains.State state(QuestChain chain) {
         return QuestChains.state(this.data.chains().log(), this.data.chains().level(), chain);
     }

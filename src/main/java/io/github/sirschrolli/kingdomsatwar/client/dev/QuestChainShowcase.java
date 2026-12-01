@@ -1,0 +1,448 @@
+package io.github.sirschrolli.kingdomsatwar.client.dev;
+
+import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.block.WagonWheelBlock;
+import io.github.sirschrolli.kingdomsatwar.bounty.BanditCaptain;
+import io.github.sirschrolli.kingdomsatwar.bounty.Bounties;
+import io.github.sirschrolli.kingdomsatwar.bounty.Gang;
+import io.github.sirschrolli.kingdomsatwar.bounty.Gangs;
+import io.github.sirschrolli.kingdomsatwar.bounty.Hideout;
+import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
+import io.github.sirschrolli.kingdomsatwar.client.quest.QuestScreen;
+import io.github.sirschrolli.kingdomsatwar.entity.villager.GuildHerald;
+import io.github.sirschrolli.kingdomsatwar.hero.HeroLevel;
+import io.github.sirschrolli.kingdomsatwar.quest.AmbushSite;
+import io.github.sirschrolli.kingdomsatwar.quest.ChainLog;
+import io.github.sirschrolli.kingdomsatwar.quest.QuestChain;
+import io.github.sirschrolli.kingdomsatwar.quest.QuestChains;
+import io.github.sirschrolli.kingdomsatwar.quest.QuestSites;
+import io.github.sirschrolli.kingdomsatwar.quest.Quests;
+import io.github.sirschrolli.kingdomsatwar.registry.Adventures;
+import io.github.sirschrolli.kingdomsatwar.registry.ModAttachments;
+import io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageStyle;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.Set;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Vorführung „Questreihen“ (3.1.0, {@code questreihen}): in einem Fachwerkdorf beim Gildenherold die Tafel mit dem Reiter
+ * „Questreihen“ (die Karawane geschafft, die Unruhe der Toten im zweiten Kapitel; die Meister mit dem Lohn am Ende), draußen die
+ * überfallene Karawane, im Chat das nächste Kapitel, das Lager der Bande mit ihrem Hauptmann, die Schatulle beim Herold, die Reihe
+ * geschafft, ein Stellmacherwinkel mit Wagenrädern und nachts die Totenwache. Dazu Prüfbilder: das Wagenrad in der Hand.
+ */
+final class QuestChainShowcase {
+    private QuestChainShowcase() {}
+
+    /** Das Dorf: Mitte (x, z, Höhe), 3 gefunden. */
+    private static final double[] V = new double[4];
+    /** 0..2 die Spur (Mitte auf dem Boden), 3..5 der Platz für das Lager, 6..8 der Stellmacherwinkel, 9 fertig. */
+    private static final double[] S = new double[10];
+
+    private static ServerPlayer player(ServerLevel any) {
+        return any.getServer().getPlayerList().getPlayers().getFirst();
+    }
+
+    private static @Nullable GuildHerald herald(ServerLevel level) {
+        AABB box = new AABB(V[0] - 48, V[2] - 24, V[1] - 48, V[0] + 48, V[2] + 24, V[1] + 48);
+        List<GuildHerald> found = level.getEntitiesOfClass(GuildHerald.class, box);
+        return found.isEmpty() ? null : found.getFirst();
+    }
+
+    /** Die Kamera (im Zuschauermodus frei) mit dem Auge bei {@code eye} (Index in S) + (dx, dy, dz), Blick auf (tx, ty, tz) von dort. */
+    private static Step eye(int at, double dx, double dy, double dz, double tx, double ty, double tz) {
+        return Step.once(minecraft -> DiplomacyShowcase.look(minecraft, S[at] + dx, S[at + 1] + dy, S[at + 2] + dz, S[at] + tx, S[at + 1] + ty,
+                S[at + 2] + tz));
+    }
+
+    private static Step quiet() {
+        return Step.once(minecraft -> {
+            minecraft.gui.hud.clearTitles();
+            minecraft.gui.hud.getChat().clearMessages(false);
+            minecraft.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.empty(), false);
+        });
+    }
+
+    /** Stellt den Spieler {@code distance} Blöcke vor den Herold und dreht beide zueinander. */
+    private static void face(ServerLevel level, ServerPlayer player, GuildHerald herald, double distance, float pitch) {
+        Vec3 hp = herald.position();
+        for (int k = 0; k < 24; k++) {
+            double a = Math.toRadians(180.0 + k * 15.0);
+            Vec3 at = new Vec3(hp.x - Math.sin(a) * distance, hp.y, hp.z + Math.cos(a) * distance);
+            BlockPos foot = BlockPos.containing(at);
+            if (!level.getBlockState(foot).isAir() || !level.getBlockState(foot.above()).isAir()) {
+                continue;
+            }
+            float yaw = (float) Math.toDegrees(Math.atan2(-(hp.x - at.x), hp.z - at.z));
+            player.teleportTo(level, at.x, at.y, at.z, Set.of(), yaw, pitch, true);
+            float back = yaw + 180.0f;
+            herald.setYRot(back);
+            herald.setYHeadRot(back);
+            herald.setYBodyRot(back);
+            return;
+        }
+    }
+
+    private static void hover(Minecraft minecraft, double fromCenterX, double fromCenterY) {
+        double scale = minecraft.getWindow().getGuiScale();
+        double x = (minecraft.getWindow().getGuiScaledWidth() / 2.0 + fromCenterX) * scale;
+        double y = (minecraft.getWindow().getGuiScaledHeight() / 2.0 + fromCenterY) * scale;
+        try {
+            for (String name : new String[] {"xpos", "ypos"}) {
+                java.lang.reflect.Field field = minecraft.mouseHandler.getClass().getDeclaredField(name);
+                field.setAccessible(true);
+                field.setDouble(minecraft.mouseHandler, name.equals("xpos") ? x : y);
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    static void chains(Deque<Step> steps) {
+        steps.add(Step.hud(false));
+        steps.add(Step.once(minecraft -> {
+            minecraft.options.renderDistance().set(10);
+            minecraft.options.fov().set(70);
+            ShowcaseRunner.hideHand = true;
+        }));
+        for (String command : new String[] {"time set 4000", "gamerule advance_time false", "gamerule advance_weather false", "weather clear",
+                "gamerule spawn_mobs false", "difficulty easy", "gamemode creative", "gamerule show_advancement_messages false"}) {
+            steps.add(Step.command(command));
+        }
+        steps.add(Step.server(level -> VillageShowcase.locate(level, VillageStyle.TIMBER, V)));
+        steps.add(Step.until(() -> V[3] != 0, 4000));
+        steps.add(Step.once(minecraft -> {
+            if (V[3] > 0 && minecraft.player != null) {
+                minecraft.player.connection.sendCommand(String.format(Locale.ROOT, "tp @s %.1f %.1f %.1f 0 30", V[0], V[2] + 12, V[1] - 12));
+            }
+        }));
+        steps.add(Step.waitTicks(40));
+        steps.add(Step.waitForChunks(1200));
+        steps.add(Step.waitTicks(40));
+        steps.add(Step.server(QuestChainShowcase::prepare));
+        steps.add(Step.until(() -> S[9] != 0, 2000));
+        steps.add(Step.command("gamemode spectator"));
+        steps.add(Step.waitTicks(40));
+
+        // 1. die Tafel: die Karawane geschafft, die Unruhe der Toten im zweiten Kapitel (der Gruftkönig – wohin?)
+        steps.add(Step.server(any -> {
+            ServerLevel level = any.getServer().overworld();
+            ServerPlayer player = player(any);
+            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(41) + 1200, player.getData(ModAttachments.HERO).talents(), 0));
+            GuildHerald herald = herald(level);
+            if (herald == null) {
+                KingdomsAtWar.LOGGER.info("[Showcase] Kein Gildenherold im Dorf");
+                return;
+            }
+            herald.setNoAi(true);
+            player.setData(ModAttachments.QUEST_CHAINS, new ChainLog(QuestChain.CRYPT.id(), 1, 0,
+                    Optional.of(herald.blockPosition().offset(-452, 0, 455)), 0, List.of(QuestChain.CARAVAN.id())));
+            face(level, player, herald, 2.6, 4.0f);
+            Quests.open(player, herald);
+        }));
+        steps.add(Step.until(() -> Minecraft.getInstance().gui.screen() instanceof QuestScreen, 200));
+        steps.add(Step.once(minecraft -> {
+            if (minecraft.gui.screen() instanceof QuestScreen screen) {
+                screen.chains(QuestChain.CRYPT);
+            }
+            hover(minecraft, 0, 150);
+        }));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.screenshot("questreihen_1_tafel"));
+        // 2. der Ruf der Meister: der Lohn am Ende (mit einem Geschenk der Gilde)
+        steps.add(Step.once(minecraft -> {
+            if (minecraft.gui.screen() instanceof QuestScreen screen) {
+                screen.chains(QuestChain.MASTERS);
+            }
+            hover(minecraft, 22, 95);
+        }));
+        steps.add(Step.waitTicks(10));
+        steps.add(Step.screenshot("questreihen_2_meister"));
+        steps.add(Step.screen(minecraft -> null));
+        steps.add(Step.waitTicks(5));
+
+        // 3. die Spur: die überfallene Karawane
+        steps.add(eye(0, 6.0, 3.4, -6.5, 0.5, 0.4, -0.3));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.waitForChunks(600));
+        steps.add(Step.screenshot("questreihen_3_spur"));
+        steps.add(eye(0, -6.5, 3.0, 5.5, 0.5, 0.6, 0.0));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.screenshot("x_spur_sued"));
+
+        // 4. an der Spur: im Chat das geschaffte Kapitel und das nächste (der Hauptmann der Bande, wohin)
+        steps.add(Step.command("gamemode creative"));
+        steps.add(Step.server(any -> {
+            ServerLevel level = any.getServer().overworld();
+            ServerPlayer player = player(any);
+            player.setData(ModAttachments.QUEST_CHAINS, ChainLog.EMPTY);
+            player.getInventory().clearContent();
+            QuestChains.start(player, QuestChain.CARAVAN);
+            // die Spur der Vorführung liegt beim Dorf (und steht schon)
+            ChainLog log = QuestChains.of(player);
+            QuestSites sites = QuestSites.of(level);
+            for (QuestSites.Site site : sites.pending()) {
+                sites.remove(site);
+            }
+            sites.save(level);
+            player.setData(ModAttachments.QUEST_CHAINS, log.withTarget(BlockPos.containing(S[0], S[1], S[2]), 0));
+        }));
+        steps.add(Step.once(minecraft -> DiplomacyShowcase.look(minecraft, S[0] + 4.5, S[1] + 1.62, S[2] - 4.5, S[0] + 0.5, S[1] + 0.5, S[2] - 0.5)));
+        steps.add(Step.hud(true));
+        steps.add(Step.waitTicks(20));
+        steps.add(quiet());
+        steps.add(Step.waitTicks(3));
+        steps.add(Step.server(any -> QuestChains.check(player(any))));
+        steps.add(Step.waitTicks(12));
+        steps.add(Step.screenshot("questreihen_4_kapitel"));
+
+        // 5. das Lager der Bande: der Hauptmann mit Namen, seine Leute am Feuer
+        steps.add(Step.server(any -> {
+            ServerLevel level = any.getServer().overworld();
+            ServerPlayer player = player(any);
+            ChainLog log = QuestChains.of(player);
+            Gangs gangs = Gangs.of(level.getServer());
+            Gang gang = gangs.get(log.gang());
+            if (gang == null) {
+                KingdomsAtWar.LOGGER.info("[Showcase] Keine Bande in der Reihe: {}", log);
+                return;
+            }
+            BlockPos camp = BlockPos.containing(S[3], S[4], S[5]);
+            Gang near = new Gang(gang.id(), gang.first(), gang.epithet(), gang.face(), camp, gang.reward(), gang.loot(), gang.issued(), Gang.WAITING,
+                    Optional.empty(), gang.offer(), gang.table());
+            gangs.put(near);
+            gangs.save(level.getServer());
+            Bounties.materialize(level, near);
+            Gang camped = gangs.get(gang.id());
+            if (camped != null) {
+                S[3] = camped.camp().getX() + 0.5;
+                S[4] = camped.camp().getY();
+                S[5] = camped.camp().getZ() + 0.5;
+                // alle stehen still für das Bild
+                for (var bandit : level.getEntitiesOfClass(io.github.sirschrolli.kingdomsatwar.entity.soldier.BanditEntity.class,
+                        new AABB(camped.camp()).inflate(10))) {
+                    bandit.setNoAi(true);
+                }
+            }
+            player.setData(ModAttachments.QUEST_CHAINS, log.withTarget(camp, log.gang()));
+        }));
+        steps.add(Step.hud(false));
+        steps.add(Step.command("gamemode spectator"));
+        steps.add(eye(3, 6.5, 2.8, 5.5, 0.0, 1.0, 0.0));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.screenshot("questreihen_5_lager"));
+
+        // 6. der Hauptmann fällt, die Schatulle zurück zum Herold
+        steps.add(Step.command("gamemode creative"));
+        steps.add(Step.server(any -> {
+            ServerLevel level = any.getServer().overworld();
+            ServerPlayer player = player(any);
+            Gang gang = Gangs.of(level.getServer()).get(QuestChains.of(player).gang());
+            if (gang != null && gang.captain().isPresent() && level.getEntity(gang.captain().get()) instanceof BanditCaptain captain) {
+                captain.hurtServer(level, level.damageSources().playerAttack(player), 10000.0f);
+            }
+            for (var bandit : level.getEntitiesOfClass(io.github.sirschrolli.kingdomsatwar.entity.soldier.BanditEntity.class,
+                    new AABB(BlockPos.containing(S[3], S[4], S[5])).inflate(12))) {
+                bandit.discard();
+            }
+        }));
+        steps.add(Step.waitTicks(5));
+        steps.add(Step.server(any -> {
+            ServerLevel level = any.getServer().overworld();
+            ServerPlayer player = player(any);
+            QuestChains.check(player);
+            for (var item : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    new AABB(BlockPos.containing(S[3], S[4], S[5])).inflate(16))) {
+                item.discard();
+            }
+            player.getInventory().clearContent();
+            player.getInventory().setSelectedSlot(0);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Adventures.CARAVAN_CASKET.get()));
+            GuildHerald herald = herald(level);
+            if (herald != null) {
+                face(level, player, herald, 2.4, 6.0f);
+            }
+        }));
+        steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = false));
+        steps.add(Step.hud(true));
+        steps.add(Step.waitTicks(70));
+        steps.add(quiet());
+        steps.add(Step.waitTicks(3));
+        steps.add(quiet());
+        steps.add(Step.screenshot("questreihen_6_schatulle"));
+
+        // 7. abgegeben: die Reihe ist geschafft (im Chat der Lohn, oben der Fortschritt)
+        steps.add(Step.server(any -> QuestChains.turnIn(player(any))));
+        steps.add(Step.waitTicks(25));
+        steps.add(Step.screenshot("questreihen_7_geschafft"));
+
+        // 8. ein Stellmacherwinkel: Wagenräder an der Wand, eins liegt, eins hängt
+        steps.add(Step.hud(false));
+        steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = true));
+        steps.add(Step.command("gamemode spectator"));
+        steps.add(eye(6, 2.5, 2.2, 4.8, 0.3, 0.8, 0.5));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.screenshot("questreihen_8_rad"));
+        // Prüfbilder: das Rad in der Hand (eigene Sicht, F5 von vorn)
+        steps.add(Step.command("gamemode creative"));
+        steps.add(Step.server(any -> {
+            ServerPlayer player = player(any);
+            player.getInventory().clearContent();
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Adventures.WAGON_WHEEL.get()));
+            player.teleportTo(any.getServer().overworld(), S[6] + 0.5, S[7], S[8] + 5.5, Set.of(), 180.0f, 10.0f, true);
+        }));
+        steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = false));
+        steps.add(Step.hud(true));
+        steps.add(Step.waitTicks(60));
+        steps.add(quiet());
+        steps.add(Step.screenshot("x_rad_hand"));
+        steps.add(Step.once(minecraft -> minecraft.options.setCameraType(CameraType.THIRD_PERSON_FRONT)));
+        steps.add(Step.waitTicks(15));
+        steps.add(Step.screenshot("x_rad_f5"));
+        steps.add(Step.once(minecraft -> minecraft.options.setCameraType(CameraType.FIRST_PERSON)));
+
+        // 9. nachts: Totenwache im Dorf (die Anzeige über der Leiste)
+        steps.add(Step.command("time set 18000"));
+        steps.add(Step.server(any -> {
+            ServerLevel level = any.getServer().overworld();
+            ServerPlayer player = player(any);
+            player.getInventory().clearContent();
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+            player.setData(ModAttachments.QUEST_CHAINS, new ChainLog(QuestChain.CRYPT.id(), 0, 6, Optional.empty(), 0,
+                    List.of(QuestChain.CARAVAN.id())));
+            double x = V[0];
+            double z = V[1] + 7;
+            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z));
+            player.teleportTo(level, x + 0.5, y, z + 0.5, Set.of(), 180.0f, 8.0f, true);
+            for (double[] at : new double[][] {{-2.2, -3.5}, {1.4, -5.0}, {3.6, -2.6}}) {
+                var zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+                if (zombie == null) {
+                    continue;
+                }
+                int zy = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x + at[0]), (int) Math.floor(z + at[1]));
+                zombie.snapTo(x + 0.5 + at[0], zy, z + 0.5 + at[1], (float) (Math.toDegrees(Math.atan2(at[0], -at[1]))), 0.0f);
+                zombie.setNoAi(true);
+                zombie.setPersistenceRequired();
+                level.addFreshEntity(zombie);
+            }
+        }));
+        steps.add(Step.waitTicks(40));
+        steps.add(quiet());
+        steps.add(Step.server(any -> {
+            ServerLevel level = any.getServer().overworld();
+            var victim = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+            if (victim != null) {
+                victim.snapTo(V[0], V[2], V[1], 0.0f, 0.0f);
+                QuestChains.hunted(player(any), victim);
+                victim.discard();
+            }
+        }));
+        steps.add(Step.waitTicks(8));
+        steps.add(Step.screenshot("questreihen_9_totenwache"));
+        steps.add(Step.command("time set 4000"));
+        steps.add(Step.waitTicks(5));
+    }
+
+    // =====================================================================================
+    // Aufbau
+    // =====================================================================================
+
+    /** Drei ebene Plätze beim Dorf: die Spur der Karawane (gleich gebaut), das Lager der Bande (später), der Stellmacherwinkel. */
+    private static void prepare(ServerLevel level) {
+        ServerPlayer player = player(level);
+        // die Reiche ringsum gelten als gesehen (sonst käme ihr großer Titel mitten in ein Bild)
+        List<String> seen = new ArrayList<>(player.getData(ModAttachments.REALMS_SEEN));
+        for (int dx = -96; dx <= 96; dx += 16) {
+            for (int dz = -96; dz <= 96; dz += 16) {
+                var realm = io.github.sirschrolli.kingdomsatwar.war.RealmMap.owner(level, BlockPos.containing(V[0] + dx, V[2], V[1] + dz));
+                if (realm != null && !seen.contains(realm.id())) {
+                    seen.add(realm.id());
+                }
+            }
+        }
+        player.setData(ModAttachments.REALMS_SEEN, List.copyOf(seen));
+        List<BlockPos> spots = new ArrayList<>();
+        for (int distance : new int[] {44, 56, 68, 80}) {
+            for (int k = 0; k < 16 && spots.size() < 3; k++) {
+                double angle = Math.toRadians(k * 22.5);
+                int x = (int) Math.round(V[0] + Math.sin(angle) * distance);
+                int z = (int) Math.round(V[1] - Math.cos(angle) * distance);
+                BlockPos ground = Hideout.ground(level, new BlockPos(x, (int) V[2], z));
+                BlockPos spot = Hideout.find(level, ground);
+                if (spot == null || Hideout.obstacles(level, spot) != 0 || spots.stream().anyMatch(other -> other.distSqr(spot) < 26 * 26)) {
+                    continue;
+                }
+                spots.add(spot);
+            }
+        }
+        if (spots.size() < 3) {
+            KingdomsAtWar.LOGGER.info("[Showcase] Nur {} ebene Plätze beim Dorf", spots.size());
+            while (spots.size() < 3) {
+                spots.add(Hideout.ground(level, BlockPos.containing(V[0] + 40 + 30 * spots.size(), V[2], V[1])));
+            }
+        }
+        BlockPos site = AmbushSite.build(level, spots.get(0), 31L);
+        S[0] = site.getX() + 0.5;
+        S[1] = site.getY();
+        S[2] = site.getZ() + 0.5;
+        S[3] = spots.get(1).getX() + 0.5;
+        S[4] = spots.get(1).getY();
+        S[5] = spots.get(1).getZ() + 0.5;
+        BlockPos corner = spots.get(2);
+        if (!Hideout.free(level, corner)) {
+            Hideout.fell(level, corner);
+        }
+        Hideout.clear(level, corner, 5L);
+        wheelwright(level, corner);
+        S[6] = corner.getX() + 0.5;
+        S[7] = corner.getY();
+        S[8] = corner.getZ() + 0.5;
+        S[9] = 1;
+        KingdomsAtWar.LOGGER.info("[Showcase] Questreihen: Spur {}, Lager {}, Stellmacher {}", site, spots.get(1), corner);
+    }
+
+    /** Ein Stellmacherwinkel: eine Bretterwand mit zwei Rädern davor und einem darüber, ein liegendes Rad, ein Hackklotz, ein Fass. */
+    private static void wheelwright(ServerLevel level, BlockPos at) {
+        BlockState wall = Blocks.SPRUCE_PLANKS.defaultBlockState();
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dy = 0; dy <= 2; dy++) {
+                level.setBlock(at.offset(dx, dy, 0), dy == 2 ? Blocks.SPRUCE_SLAB.defaultBlockState() : wall, Block.UPDATE_ALL);
+            }
+        }
+        level.setBlock(at.offset(-3, 0, 0), Blocks.SPRUCE_LOG.defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(at.offset(-3, 1, 0), Blocks.SPRUCE_LOG.defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(at.offset(3, 0, 0), Blocks.SPRUCE_LOG.defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(at.offset(3, 1, 0), Blocks.SPRUCE_LOG.defaultBlockState(), Block.UPDATE_ALL);
+        BlockState wheel = Adventures.WAGON_WHEEL.get().defaultBlockState();
+        BlockState leaning = wheel.setValue(WagonWheelBlock.FACE, AttachFace.WALL).setValue(WagonWheelBlock.FACING, Direction.SOUTH);
+        level.setBlock(at.offset(-1, 0, 1), leaning, Block.UPDATE_ALL);
+        level.setBlock(at.offset(1, 0, 1), leaning, Block.UPDATE_ALL);
+        level.setBlock(at.offset(0, 1, 1), leaning, Block.UPDATE_ALL);
+        level.setBlock(at.offset(2, 0, 3), wheel.setValue(WagonWheelBlock.FACE, AttachFace.FLOOR), Block.UPDATE_ALL);
+        level.setBlock(at.offset(-2, 0, 2), Blocks.STRIPPED_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y), Block.UPDATE_ALL);
+        level.setBlock(at.offset(-3, 0, 2), Blocks.BARREL.defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(at.offset(0, 0, 3), Blocks.SPRUCE_TRAPDOOR.defaultBlockState(), Block.UPDATE_ALL);
+    }
+}
