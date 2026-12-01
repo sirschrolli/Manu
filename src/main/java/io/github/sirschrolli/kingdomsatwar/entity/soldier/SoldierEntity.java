@@ -1927,8 +1927,8 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
     }
 
     /**
-     * Seit 3.0.6: nachts im Zelt rasten. Es rastet, wer daheim in der Garnison Streife geht, und wer mit seinem Herrn unterwegs ist,
-     * während der schläft; wer auf Posten steht (Stellung halten), bleibt wach. Er sucht sich ein freies Zelt bis
+     * Seit 3.0.6: nachts im Zelt rasten. Es rastet, wer daheim Streife geht (Patrouille), und wer seinem Herrn folgt, während der
+     * schläft (daheim wie auf dem Schlachtzug); wer auf Posten steht (Stellung halten), bleibt wach. Er sucht sich ein freies Zelt bis
      * {@link io.github.sirschrolli.kingdomsatwar.camp.Camp#RANGE} Blöcke weit, geht zum Eingang und legt sich hinein. Im Zelt heilt er
      * doppelt so schnell; wer bis zum Morgen liegt (und nicht hungert), steht ausgeruht und heil auf. Ein Gegner, ein Treffer oder
      * ein Befehl weckt ihn.
@@ -1955,11 +1955,10 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
                     || self.isPassenger() || SiegeCrew.isCrew(self) || self.levyUntil > 0L) {
                 return false;
             }
-            if (!self.isOnCampaign()) {
-                return self.getMode() == MODE_PATROL;
-            }
+            // wer dem Herrn folgt, legt sich hin, sobald er selbst schläft; daheim auch die Wachen auf Patrouille
             LivingEntity owner = self.getOwner();
-            return self.getMode() == MODE_FOLLOW && owner != null && owner.isSleeping() && self.distanceToSqr(owner) < 48.0 * 48.0;
+            boolean ownerAsleep = self.getMode() == MODE_FOLLOW && owner != null && owner.isSleeping() && self.distanceToSqr(owner) < 48.0 * 48.0;
+            return ownerAsleep || !self.isOnCampaign() && self.getMode() == MODE_PATROL;
         }
 
         @Override

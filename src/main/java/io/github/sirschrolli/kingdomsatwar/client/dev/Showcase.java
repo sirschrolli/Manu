@@ -184,6 +184,7 @@ final class Showcase {
                 case "mehrspieler" -> LordsShowcase.lords(steps);
                 case "herrschen" -> ReignShowcase.reign(steps);
                 case "turnier" -> TourneyShowcase.tourney(steps);
+                case "heerlager" -> HeerlagerShowcase.camp(steps);
                 case "castleworld" -> CastleShowcase.castleWorld(steps);
                 case "conquest" -> CastleShowcase.conquest(steps);
                 case "crystals" -> HeroShowcase.crystals(steps);

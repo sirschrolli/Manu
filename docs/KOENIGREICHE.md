@@ -277,6 +277,36 @@ in der Liste (die Krone neben dem Ruhm) und fünf Raketen längs der Schranken.
 **Das Fenster:** `OpenTourneyPayload` (Rangliste, eigene Zeile, Lage, ob man sich melden kann und warum nicht), `TourneyActionPayload`
 (`join`, `leave`; bis 8 Blöcke von der Tafel); `TourneyScreen` im Pergament des Heeres.
 
+## Heerlager (3.0.6)
+
+**Das Zelt** (`camp/TentBlock`, ein `AbstractBedBlock`): zwei Teile wie ein Bett (das Kopfteil hinten, nur es gibt beim Abbauen das
+Zelt); Schlafhöhe 1,5/16 (die Oberkante der Bettrolle); wo ein Bett zerspränge (`BedRule.destroyOnUse`), bleibt das Zelt heil und
+meldet nur „hier nicht“. Das Modell (`datagen/CampModels`): zwei um ±24,6° geneigte Bahnen (`eulerXYZ` um den First), Rückwand und
+Eingangswand als Texturen mit durchsichtigen Pixeln (Minecraft wählt dafür selbst das Ausschnitt-Rendern), Pfosten mit Wimpel; der
+Gegenstand setzt Kopf- und Fußteil zusammen (das Fußteil einen Block dahinter). Jedes Kopfteil ist ein Merkpunkt (`Camps.TENT_POI`).
+
+**Nachtruhe** (`SoldierEntity.RestGoal`): bei Dunkelheit, mit Herrn, ohne Ziel, 10 s ohne Treffer, kein Söldner, nicht auf einem
+Fahrzeug, nicht im Heerbann; daheim auf Patrouille oder im Gefolge des schlafenden Herrn (bis 48 Blöcke). Das nächste freie Zelt bis
+24 Blöcke (`Camp.freeTent`, belegte und von anderen beanspruchte – `Camp.claim`, 10 s – zählen nicht), hingehen bis vor den Eingang,
+`startSleeping`. Im Schlaf heilt er doppelt so oft; wer am Morgen nach mindestens 2 s Schlaf und nicht hungrig aufsteht, ist heil
+(Fortschritt `kingdoms/camp_rest`). Kein `isImmobile()` im Schlaf (sonst liefen die Ziele nicht und niemand stünde auf) –
+stattdessen `travel()` und `isPushable()`. `TentBlock.useWithoutItem`: liegt ein eigener Soldat darin, steht er auf
+(`yieldTent`, heute Nacht ein anderes Zelt); liegt niemand mehr darin, ist es wieder frei.
+
+**Die Feldküche** (`camp/FieldKitchenBlock`, Blockobjekt mit `Stock` bis 300 Nährwert, eine Mahlzeit = 6): Essen hinein nach
+`TownFood.nutrition` (Schleichen: der Stapel), Reste (Schüsseln) zurück; Schüssel → Feldeintopf (8 Hunger). Zustand `STEW` ab einer
+Mahlzeit (Dampf, Blasen, belebte Textur). `SoldierEntity.rationTick` isst zuerst aus einer Küche bis 24 Blöcke (`Camp.kitchenWithMeal`):
+satt für den Tag ohne Ration, und den Tag über (`hotMealDay`) heilt er doppelt so oft (Fortschritt `kingdoms/hot_meal`).
+
+**Der Feldscher** (`SoldierType.FIELD_SURGEON`, aus dem Bogenschützen: 36 Bronze und 8 Verbände; Söldner mit Gewicht 4):
+`BandageGoal` – der schwerste Verwundete unter den Leuten seines Herrn bis 16 Blöcke (mindestens 3 Lebenspunkte fehlen), hingehen
+bis 2,3 Blöcke, alle 60 Ticks 3 Lebenspunkte (sich selbst halb so oft; Fortschritt `kingdoms/field_surgeon`).
+`Training.healCost(…, surgeon)`: mit einem Feldscher im Lager kostet die Pflege die Hälfte (aufgerundet, das Ross nicht). Verband aus
+der Hand: Rechtsklick auf einen eigenen Verwundeten, 6 Lebenspunkte.
+
+**Am Tisch:** `OpenRecruitScreenPayload` trägt `Camp.info` (Zelte bis 24 Blöcke, Mahlzeiten in den Küchen oder −1); im Band oben
+links neben der Armee je ein kleines Bild mit Zahl und Hinweis.
+
 ## Die Schritte
 
 1. **Umbau ohne neue Inhalte:** Das Reich ist kein festes Aufzählungsglied mehr, sondern ein Wert mit Kennung; der Zustand

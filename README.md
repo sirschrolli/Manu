@@ -8,6 +8,8 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.0.6 – Heerlager.** Schlag ein **Zelt** auf – zwei Blöcke Leinwand mit Wimpel, drinnen eine Bettrolle: Du schläfst darin wie im Bett, und nachts legen sich deine **Soldaten** hinein (die Wachen auf Patrouille und alle, die dir folgen, sobald du schläfst) und stehen am Morgen **geheilt** auf. In der **Feldküche** – Kessel am Galgen über dem Feuer – kocht aus deinem Essen **Eintopf**: Mit der Schüssel schöpfst du dir einen, und deine Soldaten essen morgens warm und heilen den Tag über doppelt so schnell. Der **Feldscher** (aus dem Bogenschützen, mit acht **Verbänden**) verbindet deine Verwundeten, auch mitten im Kampf, und am Feldherrentisch kostet das Heilen mit ihm nur die Hälfte. Verbände legst du auch selbst an. Drei neue Fortschritte.
+>
 > **3.0.5 – Ritterturniere.** Baue **Schranken** – eine Reihe rot-weiß gestreifter **Turnierschranken** – und stelle die **Turniertafel** daneben: Dort meldest du dich (2 Silber Startgeld, ein Turnier am Tag) und siehst die **Rangliste** der Ritter. Drei **Ritter der Reiche** reiten nacheinander gegen dich, jeder stärker als der letzte – im Wappenrock ihres Reichs, das Ross mit Schabracke in seinen Farben. Der Herold zählt herunter, ihr sprengt an: Ein Treffer am Schild gibt **einen Punkt**, im Galopp **bricht die Lanze** (zwei), am **Helm** gibt es einen mehr – und ein **Meisterstoß** hebt den Gegner **aus dem Sattel**. Er stößt zurück (ein Schild in der Linken hilft), die Lanzen sind stumpf. Nach drei Gängen gewinnt, wer mehr Punkte hat. Wer das Turnier gewinnt, bekommt **ein Gold** und Feuerwerk, jede Tjost bringt oder kostet **Ruhm**. Drei neue Fortschritte.
 >
 > **3.0.4 – Herrschen.** Im Stadtfenster regierst du jetzt im neuen Reiter **„Herrschaft“**: Du legst die **Steuern** fest (keine bis erdrückend, 0 bis 4 Bronze je Bürger und Tag), die jeden Morgen in die **Stadtkasse** fließen – doch je höher, desto unzufriedener die Bürger. Sinkt ihre **Stimmung** unter 25, gärt es, und eines Morgens bricht ein **Aufstand** los: Bürger greifen zu Mistgabel, Axt und Fackel und gehen auf dich, deine Mitregenten und eure Soldaten los. Wer besiegt ist, gibt auf und bittet mit erhobenen Händen um Gnade – erlässt du die Steuern, legen sie die Waffen nieder. Die Dörfer in deinem Land sind deine **Lehen**: Sie zahlen Zins in die Stadtkasse und stellen auf Ruf den **Heerbann** – Bauern mit Spieß und Bogen, die einen Tag mit dir ziehen. Als gekrönter Herrscher verkündest du **königliche Erlasse** (Marktrecht, Frondienst, Wehrpflicht, strenges Recht, Festtage – jedes Gesetz mit Vor- und Nachteil), und deine **Spione** stehlen die Kriegspläne fremder Reiche, sabotieren ihren Nachschub oder streuen Gerüchte – wer gefasst wird, bringt Krieg. Dazu fünf Fortschritte.
@@ -541,6 +543,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
 | **Ritterturniere** (seit 3.0.5): Turnierschranke und Turniertafel (Rangliste, Melden, Aufgeben); Turnierritter der Reiche zu Ross (Wappenrock, Schabracke, Lanze mit Wimpel und Schild in den Farben des Reichs); Tjost mit Herold, Countdown und Leiste: drei Gänge, Punkte für Schild, Lanzenbruch und Helm, Meisterstoß hebt aus dem Sattel, der Ritter stößt zurück (Schild hilft, stumpfe Lanzen); Wende um das Ende der Schranke; drei Runden gegen immer stärkere Ritter (Reiche im Krieg schicken keine), Startgeld 2 Silber, Preisgeld 1 Gold, Feuerwerk; Rangliste mit Ruhm (die Ritter reiten auch untereinander); drei Fortschritte | ✅ fertig |
+| **Heerlager** (seit 3.0.6): Zelt (zwei Blöcke wie ein Bett, Leinwand mit Firststreifen, Eingang mit Wimpel, Bettrolle; Schlafen und Wiedererwachen wie im Bett); Nachtruhe der Soldaten (Patrouille und Gefolge des schlafenden Herrn: freies Zelt suchen, hineinlegen, doppelt so schnell heilen, morgens ganz geheilt); Feldküche (Essen hinein, Eintopf heraus, Feldeintopf mit der Schüssel, warmes Frühstück für die Soldaten, die dann doppelt so schnell heilen; Dampf und Blasen); Feldscher (aus dem Bogenschützen mit acht Verbänden: verbindet Verwundete, auch im Kampf; halbiert die Pflege am Feldherrentisch); Verband zum Selbstanlegen; das Heerlager im Band des Feldherrentisches; drei Fortschritte | ✅ fertig |
 | **Herrschen** (seit 3.0.4): Reiter „Herrschaft“ im Stadtfenster (kompakte Reiterleiste bei vielen Reitern); Steuern in fünf Stufen, Stadtkasse (eine Woche), Stimmung der Bürger; Aufstand mit Werkzeug und Fackel (die Aufständischen rotten sich am Banner zusammen, gehen auf Herrn, Mitregenten und Soldaten los, geben besiegt auf und bitten um Gnade; niedergeschlagen oder durch erlassene Steuern beendet); Lehensdörfer zahlen Zins und stellen den Heerbann; fünf königliche Erlasse mit Vor- und Nachteil (nur gekrönt); Spione: Pläne, Sabotage, Gerüchte – oder gefasst und Krieg; fünf Fortschritte | ✅ fertig |
 | **Reiche der Spieler** (seit 3.0.3): jede Siedlung mit Banner ist ein Reich; Reiter „Reiche“ im Stadtfenster; Bündnis (anbieten, annehmen, auch im Chat), Fehde mit Herold (die Heere kämpfen, die Wachen melden den Feind, Grenztitel „Feindesland“), Frieden mit drei Tagen Waffenruhe, Lehnseid mit täglichem Tribut (der Vasall folgt seinem Herrn), Freilassen und Lehnsbruch; `/kaw reich`; drei Fortschritte | ✅ fertig |
 | **Verhandeln** (seit 3.0.2): ein Gesandter an jedem Hof (mit der Burg und in alten Welten; eigenes Fenster); weiße Fahne; Frieden gegen Sühnegeld, Unterwerfung mit Tribut, Handelsvertrag, Bündnis mit Waffenhilfe; Wortbruch und Verrat; Ritter ergeben sich und geben ihr Ehrenwort; eigene Soldaten in Gefangenschaft, Austausch, Lösegeld und Freikaufen; drei Fortschritte | ✅ fertig |
@@ -655,7 +658,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 1. Auf GitHub oben auf **Actions** klicken.
 2. Den neuesten erfolgreichen Lauf von **Build** öffnen (grüner Haken).
-3. Unten bei **Artifacts** die Datei **kingdomsatwar-3.0.5.jar** herunterladen
+3. Unten bei **Artifacts** die Datei **kingdomsatwar-3.0.6.jar** herunterladen
    (dafür musst du bei GitHub angemeldet sein).
 
 Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
@@ -663,7 +666,7 @@ Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
 **Installieren**
 
 1. NeoForge für 26.3 installieren und das NeoForge-Profil einmal im Launcher starten.
-2. Die Datei `kingdomsatwar-3.0.5.jar` in den Ordner `mods` kopieren
+2. Die Datei `kingdomsatwar-3.0.6.jar` in den Ordner `mods` kopieren
    (Windows: `%appdata%\.minecraft\mods`).
 3. Minecraft mit dem NeoForge-Profil starten und eine **neue** Welt anlegen: Die neuen Biome gibt es nur in neu
    angelegten Welten; Dörfer, die neuen Bauwerke, Erze, Kreaturen, Blumen, der Siegelkreis, die Drachennester und
@@ -684,13 +687,13 @@ Im Kreativmodus gibt es sechzehn eigene Tabs.
 Kingdoms at War läuft nur mit freigegebenen Mods (siehe „Regeln“) – dazu gehört **Essential**
 ([essential.gg](https://essential.gg/)). Damit öffnest du deine Welt für Freunde, ohne selbst einen Server aufzusetzen:
 
-1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-3.0.5.jar` in den Ordner `mods` legen.
+1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-3.0.6.jar` in den Ordner `mods` legen.
 2. Deine Welt starten, mit **Esc** das Pausenmenü öffnen, im Menü von Essential auf **Host** und dann **Start Hosting**
    klicken und Freunde einladen (bis zu acht spielen gleichzeitig).
 3. Jeder Mitspieler braucht genau dasselbe: NeoForge 26.3, **dieselbe Version** von Kingdoms at War und Essential.
 
 Dein Spiel ist dabei der Server – solange du spielst, können die anderen in deine Welt. Statt Essential geht auch
-**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-3.0.5.jar` im Ordner `mods`. Jeder hat seinen
+**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-3.0.6.jar` im Ordner `mods`. Jeder hat seinen
 eigenen Helden, sein eigenes Heer, seine eigenen Siedlungen, sein Fangbuch und sein Intro; die Geschichte der Welt (die
 Chronik), die Bosse und die fremden Reiche erlebt ihr gemeinsam. Tipp: Mit `/gamerule pvp false` können Spieler einander
 nicht verletzen – und ihre Heere verschonen einander dann auch.
@@ -722,9 +725,42 @@ braucht die Krone. Ein Aufstand richtet sich gegen alle, die die Siedlung regier
 **Ritterturniere (seit 3.0.5):** In denselben Schranken reitet immer nur einer; die anderen schauen zu und hören den Herold. Die
 Rangliste teilen sich alle Spieler einer Welt.
 
+**Heerlager (seit 3.0.6):** Zelte und Feldküchen teilen sich alle: Ein Soldat legt sich in jedes freie Zelt in der Nähe (auch in das
+eines Mitspielers), und aus jeder Feldküche essen alle Heere. Nur deine eigenen Soldaten machen dir im Zelt Platz.
+
 ---
 
 ## Inhalte
+
+### Neu in 3.0.6: Heerlager
+
+**Zelte.** Ein **Zelt** (fünf Wolle über einem Stock) ist zwei Blöcke lang wie ein Bett: zwei Bahnen Leinwand unter einem roten
+Firststreifen, hinten die geschnürte Rückwand, vorn der Eingang mit zurückgebundenen Bahnen und dem Zeltpfosten, auf dem ein Wimpel
+weht; drinnen liegt eine Bettrolle. Du schläfst darin wie in einem Bett und wachst dort auch wieder auf – wo kein Bett taugt (Nether,
+End), taugt auch kein Zelt, es bleibt aber heil.
+
+**Nachtruhe.** Nachts suchen sich deine Soldaten ein freies Zelt bis 24 Blöcke weit, gehen zum Eingang und legen sich hinein: die Wachen
+**auf Patrouille** und alle, die **dir folgen**, sobald du selbst schläfst (daheim wie auf dem Schlachtzug); wer Stellung hält, bleibt
+wach. Im Zelt heilen sie doppelt so schnell, und wer die Nacht durchschläft und nicht hungert, steht am Morgen **ganz geheilt** auf.
+Ein Gegner oder ein Treffer weckt sie; liegt einer deiner Soldaten in dem Zelt, das du willst, macht er dir Platz.
+
+**Die Feldküche.** Ein eiserner Kessel am Galgen über einem Feuer im Steinkreis (drei Stöcke, ein Kessel, ein Lagerfeuer). Gib Essen
+hinein – ein Stück, mit Schleichen den ganzen Stapel (Schüsseln bekommst du zurück) –, es kocht zu **Eintopf**: gezählt wird nach
+Nährwert wie im Lager einer Stadt, gut fünfzig Mahlzeiten passen hinein. Mit einer **Schüssel** schöpfst du dir einen **Feldeintopf**
+(macht so satt wie ein Steak). Deine Soldaten bis 24 Blöcke weit essen morgens **warm** statt aus ihrem Gepäck – und heilen an dem
+Tag doppelt so schnell. Ist Eintopf im Kessel, dampft und blubbert er.
+
+**Der Feldscher.** Eine neue Soldatenart (Bogenschütze → Feldscher am Feldherrentisch, 36 Bronze und acht **Verbände**; bei den
+Söldnern selten): weiße Schürze mit rotem Kreuz über dem blauen Wams, eine Rolle Verband in der Hand. Er geht zum schwersten
+Verwundeten unter deinen Leuten (bis 16 Blöcke weit) und **verbindet** ihn – alle drei Sekunden drei Lebenspunkte, auch mitten im
+Kampf; ist sonst niemand verletzt, verbindet er sich selbst. Steht ein Feldscher im Lager, kostet das Heilen am **Feldherrentisch** nur
+die **Hälfte** (das neue Schlachtross nicht). Einen **Verband** (eine Wolle und zwei Fäden geben drei) kannst du auch selbst anlegen:
+Rechtsklick auf einen eigenen Verwundeten heilt drei Herzen.
+
+**Am Feldherrentisch** zeigt das Band oben jetzt das Heerlager: wie viele Zelte ringsum stehen, wie viel Eintopf in den Feldküchen ist
+und wie viele Feldschere im Lager sind – mit einem Hinweis, was es bringt.
+
+**Drei Fortschritte:** „Nachtlager“, „Was Warmes“ und „Wieder zusammengeflickt“.
 
 ### Neu in 3.0.5: Ritterturniere
 
@@ -6423,7 +6459,7 @@ Das Projekt ist ein normales NeoForge-Projekt mit [ModDevGradle](https://github.
 
 | Befehl | Wirkung |
 |---|---|
-| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-3.0.5.jar` |
+| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-3.0.6.jar` |
 | `./gradlew runClient` | Minecraft mit der Mod zum Testen starten |
 | `./gradlew runData` | Modelle, Rezepte, Loot-Tables, Tags, Weltgenerierung und Übersetzungen neu erzeugen |
 | `./gradlew runGameTestServer` | Automatische Tests in einem Minecraft-Server ausführen |
@@ -6495,7 +6531,7 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
 2. **Krieg der Königreiche** – die vier Reiche mit ihren Stammburgen, die Belagerungswaffen, die Heerhaufen, die neuen
    Truppen, die Drachen im Krieg und die Fahrzeuge (Belagerungsturm und Planwagen) sind fertig
    ([docs/KRIEG.md](docs/KRIEG.md)); seit 3.0 gibt es viele Reiche, und jedes Dorf gehört einem davon
-   ([docs/KOENIGREICHE.md](docs/KOENIGREICHE.md)); seit 3.0.1 Grenzsteine, Wachtürme und das eigene Land, seit 3.0.2 Gesandte, Verträge und Gefangene, seit 3.0.3 Bündnisse, Fehden und Lehen unter Spielern, seit 3.0.4 das Herrschen (Steuern und Aufstände, Lehensdörfer und Heerbann, Erlasse, Spione), seit 3.0.5 Ritterturniere (Schranken, Tjost, Rangliste, Preisgeld); als Nächstes kommt das Heerlager
+   ([docs/KOENIGREICHE.md](docs/KOENIGREICHE.md)); seit 3.0.1 Grenzsteine, Wachtürme und das eigene Land, seit 3.0.2 Gesandte, Verträge und Gefangene, seit 3.0.3 Bündnisse, Fehden und Lehen unter Spielern, seit 3.0.4 das Herrschen (Steuern und Aufstände, Lehensdörfer und Heerbann, Erlasse, Spione), seit 3.0.5 Ritterturniere (Schranken, Tjost, Rangliste, Preisgeld), seit 3.0.6 das Heerlager (Zelte, Feldküche, Feldscher); als Nächstes kommen die Abenteuer
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als

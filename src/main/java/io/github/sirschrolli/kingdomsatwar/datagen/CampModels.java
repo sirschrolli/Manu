@@ -180,8 +180,8 @@ final class CampModels {
         b.transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, t -> t.rotation(75, 150, 0).translation(-1, -2, 1.5f).scale(0.3f));
         b.transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, t -> t.rotation(75, 150, 0).translation(-1, -2, 1.5f).scale(0.3f));
         // aus eigener Sicht: rechts unten, ganz im Bild, Eingang und Wimpel zum Spieler (links gespiegelt)
-        b.transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, t -> t.rotation(0, 305, 0).translation(-1, 5.5f, -1).scale(0.25f));
-        b.transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, t -> t.rotation(0, 305, 0).translation(-1, 5.5f, -1).scale(0.25f));
+        b.transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, t -> t.rotation(0, 305, 0).translation(1.5f, 4.5f, -1).scale(0.22f));
+        b.transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, t -> t.rotation(0, 305, 0).translation(1.5f, 4.5f, -1).scale(0.22f));
     }
 
     // =====================================================================================

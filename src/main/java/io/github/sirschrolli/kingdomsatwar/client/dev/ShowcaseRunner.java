@@ -81,7 +81,7 @@ public final class ShowcaseRunner {
         boolean flat = !(SCENES.contains("terrain") || SCENES.contains("lair") || SCENES.contains("seal") || SCENES.contains("tower")
                 || SCENES.contains("magefight") || SCENES.contains("biome") || SCENES.contains("villages") || SCENES.contains("worldsite")
                 || SCENES.contains("wonder_") || SCENES.contains("endbiome")
-                || SCENES.contains("castleworld") || SCENES.contains("conquest") || SCENES.contains("reiche") || SCENES.contains("reichswelt") || SCENES.contains("grenzen") || SCENES.contains("grenzland") || SCENES.contains("verhandeln") || SCENES.contains("mehrspieler") || SCENES.contains("herrschen") || SCENES.contains("turnier")
+                || SCENES.contains("castleworld") || SCENES.contains("conquest") || SCENES.contains("reiche") || SCENES.contains("reichswelt") || SCENES.contains("grenzen") || SCENES.contains("grenzland") || SCENES.contains("verhandeln") || SCENES.contains("mehrspieler") || SCENES.contains("herrschen") || SCENES.contains("turnier") || SCENES.contains("heerlager")
                 || SCENES.contains("crystals") || SCENES.contains("atoll") || SCENES.contains("seafloor") || SCENES.contains("forge_boss") || SCENES.contains("ignara_boss")
                 || SCENES.contains("phasmor_boss") || SCENES.contains("star_boss") || SCENES.contains("anni_boss") || SCENES.contains("boss_arena")
                 || SCENES.contains("creator_boss") || SCENES.contains("creator_melee") || SCENES.contains("kaw_reise")

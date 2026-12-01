@@ -609,7 +609,7 @@ final class TourneyShowcase {
      * Eine weite, ebene Wiese (nach dem Gelände, wie es entsteht – ohne etwas zu laden): rings um eine Ebene die Stelle, an der ein
      * Feld von 96 × 64 Blöcken am wenigsten auf und ab geht und kein Wasser hat (nur in Ebenen, Sonnenblumenebenen und auf Almwiesen).
      */
-    private static BlockPos field(ServerLevel level) {
+    static BlockPos field(ServerLevel level) {
         var generator = level.getChunkSource().getGenerator();
         var random = level.getChunkSource().randomState();
         BlockPos best = BlockPos.ZERO;
