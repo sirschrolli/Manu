@@ -529,6 +529,8 @@ public final class ModStructures {
                 case TROLL_DEN -> spread(28, 10, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_007, castles);
                 // das Labyrinth (3.1.1): auf freiem Land von weitem zu sehen – etwas seltener als die Hallen der Tiefe
                 case LABYRINTH -> spread(36, 12, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_009, castles);
+                // der Tiefe Kerker (3.1.2): ein Turmstumpf über der Erde verrät ihn – etwa so selten wie das Labyrinth
+                case DEEP_DUNGEON -> spread(38, 13, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_011, castles);
                 // die Bauwerke von 2.0 teilen sich je Dimension eine Verteilung (siehe unten)
                 default -> null;
             };

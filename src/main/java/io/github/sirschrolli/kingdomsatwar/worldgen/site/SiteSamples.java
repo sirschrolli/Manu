@@ -227,6 +227,37 @@ public final class SiteSamples {
     public static final int LABYRINTH_HALF = Labyrinth.HALF;
     public static final int LABYRINTH_ARENA = Labyrinth.ARENA;
 
+    /** Ein Tiefer Kerker mit der Mitte des Turms bei {@code origin} (y = erster freier Block im Turm), die Tür im Süden. */
+    public static SitePiece deepDungeon(BlockPos origin) {
+        return DeepDungeon.piece(origin, Rotation.NONE, 0xD0E9L);
+    }
+
+    /** Die Ebenen des Tiefen Kerkers: ihre Zahl, der erste freie Block jeder Ebene (eigene Höhe unter dem Turm). */
+    public static final int DEEP_DUNGEON_LEVELS = DeepDungeon.FLOOR.length;
+
+    public static int deepDungeonFloor(int level) {
+        return DeepDungeon.FLOOR[level];
+    }
+
+    /** Die Mitte des Felds {@code tile} im Raster der Ebenen (eigene Koordinate x oder z) und die halbe Breite einer Ebene. */
+    public static int deepDungeonTile(int tile) {
+        return DeepDungeon.center(tile);
+    }
+
+    public static final int DEEP_DUNGEON_EDGE = DeepDungeon.EDGE;
+
+    /** Die Mitte der Schatzkammer zuunterst (auf ihrem Boden). */
+    public static BlockPos deepDungeonVault(BlockPos origin) {
+        int x = (DeepDungeon.line(DeepDungeon.VAULT[0]) + DeepDungeon.line(DeepDungeon.VAULT[2]) + 4) / 2;
+        int z = (DeepDungeon.line(DeepDungeon.VAULT[1]) + DeepDungeon.line(DeepDungeon.VAULT[3]) + 4) / 2;
+        return origin.offset(x, DeepDungeon.FLOOR[DeepDungeon.FLOOR.length - 1], z);
+    }
+
+    /** Auf welcher Ebene liegt diese eigene Höhe (−1: auf keiner)? */
+    public static int deepDungeonLevel(int y) {
+        return DeepDungeon.level(y);
+    }
+
     /** Eine Trollhöhle mit der Mitte der Höhle bei {@code origin} (y = Schicht des Bodens), das Lager im Norden. */
     public static SitePiece trollDen(BlockPos origin) {
         return new SitePiece(SiteKind.TROLL_DEN, 0, origin, Rotation.NONE, 0x7201L, new int[0], TrollDen.box(origin, Rotation.NONE));

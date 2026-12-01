@@ -75,6 +75,7 @@ final class PlaceLang {
         map.put("zwergenhalle", new String[] {"Dwarven Hall", "Zwergenhalle"});
         map.put("trollhoehle", new String[] {"Troll Den", "Trollhöhle"});
         map.put("labyrinth", new String[] {"Labyrinth", "Labyrinth"});
+        map.put("tiefer_kerker", new String[] {"Deep Dungeon", "Tiefer Kerker"});
         map.put("raubritterburg", new String[] {"Robber Baron's Castle", "Raubritterburg"});
         map.put("fehlerzone", new String[] {"Error Zone", "Fehlerzone"});
         map.put("versunkener_tempel", new String[] {"Sunken Temple", "Versunkener Tempel"});

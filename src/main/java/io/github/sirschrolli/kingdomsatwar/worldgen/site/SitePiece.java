@@ -135,6 +135,7 @@ public class SitePiece extends StructurePiece {
             case DWARF_HALL -> DwarfHall.build(b, this);
             case TROLL_DEN -> TrollDen.build(b, this);
             case LABYRINTH -> Labyrinth.build(b, this);
+            case DEEP_DUNGEON -> DeepDungeon.build(b, this);
             default -> Wonders.build(this.kind, b, this);
         }
         b.finish();

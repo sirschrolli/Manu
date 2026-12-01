@@ -64,6 +64,7 @@ public class SiteStructure extends Structure {
             case DWARF_HALL -> DwarfHall.plan(context, terrain, seed);
             case TROLL_DEN -> TrollDen.plan(context, terrain, seed);
             case LABYRINTH -> Labyrinth.plan(context, terrain, seed);
+            case DEEP_DUNGEON -> DeepDungeon.plan(context, terrain, seed);
             default -> Wonders.plan(this.kind, context, terrain, seed);
         };
     }

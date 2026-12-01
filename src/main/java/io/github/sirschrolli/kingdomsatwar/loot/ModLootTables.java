@@ -153,6 +153,11 @@ public final class ModLootTables {
     /** Das Labyrinth (seit 3.1.1): der Hort des Minotaurus und die Habe der Verirrten in den Sackgassen. */
     public static final ResourceKey<LootTable> SITE_LABYRINTH = site("labyrinth");
     public static final ResourceKey<LootTable> SITE_LABYRINTH_LOST = site("labyrinth_lost");
+    /** Der Tiefe Kerker (seit 3.1.2): die Truhe jeder Ebene (mit der Tiefe besser) und die Schatzkammer zuunterst. */
+    public static final ResourceKey<LootTable> SITE_DEEP_DUNGEON_1 = site("deep_dungeon_1");
+    public static final ResourceKey<LootTable> SITE_DEEP_DUNGEON_2 = site("deep_dungeon_2");
+    public static final ResourceKey<LootTable> SITE_DEEP_DUNGEON_3 = site("deep_dungeon_3");
+    public static final ResourceKey<LootTable> SITE_DEEP_DUNGEON_VAULT = site("deep_dungeon_vault");
 
     /** Truhen in den Stammburgen der Reiche: Schatzkammer des Herrschers, Waffenkammer und Vorräte. */
     public static final ResourceKey<LootTable> REALM_TREASURY = realm("treasury");

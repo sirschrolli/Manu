@@ -59,13 +59,15 @@ final class DeepLairGameTests {
             ModGameTests.TEST_FUNCTIONS.register("site_labyrinth", () -> DeepLairGameTests::labyrinth);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MINOTAUR_STUN =
             ModGameTests.TEST_FUNCTIONS.register("minotaur_wall_stun", () -> DeepLairGameTests::minotaurStun);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DEEP_DUNGEON =
+            ModGameTests.TEST_FUNCTIONS.register("site_deep_dungeon", () -> DeepLairGameTests::deepDungeon);
 
     private DeepLairGameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(CRYPT, BROOD_GROTTO, DWARF_HALL, TROLL_DEN, LABYRINTH, MINOTAUR_STUN)) {
+        for (var test : List.of(CRYPT, BROOD_GROTTO, DWARF_HALL, TROLL_DEN, LABYRINTH, MINOTAUR_STUN, DEEP_DUNGEON)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, TOWN, 800, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -449,5 +451,161 @@ final class DeepLairGameTests {
                         helper.succeed();
                     });
         });
+    }
+
+    /**
+     * Der Tiefe Kerker (3.1.2): Er reicht über fünfzig Blöcke tief – daher hoch über dem Testfeld gebaut (und danach wieder
+     * abgeräumt). Vier Ebenen mit ihren Truhen und Spawnern, die Fallen (Haken, Draht, Werfer voller Pfeile), zwei Höhlentrolle vor
+     * der Schatzkammer – und zu Fuß führt ein Weg von der Tür des Turms über alle Wendeltreppen bis in die Schatzkammer.
+     */
+    private static void deepDungeon(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos o = helper.absolutePos(new BlockPos(24, 72, 24));
+        int e = SiteSamples.DEEP_DUNGEON_EDGE + 4;
+        int bottom = SiteSamples.deepDungeonFloor(SiteSamples.DEEP_DUNGEON_LEVELS - 1) - 5;
+        BoundingBox all = BoundingBox.fromCorners(o.offset(-e, bottom, -e), o.offset(e, 16, e));
+        clearBox(level, all);
+        SitePiece piece = SiteSamples.deepDungeon(o);
+        piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), RandomSource.create(5), all,
+                ChunkPos.containing(o), o);
+        List<String> problems = new ArrayList<>();
+        // Truhen: je Ebene eine, unten die Schatzkammer und eine zweite dritter Güte
+        int[] chests = {countIn(level, all, be -> be instanceof RandomizableContainer c && ModLootTables.SITE_DEEP_DUNGEON_1.equals(c.getLootTable())),
+                countIn(level, all, be -> be instanceof RandomizableContainer c && ModLootTables.SITE_DEEP_DUNGEON_2.equals(c.getLootTable())),
+                countIn(level, all, be -> be instanceof RandomizableContainer c && ModLootTables.SITE_DEEP_DUNGEON_3.equals(c.getLootTable())),
+                countIn(level, all, be -> be instanceof RandomizableContainer c && ModLootTables.SITE_DEEP_DUNGEON_VAULT.equals(c.getLootTable()))};
+        if (chests[0] != 1 || chests[1] != 1 || chests[2] != 2 || chests[3] != 1) {
+            problems.add("Truhen: " + java.util.Arrays.toString(chests));
+        }
+        // Spawner: oben Wiedergänger, dann Gerippe, in der Folterkammer Höhlenspinnen
+        int zombies = spawnersIn(level, all, ModEntities.ZOMBIE.get());
+        int skeletons = spawnersIn(level, all, ModEntities.SKELETON.get());
+        int spiders = spawnersIn(level, all, ModEntities.CAVE_SPIDER.get());
+        if (zombies != 2 || skeletons != 3 || spiders != 1) {
+            problems.add("Spawner: Wiedergänger " + zombies + ", Gerippe " + skeletons + ", Höhlenspinnen " + spiders);
+        }
+        // die Fallen: je zwei Werfer mit Pfeilen und zwei Haken, dazwischen gespannter Draht
+        int dispensers = countIn(level, all, be -> be instanceof net.minecraft.world.level.block.entity.DispenserBlockEntity d
+                && net.minecraft.world.level.storage.loot.BuiltInLootTables.JUNGLE_TEMPLE_DISPENSER.equals(d.getLootTable()));
+        int hooks = 0;
+        int wires = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(all.minX(), all.minY(), all.minZ(), all.maxX(), all.maxY(), all.maxZ())) {
+            BlockState st = level.getBlockState(pos);
+            if (st.is(Blocks.TRIPWIRE_HOOK) && st.getValue(net.minecraft.world.level.block.TripWireHookBlock.ATTACHED)) {
+                hooks++;
+            } else if (st.is(Blocks.TRIPWIRE) && st.getValue(net.minecraft.world.level.block.TripWireBlock.ATTACHED)) {
+                wires++;
+            }
+        }
+        if (dispensers != 8 || hooks != 8 || wires < 4) {
+            problems.add("Fallen: Werfer " + dispensers + ", Haken " + hooks + ", Draht " + wires);
+        }
+        // zwei Höhlentrolle in der Halle der Ketten
+        int trolls = level.getEntitiesOfClass(io.github.sirschrolli.kingdomsatwar.entity.creature.CaveTrollEntity.class, AABB.of(all)).size();
+        if (trolls != 2) {
+            problems.add("Höhlentrolle: " + trolls);
+        }
+        // die Ebenen werden erkannt
+        for (int n = 0; n < SiteSamples.DEEP_DUNGEON_LEVELS; n++) {
+            if (SiteSamples.deepDungeonLevel(SiteSamples.deepDungeonFloor(n) + 1) != n) {
+                problems.add("Ebene " + n + " wird nicht erkannt");
+            }
+        }
+        if (SiteSamples.deepDungeonLevel(0) != -1) {
+            problems.add("der Turm gilt als Ebene");
+        }
+        // zu Fuß von der Tür des Turms bis in die Schatzkammer
+        int steps = walk(level, o.offset(0, 0, 3), SiteSamples.deepDungeonVault(o), all);
+        if (steps < 0) {
+            problems.add("kein Weg von der Tür des Turms bis in die Schatzkammer");
+        } else if (steps < 120) {
+            problems.add("der Weg hinab ist nur " + steps + " Schritte lang");
+        }
+        KingdomsAtWar.LOGGER.info("[Test] Tiefer Kerker: Truhen {}, Spawner {}/{}/{}, Fallen {}/{}/{}, Trolle {}, Weg {} Schritte",
+                java.util.Arrays.toString(chests), zombies, skeletons, spiders, dispensers, hooks, wires, trolls, steps);
+        clearBox(level, all);
+        helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
+        helper.succeed();
+    }
+
+    /** Alles in dem Kasten wird Luft, alle Wesen darin verschwinden (Spieler bleiben). */
+    private static void clearBox(ServerLevel level, BoundingBox box) {
+        for (Entity e : level.getEntities((Entity) null, AABB.of(box).inflate(2.0), e -> !(e instanceof ServerPlayer))) {
+            e.discard();
+        }
+        for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+            if (!level.getBlockState(pos).isAir()) {
+                level.removeBlockEntity(pos);
+                level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2 | 16);
+            }
+        }
+    }
+
+    private static int countIn(ServerLevel level, BoundingBox box, Predicate<BlockEntity> test) {
+        int n = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+            BlockEntity be = level.getBlockEntity(pos);
+            if (be != null && test.test(be)) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    private static int spawnersIn(ServerLevel level, BoundingBox box, EntityType<?> type) {
+        return countIn(level, box, be -> be instanceof SpawnerBlockEntity spawner
+                && spawner.getSpawner().getOrCreateDisplayEntity(level, be.getBlockPos()) != null
+                && spawner.getSpawner().getOrCreateDisplayEntity(level, be.getBlockPos()).getType() == type);
+    }
+
+    /**
+     * Breitensuche zu Fuß (Füße bei einem Block, darüber frei, darunter Halt): je Schritt waagrecht zum Nachbarn, dabei einen Block
+     * hinauf (mit Sprung) oder bis drei hinab. Türen, Schädel, Spinnweben, Teppiche, Kerzen, Ketten und Drähte stehen nicht im Weg.
+     * Gibt die Zahl der Schritte bis zum Ziel zurück (−1: kein Weg).
+     */
+    private static int walk(ServerLevel level, BlockPos from, BlockPos to, BoundingBox box) {
+        java.util.Map<BlockPos, Integer> seen = new java.util.HashMap<>();
+        java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>();
+        seen.put(from, 0);
+        queue.add(from);
+        while (!queue.isEmpty()) {
+            BlockPos p = queue.poll();
+            int d = seen.get(p);
+            if (p.getX() == to.getX() && p.getZ() == to.getZ() && Math.abs(p.getY() - to.getY()) <= 1) {
+                return d;
+            }
+            for (net.minecraft.core.Direction dir : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                for (int dy = 1; dy >= -3; dy--) {
+                    BlockPos q = p.offset(dir.getStepX(), dy, dir.getStepZ());
+                    if (!box.isInside(q) || seen.containsKey(q)) {
+                        continue;
+                    }
+                    if (!free(level, q) || !free(level, q.above()) || free(level, q.below())) {
+                        continue;
+                    }
+                    if (dy == 1 && !free(level, p.above(2))) {
+                        continue;
+                    }
+                    boolean clear = true;
+                    for (int k = 1; k <= -dy + 1 && clear; k++) {
+                        clear = free(level, q.above(k));
+                    }
+                    if (!clear) {
+                        continue;
+                    }
+                    seen.put(q, d + 1);
+                    queue.add(q);
+                }
+            }
+        }
+        return -1;
+    }
+
+    /** Hält dieser Block einen Menschen nicht auf? */
+    private static boolean free(ServerLevel level, BlockPos pos) {
+        BlockState st = level.getBlockState(pos);
+        return st.getCollisionShape(level, pos).isEmpty() || st.getBlock() instanceof DoorBlock || st.is(Blocks.SKELETON_SKULL)
+                || st.is(Blocks.COBWEB) || st.is(net.minecraft.tags.BlockTags.WOOL_CARPETS) || st.is(Blocks.MOSS_CARPET)
+                || st.is(net.minecraft.tags.BlockTags.CANDLES) || st.is(Blocks.IRON_CHAIN) || st.is(Blocks.TRIPWIRE_HOOK);
     }
 }

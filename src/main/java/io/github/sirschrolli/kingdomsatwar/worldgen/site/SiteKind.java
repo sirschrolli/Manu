@@ -113,6 +113,11 @@ public enum SiteKind implements StringRepresentable {
      * Minotaurus. Zuletzt gebaut (nach den Bäumen, die sonst in den Gängen wüchsen).
      */
     LABYRINTH(GenerationStep.Decoration.TOP_LAYER_MODIFICATION),
+    /**
+     * Tiefer Kerker (seit 3.1.2): unter einem verfallenen Hungerturm ein Kerker über vier Ebenen, jede tiefer und gefährlicher –
+     * zuunterst bewachen zwei Höhlentrolle die Schatzkammer. Zuletzt gebaut (nach Erzen und Höhlen, die er absperrt).
+     */
+    DEEP_DUNGEON(GenerationStep.Decoration.TOP_LAYER_MODIFICATION),
 
     // =====================================================================================
     // Die Bauwerke von 2.0: sechs neue in jeder Dimension (siehe Wonders) – alle ganz zuletzt gebaut

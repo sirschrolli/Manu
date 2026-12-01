@@ -395,6 +395,14 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
             this.tag(has.get(kind)).addTag(BiomeTags.IS_OVERWORLD);
         }
         // das Labyrinth (3.1.1): auf freiem, ebenem Land – Wiesen, Ebenen, Savannen, lichte Wälder
+        // der Tiefe Kerker (3.1.2): ein Turmstumpf auf festem Land – in den gemäßigten Ebenen, Wäldern, Taigas und Hügeln
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.DEEP_DUNGEON)).add(net.minecraft.world.level.biome.Biomes.PLAINS)
+                .add(net.minecraft.world.level.biome.Biomes.FOREST).add(net.minecraft.world.level.biome.Biomes.BIRCH_FOREST)
+                .add(net.minecraft.world.level.biome.Biomes.DARK_FOREST).add(net.minecraft.world.level.biome.Biomes.TAIGA)
+                .add(net.minecraft.world.level.biome.Biomes.OLD_GROWTH_PINE_TAIGA).add(net.minecraft.world.level.biome.Biomes.OLD_GROWTH_SPRUCE_TAIGA)
+                .add(net.minecraft.world.level.biome.Biomes.WINDSWEPT_HILLS).add(net.minecraft.world.level.biome.Biomes.WINDSWEPT_FOREST)
+                .add(net.minecraft.world.level.biome.Biomes.MEADOW).add(net.minecraft.world.level.biome.Biomes.SNOWY_TAIGA)
+                .add(OverworldBiomes.ROYAL_MEADOWS);
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.LABYRINTH)).add(net.minecraft.world.level.biome.Biomes.PLAINS)
                 .add(net.minecraft.world.level.biome.Biomes.SUNFLOWER_PLAINS).add(net.minecraft.world.level.biome.Biomes.MEADOW)
                 .add(net.minecraft.world.level.biome.Biomes.SAVANNA).add(net.minecraft.world.level.biome.Biomes.SAVANNA_PLATEAU)

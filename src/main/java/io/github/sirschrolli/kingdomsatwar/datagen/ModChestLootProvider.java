@@ -498,6 +498,27 @@ public class ModChestLootProvider implements LootTableSubProvider {
         this.output.accept(ModLootTables.SITE_LABYRINTH_LOST, coins(LootTable.lootTable(), 1, 4, 0, 1, 0.0f)
                 .withPool(pool(1, 3, item(Items.STRING, 5, 2, 6), item(Items.TORCH, 4, 1, 4), item(Items.BREAD, 3, 1, 2), item(Items.ARROW, 3, 2, 6),
                         item(Items.BONE, 3, 1, 3), item(Items.IRON_NUGGET, 2, 2, 5), item(Items.COMPASS, 1, 1, 1))));
+        // der Tiefe Kerker (3.1.2): je tiefer, desto besser – oben die Habe der Wache, zuunterst der Schatz des Kerkers; karg wie
+        // alles in den Abenteuern (ein Kristall nur selten)
+        this.output.accept(ModLootTables.SITE_DEEP_DUNGEON_1, coins(LootTable.lootTable(), 1, 4, 0, 1, 0.0f)
+                .withPool(pool(2, 4, item(Items.BREAD, 4, 1, 3), item(Items.ARROW, 4, 3, 8), item(Items.TORCH, 3, 2, 5), item(Items.STRING, 3, 1, 3),
+                        item(Items.IRON_NUGGET, 3, 2, 6), item(Items.LEATHER, 2, 1, 2), item(Items.CHAINMAIL_HELMET, 1, 1, 1))));
+        this.output.accept(ModLootTables.SITE_DEEP_DUNGEON_2, coins(LootTable.lootTable().withPool(crystals(4, 4)), 2, 6, 0, 2, 0.05f)
+                .withPool(pool(2, 4, item(Items.IRON_INGOT, 4, 1, 3), item(Items.BONE, 4, 2, 5), item(Items.GOLD_NUGGET, 3, 2, 6),
+                        item(Items.ARROW, 3, 4, 10), item(Items.CHAINMAIL_CHESTPLATE, 1, 1, 1), item(Items.IRON_SWORD, 1, 1, 1))));
+        this.output.accept(ModLootTables.SITE_DEEP_DUNGEON_3, coins(LootTable.lootTable().withPool(crystals(6, 5)), 3, 8, 1, 3, 0.1f)
+                .withPool(pool(2, 4, item(Items.IRON_INGOT, 4, 2, 4), item(Items.GOLD_INGOT, 3, 1, 3), item(ModItems.GEMSTONE.get(), 1, 1, 1),
+                        item(Items.REDSTONE, 3, 2, 6), item(Items.SPIDER_EYE, 2, 1, 2), item(Items.NAME_TAG, 1, 1, 1)))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(LootItem.lootTableItem(Items.BOOK).apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.enchantments)))
+                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.2f))));
+        this.output.accept(ModLootTables.SITE_DEEP_DUNGEON_VAULT, coins(LootTable.lootTable().withPool(crystals(12, 8)), 6, 14, 2, 6, 0.4f)
+                .withPool(pool(3, 5, item(Items.GOLD_INGOT, 5, 2, 5), item(ModItems.GEMSTONE.get(), 3, 1, 2), item(Items.EMERALD, 3, 1, 3),
+                        item(Items.DIAMOND, 1, 1, 1), item(ModItems.STEEL_INGOT.get(), 3, 1, 3), item(Items.GOLDEN_APPLE, 1, 1, 1)))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(LootItem.lootTableItem(Items.BOOK).apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.enchantments)))
+                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.5f)))
+                .withPool(riddleMap(0.1f)));
     }
 
     /**

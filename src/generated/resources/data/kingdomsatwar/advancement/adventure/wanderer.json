@@ -71,6 +71,20 @@
       },
       "trigger": "minecraft:location"
     },
+    "deep_dungeon": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:deep_dungeon"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
     "dwarf_hall": {
       "conditions": {
         "player": {
@@ -303,6 +317,9 @@
     ],
     [
       "labyrinth"
+    ],
+    [
+      "deep_dungeon"
     ]
   ],
   "sends_telemetry_event": true

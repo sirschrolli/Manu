@@ -915,7 +915,9 @@ final class ModAdvancements extends AdvancementSubProvider {
                         "Finde eine Kristallgrotte tief unter der Erde"},
                 {"forgotten_vault", vanilla(Items.IRON_BARS), "Forgotten, Not Lost", "Vergessen, nicht verloren",
                         "Find a forgotten vault deep underground", "Finde ein vergessenes Gewölbe tief unter der Erde"},
-                {"labyrinth", vanilla(Items.OAK_LEAVES), "Amazed", "Verirrt", "Find a labyrinth", "Finde ein Labyrinth"}};
+                {"labyrinth", vanilla(Items.OAK_LEAVES), "Amazed", "Verirrt", "Find a labyrinth", "Finde ein Labyrinth"},
+                {"deep_dungeon", vanilla(Items.IRON_CHAIN), "Into the Depths", "Hinab in die Tiefe", "Find a deep dungeon",
+                        "Finde einen Tiefen Kerker"}};
         B wanderer = node("adventure/wanderer", "adventure/root", vanilla(Items.COMPASS)).challenge();
         for (Object[] s : sites) {
             String structure = (String) s[0];
@@ -926,6 +928,10 @@ final class ModAdvancements extends AdvancementSubProvider {
             wanderer.when(structure, p -> p.visit(structure));
         }
         wanderer.text("Seen It All", "Alles gesehen", "Find all of these wonders", "Finde alle diese Wunder");
+        // der Tiefe Kerker (3.1.2): bis auf die tiefste Ebene (das meldet DeepDungeonWatch)
+        node("adventure/deep_dungeon_bottom", "adventure/deep_dungeon", vanilla(Items.SOUL_LANTERN)).goal().when("bottom", p -> granted())
+                .text("Rock Bottom", "Bis auf den Grund", "Reach the deepest level of a deep dungeon",
+                        "Erreiche die tiefste Ebene eines Tiefen Kerkers");
         // die Kreaturen der Nacht
         Object[][] creatures = {
                 {ModEntities.WEREWOLF, vanilla(Items.BONE), "Silver Bullet", "Silberkugel", "Defeat a werewolf", "Besiege einen Werwolf"},

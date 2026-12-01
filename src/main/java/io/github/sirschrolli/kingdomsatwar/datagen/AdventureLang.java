@@ -2,7 +2,8 @@ package io.github.sirschrolli.kingdomsatwar.datagen;
 
 /**
  * Texte zu den Abenteuern (3.1): die Questreihen (Geschichten in Kapiteln, das Fenster des Gildenherolds, Meldungen im Chat), die
- * Schatulle der Karawane und das Wagenrad; seit 3.1.1 das Labyrinth, der Minotaurus und seine Labrys.
+ * Schatulle der Karawane und das Wagenrad; seit 3.1.1 das Labyrinth, der Minotaurus und seine Labrys; seit 3.1.2 die Ebenen des
+ * Tiefen Kerkers.
  */
 final class AdventureLang {
     private AdventureLang() {}
@@ -21,6 +22,19 @@ final class AdventureLang {
         crypt(text);
         masters(text);
         labyrinth(text);
+        deepDungeon(text);
+    }
+
+    /** Die Ebenen des Tiefen Kerkers (3.1.2): ihr Name groß im Bild, darunter wie tief. */
+    private static void deepDungeon(HeroLang.Text text) {
+        String[][] levels = {{"The Guardroom", "Die Wachstube", "First level of the Deep Dungeon", "Erste Ebene des Tiefen Kerkers"},
+                {"The Oubliette", "Das Verlies", "Second level of the Deep Dungeon", "Zweite Ebene des Tiefen Kerkers"},
+                {"The Torture Chamber", "Die Folterkammer", "Third level of the Deep Dungeon", "Dritte Ebene des Tiefen Kerkers"},
+                {"The Deepest Dungeon", "Das tiefste Verlies", "The bottom of the Deep Dungeon", "Der Grund des Tiefen Kerkers"}};
+        for (int n = 0; n < levels.length; n++) {
+            text.add("dungeon.kingdomsatwar.deep_dungeon.level." + n, levels[n][0], levels[n][1]);
+            text.add("dungeon.kingdomsatwar.deep_dungeon.depth." + n, levels[n][2], levels[n][3]);
+        }
     }
 
     /** Labyrinth und Minotaurus (3.1.1). */
