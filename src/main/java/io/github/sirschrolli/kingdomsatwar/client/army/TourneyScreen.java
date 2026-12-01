@@ -23,7 +23,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
@@ -250,10 +252,10 @@ public class TourneyScreen extends Screen implements UiTheme.ParchmentStyle {
         Parchment.price(g, this.font, x + LEFT_W - Parchment.priceWidth(this.font, Tournament.PRIZE), y + 1, Tournament.PRIZE, ArmyWidgets.GOLD);
         y += 12;
         Parchment.fitted(g, this.font, Component.translatable("gui.kingdomsatwar.tourney.runner_up"), x, y + 2, LEFT_W, ArmyWidgets.MUTED);
-        // der eigene Rang (über dem Knopf) – oder warum man sich nicht melden kann
+        // der eigene Rang (über dem Knopf) – oder warum man sich nicht melden kann (bis zu zwei Zeilen)
         int ry = y0 + BUTTON_Y - 12;
         if (this.view.mode() == 1 && !this.view.note().getString().isEmpty()) {
-            Parchment.fitted(g, this.font, this.view.note(), x, ry, LEFT_W, ArmyWidgets.BAD);
+            this.note(g, this.view.note(), x, ry, ArmyWidgets.BAD);
         } else if (this.view.own() >= 0) {
             OpenTourneyPayload.Row row = this.view.rows().get(this.view.own());
             Parchment.fitted(g, this.font, Component.translatable("gui.kingdomsatwar.tourney.own_rank", this.view.own() + 1, this.view.rows().size(),
@@ -261,6 +263,45 @@ public class TourneyScreen extends Screen implements UiTheme.ParchmentStyle {
         } else {
             Parchment.fitted(g, this.font, Component.translatable("gui.kingdomsatwar.tourney.unranked"), x, ry, LEFT_W, ArmyWidgets.MUTED);
         }
+    }
+
+    /**
+     * Warum man sich nicht melden kann: eine Zeile bei {@code y} – oder zwei, die erste darüber (passt es auch so nicht, endet die
+     * zweite mit Auslassungspunkten; ganz steht es am Knopf).
+     */
+    private void note(GuiGraphicsExtractor g, Component note, int x, int y, int color) {
+        List<FormattedText> lines = this.font.getSplitter().splitLines(note, LEFT_W, Style.EMPTY);
+        if (lines.size() <= 1) {
+            Parchment.fitted(g, this.font, note, x, y, LEFT_W, color);
+            return;
+        }
+        StringBuilder rest = new StringBuilder();
+        for (int i = 1; i < lines.size(); i++) {
+            if (!rest.isEmpty()) {
+                rest.append(' ');
+            }
+            rest.append(lines.get(i).getString().strip());
+        }
+        g.text(this.font, lines.get(0).getString().strip(), x, y - 10, color, false);
+        g.text(this.font, Parchment.ellipsize(this.font, rest.toString(), LEFT_W), x, y, color, false);
+    }
+
+    /** Eine kleine goldene Krone (7 × 6 Punkte) für die Turniersiege. */
+    private static void crown(GuiGraphicsExtractor g, int x, int y) {
+        int gold = 0xFFE7B437;
+        int light = 0xFFFFE08A;
+        int band = 0xFF9A6614;
+        int jewel = 0xFFC0392B;
+        // drei Zacken
+        g.fill(x, y, x + 1, y + 2, gold);
+        g.fill(x + 3, y, x + 4, y + 2, light);
+        g.fill(x + 6, y, x + 7, y + 2, gold);
+        g.fill(x + 1, y + 1, x + 2, y + 2, gold);
+        g.fill(x + 5, y + 1, x + 6, y + 2, gold);
+        // der Leib mit einem roten Stein, darunter der Reif
+        g.fill(x, y + 2, x + 7, y + 4, gold);
+        g.fill(x + 3, y + 2, x + 4, y + 3, jewel);
+        g.fill(x, y + 4, x + 7, y + 6, band);
     }
 
     /** Rechts: die Rangliste. */
@@ -294,9 +335,15 @@ public class TourneyScreen extends Screen implements UiTheme.ParchmentStyle {
             g.text(this.font, rating, right - this.font.width(rating), ry + 3, own ? ArmyWidgets.LABEL : ArmyWidgets.MUTED, false);
             right -= this.font.width(rating) + 4;
             if (row.titles() > 0) {
-                String crowns = "♛" + (row.titles() > 1 ? row.titles() : "");
-                g.text(this.font, crowns, right - this.font.width(crowns), ry + 3, ArmyWidgets.GOLD, false);
-                right -= this.font.width(crowns) + 3;
+                // die Turniersiege: eine Krone, bei mehreren die Zahl davor
+                crown(g, right - 7, ry + 4);
+                right -= 7;
+                if (row.titles() > 1) {
+                    String count = String.valueOf(row.titles());
+                    g.text(this.font, count, right - 1 - this.font.width(count), ry + 3, ArmyWidgets.GOLD, false);
+                    right -= this.font.width(count) + 1;
+                }
+                right -= 3;
             }
             Parchment.fitted(g, this.font, this.name(row), x + 30, ry + 3, right - x - 31, own ? ArmyWidgets.LABEL : ArmyWidgets.LABEL);
         }
@@ -306,7 +353,9 @@ public class TourneyScreen extends Screen implements UiTheme.ParchmentStyle {
         }
         if (hovered != null) {
             g.setTooltipForNextFrame(this.font, List.of(this.name(hovered).getVisualOrderText(),
-                    Component.translatable("gui.kingdomsatwar.tourney.row", hovered.rating(), hovered.wins(), hovered.bouts(), hovered.titles())
+                    Component.translatable("gui.kingdomsatwar.tourney.row", hovered.rating(), hovered.titles())
+                            .withStyle(ChatFormatting.GRAY).getVisualOrderText(),
+                    Component.translatable("gui.kingdomsatwar.tourney.row.bouts", hovered.bouts(), hovered.wins())
                             .withStyle(ChatFormatting.GRAY).getVisualOrderText()), mouseX, mouseY);
         }
     }

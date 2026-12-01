@@ -245,7 +245,7 @@ public final class Joust {
                 return;
             }
             t.phase = Tourney.Phase.COUNTDOWN;
-            t.timer = 0;
+            t.timer = -1;   // nach diesem Tick 0: Das Herunterzählen beginnt mit der Drei
             if (knight != null) {
                 knight.salute();
             }
@@ -301,7 +301,7 @@ public final class Joust {
         }
         if (t.timer >= COUNTDOWN) {
             title(player, Component.translatable("tourney.kingdomsatwar.go").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD),
-                    Component.empty(), 0, 18, 8);
+                    Component.translatable("tourney.kingdomsatwar.go.sub").withStyle(ChatFormatting.YELLOW), 0, 18, 8);
             level.playSound(null, center.x, center.y + 1.0, center.z, ModSounds.ROBBER_KNIGHT_HORN.get(), SoundSource.NEUTRAL, 0.7f, 1.3f);
             t.phase = Tourney.Phase.CHARGE;
             t.trail.clear();

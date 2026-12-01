@@ -30,6 +30,7 @@ final class TourneyLang {
         text.add("tourney.kingdomsatwar.dir.east", "eastern", "östliche");
         text.add("tourney.kingdomsatwar.pass_title", "Pass %s", "Gang %s");
         text.add("tourney.kingdomsatwar.go", "Charge!", "Los!");
+        text.add("tourney.kingdomsatwar.go.sub", "Couch your lance!", "Lanze einlegen!");
 
         // Treffer
         text.add("tourney.kingdomsatwar.hit.on_foot", "Only a thrust from the saddle counts", "Nur ein Stoß aus dem Sattel zählt");
@@ -80,18 +81,18 @@ final class TourneyLang {
         text.add("tourney.kingdomsatwar.refused.riding", "You are already riding in this tournament.", "Du reitest schon in diesem Turnier.");
         text.add("tourney.kingdomsatwar.refused.running", "Someone is already riding in these lists.", "In diesen Schranken reitet schon jemand.");
         text.add("tourney.kingdomsatwar.refused.not_riding", "You are not riding in this tournament.", "Du reitest nicht in diesem Turnier.");
-        text.add("tourney.kingdomsatwar.refused.no_lists", "No barrier near the board – build a straight row of at least %s tilt barriers.",
-                "Keine Schranken bei der Tafel – setz eine gerade Reihe aus mindestens %s Turnierschranken.");
+        text.add("tourney.kingdomsatwar.refused.no_lists", "No lists – set %s tilts in a row by the board.",
+                "Keine Schranken – setz %s in eine Reihe bei der Tafel.");
         text.add("tourney.kingdomsatwar.refused.short", "The barrier is too short (%s of at least %s).",
                 "Die Schranke ist zu kurz (%s von mindestens %s).");
         text.add("tourney.kingdomsatwar.refused.long", "The barrier is too long (%s of at most %s).",
                 "Die Schranke ist zu lang (%s von höchstens %s).");
         text.add("tourney.kingdomsatwar.refused.blocked", "The lists are not clear (at %s %s %s).", "Die Bahn ist nicht frei (bei %s %s %s).");
-        text.add("tourney.kingdomsatwar.refused.today", "You have already ridden a tournament today – come back tomorrow.",
-                "Du bist heute schon ein Turnier geritten – komm morgen wieder.");
+        text.add("tourney.kingdomsatwar.refused.today", "Already ridden today – come back tomorrow.",
+                "Heute schon geritten – komm morgen wieder.");
         text.add("tourney.kingdomsatwar.refused.poor", "The entry fee is %s.", "Das Startgeld beträgt %s.");
-        text.add("tourney.kingdomsatwar.refused.feud", "Too few knights will come – too many realms are at war with you.",
-                "Zu wenige Ritter kommen – zu viele Reiche liegen mit dir im Krieg.");
+        text.add("tourney.kingdomsatwar.refused.feud", "Too many realms are at war with you.",
+                "Zu viele Reiche liegen mit dir im Krieg.");
 
         // das Fenster
         text.add("gui.kingdomsatwar.tourney.title", "Tournament", "Ritterturnier");
@@ -118,8 +119,8 @@ final class TourneyLang {
         text.add("gui.kingdomsatwar.tourney.leave", "Give up", "Aufgeben");
         text.add("gui.kingdomsatwar.tourney.ranking", "Ranking", "Rangliste");
         text.add("gui.kingdomsatwar.tourney.fame", "Fame", "Ruhm");
-        text.add("gui.kingdomsatwar.tourney.row", "Fame %s · %s wins in %s jousts · %s tournaments won",
-                "Ruhm %s · %s Siege in %s Tjosten · %s Turniersiege");
+        text.add("gui.kingdomsatwar.tourney.row", "Fame %s · tournaments won: %s", "Ruhm %s · Turniersiege: %s");
+        text.add("gui.kingdomsatwar.tourney.row.bouts", "Jousts: %s · won: %s", "Tjoste: %s · gewonnen: %s");
         text.add("gui.kingdomsatwar.tourney.daily", "One tournament a day", "Ein Turnier am Tag");
     }
 }

@@ -587,7 +587,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
-![Ritterturniere (3.0.5): der Turnierplatz mit Schranke, Tribüne, Bannern und dem Ritter, der an seinem Ende wartet; das Fenster der Turniertafel mit der Rangliste; im Sattel, der Herold zählt herunter; der Ansturm – von hinten und aus eigener Sicht; der Meisterstoß auf den Helm; der Ritter aus dem Sattel gehoben; Sieg; das Turnier gewonnen – Feuerwerk über den Schranken](docs/bilder/turniere_3_0_5.jpg)
+![Ritterturniere (3.0.5): der Turnierplatz mit Schranke, Tribüne, Bannern und dem Ritter, der an seinem Ende wartet; im Sattel, der Herold zählt herunter; der Ansturm – aus eigener Sicht und von der Seite; der Meisterstoß auf den Helm; der Ritter aus dem Sattel gehoben, auf einem Knie, sein Ross läuft weiter; Sieg; das Turnier gewonnen – Feuerwerk über den Schranken; die Turniertafel mit der Rangliste und der Krone für den Sieg](docs/bilder/turniere_3_0_5.jpg)
 
 ![Herrschen (3.0.4): der Reiter „Herrschaft“ im Stadtfenster mit Steuern, Stimmung, Stadtkasse, Lehen, Erlass und Spionen; der Tipp zu den erdrückenden Steuern; der Tipp zu den Festtagen; der Tipp zur Mission „Pläne“; der Heerbann aus den Lehensdörfern; der Herold verkündet die Festtage, ein Spion bringt die Kriegspläne; Aufstand – die Bürger rotten sich mit Werkzeug und Fackel vor dem Banner zusammen; zwei sind besiegt und bitten um Gnade; die Wachen des Herrn stellen sich den übrigen](docs/bilder/herrschen_3_0_4.jpg)
 
@@ -741,8 +741,8 @@ der Mitte, im **Finale** einer der besten. Reiche, die mit dir im Krieg liegen, 
 **Die Tjost.** Der Ritter reitet in die Schranken – im Wappenrock seines Reichs, sein Ross im Harnisch mit Schabracke in den Farben des
 Reichs, die Lanze mit dem Wimpel, der Schild mit dem Wappen – und wartet an seinem Ende. Reite ans andere Ende: zu Pferd, die Lanze in
 der Hand, neben die Schranke (was noch fehlt, sagt der Herold; stehst du auf seiner Seite, wendet er um das Ende der Schranke auf die
-andere). Drei, zwei, eins – **los!** Beide sprengen an, er legt die Lanze ein und zielt auf dich. Lege deine ein (Taste halten) und
-ziele auf ihn: Ein Treffer am Schild zählt **einen Punkt**, im Galopp (ab 8 Blöcken je Sekunde) **bricht die Lanze** – zwei Punkte –,
+andere). Drei, zwei, eins – **los!** Beide sprengen an, er legt die Lanze ein und zielt auf dich. Lege deine ein, sobald es losgeht
+(Taste halten), und ziele auf ihn: Ein Treffer am Schild zählt **einen Punkt**, im Galopp (ab 8 Blöcken je Sekunde) **bricht die Lanze** – zwei Punkte –,
 und wer den **Helm** trifft, bekommt einen mehr; zu langsam zählt nichts. Ein **Meisterstoß** (drei Punkte) kann ihn **aus dem Sattel
 heben** – dann ist die Tjost gewonnen. Wo ihr aneinander vorbei seid, stößt er: je berühmter, desto öfter und besser. Ein **Schild in
 der linken Hand** fängt einen Punkt ab und hält dich fast immer im Sattel; die Lanzen sind stumpf – es tut weh, tötet aber nicht. Nach

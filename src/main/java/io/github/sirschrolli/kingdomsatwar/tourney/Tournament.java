@@ -379,14 +379,16 @@ public final class Tournament {
     }
 
     /** Für den Turniersieger: Feuerwerk über den Schranken. */
+    /** Fünf Raketen längs der Schranken, abwechselnd zu beiden Seiten – die niedrigen zerplatzen zuerst, die hohen danach. */
     private static void fireworks(ServerLevel level, Lists lists) {
-        int[][] colors = {{0xF2C23A, 0xFFFFFF}, {0xC0392B, 0xF2C23A}, {0x2E5CB8, 0xFFFFFF}};
-        for (int i = 0; i < 3; i++) {
+        int[][] colors = {{0xF2C23A, 0xFFFFFF}, {0xC0392B, 0xF2C23A}, {0x2E5CB8, 0xFFFFFF}, {0xFFFFFF, 0xF2C23A}, {0x3A9D4F, 0xF2C23A}};
+        FireworkExplosion.Shape[] shapes = {FireworkExplosion.Shape.STAR, FireworkExplosion.Shape.LARGE_BALL, FireworkExplosion.Shape.BURST,
+                FireworkExplosion.Shape.LARGE_BALL, FireworkExplosion.Shape.STAR};
+        for (int i = 0; i < colors.length; i++) {
             ItemStack rocket = new ItemStack(Items.FIREWORK_ROCKET);
-            FireworkExplosion explosion = new FireworkExplosion(i == 1 ? FireworkExplosion.Shape.LARGE_BALL : FireworkExplosion.Shape.STAR,
-                    IntList.of(colors[i][0]), IntList.of(colors[i][1]), true, true);
+            FireworkExplosion explosion = new FireworkExplosion(shapes[i], IntList.of(colors[i][0]), IntList.of(colors[i][1]), true, true);
             rocket.set(DataComponents.FIREWORKS, new Fireworks(1 + i % 2, List.of(explosion)));
-            Vec3 at = lists.at(lists.from() + (lists.count() + 1.0) * (i + 1) / 4.0, i == 1 ? 3.5 : -3.5);
+            Vec3 at = lists.at(lists.from() + (lists.count() + 1.0) * (i + 1) / (colors.length + 1.0), i % 2 == 0 ? -3.5 : 3.5);
             level.addFreshEntity(new FireworkRocketEntity(level, at.x, at.y + 0.5, at.z, rocket));
         }
     }

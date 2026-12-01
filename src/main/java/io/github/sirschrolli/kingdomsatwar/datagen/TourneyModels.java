@@ -45,6 +45,10 @@ final class TourneyModels {
         // in der Hand aufrecht (ein Block wird sonst stark gekippt gehalten – das dünne Tuch zeigte dann nur seine Kante)
         b.transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, t -> t.rotation(10, 45, 0).translation(0, 2.5f, 0).scale(0.375f));
         b.transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, t -> t.rotation(10, 45, 0).translation(0, 2.5f, 0).scale(0.375f));
+        // aus eigener Sicht: das gestreifte Tuch fast von vorn, ganz im Bild (ein Block steckt sonst zur Hälfte unter dem Bildrand –
+        // von der Schranke bliebe nur der Holm); für die linke Hand spiegelt Minecraft die Drehung selbst
+        b.transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, t -> t.rotation(8, -12, 0).translation(0.5f, 3.5f, 0).scale(0.32f));
+        b.transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, t -> t.rotation(8, -12, 0).translation(0.5f, 3.5f, 0).scale(0.32f));
         return b.build();
     }
 
@@ -57,6 +61,9 @@ final class TourneyModels {
         b.element(e -> box(e, 0, 15, 5, 16, 16, 10, d -> WOOD));
         b.transform(ItemDisplayContext.GUI, t -> t.rotation(20, 160, 0).translation(0, 0, 0).scale(0.66f));
         b.transform(ItemDisplayContext.FIXED, t -> t.rotation(0, 180, 0).scale(0.6f));
+        // aus eigener Sicht: die bemalte Tafel zum Spieler gewandt, ganz im Bild
+        b.transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, t -> t.rotation(8, 168, 0).translation(0.5f, 3.5f, 0).scale(0.32f));
+        b.transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, t -> t.rotation(8, 168, 0).translation(0.5f, 3.5f, 0).scale(0.32f));
         return b.build();
     }
 

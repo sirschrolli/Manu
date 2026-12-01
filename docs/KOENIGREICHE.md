@@ -251,14 +251,16 @@ ist das Turnier ohne Wertung aus.
 **Die Tjost** (`tourney/Joust`, jeden Tick aus der Tafel): ENTER (der Ritter erscheint 12 Blöcke hinter dem Ende fern vom Spieler, auf
 der anderen Seite, und reitet im Trab ein), READY (bereit ist der Spieler am anderen Ende – 4 Blöcke davor bis 9 dahinter –, zu Pferd,
 eine Lanze oder einen Speer in der Hand, 0,6 bis 5 Blöcke neben der Schranke; steht er auf derselben Seite, wendet der Ritter: SWITCH),
-COUNTDOWN (60 Ticks), CHARGE (der Ritter beschleunigt um 0,06 bis 0,40 + 0,10 × Übung Blöcke je Tick, legt nach 4 Ticks die Lanze ein
+COUNTDOWN (60 Ticks: drei, zwei, eins mit der Glocke, dann „Los! – Lanze einlegen!“ und das Horn), CHARGE (der Ritter beschleunigt um 0,06 bis 0,40 + 0,10 × Übung Blöcke je Tick, legt nach 4 Ticks die Lanze ein
 und zielt mit dem Kopf auf den Spieler; hinter dem anderen Ende bremst er), TURN (Wende auf die andere Seite), RESULT (120 Ticks:
 Verkündung, Gruß oder Jubel, Abritt, dann der nächste Gegner). Ritter und Ross bewegt die Tafel (das Ross ist ohne eigenen Willen und
 unverwundbar, `kingdomsatwar.tourney_horse`: niemand steigt auf).
 
-**Wertung:** Der Lanzenstoß des Spielers (Schaden vom Typ Speer, eingelegte Lanze, im Sattel, einmal je Gang) zählt nach seiner
-eigenen Geschwindigkeit (`KineticWeapon.getMotion`): unter 4 Blöcken je Sekunde nichts, sonst 1, ab 8 einer mehr, und einer mehr, wenn
-die Blicklinie 0,42 Blöcke oder näher an der Mitte des Helms vorbeigeht; ein Meisterstoß (3) hebt den Ritter mit 0,5 − 0,3 × Übung
+**Wertung:** Der Stoß des Spielers zählt einmal je Gang – sobald seine eingelegte, bereite Lanze im Sattel in ihrer Reichweite auf den
+Ritter zeigt (vom Helm bis zum Sattel, bis 0,55 Blöcke daneben) oder die Lanze selbst trifft. Gezielt wird auf das Bild: Es zählt auch,
+wo der Ritter in den letzten fünf Ticks war (so weit hinkt sein Bild beim Spieler hinterher). Die Punkte nach der eigenen
+Geschwindigkeit (`KineticWeapon.getMotion`): unter 4 Blöcken je Sekunde nichts, sonst 1, ab 8 einer mehr, und einer mehr, wenn die
+Blicklinie 0,42 Blöcke oder näher an der Mitte des Helms vorbeigeht; ein Meisterstoß (3) hebt den Ritter mit 0,5 − 0,3 × Übung
 aus dem Sattel. Übung = (Ruhm − 800) / 800, zwischen 0 und 1. Der Stoß des Ritters fällt, wo sie aneinander vorbei sind (Spieler zu
 Pferd auf der anderen Seite, 1 bis 5,5 Blöcke quer): trifft mit 0,45 + 0,4 × Übung; 3 Punkte mit 0,08 + 0,17 × Übung, sonst 2 mit
 0,35 + 0,25 × Übung, sonst 1; ein Schild in der anderen Hand nimmt einen Punkt; ein Meisterstoß hebt mit (0,25 + 0,25 × Übung) aus dem
@@ -269,8 +271,8 @@ drei Gängen gewinnt, wer mehr Punkte hat; wer aus dem Sattel fliegt, verliert s
 **Rangliste und Ruhm** (`tourney/Ranking`, Anhang `tourney_ranking` an der Oberwelt): je zwei Ritter der großen Reiche und je einer aus
 bis zu acht kleineren Reichen, die ein Spieler kennt – Name und Ruhm aus der Kennung des Reichs (groß 1120, der erste +60, ±60,
 Reiterei +80, wehrhaft +30, schwach besetzt −30, zerstritten −20); Spieler fangen mit 1000 an. Ruhm wie beim Schach (K = 32, bei den
-täglichen zwei Tjosten der Ritter untereinander 20). Preisgeld: Finale erreicht 18 Bronze, Turniersieg 81 Bronze und ein Turniersieg
-in der Liste.
+täglichen zwei Tjosten der Ritter untereinander 20). Preisgeld: Finale erreicht 18 Bronze, Turniersieg 81 Bronze, ein Turniersieg
+in der Liste (die Krone neben dem Ruhm) und fünf Raketen längs der Schranken.
 
 **Das Fenster:** `OpenTourneyPayload` (Rangliste, eigene Zeile, Lage, ob man sich melden kann und warum nicht), `TourneyActionPayload`
 (`join`, `leave`; bis 8 Blöcke von der Tafel); `TourneyScreen` im Pergament des Heeres.

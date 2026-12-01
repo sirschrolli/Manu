@@ -1,11 +1,13 @@
 package io.github.sirschrolli.kingdomsatwar.client.dev;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.advancement.Achievements;
 import io.github.sirschrolli.kingdomsatwar.client.army.TourneyScreen;
 import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.farm.FarmHorse;
 import io.github.sirschrolli.kingdomsatwar.entity.villager.VillageProfession;
 import io.github.sirschrolli.kingdomsatwar.entity.villager.VillagerEntity;
+import io.github.sirschrolli.kingdomsatwar.hero.HeroLevel;
 import io.github.sirschrolli.kingdomsatwar.knight.Bardings;
 import io.github.sirschrolli.kingdomsatwar.knight.KnightLance;
 import io.github.sirschrolli.kingdomsatwar.registry.Knights;
@@ -41,7 +43,9 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.properties.RotationSegment;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Marker;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -81,8 +85,6 @@ final class TourneyShowcase {
     /** Der Spieler zielt auf den Helm des Turnierritters (gerechnet mit den Stellen auf dem Server). */
     private static volatile boolean aiming;
     private static boolean clientHooked;
-    /** Für Kamerafahrten: Auge (0..2), Ziel (3..5), fertig (6). */
-    private static final double[] C = new double[7];
 
     // Was der Server jeden Tick festhält (das Spiel darf Blockobjekte des Servers nicht selbst fragen)
     private static volatile @Nullable Tourney snapshot;
@@ -91,9 +93,25 @@ final class TourneyShowcase {
     private static volatile float aimYaw;
     private static volatile float aimPitch;
     private static volatile boolean aimReady;
-    /** Die Welt anhalten, sobald … 1: der Ritter keine {@value #GAP} Blöcke mehr entfernt ist, 2: der Stoß des Spielers gezählt ist. */
+    /**
+     * Die Welt anhalten, sobald … 1: der Ritter keine {@value #GAP} Blöcke mehr entfernt ist, 2: zwei Ticks nachdem der Stoß des
+     * Spielers gezählt ist (dann ist der Ritter schon aus dem Sattel, die Splitter fliegen).
+     */
     private static volatile int freezeWhen;
     private static final double GAP = 9.5;
+    /** Die Welt bei dieser Spielzeit anhalten (0: nicht). */
+    private static volatile long freezeTick;
+    /**
+     * Wie oft die Vorführung die Welt schon angehalten hat: Darauf wird gewartet – nicht darauf, dass der Zuschauer das Weiterlaufen
+     * dazwischen bemerkt (hält sie gleich wieder an, sieht er es bei langsamem Zeichnen nie).
+     */
+    private static volatile int freezes;
+    /** Wo der Turnierritter steht (auf dem Server, jeden Tick). */
+    private static volatile @Nullable Vec3 knightPos;
+    /** Wo sein Ross ist (auf dem Server, jeden Tick). */
+    private static volatile @Nullable Vec3 horsePos;
+    /** Die Kamera, wenn sie nicht beim Spieler ist. */
+    private static @Nullable Marker eye;
 
     private static ServerPlayer player(ServerLevel level) {
         return level.getServer().getPlayerList().getPlayers().getFirst();
@@ -134,6 +152,55 @@ final class TourneyShowcase {
         });
     }
 
+    /**
+     * Die Kamera an eigener Stelle – Auge (0..2), Ziel (3..5), erst beim Schritt ausgerechnet: Der Spieler bleibt, wo er ist (im
+     * Sattel, die Lanze eingelegt), und ist selbst im Bild.
+     */
+    private static Step camera(java.util.function.Supplier<double[]> where) {
+        return Step.once(minecraft -> {
+            double[] w = where.get();
+            if (eye == null || eye.level() != minecraft.level) {
+                eye = new Marker(EntityTypes.MARKER, minecraft.level);
+            }
+            double dx = w[3] - w[0];
+            double dy = w[4] - w[1];
+            double dz = w[5] - w[2];
+            float yaw = (float) (-Math.atan2(dx, dz) * 180.0 / Math.PI);
+            float pitch = (float) (-Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)) * 180.0 / Math.PI);
+            eye.snapTo(w[0], w[1], w[2], yaw, pitch);
+            eye.setOldPosAndRot();
+            minecraft.setCameraEntity(eye);
+        });
+    }
+
+    /** Die Kamera wieder beim Spieler. */
+    private static Step ownEyes() {
+        return Step.once(minecraft -> minecraft.setCameraEntity(minecraft.player));
+    }
+
+    /** Wartet, bis die Vorführung die Welt zum {@code n}-ten Mal angehalten hat und sie auch beim Zuschauer steht. */
+    private static Step frozen(int n) {
+        return Step.until(() -> freezes >= n && Minecraft.getInstance().level != null && Minecraft.getInstance().level.tickRateManager().isFrozen(), 600);
+    }
+
+    /** Die Welt läuft weiter – ohne zu warten, bis der Zuschauer es merkt (gleich danach hält sie wieder an, siehe {@link #frozen(int)}). */
+    private static Step resume() {
+        return Step.server(level -> level.getServer().tickRateManager().setFrozen(false));
+    }
+
+    /** Der Titel, der gerade zu sehen ist, bleibt stehen (das Spiel zählt ihn auch in der angehaltenen Welt herunter). */
+    private static Step holdTitle() {
+        return Step.once(minecraft -> minecraft.gui.hud.setTimes(0, 400, -1));
+    }
+
+    /** Die Maus oben links außerhalb des Fensters, {@code ticks} lang immer wieder gesetzt (beim Öffnen setzt das Spiel sie zur Mitte). */
+    private static Step park(int ticks) {
+        return (minecraft, t) -> {
+            CaravanShowcase.hover(minecraft, -minecraft.getWindow().getGuiScaledWidth() / 2.0 + 8, -minecraft.getWindow().getGuiScaledHeight() / 2.0 + 8);
+            return t >= ticks;
+        };
+    }
+
     /** Fliegen (für Blicke von oben) oder nicht. */
     private static Step fly(boolean flying) {
         return Step.server(level -> {
@@ -172,8 +239,8 @@ final class TourneyShowcase {
             }
         }));
         steps.add(Step.until(() -> Minecraft.getInstance().gui.screen() instanceof TourneyScreen, 200));
-        steps.add(Step.once(minecraft -> CaravanShowcase.hover(minecraft, -250, -140)));
-        steps.add(Step.waitTicks(25));
+        // die Maus beiseite (oben links, außerhalb des Fensters)
+        steps.add(park(30));
         steps.add(Step.screenshot("turnier_fenster"));
         steps.add(Step.once(minecraft -> {
             if (!(minecraft.gui.screen() instanceof TourneyScreen screen) || !screen.press("join")) {
@@ -187,110 +254,100 @@ final class TourneyShowcase {
         // 2. der Ritter reitet ein und wartet an seinem Ende: der Platz von Südwesten
         steps.add(Step.until(() -> tourney() != null && tourney().phase() == Tourney.Phase.READY, 600));
         steps.add(Step.waitTicks(20));
-        steps.add(hover(() -> new double[] {L[4] + 11.5, L[1] + 6.0, L[2] + 10.5, L[0] + 6.0, L[1] + 0.5, L[2] - 2.0}));
+        // vom Ostende die Schranken entlang: links die Zuschauer am Zaun, rechts die Tribüne, vorn der wartende Ritter
+        steps.add(hover(() -> new double[] {L[4] + 9.0, L[1] + 4.5, L[2] + 2.5, L[0] + 4.0, L[1] + 0.5, L[2] - 1.5}));
         steps.add(Step.waitTicks(40));
         steps.add(Step.waitForChunks(400));
         steps.add(Step.screenshot("turnier_schranken"));
 
-        // 3. im Sattel am westlichen Ende, Lanze und Schild – der Herold zählt herunter
+        // 3. im Sattel am westlichen Ende, Lanze und Schild – der Herold zählt herunter (vorher Ruhe: die Drei soll stehen bleiben;
+        // im Überlebensmodus, denn im Kreativmodus reicht die Lanze weiter als im Spiel)
+        steps.add(Step.hud(true));
+        steps.add(DiplomacyShowcase.quiet());
+        steps.add(Step.command("gamemode survival"));
         steps.add(Step.server(TourneyShowcase::mount));
-        steps.add(Step.waitTicks(5));
         steps.add(Step.once(minecraft -> {
             minecraft.options.setCameraType(CameraType.FIRST_PERSON);
             ShowcaseRunner.hideHand = false;
             aiming = true;
         }));
-        steps.add(Step.hud(true));
-        steps.add(DiplomacyShowcase.quiet());
         steps.add(Step.until(() -> tourney() != null && tourney().phase() == Tourney.Phase.COUNTDOWN, 400));
-        steps.add(Step.server(level -> ShowcaseRunner.freezeAt(level.getGameTime() + 22)));
+        steps.add(Step.server(level -> ShowcaseRunner.freezeAt(level.getGameTime() + 2)));
         steps.add(Step.frozen());
         steps.add(Step.once(minecraft -> minecraft.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.empty(), false)));
+        steps.add(holdTitle());
         steps.add(Step.waitTicks(4));
         steps.add(Step.screenshot("turnier_gang"));
-        steps.add(Step.once(minecraft -> minecraft.options.keyUse.setDown(true)));
         steps.add(Step.thaw());
 
-        // 4. der Ansturm: beide sprengen an, die Lanzen eingelegt
+        // 4. der Ansturm: beide sprengen an – die Lanze erst bei „Los!“ eingelegt (wer sie länger hält, dem sinkt sie wie jeder Speer)
         steps.add(Step.until(() -> tourney() != null && tourney().phase() == Tourney.Phase.CHARGE, 200));
+        steps.add(Step.once(minecraft -> minecraft.options.keyUse.setDown(true)));
         steps.add(Step.server(level -> {
             gallopUntil = L[4] + 6.0;
             gallop = 0.62;
             stabArmed = true;
         }));
         steps.add(Step.once(minecraft -> freezeWhen = 1));
-        steps.add(Step.frozen());
+        steps.add(frozen(1));
         steps.add(Step.waitTicks(4));
         steps.add(Step.screenshot("turnier_ansturm_ich"));
-        // von hinten: der eigene Ritter mit eingelegter Lanze, drüben (links der Schranke) der Gegner
-        steps.add(Step.once(minecraft -> {
-            aiming = false;
-            minecraft.player.setYRot(-96.0f);
-            minecraft.player.setXRot(24.0f);
-            minecraft.player.yRotO = -96.0f;
-            minecraft.player.xRotO = 24.0f;
-            minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        // von der Seite (über die Köpfe der Zuschauer am Südzaun): beide Ritter, die Lanzen eingelegt, dahinter die Tribüne
+        steps.add(Step.hud(false));
+        steps.add(camera(() -> {
+            double middle = Double.isNaN(knightX) || Double.isNaN(playerX) ? L[0] + 12.0 : (knightX + playerX) / 2.0;
+            return new double[] {middle - 0.5, L[1] + 5.2, L[2] + 10.5, middle, L[1] + 0.8, L[2]};
         }));
         steps.add(Step.waitTicks(4));
         steps.add(Step.screenshot("turnier_ansturm"));
-        steps.add(Step.once(minecraft -> {
-            minecraft.options.setCameraType(CameraType.FIRST_PERSON);
-            aiming = true;
-            freezeWhen = 2;
-        }));
-        steps.add(Step.waitTicks(2));
-        steps.add(Step.thaw());
+        steps.add(ownEyes());
+        steps.add(Step.hud(true));
+        // ab hier in Zeitlupe (vier Ticks je Sekunde): So zeichnet der Zuschauer jeden Tick, auch wenn sein Rechner langsam ist –
+        // sonst fände ihn das nächste Anhalten noch beim Stand vor dem Stoß
+        steps.add(Step.server(level -> level.getServer().tickRateManager().setTickRate(4.0f)));
+        steps.add(Step.once(minecraft -> freezeWhen = 2));
+        steps.add(resume());
 
-        // 5. der Meisterstoß auf den Helm: Splitter, die Wertung
-        steps.add(Step.frozen());
-        steps.add(Step.waitTicks(10));
+        // 5. der Meisterstoß auf den Helm: Splitter, der Ritter fliegt aus dem Sattel
+        steps.add(frozen(2));
+        steps.add(holdTitle());
+        steps.add(Step.waitTicks(3));
         steps.add(Step.screenshot("turnier_treffer"));
-        steps.add(Step.thaw());
 
-        // 6. aus dem Sattel: der Ritter auf einem Knie, sein Ross läuft weiter (von der Seite)
-        steps.add(Step.waitTicks(16));
-        steps.add(Step.server(level -> {
-            ShowcaseRunner.freezeAt(level.getGameTime());
-            TourneyBoardBlockEntity entity = boardEntity(level);
-            TourneyKnightEntity knight = entity != null && entity.tourney() != null && entity.tourney().knight() != null
-                    && level.getEntity(entity.tourney().knight()) instanceof TourneyKnightEntity k ? k : null;
-            Vec3 at = knight == null ? new Vec3(L[0] + 12.0, L[1], L[2] - 1.5) : knight.position();
-            KingdomsAtWar.LOGGER.info("[Showcase] Gestürzt bei {} (im Sattel: {})", at, knight != null && knight.isPassenger());
-            C[0] = at.x + 3.6;
-            C[1] = L[1] + 1.55;
-            C[2] = at.z + 0.9;
-            C[3] = at.x - 0.6;
-            C[4] = L[1] + 0.55;
-            C[5] = at.z - 0.1;
-            C[6] = 1;
-        }));
-        steps.add(Step.frozen());
-        steps.add(Step.until(() -> C[6] != 0, 100));
+        // 6. aus dem Sattel: der Ritter auf einem Knie, sein Ross läuft weiter (von der Seite, über die Schranke; dahinter die Tribüne)
         steps.add(Step.once(minecraft -> {
             aiming = false;
             minecraft.options.keyUse.setDown(false);
-            ShowcaseRunner.hideHand = true;
         }));
-        steps.add(Step.server(level -> gallop = 0.0));
+        steps.add(Step.server(level -> freezeTick = level.getGameTime() + 12));
+        steps.add(resume());
+        steps.add(frozen(3));
         steps.add(Step.hud(false));
-        steps.add(Step.server(level -> {
-            ServerPlayer player = player(level);
-            player.stopRiding();
-            player.getAbilities().flying = true;
-            player.onUpdateAbilities();
-            CaravanShowcase.look(player, C[0], C[1] - 1.62, C[2], C[3], C[4], C[5]);
+        steps.add(camera(() -> {
+            // quer zur Bahn von Süden: links das Ross, das weiterläuft, rechts der Ritter auf einem Knie, dahinter die Tribüne
+            Vec3 k = knightPos != null ? knightPos : new Vec3(L[0] + 12.0, L[1], L[2] - 1.5);
+            Vec3 h = horsePos != null ? horsePos : k.add(-5.0, 0.0, 1.5);
+            KingdomsAtWar.LOGGER.info("[Showcase] Gestürzt bei {}, das Ross bei {}", k, h);
+            double middle = (k.x + h.x) / 2.0;
+            return new double[] {middle, L[1] + 2.4, L[2] + 4.5, middle, L[1] + 0.6, k.z};
         }));
-        steps.add(Step.waitTicks(30));
+        steps.add(Step.waitTicks(10));
         steps.add(Step.screenshot("turnier_sturz"));
+        steps.add(ownEyes());
+        steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = true));
+        steps.add(Step.server(level -> level.getServer().tickRateManager().setTickRate(20.0f)));
+        steps.add(Step.command("gamemode creative"));
         steps.add(Step.thaw());
 
         // 7. gewonnen: der Herold, die Menge jubelt
         steps.add(Step.until(() -> tourney() != null && tourney().phase() == Tourney.Phase.RESULT, 200));
+        steps.add(Step.server(level -> gallop = 0.0));
         steps.add(Step.hud(true));
         steps.add(hover(() -> new double[] {L[0] + 8.5, L[1] + 2.2, L[2] + 3.6, L[0] + 13.0, L[1] + 2.2, L[2] - 8.0}));
         steps.add(Step.waitTicks(6));
         steps.add(Step.server(level -> ShowcaseRunner.freezeAt(level.getGameTime() + 2)));
         steps.add(Step.frozen());
+        steps.add(holdTitle());
         steps.add(Step.waitTicks(4));
         steps.add(Step.screenshot("turnier_sieg"));
         steps.add(Step.thaw());
@@ -310,10 +367,13 @@ final class TourneyShowcase {
             if (entity != null && entity.tourney() != null) {
                 Tournament.decideForTests(level, entity, true, 4, 2);   // das Finale
             }
-            ShowcaseRunner.freezeAt(level.getGameTime() + 26);
+            // die Raketen zerplatzen nach anderthalb bis zwei Sekunden (die höchste zuletzt)
+            ShowcaseRunner.freezeAt(level.getGameTime() + 44);
         }));
-        steps.add(hover(() -> new double[] {L[0] + 4.5, L[1] + 2.0, L[2] + 13.5, L[0] + 13.0, L[1] + 9.0, L[2] - 3.0}));
+        // steil nach oben, über die Tribüne hinweg: die Raketen, unten der Herold (der Titel „Sieg!“ ist schon im Bild davor)
+        steps.add(hover(() -> new double[] {L[0] + 4.5, L[1] + 2.5, L[2] + 14.0, L[0] + 12.5, L[1] + 16.0, L[2] - 1.0}));
         steps.add(Step.frozen());
+        steps.add(Step.once(minecraft -> minecraft.gui.hud.clearTitles()));
         steps.add(Step.once(minecraft -> minecraft.gui.openChatScreen(net.minecraft.client.gui.components.ChatComponent.ChatMethod.MESSAGE)));
         steps.add(Step.waitTicks(10));
         steps.add(Step.screenshot("turnier_feuerwerk"));
@@ -333,8 +393,8 @@ final class TourneyShowcase {
             }
         }));
         steps.add(Step.until(() -> Minecraft.getInstance().gui.screen() instanceof TourneyScreen, 200));
-        steps.add(Step.once(minecraft -> CaravanShowcase.hover(minecraft, -250, -140)));
-        steps.add(Step.waitTicks(25));
+        // die eigene Zeile mit der Krone (die Maus beiseite, sonst verdeckte der Hinweis sie)
+        steps.add(park(30));
         steps.add(Step.screenshot("turnier_rangliste"));
         steps.add(Step.screen(minecraft -> null));
         steps.add(Step.once(minecraft -> Joust.alwaysUnhorse = false));
@@ -401,6 +461,11 @@ final class TourneyShowcase {
                 if (event.getServer().getPlayerList().getPlayers().isEmpty()) {
                     return;
                 }
+                if (freezeTick > 0 && level.getGameTime() >= freezeTick && !level.tickRateManager().isFrozen()) {
+                    freezeTick = 0;
+                    event.getServer().tickRateManager().setFrozen(true);
+                    freezes++;
+                }
                 TourneyBoardBlockEntity entity = boardEntity(level);
                 Tourney t = entity == null ? null : entity.tourney();
                 snapshot = t;
@@ -413,6 +478,10 @@ final class TourneyShowcase {
                     return;
                 }
                 knightX = knight.getX();
+                knightPos = knight.position();
+                if (t.horse() != null && level.getEntity(t.horse()) != null) {
+                    horsePos = level.getEntity(t.horse()).position();
+                }
                 Vec3 to = knight.getEyePosition().add(0.0, 0.05, 0.0).subtract(player.getEyePosition());
                 aimYaw = (float) (-Math.atan2(to.x, to.z) * 180.0 / Math.PI);
                 aimPitch = (float) (-Math.atan2(to.y, Math.sqrt(to.x * to.x + to.z * to.z)) * 180.0 / Math.PI);
@@ -440,9 +509,13 @@ final class TourneyShowcase {
                             String.format(java.util.Locale.ROOT, "%.2f", Math.abs(knightX - playerX)), t.passPlayer(), knight.isUsingItem(),
                             knight.isPassenger());
                 }
-                if (freezeWhen == 1 && Math.abs(knightX - playerX) < GAP || freezeWhen == 2 && t.passPlayer() >= 0) {
+                if (freezeWhen == 1 && Math.abs(knightX - playerX) < GAP) {
                     freezeWhen = 0;
                     event.getServer().tickRateManager().setFrozen(true);
+                    freezes++;
+                } else if (freezeWhen == 2 && t.passPlayer() >= 0) {
+                    freezeWhen = 0;
+                    freezeTick = level.getGameTime() + 2;
                 }
             });
         }
@@ -717,6 +790,13 @@ final class TourneyShowcase {
         }
         ranking.forgetDay(player.getUUID());
         ranking.save(server);
+        // ein erfahrener Held, die Erfolge des Turniers schon errungen: sonst schöben sich ihre Meldungen und eine neue Heldenstufe
+        // mitten ins Turnier
+        // (Stufe 6: noch ohne Heldenkraft – deren Zeichen stünde sonst neben der Schnellleiste)
+        HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(6) + 200, player.getData(ModAttachments.HERO).talents(), 0));
+        for (String path : new String[] {"kingdoms/joust", "kingdoms/unhorse", "kingdoms/tourney", "kingdoms/first_knight", "kingdoms/gold"}) {
+            Achievements.grant(player, path);
+        }
         player.teleportTo(level, x0 - 4.5, y, cz + 1.5, java.util.Set.of(), 180.0f, 0.0f, true);
         L[0] = x0;
         L[1] = y;
