@@ -455,8 +455,15 @@ public class QuestScreen extends Screen implements UiTheme.ParchmentStyle {
             g.text(this.font, text, x, y, color, false);
             return;
         }
-        String plain = this.font.plainSubstrByWidth(text.getString(), width - this.font.width("…")) + "…";
-        g.text(this.font, Component.literal(plain).withStyle(text.getStyle()), x, y, color, false);
+        // gekürzt nach der Breite in der eigenen Schrift (fett ist breiter)
+        String plain = text.getString();
+        int end = plain.length();
+        Component cut;
+        do {
+            end--;
+            cut = Component.literal(plain.substring(0, Math.max(0, end)).stripTrailing() + "…").withStyle(text.getStyle());
+        } while (end > 0 && this.font.width(cut) > width);
+        g.text(this.font, cut, x, y, color, false);
     }
 
     private void wrapped(GuiGraphicsExtractor g, Component text, int x, int y, int width, int color) {

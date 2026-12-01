@@ -295,7 +295,7 @@ final class ChainGameTests {
     // =====================================================================================
 
     /**
-     * Die überfallene Karawane: der Wagen auf der Seite (Bretter), zwei Wagenräder, die aufgebrochene Kiste mit Brot. Und: eine
+     * Die überfallene Karawane: der Wagen auf der Seite (Bretter), drei Wagenräder, die aufgebrochene Kiste mit Brot. Und: eine
      * vorgemerkte Spur entsteht, sobald jemand in die Nähe kommt.
      */
     private static void site(GameTestHelper helper) {
@@ -310,7 +310,7 @@ final class ChainGameTests {
                 wheels++;
             }
         }
-        helper.assertValueEqual(wheels, 2, "Wagenräder");
+        helper.assertValueEqual(wheels, 3, "Wagenräder");
         helper.assertTrue(level.getBlockEntity(center.offset(3, 0, -1)) instanceof ChestBlockEntity chest && chest.getItem(3).is(Items.BREAD),
                 "Die Kiste ist nicht aufgebrochen");
         // eine vorgemerkte Spur entsteht, sobald jemand in der Nähe ist

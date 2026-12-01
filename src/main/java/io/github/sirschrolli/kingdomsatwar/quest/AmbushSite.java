@@ -60,14 +60,18 @@ public final class AmbushSite {
             set(level, center.offset(dx, 0, -1), board.setValue(TrapDoorBlock.HALF, Half.BOTTOM));
             set(level, center.offset(dx, 1, -1), board.setValue(TrapDoorBlock.HALF, Half.TOP));
         }
-        // die Stirnbretter
+        // die Stirnbretter, vorn die Deichsel (nach Westen, wohin der Wagen wollte)
         set(level, center.offset(-2, 0, -1), board.setValue(TrapDoorBlock.OPEN, true).setValue(TrapDoorBlock.FACING, Direction.WEST));
         set(level, center.offset(3, 1, -1), board.setValue(TrapDoorBlock.OPEN, true).setValue(TrapDoorBlock.FACING, Direction.EAST)
                 .setValue(TrapDoorBlock.HALF, Half.TOP));
-        // die Räder: eins noch am Wagen (lehnt am Boden der Ladefläche), eins abgebrochen im Gras
+        set(level, center.offset(-2, 0, 0), Blocks.SPRUCE_FENCE.defaultBlockState());
+        set(level, center.offset(-3, 0, 0), Blocks.SPRUCE_FENCE.defaultBlockState());
+        // die Räder: zwei noch am Wagen, eins abgebrochen im Gras
         BlockState wheel = Adventures.WAGON_WHEEL.get().defaultBlockState();
-        set(level, center.offset(-1, 1, 1), wheel.setValue(WagonWheelBlock.FACE, AttachFace.WALL).setValue(WagonWheelBlock.FACING, Direction.SOUTH));
-        set(level, center.offset(3, 0, 2), wheel.setValue(WagonWheelBlock.FACE, AttachFace.FLOOR).setValue(WagonWheelBlock.FACING, Direction.EAST));
+        BlockState mounted = wheel.setValue(WagonWheelBlock.FACE, AttachFace.WALL).setValue(WagonWheelBlock.FACING, Direction.SOUTH);
+        set(level, center.offset(-1, 0, 1), mounted);
+        set(level, center.offset(2, 0, 1), mounted);
+        set(level, center.offset(3, 0, 3), wheel.setValue(WagonWheelBlock.FACE, AttachFace.FLOOR).setValue(WagonWheelBlock.FACING, Direction.EAST));
         // die Plane: zerrissen am Boden, eine Falte
         BlockState canvas = Blocks.CARPET.pick(DyeColor.WHITE).defaultBlockState();
         for (int[] at : new int[][] {{-1, -2}, {0, -2}, {1, -3}, {2, -2}, {0, -3}}) {

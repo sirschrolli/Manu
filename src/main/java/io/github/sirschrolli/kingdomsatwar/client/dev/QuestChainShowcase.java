@@ -209,13 +209,12 @@ final class QuestChainShowcase {
             sites.save(level);
             player.setData(ModAttachments.QUEST_CHAINS, log.withTarget(BlockPos.containing(S[0], S[1], S[2]), 0));
         }));
-        steps.add(Step.once(minecraft -> DiplomacyShowcase.look(minecraft, S[0] + 4.5, S[1] + 1.62, S[2] - 4.5, S[0] + 0.5, S[1] + 0.5, S[2] - 0.5)));
+        // erst den Chat leeren, dann zur Spur: Dort erfüllt sich das Kapitel von selbst (jede Sekunde wird nachgesehen)
         steps.add(Step.hud(true));
-        steps.add(Step.waitTicks(20));
         steps.add(quiet());
         steps.add(Step.waitTicks(3));
-        steps.add(Step.server(any -> QuestChains.check(player(any))));
-        steps.add(Step.waitTicks(12));
+        steps.add(Step.once(minecraft -> DiplomacyShowcase.look(minecraft, S[0] + 6.0, S[1] + 1.62, S[2] - 6.0, S[0] + 0.5, S[1] + 0.4, S[2] - 0.5)));
+        steps.add(Step.waitTicks(45));
         steps.add(Step.screenshot("questreihen_4_kapitel"));
 
         // 5. das Lager der Bande: der Hauptmann mit Namen, seine Leute am Feuer
@@ -236,23 +235,43 @@ final class QuestChainShowcase {
             gangs.save(level.getServer());
             Bounties.materialize(level, near);
             Gang camped = gangs.get(gang.id());
+            BlockPos built = camp;
             if (camped != null) {
-                S[3] = camped.camp().getX() + 0.5;
-                S[4] = camped.camp().getY();
-                S[5] = camped.camp().getZ() + 0.5;
+                built = camped.camp();
+                S[3] = built.getX() + 0.5;
+                S[4] = built.getY();
+                S[5] = built.getZ() + 0.5;
                 // alle stehen still für das Bild
                 for (var bandit : level.getEntitiesOfClass(io.github.sirschrolli.kingdomsatwar.entity.soldier.BanditEntity.class,
-                        new AABB(camped.camp()).inflate(10))) {
+                        new AABB(built).inflate(10))) {
                     bandit.setNoAi(true);
                 }
+                // der Hauptmann vorn am Feuer, zum Betrachter gewandt (über ihm sein Name)
+                if (camped.captain().isPresent() && level.getEntity(camped.captain().get()) instanceof BanditCaptain captain) {
+                    double cx = S[3] + 2.0;
+                    double cz = S[5] + 1.6;
+                    BlockPos stand = BlockPos.containing(cx, S[4], cz);
+                    if (floor(level, cx, cz, S[4]) == built.getY() && !level.getBlockState(stand).isSolid()
+                            && !level.getBlockState(stand.above()).isSolid()) {
+                        float yaw = (float) Math.toDegrees(Math.atan2(-(6.5 - 2.0), 5.5 - 1.6));
+                        captain.snapTo(cx, S[4], cz, yaw, 0.0f);
+                        captain.setYHeadRot(yaw);
+                        captain.setYBodyRot(yaw);
+                    }
+                }
             }
-            player.setData(ModAttachments.QUEST_CHAINS, log.withTarget(camp, log.gang()));
+            player.setData(ModAttachments.QUEST_CHAINS, log.withTarget(built, log.gang()));
+            S[9] = 0;
+            afterLight(level, List.of(built), () -> S[9] = 1);
         }));
-        steps.add(Step.hud(false));
+        steps.add(Step.until(() -> S[9] != 0, 1200));
+        // (mit Anzeige, aber als Zuschauer ohne Leiste: über dem Hauptmann steht sein Name)
         steps.add(Step.command("gamemode spectator"));
-        steps.add(eye(3, 6.5, 2.8, 5.5, 0.0, 1.0, 0.0));
+        steps.add(eye(3, 6.5, 2.8, 5.5, 0.3, 1.6, -0.6));
         steps.add(Step.waitTicks(30));
+        steps.add(quiet());
         steps.add(Step.screenshot("questreihen_5_lager"));
+        steps.add(Step.hud(false));
 
         // 6. der Hauptmann fällt, die Schatulle zurück zum Herold
         steps.add(Step.command("gamemode creative"));
@@ -332,17 +351,21 @@ final class QuestChainShowcase {
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
             player.setData(ModAttachments.QUEST_CHAINS, new ChainLog(QuestChain.CRYPT.id(), 0, 6, Optional.empty(), 0,
                     List.of(QuestChain.CARAVAN.id())));
-            double x = V[0];
-            double z = V[1] + 7;
+            // auf dem Dorfplatz vor dem Brunnen (unter dem Marktdach): die Toten kommen über das Pflaster
+            double x = V[0] + 0.5;
+            double z = V[1] + 7.5;
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z));
-            player.teleportTo(level, x + 0.5, y, z + 0.5, Set.of(), 180.0f, 8.0f, true);
-            for (double[] at : new double[][] {{-2.2, -3.5}, {1.4, -5.0}, {3.6, -2.6}}) {
+            player.teleportTo(level, x, y, z, Set.of(), 180.0f, 8.0f, true);
+            for (double[] at : new double[][] {{-2.9, -3.3}, {0.7, -4.0}, {3.2, -2.6}}) {
                 var zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
                 if (zombie == null) {
                     continue;
                 }
-                int zy = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x + at[0]), (int) Math.floor(z + at[1]));
-                zombie.snapTo(x + 0.5 + at[0], zy, z + 0.5 + at[1], (float) (Math.toDegrees(Math.atan2(at[0], -at[1]))), 0.0f);
+                int zy = floor(level, x + at[0], z + at[1], y);
+                float yaw = (float) Math.toDegrees(Math.atan2(at[0], -at[1]));
+                zombie.snapTo(x + at[0], zy, z + at[1], yaw, 0.0f);
+                zombie.setYHeadRot(yaw);
+                zombie.setYBodyRot(yaw);
                 zombie.setNoAi(true);
                 zombie.setPersistenceRequired();
                 level.addFreshEntity(zombie);
@@ -419,22 +442,55 @@ final class QuestChainShowcase {
         S[6] = corner.getX() + 0.5;
         S[7] = corner.getY();
         S[8] = corner.getZ() + 0.5;
-        S[9] = 1;
         KingdomsAtWar.LOGGER.info("[Showcase] Questreihen: Spur {}, Lager {}, Stellmacher {}", site, spots.get(1), corner);
+        afterLight(level, List.of(site, corner), () -> S[9] = 1);
     }
 
-    /** Ein Stellmacherwinkel: eine Bretterwand mit zwei Rädern davor und einem darüber, ein liegendes Rad, ein Hackklotz, ein Fass. */
-    private static void wheelwright(ServerLevel level, BlockPos at) {
-        BlockState wall = Blocks.SPRUCE_PLANKS.defaultBlockState();
-        for (int dx = -2; dx <= 2; dx++) {
-            for (int dy = 0; dy <= 2; dy++) {
-                level.setBlock(at.offset(dx, dy, 0), dy == 2 ? Blocks.SPRUCE_SLAB.defaultBlockState() : wall, Block.UPDATE_ALL);
+    /** Ruft {@code done}, wenn das Licht um die Plätze nachgezogen ist (sonst blieben Trampelpfade und Rinnen schwarz). */
+    private static void afterLight(ServerLevel level, List<BlockPos> places, Runnable done) {
+        var light = level.getChunkSource().getLightEngine();
+        List<java.util.concurrent.CompletableFuture<?>> pending = new ArrayList<>();
+        for (BlockPos place : places) {
+            for (int x = (place.getX() - 16) >> 4; x <= (place.getX() + 16) >> 4; x++) {
+                for (int z = (place.getZ() - 16) >> 4; z <= (place.getZ() + 16) >> 4; z++) {
+                    pending.add(light.waitForPendingTasks(x, z));
+                }
             }
         }
-        level.setBlock(at.offset(-3, 0, 0), Blocks.SPRUCE_LOG.defaultBlockState(), Block.UPDATE_ALL);
-        level.setBlock(at.offset(-3, 1, 0), Blocks.SPRUCE_LOG.defaultBlockState(), Block.UPDATE_ALL);
-        level.setBlock(at.offset(3, 0, 0), Blocks.SPRUCE_LOG.defaultBlockState(), Block.UPDATE_ALL);
-        level.setBlock(at.offset(3, 1, 0), Blocks.SPRUCE_LOG.defaultBlockState(), Block.UPDATE_ALL);
+        java.util.concurrent.CompletableFuture.allOf(pending.toArray(java.util.concurrent.CompletableFuture[]::new)).thenRun(done);
+    }
+
+    /**
+     * Der Boden in der Spalte (x, z) nahe der Höhe {@code near}: über dem obersten festen Block höchstens eine Stufe darüber (Dächer
+     * und Vordächer zählen nicht, Gras und Blumen auch nicht).
+     */
+    private static int floor(ServerLevel level, double x, double z, double near) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos((int) Math.floor(x), (int) Math.floor(near) + 1, (int) Math.floor(z));
+        for (int i = 0; i < 12; i++) {
+            if (level.getBlockState(pos).isSolid()) {
+                return pos.getY() + 1;
+            }
+            pos.move(Direction.DOWN);
+        }
+        return (int) Math.floor(near);
+    }
+
+    /**
+     * Ein Stellmacherwinkel: eine helle Bretterwand zwischen dunklen Pfosten (davor heben sich die Räder ab) mit zwei Rädern davor
+     * und einem darüber, ein liegendes Rad, ein Hackklotz, ein Fass.
+     */
+    private static void wheelwright(ServerLevel level, BlockPos at) {
+        BlockState wall = Blocks.BIRCH_PLANKS.defaultBlockState();
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dy = 0; dy <= 2; dy++) {
+                level.setBlock(at.offset(dx, dy, 0), dy == 2 ? Blocks.DARK_OAK_SLAB.defaultBlockState() : wall, Block.UPDATE_ALL);
+            }
+        }
+        for (int dx : new int[] {-3, 3}) {
+            for (int dy = 0; dy <= 2; dy++) {
+                level.setBlock(at.offset(dx, dy, 0), Blocks.DARK_OAK_LOG.defaultBlockState(), Block.UPDATE_ALL);
+            }
+        }
         BlockState wheel = Adventures.WAGON_WHEEL.get().defaultBlockState();
         BlockState leaning = wheel.setValue(WagonWheelBlock.FACE, AttachFace.WALL).setValue(WagonWheelBlock.FACING, Direction.SOUTH);
         level.setBlock(at.offset(-1, 0, 1), leaning, Block.UPDATE_ALL);
