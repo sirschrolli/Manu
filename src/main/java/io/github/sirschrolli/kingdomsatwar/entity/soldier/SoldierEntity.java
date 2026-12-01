@@ -151,7 +151,7 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
     public static final float BANDAGE_HEAL = 6.0f;
     /** Seit 3.0.6: So viel heilt der Feldscher mit jedem Griff – und so oft (Ticks). */
     public static final float SURGEON_HEAL = 3.0f;
-    public static final int SURGEON_TICKS = 30;
+    public static final int SURGEON_TICKS = 60;
 
     private final SoldierType soldierType;
     private @Nullable BlockPos post;
@@ -501,12 +501,10 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
                 1.2f + this.random.nextFloat() * 0.2f);
     }
 
-    /** Wer im Zelt liegt, rührt sich nicht – und lässt sich nicht schieben. */
-    @Override
-    protected boolean isImmobile() {
-        return super.isImmobile() || this.isSleeping();
-    }
-
+    /**
+     * Wer im Zelt liegt, rührt sich nicht – und lässt sich nicht schieben. (Nicht über isImmobile(): Dann liefen die Ziele nicht
+     * mehr, und am Morgen stünde niemand auf.)
+     */
     @Override
     public void travel(Vec3 input) {
         if (this.isSleeping()) {
@@ -2079,7 +2077,7 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
 
     /**
      * Seit 3.0.6, nur der Feldscher: Er geht zum schwersten Verwundeten unter den Leuten seines Herrn (bis 16 Blöcke weit) und
-     * verbindet ihn – alle anderthalb Sekunden {@value #SURGEON_HEAL} Lebenspunkte, auch mitten im Kampf, bis er wieder heil ist.
+     * verbindet ihn – alle drei Sekunden {@value #SURGEON_HEAL} Lebenspunkte, auch mitten im Kampf, bis er wieder heil ist.
      * Ist sonst niemand verwundet, verbindet er sich selbst (halb so oft).
      */
     private final class BandageGoal extends Goal {

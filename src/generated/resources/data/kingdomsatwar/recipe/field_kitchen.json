@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "minecraft:cauldron",
+    "F": "minecraft:campfire",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "SSS",
+    " C ",
+    " F "
+  ],
+  "result": {
+    "id": "kingdomsatwar:field_kitchen"
+  }
+}

@@ -169,8 +169,21 @@ def render(model: dict, vanilla: Path | None, yaw: float, pitch: float, size: in
             arr[..., :3] *= shade
             img = Image.fromarray(arr.clip(0, 255).astype(np.uint8), "RGBA")
         warped = img.transform((bx1 - bx0, by1 - by0), Image.PERSPECTIVE, coeffs, Image.NEAREST, fillcolor=(0, 0, 0, 0))
-        canvas.alpha_composite(warped, (bx0, by0))
+        canvas.alpha_composite(clip(warped, local), (bx0, by0))
     return canvas
+
+
+def clip(warped: Image.Image, local: list[tuple[float, float]]) -> Image.Image:
+    """
+    Nur das Viereck selbst: Bei schrägen, schmalen Flächen ist das umgebende Rechteck viel größer, und die Abbildung
+    liefert dort ebenfalls Texturpunkte – ohne diese Maske malte eine dünne gedrehte Kante ein großes Dreieck.
+    """
+    from PIL import ImageChops, ImageDraw
+    mask = Image.new("L", warped.size, 0)
+    ImageDraw.Draw(mask).polygon([(x, y) for x, y in local], fill=255)
+    alpha = ImageChops.multiply(warped.getchannel("A"), mask)
+    warped.putalpha(alpha)
+    return warped
 
 
 def main() -> None:

@@ -10,7 +10,8 @@ Aufbau einer Textur (siehe client/model/SoldierModel.java):
 Soldatenarten: Schwertkämpfer, Bogenschütze, Ritter und Hauptmann, dazu Speerträger (Eisenhut, blauer Gambeson),
 Armbrustschütze (Schaller oder Polsterhaube, Brigantine, Bolzenköcher), Schildträger (Spangenhelm, Kettenhemd,
 Wappenrock), Waffenknecht (gebläuter Harnisch, Topfhelm bzw. Hundsgugel), Lanzenreiter (blanker Harnisch mit
-Goldborten, Visierhelm, Umhang und Helmfeder) und Pionier (Lederschürze, Werkzeuggürtel, Filzkappe oder Gugel).
+Goldborten, Visierhelm, Umhang und Helmfeder), Pionier (Lederschürze, Werkzeuggürtel, Filzkappe oder Gugel) und Feldscher
+(seit 3.0.6: weiße Leinenschürze mit rotem Kreuz über dem blauen Wams, Filzkappe oder Leinenhaube, Verband am Unterarm).
 
 Jede Soldatenart hat mehrere Gesichter (Hautton, Haare, Bart); die Namen der Soldaten passen dazu
 (die letzte Variante von Schwertkämpfer, Bogen- und Armbrustschütze, Speerträger und Pionier ist eine Frau;
@@ -19,6 +20,7 @@ Waffenknechte und Lanzenreiter tragen geschlossene Helme).
 Aufruf (aus dem Projektordner):
     python3 tools/generate_soldiers.py            # schreibt alle Texturen
     python3 tools/generate_soldiers.py --preview  # zusätzlich eine Vorschau (Vorder- und Rückansicht)
+    python3 tools/generate_soldiers.py --only=field_surgeon   # nur diese Texturen schreiben
 """
 from __future__ import annotations
 
@@ -1060,6 +1062,97 @@ def paint_engineer(skin_name: str, hair_name: str, iris: str, face: str, feminin
 
 
 # =============================================================================
+# Feldscher (3.0.6)
+# =============================================================================
+
+# fast weißes Leinen für Schürze, Haube und Verband
+APRON = pal("#7c786e", "#a29d90", "#c4bfb1", "#dedacd", "#f0ede3")
+FELT_RED = pal("#2e0c0a", "#4a1410", "#661e18", "#822a20", "#9c3a2c")
+
+
+def paint_field_surgeon(skin_name: str, hair_name: str, iris: str, face: str, feminine: bool, headgear: str) -> Skin:
+    """
+    Feldscher: rote Filzkappe ("cap") oder Leinenhaube ("coif"), blaues Wams, darüber die weiße Leinenschürze mit dem roten
+    Kreuz auf dem Latz, Ledergürtel mit Tasche, hochgekrempelte Ärmel – um den rechten Unterarm ein frischer Verband.
+    """
+    s = Skin()
+    skin, hair = SKINS[skin_name], HAIRS[hair_name]
+    paint_head(s, skin, hair, IRISES[iris], face, long_hair=feminine)
+
+    def apron(x, y, w, h):
+        """Leinenschürze: hell, ein paar weiche Falten, unten der Saum etwas dunkler."""
+        i = 3
+        if (x + y // 3) % 4 == 0 and h01("apron", x, y) < 0.5:
+            i -= 1
+        if y == h - 1:
+            i -= 1
+        return APRON[i]
+
+    t = tabard_codes({
+        "A": apron, "a": APRON[2], "Z": APRON[4],
+        "V": cloth(BLUE, 3, "doublet", folds=(0,)), "+": RED[3], "*": RED[2],
+        "B": DARK_LEATHER[2], "b": DARK_LEATHER[1], "P": LEATHER[3], "p": LEATHER[2], "Q": LEATHER[4],
+    })
+
+    if headgear == "cap":
+        # --- runde Filzkappe in Rot mit breitem, umgeschlagenem Rand ---
+        felt = {"F": cloth(FELT_RED, 3, "scap"), "f": FELT_RED[2], "h": FELT_RED[4], "u": FELT_RED[1]}
+        s.art("hat", "top", ["fFFFFFFf", "FFFhFFFF", "FFhhFFFF", "FFFFFFFF", "FFFFFFFF", "FFFFFFFF", "FFFFFFFF", "fFFFFFFf"], felt)
+        s.art("hat", "front", ["fFFFFFFf", "hhhhhhhh", "uuuuuuuu"], felt)
+        for f_ in ("right", "left", "back"):
+            s.art("hat", f_, ["fFFFFFFf", "hhhhhhhh", "uuuuuuuu"], felt)
+    else:
+        # --- Leinenhaube: über Scheitel und Ohren, unter dem Kinn gebunden ---
+        coif = {"C": apron, "c": APRON[2], "d": APRON[1], "Z": APRON[4]}
+        s.art("hat", "top", ["cCCCCCCc", "CCCZZCCC", "CCZZZZCC", "CCCZZCCC", "CCCCCCCC", "CCCCCCCC", "cCCCCCCc", "ccCCCCcc"], coif)
+        s.art("hat", "front", ["CZZZZZZC", "cddddddc", "C      C", "C      C", "C      C", "c      c", "c      c", "dc    cd"], coif)
+        side = ["CCCCCCCC", "CCCCCCCC", "CCCCCCCC", "CCCCCCcC", "CCCCCcCC", "cCCCCCCC", "ccCCCCCc", "dccccccd"]
+        s.art("hat", "right", side, coif)
+        s.art("hat", "left", [r[::-1] for r in side], coif)
+        s.art("hat", "back", ["CCCCCCCC", "CCCCCCCC", "CCCCCCCC", "CCCCCCCC", "CCCCCCCC", "cCCCCCCc", "ccCCCCcc", "        "], coif)
+    if feminine:  # Zopf über dem Rücken
+        braid = face_codes(skin, hair, IRISES[iris])
+        s.art("hat", "back", ["........", "........", "........", "........", "...cd...", "...bc...", "...cd...", "...bc..."], braid)
+    s.clear("hat", ("bottom",))
+
+    # --- Körper: blaues Wams, Schürze mit Latz und rotem Kreuz, Gürtel mit Messingschnalle, die Schürzenbänder hinten ---
+    front = ["VVxxxxVV", "VAAAAAAV", "VAA++AAV", "VA++++AV", "VA++++AV", "VAA++AAV", "VAAAAAAV", "bBBGBBBb",
+             "VAAAAAAV", "VAAAAAAV", "VAAAAAAV", "VAAAAAAV"]
+    back = ["VVAVVAVV", "VVAVVAVV", "VVVAAVVV", "VVVVVVVV", "VVVVVVVV", "VVVVVVVV", "VVVVVVVV", "bBBZZBBb",
+            "VVVaaVVV", "VVVVVVVV", "VVVVVVVV", "VVVVVVVV"]
+    for part in ("body", "jacket"):
+        s.art(part, "front", front, t)
+        s.art(part, "back", back, t)
+        s.fill(part, "right", cloth(BLUE, 3, part + "r"))
+        s.fill(part, "left", cloth(BLUE, 3, part + "l"))
+        s.band(part, 7, DARK_LEATHER[2], ("right", "left"))
+        s.art(part, "top", ["VVVVVVVV", "VVxxxxVV", "VVxxxxVV", "VVVVVVVV"], t)
+        s.fill(part, "bottom", BLUE[2])
+    # die Tasche des Feldschers an der linken Hüfte (Verbände, Messer, Salben)
+    s.art("jacket", "left", ["....", "....", "....", "....", "....", "....", "....", "....", "QPPp", "PPPp", "pPPp", "pppb"], t)
+
+    # --- Arme: blaue Ärmel bis zum Ellbogen hochgekrempelt, das Hemd als heller Wulst, bloße Unterarme ---
+    for arm, sleeve in (("rarm", "rsleeve"), ("larm", "lsleeve")):
+        s.fill_all(arm, cloth(BLUE, 3, arm), ("top", "right", "front", "left", "back"))
+        s.band(arm, 5, LINEN[4])
+        s.band(arm, 6, LINEN[3])
+        s.rows(arm, 7, 11, lambda x, y, w, h: skin[1] if y == 11 else skin[2])
+        s.fill(arm, "bottom", skin[1])
+        s.clear(sleeve)
+        if arm == "rarm":   # ein frischer Verband um den Unterarm
+            s.band(sleeve, 8, APRON[4])
+            s.band(sleeve, 9, APRON[3])
+
+    # --- Beine: dunkle Wollhose, die Schürze bis über die Knie, Stiefel ---
+    for leg, pants in (("rleg", "rpants"), ("lleg", "lpants")):
+        s.fill_all(leg, cloth(WOOL, 2, leg, folds=(1,), shade_bottom=False), ("top", "right", "front", "left", "back"))
+        boots(s, leg, 8, LEATHER)
+        s.clear(pants)
+        s.art(pants, "front", ["AAAA", "AAAA", "AAAA", "AAAA", "aaaa"], t)
+    return s
+
+
+# =============================================================================
 # Banditen
 # =============================================================================
 
@@ -1198,6 +1291,10 @@ def all_skins() -> dict[str, Image.Image]:
                  ("medium", "red", "green", "freckles", True, "cap")]
     for i, args in enumerate(engineers):
         out[f"soldier/engineer_{i + 1}"] = paint_engineer(*args).img
+    surgeons = [("light", "brown", "blue", "mustache", False, "cap"), ("medium", "gray", "gray", "fullbeard", False, "coif"),
+                ("tan", "chestnut", "hazel", "woman", True, "coif")]
+    for i, args in enumerate(surgeons):
+        out[f"soldier/field_surgeon_{i + 1}"] = paint_field_surgeon(*args).img
     for i in range(3):
         out[f"bandit/bandit_{i + 1}"] = paint_bandit(i, False).img
         out[f"bandit/bandit_archer_{i + 1}"] = paint_bandit(i, True).img
@@ -1231,11 +1328,17 @@ def front_view(img: Image.Image, back: bool = False) -> Image.Image:
 
 def main():
     skins = all_skins()
+    # --only=NAME: nur die Texturen schreiben, deren Name NAME enthält (die übrigen Dateien bleiben unberührt)
+    only = [arg.split("=", 1)[1] for arg in sys.argv[1:] if arg.startswith("--only=")]
+    written = 0
     for key, img in skins.items():
+        if only and not any(name in key for name in only):
+            continue
         path = TEX / f"{key}.png"
         path.parent.mkdir(parents=True, exist_ok=True)
         img.save(path)
-    print(f"{len(skins)} Texturen geschrieben")
+        written += 1
+    print(f"{written} Texturen geschrieben")
     if "--preview" in sys.argv:
         scale = 8
         keys = list(skins)

@@ -1793,6 +1793,29 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('S', Items.STICK)
                 .unlockedBy("has_banner", has(ItemTags.BANNERS))
                 .save(output, key("tourney_board"));
+        // Heerlager (3.0.6): das Zelt aus Wolle über einem Stock, die Feldküche – Kessel am Galgen über einem Lagerfeuer –, Verbände
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Camps.TENT.get())
+                .pattern(" S ")
+                .pattern("WWW")
+                .pattern("W W")
+                .define('S', Items.STICK)
+                .define('W', ItemTags.WOOL)
+                .unlockedBy("has_wool", has(ItemTags.WOOL))
+                .save(output, key("tent"));
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Camps.FIELD_KITCHEN.get())
+                .pattern("SSS")
+                .pattern(" C ")
+                .pattern(" F ")
+                .define('S', Items.STICK)
+                .define('C', Items.CAULDRON)
+                .define('F', Items.CAMPFIRE)
+                .unlockedBy("has_cauldron", has(Items.CAULDRON))
+                .save(output, key("field_kitchen"));
+        shapeless(RecipeCategory.MISC, io.github.sirschrolli.kingdomsatwar.registry.Camps.BANDAGE.get(), 3)
+                .requires(ItemTags.WOOL)
+                .requires(Items.STRING, 2)
+                .unlockedBy("has_string", has(Items.STRING))
+                .save(output, key("bandage"));
     }
 
     // =====================================================================================

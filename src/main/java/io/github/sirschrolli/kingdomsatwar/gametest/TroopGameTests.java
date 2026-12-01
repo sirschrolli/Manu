@@ -264,7 +264,8 @@ final class TroopGameTests {
                     SoldierType.SHIELDBEARER, SoldierType.ENGINEER), "Wege des Schwertkämpfers");
             helper.assertValueEqual(Training.promotions(SoldierType.KNIGHT), List.of(SoldierType.CAPTAIN, SoldierType.LANCER,
                     SoldierType.MAN_AT_ARMS), "Wege des Ritters");
-            helper.assertValueEqual(Training.promotions(SoldierType.ARCHER), List.of(SoldierType.CROSSBOWMAN), "Weg des Bogenschützen");
+            helper.assertValueEqual(Training.promotions(SoldierType.ARCHER), List.of(SoldierType.CROSSBOWMAN, SoldierType.FIELD_SURGEON),
+                    "Wege des Bogenschützen");
             for (SoldierType type : SoldierType.values()) {
                 for (SoldierType next : Training.promotions(type)) {
                     Training.Cost cost = Training.promoteCost(type, next);

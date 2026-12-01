@@ -120,6 +120,8 @@
     "kingdomsatwar:map_table",
     "kingdomsatwar:wanted_board",
     "kingdomsatwar:tilt",
-    "kingdomsatwar:tourney_board"
+    "kingdomsatwar:tourney_board",
+    "kingdomsatwar:tent",
+    "kingdomsatwar:field_kitchen"
   ]
 }

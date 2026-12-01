@@ -356,6 +356,10 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Borders.BORDER_STONE.get());
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Tourneys.TILT.get());
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Tourneys.TOURNEY_BOARD.get());
+        // das Heerlager (3.0.6): das Zelt wie ein Bett nur aus dem Kopfteil, die Feldküche ganz
+        add(io.github.sirschrolli.kingdomsatwar.registry.Camps.TENT.get(), block -> this.createSinglePropConditionTable(block,
+                net.minecraft.world.level.block.AbstractBedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD));
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Camps.FIELD_KITCHEN.get());
         // der Meteorit (2.4.2): ein Brocken Meteoreisen (mit Behutsamkeit der Block), das Glück hilft nicht
         add(io.github.sirschrolli.kingdomsatwar.registry.Sky.METEORITE.get(), block -> createSilkTouchDispatchTable(block,
                 (net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer.Builder<?>) applyExplosionDecay(block,

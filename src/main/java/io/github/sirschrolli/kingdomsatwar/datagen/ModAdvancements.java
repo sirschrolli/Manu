@@ -465,6 +465,17 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .text("Siegecraft", "Belagerungskunst", "Get the kit for a siege engine", "Besorge dir den Bausatz einer Belagerungsmaschine");
         node("kingdoms/command", "kingdoms/siege", ModItems.COMMAND_BATON).when("baton", p -> p.has(ModItems.COMMAND_BATON.get()))
                 .text("Commander", "Befehlshaber", "Get a command baton", "Besorge dir einen Befehlsstab");
+        // das Heerlager (3.0.6)
+        node("kingdoms/camp_rest", "kingdoms/command", io.github.sirschrolli.kingdomsatwar.registry.Camps.TENT).when("camp_rest", p -> granted())
+                .text("Night Camp", "Nachtlager", "Let one of your soldiers sleep through the night in a tent",
+                        "Lass einen deiner Soldaten die Nacht in einem Zelt durchschlafen");
+        node("kingdoms/hot_meal", "kingdoms/camp_rest", io.github.sirschrolli.kingdomsatwar.registry.Camps.FIELD_KITCHEN).when("hot_meal", p -> granted())
+                .text("Something Warm", "Was Warmes", "Have your soldiers eat stew from a field kitchen",
+                        "Lass deine Soldaten Eintopf aus einer Feldküche essen");
+        node("kingdoms/field_surgeon", "kingdoms/hot_meal", io.github.sirschrolli.kingdomsatwar.registry.Camps.BANDAGE).goal()
+                .when("field_surgeon", p -> granted())
+                .text("Patched Up", "Wieder zusammengeflickt", "Have a field surgeon bandage one of your wounded soldiers",
+                        "Lass einen Feldscher einen deiner Verwundeten verbinden");
         node("kingdoms/backpack", "kingdoms/root", Backpacks.BACKPACK).any()
                 .when("backpack", p -> p.has(Backpacks.BACKPACK.get())).when("large", p -> p.has(Backpacks.LARGE_BACKPACK.get()))
                 .text("Packed and Ready", "Gepackt und bereit", "Get a backpack", "Besorge dir einen Rucksack");

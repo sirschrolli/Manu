@@ -46,10 +46,10 @@ import org.jspecify.annotations.Nullable;
 public class FieldKitchenBlock extends HorizontalDirectionalBlock implements EntityBlock {
     /** Ist Eintopf im Kessel (mindestens eine Mahlzeit)? */
     public static final BooleanProperty STEW = BooleanProperty.create("stew");
-    /** Die Form mit dem Galgen quer (von West nach Ost): zwei Pfosten, der Querbalken, der Kessel über dem Feuer. */
+    /** Die Form mit dem Galgen quer (von West nach Ost): zwei Astgabeln, der Querbalken, der Kessel über dem Feuer im Steinkreis. */
     private static final Map<Direction, VoxelShape> SHAPES = Shapes.rotateHorizontal(Shapes.or(
-            Block.box(0.5, 0, 7, 2.5, 15.5, 9), Block.box(13.5, 0, 7, 15.5, 15.5, 9), Block.box(0.5, 14, 7.25, 15.5, 15.5, 8.75),
-            Block.box(2, 0, 2, 14, 3, 14), Block.box(3.5, 3, 3.5, 12.5, 11.5, 12.5)));
+            Block.box(0.5, 0, 6.25, 2.5, 16, 9.75), Block.box(13.5, 0, 6.25, 15.5, 16, 9.75), Block.box(0.5, 14, 7.25, 15.5, 15.5, 8.75),
+            Block.box(1.25, 0, 1.25, 14.75, 3.75, 14.75), Block.box(3, 3.75, 3, 13, 12.25, 13)));
 
     public FieldKitchenBlock(Properties properties) {
         super(properties);

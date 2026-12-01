@@ -58,6 +58,7 @@ public class ModLanguageProvider extends LanguageProvider {
         LordLang.register(this::text);
         ReignLang.register(this::text);
         TourneyLang.register(this::text);
+        CampLang.register(this::text);
         BloodMoonLang.register(this::text);
         SeasonLang.register(this::text);
         MeteorLang.register(this::text);
@@ -3042,6 +3043,10 @@ public class ModLanguageProvider extends LanguageProvider {
         soldier(SoldierType.ENGINEER, "Siege Engineer", "Belagerungsknecht", "Belagerungsknecht", "Siege expert", "Belagerung",
                 "Reloads siege weapons half again as fast and repairs them – but rather weak in melee.",
                 "Lädt Belagerungswaffen um die Hälfte schneller nach und bessert sie aus – im Nahkampf aber eher schwach.");
+        soldier(SoldierType.FIELD_SURGEON, "Field Surgeon", "Feldscher", "Feldscher", "Healer", "Heiler",
+                "Bandages wounded comrades in the field (and himself) – and with a field surgeon in the camp, care at the war table costs half.",
+                "Verbindet verwundete Kameraden im Feld (und sich selbst) – und ist ein Feldscher im Lager, kostet die Pflege am "
+                        + "Feldherrentisch die Hälfte.");
         add(ModEntities.WARHORSE.get(), pick("Warhorse", "Schlachtross"));
         text("soldier.kingdomsatwar.name", "%s %s", "%s %s");
         text("soldier.kingdomsatwar.name.ranked", "%s %s %s", "%s %s %s");
