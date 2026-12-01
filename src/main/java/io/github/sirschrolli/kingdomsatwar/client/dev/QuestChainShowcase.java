@@ -61,6 +61,8 @@ final class QuestChainShowcase {
     private static final double[] V = new double[4];
     /** 0..2 die Spur (Mitte auf dem Boden), 3..5 der Platz für das Lager, 6..8 der Stellmacherwinkel, 9 fertig. */
     private static final double[] S = new double[10];
+    /** Wo der Herold stand, ehe er für die Schatulle auf den Dorfplatz kam. */
+    private static final double[] H = new double[3];
 
     private static ServerPlayer player(ServerLevel any) {
         return any.getServer().getPlayerList().getPlayers().getFirst();
@@ -149,6 +151,8 @@ final class QuestChainShowcase {
         steps.add(Step.once(minecraft -> {
             minecraft.options.renderDistance().set(10);
             minecraft.options.fov().set(70);
+            // kein Weiten des Blicks beim Fliegen (sonst wäre jedes Bild ein wenig anders weit)
+            minecraft.options.fovEffectScale().set(0.0);
             ShowcaseRunner.hideHand = true;
         }));
         for (String command : new String[] {"time set 4000", "gamerule advance_time false", "gamerule advance_weather false", "weather clear",
@@ -223,6 +227,8 @@ final class QuestChainShowcase {
             ServerPlayer player = player(any);
             player.setData(ModAttachments.QUEST_CHAINS, ChainLog.EMPTY);
             player.getInventory().clearContent();
+            // erst weg von der Spur (sonst wäre das Kapitel schon erfüllt, bevor der Chat leer ist)
+            player.teleportTo(level, V[0] + 0.5, V[2] + 6.0, V[1] + 0.5, Set.of(), 0.0f, 10.0f, true);
             QuestChains.start(player, QuestChain.CARAVAN);
             // die Spur der Vorführung liegt beim Dorf (und steht schon)
             ChainLog log = QuestChains.of(player);
@@ -341,9 +347,20 @@ final class QuestChainShowcase {
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Adventures.CARAVAN_CASKET.get()));
             // der Lohn kommt zu den Münzen rechts in der Leiste (sonst rückte er in die Hand, und sein Name stünde über dem Chat)
             player.getInventory().setItem(8, new ItemStack(io.github.sirschrolli.kingdomsatwar.economy.Coin.SILVER.item(), 2));
+            // der Herold auf dem Dorfplatz vor dem Brunnen (wo er gerade stand, merken), der Spieler kommt von Süden
             GuildHerald herald = herald(level);
             if (herald != null) {
-                face(level, player, herald, 3.6, 2.0f);
+                H[0] = herald.getX();
+                H[1] = herald.getY();
+                H[2] = herald.getZ();
+                double hx = V[0] + 0.5;
+                double hz = V[1] + 4.5;
+                int hy = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(hx), (int) Math.floor(hz));
+                herald.snapTo(hx, hy, hz, 0.0f, 0.0f);
+                herald.setYHeadRot(0.0f);
+                herald.setYBodyRot(0.0f);
+                int py = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(hx), (int) Math.floor(hz + 3.6));
+                player.teleportTo(level, hx, py, hz + 3.6, Set.of(), 180.0f, 2.0f, true);
             }
         }));
         steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = false));
@@ -358,12 +375,19 @@ final class QuestChainShowcase {
         steps.add(Step.server(any -> QuestChains.turnIn(player(any))));
         steps.add(Step.waitTicks(25));
         steps.add(Step.screenshot("questreihen_7_geschafft"));
+        // der Herold zurück an seinen Platz (später, bei der Totenwache, stünde er sonst im Bild)
+        steps.add(Step.server(any -> {
+            GuildHerald herald = herald(any.getServer().overworld());
+            if (herald != null && H[1] != 0) {
+                herald.snapTo(H[0], H[1], H[2], 0.0f, 0.0f);
+            }
+        }));
 
         // 8. ein Stellmacherwinkel: Wagenräder an der Wand, eins liegt, eins hängt
         steps.add(Step.hud(false));
         steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = true));
         steps.add(Step.command("gamemode spectator"));
-        steps.add(eye(6, 2.5, 2.2, 4.8, 0.3, 0.8, 0.5));
+        steps.add(eye(6, 2.0, 2.6, 6.4, 0.2, 0.6, 0.8));
         steps.add(Step.waitTicks(30));
         steps.add(Step.screenshot("questreihen_8_rad"));
         // Prüfbilder: das Rad in der Hand (eigene Sicht, F5 von vorn)
