@@ -97,9 +97,9 @@ final class MirrorSite {
                 b.set(x, p[1], z, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, count).setValue(CandleBlock.LIT, true));
             }
         }
-        // ein Stück Gebälk liegt im Gras
-        b.set(3, 0, 2, VillageBuilder.stairs(Blocks.STONE_BRICK_STAIRS, Direction.WEST, Half.BOTTOM));
-        b.set(4, 0, 2, VillageBuilder.slab(Blocks.MOSSY_STONE_BRICK_SLAB, SlabType.BOTTOM));
+        // ein Stück Gebälk liegt im Gras (neben der Säule, von der es fiel)
+        b.set(5, 0, 2, VillageBuilder.stairs(Blocks.STONE_BRICK_STAIRS, Direction.WEST, Half.BOTTOM));
+        b.set(6, 0, 2, VillageBuilder.slab(Blocks.MOSSY_STONE_BRICK_SLAB, SlabType.BOTTOM));
     }
 
     /** Der Spiegel: mit dem Rücken zum Halbrund, der Blick nach Süden; zu seinen Füßen zwei Amethyste. */

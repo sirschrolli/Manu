@@ -358,10 +358,15 @@ public final class MirrorHall {
         }
     }
 
-    /** Rückspiegel, Truhen, das Podest. */
+    /** Rückspiegel, Truhen, das Podest, das gläserne Dach der Schatzkammer (über die Mauern kommt niemand hinein). */
     private static void details(VillageBuilder b, boolean[] octagon) {
         mirror(b, HALL_MIRROR, Direction.NORTH);
         mirror(b, TREASURE_MIRROR, Direction.EAST);
+        for (int x = -HALF; x <= HALF; x++) {
+            for (int z = -HALF; z <= HALF; z++) {
+                b.set(x, ROOM_WALL, z, Blocks.STAINED_GLASS.pick(net.minecraft.world.item.DyeColor.WHITE).defaultBlockState());
+            }
+        }
         b.set(TREASURE_CHEST.getX(), 0, TREASURE_CHEST.getZ(), Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState());
         chest(b, TREASURE_CHEST, Direction.EAST, ModLootTables.MIRROR_TREASURE);
         chest(b, NORTH_CHEST, Direction.SOUTH, ModLootTables.MIRROR_CACHE);

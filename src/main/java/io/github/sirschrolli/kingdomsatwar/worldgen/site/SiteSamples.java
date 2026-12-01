@@ -506,4 +506,14 @@ public final class SiteSamples {
         return new SitePiece(SiteKind.TIDE_SHRINE, 0, center, Rotation.NONE, 77L, new int[0],
                 new BoundingBox(center.getX() - 6, center.getY() - 5, center.getZ() - 6, center.getX() + 6, center.getY() + 10, center.getZ() + 6));
     }
+
+    /** Der alte Spiegel (seit 3.2.2) mit der Mitte des Pavillons bei {@code origin} (y = erster freier Block über dem Boden). */
+    public static SitePiece mirror(BlockPos origin) {
+        return MirrorSite.piece(origin, Rotation.NONE, 0x313L);
+    }
+
+    /** Wo in einem so gebauten Pavillon der Spiegel steht (untere Hälfte; er blickt nach Süden). */
+    public static BlockPos mirrorAt(BlockPos origin) {
+        return origin.offset(MirrorSite.MIRROR);
+    }
 }

@@ -1,0 +1,58 @@
+{
+  "ambient_light": 0.2,
+  "attributes": {
+    "minecraft:audio/background_music": {
+      "default": {
+        "max_delay": 24000,
+        "min_delay": 12000,
+        "sound": "minecraft:music.under_water"
+      }
+    },
+    "minecraft:gameplay/bed_rule": {
+      "can_set_spawn": "never",
+      "can_sleep": "never",
+      "error_message": {
+        "translate": "block.kingdomsatwar.bed.mirror_realm"
+      }
+    },
+    "minecraft:gameplay/can_start_raid": false,
+    "minecraft:gameplay/nether_portal_spawns_piglin": false,
+    "minecraft:gameplay/respawn_anchor_works": false,
+    "minecraft:gameplay/sky_light_level": 15.0,
+    "minecraft:visual/ambient_light_color": "#8e8ab4",
+    "minecraft:visual/ambient_particles": [
+      {
+        "particle": {
+          "type": "minecraft:end_rod"
+        },
+        "probability": 4.0E-4
+      }
+    ],
+    "minecraft:visual/cloud_color": "#e6ffffff",
+    "minecraft:visual/cloud_height": 74.0,
+    "minecraft:visual/fog_color": "#eceff6",
+    "minecraft:visual/fog_end_distance": 170.0,
+    "minecraft:visual/fog_start_distance": 30.0,
+    "minecraft:visual/moon_phase": "new_moon",
+    "minecraft:visual/sky_color": "#d8dde8",
+    "minecraft:visual/sky_light_color": "#f2f0ff",
+    "minecraft:visual/sky_light_factor": 1.0,
+    "minecraft:visual/star_brightness": 0.0,
+    "minecraft:visual/sun_angle": 180.0
+  },
+  "coordinate_scale": 1.0,
+  "has_ceiling": false,
+  "has_ender_dragon_fight": false,
+  "has_fixed_time": true,
+  "has_skylight": true,
+  "height": 256,
+  "infiniburn": "#minecraft:infiniburn_overworld",
+  "logical_height": 256,
+  "min_y": 0,
+  "monster_spawn_block_light_limit": 0,
+  "monster_spawn_light_level": {
+    "type": "minecraft:uniform",
+    "max_inclusive": 7,
+    "min_inclusive": 0
+  }
+}

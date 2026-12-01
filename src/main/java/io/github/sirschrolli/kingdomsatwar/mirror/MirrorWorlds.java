@@ -39,6 +39,7 @@ import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jspecify.annotations.Nullable;
@@ -183,6 +184,31 @@ public final class MirrorWorlds {
         return server.overworld().getData(ModAttachments.MIRROR_WORLDS);
     }
 
+    /**
+     * Nur für die Tests (der Testserver lädt allein die Grunddimensionen): eine Welt, die das Spiegelreich vertritt – die Säle stehen
+     * dann dort hoch oben, und es zählen nur Spieler, die durch einen Spiegel kamen.
+     */
+    private static @Nullable ResourceKey<Level> standIn;
+
+    public static void standIn(@Nullable ResourceKey<Level> level) {
+        standIn = level;
+    }
+
+    /** Das Spiegelreich (oder auf dem Testserver sein Vertreter). */
+    public static @Nullable ServerLevel realm(MinecraftServer server) {
+        ServerLevel realm = server.getLevel(MirrorRealm.LEVEL);
+        return realm != null || standIn == null ? realm : server.getLevel(standIn);
+    }
+
+    /** Ist diese Welt das Spiegelreich (oder auf dem Testserver sein Vertreter)? */
+    public static boolean isRealm(Level level) {
+        if (MirrorRealm.is(level)) {
+            return true;
+        }
+        MinecraftServer server = level.getServer();
+        return standIn != null && level.dimension() == standIn && server != null && server.getLevel(MirrorRealm.LEVEL) == null;
+    }
+
     public void save(MinecraftServer server) {
         server.overworld().setData(ModAttachments.MIRROR_WORLDS, this);
     }
@@ -224,7 +250,7 @@ public final class MirrorWorlds {
     /** Durch den alten Spiegel (untere Hälfte bei {@code mirror}) in sein Reich – beim ersten Mal wird der Saal gebaut. */
     public static void enter(ServerPlayer player, ServerLevel from, BlockPos mirror) {
         MinecraftServer server = from.getServer();
-        ServerLevel realm = server.getLevel(MirrorRealm.LEVEL);
+        ServerLevel realm = realm(server);
         if (realm == null) {
             return;
         }
@@ -259,16 +285,22 @@ public final class MirrorWorlds {
     public static void leave(ServerPlayer player) {
         MinecraftServer server = player.level().getServer();
         MirrorWorlds worlds = of(server);
-        Hall hall = MirrorRealm.is(player.level()) ? worlds.byIndex(MirrorRealm.index(player.getX())) : null;
+        boolean inRealm = isRealm(player.level());
+        Hall hall = inRealm ? worlds.byIndex(MirrorRealm.index(player.getX())) : null;
         Return back = hall != null ? hall.returnOf(player.getUUID()) : null;
         ServerLevel destination = back != null ? server.getLevel(back.level()) : null;
+        if (back == null && !MirrorRealm.is(player.level())) {
+            return;
+        }
         player.level().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.2f, 1.2f);
         if (back != null && destination != null) {
             player.teleport(new TeleportTransition(destination, back.pos(), Vec3.ZERO, back.yaw(), 0.0f, TeleportTransition.DO_NOTHING));
-        } else if (MirrorRealm.is(player.level())) {
-            player.teleport(player.findRespawnPositionAndUseSpawnBlock(false, TeleportTransition.DO_NOTHING));
         } else {
-            return;
+            player.teleport(player.findRespawnPositionAndUseSpawnBlock(false, TeleportTransition.DO_NOTHING));
+        }
+        if (hall != null) {
+            hall.returns.removeIf(r -> r.player().equals(player.getUUID()));
+            worlds.save(server);
         }
         if (hall != null && hall.looted) {
             ServerLevel mirrorLevel = server.getLevel(hall.mirrorLevel);
@@ -305,16 +337,17 @@ public final class MirrorWorlds {
         if (server.getTickCount() % 10 != 0) {
             return;
         }
-        ServerLevel realm = server.getLevel(MirrorRealm.LEVEL);
+        ServerLevel realm = realm(server);
         if (realm == null || realm.players().isEmpty()) {
             return;
         }
+        boolean standingIn = !MirrorRealm.is(realm);
         MirrorWorlds worlds = of(server);
         boolean dirty = false;
         Set<Hall> visited = new HashSet<>();
         for (ServerPlayer player : List.copyOf(realm.players())) {
             Hall hall = worlds.byIndex(MirrorRealm.index(player.getX()));
-            if (hall == null || player.isSpectator()) {
+            if (hall == null || player.isSpectator() || standingIn && hall.returnOf(player.getUUID()) == null) {
                 continue;
             }
             visited.add(hall);
@@ -334,7 +367,8 @@ public final class MirrorWorlds {
             }
         }
         for (Hall hall : visited) {
-            if (!hall.open && (hall.chambers & MirrorHall.ALL_CHAMBERS) == MirrorHall.ALL_CHAMBERS) {
+            // (erst wenn die Wesen im ganzen Saal geladen sind, heißt „nicht gefunden“ wirklich „nicht mehr da“)
+            if (!hall.open && (hall.chambers & MirrorHall.ALL_CHAMBERS) == MirrorHall.ALL_CHAMBERS && entitiesLoaded(realm, hall)) {
                 hall.images.removeIf(id -> {
                     Entity image = realm.getEntity(id);
                     return image == null || !image.isAlive();
@@ -347,6 +381,32 @@ public final class MirrorWorlds {
         }
         if (dirty) {
             worlds.save(server);
+        }
+    }
+
+    private static boolean entitiesLoaded(ServerLevel realm, Hall hall) {
+        for (ChunkPos chunk : chunks(hall)) {
+            if (!realm.areEntitiesLoaded(chunk.pack())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Im Spiegelreich trägt kein Sprung – sonst ginge es mit Enderperle oder Chorusfrucht an den Spiegelbildern vorbei. */
+    @SubscribeEvent
+    static void onPearl(EntityTeleportEvent.EnderPearl event) {
+        if (MirrorRealm.is(event.getPlayer().level()) && !event.getPlayer().isCreative()) {
+            event.setCanceled(true);
+            event.getPlayer().sendOverlayMessage(Component.translatable("message.kingdomsatwar.mirror.no_leap").withColor(0xD9D4FF));
+        }
+    }
+
+    @SubscribeEvent
+    static void onChorus(EntityTeleportEvent.ItemConsumption event) {
+        if (event.getEntity() instanceof ServerPlayer player && MirrorRealm.is(player.level()) && !player.isCreative()) {
+            event.setCanceled(true);
+            player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.mirror.no_leap").withColor(0xD9D4FF));
         }
     }
 
@@ -388,7 +448,7 @@ public final class MirrorWorlds {
 
     /** Ein Spiegelbild ist zersprungen: Steht keins mehr und sind alle Kammern erwacht, öffnet sich das Tor. */
     static void imageGone(ServerLevel level, MirrorImageEntity image) {
-        if (!MirrorRealm.is(level) || image.hall() < 0) {
+        if (!isRealm(level) || image.hall() < 0) {
             return;
         }
         MirrorWorlds worlds = of(level.getServer());
@@ -424,7 +484,7 @@ public final class MirrorWorlds {
     /** Wer die Schatztruhe öffnet, hat den Schatz gehoben (dann zerspringt der alte Spiegel beim Heimkehren). */
     @SubscribeEvent
     static void onOpenChest(PlayerInteractEvent.RightClickBlock event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || !(event.getLevel() instanceof ServerLevel level) || !MirrorRealm.is(level)) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !(event.getLevel() instanceof ServerLevel level) || !isRealm(level)) {
             return;
         }
         MirrorWorlds worlds = of(level.getServer());
@@ -447,7 +507,7 @@ public final class MirrorWorlds {
         if (hall == null) {
             hall = worlds.create(from.dimension(), mirror, from.getSeed() ^ mirror.asLong());
         }
-        ServerLevel realm = server.getLevel(MirrorRealm.LEVEL);
+        ServerLevel realm = realm(server);
         if (realm != null && !hall.built) {
             build(realm, hall);
             hall.built = true;
