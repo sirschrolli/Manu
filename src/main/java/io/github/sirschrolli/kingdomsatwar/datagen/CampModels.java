@@ -49,6 +49,7 @@ final class CampModels {
     static final TextureSlot DOOR = TextureSlot.create("door");
     static final TextureSlot DOOR_INNER = TextureSlot.create("door_inner");
     static final TextureSlot BEDROLL = TextureSlot.create("bedroll");
+    static final TextureSlot BLANKET = TextureSlot.create("blanket");
     static final TextureSlot POLE = TextureSlot.create("pole");
     static final TextureSlot PENNANT = TextureSlot.create("pennant");
     static final TextureSlot GOLD = TextureSlot.create("gold");
@@ -107,8 +108,9 @@ final class CampModels {
         b.element(e -> box(e, 4.5f, 1.5f, 2.75f, 11.5f, 3.25f, 5.25f, d -> d == Direction.UP || d == Direction.DOWN ? INNER : CANVAS));
         if (sleeper) {
             // unter der Decke: der Kopf auf dem Kissen, dann Schultern und Brust
-            b.element(e -> box(e, 5.5f, 3, 3, 10.5f, 6, 6.75f, all(BEDROLL)));
-            b.element(e -> box(e, 4.25f, 1.5f, 6.25f, 11.75f, 5.25f, 16, all(BEDROLL)));
+            b.requiredTextureSlot(BLANKET);
+            b.element(e -> box(e, 5.5f, 3, 3, 10.5f, 6, 6.75f, all(BLANKET)));
+            b.element(e -> box(e, 4.25f, 1.5f, 6.25f, 11.75f, 5.25f, 16, all(BLANKET)));
         }
         pegs(b);
         return b.build();
@@ -146,9 +148,10 @@ final class CampModels {
                 .face(Direction.SOUTH, f -> f.uvs(0, 0, 7, 4).texture(PENNANT))
                 .face(Direction.NORTH, f -> f.uvs(7, 0, 0, 4).texture(PENNANT)));
         if (sleeper) {
+            b.requiredTextureSlot(BLANKET);
             b.element(e -> box(e, 3.5f, 0, 0, 12.5f, 1.5f, 13, all(BEDROLL)));
-            b.element(e -> box(e, 4.5f, 1.5f, 0, 11.5f, 4.25f, 10.5f, all(BEDROLL)));
-            b.element(e -> box(e, 5, 1.5f, 10.5f, 11, 5, 12.5f, all(BEDROLL)));
+            b.element(e -> box(e, 4.5f, 1.5f, 0, 11.5f, 4.25f, 10.5f, all(BLANKET)));
+            b.element(e -> box(e, 5, 1.5f, 10.5f, 11, 5, 12.5f, all(BLANKET)));
         } else {
             // die Schlafrolle reicht herüber, am Ende umgeschlagen
             b.element(e -> box(e, 3.5f, 0, 0, 12.5f, 1.5f, 9, all(BEDROLL)));
@@ -309,10 +312,11 @@ final class CampModels {
         Block tent = Camps.TENT.get();
         Material canvas = tex("tent_canvas");
         TextureMapping head = new TextureMapping().put(CANVAS, canvas).put(INNER, tex("tent_canvas_inner")).put(TRIM, tex("tent_trim"))
-                .put(BEDROLL, tex("tent_bedroll")).put(POLE, vanilla("stripped_spruce_log")).put(END, tex("tent_end"))
-                .put(END_INNER, tex("tent_end_inner")).put(TextureSlot.PARTICLE, canvas);
+                .put(BEDROLL, tex("tent_bedroll")).put(BLANKET, tex("tent_blanket")).put(POLE, vanilla("stripped_spruce_log"))
+                .put(END, tex("tent_end")).put(END_INNER, tex("tent_end_inner")).put(TextureSlot.PARTICLE, canvas);
         TextureMapping foot = new TextureMapping().put(CANVAS, canvas).put(INNER, tex("tent_canvas_inner")).put(TRIM, tex("tent_trim"))
-                .put(BEDROLL, tex("tent_bedroll")).put(POLE, vanilla("stripped_spruce_log")).put(DOOR, tex("tent_door"))
+                .put(BEDROLL, tex("tent_bedroll")).put(BLANKET, tex("tent_blanket")).put(POLE, vanilla("stripped_spruce_log"))
+                .put(DOOR, tex("tent_door"))
                 .put(DOOR_INNER, tex("tent_door_inner")).put(PENNANT, tex("tent_pennant")).put(GOLD, vanilla("gold_block"))
                 .put(TextureSlot.PARTICLE, canvas);
         Identifier headModel = tentHead(false).createWithSuffix(tent, "_head", head, blocks.modelOutput);

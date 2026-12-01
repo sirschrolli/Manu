@@ -9,7 +9,8 @@ Texturen des Heerlagers (3.0.6), selbst gezeichnet:
 - tent_door / tent_door_inner: die Eingangswand, in der Mitte offen; die zurückgebundenen Bahnen liegen in Falten, die zur
   Bindestelle laufen, an der Öffnung zeigt sich das Futter;
 - tent_trim (roter Stoff für First, Kanten und Bänder), tent_bedroll (Wolldecke mit zwei roten Längsstreifen),
-  tent_pennant (der Wimpel, links am Pfosten, rechts ein Schwalbenschwanz);
+  tent_blanket (die blaue Decke über einem Schläfer, zwei helle Streifen), tent_pennant (der Wimpel, links am Pfosten, rechts
+  ein Schwalbenschwanz);
 - field_kitchen_pot / field_kitchen_pot_inner: der eiserne Kessel (Rand, genietetes Band, Ruß nach unten) und innen;
 - field_kitchen_stew: der Eintopf, belebt (vier Bilder: Blasen steigen auf und platzen);
 - item/bandage (eine Rolle Verband, das lose Ende hängt herab) und item/field_stew (Holzschüssel mit Eintopf).
@@ -131,9 +132,12 @@ def end_wall(inner: bool) -> Image.Image:
 
 
 def door_open(x: int, y: int) -> bool:
-    """Die Öffnung des Eingangs: unten sechs Pixel breit, nach oben spitz bis gut auf die halbe Höhe."""
+    """
+    Die Öffnung des Eingangs: unten gut sieben Pixel breit, nach oben spitz bis über die halbe Höhe – weit genug, dass man sieht,
+    ob drinnen jemand unter der Decke liegt. Die zurückgebundenen Bahnen (im Modell) sitzen an ihren Rändern.
+    """
     yc = 15.5 - y
-    half = 3.2 * (10.5 - yc) / 10.5
+    half = 3.8 * (11.5 - yc) / 11.5
     return abs(x + 0.5 - 8.0) < half
 
 
@@ -200,6 +204,28 @@ def bedroll() -> Image.Image:
             if y >= 13:
                 f *= 0.85   # die Seiten der Rolle
             img.putpixel((x, y), px(color, f, rnd.randint(-6, 6) + (2 if y % 3 == 0 else 0)))
+    return img
+
+
+def blanket() -> Image.Image:
+    """
+    Die Decke über einem Schläfer (das Zelt ist belegt): blaue Wolle wie die Wämser, zwei helle Streifen der Länge nach (Spalte 5
+    und 10 – über den Streifen der Bettrolle), unten an den Seiten dunkler. Hebt sich von Bettrolle und Leinwand ab, auch im
+    Laternenlicht durch den Eingang.
+    """
+    rnd = random.Random(3068)
+    wool = (0x52, 0x66, 0x8E)
+    stripe = (0xD8, 0xC9, 0xA0)
+    img = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            color = stripe if x in (5, 10) else wool
+            f = 1.0
+            if x in (4, 11):
+                f = 0.93
+            if y >= 12:
+                f *= 0.86   # die Seiten der Decke (das Modell nimmt dort die unteren Reihen)
+            img.putpixel((x, y), px(color, f, rnd.randint(-6, 6) + (3 if (x + y) % 4 == 0 else 0)))
     return img
 
 
@@ -396,6 +422,7 @@ def build(put: Callable[[str, Image.Image], None]) -> None:
     put("block/tent_door_inner", door_wall(True))
     put("block/tent_trim", trim())
     put("block/tent_bedroll", bedroll())
+    put("block/tent_blanket", blanket())
     put("block/tent_pennant", pennant())
     put("block/field_kitchen_pot", pot())
     put("block/field_kitchen_pot_inner", pot_inner())

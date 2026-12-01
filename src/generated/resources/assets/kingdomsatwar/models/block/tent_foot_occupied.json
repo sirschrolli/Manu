@@ -815,22 +815,22 @@
     {
       "faces": {
         "down": {
-          "texture": "#bedroll"
+          "texture": "#blanket"
         },
         "east": {
-          "texture": "#bedroll"
+          "texture": "#blanket"
         },
         "north": {
-          "texture": "#bedroll"
+          "texture": "#blanket"
         },
         "south": {
-          "texture": "#bedroll"
+          "texture": "#blanket"
         },
         "up": {
-          "texture": "#bedroll"
+          "texture": "#blanket"
         },
         "west": {
-          "texture": "#bedroll"
+          "texture": "#blanket"
         }
       },
       "from": [
@@ -847,22 +847,22 @@
     {
       "faces": {
         "down": {
-          "texture": "#bedroll"
+          "texture": "#blanket"
         },
         "east": {
-          "texture": "#bedroll"
+          "texture": "#blanket"
         },
         "north": {
-          "texture": "#bedroll"
+          "texture": "#blanket"
         },
         "south": {
-          "texture": "#bedroll"
+          "texture": "#blanket"
         },
         "up": {
-          "texture": "#bedroll"
+          "texture": "#blanket"
         },
         "west": {
-          "texture": "#bedroll"
+          "texture": "#blanket"
         }
       },
       "from": [
@@ -1103,6 +1103,7 @@
   ],
   "textures": {
     "bedroll": "kingdomsatwar:block/tent_bedroll",
+    "blanket": "kingdomsatwar:block/tent_blanket",
     "canvas": "kingdomsatwar:block/tent_canvas",
     "door": "kingdomsatwar:block/tent_door",
     "door_inner": "kingdomsatwar:block/tent_door_inner",
