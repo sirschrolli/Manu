@@ -60,7 +60,7 @@ In Schritten:
 
 | Schritt | Inhalt |
 |---|---|
-| 3.1.0 | **Questreihen:** beim Gildenherold neben den Tagesaufträgen Geschichten in Kapiteln – die verschwundene Karawane (Spurensuche, das Lager der Bande, das Diebesgut zurück), die Unruhe der Toten (Totenwache, der Gruftkönig) und der Ruf der Meister (Meisterstahl, Runenwächter, Brutmutter); jedes Kapitel baut auf dem vorigen auf, der Lohn bleibt karg. |
+| 3.1.0 ✅ | **Questreihen:** beim Gildenherold neben den Tagesaufträgen Geschichten in Kapiteln – die verschwundene Karawane (Spurensuche, das Lager der Bande, das Diebesgut zurück), die Unruhe der Toten (Totenwache, der Gruftkönig) und der Ruf der Meister (Meisterstahl, Runenwächter, Brutmutter); jedes Kapitel baut auf dem vorigen auf, der Lohn bleibt karg. |
 | 3.1.1 | **Labyrinth und Minotaurus:** ein Irrgarten aus Hecken und Stein, darin der Minotaurus als Mini-Boss. |
 | 3.1.2 | **Tiefe Kerker:** Kerker über viele Ebenen, jede tiefer und gefährlicher. |
 | 3.1.3 | **Piraten:** Piratenschiffe, Buchten und ihre Schätze. |

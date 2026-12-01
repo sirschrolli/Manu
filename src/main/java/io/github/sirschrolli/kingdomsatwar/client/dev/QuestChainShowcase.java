@@ -444,7 +444,7 @@ final class QuestChainShowcase {
             double z = V[1] + 7.5;
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z));
             player.teleportTo(level, x, y, z, Set.of(), 180.0f, 8.0f, true);
-            for (double[] at : new double[][] {{-2.9, -3.3}, {0.7, -4.0}, {3.0, -3.8}}) {
+            for (double[] at : new double[][] {{-2.9, -3.3}, {0.7, -4.0}, {3.4, -5.0}}) {
                 var zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
                 if (zombie == null) {
                     continue;

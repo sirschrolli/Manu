@@ -8,6 +8,8 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.1.0 – Questreihen.** Beim **Gildenherold** gibt es neben den Tagesaufträgen jetzt **Geschichten in Kapiteln** – im neuen Reiter **„Questreihen“** an seiner Tafel. Jedes Kapitel baut auf dem vorigen auf: In **„Die verschwundene Karawane“** folgst du der Spur eines Wagenzugs, findest den **umgestürzten Wagen** am Weg (die Kisten aufgebrochen, ein Rad abgebrochen im Gras), stellst den **Hauptmann der Bande** in ihrem Lager und bringst die **Schatulle der Karawane** zurück. In **„Die Unruhe der Toten“** (ab Heldenstufe 15) hältst du **Totenwache** und weckst den **Gruftkönig**, und **„Der Ruf der Meister“** (ab Heldenstufe 40) verlangt Mithril, den **Runenwächter** und die **Brutmutter**. Der Herold sagt dir, wohin – die Richtung und wie weit. Jede Reihe gibt es nur einmal, der Lohn kommt kapitelweise und bleibt karg; erst am Ende gibt es etwas mehr (bei den Meistern ein Schmuckstück der Gilde). Dazu das **Wagenrad** – es liegt am Boden, lehnt an der Wand oder hängt unter der Decke – und zwei Fortschritte.
+>
 > **3.0.6 – Heerlager.** Schlag ein **Zelt** auf – zwei Blöcke Leinwand mit Wimpel, drinnen eine Bettrolle: Du schläfst darin wie im Bett, und nachts legen sich deine **Soldaten** hinein (die Wachen auf Patrouille und alle, die dir folgen, sobald du schläfst) und stehen am Morgen **geheilt** auf. In der **Feldküche** – Kessel am Galgen über dem Feuer – kocht aus deinem Essen **Eintopf**: Mit der Schüssel schöpfst du dir einen, und deine Soldaten essen morgens warm und heilen den Tag über doppelt so schnell. Der **Feldscher** (aus dem Bogenschützen, mit acht **Verbänden**) verbindet deine Verwundeten, auch mitten im Kampf, und am Feldherrentisch kostet das Heilen mit ihm nur die Hälfte. Verbände legst du auch selbst an. Drei neue Fortschritte.
 >
 > **3.0.5 – Ritterturniere.** Baue **Schranken** – eine Reihe rot-weiß gestreifter **Turnierschranken** – und stelle die **Turniertafel** daneben: Dort meldest du dich (2 Silber Startgeld, ein Turnier am Tag) und siehst die **Rangliste** der Ritter. Drei **Ritter der Reiche** reiten nacheinander gegen dich, jeder stärker als der letzte – im Wappenrock ihres Reichs, das Ross mit Schabracke in seinen Farben. Der Herold zählt herunter, ihr sprengt an: Ein Treffer am Schild gibt **einen Punkt**, im Galopp **bricht die Lanze** (zwei), am **Helm** gibt es einen mehr – und ein **Meisterstoß** hebt den Gegner **aus dem Sattel**. Er stößt zurück (ein Schild in der Linken hilft), die Lanzen sind stumpf. Nach drei Gängen gewinnt, wer mehr Punkte hat. Wer das Turnier gewinnt, bekommt **ein Gold** und Feuerwerk, jede Tjost bringt oder kostet **Ruhm**. Drei neue Fortschritte.
@@ -542,9 +544,9 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
-| **Ritterturniere** (seit 3.0.5): Turnierschranke und Turniertafel (Rangliste, Melden, Aufgeben); Turnierritter der Reiche zu Ross (Wappenrock, Schabracke, Lanze mit Wimpel und Schild in den Farben des Reichs); Tjost mit Herold, Countdown und Leiste: drei Gänge, Punkte für Schild, Lanzenbruch und Helm, Meisterstoß hebt aus dem Sattel, der Ritter stößt zurück (Schild hilft, stumpfe Lanzen); Wende um das Ende der Schranke; drei Runden gegen immer stärkere Ritter (Reiche im Krieg schicken keine), Startgeld 2 Silber, Preisgeld 1 Gold, Feuerwerk; Rangliste mit Ruhm (die Ritter reiten auch untereinander); drei Fortschritte | ✅ fertig |
+| **Questreihen** (seit 3.1.0): Reiter „Questreihen“ an der Tafel des Gildenherolds (Karten mit Stand und Kapitelpunkten, Kapitelliste, Ziel mit Leiste oder mit Richtung und Entfernung, Lohn am Ende); drei Reihen in drei bis vier Kapiteln: die verschwundene Karawane (Spur mit umgestürztem Wagen, die erst entsteht, wenn jemand in die Nähe kommt; das Lager der Bande, deren Hauptmann die Schatulle trägt; Heimkehr), die Unruhe der Toten (ab Stufe 15: Totenwache mit Anzeige, der Gruftkönig in der nächsten Gruft, Totenruhe) und der Ruf der Meister (ab Stufe 40: sechs Mithril, Runenwächter, Brutmutter, Buch der Gilde); eine Reihe zur Zeit, jede nur einmal, Aufgeben mit zweitem Klick; karger Lohn je Kapitel und am Ende (Bronze, Heldenerfahrung, Ansehen, bei den Meistern ein Schmuckstück); Wagenrad (Boden, Wand, Decke); zwei Fortschritte | ✅ fertig |
 | **Heerlager** (seit 3.0.6): Zelt (zwei Blöcke wie ein Bett, Leinwand mit Firststreifen, Eingang mit Wimpel, Bettrolle; Schlafen und Wiedererwachen wie im Bett); Nachtruhe der Soldaten (Patrouille und Gefolge des schlafenden Herrn: freies Zelt suchen, hineinlegen, doppelt so schnell heilen, morgens ganz geheilt); Feldküche (Essen hinein, Eintopf heraus, Feldeintopf mit der Schüssel, warmes Frühstück für die Soldaten, die dann doppelt so schnell heilen; Dampf und Blasen); Feldscher (aus dem Bogenschützen mit acht Verbänden: verbindet Verwundete, auch im Kampf; halbiert die Pflege am Feldherrentisch); Verband zum Selbstanlegen; das Heerlager im Band des Feldherrentisches; drei Fortschritte | ✅ fertig |
-| **Herrschen** (seit 3.0.4): Reiter „Herrschaft“ im Stadtfenster (kompakte Reiterleiste bei vielen Reitern); Steuern in fünf Stufen, Stadtkasse (eine Woche), Stimmung der Bürger; Aufstand mit Werkzeug und Fackel (die Aufständischen rotten sich am Banner zusammen, gehen auf Herrn, Mitregenten und Soldaten los, geben besiegt auf und bitten um Gnade; niedergeschlagen oder durch erlassene Steuern beendet); Lehensdörfer zahlen Zins und stellen den Heerbann; fünf königliche Erlasse mit Vor- und Nachteil (nur gekrönt); Spione: Pläne, Sabotage, Gerüchte – oder gefasst und Krieg; fünf Fortschritte | ✅ fertig |
+| **Ritterturniere** (seit 3.0.5): Turnierschranke und Turniertafel (Rangliste, Melden, Aufgeben); Turnierritter der Reiche zu Ross (Wappenrock, Schabracke, Lanze mit Wimpel und Schild in den Farben des Reichs); Tjost mit Herold, Countdown und Leiste: drei Gänge, Punkte für Schild, Lanzenbruch und Helm, Meisterstoß hebt aus dem Sattel, der Ritter stößt zurück (Schild hilft, stumpfe Lanzen); Wende um das Ende der Schranke; drei Runden gegen immer stärkere Ritter (Reiche im Krieg schicken keine), Startgeld 2 Silber, Preisgeld 1 Gold, Feuerwerk; Rangliste mit Ruhm (die Ritter reiten auch untereinander); drei Fortschritte | ✅ fertig || **Herrschen** (seit 3.0.4): Reiter „Herrschaft“ im Stadtfenster (kompakte Reiterleiste bei vielen Reitern); Steuern in fünf Stufen, Stadtkasse (eine Woche), Stimmung der Bürger; Aufstand mit Werkzeug und Fackel (die Aufständischen rotten sich am Banner zusammen, gehen auf Herrn, Mitregenten und Soldaten los, geben besiegt auf und bitten um Gnade; niedergeschlagen oder durch erlassene Steuern beendet); Lehensdörfer zahlen Zins und stellen den Heerbann; fünf königliche Erlasse mit Vor- und Nachteil (nur gekrönt); Spione: Pläne, Sabotage, Gerüchte – oder gefasst und Krieg; fünf Fortschritte | ✅ fertig |
 | **Reiche der Spieler** (seit 3.0.3): jede Siedlung mit Banner ist ein Reich; Reiter „Reiche“ im Stadtfenster; Bündnis (anbieten, annehmen, auch im Chat), Fehde mit Herold (die Heere kämpfen, die Wachen melden den Feind, Grenztitel „Feindesland“), Frieden mit drei Tagen Waffenruhe, Lehnseid mit täglichem Tribut (der Vasall folgt seinem Herrn), Freilassen und Lehnsbruch; `/kaw reich`; drei Fortschritte | ✅ fertig |
 | **Verhandeln** (seit 3.0.2): ein Gesandter an jedem Hof (mit der Burg und in alten Welten; eigenes Fenster); weiße Fahne; Frieden gegen Sühnegeld, Unterwerfung mit Tribut, Handelsvertrag, Bündnis mit Waffenhilfe; Wortbruch und Verrat; Ritter ergeben sich und geben ihr Ehrenwort; eigene Soldaten in Gefangenschaft, Austausch, Lösegeld und Freikaufen; drei Fortschritte | ✅ fertig |
 | **Land und Grenzen** (seit 3.0.1): Grenzsteine an allen Grenzen der Reiche (zur Laufzeit gesetzt, auch in alten Welten; beide Wappen gemalt; Rechtsklick liest sie; Grenzfrevel heißt Krieg mit beiden Reichen); Wachtürme an den Grenzen (Bauwerk, zwei Entwürfe in der Bauweise des Reichs) mit Turmwache, Glocke und Streife; das eigene Land mit Grenzsteinen abstecken (Hülle, Reichweite nach der Stufe, Landnahme mit Warnung und Krieg, Grenzen sichtbar mit dem Stein in der Hand); Dörfer im eigenen Land; Wachen melden Eindringlinge; drei Fortschritte | ✅ fertig |
@@ -589,6 +591,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Questreihen (3.1.0): beim Gildenherold der Reiter „Questreihen“ mit drei Geschichten in Kapiteln; die Spur der Karawane – der umgestürzte Wagen am Weg, ein Rad liegt im Gras; das nächste Kapitel im Chat, mit dem Hauptmann der Bande und wohin; das Lager der Bande mit ihrem Hauptmann; die Schatulle zurück zum Herold; die Reihe geschafft mit kargem Lohn; Totenwache nachts im Dorf; der Ruf der Meister mit dem Lohn am Ende; das Wagenrad beim Stellmacher](docs/bilder/questreihen_3_1_0.jpg)
 
 ![Heerlager (3.0.6): das Lager in der Abenddämmerung – Zelte zu beiden Seiten der Gasse, in der Mitte die Feldküche; die Feldküche mit Eintopf im Kessel, einer löffelt schon; der Feldscher verbindet einen Verwundeten; Feldeintopf aus eigener Sicht vor dem Kessel; ein Zelt in der Hand; das Heerlager im Band des Feldherrentisches; Nachtruhe – durch den Eingang die Decke über dem Schläfer; die Nacht im Lager im Laternenlicht; im Zelt unter der Decke](docs/bilder/heerlager_3_0_6.jpg)
 
@@ -660,7 +664,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 1. Auf GitHub oben auf **Actions** klicken.
 2. Den neuesten erfolgreichen Lauf von **Build** öffnen (grüner Haken).
-3. Unten bei **Artifacts** die Datei **kingdomsatwar-3.0.6.jar** herunterladen
+3. Unten bei **Artifacts** die Datei **kingdomsatwar-3.1.0.jar** herunterladen
    (dafür musst du bei GitHub angemeldet sein).
 
 Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
@@ -668,7 +672,7 @@ Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
 **Installieren**
 
 1. NeoForge für 26.3 installieren und das NeoForge-Profil einmal im Launcher starten.
-2. Die Datei `kingdomsatwar-3.0.6.jar` in den Ordner `mods` kopieren
+2. Die Datei `kingdomsatwar-3.1.0.jar` in den Ordner `mods` kopieren
    (Windows: `%appdata%\.minecraft\mods`).
 3. Minecraft mit dem NeoForge-Profil starten und eine **neue** Welt anlegen: Die neuen Biome gibt es nur in neu
    angelegten Welten; Dörfer, die neuen Bauwerke, Erze, Kreaturen, Blumen, der Siegelkreis, die Drachennester und
@@ -689,13 +693,13 @@ Im Kreativmodus gibt es sechzehn eigene Tabs.
 Kingdoms at War läuft nur mit freigegebenen Mods (siehe „Regeln“) – dazu gehört **Essential**
 ([essential.gg](https://essential.gg/)). Damit öffnest du deine Welt für Freunde, ohne selbst einen Server aufzusetzen:
 
-1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-3.0.6.jar` in den Ordner `mods` legen.
+1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-3.1.0.jar` in den Ordner `mods` legen.
 2. Deine Welt starten, mit **Esc** das Pausenmenü öffnen, im Menü von Essential auf **Host** und dann **Start Hosting**
    klicken und Freunde einladen (bis zu acht spielen gleichzeitig).
 3. Jeder Mitspieler braucht genau dasselbe: NeoForge 26.3, **dieselbe Version** von Kingdoms at War und Essential.
 
 Dein Spiel ist dabei der Server – solange du spielst, können die anderen in deine Welt. Statt Essential geht auch
-**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-3.0.6.jar` im Ordner `mods`. Jeder hat seinen
+**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-3.1.0.jar` im Ordner `mods`. Jeder hat seinen
 eigenen Helden, sein eigenes Heer, seine eigenen Siedlungen, sein Fangbuch und sein Intro; die Geschichte der Welt (die
 Chronik), die Bosse und die fremden Reiche erlebt ihr gemeinsam. Tipp: Mit `/gamerule pvp false` können Spieler einander
 nicht verletzen – und ihre Heere verschonen einander dann auch.
@@ -730,9 +734,45 @@ Rangliste teilen sich alle Spieler einer Welt.
 **Heerlager (seit 3.0.6):** Zelte und Feldküchen teilen sich alle: Ein Soldat legt sich in jedes freie Zelt in der Nähe (auch in das
 eines Mitspielers), und aus jeder Feldküche essen alle Heere. Nur deine eigenen Soldaten machen dir im Zelt Platz.
 
+**Questreihen (seit 3.1.0):** Jeder verfolgt seine eigenen Reihen, aber Mithelfen lohnt sich: Fällt der Hauptmann der Bande, ist das
+Kapitel erfüllt, gleich wer ihn besiegt hat, und fällt ein Gegner einer Reihe (Gruftkönig, Runenwächter, Brutmutter), zählt das für
+alle in der Nähe, die gerade bei diesem Kapitel sind. Die Schatulle der Karawane kann man sich weiterreichen.
+
 ---
 
 ## Inhalte
+
+### Neu in 3.1.0: Questreihen
+
+**Am Gildenherold.** Seine Tafel hat jetzt zwei Reiter: **„Aufträge“** (die Tagesaufträge wie bisher) und **„Questreihen“** –
+Geschichten in Kapiteln. Links stehen die Reihen als Karten (was gerade läuft, was offen ist, was geschafft ist und was erst ab einer
+Heldenstufe kommt), rechts die gewählte Reihe: ihre Vorgeschichte, die Kapitel (✔ geschafft, ▶ das aktuelle), das Ziel mit einer
+Leiste oder mit **Richtung und Entfernung** („etwa 420 Blöcke Südosten“) und der Lohn am Ende. Du verfolgst **eine Reihe zur Zeit**,
+und jede gibt es nur **einmal**; wer aufgibt (✘, zum Bestätigen noch einmal klicken), kann sie später von vorn beginnen. Ist ein
+Kapitel geschafft, meldet der Chat es – und gleich das nächste mit seinem Ziel.
+
+**Die verschwundene Karawane** (von Anfang an). *Spurensuche:* 300 bis 500 Blöcke weit liegt der **umgestürzte Wagen** am Weg – auf
+die Seite gekippt, Deichsel und zwei Räder noch dran, ein drittes abgebrochen im Gras, die Plane zerrissen, ringsum Fässer,
+Stoffballen, Heu und eine aufgebrochene Kiste; von Westen kommen die Wagenspuren. *Das Lager der Bande:* Ein Stück weiter lagert die
+Bande, die den Wagen überfallen hat – ihr **Hauptmann** trägt das Diebesgut. *Heimkehr:* Die **Schatulle der Karawane** gehört zurück
+zu einem Gildenherold.
+
+**Die Unruhe der Toten** (ab Heldenstufe 15). *Totenwache:* 15 Untote erlegen – die Anzeige über der Leiste zählt mit. *Der
+Gruftkönig:* Der Herold nennt die nächste Gruft; dort schläft Morvan – wecke ihn und gib ihm Frieden. *Totenruhe:* beim Herold
+berichten.
+
+**Der Ruf der Meister** (ab Heldenstufe 40). *Meisterstahl:* sechs Mithrilbarren für die Meister. *Der Runenwächter* in einer Halle
+der Zwerge, *die Brutmutter* in ihrer Grotte – und dann steht dein Name *im Buch der Gilde*.
+
+**Karger Lohn.** Jedes Kapitel bringt für sich ein wenig (ein bis sechs Silber und etwas Heldenerfahrung), das Ende der Reihe etwas
+mehr: sechs Silber, ein Gold oder ein Gold und sechs Silber, 250 bis 1000 Heldenerfahrung und Ansehen – bei den Meistern dazu ein
+**Schmuckstück** als Geschenk der Gilde.
+
+**Das Wagenrad** (vier Bretter, vier Stöcke und ein Eisennugget): ein Kranz aus acht Felgen mit eisernem Reif, acht Speichen
+und eine beschlagene Nabe. Es liegt flach am Boden, lehnt an der Wand oder hängt unter der Decke – ein Stück für Stellmacher, Scheunen und
+Wirtshäuser.
+
+**Zwei Fortschritte:** „Eine runde Geschichte“ und „Legende der Gilde“ (alle Reihen).
 
 ### Neu in 3.0.6: Heerlager
 
@@ -6462,7 +6502,7 @@ Das Projekt ist ein normales NeoForge-Projekt mit [ModDevGradle](https://github.
 
 | Befehl | Wirkung |
 |---|---|
-| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-3.0.6.jar` |
+| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-3.1.0.jar` |
 | `./gradlew runClient` | Minecraft mit der Mod zum Testen starten |
 | `./gradlew runData` | Modelle, Rezepte, Loot-Tables, Tags, Weltgenerierung und Übersetzungen neu erzeugen |
 | `./gradlew runGameTestServer` | Automatische Tests in einem Minecraft-Server ausführen |
@@ -6534,8 +6574,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
 2. **Krieg der Königreiche** – die vier Reiche mit ihren Stammburgen, die Belagerungswaffen, die Heerhaufen, die neuen
    Truppen, die Drachen im Krieg und die Fahrzeuge (Belagerungsturm und Planwagen) sind fertig
    ([docs/KRIEG.md](docs/KRIEG.md)); seit 3.0 gibt es viele Reiche, und jedes Dorf gehört einem davon
-   ([docs/KOENIGREICHE.md](docs/KOENIGREICHE.md)); seit 3.0.1 Grenzsteine, Wachtürme und das eigene Land, seit 3.0.2 Gesandte, Verträge und Gefangene, seit 3.0.3 Bündnisse, Fehden und Lehen unter Spielern, seit 3.0.4 das Herrschen (Steuern und Aufstände, Lehensdörfer und Heerbann, Erlasse, Spione), seit 3.0.5 Ritterturniere (Schranken, Tjost, Rangliste, Preisgeld), seit 3.0.6 das Heerlager (Zelte, Feldküche, Feldscher); als Nächstes kommen die Abenteuer
-   ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
+   ([docs/KOENIGREICHE.md](docs/KOENIGREICHE.md)); seit 3.0.1 Grenzsteine, Wachtürme und das eigene Land, seit 3.0.2 Gesandte, Verträge und Gefangene, seit 3.0.3 Bündnisse, Fehden und Lehen unter Spielern, seit 3.0.4 das Herrschen (Steuern und Aufstände, Lehensdörfer und Heerbann, Erlasse, Spione), seit 3.0.5 Ritterturniere (Schranken, Tjost, Rangliste, Preisgeld), seit 3.0.6 das Heerlager (Zelte, Feldküche, Feldscher); seit 3.1.0 die Abenteuer mit den Questreihen beim Gildenherold
+   ([docs/ABENTEUER.md](docs/ABENTEUER.md)), als Nächstes Labyrinth und Minotaurus ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
    eingebauter Bauplan und als .litematic) sind fertig.
