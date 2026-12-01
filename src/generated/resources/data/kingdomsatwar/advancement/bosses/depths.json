@@ -1,0 +1,48 @@
+{
+  "parent": "kingdomsatwar:bosses/root",
+  "criteria": {
+    "ender_dragon": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "minecraft:ender_dragon"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "warden": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:warden"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.bosses.depths.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:sculk"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bosses.depths.title"
+    }
+  },
+  "requirements": [
+    [
+      "warden",
+      "ender_dragon"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

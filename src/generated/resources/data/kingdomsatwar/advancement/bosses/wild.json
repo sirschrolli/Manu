@@ -1,0 +1,87 @@
+{
+  "parent": "kingdomsatwar:bosses/root",
+  "criteria": {
+    "anni_troll": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:anni_troll"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "moth_queen": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:moth_queen"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "quetzara": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:quetzara"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "stone_keeper": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:stone_keeper"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "ventor": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:ventor"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.bosses.wild.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:mossy_cobblestone"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bosses.wild.title"
+    }
+  },
+  "requirements": [
+    [
+      "stone_keeper",
+      "anni_troll",
+      "quetzara",
+      "ventor",
+      "moth_queen"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

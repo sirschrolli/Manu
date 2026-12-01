@@ -1,0 +1,28 @@
+{
+  "parent": "kingdomsatwar:worlds/root",
+  "criteria": {
+    "entered": {
+      "conditions": {
+        "to": "kingdomsatwar:the_void"
+      },
+      "trigger": "minecraft:changed_dimension"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.worlds.the_void.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:void_moss"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.worlds.the_void.title"
+    }
+  },
+  "requirements": [
+    [
+      "entered"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

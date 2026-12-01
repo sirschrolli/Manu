@@ -1,0 +1,35 @@
+{
+  "parent": "kingdomsatwar:dragons/egg_ice",
+  "criteria": {
+    "hatched": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:ice_dragon"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.dragons.hatch_ice.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:ice_dragon_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.dragons.hatch_ice.title"
+    }
+  },
+  "requirements": [
+    [
+      "hatched"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

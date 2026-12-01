@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:adventure/deep_dungeon",
+  "criteria": {
+    "bottom": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.deep_dungeon_bottom.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:soul_lantern"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.deep_dungeon_bottom.title"
+    }
+  },
+  "requirements": [
+    [
+      "bottom"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

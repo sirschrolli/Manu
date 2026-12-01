@@ -1,0 +1,32 @@
+{
+  "parent": "kingdomsatwar:dragons/ride",
+  "criteria": {
+    "horn": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:dragon_horn"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.dragons.horn.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:dragon_horn"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.dragons.horn.title"
+    }
+  },
+  "requirements": [
+    [
+      "horn"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

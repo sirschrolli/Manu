@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "kingdomsatwar:sky_iron_ingot",
+    "G": "minecraft:ender_pearl"
+  },
+  "pattern": [
+    " G ",
+    "B B",
+    " B "
+  ],
+  "result": {
+    "id": "kingdomsatwar:reach_ring"
+  }
+}

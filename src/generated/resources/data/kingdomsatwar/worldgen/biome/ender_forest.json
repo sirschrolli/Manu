@@ -1,0 +1,57 @@
+{
+  "attributes": {
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {},
+        "spawns_by_category": {
+          "monster": [
+            {
+              "type": "minecraft:enderman",
+              "count": 4,
+              "weight": 10
+            }
+          ]
+        }
+      },
+      "modifier": "overlay"
+    },
+    "minecraft:visual/ambient_particles": [
+      {
+        "particle": {
+          "type": "minecraft:warped_spore"
+        },
+        "probability": 0.012
+      }
+    ],
+    "minecraft:visual/fog_color": "#0e2a26"
+  },
+  "carvers": [],
+  "downfall": 0.5,
+  "effects": {
+    "water_color": "#3f76e4"
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "minecraft:end_gateway_return"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "kingdomsatwar:end/ender_trees",
+      "kingdomsatwar:end/young_ender_trees",
+      "kingdomsatwar:end/ender_ferns",
+      "kingdomsatwar:end/ender_bells"
+    ],
+    [
+      "kingdomsatwar:end/ender_moss"
+    ]
+  ],
+  "has_precipitation": false,
+  "temperature": 0.5
+}

@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/tourney",
+  "criteria": {
+    "first_knight": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.first_knight.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "kingdomsatwar:knight_lance"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.first_knight.title"
+    }
+  },
+  "requirements": [
+    [
+      "first_knight"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

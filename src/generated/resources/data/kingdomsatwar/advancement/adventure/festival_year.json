@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:adventure/village_festival",
+  "criteria": {
+    "year": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.festival_year.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:firework_rocket"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.festival_year.title"
+    }
+  },
+  "requirements": [
+    [
+      "year"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

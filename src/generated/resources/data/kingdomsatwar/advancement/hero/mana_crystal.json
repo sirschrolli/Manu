@@ -1,0 +1,32 @@
+{
+  "parent": "kingdomsatwar:hero/heart_crystal",
+  "criteria": {
+    "crystal": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:mana_crystal"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.hero.mana_crystal.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:mana_crystal"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hero.mana_crystal.title"
+    }
+  },
+  "requirements": [
+    [
+      "crystal"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

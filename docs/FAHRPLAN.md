@@ -1,0 +1,135 @@
+# Fahrplan ab 2.6
+
+Was als Nächstes in die Mod kommt. Die Ideen ab 3.1 hat der Spieler am 30. November 2026 aus hundert Vorschlägen
+ausgewählt; den Umbau der Königreiche wünschte er sich am selben Tag, und zwar gleich nach der Rätsel-Schatzsuche.
+
+Für alles gilt weiter: Die Mod bleibt schwer, Belohnungen bleiben karg (auch bei Aufträgen und Schätzen), Herzkristalle fallen
+nie sicher. Mini-Bosse geben 120 Erfahrung, Bosse 450, und keiner der neuen Gegner kommt in die Liste der Bosse
+(`c:bosses`).
+
+## 2.6.0 Rätsel-Schatzsuche ✅
+
+Rätselkarten führen über zwei Wahrzeichen (Steinmann, Steinkreis, toter Baum, Wegkreuz) zu einem vergrabenen Schatz.
+
+## 3.0 Königreiche
+
+Der große Umbau der Reiche:
+
+- **Jedes Dorf gehört zu einem Reich** – kein Dorf mehr ohne Herrn; man sieht, wessen Land man betritt
+- **Mehr Reiche** – statt der vier festen Reiche viele, jedes mit eigenem Namen, Herrscher und Wappen
+- **Jedes Reich anders** – eigene Bauweise und Farben, eigene Stärken und Schwächen (etwa reich, aber schwach bewaffnet;
+  stark zu Pferd, aber arm an Vorräten)
+- **Burgen in allen Größen** – vom kleinen Bergfried bis zur großen Königsburg, jede in der Bauweise ihres Reichs
+- **Verhandeln** – mit jedem Reich: Handel, Frieden, Bündnis, Tribut
+- **Grenzen setzen** – das eigene Land abstecken und gegen Nachbarn verteidigen
+- **Mehrspieler** – Spieler können sich verbünden oder gegeneinander kämpfen, mit eigenen Reichen oder als Vasallen
+  eines anderen
+
+In Schritten:
+
+| Schritt | Inhalt |
+|---|---|
+| 3.0.0 ✅ | **Viele Reiche:** Die vier großen Reiche bleiben (mit ihren Stammburgen und allem, was in alten Welten schon geschehen ist); dazu kommen überall in der Welt kleinere Reiche mit erzeugtem Namen, Herrscher und Wappen, eigener Bauweise, je einer Stärke und einer Schwäche und einer Burg in ihrer Größe (Bergfried, Burg, Festung). Jedes Dorf gehört zu dem Reich, in dessen Land es liegt. |
+| 3.0.1 ✅ | **Land und Grenzen:** Grenzsteine an allen Grenzen der Reiche (mit dem Wappen beider Seiten; Grenzfrevel heißt Krieg), Wachtürme mit Turmwache, Glocke und Streife; das eigene Land mit Grenzsteinen abstecken (Landnahme heißt Krieg), Dörfer darin, Wachen melden Eindringlinge. |
+| 3.0.2 ✅ | **Verhandeln:** an jedem Hof ein Gesandter – Frieden gegen Sühnegeld, Unterwerfung mit Tribut, Handelsvertrag, Bündnis mit Waffenhilfe; die weiße Fahne; Ritter ergeben sich und geben ihr Ehrenwort; Gefangenenaustausch, Lösegeld, Freikaufen. |
+| 3.0.3 ✅ | **Mehrspieler:** Jede Siedlung mit Banner ist ein Reich; im Stadtfenster (Reiter „Reiche“) Bündnis, Fehde mit Herold, Frieden mit Waffenruhe und Lehnseid mit täglichem Tribut unter Spielern; Heere, Wachen und Grenze richten sich danach. |
+| 3.0.4 ✅ | **Herrschen:** im Stadtfenster (Reiter „Herrschaft“) Steuern mit Stadtkasse und Stimmung, Aufstände (besiegte Aufständische geben auf), Lehensdörfer mit Zins und Heerbann, königliche Erlasse mit Vor- und Nachteil, Spione (Pläne, Sabotage, Gerüchte). |
+| 3.0.5 ✅ | **Ritterturniere:** Turnierschranken und Turniertafel; Tjost gegen Ritter der Reiche (drei Gänge, Punkte für Schild, Lanzenbruch und Helm, ein Meisterstoß hebt aus dem Sattel), drei Runden gegen immer stärkere Gegner, Rangliste mit Ruhm, Startgeld und Preisgeld. |
+| 3.0.6 ✅ | **Heerlager:** Zelte (man schläft darin wie im Bett; nachts rasten die Soldaten darin und stehen morgens geheilt auf), die Feldküche (Essen hinein, Eintopf heraus; die Soldaten essen morgens warm und heilen schneller), der Feldscher (verbindet Verwundete, halbiert die Kosten am Feldherrentisch) und Verbände; das Heerlager im Fenster des Feldherrentisches. |
+
+Dazu die ausgewählten Ideen:
+
+- **Diplomatie** – Bündnisse, Botschafter und Verträge zwischen den Reichen
+- **Spione** – Pläne stehlen, Sabotage, Gerüchte streuen
+- **Ritterturniere** – gegen Ritter anderer Reiche, mit Rangliste und Preisgeld
+- **Steuern und Aufstände** – zu hohe Steuern treiben die Bauern zum Aufstand
+- **Lehnswesen** – Vasallendörfer zahlen Tribut und stellen Truppen
+- **Königliche Erlasse** – Gesetze mit Vor- und Nachteilen
+- **Gefangenenaustausch** – gefangene Ritter gegen eigene Leute tauschen
+- **Grenzsteine und Wachtürme** – Grenzen ziehen, Türme melden Eindringlinge
+- **Heerlager** – Zelte, Feldküche und Feldscher, wo die Truppen rasten und heilen
+
+## 3.1 Abenteuer
+
+- **Questreihen** – Aufträge, die aufeinander aufbauen, mit kargem Lohn
+- **Labyrinth und Minotaurus** – ein Irrgarten mit dem Minotaurus als Mini-Boss
+- **Tiefe Kerker** – Kerker über viele Ebenen
+- **Piraten** – Piratenschiffe, Buchten und ihre Schätze
+
+In Schritten:
+
+| Schritt | Inhalt |
+|---|---|
+| 3.1.0 ✅ | **Questreihen:** beim Gildenherold neben den Tagesaufträgen Geschichten in Kapiteln – die verschwundene Karawane (Spurensuche, das Lager der Bande, das Diebesgut zurück), die Unruhe der Toten (Totenwache, der Gruftkönig) und der Ruf der Meister (Meisterstahl, Runenwächter, Brutmutter); jedes Kapitel baut auf dem vorigen auf, der Lohn bleibt karg. |
+| 3.1.1 ✅ | **Labyrinth und Minotaurus:** ein Irrgarten aus Stein und Hecke auf freiem Land (eigener Grundriss, mehr als ein Weg, Sackgassen mit Gebeinen und dem, was Verirrte zurückließen), in der Arena Asterion, der Minotaurus, als Mini-Boss – Stiersturm mit roter Spur und Betäubung an der Mauer, Labryswirbel, Hufschlag, Gebrüll –, dazu seine Labrys. |
+| 3.1.2 ✅ | **Tiefe Kerker:** ein verfallener Hungerturm mit Galgen über einem Kerker aus vier Ebenen (Wachstube, Verlies, Folterkammer, tiefstes Verlies), jede tiefer, dunkler und gefährlicher: Wendeltreppen, Zellen, Stolperdraht-Fallen, zwei Höhlentrolle, die Schatzkammer hinter Gittern; der Name jeder Ebene groß im Bild, wenn man sie betritt. |
+| 3.1.3 ✅ | **Piraten:** Piratenschiffe vor Anker auf dem Meer (Brigg mit schwarzen Segeln und Totenkopf, Kanonen, Kajüte des Kapitäns, Laderaum), Piratenbuchten an flachen Stränden (Steg mit Schaluppe, Schenke, Kapitänshaus, Ausguck) und Schatzinseln mit einem roten X, unter dem der Schatz vergraben liegt; Piraten, die sich zu Hilfe rufen, ihre Kapitäne mit Namen und Dreispitz, Schatzkarten, die zur Insel führen, das Entermesser. |
+
+## 3.2 Burg und Garten
+
+- **Burgmodule** – Türme, Mauern und Tore als Bausteine
+- **Gärten und Statuen**
+- **Die Spiegelwelt** – sehr seltene Spiegel, dahinter das eigene Spiegelbild als Gegner
+- **Geheimgänge** – drehende Bücherregale, Geheimtüren, verborgene Treppen
+- **Kerker und Lösegeld** – gefangene Banditen einsperren und gegen Lösegeld freilassen
+- **Herberge** – Reisende übernachten und erzählen Neuigkeiten
+- **Glasbläserei** – Buntglasfenster mit eigenen Mustern
+
+In Schritten:
+
+| Schritt | Inhalt |
+|---|---|
+| 3.2.0 ✅ | **Burgmodule:** ein Burgplan im Stadtfenster mit fünf Bausteinen – eckiger und runder Mauerturm, Mauerstück mit Schießscharten, Mauerstück mit Treppe, Torhaus. Sie rasten in ein Raster um das Stadtbanner ein (Türme an den Kreuzungen, Mauern und Tore dazwischen), kehren die Zinnen von selbst nach außen und stehen alle auf einer Höhe: So wird aus den Bausteinen ein geschlossener Mauerring, auf dem der Wehrgang durch die Türme hindurch rundum läuft. |
+| 3.2.1 ✅ | **Gärten und Statuen:** Gärten als Baupläne der Siedlung auf der neuen Seite „Burg und Garten“ (Kräutergarten, Rosengarten mit Löwenbrunnen, Heckengarten), Statuen zum Aufstellen auf Sockeln (Ritter, König, Drache, Löwe), Rosenbögen und Formschnitt. Dazu das **große Heckenlabyrinth** (69 Blöcke im Geviert, Plätze mit Statuen, Heckenbögen, eine größere Arena) mit seinem Bann – kein Abbauen, kein Bauen außer Fackeln, keine Elytren darüber, niemand auf den Mauern –, Burgen, denen das Gelände natürlich entgegenwächst, und ein Blutmond, unter dem auch Dorfbewohner, Bürger und Soldaten wach bleiben. |
+| 3.2.2 ✅ | **Die Spiegelwelt:** sehr selten steht auf einer Lichtung ein alter Spiegel; wer hindurchgeht, landet auf einer schwebenden Insel im Spiegelreich, die für jeden Spiegel neu entsteht (gut 130 Blöcke breit, mit Splitterinseln knapp 200): ein bleicher Hain mit Wegen, Teich, Kristallgrotte, Aussichtspunkt und einer Brücke zur Splitterinsel, drei Spiegelkammern und in der Mitte das Schatzhaus hinter dem Spiegeltor. In den Kammern greifen die eigenen Spiegelbilder an – mit Gegenständen aus dem eigenen Inventar –, und verwunden lässt sich ein Spiegelbild nur mit demselben Gegenstand, den es führt. Wer sie alle besiegt, findet reichen Lohn; danach zerspringt der alte Spiegel. |
+| 3.2.3 | **Geheimgänge:** das drehende Bücherregal, Geheimtüren im Mauerwerk, verborgene Treppen, die aus der Wand fahren, und Schalter, die man nicht als Schalter erkennt (Kerzenständer, Buch, Fackelhalter). |
+| 3.2.4 | **Kerker und Lösegeld:** Banditen, die sich ergeben, fesseln und in den Kerker der Siedlung bringen (ein neuer Bau mit Zellen); ihre Bande bietet Lösegeld, oder man liefert sie für das Kopfgeld aus. |
+| 3.2.5 | **Herberge:** in Dörfern und als Bau der Siedlung – Reisende kehren ein, übernachten und erzählen Neuigkeiten (wo ein Bauwerk liegt, was die Reiche tun, wo ein Drache gesehen wurde); ein Zimmer mieten. |
+| 3.2.6 | **Glasbläserei:** die Werkbank des Glasbläsers, an der man Buntglasfenster mit eigenen Mustern macht (Rosette, Lilie, Kreuz, Wappen …), als Bau der Siedlung mit dem Glasbläser als Beruf. |
+
+## 3.3 Wüste und Wildnis
+
+- **Fallentempel** – Druckplatten, Pfeilfallen, rollende Felsen und Fallgruben
+- **Archäologie** – Ausgrabungen der alten Königreiche, Funde mit dem Pinsel freilegen
+- **Treibsand** – in Wüsten und Sümpfen; wer stehen bleibt, versinkt
+- **Sandstürme** – Sicht fast null, Wesen verirren sich
+- **Wandernde Dünen** – nach jedem Sandsturm liegen andere Ruinen frei
+- **Verschollene Expedition** – eine Spur verlassener Lager führt zu ihrem letzten Tagebuch
+- **Geisterdorf** – ein verlassenes Dorf, dessen Geister nachts ihre Geschichte erzählen
+
+## 3.4 Neue Wesen
+
+- **Basilisk** – sein Blick versteinert langsam, ein Schild spiegelt ihn zurück
+- **Mimik** – eine Truhe, die beißt
+- **Kobolde** – stehlen in Höhlen Erz und Fackeln
+- **Yeti** – in Gletschern und Schneestürmen, wirft Eisbrocken
+- **Mammut** – trägt Lasten und trampelt Feinde nieder
+- **Riesenschildkröte** – ein Reittier, das schwimmt und taucht
+- **Zentauren** – ein Reitervolk mit Bögen in den Steppen
+- **Trüffelschwein** – schnüffelt Trüffel auf, eine edle Zutat
+- **Bluthund** – folgt der Fährte gesuchter Banditen bis ins Lager
+- **Brieftauben** – Briefe und kleine Päckchen an Mitspieler schicken
+
+## 3.5 Neue Gegner
+
+- **Der Nekromant** – erweckt einen ganzen Friedhof gegen dich
+- **Der Zyklop** – auf einer einsamen Insel, wirft Felsen, geblendet verwundbar
+- **Die Wilde Jagd** – Geisterreiter jagen in Sturmnächten über den Himmel
+
+## 3.6 Magie und Mystik
+
+- **Runenschmiede** – Runen in Waffen und Rüstungen setzen
+- **Wahrsagerin** – Tarotkarten: eine Prophezeiung für den Tag, Segen oder Fluch
+- **Verfluchte Gegenstände** – stark, aber verflucht; nur ein Priester löst den Fluch
+- **Sternbilder** – nachts Sternbilder finden, jedes gibt einen Segen
+
+## 3.7 Welt und Leben
+
+- **Sonnenfinsternis** – selten wird es mittags Nacht, und die Monster erwachen
+- **Vulkanausbruch** – Asche und Lavabomben, danach fruchtbarer Boden
+- **Waldbrand** – im trockenen Sommer entzünden Blitze die Wälder
+- **Pfeilmacher** – Pfeilspitzen aus Stahl oder Silber, mit Widerhaken oder Brandsatz
+- **Fallensteller** – Schlingen und Tierfallen für Felle und Fleisch
+- **Verkleidung** – unerkannt durch feindliches Gebiet
+- **Angelwettbewerb** – wer fängt den größten Fisch?
+- **Lagerfeuer-Geschichten** – Wanderer erzählen Sagen, die echte Orte verraten

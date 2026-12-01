@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": "kingdomsatwar:aquamarine",
+    "K": "minecraft:iron_chain",
+    "S": "kingdomsatwar:sea_silver_ingot"
+  },
+  "pattern": [
+    "K K",
+    " S ",
+    " G "
+  ],
+  "result": {
+    "id": "kingdomsatwar:tide_amulet"
+  }
+}

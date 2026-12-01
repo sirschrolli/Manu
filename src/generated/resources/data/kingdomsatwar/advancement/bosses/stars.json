@@ -1,0 +1,113 @@
+{
+  "parent": "kingdomsatwar:bosses/root",
+  "criteria": {
+    "asteria": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:asteria"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "hour_warden": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:hour_warden"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "miss_mystik": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:miss_mystik"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "phasmor": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:phasmor"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "sordin": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:sordin"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "soul_shepherd": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:soul_shepherd"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "star_weaver": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:star_weaver"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.bosses.stars.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:amethyst_shard"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bosses.stars.title"
+    }
+  },
+  "requirements": [
+    [
+      "star_weaver",
+      "asteria",
+      "phasmor",
+      "hour_warden",
+      "sordin",
+      "soul_shepherd",
+      "miss_mystik"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

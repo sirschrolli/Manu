@@ -1,0 +1,1141 @@
+package io.github.sirschrolli.kingdomsatwar.datagen;
+
+import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
+import io.github.sirschrolli.kingdomsatwar.hero.HeroLevel;
+import io.github.sirschrolli.kingdomsatwar.registry.AbyssBlocks;
+import io.github.sirschrolli.kingdomsatwar.registry.AccessoryItems;
+import io.github.sirschrolli.kingdomsatwar.registry.Backpacks;
+import io.github.sirschrolli.kingdomsatwar.registry.Cuisine;
+import io.github.sirschrolli.kingdomsatwar.registry.EndBlocks;
+import io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks;
+import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
+import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
+import io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks;
+import io.github.sirschrolli.kingdomsatwar.registry.ShadowBlocks;
+import io.github.sirschrolli.kingdomsatwar.registry.VoidBlocks;
+import io.github.sirschrolli.kingdomsatwar.war.WarriorRole;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementRequirements;
+import net.minecraft.advancements.AdvancementType;
+import net.minecraft.advancements.predicates.LocationPredicate;
+import net.minecraft.advancements.predicates.entity.EntityPredicate;
+import net.minecraft.advancements.triggers.ChangeDimensionTrigger;
+import net.minecraft.advancements.triggers.ConsumeItemTrigger;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
+import net.minecraft.advancements.triggers.Criterion;
+import net.minecraft.advancements.triggers.FishingRodHookedTrigger;
+import net.minecraft.advancements.triggers.ImpossibleTrigger;
+import net.minecraft.advancements.triggers.InventoryChangeTrigger;
+import net.minecraft.advancements.triggers.KilledTrigger;
+import net.minecraft.advancements.triggers.PlayerTrigger;
+import net.minecraft.advancements.triggers.StartRidingTrigger;
+import net.minecraft.advancements.triggers.TameAnimalTrigger;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.advancements.AdvancementSubProvider;
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Die Fortschritte der Mod (seit 2.0) – die von Minecraft gibt es nicht mehr ({@link #removeVanilla}; ihre Wesen sind ja
+ * ohnehin durch eigene ersetzt, „Töte einen Zombie“ hätte nie geklappt). Sechs Reiter:
+ * <ul>
+ *   <li><b>Königreiche</b> – Münzen, Dörfer, Banditen, Burgen, Belagerung, Aufträge, Rucksack und Schmuck;</li>
+ *   <li><b>Drachen</b> – die Eier der sechs Elemente, Schlüpflinge, Reiten, Rüstung und die Elementardrachen;</li>
+ *   <li><b>Heldenweg</b> – Ränge und Titel bis Stufe 500, Kristalle und (versteckt) das Leben als Vampir;</li>
+ *   <li><b>Welten</b> – Nether, End und die eigenen Welten, die neuen Biome des Endes;</li>
+ *   <li><b>Bezwinger</b> – Mini-Bosse, die Magier der Elemente und die großen Gegner bis zum Schöpfer;</li>
+ *   <li><b>Abenteuer</b> – Wunder und Ruinen, Kreaturen der Nacht, Küche, Taverne, Angeln, Wegsteine und Begleiter.</li>
+ * </ul>
+ * Alle stehen in einer Liste ({@link #DEFS}): Die Datengenerierung baut daraus die Fortschritte, die Übersetzungen kommen aus
+ * derselben Liste ({@link #lang}). Was das Spiel selbst vergibt (Ränge, Titel, Vampir, Aufträge), hat eine unmögliche
+ * Bedingung und wird von {@link io.github.sirschrolli.kingdomsatwar.advancement.Achievements} verliehen.
+ */
+final class ModAdvancements extends AdvancementSubProvider {
+    /** Ein Fortschritt: Kennung (Reiter/Name), Eltern, Symbol, Art, Texte und Bedingungen (alle – oder eine, wenn {@code any}). */
+    record Def(String id, @Nullable String parent, Supplier<? extends ItemLike> icon, AdvancementType type, boolean hidden, String en,
+            String de, String enDesc, String deDesc, Map<String, Function<ModAdvancements, Criterion<?>>> criteria, boolean any,
+            @Nullable String background) {
+        String key() {
+            return "advancements.kingdomsatwar." + this.id.replace('/', '.');
+        }
+    }
+
+    static final List<Def> DEFS = new ArrayList<>();
+
+    /** Die neuen Biome des Endes (für „Ferne Ufer“). */
+    static final List<String> END_BIOMES = List.of("ender_forest", "pearl_grove", "chorus_thicket", "star_quartz_rifts", "ender_mushroom_woods");
+
+    private final HolderGetter<Item> items;
+    private final HolderGetter<EntityType<?>> entities;
+    private final HolderGetter<Structure> structures;
+    private final HolderGetter<Biome> biomes;
+
+    ModAdvancements(BootstrapContext<Advancement> output) {
+        super(output);
+        this.items = output.lookup(Registries.ITEM);
+        this.entities = output.lookup(Registries.ENTITY_TYPE);
+        this.structures = output.lookup(Registries.STRUCTURE);
+        this.biomes = output.lookup(Registries.BIOME);
+    }
+
+    @Override
+    public void generate() {
+        Map<String, AdvancementHolder> made = new HashMap<>();
+        for (Def def : DEFS) {
+            Advancement.Builder builder = Advancement.Builder.advancement();
+            ItemStackTemplate icon = new ItemStackTemplate(def.icon().get().asItem());
+            Component title = Component.translatable(def.key() + ".title");
+            Component description = Component.translatable(def.key() + ".description");
+            if (def.parent() == null) {
+                builder.rootDisplay(icon, title, description, KingdomsAtWar.id("gui/advancements/backgrounds/" + def.background()), def.type(),
+                        false, false, false);
+            } else {
+                AdvancementHolder parent = made.get(def.parent());
+                if (parent == null) {
+                    throw new IllegalStateException("Fortschritt " + def.id() + ": Eltern " + def.parent() + " fehlen (oder stehen später)");
+                }
+                builder.parent(parent).display(icon, title, description, def.type(), true, !def.hidden() || def.type() != AdvancementType.TASK,
+                        def.hidden());
+            }
+            for (Map.Entry<String, Function<ModAdvancements, Criterion<?>>> criterion : def.criteria().entrySet()) {
+                builder.addCriterion(criterion.getKey(), criterion.getValue().apply(this));
+            }
+            if (def.any()) {
+                builder.requirements(AdvancementRequirements.Strategy.OR);
+            }
+            made.put(def.id(), builder.save(this.output, KingdomsAtWar.MODID + ":" + def.id()));
+        }
+    }
+
+    /** Die Übersetzungen aller Fortschritte. */
+    static void lang(HeroLang.Text text) {
+        for (Def def : DEFS) {
+            text.add(def.key() + ".title", def.en(), def.de());
+            text.add(def.key() + ".description", def.enDesc(), def.deDesc());
+        }
+    }
+
+    // =====================================================================================
+    // Bedingungen
+    // =====================================================================================
+
+    Criterion<?> kill(EntityType<?> type) {
+        return KilledTrigger.TriggerInstance.playerKilledEntity(EntityPredicate.Builder.entity().of(this.entities, type));
+    }
+
+    Criterion<?> has(ItemLike... items) {
+        return InventoryChangeTrigger.TriggerInstance.hasItems(items);
+    }
+
+    Criterion<?> enter(ResourceKey<Level> dimension) {
+        return ChangeDimensionTrigger.TriggerInstance.changedDimensionTo(dimension);
+    }
+
+    Criterion<?> visit(String structure) {
+        return PlayerTrigger.TriggerInstance.located(LocationPredicate.Builder.inStructure(
+                this.structures.getOrThrow(ResourceKey.create(Registries.STRUCTURE, KingdomsAtWar.id(structure)))));
+    }
+
+    Criterion<?> biome(ResourceKey<Biome> biome) {
+        return PlayerTrigger.TriggerInstance.located(LocationPredicate.Builder.inBiome(this.biomes.getOrThrow(biome)));
+    }
+
+    Criterion<?> eat(ItemLike item) {
+        return ConsumeItemTrigger.TriggerInstance.usedItem(this.items, item);
+    }
+
+    Criterion<?> tamed(EntityType<?> type) {
+        return TameAnimalTrigger.TriggerInstance.tamedAnimal(EntityPredicate.Builder.entity().of(this.entities, type));
+    }
+
+    Criterion<?> rides(EntityType<?> type) {
+        return StartRidingTrigger.TriggerInstance.playerStartsRiding(EntityPredicate.Builder.entity()
+                .vehicle(EntityPredicate.Builder.entity().of(this.entities, type)));
+    }
+
+    Criterion<?> fished() {
+        return FishingRodHookedTrigger.TriggerInstance.fishedItem(java.util.Optional.empty(), java.util.Optional.empty(), java.util.Optional.empty());
+    }
+
+    static Criterion<?> tick() {
+        return PlayerTrigger.TriggerInstance.tick();
+    }
+
+    /** Vergibt das Spiel selbst (siehe Achievements). */
+    static Criterion<?> granted() {
+        return CriteriaTriggers.IMPOSSIBLE.createCriterion(new ImpossibleTrigger.TriggerInstance());
+    }
+
+    private static ResourceKey<Level> dimension(String name) {
+        return ResourceKey.create(Registries.DIMENSION, KingdomsAtWar.id(name));
+    }
+
+    private static ResourceKey<Biome> modBiome(String name) {
+        return ResourceKey.create(Registries.BIOME, KingdomsAtWar.id(name));
+    }
+
+    // =====================================================================================
+    // Bauen der Liste
+    // =====================================================================================
+
+    private static final class B {
+        private final String id;
+        private final @Nullable String parent;
+        private final Supplier<? extends ItemLike> icon;
+        private AdvancementType type = AdvancementType.TASK;
+        private boolean hidden;
+        private boolean any;
+        private @Nullable String background;
+        private final Map<String, Function<ModAdvancements, Criterion<?>>> criteria = new LinkedHashMap<>();
+
+        private B(String id, @Nullable String parent, Supplier<? extends ItemLike> icon) {
+            this.id = id;
+            this.parent = parent;
+            this.icon = icon;
+        }
+
+        B goal() {
+            this.type = AdvancementType.GOAL;
+            return this;
+        }
+
+        B challenge() {
+            this.type = AdvancementType.CHALLENGE;
+            return this;
+        }
+
+        B hidden() {
+            this.hidden = true;
+            return this;
+        }
+
+        B any() {
+            this.any = true;
+            return this;
+        }
+
+        B when(String name, Function<ModAdvancements, Criterion<?>> criterion) {
+            this.criteria.put(name, criterion);
+            return this;
+        }
+
+        void text(String en, String de, String enDesc, String deDesc) {
+            if (this.criteria.isEmpty()) {
+                throw new IllegalStateException("Fortschritt ohne Bedingung: " + this.id);
+            }
+            DEFS.add(new Def(this.id, this.parent, this.icon, this.type, this.hidden, en, de, enDesc, deDesc,
+                    java.util.Collections.unmodifiableMap(new LinkedHashMap<>(this.criteria)), this.any,
+                    this.background));
+        }
+    }
+
+    private static B root(String id, Supplier<? extends ItemLike> icon, String background) {
+        B b = new B(id, null, icon);
+        b.background = background;
+        return b.when("start", p -> tick());
+    }
+
+    private static B node(String id, String parent, Supplier<? extends ItemLike> icon) {
+        return new B(id, parent, icon);
+    }
+
+    private static Supplier<ItemLike> vanilla(ItemLike item) {
+        return () -> item;
+    }
+
+    static {
+        kingdoms();
+        dragons();
+        hero();
+        worlds();
+        bosses();
+        adventure();
+    }
+
+    // =====================================================================================
+    // Königreiche
+    // =====================================================================================
+
+    private static void kingdoms() {
+        root("kingdoms/root", ModItems.GEMSTONE_CROWN, "castle").text("Kingdoms at War", "Kingdoms at War",
+                "Kingdoms, coins and crowns – a world at war", "Königreiche, Münzen und Kronen – eine Welt im Krieg");
+        node("kingdoms/coin", "kingdoms/root", ModItems.BRONZE_COIN).when("coin", p -> p.has(ModItems.BRONZE_COIN.get()))
+                .text("First Coin", "Die erste Münze", "Get a bronze coin", "Verdiene eine Bronzemünze");
+        node("kingdoms/silver", "kingdoms/coin", ModItems.SILVER_COIN).when("coin", p -> p.has(ModItems.SILVER_COIN.get()))
+                .text("Silver Lining", "Silberstreif", "Get a silver coin", "Besitze eine Silbermünze");
+        node("kingdoms/gold", "kingdoms/silver", ModItems.GOLD_COIN).goal().when("coin", p -> p.has(ModItems.GOLD_COIN.get()))
+                .text("Golden Times", "Goldene Zeiten", "Get a gold coin", "Besitze eine Goldmünze");
+        // die Brauerei (2.2)
+        node("kingdoms/brewing", "kingdoms/root", () -> io.github.sirschrolli.kingdomsatwar.registry.Brewery.BREW_KETTLE.get())
+                .when("brewing", p -> granted())
+                .text("Hops and Malt", "Hopfen und Malz", "Put ingredients into a brew kettle over a fire", "Gib Zutaten in einen Braukessel über dem Feuer");
+        node("kingdoms/brewmaster", "kingdoms/brewing", ModItems.ALE).challenge().when("brewmaster", p -> granted())
+                .text("Brewmaster", "Braumeister", "Bottle a five-star brew", "Fülle einen Sud mit fünf Sternen ab");
+        node("kingdoms/distiller", "kingdoms/brewing", () -> io.github.sirschrolli.kingdomsatwar.registry.Brewery.STILL.get())
+                .when("distiller", p -> granted())
+                .text("Spirit from the Still", "Geist aus der Blase", "Distil a spirit in a still", "Brenne einen Brand in der Brennblase");
+        // das Schmieden (2.2)
+        node("kingdoms/forge", "kingdoms/root", () -> io.github.sirschrolli.kingdomsatwar.registry.Smithing.SMITHING_ANVIL.get())
+                .when("forge", p -> granted())
+                .text("Strike While the Iron Is Hot", "Schmiede das Eisen", "Forge a weapon, tool or armour at a smithing anvil",
+                        "Schmiede eine Waffe, ein Werkzeug oder eine Rüstung am Schmiedeamboss");
+        node("kingdoms/masterwork", "kingdoms/forge", vanilla(Items.IRON_SWORD)).goal().when("masterwork", p -> granted())
+                .text("Masterwork", "Meisterstück", "Forge something of masterwork quality", "Schmiede etwas Meisterhaftes");
+        node("kingdoms/legendary_forge", "kingdoms/masterwork", vanilla(Items.NETHERITE_SWORD)).challenge().when("legendary", p -> granted())
+                .text("Legend of the Forge", "Legende der Esse", "Forge something legendary – five perfect strikes",
+                        "Schmiede etwas Legendäres – fünf meisterhafte Schläge");
+        // die Schneiderei (2.2)
+        node("kingdoms/tailor", "kingdoms/root", () -> io.github.sirschrolli.kingdomsatwar.registry.Tailoring.TAILOR_TABLE.get())
+                .when("tailor", p -> granted())
+                .text("The Valiant Little Tailor", "Das tapfere Schneiderlein", "Make something at a tailor's table",
+                        "Schneidere etwas am Schneidertisch");
+        node("kingdoms/coat_of_arms", "kingdoms/tailor",
+                () -> io.github.sirschrolli.kingdomsatwar.registry.Tailoring.get(io.github.sirschrolli.kingdomsatwar.tailoring.Garment.TABARD).get())
+                .goal().when("arms", p -> granted())
+                .text("Coat of Arms", "Wappenträger", "Put the coat of arms of a banner on a garment",
+                        "Bring das Wappen eines Banners auf ein Kleidungsstück");
+        // der Handel (2.3)
+        node("kingdoms/market_day", "kingdoms/root", () -> io.github.sirschrolli.kingdomsatwar.registry.Trade.MARKET_STALL.get())
+                .when("sale", p -> granted())
+                .text("Market Day", "Markttag", "Sell something at your own market stall", "Verkaufe etwas an deinem eigenen Marktstand");
+        node("kingdoms/market_gold", "kingdoms/market_day", ModItems.GOLD_COIN).goal().when("gold", p -> granted())
+                .text("Shopkeeper", "Krämerseele", "Earn a gold coin at one market stall", "Nimm an einem Marktstand eine Goldmünze ein");
+        // Kartentisch und Karawane (2.3.1)
+        node("kingdoms/caravan", "kingdoms/market_day", () -> io.github.sirschrolli.kingdomsatwar.registry.Trade.MAP_TABLE.get())
+                .when("dispatched", p -> granted())
+                .text("Long-Distance Trade", "Fernhandel", "Send a trade caravan from your map table to another village",
+                        "Schicke von deinem Kartentisch eine Handelskarawane in ein anderes Dorf");
+        // Gesuchte Banditen (2.3.2)
+        node("kingdoms/wanted", "kingdoms/root", () -> io.github.sirschrolli.kingdomsatwar.registry.Bounty.WANTED_BOARD.get())
+                .when("taken", p -> granted())
+                .text("Wanted!", "Gesucht!", "Take a wanted poster from a wanted board", "Nimm einen Steckbrief von einer Steckbrieftafel");
+        node("kingdoms/bounty", "kingdoms/wanted", () -> io.github.sirschrolli.kingdomsatwar.registry.Bounty.CAPTAIN_RING.get()).goal()
+                .when("paid", p -> granted())
+                .text("Bounty Hunter", "Kopfgeldjäger", "Bring a bandit captain's signet ring to a wanted board",
+                        "Bring den Siegelring eines Bandenhauptmanns zu einer Steckbrieftafel");
+        node("kingdoms/avenged", "kingdoms/bounty", () -> net.minecraft.world.item.Items.CHEST).challenge().hidden().when("avenged", p -> granted())
+                .text("Settled Accounts", "Abgerechnet", "Win back the loot of a robbed caravan", "Hol die Beute einer überfallenen Karawane zurück");
+        node("kingdoms/caravan_gold", "kingdoms/caravan", () -> net.minecraft.world.item.Items.CHEST).goal().when("gold", p -> granted())
+                .text("Rich Cargo", "Reiche Fracht", "Have a caravan bring home at least a gold coin from a single journey",
+                        "Lass eine Karawane von einer einzigen Fahrt mindestens eine Goldmünze heimbringen");
+        // Räucherei und Vorrat (2.2)
+        node("kingdoms/smokehouse", "kingdoms/root", () -> io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKEHOUSE.get()).any()
+                .when("meat", p -> p.has(io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKED_MEAT.get()))
+                .when("ham", p -> p.has(io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKED_HAM.get()))
+                .when("fish", p -> p.has(io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKED_FISH.get()))
+                .when("salmon", p -> p.has(io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKED_SALMON.get()))
+                .when("sausage", p -> p.has(io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKED_SAUSAGE.get()))
+                .text("Smoke Signals", "Rauchzeichen", "Smoke meat or fish in a smokehouse", "Räuchere Fleisch oder Fisch in einer Räucherkammer");
+        B preserved = node("kingdoms/preserves", "kingdoms/smokehouse", io.github.sirschrolli.kingdomsatwar.registry.Pantry.SAUERKRAUT).any();
+        for (var jar : io.github.sirschrolli.kingdomsatwar.registry.Pantry.jars()) {
+            preserved.when(jar.getId().getPath(), p -> p.eat(jar.get()));
+        }
+        preserved.text("Well Preserved", "Gut eingemacht", "Eat something from a preserving jar", "Iss etwas aus dem Einmachglas");
+        node("kingdoms/hangover", "kingdoms/preserves", io.github.sirschrolli.kingdomsatwar.registry.Pantry.ROLLMOPS).hidden()
+                .when("hangover", p -> granted())
+                .text("Hangover Breakfast", "Katerfrühstück", "Cure a hangover with a rollmops", "Vertreib den Kater mit einem Rollmops");
+        node("kingdoms/village", "kingdoms/root", vanilla(Items.BELL)).any()
+                .when("timber", p -> p.visit("village_timber")).when("nordic", p -> p.visit("village_nordic"))
+                .when("clay", p -> p.visit("village_clay")).when("stilt", p -> p.visit("village_stilt"))
+                .text("Welcome, Stranger", "Willkommen, Fremder", "Visit a village of the kingdoms", "Besuche ein Dorf der Königreiche");
+        node("kingdoms/quest", "kingdoms/village", ModItems.CHRONICLE).when("quest", p -> granted())
+                .text("Job Done", "Auftrag erledigt", "Complete a quest for a citizen", "Erfülle einen Auftrag");
+        node("kingdoms/quests_10", "kingdoms/quest", ModItems.CHRONICLE).goal().when("quests", p -> granted())
+                .text("Reliable", "Zuverlässig", "Complete ten quests", "Erfülle zehn Aufträge");
+        // die Questreihen (3.1.0)
+        node("kingdoms/quest_chain", "kingdoms/quest", io.github.sirschrolli.kingdomsatwar.registry.Adventures.CARAVAN_CASKET)
+                .when("quest_chain", p -> granted())
+                .text("A Tale Well Told", "Eine runde Geschichte", "Complete a quest chain of the adventurers' guild",
+                        "Schließe eine Questreihe der Abenteurergilde ab");
+        node("kingdoms/quest_chains", "kingdoms/quest_chain", io.github.sirschrolli.kingdomsatwar.registry.Adventures.WAGON_WHEEL).challenge()
+                .when("quest_chains", p -> granted())
+                .text("Legend of the Guild", "Legende der Gilde", "Complete all quest chains", "Schließe alle Questreihen ab");
+        node("kingdoms/blueprint", "kingdoms/village", ModItems.BLUEPRINT).when("blueprint", p -> p.has(ModItems.BLUEPRINT.get()))
+                .text("Master Builder", "Baumeister", "Get a blueprint", "Besorge dir einen Bauplan");
+        node("kingdoms/bandit", "kingdoms/root", vanilla(Items.IRON_SWORD)).any()
+                .when("bandit", p -> p.kill(ModEntities.BANDIT.get())).when("archer", p -> p.kill(ModEntities.BANDIT_ARCHER.get()))
+                .text("Highway Robbery", "Wegelagerei", "Defeat a bandit", "Besiege einen Banditen");
+        // die Wurfwaffen (2.5.0)
+        node("kingdoms/thrown", "kingdoms/bandit", () -> io.github.sirschrolli.kingdomsatwar.registry.Knights.THROWING_KNIFE.get())
+                .when("thrown", p -> granted())
+                .text("Knife Thrower", "Messerwerfer", "Hit a creature with a throwing weapon", "Triff ein Wesen mit einer Wurfwaffe");
+        node("kingdoms/bullseye", "kingdoms/thrown", () -> io.github.sirschrolli.kingdomsatwar.registry.Knights.JAVELIN.get()).goal()
+                .when("bullseye", p -> granted())
+                .text("Bullseye", "Ins Schwarze", "Hit a creature with a throwing knife from 20 blocks away",
+                        "Triff ein Wesen mit einem Wurfmesser aus 20 Blöcken Entfernung");
+        // der berittene Kampf (2.5.2)
+        node("kingdoms/unhorse", "kingdoms/bandit", () -> io.github.sirschrolli.kingdomsatwar.registry.Knights.KNIGHT_LANCE.get())
+                .when("unhorse", p -> granted())
+                .text("Unhorsed", "Aus dem Sattel", "Knock a rider out of the saddle with a lowered lance or spear",
+                        "Stoß einen Reiter mit eingelegter Lanze oder einem Speer aus dem Sattel");
+        node("kingdoms/master_thrust", "kingdoms/unhorse", () -> io.github.sirschrolli.kingdomsatwar.registry.Knights.QUINTAIN.get()).goal()
+                .when("master_thrust", p -> granted())
+                .text("Master Thrust", "Meisterstoß", "Strike a quintain with a master thrust", "Triff eine Stechpuppe mit einem Meisterstoß");
+        // Ritterturniere (3.0.5)
+        node("kingdoms/joust", "kingdoms/master_thrust", () -> io.github.sirschrolli.kingdomsatwar.registry.Tourneys.TOURNEY_BOARD.get())
+                .when("joust", p -> granted())
+                .text("In the Lists", "In den Schranken", "Win a joust against a knight of a realm",
+                        "Gewinne eine Tjost gegen einen Ritter eines Reichs");
+        node("kingdoms/tourney", "kingdoms/joust", vanilla(Items.GOLDEN_HELMET)).goal().when("tourney", p -> granted())
+                .text("Tournament Champion", "Turniersieger", "Win a tournament – three jousts in a row",
+                        "Gewinne ein Turnier – drei Tjoste nacheinander");
+        node("kingdoms/first_knight", "kingdoms/tourney", () -> io.github.sirschrolli.kingdomsatwar.registry.Knights.KNIGHT_LANCE.get())
+                .challenge().when("first_knight", p -> granted())
+                .text("First Knight of the Land", "Erster Ritter des Landes", "Stand at the top of the tournament ranking",
+                        "Steh an der Spitze der Rangliste der Turnierritter");
+        node("kingdoms/robber_knight", "kingdoms/bandit", ModItems.STEEL_SWORD).goal().when("kuno", p -> p.kill(ModEntities.ROBBER_KNIGHT.get()))
+                .text("The Fall of Ravenrock", "Der Fall von Rabenfels", "Defeat Kuno of Ravenrock, the robber knight",
+                        "Besiege Kuno von Rabenfels, den Raubritter");
+        B warriors = node("kingdoms/realm_warrior", "kingdoms/root", vanilla(Items.SHIELD)).any();
+        for (WarriorRole role : WarriorRole.values()) {
+            warriors.when(role.name().toLowerCase(Locale.ROOT), p -> p.kill(ModEntities.REALM_WARRIORS.get(role).get()));
+        }
+        warriors.text("War of the Realms", "Krieg der Reiche", "Defeat a warrior of a foreign realm", "Besiege einen Krieger eines fremden Reiches");
+        node("kingdoms/realm_castle", "kingdoms/realm_warrior", vanilla(Items.STONE_BRICKS)).when("castle", p -> p.visit("realm_castle"))
+                .text("At the Castle Gates", "Vor den Burgtoren", "Find the castle of a foreign realm", "Finde die Burg eines fremden Reiches");
+        node("kingdoms/realm_lord", "kingdoms/realm_castle", ModItems.GEMSTONE_CROWN).challenge()
+                .when("lord", p -> p.kill(ModEntities.REALM_WARRIORS.get(WarriorRole.LORD).get()))
+                .text("Regicide", "Thronsturz", "Defeat the ruler of a foreign realm", "Besiege den Herrscher eines fremden Reiches");
+        // Land und Grenzen (3.0.1)
+        node("kingdoms/border_stone", "kingdoms/realm_warrior", () -> io.github.sirschrolli.kingdomsatwar.registry.Borders.BORDER_STONE.get())
+                .when("border", p -> granted())
+                .text("Border Walker", "Grenzgänger", "Read a border stone between two realms", "Lies einen Grenzstein zwischen zwei Reichen");
+        node("kingdoms/watchtower", "kingdoms/border_stone", () -> net.minecraft.world.item.Items.BELL).when("spotted", p -> granted())
+                .text("Spotted", "Entdeckt", "Be spotted by the watch of a border tower", "Lass dich von der Wache eines Grenzturms entdecken");
+        node("kingdoms/own_land", "kingdoms/border_stone", () -> io.github.sirschrolli.kingdomsatwar.registry.Borders.BORDER_STONE.get()).goal()
+                .when("land", p -> granted())
+                .text("My Land", "Mein Land", "Stake out the land of your settlement with border stones",
+                        "Stecke mit Grenzsteinen das Land deiner Siedlung ab");
+        // Verhandeln (3.0.2)
+        node("kingdoms/envoy", "kingdoms/realm_castle", () -> io.github.sirschrolli.kingdomsatwar.registry.Envoys.CHARTER.get())
+                .when("treaty", p -> granted())
+                .text("At the Negotiating Table", "Am Verhandlungstisch", "Make peace or a treaty with the envoy of a realm",
+                        "Schließe beim Gesandten eines Reichs Frieden oder einen Vertrag");
+        node("kingdoms/parole", "kingdoms/realm_warrior", () -> io.github.sirschrolli.kingdomsatwar.registry.Envoys.PAROLE.get())
+                .when("parole", p -> granted())
+                .text("On My Honour", "Auf mein Ehrenwort", "Defeat a knight who yields and gives you his word",
+                        "Besiege einen Ritter, der sich ergibt und dir sein Ehrenwort gibt");
+        node("kingdoms/alliance", "kingdoms/envoy", vanilla(Items.SHIELD)).goal()
+                .when("alliance", p -> granted())
+                .text("Brothers in Arms", "Waffenbrüder", "Forge an alliance with a realm", "Schließe ein Bündnis mit einem Reich");
+        // Reiche der Spieler (3.0.3)
+        node("kingdoms/lords_alliance", "kingdoms/own_land", () -> io.github.sirschrolli.kingdomsatwar.registry.Envoys.CHARTER.get())
+                .when("alliance", p -> granted())
+                .text("League of Lords", "Bund der Herren", "Forge an alliance with the realm of another player",
+                        "Schließe ein Bündnis mit dem Reich eines anderen Spielers");
+        node("kingdoms/feud", "kingdoms/own_land", vanilla(Items.IRON_SWORD)).when("feud", p -> granted())
+                .text("Letter of Defiance", "Fehdebrief", "Declare a feud on the realm of another player",
+                        "Sage dem Reich eines anderen Spielers die Fehde an");
+        node("kingdoms/liege", "kingdoms/lords_alliance", ModItems.GEMSTONE_CROWN).goal().when("liege", p -> granted())
+                .text("Liege Lord", "Lehnsherr", "Take the oath of fealty of another player", "Nimm den Lehnseid eines anderen Spielers an");
+        // Herrschen (3.0.4)
+        node("kingdoms/taxes", "kingdoms/own_land", ModItems.SILVER_COIN).when("taxes", p -> granted())
+                .text("Tax Collector", "Steuereintreiber", "Levy taxes on the citizens of your settlement",
+                        "Erhebe Steuern von den Bürgern deiner Siedlung");
+        node("kingdoms/uprising", "kingdoms/taxes", vanilla(Items.TORCH)).goal().when("quelled", p -> granted())
+                .text("Peace and Order", "Ruhe und Ordnung", "Put down an uprising of your citizens",
+                        "Schlag einen Aufstand deiner Bürger nieder");
+        node("kingdoms/levy", "kingdoms/own_land", vanilla(Items.GOAT_HORN)).when("levy", p -> granted())
+                .text("To Arms!", "Zu den Waffen!", "Call the levy of your fief villages", "Rufe den Heerbann deiner Lehensdörfer");
+        node("kingdoms/decree", "kingdoms/taxes", vanilla(Items.WRITABLE_BOOK)).goal().when("decree", p -> granted())
+                .text("By the Grace of God", "Von Gottes Gnaden", "Proclaim a royal decree", "Verkünde einen königlichen Erlass");
+        node("kingdoms/spy", "kingdoms/envoy", vanilla(Items.SPYGLASS)).when("spy", p -> granted())
+                .text("Master of Whisperers", "Meister der Flüsterer", "Complete a mission with one of your spies",
+                        "Schließe eine Mission mit einem deiner Spione erfolgreich ab");
+        node("kingdoms/siege", "kingdoms/realm_warrior", ModItems.CATAPULT_KIT).any()
+                .when("catapult", p -> p.has(ModItems.CATAPULT_KIT.get())).when("trebuchet", p -> p.has(ModItems.TREBUCHET_KIT.get()))
+                .when("ballista", p -> p.has(ModItems.BALLISTA_KIT.get())).when("ram", p -> p.has(ModItems.BATTERING_RAM_KIT.get()))
+                .when("tower", p -> p.has(ModItems.SIEGE_TOWER_KIT.get()))
+                .text("Siegecraft", "Belagerungskunst", "Get the kit for a siege engine", "Besorge dir den Bausatz einer Belagerungsmaschine");
+        node("kingdoms/command", "kingdoms/siege", ModItems.COMMAND_BATON).when("baton", p -> p.has(ModItems.COMMAND_BATON.get()))
+                .text("Commander", "Befehlshaber", "Get a command baton", "Besorge dir einen Befehlsstab");
+        // das Heerlager (3.0.6)
+        node("kingdoms/camp_rest", "kingdoms/command", io.github.sirschrolli.kingdomsatwar.registry.Camps.TENT).when("camp_rest", p -> granted())
+                .text("Night Camp", "Nachtlager", "Let one of your soldiers sleep through the night in a tent",
+                        "Lass einen deiner Soldaten die Nacht in einem Zelt durchschlafen");
+        node("kingdoms/hot_meal", "kingdoms/camp_rest", io.github.sirschrolli.kingdomsatwar.registry.Camps.FIELD_KITCHEN).when("hot_meal", p -> granted())
+                .text("Something Warm", "Was Warmes", "Have your soldiers eat stew from a field kitchen",
+                        "Lass deine Soldaten Eintopf aus einer Feldküche essen");
+        node("kingdoms/field_surgeon", "kingdoms/hot_meal", io.github.sirschrolli.kingdomsatwar.registry.Camps.BANDAGE).goal()
+                .when("field_surgeon", p -> granted())
+                .text("Patched Up", "Wieder zusammengeflickt", "Have a field surgeon bandage one of your wounded soldiers",
+                        "Lass einen Feldscher einen deiner Verwundeten verbinden");
+        node("kingdoms/backpack", "kingdoms/root", Backpacks.BACKPACK).any()
+                .when("backpack", p -> p.has(Backpacks.BACKPACK.get())).when("large", p -> p.has(Backpacks.LARGE_BACKPACK.get()))
+                .text("Packed and Ready", "Gepackt und bereit", "Get a backpack", "Besorge dir einen Rucksack");
+        node("kingdoms/large_backpack", "kingdoms/backpack", Backpacks.LARGE_BACKPACK).when("large", p -> p.has(Backpacks.LARGE_BACKPACK.get()))
+                .text("Room for Everything", "Platz für alles", "Get a large backpack", "Besorge dir einen großen Rucksack");
+        B jewel = node("kingdoms/accessory", "kingdoms/backpack", () -> AccessoryItems.ITEMS.values().iterator().next().get()).any();
+        AccessoryItems.ITEMS.forEach((accessory, item) -> jewel.when(accessory.name().toLowerCase(Locale.ROOT), p -> p.has(item.get())));
+        jewel.text("Bling", "Schmuckstück", "Find a ring or an amulet", "Finde einen Ring oder ein Amulett");
+    }
+
+    // =====================================================================================
+    // Drachen
+    // =====================================================================================
+
+    private static String elementEn(DragonType type) {
+        return switch (type) {
+            case FIRE -> "Fire";
+            case ICE -> "Ice";
+            case LIGHTNING -> "Lightning";
+            case NATURE -> "Nature";
+            case EARTH -> "Earth";
+            case WATER -> "Water";
+        };
+    }
+
+    private static String eggDe(DragonType type) {
+        return switch (type) {
+            case FIRE -> "Ei des Feuers";
+            case ICE -> "Ei des Eises";
+            case LIGHTNING -> "Ei des Blitzes";
+            case NATURE -> "Ei der Natur";
+            case EARTH -> "Ei der Erde";
+            case WATER -> "Ei des Wassers";
+        };
+    }
+
+    private static String dragonDe(DragonType type) {
+        return switch (type) {
+            case FIRE -> "Feuerdrache";
+            case ICE -> "Eisdrache";
+            case LIGHTNING -> "Blitzdrache";
+            case NATURE -> "Naturdrache";
+            case EARTH -> "Erddrache";
+            case WATER -> "Wasserdrache";
+        };
+    }
+
+    private static void dragons() {
+        root("dragons/root", ModBlocks.DRAGON_EGGS.get(DragonType.FIRE), "scales").text("Age of Dragons", "Zeitalter der Drachen",
+                "Eggs, wings and fire", "Eier, Schwingen und Feuer");
+        for (DragonType type : DragonType.values()) {
+            String id = type.id();
+            String en = elementEn(type);
+            node("dragons/egg_" + id, "dragons/root", ModBlocks.DRAGON_EGGS.get(type)).when("egg", p -> p.has(ModBlocks.DRAGON_EGGS.get(type).get()))
+                    .text("Egg of " + en, eggDe(type), "Find " + englishArticle(en) + en.toLowerCase(Locale.ROOT) + " dragon egg",
+                            "Finde ein " + dragonDe(type).replace("drache", "drachen-Ei"));
+            node("dragons/hatch_" + id, "dragons/egg_" + id, ModBlocks.DRAGON_EGGS.get(type)).goal()
+                    .when("hatched", p -> p.tamed(ModEntities.DRAGONS.get(type).get()))
+                    .text("Hatched: " + en + " Dragon", "Geschlüpft: " + dragonDe(type), "Hatch and raise " + englishArticle(en) + en.toLowerCase(Locale.ROOT) + " dragon",
+                            "Lass einen " + dragonDe(type) + "n schlüpfen und zieh ihn auf");
+        }
+        B keeper = node("dragons/keeper", "dragons/root", ModItems.DRAGON_FOOD).challenge();
+        for (DragonType type : DragonType.values()) {
+            keeper.when(type.id(), p -> p.tamed(ModEntities.DRAGONS.get(type).get()));
+        }
+        keeper.text("Dragon Keeper", "Drachenhüter", "Raise a dragon of every element", "Zieh einen Drachen jedes Elements auf");
+        B ride = node("dragons/ride", "dragons/root", vanilla(Items.SADDLE)).goal().any();
+        for (DragonType type : DragonType.values()) {
+            ride.when(type.id(), p -> p.rides(ModEntities.DRAGONS.get(type).get()));
+        }
+        ride.text("Dragon Rider", "Drachenreiter", "Ride your own dragon", "Reite auf deinem eigenen Drachen");
+        node("dragons/horn", "dragons/ride", ModItems.DRAGON_HORN).when("horn", p -> p.has(ModItems.DRAGON_HORN.get()))
+                .text("Call of the Horn", "Ruf des Horns", "Get a dragon horn to call your dragon", "Besorge dir ein Drachenhorn, das deinen Drachen ruft");
+        node("dragons/armor", "dragons/ride", ModItems.STEEL_DRAGON_ARMOR).when("armor", p -> p.has(ModItems.STEEL_DRAGON_ARMOR.get()))
+                .text("Armoured Wings", "Gepanzerte Schwingen", "Get steel armour for your dragon", "Besorge deinem Drachen eine Stahlrüstung");
+        node("dragons/draconium_armor", "dragons/armor", ModItems.DRACONIUM_DRAGON_ARMOR).goal()
+                .when("armor", p -> p.has(ModItems.DRACONIUM_DRAGON_ARMOR.get()))
+                .text("Scales of Draconium", "Schuppen aus Draconium", "Get draconium armour for your dragon",
+                        "Besorge deinem Drachen eine Rüstung aus Draconium");
+        node("dragons/glider", "dragons/root", ModItems.WYVERNIT_GLIDER).when("glider", p -> p.has(ModItems.WYVERNIT_GLIDER.get()))
+                .text("Wings of Wyvernit", "Wyvernit-Schwingen", "Get a wyvernit glider", "Besorge dir einen Wyvernit-Gleiter");
+        String[][] bosses = {
+                {"fire", "Ashes to Ashes", "Asche zu Asche", "Pyrrhon, the fire dragon", "Pyrrhon, den Feuerdrachen"},
+                {"ice", "Thaw", "Tauwetter", "Glaciara, the ice dragon", "Glaciara, die Eisdrachin"},
+                {"lightning", "Grounded", "Geerdet", "Voltarion, the lightning dragon", "Voltarion, den Blitzdrachen"},
+                {"nature", "Uprooted", "Entwurzelt", "Verdantis, the nature dragon", "Verdantis, den Naturdrachen"},
+                {"earth", "Landslide", "Erdrutsch", "Terragon, the earth dragon", "Terragon, den Erddrachen"},
+                {"water", "Low Tide", "Ebbe", "Thalassa, the water dragon", "Thalassa, die Wasserdrachin"}};
+        node("dragons/first_boss", "dragons/root", ModItems.DRACONIUM).goal().any()
+                .when("fire", p -> p.kill(ModEntities.bossType(DragonType.FIRE))).when("ice", p -> p.kill(ModEntities.bossType(DragonType.ICE)))
+                .when("lightning", p -> p.kill(ModEntities.bossType(DragonType.LIGHTNING)))
+                .when("nature", p -> p.kill(ModEntities.bossType(DragonType.NATURE)))
+                .when("earth", p -> p.kill(ModEntities.bossType(DragonType.EARTH))).when("water", p -> p.kill(ModEntities.bossType(DragonType.WATER)))
+                .text("Dragon's Blood", "Drachenblut", "Defeat an elemental dragon", "Besiege einen Elementardrachen");
+        for (String[] boss : bosses) {
+            DragonType type = DragonType.valueOf(boss[0].toUpperCase(Locale.ROOT));
+            node("dragons/boss_" + boss[0], "dragons/first_boss", ModBlocks.DRAGON_EGGS.get(type)).goal()
+                    .when("killed", p -> p.kill(ModEntities.bossType(type)))
+                    .text(boss[1], boss[2], "Defeat " + boss[3], "Besiege " + boss[4]);
+        }
+        B slayer = node("dragons/slayer", "dragons/first_boss", ModItems.DRACONIUM_SWORD).challenge();
+        for (String[] boss : bosses) {
+            DragonType type = DragonType.valueOf(boss[0].toUpperCase(Locale.ROOT));
+            slayer.when(boss[0], p -> p.kill(ModEntities.bossType(type)));
+        }
+        slayer.text("Dragonslayer", "Drachentöter", "Defeat all six elemental dragons", "Besiege alle sechs Elementardrachen");
+        node("dragons/nyxar", "dragons/slayer", vanilla(Items.DRAGON_HEAD)).challenge().when("killed", p -> p.kill(ModEntities.NYXAR.get()))
+                .text("Shadow of the Wing", "Schattenschwinge", "Defeat Nyxar, the shadow dragon", "Besiege Nyxar, den Schattendrachen");
+    }
+
+    // =====================================================================================
+    // Heldenweg
+    // =====================================================================================
+
+    private static void hero() {
+        root("hero/root", ModItems.HEART_CRYSTAL, "gold").text("The Hero's Path", "Der Heldenweg",
+                "Every fight and every journey makes you stronger", "Jeder Kampf und jede Reise macht dich stärker");
+        node("hero/heart_crystal", "hero/root", ModItems.HEART_CRYSTAL).when("crystal", p -> p.has(ModItems.HEART_CRYSTAL.get()))
+                .text("Stout Heart", "Beherztes Herz", "Find a heart crystal", "Finde einen Herzkristall");
+        node("hero/mana_crystal", "hero/heart_crystal", ModItems.MANA_CRYSTAL).when("crystal", p -> p.has(ModItems.MANA_CRYSTAL.get()))
+                .text("Spark of Magic", "Funke der Magie", "Find a mana crystal", "Finde einen Manakristall");
+        Object[][] ranks = {
+                {HeroLevel.Rank.WARRIOR, vanilla(Items.STONE_SWORD), "Warrior", "Krieger"},
+                {HeroLevel.Rank.KNIGHT, vanilla(Items.IRON_SWORD), "Knight", "Ritter"},
+                {HeroLevel.Rank.HERO, ModItems.STEEL_SWORD, "Hero", "Held"},
+                {HeroLevel.Rank.WARLORD, vanilla(Items.DIAMOND_SWORD), "Warlord", "Kriegsherr"},
+                {HeroLevel.Rank.LEGEND, ModItems.DRACONIUM_SWORD, "Legend", "Legende"},
+                {HeroLevel.Rank.MYTH, vanilla(Items.NETHERITE_SWORD), "Myth", "Mythos"},
+                {HeroLevel.Rank.DEMIGOD, vanilla(Items.TRIDENT), "Demigod", "Halbgott"},
+                {HeroLevel.Rank.TITAN, ModItems.TROLL_CLUB, "Titan", "Titan"},
+                {HeroLevel.Rank.STARWALKER, vanilla(Items.NETHER_STAR), "Starwalker", "Sternenwanderer"},
+                {HeroLevel.Rank.IMMORTAL, vanilla(Items.TOTEM_OF_UNDYING), "Immortal", "Unsterblicher"}};
+        String parent = "hero/root";
+        for (Object[] r : ranks) {
+            HeroLevel.Rank rank = (HeroLevel.Rank) r[0];
+            @SuppressWarnings("unchecked")
+            Supplier<? extends ItemLike> icon = (Supplier<? extends ItemLike>) r[1];
+            String id = "hero/rank_" + rank.getSerializedName();
+            B b = node(id, parent, icon).when("reached", p -> granted());
+            if (rank == HeroLevel.Rank.LEGEND || rank == HeroLevel.Rank.TITAN) {
+                b.goal();
+            } else if (rank == HeroLevel.Rank.IMMORTAL) {
+                b.challenge();
+            }
+            b.text(r[2] + " (" + rank.minLevel() + ")", r[3] + " (" + rank.minLevel() + ")", "Reach hero level " + rank.minLevel() + " and become "
+                    + englishArticle((String) r[2]) + ((String) r[2]).toLowerCase(Locale.ROOT), "Erreiche Heldenstufe " + rank.minLevel() + ": Du bist " + article((String) r[3]) + r[3]);
+            parent = id;
+        }
+        Object[][] titles = {
+                {HeroLevel.Title.LIGHTBRINGER, vanilla(Items.GLOWSTONE), "Lightbringer", "Lichtbringer"},
+                {HeroLevel.Title.DRAGONSLAYER, ModItems.DRAGON_HORN, "Dragonslayer", "Drachentöter"},
+                {HeroLevel.Title.SUNWARDEN, vanilla(Items.SUNFLOWER), "Sunwarden", "Sonnenwächter"},
+                {HeroLevel.Title.STARFORGER, vanilla(Items.ANVIL), "Starforger", "Sternenschmied"},
+                {HeroLevel.Title.WORLDKEEPER, vanilla(Items.ENDER_EYE), "Worldkeeper", "Weltenhüter"},
+                {HeroLevel.Title.ETERNAL, vanilla(Items.BEACON), "The Eternal", "Der Ewige"}};
+        for (Object[] t : titles) {
+            HeroLevel.Title title = (HeroLevel.Title) t[0];
+            @SuppressWarnings("unchecked")
+            Supplier<? extends ItemLike> icon = (Supplier<? extends ItemLike>) t[1];
+            String id = "hero/title_" + title.getSerializedName();
+            B b = node(id, parent, icon).when("reached", p -> granted());
+            if (title == HeroLevel.Title.ETERNAL) {
+                b.challenge();
+            } else {
+                b.goal();
+            }
+            b.text(t[2] + " (" + title.minLevel() + ")", t[3] + " (" + title.minLevel() + ")", "Reach hero level " + title.minLevel()
+                    + " and earn the title " + t[2], "Erreiche Heldenstufe " + title.minLevel() + " und den Titel „" + t[3] + "“");
+            parent = id;
+        }
+        // das Leben als Vampir (nur im Vampir-Modus – darum versteckt)
+        node("hero/vampire", "hero/root", ModItems.BLOOD_VIAL).goal().hidden().when("turned", p -> granted())
+                .text("Child of the Night", "Kind der Nacht", "Become a vampire", "Werde zum Vampir");
+        node("hero/coffin", "hero/vampire", () -> ModBlocks.COFFIN.get()).hidden().when("slept", p -> granted())
+                .text("Sleeping Through the Day", "Den Tag verschlafen", "Sleep through the day in a coffin", "Verschlafe den Tag in einem Sarg");
+        node("hero/bat", "hero/vampire", () -> net.minecraft.world.item.Items.PHANTOM_MEMBRANE).hidden().when("flew", p -> granted())
+                .text("On Leathery Wings", "Auf ledernen Schwingen", "Take the shape of a bat as a vampire",
+                        "Nimm als Vampir die Gestalt einer Fledermaus an");
+        node("hero/bloodlust", "hero/vampire", ModItems.BLOOD_VIAL).challenge().hidden().when("full", p -> granted())
+                .text("Bloodlust", "Blutrausch", "Hold the most blood points a vampire can carry", "Trage so viele Blutpunkte, wie ein Vampir nur kann");
+        // der Blutpfad (2.3.1)
+        node("hero/blood_skill", "hero/vampire", ModItems.BLOOD_VIAL).hidden().when("learned", p -> granted())
+                .text("The Blood Path", "Der Blutpfad", "Learn a skill on the blood path", "Lerne eine Fähigkeit des Blutpfads");
+        node("hero/blood_path", "hero/blood_skill", () -> net.minecraft.world.item.Items.WITHER_ROSE).challenge().hidden().when("max", p -> granted())
+                .text("Lord of the Night", "Herr der Nacht", "Reach the highest blood level", "Erreiche die höchste Blutstufe");
+    }
+
+    private static String englishArticle(String en) {
+        return "AEIOU".indexOf(en.charAt(0)) >= 0 ? "an " : "a ";
+    }
+
+    private static String article(String de) {
+        return switch (de) {
+            case "Legende" -> "eine ";
+            case "Titan", "Mythos" -> "ein ";
+            default -> "ein ";
+        };
+    }
+
+    // =====================================================================================
+    // Welten
+    // =====================================================================================
+
+    private static void worlds() {
+        root("worlds/root", vanilla(Items.ENDER_EYE), "stars").text("Beyond the Worlds", "Jenseits der Welten",
+                "Many worlds wait behind the gates", "Hinter den Toren warten viele Welten");
+        node("worlds/nether", "worlds/root", vanilla(Items.NETHERRACK)).when("entered", p -> p.enter(Level.NETHER))
+                .text("Into the Fire", "Hinab ins Feuer", "Enter the Nether", "Betritt den Nether");
+        node("worlds/end", "worlds/nether", vanilla(Items.END_STONE)).goal().when("entered", p -> p.enter(Level.END))
+                .text("The End?", "Das Ende?", "Enter the End", "Betritt das End");
+        B shores = node("worlds/end_biomes", "worlds/end", EndBlocks.ENDER_MOSS).goal();
+        for (String biome : END_BIOMES) {
+            shores.when(biome, p -> p.biome(modBiome(biome)));
+        }
+        shores.text("Far Shores", "Ferne Ufer", "Visit every new land of the End", "Besuche alle neuen Länder des Endes");
+        Object[][] worlds = {
+                {"shadow_world", ShadowBlocks.SHADOW_GRASS, "Into the Shadows", "In die Schatten", "Enter the shadow world", "Betritt die Schattenwelt"},
+                {"fae_realm", FaeBlocks.FAE_GRASS, "Fairy Tale", "Wie im Märchen", "Enter the fae realm", "Betritt das Feenreich"},
+                {"urmeer", SeaBlocks.PEARL, "The Primeval Sea", "Das Urmeer", "Enter the primeval sea", "Betritt das Urmeer"},
+                {"the_abyss", AbyssBlocks.WORLD_SEAM, "Into the Abyss", "In den Abgrund", "Enter the abyss", "Betritt den Abgrund"},
+                {"the_void", VoidBlocks.VOID_MOSS, "Into the Void", "Ins Nichts", "Enter the void", "Betritt die Leere"}};
+        for (Object[] w : worlds) {
+            String name = (String) w[0];
+            @SuppressWarnings("unchecked")
+            Supplier<? extends ItemLike> icon = (Supplier<? extends ItemLike>) w[1];
+            node("worlds/" + name, "worlds/root", icon).when("entered", p -> p.enter(dimension(name)))
+                    .text((String) w[2], (String) w[3], (String) w[4], (String) w[5]);
+        }
+        B all = node("worlds/wanderer", "worlds/root", vanilla(Items.COMPASS)).challenge();
+        all.when("nether", p -> p.enter(Level.NETHER)).when("end", p -> p.enter(Level.END));
+        for (Object[] w : worlds) {
+            String name = (String) w[0];
+            all.when(name, p -> p.enter(dimension(name)));
+        }
+        all.text("World Wanderer", "Weltenwanderer", "Set foot in every world", "Betritt jede Welt");
+        // die Wunder der anderen Welten
+        Object[][] sites = {
+                {"moon_temple", "worlds/shadow_world", ShadowBlocks.MOONSILVER_BLOCK, "Moonlit Halls", "Mondhallen", "Find the moon temple",
+                        "Finde den Mondtempel"},
+                {"fae_market", "worlds/fae_realm", Cuisine.FAE_BERRIES, "Fairy Market", "Feenmarkt", "Visit the fae market", "Besuche den Feenmarkt"},
+                {"sea_village", "worlds/urmeer", SeaBlocks.PEARL, "Merfolk", "Unter Meervolk", "Visit a village of the merfolk",
+                        "Besuche ein Dorf des Meervolks"},
+                {"chain_keep", "worlds/the_abyss", vanilla(Items.IRON_CHAIN), "Chained", "In Ketten", "Find the chain keep",
+                        "Finde die Kettenfeste"}};
+        for (Object[] s : sites) {
+            String structure = (String) s[0];
+            @SuppressWarnings("unchecked")
+            Supplier<? extends ItemLike> icon = (Supplier<? extends ItemLike>) s[2];
+            node("worlds/" + structure, (String) s[1], icon).when("visited", p -> p.visit(structure))
+                    .text((String) s[3], (String) s[4], (String) s[5], (String) s[6]);
+        }
+    }
+
+
+    // =====================================================================================
+    // Bezwinger
+    // =====================================================================================
+
+    private static void bosses() {
+        root("bosses/root", vanilla(Items.WITHER_SKELETON_SKULL), "crimson").text("Legends Must Fall", "Legenden fallen",
+                "Great foes wait for the brave", "Große Gegner warten auf die Mutigen");
+        // Mini-Bosse
+        Object[][] minis = {
+                {ModEntities.BROOD_MOTHER, vanilla(Items.SPIDER_EYE), "Nest Cleared", "Nest geräumt", "the Brood Mother", "die Brutmutter"},
+                {ModEntities.CRYPT_KING, vanilla(Items.BONE), "Rest in Peace", "Ruhe in Frieden", "Morvan, the Crypt King", "Morvan, den Gruftkönig"},
+                {ModEntities.RUNE_WARDEN, vanilla(Items.CHISELED_STONE_BRICKS), "Broken Runes", "Gebrochene Runen", "the Rune Warden",
+                        "den Runenwächter"},
+                {ModEntities.TROLL_FATHER, ModItems.TROLL_CLUB, "Troll Hunter", "Trolljäger", "Grumbold, the Troll Father", "Grumbold, den Trollvater"},
+                {ModEntities.GORRAK, vanilla(Items.IRON_BARS), "Jailbreak", "Ausbruch", "Gorrak, the Jailer", "Gorrak, den Kerkermeister"},
+                {ModEntities.CHORUS_WARDEN, vanilla(Items.CHORUS_FLOWER), "Weeding", "Unkraut jäten", "the Chorus Warden", "den Gartenhüter"},
+                {ModEntities.SHADOW_ARCHIVIST, vanilla(Items.BOOK), "Overdue", "Überfällig", "the Shadow Archivist", "den Schattenarchivar"},
+                {ModEntities.VOID_KEEPER, vanilla(Items.ENDER_PEARL), "Distorted", "Verzerrt", "the Warped Keeper", "den Verzerrten Wärter"},
+                {ModEntities.CHAIN_LORD, vanilla(Items.IRON_CHAIN), "Unchained", "Entfesselt", "the Chain Lord", "den Kettenfürsten"},
+                {ModEntities.GHOST_CAPTAIN, vanilla(Items.SPYGLASS), "Abandon Ship!", "Alle Mann von Bord!", "Captain Blacktide",
+                        "Kapitän Schwarzflut"},
+                {ModEntities.THORN_QUEEN, vanilla(Items.SWEET_BERRIES), "Crown of Thorns", "Dornenkrone", "the Thorn Queen", "die Dornenkönigin"},
+                {ModEntities.MINOTAUR, io.github.sirschrolli.kingdomsatwar.registry.Adventures.LABRYS, "Ariadne's Thread", "Ariadnes Faden",
+                        "Asterion, the Minotaur", "Asterion, den Minotaurus"}};
+        B firstMini = node("bosses/miniboss", "bosses/root", vanilla(Items.IRON_SWORD)).any();
+        for (Object[] m : minis) {
+            @SuppressWarnings("unchecked")
+            Supplier<? extends EntityType<?>> type = (Supplier<? extends EntityType<?>>) m[0];
+            firstMini.when(id(type), p -> p.kill(type.get()));
+        }
+        firstMini.text("Small but Mean", "Klein, aber gemein", "Defeat a mini-boss", "Besiege einen Mini-Boss");
+        B allMinis = node("bosses/miniboss_all", "bosses/miniboss", vanilla(Items.GOLDEN_SWORD)).challenge();
+        for (Object[] m : minis) {
+            @SuppressWarnings("unchecked")
+            Supplier<? extends EntityType<?>> type = (Supplier<? extends EntityType<?>>) m[0];
+            @SuppressWarnings("unchecked")
+            Supplier<? extends ItemLike> icon = (Supplier<? extends ItemLike>) m[1];
+            node("bosses/" + id(type), "bosses/miniboss", icon).when("killed", p -> p.kill(type.get()))
+                    .text((String) m[2], (String) m[3], "Defeat " + m[4], "Besiege " + m[5]);
+            allMinis.when(id(type), p -> p.kill(type.get()));
+        }
+        allMinis.text("Mini-Boss Hunter", "Mini-Boss-Jäger", "Defeat every mini-boss", "Besiege jeden Mini-Boss");
+        // die Magier der Elemente
+        String[][] mages = {
+                {"fire", "Burnt Out", "Ausgebrannt", "Ignatius, the fire mage", "Ignatius, den Feuermagier"},
+                {"ice", "Out in the Cold", "Eiskalt erwischt", "Isolde, the ice mage", "Isolde, die Eismagierin"},
+                {"lightning", "Short Circuit", "Kurzschluss", "Fulgor, the lightning mage", "Fulgor, den Blitzmagier"},
+                {"nature", "Wilted", "Verwelkt", "Sylvana, the nature mage", "Sylvana, die Naturmagierin"},
+                {"earth", "Dust to Dust", "Zu Staub", "Gorvan, the earth mage", "Gorvan, den Erdmagier"},
+                {"water", "Dried Up", "Ausgetrocknet", "Marena, the water mage", "Marena, die Wassermagierin"}};
+        B firstMage = node("bosses/mage", "bosses/root", vanilla(Items.ENCHANTED_BOOK)).goal().any();
+        B allMages = node("bosses/mage_all", "bosses/mage", ModItems.AETHERIT_STAFF).challenge();
+        for (String[] m : mages) {
+            DragonType type = DragonType.valueOf(m[0].toUpperCase(Locale.ROOT));
+            firstMage.when(m[0], p -> p.kill(ModEntities.MAGES.get(type).get()));
+            allMages.when(m[0], p -> p.kill(ModEntities.MAGES.get(type).get()));
+        }
+        firstMage.text("Spellbreaker", "Bannbrecher", "Defeat a mage of the elements in their tower", "Besiege einen Magier der Elemente in seinem Turm");
+        for (String[] m : mages) {
+            DragonType type = DragonType.valueOf(m[0].toUpperCase(Locale.ROOT));
+            node("bosses/mage_" + m[0], "bosses/mage", ModBlocks.DRAGON_EGGS.get(type)).goal()
+                    .when("killed", p -> p.kill(ModEntities.MAGES.get(type).get()))
+                    .text(m[1], m[2], "Defeat " + m[3], "Besiege " + m[4]);
+        }
+        allMages.text("Archmage's Bane", "Schrecken der Erzmagier", "Defeat all six mages of the elements", "Besiege alle sechs Magier der Elemente");
+        // die großen Gegner in Gruppen
+        group("sea", vanilla(Items.NAUTILUS_SHELL), "Lords of the Deep", "Herren der Tiefe", "Defeat a lord of the deep", "Besiege einen Herrn der Tiefe",
+                new Object[][] {
+                        {ModEntities.KRAKEN, vanilla(Items.INK_SAC), "Release the Kraken!", "Der Kraken", "the Kraken", "den Kraken"},
+                        {ModEntities.REEF_COLOSSUS, vanilla(Items.BRAIN_CORAL_BLOCK), "Shell Shock", "Schalentier", "Karkinos, the Reef Colossus",
+                                "Karkinos, den Riffkoloss"},
+                        {ModEntities.SEA_WITCH, vanilla(Items.PRISMARINE_SHARD), "Sea Change", "Gezeitenwechsel", "the Sea Witch", "die Meerhexe"},
+                        {ModEntities.ELDER_GUARDIAN, vanilla(Items.PRISMARINE_CRYSTALS), "Old Guard", "Alte Wache", "an ancient reef warden",
+                                "einen Uralten Riffwächter"}});
+        group("wild", vanilla(Items.MOSSY_COBBLESTONE), "Wild Legends", "Wilde Legenden", "Defeat a legend of the wild", "Besiege eine Legende der Wildnis",
+                new Object[][] {
+                        {ModEntities.STONE_KEEPER, vanilla(Items.CHISELED_STONE_BRICKS), "Set in Stone", "In Stein gemeißelt", "the Stone Keeper",
+                                "den Steinhüter"},
+                        {ModEntities.ANNI_TROLL, ModItems.TROLL_CLUB, "Fatal Error", "Systemabsturz", "Anni the Troll", "Anni den Troll"},
+                        {ModEntities.QUETZARA, vanilla(Items.FEATHER), "Feathered and Fallen", "Gefedert und gefallen", "Quetzara, the Feathered Serpent",
+                                "Quetzara, die Gefiederte Schlange"},
+                        {ModEntities.VENTOR, vanilla(Items.WIND_CHARGE), "Calm Winds", "Windstille", "Ventor, Gladiator of the Winds",
+                                "Ventor, den Gladiator der Winde"},
+                        {ModEntities.MOTH_QUEEN, vanilla(Items.GLOW_BERRIES), "Lights Out", "Licht aus", "Noctua, the Moth Queen",
+                                "Noctua, die Mottenkönigin"}});
+        group("fire", vanilla(Items.BLAZE_POWDER), "Fire and Ash", "Feuer und Asche", "Defeat a master of fire", "Besiege einen Meister des Feuers",
+                new Object[][] {
+                        {ModEntities.IGNARA, vanilla(Items.FIRE_CHARGE), "Extinguished", "Gelöscht", "Ignara, the Flame Priestess",
+                                "Ignara, die Flammenpriesterin"},
+                        {ModEntities.GLUTSCHMIED, vanilla(Items.ANVIL), "Forged in Fire", "Im Feuer geschmiedet", "Malleus, the Ember Smith",
+                                "Malleus, den Glutschmied"},
+                        {ModEntities.WITHER, vanilla(Items.NETHER_STAR), "King of Ashes", "König der Asche", "the Ash King",
+                                "den Aschenkönig"}});
+        group("stars", vanilla(Items.AMETHYST_SHARD), "Starfall", "Sternenfall", "Defeat a power of the stars", "Besiege eine Macht der Sterne",
+                new Object[][] {
+                        {ModEntities.STAR_WEAVER, vanilla(Items.STRING), "Unravelled", "Aufgeribbelt", "the Star Weaver", "die Sternenweberin"},
+                        {ModEntities.ASTERIA, vanilla(Items.FIREWORK_STAR), "Shooting Star", "Sternschnuppe", "Asteria, the Star Rider",
+                                "Asteria, die Sternenreiterin"},
+                        {ModEntities.PHASMOR, vanilla(Items.ENDER_PEARL), "Out of Phase", "Aus dem Takt", "Phasmor, the Voidwalker King",
+                                "Phasmor, den Leerwandlerkönig"},
+                        {ModEntities.HOUR_WARDEN, vanilla(Items.CLOCK), "Time's Up", "Die Zeit ist um", "the Hour Warden", "den Stundenwächter"},
+                        {ModEntities.SORDIN, vanilla(Items.NOTE_BLOCK), "The Sound of Silence", "Klang der Stille", "Sordin, the Cantor of Silence",
+                                "Sordin, den Kantor der Stille"},
+                        {ModEntities.SOUL_SHEPHERD, vanilla(Items.SOUL_LANTERN), "Lost Sheep", "Verlorene Schafe", "the Soul Shepherd",
+                                "den Seelenhirten"},
+                        {ModEntities.MISS_MYSTIK, vanilla(Items.RABBIT_FOOT), "Curtain Call", "Vorhang zu", "MissMystik, the Fae Illusionist",
+                                "MissMystik, die Feen-Zauberkünstlerin"}});
+        group("depths", vanilla(Items.SCULK), "From the Depths", "Aus der Tiefe", "Defeat an ancient foe", "Besiege einen uralten Feind",
+                new Object[][] {
+                        {ModEntities.WARDEN, vanilla(Items.ECHO_SHARD), "Silent Steps", "Leise Schritte", "a Deep Warden",
+                                "einen Tiefenhüter"},
+                        {(Supplier<EntityType<?>>) () -> EntityTypes.ENDER_DRAGON, vanilla(Items.DRAGON_EGG), "Free the End", "Befreie das End", "the Ender Dragon",
+                                "den Enderdrachen"}});
+        // die letzten Gegner: der Zerbrochene König, der Weltenfresser, der Schöpfer
+        node("bosses/shattered_king", "bosses/root", vanilla(Items.GOLDEN_HELMET)).challenge()
+                .when("killed", p -> p.kill(ModEntities.SHATTERED_KING.get()))
+                .text("The Crown Shatters", "Die Krone zerbricht", "Defeat the Shattered King", "Besiege den Zerbrochenen König");
+        node("bosses/world_eater", "bosses/shattered_king", vanilla(Items.GRASS_BLOCK)).challenge()
+                .when("killed", p -> p.kill(ModEntities.WORLD_EATER.get()))
+                .text("Saviour of Worlds", "Retter der Welten", "Defeat the World-Eater", "Besiege den Weltenfresser");
+        node("bosses/schrolli", "bosses/world_eater", vanilla(Items.COMMAND_BLOCK)).challenge().hidden()
+                .when("killed", p -> p.kill(ModEntities.SCHROLLI.get()))
+                .text("Creator's End", "Gegen den Schöpfer", "Defeat Schrolli the Creator", "Besiege Schrolli den Schöpfer");
+    }
+
+    /** Eine Gruppe großer Gegner: der erste Sieg öffnet sie, darunter jeder einzeln. */
+    private static void group(String name, Supplier<? extends ItemLike> icon, String en, String de, String enDesc, String deDesc, Object[][] foes) {
+        B first = node("bosses/" + name, "bosses/root", icon).goal().any();
+        for (Object[] f : foes) {
+            @SuppressWarnings("unchecked")
+            Supplier<? extends EntityType<?>> type = (Supplier<? extends EntityType<?>>) f[0];
+            first.when(id(type), p -> p.kill(type.get()));
+        }
+        first.text(en, de, enDesc, deDesc);
+        for (Object[] f : foes) {
+            @SuppressWarnings("unchecked")
+            Supplier<? extends EntityType<?>> type = (Supplier<? extends EntityType<?>>) f[0];
+            @SuppressWarnings("unchecked")
+            Supplier<? extends ItemLike> foeIcon = (Supplier<? extends ItemLike>) f[1];
+            node("bosses/" + id(type), "bosses/" + name, foeIcon).goal().when("killed", p -> p.kill(type.get()))
+                    .text((String) f[2], (String) f[3], "Defeat " + f[4], "Besiege " + f[5]);
+        }
+    }
+
+    private static String id(Supplier<? extends EntityType<?>> type) {
+        return net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type.get()).getPath();
+    }
+
+    // =====================================================================================
+    // Abenteuer
+    // =====================================================================================
+
+    private static void adventure() {
+        root("adventure/root", vanilla(Items.FILLED_MAP), "moss").text("Adventure Calls", "Das Abenteuer ruft",
+                "Wonders, ruins and treasures all over the world", "Wunder, Ruinen und Schätze überall in der Welt");
+        Object[][] sites = {
+                {"crypt", vanilla(Items.BONE_BLOCK), "Crypt Raider", "Gruftplünderer", "Enter a crypt", "Betritt eine Gruft"},
+                {"dwarf_hall", vanilla(Items.IRON_PICKAXE), "Under the Mountain", "Unter dem Berg", "Find a hall of the dwarves",
+                        "Finde eine Halle der Zwerge"},
+                {"brood_grotto", vanilla(Items.COBWEB), "Spider's Den", "Im Spinnennest", "Find a brood grotto", "Finde eine Brutgrotte"},
+                {"buried_abbey", vanilla(Items.CANDLE), "Buried Faith", "Verschüttete Abtei", "Find a buried abbey", "Finde eine verschüttete Abtei"},
+                {"sunken_temple", vanilla(Items.PRISMARINE_BRICKS), "Sunken", "Versunken", "Find a sunken temple", "Finde einen versunkenen Tempel"},
+                {"serpent_temple", vanilla(Items.MOSSY_STONE_BRICKS), "Temple of the Serpent", "Tempel der Schlange", "Find the temple of the serpent",
+                        "Finde den Tempel der Schlange"},
+                {"robber_castle", ModItems.STEEL_SWORD, "Robbers' Nest", "Räubernest", "Find the castle of the robber knight",
+                        "Finde die Burg des Raubritters"},
+                {"fallen_star", vanilla(Items.NETHER_STAR), "Starstruck", "Vom Himmel gefallen", "Find a fallen star", "Finde einen gefallenen Stern"},
+                {"alchemist_tower", vanilla(Items.BREWING_STAND), "Alchemy", "Alchemie", "Find an alchemist's tower", "Finde einen Alchemistenturm"},
+                {"witch_tree", vanilla(Items.CAULDRON), "Witching Hour", "Hexenstunde", "Find a witch tree", "Finde einen Hexenbaum"},
+                {"lighthouse", vanilla(Items.LANTERN), "Guiding Light", "Leuchtfeuer", "Find a lighthouse", "Finde einen Leuchtturm"},
+                {"galleon", vanilla(Items.OAK_BOAT), "Shipwrecked", "Schiffbruch", "Find a sunken galleon", "Finde eine versunkene Galeone"},
+                {"hunting_lodge", vanilla(Items.BOW), "Tally-Ho", "Halali", "Find a hunting lodge", "Finde eine Jagdhütte"},
+                {"trial_arena", vanilla(Items.TRIAL_KEY), "Arena Champion", "Arenakämpfer", "Find a trial arena", "Finde eine Prüfungsarena"},
+                {"crystal_grotto", vanilla(Items.AMETHYST_CLUSTER), "Geode Explorer", "Geodenforscher", "Find a crystal grotto deep underground",
+                        "Finde eine Kristallgrotte tief unter der Erde"},
+                {"forgotten_vault", vanilla(Items.IRON_BARS), "Forgotten, Not Lost", "Vergessen, nicht verloren",
+                        "Find a forgotten vault deep underground", "Finde ein vergessenes Gewölbe tief unter der Erde"},
+                {"labyrinth", vanilla(Items.OAK_LEAVES), "Amazed", "Verirrt", "Find a labyrinth", "Finde ein Labyrinth"},
+                {"deep_dungeon", vanilla(Items.IRON_CHAIN), "Into the Depths", "Hinab in die Tiefe", "Find a deep dungeon",
+                        "Finde einen Tiefen Kerker"},
+                {"pirate_ship", io.github.sirschrolli.kingdomsatwar.registry.Adventures.CUTLASS, "Jolly Roger", "Totenkopfflagge",
+                        "Find a pirate ship", "Finde ein Piratenschiff"},
+                {"pirate_bay", io.github.sirschrolli.kingdomsatwar.registry.Cuisine.RUM, "Yo Ho Ho", "Jo-ho-ho", "Find a pirate bay",
+                        "Finde eine Piratenbucht"},
+                {"treasure_isle", vanilla(Items.BURIED_TREASURE_MAP), "X Marks the Spot", "X markiert die Stelle", "Find a treasure isle",
+                        "Finde eine Schatzinsel"}};
+        B wanderer = node("adventure/wanderer", "adventure/root", vanilla(Items.COMPASS)).challenge();
+        for (Object[] s : sites) {
+            String structure = (String) s[0];
+            @SuppressWarnings("unchecked")
+            Supplier<? extends ItemLike> icon = (Supplier<? extends ItemLike>) s[1];
+            node("adventure/" + structure, "adventure/root", icon).when("visited", p -> p.visit(structure))
+                    .text((String) s[2], (String) s[3], (String) s[4], (String) s[5]);
+            wanderer.when(structure, p -> p.visit(structure));
+        }
+        wanderer.text("Seen It All", "Alles gesehen", "Find all of these wonders", "Finde alle diese Wunder");
+        // der Tiefe Kerker (3.1.2): bis auf die tiefste Ebene (das meldet DeepDungeonWatch)
+        node("adventure/deep_dungeon_bottom", "adventure/deep_dungeon", vanilla(Items.SOUL_LANTERN)).goal().when("bottom", p -> granted())
+                .text("Rock Bottom", "Bis auf den Grund", "Reach the deepest level of a deep dungeon",
+                        "Erreiche die tiefste Ebene eines Tiefen Kerkers");
+        // die Piraten (3.1.3): den Kapitän besiegen; den Schatz der Schatzinsel ausgraben (das meldet PirateEvents)
+        node("adventure/pirate_captain", "adventure/pirate_ship", vanilla(Items.SPYGLASS))
+                .when("captain", p -> p.kill(ModEntities.PIRATE_CAPTAIN.get()))
+                .text("Keelhauled", "Kielgeholt", "Defeat a pirate captain", "Besiege einen Piratenkapitän");
+        node("adventure/pirate_treasure", "adventure/treasure_isle", vanilla(Items.HEART_OF_THE_SEA)).goal().when("treasure", p -> granted())
+                .text("Dead Men Tell No Tales", "Tote reden nicht", "Dig up the treasure of a treasure isle",
+                        "Grabe den Schatz einer Schatzinsel aus");
+        // die Spiegelwelt (3.2.2): durch einen alten Spiegel treten; den Schatz eines Spiegelsaals heben (das meldet MirrorWorlds) –
+        // bewusst nicht unter den Wundern des Wanderers, dafür sind die Spiegel zu selten
+        node("adventure/mirror_realm", "adventure/root", io.github.sirschrolli.kingdomsatwar.registry.Mirrors.ANCIENT_MIRROR)
+                .when("entered", p -> p.enter(io.github.sirschrolli.kingdomsatwar.mirror.MirrorRealm.LEVEL))
+                .text("Mirror, Mirror", "Spieglein, Spieglein", "Step through an ancient mirror", "Tritt durch einen alten Spiegel");
+        node("adventure/mirror_treasure", "adventure/mirror_realm", io.github.sirschrolli.kingdomsatwar.registry.Mirrors.MIRROR_SHARD).challenge()
+                .when("treasure", p -> granted())
+                .text("Who's the Fairest of Them All?", "Wer ist die Schönste im ganzen Land?",
+                        "Defeat your own reflections and claim the treasure of a mirror island",
+                        "Besiege deine eigenen Spiegelbilder und hebe den Schatz einer Spiegelinsel");
+        // Geheimgänge (3.2.3): einen Geheimgang mit einem verborgenen Schalter öffnen (das meldet der Schalter)
+        node("adventure/secret_passage", "adventure/root", io.github.sirschrolli.kingdomsatwar.registry.Secrets.LOOSE_BOOK)
+                .when("opened", p -> granted())
+                .text("Open Sesame!", "Sesam, öffne dich!", "Open a secret passage with a hidden switch",
+                        "Öffne einen Geheimgang mit einem verborgenen Schalter");
+        // die Kreaturen der Nacht
+        Object[][] creatures = {
+                {ModEntities.WEREWOLF, vanilla(Items.BONE), "Silver Bullet", "Silberkugel", "Defeat a werewolf", "Besiege einen Werwolf"},
+                {ModEntities.VAMPIRE, ModItems.BLOOD_VIAL, "Stake Through the Heart", "Pflock ins Herz", "Defeat a vampire", "Besiege einen Vampir"},
+                {ModEntities.CAVE_TROLL, ModItems.TROLL_CLUB, "Troll Toll", "Trollzoll", "Defeat a cave troll", "Besiege einen Höhlentroll"},
+                {ModEntities.LINDWORM, ModItems.WYVERNIT, "Wyrm Slayer", "Wurmtöter", "Defeat a lindworm", "Besiege einen Lindwurm"}};
+        B monsters = node("adventure/monster_hunter", "adventure/root", vanilla(Items.CROSSBOW)).goal();
+        for (Object[] c : creatures) {
+            @SuppressWarnings("unchecked")
+            Supplier<? extends EntityType<?>> type = (Supplier<? extends EntityType<?>>) c[0];
+            @SuppressWarnings("unchecked")
+            Supplier<? extends ItemLike> icon = (Supplier<? extends ItemLike>) c[1];
+            node("adventure/" + id(type), "adventure/root", icon).when("killed", p -> p.kill(type.get()))
+                    .text((String) c[2], (String) c[3], (String) c[4], (String) c[5]);
+            monsters.when(id(type), p -> p.kill(type.get()));
+        }
+        monsters.text("Monster Hunter", "Monsterjäger", "Defeat a werewolf, a vampire, a cave troll and a lindworm",
+                "Besiege einen Werwolf, einen Vampir, einen Höhlentroll und einen Lindwurm");
+        // der Blutmond (2.4.0)
+        node("adventure/blood_moon", "adventure/root", () -> io.github.sirschrolli.kingdomsatwar.registry.Sky.BLOOD_MOON_SHARD.get())
+                .when("survived", p -> granted())
+                .text("Blood Moon", "Blutmond", "Survive a night under the blood moon", "Überstehe eine Nacht unter dem Blutmond");
+        node("adventure/blood_moon_hunter", "adventure/blood_moon", vanilla(Items.NETHERITE_SWORD)).challenge().when("hunted", p -> granted())
+                .text("Under a Red Sky", "Unter rotem Himmel", "Defeat 25 monsters during a single blood moon",
+                        "Besiege in einer einzigen Blutmondnacht 25 Monster");
+        // Sternschnuppen und Meteoriten (2.4.2)
+        node("adventure/meteor_shower", "adventure/root", vanilla(Items.FIREWORK_STAR)).when("shower", p -> granted())
+                .text("Shooting Stars", "Sternschnuppen", "Watch a night of shooting stars", "Erlebe eine Sternschnuppennacht");
+        node("adventure/meteorite", "adventure/meteor_shower", () -> io.github.sirschrolli.kingdomsatwar.registry.Sky.RAW_METEORIC_IRON.get())
+                .when("iron", p -> p.has(io.github.sirschrolli.kingdomsatwar.registry.Sky.RAW_METEORIC_IRON.get()))
+                .text("Fallen from the Sky", "Vom Himmel gefallen", "Mine meteoric iron from a meteorite", "Gewinne Meteoreisen aus einem Meteoriten");
+        node("adventure/meteor_blade", "adventure/meteorite", () -> io.github.sirschrolli.kingdomsatwar.registry.Sky.METEOR_BLADE.get()).goal()
+                .when("blade", p -> p.has(io.github.sirschrolli.kingdomsatwar.registry.Sky.METEOR_BLADE.get()))
+                .text("Starsmith", "Sternenschmied", "Forge the Meteor Blade", "Schmiede die Meteorklinge");
+        // die Jahreszeiten (2.4.1)
+        node("adventure/four_seasons", "adventure/root", vanilla(Items.CLOCK)).when("year", p -> granted())
+                .text("A Whole Year", "Ein ganzes Jahr", "Live through spring, summer, autumn and winter",
+                        "Erlebe Frühling, Sommer, Herbst und Winter");
+        // die Dorffeste (2.4.3)
+        node("adventure/village_festival", "adventure/four_seasons", () -> io.github.sirschrolli.kingdomsatwar.registry.Sky.CANDY_APPLE.get())
+                .when("festival", p -> granted())
+                .text("Village Fair", "Dorffest", "Celebrate a village festival", "Feiere ein Dorffest mit");
+        node("adventure/festival_year", "adventure/village_festival", vanilla(Items.FIREWORK_ROCKET)).goal().when("year", p -> granted())
+                .text("A Year of Festivals", "Ein Jahr voller Feste", "Celebrate the May Day, Midsummer, Harvest and Lights festivals",
+                        "Feiere Maifest, Sonnwendfest, Erntedankfest und Lichterfest");
+        // Küche und Taverne
+        node("adventure/home_cooking", "adventure/root", ModItems.VEGETABLE_STEW).any()
+                .when("stew", p -> p.eat(ModItems.VEGETABLE_STEW.get())).when("meat_pie", p -> p.eat(ModItems.MEAT_PIE.get()))
+                .when("apple_pie", p -> p.eat(ModItems.APPLE_PIE.get())).when("garlic_bread", p -> p.eat(ModItems.GARLIC_BREAD.get()))
+                .text("Home Cooking", "Hausmannskost", "Eat a home-cooked meal", "Iss ein selbst gekochtes Gericht");
+        B gourmet = node("adventure/gourmet", "adventure/home_cooking", ModItems.MEAT_PIE).challenge();
+        List<Supplier<? extends ItemLike>> dishes = List.of(ModItems.BREAD_ROLL, ModItems.VEGETABLE_STEW, ModItems.MEAT_PIE, ModItems.APPLE_PIE,
+                ModItems.COOKED_VENISON, ModItems.GARLIC_BREAD, Cuisine.FLOAT_BERRIES, Cuisine.STARFRUIT, Cuisine.FAE_BERRIES, Cuisine.CHAOS_BEANS);
+        for (Supplier<? extends ItemLike> dish : dishes) {
+            gourmet.when(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(dish.get().asItem()).getPath(), p -> p.eat(dish.get()));
+        }
+        gourmet.text("Gourmet", "Feinschmecker", "Taste dishes and fruits from every world", "Koste Gerichte und Früchte aus allen Welten");
+        node("adventure/tavern", "adventure/home_cooking", ModItems.ALE).any()
+                .when("ale", p -> p.eat(ModItems.ALE.get())).when("wine", p -> p.eat(ModItems.WINE.get())).when("mead", p -> p.eat(ModItems.MEAD.get()))
+                .text("Cheers!", "Prost!", "Have a drink in good company", "Trink einen in guter Gesellschaft");
+        // Begleiter (seit 2.0)
+        node("adventure/companion", "adventure/root", vanilla(Items.LEAD)).any()
+                .when("snow_leopard", p -> p.tamed(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.SNOW_LEOPARD.get()))
+                .when("ember_salamander", p -> p.tamed(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.EMBER_SALAMANDER.get()))
+                .when("mushroomling", p -> p.tamed(ModEntities.MUSHROOMLING.get()))
+                .when("wolf", p -> p.tamed(ModEntities.WOLF.get())).when("cat", p -> p.tamed(ModEntities.CAT.get()))
+                .when("parrot", p -> p.tamed(ModEntities.PARROT.get()))
+                .when("griffin", p -> p.tamed(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.GRIFFIN.get()))
+                .when("raven", p -> p.tamed(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.RAVEN.get()))
+                .when("owl", p -> p.tamed(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.OWL.get()))
+                .when("fox", p -> p.tamed(ModEntities.FOX.get()))
+                .text("Faithful Friend", "Treuer Gefährte", "Tame a companion", "Zähme einen Begleiter");
+        // die neuen Begleiter (2.5.4): Rabe, Eule und Fuchs – und alle drei
+        node("adventure/raven", "adventure/companion", io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.RAVEN_SPAWN_EGG)
+                .when("raven", p -> p.tamed(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.RAVEN.get()))
+                .text("A Glint of Gold", "Glänzende Freundschaft", "Win a raven over with gold", "Gewinne einen Raben mit Gold");
+        node("adventure/owl", "adventure/companion", io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.OWL_SPAWN_EGG)
+                .when("owl", p -> p.tamed(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.OWL.get()))
+                .text("Night Watch", "Nachtwache", "Tame an owl", "Zähme eine Eule");
+        node("adventure/fox", "adventure/companion", vanilla(Items.CHICKEN))
+                .when("fox", p -> p.tamed(ModEntities.FOX.get()))
+                .text("Sly Companion", "Schlauer Gefährte", "Tame a fox with raw chicken", "Zähme einen Fuchs mit rohem Hühnchen");
+        node("adventure/wild_companions", "adventure/companion", vanilla(Items.SPYGLASS)).challenge()
+                .when("raven", p -> p.tamed(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.RAVEN.get()))
+                .when("owl", p -> p.tamed(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.OWL.get()))
+                .when("fox", p -> p.tamed(ModEntities.FOX.get()))
+                .text("Feather, Fang and Fur", "Feder, Fang und Fell", "Tame a raven, an owl and a fox",
+                        "Zähme einen Raben, eine Eule und einen Fuchs");
+        // der Greif (2.5.3): zähmen, fliegen, der Zugriff aus dem Sturzflug
+        node("adventure/griffin", "adventure/companion", vanilla(Items.RABBIT))
+                .when("griffin", p -> p.tamed(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.GRIFFIN.get()))
+                .text("Griffin Tamer", "Greifenzähmer", "Tame a griffin", "Zähme einen Greif");
+        node("adventure/griffin_flight", "adventure/griffin", vanilla(Items.SADDLE)).goal()
+                .when("flight", p -> granted())
+                .text("High on a Griffin", "Hoch zu Greif", "Fly your griffin 30 blocks above the ground",
+                        "Flieg auf deinem Greif dreißig Blöcke über dem Boden");
+        node("adventure/griffin_dive", "adventure/griffin_flight", vanilla(Items.FEATHER)).challenge()
+                .when("dive", p -> granted())
+                .text("Talons First", "Fänge voran", "Strike a creature from your griffin's back in a dive",
+                        "Schlag vom Rücken deines Greifen im Sturzflug zu");
+        node("adventure/companions_all", "adventure/companion", vanilla(Items.RED_MUSHROOM)).challenge()
+                .when("snow_leopard", p -> p.tamed(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.SNOW_LEOPARD.get()))
+                .when("ember_salamander", p -> p.tamed(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.EMBER_SALAMANDER.get()))
+                .when("mushroomling", p -> p.tamed(ModEntities.MUSHROOMLING.get()))
+                .text("Menagerie", "Tierische Gefährten", "Tame a snow leopard, an ember salamander and a mushroomling",
+                        "Zähme einen Schneeleoparden, einen Glutsalamander und einen Pilzling");
+        // Rätsel-Schatzsuche (2.6.0): einen Rätselschatz heben
+        node("adventure/riddle_treasure", "adventure/root", () -> io.github.sirschrolli.kingdomsatwar.registry.Riddles.RIDDLE_MAP.get())
+                .when("treasure", p -> granted())
+                .text("The Riddle's Answer", "Des Rätsels Lösung", "Follow every verse of a riddle map to its buried treasure",
+                        "Folge allen Versen einer Rätselkarte bis zu ihrem vergrabenen Schatz");
+        node("adventure/fishing", "adventure/root", vanilla(Items.FISHING_ROD)).when("caught", ModAdvancements::fished)
+                .text("Gone Fishing", "Petri Heil", "Catch something with a fishing rod", "Fang etwas mit der Angel");
+        node("adventure/waystone", "adventure/root", ModItems.WAYSTONE_COMPASS).when("compass", p -> p.has(ModItems.WAYSTONE_COMPASS.get()))
+                .text("Waypoints", "Wegsteine", "Get a waystone compass", "Besorge dir einen Wegstein-Kompass");
+    }
+
+    // =====================================================================================
+    // Die Fortschritte von Minecraft verschwinden
+    // =====================================================================================
+
+    /**
+     * Ersetzt jeden Fortschritt von Minecraft (außer den unsichtbaren Rezept-Fortschritten) durch eine Datei unter demselben
+     * Namen, die nie geladen wird (Bedingung {@code neoforge:never}): Die Daten der Mod liegen über denen des Spiels, also
+     * bleibt der Eintrag ganz weg – so gibt es im Spiel nur noch die eigenen Reiter.
+     */
+    public record VanillaRemoval(net.minecraft.data.PackOutput output) implements net.minecraft.data.DataProvider {
+        @Override
+        public java.util.concurrent.CompletableFuture<?> run(net.minecraft.data.CachedOutput cache) {
+            net.minecraft.data.PackOutput.PathProvider paths = this.output.createRegistryElementsPathProvider(Registries.ADVANCEMENT);
+            com.google.gson.JsonObject condition = new com.google.gson.JsonObject();
+            condition.addProperty("type", "neoforge:never");
+            com.google.gson.JsonArray conditions = new com.google.gson.JsonArray();
+            conditions.add(condition);
+            com.google.gson.JsonObject never = new com.google.gson.JsonObject();
+            never.add("neoforge:conditions", conditions);
+            return java.util.concurrent.CompletableFuture.allOf(VANILLA.stream()
+                    .map(path -> net.minecraft.data.DataProvider.saveStable(cache, never, paths.json(Identifier.withDefaultNamespace(path))))
+                    .toArray(java.util.concurrent.CompletableFuture[]::new));
+        }
+
+        @Override
+        public String getName() {
+            return "Kingdoms at War: ohne die Fortschritte von Minecraft";
+        }
+    }
+
+    /** Alle Fortschritte von Minecraft 26.3 außer den Rezepten. */
+    private static final List<String> VANILLA = List.of(
+            "adventure/adventuring_time", "adventure/arbalistic", "adventure/avoid_vibration", "adventure/blowback", "adventure/brush_armadillo",
+            "adventure/bullseye", "adventure/craft_decorated_pot_using_only_sherds", "adventure/crafters_crafting_crafters",
+            "adventure/fall_from_world_height", "adventure/heart_transplanter", "adventure/hero_of_the_village", "adventure/honey_block_slide",
+            "adventure/kill_a_mob", "adventure/kill_all_mobs", "adventure/kill_mob_near_sculk_catalyst", "adventure/lighten_up",
+            "adventure/lightning_rod_with_villager_no_fire", "adventure/minecraft_trials_edition", "adventure/ol_betsy", "adventure/overoverkill",
+            "adventure/play_jukebox_in_meadows", "adventure/read_power_of_chiseled_bookshelf", "adventure/revaulting", "adventure/root",
+            "adventure/salvage_sherd", "adventure/shoot_arrow", "adventure/sleep_in_bed", "adventure/sniper_duel", "adventure/spear_many_mobs",
+            "adventure/spyglass_at_dragon", "adventure/spyglass_at_ghast", "adventure/spyglass_at_parrot", "adventure/summon_iron_golem",
+            "adventure/throw_trident", "adventure/totem_of_undying", "adventure/trade", "adventure/trade_at_world_height",
+            "adventure/trim_with_all_exclusive_armor_patterns", "adventure/trim_with_any_armor_pattern", "adventure/two_birds_one_arrow",
+            "adventure/under_lock_and_key", "adventure/use_lodestone", "adventure/very_very_frightening", "adventure/voluntary_exile",
+            "adventure/walk_on_powder_snow_with_leather_boots", "adventure/who_needs_rockets", "adventure/whos_the_pillager_now",
+            "end/dragon_breath", "end/dragon_egg", "end/elytra", "end/enter_end_gateway", "end/find_end_city", "end/kill_dragon", "end/levitate",
+            "end/respawn_dragon", "end/root", "husbandry/allay_deliver_cake_to_note_block", "husbandry/allay_deliver_item_to_player",
+            "husbandry/axolotl_in_a_bucket", "husbandry/balanced_diet", "husbandry/bred_all_animals", "husbandry/breed_an_animal",
+            "husbandry/complete_catalogue", "husbandry/feed_snifflet", "husbandry/fishy_business", "husbandry/froglights",
+            "husbandry/kill_axolotl_target", "husbandry/leash_all_frog_variants", "husbandry/make_a_sign_glow", "husbandry/obtain_netherite_hoe",
+            "husbandry/obtain_sniffer_egg", "husbandry/place_dried_ghast_in_water", "husbandry/plant_any_sniffer_seed", "husbandry/plant_seed",
+            "husbandry/remove_wolf_armor", "husbandry/repair_wolf_armor", "husbandry/ride_a_boat_with_a_goat", "husbandry/root",
+            "husbandry/safely_harvest_honey", "husbandry/silk_touch_nest", "husbandry/tactical_fishing", "husbandry/tadpole_in_a_bucket",
+            "husbandry/tame_an_animal", "husbandry/uh_oh", "husbandry/wax_off", "husbandry/wax_on", "husbandry/whole_pack", "nether/all_effects",
+            "nether/all_potions", "nether/brew_potion", "nether/charge_respawn_anchor", "nether/create_beacon", "nether/create_full_beacon",
+            "nether/distract_piglin", "nether/explore_nether", "nether/fast_travel", "nether/find_bastion", "nether/find_fortress",
+            "nether/get_wither_skull", "nether/loot_bastion", "nether/netherite_armor", "nether/obtain_ancient_debris", "nether/obtain_blaze_rod",
+            "nether/obtain_crying_obsidian", "nether/return_to_sender", "nether/ride_strider", "nether/ride_strider_in_overworld_lava",
+            "nether/root", "nether/summon_wither", "nether/uneasy_alliance", "story/cure_zombie_villager", "story/deflect_arrow",
+            "story/enchant_item", "story/enter_the_end", "story/enter_the_nether", "story/follow_ender_eye", "story/form_obsidian",
+            "story/iron_tools", "story/lava_bucket", "story/mine_diamond", "story/mine_stone", "story/obtain_armor", "story/root",
+            "story/shiny_gear", "story/smelt_iron", "story/upgrade_tools");
+}

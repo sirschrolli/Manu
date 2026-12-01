@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/market_day",
+  "criteria": {
+    "gold": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.market_gold.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:gold_coin"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.market_gold.title"
+    }
+  },
+  "requirements": [
+    [
+      "gold"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

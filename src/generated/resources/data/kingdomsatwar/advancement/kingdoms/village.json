@@ -1,0 +1,81 @@
+{
+  "parent": "kingdomsatwar:kingdoms/root",
+  "criteria": {
+    "clay": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:village_clay"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
+    "nordic": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:village_nordic"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
+    "stilt": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:village_stilt"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
+    "timber": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:village_timber"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.village.description"
+    },
+    "icon": {
+      "id": "minecraft:bell"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.village.title"
+    }
+  },
+  "requirements": [
+    [
+      "timber",
+      "nordic",
+      "clay",
+      "stilt"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

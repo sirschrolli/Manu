@@ -1,0 +1,350 @@
+# Abenteuer (3.1) – Technik
+
+Der Meilenstein 3.1 bringt Abenteuer abseits von Krieg und Siedlung: Questreihen beim Gildenherold, danach das Labyrinth mit
+dem Minotaurus, tiefe Kerker und Piraten. Die Schritte stehen in [FAHRPLAN.md](FAHRPLAN.md). Grundsatz wie überall: schwer und
+karg – Abenteuer bringen Geschichten und Wege, nicht Schätze im Überfluss.
+
+## Questreihen (3.1.0)
+
+**Die Reihen** (`quest/QuestChain`, ein Enum): Kennung, Stufe wie bei den Aufträgen (1 von Anfang an, 2 ab Heldenstufe 15,
+3 ab 40), ein Bild für die Karte, der Lohn am Ende (Bronze, Heldenerfahrung, Ansehen, bei den Meistern obendrein ein
+Schmuckstück) und die Kapitel. Ein Kapitel (`QuestChain.Chapter`) hat eine Art (`Kind`) und seinen eigenen kleinen Lohn:
+
+| Art | Verlangt | Erfüllt |
+|---|---|---|
+| `SITE` | eine Spur finden | auf 10 Blöcke heran (`FOUND`, jede Sekunde geprüft), sobald die Spur steht |
+| `GANG` | eine Bande stellen | ihr Hauptmann ist gefallen (Bande `BROKEN` oder fort) – gleich, wer ihn besiegt hat |
+| `BRING` | etwas zum Gildenherold bringen | „Abgeben“ an der Tafel nimmt die Waren aus dem Inventar |
+| `HUNT` | Wesen erlegen (`QuestTarget`, wie ein Jagdauftrag) | der Zähler ist voll (Anzeige über der Leiste) |
+| `SLAY` | einen bestimmten Gegner bezwingen | er fällt, und man ist bis 48 Blöcke weit (`SLAY_REACH`) – das zählt für jeden dort |
+| `REPORT` | zum Gildenherold zurückkehren | „Abgeben“ an der Tafel |
+
+**Der Stand** (`quest/ChainLog`, Anhang `QUEST_CHAINS` am Spieler, bleibt beim Tod): die laufende Reihe, ihr Kapitel, der Zähler,
+das Ziel (`Optional<BlockPos>`), die Nummer der Bande und die geschafften Reihen. `end(true)` trägt die Reihe als geschafft ein,
+`end(false)` (Aufgeben) nicht – dann kann man sie neu beginnen. Eine Reihe zur Zeit.
+
+**Der Ablauf** (`quest/QuestChains`): `start` prüft Stufe, Zustand (`LOCKED`, `OPEN`, `ACTIVE`, `BUSY`, `DONE`) und beginnt das erste
+Kapitel; `begin` bestimmt das Ziel vom Herold oder vom Ziel des vorigen Kapitels aus und erzählt das Kapitel im Chat (Kopfzeile, Text,
+Ziel mit Richtung und Entfernung aus `Bounties.direction`); `complete` zahlt den Lohn des Kapitels, meldet es und beginnt das nächste
+oder `finish` – Münzen, Heldenerfahrung, Ansehen, bei den Meistern ein zufälliges Schmuckstück (keine Reliquie), Fortschritte
+`kingdoms/quest_chain` und `kingdoms/quest_chains` (alle). Die Aktionen kommen über die Tafel (`Quests.act`: 10 Beginnen,
+11 Abgeben, 12 Aufgeben).
+
+- **Spur** (`SITE`): ein Platz 300 bis 500 Blöcke weit auf Land (`Bounties.findCamp`, sonst geradeaus nach Osten), vorgemerkt in
+  `quest/QuestSites` (Anhang `QUEST_SITES` an der Oberwelt: Ort und Zufallszahl). Gebaut wird sie erst, wenn ein Spieler bis
+  96 Blöcke herankommt und die Chunks laufen (`onLevelTick`, alle 40 Ticks) – vorher gilt sie als „wartend“ und zählt nicht.
+  `quest/AmbushSite` baut den umgestürzten Wagen auf einem ebenen Platz (`Hideout.find`, Bäume fällen, `Hideout.clear`): Bretter
+  als Wagenboden, Falltüren als Seitenbretter, Deichsel aus Zaun, zwei Räder an der Wand des Wagens und eins flach im Gras, die
+  Plane aus Teppich, Fässer, Stoffballen, Heu, eine Laterne, eine Kiste mit Brot, Faden, Papier und Weizen; Wagenspuren aus
+  Trampelpfad von Westen.
+- **Bande** (`GANG`): eine neue `Gang` 150 bis 300 Blöcke hinter der Spur, ihr Angebot heißt `chain:<Spieler>:<Reihe>` – so steht sie
+  auf keiner Steckbrieftafel. Ihr Lager entsteht wie bei den Steckbriefen (`Bounties.materialize`), und ihr Hauptmann
+  (`BanditCaptain`) lässt statt des Siegelrings die **Schatulle der Karawane** fallen (`QuestChains.questGang`). Gibt man die Reihe
+  auf, wird die Bande geschlossen (`CLOSED`) und zieht ab.
+- **Gegner** (`SLAY`): Der Herold nennt das nächste Bauwerk, in dem er haust (`findNearestMapStructure` mit Suchradius 24:
+  Gruft, Zwergenhalle, Brutgrotte) – findet er keins, sagt er, dass er es nicht genau weiß.
+
+**Die Tafel** (`client/quest/QuestScreen`): zwei Reiter im Band („Aufträge“, „Questreihen“). `QuestBoardPayload` trägt dazu
+`ChainLog.View` – den Stand, die Heldenstufe, wie viele der verlangten Waren man bei sich hat und den Namen des Hauptmanns.
+Links die Karten (Zustand, Kapitelpunkte, Lohn), rechts die gewählte Reihe: Vorgeschichte (drei Zeilen), Kapitelliste mit ✔/▶/·,
+der Zielkasten mit Leiste oder Richtung und die Knöpfe Beginnen, Abgeben und ✘ (Aufgeben mit zweitem Klick). Lange Titel werden mit
+„…“ gekürzt – gemessen in ihrer eigenen Schrift (fett ist breiter).
+
+**Das Wagenrad** (`block/WagonWheelBlock`, ein `FaceAttachedHorizontalDirectionalBlock` wie ein Knopf: Boden, Wand, Decke; die Form
+mit `Shapes.rotateAttachFace`). Das Modell (`datagen/AdventureModels`) liegt flach: acht Felgen, jede um k · 45° um die Mitte gedreht,
+mit eisernem Reif außen, vier Stäbe als acht Speichen, die Nabe mit Kappe; die Zustände drehen es wie einen Knopf. Gegenstände:
+`registry/Adventures` (Rad, Schatulle).
+
+**Spieltests** (`gametest/ChainGameTests`): `chain_caravan` (die ganze Karawane bis zum Lohn), `chain_captain` (der Hauptmann trägt die
+Schatulle), `chain_crypt` (gesperrt bis Stufe 15, die Totenwache zählt nur Untote, ein fremder Gegner zählt nicht, der Gruftkönig, der Bericht,
+der Lohn), `chain_abandon` (eine Reihe zur Zeit, Aufgeben und Neubeginn) und `chain_site` (die Spur steht mit Wagen, drei Rädern und
+Kiste). Vorführung: `questreihen`.
+
+## Labyrinth und Minotaurus (3.1.1)
+
+**Das Bauwerk** (`worldgen/site/Labyrinth`, `SiteKind.LABYRINTH`, an der Oberfläche): 45 × 45 Blöcke auf freiem Land (`Kit.land`
+mit halber Breite 22), selten (`ModStructures`: Abstand 36 Chunks, mindestens 12), in Ebenen, Sonnenblumenebenen, Wiesen, Savannen,
+Wäldern, Birkenwäldern und Königsauen (Biom-Tag `has_site/labyrinth`). Eigene Koordinaten: die Mitte der Arena bei 0, 0, 0, y = 0
+ist der erste freie Block, das Tor liegt im Süden (+z); `Kit.rotation` dreht das Ganze.
+
+**Der Irrgarten** (`Labyrinth.Maze`): 11 × 11 Zellen im Abstand 4 (drei Blöcke Gang, ein Block Mauer; die Mauerlinien bei
+−22, −18 … 22). Aus dem Samen des Bauwerks – in jedem Chunk gleich, denn jedes Stück baut nur, was in seinem Chunk liegt: eine
+Tiefensuche mit Rückweg vom Eingang (Zelle 5, 10) durch alle Zellen außer der Arena (die mittleren 3 × 3), dann sieben zusätzliche
+Durchbrüche außerhalb der Arena (Schleifen: mehr als ein Weg), die Arena innen offen, ihre Tür im Norden (Zelle 5, 3 → 5, 4).
+`wallX`/`wallZ` sagen, wo eine Mauer steht, `deadEnd` und `exit` finden die Sackgassen (genau ein Ausgang, nicht der Eingang).
+
+**Der Bau** (`Labyrinth.Builder`): `Kit.pad` (Gras auf Erde, Radius 32), der Boden der Gänge in weichen Flecken (`Kit.smooth`:
+bemoostes und altes Pflaster, Kies, grobe Erde, Gras), jede Mauer mit Fundament, zwei Lagen Steinziegel (`Kit.weathered`: bemoost,
+rissig) und zwei Lagen dauerhafter Hecke (Eiche, Azalee, selten blühend; oben fehlt hier und da ein Block), an jeder Kreuzung ein
+Pfosten mit Platte, selten mit Laterne. Das Tor: zwei Pfosten bis y = 4 mit Laternen, ein Sturz aus Platten, darauf ein
+Skelettschädel zwischen zwei waagerechten Endstäben (die Hörner), davor Pflaster. Die Arena (innen −5 … 5): Boden aus grober Erde,
+Kies und Sand mit Pflasterrand, vier zerbrochene Säulen mit einem abgefallenen Stück, das Strohlager (Heu im Boden, Ballen am Rand),
+Knochenblöcke und Schädel, der Hort an der Südmauer (`chests/site/labyrinth`). In den Sackgassen (`deadEnds`): an der Rückwand
+höchstens drei Truhen (`chests/site/labyrinth_lost`) mit einem Schädel daneben, sonst Knochen und Schädel, oft Spinnweben in den
+oberen Ecken.
+
+**Asterion, der Minotaurus** (`entity/miniboss/MinotaurEntity`, ein `MiniBoss` mit `MiniBossCore` wie die Mini-Bosse aus 1.15):
+230 Leben, Rüstung 8, Härte 2, Angriff 13 (der Hieb mit der Labrys von oben, `EVENT_CHOP`), Rückstoßfestigkeit 0,9, Schritthöhe
+1,1; in Rage Tempo 0,31 statt 0,27. `DeepLair.boss` setzt ihn schlafend auf sein Lager (Blick nach Norden, zur Tür). Erfahrung 120,
+nicht in `c:bosses`. Seine Haltung (`DATA_POSE`, ein Byte) zeigt der Client: `POSE_PAW`, `POSE_CHARGE`, `POSE_STUN`, `POSE_RAISE`,
+`POSE_WHIRL`, `POSE_REAR`, `POSE_SLAM`, `POSE_ROAR`.
+
+| Kunst | Ablauf |
+|---|---|
+| `charge` (Stiersturm) | 5 bis 22 Blöcke, am Boden, Sicht: 26 Ticks scharren (bis Tick 16 folgt die Richtung dem Ziel, dann steht sie fest); die rote Spur (`DustParticleOptions`, fest dichter und größer) läuft bis zum ersten festen Block in Hüft- oder Kopfhöhe. Dann bis 30 Ticks geradeaus (0,82 Blöcke je Tick): jeder Gegner einmal 15 Schaden und weit fort. `horizontalCollision` heißt Aufprall – Splitter, Krachen, 60 Ticks `POSE_STUN` mit Sternen, solange nimmt er 1,5-fachen Schaden (`STUN_FACTOR`) |
+| `whirl` (Labryswirbel) | unter 5 Blöcken: 12 Ticks die Axt hoch, dann 40 Ticks Wirbel – alle 8 Ticks trifft er jeden bis 3,4 Blöcke neu (8 Schaden), er stapft auf das Ziel zu; danach kurz schwindlig |
+| `stomp` (Hufschlag) | unter 7 Blöcken, am Boden: Warnkreis (`SpellFxEntity.Kind.CIRCLE`, 7 Blöcke) für 20 Ticks, dann Bebenring (`SHOCKWAVE`): 9 Schaden und Langsamkeit, nur wer am Boden steht |
+| `roar` (Gebrüll, nur in Rage) | Kopf in den Nacken, bei Tick 10 der Schrei (`ECHO`): Langsamkeit II und Schwäche für 5 Sekunden bis 10 Blöcke, alle werden zurückgestoßen |
+
+**Gestalt** (`tools/entitygen/models/minotaur.py` → `client/model/geom/MinotaurGeometry`, Textur 256 × 256 mit doppelter Auflösung):
+Hüfte, vorgebeugter Rumpf mit Höcker, Stierkopf mit Ohren und Hörnern aus drei Gliedern, Arme mit Unterarmen, die Labrys am rechten
+Unterarm, Beine mit Schienbein und Huf, ein Schwanz mit Quaste; Fell, hellere Brust, Lendentuch, Gürtel mit Bronzeschnalle. Die
+Augen glühen (`minotaur_glow`). `MinotaurRenderer`: schwerer Gang, Atmen, Schwanz, Hieb, die Schlafhaltung (Kopf auf der Brust)
+und die acht Haltungen; im Wirbel dreht sich das ganze Modell (`spin`). Eigene Bossleiste „minotaur“ (`tools/bossbar_textures.py`).
+
+**Die Labrys** (`registry/Adventures.LABRYS`, seltene Beute: 35 % – nur er trägt sie): eine Axt über `Item.Properties.axe` (Material
+`LABRYS_MATERIAL`: 820 Haltbarkeit, wie Eisen abbauen; Angriffsschaden 12, Tempo 0,75; Schilde fünf Sekunden lahm), im Tag
+`minecraft:axes`. Im Inventar ein eigenes Bild (`tools/adventure_textures.py`), in der Hand ein eigenes Modell
+(`tools/toolset_models.py` → `datagen/ToolsetShapes.LABRYS`, `labrys_in_hand`): Knauf, Lederwicklung, Schaft aus Esche, Bronzering,
+zwei gestufte Klingen.
+
+**Beute:** `entities/minotaur` (Leder, Knochen, Kupfer, Gold, selten ein Edelstein, die Labrys, ein Herzkristall selten),
+`chests/site/labyrinth` (der Hort), `chests/site/labyrinth_lost` (die Verirrten). Fortschritte: `adventure/labyrinth` („Verirrt“)
+und `bosses/minotaur` („Ariadnes Faden“). `/kaw structure labyrinth`, `/kaw boss minotaurus`.
+
+**Spieltests:** `site_labyrinth_classic` (`gametest/DeepLairGameTests`, seit 3.2.1 so benannt: das alte Labyrinth – Asterion schläft
+auf dem Lager, ein Hort, ein bis drei Truhen in Sackgassen, genug Hecke, das Tor mit Schädel und Endstäben, ein Weg vom Eingang zur
+Arena von mindestens 50 Schritten – Breitensuche über die Gänge –, dann der Kampf daheim), `minotaur_wall_stun` (der Stiersturm gegen
+eine Mauer betäubt ihn, der Ritter auf dem Weg wird getroffen) und in `gametest/MiniBossGameTests` je Kunst ein Test
+(`miniboss_minotaur_charge`, `_whirl`, `_stomp`, `_roar`) sowie `miniboss_rules`. Vorführung: `labyrinth_boss`.
+
+### Das große Heckenlabyrinth und sein Bann (3.2.1)
+
+**Zwei Grundrisse** (`Labyrinth.Layout`): `CLASSIC` ist das Labyrinth von 3.1.1, `GRAND` das große – 17 × 17 Zellen (69 × 69
+Blöcke, die Außenmauern bei ±34), die Mauern fünf Blöcke hoch (zwei Lagen Stein, drei Lagen Hecke; die Pfosten bis y = 4, darauf
+Platte oder Laterne – 16 % statt 11 %), die Arena aus 5 × 5 Zellen (innen −9 … 9), zwölf Schleifen statt sieben, bis zu fünf Truhen
+der Verirrten. Neue Bauteile tragen ihre Fassung im ersten Datenwert (`SitePiece.data(0) == 2`); ein Bauteil ohne Fassung – ein
+Labyrinth, das in einer älteren Welt schon angelegt ist – baut weiter das alte, so passen halb erzeugte Labyrinthe zusammen.
+`Kit.land` prüft für das große die halbe Breite 34, der Rasen (`Kit.pad`) hat den Halbmesser 1,4 × 34, das Bauteil reicht 20 Blöcke
+über die Mauern hinaus.
+
+**Nur im großen:** vier **Plätze** (`Maze.plazas`, eigener Zufall): je Viertel zwei mal zwei Zellen (im Westen und Norden ab Zelle
+1 bis 3, im Osten und Süden ab Zelle 12 bis 14 – zur Außenmauer und zur Arena bleibt immer ein Gang), innen offen, ohne den Pfosten
+in der Mitte; dort steht auf einem Statuensockel eine Statue (Ritter, König, Drache, Löwe), die zur Arena blickt, auf einem Ring aus
+Steinziegeln, ringsum Rasen mit Blumen und in den Ecken blühende Azaleen. **Heckenbögen** (`Builder.arch`): über einem Fünftel der
+offenen Durchgänge (nicht in der Arena, nicht innerhalb eines Platzes, nicht vor der Tür der Arena) bleiben die oberen zwei Lagen
+Hecke stehen – darunter drei Blöcke frei, genug für Asterion (2,95 hoch). Vor dem Tor zwei **Löwen** auf Sockeln, ein längeres
+Pflaster; in der Arena sechs zerbrochene Säulen (die zwei heilen mit Laterne), Spinnweben in den Ecken, das Lager bei z = 5, der
+Hort bei z = 8.
+
+**Der Bann** (`worldgen/site/LabyrinthWard`): `at(level, pos)` findet das Labyrinth über die Bauwerksverweise des Chunks
+(`StructureManager.startsForStructure`), dazu von Hand gebaute für Tests und Vorführungen (`manual`, `forgetManual`). `Maze.guards`
+ist das Labyrinth bis vier Blöcke vor der Außenmauer, sechs unter und sechs über den Mauern; `airspace` das ganze Bauteil
+(waagrecht) in jeder Höhe; `onWalls` wer oben auf Mauern oder Pfosten steht. Wer im Kreativ- oder Zuschauermodus spielt, ist frei.
+
+| Was | Wie |
+|---|---|
+| Abbauen | `BreakBlockEvent` abgebrochen (der Block bleibt beim Spieler stehen), außer Fackeln (`BaseTorchBlock`) |
+| Bauen | `BlockEvent.EntityPlaceEvent` abgebrochen, außer Fackeln – um den Weg zu zeichnen |
+| Eimer und Feuer | volle Eimer bis sieben Blöcke vor dem Bann (`RightClickItem`), Feuerzeug, Feuerkugel und Eimer an Blöcken im Bann (`RightClickBlock`) |
+| Explosionen, Untiere | `ExplosionEvent.Detonate` nimmt alles im Bann aus der Liste, `LivingDestroyBlockEvent` (Verwüster, Wither …) abgebrochen |
+| Enderperlen, Chorusfrüchte | `EntityTeleportEvent.EnderPearl` und `ItemConsumption` abgebrochen, wenn das Ziel im Bann liegt (hinaus geht es) |
+| Schwingen | wer im Luftraum gleiten kann (`LivingEntity.canGlideUsing`), bekommt alle 10 Ticks (beim Gleiten alle 2) den Flugbann (`FlightBan.apply`, 40 Ticks); wer gerade gleitet, sinkt mit Sanftem Fall (10 Sekunden) |
+| Mauern | wer oben auf einer Mauer steht, den setzt die Hecke an die freie Stelle der nächsten Zelle darunter (wer reitet, steigt dabei ab; das Raster ist bei jeder Drehung dasselbe) |
+
+Jede Abweisung meldet sich über der Leiste (`message.kingdomsatwar.labyrinth.*`, je Spieler und Art höchstens alle drei Sekunden).
+
+**Spieltests** (`gametest/LabyrinthGameTests`): `site_labyrinth` (auf dem eigenen Testplatz `test_maze`, 112 × 26 × 112 und leer:
+Asterion schläft auf seinem Lager, ein Hort, ein bis fünf Truhen der Verirrten, mindestens 1500 Hecke, Schädel und Endstäbe über dem
+Tor, sechs Statuen – zwei Löwen am Tor, je eine auf den vier Plätzen, die zur Arena blickt –, Heckenbögen, ein Weg zur Arena von
+mindestens 90 Schritten, dann der Kampf daheim) und `labyrinth_ward` (an einem alten Labyrinth: die Mauer bleibt stehen, eine Fackel
+lässt sich setzen und wieder aufheben, Bauen nur draußen, eine Explosion an der Mauer reißt nichts heraus, keine Enderperle in die
+Arena, über dem Labyrinth endet das Gleiten mit Flugbann und Sanftem Fall, wer auf der Mauer steht, landet im Gang). Die Vorführung
+`labyrinth_boss` sucht sich ab dem Samen 0x1AB7 den ersten mit einem langen Gang von Nord nach Süd (mindestens acht Zellen, im Süden
+eine Mauer – `SiteSamples.labyrinthHall`) für den Stiersturm und zeigt dazu Bogen, Platz und den Bann (Spitzhacke, Elytren).
+
+## Tiefe Kerker (3.1.2)
+
+**Das Bauwerk** (`worldgen/site/DeepDungeon`, `SiteKind.DEEP_DUNGEON`): ein verfallener Hungerturm auf einem kleinen ebenen Platz
+(`Kit.land`, Radius 5), darunter vier Ebenen – nur, wo das Gelände im Umkreis nicht tiefer als die erste Ebene abfällt, wo der Grund
+der Welt weit genug weg ist und nicht im Reich des Sculk. Selten (`ModStructures`: Abstand 38 Chunks, mindestens 13), in Ebenen,
+Wäldern, Taigas, auf Hügeln und in den Königsauen (`has_site/deep_dungeon`). Eigene Koordinaten: die Mitte des Turms bei 0, 0, 0
+(y = 0 ist der erste freie Block im Turm), die Tür im Süden; `Kit.rotation` dreht das Ganze.
+
+**Das Raster.** Jede Ebene ist ein Raster aus 7 × 7 Feldern (drei Blöcke Raum, eine Mauer: `line(i) = −14 + 4i`), der erste freie Block
+der Ebene n liegt bei `FLOOR[n]` = −14, −23, −32, −41. Ein `Plan` beschreibt eine Ebene als Räume aus Feldern (`room(art, i0, j0, i1,
+j1, höhe)`: Wachstube, Gänge, Zellen, Zisterne, Folterkammer …) und Verbindungen zwischen Nachbarfeldern (`Way.OPEN`: ganz offen,
+`DOOR`: eine Tür in der Mitte, `BARS`: die Gitter einer Zelle mit einer eisernen Tür, meist offen, manchmal fehlt sie). Gebaut wird
+in drei Schritten: erst die **Hülle** (`seal`: was in der ganzen Ebene Luft, Wasser, Lava, Sand oder Kies ist, wird Fels – so brechen
+weder Höhlen noch Seen ein), dann die **Räume** (`carve`: Boden, Luft, Decke; jede Mauer so hoch wie ihr höchster Nachbarraum; die
+Verbindungen), dann die **Wendeltreppen** (`shaft`: in einem Feld um einen Pfeiler herum, neun Stufen von Ebene zu Ebene, vierzehn vom
+Turm hinab; `SHAFT_START` legt die oberste Stufe zur Tür der Kammer hin, `railing` zieht eine Brüstung um das Loch). Die Treppen liegen
+abwechselnd in den Ecken (`SHAFTS`): Man muss jede Ebene durchqueren.
+
+| Ebene | Stoffe, Licht | Räume | Gefahr | Truhe |
+|---|---|---|---|---|
+| 1 Wachstube | Steinziegel, Pflaster; Laternen | Wachstube (die Treppe vom Turm in der Mitte), Mannschaftsstube, Vorratskammer, zwei Zellengänge mit sieben Zellen | Spawner der Wiedergänger | `deep_dungeon_1` |
+| 2 Verlies | bemooster Steinziegel; wenige Fackeln | Zellengang mit sieben Zellen, Zisterne (zwei Wasserrinnen, Planken, Pfeiler), Ostgang, vier weitere Zellen, Treppenkammer | Wiedergänger und Gerippe, zwei Stolperdrähte | `deep_dungeon_2` |
+| 3 Folterkammer | Tiefenschieferziegel; Seelenlaternen, Kohlebecken | Folterkammer, Gebeinkammer, Kammer der Spinnen, Gänge mit fünf Zellen | Gerippe, Höhlenspinnen, zwei Stolperdrähte | `deep_dungeon_3` |
+| 4 tiefstes Verlies | polierter Schwarzstein, Basalt; Lava, Seelenfeuer | Halle der Ketten (zwei Lavarinnen mit Brücke, Basaltpfeiler), zehn Zellen, Schatzkammer hinter Gittern | zwei Höhlentrolle (beim Bau gesetzt, bleiben), Gerippe | `deep_dungeon_vault` und `deep_dungeon_3` |
+
+**Fallen** (`trap`): ein Stolperdraht quer über einen Gang an einer Stelle, wo beiderseits ein Mauerpfeiler steht; an den Enden die
+Haken, in den Pfeilern darüber je ein Werfer (Beute `JUNGLE_TEMPLE_DISPENSER`: Pfeile), der über den Gang schießt – der Haken gibt
+seinem Pfeiler Strom, der Werfer darüber feuert.
+
+**Der Hungerturm** (`tower`): 7 × 7, die Mauern nach `ruin` verschieden hoch abgebrochen, Eckquader aus gemeißeltem Stein, ein Sockel
+aus Stufen, vergitterte Schlitze, Efeu, die Tür im Süden mit gemeißeltem Schlussstein und offener Eisentür; drinnen das Treppenloch mit Brüstung;
+ringsum Schutt, im Westen ein Galgen mit einem Käfig an der Kette.
+
+**Die Ebenen im Bild** (`worldgen/site/DeepDungeonWatch`): Jede Sekunde wird für jeden Spieler geprüft, ob er in einem Tiefen Kerker
+steht (`getStructureWithPieceAt`) und auf welcher Ebene (`DeepDungeon.level`: ab `FLOOR[n]` sechs Blöcke hoch). Betritt er eine neue,
+kommt ihr Name als Titel („Das Verlies“, darunter „Zweite Ebene des Tiefen Kerkers“); auf den Treppen dazwischen bleibt die alte
+gemerkt, erst wer den Kerker verlässt, sieht beim Wiederkommen alles neu. Auf der tiefsten Ebene: der Fortschritt
+`adventure/deep_dungeon_bottom` („Bis auf den Grund“). Dazu `adventure/deep_dungeon` („Hinab in die Tiefe“, den Kerker finden).
+`/kaw structure tiefer_kerker`.
+
+**Spieltest** `site_deep_dungeon` (`gametest/DeepLairGameTests`, hoch über dem Testfeld gebaut und danach abgeräumt): die Truhen je
+Ebene, die Spawner (zwei der Wiedergänger, drei der Gerippe, einer der Höhlenspinnen), vier Fallen mit je zwei Werfern und Haken, zwei
+Höhlentrolle, die Erkennung der Ebenen, ein Weg zu Fuß (Breitensuche, ein Block hinauf, bis drei hinab) von der Tür des Turms über alle
+Wendeltreppen bis in die Schatzkammer – und ein Schwein, das in den Stolperdraht des Verlieses läuft, löst Pfeile aus. Vorführung:
+`tiefer_kerker`.
+
+## Piraten (3.1.3)
+
+Drei Bauwerke (`SiteKind.PIRATE_SHIP`, `PIRATE_BAY`, `TREASURE_ISLE`, alle `TOP_LAYER_MODIFICATION`), zwei Wesen und eine Karte, die
+sie verbindet. Eigene Koordinaten überall: y = 0 ist der erste Block über dem Wasser (der Wasserspiegel liegt bei y = −1).
+
+| Bauwerk | Wo (`has_site/…`) | Abstand (`ModStructures`) | Platz |
+|---|---|---|---|
+| **Piratenschiff** (`worldgen/site/PirateShip`) | Ozean, tiefer Ozean, lauwarmer und tiefer lauwarmer Ozean, warmer Ozean | 34 Chunks, mindestens 11 | `Kit.openWater(22, 9)`: im Umkreis von 22 Blöcken überall mindestens 9 tief |
+| **Piratenbucht** (`PirateBay`) | Strand | 30 Chunks, mindestens 10 | `fits`: vorn (+z) für Steg und Schaluppe mindestens 3 tief, am Steg flacher Strand, hinten flaches Land ohne Wasser; vier Drehungen werden probiert |
+| **Schatzinsel** (`TreasureIsle`) | Ozean, lauwarmer und warmer Ozean | 24 Chunks, mindestens 8 | `Kit.openWater(16, 4)` |
+
+**Das Schiff**: eine Brigg, der Bug nach +z, von z = −15 (Heck) bis 17 (Bug). `half(z)` gibt die halbe Breite (am Heck schmal und
+gerade, mittschiffs 4, zum Bug spitz), `bottom(x, z)` den Boden als spitzes V (zu Bug und Heck hin höher), `deck(z)` die Höhe des Decks:
+Achterdeck (y = 5) über der Kajüte, Hauptdeck (y = 2), Vorderkastell (y = 3). Rumpf aus Schwarzeiche mit zwei hellen Barkhölzern, unter
+Wasser Fichte; was im Rumpf Wasser war, wird Luft (der Laderaum ist trocken). Zwei Masten vom Kiel bis y = 24 und 20 mit Rahen, schwarze
+Segel unter den Rahen (der Saum grau, die Mitte nach vorn gebläht), auf dem großen Untersegel der weiße Totenkopf (aus Wolle), im Großmast
+der Mastkorb, obenauf das Banner mit dem Totenkopf. Kajüte (Koje, Kartentisch mit Kerzen, Regal, Fass, Truhe `pirate_ship_captain`,
+Heckfenster), Achterdeck (das Steuerrad: ein Wagenrad an der Wand eines Pfostens; Treppen an beiden Seiten), Vorderkastell (Glocke
+an einem kleinen Galgen), sechs Kanonen (polierter Basalt, darunter die Klappe), die Luke mit offener Treppe in den Laderaum (Fässer,
+Kojen, Kohle, Heu, Laternen, Truhe `pirate_ship`), die Ankerkette, der Bugspriet mit vergoldeter Galionsfigur. An Bord sechs Piraten
+(an Deck, auf dem Vorderkastell, am Steuer, im Laderaum), in der Kajüte der Kapitän.
+
+**Die Bucht**: am Ufer ein Bohlenweg auf Pfählen (x von −16 bis 16), davon hinaus ein Steg mit breitem Kopf und Laternen, längsseits
+die Schaluppe (Mast, Gaffelsegel aus geflickter weißer Wolle, Pinne, Fässer). Am Bohlenweg drei Häuser (`house`: Fußboden auf Pfählen,
+Fichtenwände mit Eckbalken, Satteldach, Laternen an der Tür): die Schenke (Theke vor den Rumfässern, die Flagge der Mannschaft an der
+Wand, Fässer als Tische mit brennenden Kerzen, Truhe `pirate_bay`), das Haus des Kapitäns (roter Teppich, Koje, Kartentisch, Regale,
+Truhe `pirate_bay_captain`) und die Unterkunft der Mannschaft; am Ostende der Ausguck (Leiter, Plattform mit Kanone, Glocke, Flagge an
+der Stange), am Strand Palmen (`Kit.palm`: ein gebogener Stamm, ein Stern aus hängenden Wedeln, Kokosnüsse) und ein Lagerfeuer.
+Erst wird abgeräumt (Bäume, Gestrüpp, wo Häuser stehen auch das Gelände). Sechs Piraten (Wirt und Gast in der Schenke, auf dem Steg,
+auf der Schaluppe, im Ausguck, in der Unterkunft) und der Kapitän in seinem Haus.
+
+**Die Insel**: `reach(x, z)` misst, wie weit eine Stelle von der Mitte entfernt ist (Halbachsen 10 und 8, der Rand mit Rauschen
+unregelmäßig), `surface` macht daraus die Höhe des Sands: zur Mitte zwei Blöcke über dem Wasser, rund um das X eben, jenseits des
+Strands eine seichte Sandbank (bis zum 1,9-fachen). Sand bis hinab zum Grund, darunter Sandstein. Drei Palmen, Felsen, ein kieloben
+gestrandetes Beiboot mit Gebeinen, Zuckerrohr am Wasser, dürres Gras (nicht auf dem X), zwei Ertrunkene im Seichten. Das X: neun Blöcke
+roter Sand, darunter (`DEPTH` = 4) die Truhe `treasure_isle` zwischen Knochenblock und Schädel, auf Kies.
+
+**Die Wesen** (`entity/pirate`): `PirateEntity` ist ein Bandit ohne Bogen (Nahkampf, wirft ab und zu ein Messer): 26 Leben, Rüstung 2,
+Schaden 2, Entermesser in der Hand (fällt zu 4 %), drei Gesichter (`variant`: rotes Kopftuch mit Ringelhemd; Augenklappe und roter
+Bart; blaues Kopftuch). Bekommt er einen neuen Feind, ruft er alle Piraten im Umkreis von 16 Blöcken herbei (`call`) – nur gegen
+Nicht-Piraten. `PirateCaptainEntity`: 70 Leben, Rüstung 6, Schaden 4, standfest, einer von acht Namen (Rotbart, Einauge,
+Haifischzahn, Pulverfass, Salzbart, Kielholer, Krummsäbel, Galgenstrick), roter Rock mit Goldborte, Dreispitz (`PirateModel`: Krone
+und drei hochgeschlagene Krempen), die Rockschöße wehen. Sieht er zum ersten Mal einen Spieler, brüllt er seinen Ruf in den Chat
+(„Alle Mann an Deck!“) und holt alle Piraten im Umkreis von 28 Blöcken; im Sterben ein letzter Ruf. Er verschwindet nie; nicht in
+`c:bosses`. Erfahrung 10 und 30. In Schiff und Bucht kommen nachts Piraten dazu (Spawns des Bauwerks).
+
+**Die Schatzkarte** (`ModChestLootProvider.pirateMap`): eine Schatzkarte (`BURIED_TREASURE_MAP`) mit eigenem Namen und rotem X, die
+zur nächsten Schatzinsel führt (`ON_PIRATE_MAPS`; findet sich keine, fällt sie weg) – zu 50 % in der Truhe des Schiffskapitäns, zu
+35 % in der des Kapitäns der Bucht und beim Kapitän selbst. **Das Entermesser** (`Adventures.CUTLASS`): Eisenstufe, 6 Schaden, Tempo
+1,8, 300 Haltbarkeit; als Beute nur selten (Piraten 4 %, Kapitän 25 %, die Truhe der Insel).
+
+**Fortschritte**: „Totenkopfflagge“, „Jo-ho-ho“, „X markiert die Stelle“ (die drei Bauwerke finden), „Kielgeholt“ (einen Kapitän
+besiegen) und „Tote reden nicht“ (`PirateEvents`: wer die Truhe der Insel als Erster öffnet). `/kaw structure piratenschiff`,
+`piratenbucht`, `schatzinsel`.
+
+**Spieltests** (`gametest/PirateGameTests`, jeweils auf eigenem Wasser gebaut und danach abgeräumt): `site_pirate_ship` (Truhen,
+Kapitän und sechs Piraten an Bord, der Laderaum trocken, Kanonen und Steuerrad, die Flagge, zu Fuß in den Laderaum und in die Kajüte),
+`site_pirate_bay` (Truhen, Mannschaft, Mast, Leiter, Flagge, zu Fuß vom Steg zu beiden Truhen), `site_treasure_isle` (das X, die Truhe
+vier Blöcke darunter, Palmen, Ertrunkene) und `pirate_crew` (Entermesser, Name des Kapitäns, der Ruf nach Hilfe – nicht gegen
+Piraten). Vorführung: `piraten`.
+
+## Die Spiegelwelt (3.2.2)
+
+**Der alte Spiegel** (`block/mirror/MirrorBlock`, `registry/Mirrors`): ein Doppelblock wie eine Tür (`HALF`, `FACING`, `CRACKED`), das
+Modell aus Rahmen, Glas und Rückwand (`datagen/MirrorModels`: unten Füße, Sockelbalken und Pfosten, oben Pfosten, Balken und Aufsatz;
+das Glas sitzt bei x 4–12 und hat je Hälfte eine eigene Textur). Die Texturen (`tools/mirror_textures.py`): vergoldeter Rahmen mit
+Fasen an Pfosten und Balken, das Glas silbrig-lavendel mit zwei Lichtstreifen und tief darin schwach eine Gestalt (mit Sprung: Risse
+mit hellem Bruchrand), der Rückspiegel zeigt die Heimat (Himmel, Sonne, Wolke, Hügel, ein Baum). Ohne Sprung unzerstörbar
+(`getDestroyProgress` 0, Explosionsfestigkeit 3 600 000, `PushReaction.IMMOVEABLE`, Drachen und Wither können ihm nichts), mit Sprung
+abbaubar (aus der unteren Hälfte 2–4 Spiegelscherben); der Rückspiegel gibt nichts. **Spiegelglas** (vier Scherben) ist ein Baustein.
+
+**Das Bauwerk** (`SiteKind.MIRROR`, `worldgen/site/MirrorSite`, `TOP_LAYER_MODIFICATION`): `has_site/mirror` (Wald, Blumenwald, Birken-
+und alter Birkenwald, Dunkelwald, Blasser Garten, Kirschhain, Wiese, Ebene, Taiga, Königsauen), Abstand 192 Chunks, mindestens 86
+(`spread(120, 40, …)`, fern von den Burgen der Reiche) – das seltenste Bauwerk; `Kit.land` mit Halbmesser 6 und höchstens 3
+Höhenunterschied, `Kit.pad` 7,5 macht die Lichtung. Der Pavillon: bemooster Steinboden, sechs zerbrochene Säulen im Halbrund (Efeu,
+Kerzen auf den Stümpfen), ein Stück Gebälk im Gras, der Spiegel bei (0, 0, −1) mit Blick nach Süden, Amethyste zu seinen Füßen, Blumen
+ringsum. `/kaw structure spiegel`.
+
+**Das Spiegelreich** (`mirror/MirrorRealm`): eine eigene, leere Dimension – feste Zeit, Himmel 0x8F8AD0, Dunst 0xB9B3E6 von 70 bis
+300 Blöcken, Wolken 26 Blöcke unter dem Boden, keine Sonne und keine Sterne, Himmelslicht 15, Glitzern in der Luft, Betten verboten.
+Für jeden Spiegel eine Insel bei x = Nummer × 512, y = 100. Was zu einer Insel gehört, steht im Anhang `mirror_worlds` an der
+Oberwelt (`MirrorWorlds`): Nummer, Samen, der Spiegel, ob sie gebaut ist, welche Kammern erwacht sind, welche Spiegelbilder noch
+stehen, ob das Tor offen und der Schatz gehoben ist, und für jeden Spieler, wohin er heimkehrt (vor den Spiegel, durch den er kam).
+
+**Die Insel** (`mirror/MirrorHall`, gebaut beim ersten Hindurchgehen, im Test 0,2–1 Sekunde): `Island(seed)` gibt ihr die Gestalt –
+der Rand `66 + 8 · (drei Sinuswellen mit zufälligen Phasen)`, Hügel aus weichem Rauschen (bis 3 hoch), zum Rand hin abfallend, eben
+(`flat`) um Bauten, Wege und Sehenswertes; darunter reicht sie zur Mitte gut 30 Blöcke tief (ein umgekehrter Berg aus Kalzit, unten
+Diorit und Tuff, Amethyst mit hängenden Kristallen). Oben blasses Moos über Erde, die Wege aus Kalzit, poliertem Diorit und Diorit.
+Eigene Koordinaten: das Schatzhaus bei (0, 0, 0), der Ankunftsplatz bei (0, 50) mit dem Rückspiegel bei (0, 0, 53) (Ankunft bei
+(0, 0, 49), Blick nach Norden), die Kammern West (−46, −2), Nord (0, −46) und Ost (46, −2) mit der Tür zur Mitte, ein Ringweg
+(Halbmesser 26) mit Speichen zu den Türen, schmale Pfade zu Aussicht, Brücke und Grotte. Sehenswertes: der Teich (−26, 28), die
+Säulenrunde (28, 28), die Kristallgrotte (−30, −30, Eingang im Osten, Truhe), drei Kristallfelsen, der Aussichtspunkt (im Nordosten
+fünf Blöcke vor dem Rand, Truhe), die Brücke auf z = 18 nach Westen zur Splitterinsel (20 Blöcke jenseits des Rands, Truhe), fünf
+weitere Splitterinseln, schwebende Splitter. Kammern und Schatzhaus (`pavilion`): neun mal neun Blöcke innen, zwischen Pfeilern (an den
+Enden und in der Mitte jeder Wand) je drei Tafeln Spiegelglas, Glasdach, Perlmuttlicht an einer Kette, Säulen mit Endstäben an den
+Ecken; manche Kammern achteckig (zufällig). Das Schatzhaus steht auf einer Terrasse mit vier Obelisken, das Tor (Spiegelglas) im
+Süden, innen die Truhe auf dem Podest und auf einem Sockel an der Nordwand der Rückspiegel (über der Truhe zu sehen). Danach
+(`grow`): Blasseichen (`TreeFeatures.PALE_OAK`, ohne Knarzherz) in Hainen – nur wo es nicht eben sein muss und das Hainrauschen
+über 0,4 liegt – und auf den großen Splitterinseln, auf dem Moos Moosteppiche, weiße Blumen und Gras.
+
+**Kammern und Tor** (`MirrorWorlds.onServerTick`, alle 10 Ticks): Wer – nicht im Kreativ- oder Zuschauermodus – eine Kammer betritt,
+weckt sie (`awaken`): Für ihre Spiegelbilder wählt `MirrorImages.pick` Gegenstände aus dem Inventar (Hand, Inventar, andere Hand; jeden
+Gegenstand nur einmal; nicht, was die übrigen lebenden Spiegelbilder der Insel führen; nach Gefahr: Angriffsschaden aus den
+Eigenschaften, Bogen und Armbrust mindestens 6,5, dann Abnutzbares, dann der Rest; für die Nordkammer zuerst eine Fernwaffe; fehlt
+etwas, leere Hände). Stirbt ein Spiegelbild (`imageGone`) und steht keines mehr, während alle drei Kammern erwacht sind, zerspringt das
+Tor (`openGate`); ist ein Spiegelbild anders verschwunden, merkt es der Takt (erst wenn die Wesen der Insel geladen sind – sonst
+öffnete ein Neubetreten das Tor). Unter y = 55 (45 unter dem Boden) fängt das Glas den Spieler auf und setzt ihn auf den Ankunftsplatz.
+Wer die Schatztruhe öffnet (`RightClickBlock`), hat den Schatz gehoben (Fortschritt „Wer ist die Schönste im ganzen Land?“); dann
+zerspringt beim Heimkehren (`leave` → `MirrorBlock.crack`) der alte Spiegel. Enderperlen und Chorusfrüchte tragen im Spiegelreich
+nicht (`onPearl`, `onChorus`), das Bauverbot (`MageArena.forbidden`: bauen, abbauen, Eimer, Explosionen) gilt dort wie in der Sphäre.
+
+**Die Spiegelbilder** (`mirror/MirrorImageEntity`): ein Ungeheuer mit der Gestalt des Spielers (`ResolvableProfile` wie die
+Schaufensterpuppe), einer Abschrift seiner Rüstung und des einen Gegenstands (fällt nie), seiner Lebenskraft (mindestens 20), der
+anderen Hand (`setLeftHanded`) und dem Namen in Spiegelschrift; es verschwindet nie. Ziele je nach Gegenstand: Bogen
+(`RangedBowAttackGoal`), Armbrust (`RangedCrossbowAttackGoal`), Dreizack (wirft eine Abschrift, die man nicht aufheben kann), sonst
+Nahkampf. `hurtServer`: Was die Unverwundbarkeit durchbricht (der Sturz ins Nichts), trifft; sonst nur ein Spieler, dessen Waffe
+(`DamageSource.getWeaponItem` – bei Pfeilen der Bogen, aus dem sie kamen) derselbe Gegenstand ist (mit leeren Händen nur leere Hände);
+alles andere prallt ab (Amethystklang, Glassplitter, höchstens alle 30 Ticks der Hinweis über der Leiste). Beim Tod zerspringt es
+(Glas, Lichtfunken; 50 % eine Spiegelscherbe, Erfahrung 12). Gezeichnet (`MirrorImageRenderer`) mit der Haut des Spielers (schmal oder
+breit), seiner Rüstung, dem Gegenstand in der Hand, silbrig-lavendel getönt und mit dem Glanz eines Spiegels (`armorCutoutNoCullGlint`).
+
+**Beute**: `chests/site/mirror_treasure` – vom Ausdünnen der Truhen ausgenommen (`LeanLootModifier.EARNED`): Bronze, selten ein
+Kristall, drei bis fünf Griffe Gold, Edelsteine, Smaragde, Diamanten, Amethyst, Spiegelscherben, Erfahrungsfläschchen, goldene Äpfel,
+Netheritschrott; immer ein Buch mit 20–30 Stufen verzaubert, zu 60 % ein mit 15–25 Stufen verzaubertes Diamantschwert, eine
+Diamantspitzhacke, ein Diamantharnisch oder ein Bogen, zu 12 % der Spiegelschild. `mirror_cache` (Grotte, Aussicht, Splitterinsel) ist
+karg wie andere Truhen.
+
+**Spieltests** (`gametest/MirrorGameTests`; der Testserver lädt nur die Grunddimensionen – `MirrorWorlds.standIn` lässt die Inseln
+dann hoch über der Oberwelt entstehen, und dort zählen nur Spieler, die durch einen Spiegel kamen): `site_mirror` (der Pavillon: der
+Spiegel heil und nach Süden, Platz davor, sechs Säulen, Kerzen, Blumen; heil nicht abbaubar, mit Sprung schon – und dann führt er
+nirgendwohin), `mirror_image_rule` (Spiegelschrift, die andere Hand; nur dasselbe Schwert verwundet, nicht Stock, Diamantschwert,
+leere Hände, Axt, Zauber, Feuer, Sturz – der Sturz ins Nichts schon; mit leeren Händen nur leere Hände; den Bogenschützen nur Pfeile aus
+einem Bogen), `mirror_image_pick` (die gefährlichsten zuerst, jeden nur einmal, nicht was die anderen führen, die Fernwaffe zuerst,
+leere Hände, wenn nichts mehr da ist), `mirror_hall` (jeder Spiegel seine eigene Insel, immer dieselbe; die Hauptinsel 110–160 Blöcke
+breit, mit Splitterinseln höchstens gut 200, unter ihr nichts; Rückspiegel, Schatztruhe, drei kleine Truhen, Bäume, das Tor zu, das
+Dach; zu Fuß – Schritte, Stufen hinauf, Abstürze bis drei – vom Ankunftsplatz in alle Kammern, die Grotte und an jede kleine Truhe, ins
+Schatzhaus erst durch das offene Tor) und `mirror_journey` (der ganze Weg: hindurch, aus dem Nichts aufgefangen, drei Kammern mit
+Schwert, Schwert und Schwert plus Schaufel, das Tor zerspringt mit dem letzten Bild, die Schatztruhe voll und mit Buch, der
+Fortschritt, heim vor den Spiegel, der nun einen Sprung hat). Vorführung: `spiegel`.

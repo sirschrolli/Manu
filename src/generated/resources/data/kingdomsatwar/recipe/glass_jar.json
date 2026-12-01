@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "G": "minecraft:glass",
+    "N": "minecraft:iron_nugget"
+  },
+  "pattern": [
+    " N ",
+    "G G",
+    "GGG"
+  ],
+  "result": {
+    "count": 4,
+    "id": "kingdomsatwar:glass_jar"
+  }
+}

@@ -1,0 +1,336 @@
+package io.github.sirschrolli.kingdomsatwar.registry;
+
+import com.mojang.serialization.Codec;
+import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import java.util.function.Supplier;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+
+/** Zusätzliche Daten an Spielern und Welten, die mit dem Spielstand gespeichert werden. */
+public final class ModAttachments {
+    public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
+            DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, KingdomsAtWar.MODID);
+
+    /** Hat der Spieler das Erzähl-Intro in dieser Welt schon gesehen? */
+    public static final Supplier<AttachmentType<Boolean>> INTRO_SEEN = ATTACHMENTS.register("intro_seen",
+            () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL.fieldOf("seen")).copyOnDeath().build());
+
+    /**
+     * Bis wann (Spielzeit in Ticks) der Spieler nach seinem Tod noch geschwächt ist (0: nicht). Die Schwäche ist kein
+     * Statuseffekt, sondern ein stiller Abzug beim Angriffsschaden – siehe {@code Hardness#weaken}.
+     */
+    public static final Supplier<AttachmentType<Long>> WEAKENED_UNTIL = ATTACHMENTS.register("weakened_until",
+            () -> AttachmentType.builder(() -> 0L).serialize(Codec.LONG.fieldOf("until")).build());
+
+    /** Lage und Zustand der sechs Drachennester (an der Oberwelt). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.world.LairRecords>> LAIRS = ATTACHMENTS.register("lairs",
+            () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.world.LairRecords::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.world.LairRecords.CODEC.fieldOf("lairs")).build());
+
+    /** Zustand des Siegels: eingesetzte Splitter, Lage des Siegelkreises, Siegelbruch (an der Oberwelt). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.world.SealState>> SEAL = ATTACHMENTS.register("seal",
+            () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.world.SealState::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.world.SealState.CODEC.fieldOf("seal")).build());
+
+    /** Die Leerenrisse der Welt und wohin sie führen. */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.voidrealm.RiftState>> RIFTS = ATTACHMENTS.register("rifts",
+            () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.voidrealm.RiftState::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.voidrealm.RiftState.CODEC.fieldOf("rifts")).build());
+
+    /** Die Feenportale der Welt (Oberwelt und Feenreich). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.fae.FaeGateState>> FAE_GATES = ATTACHMENTS.register(
+            "fae_gates", () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.fae.FaeGateState::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.fae.FaeGateState.CODEC.fieldOf("gates")).build());
+
+    /** Die Gezeitentore der Welt (Oberwelt und Urmeer, seit 0.89). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.urmeer.TideGateState>> TIDE_GATES = ATTACHMENTS.register(
+            "tide_gates", () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.urmeer.TideGateState::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.urmeer.TideGateState.CODEC.fieldOf("gates")).build());
+
+    /** Das Fischbuch des Spielers (seit 0.79): welche Arten er gefangen hat, wie viele, und den größten jeder Art. */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.fishing.FishLog>> FISH_LOG = ATTACHMENTS.register("fish_log",
+            () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.fishing.FishLog::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.fishing.FishLog.CODEC.fieldOf("log")).copyOnDeath().build());
+
+    /** Fortschritt des Spielers in der Geschichte „Das Siegel“. */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.story.StoryProgress>> STORY = ATTACHMENTS.register("story",
+            () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.story.StoryProgress::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.story.StoryProgress.CODEC.fieldOf("story")).copyOnDeath().build());
+
+    /** Zeitweilige Blöcke der Boss-Angriffe (je Welt). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.world.TemporaryBlocks.Store>> TEMPORARY_BLOCKS =
+            ATTACHMENTS.register("temporary_blocks", () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.world.TemporaryBlocks.Store::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.world.TemporaryBlocks.Store.CODEC.fieldOf("blocks")).build());
+
+    /** Die eigenen Baupläne der Welt (Dragon Architect; an der Oberwelt, die Blöcke liegen in eigenen Dateien). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.architect.PlanLibrary>> PLANS = ATTACHMENTS.register("plans",
+            () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.architect.PlanLibrary::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.architect.PlanLibrary.CODEC.fieldOf("plans")).build());
+
+    /** Alle Siedlungen der Welt (an der Oberwelt). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.economy.town.Towns>> TOWNS = ATTACHMENTS.register("towns",
+            () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.economy.town.Towns::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.economy.town.Towns.CODEC.fieldOf("towns")).build());
+
+    /** Die gesuchten Banden der Welt (seit 2.3.2, an der Oberwelt). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.bounty.Gangs>> GANGS = ATTACHMENTS.register("gangs",
+            () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.bounty.Gangs::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.bounty.Gangs.CODEC.fieldOf("gangs")).build());
+
+    /** Die Stammrolle: welche Soldaten welchem Spieler gehören (an der Oberwelt). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.army.ArmyRoster>> ARMY_ROSTER = ATTACHMENTS.register(
+            "army_roster", () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.army.ArmyRoster::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.army.ArmyRoster.CODEC.fieldOf("roster")).build());
+
+    /** Zustand der vier fremden Reiche: Burgen, Herrscher, Eroberung, Krieg (an der Oberwelt). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.war.RealmState>> REALMS = ATTACHMENTS.register("realms",
+            () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.RealmState::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.war.RealmState.CODEC.fieldOf("realms")).build());
+
+    /** Fehden und laufende Heerhaufen der Reiche gegen die Siedlungen der Spieler (an der Oberwelt). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.war.RealmRaids.State>> RAIDS = ATTACHMENTS.register("raids",
+            () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.RealmRaids.State::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.war.RealmRaids.State.CODEC.fieldOf("raids")).build());
+
+    /** Die laufenden Kämpfe in der Arkanen Sphäre (an der Oberwelt). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.arena.ArenaFights>> ARENA_FIGHTS = ATTACHMENTS.register(
+            "arena_fights", () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.arena.ArenaFights::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.arena.ArenaFights.CODEC.fieldOf("fights")).build());
+
+    /** Die Spiegelreiche (seit 3.2.2, an der Oberwelt): je alter Spiegel ein Saal, was darin geschah und wohin man heimkehrt. */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.mirror.MirrorWorlds>> MIRROR_WORLDS = ATTACHMENTS.register(
+            "mirror_worlds", () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.mirror.MirrorWorlds::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.mirror.MirrorWorlds.CODEC.fieldOf("mirrors")).build());
+
+    /** Die laufenden Kämpfe in den Kampfdimensionen der großen Bosse (an der Oberwelt). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.arena.BossFights>> BOSS_FIGHTS = ATTACHMENTS.register(
+            "boss_fights", () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.arena.BossFights::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.arena.BossFights.CODEC.fieldOf("fights")).build());
+
+    /** Welche fremden Reiche der Spieler schon betreten hat (Kennungen; bleibt nach dem Tod). */
+    /** Die Fahnenmasten der Dörfer (seit 3.0, an der Oberwelt): welches Dorf schon einen hat und wo sein Banner steht. */
+    public static final Supplier<AttachmentType<java.util.List<io.github.sirschrolli.kingdomsatwar.war.RealmVillages.Pole>>> REALM_VILLAGES =
+            ATTACHMENTS.register("realm_villages", () -> AttachmentType.<java.util.List<io.github.sirschrolli.kingdomsatwar.war.RealmVillages.Pole>>builder(
+                    () -> java.util.List.of()).serialize(io.github.sirschrolli.kingdomsatwar.war.RealmVillages.Pole.CODEC.listOf().fieldOf("poles")).build());
+
+    /** Die Abschnitte des Grenzrasters, deren Grenzsteine schon gesetzt sind (seit 3.0.1, {@code RealmBorders}). */
+    public static final Supplier<AttachmentType<java.util.List<Long>>> BORDER_MARKS = ATTACHMENTS.register("border_marks",
+            () -> AttachmentType.<java.util.List<Long>>builder(() -> java.util.List.of())
+                    .serialize(Codec.LONG.listOf().fieldOf("segments")).build());
+
+    /** Das abgesteckte Land der Siedlungen: je Siedlung ihre Grenzsteine (seit 3.0.1, {@code TownLand}). */
+    public static final Supplier<AttachmentType<java.util.Map<java.util.UUID, java.util.List<net.minecraft.core.BlockPos>>>> TOWN_LANDS =
+            ATTACHMENTS.register("town_lands", () -> AttachmentType.<java.util.Map<java.util.UUID, java.util.List<net.minecraft.core.BlockPos>>>builder(
+                    () -> java.util.Map.of()).serialize(Codec.unboundedMap(net.minecraft.core.UUIDUtil.STRING_CODEC,
+                            net.minecraft.core.BlockPos.CODEC.listOf()).fieldOf("lands")).build());
+
+    /** Was zwischen den Reichen der Spieler gilt: Bündnisse, Fehden, Waffenruhen, Lehen (seit 3.0.3, {@code PlayerRealms}). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.war.LordBonds>> LORD_BONDS = ATTACHMENTS.register("lord_bonds",
+            () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.LordBonds::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.war.LordBonds.CODEC.fieldOf("bonds")).build());
+
+    /** Wie jede Siedlung regiert wird: Steuern, Stimmung, Stadtkasse, Erlass, Aufstand, Heerbann, Spione (seit 3.0.4, {@code Reign}). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.war.ReignState>> REIGN = ATTACHMENTS.register("reign",
+            () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.ReignState::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.war.ReignState.CODEC.fieldOf("rules")).build());
+
+    /** Die Rangliste der Turnierritter (seit 3.0.5, {@code Ranking}). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.tourney.Ranking>> RANKING = ATTACHMENTS.register("tourney_ranking",
+            () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.tourney.Ranking::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.tourney.Ranking.CODEC.fieldOf("ranking")).build());
+
+    public static final Supplier<AttachmentType<java.util.List<String>>> REALMS_SEEN = ATTACHMENTS.register("realms_seen",
+            () -> AttachmentType.<java.util.List<String>>builder(() -> java.util.List.of())
+                    .serialize(Codec.STRING.listOf().fieldOf("realms")).copyOnDeath().build());
+
+    /** Ehrentitel „Weltenretter“: wer beim Sieg über den Weltenfresser dabei war (für alle sichtbar, bleibt nach dem Tod). */
+    public static final Supplier<AttachmentType<Boolean>> WORLD_SAVIOR = ATTACHMENTS.register("world_savior",
+            () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL.fieldOf("savior"))
+                    .sync((holder, to) -> true, net.minecraft.network.codec.ByteBufCodecs.BOOL).copyOnDeath().build());
+
+    /** Ehrentitel „Gottbezwinger“: wer beim Sieg über Schrolli den Schöpfer dabei war. */
+    public static final Supplier<AttachmentType<Boolean>> GODSLAYER = ATTACHMENTS.register("godslayer",
+            () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL.fieldOf("godslayer"))
+                    .sync((holder, to) -> true, net.minecraft.network.codec.ByteBufCodecs.BOOL).copyOnDeath().build());
+
+    /**
+     * Das Zubehör des Spielers (seit 2.0): Rucksack, Amulette, Ringe, Armreife, Gürtel. Alle, die ihn sehen, bekommen es
+     * zugeschickt (ohne den Inhalt des Rucksacks) – der Rucksack hängt sichtbar auf seinem Rücken. Bleibt nach dem Tod nur, wo
+     * auch das Inventar bleibt (sonst fällt es vorher zu Boden, siehe {@link io.github.sirschrolli.kingdomsatwar.accessory.WornAccessories}).
+     */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.accessory.Worn>> ACCESSORIES = ATTACHMENTS.register("accessories",
+            () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.accessory.Worn.EMPTY)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.accessory.Worn.CODEC.fieldOf("worn"), worn -> !worn.isEmpty())
+                    .sync((holder, to) -> true, io.github.sirschrolli.kingdomsatwar.accessory.Worn.STREAM_CODEC)
+                    .copyOnDeath()
+                    .build());
+
+    /** Die Aufträge der Abenteurergilde (seit 2.0): Angebote des Tages, eigene Aufträge, wie viele erfüllt (bleibt nach dem Tod). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.quest.QuestLog>> QUEST_LOG = ATTACHMENTS.register("quest_log",
+            () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.quest.QuestLog.EMPTY)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.quest.QuestLog.CODEC.fieldOf("quests"))
+                    .copyOnDeath()
+                    .build());
+
+    /** Ansehen des Spielers (Punkte; bleibt nach dem Tod) – auch sein Spiel kennt es, für Rang und Rabatt in den Fenstern. */
+    public static final Supplier<AttachmentType<Integer>> REPUTATION = ATTACHMENTS.register("reputation",
+            () -> AttachmentType.builder(() -> 0).serialize(Codec.INT.fieldOf("points"))
+                    .sync((holder, to) -> holder == to, net.minecraft.network.codec.ByteBufCodecs.VAR_INT).copyOnDeath().build());
+
+    /**
+     * Mana des Spielers (für die Zauber des Aetherit-Stabs). Nur er selbst bekommt es zugeschickt – für die Mana-Leiste.
+     * Nach dem Tod beginnt er mit vollem Mana.
+     */
+    public static final Supplier<AttachmentType<Float>> MANA = ATTACHMENTS.register("mana",
+            () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.magic.Mana.BASE_MAX)
+                    .serialize(Codec.FLOAT.fieldOf("mana"))
+                    .sync((holder, to) -> holder == to, net.minecraft.network.codec.ByteBufCodecs.FLOAT)
+                    .build());
+
+    /** Das eigene Levelsystem des Helden: Heldenerfahrung, Talente, Zahl der entdeckten Biome (nur der Spieler selbst sieht es). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.Hero>> HERO = ATTACHMENTS.register("hero",
+            () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.Hero.NONE)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.Hero.CODEC.fieldOf("hero"))
+                    .sync((holder, to) -> holder == to, io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.Hero.STREAM_CODEC)
+                    .copyOnDeath()
+                    .build());
+    /** Welche Biome der Held schon betreten hat (nur auf dem Server). */
+    public static final Supplier<AttachmentType<java.util.List<String>>> HERO_BIOMES = ATTACHMENTS.register("hero_biomes",
+            () -> AttachmentType.<java.util.List<String>>builder(() -> java.util.List.of())
+                    .serialize(com.mojang.serialization.Codec.STRING.listOf().fieldOf("biomes"))
+                    .copyOnDeath()
+                    .build());
+    /** Die aktiven Fähigkeiten (seit 1.11): welche gewählt ist und wann jede wieder bereit ist – nur der Spieler selbst sieht es. */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.hero.HeroAbilities.State>> HERO_ABILITIES =
+            ATTACHMENTS.register("hero_abilities", () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.hero.HeroAbilities.State.NONE)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.hero.HeroAbilities.State.CODEC.fieldOf("abilities"))
+                    .sync((holder, to) -> holder == to, io.github.sirschrolli.kingdomsatwar.hero.HeroAbilities.State.STREAM_CODEC)
+                    .copyOnDeath()
+                    .build());
+    /** Was ein Unsterblicher bei sich trug, als er in einer Kampfdimension fiel – liegt beim Wiedererscheinen wieder im Inventar. */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.hero.ImmortalKeep.Kept>> KEPT_INVENTORY =
+            ATTACHMENTS.register("kept_inventory", () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.hero.ImmortalKeep.Kept.NONE)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.hero.ImmortalKeep.Kept.CODEC.fieldOf("items"))
+                    .build());
+    /**
+     * Wann das Licht der Unsterblichkeit den Spieler zuletzt bewahrt hat (Spielzeit; -1: nie) – bleibt nach dem Tod. Sein
+     * Spiel bekommt es zugeschickt: Das Heldenfenster zeigt, wie lange das Licht noch ruht.
+     */
+    /**
+     * Ruhm (seit 1.12): die Heldenstufe, die alle sehen – vor dem Namen über dem Kopf, im Chat und in der Spielerliste. Allen
+     * zugeschickt, aber nur, wenn sich die Stufe ändert (siehe {@link io.github.sirschrolli.kingdomsatwar.hero.HeroFame}).
+     */
+    public static final Supplier<AttachmentType<Integer>> HERO_FAME = ATTACHMENTS.register("hero_fame",
+            () -> AttachmentType.builder(() -> 0).serialize(Codec.INT.fieldOf("level"))
+                    .sync((holder, to) -> true, net.minecraft.network.codec.ByteBufCodecs.VAR_INT).copyOnDeath().build());
+    public static final Supplier<AttachmentType<Long>> HERO_IMMORTAL = ATTACHMENTS.register("hero_immortal",
+            () -> AttachmentType.builder(() -> -1L)
+                    .serialize(com.mojang.serialization.Codec.LONG.fieldOf("last"))
+                    .sync((holder, to) -> holder == to, net.minecraft.network.codec.ByteBufCodecs.VAR_LONG)
+                    .copyOnDeath()
+                    .build());
+    /**
+     * Wie viele Herz- und Manakristalle der Spieler aufgenommen hat (bleibt nach dem Tod; nur er selbst bekommt es
+     * zugeschickt – für die Mana-Leiste und die Anzeige im Tooltip).
+     */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.hero.Crystals.Count>> CRYSTALS = ATTACHMENTS.register("crystals",
+            () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.hero.Crystals.Count.NONE)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.hero.Crystals.Count.CODEC.fieldOf("crystals"))
+                    .sync((holder, to) -> holder == to, io.github.sirschrolli.kingdomsatwar.hero.Crystals.Count.STREAM_CODEC)
+                    .copyOnDeath()
+                    .build());
+
+    /**
+     * Die Mitstreiter im Kampf gegen einen Boss (seit 1.11.6, siehe
+     * {@link io.github.sirschrolli.kingdomsatwar.entity.boss.BossParty}) – nur auf dem Server, mit dem Boss gespeichert.
+     */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.entity.boss.BossParty.Party>> BOSS_PARTY =
+            ATTACHMENTS.register("boss_party", () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.entity.boss.BossParty.Party.NONE)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.entity.boss.BossParty.Party.CODEC.fieldOf("party"))
+                    .build());
+
+    /**
+     * Der Kampfstil eines Monsters (seit 1.14, siehe {@link io.github.sirschrolli.kingdomsatwar.entity.combat.Style}):
+     * Temperament und besondere Angriffe – einmal ausgewürfelt, mit dem Monster gespeichert.
+     */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.entity.combat.Style>> COMBAT_STYLE =
+            ATTACHMENTS.register("combat_style", () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.entity.combat.Style.NONE)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.entity.combat.Style.CODEC.fieldOf("style"), style -> !style.isNone())
+                    .build());
+
+    /**
+     * Was ein Monster gerade tut (seit 1.14) – nur für die Haltung im Spiel: geht an alle, die es sehen, und wird nicht
+     * gespeichert.
+     */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.entity.combat.Act>> COMBAT_ACT =
+            ATTACHMENTS.register("combat_act", () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.entity.combat.Act.NONE)
+                    .sync((holder, to) -> true, io.github.sirschrolli.kingdomsatwar.entity.combat.Act.STREAM_CODEC)
+                    .build());
+
+    /**
+     * Der Modus der Welt (seit 2.0, siehe {@link io.github.sirschrolli.kingdomsatwar.rules.WorldModes}): beim ersten Start aus
+     * dem Fenster „Welt erstellen“ festgeschrieben – „standard“ oder „vampire“ (leer: noch nicht festgelegt). Hängt an der
+     * Oberwelt.
+     */
+    public static final Supplier<AttachmentType<String>> WORLD_MODE = ATTACHMENTS.register("world_mode",
+            () -> AttachmentType.builder(() -> "").serialize(Codec.STRING.fieldOf("mode"), mode -> !mode.isEmpty()).build());
+
+    /**
+     * Der Vampir in einem Spieler (seit 2.0, siehe {@link io.github.sirschrolli.kingdomsatwar.vampire.Vampirism}): ob er einer
+     * ist und wann seine Blutpunkte verfallen. Alle, die ihn sehen, bekommen es zugeschickt (seine Augen glühen rot); bleibt
+     * nach dem Tod.
+     */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.State>> VAMPIRE = ATTACHMENTS.register("vampire",
+            () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.State.NONE)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.State.CODEC.fieldOf("vampire"), state -> state.vampire())
+                    .sync((holder, to) -> true, io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.State.STREAM_CODEC)
+                    .copyOnDeath()
+                    .build());
+
+    /**
+     * Die Fledermausgestalt eines Vampirs (seit 2.1.1, siehe {@link io.github.sirschrolli.kingdomsatwar.vampire.BatForm}): seit
+     * wann, wann der nächste Blutpunkt fällig ist, ab wann er sich wieder verwandeln kann. Alle, die ihn sehen, bekommen es
+     * zugeschickt (sie sehen eine Fledermaus); gespeichert wird es nur, solange er eine ist – nach dem Tod ist er es nicht mehr.
+     */
+    /** Der Blutpfad eines Vampirs (seit 2.3.1): aufgenommene Tropfen und die Ränge seiner Fähigkeiten – nur er selbst sieht ihn. */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.Path>> BLOOD_PATH = ATTACHMENTS.register("blood_path",
+            () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.Path.NONE)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.Path.CODEC.fieldOf("path"),
+                            path -> path.essence() > 0 || !path.ranks().isEmpty())
+                    .sync((holder, to) -> holder == to, io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.Path.STREAM_CODEC)
+                    .copyOnDeath()
+                    .build());
+
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.vampire.BatForm.State>> BAT_FORM = ATTACHMENTS.register("bat_form",
+            () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.vampire.BatForm.State.NONE)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.vampire.BatForm.State.CODEC.fieldOf("bat"),
+                            io.github.sirschrolli.kingdomsatwar.vampire.BatForm.State::active)
+                    .sync((holder, to) -> true, io.github.sirschrolli.kingdomsatwar.vampire.BatForm.State.STREAM_CODEC)
+                    .build());
+
+    /** Der Rausch eines Spielers (seit 2.2, siehe {@link io.github.sirschrolli.kingdomsatwar.brewing.Drinks}) – nur auf dem Server; der Tod macht nüchtern. */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.brewing.Drinks.Tipsy>> TIPSY = ATTACHMENTS.register("tipsy",
+            () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.brewing.Drinks.Tipsy.NONE)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.brewing.Drinks.Tipsy.CODEC.fieldOf("tipsy"), tipsy -> tipsy.level() > 0.0f)
+                    .build());
+
+    /** Die Orte der Rätselkarten, die noch entstehen müssen (seit 2.6.0, an der Oberwelt). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.riddle.RiddleSites>> RIDDLE_SITES = ATTACHMENTS.register(
+            "riddle_sites", () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.riddle.RiddleSites::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.riddle.RiddleSites.CODEC.fieldOf("sites")).build());
+
+    /** Wie weit ein Spieler mit den Questreihen ist (seit 3.1.0, bleibt nach dem Tod). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.quest.ChainLog>> QUEST_CHAINS = ATTACHMENTS.register(
+            "quest_chains", () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.quest.ChainLog.EMPTY)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.quest.ChainLog.CODEC.fieldOf("chains"))
+                    .copyOnDeath()
+                    .build());
+
+    /** Die Spuren der Questreihen, die noch entstehen müssen (seit 3.1.0, an der Oberwelt). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.quest.QuestSites>> QUEST_SITES = ATTACHMENTS.register(
+            "quest_sites", () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.quest.QuestSites::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.quest.QuestSites.CODEC.fieldOf("sites")).build());
+
+    private ModAttachments() {}
+}

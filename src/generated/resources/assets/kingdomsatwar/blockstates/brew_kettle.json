@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "level=0,low=false": {
+      "model": "kingdomsatwar:block/brew_kettle_level0"
+    },
+    "level=0,low=true": {
+      "model": "kingdomsatwar:block/brew_kettle_level0_low"
+    },
+    "level=1,low=false": {
+      "model": "kingdomsatwar:block/brew_kettle_level1"
+    },
+    "level=1,low=true": {
+      "model": "kingdomsatwar:block/brew_kettle_level1_low"
+    },
+    "level=2,low=false": {
+      "model": "kingdomsatwar:block/brew_kettle_level2"
+    },
+    "level=2,low=true": {
+      "model": "kingdomsatwar:block/brew_kettle_level2_low"
+    },
+    "level=3,low=false": {
+      "model": "kingdomsatwar:block/brew_kettle_level3"
+    },
+    "level=3,low=true": {
+      "model": "kingdomsatwar:block/brew_kettle_level3_low"
+    }
+  }
+}

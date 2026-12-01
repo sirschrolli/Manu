@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_chaos_iron_ore": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:chaos_iron_ore"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "kingdomsatwar:chaos_iron_ingot_from_blasting_chaos_iron_ore"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_chaos_iron_ore"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kingdomsatwar:chaos_iron_ingot_from_blasting_chaos_iron_ore"
+    ]
+  }
+}

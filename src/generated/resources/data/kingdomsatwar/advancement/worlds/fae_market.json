@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:worlds/fae_realm",
+  "criteria": {
+    "visited": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:fae_market"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.worlds.fae_market.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:fae_berries"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.worlds.fae_market.title"
+    }
+  },
+  "requirements": [
+    [
+      "visited"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

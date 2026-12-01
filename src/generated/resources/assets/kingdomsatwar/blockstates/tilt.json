@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "kingdomsatwar:block/tilt"
+    },
+    "axis=z": {
+      "model": "kingdomsatwar:block/tilt",
+      "y": 90
+    }
+  }
+}

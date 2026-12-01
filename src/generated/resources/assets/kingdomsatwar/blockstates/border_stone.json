@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "kingdomsatwar:block/border_stone",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "kingdomsatwar:block/border_stone"
+    },
+    "facing=south": {
+      "model": "kingdomsatwar:block/border_stone",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "kingdomsatwar:block/border_stone",
+      "y": 270
+    }
+  }
+}

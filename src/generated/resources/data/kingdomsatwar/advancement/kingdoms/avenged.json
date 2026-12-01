@@ -1,0 +1,27 @@
+{
+  "parent": "kingdomsatwar:kingdoms/bounty",
+  "criteria": {
+    "avenged": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.avenged.description"
+    },
+    "frame": "challenge",
+    "hidden": true,
+    "icon": {
+      "id": "minecraft:chest"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.avenged.title"
+    }
+  },
+  "requirements": [
+    [
+      "avenged"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

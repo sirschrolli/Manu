@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "L": "#minecraft:logs",
+    "P": "#minecraft:planks",
+    "S": "minecraft:shears",
+    "T": "minecraft:string",
+    "W": "#minecraft:wool"
+  },
+  "pattern": [
+    "SWT",
+    "PPP",
+    "L L"
+  ],
+  "result": {
+    "id": "kingdomsatwar:tailor_table"
+  }
+}

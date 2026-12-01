@@ -1,0 +1,80 @@
+{
+  "parent": "kingdomsatwar:adventure/root",
+  "criteria": {
+    "cave_troll": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:cave_troll"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "lindworm": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:lindworm"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "vampire": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:vampire"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "werewolf": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:werewolf"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.monster_hunter.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:crossbow"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.monster_hunter.title"
+    }
+  },
+  "requirements": [
+    [
+      "werewolf"
+    ],
+    [
+      "vampire"
+    ],
+    [
+      "cave_troll"
+    ],
+    [
+      "lindworm"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

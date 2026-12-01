@@ -1,0 +1,177 @@
+{
+  "parent": "kingdomsatwar:bosses/root",
+  "criteria": {
+    "brood_mother": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:brood_mother"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "chain_lord": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:chain_lord"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "chorus_warden": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:chorus_warden"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "crypt_king": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:crypt_king"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "ghost_captain": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:ghost_captain"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "gorrak": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:gorrak"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "minotaur": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:minotaur"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "rune_warden": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:rune_warden"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "shadow_archivist": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:shadow_archivist"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "thorn_queen": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:thorn_queen"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "troll_father": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:troll_father"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "void_keeper": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:void_keeper"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.bosses.miniboss.description"
+    },
+    "icon": {
+      "id": "minecraft:iron_sword"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bosses.miniboss.title"
+    }
+  },
+  "requirements": [
+    [
+      "brood_mother",
+      "crypt_king",
+      "rune_warden",
+      "troll_father",
+      "gorrak",
+      "chorus_warden",
+      "shadow_archivist",
+      "void_keeper",
+      "chain_lord",
+      "ghost_captain",
+      "thorn_queen",
+      "minotaur"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

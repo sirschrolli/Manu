@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:hero/rank_demigod",
+  "criteria": {
+    "reached": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.hero.rank_titan.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:troll_club"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hero.rank_titan.title"
+    }
+  },
+  "requirements": [
+    [
+      "reached"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

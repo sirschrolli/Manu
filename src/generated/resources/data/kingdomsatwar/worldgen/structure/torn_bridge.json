@@ -1,0 +1,7 @@
+{
+  "type": "kingdomsatwar:site",
+  "biomes": "#kingdomsatwar:has_site/torn_bridge",
+  "kind": "torn_bridge",
+  "spawn_overrides": {},
+  "step": "top_layer_modification"
+}

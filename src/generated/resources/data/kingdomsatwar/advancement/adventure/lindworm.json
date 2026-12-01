@@ -1,0 +1,34 @@
+{
+  "parent": "kingdomsatwar:adventure/root",
+  "criteria": {
+    "killed": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:lindworm"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.lindworm.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:wyvernit"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.lindworm.title"
+    }
+  },
+  "requirements": [
+    [
+      "killed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

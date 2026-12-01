@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:adventure/four_seasons",
+  "criteria": {
+    "festival": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.village_festival.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:candy_apple"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.village_festival.title"
+    }
+  },
+  "requirements": [
+    [
+      "festival"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
