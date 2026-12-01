@@ -163,3 +163,64 @@ Ebene, die Spawner (zwei der Wiedergänger, drei der Gerippe, einer der Höhlens
 Höhlentrolle, die Erkennung der Ebenen, ein Weg zu Fuß (Breitensuche, ein Block hinauf, bis drei hinab) von der Tür des Turms über alle
 Wendeltreppen bis in die Schatzkammer – und ein Schwein, das in den Stolperdraht des Verlieses läuft, löst Pfeile aus. Vorführung:
 `tiefer_kerker`.
+
+## Piraten (3.1.3)
+
+Drei Bauwerke (`SiteKind.PIRATE_SHIP`, `PIRATE_BAY`, `TREASURE_ISLE`, alle `TOP_LAYER_MODIFICATION`), zwei Wesen und eine Karte, die
+sie verbindet. Eigene Koordinaten überall: y = 0 ist der erste Block über dem Wasser (der Wasserspiegel liegt bei y = −1).
+
+| Bauwerk | Wo (`has_site/…`) | Abstand (`ModStructures`) | Platz |
+|---|---|---|---|
+| **Piratenschiff** (`worldgen/site/PirateShip`) | Ozean, tiefer Ozean, lauwarmer und tiefer lauwarmer Ozean, warmer Ozean | 34 Chunks, mindestens 11 | `Kit.openWater(22, 9)`: im Umkreis von 22 Blöcken überall mindestens 9 tief |
+| **Piratenbucht** (`PirateBay`) | Strand | 30 Chunks, mindestens 10 | `fits`: vorn (+z) für Steg und Schaluppe mindestens 3 tief, am Steg flacher Strand, hinten flaches Land ohne Wasser; vier Drehungen werden probiert |
+| **Schatzinsel** (`TreasureIsle`) | Ozean, lauwarmer und warmer Ozean | 24 Chunks, mindestens 8 | `Kit.openWater(16, 4)` |
+
+**Das Schiff**: eine Brigg, der Bug nach +z, von z = −15 (Heck) bis 17 (Bug). `half(z)` gibt die halbe Breite (am Heck schmal und
+gerade, mittschiffs 4, zum Bug spitz), `bottom(x, z)` den Boden als spitzes V (zu Bug und Heck hin höher), `deck(z)` die Höhe des Decks:
+Achterdeck (y = 5) über der Kajüte, Hauptdeck (y = 2), Vorderkastell (y = 3). Rumpf aus Schwarzeiche mit zwei hellen Barkhölzern, unter
+Wasser Fichte; was im Rumpf Wasser war, wird Luft (der Laderaum ist trocken). Zwei Masten vom Kiel bis y = 24 und 20 mit Rahen, schwarze
+Segel unter den Rahen (der Saum grau, die Mitte nach vorn gebläht), auf dem großen Untersegel der weiße Totenkopf (aus Wolle), im Großmast
+der Mastkorb, obenauf das Banner mit dem Totenkopf. Kajüte (Koje, Kartentisch mit Kerzen, Regal, Fass, Truhe `pirate_ship_captain`,
+Heckfenster), Achterdeck (das Steuerrad: ein Wagenrad an der Wand eines Pfostens; Treppen an beiden Seiten), Vorderkastell (Glocke
+an einem kleinen Galgen), sechs Kanonen (polierter Basalt, darunter die Klappe), die Luke mit offener Treppe in den Laderaum (Fässer,
+Kojen, Kohle, Heu, Laternen, Truhe `pirate_ship`), die Ankerkette, der Bugspriet mit vergoldeter Galionsfigur. An Bord sechs Piraten
+(an Deck, auf dem Vorderkastell, am Steuer, im Laderaum), in der Kajüte der Kapitän.
+
+**Die Bucht**: am Ufer ein Bohlenweg auf Pfählen (x von −16 bis 16), davon hinaus ein Steg mit breitem Kopf und Laternen, längsseits
+die Schaluppe (Mast, Gaffelsegel aus geflickter weißer Wolle, Pinne, Fässer). Am Bohlenweg drei Häuser (`house`: Fußboden auf Pfählen,
+Fichtenwände mit Eckbalken, Satteldach, Laternen an der Tür): die Schenke (Theke vor den Rumfässern, die Flagge der Mannschaft an der
+Wand, Fässer als Tische mit brennenden Kerzen, Truhe `pirate_bay`), das Haus des Kapitäns (roter Teppich, Koje, Kartentisch, Regale,
+Truhe `pirate_bay_captain`) und die Unterkunft der Mannschaft; am Ostende der Ausguck (Leiter, Plattform mit Kanone, Glocke, Flagge an
+der Stange), am Strand Palmen (`Kit.palm`: ein gebogener Stamm, ein Stern aus hängenden Wedeln, Kokosnüsse) und ein Lagerfeuer.
+Erst wird abgeräumt (Bäume, Gestrüpp, wo Häuser stehen auch das Gelände). Sechs Piraten (Wirt und Gast in der Schenke, auf dem Steg,
+auf der Schaluppe, im Ausguck, in der Unterkunft) und der Kapitän in seinem Haus.
+
+**Die Insel**: `reach(x, z)` misst, wie weit eine Stelle von der Mitte entfernt ist (Halbachsen 10 und 8, der Rand mit Rauschen
+unregelmäßig), `surface` macht daraus die Höhe des Sands: zur Mitte zwei Blöcke über dem Wasser, rund um das X eben, jenseits des
+Strands eine seichte Sandbank (bis zum 1,9-fachen). Sand bis hinab zum Grund, darunter Sandstein. Drei Palmen, Felsen, ein kieloben
+gestrandetes Beiboot mit Gebeinen, Zuckerrohr am Wasser, dürres Gras (nicht auf dem X), zwei Ertrunkene im Seichten. Das X: neun Blöcke
+roter Sand, darunter (`DEPTH` = 4) die Truhe `treasure_isle` zwischen Knochenblock und Schädel, auf Kies.
+
+**Die Wesen** (`entity/pirate`): `PirateEntity` ist ein Bandit ohne Bogen (Nahkampf, wirft ab und zu ein Messer): 26 Leben, Rüstung 2,
+Schaden 2, Entermesser in der Hand (fällt zu 4 %), drei Gesichter (`variant`: rotes Kopftuch mit Ringelhemd; Augenklappe und roter
+Bart; blaues Kopftuch). Bekommt er einen neuen Feind, ruft er alle Piraten im Umkreis von 16 Blöcken herbei (`call`) – nur gegen
+Nicht-Piraten. `PirateCaptainEntity`: 70 Leben, Rüstung 6, Schaden 4, standfest, einer von acht Namen (Rotbart, Einauge,
+Haifischzahn, Pulverfass, Salzbart, Kielholer, Krummsäbel, Galgenstrick), roter Rock mit Goldborte, Dreispitz (`PirateModel`: Krone
+und drei hochgeschlagene Krempen), die Rockschöße wehen. Sieht er zum ersten Mal einen Spieler, brüllt er seinen Ruf in den Chat
+(„Alle Mann an Deck!“) und holt alle Piraten im Umkreis von 28 Blöcken; im Sterben ein letzter Ruf. Er verschwindet nie; nicht in
+`c:bosses`. Erfahrung 10 und 30. In Schiff und Bucht kommen nachts Piraten dazu (Spawns des Bauwerks).
+
+**Die Schatzkarte** (`ModChestLootProvider.pirateMap`): eine Schatzkarte (`BURIED_TREASURE_MAP`) mit eigenem Namen und rotem X, die
+zur nächsten Schatzinsel führt (`ON_PIRATE_MAPS`; findet sich keine, fällt sie weg) – zu 50 % in der Truhe des Schiffskapitäns, zu
+35 % in der des Kapitäns der Bucht und beim Kapitän selbst. **Das Entermesser** (`Adventures.CUTLASS`): Eisenstufe, 6 Schaden, Tempo
+1,8, 300 Haltbarkeit; als Beute nur selten (Piraten 4 %, Kapitän 25 %, die Truhe der Insel).
+
+**Fortschritte**: „Totenkopfflagge“, „Jo-ho-ho“, „X markiert die Stelle“ (die drei Bauwerke finden), „Kielgeholt“ (einen Kapitän
+besiegen) und „Tote reden nicht“ (`PirateEvents`: wer die Truhe der Insel als Erster öffnet). `/kaw structure piratenschiff`,
+`piratenbucht`, `schatzinsel`.
+
+**Spieltests** (`gametest/PirateGameTests`, jeweils auf eigenem Wasser gebaut und danach abgeräumt): `site_pirate_ship` (Truhen,
+Kapitän und sechs Piraten an Bord, der Laderaum trocken, Kanonen und Steuerrad, die Flagge, zu Fuß in den Laderaum und in die Kajüte),
+`site_pirate_bay` (Truhen, Mannschaft, Mast, Leiter, Flagge, zu Fuß vom Steg zu beiden Truhen), `site_treasure_isle` (das X, die Truhe
+vier Blöcke darunter, Palmen, Ertrunkene) und `pirate_crew` (Entermesser, Name des Kapitäns, der Ruf nach Hilfe – nicht gegen
+Piraten). Vorführung: `piraten`.

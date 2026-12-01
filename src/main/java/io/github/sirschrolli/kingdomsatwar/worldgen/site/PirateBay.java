@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.WallBannerBlock;
 import net.minecraft.world.level.block.entity.BannerBlockEntity;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.world.level.block.entity.BannerPatterns;
@@ -53,13 +54,13 @@ final class PirateBay {
     static final int TOWER_X = 16;
     static final int TOWER_Z = -3;
     static final int TOWER_TOP = 8;
-    /** Die Schaluppe: ihre Mittellinie (x) und wo der Mast steht. */
-    static final int SLOOP_X = 8;
+    /** Die Schaluppe: ihre Mittellinie (x) – sie liegt längsseits am Steg. */
+    static final int SLOOP_X = 4;
     static final BlockPos CAPTAIN = new BlockPos(10, 1, -8);
     static final BlockPos TAVERN_CHEST = new BlockPos(-10, 1, -11);
     static final BlockPos CAPTAIN_CHEST = new BlockPos(12, 1, -8);
-    /** Die Piraten: in der Schenke, auf dem Steg, auf der Schaluppe, im Ausguck, in der Unterkunft. */
-    static final int[][] CREW = {{-12, 1, -6}, {-8, 1, -8}, {0, 1, 9}, {SLOOP_X, 1, 9}, {TOWER_X + 1, TOWER_TOP + 1, TOWER_Z},
+    /** Die Piraten: hinter der Theke und davor in der Schenke, auf dem Steg, auf der Schaluppe, im Ausguck, in der Unterkunft. */
+    static final int[][] CREW = {{-12, 1, -10}, {-13, 1, -8}, {0, 1, 9}, {SLOOP_X, 1, 9}, {TOWER_X + 1, TOWER_TOP + 1, TOWER_Z},
             {-1, 1, -8}};
 
     private PirateBay() {}
@@ -107,7 +108,7 @@ final class PirateBay {
     }
 
     static BoundingBox box(BlockPos origin, Rotation rotation) {
-        return SitePiece.box(origin, rotation, -22, -16, -18, 22, 18, 22);
+        return SitePiece.box(origin, rotation, -22, -16, -20, 22, 18, 22);
     }
 
     static void build(VillageBuilder b, SitePiece piece) {
@@ -216,7 +217,7 @@ final class PirateBay {
         /** Der Steg: drei Bretter breit hinaus aufs Wasser, vorn ein breiter Kopf; Pfähle, Poller, Laternen an den Ecken. */
         private void pier() {
             this.floor(-1, 0, 1, PIER, Kit.s(Blocks.SPRUCE_PLANKS));
-            this.floor(-5, PIER - 2, 5, PIER, Kit.s(Blocks.SPRUCE_PLANKS));
+            this.floor(-6, PIER - 2, 1, PIER, Kit.s(Blocks.SPRUCE_PLANKS));
             for (int z = 0; z <= PIER; z++) {
                 this.b.set(-1, 0, z, log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Z));
                 this.b.set(1, 0, z, log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Z));
@@ -225,24 +226,24 @@ final class PirateBay {
                 this.post(-1, z);
                 this.post(1, z);
             }
-            for (int x : new int[] {-5, 5}) {
+            // der Kopf des Stegs ragt nach Westen (östlich liegt die Schaluppe längsseits), Laternen an seinen Ecken
+            for (int x : new int[] {-6, 1}) {
                 this.post(x, PIER);
                 this.post(x, PIER - 2);
                 this.b.set(x, 1, PIER, Kit.s(Blocks.SPRUCE_FENCE));
                 this.b.set(x, 2, PIER, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
             }
+            // Poller, an denen die Schaluppe festgemacht ist, und eine Laterne am Anfang
             for (int z : new int[] {6, 12}) {
                 this.b.set(1, 1, z, Kit.s(Blocks.SPRUCE_FENCE));
             }
             this.b.set(-1, 1, 4, Kit.s(Blocks.SPRUCE_FENCE));
             this.b.set(-1, 2, 4, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
-            this.b.set(1, 1, 10, Kit.s(Blocks.SPRUCE_FENCE));
-            this.b.set(1, 2, 10, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
         }
 
         /**
-         * Die Schaluppe am Steg: ein kleiner Rumpf aus Schwarzeiche, ein Mast mit grauem Gaffelsegel längs des Schiffs, am Heck die
-         * Pinne, an Deck Fässer und eine Luke.
+         * Die Schaluppe am Steg: ein kleiner Rumpf aus Schwarzeiche, ein Mast mit einem geflickten weißen Gaffelsegel längs des Schiffs,
+         * am Heck die Pinne, an Deck Fässer und eine Luke.
          */
         private void sloop() {
             int cx = SLOOP_X;
@@ -268,23 +269,25 @@ final class PirateBay {
                     }
                 }
             }
-            // der Bugspriet, der Mast mit Baum und Gaffel, das Segel längs des Schiffs
-            this.b.set(cx, 1, z1 + 1, log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Z));
-            this.b.set(cx, 2, z1 + 2, log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Z));
+            // der Bugspriet (eine dünne Stange), der Mast mit Baum und Gaffel, das helle, geflickte Segel längs des Schiffs
+            this.b.set(cx, 1, z1 + 1, Kit.s(Blocks.SPRUCE_FENCE));
+            this.b.set(cx, 1, z1 + 2, Kit.s(Blocks.SPRUCE_FENCE));
             int mast = 11;
-            for (int y = 1; y <= 12; y++) {
+            for (int y = 1; y <= 11; y++) {
                 this.b.set(cx, y, mast, log(Blocks.SPRUCE_LOG, Direction.Axis.Y));
             }
-            for (int z = z0 + 1; z < mast; z++) {
-                this.b.set(cx, 3, z, log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Z));
+            this.b.set(cx, 12, mast, Kit.s(Blocks.SPRUCE_FENCE));
+            for (int z = z0 + 2; z < mast; z++) {
+                this.b.set(cx, 3, z, Kit.s(Blocks.SPRUCE_FENCE));
             }
-            for (int z = mast - 4; z < mast; z++) {
-                this.b.set(cx, 11, z, log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Z));
+            for (int z = mast - 3; z < mast; z++) {
+                this.b.set(cx, 9, z, Kit.s(Blocks.SPRUCE_FENCE));
             }
-            for (int z = z0 + 1; z < mast; z++) {
-                int top = z >= mast - 4 ? 10 : 10 - (mast - 4 - z);
+            for (int z = z0 + 3; z < mast; z++) {
+                int top = z >= mast - 3 ? 8 : 8 - (mast - 3 - z);
                 for (int y = 4; y <= top; y++) {
-                    this.b.set(cx, y, z, Kit.s(Blocks.WOOL.pick(y == 4 ? DyeColor.LIGHT_GRAY : DyeColor.GRAY)));
+                    boolean patch = this.b.chance(cx * 3 + z, y, z, 0.12f);
+                    this.b.set(cx, y, z, Kit.s(Blocks.WOOL.pick(patch ? DyeColor.LIGHT_GRAY : DyeColor.WHITE)));
                 }
             }
             // die Pinne am Heck, Fässer und eine Luke an Deck
@@ -292,10 +295,6 @@ final class PirateBay {
             Kit.barrel(this.b, cx - 1, 1, 12, Direction.UP);
             Kit.barrel(this.b, cx + 1, 1, 12, Direction.UP);
             this.b.set(cx, 0, 7, Blocks.SPRUCE_TRAPDOOR.defaultBlockState());
-            // festgemacht: ein Tau (Kette) vom Poller am Steg herüber
-            for (int x = 2; x < cx - 2; x++) {
-                this.b.set(x, 1, 6, Blocks.IRON_CHAIN.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
-            }
         }
 
         /**
@@ -334,12 +333,20 @@ final class PirateBay {
                 }
             }
             this.b.door(door, 1, z1, Blocks.SPRUCE_DOOR, Direction.SOUTH);
-            this.b.gableAlongX(x0, x1, z0, z1, height + 1, Blocks.DARK_OAK_STAIRS, Kit.s(Blocks.DARK_OAK_PLANKS),
+            this.b.gableAlongX(x0, x1, z0, z1, height, Blocks.DARK_OAK_STAIRS, Kit.s(Blocks.DARK_OAK_PLANKS),
                     VillageBuilder.slab(Blocks.DARK_OAK_SLAB, SlabType.BOTTOM), planks);
+            // neben der Tür zwei Laternen auf Pfosten
+            for (int x : new int[] {door - 1, door + 1}) {
+                this.b.set(x, 1, z1 + 1, Kit.s(Blocks.SPRUCE_FENCE));
+                this.b.set(x, 2, z1 + 1, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
+            }
             return height;
         }
 
-        /** Die Schenke: hinten die Theke vor den Rumfässern, vorn Tische mit Stühlen, Laternen von der Decke, die Truhe. */
+        /**
+         * Die Schenke: hinten die Theke vor den Rumfässern, an der Wand darüber die Flagge der Mannschaft; vorn Fässer als Tische mit
+         * brennenden Kerzen und Stühlen, Laternen von der Decke, die Truhe.
+         */
         private void tavern() {
             int[] h = TAVERN;
             int top = this.house(h, -10, 4);
@@ -353,9 +360,12 @@ final class PirateBay {
                     Kit.barrel(this.b, x, 2, h[1] + 1, Direction.SOUTH);
                 }
             }
+            this.jollyRoger(h[0] + 2, 3, h[1] + 1, Blocks.WALL_BANNER.pick(DyeColor.BLACK).defaultBlockState()
+                    .setValue(WallBannerBlock.FACING, Direction.SOUTH));
             Kit.chest(this.b, TAVERN_CHEST.getX(), TAVERN_CHEST.getY(), TAVERN_CHEST.getZ(), Direction.SOUTH, ModLootTables.SITE_PIRATE_BAY);
             for (int[] t : new int[][] {{-12, -7}, {-8, -7}}) {
-                Kit.table(this.b, t[0], 1, t[1], this.spruce);
+                Kit.barrel(this.b, t[0], 1, t[1], Direction.UP);
+                Kit.candles(this.b, t[0], 2, t[1], Blocks.CANDLE, t[0] == -12 ? 3 : 2, true);
                 Kit.chair(this.b, t[0] - 1, 1, t[1], this.spruce, Direction.EAST);
                 Kit.chair(this.b, t[0] + 1, 1, t[1], this.spruce, Direction.WEST);
             }
@@ -447,11 +457,12 @@ final class PirateBay {
             for (int y = TOWER_TOP + 2; y <= TOWER_TOP + 4; y++) {
                 this.b.set(cx + 1, y, cz - 1, Kit.s(Blocks.SPRUCE_FENCE));
             }
-            this.flag(cx + 1, TOWER_TOP + 5, cz - 1);
+            this.jollyRoger(cx + 1, TOWER_TOP + 5, cz - 1, Blocks.BANNER.pick(DyeColor.BLACK).defaultBlockState().setValue(BannerBlock.ROTATION, 4));
         }
 
-        private void flag(int x, int y, int z) {
-            this.b.set(x, y, z, Blocks.BANNER.pick(DyeColor.BLACK).defaultBlockState().setValue(BannerBlock.ROTATION, 4));
+        /** Die Piratenflagge: ein schwarzes Banner (stehend oder an der Wand) mit weißem Totenkopf. */
+        private void jollyRoger(int x, int y, int z, BlockState state) {
+            this.b.set(x, y, z, state);
             BlockPos pos = this.b.world(x, y, z);
             if (this.b.inside(pos) && this.b.level.getBlockEntity(pos) instanceof BannerBlockEntity banner) {
                 var patterns = this.b.level.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN);
@@ -463,11 +474,11 @@ final class PirateBay {
             }
         }
 
-        /** Am Strand: zwei Palmen, ein Lagerfeuer mit Sitzen aus Stämmen, Kisten. */
+        /** Am Strand: drei Palmen (keine Krone über einem Dach), ein Lagerfeuer mit Sitzen aus Stämmen. */
         private void beach() {
-            this.palm(-19, -8, Direction.EAST, 7);
+            this.palm(-19, -8, Direction.SOUTH, 7);
             this.palm(19, -9, Direction.WEST, 6);
-            this.palm(-4, -14, Direction.SOUTH, 6);
+            this.palm(-4, -14, Direction.NORTH, 6);
             int fx = 4;
             int fz = -13;
             int ground = Kit.groundAt(this.b, fx, fz, 6);

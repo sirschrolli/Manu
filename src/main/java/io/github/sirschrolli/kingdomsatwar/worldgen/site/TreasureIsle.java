@@ -29,7 +29,7 @@ final class TreasureIsle {
     /** Halbachsen der Insel (der Strand), dahinter ein Saum aus seichtem Wasser. */
     static final double RX = 10.0;
     static final double RZ = 8.0;
-    static final double SHALLOWS = 1.45;
+    static final double SHALLOWS = 1.9;
     /** Das X (Mitte) und wie tief der Schatz darunter liegt. */
     static final BlockPos MARK = new BlockPos(1, 0, 1);
     static final int DEPTH = 4;
@@ -46,7 +46,7 @@ final class TreasureIsle {
     }
 
     static BoundingBox box(BlockPos origin, Rotation rotation) {
-        return SitePiece.box(origin, rotation, -17, -40, -15, 17, 14, 15);
+        return SitePiece.box(origin, rotation, -22, -40, -19, 22, 14, 19);
     }
 
     static void build(VillageBuilder b, SitePiece piece) {
@@ -59,11 +59,25 @@ final class TreasureIsle {
         return d * (0.92 + 0.16 * b.noise(x * 3 + 7, 911, z * 3 - 5));
     }
 
-    /** Die Oberfläche des Sands bei (x, z): am Strand auf Höhe des Wasserspiegels, zur Mitte zwei Blöcke darüber. */
+    /**
+     * Die Oberfläche des Sands bei (x, z): am Strand auf Höhe des Wasserspiegels, zur Mitte zwei Blöcke darüber; rund um das X eben
+     * (so liegt es ganz und flach im Sand).
+     */
     static int surface(VillageBuilder b, int x, int z) {
+        return nearMark(x, z, 10) ? dune(b, MARK.getX(), MARK.getZ()) : dune(b, x, z);
+    }
+
+    /** Liegt (x, z) höchstens √r2 Blöcke von der Mitte des X entfernt? */
+    static boolean nearMark(int x, int z, int r2) {
+        int dx = x - MARK.getX();
+        int dz = z - MARK.getZ();
+        return dx * dx + dz * dz <= r2;
+    }
+
+    private static int dune(VillageBuilder b, int x, int z) {
         double d = reach(b, x, z);
         if (d >= 1.0) {
-            return -2 - (int) Math.round((d - 1.0) * 6.0);
+            return -2 - (int) Math.round((d - 1.0) * 5.0);
         }
         return -1 + (int) Math.floor(3.4 * (1.0 - d * d));
     }
@@ -186,8 +200,8 @@ final class TreasureIsle {
             for (int x = -rx; x <= rx; x++) {
                 for (int z = -rz; z <= rz; z++) {
                     double d = reach(this.b, x, z);
-                    if (d >= 1.0) {
-                        continue;
+                    if (d >= 1.0 || nearMark(x, z, 12)) {
+                        continue;                       // nur auf der Insel, und das X bleibt frei
                     }
                     int y = surface(this.b, x, z);
                     if (!this.b.get(x, y + 1, z).isAir() || !this.b.get(x, y, z).is(Blocks.SAND)) {

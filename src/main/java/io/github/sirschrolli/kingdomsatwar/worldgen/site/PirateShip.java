@@ -72,7 +72,7 @@ final class PirateShip {
     static final int[] GUNS = {-5, 1, 6};
     /** Die Mannschaft: an Deck, auf dem Vorderkastell, am Steuer und im Laderaum. */
     static final int[][] CREW = {{2, DECK + 1, -4}, {-2, DECK + 1, 2}, {1, DECK + 1, 9}, {-1, FORE + 1, 14}, {0, POOP + 1, -12},
-            {0, HOLD + 1, -1}};
+            {2, HOLD + 1, 0}};
 
     private PirateShip() {}
 
@@ -287,7 +287,7 @@ final class PirateShip {
             this.b.set(-3, DECK + 1, 3, Kit.s(Blocks.COAL_BLOCK));               // ein Haufen Kugeln
         }
 
-        /** Die Luke: eine Öffnung im Deck mit Geländer, darunter eine Treppe hinab in den Laderaum. */
+        /** Die Luke: eine Öffnung im Deck mit Geländer, darunter eine offene Treppe hinab in den Laderaum. */
         private void hatch() {
             for (int x = 0; x <= 1; x++) {
                 for (int z = 3; z <= 6; z++) {
@@ -295,9 +295,6 @@ final class PirateShip {
                 }
                 for (int step = 0; step < 4; step++) {
                     this.b.set(x, DECK - 1 - step, 3 + step, VillageBuilder.stairs(Blocks.SPRUCE_STAIRS, Direction.NORTH, Half.BOTTOM));
-                    for (int y = DECK - 1 - step - 1; y > HOLD; y--) {
-                        this.b.set(x, y, 3 + step, Kit.s(Blocks.SPRUCE_PLANKS));
-                    }
                 }
             }
             for (int z = 3; z <= 6; z++) {
@@ -327,6 +324,12 @@ final class PirateShip {
             Kit.chest(this.b, HOLD_CHEST.getX(), HOLD_CHEST.getY(), HOLD_CHEST.getZ(), Direction.EAST, ModLootTables.SITE_PIRATE_SHIP);
             this.b.hangingLantern(0, DECK - 1, -5, Blocks.LANTERN);
             this.b.hangingLantern(-1, DECK - 1, 5, Blocks.LANTERN);
+            this.b.hangingLantern(2, DECK - 1, 0, Blocks.LANTERN);
+            this.b.hangingLantern(-2, DECK - 1, 9, Blocks.LANTERN);
+            // noch ein paar Fässer, eines auf der Seite
+            Kit.barrel(this.b, -3, floor, 3, Direction.EAST);
+            Kit.barrel(this.b, -3, floor + 1, 3, Direction.UP);
+            Kit.barrel(this.b, 3, floor, 4, Direction.WEST);
         }
 
         /** Großmast und Fockmast (vom Kiel bis hoch hinauf), die Rahen, der Mastkorb und obenauf die Piratenflagge. */

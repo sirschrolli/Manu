@@ -8,6 +8,8 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.1.3 – Piraten.** Draußen auf dem Meer liegt selten ein **Piratenschiff** vor Anker: eine Brigg aus Schwarzeiche mit schwarzen Segeln – auf dem großen ein weißer Totenkopf –, oben im Großmast der Mastkorb und die Piratenflagge. An Deck stehen Kanonen an beiden Seiten, hinten über der **Kajüte des Kapitäns** das Steuerrad, vorn die Schiffsglocke, und durch die Luke geht es hinab in den Laderaum voller Rumfässer. An flachen Stränden haben die Piraten ihre **Bucht**: einen Bohlenweg auf Pfählen, einen Steg mit einer Schaluppe, die **Schenke**, das Haus des Kapitäns, die Unterkunft der Mannschaft und einen Ausguck mit Glocke und Flagge. **Piraten** in Kopftuch und Ringelhemd rufen einander zu Hilfe, ihr **Kapitän** – im roten Rock, mit Dreispitz und Namen wie Rotbart oder Einauge – brüllt die ganze Mannschaft zusammen. Manchmal trägt er eine **Schatzkarte** bei sich: Ihr rotes X führt zu einer **Schatzinsel** mit Palmen, wo vier Blöcke unter einem großen X im Sand die reichste Truhe vergraben liegt. Dazu das **Entermesser**, die Klinge der Piraten.
+>
 > **3.1.2 – Tiefe Kerker.** Wo ein verfallener **Hungerturm** aus dem Wald ragt – ein Turmstumpf mit vergitterten Schlitzen und Efeu, daneben ein Galgen –, führt eine Wendeltreppe tief hinab in einen **Kerker über vier Ebenen**, jede tiefer, dunkler und gefährlicher als die vorige. Wer eine Ebene betritt, sieht ihren Namen groß im Bild. Oben die **Wachstube** mit Mannschaftsstube, Vorratskammer und Zellengängen hinter Gittern; darunter **das Verlies**, feucht und bemoost, mit seiner Zisterne – und **Stolperdrähten**, bei denen Pfeile aus den Mauern schießen; dann **die Folterkammer** mit Streckbank, eiserner Jungfrau und Kohlebecken, dazu die Gebeinkammer und die Kammer der Spinnen; zuunterst **das tiefste Verlies**: eine Halle aus Schwarzstein, durch die Lavarinnen laufen, ringsum die Zellen der Verdammten – und vor der **Schatzkammer** wachen zwei **Höhlentrolle**. Jede Ebene hat ihre Spawner und ihre Truhe; die Beute wird mit der Tiefe besser und bleibt doch karg.
 >
 > **3.1.1 – Labyrinth und Minotaurus.** Auf freiem Land – in Ebenen, Wiesen, Savannen und Wäldern – steht selten ein **Labyrinth**: ein Irrgarten aus Stein und Hecke, 45 Blöcke im Geviert, die Mauern zu hoch, um darüber zu sehen, und keiner gleicht dem anderen. Durch ein **Tor unter einem gehörnten Schädel** geht es hinein, durch lange Gänge mit Laternen und vorbei an **Sackgassen** voller Gebeine und Spinnweben, in denen manchmal noch liegt, was die Verirrten bei sich hatten – bis zur **Arena** in der Mitte. Dort döst **Asterion, der Minotaurus**, im Stehen auf seinem Strohlager, hinter ihm sein Hort. Wer ihm nahe kommt, weckt ihn – eigene Bossleiste, vier Künste: Beim **Stiersturm** scharrt er, und eine **rote Spur** zeigt, wohin er gleich rennt. Wer ausweicht, lässt ihn **gegen die Mauer krachen** – dann steht er betäubt da und nimmt anderthalbfachen Schaden. Dazu der **Labryswirbel**, der **Hufschlag** (springen!) und in Rage das **Gebrüll**. Manchmal lässt er seine **Labrys** fallen: eine schwere Doppelaxt aus Bronze, die Schilde lahmlegt.
@@ -548,6 +550,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Piraten** (seit 3.1.3): Piratenschiff vor Anker auf dem Meer (Ozeane, lauwarme und warme Ozeane; selten) – Brigg mit zwei Masten, schwarzen Segeln mit Totenkopf, Mastkorb und Flagge, sechs Kanonen, Achterdeck mit Steuerrad über der Kajüte des Kapitäns, Vorderkastell mit Glocke, Laderaum; Piratenbucht an flachen Stränden – Bohlenweg und Steg mit Schaluppe, Schenke, Kapitänshaus, Unterkunft, Ausguck; Schatzinsel (Ozeane, lauwarme und warme Ozeane) – Palmen, Wrack, ein rotes X, vier Blöcke darunter der Schatz; Piraten (rufen sich zu Hilfe) und Piratenkapitäne (acht Namen, Dreispitz, Ruf in den Chat); Schatzkarten mit rotem X (beim Kapitän und in seinen Truhen); Entermesser; fünf Fortschritte; `/kaw structure piratenschiff`, `piratenbucht`, `schatzinsel` | ✅ fertig |
 | **Tiefe Kerker** (seit 3.1.2): Tiefer Kerker unter einem verfallenen Hungerturm (Ebenen, Wälder, Taigas, Hügel, Königsauen; selten) – vier Ebenen über Wendeltreppen, jede tiefer und gefährlicher: Wachstube (Mannschaftsstube, Vorratskammer, Zellengänge mit Gittern und eisernen Türen), Verlies (Zellengang, Zisterne mit Wasserrinnen, Stolperdrähte mit Pfeilwerfern), Folterkammer (Streckbank, eiserne Jungfrau, Käfig, Kohlebecken; Gebeinkammer, Kammer der Spinnen), tiefstes Verlies (Halle der Ketten mit Lavarinnen, Zellen der Verdammten, zwei Höhlentrolle vor der Schatzkammer); Spawner je Ebene (Wiedergänger, Gerippe, Höhlenspinnen), je Ebene eine Truhe, unten besser; der Name der Ebene groß im Bild; zwei Fortschritte; `/kaw structure tiefer_kerker` | ✅ fertig |
 | **Labyrinth und Minotaurus** (seit 3.1.1): Labyrinth auf freiem Land (Ebenen, Wiesen, Savannen, Wälder, Königsauen; selten) – ein Irrgarten aus 11 × 11 Zellen mit eigenem Grundriss und mehr als einem Weg, Mauern aus verwitterten Steinziegeln mit dauerhafter Hecke darüber, Pfosten mit Platten und Laternen, Tor mit gehörntem Schädel, Sackgassen mit Gebeinen, Spinnweben und bis zu drei Truhen, in der Mitte die Arena (zerbrochene Säulen, Strohlager, Hort); Asterion, der Minotaurus, als Mini-Boss (230 Leben, eigene Gestalt, Haltungen und Bossleiste; Stiersturm mit roter Spur bis zur Mauer und Betäubung beim Aufprall, Labryswirbel, Hufschlag mit Bebenring, Gebrüll in Rage); die Labrys (Doppelaxt, legt Schilde lahm, nicht immer in der Beute); zwei Fortschritte; `/kaw structure labyrinth`, `/kaw boss minotaurus` | ✅ fertig |
 | **Questreihen** (seit 3.1.0): Reiter „Questreihen“ an der Tafel des Gildenherolds (Karten mit Stand und Kapitelpunkten, Kapitelliste, Ziel mit Leiste oder mit Richtung und Entfernung, Lohn am Ende); drei Reihen in drei bis vier Kapiteln: die verschwundene Karawane (Spur mit umgestürztem Wagen, die erst entsteht, wenn jemand in die Nähe kommt; das Lager der Bande, deren Hauptmann die Schatulle trägt; Heimkehr), die Unruhe der Toten (ab Stufe 15: Totenwache mit Anzeige, der Gruftkönig in der nächsten Gruft, Totenruhe) und der Ruf der Meister (ab Stufe 40: sechs Mithril, Runenwächter, Brutmutter, Buch der Gilde); eine Reihe zur Zeit, jede nur einmal, Aufgeben mit zweitem Klick; karger Lohn je Kapitel und am Ende (Bronze, Heldenerfahrung, Ansehen, bei den Meistern ein Schmuckstück); Wagenrad (Boden, Wand, Decke); zwei Fortschritte | ✅ fertig |
@@ -598,6 +601,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Piraten (3.1.3): das Piratenschiff vor Anker mit schwarzen Segeln und Totenkopf; das Deck mit Kanonen, Mannschaft und Achterdeck; der Kapitän in seiner Kajüte; die Piratenbucht mit Steg, Schaluppe, Schenke und Ausguck; die Schenke mit Rumfässern, Kerzen und der Flagge der Mannschaft; drei Piraten und ihr Kapitän mit Entermessern; die Schatzinsel, dahinter das Schiff vor Anker; die ausgegrabene Truhe vier Blöcke unter dem roten X; das Entermesser in der Hand](docs/bilder/piraten_3_1_3.jpg)
 ![Tiefe Kerker (3.1.2): der verfallene Hungerturm mit dem Galgen; die Wachstube mit der Wendeltreppe; ein Zellengang mit Gittern und eisernen Türen; der Name der Ebene groß im Bild – das Verlies; der Zellengang des Verlieses mit Spinnweben; die Zisterne; die Folterkammer mit Kohlebecken und Streckbank; das tiefste Verlies mit Lavarinnen und zwei Höhlentrollen; die Schatzkammer mit der Truhe des Kerkers](docs/bilder/kerker_3_1_2.jpg)
 ![Labyrinth und Minotaurus (3.1.1): das Labyrinth aus Stein und Hecke auf einer Lichtung; das Tor im Süden mit Laternen und gehörntem Schädel; eine Sackgasse mit Truhe, Schädel und Spinnweben; Asterion, der Minotaurus, döst auf seinem Strohlager; er erwacht mit eigener Bossleiste; der Stiersturm mit der roten Spur; er rennt los; betäubt an der Mauer; der Labryswirbel; der Hufschlag mit seinem Warnkreis; das Gebrüll in Rage; die Labrys in der Hand](docs/bilder/labyrinth_3_1_1.jpg)
 ![Questreihen (3.1.0): beim Gildenherold der Reiter „Questreihen“ mit drei Geschichten in Kapiteln; die Spur der Karawane – der umgestürzte Wagen am Weg, ein Rad liegt im Gras; das nächste Kapitel im Chat, mit dem Hauptmann der Bande und wohin; das Lager der Bande mit ihrem Hauptmann; die Schatulle zurück zum Herold; die Reihe geschafft mit kargem Lohn; Totenwache nachts im Dorf; der Ruf der Meister mit dem Lohn am Ende; das Wagenrad beim Stellmacher](docs/bilder/questreihen_3_1_0.jpg)
@@ -672,7 +676,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 1. Auf GitHub oben auf **Actions** klicken.
 2. Den neuesten erfolgreichen Lauf von **Build** öffnen (grüner Haken).
-3. Unten bei **Artifacts** die Datei **kingdomsatwar-3.1.2.jar** herunterladen
+3. Unten bei **Artifacts** die Datei **kingdomsatwar-3.1.3.jar** herunterladen
    (dafür musst du bei GitHub angemeldet sein).
 
 Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
@@ -680,7 +684,7 @@ Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
 **Installieren**
 
 1. NeoForge für 26.3 installieren und das NeoForge-Profil einmal im Launcher starten.
-2. Die Datei `kingdomsatwar-3.1.2.jar` in den Ordner `mods` kopieren
+2. Die Datei `kingdomsatwar-3.1.3.jar` in den Ordner `mods` kopieren
    (Windows: `%appdata%\.minecraft\mods`).
 3. Minecraft mit dem NeoForge-Profil starten und eine **neue** Welt anlegen: Die neuen Biome gibt es nur in neu
    angelegten Welten; Dörfer, die neuen Bauwerke, Erze, Kreaturen, Blumen, der Siegelkreis, die Drachennester und
@@ -701,13 +705,13 @@ Im Kreativmodus gibt es sechzehn eigene Tabs.
 Kingdoms at War läuft nur mit freigegebenen Mods (siehe „Regeln“) – dazu gehört **Essential**
 ([essential.gg](https://essential.gg/)). Damit öffnest du deine Welt für Freunde, ohne selbst einen Server aufzusetzen:
 
-1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-3.1.2.jar` in den Ordner `mods` legen.
+1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-3.1.3.jar` in den Ordner `mods` legen.
 2. Deine Welt starten, mit **Esc** das Pausenmenü öffnen, im Menü von Essential auf **Host** und dann **Start Hosting**
    klicken und Freunde einladen (bis zu acht spielen gleichzeitig).
 3. Jeder Mitspieler braucht genau dasselbe: NeoForge 26.3, **dieselbe Version** von Kingdoms at War und Essential.
 
 Dein Spiel ist dabei der Server – solange du spielst, können die anderen in deine Welt. Statt Essential geht auch
-**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-3.1.2.jar` im Ordner `mods`. Jeder hat seinen
+**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-3.1.3.jar` im Ordner `mods`. Jeder hat seinen
 eigenen Helden, sein eigenes Heer, seine eigenen Siedlungen, sein Fangbuch und sein Intro; die Geschichte der Welt (die
 Chronik), die Bosse und die fremden Reiche erlebt ihr gemeinsam. Tipp: Mit `/gamerule pvp false` können Spieler einander
 nicht verletzen – und ihre Heere verschonen einander dann auch.
@@ -753,9 +757,56 @@ Lager zurück.
 **Tiefe Kerker (seit 3.1.2):** Den Namen einer Ebene sieht jeder, der sie betritt. Die Trolle und die Truhen gibt es in jedem Kerker
 nur einmal – wer zuerst unten ist, hat die Schatzkammer.
 
+**Piraten (seit 3.1.3):** Ruft ein Pirat um Hilfe, kommen alle Piraten in der Nähe, gleich wen sie gerade angreifen; den Ruf des
+Kapitäns lesen alle im Umkreis. Eine Schatzkarte führt jeden, der sie in der Hand hält, zur selben Insel – die Truhe darunter gibt es
+nur einmal, und den Fortschritt „Tote reden nicht“ bekommt, wer sie als Erster öffnet.
+
 ---
 
 ## Inhalte
+
+### Neu in 3.1.3: Piraten
+
+**Das Piratenschiff.** Draußen auf dem Meer – in Ozeanen, lauwarmen und warmen Ozeanen – liegt selten eine **Brigg** vor Anker, an
+ihrer Kette ganz still: ein Rumpf aus Schwarzeiche mit hellen Barkhölzern, ein vergoldeter Bugspriet, zwei Masten mit **schwarzen
+Segeln** – auf dem großen ein weißer Totenkopf über gekreuzten Knochen –, oben im Großmast der Mastkorb und darüber die Piratenflagge.
+An Deck je drei **Kanonen** an beiden Seiten, vorn auf dem Vorderkastell die Schiffsglocke, hinten auf dem Achterdeck das
+**Steuerrad**. Darunter liegt die **Kajüte des Kapitäns** mit roter Koje, Kartentisch, Kerzen, Heckfenstern – und seiner Truhe. Durch
+eine Luke geht es hinab in den **Laderaum**: Rumfässer, Kojen der Mannschaft, Kohle, Heu, Laternen und die Truhe der Mannschaft. An
+Bord sechs Piraten und in der Kajüte ihr Kapitän; nachts kommen weitere dazu.
+
+**Die Piratenbucht.** An flachen Stränden haben die Piraten ihren Schlupfwinkel: ein **Bohlenweg** auf Pfählen am Ufer, davon hinaus
+ein Steg mit Laternen, an dem eine **Schaluppe** mit geflicktem Segel festgemacht ist. Am Bohlenweg stehen die **Schenke** (Theke vor
+den Rumfässern, an der Wand die Flagge der Mannschaft, Fässer als Tische mit brennenden Kerzen), das **Haus des Kapitäns** (roter
+Teppich, Koje, Kartentisch, die Truhe mit der Beute) und die Unterkunft der Mannschaft; am Ende ein hoher **Ausguck** mit Leiter,
+Kanone, Glocke und Flagge. Dazwischen Palmen, Fässer, ein Lagerfeuer – und Piraten mit ihrem Kapitän.
+
+**Die Schatzinsel.** Eine kleine Sandinsel mit seichtem, hellem Wasser ringsum: drei Palmen mit Kokosnüssen, Zuckerrohr am Ufer,
+Felsen, ein kieloben gestrandetes Beiboot und daneben die Gebeine eines, der nicht wieder abfuhr; zwei Ertrunkene treiben im Seichten.
+Mitten auf der Insel ist ein großes **rotes X** in den Sand gelegt – und vier Blöcke darunter liegt, zwischen Knochen und einem Schädel,
+die **reichste Truhe** der Piraten: Gold, Edelsteine, Smaragde, oft ein verzaubertes Buch, selten ein Diamant, ein goldener Apfel, ein
+Herz des Meeres oder ein Entermesser.
+
+**Piraten und ihr Kapitän.** Piraten tragen Kopftuch, Ringelhemd oder Weste und ein **Entermesser** (drei Gesichter: rotes Kopftuch,
+Augenklappe mit rotem Bart, blaues Kopftuch); sie kämpfen mit der Klinge und werfen ab und zu ein Messer. Bekommt einer einen Feind,
+**ruft er alle Piraten im Umkreis zu Hilfe**. Der **Kapitän** ist zäh (70 Leben, gute Rüstung, standfest), trägt einen roten Rock mit
+Goldborte und einen Dreispitz und hat einen Namen – Kapitän Rotbart, Einauge, Haifischzahn, Pulverfass, Salzbart, Kielholer, Krummsäbel
+oder Galgenstrick. Sieht er einen Spieler, brüllt er seinen Ruf („Alle Mann an Deck!“) und holt die ganze Mannschaft heran; im Sterben
+hat er ein letztes Wort.
+
+**Karg wie alle Abenteuer.** Piraten lassen ein paar Bronzemünzen, Rum, Fisch, Schießpulver oder Goldklumpen fallen, der Kapitän
+Silber, selten Gold oder einen Edelstein. Das Entermesser bekommt man nur selten (beim Kapitän eher). Die Truhen im Laderaum und in der
+Schenke halten Rum, Zwieback, Pulver und etwas Gold, die der Kapitäne Gold, Edelsteine, Smaragde, ein Fernrohr oder einen Kompass.
+
+**Die Schatzkarte.** Der Kapitän trägt manchmal eine **Schatzkarte der Piraten** bei sich, und manchmal liegt sie in seiner Truhe: eine
+Karte mit rotem X, die zur nächsten Schatzinsel führt. Dort heißt es graben – genau unter der Mitte des X.
+
+**Das Entermesser** ist kurz, breit und schnell: so viel Schaden wie ein Eisenschwert, aber schneller und haltbarer.
+
+**Fünf Fortschritte:** „Totenkopfflagge“, „Jo-ho-ho“ und „X markiert die Stelle“ (ein Piratenschiff, eine Piratenbucht und eine
+Schatzinsel finden), „Kielgeholt“ (einen Piratenkapitän besiegen) und „Tote reden nicht“ (den Schatz einer Schatzinsel ausgraben).
+Finden mit `/kaw structure piratenschiff`, `piratenbucht` oder `schatzinsel` (`/locate structure kingdomsatwar:pirate_ship`,
+`pirate_bay`, `treasure_isle`).
 
 ### Neu in 3.1.2: Tiefe Kerker
 
@@ -6583,7 +6634,7 @@ Das Projekt ist ein normales NeoForge-Projekt mit [ModDevGradle](https://github.
 
 | Befehl | Wirkung |
 |---|---|
-| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-3.1.2.jar` |
+| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-3.1.3.jar` |
 | `./gradlew runClient` | Minecraft mit der Mod zum Testen starten |
 | `./gradlew runData` | Modelle, Rezepte, Loot-Tables, Tags, Weltgenerierung und Übersetzungen neu erzeugen |
 | `./gradlew runGameTestServer` | Automatische Tests in einem Minecraft-Server ausführen |
@@ -6655,8 +6706,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
 2. **Krieg der Königreiche** – die vier Reiche mit ihren Stammburgen, die Belagerungswaffen, die Heerhaufen, die neuen
    Truppen, die Drachen im Krieg und die Fahrzeuge (Belagerungsturm und Planwagen) sind fertig
    ([docs/KRIEG.md](docs/KRIEG.md)); seit 3.0 gibt es viele Reiche, und jedes Dorf gehört einem davon
-   ([docs/KOENIGREICHE.md](docs/KOENIGREICHE.md)); seit 3.0.1 Grenzsteine, Wachtürme und das eigene Land, seit 3.0.2 Gesandte, Verträge und Gefangene, seit 3.0.3 Bündnisse, Fehden und Lehen unter Spielern, seit 3.0.4 das Herrschen (Steuern und Aufstände, Lehensdörfer und Heerbann, Erlasse, Spione), seit 3.0.5 Ritterturniere (Schranken, Tjost, Rangliste, Preisgeld), seit 3.0.6 das Heerlager (Zelte, Feldküche, Feldscher); seit 3.1.0 die Abenteuer mit den Questreihen beim Gildenherold, seit 3.1.1 das Labyrinth mit dem Minotaurus, seit 3.1.2 die tiefen Kerker
-   ([docs/ABENTEUER.md](docs/ABENTEUER.md)), als Nächstes die Piraten ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
+   ([docs/KOENIGREICHE.md](docs/KOENIGREICHE.md)); seit 3.0.1 Grenzsteine, Wachtürme und das eigene Land, seit 3.0.2 Gesandte, Verträge und Gefangene, seit 3.0.3 Bündnisse, Fehden und Lehen unter Spielern, seit 3.0.4 das Herrschen (Steuern und Aufstände, Lehensdörfer und Heerbann, Erlasse, Spione), seit 3.0.5 Ritterturniere (Schranken, Tjost, Rangliste, Preisgeld), seit 3.0.6 das Heerlager (Zelte, Feldküche, Feldscher); seit 3.1.0 die Abenteuer mit den Questreihen beim Gildenherold, seit 3.1.1 das Labyrinth mit dem Minotaurus, seit 3.1.2 die tiefen Kerker, seit 3.1.3 die Piraten
+   ([docs/ABENTEUER.md](docs/ABENTEUER.md)), als Nächstes Burg und Garten ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
    eingebauter Bauplan und als .litematic) sind fertig.

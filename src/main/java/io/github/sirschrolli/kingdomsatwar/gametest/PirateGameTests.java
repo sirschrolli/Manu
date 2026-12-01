@@ -172,7 +172,7 @@ final class PirateGameTests {
     private static void bay(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos o = helper.absolutePos(new BlockPos(24, 60, 24));
-        BoundingBox all = BoundingBox.fromCorners(o.offset(-23, -10, -19), o.offset(23, 18, 23));
+        BoundingBox all = BoundingBox.fromCorners(o.offset(-23, -10, -21), o.offset(23, 18, 23));
         DeepLairGameTests.clearBox(level, all);
         // hinten Sandstrand (Oberkante y = −1), vorn sechs Blöcke tiefes Wasser
         pool(level, o, -22, 0, 22, 22, 6, 17);
@@ -196,10 +196,13 @@ final class PirateGameTests {
         }
         // der Mast der Schaluppe, die Leiter im Ausguck, die Flagge darauf
         int mast = 0;
-        for (int y = 1; y <= 12; y++) {
+        for (int y = 1; y <= 11; y++) {
             if (level.getBlockState(o.offset(SiteSamples.PIRATE_BAY_SLOOP, y, 11)).is(Blocks.SPRUCE_LOG)) {
                 mast++;
             }
+        }
+        if (!level.getBlockState(o.offset(SiteSamples.PIRATE_BAY_SLOOP, 12, 11)).is(Blocks.SPRUCE_FENCE)) {
+            mast = 0;
         }
         int ladder = 0;
         for (int y = 1; y <= SiteSamples.PIRATE_BAY_TOWER_TOP; y++) {
@@ -207,7 +210,7 @@ final class PirateGameTests {
                 ladder++;
             }
         }
-        if (mast < 12 || ladder < SiteSamples.PIRATE_BAY_TOWER_TOP) {
+        if (mast < 11 || ladder < SiteSamples.PIRATE_BAY_TOWER_TOP) {
             problems.add("Mast der Schaluppe " + mast + ", Leiter im Ausguck " + ladder);
         }
         if (!jollyRoger(level, o.offset(SiteSamples.PIRATE_BAY_TOWER_X + 1, SiteSamples.PIRATE_BAY_TOWER_TOP + 5, SiteSamples.PIRATE_BAY_TOWER_Z - 1))) {
