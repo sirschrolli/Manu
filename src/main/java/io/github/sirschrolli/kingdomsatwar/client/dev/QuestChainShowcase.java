@@ -238,8 +238,9 @@ final class QuestChainShowcase {
         }));
         // erst den Chat leeren, dann zur Spur: Dort erfüllt sich das Kapitel von selbst (jede Sekunde wird nachgesehen). Der Wagen
         // oben rechts, links unten der Chat (hoch genug für das geschaffte Kapitel und das nächste)
-        steps.add(Step.once(minecraft -> minecraft.options.chatHeightUnfocused().set(0.62)));
+        steps.add(Step.once(minecraft -> minecraft.options.chatHeightUnfocused().set(0.52)));
         steps.add(Step.hud(true));
+        steps.add(Step.waitTicks(10));
         steps.add(quiet());
         steps.add(Step.waitTicks(3));
         steps.add(Step.once(minecraft -> aside(minecraft, S[0] + 5.0, S[1] + 3.4, S[2] + 6.2, S[0] + 0.5, S[1] + 1.0, S[2] + 0.5, 28.0, 13.0)));
@@ -496,14 +497,14 @@ final class QuestChainShowcase {
         afterLight(level, List.of(site, corner), () -> S[9] = 1);
     }
 
-    /** Ist es ringsum offen (kein Hang, keine Erdwand, kein Haus dicht dabei, das die Sicht verstellt)? */
+    /** Ist es ringsum offen (kein Hang, keine Erdwand, kein Haus und kein Wald dicht dabei, die die Sicht verstellen)? */
     private static boolean open(ServerLevel level, BlockPos spot) {
         for (int radius : new int[] {7, 10, 13}) {
             for (int k = 0; k < 16; k++) {
                 double a = Math.toRadians(k * 22.5);
                 int x = spot.getX() + (int) Math.round(Math.sin(a) * radius);
                 int z = spot.getZ() + (int) Math.round(Math.cos(a) * radius);
-                if (level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) > spot.getY() + 3) {
+                if (level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) > spot.getY() + 3) {
                     return false;
                 }
             }
