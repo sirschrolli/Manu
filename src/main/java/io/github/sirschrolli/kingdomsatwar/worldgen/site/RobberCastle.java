@@ -94,6 +94,7 @@ final class RobberCastle {
             this.keep();
             this.dungeon();
             this.hall();
+            this.vault();
             this.barracks();
             this.yard();
             this.banner();
@@ -606,6 +607,42 @@ final class RobberCastle {
                 }
                 this.lantern(p[0], 7, p[1], true);
             }
+        }
+
+        /**
+         * Das Versteck des Raubritters (seit 3.2.3): Links vom Kamin des Palas hängt ein Fackelhalter (rechts eine gewöhnliche
+         * Fackel). Zieht man an ihm, gleitet daneben ein Stück der Nordwand fort – dahinter, zwischen Bergfried und Schornstein, ein
+         * enges Gewölbe mit seiner Truhe.
+         */
+        void vault() {
+            // das Gewölbe: innen x 5–6, z −8 – −6, y 1–3; Mauern ringsum (im Westen der Bergfried, im Osten zum Teil der Schornstein)
+            for (int x = 4; x <= 7; x++) {
+                for (int z = -9; z <= -6; z++) {
+                    boolean inside = x >= 5 && x <= 6 && z >= -8;
+                    boolean other = x == 7 && z >= -7 || x == 4 && z <= -7;     // Schornstein, Bergfried
+                    if (other) {
+                        continue;
+                    }
+                    this.b.set(x, 0, z, state(Blocks.STONE_BRICKS));
+                    for (int y = 1; y <= 3; y++) {
+                        this.b.set(x, y, z, inside ? Blocks.AIR.defaultBlockState() : this.stone(x, y, z));
+                    }
+                    this.b.set(x, 4, z, state(Blocks.STONE_BRICKS));
+                }
+            }
+            // die Tür in der Nordwand des Palas
+            this.b.set(5, 1, -5, state(io.github.sirschrolli.kingdomsatwar.registry.Secrets.SECRET_STONE_BRICKS.get()));
+            this.b.set(5, 2, -5, state(io.github.sirschrolli.kingdomsatwar.registry.Secrets.SECRET_MOSSY_STONE_BRICKS.get()));
+            // links vom Kamin der Fackelhalter, rechts eine gewöhnliche Fackel
+            this.b.set(6, 3, -4, io.github.sirschrolli.kingdomsatwar.registry.Secrets.TORCH_SCONCE.get().defaultBlockState()
+                    .setValue(io.github.sirschrolli.kingdomsatwar.block.secret.SconceBlock.FACING, Direction.SOUTH));
+            this.b.set(10, 3, -4, Blocks.WALL_TORCH.defaultBlockState().setValue(net.minecraft.world.level.block.WallTorchBlock.FACING, Direction.SOUTH));
+            // drinnen: die Truhe, ein Fass mit einer Kerze, Spinnweben
+            this.b.chest(6, 1, -8, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH), ModLootTables.SECRET_CACHE);
+            this.b.set(5, 1, -8, Blocks.BARREL);
+            this.b.set(5, 2, -8, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 2).setValue(CandleBlock.LIT, true));
+            this.b.set(6, 3, -6, state(Blocks.COBWEB));
+            this.b.set(5, 3, -8, state(Blocks.COBWEB));
         }
 
         /** Das Lager der Knechte an der Westmauer: ein Holzschuppen mit Betten, Heu und Truhen. */

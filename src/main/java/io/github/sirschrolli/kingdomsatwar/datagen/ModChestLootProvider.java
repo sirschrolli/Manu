@@ -521,6 +521,21 @@ public class ModChestLootProvider implements LootTableSubProvider {
                 .withPool(riddleMap(0.1f)));
         this.pirates();
         this.mirrorRealm();
+        this.secrets();
+    }
+
+    /**
+     * Geheimgänge (3.2.3): Was hinter einem Geheimgang versteckt liegt – ein wenig Gold, Smaragde, Münzen, manchmal ein Edelstein,
+     * eine Enderperle, eine Karte und oft ein verzaubertes Buch. Wer den Schalter fand, soll sich freuen, aber reich wird er nicht.
+     */
+    private void secrets() {
+        this.output.accept(ModLootTables.SECRET_CACHE, coins(LootTable.lootTable().withPool(crystals(5, 5)), 2, 7, 1, 2, 0.1f)
+                .withPool(pool(2, 4, item(Items.GOLD_INGOT, 4, 1, 3), item(Items.EMERALD, 3, 1, 3), item(ModItems.GEMSTONE.get(), 2, 1, 1),
+                        item(Items.EXPERIENCE_BOTTLE, 2, 1, 3), item(Items.ENDER_PEARL, 2, 1, 2), item(Items.MAP, 1, 1, 1),
+                        item(Items.GOLDEN_CARROT, 2, 1, 3), item(Items.REDSTONE, 2, 2, 6)))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(LootItem.lootTableItem(Items.BOOK).apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.enchantments)))
+                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.4f))));
     }
 
     /**

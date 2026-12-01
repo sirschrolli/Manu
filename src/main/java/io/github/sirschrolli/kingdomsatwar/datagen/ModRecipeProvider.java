@@ -69,6 +69,50 @@ public class ModRecipeProvider extends RecipeProvider {
         creatorRecipes();
         naturalChains();
         mirrorRecipes();
+        secretRecipes();
+    }
+
+    /**
+     * Geheimgänge (3.2.3): das Drehregal aus zwei Bücherregalen um Redstone; vier Steine Mauerwerk und Redstone ergeben vier
+     * Geheimsteine derselben Art; zwei Steinziegel und ein Kolben zwei Stufensteine; die Schalter aus Kerze, Fackel oder Buch mit Eisen
+     * bzw. einem Bücherregal und Redstone.
+     */
+    private void secretRecipes() {
+        Item redstone = Items.REDSTONE;
+        shaped(RecipeCategory.REDSTONE, io.github.sirschrolli.kingdomsatwar.registry.Secrets.SECRET_SHELF.get())
+                .pattern("B").pattern("R").pattern("B")
+                .define('B', Items.BOOKSHELF)
+                .define('R', redstone)
+                .unlockedBy(getHasName(Items.BOOKSHELF), has(Items.BOOKSHELF))
+                .save(output, key("secret_shelf"));
+        net.minecraft.world.level.block.Block[] looks = {net.minecraft.world.level.block.Blocks.STONE_BRICKS,
+                net.minecraft.world.level.block.Blocks.MOSSY_STONE_BRICKS, net.minecraft.world.level.block.Blocks.DEEPSLATE_BRICKS,
+                net.minecraft.world.level.block.Blocks.BRICKS};
+        for (int i = 0; i < looks.length; i++) {
+            var secret = io.github.sirschrolli.kingdomsatwar.registry.Secrets.SECRET_STONES.get(i);
+            shapeless(RecipeCategory.REDSTONE, secret.get(), 4)
+                    .requires(looks[i], 4)
+                    .requires(redstone)
+                    .unlockedBy(getHasName(redstone), has(redstone))
+                    .save(output, key(secret.getId().getPath()));
+        }
+        shapeless(RecipeCategory.REDSTONE, io.github.sirschrolli.kingdomsatwar.registry.Secrets.STEP_STONE.get(), 2)
+                .requires(net.minecraft.world.level.block.Blocks.STONE_BRICKS, 2)
+                .requires(Items.PISTON)
+                .unlockedBy(getHasName(Items.PISTON), has(Items.PISTON))
+                .save(output, key("step_stone"));
+        shapeless(RecipeCategory.REDSTONE, io.github.sirschrolli.kingdomsatwar.registry.Secrets.CANDLE_SCONCE.get())
+                .requires(Items.CANDLE).requires(Items.IRON_INGOT).requires(redstone)
+                .unlockedBy(getHasName(redstone), has(redstone))
+                .save(output, key("candle_sconce"));
+        shapeless(RecipeCategory.REDSTONE, io.github.sirschrolli.kingdomsatwar.registry.Secrets.TORCH_SCONCE.get())
+                .requires(Items.TORCH).requires(Items.IRON_INGOT).requires(redstone)
+                .unlockedBy(getHasName(redstone), has(redstone))
+                .save(output, key("torch_sconce"));
+        shapeless(RecipeCategory.REDSTONE, io.github.sirschrolli.kingdomsatwar.registry.Secrets.LOOSE_BOOK.get())
+                .requires(Items.BOOKSHELF).requires(Items.BOOK).requires(redstone)
+                .unlockedBy(getHasName(Items.BOOKSHELF), has(Items.BOOKSHELF))
+                .save(output, key("loose_book"));
     }
 
     /** Die Spiegelwelt (3.2.2): vier Spiegelscherben ergeben eine Tafel Spiegelglas (die Spiegel selbst gibt es nur in der Welt). */

@@ -59,6 +59,14 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 io.github.sirschrolli.kingdomsatwar.registry.Mirrors.RETURN_MIRROR);
         add(BlockTags.WITHER_IMMUNE, io.github.sirschrolli.kingdomsatwar.registry.Mirrors.ANCIENT_MIRROR,
                 io.github.sirschrolli.kingdomsatwar.registry.Mirrors.RETURN_MIRROR);
+        // Geheimgänge (3.2.3): Steine mit der Spitzhacke, Regale mit der Axt
+        add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.Secrets.SECRET_STONE_BRICKS,
+                io.github.sirschrolli.kingdomsatwar.registry.Secrets.SECRET_MOSSY_STONE_BRICKS,
+                io.github.sirschrolli.kingdomsatwar.registry.Secrets.SECRET_DEEPSLATE_BRICKS, io.github.sirschrolli.kingdomsatwar.registry.Secrets.SECRET_BRICKS,
+                io.github.sirschrolli.kingdomsatwar.registry.Secrets.STEP_STONE, io.github.sirschrolli.kingdomsatwar.registry.Secrets.SECRET_STEP,
+                io.github.sirschrolli.kingdomsatwar.registry.Secrets.CANDLE_SCONCE, io.github.sirschrolli.kingdomsatwar.registry.Secrets.TORCH_SCONCE);
+        add(BlockTags.MINEABLE_WITH_AXE, io.github.sirschrolli.kingdomsatwar.registry.Secrets.SECRET_SHELF,
+                io.github.sirschrolli.kingdomsatwar.registry.Secrets.LOOSE_BOOK);
         // das Urmeer (0.89)
         add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.CHISELED_TIDE_STONE);
         add(BlockTags.PORTALS, io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.TIDE_GATE);

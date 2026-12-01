@@ -265,6 +265,7 @@ public final class ModGameTests {
         GardenGameTests.init();    // seit 3.2.1: Gärten und Statuen
         LabyrinthGameTests.init(); // seit 3.2.1: das große Heckenlabyrinth und sein Bann
         MirrorGameTests.init();    // seit 3.2.2: die Spiegelwelt
+        SecretGameTests.init();    // seit 3.2.3: Geheimgänge
         CuisineGameTests.init();   // seit 2.0: die Küche der Welten
         BreweryGameTests.init();   // seit 2.2: die Brauerei
         PantryGameTests.init();    // seit 2.2: Räucherei und Vorrat
@@ -452,6 +453,7 @@ public final class ModGameTests {
         GardenGameTests.register(event, environment);
         LabyrinthGameTests.register(event, environment);
         MirrorGameTests.register(event, environment);
+        SecretGameTests.register(event, environment);
         CuisineGameTests.register(event, environment);
         BreweryGameTests.register(event, environment);
         PantryGameTests.register(event, environment);

@@ -383,6 +383,16 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
                         net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER)))));
         add(io.github.sirschrolli.kingdomsatwar.registry.Mirrors.RETURN_MIRROR.get(), noDrop());
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Mirrors.MIRROR_GLASS.get());
+        // Geheimgänge (3.2.3): alles gibt sich selbst (das Drehregal nur aus der unteren Hälfte, wie eine Tür); die ausgefahrene
+        // Stufe hat keine Beute
+        add(io.github.sirschrolli.kingdomsatwar.registry.Secrets.SECRET_SHELF.get(), this::createDoorTable);
+        for (DeferredBlock<? extends Block> secret : io.github.sirschrolli.kingdomsatwar.registry.Secrets.SECRET_STONES) {
+            dropSelf(secret.get());
+        }
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Secrets.STEP_STONE.get());
+        for (DeferredBlock<? extends Block> secret : io.github.sirschrolli.kingdomsatwar.registry.Secrets.SWITCHES) {
+            dropSelf(secret.get());
+        }
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Adventures.WAGON_WHEEL.get());
         // der Meteorit (2.4.2): ein Brocken Meteoreisen (mit Behutsamkeit der Block), das Glück hilft nicht
         add(io.github.sirschrolli.kingdomsatwar.registry.Sky.METEORITE.get(), block -> createSilkTouchDispatchTable(block,

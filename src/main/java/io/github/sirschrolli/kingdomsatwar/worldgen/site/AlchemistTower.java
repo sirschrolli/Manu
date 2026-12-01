@@ -49,7 +49,7 @@ final class AlchemistTower {
 
     static SitePiece piece(BlockPos origin, Rotation rotation, long seed) {
         return new SitePiece(SiteKind.ALCHEMIST_TOWER, 0, origin, rotation, seed, new int[0],
-                SitePiece.box(origin, rotation, -16, -5, -16, 16, ROOF + 10, 16));
+                SitePiece.box(origin, rotation, -16, -8, -16, 16, ROOF + 10, 16));
     }
 
     static void build(VillageBuilder b, SitePiece piece) {
@@ -77,6 +77,7 @@ final class AlchemistTower {
             this.stairs();
             this.roof();
             this.lab();
+            this.cellar();
             this.library();
             this.study();
             this.garden();
@@ -226,6 +227,68 @@ final class AlchemistTower {
             this.b.set(1, 0, -1, Kit.s(Blocks.SMALL_AMETHYST_BUD));
             this.b.set(-1, 0, 1, Kit.s(Blocks.POTTED_RED_MUSHROOM));
             this.b.hangingLantern(0, 4, 0, Blocks.SOUL_LANTERN);
+        }
+
+        /**
+         * Das geheime Labor (seit 3.2.3): An der Nordwand des Labors steht ein kleines Regal; eines seiner Bücher ist locker. Zieht man
+         * daran, gleiten zwei Platten des Bodens fort, und aus der Westwand des Schachts darunter fahren Stufe für Stufe die Treppe
+         * hinab – unter der Turmmauer hindurch in ein Gewölbe aus Tiefenschiefer: Braustand, Kessel, Regale, Spinnweben und die Truhe
+         * der Alchemistin.
+         */
+        private void cellar() {
+            // das Regal mit dem lockeren Buch
+            this.b.set(-1, 0, -3, Kit.s(Blocks.BOOKSHELF));
+            this.b.set(0, 0, -3, Kit.s(Blocks.BOOKSHELF));
+            this.b.set(0, 1, -3, Kit.s(Blocks.CHISELED_BOOKSHELF));
+            this.b.set(-1, 1, -3, io.github.sirschrolli.kingdomsatwar.registry.Secrets.LOOSE_BOOK.get().defaultBlockState()
+                    .setValue(io.github.sirschrolli.kingdomsatwar.block.secret.LooseBookBlock.FACING, Direction.SOUTH));
+            Kit.candles(this.b, 0, 2, -3, Blocks.CANDLE, 1, true);
+            // das Gewölbe: innen x −1–3, z −10 – −7, y −5 – −3; Boden, Wände und Decke aus Tiefenschiefer
+            for (int x = -2; x <= 4; x++) {
+                for (int z = -11; z <= -6; z++) {
+                    boolean wall = x == -2 || x == 4 || z == -11 || z == -6;
+                    this.b.set(x, -6, z, Kit.s(Blocks.POLISHED_DEEPSLATE));
+                    this.b.set(x, -2, z, Kit.s(Blocks.DEEPSLATE_TILES));
+                    for (int y = -5; y <= -3; y++) {
+                        this.b.set(x, y, z, wall ? Kit.s(y == -5 ? Blocks.DEEPSLATE_BRICKS : Blocks.CRACKED_DEEPSLATE_BRICKS) : Kit.s(Blocks.AIR));
+                    }
+                }
+            }
+            // die Bodenplatten über dem Schacht, darunter ein Absatz
+            this.b.set(1, -1, -2, Kit.s(io.github.sirschrolli.kingdomsatwar.registry.Secrets.SECRET_STONE_BRICKS.get()));
+            this.b.set(1, -1, -3, Kit.s(io.github.sirschrolli.kingdomsatwar.registry.Secrets.SECRET_STONE_BRICKS.get()));
+            this.b.set(1, -2, -2, Kit.s(Blocks.STONE_BRICKS));
+            // der Schacht: je Stufe eine Säule Luft (die Stufe und darüber Platz für den Kopf), links die Stufensteine, rechts Mauer,
+            // darunter ein Tragstein; die Decke ist der Boden des Turms bzw. das Erdreich davor (dort bleibt die Wiese, wie sie ist)
+            BlockState stepStone = io.github.sirschrolli.kingdomsatwar.registry.Secrets.STEP_STONE.get().defaultBlockState()
+                    .setValue(io.github.sirschrolli.kingdomsatwar.block.secret.StepStoneBlock.FACING, Direction.EAST);
+            for (int i = 0; i < 4; i++) {
+                int y = -2 - i;
+                int z = -3 - i;
+                int top = i == 0 ? -2 : Math.min(-2, y + 2);
+                for (int h = y; h <= top; h++) {
+                    this.b.set(1, h, z, Kit.s(Blocks.AIR));
+                    this.b.set(0, h, z, h == y ? stepStone : Kit.s(Blocks.STONE_BRICKS));
+                    this.b.set(2, h, z, Kit.s(Blocks.STONE_BRICKS));
+                }
+                this.b.set(1, y - 1, z, Kit.s(Blocks.STONE_BRICKS));
+                if (i == 1) {
+                    this.b.set(1, -1, z, Kit.s(Blocks.AIR));       // unter der Turmmauer: Platz für den Kopf
+                }
+            }
+            // die Einrichtung
+            Kit.chest(this.b, 3, -5, -10, Direction.WEST, io.github.sirschrolli.kingdomsatwar.loot.ModLootTables.SECRET_CACHE);
+            this.b.set(3, -5, -9, Kit.s(Blocks.BARREL));
+            Kit.candles(this.b, 3, -4, -9, Blocks.DYED_CANDLE.pick(DyeColor.PURPLE), 2, true);
+            this.b.set(-1, -5, -10, Kit.s(Blocks.BREWING_STAND));
+            this.b.set(0, -5, -10, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
+            for (int y = -5; y <= -4; y++) {
+                this.b.set(-1, y, -8, Kit.s(Blocks.BOOKSHELF));
+                this.b.set(-1, y, -7, Kit.s(y == -4 ? Blocks.CHISELED_BOOKSHELF : Blocks.BOOKSHELF));
+            }
+            this.b.set(-1, -3, -10, Kit.s(Blocks.COBWEB));
+            this.b.set(3, -3, -7, Kit.s(Blocks.COBWEB));
+            this.b.hangingLantern(1, -3, -9, Blocks.SOUL_LANTERN);
         }
 
         /** Die Bibliothek: Regale ringsum, ein Lesepult, Kerzen. */

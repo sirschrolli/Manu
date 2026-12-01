@@ -1112,8 +1112,27 @@ final class SiteGameTests {
             problems.add("Diener ohne Axt");
         }
         int chests = lootChests(helper, lo, hi, st -> st.is(Blocks.CHEST));
-        if (chests != 6) {
+        if (chests != 7) {
             problems.add("Truhen: " + chests);
+        }
+        // seit 3.2.3: links vom Kamin des Palas der Fackelhalter; er öffnet die Geheimtür daneben, dahinter das Versteck
+        BlockPos sconce = o.offset(6, 3, -4);
+        BlockState sconceState = level.getBlockState(sconce);
+        if (!sconceState.is(io.github.sirschrolli.kingdomsatwar.registry.Secrets.TORCH_SCONCE.get())) {
+            problems.add("kein Fackelhalter am Kamin: " + sconceState);
+        } else {
+            BlockPos door = o.offset(5, 1, -5);
+            boolean closed = level.getBlockState(door).getBlock() instanceof io.github.sirschrolli.kingdomsatwar.block.secret.SecretStoneBlock
+                    && !level.getBlockState(door).getValue(io.github.sirschrolli.kingdomsatwar.block.secret.SecretStoneBlock.OPEN);
+            io.github.sirschrolli.kingdomsatwar.block.secret.SecretSwitchBlock.pull(level, sconce, sconceState, null);
+            if (!closed || !level.getBlockState(door).getCollisionShape(level, door).isEmpty()
+                    || !level.getBlockState(door.above()).getCollisionShape(level, door.above()).isEmpty()) {
+                problems.add("die Geheimtür neben dem Kamin geht nicht auf");
+            }
+            if (!(level.getBlockEntity(o.offset(6, 1, -8)) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity vault)
+                    || !io.github.sirschrolli.kingdomsatwar.loot.ModLootTables.SECRET_CACHE.equals(vault.getLootTable())) {
+                problems.add("kein Versteck hinter der Geheimtür");
+            }
         }
         if (!level.getBlockState(o.offset(-2, 14, -13)).is(Blocks.BED.pick(net.minecraft.world.item.DyeColor.RED))) {
             problems.add("kein Bett in der Kammer des Raubritters");

@@ -955,6 +955,11 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .text("Who's the Fairest of Them All?", "Wer ist die Schönste im ganzen Land?",
                         "Defeat your own reflections and claim the treasure of a mirror island",
                         "Besiege deine eigenen Spiegelbilder und hebe den Schatz einer Spiegelinsel");
+        // Geheimgänge (3.2.3): einen Geheimgang mit einem verborgenen Schalter öffnen (das meldet der Schalter)
+        node("adventure/secret_passage", "adventure/root", io.github.sirschrolli.kingdomsatwar.registry.Secrets.LOOSE_BOOK)
+                .when("opened", p -> granted())
+                .text("Open Sesame!", "Sesam, öffne dich!", "Open a secret passage with a hidden switch",
+                        "Öffne einen Geheimgang mit einem verborgenen Schalter");
         // die Kreaturen der Nacht
         Object[][] creatures = {
                 {ModEntities.WEREWOLF, vanilla(Items.BONE), "Silver Bullet", "Silberkugel", "Defeat a werewolf", "Besiege einen Werwolf"},

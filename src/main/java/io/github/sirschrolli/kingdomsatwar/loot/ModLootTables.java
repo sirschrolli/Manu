@@ -156,6 +156,8 @@ public final class ModLootTables {
     /** Die Spiegelwelt (seit 3.2.2): der Schatz hinter dem Spiegeltor und die Truhen der Kammern. */
     public static final ResourceKey<LootTable> MIRROR_TREASURE = site("mirror_treasure");
     public static final ResourceKey<LootTable> MIRROR_CACHE = site("mirror_cache");
+    /** Geheimgänge (seit 3.2.3): das Versteck hinter einem Geheimgang (im Alchemistenturm, in der Raubritterburg). */
+    public static final ResourceKey<LootTable> SECRET_CACHE = site("secret_cache");
     /** Der Tiefe Kerker (seit 3.1.2): die Truhe jeder Ebene (mit der Tiefe besser) und die Schatzkammer zuunterst. */
     public static final ResourceKey<LootTable> SITE_DEEP_DUNGEON_1 = site("deep_dungeon_1");
     public static final ResourceKey<LootTable> SITE_DEEP_DUNGEON_2 = site("deep_dungeon_2");
