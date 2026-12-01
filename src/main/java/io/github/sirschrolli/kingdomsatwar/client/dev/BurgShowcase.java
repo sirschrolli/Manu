@@ -37,8 +37,8 @@ import net.minecraft.world.phys.Vec3;
  * Vorführung ({@code burg}, seit 3.2.0): eine Siedlung in der flachen Testwelt, rings um das Stadtbanner ein Mauerring aus den
  * Bausteinen des Burgplans – acht Türme (eckig und rund), Mauern, eine davon mit Treppe, das Torhaus im Süden; auf dem Wehrgang
  * Bogenschützen. Eine Lücke im Osten bleibt offen: Dort rastet der Burgplan in der Hand ein. Die Bilder: der Ring von oben, das
- * Torhaus von draußen, der Wehrgang, der runde Turm, ein Eckturm, die Mauertreppe, die Torstube, die Vorschau beim Aufstellen und
- * das Stadtfenster mit dem Burgplan.
+ * Torhaus von draußen, der Wehrgang, der runde Turm vom Hof aus (links die Mauertreppe), ein Eckturm von draußen, der Hof mit dem
+ * Torhaus von innen, der Ausblick von einem Eckturm, die Vorschau beim Aufstellen und das Stadtfenster mit dem Burgplan.
  */
 final class BurgShowcase {
     private static final int OX = 260;
@@ -75,7 +75,7 @@ final class BurgShowcase {
         int p = CastleGrid.PITCH;
 
         // der Ring von oben (schräg von Südosten), etwas herangeholt
-        steps.add(Step.once(minecraft -> minecraft.options.fov().set(60)));
+        steps.add(Step.once(minecraft -> minecraft.options.fov().set(52)));
         steps.add(at(stage, p + 20, 32, p + 24, -2, 3, -3));
         steps.add(Step.waitTicks(80));
         steps.add(Step.waitForChunks(1500));
@@ -90,25 +90,28 @@ final class BurgShowcase {
         steps.add(at(stage, 5, 8.7, -p + 0.4, p - 4, 8.2, -p + 0.4));
         steps.add(Step.waitTicks(30));
         steps.add(Step.screenshot("burg_wehrgang"));
-        // der runde Turm in der Mitte der Nordmauer, vom Hof aus
-        steps.add(at(stage, 7, 2.6, -9, 0, 10, -p));
+        // der runde Turm in der Mitte der Nordmauer, vom Hof aus (zwischen Stadthaus und Wohnhaus hindurch)
+        steps.add(at(stage, 0.5, 2.2, -8, 0, 9.5, -p));
         steps.add(Step.waitTicks(30));
         steps.add(Step.screenshot("burg_rundturm"));
         // ein Eckturm von draußen, mit seiner Pforte
         steps.add(at(stage, p + 16, 5, -p - 16, p, 8, -p));
         steps.add(Step.waitTicks(30));
         steps.add(Step.screenshot("burg_eckturm"));
-        // die Treppe hinauf zum Wehrgang
-        steps.add(at(stage, -6, 2.8, -12, -p / 2 - 2, 4, -p + 2));
+        // der Hof: der Weg zum Torhaus mit offenen Torflügeln, links der Eckturm, rechts der runde Turm
+        steps.add(at(stage, 12.5, 2.6, 3, p / 2, 5, p));
         steps.add(Step.waitTicks(30));
-        steps.add(Step.screenshot("burg_treppe"));
-        // in der Torstube: die Winde des Fallgitters, das Loch hinab in den Torweg
-        steps.add(at(stage, p / 2 + 2.3, 8.4, p - 0.9, p / 2 - 2, 7.2, p + 0.6));
+        steps.add(Step.screenshot("burg_hof"));
+        // Ausblick vom Eckturm im Nordosten über die Zinnen auf Hof und Siedlung
+        steps.add(at(stage, p - 1.9, 16.8, -p + 1.9, 1, 2, 10));
         steps.add(Step.waitTicks(30));
-        steps.add(Step.screenshot("burg_torstube"));
+        steps.add(Step.screenshot("burg_ausblick"));
 
         // die Vorschau: mit dem Burgplan (Mauerstück) in der Hand auf die Lücke im Osten zielen
         steps.add(Step.command("gamemode creative"));
+        // die Lücke liegt gut 15 Blöcke entfernt: weiter greifen, damit die ganze Mauer ins Bild passt (die Vorschau ist dieselbe)
+        steps.add(Step.command("attribute @s minecraft:block_interaction_range base set 48"));
+        steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = false));
         steps.add(Step.server(level -> {
             ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
             Town town = Towns.of(level.getServer()).byOwner(player.getUUID());
@@ -118,8 +121,9 @@ final class BurgShowcase {
             }
         }));
         steps.add(Step.once(minecraft -> minecraft.player.getInventory().setSelectedSlot(0)));
-        steps.add(look(stage, 9.0, 0.0, 9.0, p, -0.5, p / 2));
-        steps.add(Step.waitTicks(30));
+        steps.add(look(stage, 4.0, 0.0, 12.0, p - 2, -0.5, p / 2));
+        // die Heldenleiste (+25 fürs Bauen) blendet sich nach gut fünf Sekunden aus
+        steps.add(Step.waitTicks(110));
         steps.add(Step.hud(true));
         steps.add(Step.once(minecraft -> {
             minecraft.gui.toastManager().clear();
@@ -129,6 +133,7 @@ final class BurgShowcase {
         steps.add(Step.waitTicks(8));
         steps.add(Step.screenshot("burg_vorschau"));
         steps.add(Step.hud(false));
+        steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = true));
         steps.add(Step.server(level -> level.getServer().getPlayerList().getPlayers().getFirst().getInventory().clearContent()));
 
         // das Stadtfenster: der Burgplan unter „Bauen“
@@ -142,14 +147,19 @@ final class BurgShowcase {
             }
         }));
         steps.add(Step.until(() -> Minecraft.getInstance().gui.screen() instanceof TownScreen, 100));
+        // erst wenn das Fenster offen ist und die Maus losgelassen (sie springt dabei in die Mitte), auf die Karte zeigen
+        steps.add(Step.waitTicks(10));
         steps.add(Step.once(minecraft -> {
             if (minecraft.gui.screen() instanceof TownScreen screen) {
                 screen.selectTab(3);
             }
-            int card = BuildingType.CASTLE.ordinal();
-            TownShowcase.hover(minecraft, 9 + 2 + (card % 5) * 60 + 29, 52 + 15 + (card / 5) * 44 + 20);
         }));
+        steps.add(Step.waitTicks(5));
+        int card = BuildingType.CASTLE.ordinal();
+        steps.add(Step.once(minecraft -> TownShowcase.hover(minecraft, 9 + 2 + (card % 5) * 60 + 29, 52 + 15 + (card / 5) * 44 + 20)));
         steps.add(Step.waitTicks(8));
+        steps.add(Step.once(minecraft -> TownShowcase.hover(minecraft, 9 + 2 + (card % 5) * 60 + 29, 52 + 15 + (card / 5) * 44 + 20)));
+        steps.add(Step.waitTicks(4));
         steps.add(Step.screenshot("burg_fenster"));
         steps.add(Step.once(minecraft -> {
             Showcase.parkMouse(minecraft);
@@ -211,7 +221,7 @@ final class BurgShowcase {
         TownManager.buildInstantly(level, town, BuildingType.MARKET, banner.offset(-11, 0, 9), Rotation.CLOCKWISE_90);
         TownManager.buildInstantly(level, town, BuildingType.WELL, banner.offset(5, 0, 5), Rotation.NONE);
         // so viele Bürger, dass die Siedlung ein Dorf ist (sie stehen still: am Markt, am Brunnen, am Tor)
-        double[][] spots = {{-7.5, 6.5}, {-8.5, 11.5}, {7.5, 7.5}, {3.5, 9.5}, {9.5, 17.5}, {-3.5, -4.5}, {2.5, -6.5}, {-14.5, 0.5}};
+        double[][] spots = {{-7.5, 6.5}, {-8.5, 11.5}, {8.5, 9.5}, {3.5, 9.5}, {13.5, 16.5}, {-3.5, -4.5}, {2.5, -6.5}, {-14.5, 0.5}};
         Profession[] jobs = {Profession.MERCHANT, Profession.FARMER, Profession.FARMER, Profession.BUILDER, Profession.SMITH, Profession.MINER,
                 Profession.LUMBERJACK, Profession.BUILDER};
         for (int i = 0; i < spots.length; i++) {
@@ -231,11 +241,11 @@ final class BurgShowcase {
             TownManager.buildInstantly(level, town, BuildingType.CASTLE, piece[0], spot.origin(), spot.rotation());
         }
         // Bogenschützen auf dem Wehrgang und auf einem Turm
-        archer(level, player, banner.offset(8, 7, -p), 180.0f);
+        archer(level, player, banner.offset(10, 7, -p), 180.0f);
         archer(level, player, banner.offset(17, 7, -p + 1), 180.0f);
         archer(level, player, banner.offset(-p + 1, 7, 9), 90.0f);
         archer(level, player, banner.offset(p / 2 + 5, 7, p), 0.0f);
-        archer(level, player, banner.offset(p, 13, -p), 225.0f);
+        archer(level, player, banner.offset(p + 1, 13, -p - 1), 225.0f);
         Coins.give(player, 3000);
         KingdomsAtWar.LOGGER.info("[Showcase] Burg bei {}: Stufe {}, {} Bauten, {} ms", banner, town.tier(), town.buildings().size(),
                 System.currentTimeMillis() - started);

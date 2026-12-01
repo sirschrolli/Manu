@@ -78,7 +78,7 @@ In Schritten:
 
 | Schritt | Inhalt |
 |---|---|
-| 3.2.0 | **Burgmodule:** ein Burgplan im Stadtfenster mit fünf Bausteinen – eckiger und runder Mauerturm, Mauerstück mit Schießscharten, Mauerstück mit Treppe, Torhaus. Sie rasten in ein Raster um das Stadtbanner ein (Türme an den Kreuzungen, Mauern und Tore dazwischen), kehren die Zinnen von selbst nach außen und stehen alle auf einer Höhe: So wird aus den Bausteinen ein geschlossener Mauerring, auf dem der Wehrgang durch die Türme hindurch rundum läuft. |
+| 3.2.0 ✅ | **Burgmodule:** ein Burgplan im Stadtfenster mit fünf Bausteinen – eckiger und runder Mauerturm, Mauerstück mit Schießscharten, Mauerstück mit Treppe, Torhaus. Sie rasten in ein Raster um das Stadtbanner ein (Türme an den Kreuzungen, Mauern und Tore dazwischen), kehren die Zinnen von selbst nach außen und stehen alle auf einer Höhe: So wird aus den Bausteinen ein geschlossener Mauerring, auf dem der Wehrgang durch die Türme hindurch rundum läuft. |
 | 3.2.1 | **Gärten und Statuen:** Gärten als Baupläne der Siedlung (Kräutergarten, Rosengarten mit Springbrunnen, Heckengarten), Statuen zum Aufstellen auf Sockeln (Ritter, König, Drache, Löwe), Rosenbögen und Formschnitt. |
 | 3.2.2 | **Geheimgänge:** das drehende Bücherregal, Geheimtüren im Mauerwerk, verborgene Treppen, die aus der Wand fahren, und Schalter, die man nicht als Schalter erkennt (Kerzenständer, Buch, Fackelhalter). |
 | 3.2.3 | **Kerker und Lösegeld:** Banditen, die sich ergeben, fesseln und in den Kerker der Siedlung bringen (ein neuer Bau mit Zellen); ihre Bande bietet Lösegeld, oder man liefert sie für das Kopfgeld aus. |

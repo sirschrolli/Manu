@@ -85,7 +85,7 @@ public final class CastleGrid {
             Direction toViewer = Direction.getApproximateNearest(viewerX - origin.getX(), 0.0, viewerZ - origin.getZ());
             return new Spot(origin, rotation(inward(i, j, toViewer)));
         }
-        // die nächste Kante: entlang x (Mitte bei i·16 + 8, j·16) oder entlang z (Mitte bei i·16, j·16 + 8)
+        // die nächste Kante: entlang x (Mitte bei i·24 + 12, j·24) oder entlang z (Mitte bei i·24, j·24 + 12)
         int ix = Math.floorDiv(dx, PITCH);
         int jx = Math.round(dz / (float) PITCH);
         int iz = Math.round(dx / (float) PITCH);

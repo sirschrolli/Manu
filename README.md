@@ -8,6 +8,8 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.2.0 – Burgmodule.** Ab dem Dorf liegt im Stadtfenster ein **Burgplan**: Mit ihm baut man die eigene Burg Stück für Stück aus fünf **Bausteinen** – dem **eckigen** und dem **runden Mauerturm**, der **Mauer mit Schießscharten**, der **Mauer mit Treppe** und dem **Torhaus** mit Fallgitter, Torflügeln und Torstube. **Schleichen + Rechtsklick** wechselt den Baustein. Wohin man den Plan auch legt, er **rastet im Raster um das Stadtbanner ein**: Türme auf den Kreuzungen, Mauern und Torhaus dazwischen, die Zinnen von selbst nach außen, alle Bausteine auf derselben Höhe. So schließt sich Stück für Stück ein **Mauerring**, dessen **Wehrgang durch die Türme hindurch** rundum läuft – mit Türen auf allen Seiten, Leitern hinauf zu Plattform und Dachboden und Ecktürmen, deren Pforte nach draußen geht. In der Hand zeigen ein goldener Rahmen und der Name, wo der Baustein stehen wird; gebaut wird er wie jedes Haus vom Baumeister.
+>
 > **3.1.3 – Piraten.** Draußen auf dem Meer liegt selten ein **Piratenschiff** vor Anker: eine Brigg aus Schwarzeiche mit schwarzen Segeln – auf dem großen ein weißer Totenkopf –, oben im Großmast der Mastkorb und die Piratenflagge. An Deck stehen Kanonen an beiden Seiten, hinten über der **Kajüte des Kapitäns** das Steuerrad, vorn die Schiffsglocke, und durch die Luke geht es hinab in den Laderaum voller Rumfässer. An flachen Stränden haben die Piraten ihre **Bucht**: einen Bohlenweg auf Pfählen, einen Steg mit einer Schaluppe, die **Schenke**, das Haus des Kapitäns, die Unterkunft der Mannschaft und einen Ausguck mit Glocke und Flagge. **Piraten** in Kopftuch und Ringelhemd rufen einander zu Hilfe, ihr **Kapitän** – im roten Rock, mit Dreispitz und Namen wie Rotbart oder Einauge – brüllt die ganze Mannschaft zusammen. Manchmal trägt er eine **Schatzkarte** bei sich: Ihr rotes X führt zu einer **Schatzinsel** mit Palmen, wo vier Blöcke unter einem großen X im Sand die reichste Truhe vergraben liegt. Dazu das **Entermesser**, die Klinge der Piraten.
 >
 > **3.1.2 – Tiefe Kerker.** Wo ein verfallener **Hungerturm** aus dem Wald ragt – ein Turmstumpf mit vergitterten Schlitzen und Efeu, daneben ein Galgen –, führt eine Wendeltreppe tief hinab in einen **Kerker über vier Ebenen**, jede tiefer, dunkler und gefährlicher als die vorige. Wer eine Ebene betritt, sieht ihren Namen groß im Bild. Oben die **Wachstube** mit Mannschaftsstube, Vorratskammer und Zellengängen hinter Gittern; darunter **das Verlies**, feucht und bemoost, mit seiner Zisterne – und **Stolperdrähten**, bei denen Pfeile aus den Mauern schießen; dann **die Folterkammer** mit Streckbank, eiserner Jungfrau und Kohlebecken, dazu die Gebeinkammer und die Kammer der Spinnen; zuunterst **das tiefste Verlies**: eine Halle aus Schwarzstein, durch die Lavarinnen laufen, ringsum die Zellen der Verdammten – und vor der **Schatzkammer** wachen zwei **Höhlentrolle**. Jede Ebene hat ihre Spawner und ihre Truhe; die Beute wird mit der Tiefe besser und bleibt doch karg.
@@ -550,6 +552,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Burgmodule** (seit 3.2.0): Burgplan im Stadtfenster (ab dem Dorf) mit fünf Bausteinen – eckiger und runder Mauerturm, Mauer mit Schießscharten, Mauer mit Treppe, Torhaus mit Fallgitter, Torflügeln und Torstube; Schleichen + Rechtsklick wechselt den Baustein; Raster um das Stadtbanner (24 Blöcke: Türme auf den Kreuzungen, dazwischen 17 Blöcke Mauer), Zinnen von selbst nach außen, Ecktürme mit Pforte nach draußen, alle Bausteine auf der Höhe des ersten; Wehrgang durch die Türme hindurch rundum; Vorschau mit Rahmen und Namen in der Hand | ✅ fertig |
 | **Piraten** (seit 3.1.3): Piratenschiff vor Anker auf dem Meer (Ozeane, lauwarme und warme Ozeane; selten) – Brigg mit zwei Masten, schwarzen Segeln mit Totenkopf, Mastkorb und Flagge, sechs Kanonen, Achterdeck mit Steuerrad über der Kajüte des Kapitäns, Vorderkastell mit Glocke, Laderaum; Piratenbucht an flachen Stränden – Bohlenweg und Steg mit Schaluppe, Schenke, Kapitänshaus, Unterkunft, Ausguck; Schatzinsel (Ozeane, lauwarme und warme Ozeane) – Palmen, Wrack, ein rotes X, vier Blöcke darunter der Schatz; Piraten (rufen sich zu Hilfe) und Piratenkapitäne (acht Namen, Dreispitz, Ruf in den Chat); Schatzkarten mit rotem X (beim Kapitän und in seinen Truhen); Entermesser; fünf Fortschritte; `/kaw structure piratenschiff`, `piratenbucht`, `schatzinsel` | ✅ fertig |
 | **Tiefe Kerker** (seit 3.1.2): Tiefer Kerker unter einem verfallenen Hungerturm (Ebenen, Wälder, Taigas, Hügel, Königsauen; selten) – vier Ebenen über Wendeltreppen, jede tiefer und gefährlicher: Wachstube (Mannschaftsstube, Vorratskammer, Zellengänge mit Gittern und eisernen Türen), Verlies (Zellengang, Zisterne mit Wasserrinnen, Stolperdrähte mit Pfeilwerfern), Folterkammer (Streckbank, eiserne Jungfrau, Käfig, Kohlebecken; Gebeinkammer, Kammer der Spinnen), tiefstes Verlies (Halle der Ketten mit Lavarinnen, Zellen der Verdammten, zwei Höhlentrolle vor der Schatzkammer); Spawner je Ebene (Wiedergänger, Gerippe, Höhlenspinnen), je Ebene eine Truhe, unten besser; der Name der Ebene groß im Bild; zwei Fortschritte; `/kaw structure tiefer_kerker` | ✅ fertig |
 | **Labyrinth und Minotaurus** (seit 3.1.1): Labyrinth auf freiem Land (Ebenen, Wiesen, Savannen, Wälder, Königsauen; selten) – ein Irrgarten aus 11 × 11 Zellen mit eigenem Grundriss und mehr als einem Weg, Mauern aus verwitterten Steinziegeln mit dauerhafter Hecke darüber, Pfosten mit Platten und Laternen, Tor mit gehörntem Schädel, Sackgassen mit Gebeinen, Spinnweben und bis zu drei Truhen, in der Mitte die Arena (zerbrochene Säulen, Strohlager, Hort); Asterion, der Minotaurus, als Mini-Boss (230 Leben, eigene Gestalt, Haltungen und Bossleiste; Stiersturm mit roter Spur bis zur Mauer und Betäubung beim Aufprall, Labryswirbel, Hufschlag mit Bebenring, Gebrüll in Rage); die Labrys (Doppelaxt, legt Schilde lahm, nicht immer in der Beute); zwei Fortschritte; `/kaw structure labyrinth`, `/kaw boss minotaurus` | ✅ fertig |
@@ -601,6 +604,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Burgmodule (3.2.0): ein Mauerring aus fünfzehn Bausteinen um das Stadtbanner; das Torhaus von draußen mit Fallgitter, Torstube und Banner; der Hof mit dem Tor von innen zwischen einem eckigen und einem runden Turm; der Wehrgang mit Zinnen und Bogenschützen; der runde Turm vom Hof aus, links die Mauer mit Treppe; ein Eckturm von draußen; der Blick von einem Eckturm über Hof, Häuser und Markt; der Burgplan in der Hand – die Mauer rastet in der Lücke ein; der Burgplan im Stadtfenster](docs/bilder/burg_3_2_0.jpg)
 ![Piraten (3.1.3): das Piratenschiff vor Anker mit schwarzen Segeln und Totenkopf; das Deck mit Kanonen, Mannschaft und Achterdeck; der Kapitän in seiner Kajüte; die Piratenbucht mit Steg, Schaluppe, Schenke und Ausguck; die Schenke mit Rumfässern, Kerzen und der Flagge der Mannschaft; drei Piraten und ihr Kapitän mit Entermessern; die Schatzinsel, dahinter das Schiff vor Anker; die ausgegrabene Truhe vier Blöcke unter dem roten X; das Entermesser in der Hand](docs/bilder/piraten_3_1_3.jpg)
 ![Tiefe Kerker (3.1.2): der verfallene Hungerturm mit dem Galgen; die Wachstube mit der Wendeltreppe; ein Zellengang mit Gittern und eisernen Türen; der Name der Ebene groß im Bild – das Verlies; der Zellengang des Verlieses mit Spinnweben; die Zisterne; die Folterkammer mit Kohlebecken und Streckbank; das tiefste Verlies mit Lavarinnen und zwei Höhlentrollen; die Schatzkammer mit der Truhe des Kerkers](docs/bilder/kerker_3_1_2.jpg)
 ![Labyrinth und Minotaurus (3.1.1): das Labyrinth aus Stein und Hecke auf einer Lichtung; das Tor im Süden mit Laternen und gehörntem Schädel; eine Sackgasse mit Truhe, Schädel und Spinnweben; Asterion, der Minotaurus, döst auf seinem Strohlager; er erwacht mit eigener Bossleiste; der Stiersturm mit der roten Spur; er rennt los; betäubt an der Mauer; der Labryswirbel; der Hufschlag mit seinem Warnkreis; das Gebrüll in Rage; die Labrys in der Hand](docs/bilder/labyrinth_3_1_1.jpg)
@@ -676,7 +680,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 1. Auf GitHub oben auf **Actions** klicken.
 2. Den neuesten erfolgreichen Lauf von **Build** öffnen (grüner Haken).
-3. Unten bei **Artifacts** die Datei **kingdomsatwar-3.1.3.jar** herunterladen
+3. Unten bei **Artifacts** die Datei **kingdomsatwar-3.2.0.jar** herunterladen
    (dafür musst du bei GitHub angemeldet sein).
 
 Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
@@ -684,7 +688,7 @@ Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
 **Installieren**
 
 1. NeoForge für 26.3 installieren und das NeoForge-Profil einmal im Launcher starten.
-2. Die Datei `kingdomsatwar-3.1.3.jar` in den Ordner `mods` kopieren
+2. Die Datei `kingdomsatwar-3.2.0.jar` in den Ordner `mods` kopieren
    (Windows: `%appdata%\.minecraft\mods`).
 3. Minecraft mit dem NeoForge-Profil starten und eine **neue** Welt anlegen: Die neuen Biome gibt es nur in neu
    angelegten Welten; Dörfer, die neuen Bauwerke, Erze, Kreaturen, Blumen, der Siegelkreis, die Drachennester und
@@ -705,13 +709,13 @@ Im Kreativmodus gibt es sechzehn eigene Tabs.
 Kingdoms at War läuft nur mit freigegebenen Mods (siehe „Regeln“) – dazu gehört **Essential**
 ([essential.gg](https://essential.gg/)). Damit öffnest du deine Welt für Freunde, ohne selbst einen Server aufzusetzen:
 
-1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-3.1.3.jar` in den Ordner `mods` legen.
+1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-3.2.0.jar` in den Ordner `mods` legen.
 2. Deine Welt starten, mit **Esc** das Pausenmenü öffnen, im Menü von Essential auf **Host** und dann **Start Hosting**
    klicken und Freunde einladen (bis zu acht spielen gleichzeitig).
 3. Jeder Mitspieler braucht genau dasselbe: NeoForge 26.3, **dieselbe Version** von Kingdoms at War und Essential.
 
 Dein Spiel ist dabei der Server – solange du spielst, können die anderen in deine Welt. Statt Essential geht auch
-**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-3.1.3.jar` im Ordner `mods`. Jeder hat seinen
+**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-3.2.0.jar` im Ordner `mods`. Jeder hat seinen
 eigenen Helden, sein eigenes Heer, seine eigenen Siedlungen, sein Fangbuch und sein Intro; die Geschichte der Welt (die
 Chronik), die Bosse und die fremden Reiche erlebt ihr gemeinsam. Tipp: Mit `/gamerule pvp false` können Spieler einander
 nicht verletzen – und ihre Heere verschonen einander dann auch.
@@ -761,9 +765,42 @@ nur einmal – wer zuerst unten ist, hat die Schatzkammer.
 Kapitäns lesen alle im Umkreis. Eine Schatzkarte führt jeden, der sie in der Hand hält, zur selben Insel – die Truhe darunter gibt es
 nur einmal, und den Fortschritt „Tote reden nicht“ bekommt, wer sie als Erster öffnet.
 
+**Burgmodule (seit 3.2.0):** Bausteine stellen alle auf, die die Siedlung verwalten dürfen – sie rasten für alle im selben Raster und
+auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
+
 ---
 
 ## Inhalte
+
+### Neu in 3.2.0: Burgmodule
+
+**Der Burgplan.** Ab dem Dorf liegt im Reiter **Bauen** des Stadtfensters ein neuer Plan, der **Burgplan**. Statt zufälliger
+Entwürfe hat er fünf **Bausteine**, zwischen denen man selbst wählt: **Schleichen + Rechtsklick** mit dem Plan in der Hand nimmt den
+nächsten (über der Leiste steht, welcher es ist, und der Tooltip zeigt ihn auch). Jeder Baustein kostet ein Gold (mit Rabatt nach
+Ansehen) und Baustoffe – vor allem Stein, je nach Baustein gut 300 bis 860 – und wird wie jedes Haus vom Baumeister gebaut.
+
+| Baustein | Was er hat |
+|---|---|
+| **Eckiger Mauerturm** | 7 × 7, Eckquader und Gesimse aus dunklem Stein, Schießscharten, Zinnenkranz mit Fahne; innen eine Leiter vom Boden bis zur Plattform, Laternen und Fässer |
+| **Runder Mauerturm** | rund, mit Kegeldach aus Schieferschindeln und Fahne auf der Spitze; oben ein Dachboden unter dem Kegel |
+| **Mauer mit Schießscharten** | 17 Blöcke lang, Sockel aus Feldstein, außen Zinnen, innen eine Brüstung, vier Schießscharten, Laternen auf dem Wehrgang |
+| **Mauer mit Treppe** | dieselbe Mauer, innen mit einer Treppe vom Hof hinauf auf den Wehrgang |
+| **Torhaus** | ein Torweg mit Pflaster, Gewände aus dunklem Stein mit Schlussstein, Fallgitter und zwei offenen Torflügeln; darüber die Torstube mit Bleiglasfenstern zum Hof, Scharten zum Feld, Winde und Laterne an der Kette; eine Leiter aus dem Torweg hinauf, ein Schieferdach und außen ein rotes Banner |
+
+**Das Raster.** Wohin man den Burgplan auch legt, der Baustein **rastet ein**: Um das Stadtbanner liegt ein Raster mit 24 Blöcken
+Abstand – Türme stehen auf den Kreuzungen, Mauern und Torhaus auf den Kanten dazwischen, und zwischen zwei Türmen bleiben genau 17
+Blöcke, so lang wie eine Mauer. Mauern und Torhaus kehren ihre Innenseite (Treppe, Torflügel) von selbst zum Banner und die **Zinnen
+nach außen**; Türme haben ihre Tür zum Banner hin, **Ecktürme** (an deren Innenseiten zwei Mauern stoßen) ihre Pforte nach draußen.
+Alle Bausteine stehen auf der **Höhe des ersten** – das Fundament reicht bis zum Boden –, so passen die Wehrgänge auch am Hang
+aufeinander. In der Hand zeigt ein **goldener Rahmen** mit dem Namen des Bausteins, wo er stehen wird, und ein grüner Pfeil den
+Eingang.
+
+**Ein Mauerring.** Stück für Stück entsteht so eine geschlossene Burg um die Siedlung (vier Ecktürme, vier Türme in der Mitte der
+Seiten, acht Mauerstücke oder Tore dazwischen – oder größer, auf dem nächsten Ring des Rasters). Der **Wehrgang läuft durch die
+Türme hindurch**: Jeder Turm hat in Wehrganghöhe auf allen vier Seiten eine Burgtür, das Torhaus eine zu jeder Seite, und über die
+Mauertreppe oder die Leitern der Türme kommt man hinauf – bis auf die Plattform des eckigen Turms und unter den Kegel des runden.
+Ein Baustein muss nur mit seiner Mitte im Gebiet der Siedlung liegen (Mauern stehen am Rand), er darf andere Bausteine berühren,
+aber keine Häuser.
 
 ### Neu in 3.1.3: Piraten
 
@@ -3655,7 +3692,7 @@ neben Erz vor allem Stein, der Holzfäller liefert Stämme.
 |---|---|
 | Lager (0) | Wohnhaus (2 Betten; 4 Entwürfe), Feld (2), Holzfällerhütte (2), Lagerhaus (2) |
 | Weiler (4) | Brunnen (2), Schmiede (2) |
-| Dorf (8) | Mine (2), Markt (2), Taverne (2) |
+| Dorf (8) | Mine (2), Markt (2), Taverne (2), Burgplan (5 Bausteine, seit 3.2.0) |
 | Marktflecken (14) | Bürgerhaus (4 Betten; 3 Entwürfe), Kaserne (2), Kartenhaus (2) |
 | Stadt (22) | Thronsaal |
 
@@ -6634,7 +6671,7 @@ Das Projekt ist ein normales NeoForge-Projekt mit [ModDevGradle](https://github.
 
 | Befehl | Wirkung |
 |---|---|
-| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-3.1.3.jar` |
+| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-3.2.0.jar` |
 | `./gradlew runClient` | Minecraft mit der Mod zum Testen starten |
 | `./gradlew runData` | Modelle, Rezepte, Loot-Tables, Tags, Weltgenerierung und Übersetzungen neu erzeugen |
 | `./gradlew runGameTestServer` | Automatische Tests in einem Minecraft-Server ausführen |
@@ -6707,7 +6744,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    Truppen, die Drachen im Krieg und die Fahrzeuge (Belagerungsturm und Planwagen) sind fertig
    ([docs/KRIEG.md](docs/KRIEG.md)); seit 3.0 gibt es viele Reiche, und jedes Dorf gehört einem davon
    ([docs/KOENIGREICHE.md](docs/KOENIGREICHE.md)); seit 3.0.1 Grenzsteine, Wachtürme und das eigene Land, seit 3.0.2 Gesandte, Verträge und Gefangene, seit 3.0.3 Bündnisse, Fehden und Lehen unter Spielern, seit 3.0.4 das Herrschen (Steuern und Aufstände, Lehensdörfer und Heerbann, Erlasse, Spione), seit 3.0.5 Ritterturniere (Schranken, Tjost, Rangliste, Preisgeld), seit 3.0.6 das Heerlager (Zelte, Feldküche, Feldscher); seit 3.1.0 die Abenteuer mit den Questreihen beim Gildenherold, seit 3.1.1 das Labyrinth mit dem Minotaurus, seit 3.1.2 die tiefen Kerker, seit 3.1.3 die Piraten
-   ([docs/ABENTEUER.md](docs/ABENTEUER.md)), als Nächstes Burg und Garten ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
+   ([docs/ABENTEUER.md](docs/ABENTEUER.md)); seit 3.2.0 Burg und Garten mit den Burgmodulen ([docs/BURG.md](docs/BURG.md)), als
+   Nächstes Gärten und Statuen ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
    eingebauter Bauplan und als .litematic) sind fertig.
