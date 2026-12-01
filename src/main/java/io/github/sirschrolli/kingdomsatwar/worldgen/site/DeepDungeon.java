@@ -60,6 +60,8 @@ final class DeepDungeon {
     /** Die Schatzkammer (unterste Ebene) und wo die beiden Trolle stehen. */
     static final int[] VAULT = {5, 5, 6, 6};
     static final int[][] TROLLS = {{8, 3}, {5, 1}};
+    /** Der Stolperdraht im Zellengang des Verlieses (Mitte des Drahts, x und z). */
+    static final int[] VERLIES_TRAP = {line(5), center(1)};
 
     private DeepDungeon() {}
 
@@ -560,7 +562,7 @@ final class DeepDungeon {
                 case 0 -> DeepLair.spawner(this.b, center(0), FLOOR[0], center(4), ModEntities.ZOMBIE.get());
                 case 1 -> {
                     DeepLair.spawner(this.b, center(3), FLOOR[1], center(0), ModEntities.ZOMBIE.get());
-                    this.trap(1, line(5), center(1), Direction.SOUTH);
+                    this.trap(1, VERLIES_TRAP[0], VERLIES_TRAP[1], Direction.SOUTH);
                     this.trap(1, center(6), line(4), Direction.EAST);
                 }
                 case 2 -> {
@@ -851,10 +853,10 @@ final class DeepDungeon {
                     }
                     for (int y = f; y <= f + 2; y++) {
                         float v = this.b.noise(x, y + 90, z);
-                        if (v < 0.35f) {
+                        if (v < 0.2f) {
                             this.b.set(x, y, z, Blocks.BONE_BLOCK.defaultBlockState()
-                                    .setValue(RotatedPillarBlock.AXIS, v < 0.17f ? Direction.Axis.X : Direction.Axis.Z));
-                        } else if (v < 0.45f && y == f) {
+                                    .setValue(RotatedPillarBlock.AXIS, v < 0.1f ? Direction.Axis.X : Direction.Axis.Z));
+                        } else if (v < 0.42f && (y == f || this.b.get(x, y - 1, z).is(Blocks.BONE_BLOCK))) {
                             this.b.set(x, y, z, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, (int) (v * 400) % 16));
                         }
                     }
@@ -869,7 +871,7 @@ final class DeepDungeon {
         /** Die Kammer der Spinnen: voller Netze, Gebeine, der Spawner der Höhlenspinnen, die Truhe der dritten Ebene. */
         void spiderDen(Room r) {
             int f = FLOOR[2];
-            Kit.cobwebs(this.b, r.x0(), f, r.z0(), r.x1(), f + 3, r.z1(), 0.22f);
+            Kit.cobwebs(this.b, r.x0(), f, r.z0(), r.x1(), f + 3, r.z1(), 0.14f);
             DeepLair.spawner(this.b, r.x1() - 1, f, r.z0() + 1, ModEntities.CAVE_SPIDER.get());
             Kit.chest(this.b, r.x1(), f, r.z1(), Direction.WEST, ModLootTables.SITE_DEEP_DUNGEON_3);
             this.b.set(r.x1() - 1, f, r.z1(), Blocks.AIR.defaultBlockState());
@@ -921,18 +923,32 @@ final class DeepDungeon {
             }
         }
 
-        /** Die Schatzkammer: die Truhe des Kerkers auf einem Sockel, Kerzen, Gold und Gebeine. */
+        /**
+         * Die Schatzkammer: die Truhe des Kerkers auf einem Sockel zwischen Kerzen, ringsum ein Boden mit Goldadern (vergoldeter
+         * Schwarzstein), zwei Kohlebecken mit Seelenfeuer, eine zweite Truhe, Gebeine.
+         */
         void vault(Room r) {
             int f = FLOOR[3];
             int cx = (r.x0() + r.x1()) / 2;
             int cz = (r.z0() + r.z1()) / 2;
-            this.b.set(cx, f, cz + 2, Blocks.POLISHED_BLACKSTONE.defaultBlockState());
+            for (int x = r.x0(); x <= r.x1(); x++) {
+                for (int z = r.z0(); z <= r.z1(); z++) {
+                    if (this.b.noise(x * 3, f - 30, z * 5) < 0.18f) {
+                        this.b.set(x, f - 1, z, Blocks.GILDED_BLACKSTONE.defaultBlockState());
+                    }
+                }
+            }
+            this.b.set(cx, f, cz + 2, Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState());
             Kit.chest(this.b, cx, f + 1, cz + 2, Direction.NORTH, ModLootTables.SITE_DEEP_DUNGEON_VAULT);
-            Kit.candles(this.b, cx - 1, f, cz + 2, Blocks.CANDLE, 3, true);
-            Kit.candles(this.b, cx + 1, f, cz + 2, Blocks.CANDLE, 2, true);
+            this.b.set(cx - 1, f, cz + 2, Blocks.POLISHED_BLACKSTONE_BRICK_WALL.defaultBlockState());
+            this.b.set(cx + 1, f, cz + 2, Blocks.POLISHED_BLACKSTONE_BRICK_WALL.defaultBlockState());
+            Kit.candles(this.b, cx - 1, f + 1, cz + 2, Blocks.CANDLE, 3, true);
+            Kit.candles(this.b, cx + 1, f + 1, cz + 2, Blocks.CANDLE, 3, true);
+            Kit.campfire(this.b, r.x0(), f, r.z1(), Blocks.SOUL_CAMPFIRE, true);
+            Kit.campfire(this.b, r.x1(), f, r.z1(), Blocks.SOUL_CAMPFIRE, true);
             Kit.chest(this.b, r.x1(), f, r.z0(), Direction.WEST, ModLootTables.SITE_DEEP_DUNGEON_3);
-            this.b.set(r.x0(), f, r.z1(), Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, 6));
-            this.b.set(r.x1(), f, r.z1(), Blocks.BONE_BLOCK.defaultBlockState());
+            this.b.set(r.x0(), f, r.z0() + 2, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, 6));
+            this.b.set(r.x0(), f, r.z0() + 3, Blocks.BONE_BLOCK.defaultBlockState());
             this.b.hangingLantern(cx, f + 4, cz, Blocks.SOUL_LANTERN);
             Kit.cobwebs(this.b, r.x0(), f + 4, r.z0(), r.x1(), f + 4, r.z1(), 0.1f);
         }
@@ -1025,15 +1041,62 @@ final class DeepDungeon {
                     }
                 }
             }
-            // die Tür im Süden mit einem Bogen aus umgedrehten Stufen
+            // Eckquader: an den Ecken jeder zweite Stein gemeißelt; unten ein Sockel aus Stufen
+            for (int x : new int[] {-3, 3}) {
+                for (int z : new int[] {-3, 3}) {
+                    for (int y = 0; y < this.ruin(x, z); y += 2) {
+                        this.b.set(x, y, z, Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
+                    }
+                }
+            }
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                for (int k = -3; k <= 3; k++) {
+                    int x = d.getStepX() * 4 + (d.getStepX() == 0 ? k : 0);
+                    int z = d.getStepZ() * 4 + (d.getStepZ() == 0 ? k : 0);
+                    if (d == Direction.SOUTH && Math.abs(k) <= 1 || this.b.noise(x * 7, 551, z * 5) < 0.2f) {
+                        continue;
+                    }
+                    if (this.b.get(x, 0, z).isAir() && VillageBuilder.isSolidGround(this.b.get(x, -1, z))) {
+                        this.b.set(x, 0, z, VillageBuilder.stairs(Blocks.STONE_BRICK_STAIRS, d.getOpposite(), Half.BOTTOM));
+                    }
+                }
+            }
+            // die Tür im Süden: eine schlichte Laibung, darüber ein gemeißelter Schlussstein, die eiserne Kerkertür steht offen
+            for (int y = 0; y <= 2; y++) {
+                this.b.set(-1, y, 3, Blocks.STONE_BRICKS.defaultBlockState());
+                this.b.set(1, y, 3, Blocks.STONE_BRICKS.defaultBlockState());
+            }
             this.b.set(0, 0, 3, Blocks.AIR.defaultBlockState());
             this.b.set(0, 1, 3, Blocks.AIR.defaultBlockState());
-            this.b.set(0, 2, 3, VillageBuilder.stairs(Blocks.STONE_BRICK_STAIRS, Direction.SOUTH, Half.TOP));
-            // vergitterte Schlitze in der Höhe
-            for (int[] w : new int[][] {{0, -3}, {3, 0}, {-3, 0}}) {
+            this.b.set(0, 2, 3, Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
+            this.door(0, 0, 3, Blocks.IRON_DOOR, Direction.NORTH, true);
+            // vergitterte Schlitze, je zwei übereinander
+            for (int[] w : new int[][] {{0, -3}, {3, 0}, {-3, 0}, {3, -1}, {-3, 1}}) {
                 for (int y = 3; y <= 4; y++) {
                     if (!this.b.get(w[0], y, w[1]).isAir()) {
                         this.b.set(w[0], y, w[1], Blocks.IRON_BARS.defaultBlockState());
+                    }
+                }
+            }
+            // Efeu hängt von den Resten der Mauer
+            for (int x = -3; x <= 3; x++) {
+                for (int z = -3; z <= 3; z++) {
+                    if (Math.abs(x) != 3 && Math.abs(z) != 3 || Math.abs(x) == 3 && Math.abs(z) == 3) {
+                        continue;
+                    }
+                    Direction out = Math.abs(x) == 3 ? (x > 0 ? Direction.EAST : Direction.WEST) : (z > 0 ? Direction.SOUTH : Direction.NORTH);
+                    if (this.b.noise(x * 13, 661, z * 11) > 0.3f) {
+                        continue;
+                    }
+                    int top = this.ruin(x, z) - 1;
+                    int length = 2 + (int) (this.b.noise(x, 662, z) * 4.0f);
+                    for (int y = top; y > top - length && y > 0; y--) {
+                        int vx = x + out.getStepX();
+                        int vz = z + out.getStepZ();
+                        if (this.b.get(vx, y, vz).isAir()) {
+                            this.b.set(vx, y, vz, Blocks.VINE.defaultBlockState()
+                                    .setValue(net.minecraft.world.level.block.VineBlock.getPropertyForFace(out.getOpposite()), true));
+                        }
                     }
                 }
             }
@@ -1071,19 +1134,21 @@ final class DeepDungeon {
                     }
                 }
             }
-            // der Galgen: ein Pfosten, ein Balken, eine Kette mit einem Käfig
-            int gx = 6;
-            int gz = -1;
+            // der Galgen im Westen: ein Pfosten mit Strebe, ein Balken, eine Kette mit einem Käfig
+            int gx = -7;
+            int gz = 1;
             int gy = Kit.groundAt(this.b, gx, gz, 6);
             if (gy != Integer.MIN_VALUE) {
                 for (int y = gy; y <= gy + 4; y++) {
                     this.b.set(gx, y, gz, Blocks.DARK_OAK_LOG.defaultBlockState());
                 }
-                this.b.set(gx - 1, gy + 4, gz, Blocks.DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
-                this.b.set(gx - 2, gy + 4, gz, Blocks.DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
-                this.b.set(gx - 2, gy + 3, gz, Blocks.IRON_CHAIN.defaultBlockState());
-                this.b.set(gx - 2, gy + 2, gz, Blocks.IRON_BARS.defaultBlockState());
-                this.b.set(gx - 2, gy + 1, gz, Blocks.IRON_BARS.defaultBlockState());
+                this.b.set(gx + 1, gy + 4, gz, Blocks.DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+                this.b.set(gx + 2, gy + 4, gz, Blocks.DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+                this.b.set(gx + 1, gy + 3, gz, VillageBuilder.stairs(Blocks.DARK_OAK_STAIRS, Direction.WEST, Half.TOP));
+                this.b.set(gx + 2, gy + 3, gz, Blocks.IRON_CHAIN.defaultBlockState());
+                this.b.set(gx + 2, gy + 2, gz, Blocks.IRON_BARS.defaultBlockState());
+                this.b.set(gx + 2, gy + 1, gz, Blocks.IRON_BARS.defaultBlockState());
+                this.b.set(gx - 1, gy, gz, VillageBuilder.stairs(Blocks.DARK_OAK_STAIRS, Direction.EAST, Half.BOTTOM));
             }
         }
 

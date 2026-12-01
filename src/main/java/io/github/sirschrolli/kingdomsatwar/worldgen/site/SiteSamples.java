@@ -253,6 +253,11 @@ public final class SiteSamples {
         return origin.offset(x, DeepDungeon.FLOOR[DeepDungeon.FLOOR.length - 1], z);
     }
 
+    /** Der Stolperdraht im Zellengang des Verlieses (zweite Ebene). */
+    public static BlockPos deepDungeonTrap(BlockPos origin) {
+        return origin.offset(DeepDungeon.VERLIES_TRAP[0], DeepDungeon.FLOOR[1], DeepDungeon.VERLIES_TRAP[1]);
+    }
+
     /** Auf welcher Ebene liegt diese eigene Höhe (−1: auf keiner)? */
     public static int deepDungeonLevel(int y) {
         return DeepDungeon.level(y);

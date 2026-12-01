@@ -62,7 +62,7 @@ In Schritten:
 |---|---|
 | 3.1.0 ✅ | **Questreihen:** beim Gildenherold neben den Tagesaufträgen Geschichten in Kapiteln – die verschwundene Karawane (Spurensuche, das Lager der Bande, das Diebesgut zurück), die Unruhe der Toten (Totenwache, der Gruftkönig) und der Ruf der Meister (Meisterstahl, Runenwächter, Brutmutter); jedes Kapitel baut auf dem vorigen auf, der Lohn bleibt karg. |
 | 3.1.1 ✅ | **Labyrinth und Minotaurus:** ein Irrgarten aus Stein und Hecke auf freiem Land (eigener Grundriss, mehr als ein Weg, Sackgassen mit Gebeinen und dem, was Verirrte zurückließen), in der Arena Asterion, der Minotaurus, als Mini-Boss – Stiersturm mit roter Spur und Betäubung an der Mauer, Labryswirbel, Hufschlag, Gebrüll –, dazu seine Labrys. |
-| 3.1.2 | **Tiefe Kerker:** Kerker über viele Ebenen, jede tiefer und gefährlicher. |
+| 3.1.2 ✅ | **Tiefe Kerker:** ein verfallener Hungerturm mit Galgen über einem Kerker aus vier Ebenen (Wachstube, Verlies, Folterkammer, tiefstes Verlies), jede tiefer, dunkler und gefährlicher: Wendeltreppen, Zellen, Stolperdraht-Fallen, zwei Höhlentrolle, die Schatzkammer hinter Gittern; der Name jeder Ebene groß im Bild, wenn man sie betritt. |
 | 3.1.3 | **Piraten:** Piratenschiffe, Buchten und ihre Schätze. |
 
 ## 3.2 Burg und Garten

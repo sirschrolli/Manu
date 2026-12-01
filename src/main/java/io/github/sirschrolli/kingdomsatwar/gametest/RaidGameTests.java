@@ -142,9 +142,11 @@ final class RaidGameTests {
         BlockPos base = helper.absolutePos(BlockPos.ZERO);
         int x = base.getX() + 12000 + slot * 400;
         int z = base.getZ() + 12000;
+        // der Sammelplatz liegt bis zu 62 Blöcke weit weg, die Krieger stehen darum herum: so weit bleiben alle Chunks geladen
+        // (sonst wird ein Krieger am Rand mit seinem Chunk gespeichert und der Heerhaufen endet nie)
         List<long[]> chunks = new ArrayList<>();
-        for (int cx = (x - 64) >> 4; cx <= (x + 64) >> 4; cx++) {
-            for (int cz = (z - 64) >> 4; cz <= (z + 64) >> 4; cz++) {
+        for (int cx = (x - 96) >> 4; cx <= (x + 96) >> 4; cx++) {
+            for (int cz = (z - 96) >> 4; cz <= (z + 96) >> 4; cz++) {
                 level.getChunk(cx, cz);
                 level.setChunkForced(cx, cz, true);
                 chunks.add(new long[] {cx, cz});
@@ -243,7 +245,19 @@ final class RaidGameTests {
                         w.hurtServer(site[0].level(), site[0].level().damageSources().playerAttack(site[0].owner()), 10_000.0f);
                     }
                 })
-                .thenWaitUntil(() -> helper.assertTrue(RealmRaids.against(site[0].level(), site[0].town()) == null, "Heerhaufen nicht beendet"))
+                .thenWaitUntil(() -> {
+                    RealmRaids.Raid left = RealmRaids.against(site[0].level(), site[0].town());
+                    if (left != null) {
+                        StringBuilder missing = new StringBuilder();
+                        for (java.util.UUID id : left.raiders()) {
+                            var entity = site[0].level().getEntity(id);
+                            missing.append(entity == null ? "?" : entity.getClass().getSimpleName() + (entity.isAlive() ? "+" : "-")
+                                    + entity.getRemovalReason()).append(' ');
+                        }
+                        helper.fail("Heerhaufen nicht beendet: " + left.alive() + " von " + left.total() + " leben, "
+                                + RealmRaids.devRaiders(site[0].level(), left).size() + " geladen: " + missing);
+                    }
+                })
                 .thenExecute(() -> {
                     helper.assertTrue(site[0].count(Coin.SILVER.item()) >= 4, "keine Kriegskasse im Lager");
                     helper.assertTrue(site[0].count(Items.BREAD) == 20, "Lager trotz Sieg geplündert");

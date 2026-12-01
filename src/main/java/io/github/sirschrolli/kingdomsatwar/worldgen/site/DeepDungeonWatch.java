@@ -64,15 +64,20 @@ public final class DeepDungeonWatch {
             return now;
         }
         LAST.put(player.getUUID(), now);
-        Component title = Component.translatable("dungeon.kingdomsatwar.deep_dungeon.level." + now).withStyle(ChatFormatting.GOLD);
-        Component subtitle = Component.translatable("dungeon.kingdomsatwar.deep_dungeon.depth." + now).withStyle(ChatFormatting.GRAY);
+        announce(player, now);
+        return now;
+    }
+
+    /** Der Name der Ebene groß im Bild, darunter wie tief; auf der tiefsten der Fortschritt. */
+    public static void announce(ServerPlayer player, int level) {
+        Component title = Component.translatable("dungeon.kingdomsatwar.deep_dungeon.level." + level).withStyle(ChatFormatting.GOLD);
+        Component subtitle = Component.translatable("dungeon.kingdomsatwar.deep_dungeon.depth." + level).withStyle(ChatFormatting.GRAY);
         player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 50, 20));
         player.connection.send(new ClientboundSetSubtitleTextPacket(subtitle));
         player.connection.send(new ClientboundSetTitleTextPacket(title));
-        if (now == DeepDungeon.FLOOR.length - 1) {
+        if (level == DeepDungeon.FLOOR.length - 1) {
             Achievements.grant(player, "adventure/deep_dungeon_bottom");
         }
-        return now;
     }
 
     /** Auf welcher Ebene eines Tiefen Kerkers steht der Spieler ({@link #OUTSIDE}: in keinem, {@link #BETWEEN}: dazwischen)? */

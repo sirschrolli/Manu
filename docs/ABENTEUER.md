@@ -117,3 +117,49 @@ Sackgassen, genug Hecke, das Tor mit Schädel und Endstäben, ein Weg vom Eingan
 über die Gänge –, dann der Kampf daheim), `minotaur_wall_stun` (der Stiersturm gegen eine Mauer betäubt ihn, der Ritter auf dem Weg
 wird getroffen) und in `gametest/MiniBossGameTests` je Kunst ein Test (`miniboss_minotaur_charge`, `_whirl`, `_stomp`, `_roar`) sowie
 `miniboss_rules`. Vorführung: `labyrinth_boss`.
+
+## Tiefe Kerker (3.1.2)
+
+**Das Bauwerk** (`worldgen/site/DeepDungeon`, `SiteKind.DEEP_DUNGEON`): ein verfallener Hungerturm auf einem kleinen ebenen Platz
+(`Kit.land`, Radius 5), darunter vier Ebenen – nur, wo das Gelände im Umkreis nicht tiefer als die erste Ebene abfällt, wo der Grund
+der Welt weit genug weg ist und nicht im Reich des Sculk. Selten (`ModStructures`: Abstand 38 Chunks, mindestens 13), in Ebenen,
+Wäldern, Taigas, auf Hügeln und in den Königsauen (`has_site/deep_dungeon`). Eigene Koordinaten: die Mitte des Turms bei 0, 0, 0
+(y = 0 ist der erste freie Block im Turm), die Tür im Süden; `Kit.rotation` dreht das Ganze.
+
+**Das Raster.** Jede Ebene ist ein Raster aus 7 × 7 Feldern (drei Blöcke Raum, eine Mauer: `line(i) = −14 + 4i`), der erste freie Block
+der Ebene n liegt bei `FLOOR[n]` = −14, −23, −32, −41. Ein `Plan` beschreibt eine Ebene als Räume aus Feldern (`room(art, i0, j0, i1,
+j1, höhe)`: Wachstube, Gänge, Zellen, Zisterne, Folterkammer …) und Verbindungen zwischen Nachbarfeldern (`Way.OPEN`: ganz offen,
+`DOOR`: eine Tür in der Mitte, `BARS`: die Gitter einer Zelle mit einer eisernen Tür, meist offen, manchmal fehlt sie). Gebaut wird
+in drei Schritten: erst die **Hülle** (`seal`: was in der ganzen Ebene Luft, Wasser, Lava, Sand oder Kies ist, wird Fels – so brechen
+weder Höhlen noch Seen ein), dann die **Räume** (`carve`: Boden, Luft, Decke; jede Mauer so hoch wie ihr höchster Nachbarraum; die
+Verbindungen), dann die **Wendeltreppen** (`shaft`: in einem Feld um einen Pfeiler herum, neun Stufen von Ebene zu Ebene, vierzehn vom
+Turm hinab; `SHAFT_START` legt die oberste Stufe zur Tür der Kammer hin, `railing` zieht eine Brüstung um das Loch). Die Treppen liegen
+abwechselnd in den Ecken (`SHAFTS`): Man muss jede Ebene durchqueren.
+
+| Ebene | Stoffe, Licht | Räume | Gefahr | Truhe |
+|---|---|---|---|---|
+| 1 Wachstube | Steinziegel, Pflaster; Laternen | Wachstube (die Treppe vom Turm in der Mitte), Mannschaftsstube, Vorratskammer, zwei Zellengänge mit sieben Zellen | Spawner der Wiedergänger | `deep_dungeon_1` |
+| 2 Verlies | bemooster Steinziegel; wenige Fackeln | Zellengang mit sieben Zellen, Zisterne (zwei Wasserrinnen, Planken, Pfeiler), Ostgang, vier weitere Zellen, Treppenkammer | Wiedergänger und Gerippe, zwei Stolperdrähte | `deep_dungeon_2` |
+| 3 Folterkammer | Tiefenschieferziegel; Seelenlaternen, Kohlebecken | Folterkammer, Gebeinkammer, Kammer der Spinnen, Gänge mit fünf Zellen | Gerippe, Höhlenspinnen, zwei Stolperdrähte | `deep_dungeon_3` |
+| 4 tiefstes Verlies | polierter Schwarzstein, Basalt; Lava, Seelenfeuer | Halle der Ketten (zwei Lavarinnen mit Brücke, Basaltpfeiler), zehn Zellen, Schatzkammer hinter Gittern | zwei Höhlentrolle (beim Bau gesetzt, bleiben), Gerippe | `deep_dungeon_vault` und `deep_dungeon_3` |
+
+**Fallen** (`trap`): ein Stolperdraht quer über einen Gang an einer Stelle, wo beiderseits ein Mauerpfeiler steht; an den Enden die
+Haken, in den Pfeilern darüber je ein Werfer (Beute `JUNGLE_TEMPLE_DISPENSER`: Pfeile), der über den Gang schießt – der Haken gibt
+seinem Pfeiler Strom, der Werfer darüber feuert.
+
+**Der Hungerturm** (`tower`): 7 × 7, die Mauern nach `ruin` verschieden hoch abgebrochen, Eckquader aus gemeißeltem Stein, ein Sockel
+aus Stufen, vergitterte Schlitze, Efeu, die Tür im Süden mit gemeißeltem Schlussstein und offener Eisentür; drinnen das Treppenloch mit Brüstung;
+ringsum Schutt, im Westen ein Galgen mit einem Käfig an der Kette.
+
+**Die Ebenen im Bild** (`worldgen/site/DeepDungeonWatch`): Jede Sekunde wird für jeden Spieler geprüft, ob er in einem Tiefen Kerker
+steht (`getStructureWithPieceAt`) und auf welcher Ebene (`DeepDungeon.level`: ab `FLOOR[n]` sechs Blöcke hoch). Betritt er eine neue,
+kommt ihr Name als Titel („Das Verlies“, darunter „Zweite Ebene des Tiefen Kerkers“); auf den Treppen dazwischen bleibt die alte
+gemerkt, erst wer den Kerker verlässt, sieht beim Wiederkommen alles neu. Auf der tiefsten Ebene: der Fortschritt
+`adventure/deep_dungeon_bottom` („Bis auf den Grund“). Dazu `adventure/deep_dungeon` („Hinab in die Tiefe“, den Kerker finden).
+`/kaw structure tiefer_kerker`.
+
+**Spieltest** `site_deep_dungeon` (`gametest/DeepLairGameTests`, hoch über dem Testfeld gebaut und danach abgeräumt): die Truhen je
+Ebene, die Spawner (zwei der Wiedergänger, drei der Gerippe, einer der Höhlenspinnen), vier Fallen mit je zwei Werfern und Haken, zwei
+Höhlentrolle, die Erkennung der Ebenen, ein Weg zu Fuß (Breitensuche, ein Block hinauf, bis drei hinab) von der Tür des Turms über alle
+Wendeltreppen bis in die Schatzkammer – und ein Schwein, das in den Stolperdraht des Verlieses läuft, löst Pfeile aus. Vorführung:
+`tiefer_kerker`.

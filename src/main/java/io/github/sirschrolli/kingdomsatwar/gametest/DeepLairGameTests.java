@@ -523,9 +523,22 @@ final class DeepLairGameTests {
         }
         KingdomsAtWar.LOGGER.info("[Test] Tiefer Kerker: Truhen {}, Spawner {}/{}/{}, Fallen {}/{}/{}, Trolle {}, Weg {} Schritte",
                 java.util.Arrays.toString(chests), zombies, skeletons, spiders, dispensers, hooks, wires, trolls, steps);
-        clearBox(level, all);
-        helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
-        helper.succeed();
+        // die Falle schießt: ein Schwein läuft im Verlies in den Stolperdraht
+        BlockPos wire = SiteSamples.deepDungeonTrap(o);
+        var pig = net.minecraft.world.entity.EntityTypes.PIG.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        if (pig != null) {
+            pig.snapTo(wire.getX() + 0.5, wire.getY(), wire.getZ() + 0.5, 0.0f, 0.0f);
+            level.addFreshEntity(pig);
+        }
+        helper.runAfterDelay(20, () -> {
+            int arrows = level.getEntitiesOfClass(net.minecraft.world.entity.projectile.arrow.AbstractArrow.class, AABB.of(all)).size();
+            if (arrows < 1) {
+                problems.add("die Falle im Verlies schießt nicht (Draht bei " + wire + ": " + level.getBlockState(wire) + ")");
+            }
+            clearBox(level, all);
+            helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
+            helper.succeed();
+        });
     }
 
     /** Alles in dem Kasten wird Luft, alle Wesen darin verschwinden (Spieler bleiben). */

@@ -8,6 +8,8 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.1.2 – Tiefe Kerker.** Wo ein verfallener **Hungerturm** aus dem Wald ragt – ein Turmstumpf mit vergitterten Schlitzen und Efeu, daneben ein Galgen –, führt eine Wendeltreppe tief hinab in einen **Kerker über vier Ebenen**, jede tiefer, dunkler und gefährlicher als die vorige. Wer eine Ebene betritt, sieht ihren Namen groß im Bild. Oben die **Wachstube** mit Mannschaftsstube, Vorratskammer und Zellengängen hinter Gittern; darunter **das Verlies**, feucht und bemoost, mit seiner Zisterne – und **Stolperdrähten**, bei denen Pfeile aus den Mauern schießen; dann **die Folterkammer** mit Streckbank, eiserner Jungfrau und Kohlebecken, dazu die Gebeinkammer und die Kammer der Spinnen; zuunterst **das tiefste Verlies**: eine Halle aus Schwarzstein, durch die Lavarinnen laufen, ringsum die Zellen der Verdammten – und vor der **Schatzkammer** wachen zwei **Höhlentrolle**. Jede Ebene hat ihre Spawner und ihre Truhe; die Beute wird mit der Tiefe besser und bleibt doch karg.
+>
 > **3.1.1 – Labyrinth und Minotaurus.** Auf freiem Land – in Ebenen, Wiesen, Savannen und Wäldern – steht selten ein **Labyrinth**: ein Irrgarten aus Stein und Hecke, 45 Blöcke im Geviert, die Mauern zu hoch, um darüber zu sehen, und keiner gleicht dem anderen. Durch ein **Tor unter einem gehörnten Schädel** geht es hinein, durch lange Gänge mit Laternen und vorbei an **Sackgassen** voller Gebeine und Spinnweben, in denen manchmal noch liegt, was die Verirrten bei sich hatten – bis zur **Arena** in der Mitte. Dort döst **Asterion, der Minotaurus**, im Stehen auf seinem Strohlager, hinter ihm sein Hort. Wer ihm nahe kommt, weckt ihn – eigene Bossleiste, vier Künste: Beim **Stiersturm** scharrt er, und eine **rote Spur** zeigt, wohin er gleich rennt. Wer ausweicht, lässt ihn **gegen die Mauer krachen** – dann steht er betäubt da und nimmt anderthalbfachen Schaden. Dazu der **Labryswirbel**, der **Hufschlag** (springen!) und in Rage das **Gebrüll**. Manchmal lässt er seine **Labrys** fallen: eine schwere Doppelaxt aus Bronze, die Schilde lahmlegt.
 >
 > **3.1.0 – Questreihen.** Beim **Gildenherold** gibt es neben den Tagesaufträgen jetzt **Geschichten in Kapiteln** – im neuen Reiter **„Questreihen“** an seiner Tafel. Jedes Kapitel baut auf dem vorigen auf: In **„Die verschwundene Karawane“** folgst du der Spur eines Wagenzugs, findest den **umgestürzten Wagen** am Weg (die Kisten aufgebrochen, ein Rad abgebrochen im Gras), stellst den **Hauptmann der Bande** in ihrem Lager und bringst die **Schatulle der Karawane** zurück. In **„Die Unruhe der Toten“** (ab Heldenstufe 15) hältst du **Totenwache** und weckst den **Gruftkönig**, und **„Der Ruf der Meister“** (ab Heldenstufe 40) verlangt Mithril, den **Runenwächter** und die **Brutmutter**. Der Herold sagt dir, wohin – die Richtung und wie weit. Jede Reihe gibt es nur einmal, der Lohn kommt kapitelweise und bleibt karg; erst am Ende gibt es etwas mehr (bei den Meistern ein Schmuckstück der Gilde). Dazu das **Wagenrad** – es liegt am Boden, lehnt an der Wand oder hängt unter der Decke – und zwei Fortschritte.
@@ -546,6 +548,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Tiefe Kerker** (seit 3.1.2): Tiefer Kerker unter einem verfallenen Hungerturm (Ebenen, Wälder, Taigas, Hügel, Königsauen; selten) – vier Ebenen über Wendeltreppen, jede tiefer und gefährlicher: Wachstube (Mannschaftsstube, Vorratskammer, Zellengänge mit Gittern und eisernen Türen), Verlies (Zellengang, Zisterne mit Wasserrinnen, Stolperdrähte mit Pfeilwerfern), Folterkammer (Streckbank, eiserne Jungfrau, Käfig, Kohlebecken; Gebeinkammer, Kammer der Spinnen), tiefstes Verlies (Halle der Ketten mit Lavarinnen, Zellen der Verdammten, zwei Höhlentrolle vor der Schatzkammer); Spawner je Ebene (Wiedergänger, Gerippe, Höhlenspinnen), je Ebene eine Truhe, unten besser; der Name der Ebene groß im Bild; zwei Fortschritte; `/kaw structure tiefer_kerker` | ✅ fertig |
 | **Labyrinth und Minotaurus** (seit 3.1.1): Labyrinth auf freiem Land (Ebenen, Wiesen, Savannen, Wälder, Königsauen; selten) – ein Irrgarten aus 11 × 11 Zellen mit eigenem Grundriss und mehr als einem Weg, Mauern aus verwitterten Steinziegeln mit dauerhafter Hecke darüber, Pfosten mit Platten und Laternen, Tor mit gehörntem Schädel, Sackgassen mit Gebeinen, Spinnweben und bis zu drei Truhen, in der Mitte die Arena (zerbrochene Säulen, Strohlager, Hort); Asterion, der Minotaurus, als Mini-Boss (230 Leben, eigene Gestalt, Haltungen und Bossleiste; Stiersturm mit roter Spur bis zur Mauer und Betäubung beim Aufprall, Labryswirbel, Hufschlag mit Bebenring, Gebrüll in Rage); die Labrys (Doppelaxt, legt Schilde lahm, nicht immer in der Beute); zwei Fortschritte; `/kaw structure labyrinth`, `/kaw boss minotaurus` | ✅ fertig |
 | **Questreihen** (seit 3.1.0): Reiter „Questreihen“ an der Tafel des Gildenherolds (Karten mit Stand und Kapitelpunkten, Kapitelliste, Ziel mit Leiste oder mit Richtung und Entfernung, Lohn am Ende); drei Reihen in drei bis vier Kapiteln: die verschwundene Karawane (Spur mit umgestürztem Wagen, die erst entsteht, wenn jemand in die Nähe kommt; das Lager der Bande, deren Hauptmann die Schatulle trägt; Heimkehr), die Unruhe der Toten (ab Stufe 15: Totenwache mit Anzeige, der Gruftkönig in der nächsten Gruft, Totenruhe) und der Ruf der Meister (ab Stufe 40: sechs Mithril, Runenwächter, Brutmutter, Buch der Gilde); eine Reihe zur Zeit, jede nur einmal, Aufgeben mit zweitem Klick; karger Lohn je Kapitel und am Ende (Bronze, Heldenerfahrung, Ansehen, bei den Meistern ein Schmuckstück); Wagenrad (Boden, Wand, Decke); zwei Fortschritte | ✅ fertig |
 | **Heerlager** (seit 3.0.6): Zelt (zwei Blöcke wie ein Bett, Leinwand mit Firststreifen, Eingang mit Wimpel, Bettrolle; Schlafen und Wiedererwachen wie im Bett); Nachtruhe der Soldaten (Patrouille und Gefolge des schlafenden Herrn: freies Zelt suchen, hineinlegen, doppelt so schnell heilen, morgens ganz geheilt); Feldküche (Essen hinein, Eintopf heraus, Feldeintopf mit der Schüssel, warmes Frühstück für die Soldaten, die dann doppelt so schnell heilen; Dampf und Blasen); Feldscher (aus dem Bogenschützen mit acht Verbänden: verbindet Verwundete, auch im Kampf; halbiert die Pflege am Feldherrentisch); Verband zum Selbstanlegen; das Heerlager im Band des Feldherrentisches; drei Fortschritte | ✅ fertig |
@@ -595,6 +598,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Tiefe Kerker (3.1.2): der verfallene Hungerturm mit dem Galgen; die Wachstube mit der Wendeltreppe; ein Zellengang mit Gittern und eisernen Türen; der Name der Ebene groß im Bild – das Verlies; der Zellengang des Verlieses mit Spinnweben; die Zisterne; die Folterkammer mit Kohlebecken und Streckbank; das tiefste Verlies mit Lavarinnen und zwei Höhlentrollen; die Schatzkammer mit der Truhe des Kerkers](docs/bilder/kerker_3_1_2.jpg)
 ![Labyrinth und Minotaurus (3.1.1): das Labyrinth aus Stein und Hecke auf einer Lichtung; das Tor im Süden mit Laternen und gehörntem Schädel; eine Sackgasse mit Truhe, Schädel und Spinnweben; Asterion, der Minotaurus, döst auf seinem Strohlager; er erwacht mit eigener Bossleiste; der Stiersturm mit der roten Spur; er rennt los; betäubt an der Mauer; der Labryswirbel; der Hufschlag mit seinem Warnkreis; das Gebrüll in Rage; die Labrys in der Hand](docs/bilder/labyrinth_3_1_1.jpg)
 ![Questreihen (3.1.0): beim Gildenherold der Reiter „Questreihen“ mit drei Geschichten in Kapiteln; die Spur der Karawane – der umgestürzte Wagen am Weg, ein Rad liegt im Gras; das nächste Kapitel im Chat, mit dem Hauptmann der Bande und wohin; das Lager der Bande mit ihrem Hauptmann; die Schatulle zurück zum Herold; die Reihe geschafft mit kargem Lohn; Totenwache nachts im Dorf; der Ruf der Meister mit dem Lohn am Ende; das Wagenrad beim Stellmacher](docs/bilder/questreihen_3_1_0.jpg)
 
@@ -668,7 +672,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 1. Auf GitHub oben auf **Actions** klicken.
 2. Den neuesten erfolgreichen Lauf von **Build** öffnen (grüner Haken).
-3. Unten bei **Artifacts** die Datei **kingdomsatwar-3.1.1.jar** herunterladen
+3. Unten bei **Artifacts** die Datei **kingdomsatwar-3.1.2.jar** herunterladen
    (dafür musst du bei GitHub angemeldet sein).
 
 Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
@@ -676,7 +680,7 @@ Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
 **Installieren**
 
 1. NeoForge für 26.3 installieren und das NeoForge-Profil einmal im Launcher starten.
-2. Die Datei `kingdomsatwar-3.1.1.jar` in den Ordner `mods` kopieren
+2. Die Datei `kingdomsatwar-3.1.2.jar` in den Ordner `mods` kopieren
    (Windows: `%appdata%\.minecraft\mods`).
 3. Minecraft mit dem NeoForge-Profil starten und eine **neue** Welt anlegen: Die neuen Biome gibt es nur in neu
    angelegten Welten; Dörfer, die neuen Bauwerke, Erze, Kreaturen, Blumen, der Siegelkreis, die Drachennester und
@@ -697,13 +701,13 @@ Im Kreativmodus gibt es sechzehn eigene Tabs.
 Kingdoms at War läuft nur mit freigegebenen Mods (siehe „Regeln“) – dazu gehört **Essential**
 ([essential.gg](https://essential.gg/)). Damit öffnest du deine Welt für Freunde, ohne selbst einen Server aufzusetzen:
 
-1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-3.1.1.jar` in den Ordner `mods` legen.
+1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-3.1.2.jar` in den Ordner `mods` legen.
 2. Deine Welt starten, mit **Esc** das Pausenmenü öffnen, im Menü von Essential auf **Host** und dann **Start Hosting**
    klicken und Freunde einladen (bis zu acht spielen gleichzeitig).
 3. Jeder Mitspieler braucht genau dasselbe: NeoForge 26.3, **dieselbe Version** von Kingdoms at War und Essential.
 
 Dein Spiel ist dabei der Server – solange du spielst, können die anderen in deine Welt. Statt Essential geht auch
-**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-3.1.1.jar` im Ordner `mods`. Jeder hat seinen
+**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-3.1.2.jar` im Ordner `mods`. Jeder hat seinen
 eigenen Helden, sein eigenes Heer, seine eigenen Siedlungen, sein Fangbuch und sein Intro; die Geschichte der Welt (die
 Chronik), die Bosse und die fremden Reiche erlebt ihr gemeinsam. Tipp: Mit `/gamerule pvp false` können Spieler einander
 nicht verletzen – und ihre Heere verschonen einander dann auch.
@@ -746,9 +750,37 @@ alle in der Nähe, die gerade bei diesem Kapitel sind. Die Schatulle der Karawan
 zweit lockt einer ihn vor eine Mauer, der andere schlägt zu, solange er betäubt ist. Laufen alle davon, kehrt er geheilt auf sein
 Lager zurück.
 
+**Tiefe Kerker (seit 3.1.2):** Den Namen einer Ebene sieht jeder, der sie betritt. Die Trolle und die Truhen gibt es in jedem Kerker
+nur einmal – wer zuerst unten ist, hat die Schatzkammer.
+
 ---
 
 ## Inhalte
+
+### Neu in 3.1.2: Tiefe Kerker
+
+**Der Hungerturm.** In Ebenen, Wäldern, Taigas, auf Hügeln und in den Königsauen steht selten ein verfallener Turm aus altem
+Steinziegel: oben abgebrochen, an den Ecken gemeißelte Quader, Efeu an den Mauern, vergitterte Schlitze und eine eiserne Kerkertür,
+die offen in den Angeln hängt; daneben ein Galgen mit einem Käfig an der Kette. Drinnen führt hinter einer Brüstung eine
+**Wendeltreppe** hinab – vierzehn Stufen tief in den Fels.
+
+**Vier Ebenen, jede tiefer und gefährlicher.** Wer eine Ebene betritt, sieht ihren Namen groß im Bild („Das Verlies – Zweite Ebene des
+Tiefen Kerkers“). Die Wendeltreppe zur nächsten Ebene liegt immer am anderen Ende: Man muss jede Ebene durchqueren. Je tiefer, desto
+dunkler – und wo es dunkel ist, kommen auch von selbst Monster.
+
+| Ebene | Was dort wartet |
+|---|---|
+| **1 – Die Wachstube** | Die Wachstube mit Tisch, Waffenbank und Fässern, die Mannschaftsstube mit Pritschen und der Truhe der Wache, die Vorratskammer, zwei Zellengänge mit Gittern und eisernen Türen; in einer Zelle ein Spawner der Wiedergänger. Noch hell erleuchtet. |
+| **2 – Das Verlies** | Feucht und bemoost: ein langer Zellengang, die Zisterne mit zwei Wasserrinnen, Planken darüber und einer Truhe auf der Insel, überall Spinnweben – und **Stolperdrähte**: Wer einen berührt, dem schießen aus beiden Mauern Pfeile entgegen. Wiedergänger und Gerippe, nur noch ein paar Fackeln. |
+| **3 – Die Folterkammer** | Tiefenschiefer und Ketten: Streckbank, eiserne Jungfrau, ein Käfig, Kohlebecken und ein Kessel voll glühendem Eisen; die Gebeinkammer mit Knochen und Schädeln in den Wänden (Gerippe), die Kammer der Spinnen voller Netze (Höhlenspinnen) mit einer Truhe; wieder Stolperdrähte. Nur noch Seelenlaternen. |
+| **4 – Das tiefste Verlies** | Eine Halle aus Schwarzstein mit Basaltpfeilern, durch die zwei **Lavarinnen** laufen, ringsum die Zellen der Verdammten – und vor der Schatzkammer wachen zwei **Höhlentrolle**. Hinter dem Gitter steht die Truhe des Kerkers auf ihrem Sockel zwischen Kerzen, im Boden Goldadern. |
+
+**Karg wie alle Abenteuer.** Jede Ebene hat ihre Truhe, und die Beute wird mit der Tiefe besser: oben Brot, Pfeile, Fackeln und ein
+paar Bronzemünzen, in der Mitte Eisen, Gold und manchmal ein verzaubertes Buch, ganz unten Gold, Edelsteine, Smaragde, Stahl, oft ein
+Buch, selten ein Diamant, ein goldener Apfel, ein Kristall oder eine Rätselkarte.
+
+**Zwei Fortschritte:** „Hinab in die Tiefe“ (einen Tiefen Kerker finden) und „Bis auf den Grund“ (die tiefste Ebene erreichen).
+Finden mit `/kaw structure tiefer_kerker` oder `/locate structure kingdomsatwar:deep_dungeon`.
 
 ### Neu in 3.1.1: Labyrinth und Minotaurus
 
@@ -6551,7 +6583,7 @@ Das Projekt ist ein normales NeoForge-Projekt mit [ModDevGradle](https://github.
 
 | Befehl | Wirkung |
 |---|---|
-| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-3.1.1.jar` |
+| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-3.1.2.jar` |
 | `./gradlew runClient` | Minecraft mit der Mod zum Testen starten |
 | `./gradlew runData` | Modelle, Rezepte, Loot-Tables, Tags, Weltgenerierung und Übersetzungen neu erzeugen |
 | `./gradlew runGameTestServer` | Automatische Tests in einem Minecraft-Server ausführen |
@@ -6623,8 +6655,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
 2. **Krieg der Königreiche** – die vier Reiche mit ihren Stammburgen, die Belagerungswaffen, die Heerhaufen, die neuen
    Truppen, die Drachen im Krieg und die Fahrzeuge (Belagerungsturm und Planwagen) sind fertig
    ([docs/KRIEG.md](docs/KRIEG.md)); seit 3.0 gibt es viele Reiche, und jedes Dorf gehört einem davon
-   ([docs/KOENIGREICHE.md](docs/KOENIGREICHE.md)); seit 3.0.1 Grenzsteine, Wachtürme und das eigene Land, seit 3.0.2 Gesandte, Verträge und Gefangene, seit 3.0.3 Bündnisse, Fehden und Lehen unter Spielern, seit 3.0.4 das Herrschen (Steuern und Aufstände, Lehensdörfer und Heerbann, Erlasse, Spione), seit 3.0.5 Ritterturniere (Schranken, Tjost, Rangliste, Preisgeld), seit 3.0.6 das Heerlager (Zelte, Feldküche, Feldscher); seit 3.1.0 die Abenteuer mit den Questreihen beim Gildenherold, seit 3.1.1 das Labyrinth mit dem Minotaurus
-   ([docs/ABENTEUER.md](docs/ABENTEUER.md)), als Nächstes die tiefen Kerker ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
+   ([docs/KOENIGREICHE.md](docs/KOENIGREICHE.md)); seit 3.0.1 Grenzsteine, Wachtürme und das eigene Land, seit 3.0.2 Gesandte, Verträge und Gefangene, seit 3.0.3 Bündnisse, Fehden und Lehen unter Spielern, seit 3.0.4 das Herrschen (Steuern und Aufstände, Lehensdörfer und Heerbann, Erlasse, Spione), seit 3.0.5 Ritterturniere (Schranken, Tjost, Rangliste, Preisgeld), seit 3.0.6 das Heerlager (Zelte, Feldküche, Feldscher); seit 3.1.0 die Abenteuer mit den Questreihen beim Gildenherold, seit 3.1.1 das Labyrinth mit dem Minotaurus, seit 3.1.2 die tiefen Kerker
+   ([docs/ABENTEUER.md](docs/ABENTEUER.md)), als Nächstes die Piraten ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
    eingebauter Bauplan und als .litematic) sind fertig.
