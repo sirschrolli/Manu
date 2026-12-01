@@ -4,34 +4,34 @@
     "firstperson_lefthand": {
       "rotation": [
         0,
-        305,
+        300,
         0
       ],
       "scale": [
-        0.22,
-        0.22,
-        0.22
+        0.26,
+        0.26,
+        0.26
       ],
       "translation": [
-        1.5,
-        4.5,
+        2.5,
+        2.5,
         -1
       ]
     },
     "firstperson_righthand": {
       "rotation": [
         0,
-        305,
+        300,
         0
       ],
       "scale": [
-        0.22,
-        0.22,
-        0.22
+        0.26,
+        0.26,
+        0.26
       ],
       "translation": [
-        1.5,
-        4.5,
+        2.5,
+        2.5,
         -1
       ]
     },

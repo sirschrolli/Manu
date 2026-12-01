@@ -45,13 +45,6 @@ public class SoldierRenderer extends HumanoidMobRenderer<SoldierEntity, KingdomH
         state.quiver = type.ranged();
         state.rank = soldier.getRank();
         extractCape(soldier, state, partialTicks);
-        // seit 3.0.6: wer im Zelt schläft, hat die Waffe abgelegt (sonst stäche sie durch die Leinwand)
-        if (soldier.isSleeping()) {
-            state.rightHandItemState.clear();
-            state.rightHandItemStack = ItemStack.EMPTY;
-            state.leftHandItemState.clear();
-            state.leftHandItemStack = ItemStack.EMPTY;
-        }
     }
 
     /** Der Umhang weht beim Laufen nach hinten und bewegt sich leicht im Wind. */

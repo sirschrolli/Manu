@@ -126,6 +126,11 @@ final class CampGameTests {
         return helper.absolutePos(head);
     }
 
+    /** Das Fußteil zum Kopfteil {@code head} (absolut). */
+    private static BlockPos foot(ServerLevel level, BlockPos head) {
+        return head.relative(level.getBlockState(head).getValue(AbstractBedBlock.FACING).getOpposite());
+    }
+
     /** Stellt die Uhr der Oberwelt (die Helligkeit folgt im nächsten Tick). */
     private static void time(GameTestHelper helper, int ticks) {
         ServerLevel level = helper.getLevel();
@@ -209,6 +214,8 @@ final class CampGameTests {
                 .thenExecute(() -> {
                     helper.assertTrue(soldier.getSleepingPos().map(theirs::equals).orElse(false), "der Soldat liegt im falschen Zelt");
                     helper.assertTrue(level.getBlockState(theirs).getValue(AbstractBedBlock.OCCUPIED), "das Zelt ist nicht belegt");
+                    // beide Teile zeigen die Decke über dem Schläfer
+                    helper.assertTrue(level.getBlockState(foot(level, theirs)).getValue(AbstractBedBlock.OCCUPIED), "das Fußteil weiß nichts vom Schläfer");
                     helper.assertTrue(soldier.getHealth() < soldier.getMaxHealth(), "schon vor dem Morgen geheilt");
                 })
                 .thenIdle(60)
@@ -217,6 +224,7 @@ final class CampGameTests {
                 .thenExecute(() -> {
                     helper.assertValueEqual(soldier.getHealth(), soldier.getMaxHealth(), "Gesundheit nach der Nacht im Zelt");
                     helper.assertFalse(level.getBlockState(theirs).getValue(AbstractBedBlock.OCCUPIED), "das Zelt bleibt nach dem Aufstehen belegt");
+                    helper.assertFalse(level.getBlockState(foot(level, theirs)).getValue(AbstractBedBlock.OCCUPIED), "die Decke bleibt liegen");
                     leave(player);
                 })
                 .thenSucceed();

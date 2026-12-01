@@ -742,7 +742,8 @@ End), taugt auch kein Zelt, es bleibt aber heil.
 **Nachtruhe.** Nachts suchen sich deine Soldaten ein freies Zelt bis 24 Blöcke weit, gehen zum Eingang und legen sich hinein: die Wachen
 **auf Patrouille** und alle, die **dir folgen**, sobald du selbst schläfst (daheim wie auf dem Schlachtzug); wer Stellung hält, bleibt
 wach. Im Zelt heilen sie doppelt so schnell, und wer die Nacht durchschläft und nicht hungert, steht am Morgen **ganz geheilt** auf.
-Ein Gegner oder ein Treffer weckt sie; liegt einer deiner Soldaten in dem Zelt, das du willst, macht er dir Platz.
+Ein Gegner oder ein Treffer weckt sie; liegt einer deiner Soldaten in dem Zelt, das du willst, macht er dir Platz. Wer im Zelt schläft,
+liegt unter der Decke – durch den Eingang siehst du, ob ein Zelt belegt ist.
 
 **Die Feldküche.** Ein eiserner Kessel am Galgen über einem Feuer im Steinkreis (drei Stöcke, ein Kessel, ein Lagerfeuer). Gib Essen
 hinein – ein Stück, mit Schleichen den ganzen Stapel (Schüsseln bekommst du zurück) –, es kocht zu **Eintopf**: gezählt wird nach

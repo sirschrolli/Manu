@@ -41,7 +41,8 @@ import org.jspecify.annotations.Nullable;
  * in der Mitte die Feldküche mit dampfendem Eintopf, Soldaten drumherum (einer löffelt aus der Schüssel), Laternen auf Pfählen, am
  * Westende der Feldherrentisch, am Ostende der Feldscher bei einem Verwundeten. Bilder: das Lager in der Abenddämmerung; die Küche
  * aus der Nähe; der Feldscher verbindet (die Herzen steigen auf); aus eigener Sicht eine Schüssel Eintopf und ein Zelt in der Hand;
- * das Fenster des Tisches mit dem Heerlager im Band oben; in der Nacht schlafen die Soldaten in den Zelten. Dazu Prüfbilder: die
+ * das Fenster des Tisches mit dem Heerlager im Band oben; in der Nacht schlafen die Soldaten in den Zelten (dazu ein Blick aus einem
+ * Zelt über die Decke des Schläfers hinweg). Dazu Prüfbilder: die
  * Gegenstände in jeder Hand, von vorn und hinten, auch bei Soldaten, die sie halten.
  */
 final class HeerlagerShowcase {
@@ -103,16 +104,10 @@ final class HeerlagerShowcase {
         steps.add(eye(-8.0, 3.6, 7.5, 1.5, 0.2, -1.0));
         steps.add(Step.waitTicks(20));
         steps.add(Step.screenshot("heerlager_1_ueberblick"));
-        // zur Prüfung: wie das Spiel die Schläfer sieht (Lage im Bett)
-        steps.add(Step.once(minecraft -> {
-            for (net.minecraft.world.entity.Entity entity : minecraft.level.entitiesForRendering()) {
-                if (entity instanceof SoldierEntity soldier && soldier.getPose() == net.minecraft.world.entity.Pose.SLEEPING) {
-                    KingdomsAtWar.LOGGER.info("[Showcase] Schläfer {} bei {} – Bett {}, Richtung {}, Block {}", soldier.getId(),
-                            soldier.position(), soldier.getSleepingPos(), soldier.getBedOrientation(),
-                            soldier.getSleepingPos().map(pos -> minecraft.level.getBlockState(pos).toString()).orElse("-"));
-                }
-            }
-        }));
+        // dasselbe von Osten, die Gasse hinab in den Abendhimmel
+        steps.add(eye(16.0, 4.6, 7.0, -2.0, 0.4, -0.5));
+        steps.add(Step.waitTicks(40));
+        steps.add(Step.screenshot("x_ueberblick_abend"));
         // die Feldküche aus der Nähe: Dampf, Eintopf, ringsum die Soldaten, einer mit der Schüssel
         steps.add(eye(-0.5, 2.1, 5.3, 0.0, 0.6, 0.0));
         steps.add(Step.waitTicks(30));
@@ -137,10 +132,10 @@ final class HeerlagerShowcase {
         steps.add(Step.command("gamemode creative"));
         steps.add(Step.server(level -> hold(level, new ItemStack(Camps.FIELD_STEW.get()))));
         steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = false));
-        steps.add(stand(0.3, 4.3, 0.0, 0.7, 0.0));
+        steps.add(stand(0.3, 2.7, 0.0, 0.7, 0.0));
         steps.add(Step.hud(true));
         steps.add(Step.waitTicks(30));
-        steps.add(stand(0.3, 4.3, 0.0, 0.7, 0.0));
+        steps.add(stand(0.3, 2.7, 0.0, 0.7, 0.0));
         steps.add(Step.waitTicks(20));
         quietShot(steps, "heerlager_3_kueche");
 
@@ -209,6 +204,10 @@ final class HeerlagerShowcase {
         // 6. Nacht: die Soldaten schlafen in den Zelten – vor einem Eingang (eine Laterne leuchtet hinein), und die Gasse im
         // Laternenlicht
         steps.add(Step.command("gamemode spectator"));
+        // im Zelt eines Schläfers, über der Decke hinweg durch den Eingang hinaus (noch in der Dämmerung)
+        steps.add(eye(4.0, 0.45, -4.05, 4.0, 0.25, -2.0));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.screenshot("heerlager_2c_im_zelt"));
         steps.add(Step.command("time set 18000"));
         steps.add(eye(3.15, 0.6, -1.3, 3.5, 0.15, -4.3));
         steps.add(Step.waitTicks(40));
@@ -216,6 +215,10 @@ final class HeerlagerShowcase {
         steps.add(eye(-8.0, 3.2, 5.5, 2.0, 0.3, -1.0));
         steps.add(Step.waitTicks(40));
         steps.add(Step.screenshot("heerlager_2b_nacht"));
+        // dasselbe in der Nacht, hinaus ins Laternenlicht
+        steps.add(eye(4.0, 0.45, -4.05, 4.0, 0.25, -2.0));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.screenshot("x_im_zelt_nacht"));
         steps.add(Step.command("time set 12350"));
         steps.add(Step.waitTicks(5));
     }

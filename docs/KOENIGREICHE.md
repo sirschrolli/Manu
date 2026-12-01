@@ -284,6 +284,9 @@ Zelt); Schlafhöhe 1,5/16 (die Oberkante der Bettrolle); wo ein Bett zerspränge
 meldet nur „hier nicht“. Das Modell (`datagen/CampModels`): zwei um ±24,6° geneigte Bahnen (`eulerXYZ` um den First), Rückwand und
 Eingangswand als Texturen mit durchsichtigen Pixeln (Minecraft wählt dafür selbst das Ausschnitt-Rendern), Pfosten mit Wimpel; der
 Gegenstand setzt Kopf- und Fußteil zusammen (das Fußteil einen Block dahinter). Jedes Kopfteil ist ein Merkpunkt (`Camps.TENT_POI`).
+Wer darin schläft, wird nicht gezeichnet (`client/army/TentSleeper`, wie im Sarg): Ein liegender Mensch ist samt Armen 15 Pixel breit,
+der Giebel über der Bettrolle schmaler – Arme und Kopf ragten durch die Leinwand. Stattdessen zeigt das belegte Zelt (`OCCUPIED`,
+beide Teile) die Decke über dem Schläfer, bis über den Kopf gezogen.
 
 **Nachtruhe** (`SoldierEntity.RestGoal`): bei Dunkelheit, mit Herrn, ohne Ziel, 10 s ohne Treffer, kein Söldner, nicht auf einem
 Fahrzeug, nicht im Heerbann; daheim auf Patrouille oder im Gefolge des schlafenden Herrn (bis 48 Blöcke). Das nächste freie Zelt bis

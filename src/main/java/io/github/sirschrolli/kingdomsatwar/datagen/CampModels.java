@@ -21,7 +21,9 @@ import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.level.block.AbstractBedBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.neoforged.neoforge.client.model.generators.template.ExtendedModelTemplateBuilder;
 import org.joml.Vector3f;
 
@@ -30,7 +32,8 @@ import org.joml.Vector3f;
  * <ul>
  *     <li><b>Zelt</b> (zwei Blöcke wie ein Bett, das Kopfteil im Norden): zwei schräge Bahnen Leinwand, die sich am First treffen
  *     (dort ein roter Firststreifen), hinten eine dreieckige Rückwand, vorn die Eingangswand mit zurückgebundenen Bahnen und
- *     dem Zeltpfosten, der oben einen Wimpel trägt; drinnen eine Schlafrolle mit Kissen, außen Heringe an den Rändern;</li>
+ *     dem Zeltpfosten, der oben einen Wimpel trägt; drinnen eine Schlafrolle mit Kissen, außen Heringe an den Rändern; schläft
+ *     jemand darin, liegt die Decke über ihm;</li>
  *     <li><b>Feldküche</b>: zwei Astgabeln mit dem Querbalken darüber, daran am Haken der eiserne Kessel (mit Bügel und
  *     Schöpfkelle, mit Eintopf oder leer), darunter das Feuer aus Scheiten im Steinkreis.</li>
  * </ul>
@@ -87,8 +90,12 @@ final class CampModels {
         return b;
     }
 
-    /** Kopfteil (Norden): Bahnen, Firststreifen, Rückwand, Schlafrolle mit Kissen, Heringe. */
-    static ModelTemplate tentHead() {
+    /**
+     * Kopfteil (Norden): Bahnen, Firststreifen, Rückwand, Schlafrolle mit Kissen, Heringe. {@code sleeper}: es schläft jemand
+     * darin – die Decke liegt über ihm, bis über den Kopf gezogen (der Schläfer selbst wird nicht gezeichnet, siehe
+     * {@code TentSleeper}); schmal genug, dass nichts an die Leinwand stößt.
+     */
+    static ModelTemplate tentHead(boolean sleeper) {
         ExtendedModelTemplateBuilder b = tentBuilder(END, END_INNER);
         canvas(b, true);
         canvas(b, false);
@@ -98,12 +105,20 @@ final class CampModels {
                 .face(Direction.SOUTH, f -> f.uvs(0, 0, 16, 16).texture(END_INNER)));
         b.element(e -> box(e, 3.5f, 0, 2.5f, 12.5f, 1.5f, 16, all(BEDROLL)));
         b.element(e -> box(e, 4.5f, 1.5f, 2.75f, 11.5f, 3.25f, 5.25f, d -> d == Direction.UP || d == Direction.DOWN ? INNER : CANVAS));
+        if (sleeper) {
+            // unter der Decke: der Kopf auf dem Kissen, dann Schultern und Brust
+            b.element(e -> box(e, 5.5f, 3, 3, 10.5f, 6, 6.75f, all(BEDROLL)));
+            b.element(e -> box(e, 4.25f, 1.5f, 6.25f, 11.75f, 5.25f, 16, all(BEDROLL)));
+        }
         pegs(b);
         return b.build();
     }
 
-    /** Fußteil (Süden) mit dem Eingang: Bahnen, Firststreifen, Eingangswand, Pfosten mit Wimpel, Schlafrolle, Heringe. */
-    static ModelTemplate tentFoot() {
+    /**
+     * Fußteil (Süden) mit dem Eingang: Bahnen, Firststreifen, Eingangswand, Pfosten mit Wimpel, Schlafrolle, Heringe.
+     * {@code sleeper}: die Schlafrolle ganz ausgebreitet, die Decke über den Beinen, am Ende heben die Füße sie an.
+     */
+    static ModelTemplate tentFoot(boolean sleeper) {
         ExtendedModelTemplateBuilder b = tentBuilder(DOOR, DOOR_INNER, PENNANT, GOLD);
         canvas(b, true);
         canvas(b, false);
@@ -130,9 +145,15 @@ final class CampModels {
         b.element(e -> e.from(8.5f, 16.5f, 15.95f).to(15.5f, 20.5f, 16.05f)
                 .face(Direction.SOUTH, f -> f.uvs(0, 0, 7, 4).texture(PENNANT))
                 .face(Direction.NORTH, f -> f.uvs(7, 0, 0, 4).texture(PENNANT)));
-        // die Schlafrolle reicht herüber, am Ende umgeschlagen
-        b.element(e -> box(e, 3.5f, 0, 0, 12.5f, 1.5f, 9, all(BEDROLL)));
-        b.element(e -> box(e, 3.5f, 1.5f, 6.5f, 12.5f, 2.25f, 9, all(BEDROLL)));
+        if (sleeper) {
+            b.element(e -> box(e, 3.5f, 0, 0, 12.5f, 1.5f, 13, all(BEDROLL)));
+            b.element(e -> box(e, 4.5f, 1.5f, 0, 11.5f, 4.25f, 10.5f, all(BEDROLL)));
+            b.element(e -> box(e, 5, 1.5f, 10.5f, 11, 5, 12.5f, all(BEDROLL)));
+        } else {
+            // die Schlafrolle reicht herüber, am Ende umgeschlagen
+            b.element(e -> box(e, 3.5f, 0, 0, 12.5f, 1.5f, 9, all(BEDROLL)));
+            b.element(e -> box(e, 3.5f, 1.5f, 6.5f, 12.5f, 2.25f, 9, all(BEDROLL)));
+        }
         pegs(b);
         return b.build();
     }
@@ -180,9 +201,10 @@ final class CampModels {
         // Wimpel, von der Seite die Bahn
         b.transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, t -> t.rotation(75, 180, 0).translation(0, -2, 1.5f).scale(0.25f));
         b.transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, t -> t.rotation(75, 180, 0).translation(0, -2, 1.5f).scale(0.25f));
-        // aus eigener Sicht: rechts unten, ganz im Bild, Eingang und Wimpel zum Spieler (links gespiegelt)
-        b.transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, t -> t.rotation(0, 305, 0).translation(1.5f, 4.5f, -1).scale(0.22f));
-        b.transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, t -> t.rotation(0, 305, 0).translation(1.5f, 4.5f, -1).scale(0.22f));
+        // aus eigener Sicht: rechts unten wie ein Block in der Hand (der Fuß unter dem Bildrand), Eingang und Wimpel zum Spieler
+        // (links gespiegelt) – höher stünde es wie ein Zelt in der Landschaft
+        b.transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, t -> t.rotation(0, 300, 0).translation(2.5f, 2.5f, -1).scale(0.26f));
+        b.transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, t -> t.rotation(0, 300, 0).translation(2.5f, 2.5f, -1).scale(0.26f));
     }
 
     // =====================================================================================
@@ -293,10 +315,18 @@ final class CampModels {
                 .put(BEDROLL, tex("tent_bedroll")).put(POLE, vanilla("stripped_spruce_log")).put(DOOR, tex("tent_door"))
                 .put(DOOR_INNER, tex("tent_door_inner")).put(PENNANT, tex("tent_pennant")).put(GOLD, vanilla("gold_block"))
                 .put(TextureSlot.PARTICLE, canvas);
-        Identifier headModel = tentHead().createWithSuffix(tent, "_head", head, blocks.modelOutput);
-        Identifier footModel = tentFoot().createWithSuffix(tent, "_foot", foot, blocks.modelOutput);
-        blocks.blockStateOutput.accept(BlockModelGenerators.createBed(tent, BlockModelGenerators.plainVariant(headModel),
-                BlockModelGenerators.plainVariant(footModel)));
+        Identifier headModel = tentHead(false).createWithSuffix(tent, "_head", head, blocks.modelOutput);
+        Identifier footModel = tentFoot(false).createWithSuffix(tent, "_foot", foot, blocks.modelOutput);
+        Identifier headOccupied = tentHead(true).createWithSuffix(tent, "_head_occupied", head, blocks.modelOutput);
+        Identifier footOccupied = tentFoot(true).createWithSuffix(tent, "_foot_occupied", foot, blocks.modelOutput);
+        // wie beim Bett (das Kopfteil im Norden ungedreht), dazu belegt: die Decke über dem Schläfer
+        blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(tent)
+                .with(PropertyDispatch.initial(AbstractBedBlock.PART, AbstractBedBlock.OCCUPIED)
+                        .select(BedPart.HEAD, false, BlockModelGenerators.plainVariant(headModel))
+                        .select(BedPart.HEAD, true, BlockModelGenerators.plainVariant(headOccupied))
+                        .select(BedPart.FOOT, false, BlockModelGenerators.plainVariant(footModel))
+                        .select(BedPart.FOOT, true, BlockModelGenerators.plainVariant(footOccupied)))
+                .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
         // der Gegenstand: beide Teile, das Fußteil einen Block dahinter (wie beim Bett)
         blocks.itemModelOutput.accept(tent.asItem(), ItemModelUtils.composite(ItemModelUtils.plainModel(headModel),
                 ItemModelUtils.plainModel(footModel, new Transformation(new Vector3f(0, 0, 1), null, null, null))));
