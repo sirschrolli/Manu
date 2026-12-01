@@ -357,6 +357,8 @@ final class Showcase {
                         SordinShowcase.boss(steps);
                     } else if (scene.equals("raubritter_boss")) {
                         RobberKnightShowcase.boss(steps);
+                    } else if (scene.equals("labyrinth_boss")) {
+                        LabyrinthShowcase.boss(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {

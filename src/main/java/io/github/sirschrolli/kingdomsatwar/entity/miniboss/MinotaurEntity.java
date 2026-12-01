@@ -473,13 +473,16 @@ public class MinotaurEntity extends Monster implements MiniBoss {
                     level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, bull.getX() + this.dir.x * 1.2, bull.getEyeY() - 0.3,
                             bull.getZ() + this.dir.z * 1.2, 4, 0.1, 0.05, 0.1, 0.03);
                 }
-                // die rote Spur: wohin er gleich stürmt (fest ab CHARGE_LOCK, dann dichter)
+                // die rote Spur: wohin er gleich stürmt (fest ab CHARGE_LOCK, dann dichter) – bis zur Mauer, an der er zerschellt
                 if (t % 2 == 0) {
                     boolean locked = t >= CHARGE_LOCK;
-                    DustParticleOptions dust = new DustParticleOptions(COLOR, locked ? 1.4f : 0.9f);
-                    for (double d = 1.5; d < 18.0; d += locked ? 0.8 : 1.6) {
+                    DustParticleOptions dust = new DustParticleOptions(COLOR, locked ? 2.4f : 1.5f);
+                    for (double d = 1.2; d < 18.0; d += locked ? 0.6 : 1.2) {
                         Vec3 p = bull.position().add(this.dir.scale(d));
-                        level.sendParticles(dust, p.x, p.y + 0.15, p.z, 1, 0.12, 0.0, 0.12, 0.0);
+                        if (blocked(level, p)) {
+                            break;
+                        }
+                        level.sendParticles(dust, p.x, p.y + 0.12, p.z, locked ? 2 : 1, 0.18, 0.0, 0.18, 0.0);
                     }
                 }
                 return;
@@ -744,6 +747,17 @@ public class MinotaurEntity extends Monster implements MiniBoss {
         public int recharge(RandomSource random) {
             return 220 + random.nextInt(60);
         }
+    }
+
+    /** Steht dort eine Mauer (in Hüft- oder Kopfhöhe), gegen die er rennen würde? */
+    private static boolean blocked(ServerLevel level, Vec3 p) {
+        for (double h : new double[] {0.6, 1.8}) {
+            BlockPos pos = BlockPos.containing(p.x, p.y + h, p.z);
+            if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty() && level.getBlockState(pos).isSolid()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Waagerecht und auf Länge 1 (oder in Blickrichtung, wenn das Ziel genau über oder unter ihm steht). */

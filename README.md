@@ -8,6 +8,8 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.1.1 – Labyrinth und Minotaurus.** Auf freiem Land – in Ebenen, Wiesen, Savannen und Wäldern – steht selten ein **Labyrinth**: ein Irrgarten aus Stein und Hecke, 45 Blöcke im Geviert, die Mauern zu hoch, um darüber zu sehen, und keiner gleicht dem anderen. Durch ein **Tor unter einem gehörnten Schädel** geht es hinein, durch lange Gänge mit Laternen und vorbei an **Sackgassen** voller Gebeine und Spinnweben, in denen manchmal noch liegt, was die Verirrten bei sich hatten – bis zur **Arena** in der Mitte. Dort döst **Asterion, der Minotaurus**, im Stehen auf seinem Strohlager, hinter ihm sein Hort. Wer ihm nahe kommt, weckt ihn – eigene Bossleiste, vier Künste: Beim **Stiersturm** scharrt er, und eine **rote Spur** zeigt, wohin er gleich rennt. Wer ausweicht, lässt ihn **gegen die Mauer krachen** – dann steht er betäubt da und nimmt anderthalbfachen Schaden. Dazu der **Labryswirbel**, der **Hufschlag** (springen!) und in Rage das **Gebrüll**. Manchmal lässt er seine **Labrys** fallen: eine schwere Doppelaxt aus Bronze, die Schilde lahmlegt.
+>
 > **3.1.0 – Questreihen.** Beim **Gildenherold** gibt es neben den Tagesaufträgen jetzt **Geschichten in Kapiteln** – im neuen Reiter **„Questreihen“** an seiner Tafel. Jedes Kapitel baut auf dem vorigen auf: In **„Die verschwundene Karawane“** folgst du der Spur eines Wagenzugs, findest den **umgestürzten Wagen** am Weg (die Kisten aufgebrochen, ein Rad abgebrochen im Gras), stellst den **Hauptmann der Bande** in ihrem Lager und bringst die **Schatulle der Karawane** zurück. In **„Die Unruhe der Toten“** (ab Heldenstufe 15) hältst du **Totenwache** und weckst den **Gruftkönig**, und **„Der Ruf der Meister“** (ab Heldenstufe 40) verlangt Mithril, den **Runenwächter** und die **Brutmutter**. Der Herold sagt dir, wohin – die Richtung und wie weit. Jede Reihe gibt es nur einmal, der Lohn kommt kapitelweise und bleibt karg; erst am Ende gibt es etwas mehr (bei den Meistern ein Schmuckstück der Gilde). Dazu das **Wagenrad** – es liegt am Boden, lehnt an der Wand oder hängt unter der Decke – und zwei Fortschritte.
 >
 > **3.0.6 – Heerlager.** Schlag ein **Zelt** auf – zwei Blöcke Leinwand mit Wimpel, drinnen eine Bettrolle: Du schläfst darin wie im Bett, und nachts legen sich deine **Soldaten** hinein (die Wachen auf Patrouille und alle, die dir folgen, sobald du schläfst) und stehen am Morgen **geheilt** auf. In der **Feldküche** – Kessel am Galgen über dem Feuer – kocht aus deinem Essen **Eintopf**: Mit der Schüssel schöpfst du dir einen, und deine Soldaten essen morgens warm und heilen den Tag über doppelt so schnell. Der **Feldscher** (aus dem Bogenschützen, mit acht **Verbänden**) verbindet deine Verwundeten, auch mitten im Kampf, und am Feldherrentisch kostet das Heilen mit ihm nur die Hälfte. Verbände legst du auch selbst an. Drei neue Fortschritte.
@@ -544,6 +546,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Labyrinth und Minotaurus** (seit 3.1.1): Labyrinth auf freiem Land (Ebenen, Wiesen, Savannen, Wälder, Königsauen; selten) – ein Irrgarten aus 11 × 11 Zellen mit eigenem Grundriss und mehr als einem Weg, Mauern aus verwitterten Steinziegeln mit dauerhafter Hecke darüber, Pfosten mit Platten und Laternen, Tor mit gehörntem Schädel, Sackgassen mit Gebeinen, Spinnweben und bis zu drei Truhen, in der Mitte die Arena (zerbrochene Säulen, Strohlager, Hort); Asterion, der Minotaurus, als Mini-Boss (230 Leben, eigene Gestalt, Haltungen und Bossleiste; Stiersturm mit roter Spur bis zur Mauer und Betäubung beim Aufprall, Labryswirbel, Hufschlag mit Bebenring, Gebrüll in Rage); die Labrys (Doppelaxt, legt Schilde lahm, nicht immer in der Beute); zwei Fortschritte; `/kaw structure labyrinth`, `/kaw boss minotaurus` | ✅ fertig |
 | **Questreihen** (seit 3.1.0): Reiter „Questreihen“ an der Tafel des Gildenherolds (Karten mit Stand und Kapitelpunkten, Kapitelliste, Ziel mit Leiste oder mit Richtung und Entfernung, Lohn am Ende); drei Reihen in drei bis vier Kapiteln: die verschwundene Karawane (Spur mit umgestürztem Wagen, die erst entsteht, wenn jemand in die Nähe kommt; das Lager der Bande, deren Hauptmann die Schatulle trägt; Heimkehr), die Unruhe der Toten (ab Stufe 15: Totenwache mit Anzeige, der Gruftkönig in der nächsten Gruft, Totenruhe) und der Ruf der Meister (ab Stufe 40: sechs Mithril, Runenwächter, Brutmutter, Buch der Gilde); eine Reihe zur Zeit, jede nur einmal, Aufgeben mit zweitem Klick; karger Lohn je Kapitel und am Ende (Bronze, Heldenerfahrung, Ansehen, bei den Meistern ein Schmuckstück); Wagenrad (Boden, Wand, Decke); zwei Fortschritte | ✅ fertig |
 | **Heerlager** (seit 3.0.6): Zelt (zwei Blöcke wie ein Bett, Leinwand mit Firststreifen, Eingang mit Wimpel, Bettrolle; Schlafen und Wiedererwachen wie im Bett); Nachtruhe der Soldaten (Patrouille und Gefolge des schlafenden Herrn: freies Zelt suchen, hineinlegen, doppelt so schnell heilen, morgens ganz geheilt); Feldküche (Essen hinein, Eintopf heraus, Feldeintopf mit der Schüssel, warmes Frühstück für die Soldaten, die dann doppelt so schnell heilen; Dampf und Blasen); Feldscher (aus dem Bogenschützen mit acht Verbänden: verbindet Verwundete, auch im Kampf; halbiert die Pflege am Feldherrentisch); Verband zum Selbstanlegen; das Heerlager im Band des Feldherrentisches; drei Fortschritte | ✅ fertig |
 | **Ritterturniere** (seit 3.0.5): Turnierschranke und Turniertafel (Rangliste, Melden, Aufgeben); Turnierritter der Reiche zu Ross (Wappenrock, Schabracke, Lanze mit Wimpel und Schild in den Farben des Reichs); Tjost mit Herold, Countdown und Leiste: drei Gänge, Punkte für Schild, Lanzenbruch und Helm, Meisterstoß hebt aus dem Sattel, der Ritter stößt zurück (Schild hilft, stumpfe Lanzen); Wende um das Ende der Schranke; drei Runden gegen immer stärkere Ritter (Reiche im Krieg schicken keine), Startgeld 2 Silber, Preisgeld 1 Gold, Feuerwerk; Rangliste mit Ruhm (die Ritter reiten auch untereinander); drei Fortschritte | ✅ fertig || **Herrschen** (seit 3.0.4): Reiter „Herrschaft“ im Stadtfenster (kompakte Reiterleiste bei vielen Reitern); Steuern in fünf Stufen, Stadtkasse (eine Woche), Stimmung der Bürger; Aufstand mit Werkzeug und Fackel (die Aufständischen rotten sich am Banner zusammen, gehen auf Herrn, Mitregenten und Soldaten los, geben besiegt auf und bitten um Gnade; niedergeschlagen oder durch erlassene Steuern beendet); Lehensdörfer zahlen Zins und stellen den Heerbann; fünf königliche Erlasse mit Vor- und Nachteil (nur gekrönt); Spione: Pläne, Sabotage, Gerüchte – oder gefasst und Krieg; fünf Fortschritte | ✅ fertig |
@@ -664,7 +667,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 1. Auf GitHub oben auf **Actions** klicken.
 2. Den neuesten erfolgreichen Lauf von **Build** öffnen (grüner Haken).
-3. Unten bei **Artifacts** die Datei **kingdomsatwar-3.1.0.jar** herunterladen
+3. Unten bei **Artifacts** die Datei **kingdomsatwar-3.1.1.jar** herunterladen
    (dafür musst du bei GitHub angemeldet sein).
 
 Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
@@ -672,7 +675,7 @@ Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
 **Installieren**
 
 1. NeoForge für 26.3 installieren und das NeoForge-Profil einmal im Launcher starten.
-2. Die Datei `kingdomsatwar-3.1.0.jar` in den Ordner `mods` kopieren
+2. Die Datei `kingdomsatwar-3.1.1.jar` in den Ordner `mods` kopieren
    (Windows: `%appdata%\.minecraft\mods`).
 3. Minecraft mit dem NeoForge-Profil starten und eine **neue** Welt anlegen: Die neuen Biome gibt es nur in neu
    angelegten Welten; Dörfer, die neuen Bauwerke, Erze, Kreaturen, Blumen, der Siegelkreis, die Drachennester und
@@ -693,13 +696,13 @@ Im Kreativmodus gibt es sechzehn eigene Tabs.
 Kingdoms at War läuft nur mit freigegebenen Mods (siehe „Regeln“) – dazu gehört **Essential**
 ([essential.gg](https://essential.gg/)). Damit öffnest du deine Welt für Freunde, ohne selbst einen Server aufzusetzen:
 
-1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-3.1.0.jar` in den Ordner `mods` legen.
+1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-3.1.1.jar` in den Ordner `mods` legen.
 2. Deine Welt starten, mit **Esc** das Pausenmenü öffnen, im Menü von Essential auf **Host** und dann **Start Hosting**
    klicken und Freunde einladen (bis zu acht spielen gleichzeitig).
 3. Jeder Mitspieler braucht genau dasselbe: NeoForge 26.3, **dieselbe Version** von Kingdoms at War und Essential.
 
 Dein Spiel ist dabei der Server – solange du spielst, können die anderen in deine Welt. Statt Essential geht auch
-**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-3.1.0.jar` im Ordner `mods`. Jeder hat seinen
+**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-3.1.1.jar` im Ordner `mods`. Jeder hat seinen
 eigenen Helden, sein eigenes Heer, seine eigenen Siedlungen, sein Fangbuch und sein Intro; die Geschichte der Welt (die
 Chronik), die Bosse und die fremden Reiche erlebt ihr gemeinsam. Tipp: Mit `/gamerule pvp false` können Spieler einander
 nicht verletzen – und ihre Heere verschonen einander dann auch.
@@ -738,9 +741,54 @@ eines Mitspielers), und aus jeder Feldküche essen alle Heere. Nur deine eigenen
 Kapitel erfüllt, gleich wer ihn besiegt hat, und fällt ein Gegner einer Reihe (Gruftkönig, Runenwächter, Brutmutter), zählt das für
 alle in der Nähe, die gerade bei diesem Kapitel sind. Die Schatulle der Karawane kann man sich weiterreichen.
 
+**Labyrinth (seit 3.1.1):** Asterion kämpft gegen alle, die ihm nahe kommen, und seine Bossleiste sehen alle bis 40 Blöcke weit. Zu
+zweit lockt einer ihn vor eine Mauer, der andere schlägt zu, solange er betäubt ist. Laufen alle davon, kehrt er geheilt auf sein
+Lager zurück.
+
 ---
 
 ## Inhalte
+
+### Neu in 3.1.1: Labyrinth und Minotaurus
+
+**Das Labyrinth.** Auf freiem Land – in Ebenen, Sonnenblumenebenen, Wiesen, Savannen, Wäldern, Birkenwäldern und den Königsauen –
+steht selten ein Irrgarten, 45 Blöcke im Geviert. Seine Mauern sind zwei Lagen verwitterter Steinziegel hoch, darüber wachsen zwei
+Lagen dichter Hecke aus Eiche und Azalee, manchmal blühend – zu hoch, um darüber zu sehen, und sie welkt nicht. An jeder Ecke steht
+ein Pfosten mit einer Platte, auf manchen brennt eine Laterne; die Gänge sind drei Blöcke breit, ihr Boden altes Pflaster, Kies,
+Erde und Gras. Hinein geht es durch das **Tor im Süden**: zwei hohe Pfosten mit Laternen, darüber ein gehörnter Schädel. Kein
+Labyrinth gleicht dem anderen – jedes hat seinen eigenen Grundriss, und zur Mitte führt mehr als ein Weg. In den **Sackgassen** liegt,
+was die Verirrten zurückließen: Gebeine und Schädel, Spinnweben in den Ecken, selten eine Truhe mit Faden, Fackeln, Brot, Pfeilen
+oder einem Kompass.
+
+**Die Arena** in der Mitte ist ein Kampfplatz aus festgetretener Erde, Kies und Sand mit vier zerbrochenen Säulen und einer Tür im
+Norden. Im Süden liegt ein Strohlager zwischen Knochen und Schädeln – darauf döst **Asterion, der Minotaurus**, im Stehen, den Kopf
+auf der Brust, die Axt gesenkt. Hinter ihm steht sein **Hort**.
+
+**Asterion** ist ein Mini-Boss wie die Hüter der Tiefe: ein Stiermensch, drei Blöcke hoch, mit schweren Hörnern, glühenden Augen,
+zottigem Fell, Lendentuch und Gürtel mit Bronzeschnalle, die **Labrys** in der Faust – 230 Leben, Rüstung 8, kaum zurückzustoßen. Er
+erwacht, wenn man ihm nahe kommt (Spieler im Kreativmodus wecken ihn nicht), mit eigener Bossleiste, und kämpft mit vier Künsten, die
+sich alle ankündigen:
+
+| Kunst | Was geschieht |
+|---|---|
+| **Stiersturm** | Er senkt die Hörner und scharrt mit dem Huf – eine **rote Spur** am Boden zeigt, wohin er gleich rennt, bis zur nächsten Mauer. Dann stürmt er geradeaus los: Wen er erwischt, den schleudert er davon (15 Schaden). Rennt er **gegen eine Mauer**, steht er drei Sekunden **betäubt** da – Sterne kreisen um seinen Kopf, und jeder Treffer zählt anderthalbfach. |
+| **Labryswirbel** | Ganz nah reißt er die Doppelaxt hoch und wirbelt sie zwei Sekunden um sich (8 Schaden), dabei stapft er auf dich zu. |
+| **Hufschlag** | Ein roter Warnkreis, er bäumt sich auf und stampft: Ein Bebenring läuft über den Boden – wer springt, bleibt verschont, wer steht, nimmt 9 Schaden und wird langsam. |
+| **Gebrüll** | Nur in Rage (ab 40 % seiner Kraft): Er wirft den Kopf in den Nacken und brüllt – wer bis zehn Blöcke weit steht, weicht zurück und wird langsam und schwach. |
+
+In Rage wird er schneller. Wer davonläuft, lässt ihn geheilt auf sein Lager zurückkehren. **Tipp:** Das Labyrinth ist deine Waffe –
+stell dich vor eine Mauer und spring zur Seite, wenn er losrennt.
+
+**Beute.** Leder, Knochen, Kupfer und ein wenig Gold, selten ein Edelstein und noch seltener ein Herzkristall – und etwa jedes dritte
+Mal seine **Labrys**: eine schwere Doppelaxt mit Schaft aus Esche, Lederwicklung und zwei gestuften Klingen aus Bronze
+(Angriffsschaden 12, langsam). Wie jede Axt fällt sie Bäume und schält Stämme, und ein Treffer gegen einen erhobenen Schild **legt
+ihn fünf Sekunden lahm**.
+Im Hort liegen Gold, Kupfer, Eisen, Edelsteine und Smaragde, mitunter ein verzaubertes Buch oder ein goldener Rossharnisch – karg wie
+alles in den Abenteuern.
+
+**Zwei Fortschritte:** „Verirrt“ (ein Labyrinth finden) und „Ariadnes Faden“ (Asterion besiegen). Finden mit
+`/kaw structure labyrinth` oder `/kaw boss minotaurus` (mit `tp` hinreisen) oder mit `/locate structure kingdomsatwar:labyrinth`;
+das Spawn-Ei liegt im Kreativ-Tab „Legenden“.
 
 ### Neu in 3.1.0: Questreihen
 
@@ -6502,7 +6550,7 @@ Das Projekt ist ein normales NeoForge-Projekt mit [ModDevGradle](https://github.
 
 | Befehl | Wirkung |
 |---|---|
-| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-3.1.0.jar` |
+| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-3.1.1.jar` |
 | `./gradlew runClient` | Minecraft mit der Mod zum Testen starten |
 | `./gradlew runData` | Modelle, Rezepte, Loot-Tables, Tags, Weltgenerierung und Übersetzungen neu erzeugen |
 | `./gradlew runGameTestServer` | Automatische Tests in einem Minecraft-Server ausführen |
@@ -6574,8 +6622,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
 2. **Krieg der Königreiche** – die vier Reiche mit ihren Stammburgen, die Belagerungswaffen, die Heerhaufen, die neuen
    Truppen, die Drachen im Krieg und die Fahrzeuge (Belagerungsturm und Planwagen) sind fertig
    ([docs/KRIEG.md](docs/KRIEG.md)); seit 3.0 gibt es viele Reiche, und jedes Dorf gehört einem davon
-   ([docs/KOENIGREICHE.md](docs/KOENIGREICHE.md)); seit 3.0.1 Grenzsteine, Wachtürme und das eigene Land, seit 3.0.2 Gesandte, Verträge und Gefangene, seit 3.0.3 Bündnisse, Fehden und Lehen unter Spielern, seit 3.0.4 das Herrschen (Steuern und Aufstände, Lehensdörfer und Heerbann, Erlasse, Spione), seit 3.0.5 Ritterturniere (Schranken, Tjost, Rangliste, Preisgeld), seit 3.0.6 das Heerlager (Zelte, Feldküche, Feldscher); seit 3.1.0 die Abenteuer mit den Questreihen beim Gildenherold
-   ([docs/ABENTEUER.md](docs/ABENTEUER.md)), als Nächstes Labyrinth und Minotaurus ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
+   ([docs/KOENIGREICHE.md](docs/KOENIGREICHE.md)); seit 3.0.1 Grenzsteine, Wachtürme und das eigene Land, seit 3.0.2 Gesandte, Verträge und Gefangene, seit 3.0.3 Bündnisse, Fehden und Lehen unter Spielern, seit 3.0.4 das Herrschen (Steuern und Aufstände, Lehensdörfer und Heerbann, Erlasse, Spione), seit 3.0.5 Ritterturniere (Schranken, Tjost, Rangliste, Preisgeld), seit 3.0.6 das Heerlager (Zelte, Feldküche, Feldscher); seit 3.1.0 die Abenteuer mit den Questreihen beim Gildenherold, seit 3.1.1 das Labyrinth mit dem Minotaurus
+   ([docs/ABENTEUER.md](docs/ABENTEUER.md)), als Nächstes die tiefen Kerker ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
    eingebauter Bauplan und als .litematic) sind fertig.

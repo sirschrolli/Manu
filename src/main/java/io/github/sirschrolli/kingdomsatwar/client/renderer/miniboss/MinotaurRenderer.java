@@ -110,8 +110,11 @@ public class MinotaurRenderer extends MobRenderer<MinotaurEntity, CreatureRender
             this.leftEar.zRot += Mth.sin(t * 0.13f) * 0.08f;
             this.rightEar.zRot -= Mth.sin(t * 0.11f) * 0.08f;
 
-            this.head.yRot += Mth.clamp(state.yRot, -40.0f, 40.0f) * DEG * 0.8f;
-            this.head.xRot += Mth.clamp(state.xRot, -25.0f, 25.0f) * DEG * 0.5f;
+            // er schaut sich um – nicht im Schlaf (dann ruht der Kopf gerade auf der Brust)
+            if (!(state instanceof State bull) || bull.awake) {
+                this.head.yRot += Mth.clamp(state.yRot, -40.0f, 40.0f) * DEG * 0.8f;
+                this.head.xRot += Mth.clamp(state.xRot, -25.0f, 25.0f) * DEG * 0.5f;
+            }
 
             // der Hieb mit der Labrys: ausholen über die Schulter (bis 0,28 s), niederschmettern (bis 0,42 s), erholen
             float s = Anim.seconds(state.attack, t);
@@ -130,12 +133,13 @@ public class MinotaurRenderer extends MobRenderer<MinotaurEntity, CreatureRender
                 return;
             }
             if (!st.awake) {
-                // er döst im Stehen: in sich zusammengesunken, der Kopf auf der Brust, die Labrys gesenkt
+                // er döst im Stehen: in sich zusammengesunken, der Kopf auf der Brust, die Labrys gesenkt – ihr Kopf ruht vor
+                // seinen Hufen im Stroh
                 this.body.xRot += 0.3f;
                 this.head.xRot += 0.55f;
                 this.leftArm.xRot -= 0.15f;
-                this.rightArm.xRot -= 0.1f;
-                this.labrys.xRot -= 0.5f;
+                this.rightArm.xRot -= 0.35f;
+                this.labrys.xRot += 2.27f;
                 this.tail.xRot -= 0.2f;
                 return;
             }
