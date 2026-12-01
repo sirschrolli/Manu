@@ -60,6 +60,7 @@ final class GartenShowcase {
             minecraft.options.renderDistance().set(10);
             minecraft.options.gamma().set(1.0);
             minecraft.options.fov().set(70);
+            minecraft.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
             ShowcaseRunner.hideHand = true;
         }));
         for (String command : new String[] {"gamerule spawn_monsters false", "gamerule advance_time false", "time set 4500", "weather clear",
@@ -73,6 +74,13 @@ final class GartenShowcase {
         steps.add(Step.waitTicks(40));
         steps.add(Step.server(level -> paths(level, stage)));
 
+        // erst einmal ringsum schauen: So sind alle Chunks gezeichnet und eingeblendet, bevor das erste Bild entsteht (sonst stünden in
+        // der Ferne halb durchsichtige Bäume)
+        steps.add(Step.waitForChunks(1500));
+        for (double[] d : new double[][] {{0, -60}, {60, 0}, {0, 60}, {-60, 0}, {0, -60}}) {
+            steps.add(at(stage, 0, 14, 0, d[0], 0, d[1]));
+            steps.add(Step.waitTicks(50));
+        }
         // der Rosengarten von schräg oben (Südosten)
         steps.add(at(stage, 7, 7, -5, 0, 0, -14));
         steps.add(Step.waitTicks(60));
@@ -214,6 +222,39 @@ final class GartenShowcase {
                 for (int dy = -4; dy <= 24; dy++) {
                     level.setBlock(pos.set(x, g + dy, z), dy < -1 ? dirt : dy == -1 ? grass : air, Block.UPDATE_CLIENTS | 16);
                 }
+            }
+        }
+        // ringsum Wiese und Wald (sattes Grün statt der gelben Ebene der Testwelt): Gras bis weit hinaus, ab 40 Blöcken Bäume
+        int far = 128;
+        for (int cx = (OX - far) >> 4; cx <= (OX + far) >> 4; cx++) {
+            for (int cz = (OZ - far) >> 4; cz <= (OZ + far) >> 4; cz++) {
+                level.getChunk(cx, cz);
+            }
+        }
+        for (int x = OX - far; x <= OX + far; x++) {
+            for (int z = OZ - far; z <= OZ + far; z++) {
+                if (Math.abs(x - OX) > r || Math.abs(z - OZ) > r) {
+                    level.setBlock(pos.set(x, g - 1, z), grass, Block.UPDATE_CLIENTS | 16);
+                }
+            }
+        }
+        var forest = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME)
+                .getOrThrow(net.minecraft.world.level.biome.Biomes.FOREST);
+        net.minecraft.server.commands.FillBiomeCommand.fill(level, banner.offset(-far, -8, -far), banner.offset(far, 40, far), forest);
+        var features = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.FEATURE);
+        var random = net.minecraft.util.RandomSource.create(3212L);
+        for (int gx = -far + 4; gx <= far - 4; gx += 7) {
+            for (int gz = -far + 4; gz <= far - 4; gz += 7) {
+                int x = gx + random.nextInt(5) - 2;
+                int z = gz + random.nextInt(5) - 2;
+                double d = Math.sqrt(x * x + z * z);
+                if (d < 42.0 || d < 60.0 && random.nextInt(4) != 0) {
+                    continue;
+                }
+                int roll = random.nextInt(20);
+                var tree = roll < 3 ? net.minecraft.data.worldgen.features.TreeFeatures.FANCY_OAK
+                        : roll < 8 ? net.minecraft.data.worldgen.features.TreeFeatures.BIRCH : net.minecraft.data.worldgen.features.TreeFeatures.OAK;
+                features.getOrThrow(tree).value().place(level, level.getChunkSource().getGenerator(), random, banner.offset(x, 0, z));
             }
         }
         // ein kleiner gepflasterter Platz am Banner (die Wege kommen später, siehe paths)

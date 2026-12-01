@@ -195,8 +195,23 @@ final class LabyrinthShowcase {
         // Jedes Bild einer Kunst bekommt seinen eigenen Angriff (ein Bild zu speichern dauert, und die Welt läuft weiter):
         // der Stiersturm durch den langen Gang – die rote Spur, der Lauf auf den Ritter zu, der Aufprall an der Südmauer (dafür
         // wartet der Ritter jenseits der Mauer: er rennt geradewegs hinein)
+        // (für die Kamera: die Heckenbögen über dem langen Gang fort, sonst sähe man von oben nur Laub)
+        steps.add(Step.server(level -> {
+            int top = SiteSamples.LABYRINTH_TOP;
+            for (int z = HALL_NORTH - 2; z <= HALL_SOUTH + 2; z++) {
+                for (int x = HALL_X - 1; x <= HALL_X + 1; x++) {
+                    for (int y = top - 2; y < top; y++) {
+                        BlockPos p = BlockPos.containing(local(stage, x, y, z));
+                        if (level.getBlockState(p).getBlock() instanceof net.minecraft.world.level.block.LeavesBlock
+                                && level.getBlockState(BlockPos.containing(local(stage, x, 2, z))).isAir()) {
+                            level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                        }
+                    }
+                }
+            }
+        }));
         special(steps, stage, "charge", HALL_X, BULL_Z, 0.0f, HALL_X - 0.2, BULL_Z + 8.5, false,
-                new double[] {HALL_X - 2.0, 6.9, BULL_Z - 3.0, HALL_X, 0.3, BULL_Z + 7.5}, 14, "minotaurus_sturm_spur");
+                new double[] {HALL_X + 0.3, 8.5, BULL_Z - 4.5, HALL_X, 0.3, BULL_Z + 7.5}, 14, "minotaurus_sturm_spur");
         special(steps, stage, "charge", HALL_X, BULL_Z, 0.0f, HALL_X - 0.3, BULL_Z + 10.5, false,
                 new double[] {HALL_X + 0.2, 3.4, BULL_Z + 15.5, HALL_X - 0.2, 1.6, BULL_Z + 3.0}, 26, "minotaurus_sturm");
         special(steps, stage, "charge", HALL_X, BULL_Z, 0.0f, HALL_X, HALL_SOUTH + 3.5, false,

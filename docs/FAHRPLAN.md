@@ -69,6 +69,7 @@ In Schritten:
 
 - **Burgmodule** – Türme, Mauern und Tore als Bausteine
 - **Gärten und Statuen**
+- **Die Spiegelwelt** – sehr seltene Spiegel, dahinter das eigene Spiegelbild als Gegner
 - **Geheimgänge** – drehende Bücherregale, Geheimtüren, verborgene Treppen
 - **Kerker und Lösegeld** – gefangene Banditen einsperren und gegen Lösegeld freilassen
 - **Herberge** – Reisende übernachten und erzählen Neuigkeiten
@@ -79,11 +80,12 @@ In Schritten:
 | Schritt | Inhalt |
 |---|---|
 | 3.2.0 ✅ | **Burgmodule:** ein Burgplan im Stadtfenster mit fünf Bausteinen – eckiger und runder Mauerturm, Mauerstück mit Schießscharten, Mauerstück mit Treppe, Torhaus. Sie rasten in ein Raster um das Stadtbanner ein (Türme an den Kreuzungen, Mauern und Tore dazwischen), kehren die Zinnen von selbst nach außen und stehen alle auf einer Höhe: So wird aus den Bausteinen ein geschlossener Mauerring, auf dem der Wehrgang durch die Türme hindurch rundum läuft. |
-| 3.2.1 | **Gärten und Statuen:** Gärten als Baupläne der Siedlung (Kräutergarten, Rosengarten mit Springbrunnen, Heckengarten), Statuen zum Aufstellen auf Sockeln (Ritter, König, Drache, Löwe), Rosenbögen und Formschnitt. |
-| 3.2.2 | **Geheimgänge:** das drehende Bücherregal, Geheimtüren im Mauerwerk, verborgene Treppen, die aus der Wand fahren, und Schalter, die man nicht als Schalter erkennt (Kerzenständer, Buch, Fackelhalter). |
-| 3.2.3 | **Kerker und Lösegeld:** Banditen, die sich ergeben, fesseln und in den Kerker der Siedlung bringen (ein neuer Bau mit Zellen); ihre Bande bietet Lösegeld, oder man liefert sie für das Kopfgeld aus. |
-| 3.2.4 | **Herberge:** in Dörfern und als Bau der Siedlung – Reisende kehren ein, übernachten und erzählen Neuigkeiten (wo ein Bauwerk liegt, was die Reiche tun, wo ein Drache gesehen wurde); ein Zimmer mieten. |
-| 3.2.5 | **Glasbläserei:** die Werkbank des Glasbläsers, an der man Buntglasfenster mit eigenen Mustern macht (Rosette, Lilie, Kreuz, Wappen …), als Bau der Siedlung mit dem Glasbläser als Beruf. |
+| 3.2.1 ✅ | **Gärten und Statuen:** Gärten als Baupläne der Siedlung auf der neuen Seite „Burg und Garten“ (Kräutergarten, Rosengarten mit Löwenbrunnen, Heckengarten), Statuen zum Aufstellen auf Sockeln (Ritter, König, Drache, Löwe), Rosenbögen und Formschnitt. Dazu das **große Heckenlabyrinth** (69 Blöcke im Geviert, Plätze mit Statuen, Heckenbögen, eine größere Arena) mit seinem Bann – kein Abbauen, kein Bauen außer Fackeln, keine Elytren darüber, niemand auf den Mauern –, Burgen, denen das Gelände natürlich entgegenwächst, und ein Blutmond, unter dem auch Dorfbewohner, Bürger und Soldaten wach bleiben. |
+| 3.2.2 | **Die Spiegelwelt:** sehr selten steht irgendwo ein alter Spiegel; wer hindurchgeht, landet in einer kleinen Spiegelwelt, die für jeden Spiegel neu entsteht. Dort greifen die eigenen Spiegelbilder an – mit Gegenständen aus dem eigenen Inventar –, und verwunden lässt sich ein Spiegelbild nur mit demselben Gegenstand, den es führt. Wer sie alle besiegt, findet guten Lohn. |
+| 3.2.3 | **Geheimgänge:** das drehende Bücherregal, Geheimtüren im Mauerwerk, verborgene Treppen, die aus der Wand fahren, und Schalter, die man nicht als Schalter erkennt (Kerzenständer, Buch, Fackelhalter). |
+| 3.2.4 | **Kerker und Lösegeld:** Banditen, die sich ergeben, fesseln und in den Kerker der Siedlung bringen (ein neuer Bau mit Zellen); ihre Bande bietet Lösegeld, oder man liefert sie für das Kopfgeld aus. |
+| 3.2.5 | **Herberge:** in Dörfern und als Bau der Siedlung – Reisende kehren ein, übernachten und erzählen Neuigkeiten (wo ein Bauwerk liegt, was die Reiche tun, wo ein Drache gesehen wurde); ein Zimmer mieten. |
+| 3.2.6 | **Glasbläserei:** die Werkbank des Glasbläsers, an der man Buntglasfenster mit eigenen Mustern macht (Rosette, Lilie, Kreuz, Wappen …), als Bau der Siedlung mit dem Glasbläser als Beruf. |
 
 ## 3.3 Wüste und Wildnis
 

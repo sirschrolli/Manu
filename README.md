@@ -8,6 +8,8 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.2.1 – Gärten und Statuen.** Im Reiter Bauen des Stadtfensters gibt es jetzt die Seite **„Burg und Garten“** mit drei **Gärten** als Baupläne der Siedlung: dem **Kräutergarten** (ab dem Weiler) mit vier Beeten hinter einer bemoosten Mauer und einem Wasserbecken in der Mitte, dem **Rosengarten** (ab dem Dorf), in den man durch einen Rosenbogen tritt – Rosen, Pfingstrosen und Tulpen rings um den **Löwenbrunnen** –, und dem **Heckengarten** (ab dem Marktflecken) mit mannshoher Hecke, Parterres aus Buchs, Formschnitt und einem Ritter auf seinem Sockel. Zum selbst Aufstellen gibt es vier **Statuen** aus weißem Kalzit – **Ritter, König, Drache und Löwe**, zwei Blöcke hoch, am schönsten auf einem **Statuensockel** –, den **Rosenbogen**, unter dem man hindurchgeht (nebeneinander wird er zum Laubengang), und **Formschnitt** im Tontopf: Kugel, Kegel und Etagen. Das **Labyrinth** ist jetzt ein **großes Heckenlabyrinth**: 69 Blöcke im Geviert, fünf Blöcke hohe Mauern, vier Plätze mit Statuen, Heckenbögen über den Gängen, zwei steinerne Löwen am Tor und eine größere Arena für Asterion. Und ein **Bann** liegt darauf: Dort lässt sich nichts abbauen und nichts bauen (nur Fackeln, um den Weg zu zeichnen), keine Explosion reißt eine Lücke, keine Enderperle trägt hinein, über ihm tragen **keine Elytren**, und wer auf die Mauern gelangt, landet wieder im Gang. Außerdem wächst das Gelände den **Burgen der Reiche** jetzt natürlich entgegen – keine aufgeschütteten Hügel und Gräben mehr –, und unter dem **Blutmond** schlafen auch Dorfbewohner, Bürger und Soldaten nicht.
+>
 > **3.2.0 – Burgmodule.** Ab dem Dorf liegt im Stadtfenster ein **Burgplan**: Mit ihm baut man die eigene Burg Stück für Stück aus fünf **Bausteinen** – dem **eckigen** und dem **runden Mauerturm**, der **Mauer mit Schießscharten**, der **Mauer mit Treppe** und dem **Torhaus** mit Fallgitter, Torflügeln und Torstube. **Schleichen + Rechtsklick** wechselt den Baustein. Wohin man den Plan auch legt, er **rastet im Raster um das Stadtbanner ein**: Türme auf den Kreuzungen, Mauern und Torhaus dazwischen, die Zinnen von selbst nach außen, alle Bausteine auf derselben Höhe. So schließt sich Stück für Stück ein **Mauerring**, dessen **Wehrgang durch die Türme hindurch** rundum läuft – mit Türen auf allen Seiten, Leitern hinauf zu Plattform und Dachboden und Ecktürmen, deren Pforte nach draußen geht. In der Hand zeigen ein goldener Rahmen und der Name, wo der Baustein stehen wird; gebaut wird er wie jedes Haus vom Baumeister.
 >
 > **3.1.3 – Piraten.** Draußen auf dem Meer liegt selten ein **Piratenschiff** vor Anker: eine Brigg aus Schwarzeiche mit schwarzen Segeln – auf dem großen ein weißer Totenkopf –, oben im Großmast der Mastkorb und die Piratenflagge. An Deck stehen Kanonen an beiden Seiten, hinten über der **Kajüte des Kapitäns** das Steuerrad, vorn die Schiffsglocke, und durch die Luke geht es hinab in den Laderaum voller Rumfässer. An flachen Stränden haben die Piraten ihre **Bucht**: einen Bohlenweg auf Pfählen, einen Steg mit einer Schaluppe, die **Schenke**, das Haus des Kapitäns, die Unterkunft der Mannschaft und einen Ausguck mit Glocke und Flagge. **Piraten** in Kopftuch und Ringelhemd rufen einander zu Hilfe, ihr **Kapitän** – im roten Rock, mit Dreispitz und Namen wie Rotbart oder Einauge – brüllt die ganze Mannschaft zusammen. Manchmal trägt er eine **Schatzkarte** bei sich: Ihr rotes X führt zu einer **Schatzinsel** mit Palmen, wo vier Blöcke unter einem großen X im Sand die reichste Truhe vergraben liegt. Dazu das **Entermesser**, die Klinge der Piraten.
@@ -552,6 +554,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Gärten und Statuen** (seit 3.2.1): Seite „Burg und Garten“ im Reiter Bauen (Burgplan und Gärten); Kräutergarten (ab dem Weiler, 3 Silber: vier Beete zwischen Kieswegen, bemooste Mauer mit Laternen, Wasserbecken, Bank), Rosengarten (ab dem Dorf, 6 Silber: Rosenbogen als Eingang, niedrige Hecke, Rosen, Pfingstrosen und Tulpen, Löwenbrunnen, zwei Bänke), Heckengarten (ab dem Marktflecken, 1 Gold: mannshohe Hecke, vier Parterres aus Buchs und Blumen, Formschnitt, Ritterstatue); vier Statuen aus weißem Kalzit (Ritter, König, Drache, Löwe – zwei Blöcke hoch, fallen als Ganzes) und der Statuensockel; Rosenbogen (drei Blöcke hoch, zum Hindurchgehen, nebeneinander ein Laubengang); Formschnitt im Tontopf (Kugel, Kegel, Etagen) | ✅ fertig |
+| **Großes Heckenlabyrinth** (seit 3.2.1): 17 × 17 Zellen (69 Blöcke im Geviert), Mauern fünf Blöcke hoch, vier Plätze mit Statuen (sie blicken zur Arena), Heckenbögen über den Gängen, zwei Löwen vor dem Tor, Arena aus 5 × 5 Zellen mit sechs Säulen, bis zu fünf Truhen der Verirrten; der Bann: kein Abbauen und kein Bauen (außer Fackeln), keine vollen Eimer und kein Feuer, keine Explosionen, keine Enderperlen und Chorusfrüchte hinein, kein Gleiten darüber (Flugbann, sanft abgefangen), niemand auf den Mauern; ältere Labyrinthe bleiben, wie sie waren | ✅ fertig |
 | **Burgmodule** (seit 3.2.0): Burgplan im Stadtfenster (ab dem Dorf) mit fünf Bausteinen – eckiger und runder Mauerturm, Mauer mit Schießscharten, Mauer mit Treppe, Torhaus mit Fallgitter, Torflügeln und Torstube; Schleichen + Rechtsklick wechselt den Baustein; Raster um das Stadtbanner (24 Blöcke: Türme auf den Kreuzungen, dazwischen 17 Blöcke Mauer), Zinnen von selbst nach außen, Ecktürme mit Pforte nach draußen, alle Bausteine auf der Höhe des ersten; Wehrgang durch die Türme hindurch rundum; Vorschau mit Rahmen und Namen in der Hand | ✅ fertig |
 | **Piraten** (seit 3.1.3): Piratenschiff vor Anker auf dem Meer (Ozeane, lauwarme und warme Ozeane; selten) – Brigg mit zwei Masten, schwarzen Segeln mit Totenkopf, Mastkorb und Flagge, sechs Kanonen, Achterdeck mit Steuerrad über der Kajüte des Kapitäns, Vorderkastell mit Glocke, Laderaum; Piratenbucht an flachen Stränden – Bohlenweg und Steg mit Schaluppe, Schenke, Kapitänshaus, Unterkunft, Ausguck; Schatzinsel (Ozeane, lauwarme und warme Ozeane) – Palmen, Wrack, ein rotes X, vier Blöcke darunter der Schatz; Piraten (rufen sich zu Hilfe) und Piratenkapitäne (acht Namen, Dreispitz, Ruf in den Chat); Schatzkarten mit rotem X (beim Kapitän und in seinen Truhen); Entermesser; fünf Fortschritte; `/kaw structure piratenschiff`, `piratenbucht`, `schatzinsel` | ✅ fertig |
 | **Tiefe Kerker** (seit 3.1.2): Tiefer Kerker unter einem verfallenen Hungerturm (Ebenen, Wälder, Taigas, Hügel, Königsauen; selten) – vier Ebenen über Wendeltreppen, jede tiefer und gefährlicher: Wachstube (Mannschaftsstube, Vorratskammer, Zellengänge mit Gittern und eisernen Türen), Verlies (Zellengang, Zisterne mit Wasserrinnen, Stolperdrähte mit Pfeilwerfern), Folterkammer (Streckbank, eiserne Jungfrau, Käfig, Kohlebecken; Gebeinkammer, Kammer der Spinnen), tiefstes Verlies (Halle der Ketten mit Lavarinnen, Zellen der Verdammten, zwei Höhlentrolle vor der Schatzkammer); Spawner je Ebene (Wiedergänger, Gerippe, Höhlenspinnen), je Ebene eine Truhe, unten besser; der Name der Ebene groß im Bild; zwei Fortschritte; `/kaw structure tiefer_kerker` | ✅ fertig |
@@ -603,6 +607,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Gärten und Statuen (3.2.1): der Rosengarten mit dem Löwenbrunnen; der Löwenbrunnen aus der Nähe; der Rosenbogen als Eingang; der Kräutergarten hinter seiner bemoosten Mauer; der Heckengarten mit dem Ritter in der Mitte; vier Statuen – Ritter, König, Drache und Löwe – auf ihren Sockeln; Formschnitt im Tontopf; zwei Statuen in der Hand; die Seite „Burg und Garten“ im Stadtfenster; das große Heckenlabyrinth aus der Luft; ein Platz im Labyrinth mit seiner Statue; der Bann – über dem Labyrinth tragen keine Elytren](docs/bilder/garten_3_2_1.jpg)
 
 ![Burgmodule (3.2.0): ein Mauerring aus fünfzehn Bausteinen um das Stadtbanner; das Torhaus von draußen mit Fallgitter, Torstube und Banner; der Hof mit dem Tor von innen zwischen einem eckigen und einem runden Turm; der Wehrgang mit Zinnen und Bogenschützen; der runde Turm vom Hof aus, links die Mauer mit Treppe; ein Eckturm von draußen; der Blick von einem Eckturm über Hof, Häuser und Markt; der Burgplan in der Hand – die Mauer rastet in der Lücke ein; der Burgplan im Stadtfenster](docs/bilder/burg_3_2_0.jpg)
 ![Piraten (3.1.3): das Piratenschiff vor Anker mit schwarzen Segeln und Totenkopf; das Deck mit Kanonen, Mannschaft und Achterdeck; der Kapitän in seiner Kajüte; die Piratenbucht mit Steg, Schaluppe, Schenke und Ausguck; die Schenke mit Rumfässern, Kerzen und der Flagge der Mannschaft; drei Piraten und ihr Kapitän mit Entermessern; die Schatzinsel, dahinter das Schiff vor Anker; die ausgegrabene Truhe vier Blöcke unter dem roten X; das Entermesser in der Hand](docs/bilder/piraten_3_1_3.jpg)
@@ -771,6 +777,58 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.2.1: Gärten und Statuen
+
+**Drei Gärten.** Im Reiter **Bauen** des Stadtfensters wählt man oben jetzt zwischen zwei Seiten: **„Siedlung“** (die Häuser wie
+bisher) und **„Burg und Garten“** – dort liegen der Burgplan und drei Gärten. Gebaut werden sie wie jedes Haus vom Baumeister; Betten
+oder Arbeit bringen sie nicht, nur Schönheit.
+
+| Garten | Ab | Preis | Was er hat |
+|---|---|---|---|
+| **Kräutergarten** | Weiler | 3 Silber | vier Beete mit Kräutern und Blumen zwischen Kieswegen, eine niedrige bemooste Mauer mit Laternen, in der Mitte ein Wasserbecken, hinten eine Bank |
+| **Rosengarten** | Dorf | 6 Silber | durch einen Rosenbogen hinein, ringsum eine niedrige Hecke; Rosensträucher, Pfingstrosen und Tulpen rings um den **Löwenbrunnen** – im Becken wacht ein Löwe aus weißem Kalzit –, zwei Bänke |
+| **Heckengarten** | Marktflecken | 1 Gold | eine mannshohe Hecke um vier Parterres aus niedrigen Buchshecken und Blumen, Formschnitt an den Wegen, in der Mitte ein Ritter auf seinem Sockel |
+
+**Statuen.** Vier Statuen aus weißem Kalzit, jede zwei Blöcke hoch: **Ritter**, **König**, **Drache** und **Löwe**. Gefertigt werden
+sie aus fünf Kalzit um ein Eisenschwert (Ritter), einen Goldbarren (König), eine Drachenschuppe (Drache) oder einen Goldklumpen
+(Löwe). Eine Statue steht auf festem Grund und kehrt beim Aufstellen ihre Vorderseite zu dir; am schönsten steht sie auf dem
+**Statuensockel** (sechs glatte Steinstufen um Steinziegel). Sie fällt als Ganzes und gibt sich selbst zurück.
+
+**Rosenbogen und Formschnitt.** Der **Rosenbogen** (Laub, ein Rosenstrauch und Schwarzeichenzäune) ist drei Blöcke hoch: Man geht
+zwischen seinen Pfosten hindurch, und mehrere nebeneinander werden zum Laubengang. **Formschnitt** – Buchs im Tontopf, kunstvoll
+geschnitten, aus Laub und einem Blumentopf – gibt es als **Kugel**, als **Kegel** und in **Etagen** (die beiden zwei Blöcke hoch); er
+steht auch auf Trampelpfaden.
+
+**Das große Heckenlabyrinth.** Das Labyrinth ist gewachsen: **17 × 17 Zellen, 69 Blöcke im Geviert** statt 45, und seine Mauern
+sind **fünf Blöcke hoch** – zwei Lagen verwitterter Stein, darüber drei Lagen Hecke. In jedem Viertel liegt ein **Platz** aus vier
+Zellen mit Rasen, Blumen und blühenden Azaleen, in seiner Mitte eine **Statue** auf ihrem Sockel (Ritter, König, Drache, Löwe) – und
+alle vier blicken zur Arena. Über manchen Gängen wölbt sich die Hecke zu einem **Heckenbogen**, vor dem Tor halten **zwei steinerne
+Löwen** Wache, mehr Laternen brennen auf den Pfosten, und in den Sackgassen liegen bis zu fünf Truhen der Verirrten. Asterion
+schläft in einer **Arena aus fünf mal fünf Zellen** zwischen sechs zerbrochenen Säulen, zwei davon mit Laternen – Platz genug für
+seinen Stiersturm. Labyrinthe, die in einer Welt schon angelegt sind, bleiben, wie sie waren.
+
+**Der Bann des Labyrinths.** Wer zur Arena will, muss den Weg **zu Fuß** finden:
+
+| Was | Im Labyrinth (und bis vier Blöcke davor) |
+|---|---|
+| Abbauen | geht nicht – „Ein alter Bann liegt auf dem Labyrinth – seine Mauern weichen keiner Hacke.“ |
+| Bauen | geht nicht – nur **Fackeln**, um den Weg zu zeichnen (und wieder aufzuheben) |
+| Eimer und Feuer | Lava, Wasser, Feuerzeug und Feuerkugeln wirken nicht an den Mauern |
+| Explosionen, Untiere | reißen keine Lücke in die Mauern |
+| Enderperlen, Chorusfrüchte | tragen nicht hinein (hinaus schon) |
+| Elytren und Schwingen | tragen über dem ganzen Labyrinth nicht (der **Flugbann**); wer gerade gleitet, sinkt sanft zu Boden |
+| Auf den Mauern gehen | wer doch hinaufgelangt (mit einem Pferd, einer Windkugel …), den setzt die Hecke in den Gang darunter |
+
+Wer im Kreativ- oder Zuschauermodus spielt, ist frei.
+
+**Burgen im Gelände.** Die Burgen der Reiche – die Stammburgen wie die Sitze der kleineren Reiche – stehen jetzt natürlicher in der
+Welt: Das Gelände wächst ihnen schon beim Entstehen entgegen (wie bei den Dörfern). Unter dem Bauplatz steigt der Boden bis zur
+Hofhöhe an, darüber weicht er zurück, und ringsum läuft er mit Gras, Erde und Stein der Gegend ins Umland aus – statt aufgeschütteter
+Hügel, abgetragener Stufen und Gräben vor dem Tor. Das gilt für Burgen, die neu entstehen.
+
+**Blutmond.** Unter dem Blutmond schläft jetzt wirklich niemand: Auch **Dorfbewohner, Bürger und Soldaten** legen sich nicht hin,
+und wer schon liegt, wenn er aufgeht, steht auf (Vampire schlafen ohnehin am Tag).
 
 ### Neu in 3.2.0: Burgmodule
 
@@ -6744,8 +6802,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    Truppen, die Drachen im Krieg und die Fahrzeuge (Belagerungsturm und Planwagen) sind fertig
    ([docs/KRIEG.md](docs/KRIEG.md)); seit 3.0 gibt es viele Reiche, und jedes Dorf gehört einem davon
    ([docs/KOENIGREICHE.md](docs/KOENIGREICHE.md)); seit 3.0.1 Grenzsteine, Wachtürme und das eigene Land, seit 3.0.2 Gesandte, Verträge und Gefangene, seit 3.0.3 Bündnisse, Fehden und Lehen unter Spielern, seit 3.0.4 das Herrschen (Steuern und Aufstände, Lehensdörfer und Heerbann, Erlasse, Spione), seit 3.0.5 Ritterturniere (Schranken, Tjost, Rangliste, Preisgeld), seit 3.0.6 das Heerlager (Zelte, Feldküche, Feldscher); seit 3.1.0 die Abenteuer mit den Questreihen beim Gildenherold, seit 3.1.1 das Labyrinth mit dem Minotaurus, seit 3.1.2 die tiefen Kerker, seit 3.1.3 die Piraten
-   ([docs/ABENTEUER.md](docs/ABENTEUER.md)); seit 3.2.0 Burg und Garten mit den Burgmodulen ([docs/BURG.md](docs/BURG.md)), als
-   Nächstes Gärten und Statuen ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
+   ([docs/ABENTEUER.md](docs/ABENTEUER.md)); seit 3.2.0 Burg und Garten mit den Burgmodulen ([docs/BURG.md](docs/BURG.md)), seit 3.2.1 Gärten und
+   Statuen und das große Heckenlabyrinth, als Nächstes die Spiegelwelt ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
    eingebauter Bauplan und als .litematic) sind fertig.

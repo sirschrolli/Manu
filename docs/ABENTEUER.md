@@ -112,11 +112,56 @@ zwei gestufte Klingen.
 `chests/site/labyrinth` (der Hort), `chests/site/labyrinth_lost` (die Verirrten). Fortschritte: `adventure/labyrinth` („Verirrt“)
 und `bosses/minotaur` („Ariadnes Faden“). `/kaw structure labyrinth`, `/kaw boss minotaurus`.
 
-**Spieltests:** `site_labyrinth` (`gametest/DeepLairGameTests`: Asterion schläft auf dem Lager, ein Hort, ein bis drei Truhen in
-Sackgassen, genug Hecke, das Tor mit Schädel und Endstäben, ein Weg vom Eingang zur Arena von mindestens 50 Schritten – Breitensuche
-über die Gänge –, dann der Kampf daheim), `minotaur_wall_stun` (der Stiersturm gegen eine Mauer betäubt ihn, der Ritter auf dem Weg
-wird getroffen) und in `gametest/MiniBossGameTests` je Kunst ein Test (`miniboss_minotaur_charge`, `_whirl`, `_stomp`, `_roar`) sowie
-`miniboss_rules`. Vorführung: `labyrinth_boss`.
+**Spieltests:** `site_labyrinth_classic` (`gametest/DeepLairGameTests`, seit 3.2.1 so benannt: das alte Labyrinth – Asterion schläft
+auf dem Lager, ein Hort, ein bis drei Truhen in Sackgassen, genug Hecke, das Tor mit Schädel und Endstäben, ein Weg vom Eingang zur
+Arena von mindestens 50 Schritten – Breitensuche über die Gänge –, dann der Kampf daheim), `minotaur_wall_stun` (der Stiersturm gegen
+eine Mauer betäubt ihn, der Ritter auf dem Weg wird getroffen) und in `gametest/MiniBossGameTests` je Kunst ein Test
+(`miniboss_minotaur_charge`, `_whirl`, `_stomp`, `_roar`) sowie `miniboss_rules`. Vorführung: `labyrinth_boss`.
+
+### Das große Heckenlabyrinth und sein Bann (3.2.1)
+
+**Zwei Grundrisse** (`Labyrinth.Layout`): `CLASSIC` ist das Labyrinth von 3.1.1, `GRAND` das große – 17 × 17 Zellen (69 × 69
+Blöcke, die Außenmauern bei ±34), die Mauern fünf Blöcke hoch (zwei Lagen Stein, drei Lagen Hecke; die Pfosten bis y = 4, darauf
+Platte oder Laterne – 16 % statt 11 %), die Arena aus 5 × 5 Zellen (innen −9 … 9), zwölf Schleifen statt sieben, bis zu fünf Truhen
+der Verirrten. Neue Bauteile tragen ihre Fassung im ersten Datenwert (`SitePiece.data(0) == 2`); ein Bauteil ohne Fassung – ein
+Labyrinth, das in einer älteren Welt schon angelegt ist – baut weiter das alte, so passen halb erzeugte Labyrinthe zusammen.
+`Kit.land` prüft für das große die halbe Breite 34, der Rasen (`Kit.pad`) hat den Halbmesser 1,4 × 34, das Bauteil reicht 20 Blöcke
+über die Mauern hinaus.
+
+**Nur im großen:** vier **Plätze** (`Maze.plazas`, eigener Zufall): je Viertel zwei mal zwei Zellen (im Westen und Norden ab Zelle
+1 bis 3, im Osten und Süden ab Zelle 12 bis 14 – zur Außenmauer und zur Arena bleibt immer ein Gang), innen offen, ohne den Pfosten
+in der Mitte; dort steht auf einem Statuensockel eine Statue (Ritter, König, Drache, Löwe), die zur Arena blickt, auf einem Ring aus
+Steinziegeln, ringsum Rasen mit Blumen und in den Ecken blühende Azaleen. **Heckenbögen** (`Builder.arch`): über einem Fünftel der
+offenen Durchgänge (nicht in der Arena, nicht innerhalb eines Platzes, nicht vor der Tür der Arena) bleiben die oberen zwei Lagen
+Hecke stehen – darunter drei Blöcke frei, genug für Asterion (2,95 hoch). Vor dem Tor zwei **Löwen** auf Sockeln, ein längeres
+Pflaster; in der Arena sechs zerbrochene Säulen (die zwei heilen mit Laterne), Spinnweben in den Ecken, das Lager bei z = 5, der
+Hort bei z = 8.
+
+**Der Bann** (`worldgen/site/LabyrinthWard`): `at(level, pos)` findet das Labyrinth über die Bauwerksverweise des Chunks
+(`StructureManager.startsForStructure`), dazu von Hand gebaute für Tests und Vorführungen (`manual`, `forgetManual`). `Maze.guards`
+ist das Labyrinth bis vier Blöcke vor der Außenmauer, sechs unter und sechs über den Mauern; `airspace` das ganze Bauteil
+(waagrecht) in jeder Höhe; `onWalls` wer oben auf Mauern oder Pfosten steht. Wer im Kreativ- oder Zuschauermodus spielt, ist frei.
+
+| Was | Wie |
+|---|---|
+| Abbauen | `BreakBlockEvent` abgebrochen (der Block bleibt beim Spieler stehen), außer Fackeln (`BaseTorchBlock`) |
+| Bauen | `BlockEvent.EntityPlaceEvent` abgebrochen, außer Fackeln – um den Weg zu zeichnen |
+| Eimer und Feuer | volle Eimer bis sieben Blöcke vor dem Bann (`RightClickItem`), Feuerzeug, Feuerkugel und Eimer an Blöcken im Bann (`RightClickBlock`) |
+| Explosionen, Untiere | `ExplosionEvent.Detonate` nimmt alles im Bann aus der Liste, `LivingDestroyBlockEvent` (Verwüster, Wither …) abgebrochen |
+| Enderperlen, Chorusfrüchte | `EntityTeleportEvent.EnderPearl` und `ItemConsumption` abgebrochen, wenn das Ziel im Bann liegt (hinaus geht es) |
+| Schwingen | wer im Luftraum gleiten kann (`LivingEntity.canGlideUsing`), bekommt alle 10 Ticks (beim Gleiten alle 2) den Flugbann (`FlightBan.apply`, 40 Ticks); wer gerade gleitet, sinkt mit Sanftem Fall (10 Sekunden) |
+| Mauern | wer oben auf einer Mauer steht, den setzt die Hecke an die freie Stelle der nächsten Zelle darunter (wer reitet, steigt dabei ab; das Raster ist bei jeder Drehung dasselbe) |
+
+Jede Abweisung meldet sich über der Leiste (`message.kingdomsatwar.labyrinth.*`, je Spieler und Art höchstens alle drei Sekunden).
+
+**Spieltests** (`gametest/LabyrinthGameTests`): `site_labyrinth` (auf dem eigenen Testplatz `test_maze`, 112 × 26 × 112 und leer:
+Asterion schläft auf seinem Lager, ein Hort, ein bis fünf Truhen der Verirrten, mindestens 1500 Hecke, Schädel und Endstäbe über dem
+Tor, sechs Statuen – zwei Löwen am Tor, je eine auf den vier Plätzen, die zur Arena blickt –, Heckenbögen, ein Weg zur Arena von
+mindestens 90 Schritten, dann der Kampf daheim) und `labyrinth_ward` (an einem alten Labyrinth: die Mauer bleibt stehen, eine Fackel
+lässt sich setzen und wieder aufheben, Bauen nur draußen, eine Explosion an der Mauer reißt nichts heraus, keine Enderperle in die
+Arena, über dem Labyrinth endet das Gleiten mit Flugbann und Sanftem Fall, wer auf der Mauer steht, landet im Gang). Die Vorführung
+`labyrinth_boss` sucht sich ab dem Samen 0x1AB7 den ersten mit einem langen Gang von Nord nach Süd (mindestens acht Zellen, im Süden
+eine Mauer – `SiteSamples.labyrinthHall`) für den Stiersturm und zeigt dazu Bogen, Platz und den Bann (Spitzhacke, Elytren).
 
 ## Tiefe Kerker (3.1.2)
 
