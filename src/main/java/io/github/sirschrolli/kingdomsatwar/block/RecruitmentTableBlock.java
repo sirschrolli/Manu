@@ -59,10 +59,12 @@ public class RecruitmentTableBlock extends HorizontalDirectionalBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (player instanceof ServerPlayer serverPlayer) {
+            // seit 3.0.6: dazu das Heerlager um den Tisch (Zelte, Eintopf in den Feldküchen)
+            io.github.sirschrolli.kingdomsatwar.camp.Camp.Info camp = io.github.sirschrolli.kingdomsatwar.camp.Camp.info(serverPlayer.level(), pos);
             io.github.sirschrolli.kingdomsatwar.network.ModNetwork.send(serverPlayer, new OpenRecruitScreenPayload(pos,
                     Recruitment.armyLimit(serverPlayer), Recruitment.armySize(serverPlayer.level(), serverPlayer.getUUID()),
                     io.github.sirschrolli.kingdomsatwar.economy.town.Towns.of(serverPlayer.level().getServer())
-                            .ruledBy(serverPlayer.getUUID()) != null));
+                            .ruledBy(serverPlayer.getUUID()) != null, camp.tents(), camp.meals()));
         }
         return InteractionResult.SUCCESS;
     }

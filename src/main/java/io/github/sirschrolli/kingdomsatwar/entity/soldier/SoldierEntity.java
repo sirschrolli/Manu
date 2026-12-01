@@ -12,6 +12,7 @@ import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -146,6 +147,11 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
     public static final int GESTURE_TICKS = 40;
     /** So schnell fliegt ein Armbrustbolzen (ein Pfeil vom Bogen: 1,7). */
     private static final float BOLT_SPEED = 2.6f;
+    /** Seit 3.0.6: So viel heilt ein Verband aus der Hand des Herrn. */
+    public static final float BANDAGE_HEAL = 6.0f;
+    /** Seit 3.0.6: So viel heilt der Feldscher mit jedem Griff – und so oft (Ticks). */
+    public static final float SURGEON_HEAL = 3.0f;
+    public static final int SURGEON_TICKS = 30;
 
     private final SoldierType soldierType;
     private @Nullable BlockPos post;
@@ -174,6 +180,10 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
     private @Nullable UUID steedId;
     /** Seit 3.0.4: Heerbann aus den Lehensdörfern – bis wann (Spielzeit) er mitzieht, dann geht er heim (0: kein Heerbann). */
     private long levyUntil;
+    /** Seit 3.0.6: der Tag, an dem er zuletzt warm aus der Feldküche gegessen hat (dann heilt er den Tag über doppelt so schnell). */
+    private long hotMealDay = Long.MIN_VALUE;
+    /** Das Zelt (Kopfteil), dessen Platz er heute Nacht seinem Herrn überlassen hat – dorthin geht er nicht wieder. */
+    private @Nullable BlockPos yieldedTent;
 
     // nur im Spiel (Client): Startzeitpunkte der Gesten für die Animation
     private int saluteStart = -1000;
@@ -204,8 +214,14 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
             if (soldierType == SoldierType.ENGINEER) {
                 this.goalSelector.addGoal(3, new RepairSiegeGoal());
             }
+            if (soldierType == SoldierType.FIELD_SURGEON) {
+                // der Feldscher verbindet lieber, als dass er kämpft
+                this.goalSelector.addGoal(2, new BandageGoal());
+            }
             this.goalSelector.addGoal(3, new MeleeAttackGoal(this, soldierType.mounted() ? 1.0 : 1.15, true));
         }
+        // seit 3.0.6: nachts im Zelt rasten
+        this.goalSelector.addGoal(3, new RestGoal());
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             this.setDropChance(slot, 0.0f);
         }
@@ -294,6 +310,9 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
         if (this.levyUntil > 0L) {
             output.putLong("LevyUntil", this.levyUntil);
         }
+        if (this.hotMealDay != Long.MIN_VALUE) {
+            output.putLong("HotMealDay", this.hotMealDay);
+        }
     }
 
     @Override
@@ -335,6 +354,7 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
         this.steedWanted = input.getBooleanOr("SteedWanted", false);
         this.steedId = input.read("Steed", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
         this.levyUntil = input.getLongOr("LevyUntil", 0L);
+        this.hotMealDay = input.getLongOr("HotMealDay", Long.MIN_VALUE);
     }
 
     /** Seit 3.0.4: Er kommt mit dem Heerbann und zieht bis {@code until} (Spielzeit) mit, dann geht er heim. */
@@ -428,6 +448,9 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
         if (this.fedDay >= day) {
             return;
         }
+        if (this.eatAtKitchen(level, day)) {
+            return;   // warm aus der Feldküche – das Gepäck bleibt voll
+        }
         if (!this.isOnCampaign() && this.eatFromTown(level)) {
             this.eatRation(day, false);
         } else if (this.getRations() > 0) {
@@ -438,6 +461,71 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
                 player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.soldier_hungry", this.getDisplayName())
                         .withStyle(ChatFormatting.RED));
             }
+        }
+    }
+
+    /**
+     * Seit 3.0.6: eine warme Mahlzeit aus einer Feldküche in der Nähe ({@link io.github.sirschrolli.kingdomsatwar.camp.Camp#RANGE}
+     * Blöcke) – satt für den Tag, ohne eine Ration aus dem Gepäck, und den Tag über heilt er doppelt so schnell.
+     */
+    private boolean eatAtKitchen(ServerLevel level, long day) {
+        var kitchen = io.github.sirschrolli.kingdomsatwar.camp.Camp.kitchenWithMeal(level, this.blockPosition());
+        if (kitchen == null || !kitchen.takeMeal()) {
+            return false;
+        }
+        this.eatRation(day, false);
+        this.hotMealDay = day;
+        level.sendParticles(new net.minecraft.core.particles.ItemParticleOption(ParticleTypes.ITEM,
+                        io.github.sirschrolli.kingdomsatwar.registry.Camps.FIELD_STEW.get()), this.getX(), this.getEyeY() - 0.2, this.getZ(), 5,
+                0.2, 0.1, 0.2, 0.03);
+        this.playSound(SoundEvents.GENERIC_EAT.value(), 0.6f, 1.0f);
+        if (this.getOwner() instanceof ServerPlayer player) {
+            io.github.sirschrolli.kingdomsatwar.advancement.Achievements.grant(player, "kingdoms/hot_meal");
+        }
+        return true;
+    }
+
+    /** Hat er heute warm aus der Feldküche gegessen? */
+    public boolean hadHotMeal(ServerLevel level) {
+        return this.hotMealDay == io.github.sirschrolli.kingdomsatwar.army.Provisions.day(level);
+    }
+
+    /**
+     * Seit 3.0.6: verbunden (mit einem Verband aus der Hand des Herrn oder vom Feldscher) – {@code amount} Lebenspunkte, dazu Herzen
+     * und das Rascheln von Leinen.
+     */
+    public void bandaged(ServerLevel level, float amount) {
+        this.heal(amount);
+        level.sendParticles(ParticleTypes.HEART, this.getX(), this.getY() + this.getBbHeight() + 0.2, this.getZ(), 2, 0.25, 0.1, 0.25, 0.0);
+        level.playSound(null, this.getX(), this.getY() + 1.0, this.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.NEUTRAL, 0.7f,
+                1.2f + this.random.nextFloat() * 0.2f);
+    }
+
+    /** Wer im Zelt liegt, rührt sich nicht – und lässt sich nicht schieben. */
+    @Override
+    protected boolean isImmobile() {
+        return super.isImmobile() || this.isSleeping();
+    }
+
+    @Override
+    public void travel(Vec3 input) {
+        if (this.isSleeping()) {
+            this.setDeltaMovement(Vec3.ZERO);
+            return;
+        }
+        super.travel(input);
+    }
+
+    @Override
+    public boolean isPushable() {
+        return super.isPushable() && !this.isSleeping();
+    }
+
+    /** Seit 3.0.6: Er macht seinem Herrn im Zelt {@code tent} Platz (steht auf und sucht sich heute Nacht ein anderes). */
+    public void yieldTent(BlockPos tent) {
+        this.yieldedTent = tent.immutable();
+        if (this.isSleeping()) {
+            this.stopSleeping();
         }
     }
 
@@ -1200,6 +1288,7 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
                 this.steedWanted = !this.isPassenger();
             }
             case ENGINEER -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
+            case FIELD_SURGEON -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(io.github.sirschrolli.kingdomsatwar.registry.Camps.BANDAGE.get()));
         }
     }
 
@@ -1273,8 +1362,10 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
             return;
         }
         // langsame Heilung außerhalb des Kampfes – nur wer satt ist; ein Meister (und eine Legende) erholt sich doppelt so schnell
+        // – seit 3.0.6 auch, wer im Zelt liegt oder heute warm aus der Feldküche gegessen hat (beides zusammen noch einmal doppelt)
         boolean master = this.getRank() >= 3;
-        if (this.tickCount - this.lastHurtTick > (master ? 120 : 200) && this.tickCount % (master ? 40 : 80) == 0
+        int every = 80 / (master ? 2 : 1) / (this.isSleeping() ? 2 : 1) / (this.hadHotMeal(level) ? 2 : 1);
+        if (this.tickCount - this.lastHurtTick > (master ? 120 : 200) && this.tickCount % every == 0
                 && this.getHealth() < this.getMaxHealth() && !this.isHungry()) {
             this.heal(1.0f);
         }
@@ -1297,7 +1388,7 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
         super.playStepSound(pos, state);
-        if (this.soldierType != SoldierType.ARCHER && this.soldierType != SoldierType.ENGINEER) {
+        if (this.soldierType != SoldierType.ARCHER && this.soldierType != SoldierType.ENGINEER && this.soldierType != SoldierType.FIELD_SURGEON) {
             // leises Klirren der Rüstung – schwerer bei den Gepanzerten
             float volume = switch (this.soldierType) {
                 case SWORDSMAN, SPEARMAN, CROSSBOWMAN -> 0.15f;
@@ -1326,6 +1417,20 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
         }
         if (!this.isOwnedBy(player)) {
             return super.mobInteract(player, hand);
+        }
+        // seit 3.0.6: einen Verwundeten verbinden
+        if (stack.is(io.github.sirschrolli.kingdomsatwar.registry.Camps.BANDAGE.get())) {
+            if (this.level() instanceof ServerLevel level) {
+                if (this.getHealth() >= this.getMaxHealth() - 0.5f) {
+                    player.sendOverlayMessage(Component.translatable("camp.kingdomsatwar.bandage.unhurt", this.getDisplayName())
+                            .withStyle(ChatFormatting.GRAY));
+                } else {
+                    this.bandaged(level, BANDAGE_HEAL);
+                    stack.consume(1, player);
+                    player.swing(hand, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+                }
+            }
+            return InteractionResult.SUCCESS;
         }
         var food = stack.get(DataComponents.FOOD);
         boolean feedsHunger = this.isHungry() && io.github.sirschrolli.kingdomsatwar.economy.town.TownFood.nutrition(stack) > 0;
@@ -1820,6 +1925,256 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
             if (target != null) {
                 SoldierEntity.this.getNavigation().moveTo(target.x, target.y, target.z, 0.7);
             }
+        }
+    }
+
+    /**
+     * Seit 3.0.6: nachts im Zelt rasten. Es rastet, wer daheim in der Garnison Streife geht, und wer mit seinem Herrn unterwegs ist,
+     * während der schläft; wer auf Posten steht (Stellung halten), bleibt wach. Er sucht sich ein freies Zelt bis
+     * {@link io.github.sirschrolli.kingdomsatwar.camp.Camp#RANGE} Blöcke weit, geht zum Eingang und legt sich hinein. Im Zelt heilt er
+     * doppelt so schnell; wer bis zum Morgen liegt (und nicht hungert), steht ausgeruht und heil auf. Ein Gegner, ein Treffer oder
+     * ein Befehl weckt ihn.
+     */
+    private final class RestGoal extends Goal {
+        private @Nullable BlockPos tent;
+        private int sleepTicks;
+        private int walkTicks;
+
+        RestGoal() {
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP));
+        }
+
+        private boolean wantsRest() {
+            SoldierEntity self = SoldierEntity.this;
+            if (!(self.level() instanceof ServerLevel level)) {
+                return false;
+            }
+            if (!level.isDarkOutside()) {
+                self.yieldedTent = null;
+                return false;
+            }
+            if (!self.hasOwner() || self.isMercenary() || self.getTarget() != null || self.tickCount - self.lastHurtTick < 200
+                    || self.isPassenger() || SiegeCrew.isCrew(self) || self.levyUntil > 0L) {
+                return false;
+            }
+            if (!self.isOnCampaign()) {
+                return self.getMode() == MODE_PATROL;
+            }
+            LivingEntity owner = self.getOwner();
+            return self.getMode() == MODE_FOLLOW && owner != null && owner.isSleeping() && self.distanceToSqr(owner) < 48.0 * 48.0;
+        }
+
+        @Override
+        public boolean canUse() {
+            SoldierEntity self = SoldierEntity.this;
+            if ((self.tickCount + self.getId()) % 20 != 0 || !this.wantsRest() || !(self.level() instanceof ServerLevel level)) {
+                return false;
+            }
+            BlockPos free = io.github.sirschrolli.kingdomsatwar.camp.Camp.freeTent(level, self.blockPosition(), self, self.yieldedTent);
+            if (free == null) {
+                return false;
+            }
+            this.tent = free;
+            io.github.sirschrolli.kingdomsatwar.camp.Camp.claim(level, free, self);
+            return true;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            SoldierEntity self = SoldierEntity.this;
+            if (this.tent == null || !this.wantsRest()) {
+                return false;
+            }
+            BlockState state = self.level().getBlockState(this.tent);
+            if (!io.github.sirschrolli.kingdomsatwar.camp.Camp.isTentHead(state)) {
+                return false;
+            }
+            // unterwegs muss das Zelt frei bleiben; wer darin liegt, belegt es selbst
+            return self.isSleeping() || !state.getValue(net.minecraft.world.level.block.AbstractBedBlock.OCCUPIED);
+        }
+
+        @Override
+        public void start() {
+            this.sleepTicks = 0;
+            this.walkTicks = 0;
+            this.walk();
+        }
+
+        /** Vor den Eingang des Zelts (vor dem Fußteil). */
+        private void walk() {
+            BlockPos tent = this.tent;
+            if (tent == null) {
+                return;
+            }
+            Direction facing = SoldierEntity.this.level().getBlockState(tent).getValue(net.minecraft.world.level.block.AbstractBedBlock.FACING);
+            BlockPos door = tent.relative(facing.getOpposite(), 2);
+            SoldierEntity.this.getNavigation().moveTo(door.getX() + 0.5, door.getY(), door.getZ() + 0.5, 0.9);
+        }
+
+        @Override
+        public void tick() {
+            SoldierEntity self = SoldierEntity.this;
+            BlockPos tent = this.tent;
+            if (tent == null || !(self.level() instanceof ServerLevel level)) {
+                return;
+            }
+            if (self.isSleeping()) {
+                this.sleepTicks++;
+                return;
+            }
+            this.walkTicks++;
+            if (this.walkTicks % 40 == 0) {
+                io.github.sirschrolli.kingdomsatwar.camp.Camp.claim(level, tent, self);
+            }
+            Direction facing = level.getBlockState(tent).getValue(net.minecraft.world.level.block.AbstractBedBlock.FACING);
+            Vec3 foot = Vec3.atBottomCenterOf(tent.relative(facing.getOpposite()));
+            Vec3 door = Vec3.atBottomCenterOf(tent.relative(facing.getOpposite(), 2));
+            if (self.position().distanceToSqr(door) < 1.3 * 1.3 || self.position().distanceToSqr(foot) < 1.6 * 1.6) {
+                self.getNavigation().stop();
+                if (self.startSleeping(tent)) {
+                    io.github.sirschrolli.kingdomsatwar.camp.Camp.release(level, tent, self);
+                    this.sleepTicks = 0;
+                }
+                return;
+            }
+            if (this.walkTicks > 600) {
+                // nicht hingekommen: heute Nacht ein anderes
+                self.yieldedTent = tent;
+                this.tent = null;
+                return;
+            }
+            if (this.walkTicks % 20 == 0 && self.getNavigation().isDone()) {
+                this.walk();
+            }
+        }
+
+        @Override
+        public void stop() {
+            SoldierEntity self = SoldierEntity.this;
+            if (self.isSleeping()) {
+                boolean morning = !self.level().isDarkOutside();
+                self.stopSleeping();
+                if (morning && this.sleepTicks >= 40 && !self.isHungry() && self.level() instanceof ServerLevel level) {
+                    // ausgeruht: heil, und er reckt sich
+                    self.setHealth(self.getMaxHealth());
+                    level.sendParticles(ParticleTypes.HAPPY_VILLAGER, self.getX(), self.getY() + 1.6, self.getZ(), 6, 0.3, 0.3, 0.3, 0.0);
+                    self.salute();
+                    if (self.getOwner() instanceof ServerPlayer player) {
+                        io.github.sirschrolli.kingdomsatwar.advancement.Achievements.grant(player, "kingdoms/camp_rest");
+                    }
+                }
+            }
+            if (this.tent != null && self.level() instanceof ServerLevel level) {
+                io.github.sirschrolli.kingdomsatwar.camp.Camp.release(level, this.tent, self);
+            }
+            this.tent = null;
+            self.getNavigation().stop();
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+    }
+
+    /**
+     * Seit 3.0.6, nur der Feldscher: Er geht zum schwersten Verwundeten unter den Leuten seines Herrn (bis 16 Blöcke weit) und
+     * verbindet ihn – alle anderthalb Sekunden {@value #SURGEON_HEAL} Lebenspunkte, auch mitten im Kampf, bis er wieder heil ist.
+     * Ist sonst niemand verwundet, verbindet er sich selbst (halb so oft).
+     */
+    private final class BandageGoal extends Goal {
+        private static final double REACH = 16.0;
+        private @Nullable SoldierEntity patient;
+        private int cooldown;
+
+        BandageGoal() {
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+        }
+
+        private @Nullable SoldierEntity findPatient() {
+            SoldierEntity self = SoldierEntity.this;
+            UUID owner = self.getOwnerId();
+            if (owner == null || self.isMercenary() || SiegeCrew.isCrew(self)) {
+                return null;
+            }
+            SoldierEntity best = null;
+            float bestShare = 1.0f;
+            for (SoldierEntity other : self.level().getEntitiesOfClass(SoldierEntity.class, self.getBoundingBox().inflate(REACH),
+                    s -> s != self && s.isAlive() && owner.equals(s.getOwnerId()))) {
+                if (other.getMaxHealth() - other.getHealth() < SURGEON_HEAL) {
+                    continue;
+                }
+                float share = other.getHealth() / other.getMaxHealth();
+                if (share < bestShare) {
+                    best = other;
+                    bestShare = share;
+                }
+            }
+            if (best == null && self.getMaxHealth() - self.getHealth() >= SURGEON_HEAL) {
+                return self;
+            }
+            return best;
+        }
+
+        @Override
+        public boolean canUse() {
+            if ((SoldierEntity.this.tickCount + SoldierEntity.this.getId()) % 10 != 0) {
+                return false;
+            }
+            this.patient = this.findPatient();
+            return this.patient != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            SoldierEntity patient = this.patient;
+            return patient != null && patient.isAlive() && patient.getMaxHealth() - patient.getHealth() >= 1.0f
+                    && SoldierEntity.this.distanceToSqr(patient) < 24.0 * 24.0;
+        }
+
+        @Override
+        public void start() {
+            this.cooldown = 10;
+        }
+
+        @Override
+        public void tick() {
+            SoldierEntity self = SoldierEntity.this;
+            SoldierEntity patient = this.patient;
+            if (patient == null || !(self.level() instanceof ServerLevel level)) {
+                return;
+            }
+            boolean himself = patient == self;
+            if (!himself) {
+                self.getLookControl().setLookAt(patient, 30.0f, 30.0f);
+                if (self.distanceToSqr(patient) > 2.3 * 2.3) {
+                    if (self.tickCount % 10 == 0 || self.getNavigation().isDone()) {
+                        self.getNavigation().moveTo(patient, 1.15);
+                    }
+                    return;
+                }
+                self.getNavigation().stop();
+            }
+            if (--this.cooldown > 0) {
+                return;
+            }
+            this.cooldown = himself ? 2 * SURGEON_TICKS : SURGEON_TICKS;
+            self.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT);
+            patient.bandaged(level, SURGEON_HEAL);
+            if (!himself && self.getOwner() instanceof ServerPlayer player) {
+                io.github.sirschrolli.kingdomsatwar.advancement.Achievements.grant(player, "kingdoms/field_surgeon");
+            }
+        }
+
+        @Override
+        public void stop() {
+            this.patient = null;
+            SoldierEntity.this.getNavigation().stop();
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
         }
     }
 

@@ -21,8 +21,9 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Söldner in den Dörfern: Im Söldnerhaus jedes Dorfs warten jeden Morgen bis zu drei Kämpfer – Schwertkämpfer,
- * Bogenschützen, Ritter, Speerträger, Armbrustschützen, seltener auch Schildträger, Belagerungsknechte, Waffenknechte,
- * Hauptleute und Lanzenreiter (deren Ross steht im Stall, bis man sie anheuert), manche schon erfahren (Veteran, Elite).
+ * Bogenschützen, Ritter, Speerträger, Armbrustschützen, seltener auch Schildträger, Belagerungsknechte, Feldschere,
+ * Waffenknechte, Hauptleute und Lanzenreiter (deren Ross steht im Stall, bis man sie anheuert), manche schon erfahren (Veteran,
+ * Elite).
  * An der Söldnertafel sieht man, wer da ist und was er kostet; angeheuert wird mit Münzen (wer seine Ausrüstung
  * selbst mitbringt, will dafür mehr Sold). Geheilt, ausgebildet und befördert wird später am eigenen Feldherrentisch.
  */
@@ -73,13 +74,15 @@ public final class Mercenaries {
 
     /**
      * Welche Art als Nächstes kommt: am häufigsten Ritter, Schwertkämpfer und Bogenschützen, öfter auch Speerträger und
-     * Armbrustschützen, seltener Schildträger, Belagerungsknechte und Waffenknechte, Hauptleute und Lanzenreiter am seltensten.
+     * Armbrustschützen, seltener Schildträger, Belagerungsknechte, Feldschere und Waffenknechte, Hauptleute und Lanzenreiter am
+     * seltensten.
      */
     public static SoldierType randomType(RandomSource random) {
         int roll = random.nextInt(100);
         SoldierType[] order = {SoldierType.KNIGHT, SoldierType.SWORDSMAN, SoldierType.ARCHER, SoldierType.SPEARMAN, SoldierType.CROSSBOWMAN,
-                SoldierType.SHIELDBEARER, SoldierType.ENGINEER, SoldierType.MAN_AT_ARMS, SoldierType.CAPTAIN, SoldierType.LANCER};
-        int[] weights = {24, 18, 15, 11, 10, 7, 5, 4, 3, 3};
+                SoldierType.SHIELDBEARER, SoldierType.ENGINEER, SoldierType.FIELD_SURGEON, SoldierType.MAN_AT_ARMS, SoldierType.CAPTAIN,
+                SoldierType.LANCER};
+        int[] weights = {22, 16, 15, 11, 10, 7, 5, 4, 4, 3, 3};
         for (int i = 0; i < order.length; i++) {
             roll -= weights[i];
             if (roll < 0) {

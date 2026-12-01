@@ -87,6 +87,12 @@ public class WarTableScreen extends Screen implements UiTheme.ParchmentStyle {
     private final int armyLimit;
     private final int armySize;
     private final boolean hasTown;
+    /** Seit 3.0.6: Zelte im Feldlager und Mahlzeiten in den Feldküchen (−1: keine). */
+    private final int tents;
+    private final int meals;
+    private final ItemStack tentIcon = new ItemStack(io.github.sirschrolli.kingdomsatwar.registry.Camps.TENT.get());
+    private final ItemStack kitchenIcon = new ItemStack(io.github.sirschrolli.kingdomsatwar.registry.Camps.FIELD_KITCHEN.get());
+    private final ItemStack bandageIcon = new ItemStack(io.github.sirschrolli.kingdomsatwar.registry.Camps.BANDAGE.get());
     private int selectedSoldier = -1;
     /** Welche der möglichen Ausbildungen gewählt ist (für den ausgewählten Soldaten). */
     private int promoteChoice;
@@ -107,11 +113,18 @@ public class WarTableScreen extends Screen implements UiTheme.ParchmentStyle {
     private final ItemStack bedIcon = new ItemStack(Items.BED.red());
 
     public WarTableScreen(BlockPos tablePos, int armyLimit, int armySize, boolean hasTown) {
+        this(tablePos, armyLimit, armySize, hasTown, 0, -1);
+    }
+
+    /** Seit 3.0.6 mit dem Heerlager um den Tisch: {@code tents} Zelte, Eintopf für {@code meals} Mahlzeiten (−1: keine Feldküche). */
+    public WarTableScreen(BlockPos tablePos, int armyLimit, int armySize, boolean hasTown, int tents, int meals) {
         super(Component.translatable("gui.kingdomsatwar.recruitment.title"));
         this.tablePos = tablePos;
         this.armyLimit = armyLimit;
         this.armySize = armySize;
         this.hasTown = hasTown;
+        this.tents = tents;
+        this.meals = meals;
     }
 
     @Override
@@ -183,7 +196,8 @@ public class WarTableScreen extends Screen implements UiTheme.ParchmentStyle {
                 : this.hasTown ? "gui.kingdomsatwar.recruitment.return.hint" : "gui.kingdomsatwar.recruitment.return.no_town")));
         // Heilen: der Lohn des Feldschers für alle Verwundeten im Feldlager (steht als Münzen auf dem Knopf)
         List<SoldierEntity> wounded = camp.stream().filter(s -> Training.healCost(s) > 0).toList();
-        int coins = Training.healCost(wounded);
+        boolean surgeon = Training.surgeonIn(camp);
+        int coins = Training.healCost(wounded, surgeon);
         boolean affordable = this.minecraft.player.hasInfiniteMaterials() || Coins.canAfford(this.minecraft.player, coins);
         this.healButton.active = !wounded.isEmpty() && affordable;
         this.healButton.setMessage(Component.translatable(wounded.isEmpty() ? "gui.kingdomsatwar.recruitment.heal.none.short"
@@ -192,7 +206,9 @@ public class WarTableScreen extends Screen implements UiTheme.ParchmentStyle {
         this.healButton.setTooltip(Tooltip.create(wounded.isEmpty()
                 ? Component.translatable("gui.kingdomsatwar.recruitment.heal.none.hint", (int) Training.CAMP_RANGE)
                 : Component.translatable("gui.kingdomsatwar.recruitment.heal.cost", wounded.size(), Coins.format(coins))
-                        .withStyle(ChatFormatting.GOLD).append("\n").append(!affordable
+                        .withStyle(ChatFormatting.GOLD).append(surgeon ? Component.literal("\n").append(
+                                Component.translatable("gui.kingdomsatwar.recruitment.heal.surgeon").withStyle(ChatFormatting.GREEN))
+                                : Component.empty()).append("\n").append(!affordable
                                 ? Component.translatable("message.kingdomsatwar.recruit.not_enough").withStyle(ChatFormatting.RED)
                                 : Component.translatable("gui.kingdomsatwar.recruitment.heal.hint", (int) Training.CAMP_RANGE,
                                         Training.HEALTH_PER_COIN).withStyle(ChatFormatting.GRAY))));
@@ -543,9 +559,56 @@ public class WarTableScreen extends Screen implements UiTheme.ParchmentStyle {
         ArmyWidgets.header(g, this.font, x0, y0, new ItemStack(ModBlocks.RECRUITMENT_TABLE.get()),
                 Component.translatable("gui.kingdomsatwar.recruitment.title").withStyle(ChatFormatting.BOLD), army,
                 this.feedback != null && this.feedbackTicks > 0 ? this.feedback : null, this.feedbackGood);
+        if (this.feedback == null || this.feedbackTicks <= 0) {
+            this.renderQuarters(g, army, mouseX, mouseY);
+        }
         // Linie über der Leiste unten (gilt für alle im Feldlager)
         Parchment.hLine(g, x0 + LIST_X, y0 + BAR_Y - 5, WIDTH - 2 * LIST_X);
         this.renderCamp(g, mouseX, mouseY);
+    }
+
+    /**
+     * Seit 3.0.6: im Band oben links neben der Armee das Heerlager – Zelte, Eintopf in den Feldküchen, Feldschere – je ein kleines
+     * Bild mit Zahl (von rechts nach links); darüber erklärt ein Hinweis, was es bringt.
+     */
+    private void renderQuarters(GuiGraphicsExtractor g, Component army, int mouseX, int mouseY) {
+        long surgeons = this.soldiers().stream().filter(s -> s.getSoldierType() == SoldierType.FIELD_SURGEON).count();
+        int x = this.left + WIDTH - 12 - this.font.width(army) - 9;
+        int y = this.top + 14;
+        Component hover = null;
+        if (surgeons > 0) {
+            String text = String.valueOf(surgeons);
+            x -= this.font.width(text);
+            if (this.quarter(g, this.bandageIcon, text, x, y, mouseX, mouseY)) {
+                hover = Component.translatable("gui.kingdomsatwar.recruitment.camp.surgeon", surgeons);
+            }
+            x -= 18;
+        }
+        if (this.meals >= 0) {
+            String text = String.valueOf(this.meals);
+            x -= this.font.width(text);
+            if (this.quarter(g, this.kitchenIcon, text, x, y, mouseX, mouseY)) {
+                hover = Component.translatable("gui.kingdomsatwar.recruitment.camp.kitchen", this.meals);
+            }
+            x -= 18;
+        }
+        if (this.tents > 0) {
+            String text = String.valueOf(this.tents);
+            x -= this.font.width(text);
+            if (this.quarter(g, this.tentIcon, text, x, y, mouseX, mouseY)) {
+                hover = Component.translatable("gui.kingdomsatwar.recruitment.camp.tents", this.tents);
+            }
+        }
+        if (hover != null) {
+            g.setTooltipForNextFrame(this.font, this.font.split(hover, 180), mouseX, mouseY);
+        }
+    }
+
+    /** Ein Bild (halb so groß) links der Zahl {@code text} bei {@code x}; liegt die Maus darüber? */
+    private boolean quarter(GuiGraphicsExtractor g, ItemStack icon, String text, int x, int y, int mouseX, int mouseY) {
+        Parchment.item(g, icon, x - 10, y - 1, 0.5f);
+        g.text(this.font, text, x, y, Parchment.RIBBON_TEXT, true);
+        return mouseX >= x - 11 && mouseX < x + this.font.width(text) + 1 && mouseY >= y - 2 && mouseY < y + 9;
     }
 
     private void renderCamp(GuiGraphicsExtractor g, int mouseX, int mouseY) {

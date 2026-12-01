@@ -30,8 +30,9 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Der Feldherrentisch: Eigene Soldaten im Feldlager um den Tisch werden hier geheilt (der Feldscher nimmt ein paar
- * Münzen) und ausgebildet – sie steigen gegen Sold und Ausrüstung im Rang (Rekrut → Veteran → Elite → Meister →
- * Legende, jeder Rang erst ab einer Stufe der Kampferfahrung) oder werden zu einer anderen Art:
+ * Münzen – steht ein eigener Feldscher im Lager, nur die Hälfte) und ausgebildet – sie steigen gegen Sold und Ausrüstung im
+ * Rang (Rekrut → Veteran → Elite → Meister → Legende, jeder Rang erst ab einer Stufe der Kampferfahrung) oder werden zu einer
+ * anderen Art:
  * <pre>
  *   Schwertkämpfer ─┬─ Ritter ─┬─ Hauptmann
  *                   │          ├─ Lanzenreiter
@@ -39,7 +40,8 @@ import org.jspecify.annotations.Nullable;
  *                   ├─ Speerträger
  *                   ├─ Schildträger
  *                   └─ Belagerungsknecht
- *   Bogenschütze ──── Armbrustschütze
+ *   Bogenschütze ──┬─ Armbrustschütze
+ *                  └─ Feldscher (seit 3.0.6)
  * </pre>
  */
 public final class Training {
@@ -93,7 +95,7 @@ public final class Training {
         return switch (type) {
             case SWORDSMAN -> List.of(SoldierType.KNIGHT, SoldierType.SPEARMAN, SoldierType.SHIELDBEARER, SoldierType.ENGINEER);
             case KNIGHT -> List.of(SoldierType.CAPTAIN, SoldierType.LANCER, SoldierType.MAN_AT_ARMS);
-            case ARCHER -> List.of(SoldierType.CROSSBOWMAN);
+            case ARCHER -> List.of(SoldierType.CROSSBOWMAN, SoldierType.FIELD_SURGEON);
             default -> List.of();
         };
     }
@@ -118,6 +120,7 @@ public final class Training {
             case CROSSBOWMAN -> new Cost(45, List.of(new Part(() -> Items.CROSSBOW, 1)));
             case LANCER -> new Cost(162, List.of(new Part(() -> Items.SADDLE, 1), new Part(() -> ModItems.STEEL_INGOT.get(), 2)));
             case MAN_AT_ARMS -> new Cost(108, List.of(new Part(() -> ModItems.STEEL_INGOT.get(), 4)));
+            case FIELD_SURGEON -> new Cost(36, List.of(new Part(() -> io.github.sirschrolli.kingdomsatwar.registry.Camps.BANDAGE.get(), 8)));
             default -> null;
         };
     }
@@ -177,21 +180,35 @@ public final class Training {
      * kommt ein neues Schlachtross aus den Ställen dazu.
      */
     public static int healCost(SoldierEntity soldier) {
+        return healCost(soldier, false);
+    }
+
+    /** Wie oben – mit einem eigenen Feldscher im Lager ({@code surgeon}) nimmt der fremde nur die Hälfte (das Ross nicht). */
+    public static int healCost(SoldierEntity soldier, boolean surgeon) {
         int steed = soldier.needsSteed() ? STEED_COST : 0;
         float missing = soldier.getMaxHealth() - soldier.getHealth();
-        if (missing > 0.01f) {
-            return steed + Math.max(1, Mth.ceil(missing / HEALTH_PER_COIN));
-        }
-        return steed + (hurting(soldier) ? 1 : 0);                            // nur Gift, Schwäche … loswerden
+        int care = missing > 0.01f ? Math.max(1, Mth.ceil(missing / HEALTH_PER_COIN))
+                : hurting(soldier) ? 1 : 0;                                   // sonst nur Gift, Schwäche … loswerden
+        return steed + (surgeon && care > 0 ? (care + 1) / 2 : care);
     }
 
     /** Was das Heilen aller dieser Soldaten kostet. */
     public static int healCost(List<SoldierEntity> soldiers) {
+        return healCost(soldiers, false);
+    }
+
+    /** Was das Heilen aller dieser Soldaten kostet – mit einem eigenen Feldscher im Lager ({@code surgeon}) weniger. */
+    public static int healCost(List<SoldierEntity> soldiers, boolean surgeon) {
         int coins = 0;
         for (SoldierEntity soldier : soldiers) {
-            coins += healCost(soldier);
+            coins += healCost(soldier, surgeon);
         }
         return coins;
+    }
+
+    /** Steht ein eigener Feldscher (seit 3.0.6) im Feldlager? */
+    public static boolean surgeonIn(List<SoldierEntity> camp) {
+        return camp.stream().anyMatch(soldier -> soldier.getSoldierType() == SoldierType.FIELD_SURGEON && soldier.isAlive());
     }
 
     private static boolean hurting(SoldierEntity soldier) {
@@ -208,11 +225,12 @@ public final class Training {
                 || player.distanceToSqr(Vec3.atCenterOf(table)) > Recruitment.TABLE_RANGE * Recruitment.TABLE_RANGE) {
             return Recruitment.Result.TOO_FAR;
         }
-        List<SoldierEntity> wounded = camp(player, table).stream().filter(soldier -> healCost(soldier) > 0).toList();
+        List<SoldierEntity> camp = camp(player, table);
+        List<SoldierEntity> wounded = camp.stream().filter(soldier -> healCost(soldier) > 0).toList();
         if (wounded.isEmpty()) {
             return Recruitment.Result.NOTHING_TO_HEAL;
         }
-        int coins = healCost(wounded);
+        int coins = healCost(wounded, surgeonIn(camp));
         if (!player.hasInfiniteMaterials()) {
             if (!Coins.canAfford(player, coins)) {
                 return Recruitment.Result.NOT_ENOUGH;

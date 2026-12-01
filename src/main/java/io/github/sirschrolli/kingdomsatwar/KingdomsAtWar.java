@@ -81,6 +81,7 @@ public final class KingdomsAtWar {
         io.github.sirschrolli.kingdomsatwar.registry.Borders.init();         // seit 3.0.1: Land und Grenzen
         io.github.sirschrolli.kingdomsatwar.registry.Envoys.init();          // seit 3.0.2: Verhandeln
         io.github.sirschrolli.kingdomsatwar.registry.Tourneys.init();        // seit 3.0.5: Ritterturniere
+        io.github.sirschrolli.kingdomsatwar.registry.Camps.init();           // seit 3.0.6: Heerlager
         io.github.sirschrolli.kingdomsatwar.registry.Sky.init();             // seit 2.4.0: Himmel und Jahreszeiten
         io.github.sirschrolli.kingdomsatwar.registry.Knights.init();         // seit 2.5.0: Ritter und Reiter
         io.github.sirschrolli.kingdomsatwar.registry.ArenaGear.init();       // seit 1.9: Arenasiegel, Sturmdreizack, Wurfnetz, Ventor
@@ -106,6 +107,7 @@ public final class KingdomsAtWar {
         io.github.sirschrolli.kingdomsatwar.enchant.ModEnchantments.EFFECTS.register(modBus);
         ModParticles.PARTICLE_TYPES.register(modBus);
         io.github.sirschrolli.kingdomsatwar.registry.ModBlockEntities.BLOCK_ENTITIES.register(modBus);
+        io.github.sirschrolli.kingdomsatwar.registry.Camps.POI_TYPES.register(modBus);   // seit 3.0.6: Zelte und Feldküchen
         io.github.sirschrolli.kingdomsatwar.registry.ModMenus.MENUS.register(modBus);
         io.github.sirschrolli.kingdomsatwar.worldgen.lair.ModStructures.PLACEMENTS.register(modBus);
         io.github.sirschrolli.kingdomsatwar.worldgen.lair.ModStructures.TYPES.register(modBus);

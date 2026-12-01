@@ -11,8 +11,8 @@ import net.minecraft.world.item.Items;
  * Die Soldatenarten (angeworben in den Dörfern, ausgebildet am Feldherrentisch): Schwertkämpfer und Bogenschützen als
  * Grundstock, dazu Ritter und Hauptleute, Speerträger (lange Reichweite, hart gegen Reiter), Armbrustschützen (langsam,
  * aber durchschlagend), Schildträger (ziehen die Angriffe auf sich), Waffenknechte (schwer gepanzert, der Streitkolben
- * trifft auch die Nebenleute), Lanzenreiter (auf dem eigenen Schlachtross, mit dem Lanzenangriff) und Belagerungsknechte
- * (laden Belagerungswaffen schneller und bessern sie aus).
+ * trifft auch die Nebenleute), Lanzenreiter (auf dem eigenen Schlachtross, mit dem Lanzenangriff), Belagerungsknechte
+ * (laden Belagerungswaffen schneller und bessern sie aus) und seit 3.0.6 Feldschere (verbinden die Verwundeten).
  *
  * @param health    Lebenspunkte
  * @param armor     Rüstungswert (die Rüstung ist Teil des Aussehens, nicht als Gegenstand angelegt)
@@ -34,7 +34,10 @@ public enum SoldierType {
     SHIELDBEARER("shieldbearer", 40.0, 12.0, 2.0, 2.0, 0.27, 0.6, 3, 90, List.of(cost(() -> Items.SHIELD, 1), cost(() -> Items.IRON_INGOT, 2))),
     MAN_AT_ARMS("man_at_arms", 52.0, 18.0, 4.0, 4.0, 0.25, 0.8, 2, 162, List.of(cost(() -> ModItems.STEEL_INGOT.get(), 4))),
     LANCER("lancer", 44.0, 14.0, 3.0, 3.0, 0.30, 0.5, 2, 243, List.of(cost(() -> Items.SADDLE, 1), cost(() -> ModItems.STEEL_INGOT.get(), 2))),
-    ENGINEER("engineer", 26.0, 5.0, 0.0, 1.5, 0.30, 0.0, 3, 72, List.of(cost(() -> Items.IRON_INGOT, 3)));
+    ENGINEER("engineer", 26.0, 5.0, 0.0, 1.5, 0.30, 0.0, 3, 72, List.of(cost(() -> Items.IRON_INGOT, 3))),
+    /** Der Feldscher (seit 3.0.6): verbindet die Verwundeten, kämpft selbst kaum. */
+    FIELD_SURGEON("field_surgeon", 26.0, 4.0, 0.0, 1.0, 0.31, 0.0, 3, 72,
+            List.of(cost(() -> io.github.sirschrolli.kingdomsatwar.registry.Camps.BANDAGE.get(), 8)));
 
     private final String id;
     private final double health;
@@ -109,7 +112,7 @@ public enum SoldierType {
      * ist eine Frau (bei den anderen Arten verdeckt der Helm das Gesicht).
      */
     public boolean isFeminine(int variant) {
-        return (this == SWORDSMAN || this == ARCHER || this == SPEARMAN || this == CROSSBOWMAN || this == ENGINEER)
+        return (this == SWORDSMAN || this == ARCHER || this == SPEARMAN || this == CROSSBOWMAN || this == ENGINEER || this == FIELD_SURGEON)
                 && variant == this.variants - 1;
     }
 
@@ -161,6 +164,7 @@ public enum SoldierType {
             case LANCER -> io.github.sirschrolli.kingdomsatwar.registry.Knights.KNIGHT_LANCE.get();
             case MAN_AT_ARMS -> Items.MACE;
             case ENGINEER -> Items.IRON_AXE;
+            case FIELD_SURGEON -> io.github.sirschrolli.kingdomsatwar.registry.Camps.BANDAGE.get();
             case KNIGHT, CAPTAIN -> ModItems.STEEL_SWORD.get();
             default -> Items.IRON_SWORD;
         };
