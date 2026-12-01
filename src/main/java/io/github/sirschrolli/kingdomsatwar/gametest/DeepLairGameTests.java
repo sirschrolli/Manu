@@ -56,7 +56,7 @@ final class DeepLairGameTests {
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TROLL_DEN =
             ModGameTests.TEST_FUNCTIONS.register("site_troll_den", () -> DeepLairGameTests::trollDen);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LABYRINTH =
-            ModGameTests.TEST_FUNCTIONS.register("site_labyrinth", () -> DeepLairGameTests::labyrinth);
+            ModGameTests.TEST_FUNCTIONS.register("site_labyrinth_classic", () -> DeepLairGameTests::labyrinth);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MINOTAUR_STUN =
             ModGameTests.TEST_FUNCTIONS.register("minotaur_wall_stun", () -> DeepLairGameTests::minotaurStun);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DEEP_DUNGEON =
@@ -351,10 +351,10 @@ final class DeepLairGameTests {
     private static void labyrinth(GameTestHelper helper) {
         rock(helper, 2);
         BlockPos o = helper.absolutePos(new BlockPos(24, 3, 24));
-        build(helper, SiteSamples.labyrinth(o));
+        build(helper, SiteSamples.classicLabyrinth(o));
         ServerLevel level = helper.getLevel();
         List<String> problems = new ArrayList<>();
-        boss(helper, problems, ModEntities.MINOTAUR.get(), SiteSamples.labyrinthBed(o));
+        boss(helper, problems, ModEntities.MINOTAUR.get(), SiteSamples.classicLabyrinthBed(o));
         if (chests(helper, ModLootTables.SITE_LABYRINTH) != 1) {
             problems.add("Truhen im Hort: " + chests(helper, ModLootTables.SITE_LABYRINTH));
         }
@@ -367,13 +367,13 @@ final class DeepLairGameTests {
         if (hedge < 400) {
             problems.add("Hecke: " + hedge);
         }
-        int h = SiteSamples.LABYRINTH_HALF;
+        int h = SiteSamples.CLASSIC_LABYRINTH_HALF;
         if (!level.getBlockState(o.offset(0, 5, h)).is(Blocks.SKELETON_SKULL) || !level.getBlockState(o.offset(-1, 5, h)).is(Blocks.END_ROD)
                 || !level.getBlockState(o.offset(1, 5, h)).is(Blocks.END_ROD)) {
             problems.add("kein gehörnter Schädel über dem Tor");
         }
         // zu Fuß vom Tor in die Arena: Breitensuche über die Gänge (zwei Blöcke hoch frei; Schädel und Spinnweben hindern nicht)
-        int a = SiteSamples.LABYRINTH_ARENA;
+        int a = SiteSamples.CLASSIC_LABYRINTH_ARENA;
         boolean[][] seen = new boolean[2 * h + 3][2 * h + 3];
         java.util.ArrayDeque<int[]> queue = new java.util.ArrayDeque<>();
         queue.add(new int[] {0, h + 1, 0});

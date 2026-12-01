@@ -395,7 +395,8 @@ public final class ModStructures {
                         .generationStep(GenerationStep.Decoration.TOP_LAYER_MODIFICATION)
                         .terrainAdapation(TerrainAdjustment.NONE)
                         .build()));
-        // in den Mauern der Stammburgen entstehen keine Monster (dort wacht die Besatzung)
+        // in den Mauern der Stammburgen entstehen keine Monster (dort wacht die Besatzung); seit 3.2.1 wächst ihnen das Gelände
+        // entgegen (den Bauplatz dafür nennt RealmCastlePiece.getBeardifierBox)
         context.register(REALM_CASTLE_STRUCTURE, new io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmCastleStructure(
                 new Structure.StructureSettings.Builder(biomes.getOrThrow(BiomeTags.IS_OVERWORLD))
                         .spawnOverrides(java.util.Map.of(net.minecraft.world.entity.MobCategory.MONSTER,
@@ -403,7 +404,7 @@ public final class ModStructures {
                                         net.minecraft.world.level.levelgen.structure.StructureSpawnOverride.BoundingBoxType.STRUCTURE,
                                         net.minecraft.util.random.WeightedList.of())))
                         .generationStep(GenerationStep.Decoration.TOP_LAYER_MODIFICATION)
-                        .terrainAdapation(TerrainAdjustment.NONE)
+                        .terrainAdapation(TerrainAdjustment.BEARD_THIN)
                         .build()));
         // die Wachtürme an den Grenzen (seit 3.0.1): ganz zum Schluss, damit der Schnee danach auf ihre Dächer fällt
         context.register(REALM_TOWER_STRUCTURE, new io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmTowerStructure(

@@ -1951,6 +1951,10 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
                 self.yieldedTent = null;
                 return false;
             }
+            // unter dem Blutmond rastet keiner (seit 3.2.1): die Wachen bleiben auf ihren Wegen
+            if (io.github.sirschrolli.kingdomsatwar.sky.BloodMoon.sleepless(level)) {
+                return false;
+            }
             if (!self.hasOwner() || self.isMercenary() || self.getTarget() != null || self.tickCount - self.lastHurtTick < 200
                     || self.isPassenger() || SiegeCrew.isCrew(self) || self.levyUntil > 0L) {
                 return false;

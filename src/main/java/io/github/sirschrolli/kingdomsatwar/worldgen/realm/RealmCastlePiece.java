@@ -24,13 +24,18 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 
 /**
  * Baut eine Stammburg Chunk für Chunk: zuerst wird der Bauplatz eingeebnet (Fundament bis zum Gelände, darüber alles
  * freigeräumt, ringsum ein sanfter Übergang ins Gelände), dann setzt {@link RealmCastle} die Burg darauf.
+ *
+ * <p>Seit 3.2.1 formt schon die Welt selbst das Gelände um jede Burg (wie bei den Dörfern, siehe {@link #getBeardifierBox}): unter
+ * dem Bauplatz wächst der Boden bis zur Hofhöhe an, darüber weicht er zurück, und ringsum läuft er mit Gras, Erde und Stein der Gegend
+ * aus – statt aufgeschütteter Hügel und abgetragener Stufen.
  */
-public class RealmCastlePiece extends StructurePiece {
+public class RealmCastlePiece extends StructurePiece implements net.neoforged.neoforge.common.world.PieceBeardifierModifier {
     private final Realm realm;
     /** Der Bauplan nach der Größe des Sitzes (folgt aus dem Reich). */
     private final CastlePlan plan;
@@ -117,6 +122,33 @@ public class RealmCastlePiece extends StructurePiece {
     /** Weltlage eines Punktes in den Koordinaten der Burg. */
     public BlockPos world(BlockPos local) {
         return this.center.offset(local.rotate(this.rotation));
+    }
+
+    // =====================================================================================
+    // Gelände (seit 3.2.1): die Welt wächst der Burg entgegen
+    // =====================================================================================
+
+    /**
+     * Der Bauplatz für das Gelände der Welt: Über ihm (ab der Schicht über dem Hof) weicht der Boden zurück, unter ihm wächst er bis
+     * zur Hofhöhe an, und an den Rändern läuft er natürlich ins Umland aus. Bei den kleineren Burgen zwei Schritte über Mauern und
+     * Türme hinaus, damit vor den Mauern ein ebener Saum bleibt.
+     */
+    @Override
+    public BoundingBox getBeardifierBox() {
+        int r = this.plan.platform() + (this.plan.adaptsTerrain() ? 2 : 0);
+        int y = this.center.getY() + 1;
+        return new BoundingBox(this.center.getX() - r, y, this.center.getZ() - r, this.center.getX() + r, y + this.plan.height(),
+                this.center.getZ() + r);
+    }
+
+    @Override
+    public TerrainAdjustment getTerrainAdjustment() {
+        return TerrainAdjustment.BEARD_THIN;
+    }
+
+    @Override
+    public int getGroundLevelDelta() {
+        return 0;
     }
 
     @Override

@@ -74,7 +74,7 @@ final class GartenShowcase {
         steps.add(Step.server(level -> paths(level, stage)));
 
         // der Rosengarten von schräg oben (Südosten)
-        steps.add(at(stage, 9, 8.5, -3, 0, 0.5, -14));
+        steps.add(at(stage, 7, 7, -5, 0, 0, -14));
         steps.add(Step.waitTicks(60));
         steps.add(Step.waitForChunks(1500));
         steps.add(Step.waitTicks(40));
@@ -84,7 +84,7 @@ final class GartenShowcase {
         steps.add(Step.waitTicks(30));
         steps.add(Step.screenshot("garten_bogen"));
         // der Löwenbrunnen aus der Nähe
-        steps.add(at(stage, 0.7, 2.2, -9.6, 0, 1.6, -14));
+        steps.add(at(stage, 0.6, 3.0, -10.2, 0, 1.4, -14));
         steps.add(Step.waitTicks(30));
         steps.add(Step.screenshot("garten_brunnen"));
         // der Kräutergarten von schräg oben (Nordosten)
@@ -100,7 +100,7 @@ final class GartenShowcase {
         steps.add(Step.waitTicks(30));
         steps.add(Step.screenshot("garten_ritter"));
         // die Allee mit den vier Statuen, in der Mitte der Weg zum Laubengang
-        steps.add(at(stage, 0, 2.2, 3, 0, 1.6, 10));
+        steps.add(at(stage, 0, 2.1, 5.2, 0, 1.7, 10));
         steps.add(Step.waitTicks(30));
         steps.add(Step.screenshot("garten_statuen"));
         // die drei Formschnitte
@@ -122,12 +122,14 @@ final class GartenShowcase {
             player.getInventory().setItem(6, new ItemStack(Gardens.TOPIARY_BALL.get()));
             player.getInventory().setItem(7, new ItemStack(Gardens.TOPIARY_CONE.get()));
             player.getInventory().setItem(8, new ItemStack(Gardens.TOPIARY_TIERS.get()));
+            // in der anderen Hand der Ritter (so sieht man beide Hände)
+            player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new ItemStack(Gardens.KNIGHT_STATUE.get()));
         }));
         steps.add(Step.once(minecraft -> minecraft.player.getInventory().setSelectedSlot(0)));
         steps.add(tp(stage, 0.5, 0, 6.5, 180.0f, 0.0f));
         steps.add(Step.once(minecraft -> {
             minecraft.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
-            minecraft.options.fov().set(60);
+            minecraft.options.fov().set(38);
         }));
         steps.add(Step.waitTicks(10));
         steps.add(body(35.0f));
@@ -237,23 +239,23 @@ final class GartenShowcase {
         TownManager.buildInstantly(level, town, BuildingType.HERB_GARDEN, banner.offset(-16, 0, 0), Rotation.CLOCKWISE_90);
         TownManager.buildInstantly(level, town, BuildingType.HEDGE_GARDEN, banner.offset(17, 0, 0), Rotation.COUNTERCLOCKWISE_90);
         // die Allee: Kies, darauf die vier Statuen auf Sockeln (Blick zum Banner), Formschnitt dazwischen und an den Enden
-        for (int x = -10; x <= 10; x++) {
+        for (int x = -8; x <= 8; x++) {
             for (int z = 9; z <= 11; z++) {
                 if (x != 0) {
                     level.setBlock(banner.offset(x, -1, z), Blocks.GRAVEL.defaultBlockState(), Block.UPDATE_CLIENTS | 16);
                 }
             }
         }
-        int[] statueX = {-7, -4, 4, 7};
+        int[] statueX = {-3, -1, 1, 3};
         for (int k = 0; k < statueX.length; k++) {
             BlockPos at = banner.offset(statueX[k], 0, 10);
             level.setBlock(at, Gardens.STATUE_PEDESTAL.get().defaultBlockState(), Block.UPDATE_ALL);
             tall(level, at.above(), Gardens.STATUES.get(k).get(), Direction.NORTH);
         }
-        for (int x : new int[] {-2, 2}) {
+        for (int x : new int[] {-5, 5}) {
             level.setBlock(banner.offset(x, 0, 10), Gardens.TOPIARY_BALL.get().defaultBlockState(), Block.UPDATE_ALL);
         }
-        for (int x : new int[] {-9, 9}) {
+        for (int x : new int[] {-7, 7}) {
             tall(level, banner.offset(x, 0, 10), Gardens.TOPIARY_CONE.get(), Direction.NORTH);
         }
         // der Laubengang: drei Rosenbögen hintereinander über dem Weg, Rosen und Pfingstrosen zu beiden Seiten
@@ -308,7 +310,8 @@ final class GartenShowcase {
      * mit der Wiese gesetzt, blieben sie im Schatten (die Lichtberechnung kam hinterher).
      */
     private static void paths(ServerLevel level, Stage stage) {
-        BlockState path = Blocks.DIRT_PATH.defaultBlockState();
+        // grobe Erde statt Trampelpfad: ein ganzer Block, dessen Licht die Vorführung nie schwarz zeichnet
+        BlockState path = Blocks.COARSE_DIRT.defaultBlockState();
         BlockPos banner = stage.banner;
         for (int d = 2; d <= 9; d++) {
             level.setBlock(banner.offset(0, -1, -d), path, Block.UPDATE_ALL);

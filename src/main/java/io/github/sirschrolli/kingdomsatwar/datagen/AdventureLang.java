@@ -73,6 +73,15 @@ final class AdventureLang {
         text.add("item.kingdomsatwar.labrys", "Labrys", "Labrys");
         text.add("lore.kingdomsatwar.labrys.1", "The double axe of the Minotaur", "Die Doppelaxt des Minotaurus");
         text.add("lore.kingdomsatwar.labrys.2", "Heavy and slow – it splits shields", "Schwer und langsam – sie spaltet Schilde");
+        // der Bann des Labyrinths (3.2.1)
+        String m = "message.kingdomsatwar.labyrinth.";
+        text.add(m + "no_break", "An old ward lies on the labyrinth – its walls yield to no pick.",
+                "Ein alter Bann liegt auf dem Labyrinth – seine Mauern weichen keiner Hacke.");
+        text.add(m + "no_place", "Nothing you build holds in the labyrinth – only torches to mark your way.",
+                "Im Labyrinth hält nichts, was du baust – nur Fackeln, um den Weg zu zeichnen.");
+        text.add(m + "no_wings", "No wings carry you above the labyrinth.", "Über dem Labyrinth tragen keine Schwingen.");
+        text.add(m + "no_walls", "The hedge suffers no one on its walls.", "Die Hecke duldet niemanden auf ihren Mauern.");
+        text.add(m + "no_leap", "The ward of the labyrinth swallows your leap.", "Der Bann des Labyrinths verschluckt deinen Sprung.");
     }
 
     private static void gui(HeroLang.Text text) {

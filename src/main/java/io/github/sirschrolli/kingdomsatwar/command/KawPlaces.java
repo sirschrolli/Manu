@@ -177,8 +177,8 @@ public final class KawPlaces {
     public static final Site BROOD_GROTTO = siteKind("brutgrotte", SiteKind.BROOD_GROTTO, Approach.INSIDE, 0);
     public static final Site DWARF_HALL = siteKind("zwergenhalle", SiteKind.DWARF_HALL, Approach.INSIDE, 0);
     public static final Site TROLL_DEN = siteKind("trollhoehle", SiteKind.TROLL_DEN, Approach.INSIDE, 0);
-    // Abenteuer (3.1.1): vor dem Tor des Labyrinths
-    public static final Site LABYRINTH = siteKind("labyrinth", SiteKind.LABYRINTH, Approach.FRONT, 26);
+    // Abenteuer (3.1.1): vor dem Tor des Labyrinths (seit 3.2.1 des großen, vor den Löwen)
+    public static final Site LABYRINTH = siteKind("labyrinth", SiteKind.LABYRINTH, Approach.FRONT, 38);
     // Abenteuer (3.1.2): vor der Tür des Hungerturms
     public static final Site DEEP_DUNGEON = siteKind("tiefer_kerker", SiteKind.DEEP_DUNGEON, Approach.FRONT, 8);
     // Abenteuer (3.1.3): an Deck des Piratenschiffs, mitten in der Bucht, auf dem Sand der Schatzinsel

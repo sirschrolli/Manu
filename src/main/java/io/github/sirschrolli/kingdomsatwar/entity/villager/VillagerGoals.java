@@ -283,7 +283,9 @@ public final class VillagerGoals {
             if (dist < 1.6 || beside) {
                 this.v.getNavigation().stop();
                 this.v.getLookControl().setLookAt(Vec3.atCenterOf(bed));
-                if (time(this.v) >= SLEEP_FROM && !state.getValue(BedBlock.OCCUPIED)) {
+                // unter dem Blutmond bleibt er wach am Bett stehen
+                if (time(this.v) >= SLEEP_FROM && !state.getValue(BedBlock.OCCUPIED)
+                        && !io.github.sirschrolli.kingdomsatwar.sky.BloodMoon.sleepless(level)) {
                     this.v.startSleeping(bed);
                 }
                 return;

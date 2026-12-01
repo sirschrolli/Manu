@@ -39,6 +39,8 @@ final class BloodMoonGameTests {
             ModGameTests.TEST_FUNCTIONS.register("blood_moon_empower", () -> BloodMoonGameTests::empower);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARDS =
             ModGameTests.TEST_FUNCTIONS.register("blood_moon_shards", () -> BloodMoonGameTests::shards);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SLEEPERS =
+            ModGameTests.TEST_FUNCTIONS.register("blood_moon_sleepers", () -> BloodMoonGameTests::sleepers);
 
     private BloodMoonGameTests() {}
 
@@ -46,7 +48,7 @@ final class BloodMoonGameTests {
 
     static void register(RegisterGameTestsEvent event) {
         Holder<TestEnvironmentDefinition<?>> environment = event.registerEnvironment(KingdomsAtWar.id("blood_moon"));
-        for (var test : List.of(SCHEDULE, EMPOWER, SHARDS)) {
+        for (var test : List.of(SCHEDULE, EMPOWER, SHARDS, SLEEPERS)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 200, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -130,6 +132,47 @@ final class BloodMoonGameTests {
         helper.assertTrue(zombie.entityTags().contains(BloodMoon.TAG), "Ohne Schlagwort");
         zombie.discard();
         helper.succeed();
+    }
+
+    /**
+     * Niemand heißt niemand (seit 3.2.1): Ein Dorfbewohner, der nachts im Bett liegt, schläft weiter – bis der Blutmond aufgeht; dann
+     * steht er auf, und solange er scheint, legt sich keiner hin.
+     */
+    private static void sleepers(GameTestHelper helper) {
+        floor(helper);
+        ServerLevel level = helper.getLevel();
+        helper.setTime(18000);
+        BlockPos head = new BlockPos(4, 1, 4);
+        net.minecraft.world.level.block.state.BlockState bed = Blocks.BED.red().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.BedBlock.FACING, net.minecraft.core.Direction.NORTH);
+        helper.setBlock(head, bed.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD));
+        helper.setBlock(head.south(), bed.setValue(net.minecraft.world.level.block.BedBlock.PART,
+                net.minecraft.world.level.block.state.properties.BedPart.FOOT));
+        Mob villager = helper.spawn(ModEntities.VILLAGER.get(), new BlockPos(6, 1, 6));
+        villager.setNoAi(true);
+        villager.startSleeping(helper.absolutePos(head));
+        long blood = -1;
+        for (long day = 8; day < 8 * 200 && blood < 0; day += 8) {
+            if (BloodMoon.scheduled(level.getSeed(), day)) {
+                blood = day;
+            }
+        }
+        long night = blood * 24000L + 18000L;
+        helper.runAfterDelay(10, () -> {
+            helper.assertTrue(villager.isSleeping(), "Der Dorfbewohner steht ohne Blutmond auf");
+            helper.assertFalse(BloodMoon.sleepless(level), "Schon ohne Blutmond darf keiner schlafen");
+            BloodMoon.testClock = night;
+            helper.assertTrue(BloodMoon.sleepless(level), "Unter dem Blutmond darf man sich noch hinlegen");
+        });
+        helper.runAfterDelay(16, () -> {
+            try {
+                helper.assertFalse(villager.isSleeping(), "Der Dorfbewohner schläft unter dem Blutmond weiter");
+            } finally {
+                BloodMoon.reset();
+            }
+            villager.discard();
+            helper.succeed();
+        });
     }
 
     /** Nur ein Monster des Blutmonds, das ein Spieler besiegt, lässt den Splitter fallen. */

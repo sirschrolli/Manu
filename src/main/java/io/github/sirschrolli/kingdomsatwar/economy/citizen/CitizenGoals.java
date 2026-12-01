@@ -83,7 +83,9 @@ final class CitizenGoals {
             boolean bed = this.citizen.level().getBlockState(target).getBlock() instanceof BedBlock;
             double dist = this.citizen.position().distanceToSqr(Vec3.atCenterOf(target));
             if (bed && dist < 2.6 * 2.6) {
-                if (!this.citizen.level().getBlockState(target).getValue(BedBlock.OCCUPIED)) {
+                // unter dem Blutmond bleibt er wach am Bett stehen
+                if (!this.citizen.level().getBlockState(target).getValue(BedBlock.OCCUPIED)
+                        && !io.github.sirschrolli.kingdomsatwar.sky.BloodMoon.sleepless(this.citizen.level())) {
                     this.citizen.getNavigation().stop();
                     this.citizen.startSleeping(target);
                 }

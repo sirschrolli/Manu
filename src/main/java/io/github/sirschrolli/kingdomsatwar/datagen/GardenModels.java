@@ -109,10 +109,10 @@ final class GardenModels {
                     .transform(ItemDisplayContext.FIXED, t -> t.translation(0, -3, 0).scale(0.36f))
                     .transform(ItemDisplayContext.GROUND, t -> t.translation(0, 2, 0).scale(0.2f))
                     // aufrecht in der Hand, die Vorderseite schräg zum Betrachter (ohne Drehung sähe man den Rücken)
-                    .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, t -> t.rotation(0, 225, 0).translation(0, 2, 1).scale(0.25f))
-                    .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, t -> t.rotation(0, 135, 0).translation(0, 2, 1).scale(0.25f))
-                    .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, t -> t.rotation(0, 225, 0).translation(0, 1, 0).scale(0.3f))
-                    .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, t -> t.rotation(0, 135, 0).translation(0, 1, 0).scale(0.3f));
+                    .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, t -> t.rotation(75, 225, 0).translation(0, 1.5f, 0).scale(0.25f))
+                    .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, t -> t.rotation(75, 135, 0).translation(0, 1.5f, 0).scale(0.25f))
+                    .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, t -> t.rotation(0, 225, 0).translation(0, 2.5f, 0).scale(0.17f))
+                    .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, t -> t.rotation(0, 135, 0).translation(0, 2.5f, 0).scale(0.17f));
         }
         for (Cube c : shape.cubes) {
             if (c.plane()) {
@@ -380,13 +380,17 @@ final class GardenModels {
                 .box(5, 4, 5, 11, 4.75f, 11, SOIL);
     }
 
-    /** Eine Laubkugel um ({@code cy}) mit Halbmesser {@code r} (drei Quader über Kreuz und einer für die Ecken). */
+    /**
+     * Eine Laubkugel um ({@code cy}) mit Halbmesser {@code r}: drei Scheiben übereinander (die mittlere breit und dazu um 45° gedreht,
+     * also achteckig) – geschichtet statt ineinander gesteckt, sonst sähe man durch die Lücken im Laub die inneren Flächen.
+     */
     private static void ball(Shape s, float cy, float r) {
-        float k = r * 0.67f;
-        s.box(8 - r, cy - k, 8 - k, 8 + r, cy + k, 8 + k, LEAVES)
-                .box(8 - k, cy - r, 8 - k, 8 + k, cy + r, 8 + k, LEAVES)
-                .box(8 - k, cy - k, 8 - r, 8 + k, cy + k, 8 + r, LEAVES)
-                .box(8 - r * 0.83f, cy - r * 0.83f, 8 - r * 0.83f, 8 + r * 0.83f, cy + r * 0.83f, 8 + r * 0.83f, LEAVES);
+        float m = r * 0.55f;
+        float k = r * 0.7f;
+        s.box(8 - k, cy - r, 8 - k, 8 + k, cy - m, 8 + k, LEAVES)
+                .box(8 - r, cy - m, 8 - r, 8 + r, cy + m, 8 + r, LEAVES)
+                .turned(8 - r * 0.9f, cy - m + 0.25f, 8 - r * 0.9f, 8 + r * 0.9f, cy + m - 0.25f, 8 + r * 0.9f, LEAVES, 45)
+                .box(8 - k, cy + m, 8 - k, 8 + k, cy + r, 8 + k, LEAVES);
     }
 
     static ModelTemplate topiaryBall() {
@@ -423,9 +427,10 @@ final class GardenModels {
     // =====================================================================================
 
     static void register(BlockModelGenerators blocks) {
-        Material calcite = vanilla("calcite");
-        TextureMapping marble = new TextureMapping().put(MARBLE, calcite).put(TextureSlot.PARTICLE, calcite);
-        TextureMapping marbleEmpty = new TextureMapping().put(TextureSlot.PARTICLE, calcite);
+        // glatter weißer Stein: auf dem rauschigen Kalzit verschwämmen die Formen, auf dem glatten zeichnet sie das Licht
+        Material white = vanilla("quartz_block_bottom");
+        TextureMapping marble = new TextureMapping().put(MARBLE, white).put(TextureSlot.PARTICLE, vanilla("calcite"));
+        TextureMapping marbleEmpty = new TextureMapping().put(TextureSlot.PARTICLE, vanilla("calcite"));
 
         Block pedestal = Gardens.STATUE_PEDESTAL.get();
         Identifier pedestalModel = pedestal().create(pedestal, new TextureMapping().put(SHAFT, vanilla("stone_bricks"))
@@ -438,7 +443,8 @@ final class GardenModels {
         tall(blocks, Gardens.DRAGON_STATUE.get(), dragon(), marble, marbleEmpty);
         tall(blocks, Gardens.LION_STATUE.get(), lion(), marble, marbleEmpty);
 
-        Material leaves = vanilla("azalea_leaves");
+        // dicht geschnittener Buchs: Moos statt Laub (durch Laub sähe man die inneren Flächen)
+        Material leaves = vanilla("moss_block");
         TextureMapping green = new TextureMapping().put(POT, vanilla("terracotta")).put(SOIL, vanilla("rooted_dirt"))
                 .put(TRUNK, vanilla("oak_log")).put(LEAVES, leaves).put(TextureSlot.PARTICLE, leaves);
         TextureMapping greenEmpty = new TextureMapping().put(TextureSlot.PARTICLE, leaves);

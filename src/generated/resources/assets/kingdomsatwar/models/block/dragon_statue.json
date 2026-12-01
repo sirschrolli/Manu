@@ -8,13 +8,13 @@
         0
       ],
       "scale": [
-        0.3,
-        0.3,
-        0.3
+        0.17,
+        0.17,
+        0.17
       ],
       "translation": [
         0,
-        1,
+        2.5,
         0
       ]
     },
@@ -25,13 +25,13 @@
         0
       ],
       "scale": [
-        0.3,
-        0.3,
-        0.3
+        0.17,
+        0.17,
+        0.17
       ],
       "translation": [
         0,
-        1,
+        2.5,
         0
       ]
     },
@@ -78,7 +78,7 @@
     },
     "thirdperson_lefthand": {
       "rotation": [
-        0,
+        75,
         135,
         0
       ],
@@ -89,13 +89,13 @@
       ],
       "translation": [
         0,
-        2,
-        1
+        1.5,
+        0
       ]
     },
     "thirdperson_righthand": {
       "rotation": [
-        0,
+        75,
         225,
         0
       ],
@@ -106,8 +106,8 @@
       ],
       "translation": [
         0,
-        2,
-        1
+        1.5,
+        0
       ]
     }
   },
@@ -1714,7 +1714,7 @@
     }
   ],
   "textures": {
-    "marble": "minecraft:block/calcite",
+    "marble": "minecraft:block/quartz_block_bottom",
     "particle": "minecraft:block/calcite"
   }
 }

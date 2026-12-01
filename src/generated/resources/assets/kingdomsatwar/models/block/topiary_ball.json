@@ -247,46 +247,14 @@
         }
       },
       "from": [
-        3.5,
-        8.235,
-        4.9849997
-      ],
-      "to": [
-        12.5,
-        14.265,
-        11.015
-      ]
-    },
-    {
-      "faces": {
-        "down": {
-          "texture": "#leaves"
-        },
-        "east": {
-          "texture": "#leaves"
-        },
-        "north": {
-          "texture": "#leaves"
-        },
-        "south": {
-          "texture": "#leaves"
-        },
-        "up": {
-          "texture": "#leaves"
-        },
-        "west": {
-          "texture": "#leaves"
-        }
-      },
-      "from": [
-        4.9849997,
+        4.8500004,
         6.75,
-        4.9849997
+        4.8500004
       ],
       "to": [
-        11.015,
-        15.75,
-        11.015
+        11.15,
+        8.775,
+        11.15
       ]
     },
     {
@@ -311,13 +279,13 @@
         }
       },
       "from": [
-        4.9849997,
-        8.235,
+        3.5,
+        8.775,
         3.5
       ],
       "to": [
-        11.015,
-        14.265,
+        12.5,
+        13.725,
         12.5
       ]
     },
@@ -343,20 +311,61 @@
         }
       },
       "from": [
-        4.2650003,
-        7.5150003,
-        4.2650003
+        3.9500003,
+        9.025,
+        3.9500003
+      ],
+      "rotation": {
+        "angle": 45.0,
+        "axis": "y",
+        "origin": [
+          8,
+          11.25,
+          8
+        ]
+      },
+      "to": [
+        12.049999,
+        13.475,
+        12.049999
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#leaves"
+        },
+        "east": {
+          "texture": "#leaves"
+        },
+        "north": {
+          "texture": "#leaves"
+        },
+        "south": {
+          "texture": "#leaves"
+        },
+        "up": {
+          "texture": "#leaves"
+        },
+        "west": {
+          "texture": "#leaves"
+        }
+      },
+      "from": [
+        4.8500004,
+        13.725,
+        4.8500004
       ],
       "to": [
-        11.735,
-        14.985,
-        11.735
+        11.15,
+        15.75,
+        11.15
       ]
     }
   ],
   "textures": {
-    "leaves": "minecraft:block/azalea_leaves",
-    "particle": "minecraft:block/azalea_leaves",
+    "leaves": "minecraft:block/moss_block",
+    "particle": "minecraft:block/moss_block",
     "pot": "minecraft:block/terracotta",
     "soil": "minecraft:block/rooted_dirt",
     "trunk": "minecraft:block/oak_log"

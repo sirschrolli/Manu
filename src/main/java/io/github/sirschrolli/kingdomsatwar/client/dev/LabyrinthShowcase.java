@@ -7,6 +7,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType;
 import io.github.sirschrolli.kingdomsatwar.registry.Adventures;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+import io.github.sirschrolli.kingdomsatwar.worldgen.site.LabyrinthWard;
 import io.github.sirschrolli.kingdomsatwar.worldgen.site.SitePiece;
 import io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteSamples;
 import java.util.Deque;
@@ -33,21 +34,40 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Vorführung ({@code labyrinth_boss}, seit 3.1.1): das Labyrinth und Asterion, der Minotaurus – in der flachen Testwelt auf einer
- * Wiese mit Eichen und Birken, an einem klaren Morgen. Das Labyrinth aus der Luft und von oben, das Tor mit dem gehörnten Schädel,
- * der lange Gang an der Ostmauer, eine Sackgasse; die Arena mit dem schlafenden Asterion, sein Erwachen und die Bossleiste; seine
- * Künste gegen einen (zähen) Ritter: der Stiersturm durch den langen Gang (die rote Spur, der Lauf, der Aufprall an der Mauer), der
- * Labryswirbel, der Hufschlag und – in Rage – das Gebrüll; zuletzt die Labrys in der Hand (dritte Person vorn und hinten, erste
- * Person).
+ * Vorführung ({@code labyrinth_boss}, seit 3.1.1, seit 3.2.1 das große Heckenlabyrinth): das Labyrinth und Asterion, der Minotaurus
+ * – in der flachen Testwelt auf einer Wiese mit Eichen und Birken, an einem klaren Morgen. Das Labyrinth aus der Luft und von oben,
+ * das Tor mit dem gehörnten Schädel und den zwei Löwen, ein langer Gang, ein Heckenbogen, ein Platz mit seiner Statue, eine Sackgasse;
+ * die Arena mit dem schlafenden Asterion, sein Erwachen und die Bossleiste; seine Künste gegen einen (zähen) Ritter: der Stiersturm
+ * durch den langen Gang (die rote Spur, der Lauf, der Aufprall an der Mauer), der Labryswirbel, der Hufschlag und – in Rage – das
+ * Gebrüll; die Labrys in der Hand (dritte Person vorn und hinten, erste Person); zuletzt der Bann: die Spitzhacke an der Mauer und
+ * die Elytren über dem Labyrinth.
  */
 final class LabyrinthShowcase {
     private static final String STAGE_TAG = "kaw_labyrinth_stage";
     private static final int OX = 0;
     private static final int OZ = 1300;
-    /** Der lange Gang an der Ostmauer (im Beispiel-Labyrinth zehn Zellen von z = −17 bis 21, die Mitte bei x = 20). */
-    private static final int HALL_X = 20;
-    private static final int HALL_NORTH = -17;
-    private static final int HALL_SOUTH = 21;
+    /** Das Beispiel-Labyrinth: der erste Samen ab 0x1AB7 mit einem langen Gang (Nord–Süd, im Süden eine Mauer) für den Stiersturm. */
+    private static final long SEED;
+    /** Der lange Gang: Mitte x, Nordende und Südende (Mitten der Zellen; hinter dem Südende eine Mauer). */
+    private static final int HALL_X;
+    private static final int HALL_NORTH;
+    private static final int HALL_SOUTH;
+    /** Wo Asterion zum Stiersturm ansetzt (bis zur Mauer im Süden höchstens zwanzig Blöcke). */
+    private static final double BULL_Z;
+
+    static {
+        long seed = 0x1AB7L;
+        int[] hall = SiteSamples.labyrinthHall(seed);
+        for (int k = 0; k < 400 && hall[3] < 8; k++) {
+            seed++;
+            hall = SiteSamples.labyrinthHall(seed);
+        }
+        SEED = seed;
+        HALL_X = hall[0];
+        HALL_NORTH = hall[1];
+        HALL_SOUTH = hall[2];
+        BULL_Z = Math.max(HALL_NORTH, HALL_SOUTH - 20);
+    }
 
     private LabyrinthShowcase() {}
 
@@ -61,6 +81,11 @@ final class LabyrinthShowcase {
         /** Eine Truhe in einer Sackgasse (eigene Koordinaten) und wohin sie schaut (zum Ausgang der Sackgasse). */
         BlockPos chest;
         Direction chestFacing = Direction.NORTH;
+        /** Ein Heckenbogen über einem Gang (eigene Koordinaten, Mitte des Bogens) und ob der Gang von Nord nach Süd führt. */
+        BlockPos arch;
+        boolean archNorthSouth;
+        /** Ein Stück Mauer am langen Gang (eigene Koordinaten, Steinlage) – dort setzt die Spitzhacke an. */
+        BlockPos wall;
         boolean ready;
     }
 
@@ -80,23 +105,40 @@ final class LabyrinthShowcase {
         steps.add(Step.server(level -> build(level, stage)));
         steps.add(Step.until(() -> stage.ready, 6000));
 
+        int half = SiteSamples.LABYRINTH_HALF;
         // aus der Luft (von Südosten) und von oben
-        steps.add(at(stage, 20.0, 34.0, 36.0, 0.0, 0.0, 1.0));
+        steps.add(at(stage, 30.0, 46.0, half + 22.0, 0.0, 0.0, 2.0));
         steps.add(Step.waitTicks(80));
         steps.add(Step.waitForChunks(1500));
         steps.add(Step.waitTicks(40));
         steps.add(Step.screenshot("labyrinth_luft"));
-        steps.add(at(stage, 0.0, 44.0, 0.05, 0.0, 0.0, 0.0));
+        steps.add(at(stage, 0.0, 66.0, 0.05, 0.0, 0.0, 0.0));
         steps.add(Step.waitTicks(30));
         steps.add(Step.screenshot("labyrinth_oben"));
-        // das Tor im Süden: zwei hohe Pfosten mit Laternen, darüber der gehörnte Schädel
-        steps.add(at(stage, 3.0, 2.3, 28.8, 0.0, 3.6, 22.0));
+        // das Tor im Süden: zwei hohe Pfosten mit Laternen, darüber der gehörnte Schädel, davor zwei steinerne Löwen
+        steps.add(at(stage, 4.2, 2.4, half + 10.5, 0.0, 3.2, half));
         steps.add(Step.waitTicks(30));
         steps.add(Step.screenshot("labyrinth_tor"));
-        // der lange Gang an der Ostmauer, in Augenhöhe
+        // der lange Gang, in Augenhöhe
         steps.add(at(stage, HALL_X, 1.62, HALL_NORTH - 0.2, HALL_X, 1.0, HALL_SOUTH));
         steps.add(Step.waitTicks(30));
         steps.add(Step.screenshot("labyrinth_gang"));
+        // ein Heckenbogen über einem Gang
+        steps.add(Step.once(minecraft -> {
+            if (stage.arch == null) {
+                return;
+            }
+            Vec3 a = new Vec3(stage.arch.getX(), 0.0, stage.arch.getZ());
+            Vec3 eye = stage.archNorthSouth ? a.add(0.6, 1.62, 3.4) : a.add(3.4, 1.62, 0.6);
+            look(minecraft, stage, eye, a.add(0.0, 2.2, 0.0));
+        }));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.screenshot("labyrinth_bogen"));
+        // ein Platz mit seiner Statue (der dem Tor am nächsten)
+        BlockPos plaza = SiteSamples.labyrinthPlazas(SEED).stream().max(java.util.Comparator.comparingInt(BlockPos::getZ)).orElse(BlockPos.ZERO);
+        steps.add(at(stage, plaza.getX() + 2.9, 1.9, plaza.getZ() + 2.6, plaza.getX(), 1.6, plaza.getZ()));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.screenshot("labyrinth_platz"));
         // eine Sackgasse: was die Verirrten zurückließen
         steps.add(Step.once(minecraft -> {
             if (stage.chest == null) {
@@ -111,10 +153,10 @@ final class LabyrinthShowcase {
         steps.add(Step.waitTicks(30));
         steps.add(Step.screenshot("labyrinth_sackgasse"));
         // die Arena: Asterion schläft auf seinem Lager, dahinter der Hort
-        steps.add(at(stage, 3.5, 7.5, -10.0, 0.0, 0.5, 2.0));
+        steps.add(at(stage, 5.5, 9.5, -15.0, 0.0, 0.5, 4.0));
         steps.add(Step.waitTicks(30));
         steps.add(Step.screenshot("labyrinth_arena"));
-        steps.add(at(stage, 0.9, 2.1, -1.7, 0.2, 1.3, 3.0));
+        steps.add(at(stage, 0.9, 2.1, 0.3, 0.2, 1.3, 5.0));
         steps.add(Step.waitTicks(20));
         steps.add(Step.screenshot("minotaurus_schlaf"));
         // er erwacht (der Ritter wartet schon), die Bossleiste
@@ -124,7 +166,7 @@ final class LabyrinthShowcase {
                 return;
             }
             knight.equip();
-            Vec3 k = local(stage, HALL_X, 0.0, 9.0);
+            Vec3 k = local(stage, HALL_X, 0.0, BULL_Z + 8.0);
             knight.snapTo(k.x, k.y, k.z, 180.0f, 0.0f);
             knight.setNoAi(true);
             knight.getAttribute(Attributes.MAX_HEALTH).setBaseValue(4000.0);
@@ -139,9 +181,9 @@ final class LabyrinthShowcase {
             }
         }));
         // er schaut zum Betrachter (sonst sieht er sich gerade irgendwo anders um)
-        steps.add(at(stage, 1.5, 2.4, -1.7, 0.0, 2.0, 3.0));
+        steps.add(at(stage, 1.5, 2.4, 0.3, 0.0, 2.0, 5.0));
         steps.add(Step.waitTicks(20));
-        steps.add(gaze(stage, new Vec3(1.5, 2.4, -1.7)));
+        steps.add(gaze(stage, new Vec3(1.5, 2.4, 0.3)));
         steps.add(Step.waitTicks(10));
         steps.add(Step.screenshot("minotaurus_erwacht"));
         steps.add(Step.hud(true));
@@ -153,12 +195,12 @@ final class LabyrinthShowcase {
         // Jedes Bild einer Kunst bekommt seinen eigenen Angriff (ein Bild zu speichern dauert, und die Welt läuft weiter):
         // der Stiersturm durch den langen Gang – die rote Spur, der Lauf auf den Ritter zu, der Aufprall an der Südmauer (dafür
         // wartet der Ritter jenseits der Mauer: er rennt geradewegs hinein)
-        special(steps, stage, "charge", HALL_X, 1.0, 0.0f, HALL_X - 0.2, 9.5, false,
-                new double[] {18.0, 6.4, -2.0, HALL_X, 0.3, 8.5}, 14, "minotaurus_sturm_spur");
-        special(steps, stage, "charge", HALL_X, 1.0, 0.0f, HALL_X - 0.3, 11.5, false,
-                new double[] {HALL_X + 0.2, 3.4, 16.5, HALL_X - 0.2, 1.6, 4.0}, 26, "minotaurus_sturm");
-        special(steps, stage, "charge", HALL_X, 1.0, 0.0f, HALL_X, 24.5, false,
-                new double[] {16.6, 2.4, 19.0, HALL_X + 0.3, 1.8, 20.7}, 60, "minotaurus_betaeubt");
+        special(steps, stage, "charge", HALL_X, BULL_Z, 0.0f, HALL_X - 0.2, BULL_Z + 8.5, false,
+                new double[] {HALL_X - 2.0, 6.9, BULL_Z - 3.0, HALL_X, 0.3, BULL_Z + 7.5}, 14, "minotaurus_sturm_spur");
+        special(steps, stage, "charge", HALL_X, BULL_Z, 0.0f, HALL_X - 0.3, BULL_Z + 10.5, false,
+                new double[] {HALL_X + 0.2, 3.4, BULL_Z + 15.5, HALL_X - 0.2, 1.6, BULL_Z + 3.0}, 26, "minotaurus_sturm");
+        special(steps, stage, "charge", HALL_X, BULL_Z, 0.0f, HALL_X, HALL_SOUTH + 3.5, false,
+                new double[] {HALL_X - 0.9, 2.4, HALL_SOUTH - 4.5, HALL_X + 0.3, 1.8, HALL_SOUTH + 0.7}, 60, "minotaurus_betaeubt");
         // in der Arena: Labryswirbel (ausholen, wirbeln), Hufschlag (Warnkreis, Bebenring), Gebrüll in Rage
         special(steps, stage, "whirl", 0.0, -0.5, 180.0f, 0.0, -3.5, false,
                 new double[] {-3.0, 3.4, -5.0, 0.0, 1.8, -0.5}, 2, "minotaurus_wirbel_ausholen");
@@ -215,7 +257,7 @@ final class LabyrinthShowcase {
             player.getInventory().setItem(3, new ItemStack(Items.STRING, 3));
         }));
         steps.add(Step.once(minecraft -> minecraft.player.getInventory().setSelectedSlot(0)));
-        steps.add(tp(stage, 0.0, 0.0, 27.0, 160.0f, 6.0f));
+        steps.add(tp(stage, 0.0, 0.0, half + 6.0, 160.0f, 6.0f));
         steps.add(Step.once(minecraft -> {
             minecraft.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
             minecraft.options.fov().set(60);
@@ -224,7 +266,7 @@ final class LabyrinthShowcase {
         steps.add(body(35.0f));
         steps.add(Step.waitTicks(20));
         steps.add(Step.screenshot("labrys_spieler_vorn"));
-        steps.add(tp(stage, 0.0, 0.0, 27.0, 200.0f, 6.0f));
+        steps.add(tp(stage, 0.0, 0.0, half + 6.0, 200.0f, 6.0f));
         steps.add(Step.once(minecraft -> minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK)));
         steps.add(Step.waitTicks(10));
         steps.add(body(35.0f));
@@ -243,7 +285,7 @@ final class LabyrinthShowcase {
             player.getAbilities().flying = false;
             player.onUpdateAbilities();
         }));
-        steps.add(tp(stage, 0.0, 0.0, 29.5, 180.0f, 4.0f));
+        steps.add(tp(stage, 0.0, 0.0, half + 8.5, 180.0f, 4.0f));
         steps.add(Step.waitTicks(30));
         steps.add(Step.hud(true));
         steps.add(Step.once(minecraft -> {
@@ -255,6 +297,59 @@ final class LabyrinthShowcase {
         steps.add(Step.waitTicks(5));
         steps.add(Step.screenshot("labrys_hand"));
         steps.add(Step.hud(false));
+        steps.add(Step.waitTicks(10));
+
+        // der Bann (seit 3.2.1): die Spitzhacke an der Mauer des langen Gangs – die Mauer weicht nicht
+        steps.add(Step.server(level -> {
+            ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+            player.getInventory().setItem(0, new ItemStack(Items.IRON_PICKAXE));
+            player.getAbilities().mayfly = false;
+            player.getAbilities().flying = false;
+            player.onUpdateAbilities();
+        }));
+        steps.add(Step.once(minecraft -> minecraft.player.getInventory().setSelectedSlot(0)));
+        steps.add(Step.once(minecraft -> {
+            if (stage.wall != null) {
+                Vec3 w = new Vec3(stage.wall.getX(), 0.0, stage.wall.getZ());
+                look(minecraft, stage, new Vec3(stage.wall.getX() + 2.6, 1.62, stage.wall.getZ() + 0.3), w.add(0.0, 1.2, 0.0));
+            }
+        }));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.server(level -> {
+            ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+            if (stage.wall != null) {
+                BlockPos wall = BlockPos.containing(local(stage, stage.wall.getX(), 1.0, stage.wall.getZ()));
+                player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+                player.gameMode.destroyBlock(wall);
+            }
+        }));
+        steps.add(Step.waitTicks(4));
+        steps.add(Step.hud(true));
+        steps.add(Step.waitTicks(4));
+        steps.add(Step.screenshot("labyrinth_bann_hacke"));
+        steps.add(Step.hud(false));
+        // die Elytren über dem Labyrinth: von Süden heran – über dem Rasen falten sich die Schwingen, er sinkt sanft
+        steps.add(Step.server(level -> {
+            ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+            player.getInventory().setItem(0, ItemStack.EMPTY);
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(Items.ELYTRA));
+            Vec3 p = local(stage, 0.0, 30.0, half + 34.0);
+            player.teleportTo(level, p.x, p.y, p.z, java.util.Set.of(), 180.0f, 28.0f, true);
+        }));
+        steps.add(Step.waitTicks(10));
+        steps.add(Step.server(level -> {
+            ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+            player.startFallFlying();
+            player.setDeltaMovement(new Vec3(0.0, -0.1, -1.3));
+            player.needsSync = true;
+        }));
+        steps.add(Step.once(minecraft -> minecraft.player.setDeltaMovement(new Vec3(0.0, -0.1, -1.3))));
+        steps.add(Step.waitTicks(24));
+        steps.add(Step.hud(true));
+        steps.add(Step.waitTicks(4));
+        steps.add(Step.screenshot("labyrinth_bann_fluegel"));
+        steps.add(Step.hud(false));
+        steps.add(Step.server(level -> LabyrinthWard.forgetManual()));
         steps.add(Step.waitTicks(10));
         steps.add(Step.quit());
     }
@@ -286,11 +381,14 @@ final class LabyrinthShowcase {
         var biome = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME)
                 .getOrThrow(net.minecraft.world.level.biome.Biomes.FOREST);
         var filled = net.minecraft.server.commands.FillBiomeCommand.fill(level, o.offset(-r, -8, -r), o.offset(r, 40, r), biome);
-        SitePiece piece = SiteSamples.labyrinth(o);
+        SitePiece piece = SiteSamples.labyrinth(o, SEED);
         int half = SiteSamples.LABYRINTH_HALF;
-        BoundingBox all = new BoundingBox(o.getX() - half - 18, o.getY() - 26, o.getZ() - half - 18, o.getX() + half + 18, o.getY() + 15,
-                o.getZ() + half + 18);
+        BoundingBox all = new BoundingBox(o.getX() - half - 21, o.getY() - 26, o.getZ() - half - 21, o.getX() + half + 21, o.getY() + 15,
+                o.getZ() + half + 21);
         piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), all, ChunkPos.containing(o), o);
+        // der Bann gilt auch hier (die Testwelt kennt das Labyrinth nicht als Bauwerk)
+        LabyrinthWard.forgetManual();
+        LabyrinthWard.manual(piece);
         // Eichen und Birken: auf der Lichtung vereinzelt, ab 50 Blöcken dichter Wald (nicht auf dem Weg zum Tor)
         var features = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.FEATURE);
         var random = net.minecraft.util.RandomSource.create(3111L);
@@ -301,7 +399,7 @@ final class LabyrinthShowcase {
                 int z = gz + random.nextInt(5) - 2;
                 double d = Math.sqrt(x * x + z * z);
                 boolean path = Math.abs(x) < 9 && z > half;
-                if (d < 36.0 || d > r - 4 || path || d < 50.0 && random.nextInt(5) != 0) {
+                if (d < half + 24.0 || d > r - 4 || path || d < half + 38.0 && random.nextInt(5) != 0) {
                     continue;
                 }
                 int roll = random.nextInt(20);
@@ -318,7 +416,7 @@ final class LabyrinthShowcase {
         for (int k = 0; k < 5000; k++) {
             int x = random.nextInt(2 * r - 4) - r + 2;
             int z = random.nextInt(2 * r - 4) - r + 2;
-            if (Math.abs(x) <= half + 1 && Math.abs(z) <= half + 1 || Math.abs(x) <= 3 && z > half && z < half + 5 || x * x + z * z > 80 * 80) {
+            if (Math.abs(x) <= half + 1 && Math.abs(z) <= half + 1 || Math.abs(x) <= 5 && z > half && z < half + 6 || x * x + z * z > 96 * 96) {
                 continue;
             }
             BlockPos at = o.offset(x, 0, z);
@@ -350,21 +448,52 @@ final class LabyrinthShowcase {
                 }
             }
         }
-        // der lange Gang: frei vom einen Ende zum anderen?
+        // der lange Gang: frei vom einen Ende zum anderen? Und ein Stück Mauer an seiner Westseite (möglichst in der Mitte)
         int blocked = 0;
+        double bestWall = Double.MAX_VALUE;
         for (int z = HALL_NORTH; z <= HALL_SOUTH; z++) {
             if (!level.getBlockState(o.offset(HALL_X, 1, z)).isAir()) {
                 blocked++;
             }
+            BlockState side = level.getBlockState(o.offset(HALL_X - 2, 1, z));
+            double d = Math.abs(z - (HALL_NORTH + HALL_SOUTH) / 2.0);
+            if (Math.floorMod(z + half, 4) == 2 && (side.is(Blocks.STONE_BRICKS) || side.is(Blocks.MOSSY_STONE_BRICKS)
+                    || side.is(Blocks.CRACKED_STONE_BRICKS)) && d < bestWall) {
+                bestWall = d;
+                stage.wall = new BlockPos(HALL_X - 2, 0, z);
+            }
         }
-        KingdomsAtWar.LOGGER.info("[Showcase] Labyrinth bei {}: Minotaurus {}, Truhe {} ({}), Gang versperrt an {} Stellen, {} Bäume, Biom {}, {} ms",
-                o, stage.bull, stage.chest, stage.chestFacing, blocked, trees, filled.left().map(String::valueOf).orElse("Fehler"),
-                System.currentTimeMillis() - started);
+        // ein Heckenbogen: Hecke über einem Gang, darunter drei Blöcke frei – der dem Tor nächste
+        int top = SiteSamples.LABYRINTH_TOP;
+        double bestArch = Double.MAX_VALUE;
+        for (int x = -half + 1; x < half; x++) {
+            for (int z = -half + 1; z < half; z++) {
+                boolean onX = Math.floorMod(x + half, 4) == 0;
+                boolean onZ = Math.floorMod(z + half, 4) == 0;
+                if (onX == onZ || onX && Math.floorMod(z + half, 4) != 2 || onZ && Math.floorMod(x + half, 4) != 2) {
+                    continue;
+                }
+                BlockPos at = o.offset(x, 0, z);
+                if (level.getBlockState(at.above(top - 2)).getBlock() instanceof net.minecraft.world.level.block.LeavesBlock
+                        && level.getBlockState(at).isAir() && level.getBlockState(at.above()).isAir() && level.getBlockState(at.above(2)).isAir()) {
+                    double d = x * x + (z - half) * (z - half);
+                    if (d < bestArch) {
+                        bestArch = d;
+                        stage.arch = new BlockPos(x, 0, z);
+                        stage.archNorthSouth = onZ;
+                    }
+                }
+            }
+        }
+        KingdomsAtWar.LOGGER.info("[Showcase] Labyrinth (Samen {}) bei {}: Minotaurus {}, Truhe {} ({}), Gang x={} z={}…{} versperrt an {} Stellen,"
+                + " Mauer {}, Bogen {} ({}), {} Bäume, Biom {}, {} ms", Long.toHexString(SEED), o, stage.bull, stage.chest, stage.chestFacing, HALL_X,
+                HALL_NORTH, HALL_SOUTH, blocked, stage.wall, stage.arch, stage.archNorthSouth ? "Nord–Süd" : "Ost–West", trees,
+                filled.left().map(String::valueOf).orElse("Fehler"), System.currentTimeMillis() - started);
         stage.ready = true;
     }
 
     private static AABB area(Stage stage) {
-        return new AABB(stage.origin).inflate(40, 20, 40);
+        return new AABB(stage.origin).inflate(60, 20, 60);
     }
 
     /**

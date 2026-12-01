@@ -381,6 +381,25 @@ public final class BloodMoon {
         }
     }
 
+    /**
+     * Niemand heißt niemand (seit 3.2.1): Auch Dorfbewohner, Bürger und Soldaten legen sich unter dem Blutmond nicht hin, und wer
+     * schon liegt, wenn er aufgeht, steht wieder auf. (Ihre Ziele fragen {@link #sleepless} vor dem Hinlegen; Vampire schlafen am
+     * Tag und bleiben außen vor.)
+     */
+    @SubscribeEvent
+    static void onKeepSleeping(net.neoforged.neoforge.event.entity.player.CanContinueSleepingEvent event) {
+        net.minecraft.world.entity.LivingEntity entity = event.getEntity();
+        if (!(entity instanceof Player) && !(entity instanceof io.github.sirschrolli.kingdomsatwar.entity.monster.VampireEntity)
+                && sleepless(entity.level())) {
+            event.setContinueSleeping(false);
+        }
+    }
+
+    /** Darf sich hier gerade niemand schlafen legen? (Für die Ziele der Dorfbewohner, Bürger und Soldaten.) */
+    public static boolean sleepless(Level level) {
+        return active(level);
+    }
+
     /** Wer sich anmeldet oder die Welt wechselt, sieht den Himmel, wie er ist. */
     @SubscribeEvent
     static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {

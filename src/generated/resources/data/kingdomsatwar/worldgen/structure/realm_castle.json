@@ -7,5 +7,6 @@
       "spawns": []
     }
   },
-  "step": "top_layer_modification"
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin"
 }

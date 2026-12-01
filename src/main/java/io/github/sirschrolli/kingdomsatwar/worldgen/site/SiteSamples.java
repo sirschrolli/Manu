@@ -209,12 +209,27 @@ public final class SiteSamples {
         return origin.offset(DwarfHall.VAULT_DOOR);
     }
 
-    /** Ein Labyrinth mit der Mitte der Arena bei {@code origin} (y = erster freier Block über dem Boden), der Eingang im Süden. */
+    /**
+     * Ein großes Labyrinth (seit 3.2.1) mit der Mitte der Arena bei {@code origin} (y = erster freier Block über dem Boden), der
+     * Eingang im Süden.
+     */
     public static SitePiece labyrinth(BlockPos origin) {
-        return new SitePiece(SiteKind.LABYRINTH, 0, origin, Rotation.NONE, 0x1AB7L, new int[0], Labyrinth.box(origin, Rotation.NONE));
+        return labyrinth(origin, 0x1AB7L);
     }
 
-    /** Wo in einem so gebauten Labyrinth der Minotaurus schläft und wo sein Hort steht. */
+    /** Dasselbe mit einem anderen Samen (ein anderer Grundriss). */
+    public static SitePiece labyrinth(BlockPos origin, long seed) {
+        return new SitePiece(SiteKind.LABYRINTH, 0, origin, Rotation.NONE, seed, new int[] {Labyrinth.GRAND_VERSION},
+                Labyrinth.box(origin, Rotation.NONE, Labyrinth.GRAND));
+    }
+
+    /** Ein Labyrinth, wie es bis 3.2.0 entstand (11 × 11 Zellen) – so bleiben die alten in bestehenden Welten. */
+    public static SitePiece classicLabyrinth(BlockPos origin) {
+        return new SitePiece(SiteKind.LABYRINTH, 0, origin, Rotation.NONE, 0x1AB7L, new int[0], Labyrinth.box(origin, Rotation.NONE,
+                Labyrinth.CLASSIC));
+    }
+
+    /** Wo in einem so gebauten (großen) Labyrinth der Minotaurus schläft und wo sein Hort steht. */
     public static BlockPos labyrinthBed(BlockPos origin) {
         return origin.offset(Labyrinth.BED);
     }
@@ -223,9 +238,57 @@ public final class SiteSamples {
         return origin.offset(Labyrinth.HOARD);
     }
 
-    /** Die halbe Breite des Labyrinths (die Außenmauern stehen bei ±HALF) und die halbe Breite der Arena innen. */
+    /** Wo im alten Labyrinth der Minotaurus schläft. */
+    public static BlockPos classicLabyrinthBed(BlockPos origin) {
+        return origin.offset(Labyrinth.CLASSIC.bed());
+    }
+
+    /** Die halbe Breite des Labyrinths (die Außenmauern stehen bei ±HALF), die halbe Breite der Arena innen und die Höhe der Mauern. */
     public static final int LABYRINTH_HALF = Labyrinth.HALF;
     public static final int LABYRINTH_ARENA = Labyrinth.ARENA;
+    public static final int LABYRINTH_TOP = Labyrinth.GRAND.top();
+    public static final int CLASSIC_LABYRINTH_HALF = Labyrinth.CLASSIC.half();
+    public static final int CLASSIC_LABYRINTH_ARENA = Labyrinth.CLASSIC.arena();
+    public static final int CLASSIC_LABYRINTH_TOP = Labyrinth.CLASSIC.top();
+
+    /** Die Mitten der Plätze eines so gebauten großen Labyrinths (eigene Koordinaten, y = 0). */
+    public static java.util.List<BlockPos> labyrinthPlazas(long seed) {
+        Labyrinth.Maze maze = new Labyrinth.Maze(Labyrinth.GRAND, seed);
+        java.util.List<BlockPos> out = new java.util.ArrayList<>();
+        for (int[] p : maze.plazas) {
+            out.add(new BlockPos(Labyrinth.GRAND.line(p[0] + 1), 0, Labyrinth.GRAND.line(p[1] + 1)));
+        }
+        return out;
+    }
+
+    /**
+     * Der längste gerade Gang von Nord nach Süd in einem so gebauten großen Labyrinth, an dessen Südende eine Mauer steht (für die
+     * Vorführung des Stiersturms): {x, zNord, zSüd, Zellen} in eigenen Koordinaten (Mitten der Zellen). Nur Gänge außerhalb der
+     * Arena und der Plätze.
+     */
+    public static int[] labyrinthHall(long seed) {
+        Labyrinth.Layout l = Labyrinth.GRAND;
+        Labyrinth.Maze maze = new Labyrinth.Maze(l, seed);
+        int n = l.cells();
+        int[] best = {0, 0, 0, 0};
+        for (int i = 0; i < n; i++) {
+            int start = 0;
+            for (int j = 1; j <= n; j++) {
+                boolean free = j < n && !l.arena(i, j - 1) && !l.arena(i, j) && !maze.plaza(i, j - 1) && !maze.plaza(i, j);
+                if (free && maze.isOpen(i, j - 1, i, j)) {
+                    continue;
+                }
+                // die Zellen start … j − 1 bilden einen Gang; im Süden eine Mauer (oder die Außenmauer)?
+                boolean wall = j == n ? i != l.gate() : !maze.isOpen(i, j - 1, i, j);
+                boolean usable = !l.arena(i, j - 1) && !maze.plaza(i, j - 1) && !l.arena(i, start) && !maze.plaza(i, start);
+                if (wall && usable && j - start > best[3]) {
+                    best = new int[] {l.center(i), l.center(start), l.center(j - 1), j - start};
+                }
+                start = j;
+            }
+        }
+        return best;
+    }
 
     /** Ein Tiefer Kerker mit der Mitte des Turms bei {@code origin} (y = erster freier Block im Turm), die Tür im Süden. */
     public static SitePiece deepDungeon(BlockPos origin) {
