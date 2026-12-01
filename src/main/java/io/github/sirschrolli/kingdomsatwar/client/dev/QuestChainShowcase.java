@@ -39,6 +39,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.GrindstoneBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
@@ -75,6 +76,16 @@ final class QuestChainShowcase {
     private static Step eye(int at, double dx, double dy, double dz, double tx, double ty, double tz) {
         return Step.once(minecraft -> DiplomacyShowcase.look(minecraft, S[at] + dx, S[at + 1] + dy, S[at + 2] + dz, S[at] + tx, S[at + 1] + ty,
                 S[at + 2] + tz));
+    }
+
+    /** Das Auge bei (ex, ey, ez); der Punkt (tx, ty, tz) erscheint {@code right}° rechts und {@code up}° über der Bildmitte. */
+    private static void aside(Minecraft minecraft, double ex, double ey, double ez, double tx, double ty, double tz, double right, double up) {
+        double lx = tx - ex;
+        double ly = ty - ey;
+        double lz = tz - ez;
+        double yaw = Math.toRadians(-Math.toDegrees(Math.atan2(lx, lz)) - right);
+        double pitch = Math.toRadians(-Math.toDegrees(Math.atan2(ly, Math.sqrt(lx * lx + lz * lz))) + up);
+        DiplomacyShowcase.look(minecraft, ex, ey, ez, ex - Math.sin(yaw) * Math.cos(pitch), ey - Math.sin(pitch), ez + Math.cos(yaw) * Math.cos(pitch));
     }
 
     private static Step quiet() {
@@ -183,14 +194,14 @@ final class QuestChainShowcase {
         steps.add(Step.screen(minecraft -> null));
         steps.add(Step.waitTicks(5));
 
-        // 3. die Spur: die überfallene Karawane
-        steps.add(eye(0, 6.0, 3.4, -6.5, 0.5, 0.4, -0.3));
+        // 3. die Spur: die überfallene Karawane (von Süden: die Räder am Wagen, die Deichsel, das abgebrochene Rad im Gras)
+        steps.add(eye(0, -6.5, 3.0, 5.5, 0.5, 0.6, 0.0));
         steps.add(Step.waitTicks(30));
         steps.add(Step.waitForChunks(600));
         steps.add(Step.screenshot("questreihen_3_spur"));
-        steps.add(eye(0, -6.5, 3.0, 5.5, 0.5, 0.6, 0.0));
+        steps.add(eye(0, 6.0, 3.4, -6.5, 0.5, 0.4, -0.3));
         steps.add(Step.waitTicks(20));
-        steps.add(Step.screenshot("x_spur_sued"));
+        steps.add(Step.screenshot("x_spur_nord"));
 
         // 4. an der Spur: im Chat das geschaffte Kapitel und das nächste (der Hauptmann der Bande, wohin)
         steps.add(Step.command("gamemode creative"));
@@ -208,14 +219,21 @@ final class QuestChainShowcase {
             }
             sites.save(level);
             player.setData(ModAttachments.QUEST_CHAINS, log.withTarget(BlockPos.containing(S[0], S[1], S[2]), 0));
+            // fliegend über dem hohen Gras (die Spur zählt nur waagerecht)
+            player.getAbilities().flying = true;
+            player.onUpdateAbilities();
         }));
-        // erst den Chat leeren, dann zur Spur: Dort erfüllt sich das Kapitel von selbst (jede Sekunde wird nachgesehen)
+        // erst den Chat leeren, dann zur Spur: Dort erfüllt sich das Kapitel von selbst (jede Sekunde wird nachgesehen). Der Wagen
+        // oben rechts, links unten der Chat (hoch genug für das geschaffte Kapitel und das nächste)
+        steps.add(Step.once(minecraft -> minecraft.options.chatHeightUnfocused().set(0.62)));
         steps.add(Step.hud(true));
         steps.add(quiet());
         steps.add(Step.waitTicks(3));
-        steps.add(Step.once(minecraft -> DiplomacyShowcase.look(minecraft, S[0] + 6.0, S[1] + 1.62, S[2] - 6.0, S[0] + 0.5, S[1] + 0.4, S[2] - 0.5)));
+        steps.add(Step.once(minecraft -> aside(minecraft, S[0] + 5.0, S[1] + 3.4, S[2] + 6.2, S[0] + 0.5, S[1] + 1.0, S[2] + 0.5, 28.0, 13.0)));
         steps.add(Step.waitTicks(45));
+        steps.add(Step.waitForChunks(400));
         steps.add(Step.screenshot("questreihen_4_kapitel"));
+        steps.add(Step.once(minecraft -> minecraft.options.chatHeightUnfocused().set(0.4436619718309859)));
 
         // 5. das Lager der Bande: der Hauptmann mit Namen, seine Leute am Feuer
         steps.add(Step.server(any -> {
@@ -269,6 +287,8 @@ final class QuestChainShowcase {
         steps.add(Step.command("gamemode spectator"));
         steps.add(eye(3, 6.5, 2.8, 5.5, 0.3, 1.6, -0.6));
         steps.add(Step.waitTicks(30));
+        steps.add(Step.waitForChunks(600));
+        steps.add(Step.waitTicks(10));
         steps.add(quiet());
         steps.add(Step.screenshot("questreihen_5_lager"));
         steps.add(Step.hud(false));
@@ -299,9 +319,11 @@ final class QuestChainShowcase {
             player.getInventory().clearContent();
             player.getInventory().setSelectedSlot(0);
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Adventures.CARAVAN_CASKET.get()));
+            // der Lohn kommt zu den Münzen rechts in der Leiste (sonst rückte er in die Hand, und sein Name stünde über dem Chat)
+            player.getInventory().setItem(8, new ItemStack(io.github.sirschrolli.kingdomsatwar.economy.Coin.SILVER.item(), 2));
             GuildHerald herald = herald(level);
             if (herald != null) {
-                face(level, player, herald, 2.4, 6.0f);
+                face(level, player, herald, 3.6, 2.0f);
             }
         }));
         steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = false));
@@ -337,8 +359,13 @@ final class QuestChainShowcase {
         steps.add(Step.waitTicks(60));
         steps.add(quiet());
         steps.add(Step.screenshot("x_rad_hand"));
-        steps.add(Step.once(minecraft -> minecraft.options.setCameraType(CameraType.THIRD_PERSON_FRONT)));
+        // von hinten (F5), dann von vorn – vor der Wand des Stellmachers
+        steps.add(Step.once(minecraft -> minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK)));
         steps.add(Step.waitTicks(15));
+        steps.add(Step.screenshot("x_rad_f5_hinten"));
+        steps.add(Step.server(any -> player(any).teleportTo(any.getServer().overworld(), S[6] + 0.5, S[7], S[8] + 2.5, Set.of(), 0.0f, 5.0f, true)));
+        steps.add(Step.once(minecraft -> minecraft.options.setCameraType(CameraType.THIRD_PERSON_FRONT)));
+        steps.add(Step.waitTicks(20));
         steps.add(Step.screenshot("x_rad_f5"));
         steps.add(Step.once(minecraft -> minecraft.options.setCameraType(CameraType.FIRST_PERSON)));
 
@@ -356,7 +383,7 @@ final class QuestChainShowcase {
             double z = V[1] + 7.5;
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z));
             player.teleportTo(level, x, y, z, Set.of(), 180.0f, 8.0f, true);
-            for (double[] at : new double[][] {{-2.9, -3.3}, {0.7, -4.0}, {3.2, -2.6}}) {
+            for (double[] at : new double[][] {{-2.9, -3.3}, {0.7, -4.0}, {3.0, -3.8}}) {
                 var zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
                 if (zombie == null) {
                     continue;
@@ -499,6 +526,20 @@ final class QuestChainShowcase {
         level.setBlock(at.offset(2, 0, 3), wheel.setValue(WagonWheelBlock.FACE, AttachFace.FLOOR), Block.UPDATE_ALL);
         level.setBlock(at.offset(-2, 0, 2), Blocks.STRIPPED_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y), Block.UPDATE_ALL);
         level.setBlock(at.offset(-3, 0, 2), Blocks.BARREL.defaultBlockState(), Block.UPDATE_ALL);
-        level.setBlock(at.offset(0, 0, 3), Blocks.SPRUCE_TRAPDOOR.defaultBlockState(), Block.UPDATE_ALL);
+        // der Schleifstein für die Reifen, auf dem rechten Pfosten eine Laterne
+        level.setBlock(at.offset(2, 0, 2), Blocks.GRINDSTONE.defaultBlockState().setValue(GrindstoneBlock.FACE, AttachFace.FLOOR)
+                .setValue(GrindstoneBlock.FACING, Direction.EAST), Block.UPDATE_ALL);
+        level.setBlock(at.offset(3, 3, 0), Blocks.LANTERN.defaultBlockState(), Block.UPDATE_ALL);
+        // der Boden: vor der Wand ein Streifen festgetretene Erde, sonst Gras (ohne die Trampelpfade des Lagerplatzes)
+        for (int dx = -5; dx <= 5; dx++) {
+            for (int dz = -2; dz <= 5; dz++) {
+                BlockPos ground = at.offset(dx, -1, dz);
+                BlockState state = level.getBlockState(ground);
+                boolean floor = dz >= 1 && dz <= 2 && Math.abs(dx) <= 3;
+                if (state.is(Blocks.DIRT_PATH) || state.is(Blocks.COARSE_DIRT) || floor && state.is(Blocks.GRASS_BLOCK)) {
+                    level.setBlock(ground, floor ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
+                }
+            }
+        }
     }
 }
