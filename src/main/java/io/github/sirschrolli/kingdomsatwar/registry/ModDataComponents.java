@@ -33,6 +33,11 @@ public final class ModDataComponents {
             COMPONENTS.registerComponentType("build_design", builder -> builder
                     .persistent(com.mojang.serialization.Codec.INT)
                     .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
+    /** Burgplan (seit 3.2.0): das Raster seiner Siedlung (Banner und Höhe der Burg) – damit die Vorschau schon einrastet. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<io.github.sirschrolli.kingdomsatwar.economy.town.CastleGrid.Stamp>>
+            CASTLE_GRID = COMPONENTS.registerComponentType("castle_grid", builder -> builder
+                    .persistent(io.github.sirschrolli.kingdomsatwar.economy.town.CastleGrid.Stamp.CODEC)
+                    .networkSynchronized(io.github.sirschrolli.kingdomsatwar.economy.town.CastleGrid.Stamp.STREAM_CODEC));
 
     /** Bauplan nach einem eigenen, vermessenen Gebäude (Dragon Architect): Kurzfassung mit Grundriss und Ansicht. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<io.github.sirschrolli.kingdomsatwar.architect.PlanInfo>> CUSTOM_PLAN =

@@ -358,23 +358,37 @@ public final class TownManager {
         if (town.tier().ordinal() < type.tier().ordinal()) {
             return PlaceResult.TIER;
         }
-        return check(level, town, type.blueprint(design), origin, rotation);
+        return check(level, town, type.blueprint(design), origin, rotation, type.castle());
     }
 
     /** Prüft einen Bauplatz für einen Bauplan (Gebiet, Überschneidungen, Gelände, Zahl der Baustellen). */
     public static PlaceResult check(ServerLevel level, Town town, Blueprint plan, BlockPos origin, Rotation rotation) {
+        return check(level, town, plan, origin, rotation, false);
+    }
+
+    /**
+     * Wie {@link #check(ServerLevel, Town, Blueprint, BlockPos, Rotation)}; Burgbausteine ({@code castle}) stehen am Rand der
+     * Siedlung – bei ihnen muss nur die Mitte im Gebiet liegen –, und sie dürfen andere Burgbausteine berühren.
+     */
+    private static PlaceResult check(ServerLevel level, Town town, Blueprint plan, BlockPos origin, Rotation rotation, boolean castle) {
         if (town.projects().size() >= 3) {
             return PlaceResult.LIMIT;
         }
         BoundingBox box = plan.worldBounds(origin, rotation);
-        for (BlockPos corner : new BlockPos[] {new BlockPos(box.minX(), origin.getY(), box.minZ()),
-                new BlockPos(box.maxX(), origin.getY(), box.maxZ()), new BlockPos(box.minX(), origin.getY(), box.maxZ()),
-                new BlockPos(box.maxX(), origin.getY(), box.minZ())}) {
-            if (!town.contains(level.dimension(), corner)) {
+        if (castle) {
+            if (!town.contains(level.dimension(), origin)) {
                 return PlaceResult.OUTSIDE;
             }
+        } else {
+            for (BlockPos corner : new BlockPos[] {new BlockPos(box.minX(), origin.getY(), box.minZ()),
+                    new BlockPos(box.maxX(), origin.getY(), box.maxZ()), new BlockPos(box.minX(), origin.getY(), box.maxZ()),
+                    new BlockPos(box.maxX(), origin.getY(), box.minZ())}) {
+                if (!town.contains(level.dimension(), corner)) {
+                    return PlaceResult.OUTSIDE;
+                }
+            }
         }
-        if (town.overlaps(box)) {
+        if (town.overlaps(box, castle)) {
             return PlaceResult.OVERLAP;
         }
         // Gelände: nicht zu steil, nicht im Wasser
@@ -498,6 +512,12 @@ public final class TownManager {
         }
         if (!town.dimension().equals(level.dimension())) {
             return PlaceResult.OUTSIDE;
+        }
+        if (type.castle()) {
+            // ein Burgbaustein rastet im Raster um das Banner ein und dreht sich selbst
+            CastleGrid.Spot spot = CastleGrid.snap(design, origin, town.banner(), CastleGrid.level(town), player.getX(), player.getZ());
+            origin = spot.origin();
+            rotation = spot.rotation();
         }
         PlaceResult result = check(level, town, type, design, origin, rotation);
         if (result != PlaceResult.PLACED) {

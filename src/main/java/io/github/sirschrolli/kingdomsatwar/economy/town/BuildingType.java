@@ -28,6 +28,11 @@ public enum BuildingType implements StringRepresentable {
     BARRACKS(TownTier.MARKET_TOWN, 243, 0, 0),
     MAP_HOUSE(TownTier.MARKET_TOWN, 189, 1, 1),
     THRONE_HALL(TownTier.CITY, 567, 0, 0),
+    /**
+     * Der Burgplan (seit 3.2.0): seine „Entwürfe“ sind die Bausteine einer Burg (Türme, Mauern, Torhaus, siehe {@link CastleDesigns}),
+     * die der Spieler selbst wählt (Schleichen + Rechtsklick) und die im Raster um das Banner einrasten ({@link CastleGrid}).
+     */
+    CASTLE(TownTier.VILLAGE, 81, 0, 0),
     /** Ein eigener Bauplan (Dragon Architect): Preis, Betten und Baustoffe stehen im Plan selbst ({@link io.github.sirschrolli.kingdomsatwar.architect.PlanInfo}). */
     CUSTOM(TownTier.CAMP, 0, 0, 0);
 
@@ -99,6 +104,7 @@ public enum BuildingType implements StringRepresentable {
             case BARRACKS -> Items.IRON_SWORD;
             case MAP_HOUSE -> Items.CARTOGRAPHY_TABLE;
             case THRONE_HALL -> ModBlocks.THRONE.get().asItem();
+            case CASTLE -> ModBlocks.MEDIEVAL_STONE_BATTLEMENT.get().asItem();
             case CUSTOM -> io.github.sirschrolli.kingdomsatwar.registry.ModItems.SURVEYORS_ROD.get();
         };
     }
@@ -106,6 +112,11 @@ public enum BuildingType implements StringRepresentable {
     /** Ein eigener Bauplan (Dragon Architect)? Der steht nicht in der Liste der Baupläne der Siedlung. */
     public boolean custom() {
         return this == CUSTOM;
+    }
+
+    /** Der Burgplan: Bausteine, die selbst gewählt werden und im Raster um das Banner einrasten. */
+    public boolean castle() {
+        return this == CASTLE;
     }
 
     /** Die Bauten, die das Stadtfenster zum Nehmen anbietet (alle außer den eigenen Plänen). */

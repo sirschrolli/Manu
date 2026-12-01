@@ -345,7 +345,9 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
             long now = level == null ? 0L : level.getGameTime();
             java.util.Optional<SiteView> siteView = site == null ? java.util.Optional.empty()
                     : java.util.Optional.of(new SiteView(site.width(), site.map(now), site.builders(now)));
-            projects.add(new ProjectView(p.type.ordinal(), info == null ? "" : info.name(), Math.round(p.fraction() * 1000),
+            // Name: der eigene Plan, beim Burgplan der Baustein (als Übersetzungsschlüssel)
+            String name = info != null ? info.name() : p.type.castle() ? p.type.designKey(p.design) : "";
+            projects.add(new ProjectView(p.type.ordinal(), name, Math.round(p.fraction() * 1000),
                     p.waiting == null ? -1 : p.waiting.ordinal(),
                     p.waitingItem == null ? net.minecraft.world.item.ItemStack.EMPTY : new net.minecraft.world.item.ItemStack(p.waitingItem), p.fast,
                     siteView));

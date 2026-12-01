@@ -176,6 +176,18 @@ final class EconomyLang {
         designs(t, "barracks", "Fortified barracks", "Wehrhafte Kaserne", "Guardhouse with tower", "Wachhaus mit Turm");
         designs(t, "map_house", "Map tower", "Kartenturm", "Scholar's house", "Gelehrtenhaus");
         designs(t, "throne_hall", "Throne hall", "Thronsaal");
+        // der Burgplan (seit 3.2.0): fünf Bausteine, die im Raster um das Banner einrasten
+        bld(t, "castle", "Castle Plan", "Burgplan",
+                "Towers, walls and a gatehouse as building blocks: they snap into a grid around the town banner, turn their battlements outward and all stand at one height – piece by piece a closed ring wall whose wall-walk runs through the towers.",
+                "Türme, Mauern und ein Torhaus als Bausteine: Sie rasten in ein Raster um das Stadtbanner ein, kehren die Zinnen nach außen und stehen alle auf einer Höhe – Stück für Stück ein geschlossener Mauerring, dessen Wehrgang durch die Türme läuft.");
+        designs(t, "castle", "Square wall tower", "Eckiger Mauerturm", "Round wall tower", "Runder Mauerturm", "Wall with arrow slits",
+                "Mauer mit Schießscharten", "Wall with stairs", "Mauer mit Treppe", "Gatehouse", "Torhaus");
+        t.add("item.kingdomsatwar.blueprint.castle.design", "Building block: %s (%s of %s)", "Baustein: %s (%s von %s)");
+        t.add("item.kingdomsatwar.blueprint.castle.piece", "Castle plan: %s", "Burgplan: %s");
+        t.add("item.kingdomsatwar.blueprint.castle.grid", "Snaps into the grid around the town banner", "Rastet im Raster um das Stadtbanner ein");
+        t.add("item.kingdomsatwar.blueprint.castle.next", "Sneak + use: next building block", "Schleichen + Rechtsklick: nächster Baustein");
+        t.add("gui.kingdomsatwar.town.build.castle_pieces", "%s building blocks – sneak + use switches between them",
+                "%s Bausteine – Schleichen + Rechtsklick wechselt zwischen ihnen");
         t.add("item.kingdomsatwar.blueprint.design", "Design: %s (%s of %s)", "Entwurf: %s (%s von %s)");
         t.add("item.kingdomsatwar.blueprint.materials", "Building materials: %s wood, %s stone, %s metal",
                 "Baustoffe: %s Holz, %s Stein, %s Metall");

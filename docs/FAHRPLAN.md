@@ -74,6 +74,17 @@ In Schritten:
 - **Herberge** – Reisende übernachten und erzählen Neuigkeiten
 - **Glasbläserei** – Buntglasfenster mit eigenen Mustern
 
+In Schritten:
+
+| Schritt | Inhalt |
+|---|---|
+| 3.2.0 | **Burgmodule:** ein Burgplan im Stadtfenster mit fünf Bausteinen – eckiger und runder Mauerturm, Mauerstück mit Schießscharten, Mauerstück mit Treppe, Torhaus. Sie rasten in ein Raster um das Stadtbanner ein (Türme an den Kreuzungen, Mauern und Tore dazwischen), kehren die Zinnen von selbst nach außen und stehen alle auf einer Höhe: So wird aus den Bausteinen ein geschlossener Mauerring, auf dem der Wehrgang durch die Türme hindurch rundum läuft. |
+| 3.2.1 | **Gärten und Statuen:** Gärten als Baupläne der Siedlung (Kräutergarten, Rosengarten mit Springbrunnen, Heckengarten), Statuen zum Aufstellen auf Sockeln (Ritter, König, Drache, Löwe), Rosenbögen und Formschnitt. |
+| 3.2.2 | **Geheimgänge:** das drehende Bücherregal, Geheimtüren im Mauerwerk, verborgene Treppen, die aus der Wand fahren, und Schalter, die man nicht als Schalter erkennt (Kerzenständer, Buch, Fackelhalter). |
+| 3.2.3 | **Kerker und Lösegeld:** Banditen, die sich ergeben, fesseln und in den Kerker der Siedlung bringen (ein neuer Bau mit Zellen); ihre Bande bietet Lösegeld, oder man liefert sie für das Kopfgeld aus. |
+| 3.2.4 | **Herberge:** in Dörfern und als Bau der Siedlung – Reisende kehren ein, übernachten und erzählen Neuigkeiten (wo ein Bauwerk liegt, was die Reiche tun, wo ein Drache gesehen wurde); ein Zimmer mieten. |
+| 3.2.5 | **Glasbläserei:** die Werkbank des Glasbläsers, an der man Buntglasfenster mit eigenen Mustern macht (Rosette, Lilie, Kreuz, Wappen …), als Bau der Siedlung mit dem Glasbläser als Beruf. |
+
 ## 3.3 Wüste und Wildnis
 
 - **Fallentempel** – Druckplatten, Pfeilfallen, rollende Felsen und Fallgruben

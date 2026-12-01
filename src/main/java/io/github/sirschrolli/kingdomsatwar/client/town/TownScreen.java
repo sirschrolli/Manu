@@ -771,7 +771,8 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
             this.card(g, rx, ry, 140, 30, false);
             this.itemScaled(g, type.custom() ? new ItemStack(ModItems.BLUEPRINT.get()) : new ItemStack(type.icon()), rx + 4, ry + 4, 1.0f);
             String pct = (p.permille() / 10) + " %";
-            Component title = type.custom() && !p.name().isEmpty() ? Component.literal(p.name()) : Component.translatable(type.translationKey());
+            Component title = type.custom() && !p.name().isEmpty() ? Component.literal(p.name())
+                    : type.castle() && !p.name().isEmpty() ? Component.translatable(p.name()) : Component.translatable(type.translationKey());
             g.text(this.font, this.ellipsize(title.getString(), 108 - this.font.width(pct)), rx + 24, ry + 4, TEXT, false);
             g.text(this.font, pct, rx + 136 - this.font.width(pct), ry + 4, MUTED, false);
             if (!p.waitingItem().isEmpty()) {
@@ -1845,8 +1846,8 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                 tip.addAll(this.font.split(Component.translatable(type.descriptionKey()).withStyle(ChatFormatting.GRAY), 210));
                 int[] size = type.maxSize();
                 if (type.designs() > 1) {
-                    tip.add(Component.translatable("gui.kingdomsatwar.town.build.designs", type.designs()).withStyle(ChatFormatting.GOLD)
-                            .getVisualOrderText());
+                    tip.add(Component.translatable(type.castle() ? "gui.kingdomsatwar.town.build.castle_pieces" : "gui.kingdomsatwar.town.build.designs",
+                            type.designs()).withStyle(ChatFormatting.GOLD).getVisualOrderText());
                     tip.add(Component.translatable("gui.kingdomsatwar.town.build.size_max", size[0], size[1]).withStyle(ChatFormatting.DARK_GRAY)
                             .getVisualOrderText());
                 } else {

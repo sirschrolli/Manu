@@ -363,6 +363,8 @@ final class Showcase {
                         DeepDungeonShowcase.dungeon(steps);
                     } else if (scene.equals("piraten")) {
                         PirateShowcase.pirates(steps);
+                    } else if (scene.equals("burg")) {
+                        BurgShowcase.castle(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {

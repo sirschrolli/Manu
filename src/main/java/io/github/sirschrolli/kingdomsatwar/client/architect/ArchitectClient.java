@@ -218,6 +218,14 @@ public final class ArchitectClient {
         }
         BlockPos origin = BlueprintItem.origin(hovered, hit.getDirection());
         Rotation rotation = BlueprintItem.rotation(player.getDirection(), BlueprintItem.turn(stack));
+        var grid = stack.get(io.github.sirschrolli.kingdomsatwar.registry.ModDataComponents.CASTLE_GRID.get());
+        if (type.castle() && grid != null) {
+            // ein Burgbaustein rastet im Raster seiner Siedlung ein (wie beim Aufstellen auf dem Server)
+            var spot = io.github.sirschrolli.kingdomsatwar.economy.town.CastleGrid.snap(BlueprintItem.design(stack), origin, grid.anchor(),
+                    grid.level().orElse(null), player.getX(), player.getZ());
+            origin = spot.origin();
+            rotation = spot.rotation();
+        }
         BoundingBox box = BlueprintItem.outline(stack, type, origin, rotation);
         AABB aabb = new AABB(box.minX(), box.minY(), box.minZ(), box.maxX() + 1, box.maxY() + 1, box.maxZ() + 1);
         Gizmos.cuboid(aabb.inflate(0.012), GizmoStyle.strokeAndFill(GOLD, 2.5f, 0x0EF2C23A));
@@ -230,7 +238,7 @@ public final class ArchitectClient {
         Vec3 at = Vec3.atBottomCenterOf(entrance).add(0, 0.3, 0);
         Gizmos.arrow(at.add(out.getStepX() * 2.2, 0, out.getStepZ() * 2.2), at.add(-out.getStepX() * 0.4, 0, -out.getStepZ() * 0.4), FIRST, 3.0f);
         PlanInfo plan = BlueprintItem.plan(stack);
-        String name = plan != null ? plan.name() : I18n.get(type.translationKey());
+        String name = plan != null ? plan.name() : I18n.get(type.castle() ? type.designKey(BlueprintItem.design(stack)) : type.translationKey());
         text(name, new Vec3((aabb.minX + aabb.maxX) / 2.0, aabb.maxY + 0.7, (aabb.minZ + aabb.maxZ) / 2.0), LABEL, 0.55f);
     }
 

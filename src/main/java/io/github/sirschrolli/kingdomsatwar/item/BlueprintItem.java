@@ -63,9 +63,16 @@ public class BlueprintItem extends Item {
         return stack;
     }
 
-    /** Ein Bauplan mit zufällig gewähltem Entwurf. */
+    /** Ein Bauplan mit zufällig gewähltem Entwurf (der Burgplan beginnt immer mit dem ersten Baustein). */
     public static ItemStack random(BuildingType type, RandomSource random) {
-        return of(type, random.nextInt(type.designs()));
+        return of(type, type.castle() ? 0 : random.nextInt(type.designs()));
+    }
+
+    /** Ein Burgplan für eine Siedlung: mit ihrem Raster, damit schon die Vorschau einrastet. */
+    public static ItemStack castle(io.github.sirschrolli.kingdomsatwar.economy.town.Town town, int design) {
+        ItemStack stack = of(BuildingType.CASTLE, design);
+        stack.set(ModDataComponents.CASTLE_GRID.get(), io.github.sirschrolli.kingdomsatwar.economy.town.CastleGrid.stamp(town));
+        return stack;
     }
 
     /** Welcher Entwurf (0, wenn der Plan keinen trägt). */
@@ -118,7 +125,18 @@ public class BlueprintItem extends Item {
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (player.isSecondaryUseActive()) {
-            stack.set(ModDataComponents.BUILD_TURN.get(), (turn(stack) + 1) & 3);
+            BuildingType type = type(stack);
+            if (type != null && type.castle()) {
+                // der Burgplan dreht sich selbst: Schleichen + Rechtsklick wählt den nächsten Baustein
+                int next = (design(stack) + 1) % type.designs();
+                stack.set(ModDataComponents.BUILD_DESIGN.get(), next);
+                if (!level.isClientSide()) {
+                    player.sendOverlayMessage(Component.translatable("item.kingdomsatwar.blueprint.castle.piece",
+                            Component.translatable(type.designKey(next))).withStyle(ChatFormatting.GOLD));
+                }
+            } else {
+                stack.set(ModDataComponents.BUILD_TURN.get(), (turn(stack) + 1) & 3);
+            }
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.8f, 1.2f);
             return InteractionResult.SUCCESS;
         }
@@ -150,7 +168,14 @@ public class BlueprintItem extends Item {
             }
             if (result == TownManager.PlaceResult.PLACED) {
                 stack.consume(1, player);
-                if (!stack.isEmpty() && carried == null && type.designs() > 1) {
+                if (!stack.isEmpty() && type.castle()) {
+                    // der Rest des Stapels kennt nun die Höhe der Burg (für die Vorschau) und bleibt beim gewählten Baustein
+                    var town = io.github.sirschrolli.kingdomsatwar.economy.town.Towns.of(serverPlayer.level().getServer())
+                            .managedAt(serverPlayer.getUUID(), serverPlayer.level().dimension(), origin);
+                    if (town != null) {
+                        stack.set(ModDataComponents.CASTLE_GRID.get(), io.github.sirschrolli.kingdomsatwar.economy.town.CastleGrid.stamp(town));
+                    }
+                } else if (!stack.isEmpty() && carried == null && type.designs() > 1) {
                     // der nächste Plan vom Stapel zeigt wieder einen zufälligen Entwurf
                     stack.set(ModDataComponents.BUILD_DESIGN.get(), serverPlayer.getRandom().nextInt(type.designs()));
                 }
@@ -181,6 +206,9 @@ public class BlueprintItem extends Item {
             return Component.translatable("item.kingdomsatwar.blueprint.of", Component.literal(plan.name()));
         }
         BuildingType type = type(stack);
+        if (type != null && type.castle()) {
+            return Component.translatable("item.kingdomsatwar.blueprint.of", Component.translatable(type.designKey(design(stack))));
+        }
         return type == null ? super.getName(stack)
                 : Component.translatable("item.kingdomsatwar.blueprint.of", Component.translatable(type.translationKey()));
     }
@@ -209,8 +237,8 @@ public class BlueprintItem extends Item {
         int design = design(stack);
         Blueprint blueprint = type.blueprint(design);
         if (type.designs() > 1) {
-            builder.accept(Component.translatable("item.kingdomsatwar.blueprint.design", Component.translatable(type.designKey(design)),
-                    design + 1, type.designs()).withStyle(ChatFormatting.GOLD));
+            builder.accept(Component.translatable(type.castle() ? "item.kingdomsatwar.blueprint.castle.design" : "item.kingdomsatwar.blueprint.design",
+                    Component.translatable(type.designKey(design)), design + 1, type.designs()).withStyle(ChatFormatting.GOLD));
         }
         builder.accept(Component.translatable(type.descriptionKey()).withStyle(ChatFormatting.GRAY));
         builder.accept(Component.translatable("item.kingdomsatwar.blueprint.price", Coins.format(type.price())).withStyle(ChatFormatting.GRAY));
@@ -225,7 +253,12 @@ public class BlueprintItem extends Item {
                     costs[Material.STONE.ordinal()], costs[Material.METAL.ordinal()]).withStyle(ChatFormatting.GRAY));
         }
         builder.accept(Component.translatable("item.kingdomsatwar.blueprint.use").withStyle(ChatFormatting.DARK_GRAY));
-        builder.accept(Component.translatable("item.kingdomsatwar.blueprint.turn").withStyle(ChatFormatting.DARK_GRAY));
+        if (type.castle()) {
+            builder.accept(Component.translatable("item.kingdomsatwar.blueprint.castle.grid").withStyle(ChatFormatting.DARK_GRAY));
+            builder.accept(Component.translatable("item.kingdomsatwar.blueprint.castle.next").withStyle(ChatFormatting.DARK_GRAY));
+        } else {
+            builder.accept(Component.translatable("item.kingdomsatwar.blueprint.turn").withStyle(ChatFormatting.DARK_GRAY));
+        }
     }
 
     private static void customHoverText(PlanInfo plan, Consumer<Component> builder) {

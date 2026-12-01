@@ -648,14 +648,22 @@ public final class Town {
 
     /** Überschneidet sich ein Bereich mit einem Gebäude, einer Baustelle oder dem Banner? */
     public boolean overlaps(BoundingBox box) {
+        return this.overlaps(box, false);
+    }
+
+    /**
+     * Überschneidet sich ein Bauplatz mit einem Bau, einer Baustelle oder dem Banner? Zwischen zwei Bauten bleibt ein Block Platz
+     * – nur Burgbausteine ({@code castle}) dürfen andere Burgbausteine berühren (Turm an Mauer an Turm).
+     */
+    public boolean overlaps(BoundingBox box, boolean castle) {
         BoundingBox inflated = box.inflatedBy(1);
         for (Building b : this.buildings) {
-            if (b.bounds().intersects(inflated)) {
+            if (b.bounds().intersects(castle && b.type() == BuildingType.CASTLE ? box : inflated)) {
                 return true;
             }
         }
         for (Project p : this.projects) {
-            if (p.bounds().intersects(inflated)) {
+            if (p.bounds().intersects(castle && p.type == BuildingType.CASTLE ? box : inflated)) {
                 return true;
             }
         }
