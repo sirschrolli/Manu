@@ -131,6 +131,8 @@ final class HeerlagerShowcase {
         steps.add(Step.waitTicks(10));
         steps.add(Step.once(minecraft -> bandagedBefore[0] = bandaged));
         steps.add(Step.until(() -> bandaged > bandagedBefore[0], 400));
+        // (die Herzen kommen einen Augenblick später beim Spiel an und steigen auf)
+        steps.add(Step.waitTicks(5));
         steps.add(Step.screenshot("heerlager_4_feldscher"));
 
         // Prüfbilder: Soldaten halten Zelt (von vorn und von der Seite), Feldküche und Eintopf – von vorn und von hinten
