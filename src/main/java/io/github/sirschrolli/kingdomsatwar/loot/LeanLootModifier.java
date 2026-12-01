@@ -57,7 +57,7 @@ public class LeanLootModifier extends LootModifier {
     }
 
     /**
-     * Schätze, die sich niemand nebenbei holt, bleiben, wie sie sind: seit 3.2.2 der Schatz eines Spiegelsaals (die alten Spiegel
+     * Schätze, die sich niemand nebenbei holt, bleiben, wie sie sind: seit 3.2.2 der Schatz einer Spiegelinsel (die alten Spiegel
      * sind sehr selten, und man muss erst die eigenen Spiegelbilder besiegen).
      */
     private static final java.util.Set<String> EARNED = java.util.Set.of("chests/site/mirror_treasure");

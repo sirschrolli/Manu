@@ -358,7 +358,7 @@ final class MirrorShowcase {
         MirrorWorlds.Hall hall = MirrorWorlds.of(level.getServer()).byMirror(level.dimension(), stage.mirror);
         ServerLevel realm = level.getServer().getLevel(MirrorRealm.LEVEL);
         if (hall == null || realm == null) {
-            KingdomsAtWar.LOGGER.warn("[Showcase] kein Spiegelsaal");
+            KingdomsAtWar.LOGGER.warn("[Showcase] keine Spiegelinsel");
             return;
         }
         stage.hall = hall.center();

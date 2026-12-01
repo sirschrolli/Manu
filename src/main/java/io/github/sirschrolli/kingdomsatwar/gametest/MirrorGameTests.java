@@ -61,7 +61,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
  * Die Spiegelwelt (seit 3.2.2): der Pavillon mit dem alten Spiegel; die Regel der Spiegelbilder (nur derselbe Gegenstand verwundet
- * sie); welche Gegenstände sie aus dem Inventar nehmen; der Spiegelsaal; und der ganze Weg – hindurch, aus dem Nichts aufgefangen,
+ * sie); welche Gegenstände sie aus dem Inventar nehmen; die Spiegelinsel; und der ganze Weg – hindurch, aus dem Nichts aufgefangen,
  * drei Kammern, das Spiegeltor, der Schatz, durch den Rückspiegel heim, und der alte Spiegel zerspringt. Der Testserver lädt nur die
  * Grunddimensionen: die Säle entstehen dann hoch über der Oberwelt ({@link MirrorWorlds#standIn}).
  */

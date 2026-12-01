@@ -220,8 +220,9 @@ final class GardenGameTests {
             List<String> problems = new ArrayList<>();
             for (int i = 0; i < types.length; i++) {
                 Blueprint plan = types[i].blueprint();
-                if (!plan.complete(level, origins[i], Rotation.NONE)) {
-                    problems.add(types[i].id() + ": nach einer Weile unvollständig");
+                List<String> off = plan.deviations(level, origins[i], Rotation.NONE, 4);
+                if (!off.isEmpty()) {
+                    problems.add(types[i].id() + ": nach einer Weile unvollständig – " + String.join(", ", off));
                 }
             }
             // das Wasser des Löwenbrunnens: nur im Becken (innen 3 × 3, eine Lage hoch), der Löwe auf seinem Sockel in der Mitte

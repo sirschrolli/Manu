@@ -45,10 +45,10 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Die Spiegelreiche (seit 3.2.2; Anhang an der Oberwelt, damit sie einen Neustart überstehen): Für jeden alten Spiegel entsteht beim
- * ersten Hindurchgehen ein eigener Spiegelsaal ({@link MirrorHall}) im Spiegelreich ({@link MirrorRealm}), immer wieder derselbe für
- * diesen Spiegel. Wer eine Kammer betritt, dem treten seine Spiegelbilder aus der Wand ({@link MirrorImageEntity}); stehen keine mehr,
- * zerspringt das Spiegeltor vor der Schatzkammer. Wer den Schatz gehoben hat und durch einen Rückspiegel heimkehrt, hinter dem
+ * Die Spiegelinseln (seit 3.2.2; Anhang an der Oberwelt, damit sie einen Neustart überstehen): Für jeden alten Spiegel entsteht beim
+ * ersten Hindurchgehen eine eigene schwebende Insel ({@link MirrorHall}) im Spiegelreich ({@link MirrorRealm}), immer wieder dieselbe
+ * für diesen Spiegel. Wer eine ihrer Kammern betritt, dem treten seine Spiegelbilder aus der Wand ({@link MirrorImageEntity}); stehen
+ * keine mehr, zerspringt das Spiegeltor des Schatzhauses. Wer den Schatz gehoben hat und durch einen Rückspiegel heimkehrt, hinter dem
  * zerspringt der alte Spiegel – jeder Spiegel öffnet sich nur einmal.
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
@@ -63,7 +63,7 @@ public final class MirrorWorlds {
         ).apply(instance, Return::new));
     }
 
-    /** Ein Spiegelsaal. */
+    /** Eine Spiegelinsel (der Name stammt noch aus der Zeit, als sie ein Saal war). */
     public static final class Hall {
         static final Codec<Hall> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.INT.fieldOf("index").forGetter(h -> h.index),

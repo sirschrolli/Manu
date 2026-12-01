@@ -505,14 +505,24 @@ public final class Blueprint {
 
     /** Steht der Plan vollständig? (Pflanzen dürfen inzwischen gewachsen oder geerntet sein.) */
     public boolean complete(ServerLevel level, BlockPos origin, Rotation rotation) {
+        return this.deviations(level, origin, rotation, 1).isEmpty();
+    }
+
+    /** Wo der Plan nicht (mehr) steht – für Tests: bis zu {@code limit} Stellen in Plankoordinaten, je „was steht statt was“. */
+    public List<String> deviations(ServerLevel level, BlockPos origin, Rotation rotation, int limit) {
+        List<String> found = new ArrayList<>();
         for (Entry e : this.blocks) {
             BlockState want = world(e.state(), rotation);
             BlockState have = level.getBlockState(world(origin, rotation, e.pos()));
             if (have.getBlock() != want.getBlock() && !(want.getBlock() instanceof net.minecraft.world.level.block.CropBlock)) {
-                return false;
+                found.add(e.pos().toShortString() + ": " + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(have.getBlock()).getPath()
+                        + " statt " + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(want.getBlock()).getPath());
+                if (found.size() >= limit) {
+                    break;
+                }
             }
         }
-        return true;
+        return found;
     }
 
     static boolean solidGround(BlockState state) {

@@ -854,6 +854,8 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
             state.warriorFallen(this.realm());
         }
         state.save(level);
+        // auch sein Heerhaufen zählt ihn zu den Verlorenen (sonst bliebe der Haufen ungeschlagen, wenn sich sein Hauptmann ergibt)
+        io.github.sirschrolli.kingdomsatwar.war.RealmRaids.yielded(level, this);
         io.github.sirschrolli.kingdomsatwar.war.Diplomacy.war(level, this.realm(), player.getUUID());
     }
 

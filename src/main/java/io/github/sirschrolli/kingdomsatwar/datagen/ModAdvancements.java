@@ -953,8 +953,8 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("adventure/mirror_treasure", "adventure/mirror_realm", io.github.sirschrolli.kingdomsatwar.registry.Mirrors.MIRROR_SHARD).challenge()
                 .when("treasure", p -> granted())
                 .text("Who's the Fairest of Them All?", "Wer ist die Schönste im ganzen Land?",
-                        "Defeat your own reflections and claim the treasure of a mirror hall",
-                        "Besiege deine eigenen Spiegelbilder und hebe den Schatz eines Spiegelsaals");
+                        "Defeat your own reflections and claim the treasure of a mirror island",
+                        "Besiege deine eigenen Spiegelbilder und hebe den Schatz einer Spiegelinsel");
         // die Kreaturen der Nacht
         Object[][] creatures = {
                 {ModEntities.WEREWOLF, vanilla(Items.BONE), "Silver Bullet", "Silberkugel", "Defeat a werewolf", "Besiege einen Werwolf"},

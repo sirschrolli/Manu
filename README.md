@@ -611,6 +611,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Die Spiegelwelt (3.2.2): der alte Spiegel in den Trümmern eines Pavillons; die Spiegelinsel, schwebend im lavendelfarbenen Nichts, mit Splitterinseln; der Ankunftsplatz mit dem Weg hinauf zum Schatzhaus; der bleiche Hain vor einer Spiegelkammer; die Brücke zur Splitterinsel; die Kristallgrotte; der Aussichtspunkt am Rand; das eigene Spiegelbild tritt mit dem Netheritschwert aus dem Glas; das Goldschwert prallt ab; ein Spiegelbild mit dem Bogen; zwei Spiegelbilder zugleich; das Spiegeltor zerspringt; das Schatzhaus mit Truhe und Rückspiegel; der alte Spiegel mit Sprung; Spiegel in der Hand](docs/bilder/spiegel_3_2_2.jpg)
+
 ![Gärten und Statuen (3.2.1): der Rosengarten mit dem Löwenbrunnen; der Löwenbrunnen aus der Nähe; der Rosenbogen als Eingang; der Kräutergarten hinter seiner bemoosten Mauer; der Heckengarten mit dem Ritter in der Mitte; vier Statuen – Ritter, König, Drache und Löwe – auf ihren Sockeln; Formschnitt im Tontopf; zwei Statuen in der Hand; die Seite „Burg und Garten“ im Stadtfenster; das große Heckenlabyrinth aus der Luft; ein Platz im Labyrinth mit seiner Statue; der Bann – über dem Labyrinth tragen keine Elytren](docs/bilder/garten_3_2_1.jpg)
 
 ![Burgmodule (3.2.0): ein Mauerring aus fünfzehn Bausteinen um das Stadtbanner; das Torhaus von draußen mit Fallgitter, Torstube und Banner; der Hof mit dem Tor von innen zwischen einem eckigen und einem runden Turm; der Wehrgang mit Zinnen und Bogenschützen; der runde Turm vom Hof aus, links die Mauer mit Treppe; ein Eckturm von draußen; der Blick von einem Eckturm über Hof, Häuser und Markt; der Burgplan in der Hand – die Mauer rastet in der Lücke ein; der Burgplan im Stadtfenster](docs/bilder/burg_3_2_0.jpg)
@@ -829,6 +831,9 @@ nun abbauen (er gibt zwei bis vier **Spiegelscherben**). Vier Scherben ergeben e
 
 **Die Regeln des Spiegelreichs.** Dort lässt sich nichts bauen und nichts abbauen, keine Enderperle und keine Chorusfrucht trägt,
 niemand findet Schlaf – und wer über den Rand fällt, den fängt das Glas auf und setzt ihn auf den Ankunftsplatz.
+
+**Behoben.** Ergibt sich beim Kampf gegen einen Heerhaufen der Hauptmann oder ein Ritter, zählt er jetzt wie ein Gefallener: Der
+Haufen ist geschlagen und die Kriegskasse liegt im Lager (vorher blieb er ungeschlagen, bis er von selbst abzog).
 
 ### Neu in 3.2.1: Gärten und Statuen
 

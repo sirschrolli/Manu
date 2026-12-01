@@ -240,9 +240,14 @@ final class RaidGameTests {
                 .thenExecute(() -> {
                     double now = meanDistance(RealmRaids.devRaiders(site[0].level(), raid[0]), site[0].banner());
                     helper.assertTrue(now < start[0] - 8.0, "Heerhaufen marschiert nicht: " + Math.round(start[0]) + " → " + Math.round(now));
-                    // alle erschlagen
+                    // der Hauptmann ergibt sich (auch das schlägt den Haufen – seit 3.2.2), alle anderen erschlagen (Ritter ergeben
+                    // sich dabei manchmal von selbst)
                     for (RealmWarriorEntity w : RealmRaids.devRaiders(site[0].level(), raid[0])) {
-                        w.hurtServer(site[0].level(), site[0].level().damageSources().playerAttack(site[0].owner()), 10_000.0f);
+                        if (w.role() == WarriorRole.CAPTAIN) {
+                            w.yieldTo(site[0].level(), site[0].owner());
+                        } else {
+                            w.hurtServer(site[0].level(), site[0].level().damageSources().playerAttack(site[0].owner()), 10_000.0f);
+                        }
                     }
                 })
                 .thenWaitUntil(() -> {

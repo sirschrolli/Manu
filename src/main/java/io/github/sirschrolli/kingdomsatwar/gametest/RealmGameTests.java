@@ -138,6 +138,7 @@ final class RealmGameTests {
         villager.removeAllEffects();
         villager.setHealth(villager.getMaxHealth());
         villager.setInvulnerableTime(0);
+        villager.damageCooldownTime = 0;
         villager.hurtTime = 0;
     }
 
@@ -308,10 +309,12 @@ final class RealmGameTests {
 
     private static void flight(GameTestHelper helper, SoulHeronEntity heron, VillagerEntity villager, double[] top) {
         refresh(villager);
-        Vec3 v = helper.absoluteVec(new Vec3(4.5, 1.0, 9.5));
+        // beide in der Arena (0–8): Nur ihre Chunks hält der Test geladen – ein Chunk dahinter rührt keine Wesen; stand das Opfer
+        // dort (je nach Lage zur Chunkgrenze), erstarrte der Reiher mitten im Sturzflug
+        Vec3 v = helper.absoluteVec(new Vec3(4.5, 1.0, 8.5));
         villager.teleportTo(v.x, v.y, v.z);
         villager.setDeltaMovement(Vec3.ZERO);
-        place(helper, heron, 4.5, 1.5, 4.5, 9.5);
+        place(helper, heron, 4.5, 0.5, 4.5, 8.5);
         heron.setHealth(heron.getMaxHealth());
         double ground = heron.getY();
         top[0] = ground;

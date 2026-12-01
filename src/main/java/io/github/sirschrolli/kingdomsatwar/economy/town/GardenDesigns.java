@@ -85,9 +85,10 @@ final class GardenDesigns {
         }
         // in der Mitte ein Wasserbecken auf einem kleinen Sockel
         b.set(0, 0, 0, waterCauldron());
-        // die Ecken der Mauer: Pfeiler mit Laternen
+        // die Ecken der Mauer: Pfeiler mit Laternen (auf Erde – Gras unter einem Stein würde mit der Zeit doch zu Erde)
         for (int x : new int[] {-6, 6}) {
             for (int z : new int[] {-6, 6}) {
+                b.set(x, -1, z, s(Blocks.DIRT));
                 b.set(x, 0, z, s(Blocks.MOSSY_STONE_BRICKS));
                 b.standingLantern(x, 1, z, Blocks.LANTERN);
             }
@@ -147,6 +148,7 @@ final class GardenDesigns {
         roseArch(b, 0, 0, -6);
         for (int x : new int[] {-6, 6}) {
             for (int z : new int[] {-6, 6}) {
+                b.set(x, -1, z, s(Blocks.DIRT));
                 b.set(x, 0, z, s(Blocks.STONE_BRICKS));
                 b.standingLantern(x, 1, z, Blocks.LANTERN);
             }
@@ -232,6 +234,7 @@ final class GardenDesigns {
         }
         // der Durchlass zwischen zwei bemoosten Pfeilern mit Laternen, dahinter zwei Formschnittkegel
         for (int x : new int[] {-1, 1}) {
+            b.set(x, -1, -7, s(Blocks.DIRT));
             b.fill(x, 0, -7, x, 1, -7, s(Blocks.MOSSY_STONE_BRICKS));
             b.standingLantern(x, 2, -7, Blocks.LANTERN);
             tallDecor(b, x, 0, -6, Gardens.TOPIARY_CONE.get(), Direction.NORTH);

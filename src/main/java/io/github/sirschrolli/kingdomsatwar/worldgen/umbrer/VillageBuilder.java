@@ -389,7 +389,11 @@ public final class VillageBuilder {
         }
     }
 
-    /** Eine Säule des Fundaments: darunter auffüllen, darüber freiräumen. */
+    /**
+     * Eine Säule des Fundaments: darunter auffüllen, darüber freiräumen. Wie {@link #setWorld} ohne Formänderungen der Nachbarn:
+     * Sonst risse das Freiräumen einer Mauersäule, die erst dieser Chunk baut, ein Wandbanner im schon gebauten Nachbarchunk mit
+     * ab (in Tests und Vorführungen, die direkt in die Welt bauen; so fehlte manchmal das Reichsbanner hinter dem Thron).
+     */
     public void column(int x, int z, BlockState fill, int clear) {
         BlockPos top = this.world(x, 0, z);
         if (!this.chunkBox.isInside(top.getX(), this.chunkBox.minY(), top.getZ())) {
@@ -401,12 +405,12 @@ public final class VillageBuilder {
             if (y < -1 && isSolidGround(old)) {
                 break;
             }
-            this.level.setBlock(this.cursor, fill, Block.UPDATE_CLIENTS);
+            this.level.setBlock(this.cursor, fill, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
         for (int y = 0; y < clear; y++) {
             this.cursor.set(top.getX(), top.getY() + y, top.getZ());
             if (!this.level.getBlockState(this.cursor).isAir()) {
-                this.level.setBlock(this.cursor, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                this.level.setBlock(this.cursor, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
         }
     }

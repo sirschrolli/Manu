@@ -663,15 +663,30 @@ public final class RealmRaids {
     /** Ein Krieger des Heerhaufens ist gefallen. */
     @SubscribeEvent
     static void onDeath(LivingDeathEvent event) {
-        if (!(event.getEntity() instanceof RealmWarriorEntity warrior) || warrior.raid() == null
-                || !(warrior.level() instanceof ServerLevel level)) {
+        if (event.getEntity() instanceof RealmWarriorEntity warrior && warrior.level() instanceof ServerLevel level) {
+            lost(level, warrior);
+        }
+    }
+
+    /**
+     * Ein Krieger des Heerhaufens hat sich ergeben: Für den Haufen ist er verloren wie ein Gefallener (seit 3.2.2 – vorher blieb ein
+     * Heerhaufen, dessen Hauptmann oder Ritter sich ergab, ungeschlagen, bis er von selbst abzog, und die Kriegskasse blieb aus).
+     */
+    public static void yielded(ServerLevel level, RealmWarriorEntity warrior) {
+        lost(level, warrior);
+    }
+
+    private static void lost(ServerLevel level, RealmWarriorEntity warrior) {
+        if (warrior.raid() == null) {
             return;
         }
         State state = state(level);
         for (Raid raid : state.raids) {
             if (raid.id.equals(warrior.raid())) {
-                raid.fallen.add(warrior.getUUID());
-                save(level, state);
+                if (!raid.fallen.contains(warrior.getUUID())) {
+                    raid.fallen.add(warrior.getUUID());
+                    save(level, state);
+                }
                 return;
             }
         }
