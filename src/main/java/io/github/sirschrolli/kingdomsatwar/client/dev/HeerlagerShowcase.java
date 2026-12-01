@@ -105,7 +105,7 @@ final class HeerlagerShowcase {
         steps.add(Step.waitTicks(20));
         steps.add(Step.screenshot("heerlager_1_ueberblick"));
         // dasselbe von Osten, die Gasse hinab in den Abendhimmel
-        steps.add(eye(19.0, 3.5, 3.5, -4.0, 0.5, -0.5));
+        steps.add(eye(14.5, 2.6, 2.2, -4.0, 0.8, -0.3));
         steps.add(Step.waitTicks(40));
         steps.add(Step.screenshot("x_ueberblick_abend"));
         // die Feldküche aus der Nähe: Dampf, Eintopf, ringsum die Soldaten, einer mit der Schüssel
@@ -141,8 +141,9 @@ final class HeerlagerShowcase {
 
         // 4. ein Zelt in der Hand, den Blick die Gasse entlang nach Westen
         steps.add(Step.server(level -> hold(level, new ItemStack(Camps.TENT.get()))));
-        steps.add(stand(6.5, 1.5, -6.0, 1.0, 1.5));
-        steps.add(Step.waitTicks(30));
+        // (der Blick an den Soldaten vorbei – sonst stünde dessen Name über dem Bild; der Name des Gegenstands ist verblasst)
+        steps.add(stand(6.5, 2.2, -6.0, 1.0, 2.6));
+        steps.add(Step.waitTicks(70));
         quietShot(steps, "heerlager_6_zelt_hand");
         // Prüfbilder: das Zelt in der linken Hand, die Feldküche und der Verband in der Hand, von vorn und hinten (F5)
         steps.add(Step.server(level -> {
@@ -205,7 +206,7 @@ final class HeerlagerShowcase {
         // Laternenlicht
         steps.add(Step.command("gamemode spectator"));
         steps.add(Step.command("time set 18000"));
-        steps.add(eye(3.15, 0.6, -1.3, 3.5, 0.15, -4.3));
+        steps.add(eye(3.0, 0.7, -0.9, 4.1, 0.3, -3.6));
         steps.add(Step.waitTicks(40));
         steps.add(Step.screenshot("heerlager_2_nachtruhe"));
         steps.add(eye(-8.0, 3.2, 5.5, 2.0, 0.3, -1.0));
