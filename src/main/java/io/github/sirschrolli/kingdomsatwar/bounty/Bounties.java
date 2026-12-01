@@ -160,7 +160,7 @@ public final class Bounties {
      * Ufer, nicht steil, mindestens 200 Blöcke von den Plätzen in {@code avoid} und {@link #VILLAGE_DISTANCE} von den möglichen Dörfern
      * in {@code villages} – ohne dass ein Chunk erzeugt werden muss (der Weltgenerator weiß es). {@code null}, wenn sich keiner findet.
      */
-    static @Nullable BlockPos findCamp(ServerLevel level, BlockPos origin, RandomSource random, int min, int max, List<BlockPos> avoid,
+    public static @Nullable BlockPos findCamp(ServerLevel level, BlockPos origin, RandomSource random, int min, int max, List<BlockPos> avoid,
             List<BlockPos> villages) {
         for (int attempt = 0; attempt < 24; attempt++) {
             double angle = random.nextDouble() * Math.PI * 2.0;
@@ -191,7 +191,7 @@ public final class Bounties {
     }
 
     /** Taugt ({@code x}, {@code z}) für ein Lager? Dann der Platz (Höhe nach dem Weltgenerator), sonst {@code null}. */
-    static @Nullable BlockPos landAt(ServerLevel level, int x, int z) {
+    public static @Nullable BlockPos landAt(ServerLevel level, int x, int z) {
         ChunkGenerator generator = level.getChunkSource().getGenerator();
         var random = level.getChunkSource().randomState();
         int sea = level.getSeaLevel();

@@ -131,7 +131,7 @@ public final class Hideout {
     }
 
     /** Ist rund um die Mitte Platz für das Lager, ohne dass ein Baum fallen muss? */
-    static boolean free(ServerLevel level, BlockPos center) {
+    public static boolean free(ServerLevel level, BlockPos center) {
         return obstacles(level, center) == 0;
     }
 
@@ -282,8 +282,34 @@ public final class Hideout {
         if (!free(level, center)) {
             fell(level, center);
         }
-        // Platz schaffen: Pflanzen und Schnee fort, den Boden einebnen (Buckel ab, Mulden aufgefüllt, oben wieder Gras oder Sand), um
-        // das Feuer zertretene Erde
+        clear(level, center, seed);
+        // das Feuer und zwei Sitzstämme
+        level.setBlock(center, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true), Block.UPDATE_ALL);
+        level.setBlock(center.offset(-2, 0, 0), Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z),
+                Block.UPDATE_ALL);
+        level.setBlock(center.offset(0, 0, 2), Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X),
+                Block.UPDATE_ALL);
+        // zwei Zelte: eins längs (Norden), eins quer (Osten); innen Schlafdecken
+        tentAlongX(level, center.offset(-2, 0, -3), DyeColor.BROWN, DyeColor.RED);
+        tentAlongZ(level, center.offset(3, 0, -1), DyeColor.LIGHT_GRAY, DyeColor.GREEN);
+        // die Kiste mit der Beute, ein Fass, eine Laterne am Pfosten
+        BlockPos chest = center.offset(-3, 0, 2);
+        level.setBlock(chest, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.EAST), Block.UPDATE_ALL);
+        if (level.getBlockEntity(chest) instanceof ChestBlockEntity box) {
+            box.setLootTable(ModLootTables.BOUNTY_HIDEOUT, seed);
+        }
+        level.setBlock(center.offset(-3, 0, 3), Blocks.BARREL.defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(center.offset(3, 0, 3), Blocks.SPRUCE_FENCE.defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(center.offset(3, 1, 3), Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false), Block.UPDATE_ALL);
+        return center;
+    }
+
+    /**
+     * Schafft rund um {@code center} Platz (bis {@link #SIZE} Blöcke weit, seit 3.1.0 auch für die Spur einer überfallenen Karawane):
+     * Pflanzen und Schnee fort, den Boden einebnen (Buckel ab, Mulden aufgefüllt, oben wieder Gras oder Sand), um die Mitte zertretene
+     * Erde.
+     */
+    public static void clear(ServerLevel level, BlockPos center, long seed) {
         int cy = center.getY();
         for (int dx = -SIZE; dx <= SIZE; dx++) {
             for (int dz = -SIZE; dz <= SIZE; dz++) {
@@ -324,25 +350,6 @@ public final class Hideout {
                 }
             }
         }
-        // das Feuer und zwei Sitzstämme
-        level.setBlock(center, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true), Block.UPDATE_ALL);
-        level.setBlock(center.offset(-2, 0, 0), Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z),
-                Block.UPDATE_ALL);
-        level.setBlock(center.offset(0, 0, 2), Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X),
-                Block.UPDATE_ALL);
-        // zwei Zelte: eins längs (Norden), eins quer (Osten); innen Schlafdecken
-        tentAlongX(level, center.offset(-2, 0, -3), DyeColor.BROWN, DyeColor.RED);
-        tentAlongZ(level, center.offset(3, 0, -1), DyeColor.LIGHT_GRAY, DyeColor.GREEN);
-        // die Kiste mit der Beute, ein Fass, eine Laterne am Pfosten
-        BlockPos chest = center.offset(-3, 0, 2);
-        level.setBlock(chest, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.EAST), Block.UPDATE_ALL);
-        if (level.getBlockEntity(chest) instanceof ChestBlockEntity box) {
-            box.setLootTable(ModLootTables.BOUNTY_HIDEOUT, seed);
-        }
-        level.setBlock(center.offset(-3, 0, 3), Blocks.BARREL.defaultBlockState(), Block.UPDATE_ALL);
-        level.setBlock(center.offset(3, 0, 3), Blocks.SPRUCE_FENCE.defaultBlockState(), Block.UPDATE_ALL);
-        level.setBlock(center.offset(3, 1, 3), Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false), Block.UPDATE_ALL);
-        return center;
     }
 
     /** Ein niedriges Zelt, drei Blöcke lang in Richtung Ost-West (Mitte bei {@code mid}): zwei Dachreihen, oben der First. */

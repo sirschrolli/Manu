@@ -88,15 +88,24 @@ public class BanditCaptain extends BanditEntity {
         super.die(source);
     }
 
-    /** Der Siegelring: der Beweis für das Kopfgeld (immer). */
+    /**
+     * Der Siegelring: der Beweis für das Kopfgeld (immer). Der Hauptmann einer Bande aus einer Questreihe (seit 3.1.0) trägt statt
+     * dessen das Diebesgut bei sich – die Schatulle der Karawane.
+     */
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean killedByPlayer) {
         super.dropCustomDeathLoot(level, source, killedByPlayer);
         Gang gang = this.gang() > 0 ? Gangs.of(level.getServer()).get(this.gang()) : null;
         if (gang != null) {
-            ItemStack ring = new ItemStack(Bounty.CAPTAIN_RING.get());
-            ring.set(Bounty.WANTED.get(), Wanted.of(gang));
-            this.spawnAtLocation(level, ring);
+            if (io.github.sirschrolli.kingdomsatwar.quest.QuestChains.questGang(gang)) {
+                if (gang.state() != Gang.CLOSED) {
+                    this.spawnAtLocation(level, new ItemStack(io.github.sirschrolli.kingdomsatwar.registry.Adventures.CARAVAN_CASKET.get()));
+                }
+            } else {
+                ItemStack ring = new ItemStack(Bounty.CAPTAIN_RING.get());
+                ring.set(Bounty.WANTED.get(), Wanted.of(gang));
+                this.spawnAtLocation(level, ring);
+            }
             Bounties.captainDied(level, this, gang);
         }
     }

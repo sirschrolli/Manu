@@ -148,7 +148,20 @@ public final class Quests {
         QuestLog log = refresh(player);
         long ticksLeft = 24000L - player.level().getServer().overworld().getGameTime() % 24000L;
         ModNetwork.send(player, new QuestBoardPayload(herald.getId(), herald.title(), herald.texture().toString(), log.offered(), log.active(),
-                log.done(), ticksLeft * 50L));
+                log.done(), ticksLeft * 50L, chains(player)));
+    }
+
+    /** Was das Fenster über die Questreihen wissen muss (seit 3.1.0). */
+    static ChainLog.View chains(ServerPlayer player) {
+        ChainLog chains = QuestChains.of(player);
+        QuestChain chain = chains.chain();
+        int have = 0;
+        net.minecraft.network.chat.Component foe = net.minecraft.network.chat.Component.empty();
+        if (chain != null) {
+            have = QuestChains.count(player, chain.chapter(chains.chapter()));
+            foe = QuestChains.foe(player.level().getServer().overworld(), chain, chains);
+        }
+        return new ChainLog.View(chains, HeroLevel.of(player).level(), have, foe);
     }
 
     /** Ein Knopf der Tafel: annehmen, abgeben oder aufgeben. Danach geht die Tafel aufgefrischt zurück. */
@@ -161,6 +174,10 @@ public final class Quests {
             case ACCEPT -> accept(player, index);
             case TURN_IN -> turnIn(player, index);
             case ABANDON -> abandon(player, index);
+            // die Questreihen (seit 3.1.0; der Index ist die Reihe)
+            case QuestChains.START -> index >= 0 && index < QuestChain.values().length && QuestChains.start(player, QuestChain.values()[index]);
+            case QuestChains.TURN_IN -> QuestChains.turnIn(player);
+            case QuestChains.ABANDON -> QuestChains.abandon(player);
             default -> false;
         };
         if (!done) {

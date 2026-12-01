@@ -16,7 +16,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
  * dauert (ms).
  */
 public record QuestBoardPayload(int entity, Component name, String skin, List<Quest> offered, List<Quest> active, int done,
-                                long refreshMillis) implements CustomPacketPayload {
+                                long refreshMillis, io.github.sirschrolli.kingdomsatwar.quest.ChainLog.View chains) implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<QuestBoardPayload> TYPE = new CustomPacketPayload.Type<>(KingdomsAtWar.id("quest_board"));
     public static final StreamCodec<RegistryFriendlyByteBuf, QuestBoardPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, QuestBoardPayload::entity,
@@ -26,6 +26,7 @@ public record QuestBoardPayload(int entity, Component name, String skin, List<Qu
             Quest.LIST_STREAM_CODEC, QuestBoardPayload::active,
             ByteBufCodecs.VAR_INT, QuestBoardPayload::done,
             ByteBufCodecs.VAR_LONG, QuestBoardPayload::refreshMillis,
+            io.github.sirschrolli.kingdomsatwar.quest.ChainLog.View.STREAM_CODEC, QuestBoardPayload::chains,
             QuestBoardPayload::new);
 
     @Override

@@ -315,5 +315,17 @@ public final class ModAttachments {
             "riddle_sites", () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.riddle.RiddleSites::new)
                     .serialize(io.github.sirschrolli.kingdomsatwar.riddle.RiddleSites.CODEC.fieldOf("sites")).build());
 
+    /** Wie weit ein Spieler mit den Questreihen ist (seit 3.1.0, bleibt nach dem Tod). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.quest.ChainLog>> QUEST_CHAINS = ATTACHMENTS.register(
+            "quest_chains", () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.quest.ChainLog.EMPTY)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.quest.ChainLog.CODEC.fieldOf("chains"))
+                    .copyOnDeath()
+                    .build());
+
+    /** Die Spuren der Questreihen, die noch entstehen müssen (seit 3.1.0, an der Oberwelt). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.quest.QuestSites>> QUEST_SITES = ATTACHMENTS.register(
+            "quest_sites", () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.quest.QuestSites::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.quest.QuestSites.CODEC.fieldOf("sites")).build());
+
     private ModAttachments() {}
 }
