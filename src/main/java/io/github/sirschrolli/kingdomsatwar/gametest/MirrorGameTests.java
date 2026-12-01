@@ -473,7 +473,8 @@ final class MirrorGameTests {
                 || upper.getValue(MirrorBlock.HALF) != DoubleBlockHalf.UPPER) {
             problems.add("kein Rückspiegel in der " + where + " (" + lower + ")");
         }
-        BlockPos front = at.relative(facing);
+        // (davor auf dem Boden – der Rückspiegel der Schatzkammer steht auf einem Sockel)
+        BlockPos front = at.relative(facing).atY(MirrorRealm.FLOOR_Y);
         if (!walkable(realm, front, Set.of())) {
             problems.add("vor dem Rückspiegel der " + where + " ist kein Platz");
         }
@@ -618,6 +619,9 @@ final class MirrorGameTests {
                     check(helper, cleanup, hall.looted(), "die Schatztruhe gilt nicht als geöffnet");
                     check(helper, cleanup, level.getBlockEntity(c.offset(MirrorHall.TREASURE_CHEST)) instanceof ChestBlockEntity chest && !chest.isEmpty(),
                             "die Schatztruhe ist leer");
+                    // guter Lohn: der Schatz wird nicht ausgedünnt wie andere Truhen – das verzauberte Buch liegt immer darin
+                    check(helper, cleanup, level.getBlockEntity(c.offset(MirrorHall.TREASURE_CHEST)) instanceof ChestBlockEntity full
+                            && full.hasAnyMatching(stack -> stack.is(Items.ENCHANTED_BOOK)), "in der Schatztruhe fehlt das verzauberte Buch");
                     check(helper, cleanup, done(player, "adventure/mirror_treasure"), "kein Fortschritt für den Schatz");
                     // heim durch den Rückspiegel der Schatzkammer
                     use(player, level, c.offset(MirrorHall.TREASURE_MIRROR));

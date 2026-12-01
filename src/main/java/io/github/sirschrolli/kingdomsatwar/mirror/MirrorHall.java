@@ -21,9 +21,11 @@ import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
  * Der Spiegelsaal (seit 3.2.2): das kleine Reich hinter einem alten Spiegel, für jeden Spiegel neu – eine schwebende Insel aus
- * Kalzit im silbernen Nichts, darauf fünf Räume aus Quarz und Spiegelglas: die Vorhalle mit dem Rückspiegel im Süden, drei Kammern,
- * in denen die Spiegelbilder warten (Westen, Norden, Osten – durch Gänge mit gläsernem Dach verbunden), und in der Mitte die
- * Schatzkammer hinter dem Spiegeltor, das erst zerspringt, wenn kein Spiegelbild mehr steht. Ringsum schweben Splitter.
+ * Kalzit im lavendelfarbenen Nichts, unten Amethyst, an dem Kristalle hängen; darauf fünf Räume aus Quarz wie kleine Spiegelsäle
+ * (zwischen Pfeilern Tafeln aus Spiegelglas, darüber ein gläsernes Dach, in der Mitte ein Perlmuttlicht an einer Kette): die
+ * Vorhalle mit dem Rückspiegel im Süden, drei Kammern, in denen die Spiegelbilder warten (Westen, Norden, Osten – durch Gänge mit
+ * gläsernem Dach verbunden), und in der Mitte die Schatzkammer hinter dem Spiegeltor, das erst zerspringt, wenn kein Spiegelbild
+ * mehr steht. Ringsum schweben Splitter.
  *
  * <p>Eigene Koordinaten: Mitte der Schatzkammer bei (0, 0, 0), y = 0 ist der erste freie Block über dem Boden.
  */
@@ -94,8 +96,8 @@ public final class MirrorHall {
     public static final BlockPos ARRIVAL = new BlockPos(0, 0, 15);
     /** Der Rückspiegel der Vorhalle (untere Hälfte) – er blickt in den Raum (nach Norden). */
     public static final BlockPos HALL_MIRROR = new BlockPos(0, 0, 18);
-    /** Der Rückspiegel der Schatzkammer (an der Westwand, Blick nach Osten). */
-    public static final BlockPos TREASURE_MIRROR = new BlockPos(-4, 0, 0);
+    /** Der Rückspiegel der Schatzkammer (an der Westwand auf einem Sockel – so sieht man ihn über der Truhe –, Blick nach Osten). */
+    public static final BlockPos TREASURE_MIRROR = new BlockPos(-4, 1, 0);
     /** Die Schatztruhe auf ihrem Podest. */
     public static final BlockPos TREASURE_CHEST = new BlockPos(0, 1, 0);
     /** Die Truhen in der zweiten und dritten Kammer. */
@@ -106,12 +108,12 @@ public final class MirrorHall {
 
     private MirrorHall() {}
 
-    /** Wo die Spiegelbilder einer Kammer aus der Wand treten (vor ihren Spiegeln) und wohin sie dann blicken. */
+    /** Wo die Spiegelbilder einer Kammer aus der Wand treten (jeweils vor einem ihrer Spiegel). */
     public static List<BlockPos> spawns(Room room) {
         return switch (room) {
-            case WEST -> List.of(new BlockPos(-18, 0, 0));
-            case NORTH -> List.of(new BlockPos(0, 0, -18));
-            case EAST -> List.of(new BlockPos(18, 0, 0), new BlockPos(14, 0, 4));
+            case WEST -> List.of(new BlockPos(-18, 0, -2));
+            case NORTH -> List.of(new BlockPos(-2, 0, -18));
+            case EAST -> List.of(new BlockPos(18, 0, -2), new BlockPos(12, 0, 4));
             default -> List.of();
         };
     }
@@ -226,7 +228,9 @@ public final class MirrorHall {
             floor(b, room, grid);
             pillars(b, room, octagon[room.ordinal()]);
         }
-        panels(b);
+        walls(b, grid);
+        ceilings(b, grid);
+        gate(b);
         details(b, octagon);
         shards(b, random);
     }
@@ -275,15 +279,22 @@ public final class MirrorHall {
         }
     }
 
-    /** Unter dem Boden die Insel: Kalzit, zur Mitte hin tiefer, unten Amethyst. */
+    /**
+     * Unter dem Boden die Insel: Kalzit, zur Mitte hin tief wie ein umgekehrter Berg, unten Diorit und Amethyst, an dem Kristalle
+     * hängen.
+     */
     private static void underside(VillageBuilder b, int x, int z, Random random) {
         double r = Math.sqrt(x * x + z * z);
-        int depth = 1 + (int) Math.round(7.0 * Math.pow(Math.max(0.0, 1.0 - r / 27.0), 1.3)) + (b.noise(x, -30, z) < 0.35f ? 1 : 0);
+        int depth = 1 + (int) Math.round(12.0 * Math.pow(Math.max(0.0, 1.0 - r / 26.0), 1.2)) + (b.noise(x, -30, z) < 0.35f ? 1 : 0)
+                + (b.noise(x, -40, z) < 0.2f ? 1 : 0);
         for (int k = 1; k <= depth; k++) {
             int y = -1 - k;
             BlockState state = k == depth && depth > 3 && b.chance(x, y, z, 0.4f) ? Blocks.AMETHYST_BLOCK.defaultBlockState()
-                    : k > depth - 2 && b.chance(x, y, z, 0.5f) ? Blocks.DIORITE.defaultBlockState() : Blocks.CALCITE.defaultBlockState();
+                    : k > depth - 3 && b.chance(x, y, z, 0.5f) ? Blocks.DIORITE.defaultBlockState() : Blocks.CALCITE.defaultBlockState();
             b.set(x, y, z, state);
+            if (k == depth && state.is(Blocks.AMETHYST_BLOCK) && b.chance(x, y - 1, z, 0.6f)) {
+                b.set(x, y - 1, z, Blocks.AMETHYST_CLUSTER.defaultBlockState().setValue(AmethystClusterBlock.FACING, Direction.DOWN));
+            }
         }
     }
 
@@ -332,41 +343,71 @@ public final class MirrorHall {
     }
 
     /**
-     * Die Spiegel in den Wänden: drei breit, drei hoch, in der Mitte jeder Wand ohne Tür. Aus ihnen treten die Spiegelbilder.
-     * In der Vorhalle und der Schatzkammer steht an einer Wand stattdessen der Rückspiegel; das Spiegeltor ist zu.
+     * Die Wände der Räume wie in einem Spiegelsaal: zwischen Pfeilern aus Quarz (an den Enden und in der Mitte jeder Wand, oben ein
+     * gemeißeltes Kapitell) je drei Tafeln Spiegelglas, drei hoch über dem Sockel, darüber ein Fries aus glattem Quarz. Aus diesen
+     * Spiegeln treten die Spiegelbilder.
      */
-    private static void panels(VillageBuilder b) {
+    private static void walls(VillageBuilder b, byte[][] grid) {
+        BlockState pillar = Blocks.QUARTZ_PILLAR.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
+        BlockState capital = Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState();
         BlockState glass = Mirrors.MIRROR_GLASS.get().defaultBlockState();
-        // (Raum, Wand): N = 0, S = 1, W = 2, O = 3
-        int[][] panels = {{Room.HALL.ordinal(), 3}, {Room.WEST.ordinal(), 2}, {Room.WEST.ordinal(), 3}, {Room.NORTH.ordinal(), 0},
-                {Room.NORTH.ordinal(), 1}, {Room.EAST.ordinal(), 3}, {Room.EAST.ordinal(), 1}, {Room.TREASURE.ordinal(), 0},
-                {Room.TREASURE.ordinal(), 1}};
-        for (int[] p : panels) {
-            Room room = Room.values()[p[0]];
-            int c = HALF + 1;
-            int x = room.cx + (p[1] == 2 ? -c : p[1] == 3 ? c : 0);
-            int z = room.cz + (p[1] == 0 ? -c : p[1] == 1 ? c : 0);
-            boolean alongX = p[1] <= 1;
-            for (int k = -1; k <= 1; k++) {
-                for (int y = 0; y <= 2; y++) {
-                    b.set(x + (alongX ? k : 0), y, z + (alongX ? 0 : k), glass);
+        BlockState frieze = Blocks.SMOOTH_QUARTZ.defaultBlockState();
+        int c = HALF + 1;
+        for (Room room : Room.values()) {
+            for (int t = -HALF; t <= HALF; t++) {
+                for (int[] side : new int[][] {{t, -c}, {t, c}, {-c, t}, {c, t}}) {
+                    int x = room.cx + side[0];
+                    int z = room.cz + side[1];
+                    if (grid[x + GRID][z + GRID] != WALL) {
+                        continue;
+                    }
+                    boolean post = t % 4 == 0;
+                    for (int y = 1; y <= 3; y++) {
+                        b.set(x, y, z, post ? pillar : glass);
+                    }
+                    b.set(x, 4, z, post ? capital : frieze);
                 }
             }
         }
-        for (BlockPos pos : gate()) {
-            b.set(pos.getX(), pos.getY(), pos.getZ(), glass);
+    }
+
+    /**
+     * Über jedem Raum ein Dach aus weißem Glas (so kommt auch niemand über die Mauern in die Schatzkammer), in der Mitte hängt an
+     * einer Kette ein Perlmuttlicht.
+     */
+    private static void ceilings(VillageBuilder b, byte[][] grid) {
+        BlockState roof = Blocks.STAINED_GLASS.pick(net.minecraft.world.item.DyeColor.WHITE).defaultBlockState();
+        for (Room room : Room.values()) {
+            for (int dx = -HALF; dx <= HALF; dx++) {
+                for (int dz = -HALF; dz <= HALF; dz++) {
+                    int x = room.cx + dx;
+                    int z = room.cz + dz;
+                    if (grid[x + GRID][z + GRID] == INSIDE) {
+                        b.set(x, ROOM_WALL, z, roof);
+                    }
+                }
+            }
+            b.set(room.cx, ROOM_WALL - 1, room.cz, Blocks.IRON_CHAIN.defaultBlockState());
+            b.set(room.cx, ROOM_WALL - 2, room.cz, Blocks.PEARLESCENT_FROGLIGHT.defaultBlockState());
         }
     }
 
-    /** Rückspiegel, Truhen, das Podest, das gläserne Dach der Schatzkammer (über die Mauern kommt niemand hinein). */
+    /** Das Spiegeltor in der Ostwand der Schatzkammer: drei mal drei Tafeln Spiegelglas unter einem Sturz aus glattem Quarz. */
+    private static void gate(VillageBuilder b) {
+        BlockState glass = Mirrors.MIRROR_GLASS.get().defaultBlockState();
+        for (BlockPos pos : gate()) {
+            b.set(pos.getX(), pos.getY(), pos.getZ(), glass);
+        }
+        for (int z = -1; z <= 1; z++) {
+            b.set(GATE_X, 3, z, Blocks.SMOOTH_QUARTZ.defaultBlockState());
+        }
+    }
+
+    /** Rückspiegel (der der Schatzkammer auf einem Sockel), Truhen, das Podest. */
     private static void details(VillageBuilder b, boolean[] octagon) {
         mirror(b, HALL_MIRROR, Direction.NORTH);
+        b.set(TREASURE_MIRROR.getX(), TREASURE_MIRROR.getY() - 1, TREASURE_MIRROR.getZ(), Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState());
         mirror(b, TREASURE_MIRROR, Direction.EAST);
-        for (int x = -HALF; x <= HALF; x++) {
-            for (int z = -HALF; z <= HALF; z++) {
-                b.set(x, ROOM_WALL, z, Blocks.STAINED_GLASS.pick(net.minecraft.world.item.DyeColor.WHITE).defaultBlockState());
-            }
-        }
         b.set(TREASURE_CHEST.getX(), 0, TREASURE_CHEST.getZ(), Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState());
         chest(b, TREASURE_CHEST, Direction.EAST, ModLootTables.MIRROR_TREASURE);
         chest(b, NORTH_CHEST, Direction.SOUTH, ModLootTables.MIRROR_CACHE);

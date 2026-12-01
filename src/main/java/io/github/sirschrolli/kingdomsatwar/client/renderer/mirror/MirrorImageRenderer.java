@@ -33,7 +33,7 @@ import org.jspecify.annotations.Nullable;
  */
 public class MirrorImageRenderer extends LivingEntityRenderer<MirrorImageEntity, AvatarRenderState, PlayerModel> {
     /** Silbrig-violett angehaucht: so sieht man, dass es nicht der Spieler selbst ist. */
-    private static final int TINT = 0xFFE4E0FF;
+    private static final int TINT = 0xFFC8C0F4;
 
     private final PlayerModel wide;
     private final PlayerModel slim;

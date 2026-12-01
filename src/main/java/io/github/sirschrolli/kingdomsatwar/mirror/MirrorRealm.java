@@ -36,8 +36,8 @@ import net.minecraft.world.level.levelgen.flat.FlatLayerInfo;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 
 /**
- * Das Spiegelreich (seit 3.2.2): ein silbernes Nichts hinter den alten Spiegeln – hell wie Quecksilber, tief unten ein Meer aus
- * weißen Wolken, in der Luft ein leises Glitzern. Für jeden Spiegel steht hier ein eigener Spiegelsaal ({@link MirrorHall}), jeder
+ * Das Spiegelreich (seit 3.2.2): ein lavendelfarbenes Nichts hinter den alten Spiegeln – hell, ohne Sonne und Sterne, tief unten ein
+ * Meer aus weißen Wolken, in der Luft ein leises Glitzern. Für jeden Spiegel steht hier ein eigener Spiegelsaal ({@link MirrorHall}), jeder
  * {@link #SPACING} Blöcke vom nächsten entfernt. Hier lässt sich nichts bauen und nichts abbauen, und niemand findet Schlaf.
  */
 public final class MirrorRealm {
@@ -51,8 +51,9 @@ public final class MirrorRealm {
     /** Abstand der Säle voneinander (jeder Spiegel bekommt seinen eigenen). */
     public static final int SPACING = 512;
 
-    private static final int SKY = 0xD8DDE8;
-    private static final int FOG = 0xECEFF6;
+    /** Ein Himmel in Lavendel, der Dunst etwas heller – davor leuchtet der weiße Saal. */
+    private static final int SKY = 0x8F8AD0;
+    private static final int FOG = 0xB9B3E6;
 
     private MirrorRealm() {}
 

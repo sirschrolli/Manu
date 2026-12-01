@@ -56,10 +56,16 @@ public class LeanLootModifier extends LootModifier {
         this.prefix = prefix;
     }
 
+    /**
+     * Schätze, die sich niemand nebenbei holt, bleiben, wie sie sind: seit 3.2.2 der Schatz eines Spiegelsaals (die alten Spiegel
+     * sind sehr selten, und man muss erst die eigenen Spiegelbilder besiegen).
+     */
+    private static final java.util.Set<String> EARNED = java.util.Set.of("chests/site/mirror_treasure");
+
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> loot, LootContext context) {
         Identifier id = context.getQueriedLootTableId();
-        if (id == null || !id.getPath().startsWith(this.prefix) || loot.isEmpty()) {
+        if (id == null || !id.getPath().startsWith(this.prefix) || loot.isEmpty() || EARNED.contains(id.getPath())) {
             return loot;
         }
         RandomSource random = context.getRandom();

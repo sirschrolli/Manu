@@ -7,8 +7,8 @@
       },
       "modifier": "overlay"
     },
-    "minecraft:visual/fog_color": "#eceff6",
-    "minecraft:visual/sky_color": "#d8dde8"
+    "minecraft:visual/fog_color": "#b9b3e6",
+    "minecraft:visual/sky_color": "#8f8ad0"
   },
   "carvers": [],
   "downfall": 0.0,
