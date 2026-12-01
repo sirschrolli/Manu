@@ -287,6 +287,44 @@ def labrys() -> Shape:
     return s
 
 
+# Das Entermesser (3.1.3): die gebogene Klinge, der Korb aus Messing, der umwickelte Griff
+CUTLASS: dict[str, UV] = {
+    "blade": (0, 0, 4, 14),         # die Klinge von vorn: links der Rücken, rechts die helle Schneide; oben die Spitze
+    "blade_edge": (4, 0, 5, 14),    # die schmalen Seiten der Klinge
+    "guard": (6, 0, 14, 2),         # die Parierstange von vorn
+    "guard_side": (6, 2, 14, 3),
+    "bow": (6, 3, 7, 10),           # der Bügel des Korbs (Stränge)
+    "bow_edge": (7, 3, 8, 10),
+    "shell": (8, 3, 12, 6),         # das durchbrochene Korbblech
+    "metal": (8, 6, 10, 8),         # Messing: Knauf
+    "metal_top": (10, 6, 12, 8),
+    "grip": (12, 3, 14, 10),        # der Griff mit Drahtwicklung
+    "quillon": (14, 3, 16, 7),      # das kurze, nach unten gebogene Parierende
+    "quillon_edge": (14, 7, 15, 11),
+}
+
+
+def cutlass() -> Shape:
+    """Das Entermesser der Piraten: Messingknauf, umwickelter Griff, um die Hand der Korb – ein Bügel vom Knauf zur Parierstange und
+    ein Korbblech auf beiden Seiten –, auf der anderen Seite ein kurzes, nach unten gebogenes Parierende; darüber die kurze, breite,
+    zum Rücken hin gebogene Klinge, zur Spitze breiter, die Schneide schwingt zur Spitze hinauf."""
+    s = Shape(CUTLASS)
+    g0, g1 = -2.4, 1.8
+    s.box(7.1, g0 - 1.2, 7.1, 8.9, g0, 8.9, "metal", cap="metal_top")                       # Knauf
+    s.box(7.42, g0, 7.42, 8.58, g1, 8.58, "grip", cap="metal_top")                          # Griff
+    s.box(5.7, g1, 7.25, 11.0, g1 + 0.9, 8.75, "guard", side="guard_side", cap="guard_side")  # Parierstange
+    for z0, z1 in ((6.95, 7.25), (8.75, 9.05)):                                              # Korbblech vorn und hinten
+        s.box(8.55, g1 - 1.7, z0, 10.75, g1 + 0.3, z1, "shell", side="bow_edge", cap="bow_edge")
+    s.box(10.2, g0 - 0.9, 7.6, 11.0, g1, 8.4, "bow", side="bow_edge", cap="bow_edge")        # der Bügel
+    s.box(8.9, g0 - 0.9, 7.6, 10.2, g0 - 0.15, 8.4, "bow", side="bow_edge", cap="bow_edge")  # sein Fuß am Knauf
+    s.chain(5.9, g1 + 0.45, 100, 30, [0.9, 0.8], (-0.4, -0.2), (0.4, 0.2), (1.0, 0.6), "quillon", "quillon_edge")
+    # die Klinge: gebogen zum Rücken (links), zur Spitze breiter; dann die Spitze, deren Schneide zum Rücken hinaufschwingt
+    x, y, angle = s.chain(8.25, g1 + 0.9, 0, [0, 3, 4, 5], [3.0, 2.8, 2.6, 2.2], (-1.2, -1.5), (1.2, 1.7), (0.55, 0.5),
+                          "blade", "blade_edge")
+    s.chain(x, y, angle + 4, [0, 10], [1.3, 0.8], (-1.5, -1.35), (1.7, -0.5), (0.5, 0.42), "blade", "blade_edge")
+    return s
+
+
 # Die Stücke: Name -> (Form, Vorlage der Texturbereiche)
 ITEMS: dict[str, tuple] = {
     "STEEL_SWORD": ("steel_sword", lambda: sword(SwordSpec())),
@@ -324,6 +362,7 @@ ITEMS: dict[str, tuple] = {
     "COMMAND_BATON": ("command_baton", command_baton),
     "SURVEYORS_ROD": ("surveyors_rod", surveyors_rod),
     "LABRYS": ("labrys", labrys),
+    "CUTLASS": ("cutlass", cutlass),
 }
 
 

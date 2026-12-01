@@ -65,6 +65,9 @@ public class SiteStructure extends Structure {
             case TROLL_DEN -> TrollDen.plan(context, terrain, seed);
             case LABYRINTH -> Labyrinth.plan(context, terrain, seed);
             case DEEP_DUNGEON -> DeepDungeon.plan(context, terrain, seed);
+            case PIRATE_SHIP -> PirateShip.plan(context, terrain, seed);
+            case PIRATE_BAY -> PirateBay.plan(context, terrain, seed);
+            case TREASURE_ISLE -> TreasureIsle.plan(context, terrain, seed);
             default -> Wonders.plan(this.kind, context, terrain, seed);
         };
     }

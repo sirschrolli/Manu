@@ -403,6 +403,14 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
                 .add(net.minecraft.world.level.biome.Biomes.WINDSWEPT_HILLS).add(net.minecraft.world.level.biome.Biomes.WINDSWEPT_FOREST)
                 .add(net.minecraft.world.level.biome.Biomes.MEADOW).add(net.minecraft.world.level.biome.Biomes.SNOWY_TAIGA)
                 .add(OverworldBiomes.ROYAL_MEADOWS);
+        // die Piraten (3.1.3): ihre Schiffe auf den gemäßigten und warmen Meeren, die Schatzinseln im flacheren warmen Wasser, die
+        // Buchten an Sandstränden
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.PIRATE_SHIP)).add(net.minecraft.world.level.biome.Biomes.OCEAN)
+                .add(net.minecraft.world.level.biome.Biomes.DEEP_OCEAN).add(net.minecraft.world.level.biome.Biomes.LUKEWARM_OCEAN)
+                .add(net.minecraft.world.level.biome.Biomes.DEEP_LUKEWARM_OCEAN).add(net.minecraft.world.level.biome.Biomes.WARM_OCEAN);
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.TREASURE_ISLE)).add(net.minecraft.world.level.biome.Biomes.OCEAN)
+                .add(net.minecraft.world.level.biome.Biomes.LUKEWARM_OCEAN).add(net.minecraft.world.level.biome.Biomes.WARM_OCEAN);
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.PIRATE_BAY)).add(net.minecraft.world.level.biome.Biomes.BEACH);
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.LABYRINTH)).add(net.minecraft.world.level.biome.Biomes.PLAINS)
                 .add(net.minecraft.world.level.biome.Biomes.SUNFLOWER_PLAINS).add(net.minecraft.world.level.biome.Biomes.MEADOW)
                 .add(net.minecraft.world.level.biome.Biomes.SAVANNA).add(net.minecraft.world.level.biome.Biomes.SAVANNA_PLATEAU)

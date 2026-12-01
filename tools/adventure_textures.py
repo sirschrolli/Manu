@@ -87,9 +87,53 @@ def labrys() -> st.Spr:
     return s
 
 
+GRIP = st.ramp("#4a2e1e", dark=0.16, light=0.8, cool=20)
+
+
+def cutlass() -> st.Spr:
+    """Das Entermesser (3.1.3), schräg wie ein Schwert: unten der Messingknauf und der dunkle Griff, um die Hand der Korb – ein
+    Messingbügel vom Knauf bis zur Parierstange –, oben die kurze, breite, leicht gebogene Klinge, zur Spitze breiter, die Schneide
+    hell, der Rücken dunkler, die Spitze schräg abgesetzt."""
+    import math
+    s = st.Spr(16, 16)
+    r = 1.0 / math.sqrt(2.0)
+    hilt = (5.0, 11.0)
+    for y in range(16):
+        for x in range(16):
+            cx, cy = x + 0.5 - hilt[0], y + 0.5 - hilt[1]
+            a = (cx - cy) * r                                    # längs der Klinge (zur Spitze positiv)
+            b = (cx + cy) * r                                    # quer dazu (positiv: Seite der Schneide)
+            px = None
+            if 0.9 < a <= 11.4:
+                c = 0.011 * a * a                                # die Biegung
+                hw = 1.0 + 0.06 * a                              # zur Spitze breiter
+                lo, hi = c - hw, c + hw
+                if a > 9.2:
+                    lo += (a - 9.2) * 1.1                        # die Spitze: vom Rücken her schräg abgesetzt
+                if lo <= b <= hi:
+                    if b > hi - 0.75:
+                        px = ("A", 6 if a > 2.5 else 5)          # die Schneide
+                    elif b < lo + 0.6:
+                        px = ("A", 2)                            # der Rücken
+                    else:
+                        px = ("A", 4 if (a + b) % 3 < 2 else 3)
+            if px is None and abs(a) <= 0.75 and -1.5 <= b <= 2.9:
+                px = ("B", 5 if a > 0 else 3)                    # die Parierstange
+            elif px is None and 2.1 <= b <= 2.9 and -5.2 <= a <= 0:
+                px = ("B", 4)                                    # der Korb: der Bügel vor der Hand
+            elif px is None and -5.9 <= a <= -5.0 and -0.8 <= b <= 2.9:
+                px = ("B", 5 if b < 0.6 else 4)                  # der Knauf und der Fuß des Bügels
+            elif px is None and abs(b) <= 0.62 and -4.9 < a < -0.9:
+                px = ("C", 4 if (x + y) % 2 else 2)              # der umwickelte Griff
+            if px is not None:
+                s.set(x, y, px)
+    return s
+
+
 def build(put: Callable[[str, Image.Image], None]) -> None:
     put("item/caravan_casket", casket().outline(prefer=("B", "A")).image({"A": WOOD, "B": BRASS, "C": SEAL}))
     put("item/labrys", labrys().outline(prefer=("A", "B")).image({"A": STEEL, "B": BRONZE, "C": ASH, "D": DARK_LEATHER}))
+    put("item/cutlass", cutlass().outline(prefer=("A", "B")).image({"A": STEEL, "B": BRASS, "C": GRIP}))
 
 
 if __name__ == "__main__":

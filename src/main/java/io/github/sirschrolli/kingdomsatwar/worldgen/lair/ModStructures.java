@@ -531,6 +531,11 @@ public final class ModStructures {
                 case LABYRINTH -> spread(36, 12, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_009, castles);
                 // der Tiefe Kerker (3.1.2): ein Turmstumpf über der Erde verrät ihn – etwa so selten wie das Labyrinth
                 case DEEP_DUNGEON -> spread(38, 13, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_011, castles);
+                // die Piraten (3.1.3): Schiffe auf offenem Meer, Buchten an flachen Stränden (seltener: nicht jeder Strand taugt),
+                // die Schatzinseln dichter – die Schatzkarten sollen eine in der Nähe finden
+                case PIRATE_SHIP -> spread(34, 11, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_013, castles);
+                case PIRATE_BAY -> spread(30, 10, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_015, castles);
+                case TREASURE_ISLE -> spread(24, 8, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_017, castles);
                 // die Bauwerke von 2.0 teilen sich je Dimension eine Verteilung (siehe unten)
                 default -> null;
             };
@@ -665,6 +670,13 @@ public final class ModStructures {
                                             io.github.sirschrolli.kingdomsatwar.registry.ModEntities.BANDIT_ARCHER.get(),
                                             net.minecraft.util.valueproviders.ConstantInt.of(1)), 1)
                                     .build()));
+            // auf den Piratenschiffen und in den Piratenbuchten (3.1.3) tauchen im Dunkeln immer wieder Piraten auf
+            case PIRATE_SHIP, PIRATE_BAY -> java.util.Map.of(
+                    net.minecraft.world.entity.MobCategory.MONSTER, new net.minecraft.world.level.levelgen.structure.StructureSpawnOverride(
+                            net.minecraft.world.level.levelgen.structure.StructureSpawnOverride.BoundingBoxType.PIECE,
+                            net.minecraft.util.random.WeightedList.of(new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
+                                    io.github.sirschrolli.kingdomsatwar.registry.ModEntities.PIRATE.get(),
+                                    net.minecraft.util.valueproviders.ConstantInt.of(1)))));
             // in der Kathedrale herrscht Stille: dort entsteht nichts von selbst (wie in der antiken Stadt)
             case SILENT_CATHEDRAL -> {
                 var none = new net.minecraft.world.level.levelgen.structure.StructureSpawnOverride(

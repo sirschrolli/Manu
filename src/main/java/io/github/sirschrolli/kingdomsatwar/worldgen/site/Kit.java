@@ -754,6 +754,40 @@ final class Kit {
         }
     }
 
+    /**
+     * Eine Palme (seit 3.1.3) auf dem Boden bei y = {@code base}: ein schlanker Stamm aus Tropenholz, der sich zweimal zur Seite
+     * {@code lean} versetzt, oben ein Stern aus Wedeln, die an den Spitzen hängen, und zwei Kokosnüsse (Kakaofrüchte) quer zur Neigung.
+     */
+    static void palm(VillageBuilder b, int cx, int base, int cz, Direction lean, int height) {
+        int x = cx;
+        int z = cz;
+        for (int i = 0; i < height; i++) {
+            if (i == height / 2 || i == height - 2) {
+                b.set(x, base + i, z, Blocks.JUNGLE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, lean.getAxis()));
+                x += lean.getStepX();
+                z += lean.getStepZ();
+            }
+            b.set(x, base + i, z, s(Blocks.JUNGLE_LOG));
+        }
+        int top = base + height - 1;
+        BlockState leaves = Blocks.JUNGLE_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true);
+        b.set(x, top + 1, z, leaves);
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            for (int i = 1; i <= 3; i++) {
+                b.set(x + d.getStepX() * i, top + 1 - (i == 3 ? 1 : 0), z + d.getStepZ() * i, leaves);
+            }
+            b.set(x + d.getStepX() * 3, top - 1, z + d.getStepZ() * 3, leaves);
+            Direction c = d.getClockWise();
+            b.set(x + d.getStepX() + c.getStepX(), top + 1, z + d.getStepZ() + c.getStepZ(), leaves);
+            b.set(x + (d.getStepX() + c.getStepX()) * 2, top, z + (d.getStepZ() + c.getStepZ()) * 2, leaves);
+        }
+        for (Direction side : new Direction[] {lean.getClockWise(), lean.getCounterClockWise()}) {
+            b.set(x + side.getStepX(), top - 1, z + side.getStepZ(), Blocks.COCOA.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.CocoaBlock.FACING, side.getOpposite())
+                    .setValue(net.minecraft.world.level.block.CocoaBlock.AGE, 2));
+        }
+    }
+
     /** Unter Wasser: der Zustand, mit Wasser gefüllt, wo er das kann (Treppen, Stufen, Zäune, Laternen, Truhen …). */
     static BlockState wet(BlockState state) {
         return state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED)

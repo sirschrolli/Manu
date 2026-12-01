@@ -94,7 +94,50 @@ MATS: dict[str, Mat] = {
     "surveyors_rod": Mat(ROD_RED, handle=ROD_RED, fitting=at.BRASS),
     # die Labrys (3.1.1): Stahl, Esche, dunkles Leder, Bronze
     "labrys": Mat(at.STEEL, handle=ASH_WOOD, wrap=at.DARK_LEATHER, fitting=BRONZE),
+    # das Entermesser (3.1.3): Stahl, Messing, dunkler Griff mit Drahtwicklung
+    "cutlass": Mat(at.STEEL, wrap=at.DARK_LEATHER, fitting=at.BRASS),
 }
+
+
+def _cutlass(name: str, m: Mat) -> tuple[Image.Image, Image.Image]:
+    """Das Entermesser: die Klinge zum Rücken (links) dunkler, zur Schneide (rechts) hell geschliffen, eine feine Linie, wo der
+    Schliff beginnt; das Messing des Korbs mit durchbrochenem Blech (dunkle Löcher), der Griff schwarz mit Messingdraht."""
+    R = models.CUTLASS
+    img, glow = at._blank()
+    edge = m.edge or m.head
+
+    def blade(x, y, w, h):
+        u = x / max(1, w - 1)
+        if u > 0.86:
+            return _lv(edge, 6)
+        if abs(u - 0.66) < 0.06:
+            return _lv(m.head, 3)                                          # wo die Schneide angeschliffen ist
+        if u < 0.12:
+            return _lv(m.head, 2)                                          # der Rücken
+        level = 4 if u < 0.6 else 5
+        if h01(x, y, 131) < 0.05:
+            level -= 1
+        return _lv(m.head, level)
+    paint(img, R["blade"], blade)
+    paint(img, R["blade_edge"], lambda x, y, w, h: _lv(edge, 5 if y % 4 else 6))
+    paint(img, R["guard"], at.metal(m.fitting))
+    paint(img, R["guard_side"], at.metal(m.fitting, 3.5))
+    paint(img, R["bow"], lambda x, y, w, h: _lv(m.fitting, 5 if x == 0 else 4))
+    paint(img, R["bow_edge"], lambda x, y, w, h: _lv(m.fitting, 3))
+
+    def shell(x, y, w, h):
+        if x in (0, w - 1) or y in (0, h - 1):
+            return _lv(m.fitting, 5 if y == 0 else 3)
+        if (x + y) % 3 == 0:
+            return _lv(m.fitting, 1)                                       # die Löcher im Korbblech
+        return _lv(m.fitting, 4)
+    paint(img, R["shell"], shell)
+    paint(img, R["metal"], at.metal(m.fitting))
+    paint(img, R["metal_top"], at.top(m.fitting))
+    paint(img, R["grip"], lambda x, y, w, h: _lv(m.fitting, 4) if y % 3 == 1 else _lv(m.wrap, 2 if x == 0 else 3))
+    paint(img, R["quillon"], lambda x, y, w, h: _lv(m.fitting, 5 if x == 0 else 4))
+    paint(img, R["quillon_edge"], lambda x, y, w, h: _lv(m.fitting, 3))
+    return img, glow
 
 
 # =============================================================================
@@ -299,6 +342,8 @@ def atlas(name: str) -> tuple[Image.Image, Image.Image]:
     m = MATS[name]
     if name == "labrys":
         return _labrys(name, m)
+    if name == "cutlass":
+        return _cutlass(name, m)
     if name.endswith("_sword") or name in ("moonsilver_blade", "meteor_blade"):
         return _sword(name, m)
     if name == "troll_club":

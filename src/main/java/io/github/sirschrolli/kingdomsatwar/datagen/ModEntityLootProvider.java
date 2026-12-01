@@ -138,6 +138,30 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         this.add(ModEntities.BANDIT_ARCHER.get(), banditLoot(true));
         // der Hauptmann einer gesuchten Bande (2.3.2): wie seine Leute – den Siegelring lässt er immer fallen (im Code)
         this.add(io.github.sirschrolli.kingdomsatwar.registry.Bounty.BANDIT_CAPTAIN.get(), banditLoot(false));
+        // Piraten (3.1.3): ein paar Münzen, Rum, Fisch oder Pulver; der Kapitän Gold und Silber – und manchmal die Schatzkarte
+        // (das Entermesser fällt über die Ausrüstung, selten)
+        this.add(ModEntities.PIRATE.get(), LootTable.lootTable()
+                .withPool(LootPool.lootPool()
+                        .setRolls(ContextIntProviders.exactly(1))
+                        .add(LootItem.lootTableItem(ModItems.BRONZE_COIN.get())
+                                .apply(SetItemCountFunction.setCount(ContextIntProviders.between(0, 3)))
+                                .apply(EnchantedCountIncreaseFunction.lootingMultiplier(this.enchantments, ContextFloatProviders.between(0.0f, 1.0f)))))
+                .withPool(LootPool.lootPool()
+                        .setRolls(ContextIntProviders.exactly(1))
+                        .add(LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.Cuisine.RUM.get()).setWeight(2))
+                        .add(LootItem.lootTableItem(Items.COD).setWeight(3)
+                                .apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 2))))
+                        .add(LootItem.lootTableItem(Items.GUNPOWDER).setWeight(2)
+                                .apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 2))))
+                        .add(LootItem.lootTableItem(Items.GOLD_NUGGET).setWeight(2)
+                                .apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 3))))
+                        .add(EmptyLootItem.emptyItem().setWeight(6))));
+        this.add(ModEntities.PIRATE_CAPTAIN.get(), LootTable.lootTable()
+                .withPool(material(ModItems.SILVER_COIN.get(), 1, 3))
+                .withPool(rare(ModItems.GOLD_COIN.get(), 0.25f, 0.05f))
+                .withPool(chance(io.github.sirschrolli.kingdomsatwar.registry.Cuisine.RUM.get(), 0.5f))
+                .withPool(rare(ModItems.GEMSTONE.get(), 0.2f, 0.03f))
+                .withPool(ModChestLootProvider.pirateMap(this.output.lookup(net.minecraft.core.registries.Registries.STRUCTURE), 0.35f)));
 
         // Eigene Hof- und Weidetiere: dieselbe Beute wie die Vanilla-Tiere (Wolle nach Farbe, Braten im Feuer …)
         this.add(ModEntities.CATTLE.get(), vanillaLoot(net.minecraft.world.entity.EntityTypes.COW));

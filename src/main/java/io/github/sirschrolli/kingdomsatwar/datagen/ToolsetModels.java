@@ -45,6 +45,8 @@ final class ToolsetModels {
         // die Labrys des Minotaurus (3.1.1): lang und breit – aus eigener Sicht kleiner und zur Mitte gerückt
         MonsterGearModels.weapon(items, io.github.sirschrolli.kingdomsatwar.registry.Adventures.LABRYS.get(), "labrys", ToolsetShapes.LABRYS, 0.5f,
                 3.0f);
+        // das Entermesser der Piraten (3.1.3): kurz und breit – gehalten wie ein Schwert
+        sword(items, io.github.sirschrolli.kingdomsatwar.registry.Adventures.CUTLASS.get(), "cutlass", ToolsetShapes.CUTLASS);
     }
 
     private static void sword(ItemModelGenerators items, Item item, String name, float[][] parts) {

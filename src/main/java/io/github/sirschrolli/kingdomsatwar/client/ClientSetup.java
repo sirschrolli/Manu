@@ -128,6 +128,7 @@ public final class ClientSetup {
         event.registerLayerDefinition(ModModelLayers.SOLDIER_RANK,
                 () -> SoldierModel.createLayer(new net.minecraft.client.model.geom.builders.CubeDeformation(0.3f)));
         event.registerLayerDefinition(ModModelLayers.CITIZEN, io.github.sirschrolli.kingdomsatwar.client.model.CitizenModel::createLayer);
+        event.registerLayerDefinition(ModModelLayers.PIRATE, io.github.sirschrolli.kingdomsatwar.client.model.PirateModel::createLayer);
         event.registerLayerDefinition(ModModelLayers.PYRRHON, PyrrhonGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.NYXAR, io.github.sirschrolli.kingdomsatwar.client.model.geom.NyxarGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.GLACIARA, io.github.sirschrolli.kingdomsatwar.client.model.geom.GlaciaraGeometry::createLayer);
@@ -228,6 +229,8 @@ public final class ClientSetup {
         ModEntities.DRAGONS.values().forEach(type -> event.registerEntityRenderer(type.get(), DragonRenderer::new));
         ModEntities.SOLDIERS.values().forEach(type -> event.registerEntityRenderer(type.get(), SoldierRenderer::new));
         event.registerEntityRenderer(ModEntities.BANDIT.get(), BanditRenderer::new);
+        event.registerEntityRenderer(ModEntities.PIRATE.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.PirateRenderer::new);
+        event.registerEntityRenderer(ModEntities.PIRATE_CAPTAIN.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.PirateRenderer::new);
         ModEntities.REALM_WARRIORS.values().forEach(type -> event.registerEntityRenderer(type.get(),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.RealmWarriorRenderer::new));
         event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Envoys.REALM_ENVOY.get(),

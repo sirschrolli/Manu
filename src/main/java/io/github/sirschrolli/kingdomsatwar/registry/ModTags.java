@@ -142,6 +142,15 @@ public final class ModTags {
         private Enchantments() {}
     }
 
+    /** Bauwerk-Tags der Mod. */
+    public static final class Structures {
+        /** Wohin die Schatzkarten der Piraten führen (seit 3.1.3): zur Schatzinsel. */
+        public static final TagKey<net.minecraft.world.level.levelgen.structure.Structure> ON_PIRATE_MAPS = TagKey.create(Registries.STRUCTURE,
+                KingdomsAtWar.id("on_pirate_maps"));
+
+        private Structures() {}
+    }
+
     public static final class Biomes {
         /** Hier ziehen nachts Banditen umher. */
         public static final TagKey<Biome> HAS_BANDITS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_bandits"));

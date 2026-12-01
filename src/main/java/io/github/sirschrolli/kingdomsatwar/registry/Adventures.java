@@ -53,6 +53,32 @@ public final class Adventures {
     public static final DeferredItem<SpawnEggItem> MINOTAUR_SPAWN_EGG = legend(ModItems.ITEMS.registerItem("minotaur_spawn_egg", SpawnEggItem::new,
             p -> p.spawnEgg(ModEntities.MINOTAUR.get())));
 
+    // =====================================================================================
+    // Piraten (3.1.3)
+    // =====================================================================================
+
+    /** Werkstoff des Entermessers: Eisen – kurz und breit, schnell geführt. */
+    public static final ToolMaterial CUTLASS_MATERIAL = new ToolMaterial(BlockTags.INCORRECT_FOR_IRON_TOOL, 300, 6.0f, 2.0f, 14,
+            ItemTags.IRON_TOOL_MATERIALS);
+
+    /**
+     * Das Entermesser: der kurze, breite, leicht gebogene Säbel der Piraten mit Korb um die Hand – ein Schwert, etwas schwächer als eines
+     * aus Eisen, dafür schneller geführt. Nur bei Piraten zu finden (selten).
+     */
+    public static final DeferredItem<Item> CUTLASS = gear(ModItems.ITEMS.registerSimpleItem("cutlass",
+            p -> p.sword(CUTLASS_MATERIAL, 3.0f, -2.2f).rarity(Rarity.UNCOMMON).component(DataComponents.LORE, ModItems.lore("cutlass", 1))));
+
+    /** Die Spawn-Eier der Piraten (im Tab der Königreiche bei den Banditen). */
+    public static final DeferredItem<SpawnEggItem> PIRATE_SPAWN_EGG = addTo(ModItems.ITEMS.registerItem("pirate_spawn_egg", SpawnEggItem::new,
+            p -> p.spawnEgg(ModEntities.PIRATE.get())));
+    public static final DeferredItem<SpawnEggItem> PIRATE_CAPTAIN_SPAWN_EGG = addTo(ModItems.ITEMS.registerItem("pirate_captain_spawn_egg",
+            SpawnEggItem::new, p -> p.spawnEgg(ModEntities.PIRATE_CAPTAIN.get())));
+
+    private static <T extends Item> DeferredItem<T> addTo(DeferredItem<T> item) {
+        ModItems.KINGDOM_TAB.add(item);
+        return item;
+    }
+
     private static <T extends Item> DeferredItem<T> gear(DeferredItem<T> item) {
         ModItems.EQUIPMENT_TAB.add(item);
         return item;

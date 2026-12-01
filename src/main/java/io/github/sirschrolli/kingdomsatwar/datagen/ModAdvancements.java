@@ -917,7 +917,13 @@ final class ModAdvancements extends AdvancementSubProvider {
                         "Find a forgotten vault deep underground", "Finde ein vergessenes Gewölbe tief unter der Erde"},
                 {"labyrinth", vanilla(Items.OAK_LEAVES), "Amazed", "Verirrt", "Find a labyrinth", "Finde ein Labyrinth"},
                 {"deep_dungeon", vanilla(Items.IRON_CHAIN), "Into the Depths", "Hinab in die Tiefe", "Find a deep dungeon",
-                        "Finde einen Tiefen Kerker"}};
+                        "Finde einen Tiefen Kerker"},
+                {"pirate_ship", io.github.sirschrolli.kingdomsatwar.registry.Adventures.CUTLASS, "Jolly Roger", "Totenkopfflagge",
+                        "Find a pirate ship", "Finde ein Piratenschiff"},
+                {"pirate_bay", io.github.sirschrolli.kingdomsatwar.registry.Cuisine.RUM, "Yo Ho Ho", "Jo-ho-ho", "Find a pirate bay",
+                        "Finde eine Piratenbucht"},
+                {"treasure_isle", vanilla(Items.BURIED_TREASURE_MAP), "X Marks the Spot", "X markiert die Stelle", "Find a treasure isle",
+                        "Finde eine Schatzinsel"}};
         B wanderer = node("adventure/wanderer", "adventure/root", vanilla(Items.COMPASS)).challenge();
         for (Object[] s : sites) {
             String structure = (String) s[0];
@@ -932,6 +938,13 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("adventure/deep_dungeon_bottom", "adventure/deep_dungeon", vanilla(Items.SOUL_LANTERN)).goal().when("bottom", p -> granted())
                 .text("Rock Bottom", "Bis auf den Grund", "Reach the deepest level of a deep dungeon",
                         "Erreiche die tiefste Ebene eines Tiefen Kerkers");
+        // die Piraten (3.1.3): den Kapitän besiegen; den Schatz der Schatzinsel ausgraben (das meldet PirateEvents)
+        node("adventure/pirate_captain", "adventure/pirate_ship", vanilla(Items.SPYGLASS))
+                .when("captain", p -> p.kill(ModEntities.PIRATE_CAPTAIN.get()))
+                .text("Keelhauled", "Kielgeholt", "Defeat a pirate captain", "Besiege einen Piratenkapitän");
+        node("adventure/pirate_treasure", "adventure/treasure_isle", vanilla(Items.HEART_OF_THE_SEA)).goal().when("treasure", p -> granted())
+                .text("Dead Men Tell No Tales", "Tote reden nicht", "Dig up the treasure of a treasure isle",
+                        "Grabe den Schatz einer Schatzinsel aus");
         // die Kreaturen der Nacht
         Object[][] creatures = {
                 {ModEntities.WEREWOLF, vanilla(Items.BONE), "Silver Bullet", "Silberkugel", "Defeat a werewolf", "Besiege einen Werwolf"},

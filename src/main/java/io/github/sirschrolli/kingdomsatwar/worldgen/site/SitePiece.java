@@ -136,6 +136,9 @@ public class SitePiece extends StructurePiece {
             case TROLL_DEN -> TrollDen.build(b, this);
             case LABYRINTH -> Labyrinth.build(b, this);
             case DEEP_DUNGEON -> DeepDungeon.build(b, this);
+            case PIRATE_SHIP -> PirateShip.build(b, this);
+            case PIRATE_BAY -> PirateBay.build(b, this);
+            case TREASURE_ISLE -> TreasureIsle.build(b, this);
             default -> Wonders.build(this.kind, b, this);
         }
         b.finish();

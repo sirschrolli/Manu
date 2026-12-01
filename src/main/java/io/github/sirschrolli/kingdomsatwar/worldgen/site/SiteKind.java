@@ -118,6 +118,21 @@ public enum SiteKind implements StringRepresentable {
      * zuunterst bewachen zwei Höhlentrolle die Schatzkammer. Zuletzt gebaut (nach Erzen und Höhlen, die er absperrt).
      */
     DEEP_DUNGEON(GenerationStep.Decoration.TOP_LAYER_MODIFICATION),
+    /**
+     * Piratenschiff (seit 3.1.3): eine Brigg mit schwarzen Segeln, vor Anker auf offenem Meer – Kanonen an Deck, die Kajüte des
+     * Kapitäns im Heck, unten der Laderaum; an Bord die Mannschaft. Zuletzt gebaut.
+     */
+    PIRATE_SHIP(GenerationStep.Decoration.TOP_LAYER_MODIFICATION),
+    /**
+     * Piratenbucht (seit 3.1.3): ein Schlupfwinkel an der Küste – ein Steg mit einer Schaluppe, Hütten auf Pfählen, eine Schenke,
+     * ein Ausguck mit Kanone; dort hausen Piraten. Zuletzt gebaut.
+     */
+    PIRATE_BAY(GenerationStep.Decoration.TOP_LAYER_MODIFICATION),
+    /**
+     * Schatzinsel (seit 3.1.3): eine kleine Sandinsel mit Palmen und einem Wrack am Strand; unter dem Steinmal ist der Schatz
+     * vergraben – die Schatzkarten der Piraten führen hierher. Zuletzt gebaut.
+     */
+    TREASURE_ISLE(GenerationStep.Decoration.TOP_LAYER_MODIFICATION),
 
     // =====================================================================================
     // Die Bauwerke von 2.0: sechs neue in jeder Dimension (siehe Wonders) – alle ganz zuletzt gebaut

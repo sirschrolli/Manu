@@ -168,6 +168,7 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
         add(ItemTags.PICKAXES, ModItems.STEEL_PICKAXE);
         add(ItemTags.AXES, ModItems.STEEL_AXE, ModItems.DRACONIUM_AXE);
         add(ItemTags.AXES, io.github.sirschrolli.kingdomsatwar.registry.Adventures.LABRYS);
+        add(ItemTags.SWORDS, io.github.sirschrolli.kingdomsatwar.registry.Adventures.CUTLASS);
         add(ItemTags.SHOVELS, ModItems.STEEL_SHOVEL);
         add(ItemTags.HOES, ModItems.STEEL_HOE);
         add(ItemTags.HEAD_ARMOR, ModItems.STEEL_HELMET, ModItems.KONTERIT_HELMET, ModItems.GEMSTONE_CROWN,

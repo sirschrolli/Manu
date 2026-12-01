@@ -62,5 +62,7 @@ public class ModStructureTagsProvider extends TagsProvider<Structure> {
         this.tag(StructureTags.ON_SNOWY_VILLAGE_MAPS).replace().add(ModStructures.village(VillageStyle.NORDIC));
         this.tag(StructureTags.ON_DESERT_VILLAGE_MAPS).replace().add(ModStructures.village(VillageStyle.CLAY));
         this.tag(StructureTags.ON_SAVANNA_VILLAGE_MAPS).replace().add(ModStructures.village(VillageStyle.CLAY));
+        // die Schatzkarten der Piraten (3.1.3) führen zur Schatzinsel
+        this.tag(io.github.sirschrolli.kingdomsatwar.registry.ModTags.Structures.ON_PIRATE_MAPS).add(ModStructures.site(SiteKind.TREASURE_ISLE));
     }
 }

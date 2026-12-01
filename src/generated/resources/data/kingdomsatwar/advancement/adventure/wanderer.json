@@ -183,6 +183,34 @@
       },
       "trigger": "minecraft:location"
     },
+    "pirate_bay": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:pirate_bay"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
+    "pirate_ship": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:pirate_ship"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
     "robber_castle": {
       "conditions": {
         "player": {
@@ -219,6 +247,20 @@
           "predicate": {
             "minecraft:location": {
               "structures": "kingdomsatwar:sunken_temple"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
+    "treasure_isle": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:treasure_isle"
             }
           }
         }
@@ -320,6 +362,15 @@
     ],
     [
       "deep_dungeon"
+    ],
+    [
+      "pirate_ship"
+    ],
+    [
+      "pirate_bay"
+    ],
+    [
+      "treasure_isle"
     ]
   ],
   "sends_telemetry_event": true

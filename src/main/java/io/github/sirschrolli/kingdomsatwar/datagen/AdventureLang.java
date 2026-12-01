@@ -3,7 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.datagen;
 /**
  * Texte zu den Abenteuern (3.1): die Questreihen (Geschichten in Kapiteln, das Fenster des Gildenherolds, Meldungen im Chat), die
  * Schatulle der Karawane und das Wagenrad; seit 3.1.1 das Labyrinth, der Minotaurus und seine Labrys; seit 3.1.2 die Ebenen des
- * Tiefen Kerkers.
+ * Tiefen Kerkers; seit 3.1.3 die Piraten.
  */
 final class AdventureLang {
     private AdventureLang() {}
@@ -23,6 +23,34 @@ final class AdventureLang {
         masters(text);
         labyrinth(text);
         deepDungeon(text);
+        pirates(text);
+    }
+
+    /** Die Piraten (3.1.3): die Wesen, das Entermesser, die Schatzkarte, die Namen und Rufe der Kapitäne. */
+    private static void pirates(HeroLang.Text text) {
+        text.add("entity.kingdomsatwar.pirate", "Pirate", "Pirat");
+        text.add("entity.kingdomsatwar.pirate_captain", "Pirate Captain", "Piratenkapitän");
+        text.add("item.kingdomsatwar.pirate_spawn_egg", "Pirate Spawn Egg", "Piraten-Spawn-Ei");
+        text.add("item.kingdomsatwar.pirate_captain_spawn_egg", "Pirate Captain Spawn Egg", "Piratenkapitän-Spawn-Ei");
+        text.add("item.kingdomsatwar.cutlass", "Cutlass", "Entermesser");
+        text.add("lore.kingdomsatwar.cutlass.1", "Short, broad and quick – the blade of pirates", "Kurz, breit und schnell – die Klinge der Piraten");
+        text.add("item.kingdomsatwar.pirate_treasure_map", "Pirate Treasure Map", "Schatzkarte der Piraten");
+        String[][] names = {{"Captain Redbeard", "Kapitän Rotbart"}, {"Captain One-Eye", "Kapitän Einauge"},
+                {"Captain Sharktooth", "Kapitän Haifischzahn"}, {"Captain Powderkeg", "Kapitän Pulverfass"},
+                {"Captain Saltbeard", "Kapitän Salzbart"}, {"Captain Keelhauler", "Kapitän Kielholer"},
+                {"Captain Crookblade", "Kapitän Krummsäbel"}, {"Captain Gallowsrope", "Kapitän Galgenstrick"}};
+        for (int i = 0; i < names.length; i++) {
+            text.add("entity.kingdomsatwar.pirate_captain.name." + i, names[i][0], names[i][1]);
+        }
+        text.add("pirate.kingdomsatwar.shout", "%s: “%s”", "%s: „%s“");
+        String[][] spotted = {{"All hands on deck!", "Alle Mann an Deck!"}, {"Board 'em, lads!", "Entert sie, Jungs!"},
+                {"You'll be keelhauled for this!", "Dafür wirst du kielgeholt!"}};
+        String[][] death = {{"My treasure… you'll never find it…", "Mein Schatz … den findet ihr nie …"}, {"A curse upon ye!", "Fluch über euch!"},
+                {"Tell the crew… the map…", "Sagt der Mannschaft … die Karte …"}};
+        for (int i = 0; i < 3; i++) {
+            text.add("pirate.kingdomsatwar.shout.spotted." + i, spotted[i][0], spotted[i][1]);
+            text.add("pirate.kingdomsatwar.shout.death." + i, death[i][0], death[i][1]);
+        }
     }
 
     /** Die Ebenen des Tiefen Kerkers (3.1.2): ihr Name groß im Bild, darunter wie tief. */

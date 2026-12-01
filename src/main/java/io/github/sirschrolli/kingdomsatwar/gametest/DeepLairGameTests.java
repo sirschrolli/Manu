@@ -542,7 +542,7 @@ final class DeepLairGameTests {
     }
 
     /** Alles in dem Kasten wird Luft, alle Wesen darin verschwinden (Spieler bleiben). */
-    private static void clearBox(ServerLevel level, BoundingBox box) {
+    static void clearBox(ServerLevel level, BoundingBox box) {
         for (Entity e : level.getEntities((Entity) null, AABB.of(box).inflate(2.0), e -> !(e instanceof ServerPlayer))) {
             e.discard();
         }
@@ -554,7 +554,7 @@ final class DeepLairGameTests {
         }
     }
 
-    private static int countIn(ServerLevel level, BoundingBox box, Predicate<BlockEntity> test) {
+    static int countIn(ServerLevel level, BoundingBox box, Predicate<BlockEntity> test) {
         int n = 0;
         for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
             BlockEntity be = level.getBlockEntity(pos);
@@ -576,7 +576,7 @@ final class DeepLairGameTests {
      * hinauf (mit Sprung) oder bis drei hinab. Türen, Schädel, Spinnweben, Teppiche, Kerzen, Ketten und Drähte stehen nicht im Weg.
      * Gibt die Zahl der Schritte bis zum Ziel zurück (−1: kein Weg).
      */
-    private static int walk(ServerLevel level, BlockPos from, BlockPos to, BoundingBox box) {
+    static int walk(ServerLevel level, BlockPos from, BlockPos to, BoundingBox box) {
         java.util.Map<BlockPos, Integer> seen = new java.util.HashMap<>();
         java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>();
         seen.put(from, 0);
@@ -615,7 +615,7 @@ final class DeepLairGameTests {
     }
 
     /** Hält dieser Block einen Menschen nicht auf? */
-    private static boolean free(ServerLevel level, BlockPos pos) {
+    static boolean free(ServerLevel level, BlockPos pos) {
         BlockState st = level.getBlockState(pos);
         return st.getCollisionShape(level, pos).isEmpty() || st.getBlock() instanceof DoorBlock || st.is(Blocks.SKELETON_SKULL)
                 || st.is(Blocks.COBWEB) || st.is(net.minecraft.tags.BlockTags.WOOL_CARPETS) || st.is(Blocks.MOSS_CARPET)

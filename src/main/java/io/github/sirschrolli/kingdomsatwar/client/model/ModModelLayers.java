@@ -12,6 +12,8 @@ public final class ModModelLayers {
     public static final ModelLayerLocation SOLDIER = new ModelLayerLocation(KingdomsAtWar.id("soldier"), "main");
     /** Rangabzeichen der Soldaten (Schärpe, Ärmelstreifen, Schulterstücke) knapp über der Rüstung. */
     public static final ModelLayerLocation SOLDIER_RANK = new ModelLayerLocation(KingdomsAtWar.id("soldier"), "rank");
+    /** Piraten (seit 3.1.3): wie die Soldaten, dazu der Dreispitz des Kapitäns. */
+    public static final ModelLayerLocation PIRATE = new ModelLayerLocation(KingdomsAtWar.id("pirate"), "main");
     /** Bürger der eigenen Siedlung. */
     public static final ModelLayerLocation CITIZEN = new ModelLayerLocation(KingdomsAtWar.id("citizen"), "main");
 

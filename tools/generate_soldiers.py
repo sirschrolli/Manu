@@ -51,6 +51,8 @@ PARTS = {
     "cape": (64, 0, 10, 16, 1),
     "plume_holder": (64, 20, 2, 2, 2), "plume": (72, 20, 1, 6, 4),
     "quiver": (64, 32, 4, 11, 3), "fletching": (64, 48, 3, 3, 2),
+    # der Dreispitz der Piratenkapitäne (3.1.3, client/model/PirateModel.java): Kopf und ein Krempenstück (alle drei gleich)
+    "tricorne": (88, 0, 9, 3, 9), "brim": (88, 14, 15, 3, 1),
 }
 
 
@@ -1254,6 +1256,196 @@ def paint_bandit(variant: int, archer: bool) -> Skin:
 
 
 # =============================================================================
+# Piraten (3.1.3)
+# =============================================================================
+
+NAVY = pal("#141c34", "#1f2c50", "#2c3e6e", "#3d5490", "#5670ae")
+SHIRT = pal("#9c9686", "#bdb6a4", "#d8d2c0", "#ebe6d6", "#f8f5ea")
+CANVAS = pal("#3a3226", "#544834", "#6e5f44", "#887656", "#a08c68")
+SLATE = pal("#24262c", "#33363e", "#454952", "#5a5f6a", "#72777f")
+FELT = pal("#0c0b0e", "#16141a", "#211e26", "#2e2a34", "#3c3744")
+COAT = pal("#2e0a10", "#4a1018", "#6a1822", "#86222c", "#a2343a")
+
+
+def stripes(light: list[Color], dark: list[Color], seed: str, start: int = 0) -> Callable:
+    """Ein quergestreiftes Hemd: helle und farbige Streifen im Wechsel, hier und da ein Fleck."""
+    def f(x, y, w, h):
+        ramp = light if (y + start) % 2 == 0 else dark
+        i = 2 + (-1 if h01("stripe", seed, x, y) < 0.14 else 0)
+        return ramp[i]
+    return f
+
+
+def bandana(s: Skin, cloth_ramp: list[Color], spots: Color | None, seed: str):
+    """Ein Kopftuch auf der zweiten Schicht: Stirn und Scheitel bedeckt, hinten der Knoten mit zwei Zipfeln."""
+    def cl(x, y, w, h):
+        if spots is not None and (x * 3 + y * 5) % 7 == 0:
+            return spots
+        return cloth(cloth_ramp, 3, seed)(x, y, w, h)
+    codes = {"B": cl, "b": cloth_ramp[1], "d": cloth_ramp[2], "K": cloth_ramp[4]}
+    s.fill("hat", "top", cl)
+    s.art("hat", "front", ["BBBBBBBB", "bBBBBBBb", "        ", "        ", "        ", "        ", "        ", "        "], codes)
+    side = ["BBBBBBBB", "BBBBBBBb", "bbB     ", "        ", "        ", "        ", "        ", "        "]
+    s.art("hat", "right", side, codes)
+    s.art("hat", "left", [r[::-1] for r in side], codes)
+    s.art("hat", "back", ["BBBBBBBB", "BBBBBBBB", "bBBKKBBb", " bdBBd  ", "  dBBd  ", "  b  b  ", "        ", "        "], codes)
+    s.clear("hat", ("bottom",))
+
+
+def paint_pirate(variant: int) -> Skin:
+    """Ein Pirat: Kopftuch, quergestreiftes oder weites Hemd, Schärpe, aufgekrempelte Hose; barfuß oder in Stiefeln."""
+    s = Skin()
+    looks = [("tan", "black", "brown", "stubble"), ("light", "red", "green", "fullbeard"), ("dark", "black", "brown", "mustache")]
+    skin_name, hair_name, iris, face = looks[variant]
+    skin, hair = SKINS[skin_name], HAIRS[hair_name]
+    paint_head(s, skin, hair, IRISES[iris], face)
+    gold = {"G": GOLD[3], "g": GOLD[1]}
+    if variant == 0:
+        bandana(s, RED, SHIRT[4], "pband0")
+        # ein goldener Ohrring
+        s.art("head", "right", ["........", "........", "........", "........", "........", "......G.", "......g.", "........"], gold)
+    elif variant == 1:
+        bandana(s, pal("#0e0c10", "#18151c", "#24202a", "#302b38", "#3e3848"), None, "pband1")
+        # die Augenklappe über dem rechten Auge, das Band schräg hinauf unter das Kopftuch
+        s.art("head", "front", ["........", "........", "...k....", ".kK.....", ".KK.....", "........", "........", "........"],
+              {"k": BLACK, "K": hexc("#1e1a20")})
+    else:
+        bandana(s, NAVY, None, "pband2")
+        s.art("head", "left", ["........", "........", "........", "........", "........", ".G......", ".g......", "........"], gold)
+
+    shirt_light, shirt_dark = SHIRT, (NAVY if variant == 0 else RED)
+    sash = [pal("#4a3a14", "#6e5820", "#94782c", "#b49640", "#ccb05a"), RED, NAVY][variant]
+    t = tabard_codes({"S": cloth(sash, 3, "sash" + str(variant)), "s": sash[1], "z": sash[4],
+                      "T": cloth(LEATHER, 2, "pvest"), "t": LEATHER[1], "X": cloth(SHIRT, 3, "pshirt"), "x": SHIRT[1],
+                      "O": cloth(CANVAS if variant != 1 else SLATE, 2, "ptrousers" + str(variant)), "B": GOLD[3]})
+
+    # --- Körper: gestreiftes Hemd (Matrosen) oder weites Leinenhemd mit offener Lederweste; Schärpe mit Knoten ---
+    for part in ("body", "jacket"):
+        if variant == 1:
+            s.fill_all(part, cloth(SHIRT, 3, part + "shirt"), ("front", "back", "right", "left"))
+            s.art(part, "front", ["TTXxxXTT", "TTXXXXTT", "TTXXxXTT", "TtXXXXtT", "TTXXXXTT", "TTXXXXTT", "TTXxXXTT", "TTXXXXTT"], t)
+            s.art(part, "back", ["TTTTTTTT"] * 8, t)
+            s.fill(part, "right", lambda x, y, w, h: LEATHER[2] if y < 8 else CANVAS[2])
+            s.fill(part, "left", lambda x, y, w, h: LEATHER[2] if y < 8 else CANVAS[2])
+        else:
+            s.fill_all(part, stripes(shirt_light, shirt_dark, part + str(variant)), ("front", "back", "right", "left"))
+            s.art(part, "front", ["..xXXx..", "...xx..."], t)    # der Halsausschnitt
+        s.band(part, 8, t["S"])
+        s.rows(part, 9, 11, t["O"])
+        s.art(part, "front", ["........"] * 8 + ["SSSSSzSS", ".....sz.", ".....s.."], t)    # der Knoten der Schärpe
+        s.art(part, "top", ["xXXXXXXx", "XXXXXXXX", "XXXXXXXX", "xXXXXXXx"], t)
+        s.fill(part, "bottom", t["O"])
+    s.clear("jacket", ("front", "back", "right", "left", "top", "bottom"))
+    if variant == 1:  # die Weste steht ein wenig ab
+        s.art("jacket", "front", ["TT....TT", "TT....TT", "TT....TT", "Tt....tT", "TT....TT", "TT....TT", "TT....TT", "TT....TT"], t)
+        s.art("jacket", "back", ["TTTTTTTT", "TTTTTTTT", "TTtTTTTT", "TTTTTTTT", "TTTTTtTT", "TTTTTTTT", "TTTTTTTT", "tTTTTTTt"], t)
+
+    # --- Arme: Ärmel bis über den Ellbogen, darunter braune Unterarme ---
+    for arm, sleeve in (("rarm", "rsleeve"), ("larm", "lsleeve")):
+        if variant == 1:
+            s.fill_all(arm, cloth(SHIRT, 3, arm, folds=(1,)), ("top", "right", "front", "left", "back"))
+        else:
+            s.fill_all(arm, stripes(shirt_light, shirt_dark, arm + str(variant)), ("top", "right", "front", "left", "back"))
+        s.band(arm, 6, SHIRT[1])
+        s.rows(arm, 7, 11, lambda x, y, w, h: skin[1] if y == 11 else skin[2] if h01("arm", x, y) > 0.2 else skin[1])
+        s.fill(arm, "bottom", skin[1])
+        s.clear(sleeve)
+
+    # --- Beine: aufgekrempelte Hose; die einen barfuß, der mit der Weste in Stiefeln ---
+    for leg, pants in (("rleg", "rpants"), ("lleg", "lpants")):
+        s.fill_all(leg, t["O"], ("top", "right", "front", "left", "back"))
+        if variant == 1:
+            boots(s, leg, 7, pal("#120e0c", "#1e1814", "#2c241e", "#3c3229", "#5a4a3c"))
+        else:
+            s.band(leg, 7, (CANVAS if variant != 1 else SLATE)[3])
+            s.rows(leg, 8, 11, lambda x, y, w, h: skin[1] if y == 11 else skin[2])
+            s.fill(leg, "bottom", skin[0])
+        s.clear(pants)
+    s.art("lleg", "front", ["....", "....", ".YY.", ".YY.", "....", "....", "....", "...."], {"Y": (CANVAS if variant != 1 else SLATE)[4]})
+    return s
+
+
+def paint_pirate_captain() -> Skin:
+    """Der Piratenkapitän: schwarzer Vollbart, langes Haar im Zopf, weißes Hemd mit Rüsche unter dem langen roten Rock mit
+    Goldknöpfen und Goldborten, breiter Gürtel mit Goldschnalle, schwarze Kniehose, hohe Stulpenstiefel; der Rock hat hinten Schöße
+    (der Umhang des Modells), auf dem Kopf der schwarze Dreispitz mit Goldtresse."""
+    s = Skin()
+    skin, hair = SKINS["light"], HAIRS["black"]
+    paint_head(s, skin, hair, IRISES["gray"], "fullbeard", long_hair=True)
+    # eine Narbe über dem linken Auge
+    s.art("head", "front", ["........", "........", "......m.", ".....m..", "......m."], {"m": mix(skin[1], hexc("#7a2a26"), 0.5)})
+    s.clear("hat")
+    s.art("hat", "back", ["........", "........", "........", "...ab...", "...ba...", "...aR...", "...ab...", "........"],
+          {"a": hair[0], "b": hair[1], "R": RED[3]})   # der Zopf mit roter Schleife
+    t = tabard_codes({"C": cloth(COAT, 3, "pcoat"), "c": COAT[1], "K": COAT[0], "X": cloth(SHIRT, 3, "pcshirt"), "x": SHIRT[1],
+                      "W": SHIRT[4], "B": GOLD[3], "b": GOLD[1], "y": GOLD[4], "F": FELT[2], "f": FELT[1]})
+
+    # --- Körper: Hemd mit Rüsche, darüber (zweite Schicht) der offene rote Rock mit Goldborte und Knöpfen ---
+    for part in ("body", "jacket"):
+        s.fill_all(part, cloth(COAT, 3, part + "coat"), ("front", "back", "right", "left"))
+        s.art(part, "top", ["CCxXXxCC", "CCXXXXCC", "CCCCCCCC", "CCCCCCCC"], t)
+        s.fill(part, "bottom", COAT[1])
+    s.art("body", "front", ["CBWWWWBC", "CBxWWxBC", "CBXWWXBC", "CBXXXXBC", "CBXxXXBC", "CBXXXXBC", "CBXXXXBC", "CBXXxXBC",
+                            "LLLbyLLL", "CBffffBC", "CBffffBC", "CBffffBC"], t)
+    s.art("body", "back", ["CCCCCCCC"] * 8 + ["LLLLLLLL", "CCCcCCCC", "CCCCCCCC", "CCCCcCCC"], t)
+    s.band("body", 8, t["L"], ("right", "left"))
+    s.clear("jacket", ("front", "back", "right", "left", "top", "bottom"))
+    s.art("jacket", "front", ["Cy....yC", "CB....BC", "Cy....yC", "CB....BC", "Cy....yC", "CB....BC", "Cy....yC", "CB....BC",
+                              "........", "CB....BC", "CB....BC", "Kb....bK"], t)
+    s.art("jacket", "back", ["CCCCCCCC", "CCCCCCCC", "CCCCCCCC", "CCCcCCCC", "CCCCCCCC", "CCCCCCCC", "CCCCCCCC", "CCCCCCCC",
+                             "........", "CCCCCCCC", "CCCCcCCC", "bbbbbbbb"], t)
+    for f_ in ("right", "left"):
+        s.art("jacket", f_, ["CCCC", "CCCC", "CCCC", "CCcC", "CCCC", "CCCC", "CCCC", "CCCC", "....", "CCCC", "CCCC", "bbbb"], t)
+
+    # --- Arme: rote Ärmel mit großen Aufschlägen (Goldborte), weiße Spitze am Handgelenk ---
+    for arm, sleeve in (("rarm", "rsleeve"), ("larm", "lsleeve")):
+        s.fill_all(arm, cloth(COAT, 3, arm, folds=(2,)), ("top", "right", "front", "left", "back"))
+        s.band(arm, 7, GOLD[3])
+        s.rows(arm, 8, 9, cloth(COAT, 2, arm + "cuff"))
+        s.band(arm, 10, SHIRT[4])
+        s.band(arm, 11, skin[2])
+        s.fill(arm, "bottom", skin[1])
+        s.clear(sleeve)
+        s.rows(sleeve, 7, 9, lambda x, y, w, h: GOLD[3] if y == 7 else COAT[3] if y == 8 else COAT[2])
+
+    # --- Beine: schwarze Kniehose, hohe Stulpenstiefel ---
+    for leg, pants in (("rleg", "rpants"), ("lleg", "lpants")):
+        s.fill_all(leg, cloth(FELT, 3, leg, shade_bottom=False), ("top", "right", "front", "left", "back"))
+        boots(s, leg, 5, pal("#0e0a08", "#1a1410", "#281e18", "#382a20", "#4e3c2e"))
+        s.clear(pants)
+        s.rows(pants, 5, 6, lambda x, y, w, h: LEATHER[3] if y == 5 else LEATHER[2])   # der umgeschlagene Stulpen
+
+    # --- die Schöße des Rocks (Umhang des Modells): rot mit Goldborte, in der Mitte geschlitzt ---
+    tails = []
+    for y in range(16):
+        row = ""
+        for x in range(10):
+            if x in (0, 9) or y == 15:
+                row += "b" if (x + y) % 2 else "B"
+            elif x in (4, 5) and y >= 9:
+                row += "K"
+            else:
+                row += "c" if h01("tail", x, y) < 0.1 else "C"
+        tails.append(row)
+    s.art("cape", "back", tails, t)
+    s.art("cape", "front", ["c" * 10 for _ in range(15)] + ["b" * 10], t)
+    s.fill("cape", "right", GOLD[2])
+    s.fill("cape", "left", GOLD[2])
+    s.fill("cape", "top", COAT[1])
+    s.fill("cape", "bottom", GOLD[2])
+
+    # --- der Dreispitz: schwarzer Filz, die Krempe mit Goldtresse ---
+    s.fill_all("tricorne", lambda x, y, w, h: FELT[3] if h01("crown", x, y) > 0.85 else FELT[2])
+    s.fill("tricorne", "top", lambda x, y, w, h: FELT[3] if (x + y) % 5 == 0 else FELT[2])
+    for f_ in ("front", "back"):
+        s.fill("brim", f_, lambda x, y, w, h: GOLD[3] if y == 0 and x % 2 == 0 else GOLD[2] if y == 0 else FELT[1] if y == 2 else FELT[2])
+    s.fill("brim", "top", lambda x, y, w, h: GOLD[3] if x % 2 == 0 else GOLD[2])
+    for f_ in ("right", "left", "bottom"):
+        s.fill("brim", f_, FELT[1])
+    return s
+
+
+# =============================================================================
 # Alle Texturen
 # =============================================================================
 
@@ -1298,6 +1490,9 @@ def all_skins() -> dict[str, Image.Image]:
     for i in range(3):
         out[f"bandit/bandit_{i + 1}"] = paint_bandit(i, False).img
         out[f"bandit/bandit_archer_{i + 1}"] = paint_bandit(i, True).img
+    for i in range(3):
+        out[f"pirate/pirate_{i + 1}"] = paint_pirate(i).img
+    out["pirate/pirate_captain"] = paint_pirate_captain().img
     return out
 
 

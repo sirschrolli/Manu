@@ -519,6 +519,68 @@ public class ModChestLootProvider implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.BOOK).apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.enchantments)))
                         .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.5f)))
                 .withPool(riddleMap(0.1f)));
+        this.pirates();
+    }
+
+    /**
+     * Die Piraten (3.1.3): im Laderaum des Schiffs und in der Schenke der Bucht, was Seeleute brauchen (Rum, Zwieback, Pulver); beim
+     * Kapitän Gold, Edelsteine, ein Fernrohr – und oft die Schatzkarte; auf der Schatzinsel der vergrabene Schatz. Karg wie alles in den
+     * Abenteuern, nur der Schatz ist reich.
+     */
+    private void pirates() {
+        this.output.accept(ModLootTables.SITE_PIRATE_SHIP, coins(LootTable.lootTable().withPool(crystals(3, 3)), 1, 5, 0, 1, 0.0f)
+                .withPool(pool(2, 4, item(io.github.sirschrolli.kingdomsatwar.registry.Cuisine.RUM.get(), 4, 1, 2),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.Cuisine.HARDTACK.get(), 4, 1, 3), item(Items.GUNPOWDER, 3, 1, 4),
+                        item(Items.COD, 3, 1, 3), item(Items.STRING, 2, 1, 3), item(Items.IRON_NUGGET, 3, 2, 6), item(Items.GOLD_NUGGET, 2, 1, 4),
+                        item(Items.LEAD, 1, 1, 1))));
+        this.output.accept(ModLootTables.SITE_PIRATE_SHIP_CAPTAIN, coins(LootTable.lootTable().withPool(crystals(8, 6)), 3, 9, 1, 3, 0.2f)
+                .withPool(pool(2, 4, item(Items.GOLD_INGOT, 3, 1, 3), item(ModItems.GEMSTONE.get(), 2, 1, 1), item(Items.EMERALD, 3, 1, 3),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.Cuisine.RUM.get(), 3, 1, 2), item(Items.SPYGLASS, 1, 1, 1),
+                        item(Items.COMPASS, 1, 1, 1)))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(LootItem.lootTableItem(Items.BOOK).apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.enchantments)))
+                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.25f)))
+                .withPool(this.pirateMap(0.5f)));
+        this.output.accept(ModLootTables.SITE_PIRATE_BAY, coins(LootTable.lootTable().withPool(crystals(3, 3)), 1, 6, 0, 1, 0.0f)
+                .withPool(pool(2, 4, item(io.github.sirschrolli.kingdomsatwar.registry.Cuisine.RUM.get(), 5, 1, 3), item(Items.COOKED_COD, 3, 1, 3),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.Cuisine.HARDTACK.get(), 3, 1, 3), item(Items.BREAD, 2, 1, 2),
+                        item(Items.GUNPOWDER, 2, 1, 3), item(Items.GOLD_NUGGET, 3, 1, 5), item(Items.EMERALD, 1, 1, 2))));
+        this.output.accept(ModLootTables.SITE_PIRATE_BAY_CAPTAIN, coins(LootTable.lootTable().withPool(crystals(6, 5)), 3, 8, 1, 2, 0.1f)
+                .withPool(pool(2, 4, item(Items.GOLD_INGOT, 3, 1, 2), item(ModItems.GEMSTONE.get(), 2, 1, 1), item(Items.EMERALD, 3, 1, 3),
+                        item(Items.SPYGLASS, 1, 1, 1), item(Items.COMPASS, 1, 1, 1), item(io.github.sirschrolli.kingdomsatwar.registry.Cuisine.RUM.get(), 2, 1, 2)))
+                .withPool(this.pirateMap(0.35f)));
+        this.output.accept(ModLootTables.SITE_TREASURE_ISLE, coins(LootTable.lootTable().withPool(crystals(16, 10)), 6, 14, 3, 6, 0.6f)
+                .withPool(pool(3, 6, item(Items.GOLD_INGOT, 5, 2, 5), item(ModItems.GEMSTONE.get(), 4, 1, 3), item(Items.EMERALD, 4, 2, 5),
+                        item(Items.DIAMOND, 2, 1, 2), item(Items.GOLDEN_APPLE, 1, 1, 1), item(Items.HEART_OF_THE_SEA, 1, 1, 1),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.Adventures.CUTLASS.get(), 1, 1, 1)))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(LootItem.lootTableItem(Items.BOOK).apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.enchantments)))
+                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.5f))));
+    }
+
+    /**
+     * Mit der Wahrscheinlichkeit {@code chance} eine Schatzkarte der Piraten (3.1.3): eine Karte mit rotem X, die zur nächsten
+     * Schatzinsel führt (findet sich keine, fällt sie weg).
+     */
+    private LootPool.Builder pirateMap(float chance) {
+        return pirateMap(this.output.lookup(net.minecraft.core.registries.Registries.STRUCTURE), chance);
+    }
+
+    static LootPool.Builder pirateMap(HolderGetter<net.minecraft.world.level.levelgen.structure.Structure> structures, float chance) {
+        return LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                .add(LootItem.lootTableItem(Items.BURIED_TREASURE_MAP)
+                        .apply(net.minecraft.world.level.storage.loot.functions.SetNameFunction.setName(
+                                net.minecraft.network.chat.Component.translatable("item.kingdomsatwar.pirate_treasure_map"),
+                                net.minecraft.world.level.storage.loot.functions.SetNameFunction.Target.ITEM_NAME))
+                        .apply(net.minecraft.world.level.storage.loot.functions.ExplorationMapFunction.makeExplorationMap(
+                                        structures.getOrThrow(io.github.sirschrolli.kingdomsatwar.registry.ModTags.Structures.ON_PIRATE_MAPS))
+                                .setMapDecoration(net.minecraft.world.level.saveddata.maps.MapDecorationTypes.RED_X)
+                                .setZoom((byte) 1)
+                                .setSkipKnownStructures(false))
+                        .apply(net.minecraft.world.level.storage.loot.functions.FilteredFunction.filtered(
+                                        net.minecraft.world.item.trading.VillagerTrades.anyValidMap().build())
+                                .onFail(net.minecraft.world.level.storage.loot.functions.DiscardItem.discardItem().build())))
+                .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(chance));
     }
 
     /**

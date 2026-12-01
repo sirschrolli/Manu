@@ -105,6 +105,8 @@ final class AdventureModels {
     static void registerItems(ItemModelGenerators items) {
         items.generateFlatItem(Adventures.CARAVAN_CASKET.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(Adventures.MINOTAUR_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
+        items.generateFlatItem(Adventures.PIRATE_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
+        items.generateFlatItem(Adventures.PIRATE_CAPTAIN_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
     }
 
     private static Material vanilla(String name) {

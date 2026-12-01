@@ -981,6 +981,14 @@ public final class ModEntities {
             ENTITIES.registerEntityType("minotaur", io.github.sirschrolli.kingdomsatwar.entity.miniboss.MinotaurEntity::new,
                     MobCategory.MONSTER, builder -> builder.sized(1.4f, 2.95f).eyeHeight(2.5f).notInPeaceful().clientTrackingRange(12)
                             .updateInterval(2));
+    /** Piraten (3.1.3): die Mannschaften der Piratenschiffe und die Leute der Piratenbuchten. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.pirate.PirateEntity>> PIRATE =
+            ENTITIES.registerEntityType("pirate", io.github.sirschrolli.kingdomsatwar.entity.pirate.PirateEntity::new, MobCategory.MONSTER,
+                    builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).ridingOffset(-0.7f).clientTrackingRange(8));
+    /** Der Piratenkapitän (3.1.3): in der Kajüte seines Schiffs oder im Haus über der Bucht. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.pirate.PirateCaptainEntity>> PIRATE_CAPTAIN =
+            ENTITIES.registerEntityType("pirate_captain", io.github.sirschrolli.kingdomsatwar.entity.pirate.PirateCaptainEntity::new,
+                    MobCategory.MONSTER, builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).ridingOffset(-0.7f).clientTrackingRange(10));
     /** Ein Felsbrocken, den der Trollvater schleudert (oder der von der Decke fällt). */
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.miniboss.TrollBoulderEntity>> TROLL_BOULDER =
             ENTITIES.registerEntityType("troll_boulder", io.github.sirschrolli.kingdomsatwar.entity.miniboss.TrollBoulderEntity::new,
@@ -1031,6 +1039,8 @@ public final class ModEntities {
         event.put(RUNE_WARDEN.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.RuneWardenEntity.createAttributes().build());
         event.put(TROLL_FATHER.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.TrollFatherEntity.createAttributes().build());
         event.put(MINOTAUR.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.MinotaurEntity.createAttributes().build());
+        event.put(PIRATE.get(), io.github.sirschrolli.kingdomsatwar.entity.pirate.PirateEntity.createAttributes().build());
+        event.put(PIRATE_CAPTAIN.get(), io.github.sirschrolli.kingdomsatwar.entity.pirate.PirateCaptainEntity.createAttributes().build());
         event.put(GORRAK.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.GorrakEntity.createAttributes().build());
         event.put(CHORUS_WARDEN.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.ChorusWardenEntity.createAttributes().build());
         event.put(SHADOW_ARCHIVIST.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.ShadowArchivistEntity.createAttributes().build());
@@ -1226,6 +1236,9 @@ public final class ModEntities {
         for (var bandit : java.util.List.of(BANDIT, BANDIT_ARCHER)) {
             event.register(bandit.get(), ground, surface, BanditEntity::checkBanditSpawnRules, replace);
         }
+        // Piraten (3.1.3): nur an ihren Schiffen und Buchten (Bauwerk-Spawns), dort im Dunkeln wie andere Monster
+        event.register(PIRATE.get(), ground, surface, io.github.sirschrolli.kingdomsatwar.entity.pirate.PirateEntity::checkPirateSpawnRules,
+                replace);
         // eigene Hof- und Weidetiere: wie die Vanilla-Tiere, die sie ersetzen
         event.register(CATTLE.get(), ground, surface, Cattle::checkCattleSpawnRules, replace);
         for (var animal : java.util.List.<java.util.function.Supplier<? extends EntityType<? extends Animal>>>of(FARM_PIG, FARM_SHEEP,

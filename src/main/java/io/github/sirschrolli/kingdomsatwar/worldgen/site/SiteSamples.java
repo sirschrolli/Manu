@@ -263,6 +263,50 @@ public final class SiteSamples {
         return DeepDungeon.level(y);
     }
 
+    // =====================================================================================
+    // Piraten (3.1.3)
+    // =====================================================================================
+
+    /** Ein Piratenschiff mit der Mitte bei {@code origin} (y = erster Block über dem Wasser), der Bug zeigt nach Süden (+z). */
+    public static SitePiece pirateShip(BlockPos origin) {
+        return PirateShip.piece(origin, Rotation.NONE, 0x9157L);
+    }
+
+    /** Wo im Schiff die Kajüte des Kapitäns, seine Truhe, die Truhe im Laderaum und die Flagge sind (eigene Koordinaten). */
+    public static final BlockPos PIRATE_SHIP_CAPTAIN = PirateShip.CAPTAIN;
+    public static final BlockPos PIRATE_SHIP_CAPTAIN_CHEST = PirateShip.CAPTAIN_CHEST;
+    public static final BlockPos PIRATE_SHIP_HOLD_CHEST = PirateShip.HOLD_CHEST;
+    public static final BlockPos PIRATE_SHIP_FLAG = PirateShip.FLAG;
+    /** Ein Block im Laderaum (muss trocken sein) und die Länge des Schiffs (Heck, Bug). */
+    public static final BlockPos PIRATE_SHIP_HOLD = new BlockPos(0, PirateShip.HOLD + 2, 0);
+    public static final int PIRATE_SHIP_STERN = PirateShip.STERN;
+    public static final int PIRATE_SHIP_BOW = PirateShip.BOW;
+    public static final int PIRATE_SHIP_CREW = PirateShip.CREW.length;
+
+    /** Eine Piratenbucht mit dem Anfang des Stegs bei {@code origin} (y = erster Block über dem Wasser), das Meer im Süden (+z). */
+    public static SitePiece pirateBay(BlockPos origin) {
+        return PirateBay.piece(origin, Rotation.NONE, 0xBA1L);
+    }
+
+    public static final BlockPos PIRATE_BAY_CAPTAIN_CHEST = PirateBay.CAPTAIN_CHEST;
+    public static final BlockPos PIRATE_BAY_TAVERN_CHEST = PirateBay.TAVERN_CHEST;
+    public static final int PIRATE_BAY_CREW = PirateBay.CREW.length;
+    public static final int PIRATE_BAY_WALK = PirateBay.WALK;
+    public static final int PIRATE_BAY_PIER = PirateBay.PIER;
+    public static final int PIRATE_BAY_SLOOP = PirateBay.SLOOP_X;
+    public static final int PIRATE_BAY_TOWER_X = PirateBay.TOWER_X;
+    public static final int PIRATE_BAY_TOWER_Z = PirateBay.TOWER_Z;
+    public static final int PIRATE_BAY_TOWER_TOP = PirateBay.TOWER_TOP;
+
+    /** Eine Schatzinsel mit der Mitte bei {@code origin} (y = erster Block über dem Wasser). */
+    public static SitePiece treasureIsle(BlockPos origin) {
+        return TreasureIsle.piece(origin, Rotation.NONE, 0x7EA5L);
+    }
+
+    /** Die Mitte des roten X (eigene x, z) und wie tief die Truhe darunter liegt. */
+    public static final BlockPos TREASURE_ISLE_MARK = TreasureIsle.MARK;
+    public static final int TREASURE_ISLE_DEPTH = TreasureIsle.DEPTH;
+
     /** Eine Trollhöhle mit der Mitte der Höhle bei {@code origin} (y = Schicht des Bodens), das Lager im Norden. */
     public static SitePiece trollDen(BlockPos origin) {
         return new SitePiece(SiteKind.TROLL_DEN, 0, origin, Rotation.NONE, 0x7201L, new int[0], TrollDen.box(origin, Rotation.NONE));

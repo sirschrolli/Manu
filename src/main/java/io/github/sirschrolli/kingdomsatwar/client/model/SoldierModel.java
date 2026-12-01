@@ -56,6 +56,11 @@ public class SoldierModel extends HumanoidModel<KingdomHumanoidRenderState> {
      * über Haut und Rüstung und bewegt sich mit allen Gesten mit.
      */
     public static LayerDefinition createLayer(CubeDeformation deformation) {
+        return LayerDefinition.create(createMesh(deformation), 128, 64);
+    }
+
+    /** Das Gerüst des Modells (für Modelle, die noch etwas dazusetzen – etwa den Dreispitz der Piraten, seit 3.1.3). */
+    public static MeshDefinition createMesh(CubeDeformation deformation) {
         MeshDefinition mesh = PlayerModel.createMesh(deformation, false);
         PartDefinition root = mesh.getRoot();
         PartDefinition body = root.getChild("body");
@@ -97,7 +102,7 @@ public class SoldierModel extends HumanoidModel<KingdomHumanoidRenderState> {
                         .texOffs(16, 52).addBox(-2.0f, -2.0f, -2.0f, 4.0f, 8.0f, 4.0f, inner)
                         .texOffs(0, 52).addBox(-2.0f, -2.0f, -2.0f, 4.0f, 8.0f, 4.0f, innerPants),
                 PartPose.offset(0.0f, 6.0f, 0.0f));
-        return LayerDefinition.create(mesh, 128, 64);
+        return mesh;
     }
 
     @Override

@@ -158,6 +158,12 @@ public final class ModLootTables {
     public static final ResourceKey<LootTable> SITE_DEEP_DUNGEON_2 = site("deep_dungeon_2");
     public static final ResourceKey<LootTable> SITE_DEEP_DUNGEON_3 = site("deep_dungeon_3");
     public static final ResourceKey<LootTable> SITE_DEEP_DUNGEON_VAULT = site("deep_dungeon_vault");
+    /** Die Piraten (3.1.3): Laderaum und Kajüte des Schiffs, Schenke und Kapitänshaus der Bucht, der Schatz der Schatzinsel. */
+    public static final ResourceKey<LootTable> SITE_PIRATE_SHIP = site("pirate_ship");
+    public static final ResourceKey<LootTable> SITE_PIRATE_SHIP_CAPTAIN = site("pirate_ship_captain");
+    public static final ResourceKey<LootTable> SITE_PIRATE_BAY = site("pirate_bay");
+    public static final ResourceKey<LootTable> SITE_PIRATE_BAY_CAPTAIN = site("pirate_bay_captain");
+    public static final ResourceKey<LootTable> SITE_TREASURE_ISLE = site("treasure_isle");
 
     /** Truhen in den Stammburgen der Reiche: Schatzkammer des Herrschers, Waffenkammer und Vorräte. */
     public static final ResourceKey<LootTable> REALM_TREASURY = realm("treasury");

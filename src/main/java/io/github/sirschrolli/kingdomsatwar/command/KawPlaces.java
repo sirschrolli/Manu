@@ -181,6 +181,10 @@ public final class KawPlaces {
     public static final Site LABYRINTH = siteKind("labyrinth", SiteKind.LABYRINTH, Approach.FRONT, 26);
     // Abenteuer (3.1.2): vor der Tür des Hungerturms
     public static final Site DEEP_DUNGEON = siteKind("tiefer_kerker", SiteKind.DEEP_DUNGEON, Approach.FRONT, 8);
+    // Abenteuer (3.1.3): an Deck des Piratenschiffs, mitten in der Bucht, auf dem Sand der Schatzinsel
+    public static final Site PIRATE_SHIP = siteKind("piratenschiff", SiteKind.PIRATE_SHIP, Approach.CENTER, 0);
+    public static final Site PIRATE_BAY = siteKind("piratenbucht", SiteKind.PIRATE_BAY, Approach.CENTER, 0);
+    public static final Site TREASURE_ISLE = siteKind("schatzinsel", SiteKind.TREASURE_ISLE, Approach.CENTER, 0);
     public static final Site ROBBER_CASTLE = siteKind("raubritterburg", SiteKind.ROBBER_CASTLE, Approach.FRONT, 40);
     public static final Site ERROR_ZONE = register(new Site("fehlerzone", Level.OVERWORLD, ModStructures.site(SiteKind.ERROR_ZONE),
             chunkCenter(ModStructures.site(SiteKind.ERROR_ZONE)), (level, spot) -> surfaceAt(level, spot.center(), 0, 19, 10.0f)));
