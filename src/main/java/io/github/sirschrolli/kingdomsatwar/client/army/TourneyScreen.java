@@ -40,8 +40,8 @@ public class TourneyScreen extends Screen implements UiTheme.ParchmentStyle {
     private static final int WIDTH = ArmyWidgets.WIDTH;
     private static final int HEIGHT = ArmyWidgets.HEIGHT;
     private static final int LEFT_X = 12;
-    private static final int LEFT_W = 142;
-    private static final int LIST_X = 164;
+    private static final int LEFT_W = 124;
+    private static final int LIST_X = 146;
     private static final int LIST_W = WIDTH - LIST_X - 12;
     private static final int TOP = 36;
     private static final int ROW_H = 13;

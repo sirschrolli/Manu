@@ -82,6 +82,8 @@ public final class Tourney {
 
     // nicht gespeichert: der Weg des Ritters (längs, quer), wann sie aneinander vorbei waren, wie lange der Ritter fehlt, die Leiste oben
     @Nullable List<Vec2> route;
+    /** Wo der Helm des Ritters in den letzten Ticks war (das Neueste vorn) – so weit hinkt das Bild beim Spieler hinterher. */
+    final java.util.ArrayDeque<net.minecraft.world.phys.Vec3> trail = new java.util.ArrayDeque<>();
     int crossTick;
     int missing;
     @Nullable String barText;

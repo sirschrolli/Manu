@@ -12,10 +12,13 @@ import io.github.sirschrolli.kingdomsatwar.war.Realm;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -41,6 +44,7 @@ import org.jspecify.annotations.Nullable;
  * das Startgeld zurück, wer es gewinnt, {@value #PRIZE} Bronze (ein Gold) und einen Turniersieg in der Rangliste. Jede Tjost
  * verschiebt den Ruhm. Wer die Schranken verlässt, hat aufgegeben.
  */
+@net.neoforged.fml.common.EventBusSubscriber(modid = io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.MODID)
 public final class Tournament {
     public static final int FEE = 18;
     public static final int PRIZE = 81;
@@ -160,7 +164,7 @@ public final class Tournament {
         ranking.save(server);
         Tourney tourney = new Tourney(player.getUUID(), opponents, lists, fee);
         board.setTourney(tourney);
-        herald(level, tourney, Component.translatable("tourney.kingdomsatwar.herald.start", player.getDisplayName()));
+        herald(level, tourney, Component.translatable("tourney.kingdomsatwar.herald.start", player.getName()));
         return new Result(true, Component.translatable("tourney.kingdomsatwar.joined"));
     }
 
@@ -194,7 +198,7 @@ public final class Tournament {
             ranking.save(server);
         }
         Component foeName = foe == null ? Component.literal("?") : foe.displayName();
-        Component myName = player != null ? player.getDisplayName() : Component.literal(me == null ? "?" : me.name());
+        Component myName = player != null ? player.getName() : Component.literal(me == null ? "?" : me.name());
         Component line;
         if (won && t.knightUnhorsed) {
             line = Component.translatable("tourney.kingdomsatwar.herald.unhorse", myName, foeName);
@@ -256,7 +260,7 @@ public final class Tournament {
         MinecraftServer server = level.getServer();
         Ranking ranking = Ranking.of(server);
         Ranking.Entry me = ranking.get(t.player.toString());
-        Component name = player != null ? player.getDisplayName() : Component.literal(me == null ? "?" : me.name());
+        Component name = player != null ? player.getName() : Component.literal(me == null ? "?" : me.name());
         if (champion) {
             if (me != null) {
                 me.addTitle();
@@ -292,7 +296,7 @@ public final class Tournament {
             ranking.bout(foe, me, Ranking.K);
             ranking.save(server);
         }
-        Component name = player != null ? player.getDisplayName() : Component.literal(me == null ? "?" : me.name());
+        Component name = player != null ? player.getName() : Component.literal(me == null ? "?" : me.name());
         herald(level, t, Component.translatable("tourney.kingdomsatwar.herald.forfeit", name));
         end(level, board, t);
     }
@@ -308,6 +312,10 @@ public final class Tournament {
     }
 
     private static void end(ServerLevel level, TourneyBoardBlockEntity board, Tourney t) {
+        ServerBossEvent bar = BARS.remove(GlobalPos.of(level.dimension(), board.getBlockPos()));
+        if (bar != null) {
+            bar.removeAllPlayers();
+        }
         if (t.bar != null) {
             t.bar.removeAllPlayers();
             t.bar = null;
@@ -339,14 +347,20 @@ public final class Tournament {
         }
     }
 
+    /**
+     * Die Leisten der laufenden Turniere, je Tafel – nicht im Turnier selbst: Wird die Tafel entladen und wieder geladen, ist es ein neues
+     * Turnier-Objekt, die Leiste beim Spieler aber noch dieselbe.
+     */
+    private static final Map<GlobalPos, ServerBossEvent> BARS = new HashMap<>();
+
     /** Die Leiste oben: Runde, Gang, Punkte und der Gegner – gefüllt mit dem Anteil des Spielers an den Punkten. */
-    static void bar(ServerLevel level, Tourney t, ServerPlayer player) {
+    static void bar(ServerLevel level, TourneyBoardBlockEntity board, Tourney t, ServerPlayer player) {
         Ranking.Entry foe = Ranking.of(level.getServer()).get(t.opponent());
         Realm realm = foe == null ? null : foe.realm();
         String key = t.round + "/" + t.pass + "/" + t.scorePlayer + "/" + t.scoreKnight + "/" + t.opponent();
         if (t.bar == null) {
-            t.bar = new ServerBossEvent(UUID.randomUUID(), Component.empty(),
-                    realm == null ? BossEvent.BossBarColor.YELLOW : realm.barColor(), BossEvent.BossBarOverlay.PROGRESS);
+            t.bar = BARS.computeIfAbsent(GlobalPos.of(level.dimension(), board.getBlockPos()), pos -> new ServerBossEvent(UUID.randomUUID(),
+                    Component.empty(), realm == null ? BossEvent.BossBarColor.YELLOW : realm.barColor(), BossEvent.BossBarOverlay.PROGRESS));
             t.barText = null;
         }
         if (!key.equals(t.barText)) {
@@ -383,10 +397,17 @@ public final class Tournament {
 
     /** Entscheidet die laufende Tjost sofort ({@code won}: für den Spieler) und geht zur nächsten Runde (oder zum Ende). */
     public static void decideForTests(ServerLevel level, TourneyBoardBlockEntity board, boolean won) {
+        decideForTests(level, board, won, won ? 1 : 0, won ? 0 : 1);
+    }
+
+    /** Wie oben, mit diesen Punkten (Spieler, Ritter). */
+    public static void decideForTests(ServerLevel level, TourneyBoardBlockEntity board, boolean won, int scorePlayer, int scoreKnight) {
         Tourney t = board.tourney();
         if (t == null) {
             return;
         }
+        t.scorePlayer = scorePlayer;
+        t.scoreKnight = scoreKnight;
         ServerPlayer player = level.getServer().getPlayerList().getPlayer(t.player);
         TourneyKnightEntity knight = t.knight != null && level.getEntity(t.knight) instanceof TourneyKnightEntity k ? k : null;
         boutOver(level, board, t, player, knight, won, false);
@@ -404,6 +425,12 @@ public final class Tournament {
         if (t != null) {
             t.round = Math.clamp(round, 0, Tourney.ROUNDS - 1);
         }
+    }
+
+    /** Der Server hält an: Die Leisten gehören zu ihm. */
+    @net.neoforged.bus.api.SubscribeEvent
+    static void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        BARS.clear();
     }
 
     // =====================================================================================

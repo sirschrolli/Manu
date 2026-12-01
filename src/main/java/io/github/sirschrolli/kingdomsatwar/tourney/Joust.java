@@ -24,6 +24,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.AttackRange;
 import net.minecraft.world.item.component.KineticWeapon;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
@@ -51,6 +53,11 @@ public final class Joust {
     public static final float GALLOP = 8.0f;
     /** So nah (Blöcke) muss die Blicklinie an der Mitte seines Helms vorbeigehen, damit der Stoß den Helm trifft. */
     public static final double HELM = 0.42;
+    /** So viele Ticks Weg des Ritters zählen beim Zielen mit (so lange braucht sein Bild zum Spieler höchstens). */
+    static final int TRAIL = 5;
+    /** So weit (quer zur Blicklinie) darf der Stoß an ihm vorbeigehen und trifft noch (Blöcke), vom Helm bis zum Sattel. */
+    static final double BODY = 0.55;
+    static final double BODY_LOW = 1.15;
     /** Drei Gänge, bei Gleichstand bis höchstens sechs. */
     public static final int PASSES = 3;
     public static final int MAX_PASSES = 6;
@@ -112,7 +119,7 @@ public final class Joust {
         }
         t.missing = 0;
         if (present) {
-            Tournament.bar(level, t, player);
+            Tournament.bar(level, board, t, player);
         }
         switch (t.phase) {
             case ENTER -> enter(level, board, t, player, knight, horse);
@@ -297,6 +304,7 @@ public final class Joust {
                     Component.empty(), 0, 18, 8);
             level.playSound(null, center.x, center.y + 1.0, center.z, ModSounds.ROBBER_KNIGHT_HORN.get(), SoundSource.NEUTRAL, 0.7f, 1.3f);
             t.phase = Tourney.Phase.CHARGE;
+            t.trail.clear();
             t.timer = -1;
             t.npcSpeed = 0.0;
             t.crossed = false;
@@ -328,6 +336,16 @@ public final class Joust {
         double step = Math.min(t.npcSpeed, Math.max(0.0, remaining));
         double next = a + dir * step;
         place(lists, horse, knight, next, t.npcSide * Lists.LANE, lists.yaw(dir));
+        if (knight != null && knight.isPassenger()) {
+            // wo sein Helm war: Beim Spieler kommt das Bild ein paar Ticks später an – gezielt wird auf das, was er sieht
+            t.trail.addFirst(knight.getEyePosition());
+            while (t.trail.size() > TRAIL) {
+                t.trail.removeLast();
+            }
+            if (player != null && t.passPlayer < 0 && !t.knightUnhorsed) {
+                aimed(level, t, knight, player);
+            }
+        }
         if (knight != null && knight.isPassenger()) {
             if (t.timer == COUCH_AT) {
                 knight.startUsingItem(InteractionHand.MAIN_HAND);
@@ -419,8 +437,8 @@ public final class Joust {
     }
 
     /**
-     * Ein Stoß gegen den Turnierritter: Ist es der Turnierreiter mit eingelegter Lanze im Ansturm, wertet der Herold ihn (einmal je
-     * Gang) – nach Tempo und ob er den Helm traf.
+     * Ein Stoß gegen den Turnierritter (aus der Lanze selbst): Ist es der Turnierreiter mit eingelegter Lanze im Ansturm, wertet der
+     * Herold ihn (einmal je Gang) – nach Tempo und ob er den Helm traf.
      */
     static void struck(ServerLevel level, TourneyBoardBlockEntity board, TourneyKnightEntity knight, DamageSource source) {
         Tourney t = board.tourney();
@@ -437,12 +455,46 @@ public final class Joust {
             hit(player, "tourney.kingdomsatwar.hit.on_foot", ChatFormatting.RED);
             return;
         }
+        Vec3 head = knight.getEyePosition();
+        score(level, t, knight, player, helm(player, t.trail.isEmpty() ? List.of(head) : t.trail), head);
+    }
+
+    /**
+     * Gezielt: Die eingelegte Lanze zeigt auf ihn, wie der Spieler ihn sieht (wo sein Helm in den letzten Ticks war) – in Reichweite der
+     * Lanze, vom Helm bis zum Sattel. So trifft, wer auf das Bild zielt, auch wenn es ein paar Ticks hinterherhinkt.
+     */
+    private static void aimed(ServerLevel level, Tourney t, TourneyKnightEntity knight, ServerPlayer player) {
+        ItemStack lance = player.getUseItem();
+        KineticWeapon kinetic = lance.get(DataComponents.KINETIC_WEAPON);
+        if (!player.isUsingItem() || kinetic == null || player.getTicksUsingItem() < kinetic.delayTicks()
+                || !(player.getVehicle() instanceof AbstractHorse)) {
+            return;
+        }
+        AttackRange range = player.getAttackRangeWith(lance);
+        Vec3 eye = player.getEyePosition();
+        Vec3 look = player.getLookAngle();
+        for (Vec3 head : t.trail) {
+            double along = head.subtract(eye).dot(look);
+            if (along < range.minReach() || along > range.maxReach()) {
+                continue;
+            }
+            Vec3 closest = eye.add(look.scale(along));
+            double below = head.y - closest.y;
+            double across = Math.sqrt((closest.x - head.x) * (closest.x - head.x) + (closest.z - head.z) * (closest.z - head.z));
+            if (across <= BODY && below >= -0.35 && below <= BODY_LOW) {
+                score(level, t, knight, player, helm(player, t.trail), knight.getEyePosition());
+                return;
+            }
+        }
+    }
+
+    /** Der Herold wertet den Stoß: Punkte, Splitter und Klang, die Wertung im Bild; ein Meisterstoß kann aus dem Sattel heben. */
+    private static void score(ServerLevel level, Tourney t, TourneyKnightEntity knight, ServerPlayer player, boolean helm, Vec3 head) {
         Vec3 motion = KineticWeapon.getMotion(player);
         double speed = player.getLookAngle().dot(motion) > 0.0 ? motion.horizontalDistance() : 0.0;
-        boolean helm = helm(player, knight);
         int points = score(speed, helm);
         t.passPlayer = points;
-        Vec3 at = helm ? knight.getEyePosition() : knight.position().add(0.0, knight.getBbHeight() * 0.55, 0.0);
+        Vec3 at = helm ? head : knight.position().add(0.0, knight.getBbHeight() * 0.55, 0.0);
         level.playSound(null, at.x, at.y, at.z, points == 0 ? SoundEvents.SHIELD_BLOCK.value() : ModSounds.ROBBER_KNIGHT_LANCE_HIT.get(),
                 SoundSource.PLAYERS, 1.0f, points == 0 ? 0.7f : 1.05f);
         if (points >= 2) {
@@ -475,16 +527,18 @@ public final class Joust {
         return 0.5f - 0.3f * skill;
     }
 
-    /** Geht die Blicklinie des Spielers nah genug an der Mitte des Helms vorbei? */
-    static boolean helm(ServerPlayer player, TourneyKnightEntity knight) {
+    /** Geht die Blicklinie des Spielers nah genug an der Mitte des Helms vorbei (wo er ist oder eben noch war)? */
+    static boolean helm(ServerPlayer player, java.util.Collection<Vec3> heads) {
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getLookAngle();
-        Vec3 head = knight.getEyePosition().add(0.0, 0.05, 0.0);
-        double along = head.subtract(eye).dot(look);
-        if (along <= 0.0) {
-            return false;
+        for (Vec3 at : heads) {
+            Vec3 head = at.add(0.0, 0.05, 0.0);
+            double along = head.subtract(eye).dot(look);
+            if (along > 0.0 && eye.add(look.scale(along)).distanceTo(head) <= HELM) {
+                return true;
+            }
         }
-        return eye.add(look.scale(along)).distanceTo(head) <= HELM;
+        return false;
     }
 
     /** Der Ritter fliegt aus dem Sattel: Er landet neben seinem Ross und sinkt auf ein Knie; das Ross läuft weiter. */
@@ -495,8 +549,8 @@ public final class Joust {
         }
         knight.stopRiding();
         Lists lists = t.lists;
-        double push = lists.side(knight.position()) > 0.0 ? 0.55 : -0.55;
-        Vec3 away = lists.axis() == net.minecraft.core.Direction.Axis.X ? new Vec3(0.0, 0.3, push) : new Vec3(push, 0.3, 0.0);
+        double push = lists.side(knight.position()) > 0.0 ? 0.3 : -0.3;
+        Vec3 away = lists.axis() == net.minecraft.core.Direction.Axis.X ? new Vec3(0.0, 0.25, push) : new Vec3(push, 0.25, 0.0);
         knight.setDeltaMovement(away);
         knight.needsSync = true;
         knight.setFallen(true);
@@ -504,8 +558,9 @@ public final class Joust {
         level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.NEUTRAL, 1.0f, 0.6f);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.NEUTRAL, 1.0f, 0.7f);
         if (player != null) {
-            title(player, Component.empty(), Component.translatable("tourney.kingdomsatwar.knight_unhorsed", knight.getDisplayName())
-                    .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), 0, 40, 10);
+            title(player, Component.translatable("tourney.kingdomsatwar.master").withStyle(ChatFormatting.GOLD),
+                    Component.translatable("tourney.kingdomsatwar.knight_unhorsed", knight.getDisplayName()).withStyle(ChatFormatting.YELLOW),
+                    0, 45, 12);
             Achievements.grant(player, "kingdoms/unhorse");
         }
     }

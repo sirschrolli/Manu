@@ -8,6 +8,8 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.0.5 – Ritterturniere.** Baue **Schranken** – eine Reihe rot-weiß gestreifter **Turnierschranken** – und stelle die **Turniertafel** daneben: Dort meldest du dich (2 Silber Startgeld, ein Turnier am Tag) und siehst die **Rangliste** der Ritter. Drei **Ritter der Reiche** reiten nacheinander gegen dich, jeder stärker als der letzte – im Wappenrock ihres Reichs, das Ross mit Schabracke in seinen Farben. Der Herold zählt herunter, ihr sprengt an: Ein Treffer am Schild gibt **einen Punkt**, im Galopp **bricht die Lanze** (zwei), am **Helm** gibt es einen mehr – und ein **Meisterstoß** hebt den Gegner **aus dem Sattel**. Er stößt zurück (ein Schild in der Linken hilft), die Lanzen sind stumpf. Nach drei Gängen gewinnt, wer mehr Punkte hat. Wer das Turnier gewinnt, bekommt **ein Gold** und Feuerwerk, jede Tjost bringt oder kostet **Ruhm**. Drei neue Fortschritte.
+>
 > **3.0.4 – Herrschen.** Im Stadtfenster regierst du jetzt im neuen Reiter **„Herrschaft“**: Du legst die **Steuern** fest (keine bis erdrückend, 0 bis 4 Bronze je Bürger und Tag), die jeden Morgen in die **Stadtkasse** fließen – doch je höher, desto unzufriedener die Bürger. Sinkt ihre **Stimmung** unter 25, gärt es, und eines Morgens bricht ein **Aufstand** los: Bürger greifen zu Mistgabel, Axt und Fackel und gehen auf dich, deine Mitregenten und eure Soldaten los. Wer besiegt ist, gibt auf und bittet mit erhobenen Händen um Gnade – erlässt du die Steuern, legen sie die Waffen nieder. Die Dörfer in deinem Land sind deine **Lehen**: Sie zahlen Zins in die Stadtkasse und stellen auf Ruf den **Heerbann** – Bauern mit Spieß und Bogen, die einen Tag mit dir ziehen. Als gekrönter Herrscher verkündest du **königliche Erlasse** (Marktrecht, Frondienst, Wehrpflicht, strenges Recht, Festtage – jedes Gesetz mit Vor- und Nachteil), und deine **Spione** stehlen die Kriegspläne fremder Reiche, sabotieren ihren Nachschub oder streuen Gerüchte – wer gefasst wird, bringt Krieg. Dazu fünf Fortschritte.
 >
 > **3.0.2 – Verhandeln.** An jedem Hof steht jetzt ein **Gesandter** neben dem Herrscher – im Rock seines Reichs, mit Federbarett und gesiegelter Urkunde. Mit einer **weißen Fahne** (einem weißen Banner) kommt man auch im Krieg unbehelligt bis zu ihm. Bei ihm schließt man **Frieden** (gegen Sühnegeld – je mehr Krieger das Reich verloren hat, desto weniger; ein geschlagenes Reich **unterwirft sich** und zahlt **Tribut**), einen **Handelsvertrag** (10 % günstiger in seinen Dörfern) und später ein **Bündnis** (15 %, seine Krieger stehen einem bei, und es schickt **Waffenhilfe**). Ritter ergeben sich manchmal – sie sinken auf ein Knie, legen Schwert und Schild ab und geben ihr **Ehrenwort** – beim Gesandten tauscht man es gegen eigene Soldaten, die in **Gefangenschaft** geraten sind, oder fordert Lösegeld. Wer die Waffenruhe bricht oder unter der weißen Fahne angreift, mit dem verhandelt das Reich drei Tage nicht.
@@ -538,6 +540,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Ritterturniere** (seit 3.0.5): Turnierschranke und Turniertafel (Rangliste, Melden, Aufgeben); Turnierritter der Reiche zu Ross (Wappenrock, Schabracke, Lanze mit Wimpel und Schild in den Farben des Reichs); Tjost mit Herold, Countdown und Leiste: drei Gänge, Punkte für Schild, Lanzenbruch und Helm, Meisterstoß hebt aus dem Sattel, der Ritter stößt zurück (Schild hilft, stumpfe Lanzen); Wende um das Ende der Schranke; drei Runden gegen immer stärkere Ritter (Reiche im Krieg schicken keine), Startgeld 2 Silber, Preisgeld 1 Gold, Feuerwerk; Rangliste mit Ruhm (die Ritter reiten auch untereinander); drei Fortschritte | ✅ fertig |
 | **Herrschen** (seit 3.0.4): Reiter „Herrschaft“ im Stadtfenster (kompakte Reiterleiste bei vielen Reitern); Steuern in fünf Stufen, Stadtkasse (eine Woche), Stimmung der Bürger; Aufstand mit Werkzeug und Fackel (die Aufständischen rotten sich am Banner zusammen, gehen auf Herrn, Mitregenten und Soldaten los, geben besiegt auf und bitten um Gnade; niedergeschlagen oder durch erlassene Steuern beendet); Lehensdörfer zahlen Zins und stellen den Heerbann; fünf königliche Erlasse mit Vor- und Nachteil (nur gekrönt); Spione: Pläne, Sabotage, Gerüchte – oder gefasst und Krieg; fünf Fortschritte | ✅ fertig |
 | **Reiche der Spieler** (seit 3.0.3): jede Siedlung mit Banner ist ein Reich; Reiter „Reiche“ im Stadtfenster; Bündnis (anbieten, annehmen, auch im Chat), Fehde mit Herold (die Heere kämpfen, die Wachen melden den Feind, Grenztitel „Feindesland“), Frieden mit drei Tagen Waffenruhe, Lehnseid mit täglichem Tribut (der Vasall folgt seinem Herrn), Freilassen und Lehnsbruch; `/kaw reich`; drei Fortschritte | ✅ fertig |
 | **Verhandeln** (seit 3.0.2): ein Gesandter an jedem Hof (mit der Burg und in alten Welten; eigenes Fenster); weiße Fahne; Frieden gegen Sühnegeld, Unterwerfung mit Tribut, Handelsvertrag, Bündnis mit Waffenhilfe; Wortbruch und Verrat; Ritter ergeben sich und geben ihr Ehrenwort; eigene Soldaten in Gefangenschaft, Austausch, Lösegeld und Freikaufen; drei Fortschritte | ✅ fertig |
@@ -583,6 +586,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Ritterturniere (3.0.5): der Turnierplatz mit Schranke, Tribüne, Bannern und dem Ritter, der an seinem Ende wartet; das Fenster der Turniertafel mit der Rangliste; im Sattel, der Herold zählt herunter; der Ansturm – von hinten und aus eigener Sicht; der Meisterstoß auf den Helm; der Ritter aus dem Sattel gehoben; Sieg; das Turnier gewonnen – Feuerwerk über den Schranken](docs/bilder/turniere_3_0_5.jpg)
 
 ![Herrschen (3.0.4): der Reiter „Herrschaft“ im Stadtfenster mit Steuern, Stimmung, Stadtkasse, Lehen, Erlass und Spionen; der Tipp zu den erdrückenden Steuern; der Tipp zu den Festtagen; der Tipp zur Mission „Pläne“; der Heerbann aus den Lehensdörfern; der Herold verkündet die Festtage, ein Spion bringt die Kriegspläne; Aufstand – die Bürger rotten sich mit Werkzeug und Fackel vor dem Banner zusammen; zwei sind besiegt und bitten um Gnade; die Wachen des Herrn stellen sich den übrigen](docs/bilder/herrschen_3_0_4.jpg)
 
@@ -650,7 +655,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 1. Auf GitHub oben auf **Actions** klicken.
 2. Den neuesten erfolgreichen Lauf von **Build** öffnen (grüner Haken).
-3. Unten bei **Artifacts** die Datei **kingdomsatwar-3.0.4.jar** herunterladen
+3. Unten bei **Artifacts** die Datei **kingdomsatwar-3.0.5.jar** herunterladen
    (dafür musst du bei GitHub angemeldet sein).
 
 Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
@@ -658,7 +663,7 @@ Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
 **Installieren**
 
 1. NeoForge für 26.3 installieren und das NeoForge-Profil einmal im Launcher starten.
-2. Die Datei `kingdomsatwar-3.0.4.jar` in den Ordner `mods` kopieren
+2. Die Datei `kingdomsatwar-3.0.5.jar` in den Ordner `mods` kopieren
    (Windows: `%appdata%\.minecraft\mods`).
 3. Minecraft mit dem NeoForge-Profil starten und eine **neue** Welt anlegen: Die neuen Biome gibt es nur in neu
    angelegten Welten; Dörfer, die neuen Bauwerke, Erze, Kreaturen, Blumen, der Siegelkreis, die Drachennester und
@@ -679,13 +684,13 @@ Im Kreativmodus gibt es sechzehn eigene Tabs.
 Kingdoms at War läuft nur mit freigegebenen Mods (siehe „Regeln“) – dazu gehört **Essential**
 ([essential.gg](https://essential.gg/)). Damit öffnest du deine Welt für Freunde, ohne selbst einen Server aufzusetzen:
 
-1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-3.0.4.jar` in den Ordner `mods` legen.
+1. Essential für **NeoForge 26.3** herunterladen und neben `kingdomsatwar-3.0.5.jar` in den Ordner `mods` legen.
 2. Deine Welt starten, mit **Esc** das Pausenmenü öffnen, im Menü von Essential auf **Host** und dann **Start Hosting**
    klicken und Freunde einladen (bis zu acht spielen gleichzeitig).
 3. Jeder Mitspieler braucht genau dasselbe: NeoForge 26.3, **dieselbe Version** von Kingdoms at War und Essential.
 
 Dein Spiel ist dabei der Server – solange du spielst, können die anderen in deine Welt. Statt Essential geht auch
-**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-3.0.4.jar` im Ordner `mods`. Jeder hat seinen
+**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-3.0.5.jar` im Ordner `mods`. Jeder hat seinen
 eigenen Helden, sein eigenes Heer, seine eigenen Siedlungen, sein Fangbuch und sein Intro; die Geschichte der Welt (die
 Chronik), die Bosse und die fremden Reiche erlebt ihr gemeinsam. Tipp: Mit `/gamerule pvp false` können Spieler einander
 nicht verletzen – und ihre Heere verschonen einander dann auch.
@@ -714,9 +719,42 @@ Siedlung, seine Mitregenten sehen, wie es steht. `/kaw reich` zeigt es im Chat.
 **Herrschen (seit 3.0.4):** Steuern, Stadtkasse, Heerbann und Spione stehen dem Herrn **und seinen Mitregenten** offen – nur Erlasse
 braucht die Krone. Ein Aufstand richtet sich gegen alle, die die Siedlung regieren, und gegen ihre Soldaten.
 
+**Ritterturniere (seit 3.0.5):** In denselben Schranken reitet immer nur einer; die anderen schauen zu und hören den Herold. Die
+Rangliste teilen sich alle Spieler einer Welt.
+
 ---
 
 ## Inhalte
+
+### Neu in 3.0.5: Ritterturniere
+
+**Die Schranken.** Eine gerade Reihe aus mindestens 16 **Turnierschranken** (rot-weiß gestreiftes Tuch unter einem Holm aus Fichte;
+sechs Stück aus drei geschälten Fichtenstämmen, vier roter und zwei weißer Wolle) trennt zwei Bahnen. Bis vier Blöcke daneben stellst
+du die **Turniertafel** (die bemalte Tafel mit gekreuzten Lanzen unter einem kleinen Dach; aus Fichtenbrettern, einem Banner und zwei
+Stöcken). Zwei Blöcke zu jeder Seite der Schranke und sieben über die Enden hinaus muss die Bahn frei sein, neben der Schranke braucht
+sie festen Boden.
+
+**Melden.** Ein Rechtsklick auf die Tafel zeigt die **Rangliste** der Ritter und den Knopf zum Melden: **2 Silber** Startgeld, ein
+Turnier am Tag. Drei **Ritter der Reiche** reiten nacheinander gegen dich – einer aus dem schwächeren Drittel der Rangliste, einer aus
+der Mitte, im **Finale** einer der besten. Reiche, die mit dir im Krieg liegen, schicken keinen.
+
+**Die Tjost.** Der Ritter reitet in die Schranken – im Wappenrock seines Reichs, sein Ross im Harnisch mit Schabracke in den Farben des
+Reichs, die Lanze mit dem Wimpel, der Schild mit dem Wappen – und wartet an seinem Ende. Reite ans andere Ende: zu Pferd, die Lanze in
+der Hand, neben die Schranke (was noch fehlt, sagt der Herold; stehst du auf seiner Seite, wendet er um das Ende der Schranke auf die
+andere). Drei, zwei, eins – **los!** Beide sprengen an, er legt die Lanze ein und zielt auf dich. Lege deine ein (Taste halten) und
+ziele auf ihn: Ein Treffer am Schild zählt **einen Punkt**, im Galopp (ab 8 Blöcken je Sekunde) **bricht die Lanze** – zwei Punkte –,
+und wer den **Helm** trifft, bekommt einen mehr; zu langsam zählt nichts. Ein **Meisterstoß** (drei Punkte) kann ihn **aus dem Sattel
+heben** – dann ist die Tjost gewonnen. Wo ihr aneinander vorbei seid, stößt er: je berühmter, desto öfter und besser. Ein **Schild in
+der linken Hand** fängt einen Punkt ab und hält dich fast immer im Sattel; die Lanzen sind stumpf – es tut weh, tötet aber nicht. Nach
+**drei Gängen** gewinnt, wer mehr Punkte hat; steht es gleich, wird weitergeritten (nach sechs Gängen entscheiden die Richter für den
+Ritter). Oben zeigt eine Leiste Runde, Gang und Punkte, und der Herold ruft jede Tjost für alle in der Nähe aus.
+
+**Preisgeld und Ruhm.** Wer eine Tjost verliert, scheidet aus. Wer das Finale erreicht, bekommt sein Startgeld zurück; der
+**Turniersieger** bekommt **ein Gold** und Feuerwerk über den Schranken. Jede Tjost bringt oder kostet **Ruhm** – wer einen Stärkeren
+schlägt, gewinnt viel. Die Ritter der Reiche reiten auch untereinander, jeden Tag zwei Tjoste, so bleibt die Rangliste in Bewegung.
+Wer die Schranken verlässt oder aufgibt, hat verloren.
+
+**Drei Fortschritte:** „In den Schranken“, „Turniersieger“ und „Erster Ritter des Landes“.
 
 ### Neu in 3.0.4: Herrschen
 
@@ -6385,7 +6423,7 @@ Das Projekt ist ein normales NeoForge-Projekt mit [ModDevGradle](https://github.
 
 | Befehl | Wirkung |
 |---|---|
-| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-3.0.4.jar` |
+| `./gradlew build` | Mod bauen → `build/libs/kingdomsatwar-3.0.5.jar` |
 | `./gradlew runClient` | Minecraft mit der Mod zum Testen starten |
 | `./gradlew runData` | Modelle, Rezepte, Loot-Tables, Tags, Weltgenerierung und Übersetzungen neu erzeugen |
 | `./gradlew runGameTestServer` | Automatische Tests in einem Minecraft-Server ausführen |
@@ -6457,7 +6495,7 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
 2. **Krieg der Königreiche** – die vier Reiche mit ihren Stammburgen, die Belagerungswaffen, die Heerhaufen, die neuen
    Truppen, die Drachen im Krieg und die Fahrzeuge (Belagerungsturm und Planwagen) sind fertig
    ([docs/KRIEG.md](docs/KRIEG.md)); seit 3.0 gibt es viele Reiche, und jedes Dorf gehört einem davon
-   ([docs/KOENIGREICHE.md](docs/KOENIGREICHE.md)); seit 3.0.1 Grenzsteine, Wachtürme und das eigene Land, seit 3.0.2 Gesandte, Verträge und Gefangene, seit 3.0.3 Bündnisse, Fehden und Lehen unter Spielern, seit 3.0.4 das Herrschen (Steuern und Aufstände, Lehensdörfer und Heerbann, Erlasse, Spione); als Nächstes kommen Ritterturniere und Heerlager
+   ([docs/KOENIGREICHE.md](docs/KOENIGREICHE.md)); seit 3.0.1 Grenzsteine, Wachtürme und das eigene Land, seit 3.0.2 Gesandte, Verträge und Gefangene, seit 3.0.3 Bündnisse, Fehden und Lehen unter Spielern, seit 3.0.4 das Herrschen (Steuern und Aufstände, Lehensdörfer und Heerbann, Erlasse, Spione), seit 3.0.5 Ritterturniere (Schranken, Tjost, Rangliste, Preisgeld); als Nächstes kommt das Heerlager
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als

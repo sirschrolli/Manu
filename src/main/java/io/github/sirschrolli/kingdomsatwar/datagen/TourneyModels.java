@@ -42,6 +42,9 @@ final class TourneyModels {
         b.element(e -> box(e, 0, 0, 7.5f, 16, 14, 8.5f, d -> CLOTH));
         b.element(e -> box(e, 0, 14, 6.5f, 16, 16, 9.5f, d -> RAIL));
         b.transform(ItemDisplayContext.GUI, t -> t.rotation(30, 225, 0).translation(0, 0, 0).scale(0.625f));
+        // in der Hand aufrecht (ein Block wird sonst stark gekippt gehalten – das dünne Tuch zeigte dann nur seine Kante)
+        b.transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, t -> t.rotation(10, 45, 0).translation(0, 2.5f, 0).scale(0.375f));
+        b.transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, t -> t.rotation(10, 45, 0).translation(0, 2.5f, 0).scale(0.375f));
         return b.build();
     }
 

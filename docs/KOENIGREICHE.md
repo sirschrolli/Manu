@@ -233,6 +233,48 @@ so oft, Frieden ein Drittel billiger (`Pact.rumourUntil`).
 **Das Fenster:** `TownView.ReignView` (nur für Herr und Mitregenten); im Stadtfenster der Reiter „Herrschaft“ mit vier Feldern
 (`TownActions.TAX`, `DECREE`, `TREASURY`, `LEVY`, `SPY`); hat das Fenster viele Reiter, zeigen die nicht gewählten nur ihr Bild.
 
+## Ritterturniere (3.0.5)
+
+**Die Schranken** (`tourney/Lists`): eine gerade Reihe aus 16 bis 64 Turnierschranken (`TiltBlock`, Achse x oder z, richtet sich
+nach der Schranke daneben; Kollision 1,5 Blöcke hoch) auf einer Höhe; gesucht wird die nächste Schranke bis 4 Blöcke um die
+Turniertafel, dann die ganze Reihe. Die Bahnen liegen 1,6 Blöcke neben der Mitte der Schranke; frei sein müssen zwei Blöcke zu jeder
+Seite und sieben über die Enden hinaus (drei Blöcke hoch, die Tafel zählt nicht), neben der Schranke mit festem Boden. Die Reiter
+warten 2 Blöcke vor ihrem Ende, der Ritter reitet 4,5 Blöcke hinaus und wendet im Halbkreis um das Ende auf die andere Seite.
+
+**Das Turnier** (`tourney/Tourney`, im Blockobjekt der Tafel gespeichert): Spieler, drei Gegner, Bahn, Startgeld, Runde, Phase,
+Gang, Punkte, wer aus dem Sattel ist, Ritter und Ross (nach Kennung), Ende und Seite des Ritters. Melden (`Tournament.join`): Bahn
+in Ordnung, einmal am Tag, 18 Bronze (im Kreativmodus frei), mindestens drei Ritter aus Reichen, die nicht mit dem Spieler im Krieg
+liegen; Gegner je einer aus dem schwächeren, mittleren und stärksten Drittel der Rangliste. Ist der Spieler 15 Sekunden weiter als 64
+Blöcke fort (oder tot), hat er aufgegeben (die Tjost zählt als verloren). Bricht die Tafel weg oder ist die Schranke nicht mehr ganz,
+ist das Turnier ohne Wertung aus.
+
+**Die Tjost** (`tourney/Joust`, jeden Tick aus der Tafel): ENTER (der Ritter erscheint 12 Blöcke hinter dem Ende fern vom Spieler, auf
+der anderen Seite, und reitet im Trab ein), READY (bereit ist der Spieler am anderen Ende – 4 Blöcke davor bis 9 dahinter –, zu Pferd,
+eine Lanze oder einen Speer in der Hand, 0,6 bis 5 Blöcke neben der Schranke; steht er auf derselben Seite, wendet der Ritter: SWITCH),
+COUNTDOWN (60 Ticks), CHARGE (der Ritter beschleunigt um 0,06 bis 0,40 + 0,10 × Übung Blöcke je Tick, legt nach 4 Ticks die Lanze ein
+und zielt mit dem Kopf auf den Spieler; hinter dem anderen Ende bremst er), TURN (Wende auf die andere Seite), RESULT (120 Ticks:
+Verkündung, Gruß oder Jubel, Abritt, dann der nächste Gegner). Ritter und Ross bewegt die Tafel (das Ross ist ohne eigenen Willen und
+unverwundbar, `kingdomsatwar.tourney_horse`: niemand steigt auf).
+
+**Wertung:** Der Lanzenstoß des Spielers (Schaden vom Typ Speer, eingelegte Lanze, im Sattel, einmal je Gang) zählt nach seiner
+eigenen Geschwindigkeit (`KineticWeapon.getMotion`): unter 4 Blöcken je Sekunde nichts, sonst 1, ab 8 einer mehr, und einer mehr, wenn
+die Blicklinie 0,42 Blöcke oder näher an der Mitte des Helms vorbeigeht; ein Meisterstoß (3) hebt den Ritter mit 0,5 − 0,3 × Übung
+aus dem Sattel. Übung = (Ruhm − 800) / 800, zwischen 0 und 1. Der Stoß des Ritters fällt, wo sie aneinander vorbei sind (Spieler zu
+Pferd auf der anderen Seite, 1 bis 5,5 Blöcke quer): trifft mit 0,45 + 0,4 × Übung; 3 Punkte mit 0,08 + 0,17 × Übung, sonst 2 mit
+0,35 + 0,25 × Übung, sonst 1; ein Schild in der anderen Hand nimmt einen Punkt; ein Meisterstoß hebt mit (0,25 + 0,25 × Übung) aus dem
+Sattel (mit Schild × 0,4). Stumpfe Lanzen: 1 + Punkte Schaden, nie unter ein Herz; die echte Wirkung der eingelegten Lanze des
+Ritters ist aus (`stabAttack`), und Lanzenstöße heben Turnierritter nicht aus dem Sattel (`cannot_be_dismounted_by_item_usage`). Nach
+drei Gängen gewinnt, wer mehr Punkte hat; wer aus dem Sattel fliegt, verliert sofort; nach sechs Gängen gleich: der Ritter.
+
+**Rangliste und Ruhm** (`tourney/Ranking`, Anhang `tourney_ranking` an der Oberwelt): je zwei Ritter der großen Reiche und je einer aus
+bis zu acht kleineren Reichen, die ein Spieler kennt – Name und Ruhm aus der Kennung des Reichs (groß 1120, der erste +60, ±60,
+Reiterei +80, wehrhaft +30, schwach besetzt −30, zerstritten −20); Spieler fangen mit 1000 an. Ruhm wie beim Schach (K = 32, bei den
+täglichen zwei Tjosten der Ritter untereinander 20). Preisgeld: Finale erreicht 18 Bronze, Turniersieg 81 Bronze und ein Turniersieg
+in der Liste.
+
+**Das Fenster:** `OpenTourneyPayload` (Rangliste, eigene Zeile, Lage, ob man sich melden kann und warum nicht), `TourneyActionPayload`
+(`join`, `leave`; bis 8 Blöcke von der Tafel); `TourneyScreen` im Pergament des Heeres.
+
 ## Die Schritte
 
 1. **Umbau ohne neue Inhalte:** Das Reich ist kein festes Aufzählungsglied mehr, sondern ein Wert mit Kennung; der Zustand

@@ -39,6 +39,7 @@ final class TourneyLang {
         text.add("tourney.kingdomsatwar.hit.helm", "On the helm! +2", "Am Helm! +2");
         text.add("tourney.kingdomsatwar.hit.master", "Master thrust – lance broken on the helm! +3", "Meisterstoß – am Helm gebrochen! +3");
         text.add("tourney.kingdomsatwar.knight_unhorsed", "%s is out of the saddle!", "%s fliegt aus dem Sattel!");
+        text.add("tourney.kingdomsatwar.master", "Master thrust!", "Meisterstoß!");
         text.add("tourney.kingdomsatwar.struck.miss", "%s misses you", "%s verfehlt dich");
         text.add("tourney.kingdomsatwar.struck.1", "%s strikes your shield: +%s", "%s trifft dich am Schild: +%s");
         text.add("tourney.kingdomsatwar.struck.2", "%s breaks a lance on you: +%s", "%s bricht die Lanze an dir: +%s");
@@ -102,15 +103,15 @@ final class TourneyLang {
         text.add("gui.kingdomsatwar.tourney.status.lists", "The lists: %s barriers, the lanes are clear", "Die Schranken: %s Stück, die Bahn ist frei");
         text.add("gui.kingdomsatwar.tourney.status.lists_bad", "The lists: %s barriers – not ready yet", "Die Schranken: %s Stück – noch nicht bereit");
         text.add("gui.kingdomsatwar.tourney.rules", "The joust", "So geht die Tjost");
-        text.add("gui.kingdomsatwar.tourney.rule.0", "Mounted, lance lowered (hold the key)", "Zu Pferd, die Lanze eingelegt (Taste halten)");
-        text.add("gui.kingdomsatwar.tourney.rule.1", "Shield 1 · lance broken 2 · helm +1", "Schild 1 · Lanze gebrochen 2 · Helm +1");
-        text.add("gui.kingdomsatwar.tourney.rule.2", "Three passes – whoever falls, loses", "Drei Gänge – wer fällt, verliert");
-        text.add("gui.kingdomsatwar.tourney.rule.3", "A shield in your other hand protects", "Ein Schild in der anderen Hand schützt");
+        text.add("gui.kingdomsatwar.tourney.rule.0", "Mounted, lance lowered", "Zu Pferd, die Lanze eingelegt");
+        text.add("gui.kingdomsatwar.tourney.rule.1", "Shield 1 · broken 2 · helm +1", "Schild 1 · Bruch 2 · Helm +1");
+        text.add("gui.kingdomsatwar.tourney.rule.2", "3 passes – who falls, loses", "3 Gänge – wer fällt, verliert");
+        text.add("gui.kingdomsatwar.tourney.rule.3", "A shield in the left hand helps", "Schild in der Linken hilft");
         text.add("gui.kingdomsatwar.tourney.fee", "Entry fee", "Startgeld");
         text.add("gui.kingdomsatwar.tourney.prize", "Prize", "Preisgeld");
-        text.add("gui.kingdomsatwar.tourney.runner_up", "Final lost: entry fee back", "Finale verloren: Startgeld zurück");
-        text.add("gui.kingdomsatwar.tourney.own_rank", "Your rank: %s of %s · fame %s", "Dein Rang: %s von %s · Ruhm %s");
-        text.add("gui.kingdomsatwar.tourney.unranked", "You have never ridden in the lists.", "Du bist noch nie in den Schranken geritten.");
+        text.add("gui.kingdomsatwar.tourney.runner_up", "Final: entry fee back", "Finale: Startgeld zurück");
+        text.add("gui.kingdomsatwar.tourney.own_rank", "Rank %s of %s · fame %s", "Rang %s von %s · Ruhm %s");
+        text.add("gui.kingdomsatwar.tourney.unranked", "Not yet ridden in the lists", "Noch nie in den Schranken");
         text.add("gui.kingdomsatwar.tourney.join", "Enter the tournament", "Zum Turnier melden");
         text.add("gui.kingdomsatwar.tourney.join.desc", "Three knights, three rounds – each stronger than the last. Lose a joust and you are out.",
                 "Drei Ritter, drei Runden – jeder stärker als der letzte. Wer eine Tjost verliert, scheidet aus.");

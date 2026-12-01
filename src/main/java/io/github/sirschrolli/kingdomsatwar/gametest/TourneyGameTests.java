@@ -61,6 +61,8 @@ final class TourneyGameTests {
             ModGameTests.TEST_FUNCTIONS.register("tourney_joust", () -> TourneyGameTests::joust);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAMPION =
             ModGameTests.TEST_FUNCTIONS.register("tourney_champion", () -> TourneyGameTests::champion);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AIM =
+            ModGameTests.TEST_FUNCTIONS.register("tourney_aim", () -> TourneyGameTests::aim);
 
     /** Die Schranken im Testfeld: längs x von {@value #FROM} bis {@value #TO}, quer bei z = {@value #ACROSS}. */
     private static final int FROM = 8;
@@ -75,7 +77,7 @@ final class TourneyGameTests {
     static void init() {}
 
     static void register(RegisterGameTestsEvent event) {
-        for (var test : List.of(LISTS, RANKING, JOIN, JOUST, CHAMPION)) {
+        for (var test : List.of(LISTS, RANKING, JOIN, JOUST, CHAMPION, AIM)) {
             Holder<TestEnvironmentDefinition<?>> environment = event.registerEnvironment(KingdomsAtWar.id(test.getId().getPath()));
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, TownGameTests.TOWN, 600, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
@@ -383,6 +385,71 @@ final class TourneyGameTests {
             helper.assertTrue(tourney.phase() == Tourney.Phase.RESULT || tourney.pass() == 1, "Kein zweiter Gang: " + tourney.pass());
             helper.assertTrue(tourney.phase() == Tourney.Phase.RESULT || player.getHealth() <= health,
                     "Seltsam: mehr Leben als vorher");
+            horse.discard();
+            cleanup(helper, player);
+        });
+    }
+
+    /**
+     * Gezielt auf das Bild: Der Spieler hält die Lanze eingelegt und zielt im Galopp auf den Helm – aber dahin, wo der Ritter vor drei
+     * Ticks war (so hinkt sein Bild hinterher). Der Herold zählt es trotzdem (drei Punkte), ohne dass die Lanze selbst trifft.
+     */
+    private static void aim(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        TourneyBoardBlockEntity board = build(helper);
+        ServerPlayer player = player(helper, "test-tourney-aim");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(io.github.sirschrolli.kingdomsatwar.registry.Knights.KNIGHT_LANCE.get()));
+        Coins.give(player, 30);
+        Lists lists = Lists.find(level, helper.absolutePos(BOARD));
+        Vec3 at = lists.at(lists.stand(0), -Lists.LANE);
+        player.teleportTo(level, at.x, at.y, at.z, Set.of(), lists.yaw(1), 0.0f, true);
+        FarmHorse horse = ModEntities.FARM_HORSE.get().create(level, EntitySpawnReason.COMMAND);
+        horse.snapTo(at.x, at.y, at.z, lists.yaw(1), 0.0f);
+        horse.setTamed(true);
+        horse.setNoAi(true);
+        horse.setItemSlot(EquipmentSlot.SADDLE, new ItemStack(Items.SADDLE));
+        level.addFreshEntity(horse);
+        player.startRiding(horse, true, true);
+        helper.assertTrue(Tournament.join(level, player, board).success(), "Melden fehlgeschlagen");
+        Tourney tourney = board.tourney();
+        java.util.ArrayDeque<Vec3> seen = new java.util.ArrayDeque<>();
+        int[] most = {0, 0};
+        helper.onEachTick(() -> {
+            most[0] = Math.max(most[0], player.getTicksUsingItem());
+            if (tourney.phase() == Tourney.Phase.CHARGE) {
+                most[1]++;
+            }
+            if (tourney.phase() == Tourney.Phase.COUNTDOWN && !player.isUsingItem()) {
+                player.startUsingItem(InteractionHand.MAIN_HAND);   // früh eingelegt: bis zum Ansturm ist die Lanze bereit
+            }
+            if (tourney.phase() == Tourney.Phase.COUNTDOWN || tourney.phase() == Tourney.Phase.CHARGE) {
+                player.doTick();   // die Probespieler laufen nicht von selbst (so zählt auch die Zeit mit eingelegter Lanze)
+            }
+            if (tourney.phase() != Tourney.Phase.CHARGE || tourney.knight() == null
+                    || !(level.getEntity(tourney.knight()) instanceof TourneyKnightEntity knight)) {
+                return;
+            }
+            seen.addFirst(knight.getEyePosition());
+            if (seen.size() > 4) {
+                seen.removeLast();
+            }
+            player.setKnownMovement(new Vec3(0.5, 0.0, 0.0));   // 10 Blöcke je Sekunde nach Osten
+            if (seen.size() == 4) {
+                // das Bild ist drei Ticks alt
+                Vec3 look = seen.getLast().add(0.0, 0.05, 0.0).subtract(player.getEyePosition());
+                float yaw = Lists.yaw(look.x, look.z);
+                float pitch = (float) (-Math.atan2(look.y, look.horizontalDistance()) * 180.0 / Math.PI);
+                player.setYRot(yaw);
+                player.setXRot(pitch);
+                player.setYHeadRot(yaw);
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(tourney.phase() == Tourney.Phase.CHARGE || tourney.phase() == Tourney.Phase.TURN
+                    || tourney.phase() == Tourney.Phase.RESULT || tourney.phase() == Tourney.Phase.READY, "Noch kein Ansturm: " + tourney.phase());
+            helper.assertTrue(tourney.passPlayer() == 3 || tourney.scorePlayer() == 3,
+                    "Gezielt auf das Bild zählt nicht drei: " + tourney.passPlayer() + " / " + tourney.scorePlayer() + " (eingelegt "
+                            + most[0] + " Ticks, Ansturm " + most[1] + " Ticks, " + player.isUsingItem() + ")");
             horse.discard();
             cleanup(helper, player);
         });

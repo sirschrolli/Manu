@@ -68,6 +68,8 @@ import org.jspecify.annotations.Nullable;
 final class TourneyShowcase {
     private TourneyShowcase() {}
 
+    /** Die Farbe des Spielers: Rot (Schabracke, Wimpel, Schild mit goldenem Kreuz). */
+    private static final int RED = DyeColor.RED.getTextureDiffuseColor() & 0xFFFFFF;
     /** Die Schranken: 0 x des ersten Blocks, 1 Höhe, 2 z der Reihe, 3 fertig, 4 x des letzten Blocks. */
     private static final double[] L = new double[5];
     private static @Nullable BlockPos board;
@@ -82,6 +84,17 @@ final class TourneyShowcase {
     /** Für Kamerafahrten: Auge (0..2), Ziel (3..5), fertig (6). */
     private static final double[] C = new double[7];
 
+    // Was der Server jeden Tick festhält (das Spiel darf Blockobjekte des Servers nicht selbst fragen)
+    private static volatile @Nullable Tourney snapshot;
+    private static volatile double knightX = Double.NaN;
+    private static volatile double playerX = Double.NaN;
+    private static volatile float aimYaw;
+    private static volatile float aimPitch;
+    private static volatile boolean aimReady;
+    /** Die Welt anhalten, sobald … 1: der Ritter keine {@value #GAP} Blöcke mehr entfernt ist, 2: der Stoß des Spielers gezählt ist. */
+    private static volatile int freezeWhen;
+    private static final double GAP = 9.5;
+
     private static ServerPlayer player(ServerLevel level) {
         return level.getServer().getPlayerList().getPlayers().getFirst();
     }
@@ -91,31 +104,43 @@ final class TourneyShowcase {
     }
 
     private static @Nullable Tourney tourney() {
-        MinecraftServer server = Minecraft.getInstance().getSingleplayerServer();
-        if (server == null) {
-            return null;
-        }
-        TourneyBoardBlockEntity entity = boardEntity(server.overworld());
-        return entity == null ? null : entity.tourney();
-    }
-
-    private static @Nullable TourneyKnightEntity knight() {
-        MinecraftServer server = Minecraft.getInstance().getSingleplayerServer();
-        Tourney t = tourney();
-        if (server == null || t == null || t.knight() == null) {
-            return null;
-        }
-        return server.overworld().getEntity(t.knight()) instanceof TourneyKnightEntity knight ? knight : null;
+        return snapshot;
     }
 
     /** Wie weit (längs) der Ritter noch vom Spieler ist – oder 999. */
     private static double gap() {
-        MinecraftServer server = Minecraft.getInstance().getSingleplayerServer();
-        TourneyKnightEntity knight = knight();
-        if (server == null || knight == null) {
-            return 999.0;
-        }
-        return Math.abs(knight.getX() - player(server.overworld()).getX());
+        double k = knightX;
+        double p = playerX;
+        return Double.isNaN(k) || Double.isNaN(p) ? 999.0 : Math.abs(k - p);
+    }
+
+    /** Der Stoß des Spielers ist scharf: Kommt der Ritter in Reichweite, stößt der Spieler genau auf seinen Helm (auf dem Server). */
+    private static volatile boolean stabArmed;
+
+    /**
+     * Die Kamera schwebt mit dem Auge bei (0..2) und schaut auf (3..5) – auf dem Server gesetzt, im Flug; die Stellen werden erst beim
+     * Schritt ausgerechnet (vorher steht der Turnierplatz noch nicht).
+     */
+    private static Step hover(java.util.function.Supplier<double[]> where) {
+        return Step.server(level -> {
+            double[] w = where.get();
+            ServerPlayer player = player(level);
+            if (player.isPassenger()) {
+                player.stopRiding();
+            }
+            player.getAbilities().flying = true;
+            player.onUpdateAbilities();
+            CaravanShowcase.look(player, w[0], w[1] - 1.62, w[2], w[3], w[4], w[5]);
+        });
+    }
+
+    /** Fliegen (für Blicke von oben) oder nicht. */
+    private static Step fly(boolean flying) {
+        return Step.server(level -> {
+            ServerPlayer player = player(level);
+            player.getAbilities().flying = flying;
+            player.onUpdateAbilities();
+        });
     }
 
     static void tourney(Deque<Step> steps) {
@@ -147,7 +172,7 @@ final class TourneyShowcase {
             }
         }));
         steps.add(Step.until(() -> Minecraft.getInstance().gui.screen() instanceof TourneyScreen, 200));
-        steps.add(Step.once(minecraft -> CaravanShowcase.hover(minecraft, 0, 400)));
+        steps.add(Step.once(minecraft -> CaravanShowcase.hover(minecraft, -250, -140)));
         steps.add(Step.waitTicks(25));
         steps.add(Step.screenshot("turnier_fenster"));
         steps.add(Step.once(minecraft -> {
@@ -162,7 +187,7 @@ final class TourneyShowcase {
         // 2. der Ritter reitet ein und wartet an seinem Ende: der Platz von Südwesten
         steps.add(Step.until(() -> tourney() != null && tourney().phase() == Tourney.Phase.READY, 600));
         steps.add(Step.waitTicks(20));
-        steps.add(Step.once(minecraft -> DiplomacyShowcase.look(minecraft, L[0] - 7.5, L[1] + 7.5, L[2] + 15.5, L[0] + 13.0, L[1] + 0.5, L[2] - 2.0)));
+        steps.add(hover(() -> new double[] {L[4] + 11.5, L[1] + 6.0, L[2] + 10.5, L[0] + 6.0, L[1] + 0.5, L[2] - 2.0}));
         steps.add(Step.waitTicks(40));
         steps.add(Step.waitForChunks(400));
         steps.add(Step.screenshot("turnier_schranken"));
@@ -180,6 +205,7 @@ final class TourneyShowcase {
         steps.add(Step.until(() -> tourney() != null && tourney().phase() == Tourney.Phase.COUNTDOWN, 400));
         steps.add(Step.server(level -> ShowcaseRunner.freezeAt(level.getGameTime() + 22)));
         steps.add(Step.frozen());
+        steps.add(Step.once(minecraft -> minecraft.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.empty(), false)));
         steps.add(Step.waitTicks(4));
         steps.add(Step.screenshot("turnier_gang"));
         steps.add(Step.once(minecraft -> minecraft.options.keyUse.setDown(true)));
@@ -190,19 +216,34 @@ final class TourneyShowcase {
         steps.add(Step.server(level -> {
             gallopUntil = L[4] + 6.0;
             gallop = 0.62;
+            stabArmed = true;
         }));
-        steps.add(Step.until(() -> gap() < 10.5, 200));
-        steps.add(Step.server(level -> ShowcaseRunner.freezeAt(level.getGameTime())));
+        steps.add(Step.once(minecraft -> freezeWhen = 1));
         steps.add(Step.frozen());
         steps.add(Step.waitTicks(4));
+        steps.add(Step.screenshot("turnier_ansturm_ich"));
+        // von hinten: der eigene Ritter mit eingelegter Lanze, drüben (links der Schranke) der Gegner
+        steps.add(Step.once(minecraft -> {
+            aiming = false;
+            minecraft.player.setYRot(-96.0f);
+            minecraft.player.setXRot(24.0f);
+            minecraft.player.yRotO = -96.0f;
+            minecraft.player.xRotO = 24.0f;
+            minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        }));
+        steps.add(Step.waitTicks(4));
         steps.add(Step.screenshot("turnier_ansturm"));
+        steps.add(Step.once(minecraft -> {
+            minecraft.options.setCameraType(CameraType.FIRST_PERSON);
+            aiming = true;
+            freezeWhen = 2;
+        }));
+        steps.add(Step.waitTicks(2));
         steps.add(Step.thaw());
 
         // 5. der Meisterstoß auf den Helm: Splitter, die Wertung
-        steps.add(Step.until(() -> tourney() != null && tourney().passPlayer() >= 0, 100));
-        steps.add(Step.server(level -> ShowcaseRunner.freezeAt(level.getGameTime() + 1)));
         steps.add(Step.frozen());
-        steps.add(Step.waitTicks(4));
+        steps.add(Step.waitTicks(10));
         steps.add(Step.screenshot("turnier_treffer"));
         steps.add(Step.thaw());
 
@@ -213,13 +254,14 @@ final class TourneyShowcase {
             TourneyBoardBlockEntity entity = boardEntity(level);
             TourneyKnightEntity knight = entity != null && entity.tourney() != null && entity.tourney().knight() != null
                     && level.getEntity(entity.tourney().knight()) instanceof TourneyKnightEntity k ? k : null;
-            Vec3 at = knight == null ? new Vec3(L[0] + 12.0, L[1], L[2]) : knight.position();
-            C[0] = at.x + 2.6;
-            C[1] = L[1] + 1.9;
-            C[2] = at.z - 4.2;
+            Vec3 at = knight == null ? new Vec3(L[0] + 12.0, L[1], L[2] - 1.5) : knight.position();
+            KingdomsAtWar.LOGGER.info("[Showcase] Gestürzt bei {} (im Sattel: {})", at, knight != null && knight.isPassenger());
+            C[0] = at.x + 3.6;
+            C[1] = L[1] + 1.55;
+            C[2] = at.z + 0.9;
             C[3] = at.x - 0.6;
-            C[4] = L[1] + 0.8;
-            C[5] = at.z + 0.2;
+            C[4] = L[1] + 0.55;
+            C[5] = at.z - 0.1;
             C[6] = 1;
         }));
         steps.add(Step.frozen());
@@ -229,15 +271,15 @@ final class TourneyShowcase {
             minecraft.options.keyUse.setDown(false);
             ShowcaseRunner.hideHand = true;
         }));
+        steps.add(Step.server(level -> gallop = 0.0));
+        steps.add(Step.hud(false));
         steps.add(Step.server(level -> {
-            gallop = 0.0;
             ServerPlayer player = player(level);
             player.stopRiding();
             player.getAbilities().flying = true;
             player.onUpdateAbilities();
+            CaravanShowcase.look(player, C[0], C[1] - 1.62, C[2], C[3], C[4], C[5]);
         }));
-        steps.add(Step.hud(false));
-        steps.add(Step.once(minecraft -> DiplomacyShowcase.look(minecraft, C[0], C[1], C[2], C[3], C[4], C[5])));
         steps.add(Step.waitTicks(30));
         steps.add(Step.screenshot("turnier_sturz"));
         steps.add(Step.thaw());
@@ -245,7 +287,7 @@ final class TourneyShowcase {
         // 7. gewonnen: der Herold, die Menge jubelt
         steps.add(Step.until(() -> tourney() != null && tourney().phase() == Tourney.Phase.RESULT, 200));
         steps.add(Step.hud(true));
-        steps.add(Step.once(minecraft -> DiplomacyShowcase.look(minecraft, L[0] + 9.5, L[1] + 2.6, L[2] + 8.5, L[0] + 13.5, L[1] + 1.2, L[2] - 3.0)));
+        steps.add(hover(() -> new double[] {L[0] + 8.5, L[1] + 2.2, L[2] + 3.6, L[0] + 13.0, L[1] + 2.2, L[2] - 8.0}));
         steps.add(Step.waitTicks(6));
         steps.add(Step.server(level -> ShowcaseRunner.freezeAt(level.getGameTime() + 2)));
         steps.add(Step.frozen());
@@ -259,18 +301,18 @@ final class TourneyShowcase {
         steps.add(Step.server(level -> {
             TourneyBoardBlockEntity entity = boardEntity(level);
             if (entity != null && entity.tourney() != null) {
-                Tournament.decideForTests(level, entity, true);   // die zweite Runde (die erste ist schon gewonnen)
+                Tournament.decideForTests(level, entity, true, 5, 3);   // die zweite Runde (die erste ist schon gewonnen)
             }
         }));
         steps.add(Step.waitTicks(10));
         steps.add(Step.server(level -> {
             TourneyBoardBlockEntity entity = boardEntity(level);
             if (entity != null && entity.tourney() != null) {
-                Tournament.decideForTests(level, entity, true);   // das Finale
+                Tournament.decideForTests(level, entity, true, 4, 2);   // das Finale
             }
             ShowcaseRunner.freezeAt(level.getGameTime() + 26);
         }));
-        steps.add(Step.once(minecraft -> DiplomacyShowcase.look(minecraft, L[0] + 4.5, L[1] + 2.0, L[2] + 13.5, L[0] + 13.0, L[1] + 9.0, L[2] - 3.0)));
+        steps.add(hover(() -> new double[] {L[0] + 4.5, L[1] + 2.0, L[2] + 13.5, L[0] + 13.0, L[1] + 9.0, L[2] - 3.0}));
         steps.add(Step.frozen());
         steps.add(Step.once(minecraft -> minecraft.gui.openChatScreen(net.minecraft.client.gui.components.ChatComponent.ChatMethod.MESSAGE)));
         steps.add(Step.waitTicks(10));
@@ -280,6 +322,7 @@ final class TourneyShowcase {
 
         // 9. die Rangliste mit dem Turniersieg
         steps.add(Step.waitTicks(40));
+        steps.add(fly(false));
         steps.add(DiplomacyShowcase.quiet());
         steps.add(Step.once(minecraft -> DiplomacyShowcase.look(minecraft, L[0] - 4.5, L[1] + 1.62, L[2] + 1.5, L[0] - 2.5, L[1] + 0.8, L[2] - 2.5)));
         steps.add(Step.waitTicks(20));
@@ -290,29 +333,54 @@ final class TourneyShowcase {
             }
         }));
         steps.add(Step.until(() -> Minecraft.getInstance().gui.screen() instanceof TourneyScreen, 200));
-        steps.add(Step.once(minecraft -> CaravanShowcase.hover(minecraft, 0, 400)));
+        steps.add(Step.once(minecraft -> CaravanShowcase.hover(minecraft, -250, -140)));
         steps.add(Step.waitTicks(25));
         steps.add(Step.screenshot("turnier_rangliste"));
         steps.add(Step.screen(minecraft -> null));
         steps.add(Step.once(minecraft -> Joust.alwaysUnhorse = false));
-        steps.add(Step.waitTicks(100));
+
+        // 10. in der Hand (zur Kontrolle): Schranke und Tafel – aus eigener Sicht, von vorn und von hinten (mit HUD: ohne zeigt das
+        // Spiel die Hand nicht)
+        steps.add(Step.hud(true));
+        steps.add(Step.server(level -> {
+            ServerPlayer player = player(level);
+            player.getInventory().clearContent();
+            player.getInventory().setItem(0, new ItemStack(Tourneys.TILT.get(), 16));
+            player.getInventory().setSelectedSlot(0);
+            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Tourneys.TOURNEY_BOARD.get()));
+        }));
+        steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = false));
+        steps.add(Step.once(minecraft -> DiplomacyShowcase.look(minecraft, L[0] + 2.5, L[1] + 1.62, L[2] + 3.5, L[0] + 8.5, L[1] + 1.0, L[2] + 0.5)));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.screenshot("turnier_hand_ich"));
+        steps.add(Step.once(minecraft -> minecraft.options.setCameraType(CameraType.THIRD_PERSON_FRONT)));
+        steps.add(Step.waitTicks(10));
+        steps.add(Step.screenshot("turnier_hand_vorn"));
+        steps.add(Step.once(minecraft -> minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK)));
+        steps.add(Step.waitTicks(10));
+        steps.add(Step.screenshot("turnier_hand_hinten"));
+        steps.add(Step.once(minecraft -> {
+            minecraft.options.setCameraType(CameraType.FIRST_PERSON);
+            ShowcaseRunner.hideHand = true;
+        }));
+        steps.add(Step.waitTicks(60));
     }
 
     // =====================================================================================
     // Ross und Blick
     // =====================================================================================
 
-    /** Einmal: das Ross des Spielers den Tick über führen (Server) und den Blick auf den Helm des Ritters richten (Spiel). */
+    /**
+     * Einmal: jeden Tick auf dem Server das Ross des Spielers führen, festhalten, wie das Turnier steht und wohin der Spieler zielen
+     * muss (auf den Helm des Ritters), und im richtigen Augenblick die Welt anhalten; im Spiel den Blick dorthin richten.
+     */
     private static void hook() {
         Joust.alwaysUnhorse = true;
         if (!serverHooked) {
             serverHooked = true;
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.tick.ServerTickEvent.Pre.class, event -> {
-                if (gallop <= 0.0 || steed == null) {
-                    return;
-                }
                 ServerLevel level = event.getServer().overworld();
-                if (level.tickRateManager().isFrozen() || !(level.getEntity(steed) instanceof FarmHorse horse)) {
+                if (gallop <= 0.0 || steed == null || level.tickRateManager().isFrozen() || !(level.getEntity(steed) instanceof FarmHorse horse)) {
                     return;
                 }
                 Vec3 next = horse.position().add(gallop, 0.0, 0.0);
@@ -328,24 +396,65 @@ final class TourneyShowcase {
                 horse.setYHeadRot(-90.0f);
                 horse.needsSync = true;
             });
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.tick.ServerTickEvent.Post.class, event -> {
+                ServerLevel level = event.getServer().overworld();
+                if (event.getServer().getPlayerList().getPlayers().isEmpty()) {
+                    return;
+                }
+                TourneyBoardBlockEntity entity = boardEntity(level);
+                Tourney t = entity == null ? null : entity.tourney();
+                snapshot = t;
+                ServerPlayer player = player(level);
+                playerX = player.getX();
+                TourneyKnightEntity knight = t != null && t.knight() != null && level.getEntity(t.knight()) instanceof TourneyKnightEntity k ? k : null;
+                if (knight == null) {
+                    knightX = Double.NaN;
+                    aimReady = false;
+                    return;
+                }
+                knightX = knight.getX();
+                Vec3 to = knight.getEyePosition().add(0.0, 0.05, 0.0).subtract(player.getEyePosition());
+                aimYaw = (float) (-Math.atan2(to.x, to.z) * 180.0 / Math.PI);
+                aimPitch = (float) (-Math.atan2(to.y, Math.sqrt(to.x * to.x + to.z * to.z)) * 180.0 / Math.PI);
+                aimReady = true;
+                double gapNow = Math.abs(knightX - playerX);
+                if (stabArmed && t.phase() == Tourney.Phase.CHARGE && knight.isPassenger() && gapNow < 4.2 && gapNow > 2.0
+                        && !level.tickRateManager().isFrozen()) {
+                    // der Meisterstoß: genau auf den Helm, im Galopp (wie in den Spieltests)
+                    stabArmed = false;
+                    player.setYRot(aimYaw);
+                    player.setXRot(aimPitch);
+                    player.setYHeadRot(aimYaw);
+                    if (!player.isUsingItem()) {
+                        player.startUsingItem(InteractionHand.MAIN_HAND);
+                    }
+                    ItemStack lance = player.getMainHandItem();
+                    var kinetic = lance.get(DataComponents.KINETIC_WEAPON);
+                    if (kinetic != null) {
+                        kinetic.damageEntities(lance, lance.getUseDuration(player) - (kinetic.delayTicks() + 2), player, EquipmentSlot.MAINHAND);
+                    }
+                    KingdomsAtWar.LOGGER.info("[Showcase] Stoß bei {}: {} Punkte", String.format(java.util.Locale.ROOT, "%.2f", gapNow), t.passPlayer());
+                }
+                if (freezeWhen != 0 && t.phase() == Tourney.Phase.CHARGE && !level.tickRateManager().isFrozen()) {
+                    KingdomsAtWar.LOGGER.info("[Showcase] Tjost: Phase {}, Abstand {}, Stoß {}, Lanze {}, im Sattel {}", t.phase(),
+                            String.format(java.util.Locale.ROOT, "%.2f", Math.abs(knightX - playerX)), t.passPlayer(), knight.isUsingItem(),
+                            knight.isPassenger());
+                }
+                if (freezeWhen == 1 && Math.abs(knightX - playerX) < GAP || freezeWhen == 2 && t.passPlayer() >= 0) {
+                    freezeWhen = 0;
+                    event.getServer().tickRateManager().setFrozen(true);
+                }
+            });
         }
         if (!clientHooked) {
             clientHooked = true;
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ClientTickEvent.Pre.class, event -> {
                 Minecraft minecraft = Minecraft.getInstance();
-                MinecraftServer server = minecraft.getSingleplayerServer();
-                if (!aiming || minecraft.player == null || server == null) {
+                if (!aiming || !aimReady || minecraft.player == null) {
                     return;
                 }
-                TourneyKnightEntity knight = knight();
-                if (knight == null) {
-                    return;
-                }
-                ServerPlayer player = player(server.overworld());
-                Vec3 eye = player.getEyePosition();
-                Vec3 to = knight.getEyePosition().add(0.0, 0.05, 0.0).subtract(eye);
-                float yaw = (float) (-Math.atan2(to.x, to.z) * 180.0 / Math.PI);
-                float pitch = (float) (-Math.atan2(to.y, Math.sqrt(to.x * to.x + to.z * to.z)) * 180.0 / Math.PI);
+                float yaw = aimYaw;
+                float pitch = aimPitch;
                 minecraft.player.setYRot(yaw);
                 minecraft.player.setXRot(pitch);
                 minecraft.player.yRotO = yaw;
@@ -355,7 +464,7 @@ final class TourneyShowcase {
         }
     }
 
-    /** Der Spieler sitzt am westlichen Ende auf seinem Schimmel (blaue Schabracke), Lanze mit blauem Wimpel und Schild in der Hand. */
+    /** Der Spieler sitzt am westlichen Ende auf seinem Schimmel (rote Schabracke), Lanze mit rotem Wimpel und Schild in der Hand. */
     private static void mount(ServerLevel level) {
         ServerPlayer player = player(level);
         TourneyBoardBlockEntity entity = boardEntity(level);
@@ -375,7 +484,7 @@ final class TourneyShowcase {
         horse.setNoAi(true);
         horse.setPersistenceRequired();
         // ohne Sattel lenkt nicht der Spieler, sondern die Vorführung
-        horse.setItemSlot(EquipmentSlot.BODY, Bardings.caparisoned(Knights.STEEL_BARDING.get(), Bardings.ARMY_BLUE));
+        horse.setItemSlot(EquipmentSlot.BODY, Bardings.caparisoned(Knights.STEEL_BARDING.get(), RED));
         level.addFreshEntity(horse);
         steed = horse.getUUID();
         player.getAbilities().flying = false;
@@ -383,10 +492,10 @@ final class TourneyShowcase {
         player.teleportTo(level, at.x, at.y, at.z, java.util.Set.of(), -90.0f, 0.0f, true);
         player.startRiding(horse, true, true);
         player.getInventory().clearContent();
-        player.getInventory().setItem(0, KnightLance.withPennant(Bardings.ARMY_BLUE));
+        player.getInventory().setItem(0, KnightLance.withPennant(RED));
         player.getInventory().setSelectedSlot(0);
         ItemStack shield = new ItemStack(Items.SHIELD);
-        shield.set(DataComponents.BASE_COLOR, DyeColor.BLUE);
+        shield.set(DataComponents.BASE_COLOR, DyeColor.RED);
         shield.set(DataComponents.BANNER_PATTERNS, new BannerPatternLayers.Builder()
                 .addIfRegistered(level.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN), BannerPatterns.STRAIGHT_CROSS, DyeColor.YELLOW)
                 .build());
@@ -424,6 +533,55 @@ final class TourneyShowcase {
     }
 
     /**
+     * Eine weite, ebene Wiese (nach dem Gelände, wie es entsteht – ohne etwas zu laden): rings um eine Ebene die Stelle, an der ein
+     * Feld von 96 × 64 Blöcken am wenigsten auf und ab geht und kein Wasser hat (nur in Ebenen, Sonnenblumenebenen und auf Almwiesen).
+     */
+    private static BlockPos field(ServerLevel level) {
+        var generator = level.getChunkSource().getGenerator();
+        var random = level.getChunkSource().randomState();
+        BlockPos best = BlockPos.ZERO;
+        int bestScore = Integer.MAX_VALUE;
+        for (BlockPos origin : List.of(new BlockPos(-14000, 80, 9000), new BlockPos(6000, 80, 4000), new BlockPos(-3000, 80, -9000),
+                new BlockPos(12000, 80, -2000))) {
+            var found = level.findClosestBiome3d(h -> h.is(Biomes.PLAINS), origin, 6400, 32, 24);
+            BlockPos near = found == null ? origin : found.getFirst();
+            if (best == BlockPos.ZERO) {
+                best = near;
+            }
+            for (int ox = -384; ox <= 384; ox += 64) {
+            for (int oz = -384; oz <= 384; oz += 64) {
+                BlockPos c = near.offset(ox, 0, oz);
+                var biome = level.getBiome(c);
+                if (!biome.is(Biomes.PLAINS) && !biome.is(Biomes.SUNFLOWER_PLAINS) && !biome.is(Biomes.MEADOW)) {
+                    continue;
+                }
+                int min = Integer.MAX_VALUE;
+                int max = Integer.MIN_VALUE;
+                int water = 0;
+                for (int dx = -64; dx <= 64; dx += 8) {
+                    for (int dz = -40; dz <= 40; dz += 8) {
+                        int floor = generator.getBaseHeight(c.getX() + dx, c.getZ() + dz, Heightmap.Types.OCEAN_FLOOR_WG, level, random);
+                        int surface = generator.getBaseHeight(c.getX() + dx, c.getZ() + dz, Heightmap.Types.WORLD_SURFACE_WG, level, random);
+                        if (surface > floor) {
+                            water++;
+                        }
+                        min = Math.min(min, floor);
+                        max = Math.max(max, floor);
+                    }
+                }
+                int score = (max - min) * 2 + water * 25;
+                if (score < bestScore) {
+                    bestScore = score;
+                    best = c;
+                }
+            }
+            }
+        }
+        KingdomsAtWar.LOGGER.info("[Showcase] Wiese für das Turnier bei {} (Unebenheit {})", best, bestScore);
+        return best;
+    }
+
+    /**
      * Der Turnierplatz in einer ebenen Gegend der Ebenen: 24 Schranken von West nach Ost, die Bahnen aus grober Erde, ringsum ein
      * niedriger Zaun mit den Bannern der Reiche, im Norden die Tribüne unter rot-weißem Baldachin, Zuschauer auf beiden Seiten, an
      * der Westecke die Turniertafel. Dazu die Rangliste: die Reiche ringsum kennt der Spieler, die Ritter sind schon ein paar Tage
@@ -431,16 +589,7 @@ final class TourneyShowcase {
      */
     private static void build(ServerLevel level) {
         MinecraftServer server = level.getServer();
-        BlockPos origin = new BlockPos(9000, 80, -12000);
-        var found = level.findClosestBiome3d(h -> h.is(Biomes.PLAINS), origin, 6400, 32, 24);
-        BlockPos near = found == null ? origin : found.getFirst();
-        List<BlockPos> candidates = new ArrayList<>();
-        for (int dx = -160; dx <= 160; dx += 80) {
-            for (int dz = -160; dz <= 160; dz += 80) {
-                candidates.add(near.offset(dx, 0, dz));
-            }
-        }
-        BlockPos center = DiplomacyShowcase.flattest(level, candidates);
+        BlockPos center = field(level);
         int cx = center.getX();
         int cz = center.getZ();
         for (int x = (cx - 52) >> 4; x <= (cx + 52) >> 4; x++) {

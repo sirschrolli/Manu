@@ -34,7 +34,8 @@ In Schritten:
 | 3.0.2 ✅ | **Verhandeln:** an jedem Hof ein Gesandter – Frieden gegen Sühnegeld, Unterwerfung mit Tribut, Handelsvertrag, Bündnis mit Waffenhilfe; die weiße Fahne; Ritter ergeben sich und geben ihr Ehrenwort; Gefangenenaustausch, Lösegeld, Freikaufen. |
 | 3.0.3 ✅ | **Mehrspieler:** Jede Siedlung mit Banner ist ein Reich; im Stadtfenster (Reiter „Reiche“) Bündnis, Fehde mit Herold, Frieden mit Waffenruhe und Lehnseid mit täglichem Tribut unter Spielern; Heere, Wachen und Grenze richten sich danach. |
 | 3.0.4 ✅ | **Herrschen:** im Stadtfenster (Reiter „Herrschaft“) Steuern mit Stadtkasse und Stimmung, Aufstände (besiegte Aufständische geben auf), Lehensdörfer mit Zins und Heerbann, königliche Erlasse mit Vor- und Nachteil, Spione (Pläne, Sabotage, Gerüchte). |
-| 3.0.5 | **Ritterturniere und Heerlager.** |
+| 3.0.5 ✅ | **Ritterturniere:** Turnierschranken und Turniertafel; Tjost gegen Ritter der Reiche (drei Gänge, Punkte für Schild, Lanzenbruch und Helm, ein Meisterstoß hebt aus dem Sattel), drei Runden gegen immer stärkere Gegner, Rangliste mit Ruhm, Startgeld und Preisgeld. |
+| 3.0.6 | **Heerlager:** Zelte, Feldküche und Feldscher, wo die Truppen rasten und heilen. |
 
 Dazu die ausgewählten Ideen:
 
