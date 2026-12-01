@@ -96,14 +96,27 @@ final class QuestChainShowcase {
         });
     }
 
-    /** Stellt den Spieler {@code distance} Blöcke vor den Herold und dreht beide zueinander. */
+    /**
+     * Stellt den Spieler {@code distance} Blöcke vor den Herold und dreht beide zueinander – zuerst vom Dorfplatz her (dort ist es
+     * offen), dann immer weiter herum; neben und hinter dem Spieler muss in Augenhöhe Luft sein (keine Wand halb im Bild).
+     */
     private static void face(ServerLevel level, ServerPlayer player, GuildHerald herald, double distance, float pitch) {
         Vec3 hp = herald.position();
+        double base = Math.atan2(V[0] - hp.x, V[1] - hp.z);
         for (int k = 0; k < 24; k++) {
-            double a = Math.toRadians(180.0 + k * 15.0);
-            Vec3 at = new Vec3(hp.x - Math.sin(a) * distance, hp.y, hp.z + Math.cos(a) * distance);
+            double a = base + Math.toRadians((k + 1) / 2 * 15.0 * (k % 2 == 0 ? 1 : -1));
+            Vec3 at = new Vec3(hp.x + Math.sin(a) * distance, hp.y, hp.z + Math.cos(a) * distance);
             BlockPos foot = BlockPos.containing(at);
             if (!level.getBlockState(foot).isAir() || !level.getBlockState(foot.above()).isAir()) {
+                continue;
+            }
+            // seitlich (links, rechts) und dahinter in Augenhöhe frei
+            Vec3 side = new Vec3(Math.cos(a), 0.0, -Math.sin(a));
+            Vec3 behind = new Vec3(Math.sin(a), 0.0, Math.cos(a));
+            Vec3 eye = at.add(0.0, 1.6, 0.0);
+            if (!level.getBlockState(BlockPos.containing(eye.add(side.scale(1.5)))).isAir()
+                    || !level.getBlockState(BlockPos.containing(eye.add(side.scale(-1.5)))).isAir()
+                    || !level.getBlockState(BlockPos.containing(eye.add(behind.scale(1.2)))).isAir()) {
                 continue;
             }
             float yaw = (float) Math.toDegrees(Math.atan2(-(hp.x - at.x), hp.z - at.z));
@@ -232,6 +245,12 @@ final class QuestChainShowcase {
         steps.add(Step.once(minecraft -> aside(minecraft, S[0] + 5.0, S[1] + 3.4, S[2] + 6.2, S[0] + 0.5, S[1] + 1.0, S[2] + 0.5, 28.0, 13.0)));
         steps.add(Step.waitTicks(45));
         steps.add(Step.waitForChunks(400));
+        // (ohne die Meldung über der Leiste – „Neues Biom entdeckt“ läge über dem Chat)
+        steps.add(Step.once(minecraft -> {
+            minecraft.gui.hud.clearTitles();
+            minecraft.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.empty(), false);
+        }));
+        steps.add(Step.waitTicks(2));
         steps.add(Step.screenshot("questreihen_4_kapitel"));
         steps.add(Step.once(minecraft -> minecraft.options.chatHeightUnfocused().set(0.4436619718309859)));
 
@@ -271,7 +290,7 @@ final class QuestChainShowcase {
                     BlockPos stand = BlockPos.containing(cx, S[4], cz);
                     if (floor(level, cx, cz, S[4]) == built.getY() && !level.getBlockState(stand).isSolid()
                             && !level.getBlockState(stand.above()).isSolid()) {
-                        float yaw = (float) Math.toDegrees(Math.atan2(-(6.5 - 2.0), 5.5 - 1.6));
+                        float yaw = (float) Math.toDegrees(Math.atan2(-(4.6 - 2.0), 4.4 - 1.6));
                         captain.snapTo(cx, S[4], cz, yaw, 0.0f);
                         captain.setYHeadRot(yaw);
                         captain.setYBodyRot(yaw);
@@ -285,7 +304,7 @@ final class QuestChainShowcase {
         steps.add(Step.until(() -> S[9] != 0, 1200));
         // (mit Anzeige, aber als Zuschauer ohne Leiste: über dem Hauptmann steht sein Name)
         steps.add(Step.command("gamemode spectator"));
-        steps.add(eye(3, 6.5, 2.8, 5.5, 0.3, 1.6, -0.6));
+        steps.add(eye(3, 4.6, 3.4, 4.4, 0.6, 0.9, 0.2));
         steps.add(Step.waitTicks(30));
         steps.add(Step.waitForChunks(600));
         steps.add(Step.waitTicks(10));
@@ -444,6 +463,10 @@ final class QuestChainShowcase {
                 if (spot == null || Hideout.obstacles(level, spot) != 0 || spots.stream().anyMatch(other -> other.distSqr(spot) < 26 * 26)) {
                     continue;
                 }
+                // der Stellmacherwinkel braucht freie Sicht ringsum (sonst stünde er in einer Senke zwischen Erdwänden)
+                if (spots.size() == 2 && !open(level, spot)) {
+                    continue;
+                }
                 spots.add(spot);
             }
         }
@@ -471,6 +494,21 @@ final class QuestChainShowcase {
         S[8] = corner.getZ() + 0.5;
         KingdomsAtWar.LOGGER.info("[Showcase] Questreihen: Spur {}, Lager {}, Stellmacher {}", site, spots.get(1), corner);
         afterLight(level, List.of(site, corner), () -> S[9] = 1);
+    }
+
+    /** Ist es ringsum offen (kein Hang, keine Erdwand, kein Haus dicht dabei, das die Sicht verstellt)? */
+    private static boolean open(ServerLevel level, BlockPos spot) {
+        for (int radius : new int[] {7, 10, 13}) {
+            for (int k = 0; k < 16; k++) {
+                double a = Math.toRadians(k * 22.5);
+                int x = spot.getX() + (int) Math.round(Math.sin(a) * radius);
+                int z = spot.getZ() + (int) Math.round(Math.cos(a) * radius);
+                if (level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) > spot.getY() + 3) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /** Ruft {@code done}, wenn das Licht um die Plätze nachgezogen ist (sonst blieben Trampelpfade und Rinnen schwarz). */
