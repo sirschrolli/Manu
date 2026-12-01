@@ -42,11 +42,12 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Vorführung ({@code spiegel}, seit 3.2.2): eine Lichtung im Wald, darauf der zerfallene Pavillon mit dem alten Spiegel, im
- * Abendlicht. Hindurch ins Spiegelreich: die schwebende Insel mit dem Saal von außen, die Vorhalle mit dem Rückspiegel (er zeigt die
- * Heimat), das erste Spiegelbild tritt mit dem Netheritschwert aus dem Glas – dem Spieler gegenüber, die Klinge in der anderen Hand –,
- * ein Schlag mit dem falschen Schwert prallt ab (mit dem Hinweis), das Spiegelbild mit dem Bogen zielt, zwei Spiegelbilder in der
- * Ostkammer, das Spiegeltor zerspringt, die Schatztruhe; zurück vor dem Spiegel hat er einen Sprung. Zuletzt die Spiegel in der Hand
- * (aus eigener Sicht und von vorn).
+ * Abendlicht. Hindurch ins Spiegelreich: die schwebende Insel von weit draußen, der Ankunftsplatz (über den Rückspiegel hinweg der
+ * Weg zum Schatzhaus), der Rückspiegel mit dem Blick in die Heimat, der bleiche Hain vor der Westkammer, die Brücke zur Splitterinsel,
+ * die Kristallgrotte, der Aussichtspunkt; das erste Spiegelbild tritt mit dem Netheritschwert aus dem Glas – dem Spieler gegenüber,
+ * die Klinge in der anderen Hand –, ein Schlag mit dem falschen Schwert prallt ab (mit dem Hinweis), das Spiegelbild mit dem Bogen
+ * zielt, zwei Spiegelbilder in der Ostkammer, das Spiegeltor zerspringt, die Schatztruhe; zurück vor dem Spiegel hat er einen Sprung.
+ * Zuletzt die Spiegel in der Hand (aus eigener Sicht und von vorn).
  */
 final class MirrorShowcase {
     private static final int OX = 900;
@@ -59,6 +60,7 @@ final class MirrorShowcase {
         BlockPos site;
         BlockPos mirror;
         BlockPos hall;
+        MirrorHall.Island island;
         int index = -1;
         UUID stand;
         final List<UUID> images = new ArrayList<>();
@@ -109,16 +111,50 @@ final class MirrorShowcase {
         steps.add(Step.until(() -> stage.inside, 600));
         steps.add(Step.waitTicks(40));
         steps.add(Step.command("gamemode spectator"));
-        // das Spiegelreich: die Insel mit dem Saal, ringsum Splitter
-        steps.add(realmAt(stage, 22.0, 14.0, 31.0, 0.0, -3.0, 0.0));
-        steps.add(Step.waitTicks(60));
+        // die Spiegelinsel von weit draußen: der bleiche Hain, die Kammern, das Schatzhaus, darunter der umgekehrte Berg, ringsum
+        // Splitterinseln (dafür reicht die Sicht weiter)
+        steps.add(Step.once(minecraft -> minecraft.options.renderDistance().set(16)));
+        steps.add(realmAt(stage, 92.0, 40.0, 118.0, 0.0, -10.0, 0.0));
+        steps.add(Step.waitTicks(80));
+        steps.add(Step.waitForChunks(2400));
+        steps.add(Step.waitTicks(40));
+        steps.add(Step.screenshot("spiegel_insel"));
+        // der Ankunftsplatz: über den Rückspiegel hinweg den Weg hinauf zum Schatzhaus
+        steps.add(realmAt(stage, 0.6, 3.4, 54.6, 0.5, 1.2, 4.0));
+        steps.add(Step.waitTicks(40));
         steps.add(Step.waitForChunks(1500));
+        steps.add(Step.screenshot("spiegel_ankunft"));
+        // der Rückspiegel zeigt die Heimat
+        steps.add(realmAt(stage, 3.2, 2.2, 49.0, 0.0, 1.2, 53.4));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.screenshot("spiegel_rueckspiegel"));
+        // im Hain: vom Ringweg zur Westkammer
+        steps.add(realmAt(stage, -22.0, 2.6, 9.0, -46.0, 2.4, -2.0));
         steps.add(Step.waitTicks(30));
-        steps.add(Step.screenshot("spiegel_reich"));
-        // die Vorhalle: Schachbrett, Spiegel in der Wand, der Rückspiegel zeigt die Heimat
-        steps.add(realmAt(stage, -3.2, 2.4, 10.4, 0.5, 1.1, 18.5));
+        steps.add(Step.screenshot("spiegel_hain"));
+        // die Brücke zur Splitterinsel
+        steps.add(Step.once(minecraft -> {
+            if (stage.island != null) {
+                realmLook(minecraft, stage, stage.island.bridgeFoot.getX() + 5.0, 3.0, MirrorHall.BRIDGE_Z + 3.5, stage.island.islet.getX(), 0.6,
+                        MirrorHall.BRIDGE_Z);
+            }
+        }));
+        steps.add(Step.waitTicks(40));
+        steps.add(Step.screenshot("spiegel_bruecke"));
+        // in der Kristallgrotte: Kristalle an Boden und Decke, hinten die Truhe
+        steps.add(realmAt(stage, MirrorHall.GROTTO.getX() + 2.9, 1.7, MirrorHall.GROTTO.getZ() + 0.6, MirrorHall.GROTTO_CHEST.getX() + 0.5, 0.6,
+                MirrorHall.GROTTO_CHEST.getZ() + 0.4));
         steps.add(Step.waitTicks(30));
-        steps.add(Step.screenshot("spiegel_vorhalle"));
+        steps.add(Step.screenshot("spiegel_grotte"));
+        // der Aussichtspunkt am Rand
+        steps.add(Step.once(minecraft -> {
+            if (stage.island != null) {
+                BlockPos l = stage.island.lookout;
+                realmLook(minecraft, stage, l.getX() - 4.0, 3.2, l.getZ() + 4.0, l.getX() + 8.0, -1.0, l.getZ() - 8.0);
+            }
+        }));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.screenshot("spiegel_aussicht"));
 
         // die Spiegelbilder erwachen: im Westen das Netheritschwert, im Norden der Bogen, im Osten Eisen- und Goldschwert
         steps.add(Step.command("gamemode creative"));
@@ -126,13 +162,13 @@ final class MirrorShowcase {
         steps.add(Step.waitTicks(20));
         steps.add(Step.command("gamemode spectator"));
         steps.add(Step.server(level -> poseWest(level, stage)));
-        steps.add(realmAt(stage, -14.2, 1.85, 2.9, -14.4, 1.15, -1.5));
+        steps.add(roomAt(stage, MirrorHall.Room.WEST, -0.2, 1.85, 2.9, -0.6, 1.15, -1.5));
         steps.add(Step.waitTicks(25));
-        steps.add(Step.server(level -> shards(level, stage, -16.5, -1.5)));
+        steps.add(Step.server(level -> shards(level, stage, MirrorHall.Room.WEST, -3.0, -1.5)));
         steps.add(Step.waitTicks(3));
         steps.add(Step.screenshot("spiegel_bild"));
         // das Spiegelbild von vorn: die Klinge in der linken Hand
-        steps.add(realmAt(stage, -13.9, 1.75, -0.4, -16.5, 1.35, -1.5));
+        steps.add(roomAt(stage, MirrorHall.Room.WEST, 0.1, 1.75, -0.4, -3.0, 1.35, -1.5));
         steps.add(Step.waitTicks(20));
         steps.add(Step.screenshot("spiegel_bild_vorn"));
 
@@ -143,7 +179,7 @@ final class MirrorShowcase {
             minecraft.player.getInventory().setSelectedSlot(3);
             ShowcaseRunner.hideHand = false;
         }));
-        steps.add(realmTp(stage, -13.9, 0.0, -1.5, 90.0f, 8.0f));
+        steps.add(roomTp(stage, MirrorHall.Room.WEST, 0.1, 0.0, -1.5, 90.0f, 8.0f));
         steps.add(Step.waitTicks(110));
         steps.add(Step.hud(true));
         steps.add(Step.once(minecraft -> {
@@ -164,30 +200,30 @@ final class MirrorShowcase {
 
         // das Spiegelbild mit dem Bogen zielt
         steps.add(Step.server(level -> poseNorth(level, stage)));
-        steps.add(realmAt(stage, 2.2, 1.65, -13.6, -1.5, 1.4, -16.3));
+        steps.add(roomAt(stage, MirrorHall.Room.NORTH, 1.0, 1.65, -0.3, -1.5, 1.35, -2.3));
         steps.add(Step.waitTicks(30));
         steps.add(Step.screenshot("spiegel_bogen"));
         // die Ostkammer: zwei Spiegelbilder zugleich, über die Schulter des Spielers
         steps.add(Step.server(level -> poseEast(level, stage)));
-        steps.add(realmAt(stage, 11.6, 2.2, -2.6, 14.4, 1.1, 0.8));
+        steps.add(roomAt(stage, MirrorHall.Room.EAST, -2.4, 2.2, -2.6, 0.4, 1.1, 0.8));
         steps.add(Step.waitTicks(30));
         steps.add(Step.screenshot("spiegel_ost"));
 
-        // das Spiegeltor zerspringt
+        // das Spiegeltor zerspringt (von der Terrasse aus gesehen)
         steps.add(Step.server(level -> stand(level, stage, false)));
-        steps.add(realmAt(stage, 8.6, 1.65, 0.5, 0.5, 1.25, 0.5));
+        steps.add(realmAt(stage, 0.5, 1.75, 9.6, 0.5, 1.3, 0.5));
         steps.add(Step.waitTicks(30));
         steps.add(Step.server(level -> shatter(level, stage)));
         steps.add(Step.waitTicks(6));
         steps.add(Step.screenshot("spiegel_tor"));
         steps.add(Step.waitTicks(40));
-        steps.add(realmAt(stage, 6.8, 2.1, 0.5, -0.5, 1.6, 0.5));
+        steps.add(realmAt(stage, 0.5, 2.1, 6.6, 0.5, 1.6, -1.5));
         steps.add(Step.waitTicks(30));
         steps.add(Step.screenshot("spiegel_schatzkammer"));
 
         // die Schatztruhe
         steps.add(Step.command("gamemode creative"));
-        steps.add(realmTp(stage, 2.5, 0.0, 0.5, 90.0f, 30.0f));
+        steps.add(realmTp(stage, 0.5, 0.0, 2.6, 180.0f, 30.0f));
         steps.add(Step.waitTicks(20));
         steps.add(Step.once(minecraft -> minecraft.player.getInventory().setSelectedSlot(8)));
         steps.add(Step.waitTicks(5));
@@ -205,6 +241,7 @@ final class MirrorShowcase {
         // heim durch den Rückspiegel: hinter einem zerspringt der alte Spiegel
         steps.add(Step.server(level -> home(level, stage)));
         steps.add(Step.until(() -> stage.home, 400));
+        steps.add(Step.once(minecraft -> minecraft.options.renderDistance().set(10)));
         steps.add(Step.waitTicks(20));
         steps.add(Step.command("gamemode spectator"));
         steps.add(at(stage, 0.9, 1.75, 2.7, 0.0, 1.05, -1.0));
@@ -225,7 +262,7 @@ final class MirrorShowcase {
             player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Mirrors.MIRROR_SHARD.get(), 7));
         }));
         steps.add(Step.once(minecraft -> minecraft.player.getInventory().setSelectedSlot(0)));
-        steps.add(tp(stage, 0.0, 0.0, 1.6, 0.0f, 6.0f));
+        steps.add(tp(stage, 1.4, 0.0, 1.4, 0.0f, 6.0f));
         steps.add(Step.once(minecraft -> {
             minecraft.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
             minecraft.options.fov().set(40);
@@ -326,6 +363,7 @@ final class MirrorShowcase {
         }
         stage.hall = hall.center();
         stage.index = hall.index();
+        stage.island = new MirrorHall.Island(hall.seed());
         for (ChunkPos chunk : MirrorWorlds.chunks(hall)) {
             realm.setChunkForced(chunk.x(), chunk.z(), true);
         }
@@ -378,6 +416,11 @@ final class MirrorShowcase {
         return null;
     }
 
+    /** Stellt ein Wesen an den Punkt (x, z) einer Kammer (von ihrer Mitte aus), mit Blick (Grad). */
+    private static void place(Entity entity, Stage stage, MirrorHall.Room room, double x, double z, float yaw) {
+        place(entity, stage, room.cx() + 0.5 + x, room.cz() + 0.5 + z, yaw);
+    }
+
     private static void place(Entity entity, Stage stage, double x, double z, float yaw) {
         entity.snapTo(stage.hall.getX() + x, stage.hall.getY(), stage.hall.getZ() + z, yaw, 0.0f);
         entity.setYHeadRot(yaw);
@@ -428,21 +471,21 @@ final class MirrorShowcase {
             KingdomsAtWar.LOGGER.warn("[Showcase] kein Spiegelbild mit dem Netheritschwert");
             return;
         }
-        place(image, stage, -16.5, -1.5, -90.0f);
+        place(image, stage, MirrorHall.Room.WEST, -3.0, -1.5, -90.0f);
         Mannequin stand = standIn(level, stage);
         if (stand != null) {
-            place(stand, stage, -12.3, -1.5, 90.0f);
+            place(stand, stage, MirrorHall.Room.WEST, 1.5, -1.5, 90.0f);
         }
     }
 
     /** Glassplitter und Lichtfunken um das Spiegelbild, das eben aus dem Glas tritt. */
-    private static void shards(ServerLevel level, Stage stage, double x, double z) {
+    private static void shards(ServerLevel level, Stage stage, MirrorHall.Room room, double x, double z) {
         ServerLevel realm = level.getServer().getLevel(MirrorRealm.LEVEL);
         if (realm == null) {
             return;
         }
-        double px = stage.hall.getX() + x;
-        double pz = stage.hall.getZ() + z;
+        double px = stage.hall.getX() + room.cx() + 0.5 + x;
+        double pz = stage.hall.getZ() + room.cz() + 0.5 + z;
         realm.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.GLASS.defaultBlockState()), px - 0.6, stage.hall.getY() + 1.0, pz, 40,
                 0.3, 0.8, 0.4, 0.1);
         realm.sendParticles(ParticleTypes.END_ROD, px - 0.4, stage.hall.getY() + 1.1, pz, 14, 0.3, 0.7, 0.3, 0.03);
@@ -455,7 +498,7 @@ final class MirrorShowcase {
         if (image == null) {
             return;
         }
-        place(image, stage, -16.2, -1.5, -90.0f);
+        place(image, stage, MirrorHall.Room.WEST, -2.2, -1.5, -90.0f);
         ServerPlayer player = player(level);
         player.getInventory().setSelectedSlot(3);
         image.hurtServer(realm, realm.damageSources().playerAttack(player), 6.0f);
@@ -469,7 +512,7 @@ final class MirrorShowcase {
             KingdomsAtWar.LOGGER.warn("[Showcase] kein Spiegelbild mit dem Bogen");
             return;
         }
-        place(image, stage, -1.5, -16.3, 0.0f);
+        place(image, stage, MirrorHall.Room.NORTH, -1.5, -2.3, 0.0f);
         image.setXRot(4.0f);
         image.startUsingItem(InteractionHand.MAIN_HAND);
     }
@@ -483,14 +526,14 @@ final class MirrorShowcase {
         MirrorImageEntity iron = image(realm, stage, Items.IRON_SWORD);
         MirrorImageEntity gold = image(realm, stage, Items.GOLDEN_SWORD);
         if (iron != null) {
-            place(iron, stage, 13.0, 2.0, -169.0f);
+            place(iron, stage, MirrorHall.Room.EAST, -1.0, 2.0, -169.0f);
         }
         if (gold != null) {
-            place(gold, stage, 16.0, 1.6, 150.0f);
+            place(gold, stage, MirrorHall.Room.EAST, 2.0, 1.6, 150.0f);
         }
         Mannequin stand = standIn(level, stage);
         if (stand != null) {
-            place(stand, stage, 13.8, -2.2, 10.0f);
+            place(stand, stage, MirrorHall.Room.EAST, -0.2, -2.2, 10.0f);
         }
     }
 
@@ -522,10 +565,10 @@ final class MirrorShowcase {
         player.getInventory().setSelectedSlot(8);
         BlockPos chest = stage.hall.offset(MirrorHall.TREASURE_CHEST);
         player.gameMode.useItemOn(player, realm, player.getMainHandItem(), InteractionHand.MAIN_HAND,
-                new BlockHitResult(Vec3.atCenterOf(chest), Direction.EAST, chest, false));
+                new BlockHitResult(Vec3.atCenterOf(chest), Direction.SOUTH, chest, false));
     }
 
-    /** Durch den Rückspiegel der Schatzkammer heim. */
+    /** Durch den Rückspiegel des Schatzhauses heim. */
     private static void home(ServerLevel level, Stage stage) {
         ServerLevel realm = level.getServer().getLevel(MirrorRealm.LEVEL);
         if (realm == null) {
@@ -534,7 +577,7 @@ final class MirrorShowcase {
         ServerPlayer player = player(level);
         BlockPos mirror = stage.hall.offset(MirrorHall.TREASURE_MIRROR);
         player.gameMode.useItemOn(player, realm, player.getMainHandItem(), InteractionHand.MAIN_HAND,
-                new BlockHitResult(Vec3.atCenterOf(mirror), Direction.EAST, mirror, false));
+                new BlockHitResult(Vec3.atCenterOf(mirror), Direction.SOUTH, mirror, false));
         for (ChunkPos chunk : MirrorWorlds.chunks(MirrorWorlds.of(level.getServer()).byIndex(stage.index))) {
             realm.setChunkForced(chunk.x(), chunk.z(), false);
         }
@@ -587,7 +630,30 @@ final class MirrorShowcase {
         });
     }
 
-    /** Der Spieler selbst (Füße) im Spiegelreich am Punkt (x, y, z) von der Mitte des Saals, mit Blick (Grad). */
+    /** Kamera (Augenhöhe) im Spiegelreich, alles von der Mitte der Insel aus: Auge (x, y, z), Blick auf (tx, ty, tz). */
+    private static void realmLook(net.minecraft.client.Minecraft minecraft, Stage stage, double x, double y, double z, double tx, double ty,
+            double tz) {
+        if (stage.hall == null) {
+            return;
+        }
+        Vec3 eye = new Vec3(stage.hall.getX() + x, stage.hall.getY() + y, stage.hall.getZ() + z);
+        Vec3 target = new Vec3(stage.hall.getX() + tx, stage.hall.getY() + ty, stage.hall.getZ() + tz);
+        minecraft.player.connection.sendCommand("execute in " + REALM + " run tp @s " + look(eye, target));
+    }
+
+    /** Kamera in einer Kammer: Auge und Ziel von ihrer Mitte aus (Mitte des Mittelblocks). */
+    private static Step roomAt(Stage stage, MirrorHall.Room room, double dx, double dy, double dz, double tx, double ty, double tz) {
+        double ox = room.cx() + 0.5;
+        double oz = room.cz() + 0.5;
+        return realmAt(stage, ox + dx, dy, oz + dz, ox + tx, ty, oz + tz);
+    }
+
+    /** Der Spieler selbst (Füße) in einer Kammer am Punkt (x, y, z) von ihrer Mitte aus, mit Blick (Grad). */
+    private static Step roomTp(Stage stage, MirrorHall.Room room, double x, double y, double z, float yaw, float pitch) {
+        return realmTp(stage, room.cx() + 0.5 + x, y, room.cz() + 0.5 + z, yaw, pitch);
+    }
+
+    /** Der Spieler selbst (Füße) im Spiegelreich am Punkt (x, y, z) von der Mitte der Insel, mit Blick (Grad). */
     private static Step realmTp(Stage stage, double x, double y, double z, float yaw, float pitch) {
         return Step.once(minecraft -> {
             if (stage.hall == null) {

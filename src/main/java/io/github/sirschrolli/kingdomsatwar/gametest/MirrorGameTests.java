@@ -371,13 +371,15 @@ final class MirrorGameTests {
     }
 
     // =====================================================================================
-    // Der Spiegelsaal
+    // Die Spiegelinsel
     // =====================================================================================
 
     /**
-     * Der Saal: jeder Spiegel hat seinen eigenen (und immer wieder denselben); darin zwei Rückspiegel, die Schatztruhe und zwei
-     * Truhen in den Kammern, das Spiegeltor geschlossen, über der Schatzkammer ein Dach. Zu Fuß kommt man von der Ankunft in jede
-     * Kammer, in die Schatzkammer aber erst durch das offene Tor. Im Spiegelreich lässt sich nichts bauen.
+     * Die Insel: jeder Spiegel hat seine eigene (und immer wieder dieselbe); die Hauptinsel ist gut 110 bis 160 Blöcke breit, mit den
+     * Splitterinseln höchstens gut 200, und sie schwebt (unter ihr ist nichts). Zwei Rückspiegel, die Schatztruhe, drei kleine Truhen
+     * (Grotte, Aussichtspunkt, Splitterinsel), Bäume, das Spiegeltor geschlossen, über dem Schatzhaus ein Dach. Zu Fuß kommt man vom
+     * Ankunftsplatz in jede Kammer, in die Grotte, zum Aussichtspunkt und über die Brücke zur Splitterinsel – ins Schatzhaus aber erst
+     * durch das offene Tor. Im Spiegelreich lässt sich nichts bauen.
      */
     private static void hall(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -386,23 +388,63 @@ final class MirrorGameTests {
         MirrorWorlds.Hall hall = MirrorWorlds.prepare(level, mirror);
         MirrorWorlds.Hall other = MirrorWorlds.prepare(level, mirror.east(4));
         ServerLevel realm = MirrorWorlds.realm(level.getServer());
-        helper.assertTrue(realm != null && hall.built(), "kein Spiegelsaal");
+        helper.assertTrue(realm != null && hall.built(), "keine Spiegelinsel");
         List<String> problems = new ArrayList<>();
         if (other.index() == hall.index() || other.center().equals(hall.center())) {
-            problems.add("zwei Spiegel teilen sich einen Saal");
+            problems.add("zwei Spiegel teilen sich eine Insel");
         }
         if (MirrorWorlds.prepare(level, mirror).index() != hall.index()) {
-            problems.add("derselbe Spiegel führt in einen anderen Saal");
+            problems.add("derselbe Spiegel führt auf eine andere Insel");
         }
         BlockPos c = hall.center();
-        if (c.getY() != MirrorRealm.FLOOR_Y || MirrorRealm.index(c.getX() + 30) != hall.index() || MirrorRealm.index(c.getX() - 30) != hall.index()) {
-            problems.add("der Saal liegt nicht an seinem Platz: " + c.toShortString());
+        if (c.getY() != MirrorRealm.FLOOR_Y || MirrorRealm.index(c.getX() + MirrorHall.REACH) != hall.index()
+                || MirrorRealm.index(c.getX() - MirrorHall.REACH) != hall.index()) {
+            problems.add("die Insel liegt nicht an ihrem Platz: " + c.toShortString());
         }
-        returnMirror(problems, realm, c.offset(MirrorHall.HALL_MIRROR), Direction.NORTH, "Vorhalle");
-        returnMirror(problems, realm, c.offset(MirrorHall.TREASURE_MIRROR), Direction.EAST, "Schatzkammer");
+        // die Größe: entlang beider Achsen die Hauptinsel, dazu alles, was schwebt
+        int[] main = {span(realm, c, true), span(realm, c, false)};
+        if (main[0] < 110 || main[0] > 160 || main[1] < 110 || main[1] > 160) {
+            problems.add("die Hauptinsel ist " + main[0] + " × " + main[1] + " Blöcke groß");
+        }
+        int[] all = extent(realm, c);
+        if (all[0] > 214 || all[1] > 214 || all[0] < 150 && all[1] < 150) {
+            problems.add("die Insel samt Splitterinseln misst " + all[0] + " × " + all[1] + " Blöcke");
+        }
+        // sie schwebt: unter ihr (bis hinab zu der Höhe, ab der das Glas auffängt) ist nichts
+        for (int y = c.getY() - 44; y >= c.getY() - 58; y -= 2) {
+            if (!realm.getBlockState(new BlockPos(c.getX(), y, c.getZ())).isAir()) {
+                problems.add("unter der Insel steht etwas bei y = " + y);
+                break;
+            }
+        }
+        returnMirror(problems, realm, c.offset(MirrorHall.HALL_MIRROR), Direction.NORTH, "auf dem Ankunftsplatz");
+        returnMirror(problems, realm, c.offset(MirrorHall.TREASURE_MIRROR), Direction.SOUTH, "im Schatzhaus");
         chest(problems, realm, c.offset(MirrorHall.TREASURE_CHEST), ModLootTables.MIRROR_TREASURE, "Schatztruhe");
-        chest(problems, realm, c.offset(MirrorHall.NORTH_CHEST), ModLootTables.MIRROR_CACHE, "Truhe der Nordkammer");
-        chest(problems, realm, c.offset(MirrorHall.EAST_CHEST), ModLootTables.MIRROR_CACHE, "Truhe der Ostkammer");
+        chest(problems, realm, c.offset(MirrorHall.GROTTO_CHEST), ModLootTables.MIRROR_CACHE, "Truhe in der Grotte");
+        int caches = 0;
+        List<BlockPos> cachePositions = new ArrayList<>();
+        for (int cx = (c.getX() - MirrorHall.REACH) >> 4; cx <= (c.getX() + MirrorHall.REACH) >> 4; cx++) {
+            for (int cz = (c.getZ() - MirrorHall.REACH) >> 4; cz <= (c.getZ() + MirrorHall.REACH) >> 4; cz++) {
+                for (BlockEntity be : realm.getChunk(cx, cz).getBlockEntities().values()) {
+                    if (be instanceof RandomizableContainer container && ModLootTables.MIRROR_CACHE.equals(container.getLootTable())) {
+                        caches++;
+                        cachePositions.add(be.getBlockPos());
+                    }
+                }
+            }
+        }
+        if (caches != 3) {
+            problems.add("kleine Truhen: " + caches + " statt 3");
+        }
+        int trees = 0;
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-80, 4, -80), c.offset(80, 4, 80))) {
+            if (realm.getBlockState(p).is(Blocks.PALE_OAK_LOG)) {
+                trees++;
+            }
+        }
+        if (trees < 24) {
+            problems.add("zu wenige Blasseichen: " + trees + " Stämme auf Kopfhöhe");
+        }
         for (BlockPos g : MirrorHall.gate()) {
             if (!realm.getBlockState(c.offset(g)).is(Mirrors.MIRROR_GLASS.get())) {
                 problems.add("Lücke im Spiegeltor bei " + g.toShortString());
@@ -417,7 +459,7 @@ final class MirrorGameTests {
             }
         }
         if (roof < 81) {
-            problems.add("das Dach der Schatzkammer hat Lücken: " + roof + " von 81");
+            problems.add("das Dach des Schatzhauses hat Lücken: " + roof + " von 81");
         }
         // vor den Spiegeln der Kammern (dort treten die Bilder heraus) ist Platz
         for (MirrorHall.Room room : MirrorHall.CHAMBERS) {
@@ -430,28 +472,40 @@ final class MirrorGameTests {
                 }
             }
         }
-        // zu Fuß
+        // zu Fuß: vom Ankunftsplatz in jede Kammer, in die Grotte, zu jeder kleinen Truhe – ins Schatzhaus erst durch das offene Tor
         Set<BlockPos> gate = new HashSet<>();
         MirrorHall.gate().forEach(g -> gate.add(c.offset(g)));
         Set<BlockPos> closed = walk(realm, c, Set.of());
         if (!closed.contains(c.offset(MirrorHall.ARRIVAL))) {
-            problems.add("an der Ankunft kann man nicht stehen");
+            problems.add("auf dem Ankunftsplatz kann man nicht stehen");
         }
         for (MirrorHall.Room room : MirrorHall.CHAMBERS) {
             if (!closed.contains(c.offset(room.cx(), 0, room.cz() + 2))) {
                 problems.add("die Kammer " + room + " ist zu Fuß nicht zu erreichen");
             }
         }
+        if (!closed.contains(c.offset(MirrorHall.GROTTO_CHEST).east())) {
+            problems.add("in die Kristallgrotte kommt man nicht");
+        }
+        for (BlockPos cache : cachePositions) {
+            boolean near = false;
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                near |= closed.contains(cache.relative(d)) || closed.contains(cache.relative(d).below());
+            }
+            if (!near) {
+                problems.add("an die kleine Truhe bei " + cache.subtract(c).toShortString() + " kommt man nicht heran");
+            }
+        }
         if (closed.contains(c.offset(2, 0, 0))) {
-            problems.add("in die Schatzkammer geht es auch ohne das Tor");
+            problems.add("ins Schatzhaus geht es auch ohne das Tor");
         }
         Set<BlockPos> open = walk(realm, c, gate);
-        if (!open.contains(c.offset(2, 0, 0)) || !open.contains(c.offset(MirrorHall.TREASURE_MIRROR.getX() + 1, 0, 0))) {
-            problems.add("durch das offene Tor geht es nicht in die Schatzkammer");
+        if (!open.contains(c.offset(2, 0, 0)) || !open.contains(c.offset(0, 0, MirrorHall.TREASURE_MIRROR.getZ() + 1))) {
+            problems.add("durch das offene Tor geht es nicht ins Schatzhaus");
         }
-        // unter der Mitte trägt die Insel
-        if (realm.getBlockState(c.offset(0, -3, 0)).isAir()) {
-            problems.add("unter dem Saal ist keine Insel");
+        // unter der Mitte trägt die Insel tief hinab
+        if (realm.getBlockState(c.offset(0, -20, 0)).isAir()) {
+            problems.add("unter dem Schatzhaus ist die Insel zu dünn");
         }
         // im Spiegelreich selbst gilt das Bauverbot
         ServerPlayer player = MageGameTests.survivalPlayer(helper, "test-mirror-hall", new EmbeddedChannel[1], 0);
@@ -500,7 +554,14 @@ final class MirrorGameTests {
         return true;
     }
 
-    /** Alles, was man von der Ankunft aus zu Fuß erreicht (auf der Höhe des Bodens). */
+    private static boolean free(ServerLevel level, BlockPos pos, Set<BlockPos> passable) {
+        return passable.contains(pos) || level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
+    }
+
+    /**
+     * Alles, was man vom Ankunftsplatz aus zu Fuß erreicht: Schritte zur Seite, einen Block hinauf (mit Platz für den Sprung) oder
+     * bis zu drei hinab – Wasser trägt nicht.
+     */
     private static Set<BlockPos> walk(ServerLevel level, BlockPos center, Set<BlockPos> passable) {
         Set<BlockPos> seen = new HashSet<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
@@ -513,16 +574,70 @@ final class MirrorGameTests {
         while (!queue.isEmpty()) {
             BlockPos p = queue.poll();
             for (Direction d : Direction.Plane.HORIZONTAL) {
-                BlockPos n = p.relative(d);
-                if (Math.abs(n.getX() - center.getX()) > MirrorHall.REACH || Math.abs(n.getZ() - center.getZ()) > MirrorHall.REACH
-                        || seen.contains(n) || !walkable(level, n, passable)) {
+                BlockPos side = p.relative(d);
+                if (Math.abs(side.getX() - center.getX()) > MirrorHall.REACH || Math.abs(side.getZ() - center.getZ()) > MirrorHall.REACH) {
                     continue;
                 }
-                seen.add(n);
-                queue.add(n);
+                for (int dy = 1; dy >= -3; dy--) {
+                    BlockPos n = side.above(dy);
+                    if (n.getY() < center.getY() - 8 || n.getY() > center.getY() + 10 || !walkable(level, n, passable)
+                            || !level.getFluidState(n.below()).isEmpty()) {
+                        continue;
+                    }
+                    if (dy == 1 && !free(level, p.above(2), passable) || dy < 0 && !(free(level, side, passable)
+                            && free(level, side.above(), passable))) {
+                        break;
+                    }
+                    if (seen.add(n)) {
+                        queue.add(n);
+                    }
+                    break;
+                }
             }
         }
         return seen;
+    }
+
+    /** Wie breit die Hauptinsel entlang einer Achse durch die Mitte ist: von der Mitte aus, bis der Boden (−4 … 3) aufhört. */
+    private static int span(ServerLevel level, BlockPos center, boolean alongX) {
+        int width = 1;
+        for (int sign : new int[] {-1, 1}) {
+            for (int t = 1; t <= MirrorHall.REACH; t++) {
+                boolean ground = false;
+                for (int y = -4; y <= 3 && !ground; y++) {
+                    BlockPos p = alongX ? center.offset(sign * t, y, 0) : center.offset(0, y, sign * t);
+                    ground = !level.getBlockState(p).isAir();
+                }
+                if (!ground) {
+                    break;
+                }
+                width++;
+            }
+        }
+        return width;
+    }
+
+    /** Wie weit alles reicht, was zur Insel gehört (in Höhe −20 … 25): Breite in x und in z. */
+    private static int[] extent(ServerLevel level, BlockPos center) {
+        int minX = Integer.MAX_VALUE;
+        int maxX = Integer.MIN_VALUE;
+        int minZ = Integer.MAX_VALUE;
+        int maxZ = Integer.MIN_VALUE;
+        int r = MirrorHall.REACH;
+        for (int x = -r; x <= r; x += 2) {
+            for (int z = -r; z <= r; z += 2) {
+                for (int y = -20; y <= 25; y += 3) {
+                    if (!level.getBlockState(center.offset(x, y, z)).isAir()) {
+                        minX = Math.min(minX, x);
+                        maxX = Math.max(maxX, x);
+                        minZ = Math.min(minZ, z);
+                        maxZ = Math.max(maxZ, z);
+                        break;
+                    }
+                }
+            }
+        }
+        return new int[] {maxX - minX + 1, maxZ - minZ + 1};
     }
 
     // =====================================================================================
@@ -530,12 +645,12 @@ final class MirrorGameTests {
     // =====================================================================================
 
     /**
-     * Der ganze Weg: Ein Spieler (Eisenschwert, Holzschaufel, Brot) tritt durch einen alten Spiegel und steht in der Vorhalle. Fällt
-     * er ins Nichts, fängt ihn das Glas auf. In der Westkammer tritt sein Spiegelbild mit dem Schwert heraus – die Schaufel prallt
-     * ab, das Schwert nicht; danach ist das Tor noch zu. In der Nordkammer das nächste, in der Ostkammer zwei zugleich, mit
-     * verschiedenen Gegenständen; mit dem letzten zerspringt das Spiegeltor. Er öffnet die Schatztruhe (sie ist voll, der Fortschritt
-     * kommt), kehrt durch den Rückspiegel der Schatzkammer heim – vor den alten Spiegel –, und hinter ihm hat der Spiegel einen
-     * Sprung; hindurch geht es nicht mehr.
+     * Der ganze Weg: Ein Spieler (Eisenschwert, Holzschaufel, Brot) tritt durch einen alten Spiegel und steht auf dem Ankunftsplatz
+     * der Insel. Fällt er ins Nichts, fängt ihn das Glas auf. In der Westkammer tritt sein Spiegelbild mit dem Schwert heraus – die
+     * Schaufel prallt ab, das Schwert nicht; danach ist das Tor noch zu. In der Nordkammer das nächste, in der Ostkammer zwei zugleich,
+     * mit verschiedenen Gegenständen; mit dem letzten zerspringt das Spiegeltor. Er öffnet die Schatztruhe (sie ist voll, der
+     * Fortschritt kommt), kehrt durch den Rückspiegel des Schatzhauses heim – vor den alten Spiegel –, und hinter ihm hat der Spiegel
+     * einen Sprung; hindurch geht es nicht mehr.
      */
     private static void journey(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -567,10 +682,10 @@ final class MirrorGameTests {
         };
         if (!near(player, c.offset(MirrorHall.ARRIVAL))) {
             cleanup.run();
-            helper.fail("nicht in der Vorhalle angekommen, sondern bei " + player.blockPosition().toShortString());
+            helper.fail("nicht auf dem Ankunftsplatz angekommen, sondern bei " + player.blockPosition().toShortString());
             return;
         }
-        teleport(player, c.offset(0, -40, 0));
+        teleport(player, c.offset(0, -60, 0));
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(near(player, c.offset(MirrorHall.ARRIVAL)), "das Glas fängt den Sturz ins Nichts nicht auf"))
                 .thenExecute(() -> teleport(player, c.offset(MirrorHall.Room.WEST.cx(), 0, MirrorHall.Room.WEST.cz() + 2)))

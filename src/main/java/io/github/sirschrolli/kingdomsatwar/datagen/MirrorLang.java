@@ -21,13 +21,13 @@ final class MirrorLang {
 
         String m = "message.kingdomsatwar.mirror.";
         text.add(m + "enter", "You step through the mirror …", "Du trittst durch den Spiegel …");
-        text.add(m + "again", "The hall is quiet – its treasure has been taken", "Der Saal ist still – sein Schatz ist gehoben");
+        text.add(m + "again", "The island is quiet – its treasure has been taken", "Die Insel ist still – ihr Schatz ist gehoben");
         text.add(m + "cracked", "The mirror is cracked – it leads nowhere now", "Der Spiegel hat einen Sprung – er führt nirgendwohin mehr");
         text.add(m + "shattered", "Behind you the ancient mirror shatters", "Hinter dir zerspringt der alte Spiegel");
         text.add(m + "awaken", "Your reflection steps out of the glass!", "Dein Spiegelbild tritt aus dem Glas!");
         text.add(m + "awaken_two", "Two of your reflections step out of the glass!", "Zwei deiner Spiegelbilder treten aus dem Glas!");
         text.add(m + "gate", "The mirror gate shatters – the treasure lies open", "Das Spiegeltor zerspringt – der Schatz liegt offen");
-        text.add(m + "caught", "The glass catches you and sets you down in the hall", "Das Glas fängt dich auf und setzt dich in die Vorhalle");
+        text.add(m + "caught", "The glass catches you and sets you down at the arrival", "Das Glas fängt dich auf und setzt dich auf den Ankunftsplatz");
         text.add(m + "forbidden", "Nothing can be built or broken in the mirror realm", "Im Spiegelreich lässt sich nichts bauen und nichts abbauen");
         text.add(m + "no_leap", "The mirror realm lets no one leap", "Das Spiegelreich lässt niemanden springen");
         text.add("message.kingdomsatwar.mirror_image.immune", "Only one thing wounds this reflection: %s",

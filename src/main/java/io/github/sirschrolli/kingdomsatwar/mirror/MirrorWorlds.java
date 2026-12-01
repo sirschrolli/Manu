@@ -322,9 +322,13 @@ public final class MirrorWorlds {
         }
         BoundingBox box = new BoundingBox(center.getX() - r, realm.getMinY() + 1, center.getZ() - r, center.getX() + r, realm.getMaxY() - 1,
                 center.getZ() + r);
+        long started = System.currentTimeMillis();
         VillageBuilder builder = new VillageBuilder(realm, box, center, Rotation.NONE, hall.seed);
         MirrorHall.build(builder, hall.seed);
+        int trees = MirrorHall.grow(realm, builder, hall.seed);
         builder.finish();
+        KingdomsAtWar.LOGGER.info("Spiegelinsel {} bei {} entstanden ({} Bäume, {} ms)", hall.index, center.toShortString(), trees,
+                System.currentTimeMillis() - started);
     }
 
     // =====================================================================================
@@ -352,8 +356,8 @@ public final class MirrorWorlds {
             }
             visited.add(hall);
             BlockPos center = hall.center();
-            // der Sturz ins Nichts: das Glas fängt ihn auf und setzt ihn in die Vorhalle
-            if (player.getY() < MirrorRealm.FLOOR_Y - 30) {
+            // der Sturz ins Nichts (unter der Insel hindurch): das Glas fängt ihn auf und setzt ihn auf den Ankunftsplatz
+            if (player.getY() < MirrorRealm.FLOOR_Y - 45) {
                 Vec3 arrival = Vec3.atBottomCenterOf(center.offset(MirrorHall.ARRIVAL));
                 player.teleport(new TeleportTransition(realm, arrival, Vec3.ZERO, 180.0f, 0.0f, TeleportTransition.DO_NOTHING));
                 player.resetFallDistance();
@@ -385,7 +389,7 @@ public final class MirrorWorlds {
     }
 
     private static boolean entitiesLoaded(ServerLevel realm, Hall hall) {
-        for (ChunkPos chunk : chunks(hall)) {
+        for (ChunkPos chunk : chunks(hall, 64)) {
             if (!realm.areEntitiesLoaded(chunk.pack())) {
                 return false;
             }
@@ -470,7 +474,7 @@ public final class MirrorWorlds {
         for (BlockPos local : MirrorHall.gate()) {
             realm.destroyBlock(center.offset(local), false);
         }
-        BlockPos middle = center.offset(MirrorHall.GATE_X, 1, 0);
+        BlockPos middle = center.offset(0, 1, MirrorHall.GATE_Z);
         realm.playSound(null, middle, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 2.0f, 0.6f);
         realm.playSound(null, middle, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 2.0f, 1.0f);
         realm.sendParticles(ParticleTypes.END_ROD, middle.getX() + 0.5, middle.getY() + 0.5, middle.getZ() + 0.5, 40, 0.6, 1.0, 1.2, 0.08);
@@ -516,11 +520,15 @@ public final class MirrorWorlds {
         return hall;
     }
 
-    /** Für die Tests: die Chunks rund um einen Saal (damit sie geladen bleiben). */
+    /** Für Tests und Vorführungen: die Chunks rund um eine Insel (damit sie geladen bleiben). */
     public static List<ChunkPos> chunks(Hall hall) {
+        return chunks(hall, MirrorHall.REACH);
+    }
+
+    /** Die Chunks bis {@code r} Blöcke um die Mitte einer Insel. */
+    public static List<ChunkPos> chunks(Hall hall, int r) {
         List<ChunkPos> out = new ArrayList<>();
         BlockPos center = hall.center();
-        int r = MirrorHall.REACH;
         for (int cx = (center.getX() - r) >> 4; cx <= (center.getX() + r) >> 4; cx++) {
             for (int cz = (center.getZ() - r) >> 4; cz <= (center.getZ() + r) >> 4; cz++) {
                 out.add(new ChunkPos(cx, cz));

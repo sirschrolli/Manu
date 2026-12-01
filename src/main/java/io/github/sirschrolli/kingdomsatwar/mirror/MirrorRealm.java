@@ -37,8 +37,8 @@ import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 
 /**
  * Das Spiegelreich (seit 3.2.2): ein lavendelfarbenes Nichts hinter den alten Spiegeln – hell, ohne Sonne und Sterne, tief unten ein
- * Meer aus weißen Wolken, in der Luft ein leises Glitzern. Für jeden Spiegel steht hier ein eigener Spiegelsaal ({@link MirrorHall}), jeder
- * {@link #SPACING} Blöcke vom nächsten entfernt. Hier lässt sich nichts bauen und nichts abbauen, und niemand findet Schlaf.
+ * Meer aus weißen Wolken, in der Luft ein leises Glitzern. Für jeden Spiegel schwebt hier eine eigene Insel ({@link MirrorHall}), jede
+ * {@link #SPACING} Blöcke von der nächsten entfernt. Hier lässt sich nichts bauen und nichts abbauen, und niemand findet Schlaf.
  */
 public final class MirrorRealm {
     public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, KingdomsAtWar.id("mirror_realm"));
@@ -76,8 +76,9 @@ public final class MirrorRealm {
         EnvironmentAttributeMap attributes = EnvironmentAttributeMap.builder()
                 .set(EnvironmentAttributes.SKY_COLOR, ARGB.vector3fFromRGB24(SKY))
                 .set(EnvironmentAttributes.FOG_COLOR, ARGB.vector3fFromRGB24(FOG))
-                .set(EnvironmentAttributes.FOG_START_DISTANCE, 30.0f)
-                .set(EnvironmentAttributes.FOG_END_DISTANCE, 170.0f)
+                // weit genug, um die ganze Insel zu sehen
+                .set(EnvironmentAttributes.FOG_START_DISTANCE, 70.0f)
+                .set(EnvironmentAttributes.FOG_END_DISTANCE, 300.0f)
                 // ein Meer aus weißen Wolken tief unter dem Saal
                 .set(EnvironmentAttributes.CLOUD_COLOR, ARGB.vector4fFromARGB32(0xE6FFFFFF))
                 .set(EnvironmentAttributes.CLOUD_HEIGHT, (float) (FLOOR_Y - 26))
