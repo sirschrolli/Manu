@@ -8,6 +8,8 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.2.2 – Die Spiegelwelt.** Sehr selten steht auf einer Lichtung ein **alter Spiegel** in seinem goldenen Rahmen, umgeben von den Trümmern eines Pavillons. Wer ihn benutzt, tritt hindurch ins **Spiegelreich**: Hinter jedem Spiegel schwebt eine eigene **Insel** im lavendelfarbenen Nichts – gut 130 Blöcke breit, mit Splitterinseln ringsum knapp 200 –, ein bleicher Hain mit weißen Wegen, einem stillen Teich, Kristallfelsen, einer **Kristallgrotte**, einem **Aussichtspunkt** am Rand und einer **Brücke** hinüber zu einer Splitterinsel. Drei **Spiegelkammern** liegen darauf verteilt: Wer eine betritt, dem treten die **eigenen Spiegelbilder** aus dem Glas – mit deiner Gestalt, deiner Rüstung und je einem **Gegenstand aus deinem Inventar** (dem gefährlichsten zuerst; mit Bogen, Armbrust und Dreizack schießen sie). **Verwunden lässt sich ein Spiegelbild nur mit demselben Gegenstand, den es führt** – alles andere prallt klirrend am Glas ab. Steht keines mehr, zerspringt das Spiegeltor des **Schatzhauses** in der Mitte der Insel, und der Schatz ist reich: Gold, Edelsteine, Diamanten, immer ein hoch verzaubertes Buch, oft ein verzaubertes Diamantstück, selten Netheritschrott oder der Spiegelschild. Wer mit dem Schatz durch einen **Rückspiegel** heimkehrt, hinter dem zerspringt der alte Spiegel.
+>
 > **3.2.1 – Gärten und Statuen.** Im Reiter Bauen des Stadtfensters gibt es jetzt die Seite **„Burg und Garten“** mit drei **Gärten** als Baupläne der Siedlung: dem **Kräutergarten** (ab dem Weiler) mit vier Beeten hinter einer bemoosten Mauer und einem Wasserbecken in der Mitte, dem **Rosengarten** (ab dem Dorf), in den man durch einen Rosenbogen tritt – Rosen, Pfingstrosen und Tulpen rings um den **Löwenbrunnen** –, und dem **Heckengarten** (ab dem Marktflecken) mit mannshoher Hecke, Parterres aus Buchs, Formschnitt und einem Ritter auf seinem Sockel. Zum selbst Aufstellen gibt es vier **Statuen** aus weißem Kalzit – **Ritter, König, Drache und Löwe**, zwei Blöcke hoch, am schönsten auf einem **Statuensockel** –, den **Rosenbogen**, unter dem man hindurchgeht (nebeneinander wird er zum Laubengang), und **Formschnitt** im Tontopf: Kugel, Kegel und Etagen. Das **Labyrinth** ist jetzt ein **großes Heckenlabyrinth**: 69 Blöcke im Geviert, fünf Blöcke hohe Mauern, vier Plätze mit Statuen, Heckenbögen über den Gängen, zwei steinerne Löwen am Tor und eine größere Arena für Asterion. Und ein **Bann** liegt darauf: Dort lässt sich nichts abbauen und nichts bauen (nur Fackeln, um den Weg zu zeichnen), keine Explosion reißt eine Lücke, keine Enderperle trägt hinein, über ihm tragen **keine Elytren**, und wer auf die Mauern gelangt, landet wieder im Gang. Außerdem wächst das Gelände den **Burgen der Reiche** jetzt natürlich entgegen – keine aufgeschütteten Hügel und Gräben mehr –, und unter dem **Blutmond** schlafen auch Dorfbewohner, Bürger und Soldaten nicht.
 >
 > **3.2.0 – Burgmodule.** Ab dem Dorf liegt im Stadtfenster ein **Burgplan**: Mit ihm baut man die eigene Burg Stück für Stück aus fünf **Bausteinen** – dem **eckigen** und dem **runden Mauerturm**, der **Mauer mit Schießscharten**, der **Mauer mit Treppe** und dem **Torhaus** mit Fallgitter, Torflügeln und Torstube. **Schleichen + Rechtsklick** wechselt den Baustein. Wohin man den Plan auch legt, er **rastet im Raster um das Stadtbanner ein**: Türme auf den Kreuzungen, Mauern und Torhaus dazwischen, die Zinnen von selbst nach außen, alle Bausteine auf derselben Höhe. So schließt sich Stück für Stück ein **Mauerring**, dessen **Wehrgang durch die Türme hindurch** rundum läuft – mit Türen auf allen Seiten, Leitern hinauf zu Plattform und Dachboden und Ecktürmen, deren Pforte nach draußen geht. In der Hand zeigen ein goldener Rahmen und der Name, wo der Baustein stehen wird; gebaut wird er wie jedes Haus vom Baumeister.
@@ -554,6 +556,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Die Spiegelwelt** (seit 3.2.2): alter Spiegel (sehr selten – das seltenste Bauwerk; Wälder, Birken- und Dunkelwälder, Blasser Garten, Kirschhaine, Wiesen, Ebenen, Taigas, Königsauen) in einem zerfallenen Pavillon; für jeden Spiegel eine eigene schwebende Insel im Spiegelreich (gut 130 Blöcke breit, mit Splitterinseln knapp 200): bleicher Hain mit Blasseichen und weißen Wegen, Ankunftsplatz mit Rückspiegel, drei Spiegelkammern (Wände aus Spiegelglas zwischen Quarzpfeilern, Glasdach, Perlmuttlicht), Schatzhaus hinter dem Spiegeltor, Teich, Säulenrunde, Kristallfelsen, Kristallgrotte, Aussichtspunkt, Brücke zur Splitterinsel, drei kleine Truhen; Spiegelbilder mit Gestalt, Rüstung und je einem Gegenstand des Spielers (die gefährlichsten zuerst, je Insel verschiedene; Schwert, Bogen, Armbrust, Dreizack), verwundbar nur durch denselben Gegenstand; reicher Schatz (nicht ausgedünnt); nach dem Schatz zerspringt der alte Spiegel; im Spiegelreich kein Bauen, kein Abbauen, keine Enderperlen und Chorusfrüchte, wer fällt, den fängt das Glas auf; Spiegelglas und Spiegelscherben | ✅ fertig |
 | **Gärten und Statuen** (seit 3.2.1): Seite „Burg und Garten“ im Reiter Bauen (Burgplan und Gärten); Kräutergarten (ab dem Weiler, 3 Silber: vier Beete zwischen Kieswegen, bemooste Mauer mit Laternen, Wasserbecken, Bank), Rosengarten (ab dem Dorf, 6 Silber: Rosenbogen als Eingang, niedrige Hecke, Rosen, Pfingstrosen und Tulpen, Löwenbrunnen, zwei Bänke), Heckengarten (ab dem Marktflecken, 1 Gold: mannshohe Hecke, vier Parterres aus Buchs und Blumen, Formschnitt, Ritterstatue); vier Statuen aus weißem Kalzit (Ritter, König, Drache, Löwe – zwei Blöcke hoch, fallen als Ganzes) und der Statuensockel; Rosenbogen (drei Blöcke hoch, zum Hindurchgehen, nebeneinander ein Laubengang); Formschnitt im Tontopf (Kugel, Kegel, Etagen) | ✅ fertig |
 | **Großes Heckenlabyrinth** (seit 3.2.1): 17 × 17 Zellen (69 Blöcke im Geviert), Mauern fünf Blöcke hoch, vier Plätze mit Statuen (sie blicken zur Arena), Heckenbögen über den Gängen, zwei Löwen vor dem Tor, Arena aus 5 × 5 Zellen mit sechs Säulen, bis zu fünf Truhen der Verirrten; der Bann: kein Abbauen und kein Bauen (außer Fackeln), keine vollen Eimer und kein Feuer, keine Explosionen, keine Enderperlen und Chorusfrüchte hinein, kein Gleiten darüber (Flugbann, sanft abgefangen), niemand auf den Mauern; ältere Labyrinthe bleiben, wie sie waren | ✅ fertig |
 | **Burgmodule** (seit 3.2.0): Burgplan im Stadtfenster (ab dem Dorf) mit fünf Bausteinen – eckiger und runder Mauerturm, Mauer mit Schießscharten, Mauer mit Treppe, Torhaus mit Fallgitter, Torflügeln und Torstube; Schleichen + Rechtsklick wechselt den Baustein; Raster um das Stadtbanner (24 Blöcke: Türme auf den Kreuzungen, dazwischen 17 Blöcke Mauer), Zinnen von selbst nach außen, Ecktürme mit Pforte nach draußen, alle Bausteine auf der Höhe des ersten; Wehrgang durch die Türme hindurch rundum; Vorschau mit Rahmen und Namen in der Hand | ✅ fertig |
@@ -777,6 +780,55 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.2.2: Die Spiegelwelt
+
+**Der alte Spiegel.** Sehr selten – seltener als jedes andere Bauwerk – liegt in Wäldern, Wiesen, Ebenen, Taigas, Kirschhainen, im
+Blassen Garten oder auf den Königsauen eine kleine Lichtung mit den Trümmern eines Pavillons: bemooste Steinziegel, sechs zerbrochene
+Säulen im Halbrund, Efeu, Kerzen auf den Stümpfen – und in der Mitte, zu seinen Füßen zwei Amethyste, ein **alter Spiegel** in seinem
+goldenen Rahmen. Abbauen lässt er sich nicht. Ein Rechtsklick, und man tritt hindurch.
+
+**Die Spiegelinsel.** Hinter jedem Spiegel schwebt eine eigene Insel im lavendelfarbenen Nichts, für diesen Spiegel neu entstanden –
+und immer wieder dieselbe, wenn man zurückkommt. Sie ist gut 130 Blöcke breit, ringsum schweben Splitterinseln (zusammen knapp 200),
+darunter hängt sie wie ein umgekehrter Berg aus Kalzit, unten Amethyst, an dem Kristalle hängen, tief unten ein Meer aus Wolken.
+Oben ein **bleicher Hain** – blasses Moos, weiße Blumen, Haine aus Blasseichen – und weiße Wege:
+
+| Ort | Was dort ist |
+|---|---|
+| **Ankunftsplatz** (im Süden) | ein runder Platz vor einem Halbrund aus Säulen mit Endstäben, davor der **Rückspiegel** – er zeigt die Heimat und führt dorthin zurück |
+| **Spiegelkammern** (Westen, Norden, Osten) | kleine Säle aus Quarz: zwischen Pfeilern Tafeln aus Spiegelglas, ein Glasdach, ein Perlmuttlicht an einer Kette, manche achteckig. Hier warten die Spiegelbilder – eines im Westen, eines im Norden (wenn möglich mit einer Fernwaffe), zwei im Osten |
+| **Schatzhaus** (in der Mitte) | auf einer Terrasse mit vier Obelisken, verschlossen vom **Spiegeltor**; innen die Schatztruhe auf ihrem Podest, dahinter auf einem Sockel ein zweiter Rückspiegel |
+| **Teich, Säulenrunde, Kristallfelsen** | ein stiller Teich mit Amethyst am Rand, eine zerfallene Säulenrunde mit einem Splitter aus Spiegelglas in der Mitte, drei Hügel, aus denen Amethyst bricht |
+| **Kristallgrotte** | eine hohle Kuppel aus Kalzit und Amethyst, Kristalle an Boden und Decke – und eine kleine Truhe |
+| **Aussichtspunkt** (im Nordosten, am Rand) | ein runder Platz mit Geländer, Bank und Blick ins Nichts – und eine kleine Truhe |
+| **Brücke zur Splitterinsel** (im Westen) | eine Brücke aus Quarz mit gläsernem Geländer hinüber zu einer kleinen schwebenden Insel – mit einer Bank, einem Spiegelsplitter als Wegzeichen und einer kleinen Truhe |
+
+**Die Spiegelbilder.** Betritt man eine Kammer, treten die eigenen Spiegelbilder aus dem Glas: mit deiner Gestalt (deiner Haut, schmal
+oder breit), einer Abschrift deiner Rüstung, deiner Lebenskraft – und je einem **Gegenstand aus deinem Inventar**, dem gefährlichsten
+zuerst (die schärfste Waffe, Bogen und Armbrust, Werkzeuge, zuletzt irgendetwas). Wie ein Spiegelbild halten sie ihn in der anderen
+Hand, ihr Name steht in Spiegelschrift über ihnen, und ein silbriger Glanz liegt auf ihnen. Mit Schwert, Axt oder Werkzeug schlagen
+sie zu, mit Bogen und Armbrust schießen sie, den Dreizack werfen sie. Solange ein Spiegelbild steht, führt jedes andere auf der Insel
+einen anderen Gegenstand – man muss also wechseln.
+
+**Nur mit demselben Gegenstand.** Verwunden lässt sich ein Spiegelbild nur mit **demselben Gegenstand, den es führt**: ein
+Schwertbild mit dem Schwert, ein Bogenbild mit Pfeilen aus dem Bogen, ein Bild mit leeren Händen nur mit leeren Händen. Alles andere
+prallt klirrend am Glas ab – auch Feuer, Stürze und Tränke –, und über der Leiste steht, womit es geht („Dieses Spiegelbild verwundet
+nur eins: Netheritschwert“). Nur der Sturz ins Nichts nimmt ein Spiegelbild mit. Was es führt, ist nur eine Abschrift und zerspringt
+mit ihm (manchmal bleibt eine Spiegelscherbe).
+
+**Das Spiegeltor und der Schatz.** Sind die Spiegelbilder aller drei Kammern erwacht und steht keines mehr, zerspringt das Spiegeltor.
+Der Schatz wird nicht ausgedünnt wie andere Truhen: Gold, Edelsteine, Smaragde, Diamanten, Spiegelscherben, Erfahrungsfläschchen,
+goldene Äpfel, selten Netheritschrott; **immer ein hoch verzaubertes Buch**, oft ein verzaubertes Diamantschwert, eine
+Diamantspitzhacke, ein Diamantharnisch oder ein Bogen, selten der **Spiegelschild**. Die drei kleinen Truhen der Insel sind karg wie
+andere auch. Fortschritte: „Spieglein, Spieglein“ (durch einen alten Spiegel treten) und „Wer ist die Schönste im ganzen Land?“ (den
+Schatz heben).
+
+**Heimkehr.** Die Rückspiegel auf dem Ankunftsplatz und im Schatzhaus führen dorthin zurück, woher man kam – vor den alten Spiegel.
+Wer den Schatz gehoben hat, hinter dem **zerspringt der alte Spiegel**: Er hat einen Sprung, führt nirgendwohin mehr und lässt sich
+nun abbauen (er gibt zwei bis vier **Spiegelscherben**). Vier Scherben ergeben eine Tafel **Spiegelglas** zum Bauen.
+
+**Die Regeln des Spiegelreichs.** Dort lässt sich nichts bauen und nichts abbauen, keine Enderperle und keine Chorusfrucht trägt,
+niemand findet Schlaf – und wer über den Rand fällt, den fängt das Glas auf und setzt ihn auf den Ankunftsplatz.
 
 ### Neu in 3.2.1: Gärten und Statuen
 

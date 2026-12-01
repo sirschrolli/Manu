@@ -269,3 +269,82 @@ Kapitän und sechs Piraten an Bord, der Laderaum trocken, Kanonen und Steuerrad,
 `site_pirate_bay` (Truhen, Mannschaft, Mast, Leiter, Flagge, zu Fuß vom Steg zu beiden Truhen), `site_treasure_isle` (das X, die Truhe
 vier Blöcke darunter, Palmen, Ertrunkene) und `pirate_crew` (Entermesser, Name des Kapitäns, der Ruf nach Hilfe – nicht gegen
 Piraten). Vorführung: `piraten`.
+
+## Die Spiegelwelt (3.2.2)
+
+**Der alte Spiegel** (`block/mirror/MirrorBlock`, `registry/Mirrors`): ein Doppelblock wie eine Tür (`HALF`, `FACING`, `CRACKED`), das
+Modell aus Rahmen, Glas und Rückwand (`datagen/MirrorModels`: unten Füße, Sockelbalken und Pfosten, oben Pfosten, Balken und Aufsatz;
+das Glas sitzt bei x 4–12 und hat je Hälfte eine eigene Textur). Die Texturen (`tools/mirror_textures.py`): vergoldeter Rahmen mit
+Fasen an Pfosten und Balken, das Glas silbrig-lavendel mit zwei Lichtstreifen und tief darin schwach eine Gestalt (mit Sprung: Risse
+mit hellem Bruchrand), der Rückspiegel zeigt die Heimat (Himmel, Sonne, Wolke, Hügel, ein Baum). Ohne Sprung unzerstörbar
+(`getDestroyProgress` 0, Explosionsfestigkeit 3 600 000, `PushReaction.IMMOVEABLE`, Drachen und Wither können ihm nichts), mit Sprung
+abbaubar (aus der unteren Hälfte 2–4 Spiegelscherben); der Rückspiegel gibt nichts. **Spiegelglas** (vier Scherben) ist ein Baustein.
+
+**Das Bauwerk** (`SiteKind.MIRROR`, `worldgen/site/MirrorSite`, `TOP_LAYER_MODIFICATION`): `has_site/mirror` (Wald, Blumenwald, Birken-
+und alter Birkenwald, Dunkelwald, Blasser Garten, Kirschhain, Wiese, Ebene, Taiga, Königsauen), Abstand 192 Chunks, mindestens 86
+(`spread(120, 40, …)`, fern von den Burgen der Reiche) – das seltenste Bauwerk; `Kit.land` mit Halbmesser 6 und höchstens 3
+Höhenunterschied, `Kit.pad` 7,5 macht die Lichtung. Der Pavillon: bemooster Steinboden, sechs zerbrochene Säulen im Halbrund (Efeu,
+Kerzen auf den Stümpfen), ein Stück Gebälk im Gras, der Spiegel bei (0, 0, −1) mit Blick nach Süden, Amethyste zu seinen Füßen, Blumen
+ringsum. `/kaw structure spiegel`.
+
+**Das Spiegelreich** (`mirror/MirrorRealm`): eine eigene, leere Dimension – feste Zeit, Himmel 0x8F8AD0, Dunst 0xB9B3E6 von 70 bis
+300 Blöcken, Wolken 26 Blöcke unter dem Boden, keine Sonne und keine Sterne, Himmelslicht 15, Glitzern in der Luft, Betten verboten.
+Für jeden Spiegel eine Insel bei x = Nummer × 512, y = 100. Was zu einer Insel gehört, steht im Anhang `mirror_worlds` an der
+Oberwelt (`MirrorWorlds`): Nummer, Samen, der Spiegel, ob sie gebaut ist, welche Kammern erwacht sind, welche Spiegelbilder noch
+stehen, ob das Tor offen und der Schatz gehoben ist, und für jeden Spieler, wohin er heimkehrt (vor den Spiegel, durch den er kam).
+
+**Die Insel** (`mirror/MirrorHall`, gebaut beim ersten Hindurchgehen, im Test 0,2–1 Sekunde): `Island(seed)` gibt ihr die Gestalt –
+der Rand `66 + 8 · (drei Sinuswellen mit zufälligen Phasen)`, Hügel aus weichem Rauschen (bis 3 hoch), zum Rand hin abfallend, eben
+(`flat`) um Bauten, Wege und Sehenswertes; darunter reicht sie zur Mitte gut 30 Blöcke tief (ein umgekehrter Berg aus Kalzit, unten
+Diorit und Tuff, Amethyst mit hängenden Kristallen). Oben blasses Moos über Erde, die Wege aus Kalzit, poliertem Diorit und Diorit.
+Eigene Koordinaten: das Schatzhaus bei (0, 0, 0), der Ankunftsplatz bei (0, 50) mit dem Rückspiegel bei (0, 0, 53) (Ankunft bei
+(0, 0, 49), Blick nach Norden), die Kammern West (−46, −2), Nord (0, −46) und Ost (46, −2) mit der Tür zur Mitte, ein Ringweg
+(Halbmesser 26) mit Speichen zu den Türen, schmale Pfade zu Aussicht, Brücke und Grotte. Sehenswertes: der Teich (−26, 28), die
+Säulenrunde (28, 28), die Kristallgrotte (−30, −30, Eingang im Osten, Truhe), drei Kristallfelsen, der Aussichtspunkt (im Nordosten
+fünf Blöcke vor dem Rand, Truhe), die Brücke auf z = 18 nach Westen zur Splitterinsel (20 Blöcke jenseits des Rands, Truhe), fünf
+weitere Splitterinseln, schwebende Splitter. Kammern und Schatzhaus (`pavilion`): neun mal neun Blöcke innen, zwischen Pfeilern (an den
+Enden und in der Mitte jeder Wand) je drei Tafeln Spiegelglas, Glasdach, Perlmuttlicht an einer Kette, Säulen mit Endstäben an den
+Ecken; manche Kammern achteckig (zufällig). Das Schatzhaus steht auf einer Terrasse mit vier Obelisken, das Tor (Spiegelglas) im
+Süden, innen die Truhe auf dem Podest und auf einem Sockel an der Nordwand der Rückspiegel (über der Truhe zu sehen). Danach
+(`grow`): Blasseichen (`TreeFeatures.PALE_OAK`, ohne Knarzherz) in Hainen – nur wo es nicht eben sein muss und das Hainrauschen
+über 0,4 liegt – und auf den großen Splitterinseln, auf dem Moos Moosteppiche, weiße Blumen und Gras.
+
+**Kammern und Tor** (`MirrorWorlds.onServerTick`, alle 10 Ticks): Wer – nicht im Kreativ- oder Zuschauermodus – eine Kammer betritt,
+weckt sie (`awaken`): Für ihre Spiegelbilder wählt `MirrorImages.pick` Gegenstände aus dem Inventar (Hand, Inventar, andere Hand; jeden
+Gegenstand nur einmal; nicht, was die übrigen lebenden Spiegelbilder der Insel führen; nach Gefahr: Angriffsschaden aus den
+Eigenschaften, Bogen und Armbrust mindestens 6,5, dann Abnutzbares, dann der Rest; für die Nordkammer zuerst eine Fernwaffe; fehlt
+etwas, leere Hände). Stirbt ein Spiegelbild (`imageGone`) und steht keines mehr, während alle drei Kammern erwacht sind, zerspringt das
+Tor (`openGate`); ist ein Spiegelbild anders verschwunden, merkt es der Takt (erst wenn die Wesen der Insel geladen sind – sonst
+öffnete ein Neubetreten das Tor). Unter y = 55 (45 unter dem Boden) fängt das Glas den Spieler auf und setzt ihn auf den Ankunftsplatz.
+Wer die Schatztruhe öffnet (`RightClickBlock`), hat den Schatz gehoben (Fortschritt „Wer ist die Schönste im ganzen Land?“); dann
+zerspringt beim Heimkehren (`leave` → `MirrorBlock.crack`) der alte Spiegel. Enderperlen und Chorusfrüchte tragen im Spiegelreich
+nicht (`onPearl`, `onChorus`), das Bauverbot (`MageArena.forbidden`: bauen, abbauen, Eimer, Explosionen) gilt dort wie in der Sphäre.
+
+**Die Spiegelbilder** (`mirror/MirrorImageEntity`): ein Ungeheuer mit der Gestalt des Spielers (`ResolvableProfile` wie die
+Schaufensterpuppe), einer Abschrift seiner Rüstung und des einen Gegenstands (fällt nie), seiner Lebenskraft (mindestens 20), der
+anderen Hand (`setLeftHanded`) und dem Namen in Spiegelschrift; es verschwindet nie. Ziele je nach Gegenstand: Bogen
+(`RangedBowAttackGoal`), Armbrust (`RangedCrossbowAttackGoal`), Dreizack (wirft eine Abschrift, die man nicht aufheben kann), sonst
+Nahkampf. `hurtServer`: Was die Unverwundbarkeit durchbricht (der Sturz ins Nichts), trifft; sonst nur ein Spieler, dessen Waffe
+(`DamageSource.getWeaponItem` – bei Pfeilen der Bogen, aus dem sie kamen) derselbe Gegenstand ist (mit leeren Händen nur leere Hände);
+alles andere prallt ab (Amethystklang, Glassplitter, höchstens alle 30 Ticks der Hinweis über der Leiste). Beim Tod zerspringt es
+(Glas, Lichtfunken; 50 % eine Spiegelscherbe, Erfahrung 12). Gezeichnet (`MirrorImageRenderer`) mit der Haut des Spielers (schmal oder
+breit), seiner Rüstung, dem Gegenstand in der Hand, silbrig-lavendel getönt und mit dem Glanz eines Spiegels (`armorCutoutNoCullGlint`).
+
+**Beute**: `chests/site/mirror_treasure` – vom Ausdünnen der Truhen ausgenommen (`LeanLootModifier.EARNED`): Bronze, selten ein
+Kristall, drei bis fünf Griffe Gold, Edelsteine, Smaragde, Diamanten, Amethyst, Spiegelscherben, Erfahrungsfläschchen, goldene Äpfel,
+Netheritschrott; immer ein Buch mit 20–30 Stufen verzaubert, zu 60 % ein mit 15–25 Stufen verzaubertes Diamantschwert, eine
+Diamantspitzhacke, ein Diamantharnisch oder ein Bogen, zu 12 % der Spiegelschild. `mirror_cache` (Grotte, Aussicht, Splitterinsel) ist
+karg wie andere Truhen.
+
+**Spieltests** (`gametest/MirrorGameTests`; der Testserver lädt nur die Grunddimensionen – `MirrorWorlds.standIn` lässt die Inseln
+dann hoch über der Oberwelt entstehen, und dort zählen nur Spieler, die durch einen Spiegel kamen): `site_mirror` (der Pavillon: der
+Spiegel heil und nach Süden, Platz davor, sechs Säulen, Kerzen, Blumen; heil nicht abbaubar, mit Sprung schon – und dann führt er
+nirgendwohin), `mirror_image_rule` (Spiegelschrift, die andere Hand; nur dasselbe Schwert verwundet, nicht Stock, Diamantschwert,
+leere Hände, Axt, Zauber, Feuer, Sturz – der Sturz ins Nichts schon; mit leeren Händen nur leere Hände; den Bogenschützen nur Pfeile aus
+einem Bogen), `mirror_image_pick` (die gefährlichsten zuerst, jeden nur einmal, nicht was die anderen führen, die Fernwaffe zuerst,
+leere Hände, wenn nichts mehr da ist), `mirror_hall` (jeder Spiegel seine eigene Insel, immer dieselbe; die Hauptinsel 110–160 Blöcke
+breit, mit Splitterinseln höchstens gut 200, unter ihr nichts; Rückspiegel, Schatztruhe, drei kleine Truhen, Bäume, das Tor zu, das
+Dach; zu Fuß – Schritte, Stufen hinauf, Abstürze bis drei – vom Ankunftsplatz in alle Kammern, die Grotte und an jede kleine Truhe, ins
+Schatzhaus erst durch das offene Tor) und `mirror_journey` (der ganze Weg: hindurch, aus dem Nichts aufgefangen, drei Kammern mit
+Schwert, Schwert und Schwert plus Schaufel, das Tor zerspringt mit dem letzten Bild, die Schatztruhe voll und mit Buch, der
+Fortschritt, heim vor den Spiegel, der nun einen Sprung hat). Vorführung: `spiegel`.

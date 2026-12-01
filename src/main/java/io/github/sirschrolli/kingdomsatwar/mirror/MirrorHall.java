@@ -403,10 +403,9 @@ public final class MirrorHall {
         shards(b, island, random);
     }
 
-    /** Der Boden: blasses Moos (auf den Wegen weißer Kies), darunter Erde und Kalzit, unten Diorit, Tuff und Amethyst. */
+    /** Der Boden: blasses Moos (auf den Wegen weißer Kies) gleich auf Kalzit – so sind die Klippen weiß –, unten Diorit, Tuff und Amethyst. */
     private static void ground(VillageBuilder b, Island island) {
         BlockState moss = Blocks.PALE_MOSS_BLOCK.defaultBlockState();
-        BlockState dirt = Blocks.DIRT.defaultBlockState();
         BlockState calcite = Blocks.CALCITE.defaultBlockState();
         for (int x = -Island.SPAN; x <= Island.SPAN; x++) {
             for (int z = -Island.SPAN; z <= Island.SPAN; z++) {
@@ -420,8 +419,6 @@ public final class MirrorHall {
                     BlockState state;
                     if (y == top) {
                         state = path ? gravel(b, x, z) : moss;
-                    } else if (y == top - 1 && !path) {
-                        state = dirt;
                     } else if (y <= bottom + 2 && b.chance(x, y, z, 0.5f)) {
                         state = b.noise(x, y + 7, z) < 0.5f ? Blocks.DIORITE.defaultBlockState() : Blocks.TUFF.defaultBlockState();
                     } else {
@@ -458,7 +455,7 @@ public final class MirrorHall {
                 int top = cy - 1;
                 int bottom = cy - 2 - (int) Math.round(radius * 1.7 * Math.pow(t, 1.3));
                 for (int y = bottom; y <= top; y++) {
-                    BlockState state = y == top ? Blocks.PALE_MOSS_BLOCK.defaultBlockState() : y == top - 1 ? Blocks.DIRT.defaultBlockState()
+                    BlockState state = y == top ? Blocks.PALE_MOSS_BLOCK.defaultBlockState()
                             : y == bottom && b.chance(cx + dx, y, cz + dz, 0.4f) ? Blocks.AMETHYST_BLOCK.defaultBlockState()
                             : Blocks.CALCITE.defaultBlockState();
                     b.set(cx + dx, y, cz + dz, state);

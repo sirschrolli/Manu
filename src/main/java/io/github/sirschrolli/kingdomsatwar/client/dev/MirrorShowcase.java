@@ -114,7 +114,7 @@ final class MirrorShowcase {
         // die Spiegelinsel von weit draußen: der bleiche Hain, die Kammern, das Schatzhaus, darunter der umgekehrte Berg, ringsum
         // Splitterinseln (dafür reicht die Sicht weiter)
         steps.add(Step.once(minecraft -> minecraft.options.renderDistance().set(16)));
-        steps.add(realmAt(stage, 92.0, 40.0, 118.0, 0.0, -10.0, 0.0));
+        steps.add(realmAt(stage, 70.0, 17.0, 88.0, -4.0, -12.0, 0.0));
         steps.add(Step.waitTicks(80));
         steps.add(Step.waitForChunks(2400));
         steps.add(Step.waitTicks(40));
