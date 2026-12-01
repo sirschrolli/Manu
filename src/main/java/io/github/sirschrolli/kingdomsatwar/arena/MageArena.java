@@ -473,14 +473,20 @@ public final class MageArena {
         return level instanceof Level l && forbidden(entity, l.dimension());
     }
 
-    /** Gilt in dieser Dimension für dieses Wesen das Bauverbot (in der Sphäre und in den Kampfdimensionen der Bosse)? */
+    /**
+     * Gilt in dieser Dimension für dieses Wesen das Bauverbot (in der Sphäre, in den Kampfdimensionen der Bosse und seit 3.2.2 im
+     * Spiegelreich)?
+     */
     public static boolean forbidden(@Nullable Entity entity, ResourceKey<Level> dimension) {
-        return (dimension == ArcaneSphere.LEVEL || BossArenaKind.isArena(dimension)) && !(entity instanceof Player player && player.isCreative());
+        return (dimension == ArcaneSphere.LEVEL || BossArenaKind.isArena(dimension) || dimension == io.github.sirschrolli.kingdomsatwar.mirror.MirrorRealm.LEVEL)
+                && !(entity instanceof Player player && player.isCreative());
     }
 
     private static void refuse(@Nullable Entity entity) {
         if (entity instanceof ServerPlayer player) {
-            String key = BossArenaKind.isArena(player.level()) ? "message.kingdomsatwar.boss_arena.forbidden" : "message.kingdomsatwar.arena.forbidden";
+            String key = BossArenaKind.isArena(player.level()) ? "message.kingdomsatwar.boss_arena.forbidden"
+                    : io.github.sirschrolli.kingdomsatwar.mirror.MirrorRealm.is(player.level()) ? "message.kingdomsatwar.mirror.forbidden"
+                    : "message.kingdomsatwar.arena.forbidden";
             player.sendOverlayMessage(Component.translatable(key).withStyle(ChatFormatting.LIGHT_PURPLE));
         }
     }
@@ -532,7 +538,8 @@ public final class MageArena {
 
     @SubscribeEvent
     static void onExplosion(ExplosionEvent.Detonate event) {
-        if (ArcaneSphere.is(event.getLevel()) || BossArenaKind.isArena(event.getLevel())) {
+        if (ArcaneSphere.is(event.getLevel()) || BossArenaKind.isArena(event.getLevel())
+                || io.github.sirschrolli.kingdomsatwar.mirror.MirrorRealm.is(event.getLevel())) {
             event.getAffectedBlocks().clear();
         }
     }

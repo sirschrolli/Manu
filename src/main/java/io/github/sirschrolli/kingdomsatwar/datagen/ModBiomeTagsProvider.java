@@ -418,6 +418,13 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
                 .add(OverworldBiomes.ROYAL_MEADOWS);
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.ROBBER_CASTLE)).add(net.minecraft.world.level.biome.Biomes.DARK_FOREST)
                 .add(net.minecraft.world.level.biome.Biomes.PALE_GARDEN);
+        // der alte Spiegel (3.2.2): auf Lichtungen in Wäldern und auf stillen Wiesen
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.MIRROR)).add(net.minecraft.world.level.biome.Biomes.FOREST)
+                .add(net.minecraft.world.level.biome.Biomes.FLOWER_FOREST).add(net.minecraft.world.level.biome.Biomes.BIRCH_FOREST)
+                .add(net.minecraft.world.level.biome.Biomes.OLD_GROWTH_BIRCH_FOREST).add(net.minecraft.world.level.biome.Biomes.DARK_FOREST)
+                .add(net.minecraft.world.level.biome.Biomes.PALE_GARDEN).add(net.minecraft.world.level.biome.Biomes.CHERRY_GROVE)
+                .add(net.minecraft.world.level.biome.Biomes.MEADOW).add(net.minecraft.world.level.biome.Biomes.PLAINS)
+                .add(net.minecraft.world.level.biome.Biomes.TAIGA).add(OverworldBiomes.ROYAL_MEADOWS);
         // in der Unterwelt: die Aschenesse überall (wie die Festung, die sie ersetzt)
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.ASH_FORGE)).addTag(BiomeTags.IS_NETHER);
         this.tag(BiomeTags.HAS_NETHER_FORTRESS).replace();

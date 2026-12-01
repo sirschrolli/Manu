@@ -153,6 +153,9 @@ public final class ModLootTables {
     /** Das Labyrinth (seit 3.1.1): der Hort des Minotaurus und die Habe der Verirrten in den Sackgassen. */
     public static final ResourceKey<LootTable> SITE_LABYRINTH = site("labyrinth");
     public static final ResourceKey<LootTable> SITE_LABYRINTH_LOST = site("labyrinth_lost");
+    /** Die Spiegelwelt (seit 3.2.2): der Schatz hinter dem Spiegeltor und die Truhen der Kammern. */
+    public static final ResourceKey<LootTable> MIRROR_TREASURE = site("mirror_treasure");
+    public static final ResourceKey<LootTable> MIRROR_CACHE = site("mirror_cache");
     /** Der Tiefe Kerker (seit 3.1.2): die Truhe jeder Ebene (mit der Tiefe besser) und die Schatzkammer zuunterst. */
     public static final ResourceKey<LootTable> SITE_DEEP_DUNGEON_1 = site("deep_dungeon_1");
     public static final ResourceKey<LootTable> SITE_DEEP_DUNGEON_2 = site("deep_dungeon_2");

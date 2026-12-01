@@ -61,6 +61,7 @@ final class AmbienceGameTests {
         // seit 0.79 auch das End, das Tiefe Dunkel und die Kampfdimensionen
         biomes.addAll(AmbienceProfiles.EXTRA);
         biomes.add(io.github.sirschrolli.kingdomsatwar.arena.ArcaneSphere.BIOME);
+        biomes.add(io.github.sirschrolli.kingdomsatwar.mirror.MirrorRealm.BIOME);
         for (io.github.sirschrolli.kingdomsatwar.arena.BossArenaKind kind : io.github.sirschrolli.kingdomsatwar.arena.BossArenaKind.values()) {
             biomes.add(kind.biome());
         }

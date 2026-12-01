@@ -816,6 +816,12 @@ public final class AmbienceProfiles {
                 .close("sparkle", 0.8f, ALWAYS)
                 .spot("crystal_chime", 0.7f, ALWAYS, 8, 24, -2, 8, false, 0.9f, 1.0f)
                 .spot("amethyst", 0.5f, ALWAYS, 8, 24, -2, 8, false, 0.9f, 1.0f));
+        // das Spiegelreich (3.2.2): ein leises Summen im Silber, ab und zu ein gläserner Ton
+        put(io.github.sirschrolli.kingdomsatwar.mirror.MirrorRealm.BIOME, AmbienceProfile.builder()
+                .everywhere("void_hum", 0.12f, 1.0f)
+                .close("sparkle", 0.7f, ALWAYS)
+                .spot("crystal_chime", 0.8f, ALWAYS, 8, 24, -2, 8, false, 1.1f, 1.0f)
+                .spot("amethyst", 0.6f, ALWAYS, 8, 24, -2, 8, false, 1.2f, 1.0f));
         put(io.github.sirschrolli.kingdomsatwar.arena.BossArenaKind.MYSTIK.biome(), AmbienceProfile.builder()
                 .everywhere("magic_grove", 0.22f, 1.0f)
                 .wind("wind_breeze", 0.14f)

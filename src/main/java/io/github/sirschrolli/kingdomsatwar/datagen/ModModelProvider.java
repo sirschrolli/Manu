@@ -390,6 +390,8 @@ public class ModModelProvider extends ModelProvider {
         CampModels.register(blocks);
         CampModels.registerItems(items);
         GardenModels.register(blocks);   // seit 3.2.1: Statuen, Rosenbogen, Formschnitt
+        MirrorModels.register(blocks);   // seit 3.2.2: die Spiegel und das Spiegelglas
+        MirrorModels.registerItems(items);
         AdventureModels.register(blocks);
         AdventureModels.registerItems(items);
         // Verhandeln (3.0.2): das Ehrenwort und die Urkunde des Gesandten

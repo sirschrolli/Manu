@@ -341,6 +341,8 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.RUNE_WARDEN.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.miniboss.RuneWardenRenderer::new);
         event.registerEntityRenderer(ModEntities.TROLL_FATHER.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.miniboss.TrollFatherRenderer::new);
         event.registerEntityRenderer(ModEntities.MINOTAUR.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.miniboss.MinotaurRenderer::new);
+        // das Spiegelbild (3.2.2)
+        event.registerEntityRenderer(ModEntities.MIRROR_IMAGE.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.mirror.MirrorImageRenderer::new);
         event.registerEntityRenderer(ModEntities.TROLL_BOULDER.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.miniboss.TrollBoulderRenderer::new);
         // die Mini-Bosse der Dimensionen (2.0): vorhandene Gestalten in eigenen Bildern
         event.registerEntityRenderer(ModEntities.GORRAK.get(), context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.nether.BorstlingRenderer(context,

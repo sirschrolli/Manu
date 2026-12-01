@@ -51,6 +51,14 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         add(BlockTags.MINEABLE_WITH_PICKAXE, ModBlocks.WAYSTONE);
         add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.DEEP_SEA_LANTERN);
         add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.VENT_ROCK);
+        // die Spiegelwelt (3.2.2): Spiegelglas; die Spiegel selbst lassen sich erst abbauen, wenn sie einen Sprung haben – und
+        // kein Drache, kein Wither zerbricht sie vorher
+        add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.Mirrors.MIRROR_GLASS,
+                io.github.sirschrolli.kingdomsatwar.registry.Mirrors.ANCIENT_MIRROR, io.github.sirschrolli.kingdomsatwar.registry.Mirrors.RETURN_MIRROR);
+        add(BlockTags.DRAGON_IMMUNE, io.github.sirschrolli.kingdomsatwar.registry.Mirrors.ANCIENT_MIRROR,
+                io.github.sirschrolli.kingdomsatwar.registry.Mirrors.RETURN_MIRROR);
+        add(BlockTags.WITHER_IMMUNE, io.github.sirschrolli.kingdomsatwar.registry.Mirrors.ANCIENT_MIRROR,
+                io.github.sirschrolli.kingdomsatwar.registry.Mirrors.RETURN_MIRROR);
         // das Urmeer (0.89)
         add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.CHISELED_TIDE_STONE);
         add(BlockTags.PORTALS, io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.TIDE_GATE);

@@ -683,6 +683,9 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
                 .withPool(rare(ModItems.GEMSTONE.get(), 0.4f, 0.05f))
                 .withPool(chance(io.github.sirschrolli.kingdomsatwar.registry.Adventures.LABRYS.get(), 0.35f))
                 .withPool(hearts(1)));
+        // das Spiegelbild (3.2.2): was es führt, ist nur eine Abschrift und zerspringt mit ihm; manchmal bleibt eine Scherbe
+        this.add(ModEntities.MIRROR_IMAGE.get(), LootTable.lootTable()
+                .withPool(chance(io.github.sirschrolli.kingdomsatwar.registry.Mirrors.MIRROR_SHARD.get(), 0.5f)));
         this.realmLords();
     }
 

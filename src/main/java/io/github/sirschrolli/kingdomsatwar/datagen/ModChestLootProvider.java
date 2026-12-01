@@ -520,6 +520,44 @@ public class ModChestLootProvider implements LootTableSubProvider {
                         .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.5f)))
                 .withPool(riddleMap(0.1f)));
         this.pirates();
+        this.mirrorRealm();
+    }
+
+    /**
+     * Die Spiegelwelt (3.2.2): hinter dem Spiegeltor der Schatz des Saals – reich, denn die alten Spiegel sind sehr selten und
+     * die eigenen Spiegelbilder schwer zu schlagen: Gold, Edelsteine, Diamanten, Scherben, immer ein hoch verzaubertes Buch,
+     * oft ein verzaubertes Diamantstück, selten Netheritschrott oder der Spiegelschild. In den Kammern kleinere Vorräte.
+     */
+    private void mirrorRealm() {
+        this.output.accept(ModLootTables.MIRROR_TREASURE, coins(LootTable.lootTable().withPool(crystals(20, 16)), 8, 20, 3, 8, 0.6f)
+                .withPool(pool(4, 7, item(Items.GOLD_INGOT, 5, 2, 6), item(ModItems.GEMSTONE.get(), 4, 1, 3), item(Items.EMERALD, 4, 2, 6),
+                        item(Items.DIAMOND, 3, 1, 3), item(Items.AMETHYST_SHARD, 3, 3, 8),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.Mirrors.MIRROR_SHARD.get(), 4, 2, 5),
+                        item(Items.EXPERIENCE_BOTTLE, 3, 3, 8), item(Items.GOLDEN_APPLE, 2, 1, 2), item(Items.NETHERITE_SCRAP, 1, 1, 1)))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(LootItem.lootTableItem(Items.BOOK).apply(this.enchanted(20, 30))))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(LootItem.lootTableItem(Items.DIAMOND_SWORD).setWeight(2).apply(this.enchanted(15, 25)))
+                        .add(LootItem.lootTableItem(Items.DIAMOND_PICKAXE).setWeight(2).apply(this.enchanted(15, 25)))
+                        .add(LootItem.lootTableItem(Items.DIAMOND_CHESTPLATE).setWeight(1).apply(this.enchanted(15, 25)))
+                        .add(LootItem.lootTableItem(Items.BOW).setWeight(1).apply(this.enchanted(15, 25)))
+                        .add(EmptyLootItem.emptyItem().setWeight(4)))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.Armory.MIRROR_SHIELD.get()))
+                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.12f))));
+        this.output.accept(ModLootTables.MIRROR_CACHE, coins(LootTable.lootTable().withPool(crystals(6, 6)), 2, 8, 1, 3, 0.1f)
+                .withPool(pool(2, 5, item(Items.GOLD_INGOT, 4, 1, 3), item(Items.EMERALD, 3, 1, 3), item(Items.AMETHYST_SHARD, 4, 2, 5),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.Mirrors.MIRROR_SHARD.get(), 4, 1, 3), item(Items.QUARTZ, 3, 2, 6),
+                        item(ModItems.GEMSTONE.get(), 2, 1, 1), item(Items.EXPERIENCE_BOTTLE, 2, 1, 3), item(Items.GLOWSTONE_DUST, 2, 2, 5)))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(LootItem.lootTableItem(Items.BOOK).apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.enchantments)))
+                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.3f))));
+    }
+
+    /** Verzaubert wie am Zaubertisch mit {@code min}–{@code max} Stufen. */
+    private net.minecraft.world.level.storage.loot.functions.EnchantWithLevelsFunction.Builder enchanted(int min, int max) {
+        return net.minecraft.world.level.storage.loot.functions.EnchantWithLevelsFunction.enchantWithLevels(this.enchantments,
+                ContextIntProviders.between(min, max));
     }
 
     /**

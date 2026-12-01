@@ -372,6 +372,17 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
         add(io.github.sirschrolli.kingdomsatwar.registry.Gardens.ROSE_ARCH.get(), block -> this.createSinglePropConditionTable(block,
                 io.github.sirschrolli.kingdomsatwar.block.garden.RoseArchBlock.PART,
                 io.github.sirschrolli.kingdomsatwar.block.garden.RoseArchBlock.Part.LOWER));
+        // die Spiegelwelt (3.2.2): der alte Spiegel (nur mit Sprung abbaubar) gibt aus seiner unteren Hälfte Scherben, der Rückspiegel
+        // nichts, das Spiegelglas sich selbst
+        add(io.github.sirschrolli.kingdomsatwar.registry.Mirrors.ANCIENT_MIRROR.get(), block -> LootTable.lootTable().withPool(LootPool.lootPool()
+                .setRolls(ContextIntProviders.exactly(1))
+                .add(LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.Mirrors.MIRROR_SHARD.get())
+                        .apply(SetItemCountFunction.setCount(ContextIntProviders.between(2, 4))))
+                .when(MatchBlock.blockMatches(this.blocks, block, StatePropertiesPredicate.Builder.properties().hasProperty(
+                        io.github.sirschrolli.kingdomsatwar.block.mirror.MirrorBlock.HALF,
+                        net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER)))));
+        add(io.github.sirschrolli.kingdomsatwar.registry.Mirrors.RETURN_MIRROR.get(), noDrop());
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Mirrors.MIRROR_GLASS.get());
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Adventures.WAGON_WHEEL.get());
         // der Meteorit (2.4.2): ein Brocken Meteoreisen (mit Behutsamkeit der Block), das Glück hilft nicht
         add(io.github.sirschrolli.kingdomsatwar.registry.Sky.METEORITE.get(), block -> createSilkTouchDispatchTable(block,

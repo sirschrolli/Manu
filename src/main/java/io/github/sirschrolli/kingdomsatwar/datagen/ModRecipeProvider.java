@@ -68,6 +68,18 @@ public class ModRecipeProvider extends RecipeProvider {
         armoryRecipes();
         creatorRecipes();
         naturalChains();
+        mirrorRecipes();
+    }
+
+    /** Die Spiegelwelt (3.2.2): vier Spiegelscherben ergeben eine Tafel Spiegelglas (die Spiegel selbst gibt es nur in der Welt). */
+    private void mirrorRecipes() {
+        Item shard = io.github.sirschrolli.kingdomsatwar.registry.Mirrors.MIRROR_SHARD.get();
+        shaped(RecipeCategory.BUILDING_BLOCKS, io.github.sirschrolli.kingdomsatwar.registry.Mirrors.MIRROR_GLASS.get())
+                .pattern("##")
+                .pattern("##")
+                .define('#', shard)
+                .unlockedBy(getHasName(shard), has(shard))
+                .save(output, key("mirror_glass"));
     }
 
     // =====================================================================================

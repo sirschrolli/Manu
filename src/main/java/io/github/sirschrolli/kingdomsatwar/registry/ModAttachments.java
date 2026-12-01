@@ -98,6 +98,11 @@ public final class ModAttachments {
             "arena_fights", () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.arena.ArenaFights::new)
                     .serialize(io.github.sirschrolli.kingdomsatwar.arena.ArenaFights.CODEC.fieldOf("fights")).build());
 
+    /** Die Spiegelreiche (seit 3.2.2, an der Oberwelt): je alter Spiegel ein Saal, was darin geschah und wohin man heimkehrt. */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.mirror.MirrorWorlds>> MIRROR_WORLDS = ATTACHMENTS.register(
+            "mirror_worlds", () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.mirror.MirrorWorlds::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.mirror.MirrorWorlds.CODEC.fieldOf("mirrors")).build());
+
     /** Die laufenden Kämpfe in den Kampfdimensionen der großen Bosse (an der Oberwelt). */
     public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.arena.BossFights>> BOSS_FIGHTS = ATTACHMENTS.register(
             "boss_fights", () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.arena.BossFights::new)

@@ -237,7 +237,12 @@ public enum SiteKind implements StringRepresentable {
     /** Kristallgrotte (seit 2.0): eine Höhle tief im Fels wie eine Geode, mit See, Tropfsteinen und dem Lager verschollener Forscher. */
     CRYSTAL_GROTTO(World.OVERWORLD),
     /** Vergessenes Gewölbe (seit 2.0): das verschüttete Verlies einer verschwundenen Burg – Zellen, ein Sarg, die Schatzkammer. */
-    FORGOTTEN_VAULT(World.OVERWORLD);
+    FORGOTTEN_VAULT(World.OVERWORLD),
+    /**
+     * Der alte Spiegel (seit 3.2.2): sehr selten auf einer kleinen Lichtung die Reste eines Pavillons – zerbrochene Säulen, Efeu,
+     * Kerzen – und mitten darin ein Spiegel in goldenem Rahmen. Wer hineinblickt, tritt in sein Spiegelreich. Zuletzt gebaut.
+     */
+    MIRROR(GenerationStep.Decoration.TOP_LAYER_MODIFICATION);
 
     public static final Codec<SiteKind> CODEC = StringRepresentable.fromEnum(SiteKind::values);
 

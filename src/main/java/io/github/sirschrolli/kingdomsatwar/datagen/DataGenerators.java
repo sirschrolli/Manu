@@ -60,6 +60,7 @@ public final class DataGenerators {
                     io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerDimension.bootstrapType(context);
                     io.github.sirschrolli.kingdomsatwar.arena.ArcaneSphere.bootstrapType(context);
                     io.github.sirschrolli.kingdomsatwar.arena.BossArenaDimensions.bootstrapTypes(context);
+                    io.github.sirschrolli.kingdomsatwar.mirror.MirrorRealm.bootstrapType(context);
                 })
                 .add(Registries.LEVEL_STEM, context -> {
                     io.github.sirschrolli.kingdomsatwar.shadow.ShadowDimension.bootstrapStem(context);
@@ -69,6 +70,7 @@ public final class DataGenerators {
                     io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerDimension.bootstrapStem(context);
                     io.github.sirschrolli.kingdomsatwar.arena.ArcaneSphere.bootstrapStem(context);
                     io.github.sirschrolli.kingdomsatwar.arena.BossArenaDimensions.bootstrapStems(context);
+                    io.github.sirschrolli.kingdomsatwar.mirror.MirrorRealm.bootstrapStem(context);
                 })
                 .add(Registries.FEATURE, ModWorldgen::bootstrapFeatures)
                 .add(Registries.PLACED_FEATURE, ModWorldgen::bootstrapPlacedFeatures)

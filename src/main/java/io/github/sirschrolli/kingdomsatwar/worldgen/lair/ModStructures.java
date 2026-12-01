@@ -537,6 +537,8 @@ public final class ModStructures {
                 case PIRATE_SHIP -> spread(34, 11, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_013, castles);
                 case PIRATE_BAY -> spread(30, 10, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_015, castles);
                 case TREASURE_ISLE -> spread(24, 8, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_017, castles);
+                // der alte Spiegel (3.2.2): wirklich sehr selten – ein Feld von 120 Chunks (fast 2000 Blöcke), mindestens 40 Abstand
+                case MIRROR -> spread(120, 40, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_019, castles);
                 // die Bauwerke von 2.0 teilen sich je Dimension eine Verteilung (siehe unten)
                 default -> null;
             };

@@ -945,6 +945,16 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("adventure/pirate_treasure", "adventure/treasure_isle", vanilla(Items.HEART_OF_THE_SEA)).goal().when("treasure", p -> granted())
                 .text("Dead Men Tell No Tales", "Tote reden nicht", "Dig up the treasure of a treasure isle",
                         "Grabe den Schatz einer Schatzinsel aus");
+        // die Spiegelwelt (3.2.2): durch einen alten Spiegel treten; den Schatz eines Spiegelsaals heben (das meldet MirrorWorlds) –
+        // bewusst nicht unter den Wundern des Wanderers, dafür sind die Spiegel zu selten
+        node("adventure/mirror_realm", "adventure/root", io.github.sirschrolli.kingdomsatwar.registry.Mirrors.ANCIENT_MIRROR)
+                .when("entered", p -> p.enter(io.github.sirschrolli.kingdomsatwar.mirror.MirrorRealm.LEVEL))
+                .text("Mirror, Mirror", "Spieglein, Spieglein", "Step through an ancient mirror", "Tritt durch einen alten Spiegel");
+        node("adventure/mirror_treasure", "adventure/mirror_realm", io.github.sirschrolli.kingdomsatwar.registry.Mirrors.MIRROR_SHARD).challenge()
+                .when("treasure", p -> granted())
+                .text("Who's the Fairest of Them All?", "Wer ist die Schönste im ganzen Land?",
+                        "Defeat your own reflections and claim the treasure of a mirror hall",
+                        "Besiege deine eigenen Spiegelbilder und hebe den Schatz eines Spiegelsaals");
         // die Kreaturen der Nacht
         Object[][] creatures = {
                 {ModEntities.WEREWOLF, vanilla(Items.BONE), "Silver Bullet", "Silberkugel", "Defeat a werewolf", "Besiege einen Werwolf"},
