@@ -9,7 +9,10 @@ import io.github.sirschrolli.kingdomsatwar.economy.citizen.TradeFace;
 import io.github.sirschrolli.kingdomsatwar.entity.villager.GuildHerald;
 import io.github.sirschrolli.kingdomsatwar.network.QuestActionPayload;
 import io.github.sirschrolli.kingdomsatwar.network.QuestBoardPayload;
+import io.github.sirschrolli.kingdomsatwar.quest.ChainLog;
 import io.github.sirschrolli.kingdomsatwar.quest.Quest;
+import io.github.sirschrolli.kingdomsatwar.quest.QuestChain;
+import io.github.sirschrolli.kingdomsatwar.quest.QuestChains;
 import io.github.sirschrolli.kingdomsatwar.quest.QuestTemplate;
 import io.github.sirschrolli.kingdomsatwar.quest.Quests;
 import java.util.ArrayList;
@@ -70,6 +73,10 @@ public class QuestScreen extends Screen implements UiTheme.ParchmentStyle {
     /** Aufgeben verlangt einen zweiten Klick (welcher Auftrag, bis wann). */
     private int confirmAbandon = -1;
     private long confirmUntil;
+    /** Seit 3.1.0: die Questreihen statt der Aufträge – und welche Reihe rechts beschrieben ist. */
+    private boolean chainsTab;
+    private int selected = -1;
+    private boolean confirmChainAbandon;
 
     /** Knöpfe des letzten Bildes (Lage und was sie tun). */
     private record Hotspot(int x, int y, int w, int h, boolean active, Runnable action) {}
@@ -89,6 +96,24 @@ public class QuestScreen extends Screen implements UiTheme.ParchmentStyle {
         this.data = data;
         this.receivedAt = Util.getMillis();
         this.confirmAbandon = -1;
+        this.confirmChainAbandon = false;
+        // rechts beschrieben: die Reihe, die er verfolgt (sonst die erste, die er beginnen kann)
+        QuestChain active = data.chains().log().chain();
+        if (active != null) {
+            this.selected = active.ordinal();
+        } else if (this.selected < 0) {
+            this.selected = 0;
+            for (QuestChain chain : QuestChain.values()) {
+                if (this.state(chain) == QuestChains.State.OPEN) {
+                    this.selected = chain.ordinal();
+                    break;
+                }
+            }
+        }
+    }
+
+    private QuestChains.State state(QuestChain chain) {
+        return QuestChains.state(this.data.chains().log(), this.data.chains().level(), chain);
     }
 
     @Override
@@ -185,8 +210,22 @@ public class QuestScreen extends Screen implements UiTheme.ParchmentStyle {
                     face.texWidth(), face.texHeight());
         }
         g.text(this.font, this.data.name().copy().withStyle(ChatFormatting.BOLD), x0 + 33, y0 + 14, GOLD_TEXT, true);
-        Component done = Component.translatable("gui.kingdomsatwar.quests.done", this.data.done());
-        g.text(this.font, done, x0 + WIDTH - 12 - this.font.width(done), y0 + 14, RIBBON_TEXT, true);
+        // rechts im Band: die Reiter (Aufträge, Questreihen) und davor, wie viel schon erfüllt ist
+        int tabX = x0 + WIDTH - 12;
+        Component chainsLabel = Component.translatable("gui.kingdomsatwar.quests.tab.chains");
+        Component questsLabel = Component.translatable("gui.kingdomsatwar.quests.tab.quests");
+        tabX -= this.font.width(chainsLabel) + 12;
+        this.tab(g, tabX, y0 + 10, chainsLabel, this.chainsTab, mouseX, mouseY, () -> this.chainsTab = true);
+        tabX -= this.font.width(questsLabel) + 12 + 3;
+        this.tab(g, tabX, y0 + 10, questsLabel, !this.chainsTab, mouseX, mouseY, () -> this.chainsTab = false);
+        int finished = (int) java.util.Arrays.stream(QuestChain.values()).filter(this.data.chains().log()::finished).count();
+        Component done = this.chainsTab ? Component.translatable("gui.kingdomsatwar.chains.finished", finished, QuestChain.values().length)
+                : Component.translatable("gui.kingdomsatwar.quests.done", this.data.done());
+        g.text(this.font, done, tabX - 8 - this.font.width(done), y0 + 14, RIBBON_TEXT, true);
+        if (this.chainsTab) {
+            this.extractChains(g, mouseX, mouseY);
+            return;
+        }
 
         // Spalten: links die Angebote, rechts die eigenen Aufträge
         int lx = x0 + LEFT_X;
@@ -423,5 +462,251 @@ public class QuestScreen extends Screen implements UiTheme.ParchmentStyle {
     static String time(long millis) {
         long s = Math.max(0, millis / 1000);
         return String.format("%d:%02d", s / 60, s % 60);
+    }
+
+    // =====================================================================================
+    // Questreihen (seit 3.1.0)
+    // =====================================================================================
+
+    /** Ein Reiter im blauen Band: der gewählte hell wie das Pergament, die anderen blau. */
+    private void tab(GuiGraphicsExtractor g, int x, int y, Component label, boolean chosen, int mouseX, int mouseY, Runnable action) {
+        int w = this.font.width(label) + 12;
+        int h = 14;
+        boolean hover = mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
+        float glow = UiMotion.hover(x, y, w, h, !chosen && hover);
+        g.fill(x, y, x + w, y + h, chosen ? 0xFFC8A050 : UiMotion.mix(0xFF0B1230, 0xFFE0B04A, glow));
+        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, chosen ? 0xFFF1E4C2 : UiMotion.mix(0xFF1E2F66, 0xFF2C4388, glow));
+        g.text(this.font, label, x + 6, y + 3, chosen ? TEXT : RIBBON_TEXT, !chosen);
+        this.hotspots.add(new Hotspot(x, y, w, h, true, () -> {
+            action.run();
+            this.confirmAbandon = -1;
+            this.confirmChainAbandon = false;
+        }));
+    }
+
+    /** Links die Reihen (Karten), rechts die gewählte: Geschichte, Kapitel, das Ziel jetzt, der Lohn und was man tun kann. */
+    private void extractChains(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+        int x0 = this.left;
+        int y0 = this.top;
+        int lx = x0 + LEFT_X;
+        int rx = x0 + RIGHT_X;
+        int hy = y0 + 35;
+        g.text(this.font, Component.translatable("gui.kingdomsatwar.chains.title").withStyle(ChatFormatting.BOLD), lx, hy, TEXT, false);
+        g.fill(lx, hy + 10, lx + COLUMN_W, hy + 11, LINE);
+        g.fill(x0 + 189, y0 + 36, x0 + 190, y0 + HEIGHT - 12, 0x40765A34);
+        QuestChain[] chains = QuestChain.values();
+        for (int i = 0; i < chains.length; i++) {
+            int cy = y0 + CARDS_Y + i * (CARD_H + CARD_GAP);
+            this.chainCard(g, lx, cy, chains[i], i == this.selected, mouseX, mouseY);
+            int index = i;
+            this.hotspots.add(new Hotspot(lx, cy, COLUMN_W, CARD_H, true, () -> {
+                this.selected = index;
+                this.confirmChainAbandon = false;
+            }));
+        }
+        if (this.selected >= 0 && this.selected < chains.length) {
+            this.chainDetail(g, rx, hy, chains[this.selected], mouseX, mouseY);
+        }
+    }
+
+    /** Eine Reihe als Karte: Bild, Titel, Sterne, wie es um sie steht, und die Kapitel als Punkte. */
+    private void chainCard(GuiGraphicsExtractor g, int x, int y, QuestChain chain, boolean chosen, int mouseX, int mouseY) {
+        boolean hover = mouseX >= x && mouseX < x + COLUMN_W && mouseY >= y && mouseY < y + CARD_H;
+        g.fill(x, y, x + COLUMN_W, y + CARD_H, chosen ? 0x40FFF0C8 : hover ? 0x33FFF6DC : CARD);
+        g.outline(x, y, COLUMN_W, CARD_H, chosen ? 0xFFC8902A : CARD_BORDER);
+        if (chosen) {
+            g.outline(x + 1, y + 1, COLUMN_W - 2, CARD_H - 2, 0x80E0B04A);
+        }
+        QuestChains.State state = this.state(chain);
+        g.fill(x + 3, y + 3, x + 21, y + 21, 0x33765A34);
+        g.outline(x + 3, y + 3, 18, 18, 0x80A48654);
+        g.item(chain.icon(), x + 4, y + 4);
+        int sx = x + COLUMN_W - 4 - 21;
+        this.fitted(g, Component.translatable(chain.key() + ".title").withStyle(ChatFormatting.BOLD), x + 25, y + 4, sx - 3 - (x + 25),
+                state == QuestChains.State.LOCKED ? MUTED : TEXT);
+        for (int s = 0; s < 3; s++) {
+            g.text(this.font, "★", sx + s * 7, y + 4, s < chain.tier() ? STAR : 0x50765A34, false);
+        }
+        ChainLog log = this.data.chains().log();
+        int chapters = chain.chapters().size();
+        Component status = switch (state) {
+            case LOCKED -> Component.translatable("gui.kingdomsatwar.chains.locked", chain.level());
+            case DONE -> Component.translatable("gui.kingdomsatwar.chains.done");
+            case ACTIVE -> Component.translatable("gui.kingdomsatwar.chains.chapter_of", log.chapter() + 1, chapters);
+            default -> Component.translatable("gui.kingdomsatwar.chains.chapters", chapters);
+        };
+        int statusColor = switch (state) {
+            case DONE -> GOOD;
+            case ACTIVE -> 0xFF9A6A12;
+            default -> MUTED;
+        };
+        g.text(this.font, status, x + 25, y + 15, statusColor, false);
+        // die Kapitel als Punkte: geschafft grün, das jetzige golden, die übrigen grau
+        for (int c = 0; c < chapters; c++) {
+            int color;
+            if (state == QuestChains.State.DONE || state == QuestChains.State.ACTIVE && c < log.chapter()) {
+                color = 0xFF4E9A3A;
+            } else if (state == QuestChains.State.ACTIVE && c == log.chapter()) {
+                color = 0xFFD8A848;
+            } else {
+                color = 0x50765A34;
+            }
+            int dx = x + 25 + c * 9;
+            g.fill(dx, y + 27, dx + 6, y + 33, 0xFF8C7650);
+            g.fill(dx + 1, y + 28, dx + 5, y + 32, color);
+        }
+        // unten: der Lohn am Ende der Reihe
+        this.chainReward(g, x + 4, y + CARD_H - 14, chain, mouseX, mouseY);
+    }
+
+    /** Rechts: die gewählte Reihe. */
+    private void chainDetail(GuiGraphicsExtractor g, int x, int y, QuestChain chain, int mouseX, int mouseY) {
+        QuestChains.State state = this.state(chain);
+        ChainLog.View view = this.data.chains();
+        ChainLog log = view.log();
+        g.text(this.font, Component.translatable(chain.key() + ".title").withStyle(ChatFormatting.BOLD), x, y, TEXT, false);
+        g.fill(x, y + 10, x + COLUMN_W, y + 11, LINE);
+        int ty = y + 14;
+        // die Geschichte (bis zu drei Zeilen)
+        List<net.minecraft.util.FormattedCharSequence> intro = this.font.split(Component.translatable(chain.key() + ".intro"), COLUMN_W - 2);
+        for (int l = 0; l < Math.min(3, intro.size()); l++) {
+            g.text(this.font, intro.get(l), x + 1, ty, MUTED, false);
+            ty += 9;
+        }
+        ty += 4;
+        // die Kapitel: geschafft mit Haken, das jetzige golden, die übrigen erst, wenn man dort ist (nur das erste schon vorher)
+        int current = state == QuestChains.State.ACTIVE ? log.chapter() : state == QuestChains.State.DONE ? chain.chapters().size() : -1;
+        for (int c = 0; c < chain.chapters().size(); c++) {
+            boolean known = c <= current || c == 0;
+            Component title = known ? Component.translatable(chain.chapterKey(c) + ".title") : Component.translatable("gui.kingdomsatwar.chains.future");
+            String mark = c < current ? "✔" : c == current ? "▶" : "·";
+            int color = c < current ? GOOD : c == current ? 0xFF9A6A12 : MUTED;
+            g.text(this.font, mark, x + 2, ty, color, false);
+            Component line = Component.translatable("gui.kingdomsatwar.chains.chapter_line", c + 1, title);
+            this.fitted(g, c == current ? line.copy().withStyle(ChatFormatting.BOLD) : line, x + 12, ty, COLUMN_W - 14, color);
+            ty += 10;
+        }
+        ty += 3;
+        int by = this.top + HEIGHT - 12 - 16;
+        // das Kapitel jetzt: was verlangt ist und wie weit (oder wohin)
+        if (state == QuestChains.State.ACTIVE) {
+            QuestChain.Chapter chapter = chain.chapter(log.chapter());
+            g.fill(x, ty, x + COLUMN_W, ty + 31, 0x30FFF0C8);
+            g.outline(x, ty, COLUMN_W, 31, 0x80C8A050);
+            MutableComponent goal = QuestChains.goal(chain, log.chapter(), view.foe());
+            this.fitted(g, goal, x + 4, ty + 4, COLUMN_W - 8, TEXT);
+            int line = ty + 17;
+            switch (chapter.kind()) {
+                case HUNT, BRING -> {
+                    int progress = chapter.kind() == QuestChain.Kind.HUNT ? log.progress() : Math.min(chapter.amount(), view.have());
+                    this.bar(g, x + 4, line, COLUMN_W - 8, progress, chapter.amount());
+                }
+                case REPORT -> g.text(this.font, Component.translatable("gui.kingdomsatwar.chains.report_here"), x + 4, line, GOOD, false);
+                default -> {
+                    Component where = log.target().isPresent() && this.minecraft.player != null
+                            ? Component.translatable("gui.kingdomsatwar.chains.where",
+                                    io.github.sirschrolli.kingdomsatwar.bounty.Bounties.direction(this.minecraft.player.blockPosition(), log.target().get()))
+                            : Component.translatable("gui.kingdomsatwar.chains.where_unknown");
+                    this.fitted(g, where, x + 4, line, COLUMN_W - 8, MUTED);
+                }
+            }
+        }
+        // unten: der Lohn und die Knöpfe
+        this.chainReward(g, x + 1, by + 3, chain, mouseX, mouseY);
+        int ax = x + COLUMN_W;
+        switch (state) {
+            case ACTIVE -> {
+                QuestChain.Chapter chapter = chain.chapter(log.chapter());
+                boolean armed = this.confirmChainAbandon && Util.getMillis() < this.confirmUntil;
+                ax -= 16;
+                this.button(g, ax, by, 16, 14, Component.literal(armed ? "!" : "✘"), true, mouseX, mouseY, () -> {
+                    if (armed) {
+                        this.send(QuestChains.ABANDON, 0);
+                        this.confirmChainAbandon = false;
+                    } else {
+                        this.confirmChainAbandon = true;
+                        this.confirmUntil = Util.getMillis() + 3000L;
+                    }
+                }, Component.translatable(armed ? "gui.kingdomsatwar.chains.abandon_confirm" : "gui.kingdomsatwar.chains.abandon"));
+                boolean ready = chapter.kind() == QuestChain.Kind.REPORT
+                        || chapter.kind() == QuestChain.Kind.BRING && view.have() >= chapter.amount();
+                Component label = Component.translatable("gui.kingdomsatwar.chains.turn_in");
+                int bw = this.font.width(label) + 12;
+                ax -= 3 + bw;
+                this.button(g, ax, by, bw, 14, label, ready, mouseX, mouseY, () -> this.send(QuestChains.TURN_IN, 0),
+                        ready ? null : Component.translatable(chapter.atHerald() ? "gui.kingdomsatwar.chains.missing" : "gui.kingdomsatwar.chains.outside"));
+            }
+            case DONE -> {
+                Component label = Component.translatable("gui.kingdomsatwar.chains.done").withStyle(ChatFormatting.BOLD);
+                g.text(this.font, label, ax - this.font.width(label) - 2, by + 3, GOOD, false);
+            }
+            default -> {
+                Component label = Component.translatable("gui.kingdomsatwar.chains.start");
+                int bw = this.font.width(label) + 12;
+                boolean open = state == QuestChains.State.OPEN;
+                int index = chain.ordinal();
+                this.button(g, ax - bw, by, bw, 14, label, open, mouseX, mouseY, () -> this.send(QuestChains.START, index),
+                        open ? null : state == QuestChains.State.LOCKED ? Component.translatable("gui.kingdomsatwar.chains.locked", chain.level())
+                                : Component.translatable("gui.kingdomsatwar.chains.busy"));
+            }
+        }
+    }
+
+    /** Ein Balken mit Zahl: wie weit die Jagd ist oder wie viel man bei sich hat. */
+    private void bar(GuiGraphicsExtractor g, int x, int y, int width, int progress, int amount) {
+        boolean ready = progress >= amount;
+        Component count = Component.translatable("gui.kingdomsatwar.quests.count", progress, amount);
+        int cw = this.font.width(count);
+        g.text(this.font, count, x, y, ready ? GOOD : TEXT, false);
+        int barX = x + cw + 5;
+        int barW = width - cw - 5;
+        g.fill(barX, y, barX + barW, y + 7, 0xFF8C7650);
+        g.fill(barX + 1, y + 1, barX + barW - 1, y + 6, 0xFFC9B48A);
+        int fw = Math.round((barW - 2) * Mth.clamp(progress / (float) Math.max(1, amount), 0.0f, 1.0f));
+        if (fw > 0) {
+            g.fill(barX + 1, y + 1, barX + 1 + fw, y + 6, ready ? 0xFF4E9A3A : 0xFFB0802A);
+            g.fill(barX + 1, y + 1, barX + 1 + fw, y + 2, ready ? 0xFF7CC464 : 0xFFD8A848);
+        }
+    }
+
+    /** Der Lohn am Ende einer Reihe in einer Zeile: Münzen, Heldenerfahrung, Ansehen, bei den Meistern ein Schmuckstück. */
+    private void chainReward(GuiGraphicsExtractor g, int x, int y, QuestChain chain, int mouseX, int mouseY) {
+        int cx = x;
+        int rest = chain.coins();
+        for (int i = Coin.values().length - 1; i >= 0; i--) {
+            Coin coin = Coin.values()[i];
+            int n = rest / coin.value();
+            rest -= n * coin.value();
+            if (n > 0) {
+                this.small(g, new ItemStack(coin.item()), cx, y);
+                String s = String.valueOf(n);
+                g.text(this.font, s, cx + 11, y + 1, TEXT, false);
+                cx += 11 + this.font.width(s) + 3;
+            }
+        }
+        int ex = cx + 2;
+        this.small(g, XP_ICON, ex, y);
+        String xp = String.valueOf(chain.experience());
+        g.text(this.font, xp, ex + 11, y + 1, GOOD, false);
+        int end = ex + 11 + this.font.width(xp);
+        if (chain.bonus()) {
+            int bx = end + 6;
+            g.fill(bx - 1, y - 2, bx + 13, y + 12, 0x30FFE9A8);
+            g.outline(bx - 1, y - 2, 14, 14, 0x80C8902A);
+            g.text(this.font, "?", bx + 4, y + 1, 0xFFB07A10, false);
+            end = bx + 13;
+        }
+        if (mouseX >= x && mouseX < end && mouseY >= y - 2 && mouseY < y + 12) {
+            List<Component> lines = new ArrayList<>();
+            lines.add(Component.translatable("gui.kingdomsatwar.chains.reward").withStyle(ChatFormatting.GOLD));
+            lines.add(Coins.format(chain.coins()));
+            lines.add(Component.translatable("gui.kingdomsatwar.quests.reward_xp", chain.experience()).withStyle(ChatFormatting.GREEN));
+            lines.add(Component.translatable("gui.kingdomsatwar.quests.reward_reputation", chain.reputation()).withStyle(ChatFormatting.AQUA));
+            if (chain.bonus()) {
+                lines.add(Component.translatable("gui.kingdomsatwar.chains.reward_bonus").withStyle(ChatFormatting.LIGHT_PURPLE));
+            }
+            lines.add(Component.translatable("gui.kingdomsatwar.chains.reward_chapters").withStyle(ChatFormatting.GRAY));
+            g.setComponentTooltipForNextFrame(this.font, lines, mouseX, mouseY);
+        }
     }
 }
