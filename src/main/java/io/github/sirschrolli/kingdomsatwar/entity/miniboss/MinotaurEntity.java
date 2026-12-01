@@ -259,11 +259,19 @@ public class MinotaurEntity extends Monster implements MiniBoss {
                 this.spinO = 0.0f;
             }
         }
-        if (pose == POSE_STUN && this.random.nextInt(3) == 0) {
-            // Sterne um den Kopf
-            double a = this.tickCount * 0.5;
-            this.level().addParticle(ParticleTypes.CRIT, this.getX() + Math.cos(a) * 0.7, this.getY() + this.getBbHeight() + 0.1,
-                    this.getZ() + Math.sin(a) * 0.7, 0.0, 0.02, 0.0);
+        if (pose == POSE_STUN) {
+            // Sterne kreisen um den Kopf: zwei helle Funken je Tick auf einem Ring, dazu hin und wieder ein Stoß
+            double a = this.tickCount * 0.6;
+            double top = this.getY() + this.getBbHeight() + 0.15;
+            for (int k = 0; k < 2; k++) {
+                double b = a + k * Math.PI;
+                this.level().addParticle(ParticleTypes.WAX_OFF, this.getX() + Math.cos(b) * 0.75, top, this.getZ() + Math.sin(b) * 0.75, 0.0, 0.0,
+                        0.0);
+            }
+            if (this.random.nextInt(3) == 0) {
+                this.level().addParticle(ParticleTypes.CRIT, this.getX() + Math.cos(a) * 0.7, top - 0.05, this.getZ() + Math.sin(a) * 0.7, 0.0,
+                        0.02, 0.0);
+            }
         }
     }
 

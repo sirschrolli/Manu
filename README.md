@@ -595,6 +595,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Labyrinth und Minotaurus (3.1.1): das Labyrinth aus Stein und Hecke auf einer Lichtung; das Tor im Süden mit Laternen und gehörntem Schädel; eine Sackgasse mit Truhe, Schädel und Spinnweben; Asterion, der Minotaurus, döst auf seinem Strohlager; er erwacht mit eigener Bossleiste; der Stiersturm mit der roten Spur; er rennt los; betäubt an der Mauer; der Labryswirbel; der Hufschlag mit seinem Warnkreis; das Gebrüll in Rage; die Labrys in der Hand](docs/bilder/labyrinth_3_1_1.jpg)
 ![Questreihen (3.1.0): beim Gildenherold der Reiter „Questreihen“ mit drei Geschichten in Kapiteln; die Spur der Karawane – der umgestürzte Wagen am Weg, ein Rad liegt im Gras; das nächste Kapitel im Chat, mit dem Hauptmann der Bande und wohin; das Lager der Bande mit ihrem Hauptmann; die Schatulle zurück zum Herold; die Reihe geschafft mit kargem Lohn; Totenwache nachts im Dorf; der Ruf der Meister mit dem Lohn am Ende; das Wagenrad beim Stellmacher](docs/bilder/questreihen_3_1_0.jpg)
 
 ![Heerlager (3.0.6): das Lager in der Abenddämmerung – Zelte zu beiden Seiten der Gasse, in der Mitte die Feldküche; die Feldküche mit Eintopf im Kessel, einer löffelt schon; der Feldscher verbindet einen Verwundeten; Feldeintopf aus eigener Sicht vor dem Kessel; ein Zelt in der Hand; das Heerlager im Band des Feldherrentisches; Nachtruhe – durch den Eingang die Decke über dem Schläfer; die Nacht im Lager im Laternenlicht; im Zelt unter der Decke](docs/bilder/heerlager_3_0_6.jpg)
@@ -783,8 +784,8 @@ stell dich vor eine Mauer und spring zur Seite, wenn er losrennt.
 Mal seine **Labrys**: eine schwere Doppelaxt mit Schaft aus Esche, Lederwicklung und zwei gestuften Klingen aus Bronze
 (Angriffsschaden 12, langsam). Wie jede Axt fällt sie Bäume und schält Stämme, und ein Treffer gegen einen erhobenen Schild **legt
 ihn fünf Sekunden lahm**.
-Im Hort liegen Gold, Kupfer, Eisen, Edelsteine und Smaragde, mitunter ein verzaubertes Buch oder ein goldener Rossharnisch – karg wie
-alles in den Abenteuern.
+Im Hort liegen ein paar Bronzemünzen, Gold, Kupfer, Eisen, Edelsteine und Smaragde, mitunter ein verzaubertes Buch, ein goldener
+Rossharnisch oder ein Kristall – karg wie alles in den Abenteuern.
 
 **Zwei Fortschritte:** „Verirrt“ (ein Labyrinth finden) und „Ariadnes Faden“ (Asterion besiegen). Finden mit
 `/kaw structure labyrinth` oder `/kaw boss minotaurus` (mit `tp` hinreisen) oder mit `/locate structure kingdomsatwar:labyrinth`;

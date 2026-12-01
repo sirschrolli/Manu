@@ -114,7 +114,7 @@ final class LabyrinthShowcase {
         steps.add(at(stage, 3.5, 7.5, -10.0, 0.0, 0.5, 2.0));
         steps.add(Step.waitTicks(30));
         steps.add(Step.screenshot("labyrinth_arena"));
-        steps.add(at(stage, 0.9, 1.9, -0.9, 0.0, 1.0, 3.0));
+        steps.add(at(stage, 0.9, 2.1, -1.7, 0.2, 1.3, 3.0));
         steps.add(Step.waitTicks(20));
         steps.add(Step.screenshot("minotaurus_schlaf"));
         // er erwacht (der Ritter wartet schon), die Bossleiste
@@ -138,70 +138,38 @@ final class LabyrinthShowcase {
                 bull.miniBoss().hold(100000);
             }
         }));
-        steps.add(at(stage, 1.1, 2.3, -0.9, 0.0, 2.0, 3.0));
-        steps.add(Step.waitTicks(30));
+        // er schaut zum Betrachter (sonst sieht er sich gerade irgendwo anders um)
+        steps.add(at(stage, 1.5, 2.4, -1.7, 0.0, 2.0, 3.0));
+        steps.add(Step.waitTicks(20));
+        steps.add(gaze(stage, new Vec3(1.5, 2.4, -1.7)));
+        steps.add(Step.waitTicks(10));
         steps.add(Step.screenshot("minotaurus_erwacht"));
         steps.add(Step.hud(true));
-        steps.add(Step.waitTicks(10));
+        steps.add(Step.waitTicks(8));
         steps.add(Step.screenshot("minotaurus_bossleiste"));
         steps.add(Step.hud(false));
         steps.add(Step.once(minecraft -> minecraft.gui.hud.getChat().clearMessages(false)));
 
-        // der Stiersturm durch den langen Gang: die rote Spur, der Lauf, der Aufprall an der Südmauer
-        steps.add(arrange(stage, HALL_X, 1.0, 0.0f, HALL_X - 0.2, 9.5, false));
-        steps.add(at(stage, 18.0, 6.4, -2.0, HALL_X, 0.3, 8.5));
-        steps.add(Step.waitTicks(12));
-        steps.add(attack(stage, "charge"));
-        steps.add(Step.waitTicks(19));
-        steps.add(Step.screenshot("minotaurus_sturm_spur"));
-        steps.add(at(stage, HALL_X + 0.7, 3.9, 15.0, HALL_X, 1.7, 4.5));
-        steps.add(Step.waitTicks(7));
-        steps.add(Step.screenshot("minotaurus_sturm"));
-        steps.add(Step.waitTicks(3));
-        steps.add(Step.screenshot("minotaurus_sturm_treffer"));
-        steps.add(Step.waitTicks(16));
-        steps.add(at(stage, 15.0, 2.6, 19.6, HALL_X + 0.3, 1.6, 20.4));
-        steps.add(Step.waitTicks(8));
-        steps.add(Step.screenshot("minotaurus_betaeubt"));
-        steps.add(at(stage, 18.6, 6.6, 16.6, HALL_X, 1.2, 20.4));
-        steps.add(Step.waitTicks(4));
-        steps.add(Step.screenshot("minotaurus_betaeubt_oben"));
-        steps.add(Step.waitTicks(50));
-        steps.add(calm(stage));
-        steps.add(Step.waitTicks(10));
-
-        // in der Arena: Labryswirbel, Hufschlag, Gebrüll
-        steps.add(arrange(stage, 0.0, -0.5, 180.0f, 0.0, -3.5, false));
-        steps.add(at(stage, -3.0, 3.4, -5.0, 0.0, 1.5, -0.5));
-        steps.add(Step.waitTicks(12));
-        steps.add(attack(stage, "whirl"));
-        steps.add(Step.waitTicks(8));
-        steps.add(Step.screenshot("minotaurus_wirbel_ausholen"));
-        steps.add(Step.waitTicks(12));
-        steps.add(Step.screenshot("minotaurus_wirbel"));
-        steps.add(Step.waitTicks(50));
-        steps.add(calm(stage));
-        steps.add(Step.waitTicks(10));
-        steps.add(arrange(stage, 0.0, -0.5, 180.0f, 1.5, -3.8, false));
-        steps.add(at(stage, 5.5, 8.5, 6.5, 0.0, 0.0, -1.0));
-        steps.add(Step.waitTicks(12));
-        steps.add(attack(stage, "stomp"));
-        steps.add(Step.waitTicks(11));
-        steps.add(Step.screenshot("minotaurus_hufschlag_kreis"));
-        steps.add(Step.waitTicks(11));
-        steps.add(Step.screenshot("minotaurus_hufschlag"));
-        steps.add(Step.waitTicks(30));
-        steps.add(calm(stage));
-        steps.add(Step.waitTicks(10));
-        steps.add(arrange(stage, 0.0, 0.0, 180.0f, 0.0, -4.5, true));
-        steps.add(at(stage, 2.3, 1.9, -3.4, 0.0, 2.3, 0.4));
-        steps.add(Step.waitTicks(12));
-        steps.add(attack(stage, "roar"));
-        steps.add(Step.waitTicks(11));
-        steps.add(Step.screenshot("minotaurus_gebruell"));
-        steps.add(Step.waitTicks(30));
-        steps.add(calm(stage));
-        steps.add(Step.waitTicks(10));
+        // Jedes Bild einer Kunst bekommt seinen eigenen Angriff (ein Bild zu speichern dauert, und die Welt läuft weiter):
+        // der Stiersturm durch den langen Gang – die rote Spur, der Lauf auf den Ritter zu, der Aufprall an der Südmauer (dafür
+        // wartet der Ritter jenseits der Mauer: er rennt geradewegs hinein)
+        special(steps, stage, "charge", HALL_X, 1.0, 0.0f, HALL_X - 0.2, 9.5, false,
+                new double[] {18.0, 6.4, -2.0, HALL_X, 0.3, 8.5}, 14, "minotaurus_sturm_spur");
+        special(steps, stage, "charge", HALL_X, 1.0, 0.0f, HALL_X - 0.3, 11.5, false,
+                new double[] {HALL_X + 0.2, 3.4, 16.5, HALL_X - 0.2, 1.6, 4.0}, 26, "minotaurus_sturm");
+        special(steps, stage, "charge", HALL_X, 1.0, 0.0f, HALL_X, 24.5, false,
+                new double[] {16.6, 2.4, 19.0, HALL_X + 0.3, 1.8, 20.7}, 60, "minotaurus_betaeubt");
+        // in der Arena: Labryswirbel (ausholen, wirbeln), Hufschlag (Warnkreis, Bebenring), Gebrüll in Rage
+        special(steps, stage, "whirl", 0.0, -0.5, 180.0f, 0.0, -3.5, false,
+                new double[] {-3.0, 3.4, -5.0, 0.0, 1.8, -0.5}, 2, "minotaurus_wirbel_ausholen");
+        special(steps, stage, "whirl", 0.0, -0.5, 180.0f, 0.0, -3.5, false,
+                new double[] {-3.0, 3.4, -5.0, 0.0, 1.5, -0.5}, 20, "minotaurus_wirbel");
+        special(steps, stage, "stomp", 0.0, -0.5, 180.0f, 1.5, -3.8, false,
+                new double[] {5.5, 8.5, 6.5, 0.0, 0.0, -1.0}, 12, "minotaurus_hufschlag_kreis");
+        special(steps, stage, "stomp", 0.0, -0.5, 180.0f, 1.5, -3.8, false,
+                new double[] {5.5, 8.5, 6.5, 0.0, 0.0, -1.0}, 13, "minotaurus_hufschlag");
+        special(steps, stage, "roar", 0.0, 0.0, 180.0f, 0.0, -4.5, true,
+                new double[] {3.4, 2.3, -1.2, 0.0, 2.4, 0.3}, 4, "minotaurus_gebruell");
 
         // zur Kontrolle: das Modell im Stehen von der Seite und von hinten (ohne Ritter, er wacht und ruht)
         steps.add(Step.server(level -> {
@@ -400,6 +368,41 @@ final class LabyrinthShowcase {
     }
 
     /**
+     * Ein Bild einer Kunst: Asterion (bei {@code bx, bz}, Blick {@code yaw}) und der Ritter ({@code kx, kz}) an ihre Plätze, die
+     * Kamera ({@code cam}: Auge x, y, z und Blickpunkt x, y, z), die Kunst, nach {@code wait} Ticks das Bild – dann schläft er
+     * wieder ein.
+     */
+    private static void special(Deque<Step> steps, Stage stage, String special, double bx, double bz, float yaw, double kx, double kz,
+            boolean enraged, double[] cam, int wait, String name) {
+        if (!Step.wanted(name)) {
+            return;
+        }
+        steps.add(arrange(stage, bx, bz, yaw, kx, kz, enraged));
+        steps.add(at(stage, cam[0], cam[1], cam[2], cam[3], cam[4], cam[5]));
+        steps.add(Step.waitTicks(12));
+        steps.add(attack(stage, special));
+        steps.add(Step.waitTicks(wait));
+        steps.add(Step.screenshot(name));
+        steps.add(calm(stage));
+        steps.add(Step.waitTicks(12));
+    }
+
+    /** Asterion hält still und schaut zum Punkt (eigene Koordinaten des Labyrinths), etwa zur Kamera. */
+    private static Step gaze(Stage stage, Vec3 to) {
+        return Step.server(level -> {
+            if (level.getEntity(stage.bull) instanceof MinotaurEntity bull) {
+                Vec3 target = local(stage, to.x, to.y, to.z);
+                Vec3 d = target.subtract(bull.getEyePosition());
+                float yaw = (float) (Math.atan2(-d.x, d.z) * 180.0 / Math.PI);
+                float pitch = (float) (-Math.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)) * 180.0 / Math.PI);
+                bull.setNoAi(true);
+                bull.setYHeadRot(yaw);
+                bull.setXRot(pitch);
+            }
+        });
+    }
+
+    /**
      * Stellt Asterion und den Ritter für eine Kunst auf (er bei {@code bx, bz} mit Blick {@code yaw}, der Ritter bei {@code kx, kz}
      * und ihm zugewandt): Er ruht dazu kurz (geheilt, nicht in Rage – der Angriff weckt ihn gleich wieder); {@code enraged}: in Rage.
      */
@@ -408,6 +411,7 @@ final class LabyrinthShowcase {
             if (!(level.getEntity(stage.bull) instanceof MinotaurEntity bull) || !(level.getEntity(stage.knight) instanceof LivingEntity knight)) {
                 return;
             }
+            bull.setNoAi(false);
             bull.miniBoss().rest(level);
             Vec3 p = local(stage, bx, 0.0, bz);
             stage.spot = p;
@@ -427,6 +431,9 @@ final class LabyrinthShowcase {
                 bull.setEnraged(true);
                 bull.setHealth(bull.getMaxHealth() * 0.35f);
             }
+            // schon jetzt wach (der Rauch beim Erwachen steigt auf, bevor die Kunst beginnt), aber noch ohne eigene Künste
+            bull.miniBoss().wake(level, null);
+            bull.miniBoss().hold(100000);
             for (Entity e : level.getEntitiesOfClass(Entity.class, area(stage), e -> e instanceof ItemEntity
                     || e.getType() == ModEntities.SPELL_FX.get())) {
                 e.discard();
