@@ -175,18 +175,21 @@ final class CampGameTests {
     // =====================================================================================
 
     /**
-     * Mitternacht: Der Spieler legt sich in ein Zelt (auf die Bettrolle) und steht wieder auf; ein verwundeter Soldat der Wache
-     * sucht sich das andere Zelt, geht zum Eingang und schläft. Am Morgen steht er auf – geheilt –, das Zelt ist wieder frei.
+     * Mitternacht: Der Spieler legt sich in ein Zelt (auf die Bettrolle); wer ihm folgt, sucht sich ein freies Zelt und legt sich
+     * auch hin – und steht mit ihm wieder auf. Ein verwundeter Soldat der Wache (auf Patrouille) sucht sich das dritte Zelt, geht
+     * zum Eingang und schläft. Am Morgen steht er auf – geheilt –, das Zelt ist wieder frei.
      */
     private static void night(GameTestHelper helper) {
         floor(helper);
         ServerLevel level = helper.getLevel();
         time(helper, 18000);
         BlockPos mine = tent(helper, new BlockPos(1, 1, 2), Direction.NORTH);
-        BlockPos theirs = tent(helper, new BlockPos(6, 1, 2), Direction.NORTH);
+        BlockPos spare = tent(helper, new BlockPos(4, 1, 2), Direction.NORTH);
+        BlockPos theirs = tent(helper, new BlockPos(7, 1, 2), Direction.NORTH);
         ServerPlayer player = player(helper, helper.absoluteVec(new Vec3(1.5, 1, 5.5)));
-        SoldierEntity soldier = soldier(level, SoldierType.SWORDSMAN, helper.absoluteVec(new Vec3(6.5, 1, 7.5)), player, SoldierEntity.MODE_PATROL);
+        SoldierEntity soldier = soldier(level, SoldierType.SWORDSMAN, helper.absoluteVec(new Vec3(7.5, 1, 7.5)), player, SoldierEntity.MODE_PATROL);
         soldier.setHealth(soldier.getMaxHealth() / 2);
+        SoldierEntity follower = soldier(level, SoldierType.ARCHER, helper.absoluteVec(new Vec3(4.5, 1, 6.5)), player, SoldierEntity.MODE_FOLLOW);
         helper.startSequence().thenIdle(2).thenExecute(() -> {
             helper.assertTrue(level.isDarkOutside(), "um Mitternacht ist es nicht dunkel");
             // der Spieler im eigenen Zelt
@@ -195,9 +198,14 @@ final class CampGameTests {
             // wie im Bett: Schlafhöhe (die Oberkante der Bettrolle) und Minecrafts eigener Zuschlag von 0,125
             helper.assertTrue(Math.abs(player.getY() - (mine.getY() + 1.5 / 16.0 + 0.125)) < 0.01, "der Spieler liegt nicht auf der Bettrolle: "
                     + (player.getY() - mine.getY()));
-            player.stopSleeping();
-            helper.assertFalse(level.getBlockState(mine).getValue(AbstractBedBlock.OCCUPIED), "das Zelt bleibt belegt");
-        }).thenWaitUntil(() -> helper.assertTrue(soldier.isSleeping(), "der Soldat legt sich nicht ins Zelt"))
+        }).thenWaitUntil(() -> helper.assertTrue(follower.isSleeping(), "wer dem Herrn folgt, legt sich nicht hin, während er schläft"))
+                .thenExecute(() -> {
+                    helper.assertTrue(follower.getSleepingPos().map(spare::equals).orElse(false), "das Gefolge liegt im falschen Zelt");
+                    player.stopSleeping();
+                    helper.assertFalse(level.getBlockState(mine).getValue(AbstractBedBlock.OCCUPIED), "das Zelt bleibt belegt");
+                })
+                .thenWaitUntil(() -> helper.assertFalse(follower.isSleeping(), "das Gefolge steht nicht mit dem Herrn auf"))
+                .thenWaitUntil(() -> helper.assertTrue(soldier.isSleeping(), "der Soldat legt sich nicht ins Zelt"))
                 .thenExecute(() -> {
                     helper.assertTrue(soldier.getSleepingPos().map(theirs::equals).orElse(false), "der Soldat liegt im falschen Zelt");
                     helper.assertTrue(level.getBlockState(theirs).getValue(AbstractBedBlock.OCCUPIED), "das Zelt ist nicht belegt");

@@ -96,15 +96,25 @@ final class HeerlagerShowcase {
         steps.add(Step.command("gamemode spectator"));
 
         // 1. das Lager in der Abenddämmerung, von Südwesten über die Gasse (die Sonne im Rücken)
-        steps.add(eye(-11.0, 5.0, 9.0, 2.0, 0.3, -1.5));
+        steps.add(eye(-8.0, 3.6, 7.5, 1.5, 0.2, -1.0));
         steps.add(Step.waitTicks(60));
         steps.add(Step.waitForChunks(1500));
         steps.add(Step.waitTicks(60));
-        steps.add(eye(-11.0, 5.0, 9.0, 2.0, 0.3, -1.5));
+        steps.add(eye(-8.0, 3.6, 7.5, 1.5, 0.2, -1.0));
         steps.add(Step.waitTicks(20));
         steps.add(Step.screenshot("heerlager_1_ueberblick"));
+        // zur Prüfung: wie das Spiel die Schläfer sieht (Lage im Bett)
+        steps.add(Step.once(minecraft -> {
+            for (net.minecraft.world.entity.Entity entity : minecraft.level.entitiesForRendering()) {
+                if (entity instanceof SoldierEntity soldier && soldier.getPose() == net.minecraft.world.entity.Pose.SLEEPING) {
+                    KingdomsAtWar.LOGGER.info("[Showcase] Schläfer {} bei {} – Bett {}, Richtung {}, Block {}", soldier.getId(),
+                            soldier.position(), soldier.getSleepingPos(), soldier.getBedOrientation(),
+                            soldier.getSleepingPos().map(pos -> minecraft.level.getBlockState(pos).toString()).orElse("-"));
+                }
+            }
+        }));
         // die Feldküche aus der Nähe: Dampf, Eintopf, ringsum die Soldaten, einer mit der Schüssel
-        steps.add(eye(-0.6, 1.75, 4.0, 0.0, 0.6, 0.0));
+        steps.add(eye(-0.5, 2.1, 5.3, 0.0, 0.6, 0.0));
         steps.add(Step.waitTicks(30));
         steps.add(Step.screenshot("heerlager_3b_kueche_nah"));
 
@@ -127,10 +137,10 @@ final class HeerlagerShowcase {
         steps.add(Step.command("gamemode creative"));
         steps.add(Step.server(level -> hold(level, new ItemStack(Camps.FIELD_STEW.get()))));
         steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = false));
-        steps.add(stand(0.0, 3.2, 0.0, 0.75, 0.0));
+        steps.add(stand(0.3, 4.3, 0.0, 0.7, 0.0));
         steps.add(Step.hud(true));
         steps.add(Step.waitTicks(30));
-        steps.add(stand(0.0, 3.2, 0.0, 0.75, 0.0));
+        steps.add(stand(0.3, 4.3, 0.0, 0.7, 0.0));
         steps.add(Step.waitTicks(20));
         quietShot(steps, "heerlager_3_kueche");
 
@@ -210,11 +220,16 @@ final class HeerlagerShowcase {
         steps.add(Step.waitTicks(5));
     }
 
-    /** Ein Bild mit Leiste: Titel und Chat (Reichsgrenzen, Befehle) vorher fort. */
+    /** Ein Bild mit Leiste: Titel, Chat und die Zeile über der Leiste (Reichsgrenzen, Befehle) vorher fort. */
     private static void quietShot(Deque<Step> steps, String name) {
-        steps.add(DiplomacyShowcase.quiet());
+        Step clear = Step.once(minecraft -> {
+            minecraft.gui.hud.clearTitles();
+            minecraft.gui.hud.getChat().clearMessages(false);
+            minecraft.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.empty(), false);
+        });
+        steps.add(clear);
         steps.add(Step.waitTicks(3));
-        steps.add(DiplomacyShowcase.quiet());
+        steps.add(clear);
         steps.add(Step.screenshot(name));
     }
 
@@ -348,6 +363,17 @@ final class HeerlagerShowcase {
                 .setValue(HorizontalDirectionalBlock.FACING, Direction.EAST), Block.UPDATE_ALL);
 
         ServerPlayer player = player(level);
+        // die Reiche ringsum gelten als gesehen (sonst käme ihr großer Titel mitten in ein Bild)
+        java.util.List<String> seen = new java.util.ArrayList<>(player.getData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.REALMS_SEEN));
+        for (int dx = -32; dx <= 32; dx += 8) {
+            for (int dz = -24; dz <= 24; dz += 8) {
+                var realm = io.github.sirschrolli.kingdomsatwar.war.RealmMap.owner(level, new BlockPos(cx + dx, y, cz + dz));
+                if (realm != null && !seen.contains(realm.id())) {
+                    seen.add(realm.id());
+                }
+            }
+        }
+        player.setData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.REALMS_SEEN, java.util.List.copyOf(seen));
         double kx = cx + 0.5;
         double kz = cz + 0.5;
         // um die Küche: Bogenschütze mit einer Schüssel Eintopf, Schwertkämpfer, Ritter, Armbrustschütze (stehen still)

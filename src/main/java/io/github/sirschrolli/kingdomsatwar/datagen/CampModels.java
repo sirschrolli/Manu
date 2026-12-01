@@ -176,9 +176,10 @@ final class CampModels {
         b.transform(ItemDisplayContext.FIXED, t -> t.rotation(0, 90, 0).translation(-3.7f, -1.3f, 0).scale(0.44f));
         b.transform(ItemDisplayContext.ON_SHELF, t -> t.rotation(0, 90, 0).translation(-3.7f, -1.3f, 0).scale(0.44f));
         b.transform(ItemDisplayContext.HEAD, t -> t.rotation(0, 90, 0).translation(-3.7f, 8, 0).scale(0.44f));
-        // in der Hand (andere sehen es): aufrecht auf der Hand, der Eingang schräg nach vorn
-        b.transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, t -> t.rotation(75, 150, 0).translation(-1, -2, 1.5f).scale(0.3f));
-        b.transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, t -> t.rotation(75, 150, 0).translation(-1, -2, 1.5f).scale(0.3f));
+        // in der Hand (andere sehen es): aufrecht auf der Hand, der Eingang nach vorn – von vorn sieht man den Eingang mit dem
+        // Wimpel, von der Seite die Bahn
+        b.transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, t -> t.rotation(75, 180, 0).translation(0, -2, 1.5f).scale(0.25f));
+        b.transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, t -> t.rotation(75, 180, 0).translation(0, -2, 1.5f).scale(0.25f));
         // aus eigener Sicht: rechts unten, ganz im Bild, Eingang und Wimpel zum Spieler (links gespiegelt)
         b.transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, t -> t.rotation(0, 305, 0).translation(1.5f, 4.5f, -1).scale(0.22f));
         b.transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, t -> t.rotation(0, 305, 0).translation(1.5f, 4.5f, -1).scale(0.22f));
