@@ -590,6 +590,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Heerlager (3.0.6): das Lager in der Abenddämmerung – Zelte zu beiden Seiten der Gasse, in der Mitte die Feldküche; die Feldküche mit Eintopf im Kessel, einer löffelt schon; der Feldscher verbindet einen Verwundeten; Feldeintopf aus eigener Sicht vor dem Kessel; ein Zelt in der Hand; das Heerlager im Band des Feldherrentisches; Nachtruhe – durch den Eingang die Decke über dem Schläfer; die Nacht im Lager im Laternenlicht; im Zelt unter der Decke](docs/bilder/heerlager_3_0_6.jpg)
+
 ![Ritterturniere (3.0.5): der Turnierplatz mit Schranke, Tribüne, Bannern und dem Ritter, der an seinem Ende wartet; im Sattel, der Herold zählt herunter; der Ansturm – aus eigener Sicht und von der Seite; der Meisterstoß auf den Helm; der Ritter aus dem Sattel gehoben, auf einem Knie, sein Ross läuft weiter; Sieg; das Turnier gewonnen – Feuerwerk über den Schranken; die Turniertafel mit der Rangliste und der Krone für den Sieg](docs/bilder/turniere_3_0_5.jpg)
 
 ![Herrschen (3.0.4): der Reiter „Herrschaft“ im Stadtfenster mit Steuern, Stimmung, Stadtkasse, Lehen, Erlass und Spionen; der Tipp zu den erdrückenden Steuern; der Tipp zu den Festtagen; der Tipp zur Mission „Pläne“; der Heerbann aus den Lehensdörfern; der Herold verkündet die Festtage, ein Spion bringt die Kriegspläne; Aufstand – die Bürger rotten sich mit Werkzeug und Fackel vor dem Banner zusammen; zwei sind besiegt und bitten um Gnade; die Wachen des Herrn stellen sich den übrigen](docs/bilder/herrschen_3_0_4.jpg)
