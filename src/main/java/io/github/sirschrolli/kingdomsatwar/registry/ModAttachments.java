@@ -130,6 +130,11 @@ public final class ModAttachments {
             () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.ReignState::new)
                     .serialize(io.github.sirschrolli.kingdomsatwar.war.ReignState.CODEC.fieldOf("rules")).build());
 
+    /** Die Rangliste der Turnierritter (seit 3.0.5, {@code Ranking}). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.tourney.Ranking>> RANKING = ATTACHMENTS.register("tourney_ranking",
+            () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.tourney.Ranking::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.tourney.Ranking.CODEC.fieldOf("ranking")).build());
+
     public static final Supplier<AttachmentType<java.util.List<String>>> REALMS_SEEN = ATTACHMENTS.register("realms_seen",
             () -> AttachmentType.<java.util.List<String>>builder(() -> java.util.List.of())
                     .serialize(Codec.STRING.listOf().fieldOf("realms")).copyOnDeath().build());

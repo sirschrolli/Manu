@@ -387,6 +387,18 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("kingdoms/master_thrust", "kingdoms/unhorse", () -> io.github.sirschrolli.kingdomsatwar.registry.Knights.QUINTAIN.get()).goal()
                 .when("master_thrust", p -> granted())
                 .text("Master Thrust", "Meisterstoß", "Strike a quintain with a master thrust", "Triff eine Stechpuppe mit einem Meisterstoß");
+        // Ritterturniere (3.0.5)
+        node("kingdoms/joust", "kingdoms/master_thrust", () -> io.github.sirschrolli.kingdomsatwar.registry.Tourneys.TOURNEY_BOARD.get())
+                .when("joust", p -> granted())
+                .text("In the Lists", "In den Schranken", "Win a joust against a knight of a realm",
+                        "Gewinne eine Tjost gegen einen Ritter eines Reichs");
+        node("kingdoms/tourney", "kingdoms/joust", vanilla(Items.GOLDEN_HELMET)).goal().when("tourney", p -> granted())
+                .text("Tournament Champion", "Turniersieger", "Win a tournament – three jousts in a row",
+                        "Gewinne ein Turnier – drei Tjoste nacheinander");
+        node("kingdoms/first_knight", "kingdoms/tourney", () -> io.github.sirschrolli.kingdomsatwar.registry.Knights.KNIGHT_LANCE.get())
+                .challenge().when("first_knight", p -> granted())
+                .text("First Knight of the Land", "Erster Ritter des Landes", "Stand at the top of the tournament ranking",
+                        "Steh an der Spitze der Rangliste der Turnierritter");
         node("kingdoms/robber_knight", "kingdoms/bandit", ModItems.STEEL_SWORD).goal().when("kuno", p -> p.kill(ModEntities.ROBBER_KNIGHT.get()))
                 .text("The Fall of Ravenrock", "Der Fall von Rabenfels", "Defeat Kuno of Ravenrock, the robber knight",
                         "Besiege Kuno von Rabenfels, den Raubritter");

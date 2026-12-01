@@ -167,6 +167,8 @@ public final class RealmWar {
         // seit 3.0.4: Steuern, Stimmung und Aufstände, Lehensdörfer, Spione
         if (time % 100L == 25L) {
             Reign.tick(level);
+            // seit 3.0.5: die Ritter der Reiche reiten jeden Tag ihre Tjoste
+            io.github.sirschrolli.kingdomsatwar.tourney.Tournament.daily(level);
         }
         // reihum alle fünf Sekunden ein Reich: Lage merken, Nachschub, Tribut
         if (time % 100L == 50L) {

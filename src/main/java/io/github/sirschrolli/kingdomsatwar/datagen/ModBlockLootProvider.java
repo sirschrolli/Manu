@@ -354,6 +354,8 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Riddles.RIDDLE_STONE.get());
         // der Grenzstein (3.0.1): die eigenen kommen zurück; die der Reiche geben nichts her (das regelt der Block selbst)
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Borders.BORDER_STONE.get());
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Tourneys.TILT.get());
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Tourneys.TOURNEY_BOARD.get());
         // der Meteorit (2.4.2): ein Brocken Meteoreisen (mit Behutsamkeit der Block), das Glück hilft nicht
         add(io.github.sirschrolli.kingdomsatwar.registry.Sky.METEORITE.get(), block -> createSilkTouchDispatchTable(block,
                 (net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer.Builder<?>) applyExplosionDecay(block,

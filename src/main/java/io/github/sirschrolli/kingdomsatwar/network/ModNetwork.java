@@ -76,6 +76,7 @@ public final class ModNetwork {
         toServer(registrar, ForgeStrikePayload.TYPE, ForgeStrikePayload.STREAM_CODEC, ForgeStrikePayload::handle);
         toServer(registrar, TakeWantedPayload.TYPE, TakeWantedPayload.STREAM_CODEC, TakeWantedPayload::handle);
         toServer(registrar, EnvoyActionPayload.TYPE, EnvoyActionPayload.STREAM_CODEC, EnvoyActionPayload::handle);
+        toServer(registrar, TourneyActionPayload.TYPE, TourneyActionPayload.STREAM_CODEC, TourneyActionPayload::handle);
         toClient(registrar, OpenSavePlanPayload.TYPE, OpenSavePlanPayload.STREAM_CODEC);
         toClient(registrar, ForgeStartPayload.TYPE, ForgeStartPayload.STREAM_CODEC);
         toClient(registrar, PlanListPayload.TYPE, PlanListPayload.STREAM_CODEC);
@@ -108,6 +109,7 @@ public final class ModNetwork {
         toClient(registrar, BloodMoonPayload.TYPE, BloodMoonPayload.STREAM_CODEC);
         toClient(registrar, MeteorShowerPayload.TYPE, MeteorShowerPayload.STREAM_CODEC);
         toClient(registrar, OpenEnvoyPayload.TYPE, OpenEnvoyPayload.STREAM_CODEC);
+        toClient(registrar, OpenTourneyPayload.TYPE, OpenTourneyPayload.STREAM_CODEC);
     }
 
     private static <T extends CustomPacketPayload> void toServer(PayloadRegistrar registrar, CustomPacketPayload.Type<T> type,

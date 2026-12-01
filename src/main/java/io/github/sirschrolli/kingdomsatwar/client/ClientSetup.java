@@ -231,6 +231,8 @@ public final class ClientSetup {
                 io.github.sirschrolli.kingdomsatwar.client.renderer.RealmWarriorRenderer::new));
         event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Envoys.REALM_ENVOY.get(),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.RealmEnvoyRenderer::new);
+        event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Tourneys.TOURNEY_KNIGHT.get(),
+                io.github.sirschrolli.kingdomsatwar.client.renderer.TourneyKnightRenderer::new);
         ModEntities.MAGES.values().forEach(type -> event.registerEntityRenderer(type.get(),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.mage.MageRenderer::new));
         event.registerEntityRenderer(ModEntities.MAGE_IMAGE.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.mage.MageRenderer::new);

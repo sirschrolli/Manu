@@ -306,6 +306,7 @@ public final class ModGameTests {
         DiplomacyGameTests.init(); // Verhandeln (3.0.2): Frieden, Verträge, Tribut, weiße Fahne, Gefangene, Ehrenwort
         LordGameTests.init(); // Mehrspieler (3.0.3): Bündnis, Fehde, Frieden, Lehnseid und Tribut unter Spielern
         ReignGameTests.init(); // Herrschen (3.0.4): Steuern, Aufstand, Erlasse, Heerbann, Spione
+        TourneyGameTests.init(); // Ritterturniere (3.0.5): Schranken, Wertung, Rangliste, Tjost, Turniersieg
         RulesGameTests.init();     // Regeln: Mod-Sperre, Koordinaten, Härte, Verzauberungen
         KawCommandGameTests.init(); // /kaw: Dimensionen, Bosse, Bauwerke, Landeplätze, Reisen per Klick
         BossLootGameTests.init(); // Beute der Bosse, die mehrfach kommen: Sonderstück beim ersten Sieg sicher, danach selten
@@ -405,6 +406,7 @@ public final class ModGameTests {
         DiplomacyGameTests.register(event, environment);
         LordGameTests.register(event);
         ReignGameTests.register(event);
+        TourneyGameTests.register(event);
         RulesGameTests.register(event, environment);
         KawCommandGameTests.register(event, environment);
         BossLootGameTests.register(event, environment);

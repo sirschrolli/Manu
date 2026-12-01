@@ -386,6 +386,7 @@ public class ModModelProvider extends ModelProvider {
         BountyModels.register(blocks);
         BountyModels.registerItems(items);
         BorderModels.register(blocks);
+        TourneyModels.register(blocks);
         // Verhandeln (3.0.2): das Ehrenwort und die Urkunde des Gesandten
         items.generateFlatItem(io.github.sirschrolli.kingdomsatwar.registry.Envoys.PAROLE.get(), net.minecraft.client.data.models.model.ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(io.github.sirschrolli.kingdomsatwar.registry.Envoys.CHARTER.get(),

@@ -1774,6 +1774,25 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('S', Items.STONE_BRICKS)
                 .unlockedBy("has_stone_bricks", has(Items.STONE_BRICKS))
                 .save(output, key("border_stone"));
+        // Ritterturniere (3.0.5): die Schranke – ein Holm über rot-weißem Tuch –, die Tafel mit einem Banner unter dem Dach
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Tourneys.TILT.get(), 6)
+                .pattern("LLL")
+                .pattern("RWR")
+                .pattern("RWR")
+                .define('L', Items.STRIPPED_SPRUCE_LOG)
+                .define('R', Items.WOOL.pick(net.minecraft.world.item.DyeColor.RED))
+                .define('W', Items.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE))
+                .unlockedBy("has_wool", has(ItemTags.WOOL))
+                .save(output, key("tilt"));
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Tourneys.TOURNEY_BOARD.get())
+                .pattern("PPP")
+                .pattern("PBP")
+                .pattern("S S")
+                .define('P', Items.SPRUCE_PLANKS)
+                .define('B', ItemTags.BANNERS)
+                .define('S', Items.STICK)
+                .unlockedBy("has_banner", has(ItemTags.BANNERS))
+                .save(output, key("tourney_board"));
     }
 
     // =====================================================================================

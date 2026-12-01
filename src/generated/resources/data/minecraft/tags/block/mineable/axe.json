@@ -118,6 +118,8 @@
     "kingdomsatwar:tailor_table",
     "kingdomsatwar:market_stall",
     "kingdomsatwar:map_table",
-    "kingdomsatwar:wanted_board"
+    "kingdomsatwar:wanted_board",
+    "kingdomsatwar:tilt",
+    "kingdomsatwar:tourney_board"
   ]
 }
