@@ -308,6 +308,7 @@ public final class ModGameTests {
         ReignGameTests.init(); // Herrschen (3.0.4): Steuern, Aufstand, Erlasse, Heerbann, Spione
         TourneyGameTests.init(); // Ritterturniere (3.0.5): Schranken, Wertung, Rangliste, Tjost, Turniersieg
         CampGameTests.init(); // Heerlager (3.0.6): Zelt, Nachtruhe, Feldküche, Feldscher, Verband
+        ChainGameTests.init(); // Questreihen (3.1.0): Karawane, Hauptmann mit Schatulle, Unruhe der Toten, Aufgeben, die Spur
         RulesGameTests.init();     // Regeln: Mod-Sperre, Koordinaten, Härte, Verzauberungen
         KawCommandGameTests.init(); // /kaw: Dimensionen, Bosse, Bauwerke, Landeplätze, Reisen per Klick
         BossLootGameTests.init(); // Beute der Bosse, die mehrfach kommen: Sonderstück beim ersten Sieg sicher, danach selten
@@ -409,6 +410,7 @@ public final class ModGameTests {
         ReignGameTests.register(event);
         TourneyGameTests.register(event);
         CampGameTests.register(event);
+        ChainGameTests.register(event);
         RulesGameTests.register(event, environment);
         KawCommandGameTests.register(event, environment);
         BossLootGameTests.register(event, environment);

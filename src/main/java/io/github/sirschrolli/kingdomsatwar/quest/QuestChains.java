@@ -275,13 +275,12 @@ public final class QuestChains {
     public static MutableComponent goal(QuestChain chain, int index, Component foe) {
         Chapter chapter = chain.chapter(index);
         return switch (chapter.kind()) {
-            case SITE -> Component.translatable(chain.chapterKey(index) + ".goal");
+            case SITE, SLAY -> Component.translatable(chain.chapterKey(index) + ".goal");
             case GANG -> Component.translatable("quest.kingdomsatwar.chain.goal.gang", foe);
             case BRING -> Component.translatable("quest.kingdomsatwar.chain.goal.bring", chapter.amount(),
                     chapter.item() == null ? Component.empty() : new ItemStack(chapter.item().get()).getHoverName());
             case HUNT -> Component.translatable("quest.kingdomsatwar.chain.goal.hunt", chapter.amount(),
                     chapter.target() == null ? Component.empty() : Component.translatable(chapter.target().translationKey()));
-            case SLAY -> Component.translatable("quest.kingdomsatwar.chain.goal.slay", foe);
             case REPORT -> Component.translatable("quest.kingdomsatwar.chain.goal.report");
         };
     }

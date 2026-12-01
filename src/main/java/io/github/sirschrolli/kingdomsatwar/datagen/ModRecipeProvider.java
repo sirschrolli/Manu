@@ -1816,6 +1816,16 @@ public class ModRecipeProvider extends RecipeProvider {
                 .requires(Items.STRING, 2)
                 .unlockedBy("has_string", has(Items.STRING))
                 .save(output, key("bandage"));
+        // Abenteuer (3.1.0): das Wagenrad – Felgen aus Brettern, Speichen aus Stöcken, die Nabe beschlagen
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Adventures.WAGON_WHEEL.get())
+                .pattern("PSP")
+                .pattern("SIS")
+                .pattern("PSP")
+                .define('P', ItemTags.PLANKS)
+                .define('S', Items.STICK)
+                .define('I', Items.IRON_NUGGET)
+                .unlockedBy("has_iron_nugget", has(Items.IRON_NUGGET))
+                .save(output, key("wagon_wheel"));
     }
 
     // =====================================================================================

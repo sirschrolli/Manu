@@ -366,6 +366,14 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .text("Job Done", "Auftrag erledigt", "Complete a quest for a citizen", "Erfülle einen Auftrag");
         node("kingdoms/quests_10", "kingdoms/quest", ModItems.CHRONICLE).goal().when("quests", p -> granted())
                 .text("Reliable", "Zuverlässig", "Complete ten quests", "Erfülle zehn Aufträge");
+        // die Questreihen (3.1.0)
+        node("kingdoms/quest_chain", "kingdoms/quest", io.github.sirschrolli.kingdomsatwar.registry.Adventures.CARAVAN_CASKET)
+                .when("quest_chain", p -> granted())
+                .text("A Tale Well Told", "Eine runde Geschichte", "Complete a quest chain of the adventurers' guild",
+                        "Schließe eine Questreihe der Abenteurergilde ab");
+        node("kingdoms/quest_chains", "kingdoms/quest_chain", io.github.sirschrolli.kingdomsatwar.registry.Adventures.WAGON_WHEEL).challenge()
+                .when("quest_chains", p -> granted())
+                .text("Legend of the Guild", "Legende der Gilde", "Complete all quest chains", "Schließe alle Questreihen ab");
         node("kingdoms/blueprint", "kingdoms/village", ModItems.BLUEPRINT).when("blueprint", p -> p.has(ModItems.BLUEPRINT.get()))
                 .text("Master Builder", "Baumeister", "Get a blueprint", "Besorge dir einen Bauplan");
         node("kingdoms/bandit", "kingdoms/root", vanilla(Items.IRON_SWORD)).any()

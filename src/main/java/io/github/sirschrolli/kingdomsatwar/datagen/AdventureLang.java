@@ -1,0 +1,149 @@
+package io.github.sirschrolli.kingdomsatwar.datagen;
+
+/**
+ * Texte zu den Abenteuern (3.1): die Questreihen (Geschichten in Kapiteln, das Fenster des Gildenherolds, Meldungen im Chat), die
+ * Schatulle der Karawane und das Wagenrad.
+ */
+final class AdventureLang {
+    private AdventureLang() {}
+
+    static void register(HeroLang.Text text) {
+        text.add("item.kingdomsatwar.caravan_casket", "Caravan Casket", "Schatulle der Karawane");
+        text.add("lore.kingdomsatwar.caravan_casket.1", "Heavy with silver and seals", "Schwer von Silber und Siegeln");
+        text.add("lore.kingdomsatwar.caravan_casket.2", "Bring it back to a guild herald", "Bring sie einem Gildenherold zurück");
+        text.add("block.kingdomsatwar.wagon_wheel", "Wagon Wheel", "Wagenrad");
+        text.add("lore.kingdomsatwar.wagon_wheel.1", "Lies on the ground, leans on a wall or hangs from the ceiling",
+                "Liegt am Boden, lehnt an der Wand oder hängt unter der Decke");
+
+        gui(text);
+        chat(text);
+        caravan(text);
+        crypt(text);
+        masters(text);
+    }
+
+    private static void gui(HeroLang.Text text) {
+        text.add("gui.kingdomsatwar.quests.tab.quests", "Quests", "Aufträge");
+        text.add("gui.kingdomsatwar.quests.tab.chains", "Quest Chains", "Questreihen");
+        String p = "gui.kingdomsatwar.chains.";
+        text.add(p + "title", "Quest Chains", "Questreihen");
+        text.add(p + "finished", "Chains: %s/%s", "Reihen: %s/%s");
+        text.add(p + "chapters", "%s chapters", "%s Kapitel");
+        text.add(p + "chapter_of", "Chapter %s of %s", "Kapitel %s von %s");
+        text.add(p + "locked", "From hero level %s", "Ab Heldenstufe %s");
+        text.add(p + "done", "Completed", "Abgeschlossen");
+        text.add(p + "future", "…", "…");
+        text.add(p + "chapter_line", "%s. %s", "%s. %s");
+        text.add(p + "where", "Destination: %s", "Ziel: %s");
+        text.add(p + "where_unknown", "The herald does not know where exactly", "Wo genau, weiß der Herold nicht");
+        text.add(p + "report_here", "Report to the herald – turn in here", "Berichte dem Herold – hier abgeben");
+        text.add(p + "start", "Begin", "Beginnen");
+        text.add(p + "busy", "You are already following another chain", "Du verfolgst schon eine andere Reihe");
+        text.add(p + "turn_in", "Turn in", "Abgeben");
+        text.add(p + "missing", "You are still missing something", "Dir fehlt noch etwas");
+        text.add(p + "outside", "This chapter is fulfilled out there", "Dieses Kapitel erfüllt sich draußen");
+        text.add(p + "abandon", "Give up the chain", "Die Reihe aufgeben");
+        text.add(p + "abandon_confirm", "Click again to give up", "Zum Aufgeben noch einmal klicken");
+        text.add(p + "reward", "Reward at the end", "Lohn am Ende");
+        text.add(p + "reward_bonus", "and a gift from the guild (a trinket)", "dazu ein Geschenk der Gilde (ein Schmuckstück)");
+        text.add(p + "reward_chapters", "Each chapter pays a little on its own", "Jedes Kapitel bringt für sich ein wenig");
+    }
+
+    private static void chat(HeroLang.Text text) {
+        String p = "quest.kingdomsatwar.chain.";
+        text.add(p + "chapter_header", "“%s” – Chapter %s: %s", "„%s“ – Kapitel %s: %s");
+        text.add(p + "goal_line", "Goal: %s", "Ziel: %s");
+        text.add(p + "where", "(%s)", "(%s)");
+        text.add(p + "goal.gang", "Defeat the gang's captain (%s)", "Besiege den Hauptmann der Bande (%s)");
+        text.add(p + "goal.bring", "Bring %s × %s to a guild herald", "Bringe %s × %s zu einem Gildenherold");
+        text.add(p + "goal.hunt", "Slay %s %s", "Erlege %s %s");
+        text.add(p + "goal.report", "Return to a guild herald", "Kehre zu einem Gildenherold zurück");
+        text.add(p + "chapter_done", "Chapter done: %s", "Kapitel geschafft: %s");
+        text.add(p + "finished", "Quest chain “%s” completed! Reward: %s, %s hero experience, +%s fame",
+                "Questreihe „%s“ abgeschlossen! Lohn: %s, %s Heldenerfahrung, +%s Ansehen");
+        text.add(p + "bonus", "And a gift from the guild: %s", "Dazu ein Geschenk der Gilde: %s");
+    }
+
+    private static void caravan(HeroLang.Text text) {
+        String p = "quest.kingdomsatwar.chain.caravan";
+        text.add(p + ".title", "The Lost Caravan", "Die verschwundene Karawane");
+        text.add(p + ".intro", "A caravan with cloth and spices never arrived. The guild fears the worst – and seeks someone to follow its trail.",
+                "Eine Karawane mit Tuch und Gewürzen ist nie angekommen. Die Gilde fürchtet das Schlimmste – und sucht jemanden, der ihrer Spur folgt.");
+        chapter(text, p + ".trail", "The Trail", "Spurensuche",
+                "The caravan set out days ago. Follow its trail and find out what happened to it.",
+                "Die Karawane brach vor Tagen auf. Folge ihrer Spur und finde heraus, was ihr zugestoßen ist.",
+                "The wagon lies overturned by the road, the crates broken open. Among the wreckage you find the sign of a gang.",
+                "Der Wagen liegt umgestürzt am Weg, die Kisten sind aufgebrochen. Zwischen den Trümmern findest du das Zeichen einer Bande.");
+        text.add(p + ".trail.goal", "Find the caravan", "Finde die Karawane");
+        chapter(text, p + ".gang", "The Gang's Camp", "Das Lager der Bande",
+                "The sign belongs to a gang – their captain is called %s. Their camp is not far. Confront him: he carries the stolen goods.",
+                "Das Zeichen gehört einer Bande – ihr Hauptmann heißt %s. Ihr Lager ist nicht weit. Stell ihn: Er trägt das Diebesgut bei sich.",
+                "The captain has fallen. With him lies the caravan's casket.",
+                "Der Hauptmann ist gefallen. Bei ihm liegt die Schatulle der Karawane.");
+        chapter(text, p + ".casket", "Homecoming", "Heimkehr",
+                "The caravan's casket is heavy with silver and seals. Bring it back to a guild herald.",
+                "Die Schatulle der Karawane ist schwer von Silber und Siegeln. Bring sie einem Gildenherold zurück.",
+                "The guild sends word to the caravan's merchants. The roads are a little safer now.",
+                "Die Gilde schickt Nachricht an die Händler der Karawane. Die Wege sind ein wenig sicherer geworden.");
+    }
+
+    private static void crypt(HeroLang.Text text) {
+        String p = "quest.kingdomsatwar.chain.crypt";
+        text.add(p + ".title", "The Restless Dead", "Die Unruhe der Toten");
+        text.add(p + ".intro", "More dead walk the nights than ever before. Somewhere a crypt has awakened.",
+                "In den Nächten wandeln mehr Tote als je zuvor. Irgendwo ist eine Gruft erwacht.");
+        chapter(text, p + ".vigil", "The Vigil", "Totenwache",
+                "Keep watch and send the dead back to their graves.",
+                "Halte Wache und schicke die Toten zurück in ihre Gräber.",
+                "The dead all come from one direction – from an old crypt.",
+                "Die Toten kommen alle aus einer Richtung – aus einer alten Gruft.");
+        chapter(text, p + ".crypt_king", "The Crypt King", "Der Gruftkönig",
+                "Beneath a mausoleum sleeps the Crypt King, and the dead obey him. Wake him – and give him peace.",
+                "Unter einem Mausoleum schläft der Gruftkönig, und die Toten gehorchen ihm. Wecke ihn – und gib ihm Frieden.",
+                "The Crypt King has fallen. The crypt falls silent.",
+                "Der Gruftkönig ist gefallen. In der Gruft wird es still.");
+        text.add(p + ".crypt_king.goal", "Defeat the Crypt King", "Besiege den Gruftkönig");
+        chapter(text, p + ".rest", "Eternal Rest", "Totenruhe",
+                "The nights have grown quiet. Report to a guild herald.",
+                "Die Nächte sind still geworden. Berichte einem Gildenherold.",
+                "The guild lights a candle for the dead – and one for you.",
+                "Die Gilde zündet eine Kerze für die Toten an – und eine für dich.");
+    }
+
+    private static void masters(HeroLang.Text text) {
+        String p = "quest.kingdomsatwar.chain.masters";
+        text.add(p + ".title", "The Masters' Call", "Der Ruf der Meister");
+        text.add(p + ".intro", "The masters of the guild test only a few. Whoever passes has their name written in the guild's book.",
+                "Die Meister der Gilde prüfen nur wenige. Wer besteht, dessen Name steht im Buch der Gilde.");
+        chapter(text, p + ".steel", "Master Steel", "Meisterstahl",
+                "Bring the masters mithril – for the blade they forge for your trial.",
+                "Bring den Meistern Mithril – für die Klinge, die sie dir zur Prüfung schmieden.",
+                "The masters weigh the mithril and nod. The trial begins.",
+                "Die Meister wiegen das Mithril und nicken. Die Prüfung beginnt.");
+        chapter(text, p + ".rune_warden", "The Rune Warden", "Der Runenwächter",
+                "In a hall of the dwarves the Rune Warden keeps watch. Defeat it.",
+                "In einer Halle der Zwerge wacht der Runenwächter. Bezwinge ihn.",
+                "The runes go dark. One trial is passed.",
+                "Die Runen verlöschen. Eine Prüfung ist bestanden.");
+        text.add(p + ".rune_warden.goal", "Defeat the Rune Warden", "Bezwinge den Runenwächter");
+        chapter(text, p + ".brood_mother", "The Brood Mother", "Die Brutmutter",
+                "In a grotto full of webs lurks the Brood Mother. Defeat her as well.",
+                "In einer Grotte voller Netze lauert die Brutmutter. Bezwinge auch sie.",
+                "The brood scatters. The second trial is passed as well.",
+                "Die Brut zerstreut sich. Auch die zweite Prüfung ist bestanden.");
+        text.add(p + ".brood_mother.goal", "Defeat the Brood Mother", "Bezwinge die Brutmutter");
+        chapter(text, p + ".master", "In the Guild's Book", "Im Buch der Gilde",
+                "You have passed the trial. Return to a guild herald.",
+                "Du hast die Prüfung bestanden. Kehre zu einem Gildenherold zurück.",
+                "Your name stands in the guild's book – next to those of the great adventurers.",
+                "Dein Name steht im Buch der Gilde – neben denen der großen Abenteurer.");
+    }
+
+    /** Ein Kapitel: Titel, was es erzählt (beim Beginn) und was geschah (wenn es erfüllt ist). */
+    private static void chapter(HeroLang.Text text, String key, String titleEn, String titleDe, String textEn, String textDe, String doneEn,
+                                String doneDe) {
+        text.add(key + ".title", titleEn, titleDe);
+        text.add(key + ".text", textEn, textDe);
+        text.add(key + ".done", doneEn, doneDe);
+    }
+}

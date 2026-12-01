@@ -360,6 +360,7 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
         add(io.github.sirschrolli.kingdomsatwar.registry.Camps.TENT.get(), block -> this.createSinglePropConditionTable(block,
                 net.minecraft.world.level.block.AbstractBedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD));
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Camps.FIELD_KITCHEN.get());
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Adventures.WAGON_WHEEL.get());
         // der Meteorit (2.4.2): ein Brocken Meteoreisen (mit Behutsamkeit der Block), das Glück hilft nicht
         add(io.github.sirschrolli.kingdomsatwar.registry.Sky.METEORITE.get(), block -> createSilkTouchDispatchTable(block,
                 (net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer.Builder<?>) applyExplosionDecay(block,

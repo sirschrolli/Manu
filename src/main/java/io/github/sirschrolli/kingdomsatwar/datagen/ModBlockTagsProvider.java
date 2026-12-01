@@ -504,6 +504,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         // das Heerlager (3.0.6)
         add(BlockTags.MINEABLE_WITH_AXE, io.github.sirschrolli.kingdomsatwar.registry.Camps.TENT);
         add(BlockTags.MINEABLE_WITH_AXE, io.github.sirschrolli.kingdomsatwar.registry.Camps.FIELD_KITCHEN);
+        add(BlockTags.MINEABLE_WITH_AXE, io.github.sirschrolli.kingdomsatwar.registry.Adventures.WAGON_WHEEL);
         // Meteoriten (2.4.2): nur mit Eisen abzubauen
         add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.Sky.METEORITE, io.github.sirschrolli.kingdomsatwar.registry.Sky.METEORIC_IRON_BLOCK);
         add(BlockTags.NEEDS_IRON_TOOL, io.github.sirschrolli.kingdomsatwar.registry.Sky.METEORITE, io.github.sirschrolli.kingdomsatwar.registry.Sky.METEORIC_IRON_BLOCK);
