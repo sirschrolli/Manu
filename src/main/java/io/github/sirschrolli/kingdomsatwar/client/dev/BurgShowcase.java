@@ -153,9 +153,11 @@ final class BurgShowcase {
             if (minecraft.gui.screen() instanceof TownScreen screen) {
                 screen.selectTab(3);
             }
+            TownScreen.selectBuildPage(BuildingType.CASTLE.page());
         }));
         steps.add(Step.waitTicks(5));
-        int card = BuildingType.CASTLE.ordinal();
+        // seit 3.2.1 liegt der Burgplan auf der Seite „Burg und Garten“ (dort die erste Karte)
+        int card = 0;
         steps.add(Step.once(minecraft -> TownShowcase.hover(minecraft, 9 + 2 + (card % 5) * 60 + 29, 52 + 15 + (card / 5) * 44 + 20)));
         steps.add(Step.waitTicks(8));
         steps.add(Step.once(minecraft -> TownShowcase.hover(minecraft, 9 + 2 + (card % 5) * 60 + 29, 52 + 15 + (card / 5) * 44 + 20)));

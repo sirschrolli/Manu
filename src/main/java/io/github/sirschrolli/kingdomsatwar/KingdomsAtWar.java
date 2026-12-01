@@ -82,6 +82,7 @@ public final class KingdomsAtWar {
         io.github.sirschrolli.kingdomsatwar.registry.Envoys.init();          // seit 3.0.2: Verhandeln
         io.github.sirschrolli.kingdomsatwar.registry.Tourneys.init();        // seit 3.0.5: Ritterturniere
         io.github.sirschrolli.kingdomsatwar.registry.Camps.init();           // seit 3.0.6: Heerlager
+        io.github.sirschrolli.kingdomsatwar.registry.Gardens.init();         // seit 3.2.1: Gärten und Statuen
         io.github.sirschrolli.kingdomsatwar.registry.Adventures.init();      // seit 3.1.0: Questreihen
         io.github.sirschrolli.kingdomsatwar.registry.Sky.init();             // seit 2.4.0: Himmel und Jahreszeiten
         io.github.sirschrolli.kingdomsatwar.registry.Knights.init();         // seit 2.5.0: Ritter und Reiter

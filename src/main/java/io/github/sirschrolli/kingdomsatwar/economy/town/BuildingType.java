@@ -33,6 +33,10 @@ public enum BuildingType implements StringRepresentable {
      * die der Spieler selbst wählt (Schleichen + Rechtsklick) und die im Raster um das Banner einrasten ({@link CastleGrid}).
      */
     CASTLE(TownTier.VILLAGE, 81, 0, 0),
+    /** Die Gärten (seit 3.2.1, {@link GardenDesigns}): Kräutergarten, Rosengarten mit Löwenbrunnen, Heckengarten mit Statue. */
+    HERB_GARDEN(TownTier.HAMLET, 27, 0, 0),
+    ROSE_GARDEN(TownTier.VILLAGE, 54, 0, 0),
+    HEDGE_GARDEN(TownTier.MARKET_TOWN, 81, 0, 0),
     /** Ein eigener Bauplan (Dragon Architect): Preis, Betten und Baustoffe stehen im Plan selbst ({@link io.github.sirschrolli.kingdomsatwar.architect.PlanInfo}). */
     CUSTOM(TownTier.CAMP, 0, 0, 0);
 
@@ -105,8 +109,27 @@ public enum BuildingType implements StringRepresentable {
             case MAP_HOUSE -> Items.CARTOGRAPHY_TABLE;
             case THRONE_HALL -> ModBlocks.THRONE.get().asItem();
             case CASTLE -> ModBlocks.MEDIEVAL_STONE_BATTLEMENT.get().asItem();
+            case HERB_GARDEN -> Items.FERN;
+            case ROSE_GARDEN -> Items.ROSE_BUSH;
+            case HEDGE_GARDEN -> io.github.sirschrolli.kingdomsatwar.registry.Gardens.TOPIARY_CONE.get().asItem();
             case CUSTOM -> io.github.sirschrolli.kingdomsatwar.registry.ModItems.SURVEYORS_ROD.get();
         };
+    }
+
+    /**
+     * Auf welcher Seite des Reiters „Bauen“ die Karte liegt (seit 3.2.1): 0 die Siedlung, 1 Burg und Garten. Innerhalb einer Seite
+     * stehen die Karten in der Reihenfolge der Aufzählung.
+     */
+    public int page() {
+        return switch (this) {
+            case CASTLE, HERB_GARDEN, ROSE_GARDEN, HEDGE_GARDEN -> 1;
+            default -> 0;
+        };
+    }
+
+    /** Wie viele Seiten der Reiter „Bauen“ hat. */
+    public static int pages() {
+        return 2;
     }
 
     /** Ein eigener Bauplan (Dragon Architect)? Der steht nicht in der Liste der Baupläne der Siedlung. */

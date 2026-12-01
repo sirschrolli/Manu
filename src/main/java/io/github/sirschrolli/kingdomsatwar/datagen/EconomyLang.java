@@ -182,6 +182,25 @@ final class EconomyLang {
                 "Türme, Mauern und ein Torhaus als Bausteine: Sie rasten in ein Raster um das Stadtbanner ein, kehren die Zinnen nach außen und stehen alle auf einer Höhe – Stück für Stück ein geschlossener Mauerring, dessen Wehrgang durch die Türme läuft.");
         designs(t, "castle", "Square wall tower", "Eckiger Mauerturm", "Round wall tower", "Runder Mauerturm", "Wall with arrow slits",
                 "Mauer mit Schießscharten", "Wall with stairs", "Mauer mit Treppe", "Gatehouse", "Torhaus");
+        // die Gärten (seit 3.2.1)
+        bld(t, "herb_garden", "Herb Garden", "Kräutergarten",
+                "Four beds of herbs and flowers between gravel paths, behind a low mossy wall with lanterns; a water basin in the middle "
+                        + "and a bench at the back.",
+                "Vier Beete mit Kräutern und Blumen zwischen Kieswegen, hinter einer niedrigen bemoosten Mauer mit Laternen; in der Mitte ein "
+                        + "Wasserbecken, hinten eine Bank.");
+        designs(t, "herb_garden", "Herb garden", "Kräutergarten");
+        bld(t, "rose_garden", "Rose Garden", "Rosengarten",
+                "Through a rose arch into a garden behind a low hedge: rose bushes, peonies and tulips around a fountain in whose basin a "
+                        + "lion of white calcite keeps watch; two benches.",
+                "Durch einen Rosenbogen in einen Garten hinter niedriger Hecke: Rosensträucher, Pfingstrosen und Tulpen rings um einen "
+                        + "Brunnen, in dessen Becken ein Löwe aus weißem Kalzit wacht; zwei Bänke.");
+        designs(t, "rose_garden", "Rose garden", "Rosengarten");
+        bld(t, "hedge_garden", "Hedge Garden", "Heckengarten",
+                "A hedge as tall as a man around four parterres of low box hedges and flowers, topiary at the paths – and in the middle a "
+                        + "knight of white calcite on his pedestal.",
+                "Eine mannshohe Hecke um vier Parterres aus niedrigen Buchshecken und Blumen, Formschnitt an den Wegen – und in der Mitte ein "
+                        + "Ritter aus weißem Kalzit auf seinem Sockel.");
+        designs(t, "hedge_garden", "Hedge garden", "Heckengarten");
         t.add("item.kingdomsatwar.blueprint.castle.design", "Building block: %s (%s of %s)", "Baustein: %s (%s von %s)");
         t.add("item.kingdomsatwar.blueprint.castle.piece", "Castle plan: %s", "Burgplan: %s");
         t.add("item.kingdomsatwar.blueprint.castle.grid", "Snaps into the grid around the town banner", "Rastet im Raster um das Stadtbanner ein");

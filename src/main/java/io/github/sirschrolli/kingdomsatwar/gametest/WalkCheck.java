@@ -72,6 +72,11 @@ final class WalkCheck {
         if (block instanceof DoorBlock || block instanceof FenceGateBlock || block instanceof TrapDoorBlock || state.is(BlockTags.CLIMBABLE)) {
             return Shapes.empty();   // Leitern: man steht darin und klettert
         }
+        if (block instanceof io.github.sirschrolli.kingdomsatwar.block.garden.RoseArchBlock
+                && state.getValue(io.github.sirschrolli.kingdomsatwar.block.garden.RoseArchBlock.PART)
+                != io.github.sirschrolli.kingdomsatwar.block.garden.RoseArchBlock.Part.UPPER) {
+            return Shapes.empty();   // durch den Rosenbogen geht man zwischen den Pfosten hindurch
+        }
         return state.getCollisionShape(this.level, pos);
     }
 

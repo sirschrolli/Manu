@@ -452,8 +452,9 @@ final class TownGameTests {
             }
           }
         }
-        // Drehungen: alle Wohn- und Bürgerhäuser in allen vier Richtungen
-        for (BuildingType type : new BuildingType[] {BuildingType.HOUSE, BuildingType.TOWNHOUSE}) {
+        // Drehungen: alle Wohn- und Bürgerhäuser in allen vier Richtungen, dazu die Gärten mit Rosenbogen, Statue und Formschnitt
+        for (BuildingType type : new BuildingType[] {BuildingType.HOUSE, BuildingType.TOWNHOUSE, BuildingType.ROSE_GARDEN,
+                BuildingType.HEDGE_GARDEN}) {
             for (int design = 0; design < type.designs(); design++) {
                 Blueprint plan = type.blueprint(design);
                 for (Rotation rotation : Rotation.values()) {

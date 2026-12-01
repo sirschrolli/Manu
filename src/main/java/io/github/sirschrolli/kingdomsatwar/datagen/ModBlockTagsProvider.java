@@ -489,6 +489,13 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         add(BlockTags.MINEABLE_WITH_PICKAXE, ModBlocks.STEEL_LANTERN, ModBlocks.AETHERIT_LANTERN, ModBlocks.CHANDELIER);
         add(BlockTags.MINEABLE_WITH_AXE, ModBlocks.BUILDER_SCAFFOLD);
         add(BlockTags.MINEABLE_WITH_AXE, ModBlocks.MERCENARY_BOARD);
+        // Gärten und Statuen (3.2.1): Stein mit der Spitzhacke, Laub mit der Hacke, der Bogen mit der Axt
+        add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.Gardens.STATUE_PEDESTAL,
+                io.github.sirschrolli.kingdomsatwar.registry.Gardens.KNIGHT_STATUE, io.github.sirschrolli.kingdomsatwar.registry.Gardens.KING_STATUE,
+                io.github.sirschrolli.kingdomsatwar.registry.Gardens.DRAGON_STATUE, io.github.sirschrolli.kingdomsatwar.registry.Gardens.LION_STATUE);
+        add(BlockTags.MINEABLE_WITH_HOE, io.github.sirschrolli.kingdomsatwar.registry.Gardens.TOPIARY_BALL,
+                io.github.sirschrolli.kingdomsatwar.registry.Gardens.TOPIARY_CONE, io.github.sirschrolli.kingdomsatwar.registry.Gardens.TOPIARY_TIERS);
+        add(BlockTags.MINEABLE_WITH_AXE, io.github.sirschrolli.kingdomsatwar.registry.Gardens.ROSE_ARCH);
         // die Brauerei (2.2)
         add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.Brewery.BREW_KETTLE,
                 io.github.sirschrolli.kingdomsatwar.registry.Brewery.STILL, io.github.sirschrolli.kingdomsatwar.registry.Smithing.SMITHING_ANVIL);

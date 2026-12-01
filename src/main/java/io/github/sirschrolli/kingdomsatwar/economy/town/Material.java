@@ -104,7 +104,7 @@ public enum Material implements StringRepresentable {
             return WOOD;
         }
         if (sound == SoundType.GRASS || sound == SoundType.CROP || sound == SoundType.HARD_CROP || sound == SoundType.SNOW
-                || sound == SoundType.MOSS || sound == SoundType.MOSS_CARPET) {
+                || sound == SoundType.MOSS || sound == SoundType.MOSS_CARPET || sound == SoundType.AZALEA_LEAVES) {   // Laub: Formschnitt, Rosenbogen
             return null;
         }
         return STONE;

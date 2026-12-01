@@ -262,6 +262,7 @@ public final class ModGameTests {
         DeepLairGameTests.init();  // seit 1.15: die Hallen der Tiefe
         PirateGameTests.init();    // seit 3.1.3: die Piraten
         CastleGameTests.init();    // seit 3.2.0: die Burgbausteine
+        GardenGameTests.init();    // seit 3.2.1: Gärten und Statuen
         CuisineGameTests.init();   // seit 2.0: die Küche der Welten
         BreweryGameTests.init();   // seit 2.2: die Brauerei
         PantryGameTests.init();    // seit 2.2: Räucherei und Vorrat
@@ -446,6 +447,7 @@ public final class ModGameTests {
         DeepLairGameTests.register(event, environment);
         PirateGameTests.register(event, environment);
         CastleGameTests.register(event, environment);
+        GardenGameTests.register(event, environment);
         CuisineGameTests.register(event, environment);
         BreweryGameTests.register(event, environment);
         PantryGameTests.register(event, environment);

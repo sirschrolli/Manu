@@ -59,6 +59,7 @@ public class ModLanguageProvider extends LanguageProvider {
         ReignLang.register(this::text);
         TourneyLang.register(this::text);
         CampLang.register(this::text);
+        GardenLang.register(this::text);
         AdventureLang.register(this::text);
         BloodMoonLang.register(this::text);
         SeasonLang.register(this::text);

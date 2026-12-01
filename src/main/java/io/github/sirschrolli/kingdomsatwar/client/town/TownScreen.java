@@ -134,6 +134,8 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
     /** Seit 3.0.4, Reiter „Herrschaft“: welches Reich die Spione als Ziel haben (Kennung) und welche Mission bestätigt werden soll. */
     private @Nullable String spyTarget;
     private @Nullable String confirmSpy;
+    /** Seit 3.2.1: welche Seite der Reiter Bauen zeigt (0 die Siedlung, 1 Burg und Garten) – bleibt beim nächsten Öffnen. */
+    private static int buildPage;
     /** Dragon Architect: eigene Baupläne statt der Baupläne der Siedlung zeigen (im Reiter Bauen). */
     private boolean showPlans;
     private List<io.github.sirschrolli.kingdomsatwar.architect.PlanInfo> plans =
@@ -166,6 +168,11 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
         this.tab = Tab.values()[Mth.clamp(index, 0, Tab.values().length - 1)];
         this.showPlans = false;
         this.updateWidgets();
+    }
+
+    /** Für Vorführungen: im Reiter Bauen eine Seite wählen (0 die Siedlung, 1 Burg und Garten). */
+    public static void selectBuildPage(int page) {
+        buildPage = Mth.clamp(page, 0, BuildingType.pages() - 1);
     }
 
     /** Für Vorführungen: im Reiter Bauen die eigenen Baupläne zeigen. */
@@ -1801,13 +1808,26 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
         var player = this.minecraft.player;
         int purse = player == null ? 0 : Coins.total(player);
         boolean creative = player != null && player.hasInfiniteMaterials();
-        Component hint = Component.translatable(v.isOwner() ? "gui.kingdomsatwar.town.build.hint" : "gui.kingdomsatwar.town.build.foreign");
-        g.text(this.font, hint, x0 + 5, y0 + 3, MUTED, false);
+        // seit 3.2.1 zwei Seiten: die Bauten der Siedlung und „Burg und Garten“; rechts daneben der kurze Hinweis
+        Component settlement = Component.translatable("gui.kingdomsatwar.town.build.page.settlement");
+        Component castle = Component.translatable("gui.kingdomsatwar.town.build.page.castle");
+        int w1 = this.font.width(settlement) + 12;
+        int w2 = this.font.width(castle) + 12;
+        this.choice(g, x0 + 2, y0 + 1, w1, 13, settlement, buildPage == 0, mouseX, mouseY, () -> buildPage = 0);
+        this.choice(g, x0 + 4 + w1, y0 + 1, w2, 13, castle, buildPage == 1, mouseX, mouseY, () -> buildPage = 1);
+        Component hint = Component.translatable(v.isOwner() ? "gui.kingdomsatwar.town.build.take" : "gui.kingdomsatwar.town.build.foreign");
+        int room = CONTENT_W - 12 - w1 - w2;
+        this.centeredFit(g, hint, x0 + CONTENT_W - 4 - room / 2, y0 + 4, room, MUTED);
         int cw = 58;
         int ch = 42;
+        int index = 0;
         for (BuildingType type : BuildingType.values()) {
-            int col = type.ordinal() % 5;
-            int row = type.ordinal() / 5;
+            if (type.page() != buildPage) {
+                continue;
+            }
+            int col = index % 5;
+            int row = index / 5;
+            index++;
             int x = x0 + 2 + col * (cw + 2);
             int y = y0 + 15 + row * (ch + 2);
             if (type.custom()) {

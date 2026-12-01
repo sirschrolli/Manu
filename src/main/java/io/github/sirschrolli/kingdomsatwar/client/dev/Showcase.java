@@ -365,6 +365,8 @@ final class Showcase {
                         PirateShowcase.pirates(steps);
                     } else if (scene.equals("burg")) {
                         BurgShowcase.castle(steps);
+                    } else if (scene.equals("garten")) {
+                        GartenShowcase.gardens(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {

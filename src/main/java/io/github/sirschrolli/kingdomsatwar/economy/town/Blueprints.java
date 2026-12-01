@@ -48,6 +48,9 @@ final class Blueprints {
             case THRONE_HALL -> List.of(Blueprints::throneHall);
             case CASTLE -> List.of(CastleDesigns::squareTower, CastleDesigns::roundTower, CastleDesigns::wall, CastleDesigns::stairWall,
                     CastleDesigns::gatehouse);
+            case HERB_GARDEN -> List.of(GardenDesigns::herbGarden);
+            case ROSE_GARDEN -> List.of(GardenDesigns::roseGarden);
+            case HEDGE_GARDEN -> List.of(GardenDesigns::hedgeGarden);
             case CUSTOM -> List.of(b -> {}); // eigene Pläne kommen aus dem Verzeichnis der Baupläne
         };
         Blueprint[] plans = new Blueprint[designs.size()];

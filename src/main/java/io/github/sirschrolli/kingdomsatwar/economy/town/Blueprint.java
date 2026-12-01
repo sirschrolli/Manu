@@ -453,6 +453,18 @@ public final class Blueprint {
             return true;
         }
         BlockState state = step.state();
+        if (state.getBlock() instanceof io.github.sirschrolli.kingdomsatwar.block.garden.RoseArchBlock) {
+            // der Rosenbogen steht nur als Ganzes: alle drei Teile auf einmal
+            BlockPos foot = step.pos().below(state.getValue(io.github.sirschrolli.kingdomsatwar.block.garden.RoseArchBlock.PART).height());
+            for (var part : io.github.sirschrolli.kingdomsatwar.block.garden.RoseArchBlock.Part.values()) {
+                level.setBlock(foot.above(part.height()), state.setValue(io.github.sirschrolli.kingdomsatwar.block.garden.RoseArchBlock.PART, part),
+                        Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+            for (var part : io.github.sirschrolli.kingdomsatwar.block.garden.RoseArchBlock.Part.values()) {
+                level.updateNeighborsAt(foot.above(part.height()), state.getBlock());
+            }
+            return true;
+        }
         BlockPos other = partner(step.pos(), state);
         if (other != null) {
             BlockState otherState = partnerState(state);
@@ -507,9 +519,10 @@ public final class Blueprint {
         return state.isSolidRender() && !state.is(net.minecraft.tags.BlockTags.LOGS) && !state.is(net.minecraft.tags.BlockTags.LEAVES);
     }
 
-    /** Die zweite Hälfte von Türen, Betten und hohen Pflanzen (oder {@code null}). */
+    /** Die zweite Hälfte von Türen, Betten, hohen Pflanzen und hohem Gartenschmuck (oder {@code null}). */
     private static @Nullable BlockPos partner(BlockPos pos, BlockState state) {
-        if (state.getBlock() instanceof DoorBlock || state.getBlock() instanceof DoublePlantBlock) {
+        if (state.getBlock() instanceof DoorBlock || state.getBlock() instanceof DoublePlantBlock
+                || state.getBlock() instanceof io.github.sirschrolli.kingdomsatwar.block.garden.TallDecorBlock) {
             return state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.LOWER ? pos.above() : pos.below();
         }
         if (state.getBlock() instanceof BedBlock) {

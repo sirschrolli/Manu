@@ -1826,6 +1826,73 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('I', Items.IRON_NUGGET)
                 .unlockedBy("has_iron_nugget", has(Items.IRON_NUGGET))
                 .save(output, key("wagon_wheel"));
+        gardens();
+    }
+
+    /**
+     * Gärten und Statuen (3.2.1): der Sockel aus Steinziegeln mit glatten Gesimsen; Statuen aus Kalzit um das, was sie ausmacht
+     * (Schwert, Gold für die Krone, eine Drachenschuppe, ein Goldklumpen für die Mähne); der Rosenbogen aus Zaun, Laub und einem
+     * Rosenstrauch; Formschnitt aus Laub über einem Blumentopf.
+     */
+    private void gardens() {
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Gardens.STATUE_PEDESTAL.get())
+                .pattern("SSS")
+                .pattern(" B ")
+                .pattern("SSS")
+                .define('S', Items.SMOOTH_STONE_SLAB)
+                .define('B', Items.STONE_BRICKS)
+                .unlockedBy("has_stone_bricks", has(Items.STONE_BRICKS))
+                .save(output, key("statue_pedestal"));
+        this.statue(io.github.sirschrolli.kingdomsatwar.registry.Gardens.KNIGHT_STATUE.get(), Ingredient.of(Items.IRON_SWORD), "knight_statue");
+        this.statue(io.github.sirschrolli.kingdomsatwar.registry.Gardens.KING_STATUE.get(), Ingredient.of(Items.GOLD_INGOT), "king_statue");
+        this.statue(io.github.sirschrolli.kingdomsatwar.registry.Gardens.DRAGON_STATUE.get(), this.tag(ModTags.Items.DRAGON_SCALES),
+                "dragon_statue");
+        this.statue(io.github.sirschrolli.kingdomsatwar.registry.Gardens.LION_STATUE.get(), Ingredient.of(Items.GOLD_NUGGET), "lion_statue");
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Gardens.ROSE_ARCH.get())
+                .pattern("LRL")
+                .pattern("F F")
+                .pattern("F F")
+                .define('L', ItemTags.LEAVES)
+                .define('R', Items.ROSE_BUSH)
+                .define('F', Items.DARK_OAK_FENCE)
+                .unlockedBy("has_rose_bush", has(Items.ROSE_BUSH))
+                .save(output, key("rose_arch"));
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Gardens.TOPIARY_BALL.get())
+                .pattern(" L ")
+                .pattern("LLL")
+                .pattern(" P ")
+                .define('L', ItemTags.LEAVES)
+                .define('P', Items.FLOWER_POT)
+                .unlockedBy("has_flower_pot", has(Items.FLOWER_POT))
+                .save(output, key("topiary_ball"));
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Gardens.TOPIARY_CONE.get())
+                .pattern(" L ")
+                .pattern("LLL")
+                .pattern("LPL")
+                .define('L', ItemTags.LEAVES)
+                .define('P', Items.FLOWER_POT)
+                .unlockedBy("has_flower_pot", has(Items.FLOWER_POT))
+                .save(output, key("topiary_cone"));
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Gardens.TOPIARY_TIERS.get())
+                .pattern("L L")
+                .pattern(" S ")
+                .pattern("LPL")
+                .define('L', ItemTags.LEAVES)
+                .define('S', Items.STICK)
+                .define('P', Items.FLOWER_POT)
+                .unlockedBy("has_flower_pot", has(Items.FLOWER_POT))
+                .save(output, key("topiary_tiers"));
+    }
+
+    private void statue(net.minecraft.world.level.ItemLike result, Ingredient core, String name) {
+        shaped(RecipeCategory.DECORATIONS, result)
+                .pattern(" C ")
+                .pattern("CXC")
+                .pattern("C C")
+                .define('C', Items.CALCITE)
+                .define('X', core)
+                .unlockedBy("has_calcite", has(Items.CALCITE))
+                .save(output, key(name));
     }
 
     // =====================================================================================

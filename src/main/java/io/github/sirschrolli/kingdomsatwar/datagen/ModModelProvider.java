@@ -389,6 +389,7 @@ public class ModModelProvider extends ModelProvider {
         TourneyModels.register(blocks);
         CampModels.register(blocks);
         CampModels.registerItems(items);
+        GardenModels.register(blocks);   // seit 3.2.1: Statuen, Rosenbogen, Formschnitt
         AdventureModels.register(blocks);
         AdventureModels.registerItems(items);
         // Verhandeln (3.0.2): das Ehrenwort und die Urkunde des Gesandten

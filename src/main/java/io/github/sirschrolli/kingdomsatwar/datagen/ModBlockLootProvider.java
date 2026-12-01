@@ -360,6 +360,18 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
         add(io.github.sirschrolli.kingdomsatwar.registry.Camps.TENT.get(), block -> this.createSinglePropConditionTable(block,
                 net.minecraft.world.level.block.AbstractBedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD));
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Camps.FIELD_KITCHEN.get());
+        // Gärten und Statuen (3.2.1): hohe Stücke nur aus der unteren Hälfte, der Rosenbogen nur aus seinem Fuß
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Gardens.STATUE_PEDESTAL.get());
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Gardens.TOPIARY_BALL.get());
+        for (DeferredBlock<? extends Block> tall : java.util.List.of(io.github.sirschrolli.kingdomsatwar.registry.Gardens.KNIGHT_STATUE,
+                io.github.sirschrolli.kingdomsatwar.registry.Gardens.KING_STATUE, io.github.sirschrolli.kingdomsatwar.registry.Gardens.DRAGON_STATUE,
+                io.github.sirschrolli.kingdomsatwar.registry.Gardens.LION_STATUE, io.github.sirschrolli.kingdomsatwar.registry.Gardens.TOPIARY_CONE,
+                io.github.sirschrolli.kingdomsatwar.registry.Gardens.TOPIARY_TIERS)) {
+            add(tall.get(), this::createDoorTable);
+        }
+        add(io.github.sirschrolli.kingdomsatwar.registry.Gardens.ROSE_ARCH.get(), block -> this.createSinglePropConditionTable(block,
+                io.github.sirschrolli.kingdomsatwar.block.garden.RoseArchBlock.PART,
+                io.github.sirschrolli.kingdomsatwar.block.garden.RoseArchBlock.Part.LOWER));
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Adventures.WAGON_WHEEL.get());
         // der Meteorit (2.4.2): ein Brocken Meteoreisen (mit Behutsamkeit der Block), das Glück hilft nicht
         add(io.github.sirschrolli.kingdomsatwar.registry.Sky.METEORITE.get(), block -> createSilkTouchDispatchTable(block,
