@@ -104,6 +104,19 @@ final class HeerlagerShowcase {
         steps.add(eye(-8.0, 3.6, 7.5, 1.5, 0.2, -1.0));
         steps.add(Step.waitTicks(20));
         steps.add(Step.screenshot("heerlager_1_ueberblick"));
+        // zur Prüfung: das Licht im Lager (Himmel und Laternen), wie Server und Spiel es sehen
+        steps.add(Step.once(minecraft -> {
+            var server = minecraft.getSingleplayerServer();
+            for (double[] at : new double[][] {{-4.5, 0.0}, {3.5, -3.5}, {4.5, -2.5}}) {
+                BlockPos pos = BlockPos.containing(C[0] + at[0], C[1], C[2] + at[1]);
+                net.minecraft.world.level.Level serverLevel = server == null ? null : server.getLevel(minecraft.level.dimension());
+                KingdomsAtWar.LOGGER.info("[Showcase] Licht bei {}: Spiel Himmel {} Block {}, Server Himmel {} Block {}", pos,
+                        minecraft.level.getBrightness(net.minecraft.world.level.LightLayer.SKY, pos),
+                        minecraft.level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, pos),
+                        serverLevel == null ? -1 : serverLevel.getBrightness(net.minecraft.world.level.LightLayer.SKY, pos),
+                        serverLevel == null ? -1 : serverLevel.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, pos));
+            }
+        }));
         // dasselbe von Osten, die Gasse hinab in den Abendhimmel
         steps.add(eye(14.5, 2.6, 2.2, -4.0, 0.8, -0.3));
         steps.add(Step.waitTicks(40));
@@ -405,7 +418,16 @@ final class HeerlagerShowcase {
         C[0] = kx;
         C[1] = y;
         C[2] = kz;
-        C[3] = 1;
+        // fertig erst, wenn das Licht nachgezogen ist: Die Wiese wurde abgetragen und aufgefüllt – sonst blieben Teile des Lagers
+        // im Dunkeln (Himmelslicht unter dem alten Hügel, Laternen ohne Schein)
+        var light = level.getChunkSource().getLightEngine();
+        java.util.List<java.util.concurrent.CompletableFuture<?>> pending = new java.util.ArrayList<>();
+        for (int x = (cx - 40) >> 4; x <= (cx + 40) >> 4; x++) {
+            for (int z = (cz - 32) >> 4; z <= (cz + 32) >> 4; z++) {
+                pending.add(light.waitForPendingTasks(x, z));
+            }
+        }
+        java.util.concurrent.CompletableFuture.allOf(pending.toArray(java.util.concurrent.CompletableFuture[]::new)).thenRun(() -> C[3] = 1);
         KingdomsAtWar.LOGGER.info("[Showcase] Heerlager bei {} {} {}", cx, y, cz);
     }
 
