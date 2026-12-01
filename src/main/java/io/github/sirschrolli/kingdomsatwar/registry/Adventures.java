@@ -2,8 +2,12 @@ package io.github.sirschrolli.kingdomsatwar.registry;
 
 import io.github.sirschrolli.kingdomsatwar.block.WagonWheelBlock;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
@@ -12,7 +16,8 @@ import net.neoforged.neoforge.registries.DeferredItem;
 
 /**
  * Die Abenteuer (seit 3.1): was zu den Questreihen gehört – die Schatulle der Karawane, die der Hauptmann einer Bande bei sich trägt,
- * und das Wagenrad (bei der überfallenen Karawane, zum Bauen).
+ * und das Wagenrad (bei der überfallenen Karawane, zum Bauen); seit 3.1.1 die Labrys des Minotaurus und sein Spawn-Ei (das Wesen
+ * selbst steht in {@link ModEntities}, sein Labyrinth in {@code worldgen.site}).
  */
 public final class Adventures {
     private Adventures() {}
@@ -28,6 +33,35 @@ public final class Adventures {
     public static final DeferredBlock<WagonWheelBlock> WAGON_WHEEL = ModBlocks.blockWithItem("wagon_wheel", WagonWheelBlock::new,
             p -> p.mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(1.5f).sound(SoundType.WOOD).noOcclusion().ignitedByLava(),
             ip -> ip.component(DataComponents.LORE, ModItems.lore("wagon_wheel", 1)), ModBlocks.KINGDOM_TAB);
+
+    // =====================================================================================
+    // Labyrinth und Minotaurus (3.1.1)
+    // =====================================================================================
+
+    /** Werkstoff der Labrys: Bronze und Stahl – wie Eisen zu schärfen, aber zäher. */
+    public static final ToolMaterial LABRYS_MATERIAL = new ToolMaterial(BlockTags.INCORRECT_FOR_IRON_TOOL, 820, 6.5f, 3.0f, 14,
+            ItemTags.IRON_TOOL_MATERIALS);
+
+    /**
+     * Die Labrys: die Doppelaxt des Minotaurus – eine Axt (fällt Bäume, schält Stämme), schwer und langsam, jeder Hieb sitzt; sie
+     * spaltet Schilde (fünf Sekunden lang taugen sie nichts).
+     */
+    public static final DeferredItem<Item> LABRYS = gear(ModItems.ITEMS.registerSimpleItem("labrys",
+            p -> p.axe(LABRYS_MATERIAL, 8.0f, -3.25f).rarity(Rarity.RARE).component(DataComponents.LORE, ModItems.lore("labrys", 2))));
+
+    /** Das Spawn-Ei des Minotaurus (im Kreativ-Tab „Legenden“ bei den anderen Mini-Bossen). */
+    public static final DeferredItem<SpawnEggItem> MINOTAUR_SPAWN_EGG = legend(ModItems.ITEMS.registerItem("minotaur_spawn_egg", SpawnEggItem::new,
+            p -> p.spawnEgg(ModEntities.MINOTAUR.get())));
+
+    private static <T extends Item> DeferredItem<T> gear(DeferredItem<T> item) {
+        ModItems.EQUIPMENT_TAB.add(item);
+        return item;
+    }
+
+    private static <T extends Item> DeferredItem<T> legend(DeferredItem<T> item) {
+        ForgeBlocks.TAB.add(item);
+        return item;
+    }
 
     private static DeferredItem<Item> add(DeferredItem<Item> item) {
         ModItems.KINGDOM_TAB.add(item);

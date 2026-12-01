@@ -36,7 +36,7 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               armor_parts,
                               fairy, mushroomling, thorn_wight, moth_queen, glutschmied, ignara, phasmor, sordin, robber_knight, ventor, ventor_wind, asteria, stone_keeper, keeper_boulder,
                               miss_mystik, light_dove, magic_sword, anni_troll,
-                              werewolf, mire_shambler, ember_wyrm, ash_wraith, soul_heron, night_ram, rift_hound, chorus_maw,
+                              werewolf, mire_shambler, ember_wyrm, ash_wraith, soul_heron, night_ram, rift_hound, chorus_maw, minotaur,
                               world_eater, world_eater_segment, world_eater_tail, world_chunk,
                               quetzara, quetzara_segment, quetzara_tail, quetzara_feather, venom_glob,
                               schrolli, seraphling, divine_spear, divine_feather, divine_halo, divine_planet,
@@ -161,6 +161,8 @@ def main():
     write_model(moth_queen, "MothQueenGeometry", "Geometrie der Mottenkönigin (im Spiel 2,5-fach vergrößert).", "moth_queen",
                 moth_queen.PALETTES, preview)
     write_model(cave_troll, "CaveTrollGeometry", "Geometrie des Höhlentrolls.", "cave_troll", cave_troll.PALETTES, preview)
+    # Abenteuer (3.1.1): Asterion, der Minotaurus im Labyrinth
+    write_model(minotaur, "MinotaurGeometry", "Geometrie des Minotaurus (3.1.1).", "minotaur", minotaur.PALETTES, preview)
     # Neue Monster (0.69)
     write_model(werewolf, "WerewolfGeometry", "Geometrie des Werwolfs.", "werewolf", werewolf.PALETTES, preview)
     write_model(vampire, "VampireGeometry", "Geometrie des Vampirs (2.0).", "vampire", vampire.PALETTES, preview)

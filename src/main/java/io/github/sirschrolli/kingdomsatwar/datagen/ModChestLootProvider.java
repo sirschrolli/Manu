@@ -486,6 +486,18 @@ public class ModChestLootProvider implements LootTableSubProvider {
                 .withPool(pool(2, 4, item(Items.GOLD_INGOT, 4, 1, 4), item(Items.GOLD_NUGGET, 4, 3, 9), item(Items.IRON_INGOT, 3, 1, 3),
                         item(Items.LEATHER, 4, 2, 5), item(Items.BONE, 4, 2, 6), item(ModItems.GEMSTONE.get(), 2, 1, 2), item(Items.SADDLE, 1, 1, 1),
                         item(Items.COOKED_MUTTON, 2, 1, 3))));
+        // das Labyrinth (3.1.1): der Hort des Minotaurus – was er den Verirrten abnahm, Bronze und ein wenig Gold; in den Sackgassen
+        // die Habe der Verirrten (karg: ein Knäuel Faden, eine Fackel, ein Kanten Brot)
+        this.output.accept(ModLootTables.SITE_LABYRINTH, coins(LootTable.lootTable().withPool(crystals(8, 6)), 3, 10, 1, 4, 0.25f)
+                .withPool(pool(2, 4, item(Items.GOLD_INGOT, 4, 1, 3), item(Items.COPPER_INGOT, 4, 2, 6), item(Items.IRON_INGOT, 3, 1, 3),
+                        item(ModItems.GEMSTONE.get(), 2, 1, 2), item(Items.EMERALD, 2, 1, 2), item(Items.BONE, 3, 2, 5),
+                        item(Items.GOLDEN_HORSE_ARMOR, 1, 1, 1)))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(LootItem.lootTableItem(Items.BOOK).apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.enchantments)))
+                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.35f))));
+        this.output.accept(ModLootTables.SITE_LABYRINTH_LOST, coins(LootTable.lootTable(), 1, 4, 0, 1, 0.0f)
+                .withPool(pool(1, 3, item(Items.STRING, 5, 2, 6), item(Items.TORCH, 4, 1, 4), item(Items.BREAD, 3, 1, 2), item(Items.ARROW, 3, 2, 6),
+                        item(Items.BONE, 3, 1, 3), item(Items.IRON_NUGGET, 2, 2, 5), item(Items.COMPASS, 1, 1, 1))));
     }
 
     /**

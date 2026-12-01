@@ -527,6 +527,8 @@ public final class ModStructures {
                 case BROOD_GROTTO -> spread(26, 9, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_003, castles);
                 case DWARF_HALL -> spread(32, 11, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_005, castles);
                 case TROLL_DEN -> spread(28, 10, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_007, castles);
+                // das Labyrinth (3.1.1): auf freiem Land von weitem zu sehen – etwas seltener als die Hallen der Tiefe
+                case LABYRINTH -> spread(36, 12, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_009, castles);
                 // die Bauwerke von 2.0 teilen sich je Dimension eine Verteilung (siehe unten)
                 default -> null;
             };

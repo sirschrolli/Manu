@@ -141,6 +141,20 @@
       },
       "trigger": "minecraft:location"
     },
+    "labyrinth": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:labyrinth"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
     "lighthouse": {
       "conditions": {
         "player": {
@@ -286,6 +300,9 @@
     ],
     [
       "forgotten_vault"
+    ],
+    [
+      "labyrinth"
     ]
   ],
   "sends_telemetry_event": true

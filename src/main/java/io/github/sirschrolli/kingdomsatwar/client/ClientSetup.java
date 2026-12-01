@@ -101,6 +101,7 @@ public final class ClientSetup {
         event.registerLayerDefinition(ModModelLayers.ASTERIA,
                 io.github.sirschrolli.kingdomsatwar.client.model.geom.AsteriaGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.CAVE_TROLL, CaveTrollGeometry::createLayer);
+        event.registerLayerDefinition(ModModelLayers.MINOTAUR, io.github.sirschrolli.kingdomsatwar.client.model.geom.MinotaurGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.LINDWORM, LindwormGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.WEREWOLF, io.github.sirschrolli.kingdomsatwar.client.model.geom.WerewolfGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.VAMPIRE, io.github.sirschrolli.kingdomsatwar.client.model.geom.VampireGeometry::createLayer);
@@ -336,6 +337,7 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.CRYPT_KING.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.miniboss.CryptKingRenderer::new);
         event.registerEntityRenderer(ModEntities.RUNE_WARDEN.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.miniboss.RuneWardenRenderer::new);
         event.registerEntityRenderer(ModEntities.TROLL_FATHER.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.miniboss.TrollFatherRenderer::new);
+        event.registerEntityRenderer(ModEntities.MINOTAUR.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.miniboss.MinotaurRenderer::new);
         event.registerEntityRenderer(ModEntities.TROLL_BOULDER.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.miniboss.TrollBoulderRenderer::new);
         // die Mini-Bosse der Dimensionen (2.0): vorhandene Gestalten in eigenen Bildern
         event.registerEntityRenderer(ModEntities.GORRAK.get(), context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.nether.BorstlingRenderer(context,

@@ -241,6 +241,8 @@ public final class BossBarRenderer {
                 new Motes(Drift.DUST, 1.5f, 0xA8B0B6, 0x4A5056)));
         STYLES.put("troll_father", style("troll_father", 0x9AC850, rage, new Motes(Drift.DUST, 3.0f, 0xA08060, 0x4E3A24),
                 new Motes(Drift.LEAF, 1.2f, 0x9AC850, 0x4A7420)));
+        STYLES.put("minotaur", style("minotaur", 0xE0402A, rage, new Motes(Drift.DUST, 3.0f, 0xD09A5A, 0x6A4222),
+                new Motes(Drift.EMBER, 1.2f, 0xFFD8C0, 0xE0402A)));
         STYLES.put("gorrak", style("gorrak", 0xFFB020, rage, new Motes(Drift.EMBER, 4.0f, 0xFFF0B0, 0xFFB020, 0xC8580A),
                 new Motes(Drift.GLITTER, 1.2f, 0xF4C84A, 0xFFF0B0)));
         STYLES.put("chorus_warden", style("chorus_warden", 0xD68AF0, rage, new Motes(Drift.GLITTER, 3.0f, 0xFBEAFF, 0xD68AF0),

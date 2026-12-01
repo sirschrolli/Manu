@@ -177,6 +177,8 @@ public final class KawPlaces {
     public static final Site BROOD_GROTTO = siteKind("brutgrotte", SiteKind.BROOD_GROTTO, Approach.INSIDE, 0);
     public static final Site DWARF_HALL = siteKind("zwergenhalle", SiteKind.DWARF_HALL, Approach.INSIDE, 0);
     public static final Site TROLL_DEN = siteKind("trollhoehle", SiteKind.TROLL_DEN, Approach.INSIDE, 0);
+    // Abenteuer (3.1.1): vor dem Tor des Labyrinths
+    public static final Site LABYRINTH = siteKind("labyrinth", SiteKind.LABYRINTH, Approach.FRONT, 26);
     public static final Site ROBBER_CASTLE = siteKind("raubritterburg", SiteKind.ROBBER_CASTLE, Approach.FRONT, 40);
     public static final Site ERROR_ZONE = register(new Site("fehlerzone", Level.OVERWORLD, ModStructures.site(SiteKind.ERROR_ZONE),
             chunkCenter(ModStructures.site(SiteKind.ERROR_ZONE)), (level, spot) -> surfaceAt(level, spot.center(), 0, 19, 10.0f)));
@@ -302,6 +304,7 @@ public final class KawPlaces {
         boss(new Boss("brutmutter", ModEntities.BROOD_MOTHER, BROOD_GROTTO, null, null, null));
         boss(new Boss("runenwaechter", ModEntities.RUNE_WARDEN, DWARF_HALL, null, null, null));
         boss(new Boss("trollvater", ModEntities.TROLL_FATHER, TROLL_DEN, null, null, null));
+        boss(new Boss("minotaurus", ModEntities.MINOTAUR, LABYRINTH, null, null, null));
         boss(new Boss("quetzara", ModEntities.QUETZARA, SERPENT_TEMPLE, KawPlaces::awakenQuetzara, KawPlaces::resetQuetzara, null));
         boss(new Boss("noctua", ModEntities.MOTH_QUEEN, MONDHAIN, KawPlaces::awakenNoctua, null, null));
         boss(new Boss("missmystik", ModEntities.MISS_MYSTIK, MYSTIK_STAGE, KawPlaces::awakenMystik, KawPlaces::resetMystik, null));

@@ -55,13 +55,17 @@ final class DeepLairGameTests {
             ModGameTests.TEST_FUNCTIONS.register("site_dwarf_hall", () -> DeepLairGameTests::dwarfHall);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TROLL_DEN =
             ModGameTests.TEST_FUNCTIONS.register("site_troll_den", () -> DeepLairGameTests::trollDen);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LABYRINTH =
+            ModGameTests.TEST_FUNCTIONS.register("site_labyrinth", () -> DeepLairGameTests::labyrinth);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MINOTAUR_STUN =
+            ModGameTests.TEST_FUNCTIONS.register("minotaur_wall_stun", () -> DeepLairGameTests::minotaurStun);
 
     private DeepLairGameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(CRYPT, BROOD_GROTTO, DWARF_HALL, TROLL_DEN)) {
+        for (var test : List.of(CRYPT, BROOD_GROTTO, DWARF_HALL, TROLL_DEN, LABYRINTH, MINOTAUR_STUN)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, TOWN, 800, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -335,5 +339,115 @@ final class DeepLairGameTests {
         }
         helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
         fightAtHome(helper, ModEntities.TROLL_FATHER.get(), null);
+    }
+
+    /**
+     * Das Labyrinth (3.1.1): der Minotaurus schläft auf seinem Lager in der Arena, sein Hort dahinter, ein bis drei Truhen der
+     * Verirrten in Sackgassen, Mauern mit Hecke, das Tor mit dem gehörnten Schädel – und vom Tor führt ein Weg (zu Fuß, zwei Blöcke
+     * hoch frei) bis in die Arena, aber nicht geradeaus.
+     */
+    private static void labyrinth(GameTestHelper helper) {
+        rock(helper, 2);
+        BlockPos o = helper.absolutePos(new BlockPos(24, 3, 24));
+        build(helper, SiteSamples.labyrinth(o));
+        ServerLevel level = helper.getLevel();
+        List<String> problems = new ArrayList<>();
+        boss(helper, problems, ModEntities.MINOTAUR.get(), SiteSamples.labyrinthBed(o));
+        if (chests(helper, ModLootTables.SITE_LABYRINTH) != 1) {
+            problems.add("Truhen im Hort: " + chests(helper, ModLootTables.SITE_LABYRINTH));
+        }
+        int lost = chests(helper, ModLootTables.SITE_LABYRINTH_LOST);
+        if (lost < 1 || lost > 3) {
+            problems.add("Truhen der Verirrten: " + lost);
+        }
+        int hedge = count(helper, st -> st.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock
+                && st.getValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT));
+        if (hedge < 400) {
+            problems.add("Hecke: " + hedge);
+        }
+        int h = SiteSamples.LABYRINTH_HALF;
+        if (!level.getBlockState(o.offset(0, 5, h)).is(Blocks.SKELETON_SKULL) || !level.getBlockState(o.offset(-1, 5, h)).is(Blocks.END_ROD)
+                || !level.getBlockState(o.offset(1, 5, h)).is(Blocks.END_ROD)) {
+            problems.add("kein gehörnter Schädel über dem Tor");
+        }
+        // zu Fuß vom Tor in die Arena: Breitensuche über die Gänge (zwei Blöcke hoch frei; Schädel und Spinnweben hindern nicht)
+        int a = SiteSamples.LABYRINTH_ARENA;
+        boolean[][] seen = new boolean[2 * h + 3][2 * h + 3];
+        java.util.ArrayDeque<int[]> queue = new java.util.ArrayDeque<>();
+        queue.add(new int[] {0, h + 1, 0});
+        seen[h + 1][2 * h + 2] = true;
+        int path = -1;
+        while (!queue.isEmpty() && path < 0) {
+            int[] c = queue.poll();
+            for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                int x = c[0] + d[0];
+                int z = c[1] + d[1];
+                if (Math.abs(x) > h + 1 || Math.abs(z) > h + 1 || seen[x + h + 1][z + h + 1] || !walkable(level, o.offset(x, 0, z))) {
+                    continue;
+                }
+                seen[x + h + 1][z + h + 1] = true;
+                if (Math.abs(x) <= a && Math.abs(z) <= a) {
+                    path = c[2] + 1;
+                    break;
+                }
+                queue.add(new int[] {x, z, c[2] + 1});
+            }
+        }
+        // geradeaus wären es 18 Schritte – im Irrgarten muss der kürzeste Weg weit länger sein
+        if (path < 0) {
+            problems.add("vom Tor führt kein Weg in die Arena");
+        } else if (path < 50) {
+            problems.add("der Weg in die Arena ist nur " + path + " Schritte lang – ist es überhaupt ein Irrgarten?");
+        }
+        helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
+        fightAtHome(helper, ModEntities.MINOTAUR.get(), null);
+    }
+
+    /** Kann man hier stehen (zwei Blöcke hoch nichts im Weg – Schädel und Spinnweben zählen nicht)? */
+    private static boolean walkable(ServerLevel level, BlockPos pos) {
+        for (BlockPos p : new BlockPos[] {pos, pos.above()}) {
+            BlockState st = level.getBlockState(p);
+            if (!st.getCollisionShape(level, p).isEmpty() && !st.is(Blocks.SKELETON_SKULL) && !st.is(Blocks.COBWEB)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Der Stiersturm des Minotaurus (3.1.1): Er stürmt auf einen Ritter los, erwischt ihn und rennt hinter ihm gegen eine Mauer –
+     * dann steht er betäubt da.
+     */
+    private static void minotaurStun(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        for (int x = 2; x <= 45; x++) {
+            for (int z = 2; z <= 45; z++) {
+                helper.setBlock(x, 0, z, Blocks.STONE);
+                for (int y = 1; y <= 8; y++) {
+                    helper.setBlock(x, y, z, z == 38 && y <= 4 ? Blocks.STONE_BRICKS : Blocks.AIR);
+                }
+            }
+        }
+        for (Entity e : level.getEntities((Entity) null, AABB.encapsulatingFullBlocks(helper.absolutePos(new BlockPos(0, 0, 0)),
+                helper.absolutePos(new BlockPos(47, 12, 47))), e -> !(e instanceof ServerPlayer))) {
+            e.discard();
+        }
+        Mob bull = helper.spawn(ModEntities.MINOTAUR.get(), new BlockPos(24, 1, 22));
+        net.minecraft.world.phys.Vec3 at = helper.absoluteVec(new net.minecraft.world.phys.Vec3(24.5, 1.0, 22.5));
+        bull.snapTo(at.x, at.y, at.z, 0.0f, 0.0f);
+        net.minecraft.world.entity.LivingEntity knight = helper.spawnWithNoFreeWill(
+                ModEntities.SOLDIERS.get(io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType.KNIGHT).get(), new BlockPos(24, 1, 31));
+        knight.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(800.0);
+        knight.setHealth(800.0f);
+        helper.runAfterDelay(5, () -> {
+            var minotaur = (io.github.sirschrolli.kingdomsatwar.entity.miniboss.MinotaurEntity) bull;
+            helper.assertTrue(minotaur.miniBoss().force(level, "charge", knight), "kein Stiersturm");
+            ModGameTests.await(helper, minotaur::isStunned, 140,
+                    () -> "nicht betäubt (Ritter verletzt: " + (knight.getMaxHealth() - knight.getHealth()) + ", steht bei " + bull.blockPosition() + ")",
+                    () -> {
+                        helper.assertTrue(knight.getHealth() < knight.getMaxHealth(), "der Ritter wurde nicht erwischt");
+                        helper.succeed();
+                    });
+        });
     }
 }

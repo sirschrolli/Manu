@@ -759,7 +759,9 @@ final class ModAdvancements extends AdvancementSubProvider {
                 {ModEntities.CHAIN_LORD, vanilla(Items.IRON_CHAIN), "Unchained", "Entfesselt", "the Chain Lord", "den Kettenfürsten"},
                 {ModEntities.GHOST_CAPTAIN, vanilla(Items.SPYGLASS), "Abandon Ship!", "Alle Mann von Bord!", "Captain Blacktide",
                         "Kapitän Schwarzflut"},
-                {ModEntities.THORN_QUEEN, vanilla(Items.SWEET_BERRIES), "Crown of Thorns", "Dornenkrone", "the Thorn Queen", "die Dornenkönigin"}};
+                {ModEntities.THORN_QUEEN, vanilla(Items.SWEET_BERRIES), "Crown of Thorns", "Dornenkrone", "the Thorn Queen", "die Dornenkönigin"},
+                {ModEntities.MINOTAUR, io.github.sirschrolli.kingdomsatwar.registry.Adventures.LABRYS, "Ariadne's Thread", "Ariadnes Faden",
+                        "Asterion, the Minotaur", "Asterion, den Minotaurus"}};
         B firstMini = node("bosses/miniboss", "bosses/root", vanilla(Items.IRON_SWORD)).any();
         for (Object[] m : minis) {
             @SuppressWarnings("unchecked")
@@ -912,7 +914,8 @@ final class ModAdvancements extends AdvancementSubProvider {
                 {"crystal_grotto", vanilla(Items.AMETHYST_CLUSTER), "Geode Explorer", "Geodenforscher", "Find a crystal grotto deep underground",
                         "Finde eine Kristallgrotte tief unter der Erde"},
                 {"forgotten_vault", vanilla(Items.IRON_BARS), "Forgotten, Not Lost", "Vergessen, nicht verloren",
-                        "Find a forgotten vault deep underground", "Finde ein vergessenes Gewölbe tief unter der Erde"}};
+                        "Find a forgotten vault deep underground", "Finde ein vergessenes Gewölbe tief unter der Erde"},
+                {"labyrinth", vanilla(Items.OAK_LEAVES), "Amazed", "Verirrt", "Find a labyrinth", "Finde ein Labyrinth"}};
         B wanderer = node("adventure/wanderer", "adventure/root", vanilla(Items.COMPASS)).challenge();
         for (Object[] s : sites) {
             String structure = (String) s[0];

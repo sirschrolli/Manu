@@ -976,6 +976,11 @@ public final class ModEntities {
             ENTITIES.registerEntityType("troll_father", io.github.sirschrolli.kingdomsatwar.entity.miniboss.TrollFatherEntity::new,
                     MobCategory.MONSTER, builder -> builder.sized(1.4f, 2.9f).eyeHeight(2.45f).notInPeaceful().clientTrackingRange(12)
                             .updateInterval(2));
+    /** Asterion, der Minotaurus (3.1.1): schläft in der Arena in der Mitte des Labyrinths. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.miniboss.MinotaurEntity>> MINOTAUR =
+            ENTITIES.registerEntityType("minotaur", io.github.sirschrolli.kingdomsatwar.entity.miniboss.MinotaurEntity::new,
+                    MobCategory.MONSTER, builder -> builder.sized(1.4f, 2.95f).eyeHeight(2.5f).notInPeaceful().clientTrackingRange(12)
+                            .updateInterval(2));
     /** Ein Felsbrocken, den der Trollvater schleudert (oder der von der Decke fällt). */
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.miniboss.TrollBoulderEntity>> TROLL_BOULDER =
             ENTITIES.registerEntityType("troll_boulder", io.github.sirschrolli.kingdomsatwar.entity.miniboss.TrollBoulderEntity::new,
@@ -1025,6 +1030,7 @@ public final class ModEntities {
         event.put(CRYPT_KING.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.CryptKingEntity.createAttributes().build());
         event.put(RUNE_WARDEN.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.RuneWardenEntity.createAttributes().build());
         event.put(TROLL_FATHER.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.TrollFatherEntity.createAttributes().build());
+        event.put(MINOTAUR.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.MinotaurEntity.createAttributes().build());
         event.put(GORRAK.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.GorrakEntity.createAttributes().build());
         event.put(CHORUS_WARDEN.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.ChorusWardenEntity.createAttributes().build());
         event.put(SHADOW_ARCHIVIST.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.ShadowArchivistEntity.createAttributes().build());

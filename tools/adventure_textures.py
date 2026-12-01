@@ -46,8 +46,50 @@ def casket() -> st.Spr:
 """)
 
 
+STEEL = st.ramp("#a9b2bc", dark=0.22, light=0.98, chroma_dark=1.3)
+BRONZE = st.ramp("#b8803e", dark=0.22, light=0.96, cool=35)
+ASH = st.ramp("#9a7a52", dark=0.24, light=0.86, cool=30)
+DARK_LEATHER = st.ramp("#3e2c3a", dark=0.12, light=0.72, cool=290)
+
+
+def labrys() -> st.Spr:
+    """Die Labrys (3.1.1), schräg wie eine Axt: unten der Knauf aus Bronze und die dunkle Wicklung, der Eschenschaft, oben rechts
+    die Doppelaxt – zwei stählerne Halbmonde quer zum Schaft, nach außen breiter, die Schneiden hell – an der bronzenen Tülle,
+    darüber ein kurzer Dorn."""
+    import math
+    s = st.Spr(16, 16)
+    r = 1.0 / math.sqrt(2.0)
+    head = (10.2, 5.8)
+    for y in range(16):
+        for x in range(16):
+            cx, cy = x + 0.5 - head[0], y + 0.5 - head[1]
+            a = (cx - cy) * r                                    # längs des Schafts (zur Spitze positiv)
+            b = (cx + cy) * r                                    # quer dazu
+            ab = abs(b)
+            px = None
+            if 1.0 <= ab <= 4.3 and abs(a) <= 0.8 + (ab - 1.0) * 0.62:
+                # ein Halbmond: an der Schneide hell, innen dunkler, an der Tülle am dunkelsten
+                edge = ab > 3.5 or abs(a) > 0.8 + (ab - 1.0) * 0.62 - 0.55
+                px = ("A", 6 if edge and ab > 3.5 else 4 if edge else 3 if ab > 2.2 else 2)
+            elif ab < 1.25 and abs(a) <= 1.35:
+                px = ("B", 5 if a > 0.3 else 3 if a < -0.6 else 4)          # die Tülle
+            elif ab < 0.55 and 1.35 < a <= 2.6:
+                px = ("A", 5)                                             # der Dorn
+            elif ab < 0.62 and -10.6 <= a < -1.35:
+                if a < -9.3:
+                    px = ("B", 4)                                         # der Knauf
+                elif a < -6.4:
+                    px = ("D", 3 if (x + y) % 2 else 4)                   # die Wicklung
+                else:
+                    px = ("C", 4 if b < 0 else 3)                         # der Schaft
+            if px is not None:
+                s.set(x, y, px)
+    return s
+
+
 def build(put: Callable[[str, Image.Image], None]) -> None:
     put("item/caravan_casket", casket().outline(prefer=("B", "A")).image({"A": WOOD, "B": BRASS, "C": SEAL}))
+    put("item/labrys", labrys().outline(prefer=("A", "B")).image({"A": STEEL, "B": BRONZE, "C": ASH, "D": DARK_LEATHER}))
 
 
 if __name__ == "__main__":

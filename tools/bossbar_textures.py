@@ -4079,14 +4079,17 @@ ELEMENTS.update({
     # die Dornenkönigin: dunkles Laub, Dornenranken mit roten Rosen
     "thorn_queen": dict(m0="#100c0c", m1="#3e2e30", m2="#a08a8c", acc="#ff4a6a", glow="#ffe0e8", deep="#1a060c",
                         f0="#3a0614", f1="#9a1430", f2="#ff4a6a", f3="#ffe0e8", blossom="#e01838", blossom_light="#ff8aa0"),
+    # Asterion, der Minotaurus (3.1.1): Bronze wie seine Armschienen, Blutrot und alter Stein
+    "minotaur": dict(m0="#1a0e08", m1="#6a4222", m2="#d09a5a", acc="#e0402a", glow="#ffe2c8", deep="#1e0806",
+                     f0="#3e0c06", f1="#9a2214", f2="#e0402a", f3="#ffd8c0"),
 })
 MINI_STYLES = tuple(k for k in ("brood_mother", "crypt_king", "rune_warden", "troll_father", "gorrak", "chorus_warden",
-                                "shadow_archivist", "void_keeper", "chain_lord", "ghost_captain", "thorn_queen"))
+                                "shadow_archivist", "void_keeper", "chain_lord", "ghost_captain", "thorn_queen", "minotaur"))
 PHASES.update({k: (0.4,) for k in MINI_STYLES})
 # Füllmuster der Elemente
 MINI_FILL = {"brood_mother": "nature", "crypt_king": "ice", "rune_warden": "lightning", "troll_father": "earth", "gorrak": "fire",
              "chorus_warden": "nature", "shadow_archivist": "shadow", "void_keeper": "void", "chain_lord": "earth",
-             "ghost_captain": "water", "thorn_queen": "nature"}
+             "ghost_captain": "water", "thorn_queen": "nature", "minotaur": "earth"}
 # Bildnis: Modell, Bemalung, welche Knochen bleiben, Blick, Ausschnitt, Helligkeit
 MINI_PORTRAIT = {
     "brood_mother": ("spider", "brutmutter", None, ["head"], 1.0, -30, 22, 1.7),
@@ -4102,6 +4105,8 @@ MINI_PORTRAIT = {
     "ghost_captain": ("undead", "drowned_kapitaen", {"head", "hat", "jaw", "body"}, ["head"], 1.2, -26, 6, 1.5),
     "thorn_queen": ("thorn_wight", "koenigin", {"wight", "body", "spine0", "spine1", "spine2", "spine3", "head", "horn0", "horn1", "horn2",
                                                  "horn3", "horn4"}, ["head"], 1.0, -24, 6, 1.6),
+    "minotaur": ("minotaur", "minotaur", {"hips", "body", "head", "left_ear", "right_ear", "left_horn", "left_horn_mid", "left_horn_tip",
+                                          "right_horn", "right_horn_mid", "right_horn_tip"}, ["head"], 0.95, -24, 4, 1.7),
 }
 
 
@@ -4167,7 +4172,7 @@ DECOS = {"schrolli": deco_schrolli, "schrolli_true": deco_schrolli, "schrolli_al
          # die Mini-Bosse (2.0)
          "brood_mother": deco_web, "crypt_king": deco_ice, "rune_warden": deco_earth, "troll_father": deco_nature, "gorrak": deco_fire,
          "chorus_warden": deco_nature, "shadow_archivist": deco_shadow, "void_keeper": deco_lightning, "chain_lord": deco_chains,
-         "ghost_captain": deco_water, "thorn_queen": deco_nature}
+         "ghost_captain": deco_water, "thorn_queen": deco_nature, "minotaur": deco_earth}
 
 
 def frame(element: str, phases: tuple | None = None) -> Image.Image:

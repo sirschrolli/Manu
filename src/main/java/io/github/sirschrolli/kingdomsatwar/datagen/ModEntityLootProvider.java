@@ -650,6 +650,15 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
                 .withPool(rare(ModItems.GEMSTONE.get(), 0.5f, 0.05f))
                 .withPool(chance(ModItems.TROLL_CLUB.get(), 0.35f))
                 .withPool(hearts(1)));
+        // Asterion, der Minotaurus (3.1.1): Leder, Knochen seiner Opfer, Bronze und ein wenig Gold, die Labrys nicht immer
+        this.add(ModEntities.MINOTAUR.get(), LootTable.lootTable()
+                .withPool(drop(Items.LEATHER, 2, 4))
+                .withPool(drop(Items.BONE, 2, 5))
+                .withPool(drop(Items.COPPER_INGOT, 2, 4))
+                .withPool(material(ModItems.GOLD_COIN.get(), 1, 2))
+                .withPool(rare(ModItems.GEMSTONE.get(), 0.4f, 0.05f))
+                .withPool(chance(io.github.sirschrolli.kingdomsatwar.registry.Adventures.LABRYS.get(), 0.35f))
+                .withPool(hearts(1)));
         this.realmLords();
     }
 

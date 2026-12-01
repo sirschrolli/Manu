@@ -108,6 +108,11 @@ public enum SiteKind implements StringRepresentable {
     DWARF_HALL(GenerationStep.Decoration.TOP_LAYER_MODIFICATION),
     /** Trollhöhle (seit 1.15): eine bemooste Höhle mit Feuerstelle und Hort, in der Grumbold, der Trollvater, schläft. Zuletzt gebaut. */
     TROLL_DEN(GenerationStep.Decoration.TOP_LAYER_MODIFICATION),
+    /**
+     * Labyrinth (seit 3.1.1): ein Irrgarten aus Stein und Hecke auf freiem Land; in der Arena in seiner Mitte schläft Asterion, der
+     * Minotaurus. Zuletzt gebaut (nach den Bäumen, die sonst in den Gängen wüchsen).
+     */
+    LABYRINTH(GenerationStep.Decoration.TOP_LAYER_MODIFICATION),
 
     // =====================================================================================
     // Die Bauwerke von 2.0: sechs neue in jeder Dimension (siehe Wonders) – alle ganz zuletzt gebaut

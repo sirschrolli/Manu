@@ -67,7 +67,11 @@ final class MiniBossGameTests {
             new Case("troll_boulder", () -> ModEntities.TROLL_FATHER.get(), "boulder", 10.0, Check.HURT),
             new Case("troll_stomp", () -> ModEntities.TROLL_FATHER.get(), "stomp", 4.0, Check.HURT),
             new Case("troll_roar", () -> ModEntities.TROLL_FATHER.get(), "roar", 5.0, Check.SLOWED),
-            new Case("troll_spin", () -> ModEntities.TROLL_FATHER.get(), "spin", 2.8, Check.HURT));
+            new Case("troll_spin", () -> ModEntities.TROLL_FATHER.get(), "spin", 2.8, Check.HURT),
+            new Case("minotaur_charge", () -> ModEntities.MINOTAUR.get(), "charge", 9.0, Check.HURT),
+            new Case("minotaur_whirl", () -> ModEntities.MINOTAUR.get(), "whirl", 2.8, Check.HURT),
+            new Case("minotaur_stomp", () -> ModEntities.MINOTAUR.get(), "stomp", 4.0, Check.HURT),
+            new Case("minotaur_roar", () -> ModEntities.MINOTAUR.get(), "roar", 5.0, Check.SLOWED));
 
     private static final List<DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>>> SPECIALS = new ArrayList<>();
 
@@ -173,7 +177,7 @@ final class MiniBossGameTests {
     private static void rules(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         for (Supplier<? extends EntityType<? extends Mob>> type : List.<Supplier<? extends EntityType<? extends Mob>>>of(ModEntities.BROOD_MOTHER,
-                ModEntities.CRYPT_KING, ModEntities.RUNE_WARDEN, ModEntities.TROLL_FATHER)) {
+                ModEntities.CRYPT_KING, ModEntities.RUNE_WARDEN, ModEntities.TROLL_FATHER, ModEntities.MINOTAUR)) {
             Mob boss = type.get().create(level, EntitySpawnReason.MOB_SUMMONED);
             helper.assertTrue(boss instanceof MiniBoss, "kein Mini-Boss: " + type.get());
             String name = boss.getName().getString();

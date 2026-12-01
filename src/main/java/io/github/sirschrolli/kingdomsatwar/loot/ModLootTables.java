@@ -150,6 +150,9 @@ public final class ModLootTables {
     public static final ResourceKey<LootTable> SITE_DWARF_HALL = site("dwarf_hall");
     public static final ResourceKey<LootTable> SITE_DWARF_HOARD = site("dwarf_hoard");
     public static final ResourceKey<LootTable> SITE_TROLL_DEN = site("troll_den");
+    /** Das Labyrinth (seit 3.1.1): der Hort des Minotaurus und die Habe der Verirrten in den Sackgassen. */
+    public static final ResourceKey<LootTable> SITE_LABYRINTH = site("labyrinth");
+    public static final ResourceKey<LootTable> SITE_LABYRINTH_LOST = site("labyrinth_lost");
 
     /** Truhen in den Stammburgen der Reiche: Schatzkammer des Herrschers, Waffenkammer und Vorräte. */
     public static final ResourceKey<LootTable> REALM_TREASURY = realm("treasury");

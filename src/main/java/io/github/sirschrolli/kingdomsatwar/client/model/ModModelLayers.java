@@ -44,6 +44,7 @@ public final class ModModelLayers {
     public static final ModelLayerLocation LIGHT_DOVE = new ModelLayerLocation(KingdomsAtWar.id("light_dove"), "main");
     public static final ModelLayerLocation MAGIC_SWORD = new ModelLayerLocation(KingdomsAtWar.id("magic_sword"), "main");
     public static final ModelLayerLocation CAVE_TROLL = new ModelLayerLocation(KingdomsAtWar.id("cave_troll"), "main");
+    public static final ModelLayerLocation MINOTAUR = new ModelLayerLocation(KingdomsAtWar.id("minotaur"), "main");
     public static final ModelLayerLocation LINDWORM = new ModelLayerLocation(KingdomsAtWar.id("lindworm"), "main");
     public static final ModelLayerLocation WEREWOLF = new ModelLayerLocation(KingdomsAtWar.id("werewolf"), "main");
     public static final ModelLayerLocation VAMPIRE = new ModelLayerLocation(KingdomsAtWar.id("vampire"), "main");

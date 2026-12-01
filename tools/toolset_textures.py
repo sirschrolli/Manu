@@ -41,6 +41,9 @@ SAPPHIRE_GLOW = st.fixed("#0c1e5a", "#16348a", "#2452c0", "#3c78f0", "#78a8ff", 
 METEORIC = st.ramp("#4a505e", dark=0.1, light=0.78, chroma_dark=1.2, cool=230)
 METEORIC_EDGE = st.ramp("#8e98aa", dark=0.3, light=1.0, chroma_dark=1.1, cool=220)
 BLAZE_ROD = st.ramp("#e09a1c", dark=0.3, light=1.0, cool=40)
+# die Labrys (3.1.1): heller Eschenschaft, Beschläge aus Bronze
+ASH_WOOD = st.ramp("#9a7a52", dark=0.2, light=0.86, cool=30)
+BRONZE = st.ramp("#b8803e", dark=0.2, light=0.95, cool=35)
 
 
 @dataclass
@@ -89,6 +92,8 @@ MATS: dict[str, Mat] = {
     "troll_club": Mat(CLUB_WOOD, handle=CLUB_WOOD, wrap=at.LEATHER, fitting=IRON),
     "command_baton": Mat(BATON_BLUE, handle=BATON_BLUE, fitting=at.GOLD, glow=SAPPHIRE_GLOW),
     "surveyors_rod": Mat(ROD_RED, handle=ROD_RED, fitting=at.BRASS),
+    # die Labrys (3.1.1): Stahl, Esche, dunkles Leder, Bronze
+    "labrys": Mat(at.STEEL, handle=ASH_WOOD, wrap=at.DARK_LEATHER, fitting=BRONZE),
 }
 
 
@@ -249,8 +254,51 @@ def _rod(name: str, m: Mat) -> tuple[Image.Image, Image.Image]:
     return img, glow
 
 
+def _labrys(name: str, m: Mat) -> tuple[Image.Image, Image.Image]:
+    """Die Labrys: Eschenschaft mit Lederwicklung, Bronze mit Zierlinien, die Halbmonde aus Stahl – zur Schneide hin heller, an der
+    Tülle dunkler, mit einer feinen Linie, wo das Blatt dünner geschliffen ist."""
+    R = models.LABRYS
+    img, glow = at._blank()
+    paint(img, R["handle"], at.wood(m.handle, 13))
+    paint(img, R["handle_side"], at.wood(m.handle, 17))
+    paint(img, R["wrap"], at.wrap(m.wrap))
+    paint(img, R["metal"], at.metal(m.fitting))
+    paint(img, R["metal_top"], at.top(m.fitting))
+    edge = m.edge or m.head
+
+    def blade(x, y, w, h):
+        u = x / max(1, w - 1)
+        if u < 0.1:
+            return _lv(edge, 6)
+        if abs(u - 0.34) < 0.05:
+            return _lv(m.head, 3)                                          # wo die Schneide angeschliffen ist
+        level = 5 if u < 0.3 else 4 if u < 0.7 else 3
+        if h01(x, y, 113) < 0.05:
+            level -= 1
+        return _lv(m.head, level)
+    paint(img, R["blade"], blade)
+    paint(img, R["blade_side"], at.metal(m.head, 3.5))
+    paint(img, R["edge"], lambda x, y, w, h: _lv(edge, 6 if x == 0 else 5))
+    paint(img, R["edge_side"], lambda x, y, w, h: _lv(edge, 5))
+
+    def collar(x, y, w, h):
+        # Bronze mit zwei Zierlinien und Punzen dazwischen
+        if y in (1, h - 2):
+            return _lv(m.fitting, 2)
+        if 1 < y < h - 2 and x % 3 == 1 and y % 2 == 0:
+            return _lv(m.fitting, 6)
+        return _lv(m.fitting, 5 if x == 0 else 3 if x == w - 1 else 4)
+    paint(img, R["collar"], collar)
+    paint(img, R["collar_top"], at.top(m.fitting))
+    paint(img, R["spike"], at.strand(m.head, 6.0, 2.5, True, 117))
+    paint(img, R["spike_edge"], at.strand(m.head, 4.5, 2.0, False))
+    return img, glow
+
+
 def atlas(name: str) -> tuple[Image.Image, Image.Image]:
     m = MATS[name]
+    if name == "labrys":
+        return _labrys(name, m)
     if name.endswith("_sword") or name in ("moonsilver_blade", "meteor_blade"):
         return _sword(name, m)
     if name == "troll_club":

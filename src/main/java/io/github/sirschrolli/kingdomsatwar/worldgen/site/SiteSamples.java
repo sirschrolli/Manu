@@ -209,6 +209,24 @@ public final class SiteSamples {
         return origin.offset(DwarfHall.VAULT_DOOR);
     }
 
+    /** Ein Labyrinth mit der Mitte der Arena bei {@code origin} (y = erster freier Block über dem Boden), der Eingang im Süden. */
+    public static SitePiece labyrinth(BlockPos origin) {
+        return new SitePiece(SiteKind.LABYRINTH, 0, origin, Rotation.NONE, 0x1AB7L, new int[0], Labyrinth.box(origin, Rotation.NONE));
+    }
+
+    /** Wo in einem so gebauten Labyrinth der Minotaurus schläft und wo sein Hort steht. */
+    public static BlockPos labyrinthBed(BlockPos origin) {
+        return origin.offset(Labyrinth.BED);
+    }
+
+    public static BlockPos labyrinthHoard(BlockPos origin) {
+        return origin.offset(Labyrinth.HOARD);
+    }
+
+    /** Die halbe Breite des Labyrinths (die Außenmauern stehen bei ±HALF) und die halbe Breite der Arena innen. */
+    public static final int LABYRINTH_HALF = Labyrinth.HALF;
+    public static final int LABYRINTH_ARENA = Labyrinth.ARENA;
+
     /** Eine Trollhöhle mit der Mitte der Höhle bei {@code origin} (y = Schicht des Bodens), das Lager im Norden. */
     public static SitePiece trollDen(BlockPos origin) {
         return new SitePiece(SiteKind.TROLL_DEN, 0, origin, Rotation.NONE, 0x7201L, new int[0], TrollDen.box(origin, Rotation.NONE));

@@ -73,6 +73,18 @@
       },
       "trigger": "minecraft:player_killed_entity"
     },
+    "minotaur": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:minotaur"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
     "rune_warden": {
       "conditions": {
         "entity": {
@@ -179,6 +191,9 @@
     ],
     [
       "thorn_queen"
+    ],
+    [
+      "minotaur"
     ]
   ],
   "sends_telemetry_event": true

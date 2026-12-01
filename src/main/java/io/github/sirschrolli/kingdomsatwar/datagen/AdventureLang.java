@@ -2,7 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.datagen;
 
 /**
  * Texte zu den Abenteuern (3.1): die Questreihen (Geschichten in Kapiteln, das Fenster des Gildenherolds, Meldungen im Chat), die
- * Schatulle der Karawane und das Wagenrad.
+ * Schatulle der Karawane und das Wagenrad; seit 3.1.1 das Labyrinth, der Minotaurus und seine Labrys.
  */
 final class AdventureLang {
     private AdventureLang() {}
@@ -20,6 +20,17 @@ final class AdventureLang {
         caravan(text);
         crypt(text);
         masters(text);
+        labyrinth(text);
+    }
+
+    /** Labyrinth und Minotaurus (3.1.1). */
+    private static void labyrinth(HeroLang.Text text) {
+        text.add("entity.kingdomsatwar.minotaur", "Asterion, the Minotaur", "Asterion, der Minotaurus");
+        text.add("item.kingdomsatwar.minotaur_spawn_egg", "Minotaur Spawn Egg", "Minotaurus-Spawn-Ei");
+        text.add("boss.kingdomsatwar.minotaur.named", "%s", "%s");
+        text.add("item.kingdomsatwar.labrys", "Labrys", "Labrys");
+        text.add("lore.kingdomsatwar.labrys.1", "The double axe of the Minotaur", "Die Doppelaxt des Minotaurus");
+        text.add("lore.kingdomsatwar.labrys.2", "Heavy and slow – it splits shields", "Schwer und langsam – sie spaltet Schilde");
     }
 
     private static void gui(HeroLang.Text text) {

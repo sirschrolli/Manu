@@ -42,6 +42,9 @@ final class ToolsetModels {
         MonsterGearModels.weapon(items, ModItems.TROLL_CLUB.get(), "troll_club", ToolsetShapes.TROLL_CLUB, 0.54f, 3.0f);
         MonsterGearModels.weapon(items, ModItems.COMMAND_BATON.get(), "command_baton", ToolsetShapes.COMMAND_BATON, 0.6f, 1.0f);
         MonsterGearModels.weapon(items, ModItems.SURVEYORS_ROD.get(), "surveyors_rod", ToolsetShapes.SURVEYORS_ROD, 0.46f, 3.0f);
+        // die Labrys des Minotaurus (3.1.1): lang und breit – aus eigener Sicht kleiner und zur Mitte gerückt
+        MonsterGearModels.weapon(items, io.github.sirschrolli.kingdomsatwar.registry.Adventures.LABRYS.get(), "labrys", ToolsetShapes.LABRYS, 0.5f,
+                3.0f);
     }
 
     private static void sword(ItemModelGenerators items, Item item, String name, float[][] parts) {

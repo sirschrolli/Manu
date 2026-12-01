@@ -394,6 +394,12 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
                 io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.TROLL_DEN)) {
             this.tag(has.get(kind)).addTag(BiomeTags.IS_OVERWORLD);
         }
+        // das Labyrinth (3.1.1): auf freiem, ebenem Land – Wiesen, Ebenen, Savannen, lichte Wälder
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.LABYRINTH)).add(net.minecraft.world.level.biome.Biomes.PLAINS)
+                .add(net.minecraft.world.level.biome.Biomes.SUNFLOWER_PLAINS).add(net.minecraft.world.level.biome.Biomes.MEADOW)
+                .add(net.minecraft.world.level.biome.Biomes.SAVANNA).add(net.minecraft.world.level.biome.Biomes.SAVANNA_PLATEAU)
+                .add(net.minecraft.world.level.biome.Biomes.FOREST).add(net.minecraft.world.level.biome.Biomes.BIRCH_FOREST)
+                .add(OverworldBiomes.ROYAL_MEADOWS);
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.ROBBER_CASTLE)).add(net.minecraft.world.level.biome.Biomes.DARK_FOREST)
                 .add(net.minecraft.world.level.biome.Biomes.PALE_GARDEN);
         // in der Unterwelt: die Aschenesse überall (wie die Festung, die sie ersetzt)

@@ -249,6 +249,44 @@ def surveyors_rod() -> Shape:
     return s
 
 
+# Die Labrys (3.1.1): Schaft, Wicklung, Bronze, zwei stählerne Halbmonde mit heller Schneide, ein Dorn
+LABRYS: dict[str, UV] = {
+    "handle": (0, 0, 1, 16),        # der Schaft von vorn
+    "handle_side": (1, 0, 2, 16),
+    "wrap": (2, 0, 4, 5),           # die Lederwicklung am Griff
+    "metal": (2, 5, 4, 7),          # Bronze: Knauf, Ringe
+    "metal_top": (2, 7, 4, 9),
+    "blade": (4, 0, 12, 8),         # das Blatt von vorn: zur Schneide (links im Bild) heller
+    "blade_side": (4, 8, 12, 9),
+    "edge": (12, 0, 13, 8),         # die geschliffene Schneide
+    "edge_side": (13, 0, 14, 8),
+    "collar": (4, 9, 10, 13),       # die bronzene Tülle (mit Zierlinien)
+    "collar_top": (10, 9, 13, 12),
+    "spike": (14, 2, 16, 8),        # der Dorn: Spitze oben
+    "spike_edge": (14, 8, 15, 14),
+}
+
+
+def labrys() -> Shape:
+    """Die Labrys des Minotaurus: ein langer Schaft mit Lederwicklung und bronzenem Knauf, oben die Doppelaxt – zwei stählerne
+    Halbmonde an einer bronzenen Tülle, nach außen breiter, die Schneiden hell –, darüber ein kurzer Dorn."""
+    s = Shape(LABRYS)
+    s.box(7.3, -3.6, 7.3, 8.7, -2.6, 8.7, "metal", cap="metal_top")                       # Knauf
+    s.box(7.4, -2.6, 7.4, 8.6, 3.2, 8.6, "wrap", cap="metal_top")                         # Wicklung
+    s.box(7.45, 3.2, 7.45, 8.55, 12.4, 8.55, "handle", side="handle_side", cap="metal_top")  # Schaft
+    s.box(7.25, 6.6, 7.25, 8.75, 7.2, 8.75, "metal", cap="metal_top")                     # ein Ring am Schaft
+    s.box(6.9, 12.2, 6.9, 9.1, 16.2, 9.1, "collar", cap="collar_top")                    # die Tülle
+    s.box(7.2, 16.2, 7.2, 8.8, 16.8, 8.8, "metal", cap="metal_top")
+    s.chain(8.0, 16.6, 0, 0, [1.2, 1.0], (-0.5, -0.12), (0.5, 0.12), (0.7, 0.2), "spike", "spike_edge")
+    for x0, x1, y0, y1, z0, z1, part in ((4.9, 6.9, 12.8, 15.6, 7.6, 8.4, "blade"), (3.3, 4.9, 11.7, 16.7, 7.65, 8.35, "blade"),
+                                         (2.3, 3.3, 10.6, 17.8, 7.7, 8.3, "edge")):
+        side = part + "_side"
+        u0, v0, u1, v1 = s.r(part)
+        s.box(x0, y0, z0, x1, y1, z1, part, side=side, cap=side)                         # links
+        s.box(16.0 - x1, y0, z0, 16.0 - x0, y1, z1, (u1, v0, u0, v1), side=side, cap=side)   # rechts (Bild gespiegelt)
+    return s
+
+
 # Die Stücke: Name -> (Form, Vorlage der Texturbereiche)
 ITEMS: dict[str, tuple] = {
     "STEEL_SWORD": ("steel_sword", lambda: sword(SwordSpec())),
@@ -285,6 +323,7 @@ ITEMS: dict[str, tuple] = {
     "TROLL_CLUB": ("troll_club", troll_club),
     "COMMAND_BATON": ("command_baton", command_baton),
     "SURVEYORS_ROD": ("surveyors_rod", surveyors_rod),
+    "LABRYS": ("labrys", labrys),
 }
 
 
