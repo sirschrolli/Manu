@@ -62,6 +62,10 @@ final class AmbienceGameTests {
         biomes.addAll(AmbienceProfiles.EXTRA);
         biomes.add(io.github.sirschrolli.kingdomsatwar.arena.ArcaneSphere.BIOME);
         biomes.add(io.github.sirschrolli.kingdomsatwar.mirror.MirrorRealm.BIOME);
+        // seit 3.2.5 die Welten der Dungeons (sonst spielten dort die Vögel des Graslands)
+        for (io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme theme : io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme.values()) {
+            biomes.add(theme.biome());
+        }
         for (io.github.sirschrolli.kingdomsatwar.arena.BossArenaKind kind : io.github.sirschrolli.kingdomsatwar.arena.BossArenaKind.values()) {
             biomes.add(kind.biome());
         }

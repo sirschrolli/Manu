@@ -822,6 +822,34 @@ public final class AmbienceProfiles {
                 .close("sparkle", 0.7f, ALWAYS)
                 .spot("crystal_chime", 0.8f, ALWAYS, 8, 24, -2, 8, false, 1.1f, 1.0f)
                 .spot("amethyst", 0.6f, ALWAYS, 8, 24, -2, 8, false, 1.2f, 1.0f));
+        // die Welten der Dungeons (3.2.5): kein Vogel, kein Wind – in der Gruft Tropfen, rieselnde Steinchen und ein Flüstern, in der
+        // Schmiede Glut, Dampf und ein fernes Grollen, im Eisgewölbe knackendes Eis, im versunkenen Tempel Wasser und Blasen
+        put(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme.CRYPT.biome(), AmbienceProfile.builder()
+                .everywhere("drips", 0.16f, 1.0f)
+                .everywhere("whispers", 0.07f, 1.0f)
+                .spot("drip", 0.9f, ALWAYS, 6, 20, -2, 6, false, 1.0f, 1.0f)
+                .spot("pebbles", 0.4f, ALWAYS, 6, 20, -2, 6, false, 1.0f, 1.0f)
+                .close("whisper", 0.2f, ALWAYS)
+                .far("deep_moan", 0.2f, ALWAYS));
+        put(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme.FORGE.biome(), AmbienceProfile.builder()
+                .everywhere("embers", 0.16f, 1.0f)
+                .everywhere("lava", 0.12f, 1.0f)
+                .spot("steam_vent", 0.6f, ALWAYS, 6, 22, -2, 6, false, 1.0f, 1.0f)
+                .spot("basalt", 0.4f, ALWAYS, 6, 22, -2, 6, false, 1.0f, 1.0f)
+                .far("rumble", 0.3f, ALWAYS));
+        put(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme.ICE.biome(), AmbienceProfile.builder()
+                .everywhere("ice", 0.16f, 1.0f)
+                .everywhere("drips", 0.08f, 1.0f)
+                .spot("ice_crack", 0.6f, ALWAYS, 6, 22, -2, 6, false, 1.0f, 1.0f)
+                .spot("ice_creak", 0.5f, ALWAYS, 6, 22, -2, 6, false, 1.0f, 1.0f)
+                .spot("drip", 0.5f, ALWAYS, 6, 20, -2, 6, false, 1.1f, 1.0f));
+        put(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme.SUNKEN.biome(), AmbienceProfile.builder()
+                .everywhere("deep_water", 0.16f, 1.0f)
+                .everywhere("drips", 0.12f, 1.0f)
+                .spot("water_flow", 0.5f, ALWAYS, 6, 20, -2, 6, false, 1.0f, 1.0f)
+                .spot("bubbles", 0.6f, ALWAYS, 6, 20, -2, 6, false, 1.0f, 1.0f)
+                .spot("drip", 0.8f, ALWAYS, 6, 20, -2, 6, false, 0.9f, 1.0f)
+                .far("deep_moan", 0.15f, ALWAYS));
         put(io.github.sirschrolli.kingdomsatwar.arena.BossArenaKind.MYSTIK.biome(), AmbienceProfile.builder()
                 .everywhere("magic_grove", 0.22f, 1.0f)
                 .wind("wind_breeze", 0.14f)
