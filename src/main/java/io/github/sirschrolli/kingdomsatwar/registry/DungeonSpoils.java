@@ -2,13 +2,18 @@ package io.github.sirschrolli.kingdomsatwar.registry;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.dungeon.spoils.CryptBladeItem;
+import io.github.sirschrolli.kingdomsatwar.dungeon.spoils.DepthCompassItem;
 import io.github.sirschrolli.kingdomsatwar.dungeon.spoils.DungeonTrophyBlock;
 import io.github.sirschrolli.kingdomsatwar.dungeon.spoils.DungeonTrophyBlockEntity;
+import io.github.sirschrolli.kingdomsatwar.dungeon.spoils.EmberHammerItem;
 import io.github.sirschrolli.kingdomsatwar.dungeon.spoils.FrostSpearItem;
+import io.github.sirschrolli.kingdomsatwar.dungeon.spoils.GraveSickleItem;
 import io.github.sirschrolli.kingdomsatwar.dungeon.spoils.LockedChestBlock;
 import io.github.sirschrolli.kingdomsatwar.dungeon.spoils.ReturnScrollItem;
+import io.github.sirschrolli.kingdomsatwar.dungeon.spoils.RimeBowItem;
 import io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SoulChimeItem;
 import io.github.sirschrolli.kingdomsatwar.dungeon.spoils.TideAnchorItem;
+import io.github.sirschrolli.kingdomsatwar.dungeon.spoils.TideDaggerItem;
 import io.github.sirschrolli.kingdomsatwar.dungeon.spoils.TreasureBlock;
 import java.util.List;
 import java.util.function.Function;
@@ -71,6 +76,15 @@ public final class DungeonSpoils {
     /** Das Erz des Gezeitenankers: schwer wie Blei, hart wie Diamant. */
     public static final ToolMaterial ANCHOR_MATERIAL = new ToolMaterial(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1700, 6.0f, 3.0f, 12,
             ItemTags.DIAMOND_TOOL_MATERIALS);
+    /** Seit 3.2.7: der fahle Seelenstahl der Grabsichel. */
+    public static final ToolMaterial SICKLE_MATERIAL = new ToolMaterial(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1600, 8.0f, 3.0f, 15,
+            ItemTags.DIAMOND_TOOL_MATERIALS);
+    /** Seit 3.2.7: das Schwarzeisen des Glutkernhammers – schwer und kaum zu zerstören. */
+    public static final ToolMaterial EMBER_MATERIAL = new ToolMaterial(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 2000, 6.0f, 3.5f, 10,
+            ItemTags.DIAMOND_TOOL_MATERIALS);
+    /** Seit 3.2.7: das Meersilber des Gezeitendolchs – leicht und scharf. */
+    public static final ToolMaterial DAGGER_MATERIAL = new ToolMaterial(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1500, 8.0f, 2.5f, 18,
+            ItemTags.DIAMOND_TOOL_MATERIALS);
 
     public static final ResourceKey<EquipmentAsset> WARDEN_ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID, KingdomsAtWar.id("dungeon_warden"));
     /** Die Wächterrüstung: so fest wie Diamant, etwas zäher. */
@@ -91,8 +105,41 @@ public final class DungeonSpoils {
     public static final DeferredItem<TideAnchorItem> TIDE_ANCHOR = weapon("tide_anchor", TideAnchorItem::new,
             p -> p.sword(ANCHOR_MATERIAL, 5.5f, -3.2f).rarity(Rarity.EPIC));
 
+    // seit 3.2.7: je Dungeonart eine eigene Waffe
+    /** Grabsichel (Gruft): fängt die Seelen der Gefallenen; Rechtsklick lässt sie in alle Feinde ringsum fahren. */
+    public static final DeferredItem<GraveSickleItem> GRAVE_SICKLE = weapon("grave_sickle", GraveSickleItem::new,
+            p -> p.sword(SICKLE_MATERIAL, 2.5f, -2.2f).rarity(Rarity.EPIC));
+    /** Glutkernhammer (Schmiede): setzt in Brand; ein Sprungschlag schickt eine Glutwelle über den Boden. */
+    public static final DeferredItem<EmberHammerItem> EMBER_HAMMER = weapon("ember_hammer", EmberHammerItem::new,
+            p -> p.sword(EMBER_MATERIAL, 5.0f, -3.2f).rarity(Rarity.EPIC).fireResistant());
+    /** Raureifbogen (Eis): seine Pfeile verlangsamen, jeder dritte Treffer friert ein. */
+    public static final DeferredItem<RimeBowItem> RIME_BOW = weapon("rime_bow", RimeBowItem::new,
+            p -> p.durability(900).enchantable(15).rarity(Rarity.EPIC));
+    /** Gezeitendolch (Versunkenes): schnell; von hinten, im Wasser und im Regen härter. */
+    public static final DeferredItem<TideDaggerItem> TIDE_DAGGER = weapon("tide_dagger", TideDaggerItem::new,
+            p -> p.sword(DAGGER_MATERIAL, 1.5f, -1.6f).rarity(Rarity.EPIC));
+
     public static List<DeferredItem<? extends Item>> weapons() {
-        return List.of(CRYPT_BLADE, FROST_SPEAR, TIDE_ANCHOR);
+        return List.of(CRYPT_BLADE, FROST_SPEAR, TIDE_ANCHOR, GRAVE_SICKLE, EMBER_HAMMER, RIME_BOW, TIDE_DAGGER);
+    }
+
+    /** Seit 3.2.7: die Seelen, die eine Grabsichel gefangen hat (0–5). */
+    public static final DeferredHolder<net.minecraft.core.component.DataComponentType<?>, net.minecraft.core.component.DataComponentType<Integer>> SOULS =
+            ModDataComponents.COMPONENTS.registerComponentType("harvested_souls", builder -> builder
+                    .persistent(com.mojang.serialization.Codec.intRange(0, GraveSickleItem.MAX_SOULS))
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
+
+    /**
+     * Seit 3.2.7: was es nur in den Dungeons einer Art gibt – die Waffen (die drei alten in ihrer Heimat und je eine neue) und das
+     * Kleinod der Art.
+     */
+    public static List<Item> themed(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme theme) {
+        return switch (theme) {
+            case CRYPT -> List.of(CRYPT_BLADE.get(), GRAVE_SICKLE.get(), AccessoryItems.get(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.DEATHWATCH_RING));
+            case FORGE -> List.of(EMBER_HAMMER.get(), AccessoryItems.get(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.FORGE_HEART));
+            case ICE -> List.of(FROST_SPEAR.get(), RIME_BOW.get(), AccessoryItems.get(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.FROST_HEART));
+            case SUNKEN -> List.of(TIDE_ANCHOR.get(), TIDE_DAGGER.get(), AccessoryItems.get(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.ABYSS_PEARL));
+        };
     }
 
     // =====================================================================================
@@ -119,6 +166,9 @@ public final class DungeonSpoils {
     public static final DeferredItem<Item> VAULT_KEY = item("vault_key", Item::new, p -> p.stacksTo(16).rarity(Rarity.RARE), 2);
     /** Seelenglöckchen: läuten, und alle Monster und Fallen ringsum leuchten auf. */
     public static final DeferredItem<SoulChimeItem> SOUL_CHIME = item("soul_chime", SoulChimeItem::new, p -> p.stacksTo(1).rarity(Rarity.RARE), 2);
+    /** Seit 3.2.7: Kompass der Tiefe – zeigt im Dungeon zum Tor des Wächters, danach zur Treppe hinab. */
+    public static final DeferredItem<DepthCompassItem> DEPTH_COMPASS = item("depth_compass", DepthCompassItem::new,
+            p -> p.stacksTo(1).rarity(Rarity.RARE), 2);
 
     // =====================================================================================
     // Truhen, Trophäen, Schätze
@@ -166,6 +216,7 @@ public final class DungeonSpoils {
         all.add(RETURN_SCROLL.get());
         all.add(VAULT_KEY.get());
         all.add(SOUL_CHIME.get());
+        all.add(DEPTH_COMPASS.get());
         trophies().forEach(block -> all.add(block.get().asItem()));
         treasures().forEach(block -> all.add(block.get().asItem()));
         all.add(LOCKED_CHEST.get().asItem());

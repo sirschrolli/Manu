@@ -226,6 +226,13 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
         // die Beute der Dungeons (3.2.5): Waffen wie Schwerter verzauberbar, die Wächterrüstung wie jede Rüstung
         add(ItemTags.SWORDS, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.CRYPT_BLADE,
                 io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.FROST_SPEAR, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.TIDE_ANCHOR);
+        // die Waffen der Dungeonarten (3.2.7): Sichel, Hammer und Dolch wie Schwerter, der Raureifbogen wie jeder Bogen
+        add(ItemTags.SWORDS, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.GRAVE_SICKLE,
+                io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.EMBER_HAMMER, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.TIDE_DAGGER);
+        add(ItemTags.BOW_ENCHANTABLE, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.RIME_BOW);
+        add(ItemTags.DURABILITY_ENCHANTABLE, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.RIME_BOW);
+        add(ItemTags.VANISHING_ENCHANTABLE, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.RIME_BOW);
+        add(Tags.Items.TOOLS_BOW, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.RIME_BOW);
         add(ItemTags.HEAD_ARMOR, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.WARDEN_HELMET);
         add(ItemTags.CHEST_ARMOR, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.WARDEN_CHESTPLATE);
         add(ItemTags.LEG_ARMOR, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.WARDEN_LEGGINGS);

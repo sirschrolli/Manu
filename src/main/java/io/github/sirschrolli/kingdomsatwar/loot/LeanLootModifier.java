@@ -100,8 +100,9 @@ public class LeanLootModifier extends LootModifier {
             }));
             second = loot.size() > before;
         }
-        // ... und die Kargheit gemildert: weniger fällt weg, die Stapel schrumpfen weniger
-        float mild = LuckLoot.share(luck);
+        // ... und die Kargheit gemildert: weniger fällt weg, die Stapel schrumpfen weniger – mit Glück, und (seit 3.2.7) in den Dungeons
+        // Etage für Etage: zuunterst bleibt das meiste liegen
+        float mild = Math.min(1.0f, LuckLoot.share(luck) + depthMildness(context));
         float drop = this.drop * (1.0f - mild);
         float dropValuable = this.dropValuable * (1.0f - mild);
         float keep = this.keep + (1.0f - this.keep) * mild;
@@ -135,6 +136,19 @@ public class LeanLootModifier extends LootModifier {
         }
         LuckLoot.announce(context, second, found);
         return kept;
+    }
+
+    /** Seit 3.2.7: So viel milder je Ebene eines Dungeons (die oberste ist so karg wie bisher). */
+    public static final float DEPTH_MILDNESS = 0.1f;
+
+    /** Wie viel milder die Kargheit für diese Truhe ist: in einem Dungeon je Ebene unter der obersten ein Zehntel. */
+    static float depthMildness(LootContext context) {
+        Identifier id = context.getQueriedLootTableId();
+        net.minecraft.world.phys.Vec3 origin = context.getOptional(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN);
+        if (id == null || origin == null || !id.getPath().startsWith("chests/site/dungeon_")) {
+            return 0.0f;
+        }
+        return DEPTH_MILDNESS * Math.max(0, DungeonDepthCondition.floor(context.getLevel(), origin));
     }
 
     /** Was man für den Fortgang braucht und anders kaum bekommt. */

@@ -269,6 +269,7 @@ public final class ModGameTests {
         JailGameTests.init();      // seit 3.2.4: Kerker und Lösegeld
         DungeonGameTests.init();   // seit 3.2.5: Dungeons
         DungeonRoomGameTests.init(); // seit 3.2.6: Dungeon-Räume
+        DungeonLootGameTests.init(); // seit 3.2.7: Dungeon-Beute
         CuisineGameTests.init();   // seit 2.0: die Küche der Welten
         BreweryGameTests.init();   // seit 2.2: die Brauerei
         PantryGameTests.init();    // seit 2.2: Räucherei und Vorrat
@@ -460,6 +461,7 @@ public final class ModGameTests {
         JailGameTests.register(event, environment);
         DungeonGameTests.register(event, environment);
         DungeonRoomGameTests.register(event, environment);
+        DungeonLootGameTests.register(event, environment);
         CuisineGameTests.register(event, environment);
         BreweryGameTests.register(event, environment);
         PantryGameTests.register(event, environment);

@@ -84,7 +84,16 @@ public enum Accessory {
     /** Ring der Spiegelbilder: wer getroffen wird, dem springt manchmal ein Spiegelbild zur Seite und kämpft für ihn. */
     MIRROR_RING("mirror_ring", AccessorySlot.RING, Rarity.EPIC, MAX_HEALTH, 2.0),
     /** Talisman der Wahrheit: verrät den Fluch oder Segen eines Dungeons und schwächt Flüche ab. */
-    TRUTH_TALISMAN("truth_talisman", AccessorySlot.NECKLACE, Rarity.EPIC, LUCK, 1.0);
+    TRUTH_TALISMAN("truth_talisman", AccessorySlot.NECKLACE, Rarity.EPIC, LUCK, 1.0),
+    // seit 3.2.7: je Dungeonart ein Kleinod – es liegt nur in den Dungeons seiner Art
+    /** Ring der Totenwache (Gruft): Untote treffen dich um ein Drittel schwächer. */
+    DEATHWATCH_RING("deathwatch_ring", AccessorySlot.RING, Rarity.EPIC, ARMOR, 1.0),
+    /** Essenherz (Schmiede): Feuer hält sich kaum an dir; wer dich im Nahkampf trifft, fängt Feuer. */
+    FORGE_HEART("forge_heart", AccessorySlot.NECKLACE, Rarity.EPIC, BURNING_TIME, -0.5, FIRE_DAMAGE, -0.25),
+    /** Frostherz (Eis): Du erfrierst nie; wer dich im Nahkampf trifft, erstarrt halb. */
+    FROST_HEART("frost_heart", AccessorySlot.NECKLACE, Rarity.EPIC, MOVEMENT_SPEED, 0.04),
+    /** Tiefenperle (Versunkenes): im Wasser die Meereskraft – atmen, sehen und graben unter Wasser –, dazu schneller schwimmen. */
+    ABYSS_PEARL("abyss_pearl", AccessorySlot.NECKLACE, Rarity.EPIC, SWIM_SPEED, 0.3);
 
     private final String id;
     private final AccessorySlot slot;
@@ -122,7 +131,10 @@ public enum Accessory {
 
     /** Dungeonbeute (seit 3.2.5): gibt es nur in den Dungeons – ohne Rezept, nicht als Belohnung, nicht als Glücksfund. */
     public boolean dungeon() {
-        return this == TRAP_FINDER_AMULET || this == MIRROR_RING || this == TRUTH_TALISMAN;
+        return switch (this) {
+            case TRAP_FINDER_AMULET, MIRROR_RING, TRUTH_TALISMAN, DEATHWATCH_RING, FORGE_HEART, FROST_HEART, ABYSS_PEARL -> true;
+            default -> false;
+        };
     }
 
     /** Ohne Rezept und keine Belohnung: die Relikte und die Dungeonbeute. */

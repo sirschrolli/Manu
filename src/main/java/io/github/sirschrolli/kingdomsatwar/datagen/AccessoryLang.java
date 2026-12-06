@@ -96,6 +96,25 @@ final class AccessoryLang {
                 "A golden eye that sees through every curse.", "Ein goldenes Auge, das jeden Fluch durchschaut.");
         text.add("lore.kingdomsatwar.truth_talisman.2", "Reveals a dungeon's curse or blessing, and weakens curses",
                 "Verrät den Fluch oder Segen eines Dungeons und schwächt Flüche ab");
+        // seit 3.2.7: je Dungeonart ein Kleinod
+        item(text, "deathwatch_ring", "Ring of the Deathwatch", "Ring der Totenwache",
+                "Bone and black silver, a soul stone that never sleeps – found only in the crypts.",
+                "Knochen und Schwarzsilber, ein Seelenstein, der nie schläft – nur in den Grüften zu finden.");
+        text.add("lore.kingdomsatwar.deathwatch_ring.2", "Undead strike you a third weaker", "Untote treffen dich um ein Drittel schwächer");
+        item(text, "forge_heart", "Forgeheart", "Essenherz",
+                "A glowing coal in a cage of black iron – found only in the forges.",
+                "Eine glühende Kohle in einem Käfig aus Schwarzeisen – nur in den Schmieden zu finden.");
+        text.add("lore.kingdomsatwar.forge_heart.2", "Whoever strikes you in melee catches fire", "Wer dich im Nahkampf trifft, fängt Feuer");
+        item(text, "frost_heart", "Frostheart", "Frostherz",
+                "A heart of glacier ice in a silver frame – found only in the ice vaults.",
+                "Ein Herz aus Gletschereis in silberner Fassung – nur in den Eisgewölben zu finden.");
+        text.add("lore.kingdomsatwar.frost_heart.2", "You never freeze; whoever strikes you in melee stiffens with cold",
+                "Du erfrierst nie; wer dich im Nahkampf trifft, erstarrt vor Kälte");
+        item(text, "abyss_pearl", "Pearl of the Deep", "Tiefenperle",
+                "A black pearl that glows under water – found only in the sunken temples.",
+                "Eine schwarze Perle, die unter Wasser leuchtet – nur in den versunkenen Tempeln zu finden.");
+        text.add("lore.kingdomsatwar.abyss_pearl.2", "In water: Conduit Power – breathe, see and dig under water",
+                "Im Wasser: Meereskraft – atmen, sehen und graben unter Wasser");
 
         // --- Plätze und Tooltip ---
         text.add("accessory.kingdomsatwar.slot.back", "Back (backpack)", "Rücken (Rucksack)");

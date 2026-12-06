@@ -51,6 +51,10 @@ public class ModEnchantmentTagsProvider extends EnchantmentTagsProvider {
             treasure.add(enchantment);
             order.add(enchantment);
             this.tag(ModTags.Enchantments.LOOT_DUNGEON).add(enchantment);
+            // (seit 3.2.7 liegt die Grabesruhe viel seltener: nur noch tief unten, für sich gezogen)
+            if (enchantment != io.github.sirschrolli.kingdomsatwar.dungeon.spoils.DungeonEnchantments.GRAVE_REST) {
+                this.tag(ModTags.Enchantments.LOOT_DUNGEON_COMMON).add(enchantment);
+            }
         }
         this.tag(EnchantmentTags.DAMAGE_EXCLUSIVE).add(io.github.sirschrolli.kingdomsatwar.dungeon.spoils.DungeonEnchantments.GUARDIAN_BANE);
     }

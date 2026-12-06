@@ -24,6 +24,28 @@ final class DungeonSpoilsLang {
                 "Schwer wie Blei, und die Kette ist lang – Rechtsklick: werfen und einen Gegner heranreißen");
         text.add("lore.kingdomsatwar.tide_anchor.2", "In water and rain it hits harder, reaches further and returns sooner",
                 "Im Wasser und im Regen trifft er härter, reicht weiter und ist schneller wieder bereit");
+        // seit 3.2.7: je Dungeonart eine eigene Waffe
+        text.add("item.kingdomsatwar.grave_sickle", "Grave Sickle", "Grabsichel");
+        text.add("lore.kingdomsatwar.grave_sickle.1", "Pale soul steel on a haft of coffin wood – found only in the crypts",
+                "Fahler Seelenstahl an einem Stiel aus Sargholz – nur in den Grüften zu finden");
+        text.add("lore.kingdomsatwar.grave_sickle.2", "Catches the souls of foes it fells (up to 5) – right-click: release them into every foe nearby",
+                "Fängt die Seelen der Gefallenen (bis zu 5) – Rechtsklick: Sie fahren in alle Feinde ringsum");
+        text.add("item.kingdomsatwar.grave_sickle.souls", "Souls: %s / %s", "Seelen: %s / %s");
+        text.add("item.kingdomsatwar.ember_hammer", "Emberheart Hammer", "Glutkernhammer");
+        text.add("lore.kingdomsatwar.ember_hammer.1", "Black iron around a core of embers that never cools – found only in the forges",
+                "Schwarzeisen um einen Kern aus Glut, der nie erkaltet – nur in den Schmieden zu finden");
+        text.add("lore.kingdomsatwar.ember_hammer.2", "Sets foes ablaze; a jump strike sends a wave of embers across the ground",
+                "Setzt in Brand; ein Sprungschlag schickt eine Glutwelle über den Boden");
+        text.add("item.kingdomsatwar.rime_bow", "Rime Bow", "Raureifbogen");
+        text.add("lore.kingdomsatwar.rime_bow.1", "Its limbs wear a crust of hoarfrost that never thaws – found only in the ice vaults",
+                "Seine Arme tragen eine Kruste aus Raureif, die nie taut – nur in den Eisgewölben zu finden");
+        text.add("lore.kingdomsatwar.rime_bow.2", "Its arrows slow every foe they hit; every third hit freezes them solid",
+                "Seine Pfeile verlangsamen jeden, den sie treffen; jeder dritte Treffer friert ein");
+        text.add("item.kingdomsatwar.tide_dagger", "Tide Dagger", "Gezeitendolch");
+        text.add("lore.kingdomsatwar.tide_dagger.1", "Sea silver, a guard like a breaking wave, a pearl for a pommel – found only in the sunken temples",
+                "Meersilber, die Parierstange eine brechende Welle, der Knauf eine Perle – nur in den versunkenen Tempeln zu finden");
+        text.add("lore.kingdomsatwar.tide_dagger.2", "Quick; strikes three quarters harder from behind, and harder still in water and rain",
+                "Schnell; trifft von hinten um drei Viertel härter, im Wasser und im Regen noch mehr");
 
         // --- Die Wächterrüstung ---
         text.add("item.kingdomsatwar.dungeon_warden_helmet", "Dungeon Warden Helmet", "Wächterhelm");
@@ -51,6 +73,11 @@ final class DungeonSpoilsLang {
                 "Dunkle Bronze, eine Seelenflamme als Klöppel – sein Klang geht durch Wände");
         text.add("lore.kingdomsatwar.soul_chime.2", "Ring it: all monsters (and in a dungeon, all traps) nearby glow for 10 s",
                 "Läuten: alle Monster (und im Dungeon alle Fallen) ringsum leuchten 10 s lang auf");
+        text.add("item.kingdomsatwar.depth_compass", "Compass of the Depths", "Kompass der Tiefe");
+        text.add("lore.kingdomsatwar.depth_compass.1", "Black iron around a dial of deep glass – it knows the way down",
+                "Schwarzeisen um ein Zifferblatt aus Tiefenglas – er kennt den Weg hinab");
+        text.add("lore.kingdomsatwar.depth_compass.2", "In a dungeon it points to the guardian's gate – once the guardian falls, to the stairs down",
+                "Zeigt im Dungeon zum Tor des Wächters – ist er gefallen, zur Treppe hinab");
 
         // --- Truhe, Trophäen, Schätze ---
         text.add("block.kingdomsatwar.dungeon_locked_chest", "Locked Treasure Chest", "Verschlossene Schatztruhe");

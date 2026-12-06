@@ -1,6 +1,16 @@
 {
   "parent": "kingdomsatwar:kingdoms/backpack",
   "criteria": {
+    "abyss_pearl": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:abyss_pearl"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
     "archivist_amulet": {
       "conditions": {
         "items": [
@@ -81,6 +91,16 @@
       },
       "trigger": "minecraft:inventory_changed"
     },
+    "deathwatch_ring": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:deathwatch_ring"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
     "ember_amulet": {
       "conditions": {
         "items": [
@@ -111,11 +131,31 @@
       },
       "trigger": "minecraft:inventory_changed"
     },
+    "forge_heart": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:forge_heart"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
     "fortune_ring": {
       "conditions": {
         "items": [
           {
             "items": "kingdomsatwar:fortune_ring"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "frost_heart": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:frost_heart"
           }
         ]
       },
@@ -421,7 +461,11 @@
       "rose_bracelet",
       "trap_finder_amulet",
       "mirror_ring",
-      "truth_talisman"
+      "truth_talisman",
+      "deathwatch_ring",
+      "forge_heart",
+      "frost_heart",
+      "abyss_pearl"
     ]
   ],
   "sends_telemetry_event": true

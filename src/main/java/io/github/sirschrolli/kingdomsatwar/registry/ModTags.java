@@ -141,6 +141,9 @@ public final class ModTags {
         /** Die Dungeons (seit 3.2.5): die Bücher der Tiefe – Fallengespür, Spiegelschlag, Grabesruhe, Wächterbann. */
         public static final TagKey<net.minecraft.world.item.enchantment.Enchantment> LOOT_DUNGEON = TagKey.create(Registries.ENCHANTMENT,
                 KingdomsAtWar.id("loot/dungeon"));
+        /** Seit 3.2.7: die Bücher der Tiefe, die in den Truhen öfter liegen – alle außer der seltenen Grabesruhe. */
+        public static final TagKey<net.minecraft.world.item.enchantment.Enchantment> LOOT_DUNGEON_COMMON = TagKey.create(Registries.ENCHANTMENT,
+                KingdomsAtWar.id("loot/dungeon_common"));
 
         private Enchantments() {}
     }

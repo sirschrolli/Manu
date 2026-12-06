@@ -59,6 +59,62 @@ final class DungeonSpoilsModels {
         for (var treasure : DungeonSpoils.treasures()) {
             ModModelProvider.flat(items, treasure.get().asItem());
         }
+        // seit 3.2.7: die Waffen der Dungeonarten (Sichel, Hammer und Dolch gehalten wie Schwerter, der Bogen wie der von Minecraft)
+        ModModelProvider.flat(items, DungeonSpoils.GRAVE_SICKLE.get());
+        ModModelProvider.flat(items, DungeonSpoils.EMBER_HAMMER.get());
+        ModModelProvider.flat(items, DungeonSpoils.TIDE_DAGGER.get());
+        rimeBow(items, DungeonSpoils.RIME_BOW.get());
+        depthCompass(items, DungeonSpoils.DEPTH_COMPASS.get());
+    }
+
+    /** Der Raureifbogen: im Inventar das Bild, sonst plastisch; ruhend und drei Stufen gespannt (wie der Sternenbogen). */
+    private static void rimeBow(ItemModelGenerators items, net.minecraft.world.item.Item bow) {
+        var standby = bowState(items, bow, "");
+        var pulling0 = bowState(items, bow, "_pulling_0");
+        var pulling1 = bowState(items, bow, "_pulling_1");
+        var pulling2 = bowState(items, bow, "_pulling_2");
+        items.itemModelOutput.accept(bow, net.minecraft.client.data.models.model.ItemModelUtils.conditional(
+                net.minecraft.client.data.models.model.ItemModelUtils.isUsingItem(),
+                net.minecraft.client.data.models.model.ItemModelUtils.rangeSelect(
+                        new net.minecraft.client.renderer.item.properties.numeric.UseDuration(false), 0.05f, pulling0,
+                        net.minecraft.client.data.models.model.ItemModelUtils.override(pulling1, 0.65f),
+                        net.minecraft.client.data.models.model.ItemModelUtils.override(pulling2, 0.9f)),
+                standby));
+    }
+
+    private static net.minecraft.client.renderer.item.ItemModel.Unbaked bowState(ItemModelGenerators items, net.minecraft.world.item.Item bow,
+            String suffix) {
+        var flat = net.minecraft.client.data.models.model.ItemModelUtils.plainModel(items.createFlatItemModel(bow, suffix,
+                net.minecraft.client.data.models.model.ModelTemplates.BOW));
+        var relief = net.minecraft.client.data.models.model.ItemModelUtils.plainModel(KingdomsAtWar.id("item/relief/rime_bow" + suffix));
+        return net.minecraft.client.data.models.model.ItemModelUtils.select(new net.minecraft.client.renderer.item.properties.select.DisplayContext(),
+                relief, net.minecraft.client.data.models.model.ItemModelUtils.when(java.util.List.of(net.minecraft.world.item.ItemDisplayContext.GUI), flat));
+    }
+
+    /**
+     * Der Kompass der Tiefe: 32 Nadelstellungen wie beim Kompass von Minecraft. Die Nadel zeigt zum Ziel am Gegenstand
+     * ({@code lodestone_tracker}, im Dungeon gesetzt); ohne Ziel dreht sie sich ziellos.
+     */
+    private static void depthCompass(ItemModelGenerators items, net.minecraft.world.item.Item compass) {
+        java.util.List<net.minecraft.client.renderer.item.RangeSelectItemModel.Entry> entries = new java.util.ArrayList<>();
+        java.util.function.IntFunction<net.minecraft.client.renderer.item.ItemModel.Unbaked> frame = index -> {
+            String suffix = String.format(java.util.Locale.ROOT, "_%02d", index);
+            Identifier model = net.minecraft.client.data.models.model.ModelTemplates.FLAT_ITEM.create(
+                    net.minecraft.client.data.models.model.ModelLocationUtils.getModelLocation(compass, suffix),
+                    TextureMapping.layer0(tex("item/depth_compass" + suffix)), items.modelOutput);
+            return net.minecraft.client.data.models.model.ItemModelUtils.plainModel(model);
+        };
+        var up = frame.apply(16);
+        entries.add(net.minecraft.client.data.models.model.ItemModelUtils.override(up, 0.0f));
+        for (int i = 1; i < 32; i++) {
+            entries.add(net.minecraft.client.data.models.model.ItemModelUtils.override(frame.apply(net.minecraft.util.Mth.positiveModulo(i - 16, 32)),
+                    i - 0.5f));
+        }
+        entries.add(net.minecraft.client.data.models.model.ItemModelUtils.override(up, 31.5f));
+        items.itemModelOutput.accept(compass, net.minecraft.client.data.models.model.ItemModelUtils.rangeSelect(
+                new net.minecraft.client.renderer.item.properties.numeric.CompassAngle(true,
+                        net.minecraft.client.renderer.item.properties.numeric.CompassAngleState.CompassTarget.LODESTONE),
+                32.0f, entries));
     }
 
     private static Material tex(String path) {

@@ -171,7 +171,17 @@ public final class SpoilsEvents {
                 event.setAmount(event.getAmount() + GUARDIAN_BANE_BONUS * bane);
             }
         }
+        // der Ring der Totenwache (3.2.7): Untote treffen seinen Träger schwächer
+        if (target instanceof Player player && source.getEntity() instanceof LivingEntity attacker
+                && attacker.typeHolder().is(net.minecraft.tags.EntityTypeTags.UNDEAD) && WornAccessories.wears(player, Accessory.DEATHWATCH_RING)) {
+            event.setAmount(event.getAmount() * DEATHWATCH_FACTOR);
+        }
     }
+
+    /** Seit 3.2.7: So viel vom Schaden der Untoten kommt beim Träger des Rings der Totenwache an. */
+    public static final float DEATHWATCH_FACTOR = 2.0f / 3.0f;
+    /** Seit 3.2.7: So lange brennt (Essenherz) oder erstarrt (Frostherz), wer den Träger im Nahkampf trifft (Ticks). */
+    public static final int RETALIATE_TICKS = 60;
 
     /** Läuft gerade ein Spiegelschlag (dann löst er keinen weiteren aus)? */
     private static boolean echoing;
@@ -200,6 +210,52 @@ public final class SpoilsEvents {
                 ECHOES.add(new Echo(level.dimension(), target.getUUID(), player.getUUID(), event.getInflictedDamage() * MIRROR_STRIKE_SHARE,
                         level.getGameTime() + MIRROR_STRIKE_DELAY));
             }
+        }
+        // die Pfeile des Raureifbogens (3.2.7): verlangsamen, jeder dritte Treffer friert ein
+        if (source.getDirectEntity() != null && source.getDirectEntity().entityTags().contains(RimeBowItem.RIME_ARROW) && target.isAlive()) {
+            FrostSpearItem.chill(level, target);
+        }
+        // Essenherz und Frostherz (3.2.7): wer den Träger im Nahkampf trifft, fängt Feuer oder erstarrt
+        if (target instanceof Player wearer && source.getEntity() instanceof LivingEntity attacker && source.getDirectEntity() == attacker
+                && attacker != wearer && attacker.isAlive()) {
+            retaliate(level, wearer, attacker);
+        }
+    }
+
+    /** Das Essenherz setzt den Angreifer in Brand, das Frostherz lässt ihn erstarren. */
+    static void retaliate(ServerLevel level, Player wearer, LivingEntity attacker) {
+        if (WornAccessories.wears(wearer, Accessory.FORGE_HEART) && !attacker.fireImmune()) {
+            attacker.igniteForTicks(RETALIATE_TICKS);
+            level.sendParticles(ParticleTypes.FLAME, attacker.getX(), attacker.getY(0.5), attacker.getZ(), 10, 0.3, 0.4, 0.3, 0.03);
+        }
+        if (WornAccessories.wears(wearer, Accessory.FROST_HEART)) {
+            attacker.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, RETALIATE_TICKS, 2,
+                    false, true, true));
+            attacker.setTicksFrozen(Math.max(attacker.getTicksFrozen(), attacker.getTicksRequiredToFreeze()));
+            level.sendParticles(ParticleTypes.SNOWFLAKE, attacker.getX(), attacker.getY(0.6), attacker.getZ(), 12, 0.3, 0.4, 0.3, 0.02);
+        }
+    }
+
+    /** Die Grabsichel (3.2.7): Wen sie niederstreckt, dessen Seele fängt sie. */
+    @SubscribeEvent
+    static void onKill(LivingDeathEvent event) {
+        LivingEntity dead = event.getEntity();
+        DamageSource source = event.getSource();
+        if (event.isCanceled() || !(dead.level() instanceof ServerLevel level) || !(source.getEntity() instanceof LivingEntity reaper)
+                || source.getDirectEntity() != reaper || !(dead instanceof net.minecraft.world.entity.monster.Enemy || dead instanceof Player)) {
+            return;
+        }
+        ItemStack sickle = reaper.getMainHandItem();
+        if (sickle.is(DungeonSpoils.GRAVE_SICKLE.get())) {
+            GraveSickleItem.harvest(level, sickle, dead, reaper);
+        }
+    }
+
+    /** Der Glutkernhammer (3.2.7): ein kritischer Treffer (ein Sprungschlag) lässt die Glutwelle laufen. */
+    @SubscribeEvent
+    static void onCriticalHit(net.neoforged.neoforge.event.entity.player.CriticalHitEvent event) {
+        if (event.isCriticalHit() && event.getEntity() instanceof ServerPlayer player && player.getMainHandItem().is(DungeonSpoils.EMBER_HAMMER.get())) {
+            EmberHammerItem.slam(player);
         }
     }
 
@@ -345,6 +401,19 @@ public final class SpoilsEvents {
         echoes(server);
         if (server.getTickCount() % 10 != 0) {
             return;
+        }
+        // Frostherz und Tiefenperle (3.2.7) wirken überall
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (player.isSpectator()) {
+                continue;
+            }
+            if (player.getTicksFrozen() > 0 && WornAccessories.wears(player, Accessory.FROST_HEART)) {
+                player.setTicksFrozen(0);
+            }
+            if (player.isInWater() && WornAccessories.wears(player, Accessory.ABYSS_PEARL)) {
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.CONDUIT_POWER, 60, 0,
+                        true, false, true));
+            }
         }
         DungeonWorlds worlds = null;
         java.util.Set<ServerLevel> seen = new java.util.HashSet<>();

@@ -66,10 +66,18 @@ ITEMS: dict[str, tuple[str, float, float]] = {
     "tide_anchor": ("minecraft:item/handheld", 1.0, 0.5),
     "frost_spear": ("minecraft:item/handheld", 0.75, 0.5),
     "frost_spear_in_hand": ("minecraft:item/spear_in_hand", 0.75, 0.5),
+    # die Waffen der Dungeonarten (3.2.7): Sichel, Hammer und Dolch wie Schwerter, der Raureifbogen wie der Sternenbogen
+    "grave_sickle": ("minecraft:item/handheld", 0.75, 0.5),
+    "ember_hammer": ("minecraft:item/handheld", 1.25, 0.5),
+    "tide_dagger": ("minecraft:item/handheld", 0.75, 0.5),
+    "rime_bow": ("minecraft:item/bow", 0.75, 0.5),
+    "rime_bow_pulling_0": ("minecraft:item/bow", 0.75, 0.5),
+    "rime_bow_pulling_1": ("minecraft:item/bow", 0.75, 0.5),
+    "rime_bow_pulling_2": ("minecraft:item/bow", 0.75, 0.5),
 }
 # Gegenstände mit eigener Haltung (siehe unten), die nicht wie Götzenbild oder Apfel in fremder Hand liegen
 OWN_HOLD = {"throwing_knife", "throwing_axe", "javelin", "javelin_in_hand", "bola", "crypt_blade", "tide_anchor", "frost_spear",
-            "frost_spear_in_hand"}
+            "frost_spear_in_hand", "grave_sickle", "ember_hammer", "tide_dagger"}
 
 # Seit 0.88: die übrigen Gegenstände, die man in die Hand nimmt – Barren, Steine, Schuppen, Monsterteile, Runen, Münzen,
 # Essen und Trinken, Hörner, Kronen, Laternen … (nicht: Fische, Spawn-Eier, Pflanzen, Saatgut, Bausätze, Pläne und Papier).
@@ -134,8 +142,8 @@ ACCESSORIES = [
     "traveler_belt", "power_belt", "leaper_belt", "swimmer_belt", "vitality_belt",
     # die Relikte der Hüter der Wunder
     "jailer_bracelet", "chorus_ring", "archivist_amulet", "beacon_ring", "chain_belt", "captain_amulet", "rose_bracelet",
-    # das Zubehör der Dungeons (3.2.5)
-    "trap_finder_amulet", "mirror_ring", "truth_talisman",
+    # das Zubehör der Dungeons (3.2.5), seit 3.2.7 je Dungeonart ein Kleinod
+    "trap_finder_amulet", "mirror_ring", "truth_talisman", "deathwatch_ring", "forge_heart", "frost_heart", "abyss_pearl",
 ]
 GROUPS |= {
     (1.0, 0.45): ACCESSORIES,
@@ -163,7 +171,7 @@ APPLE_HELD = held((75, 0, 0), (0, 2.5, 0.5), 0.45)
 # (Der Sternenbogen bekommt keine eigene Haltung: Er erbt die des Bogens von Minecraft – früher hielt man ihn in fremder
 # Hand wie einen Apfel, klein und aufrecht vor der Brust.)
 DISPLAY: dict[str, dict] = {name: (TOTEM_HELD if name.startswith("totem_") else APPLE_HELD) for name in ITEMS
-                            if not name.startswith("star_bow") and name not in OWN_HOLD}
+                            if not name.startswith(("star_bow", "rime_bow")) and name not in OWN_HOLD}
 # Der Fischbeutel ist prall: In der eigenen Hand säße er sonst zu groß im Bild – etwas kleiner und tiefer, in beiden Händen.
 DISPLAY["fish_bag"] = dict(held((75, 0, 0), (0, 2.5, 0.5), 0.5), **{
     "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.13, 2.4, 1.13], "scale": [0.54, 0.54, 0.54]},

@@ -786,6 +786,315 @@ def casket_top() -> Image.Image:
 
 
 # =============================================================================
+# Seit 3.2.7: die Beute der Dungeonarten
+# =============================================================================
+
+COFFIN = st.ramp("#3e2a2c", dark=0.1, light=0.6, cool=330, chroma_dark=1.1)
+SOUL_STEEL = st.ramp("#9eb4c4", dark=0.26, light=0.98, cool=245, warm=200, chroma_light=0.5)
+BLACK_IRON = st.ramp("#4a4650", dark=0.1, light=0.8, cool=275, chroma_dark=1.2)
+EMBER = st.fixed("#3a0802", "#6e1404", "#b02a06", "#e8560c", "#ff8c1a", "#ffc24a", "#fff0b0")
+HAFT = st.ramp("#5b3a24", dark=0.12, light=0.78, cool=15)
+SEA_SILVER = acc.METAL["sea_silver"]
+TEAL_WRAP = st.ramp("#2f6e72", dark=0.14, light=0.8, cool=230)
+PEARL = acc.GEM["pearl"]
+BLACK_PEARL = st.ramp("#30304e", dark=0.1, light=0.9, cool=280, warm=200, chroma_light=0.6)
+RIME = st.ramp("#d8eefc", dark=0.5, light=1.0, cool=230, warm=200, chroma_light=0.3)
+BOW_WOOD = st.ramp("#3a5a86", dark=0.14, light=0.84, cool=255)
+DEEP_GLASS = st.ramp("#3a2a6a", dark=0.1, light=0.7, cool=275)
+
+
+def raster(fn: Callable[[float, float], Px | None], n: int = 5, cover: float = 0.45) -> st.Spr:
+    """Aus Formen gerastert (Pixelkoordinaten, y nach unten): {@code fn(x, y)} gibt (Slot, Stufe) oder None; jedes Pixel wird n × n mal
+    abgetastet und bekommt den Slot, der es am meisten bedeckt (mit der mittleren Stufe dort) – wenn genug davon da ist."""
+    s = st.Spr()
+    for y in range(16):
+        for x in range(16):
+            got: dict[str, list[int]] = {}
+            for j in range(n):
+                for i in range(n):
+                    px = fn(x + (i + 0.5) / n, y + (j + 0.5) / n)
+                    if px is not None:
+                        got.setdefault(px[0], []).append(px[1])
+            total = sum(len(v) for v in got.values())
+            if total >= cover * n * n:
+                slot = max(sorted(got), key=lambda k: len(got[k]))
+                s.set(x, y, (slot, round(sum(got[slot]) / len(got[slot]))))
+    return s
+
+
+def along(x: float, y: float) -> tuple[float, float]:
+    """(s, off) wie bei {@code diagonal}: s von unten links längs der Diagonale, off quer dazu (positiv: oben links)."""
+    p0 = (0.6, 15.4)
+    ax, ay = 14.8 / LENGTH, -14.8 / LENGTH
+    nx, ny = ay, -ax
+    dx, dy = x - p0[0], y - p0[1]
+    return dx * ax + dy * ay, dx * nx + dy * ny
+
+
+def grave_sickle() -> Image.Image:
+    """Grabsichel: unten ein Knauf aus Knochen, der Stiel aus dunklem Sargholz mit zwei Knochenringen, oben ein Kragen aus Seelenstahl;
+    von dort schwingt die Klinge im weiten Bogen nach oben und über die Spitze zurück – außen der dunkle Rücken, innen die helle
+    Schneide, nahe dem Stiel eine glimmende Seelenrune."""
+    cx, cy, radius = 7.6, 4.95, 3.85
+    start, end = math.radians(90.0), math.radians(-163.0)      # vom Stiel (unten) über rechts und oben nach links
+
+    def fn(x: float, y: float) -> Px | None:
+        s, off = along(x, y)
+        a = abs(off)
+        # die Klinge
+        ang = math.atan2(y - cy, x - cx)
+        # Winkel auf den Weg vom Stiel (start) rückwärts bis zur Spitze (end) abbilden: t 0 am Stiel, 1 an der Spitze
+        rel = (start - ang) % (2 * math.pi)
+        span = (start - end) % (2 * math.pi)
+        if rel <= span:
+            t = rel / span
+            r = math.hypot(x - cx, y - cy)
+            half = 1.3 * (1.0 - t) ** 0.7 + 0.3
+            mid = radius + 0.2 * (1.0 - t)
+            d = r - mid
+            if abs(d) <= half:
+                if 0.06 < t < 0.3 and abs(d) < 0.45:
+                    return ("D", 5 if t < 0.18 else 4)         # die Seelenrune nahe dem Stiel
+                if d < -half * 0.35:
+                    return ("A", 6 if t < 0.85 else 5)         # die Schneide (innen)
+                if d > half * 0.45:
+                    return ("A", 2)                            # der Rücken (außen)
+                return ("A", 4 if ang < -1.2 else 3)
+        # der Kragen am Ansatz der Klinge
+        if 8.6 < s < 9.9 and a < 1.05:
+            return ("A", 5 if off > 0 else 3)
+        # Stiel mit Knochenringen und Knauf
+        if s < 1.9:
+            return ("B", 5 if off > 0 else 3) if a < 1.15 else None
+        if s < 8.6 and a < 0.62:
+            if 3.6 < s < 4.4 or 6.4 < s < 7.2:
+                return ("B", 4)
+            return ("C", 4 if off > 0 else 2)
+        return None
+    return render(raster(fn), {"A": SOUL_STEEL, "B": BONE, "C": COFFIN, "D": SOUL}, prefer=("A", "B", "C", "D"))
+
+
+def ember_hammer() -> Image.Image:
+    """Glutkernhammer: ein Knauf und Bänder aus Schwarzeisen am dunklen Stiel, oben quer der schwere Kopf aus Schwarzeisen – die beiden
+    Schlagflächen etwas breiter, in der Mitte der Kern aus Glut, der durch Risse leuchtet."""
+    def fn(x: float, y: float) -> Px | None:
+        s, off = along(x, y)
+        a = abs(off)
+        lit = off > 0
+        # der Kopf: ein schwerer Block quer zum Stiel (lang quer, schmal längs), die Ecken gebrochen
+        if 11.9 < s < 17.1 and a < 4.0:
+            if (s < 12.5 or s > 16.5) and a > 3.4:
+                return None
+            if abs(s - 14.5) < 0.95 and a < 2.6:
+                return ("E", 6 if a < 0.8 else 5 if a < 1.6 else 4)   # der Kern aus Glut: ein Band quer durch den Kopf
+            if abs(s - 14.5) < 1.5 and a < 2.0:
+                return ("E", 2)                                 # der dunkle Rand der Glut
+            if a > 3.35:
+                return ("A", 5 if lit else 2)                   # die Schlagflächen
+            if s > 16.5:
+                return ("A", 5 if lit else 4)                   # die Oberkante im Licht
+            if s < 12.5:
+                return ("A", 2)
+            return ("A", 3 if lit else 2)
+        # Stiel, Bänder, Knauf
+        if s < 1.7:
+            return ("A", 5 if lit else 3) if a < 1.2 else None
+        if s < 12.0 and a < 0.62:
+            if 3.9 < s < 4.8 or 8.4 < s < 9.3:
+                return ("A", 5 if lit else 3)
+            return ("C", 4 if lit else 2)
+        return None
+    return render(raster(fn), {"A": BLACK_IRON, "C": HAFT, "E": EMBER}, prefer=("E", "A", "C"))
+
+
+def tide_dagger() -> Image.Image:
+    """Gezeitendolch: unten der Knauf, eine Perle, der Griff mit blaugrüner Wicklung, die Parierstange eine Welle aus grüner Bronze, deren
+    Enden sich einrollen, darüber die kurze Klinge aus Meersilber mit einer hellen Mittellinie."""
+    def fn(x: float, y: float) -> Px | None:
+        s, off = along(x, y)
+        a = abs(off)
+        lit = off > 0
+        if math.hypot(s - 1.6, off) < 1.3:
+            return ("P", 6 if off > 0.3 and s < 1.7 else 5 if off > -0.4 else 3)
+        if s < 2.7:
+            return None
+        if s < 5.4:
+            return ("C", 5 if int(s * 2.4) % 2 == 0 else 3) if a < 0.62 else None
+        if s < 6.6 or (a > 2.0 and s < 7.6):
+            # die Welle: quer, an den Enden zur Klinge hin eingerollt
+            if a < 3.0 and (s < 6.6 or a > 2.1):
+                curl = s > 6.6
+                return ("B", 3 if curl else 5 if lit else 4)
+            if s >= 6.6:
+                pass
+            else:
+                return None
+        w = 1.25 * (1.0 - (s - 6.6) / 8.2) ** 0.6 + 0.2
+        if s > 14.8 or a > w:
+            return None
+        if a < 0.3 and s < 13.0:
+            return ("A", 6)
+        if a > w - 0.45:
+            return ("S", 5 if lit else 3)                       # die Schneide schimmert grünblau
+        return ("A", 5 if lit else 4)
+    return render(raster(fn), {"A": SILVER, "S": SEA_SILVER, "B": VERDIGRIS, "C": TEAL_WRAP, "P": PEARL}, prefer=("P", "B", "A", "S", "C"))
+
+
+def rime_bow_icon(pull: int) -> Image.Image:
+    """Raureifbogen (gehalten wie der Bogen von Minecraft): die Arme aus blau lasiertem Holz, außen eine Kruste aus Raureif, die
+    Spitzen mit Eiskristallen beschlagen, in der Mitte der Griff mit silberner Wicklung und einem Eiskristall. Die Sehne ist ein
+    heller Faden; gespannt wandert ihre Mitte nach unten rechts, und der Pfeil mit der Eisspitze wandert mit ihr zurück."""
+    import weaver_textures as wt
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for (x, y), (t, side) in wt._bow_limb().items():
+        tip = t < 0.12 or t > 0.88
+        grip = abs(t - 0.5) < 0.1
+        if grip:
+            col = SILVER[5] if side > 0.35 else SILVER[2] if side < -0.35 else SILVER[4]
+            if abs(t - 0.5) < 0.035:
+                col = ICE[6]
+        elif tip:
+            col = ICE[6] if side > -0.2 else ICE[4]
+        else:
+            col = RIME[5] if side > 0.45 else BOW_WOOD[2] if side < -0.4 else BOW_WOOD[4]
+            if side > 0.45 and int(t * 37) % 5 == 2:
+                col = RIME[6]
+        img.putpixel((x, y), col)
+    throw.outline(img, (14, 22, 40, 255))
+    top, bottom = (13, 2), (2, 13)
+    nock = {0: None, 1: (9, 9), 2: (10, 10), 3: (11, 11)}[pull]
+    string = wt._line(*top, *bottom) if nock is None else wt._line(*top, *nock) + wt._line(*nock, *bottom)
+    for i, (x, y) in enumerate(string):
+        img.putpixel((x, y), WHITE[5] if i % 3 else WHITE[6])
+    if nock is not None:
+        nx, ny = nock
+        for k in range(1, 9):
+            x, y = nx - k, ny - k
+            img.putpixel((x, y), FROST_SHAFT[4] if k % 2 else FROST_SHAFT[3])
+        for (x, y) in ((nx - 2, ny - 1), (nx - 1, ny - 2)):
+            img.putpixel((x, y), WHITE[6])
+        hx, hy = nx - 9, ny - 9
+        for (x, y, col) in ((hx, hy, ICE[6]), (hx + 1, hy, ICE[4]), (hx, hy + 1, ICE[4])):
+            if 0 <= x < 16 and 0 <= y < 16:
+                img.putpixel((x, y), col)
+    return img
+
+
+def depth_compass_frames() -> list[Image.Image]:
+    """Kompass der Tiefe (32 Bilder wie der Kompass von Minecraft: _16 zeigt nach oben, _24 nach rechts, _00 nach unten): ein rundes
+    Gehäuse aus Schwarzeisen mit Öse, ein Zifferblatt aus violettem Tiefenglas mit vier Seelenmarken, die Nadel mit leuchtender
+    Seelenspitze und eisernem Ende."""
+    cxc, cyc = 7.5, 8.5
+    base = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    px = base.load()
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x + 0.5 - cxc, y + 0.5 - cyc
+            d = math.hypot(dx, dy)
+            if d < 4.6:
+                px[x, y] = DEEP_GLASS[3] if d < 2.0 else DEEP_GLASS[2] if d < 3.6 else DEEP_GLASS[1]
+            elif d < 6.7:
+                light = -(dx + dy) / max(0.01, d) * 0.7071
+                inner = d < 5.4
+                level = 3 + round((-light if inner else light) * 1.6)
+                px[x, y] = BLACK_IRON[max(1, min(6, level))]
+    throw.outline(base, (16, 12, 22, 255))
+    px = base.load()
+    for (x, y, c) in ((7, 0, BLACK_IRON[6]), (8, 0, BLACK_IRON[5]), (6, 1, BLACK_IRON[5]), (9, 1, BLACK_IRON[3])):
+        px[x, y] = c
+    for (x, y) in ((7, 5), (11, 8), (7, 12), (3, 8)):
+        px[x, y] = SOUL[4]
+    for (x, y) in ((5, 7), (10, 10)):
+        px[x, y] = DEEP_GLASS[5]                               # zwei Funken im Glas
+    frames = []
+    for frame in range(32):
+        img = base.copy()
+        p = img.load()
+        a = (frame - 16) / 32.0 * math.tau
+        sx, sy = math.sin(a), -math.cos(a)
+        tail: dict[tuple[int, int], tuple] = {}
+        tip: dict[tuple[int, int], int] = {}
+        for i in range(49):
+            t = -2.6 + 6.2 * i / 48
+            q = (math.floor(cxc + sx * t), math.floor(cyc + sy * t))
+            if t < -0.4:
+                tail[q] = IRON[3] if t > -1.6 else IRON[2]
+            elif t > 0.4:
+                k = 3 if t < 1.3 else 4 if t < 2.2 else 5 if t < 3.0 else 6
+                tip[q] = max(tip.get(q, 0), k)
+        for q, c in tail.items():
+            if q not in tip:
+                p[q] = c
+        for q, k in tip.items():
+            p[q] = SOUL[k]
+        p[7, 8] = BLACK_IRON[5]
+        frames.append(img)
+    return frames
+
+
+def deathwatch_ring() -> Image.Image:
+    """Ring der Totenwache: ein Reif aus Knochen, darauf in spitzovaler Fassung ein Seelenstein."""
+    return acc.ring(BONE, SOUL, "marquise")
+
+
+def forge_heart() -> Image.Image:
+    """Essenherz: an einer Kette aus Schwarzeisen ein Herz aus glühender Kohle in einem Käfig aus Schwarzeisen (Rahmen und zwei Stäbe)."""
+    c = acc.Canvas()
+    acc.chain(c, BLACK_IRON, bottom=6.6)
+    stone = acc.heart(7.5, 11.0, 3.5)
+    frame = acc.grow(stone, 1) - stone
+    c.shade(frame, BLACK_IRON, "metal", cuts=(0.0, 0.4, 0.75, 0.93), low=1)
+    # die Kohle glüht von innen: hell in der Mitte, dunkelrot am Rand, zwei dunkle Risse
+    glow = {}
+    for (x, y) in stone:
+        d = math.hypot(x + 0.5 - 7.2, y + 0.5 - 10.9)
+        glow[(x, y)] = 6 if d < 1.1 else 5 if d < 2.0 else 4 if d < 2.8 else 3
+    for (x, y) in ((5, 12), (6, 12), (10, 10), (9, 13)):
+        if (x, y) in stone:
+            glow[(x, y)] = 1
+    c.paint(stone, EMBER, "gem", glow)
+    for (x, y) in ((7, 6), (8, 6)):
+        c.put(x, y, BLACK_IRON, "metal", 4)
+    return c.image(prefer=("gem", "metal"))
+
+
+def frost_heart() -> Image.Image:
+    """Frostherz: an einer Silberkette ein Herz aus Gletschereis in silberner Fassung, ringsum vier kleine Eiszacken wie bei einem
+    Schneestern."""
+    c = acc.Canvas()
+    acc.chain(c, SILVER, bottom=6.4)
+    crystal = acc.star(7.5, 11.0, 4.6, 1.9, 6)
+    acc.gem_shade(c, crystal, ICE)
+    core = acc.ell(7.5, 11.0, 1.3, 1.3)
+    for (x, y) in core:
+        c.put(x, y, WHITE, "core", 6 if (x, y) == (7, 10) else 5)
+    for (x, y) in ((7, 6), (8, 6)):
+        c.put(x, y, SILVER, "metal", 5)
+    return c.image(prefer=("core", "gem", "metal"))
+
+
+def abyss_pearl() -> Image.Image:
+    """Tiefenperle: an einer Kette aus Meersilber eine schwarze Perle mit grünblauem Schimmer, gefasst in eine kleine Muschel aus
+    grüner Bronze."""
+    c = acc.Canvas()
+    acc.chain(c, SEA_SILVER, bottom=6.4)
+    shell = st.polygon([(7.5, 15.4), (3.0, 10.6), (3.6, 9.2), (7.5, 11.0), (11.4, 9.2), (12.0, 10.6)])
+    c.shade(shell, VERDIGRIS, "shell", cuts=(0.0, 0.4, 0.75, 0.93), low=1)
+    for (x, y) in shell:
+        if (x + y) % 3 == 0 and y > 11:
+            c.put(x, y, VERDIGRIS, "shell", 2)                 # die Rippen der Muschel
+    pearl = acc.ell(7.5, 9.6, 2.9, 2.9)
+    c.shade(pearl, BLACK_PEARL, "gem", cuts=(-0.3, 0.2, 0.6, 0.88), low=1)
+    c.put(6, 8, BLACK_PEARL, "gem", 6)
+    c.put(7, 8, BLACK_PEARL, "gem", 5)
+    c.put(9, 11, SOUL, "sheen", 3)
+    c.put(8, 11, SOUL, "sheen", 2)
+    for (x, y) in ((7, 6), (8, 6)):
+        c.put(x, y, SEA_SILVER, "metal", 4)
+    return c.image(prefer=("gem", "sheen", "shell", "metal"))
+
+
+# =============================================================================
 # Ausgabe
 # =============================================================================
 
@@ -825,6 +1134,19 @@ def build(put: Callable[[str, Image.Image], None]) -> None:
     put("block/dungeon_locked_chest_front", chest_side(True, False))
     put("block/dungeon_locked_chest_top", chest_side(False, True))
     put("block/dungeon_locked_chest_lock", chest_lock())
+    # seit 3.2.7: die Beute der Dungeonarten und der Kompass der Tiefe
+    put("item/grave_sickle", grave_sickle())
+    put("item/ember_hammer", ember_hammer())
+    put("item/tide_dagger", tide_dagger())
+    put("item/rime_bow", rime_bow_icon(0))
+    for pull in (1, 2, 3):
+        put(f"item/rime_bow_pulling_{pull - 1}", rime_bow_icon(pull))
+    for index, frame in enumerate(depth_compass_frames()):
+        put(f"item/depth_compass_{index:02d}", frame)
+    put("item/deathwatch_ring", deathwatch_ring())
+    put("item/forge_heart", forge_heart())
+    put("item/frost_heart", frost_heart())
+    put("item/abyss_pearl", abyss_pearl())
 
 
 if __name__ == "__main__":

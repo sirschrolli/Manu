@@ -126,6 +126,7 @@ public final class KingdomsAtWar {
         ModFeatureTypes.BIOME_MODIFIERS.register(modBus);
         io.github.sirschrolli.kingdomsatwar.worldgen.tree.ModTrees.TRUNK_PLACERS.register(modBus);
         io.github.sirschrolli.kingdomsatwar.loot.ModLootModifiers.SERIALIZERS.register(modBus);
+        io.github.sirschrolli.kingdomsatwar.loot.ModLootConditions.CONDITIONS.register(modBus);
         io.github.sirschrolli.kingdomsatwar.worldgen.tree.ModTrees.FOLIAGE_PLACERS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
         ModGameTests.TEST_FUNCTIONS.register(modBus);

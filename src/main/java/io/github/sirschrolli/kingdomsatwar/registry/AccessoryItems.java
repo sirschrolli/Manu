@@ -26,7 +26,8 @@ public final class AccessoryItems {
             DeferredItem<AccessoryItem> item = ModItems.ITEMS.registerItem(accessory.id(), p -> new AccessoryItem(accessory, p),
                     p -> {
                         Item.Properties properties = p.stacksTo(1).rarity(accessory.rarity());
-                        return accessory == Accessory.EMBER_AMULET || accessory == Accessory.JAILER_BRACELET ? properties.fireResistant() : properties;
+                        return accessory == Accessory.EMBER_AMULET || accessory == Accessory.JAILER_BRACELET || accessory == Accessory.FORGE_HEART
+                                ? properties.fireResistant() : properties;
                     });
             ITEMS_MUTABLE.put(accessory, item);
             ModItems.EQUIPMENT_TAB.add(item);
