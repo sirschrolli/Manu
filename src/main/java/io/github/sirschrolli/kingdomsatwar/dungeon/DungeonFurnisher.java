@@ -131,9 +131,13 @@ public final class DungeonFurnisher {
             int x = cx + o[0];
             int z = cz + o[1];
             if (this.springFits(x, y0, z)) {
+                // ein Brunnen: an den Ecken Pfeilerstümpfe mit brennenden Kerzen, dazwischen ein Rand aus Stufen
                 for (int dx = -1; dx <= 1; dx++) {
                     for (int dz = -1; dz <= 1; dz++) {
-                        if (dx != 0 || dz != 0) {
+                        if (dx != 0 && dz != 0) {
+                            this.set(x + dx, y0, z + dz, this.s.trim());
+                            this.set(x + dx, y0 + 1, z + dz, DungeonBuilder.candles(2 + Math.floorMod(dx + dz * 3, 2)));
+                        } else if (dx != 0 || dz != 0) {
                             this.set(x + dx, y0, z + dz, this.slab(SlabType.BOTTOM));
                         }
                     }

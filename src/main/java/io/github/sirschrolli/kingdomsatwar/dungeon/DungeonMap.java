@@ -76,6 +76,15 @@ public final class DungeonMap {
         }
     }
 
+    /** Für die Vorführung: eine fertig gezeichnete Karte der Ebene {@code floor}. */
+    public static ItemStack mapFor(ServerLevel level, DungeonWorlds.Dungeon dungeon, int floor) {
+        ItemStack stack = create(level, dungeon);
+        if (!stack.isEmpty()) {
+            paint(level, stack, dungeon, floor);
+        }
+        return stack;
+    }
+
     /** Beim Hinausgehen: Die Karte bleibt im Dungeon. */
     static void forget(ServerPlayer player) {
         PAINTED.remove(player.getUUID());

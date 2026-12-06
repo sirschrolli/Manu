@@ -37,15 +37,28 @@ public final class DungeonClient {
     // Dichter Nebel
     // =====================================================================================
 
-    /** Dichter Nebel: Die Sicht endet nach neun Blöcken (mit dem Talisman der Wahrheit nach doppelt so vielen). */
+    /**
+     * Dichter Nebel: Die Sicht endet nach neun Blöcken (mit dem Talisman der Wahrheit nach doppelt so vielen). Flackernde Lichter: Wenn
+     * sie erlöschen, rückt die Finsternis bis auf ein paar Schritte heran (als schwarzer Nebel – auch ohne Anzeige, F1, bleibt es dunkel).
+     */
     @SubscribeEvent
     static void onFog(net.neoforged.neoforge.client.event.ViewportEvent.RenderFog event) {
-        if (bane() != DungeonBane.THICK_FOG) {
+        DungeonBane bane = bane();
+        Minecraft minecraft = Minecraft.getInstance();
+        boolean talisman = io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.truth(minecraft.player);
+        float far;
+        if (bane == DungeonBane.THICK_FOG) {
+            far = talisman ? 18.0f : 9.0f;
+        } else if (bane == DungeonBane.FLICKERING_LIGHTS && minecraft.level != null) {
+            float dark = blackout(minecraft.level.getGameTime(), talisman);
+            if (dark <= 0.01f) {
+                return;
+            }
+            far = 2.5f + (1.0f - dark) * 25.0f;
+        } else {
             return;
         }
-        Minecraft minecraft = Minecraft.getInstance();
-        float far = io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.truth(minecraft.player) ? 18.0f : 9.0f;
-        event.setNearPlaneDistance(Math.min(event.getNearPlaneDistance(), 1.0f));
+        event.setNearPlaneDistance(Math.min(event.getNearPlaneDistance(), far * 0.15f));
         event.setFarPlaneDistance(Math.min(event.getFarPlaneDistance(), far));
         net.minecraft.client.renderer.fog.FogData data = event.getFogData();
         data.skyEnd = Math.min(data.skyEnd, far);
@@ -54,10 +67,17 @@ public final class DungeonClient {
 
     @SubscribeEvent
     static void onFogColor(net.neoforged.neoforge.client.event.ViewportEvent.ComputeFogColor event) {
-        if (bane() == DungeonBane.THICK_FOG) {
+        DungeonBane bane = bane();
+        Minecraft minecraft = Minecraft.getInstance();
+        if (bane == DungeonBane.THICK_FOG) {
             event.setRed(0.30f);
             event.setGreen(0.31f);
             event.setBlue(0.34f);
+        } else if (bane == DungeonBane.FLICKERING_LIGHTS && minecraft.level != null) {
+            float light = 1.0f - blackout(minecraft.level.getGameTime(), io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.truth(minecraft.player));
+            event.setRed(event.getRed() * light);
+            event.setGreen(event.getGreen() * light);
+            event.setBlue(event.getBlue() * light);
         }
     }
 
@@ -65,7 +85,6 @@ public final class DungeonClient {
     // Flackernde Lichter
     // =====================================================================================
 
-    static final net.minecraft.resources.Identifier BLACKOUT = KingdomsAtWar.id("dungeon_blackout");
     /** Alle halbe Minute (mit dem Talisman alle Minute) erlöschen die Lichter: erst ein Flackern, dann Finsternis, dann kommen sie wieder. */
     static final int FLICKER_CYCLE = 600;
     static final int FLICKER_LENGTH = 100;
@@ -87,22 +106,6 @@ public final class DungeonClient {
             return 0.94f;
         }
         return 0.94f * (1.0f - (t - 78) / 22.0f);
-    }
-
-    @SubscribeEvent
-    static void registerLayers(net.neoforged.neoforge.client.event.RegisterGuiLayersEvent event) {
-        event.registerBelowAll(BLACKOUT, DungeonClient::renderBlackout);
-    }
-
-    private static void renderBlackout(net.minecraft.client.gui.GuiGraphicsExtractor g, net.minecraft.client.DeltaTracker delta) {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level == null || bane() != DungeonBane.FLICKERING_LIGHTS) {
-            return;
-        }
-        float dark = blackout(minecraft.level.getGameTime(), io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.truth(minecraft.player));
-        if (dark > 0.01f) {
-            g.fill(0, 0, g.guiWidth(), g.guiHeight(), (int) (dark * 255.0f) << 24);
-        }
     }
 
     /** Wenn die Lichter erlöschen, zischt es. */
