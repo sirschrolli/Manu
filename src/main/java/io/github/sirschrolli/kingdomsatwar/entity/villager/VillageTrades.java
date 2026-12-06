@@ -401,6 +401,57 @@ public final class VillageTrades {
         return list;
     }
 
+    /**
+     * Die Waren der Reisenden in den Herbergen (seit 3.2.6; die Karte mit dem roten X und das Anwerben des Söldners kommen dazu, siehe
+     * {@link io.github.sirschrolli.kingdomsatwar.inn.TravelerEntity}): Der Pilger hat Wegzehrung, Kerzen und einen Heiltrank, der
+     * Kaufmann seltene Waren aus fernen Ländern (und kauft Gold und Diamanten), der Söldner, was man zum Kämpfen braucht.
+     */
+    public static List<Offer> innTraveler(String kind, RegistryAccess registries, long seed) {
+        RandomSource random = RandomSource.create(seed);
+        List<Offer> list = new ArrayList<>();
+        switch (kind) {
+            case "pilgrim" -> {
+                list.add(Offer.buy(Items.BREAD, 3, 3));
+                list.add(Offer.buy(Items.CANDLE, 2, 4));
+                list.add(Offer.buy(Items.TORCH, 8, 2));
+                list.add(Offer.buy(PotionContents.createItemStack(Items.POTION, Potions.HEALING), 16));
+                List<ItemStack> food = new ArrayList<>(List.of(stack(Items.APPLE, 3), stack(Items.HONEY_BOTTLE, 1), stack(Items.GLOW_BERRIES, 4),
+                        stack(Items.SWEET_BERRIES, 6), stack(Items.DRIED_KELP, 6)));
+                ItemStack extra = food.get(random.nextInt(food.size()));
+                list.add(Offer.buy(extra, 3 + extra.getCount() / 2));
+            }
+            case "merchant" -> {
+                List<Offer> rare = new ArrayList<>(List.of(Offer.buy(Items.SPYGLASS, 1, 30), Offer.buy(Items.NAUTILUS_SHELL, 1, 24),
+                        Offer.buy(Items.AMETHYST_SHARD, 6, 12), Offer.buy(Items.GLOW_INK_SAC, 3, 12), Offer.buy(Items.EXPERIENCE_BOTTLE, 3, 27),
+                        Offer.buy(Items.GOLDEN_APPLE, 1, 40), Offer.buy(Items.SADDLE, 1, 30), Offer.buy(Items.COCOA_BEANS, 6, 9),
+                        Offer.buy(Items.BLAZE_POWDER, 2, 18), Offer.buy(Items.GHAST_TEAR, 1, 36), Offer.buy(Items.ECHO_SHARD, 1, 54),
+                        Offer.buy(Items.SNIFFER_EGG, 1, 90), Offer.buy(io.github.sirschrolli.kingdomsatwar.registry.Cuisine.EMBER_PEPPER.get(), 3, 12),
+                        Offer.buy(pickItem(random, Items.COAST_ARMOR_TRIM_SMITHING_TEMPLATE, Items.DUNE_ARMOR_TRIM_SMITHING_TEMPLATE,
+                                Items.WILD_ARMOR_TRIM_SMITHING_TEMPLATE, Items.SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE,
+                                Items.VEX_ARMOR_TRIM_SMITHING_TEMPLATE), 1, 60)));
+                for (int i = 0; i < 5; i++) {
+                    list.add(rare.remove(random.nextInt(rare.size())));
+                }
+                Offer book = book(registries, random);
+                if (book != null) {
+                    list.add(book);
+                }
+                list.add(Offer.sell(Items.DIAMOND, 1, 15));
+                list.add(Offer.sell(Items.GOLD_INGOT, 2, 9));
+            }
+            case "mercenary" -> {
+                list.add(Offer.buy(Items.ARROW, 16, 8));
+                list.add(Offer.buy(io.github.sirschrolli.kingdomsatwar.registry.Camps.BANDAGE.get(), 2, 8));
+                list.add(Offer.buy(Items.SHIELD, 1, 22));
+                list.add(Offer.buy(enchanted(registries, random, Items.IRON_SWORD, 8), 45));
+                list.add(Offer.sell(Items.IRON_INGOT, 3, 9));
+            }
+            default -> {
+            }
+        }
+        return list;
+    }
+
     // =====================================================================================
     // Wechselnde Waren
     // =====================================================================================

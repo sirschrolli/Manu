@@ -316,7 +316,20 @@ public final class Trading {
             return Result.MISSING_COINS;
         }
         ItemStack goods = offer.get().copy();
-        if (bagUpgrade) {
+        // seit 3.2.6: einen Söldner aus der Herberge für einen Tag anwerben
+        io.github.sirschrolli.kingdomsatwar.inn.TravelerEntity hired = null;
+        if (offer.special().equals(io.github.sirschrolli.kingdomsatwar.inn.TravelerEntity.HIRE_OFFER)) {
+            if (!(citizen instanceof io.github.sirschrolli.kingdomsatwar.inn.TravelerEntity traveler)) {
+                return Result.NOTHING;
+            }
+            Component refusal = traveler.hireRefusal(player);
+            if (refusal != null) {
+                player.sendOverlayMessage(refusal.copy().withStyle(ChatFormatting.GRAY));
+                return Result.NOTHING;
+            }
+            hired = traveler;
+            goods = ItemStack.EMPTY;
+        } else if (bagUpgrade) {
             if (FishBag.forUpgrade(player).isEmpty()) {
                 player.sendOverlayMessage(Component.translatable("gui.kingdomsatwar.trade.missing_bag").withStyle(ChatFormatting.GRAY));
                 return Result.NOTHING;
@@ -340,6 +353,9 @@ public final class Trading {
                     player.inventoryMenu.getCraftSlots());
         }
         Coins.pay(player, offer.giveCoins());
+        if (hired != null) {
+            hired.hire(player);
+        }
         if (bagUpgrade) {
             // der Beutel wächst, sein Inhalt bleibt
             FishBag.upgrade(player);
@@ -373,6 +389,17 @@ public final class Trading {
     private static ItemStack special(ServerPlayer player, LivingEntity trader, String id) {
         ServerLevel level = player.level();
         ServerLevel overworld = level.getServer().overworld();
+        if (id.equals(io.github.sirschrolli.kingdomsatwar.inn.TravelerEntity.RUMOR_MAP)) {
+            // seit 3.2.6: die Reisenden der Herberge zeichnen den Ort, von dem sie erzählt haben, mit einem roten X auf eine Karte
+            if (!(trader instanceof io.github.sirschrolli.kingdomsatwar.inn.TravelerEntity traveler) || traveler.newsTarget() == null
+                    || traveler.newsPlace() == null || level != overworld) {
+                player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.trade.no_target").withStyle(ChatFormatting.GRAY));
+                return ItemStack.EMPTY;
+            }
+            ItemStack map = Maps.explorerMap(overworld, traveler.newsTarget(), "item.kingdomsatwar.map.rumor");
+            map.set(net.minecraft.core.component.DataComponents.ITEM_NAME, Component.translatable("item.kingdomsatwar.map.rumor", traveler.newsPlace()));
+            return map;
+        }
         if (id.equals("realm_map")) {
             ItemStack map = level == overworld ? Maps.realmMap(overworld, player.blockPosition()) : null;
             if (map == null) {
