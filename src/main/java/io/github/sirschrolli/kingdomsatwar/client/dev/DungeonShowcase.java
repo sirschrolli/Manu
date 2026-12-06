@@ -1,7 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.client.dev;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
-import io.github.sirschrolli.kingdomsatwar.block.dungeon.DungeonGateBlock;
 import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonBane;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonPlan;
@@ -12,7 +11,6 @@ import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonStyle;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonWorlds;
 import io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity;
-import io.github.sirschrolli.kingdomsatwar.registry.Dungeons;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -58,10 +56,11 @@ final class DungeonShowcase {
     /** Ein Dungeon der Vorführung: Art, Samen, Nummer, Grundriss und die Kameras (Befehle mit Namen). */
     private record Show(DungeonTheme theme, long seed, int index, DungeonPlan plan, List<String[]> shots) {}
 
-    static void dungeons(Deque<Step> steps) {
+    /** Die Vorführung: die vier Eingänge, dann je Art ein Dungeon ({@code gatesOnly}: nur die Eingänge). */
+    static void dungeons(Deque<Step> steps, boolean gatesOnly) {
         Stage stage = new Stage();
         List<Show> shows = new ArrayList<>();
-        for (DungeonTheme theme : DungeonTheme.values()) {
+        for (DungeonTheme theme : gatesOnly ? new DungeonTheme[0] : DungeonTheme.values()) {
             long seed = pick(theme, BUILDS[theme.ordinal()], TRAPS[theme.ordinal()]);
             int index = FIRST + theme.ordinal();
             DungeonPlan plan = DungeonPlan.of(seed);
@@ -97,16 +96,23 @@ final class DungeonShowcase {
         steps.add(Step.until(() -> stage.lit, 6000));
         steps.add(Step.waitTicks(40));
 
-        // die vier Eingänge in der Oberwelt, jeder schräg von vorn
+        // die vier Eingänge in der Oberwelt, jeder schräg von vorn (und einer von der Seite, damit man den Hügel sieht)
         for (DungeonTheme theme : DungeonTheme.values()) {
             BlockPos at = entrance(theme);
             steps.add(Step.command(String.format(Locale.ROOT, "execute in minecraft:overworld run tp @s %s", look(
-                    new Vec3(at.getX() + 6.5, at.getY() + 4.2, at.getZ() + 13.5), new Vec3(at.getX() + 0.5, at.getY() + 2.4, at.getZ() + 0.5)))));
+                    new Vec3(at.getX() + 9.5, at.getY() + 5.5, at.getZ() + 17.5), new Vec3(at.getX() + 0.5, at.getY() + 3.4, at.getZ() - 1.5)))));
             steps.add(Step.waitTicks(theme.ordinal() == 0 ? 60 : 25));
             steps.add(Step.waitForChunks(1500));
             steps.add(Step.waitTicks(15));
             steps.add(Step.screenshot("dungeon_eingang_" + theme.id()));
         }
+        BlockPos side = entrance(DungeonTheme.CRYPT);
+        steps.add(Step.command(String.format(Locale.ROOT, "execute in minecraft:overworld run tp @s %s", look(
+                new Vec3(side.getX() + 24.5, side.getY() + 11.5, side.getZ() + 12.5), new Vec3(side.getX() + 0.5, side.getY() + 4.0, side.getZ() - 6.5)))));
+        steps.add(Step.waitTicks(25));
+        steps.add(Step.waitForChunks(1500));
+        steps.add(Step.waitTicks(15));
+        steps.add(Step.screenshot("dungeon_eingang_huegel"));
 
         for (Show show : shows) {
             for (int k = 0; k < show.shots().size(); k++) {
@@ -162,24 +168,24 @@ final class DungeonShowcase {
 
     /** Wo der Eingang dieser Art steht (Fuß des Schlunds). */
     private static BlockPos entrance(DungeonTheme theme) {
-        return GATES.offset(-48 + theme.ordinal() * 32, 0, 0);
+        return GATES.offset(-60 + theme.ordinal() * 40, 0, 0);
     }
 
     private static void build(ServerLevel overworld, List<Show> shows, Stage stage) {
         // die Eingänge: ein Streifen Land, darauf die vier Tore nebeneinander
-        fill(overworld, GATES.offset(-68, -5, -20), GATES.offset(68, -2, 24), Blocks.DIRT.defaultBlockState());
-        fill(overworld, GATES.offset(-68, -1, -20), GATES.offset(68, -1, 24), Blocks.GRASS_BLOCK.defaultBlockState());
-        fill(overworld, GATES.offset(-68, 0, -20), GATES.offset(68, 16, 24), Blocks.AIR.defaultBlockState());
+        fill(overworld, GATES.offset(-84, -5, -28), GATES.offset(84, -2, 26), Blocks.DIRT.defaultBlockState());
+        fill(overworld, GATES.offset(-84, -1, -28), GATES.offset(84, -1, 26), Blocks.GRASS_BLOCK.defaultBlockState());
+        fill(overworld, GATES.offset(-84, 0, -28), GATES.offset(84, 18, 26), Blocks.AIR.defaultBlockState());
         for (DungeonTheme theme : DungeonTheme.values()) {
             BlockPos at = entrance(theme);
             io.github.sirschrolli.kingdomsatwar.worldgen.site.SitePiece piece = io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteSamples.dungeon(at, theme);
             net.minecraft.world.level.levelgen.structure.BoundingBox all = net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(
-                    at.offset(-16, -10, -16), at.offset(16, 14, 16));
+                    at.offset(-18, -12, -26), at.offset(18, 16, 16));
             piece.postProcess(overworld, overworld.structureManager(), overworld.getChunkSource().getGenerator(), overworld.getRandom(), all,
                     net.minecraft.world.level.ChunkPos.containing(at), at);
         }
         List<CompletableFuture<?>> pending = new ArrayList<>();
-        lightOf(overworld, GATES, 72, pending);
+        lightOf(overworld, GATES, 90, pending);
         DungeonWorlds worlds = DungeonWorlds.of(overworld.getServer());
         ServerPlayer player = overworld.getServer().getPlayerList().getPlayers().getFirst();
         for (Show show : shows) {
@@ -258,24 +264,6 @@ final class DungeonShowcase {
         for (int cx = (center.getX() - radius) >> 4; cx <= (center.getX() + radius) >> 4; cx++) {
             for (int cz = (center.getZ() - radius) >> 4; cz <= (center.getZ() + radius) >> 4; cz++) {
                 pending.add(light.waitForPendingTasks(cx, cz));
-            }
-        }
-    }
-
-    /** Ein Torbogen aus Stein (fünf breit, fünf hoch), darin der Schlund der Art (drei mal drei). */
-    private static void arch(ServerLevel level, BlockPos base, DungeonTheme theme) {
-        BlockState frame = switch (theme) {
-            case CRYPT -> Blocks.CHISELED_STONE_BRICKS.defaultBlockState();
-            case FORGE -> Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState();
-            case ICE -> Blocks.PACKED_ICE.defaultBlockState();
-            case SUNKEN -> Blocks.PRISMARINE_BRICKS.defaultBlockState();
-        };
-        BlockState gate = Dungeons.DUNGEON_GATE.get().defaultBlockState().setValue(DungeonGateBlock.AXIS, Direction.Axis.X)
-                .setValue(DungeonGateBlock.THEME, theme);
-        for (int dx = -2; dx <= 2; dx++) {
-            for (int y = 0; y <= 4; y++) {
-                boolean inner = Math.abs(dx) <= 1 && y >= 1 && y <= 3;
-                level.setBlock(base.offset(dx, y, 0), inner ? gate : frame, Block.UPDATE_CLIENTS);
             }
         }
     }

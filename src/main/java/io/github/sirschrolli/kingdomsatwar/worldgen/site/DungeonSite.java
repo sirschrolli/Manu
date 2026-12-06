@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
@@ -17,6 +18,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SeaPickleBlock;
 import net.minecraft.world.level.block.SkullBlock;
@@ -28,15 +30,15 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
 /**
- * Der Eingang eines Dungeons (seit 3.2.5): ein steinernes Tor, halb in einen Hügel gebaut, und darin der Schlund – wer hineintritt,
- * wird in den Dungeon dahinter gezogen ({@link io.github.sirschrolli.kingdomsatwar.dungeon.DungeonWorlds}). Welcher Art der Dungeon ist,
- * entscheidet die Gegend:
+ * Der Eingang eines Dungeons (seit 3.2.5): ein steinernes Tor in der Stirn eines runden Hügels, links und rechts Flügelmauern, die mit
+ * dem Hang absteigen, und darin der Schlund – wer hineintritt, wird in den Dungeon dahinter gezogen
+ * ({@link io.github.sirschrolli.kingdomsatwar.dungeon.DungeonWorlds}). Welcher Art der Dungeon ist, entscheidet die Gegend:
  *
  * <ul>
- *   <li>im Schnee das <b>Frosttor</b> – Packeis und Blaueis, Eiszapfen, Eisstacheln ringsum;</li>
+ *   <li>im Schnee das <b>Frosttor</b> – Packeis und Blaueis, Eiszapfen, Eisstacheln ringsum, ein verschneiter Hügel;</li>
  *   <li>in Wüste, Steppe und Tafelland das <b>Glutportal</b> – Schwarzstein und Basalt, Magma in Rinnen, Ketten, Feuerschalen;</li>
  *   <li>am Strand und im Sumpf das <b>Flutentor</b> – Prismarin im Sand, Meeresleuchten, Pfützen mit Seegras;</li>
- *   <li>sonst das <b>Gruftportal</b> – verwitterte Steinziegel, Grabsteine mit Kerzen, Wächterstatuen.</li>
+ *   <li>sonst das <b>Gruftportal</b> – verwitterte Steinziegel, Grabsteine mit Kerzen, Wächterstatuen, ein grüner Hügel mit Büschen.</li>
  * </ul>
  *
  * <p>Eigene Koordinaten: der Fuß des Schlunds bei (0, 0, 0), y = 0 ist der erste freie Block über dem Boden; der Schlund blickt nach
@@ -44,6 +46,13 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  */
 final class DungeonSite {
     private DungeonSite() {}
+
+    /** Wie weit der Hügel zu den Seiten reicht (|x|). */
+    private static final int SIDE = 15;
+    /** Die hinterste Reihe des Hügels (z). */
+    private static final int BACK = -22;
+    /** Bis wohin die Flügelmauern neben dem Tor reichen (|x|). */
+    private static final int WING = 7;
 
     static Optional<Structure.GenerationStub> plan(Structure.GenerationContext context, SiteTerrain terrain, long seed) {
         BlockPos origin = Kit.land(context, terrain, 6, 3);
@@ -59,7 +68,7 @@ final class DungeonSite {
     }
 
     static BoundingBox box(BlockPos origin, Rotation rotation) {
-        return SitePiece.box(origin, rotation, -13, -8, -13, 13, 12, 13);
+        return SitePiece.box(origin, rotation, -SIDE, -12, BACK, SIDE, 14, 13);
     }
 
     /** Welche Art von Dungeon in dieser Gegend: Kälte, Strand und Sumpf, Hitze – sonst eine Gruft. */
@@ -77,68 +86,263 @@ final class DungeonSite {
         return DungeonTheme.CRYPT;
     }
 
+    /** Die Baustoffe einer Art: Hügel (Oberfläche, Füllung, Gestein), Weg (zwei Sorten, Rand), Tor und Flügelmauern. */
+    private record Look(BlockState top, BlockState fill, BlockState rock, BlockState path, BlockState path2, BlockState edge,
+            BlockState pillar, BlockState lintel, BlockState key, BlockState sill, BlockState wall, BlockState wall2, Block stairs,
+            Block slab) {}
+
+    private static Look look(DungeonTheme theme) {
+        return switch (theme) {
+            case ICE -> {
+                BlockState rime = ModBlocks.RIME_STONE.base().get().defaultBlockState();
+                yield new Look(Kit.s(Blocks.SNOW_BLOCK), Kit.s(Blocks.PACKED_ICE), Kit.s(Blocks.BLUE_ICE),
+                        Kit.s(Blocks.PACKED_ICE), rime, Kit.s(Blocks.SNOW_BLOCK),
+                        Kit.s(Blocks.PACKED_ICE), Kit.s(Blocks.PACKED_ICE), Kit.s(Blocks.BLUE_ICE), Kit.s(Blocks.POLISHED_DIORITE),
+                        Kit.s(Blocks.PACKED_ICE), rime, ModBlocks.RIME_STONE.stairs().get(), ModBlocks.RIME_STONE.slab().get());
+            }
+            case FORGE -> new Look(Kit.s(Blocks.BLACKSTONE), Kit.s(Blocks.BASALT), Kit.s(Blocks.MAGMA_BLOCK),
+                    Kit.s(Blocks.POLISHED_BLACKSTONE), Kit.s(Blocks.SMOOTH_BASALT), Kit.s(Blocks.BLACKSTONE),
+                    Kit.s(Blocks.POLISHED_BLACKSTONE_BRICKS), Kit.s(Blocks.POLISHED_BLACKSTONE), Kit.s(Blocks.GILDED_BLACKSTONE),
+                    Kit.s(Blocks.CHISELED_POLISHED_BLACKSTONE), Kit.s(Blocks.POLISHED_BLACKSTONE_BRICKS),
+                    Kit.s(Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS), Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS,
+                    Blocks.POLISHED_BLACKSTONE_BRICK_SLAB);
+            case SUNKEN -> new Look(Kit.s(Blocks.SAND), Kit.s(Blocks.SANDSTONE), Kit.s(Blocks.PRISMARINE),
+                    Kit.s(Blocks.PRISMARINE_BRICKS), Kit.s(Blocks.DARK_PRISMARINE), Kit.s(Blocks.SAND),
+                    Kit.s(Blocks.PRISMARINE_BRICKS), Kit.s(Blocks.DARK_PRISMARINE), Kit.s(Blocks.SEA_LANTERN), Kit.s(Blocks.DARK_PRISMARINE),
+                    Kit.s(Blocks.PRISMARINE_BRICKS), Kit.s(Blocks.PRISMARINE), Blocks.PRISMARINE_BRICK_STAIRS, Blocks.PRISMARINE_BRICK_SLAB);
+            case CRYPT -> new Look(Kit.s(Blocks.GRASS_BLOCK), Kit.s(Blocks.DIRT), Kit.s(Blocks.MOSSY_COBBLESTONE),
+                    Kit.s(Blocks.STONE_BRICKS), Kit.s(Blocks.MOSSY_STONE_BRICKS), Kit.s(Blocks.CRACKED_STONE_BRICKS),
+                    Kit.s(Blocks.STONE_BRICKS), Kit.s(Blocks.STONE_BRICKS), Kit.s(Blocks.CHISELED_STONE_BRICKS),
+                    Kit.s(Blocks.CHISELED_STONE_BRICKS), Kit.s(Blocks.STONE_BRICKS), Kit.s(Blocks.MOSSY_STONE_BRICKS),
+                    Blocks.STONE_BRICK_STAIRS, Blocks.STONE_BRICK_SLAB);
+        };
+    }
+
     static void build(VillageBuilder b, SitePiece piece) {
         DungeonTheme theme = DungeonTheme.values()[Math.floorMod(piece.data(0), DungeonTheme.values().length)];
+        Look look = look(theme);
+        int[][] hill = hill(b);
+        Kit.pad(b, 8.0, look.top(), look.fill(), 10);
+        mound(b, look, hill);
+        path(b, look);
+        gate(b, theme, look);
+        wings(b, look, hill);
+        dress(b, theme, hill);
         switch (theme) {
-            case ICE -> {
-                Kit.pad(b, 8.0, Blocks.SNOW_BLOCK.defaultBlockState(), Blocks.PACKED_ICE.defaultBlockState(), 10);
-                mound(b, Blocks.SNOW_BLOCK.defaultBlockState(), Blocks.PACKED_ICE.defaultBlockState(), Blocks.BLUE_ICE.defaultBlockState());
-                path(b, Blocks.PACKED_ICE.defaultBlockState(), ModBlocks.RIME_STONE.base().get().defaultBlockState(), Blocks.SNOW_BLOCK.defaultBlockState());
-                gate(b, theme, Blocks.PACKED_ICE.defaultBlockState(), Blocks.PACKED_ICE.defaultBlockState(), Blocks.BLUE_ICE.defaultBlockState(),
-                        ModBlocks.RIME_STONE.stairs().get(), Blocks.POLISHED_DIORITE.defaultBlockState());
-                ice(b);
-            }
-            case FORGE -> {
-                Kit.pad(b, 8.0, Blocks.BLACKSTONE.defaultBlockState(), Blocks.BASALT.defaultBlockState(), 10);
-                mound(b, Blocks.BLACKSTONE.defaultBlockState(), Blocks.BASALT.defaultBlockState(), Blocks.MAGMA_BLOCK.defaultBlockState());
-                path(b, Blocks.POLISHED_BLACKSTONE.defaultBlockState(), Blocks.SMOOTH_BASALT.defaultBlockState(), Blocks.BLACKSTONE.defaultBlockState());
-                gate(b, theme, Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), Blocks.POLISHED_BLACKSTONE.defaultBlockState(),
-                        Blocks.GILDED_BLACKSTONE.defaultBlockState(), Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState());
-                forge(b);
-            }
-            case SUNKEN -> {
-                Kit.pad(b, 8.0, Blocks.SAND.defaultBlockState(), Blocks.SANDSTONE.defaultBlockState(), 10);
-                mound(b, Blocks.SAND.defaultBlockState(), Blocks.SANDSTONE.defaultBlockState(), Blocks.PRISMARINE.defaultBlockState());
-                path(b, Blocks.PRISMARINE_BRICKS.defaultBlockState(), Blocks.DARK_PRISMARINE.defaultBlockState(), Blocks.SAND.defaultBlockState());
-                gate(b, theme, Blocks.PRISMARINE_BRICKS.defaultBlockState(), Blocks.DARK_PRISMARINE.defaultBlockState(), Blocks.SEA_LANTERN.defaultBlockState(),
-                        Blocks.PRISMARINE_BRICK_STAIRS, Blocks.DARK_PRISMARINE.defaultBlockState());
-                sunken(b);
-            }
-            default -> {
-                Kit.pad(b, 8.0, Blocks.GRASS_BLOCK.defaultBlockState(), Blocks.DIRT.defaultBlockState(), 10);
-                mound(b, Blocks.GRASS_BLOCK.defaultBlockState(), Blocks.DIRT.defaultBlockState(), Blocks.MOSSY_COBBLESTONE.defaultBlockState());
-                path(b, Blocks.STONE_BRICKS.defaultBlockState(), Blocks.MOSSY_STONE_BRICKS.defaultBlockState(), Blocks.CRACKED_STONE_BRICKS.defaultBlockState());
-                gate(b, theme, Blocks.STONE_BRICKS.defaultBlockState(), Blocks.STONE_BRICKS.defaultBlockState(), Blocks.CHISELED_STONE_BRICKS.defaultBlockState(),
-                        Blocks.STONE_BRICK_STAIRS, Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
-                crypt(b);
-            }
+            case ICE -> ice(b);
+            case FORGE -> forge(b);
+            case SUNKEN -> sunken(b);
+            case CRYPT -> crypt(b);
         }
     }
 
-    /** Der Hügel hinter dem Tor: Erde (oder Schnee, Schwarzstein, Sand) über einem Kern, hier und da tritt der Stein der Art hervor. */
-    private static void mound(VillageBuilder b, BlockState top, BlockState fill, BlockState vein) {
-        for (int x = -7; x <= 7; x++) {
-            for (int z = -9; z <= -1; z++) {
-                double d = Math.abs(x) * 0.75 + Math.max(0, -z - 2) * 0.7 + (b.noise(x, 33, z) - 0.5) * 1.6;
-                int height = (int) Math.round(7.5 - d);
-                for (int y = 0; y < height; y++) {
-                    boolean surface = y == height - 1;
-                    BlockState state = surface ? top : b.chance(x, y, z, 0.12f) ? vein : fill;
+    // =====================================================================================
+    // Der Hügel
+    // =====================================================================================
+
+    /**
+     * Wie hoch der Hügel in jeder Spalte ist (x −15..15, z −22..−1): eine runde Kuppe hinter dem Tor, sanft gewellt, nach allen Seiten
+     * in Stufen von höchstens einem Block – so zeigt jede Stufe ihr Gras (ihren Schnee, Sand, Schwarzstein) und nirgends steht eine
+     * nackte Wand aus Erde. Vorne ist er über dem Tor so hoch wie dessen Sturz und steigt dahinter Stufe um Stufe an; neben dem Tor
+     * fällt er mit den Flügelmauern ab, weiter draußen bis auf den Boden.
+     */
+    static int[][] hill(VillageBuilder b) {
+        int[][] h = new int[2 * SIDE + 1][-BACK];
+        for (int i = 0; i < h.length; i++) {
+            for (int k = 0; k < h[i].length; k++) {
+                int x = i - SIDE;
+                int z = BACK + k;
+                double dx = x * 0.95;
+                double dz = z + 6.5;
+                double d = Math.sqrt(dx * dx + dz * dz);
+                double rise = d < 4.0 ? 11.2 - 0.9 * d * d / 8.0 : 13.0 - 0.9 * d;
+                int height = Math.max(0, (int) Math.floor(rise + 2.0 * (smooth(b, x, z) - 0.5)));
+                if (z == -1) {
+                    height = Math.min(height, Math.abs(x) <= WING ? 7 : 1);
+                }
+                h[i][k] = height;
+            }
+        }
+        // höchstens ein Block je Schritt: von links hinten nach rechts vorne, dann zurück (ringsum liegt der Boden, vorne die Mauer)
+        for (int i = 0; i < h.length; i++) {
+            for (int k = 0; k < h[i].length; k++) {
+                int left = i > 0 ? h[i - 1][k] : 0;
+                int back = k > 0 ? h[i][k - 1] : 0;
+                h[i][k] = Math.min(h[i][k], Math.min(left, back) + 1);
+            }
+        }
+        for (int i = h.length - 1; i >= 0; i--) {
+            for (int k = h[i].length - 1; k >= 0; k--) {
+                int right = i < h.length - 1 ? h[i + 1][k] : 0;
+                int front = k < h[i].length - 1 ? h[i][k + 1] : h[i][k];
+                h[i][k] = Math.min(h[i][k], Math.min(right, front) + 1);
+            }
+        }
+        return h;
+    }
+
+    /** Die Höhe des Hügels in der Spalte (x, z) – 0 außerhalb. */
+    static int height(int[][] hill, int x, int z) {
+        int i = x + SIDE;
+        int k = z - BACK;
+        return i < 0 || i >= hill.length || k < 0 || k >= hill[i].length ? 0 : hill[i][k];
+    }
+
+    /** Sanftes Auf und Ab (0..1): ein grobes Netz aus festem Zufall (alle fünf Blöcke), dazwischen gleitend. */
+    private static double smooth(VillageBuilder b, int x, int z) {
+        int gx = Math.floorDiv(x, 5);
+        int gz = Math.floorDiv(z, 5);
+        double fx = (x - gx * 5) / 5.0;
+        double fz = (z - gz * 5) / 5.0;
+        double near = lerp(b.noise(gx, 77, gz), b.noise(gx + 1, 77, gz), fx);
+        double far = lerp(b.noise(gx, 77, gz + 1), b.noise(gx + 1, 77, gz + 1), fx);
+        return lerp(near, far, fz);
+    }
+
+    private static double lerp(double a, double b, double t) {
+        return a + (b - a) * t;
+    }
+
+    /** Tritt an dieser Stelle der Hügeloberfläche das Gestein hervor? */
+    private static boolean rocky(VillageBuilder b, int x, int h, int z) {
+        return b.chance(x, h + 40, z, 0.07f);
+    }
+
+    /**
+     * Der Hügel: oben die Oberfläche der Art, hier und da Gestein, darunter die Füllung; nach unten bis zum festen Grund aufgefüllt
+     * (nichts schwebt), darüber frei von Bäumen und Gestrüpp.
+     */
+    private static void mound(VillageBuilder b, Look look, int[][] hill) {
+        for (int x = -SIDE; x <= SIDE; x++) {
+            for (int z = BACK; z <= -1; z++) {
+                int h = height(hill, x, z);
+                if (h <= 0) {
+                    continue;
+                }
+                for (int y = -1; y > -12 && !VillageBuilder.isSolidGround(b.get(x, y, z)); y--) {
+                    b.set(x, y, z, look.fill());
+                }
+                for (int y = 0; y < h; y++) {
+                    BlockState state;
+                    if (y == h - 1) {
+                        state = rocky(b, x, h, z) ? look.rock() : look.top();
+                    } else {
+                        state = b.chance(x, y, z, 0.12f) ? look.rock() : look.fill();
+                    }
                     b.set(x, y, z, state);
+                }
+                for (int y = h; y < h + 14; y++) {
+                    BlockState old = b.get(x, y, z);
+                    if (old.is(BlockTags.LOGS) || old.is(BlockTags.LEAVES) || old.is(BlockTags.REPLACEABLE) || old.is(BlockTags.FLOWERS)) {
+                        b.set(x, y, z, Blocks.AIR.defaultBlockState());
+                    }
                 }
             }
         }
     }
 
+    /**
+     * Die Flügelmauern links und rechts des Tors (z = 0): so hoch wie der Hang dahinter, oben eine Treppe, die nach außen absteigt
+     * (oder eine Stufe, wo der Hang eben bleibt); unten bis zum festen Grund gemauert.
+     */
+    private static void wings(VillageBuilder b, Look look, int[][] hill) {
+        for (int side : new int[] {-1, 1}) {
+            Direction toGate = side > 0 ? Direction.WEST : Direction.EAST;
+            for (int ax = 4; ax <= WING; ax++) {
+                int x = side * ax;
+                int h = height(hill, x, -1);
+                if (h <= 0) {
+                    break;
+                }
+                for (int y = -1; y > -12 && (y == -1 || !VillageBuilder.isSolidGround(b.get(x, y, 0))); y--) {
+                    b.set(x, y, 0, look.wall());
+                }
+                for (int y = 0; y < h; y++) {
+                    b.set(x, y, 0, b.chance(x, y, 0, 0.3f) ? look.wall2() : look.wall());
+                }
+                boolean down = height(hill, x + side, -1) < h;
+                b.set(x, h, 0, down ? VillageBuilder.stairs(look.stairs(), toGate, Half.BOTTOM) : look.slab().defaultBlockState());
+            }
+        }
+    }
+
+    /** Was auf dem Hügel wächst und liegt: Gras, Farn und Büsche; Schneewehen und Eisbrocken; trockenes Gras; Basaltzacken. */
+    private static void dress(VillageBuilder b, DungeonTheme theme, int[][] hill) {
+        BlockState leaves = Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
+        for (int x = -SIDE; x <= SIDE; x++) {
+            for (int z = BACK; z <= -1; z++) {
+                int h = height(hill, x, z);
+                if (h <= 0 || z == -1 && Math.abs(x) <= 3 || rocky(b, x, h, z)) {
+                    continue;
+                }
+                float r = b.noise(x, 55, z);
+                switch (theme) {
+                    case ICE -> {
+                        if (r < 0.03f) {
+                            b.set(x, h, z, Blocks.PACKED_ICE.defaultBlockState());
+                        } else if (r < 0.6f) {
+                            b.set(x, h, z, Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 1 + Math.floorMod(x * 5 + z * 3, 3)));
+                        }
+                    }
+                    case FORGE -> {
+                        if (r < 0.04f) {
+                            int tall = 1 + Math.floorMod(x + z, 2);
+                            for (int y = h; y < h + tall; y++) {
+                                b.set(x, y, z, Blocks.BASALT.defaultBlockState());
+                            }
+                        }
+                    }
+                    case SUNKEN -> {
+                        if (r < 0.035f) {
+                            b.set(x, h, z, Blocks.DEAD_BUSH.defaultBlockState());
+                        } else if (r < 0.10f) {
+                            b.set(x, h, z, Blocks.SHORT_DRY_GRASS.defaultBlockState());
+                        }
+                    }
+                    case CRYPT -> {
+                        if (r < 0.02f && h >= 3) {
+                            bush(b, hill, x, z, leaves);
+                        } else if (r < 0.045f) {
+                            b.set(x, h, z, Blocks.BUSH.defaultBlockState());
+                        } else if (r < 0.10f) {
+                            b.set(x, h, z, Blocks.FERN.defaultBlockState());
+                        } else if (r < 0.36f) {
+                            b.set(x, h, z, Blocks.SHORT_GRASS.defaultBlockState());
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** Ein Laubbusch: zwei Blöcke hoch, ringsum ein paar Blätter auf den Nachbarn (nur dort, wo der Hang nicht höher ist). */
+    private static void bush(VillageBuilder b, int[][] hill, int x, int z, BlockState leaves) {
+        int h = height(hill, x, z);
+        b.set(x, h, z, leaves);
+        b.set(x, h + 1, z, leaves);
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            int nx = x + dir.getStepX();
+            int nz = z + dir.getStepZ();
+            int nh = height(hill, nx, nz);
+            if (nh > 0 && nh <= h && (nz < -1 || Math.abs(nx) > 3) && b.chance(nx, 58, nz, 0.6f)) {
+                b.set(nx, nh, nz, leaves);
+            }
+        }
+    }
+
+    // =====================================================================================
+    // Weg und Tor
+    // =====================================================================================
+
     /** Der Weg zum Tor: drei breit, an den Rändern ausgefranst, aus zwei Sorten Stein. */
-    private static void path(VillageBuilder b, BlockState main, BlockState second, BlockState edge) {
+    private static void path(VillageBuilder b, Look look) {
         for (int z = 1; z <= 9; z++) {
             for (int x = -2; x <= 2; x++) {
                 boolean rim = Math.abs(x) == 2;
                 if (rim && b.chance(x, -1, z, 0.45f) || z > 6 && b.chance(x, -2, z, 0.35f)) {
                     continue;
                 }
-                b.set(x, -1, z, rim ? edge : b.chance(x, -3, z, 0.3f) ? second : main);
+                b.set(x, -1, z, rim ? look.edge() : b.chance(x, -3, z, 0.3f) ? look.path2() : look.path());
                 for (int y = 0; y <= 4; y++) {
                     b.set(x, y, z, Blocks.AIR.defaultBlockState());
                 }
@@ -150,49 +354,52 @@ final class DungeonSite {
      * Das Tor: zwei Pfeiler (fünf hoch), darüber der Sturz mit überkragenden Stufen und einem Schlussstein, unten eine Schwelle, hinten
      * eine Wand; dazwischen der Schlund der Art (drei breit, fünf hoch).
      */
-    private static void gate(VillageBuilder b, DungeonTheme theme, BlockState pillar, BlockState lintel, BlockState key, Block stairs,
-            BlockState sill) {
+    private static void gate(VillageBuilder b, DungeonTheme theme, Look look) {
         BlockState portal = Dungeons.DUNGEON_GATE.get().defaultBlockState().setValue(DungeonGateBlock.AXIS, Direction.Axis.X)
                 .setValue(DungeonGateBlock.THEME, theme);
         for (int y = -1; y <= 6; y++) {
             for (int x = -3; x <= 3; x++) {
-                b.set(x, y, -1, lintel);
+                b.set(x, y, -1, look.lintel());
             }
         }
         for (int x = -2; x <= 2; x++) {
-            b.set(x, -1, 0, sill);
+            b.set(x, -1, 0, look.sill());
         }
         for (int y = 0; y <= 4; y++) {
-            b.set(-2, y, 0, pillar);
-            b.set(2, y, 0, pillar);
+            b.set(-2, y, 0, look.pillar());
+            b.set(2, y, 0, look.pillar());
             for (int x = -1; x <= 1; x++) {
                 b.set(x, y, 0, portal);
             }
         }
         for (int x = -2; x <= 2; x++) {
-            b.set(x, 5, 0, lintel);
+            b.set(x, 5, 0, look.lintel());
         }
-        b.set(-3, 5, 0, VillageBuilder.stairs(stairs, Direction.EAST, Half.TOP));
-        b.set(3, 5, 0, VillageBuilder.stairs(stairs, Direction.WEST, Half.TOP));
-        b.set(0, 6, 0, key);
-        b.set(-1, 6, 0, VillageBuilder.stairs(stairs, Direction.EAST, Half.BOTTOM));
-        b.set(1, 6, 0, VillageBuilder.stairs(stairs, Direction.WEST, Half.BOTTOM));
+        b.set(-3, 5, 0, VillageBuilder.stairs(look.stairs(), Direction.EAST, Half.TOP));
+        b.set(3, 5, 0, VillageBuilder.stairs(look.stairs(), Direction.WEST, Half.TOP));
+        b.set(0, 6, 0, look.key());
+        b.set(-1, 6, 0, VillageBuilder.stairs(look.stairs(), Direction.EAST, Half.BOTTOM));
+        b.set(1, 6, 0, VillageBuilder.stairs(look.stairs(), Direction.WEST, Half.BOTTOM));
         // Sockel vor den Pfeilern
         for (int x : new int[] {-2, 2}) {
-            b.set(x, 0, 1, VillageBuilder.stairs(stairs, Direction.NORTH, Half.BOTTOM));
+            b.set(x, 0, 1, VillageBuilder.stairs(look.stairs(), Direction.NORTH, Half.BOTTOM));
         }
     }
+
+    // =====================================================================================
+    // Was vor dem Tor steht
+    // =====================================================================================
 
     /** Die Gruft: Wächterstatuen mit Schädeln, Grabsteine mit Kerzen, Seelenlaternen unter dem Sturz, Spinnweben. */
     private static void crypt(VillageBuilder b) {
         for (int x : new int[] {-4, 4}) {
-            b.set(x, -1, 1, Blocks.STONE_BRICKS.defaultBlockState());
-            b.set(x, 0, 1, Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
-            b.set(x, 1, 1, Blocks.STONE_BRICKS.defaultBlockState());
-            b.set(x, 2, 1, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, 0));
+            b.set(x, -1, 2, Blocks.STONE_BRICKS.defaultBlockState());
+            b.set(x, 0, 2, Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
+            b.set(x, 1, 2, Blocks.STONE_BRICKS.defaultBlockState());
+            b.set(x, 2, 2, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, 0));
             b.set(x - Integer.signum(x), 4, 0, Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
         }
-        int[][] graves = {{-5, 4}, {-4, 7}, {5, 5}, {4, 8}, {-6, 9}};
+        int[][] graves = {{-5, 5}, {-4, 8}, {5, 6}, {4, 9}, {-6, 9}};
         for (int[] g : graves) {
             b.set(g[0], 0, g[1], Blocks.STONE_BRICK_WALL.defaultBlockState());
             if (b.chance(g[0], 1, g[1], 0.6f)) {
@@ -201,7 +408,7 @@ final class DungeonSite {
             }
         }
         b.set(-1, 4, 1, Blocks.COBWEB.defaultBlockState());
-        b.set(3, 4, 1, Blocks.COBWEB.defaultBlockState());
+        b.set(1, 4, 1, Blocks.COBWEB.defaultBlockState());
     }
 
     /** Die Schmiede: Magma in Rinnen links und rechts des Wegs, Feuerschalen, Ketten vom Sturz, ein Amboss. */
@@ -212,8 +419,8 @@ final class DungeonSite {
                 b.set(x - Integer.signum(x), -1, z, Blocks.POLISHED_BLACKSTONE.defaultBlockState());
                 b.set(x + Integer.signum(x), -1, z, Blocks.POLISHED_BLACKSTONE.defaultBlockState());
             }
-            b.set(x, 0, 1, Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState());
-            b.set(x, 1, 1, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.SIGNAL_FIRE, false));
+            b.set(x, 0, 2, Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState());
+            b.set(x, 1, 2, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.SIGNAL_FIRE, false));
             for (int y = 3; y <= 4; y++) {
                 b.set(x - Integer.signum(x), y, 0, Blocks.IRON_CHAIN.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Y));
             }
@@ -224,7 +431,7 @@ final class DungeonSite {
 
     /** Das Eis: Eisstacheln ringsum, Eiszapfen unter dem Sturz, Schneewehen. */
     private static void ice(VillageBuilder b) {
-        int[][] spikes = {{-6, 0, 5}, {-5, 3, 3}, {6, 1, 4}, {5, 4, 2}, {-7, 6, 2}, {7, 7, 3}, {-4, 8, 2}};
+        int[][] spikes = {{-6, 2, 5}, {-5, 4, 3}, {6, 2, 4}, {5, 5, 2}, {-8, 6, 2}, {8, 7, 3}, {-4, 9, 2}};
         for (int[] s : spikes) {
             int h = s[2];
             for (int y = 0; y < h; y++) {
