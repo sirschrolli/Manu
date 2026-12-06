@@ -27,6 +27,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
@@ -35,6 +36,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.enchanting.GetEnchantmentLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
@@ -139,7 +141,150 @@ public final class DungeonBaneEvents {
                     }
                 }
             }
+            case PHANTOMS, THE_PURSUER, DOPPELGANGER, LIGHT_FINGERS, WILL_O_WISP -> DungeonHaunts.tick(bane, player, inside);
+            case CRUMBLING_GROUND, CAVE_IN, SEALED_HALLS, WANDERING_WALLS, FALSE_DOORS -> DungeonShifts.tick(bane, player);
+            case CARTOGRAPHER -> DungeonMap.tick(player);
+            case HEALING_SPRINGS -> {
+                // in der Quelle (sprudelndes Wasser über Seelensand) heilt das Leben schnell
+                BlockPos feet = player.blockPosition();
+                if (level.getBlockState(feet).is(Blocks.BUBBLE_COLUMN) && level.getBlockState(feet.below()).is(Blocks.SOUL_SAND)
+                        && player.getHealth() < player.getMaxHealth()) {
+                    player.heal(1.5f);
+                    level.sendParticles(ParticleTypes.HEART, player.getX(), player.getY() + 1.9, player.getZ(), 1, 0.3, 0.2, 0.3, 0.0);
+                }
+            }
             default -> { }
+        }
+    }
+
+    // =====================================================================================
+    // Tote Magie
+    // =====================================================================================
+
+    /** Tote Magie: die Gegenstände der Spieler darin (nach Identität, alle zehn Ticks neu gesammelt) – ihre Verzauberungen schweigen. */
+    private static volatile Set<ItemStack> deadMagic = Set.of();
+    /** Dasselbe für die Träger des Talismans der Wahrheit: Ihre Verzauberungen wirken halb. */
+    private static volatile Set<ItemStack> halfMagic = Set.of();
+
+    @SubscribeEvent
+    static void onEnchantments(GetEnchantmentLevelEvent event) {
+        Set<ItemStack> dead = deadMagic;
+        Set<ItemStack> half = halfMagic;
+        if (dead.isEmpty() && half.isEmpty() || !(event.getStack() instanceof ItemStack stack)) {
+            return;
+        }
+        if (dead.contains(stack)) {
+            event.getEnchantments().removeIf(holder -> true);
+        } else if (half.contains(stack)) {
+            for (var holder : List.copyOf(event.getEnchantments().keySet())) {
+                event.getEnchantments().set(holder, event.getEnchantments().getLevel(holder) / 2);
+            }
+        }
+    }
+
+    /** Sammelt, was die Spieler unter toter Magie bei sich tragen. */
+    private static void gatherDeadMagic(net.minecraft.server.MinecraftServer server) {
+        Set<ItemStack> dead = null;
+        Set<ItemStack> half = null;
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (playerBane(player) != DungeonBane.DEAD_MAGIC) {
+                continue;
+            }
+            Set<ItemStack> into;
+            if (io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.truth(player)) {
+                into = half = half != null ? half : java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+            } else {
+                into = dead = dead != null ? dead : java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+            }
+            var inventory = player.getInventory();
+            for (int k = 0; k < inventory.getContainerSize(); k++) {
+                if (!inventory.getItem(k).isEmpty()) {
+                    into.add(inventory.getItem(k));
+                }
+            }
+            for (net.minecraft.world.entity.EquipmentSlot slot : net.minecraft.world.entity.EquipmentSlot.values()) {
+                if (!player.getItemBySlot(slot).isEmpty()) {
+                    into.add(player.getItemBySlot(slot));
+                }
+            }
+        }
+        deadMagic = dead != null ? dead : Set.of();
+        halfMagic = half != null ? half : Set.of();
+    }
+
+    // =====================================================================================
+    // Truhenmonster und Schatztruhen
+    // =====================================================================================
+
+    static final String BITTEN = "kaw_mimic_bitten";
+    static final String RICH = "kaw_treasure_rolled";
+    /** Truhen, deren Deckel nach dem Biss gleich wieder zuschlägt. */
+    private record Lid(ServerLevel level, BlockPos pos, long at) {}
+    private static final List<Lid> LIDS = new ArrayList<>();
+
+    /** Jede dritte Truhe (nach ihrem Ort) ist ein Truhenmonster – oder, beim Truhenjäger, eine Schatztruhe. */
+    public static boolean mimic(BlockPos pos) {
+        return Math.floorMod(pos.getX() * 7 + pos.getY() * 13 + pos.getZ() * 31, 3) == 0;
+    }
+
+    /**
+     * Truhenmonster: Wer eine noch volle Truhe öffnen will, die ein Truhenmonster ist, den beißt sie (einmal; danach ist sie zahm).
+     * Truhenjäger: Dieselben Truhen sind Schatztruhen – ihre Beute wird zweimal gewürfelt. Die verschlossene Schatztruhe bleibt, wie sie ist.
+     */
+    private static void chest(PlayerInteractEvent.RightClickBlock event, ServerPlayer player, DungeonBane bane) {
+        ServerLevel level = player.level();
+        BlockPos pos = event.getPos();
+        if (!(level.getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest) || chest.getLootTable() == null
+                || chest.getLootTable() == io.github.sirschrolli.kingdomsatwar.loot.ModLootTables.DUNGEON_LOCKED || !mimic(pos)) {
+            return;
+        }
+        net.minecraft.nbt.CompoundTag data = chest.getPersistentData();
+        if (bane == DungeonBane.MIMICS) {
+            if (data.getBooleanOr(BITTEN, false)) {
+                return;
+            }
+            data.putBoolean(BITTEN, true);
+            chest.setChanged();
+            event.setCanceled(true);
+            level.blockEvent(pos, level.getBlockState(pos).getBlock(), 1, 1);
+            LIDS.add(new Lid(level, pos.immutable(), level.getGameTime() + 6));
+            level.playSound(null, pos, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 1.0f, 0.6f);
+            level.playSound(null, pos, SoundEvents.EVOKER_FANGS_ATTACK, SoundSource.HOSTILE, 1.0f, 0.8f);
+            level.sendParticles(ParticleTypes.CRIT, pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5, 12, 0.3, 0.2, 0.3, 0.2);
+            float damage = io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.truth(player) ? 3.0f : 6.0f;
+            player.hurtServer(level, DungeonTraps.trap(level), damage);
+            Vec3 push = player.position().subtract(Vec3.atCenterOf(pos)).multiply(1.0, 0.0, 1.0);
+            push = push.lengthSqr() < 1.0e-4 ? Vec3.ZERO : push.normalize().scale(0.7);
+            player.setDeltaMovement(push.add(0.0, 0.3, 0.0));
+            player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(player));
+            player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.dungeon.mimic").withStyle(ChatFormatting.DARK_RED));
+        } else {
+            if (data.getBooleanOr(RICH, false)) {
+                return;
+            }
+            data.putBoolean(RICH, true);
+            chest.setChanged();
+            var table = chest.getLootTable();
+            long seed = chest.getLootTableSeed();
+            chest.unpackLootTable(player);
+            net.minecraft.world.level.storage.loot.LootParams params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, player)
+                    .withLuck(player.getLuck())
+                    .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+            level.getServer().reloadableRegistries().getLootTable(table).fill(chest, params, seed ^ 0x5EED5EEDL);
+            level.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 16, 0.3, 0.3, 0.3, 0.05);
+            level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.2f, 1.2f);
+            player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.dungeon.treasure_chest").withStyle(ChatFormatting.GOLD));
+        }
+    }
+
+    /** Wer außerhalb eines Dungeons ins Spiel kommt, trägt keinen grauen Schleier mehr. */
+    @SubscribeEvent
+    static void onLogin(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && !DungeonWorlds.isRealm(player.level())) {
+            player.removePostEffect(DungeonBane.GREY_VEIL_EFFECT);
+            player.removePostEffect(DungeonBane.GREY_VEIL_HALF);
         }
     }
 
@@ -266,7 +411,15 @@ public final class DungeonBaneEvents {
     /** Gier: Mit jeder ungeöffneten Truhe, die jemand aufmacht, werden die Gegner im Dungeon stärker. */
     @SubscribeEvent
     static void onOpen(PlayerInteractEvent.RightClickBlock event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || playerBane(player) != DungeonBane.GREED) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        DungeonBane bane = playerBane(player);
+        if (bane == DungeonBane.MIMICS || bane == DungeonBane.MIMIC_HUNTER) {
+            chest(event, player, bane);
+            return;
+        }
+        if (bane != DungeonBane.GREED) {
             return;
         }
         if (player.level().getBlockEntity(event.getPos()) instanceof RandomizableContainerBlockEntity chest && chest.getLootTable() != null) {
@@ -286,6 +439,19 @@ public final class DungeonBaneEvents {
 
     @SubscribeEvent
     static void onServerTick(ServerTickEvent.Post event) {
+        if (event.getServer().getTickCount() % 10 == 0) {
+            gatherDeadMagic(event.getServer());
+        }
+        if (!LIDS.isEmpty()) {
+            LIDS.removeIf(lid -> {
+                if (lid.level().getGameTime() < lid.at()) {
+                    return false;
+                }
+                lid.level().blockEvent(lid.pos(), lid.level().getBlockState(lid.pos()).getBlock(), 1, 0);
+                lid.level().playSound(null, lid.pos(), SoundEvents.CHEST_CLOSE, SoundSource.BLOCKS, 1.0f, 0.6f);
+                return true;
+            });
+        }
         if (!SPOILING.isEmpty()) {
             spoiling = true;
             try {

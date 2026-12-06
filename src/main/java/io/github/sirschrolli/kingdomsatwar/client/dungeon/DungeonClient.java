@@ -33,6 +33,93 @@ public final class DungeonClient {
         }
     }
 
+    // =====================================================================================
+    // Dichter Nebel
+    // =====================================================================================
+
+    /** Dichter Nebel: Die Sicht endet nach neun Blöcken (mit dem Talisman der Wahrheit nach doppelt so vielen). */
+    @SubscribeEvent
+    static void onFog(net.neoforged.neoforge.client.event.ViewportEvent.RenderFog event) {
+        if (bane() != DungeonBane.THICK_FOG) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        float far = io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.truth(minecraft.player) ? 18.0f : 9.0f;
+        event.setNearPlaneDistance(Math.min(event.getNearPlaneDistance(), 1.0f));
+        event.setFarPlaneDistance(Math.min(event.getFarPlaneDistance(), far));
+        net.minecraft.client.renderer.fog.FogData data = event.getFogData();
+        data.skyEnd = Math.min(data.skyEnd, far);
+        data.cloudEnd = Math.min(data.cloudEnd, far);
+    }
+
+    @SubscribeEvent
+    static void onFogColor(net.neoforged.neoforge.client.event.ViewportEvent.ComputeFogColor event) {
+        if (bane() == DungeonBane.THICK_FOG) {
+            event.setRed(0.30f);
+            event.setGreen(0.31f);
+            event.setBlue(0.34f);
+        }
+    }
+
+    // =====================================================================================
+    // Flackernde Lichter
+    // =====================================================================================
+
+    static final net.minecraft.resources.Identifier BLACKOUT = KingdomsAtWar.id("dungeon_blackout");
+    /** Alle halbe Minute (mit dem Talisman alle Minute) erlöschen die Lichter: erst ein Flackern, dann Finsternis, dann kommen sie wieder. */
+    static final int FLICKER_CYCLE = 600;
+    static final int FLICKER_LENGTH = 100;
+
+    /** Wie finster es gerade ist (0 hell, 1 schwarz) – aus der Spielzeit, für alle gleich. */
+    public static float blackout(long time, boolean talisman) {
+        int cycle = talisman ? FLICKER_CYCLE * 2 : FLICKER_CYCLE;
+        long n = Math.floorDiv(time, cycle);
+        long start = n * cycle + Math.floorMod((n * 0x9E3779B97F4A7C15L) >>> 33, cycle - FLICKER_LENGTH - 20);
+        long t = time - start;
+        if (t < 0 || t >= FLICKER_LENGTH) {
+            return 0.0f;
+        }
+        if (t < 24) {
+            // das Flackern: kurz aus, kurz an, unregelmäßig
+            return (0b101101001101L >> (t / 2) & 1) == 1 ? 0.8f : 0.05f;
+        }
+        if (t < 78) {
+            return 0.94f;
+        }
+        return 0.94f * (1.0f - (t - 78) / 22.0f);
+    }
+
+    @SubscribeEvent
+    static void registerLayers(net.neoforged.neoforge.client.event.RegisterGuiLayersEvent event) {
+        event.registerBelowAll(BLACKOUT, DungeonClient::renderBlackout);
+    }
+
+    private static void renderBlackout(net.minecraft.client.gui.GuiGraphicsExtractor g, net.minecraft.client.DeltaTracker delta) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || bane() != DungeonBane.FLICKERING_LIGHTS) {
+            return;
+        }
+        float dark = blackout(minecraft.level.getGameTime(), io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.truth(minecraft.player));
+        if (dark > 0.01f) {
+            g.fill(0, 0, g.guiWidth(), g.guiHeight(), (int) (dark * 255.0f) << 24);
+        }
+    }
+
+    /** Wenn die Lichter erlöschen, zischt es. */
+    @SubscribeEvent
+    static void onClientTick(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || minecraft.player == null || minecraft.isPaused() || bane() != DungeonBane.FLICKERING_LIGHTS) {
+            return;
+        }
+        boolean talisman = io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.truth(minecraft.player);
+        long time = minecraft.level.getGameTime();
+        if (blackout(time, talisman) > 0.5f && blackout(time - 1, talisman) < 0.5f) {
+            minecraft.level.playLocalSound(minecraft.player.getX(), minecraft.player.getEyeY(), minecraft.player.getZ(),
+                    net.minecraft.sounds.SoundEvents.CANDLE_EXTINGUISH, net.minecraft.sounds.SoundSource.AMBIENT, 0.6f, 0.7f, false);
+        }
+    }
+
     /** Beute aus einer Truhe des Dungeons trägt einen Hinweis: Sie ist verloren, wenn man im Dungeon stirbt. */
     @SubscribeEvent
     static void onTooltip(net.neoforged.neoforge.event.entity.player.ItemTooltipEvent event) {

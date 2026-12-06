@@ -105,6 +105,114 @@ public final class DungeonFurnisher {
                 || room.kind == Kind.VAULT) {
             this.banners(room);
         }
+        boolean plain = room.kind == Kind.CHAMBER || room.kind == Kind.GUARD || room.kind == Kind.TREASURE || room.kind == Kind.SHRINE
+                || room.kind == Kind.HALL;
+        if (this.d.bane == DungeonBane.HEALING_SPRINGS && plain && room.id % 3 == 0) {
+            this.spring(room);
+        }
+        if (this.d.bane == DungeonBane.FALSE_DOORS && (plain || room.kind == Kind.TRAP) && room.id % 2 == 0) {
+            this.falseDoor(room);
+        }
+    }
+
+    // =====================================================================================
+    // Was Flüche und Segen am Bau ändern
+    // =====================================================================================
+
+    /**
+     * Heilquellen: In jedem dritten Raum sprudelt eine Quelle – ein Becken aus Stufen, in der Mitte Wasser über Seelensand (es sprudelt),
+     * darüber ein sanftes Licht. Wer darin steht, heilt schnell ({@link DungeonBaneEvents}).
+     */
+    private void spring(Room room) {
+        int y0 = DungeonBuilder.y0(room);
+        int cx = (DungeonBuilder.x0(room) + DungeonBuilder.x1(room)) / 2;
+        int cz = (DungeonBuilder.z0(room) + DungeonBuilder.z1(room)) / 2;
+        for (int[] o : new int[][] {{0, 0}, {0, 3}, {3, 0}, {0, -3}, {-3, 0}, {3, 3}, {-3, 3}, {3, -3}, {-3, -3}, {0, 5}, {5, 0}, {0, -5}, {-5, 0}}) {
+            int x = cx + o[0];
+            int z = cz + o[1];
+            if (this.springFits(x, y0, z)) {
+                for (int dx = -1; dx <= 1; dx++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        if (dx != 0 || dz != 0) {
+                            this.set(x + dx, y0, z + dz, this.slab(SlabType.BOTTOM));
+                        }
+                    }
+                }
+                this.set(x, y0 - 1, z, Blocks.SOUL_SAND);
+                this.set(x, y0, z, Blocks.BUBBLE_COLUMN.defaultBlockState().setValue(net.minecraft.world.level.block.BubbleColumnBlock.DRAG_DOWN, false));
+                this.set(x, y0 + 1, z, Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 10));
+                return;
+            }
+        }
+    }
+
+    /** Passt ein Becken (3 × 3) an diese Stelle? Frei bis zwei Blöcke hoch, darunter fester Boden. */
+    private boolean springFits(int x, int y0, int z) {
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                BlockState floor = this.b.get(x + dx, y0 - 1, z + dz);
+                if (!this.b.get(x + dx, y0, z + dz).isAir() || !this.b.get(x + dx, y0 + 1, z + dz).isAir() || floor.isAir() || floor.liquid()
+                        || floor.getBlock() instanceof DungeonSpikesBlock) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Falsche Türen: In einer Mauer, hinter der kein Raum liegt, sitzt eine Tür – dahinter nur eine enge Kammer, am Ende eine Truhe als
+     * Köder, der Boden aus Stachelplatten. Wer hineingeht, den spießen sie auf ({@link DungeonShifts}).
+     */
+    private void falseDoor(Room room) {
+        DungeonPlan plan = this.d.plan;
+        int y0 = DungeonBuilder.y0(room);
+        List<Direction> dirs = new ArrayList<>(Direction.Plane.HORIZONTAL.stream().toList());
+        net.minecraft.util.Util.shuffle(dirs, this.random);
+        for (int i = room.i0; i <= room.i1; i++) {
+            for (int j = room.j0; j <= room.j1; j++) {
+                for (Direction dir : dirs) {
+                    int ni = i + dir.getStepX();
+                    int nj = j + dir.getStepZ();
+                    if (room.covers(ni, nj) || ni < 0 || nj < 0 || ni >= plan.grid || nj >= plan.grid || plan.roomAt(room.floor, ni, nj) != null) {
+                        continue;
+                    }
+                    // die Tür in der Mitte der Mauer, die Kammer dahinter (drei breit, drei tief, vier hoch)
+                    int doorX = i * CELL + CELL / 2 + dir.getStepX() * (CELL / 2);
+                    int doorZ = j * CELL + CELL / 2 + dir.getStepZ() * (CELL / 2);
+                    Direction side = dir.getClockWise();
+                    if (!this.b.get(doorX - dir.getStepX(), y0, doorZ - dir.getStepZ()).isAir()
+                            || !this.b.get(doorX - dir.getStepX(), y0 + 1, doorZ - dir.getStepZ()).isAir()) {
+                        continue;
+                    }
+                    for (int d = 1; d <= 4; d++) {
+                        for (int w = -2; w <= 2; w++) {
+                            int x = doorX + dir.getStepX() * d + side.getStepX() * w;
+                            int z = doorZ + dir.getStepZ() * d + side.getStepZ() * w;
+                            for (int y = y0 - 2; y <= y0 + 4; y++) {
+                                boolean shell = d == 4 || Math.abs(w) == 2 || y <= y0 - 2 || y >= y0 + 4;
+                                BlockState state;
+                                if (shell) {
+                                    state = this.s.wall(x, y, z);
+                                } else if (y == y0 - 1) {
+                                    state = this.s.floor(x, z);
+                                } else if (y == y0) {
+                                    state = DungeonTraps.spikeState();
+                                } else {
+                                    state = Blocks.AIR.defaultBlockState();
+                                }
+                                this.set(x, y, z, state);
+                            }
+                        }
+                    }
+                    // der Köder hinten in der Kammer (auf den Stachelplatten), die Tür in der Mauer
+                    this.chestAt(doorX + dir.getStepX() * 3, y0, doorZ + dir.getStepZ() * 3, dir.getOpposite(), ModLootTables.DUNGEON_ROOM);
+                    this.b.door(doorX, y0, doorZ, this.theme == DungeonTheme.FORGE ? Blocks.IRON_DOOR : Blocks.DARK_OAK_DOOR, dir.getOpposite());
+                    this.set(doorX, y0 + 2, doorZ, this.s.trim());
+                    return;
+                }
+            }
+        }
     }
 
     /** Banner in der Farbe der Art: in der Mitte jeder Wand ohne Durchgang, hoch unter dem Gesims. */
@@ -1394,7 +1502,8 @@ public final class DungeonFurnisher {
 
     /** {@code count} Gegner im Raum (bei der Horde doppelt so viele), verteilt auf freie Stellen. */
     private void mobs(Room room, int count) {
-        if (this.d.bane == DungeonBane.HORDE) {
+        // (die Trugbilder kommen zu den echten Gegnern hinzu: jeder zweite ist falsch)
+        if (this.d.bane == DungeonBane.HORDE || this.d.bane == DungeonBane.PHANTOMS) {
             count *= 2;
         }
         int y0 = DungeonBuilder.y0(room);
@@ -1411,9 +1520,13 @@ public final class DungeonFurnisher {
                 spots.add(new int[] {x, z});
             }
         }
+        int k = 0;
         for (int[] spot : spots) {
             Mob mob = this.create(this.mobType(), spot[0], y0, spot[1], this.random.nextFloat() * 360.0f);
             if (mob != null) {
+                if (this.d.bane == DungeonBane.PHANTOMS && k++ % 2 == 1) {
+                    mob.addTag(DungeonHaunts.PHANTOM_TAG);
+                }
                 this.b.spawn(mob);
             }
         }

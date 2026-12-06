@@ -421,6 +421,42 @@ public final class DungeonBuilder {
     }
 
     /**
+     * Die freie Öffnung des Durchgangs ({@code link}) zwischen dem Feld (i, j) und seinem Nachbarn in Richtung {@code dir} – ohne
+     * Rahmen und Bogenecken, in Weltkoordinaten. Für die Flüche, die Türen schließen oder Gänge verschieben.
+     */
+    public static List<BlockPos> opening(int index, int floor, int i, int j, Direction dir, Link link) {
+        return hole(index, floor, i, j, dir, half(link), high(link), link == Link.ARCH || link == Link.BOSS);
+    }
+
+    /** Ein Durchbruch durch die Mauer zwischen dem Feld (i, j) und seinem Nachbarn (drei breit, drei hoch) – die wandernden Mauern. */
+    public static List<BlockPos> breach(int index, int floor, int i, int j, Direction dir) {
+        return hole(index, floor, i, j, dir, 1, 3, false);
+    }
+
+    private static List<BlockPos> hole(int index, int floor, int i, int j, Direction dir, int half, int high, boolean arch) {
+        if (dir == Direction.WEST || dir == Direction.NORTH) {
+            i += dir.getStepX();
+            j += dir.getStepZ();
+            dir = dir.getOpposite();
+        }
+        boolean alongZ = dir == Direction.EAST;
+        int line = alongZ ? (i + 1) * CELL : (j + 1) * CELL;
+        int mid = alongZ ? j * CELL + CELL / 2 : i * CELL + CELL / 2;
+        int y0 = DungeonRealm.floorY(floor);
+        BlockPos corner = DungeonRealm.corner(index);
+        List<BlockPos> out = new ArrayList<>();
+        for (int y = y0; y < y0 + high; y++) {
+            for (int w = -half; w <= half; w++) {
+                if (arch && y == y0 + high - 1 && Math.abs(w) == half) {
+                    continue;
+                }
+                out.add(corner.offset(alongZ ? line : mid + w, y, alongZ ? mid + w : line));
+            }
+        }
+        return out;
+    }
+
+    /**
      * Wo die Gitterstäbe hinter der Halle des Wächters der Ebene {@code floor} stehen (Weltkoordinaten) – leer, wenn es dort kein
      * Gitter gibt.
      */

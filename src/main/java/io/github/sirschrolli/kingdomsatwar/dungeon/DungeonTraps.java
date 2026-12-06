@@ -596,10 +596,22 @@ public final class DungeonTraps {
                 realm.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
             } else if (now >= crumble.backAt()) {
                 if (realm.getBlockState(pos).isAir()) {
+                    // (wer gerade in der Grube steht, wird nicht eingemauert – die Platte kommt etwas später)
+                    if (!realm.getEntitiesOfClass(LivingEntity.class, new AABB(pos), Entity::isAlive).isEmpty()) {
+                        continue;
+                    }
                     realm.setBlock(pos, crumble.state(), Block.UPDATE_CLIENTS);
                 }
                 it.remove();
             }
+        }
+    }
+
+    /** Für den Fluch „Bröckelnder Boden“: Diese Platte knirscht, bricht um {@code fallAt} weg und kommt um {@code backAt} wieder. */
+    static void crumbleLater(ServerLevel realm, BlockPos pos, BlockState state, long fallAt, long backAt) {
+        if (!CRUMBLING.containsKey(pos)) {
+            CRUMBLING.put(pos.immutable(), new Crumble(realm.dimension(), fallAt, backAt, state));
+            realm.levelEvent(2001, pos, Block.getId(state));
         }
     }
 

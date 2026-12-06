@@ -239,6 +239,12 @@ final class DungeonLang {
         text.add(m + "fallen", "%s has fallen! Right-click them within %s seconds to pick them up.",
                 "%s ist gefallen! Ein Rechtsklick auf ihn in den nächsten %s Sekunden hebt ihn auf.");
         text.add(m + "revived", "%s picks %s up again.", "%s hebt %s wieder auf.");
+        // die übrigen Flüche und Segen (Ende 3.2.5)
+        text.add(m + "thief", "A goblin snatched your %s – catch it!", "Ein Kobold hat dir %s gestohlen – fang ihn!");
+        text.add(m + "thief_gone", "The goblin got away with your %s.", "Der Kobold ist mit %s entkommen.");
+        text.add(m + "mimic", "The chest bites!", "Die Truhe beißt zu!");
+        text.add(m + "treasure_chest", "A treasure chest – twice the loot!", "Eine Schatztruhe – doppelte Beute!");
+        text.add("item.kingdomsatwar.dungeon_map", "Map: %s", "Karte: %s");
     }
 
     private static void bane(HeroLang.Text text, String id, String en, String de, String enDesc, String deDesc) {

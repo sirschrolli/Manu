@@ -242,15 +242,14 @@ public enum DungeonBane {
         return null;
     }
 
-    /** Ist er schon gebaut? (Nur fertige werden gewürfelt.) */
+    /** Ist er schon gebaut? (Nur fertige werden gewürfelt – seit dem Ende von 3.2.5 sind es alle.) */
     public boolean ready() {
-        return switch (this) {
-            case THICK_FOG, FLICKERING_LIGHTS, PHANTOMS, GREY_VEIL, MIMICS, THE_PURSUER, DOPPELGANGER,
-                    CRUMBLING_GROUND, CAVE_IN, SEALED_HALLS, FALSE_DOORS, WANDERING_WALLS, DEAD_MAGIC, LIGHT_FINGERS, WILL_O_WISP, HEALING_SPRINGS,
-                    CARTOGRAPHER, MIMIC_HUNTER -> false;
-            default -> true;
-        };
+        return true;
     }
+
+    /** Der graue Schleier (ein Bildeffekt, den der Server dem Spieler schickt) – mit dem Talisman der Wahrheit nur halb so grau. */
+    static final Identifier GREY_VEIL_EFFECT = KingdomsAtWar.id("grey_veil");
+    static final Identifier GREY_VEIL_HALF = KingdomsAtWar.id("grey_veil_half");
 
     /**
      * Fluch oder Segen eines neuen Dungeons: drei von vier ein Fluch. Spielen mehrere ({@code group}), kommt er jedes zweite Mal aus
@@ -338,6 +337,15 @@ public enum DungeonBane {
         if (player.getHealth() > player.getMaxHealth()) {
             player.setHealth(player.getMaxHealth());
         }
+        player.removePostEffect(GREY_VEIL_EFFECT);
+        player.removePostEffect(GREY_VEIL_HALF);
+    }
+
+    /** Der graue Schleier: der Bildeffekt passend zum Talisman. */
+    private static void veil(ServerPlayer player) {
+        boolean half = io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.truth(player);
+        player.removePostEffect(half ? GREY_VEIL_EFFECT : GREY_VEIL_HALF);
+        player.addPostEffect(half ? GREY_VEIL_HALF : GREY_VEIL_EFFECT);
     }
 
     // =====================================================================================
@@ -355,6 +363,9 @@ public enum DungeonBane {
         }
         player.setData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.DUNGEON_BANE, this.id());
         this.apply(player);
+        if (this == GREY_VEIL) {
+            veil(player);
+        }
     }
 
     /** Beim Hinausgehen (oder Sterben): alles zurück. */
@@ -364,6 +375,9 @@ public enum DungeonBane {
         player.setData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.DUNGEON_BANE, "");
         DungeonBaneEvents.forget(player);
         DungeonGroupBanes.forget(player);
+        DungeonHaunts.forget(player);
+        DungeonShifts.forget(player);
+        DungeonMap.forget(player);
         io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.forget(player);
     }
 
@@ -381,6 +395,9 @@ public enum DungeonBane {
     /** Alle zehn Ticks, solange der Spieler im Dungeon ist. */
     public void tick(ServerPlayer player) {
         this.apply(player);
+        if (this == GREY_VEIL) {
+            veil(player);
+        }
         if (!this.id().equals(player.getData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.DUNGEON_BANE))) {
             player.setData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.DUNGEON_BANE, this.id());
         }
