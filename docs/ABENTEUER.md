@@ -632,7 +632,26 @@ die Treppe, zuunterst die Schatzkammer; außerhalb kein Ziel (die Nadel dreht si
 liegen in eigenen Pools – nie auf den Ebenen 0 und 1, die Grabesruhe ab Ebene 2 (verschlossene Truhen), 3 (verborgene Kammern) und 4
 (Schatzkammern), der Talisman erst ab Ebene 4 (in den Kammern gar nicht).
 
+**Beute bleibt Beute** (seit 3.2.7, `DungeonLoot`): `claim` (lebend hinaus) schließt erst ein offenes Fenster (ein Rucksack schreibt
+zurück, Werkbank und Maus leeren sich ins Gepäck) und nimmt dann das Zeichen von allem im Inventar, an der Maus, im Feld des Inventars
+und am Leib (`WornAccessories`) – mit `unmark` auch aus dem Inhalt (`container` und `bundle_contents`, verschachtelt bis vier Ebenen).
+`settle` (Tod) wirft mit `purge` die Beute aus den Behältern (was Grabesruhe trägt, bleibt), nimmt gezeichnete Ringe und Ketten vom
+Leib und leert auch den Rucksack auf dem Rücken von Beute (das Übrige fällt wie sonst). Wer auf anderem Weg aus einer Dungeonwelt
+kommt (`PlayerChangedDimensionEvent`), dem gehört die Beute ebenso. Neue Münzen aus gezeichneten (`CoinItem.loot`) sind gezeichnet;
+was im Feld des Inventars oder an der Werkbank aus Beute entsteht, auch (`mixin/CraftingMenuMixin` an `slotChangedCraftingGrid`,
+`DungeonLoot.crafted` – schon bevor man es nimmt, also auch Stapel für Stapel mit Umschalt-Klick).
+
+**Nur Spieler** (seit 3.2.7, `DungeonFollowers`): Wer reitet, kommt nicht durch den Schlund (`DungeonGateBlock`, „Steig ab“).
+`leaveShoulders` lässt die Papageien vor dem Schlund von der Schulter (`mixin/ServerPlayerShoulderAccess`). Einmal in der Sekunde sieht
+`sweep` in den Dungeonwelten nach, wer einem Spieler gehört (`OwnableEntity` mit Herrn: Begleiter, Ritter und Soldaten, Haustiere,
+gezähmte Reittiere, Drachen; die Waffenhilfe eines Reichs) und in den Gängen eines Dungeons steht: Er wartet vor dem Schlund, wo sein
+Herr herkam (sonst vor dem Schlund selbst), der Herr bekommt eine Nachricht.
+
 Tests (`DungeonLootGameTests`): `dungeon_loot_floors` (der mittlere Wert jeder Truhenart steigt von Ebene 0 über 2 und 4 bis 6; unten
 verzauberter Diamant und Netheritschrott, oben nie), `dungeon_loot_rare` (oben nie, unten selten; der gewöhnliche Topf ohne
-Grabesruhe), `dungeon_loot_themes` (jede Art findet all ihre Stücke und nie die einer anderen; kein Rezept) und
-`dungeon_spoils_themed` (was die neuen Stücke tun, der Kompass). Vorführung: `halten` mit den neuen Waffen.
+Grabesruhe), `dungeon_loot_themes` (jede Art findet all ihre Stücke und nie die einer anderen; kein Rezept),
+`dungeon_spoils_themed` (was die neuen Stücke tun, der Kompass), `dungeon_loot_carried` (Rucksack, Bündel, Kiste im Rucksack auf dem
+Rücken, Ring: hinaus ohne Zeichen, Tod ohne Beute, mit allem Mitgebrachten), `dungeon_loot_exchange` (Münzen wechseln, Goldblöcke im
+Feld des Inventars mit Umschalt-Klick – aus Beute wird Beute, aus Eigenem Eigenes) und `dungeon_only_players` (im Boot kein
+Durchkommen, zu Fuß hinein, der Papagei bleibt draußen, ein gezähmter Schneeleopard im Dungeon wartet bald vor dem Schlund).
+Vorführung: `halten` mit den neuen Waffen, `dungeon_beute` (die Waffenkammer der vier Dungeonarten).
