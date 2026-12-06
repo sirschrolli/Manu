@@ -371,6 +371,8 @@ final class Showcase {
                         MirrorShowcase.mirrors(steps);
                     } else if (scene.equals("geheim")) {
                         SecretShowcase.secrets(steps);
+                    } else if (scene.equals("kerker")) {
+                        JailShowcase.jail(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {

@@ -12,6 +12,11 @@ public class KingdomHumanoidRenderState extends HumanoidRenderState {
     public float cheer;
     /** Seit 3.0.2: wie weit er auf ein Knie gesunken ist (0 steht, 1 kniet) – wer sich ergeben hat. */
     public float kneel;
+    /** Seit 3.2.4: die Hände – {@link #HANDS_FREE}, erhoben ({@link #HANDS_UP}, ergeben) oder gefesselt ({@link #HANDS_BOUND}). */
+    public int hands;
+    public static final int HANDS_FREE = 0;
+    public static final int HANDS_UP = 1;
+    public static final int HANDS_BOUND = 2;
     /** Zusatzteile am Modell. */
     public boolean cape;
     public boolean plume;

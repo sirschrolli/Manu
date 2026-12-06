@@ -685,6 +685,7 @@ public class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
         String state = switch (camp.state()) {
             case io.github.sirschrolli.kingdomsatwar.bounty.Gang.CAMPED -> "camped";
             case io.github.sirschrolli.kingdomsatwar.bounty.Gang.BROKEN -> "broken";
+            case io.github.sirschrolli.kingdomsatwar.bounty.Gang.CAPTURED -> "captured";
             default -> "waiting";
         };
         lines.add(Component.translatable("gui.kingdomsatwar.map_table.camp." + state).withStyle(camp.state() == 2 ? ChatFormatting.GREEN : ChatFormatting.GRAY));

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "B": "minecraft:book",
+    "I": "minecraft:iron_ingot",
+    "S": "#minecraft:wooden_slabs",
+    "T": "minecraft:stick"
+  },
+  "pattern": [
+    " B ",
+    "SIS",
+    "T T"
+  ],
+  "result": {
+    "id": "kingdomsatwar:jail_ledger"
+  }
+}

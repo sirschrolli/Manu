@@ -128,6 +128,7 @@ public class SoldierModel extends HumanoidModel<KingdomHumanoidRenderState> {
             this.head.xRot = Mth.lerp(e, this.head.xRot, -0.35f);
         }
         this.kneel(state.kneel);
+        this.hands(state.hands);
         this.cape.visible = state.cape;
         this.plume.visible = state.plume;
         this.quiver.visible = state.quiver;
@@ -180,6 +181,29 @@ public class SoldierModel extends HumanoidModel<KingdomHumanoidRenderState> {
         this.leftArm.xRot = Mth.lerp(e, this.leftArm.xRot, -0.5f);
         this.leftArm.yRot = Mth.lerp(e, this.leftArm.yRot, 0.15f);
         this.leftArm.zRot = Mth.lerp(e, this.leftArm.zRot, -0.05f);
+    }
+
+    /**
+     * Seit 3.2.4: die Hände eines Banditen, der sich ergeben hat – beide erhoben, die Handflächen nach vorn –, oder gefesselt auf dem
+     * Rücken (die Arme nach hinten, die Hände über dem Gesäß beisammen).
+     */
+    private void hands(int hands) {
+        if (hands == KingdomHumanoidRenderState.HANDS_UP) {
+            this.rightArm.xRot = -2.8f;
+            this.rightArm.yRot = 0.0f;
+            this.rightArm.zRot = -0.3f;
+            this.leftArm.xRot = -2.8f;
+            this.leftArm.yRot = 0.0f;
+            this.leftArm.zRot = 0.3f;
+            this.head.xRot = Math.min(this.head.xRot, 0.1f);
+        } else if (hands == KingdomHumanoidRenderState.HANDS_BOUND) {
+            this.rightArm.xRot = 0.55f;
+            this.rightArm.yRot = 0.0f;
+            this.rightArm.zRot = -0.32f;
+            this.leftArm.xRot = 0.55f;
+            this.leftArm.yRot = 0.0f;
+            this.leftArm.zRot = 0.32f;
+        }
     }
 
     /** Sanft hinein, halten, sanft heraus. */

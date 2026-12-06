@@ -24,6 +24,7 @@ public final class BountyClient {
     @SubscribeEvent
     static void registerHandlers(RegisterClientPayloadHandlersEvent event) {
         event.register(WantedBoardPayload.TYPE, (payload, context) -> WantedBoardScreen.show(payload));
+        event.register(io.github.sirschrolli.kingdomsatwar.network.JailLedgerPayload.TYPE, (payload, context) -> JailLedgerScreen.show(payload));
         event.register(OpenWantedPayload.TYPE, (payload, context) -> Minecraft.getInstance().gui.setScreen(
                 new WantedPosterScreen(payload.wanted(), payload.state())));
     }

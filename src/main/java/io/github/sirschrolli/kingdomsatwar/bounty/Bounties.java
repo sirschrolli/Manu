@@ -413,6 +413,38 @@ public final class Bounties {
     // Das Ende der Bande und das Kopfgeld
     // =====================================================================================
 
+    /**
+     * Seit 3.2.4: Der Hauptmann ist gefangen (gefesselt): Die Bande bekommt keinen neuen, und lebend ausgeliefert bringt er das Kopfgeld
+     * (stirbt er doch noch, bringt es sein Ring).
+     */
+    static void captured(ServerLevel level, Gang gang) {
+        if (gang.state() >= Gang.BROKEN) {
+            return;
+        }
+        Gangs gangs = Gangs.of(level.getServer());
+        gangs.put(gang.withState(Gang.CAPTURED));
+        gangs.save(level.getServer());
+    }
+
+    /**
+     * Seit 3.2.4: Der Hauptmann wird im Kerker ausgeliefert ({@code ransom}: oder gegen Lösegeld freigelassen) – die Sache ist erledigt,
+     * die Steckbriefe der Bande im Inventar von {@code player} auch.
+     */
+    public static void settle(ServerPlayer player, Gang gang) {
+        MinecraftServer server = player.level().getServer();
+        Gangs gangs = Gangs.of(server);
+        gangs.put(gang.withState(Gang.CLOSED));
+        gangs.save(server);
+        Inventory inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            Wanted poster = stack.is(Bounty.WANTED_POSTER.get()) ? stack.get(Bounty.WANTED.get()) : null;
+            if (poster != null && poster.gang() == gang.id()) {
+                stack.set(Bounty.WANTED.get(), poster.closed());
+            }
+        }
+    }
+
     /** Der Hauptmann ist tot: Die Bande ist gesprengt, sein Ring bringt das Kopfgeld. */
     static void captainDied(ServerLevel level, BanditCaptain captain, Gang gang) {
         if (gang.state() >= Gang.BROKEN) {
@@ -440,9 +472,17 @@ public final class Bounties {
             player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.bounty.paid", gang.name()).withStyle(ChatFormatting.GOLD));
             return false;
         }
-        gangs.put(gang.withState(Gang.CLOSED));
-        gangs.save(server);
         ring.shrink(1);
+        pay(player, gang);
+        return true;
+    }
+
+    /**
+     * Das Kopfgeld für die Bande {@code gang} (und, nach einem Überfall, die Beute), ein wenig Ansehen; die Sache ist erledigt – für den
+     * Ring an der Tafel und, seit 3.2.4, für den Hauptmann, der lebend im Kerker ausgeliefert wird.
+     */
+    public static void pay(ServerPlayer player, Gang gang) {
+        settle(player, gang);
         Coins.give(player, gang.payout());
         Reputation.add(player, gang.loot() > 0 ? 6 : 4);
         if (gang.loot() > 0) {
@@ -455,16 +495,6 @@ public final class Bounties {
         }
         Achievements.grant(player, "kingdoms/bounty");
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 0.7f, 1.5f);
-        // die Steckbriefe dieser Bande im Inventar sind erledigt
-        Inventory inventory = player.getInventory();
-        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-            ItemStack stack = inventory.getItem(slot);
-            Wanted poster = stack.is(Bounty.WANTED_POSTER.get()) ? stack.get(Bounty.WANTED.get()) : null;
-            if (poster != null && poster.gang() == gang.id()) {
-                stack.set(Bounty.WANTED.get(), poster.closed());
-            }
-        }
-        return true;
     }
 
     /** Wie es um die Bande eines Steckbriefs steht ({@link Gang#WAITING} …; −1: unbekannt). */

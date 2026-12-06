@@ -67,6 +67,9 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 io.github.sirschrolli.kingdomsatwar.registry.Secrets.CANDLE_SCONCE, io.github.sirschrolli.kingdomsatwar.registry.Secrets.TORCH_SCONCE);
         add(BlockTags.MINEABLE_WITH_AXE, io.github.sirschrolli.kingdomsatwar.registry.Secrets.SECRET_SHELF,
                 io.github.sirschrolli.kingdomsatwar.registry.Secrets.LOOSE_BOOK);
+        // Kerker (3.2.4): Pult und Pritsche sind aus Holz
+        add(BlockTags.MINEABLE_WITH_AXE, io.github.sirschrolli.kingdomsatwar.registry.Jails.JAIL_LEDGER,
+                io.github.sirschrolli.kingdomsatwar.registry.Jails.PRISON_BUNK);
         // das Urmeer (0.89)
         add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.CHISELED_TIDE_STONE);
         add(BlockTags.PORTALS, io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.TIDE_GATE);

@@ -75,6 +75,7 @@ public final class ModNetwork {
         toServer(registrar, BloodSkillPayload.TYPE, BloodSkillPayload.STREAM_CODEC, BloodSkillPayload::handle);
         toServer(registrar, ForgeStrikePayload.TYPE, ForgeStrikePayload.STREAM_CODEC, ForgeStrikePayload::handle);
         toServer(registrar, TakeWantedPayload.TYPE, TakeWantedPayload.STREAM_CODEC, TakeWantedPayload::handle);
+        toServer(registrar, JailActionPayload.TYPE, JailActionPayload.STREAM_CODEC, JailActionPayload::handle);
         toServer(registrar, EnvoyActionPayload.TYPE, EnvoyActionPayload.STREAM_CODEC, EnvoyActionPayload::handle);
         toServer(registrar, TourneyActionPayload.TYPE, TourneyActionPayload.STREAM_CODEC, TourneyActionPayload::handle);
         toClient(registrar, OpenSavePlanPayload.TYPE, OpenSavePlanPayload.STREAM_CODEC);
@@ -104,6 +105,7 @@ public final class ModNetwork {
         toClient(registrar, ItemActivationPayload.TYPE, ItemActivationPayload.STREAM_CODEC);
         toClient(registrar, MapTablePayload.TYPE, MapTablePayload.STREAM_CODEC);
         toClient(registrar, WantedBoardPayload.TYPE, WantedBoardPayload.STREAM_CODEC);
+        toClient(registrar, JailLedgerPayload.TYPE, JailLedgerPayload.STREAM_CODEC);
         toClient(registrar, OpenWantedPayload.TYPE, OpenWantedPayload.STREAM_CODEC);
         toClient(registrar, OpenRiddlePayload.TYPE, OpenRiddlePayload.STREAM_CODEC);
         toClient(registrar, BloodMoonPayload.TYPE, BloodMoonPayload.STREAM_CODEC);

@@ -201,6 +201,14 @@ final class EconomyLang {
                 "Eine mannshohe Hecke um vier Parterres aus niedrigen Buchshecken und Blumen, Formschnitt an den Wegen – und in der Mitte ein "
                         + "Ritter aus weißem Kalzit auf seinem Sockel.");
         designs(t, "hedge_garden", "Hedge garden", "Heckengarten");
+        // der Kerker (seit 3.2.4)
+        bld(t, "jail", "Jail", "Kerker",
+                "A squat house of dark stone: in the guardroom the jailer's desk, at the back three cells behind iron bars, each with a "
+                        + "bunk. Bring bandits in shackles here – their gang offers ransom, or you hand them over for the bounty.",
+                "Ein gedrungenes Haus aus dunklem Stein: vorn die Wachstube mit dem Pult des Kerkermeisters, hinten drei Zellen hinter "
+                        + "Eisengittern, jede mit einer Pritsche. Hierher bringst du Banditen in Fesseln – ihre Bande bietet Lösegeld, oder du "
+                        + "lieferst sie für das Kopfgeld aus.");
+        designs(t, "jail", "Jail with three cells", "Kerker mit drei Zellen");
         t.add("item.kingdomsatwar.blueprint.castle.design", "Building block: %s (%s of %s)", "Baustein: %s (%s von %s)");
         t.add("item.kingdomsatwar.blueprint.castle.piece", "Castle plan: %s", "Burgplan: %s");
         t.add("item.kingdomsatwar.blueprint.castle.grid", "Snaps into the grid around the town banner", "Rastet im Raster um das Stadtbanner ein");

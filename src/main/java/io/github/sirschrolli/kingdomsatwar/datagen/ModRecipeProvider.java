@@ -70,6 +70,34 @@ public class ModRecipeProvider extends RecipeProvider {
         naturalChains();
         mirrorRecipes();
         secretRecipes();
+        jailRecipes();
+    }
+
+    /**
+     * Kerker und Lösegeld (3.2.4): Fesseln aus zwei Eisenbarren und einer Kette; das Pult des Kerkermeisters aus einem Buch auf einer
+     * Platte aus Holzstufen, einem Eisenbarren (die Schlüssel) und zwei Stöcken; zwei Pritschen aus einem Heuballen auf drei Holzstufen.
+     */
+    private void jailRecipes() {
+        shaped(RecipeCategory.TOOLS, io.github.sirschrolli.kingdomsatwar.registry.Jails.SHACKLES.get())
+                .pattern("ICI")
+                .define('I', Items.IRON_INGOT)
+                .define('C', Items.IRON_CHAIN)
+                .unlockedBy(getHasName(Items.IRON_CHAIN), has(Items.IRON_CHAIN))
+                .save(output, key("shackles"));
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Jails.JAIL_LEDGER.get())
+                .pattern(" B ").pattern("SIS").pattern("T T")
+                .define('B', Items.BOOK)
+                .define('S', net.minecraft.tags.ItemTags.WOODEN_SLABS)
+                .define('I', Items.IRON_INGOT)
+                .define('T', Items.STICK)
+                .unlockedBy(getHasName(Items.BOOK), has(Items.BOOK))
+                .save(output, key("jail_ledger"));
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Jails.PRISON_BUNK.get(), 2)
+                .pattern(" H ").pattern("SSS")
+                .define('H', Items.HAY_BLOCK)
+                .define('S', net.minecraft.tags.ItemTags.WOODEN_SLABS)
+                .unlockedBy(getHasName(Items.HAY_BLOCK), has(Items.HAY_BLOCK))
+                .save(output, key("prison_bunk"));
     }
 
     /**

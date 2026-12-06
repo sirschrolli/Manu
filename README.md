@@ -8,6 +8,8 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.2.4 – Kerker und Lösegeld.** Nicht jeder Bandit kämpft bis zuletzt: Schwer verwundet **ergibt sich** jeder zweite – er wirft die Waffe fort, **kniet nieder und hebt die Hände** und ist für niemanden mehr ein Gegner (der Bandenhauptmann erst, wenn keiner seiner Leute mehr kämpft; Piraten nie). Mit **Fesseln** bindest du ihn: die Hände auf dem Rücken, ein Halseisen – und an einer **eisernen Kette** führst du ihn heim. Dafür hat die Siedlung einen neuen Bau, den **Kerker** (ab dem Dorf): ein gedrungenes Haus aus dunklem Stein unter einem Schieferdach, vorn die **Wachstube** mit dem **Pult des Kerkermeisters**, hinten **drei Zellen** hinter Eisengittern. Am Pult gibst du ab, wen du an der Kette führst – jeder kommt auf eine freie **Pritsche** –, und im **Kerkerbuch** entscheidest du: Nach einem Tag bietet seine Bande **Lösegeld**, oder du **lieferst ihn aus** – für das Kopfgeld und Ansehen. Für einen **gesuchten Hauptmann** bietet die Bande anderthalbmal sein Kopfgeld; sein Steckbrief trägt dann den Stempel „GEFANGEN“.
+>
 > **3.2.3 – Geheimgänge.** Hinter mancher Wand ist mehr, als man sieht: Das **Drehregal** sieht aus wie jedes andere Bücherregal, bis es sich wie eine Tür in den Angeln zur Seite dreht; **Geheimsteine** – Steinziegel, bemooste Steinziegel, Tiefenschieferziegel oder Ziegel – gleiten als ganze **Geheimtür** aus dem Mauerwerk; aus **Stufensteinen** fährt Stufe für Stufe eine **Treppe aus der Wand**. Bewegt wird das alles von Schaltern, die man nicht als Schalter erkennt: einem **Kerzenleuchter**, einem **Fackelhalter** oder einem **Buch, das locker im Regal sitzt**. Ein Zug, und alles Geheime im Umkreis von sechs Blöcken öffnet sich; ein zweiter schließt es wieder (Redstone geht auch). Im **Alchemistenturm** öffnet jetzt ein lockeres Buch zwei Bodenplatten, und eine Treppe fährt hinab in ein **geheimes Labor**; in der **Raubritterburg** verbirgt ein Fackelhalter neben dem Kamin die Tür zu einem **Versteck**.
 >
 > **3.2.2 – Die Spiegelwelt.** Sehr selten steht auf einer Lichtung ein **alter Spiegel** in seinem goldenen Rahmen, umgeben von den Trümmern eines Pavillons. Wer ihn benutzt, tritt hindurch ins **Spiegelreich**: Hinter jedem Spiegel schwebt eine eigene **Insel** im lavendelfarbenen Nichts – gut 130 Blöcke breit, mit Splitterinseln ringsum knapp 200 –, ein bleicher Hain mit weißen Wegen, einem stillen Teich, Kristallfelsen, einer **Kristallgrotte**, einem **Aussichtspunkt** am Rand und einer **Brücke** hinüber zu einer Splitterinsel. Drei **Spiegelkammern** liegen darauf verteilt: Wer eine betritt, dem treten die **eigenen Spiegelbilder** aus dem Glas – mit deiner Gestalt, deiner Rüstung und je einem **Gegenstand aus deinem Inventar** (dem gefährlichsten zuerst; mit Bogen, Armbrust und Dreizack schießen sie). **Verwunden lässt sich ein Spiegelbild nur mit demselben Gegenstand, den es führt** – alles andere prallt klirrend am Glas ab. Steht keines mehr, zerspringt das Spiegeltor des **Schatzhauses** in der Mitte der Insel, und der Schatz ist reich: Gold, Edelsteine, Diamanten, immer ein hoch verzaubertes Buch, oft ein verzaubertes Diamantstück, selten Netheritschrott oder der Spiegelschild. Wer mit dem Schatz durch einen **Rückspiegel** heimkehrt, hinter dem zerspringt der alte Spiegel.
@@ -558,6 +560,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Kerker und Lösegeld** (seit 3.2.4): Banditen ergeben sich schwer verwundet (jeder zweite; der Hauptmann erst, wenn keiner seiner Leute mehr kämpft; Piraten nie) – kniend, die Hände erhoben, für niemanden mehr ein Gegner, nach zwei Minuten ohne Fesseln davon; Fesseln (Hände auf dem Rücken, Halseisen) und die eiserne Kette, an der man ihn führt; Kerker als Bau der Siedlung (ab dem Dorf, 1 Gold 6 Silber: Wachstube unter offenem Gebälk, Pult des Kerkermeisters, drei Zellen mit Eisentür, Pritsche, Eimer und Kette, Kamin); am Pult abgeben, im Kerkerbuch entscheiden: Lösegeld nach einem Tag (7 Bronze, Hauptmann 24, gesuchter Hauptmann anderthalbmal sein Kopfgeld) oder ausliefern (4 Bronze und Ansehen, Hauptmann 15, gesuchter Hauptmann Kopfgeld samt Beute); Steckbrief mit dem Stempel „GEFANGEN“; Pult und Pritschen auch zum selbst Aufstellen; Fortschritt „Hinter Schloss und Riegel“ | ✅ fertig |
 | **Geheimgänge** (seit 3.2.3): Drehregal (zwei Blöcke hoch, von vorn und hinten ein Bücherregal, dreht sich wie eine Tür in den Angeln – nicht mit der Hand), Geheimsteine in vier Mauerwerken (Steinziegel, bemooste Steinziegel, Tiefenschieferziegel, Ziegel; aneinanderstoßende bilden eine Geheimtür aus bis zu 32 Steinen), Stufensteine (schräg übereinander eine Treppe aus bis zu 24 Stufen, die Stufe für Stufe von unten herausfährt und von oben wieder hinein), drei verborgene Schalter (Kerzenleuchter und Fackelhalter an der Wand, die sich beim Zug neigen; Bücherregal mit lockerem Buch, das herauskippt), Reichweite sechs Blöcke, Redstone; geheimes Labor unter dem Alchemistenturm, Versteck hinter dem Kamin der Raubritterburg, je mit Truhe; Fortschritt „Sesam, öffne dich!“ | ✅ fertig |
 | **Die Spiegelwelt** (seit 3.2.2): alter Spiegel (sehr selten – das seltenste Bauwerk; Wälder, Birken- und Dunkelwälder, Blasser Garten, Kirschhaine, Wiesen, Ebenen, Taigas, Königsauen) in einem zerfallenen Pavillon; für jeden Spiegel eine eigene schwebende Insel im Spiegelreich (gut 130 Blöcke breit, mit Splitterinseln knapp 200): bleicher Hain mit Blasseichen und weißen Wegen, Ankunftsplatz mit Rückspiegel, drei Spiegelkammern (Wände aus Spiegelglas zwischen Quarzpfeilern, Glasdach, Perlmuttlicht), Schatzhaus hinter dem Spiegeltor, Teich, Säulenrunde, Kristallfelsen, Kristallgrotte, Aussichtspunkt, Brücke zur Splitterinsel, drei kleine Truhen; Spiegelbilder mit Gestalt, Rüstung und je einem Gegenstand des Spielers (die gefährlichsten zuerst, je Insel verschiedene; Schwert, Bogen, Armbrust, Dreizack), verwundbar nur durch denselben Gegenstand; reicher Schatz (nicht ausgedünnt); nach dem Schatz zerspringt der alte Spiegel; im Spiegelreich kein Bauen, kein Abbauen, keine Enderperlen und Chorusfrüchte, wer fällt, den fängt das Glas auf; Spiegelglas und Spiegelscherben | ✅ fertig |
 | **Gärten und Statuen** (seit 3.2.1): Seite „Burg und Garten“ im Reiter Bauen (Burgplan und Gärten); Kräutergarten (ab dem Weiler, 3 Silber: vier Beete zwischen Kieswegen, bemooste Mauer mit Laternen, Wasserbecken, Bank), Rosengarten (ab dem Dorf, 6 Silber: Rosenbogen als Eingang, niedrige Hecke, Rosen, Pfingstrosen und Tulpen, Löwenbrunnen, zwei Bänke), Heckengarten (ab dem Marktflecken, 1 Gold: mannshohe Hecke, vier Parterres aus Buchs und Blumen, Formschnitt, Ritterstatue); vier Statuen aus weißem Kalzit (Ritter, König, Drache, Löwe – zwei Blöcke hoch, fallen als Ganzes) und der Statuensockel; Rosenbogen (drei Blöcke hoch, zum Hindurchgehen, nebeneinander ein Laubengang); Formschnitt im Tontopf (Kugel, Kegel, Etagen) | ✅ fertig |
@@ -613,6 +616,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Kerker und Lösegeld (3.2.4): der Kerker der Siedlung auf einer Wiese; die Wachstube mit dem Pult des Kerkermeisters; drei Zellen hinter Eisengittern; ein Bandit ergibt sich Ritter Kuno, kniend mit erhobenen Händen; die Fesseln aus eigener Sicht; gefesselt, die Kette am Halseisen; Kuno führt ihn an der Kette heim; die Kette hängt zwischen Hand und Halseisen durch; Ulf der Krumme, der gesuchte Hauptmann, hinter Gittern; das Kerkerbuch mit Lösegeld und Ausliefern; der Steckbrief mit dem Stempel „GEFANGEN“; Fesseln und Pult in der Hand](docs/bilder/kerker_3_2_4.jpg)
 
 ![Geheimgänge (3.2.3): eine Bücherwand zwischen zwei Kerzenleuchtern; der gezogene Kerzenleuchter; das offene Drehregal mit der Stube dahinter; glattes Mauerwerk zwischen zwei Fackelhaltern; der gekippte Fackelhalter, daneben gleiten die Steine fort; die offene Geheimtür und der Gang zur Schatzkammer; eine kahle Wand mit einem schmalen Regal; das lockere Buch kippt heraus; die Treppe aus der Wand und oben die Tür ins Archiv; das Regal im Labor des Alchemistenturms; die offenen Bodenplatten und die Treppe hinab; das Gewölbe der Alchemistin; die Tür neben dem Kamin der Raubritterburg; das Versteck dahinter; Fackelhalter und Kerzenleuchter in der Hand](docs/bilder/geheim_3_2_3.jpg)
 
@@ -787,6 +792,51 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.2.4: Kerker und Lösegeld
+
+**Sich ergeben.** Nicht jeder Bandit kämpft bis zuletzt. Bringt ihn dein Hieb unter ein Drittel seines Lebens, **ergibt sich**
+jeder zweite: Er lässt die Waffe fallen (sie ist hin), kniet nieder, hebt die Hände und blickt zu dir auf. Wer sich ergeben hat,
+greift niemanden mehr an und ist für Wachen, Golems und Ungeheuer kein Gegner mehr. Der **Bandenhauptmann** ergibt sich erst, wenn
+keiner seiner Leute in der Nähe mehr kämpft – und ruft dann um Gnade; **Piraten** ergeben sich nie, ebenso wenig der Anführer aus
+einer Questreihe. Legt ihm niemand binnen zwei Minuten Fesseln an, macht er sich davon. Wer einen Gefangenen erschlägt, verliert
+Ansehen.
+
+**Fesseln und Kette.** **Fesseln** legst du dem, der sich ergeben hat, mit einem Rechtsklick an: Er steht auf, die Hände auf dem
+Rücken, ein Halseisen um den Hals, und geht an einer **eisernen Kette** hinter dir her. Lässt du ihn los oder reißt die Kette, bleibt
+er gefesselt stehen, und ein Klick nimmt ihn wieder an die Kette (eine Leine bleibt nie liegen).
+
+**Der Kerker.** Ein neuer Bau der Siedlung, ab dem **Dorf** für 1 Gold 6 Silber: ein gedrungenes Haus aus dunklem Stein unter einem
+Schieferdach mit hellem Kamin, mit vergitterten Fenstern und einer breiten Stufe vor der Tür. Vorn liegt die **Wachstube**, offen bis
+unters Gebälk – das **Pult des Kerkermeisters** mit dem aufgeschlagenen Buch, dahinter sein Stuhl, gegenüber Tisch und Bank, Fässer,
+ein schwarzes Banner und Laternen, eine davon an einer langen Kette vom First. Hinten liegen **drei Zellen** hinter Eisengittern,
+jede mit einer eisernen Tür, einer **Pritsche**, einem Eimer, einer Kette an der Decke und einem vergitterten Fensterchen.
+
+**Das Pult.** Ein Rechtsklick auf das Pult gibt ab, wen du an der Kette führst: Jeder kommt auf eine freie Pritsche, die Kette fällt
+ab, und er sitzt ein (ist keine mehr frei, bleibt der Rest an deiner Kette). Dann schlägt sich das **Kerkerbuch** auf – je Gefangener
+sein Bild, sein Name, seit wann er einsitzt, was seine Bande bietet und was der Richter zahlt, und rechts die Kerkerordnung. Dort
+entscheidest du:
+
+| | Lösegeld | Ausliefern |
+|---|---|---|
+| wann | nach einem Tag im Kerker | jederzeit |
+| Bandit, Bogenschütze | 7 Bronze | 4 Bronze und Ansehen |
+| Hauptmann ohne Steckbrief | 24 Bronze | 15 Bronze und mehr Ansehen |
+| gesuchter Hauptmann | anderthalbmal sein Kopfgeld – der Steckbrief verfällt | das Kopfgeld samt Beute, wie mit dem Siegelring, und Ansehen |
+
+**Der gesuchte Hauptmann.** Fesselst du einen Bandenhauptmann, dessen Steckbrief an der Tafel hängt, ist seine Bande **gefangen**:
+Sein Steckbrief trägt den roten Stempel „GEFANGEN“, und auf der Karte des Kartentischs steht sein Lager als „Hauptmann gefangen“.
+Liefert man ihn im Kerker aus, zahlt der Richter das Kopfgeld samt der Beute einer überfallenen Karawane, dazu gibt es Ansehen; nimmt
+man das Lösegeld (anderthalbmal das Kopfgeld), verfällt der Steckbrief, und Ansehen gibt es keins.
+
+| Rezept | Ergibt |
+|---|---|
+| zwei Eisenbarren und eine Eisenkette | Fesseln |
+| ein Buch über drei Holzstufen mit einem Eisenbarren in der Mitte, darunter zwei Stöcke | das Pult des Kerkermeisters |
+| ein Heuballen auf drei Holzstufen | zwei Pritschen |
+
+Ein eigener Kerker braucht nur ein Pult und Pritschen bis zwölf Blöcke darum (und vier darüber oder darunter). Wer den ersten
+Gefangenen in den Kerker bringt, erhält den Fortschritt „Hinter Schloss und Riegel“.
 
 ### Neu in 3.2.3: Geheimgänge
 
@@ -3849,7 +3899,7 @@ neben Erz vor allem Stein, der Holzfäller liefert Stämme.
 |---|---|
 | Lager (0) | Wohnhaus (2 Betten; 4 Entwürfe), Feld (2), Holzfällerhütte (2), Lagerhaus (2) |
 | Weiler (4) | Brunnen (2), Schmiede (2) |
-| Dorf (8) | Mine (2), Markt (2), Taverne (2), Burgplan (5 Bausteine, seit 3.2.0) |
+| Dorf (8) | Mine (2), Markt (2), Taverne (2), Kerker (seit 3.2.4), Burgplan (5 Bausteine, seit 3.2.0) |
 | Marktflecken (14) | Bürgerhaus (4 Betten; 3 Entwürfe), Kaserne (2), Kartenhaus (2) |
 | Stadt (22) | Thronsaal |
 

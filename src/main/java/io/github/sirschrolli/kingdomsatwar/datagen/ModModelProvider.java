@@ -393,6 +393,8 @@ public class ModModelProvider extends ModelProvider {
         MirrorModels.register(blocks);   // seit 3.2.2: die Spiegel und das Spiegelglas
         MirrorModels.registerItems(items);
         SecretModels.register(blocks);   // seit 3.2.3: Geheimgänge
+        JailModels.register(blocks);     // seit 3.2.4: Kerker und Lösegeld
+        JailModels.items(items);
         AdventureModels.register(blocks);
         AdventureModels.registerItems(items);
         // Verhandeln (3.0.2): das Ehrenwort und die Urkunde des Gesandten

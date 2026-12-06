@@ -22,8 +22,10 @@ public record Gang(int id, String first, int epithet, int face, BlockPos camp, i
     public static final int CAMPED = 1;
     /** Der Hauptmann ist tot – sein Ring bringt das Kopfgeld. */
     public static final int BROKEN = 2;
-    /** Das Kopfgeld ist ausgezahlt. */
+    /** Das Kopfgeld ist ausgezahlt (oder, seit 3.2.4, der Hauptmann gegen Lösegeld freigelassen). */
     public static final int CLOSED = 3;
+    /** Seit 3.2.4: Der Hauptmann ist gefangen (gefesselt oder im Kerker) – lebend ausgeliefert bringt er das Kopfgeld. */
+    public static final int CAPTURED = 4;
 
     public static final Codec<Gang> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.INT.fieldOf("id").forGetter(Gang::id),

@@ -107,6 +107,7 @@ public class WantedBoardScreen extends Screen {
         if (poster.state() >= 0) {
             String key = switch (poster.state()) {
                 case Gang.BROKEN -> "gui.kingdomsatwar.wanted.stamp.broken";
+                case Gang.CAPTURED -> "gui.kingdomsatwar.wanted.stamp.captured";
                 case Gang.CLOSED -> "gui.kingdomsatwar.wanted.stamp.closed";
                 default -> "gui.kingdomsatwar.wanted.stamp.taken";
             };

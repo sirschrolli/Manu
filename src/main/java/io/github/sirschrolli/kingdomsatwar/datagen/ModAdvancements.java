@@ -337,6 +337,11 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .when("paid", p -> granted())
                 .text("Bounty Hunter", "Kopfgeldjäger", "Bring a bandit captain's signet ring to a wanted board",
                         "Bring den Siegelring eines Bandenhauptmanns zu einer Steckbrieftafel");
+        // seit 3.2.4: ein Gefangener im Kerker
+        node("kingdoms/jailer", "kingdoms/wanted", () -> io.github.sirschrolli.kingdomsatwar.registry.Jails.JAIL_LEDGER.get())
+                .when("jailed", p -> granted())
+                .text("Behind Bars", "Hinter Schloss und Riegel", "Bring a bandit in shackles to a jail",
+                        "Bring einen gefesselten Banditen in einen Kerker");
         node("kingdoms/avenged", "kingdoms/bounty", () -> net.minecraft.world.item.Items.CHEST).challenge().hidden().when("avenged", p -> granted())
                 .text("Settled Accounts", "Abgerechnet", "Win back the loot of a robbed caravan", "Hol die Beute einer überfallenen Karawane zurück");
         node("kingdoms/caravan_gold", "kingdoms/caravan", () -> net.minecraft.world.item.Items.CHEST).goal().when("gold", p -> granted())

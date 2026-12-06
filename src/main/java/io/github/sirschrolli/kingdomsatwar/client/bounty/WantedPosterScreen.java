@@ -76,13 +76,17 @@ public class WantedPosterScreen extends Screen {
             case Gang.CAMPED -> "gui.kingdomsatwar.wanted.state.camped";
             case Gang.BROKEN -> "gui.kingdomsatwar.wanted.state.broken";
             case Gang.CLOSED -> "gui.kingdomsatwar.wanted.state.closed";
+            case Gang.CAPTURED -> "gui.kingdomsatwar.wanted.state.captured";
             default -> "gui.kingdomsatwar.wanted.state.unknown";
         };
-        WantedArt.centered(g, this.font, Component.translatable(key), cx, y + H - 18, this.state == Gang.CLOSED ? WantedArt.GREEN : WantedArt.RED, 0.75f);
+        WantedArt.fitted(g, this.font, Component.translatable(key), cx, y + H - 18, this.state == Gang.CLOSED ? WantedArt.GREEN : WantedArt.RED, 0.75f,
+                W - 20);
         if (this.state == Gang.CLOSED) {
             WantedArt.stamp(g, this.font, Component.translatable("gui.kingdomsatwar.wanted.stamp.closed"), cx, y + 78, WantedArt.GREEN, 2.0f);
         } else if (this.state == Gang.BROKEN) {
             WantedArt.stamp(g, this.font, Component.translatable("gui.kingdomsatwar.wanted.stamp.broken"), cx, y + 78, WantedArt.RED, 2.0f);
+        } else if (this.state == Gang.CAPTURED) {
+            WantedArt.stamp(g, this.font, Component.translatable("gui.kingdomsatwar.wanted.stamp.captured"), cx, y + 78, WantedArt.RED, 2.0f);
         }
     }
 }

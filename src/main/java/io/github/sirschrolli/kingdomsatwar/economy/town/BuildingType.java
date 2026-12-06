@@ -24,6 +24,12 @@ public enum BuildingType implements StringRepresentable {
     MINE(TownTier.VILLAGE, 108, 0, 2),
     MARKET(TownTier.VILLAGE, 135, 0, 2),
     TAVERN(TownTier.VILLAGE, 135, 2, 1),
+    /**
+     * Der Kerker (seit 3.2.4, {@link JailDesigns}): Wachstube mit dem Pult des Kerkermeisters und drei Zellen – hierher bringt man
+     * Banditen in Fesseln (siehe {@link io.github.sirschrolli.kingdomsatwar.bounty.Jail}). Gespeichert wird nach Namen, nicht nach
+     * Stelle – so steht er im Stadtfenster bei den anderen Bauten des Dorfs.
+     */
+    JAIL(TownTier.VILLAGE, 135, 0, 0),
     TOWNHOUSE(TownTier.MARKET_TOWN, 135, 4, 0),
     BARRACKS(TownTier.MARKET_TOWN, 243, 0, 0),
     MAP_HOUSE(TownTier.MARKET_TOWN, 189, 1, 1),
@@ -112,6 +118,7 @@ public enum BuildingType implements StringRepresentable {
             case HERB_GARDEN -> Items.FERN;
             case ROSE_GARDEN -> Items.ROSE_BUSH;
             case HEDGE_GARDEN -> io.github.sirschrolli.kingdomsatwar.registry.Gardens.TOPIARY_CONE.get().asItem();
+            case JAIL -> Items.IRON_BARS;
             case CUSTOM -> io.github.sirschrolli.kingdomsatwar.registry.ModItems.SURVEYORS_ROD.get();
         };
     }

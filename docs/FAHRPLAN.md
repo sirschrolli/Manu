@@ -72,6 +72,7 @@ In Schritten:
 - **Die Spiegelwelt** – sehr seltene Spiegel, dahinter das eigene Spiegelbild als Gegner
 - **Geheimgänge** – drehende Bücherregale, Geheimtüren, verborgene Treppen
 - **Kerker und Lösegeld** – gefangene Banditen einsperren und gegen Lösegeld freilassen
+- **Dungeons** – Eingänge in eigene Dungeonwelten, jede anders, groß und voller Fallen
 - **Herberge** – Reisende übernachten und erzählen Neuigkeiten
 - **Glasbläserei** – Buntglasfenster mit eigenen Mustern
 
@@ -83,9 +84,10 @@ In Schritten:
 | 3.2.1 ✅ | **Gärten und Statuen:** Gärten als Baupläne der Siedlung auf der neuen Seite „Burg und Garten“ (Kräutergarten, Rosengarten mit Löwenbrunnen, Heckengarten), Statuen zum Aufstellen auf Sockeln (Ritter, König, Drache, Löwe), Rosenbögen und Formschnitt. Dazu das **große Heckenlabyrinth** (69 Blöcke im Geviert, Plätze mit Statuen, Heckenbögen, eine größere Arena) mit seinem Bann – kein Abbauen, kein Bauen außer Fackeln, keine Elytren darüber, niemand auf den Mauern –, Burgen, denen das Gelände natürlich entgegenwächst, und ein Blutmond, unter dem auch Dorfbewohner, Bürger und Soldaten wach bleiben. |
 | 3.2.2 ✅ | **Die Spiegelwelt:** sehr selten steht auf einer Lichtung ein alter Spiegel; wer hindurchgeht, landet auf einer schwebenden Insel im Spiegelreich, die für jeden Spiegel neu entsteht (gut 130 Blöcke breit, mit Splitterinseln knapp 200): ein bleicher Hain mit Wegen, Teich, Kristallgrotte, Aussichtspunkt und einer Brücke zur Splitterinsel, drei Spiegelkammern und in der Mitte das Schatzhaus hinter dem Spiegeltor. In den Kammern greifen die eigenen Spiegelbilder an – mit Gegenständen aus dem eigenen Inventar –, und verwunden lässt sich ein Spiegelbild nur mit demselben Gegenstand, den es führt. Wer sie alle besiegt, findet reichen Lohn; danach zerspringt der alte Spiegel. |
 | 3.2.3 ✅ | **Geheimgänge:** das drehende Bücherregal, Geheimtüren im Mauerwerk, verborgene Treppen, die aus der Wand fahren, und Schalter, die man nicht als Schalter erkennt (Kerzenleuchter, Buch, Fackelhalter) – alles Geheime im Umkreis von sechs Blöcken öffnet ein Zug, auch Redstone; ein geheimes Labor unter dem Alchemistenturm und ein Versteck hinter dem Kamin der Raubritterburg. |
-| 3.2.4 | **Kerker und Lösegeld:** Banditen, die sich ergeben, fesseln und in den Kerker der Siedlung bringen (ein neuer Bau mit Zellen); ihre Bande bietet Lösegeld, oder man liefert sie für das Kopfgeld aus. |
-| 3.2.5 | **Herberge:** in Dörfern und als Bau der Siedlung – Reisende kehren ein, übernachten und erzählen Neuigkeiten (wo ein Bauwerk liegt, was die Reiche tun, wo ein Drache gesehen wurde); ein Zimmer mieten. |
-| 3.2.6 | **Glasbläserei:** die Werkbank des Glasbläsers, an der man Buntglasfenster mit eigenen Mustern macht (Rosette, Lilie, Kreuz, Wappen …), als Bau der Siedlung mit dem Glasbläser als Beruf. |
+| 3.2.4 ✅ | **Kerker und Lösegeld:** Banditen, die sich ergeben (kniend, die Hände erhoben), in Fesseln an einer eisernen Kette in den Kerker der Siedlung führen – ein neuer Bau mit Wachstube, dem Pult des Kerkermeisters und drei Zellen; im Kerkerbuch bietet ihre Bande nach einem Tag Lösegeld, oder man liefert sie für das Kopfgeld aus; der gesuchte Hauptmann wird „gefangen“ gestempelt. |
+| 3.2.5 | **Dungeons:** Dungeon-Eingänge in der Oberwelt (ein Tor im Fels, eine Treppe in die Tiefe); wer hineingeht, landet in einer eigenen Dungeonwelt, die für jeden Eingang neu entsteht. Jeder Dungeon ist anders – eigenes Thema (Gruft, Feuerschmiede, Eisgewölbe, versunkener Tempel …) und eigener Grundriss über mehrere Stockwerke mit Hallen, Gängen und Treppen –, groß und voller Fallen (Pfeilwände, Fallgruben, Stachelböden, Flammenwerfer, rollende Felsen, einstürzende Brücken, Pendelbeile) und Rätseltüren; am Ende ein Endgegner, die Schatzkammer und der Weg zurück. Darin kein Abbauen, kein Bauen und keine Elytren. Die Fallen kommen später auch in den Fallentempel (3.3). |
+| 3.2.6 | **Herberge:** in Dörfern und als Bau der Siedlung – Reisende kehren ein, übernachten und erzählen Neuigkeiten (wo ein Bauwerk liegt, was die Reiche tun, wo ein Drache gesehen wurde); ein Zimmer mieten. |
+| 3.2.7 | **Glasbläserei:** die Werkbank des Glasbläsers, an der man Buntglasfenster mit eigenen Mustern macht (Rosette, Lilie, Kreuz, Wappen …), als Bau der Siedlung mit dem Glasbläser als Beruf. |
 
 ## 3.3 Wüste und Wildnis
 

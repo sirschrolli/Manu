@@ -25,7 +25,11 @@ final class WantedArt {
 
     /** Das Bild des Hauptmanns: Gesicht und Hut aus seiner Haut, mit Tuscherahmen und einem Hauch Sepia. */
     static void portrait(GuiGraphicsExtractor g, int face, int x, int y, int size) {
-        Identifier skin = BanditCaptainRenderer.texture(face);
+        portrait(g, BanditCaptainRenderer.texture(face), x, y, size);
+    }
+
+    /** Wie oben, aus einer beliebigen Haut der Banditen (seit 3.2.4 auch der gewöhnlichen, im Kerkerbuch). */
+    static void portrait(GuiGraphicsExtractor g, Identifier skin, int x, int y, int size) {
         g.fill(x - 2, y - 2, x + size + 2, y + size + 2, INK);
         g.fill(x - 1, y - 1, x + size + 1, y + size + 1, 0xFFE2CFA0);
         g.blit(RenderPipelines.GUI_TEXTURED, skin, x, y, 8.0f, 8.0f, size, size, 8, 8, 128, 64);

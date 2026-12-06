@@ -44,7 +44,8 @@ public final class LandWatch {
 
     /** Sind das Eindringlinge, die eine Wache meldet? Krieger der Reiche, Banditen und Plünderer (nicht jeder Zombie der Nacht). */
     public static boolean intruder(LivingEntity entity) {
-        return entity instanceof RealmWarriorEntity || entity instanceof BanditEntity || entity instanceof Raider;
+        // seit 3.2.4: wer gefangen ist (gefesselt, im Kerker), dringt nicht ein
+        return entity instanceof RealmWarriorEntity || entity instanceof BanditEntity bandit && !bandit.isCaptive() || entity instanceof Raider;
     }
 
     /** Wie oben, im Land von {@code town} – seit 3.0.3 auch ein Reich in Fehde mit ihr: sein Herr und seine Leute. */

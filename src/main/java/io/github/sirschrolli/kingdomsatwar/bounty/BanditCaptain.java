@@ -52,9 +52,42 @@ public class BanditCaptain extends BanditEntity {
         this.setDropChance(EquipmentSlot.MAINHAND, 0.08f);
     }
 
+    /**
+     * Seit 3.2.4: Der Hauptmann ergibt sich erst, wenn keiner seiner Leute mehr kämpft (dann immer) – der Hauptmann einer Bande aus
+     * einer Questreihe nie (er trägt die Schatulle der Karawane).
+     */
+    @Override
+    protected boolean yields(ServerLevel level) {
+        Gang gang = this.gang() > 0 ? Gangs.of(level.getServer()).get(this.gang()) : null;
+        if (gang != null && io.github.sirschrolli.kingdomsatwar.quest.QuestChains.questGang(gang)) {
+            return false;
+        }
+        return level.getEntitiesOfClass(BanditEntity.class, this.getBoundingBox().inflate(16.0),
+                b -> b != this && b.isAlive() && !b.isCaptive() && !(b instanceof io.github.sirschrolli.kingdomsatwar.entity.pirate.PirateEntity))
+                .isEmpty();
+    }
+
+    @Override
+    protected void onSurrender(ServerLevel level) {
+        this.shout(level, "bounty.kingdomsatwar.shout.surrender." + this.random.nextInt(3));
+    }
+
+    /** Gefesselt: Seine Bande hat ihren Hauptmann verloren – einen neuen bekommt sie nicht. */
+    @Override
+    protected void onBound(ServerLevel level) {
+        Gang gang = this.gang() > 0 ? Gangs.of(level.getServer()).get(this.gang()) : null;
+        if (gang != null) {
+            Bounties.captured(level, gang);
+        }
+    }
+
     /** Sieht er einen Spieler, ruft er seine Leute (einmal). */
     @Override
     public void setTarget(@Nullable LivingEntity target) {
+        if (this.isCaptive()) {
+            super.setTarget(null);
+            return;
+        }
         LivingEntity before = this.getTarget();
         super.setTarget(target);
         if (!this.shouted && target instanceof Player && before == null && this.level() instanceof ServerLevel level) {

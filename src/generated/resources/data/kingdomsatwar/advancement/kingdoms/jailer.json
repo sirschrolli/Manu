@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/wanted",
+  "criteria": {
+    "jailed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.jailer.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:jail_ledger"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.jailer.title"
+    }
+  },
+  "requirements": [
+    [
+      "jailed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

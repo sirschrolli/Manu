@@ -6,6 +6,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -46,12 +47,45 @@ import org.jspecify.annotations.Nullable;
 /**
  * Banditen streifen nachts unter freiem Himmel durchs Land – mit Axt oder Bogen. Sie greifen Spieler,
  * Dorfbewohner und Soldaten an und tragen oft ein paar erbeutete Smaragde bei sich.
+ *
+ * <p>Seit 3.2.4 ergibt sich mancher, wenn ein Spieler ihn schwer verwundet: Er wirft die Waffe fort und kniet mit erhobenen Händen.
+ * Mit {@link io.github.sirschrolli.kingdomsatwar.registry.Jails#SHACKLES Fesseln} lässt er sich binden und an der Kette führen, in den
+ * Kerker einer Siedlung (siehe {@link io.github.sirschrolli.kingdomsatwar.bounty.Jail}).
  */
 public class BanditEntity extends Monster implements RangedAttackMob {
     private static final EntityDataAccessor<Byte> DATA_VARIANT = SynchedEntityData.defineId(BanditEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Byte> DATA_CAPTIVE = SynchedEntityData.defineId(BanditEntity.class, EntityDataSerializers.BYTE);
     public static final int VARIANTS = 3;
 
+    /** Frei (kämpft). */
+    public static final int FREE = 0;
+    /** Hat sich ergeben: kniet mit erhobenen Händen, bis ihn jemand fesselt (oder er sich davonmacht). */
+    public static final int SURRENDERED = 1;
+    /** Gefesselt: die Hände auf dem Rücken, an der Kette dessen, der ihn gefangen hat. */
+    public static final int BOUND = 2;
+    /** Sitzt im Kerker auf seiner Pritsche. */
+    public static final int JAILED = 3;
+
+    /** Unter so viel seiner Lebenskraft (Anteil) ergibt sich ein Bandit vielleicht. */
+    public static final float WOUNDED = 0.3f;
+    /** So oft ergibt sich ein Bandit, wenn er zum ersten Mal schwer verwundet ist (sonst kämpft er bis zuletzt). */
+    public static final float SURRENDERS = 0.5f;
+    /** So lange (Ticks) kniet er; ist er dann nicht gefesselt, macht er sich davon. */
+    public static final int SURRENDER_TICKS = 2400;
+
     private final boolean archer;
+    /** Seit 3.2.4: gefangen ({@link #FREE} … {@link #JAILED}) – auf dem Server; der Client liest {@link #DATA_CAPTIVE}. */
+    private int surrenderTicks;
+    /** Hat er schon gewürfelt, ob er sich ergibt (und das Ergebnis)? */
+    private boolean rolled;
+    private boolean yieldsRoll;
+    /** Wohin er kniet (zu dem, dem er sich ergab). */
+    private float yieldYaw;
+    /** Seit wann er im Kerker sitzt (Spielzeit) und wo das Pult des Kerkermeisters steht. */
+    private long jailedAt;
+    private @Nullable BlockPos ledger;
+    private float kneel;
+    private float kneelO;
 
     public BanditEntity(EntityType<? extends BanditEntity> type, Level level, boolean archer) {
         super(type, level);
@@ -82,6 +116,7 @@ public class BanditEntity extends Monster implements RangedAttackMob {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(0, new CaptiveGoal());
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8));
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 10.0f));
         this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
@@ -100,6 +135,7 @@ public class BanditEntity extends Monster implements RangedAttackMob {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_VARIANT, (byte) 0);
+        builder.define(DATA_CAPTIVE, (byte) FREE);
     }
 
     public int getVariant() {
@@ -117,6 +153,18 @@ public class BanditEntity extends Monster implements RangedAttackMob {
         if (this.gang > 0) {
             output.putInt("Gang", this.gang);
         }
+        if (this.captive() != FREE) {
+            output.putInt("Captive", this.captive());
+            output.putInt("SurrenderTicks", this.surrenderTicks);
+            output.putFloat("YieldYaw", this.yieldYaw);
+            output.putLong("JailedAt", this.jailedAt);
+            if (this.ledger != null) {
+                output.store("Ledger", BlockPos.CODEC, this.ledger);
+            }
+        }
+        if (this.rolled) {
+            output.putInt("YieldRoll", this.yieldsRoll ? 2 : 1);
+        }
     }
 
     @Override
@@ -126,6 +174,297 @@ public class BanditEntity extends Monster implements RangedAttackMob {
         this.gang = input.getIntOr("Gang", 0);
         if (this.gang > 0 && this.hasHome()) {
             this.goalSelector.addGoal(5, new net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal(this, 1.0));
+        }
+        this.setCaptive(input.getIntOr("Captive", FREE));
+        this.surrenderTicks = input.getIntOr("SurrenderTicks", 0);
+        this.yieldYaw = input.getFloatOr("YieldYaw", 0.0f);
+        this.jailedAt = input.getLongOr("JailedAt", 0L);
+        this.ledger = input.read("Ledger", BlockPos.CODEC).orElse(null);
+        int roll = input.getIntOr("YieldRoll", 0);
+        this.rolled = roll > 0;
+        this.yieldsRoll = roll == 2;
+    }
+
+    // =====================================================================================
+    // Gefangen (seit 3.2.4): sich ergeben, gefesselt, im Kerker
+    // =====================================================================================
+
+    /** Wie es um ihn steht: {@link #FREE}, {@link #SURRENDERED}, {@link #BOUND} oder {@link #JAILED}. */
+    public int captive() {
+        return this.entityData.get(DATA_CAPTIVE);
+    }
+
+    /** Hat er sich ergeben (und ist seither gefangen)? */
+    public boolean isCaptive() {
+        return this.captive() != FREE;
+    }
+
+    protected void setCaptive(int captive) {
+        this.entityData.set(DATA_CAPTIVE, (byte) Mth.clamp(captive, FREE, JAILED));
+    }
+
+    /** Seit wann er im Kerker sitzt (Spielzeit). */
+    public long jailedAt() {
+        return this.jailedAt;
+    }
+
+    /** Für Tests und das Pult: wann er in den Kerker kam. */
+    public void setJailedAt(long time) {
+        this.jailedAt = time;
+    }
+
+    /** Das Pult des Kerkermeisters, in dessen Kerker er sitzt (oder {@code null}). */
+    public @Nullable BlockPos ledger() {
+        return this.ledger;
+    }
+
+    /**
+     * Ergibt er sich, statt weiterzukämpfen? Ein Bandit würfelt einmal, wenn er zum ersten Mal schwer verwundet ist ({@link #SURRENDERS});
+     * der Hauptmann entscheidet anders (siehe dort), Piraten nie.
+     */
+    protected boolean yields(ServerLevel level) {
+        if (!this.rolled) {
+            this.rolled = true;
+            this.yieldsRoll = this.random.nextFloat() < SURRENDERS;
+        }
+        return this.yieldsRoll;
+    }
+
+    /** Für Tests: ob er sich ergibt, ohne zu würfeln. */
+    public void setYields(boolean yields) {
+        this.rolled = true;
+        this.yieldsRoll = yields;
+    }
+
+    /** Ein Spieler verwundet ihn schwer: Ergibt er sich, fällt er nicht – er kniet nieder. */
+    @Override
+    public boolean hurtServer(ServerLevel level, net.minecraft.world.damagesource.DamageSource source, float damage) {
+        if (this.captive() == FREE && this.isAlive() && source.getEntity() instanceof net.minecraft.server.level.ServerPlayer player
+                && !player.isSpectator() && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)
+                && this.getHealth() - damage <= this.getMaxHealth() * WOUNDED && this.yields(level)) {
+            this.setHealth(Math.max(2.0f, Math.min(this.getHealth(), this.getHealth() - damage)));
+            this.surrender(level, player);
+            return true;
+        }
+        return super.hurtServer(level, source, damage);
+    }
+
+    /**
+     * Er ergibt sich {@code player}: Die Waffe fällt (sie ist hin), er kniet mit erhobenen Händen und dem Gesicht zum Sieger. Wer ihn
+     * jetzt nicht fesselt, dem macht er sich nach {@link #SURRENDER_TICKS} davon.
+     */
+    public void surrender(ServerLevel level, @Nullable ServerPlayer player) {
+        this.setCaptive(SURRENDERED);
+        this.surrenderTicks = SURRENDER_TICKS;
+        this.forgetTarget();
+        this.navigation.stop();
+        this.setPersistenceRequired();
+        if (this.isUsingItem()) {
+            this.stopUsingItem();
+        }
+        this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        this.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+        if (player != null) {
+            this.yieldYaw = (float) (Mth.atan2(player.getZ() - this.getZ(), player.getX() - this.getX()) * Mth.RAD_TO_DEG) - 90.0f;
+            player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("bounty.kingdomsatwar.surrender", this.getDisplayName())
+                    .withStyle(net.minecraft.ChatFormatting.GOLD));
+        } else {
+            this.yieldYaw = this.getYRot();
+        }
+        this.face(this.yieldYaw);
+        level.playSound(null, this.blockPosition(), SoundEvents.ARMOR_EQUIP_CHAIN.value(), this.getSoundSource(), 1.0f, 0.8f);
+        this.onSurrender(level);
+    }
+
+    /** Was er sagt, wenn er sich ergibt (der Hauptmann ruft es laut). */
+    protected void onSurrender(ServerLevel level) {}
+
+    /** Er wird gefesselt und an die Kette von {@code player} gelegt. */
+    public void bind(ServerLevel level, net.minecraft.server.level.ServerPlayer player) {
+        this.setCaptive(BOUND);
+        this.surrenderTicks = 0;
+        this.setLeashedTo(player, true);
+        level.playSound(null, this.blockPosition(), SoundEvents.CHAIN_PLACE, this.getSoundSource(), 1.0f, 1.0f);
+        player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("bounty.kingdomsatwar.bound", this.getDisplayName())
+                .withStyle(net.minecraft.ChatFormatting.GOLD));
+        this.onBound(level);
+    }
+
+    /** Gefesselt (der Hauptmann: seine Bande hat ihn verloren). */
+    protected void onBound(ServerLevel level) {}
+
+    /** Er kommt in den Kerker: auf seine Pritsche ({@code bunk}), die Kette ab, aufgeschrieben im Pult bei {@code ledger}. */
+    public void imprison(ServerLevel level, BlockPos ledger) {
+        this.setCaptive(JAILED);
+        this.ledger = ledger.immutable();
+        this.jailedAt = level.getGameTime();
+        this.removeLeash();
+        this.navigation.stop();
+    }
+
+    /** Er verlässt den Kerker (Lösegeld bezahlt, dem Richter übergeben): Rauch, und er ist fort. */
+    public void leave(ServerLevel level) {
+        this.stopRiding();
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, this.getX(), this.getY() + 1.0, this.getZ(), 12, 0.3, 0.6, 0.3, 0.02);
+        this.discard();
+    }
+
+    private void forgetTarget() {
+        super.setTarget(null);
+    }
+
+    private void face(float yaw) {
+        this.setYRot(yaw);
+        this.setYBodyRot(yaw);
+        this.setYHeadRot(yaw);
+    }
+
+    /** Gefangene greifen niemanden an. */
+    @Override
+    public void setTarget(@Nullable LivingEntity target) {
+        super.setTarget(this.isCaptive() ? null : target);
+    }
+
+    /** Gefangene sind für Wachen, Golems und Ungeheuer kein Gegner. */
+    @Override
+    public boolean canBeSeenAsEnemy() {
+        return !this.isCaptive() && super.canBeSeenAsEnemy();
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distance) {
+        return !this.isCaptive() && super.removeWhenFarAway(distance);
+    }
+
+    /** An die Kette nur gefesselt. */
+    @Override
+    public boolean canBeLeashed() {
+        return this.captive() == BOUND;
+    }
+
+    /** Die Kette hängt am Halseisen (nicht wie ein Strick vor dem Gesicht). */
+    @Override
+    public net.minecraft.world.phys.Vec3 getLeashOffset() {
+        return new net.minecraft.world.phys.Vec3(0.0, this.getEyeHeight() * 0.88, this.getBbWidth() * 0.22);
+    }
+
+    /** Die Kette gehört zu den Fesseln: Reißt sie oder lässt man ihn los, bleibt nichts liegen. */
+    @Override
+    public void dropLeash() {
+        if (this.isCaptive()) {
+            this.removeLeash();
+        } else {
+            super.dropLeash();
+        }
+    }
+
+    /** Einen Gefesselten nimmt man mit einem Klick wieder an die Kette (ohne Leine). */
+    @Override
+    public net.minecraft.world.InteractionResult interact(Player player, net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.Vec3 location) {
+        if (this.captive() == BOUND && this.isAlive() && !this.isLeashed() && !player.isSecondaryUseActive()) {
+            if (this.level() instanceof ServerLevel level) {
+                this.setLeashedTo(player, true);
+                level.playSound(null, this.blockPosition(), SoundEvents.CHAIN_HIT, this.getSoundSource(), 0.8f, 1.2f);
+            }
+            return net.minecraft.world.InteractionResult.SUCCESS;
+        }
+        if (this.captive() == JAILED) {
+            return net.minecraft.world.InteractionResult.PASS;
+        }
+        return super.interact(player, hand, location);
+    }
+
+    /** Mit Fesseln: Wer sich ergeben hat, wird gebunden. */
+    @Override
+    protected net.minecraft.world.InteractionResult mobInteract(Player player, net.minecraft.world.InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (this.captive() == SURRENDERED && stack.is(io.github.sirschrolli.kingdomsatwar.registry.Jails.SHACKLES.get())) {
+            if (this.level() instanceof ServerLevel level && player instanceof net.minecraft.server.level.ServerPlayer server) {
+                stack.consume(1, player);
+                this.bind(level, server);
+            }
+            return net.minecraft.world.InteractionResult.SUCCESS;
+        }
+        return super.mobInteract(player, hand);
+    }
+
+    @Override
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
+        int captive = this.captive();
+        if (captive == FREE) {
+            return;
+        }
+        this.forgetTarget();
+        if (!this.isLeashed()) {
+            this.navigation.stop();
+        }
+        if (captive == JAILED && !this.isPassenger() && this.tickCount % 20 == 0) {
+            io.github.sirschrolli.kingdomsatwar.bounty.Jail.reseat(level, this);
+        }
+        if (captive == SURRENDERED) {
+            this.face(this.yieldYaw);
+            if (--this.surrenderTicks <= 0) {
+                // niemand hat ihn gefesselt: Er macht sich davon
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, this.getX(), this.getY() + 1.0, this.getZ(), 12, 0.3, 0.6, 0.3,
+                        0.02);
+                this.discard();
+            }
+        }
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.level().isClientSide()) {
+            this.kneelO = this.kneel;
+            this.kneel = Mth.approach(this.kneel, this.captive() == SURRENDERED ? 1.0f : 0.0f, 0.2f);
+        }
+    }
+
+    /** Für das Modell: wie weit er niedergekniet ist (0 steht, 1 kniet). */
+    public float kneel(float partialTicks) {
+        return Mth.lerp(partialTicks, this.kneelO, this.kneel);
+    }
+
+    /** Wer einen Gefangenen erschlägt, verliert Ansehen. */
+    @Override
+    public void die(net.minecraft.world.damagesource.DamageSource source) {
+        if (this.isCaptive() && !this.dead && source.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) {
+            io.github.sirschrolli.kingdomsatwar.economy.Reputation.add(player, -2);
+            player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("bounty.kingdomsatwar.slain_captive", this.getDisplayName())
+                    .withStyle(net.minecraft.ChatFormatting.RED));
+        }
+        super.die(source);
+    }
+
+    /** Wer im Kerker stirbt, hinterlässt nichts. */
+    @Override
+    protected void dropAllDeathLoot(ServerLevel level, net.minecraft.world.damagesource.DamageSource source) {
+        if (this.captive() != JAILED) {
+            super.dropAllDeathLoot(level, source);
+        }
+    }
+
+    @Override
+    protected int getBaseExperienceReward(ServerLevel level) {
+        return this.isCaptive() ? 0 : super.getBaseExperienceReward(level);
+    }
+
+    /** Wer gefangen ist, läuft nicht umher (an der Kette folgt er dem, der ihn führt). */
+    private final class CaptiveGoal extends net.minecraft.world.entity.ai.goal.Goal {
+        CaptiveGoal() {
+            this.setFlags(java.util.EnumSet.of(net.minecraft.world.entity.ai.goal.Goal.Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            return BanditEntity.this.isCaptive();
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return false;
         }
     }
 

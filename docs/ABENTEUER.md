@@ -388,3 +388,50 @@ Seite), `secret_stones` (zusammen auf, Redstone an einem genügt, ein einzelner 
 `secret_switches` (ohne Mechanismus nichts, ohne Wand fällt der Leuchter, Licht, Klang, kein Kolben) und `secret_alchemist` (Buch,
 Bodenplatten, Stufen mit Platz für den Kopf, unten Boden); dazu prüft `site_robber_castle` Fackelhalter, Tür und Versteck. Vorführung:
 `geheim`.
+
+## Kerker und Lösegeld (3.2.4)
+
+**Ergeben** (`entity/soldier/BanditEntity`): Jeder Bandit trägt `captive` (synchronisiert: `FREE`, `SURRENDERED`, `BOUND`, `JAILED`).
+Bringt ihn der Treffer eines Spielers (nicht `BYPASSES_INVULNERABILITY`) auf höchstens `WOUNDED` = 30 % seines Lebens und will er sich
+ergeben (`yields`: einmal ausgewürfelt und gespeichert, `SURRENDERS` = 50 %), überlebt er mit mindestens 2 Leben und ergibt sich
+(`surrender`): Waffen fort, Ziel vergessen, er kniet mit dem Blick zum Sieger (`yieldYaw`; `CaptiveGoal` mit `MOVE` hält ihn still),
+bleibt bestehen, gibt keine Erfahrung und ist für niemanden ein Gegner (`setTarget`, `canBeSeenAsEnemy`, `LandWatch.intruder`). Nach
+`SURRENDER_TICKS` = 2400 ohne Fesseln verschwindet er im Rauch. Der Hauptmann (`BanditCaptain.yields`) ergibt sich nur, wenn in
+16 Blöcken kein freier Bandit (Piraten zählen nicht) mehr kämpft, und nie als Anführer einer Questreihe; dabei ruft er
+(`bounty.kingdomsatwar.shout.surrender.N`). Piraten (`PirateEntity.yields`) nie. Wer einen Gefangenen erschlägt, verliert 2 Ansehen;
+im Kerker hinterlässt er nichts.
+
+**Fesseln und Kette** (`registry/Jails`): Fesseln an einem, der sich ergeben hat (`mobInteract`) → `bind`: `BOUND`,
+`setLeashedTo(player)`, Kettenklang; beim Hauptmann einer gesuchten Bande `Bounties.captured` (`Gang.CAPTURED`: Stempel „GEFANGEN“,
+auf dem Kartentisch „Hauptmann gefangen“). An die Leine nur gefesselt (`canBeLeashed`); losgelassen bleibt keine Leine liegen
+(`dropLeash` → `removeLeash`), ein Klick ohne Leine nimmt ihn wieder an die Kette. Die Leine hängt am Halseisen (`getLeashOffset`:
+0,88 der Augenhöhe, knapp vor der Brust) und wird als Kette gezeichnet (`client/renderer/ChainLeash`, für jeden Banditen mit
+gefesselten Händen statt des Stricks): zwei gekreuzte Bänder mit dem Bild der Eisenkette (u 0–3 und 3–6 von 16, wie beim Kettenblock)
+entlang einer durchhängenden Parabel aus 24 Stücken, geteilt an jeder Bildkante, das Licht wie beim Strick. Modell
+(`SoldierModel.hands`): ergeben kniend (`kneel`) mit erhobenen Armen, gefesselt die Hände auf dem Rücken.
+
+**Das Pult** (`bounty/Jail`, `block/jail/JailLedgerBlock`, das Buch zum Spieler): Ein Rechtsklick (`use`) gibt ab, wen der Spieler
+gefesselt an der Kette führt (`LEAD_RANGE` 16), jeden auf die nächste freie Pritsche (`PrisonBunkBlock`, ein `SeatBlock` mit 9 Pixel
+Sitzhöhe) im Quader ±`RANGE` 12 / ±`HEIGHT` 4 ums Pult: `imprison` setzt `JAILED`, merkt Pult und Zeit, nimmt die Kette ab und setzt
+ihn (`SeatEntity.sit`); wer aufgestanden ist (neu geladen), setzt sich alle 20 Ticks wieder (`reseat`). Fehlt eine Pritsche, sagt es
+eine Meldung. Danach das Kerkerbuch (`network/JailLedgerPayload` → `client/bounty/JailLedgerScreen`: höchstens sechs Gefangene, drei je
+Seite; solange die rechte Seite frei ist, steht dort die Kerkerordnung). Entscheiden (`JailActionPayload`, nur mit `canDecide`: das Pult
+steht, `REACH` 8): **Lösegeld** (`acceptRansom`) erst nach `OFFER_DELAY` = 24000 Ticks – 7 Bronze, ein Hauptmann 24, ein gesuchter
+Hauptmann das Anderthalbfache seines Kopfgelds (dann `Bounties.settle`: der Steckbrief erledigt, kein Ansehen); **Ausliefern**
+(`handOver`) – 4 Bronze und 1 Ansehen, ein Hauptmann 15 und 2, ein gesuchter wie mit dem Siegelring (`Bounties.pay`: Kopfgeld samt
+Beute, Ansehen, Fortschritte). Danach verlässt er den Kerker im Rauch (`leave`). Erster Gefangener: Fortschritt `kingdoms/jailer`
+(„Hinter Schloss und Riegel“). Texturen: `tools/jail_textures.py` (Buchseiten, Einband, Fesseln, das Kerkerbuch im Fenster).
+
+**Der Bau** (`economy/town/JailDesigns`, `BuildingType.JAIL`, ab dem Dorf, 135 Bronze, im Stadtfenster nach der Taverne): x −6–6,
+z −4–4 und vorn eine breite Stufe (z −5), Wände aus dunklen Steinziegeln mit hellen Ecken, Satteldach aus dunklen Schieferschindeln
+(First entlang x, y 10), Kamin (−4, 6–12, 3). Über Wachstube und Gang offen bis unter den First (Zugbalken bei z −2, die Laterne über
+dem Gang an einer Kette vom First); über den Zellen eine Bretterdecke – sonst wäre der Dachboden ein Raum, den `WalkCheck` nicht
+erreicht. Pult (−4, 1, −2), dahinter der Stuhl; drei Zellen (Mitten x −4, 0, 4) hinter Gittern bei z 1 mit eiserner Tür, die
+Pritsche hinten links (cx − 1, 1, 3), rechts der Kessel unter einer Kette, hinten ein vergittertes Fensterchen.
+
+**Spieltests** (`gametest/JailGameTests`): `jail_surrender` (ein leichter Hieb nichts, der schwere: kniend, ohne Waffe, kein Gegner;
+wer kämpft, fällt; ohne Spieler keiner; der Hauptmann erst allein; Piraten nie), `jail_shackles` (nur an einem, der sich ergab; an der
+Kette; losgelassen keine Leine; ein Klick nimmt ihn wieder; ein Gefangener erschlagen kostet Ansehen), `jail_ledger` (drei Gefesselte,
+zwei Pritschen; das Buch; Lösegeld erst nach einem Tag; Ausliefern; der Dritte kommt nach), `jail_captain` (gefesselt „gefangen“,
+Kopfgeld und anderthalbfaches Lösegeld, die Bande danach erledigt) und `jail_build` (vollständig, Pult, drei Pritschen, geschlossene
+Türen, ein Gefesselter sitzt danach in einer Zelle); dazu `town_blueprints` und `audit_town_*`. Vorführung: `kerker`.

@@ -43,6 +43,12 @@ public class PirateEntity extends BanditEntity {
                 .add(Attributes.FOLLOW_RANGE, 28.0);
     }
 
+    /** Piraten ergeben sich nicht (seit 3.2.4 tun es Banditen manchmal). */
+    @Override
+    protected boolean yields(ServerLevel level) {
+        return false;
+    }
+
     /** Das Entermesser – selten bleibt es liegen. */
     @Override
     protected void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty) {
