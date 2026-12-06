@@ -8,6 +8,8 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.2.5 – Dungeons.** In der Stirn eines runden Hügels sitzt ein steinernes Tor, und darin wogt ein **Schlund** – je nach Gegend das **Gruftportal** (verwitterte Steinziegel, Grabsteine mit Kerzen), das **Glutportal** (Schwarzstein und Magma; in Wüste, Steppe und Tafelland), das **Frosttor** (Packeis im Schnee) oder das **Flutentor** (Prismarin am Strand und im Sumpf). Wer hindurchtritt, landet in einer **eigenen Dungeonwelt** ohne Himmel – **Gruft, Feuerschmiede, Eisgewölbe oder versunkener Tempel**, jede mit eigenem Dunst, eigenen Klängen und eigenem Gestein –, und hinter jedem Tor liegt ein **anderer Dungeon** mit eigenem Namen: **drei bis fünf Ebenen** übereinander, jede bis zu **zehn mal zehn Räume** groß – Kammern (Sargkammer, Beinhaus, Esse, Waffenkammer, Kristallgrotte, Schiffswrack …), Wachstuben, Säulenhallen und Festsäle, Gänge, Schatzkammern, Schreine, **verborgene Kammern** hinter Geheimtüren und **Spiegelkammern**, in denen die eigenen **Spiegelbilder** aus dem Glas treten. Dazwischen **Fallen**: Stachelfelder, über die Stachelreihen wandern, Pfeilgalerien, Düsen voller Flammen, Frost, Dampf oder Giftdunst und Abgründe, über die nur bröckelnde Pfade führen. Am Ende jeder Ebene wacht ein **Wächter** vor dem Gitter zur Treppe hinab, ganz unten der **Endgegner** – Morvan der Gruftkönig, der Runenwächter, Grumbold der Trollvater oder Kapitän Schwarzflut – vor der Schatzkammer. Über jedem Dungeon liegt ein **Fluch oder Segen**, den dir niemand verrät (41 Flüche und 17 Segen, und wenn mehrere spielen, 19 nur für Gruppen) – vom Dichten Nebel über Truhen, die zubeißen, und einen Schatten, der dir folgt, bis zu Heilquellen und einem Irrlicht, das den Weg weist. Wer im Dungeon **stirbt**, verliert alles, was er dort aus den Truhen holte, und **die Hälfte von dem, was er mitbrachte**. Und es gibt **Beute, die es nur dort gibt**: Gruftklinge, Frostspeer und Gezeitenanker, die Wächterrüstung, drei Zubehörteile, die Schriftrolle der Heimkehr, Gewölbeschlüssel für die verschlossenen Schatztruhen, das Seelenglöckchen, die Trophäen der Endgegner, Kelche, Kronen und Schatullen und vier **Bücher der Tiefe**. Bauen, Abbauen, Elytren und Enderperlen gibt es dort nicht.
+>
 > **3.2.4 – Kerker und Lösegeld.** Nicht jeder Bandit kämpft bis zuletzt: Schwer verwundet **ergibt sich** jeder zweite – er wirft die Waffe fort, **kniet nieder und hebt die Hände** und ist für niemanden mehr ein Gegner (der Bandenhauptmann erst, wenn keiner seiner Leute mehr kämpft; Piraten nie). Mit **Fesseln** bindest du ihn: die Hände auf dem Rücken, ein Halseisen – und an einer **eisernen Kette** führst du ihn heim. Dafür hat die Siedlung einen neuen Bau, den **Kerker** (ab dem Dorf): ein gedrungenes Haus aus dunklem Stein unter einem Schieferdach, vorn die **Wachstube** mit dem **Pult des Kerkermeisters**, hinten **drei Zellen** hinter Eisengittern. Am Pult gibst du ab, wen du an der Kette führst – jeder kommt auf eine freie **Pritsche** –, und im **Kerkerbuch** entscheidest du: Nach einem Tag bietet seine Bande **Lösegeld**, oder du **lieferst ihn aus** – für das Kopfgeld und Ansehen. Für einen **gesuchten Hauptmann** bietet die Bande anderthalbmal sein Kopfgeld; sein Steckbrief trägt dann den Stempel „GEFANGEN“.
 >
 > **3.2.3 – Geheimgänge.** Hinter mancher Wand ist mehr, als man sieht: Das **Drehregal** sieht aus wie jedes andere Bücherregal, bis es sich wie eine Tür in den Angeln zur Seite dreht; **Geheimsteine** – Steinziegel, bemooste Steinziegel, Tiefenschieferziegel oder Ziegel – gleiten als ganze **Geheimtür** aus dem Mauerwerk; aus **Stufensteinen** fährt Stufe für Stufe eine **Treppe aus der Wand**. Bewegt wird das alles von Schaltern, die man nicht als Schalter erkennt: einem **Kerzenleuchter**, einem **Fackelhalter** oder einem **Buch, das locker im Regal sitzt**. Ein Zug, und alles Geheime im Umkreis von sechs Blöcken öffnet sich; ein zweiter schließt es wieder (Redstone geht auch). Im **Alchemistenturm** öffnet jetzt ein lockeres Buch zwei Bodenplatten, und eine Treppe fährt hinab in ein **geheimes Labor**; in der **Raubritterburg** verbirgt ein Fackelhalter neben dem Kamin die Tür zu einem **Versteck**.
@@ -560,6 +562,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Dungeons** (seit 3.2.5): Dungeoneingang (auf Land aller Art, etwa alle 600 Blöcke einer) – ein steinernes Tor in der Stirn eines runden Hügels mit Flügelmauern, je nach Gegend Gruftportal, Glutportal, Frosttor oder Flutentor; vier Dungeonwelten (Gruft, Feuerschmiede, Eisgewölbe, versunkener Tempel – ohne Himmel, mit eigenem Dunst, eigenen Teilchen und Klängen), je Art drei Bauweisen und acht Namen; hinter jedem Tor ein eigener Dungeon aus drei bis fünf Ebenen zu 8 × 8 bis 10 × 10 Feldern (je 14 Blöcke): Ankunft mit dem Tor zurück, Kammern in vier Spielarten je Art, Wachstuben, Säulenhallen, Festsäle, Statuenhallen, Gänge, Schatzkammern, Schreine, verborgene Kammern hinter Geheimtüren, Spiegelkammern mit den eigenen Spiegelbildern; je Ebene ein Wächter vor dem Gitter zur Wendeltreppe (tiefer stärker; er trägt den Gewölbeschlüssel), ganz unten der Endgegner (Morvan der Gruftkönig, Runenwächter, Grumbold der Trollvater, Kapitän Schwarzflut) vor Schatzkammer und Rückweg; Fallen (Stachelfelder, Pfeilgalerien, Düsenfelder, Abgründe mit Bröckelpfaden); über jedem Dungeon ein verborgener Fluch oder Segen (41 Flüche, 17 Segen, für Gruppen 14 Flüche und 5 Segen); Tod: Dungeonbeute verloren, vom Mitgebrachten die Hälfte; Beute nur aus Dungeons (Gruftklinge, Frostspeer, Gezeitenanker, Wächterrüstung, Fallenfinder-Amulett, Ring der Spiegelbilder, Talisman der Wahrheit, Schriftrolle der Heimkehr, Gewölbeschlüssel und verschlossene Schatztruhen, Seelenglöckchen, vier Trophäen, Goldkelch, Juwelenkrone, Edelsteinschatulle, vier Bücher der Tiefe); kein Bauen, kein Abbauen, keine Elytren, keine Enderperlen und Chorusfrüchte; drei Fortschritte; `/kaw structure dungeon` | ✅ fertig |
 | **Kerker und Lösegeld** (seit 3.2.4): Banditen ergeben sich schwer verwundet (jeder zweite; der Hauptmann erst, wenn keiner seiner Leute mehr kämpft; Piraten nie) – kniend, die Hände erhoben, für niemanden mehr ein Gegner, nach zwei Minuten ohne Fesseln davon; Fesseln (Hände auf dem Rücken, Halseisen) und die eiserne Kette, an der man ihn führt; Kerker als Bau der Siedlung (ab dem Dorf, 1 Gold 6 Silber: Wachstube unter offenem Gebälk, Pult des Kerkermeisters, drei Zellen mit Eisentür, Pritsche, Eimer und Kette, Kamin); am Pult abgeben, im Kerkerbuch entscheiden: Lösegeld nach einem Tag (7 Bronze, Hauptmann 24, gesuchter Hauptmann anderthalbmal sein Kopfgeld) oder ausliefern (4 Bronze und Ansehen, Hauptmann 15, gesuchter Hauptmann Kopfgeld samt Beute); Steckbrief mit dem Stempel „GEFANGEN“; Pult und Pritschen auch zum selbst Aufstellen; Fortschritt „Hinter Schloss und Riegel“ | ✅ fertig |
 | **Geheimgänge** (seit 3.2.3): Drehregal (zwei Blöcke hoch, von vorn und hinten ein Bücherregal, dreht sich wie eine Tür in den Angeln – nicht mit der Hand), Geheimsteine in vier Mauerwerken (Steinziegel, bemooste Steinziegel, Tiefenschieferziegel, Ziegel; aneinanderstoßende bilden eine Geheimtür aus bis zu 32 Steinen), Stufensteine (schräg übereinander eine Treppe aus bis zu 24 Stufen, die Stufe für Stufe von unten herausfährt und von oben wieder hinein), drei verborgene Schalter (Kerzenleuchter und Fackelhalter an der Wand, die sich beim Zug neigen; Bücherregal mit lockerem Buch, das herauskippt), Reichweite sechs Blöcke, Redstone; geheimes Labor unter dem Alchemistenturm, Versteck hinter dem Kamin der Raubritterburg, je mit Truhe; Fortschritt „Sesam, öffne dich!“ | ✅ fertig |
 | **Die Spiegelwelt** (seit 3.2.2): alter Spiegel (sehr selten – das seltenste Bauwerk; Wälder, Birken- und Dunkelwälder, Blasser Garten, Kirschhaine, Wiesen, Ebenen, Taigas, Königsauen) in einem zerfallenen Pavillon; für jeden Spiegel eine eigene schwebende Insel im Spiegelreich (gut 130 Blöcke breit, mit Splitterinseln knapp 200): bleicher Hain mit Blasseichen und weißen Wegen, Ankunftsplatz mit Rückspiegel, drei Spiegelkammern (Wände aus Spiegelglas zwischen Quarzpfeilern, Glasdach, Perlmuttlicht), Schatzhaus hinter dem Spiegeltor, Teich, Säulenrunde, Kristallfelsen, Kristallgrotte, Aussichtspunkt, Brücke zur Splitterinsel, drei kleine Truhen; Spiegelbilder mit Gestalt, Rüstung und je einem Gegenstand des Spielers (die gefährlichsten zuerst, je Insel verschiedene; Schwert, Bogen, Armbrust, Dreizack), verwundbar nur durch denselben Gegenstand; reicher Schatz (nicht ausgedünnt); nach dem Schatz zerspringt der alte Spiegel; im Spiegelreich kein Bauen, kein Abbauen, keine Enderperlen und Chorusfrüchte, wer fällt, den fängt das Glas auf; Spiegelglas und Spiegelscherben | ✅ fertig |
@@ -616,6 +619,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Dungeons (3.2.5): Gruftportal, Glutportal, Frosttor und Flutentor in ihren Hügeln; die Ankunft in der Gruft mit dem Tor zurück; eine Säulenhalle; das Eisgelage; ein Becken im versunkenen Tempel; ein Stachelfeld; ein Düsenfeld voller Flammen; ein Abgrund mit bröckelndem Pfad; eine Pfeilgalerie; die Spiegelkammer mit zwei Spiegelbildern; der Wächter vor dem Gitter; Versiegelte Hallen; eine falsche Tür; eine Heilquelle; der Kobold mit der Beute; der Verfolger; das Irrlicht; Dichter Nebel; Schätze und die verschlossene Schatztruhe; die Trophäe des Gruftkönigs; die Beute an der Wand](docs/bilder/dungeons_3_2_5.jpg)
 
 ![Kerker und Lösegeld (3.2.4): der Kerker der Siedlung auf einer Wiese; die Wachstube mit dem Pult des Kerkermeisters; drei Zellen hinter Eisengittern; ein Bandit ergibt sich Ritter Kuno, kniend mit erhobenen Händen; die Fesseln aus eigener Sicht; gefesselt, die Kette am Halseisen; Kuno führt ihn an der Kette heim; die Kette hängt zwischen Hand und Halseisen durch; Ulf der Krumme, der gesuchte Hauptmann, hinter Gittern; das Kerkerbuch mit Lösegeld und Ausliefern; der Steckbrief mit dem Stempel „GEFANGEN“; Fesseln und Pult in der Hand](docs/bilder/kerker_3_2_4.jpg)
 
@@ -792,6 +797,142 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.2.5: Dungeons
+
+**Die Eingänge.** Auf Land aller Art – etwa alle 600 Blöcke einer – erhebt sich ein runder Hügel, der in Stufen zum Boden abfällt,
+und in seiner Stirn sitzt ein steinernes **Tor**: zwei Pfeiler, ein Sturz mit Schlussstein, links und rechts Flügelmauern, die mit
+dem Hang absteigen, davor ein ausgetretener Weg. Im Tor wogt der **Schlund**, drei Blöcke breit und fünf hoch. Welcher Dungeon
+dahinter liegt, verrät die Gegend:
+
+| Eingang | Wo | Wie er aussieht |
+|---|---|---|
+| **Gruftportal** | überall, wo es weder kalt noch heiß noch nass ist (Ebenen, Wiesen, Wälder, Birken- und Dunkelwälder, Taigas, Königsauen) | verwitterte Steinziegel auf einem grünen Hügel mit Büschen und Farn, Wächterstatuen mit Schädeln, Grabsteine mit Kerzen, Seelenlaternen unter dem Sturz, Spinnweben |
+| **Glutportal** | Wüste, Savanne, Tafelland | Schwarzstein und Basalt, Magma in Rinnen neben dem Weg, Feuerschalen, Ketten vom Sturz, Basaltzacken auf dem Hügel, ein Amboss |
+| **Frosttor** | im Schnee (verschneite Ebenen, Eiszapfenebenen, verschneite Taigas, Haine, verschneite Strände) | Packeis und Blaueis auf einem verschneiten Hügel, Eisstacheln ringsum, Eiszapfen unter dem Sturz |
+| **Flutentor** | Strand und Sumpf | Prismarin im Sand, Meeresleuchten am Tor, zerbrochene Säulen, Pfützen mit Seegras und Seegurken |
+
+**Hindurch.** Wer in den Schlund tritt, wird hinabgezogen – in eine **eigene Welt** dieser Art, ohne Himmel und ohne Sonne: Licht gibt
+es dort nur, wo die Erbauer es aufgestellt haben. Groß erscheint der **Name des Dungeons** (je Art acht, etwa „Die Katakomben von
+Morhal“, „Die Hammerhallen von Brakk“, „Der Palast der Eiskönigin“ oder „Die Tiefe von Ys“), darunter nur: „Etwas liegt über diesem
+Ort …“. Hinter jedem Tor liegt ein **anderer Dungeon** – beim ersten Hineingehen entsteht er, danach ist es immer wieder derselbe, mit
+allem, was schon geschah.
+
+| Art | Die Welt | Drei Bauweisen | Gegner |
+|---|---|---|---|
+| **Gruft** | fast schwarzer, bläulicher Dunst, Staub in der Luft, das Grollen der Höhlen | Steingruft (Steinziegel), Schieferkatakomben (Tiefenschiefer), Tuffgrab (Tuffziegel) | Wiedergänger und Gerippe |
+| **Feuerschmiede** | rotbrauner Rauch, rieselnde Asche, hin und wieder ein Glutfunke | Schwarzschmiede (Schwarzstein), Netherfeste (Netherziegel), Vulkanhalle (Vulkangestein mit Goldadern) | Lohen, Magmawürfel und Witherskelette |
+| **Eisgewölbe** | blasser, eisblauer Nebel, in dem Schneeflocken treiben | Raureifgewölbe (Raureifstein), Frostpalast (Diorit, Kalzit und Quarz, Fliesen aus Packeis), Gletscherhöhle (Packeis und Schnee) | Frostgebeine, selten ein Höhlentroll |
+| **Versunkener Tempel** | grüngraue Tiefe, Schwebeteilchen wie unter Wasser, die Musik des Meeres | Prismarintempel, Tiefseegrab (Abyssstein), Versunkene Feste (bemooste Steinziegel und Schlammziegel) | Wasserleichen und Moorgebeine |
+
+**Groß und jedes Mal anders.** Ein Dungeon hat **drei bis fünf Ebenen** übereinander, jede ein Raster aus **8 × 8 bis 10 × 10
+Feldern** zu je 14 Blöcken – die größten sind 140 Blöcke breit und reichen 70 Blöcke in die Tiefe. Vom Eingang jeder Ebene wächst ein
+Netz aus Räumen, und jeder Dungeon hat seinen eigenen Charakter: lange Gänge oder viele Verzweigungen, viele Rundwege oder kaum welche,
+mehr Fallen oder mehr Wachen, wenige oder viele Hallen. Die Mauern sind aus mehreren Sorten desselben Steins (heil, rissig,
+bemoost), der Boden hebt sich ab und hat eine Einfassung, innen laufen ein Gesims und Wandpfeiler; Fackeln, Banner und Kronleuchter.
+
+| Raum | Was dort ist |
+|---|---|
+| **Ankunft** | das helle **Tor zurück** in der Mauer, davor ein Muster im Boden, an den Seiten Wächterstatuen |
+| **Kammern** | je Art vier Spielarten – Gruft: Sargkammer, Beinhaus, Bibliothek, Zellen; Schmiede: Esse, Waffenkammer, Lavakanal, Gießerei; Eis: Eissäulen, gefrorene Bibliothek, Eisgelage, Kristallgrotte; Versunkenes: Becken, Aquarium, Schiffswrack, Gezeitenbecken |
+| **Wachstuben** | Wachstube, Quartier oder Übungsplatz – und mehr Gegner |
+| **Hallen** | aus zwei Feldern: Säulenhalle, Festsaal mit langer Tafel, Statuenhalle |
+| **Gänge** | eine Laterne in der Mitte, hier und da Schutt, an mancher Kreuzung ein Stachelfeld |
+| **Schatzkammern** | in Sackgassen: eine Truhe auf einem Podest zwischen Kerzen – und gegenüber eine **verschlossene Schatztruhe** |
+| **Schreine** | ein Altar mit Kerzen, davor ein Becken mit Wasser, eine Rose im Boden |
+| **Verborgene Kammern** | hinter einer **Geheimtür**, die man von der Mauer nicht unterscheiden kann; daneben ein Kerzenleuchter – wer daran zieht, öffnet sie (wo kein Geheimstein passt, ein Drehregal). Darin eine reiche Truhe |
+| **Spiegelkammern** | Spiegel in Rahmen an den Mauern, an einer der **große Spiegel**. Wer eintritt, dem treten seine eigenen **Spiegelbilder** entgegen – wie in der Spiegelwelt verwundet sie nur derselbe Gegenstand, den sie führen; sind alle zersprungen, zerspringt auch der große Spiegel, und die Truhe in der Nische dahinter ist frei |
+| **Die Halle des Wächters** | ein Läufer zu einem Podest vor dem **Gitter**, Säulen, Feuerbecken, Kronleuchter – und auf dem Podest der Wächter |
+| **Die Halle des Endgegners** | zwei mal zwei Felder, ein Ring aus Säulen – dahinter die **Schatzkammer** mit drei Truhen, einer verschlossenen Schatztruhe, Gold und dem Tor zurück |
+
+**Fallen.** Groß, sichtbar und im Takt – wer sie liest, kommt durch:
+
+| Falle | Was sie tut |
+|---|---|
+| **Stachelfeld** | der ganze Boden Stachelplatten; Streifen von Stacheln wandern schräg darüber, dazwischen sichere Bahnen |
+| **Pfeilgalerie** | Fratzen in zwei Mauern schießen alle zwei Sekunden reihum Pfeile quer durch den Raum, vier Säulen geben Deckung; eine Druckplatte in der Mitte löst eine ganze Salve aus |
+| **Düsenfeld** | Gitter im Boden, zwei Gruppen im Wechsel – in der Schmiede Flammen, im Eis Frost, im Versunkenen Dampf, in der Gruft Giftdunst; kurz vorher raucht es |
+| **Abgrund** | der Boden eine Grube (Lava, Pulverschnee, Wasser mit Sog oder Stacheln); hinüber führen schmale Pfade aus Platten, die kurz nach dem Betreten wegbrechen und erst nach acht Sekunden wiederkommen; in den Ecken Leitern hinaus |
+
+**Wächter und Endgegner.** Am anderen Ende jeder Ebene liegt die Halle ihres **Wächters**, dahinter hinter einem Gitter die
+Wendeltreppe hinab. Fällt der Wächter, **hebt sich das Gitter**, und die nächste Ebene entsteht. Jede Ebene hat einen anderen – je nach
+Art Brutmutter, Schattenarchivar, Kettenfürst, Asterion der Minotaurus, Gorrak der Kerkermeister, der Verzerrte Wärter oder die
+Dornenkönigin –, und je tiefer, desto stärker. Auf der untersten Ebene wartet der **Endgegner**, gut die Hälfte zäher als anderswo:
+
+| Art | Endgegner |
+|---|---|
+| Gruft | Morvan, der Gruftkönig |
+| Feuerschmiede | der Runenwächter |
+| Eisgewölbe | Grumbold, der Trollvater |
+| Versunkener Tempel | Kapitän Schwarzflut |
+
+Jeder Wächter und Endgegner trägt einen **Gewölbeschlüssel**. Fällt der Endgegner, ist die Schatzkammer offen.
+
+**Fluch oder Segen.** Über jedem Dungeon liegt genau eines – drei von vier ein Fluch –, gewürfelt, wenn er entsteht. Er gilt für alle
+darin (außer im Kreativmodus) und endet, wenn man hinausgeht. **Welcher es ist, verrät niemand** – das muss man selbst herausfinden
+(oder den Talisman der Wahrheit tragen).
+
+| | Flüche |
+|---|---|
+| **Körper und Leben** | Dünnes Blut (Leben heilt nicht von selbst), Gläserne Knochen (dreifacher Fallschaden), Dünne Haut (die Hälfte mehr Schaden), Halbes Herz (höchstens fünf Herzen), Wolfshunger (Hunger sinkt dreimal so schnell), Verdorbenes Fleisch (Essen kann vergiften), Bleierne Glieder (langsamer), Lahme Arme (Waffen laden halb so schnell auf), Kraftlos (ein Drittel weniger Nahkampfschaden), Brennendes Blut (Feuer und Lava doppelt, Feuerschutz hilft nicht), Schale Tränke (halb so stark und halb so lang) |
+| **Sinne und Wahnsinn** | Ewige Nacht (Dunkelheit pulsiert), Dichter Nebel (Sicht kaum acht Blöcke), Flackernde Lichter (immer wieder erlöschen sie für Sekunden), Trugbilder (falsche Gegner, die bei Berührung zerstieben), Grauer Schleier (die Welt verliert ihre Farben), Stumme Fallen (kein Geräusch), Flüsternde Mauern (Schritte hinter dir, Flüstern, falsches Klicken – manchmal echt), Zeitschleife (alle zwei Minuten steht man wieder, wo man vor zwanzig Sekunden war) |
+| **Gegner** | Horde (doppelt so viele), Zähe Brut (die Hälfte mehr Leben), Raserei (schneller und angriffslustiger), Auferstehung (jeder steht einmal wieder auf), Blutsauger (heilen sich mit jedem Treffer), Schattenpirscher (unsichtbar, bis sie ganz nah sind), Pfeilfest (Pfeile prallen ab), Truhenmonster (jede dritte Truhe beißt zurück), Der Verfolger (ein unverwundbarer Schatten folgt dir durch den ganzen Dungeon), Doppelgänger (in jedem großen Saal tritt dir dein Schatten entgegen) |
+| **Fallen und Gemäuer** | Fallenmeister (doppelt so viele Fallen), Verborgene Platten (Druckplatten unsichtbar im Boden), Bröckelnder Boden (Platten brechen kurz nach dem Betreten weg), Steinschlag (Steine fallen von der Decke), Versiegelte Hallen (Türen fallen zu, bis kein Gegner mehr steht), Falsche Türen (manche führen nur in eine Falle), Wandernde Mauern (alle paar Minuten verschieben sich Gänge – erreichbar bleibt alles), Einsturz (nach dreißig Minuten stürzt der Dungeon ein) |
+| **Ausrüstung und Beute** | Tote Magie (Verzauberungen wirken nicht), Langfinger (ein Kobold stiehlt dir etwas und flieht – fang ihn!), Gier (mit jeder geöffneten Truhe werden die Gegner stärker), Kein Zurück (der Ausgang öffnet sich erst, wenn der Endgegner fällt) |
+
+| | Segen |
+|---|---|
+| **Für jeden** | Bärenkraft (mehr Nahkampfschaden), Wieselflink (schneller), Eisenhaut (ein Viertel weniger Schaden), Katzenaugen (Nachtsicht), Federfall (kein Fallschaden), Irrlicht (ein Licht weist den Weg zum Endgegner), Blutdurst (jeder Treffer heilt ein wenig), Schutzengel (einmal stirbt man nicht), Glückspilz (reichere Truhen), Weisheit (doppelte Erfahrung), Unverwüstlich (die Ausrüstung nutzt sich nicht ab), Satt (kein Hunger), Heilquellen (in jedem dritten Raum sprudelt eine), Kartograph (eine Karte der Ebene, Raum für Raum), Gnade (wer stirbt, verliert nichts von dem, was er mitbrachte), Lichtträger (um dich ist es immer hell), Truhenjäger (aus Truhenmonstern werden Schatztruhen mit doppelter Beute) |
+
+**Für Gruppen.** Spielen beim Entstehen eines Dungeons mehrere auf dem Server, kommen 19 weitere in Frage, die nur wirken, solange
+mindestens zwei darin sind – Flüche: Blutsbande (Schaden trifft alle Gefährten zur Hälfte mit), Schicksalsgemeinschaft (stirbt einer,
+verlieren die anderen die Hälfte ihrer Herzen), Unsichtbare Kette (wer sich mehr als 16 Blöcke entfernt, wird zurückgerissen), Einsame
+Pfade (wer einem Gefährten zu nahe kommt, wird langsam und schwach), Der Verräter (einer ist es heimlich: Treffer an Gefährten heilen
+ihn, und stirbt einer, bekommt er dessen Beute – wer es war, erfährt man erst, wenn der Endgegner fällt), Bruderzwist (Gefährten
+können sich immer treffen und richten doppelten Schaden an), Seelentausch (alle drei Minuten tauschen zwei die Plätze), Die Zielscheibe
+(alle Gegner jagen nur einen; das Zeichen wechselt), Gefallene Schatten (wer fällt, aus dessen Leib erhebt sich ein feindlicher Schatten
+mit seiner Ausrüstung), Gemeinsamer
+Hunger, Heerschar je Kopf (mit jedem Gefährten mehr und zähere Gegner), Fremde Gesichter (niemand trägt mehr einen Namen über dem
+Kopf), Schwarzer Peter (ein Fluchmal springt auf den, den man schlägt – wer es eine Minute trägt, den trifft es schwer) und Nur
+gemeinsam (hinaus geht es nur, wenn alle am Tor stehen); Segen: Lebensband (heilt sich einer, heilen die anderen mit),
+Kameradenhilfe (wer fällt, liegt erst eine halbe Minute am Boden – ein Rechtsklick hebt ihn auf), Leuchtende Gefährten (durch die
+Wände zu sehen), Beute für jeden (jede Truhe hat für jeden ihre eigene Beute) und Geteilte Erfahrung.
+
+**Sterben im Dungeon.** Was man dort aus den Truhen geholt hat, trägt den Hinweis „Dungeonbeute – verloren, wenn du im Dungeon
+stirbst“, und wer stirbt, verliert es **ganz**. Von dem, was man **mitgebracht** hat, ist **die Hälfte** fort – Stapel werden
+halbiert, bei Einzelstücken (Waffen, Rüstung, Werkzeug) entscheidet für jedes das Los. Den Rest hat man wieder im Gepäck, wenn man
+**vor dem Schlund** erwacht – im Dungeon bleibt nichts liegen. Wer den Dungeon **lebend** verlässt, dem gehört die Beute.
+
+**Heimkehr.** Das helle Tor in der Ankunft und das in der Schatzkammer führen zurück vor den Schlund, durch den man kam. Wer
+hinabfällt (unter die unterste Ebene), landet wieder in der Ankunft. Im Dungeon lässt sich **nichts bauen und nichts abbauen**, keine
+**Elytren** tragen, keine **Enderperle** und keine **Chorusfrucht**.
+
+**Die Beute der Dungeons.** Es gibt sie **nur dort** – keine Rezepte, kein Händler verkauft sie, keine andere Truhe enthält sie. In den
+Kammern ist es karg (Eisen, Pfeile, Proviant, Fackeln), in den Schatzkammern der Sackgassen gibt es Gold, Edelsteine und mitunter ein
+verzaubertes Buch, in den verborgenen Kammern und hinter den großen Spiegeln mehr, und die Schatzkammer hinter dem Endgegner ist reich
+(sie wird nicht ausgedünnt).
+
+| Beute | Was sie kann |
+|---|---|
+| **Gruftklinge** | dunkler Stahl mit Knochenparierstange und Schädelknauf: Untote nehmen die Hälfte mehr Schaden, jeder Treffer heilt einen halben Herzen |
+| **Frostspeer** | ausholen und werfen (oder zustechen): Jeder Treffer verlangsamt, jeder dritte am selben Gegner friert ihn ein; er zerbricht nie |
+| **Gezeitenanker** | schwer und langsam; ein Rechtsklick wirft ihn an der Kette hinaus und reißt den ersten Gegner heran – im Wasser und im Regen stärker |
+| **Wächterrüstung** | so fest wie Diamant; je Teil ein Viertel weniger Schaden durch Fallen, ganz angelegt keiner mehr |
+| **Fallenfinder-Amulett** | eine Raute mit einem Katzenauge aus Bernstein: Die Fallen ringsum leuchten auf (nur für den, der es trägt) |
+| **Ring der Spiegelbilder** | wer getroffen wird, dem springt manchmal sein Spiegelbild zur Seite und kämpft eine Viertelminute mit |
+| **Talisman der Wahrheit** | verrät den Fluch oder Segen des Dungeons, und Flüche wirken nur halb so stark |
+| **Schriftrolle der Heimkehr** | sehr selten: zwei Atemzüge lesen, und man steht draußen vor dem Schlund – mit aller Beute, auch unter „Kein Zurück“ |
+| **Gewölbeschlüssel** | die Wächter tragen ihn; er öffnet eine **verschlossene Schatztruhe** (und bleibt im Schloss) – darin das Beste des Dungeons |
+| **Seelenglöckchen** | läuten, und zehn Sekunden lang leuchten alle Monster im Umkreis von 16 Blöcken auf, im Dungeon auch jede Falle; dann eine halbe Minute Ruhe |
+| **Trophäen** | die vier Endgegner im Kleinen auf einem Sockel – sie atmen und bewegen sich ein wenig |
+| **Goldkelch, Juwelenkrone, Edelsteinschatulle** | zum Aufstellen – oder für 45, 110 und 70 Bronze an den Händler am Markt |
+| **Bücher der Tiefe** | vier Verzauberungen: **Fallengespür** (Stiefel, I–II: weniger Schaden durch Fallen, Stacheln bremsen nicht), **Spiegelschlag** (Klingen, I–III: manchmal schlägt ein Spiegelbild der Klinge nach), **Grabesruhe** (I: der Gegenstand bleibt beim Tod bei dir, auch im Dungeon), **Wächterbann** (Waffen, I–III: mehr Schaden gegen Wächter, Endgegner und andere Bosse) |
+
+**Fortschritte:** „Hinab ins Dunkel“ (durch den Schlund eines Dungeons treten), „Mit heiler Haut“ (lebend und mit Schätzen aus seinen
+Truhen hinaus) und „Herr des Dungeons“ (den Endgegner besiegen). Finden mit `/kaw structure dungeon` oder `/locate structure
+kingdomsatwar:dungeon`.
+
+**Umbenannt.** Das Glöckchen aus den Dungeons heißt **Seelenglöckchen** – „Seelenglocke“ bleibt die große Glocke des Seelenhirten.
 
 ### Neu in 3.2.4: Kerker und Lösegeld
 
@@ -6952,7 +7093,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    ([docs/KRIEG.md](docs/KRIEG.md)); seit 3.0 gibt es viele Reiche, und jedes Dorf gehört einem davon
    ([docs/KOENIGREICHE.md](docs/KOENIGREICHE.md)); seit 3.0.1 Grenzsteine, Wachtürme und das eigene Land, seit 3.0.2 Gesandte, Verträge und Gefangene, seit 3.0.3 Bündnisse, Fehden und Lehen unter Spielern, seit 3.0.4 das Herrschen (Steuern und Aufstände, Lehensdörfer und Heerbann, Erlasse, Spione), seit 3.0.5 Ritterturniere (Schranken, Tjost, Rangliste, Preisgeld), seit 3.0.6 das Heerlager (Zelte, Feldküche, Feldscher); seit 3.1.0 die Abenteuer mit den Questreihen beim Gildenherold, seit 3.1.1 das Labyrinth mit dem Minotaurus, seit 3.1.2 die tiefen Kerker, seit 3.1.3 die Piraten
    ([docs/ABENTEUER.md](docs/ABENTEUER.md)); seit 3.2.0 Burg und Garten mit den Burgmodulen ([docs/BURG.md](docs/BURG.md)), seit 3.2.1 Gärten und
-   Statuen und das große Heckenlabyrinth, als Nächstes die Spiegelwelt ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
+   Statuen und das große Heckenlabyrinth, seit 3.2.2 die Spiegelwelt, seit 3.2.3 Geheimgänge, seit 3.2.4 Kerker und Lösegeld, seit
+   3.2.5 die Dungeons, als Nächstes die Herberge ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
    eingebauter Bauplan und als .litematic) sind fertig.

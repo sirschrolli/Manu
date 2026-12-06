@@ -435,3 +435,113 @@ Kette; losgelassen keine Leine; ein Klick nimmt ihn wieder; ein Gefangener ersch
 zwei Pritschen; das Buch; Lösegeld erst nach einem Tag; Ausliefern; der Dritte kommt nach), `jail_captain` (gefesselt „gefangen“,
 Kopfgeld und anderthalbfaches Lösegeld, die Bande danach erledigt) und `jail_build` (vollständig, Pult, drei Pritschen, geschlossene
 Türen, ein Gefesselter sitzt danach in einer Zelle); dazu `town_blueprints` und `audit_town_*`. Vorführung: `kerker`.
+
+## Dungeons (3.2.5)
+
+**Der Eingang** (`SiteKind.DUNGEON`, `worldgen/site/DungeonSite`, `TOP_LAYER_MODIFICATION`): `has_site/dungeon` (Ebenen, Wiesen,
+Wälder, Taigas, Schnee, Wüste, Tafelland, Savannen, Sümpfe, Strände, Königsauen), `spread(36, 12, LINEAR, …)` fern von den Burgen;
+`Kit.land` mit Halbmesser 6 und höchstens 3 Höhenunterschied, `Kit.pad` 8. Die Art folgt der Gegend (`theme`): Grundtemperatur unter
+0,2 Eis, Strand und Sümpfe das Versunkene, ab 1,5 die Schmiede, sonst die Gruft. Eigene Koordinaten: der Fuß des Schlunds bei (0, 0, 0)
+mit Blick nach Süden. Der Hügel (`hill`): eine runde Kuppe (x −15–15, z −22 – −1) mit weichem Auf und Ab, in beide Richtungen auf
+höchstens einen Block je Schritt geglättet, über dem Tor so hoch wie der Sturz; oben die Oberfläche der Art (Gras, Schnee, Sand,
+Schwarzstein), hier und da Gestein, darunter bis zum festen Grund aufgefüllt. Das Tor: zwei Pfeiler (fünf hoch), Sturz mit
+überkragenden Stufen und Schlussstein, Schwelle, Rückwand; dazwischen 3 × 5 `DungeonGateBlock` (`AXIS`, `THEME`); Flügelmauern
+(x ±4–7) steigen mit dem Hang ab; der Weg drei breit mit ausgefranstem Rand; davor je Art Grabsteine, Magmarinnen, Eisstacheln oder
+Prismarinsäulen. `/kaw structure dungeon`.
+
+**Die Welten** (`dungeon/DungeonTheme`, `DungeonDimensions`): vier leere Dimensionen `kingdomsatwar:dungeon_<art>` ohne Himmel und
+Himmelslicht, mit Decke wie der Nether; Dunst (Gruft 0x15151C von 10 bis 80 Blöcken, Schmiede 0x2A0D06, Eis 0x8FB6D6, Versunkenes
+0x0C2A30), Teilchen (Staub, Asche und Glut, Schneeflocken, Schwebeteilchen), Umgebungslicht 0,06–0,12, Musik und Stimmung der Art.
+Jeder Dungeon hat eine Nummer und liegt in der Welt seiner Art bei x = Nummer × 1024 (`DungeonRealm.SPACING`); die Felder sind 14
+Blöcke (`CELL`), die Ebenen 14 Blöcke übereinander (`FLOOR_PITCH`), die oberste bei y 150 (`TOP_Y`); wer unter `VOID_Y` fällt, landet in
+der Ankunft. Was zu welchem Schlund gehört, steht im Anhang `dungeon_worlds` an der Oberwelt (`DungeonWorlds`): Nummer, Samen, Art,
+Schlund, wie viele Ebenen stehen, Fluch oder Segen, gefallene Wächter (je Ebene ein Bit), erwachte und zersprungene Spiegelkammern, der
+Verräter und für jeden Spieler, wohin er heimkehrt.
+
+**Hindurch** (`DungeonGateBlock.entityInside` → `DungeonWorlds.enter`): Der Samen des Dungeons kommt aus Weltsamen, Lage des Schlunds
+und Dimension; beim ersten Mal entsteht der Dungeon (`create`, Fluch gewürfelt – mit Gruppenflüchen, wenn mehrere auf dem Server
+spielen) und seine oberste Ebene. Der Spieler steht in der Ankunft, sieht den Namen (`DungeonNames`, je Art acht, aus dem Samen) und
+darunter „Etwas liegt über diesem Ort …“; der Fluch wirkt (`DungeonBane.enter`). Nach jedem Durchgang 40 Ticks Ruhe (`cooling`),
+damit niemand gleich wieder hindurchfällt. Heim (`leave`, `Dungeons.DUNGEON_EXIT` – das helle Tor in Ankunft und Schatzkammer): vor den
+Schlund, durch den er kam (sonst Bett oder Weltspawn), die Beute gehört ihm (`DungeonLoot.claim`); „Kein Zurück“ und „Nur gemeinsam“
+weisen am Tor ab (`refuse`: Nachricht und ein Stoß zurück).
+
+**Der Grundriss** (`DungeonPlan.of(seed)`, gemerkt): `grid` 8–10, `floors` 3–5 und der Charakter – `branch` 0,45–0,85 (wie oft das Netz
+am jüngsten Zweig weiterwächst), `loops` 0,04–0,18 (zweite Durchgänge), `fill` 0,56–0,68 (Anteil belegter Felder), `halls` 1–4 je Ebene,
+Gewichte für Kammer, Wachraum, Fallenraum und Gang. Je Ebene (`floor`) wächst vom Eingang (oben die Ankunft am Nordrand, darunter der
+Fuß der Treppe) ein Netz; die Halle des Wächters (zwei Felder, unten des Endgegners 2 × 2) liegt möglichst weit vom Eingang, das Feld
+dahinter (Treppe oder Schatzkammer) auf der abgewandten Seite hinter einem Gitter (`Link.GATE`), der Zugang vom tiefsten angrenzenden
+Feld (`Link.BOSS`). Sackgassen werden Schatzkammern, Schreine oder Fallen; Paare von Kammern und Wachräumen Hallen (`OPEN`), manches
+Paar von Fallenräumen eine große Falle; auf sieben von zehn Ebenen eine Spiegelkammer abseits des Eingangs; höchstens zwei verborgene
+Kammern je Ebene (`Link.SECRET`) in freien Feldern neben Kammern, Hallen oder Wachräumen; die Spielarten der Einrichtung reihum.
+
+**Der Bau** (`DungeonBuilder.buildFloor`): Ebene für Ebene – die oberste beim ersten Hineingehen, jede weitere, wenn der Wächter
+darüber fällt (`guardianFallen`), im Spiel ohne merkliches Stocken. Erst jeder Raum als Kasten aus dem Stein des Dungeons
+(`DungeonStyle`: je Art drei Bauweisen, Mauern aus mehreren Sorten desselben Steins nach festem Zufall aus der Lage, Boden mit
+Einfassung, Gesims, Wandpfeiler, Höhe je Raumart), dann die Durchgänge (Bögen, die Tore der Hallen, die Gitter `gateBars`, Geheimtüren
+aus Geheimsteinen mit einem Kerzenleuchter daneben, wo keiner passt ein Drehregal), die Wendeltreppe von der Ebene darüber und zuletzt
+die Einrichtung (`DungeonFurnisher`: je Art vier Kammern, drei Wachräume, drei Hallen, Schatzkammer mit verschlossener Schatztruhe,
+Schrein, verborgene Kammer, Spiegelkammer, Wächterhalle mit Podest vor dem Gitter, Endgegnerhalle mit Säulenring, Schatzkammer mit drei
+Truhen und dem Tor zurück; Möbel in den Ecken der Felder, das Kreuz durch die Mitte bleibt frei). Gegner (`mobType`, Zeichen
+`MOB_TAG`) je Art; Wächter (`guardianType`, je Ebene ein anderer aus vier, der Samen mischt; +10 % Leben und +5 % Schaden je Ebene),
+Endgegner (`bossType`: Gruftkönig, Runenwächter, Trollvater, Geisterkapitän; +60 % Leben, +25 % Schaden), alle mit `BOSS_TAG` und
+`FLOOR_TAG<Ebene>`. Stirbt ein Wächter (`onDeath`) oder verschwindet er anders, hebt sich sein Gitter (Klang, Bruchteilchen), die
+nächste Ebene entsteht, und alle im Dungeon lesen „Der Weg hinab zur Ebene N ist frei“; der Endgegner öffnet die Schatzkammer.
+
+**Spiegelkammern** (`DungeonWorlds.awaken`, `shatter`): Wer eintritt, dem treten Spiegelbilder (`MirrorImageEntity`, die Regeln der
+Spiegelwelt: nur derselbe Gegenstand verwundet) aus den Spiegeln an den Mauern; steht keines mehr, zerspringt der große Spiegel (drei
+Schritte vor einer Mauer, Spiegelglas), dahinter in einer Nische die Truhe (`dungeon_secret`).
+
+**Fallen** (`DungeonTraps`, `block/dungeon`: `DungeonSpikesBlock` mit `EXTENDED`, `DungeonDartTrapBlock` und `DungeonVentBlock` je Art,
+dazu die Bröckelplatten): Wo sie liegen, folgt allein aus dem Grundriss (`layout`, je Raum gemerkt); der Takt läuft, solange ein Spieler
+in der Nähe ist (auch für Zuschauer), jeder Raum je Tick nur einmal. Stachelfeld: schräg wandernde Streifen; Pfeilgalerie: alle 40
+Ticks reihum aus den Fratzen (`DART_PERIOD`), die Druckplatte in der Mitte löst eine Salve aus; Düsenfeld: zwei Gruppen im Wechsel alle
+80 Ticks (`VENT_PERIOD`), vorher Rauch; Abgrund: Platten brechen 12 Ticks nach dem Betreten weg (`CRUMBLE_DELAY`) und kommen nach 160
+wieder (`CRUMBLE_BACK`) – unter einem Wesen nie; im Gang ein Stachelfeld an der Kreuzung. Die Wächterrüstung und Fallengespür fragen
+`SpoilsEvents.trapFactor`; Fallenfinder-Amulett und Seelenglöckchen lassen die Fallen ringsum aufleuchten (Farben je Falle, nur für den
+Träger).
+
+**Fluch und Segen** (`DungeonBane`: 41 Flüche, 17 Segen, 14 Flüche und 5 Segen für Gruppen): `roll(seed, group)` mischt den Samen
+(zweimal xor-shift-multiply) und nimmt mit drei Vierteln einen Fluch. `enter`, `leave` und `tick` je Spieler (Attribute mit dem
+Modifikator `DungeonBane.MODIFIER`, Wirkungen; wer draußen ins Spiel kommt, verliert den grauen Schleier, `onLogin`), dazu `DungeonBaneEvents` (Schaden, Heilung,
+Hunger, Essen, Tränke, Gegner beim Erscheinen, Verzauberungen über `GetEnchantmentLevelEvent`, Truhenmonster und Schatztruhen),
+`DungeonShifts` (Bröckelnder Boden, Steinschlag mit `FallingBlockEntity`, Versiegelte Hallen – Gitter in den Bögen, bis kein Gegner im
+Raum steht –, Wandernde Mauern – Mauern in Durchgängen, nur wo alles erreichbar bleibt; alles liest sich aus der Welt und übersteht einen
+Neustart), `DungeonHaunts` (Trugbilder, der Verfolger – unverwundbar, nach einer halben Minute auf der Spur –, Doppelgänger in den
+Hallen, der Kobold mit den langen Fingern, das Irrlicht zum Endgegner), `DungeonMap` (Kartograph: eine Karte je Ebene, Räume nach Art
+gefärbt, die Wächterhalle mit rotem Kreuz, verborgene Kammern nicht; bleibt beim Hinausgehen zurück) und `DungeonGroupBanes` (nur mit
+mindestens zwei Spielern im Dungeon, `party`). Im Spiel des Spielers (`ModAttachments.DUNGEON_BANE`, `client/dungeon/DungeonClient`):
+Fremde Gesichter (keine Namensschilder), Dichter Nebel (Sichtweite 9, mit Talisman 18), Flackernde Lichter (schwarzer Nebel im Takt
+`blackout`, aus der Spielzeit, für alle gleich, mit Zischen), der Graue Schleier als Bildeffekt (`post_effect/grey_veil`, mit Talisman
+`grey_veil_half`). Der Talisman der Wahrheit nennt den Fluch im Tooltip und halbiert Flüche (`SpoilsEvents.weaken`).
+
+**Sterben** (`DungeonLoot`): Beute aus den Truhen trägt `Dungeons.DUNGEON_LOOT` (Tooltip in Dunkelrot); beim Tod im Dungeon (`settle`)
+ist sie fort, vom Mitgebrachten die Hälfte (Stapel halbiert, Einzelstücke je zur Hälfte ausgelost; „Gnade“: nichts davon; Grabesruhe:
+bleibt), der Rest kommt nach dem Wiedererscheinen vor dem Schlund ins Gepäck; im Dungeon fällt nichts zu Boden. Bauverbot wie in der
+Sphäre (`MageArena.forbidden`), keine Elytren (`stopFallFlying`), keine Enderperlen und Chorusfrüchte (`onPearl`, `onChorus`).
+
+**Beute** (`registry/DungeonSpoils`, `dungeon/spoils`, Texturen `tools/dungeon_spoils_textures.py`, Relief `tools/relief_models.py`):
+Truhen `chests/site/dungeon_room` (karg), `dungeon_treasure`, `dungeon_secret`, `dungeon_vault` (vom Ausdünnen ausgenommen,
+`LeanLootModifier.EARNED`) und `dungeon_locked` (nur mit dem Gewölbeschlüssel, `LockedChestBlock`); Waffen (Gruftklinge,
+`FrostSpearItem` als `ThrowingWeaponItem`, `TideAnchorItem` mit Kette), Wächterrüstung (`WARDEN_ARMOR`), Zubehör
+(`Accessory.TRAP_FINDER_AMULET`, `MIRROR_RING`, `TRUTH_TALISMAN`; `dungeon()`), Schriftrolle (`READ_TICKS` 40), Gewölbeschlüssel,
+Seelenglöckchen (`RADIUS` 16, `GLOW_TICKS` 200, `COOLDOWN` 600), Trophäen (`DungeonTrophyBlock` mit `DungeonTrophyBlockEntity`; den
+Gegner im Kleinen zeichnet `client/dungeon/DungeonTrophyRenderer` als Wesen ohne Welt), Schätze (`TreasureBlock`; der Händler kauft sie
+für 45, 70 und 110 Bronze) und die Bücher der Tiefe (`DungeonEnchantments`, Tag `loot/dungeon`, nie am Zaubertisch und beim Händler).
+Wächter und Endgegner lassen einen Gewölbeschlüssel fallen, die Endgegner der untersten Ebene ihre Trophäe (`SpoilsEvents.onDrops`,
+nur nach einem Spieler). Fortschritte: `adventure/dungeon` („Hinab ins Dunkel“), `adventure/dungeon_loot` („Mit heiler Haut“) und
+`adventure/dungeon_boss` („Herr des Dungeons“).
+
+**Spieltests** (`gametest/DungeonGameTests`; der Testserver lädt nur die Grunddimensionen – `DungeonWorlds.standIn` lässt die Dungeons
+dann hoch über der Oberwelt entstehen, jeder Test mit eigener Nummer ab 300): `dungeon_plan` (60 Samen: drei bis fünf Ebenen, je
+eine Wächterhalle mit Gitter, die Treppe mit ihrem Fuß darunter, unten Endgegner und Schatzkammer, jeder Raum erreichbar, derselbe
+Samen derselbe Dungeon; drei von vier ein Fluch, die für Gruppen nur, wenn mehrere spielen), `dungeon_death` (Beute fort, ein Stapel
+des Mitgebrachten halbiert, Grabesruhe bleibt, das Gepäck danach leer; unter der Gnade bleibt alles), `dungeon_spoils_only_here`
+(keine Rezepte, Bücher der Tiefe nie am Zaubertisch oder beim Händler), `dungeon_journey` (hinein, Segen, Fortschritt, der Wächter
+fällt, das Gitter hebt sich, heim mit der Beute), `dungeon_bane_walls` (versiegelte Hallen und wandernde Mauern – alles bleibt
+erreichbar), `dungeon_bane_ground` (bröckelnder Boden, Steinschlag), `dungeon_bane_chests` (Truhenmonster, Schatztruhen),
+`dungeon_bane_build` (falsche Türen, Heilquellen, Trugbilder), `dungeon_bane_haunts` (Irrlicht, Kartograph, tote Magie,
+Doppelgänger), `dungeon_bane_pursuer` (der Verfolger) und
+`site_dungeon` (alle vier Eingänge: der Schlund der richtigen Art, Pfeiler und Sturz, Platz davor, der Hügel höher als das Tor, nichts
+schwebt). Vorführungen: `dungeon` (Räume, Fallen, Wächter aller vier Arten), `dungeon_tor` (die Eingänge), `dungeon_beute` und
+`dungeon_flueche`.
