@@ -182,6 +182,12 @@ for _names in GROUPS.values():
     for _name in _names:
         DISPLAY[_name] = {**DISPLAY.get(_name, {}), **_FIRST_PERSON}
 
+# Das Seelenglöckchen (3.2.5) ist unten breit: Aus eigener Sicht säße es sonst groß am Bildrand und die Seelenflamme darunter
+# fiele aus dem Bild – kleiner, höher und aufrechter, wie man eine Handglocke hält.
+DISPLAY["soul_chime"] = {**DISPLAY["soul_chime"], **{
+    "firstperson_righthand": {"rotation": [0, -90, 12], "translation": [1.13, 3.4, 1.13], "scale": [0.48, 0.48, 0.48]},
+    "firstperson_lefthand": {"rotation": [0, 90, -12], "translation": [1.13, 3.4, 1.13], "scale": [0.48, 0.48, 0.48]},
+}}
 
 
 def hands(view: str, rotation, translation, scale, mirror: bool = False) -> dict:

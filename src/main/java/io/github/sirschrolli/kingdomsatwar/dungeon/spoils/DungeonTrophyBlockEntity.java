@@ -25,6 +25,10 @@ public class DungeonTrophyBlockEntity extends BlockEntity {
     public @Nullable Entity statue(Level level) {
         if (this.statue == null && this.getBlockState().getBlock() instanceof DungeonTrophyBlock trophy) {
             this.statue = trophy.boss().create(level, EntitySpawnReason.LOAD);
+            if (this.statue != null) {
+                // (wie das Wesen im Spawner: eine Nummer, die nie in der Welt vorkommt)
+                this.statue.setId(-1);
+            }
             if (this.statue instanceof Mob mob) {
                 mob.setNoAi(true);
             }

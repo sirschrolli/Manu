@@ -210,30 +210,64 @@ def frost_spear_in_hand() -> Image.Image:
     return img
 
 
+def supersampled(fn: Callable[[float, float], str | None], n: int = 6, cover: float = 0.42,
+                 levels: tuple[int, int, int] = (5, 4, 3)) -> st.Spr:
+    """Wie {@code diagonal}, nur aus Formen: {@code fn(s, off)} gibt den Slot an jeder Stelle, jedes Pixel wird n x n mal
+    abgetastet (so werden Ringe und Bögen rund) und bekommt den Slot, der es am meisten bedeckt – wenn genug davon da ist.
+    Schattiert wird mit Kantenlicht (levels: hell, Mitte, dunkel): oben oder links frei hell, unten oder rechts frei dunkel."""
+    p0 = (0.6, 15.4)
+    ax, ay = 14.8 / LENGTH, -14.8 / LENGTH
+    nx, ny = ay, -ax
+    slots: dict[tuple[int, int], str] = {}
+    for y in range(16):
+        for x in range(16):
+            count: dict[str, int] = {}
+            for j in range(n):
+                for i in range(n):
+                    dx, dy = x + (i + 0.5) / n - p0[0], y + (j + 0.5) / n - p0[1]
+                    slot = fn(dx * ax + dy * ay, dx * nx + dy * ny)
+                    if slot is not None:
+                        count[slot] = count.get(slot, 0) + 1
+            if count and sum(count.values()) >= cover * n * n:
+                slots[(x, y)] = max(sorted(count.items()), key=lambda e: e[1])[0]
+    s = st.Spr()
+    for (x, y), slot in slots.items():
+        lit = (x - 1, y) not in slots or (x, y - 1) not in slots
+        shade = (x + 1, y) not in slots or (x, y + 1) not in slots
+        s.set(x, y, (slot, levels[0] if lit and not shade else levels[2] if shade and not lit else levels[1]))
+    return s
+
+
 def tide_anchor() -> Image.Image:
-    """Gezeitenanker: unten der Ring mit Grünspan, der Stock quer, eine Seilwicklung als Griff, der Schaft aus dunklem Erz und oben
-    die Krone mit den zwei Armen, deren Flunken grün angelaufen sind."""
-    def fn(s: float, off: float) -> Px | None:
-        a = abs(off)
-        lit = off > 0
-        d = math.hypot(s - 2.0, off)
-        if d < 1.8:
-            return None if d < 0.75 else ("B", 5 if lit else 3)
-        if 3.6 < s < 4.8 and a < 2.8:
-            return ("A", 5 if lit else 3)
-        if 5.6 < s < 9.2 and a < 0.75:
-            return ("C", 5 if int(s * 1.6) % 2 == 0 else 3)
-        # die Arme: ein Bogen um die Krone, der sich zum Griff hin öffnet; an den Enden die Flunken
-        r = math.hypot(s - 14.6, off)
-        if s > 14.0 and abs(r - 4.0) < (1.0 if s < 15.8 else 0.62):
-            return ("B", 5 if lit else 3) if s < 15.8 else ("A", 5 if lit else 3)
-        if 3.6 < s < 18.8 and a < 0.62:
-            return ("A", 4 if lit else 2)
-        if 18.6 <= s < 20.6 and a < 1.2 - (s - 18.6) * 0.5:
-            return ("A", 5 if lit else 3)
+    """Gezeitenanker: unten der Ring, darüber quer der Stock, der lange Schaft aus dunklem Erz und oben die Krone mit den zwei
+    Armen, die sich weit zum Ring zurückbiegen; an ihren Enden die Flunken, grün angelaufen. (Aus Formen gerastert: Ein Bogen,
+    der nur bis zur Seite reicht, sähe schräg gelegt aus wie eine Spitzhacke – erst die weit zurückgebogenen Arme mit den
+    Flunken, der hohle Ring und der Stock machen den Anker.)"""
+    ring_s, ring_r, ring_w = 2.69, 1.3, 0.6     # die Mitte des Rings liegt auf einem Pixel: das bleibt als Loch frei
+    stock_s0, stock_s1, stock_w = 5.9, 6.9, 2.5
+    radius, crown, arm_w, reach = 4.8, 19.6, 0.62, math.radians(118.0)
+    fluke_len, fluke_w = 2.6, 1.3
+    centre = crown - radius
+
+    def fn(s: float, off: float) -> str | None:
+        if abs(math.hypot(s - ring_s, off) - ring_r) < ring_w:
+            return "A"
+        if stock_s0 < s < stock_s1 and abs(off) < stock_w:
+            return "A"
+        if abs(math.hypot(s - centre, off) - radius) < arm_w and math.atan2(abs(off), s - centre) <= reach:
+            return "A"
+        for side in (1.0, -1.0):
+            # vom Armende weiter in Richtung des Bogens (zum Ring hin) eine Spitze mit breitem Fuß
+            es, eo = centre + radius * math.cos(reach), side * radius * math.sin(reach)
+            ts, to = -math.sin(reach), side * math.cos(reach)
+            along = (s - es) * ts + (off - eo) * to
+            across = -(s - es) * to + (off - eo) * ts
+            if -0.6 < along < fluke_len and abs(across) < fluke_w * (1.0 - max(0.0, along) / fluke_len):
+                return "B"
+        if ring_s + ring_r < s < crown and abs(off) < 0.6:
+            return "A"
         return None
-    spr = diagonal(fn)
-    return render(spr, {"A": ANCHOR, "B": VERDIGRIS, "C": ROPE}, prefer=("A", "B", "C"))
+    return render(supersampled(fn, levels=(6, 5, 4)), {"A": ANCHOR, "B": VERDIGRIS}, prefer=("A", "B"))
 
 
 def return_scroll() -> Image.Image:
@@ -318,17 +352,19 @@ def soul_chime() -> Image.Image:
 # =============================================================================
 
 def trap_finder_amulet() -> Image.Image:
-    """Fallenfinder-Amulett: an einer Eisenkette ein dreieckiger Anhänger aus dunklem Eisen, darin ein bernsteinfarbenes Auge, das
-    nie schläft."""
+    """Fallenfinder-Amulett: an einer Eisenkette eine Raute aus dunklem Eisen, darin ein Katzenauge aus Bernstein mit schmaler
+    Pupille – das eiserne Auge, das sich nie schließt. (Erst war der Anhänger ein Dreieck: an der Kette sah er aus wie ein
+    Glöckchen.)"""
     c = acc.Canvas()
     acc.chain(c, acc.METAL["iron"], bottom=6.5)
-    tri = st.polygon([(7.5, 6.4), (13.2, 15.2), (1.8, 15.2)])
-    c.shade(tri, IRON_DARK, "metal", cuts=(0.0, 0.4, 0.75, 0.93), low=1)
-    eye = acc.ell(7.5, 12.0, 2.4, 1.4)
+    frame = st.polygon([(7.5, 6.2), (12.6, 11.0), (7.5, 15.6), (2.4, 11.0)])
+    c.shade(frame, IRON_DARK, "metal", cuts=(0.0, 0.4, 0.75, 0.93), low=1)
+    eye = st.polygon([(4.0, 11.0), (7.5, 8.8), (11.0, 11.0), (7.5, 13.2)])
     acc.gem_shade(c, eye, AMBER)
-    c.put(7, 12, AMBER, "gem", 1)
-    c.put(8, 12, AMBER, "gem", 1)
-    return c.image(prefer=("gem", "metal"))
+    for y in (10, 11, 12):
+        c.put(7, y, AMBER, "pupil", 0)
+        c.put(8, y, AMBER, "pupil", 0)
+    return c.image(prefer=("pupil", "gem", "metal"))
 
 
 def mirror_ring() -> Image.Image:

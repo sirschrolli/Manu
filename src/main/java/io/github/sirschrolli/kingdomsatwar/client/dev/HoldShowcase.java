@@ -285,7 +285,9 @@ final class HoldShowcase {
                 "nightsteel_pickaxe", "nightsteel_shovel", "nightsteel_sword", "ore_seeker", "sea_witch_staff", "shadow_fishing_rod",
                 "shepherd_crook", "soul_scythe", "star_bow", "star_fishing_rod", "steel_axe", "steel_buckler", "steel_double_axe",
                 "steel_halberd", "steel_hoe", "steel_pickaxe", "steel_shovel", "steel_sword", "surveyors_rod", "tower_shield",
-                "troll_club", "vein_breaker")
+                "troll_club", "vein_breaker",
+                // die Beute der Dungeons (3.2.5)
+                "crypt_blade", "tide_anchor", "frost_spear", "vault_key", "soul_chime", "return_scroll")
                 .stream().map(n -> "kingdomsatwar:" + n).toList();
     }
 }

@@ -377,6 +377,8 @@ final class Showcase {
                         DungeonShowcase.dungeons(steps, false);
                     } else if (scene.equals("dungeon_tor")) {
                         DungeonShowcase.dungeons(steps, true);
+                    } else if (scene.equals("dungeon_beute")) {
+                        SpoilsShowcase.spoils(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {
