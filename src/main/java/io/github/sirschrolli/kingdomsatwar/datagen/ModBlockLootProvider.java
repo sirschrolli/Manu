@@ -403,6 +403,8 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
         // Kerker (3.2.4): Pult und Pritsche geben sich selbst
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Jails.JAIL_LEDGER.get());
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Jails.PRISON_BUNK.get());
+        // die Herberge (3.2.6): das Gästebuch gibt sich selbst
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Inns.INN_REGISTER.get());
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Adventures.WAGON_WHEEL.get());
         // der Meteorit (2.4.2): ein Brocken Meteoreisen (mit Behutsamkeit der Block), das Glück hilft nicht
         add(io.github.sirschrolli.kingdomsatwar.registry.Sky.METEORITE.get(), block -> createSilkTouchDispatchTable(block,

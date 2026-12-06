@@ -977,6 +977,11 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .challenge().when("slain", p -> granted())
                 .text("Master of the Dungeon", "Herr des Dungeons", "Defeat the final foe of a dungeon and open its treasure vault",
                         "Besiege den Endgegner eines Dungeons und öffne seine Schatzkammer");
+        // die Herberge (3.2.6): eine Nacht im gemieteten Zimmer durchschlafen (das meldet Inn)
+        node("adventure/inn_rest", "adventure/root", io.github.sirschrolli.kingdomsatwar.registry.Inns.INN_REGISTER)
+                .when("rested", p -> granted())
+                .text("A Good Night's Sleep", "Ausgeschlafen", "Sleep through the night in a room you rented at an inn",
+                        "Schlafe eine Nacht in einem gemieteten Zimmer einer Herberge durch");
         // die Kreaturen der Nacht
         Object[][] creatures = {
                 {ModEntities.WEREWOLF, vanilla(Items.BONE), "Silver Bullet", "Silberkugel", "Defeat a werewolf", "Besiege einen Werwolf"},

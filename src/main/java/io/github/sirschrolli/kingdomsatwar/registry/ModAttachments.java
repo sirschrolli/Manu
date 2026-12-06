@@ -103,6 +103,11 @@ public final class ModAttachments {
             "mirror_worlds", () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.mirror.MirrorWorlds::new)
                     .serialize(io.github.sirschrolli.kingdomsatwar.mirror.MirrorWorlds.CODEC.fieldOf("mirrors")).build());
 
+    /** Das gemietete Zimmer einer Herberge (seit 3.2.6, am Spieler): welches Gästebett bis zu welchem Morgen. */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.inn.Inn.Room>> INN_ROOM = ATTACHMENTS.register(
+            "inn_room", () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.inn.Inn.Room.NONE)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.inn.Inn.Room.CODEC.fieldOf("room")).copyOnDeath().build());
+
     /** Die Dungeons (seit 3.2.5, an der Oberwelt): je Schlund ein Dungeon, was darin geschah und wohin man heimkehrt. */
     public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.dungeon.DungeonWorlds>> DUNGEON_WORLDS = ATTACHMENTS.register(
             "dungeon_worlds", () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonWorlds::new)

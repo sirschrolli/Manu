@@ -250,9 +250,13 @@ public final class Hardness {
         }
     }
 
-    /** Wie viel natürliche Heilung ankommt: kleine Heilschritte ohne Regenerationseffekt werden halbiert. */
+    /**
+     * Wie viel natürliche Heilung ankommt: kleine Heilschritte ohne Regenerationseffekt werden halbiert – außer bei dem, der in einer
+     * Herberge ausgeruht aufgewacht ist (seit 3.2.6).
+     */
     public static float naturalHeal(Player player, float amount) {
-        if (amount > 1.0f || player.hasEffect(MobEffects.REGENERATION)) {
+        if (amount > 1.0f || player.hasEffect(MobEffects.REGENERATION)
+                || player.hasEffect(io.github.sirschrolli.kingdomsatwar.registry.ModEffects.WELL_RESTED)) {
             return amount;
         }
         return amount * NATURAL_REGENERATION;

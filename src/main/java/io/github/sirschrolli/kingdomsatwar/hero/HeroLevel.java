@@ -720,6 +720,10 @@ public final class HeroLevel {
         if (amount <= 0 || player.isSpectator() || io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.isVampire(player)) {
             return;
         }
+        // ausgeruht aus der Herberge (seit 3.2.6): ein Viertel mehr
+        if (player.hasEffect(io.github.sirschrolli.kingdomsatwar.registry.ModEffects.WELL_RESTED)) {
+            amount = Mth.ceil(amount * io.github.sirschrolli.kingdomsatwar.inn.Inn.RESTED_XP);
+        }
         Hero hero = of(player);
         int cap = total(MAX_LEVEL);
         if (hero.experience() >= cap) {

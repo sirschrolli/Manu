@@ -91,6 +91,13 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect, MobEffect> PURIFICATION = EFFECTS.register("purification",
             () -> new io.github.sirschrolli.kingdomsatwar.potion.PotionEffects.Purification(0xFFB4CE));
 
+    /**
+     * Ausgeruht (seit 3.2.6): nach einer Nacht im gemieteten Zimmer einer Herberge – einen Tag lang heilt man wieder so schnell, als gäbe
+     * es die Härte nicht ({@code rules.Hardness}), und bekommt ein Viertel mehr Erfahrung ({@code inn.Inn}, {@code hero.HeroLevel}).
+     */
+    public static final DeferredHolder<MobEffect, MobEffect> WELL_RESTED = EFFECTS.register("well_rested",
+            () -> new Simple(MobEffectCategory.BENEFICIAL, 0xF2C46B));
+
     private ModEffects() {}
 
     /** Ein Zustand ohne eigenes Verhalten (was er bewirkt, tun seine Merkmale oder die Ereignisse der Mod). */

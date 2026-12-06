@@ -395,6 +395,8 @@ public class ModModelProvider extends ModelProvider {
         SecretModels.register(blocks);   // seit 3.2.3: Geheimgänge
         JailModels.register(blocks);     // seit 3.2.4: Kerker und Lösegeld
         JailModels.items(items);
+        InnModels.register(blocks);      // seit 3.2.6: die Herberge
+        InnModels.items(items);
         DungeonModels.register(blocks);  // seit 3.2.5: Dungeons
         DungeonModels.items(items);
         DungeonSpoilsModels.register(blocks);  // seit 3.2.5: die Beute der Dungeons

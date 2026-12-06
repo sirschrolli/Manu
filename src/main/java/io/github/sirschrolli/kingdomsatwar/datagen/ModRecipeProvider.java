@@ -92,6 +92,16 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('T', Items.STICK)
                 .unlockedBy(getHasName(Items.BOOK), has(Items.BOOK))
                 .save(output, key("jail_ledger"));
+        // das Gästebuch (3.2.6): ein Buch und eine Feder auf dem Pult, in der Mitte ein Goldbarren (die Glocke)
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Inns.INN_REGISTER.get())
+                .pattern("BF ").pattern("SGS").pattern("T T")
+                .define('B', Items.BOOK)
+                .define('F', Items.FEATHER)
+                .define('S', net.minecraft.tags.ItemTags.WOODEN_SLABS)
+                .define('G', Items.GOLD_INGOT)
+                .define('T', Items.STICK)
+                .unlockedBy(getHasName(Items.BOOK), has(Items.BOOK))
+                .save(output, key("inn_register"));
         shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Jails.PRISON_BUNK.get(), 2)
                 .pattern(" H ").pattern("SSS")
                 .define('H', Items.HAY_BLOCK)
