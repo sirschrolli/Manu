@@ -5,16 +5,17 @@ import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Wo in den Welten der Dungeons alles liegt (seit 3.2.5). Jeder Dungeon hat eine Nummer; in der Welt seiner Art liegt sein Raster
- * um die Mitte (Nummer × {@link #SPACING}, 0). Die Felder sind {@link #CELL} Blöcke weit (die Mauern dazwischen gehören beiden
- * Nachbarn), die Ebenen {@link #FLOOR_PITCH} Blöcke übereinander – die oberste mit dem ersten freien Block bei {@link #TOP_Y}, jede
- * weitere tiefer. Platz ist für das größte Raster ({@link DungeonPlan#MAX_GRID}); kleinere füllen ihn von der Nordwestecke aus.
+ * Wo in den Welten der Dungeons alles liegt (seit 3.2.5; seit 3.2.6 für gigantische Dungeons: bis zu 20 × 20 Felder und sieben
+ * Ebenen, Räume bis siebzehn Blöcke hoch). Jeder Dungeon hat eine Nummer; in der Welt seiner Art liegt sein Raster um die Mitte
+ * (Nummer × {@link #SPACING}, 0). Die Felder sind {@link #CELL} Blöcke weit (die Mauern dazwischen gehören beiden Nachbarn), die Ebenen
+ * {@link #FLOOR_PITCH} Blöcke übereinander – die oberste mit dem ersten freien Block bei {@link #TOP_Y}, jede weitere tiefer. Platz ist
+ * für das größte Raster ({@link DungeonPlan#MAX_GRID}); kleinere füllen ihn von der Nordwestecke aus.
  */
 public final class DungeonRealm {
     public static final int SPACING = 1024;
     public static final int CELL = 14;
-    public static final int FLOOR_PITCH = 14;
-    public static final int TOP_Y = 150;
+    public static final int FLOOR_PITCH = 24;
+    public static final int TOP_Y = 224;
     /** Halbe Breite des größten Rasters (von der Mitte bis zur Außenmauer). */
     public static final int HALF = DungeonPlan.MAX_GRID * CELL / 2;
     /** Wer tiefer fällt (unter die unterste mögliche Ebene), wird aufgefangen. */

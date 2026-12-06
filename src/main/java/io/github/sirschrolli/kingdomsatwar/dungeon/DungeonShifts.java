@@ -318,7 +318,7 @@ public final class DungeonShifts {
         BlockPos corner = DungeonRealm.corner(dungeon.index());
         int y0 = DungeonRealm.floorY(room.floor);
         return new AABB(corner.getX() + DungeonBuilder.x0(room) + 1, y0 - 1, corner.getZ() + DungeonBuilder.z0(room) + 1,
-                corner.getX() + DungeonBuilder.x1(room), y0 + DungeonBuilder.height(room.kind), corner.getZ() + DungeonBuilder.z1(room));
+                corner.getX() + DungeonBuilder.x1(room), y0 + DungeonBuilder.height(room), corner.getZ() + DungeonBuilder.z1(room));
     }
 
     /** Wie viele Gegner des Dungeons in diesem Raum noch stehen. */

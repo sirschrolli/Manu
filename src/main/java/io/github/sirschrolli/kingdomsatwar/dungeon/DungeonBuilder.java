@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.dungeon;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.block.dungeon.DungeonGateBlock;
+import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonForms.Form;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonPlan.Kind;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonPlan.Link;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonPlan.Room;
@@ -9,7 +10,9 @@ import io.github.sirschrolli.kingdomsatwar.registry.Dungeons;
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.Secrets;
 import io.github.sirschrolli.kingdomsatwar.worldgen.umbrer.VillageBuilder;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -31,62 +34,88 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Baut einen Dungeon nach seinem Grundriss (seit 3.2.5, {@link DungeonPlan}) in die Welt seiner Art – Ebene für Ebene: die oberste,
- * wenn der erste hineingeht, jede weitere, sobald der Wächter der Ebene darüber fällt (so stockt das Spiel nie lange). Zuerst jeder
- * Raum als Kasten aus dem Stein des Dungeons – Boden, Mauern, Decke, innen ein Gesims und Wandpfeiler –, dann die Durchgänge
- * (Bögen, die Tore der Wächterhallen, die Gitter dahinter, Geheimtüren), die Wendeltreppe von der Ebene darüber und zuletzt die
- * Einrichtung jedes Raums ({@link DungeonFurnisher}).
+ * Baut einen Dungeon nach seinem Grundriss (seit 3.2.5, {@link DungeonPlan}) in die Welt seiner Art – Ebene für Ebene, und seit 3.2.6
+ * Raum für Raum: vom Eingang der Ebene aus, die nächsten zuerst. So entsteht auch eine gigantische Ebene nach und nach im Hintergrund
+ * ({@link DungeonWorlds}), und wer ankommt, steht schon in einem fertigen Raum. Jeder Raum: zuerst der Kasten aus dem Stein des Dungeons
+ * in seiner Form ({@link DungeonFormBuilder}: Gewölbe, Galerien, Höhlen, Brücken …), dann seine Durchgänge (Bögen, die Tore der
+ * Wächterhallen, die Gitter dahinter, Geheimtüren – ein später gebauter Nachbar schneidet sie wieder frei), am Fuß der Treppe die
+ * Wendeltreppe von der Ebene darüber, zuletzt die Einrichtung ({@link DungeonFurnisher}).
  */
 public final class DungeonBuilder {
     static final int CELL = DungeonRealm.CELL;
     /** Die Runde einer Wendeltreppe um den Pfeiler (Versatz zur Mitte des Felds). */
     static final int[][] SPIRAL = {{1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}};
+    /** So weit (Blöcke) um einen Raum darf er bauen (die falschen Türen ragen in leere Felder hinein). */
+    private static final int MARGIN = 7;
 
     final ServerLevel level;
     final DungeonPlan plan;
     final DungeonStyle style;
     final DungeonTheme theme;
     final int index;
-    final VillageBuilder b;
+    final int floor;
+    /** Der Bauhelfer des Raums, der gerade entsteht. */
+    VillageBuilder b;
     final RandomSource random;
     final DungeonBane bane;
     final long seed;
+    final DungeonFurnisher furnisher;
+    final DungeonFormBuilder forms;
+    /** Die Räume der Ebene in der Reihenfolge, in der sie entstehen. */
+    private final List<Room> order;
+    /** Welche Räume (Nummern) schon stehen. */
+    private final BitSet built;
 
-    private DungeonBuilder(ServerLevel level, DungeonPlan plan, DungeonTheme theme, int index, VillageBuilder b, long seed, int floor,
-            @Nullable DungeonBane bane) {
+    DungeonBuilder(ServerLevel level, DungeonTheme theme, int index, long seed, @Nullable DungeonBane bane, int floor, BitSet built) {
         this.level = level;
-        this.plan = plan;
+        this.plan = DungeonPlan.of(seed);
         this.theme = theme;
         this.style = DungeonStyle.of(theme, seed);
         this.index = index;
-        this.b = b;
+        this.floor = floor;
         this.seed = seed;
         this.random = RandomSource.create(seed ^ 0x6A11L ^ floor * 0x9E3779B9L);
         this.bane = bane != null ? bane : DungeonBane.CAT_EYES;
+        this.built = built;
+        this.order = order(this.plan, floor);
+        this.b = this.builderFor(null);
+        this.furnisher = new DungeonFurnisher(this);
+        this.forms = new DungeonFormBuilder(this);
     }
 
-    /** Baut die Ebene {@code floor} des Dungeons mit dieser Nummer (unter diesem Fluch oder Segen). */
+    /** Baut die Ebene {@code floor} des Dungeons mit dieser Nummer ganz und gleich (Tests, Vorführungen) – die Gegner gleich dazu. */
     public static void buildFloor(ServerLevel level, DungeonTheme theme, int index, long seed, @Nullable DungeonBane bane, int floor) {
         long started = System.currentTimeMillis();
         DungeonPlan plan = DungeonPlan.of(seed);
         if (floor < 0 || floor >= plan.floors) {
             return;
         }
-        BlockPos corner = DungeonRealm.corner(index);
-        int size = plan.grid * CELL;
-        for (int cx = (corner.getX() - 4) >> 4; cx <= (corner.getX() + size + 4) >> 4; cx++) {
-            for (int cz = (corner.getZ() - 4) >> 4; cz <= (corner.getZ() + size + 4) >> 4; cz++) {
-                level.getChunk(cx, cz);
-            }
+        DungeonBuilder builder = new DungeonBuilder(level, theme, index, seed, bane, floor, new BitSet());
+        builder.loadChunks();
+        while (builder.next(true) != null) {
+            // Raum für Raum
         }
-        BoundingBox box = new BoundingBox(corner.getX() - 4, level.getMinY() + 1, corner.getZ() - 4, corner.getX() + size + 4, level.getMaxY() - 1,
-                corner.getZ() + size + 4);
-        VillageBuilder b = new VillageBuilder(level, box, corner, Rotation.NONE, seed ^ floor);
-        DungeonBuilder builder = new DungeonBuilder(level, plan, theme, index, b, seed, floor, bane);
-        builder.run(floor);
-        b.finish();
         KingdomsAtWar.LOGGER.info("Dungeon {} ({}, Bauweise {}) Ebene {} gebaut: {}; {} ms", index, theme.id(), builder.style.build(), floor,
                 plan.describe(), System.currentTimeMillis() - started);
+    }
+
+    /** Lässt die Gegner eines fertigen Raums erwachen (seit 3.2.6 erst, wenn jemand in die Nähe kommt). */
+    void populate(Room room) {
+        this.b = this.builderFor(room);
+        this.furnisher.rebind();
+        this.furnisher.populate(room, RandomSource.create(this.seed ^ room.id * 0x9E3779B97F4A7C15L ^ 0x504F50L));
+        this.b.finish();
+    }
+
+    /** Lädt alle Chunks der Ebene (auf einmal, für das Bauen in einem Zug). */
+    void loadChunks() {
+        BlockPos corner = DungeonRealm.corner(this.index);
+        int size = this.plan.grid * CELL;
+        for (int cx = (corner.getX() - MARGIN) >> 4; cx <= (corner.getX() + size + MARGIN) >> 4; cx++) {
+            for (int cz = (corner.getZ() - MARGIN) >> 4; cz <= (corner.getZ() + size + MARGIN) >> 4; cz++) {
+                this.level.getChunk(cx, cz);
+            }
+        }
     }
 
     /** Wo man ankommt: in der Ankunft, drei Schritte vor dem Tor zurück. */
@@ -95,35 +124,143 @@ public final class DungeonBuilder {
         return new BlockPos(corner.getX() + plan.startI() * CELL + CELL / 2, DungeonRealm.floorY(0), corner.getZ() + DungeonPlan.START_J * CELL + 4);
     }
 
-    private void run(int floor) {
-        List<Room> rooms = this.plan.rooms(floor);
-        for (Room room : rooms) {
-            this.shell(room);
+    // =====================================================================================
+    // Raum für Raum
+    // =====================================================================================
+
+    /**
+     * Die Räume der Ebene in der Reihenfolge, in der sie entstehen: vom Eingang aus in die Breite (Nachbarn sind alle, die eine Mauer
+     * teilen), am Ende, was so nicht zu erreichen ist (verborgene Kammern).
+     */
+    static List<Room> order(DungeonPlan plan, int floor) {
+        List<Room> rooms = plan.rooms(floor);
+        List<Room> out = new ArrayList<>();
+        BitSet seen = new BitSet();
+        Room entry = plan.entry(floor);
+        ArrayDeque<Room> queue = new ArrayDeque<>();
+        if (entry != null) {
+            queue.add(entry);
+            seen.set(entry.id);
         }
-        for (int i = 0; i < this.plan.grid; i++) {
-            for (int j = 0; j < this.plan.grid; j++) {
-                for (Direction dir : new Direction[] {Direction.EAST, Direction.SOUTH}) {
-                    Link link = this.plan.link(floor, i, j, dir);
-                    if (link != null && link != Link.OPEN) {
-                        this.doorway(floor, i, j, dir, link);
+        while (!queue.isEmpty()) {
+            Room room = queue.poll();
+            out.add(room);
+            for (int i = room.i0; i <= room.i1; i++) {
+                for (int j = room.j0; j <= room.j1; j++) {
+                    for (Direction dir : Direction.Plane.HORIZONTAL) {
+                        Room next = plan.roomAt(floor, i + dir.getStepX(), j + dir.getStepZ());
+                        if (next != null && !seen.get(next.id)) {
+                            seen.set(next.id);
+                            queue.add(next);
+                        }
                     }
                 }
             }
         }
         for (Room room : rooms) {
-            if (room.kind == Kind.PASSAGE) {
-                this.passage(room);
+            if (!seen.get(room.id)) {
+                out.add(room);
             }
         }
-        if (floor > 0) {
-            int[] stairs = this.plan.stairs(floor - 1);
+        return out;
+    }
+
+    /** Die Räume der Ebene in Bau-Reihenfolge. */
+    List<Room> order() {
+        return this.order;
+    }
+
+    /** Steht dieser Raum schon? */
+    boolean built(Room room) {
+        return this.built.get(room.id);
+    }
+
+    /** Der nächste Raum, der noch fehlt – oder {@code null}: die Ebene steht. */
+    @Nullable Room pending() {
+        for (Room room : this.order) {
+            if (!this.built.get(room.id)) {
+                return room;
+            }
+        }
+        return null;
+    }
+
+    /** Baut den nächsten fehlenden Raum (und gibt ihn zurück; {@code null}: alles steht). {@code populate}: die Gegner gleich dazu. */
+    @Nullable Room next(boolean populate) {
+        Room room = this.pending();
+        if (room != null) {
+            this.build(room, populate);
+        }
+        return room;
+    }
+
+    /** Die Chunks, die ein Raum (mit Rand) berührt. */
+    List<long[]> chunks(Room room) {
+        BlockPos corner = DungeonRealm.corner(this.index);
+        List<long[]> out = new ArrayList<>();
+        int ax = corner.getX() + x0(room) - MARGIN;
+        int bx = corner.getX() + x1(room) + MARGIN;
+        int az = corner.getZ() + z0(room) - MARGIN;
+        int bz = corner.getZ() + z1(room) + MARGIN;
+        for (int cx = ax >> 4; cx <= bx >> 4; cx++) {
+            for (int cz = az >> 4; cz <= bz >> 4; cz++) {
+                out.add(new long[] {cx, cz});
+            }
+        }
+        return out;
+    }
+
+    /** Ein Bauhelfer für einen Raum (mit Rand) – oder für die ganze Ebene ({@code room == null}). */
+    private VillageBuilder builderFor(@Nullable Room room) {
+        BlockPos corner = DungeonRealm.corner(this.index);
+        int size = this.plan.grid * CELL;
+        BoundingBox box = room == null
+                ? new BoundingBox(corner.getX() - MARGIN, this.level.getMinY() + 1, corner.getZ() - MARGIN, corner.getX() + size + MARGIN,
+                        this.level.getMaxY() - 1, corner.getZ() + size + MARGIN)
+                : new BoundingBox(corner.getX() + x0(room) - MARGIN, this.level.getMinY() + 1, corner.getZ() + z0(room) - MARGIN,
+                        corner.getX() + x1(room) + MARGIN, this.level.getMaxY() - 1, corner.getZ() + z1(room) + MARGIN);
+        return new VillageBuilder(this.level, box, corner, Rotation.NONE, this.seed ^ this.floor ^ (room == null ? 0L : room.id * 0x2545F491L));
+    }
+
+    /** Baut einen Raum ganz: Kasten und Form, Durchgänge, Treppe, Einrichtung (und, wenn gewünscht, seine Gegner). */
+    void build(Room room, boolean populate) {
+        this.b = this.builderFor(room);
+        this.furnisher.rebind();
+        this.forms.shell(room);
+        this.doorways(room);
+        if (room.kind == Kind.LANDING && this.floor > 0) {
+            int[] stairs = this.plan.stairs(this.floor - 1);
             if (stairs != null) {
-                this.spiral(floor - 1, stairs[0], stairs[1]);
+                this.spiral(this.floor - 1, stairs[0], stairs[1]);
             }
         }
-        DungeonFurnisher furnisher = new DungeonFurnisher(this);
-        for (Room room : rooms) {
-            furnisher.furnish(room);
+        this.furnisher.furnish(room);
+        this.forms.after(room);
+        if (populate) {
+            this.furnisher.populate(room, this.random);
+        }
+        this.b.finish();
+        this.built.set(room.id);
+    }
+
+    /** Alle Durchgänge eines Raums (auch die zu Nachbarn, die schon stehen: deren Mauer hat der Kasten eben wieder geschlossen). */
+    private void doorways(Room room) {
+        for (int i = room.i0; i <= room.i1; i++) {
+            for (int j = room.j0; j <= room.j1; j++) {
+                for (Direction dir : Direction.Plane.HORIZONTAL) {
+                    int ni = i + dir.getStepX();
+                    int nj = j + dir.getStepZ();
+                    Link link = this.plan.link(room.floor, i, j, dir);
+                    if (link == null || link == Link.OPEN || room.covers(ni, nj)) {
+                        continue;
+                    }
+                    if (dir == Direction.EAST || dir == Direction.SOUTH) {
+                        this.doorway(room.floor, i, j, dir, link);
+                    } else {
+                        this.doorway(room.floor, ni, nj, dir.getOpposite(), link);
+                    }
+                }
+            }
         }
     }
 
@@ -131,15 +268,9 @@ public final class DungeonBuilder {
     // Maße
     // =====================================================================================
 
-    /** Wie hoch ein Raum innen ist. */
-    static int height(Kind kind) {
-        return switch (kind) {
-            case HALL, LAIR -> 9;
-            case BOSS -> 11;
-            case PASSAGE -> 4;
-            case SECRET, TREASURE -> 6;
-            default -> 7;
-        };
+    /** Wie hoch ein Raum innen ist (seit 3.2.6 je Raum, nach seiner Form). */
+    public static int height(Room room) {
+        return room.height;
     }
 
     static int x0(Room room) {
@@ -163,18 +294,17 @@ public final class DungeonBuilder {
     }
 
     // =====================================================================================
-    // Die Räume
+    // Der Kasten (für die Formen, siehe DungeonFormBuilder)
     // =====================================================================================
 
-    /** Ein Raum als Kasten: zwei Lagen Boden, Mauern, Decke; innen frei (ein Gang ist zunächst ganz aus Stein). */
-    private void shell(Room room) {
+    /** Ein Raum als Kasten: zwei Lagen Boden, Mauern, Decke; innen frei ({@code solid}: ganz aus Stein, für Gänge). */
+    void box(Room room, boolean solid) {
         int x0 = x0(room);
         int x1 = x1(room);
         int z0 = z0(room);
         int z1 = z1(room);
         int y0 = y0(room);
-        int h = height(room.kind);
-        boolean solid = room.kind == Kind.PASSAGE;
+        int h = room.height;
         BlockState air = Blocks.AIR.defaultBlockState();
         for (int x = x0; x <= x1; x++) {
             for (int z = z0; z <= z1; z++) {
@@ -196,17 +326,10 @@ public final class DungeonBuilder {
                 }
             }
         }
-        if (!solid && h >= 6) {
-            this.cornice(x0, x1, z0, z1, y0 + h - 1);
-            this.pilasters(room, x0, x1, z0, z1, y0, h);
-        }
-        if (!solid && h >= 7) {
-            this.ribs(x0, x1, z0, z1, y0 + h - 1);
-        }
     }
 
     /** Rippen unter der Decke: schmale Bänder (obere Stufen) von Wandpfeiler zu Wandpfeiler, in beiden Richtungen. */
-    private void ribs(int x0, int x1, int z0, int z1, int y) {
+    void ribs(int x0, int x1, int z0, int z1, int y) {
         BlockState rib = slab(this.style.slab(), SlabType.TOP);
         for (int x = x0; x < x1; x += CELL) {
             for (int dx : new int[] {4, 10}) {
@@ -225,7 +348,7 @@ public final class DungeonBuilder {
     }
 
     /** Ein Gesims unter der Decke: umgedrehte Stufen ringsum, zur Wand hin. */
-    private void cornice(int x0, int x1, int z0, int z1, int y) {
+    void cornice(int x0, int x1, int z0, int z1, int y) {
         Block stairs = this.style.stairs();
         for (int x = x0 + 1; x <= x1 - 1; x++) {
             this.b.set(x, y, z0 + 1, VillageBuilder.stairs(stairs, Direction.NORTH, Half.TOP));
@@ -241,7 +364,7 @@ public final class DungeonBuilder {
      * Wandpfeiler: in jedem Feld der Wand zwei, links und rechts der Mitte (wo Durchgänge sind, rahmen sie die Tür). Auf den oberen
      * beiden Ebenen trägt jeder eine Fackel; tiefer brennen nur noch die Laternen.
      */
-    private void pilasters(Room room, int x0, int x1, int z0, int z1, int y0, int h) {
+    void pilasters(Room room, int x0, int x1, int z0, int z1, int y0, int h) {
         BlockState pillar = this.style.pillar();
         boolean torches = room.floor <= 1 && room.kind != Kind.SECRET && room.kind != Kind.TREASURE;
         BlockState torch = this.style.wallTorch(room.floor).defaultBlockState();
@@ -271,8 +394,8 @@ public final class DungeonBuilder {
         }
     }
 
-    /** Ein Gang: drei Blöcke breit und vier hoch von der Mitte des Felds zu jedem Durchgang. */
-    private void passage(Room room) {
+    /** Ein Gang: drei Blöcke breit und vier hoch von der Mitte des Felds zu jedem Durchgang ({@code width}: halbe Breite ohne Mitte). */
+    void corridor(Room room, int width, int high) {
         int y0 = y0(room);
         int cx = room.i0 * CELL + CELL / 2;
         int cz = room.j0 * CELL + CELL / 2;
@@ -280,27 +403,27 @@ public final class DungeonBuilder {
             if (this.plan.link(room.floor, room.i0, room.j0, dir) == null) {
                 continue;
             }
-            for (int d = -1; d <= CELL / 2; d++) {
-                for (int w = -1; w <= 1; w++) {
+            for (int d = -width; d <= CELL / 2; d++) {
+                for (int w = -width; w <= width; w++) {
                     int x = cx + dir.getStepX() * d + (dir.getAxis() == Direction.Axis.Z ? w : 0);
                     int z = cz + dir.getStepZ() * d + (dir.getAxis() == Direction.Axis.X ? w : 0);
                     if (x <= room.i0 * CELL || x >= (room.i0 + 1) * CELL || z <= room.j0 * CELL || z >= (room.j0 + 1) * CELL) {
                         continue;
                     }
-                    for (int y = y0; y < y0 + 4; y++) {
+                    for (int y = y0; y < y0 + high; y++) {
                         this.b.set(x, y, z, Blocks.AIR.defaultBlockState());
                     }
-                    this.b.set(x, y0 + 4, z, this.style.ceiling());
+                    this.b.set(x, y0 + high, z, this.style.ceiling());
                 }
             }
         }
         // die Mitte, wo sich die Gänge kreuzen
-        for (int x = cx - 1; x <= cx + 1; x++) {
-            for (int z = cz - 1; z <= cz + 1; z++) {
-                for (int y = y0; y < y0 + 4; y++) {
+        for (int x = cx - width; x <= cx + width; x++) {
+            for (int z = cz - width; z <= cz + width; z++) {
+                for (int y = y0; y < y0 + high; y++) {
                     this.b.set(x, y, z, Blocks.AIR.defaultBlockState());
                 }
-                this.b.set(x, y0 + 4, z, this.style.ceiling());
+                this.b.set(x, y0 + high, z, this.style.ceiling());
             }
         }
     }
@@ -361,26 +484,30 @@ public final class DungeonBuilder {
             this.b.set(alongZ ? line : mid + half, y, alongZ ? mid + half : line, VillageBuilder.stairs(stairs, lo.getOpposite(), Half.TOP));
         }
         if (link == Link.BOSS) {
-            // über dem großen Tor zwei Feuerschalen auf Konsolen, auf beiden Seiten der Mauer
+            // über dem großen Tor zwei Feuerschalen auf Konsolen, auf beiden Seiten der Mauer – und darüber die Ketten des Fallgitters
             for (int side : new int[] {-1, 1}) {
                 for (int s : new int[] {-half - 2, half + 2}) {
                     int fx = alongZ ? line + side : mid + s;
                     int fz = alongZ ? mid + s : line + side;
-                    this.b.set(fx, y0 + 3, fz, this.style.trim());
-                    this.b.set(fx, y0 + 4, fz, this.theme == DungeonTheme.ICE || this.theme == DungeonTheme.SUNKEN
-                            ? Blocks.SOUL_CAMPFIRE.defaultBlockState().setValue(CampfireBlock.SIGNAL_FIRE, false)
-                            : Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.SIGNAL_FIRE, false));
+                    if (this.b.get(fx, y0 + 3, fz).isAir() || this.b.get(fx, y0 + 3, fz).is(this.style.trim().getBlock())) {
+                        this.b.set(fx, y0 + 3, fz, this.style.trim());
+                        this.b.set(fx, y0 + 4, fz, this.theme == DungeonTheme.ICE || this.theme == DungeonTheme.SUNKEN
+                                ? Blocks.SOUL_CAMPFIRE.defaultBlockState().setValue(CampfireBlock.SIGNAL_FIRE, false)
+                                : Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.SIGNAL_FIRE, false));
+                    }
                 }
             }
         }
-        if (link == Link.GATE) {
+        if (link == Link.GATE || link == Link.BOSS) {
             // ein Fallgitter: Ketten in der Mauer darüber
             for (int w : new int[] {-1, 1}) {
                 for (int side : new int[] {-1, 1}) {
                     int cx = alongZ ? line + side : mid + w;
                     int cz = alongZ ? mid + w : line + side;
-                    this.b.set(cx, y0 + high, cz, this.style.trim());
-                    this.b.set(cx, y0 + high + 1, cz, chain());
+                    if (this.b.get(cx, y0 + high + 1, cz).isAir() || this.b.get(cx, y0 + high + 1, cz).is(Blocks.IRON_CHAIN)) {
+                        this.b.set(cx, y0 + high, cz, this.style.trim());
+                        this.b.set(cx, y0 + high + 1, cz, chain());
+                    }
                 }
             }
         }
@@ -461,14 +588,24 @@ public final class DungeonBuilder {
      * Gitter gibt.
      */
     public static List<BlockPos> gateBars(DungeonPlan plan, int index, int floor) {
-        List<BlockPos> bars = new ArrayList<>();
         DungeonPlan.GateSpot gate = plan.gate(floor);
-        if (gate == null) {
-            return bars;
-        }
-        int i = gate.i();
-        int j = gate.j();
-        Direction dir = gate.dir();
+        return gate == null ? new ArrayList<>() : bars(index, floor, gate, Link.GATE);
+    }
+
+    /**
+     * Seit 3.2.6: die Öffnung des großen Tors in die Halle des Wächters der Ebene {@code floor} (Weltkoordinaten) – hier fällt das
+     * Fallgitter, wenn jemand die Halle betritt.
+     */
+    public static List<BlockPos> bossDoorBars(DungeonPlan plan, int index, int floor) {
+        DungeonPlan.GateSpot door = plan.bossDoor(floor);
+        return door == null ? new ArrayList<>() : bars(index, floor, door, Link.BOSS);
+    }
+
+    private static List<BlockPos> bars(int index, int floor, DungeonPlan.GateSpot spot, Link link) {
+        List<BlockPos> bars = new ArrayList<>();
+        int i = spot.i();
+        int j = spot.j();
+        Direction dir = spot.dir();
         if (dir == Direction.WEST || dir == Direction.NORTH) {
             i += dir.getStepX();
             j += dir.getStepZ();
@@ -479,8 +616,14 @@ public final class DungeonBuilder {
         int mid = alongZ ? j * CELL + CELL / 2 : i * CELL + CELL / 2;
         int y0 = DungeonRealm.floorY(floor);
         BlockPos corner = DungeonRealm.corner(index);
-        for (int w = -half(Link.GATE); w <= half(Link.GATE); w++) {
-            for (int y = y0; y < y0 + high(Link.GATE); y++) {
+        int half = half(link);
+        int high = high(link);
+        for (int w = -half; w <= half; w++) {
+            for (int y = y0; y < y0 + high; y++) {
+                // (beim großen Tor bleiben die Bogenecken oben, wie sie sind)
+                if (link == Link.BOSS && y == y0 + high - 1 && Math.abs(w) == half) {
+                    continue;
+                }
                 bars.add(corner.offset(alongZ ? line : mid + w, y, alongZ ? mid + w : line));
             }
         }
@@ -501,7 +644,7 @@ public final class DungeonBuilder {
         int top = DungeonRealm.floorY(f);
         int bottom = DungeonRealm.floorY(f + 1);
         Room below = this.plan.roomAt(f + 1, i, j);
-        int room = below != null ? height(below.kind) : 7;
+        int room = below != null ? below.height : 7;
         int steps = top - bottom;
         // die oberste Stufe liegt zur Mitte der Kammer oben hin (vom Feld aus Süden), die Runde beginnt entsprechend
         int start = Math.floorMod(2 - (steps - 1), SPIRAL.length);
@@ -523,7 +666,7 @@ public final class DungeonBuilder {
         }
         // der Pfeiler reicht oben bis unter die Decke
         Room above = this.plan.roomAt(f, i, j);
-        int upper = above != null ? height(above.kind) : 7;
+        int upper = above != null ? above.height : 7;
         for (int y = top; y < top + upper; y++) {
             this.b.set(cx, y, cz, this.style.pillar());
         }
@@ -613,5 +756,10 @@ public final class DungeonBuilder {
 
     static BlockState steel() {
         return ModBlocks.STEEL_LANTERN.get().defaultBlockState();
+    }
+
+    /** Die Form eines Raums (für die, die nur das Feld kennen). */
+    static Form form(Room room) {
+        return room.form;
     }
 }

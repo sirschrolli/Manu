@@ -66,7 +66,7 @@ public final class DungeonFurnisher {
     public static final String MOB_TAG = "kaw_dungeon_mob";
 
     private final DungeonBuilder d;
-    private final VillageBuilder b;
+    private VillageBuilder b;
     private final DungeonStyle s;
     private final DungeonTheme theme;
     private final RandomSource random;
@@ -77,6 +77,11 @@ public final class DungeonFurnisher {
         this.s = d.style;
         this.theme = d.theme;
         this.random = d.random;
+    }
+
+    /** Der Bauhelfer hat gewechselt (jeder Raum hat seinen eigenen). */
+    void rebind() {
+        this.b = this.d.b;
     }
 
     void furnish(Room room) {
@@ -221,7 +226,7 @@ public final class DungeonFurnisher {
 
     /** Banner in der Farbe der Art: in der Mitte jeder Wand ohne Durchgang, hoch unter dem Gesims. */
     private void banners(Room room) {
-        int y = DungeonBuilder.y0(room) + DungeonBuilder.height(room.kind) - 3;
+        int y = DungeonBuilder.y0(room) + DungeonBuilder.height(room) - 3;
         Block banner = Blocks.WALL_BANNER.pick(this.color());
         for (int i = room.i0; i <= room.i1; i++) {
             for (int j = room.j0; j <= room.j1; j++) {
@@ -310,11 +315,12 @@ public final class DungeonFurnisher {
 
     /** Vier Laternen je Feld, von der Decke (in der Tiefe fahl); Hallen haben Kronleuchter. */
     private void lights(Room room) {
-        if (room.kind == Kind.BOSS || room.kind == Kind.HALL || room.kind == Kind.LAIR || room.kind == Kind.MIRROR) {
+        if (room.kind == Kind.BOSS || room.kind == Kind.HALL || room.kind == Kind.LAIR || room.kind == Kind.MIRROR
+                || room.form == DungeonForms.Form.BRIDGE || room.form == DungeonForms.Form.TUNNEL) {
             return;
         }
         int y0 = DungeonBuilder.y0(room);
-        int h = DungeonBuilder.height(room.kind);
+        int h = DungeonBuilder.height(room);
         boolean shaft = room.kind == Kind.STAIRS || room.kind == Kind.LANDING;
         for (int i = room.i0; i <= room.i1; i++) {
             for (int j = room.j0; j <= room.j1; j++) {
@@ -333,7 +339,13 @@ public final class DungeonFurnisher {
         int y0 = DungeonBuilder.y0(room);
         int cx = room.i0 * CELL + CELL / 2;
         int cz = room.j0 * CELL + CELL / 2;
-        this.d.lantern(cx, y0 + 3, cz, room.floor);
+        if (room.form == DungeonForms.Form.BRIDGE) {
+            return;
+        }
+        this.d.lantern(cx + (room.form == DungeonForms.Form.CORRIDOR_CHASM ? 1 : 0), y0 + room.height - 1, cz, room.floor);
+        if (room.form != DungeonForms.Form.CORRIDOR && room.form != DungeonForms.Form.TUNNEL) {
+            return;
+        }
         DungeonTraps.Layout layout = DungeonTraps.layout(this.d.plan, room, this.d.bane);
         if (layout != null) {
             for (BlockPos p : layout.spikes()) {
@@ -414,15 +426,20 @@ public final class DungeonFurnisher {
         int y0 = DungeonBuilder.y0(room);
         int x0 = room.i0 * CELL;
         int z0 = room.j0 * CELL;
-        int h = DungeonBuilder.height(room.kind);
-        int v = Math.floorMod(room.variant, 4);
+        int h = DungeonBuilder.height(room);
+        int v = Math.floorMod(room.furnish, DungeonForms.furnishings(Kind.CHAMBER));
+        boolean center = room.form.center;
         switch (this.theme) {
             case CRYPT -> {
                 switch (v) {
                     case 0 -> this.coffinChamber(x0, y0, z0, h);
                     case 1 -> this.ossuary(x0, y0, z0, h);
                     case 2 -> this.library(room, x0, y0, z0, h, false);
-                    default -> this.cells(x0, y0, z0, h);
+                    case 3 -> this.cells(x0, y0, z0, h);
+                    case 4 -> this.chapel(room, x0, y0, z0);
+                    case 5 -> this.tortureChamber(x0, y0, z0, h);
+                    case 6 -> this.burialNiches(room, x0, y0, z0);
+                    default -> this.embalming(x0, y0, z0);
                 }
                 this.webs(room, y0 + h - 1);
             }
@@ -431,7 +448,11 @@ public final class DungeonFurnisher {
                     case 0 -> this.hearth(x0, y0, z0, h);
                     case 1 -> this.armory(room, x0, y0, z0, h);
                     case 2 -> this.lavaChannel(room, x0, y0, z0, h);
-                    default -> this.foundry(x0, y0, z0, h);
+                    case 3 -> this.foundry(x0, y0, z0, h);
+                    case 4 -> this.oreStore(x0, y0, z0);
+                    case 5 -> this.smeltPit(x0, y0, z0, h);
+                    case 6 -> this.chainWorks(room, x0, y0, z0, h);
+                    default -> this.coalStore(x0, y0, z0);
                 }
             }
             case ICE -> {
@@ -439,17 +460,32 @@ public final class DungeonFurnisher {
                     case 0 -> this.iceColumns(x0, y0, z0, h);
                     case 1 -> this.library(room, x0, y0, z0, h, true);
                     case 2 -> this.frozenFeast(x0, y0, z0);
-                    default -> this.crystalGrotto(x0, y0, z0, h);
+                    case 3 -> this.crystalGrotto(x0, y0, z0, h);
+                    case 4 -> this.icePrison(x0, y0, z0, h);
+                    case 5 -> this.frostStore(x0, y0, z0);
+                    case 6 -> this.frostForge(x0, y0, z0);
+                    default -> this.snowGarden(x0, y0, z0);
                 }
                 this.snow(room, y0);
                 this.icicles(room, y0 + h - 1);
             }
             case SUNKEN -> {
                 switch (v) {
-                    case 0 -> this.pool(x0 + 5, y0, z0 + 5, 5, 5);
+                    case 0 -> {
+                        if (center) {
+                            this.pool(x0 + 2, y0, z0 + 2, 2, 2);
+                            this.pool(x0 + 11, y0, z0 + 11, 2, 2);
+                        } else {
+                            this.pool(x0 + 5, y0, z0 + 5, 5, 5);
+                        }
+                    }
                     case 1 -> this.aquarium(x0, y0, z0);
                     case 2 -> this.shipwreck(x0, y0, z0);
-                    default -> this.tidePools(x0, y0, z0);
+                    case 3 -> this.tidePools(x0, y0, z0);
+                    case 4 -> this.shellGrotto(room, x0, y0, z0);
+                    case 5 -> this.kelpGarden(x0, y0, z0);
+                    case 6 -> this.coralAltar(room, x0, y0, z0);
+                    default -> this.drownedLibrary(room, x0, y0, z0, h);
                 }
             }
         }
@@ -457,11 +493,361 @@ public final class DungeonFurnisher {
             int[] q = quadrants(3)[this.random.nextInt(4)];
             int cx = x0 + q[0];
             int cz = z0 + q[1];
-            if (this.b.get(cx, y0, cz).isAir()) {
+            if (this.b.get(cx, y0, cz).isAir() && !this.b.get(cx, y0 - 1, cz).isAir()) {
                 this.chestAt(cx, y0, cz, cz < z0 + 7 ? Direction.SOUTH : Direction.NORTH, ModLootTables.DUNGEON_ROOM);
             }
         }
-        this.mobs(room, this.random.nextInt(3));
+    }
+
+    /** Eine Wand des Felds (i0, j0) ohne Durchgang – oder {@code null}, wenn alle vier einen haben. */
+    private Direction quietWall(Room room) {
+        Direction[] order = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+        for (int k = 0; k < 4; k++) {
+            Direction dir = order[Math.floorMod(room.variant + k, 4)];
+            if (!this.door(room, room.i0, room.j0, dir)) {
+                return dir;
+            }
+        }
+        return null;
+    }
+
+    /** Setzt nur, wo Luft ist und darunter fester Boden (Einrichtung, die nichts verdrängen soll). */
+    private void put(int x, int y, int z, BlockState state) {
+        if (this.b.get(x, y, z).isAir() && !this.b.get(x, y - 1, z).isAir() && !this.b.get(x, y - 1, z).liquid()) {
+            this.set(x, y, z, state);
+        }
+    }
+
+    private static BlockState barrel() {
+        return Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP);
+    }
+
+    // ---- Gruft (neu seit 3.2.6)
+
+    /** Die Kapelle: ein Altar an der stillen Wand, Kerzen und ein Schädel darauf, Bänke in den Ecken, ein Läufer. */
+    private void chapel(Room room, int x0, int y0, int z0) {
+        Direction wall = this.quietWall(room);
+        Direction facing = wall == null ? Direction.NORTH : wall;
+        if (wall == null) {
+            // (alle vier Wände haben Türen: der Altar steht in der Mitte)
+            this.put(x0 + 7, y0, z0 + 7, this.s.trim());
+            this.set(x0 + 7, y0 + 1, z0 + 7, DungeonBuilder.candles(4));
+        } else {
+            int[] a = onWall(room, facing, 7, 2);
+            for (int w = -1; w <= 1; w++) {
+                int x = a[0] + (facing.getAxis() == Direction.Axis.Z ? w : 0);
+                int z = a[1] + (facing.getAxis() == Direction.Axis.X ? w : 0);
+                this.put(x, y0, z, this.s.trim());
+                this.set(x, y0 + 1, z, w == 0 ? skull(Blocks.SKELETON_SKULL, facing.getOpposite().get2DDataValue() * 4) : DungeonBuilder.candles(3));
+            }
+        }
+        // Bänke: in jeder Ecke zwei Reihen, mit Blick zum Altar
+        for (int[] q : quadrants(2)) {
+            for (int row = 0; row <= 2; row += 2) {
+                for (int k = 0; k < 3; k++) {
+                    int x = x0 + q[0] + (q[0] < 7 ? k : -k);
+                    int z = z0 + q[1] + (q[1] < 7 ? row : -row);
+                    if (facing.getAxis() == Direction.Axis.X) {
+                        x = x0 + q[0] + (q[0] < 7 ? row : -row);
+                        z = z0 + q[1] + (q[1] < 7 ? k : -k);
+                    }
+                    this.put(x, y0, z, this.stairs(facing.getOpposite(), Half.BOTTOM));
+                }
+            }
+        }
+        for (int k = 3; k <= 11; k++) {
+            int x = facing.getAxis() == Direction.Axis.Z ? x0 + 7 : x0 + k;
+            int z = facing.getAxis() == Direction.Axis.Z ? z0 + k : z0 + 7;
+            this.put(x, y0, z, this.carpet());
+        }
+    }
+
+    /** Die Folterkammer: eine Streckbank, ein Käfig mit Gebeinen, ein Kessel, Amboss und Schleifstein; Ketten von der Decke. */
+    private void tortureChamber(int x0, int y0, int z0, int h) {
+        for (int k = 0; k < 3; k++) {
+            this.put(x0 + 2 + k, y0, z0 + 3, Blocks.DARK_OAK_SLAB.defaultBlockState());
+        }
+        this.column(x0 + 2, z0 + 3, y0 + 1, h - 2, DungeonBuilder.chain());
+        this.column(x0 + 4, z0 + 3, y0 + 1, h - 2, DungeonBuilder.chain());
+        BlockState bars = Blocks.IRON_BARS.defaultBlockState();
+        for (int dx = 0; dx <= 2; dx++) {
+            for (int dz = 0; dz <= 2; dz++) {
+                if (dx == 1 && dz == 1) {
+                    this.put(x0 + 11, y0, z0 + 11, skull(Blocks.SKELETON_SKULL, this.random.nextInt(16)));
+                    continue;
+                }
+                this.put(x0 + 10 + dx, y0, z0 + 10 + dz, bars);
+                this.put(x0 + 10 + dx, y0 + 1, z0 + 10 + dz, bars);
+            }
+        }
+        this.put(x0 + 11, y0, z0 + 3, Blocks.CAULDRON.defaultBlockState());
+        this.put(x0 + 12, y0, z0 + 2, Blocks.BONE_BLOCK.defaultBlockState());
+        this.put(x0 + 3, y0, z0 + 11, facing(Blocks.ANVIL, Direction.EAST));
+        this.put(x0 + 2, y0, z0 + 12, Blocks.GRINDSTONE.defaultBlockState());
+        this.column(x0 + 7, z0 + 7, y0 + 3, h - 3, DungeonBuilder.chain());
+    }
+
+    /** Grabnischen: an jeder Wand ohne Tür Fächer aus Zierstein, darin Schädel und Kerzen; in den Ecken Urnen. */
+    private void burialNiches(Room room, int x0, int y0, int z0) {
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            if (this.door(room, room.i0, room.j0, dir)) {
+                continue;
+            }
+            for (int u = 2; u <= 12; u++) {
+                if (u == 4 || u == 10) {
+                    continue;
+                }
+                int[] p = onWall(room, dir, u, 1);
+                this.set(p[0], y0, p[1], this.s.trim());
+                this.set(p[0], y0 + 2, p[1], this.s.trim());
+                this.set(p[0], y0 + 1, p[1], u % 2 == 0 ? skull(Blocks.SKELETON_SKULL, dir.getOpposite().get2DDataValue() * 4)
+                        : DungeonBuilder.candles(1 + this.random.nextInt(2)));
+            }
+        }
+        for (int[] q : quadrants(3)) {
+            this.put(x0 + q[0], y0, z0 + q[1], Blocks.DECORATED_POT.defaultBlockState());
+        }
+    }
+
+    /** Die Einbalsamierung: zwei Steintische mit Leichentüchern, Braustände und Kessel, viele Kerzen. */
+    private void embalming(int x0, int y0, int z0) {
+        for (int[] t : new int[][] {{2, 3}, {10, 11}}) {
+            for (int k = 0; k < 3; k++) {
+                this.put(x0 + t[0] + k, y0, z0 + t[1], this.s.trim());
+                this.set(x0 + t[0] + k, y0 + 1, z0 + t[1], k == 0 ? skull(Blocks.SKELETON_SKULL, 4) : Blocks.CARPET.pick(DyeColor.WHITE)
+                        .defaultBlockState());
+            }
+        }
+        this.put(x0 + 11, y0, z0 + 3, Blocks.BREWING_STAND.defaultBlockState());
+        this.put(x0 + 12, y0, z0 + 3, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 2));
+        this.put(x0 + 3, y0, z0 + 11, Blocks.CAULDRON.defaultBlockState());
+        this.put(x0 + 2, y0, z0 + 10, DungeonBuilder.candles(4));
+        this.put(x0 + 12, y0, z0 + 4, DungeonBuilder.candles(2));
+    }
+
+    // ---- Schmiede (neu seit 3.2.6)
+
+    /** Das Erzlager: Haufen aus Roherz (Eisen, Kupfer, Gold) in den Ecken, Fässer dazwischen. */
+    private void oreStore(int x0, int y0, int z0) {
+        Block[] ores = {Blocks.RAW_IRON_BLOCK, Blocks.RAW_COPPER_BLOCK, Blocks.RAW_IRON_BLOCK, Blocks.RAW_GOLD_BLOCK};
+        int k = 0;
+        for (int[] q : new int[][] {{2, 2, 1, 1}, {12, 2, -1, 1}, {2, 12, 1, -1}, {12, 12, -1, -1}}) {
+            Block ore = ores[k++];
+            for (int a = 0; a < 3; a++) {
+                for (int c = 0; c < 3 - a; c++) {
+                    this.put(x0 + q[0] + a * q[2], y0, z0 + q[1] + c * q[3], ore.defaultBlockState());
+                }
+            }
+            this.put(x0 + q[0], y0 + 1, z0 + q[1], ore.defaultBlockState());
+        }
+        this.put(x0 + 5, y0, z0 + 2, barrel());
+        this.put(x0 + 9, y0, z0 + 12, barrel());
+    }
+
+    /** Die Schmelzgrube: Hochöfen, Kessel voller Lava, glühende Steine im Boden der Ecken, Trichter an Ketten. */
+    private void smeltPit(int x0, int y0, int z0, int h) {
+        for (int[] q : new int[][] {{2, 2}, {11, 11}}) {
+            for (int dx = 0; dx < 2; dx++) {
+                for (int dz = 0; dz < 2; dz++) {
+                    this.set(x0 + q[0] + dx, y0 - 1, z0 + q[1] + dz, Blocks.MAGMA_BLOCK.defaultBlockState());
+                }
+            }
+        }
+        this.put(x0 + 11, y0, z0 + 2, facing(Blocks.BLAST_FURNACE, Direction.SOUTH));
+        this.put(x0 + 12, y0, z0 + 2, facing(Blocks.BLAST_FURNACE, Direction.SOUTH));
+        this.put(x0 + 2, y0, z0 + 11, Blocks.LAVA_CAULDRON.defaultBlockState());
+        this.put(x0 + 3, y0, z0 + 12, Blocks.LAVA_CAULDRON.defaultBlockState());
+        this.put(x0 + 12, y0, z0 + 3, Blocks.HOPPER.defaultBlockState());
+        this.column(x0 + 12, z0 + 3, y0 + 1, h - 1, DungeonBuilder.chain());
+    }
+
+    /** Die Kettenwerkstatt: Ketten hängen überall von der Decke, Ambosse, Eisenblöcke, Gitterstäbe als Gestelle. */
+    private void chainWorks(Room room, int x0, int y0, int z0, int h) {
+        for (int[] p : new int[][] {{3, 3}, {3, 11}, {11, 3}, {11, 11}, {2, 7}, {12, 7}, {7, 2}, {7, 12}}) {
+            if (p[0] == 7 || p[1] == 7) {
+                this.column(x0 + p[0], z0 + p[1], y0 + 4, h - 4, DungeonBuilder.chain());
+            } else {
+                this.column(x0 + p[0], z0 + p[1], y0 + 1, h - 1, DungeonBuilder.chain());
+            }
+        }
+        this.put(x0 + 2, y0, z0 + 3, facing(Blocks.ANVIL, Direction.SOUTH));
+        this.put(x0 + 12, y0, z0 + 11, facing(Blocks.ANVIL, Direction.NORTH));
+        this.put(x0 + 11, y0, z0 + 2, Blocks.IRON_BLOCK.defaultBlockState());
+        this.put(x0 + 2, y0, z0 + 12, Blocks.IRON_BLOCK.defaultBlockState());
+        for (int k = 2; k <= 4; k++) {
+            this.put(x0 + 12, y0, z0 + k + 1, Blocks.IRON_BARS.defaultBlockState());
+            this.put(x0 + k, y0, z0 + 12, Blocks.IRON_BARS.defaultBlockState());
+        }
+    }
+
+    /** Das Kohlenlager: Kohlenhaufen in den Ecken, ein glimmender Meiler, Fässer. */
+    private void coalStore(int x0, int y0, int z0) {
+        for (int[] q : new int[][] {{2, 2, 1, 1}, {12, 12, -1, -1}}) {
+            for (int a = 0; a < 3; a++) {
+                for (int c = 0; c < 3 - a; c++) {
+                    this.put(x0 + q[0] + a * q[2], y0, z0 + q[1] + c * q[3], Blocks.COAL_BLOCK.defaultBlockState());
+                }
+            }
+            this.put(x0 + q[0], y0 + 1, z0 + q[1], Blocks.COAL_BLOCK.defaultBlockState());
+        }
+        this.put(x0 + 11, y0, z0 + 3, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.SIGNAL_FIRE, false));
+        this.put(x0 + 3, y0, z0 + 11, barrel());
+        this.put(x0 + 2, y0, z0 + 11, barrel());
+        this.put(x0 + 12, y0, z0 + 2, barrel());
+    }
+
+    // ---- Eis (neu seit 3.2.6)
+
+    /** Das Eisgefängnis: zwei Zellen aus Gitterstäben, darin Gefangene, im Eis erstarrt (Schädel auf Packeis). */
+    private void icePrison(int x0, int y0, int z0, int h) {
+        BlockState bars = Blocks.IRON_BARS.defaultBlockState();
+        for (int[] c : new int[][] {{2, 2, 1}, {12, 12, -1}}) {
+            for (int k = 0; k <= 2; k++) {
+                for (int y = y0; y < y0 + 3; y++) {
+                    this.put(x0 + c[0] + 2 * c[2], y, z0 + c[1] + k * c[2], bars);
+                    this.put(x0 + c[0] + k * c[2], y, z0 + c[1] + 2 * c[2], bars);
+                }
+            }
+            this.put(x0 + c[0], y0, z0 + c[1], Blocks.PACKED_ICE.defaultBlockState());
+            this.set(x0 + c[0], y0 + 1, z0 + c[1], skull(Blocks.SKELETON_SKULL, this.random.nextInt(16)));
+            this.column(x0 + c[0] + c[2], z0 + c[1] + c[2], y0 + 1, h - 1, DungeonBuilder.chain());
+        }
+        this.put(x0 + 11, y0, z0 + 3, Blocks.BLUE_ICE.defaultBlockState());
+        this.put(x0 + 3, y0, z0 + 11, Blocks.BLUE_ICE.defaultBlockState());
+    }
+
+    /** Die Vorratskammer: Fässer, Stapel aus Packeis, Heu unter Schnee, getrockneter Seetang. */
+    private void frostStore(int x0, int y0, int z0) {
+        int k = 0;
+        for (int[] q : quadrants(3)) {
+            int x = x0 + q[0];
+            int z = z0 + q[1];
+            switch (k++ % 3) {
+                case 0 -> {
+                    this.put(x, y0, z, barrel());
+                    this.put(x, y0 + 1, z, barrel());
+                    this.put(x + (q[0] < 7 ? 1 : -1), y0, z, barrel());
+                }
+                case 1 -> {
+                    this.put(x, y0, z, Blocks.HAY_BLOCK.defaultBlockState());
+                    this.put(x, y0 + 1, z, Blocks.SNOW.defaultBlockState());
+                    this.put(x, y0, z + (q[1] < 7 ? 1 : -1), Blocks.DRIED_KELP_BLOCK.defaultBlockState());
+                }
+                default -> {
+                    this.put(x, y0, z, Blocks.PACKED_ICE.defaultBlockState());
+                    this.put(x, y0 + 1, z, Blocks.PACKED_ICE.defaultBlockState());
+                    this.put(x + (q[0] < 7 ? 1 : -1), y0, z, Blocks.PACKED_ICE.defaultBlockState());
+                }
+            }
+        }
+    }
+
+    /** Die Frostschmiede: Ambosse auf Packeis, eine Esse aus blauem Eis mit Seelenfeuer, ein Schleifstein. */
+    private void frostForge(int x0, int y0, int z0) {
+        this.put(x0 + 3, y0, z0 + 3, Blocks.PACKED_ICE.defaultBlockState());
+        this.put(x0 + 3, y0 + 1, z0 + 3, facing(Blocks.ANVIL, Direction.EAST));
+        for (int dx = 0; dx < 2; dx++) {
+            this.put(x0 + 11 + dx, y0, z0 + 11, Blocks.BLUE_ICE.defaultBlockState());
+            this.put(x0 + 11 + dx, y0 + 1, z0 + 11, Blocks.BLUE_ICE.defaultBlockState());
+        }
+        this.put(x0 + 11, y0, z0 + 10, Blocks.SOUL_CAMPFIRE.defaultBlockState().setValue(CampfireBlock.SIGNAL_FIRE, false));
+        this.put(x0 + 11, y0, z0 + 3, Blocks.GRINDSTONE.defaultBlockState());
+        this.put(x0 + 3, y0, z0 + 11, Blocks.SMITHING_TABLE.defaultBlockState());
+    }
+
+    /** Der Schneegarten: verschneite Sträucher aus Fichtenlaub, ein gefrorener Brunnen, Schneewehen. */
+    private void snowGarden(int x0, int y0, int z0) {
+        BlockState leaves = Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true);
+        for (int[] q : new int[][] {{2, 2}, {11, 2}, {2, 11}}) {
+            for (int dx = 0; dx < 2; dx++) {
+                for (int dz = 0; dz < 2; dz++) {
+                    this.set(x0 + q[0] + dx, y0 - 1, z0 + q[1] + dz, Blocks.SNOW_BLOCK.defaultBlockState());
+                    this.put(x0 + q[0] + dx, y0, z0 + q[1] + dz, leaves);
+                }
+            }
+            this.put(x0 + q[0], y0 + 1, z0 + q[1], leaves);
+            this.set(x0 + q[0] + 1, y0 + 1, z0 + q[1] + 1, Blocks.SNOW.defaultBlockState());
+        }
+        this.put(x0 + 11, y0, z0 + 11, this.s.trim());
+        this.put(x0 + 11, y0 + 1, z0 + 11, Blocks.BLUE_ICE.defaultBlockState());
+        this.put(x0 + 12, y0, z0 + 12, Blocks.PACKED_ICE.defaultBlockState());
+    }
+
+    // ---- Versunkenes (neu seit 3.2.6)
+
+    /** Die Muschelgrotte: Haufen aus Prismarin, Knochen wie große Muscheln, Seegurken, tote Korallenfächer an den Wänden. */
+    private void shellGrotto(Room room, int x0, int y0, int z0) {
+        for (int[] q : new int[][] {{2, 2, 1, 1}, {12, 12, -1, -1}}) {
+            for (int a = 0; a < 3; a++) {
+                for (int c = 0; c < 3 - a; c++) {
+                    this.put(x0 + q[0] + a * q[2], y0, z0 + q[1] + c * q[3], (a + c) % 2 == 0 ? Blocks.PRISMARINE.defaultBlockState()
+                            : Blocks.DARK_PRISMARINE.defaultBlockState());
+                }
+            }
+            this.put(x0 + q[0], y0 + 1, z0 + q[1], DungeonBuilder.pickles(3));
+        }
+        this.put(x0 + 11, y0, z0 + 3, Blocks.BONE_BLOCK.defaultBlockState());
+        this.put(x0 + 3, y0, z0 + 11, Blocks.BONE_BLOCK.defaultBlockState());
+        this.put(x0 + 3, y0 + 1, z0 + 11, DungeonBuilder.pickles(2));
+        Block[] fans = {Blocks.DEAD_BRAIN_CORAL_WALL_FAN, Blocks.DEAD_TUBE_CORAL_WALL_FAN, Blocks.DEAD_FIRE_CORAL_WALL_FAN};
+        for (Direction wall : Direction.Plane.HORIZONTAL) {
+            if (this.door(room, room.i0, room.j0, wall)) {
+                continue;
+            }
+            for (int u : new int[] {6, 8}) {
+                int x = wall == Direction.WEST ? x0 + 1 : wall == Direction.EAST ? x0 + CELL - 1 : x0 + u;
+                int z = wall == Direction.NORTH ? z0 + 1 : wall == Direction.SOUTH ? z0 + CELL - 1 : z0 + u;
+                BlockState fan = fans[this.random.nextInt(fans.length)].defaultBlockState()
+                        .setValue(HorizontalDirectionalBlock.FACING, wall.getOpposite()).setValue(BlockStateProperties.WATERLOGGED, false);
+                if (this.b.get(x, y0 + 3, z).isAir()) {
+                    this.set(x, y0 + 3, z, fan);
+                }
+            }
+        }
+    }
+
+
+    /** Der Seetanggarten: Becken im Boden der Ecken, darin Seetang und Seegras. */
+    private void kelpGarden(int x0, int y0, int z0) {
+        for (int[] q : quadrants(3)) {
+            for (int dx = -1; dx <= 0; dx++) {
+                for (int dz = -1; dz <= 0; dz++) {
+                    int x = x0 + q[0] + (q[0] < 7 ? dx + 1 : dx);
+                    int z = z0 + q[1] + (q[1] < 7 ? dz + 1 : dz);
+                    boolean kelp = (dx + dz) % 2 == 0;
+                    this.set(x, y0 - 1, z, kelp ? Blocks.KELP.defaultBlockState() : Blocks.SEAGRASS.defaultBlockState());
+                }
+            }
+        }
+        this.put(x0 + 7, y0, z0 + 2, Blocks.SEA_LANTERN.defaultBlockState());
+    }
+
+    /** Der Korallenaltar: an der stillen Wand ein Altar aus toten Korallen, darauf ein Kanal und Seelaternen, Seegurken davor. */
+    private void coralAltar(Room room, int x0, int y0, int z0) {
+        Direction wall = this.quietWall(room);
+        Direction facing = wall == null ? Direction.NORTH : wall;
+        int[] a = onWall(room, facing, 7, 2);
+        Block[] corals = {Blocks.DEAD_BRAIN_CORAL_BLOCK, Blocks.DEAD_FIRE_CORAL_BLOCK, Blocks.DEAD_HORN_CORAL_BLOCK};
+        for (int w = -1; w <= 1; w++) {
+            int x = a[0] + (facing.getAxis() == Direction.Axis.Z ? w : 0);
+            int z = a[1] + (facing.getAxis() == Direction.Axis.X ? w : 0);
+            this.put(x, y0, z, corals[w + 1].defaultBlockState());
+            this.set(x, y0 + 1, z, w == 0 ? Blocks.CONDUIT.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, false)
+                    : Blocks.SEA_LANTERN.defaultBlockState());
+        }
+        for (int[] q : quadrants(3)) {
+            this.put(x0 + q[0], y0, z0 + q[1], DungeonBuilder.pickles(1 + this.random.nextInt(3)));
+        }
+    }
+
+    /** Die ertrunkene Bibliothek: Regale voller nasser Bücher, Prismarin dazwischen, nasse Schwämme, Pfützen im Boden. */
+    private void drownedLibrary(Room room, int x0, int y0, int z0, int h) {
+        this.library(room, x0, y0, z0, h, false);
+        for (int[] q : quadrants(3)) {
+            this.set(x0 + q[0], y0 - 1, z0 + q[1], Blocks.WATER.defaultBlockState());
+            this.put(x0 + q[0] + (q[0] < 7 ? 1 : -1), y0, z0 + q[1], Blocks.WET_SPONGE.defaultBlockState());
+        }
+        this.put(x0 + 3, y0, z0 + 3, Blocks.PRISMARINE_BRICKS.defaultBlockState());
     }
 
     // ---- Gruft
@@ -766,7 +1152,27 @@ public final class DungeonFurnisher {
         int y0 = DungeonBuilder.y0(room);
         int x0 = room.i0 * CELL;
         int z0 = room.j0 * CELL;
-        switch (Math.floorMod(room.variant, 3)) {
+        switch (Math.floorMod(room.furnish, DungeonForms.furnishings(Kind.GUARD))) {
+            case 3 -> {
+                // das Waffenlager: Speerständer an den Wänden ohne Tür, Fässer, Schleifstein und Schmiedetisch, Zielscheiben
+                for (Direction dir : Direction.Plane.HORIZONTAL) {
+                    if (this.door(room, room.i0, room.j0, dir)) {
+                        continue;
+                    }
+                    for (int u = 5; u <= 9; u++) {
+                        int[] p = onWall(room, dir, u, 1);
+                        this.put(p[0], y0, p[1], this.slab(SlabType.BOTTOM));
+                        this.set(p[0], y0 + 1, p[1], Blocks.LIGHTNING_ROD.waxed().weathered().defaultBlockState());
+                    }
+                }
+                this.put(x0 + 2, y0, z0 + 2, barrel());
+                this.put(x0 + 3, y0, z0 + 2, barrel());
+                this.put(x0 + 2, y0 + 1, z0 + 2, barrel());
+                this.put(x0 + 12, y0, z0 + 2, Blocks.GRINDSTONE.defaultBlockState());
+                this.put(x0 + 2, y0, z0 + 12, Blocks.SMITHING_TABLE.defaultBlockState());
+                this.put(x0 + 12, y0, z0 + 12, Blocks.TARGET.defaultBlockState());
+                this.put(x0 + 12, y0 + 1, z0 + 12, Blocks.TARGET.defaultBlockState());
+            }
             case 0 -> {
                 // die Wachstube: ein Tisch mit Bänken, Würfel und Kerzen, Fässer, Waffen an der Wand
                 for (int k = 9; k <= 11; k++) {
@@ -801,7 +1207,6 @@ public final class DungeonFurnisher {
                 this.set(x0 + 12, y0 + 1, z0 + 12, Blocks.TARGET.defaultBlockState());
             }
         }
-        this.mobs(room, 3 + this.random.nextInt(3));
     }
 
     // =====================================================================================
@@ -814,11 +1219,15 @@ public final class DungeonFurnisher {
             return;
         }
         int y0 = layout.y0();
-        int h = DungeonBuilder.height(room.kind);
+        int h = DungeonBuilder.height(room);
+        boolean cave = room.form == DungeonForms.Form.CAVE || room.form == DungeonForms.Form.CAVERN;
         switch (layout.type()) {
             case SPIKE_FIELD -> {
                 for (BlockPos p : layout.spikes()) {
-                    this.set(p.getX(), p.getY(), p.getZ(), DungeonTraps.spikeState());
+                    // (in einer Höhle nur, wo der Fels Platz lässt)
+                    if (!cave || this.b.get(p.getX(), p.getY(), p.getZ()).isAir()) {
+                        this.set(p.getX(), p.getY(), p.getZ(), DungeonTraps.spikeState());
+                    }
                 }
                 // Gebeine derer, die den Takt nicht lasen
                 for (int i = room.i0; i <= room.i1; i++) {
@@ -842,7 +1251,6 @@ public final class DungeonFurnisher {
                     BlockPos p = layout.plate();
                     this.set(p.getX(), p.getY(), p.getZ(), this.plate());
                 }
-                this.mobs(room, this.random.nextInt(2));
             }
             case VENTS -> {
                 BlockState vent = Dungeons.DUNGEON_VENT.get().defaultBlockState().setValue(DungeonVentBlock.THEME, this.theme);
@@ -852,7 +1260,6 @@ public final class DungeonFurnisher {
                 for (BlockPos p : layout.ventsB()) {
                     this.set(p.getX(), p.getY(), p.getZ(), vent);
                 }
-                this.mobs(room, this.random.nextInt(2));
             }
             case PIT -> this.pit(room, layout);
             default -> { }
@@ -950,22 +1357,57 @@ public final class DungeonFurnisher {
         int y0 = DungeonBuilder.y0(room);
         int cx = room.i0 * CELL + CELL / 2;
         int cz = room.j0 * CELL + CELL / 2;
-        // ein Podest mit der Truhe, rundherum Kerzen
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dz = -1; dz <= 1; dz++) {
-                this.set(cx + dx, y0, cz + dz, this.slab(SlabType.BOTTOM));
-            }
-        }
-        this.set(cx, y0, cz, this.s.trim());
         Direction door = this.facingDoor(room);
-        this.chestAt(cx, y0 + 1, cz, door, ModLootTables.DUNGEON_TREASURE);
         BlockState light = this.theme == DungeonTheme.SUNKEN ? DungeonBuilder.pickles(3) : DungeonBuilder.candles(3);
-        for (int[] p : new int[][] {{-1, -1}, {1, -1}, {-1, 1}, {1, 1}}) {
-            this.set(cx + p[0], y0 + 1, cz + p[1], light);
+        switch (Math.floorMod(room.furnish, DungeonForms.furnishings(Kind.TREASURE))) {
+            case 1 -> {
+                // der Schatzhaufen: Gold und Rohgold in den Ecken, die Truhe auf einem Goldblock in der Mitte
+                for (int[] q : quadrants(3)) {
+                    this.put(room.i0 * CELL + q[0], y0, room.j0 * CELL + q[1], (this.random.nextBoolean() ? Blocks.GOLD_BLOCK : Blocks.RAW_GOLD_BLOCK)
+                            .defaultBlockState());
+                    this.put(room.i0 * CELL + q[0] + (q[0] < 7 ? -1 : 1), y0, room.j0 * CELL + q[1], Blocks.RAW_GOLD_BLOCK.defaultBlockState());
+                    this.put(room.i0 * CELL + q[0], y0 + 1, room.j0 * CELL + q[1], light);
+                }
+                this.set(cx, y0, cz, Blocks.GOLD_BLOCK.defaultBlockState());
+                this.chestAt(cx, y0 + 1, cz, door, ModLootTables.DUNGEON_TREASURE);
+            }
+            case 2 -> {
+                // der Hort hinter Gittern: ein Käfig aus Gitterstäben um die Truhe, zur Tür hin eine Lücke
+                for (int dx = -1; dx <= 1; dx++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        if (dx == 0 && dz == 0 || dx == door.getStepX() && dz == door.getStepZ()) {
+                            continue;
+                        }
+                        this.set(cx + dx, y0, cz + dz, Blocks.IRON_BARS.defaultBlockState());
+                        this.set(cx + dx, y0 + 1, cz + dz, Blocks.IRON_BARS.defaultBlockState());
+                    }
+                }
+                for (int dx = -1; dx <= 1; dx++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        this.set(cx + dx, y0 + 2, cz + dz, this.slab(SlabType.BOTTOM));
+                    }
+                }
+                this.chestAt(cx, y0, cz, door, ModLootTables.DUNGEON_TREASURE);
+                for (int[] q : quadrants(3)) {
+                    this.put(room.i0 * CELL + q[0], y0, room.j0 * CELL + q[1], light);
+                }
+            }
+            default -> {
+                // ein Podest mit der Truhe, rundherum Kerzen
+                for (int dx = -1; dx <= 1; dx++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        this.set(cx + dx, y0, cz + dz, this.slab(SlabType.BOTTOM));
+                    }
+                }
+                this.set(cx, y0, cz, this.s.trim());
+                this.chestAt(cx, y0 + 1, cz, door, ModLootTables.DUNGEON_TREASURE);
+                for (int[] p : new int[][] {{-1, -1}, {1, -1}, {-1, 1}, {1, 1}}) {
+                    this.set(cx + p[0], y0 + 1, cz + p[1], light);
+                }
+            }
         }
         // gegenüber der Tür die verschlossene Schatztruhe (seit 3.2.5): Ein Gewölbeschlüssel öffnet sie – die Wächter tragen ihn
         this.lockedChest(cx - door.getStepX() * 4, y0, cz - door.getStepZ() * 4, door);
-        this.mobs(room, 1);
     }
 
     /** Eine verschlossene Schatztruhe (mit der Vorderseite nach {@code facing}). */
@@ -976,15 +1418,80 @@ public final class DungeonFurnisher {
 
     private void shrine(Room room) {
         int y0 = DungeonBuilder.y0(room);
-        int cx = room.i0 * CELL + CELL / 2;
-        int cz = room.j0 * CELL + CELL / 2;
-        // ein Altar mit Kerzen, davor ein Becken mit Wasser
-        this.set(cx, y0, cz + 2, this.s.trim());
-        this.set(cx - 1, y0, cz + 2, this.stairs(Direction.EAST, Half.BOTTOM));
-        this.set(cx + 1, y0, cz + 2, this.stairs(Direction.WEST, Half.BOTTOM));
-        this.set(cx, y0 + 1, cz + 2, DungeonBuilder.candles(4));
-        this.set(cx, y0, cz - 1, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
-        this.floorRose(cx, y0, cz);
+        int x0 = room.i0 * CELL;
+        int z0 = room.j0 * CELL;
+        int cx = x0 + CELL / 2;
+        int cz = z0 + CELL / 2;
+        switch (Math.floorMod(room.furnish, DungeonForms.furnishings(Kind.SHRINE))) {
+            case 1 -> {
+                // der Brunnenschrein: ein Becken in der Mitte, ein Kranz aus Kerzen, Blumentöpfe in den Ecken
+                if (room.form.center) {
+                    this.put(cx, y0 + 1, cz, DungeonBuilder.candles(4));
+                } else {
+                    this.pool(cx - 1, y0, cz - 1, 3, 3);
+                }
+                for (int[] q : quadrants(3)) {
+                    this.put(x0 + q[0], y0, z0 + q[1], this.s.trim());
+                    this.put(x0 + q[0], y0 + 1, z0 + q[1], DungeonBuilder.candles(3));
+                    this.put(x0 + q[0] + (q[0] < 7 ? -1 : 1), y0, z0 + q[1], this.theme == DungeonTheme.ICE ? Blocks.POTTED_WHITE_TULIP.defaultBlockState()
+                            : this.theme == DungeonTheme.FORGE ? Blocks.POTTED_CRIMSON_FUNGUS.defaultBlockState()
+                            : this.theme == DungeonTheme.SUNKEN ? Blocks.POTTED_DEAD_BUSH.defaultBlockState() : Blocks.POTTED_WITHER_ROSE.defaultBlockState());
+                }
+            }
+            case 2 -> {
+                // der Statuenschrein: an der stillen Wand eine Statue, davor Opfergaben – Kerzen, Urnen, ein Läufer
+                Direction wall = this.quietWall(room);
+                Direction facing = wall == null ? Direction.NORTH : wall;
+                int[] p = onWall(room, facing, 7, wall == null ? 5 : 2);
+                this.statue(p[0], y0, p[1], facing.getOpposite());
+                for (int w : new int[] {-2, 2}) {
+                    int x = p[0] + (facing.getAxis() == Direction.Axis.Z ? w : 0);
+                    int z = p[1] + (facing.getAxis() == Direction.Axis.X ? w : 0);
+                    this.put(x, y0, z, Blocks.DECORATED_POT.defaultBlockState());
+                    this.put(x, y0 + 1, z, DungeonBuilder.candles(2));
+                }
+                for (int k = 3; k <= 6; k++) {
+                    int x = p[0] - facing.getStepX() * k;
+                    int z = p[1] - facing.getStepZ() * k;
+                    this.put(x, y0, z, this.carpet());
+                }
+            }
+            case 3 -> {
+                // der Kerzenschrein: eine Stufenpyramide voller Kerzen, darauf eine Glocke
+                if (!room.form.center) {
+                    for (int dx = -2; dx <= 2; dx++) {
+                        for (int dz = -2; dz <= 2; dz++) {
+                            int ring = Math.max(Math.abs(dx), Math.abs(dz));
+                            if (ring == 2 && Math.abs(dx) + Math.abs(dz) <= 3) {
+                                this.put(cx + dx, y0, cz + dz, this.slab(SlabType.BOTTOM));
+                            } else if (ring == 1) {
+                                this.put(cx + dx, y0, cz + dz, this.s.trim());
+                                this.set(cx + dx, y0 + 1, cz + dz, DungeonBuilder.candles(1 + Math.floorMod(dx * 3 + dz, 4)));
+                            }
+                        }
+                    }
+                    this.put(cx, y0, cz, this.s.trim());
+                    this.set(cx, y0 + 1, cz, this.s.trim());
+                    this.set(cx, y0 + 2, cz, Blocks.BELL.defaultBlockState()
+                            .setValue(net.minecraft.world.level.block.BellBlock.ATTACHMENT, net.minecraft.world.level.block.state.properties.BellAttachType.FLOOR));
+                } else {
+                    for (int[] q : quadrants(3)) {
+                        this.put(x0 + q[0], y0, z0 + q[1], DungeonBuilder.candles(4));
+                    }
+                }
+            }
+            default -> {
+                // ein Altar mit Kerzen, davor ein Becken mit Wasser
+                this.set(cx, y0, cz + 2, this.s.trim());
+                this.set(cx - 1, y0, cz + 2, this.stairs(Direction.EAST, Half.BOTTOM));
+                this.set(cx + 1, y0, cz + 2, this.stairs(Direction.WEST, Half.BOTTOM));
+                this.set(cx, y0 + 1, cz + 2, DungeonBuilder.candles(4));
+                this.set(cx, y0, cz - 1, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
+                if (!room.form.center) {
+                    this.floorRose(cx, y0, cz);
+                }
+            }
+        }
     }
 
     private void secret(Room room) {
@@ -992,9 +1499,19 @@ public final class DungeonFurnisher {
         int cx = room.i0 * CELL + CELL / 2;
         int cz = room.j0 * CELL + CELL / 2;
         this.chestAt(cx, y0, cz, this.facingDoor(room), ModLootTables.DUNGEON_SECRET);
-        this.set(cx - 2, y0, cz, DungeonBuilder.candles(2));
-        this.set(cx + 2, y0, cz, DungeonBuilder.candles(3));
-        this.webs(room, y0 + DungeonBuilder.height(room.kind) - 1);
+        if (Math.floorMod(room.furnish, DungeonForms.furnishings(Kind.SECRET)) == 1) {
+            // das Versteck eines Schmugglers: gestapelte Fässer, ein Lesepult, eine Laterne
+            for (int[] q : quadrants(3)) {
+                this.put(room.i0 * CELL + q[0], y0, room.j0 * CELL + q[1], barrel());
+                this.put(room.i0 * CELL + q[0], y0 + 1, room.j0 * CELL + q[1], barrel());
+            }
+            this.put(cx + 2, y0, cz, facing(Blocks.LECTERN, Direction.WEST).setValue(LecternBlock.HAS_BOOK, false));
+            this.put(cx - 2, y0, cz, Blocks.LANTERN.defaultBlockState());
+        } else {
+            this.set(cx - 2, y0, cz, DungeonBuilder.candles(2));
+            this.set(cx + 2, y0, cz, DungeonBuilder.candles(3));
+        }
+        this.webs(room, y0 + DungeonBuilder.height(room) - 1);
     }
 
     // =====================================================================================
@@ -1003,66 +1520,231 @@ public final class DungeonFurnisher {
 
     private void hall(Room room) {
         int y0 = DungeonBuilder.y0(room);
-        int h = DungeonBuilder.height(room.kind);
+        int h = DungeonBuilder.height(room);
         int x0 = DungeonBuilder.x0(room);
         int x1 = DungeonBuilder.x1(room);
         int z0 = DungeonBuilder.z0(room);
         int z1 = DungeonBuilder.z1(room);
-        boolean alongX = room.width() > room.length();
+        boolean alongX = room.width() >= room.length();
         int length = alongX ? x1 - x0 : z1 - z0;
-        int v = Math.floorMod(room.variant, 3);
-        // zwei Reihen Säulen der Länge nach, dazwischen Kronleuchter
-        for (int k = 4; k < length - 2; k += 4) {
-            for (int side : new int[] {4, 10}) {
-                int x = alongX ? x0 + k : x0 + side;
-                int z = alongX ? z0 + side : z0 + k;
-                if (v == 2) {
-                    // die Statuenhalle: statt Säulen Statuen
-                    this.statue(x, y0, z, alongX ? (side == 4 ? Direction.SOUTH : Direction.NORTH) : (side == 4 ? Direction.EAST : Direction.WEST));
-                } else {
-                    this.column(x, z, y0, h, this.s.pillar());
-                    this.set(x, y0, z, this.s.trim());
-                    this.set(x, y0 + h - 1, z, this.s.trim());
-                }
-            }
-            if (k + 2 < length - 2) {
-                int lx = alongX ? x0 + k + 2 : x0 + CELL / 2;
-                int lz = alongX ? z0 + CELL / 2 : z0 + k + 2;
-                this.b.hang(lx, y0 + h - 3, lz, ModBlocks.CHANDELIER.get().defaultBlockState());
-            }
+        int width = alongX ? z1 - z0 : x1 - x0;
+        int mid = width / 2;
+        if (room.form == DungeonForms.Form.COURT || room.form == DungeonForms.Form.ATRIUM || room.form == DungeonForms.Form.KEEP
+                || room.form == DungeonForms.Form.CAVERN) {
+            this.specialHall(room, y0, h, x0, x1, z0, z1);
+            return;
         }
-        if (v == 1) {
-            // der Festsaal: eine lange Tafel in der Mitte, Stühle, Kerzen
-            for (int k = 6; k <= length - 6; k++) {
-                int x = alongX ? x0 + k : x0 + CELL / 2;
-                int z = alongX ? z0 + CELL / 2 : z0 + k;
-                this.set(x, y0, z, ModBlocks.OAK_TABLE.get().defaultBlockState());
-                if (k % 3 == 0) {
-                    this.set(x, y0 + 1, z, DungeonBuilder.candles(1 + this.random.nextInt(3)));
-                }
-                if (k % 2 == 0) {
-                    Direction a = alongX ? Direction.NORTH : Direction.WEST;
-                    this.set(x - a.getStepX(), y0, z - a.getStepZ(), facing(ModBlocks.OAK_CHAIR.get(), a));
-                    this.set(x + a.getStepX(), y0, z + a.getStepZ(), facing(ModBlocks.OAK_CHAIR.get(), a.getOpposite()));
-                }
-            }
-        } else if (v == 2) {
-            // die Statuenhalle: ein Läufer in der Farbe der Art
-            for (int k = 2; k <= length - 2; k++) {
-                for (int w = -1; w <= 1; w++) {
-                    int x = alongX ? x0 + k : x0 + CELL / 2 + w;
-                    int z = alongX ? z0 + CELL / 2 + w : z0 + k;
-                    if (this.b.get(x, y0, z).isAir()) {
-                        this.set(x, y0, z, this.carpet());
+        // Kronleuchter über der Mittellinie
+        for (int k = 5; k < length - 3; k += 6) {
+            int lx = alongX ? x0 + k : x0 + mid;
+            int lz = alongX ? z0 + mid : z0 + k;
+            this.b.hang(lx, y0 + h - 3, lz, ModBlocks.CHANDELIER.get().defaultBlockState());
+        }
+        switch (Math.floorMod(room.furnish, DungeonForms.furnishings(Kind.HALL))) {
+            case 1 -> {
+                // der Festsaal: eine lange Tafel in der Mitte, Stühle, Kerzen
+                for (int k = 6; k <= length - 6; k++) {
+                    int x = alongX ? x0 + k : x0 + mid;
+                    int z = alongX ? z0 + mid : z0 + k;
+                    this.put(x, y0, z, ModBlocks.OAK_TABLE.get().defaultBlockState());
+                    if (k % 3 == 0) {
+                        this.set(x, y0 + 1, z, DungeonBuilder.candles(1 + this.random.nextInt(3)));
+                    }
+                    if (k % 2 == 0) {
+                        Direction a = alongX ? Direction.NORTH : Direction.WEST;
+                        this.put(x - a.getStepX(), y0, z - a.getStepZ(), facing(ModBlocks.OAK_CHAIR.get(), a));
+                        this.put(x + a.getStepX(), y0, z + a.getStepZ(), facing(ModBlocks.OAK_CHAIR.get(), a.getOpposite()));
                     }
                 }
             }
+            case 2 -> {
+                // die Statuenhalle: Statuen an beiden langen Wänden, ein Läufer in der Farbe der Art
+                for (int k = 3; k < length - 2; k += 4) {
+                    if (Math.floorMod(k, CELL) >= 5 && Math.floorMod(k, CELL) <= 9) {
+                        continue;
+                    }
+                    for (int side : new int[] {2, width - 2}) {
+                        int x = alongX ? x0 + k : x0 + side;
+                        int z = alongX ? z0 + side : z0 + k;
+                        Direction facing = alongX ? (side < mid ? Direction.SOUTH : Direction.NORTH) : (side < mid ? Direction.EAST : Direction.WEST);
+                        if (this.b.get(x, y0, z).isAir()) {
+                            this.statue(x, y0, z, facing);
+                        }
+                    }
+                }
+                this.runner(alongX, x0, z0, y0, length, mid);
+            }
+            case 3 -> this.throneHall(room, alongX, x0, z0, y0, length, mid);
+            case 4 -> {
+                // die Brunnenhalle: ein Brunnen in der Mitte, Bänke ringsum
+                int cx = alongX ? x0 + length / 2 : x0 + mid;
+                int cz = alongX ? z0 + mid : z0 + length / 2;
+                this.fountain(cx, y0, cz);
+                for (Direction dir : Direction.Plane.HORIZONTAL) {
+                    for (int w = -1; w <= 1; w++) {
+                        int x = cx + dir.getStepX() * 4 + (dir.getAxis() == Direction.Axis.Z ? w : 0);
+                        int z = cz + dir.getStepZ() * 4 + (dir.getAxis() == Direction.Axis.X ? w : 0);
+                        if (w != 0) {
+                            this.put(x, y0, z, this.stairs(dir, Half.BOTTOM));
+                        }
+                    }
+                }
+            }
+            case 5 -> {
+                // die Trophäenhalle: Köpfe besiegter Ungeheuer auf Pfählen an beiden langen Wänden, ein Läufer
+                Block[] heads = {Blocks.SKELETON_SKULL, Blocks.ZOMBIE_HEAD, Blocks.CREEPER_HEAD, Blocks.WITHER_SKELETON_SKULL, Blocks.PIGLIN_HEAD};
+                int n = 0;
+                for (int k = 3; k < length - 2; k += 3) {
+                    if (Math.floorMod(k, CELL) >= 5 && Math.floorMod(k, CELL) <= 9) {
+                        continue;
+                    }
+                    for (int side : new int[] {2, width - 2}) {
+                        int x = alongX ? x0 + k : x0 + side;
+                        int z = alongX ? z0 + side : z0 + k;
+                        if (this.b.get(x, y0, z).isAir()) {
+                            this.set(x, y0, z, this.s.trim());
+                            this.set(x, y0 + 1, z, this.s.railing().defaultBlockState());
+                            Direction facing = alongX ? (side < mid ? Direction.SOUTH : Direction.NORTH) : (side < mid ? Direction.EAST : Direction.WEST);
+                            this.set(x, y0 + 2, z, skull(heads[n++ % heads.length], facing.get2DDataValue() * 4));
+                        }
+                    }
+                }
+                this.runner(alongX, x0, z0, y0, length, mid);
+            }
+            default -> this.runner(alongX, x0, z0, y0, length, mid);
         }
-        this.mobs(room, 4 + this.random.nextInt(3));
         if (this.random.nextBoolean()) {
             int cx = alongX ? x0 + 3 : x0 + 2;
             int cz = alongX ? z0 + 2 : z0 + 3;
-            this.chestAt(cx, y0, cz, alongX ? Direction.SOUTH : Direction.EAST, ModLootTables.DUNGEON_ROOM);
+            if (this.b.get(cx, y0, cz).isAir()) {
+                this.chestAt(cx, y0, cz, alongX ? Direction.SOUTH : Direction.EAST, ModLootTables.DUNGEON_ROOM);
+            }
+        }
+    }
+
+    /** Ein Läufer (drei breit) in der Farbe der Art die Mittellinie entlang. */
+    private void runner(boolean alongX, int x0, int z0, int y0, int length, int mid) {
+        for (int k = 2; k <= length - 2; k++) {
+            for (int w = -1; w <= 1; w++) {
+                int x = alongX ? x0 + k : x0 + mid + w;
+                int z = alongX ? z0 + mid + w : z0 + k;
+                this.put(x, y0, z, this.carpet());
+            }
+        }
+    }
+
+    /** Ein Brunnen: ein Becken (drei mal drei) mit einem Pfeiler und einer Schale; im Eis gefroren, in der Schmiede aus Glut. */
+    private void fountain(int cx, int y0, int cz) {
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                boolean rim = Math.abs(dx) == 2 || Math.abs(dz) == 2;
+                if (rim) {
+                    this.set(cx + dx, y0, cz + dz, this.slab(SlabType.BOTTOM));
+                } else {
+                    this.set(cx + dx, y0 - 1, cz + dz, this.theme == DungeonTheme.FORGE ? Blocks.MAGMA_BLOCK.defaultBlockState()
+                            : this.theme == DungeonTheme.ICE ? Blocks.PACKED_ICE.defaultBlockState() : Blocks.WATER.defaultBlockState());
+                    this.set(cx + dx, y0, cz + dz, Blocks.AIR.defaultBlockState());
+                }
+            }
+        }
+        this.column(cx, cz, y0 - 1, 3, this.s.pillar());
+        this.set(cx, y0 + 2, cz, this.theme == DungeonTheme.ICE ? Blocks.BLUE_ICE.defaultBlockState()
+                : this.theme == DungeonTheme.FORGE ? Blocks.LAVA_CAULDRON.defaultBlockState()
+                : Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
+    }
+
+    /** Der Thronsaal: am Ende ohne Tür ein Thron auf einem Podest, Feuerbecken daneben, ein Läufer zum Thron. */
+    private void throneHall(Room room, boolean alongX, int x0, int z0, int y0, int length, int mid) {
+        // an welchem Ende keine Tür in der Mittellinie liegt
+        boolean farFree = !this.endDoor(room, alongX, true);
+        boolean nearFree = !this.endDoor(room, alongX, false);
+        if (!farFree && !nearFree) {
+            this.runner(alongX, x0, z0, y0, length, mid);
+            return;
+        }
+        int end = farFree ? length - 2 : 2;
+        int toward = farFree ? -1 : 1;
+        Direction face = alongX ? (farFree ? Direction.WEST : Direction.EAST) : (farFree ? Direction.NORTH : Direction.SOUTH);
+        for (int k = 0; k <= 1; k++) {
+            for (int w = -1; w <= 1; w++) {
+                int along = end + toward * k;
+                int x = alongX ? x0 + along : x0 + mid + w;
+                int z = alongX ? z0 + mid + w : z0 + along;
+                this.set(x, y0, z, this.s.trim());
+            }
+        }
+        int tx = alongX ? x0 + end : x0 + mid;
+        int tz = alongX ? z0 + mid : z0 + end;
+        this.set(tx, y0 + 1, tz, VillageBuilder.stairs(this.s.stairs(), face.getOpposite(), Half.BOTTOM));
+        for (int w : new int[] {-2, 2}) {
+            int x = alongX ? tx : tx + w;
+            int z = alongX ? tz + w : tz;
+            this.set(x, y0, z, this.s.trim());
+            this.set(x, y0 + 1, z, this.brazier());
+        }
+        for (int k = 3; k <= length - 4; k++) {
+            int along = farFree ? k : length - k;
+            int x = alongX ? x0 + along : x0 + mid;
+            int z = alongX ? z0 + mid : z0 + along;
+            this.put(x, y0, z, this.carpet());
+        }
+    }
+
+    /** Liegt in der Stirnwand der Halle (am Ende {@code far} der Länge) eine Tür in der Mittellinie? */
+    private boolean endDoor(Room room, boolean alongX, boolean far) {
+        Direction dir = alongX ? (far ? Direction.EAST : Direction.WEST) : (far ? Direction.SOUTH : Direction.NORTH);
+        int i = alongX ? (far ? room.i1 : room.i0) : room.i0;
+        int j = alongX ? room.j0 : (far ? room.j1 : room.j0);
+        for (int a = 0; a < (alongX ? room.length() : room.width()); a++) {
+            int ci = alongX ? i : i + a;
+            int cj = alongX ? j + a : j;
+            if (this.door(room, ci, cj, dir)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Hof, Atrium, Bergfried, Grotte: was dort noch fehlt (Licht, ein Tisch, eine Truhe). */
+    private void specialHall(Room room, int y0, int h, int x0, int x1, int z0, int z1) {
+        int cx = (x0 + x1) / 2;
+        int cz = (z0 + z1) / 2;
+        switch (room.form) {
+            case ATRIUM -> {
+                // ein Kronleuchter an langer Kette über der Mitte, unten ein Muster im Boden
+                this.b.hang(cx, y0 + 4, cz, ModBlocks.CHANDELIER.get().defaultBlockState());
+                this.column(cx, cz, y0 + 5, h - 5, DungeonBuilder.chain());
+                this.floorRose(cx, y0, cz);
+                for (int[] p : new int[][] {{-5, -5}, {5, -5}, {-5, 5}, {5, 5}}) {
+                    this.b.hang(cx + p[0], y0 + h - 2, cz + p[1], this.s.light(room.floor));
+                }
+            }
+            case KEEP -> {
+                // der Kriegsrat: ein Kartentisch mit Pulten, Banner, Feuerbecken
+                this.put(cx, y0, cz, Blocks.CARTOGRAPHY_TABLE.defaultBlockState());
+                this.put(cx + 1, y0, cz, facing(Blocks.LECTERN, Direction.WEST).setValue(LecternBlock.HAS_BOOK, false));
+                this.put(cx - 1, y0, cz, facing(ModBlocks.OAK_CHAIR.get(), Direction.EAST));
+                for (int[] p : new int[][] {{-4, -4}, {4, -4}, {-4, 4}, {4, 4}}) {
+                    this.put(cx + p[0], y0, cz + p[1], this.brazier());
+                    this.b.hang(cx + p[0], y0 + h - 2, cz + p[1], ModBlocks.CHANDELIER.get().defaultBlockState());
+                }
+            }
+            case CAVERN -> {
+                for (int i = room.i0; i <= room.i1; i++) {
+                    for (int j = room.j0; j <= room.j1; j++) {
+                        this.d.lantern(i * CELL + 7, y0 + h - 2, j * CELL + 7, room.floor);
+                    }
+                }
+            }
+            default -> {
+                for (int[] p : new int[][] {{-3, -3}, {3, -3}, {-3, 3}, {3, 3}}) {
+                    this.b.hang(cx + p[0], y0 + h - 2, cz + p[1], this.s.light(room.floor));
+                }
+            }
+        }
+        int[] corner = {x0 + 2, z0 + 2};
+        if (this.b.get(corner[0], y0, corner[1]).isAir()) {
+            this.chestAt(corner[0], y0, corner[1], Direction.SOUTH, ModLootTables.DUNGEON_ROOM);
         }
     }
 
@@ -1135,7 +1817,7 @@ public final class DungeonFurnisher {
      */
     private void mirror(Room room) {
         int y0 = DungeonBuilder.y0(room);
-        int h = DungeonBuilder.height(room.kind);
+        int h = DungeonBuilder.height(room);
         Direction big = mirrorWall(this.d.plan, room);
         BlockState glass = Mirrors.MIRROR_GLASS.get().defaultBlockState();
         for (Direction wall : Direction.Plane.HORIZONTAL) {
@@ -1209,27 +1891,18 @@ public final class DungeonFurnisher {
      */
     private void lair(Room room) {
         int y0 = DungeonBuilder.y0(room);
-        int h = DungeonBuilder.height(room.kind);
+        int h = DungeonBuilder.height(room);
         int x0 = DungeonBuilder.x0(room);
         int x1 = DungeonBuilder.x1(room);
         int z0 = DungeonBuilder.z0(room);
         int z1 = DungeonBuilder.z1(room);
         boolean alongX = room.width() > room.length();
         int length = alongX ? x1 - x0 : z1 - z0;
-        // Säulen der Länge nach
-        for (int k = 4; k < length - 2; k += 5) {
-            for (int side : new int[] {3, 11}) {
-                int x = alongX ? x0 + k : x0 + side;
-                int z = alongX ? z0 + side : z0 + k;
-                this.column(x, z, y0, h, this.s.pillar());
-                this.set(x, y0, z, this.s.trim());
-                this.set(x, y0 + h - 1, z, this.s.trim());
-            }
-            if (k + 2 < length - 2) {
-                int lx = alongX ? x0 + k + 2 : x0 + CELL / 2;
-                int lz = alongX ? z0 + CELL / 2 : z0 + k + 2;
-                this.b.hang(lx, y0 + h - 3, lz, ModBlocks.CHANDELIER.get().defaultBlockState());
-            }
+        // (die Säulen baut die Form der Halle) – Kronleuchter über der Mitte
+        for (int k = 6; k < length - 2; k += 5) {
+            int lx = alongX ? x0 + k : x0 + CELL / 2;
+            int lz = alongX ? z0 + CELL / 2 : z0 + k;
+            this.b.hang(lx, y0 + h - 3, lz, ModBlocks.CHANDELIER.get().defaultBlockState());
         }
         // das Podest vor dem Gitter
         DungeonPlan.GateSpot gate = this.d.plan.gate(room.floor);
@@ -1283,7 +1956,7 @@ public final class DungeonFurnisher {
     /** Die Halle des Endgegners: ein Ring aus Säulen, Kronleuchter, ein Muster im Boden, Zierrat der Art – und er selbst. */
     private void boss(Room room) {
         int y0 = DungeonBuilder.y0(room);
-        int h = DungeonBuilder.height(room.kind);
+        int h = DungeonBuilder.height(room);
         int x0 = DungeonBuilder.x0(room);
         int z0 = DungeonBuilder.z0(room);
         int size = 2 * CELL;
@@ -1447,16 +2120,16 @@ public final class DungeonFurnisher {
     }
 
     /** Die Gegner der Art: was in den Räumen lauert. */
-    private EntityType<? extends Mob> mobType() {
+    private EntityType<? extends Mob> mobType(RandomSource random) {
         return switch (this.theme) {
-            case CRYPT -> this.random.nextInt(3) == 0 ? ModEntities.SKELETON.get() : ModEntities.ZOMBIE.get();
-            case FORGE -> switch (this.random.nextInt(4)) {
+            case CRYPT -> random.nextInt(3) == 0 ? ModEntities.SKELETON.get() : ModEntities.ZOMBIE.get();
+            case FORGE -> switch (random.nextInt(4)) {
                 case 0 -> net.minecraft.world.entity.EntityTypes.BLAZE;
                 case 1 -> net.minecraft.world.entity.EntityTypes.MAGMA_CUBE;
                 default -> net.minecraft.world.entity.EntityTypes.WITHER_SKELETON;
             };
-            case ICE -> this.random.nextInt(8) == 0 ? ModEntities.CAVE_TROLL.get() : ModEntities.STRAY.get();
-            case SUNKEN -> this.random.nextInt(3) == 0 ? ModEntities.BOGGED.get() : ModEntities.DROWNED.get();
+            case ICE -> random.nextInt(8) == 0 ? ModEntities.CAVE_TROLL.get() : ModEntities.STRAY.get();
+            case SUNKEN -> random.nextInt(3) == 0 ? ModEntities.BOGGED.get() : ModEntities.DROWNED.get();
         };
     }
 
@@ -1504,8 +2177,33 @@ public final class DungeonFurnisher {
         }
     }
 
+    /**
+     * Die Gegner eines Raums (seit 3.2.6 erst, wenn jemand in die Nähe kommt – siehe {@link DungeonWorlds}): in Kammern bis zu zwei, in
+     * Wachräumen drei bis fünf, in Hallen vier bis sechs (in großen mehr), in Fallenräumen und Schatzkammern einer; auf Galerien,
+     * Zwischengeschossen und Turmplattformen wartet dazu ein Schütze.
+     */
+    void populate(Room room, RandomSource random) {
+        int count = switch (room.kind) {
+            case CHAMBER -> random.nextInt(3);
+            case GUARD -> 3 + random.nextInt(3);
+            case HALL -> 4 + random.nextInt(3) + (room.cells() >= 4 ? 3 : 0);
+            case TRAP -> {
+                DungeonTraps.Layout layout = DungeonTraps.layout(this.d.plan, room, this.d.bane);
+                yield layout != null && (layout.type() == DungeonTraps.Type.DART_GALLERY || layout.type() == DungeonTraps.Type.VENTS)
+                        ? random.nextInt(2) : 0;
+            }
+            case TREASURE -> 1;
+            case PASSAGE -> random.nextInt(5) == 0 ? 1 : 0;
+            default -> 0;
+        };
+        this.mobs(room, count, random);
+        if (room.form.upper && (room.kind == Kind.CHAMBER || room.kind == Kind.GUARD || room.kind == Kind.HALL)) {
+            this.archer(room, random);
+        }
+    }
+
     /** {@code count} Gegner im Raum (bei der Horde doppelt so viele), verteilt auf freie Stellen. */
-    private void mobs(Room room, int count) {
+    private void mobs(Room room, int count, RandomSource random) {
         // (die Trugbilder kommen zu den echten Gegnern hinzu: jeder zweite ist falsch)
         if (this.d.bane == DungeonBane.HORDE || this.d.bane == DungeonBane.PHANTOMS) {
             count *= 2;
@@ -1517,8 +2215,8 @@ public final class DungeonFurnisher {
         int l = DungeonBuilder.z1(room) - z0;
         List<int[]> spots = new ArrayList<>();
         for (int k = 0; k < count * 8 && spots.size() < count; k++) {
-            int x = x0 + 3 + this.random.nextInt(Math.max(1, w - 5));
-            int z = z0 + 3 + this.random.nextInt(Math.max(1, l - 5));
+            int x = x0 + 3 + random.nextInt(Math.max(1, w - 5));
+            int z = z0 + 3 + random.nextInt(Math.max(1, l - 5));
             if (this.b.get(x, y0, z).isAir() && this.b.get(x, y0 + 1, z).isAir() && !this.b.get(x, y0 - 1, z).isAir()
                     && !this.b.get(x, y0 - 1, z).liquid()) {
                 spots.add(new int[] {x, z});
@@ -1526,12 +2224,41 @@ public final class DungeonFurnisher {
         }
         int k = 0;
         for (int[] spot : spots) {
-            Mob mob = this.create(this.mobType(), spot[0], y0, spot[1], this.random.nextFloat() * 360.0f);
+            Mob mob = this.create(this.mobType(random), spot[0], y0, spot[1], random.nextFloat() * 360.0f);
             if (mob != null) {
                 if (this.d.bane == DungeonBane.PHANTOMS && k++ % 2 == 1) {
                     mob.addTag(DungeonHaunts.PHANTOM_TAG);
                 }
                 this.b.spawn(mob);
+            }
+        }
+    }
+
+    /** Ein Schütze oben (Galerie, Zwischengeschoss, Plattform): auf einem freien Platz mit Boden, möglichst weit oben. */
+    private void archer(Room room, RandomSource random) {
+        int y0 = DungeonBuilder.y0(room);
+        int x0 = DungeonBuilder.x0(room);
+        int z0 = DungeonBuilder.z0(room);
+        int x1 = DungeonBuilder.x1(room);
+        int z1 = DungeonBuilder.z1(room);
+        for (int y = y0 + room.height - 3; y >= y0 + 5; y--) {
+            for (int k = 0; k < 24; k++) {
+                int x = x0 + 1 + random.nextInt(Math.max(1, x1 - x0 - 1));
+                int z = z0 + 1 + random.nextInt(Math.max(1, z1 - z0 - 1));
+                if (this.b.get(x, y, z).isAir() && this.b.get(x, y + 1, z).isAir() && this.b.get(x, y - 1, z).isFaceSturdy(this.d.level,
+                        this.b.world(x, y - 1, z), Direction.UP)) {
+                    EntityType<? extends Mob> type = switch (this.theme) {
+                        case CRYPT -> ModEntities.SKELETON.get();
+                        case FORGE -> net.minecraft.world.entity.EntityTypes.BLAZE;
+                        case ICE -> ModEntities.STRAY.get();
+                        case SUNKEN -> ModEntities.BOGGED.get();
+                    };
+                    Mob mob = this.create(type, x, y, z, random.nextFloat() * 360.0f);
+                    if (mob != null) {
+                        this.b.spawn(mob);
+                    }
+                    return;
+                }
             }
         }
     }

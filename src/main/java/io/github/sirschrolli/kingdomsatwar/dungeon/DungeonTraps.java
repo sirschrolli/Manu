@@ -108,7 +108,9 @@ public final class DungeonTraps {
         List<BlockPos> crumble = new ArrayList<>();
         BlockPos plate = null;
         if (room.kind == Kind.PASSAGE) {
-            if (Math.floorMod(room.variant, 3) != 0 && bane != DungeonBane.TRAP_MASTER) {
+            // (nur im gewohnten Gang und im Höhlentunnel: über Spalten, Stufen und Brücken kein Stachelfeld)
+            if (Math.floorMod(room.variant, 3) != 0 && bane != DungeonBane.TRAP_MASTER
+                    || room.form != DungeonForms.Form.CORRIDOR && room.form != DungeonForms.Form.TUNNEL) {
                 return null;
             }
             int cx = x0 + DungeonRealm.CELL / 2;

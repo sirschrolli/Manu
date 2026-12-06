@@ -74,6 +74,53 @@ public final class DungeonWorlds {
         ).apply(instance, Return::new));
     }
 
+    /**
+     * Seit 3.2.6: wie ein Dungeon gebaut wird (die Fassung der Baupläne: 1 = 3.2.5, 2 = die gigantischen Dungeons), welche Räume
+     * schon stehen, in welchen die Gegner schon erwacht sind und hinter welchen Wächtern das Fallgitter gerade unten ist.
+     */
+    static final class Progress {
+        /** Die Fassung der Baupläne, nach der neue Dungeons entstehen. */
+        static final int CURRENT = 2;
+        static final Codec<Progress> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.INT.optionalFieldOf("layout", 1).forGetter(p -> p.layout),
+                Codec.LONG.listOf().optionalFieldOf("built", List.of()).forGetter(p -> longs(p.built)),
+                Codec.LONG.listOf().optionalFieldOf("populated", List.of()).forGetter(p -> longs(p.populated)),
+                Codec.INT.optionalFieldOf("locked", 0).forGetter(p -> p.locked)
+        ).apply(instance, (layout, built, populated, locked) -> new Progress(layout, bits(built), bits(populated), locked)));
+
+        int layout;
+        final java.util.BitSet built;
+        final java.util.BitSet populated;
+        int locked;
+
+        Progress(int layout, java.util.BitSet built, java.util.BitSet populated, int locked) {
+            this.layout = layout;
+            this.built = built;
+            this.populated = populated;
+            this.locked = locked;
+        }
+
+        static Progress fresh() {
+            return new Progress(CURRENT, new java.util.BitSet(), new java.util.BitSet(), 0);
+        }
+
+        private static List<Long> longs(java.util.BitSet bits) {
+            List<Long> out = new ArrayList<>();
+            for (long word : bits.toLongArray()) {
+                out.add(word);
+            }
+            return out;
+        }
+
+        private static java.util.BitSet bits(List<Long> words) {
+            long[] array = new long[words.size()];
+            for (int k = 0; k < array.length; k++) {
+                array[k] = words.get(k);
+            }
+            return java.util.BitSet.valueOf(array);
+        }
+    }
+
     /** Ein Dungeon: seine Nummer, sein Samen, seine Art, sein Schlund – und was darin geschah. */
     public static final class Dungeon {
         static final Codec<Dungeon> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -89,7 +136,8 @@ public final class DungeonWorlds {
                 Codec.INT.listOf().optionalFieldOf("mirrors_awake", List.of()).forGetter(d -> List.copyOf(d.mirrorsAwake)),
                 Codec.INT.listOf().optionalFieldOf("mirrors_done", List.of()).forGetter(d -> List.copyOf(d.mirrorsDone)),
                 UUIDUtil.CODEC.optionalFieldOf("traitor").forGetter(d -> Optional.ofNullable(d.traitor)),
-                Return.CODEC.listOf().optionalFieldOf("returns", List.of()).forGetter(d -> List.copyOf(d.returns))
+                Return.CODEC.listOf().optionalFieldOf("returns", List.of()).forGetter(d -> List.copyOf(d.returns)),
+                Progress.CODEC.optionalFieldOf("progress").forGetter(d -> Optional.of(d.progress))
         ).apply(instance, Dungeon::new));
 
         private final int index;
@@ -109,10 +157,14 @@ public final class DungeonWorlds {
         /** Der Verräter (Gruppenfluch), sobald einer gewählt ist. */
         private @Nullable UUID traitor;
         private final List<Return> returns = new ArrayList<>();
+        /** Seit 3.2.6: Bau, Gegner, Fallgitter. */
+        private final Progress progress;
+        /** Der Baumeister der Ebene, die gerade entsteht (nur im Speicher). */
+        private @Nullable DungeonBuilder builder;
 
         Dungeon(int index, long seed, DungeonTheme theme, ResourceKey<Level> gateLevel, BlockPos gate, int floorsBuilt, String bane,
                 boolean bossSlain, int gatesOpen, List<Integer> mirrorsAwake, List<Integer> mirrorsDone, Optional<UUID> traitor,
-                List<Return> returns) {
+                List<Return> returns, Optional<Progress> progress) {
             this.index = index;
             this.seed = seed;
             this.theme = theme;
@@ -126,6 +178,28 @@ public final class DungeonWorlds {
             this.mirrorsDone.addAll(mirrorsDone);
             this.traitor = traitor.orElse(null);
             this.returns.addAll(returns);
+            // (ein Dungeon aus 3.2.5 hat keinen Fortschritt: er gilt als alte Fassung)
+            this.progress = progress.orElseGet(() -> new Progress(1, new java.util.BitSet(), new java.util.BitSet(), 0));
+        }
+
+        /** Seit 3.2.6: Ist dieser Dungeon noch nach den alten Plänen (3.2.5) gebaut? */
+        public boolean outdated() {
+            return this.progress.layout < Progress.CURRENT;
+        }
+
+        /** Steht dieser Raum schon? */
+        public boolean built(Room room) {
+            return this.progress.built.get(room.id);
+        }
+
+        /** Sind die Gegner dieses Raums schon erwacht? */
+        public boolean populated(Room room) {
+            return this.progress.populated.get(room.id);
+        }
+
+        /** Ist das Fallgitter vor der Halle des Wächters dieser Ebene unten? */
+        public boolean locked(int floor) {
+            return (this.progress.locked & (1 << floor)) != 0;
         }
 
         public int index() {
@@ -185,13 +259,126 @@ public final class DungeonWorlds {
             return DungeonPlan.of(this.seed);
         }
 
-        /** Baut die Ebenen bis einschließlich {@code floor}, soweit sie noch fehlen. */
+        /** Baut die Ebenen bis einschließlich {@code floor} ganz und gleich (Tests, Vorführungen) – mit ihren Gegnern. */
         void ensureFloor(ServerLevel realm, int floor) {
             DungeonPlan plan = this.plan();
             while (this.floorsBuilt <= floor && this.floorsBuilt < plan.floors) {
-                DungeonBuilder.buildFloor(realm, this.theme, this.index, this.seed, DungeonBane.byId(this.bane), this.floorsBuilt);
+                int now = this.floorsBuilt;
+                DungeonBuilder builder = this.builder(realm, now);
+                builder.loadChunks();
+                Room room;
+                while ((room = builder.next(true)) != null) {
+                    this.progress.populated.set(room.id);
+                }
+                // (was vorher schon stand, aber noch schlief, erwacht jetzt auch)
+                for (Room early : plan.rooms(now)) {
+                    this.populate(realm, early);
+                }
+                this.finishIfDone(builder, now);
+                if (this.floorsBuilt == now) {
+                    break;
+                }
+            }
+        }
+
+        /** Der Baumeister der Ebene {@code floor} (er merkt sich, welche Räume schon stehen). */
+        private DungeonBuilder builder(ServerLevel realm, int floor) {
+            if (this.builder == null || this.builder.floor != floor || this.builder.level != realm) {
+                this.builder = new DungeonBuilder(realm, this.theme, this.index, this.seed, DungeonBane.byId(this.bane), floor, this.progress.built);
+            }
+            return this.builder;
+        }
+
+        /**
+         * Baut die ersten {@code rooms} Räume der Ebene gleich (die Ankunft oder den Fuß der Treppe und was darum liegt) – damit, wer
+         * hinkommt, in einem fertigen Raum steht. Der Rest entsteht im Hintergrund.
+         */
+        void buildStart(ServerLevel realm, int floor, int rooms) {
+            if (floor < this.floorsBuilt || floor >= this.plan().floors) {
+                return;
+            }
+            DungeonBuilder builder = this.builder(realm, floor);
+            int k = 0;
+            for (Room room : builder.order()) {
+                if (k++ >= rooms) {
+                    break;
+                }
+                if (!builder.built(room)) {
+                    for (long[] chunk : builder.chunks(room)) {
+                        realm.getChunk((int) chunk[0], (int) chunk[1]);
+                    }
+                    builder.build(room, false);
+                }
+            }
+            this.finishIfDone(builder, floor);
+        }
+
+        /**
+         * Baut im Hintergrund weiter (bis {@code deadline}, System.nanoTime): Raum um Raum, solange ihre Chunks geladen sind (sonst
+         * werden sie angefordert, und es geht im nächsten Tick weiter). Gibt zurück, ob die Ebene jetzt steht.
+         */
+        boolean advance(ServerLevel realm, int floor, long deadline) {
+            if (floor < this.floorsBuilt) {
+                return true;
+            }
+            if (floor >= this.plan().floors) {
+                return true;
+            }
+            DungeonBuilder builder = this.builder(realm, floor);
+            while (System.nanoTime() < deadline) {
+                Room room = builder.pending();
+                if (room == null) {
+                    break;
+                }
+                boolean ready = true;
+                for (long[] chunk : builder.chunks(room)) {
+                    if (realm.getChunkSource().getChunkNow((int) chunk[0], (int) chunk[1]) == null) {
+                        realm.getChunkSource().addTicketWithRadius(net.minecraft.server.level.TicketType.PORTAL,
+                                new net.minecraft.world.level.ChunkPos((int) chunk[0], (int) chunk[1]), 1);
+                        ready = false;
+                    }
+                }
+                if (!ready) {
+                    return false;
+                }
+                builder.build(room, false);
+            }
+            return this.finishIfDone(builder, floor);
+        }
+
+        private boolean finishIfDone(DungeonBuilder builder, int floor) {
+            boolean done = builder.pending() == null;
+            if (done) {
+                this.builder = null;
+            }
+            // (Ebenen zählen der Reihe nach: eine tiefere kann schon stehen, bevor die darüber fertig ist)
+            DungeonPlan plan = this.plan();
+            while (this.floorsBuilt < plan.floors && this.complete(plan, this.floorsBuilt)) {
+                KingdomsAtWar.LOGGER.info("Dungeon {} ({}) Ebene {} steht: {}", this.index, this.theme.id(), this.floorsBuilt, plan.describe());
                 this.floorsBuilt++;
             }
+            return done;
+        }
+
+        /** Stehen alle Räume dieser Ebene? */
+        private boolean complete(DungeonPlan plan, int floor) {
+            for (Room room : plan.rooms(floor)) {
+                if (!this.progress.built.get(room.id)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /** Die Gegner dieses Raums erwachen (wenn jemand in die Nähe kommt). */
+        void populate(ServerLevel realm, Room room) {
+            if (this.progress.populated.get(room.id) || !this.progress.built.get(room.id)) {
+                return;
+            }
+            this.progress.populated.set(room.id);
+            DungeonBuilder builder = new DungeonBuilder(realm, this.theme, this.index, this.seed, DungeonBane.byId(this.bane), room.floor,
+                    this.progress.built);
+            builder.populate(room);
         }
 
         void remember(Return back) {
@@ -312,7 +499,8 @@ public final class DungeonWorlds {
      */
     public Dungeon createAt(int index, ResourceKey<Level> level, BlockPos gate, DungeonTheme theme, long seed, DungeonBane bane) {
         this.dungeons.removeIf(d -> d.index == index);
-        Dungeon dungeon = new Dungeon(index, seed, theme, level, gate, 0, bane.id(), false, 0, List.of(), List.of(), Optional.empty(), List.of());
+        Dungeon dungeon = new Dungeon(index, seed, theme, level, gate, 0, bane.id(), false, 0, List.of(), List.of(), Optional.empty(), List.of(),
+                Optional.of(Progress.fresh()));
         this.dungeons.add(dungeon);
         this.next = Math.max(this.next, index + 1);
         return dungeon;
@@ -326,9 +514,19 @@ public final class DungeonWorlds {
     /** Ein neuer Dungeon; {@code group}: spielen gerade mehrere (dann kommen auch die Flüche für Gruppen in Frage). */
     public Dungeon create(ResourceKey<Level> level, BlockPos gate, DungeonTheme theme, long seed, boolean group) {
         Dungeon dungeon = new Dungeon(this.next++, seed, theme, level, gate, 0, DungeonBane.roll(seed, group).id(), false, 0, List.of(), List.of(),
-                Optional.empty(), List.of());
+                Optional.empty(), List.of(), Optional.of(Progress.fresh()));
         this.dungeons.add(dungeon);
         return dungeon;
+    }
+
+    /**
+     * Seit 3.2.6: Ein Dungeon aus 3.2.5 (nach den alten Plänen) wird beim nächsten Hineingehen neu erschaffen – gigantisch, mit neuer
+     * Nummer an einem neuen Ort seiner Welt; der alte bleibt verlassen zurück.
+     */
+    Dungeon renew(Dungeon old, MinecraftServer server) {
+        this.dungeons.remove(old);
+        // (wer noch im alten steckt, kommt heim: siehe onServerTick)
+        return this.create(old.gateLevel, old.gate, old.theme, old.seed ^ 0x3260L, server.getPlayerCount() > 1);
     }
 
     // =====================================================================================
@@ -359,12 +557,16 @@ public final class DungeonWorlds {
         if (dungeon == null) {
             long seed = from.getSeed() ^ gate.asLong() * 0x9E3779B97F4A7C15L ^ from.dimension().identifier().hashCode() ^ 0xD06E0FL;
             dungeon = worlds.create(from.dimension(), gate, theme, seed, server.getPlayerCount() > 1);
+        } else if (dungeon.outdated()) {
+            dungeon = worlds.renew(dungeon, server);
         }
         ServerLevel realm = realm(server, dungeon.theme);
         if (realm == null) {
             return;
         }
-        dungeon.ensureFloor(realm, 0);
+        // die Ankunft und was darum liegt gleich, der Rest der Ebene im Hintergrund
+        dungeon.buildStart(realm, 0, START_ROOMS);
+        schedule(dungeon, 0);
         // heimwärts: vor das Tor, auf die Seite, von der man kam
         Direction.Axis axis = gateState.getBlock() instanceof DungeonGateBlock ? gateState.getValue(DungeonGateBlock.AXIS) : Direction.Axis.X;
         Vec3 back;
@@ -525,9 +727,14 @@ public final class DungeonWorlds {
         boolean last = floor >= plan.floors - 1;
         dungeon.gatesOpen |= 1 << floor;
         if (!last) {
-            dungeon.ensureFloor(realm, floor + 1);
+            // der Fuß der Treppe und was darum liegt gleich (falls der Bau im Hintergrund noch nicht so weit ist), der Rest weiter dort
+            dungeon.buildStart(realm, floor + 1, START_ROOMS);
+            schedule(dungeon, floor + 1);
         } else {
             dungeon.bossSlain = true;
+        }
+        if (dungeon.locked(floor)) {
+            unlock(realm, dungeon, floor, false);
         }
         for (BlockPos pos : DungeonBuilder.gateBars(plan, dungeon.index, floor)) {
             BlockState state = realm.getBlockState(pos);
@@ -566,13 +773,7 @@ public final class DungeonWorlds {
 
     /** Lebt der Wächter dieser Ebene noch (irgendwo im Dungeon)? */
     private static boolean guardianAlive(ServerLevel realm, Dungeon dungeon, int floor) {
-        BlockPos corner = DungeonRealm.corner(dungeon.index);
-        int size = DungeonPlan.MAX_GRID * DungeonRealm.CELL;
-        AABB box = new AABB(corner.getX() - 8, DungeonRealm.VOID_Y - 10, corner.getZ() - 8, corner.getX() + size + 8, DungeonRealm.TOP_Y + 20,
-                corner.getZ() + size + 8);
-        String tag = DungeonFurnisher.FLOOR_TAG + floor;
-        return !realm.getEntitiesOfClass(LivingEntity.class, box, e -> e.isAlive() && e.entityTags().contains(DungeonFurnisher.BOSS_TAG)
-                && e.entityTags().contains(tag)).isEmpty();
+        return !guardians(realm, dungeon, floor).isEmpty();
     }
 
     /** Die Spiegelkammer erwacht: Jedem darin treten seine Spiegelbilder aus dem Glas entgegen. */
@@ -683,6 +884,62 @@ public final class DungeonWorlds {
     }
 
     // =====================================================================================
+    // Bauen im Hintergrund (seit 3.2.6)
+    // =====================================================================================
+
+    /** So viele Räume einer Ebene entstehen gleich, wenn jemand ankommt (die Ankunft bzw. der Fuß der Treppe und die Nachbarn). */
+    static final int START_ROOMS = 8;
+    /** So viel Zeit (Nanosekunden) bekommt das Bauen je Tick. */
+    private static final long BUDGET = 12_000_000L;
+    /** Was gerade gebaut wird: Nummer des Dungeons → bis zu welcher Ebene (der Reihe nach, von oben). */
+    private static final Map<Integer, Integer> JOBS = new LinkedHashMap<>();
+
+    /** Die Ebenen bis {@code floor} dieses Dungeons sollen im Hintergrund entstehen (soweit sie noch nicht stehen). */
+    static void schedule(Dungeon dungeon, int floor) {
+        int last = Math.min(floor, dungeon.plan().floors - 1);
+        if (last >= dungeon.floorsBuilt) {
+            JOBS.merge(dungeon.index, last, Math::max);
+        }
+    }
+
+    /** Für Tests: Ist gerade etwas im Bau? */
+    public static boolean building() {
+        return !JOBS.isEmpty();
+    }
+
+    @SubscribeEvent
+    static void onBuildTick(ServerTickEvent.Post event) {
+        if (JOBS.isEmpty()) {
+            return;
+        }
+        MinecraftServer server = event.getServer();
+        DungeonWorlds worlds = of(server);
+        long deadline = System.nanoTime() + BUDGET;
+        var it = JOBS.entrySet().iterator();
+        while (it.hasNext() && System.nanoTime() < deadline) {
+            var job = it.next();
+            Dungeon dungeon = worlds.byIndex(job.getKey());
+            ServerLevel realm = dungeon == null ? null : realm(server, dungeon.theme);
+            if (realm == null) {
+                it.remove();
+                continue;
+            }
+            int last = job.getValue();
+            int floor = dungeon.floorsBuilt;
+            if (floor > last) {
+                it.remove();
+                continue;
+            }
+            if (dungeon.advance(realm, floor, deadline)) {
+                worlds.save(server);
+                if (dungeon.floorsBuilt > last) {
+                    it.remove();
+                }
+            }
+        }
+    }
+
+    // =====================================================================================
     // Im Dungeon
     // =====================================================================================
 
@@ -706,7 +963,17 @@ public final class DungeonWorlds {
             Map<Dungeon, List<ServerPlayer>> visited = new LinkedHashMap<>();
             for (ServerPlayer player : List.copyOf(realm.players())) {
                 Dungeon dungeon = worlds.at(player);
+                if (dungeon == null && DungeonRealm.is(realm) && !player.isSpectator() && !player.isCreative()) {
+                    // (in einem Dungeon, den es nicht mehr gibt – er wurde neu erschaffen): hinaus
+                    evict(player, worlds, null);
+                    continue;
+                }
                 if (dungeon == null || player.isSpectator()) {
+                    continue;
+                }
+                if (dungeon.outdated()) {
+                    // ein Dungeon nach den alten Plänen (3.2.5): er wird beim nächsten Hineingehen neu erschaffen
+                    evict(player, worlds, dungeon);
                     continue;
                 }
                 // wer ins Nichts fällt (unter die unterste Ebene), landet wieder in der Ankunft
@@ -716,16 +983,17 @@ public final class DungeonWorlds {
                     player.resetFallDistance();
                     continue;
                 }
+                if (dungeon.plan().shape == DungeonShape.ISLANDS && !player.isCreative() && abyss(realm, dungeon, player)) {
+                    continue;
+                }
                 DungeonBane bane = DungeonBane.byId(dungeon.bane);
                 if (bane != null && !player.isCreative()) {
                     bane.tick(player);
                 }
-                if (player.isFallFlying() && !player.isCreative()) {
-                    player.stopFallFlying();
-                    player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.dungeon.no_wings").withColor(0xC8B8E8));
-                }
+                wings(player, !player.isCreative());
                 visited.computeIfAbsent(dungeon, d -> new ArrayList<>()).add(player);
                 roomTick(realm, worlds, dungeon, player);
+                awakenAround(realm, worlds, dungeon, player);
             }
             for (Map.Entry<Dungeon, List<ServerPlayer>> entry : visited.entrySet()) {
                 Dungeon dungeon = entry.getKey();
@@ -733,8 +1001,205 @@ public final class DungeonWorlds {
                 if (bane != null && bane.group()) {
                     DungeonGroupBanes.tick(realm, worlds, dungeon, bane, DungeonGroupBanes.party(realm, dungeon.index));
                 }
+                lockTick(realm, worlds, dungeon);
             }
         }
+        // wer nicht (mehr) in einem Dungeon ist, kann wieder gleiten
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (player.isCreative() || worlds == null || worlds.at(player) == null) {
+                wings(player, false);
+            }
+        }
+    }
+
+    /** Seit 3.2.6: Im Dungeon lassen sich keine Flügel öffnen (Elytren und alle Schwingen: das Merkmal „Gleitflug“ ist abgeschaltet). */
+    static final net.minecraft.resources.Identifier NO_WINGS = KingdomsAtWar.id("dungeon_no_wings");
+
+    /** Schaltet das Gleiten für diesen Spieler ab ({@code banned}) oder wieder an. */
+    static void wings(ServerPlayer player, boolean banned) {
+        var attribute = player.getAttribute(net.neoforged.neoforge.common.NeoForgeMod.GLIDING_FLIGHT);
+        if (attribute == null) {
+            return;
+        }
+        boolean has = attribute.hasModifier(NO_WINGS);
+        if (banned && !has) {
+            attribute.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(NO_WINGS, -1.0,
+                    net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        } else if (!banned && has) {
+            attribute.removeModifier(NO_WINGS);
+        }
+        if (banned && player.isFallFlying()) {
+            player.stopFallFlying();
+            player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.dungeon.no_wings").withColor(0xC8B8E8));
+        }
+    }
+
+    /** Hinaus aus einem Dungeon, den es so nicht mehr gibt (mit allem, was man trägt). */
+    private static void evict(ServerPlayer player, DungeonWorlds worlds, @Nullable Dungeon dungeon) {
+        player.sendSystemMessage(Component.translatable("message.kingdomsatwar.dungeon.renewed").withStyle(ChatFormatting.GOLD));
+        exit(player, worlds, dungeon, dungeon == null ? null : DungeonBane.byId(dungeon.bane));
+        LAST_PASS.put(player.getUUID(), player.level().getGameTime());
+    }
+
+    /**
+     * Inseln im Abgrund: Wer zwischen den Inseln in die Tiefe stürzt (und nicht in einem Raum der Ebene darunter landet), den speit
+     * der Abgrund am Eingang seiner Ebene wieder aus – verletzt. Gibt zurück, ob das geschah.
+     */
+    private static boolean abyss(ServerLevel realm, Dungeon dungeon, ServerPlayer player) {
+        if (player.onGround() || player.getDeltaMovement().y > -0.4) {
+            return false;
+        }
+        DungeonPlan plan = dungeon.plan();
+        int below = DungeonRealm.floorOf(player.getY());
+        if (below <= 0 || below > plan.floors) {
+            return false;
+        }
+        Room room = DungeonRealm.room(plan, dungeon.index, player.getX(), player.getY(), player.getZ());
+        if (room != null && below < dungeon.floorsBuilt && player.getY() < DungeonRealm.floorY(room.floor) + room.height) {
+            return false;
+        }
+        int from = below - 1;
+        Room entry = plan.entry(from);
+        if (entry == null) {
+            return false;
+        }
+        BlockPos center = DungeonRealm.cellCenter(dungeon.index, from, entry.i0, entry.j0);
+        player.teleport(new TeleportTransition(realm, Vec3.atBottomCenterOf(center.offset(0, 0, 2)), Vec3.ZERO, player.getYRot(), 0.0f,
+                TeleportTransition.DO_NOTHING));
+        player.resetFallDistance();
+        player.hurtServer(realm, realm.damageSources().fall(), 6.0f);
+        player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.dungeon.abyss").withColor(0xC8B8E8));
+        realm.playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.HOSTILE, 0.4f, 1.6f);
+        return true;
+    }
+
+    /** Die Gegner der Räume um den Spieler erwachen (auf seiner Ebene, bis zu zwei Felder weit) – erst jetzt erscheinen sie. */
+    private static void awakenAround(ServerLevel realm, DungeonWorlds worlds, Dungeon dungeon, ServerPlayer player) {
+        if (player.isCreative()) {
+            return;
+        }
+        DungeonPlan plan = dungeon.plan();
+        int floor = DungeonRealm.floorOf(player.getY() + 0.1);
+        int[] cell = DungeonRealm.cell(dungeon.index, player.getX(), player.getZ());
+        if (floor < 0 || cell == null || floor >= plan.floors) {
+            return;
+        }
+        boolean any = false;
+        for (int di = -2; di <= 2; di++) {
+            for (int dj = -2; dj <= 2; dj++) {
+                Room room = plan.roomAt(floor, cell[0] + di, cell[1] + dj);
+                if (room != null && dungeon.built(room) && !dungeon.populated(room)) {
+                    dungeon.populate(realm, room);
+                    any = true;
+                }
+            }
+        }
+        if (any) {
+            worlds.save(realm.getServer());
+        }
+    }
+
+    // =====================================================================================
+    // Eingesperrt bei den Wächtern (seit 3.2.6)
+    // =====================================================================================
+
+    /**
+     * Wer die Halle eines Wächters betritt, hinter dem fällt das Fallgitter: Raus geht es erst, wenn der Wächter fällt – oder wenn
+     * niemand mehr in der Halle lebt (dann hebt es sich wieder, und der Wächter erholt sich).
+     */
+    private static void lockTick(ServerLevel realm, DungeonWorlds worlds, Dungeon dungeon) {
+        DungeonPlan plan = dungeon.plan();
+        for (int floor = 0; floor < Math.min(dungeon.floorsBuilt + 1, plan.floors); floor++) {
+            Room lair = plan.lair(floor);
+            if (lair == null || !dungeon.built(lair)) {
+                continue;
+            }
+            if (dungeon.gateOpen(floor)) {
+                if (dungeon.locked(floor)) {
+                    unlock(realm, dungeon, floor, false);
+                    worlds.save(realm.getServer());
+                }
+                continue;
+            }
+            boolean inside = false;
+            for (ServerPlayer player : realm.players()) {
+                if (player.isSpectator() || player.isCreative() || !player.isAlive()) {
+                    continue;
+                }
+                if (DungeonRealm.room(plan, dungeon.index, player.getX(), player.getY() + 0.1, player.getZ()) == lair) {
+                    inside = true;
+                    break;
+                }
+            }
+            boolean locked = dungeon.locked(floor);
+            if (inside && !locked && guardianAlive(realm, dungeon, floor)) {
+                lock(realm, dungeon, floor);
+                worlds.save(realm.getServer());
+            } else if (!inside && locked) {
+                unlock(realm, dungeon, floor, true);
+                worlds.save(realm.getServer());
+            }
+        }
+    }
+
+    /** Das Fallgitter fällt (wenn niemand im Tor steht – sonst beim nächsten Blick). */
+    private static void lock(ServerLevel realm, Dungeon dungeon, int floor) {
+        List<BlockPos> bars = DungeonBuilder.bossDoorBars(dungeon.plan(), dungeon.index, floor);
+        if (bars.isEmpty()) {
+            return;
+        }
+        for (BlockPos pos : bars) {
+            if (!realm.getEntitiesOfClass(net.minecraft.world.entity.player.Player.class, new AABB(pos)).isEmpty()) {
+                return;
+            }
+        }
+        for (BlockPos pos : bars) {
+            if (realm.getBlockState(pos).isAir()) {
+                realm.setBlock(pos, Blocks.IRON_BARS.defaultBlockState(), Block.UPDATE_ALL);
+            }
+        }
+        dungeon.progress.locked |= 1 << floor;
+        BlockPos middle = bars.get(bars.size() / 2);
+        realm.playSound(null, middle, SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 2.0f, 0.5f);
+        realm.playSound(null, middle, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 2.0f, 0.6f);
+        realm.sendParticles(ParticleTypes.CRIT, middle.getX() + 0.5, middle.getY() + 1.0, middle.getZ() + 0.5, 20, 1.0, 1.2, 1.0, 0.05);
+        for (ServerPlayer player : realm.players()) {
+            if (player.distanceToSqr(Vec3.atCenterOf(middle)) < 40 * 40) {
+                player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.dungeon.locked_in").withStyle(ChatFormatting.RED));
+            }
+        }
+        // die Ebene darunter entsteht schon jetzt im Hintergrund
+        schedule(dungeon, floor + 1);
+    }
+
+    /** Das Fallgitter hebt sich; {@code reset}: weil niemand mehr in der Halle lebt – der Wächter erholt sich. */
+    private static void unlock(ServerLevel realm, Dungeon dungeon, int floor, boolean reset) {
+        List<BlockPos> bars = DungeonBuilder.bossDoorBars(dungeon.plan(), dungeon.index, floor);
+        for (BlockPos pos : bars) {
+            if (realm.getBlockState(pos).is(Blocks.IRON_BARS)) {
+                realm.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            }
+        }
+        dungeon.progress.locked &= ~(1 << floor);
+        if (!bars.isEmpty()) {
+            realm.playSound(null, bars.get(bars.size() / 2), SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.5f, 0.6f);
+        }
+        if (reset) {
+            for (LivingEntity guardian : guardians(realm, dungeon, floor)) {
+                guardian.setHealth(guardian.getMaxHealth());
+            }
+        }
+    }
+
+    /** Die lebenden Wächter (oder der Endgegner) dieser Ebene. */
+    private static List<LivingEntity> guardians(ServerLevel realm, Dungeon dungeon, int floor) {
+        BlockPos corner = DungeonRealm.corner(dungeon.index);
+        int size = DungeonPlan.MAX_GRID * DungeonRealm.CELL;
+        AABB box = new AABB(corner.getX() - 8, DungeonRealm.VOID_Y - 10, corner.getZ() - 8, corner.getX() + size + 8, DungeonRealm.TOP_Y + 30,
+                corner.getZ() + size + 8);
+        String tag = DungeonFurnisher.FLOOR_TAG + floor;
+        return realm.getEntitiesOfClass(LivingEntity.class, box, e -> e.isAlive() && e.entityTags().contains(DungeonFurnisher.BOSS_TAG)
+                && e.entityTags().contains(tag));
     }
 
     /** Was der Raum tut, in dem der Spieler steht: Spiegelkammern erwachen; ein verschwundener Wächter öffnet sein Gitter doch. */
