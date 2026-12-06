@@ -539,6 +539,8 @@ public final class ModStructures {
                 case TREASURE_ISLE -> spread(24, 8, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_017, castles);
                 // der alte Spiegel (3.2.2): wirklich sehr selten – ein Feld von 120 Chunks (fast 2000 Blöcke), mindestens 40 Abstand
                 case MIRROR -> spread(120, 40, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_019, castles);
+                // die Eingänge der Dungeons (3.2.5): man soll sie finden – etwa so oft wie den Tiefen Kerker
+                case DUNGEON -> spread(36, 12, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_021, castles);
                 // die Bauwerke von 2.0 teilen sich je Dimension eine Verteilung (siehe unten)
                 default -> null;
             };

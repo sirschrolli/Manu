@@ -76,6 +76,7 @@ final class PlaceLang {
         map.put("trollhoehle", new String[] {"Troll Den", "Trollhöhle"});
         map.put("labyrinth", new String[] {"Labyrinth", "Labyrinth"});
         map.put("spiegel", new String[] {"Ancient Mirror", "Alter Spiegel"});
+        map.put("dungeon", new String[] {"Dungeon Entrance", "Dungeoneingang"});
         map.put("tiefer_kerker", new String[] {"Deep Dungeon", "Tiefer Kerker"});
         map.put("piratenschiff", new String[] {"Pirate Ship", "Piratenschiff"});
         map.put("piratenbucht", new String[] {"Pirate Bay", "Piratenbucht"});

@@ -69,6 +69,7 @@ public class SiteStructure extends Structure {
             case PIRATE_BAY -> PirateBay.plan(context, terrain, seed);
             case TREASURE_ISLE -> TreasureIsle.plan(context, terrain, seed);
             case MIRROR -> MirrorSite.plan(context, terrain, seed);
+            case DUNGEON -> DungeonSite.plan(context, terrain, seed);
             default -> Wonders.plan(this.kind, context, terrain, seed);
         };
     }

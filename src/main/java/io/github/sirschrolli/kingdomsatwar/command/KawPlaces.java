@@ -181,6 +181,7 @@ public final class KawPlaces {
     public static final Site LABYRINTH = siteKind("labyrinth", SiteKind.LABYRINTH, Approach.FRONT, 38);
     // die Spiegelwelt (3.2.2): vor dem alten Spiegel
     public static final Site MIRROR = siteKind("spiegel", SiteKind.MIRROR, Approach.FRONT, 7);
+    public static final Site DUNGEON = siteKind("dungeon", SiteKind.DUNGEON, Approach.FRONT, 12);
     // Abenteuer (3.1.2): vor der Tür des Hungerturms
     public static final Site DEEP_DUNGEON = siteKind("tiefer_kerker", SiteKind.DEEP_DUNGEON, Approach.FRONT, 8);
     // Abenteuer (3.1.3): an Deck des Piratenschiffs, mitten in der Bucht, auf dem Sand der Schatzinsel

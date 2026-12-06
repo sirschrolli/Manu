@@ -97,13 +97,16 @@ final class DungeonShowcase {
         steps.add(Step.until(() -> stage.lit, 6000));
         steps.add(Step.waitTicks(40));
 
-        // die vier Schlunde in der Oberwelt
-        steps.add(Step.command(String.format(Locale.ROOT, "execute in minecraft:overworld run tp @s %s", look(
-                new Vec3(GATES.getX() + 0.5, GATES.getY() + 3.0, GATES.getZ() - 13.0), new Vec3(GATES.getX() + 0.5, GATES.getY() + 2.0, GATES.getZ())))));
-        steps.add(Step.waitTicks(60));
-        steps.add(Step.waitForChunks(1500));
-        steps.add(Step.waitTicks(20));
-        steps.add(Step.screenshot("dungeon_schlunde"));
+        // die vier Eingänge in der Oberwelt, jeder schräg von vorn
+        for (DungeonTheme theme : DungeonTheme.values()) {
+            BlockPos at = entrance(theme);
+            steps.add(Step.command(String.format(Locale.ROOT, "execute in minecraft:overworld run tp @s %s", look(
+                    new Vec3(at.getX() + 6.5, at.getY() + 4.2, at.getZ() + 13.5), new Vec3(at.getX() + 0.5, at.getY() + 2.4, at.getZ() + 0.5)))));
+            steps.add(Step.waitTicks(theme.ordinal() == 0 ? 60 : 25));
+            steps.add(Step.waitForChunks(1500));
+            steps.add(Step.waitTicks(15));
+            steps.add(Step.screenshot("dungeon_eingang_" + theme.id()));
+        }
 
         for (Show show : shows) {
             for (int k = 0; k < show.shots().size(); k++) {
@@ -157,16 +160,26 @@ final class DungeonShowcase {
     // Bauen
     // =====================================================================================
 
+    /** Wo der Eingang dieser Art steht (Fuß des Schlunds). */
+    private static BlockPos entrance(DungeonTheme theme) {
+        return GATES.offset(-48 + theme.ordinal() * 32, 0, 0);
+    }
+
     private static void build(ServerLevel overworld, List<Show> shows, Stage stage) {
-        // die Schlunde: vier Torbögen nebeneinander auf einer Platte
-        fill(overworld, GATES.offset(-16, -1, -16), GATES.offset(16, -1, 8), Blocks.STONE_BRICKS.defaultBlockState());
-        fill(overworld, GATES.offset(-16, 0, -16), GATES.offset(16, 12, 8), Blocks.AIR.defaultBlockState());
+        // die Eingänge: ein Streifen Land, darauf die vier Tore nebeneinander
+        fill(overworld, GATES.offset(-68, -5, -20), GATES.offset(68, -2, 24), Blocks.DIRT.defaultBlockState());
+        fill(overworld, GATES.offset(-68, -1, -20), GATES.offset(68, -1, 24), Blocks.GRASS_BLOCK.defaultBlockState());
+        fill(overworld, GATES.offset(-68, 0, -20), GATES.offset(68, 16, 24), Blocks.AIR.defaultBlockState());
         for (DungeonTheme theme : DungeonTheme.values()) {
-            int x = GATES.getX() - 12 + theme.ordinal() * 8;
-            arch(overworld, new BlockPos(x, GATES.getY(), GATES.getZ()), theme);
+            BlockPos at = entrance(theme);
+            io.github.sirschrolli.kingdomsatwar.worldgen.site.SitePiece piece = io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteSamples.dungeon(at, theme);
+            net.minecraft.world.level.levelgen.structure.BoundingBox all = net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(
+                    at.offset(-16, -10, -16), at.offset(16, 14, 16));
+            piece.postProcess(overworld, overworld.structureManager(), overworld.getChunkSource().getGenerator(), overworld.getRandom(), all,
+                    net.minecraft.world.level.ChunkPos.containing(at), at);
         }
         List<CompletableFuture<?>> pending = new ArrayList<>();
-        lightOf(overworld, GATES, 24, pending);
+        lightOf(overworld, GATES, 72, pending);
         DungeonWorlds worlds = DungeonWorlds.of(overworld.getServer());
         ServerPlayer player = overworld.getServer().getPlayerList().getPlayers().getFirst();
         for (Show show : shows) {

@@ -242,7 +242,12 @@ public enum SiteKind implements StringRepresentable {
      * Der alte Spiegel (seit 3.2.2): sehr selten auf einer kleinen Lichtung die Reste eines Pavillons – zerbrochene Säulen, Efeu,
      * Kerzen – und mitten darin ein Spiegel in goldenem Rahmen. Wer hineinblickt, tritt in sein Spiegelreich. Zuletzt gebaut.
      */
-    MIRROR(GenerationStep.Decoration.TOP_LAYER_MODIFICATION);
+    MIRROR(GenerationStep.Decoration.TOP_LAYER_MODIFICATION),
+    /**
+     * Der Eingang eines Dungeons (seit 3.2.5): ein steinernes Tor, halb in einen Hügel gebaut, darin der Schlund – je nach Gegend
+     * Gruftportal, Glutportal, Frosttor oder Flutentor. Zuletzt gebaut.
+     */
+    DUNGEON(GenerationStep.Decoration.TOP_LAYER_MODIFICATION);
 
     public static final Codec<SiteKind> CODEC = StringRepresentable.fromEnum(SiteKind::values);
 

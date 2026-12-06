@@ -516,4 +516,9 @@ public final class SiteSamples {
     public static BlockPos mirrorAt(BlockPos origin) {
         return origin.offset(MirrorSite.MIRROR);
     }
+
+    /** Der Eingang eines Dungeons (seit 3.2.5) dieser Art, mit dem Fuß des Schlunds bei {@code origin} (er blickt nach Süden). */
+    public static SitePiece dungeon(BlockPos origin, io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme theme) {
+        return DungeonSite.piece(origin, Rotation.NONE, 0x325L + theme.ordinal(), theme);
+    }
 }

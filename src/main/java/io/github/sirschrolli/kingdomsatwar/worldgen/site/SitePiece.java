@@ -140,6 +140,7 @@ public class SitePiece extends StructurePiece {
             case PIRATE_BAY -> PirateBay.build(b, this);
             case TREASURE_ISLE -> TreasureIsle.build(b, this);
             case MIRROR -> MirrorSite.build(b, this);
+            case DUNGEON -> DungeonSite.build(b, this);
             default -> Wonders.build(this.kind, b, this);
         }
         b.finish();
