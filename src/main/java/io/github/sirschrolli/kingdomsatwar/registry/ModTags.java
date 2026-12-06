@@ -138,6 +138,9 @@ public final class ModTags {
         /** Erzmagier und ihre Türme: Frostklinge, Lebensraub, Windschritt. */
         public static final TagKey<net.minecraft.world.item.enchantment.Enchantment> LOOT_ARCANE = TagKey.create(Registries.ENCHANTMENT,
                 KingdomsAtWar.id("loot/arcane"));
+        /** Die Dungeons (seit 3.2.5): die Bücher der Tiefe – Fallengespür, Spiegelschlag, Grabesruhe, Wächterbann. */
+        public static final TagKey<net.minecraft.world.item.enchantment.Enchantment> LOOT_DUNGEON = TagKey.create(Registries.ENCHANTMENT,
+                KingdomsAtWar.id("loot/dungeon"));
 
         private Enchantments() {}
     }

@@ -40,5 +40,10 @@ public final class DungeonClient {
             event.getToolTip().add(net.minecraft.network.chat.Component.translatable("tooltip.kingdomsatwar.dungeon_loot")
                     .withStyle(net.minecraft.ChatFormatting.DARK_RED));
         }
+        // der Talisman der Wahrheit nennt im Dungeon den Fluch oder Segen (nur seinem Träger – die anderen sehen ihn so nicht)
+        if (event.getItemStack().getItem() instanceof io.github.sirschrolli.kingdomsatwar.accessory.AccessoryItem item
+                && item.accessory() == io.github.sirschrolli.kingdomsatwar.accessory.Accessory.TRUTH_TALISMAN && bane() != null) {
+            event.getToolTip().add(net.minecraft.network.chat.Component.translatable("tooltip.kingdomsatwar.truth_talisman.here", bane().title()));
+        }
     }
 }

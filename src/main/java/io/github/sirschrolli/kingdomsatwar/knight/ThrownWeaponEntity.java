@@ -108,6 +108,11 @@ public class ThrownWeaponEntity extends AbstractArrow {
         return stack.isEmpty() ? this.getDefaultPickupItem() : stack;
     }
 
+    /** Ist es der Frostspeer aus den Dungeons? */
+    private boolean frost() {
+        return this.weapon().getItem() instanceof io.github.sirschrolli.kingdomsatwar.dungeon.spoils.FrostSpearItem;
+    }
+
     @Override
     protected ItemStack getDefaultPickupItem() {
         return new ItemStack(Knights.weapon(this.kind()).get());
@@ -207,6 +212,10 @@ public class ThrownWeaponEntity extends AbstractArrow {
                 victim.push(push.x, 0.12, push.z);
             }
             this.doPostHurtEffects(victim);
+            // der Frostspeer aus den Dungeons (seit 3.2.5): verlangsamt, jeder dritte Treffer friert ein
+            if (this.frost() && this.level() instanceof ServerLevel level) {
+                io.github.sirschrolli.kingdomsatwar.dungeon.spoils.FrostSpearItem.chill(level, victim);
+            }
             if (owner instanceof ServerPlayer player) {
                 Achievements.grant(player, "kingdoms/thrown");
                 if (kind == ThrowingWeaponItem.Kind.KNIFE && this.thrownFrom != null && this.thrownFrom.distanceTo(target.position()) >= BULLSEYE) {
@@ -223,8 +232,9 @@ public class ThrownWeaponEntity extends AbstractArrow {
         }
         if (target.projectileReceivesSideEffectsOnHit(hurt)) {
             this.playSound(this.hitSound(), 1.0f, 1.1f);
-            // manchmal zerbricht sie dabei
-            if (this.level() instanceof ServerLevel level && this.pickup != Pickup.CREATIVE_ONLY && this.random.nextFloat() < kind.breakChance) {
+            // manchmal zerbricht sie dabei (der Frostspeer nie)
+            if (this.level() instanceof ServerLevel level && this.pickup != Pickup.CREATIVE_ONLY && !this.frost()
+                    && this.random.nextFloat() < kind.breakChance) {
                 this.shatter(level);
                 return;
             }

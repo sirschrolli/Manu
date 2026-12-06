@@ -1,0 +1,798 @@
+#!/usr/bin/env python3
+"""
+Texturen der Dungeonbeute (3.2.5) im Vanilla-Stil (siehe tools/item_style.py):
+
+  * die Waffen im Inventar (schräg wie die Schwerter): Gruftklinge, Frostspeer, Gezeitenanker – in der Hand werden sie plastisch
+    (tools/relief_models.py); der Frostspeer dazu in doppelter Auflösung wie der Wurfspeer (frost_spear_in_hand, 32 x 32);
+  * die Wächterrüstung: Bilder im Inventar und die getragene Rüstung (wie tools/armor_art.py);
+  * das Zubehör der Dungeons: Fallenfinder-Amulett, Ring der Spiegelbilder, Talisman der Wahrheit;
+  * Schriftrolle der Heimkehr, Gewölbeschlüssel, Seelenglocke;
+  * die Trophäen der vier Endgegner (Bilder: der Kopf auf dem Sockel) und die Schätze (Bilder und die Blocktexturen der Modelle);
+  * die verschlossene Schatztruhe.
+
+Aufruf: python3 tools/write_textures.py dungeon_spoils_textures – oder mit --preview DATEI ein Übersichtsbild.
+"""
+from __future__ import annotations
+
+import math
+import sys
+from typing import Callable
+
+from PIL import Image
+
+import accessory_textures as acc
+import armor_art
+import item_style as st
+import items_armor as armor
+import items_gear as gear
+import throwing_textures as throw
+
+Px = tuple[str, int]
+
+# =============================================================================
+# Tonleitern
+# =============================================================================
+
+CRYPT_STEEL = st.ramp("#5b6178", dark=0.16, light=0.9, cool=280, chroma_dark=1.2)
+BONE = st.ramp("#e2d8c0", dark=0.35, light=0.98)
+GRIP = st.ramp("#4a3026", dark=0.12, light=0.72, cool=10)
+SOUL = st.ramp("#4fd6ec", dark=0.35, light=1.0, cool=200, chroma_light=0.5)
+ICE = st.ramp("#8ccff0", dark=0.34, light=0.99, cool=255, warm=200, chroma_light=0.3)
+FROST_SHAFT = st.ramp("#3d5a80", dark=0.14, light=0.82, cool=260)
+SILVER = st.ramp("#b8c2d8", dark=0.3, light=0.99, cool=255)
+FROST_WRAP = st.ramp("#6f9fc4", dark=0.2, light=0.92, cool=240)
+ANCHOR = st.ramp("#5f6b78", dark=0.16, light=0.88, cool=240, chroma_dark=1.3)
+VERDIGRIS = st.ramp("#4c9c88", dark=0.2, light=0.9, cool=220, warm=170)
+ROPE = st.ramp("#b39b6c", dark=0.25, light=0.92, cool=40)
+GOLD = acc.METAL["gold"]
+IRON = st.ramp("#8a929c", dark=0.2, light=0.94, chroma_dark=1.3)
+IRON_DARK = st.ramp("#5a606a", dark=0.14, light=0.84, cool=250, chroma_dark=1.3)
+RUBY = st.ramp("#d0283c", dark=0.2, light=0.95, cool=345, warm=20, chroma_dark=1.1)
+SAPPHIRE = st.ramp("#2f6fd6", dark=0.2, light=0.97, cool=260, warm=220)
+EMERALD = st.ramp("#26b85a", dark=0.24, light=0.95, cool=190, warm=110)
+AMETHYST = st.ramp("#9a5ad6", dark=0.24, light=0.96, cool=285, warm=320)
+AMBER = st.ramp("#ff9a1a", dark=0.32, light=1.0, cool=25, warm=85)
+PARCHMENT = st.ramp("#e8dcbc", dark=0.4, light=1.0, cool=60, warm=80)
+INK = st.ramp("#5a3d8a", dark=0.2, light=0.8, cool=280)
+WAX = st.ramp("#b3242a", dark=0.2, light=0.9, cool=350, warm=30)
+BELL_BRONZE = st.ramp("#6a5236", dark=0.14, light=0.84, cool=20, warm=80)
+WOOD = st.ramp("#6a4a2e", dark=0.14, light=0.8, cool=20)
+DARK_WOOD = st.ramp("#43301f", dark=0.1, light=0.66, cool=15)
+STONE = st.ramp("#3a3640", dark=0.1, light=0.72, cool=280)
+RUNESTONE = st.ramp("#7d7a74", dark=0.16, light=0.9, cool=260)
+TROLL = st.ramp("#6f8a5a", dark=0.16, light=0.88, cool=160, warm=90)
+TROLL_HAIR = st.ramp("#3b3a2a", dark=0.1, light=0.6, cool=60)
+GHOST = st.ramp("#9fd8e0", dark=0.3, light=1.0, cool=230, warm=190, chroma_light=0.3)
+HAT = st.ramp("#2c2a36", dark=0.08, light=0.56, cool=270)
+WINE = st.ramp("#5e1022", dark=0.1, light=0.6, cool=340)
+VELVET = st.ramp("#8e1b2c", dark=0.14, light=0.7, cool=345)
+MIRROR_GLASS = st.ramp("#c9c2f2", dark=0.42, light=1.0, cool=270, warm=250, chroma_light=0.3)
+WARDEN_PLATE = st.ramp("#5d6673", dark=0.16, light=0.9, cool=250, chroma_dark=1.3)
+WARDEN_GLOW = st.fixed("#5a2a06", "#8a4408", "#c8680c", "#ff9a1a", "#ffc04a", "#ffe08a", "#fff6d0")
+WHITE = st.ramp("#e8ecf2", dark=0.5, light=1.0, cool=250)
+
+
+def render(s: st.Spr, ramps: dict[str, st.Ramp], prefer: tuple[str, ...] = ("A", "B", "C", "D", "E", "F", "G")) -> Image.Image:
+    return s.outline(prefer=prefer).image(ramps)
+
+
+# =============================================================================
+# Schräg gelegte Gegenstände (unten links der Griff, oben rechts die Spitze)
+# =============================================================================
+
+LENGTH = math.hypot(14.8, 14.8)
+
+
+def diagonal(fn: Callable[[float, float], Px | None]) -> st.Spr:
+    """Ein Gegenstand entlang der Diagonale: {@code fn(s, off)} – s in Pixeln von unten links, off quer dazu (positiv: oben links,
+    die Lichtseite) – gibt (Slot, Stufe) oder None."""
+    s = st.Spr()
+    p0 = (0.6, 15.4)
+    ax, ay = 14.8 / LENGTH, -14.8 / LENGTH
+    nx, ny = ay, -ax
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x + 0.5 - p0[0], y + 0.5 - p0[1]
+            along = dx * ax + dy * ay
+            off = dx * nx + dy * ny
+            if 0.0 <= along <= LENGTH:
+                px = fn(along, off)
+                if px is not None:
+                    s.set(x, y, px)
+    return s
+
+
+def crypt_blade() -> Image.Image:
+    """Gruftklinge: ein kleiner Schädel als Knauf, ein Griff aus dunklem Leder, die Parierstange aus Knochen, darüber die Klinge aus
+    dunklem Stahl mit einer Hohlkehle, in der Seelenrunen glimmen."""
+    def fn(s: float, off: float) -> Px | None:
+        a = abs(off)
+        lit = off > 0
+        if s < 2.4:
+            return ("B", 5 if lit else 3) if a < 1.3 else None
+        if s < 5.6:
+            return ("C", 4 if int(s * 2.2) % 2 == 0 else 2) if a < 0.62 else None
+        if s < 7.0:
+            if a < 0.62:
+                return ("B", 4)
+            return ("B", 5 if lit else 3) if a < 3.0 else None
+        w = 1.55 * (1.0 - (s - 7.0) / (LENGTH - 7.0)) ** 0.5 + 0.35
+        if a > w:
+            return None
+        if a < 0.36 and 9.0 < s < 18.0:
+            return ("D", 5) if int(s * 1.7) % 4 == 0 else ("A", 3)
+        return ("A", 6 if lit else 4)
+    spr = diagonal(fn)
+    return render(spr, {"A": CRYPT_STEEL, "B": BONE, "C": GRIP, "D": SOUL}, prefer=("A", "B", "C", "D"))
+
+
+def frost_spear() -> Image.Image:
+    """Frostspeer: ein Schaft aus dunklem, blau lasiertem Holz mit silbernen Ringen und einer frostblauen Wicklung, oben die lange,
+    gezackte Spitze aus Eis."""
+    def fn(s: float, off: float) -> Px | None:
+        a = abs(off)
+        lit = off > 0
+        if s < 1.2:
+            return ("B", 4) if a < 0.8 else None
+        if s < 12.6:
+            if a > 0.62:
+                return None
+            if 5.0 < s < 8.0:
+                return ("C", 5 if int(s * 2) % 2 == 0 else 3)
+            return ("A", 4 if lit else 2)
+        if s < 13.6:
+            return ("B", 5 if lit else 3) if a < 1.2 else None
+        w = 1.6 * (1.0 - (s - 13.6) / (LENGTH - 13.6)) ** 0.75 + 0.3
+        if a > w:
+            return None
+        if a < 0.4:
+            return ("E", 6)
+        return ("E", 5 if lit else 3)
+    spr = diagonal(fn)
+    return render(spr, {"A": FROST_SHAFT, "B": SILVER, "C": FROST_WRAP, "E": ICE}, prefer=("E", "B", "A", "C"))
+
+
+def frost_spear_in_hand() -> Image.Image:
+    """Der Frostspeer in der Hand (32 x 32, wie der Wurfspeer): die Spitze links oben – ein Eiskristall mit hellem Grat –, ein
+    silberner Kragen, der blaue Schaft, die frostblaue Wicklung dort, wo die Speere von Minecraft ihren Griff haben, unten ein
+    silberner Schuh."""
+    img = throw.blank(32)
+
+    def col(ramp: st.Ramp, level: int) -> tuple:
+        return ramp[max(0, min(6, level))]
+
+    def half(s: int) -> float:
+        if s <= 3:
+            return 0.5
+        if s <= 14:
+            return 0.5 + min(2.2, (s - 3) * 0.5)
+        if s <= 16:
+            return 1.7
+        if s <= 19:
+            return 1.5 if s % 2 else 0.5
+        if s >= 57:
+            return 1.5 if s % 2 == 0 else 0.5
+        return 0.5
+
+    for s in range(2, 61):
+        hw = half(s)
+        for x in range(32):
+            y = s - x
+            if not 0 <= y < 32:
+                continue
+            off = (x - y) - 0.5
+            if abs(off) > hw:
+                continue
+            lit = off > 0
+            edge = abs(off) > hw - 1.0
+            if s <= 16:
+                if s <= 3 or abs(off) < 0.6:
+                    c = col(ICE, 6)
+                elif edge:
+                    c = col(ICE, 5 if lit else 3)
+                else:
+                    c = col(ICE, 4 if lit else 2)
+                # Zacken: hier und da ein Splitter Reif
+                if edge and s in (7, 11, 14):
+                    c = col(WHITE, 6)
+            elif s <= 19:
+                c = col(SILVER, 5 if lit else 3)
+            elif s >= 57:
+                c = col(SILVER, 4 if lit else 2)
+            elif 33 <= s <= 45:
+                c = col(FROST_WRAP, (5 if (s // 2) % 2 == 0 else 4) if lit else (3 if (s // 2) % 2 == 0 else 2))
+            elif s in (24, 29, 50):
+                c = col(SILVER, 4 if lit else 2)
+            else:
+                c = col(FROST_SHAFT, 4 if lit else 2)
+            throw.put(img, x, y, c)
+    throw.outline(img)
+    return img
+
+
+def tide_anchor() -> Image.Image:
+    """Gezeitenanker: unten der Ring mit Grünspan, der Stock quer, eine Seilwicklung als Griff, der Schaft aus dunklem Erz und oben
+    die Krone mit den zwei Armen, deren Flunken grün angelaufen sind."""
+    def fn(s: float, off: float) -> Px | None:
+        a = abs(off)
+        lit = off > 0
+        d = math.hypot(s - 2.0, off)
+        if d < 1.8:
+            return None if d < 0.75 else ("B", 5 if lit else 3)
+        if 3.6 < s < 4.8 and a < 2.8:
+            return ("A", 5 if lit else 3)
+        if 5.6 < s < 9.2 and a < 0.75:
+            return ("C", 5 if int(s * 1.6) % 2 == 0 else 3)
+        # die Arme: ein Bogen um die Krone, der sich zum Griff hin öffnet; an den Enden die Flunken
+        r = math.hypot(s - 14.6, off)
+        if s > 14.0 and abs(r - 4.0) < (1.0 if s < 15.8 else 0.62):
+            return ("B", 5 if lit else 3) if s < 15.8 else ("A", 5 if lit else 3)
+        if 3.6 < s < 18.8 and a < 0.62:
+            return ("A", 4 if lit else 2)
+        if 18.6 <= s < 20.6 and a < 1.2 - (s - 18.6) * 0.5:
+            return ("A", 5 if lit else 3)
+        return None
+    spr = diagonal(fn)
+    return render(spr, {"A": ANCHOR, "B": VERDIGRIS, "C": ROPE}, prefer=("A", "B", "C"))
+
+
+def return_scroll() -> Image.Image:
+    """Schriftrolle der Heimkehr: ein Pergament, zusammengerollt, mit goldenen Knäufen, in der Mitte das rote Siegel, darauf violett
+    leuchtende Zeichen."""
+    def fn(s: float, off: float) -> Px | None:
+        a = abs(off)
+        lit = off > 0
+        if s < 2.4 or s > LENGTH - 2.4:
+            return ("B", 5 if lit else 3) if a < 1.5 else None
+        if 9.0 < s < 11.8:
+            if 9.6 < s < 11.2 and a < 2.5:
+                return ("D", 5 if lit else 3)
+            if a < 2.1:
+                return ("D", 3)
+        if a < 2.1:
+            if a < 1.0 and int(s) % 3 == 0 and (3.0 < s < 8.5 or 12.5 < s < 18.0):
+                return ("C", 4)
+            level = 6 if off > 1.0 else 5 if off > -0.2 else 3 if off > -1.2 else 2
+            return ("A", level)
+        return None
+    spr = diagonal(fn)
+    return render(spr, {"A": PARCHMENT, "B": GOLD, "C": INK, "D": WAX}, prefer=("B", "D", "A", "C"))
+
+
+def vault_key() -> Image.Image:
+    """Gewölbeschlüssel: ein schwerer, alter Schlüssel – der Griff ein goldener Ring, der Schaft aus Eisen, der Bart mit einer
+    Kerbe."""
+    def fn(s: float, off: float) -> Px | None:
+        a = abs(off)
+        lit = off > 0
+        d = math.hypot(s - 3.0, off)
+        if d < 2.9:
+            if d < 1.15:
+                return None
+            return ("B", 5 if lit else 3) if d > 2.0 else ("B", 4)
+        if 5.8 < s < 6.9 and a < 1.35:
+            return ("B", 4)
+        if 5.8 < s < 19.6 and a < 0.62:
+            return ("A", 4 if lit else 2)
+        if 15.2 < s < 19.4 and -3.0 < off < -0.5:
+            if 16.4 < s < 17.2 and off < -1.8:
+                return None
+            return ("A", 4 if s > 17.6 else 3)
+        return None
+    spr = diagonal(fn)
+    return render(spr, {"A": IRON, "B": GOLD}, prefer=("B", "A"))
+
+
+def soul_chime() -> Image.Image:
+    """Seelenglöckchen: ein Griff aus dunklem Holz, die Glocke aus dunkler Bronze mit Goldkragen und Goldsaum, darunter als Klöppel
+    eine Seelenflamme."""
+    s = st.Spr()
+    for x, y, px in ((7, 0, ("C", 4)), (8, 0, ("C", 3)), (6, 0, ("C", 3)), (9, 0, ("C", 2)), (7, 1, ("C", 5)), (8, 1, ("C", 3)),
+                     (7, 2, ("C", 5)), (8, 2, ("C", 3))):
+        s.set(x, y, px)
+    widths = {3: 1.8, 4: 2.2, 5: 2.6, 6: 2.9, 7: 3.1, 8: 3.4, 9: 3.8, 10: 4.4, 11: 5.4}
+    for y, w in widths.items():
+        for x in range(16):
+            dx = x + 0.5 - 8.0
+            if abs(dx) > w:
+                continue
+            u = (dx + w) / (2 * w)
+            if y == 11:
+                s.set(x, y, ("B", 5 if u < 0.35 else 4 if u < 0.65 else 3))
+            elif y == 3:
+                s.set(x, y, ("B", 5 if u < 0.5 else 3))
+            else:
+                level = 5 if u < 0.22 else 4 if u < 0.45 else 3 if u < 0.7 else 2
+                if y in (6, 7) and 0.3 < u < 0.7:
+                    level = 1 if (x + y) % 2 == 0 else 2      # ein eingravierter Seelenring
+                s.set(x, y, ("A", level))
+    for x in range(5, 11):
+        s.set(x, 12, ("A", 0))
+    for x, y, lv in ((7, 12, 6), (8, 12, 5), (6, 13, 3), (7, 13, 5), (8, 13, 6), (9, 13, 3), (7, 14, 4), (8, 14, 3), (8, 15, 2)):
+        s.set(x, y, ("D", lv))
+    return render(s, {"A": BELL_BRONZE, "B": GOLD, "C": WOOD, "D": SOUL}, prefer=("D", "B", "A", "C"))
+
+
+# =============================================================================
+# Zubehör
+# =============================================================================
+
+def trap_finder_amulet() -> Image.Image:
+    """Fallenfinder-Amulett: an einer Eisenkette ein dreieckiger Anhänger aus dunklem Eisen, darin ein bernsteinfarbenes Auge, das
+    nie schläft."""
+    c = acc.Canvas()
+    acc.chain(c, acc.METAL["iron"], bottom=6.5)
+    tri = st.polygon([(7.5, 6.4), (13.2, 15.2), (1.8, 15.2)])
+    c.shade(tri, IRON_DARK, "metal", cuts=(0.0, 0.4, 0.75, 0.93), low=1)
+    eye = acc.ell(7.5, 12.0, 2.4, 1.4)
+    acc.gem_shade(c, eye, AMBER)
+    c.put(7, 12, AMBER, "gem", 1)
+    c.put(8, 12, AMBER, "gem", 1)
+    return c.image(prefer=("gem", "metal"))
+
+
+def mirror_ring() -> Image.Image:
+    """Ring der Spiegelbilder: ein Reif aus Mondsilber, darauf ein Splitter eines alten Spiegels (hell, mit einem Lichtstreif)."""
+    return acc.ring(acc.METAL["moonsilver"], MIRROR_GLASS, "square")
+
+
+def truth_talisman() -> Image.Image:
+    """Talisman der Wahrheit: an einer Goldkette eine Goldscheibe, darauf ein offenes Auge mit einer Iris aus blauem Diamant."""
+    c = acc.Canvas()
+    acc.chain(c, GOLD, bottom=6.8)
+    disc = acc.ell(7.5, 11.2, 4.1, 4.1)
+    c.shade(disc, GOLD, "metal", cuts=(0.0, 0.4, 0.75, 0.93), low=1)
+    eye = acc.ell(7.5, 11.2, 2.7, 1.45)
+    for p in eye:
+        c.put(p[0], p[1], WHITE, "eye", 5 if p[1] <= 11 else 4)
+    iris = acc.ell(7.5, 11.2, 1.25, 1.25)
+    acc.gem_shade(c, iris, SAPPHIRE, sparkle=False)
+    c.put(7, 11, SAPPHIRE, "gem", 0)
+    c.put(8, 11, SAPPHIRE, "gem", 1)
+    c.put(7, 10, SAPPHIRE, "gem", 6)
+    return c.image(prefer=("gem", "eye", "metal"))
+
+
+# =============================================================================
+# Die Wächterrüstung
+# =============================================================================
+
+WARDEN_HELMET = """
+................
+................
+................
+.......f........
+......fed.......
+................
+................
+................
+....0ts00st0....
+.......00.......
+.......00.......
+................
+"""
+
+WARDEN_CHEST = """
+................
+................
+..ed......dc....
+................
+................
+.......ed.......
+.......ts.......
+.......sr.......
+.......dc.......
+................
+................
+................
+....dddddddd....
+"""
+
+WARDEN_LEGS = """
+................
+................
+..ffeeeeddddcc..
+................
+................
+................
+................
+................
+................
+...d.......d....
+"""
+
+WARDEN_BOOTS = """
+................
+................
+................
+................
+...fed....edc...
+................
+................
+................
+................
+................
+.ffeed....eddcc.
+"""
+
+
+def warden_icons(put: Callable[[str, Image.Image], None]) -> None:
+    pieces = (("helmet", armor.CLOSED_HELMET), ("chestplate", armor.CHESTPLATE), ("leggings", armor.LEGGINGS), ("boots", armor.BOOTS))
+    for (piece, shape), overlay in zip(pieces, (WARDEN_HELMET, WARDEN_CHEST, WARDEN_LEGS, WARDEN_BOOTS)):
+        put(f"item/dungeon_warden_{piece}", armor.finish(armor.base(shape), overlay, {"A": WARDEN_PLATE, "B": gear.BRASS, "D": WARDEN_GLOW},
+                                                      prefer=("A", "B", "D")))
+
+
+def warden_design() -> armor_art.Design:
+    """Die getragene Wächterrüstung: dunkler Stahl mit Messingsäumen, ein geschlossener Helm mit Messingkamm, in dessen Maske die
+    Augen bernsteinfarben glimmen, auf der Brust ein glühender Stein in einer Messingfassung."""
+    return armor_art.Design("dungeon_warden", {"A": WARDEN_PLATE, "B": gear.BRASS, "D": WARDEN_GLOW}, mask=True, d={
+        "head_top": ["...ed...", "...fd...", "...fd...", "...fd...", "...fd...", "...fd...", "...fd...", "...ed..."],
+        "head_front": ["...ed...", "...fd...", ".", "3ts33st3", "33333333", "34444443", "34444443"],
+        "head_back": ["...ed...", "...fd...", "...ec..."],
+        "body_front": [".", ".f....d.", "..f..d..", "...fd...", "...ed...", "...ts...", "...sr...", "...dc...", "...54...", ".",
+                       "..dccb.."],
+        "body_back": [".", ".", ".", "...ed...", "...dc..."],
+        "arm_side": armor_art.TRIM_ARM,
+        "boot_side": armor_art.TRIM_BOOT,
+        "boot_front": armor_art.TRIM_BOOT + [".", ".", ".", "3563"],
+        "belt_front": ["."] * 7 + ["fedtsdcb"],
+        "belt_back": armor_art.TRIM_BELT,
+        "belt_side": armor_art.TRIM_BELT_SIDE,
+        "thigh_front": [".", ".", ".", ".", ".", "3663"],
+    })
+
+
+# =============================================================================
+# Trophäen (Bilder: der Kopf des Endgegners auf dem Sockel)
+# =============================================================================
+
+def pedestal(s: st.Spr) -> None:
+    """Der Sockel unten im Bild: polierter Schwarzstein mit Goldband."""
+    for x in range(3, 13):
+        s.set(x, 12, ("F", 5 if x < 8 else 4))
+        s.set(x, 13, ("B", 5 if x < 6 else 4 if x < 10 else 3))
+    for x in range(2, 14):
+        s.set(x, 14, ("F", 3 if x < 9 else 2))
+    for x in range(1, 15):
+        s.set(x, 15, ("F", 2 if x < 9 else 1))
+
+
+def shade_mask(s: st.Spr, mask: set[tuple[int, int]], slot: str, low: int = 2) -> None:
+    lv = st.levels(st.light_field(mask, roundness=1.0), cuts=(-0.1, 0.35, 0.7, 0.9), low=low)
+    for p in mask:
+        s.set(p[0], p[1], (slot, lv[p]))
+
+
+def crypt_king_trophy() -> Image.Image:
+    """Der Gruftkönig: ein Schädel mit goldener Krone und Rubinen, in den Augenhöhlen Seelenfeuer."""
+    s = st.Spr()
+    skull = st.ellipse(7.5, 7.4, 3.6, 3.2) | {(x, y) for x in range(5, 11) for y in range(9, 12)}
+    shade_mask(s, skull, "A")
+    for x, y in ((5, 7), (6, 7), (9, 7), (10, 7), (5, 8), (10, 8)):
+        s.set(x, y, ("A", 0))
+    s.set(6, 8, ("D", 6))
+    s.set(9, 8, ("D", 6))
+    s.set(7, 9, ("A", 1))
+    s.set(8, 9, ("A", 1))
+    for x in range(5, 11):
+        s.set(x, 11, ("A", 5 if x % 2 == 0 else 1))
+    for x in range(4, 12):
+        s.set(x, 4, ("B", 5 if x < 8 else 3))
+    for x in (4, 7, 8, 11):
+        s.set(x, 3, ("B", 4))
+    for x in (4, 11):
+        s.set(x, 2, ("B", 5))
+    s.set(7, 2, ("B", 6))
+    s.set(8, 2, ("B", 5))
+    s.set(6, 4, ("E", 5))
+    s.set(9, 4, ("E", 4))
+    pedestal(s)
+    return render(s, {"A": BONE, "B": GOLD, "D": SOUL, "E": RUBY, "F": STONE}, prefer=("B", "A", "E", "D", "F"))
+
+
+def rune_warden_trophy() -> Image.Image:
+    """Der Runenwächter: ein kantiger Kopf aus Stein, Runen glühen auf der Stirn, die Augen sind Glut."""
+    s = st.Spr()
+    head = {(x, y) for x in range(4, 12) for y in range(2, 12)} - {(4, 2), (11, 2), (4, 11), (11, 11)}
+    shade_mask(s, head, "A")
+    for x in range(4, 12):
+        s.set(x, 6, ("A", 2))
+    for x, y in ((5, 7), (6, 7), (9, 7), (10, 7)):
+        s.set(x, y, ("D", 6 if x in (6, 9) else 4))
+    for x, y in ((7, 3), (8, 3), (7, 4), (8, 5), (6, 4), (9, 4)):
+        s.set(x, y, ("D", 5))
+    for x in range(6, 10):
+        s.set(x, 10, ("A", 1))
+    pedestal(s)
+    return render(s, {"A": RUNESTONE, "B": GOLD, "D": AMBER, "F": STONE}, prefer=("D", "A", "B", "F"))
+
+
+def troll_father_trophy() -> Image.Image:
+    """Der Trollvater: ein graugrüner Kopf mit wirrem Haar, kleinen Augen, einer dicken Nase und zwei Hauern."""
+    s = st.Spr()
+    head = st.ellipse(7.5, 7.0, 3.9, 4.0)
+    shade_mask(s, head, "A")
+    for x in range(4, 12):
+        for y in (3, 4):
+            if (x, y) in head:
+                s.set(x, y, ("C", 3 if (x + y) % 2 == 0 else 2))
+    s.set(5, 7, ("A", 0))
+    s.set(10, 7, ("A", 0))
+    s.set(6, 7, ("E", 6))
+    s.set(9, 7, ("E", 6))
+    for x, y, lv in ((7, 7, 5), (8, 7, 4), (7, 8, 5), (8, 8, 3), (6, 8, 4), (9, 8, 3)):
+        s.set(x, y, ("A", lv))
+    for x in range(6, 10):
+        s.set(x, 10, ("A", 1))
+    for x, y in ((5, 9), (5, 10), (10, 9), (10, 10)):
+        s.set(x, y, ("B", 5))
+    pedestal(s)
+    return render(s, {"A": TROLL, "B": BONE, "C": TROLL_HAIR, "E": AMBER, "F": STONE}, prefer=("B", "A", "C", "E", "F"))
+
+
+def ghost_captain_trophy() -> Image.Image:
+    """Der Geisterkapitän: ein bleiches, durchscheinend blaues Gesicht unter einem schwarzen Dreispitz mit Goldborte."""
+    s = st.Spr()
+    face = st.ellipse(7.5, 8.2, 3.2, 3.4)
+    shade_mask(s, face, "A")
+    for x in range(2, 14):
+        s.set(x, 5, ("C", 3 if x in (2, 13) else 2))
+    for x in range(3, 13):
+        s.set(x, 6, ("B", 5 if x < 8 else 3))
+    for x in range(4, 12):
+        s.set(x, 4, ("C", 3))
+    for x in range(5, 11):
+        s.set(x, 3, ("C", 4 if x < 8 else 2))
+    s.set(7, 2, ("C", 3))
+    s.set(8, 2, ("C", 2))
+    s.set(6, 8, ("C", 0))
+    s.set(9, 8, ("C", 0))
+    s.set(6, 9, ("A", 3))
+    s.set(9, 9, ("A", 3))
+    for x in range(6, 10):
+        s.set(x, 11, ("A", 2))
+    pedestal(s)
+    return render(s, {"A": GHOST, "B": GOLD, "C": HAT, "F": STONE}, prefer=("B", "C", "A", "F"))
+
+
+# =============================================================================
+# Schätze
+# =============================================================================
+
+def profile_shape(rows: dict[int, float], cx: float = 8.0) -> dict[int, list[tuple[int, float]]]:
+    """Je Zeile die Pixel einer gedrehten Form (halbe Breite je Zeile) mit ihrer Lage von links (0) nach rechts (1)."""
+    out: dict[int, list[tuple[int, float]]] = {}
+    for y, w in rows.items():
+        out[y] = [(x, (x + 0.5 - cx + w) / (2 * w)) for x in range(16) if abs(x + 0.5 - cx) <= w]
+    return out
+
+
+def metal_level(u: float) -> int:
+    return 6 if u < 0.18 else 5 if u < 0.38 else 4 if u < 0.62 else 3 if u < 0.85 else 2
+
+
+def golden_chalice_icon() -> Image.Image:
+    """Goldkelch: eine weite Schale mit Rubinen, darin dunkler Wein, ein Schaft mit Knauf, ein breiter Fuß."""
+    s = st.Spr()
+    rows = {2: 5.2, 3: 5.0, 4: 4.6, 5: 4.0, 6: 3.2, 7: 2.0, 8: 0.9, 9: 1.7, 10: 0.9, 11: 0.9, 12: 2.6, 13: 3.8}
+    for y, pixels in profile_shape(rows).items():
+        for x, u in pixels:
+            s.set(x, y, ("B", metal_level(u)))
+    for x in range(4, 12):
+        s.set(x, 2, ("D", 2 if x < 8 else 1))
+    for x in (5, 8, 11):
+        s.set(x, 4, ("E", 5))
+    s.set(7, 4, ("E", 3))
+    return render(s, {"B": GOLD, "D": WINE, "E": RUBY}, prefer=("B", "E", "D"))
+
+
+def jeweled_crown_icon() -> Image.Image:
+    """Juwelenkrone: ein Reif aus Gold mit drei Steinen, fünf Zacken mit Steinen obenauf, innen roter Samt."""
+    s = st.Spr()
+    for y in range(9, 13):
+        for x in range(2, 14):
+            u = (x - 2) / 11
+            s.set(x, y, ("B", metal_level(u) - (1 if y == 12 else 0)))
+    for x in range(3, 13):
+        s.set(x, 8, ("C", 3 if x < 8 else 2))
+    for px, tip in ((2, 4), (5, 6), (8, 3), (10, 6), (13, 4)):
+        for y in range(tip + 1, 9):
+            s.set(px, y, ("B", 5 if px < 8 else 3))
+        s.set(px, tip, ("E" if px in (2, 13) else "F" if px == 8 else "G", 5))
+    s.set(4, 10, ("E", 5))
+    s.set(8, 10, ("F", 5))
+    s.set(7, 10, ("F", 3))
+    s.set(11, 10, ("G", 5))
+    return render(s, {"B": GOLD, "C": VELVET, "E": RUBY, "F": SAPPHIRE, "G": EMERALD}, prefer=("E", "F", "G", "B", "C"))
+
+
+def gem_casket_icon() -> Image.Image:
+    """Edelsteinschatulle: dunkles Holz mit goldenen Ecken und Schloss, der Deckel offen, darin funkeln Steine."""
+    s = st.Spr()
+    for y in range(8, 14):
+        for x in range(2, 14):
+            corner = x in (2, 13) or y == 13
+            s.set(x, y, ("B", 5 if x == 2 else 3) if corner else ("A", 4 if y < 10 else 3 if x < 8 else 2))
+    s.set(7, 10, ("B", 5))
+    s.set(8, 10, ("B", 4))
+    s.set(7, 11, ("B", 3))
+    s.set(8, 11, ("B", 2))
+    for y in range(3, 7):
+        for x in range(3 + (6 - y) // 2, 13 + (6 - y) // 2):
+            if 0 <= x < 16:
+                s.set(x, y, ("A", 5 if y < 5 else 4))
+    for x in range(3, 13):
+        s.set(x, 7, [("E", 5), ("F", 5), ("G", 5), ("E", 6), ("F", 4)][x % 5])
+    return render(s, {"A": DARK_WOOD, "B": GOLD, "E": RUBY, "F": SAPPHIRE, "G": EMERALD}, prefer=("E", "F", "G", "B", "A"))
+
+
+# =============================================================================
+# Blocktexturen der Schätze und der Truhe (16 x 16, die Modelle nehmen die Stelle, an der ein Teil im Block liegt)
+# =============================================================================
+
+def flat(ramp: st.Ramp, fn: Callable[[int, int], int | None]) -> Image.Image:
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y in range(16):
+        for x in range(16):
+            lv = fn(x, y)
+            if lv is not None:
+                img.putpixel((x, y), ramp[max(0, min(6, lv))])
+    return img
+
+
+def overlay(img: Image.Image, pixels: dict[tuple[int, int], tuple]) -> Image.Image:
+    for (x, y), c in pixels.items():
+        img.putpixel((x, y), c)
+    return img
+
+
+def gold_texture(gems: dict[tuple[int, int], st.Ramp] | None = None) -> Image.Image:
+    """Poliertes Gold: senkrechte Glanzstreifen, dazu Steine an den angegebenen Stellen."""
+    img = flat(GOLD, lambda x, y: (5, 4, 4, 3, 5, 6, 4, 3)[(x + y // 6) % 8] - (1 if y % 5 == 4 else 0))
+    for (x, y), ramp in (gems or {}).items():
+        img.putpixel((x, y), ramp[5])
+        if x + 1 < 16:
+            img.putpixel((x + 1, y), ramp[3])
+    return img
+
+
+def mosaic() -> Image.Image:
+    """Ein Mosaik aus geschliffenen Steinen (rot, blau, grün, violett) – jede Stelle eines Modells zeigt einen anderen."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    ramps = (RUBY, SAPPHIRE, EMERALD, AMETHYST)
+    for y in range(16):
+        for x in range(16):
+            ramp = ramps[((x // 2) + (y // 2) * 3) % 4]
+            lv = 5 if (x % 2 == 0 and y % 2 == 0) else 3 if (x + y) % 2 == 0 else 4
+            img.putpixel((x, y), ramp[lv])
+    return img
+
+
+def chest_side(front: bool, top: bool) -> Image.Image:
+    """Dunkles Holz in Brettern, Eisenbänder an den Kanten und über der Fuge (vorn darauf die Schlossplatte)."""
+    def fn(x: int, y: int) -> int:
+        if top:
+            board = (y - 1) // 4
+            return 3 + (board % 2) - (1 if (y - 1) % 4 == 3 else 0) + (1 if (x + board * 3) % 7 == 0 else 0)
+        board = (y - 2) // 3
+        return 3 + (board % 2) - (1 if (y - 2) % 3 == 2 else 0) + (1 if (x * 3 + board) % 9 == 0 else 0)
+    img = flat(DARK_WOOD, fn)
+    band: dict[tuple[int, int], tuple] = {}
+    if top:
+        for y in range(16):
+            for x in (1, 2, 13, 14):
+                band[(x, y)] = IRON_DARK[4 if x in (1, 13) else 3]
+        for x in range(16):
+            band[(x, 1)] = IRON_DARK[3]
+            band[(x, 14)] = IRON_DARK[2]
+        for x, y in ((1, 4), (14, 4), (1, 11), (14, 11)):
+            band[(x, y)] = IRON[6]
+    else:
+        for y in range(16):
+            for x in (1, 14):
+                band[(x, y)] = IRON_DARK[4 if x == 1 else 3]
+        for x in range(1, 15):
+            band[(x, 5)] = IRON_DARK[4]
+            band[(x, 6)] = IRON_DARK[2]
+            band[(x, 15)] = IRON_DARK[2]
+        for x, y in ((1, 3), (14, 3), (1, 9), (14, 9), (1, 13), (14, 13)):
+            band[(x, y)] = IRON[6]
+        if front:
+            for x in range(5, 11):
+                for y in range(5, 12):
+                    band[(x, y)] = IRON_DARK[3 if x < 8 else 2]
+            for x, y in ((5, 5), (10, 5), (5, 11), (10, 11)):
+                band[(x, y)] = IRON[6]
+    return overlay(img, band)
+
+
+def chest_lock() -> Image.Image:
+    """Das Vorhängeschloss: ein goldener Körper mit einem dunklen Schlüsselloch, darüber der Bügel aus Eisen."""
+    img = gold_texture()
+    for x in range(16):
+        for y in range(16):
+            if y < 6:
+                img.putpixel((x, y), IRON[5 if x < 8 else 3])
+    for x, y in ((7, 7), (8, 7), (7, 8), (8, 8), (7, 9)):
+        img.putpixel((x, y), (20, 16, 12, 255))
+    return img
+
+
+def casket_wood() -> Image.Image:
+    """Die Seiten der Schatulle: dunkles Holz, goldene Eckbeschläge und vorn ein kleines Schloss."""
+    img = flat(DARK_WOOD, lambda x, y: 4 if (y % 3 == 0) else 3 if x % 5 else 2)
+    pixels: dict[tuple[int, int], tuple] = {}
+    for y in range(8, 16):
+        for x in (3, 4, 11, 12):
+            pixels[(x, y)] = GOLD[5 if x in (3, 11) else 3]
+    for x in range(3, 13):
+        pixels[(x, 15)] = GOLD[3]
+        pixels[(x, 11)] = GOLD[4]
+    for x, y in ((7, 12), (8, 12), (7, 13), (8, 13)):
+        pixels[(x, y)] = GOLD[5 if x == 7 else 4]
+    pixels[(7, 13)] = (24, 16, 10, 255)
+    return overlay(img, pixels)
+
+
+def casket_top() -> Image.Image:
+    img = flat(DARK_WOOD, lambda x, y: 4 if (x + y) % 5 else 3)
+    pixels: dict[tuple[int, int], tuple] = {}
+    for x in range(3, 13):
+        for y in (4, 11):
+            pixels[(x, y)] = GOLD[4]
+    for y in range(4, 12):
+        for x in (3, 12):
+            pixels[(x, y)] = GOLD[5 if x == 3 else 3]
+    for x, y in ((7, 7), (8, 7), (7, 8), (8, 8)):
+        pixels[(x, y)] = RUBY[5 if (x + y) % 2 == 0 else 3]
+    return overlay(img, pixels)
+
+
+# =============================================================================
+# Ausgabe
+# =============================================================================
+
+def build(put: Callable[[str, Image.Image], None]) -> None:
+    put("item/crypt_blade", crypt_blade())
+    put("item/frost_spear", frost_spear())
+    put("item/frost_spear_in_hand", frost_spear_in_hand())
+    put("item/tide_anchor", tide_anchor())
+    put("item/return_scroll", return_scroll())
+    put("item/vault_key", vault_key())
+    put("item/soul_chime", soul_chime())
+    put("item/trap_finder_amulet", trap_finder_amulet())
+    put("item/mirror_ring", mirror_ring())
+    put("item/truth_talisman", truth_talisman())
+    warden_icons(put)
+    design = warden_design()
+    outer, inner = armor_art.adult(design)
+    put("entity/equipment/humanoid/dungeon_warden", outer)
+    put("entity/equipment/humanoid_leggings/dungeon_warden", inner)
+    put("entity/equipment/humanoid_baby/dungeon_warden", armor_art.baby(design))
+    put("item/crypt_king_trophy", crypt_king_trophy())
+    put("item/rune_warden_trophy", rune_warden_trophy())
+    put("item/troll_father_trophy", troll_father_trophy())
+    put("item/ghost_captain_trophy", ghost_captain_trophy())
+    put("item/golden_chalice", golden_chalice_icon())
+    put("item/jeweled_crown", jeweled_crown_icon())
+    put("item/gem_casket", gem_casket_icon())
+    put("block/golden_chalice", gold_texture({(6, 7): RUBY, (9, 8): RUBY, (12, 7): RUBY, (3, 8): RUBY}))
+    put("block/golden_chalice_wine", flat(WINE, lambda x, y: 3 if (x + y) % 4 else 4))
+    put("block/jeweled_crown", gold_texture({(4, 13): RUBY, (7, 13): SAPPHIRE, (10, 13): EMERALD, (13, 13): RUBY}))
+    put("block/jeweled_crown_gem", mosaic())
+    put("block/jeweled_crown_velvet", flat(VELVET, lambda x, y: 4 if (x * 3 + y) % 5 else 3))
+    put("block/gem_casket", casket_wood())
+    put("block/gem_casket_top", casket_top())
+    put("block/gem_casket_gems", mosaic())
+    put("block/dungeon_locked_chest_side", chest_side(False, False))
+    put("block/dungeon_locked_chest_front", chest_side(True, False))
+    put("block/dungeon_locked_chest_top", chest_side(False, True))
+    put("block/dungeon_locked_chest_lock", chest_lock())
+
+
+if __name__ == "__main__":
+    sheet: dict[str, Image.Image] = {}
+    build(lambda key, img: sheet.__setitem__(key.split("/")[-1] + ("" if key.startswith("item/") else "@" + key.split("/")[0]), img))
+    small = {k: (v if v.size == (16, 16) else v.resize((16, 16), Image.NEAREST)) for k, v in sheet.items() if v.size in ((16, 16), (32, 32))}
+    st.preview(small, sys.argv[sys.argv.index("--preview") + 1] if "--preview" in sys.argv else "dungeon_spoils.png", zoom=8, cols=8)

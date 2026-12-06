@@ -56,12 +56,12 @@ import net.minecraft.world.phys.Vec3;
  * Kammern, die Spiegelkammern, die Hallen der Wächter mit ihrem Podest vor dem Gitter und die Halle des Endgegners. Möbel stehen in
  * den vier Ecken eines Felds – das Kreuz durch die Mitte, auf das die Durchgänge führen, bleibt frei.
  */
-final class DungeonFurnisher {
+public final class DungeonFurnisher {
     private static final int CELL = DungeonRealm.CELL;
     /** Woran man die Wächter und den Endgegner eines Dungeons erkennt. */
-    static final String BOSS_TAG = "kaw_dungeon_boss";
+    public static final String BOSS_TAG = "kaw_dungeon_boss";
     /** Dazu die Ebene: {@code kaw_dungeon_floor_<Ebene>}. */
-    static final String FLOOR_TAG = "kaw_dungeon_floor_";
+    public static final String FLOOR_TAG = "kaw_dungeon_floor_";
     /** Woran man die Gegner eines Dungeons erkennt. */
     static final String MOB_TAG = "kaw_dungeon_mob";
 
@@ -845,12 +845,21 @@ final class DungeonFurnisher {
             }
         }
         this.set(cx, y0, cz, this.s.trim());
-        this.chestAt(cx, y0 + 1, cz, this.facingDoor(room), ModLootTables.DUNGEON_TREASURE);
+        Direction door = this.facingDoor(room);
+        this.chestAt(cx, y0 + 1, cz, door, ModLootTables.DUNGEON_TREASURE);
         BlockState light = this.theme == DungeonTheme.SUNKEN ? DungeonBuilder.pickles(3) : DungeonBuilder.candles(3);
         for (int[] p : new int[][] {{-1, -1}, {1, -1}, {-1, 1}, {1, 1}}) {
             this.set(cx + p[0], y0 + 1, cz + p[1], light);
         }
+        // gegenüber der Tür die verschlossene Schatztruhe (seit 3.2.5): Ein Gewölbeschlüssel öffnet sie – die Wächter tragen ihn
+        this.lockedChest(cx - door.getStepX() * 4, y0, cz - door.getStepZ() * 4, door);
         this.mobs(room, 1);
+    }
+
+    /** Eine verschlossene Schatztruhe (mit der Vorderseite nach {@code facing}). */
+    private void lockedChest(int x, int y, int z, Direction facing) {
+        this.set(x, y, z, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.LOCKED_CHEST.get().defaultBlockState()
+                .setValue(io.github.sirschrolli.kingdomsatwar.dungeon.spoils.LockedChestBlock.FACING, facing));
     }
 
     private void shrine(Room room) {
@@ -1224,6 +1233,8 @@ final class DungeonFurnisher {
         for (int[] p : new int[][] {{-2, 0}, {0, 0}, {2, 0}}) {
             this.chestAt(cx + p[0], y0, cz + p[1], Direction.NORTH, ModLootTables.DUNGEON_VAULT);
         }
+        // davor die verschlossene Schatztruhe (seit 3.2.5) – den Schlüssel trägt der Endgegner
+        this.lockedChest(cx, y0, cz - 2, Direction.NORTH);
         for (int[] p : new int[][] {{-3, -2}, {3, -2}, {-3, 2}, {3, 2}}) {
             this.set(cx + p[0], y0, cz + p[1], this.random.nextBoolean() ? Blocks.GOLD_BLOCK : Blocks.RAW_GOLD_BLOCK);
         }

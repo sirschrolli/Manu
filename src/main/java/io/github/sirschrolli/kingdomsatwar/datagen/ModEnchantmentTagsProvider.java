@@ -46,5 +46,12 @@ public class ModEnchantmentTagsProvider extends EnchantmentTagsProvider {
                 ModEnchantments.WINDSTRIDE);
         this.tag(ModTags.Enchantments.LOOT_DRAGON).add(ModEnchantments.DRAGONSLAYER, ModEnchantments.DRAGONSCALE);
         this.tag(ModTags.Enchantments.LOOT_ARCANE).add(ModEnchantments.FROSTBITE, ModEnchantments.LIFESTEAL, ModEnchantments.WINDSTRIDE);
+        // seit 3.2.5: die Bücher der Tiefe – Schätze, die nur in den Truhen der Dungeons liegen
+        for (ResourceKey<Enchantment> enchantment : io.github.sirschrolli.kingdomsatwar.dungeon.spoils.DungeonEnchantments.ALL) {
+            treasure.add(enchantment);
+            order.add(enchantment);
+            this.tag(ModTags.Enchantments.LOOT_DUNGEON).add(enchantment);
+        }
+        this.tag(EnchantmentTags.DAMAGE_EXCLUSIVE).add(io.github.sirschrolli.kingdomsatwar.dungeon.spoils.DungeonEnchantments.GUARDIAN_BANE);
     }
 }

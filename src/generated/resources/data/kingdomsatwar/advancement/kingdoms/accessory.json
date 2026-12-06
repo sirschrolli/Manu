@@ -181,6 +181,16 @@
       },
       "trigger": "minecraft:inventory_changed"
     },
+    "mirror_ring": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:mirror_ring"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
     "moon_amulet": {
       "conditions": {
         "items": [
@@ -301,11 +311,31 @@
       },
       "trigger": "minecraft:inventory_changed"
     },
+    "trap_finder_amulet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:trap_finder_amulet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
     "traveler_belt": {
       "conditions": {
         "items": [
           {
             "items": "kingdomsatwar:traveler_belt"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "truth_talisman": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:truth_talisman"
           }
         ]
       },
@@ -388,7 +418,10 @@
       "beacon_ring",
       "chain_belt",
       "captain_amulet",
-      "rose_bracelet"
+      "rose_bracelet",
+      "trap_finder_amulet",
+      "mirror_ring",
+      "truth_talisman"
     ]
   ],
   "sends_telemetry_event": true

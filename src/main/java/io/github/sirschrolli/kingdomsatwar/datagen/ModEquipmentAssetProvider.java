@@ -36,6 +36,7 @@ public class ModEquipmentAssetProvider extends EquipmentAssetProvider {
         humanoid(output, io.github.sirschrolli.kingdomsatwar.registry.FlameGear.EMBERWALKER_ASSET);
         humanoid(output, io.github.sirschrolli.kingdomsatwar.registry.PhaseGear.VOIDWALKER_ASSET);
         humanoid(output, io.github.sirschrolli.kingdomsatwar.registry.EchoGear.LISTENER_ASSET);
+        humanoid(output, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.WARDEN_ASSET);  // seit 3.2.5: die Wächterrüstung
         // Die Krone sitzt nur auf dem Kopf
         output.accept(ModEquipment.CROWN_ASSET, EquipmentClientInfo.builder()
                 .addLayers(EquipmentClientInfo.LayerType.HUMANOID, new EquipmentClientInfo.Layer(ModEquipment.CROWN_ASSET.identifier()))

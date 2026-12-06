@@ -61,6 +61,16 @@ public final class WornAccessories {
         return player.getData(ModAttachments.ACCESSORIES);
     }
 
+    /** Trägt der Spieler dieses Teil (an irgendeinem Platz)? */
+    public static boolean wears(Player player, Accessory accessory) {
+        for (ItemStack stack : of(player).stacks()) {
+            if (stack.getItem() instanceof AccessoryItem item && item.accessory() == accessory) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Setzt das Zubehör (wird an alle verschickt, die den Spieler sehen) und passt auf dem Server die Werte an. */
     public static void set(Player player, Worn worn) {
         boolean hadBackpack = back(player).getItem() instanceof io.github.sirschrolli.kingdomsatwar.backpack.BackpackItem;

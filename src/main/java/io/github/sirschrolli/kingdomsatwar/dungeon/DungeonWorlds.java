@@ -443,6 +443,22 @@ public final class DungeonWorlds {
         exit(player, worlds, dungeon, bane);
     }
 
+    /**
+     * Die Schriftrolle der Heimkehr (seit 3.2.5): sofort hinaus, wie durch den hellen Schlund und mit aller Beute – auch unter „Kein
+     * Zurück“ und ohne die anderen („nur gemeinsam“ gilt für sie nicht).
+     */
+    public static boolean escape(ServerPlayer player) {
+        if (!isRealm(player.level())) {
+            return false;
+        }
+        DungeonWorlds worlds = of(player.level().getServer());
+        Dungeon dungeon = worlds.byIndex(DungeonRealm.index(player.getX()));
+        DungeonBane bane = dungeon != null ? DungeonBane.byId(dungeon.bane) : null;
+        exit(player, worlds, dungeon, bane);
+        LAST_PASS.put(player.getUUID(), player.level().getGameTime());
+        return true;
+    }
+
     /** Am Tor zurückgewiesen: eine Nachricht und ein Stoß zurück. */
     private static void refuse(ServerPlayer player, Component message) {
         player.sendOverlayMessage(message.copy().withStyle(ChatFormatting.RED));
@@ -480,7 +496,7 @@ public final class DungeonWorlds {
     // =====================================================================================
 
     /** Auf welcher Ebene ein Wächter wacht (aus seinem Zeichen) – oder −1. */
-    static int floorOf(Entity boss) {
+    public static int floorOf(Entity boss) {
         for (String tag : boss.entityTags()) {
             if (tag.startsWith(DungeonFurnisher.FLOOR_TAG)) {
                 try {

@@ -152,12 +152,13 @@ public final class DungeonBaneEvents {
         LivingEntity target = event.getEntity();
         DungeonBane bane = playerBane(target);
         if (bane != null) {
+            // (wer den Talisman der Wahrheit trägt, den trifft ein Fluch nur halb: SpoilsEvents.weaken)
             switch (bane) {
-                case THIN_SKIN -> event.setAmount(event.getAmount() * 1.5f);
+                case THIN_SKIN -> event.setAmount(event.getAmount() * io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.weaken(target, 1.5f));
                 case IRON_SKIN -> event.setAmount(event.getAmount() * 0.75f);
                 case GLASS_BONES -> {
                     if (event.getSource().is(DamageTypes.FALL)) {
-                        event.setAmount(event.getAmount() * 3.0f);
+                        event.setAmount(event.getAmount() * io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.weaken(target, 3.0f));
                     }
                 }
                 case FEATHER_FALL -> {
@@ -167,12 +168,12 @@ public final class DungeonBaneEvents {
                 }
                 case BURNING_BLOOD -> {
                     if (event.getSource().is(DamageTypeTags.IS_FIRE)) {
-                        event.setAmount(event.getAmount() * 2.0f);
+                        event.setAmount(event.getAmount() * io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.weaken(target, 2.0f));
                     }
                 }
                 case BLOODSUCKERS -> {
                     if (event.getSource().getEntity() instanceof Mob mob && mob.isAlive()) {
-                        mob.heal(event.getAmount());
+                        mob.heal(event.getAmount() * (io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.truth(target) ? 0.5f : 1.0f));
                     }
                 }
                 default -> { }
@@ -182,7 +183,8 @@ public final class DungeonBaneEvents {
         // Treffer gegen Gegner im Dungeon
         if (target instanceof Mob && event.getSource().getEntity() instanceof ServerPlayer player) {
             DungeonBane hers = playerBane(player);
-            if (hers == DungeonBane.ARROW_PROOF && event.getSource().is(DamageTypeTags.IS_PROJECTILE)) {
+            if (hers == DungeonBane.ARROW_PROOF && event.getSource().is(DamageTypeTags.IS_PROJECTILE)
+                    && !(io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.truth(player) && player.getRandom().nextBoolean())) {
                 event.setCanceled(true);
                 target.level().playSound(null, target.blockPosition(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.HOSTILE, 0.8f, 1.2f);
             } else if (hers == DungeonBane.BLOOD_THIRST) {
@@ -195,7 +197,8 @@ public final class DungeonBaneEvents {
     @SubscribeEvent
     static void onHeal(LivingHealEvent event) {
         if (playerBane(event.getEntity()) == DungeonBane.BLOOD_THIN && event.getAmount() <= 1.0f
-                && !event.getEntity().hasEffect(MobEffects.REGENERATION)) {
+                && !event.getEntity().hasEffect(MobEffects.REGENERATION)
+                && !(io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.truth(event.getEntity()) && event.getEntity().getRandom().nextBoolean())) {
             event.setCanceled(true);
         }
     }

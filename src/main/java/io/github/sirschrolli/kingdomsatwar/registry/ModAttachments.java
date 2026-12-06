@@ -138,6 +138,15 @@ public final class ModAttachments {
                             .fieldOf("chests"))
                     .copyOnDeath().build());
 
+    /**
+     * „Grabesruhe“ (seit 3.2.5, ein Buch der Tiefe aus den Dungeons): was ein Spieler beim Tod behielt – er bekommt es beim
+     * Wiedererwachen zurück. Übersteht den Tod und einen Neustart.
+     */
+    public static final Supplier<AttachmentType<java.util.List<io.github.sirschrolli.kingdomsatwar.dungeon.DungeonLoot.Slot>>> GRAVE_KEEP =
+            ATTACHMENTS.register("grave_keep", () -> AttachmentType.<java.util.List<io.github.sirschrolli.kingdomsatwar.dungeon.DungeonLoot.Slot>>builder(
+                            () -> java.util.List.of())
+                    .serialize(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonLoot.Slot.CODEC.listOf().fieldOf("items")).copyOnDeath().build());
+
     /** Die laufenden Kämpfe in den Kampfdimensionen der großen Bosse (an der Oberwelt). */
     public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.arena.BossFights>> BOSS_FIGHTS = ATTACHMENTS.register(
             "boss_fights", () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.arena.BossFights::new)

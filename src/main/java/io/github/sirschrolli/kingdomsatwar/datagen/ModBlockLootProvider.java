@@ -228,6 +228,13 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
                 io.github.sirschrolli.kingdomsatwar.registry.AbyssBlocks.WORLD_EATER_TROPHY)) {
             dropSelf(block.get());
         }
+        // die Beute der Dungeons (3.2.5): Trophäen und Schätze nimmt man wieder mit
+        for (var block : io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.trophies()) {
+            dropSelf(block.get());
+        }
+        for (var block : io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.treasures()) {
+            dropSelf(block.get());
+        }
         // Leerenmoos: mit Behutsamkeit das Moos, sonst der Stein darunter
         add(io.github.sirschrolli.kingdomsatwar.registry.VoidBlocks.VOID_MOSS.get(), block -> createSingleItemTableWithSilkTouch(block,
                 io.github.sirschrolli.kingdomsatwar.registry.VoidBlocks.VOID_STONE.base().get()));

@@ -88,7 +88,7 @@ public final class DungeonTraps {
     /** So lange nach dem Betreten bricht eine Bröckelplatte weg, und so lange bleibt sie fort. */
     static final int CRUMBLE_DELAY = 12;
     static final int CRUMBLE_BACK = 160;
-    static final String TRAP_ARROW = "kaw_trap_arrow";
+    public static final String TRAP_ARROW = "kaw_trap_arrow";
 
     // =====================================================================================
     // Wo die Fallen liegen
@@ -259,10 +259,11 @@ public final class DungeonTraps {
 
     /** Wer auf ausgefahrenen Stacheln steht: verletzt und gebremst. */
     public static void impale(ServerLevel level, LivingEntity living) {
-        if (immune(living)) {
+        // (die ganze Wächterrüstung schützt ganz; mit Fallengespür bremsen die Stacheln nicht – den Schaden mindert SpoilsEvents)
+        if (immune(living) || io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.trapFactor(living) <= 0.0f) {
             return;
         }
-        if (living.hurtServer(level, trap(level), 3.0f)) {
+        if (living.hurtServer(level, trap(level), 3.0f) && io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.trapSense(living) == 0) {
             living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 25, 1, false, false, false));
         }
     }
@@ -303,7 +304,8 @@ public final class DungeonTraps {
             realm.sendParticles(ParticleTypes.LAVA, x, y, z, 1, 0.1, 0.1, 0.1, 0.0);
         }
         AABB column = new AABB(pos.getX(), y, pos.getZ(), pos.getX() + 1.0, y + 3.0, pos.getZ() + 1.0);
-        for (LivingEntity living : realm.getEntitiesOfClass(LivingEntity.class, column, e -> e.isAlive() && !immune(e))) {
+        for (LivingEntity living : realm.getEntitiesOfClass(LivingEntity.class, column, e -> e.isAlive() && !immune(e)
+                && io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.trapFactor(e) > 0.0f)) {
             switch (theme) {
                 case FORGE -> {
                     living.igniteForSeconds(4.0f);
@@ -363,6 +365,69 @@ public final class DungeonTraps {
             LAYOUTS.clear();
         }
         return layout;
+    }
+
+    /** Eine Falle, wie das Fallenfinder-Amulett und die Seelenglocke sie zeigen: wo (die sichtbare Fläche) und in welcher Farbe. */
+    public record Mark(Vec3 at, int color) {}
+
+    /** Stacheln rot, Pfeilschlitze und Druckplatten orange, Düsen violett, Bröckelplatten gelb. */
+    public static final int MARK_SPIKES = 0xFF3B30;
+    public static final int MARK_DARTS = 0xFF9F0A;
+    public static final int MARK_VENTS = 0xBF5AF2;
+    public static final int MARK_CRUMBLE = 0xFFD60A;
+
+    /** Alle Fallen um {@code entity} auf seiner Ebene, höchstens {@code radius} Blöcke entfernt. */
+    public static List<Mark> trapsNear(DungeonWorlds.Dungeon dungeon, Entity entity, double radius) {
+        List<Mark> out = new ArrayList<>();
+        int floor = DungeonRealm.floorOf(entity.getY() + 0.1);
+        int[] cell = DungeonRealm.cell(dungeon.index(), entity.getX(), entity.getZ());
+        if (floor < 0 || cell == null || dungeon.floorsBuilt() <= floor) {
+            return out;
+        }
+        DungeonPlan plan = dungeon.plan();
+        BlockPos corner = DungeonRealm.corner(dungeon.index());
+        int reach = (int) Math.ceil(radius / DungeonRealm.CELL) + 1;
+        double r2 = radius * radius;
+        java.util.Set<Integer> seen = new java.util.HashSet<>();
+        for (int di = -reach; di <= reach; di++) {
+            for (int dj = -reach; dj <= reach; dj++) {
+                Room room = plan.roomAt(floor, cell[0] + di, cell[1] + dj);
+                if (room == null || !seen.add(room.id) || room.kind != Kind.TRAP && room.kind != Kind.PASSAGE) {
+                    continue;
+                }
+                Layout layout = layoutOf(dungeon, room);
+                if (layout == null) {
+                    continue;
+                }
+                for (BlockPos local : layout.spikes()) {
+                    mark(out, corner.offset(local), 0.5, 0.2, 0.5, MARK_SPIKES, entity, r2);
+                }
+                for (Dart dart : layout.darts()) {
+                    mark(out, corner.offset(dart.pos()), 0.5 + dart.facing().getStepX() * 0.62, 0.45, 0.5 + dart.facing().getStepZ() * 0.62,
+                            MARK_DARTS, entity, r2);
+                }
+                for (BlockPos local : layout.ventsA()) {
+                    mark(out, corner.offset(local), 0.5, 1.08, 0.5, MARK_VENTS, entity, r2);
+                }
+                for (BlockPos local : layout.ventsB()) {
+                    mark(out, corner.offset(local), 0.5, 1.08, 0.5, MARK_VENTS, entity, r2);
+                }
+                for (BlockPos local : layout.crumble()) {
+                    mark(out, corner.offset(local), 0.5, 1.06, 0.5, MARK_CRUMBLE, entity, r2);
+                }
+                if (layout.plate() != null) {
+                    mark(out, corner.offset(layout.plate()), 0.5, 0.12, 0.5, MARK_DARTS, entity, r2);
+                }
+            }
+        }
+        return out;
+    }
+
+    private static void mark(List<Mark> out, BlockPos pos, double dx, double dy, double dz, int color, Entity entity, double r2) {
+        Vec3 at = new Vec3(pos.getX() + dx, pos.getY() + dy, pos.getZ() + dz);
+        if (at.distanceToSqr(entity.position()) <= r2) {
+            out.add(new Mark(at, color));
+        }
     }
 
     @SubscribeEvent

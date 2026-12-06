@@ -32,7 +32,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 public final class DungeonLoot {
     /** Ein Platz im Gepäck und was darin bleibt. */
     public record Slot(int slot, ItemStack stack) {
-        static final Codec<Slot> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+        public static final Codec<Slot> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.INT.fieldOf("slot").forGetter(Slot::slot),
                 ItemStack.CODEC.fieldOf("stack").forGetter(Slot::stack)
         ).apply(instance, Slot::new));
@@ -86,6 +86,11 @@ public final class DungeonLoot {
                 continue;
             }
             inventory.setItem(k, ItemStack.EMPTY);
+            // Grabesruhe (seit 3.2.5, ein Buch der Tiefe): bleibt ganz – auch Beute aus den Truhen
+            if (io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.graveRest(stack)) {
+                kept.add(new Slot(k, stack));
+                continue;
+            }
             if (marked(stack)) {
                 continue;
             }

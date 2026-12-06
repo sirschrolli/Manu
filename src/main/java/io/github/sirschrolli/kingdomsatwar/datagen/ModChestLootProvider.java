@@ -544,6 +544,7 @@ public class ModChestLootProvider implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.CHAINMAIL_HELMET).setWeight(1))
                         .add(LootItem.lootTableItem(Items.SHIELD).setWeight(1))
                         .add(EmptyLootItem.emptyItem().setWeight(12)))
+                .withPool(this.minorSpoils(0.06f, 0))
                 .apply(mark));
         this.output.accept(ModLootTables.DUNGEON_TREASURE, coins(LootTable.lootTable().withPool(crystals(8, 6)), 3, 9, 1, 3, 0.1f)
                 .withPool(pool(3, 5, item(Items.GOLD_INGOT, 5, 1, 4), item(Items.EMERALD, 4, 1, 3), item(ModItems.GEMSTONE.get(), 3, 1, 2),
@@ -553,6 +554,8 @@ public class ModChestLootProvider implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.BOOK).apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.enchantments)))
                         .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.3f)))
                 .withPool(riddleMap(0.08f))
+                .withPool(this.minorSpoils(0.35f, 4))
+                .withPool(this.majorSpoils(0.08f))
                 .apply(mark));
         this.output.accept(ModLootTables.DUNGEON_SECRET, coins(LootTable.lootTable().withPool(crystals(10, 8)), 4, 12, 2, 4, 0.2f)
                 .withPool(pool(3, 6, item(Items.GOLD_INGOT, 5, 2, 5), item(Items.EMERALD, 4, 2, 4), item(ModItems.GEMSTONE.get(), 3, 1, 3),
@@ -562,6 +565,9 @@ public class ModChestLootProvider implements LootTableSubProvider {
                 .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
                         .add(LootItem.lootTableItem(Items.BOOK).apply(this.enchanted(12, 24)))
                         .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.5f)))
+                .withPool(this.minorSpoils(0.5f, 5))
+                .withPool(this.majorSpoils(0.15f))
+                .withPool(this.rare(io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.RETURN_SCROLL.get(), 0.02f))
                 .apply(mark));
         this.output.accept(ModLootTables.DUNGEON_VAULT, coins(LootTable.lootTable().withPool(crystals(16, 12)), 6, 16, 3, 7, 0.5f)
                 .withPool(pool(4, 7, item(Items.GOLD_INGOT, 5, 3, 7), item(Items.DIAMOND, 3, 1, 3), item(Items.EMERALD, 4, 2, 6),
@@ -579,7 +585,64 @@ public class ModChestLootProvider implements LootTableSubProvider {
                 .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
                         .add(LootItem.lootTableItem(Items.ENCHANTED_GOLDEN_APPLE))
                         .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.04f)))
+                .withPool(this.majorSpoils(1.0f))
+                .withPool(this.minorSpoils(1.0f, 4))
+                .withPool(this.rare(io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.RETURN_SCROLL.get(), 0.05f))
                 .apply(mark));
+        // die verschlossene Schatztruhe (seit 3.2.5): nur mit einem Gewölbeschlüssel – darin das Beste
+        this.output.accept(ModLootTables.DUNGEON_LOCKED, coins(LootTable.lootTable().withPool(crystals(14, 10)), 5, 14, 3, 6, 0.3f)
+                .withPool(pool(3, 5, item(Items.GOLD_INGOT, 5, 2, 6), item(Items.DIAMOND, 3, 1, 3), item(Items.EMERALD, 4, 2, 5),
+                        item(ModItems.GEMSTONE.get(), 4, 1, 3), item(Items.EXPERIENCE_BOTTLE, 3, 2, 6), item(Items.GOLDEN_APPLE, 2, 1, 1)))
+                .withPool(this.majorSpoils(0.6f))
+                .withPool(this.minorSpoils(1.0f, 5))
+                .withPool(this.rare(io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.RETURN_SCROLL.get(), 0.06f))
+                .apply(mark));
+    }
+
+    /**
+     * Die großen Stücke der Dungeonbeute (seit 3.2.5): Gruftklinge, Frostspeer, Gezeitenanker, ein Teil der Wächterrüstung, das Zubehör
+     * der Dungeons, die Seelenglocke – eines davon, mit {@code chance}.
+     */
+    private LootPool.Builder majorSpoils(float chance) {
+        LootPool.Builder pool = LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                .add(LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.CRYPT_BLADE.get()).setWeight(3))
+                .add(LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.FROST_SPEAR.get()).setWeight(3))
+                .add(LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.TIDE_ANCHOR.get()).setWeight(3))
+                .add(LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.SOUL_CHIME.get()).setWeight(2));
+        for (var piece : io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.wardenSet()) {
+            pool.add(LootItem.lootTableItem(piece.get()).setWeight(2));
+        }
+        for (var accessory : io.github.sirschrolli.kingdomsatwar.accessory.Accessory.values()) {
+            if (accessory.dungeon()) {
+                pool.add(LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.AccessoryItems.get(accessory)).setWeight(2));
+            }
+        }
+        if (chance < 1.0f) {
+            pool.when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(chance));
+        }
+        return pool;
+    }
+
+    /** Die Schätze der Dungeons (Goldkelch, Edelsteinschatulle, Juwelenkrone) und – mit Gewicht {@code books} – ein Buch der Tiefe. */
+    private LootPool.Builder minorSpoils(float chance, int books) {
+        LootPool.Builder pool = LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                .add(LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.GOLDEN_CHALICE.get()).setWeight(4))
+                .add(LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.GEM_CASKET.get()).setWeight(3))
+                .add(LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.JEWELED_CROWN.get()).setWeight(2));
+        if (books > 0) {
+            pool.add(LootItem.lootTableItem(Items.BOOK).setWeight(books).apply(EnchantRandomlyFunction.randomEnchantment()
+                    .withOneOf(this.enchantments.getOrThrow(io.github.sirschrolli.kingdomsatwar.registry.ModTags.Enchantments.LOOT_DUNGEON))));
+        }
+        if (chance < 1.0f) {
+            pool.when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(chance));
+        }
+        return pool;
+    }
+
+    /** Ein seltenes Stück, mit {@code chance}. */
+    private LootPool.Builder rare(ItemLike item, float chance) {
+        return LootPool.lootPool().setRolls(ContextIntProviders.exactly(1)).add(LootItem.lootTableItem(item))
+                .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(chance));
     }
 
     /**
@@ -786,7 +849,7 @@ public class ModChestLootProvider implements LootTableSubProvider {
         LootPool.Builder accessories = LootPool.lootPool().setRolls(ContextIntProviders.exactly(1));
         for (var entry : io.github.sirschrolli.kingdomsatwar.registry.AccessoryItems.ITEMS.entrySet()) {
             // (das Blutmondamulett gibt es nur aus den Splittern des Blutmonds)
-            if (!entry.getKey().relic() && entry.getKey() != io.github.sirschrolli.kingdomsatwar.accessory.Accessory.BLOOD_MOON_AMULET) {
+            if (!entry.getKey().special() && entry.getKey() != io.github.sirschrolli.kingdomsatwar.accessory.Accessory.BLOOD_MOON_AMULET) {
                 accessories.add(LootItem.lootTableItem(entry.getValue().get()));
             }
         }

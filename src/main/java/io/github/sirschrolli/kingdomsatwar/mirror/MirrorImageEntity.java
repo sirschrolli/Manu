@@ -17,6 +17,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -82,6 +83,12 @@ public class MirrorImageEntity extends Monster implements RangedAttackMob, Cross
      * seiner Waffe, aber verwundbar wie jedes Wesen, und sein Name steht nicht in Spiegelschrift.
      */
     private boolean shade;
+    /**
+     * Ein Verbündeter (seit 3.2.5, der Ring der Spiegelbilder aus den Dungeons): Er kämpft für den Spieler, den er spiegelt, statt gegen
+     * ihn – gegen den, der ihn eben traf, und danach gegen die Monster ringsum –, bis er nach {@link #allyTicks} verblasst.
+     */
+    private boolean ally;
+    private int allyTicks;
 
     private final MeleeAttackGoal melee = new MeleeAttackGoal(this, 1.15, true);
     private final RangedBowAttackGoal<MirrorImageEntity> bowGoal = new RangedBowAttackGoal<>(this, 1.0, 25, 16.0f);
@@ -175,6 +182,71 @@ public class MirrorImageEntity extends Monster implements RangedAttackMob, Cross
         return this.shade;
     }
 
+    /**
+     * Macht das Spiegelbild zum Verbündeten seines Spielers: Es greift keine Spieler an, nur Monster (zuerst {@code foe}), und
+     * verblasst nach {@code ticks}. Erfahrung bringt es keine.
+     */
+    public void makeAlly(int ticks, @Nullable LivingEntity foe) {
+        this.ally = true;
+        this.allyTicks = ticks;
+        this.xpReward = 0;
+        this.targetSelector.removeAllGoals(goal -> true);
+        this.setTarget(foe);
+    }
+
+    public boolean isAlly() {
+        return this.ally;
+    }
+
+    /** Ist es der Verbündete dieses Wesens (des Spielers, den es spiegelt)? */
+    public boolean isAllyOf(Entity entity) {
+        return this.ally && this.original != null && this.original.equals(entity.getUUID());
+    }
+
+    @Override
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
+        if (!this.ally) {
+            return;
+        }
+        if (--this.allyTicks <= 0) {
+            // es verblasst: ein Klirren, ein paar Splitter, fort
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.GLASS.defaultBlockState()), this.getX(), this.getY(0.5),
+                    this.getZ(), 30, 0.3, 0.7, 0.3, 0.08);
+            level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0f, 1.4f);
+            this.discard();
+            return;
+        }
+        LivingEntity target = this.getTarget();
+        if (target == null || !target.isAlive() || target instanceof Player || this.tickCount % 20 == 0 && target.distanceToSqr(this) > 24.0 * 24.0) {
+            this.setTarget(this.foe(level));
+        }
+    }
+
+    /** Wen der Verbündete als Nächstes angreift: wer seinen Spieler zuletzt traf, sonst das nächste Monster in seiner Nähe. */
+    private @Nullable LivingEntity foe(ServerLevel level) {
+        Player owner = this.original != null ? level.getPlayerByUUID(this.original) : null;
+        if (owner != null) {
+            LivingEntity attacker = owner.getLastHurtByMob();
+            if (attacker != null && attacker.isAlive() && !(attacker instanceof Player) && attacker.distanceToSqr(this) < 20.0 * 20.0) {
+                return attacker;
+            }
+        }
+        Entity center = owner != null ? owner : this;
+        LivingEntity best = null;
+        double nearest = Double.MAX_VALUE;
+        for (net.minecraft.world.entity.Mob mob : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, center.getBoundingBox().inflate(16.0),
+                m -> m instanceof net.minecraft.world.entity.monster.Enemy && m.isAlive() && m != this
+                        && !(m instanceof MirrorImageEntity image && image.ally))) {
+            double d = mob.distanceToSqr(this);
+            if (d < nearest) {
+                nearest = d;
+                best = mob;
+            }
+        }
+        return best;
+    }
+
     /** Ein Name in Spiegelschrift. */
     public static String mirrorWriting(String name) {
         return new StringBuilder(name).reverse().toString();
@@ -231,6 +303,10 @@ public class MirrorImageEntity extends Monster implements RangedAttackMob, Cross
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (this.ally) {
+            // ein Verbündeter: Spieler gehen ihm nichts an, Monster und alles andere verwunden ihn wie jedes Wesen
+            return !(source.getEntity() instanceof Player) && super.hurtServer(level, source, amount);
+        }
         if (this.shade || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return super.hurtServer(level, source, amount);
         }
@@ -355,6 +431,9 @@ public class MirrorImageEntity extends Monster implements RangedAttackMob, Cross
         if (this.shade) {
             output.putBoolean("Shade", true);
         }
+        if (this.ally) {
+            output.putInt("AllyTicks", this.allyTicks);
+        }
     }
 
     @Override
@@ -368,6 +447,10 @@ public class MirrorImageEntity extends Monster implements RangedAttackMob, Cross
             this.setDropChance(slot, 0.0f);
         }
         this.reassessWeaponGoal();
+        int allyTicks = input.getIntOr("AllyTicks", -1);
+        if (allyTicks >= 0) {
+            this.makeAlly(allyTicks, null);
+        }
     }
 
     @Override

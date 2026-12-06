@@ -61,9 +61,15 @@ ITEMS: dict[str, tuple[str, float, float]] = {
     "bola": ("minecraft:item/generated", 1.5, 0.75),
     # die Stechpuppe (2.5.2): in der Hand wie ein Rüstungsständer, nur plastisch
     "quintain": ("minecraft:item/generated", 1.25, 0.5),
+    # die Waffen der Dungeons (3.2.5): Gruftklinge und Gezeitenanker wie Schwerter, der Frostspeer wie der Wurfspeer
+    "crypt_blade": ("minecraft:item/handheld", 0.75, 0.5),
+    "tide_anchor": ("minecraft:item/handheld", 1.0, 0.5),
+    "frost_spear": ("minecraft:item/handheld", 0.75, 0.5),
+    "frost_spear_in_hand": ("minecraft:item/spear_in_hand", 0.75, 0.5),
 }
 # Gegenstände mit eigener Haltung (siehe unten), die nicht wie Götzenbild oder Apfel in fremder Hand liegen
-OWN_HOLD = {"throwing_knife", "throwing_axe", "javelin", "javelin_in_hand", "bola"}
+OWN_HOLD = {"throwing_knife", "throwing_axe", "javelin", "javelin_in_hand", "bola", "crypt_blade", "tide_anchor", "frost_spear",
+            "frost_spear_in_hand"}
 
 # Seit 0.88: die übrigen Gegenstände, die man in die Hand nimmt – Barren, Steine, Schuppen, Monsterteile, Runen, Münzen,
 # Essen und Trinken, Hörner, Kronen, Laternen … (nicht: Fische, Spawn-Eier, Pflanzen, Saatgut, Bausätze, Pläne und Papier).
@@ -115,6 +121,9 @@ GROUPS: dict[tuple[float, float], list[str]] = {
         "ember_fang", "werewolf_claw", "crab_claw", "shark_tooth", "bog_root", "dragon_horn", "tide_horn", "gemstone_crown",
         "shattered_crown", "rift_key", "angler_lure",
         "chronicle",
+        # die Beute der Dungeons (3.2.5): Schlüssel, Glocke, Schriftrolle, Trophäen, Schätze
+        "vault_key", "soul_chime", "return_scroll", "crypt_king_trophy", "rune_warden_trophy", "troll_father_trophy",
+        "ghost_captain_trophy", "golden_chalice", "jeweled_crown", "gem_casket",
     ],
 }
 # das Zubehör (2.0): Ringe, Amulette, Armreife, Gürtel – Schmuck, gleichmäßig dünn
@@ -125,6 +134,8 @@ ACCESSORIES = [
     "traveler_belt", "power_belt", "leaper_belt", "swimmer_belt", "vitality_belt",
     # die Relikte der Hüter der Wunder
     "jailer_bracelet", "chorus_ring", "archivist_amulet", "beacon_ring", "chain_belt", "captain_amulet", "rose_bracelet",
+    # das Zubehör der Dungeons (3.2.5)
+    "trap_finder_amulet", "mirror_ring", "truth_talisman",
 ]
 GROUPS |= {
     (1.0, 0.45): ACCESSORIES,
@@ -200,6 +211,11 @@ DISPLAY["bola"] = {**hands("thirdperson", (-90, 0, 180), (0.27, 1.0, -3.03), 0.5
 # genau wie der Dreizack von Minecraft (dieselbe Lage der Spitze), in fremder Hand im hoch erhobenen Arm, die Spitze voraus.
 THROWING = {
     "javelin_throwing": ("kingdomsatwar:item/relief/javelin_in_hand", {
+        **hands("firstperson", (0, -90, -20), (5.0, -1.77, 0.93), (1.36, 1.36, 0.68)),
+        **hands("thirdperson", (-170, 90, -45), (0, -6.13, 1.27), (1.7, 1.7, 0.85)),
+    }),
+    # der Frostspeer (3.2.5) wird ausgeholt wie der Wurfspeer
+    "frost_spear_throwing": ("kingdomsatwar:item/relief/frost_spear_in_hand", {
         **hands("firstperson", (0, -90, -20), (5.0, -1.77, 0.93), (1.36, 1.36, 0.68)),
         **hands("thirdperson", (-170, 90, -45), (0, -6.13, 1.27), (1.7, 1.7, 0.85)),
     }),

@@ -323,6 +323,10 @@ public final class VillageTrades {
                 list.add(Offer.sell(Items.COBBLESTONE, 32, 4));
                 list.add(Offer.sell(Items.LEATHER, 6, 8));
                 list.add(Offer.sell(Items.EMERALD, 1, 6));
+                // seit 3.2.5: die Schätze aus den Dungeons kauft er teuer (verkaufen tut er sie nicht – die gibt es nur dort)
+                list.add(Offer.sell(io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.GOLDEN_CHALICE.get().asItem(), 1, 45));
+                list.add(Offer.sell(io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.GEM_CASKET.get().asItem(), 1, 70));
+                list.add(Offer.sell(io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.JEWELED_CROWN.get().asItem(), 1, 110));
                 list.add(Offer.buy(Items.EMERALD, 1, 12));
                 list.add(Offer.buy(Items.TORCH, 16, 4));
                 list.add(Offer.buy(Items.LANTERN, 2, 8));

@@ -397,6 +397,8 @@ public class ModModelProvider extends ModelProvider {
         JailModels.items(items);
         DungeonModels.register(blocks);  // seit 3.2.5: Dungeons
         DungeonModels.items(items);
+        DungeonSpoilsModels.register(blocks);  // seit 3.2.5: die Beute der Dungeons
+        DungeonSpoilsModels.items(items);
         AdventureModels.register(blocks);
         AdventureModels.registerItems(items);
         // Verhandeln (3.0.2): das Ehrenwort und die Urkunde des Gesandten
@@ -955,14 +957,19 @@ public class ModModelProvider extends ModelProvider {
      * Schulter wie der Dreizack ({@code relief/javelin_throwing}).
      */
     static void javelin(ItemModelGenerators items, Item item) {
+        spear(items, item, "javelin");
+    }
+
+    /** Wie der Wurfspeer – auch für den Frostspeer aus den Dungeons (3.2.5): Bilder {@code <name>}, {@code relief/<name>_in_hand} usw. */
+    static void spear(ItemModelGenerators items, Item item, String name) {
         net.minecraft.client.renderer.item.ItemModel.Unbaked flat = net.minecraft.client.data.models.model.ItemModelUtils.plainModel(
                 items.createFlatItemModel(item, ModelTemplates.FLAT_ITEM));
         net.minecraft.client.renderer.item.ItemModel.Unbaked relief = net.minecraft.client.data.models.model.ItemModelUtils.plainModel(
-                KingdomsAtWar.id("item/relief/javelin"));
+                KingdomsAtWar.id("item/relief/" + name));
         net.minecraft.client.renderer.item.ItemModel.Unbaked held = net.minecraft.client.data.models.model.ItemModelUtils.conditional(
                 net.minecraft.client.data.models.model.ItemModelUtils.isUsingItem(),
-                net.minecraft.client.data.models.model.ItemModelUtils.plainModel(KingdomsAtWar.id("item/relief/javelin_throwing")),
-                net.minecraft.client.data.models.model.ItemModelUtils.plainModel(KingdomsAtWar.id("item/relief/javelin_in_hand")));
+                net.minecraft.client.data.models.model.ItemModelUtils.plainModel(KingdomsAtWar.id("item/relief/" + name + "_throwing")),
+                net.minecraft.client.data.models.model.ItemModelUtils.plainModel(KingdomsAtWar.id("item/relief/" + name + "_in_hand")));
         items.itemModelOutput.accept(item, net.minecraft.client.data.models.model.ItemModelUtils.select(
                 new net.minecraft.client.renderer.item.properties.select.DisplayContext(), held,
                 net.minecraft.client.data.models.model.ItemModelUtils.when(java.util.List.of(net.minecraft.world.item.ItemDisplayContext.GUI), flat),

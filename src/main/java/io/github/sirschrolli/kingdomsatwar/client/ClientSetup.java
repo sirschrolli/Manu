@@ -448,6 +448,9 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.WORLD_CHUNK.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.abyss.WorldChunkRenderer::new);
         event.registerBlockEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.AbyssBlocks.WORLD_EATER_TROPHY_ENTITY.get(),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.abyss.WorldEaterTrophyRenderer::new);
+        // seit 3.2.5: die Trophäen der Endgegner der Dungeons
+        event.registerBlockEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.TROPHY_ENTITY.get(),
+                io.github.sirschrolli.kingdomsatwar.client.dungeon.DungeonTrophyRenderer::new);
         event.registerBlockEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.AbyssBlocks.SEAL_SHARD_ENTITY.get(),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.abyss.SealShardRenderer::new);
         // seit 3.0.1: die Wappen auf den Grenzsteinen

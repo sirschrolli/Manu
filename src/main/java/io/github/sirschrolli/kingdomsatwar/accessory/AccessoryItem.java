@@ -44,6 +44,11 @@ public class AccessoryItem extends Item {
         if (this.accessory.relic()) {
             builder.accept(Component.translatable("accessory.kingdomsatwar.relic").withStyle(ChatFormatting.LIGHT_PURPLE));
         }
+        if (this.accessory.dungeon()) {
+            // die Dungeonbeute: was sie besonders macht, und wo es sie gibt
+            builder.accept(Component.translatable("lore.kingdomsatwar." + this.accessory.id() + ".2").withStyle(ChatFormatting.AQUA));
+            builder.accept(Component.translatable("accessory.kingdomsatwar.dungeon").withStyle(ChatFormatting.DARK_PURPLE));
+        }
         builder.accept(Component.empty());
         builder.accept(Component.translatable("accessory.kingdomsatwar.worn_as." + this.accessory.slot().id()).withStyle(ChatFormatting.GRAY));
         for (Map.Entry<AccessoryStat, Double> entry : this.accessory.stats().entrySet()) {

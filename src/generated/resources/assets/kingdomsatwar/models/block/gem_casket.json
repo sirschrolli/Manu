@@ -1,0 +1,116 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#top"
+        },
+        "east": {
+          "texture": "#wood"
+        },
+        "north": {
+          "texture": "#wood"
+        },
+        "south": {
+          "texture": "#wood"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "west": {
+          "texture": "#wood"
+        }
+      },
+      "from": [
+        3,
+        0,
+        4
+      ],
+      "to": [
+        13,
+        5,
+        12
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#gems"
+        },
+        "east": {
+          "texture": "#gems"
+        },
+        "north": {
+          "texture": "#gems"
+        },
+        "south": {
+          "texture": "#gems"
+        },
+        "up": {
+          "texture": "#gems"
+        },
+        "west": {
+          "texture": "#gems"
+        }
+      },
+      "from": [
+        3.5,
+        5,
+        4.5
+      ],
+      "to": [
+        12.5,
+        5.75,
+        11.5
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#top"
+        },
+        "east": {
+          "texture": "#wood"
+        },
+        "north": {
+          "texture": "#wood"
+        },
+        "south": {
+          "texture": "#wood"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "west": {
+          "texture": "#wood"
+        }
+      },
+      "from": [
+        3,
+        5,
+        4
+      ],
+      "rotation": {
+        "angle": 22.5,
+        "axis": "x",
+        "origin": [
+          8,
+          5,
+          12
+        ]
+      },
+      "to": [
+        13,
+        7,
+        12
+      ]
+    }
+  ],
+  "textures": {
+    "gems": "kingdomsatwar:block/gem_casket_gems",
+    "particle": "kingdomsatwar:block/gem_casket",
+    "top": "kingdomsatwar:block/gem_casket_top",
+    "wood": "kingdomsatwar:block/gem_casket"
+  }
+}

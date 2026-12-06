@@ -311,10 +311,18 @@ public enum DungeonBane {
     }
 
     private void apply(ServerPlayer player) {
+        // (wer den Talisman der Wahrheit trägt, den trifft ein Fluch nur halb)
+        boolean weak = this.curse && io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.truth(player);
         for (Change change : this.changes()) {
             AttributeInstance attribute = player.getAttribute(change.attribute());
-            if (attribute != null && attribute.getModifier(MODIFIER) == null) {
-                attribute.addTransientModifier(new AttributeModifier(MODIFIER, change.amount(), change.operation()));
+            if (attribute == null) {
+                continue;
+            }
+            double amount = weak ? change.amount() * 0.5 : change.amount();
+            AttributeModifier current = attribute.getModifier(MODIFIER);
+            if (current == null || current.amount() != amount) {
+                attribute.removeModifier(MODIFIER);
+                attribute.addTransientModifier(new AttributeModifier(MODIFIER, amount, change.operation()));
             }
         }
     }
@@ -356,6 +364,7 @@ public enum DungeonBane {
         player.setData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.DUNGEON_BANE, "");
         DungeonBaneEvents.forget(player);
         DungeonGroupBanes.forget(player);
+        io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.forget(player);
     }
 
     /** Wie lange der Spieler schon im Dungeon ist (Ticks). */
@@ -377,6 +386,10 @@ public enum DungeonBane {
         }
         RandomSource random = player.getRandom();
         long t = inside(player);
+        // der Talisman der Wahrheit: was ein Fluch immer wieder tut, tut er nur halb so oft
+        if (this.curse && io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.truth(player) && player.level().getGameTime() / 10 % 2 == 1) {
+            return;
+        }
         switch (this) {
             case WOLF_HUNGER -> player.causeFoodExhaustion(0.25f);
             case ETERNAL_NIGHT -> {

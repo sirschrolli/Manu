@@ -64,6 +64,7 @@ public class ModLanguageProvider extends LanguageProvider {
         SecretLang.register(this::text);
         JailLang.register(this::text);
         DungeonLang.register(this::text);
+        DungeonSpoilsLang.register(this::text);
         AdventureLang.register(this::text);
         BloodMoonLang.register(this::text);
         SeasonLang.register(this::text);

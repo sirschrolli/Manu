@@ -1,0 +1,442 @@
+package io.github.sirschrolli.kingdomsatwar.dungeon.spoils;
+
+import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.accessory.Accessory;
+import io.github.sirschrolli.kingdomsatwar.accessory.WornAccessories;
+import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonBane;
+import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonFurnisher;
+import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonLoot;
+import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme;
+import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTraps;
+import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonWorlds;
+import io.github.sirschrolli.kingdomsatwar.enchant.EnchantPower;
+import io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity;
+import io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils;
+import io.github.sirschrolli.kingdomsatwar.registry.ModAttachments;
+import io.github.sirschrolli.kingdomsatwar.registry.ModDamageTypes;
+import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Was die Beute der Dungeons bewirkt (seit 3.2.5), soweit es nicht der Gegenstand selbst tut:
+ * <ul>
+ *   <li><b>Wächterrüstung</b> und <b>Fallengespür</b>: weniger Schaden durch Fallen (je Teil und je Stufe ein Viertel; ganz angelegt
+ *   keiner mehr) – die Düsen und Stacheln selbst fragen {@link #trapFactor}.</li>
+ *   <li><b>Fallenfinder-Amulett</b> und <b>Seelenglöckchen</b>: die Fallen ringsum leuchten auf (nur für den, der es trägt oder
+ *   läutet).</li>
+ *   <li><b>Ring der Spiegelbilder</b>: wer getroffen wird, dem springt manchmal sein Spiegelbild zur Seite (ein Verbündeter, 15 s).</li>
+ *   <li><b>Talisman der Wahrheit</b>: verrät den Fluch oder Segen des Dungeons; Flüche wirken halb so stark ({@link #weaken}).</li>
+ *   <li><b>Spiegelschlag</b>, <b>Wächterbann</b>, <b>Grabesruhe</b>: siehe {@link DungeonEnchantments}.</li>
+ *   <li>Die Wächter lassen einen <b>Gewölbeschlüssel</b> fallen, die Endgegner dazu ihre <b>Trophäe</b>.</li>
+ * </ul>
+ */
+@EventBusSubscriber(modid = KingdomsAtWar.MODID)
+public final class SpoilsEvents {
+    private SpoilsEvents() {}
+
+    /** So weit zeigt das Fallenfinder-Amulett die Fallen. */
+    public static final double AMULET_RADIUS = 10.0;
+    /** So wahrscheinlich springt beim Ring der Spiegelbilder ein Spiegelbild hervor, und so lange danach nicht wieder (Ticks). */
+    public static final float MIRROR_RING_CHANCE = 0.2f;
+    public static final int MIRROR_RING_PAUSE = 600;
+    /** So lange kämpft das Spiegelbild (Ticks). */
+    public static final int MIRROR_ALLY_TICKS = 300;
+    /** Spiegelschlag: Wahrscheinlichkeit je Stufe, Anteil des Schadens, Verzögerung (nach dem Ende der Schonzeit des Getroffenen). */
+    public static final float MIRROR_STRIKE_CHANCE = 0.1f;
+    public static final float MIRROR_STRIKE_SHARE = 0.5f;
+    public static final int MIRROR_STRIKE_DELAY = 11;
+    /** Wächterbann: mehr Schaden je Stufe. */
+    public static final float GUARDIAN_BANE_BONUS = 2.5f;
+
+    // =====================================================================================
+    // Was jemand trägt
+    // =====================================================================================
+
+    private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+
+    /** Ist das ein Teil der Wächterrüstung? */
+    public static boolean warden(ItemStack stack) {
+        for (var piece : DungeonSpoils.wardenSet()) {
+            if (stack.is(piece.get())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Wie viele Teile der Wächterrüstung jemand trägt. */
+    public static int wardenPieces(LivingEntity living) {
+        int pieces = 0;
+        for (EquipmentSlot slot : ARMOR) {
+            if (warden(living.getItemBySlot(slot))) {
+                pieces++;
+            }
+        }
+        return pieces;
+    }
+
+    /** Die Stufe des Fallengespürs auf den Stiefeln. */
+    public static int trapSense(LivingEntity living) {
+        return EnchantPower.level(living.getItemBySlot(EquipmentSlot.FEET), DungeonEnchantments.TRAP_SENSE);
+    }
+
+    /** Wie viel vom Schaden einer Falle ankommt (1: alles, 0: nichts): je Teil der Wächterrüstung und je Stufe Fallengespür ein Viertel weniger. */
+    public static float trapFactor(LivingEntity living) {
+        return Math.max(0.0f, 1.0f - 0.25f * wardenPieces(living) - 0.25f * trapSense(living));
+    }
+
+    /** Trägt der Spieler den Talisman der Wahrheit? */
+    public static boolean truth(@Nullable Entity entity) {
+        return entity instanceof Player player && WornAccessories.wears(player, Accessory.TRUTH_TALISMAN);
+    }
+
+    /** Ein Fluch für den Träger des Talismans der Wahrheit: Vom „mehr“ (oder „weniger“) bleibt die Hälfte. */
+    public static float weaken(@Nullable Entity entity, float factor) {
+        return truth(entity) ? 1.0f + (factor - 1.0f) * 0.5f : factor;
+    }
+
+    /** Trägt der Gegenstand Grabesruhe? */
+    public static boolean graveRest(ItemStack stack) {
+        return EnchantPower.level(stack, DungeonEnchantments.GRAVE_REST) > 0;
+    }
+
+    /** Ein Wächter oder Endgegner der Dungeons – oder ein anderer Boss? */
+    public static boolean guardian(Entity entity) {
+        return entity.entityTags().contains(DungeonFurnisher.BOSS_TAG) || entity.typeHolder().is(Tags.EntityTypes.BOSSES);
+    }
+
+    // =====================================================================================
+    // Schaden
+    // =====================================================================================
+
+    @SubscribeEvent
+    static void onIncomingDamage(LivingIncomingDamageEvent event) {
+        LivingEntity target = event.getEntity();
+        DamageSource source = event.getSource();
+        // Fallen: die Wächterrüstung und das Fallengespür
+        if (source.is(ModDamageTypes.DUNGEON_TRAP)
+                || source.getDirectEntity() != null && source.getDirectEntity().entityTags().contains(DungeonTraps.TRAP_ARROW)) {
+            float factor = trapFactor(target);
+            if (factor <= 0.0f) {
+                event.setCanceled(true);
+                return;
+            }
+            event.setAmount(event.getAmount() * factor);
+        }
+        // Wächterbann: mehr Schaden gegen Wächter, Endgegner und Bosse
+        if (source.getEntity() instanceof LivingEntity attacker && source.isDirect() && guardian(target)) {
+            int bane = EnchantPower.level(attacker.getMainHandItem(), DungeonEnchantments.GUARDIAN_BANE);
+            if (bane > 0) {
+                event.setAmount(event.getAmount() + GUARDIAN_BANE_BONUS * bane);
+            }
+        }
+    }
+
+    /** Läuft gerade ein Spiegelschlag (dann löst er keinen weiteren aus)? */
+    private static boolean echoing;
+
+    private record Echo(ResourceKey<Level> level, UUID target, UUID player, float amount, long at) {}
+
+    private static final List<Echo> ECHOES = new ArrayList<>();
+    private static final Map<UUID, Long> RING_READY = new HashMap<>();
+
+    @SubscribeEvent
+    static void onDamage(LivingDamageEvent.Post event) {
+        LivingEntity target = event.getEntity();
+        DamageSource source = event.getSource();
+        if (!(target.level() instanceof ServerLevel level) || event.getInflictedDamage() <= 0.0f) {
+            return;
+        }
+        // der Ring der Spiegelbilder
+        if (target instanceof ServerPlayer player && source.getEntity() instanceof LivingEntity attacker && !(attacker instanceof Player)
+                && attacker.isAlive() && WornAccessories.wears(player, Accessory.MIRROR_RING)) {
+            mirrorAlly(level, player, attacker);
+        }
+        // Spiegelschlag: kurz darauf noch einmal, mit halbem Schaden
+        if (!echoing && source.getEntity() instanceof ServerPlayer player && source.getDirectEntity() == player && target != player) {
+            int strike = EnchantPower.level(player.getMainHandItem(), DungeonEnchantments.MIRROR_STRIKE);
+            if (strike > 0 && player.getRandom().nextFloat() < MIRROR_STRIKE_CHANCE * strike) {
+                ECHOES.add(new Echo(level.dimension(), target.getUUID(), player.getUUID(), event.getInflictedDamage() * MIRROR_STRIKE_SHARE,
+                        level.getGameTime() + MIRROR_STRIKE_DELAY));
+            }
+        }
+    }
+
+    /** Der Ring der Spiegelbilder: manchmal tritt das Spiegelbild des Spielers hervor und kämpft für ihn. */
+    static void mirrorAlly(ServerLevel level, ServerPlayer player, LivingEntity attacker) {
+        long now = level.getGameTime();
+        if (now < RING_READY.getOrDefault(player.getUUID(), Long.MIN_VALUE) || player.getRandom().nextFloat() >= MIRROR_RING_CHANCE) {
+            return;
+        }
+        MirrorImageEntity image = ModEntities.MIRROR_IMAGE.get().create(level, EntitySpawnReason.EVENT);
+        if (image == null) {
+            return;
+        }
+        RING_READY.put(player.getUUID(), now + MIRROR_RING_PAUSE);
+        image.mirror(player, player.getMainHandItem(), -1);
+        // neben den Spieler, wo Platz ist (sonst an seine Stelle)
+        Vec3 side = Vec3.directionFromRotation(0.0f, player.getYRot() + 90.0f).scale(1.3);
+        boolean placed = false;
+        for (Vec3 at : new Vec3[] {player.position().add(side), player.position().subtract(side)}) {
+            image.snapTo(at.x, player.getY(), at.z, player.getYRot(), 0.0f);
+            if (level.noCollision(image)) {
+                placed = true;
+                break;
+            }
+        }
+        if (!placed) {
+            image.snapTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0.0f);
+        }
+        image.makeAlly(MIRROR_ALLY_TICKS, attacker);
+        level.addFreshEntity(image);
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.GLASS.defaultBlockState()), image.getX(), image.getY(1.0), image.getZ(),
+                24, 0.3, 0.6, 0.3, 0.05);
+        level.sendParticles(ParticleTypes.END_ROD, image.getX(), image.getY(0.5), image.getZ(), 10, 0.3, 0.6, 0.3, 0.03);
+        level.playSound(null, image.getX(), image.getY(), image.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.2f, 1.2f);
+        player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.mirror_ring.ally").withColor(0xC9C2F2));
+    }
+
+    // =====================================================================================
+    // Tod: Grabesruhe, Schlüssel und Trophäen
+    // =====================================================================================
+
+    /** Grabesruhe (außerhalb der Dungeons – dort rechnet DungeonLoot ab): Was sie trägt, bleibt beim Spieler. */
+    @SubscribeEvent(priority = EventPriority.LOW)
+    static void onDeath(LivingDeathEvent event) {
+        if (event.isCanceled() || !(event.getEntity() instanceof ServerPlayer player) || player.isCreative() || player.isSpectator()
+                || DungeonWorlds.isRealm(player.level()) || !(player.level() instanceof ServerLevel level) || WornAccessories.keepsOnDeath(level)) {
+            return;
+        }
+        Inventory inventory = player.getInventory();
+        List<DungeonLoot.Slot> kept = new ArrayList<>(player.getData(ModAttachments.GRAVE_KEEP));
+        for (int k = 0; k < inventory.getContainerSize(); k++) {
+            ItemStack stack = inventory.getItem(k);
+            if (!stack.isEmpty() && graveRest(stack)) {
+                kept.add(new DungeonLoot.Slot(k, stack));
+                inventory.setItem(k, ItemStack.EMPTY);
+            }
+        }
+        if (!kept.isEmpty()) {
+            player.setData(ModAttachments.GRAVE_KEEP, kept);
+        }
+    }
+
+    /** Nach dem Tod: Was Grabesruhe trägt, ist wieder im Gepäck. */
+    @SubscribeEvent
+    static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.isEndConquered()) {
+            return;
+        }
+        List<DungeonLoot.Slot> kept = player.getData(ModAttachments.GRAVE_KEEP);
+        if (kept.isEmpty()) {
+            return;
+        }
+        player.setData(ModAttachments.GRAVE_KEEP, List.of());
+        Inventory inventory = player.getInventory();
+        for (DungeonLoot.Slot slot : kept) {
+            ItemStack stack = slot.stack().copy();
+            if (slot.slot() >= 0 && slot.slot() < inventory.getContainerSize() && inventory.getItem(slot.slot()).isEmpty()) {
+                inventory.setItem(slot.slot(), stack);
+            } else if (!inventory.add(stack)) {
+                player.spawnAtLocation(player.level(), stack);
+            }
+        }
+        player.sendSystemMessage(Component.translatable("message.kingdomsatwar.grave_rest.kept", kept.size()).withStyle(ChatFormatting.DARK_AQUA));
+    }
+
+    /** Die Wächter der Dungeons lassen einen Gewölbeschlüssel fallen, die Endgegner dazu ihre Trophäe (nur, wenn ein Spieler sie besiegte). */
+    @SubscribeEvent
+    static void onDrops(LivingDropsEvent event) {
+        LivingEntity dead = event.getEntity();
+        if (!(dead.level() instanceof ServerLevel level) || !DungeonWorlds.isRealm(level) || !dead.entityTags().contains(DungeonFurnisher.BOSS_TAG)
+                || !(dead.getKillCredit() instanceof Player)) {
+            return;
+        }
+        drop(event, level, dead, new ItemStack(DungeonSpoils.VAULT_KEY.get()));
+        DungeonWorlds.Dungeon dungeon = DungeonWorlds.of(level.getServer()).at(dead);
+        if (dungeon != null && DungeonWorlds.floorOf(dead) >= dungeon.plan().floors - 1) {
+            var trophy = trophyOf(dead.getType());
+            if (trophy != null) {
+                drop(event, level, dead, new ItemStack(trophy));
+            }
+        }
+    }
+
+    private static void drop(LivingDropsEvent event, ServerLevel level, LivingEntity dead, ItemStack stack) {
+        ItemEntity item = new ItemEntity(level, dead.getX(), dead.getY() + 0.5, dead.getZ(), stack);
+        item.setDefaultPickUpDelay();
+        event.getDrops().add(item);
+    }
+
+    /** Die Trophäe dieses Endgegners (oder null). */
+    public static @Nullable Block trophyOf(EntityType<?> type) {
+        for (var trophy : DungeonSpoils.trophies()) {
+            if (trophy.get().boss() == type) {
+                return trophy.get();
+            }
+        }
+        return null;
+    }
+
+    // =====================================================================================
+    // Der Takt: Fallen zeigen, den Talisman sprechen lassen, Spiegelschläge
+    // =====================================================================================
+
+    private record Reveal(long until, double radius) {}
+
+    private static final Map<UUID, Reveal> REVEAL = new HashMap<>();
+    /** Wem der Talisman der Wahrheit was schon verraten hat (Dungeon und Fluch). */
+    private static final Map<UUID, String> TOLD = new HashMap<>();
+
+    /** Das Seelenglöckchen: Die Fallen um den Spieler leuchten eine Weile auf. */
+    public static void reveal(ServerPlayer player, int ticks, double radius) {
+        REVEAL.put(player.getUUID(), new Reveal(player.level().getGameTime() + ticks, radius));
+    }
+
+    /** Beim Verlassen eines Dungeons: Der Talisman darf beim nächsten wieder sprechen. */
+    public static void forget(Player player) {
+        TOLD.remove(player.getUUID());
+    }
+
+    @SubscribeEvent
+    static void onServerTick(ServerTickEvent.Post event) {
+        MinecraftServer server = event.getServer();
+        echoes(server);
+        if (server.getTickCount() % 10 != 0) {
+            return;
+        }
+        DungeonWorlds worlds = null;
+        for (DungeonTheme theme : DungeonTheme.values()) {
+            ServerLevel realm = DungeonWorlds.realm(server, theme);
+            if (realm == null || realm.players().isEmpty()) {
+                continue;
+            }
+            if (worlds == null) {
+                worlds = DungeonWorlds.of(server);
+            }
+            long now = realm.getGameTime();
+            for (ServerPlayer player : realm.players()) {
+                DungeonWorlds.Dungeon dungeon = worlds.at(player);
+                if (dungeon == null || player.isSpectator()) {
+                    continue;
+                }
+                double radius = WornAccessories.wears(player, Accessory.TRAP_FINDER_AMULET) ? AMULET_RADIUS : 0.0;
+                Reveal reveal = REVEAL.get(player.getUUID());
+                if (reveal != null && reveal.until() >= now) {
+                    radius = Math.max(radius, reveal.radius());
+                }
+                if (radius > 0.0) {
+                    for (DungeonTraps.Mark mark : DungeonTraps.trapsNear(dungeon, player, radius)) {
+                        realm.sendParticles(player, new DustParticleOptions(mark.color(), 1.1f), true, false, mark.at().x, mark.at().y,
+                                mark.at().z, 2, 0.22, 0.04, 0.22, 0.0);
+                    }
+                }
+                if (server.getTickCount() % 20 == 0 && truth(player)) {
+                    tell(player, dungeon);
+                }
+            }
+        }
+        REVEAL.values().removeIf(r -> r.until() < server.overworld().getGameTime() - 20);
+    }
+
+    /** Der Talisman der Wahrheit verrät den Fluch oder Segen des Dungeons (einmal je Besuch). */
+    private static void tell(ServerPlayer player, DungeonWorlds.Dungeon dungeon) {
+        DungeonBane bane = DungeonBane.byId(dungeon.bane());
+        String key = dungeon.index() + ":" + (bane != null ? bane.id() : "-");
+        if (key.equals(TOLD.get(player.getUUID()))) {
+            return;
+        }
+        TOLD.put(player.getUUID(), key);
+        if (bane == null) {
+            player.sendSystemMessage(Component.translatable("message.kingdomsatwar.truth_talisman.none").withStyle(ChatFormatting.LIGHT_PURPLE));
+        } else {
+            player.sendSystemMessage(Component.translatable("message.kingdomsatwar.truth_talisman.reveal", bane.title())
+                    .withStyle(ChatFormatting.LIGHT_PURPLE));
+            player.sendSystemMessage(bane.description().copy().withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+            if (bane.curse()) {
+                player.sendSystemMessage(Component.translatable("message.kingdomsatwar.truth_talisman.weakened").withStyle(ChatFormatting.DARK_AQUA));
+            }
+        }
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0f, 0.7f);
+    }
+
+    /** Die fälligen Spiegelschläge. */
+    private static void echoes(MinecraftServer server) {
+        if (ECHOES.isEmpty()) {
+            return;
+        }
+        Iterator<Echo> it = ECHOES.iterator();
+        List<Echo> due = new ArrayList<>();
+        while (it.hasNext()) {
+            Echo echo = it.next();
+            ServerLevel level = server.getLevel(echo.level());
+            if (level == null || level.getGameTime() >= echo.at()) {
+                it.remove();
+                if (level != null) {
+                    due.add(echo);
+                }
+            }
+        }
+        for (Echo echo : due) {
+            ServerLevel level = server.getLevel(echo.level());
+            ServerPlayer player = server.getPlayerList().getPlayer(echo.player());
+            if (level == null || player == null || !(level.getEntity(echo.target()) instanceof LivingEntity target) || !target.isAlive()) {
+                continue;
+            }
+            echoing = true;
+            try {
+                level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.GLASS.defaultBlockState()), target.getX(), target.getY(0.6),
+                        target.getZ(), 12, 0.3, 0.4, 0.3, 0.05);
+                level.sendParticles(ParticleTypes.SWEEP_ATTACK, target.getX(), target.getY(0.6), target.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
+                level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0f, 1.5f);
+                target.hurtServer(level, player.damageSources().playerAttack(player), echo.amount());
+            } finally {
+                echoing = false;
+            }
+        }
+        if (ECHOES.size() > 256) {
+            ECHOES.clear();
+        }
+    }
+}

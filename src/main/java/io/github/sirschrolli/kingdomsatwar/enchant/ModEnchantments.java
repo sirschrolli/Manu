@@ -224,6 +224,9 @@ public final class ModEnchantments {
                         EquipmentSlotGroup.ARMOR))
                 .withEffect(EnchantmentEffectComponents.ATTRIBUTES, new EnchantmentAttributeEffect(KingdomsAtWar.id("enchantment.weight_curse"),
                         Attributes.MOVEMENT_SPEED, LevelBasedValue.constant(-0.05f), AttributeModifier.Operation.ADD_MULTIPLIED_BASE)));
+
+        // seit 3.2.5: die Bücher der Tiefe (nur in den Dungeons)
+        io.github.sirschrolli.kingdomsatwar.dungeon.spoils.DungeonEnchantments.bootstrap(context);
     }
 
     private static void register(BootstrapContext<Enchantment> context, ResourceKey<Enchantment> key, Enchantment.Builder builder) {

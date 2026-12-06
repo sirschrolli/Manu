@@ -60,7 +60,8 @@ public class LeanLootModifier extends LootModifier {
      * Schätze, die sich niemand nebenbei holt, bleiben, wie sie sind: seit 3.2.2 der Schatz einer Spiegelinsel (die alten Spiegel
      * sind sehr selten, und man muss erst die eigenen Spiegelbilder besiegen).
      */
-    private static final java.util.Set<String> EARNED = java.util.Set.of("chests/site/mirror_treasure", "chests/site/dungeon_vault");
+    private static final java.util.Set<String> EARNED = java.util.Set.of("chests/site/mirror_treasure", "chests/site/dungeon_vault",
+            "chests/site/dungeon_locked");
 
     /**
      * Seit 3.2.5: Was aus einer Truhe eines Dungeons kommt (auch ein Glücksfund obendrauf), trägt das Zeichen der Dungeonbeute – wer im
@@ -142,7 +143,8 @@ public class LeanLootModifier extends LootModifier {
                 || stack.is(Items.OMINOUS_TRIAL_KEY) || stack.is(ModItems.DRAGON_COMPASS.get())
                 || stack.is(io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.ABYSSITE_UPGRADE_SMITHING_TEMPLATE.get())
                 || stack.is(ModItems.HEART_CRYSTAL.get()) || stack.is(ModItems.MANA_CRYSTAL.get())
-                || stack.is(io.github.sirschrolli.kingdomsatwar.registry.Riddles.RIDDLE_MAP.get())) {
+                || stack.is(io.github.sirschrolli.kingdomsatwar.registry.Riddles.RIDDLE_MAP.get())
+                || io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.isSpoil(stack)) {
             return true;
         }
         for (var tablet : ModItems.SPELL_TABLETS.values()) {

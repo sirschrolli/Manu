@@ -132,8 +132,8 @@ public final class Quests {
         int experience = Math.round(EXPERIENCE[tier] * scale);
         ItemStack bonus = ItemStack.EMPTY;
         if (random.nextFloat() < BONUS_CHANCE[tier]) {
-            // (die Relikte gibt es nur bei den Hütern der Wunder)
-            Accessory[] all = Arrays.stream(Accessory.values()).filter(accessory -> !accessory.relic()).toArray(Accessory[]::new);
+            // (die Relikte gibt es nur bei den Hütern der Wunder, die Dungeonbeute nur in den Dungeons)
+            Accessory[] all = Arrays.stream(Accessory.values()).filter(accessory -> !accessory.special()).toArray(Accessory[]::new);
             bonus = new ItemStack(AccessoryItems.get(all[random.nextInt(all.length)]));
         }
         return new Quest(template.id(), amount, 0, coins, experience, REPUTATION[tier], bonus);

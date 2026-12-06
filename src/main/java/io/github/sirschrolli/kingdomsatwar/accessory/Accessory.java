@@ -77,7 +77,14 @@ public enum Accessory {
     BEACON_RING("beacon_ring", AccessorySlot.RING, Rarity.EPIC, ATTACK_SPEED, 0.12, MOVEMENT_SPEED, 0.05),
     CHAIN_BELT("chain_belt", AccessorySlot.BELT, Rarity.EPIC, ARMOR, 2.0, ARMOR_TOUGHNESS, 2.0, KNOCKBACK_RESISTANCE, 0.15),
     CAPTAIN_AMULET("captain_amulet", AccessorySlot.NECKLACE, Rarity.EPIC, OXYGEN, 3.0, SWIM_SPEED, 0.6, SUBMERGED_MINING, 1.0),
-    ROSE_BRACELET("rose_bracelet", AccessorySlot.BRACELET, Rarity.EPIC, MAX_HEALTH, 4.0, THORNS, 0.3);
+    ROSE_BRACELET("rose_bracelet", AccessorySlot.BRACELET, Rarity.EPIC, MAX_HEALTH, 4.0, THORNS, 0.3),
+    // --- Dungeonbeute (seit 3.2.5): nur in den Dungeons zu finden; was sie besonders macht, steht bei dungeon.spoils.SpoilsEvents ---
+    /** Fallenfinder-Amulett: im Dungeon leuchten alle Fallen ringsum auf. */
+    TRAP_FINDER_AMULET("trap_finder_amulet", AccessorySlot.NECKLACE, Rarity.EPIC, SAFE_FALL, 2.0),
+    /** Ring der Spiegelbilder: wer getroffen wird, dem springt manchmal ein Spiegelbild zur Seite und kämpft für ihn. */
+    MIRROR_RING("mirror_ring", AccessorySlot.RING, Rarity.EPIC, MAX_HEALTH, 2.0),
+    /** Talisman der Wahrheit: verrät den Fluch oder Segen eines Dungeons und schwächt Flüche ab. */
+    TRUTH_TALISMAN("truth_talisman", AccessorySlot.NECKLACE, Rarity.EPIC, LUCK, 1.0);
 
     private final String id;
     private final AccessorySlot slot;
@@ -110,7 +117,17 @@ public enum Accessory {
 
     /** Ein Relikt: die Beute eines Hüters (episch); es hat kein Rezept und ist keine Belohnung der Gilde. */
     public boolean relic() {
-        return this.rarity == Rarity.EPIC;
+        return this.rarity == Rarity.EPIC && !this.dungeon();
+    }
+
+    /** Dungeonbeute (seit 3.2.5): gibt es nur in den Dungeons – ohne Rezept, nicht als Belohnung, nicht als Glücksfund. */
+    public boolean dungeon() {
+        return this == TRAP_FINDER_AMULET || this == MIRROR_RING || this == TRUTH_TALISMAN;
+    }
+
+    /** Ohne Rezept und keine Belohnung: die Relikte und die Dungeonbeute. */
+    public boolean special() {
+        return this.relic() || this.dungeon();
     }
 
     /** Die Wirkungen dieses Teils (in der Reihenfolge von {@link AccessoryStat}). */

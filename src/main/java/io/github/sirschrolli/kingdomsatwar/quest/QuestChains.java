@@ -334,7 +334,7 @@ public final class QuestChains {
         Reputation.add(player, chain.reputation());
         ItemStack bonus = ItemStack.EMPTY;
         if (chain.bonus()) {
-            Accessory[] all = Arrays.stream(Accessory.values()).filter(accessory -> !accessory.relic()).toArray(Accessory[]::new);
+            Accessory[] all = Arrays.stream(Accessory.values()).filter(accessory -> !accessory.special()).toArray(Accessory[]::new);
             bonus = new ItemStack(AccessoryItems.get(all[player.getRandom().nextInt(all.length)]));
             player.getInventory().placeItemBackInInventory(bonus.copy(), Prediction.SERVER_ONLY);
         }

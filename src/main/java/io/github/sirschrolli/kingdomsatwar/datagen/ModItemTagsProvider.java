@@ -223,6 +223,16 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
         add(ItemTags.CHEST_ARMOR, io.github.sirschrolli.kingdomsatwar.registry.MonsterGear.PELT_CHESTPLATE, io.github.sirschrolli.kingdomsatwar.registry.MonsterGear.EMBER_CHESTPLATE);
         add(ItemTags.LEG_ARMOR, io.github.sirschrolli.kingdomsatwar.registry.MonsterGear.PELT_LEGGINGS, io.github.sirschrolli.kingdomsatwar.registry.MonsterGear.EMBER_LEGGINGS);
         add(ItemTags.FOOT_ARMOR, io.github.sirschrolli.kingdomsatwar.registry.MonsterGear.PELT_BOOTS, io.github.sirschrolli.kingdomsatwar.registry.MonsterGear.EMBER_BOOTS);
+        // die Beute der Dungeons (3.2.5): Waffen wie Schwerter verzauberbar, die Wächterrüstung wie jede Rüstung
+        add(ItemTags.SWORDS, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.CRYPT_BLADE,
+                io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.FROST_SPEAR, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.TIDE_ANCHOR);
+        add(ItemTags.HEAD_ARMOR, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.WARDEN_HELMET);
+        add(ItemTags.CHEST_ARMOR, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.WARDEN_CHESTPLATE);
+        add(ItemTags.LEG_ARMOR, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.WARDEN_LEGGINGS);
+        add(ItemTags.FOOT_ARMOR, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.WARDEN_BOOTS);
+        for (var piece : io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.wardenSet()) {
+            add(ItemTags.TRIMMABLE_ARMOR, piece);
+        }
         // Pelz schützt vor dem Frost im Pulverschnee
         add(ItemTags.FREEZE_IMMUNE_WEARABLES, io.github.sirschrolli.kingdomsatwar.registry.MonsterGear.PELT_HELMET, io.github.sirschrolli.kingdomsatwar.registry.MonsterGear.PELT_CHESTPLATE, io.github.sirschrolli.kingdomsatwar.registry.MonsterGear.PELT_LEGGINGS, io.github.sirschrolli.kingdomsatwar.registry.MonsterGear.PELT_BOOTS);
         tag(ModTags.Items.REPAIRS_GLUT_SPEAR).add(net.minecraft.core.registries.BuiltInRegistries.ITEM

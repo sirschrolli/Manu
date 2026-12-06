@@ -83,6 +83,19 @@ final class AccessoryLang {
                 "It always points down – to where the treasure lies.", "Er zeigt immer nach unten – dorthin, wo der Schatz liegt.");
         item(text, "rose_bracelet", "Queen's Rose", "Rosenreif der Königin",
                 "Beautiful, alive – and it stings.", "Schön, lebendig – und sie sticht.");
+        // --- Dungeonbeute (seit 3.2.5): nur in den Dungeons ---
+        item(text, "trap_finder_amulet", "Trapfinder Amulet", "Fallenfinder-Amulett",
+                "An iron eye that never closes – it sees what lies in wait.", "Ein eisernes Auge, das sich nie schließt – es sieht, was lauert.");
+        text.add("lore.kingdomsatwar.trap_finder_amulet.2", "In a dungeon, every trap within 10 blocks glows",
+                "Im Dungeon leuchten alle Fallen im Umkreis von 10 Blöcken auf");
+        item(text, "mirror_ring", "Ring of Mirror Images", "Ring der Spiegelbilder",
+                "A sliver of an ancient mirror, set in moon silver.", "Ein Splitter eines alten Spiegels, in Mondsilber gefasst.");
+        text.add("lore.kingdomsatwar.mirror_ring.2", "When you are hit, your mirror image sometimes steps out and fights for you",
+                "Wirst du getroffen, tritt manchmal dein Spiegelbild hervor und kämpft für dich");
+        item(text, "truth_talisman", "Talisman of Truth", "Talisman der Wahrheit",
+                "A golden eye that sees through every curse.", "Ein goldenes Auge, das jeden Fluch durchschaut.");
+        text.add("lore.kingdomsatwar.truth_talisman.2", "Reveals a dungeon's curse or blessing, and weakens curses",
+                "Verrät den Fluch oder Segen eines Dungeons und schwächt Flüche ab");
 
         // --- Plätze und Tooltip ---
         text.add("accessory.kingdomsatwar.slot.back", "Back (backpack)", "Rücken (Rucksack)");
@@ -96,6 +109,7 @@ final class AccessoryLang {
         text.add("accessory.kingdomsatwar.worn_as.belt", "Worn around the waist:", "Um die Hüfte getragen:");
         text.add("accessory.kingdomsatwar.hint", "Right-click: equip · %s: accessories", "Rechtsklick: anlegen · %s: Zubehör");
         text.add("accessory.kingdomsatwar.relic", "Relic of a wonder's guardian", "Relikt eines Hüters der Wunder");
+        text.add("accessory.kingdomsatwar.dungeon", "Spoils of the dungeons", "Beute aus den Dungeons");
         text.add("accessory.kingdomsatwar.decimal", "%s.%s", "%s,%s");
 
         // --- Wirkungen ---

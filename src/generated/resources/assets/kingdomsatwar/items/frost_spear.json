@@ -1,0 +1,41 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "cases": [
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "kingdomsatwar:item/frost_spear"
+        },
+        "when": "gui"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "kingdomsatwar:item/relief/frost_spear"
+        },
+        "when": [
+          "none",
+          "ground",
+          "fixed",
+          "on_shelf",
+          "head"
+        ]
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:condition",
+      "on_false": {
+        "type": "minecraft:model",
+        "model": "kingdomsatwar:item/relief/frost_spear_in_hand"
+      },
+      "on_true": {
+        "type": "minecraft:model",
+        "model": "kingdomsatwar:item/relief/frost_spear_throwing"
+      },
+      "property": "minecraft:using_item"
+    },
+    "property": "minecraft:display_context"
+  },
+  "swap_animation_scale": 1.95
+}
