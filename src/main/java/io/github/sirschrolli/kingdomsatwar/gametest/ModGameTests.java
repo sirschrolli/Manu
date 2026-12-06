@@ -267,6 +267,7 @@ public final class ModGameTests {
         MirrorGameTests.init();    // seit 3.2.2: die Spiegelwelt
         SecretGameTests.init();    // seit 3.2.3: Geheimgänge
         JailGameTests.init();      // seit 3.2.4: Kerker und Lösegeld
+        DungeonGameTests.init();   // seit 3.2.5: Dungeons
         CuisineGameTests.init();   // seit 2.0: die Küche der Welten
         BreweryGameTests.init();   // seit 2.2: die Brauerei
         PantryGameTests.init();    // seit 2.2: Räucherei und Vorrat
@@ -456,6 +457,7 @@ public final class ModGameTests {
         MirrorGameTests.register(event, environment);
         SecretGameTests.register(event, environment);
         JailGameTests.register(event, environment);
+        DungeonGameTests.register(event, environment);
         CuisineGameTests.register(event, environment);
         BreweryGameTests.register(event, environment);
         PantryGameTests.register(event, environment);

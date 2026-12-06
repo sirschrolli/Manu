@@ -216,8 +216,8 @@ public final class DungeonBaneEvents {
     // Truhenmonster und Schatztruhen
     // =====================================================================================
 
-    static final String BITTEN = "kaw_mimic_bitten";
-    static final String RICH = "kaw_treasure_rolled";
+    public static final String BITTEN = "kaw_mimic_bitten";
+    public static final String RICH = "kaw_treasure_rolled";
     /** Truhen, deren Deckel nach dem Biss gleich wieder zuschlägt. */
     private record Lid(ServerLevel level, BlockPos pos, long at) {}
     private static final List<Lid> LIDS = new ArrayList<>();

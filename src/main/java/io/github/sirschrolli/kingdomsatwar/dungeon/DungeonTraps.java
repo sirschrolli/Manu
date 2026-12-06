@@ -434,9 +434,11 @@ public final class DungeonTraps {
     static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
         DungeonWorlds worlds = null;
+        java.util.Set<ServerLevel> seen = new java.util.HashSet<>();
         for (DungeonTheme theme : DungeonTheme.values()) {
             ServerLevel realm = DungeonWorlds.realm(server, theme);
-            if (realm == null) {
+            // (auf dem Testserver vertritt eine Welt alle vier – sie zählt nur einmal)
+            if (realm == null || !seen.add(realm)) {
                 continue;
             }
             crumbleTick(realm);

@@ -192,7 +192,8 @@ public final class DungeonHaunts {
     private static void pursue(ServerPlayer player, Haunt haunt, long inside) {
         ServerLevel level = player.level();
         long now = level.getGameTime();
-        if (inside % 20 < 10 && player.onGround()) {
+        if (inside % 20 < 10 && !player.level().getBlockState(player.blockPosition().below()).getCollisionShape(player.level(),
+                player.blockPosition().below()).isEmpty()) {
             haunt.trail.addLast(player.position());
             while (haunt.trail.size() > 30) {
                 haunt.trail.removeFirst();

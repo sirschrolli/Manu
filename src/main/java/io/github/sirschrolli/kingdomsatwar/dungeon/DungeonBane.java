@@ -256,7 +256,11 @@ public enum DungeonBane {
      * denen für Gruppen.
      */
     public static DungeonBane roll(long seed, boolean group) {
-        RandomSource random = RandomSource.create(seed ^ 0xBA4EL);
+        // (der Samen erst gut durchmischt: Die ersten Würfe eines frischen Zufalls hängen sonst an ähnlichen Samen zusammen)
+        long mixed = seed ^ 0xBA4EL;
+        mixed = (mixed ^ mixed >>> 33) * 0xFF51AFD7ED558CCDL;
+        mixed = (mixed ^ mixed >>> 33) * 0xC4CEB9FE1A85EC53L;
+        RandomSource random = RandomSource.create(mixed ^ mixed >>> 33);
         boolean curse = random.nextInt(4) != 0;
         boolean fromGroup = group && random.nextBoolean();
         List<DungeonBane> pool = new ArrayList<>();

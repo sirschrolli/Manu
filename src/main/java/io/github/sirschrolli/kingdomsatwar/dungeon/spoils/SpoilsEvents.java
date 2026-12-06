@@ -347,9 +347,11 @@ public final class SpoilsEvents {
             return;
         }
         DungeonWorlds worlds = null;
+        java.util.Set<ServerLevel> seen = new java.util.HashSet<>();
         for (DungeonTheme theme : DungeonTheme.values()) {
             ServerLevel realm = DungeonWorlds.realm(server, theme);
-            if (realm == null || realm.players().isEmpty()) {
+            // (auf dem Testserver vertritt eine Welt alle vier – sie zählt nur einmal)
+            if (realm == null || !seen.add(realm) || realm.players().isEmpty()) {
                 continue;
             }
             if (worlds == null) {

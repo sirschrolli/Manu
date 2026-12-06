@@ -63,7 +63,7 @@ public final class DungeonFurnisher {
     /** Dazu die Ebene: {@code kaw_dungeon_floor_<Ebene>}. */
     public static final String FLOOR_TAG = "kaw_dungeon_floor_";
     /** Woran man die Gegner eines Dungeons erkennt. */
-    static final String MOB_TAG = "kaw_dungeon_mob";
+    public static final String MOB_TAG = "kaw_dungeon_mob";
 
     private final DungeonBuilder d;
     private final VillageBuilder b;

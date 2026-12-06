@@ -347,10 +347,11 @@ public final class DungeonWorlds {
 
     /** Durch den Schlund bei {@code gate} in seinen Dungeon – beim ersten Mal entsteht er. */
     public static void enter(ServerPlayer player, ServerLevel from, BlockPos gate) {
-        if (isRealm(from) || cooling(player)) {
+        MinecraftServer server = from.getServer();
+        // (aus einem Dungeon heraus nicht in den nächsten – auf dem Testserver ist die Oberwelt nur dort Dungeonwelt, wo ein Dungeon steht)
+        if (DungeonRealm.is(from) || isRealm(from) && of(server).at(player) != null || cooling(player)) {
             return;
         }
-        MinecraftServer server = from.getServer();
         BlockState gateState = from.getBlockState(gate);
         DungeonTheme theme = gateState.getBlock() instanceof DungeonGateBlock ? gateState.getValue(DungeonGateBlock.THEME) : DungeonTheme.CRYPT;
         DungeonWorlds worlds = of(server);
@@ -686,9 +687,11 @@ public final class DungeonWorlds {
             return;
         }
         DungeonWorlds worlds = null;
+        Set<ServerLevel> seen = new HashSet<>();
         for (DungeonTheme theme : DungeonTheme.values()) {
             ServerLevel realm = realm(server, theme);
-            if (realm == null || realm.players().isEmpty() || !DungeonRealm.is(realm) && standIn == null) {
+            // (auf dem Testserver vertritt eine Welt alle vier – sie zählt nur einmal)
+            if (realm == null || !seen.add(realm) || realm.players().isEmpty() || !DungeonRealm.is(realm) && standIn == null) {
                 continue;
             }
             if (worlds == null) {

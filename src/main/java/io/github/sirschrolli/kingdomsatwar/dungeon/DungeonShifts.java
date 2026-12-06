@@ -47,8 +47,8 @@ import org.jspecify.annotations.Nullable;
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class DungeonShifts {
     /** Bröckelnder Boden: wann die Platte nach dem Knirschen wegbricht und wann sie wiederkommt (Ticks). */
-    static final int CRUMBLE_DELAY = 14;
-    static final int CRUMBLE_BACK = 140;
+    public static final int CRUMBLE_DELAY = 14;
+    public static final int CRUMBLE_BACK = 140;
     /** Steinschlag: so lange rieselt vorher Staub. */
     static final int ROCK_WARNING = 16;
     /** Höchstens so lange bleibt eine Halle versiegelt (falls ein Gegner unerreichbar feststeckt). */
@@ -162,22 +162,28 @@ public final class DungeonShifts {
         }
         ServerLevel level = player.level();
         BlockPos center = BlockPos.containing(player.getX(), y, player.getZ());
-        long now = level.getGameTime();
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 if ((dx != 0 || dz != 0) && random.nextFloat() > 0.45f) {
                     continue;
                 }
-                BlockPos pos = center.offset(dx, 0, dz);
-                if (plate(level, pos)) {
-                    DungeonTraps.crumbleLater(level, pos, level.getBlockState(pos), now + CRUMBLE_DELAY, now + CRUMBLE_DELAY + CRUMBLE_BACK);
-                }
+                breakPlate(level, center.offset(dx, 0, dz));
             }
         }
     }
 
+    /** Lässt diese Bodenplatte knirschen und kurz darauf wegbrechen (wenn sie es kann); {@code true}, wenn ja. */
+    public static boolean breakPlate(ServerLevel level, BlockPos pos) {
+        if (!plate(level, pos)) {
+            return false;
+        }
+        long now = level.getGameTime();
+        DungeonTraps.crumbleLater(level, pos, level.getBlockState(pos), now + CRUMBLE_DELAY, now + CRUMBLE_DELAY + CRUMBLE_BACK);
+        return true;
+    }
+
     /** Kann diese Bodenplatte wegbrechen? Ein voller Block ohne Inhalt, darunter fester Grund (die Grube bleibt flach), darüber frei. */
-    static boolean plate(ServerLevel level, BlockPos pos) {
+    public static boolean plate(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         return state.isCollisionShapeFullBlock(level, pos) && !state.hasBlockEntity() && !(state.getBlock() instanceof DungeonSpikesBlock)
                 && level.getBlockState(pos.below()).isCollisionShapeFullBlock(level, pos.below()) && level.getBlockState(pos.above()).isAir();
@@ -210,8 +216,12 @@ public final class DungeonShifts {
         if (top == null || top.getY() - feet.getY() < 3) {
             return;
         }
-        BlockPos start = top.below().immutable();
-        WARNINGS.add(new Warning(level, start, rock(dungeon.theme()), level.getGameTime() + ROCK_WARNING));
+        dropRock(level, top.below(), dungeon.theme());
+    }
+
+    /** Hier löst sich gleich ein Stein (erst rieselt Staub, dann fällt er). */
+    public static void dropRock(ServerLevel level, BlockPos start, DungeonTheme theme) {
+        WARNINGS.add(new Warning(level, start.immutable(), rock(theme), level.getGameTime() + ROCK_WARNING));
         level.playSound(null, start, SoundEvents.GRAVEL_BREAK, SoundSource.BLOCKS, 0.7f, 0.5f);
     }
 
@@ -339,7 +349,7 @@ public final class DungeonShifts {
      * Versiegelte Hallen: Steht in dem Raum, in dem der Spieler ist, noch ein Gegner, fallen Gitter in alle Bögen; liegt der letzte, heben
      * sie sich. Jeder Bogen gehört zu zwei Räumen – er bleibt zu, solange einer der beiden versiegelt sein will.
      */
-    static void seal(ServerLevel level, DungeonWorlds.Dungeon dungeon, ServerPlayer player) {
+    public static void seal(ServerLevel level, DungeonWorlds.Dungeon dungeon, ServerPlayer player) {
         Room room = room(dungeon, player);
         if (room == null) {
             return;
@@ -411,7 +421,7 @@ public final class DungeonShifts {
     }
 
     /** Stellt die Mauern einer Ebene so, wie sie in dieser Zeit stehen sollen; {@code false}, wenn jemand im Weg stand (gleich nochmal). */
-    static boolean shift(ServerLevel level, DungeonWorlds.Dungeon dungeon, int floor, long epoch) {
+    public static boolean shift(ServerLevel level, DungeonWorlds.Dungeon dungeon, int floor, long epoch) {
         DungeonPlan plan = dungeon.plan();
         List<Wall> walls = new ArrayList<>();
         List<Wall> arches = new ArrayList<>();
