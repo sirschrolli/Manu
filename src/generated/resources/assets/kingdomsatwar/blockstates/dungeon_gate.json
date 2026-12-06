@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "axis=x,theme=crypt": {
+      "model": "kingdomsatwar:block/dungeon_gate_crypt_ns"
+    },
+    "axis=x,theme=forge": {
+      "model": "kingdomsatwar:block/dungeon_gate_forge_ns"
+    },
+    "axis=x,theme=ice": {
+      "model": "kingdomsatwar:block/dungeon_gate_ice_ns"
+    },
+    "axis=x,theme=sunken": {
+      "model": "kingdomsatwar:block/dungeon_gate_sunken_ns"
+    },
+    "axis=z,theme=crypt": {
+      "model": "kingdomsatwar:block/dungeon_gate_crypt_ew"
+    },
+    "axis=z,theme=forge": {
+      "model": "kingdomsatwar:block/dungeon_gate_forge_ew"
+    },
+    "axis=z,theme=ice": {
+      "model": "kingdomsatwar:block/dungeon_gate_ice_ew"
+    },
+    "axis=z,theme=sunken": {
+      "model": "kingdomsatwar:block/dungeon_gate_sunken_ew"
+    }
+  }
+}

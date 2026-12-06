@@ -103,6 +103,41 @@ public final class ModAttachments {
             "mirror_worlds", () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.mirror.MirrorWorlds::new)
                     .serialize(io.github.sirschrolli.kingdomsatwar.mirror.MirrorWorlds.CODEC.fieldOf("mirrors")).build());
 
+    /** Die Dungeons (seit 3.2.5, an der Oberwelt): je Schlund ein Dungeon, was darin geschah und wohin man heimkehrt. */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.dungeon.DungeonWorlds>> DUNGEON_WORLDS = ATTACHMENTS.register(
+            "dungeon_worlds", () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonWorlds::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonWorlds.CODEC.fieldOf("dungeons")).build());
+
+    /**
+     * Was ein Spieler, der im Dungeon starb, behält (seit 3.2.5, am Spieler; übersteht den Tod und einen Neustart): Er bekommt es nach
+     * dem Wiedererwachen zurück.
+     */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.dungeon.DungeonLoot.Keep>> DUNGEON_KEEP = ATTACHMENTS.register(
+            "dungeon_keep", () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.dungeon.DungeonLoot.Keep.EMPTY)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonLoot.Keep.CODEC.fieldOf("keep")).copyOnDeath().build());
+
+    /**
+     * Der Fluch oder Segen des Dungeons, in dem der Spieler gerade ist (seit 3.2.5; leer: keiner). Nur er selbst bekommt ihn
+     * zugeschickt – für das, was nur sein Spiel zeigt (keine Namen über den Köpfen, Nebel, Grau). Nicht gespeichert: Wer im Dungeon
+     * wieder einsteigt, bekommt ihn mit dem nächsten Takt.
+     */
+    public static final Supplier<AttachmentType<String>> DUNGEON_BANE = ATTACHMENTS.register("dungeon_bane",
+            () -> AttachmentType.builder(() -> "").sync((holder, to) -> holder == to, net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8)
+                    .build());
+
+    /**
+     * „Beute für jeden“ (seit 3.2.5): was in den Truhen der Dungeons für diesen Spieler liegt – je Truhe ({@code <Dungeon>:<Ort>})
+     * ihr Inhalt. Bleibt über den Tod hinaus.
+     */
+    public static final Supplier<AttachmentType<java.util.Map<String, java.util.List<net.minecraft.world.item.ItemStack>>>> DUNGEON_CHESTS =
+            ATTACHMENTS.register("dungeon_chests", () -> AttachmentType.<java.util.Map<String, java.util.List<net.minecraft.world.item.ItemStack>>>builder(
+                            () -> new java.util.HashMap<>())
+                    .serialize(Codec.unboundedMap(Codec.STRING, net.minecraft.world.item.ItemStack.OPTIONAL_CODEC.listOf())
+                            .xmap(map -> (java.util.Map<String, java.util.List<net.minecraft.world.item.ItemStack>>) new java.util.HashMap<>(map),
+                                    map -> map)
+                            .fieldOf("chests"))
+                    .copyOnDeath().build());
+
     /** Die laufenden Kämpfe in den Kampfdimensionen der großen Bosse (an der Oberwelt). */
     public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.arena.BossFights>> BOSS_FIGHTS = ATTACHMENTS.register(
             "boss_fights", () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.arena.BossFights::new)

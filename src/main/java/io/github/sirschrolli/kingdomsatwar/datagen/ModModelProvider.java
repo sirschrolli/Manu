@@ -395,6 +395,8 @@ public class ModModelProvider extends ModelProvider {
         SecretModels.register(blocks);   // seit 3.2.3: Geheimgänge
         JailModels.register(blocks);     // seit 3.2.4: Kerker und Lösegeld
         JailModels.items(items);
+        DungeonModels.register(blocks);  // seit 3.2.5: Dungeons
+        DungeonModels.items(items);
         AdventureModels.register(blocks);
         AdventureModels.registerItems(items);
         // Verhandeln (3.0.2): das Ehrenwort und die Urkunde des Gesandten

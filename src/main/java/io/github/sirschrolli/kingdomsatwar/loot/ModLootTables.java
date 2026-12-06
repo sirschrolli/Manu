@@ -158,6 +158,14 @@ public final class ModLootTables {
     public static final ResourceKey<LootTable> MIRROR_CACHE = site("mirror_cache");
     /** Geheimgänge (seit 3.2.3): das Versteck hinter einem Geheimgang (im Alchemistenturm, in der Raubritterburg). */
     public static final ResourceKey<LootTable> SECRET_CACHE = site("secret_cache");
+    /**
+     * Die Dungeons (seit 3.2.5): Truhen in den Kammern, die Schatzkammern in den Sackgassen, die verborgenen Kammern und der Schatz
+     * hinter dem Endgegner. Alles darin trägt das Zeichen der Dungeonbeute (stirbt man im Dungeon, ist es fort).
+     */
+    public static final ResourceKey<LootTable> DUNGEON_ROOM = site("dungeon_room");
+    public static final ResourceKey<LootTable> DUNGEON_TREASURE = site("dungeon_treasure");
+    public static final ResourceKey<LootTable> DUNGEON_SECRET = site("dungeon_secret");
+    public static final ResourceKey<LootTable> DUNGEON_VAULT = site("dungeon_vault");
     /** Der Tiefe Kerker (seit 3.1.2): die Truhe jeder Ebene (mit der Tiefe besser) und die Schatzkammer zuunterst. */
     public static final ResourceKey<LootTable> SITE_DEEP_DUNGEON_1 = site("deep_dungeon_1");
     public static final ResourceKey<LootTable> SITE_DEEP_DUNGEON_2 = site("deep_dungeon_2");

@@ -84,6 +84,7 @@ public final class ModBiomes {
         context.register(io.github.sirschrolli.kingdomsatwar.arena.ArcaneSphere.BIOME, io.github.sirschrolli.kingdomsatwar.arena.ArcaneSphere.biome());
         context.register(io.github.sirschrolli.kingdomsatwar.mirror.MirrorRealm.BIOME, io.github.sirschrolli.kingdomsatwar.mirror.MirrorRealm.biome());
         io.github.sirschrolli.kingdomsatwar.arena.BossArenaDimensions.bootstrapBiomes(context);
+        io.github.sirschrolli.kingdomsatwar.dungeon.DungeonDimensions.bootstrapBiomes(context);
         io.github.sirschrolli.kingdomsatwar.worldgen.overworld.OverworldBiomes.bootstrap(context);
     }
 

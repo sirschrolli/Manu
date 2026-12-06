@@ -77,6 +77,11 @@ public class MirrorImageEntity extends Monster implements RangedAttackMob, Cross
     private @Nullable UUID original;
     /** Wann zuletzt der Hinweis „nur mit …“ kam (damit er nicht bei jedem Schlag erscheint). */
     private int lastHint = -100;
+    /**
+     * Ein Schatten (seit 3.2.5, der Dungeonfluch „Gefallene Schatten“): aus einem gefallenen Spieler erhoben – mit seiner Gestalt und
+     * seiner Waffe, aber verwundbar wie jedes Wesen, und sein Name steht nicht in Spiegelschrift.
+     */
+    private boolean shade;
 
     private final MeleeAttackGoal melee = new MeleeAttackGoal(this, 1.15, true);
     private final RangedBowAttackGoal<MirrorImageEntity> bowGoal = new RangedBowAttackGoal<>(this, 1.0, 25, 16.0f);
@@ -160,6 +165,16 @@ public class MirrorImageEntity extends Monster implements RangedAttackMob, Cross
         this.reassessWeaponGoal();
     }
 
+    /** Macht das Spiegelbild zum Schatten eines gefallenen Spielers (verwundbar, „Schatten von …“). */
+    public void makeShade(Player player) {
+        this.shade = true;
+        this.setCustomName(Component.translatable("entity.kingdomsatwar.mirror_image.shade", player.getName()));
+    }
+
+    public boolean isShade() {
+        return this.shade;
+    }
+
     /** Ein Name in Spiegelschrift. */
     public static String mirrorWriting(String name) {
         return new StringBuilder(name).reverse().toString();
@@ -216,7 +231,7 @@ public class MirrorImageEntity extends Monster implements RangedAttackMob, Cross
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+        if (this.shade || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return super.hurtServer(level, source, amount);
         }
         if (!(source.getEntity() instanceof Player) || !this.matches(source.getWeaponItem())) {
@@ -337,6 +352,9 @@ public class MirrorImageEntity extends Monster implements RangedAttackMob, Cross
             output.store("Original", UUIDUtil.CODEC, this.original);
         }
         output.store("Profile", ResolvableProfile.CODEC, this.profile());
+        if (this.shade) {
+            output.putBoolean("Shade", true);
+        }
     }
 
     @Override
@@ -344,6 +362,7 @@ public class MirrorImageEntity extends Monster implements RangedAttackMob, Cross
         super.readAdditionalSaveData(input);
         this.hall = input.getIntOr("Hall", -1);
         this.original = input.read("Original", UUIDUtil.CODEC).orElse(null);
+        this.shade = input.getBooleanOr("Shade", false);
         input.read("Profile", ResolvableProfile.CODEC).ifPresent(profile -> this.entityData.set(DATA_PROFILE, profile));
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             this.setDropChance(slot, 0.0f);

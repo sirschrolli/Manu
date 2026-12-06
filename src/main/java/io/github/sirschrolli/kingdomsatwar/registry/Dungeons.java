@@ -1,0 +1,44 @@
+package io.github.sirschrolli.kingdomsatwar.registry;
+
+import io.github.sirschrolli.kingdomsatwar.block.dungeon.DungeonGateBlock;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.util.Unit;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+
+/**
+ * Die Dungeons (seit 3.2.5): der dunkle Schlund im Tor eines Dungeons, durch den man hineingezogen wird, und der helle Schlund im
+ * Dungeon, der zurückführt. Beide lassen sich nicht abbauen; im Kreativmodus kann man einen eigenen Eingang setzen – dahinter entsteht
+ * dann ein eigener Dungeon. Die Regeln: {@link io.github.sirschrolli.kingdomsatwar.dungeon.DungeonWorlds}.
+ */
+public final class Dungeons {
+    private Dungeons() {}
+
+    /** Lädt die Klasse, damit sich alles anmeldet, bevor die Register gefüllt werden. */
+    public static void init() {}
+
+    /** Der Schlund eines Dungeons: wer hineintritt, wird in den Dungeon dahinter gezogen. */
+    public static final DeferredBlock<DungeonGateBlock> DUNGEON_GATE = ModBlocks.blockWithItem("dungeon_gate",
+            p -> new DungeonGateBlock(false, p),
+            p -> p.mapColor(MapColor.COLOR_PURPLE).noCollision().noOcclusion().strength(-1.0f, 3600000.0f).noLootTable()
+                    .lightLevel(state -> 11).sound(SoundType.GLASS).pushReaction(PushReaction.IMMOVEABLE),
+            ip -> ip.component(DataComponents.LORE, ModItems.lore("dungeon_gate", 2)), ModItems.KINGDOM_TAB);
+
+    /**
+     * Beute aus einer Truhe des Dungeons: Wer im Dungeon stirbt, verliert sie ganz; wer ihn lebend verlässt, dem gehört sie (dann
+     * verschwindet das Zeichen).
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> DUNGEON_LOOT = ModDataComponents.COMPONENTS.registerComponentType(
+            "dungeon_loot", builder -> builder.persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC));
+
+    /** Der Rückweg: der helle Schlund in der Ankunft und in der Schatzkammer eines Dungeons. */
+    public static final DeferredBlock<DungeonGateBlock> DUNGEON_EXIT = ModBlocks.blockWithItem("dungeon_exit",
+            p -> new DungeonGateBlock(true, p),
+            p -> p.mapColor(MapColor.GOLD).noCollision().noOcclusion().strength(-1.0f, 3600000.0f).noLootTable()
+                    .lightLevel(state -> 14).sound(SoundType.GLASS).pushReaction(PushReaction.IMMOVEABLE),
+            ip -> ip.component(DataComponents.LORE, ModItems.lore("dungeon_exit", 1)), ModItems.KINGDOM_TAB);
+}

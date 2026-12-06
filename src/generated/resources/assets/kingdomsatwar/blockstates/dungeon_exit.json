@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "kingdomsatwar:block/dungeon_exit_ns"
+    },
+    "axis=z": {
+      "model": "kingdomsatwar:block/dungeon_exit_ew"
+    }
+  }
+}

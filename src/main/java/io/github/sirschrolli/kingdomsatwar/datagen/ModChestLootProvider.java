@@ -522,6 +522,64 @@ public class ModChestLootProvider implements LootTableSubProvider {
         this.pirates();
         this.mirrorRealm();
         this.secrets();
+        this.dungeons();
+    }
+
+    /**
+     * Die Dungeons (3.2.5): in den Kammern karg (Eisen, Pfeile, Proviant, Fackeln), in den Schatzkammern der Sackgassen Gold,
+     * Edelsteine und mitunter ein verzaubertes Buch, in den verborgenen Kammern und hinter den großen Spiegeln mehr, und in der
+     * Schatzkammer hinter dem Endgegner viel (die wird nicht gekürzt). Alles trägt das Zeichen der Dungeonbeute: Wer im Dungeon stirbt,
+     * verliert es.
+     */
+    private void dungeons() {
+        var mark = net.minecraft.world.level.storage.loot.functions.SetComponentsFunction.setComponent(
+                io.github.sirschrolli.kingdomsatwar.registry.Dungeons.DUNGEON_LOOT.get(), net.minecraft.util.Unit.INSTANCE);
+        this.output.accept(ModLootTables.DUNGEON_ROOM, coins(LootTable.lootTable().withPool(crystals(3, 4)), 1, 6, 0, 1, 0.0f)
+                .withPool(pool(2, 4, item(Items.IRON_INGOT, 5, 1, 3), item(Items.IRON_NUGGET, 5, 2, 7), item(Items.GOLD_NUGGET, 4, 2, 6),
+                        item(Items.ARROW, 5, 3, 9), item(Items.BREAD, 4, 1, 3), item(Items.COOKED_BEEF, 3, 1, 2), item(Items.TORCH, 4, 2, 6),
+                        item(Items.BONE, 4, 1, 4), item(Items.STRING, 3, 1, 3), item(Items.COAL, 3, 1, 4), item(Items.GUNPOWDER, 2, 1, 3),
+                        item(ModItems.STEEL_INGOT.get(), 2, 1, 1), item(Items.GOLDEN_CARROT, 1, 1, 2)))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(LootItem.lootTableItem(Items.IRON_SWORD).setWeight(2).apply(SetItemDamageFunction.setDamage(ContextFloatProviders.between(0.3f, 0.8f))))
+                        .add(LootItem.lootTableItem(Items.CHAINMAIL_HELMET).setWeight(1))
+                        .add(LootItem.lootTableItem(Items.SHIELD).setWeight(1))
+                        .add(EmptyLootItem.emptyItem().setWeight(12)))
+                .apply(mark));
+        this.output.accept(ModLootTables.DUNGEON_TREASURE, coins(LootTable.lootTable().withPool(crystals(8, 6)), 3, 9, 1, 3, 0.1f)
+                .withPool(pool(3, 5, item(Items.GOLD_INGOT, 5, 1, 4), item(Items.EMERALD, 4, 1, 3), item(ModItems.GEMSTONE.get(), 3, 1, 2),
+                        item(Items.DIAMOND, 1, 1, 1), item(Items.EXPERIENCE_BOTTLE, 3, 1, 4), item(Items.IRON_INGOT, 4, 2, 5),
+                        item(Items.GOLDEN_APPLE, 1, 1, 1), item(Items.ENDER_PEARL, 2, 1, 2), item(Items.AMETHYST_SHARD, 2, 2, 5)))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(LootItem.lootTableItem(Items.BOOK).apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.enchantments)))
+                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.3f)))
+                .withPool(riddleMap(0.08f))
+                .apply(mark));
+        this.output.accept(ModLootTables.DUNGEON_SECRET, coins(LootTable.lootTable().withPool(crystals(10, 8)), 4, 12, 2, 4, 0.2f)
+                .withPool(pool(3, 6, item(Items.GOLD_INGOT, 5, 2, 5), item(Items.EMERALD, 4, 2, 4), item(ModItems.GEMSTONE.get(), 3, 1, 3),
+                        item(Items.DIAMOND, 2, 1, 2), item(Items.EXPERIENCE_BOTTLE, 3, 2, 5), item(Items.ENDER_PEARL, 2, 1, 2),
+                        item(Items.AMETHYST_SHARD, 3, 2, 6), item(io.github.sirschrolli.kingdomsatwar.registry.Mirrors.MIRROR_SHARD.get(), 2, 1, 2),
+                        item(Items.GOLDEN_APPLE, 2, 1, 1)))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(LootItem.lootTableItem(Items.BOOK).apply(this.enchanted(12, 24)))
+                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.5f)))
+                .apply(mark));
+        this.output.accept(ModLootTables.DUNGEON_VAULT, coins(LootTable.lootTable().withPool(crystals(16, 12)), 6, 16, 3, 7, 0.5f)
+                .withPool(pool(4, 7, item(Items.GOLD_INGOT, 5, 3, 7), item(Items.DIAMOND, 3, 1, 3), item(Items.EMERALD, 4, 2, 6),
+                        item(ModItems.GEMSTONE.get(), 4, 1, 3), item(Items.EXPERIENCE_BOTTLE, 3, 3, 8), item(Items.GOLDEN_APPLE, 2, 1, 2),
+                        item(Items.NETHERITE_SCRAP, 1, 1, 1), item(Items.GOLD_BLOCK, 1, 1, 1)))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(LootItem.lootTableItem(Items.BOOK).apply(this.enchanted(20, 30))))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(LootItem.lootTableItem(Items.DIAMOND_SWORD).setWeight(2).apply(this.enchanted(15, 28)))
+                        .add(LootItem.lootTableItem(Items.DIAMOND_AXE).setWeight(1).apply(this.enchanted(15, 28)))
+                        .add(LootItem.lootTableItem(Items.DIAMOND_HELMET).setWeight(1).apply(this.enchanted(15, 28)))
+                        .add(LootItem.lootTableItem(Items.DIAMOND_LEGGINGS).setWeight(1).apply(this.enchanted(15, 28)))
+                        .add(LootItem.lootTableItem(Items.CROSSBOW).setWeight(1).apply(this.enchanted(15, 28)))
+                        .add(EmptyLootItem.emptyItem().setWeight(6)))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(LootItem.lootTableItem(Items.ENCHANTED_GOLDEN_APPLE))
+                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.04f)))
+                .apply(mark));
     }
 
     /**

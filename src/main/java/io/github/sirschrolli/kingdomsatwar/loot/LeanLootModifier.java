@@ -60,10 +60,25 @@ public class LeanLootModifier extends LootModifier {
      * Schätze, die sich niemand nebenbei holt, bleiben, wie sie sind: seit 3.2.2 der Schatz einer Spiegelinsel (die alten Spiegel
      * sind sehr selten, und man muss erst die eigenen Spiegelbilder besiegen).
      */
-    private static final java.util.Set<String> EARNED = java.util.Set.of("chests/site/mirror_treasure");
+    private static final java.util.Set<String> EARNED = java.util.Set.of("chests/site/mirror_treasure", "chests/site/dungeon_vault");
 
+    /**
+     * Seit 3.2.5: Was aus einer Truhe eines Dungeons kommt (auch ein Glücksfund obendrauf), trägt das Zeichen der Dungeonbeute – wer im
+     * Dungeon stirbt, verliert es.
+     */
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> loot, LootContext context) {
+        ObjectArrayList<ItemStack> result = this.lean(loot, context);
+        Identifier id = context.getQueriedLootTableId();
+        if (id != null && id.getPath().startsWith("chests/site/dungeon_")) {
+            for (ItemStack stack : result) {
+                stack.set(io.github.sirschrolli.kingdomsatwar.registry.Dungeons.DUNGEON_LOOT.get(), net.minecraft.util.Unit.INSTANCE);
+            }
+        }
+        return result;
+    }
+
+    private ObjectArrayList<ItemStack> lean(ObjectArrayList<ItemStack> loot, LootContext context) {
         Identifier id = context.getQueriedLootTableId();
         if (id == null || !id.getPath().startsWith(this.prefix) || loot.isEmpty() || EARNED.contains(id.getPath())) {
             return loot;

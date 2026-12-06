@@ -478,7 +478,8 @@ public final class MageArena {
      * Spiegelreich)?
      */
     public static boolean forbidden(@Nullable Entity entity, ResourceKey<Level> dimension) {
-        return (dimension == ArcaneSphere.LEVEL || BossArenaKind.isArena(dimension) || dimension == io.github.sirschrolli.kingdomsatwar.mirror.MirrorRealm.LEVEL)
+        return (dimension == ArcaneSphere.LEVEL || BossArenaKind.isArena(dimension) || dimension == io.github.sirschrolli.kingdomsatwar.mirror.MirrorRealm.LEVEL
+                || io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme.of(dimension) != null)
                 && !(entity instanceof Player player && player.isCreative());
     }
 
@@ -486,6 +487,7 @@ public final class MageArena {
         if (entity instanceof ServerPlayer player) {
             String key = BossArenaKind.isArena(player.level()) ? "message.kingdomsatwar.boss_arena.forbidden"
                     : io.github.sirschrolli.kingdomsatwar.mirror.MirrorRealm.is(player.level()) ? "message.kingdomsatwar.mirror.forbidden"
+                    : io.github.sirschrolli.kingdomsatwar.dungeon.DungeonRealm.is(player.level()) ? "message.kingdomsatwar.dungeon.forbidden"
                     : "message.kingdomsatwar.arena.forbidden";
             player.sendOverlayMessage(Component.translatable(key).withStyle(ChatFormatting.LIGHT_PURPLE));
         }
@@ -525,21 +527,46 @@ public final class MageArena {
 
     @SubscribeEvent
     static void onUseItem(PlayerInteractEvent.RightClickItem event) {
-        if (forbidden(event.getEntity(), event.getLevel()) && event.getItemStack().getItem() instanceof BucketItem) {
+        if (forbidden(event.getEntity(), event.getLevel())
+                && (event.getItemStack().getItem() instanceof BucketItem || event.getItemStack().getItem() instanceof net.minecraft.world.item.BoatItem)) {
             event.setCanceled(true);
             refuse(event.getEntity());
         }
     }
 
+    /**
+     * Was etwas in die Welt setzt oder an ihr ändert: Blöcke, Eimer, Feuer, Wesen aus Eiern – und (seit 3.2.5) Rüstungsständer,
+     * Bilder und Rahmen, Boote, Loren, Endkristalle, Leinen am Zaun, Knochenmehl und Honigwaben.
+     */
     private static boolean places(ItemStack stack) {
         return stack.getItem() instanceof BlockItem || stack.getItem() instanceof BucketItem || stack.getItem() instanceof FlintAndSteelItem
-                || stack.getItem() instanceof FireChargeItem || stack.getItem() instanceof SpawnEggItem;
+                || stack.getItem() instanceof FireChargeItem || stack.getItem() instanceof SpawnEggItem
+                || stack.getItem() instanceof net.minecraft.world.item.ArmorStandItem || stack.getItem() instanceof net.minecraft.world.item.HangingEntityItem
+                || stack.getItem() instanceof net.minecraft.world.item.BoatItem || stack.getItem() instanceof net.minecraft.world.item.MinecartItem
+                || stack.getItem() instanceof net.minecraft.world.item.EndCrystalItem || stack.getItem() instanceof net.minecraft.world.item.LeadItem
+                || stack.getItem() instanceof net.minecraft.world.item.BoneMealItem || stack.getItem() instanceof net.minecraft.world.item.HoneycombItem;
+    }
+
+    /** Auch mit Werkzeug nichts verändern (seit 3.2.5): keine Stämme schälen, keine Pfade, kein Ackerland, kein Wachs abkratzen. */
+    @SubscribeEvent
+    static void onToolModification(net.neoforged.neoforge.event.level.BlockEvent.BlockToolModificationEvent event) {
+        if (event.getPlayer() != null && forbidden(event.getPlayer(), event.getPlayer().level())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    static void onBonemeal(net.neoforged.neoforge.event.entity.player.BonemealEvent event) {
+        if (event.getPlayer() != null && forbidden(event.getPlayer(), event.getLevel())) {
+            event.setCanceled(true);
+        }
     }
 
     @SubscribeEvent
     static void onExplosion(ExplosionEvent.Detonate event) {
         if (ArcaneSphere.is(event.getLevel()) || BossArenaKind.isArena(event.getLevel())
-                || io.github.sirschrolli.kingdomsatwar.mirror.MirrorRealm.is(event.getLevel())) {
+                || io.github.sirschrolli.kingdomsatwar.mirror.MirrorRealm.is(event.getLevel())
+                || io.github.sirschrolli.kingdomsatwar.dungeon.DungeonRealm.is(event.getLevel())) {
             event.getAffectedBlocks().clear();
         }
     }
