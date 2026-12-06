@@ -23,6 +23,8 @@ public enum VillageBuilding {
     BOWYER(9, 9, 13, false),
     /** Söldnerhaus: vorn der Übungshof mit der Söldnertafel, hinten Schankraum und Schlafsaal. */
     MERCENARY_HALL(13, 11, 17, false),
+    /** Herberge (seit 3.2.6): Schankstube mit dem Gästebuch, oben vier Gästezimmer, daneben der Stall ({@link VillageInn}). */
+    INN(17, 11, 19, false),
     SHEEPFOLD(13, 11, 11, true),
     FIELD(11, 13, 5, true),
     BARN(11, 9, 14, true),

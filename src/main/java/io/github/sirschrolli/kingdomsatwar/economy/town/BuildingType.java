@@ -30,6 +30,11 @@ public enum BuildingType implements StringRepresentable {
      * Stelle – so steht er im Stadtfenster bei den anderen Bauten des Dorfs.
      */
     JAIL(TownTier.VILLAGE, 135, 0, 0),
+    /**
+     * Die Herberge (seit 3.2.6, {@link InnDesigns}): Schankstube mit dem Gästebuch, oben vier Gästezimmer, daneben ein Stall. Ihre Betten
+     * sind Gästebetten, keine Betten für Bewohner (siehe {@link io.github.sirschrolli.kingdomsatwar.inn.Inn}).
+     */
+    INN(TownTier.VILLAGE, 162, 0, 0),
     TOWNHOUSE(TownTier.MARKET_TOWN, 135, 4, 0),
     BARRACKS(TownTier.MARKET_TOWN, 243, 0, 0),
     MAP_HOUSE(TownTier.MARKET_TOWN, 189, 1, 1),
@@ -119,6 +124,7 @@ public enum BuildingType implements StringRepresentable {
             case ROSE_GARDEN -> Items.ROSE_BUSH;
             case HEDGE_GARDEN -> io.github.sirschrolli.kingdomsatwar.registry.Gardens.TOPIARY_CONE.get().asItem();
             case JAIL -> Items.IRON_BARS;
+            case INN -> io.github.sirschrolli.kingdomsatwar.registry.Inns.INN_REGISTER.get().asItem();
             case CUSTOM -> io.github.sirschrolli.kingdomsatwar.registry.ModItems.SURVEYORS_ROD.get();
         };
     }

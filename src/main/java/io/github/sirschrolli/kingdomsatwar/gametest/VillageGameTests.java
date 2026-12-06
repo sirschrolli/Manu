@@ -171,8 +171,9 @@ final class VillageGameTests {
                 List<VillagerEntity> here = villagers(helper);
                 // Kapelle, Wachturm und Friedhof (im Vampirdorf) haben keine Bewohner, im Söldnerhaus warten Söldner (siehe
                 // ArmyGameTests)
+                // (die Herberge auch nicht: in ihren Gästebetten schlafen Reisende und wer ein Zimmer mietet)
                 boolean expectsResidents = kind != VillageBuilding.CHAPEL && kind != VillageBuilding.WATCHTOWER
-                        && kind != VillageBuilding.MERCENARY_HALL && kind != VillageBuilding.GRAVEYARD;
+                        && kind != VillageBuilding.MERCENARY_HALL && kind != VillageBuilding.GRAVEYARD && kind != VillageBuilding.INN;
                 if (expectsResidents && here.isEmpty()) {
                     problems.add(name + ": keine Bewohner");
                 }

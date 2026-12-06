@@ -422,7 +422,8 @@ final class TownGameTests {
             try {
             helper.assertTrue(!plan.blocks().isEmpty(), what + ": leerer Bauplan");
             helper.assertTrue(b.getXSpan() <= 46 && b.getZSpan() <= 46 && b.maxY() < 28, what + ": zu groß für die Testfläche " + b);
-            helper.assertValueEqual(plan.beds().size(), type.beds(), what + ": Betten");
+            // die Herberge (seit 3.2.6) hat vier Gästebetten, aber keine Betten für Bewohner
+            helper.assertValueEqual(plan.beds().size(), type == BuildingType.INN ? 4 : type.beds(), what + ": Betten");
             if (type == BuildingType.FIELD || type == BuildingType.LUMBER_HUT || type == BuildingType.MINE || type == BuildingType.STOREHOUSE
                     || type == BuildingType.MARKET || type == BuildingType.SMITHY) {
                 helper.assertTrue(plan.chest() != null, what + ": Truhe für die Arbeit fehlt");

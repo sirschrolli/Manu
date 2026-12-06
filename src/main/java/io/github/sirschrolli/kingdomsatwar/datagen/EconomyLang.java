@@ -209,6 +209,13 @@ final class EconomyLang {
                         + "Eisengittern, jede mit einer Pritsche. Hierher bringst du Banditen in Fesseln – ihre Bande bietet Lösegeld, oder du "
                         + "lieferst sie für das Kopfgeld aus.");
         designs(t, "jail", "Jail with three cells", "Kerker mit drei Zellen");
+        // die Herberge (seit 3.2.6)
+        bld(t, "inn", "Inn", "Herberge",
+                "A broad half-timbered house with a stable: downstairs the taproom with the inn register, upstairs four guest rooms. Rent "
+                        + "a room for the night and wake up well rested – and in the evening, travellers come in with news.",
+                "Ein breites Fachwerkhaus mit Stall: unten die Schankstube mit dem Gästebuch, oben vier Gästezimmer. Miete ein Zimmer für "
+                        + "die Nacht und wach ausgeruht auf – und abends kehren Reisende ein, die Neuigkeiten erzählen.");
+        designs(t, "inn", "Inn with four guest rooms", "Herberge mit vier Gästezimmern");
         t.add("item.kingdomsatwar.blueprint.castle.design", "Building block: %s (%s of %s)", "Baustein: %s (%s von %s)");
         t.add("item.kingdomsatwar.blueprint.castle.piece", "Castle plan: %s", "Burgplan: %s");
         t.add("item.kingdomsatwar.blueprint.castle.grid", "Snaps into the grid around the town banner", "Rastet im Raster um das Stadtbanner ein");

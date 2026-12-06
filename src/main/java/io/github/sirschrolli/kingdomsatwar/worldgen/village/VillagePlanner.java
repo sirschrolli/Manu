@@ -578,6 +578,10 @@ final class VillagePlanner {
             default -> 4 + this.random.nextInt(3);
         };
         wanted.addAll(crafts.subList(0, craftCount));
+        // die Herberge (seit 3.2.6): in drei von fünf Dörfern (nicht unter Vampiren) – eigener Zufall, damit der Plan sonst gleich bleibt
+        if (!this.night && new java.util.Random(this.seed ^ 0x1AA5_1AA5L).nextFloat() < 0.6f) {
+            wanted.add(VillageBuilding.INN);
+        }
         wanted.addAll(List.of(VillageBuilding.HOUSE_SMALL, VillageBuilding.HOUSE_LARGE, VillageBuilding.HOUSE_SMALL, VillageBuilding.HOUSE,
                 VillageBuilding.HOUSE_SMALL));
         // Dorfrand

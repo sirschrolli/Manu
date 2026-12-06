@@ -544,10 +544,13 @@ public final class Town {
         }
     }
 
-    /** Alle Betten der Siedlung (in fertigen Gebäuden), in der Welt. */
+    /** Alle Betten der Siedlung (in fertigen Gebäuden), in der Welt – ohne die Gästebetten der Herberge (seit 3.2.6). */
     public List<BlockPos> beds() {
         List<BlockPos> beds = new ArrayList<>();
         for (Building building : this.buildings) {
+            if (building.type() == BuildingType.INN) {
+                continue;
+            }
             for (BlockPos bed : building.bedsLocal()) {
                 beds.add(building.world(bed));
             }
