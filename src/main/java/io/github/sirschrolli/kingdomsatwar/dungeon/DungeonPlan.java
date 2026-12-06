@@ -976,19 +976,36 @@ public final class DungeonPlan {
                 }
             }
         }
-        // was die Spiegelung abgeschnitten hat (am Tor des Wächters), hängt wieder an
-        int[][] depth = this.depths(f, used, origin);
-        for (int i = 0; i < g; i++) {
-            for (int j = 0; j < g; j++) {
-                if (used[i][j] && depth[i][j] < 0) {
+        // was die Spiegelung abgeschnitten hat (am Tor des Wächters), hängt wieder an – Runde um Runde, solange noch etwas dazukommt
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            int[][] depth = this.depths(f, used, origin);
+            for (int i = 0; i < g; i++) {
+                for (int j = 0; j < g; j++) {
+                    if (!used[i][j] || depth[i][j] >= 0) {
+                        continue;
+                    }
                     for (Direction dir : Direction.Plane.HORIZONTAL) {
                         int ni = i + dir.getStepX();
                         int nj = j + dir.getStepZ();
                         if (ni >= 0 && nj >= 0 && ni < g && nj < g && used[ni][nj] && depth[ni][nj] >= 0) {
                             this.setLink(f, i, j, dir, Link.ARCH);
-                            depth = this.depths(f, used, origin);
+                            changed = true;
                             break;
                         }
+                    }
+                }
+            }
+        }
+        // was dann noch abgeschnitten ist, fällt weg
+        int[][] depth = this.depths(f, used, origin);
+        for (int i = 0; i < g; i++) {
+            for (int j = 0; j < g; j++) {
+                if (used[i][j] && depth[i][j] < 0) {
+                    used[i][j] = false;
+                    for (Direction dir : Direction.Plane.HORIZONTAL) {
+                        this.setLink(f, i, j, dir, null);
                     }
                 }
             }

@@ -432,7 +432,7 @@ final class DungeonFormBuilder {
         this.set(cx - corner[0], py + 1, cz + corner[1], DungeonBuilder.candles(3));
     }
 
-    /** Eine Senke in der Mitte jedes Felds (eine Stufe tiefer), eingefasst von Zierstein. */
+    /** Eine Senke in der Mitte jedes Felds (eine Stufe tiefer), eingefasst von Zierstein, auf jeder Seite eine Stufe hinab. */
     private void sunken(Room room) {
         int y0 = DungeonBuilder.y0(room);
         for (int i = room.i0; i <= room.i1; i++) {
@@ -448,6 +448,9 @@ final class DungeonFormBuilder {
                             this.set(cx + dx, y0 - 1, cz + dz, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
                         }
                     }
+                }
+                for (Direction dir : Direction.Plane.HORIZONTAL) {
+                    this.set(cx + dir.getStepX(), y0 - 1, cz + dir.getStepZ(), this.stairs(dir, Half.BOTTOM));
                 }
             }
         }
@@ -773,6 +776,8 @@ final class DungeonFormBuilder {
         }
         for (Direction dir : Direction.Plane.HORIZONTAL) {
             if (this.d.plan.link(room.floor, room.i0, room.j0, dir) != null) {
+                // zu jedem Durchgang eine Stufe hinauf (man muss nicht springen)
+                this.set(cx + dir.getStepX(), y0 - 1, cz + dir.getStepZ(), this.stairs(dir, Half.BOTTOM));
                 continue;
             }
             // wo kein Durchgang ist: eine Nische mit Kerze
@@ -966,33 +971,38 @@ final class DungeonFormBuilder {
         int cz = room.j0 * CELL + 7;
         int x0 = room.i0 * CELL;
         int z0 = room.j0 * CELL;
-        for (Direction dir : Direction.Plane.HORIZONTAL) {
-            if (this.d.plan.link(room.floor, room.i0, room.j0, dir) == null) {
-                continue;
-            }
-            for (int dist = -1; dist <= CELL / 2 - 1; dist++) {
-                for (int w = -2; w <= 2; w++) {
-                    int x = cx + dir.getStepX() * dist + (dir.getAxis() == Direction.Axis.Z ? w : 0);
-                    int z = cz + dir.getStepZ() * dist + (dir.getAxis() == Direction.Axis.X ? w : 0);
-                    if (x <= x0 || x >= x0 + CELL || z <= z0 || z >= z0 + CELL) {
-                        continue;
+        // erst die Stege (und die Mitte), dann die Brüstung – nur wo kein Steg ist (sonst stünde sie quer im Weg eines anderen)
+        for (int pass = 0; pass < 2; pass++) {
+            for (Direction dir : Direction.Plane.HORIZONTAL) {
+                if (this.d.plan.link(room.floor, room.i0, room.j0, dir) == null) {
+                    continue;
+                }
+                for (int dist = -1; dist <= CELL / 2 - 1; dist++) {
+                    for (int w = -2; w <= 2; w++) {
+                        int x = cx + dir.getStepX() * dist + (dir.getAxis() == Direction.Axis.Z ? w : 0);
+                        int z = cz + dir.getStepZ() * dist + (dir.getAxis() == Direction.Axis.X ? w : 0);
+                        if (x <= x0 || x >= x0 + CELL || z <= z0 || z >= z0 + CELL) {
+                            continue;
+                        }
+                        if (pass == 0 && Math.abs(w) <= 1) {
+                            this.set(x, y0 - 1, z, this.d.style.floor(x, z));
+                            this.set(x, y0 - 2, z, this.slab(SlabType.TOP));
+                        } else if (pass == 1 && Math.abs(w) == 2 && this.air(x, y0 - 1, z)) {
+                            this.set(x, y0 - 1, z, this.d.style.trim());
+                            this.set(x, y0, z, this.railing());
+                        }
                     }
-                    if (Math.abs(w) <= 1) {
-                        this.set(x, y0 - 1, z, this.d.style.floor(x, z));
-                        this.set(x, y0 - 2, z, this.slab(SlabType.TOP));
-                    } else if (this.air(x, y0 - 1, z)) {
-                        this.set(x, y0 - 1, z, this.d.style.trim());
-                        this.set(x, y0, z, this.railing());
+                }
+            }
+            if (pass == 0) {
+                for (int dx = -1; dx <= 1; dx++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        this.set(cx + dx, y0 - 1, cz + dz, this.d.style.floor(cx + dx, cz + dz));
                     }
                 }
             }
         }
         // die Mitte: ein Pfeiler hinab ins Dunkel, Laternen auf den Ecken
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dz = -1; dz <= 1; dz++) {
-                this.set(cx + dx, y0 - 1, cz + dz, this.d.style.floor(cx + dx, cz + dz));
-            }
-        }
         for (int y = y0 - 8; y <= y0 - 2; y++) {
             this.set(cx, y, cz, this.d.style.pillar());
         }
@@ -1035,30 +1045,37 @@ final class DungeonFormBuilder {
         int x;
         int z;
         Direction facing;
+        // (fünf Schritte aus der Ecke: neben dem Wandpfeiler, vor dem Kreuz in der Mitte – nicht hinter Pfeiler und Eckmöbeln versteckt)
         switch (side) {
             case NORTH -> {
-                x = DungeonBuilder.x0(room) + 2;
+                x = DungeonBuilder.x0(room) + 5;
                 z = DungeonBuilder.z0(room) + 1;
                 facing = Direction.SOUTH;
             }
             case SOUTH -> {
-                x = DungeonBuilder.x0(room) + 2;
+                x = DungeonBuilder.x0(room) + 5;
                 z = DungeonBuilder.z1(room) - 1;
                 facing = Direction.NORTH;
             }
             case WEST -> {
                 x = DungeonBuilder.x0(room) + 1;
-                z = DungeonBuilder.z0(room) + 2;
+                z = DungeonBuilder.z0(room) + 5;
                 facing = Direction.EAST;
             }
             default -> {
                 x = DungeonBuilder.x1(room) - 1;
-                z = DungeonBuilder.z0(room) + 2;
+                z = DungeonBuilder.z0(room) + 5;
                 facing = Direction.WEST;
             }
         }
         for (int y = from; y <= to; y++) {
             this.set(x, y, z, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, facing));
+        }
+        // davor bleibt Platz, um an die Leiter zu treten
+        if (from == DungeonBuilder.y0(room)) {
+            for (int y = from; y <= from + 1; y++) {
+                this.set(x + facing.getStepX(), y, z + facing.getStepZ(), Blocks.AIR.defaultBlockState());
+            }
         }
     }
 

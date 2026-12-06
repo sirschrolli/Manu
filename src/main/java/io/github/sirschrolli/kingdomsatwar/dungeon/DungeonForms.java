@@ -145,32 +145,62 @@ public final class DungeonForms {
         };
     }
 
-    /** Richtet sich die Einrichtung dieser Raumart nach der Art des Dungeons (Gruft, Schmiede, Eis, Versunkenes)? */
+    /** Hat jede Dungeonart (Gruft, Schmiede, Eis, Versunkenes) für diese Raumart ihre eigenen Einrichtungen? */
     public static boolean themed(Kind kind) {
-        return kind == Kind.CHAMBER || kind == Kind.SHRINE;
+        return kind == Kind.CHAMBER;
+    }
+
+    /** Die Hallen, die eine Bauform vorgibt (Innenhof, Atrium, Bergfried) und die Grotten: Sie haben ihre eigene, feste Einrichtung. */
+    public static boolean fixedHall(Form form) {
+        return form == Form.COURT || form == Form.ATRIUM || form == Form.KEEP || form == Form.CAVERN;
+    }
+
+    /** Wie viele Einrichtungen ein Raum dieser Art in dieser Form haben kann (die Fallenräume: ihre vier Fallen). */
+    public static int furnishings(Kind kind, Form form) {
+        if (kind == Kind.TRAP) {
+            return 4;
+        }
+        return kind == Kind.HALL && fixedHall(form) ? 1 : furnishings(kind);
+    }
+
+    /** Woran man eine Raumvariante erkennt: Art, Form, Einrichtung (bei Fallenräumen die Falle) und bei Kammern die Dungeonart. */
+    public static String variant(Kind kind, Form form, int furnish, DungeonTheme theme) {
+        return kind + "/" + form + "/" + Math.floorMod(furnish, furnishings(kind, form)) + "/" + (themed(kind) ? theme.id() : "-");
+    }
+
+    /** Die Variante dieses Raums in einem Dungeon dieser Art. */
+    public static String variant(DungeonPlan.Room room, DungeonTheme theme) {
+        return variant(room.kind, room.form, room.kind == Kind.TRAP ? room.variant : room.furnish, theme);
     }
 
     /**
-     * Wie viele verschiedene Räume die Dungeons bauen können (ohne die zwölf Bauweisen mitzuzählen): je Raumart jede Form, die sie in
-     * irgendeiner Bauform haben kann, mit jeder ihrer Einrichtungen – bei Kammern und Schreinen die jeder der vier Dungeonarten. Die
-     * Fallenräume zählen mit jeder ihrer vier Fallen.
+     * Alle Räume, die die Dungeons bauen können (ohne die zwölf Bauweisen mitzuzählen): je Raumart jede Form, die sie in irgendeiner
+     * Bauform haben kann, mit jeder ihrer Einrichtungen – bei den Kammern mit denen jeder der vier Dungeonarten; die Fallenräume mit
+     * jeder ihrer vier Fallen; dazu die Hallen, die eine Bauform vorgibt.
      */
-    public static int variantCount() {
-        java.util.Set<String> seen = new java.util.HashSet<>();
+    public static java.util.Set<String> variants() {
+        java.util.Set<String> all = new java.util.HashSet<>();
         for (DungeonShape shape : DungeonShape.values()) {
             for (Kind kind : Kind.values()) {
                 for (int cells : new int[] {1, 2, 4}) {
                     for (Form form : forms(kind, shape, cells)) {
-                        int furnishings = kind == Kind.TRAP ? 4 : furnishings(kind);
-                        for (int furnish = 0; furnish < furnishings; furnish++) {
-                            for (int theme = 0; theme < (themed(kind) ? DungeonTheme.values().length : 1); theme++) {
-                                seen.add(kind + "/" + form + "/" + furnish + "/" + theme);
+                        for (int furnish = 0; furnish < furnishings(kind, form); furnish++) {
+                            for (DungeonTheme theme : DungeonTheme.values()) {
+                                all.add(variant(kind, form, furnish, theme));
                             }
                         }
                     }
                 }
             }
         }
-        return seen.size();
+        for (Form form : List.of(Form.COURT, Form.ATRIUM, Form.KEEP)) {
+            all.add(variant(Kind.HALL, form, 0, DungeonTheme.CRYPT));
+        }
+        return all;
+    }
+
+    /** Wie viele verschiedene Räume die Dungeons bauen können ({@link #variants()}). */
+    public static int variantCount() {
+        return variants().size();
     }
 }

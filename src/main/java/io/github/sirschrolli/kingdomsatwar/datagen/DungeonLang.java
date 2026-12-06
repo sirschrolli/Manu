@@ -245,6 +245,22 @@ final class DungeonLang {
         text.add(m + "mimic", "The chest bites!", "Die Truhe beißt zu!");
         text.add(m + "treasure_chest", "A treasure chest – twice the loot!", "Eine Schatztruhe – doppelte Beute!");
         text.add("item.kingdomsatwar.dungeon_map", "Map: %s", "Karte: %s");
+
+        // die Dungeon-Räume (3.2.6): Bauformen, Fallgitter, Abgrund
+        text.add("dungeon.kingdomsatwar.shape.net", "Web of Halls", "Hallennetz");
+        text.add("dungeon.kingdomsatwar.shape.labyrinth", "Labyrinth", "Labyrinth");
+        text.add("dungeon.kingdomsatwar.shape.ring", "Ring around a Courtyard", "Ring um den Innenhof");
+        text.add("dungeon.kingdomsatwar.shape.tower", "Shaft Tower", "Schacht-Turm");
+        text.add("dungeon.kingdomsatwar.shape.caves", "Cave System", "Höhlensystem");
+        text.add("dungeon.kingdomsatwar.shape.palace", "Palace", "Palast");
+        text.add("dungeon.kingdomsatwar.shape.citadel", "Citadel", "Zitadelle");
+        text.add("dungeon.kingdomsatwar.shape.islands", "Islands in the Abyss", "Inseln im Abgrund");
+        text.add(m + "layout", "%s · %s levels", "%s · %s Ebenen");
+        text.add(m + "locked_in", "The portcullis crashes down behind you – no way out until the guardian falls!",
+                "Hinter dir kracht das Fallgitter herab – kein Weg hinaus, bis der Wächter fällt!");
+        text.add(m + "abyss", "The abyss spits you back out.", "Der Abgrund speit dich wieder aus.");
+        text.add(m + "renewed", "This dungeon has changed from the ground up – it casts you out.",
+                "Dieser Dungeon hat sich von Grund auf verändert – er speit dich aus.");
     }
 
     private static void bane(HeroLang.Text text, String id, String en, String de, String enDesc, String deDesc) {

@@ -114,7 +114,10 @@ public final class DungeonMap {
         return null;
     }
 
-    /** Eine neue, feste Karte (sie zeichnet die Welt nicht selbst nach), genau über dem Raster des Dungeons; zwei Blöcke je Punkt. */
+    /**
+     * Eine neue, feste Karte (sie zeichnet die Welt nicht selbst nach), genau über dem Raster des Dungeons; zwei Blöcke je Punkt – bei
+     * den gigantischen (über 256 Blöcke breit, seit 3.2.6) vier.
+     */
     static ItemStack create(ServerLevel level, DungeonWorlds.Dungeon dungeon) {
         DungeonPlan plan = dungeon.plan();
         BlockPos corner = DungeonRealm.corner(dungeon.index());
@@ -123,7 +126,7 @@ public final class DungeonMap {
         tag.putString("dimension", level.dimension().identifier().toString());
         tag.putInt("xCenter", corner.getX() + size / 2);
         tag.putInt("zCenter", corner.getZ() + size / 2);
-        tag.putByte("scale", (byte) 1);
+        tag.putByte("scale", (byte) (size > 256 ? 2 : 1));
         tag.putByteArray("colors", new byte[16384]);
         tag.putBoolean("trackingPosition", true);
         tag.putBoolean("unlimitedTracking", false);
@@ -151,23 +154,12 @@ public final class DungeonMap {
         }
         DungeonPlan plan = dungeon.plan();
         BlockPos corner = DungeonRealm.corner(dungeon.index());
+        int step = 1 << data.scale;
         for (int px = 0; px < 128; px++) {
             for (int pz = 0; pz < 128; pz++) {
-                int x = data.centerX + (px - 64) * 2 - corner.getX();
-                int z = data.centerZ + (pz - 64) * 2 - corner.getZ();
-                byte color = 0;
-                boolean wall = false;
-                for (int dx = 0; dx <= 1 && !wall; dx++) {
-                    for (int dz = 0; dz <= 1 && !wall; dz++) {
-                        int c = cell(plan, floor, x + dx, z + dz);
-                        if (c == WALL) {
-                            wall = true;
-                        } else if (c != 0 && color == 0) {
-                            color = (byte) c;
-                        }
-                    }
-                }
-                data.updateColor(px, pz, wall ? (byte) WALL : color);
+                int x = data.centerX + (px - 64) * step - corner.getX();
+                int z = data.centerZ + (pz - 64) * step - corner.getZ();
+                data.updateColor(px, pz, (byte) (step <= 2 ? pixel(plan, floor, x, z, step) : coarse(plan, floor, x, z, step)));
             }
         }
         // das Ziel: die Halle des Wächters (unten des Endgegners)
@@ -182,6 +174,65 @@ public final class DungeonMap {
     }
 
     private static final int WALL = MapColor.COLOR_BLACK.getPackedId(MapColor.Brightness.NORMAL) & 0xFF;
+
+    /** Ein Punkt der Karte (zwei Blöcke breit): Mauer, wenn irgendwo darin Mauer ist, sonst der Boden. */
+    private static int pixel(DungeonPlan plan, int floor, int x, int z, int step) {
+        int color = 0;
+        for (int dx = 0; dx < step; dx++) {
+            for (int dz = 0; dz < step; dz++) {
+                int c = cell(plan, floor, x + dx, z + dz);
+                if (c == WALL) {
+                    return WALL;
+                } else if (c != 0 && color == 0) {
+                    color = c;
+                }
+            }
+        }
+        return color;
+    }
+
+    /**
+     * Ein Punkt der Karte eines gigantischen Dungeons (vier Blöcke breit): Die Mauern zwischen den Feldern bleiben sichtbar, die
+     * Durchgänge darin auch – und schmale Gänge gewinnen gegen den Fels um sie herum.
+     */
+    private static int coarse(DungeonPlan plan, int floor, int x, int z, int step) {
+        int doorway = 0;
+        boolean lineWall = false;
+        int inner = 0;
+        boolean innerWall = false;
+        for (int dx = 0; dx < step; dx++) {
+            for (int dz = 0; dz < step; dz++) {
+                int bx = x + dx;
+                int bz = z + dz;
+                int c = cell(plan, floor, bx, bz);
+                if (c == 0) {
+                    continue;
+                }
+                boolean line = Math.floorMod(bx, CELL) == 0 || Math.floorMod(bz, CELL) == 0;
+                if (line) {
+                    if (c == WALL) {
+                        lineWall = true;
+                    } else if (doorway == 0) {
+                        doorway = c;
+                    }
+                } else if (c == WALL) {
+                    innerWall = true;
+                } else if (inner == 0) {
+                    inner = c;
+                }
+            }
+        }
+        if (doorway != 0) {
+            return doorway;
+        }
+        if (lineWall) {
+            return WALL;
+        }
+        if (inner != 0) {
+            return inner;
+        }
+        return innerWall ? WALL : 0;
+    }
 
     /** Die Farbe eines Blocks der Ebene (Ortskoordinaten im Raster): 0 nichts, {@link #WALL} Mauer, sonst der Boden des Raums. */
     private static int cell(DungeonPlan plan, int floor, int x, int z) {

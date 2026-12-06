@@ -381,6 +381,8 @@ final class Showcase {
                         SpoilsShowcase.spoils(steps);
                     } else if (scene.equals("dungeon_flueche")) {
                         BaneShowcase.banes(steps);
+                    } else if (scene.equals("dungeon_raeume")) {
+                        DungeonRoomShowcase.rooms(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {

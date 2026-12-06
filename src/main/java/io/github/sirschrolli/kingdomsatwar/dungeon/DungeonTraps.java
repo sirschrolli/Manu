@@ -163,10 +163,13 @@ public final class DungeonTraps {
                         int cz = j * DungeonRealm.CELL + DungeonRealm.CELL / 2;
                         crumble.add(new BlockPos(cx, y0 - 1, cz));
                         for (Direction dir : Direction.Plane.HORIZONTAL) {
-                            if (plan.link(room.floor, i, j, dir) == null) {
+                            DungeonPlan.Link link = plan.link(room.floor, i, j, dir);
+                            if (link == null) {
                                 continue;
                             }
-                            for (int d = 1; d <= DungeonRealm.CELL / 2 - 2; d++) {
+                            // (zum Durchgang bis an den Ring an der Mauer; zum Nachbarfeld derselben Halle bis an dessen Pfad)
+                            int reach = link == DungeonPlan.Link.OPEN ? DungeonRealm.CELL / 2 : DungeonRealm.CELL / 2 - 2;
+                            for (int d = 1; d <= reach; d++) {
                                 crumble.add(new BlockPos(cx + dir.getStepX() * d, y0 - 1, cz + dir.getStepZ() * d));
                             }
                         }

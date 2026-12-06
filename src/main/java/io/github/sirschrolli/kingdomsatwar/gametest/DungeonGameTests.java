@@ -144,10 +144,14 @@ final class DungeonGameTests {
         return holder != null && player.getAdvancements().getOrStartProgress(holder).isDone();
     }
 
-    /** Ein Samen, dessen Grundriss die Bedingung erfüllt (der erste ab {@code from}). */
-    private static long seed(long from, Predicate<DungeonPlan> wanted) {
-        for (long seed = from; seed < from + 2000; seed++) {
-            if (wanted.test(DungeonPlan.of(seed))) {
+    /**
+     * Ein Samen, dessen Grundriss die Bedingung erfüllt (der erste ab {@code from}) – seit 3.2.6 einer der kleineren Dungeons (höchstens
+     * 13 × 13 Felder), damit die Tests nicht ganze Riesen bauen.
+     */
+    static long seed(long from, Predicate<DungeonPlan> wanted) {
+        for (long seed = from; seed < from + 4000; seed++) {
+            DungeonPlan plan = DungeonPlan.create(seed);
+            if (plan.grid <= 13 && wanted.test(plan)) {
                 return seed;
             }
         }
@@ -178,34 +182,37 @@ final class DungeonGameTests {
         return out;
     }
 
-    /** Der Innenraum eines Raums (Weltkoordinaten). */
-    private static AABB inside(DungeonWorlds.Dungeon dungeon, Room room) {
+    /** Der Innenraum eines Raums (Weltkoordinaten; seit 3.2.6 bis unter seine Decke, so hoch er ist). */
+    static AABB inside(DungeonWorlds.Dungeon dungeon, Room room) {
         BlockPos corner = DungeonRealm.corner(dungeon.index());
         int y0 = DungeonRealm.floorY(room.floor);
-        return new AABB(corner.getX() + room.i0 * DungeonRealm.CELL + 1, y0 - 1, corner.getZ() + room.j0 * DungeonRealm.CELL + 1,
-                corner.getX() + (room.i1 + 1) * DungeonRealm.CELL, y0 + 9, corner.getZ() + (room.j1 + 1) * DungeonRealm.CELL);
+        return new AABB(corner.getX() + room.i0 * DungeonRealm.CELL + 1, y0 - 4, corner.getZ() + room.j0 * DungeonRealm.CELL + 1,
+                corner.getX() + (room.i1 + 1) * DungeonRealm.CELL, y0 + Math.max(9, room.height + 1), corner.getZ() + (room.j1 + 1) * DungeonRealm.CELL);
     }
 
     /** Die ganze oberste Ebene (Weltkoordinaten). */
-    private static AABB area(DungeonWorlds.Dungeon dungeon) {
+    static AABB area(DungeonWorlds.Dungeon dungeon) {
         BlockPos corner = DungeonRealm.corner(dungeon.index());
         int size = dungeon.plan().grid * DungeonRealm.CELL;
         int y0 = DungeonRealm.floorY(0);
-        return new AABB(corner.getX(), y0 - 2, corner.getZ(), corner.getX() + size + 1, y0 + 12, corner.getZ() + size + 1);
+        return new AABB(corner.getX(), y0 - 4, corner.getZ(), corner.getX() + size + 1, y0 + 18, corner.getZ() + size + 1);
     }
 
     /** Eine Stelle zum Stehen nahe der Mitte des Raums. */
-    private static BlockPos spot(ServerLevel level, DungeonWorlds.Dungeon dungeon, Room room) {
+    static BlockPos spot(ServerLevel level, DungeonWorlds.Dungeon dungeon, Room room) {
         BlockPos corner = DungeonRealm.corner(dungeon.index());
         int cx = corner.getX() + (room.i0 + room.i1 + 1) * DungeonRealm.CELL / 2;
         int cz = corner.getZ() + (room.j0 + room.j1 + 1) * DungeonRealm.CELL / 2;
         int y = DungeonRealm.floorY(room.floor);
-        for (int r = 0; r <= 5; r++) {
-            for (int dx = -r; dx <= r; dx++) {
-                for (int dz = -r; dz <= r; dz++) {
-                    BlockPos p = new BlockPos(cx + dx, y, cz + dz);
-                    if (standable(level, p)) {
-                        return p;
+        // (seit 3.2.6 auch in Höhlen mit unebenem Boden und in abgesenkten Räumen)
+        for (int dy : new int[] {0, 1, -1, 2}) {
+            for (int r = 0; r <= 5; r++) {
+                for (int dx = -r; dx <= r; dx++) {
+                    for (int dz = -r; dz <= r; dz++) {
+                        BlockPos p = new BlockPos(cx + dx, y + dy, cz + dz);
+                        if (standable(level, p)) {
+                            return p;
+                        }
                     }
                 }
             }
@@ -213,18 +220,18 @@ final class DungeonGameTests {
         return new BlockPos(cx, y, cz);
     }
 
-    private static boolean standable(ServerLevel level, BlockPos p) {
+    static boolean standable(ServerLevel level, BlockPos p) {
         return level.getBlockState(p).getCollisionShape(level, p).isEmpty() && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()
                 && level.getBlockState(p.below()).isFaceSturdy(level, p.below(), Direction.UP) && level.getFluidState(p).isEmpty()
                 && !(level.getBlockState(p).getBlock() instanceof DungeonSpikesBlock);
     }
 
-    private static void teleport(ServerPlayer player, BlockPos pos) {
+    static void teleport(ServerPlayer player, BlockPos pos) {
         player.teleportTo(player.level(), pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, Set.of(), player.getYRot(), 0.0f, true);
         player.level().getChunkSource().move(player);
     }
 
-    private static boolean near(Entity entity, BlockPos pos, double distance) {
+    static boolean near(Entity entity, BlockPos pos, double distance) {
         return entity.position().distanceToSqr(Vec3.atBottomCenterOf(pos)) < distance * distance;
     }
 
@@ -235,21 +242,21 @@ final class DungeonGameTests {
     }
 
     /** Räumt die Gegner eines Raums fort (damit sie den Test nicht stören). */
-    private static void clear(ServerLevel level, AABB box) {
+    static void clear(ServerLevel level, AABB box) {
         for (Mob mob : level.getEntitiesOfClass(Mob.class, box, m -> m.entityTags().contains(DungeonFurnisher.MOB_TAG))) {
             mob.discard();
         }
     }
 
     /** Ein Testspieler, den man verletzen kann (sonst gilt er als einer, der die Welt noch lädt – oder als Kreativspieler). */
-    private static void vulnerable(ServerPlayer player) {
+    static void vulnerable(ServerPlayer player) {
         player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         player.getAbilities().invulnerable = false;
         player.getAbilities().instabuild = false;
         player.connection.markClientLoaded();
     }
 
-    private static void check(GameTestHelper helper, Runnable cleanup, boolean ok, String problem) {
+    static void check(GameTestHelper helper, Runnable cleanup, boolean ok, String problem) {
         if (!ok) {
             cleanup.run();
             helper.fail(problem);
@@ -265,19 +272,35 @@ final class DungeonGameTests {
     // =====================================================================================
 
     /**
-     * Für sechzig Samen: drei bis fünf Ebenen, je eine Wächterhalle (unten die 2 × 2 große Halle des Endgegners), ein Gitter dahinter,
-     * die Treppe hinab mit ihrem Fuß auf der Ebene darunter, die Schatzkammer unten, die Ankunft oben – und jeder Raum jeder Ebene vom
-     * Eingang aus erreichbar. Derselbe Samen gibt denselben Dungeon. Dazu die Flüche und Segen: alle gebaut, drei von vier ein Fluch, die
-     * für Gruppen nur, wenn mehrere spielen.
+     * Für 120 Samen: so groß und so tief, wie ihre Bauform es will (seit 3.2.6 bis 20 × 20 Felder und sieben Ebenen; alle acht
+     * Bauformen kommen vor), je eine Wächterhalle (unten die 2 × 2 große Halle des Endgegners) mit dem großen Tor davor und einem
+     * Gitter dahinter, die Treppe hinab mit ihrem Fuß auf der Ebene darunter, die Schatzkammer unten, die Ankunft oben – und jeder Raum
+     * jeder Ebene vom Eingang aus erreichbar, keiner höher, als zwischen zwei Ebenen Platz ist, jeder in einer Form, die zu seiner Art
+     * passt. Derselbe Samen gibt denselben Dungeon. Dazu die Flüche und Segen: alle gebaut, drei von vier ein Fluch, die für Gruppen
+     * nur, wenn mehrere spielen.
      */
     private static void plan(GameTestHelper helper) {
         List<String> problems = new ArrayList<>();
-        for (long n = 1; n <= 60; n++) {
+        Set<io.github.sirschrolli.kingdomsatwar.dungeon.DungeonShape> shapes = new HashSet<>();
+        for (long n = 1; n <= 120; n++) {
             long seed = n * 7919L;
             DungeonPlan plan = DungeonPlan.create(seed);
             String name = "Samen " + seed;
-            if (plan.floors < 3 || plan.floors > 5 || plan.grid < 8 || plan.grid > 10) {
+            shapes.add(plan.shape);
+            if (plan.floors < plan.shape.minFloors || plan.floors > plan.shape.maxFloors || plan.floors > DungeonPlan.MAX_FLOORS
+                    || plan.grid < plan.shape.minGrid - 1 || plan.grid > plan.shape.maxGrid || plan.grid > DungeonPlan.MAX_GRID) {
                 problems.add(name + ": " + plan.describe());
+            }
+            for (Room room : plan.rooms()) {
+                if (room.height > 17 || room.height < 4) {
+                    problems.add(name + ": " + room + " ist " + room.height + " hoch");
+                }
+                boolean special = room.form == io.github.sirschrolli.kingdomsatwar.dungeon.DungeonForms.Form.COURT
+                        || room.form == io.github.sirschrolli.kingdomsatwar.dungeon.DungeonForms.Form.ATRIUM
+                        || room.form == io.github.sirschrolli.kingdomsatwar.dungeon.DungeonForms.Form.KEEP;
+                if (!special && !io.github.sirschrolli.kingdomsatwar.dungeon.DungeonForms.forms(room.kind, plan.shape, room.cells()).contains(room.form)) {
+                    problems.add(name + ": " + room + " in der Form " + room.form);
+                }
             }
             if (!plan.describe().equals(DungeonPlan.create(seed).describe()) || plan.rooms().size() != DungeonPlan.create(seed).rooms().size()) {
                 problems.add(name + ": nicht wiederholbar");
@@ -295,6 +318,9 @@ final class DungeonGameTests {
                 if (plan.gate(f) == null) {
                     problems.add(name + ": Ebene " + f + " ohne Gitter hinter dem Wächter");
                 }
+                if (plan.bossDoor(f) == null) {
+                    problems.add(name + ": Ebene " + f + " ohne großes Tor in die Wächterhalle");
+                }
                 if (!last) {
                     int[] stairs = plan.stairs(f);
                     Room top = stairs != null ? plan.roomAt(f, stairs[0], stairs[1]) : null;
@@ -311,7 +337,14 @@ final class DungeonGameTests {
                 }
                 Set<Integer> reached = reach(plan, floor, entry, (i, j, dir) -> plan.link(floor, i, j, dir) != null);
                 if (reached.size() != plan.rooms(f).size()) {
-                    problems.add(name + ": Ebene " + f + " – nur " + reached.size() + " von " + plan.rooms(f).size() + " Räumen erreichbar");
+                    List<String> missing = new ArrayList<>();
+                    for (Room room : plan.rooms(f)) {
+                        if (!reached.contains(room.id) && missing.size() < 4) {
+                            missing.add(room.toString());
+                        }
+                    }
+                    problems.add(name + " (" + plan.shape.id() + "): Ebene " + f + " – nur " + reached.size() + " von " + plan.rooms(f).size()
+                            + " Räumen erreichbar, nicht " + missing);
                 }
             }
             Room vault = plan.first(Kind.VAULT);
@@ -319,6 +352,9 @@ final class DungeonGameTests {
             if (vault == null || vault.floor != plan.floors - 1 || start == null || start.floor != 0) {
                 problems.add(name + ": Schatzkammer " + vault + ", Ankunft " + start);
             }
+        }
+        if (shapes.size() != io.github.sirschrolli.kingdomsatwar.dungeon.DungeonShape.values().length) {
+            problems.add("nur diese Bauformen kommen vor: " + shapes);
         }
         int curses = 0;
         boolean group = false;
@@ -346,6 +382,9 @@ final class DungeonGameTests {
         if (problems.isEmpty()) {
             helper.succeed();
         } else {
+            for (String problem : problems) {
+                KingdomsAtWar.LOGGER.warn("[Test] Grundriss: {}", problem);
+            }
             helper.fail(problems.size() + " Probleme: " + String.join("; ", problems.subList(0, Math.min(6, problems.size()))));
         }
     }
@@ -466,7 +505,7 @@ final class DungeonGameTests {
     // =====================================================================================
 
     /** Ein Wächter der Ebene {@code floor}, der noch steht – oder keiner. */
-    private static @Nullable LivingEntity guardian(ServerLevel level, DungeonWorlds.Dungeon dungeon, int floor) {
+    static @Nullable LivingEntity guardian(ServerLevel level, DungeonWorlds.Dungeon dungeon, int floor) {
         List<LivingEntity> found = level.getEntitiesOfClass(LivingEntity.class, inside(dungeon, dungeon.plan().lair(floor)).inflate(4.0),
                 e -> e.isAlive() && e.entityTags().contains(DungeonFurnisher.BOSS_TAG) && e.entityTags().contains(DungeonFurnisher.FLOOR_TAG + floor));
         return found.isEmpty() ? null : found.getFirst();

@@ -273,19 +273,23 @@ public final class DungeonBuilder {
         return room.height;
     }
 
-    static int x0(Room room) {
+    /** Die westliche Mauer des Raums (Ortskoordinaten im Raster). */
+    public static int x0(Room room) {
         return room.i0 * CELL;
     }
 
-    static int x1(Room room) {
+    /** Die östliche Mauer des Raums. */
+    public static int x1(Room room) {
         return (room.i1 + 1) * CELL;
     }
 
-    static int z0(Room room) {
+    /** Die nördliche Mauer des Raums. */
+    public static int z0(Room room) {
         return room.j0 * CELL;
     }
 
-    static int z1(Room room) {
+    /** Die südliche Mauer des Raums. */
+    public static int z1(Room room) {
         return (room.j1 + 1) * CELL;
     }
 
