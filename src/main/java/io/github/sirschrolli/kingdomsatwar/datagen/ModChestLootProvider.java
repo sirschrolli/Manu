@@ -601,7 +601,7 @@ public class ModChestLootProvider implements LootTableSubProvider {
 
     /**
      * Die großen Stücke der Dungeonbeute (seit 3.2.5): Gruftklinge, Frostspeer, Gezeitenanker, ein Teil der Wächterrüstung, das Zubehör
-     * der Dungeons, die Seelenglocke – eines davon, mit {@code chance}.
+     * der Dungeons, das Seelenglöckchen – eines davon, mit {@code chance}.
      */
     private LootPool.Builder majorSpoils(float chance) {
         LootPool.Builder pool = LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))

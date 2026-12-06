@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.gametest;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.accessory.Accessory;
+import io.github.sirschrolli.kingdomsatwar.block.dungeon.DungeonGateBlock;
 import io.github.sirschrolli.kingdomsatwar.block.dungeon.DungeonSpikesBlock;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonBane;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonBaneEvents;
@@ -25,6 +26,8 @@ import io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils;
 import io.github.sirschrolli.kingdomsatwar.registry.Dungeons;
 import io.github.sirschrolli.kingdomsatwar.registry.ModAttachments;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+import io.github.sirschrolli.kingdomsatwar.worldgen.site.SitePiece;
+import io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteSamples;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -63,6 +66,7 @@ import net.minecraft.world.item.MapItem;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
@@ -70,6 +74,7 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -98,6 +103,7 @@ final class DungeonGameTests {
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BUILD = test("dungeon_bane_build", DungeonGameTests::build);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAUNTS = test("dungeon_bane_haunts", DungeonGameTests::haunts);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PURSUER = test("dungeon_bane_pursuer", DungeonGameTests::pursuer);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SITE = test("site_dungeon", DungeonGameTests::site);
 
     private DungeonGameTests() {}
 
@@ -108,7 +114,7 @@ final class DungeonGameTests {
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(PLAN, DEATH, SPOILS)) {
+        for (var test : List.of(PLAN, DEATH, SPOILS, SITE)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, TOWN, 200, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -130,6 +136,12 @@ final class DungeonGameTests {
         DungeonWorlds.build(level, dungeon, 0);
         worlds.save(level.getServer());
         return dungeon;
+    }
+
+    /** Hat der Spieler diesen Fortschritt? */
+    private static boolean done(ServerPlayer player, String path) {
+        var holder = player.level().getServer().getAdvancements().get(KingdomsAtWar.id(path));
+        return holder != null && player.getAdvancements().getOrStartProgress(holder).isDone();
     }
 
     /** Ein Samen, dessen Grundriss die Bedingung erfüllt (der erste ab {@code from}). */
@@ -483,6 +495,8 @@ final class DungeonGameTests {
                 + player.blockPosition().toShortString());
         check(helper, cleanup, "cat_eyes".equals(player.getData(ModAttachments.DUNGEON_BANE)), "der Segen liegt nicht auf dem Spieler: "
                 + player.getData(ModAttachments.DUNGEON_BANE));
+        check(helper, cleanup, done(player, "adventure/dungeon") && !done(player, "adventure/dungeon_loot"),
+                "der Fortschritt „Hinab ins Dunkel“ fehlt (oder „Mit heiler Haut“ kam zu früh)");
         teleport(player, spot(level, dungeon, plan.lair(0)));
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(guardian(level, dungeon, 0) != null, "kein Wächter in der Halle der obersten Ebene"))
@@ -509,6 +523,7 @@ final class DungeonGameTests {
                     check(helper, cleanup, player.getData(ModAttachments.DUNGEON_BANE).isEmpty(), "der Segen liegt noch auf dem Spieler");
                     ItemStack kept = player.getInventory().getItem(5);
                     check(helper, cleanup, kept.is(Items.GOLD_INGOT) && !DungeonLoot.marked(kept), "die Beute trägt noch das Zeichen des Dungeons");
+                    check(helper, cleanup, done(player, "adventure/dungeon_loot"), "der Fortschritt „Mit heiler Haut“ fehlt");
                     cleanup.run();
                 })
                 .thenSucceed();
@@ -1027,5 +1042,94 @@ final class DungeonGameTests {
                     level.getServer().getPlayerList().remove(player);
                 })
                 .thenSucceed();
+    }
+
+    // =====================================================================================
+    // Die Eingänge
+    // =====================================================================================
+
+    /**
+     * Die vier Eingänge (Gruftportal, Glutportal, Frosttor, Flutentor) nacheinander auf ebenem Grund: der Schlund drei breit und fünf hoch
+     * aus dem Tor der richtigen Art, Pfeiler und Sturz drumherum, davor Platz zum Stehen, dahinter der Hügel – höher als das Tor, und
+     * nichts an ihm schwebt.
+     */
+    private static void site(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        int base = helper.absolutePos(BlockPos.ZERO).getY();
+        BlockPos from = helper.absolutePos(new BlockPos(0, 1, 0));
+        BlockPos to = helper.absolutePos(new BlockPos(47, 29, 47));
+        List<String> problems = new ArrayList<>();
+        for (DungeonTheme theme : DungeonTheme.values()) {
+            for (BlockPos pos : BlockPos.betweenClosed(from, to)) {
+                int y = pos.getY() - base;
+                level.setBlock(pos, y < 12 ? Blocks.DIRT.defaultBlockState() : y == 12 ? Blocks.GRASS_BLOCK.defaultBlockState()
+                        : Blocks.AIR.defaultBlockState(), 2 | 16);
+            }
+            BlockPos o = helper.absolutePos(new BlockPos(24, 13, 30));
+            SitePiece piece = SiteSamples.dungeon(o, theme);
+            piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), RandomSource.create(5),
+                    BoundingBox.fromCorners(from, to), ChunkPos.containing(o), o);
+            String name = theme.id();
+            for (int x = -1; x <= 1; x++) {
+                for (int y = 0; y <= 4; y++) {
+                    BlockState state = level.getBlockState(o.offset(x, y, 0));
+                    if (!state.is(Dungeons.DUNGEON_GATE.get()) || state.getValue(DungeonGateBlock.THEME) != theme) {
+                        problems.add(name + ": im Schlund steht bei (" + x + ", " + y + ") " + state);
+                    }
+                }
+                for (int z = 1; z <= 3; z++) {
+                    BlockPos foot = o.offset(x, 0, z);
+                    if (!level.getBlockState(foot).getCollisionShape(level, foot).isEmpty()
+                            || !level.getBlockState(foot.above()).getCollisionShape(level, foot.above()).isEmpty()
+                            || level.getBlockState(foot.below()).getCollisionShape(level, foot.below()).isEmpty()) {
+                        problems.add(name + ": vor dem Schlund kein Platz zum Stehen bei (" + x + ", 0, " + z + ")");
+                    }
+                }
+            }
+            for (int y = 0; y <= 5; y++) {
+                for (int x : new int[] {-2, 2}) {
+                    if (y < 5 && level.getBlockState(o.offset(x, y, 0)).isAir()) {
+                        problems.add(name + ": dem Tor fehlt ein Pfeiler bei (" + x + ", " + y + ")");
+                    }
+                }
+            }
+            for (int x = -2; x <= 2; x++) {
+                if (level.getBlockState(o.offset(x, 5, 0)).isAir()) {
+                    problems.add(name + ": dem Tor fehlt der Sturz bei (" + x + ", 5)");
+                }
+            }
+            int top = -1;
+            for (int y = 0; y <= 16; y++) {
+                BlockPos at = o.offset(0, y, -8);
+                if (!level.getBlockState(at).getCollisionShape(level, at).isEmpty()) {
+                    top = y;
+                }
+            }
+            if (top < 6) {
+                problems.add(name + ": hinter dem Tor ist der Hügel nur " + (top + 1) + " hoch");
+            }
+            // nichts schwebt: in jeder Spalte des Hügels ist über der ersten Luft nur noch Luft
+            int floating = 0;
+            for (int x = -15; x <= 15; x++) {
+                for (int z = -22; z <= -1; z++) {
+                    boolean air = false;
+                    for (int y = -1; y <= 16; y++) {
+                        boolean empty = level.getBlockState(o.offset(x, y, z)).isAir();
+                        if (empty) {
+                            air = true;
+                        } else if (air) {
+                            floating++;
+                            if (floating <= 3) {
+                                problems.add(name + ": über Luft schwebt " + level.getBlockState(o.offset(x, y, z)) + " bei (" + x + ", " + y
+                                        + ", " + z + ")");
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        helper.assertTrue(problems.isEmpty(), String.join("; ", problems.subList(0, Math.min(8, problems.size()))));
+        helper.succeed();
     }
 }

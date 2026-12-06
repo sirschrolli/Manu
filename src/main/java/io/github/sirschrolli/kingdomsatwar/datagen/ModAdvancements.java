@@ -965,6 +965,18 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .when("opened", p -> granted())
                 .text("Open Sesame!", "Sesam, öffne dich!", "Open a secret passage with a hidden switch",
                         "Öffne einen Geheimgang mit einem verborgenen Schalter");
+        // die Dungeons (3.2.5): durch einen Schlund hinab; den Endgegner besiegen; lebend und mit Beute heimkehren (das meldet DungeonWorlds)
+        node("adventure/dungeon", "adventure/root", io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.VAULT_KEY)
+                .when("entered", p -> granted())
+                .text("Into the Depths", "Hinab ins Dunkel", "Step through the maw of a dungeon", "Tritt durch den Schlund eines Dungeons");
+        node("adventure/dungeon_loot", "adventure/dungeon", io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.GOLDEN_CHALICE)
+                .when("escaped", p -> granted())
+                .text("Out with the Loot", "Mit heiler Haut", "Leave a dungeon alive, carrying treasure from its chests",
+                        "Verlasse einen Dungeon lebend – mit Schätzen aus seinen Truhen");
+        node("adventure/dungeon_boss", "adventure/dungeon", io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.CRYPT_KING_TROPHY)
+                .challenge().when("slain", p -> granted())
+                .text("Master of the Dungeon", "Herr des Dungeons", "Defeat the final foe of a dungeon and open its treasure vault",
+                        "Besiege den Endgegner eines Dungeons und öffne seine Schatzkammer");
         // die Kreaturen der Nacht
         Object[][] creatures = {
                 {ModEntities.WEREWOLF, vanilla(Items.BONE), "Silver Bullet", "Silberkugel", "Defeat a werewolf", "Besiege einen Werwolf"},

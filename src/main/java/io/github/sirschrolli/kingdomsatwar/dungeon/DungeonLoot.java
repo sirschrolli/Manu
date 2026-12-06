@@ -58,19 +58,23 @@ public final class DungeonLoot {
         return stack.has(Dungeons.DUNGEON_LOOT.get());
     }
 
-    /** Lebend hinaus: Die Beute gehört dem Spieler (das Zeichen verschwindet). */
-    public static void claim(ServerPlayer player) {
+    /** Lebend hinaus: Die Beute gehört dem Spieler (das Zeichen verschwindet). Gibt zurück, ob er Beute aus dem Dungeon trug. */
+    public static boolean claim(ServerPlayer player) {
+        boolean any = false;
         Inventory inventory = player.getInventory();
         for (int k = 0; k < inventory.getContainerSize(); k++) {
             ItemStack stack = inventory.getItem(k);
             if (marked(stack)) {
                 stack.remove(Dungeons.DUNGEON_LOOT.get());
+                any = true;
             }
         }
         ItemStack carried = player.containerMenu.getCarried();
         if (marked(carried)) {
             carried.remove(Dungeons.DUNGEON_LOOT.get());
+            any = true;
         }
+        return any;
     }
 
     /**

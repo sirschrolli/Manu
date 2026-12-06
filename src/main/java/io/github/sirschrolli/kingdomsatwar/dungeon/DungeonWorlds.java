@@ -390,6 +390,7 @@ public final class DungeonWorlds {
         if (bane != null) {
             bane.enter(player);
         }
+        io.github.sirschrolli.kingdomsatwar.advancement.Achievements.grant(player, "adventure/dungeon");
     }
 
     /**
@@ -479,7 +480,9 @@ public final class DungeonWorlds {
         if (bane != null) {
             bane.leave(player);
         }
-        DungeonLoot.claim(player);
+        if (DungeonLoot.claim(player)) {
+            io.github.sirschrolli.kingdomsatwar.advancement.Achievements.grant(player, "adventure/dungeon_loot");
+        }
         player.level().playSound(null, player.blockPosition(), SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.3f, 1.6f);
         if (back != null && destination != null) {
             player.teleport(new TeleportTransition(destination, back.pos(), Vec3.ZERO, back.yaw(), 0.0f, TeleportTransition.DO_NOTHING));
@@ -547,6 +550,9 @@ public final class DungeonWorlds {
                 : Component.translatable("message.kingdomsatwar.dungeon.guardian_slain", floor + 2).withStyle(ChatFormatting.GOLD);
         for (ServerPlayer player : party) {
             player.sendSystemMessage(message);
+            if (last) {
+                io.github.sirschrolli.kingdomsatwar.advancement.Achievements.grant(player, "adventure/dungeon_boss");
+            }
         }
         if (last && DungeonBane.byId(dungeon.bane) == DungeonBane.TRAITOR && dungeon.traitor != null) {
             ServerPlayer traitor = realm.getServer().getPlayerList().getPlayer(dungeon.traitor);
