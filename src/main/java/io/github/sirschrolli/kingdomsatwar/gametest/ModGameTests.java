@@ -515,8 +515,8 @@ public final class ModGameTests {
     }
 
     /**
-     * Jeder Block hat eine Loot-Table, die vom Server geladen wurde (außer den unzerstörbaren, dem Baugerüst, der Glutkruste und
-     * dem Gladiatorennetz).
+     * Jeder Block hat eine Loot-Table, die vom Server geladen wurde (außer den unzerstörbaren, dem Baugerüst, der Glutkruste, dem
+     * Gladiatorennetz und der verborgenen Stufe).
      */
     private static void lootTables(GameTestHelper helper) {
         var registries = helper.getLevel().getServer().reloadableRegistries();
@@ -524,9 +524,10 @@ public final class ModGameTests {
             Block block = holder.value();
             if (block.defaultDestroyTime() < 0.0f || block == ModBlocks.BUILDER_SCAFFOLD.get()
                     || block == io.github.sirschrolli.kingdomsatwar.registry.FlameGear.LAVA_CRUST.get()
-                    || block == io.github.sirschrolli.kingdomsatwar.registry.ArenaGear.GLADIATOR_NET_BLOCK.get()) {
-                continue;   // unzerstörbar (Nestkern, Teile des Siegelkreises), Baugerüst, Glutkruste (wird wieder Lava) oder ein
-                            // geworfenes Netz (löst sich von selbst): ohne Beute
+                    || block == io.github.sirschrolli.kingdomsatwar.registry.ArenaGear.GLADIATOR_NET_BLOCK.get()
+                    || block == io.github.sirschrolli.kingdomsatwar.registry.Secrets.SECRET_STEP.get()) {
+                continue;   // unzerstörbar (Nestkern, Teile des Siegelkreises), Baugerüst, Glutkruste (wird wieder Lava), ein
+                            // geworfenes Netz (löst sich von selbst) oder die Stufe eines Stufensteins (gehört zu ihm): ohne Beute
             }
             ResourceKey<LootTable> key = block.getLootTable().orElseThrow(
                     () -> helper.assertionException("Block ohne Loot-Table: %s", holder.getId()));

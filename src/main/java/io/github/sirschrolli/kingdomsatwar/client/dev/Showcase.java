@@ -369,6 +369,8 @@ final class Showcase {
                         GartenShowcase.gardens(steps);
                     } else if (scene.equals("spiegel")) {
                         MirrorShowcase.mirrors(steps);
+                    } else if (scene.equals("geheim")) {
+                        SecretShowcase.secrets(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {

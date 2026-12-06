@@ -8,6 +8,8 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.2.3 – Geheimgänge.** Hinter mancher Wand ist mehr, als man sieht: Das **Drehregal** sieht aus wie jedes andere Bücherregal, bis es sich wie eine Tür in den Angeln zur Seite dreht; **Geheimsteine** – Steinziegel, bemooste Steinziegel, Tiefenschieferziegel oder Ziegel – gleiten als ganze **Geheimtür** aus dem Mauerwerk; aus **Stufensteinen** fährt Stufe für Stufe eine **Treppe aus der Wand**. Bewegt wird das alles von Schaltern, die man nicht als Schalter erkennt: einem **Kerzenleuchter**, einem **Fackelhalter** oder einem **Buch, das locker im Regal sitzt**. Ein Zug, und alles Geheime im Umkreis von sechs Blöcken öffnet sich; ein zweiter schließt es wieder (Redstone geht auch). Im **Alchemistenturm** öffnet jetzt ein lockeres Buch zwei Bodenplatten, und eine Treppe fährt hinab in ein **geheimes Labor**; in der **Raubritterburg** verbirgt ein Fackelhalter neben dem Kamin die Tür zu einem **Versteck**.
+>
 > **3.2.2 – Die Spiegelwelt.** Sehr selten steht auf einer Lichtung ein **alter Spiegel** in seinem goldenen Rahmen, umgeben von den Trümmern eines Pavillons. Wer ihn benutzt, tritt hindurch ins **Spiegelreich**: Hinter jedem Spiegel schwebt eine eigene **Insel** im lavendelfarbenen Nichts – gut 130 Blöcke breit, mit Splitterinseln ringsum knapp 200 –, ein bleicher Hain mit weißen Wegen, einem stillen Teich, Kristallfelsen, einer **Kristallgrotte**, einem **Aussichtspunkt** am Rand und einer **Brücke** hinüber zu einer Splitterinsel. Drei **Spiegelkammern** liegen darauf verteilt: Wer eine betritt, dem treten die **eigenen Spiegelbilder** aus dem Glas – mit deiner Gestalt, deiner Rüstung und je einem **Gegenstand aus deinem Inventar** (dem gefährlichsten zuerst; mit Bogen, Armbrust und Dreizack schießen sie). **Verwunden lässt sich ein Spiegelbild nur mit demselben Gegenstand, den es führt** – alles andere prallt klirrend am Glas ab. Steht keines mehr, zerspringt das Spiegeltor des **Schatzhauses** in der Mitte der Insel, und der Schatz ist reich: Gold, Edelsteine, Diamanten, immer ein hoch verzaubertes Buch, oft ein verzaubertes Diamantstück, selten Netheritschrott oder der Spiegelschild. Wer mit dem Schatz durch einen **Rückspiegel** heimkehrt, hinter dem zerspringt der alte Spiegel.
 >
 > **3.2.1 – Gärten und Statuen.** Im Reiter Bauen des Stadtfensters gibt es jetzt die Seite **„Burg und Garten“** mit drei **Gärten** als Baupläne der Siedlung: dem **Kräutergarten** (ab dem Weiler) mit vier Beeten hinter einer bemoosten Mauer und einem Wasserbecken in der Mitte, dem **Rosengarten** (ab dem Dorf), in den man durch einen Rosenbogen tritt – Rosen, Pfingstrosen und Tulpen rings um den **Löwenbrunnen** –, und dem **Heckengarten** (ab dem Marktflecken) mit mannshoher Hecke, Parterres aus Buchs, Formschnitt und einem Ritter auf seinem Sockel. Zum selbst Aufstellen gibt es vier **Statuen** aus weißem Kalzit – **Ritter, König, Drache und Löwe**, zwei Blöcke hoch, am schönsten auf einem **Statuensockel** –, den **Rosenbogen**, unter dem man hindurchgeht (nebeneinander wird er zum Laubengang), und **Formschnitt** im Tontopf: Kugel, Kegel und Etagen. Das **Labyrinth** ist jetzt ein **großes Heckenlabyrinth**: 69 Blöcke im Geviert, fünf Blöcke hohe Mauern, vier Plätze mit Statuen, Heckenbögen über den Gängen, zwei steinerne Löwen am Tor und eine größere Arena für Asterion. Und ein **Bann** liegt darauf: Dort lässt sich nichts abbauen und nichts bauen (nur Fackeln, um den Weg zu zeichnen), keine Explosion reißt eine Lücke, keine Enderperle trägt hinein, über ihm tragen **keine Elytren**, und wer auf die Mauern gelangt, landet wieder im Gang. Außerdem wächst das Gelände den **Burgen der Reiche** jetzt natürlich entgegen – keine aufgeschütteten Hügel und Gräben mehr –, und unter dem **Blutmond** schlafen auch Dorfbewohner, Bürger und Soldaten nicht.
@@ -556,6 +558,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Geheimgänge** (seit 3.2.3): Drehregal (zwei Blöcke hoch, von vorn und hinten ein Bücherregal, dreht sich wie eine Tür in den Angeln – nicht mit der Hand), Geheimsteine in vier Mauerwerken (Steinziegel, bemooste Steinziegel, Tiefenschieferziegel, Ziegel; aneinanderstoßende bilden eine Geheimtür aus bis zu 32 Steinen), Stufensteine (schräg übereinander eine Treppe aus bis zu 24 Stufen, die Stufe für Stufe von unten herausfährt und von oben wieder hinein), drei verborgene Schalter (Kerzenleuchter und Fackelhalter an der Wand, die sich beim Zug neigen; Bücherregal mit lockerem Buch, das herauskippt), Reichweite sechs Blöcke, Redstone; geheimes Labor unter dem Alchemistenturm, Versteck hinter dem Kamin der Raubritterburg, je mit Truhe; Fortschritt „Sesam, öffne dich!“ | ✅ fertig |
 | **Die Spiegelwelt** (seit 3.2.2): alter Spiegel (sehr selten – das seltenste Bauwerk; Wälder, Birken- und Dunkelwälder, Blasser Garten, Kirschhaine, Wiesen, Ebenen, Taigas, Königsauen) in einem zerfallenen Pavillon; für jeden Spiegel eine eigene schwebende Insel im Spiegelreich (gut 130 Blöcke breit, mit Splitterinseln knapp 200): bleicher Hain mit Blasseichen und weißen Wegen, Ankunftsplatz mit Rückspiegel, drei Spiegelkammern (Wände aus Spiegelglas zwischen Quarzpfeilern, Glasdach, Perlmuttlicht), Schatzhaus hinter dem Spiegeltor, Teich, Säulenrunde, Kristallfelsen, Kristallgrotte, Aussichtspunkt, Brücke zur Splitterinsel, drei kleine Truhen; Spiegelbilder mit Gestalt, Rüstung und je einem Gegenstand des Spielers (die gefährlichsten zuerst, je Insel verschiedene; Schwert, Bogen, Armbrust, Dreizack), verwundbar nur durch denselben Gegenstand; reicher Schatz (nicht ausgedünnt); nach dem Schatz zerspringt der alte Spiegel; im Spiegelreich kein Bauen, kein Abbauen, keine Enderperlen und Chorusfrüchte, wer fällt, den fängt das Glas auf; Spiegelglas und Spiegelscherben | ✅ fertig |
 | **Gärten und Statuen** (seit 3.2.1): Seite „Burg und Garten“ im Reiter Bauen (Burgplan und Gärten); Kräutergarten (ab dem Weiler, 3 Silber: vier Beete zwischen Kieswegen, bemooste Mauer mit Laternen, Wasserbecken, Bank), Rosengarten (ab dem Dorf, 6 Silber: Rosenbogen als Eingang, niedrige Hecke, Rosen, Pfingstrosen und Tulpen, Löwenbrunnen, zwei Bänke), Heckengarten (ab dem Marktflecken, 1 Gold: mannshohe Hecke, vier Parterres aus Buchs und Blumen, Formschnitt, Ritterstatue); vier Statuen aus weißem Kalzit (Ritter, König, Drache, Löwe – zwei Blöcke hoch, fallen als Ganzes) und der Statuensockel; Rosenbogen (drei Blöcke hoch, zum Hindurchgehen, nebeneinander ein Laubengang); Formschnitt im Tontopf (Kugel, Kegel, Etagen) | ✅ fertig |
 | **Großes Heckenlabyrinth** (seit 3.2.1): 17 × 17 Zellen (69 Blöcke im Geviert), Mauern fünf Blöcke hoch, vier Plätze mit Statuen (sie blicken zur Arena), Heckenbögen über den Gängen, zwei Löwen vor dem Tor, Arena aus 5 × 5 Zellen mit sechs Säulen, bis zu fünf Truhen der Verirrten; der Bann: kein Abbauen und kein Bauen (außer Fackeln), keine vollen Eimer und kein Feuer, keine Explosionen, keine Enderperlen und Chorusfrüchte hinein, kein Gleiten darüber (Flugbann, sanft abgefangen), niemand auf den Mauern; ältere Labyrinthe bleiben, wie sie waren | ✅ fertig |
@@ -610,6 +613,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Geheimgänge (3.2.3): eine Bücherwand zwischen zwei Kerzenleuchtern; der gezogene Kerzenleuchter; das offene Drehregal mit der Stube dahinter; glattes Mauerwerk zwischen zwei Fackelhaltern; der gekippte Fackelhalter, daneben gleiten die Steine fort; die offene Geheimtür und der Gang zur Schatzkammer; eine kahle Wand mit einem schmalen Regal; das lockere Buch kippt heraus; die Treppe aus der Wand und oben die Tür ins Archiv; das Regal im Labor des Alchemistenturms; die offenen Bodenplatten und die Treppe hinab; das Gewölbe der Alchemistin; die Tür neben dem Kamin der Raubritterburg; das Versteck dahinter; Fackelhalter und Kerzenleuchter in der Hand](docs/bilder/geheim_3_2_3.jpg)
 
 ![Die Spiegelwelt (3.2.2): der alte Spiegel in den Trümmern eines Pavillons; die Spiegelinsel, schwebend im lavendelfarbenen Nichts, mit Splitterinseln; der Ankunftsplatz mit dem Weg hinauf zum Schatzhaus; der bleiche Hain vor einer Spiegelkammer; die Brücke zur Splitterinsel; die Kristallgrotte; der Aussichtspunkt am Rand; das eigene Spiegelbild tritt mit dem Netheritschwert aus dem Glas; das Goldschwert prallt ab; ein Spiegelbild mit dem Bogen; zwei Spiegelbilder zugleich; das Spiegeltor zerspringt; das Schatzhaus mit Truhe und Rückspiegel; der alte Spiegel mit Sprung; Spiegel in der Hand](docs/bilder/spiegel_3_2_2.jpg)
 
@@ -782,6 +787,43 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.2.3: Geheimgänge
+
+**Drei Mechanismen.** Alles Geheime sieht aus wie das, was ringsum ohnehin steht:
+
+| Block | Wie er aussieht | Was er tut |
+|---|---|---|
+| **Drehregal** | zwei Blöcke hoch, von vorn und von hinten ein Bücherregal | dreht sich wie eine Tür in den Angeln zur Seite – mit Knarren und dem Rascheln der Bücher – und gibt den Durchgang frei; mit der Hand lässt es sich nicht öffnen |
+| **Geheimsteine** | Steinziegel, bemooste Steinziegel, Tiefenschieferziegel oder Ziegel | Steine, die aneinanderstoßen, bilden ein Gefüge – eine Geheimtür aus bis zu 32 Steinen; sie gleiten mit Knirschen und Staub fort, und wo sie waren, ist der Weg frei |
+| **Stufenstein** | ein Steinziegel in der Wand | schiebt eine Stufe aus der Wand, nach vorn (dorthin, wo man beim Setzen stand). Schräg übereinander bilden Stufensteine eine Treppe aus bis zu 24 Stufen: Sie fährt Stufe für Stufe von unten heraus und von oben wieder hinein, und jede Stufe steigt zur nächsten hin an |
+
+**Drei Schalter, die keiner für Schalter hält.** Ein **Kerzenleuchter** (eine Kerze auf einer Tropfschale an einem eisernen Arm)
+und ein **Fackelhalter** (eine Fackel in einem eisernen Ring) hängen an der Wand und leuchten; ein **Bücherregal mit lockerem Buch**
+sieht aus wie jedes Regal, nur steht eines seiner Bücher ein wenig weiter vor. Zieht man daran (Rechtsklick), neigt sich der Leuchter,
+die Fackel kippt nach vorn, das Buch fällt halb heraus – es klickt, und **alles Geheime im Umkreis von sechs Blöcken** bewegt sich:
+Ist etwas davon zu, geht alles auf; steht schon alles offen, schließt es sich wieder. Nach einem Augenblick schnappt der Schalter
+zurück. Mit **Redstone** geht es auch: Drehregal, Geheimtür und Treppe stehen offen, solange einer ihrer Steine Strom hat. Kolben
+verschieben weder Drehregal noch Geheimsteine noch Stufensteine. Wer zum ersten Mal etwas Geheimes öffnet, erhält den Fortschritt
+„Sesam, öffne dich!“.
+
+| Rezept | Ergibt |
+|---|---|
+| zwei Bücherregale übereinander, dazwischen Redstone | ein Drehregal |
+| vier Steinziegel (bemooste Steinziegel, Tiefenschieferziegel, Ziegel) und Redstone | vier Geheimsteine derselben Art |
+| zwei Steinziegel und ein Kolben | zwei Stufensteine |
+| eine Kerze (eine Fackel), ein Eisenbarren und Redstone | ein Kerzenleuchter (ein Fackelhalter) |
+| ein Bücherregal, ein Buch und Redstone | ein Bücherregal mit lockerem Buch |
+
+**Das geheime Labor im Alchemistenturm.** An der Nordwand des Labors steht jetzt ein kleines Regal mit einer Kerze darauf; eines
+seiner Bücher sitzt locker. Zieht man daran, gleiten zwei Platten des Bodens fort, und aus der Wand des Schachts darunter fährt Stufe
+für Stufe eine Treppe hinab – unter der Turmmauer hindurch in ein Gewölbe aus Tiefenschiefer mit Braustand, Kessel, Regalen,
+Spinnweben und der Truhe der Alchemistin.
+
+**Das Versteck in der Raubritterburg.** Im Palas brennen links und rechts vom Kamin zwei Fackeln – die linke hängt in einem eisernen
+Ring. Wer an ihr zieht, dem öffnet sich daneben eine Tür im Mauerwerk zu einer kleinen Kammer: eine Truhe, ein Fass mit einer Kerze,
+Spinnweben. Die Truhen beider Verstecke sind gut, aber nicht üppig: Münzen, Gold, Smaragde, Erfahrungsfläschchen, Enderperlen,
+goldene Karotten, Redstone, manchmal ein Edelstein, eine Karte oder ein verzaubertes Buch.
 
 ### Neu in 3.2.2: Die Spiegelwelt
 
@@ -2699,7 +2741,7 @@ Funde und Münzen – aber karg (siehe unten).
 | **Verschüttetes Kloster** | Pfadruinen | Taiga, Urwald, Dschungel | nur der Glockenturm schaut aus dem Waldboden; unten Kreuzgang, Skriptorium, Kapelle – und Funde im Kies für den Pinsel |
 | **Stille Kathedrale** | antike Stadt | tief im Reich des Sculk | eine Kathedrale aus Tiefenschiefer in einer riesigen Höhle: Türme, Fensterrose, Strebebögen, eine Kupferorgel, an der **Sordin, der Kantor der Stille**, spielt (seit 1.7) – und Kreischer, die den Wärter rufen |
 | **Arena der Prüfungen** | Prüfungskammern | tief unter der Erde | ein Kolosseum aus Sandstein in einer Höhle; sechs Käfige mit **Prüfungsspawnern**, der Spawner der Böen in der Mitte, **Tresore** (einer unheilvoll) auf der Ehrentribüne; auf dem Podest das **Arenasiegel** – sind alle Käfige bezwungen, steigt **Ventor, der Gladiator der Winde**, aus dem Spawner der Böen (seit 1.9) |
-| **Raubritterburg** | Waldanwesen | dunkler Wald, Blasser Garten | eine Burg auf einem Hügel mit Graben und Brücke, Ringmauer, Rundtürme, Bergfried mit Verlies (gefangene Hellegeister), Palas – und die Leute des Raubritters (Diener, **Hexer**, Armbrustschützen); vor dem Bergfried das Rabenbanner, unter dem **Kuno von Rabenfels, der Raubritter**, zu Ross Hof hält (seit 1.8) |
+| **Raubritterburg** | Waldanwesen | dunkler Wald, Blasser Garten | eine Burg auf einem Hügel mit Graben und Brücke, Ringmauer, Rundtürme, Bergfried mit Verlies (gefangene Hellegeister), Palas – und die Leute des Raubritters (Diener, **Hexer**, Armbrustschützen); vor dem Bergfried das Rabenbanner, unter dem **Kuno von Rabenfels, der Raubritter**, zu Ross Hof hält (seit 1.8); im Palas links vom Kamin ein Fackelhalter, der eine Tür zu einem Versteck öffnet (seit 3.2.3) |
 
 - Enderaugen finden den Sternensturz; Schatzkarten, Ozean-Entdeckerkarten, Waldkarten, Prüfungskarten und die
   übrigen Karten der Kartografen zeigen auf die neuen Bauwerke.

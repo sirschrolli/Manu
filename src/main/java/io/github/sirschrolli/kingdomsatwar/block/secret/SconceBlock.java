@@ -81,20 +81,40 @@ public class SconceBlock extends SecretSwitchBlock {
         return direction.getOpposite() == state.getValue(FACING) && !state.canSurvive(level, pos) ? Blocks.AIR.defaultBlockState() : state;
     }
 
+    /** Ist das der Fackelhalter (sonst der Kerzenleuchter)? */
+    public boolean isTorch() {
+        return this.torch;
+    }
+
+    /** Wo die Flamme sitzt (Welt): an der Spitze der Kerze oder Fackel – gezogen dort, wo die geneigte Spitze dann ist. */
+    public double[] flame(BlockState state, BlockPos pos) {
+        boolean pulled = state.getValue(PULLED);
+        double[] tip = this.torch ? (pulled ? new double[] {8, 9.8, 6.3} : new double[] {8, 11.3, 8.4})
+                : (pulled ? new double[] {8, 11.2, 7.1} : new double[] {8, 13.8, 10});
+        double[] at = at(state.getValue(FACING), tip[0], tip[1], tip[2]);
+        return new double[] {pos.getX() + at[0], pos.getY() + at[1], pos.getZ() + at[2]};
+    }
+
     /** Die Flamme: an der Kerze ein kleines Flämmchen, an der Fackel Feuer und Rauch – geneigt dort, wo die Spitze dann ist. */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        boolean pulled = state.getValue(PULLED);
-        double[] tip = this.torch ? (pulled ? new double[] {8, 10.6, 5.7} : new double[] {8, 12.2, 8.1})
-                : (pulled ? new double[] {8, 11.2, 7.1} : new double[] {8, 13.8, 10});
-        double[] at = at(state.getValue(FACING), tip[0], tip[1], tip[2]);
-        double x = pos.getX() + at[0];
-        double y = pos.getY() + at[1];
-        double z = pos.getZ() + at[2];
+        double[] flame = this.flame(state, pos);
+        double x = flame[0];
+        double y = flame[1];
+        double z = flame[2];
         if (this.torch) {
             level.addParticle(ParticleTypes.SMOKE, x, y, z, 0.0, 0.0, 0.0);
             level.addParticle(ParticleTypes.FLAME, x, y, z, 0.0, 0.0, 0.0);
-        } else if (random.nextInt(3) == 0) {
+        } else {
+            // wie eine Kerze: die Flamme bei jedem Aufruf (sonst brennt sie nur ab und zu), manchmal Rauch und ihr leises Knistern
+            float f = random.nextFloat();
+            if (f < 0.3F) {
+                level.addParticle(ParticleTypes.SMOKE, x, y, z, 0.0, 0.0, 0.0);
+                if (f < 0.17F) {
+                    level.playLocalSound(x, y, z, SoundEvents.CANDLE_AMBIENT, SoundSource.BLOCKS, 1.0F + random.nextFloat(),
+                            random.nextFloat() * 0.7F + 0.3F, false);
+                }
+            }
             level.addParticle(ParticleTypes.SMALL_FLAME, x, y, z, 0.0, 0.0, 0.0);
         }
     }

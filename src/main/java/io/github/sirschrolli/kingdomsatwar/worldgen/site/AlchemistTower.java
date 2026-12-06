@@ -239,7 +239,8 @@ final class AlchemistTower {
             // das Regal mit dem lockeren Buch
             this.b.set(-1, 0, -3, Kit.s(Blocks.BOOKSHELF));
             this.b.set(0, 0, -3, Kit.s(Blocks.BOOKSHELF));
-            this.b.set(0, 1, -3, Kit.s(Blocks.CHISELED_BOOKSHELF));
+            this.b.set(0, 1, -3, Blocks.CHISELED_BOOKSHELF.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.ChiseledBookShelfBlock.FACING, Direction.SOUTH));
             this.b.set(-1, 1, -3, io.github.sirschrolli.kingdomsatwar.registry.Secrets.LOOSE_BOOK.get().defaultBlockState()
                     .setValue(io.github.sirschrolli.kingdomsatwar.block.secret.LooseBookBlock.FACING, Direction.SOUTH));
             Kit.candles(this.b, 0, 2, -3, Blocks.CANDLE, 1, true);
@@ -284,7 +285,8 @@ final class AlchemistTower {
             this.b.set(0, -5, -10, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
             for (int y = -5; y <= -4; y++) {
                 this.b.set(-1, y, -8, Kit.s(Blocks.BOOKSHELF));
-                this.b.set(-1, y, -7, Kit.s(y == -4 ? Blocks.CHISELED_BOOKSHELF : Blocks.BOOKSHELF));
+                this.b.set(-1, y, -7, y == -4 ? Blocks.CHISELED_BOOKSHELF.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.ChiseledBookShelfBlock.FACING, Direction.EAST) : Kit.s(Blocks.BOOKSHELF));
             }
             this.b.set(-1, -3, -10, Kit.s(Blocks.COBWEB));
             this.b.set(3, -3, -7, Kit.s(Blocks.COBWEB));

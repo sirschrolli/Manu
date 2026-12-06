@@ -348,3 +348,43 @@ Dach; zu Fuß – Schritte, Stufen hinauf, Abstürze bis drei – vom Ankunftspl
 Schatzhaus erst durch das offene Tor) und `mirror_journey` (der ganze Weg: hindurch, aus dem Nichts aufgefangen, drei Kammern mit
 Schwert, Schwert und Schwert plus Schaufel, das Tor zerspringt mit dem letzten Bild, die Schatztruhe voll und mit Buch, der
 Fortschritt, heim vor den Spiegel, der nun einen Sprung hat). Vorführung: `spiegel`.
+
+## Geheimgänge (3.2.3)
+
+**Mechanismen** (`block/secret`, `registry/Secrets`): Was sich öffnet, ist ein `SecretMechanism` (`opened`, `operate`, `counts`).
+Das **Drehregal** (`SecretShelfBlock`) ist eine `DoorBlock` mit eigenem `BlockSetType` (nicht mit der Hand, nicht vom Windstoß,
+Holzklänge): geschlossen ein voller Block, offen eine 4 Pixel dicke Tafel an der Seite, wohin eine offene Tür zeigte (`panel`: Angel
+rechts → `facing.ccw`, sonst `facing.cw`); es zählt nur mit der unteren Hälfte, dazu Kolbenklang und das Rascheln eines gemeißelten
+Regals. Modell (`datagen/SecretModels`): zu ein Säulenmodell (Bücherregal, Eichenbretter oben und unten), offen die Tafel, gedreht wie
+die Form; als Gegenstand flach wie eine Tür (`item/secret_shelf`). **Geheimsteine** (`SecretStoneBlock`; Steinziegel, bemooste
+Steinziegel, Tiefenschieferziegel, Ziegel; `OPEN`, `POWERED`): Zusammenhängende Steine (sechs Richtungen, höchstens 32, `group`)
+bewegen sich gemeinsam; offen haben sie keine Form und ein leeres Modell, dazu Staub aus Teilchen des Mauerwerks, Kolben- und
+Schleifsteinklang. Der **Stufenstein** (`StepStoneBlock`; `FACING` zum Spieler beim Setzen, `EXTENDED`, `WANTED`, `POWERED`): Eine
+Treppe (`chain`) sind die Stufensteine derselben Wand und Richtung, die einander schräg, neben- oder übereinander berühren (höchstens
+24). `WANTED` ist das Ziel; die Steine folgen nach der Höhe sortiert alle `DELAY` = 4 Ticks einer nach dem anderen – hinaus von unten,
+hinein von oben (geplante Ticks: Sie brauchen tickende Chunks). Die Stufe (`SecretStepBlock`, eine Steinziegeltreppe ohne Gegenstand
+und Beute) kommt nur in Ersetzbares, steigt zum Stufenstein schräg darüber an (`climb`) und nimmt Wasser mit; fällt der Stein, geht
+seine Stufe mit. Redstone: das Drehregal wie eine Tür, Geheimtür und Treppe offen, solange einer ihrer Steine Strom hat. Keiner der
+drei lässt sich vom Kolben schieben (`IMMOVEABLE`).
+
+**Schalter** (`SecretSwitchBlock`, `PULLED`): Ein Rechtsklick (`pull`) neigt ihn für 20 Ticks und ruft `SecretMechanisms.trigger`: alle
+Mechanismen im Würfel ±6 (`RADIUS`) – ist einer zu, gehen alle auf, sonst schließen alle. Öffnet ein Spieler damit etwas, erhält er
+den Fortschritt `adventure/secret_passage` („Sesam, öffne dich!“). Die Wandleuchter (`SconceBlock`; Kerzenleuchter Licht 12,
+Fackelhalter Licht 14) hängen wie eine Wandfackel und fallen ohne Wand, haben keine Kollision und reißt ein Kolben ab; die Modelle sind
+nach Norden gebaut (Halt an der Südseite) und gezogen um die Wandachse geneigt (die Kerze um 22,5°, die Fackel von 22,5° auf 45°),
+Flamme und Rauch an der Spitze. Das lockere Buch (`LooseBookBlock`) ist ein Bücherregal (Klang, Härte), dessen Buch in der oberen
+Reihe 1,5 Pixel vorsteht und gezogen herauskippt. Texturen: `tools/secret_textures.py` (Eisen, das Buch, die flachen Gegenstände).
+
+**In der Welt**: Im Alchemistenturm (`AlchemistTower.cellar`) steht das Regal mit dem lockeren Buch an der Nordwand des Labors
+(−1, 1, −3), zwei Geheimsteine sind Bodenplatten (1, −1, −2 und −3); darunter ein Absatz und der Schacht mit vier Stufensteinen in
+seiner Westwand (Blick nach Osten), hinab ins Gewölbe x −1–3, z −10 – −7, y −5 – −3 aus Tiefenschiefer. In der Raubritterburg
+(`RobberCastle.vault`) hängt der Fackelhalter (6, 3, −4) links vom Kamin des Palas, rechts eine gewöhnliche Fackel; die Tür (5, 1–2,
+−5) aus Geheimsteinen führt ins Gewölbe x 5–6, z −8 – −6. Beide Truhen: `chests/site/secret_cache` (Bronze, Gold, Smaragde, Edelstein,
+Erfahrung, Enderperlen, Karte, goldene Karotten, Redstone, zu 40 % ein verzaubertes Buch), ausgedünnt wie andere Truhen.
+
+**Spieltests** (`gametest/SecretGameTests`): `secret_shelf` (nicht mit der Hand, mit Kerzenleuchter und Redstone, dann die Tafel an der
+Seite), `secret_stones` (zusammen auf, Redstone an einem genügt, ein einzelner für sich, der nächste Zug schließt), `secret_steps`
+(Stufe für Stufe heraus, jede steigt an, ein abgebauter Stein nimmt seine Stufe mit, der nächste Zug holt die übrigen zurück),
+`secret_switches` (ohne Mechanismus nichts, ohne Wand fällt der Leuchter, Licht, Klang, kein Kolben) und `secret_alchemist` (Buch,
+Bodenplatten, Stufen mit Platz für den Kopf, unten Boden); dazu prüft `site_robber_castle` Fackelhalter, Tür und Versteck. Vorführung:
+`geheim`.

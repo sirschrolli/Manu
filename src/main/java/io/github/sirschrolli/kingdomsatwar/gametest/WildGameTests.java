@@ -120,8 +120,10 @@ final class WildGameTests {
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
         for (var test : List.of(SPAWN, SPAWN_LISTS, BREEDS, CONVERSION, OFFSPRING, CAMEL_COURTSHIP, ARMADILLO_COURTSHIP, SAVE_LOAD,
                 EQUIPMENT, BERRY_BUSH, BEEHIVE, NEST_ONCE, SWARM, SPAWNER, SHOULDER, TRADER_LLAMA, WOLF_PREY)) {
+            // die Werbung braucht Zeit (Kamele sind langsam und setzen sich gern hin; im vollen Testlauf einmal zu knapp)
+            int ticks = test == CAMEL_COURTSHIP || test == ARMADILLO_COURTSHIP ? 600 : 300;
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
-                    new TestData<>(environment, Level.OVERWORLD, ARENA, 300, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
+                    new TestData<>(environment, Level.OVERWORLD, ARENA, ticks, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
         // stellt die Zeit auf Nacht: darum für sich allein
         Holder<TestEnvironmentDefinition<?>> night = event.registerEnvironment(KingdomsAtWar.id("wild_night"));
