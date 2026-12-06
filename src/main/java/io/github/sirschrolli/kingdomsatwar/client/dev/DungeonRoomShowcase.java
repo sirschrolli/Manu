@@ -247,11 +247,15 @@ final class DungeonRoomShowcase {
     private static List<String[]> cameras(List<Show> shows) {
         List<String[]> shots = new ArrayList<>();
         Set<Room> used = new HashSet<>();
+        java.util.Map<DungeonTheme, Integer> themes = new java.util.EnumMap<>(DungeonTheme.class);
         for (Want want : WANTED) {
             Show where = null;
             Room found = null;
+            // (die Dungeonarten abwechselnd: zuerst die, die noch am wenigsten zu sehen war)
+            List<Show> order = new ArrayList<>(shows);
+            order.sort(java.util.Comparator.comparingInt(s -> themes.getOrDefault(s.theme(), 0)));
             for (int pass = 0; pass < 2 && found == null; pass++) {
-                for (Show show : shows) {
+                for (Show show : order) {
                     if (pass == 0 && want.shape() != null && show.shape() != want.shape()) {
                         continue;
                     }
@@ -272,6 +276,7 @@ final class DungeonRoomShowcase {
                 continue;
             }
             used.add(found);
+            themes.merge(where.theme(), 1, Integer::sum);
             shots.add(new String[] {want.name(), view(where, found)});
         }
         Show net = shows.get(DungeonShape.NET.ordinal());
@@ -318,24 +323,69 @@ final class DungeonRoomShowcase {
         double cz = l / 2.0 + 0.5;
         boolean alongX = w > l;
         return switch (room.form) {
-            case GALLERY, MEZZANINE -> at(show, room, cx, 2.0, 1.7, cx, h * 0.62, l - 1.5);
-            case TOWER, TALL -> at(show, room, cx, 1.7, 1.7, cx, 1.7 + 0.75 * (l - 3.4), l - 1.7);
-            case ATRIUM, KEEP -> at(show, room, 2.2, 1.8, 2.2, w - 3.0, h * 0.75, l - 3.0);
+            // aus einer Ecke schräg hinauf: die Galerie an zwei Wänden
+            case GALLERY -> at(show, room, 2.2, 2.0, 2.2, w - 2.5, 7.2, l - 2.5);
+            // vom Boden der offenen Seite hinauf zum Zwischengeschoss über der stillen Seite
+            case MEZZANINE -> {
+                Direction quiet = quietSide(show.plan(), room);
+                double fx = cx - quiet.getStepX() * (w / 2.0 - 1.8);
+                double fz = cz - quiet.getStepZ() * (l / 2.0 - 1.8);
+                double tx = cx + quiet.getStepX() * (w / 2.0 - 2.5);
+                double tz = cz + quiet.getStepZ() * (l / 2.0 - 2.5);
+                yield at(show, room, fx, 2.2, fz, tx, 5.5, tz);
+            }
+            // von der Wand auf halber Höhe auf die Wendeltreppe: unten der Boden, oben die Plattform
+            case TOWER -> at(show, room, cx, 6.0, 1.3, cx, 6.0, cz);
+            // vom Boden hinauf: Gewölbe, Bögen, Balken und Säulen sind oben
+            case CROSS_VAULT, BARREL_VAULT, ARCADE, BEAMS, COLUMNS, TALL -> at(show, room, cx, 1.7, 1.6, cx, h - 1.5, l - 4.5);
+            // auf die eingestürzte Ecke (hinauf zur klaffenden Decke)
+            case COLLAPSED -> {
+                int corner = room.variant % 4;
+                double ox = corner % 2 == 0 ? 3.5 : 11.5;
+                double oz = corner / 2 == 0 ? 3.5 : 11.5;
+                yield at(show, room, 14.0 - ox, 2.6, 14.0 - oz, ox, h * 0.45, oz);
+            }
+            case ATRIUM -> at(show, room, 2.2, 1.8, 2.2, w - 3.0, h * 0.75, l - 3.0);
+            case KEEP -> at(show, room, 2.2, 1.8, 2.2, w - 3.0, h * 0.75, l - 3.0);
             case COURT -> at(show, room, 2.2, h * 0.55, 2.2, cx, 0.5, cz);
             case BRIDGE -> at(show, room, 2.0, 6.5, 2.0, 9.5, -1.0, 9.5);
+            // schräg von oben in die Schlucht unter dem Steg
             case CORRIDOR_CHASM -> show.plan().link(room.floor, room.i0, room.j0, Direction.EAST) != null
                     && show.plan().link(room.floor, room.i0, room.j0, Direction.WEST) != null
-                    ? at(show, room, 1.4, 2.8, 7.5, 12.6, -0.5, 7.5) : at(show, room, 7.5, 2.8, 1.4, 7.5, -0.5, 12.6);
-            case HALL_PILLARS, HALL_GALLERIES, HALL_NAVE, HALL_CRYPT, CAVERN -> {
+                    ? at(show, room, 4.3, 4.6, 7.5, 7.5, -4.0, 7.5) : at(show, room, 7.5, 4.6, 4.3, 7.5, -4.0, 7.5);
+            // aus der Mitte schräg hinauf in den Dom
+            case CAVERN -> at(show, room, cx, 2.4, cz, cx + w * 0.4, h - 2.0, cz + 2.0);
+            case HALL_GALLERIES -> alongX ? at(show, room, 1.8, 2.6, cz, w - 2.0, 7.5, cz) : at(show, room, cx, 2.6, 1.8, cx, 7.5, l - 2.0);
+            case HALL_PILLARS, HALL_NAVE, HALL_CRYPT -> {
                 if (room.width() == room.length() && room.width() > 1) {
                     yield at(show, room, 2.5, h * 0.5, 2.5, w - 3.0, 1.0, l - 3.0);
                 }
-                double eyeH = room.form == Form.HALL_GALLERIES ? 3.4 : Math.min(h * 0.45, 5.0);
-                double aimH = room.form == Form.HALL_GALLERIES ? 5.0 : 1.2;
-                yield alongX ? at(show, room, 1.8, eyeH, cz, w - 2.0, aimH, cz) : at(show, room, cx, eyeH, 1.8, cx, aimH, l - 2.0);
+                double eyeH = room.form == Form.HALL_NAVE ? h * 0.55 : Math.min(h * 0.45, 5.0);
+                yield alongX ? at(show, room, 1.8, eyeH, cz, w - 2.0, 1.2, cz) : at(show, room, cx, eyeH, 1.8, cx, 1.2, l - 2.0);
             }
             default -> at(show, room, cx, Math.min(h - 1.4, 4.3), 1.7, cx, 0.6, l - 3.0);
         };
+    }
+
+    /** Die stille Seite eines Raums (ohne Durchgang; dort liegt das Zwischengeschoss) – wie {@code DungeonFormBuilder.quietSide}. */
+    private static Direction quietSide(DungeonPlan plan, Room room) {
+        Direction[] order = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+        for (int k = 0; k < 4; k++) {
+            Direction dir = order[Math.floorMod(room.variant + k, 4)];
+            boolean door = false;
+            for (int i = room.i0; i <= room.i1 && !door; i++) {
+                for (int j = room.j0; j <= room.j1; j++) {
+                    if (!room.covers(i + dir.getStepX(), j + dir.getStepZ()) && plan.link(room.floor, i, j, dir) != null) {
+                        door = true;
+                        break;
+                    }
+                }
+            }
+            if (!door) {
+                return dir;
+            }
+        }
+        return Direction.NORTH;
     }
 
     /** In der Wächterhalle des Hallennetzes, Blick zurück auf das große Tor – das Fallgitter ist gefallen. */
@@ -349,9 +399,8 @@ final class DungeonRoomShowcase {
         Direction in = door.dir();
         double wx = corner.getX() + door.i() * CELL + 7.5 + in.getStepX() * 7.0;
         double wz = corner.getZ() + door.j() * CELL + 7.5 + in.getStepZ() * 7.0;
-        Direction side = in.getClockWise();
-        Vec3 eye = new Vec3(wx + in.getStepX() * 7.5 + side.getStepX() * 2.5, y0 + 2.6, wz + in.getStepZ() * 7.5 + side.getStepZ() * 2.5);
+        Vec3 eye = new Vec3(wx + in.getStepX() * 5.5, y0 + 3.2, wz + in.getStepZ() * 5.5);
         String dim = show.theme().level().identifier().toString();
-        return "execute in " + dim + " run tp @s " + look(eye, new Vec3(wx, y0 + 2.2, wz));
+        return "execute in " + dim + " run tp @s " + look(eye, new Vec3(wx, y0 + 2.0, wz));
     }
 }

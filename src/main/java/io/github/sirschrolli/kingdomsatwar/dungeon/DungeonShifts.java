@@ -434,7 +434,9 @@ public final class DungeonShifts {
                         continue;
                     }
                     Link link = plan.link(floor, i, j, dir);
-                    if (link == null && WANDER.contains(a.kind) && WANDER.contains(b.kind)) {
+                    // (nie eine Mauer zu einer Brücke hin auf: dahinter ist nur der Abgrund)
+                    if (link == null && WANDER.contains(a.kind) && WANDER.contains(b.kind) && a.form != DungeonForms.Form.BRIDGE
+                            && b.form != DungeonForms.Form.BRIDGE) {
                         walls.add(new Wall(i, j, dir, a, b));
                     } else if (link == Link.ARCH && !FIXED.contains(a.kind) && !FIXED.contains(b.kind)) {
                         arches.add(new Wall(i, j, dir, a, b));

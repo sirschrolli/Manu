@@ -8,6 +8,8 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.2.6 – Dungeon-Räume.** Die Dungeons sind **gigantisch** geworden: Eine Ebene ist jetzt bis zu **20 × 20 Felder** groß (gut 280 Blöcke im Geviert), ein Dungeon hat **drei bis sieben Ebenen** – die größten weit über tausend Räume. Und jeder ist **anders aufgebaut**: als **Hallennetz**, als **Labyrinth** voller Gänge und Sackgassen, als **Ring um einen Innenhof**, als **Schacht-Turm** um ein hohes Atrium, als **Höhlensystem** mit Höhlendomen, als **Palast** mit spiegelgleichen Flügeln, als **Zitadelle** mit Mauerringen um den Bergfried oder als **Inseln im Abgrund**, die nur schmale Brücken verbinden. Jeder Raum hat jetzt eine **Form** – Kreuzgewölbe, Tonnengewölbe, Arkaden, Säulen, Senke, Podest, eingestürzt … –, und viele gehen **über mehrere Etagen**: die **Galerie** mit der Leiter hinauf, das **Zwischengeschoss**, die **Turmkammer** mit der Wendeltreppe zur Plattform, die **Emporenhalle**, das **Kirchenschiff** (fünfzehn Blöcke hoch), das **Atrium** mit zwei Galerien übereinander – oben liegt immer eine Truhe. Mit acht Einrichtungen je Kammer und Dungeonart sind das **672 Raumvarianten**. Wer die Halle eines Wächters betritt, hinter dem **kracht das Fallgitter herab**: Raus geht es erst nach dem Sieg – fällt die ganze Gruppe, hebt es sich wieder, und der Wächter erholt sich. **Flügel** lassen sich im Dungeon gar nicht erst öffnen, weder Elytren noch Schwingen. Damit niemand warten muss, entsteht jede Ebene **Raum für Raum im Hintergrund**; die Gegner erwachen erst, wenn du in ihre Nähe kommst, und während du beim Wächter kämpfst, entsteht schon die Ebene darunter.
+>
 > **3.2.5 – Dungeons.** In der Stirn eines runden Hügels sitzt ein steinernes Tor, und darin wogt ein **Schlund** – je nach Gegend das **Gruftportal** (verwitterte Steinziegel, Grabsteine mit Kerzen), das **Glutportal** (Schwarzstein und Magma; in Wüste, Steppe und Tafelland), das **Frosttor** (Packeis im Schnee) oder das **Flutentor** (Prismarin am Strand und im Sumpf). Wer hindurchtritt, landet in einer **eigenen Dungeonwelt** ohne Himmel – **Gruft, Feuerschmiede, Eisgewölbe oder versunkener Tempel**, jede mit eigenem Dunst, eigenen Klängen und eigenem Gestein –, und hinter jedem Tor liegt ein **anderer Dungeon** mit eigenem Namen: **drei bis fünf Ebenen** übereinander, jede bis zu **zehn mal zehn Räume** groß – Kammern (Sargkammer, Beinhaus, Esse, Waffenkammer, Kristallgrotte, Schiffswrack …), Wachstuben, Säulenhallen und Festsäle, Gänge, Schatzkammern, Schreine, **verborgene Kammern** hinter Geheimtüren und **Spiegelkammern**, in denen die eigenen **Spiegelbilder** aus dem Glas treten. Dazwischen **Fallen**: Stachelfelder, über die Stachelreihen wandern, Pfeilgalerien, Düsen voller Flammen, Frost, Dampf oder Giftdunst und Abgründe, über die nur bröckelnde Pfade führen. Am Ende jeder Ebene wacht ein **Wächter** vor dem Gitter zur Treppe hinab, ganz unten der **Endgegner** – Morvan der Gruftkönig, der Runenwächter, Grumbold der Trollvater oder Kapitän Schwarzflut – vor der Schatzkammer. Über jedem Dungeon liegt ein **Fluch oder Segen**, den dir niemand verrät (41 Flüche und 17 Segen, und wenn mehrere spielen, 19 nur für Gruppen) – vom Dichten Nebel über Truhen, die zubeißen, und einen Schatten, der dir folgt, bis zu Heilquellen und einem Irrlicht, das den Weg weist. Wer im Dungeon **stirbt**, verliert alles, was er dort aus den Truhen holte, und **die Hälfte von dem, was er mitbrachte**. Und es gibt **Beute, die es nur dort gibt**: Gruftklinge, Frostspeer und Gezeitenanker, die Wächterrüstung, drei Zubehörteile, die Schriftrolle der Heimkehr, Gewölbeschlüssel für die verschlossenen Schatztruhen, das Seelenglöckchen, die Trophäen der Endgegner, Kelche, Kronen und Schatullen und vier **Bücher der Tiefe**. Bauen, Abbauen, Elytren und Enderperlen gibt es dort nicht.
 >
 > **3.2.4 – Kerker und Lösegeld.** Nicht jeder Bandit kämpft bis zuletzt: Schwer verwundet **ergibt sich** jeder zweite – er wirft die Waffe fort, **kniet nieder und hebt die Hände** und ist für niemanden mehr ein Gegner (der Bandenhauptmann erst, wenn keiner seiner Leute mehr kämpft; Piraten nie). Mit **Fesseln** bindest du ihn: die Hände auf dem Rücken, ein Halseisen – und an einer **eisernen Kette** führst du ihn heim. Dafür hat die Siedlung einen neuen Bau, den **Kerker** (ab dem Dorf): ein gedrungenes Haus aus dunklem Stein unter einem Schieferdach, vorn die **Wachstube** mit dem **Pult des Kerkermeisters**, hinten **drei Zellen** hinter Eisengittern. Am Pult gibst du ab, wen du an der Kette führst – jeder kommt auf eine freie **Pritsche** –, und im **Kerkerbuch** entscheidest du: Nach einem Tag bietet seine Bande **Lösegeld**, oder du **lieferst ihn aus** – für das Kopfgeld und Ansehen. Für einen **gesuchten Hauptmann** bietet die Bande anderthalbmal sein Kopfgeld; sein Steckbrief trägt dann den Stempel „GEFANGEN“.
@@ -562,6 +564,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Dungeon-Räume** (seit 3.2.6): gigantische Dungeons – Ebenen bis 20 × 20 Felder (gut 280 Blöcke), drei bis sieben Ebenen, Bau Raum für Raum im Hintergrund, Gegner erwachen erst in der Nähe; acht Bauformen (Hallennetz, Labyrinth, Ring um den Innenhof, Schacht-Turm, Höhlensystem, Palast, Zitadelle, Inseln im Abgrund mit Brücken); Raumformen (Kreuz- und Tonnengewölbe, Arkaden, Säulen, Senke, Podest, eingestürzt, Galerie, Zwischengeschoss, Turmkammer mit Wendeltreppe, Emporenhalle, Kirchenschiff, Gruftgewölbe, Innenhof, Atrium, Bergfried, Höhlendom, breite, Stufen-, Schutt- und Schluchtgänge, Tunnel, Brücken) mit Truhen auf den oberen Etagen; acht Kammereinrichtungen je Dungeonart, neue Wachstuben, Hallen, Schatzkammern, Schreine und Verstecke – zusammen 672 Raumvarianten; das Fallgitter fällt hinter dem, der die Halle des Wächters betritt (es hebt sich nach dem Sieg, oder wenn niemand mehr darin lebt – dann erholt sich der Wächter); im Dungeon öffnen sich keine Flügel; die Karte zeichnet die großen Ebenen gröber; alte Dungeons entstehen beim nächsten Betreten neu | ✅ fertig |
 | **Dungeons** (seit 3.2.5): Dungeoneingang (auf Land aller Art, etwa alle 600 Blöcke einer) – ein steinernes Tor in der Stirn eines runden Hügels mit Flügelmauern, je nach Gegend Gruftportal, Glutportal, Frosttor oder Flutentor; vier Dungeonwelten (Gruft, Feuerschmiede, Eisgewölbe, versunkener Tempel – ohne Himmel, mit eigenem Dunst, eigenen Teilchen und Klängen), je Art drei Bauweisen und acht Namen; hinter jedem Tor ein eigener Dungeon aus drei bis fünf Ebenen zu 8 × 8 bis 10 × 10 Feldern (je 14 Blöcke): Ankunft mit dem Tor zurück, Kammern in vier Spielarten je Art, Wachstuben, Säulenhallen, Festsäle, Statuenhallen, Gänge, Schatzkammern, Schreine, verborgene Kammern hinter Geheimtüren, Spiegelkammern mit den eigenen Spiegelbildern; je Ebene ein Wächter vor dem Gitter zur Wendeltreppe (tiefer stärker; er trägt den Gewölbeschlüssel), ganz unten der Endgegner (Morvan der Gruftkönig, Runenwächter, Grumbold der Trollvater, Kapitän Schwarzflut) vor Schatzkammer und Rückweg; Fallen (Stachelfelder, Pfeilgalerien, Düsenfelder, Abgründe mit Bröckelpfaden); über jedem Dungeon ein verborgener Fluch oder Segen (41 Flüche, 17 Segen, für Gruppen 14 Flüche und 5 Segen); Tod: Dungeonbeute verloren, vom Mitgebrachten die Hälfte; Beute nur aus Dungeons (Gruftklinge, Frostspeer, Gezeitenanker, Wächterrüstung, Fallenfinder-Amulett, Ring der Spiegelbilder, Talisman der Wahrheit, Schriftrolle der Heimkehr, Gewölbeschlüssel und verschlossene Schatztruhen, Seelenglöckchen, vier Trophäen, Goldkelch, Juwelenkrone, Edelsteinschatulle, vier Bücher der Tiefe); kein Bauen, kein Abbauen, keine Elytren, keine Enderperlen und Chorusfrüchte; drei Fortschritte; `/kaw structure dungeon` | ✅ fertig |
 | **Kerker und Lösegeld** (seit 3.2.4): Banditen ergeben sich schwer verwundet (jeder zweite; der Hauptmann erst, wenn keiner seiner Leute mehr kämpft; Piraten nie) – kniend, die Hände erhoben, für niemanden mehr ein Gegner, nach zwei Minuten ohne Fesseln davon; Fesseln (Hände auf dem Rücken, Halseisen) und die eiserne Kette, an der man ihn führt; Kerker als Bau der Siedlung (ab dem Dorf, 1 Gold 6 Silber: Wachstube unter offenem Gebälk, Pult des Kerkermeisters, drei Zellen mit Eisentür, Pritsche, Eimer und Kette, Kamin); am Pult abgeben, im Kerkerbuch entscheiden: Lösegeld nach einem Tag (7 Bronze, Hauptmann 24, gesuchter Hauptmann anderthalbmal sein Kopfgeld) oder ausliefern (4 Bronze und Ansehen, Hauptmann 15, gesuchter Hauptmann Kopfgeld samt Beute); Steckbrief mit dem Stempel „GEFANGEN“; Pult und Pritschen auch zum selbst Aufstellen; Fortschritt „Hinter Schloss und Riegel“ | ✅ fertig |
 | **Geheimgänge** (seit 3.2.3): Drehregal (zwei Blöcke hoch, von vorn und hinten ein Bücherregal, dreht sich wie eine Tür in den Angeln – nicht mit der Hand), Geheimsteine in vier Mauerwerken (Steinziegel, bemooste Steinziegel, Tiefenschieferziegel, Ziegel; aneinanderstoßende bilden eine Geheimtür aus bis zu 32 Steinen), Stufensteine (schräg übereinander eine Treppe aus bis zu 24 Stufen, die Stufe für Stufe von unten herausfährt und von oben wieder hinein), drei verborgene Schalter (Kerzenleuchter und Fackelhalter an der Wand, die sich beim Zug neigen; Bücherregal mit lockerem Buch, das herauskippt), Reichweite sechs Blöcke, Redstone; geheimes Labor unter dem Alchemistenturm, Versteck hinter dem Kamin der Raubritterburg, je mit Truhe; Fortschritt „Sesam, öffne dich!“ | ✅ fertig |
@@ -619,6 +622,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Dungeon-Räume (3.2.6): die Grundrisse der acht Bauformen, wie die Karte des Kartographen sie zeichnet – Hallennetz, Labyrinth, Ring um den Innenhof, Schacht-Turm, Höhlensystem, Palast, Zitadelle, Inseln im Abgrund; eingesperrt hinter dem Fallgitter in der Halle des Wächters; ein Kirchenschiff; eine Emporenhalle; eine Galerie; ein Zwischengeschoss; eine Turmkammer mit Wendeltreppe; ein Atrium; ein Innenhof; ein Bergfried; ein Höhlendom; Brücken zwischen Inseln im Abgrund; eine Schlucht im Gang; ein Kreuzgewölbe; Arkaden; eine Senke; eine eingestürzte Kammer; ein Gruftgewölbe](docs/bilder/dungeonraeume_3_2_6.jpg)
 
 ![Dungeons (3.2.5): Gruftportal, Glutportal, Frosttor und Flutentor in ihren Hügeln; die Ankunft in der Gruft mit dem Tor zurück; eine Säulenhalle; das Eisgelage; ein Becken im versunkenen Tempel; ein Stachelfeld; ein Düsenfeld voller Flammen; ein Abgrund mit bröckelndem Pfad; eine Pfeilgalerie; die Spiegelkammer mit zwei Spiegelbildern; der Wächter vor dem Gitter; Versiegelte Hallen; eine falsche Tür; eine Heilquelle; der Kobold mit der Beute; der Verfolger; das Irrlicht; Dichter Nebel; Schätze und die verschlossene Schatztruhe; die Trophäe des Gruftkönigs; die Beute an der Wand](docs/bilder/dungeons_3_2_5.jpg)
 
@@ -798,6 +803,61 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 
 ## Inhalte
 
+### Neu in 3.2.6: Dungeon-Räume
+
+**Gigantisch.** Eine Ebene ist jetzt bis zu **20 × 20 Felder** groß – gut 280 Blöcke im Geviert –, und ein Dungeon hat **drei bis
+sieben Ebenen** übereinander, 24 Blöcke voneinander. Die größten haben weit über tausend Räume. Damit niemand warten muss, entsteht eine
+Ebene **Raum für Raum im Hintergrund**: Wer ankommt, steht sofort in einer fertigen Ankunft mit ihren Nachbarräumen, der Rest wächst
+um ihn herum, vom Eingang aus nach außen (der Server gibt dafür nur einen kleinen Teil jedes Ticks her). Die **Gegner** eines Raums
+erwachen erst, wenn jemand in die Nähe kommt (zwei Felder weit) – und während man beim Wächter eingesperrt kämpft, entsteht schon die
+Ebene darunter.
+
+**Acht Bauformen.** Jeder Dungeon ist anders aufgebaut. Welche Bauform er hat, steht beim Betreten unter seinem Namen
+(„Labyrinth · 5 Ebenen“):
+
+| Bauform | Größe | Wie sie sich anfühlt |
+|---|---|---|
+| **Hallennetz** | 12 – 20 Felder, 3 – 7 Ebenen | das Netz aus 3.2.5, aber riesig: Zweige, Rundwege, Hallen – auf großen Ebenen auch Hallen aus 2 × 2 Feldern |
+| **Labyrinth** | 14 – 20 Felder, 3 – 6 Ebenen | ein Irrgarten aus Gängen: lange Wege, viele Sackgassen, nur hier und da eine Kammer |
+| **Ring um den Innenhof** | 13 – 19 Felder, 3 – 6 Ebenen | ein Ring von Räumen um einen großen **Innenhof** (3 × 3 oder 4 × 4 Felder), nach außen verzweigt |
+| **Schacht-Turm** | 7 – 9 Felder, 5 – 7 Ebenen | kleine Ebenen um ein hohes **Atrium** mit zwei Galerien übereinander – dafür tief |
+| **Höhlensystem** | 12 – 18 Felder, 3 – 6 Ebenen | verwinkelte Höhlen und Tunnel aus rohem Fels, Tropfsteine, große **Höhlendome**, viele Rundwege |
+| **Palast** | 13 – 19 Felder, 3 – 6 Ebenen | eine Achse aus Hallen vom Eingang zur Halle des Wächters, links und rechts spiegelgleiche Flügel |
+| **Zitadelle** | 13 – 19 Felder, 3 – 6 Ebenen | Mauerringe um einen **Bergfried** in der Mitte, von Ring zu Ring nur wenige Tore |
+| **Inseln im Abgrund** | 11 – 19 Felder, 3 – 6 Ebenen | Räume auf Felsen über der Leere, verbunden durch schmale **Brücken**; wer stürzt, den speit der Abgrund verletzt am Eingang der Ebene wieder aus |
+
+**Räume über mehrere Etagen – und 672 Varianten.** Jeder Raum hat jetzt eine **Form**, und dazu passen viele Einrichtungen:
+
+| | Formen |
+|---|---|
+| **Kammern** | der gewohnte Kasten, die niedrige Kammer unter Balken, die hohe Kammer, das **Kreuzgewölbe** (Rippen aus den Ecken zum Schlussstein mit Kronleuchter), das **Tonnengewölbe**, die Balkendecke, die Säulenkammer, die **Arkaden** (Blendbögen an allen Wänden), die **Galerie** (umlaufend, sechs Blöcke über dem Boden, eine Leiter hinauf), das **Zwischengeschoss** (über der stillen Seite), die **Turmkammer** (sechzehn hoch: eine Wendeltreppe um einen Pfeiler hinauf zur Plattform), die **Senke** (Stufen hinab in die Mitte), das **Podest** und die **eingestürzte** Kammer (die Decke klafft, darunter Schutt); in Höhlen Grotten |
+| **Hallen** | die Pfeilerhalle, die **Emporenhalle** (umlaufende Emporen über den Säulen), das **Kirchenschiff** (fünfzehn hoch, mit Seitenschiffen), das **Gruftgewölbe** (niedrig, voller Pfeiler); dazu der Innenhof, das **Atrium**, der **Bergfried** und der **Höhlendom** |
+| **Gänge** | schmal, **breit** mit Halbsäulen, mit **Stufen** hinab in eine kleine Krypta, **halb verschüttet**, über einer **Schlucht** (ein Steg über Stacheln, Magma, Pulverschnee oder Wasser); in Höhlen Tunnel, zwischen Inseln Brücken |
+
+Auf jeder oberen Etage – Galerie, Zwischengeschoss, Plattform der Turmkammer, Empore, Atrium – liegt eine **Truhe**. Die Kammern haben
+je Dungeonart **acht Einrichtungen** – Gruft: Sargkammer, Beinhaus, Bibliothek, Zellen, Kapelle, Folterkammer, Grabnischen,
+Einbalsamierung; Schmiede: Esse, Waffenkammer, Lavakanal, Gießerei, Erzlager, Schmelzgrube, Kettenschmiede, Kohlenlager; Eis:
+Eissäulen, gefrorene Bibliothek, Eisgelage, Kristallgrotte, Eiskerker, Frostvorrat, Frostschmiede, Schneegarten; Versunkenes: Becken,
+Aquarium, Schiffswrack, Gezeitenbecken, Muschelgrotte, Tanggarten, Korallenaltar, ertrunkene Bibliothek. Die Wachstuben gibt es als
+Wachstube, Quartier, Übungsplatz und **Waffenlager**, die Hallen als Säulenhalle, Festsaal, Statuenhalle, **Thronsaal**,
+**Brunnenhalle** und **Trophäenhalle**, die Schatzkammern als Podest, **Schatzhaufen** und **Hort hinter Gittern**, die Schreine als
+Altar, **Brunnenschrein**, **Statuenschrein** und **Kerzenschrein**, die verborgenen Kammern auch als **Schmugglerversteck**. Art, Form und
+Einrichtung zusammen (bei den Kammern je Dungeonart, bei den Fallenräumen mit ihren vier Fallen) ergeben **672 Raumvarianten** – die
+zwölf Bauweisen nicht mitgezählt. Ein Test zählt nach, dass in 160 Dungeons wirklich alle vorkommen, und ein zweiter geht für jede
+Bauform einen Dungeon ab wie ein Spieler, der nicht springt: Jeder Raum vor dem Wächter ist zu Fuß zu erreichen, auch jede Truhe oben.
+
+**Eingesperrt.** Wer die Halle eines Wächters betritt, hinter dem **kracht das Fallgitter herab** – das große Tor ist zu, raus geht es
+erst, wenn der Wächter fällt. Lebt niemand mehr in der Halle (die ganze Gruppe ist gefallen), hebt sich das Gitter wieder, und der
+Wächter **erholt sich ganz**. Fällt er, hebt sich das Fallgitter und mit ihm das Gitter zur Treppe hinab.
+
+**Keine Flügel.** Im Dungeon lassen sich Flügel gar nicht erst öffnen – weder Elytren noch die Schwingen der Mod. Draußen tragen sie
+wieder.
+
+**Die Karte** des Kartographen zeichnet die gigantischen Ebenen mit vier Blöcken je Punkt; Mauern und Durchgänge bleiben sichtbar.
+
+**Alte Dungeons.** Ein Dungeon aus 3.2.5 entsteht beim nächsten Gang durch seinen Schlund **neu** – gigantisch, nach den neuen Plänen.
+Wer noch in einem alten steckt, wird mit seiner Beute vor den Schlund gebracht.
+
 ### Neu in 3.2.5: Dungeons
 
 **Die Eingänge.** Auf Land aller Art – etwa alle 600 Blöcke einer – erhebt sich ein runder Hügel, der in Stufen zum Boden abfällt,
@@ -825,8 +885,9 @@ allem, was schon geschah.
 | **Eisgewölbe** | blasser, eisblauer Nebel, in dem Schneeflocken treiben | Raureifgewölbe (Raureifstein), Frostpalast (Diorit, Kalzit und Quarz, Fliesen aus Packeis), Gletscherhöhle (Packeis und Schnee) | Frostgebeine, selten ein Höhlentroll |
 | **Versunkener Tempel** | grüngraue Tiefe, Schwebeteilchen wie unter Wasser, die Musik des Meeres | Prismarintempel, Tiefseegrab (Abyssstein), Versunkene Feste (bemooste Steinziegel und Schlammziegel) | Wasserleichen und Moorgebeine |
 
-**Groß und jedes Mal anders.** Ein Dungeon hat **drei bis fünf Ebenen** übereinander, jede ein Raster aus **8 × 8 bis 10 × 10
-Feldern** zu je 14 Blöcken – die größten sind 140 Blöcke breit und reichen 70 Blöcke in die Tiefe. Vom Eingang jeder Ebene wächst ein
+**Groß und jedes Mal anders.** Ein Dungeon hatte **drei bis fünf Ebenen** übereinander, jede ein Raster aus **8 × 8 bis 10 × 10
+Feldern** zu je 14 Blöcken – die größten waren 140 Blöcke breit und reichten 70 Blöcke in die Tiefe (seit 3.2.6 sind sie gigantisch
+und in acht Bauformen gebaut, siehe oben). Vom Eingang jeder Ebene wächst ein
 Netz aus Räumen, und jeder Dungeon hat seinen eigenen Charakter: lange Gänge oder viele Verzweigungen, viele Rundwege oder kaum welche,
 mehr Fallen oder mehr Wachen, wenige oder viele Hallen. Die Mauern sind aus mehreren Sorten desselben Steins (heil, rissig,
 bemoost), der Boden hebt sich ab und hat eine Einfassung, innen laufen ein Gesims und Wandpfeiler; Fackeln, Banner und Kronleuchter.
@@ -7094,7 +7155,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    ([docs/KOENIGREICHE.md](docs/KOENIGREICHE.md)); seit 3.0.1 Grenzsteine, Wachtürme und das eigene Land, seit 3.0.2 Gesandte, Verträge und Gefangene, seit 3.0.3 Bündnisse, Fehden und Lehen unter Spielern, seit 3.0.4 das Herrschen (Steuern und Aufstände, Lehensdörfer und Heerbann, Erlasse, Spione), seit 3.0.5 Ritterturniere (Schranken, Tjost, Rangliste, Preisgeld), seit 3.0.6 das Heerlager (Zelte, Feldküche, Feldscher); seit 3.1.0 die Abenteuer mit den Questreihen beim Gildenherold, seit 3.1.1 das Labyrinth mit dem Minotaurus, seit 3.1.2 die tiefen Kerker, seit 3.1.3 die Piraten
    ([docs/ABENTEUER.md](docs/ABENTEUER.md)); seit 3.2.0 Burg und Garten mit den Burgmodulen ([docs/BURG.md](docs/BURG.md)), seit 3.2.1 Gärten und
    Statuen und das große Heckenlabyrinth, seit 3.2.2 die Spiegelwelt, seit 3.2.3 Geheimgänge, seit 3.2.4 Kerker und Lösegeld, seit
-   3.2.5 die Dungeons, als Nächstes die Herberge ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
+   3.2.5 die Dungeons, seit 3.2.6 die Dungeon-Räume (gigantisch, acht Bauformen, Räume über mehrere Etagen), als Nächstes die
+   Dungeon-Monster und danach die Herberge ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
    eingebauter Bauplan und als .litematic) sind fertig.

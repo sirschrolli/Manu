@@ -545,3 +545,59 @@ Doppelgänger), `dungeon_bane_pursuer` (der Verfolger) und
 `site_dungeon` (alle vier Eingänge: der Schlund der richtigen Art, Pfeiler und Sturz, Platz davor, der Hügel höher als das Tor, nichts
 schwebt). Vorführungen: `dungeon` (Räume, Fallen, Wächter aller vier Arten), `dungeon_tor` (die Eingänge), `dungeon_beute` und
 `dungeon_flueche`.
+
+## Dungeon-Räume (3.2.6)
+
+**Gigantisch** (`DungeonRealm`): Raster bis `DungeonPlan.MAX_GRID` 20 Felder, bis `MAX_FLOORS` 7 Ebenen, die Ebenen 24 Blöcke
+übereinander (`FLOOR_PITCH`), die oberste bei y 224 (`TOP_Y`), `VOID_Y` darunter; kleinere Raster füllen den Platz von der
+Nordwestecke aus. Räume sind bis 17 Blöcke hoch (`Room.height`, aus der Form).
+
+**Bauformen** (`DungeonShape`, im Samen gewählt, mit eigener Größe und Tiefe): `NET` (das wachsende Netz; ab 16 Feldern auch Hallen
+aus 2 × 2), `LABYRINTH` (Zweige fast immer am jüngsten Ende, kaum Rundwege, siebzig von hundert Räumen Gänge), `RING` (vorgegebene Halle
+`COURT` in der Mitte, Ring außen herum, `growRing`), `TOWER` (7–9 Felder, 5–7 Ebenen, `ATRIUM` in der Mitte), `CAVES` (eine wolkige
+Fläche aus Zellautomat-Runden, darin das Netz, viele Rundwege, große Grotten), `PALACE` (Achse vom Eingang zur Wächterhalle,
+`palaceLair`; die Westhälfte wächst, die Osthälfte entsteht gespiegelt – erst die Felder, dann die Durchgänge; was die Spiegelung
+abschneidet, hängt Runde um Runde wieder an, sonst fällt es weg; Achsenhallen `axisHalls`), `CITADEL` (Ringe aus Mauern um den
+Bergfried `KEEP`, Bereiche `Frame.region` – Rundwege nur innerhalb, wenige Tore), `ISLANDS` (jedes zweite Feld eine Insel, dazwischen
+Brücken, keine Gänge und keine verborgenen Kammern). Gemeinsam: `Frame` (gesperrte Felder, vorgefertigte Hallen), Halle des Wächters
+und Feld dahinter, Rundwege, `connectLair`, Raumarten, Spiegelkammer, Hallen (`mergeHalls`), Geheimkammern, `variants`.
+
+**Raumformen** (`DungeonForms.Form`, gebaut von `DungeonFormBuilder.shell` und `after`): Höhe, `center` (die Form nimmt die Mitte
+für sich) und `upper` (obere Etage). Kammern (`CHAMBERS`): `BOX`, `LOW`, `TALL`, `CROSS_VAULT`, `BARREL_VAULT`, `BEAMS`, `COLUMNS`,
+`ARCADE`, `GALLERY`, `MEZZANINE`, `TOWER`, `SUNKEN`, `DAIS`, `COLLAPSED`; Hallen (`HALLS`): `HALL_PILLARS`, `HALL_GALLERIES`,
+`HALL_NAVE`, `HALL_CRYPT`; vorgegeben: `COURT`, `ATRIUM`, `KEEP`; Höhlen: `CAVE`, `CAVERN`, `TUNNEL`; Gänge (`CORRIDORS`):
+`CORRIDOR`, `CORRIDOR_WIDE`, `CORRIDOR_STEPS`, `CORRIDOR_RUBBLE`, `CORRIDOR_CHASM`; zwischen Inseln `BRIDGE` (erst alle Stege, dann
+die Brüstung, nur wo kein Steg ist). Welche Formen eine Raumart haben kann: `forms(kind, shape, cells)`. Die Abmachung mit der
+Einrichtung: Ecken (2–4, 10–12) für Möbel, das Kreuz durch die Mitte (6–8) bis vier hoch frei, Formen an Wänden, unter der Decke oder ab
+vier über dem Boden. Obere Etagen haben eine Leiter an der stillen Wand (fünf Schritte aus der Ecke, davor frei) und eine Truhe
+(`upperChest`); Senken und Stufengänge Stufen statt Kanten.
+
+**Varianten** (`DungeonForms.variants`, `variant(room, theme)`): Art / Form / Einrichtung / Dungeonart (nur Kammern; Fallenräume mit
+ihren vier Fallen, die vorgegebenen Hallen und Grotten mit ihrer festen Einrichtung) – 672.
+
+**Bau im Hintergrund** (`DungeonWorlds.Progress`: Fassung `layout`, gebaute und erwachte Räume als Bitfelder, gesperrte Fallgitter):
+`DungeonBuilder` baut Raum für Raum in Breitensuche vom Eingang (`order`), jeder Raum mit eigenem Bauhelfer (Raum ± 7 Blöcke), ein
+später gebauter Nachbar schneidet seine Durchgänge wieder frei. Beim Betreten `buildStart` (die ersten `START_ROOMS` = 8 gleich), dann
+`schedule` → `onBuildTick`: 12 ms je Tick (`BUDGET`), die Dungeons reihum, je Dungeon die Ebenen der Reihe nach; wessen Chunks noch
+nicht geladen sind, dessen Chunks werden angefordert (`TicketType.PORTAL`) und es geht mit dem nächsten Raum weiter (`LOOKAHEAD` 12).
+Gegner (`DungeonFurnisher.populate`) erst, wenn ein Spieler auf der Ebene höchstens zwei Felder entfernt ist (`awakenAround`); die
+Wächter stehen von Anfang an. Fällt das Fallgitter eines Wächters, entsteht die Ebene darunter schon im Hintergrund; fällt er, steht
+ihr Anfang sofort.
+
+**Eingesperrt** (`lockTick`, `lock`, `unlock`): Steht ein Spieler (Überleben, lebendig) in der Halle des Wächters, der noch lebt,
+fallen Gitter in das große Tor (`DungeonBuilder.bossDoorBars`) – nicht, solange jemand darin steht. Lebt niemand mehr darin, heben sie
+sich, und der Wächter bekommt sein ganzes Leben zurück; nach dem Sieg (`guardianFallen`) heben sie sich mit dem Gitter zur Treppe.
+
+**Keine Flügel** (`wings`): im Dungeon ein Modifikator `kingdomsatwar:dungeon_no_wings` (−1, `ADD_MULTIPLIED_TOTAL`) auf
+`NeoForgeMod.GLIDING_FLIGHT` – Elytren und Schwingen öffnen sich nicht; draußen fort.
+
+**Inseln im Abgrund** (`abyss`): Wer zwischen den Inseln fällt (unter die Ebene, nicht in einen Raum darunter), landet am Eingang der
+Ebene (oben in der Ankunft), mit 3 Herzen Schaden. **Alte Dungeons** (`outdated`, `renew`): Ein Dungeon ohne Fortschritt (aus 3.2.5)
+entsteht beim nächsten Betreten neu (neue Nummer, gemischter Samen); wer in einem alten oder verschwundenen steht, wird hinausgebracht
+(`evict`). **Karte** (`DungeonMap`): über 256 Blöcken Maßstab 2 (vier Blöcke je Punkt, `coarse`: Durchgänge vor Mauern vor Boden).
+
+Tests (`DungeonRoomGameTests`): `dungeon_room_variants` (über 400 Varianten möglich, und in 160 Dungeons kommen alle vor),
+`dungeon_shapes_walk` (je Bauform ein Dungeon, mit `WalkCheck` abgegangen: jeder Raum vor dem Wächter, jede Truhe oben; der Abgrund),
+`dungeon_lock_in` (Fallgitter fällt, hebt sich – Wächter heil –, fällt wieder und hebt sich nach dem Sieg; keine Flügel drinnen, wohl
+draußen) und `dungeon_background_build` (Ankunft sofort, Rest im Hintergrund, Gegner erst in der Nähe); `dungeon_plan` prüft jetzt
+Bauform, Größe, Höhen und Formen. Vorführung: `dungeon_raeume` (je Bauform der Grundriss als Karte, die neuen Räume, das Fallgitter).

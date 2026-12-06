@@ -1055,6 +1055,27 @@ public final class DungeonPlan {
             }
             cave = next;
         }
+        // nur die größte Höhle zählt – und sie wächst, bis sie gut ein Drittel der Ebene einnimmt (sonst wäre manche Ebene ein dünner Gang)
+        cave = largest(cave, reserved);
+        for (int round = 0; round < g && count(cave) < g * g * 0.4f; round++) {
+            boolean[][] grown = new boolean[g][g];
+            for (int i = 0; i < g; i++) {
+                for (int j = 0; j < g; j++) {
+                    grown[i][j] = cave[i][j];
+                    if (!cave[i][j] && !reserved[i][j] && random.nextFloat() < 0.55f) {
+                        for (Direction dir : Direction.Plane.HORIZONTAL) {
+                            int ni = i + dir.getStepX();
+                            int nj = j + dir.getStepZ();
+                            if (ni >= 0 && nj >= 0 && ni < g && nj < g && cave[ni][nj]) {
+                                grown[i][j] = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            cave = grown;
+        }
         boolean[][] closed = new boolean[g][g];
         int free = 0;
         for (int i = 0; i < g; i++) {
@@ -1168,6 +1189,50 @@ public final class DungeonPlan {
             j++;
         }
         this.compact();
+    }
+
+    /** Das größte zusammenhängende Stück (über die vier Seiten) der markierten Felder – ohne die reservierten. */
+    private static boolean[][] largest(boolean[][] marked, boolean[][] reserved) {
+        int g = marked.length;
+        int[][] label = new int[g][g];
+        int best = 0;
+        int bestSize = 0;
+        int next = 0;
+        for (int i = 0; i < g; i++) {
+            for (int j = 0; j < g; j++) {
+                if (!marked[i][j] || reserved[i][j] || label[i][j] != 0) {
+                    continue;
+                }
+                next++;
+                int size = 0;
+                ArrayDeque<int[]> queue = new ArrayDeque<>();
+                queue.add(new int[] {i, j});
+                label[i][j] = next;
+                while (!queue.isEmpty()) {
+                    int[] c = queue.poll();
+                    size++;
+                    for (Direction dir : Direction.Plane.HORIZONTAL) {
+                        int ni = c[0] + dir.getStepX();
+                        int nj = c[1] + dir.getStepZ();
+                        if (ni >= 0 && nj >= 0 && ni < g && nj < g && marked[ni][nj] && !reserved[ni][nj] && label[ni][nj] == 0) {
+                            label[ni][nj] = next;
+                            queue.add(new int[] {ni, nj});
+                        }
+                    }
+                }
+                if (size > bestSize) {
+                    bestSize = size;
+                    best = next;
+                }
+            }
+        }
+        boolean[][] out = new boolean[g][g];
+        for (int i = 0; i < g; i++) {
+            for (int j = 0; j < g; j++) {
+                out[i][j] = best != 0 && label[i][j] == best;
+            }
+        }
+        return out;
     }
 
     private static int count(boolean[][] used) {

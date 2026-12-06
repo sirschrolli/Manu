@@ -99,7 +99,9 @@ final class VillageInn {
         for (int x = 1; x <= 10; x++) {
             b.set(x, 6, 5, a.carpet().defaultBlockState());
         }
-        a.hangingLantern(6, 7, 5);
+        // das Licht am Ende des Flurs auf einem Fass (eine hängende Laterne stieße hier jedem an den Kopf)
+        b.set(1, 6, 5, barrel(Direction.UP));
+        b.set(1, 7, 5, a.p.lantern.defaultBlockState());
         // die Zimmer: Bett mit dem Kopf an der Außenwand, daneben eine Truhe, eine Kerze auf einem Fass
         int[][] rooms = {{2, 2, 4, 1}, {9, 2, 7, 1}, {2, 8, 4, 9}, {7, 8, 9, 9}};
         for (int[] room : rooms) {
