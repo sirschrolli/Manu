@@ -245,7 +245,7 @@ public enum DungeonBane {
     /** Ist er schon gebaut? (Nur fertige werden gewürfelt.) */
     public boolean ready() {
         return switch (this) {
-            case THICK_FOG, FLICKERING_LIGHTS, PHANTOMS, GREY_VEIL, SILENT_TRAPS, MIMICS, THE_PURSUER, DOPPELGANGER, TRAP_MASTER, HIDDEN_PLATES,
+            case THICK_FOG, FLICKERING_LIGHTS, PHANTOMS, GREY_VEIL, MIMICS, THE_PURSUER, DOPPELGANGER,
                     CRUMBLING_GROUND, CAVE_IN, SEALED_HALLS, FALSE_DOORS, WANDERING_WALLS, DEAD_MAGIC, LIGHT_FINGERS, WILL_O_WISP, HEALING_SPRINGS,
                     CARTOGRAPHER, MIMIC_HUNTER -> false;
             default -> true;
@@ -336,7 +336,10 @@ public enum DungeonBane {
     // Hinein, darin, hinaus
     // =====================================================================================
 
-    /** Beim Betreten: Werte setzen, die Uhr stellen, sagen, was gilt. */
+    /**
+     * Beim Betreten: Werte setzen, die Uhr stellen. Gesagt wird nichts – welcher Fluch oder Segen gilt, merkt man erst an dem, was
+     * geschieht (auch Dauerzauber zeigen kein Zeichen).
+     */
     public void enter(ServerPlayer player) {
         ENTERED.put(player.getUUID(), player.level().getGameTime());
         if (player.isCreative()) {
@@ -344,8 +347,6 @@ public enum DungeonBane {
         }
         player.setData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.DUNGEON_BANE, this.id());
         this.apply(player);
-        player.sendSystemMessage(this.title().copy().append(Component.literal(" – ").withStyle(ChatFormatting.GRAY))
-                .append(this.description().copy().withStyle(ChatFormatting.GRAY)));
     }
 
     /** Beim Hinausgehen (oder Sterben): alles zurück. */
@@ -431,7 +432,7 @@ public enum DungeonBane {
     private static void refresh(ServerPlayer player, Holder<MobEffect> effect) {
         MobEffectInstance current = player.getEffect(effect);
         if (current == null || current.getDuration() < 260) {
-            player.addEffect(new MobEffectInstance(effect, 400, 0, true, false, true));
+            player.addEffect(new MobEffectInstance(effect, 400, 0, true, false, false));
         }
     }
 }

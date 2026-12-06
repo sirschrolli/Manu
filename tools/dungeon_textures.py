@@ -164,10 +164,169 @@ def icon(kind: str) -> Image.Image:
     return img
 
 
+# =============================================================================
+# Die Fallen
+# =============================================================================
+
+# Stein je Art: (dunkel, mittel, hell) und eine Akzentfarbe (was in den Düsen glüht)
+STONES = {
+    "crypt": ((58, 58, 64), (92, 92, 98), (124, 124, 130), (120, 200, 90)),
+    "forge": ((26, 22, 28), (44, 38, 46), (66, 58, 68), (255, 120, 30)),
+    "ice": ((150, 176, 200), (190, 214, 232), (226, 240, 250), (120, 200, 255)),
+    "sunken": ((40, 84, 78), (66, 128, 116), (100, 170, 152), (150, 255, 230)),
+}
+
+
+def _noise(rnd: random.Random, base, spread: int):
+    return tuple(max(0, min(255, c + rnd.randint(-spread, spread))) for c in base)
+
+
+def stone_block(kind: str, seed: int) -> Image.Image:
+    """Mauerstein der Art: vier Quader im Verband, Fugen dunkler, Kanten oben links heller."""
+    dark, mid, light, _ = STONES[kind]
+    rnd = random.Random(seed)
+    img = Image.new("RGBA", (N, N))
+    px = img.load()
+    for y in range(N):
+        for x in range(N):
+            row = y // 8
+            off = 0 if row == 0 else 8
+            seam = y % 8 == 7 or (x + off) % 16 == 15
+            edge = y % 8 == 0 or (x + off) % 16 == 0
+            c = dark if seam else (light if edge else mid)
+            px[x, y] = _noise(rnd, c, 6) + (255,)
+    return img
+
+
+def dart_front(kind: str) -> Image.Image:
+    """Eine steinerne Fratze: Stirnwulst, zwei tiefe Augenhöhlen, die Nase, ein breiter Schlitz als Mund."""
+    dark, mid, light, _ = STONES[kind]
+    img = stone_block(kind, 32511)
+    px = img.load()
+    rnd = random.Random(32512)
+    hole = tuple(max(0, c // 4) for c in dark)
+    # das Gesicht: eine hellere Platte
+    for y in range(2, 15):
+        for x in range(2, 14):
+            px[x, y] = _noise(rnd, mid, 5) + (255,)
+    for x in range(2, 14):
+        px[x, 2] = light + (255,)
+        px[x, 14] = dark + (255,)
+    for y in range(2, 15):
+        px[2, y] = light + (255,)
+        px[13, y] = dark + (255,)
+    # zornige Brauen: schräg zur Mitte hinab
+    for x, y in ((4, 5), (5, 5), (6, 6), (7, 6)):
+        px[x, y] = dark + (255,)
+        px[x, y - 1] = light + (255,)
+    for x, y in ((8, 6), (9, 6), (10, 5), (11, 5)):
+        px[x, y] = dark + (255,)
+        px[x, y - 1] = light + (255,)
+    # tiefe Augen, schräg
+    for x, y in ((4, 7), (5, 7), (6, 7), (5, 8), (6, 8)):
+        px[x, y] = hole + (255,)
+    for x, y in ((9, 7), (10, 7), (11, 7), (9, 8), (10, 8)):
+        px[x, y] = hole + (255,)
+    # Nüstern
+    px[7, 9] = dark + (255,)
+    px[8, 9] = dark + (255,)
+    px[7, 8] = light + (255,)
+    # der Mund: ein Schlitz (aus ihm fliegen die Pfeile), oben Zähne
+    for x in range(3, 13):
+        px[x, 11] = hole + (255,)
+        px[x, 12] = dark + (255,)
+        px[x, 10] = (light if x % 2 == 0 else hole) + (255,)
+    # ein Riss
+    for x, y in ((12, 3), (11, 4), (12, 5)):
+        px[x, y] = dark + (255,)
+    return img
+
+
+def vent_top(kind: str) -> Image.Image:
+    """Oben auf der Düse: eine Scheibe aus dunklem Eisen mit Schlitzen, aus denen es glimmt; ringsum der Stein der Art."""
+    _, _, _, glow = STONES[kind]
+    img = stone_block(kind, 32521)
+    px = img.load()
+    rnd = random.Random(32522)
+    iron_dark = (34, 32, 36)
+    iron = (70, 68, 74)
+    iron_light = (110, 108, 116)
+    for y in range(N):
+        for x in range(N):
+            r = math.hypot(x - 7.5, y - 7.5)
+            if r <= 6.6:
+                c = iron
+                if r > 5.6:
+                    c = iron_dark if (x + y) % 2 else iron
+                elif x - 7.5 + y - 7.5 < -6:
+                    c = iron_light
+                px[x, y] = _noise(rnd, c, 4) + (255,)
+    # die Schlitze: vier waagrechte, darin das Glimmen
+    for sy in (4, 6, 9, 11):
+        half = int(math.sqrt(max(0.0, 5.2 ** 2 - (sy - 7.5) ** 2)))
+        for x in range(8 - half, 8 + half):
+            mix = 0.55 if x in (8 - half, 7 + half) else 0.85
+            px[x, sy] = tuple(int(iron_dark[k] * (1 - mix) + glow[k] * mix) for k in range(3)) + (255,)
+    # Nieten
+    for (rx, ry) in ((2, 2), (13, 2), (2, 13), (13, 13)):
+        px[rx, ry] = iron_light + (255,)
+    return img
+
+
+def spikes_plate() -> Image.Image:
+    """Die Lochplatte: dunkles Eisen mit Rand und Nieten, neun Löcher (wo die Stacheln sitzen)."""
+    rnd = random.Random(32531)
+    img = Image.new("RGBA", (N, N))
+    px = img.load()
+    for y in range(N):
+        for x in range(N):
+            c = (62, 58, 60)
+            if x in (0, 15) or y in (0, 15):
+                c = (40, 37, 40)
+            elif x == 1 or y == 1:
+                c = (88, 84, 88)
+            px[x, y] = _noise(rnd, c, 5) + (255,)
+    for cx in (3, 8, 13):
+        for cy in (3, 8, 13):
+            for dx in (-1, 0):
+                for dy in (-1, 0):
+                    px[cx + dx, cy + dy] = (14, 12, 14, 255)
+            px[cx, cy - 1] = (96, 92, 96, 255)
+    # Rost
+    for _ in range(10):
+        x, y = rnd.randrange(2, 14), rnd.randrange(2, 14)
+        if px[x, y][0] > 30:
+            px[x, y] = (104, 62, 40, 255)
+    return img
+
+
+def spike_metal() -> Image.Image:
+    """Der Stahl der Stacheln: unten dunkel, zu den Spitzen hin hell, ein paar rote Flecken an den Spitzen."""
+    rnd = random.Random(32541)
+    img = Image.new("RGBA", (N, N))
+    px = img.load()
+    for y in range(N):
+        for x in range(N):
+            t = 1.0 - y / 15.0
+            base = (int(70 + 120 * t), int(70 + 118 * t), int(76 + 120 * t))
+            if x % 2 == 1:
+                base = tuple(int(c * 0.82) for c in base)
+            px[x, y] = _noise(rnd, base, 5) + (255,)
+    for _ in range(6):
+        x, y = rnd.randrange(0, 16), rnd.randrange(0, 4)
+        px[x, y] = (128, 22, 20, 255)
+    return img
+
+
 def build(put: Callable[[str, Image.Image], None]) -> None:
     for kind in ("crypt", "forge", "ice", "sunken"):
         put(f"block/dungeon_gate_{kind}", gate(kind))
+        put(f"block/dungeon_dart_trap_{kind}_front", dart_front(kind))
+        put(f"block/dungeon_dart_trap_{kind}_side", stone_block(kind, 32501))
+        put(f"block/dungeon_vent_{kind}", vent_top(kind))
     put("block/dungeon_exit", gate("exit"))
+    put("block/dungeon_spikes_plate", spikes_plate())
+    put("block/dungeon_spikes", spike_metal())
     put("item/dungeon_gate", icon("crypt"))
     put("item/dungeon_exit", icon("exit"))
 

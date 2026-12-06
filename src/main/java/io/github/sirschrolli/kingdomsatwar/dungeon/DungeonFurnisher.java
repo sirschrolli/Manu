@@ -1,9 +1,13 @@
 package io.github.sirschrolli.kingdomsatwar.dungeon;
 
+import io.github.sirschrolli.kingdomsatwar.block.dungeon.DungeonDartTrapBlock;
+import io.github.sirschrolli.kingdomsatwar.block.dungeon.DungeonSpikesBlock;
+import io.github.sirschrolli.kingdomsatwar.block.dungeon.DungeonVentBlock;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonPlan.Kind;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonPlan.Link;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonPlan.Room;
 import io.github.sirschrolli.kingdomsatwar.loot.ModLootTables;
+import io.github.sirschrolli.kingdomsatwar.registry.Dungeons;
 import io.github.sirschrolli.kingdomsatwar.registry.Mirrors;
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
@@ -97,6 +101,40 @@ final class DungeonFurnisher {
             case SECRET -> this.secret(room);
             default -> { }
         }
+        if (room.kind == Kind.START || room.kind == Kind.GUARD || room.kind == Kind.HALL || room.kind == Kind.LAIR || room.kind == Kind.BOSS
+                || room.kind == Kind.VAULT) {
+            this.banners(room);
+        }
+    }
+
+    /** Banner in der Farbe der Art: in der Mitte jeder Wand ohne Durchgang, hoch unter dem Gesims. */
+    private void banners(Room room) {
+        int y = DungeonBuilder.y0(room) + DungeonBuilder.height(room.kind) - 3;
+        Block banner = Blocks.WALL_BANNER.pick(this.color());
+        for (int i = room.i0; i <= room.i1; i++) {
+            for (int j = room.j0; j <= room.j1; j++) {
+                for (Direction dir : Direction.Plane.HORIZONTAL) {
+                    if (room.covers(i + dir.getStepX(), j + dir.getStepZ()) || this.d.plan.link(room.floor, i, j, dir) != null) {
+                        continue;
+                    }
+                    int x = i * CELL + CELL / 2 + dir.getStepX() * (CELL / 2 - 1);
+                    int z = j * CELL + CELL / 2 + dir.getStepZ() * (CELL / 2 - 1);
+                    if (this.b.get(x, y, z).isAir() && this.b.get(x, y - 1, z).isAir()) {
+                        this.set(x, y, z, facing(banner, dir.getOpposite()));
+                    }
+                }
+            }
+        }
+    }
+
+    /** Die Farbe der Art (Teppiche, Banner). */
+    private DyeColor color() {
+        return switch (this.theme) {
+            case CRYPT -> DyeColor.PURPLE;
+            case FORGE -> DyeColor.RED;
+            case ICE -> DyeColor.LIGHT_BLUE;
+            case SUNKEN -> DyeColor.CYAN;
+        };
     }
 
     // =====================================================================================
@@ -135,13 +173,7 @@ final class DungeonFurnisher {
 
     /** Der Teppich der Art. */
     private BlockState carpet() {
-        DyeColor color = switch (this.theme) {
-            case CRYPT -> DyeColor.PURPLE;
-            case FORGE -> DyeColor.RED;
-            case ICE -> DyeColor.LIGHT_BLUE;
-            case SUNKEN -> DyeColor.CYAN;
-        };
-        return Blocks.CARPET.pick(color).defaultBlockState();
+        return Blocks.CARPET.pick(this.color()).defaultBlockState();
     }
 
     /** Ein Feuerbecken: Seelenfeuer in Eis und Tiefe, sonst Glut. */
@@ -184,12 +216,19 @@ final class DungeonFurnisher {
         }
     }
 
-    /** Im Gang hängt in der Mitte eine Laterne; hier und da liegt Schutt. */
+    /** Im Gang hängt in der Mitte eine Laterne; hier und da liegt Schutt; mancher hat an der Kreuzung ein Stachelfeld. */
     private void passage(Room room) {
         int y0 = DungeonBuilder.y0(room);
         int cx = room.i0 * CELL + CELL / 2;
         int cz = room.j0 * CELL + CELL / 2;
         this.d.lantern(cx, y0 + 3, cz, room.floor);
+        DungeonTraps.Layout layout = DungeonTraps.layout(this.d.plan, room, this.d.bane);
+        if (layout != null) {
+            for (BlockPos p : layout.spikes()) {
+                this.set(p.getX(), p.getY(), p.getZ(), DungeonTraps.spikeState());
+            }
+            return;
+        }
         if (this.random.nextInt(3) == 0) {
             int dx = this.random.nextBoolean() ? -1 : 1;
             this.set(cx + dx, y0, cz + (this.random.nextBoolean() ? -1 : 1), this.slab(SlabType.BOTTOM));
@@ -658,13 +697,137 @@ final class DungeonFurnisher {
     // =====================================================================================
 
     private void trapRoom(Room room) {
-        int y0 = DungeonBuilder.y0(room);
-        int x0 = room.i0 * CELL;
-        int z0 = room.j0 * CELL;
-        for (int[] p : new int[][] {{4, 4}, {10, 4}, {4, 10}, {10, 10}}) {
-            this.column(x0 + p[0], z0 + p[1], y0, DungeonBuilder.height(room.kind), this.s.pillar());
+        DungeonTraps.Layout layout = DungeonTraps.layout(this.d.plan, room, this.d.bane);
+        if (layout == null) {
+            return;
         }
-        this.mobs(room, this.random.nextInt(2));
+        int y0 = layout.y0();
+        int h = DungeonBuilder.height(room.kind);
+        switch (layout.type()) {
+            case SPIKE_FIELD -> {
+                for (BlockPos p : layout.spikes()) {
+                    this.set(p.getX(), p.getY(), p.getZ(), DungeonTraps.spikeState());
+                }
+                // Gebeine derer, die den Takt nicht lasen
+                for (int i = room.i0; i <= room.i1; i++) {
+                    for (int j = room.j0; j <= room.j1; j++) {
+                        int[] q = quadrants(3)[this.random.nextInt(4)];
+                        this.set(i * CELL + q[0], y0 + 1, j * CELL + q[1], skull(Blocks.SKELETON_SKULL, this.random.nextInt(16)));
+                        this.set(i * CELL + q[0], y0, j * CELL + q[1], DungeonTraps.spikeState());
+                    }
+                }
+            }
+            case DART_GALLERY -> {
+                for (int i = room.i0; i <= room.i1; i++) {
+                    for (int j = room.j0; j <= room.j1; j++) {
+                        for (int[] p : new int[][] {{5, 5}, {9, 5}, {5, 9}, {9, 9}}) {
+                            this.column(i * CELL + p[0], j * CELL + p[1], y0, h, this.s.pillar());
+                            this.set(i * CELL + p[0], y0, j * CELL + p[1], this.s.trim());
+                        }
+                    }
+                }
+                if (layout.plate() != null && this.d.bane != DungeonBane.HIDDEN_PLATES) {
+                    BlockPos p = layout.plate();
+                    this.set(p.getX(), p.getY(), p.getZ(), this.plate());
+                }
+                this.mobs(room, this.random.nextInt(2));
+            }
+            case VENTS -> {
+                BlockState vent = Dungeons.DUNGEON_VENT.get().defaultBlockState().setValue(DungeonVentBlock.THEME, this.theme);
+                for (BlockPos p : layout.ventsA()) {
+                    this.set(p.getX(), p.getY(), p.getZ(), vent);
+                }
+                for (BlockPos p : layout.ventsB()) {
+                    this.set(p.getX(), p.getY(), p.getZ(), vent);
+                }
+                this.mobs(room, this.random.nextInt(2));
+            }
+            case PIT -> this.pit(room, layout);
+            default -> { }
+        }
+        BlockState dart = Dungeons.DUNGEON_DART_TRAP.get().defaultBlockState().setValue(DungeonDartTrapBlock.THEME, this.theme);
+        for (DungeonTraps.Dart d : layout.darts()) {
+            this.set(d.pos().getX(), d.pos().getY(), d.pos().getZ(), dart.setValue(DungeonDartTrapBlock.FACING, d.facing()));
+        }
+    }
+
+    /** Die Druckplatte der Art. */
+    private BlockState plate() {
+        return switch (this.theme) {
+            case FORGE -> Blocks.POLISHED_BLACKSTONE_PRESSURE_PLATE.defaultBlockState();
+            default -> Blocks.STONE_PRESSURE_PLATE.defaultBlockState();
+        };
+    }
+
+    /**
+     * Der Abgrund: Der Boden innerhalb des Rings an den Wänden wird zur Grube (drei tief) – unten Lava (Schmiede), Pulverschnee (Eis),
+     * Wasser über Magma, das hinabzieht (Versunkenes), oder Stacheln (Gruft). Hinüber führen nur die Bröckelpfade; in den Ecken Leitern.
+     */
+    private void pit(Room room, DungeonTraps.Layout layout) {
+        int y0 = layout.y0();
+        int x0 = layout.x0();
+        int x1 = layout.x1();
+        int z0 = layout.z0();
+        int z1 = layout.z1();
+        BlockState air = Blocks.AIR.defaultBlockState();
+        for (int x = x0 + 1; x <= x1 - 1; x++) {
+            for (int z = z0 + 1; z <= z1 - 1; z++) {
+                boolean inner = x >= x0 + 2 && x <= x1 - 2 && z >= z0 + 2 && z <= z1 - 2;
+                this.set(x, y0 - 4, z, this.theme == DungeonTheme.SUNKEN && inner ? Blocks.MAGMA_BLOCK.defaultBlockState() : this.s.wall(x, y0 - 4, z));
+                if (!inner) {
+                    this.set(x, y0 - 3, z, this.s.wall(x, y0 - 3, z));
+                    this.set(x, y0 - 2, z, this.s.wall(x, y0 - 2, z));
+                    continue;
+                }
+                switch (this.theme) {
+                    case FORGE -> {
+                        this.set(x, y0 - 3, z, Blocks.LAVA.defaultBlockState());
+                        this.set(x, y0 - 2, z, air);
+                    }
+                    case ICE -> {
+                        this.set(x, y0 - 3, z, Blocks.POWDER_SNOW.defaultBlockState());
+                        this.set(x, y0 - 2, z, air);
+                    }
+                    case SUNKEN -> {
+                        this.set(x, y0 - 3, z, Blocks.WATER.defaultBlockState());
+                        this.set(x, y0 - 2, z, Blocks.WATER.defaultBlockState());
+                    }
+                    case CRYPT -> {
+                        this.set(x, y0 - 3, z, DungeonTraps.spikeState().setValue(DungeonSpikesBlock.EXTENDED, true));
+                        this.set(x, y0 - 2, z, air);
+                    }
+                }
+                this.set(x, y0 - 1, z, air);
+            }
+        }
+        // die Pfade aus Bröckelplatten
+        for (BlockPos p : layout.crumble()) {
+            this.set(p.getX(), p.getY(), p.getZ(), this.s.floor(p.getX(), p.getZ()));
+        }
+        // Leitern in den Ecken jedes Felds (an der Wand der Grube)
+        for (int i = room.i0; i <= room.i1; i++) {
+            for (int j = room.j0; j <= room.j1; j++) {
+                for (int[] c : new int[][] {{2, 2, 0}, {12, 2, 0}, {2, 12, 1}, {12, 12, 1}}) {
+                    int x = i * CELL + c[0];
+                    int z = j * CELL + c[1];
+                    if (x < x0 + 2 || x > x1 - 2 || z < z0 + 2 || z > z1 - 2 || !this.b.get(x, y0 - 1, z).isAir()) {
+                        continue;
+                    }
+                    Direction facing = c[2] == 0 ? Direction.SOUTH : Direction.NORTH;
+                    // nur wo dahinter (zur Wand hin) der Ring ist
+                    if (z - facing.getStepZ() > z0 + 1 && z - facing.getStepZ() < z1 - 1) {
+                        continue;
+                    }
+                    for (int y = y0 - 2; y <= y0 - 1; y++) {
+                        BlockState ladder = Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING, facing);
+                        if (this.theme == DungeonTheme.SUNKEN && y == y0 - 2) {
+                            ladder = ladder.setValue(BlockStateProperties.WATERLOGGED, true);
+                        }
+                        this.set(x, y, z, ladder);
+                    }
+                }
+            }
+        }
     }
 
     // =====================================================================================
@@ -787,7 +950,7 @@ final class DungeonFurnisher {
     // =====================================================================================
 
     /** Die Mauer mit dem großen Spiegel (und dem Versteck dahinter): eine ohne Durchgang, je nach Spielart eine andere. */
-    static Direction mirrorWall(DungeonPlan plan, Room room) {
+    public static Direction mirrorWall(DungeonPlan plan, Room room) {
         Direction[] order = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
         for (int k = 0; k < 4; k++) {
             Direction dir = order[Math.floorMod(room.variant + k, 4)];

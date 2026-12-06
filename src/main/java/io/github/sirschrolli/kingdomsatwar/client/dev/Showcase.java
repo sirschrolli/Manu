@@ -373,6 +373,8 @@ final class Showcase {
                         SecretShowcase.secrets(steps);
                     } else if (scene.equals("kerker")) {
                         JailShowcase.jail(steps);
+                    } else if (scene.equals("dungeon")) {
+                        DungeonShowcase.dungeons(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {

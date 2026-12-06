@@ -625,23 +625,30 @@ public final class DungeonPlan {
         }
     }
 
-    /** Hallen: Paare benachbarter Kammern und Wachräume werden eins (höchstens {@link #halls} je Ebene). */
+    /**
+     * Hallen: Paare benachbarter Kammern und Wachräume werden eins (höchstens {@link #halls} je Ebene); und manches Paar von
+     * Fallenräumen wird zu einer großen Falle (höchstens zwei je Ebene).
+     */
     private void mergeHalls(int f, RandomSource random) {
+        this.merge(f, random, java.util.EnumSet.of(Kind.CHAMBER, Kind.GUARD), Kind.HALL, this.halls, 0.55f);
+        this.merge(f, random, java.util.EnumSet.of(Kind.TRAP), Kind.TRAP, 2, 0.6f);
+    }
+
+    private void merge(int f, RandomSource random, java.util.Set<Kind> from, Kind result, int max, float chance) {
         int made = 0;
         for (Room room : List.copyOf(this.rooms)) {
-            if (made >= this.halls || room.floor != f || !(room.kind == Kind.CHAMBER || room.kind == Kind.GUARD) || room.width() > 1
-                    || room.length() > 1) {
+            if (made >= max || room.floor != f || room.kind == null || !from.contains(room.kind) || room.width() > 1 || room.length() > 1) {
                 continue;
             }
             for (Direction dir : new Direction[] {Direction.EAST, Direction.SOUTH}) {
                 Room other = this.roomAt(f, room.i0 + dir.getStepX(), room.j0 + dir.getStepZ());
-                if (other == null || other == room || !(other.kind == Kind.CHAMBER || other.kind == Kind.GUARD) || other.width() > 1
-                        || other.length() > 1 || this.link(f, room.i0, room.j0, dir) != Link.ARCH || random.nextFloat() > 0.55f) {
+                if (other == null || other == room || other.kind == null || !from.contains(other.kind) || other.width() > 1
+                        || other.length() > 1 || this.link(f, room.i0, room.j0, dir) != Link.ARCH || random.nextFloat() > chance) {
                     continue;
                 }
                 room.i1 = other.i0;
                 room.j1 = other.j0;
-                room.kind = Kind.HALL;
+                room.kind = result;
                 room.depth = Math.min(room.depth, other.depth);
                 other.kind = null;
                 this.roomAt[f][other.i0][other.j0] = room.id;

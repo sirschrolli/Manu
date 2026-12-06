@@ -184,7 +184,9 @@ public final class DungeonBuilder {
                     if (edge || y == y0 - 2 || y == y0 + h + 1) {
                         state = this.style.wall(x, y, z);
                     } else if (y == y0 - 1) {
-                        state = this.style.floor(x, z);
+                        // entlang der Wände eine Einfassung
+                        boolean rim = !solid && (x == x0 + 1 || x == x1 - 1 || z == z0 + 1 || z == z1 - 1);
+                        state = rim ? this.style.border() : this.style.floor(x, z);
                     } else if (y == y0 + h) {
                         state = this.style.ceiling();
                     } else {
@@ -196,7 +198,29 @@ public final class DungeonBuilder {
         }
         if (!solid && h >= 6) {
             this.cornice(x0, x1, z0, z1, y0 + h - 1);
-            this.pilasters(x0, x1, z0, z1, y0, h);
+            this.pilasters(room, x0, x1, z0, z1, y0, h);
+        }
+        if (!solid && h >= 7) {
+            this.ribs(x0, x1, z0, z1, y0 + h - 1);
+        }
+    }
+
+    /** Rippen unter der Decke: schmale Bänder (obere Stufen) von Wandpfeiler zu Wandpfeiler, in beiden Richtungen. */
+    private void ribs(int x0, int x1, int z0, int z1, int y) {
+        BlockState rib = slab(this.style.slab(), SlabType.TOP);
+        for (int x = x0; x < x1; x += CELL) {
+            for (int dx : new int[] {4, 10}) {
+                for (int z = z0 + 2; z <= z1 - 2; z++) {
+                    this.b.set(x + dx, y, z, rib);
+                }
+            }
+        }
+        for (int z = z0; z < z1; z += CELL) {
+            for (int dz : new int[] {4, 10}) {
+                for (int x = x0 + 2; x <= x1 - 2; x++) {
+                    this.b.set(x, y, z + dz, rib);
+                }
+            }
         }
     }
 
@@ -213,14 +237,23 @@ public final class DungeonBuilder {
         }
     }
 
-    /** Wandpfeiler: in jedem Feld der Wand zwei, links und rechts der Mitte (wo Durchgänge sind, rahmen sie die Tür). */
-    private void pilasters(int x0, int x1, int z0, int z1, int y0, int h) {
+    /**
+     * Wandpfeiler: in jedem Feld der Wand zwei, links und rechts der Mitte (wo Durchgänge sind, rahmen sie die Tür). Auf den oberen
+     * beiden Ebenen trägt jeder eine Fackel; tiefer brennen nur noch die Laternen.
+     */
+    private void pilasters(Room room, int x0, int x1, int z0, int z1, int y0, int h) {
         BlockState pillar = this.style.pillar();
+        boolean torches = room.floor <= 1 && room.kind != Kind.SECRET && room.kind != Kind.TREASURE;
+        BlockState torch = this.style.wallTorch(room.floor).defaultBlockState();
         for (int x = x0; x < x1; x += CELL) {
             for (int dx : new int[] {4, 10}) {
                 for (int y = y0; y < y0 + h - 1; y++) {
                     this.b.set(x + dx, y, z0 + 1, pillar);
                     this.b.set(x + dx, y, z1 - 1, pillar);
+                }
+                if (torches) {
+                    this.b.set(x + dx, y0 + 3, z0 + 2, torch.setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH));
+                    this.b.set(x + dx, y0 + 3, z1 - 2, torch.setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
                 }
             }
         }
@@ -229,6 +262,10 @@ public final class DungeonBuilder {
                 for (int y = y0; y < y0 + h - 1; y++) {
                     this.b.set(x0 + 1, y, z + dz, pillar);
                     this.b.set(x1 - 1, y, z + dz, pillar);
+                }
+                if (torches) {
+                    this.b.set(x0 + 2, y0 + 3, z + dz, torch.setValue(HorizontalDirectionalBlock.FACING, Direction.EAST));
+                    this.b.set(x1 - 2, y0 + 3, z + dz, torch.setValue(HorizontalDirectionalBlock.FACING, Direction.WEST));
                 }
             }
         }

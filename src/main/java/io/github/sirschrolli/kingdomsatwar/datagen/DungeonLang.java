@@ -14,6 +14,16 @@ final class DungeonLang {
         text.add("block.kingdomsatwar.dungeon_exit", "Way Back", "Rückweg");
         text.add("lore.kingdomsatwar.dungeon_exit.1", "Leads back to the maw you came through", "Führt zurück vor den Schlund, durch den du kamst");
         text.add("block.kingdomsatwar.bed.dungeon", "No one sleeps in a dungeon.", "Im Dungeon schläft niemand.");
+        text.add("block.kingdomsatwar.dungeon_spikes", "Spike Trap", "Stachelfalle");
+        text.add("lore.kingdomsatwar.dungeon_spikes.1", "Spikes shoot out of it to the beat of the trap", "Im Takt der Falle schnellen Stacheln heraus");
+        text.add("block.kingdomsatwar.dungeon_dart_trap", "Dart Slit", "Pfeilschlitz");
+        text.add("lore.kingdomsatwar.dungeon_dart_trap.1", "A stone face that spits arrows", "Eine steinerne Fratze, die Pfeile spuckt");
+        text.add("block.kingdomsatwar.dungeon_vent", "Trap Vent", "Fallendüse");
+        text.add("lore.kingdomsatwar.dungeon_vent.1", "Flames, frost, steam or poison – depending on the dungeon",
+                "Flammen, Frost, Dampf oder Gift – je nach Dungeon");
+        text.add("death.attack.kingdomsatwar.dungeon_trap", "%1$s fell victim to a trap", "%1$s fiel einer Falle zum Opfer");
+        text.add("death.attack.kingdomsatwar.dungeon_trap.player", "%1$s fell victim to a trap while fleeing %2$s",
+                "%1$s fiel auf der Flucht vor %2$s einer Falle zum Opfer");
         text.add("entity.kingdomsatwar.mirror_image.shade", "Shadow of %s", "Schatten von %s");
         text.add("container.kingdomsatwar.dungeon_chest", "Your Share", "Deine Beute");
         text.add("tooltip.kingdomsatwar.dungeon_loot", "Dungeon loot – lost if you die in the dungeon", "Dungeonbeute – verloren, wenn du im Dungeon stirbst");
@@ -210,6 +220,7 @@ final class DungeonLang {
         text.add(m + "boss_slain", "The final boss has fallen – the treasury is open!", "Der Endgegner ist gefallen – die Schatzkammer ist offen!");
         text.add(m + "traitor_was", "The traitor was %s.", "Der Verräter war %s.");
         text.add(m + "traitor_among", "One of you is a traitor …", "Einer von euch ist ein Verräter …");
+        text.add("title.kingdomsatwar.dungeon.something", "Something lies over this place …", "Etwas liegt über diesem Ort …");
         text.add("title.kingdomsatwar.dungeon.traitor", "You are the traitor", "Du bist der Verräter");
         text.add("title.kingdomsatwar.dungeon.traitor.sub", "Hitting companions heals you – their loot falls to you",
                 "Treffer an Gefährten heilen dich – ihre Beute fällt dir zu");

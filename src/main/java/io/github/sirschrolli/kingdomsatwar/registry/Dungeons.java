@@ -35,6 +35,25 @@ public final class Dungeons {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> DUNGEON_LOOT = ModDataComponents.COMPONENTS.registerComponentType(
             "dungeon_loot", builder -> builder.persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC));
 
+    /** Die Stachelfalle: eine Lochplatte im Boden, aus der im Takt Stacheln schnellen. */
+    public static final DeferredBlock<io.github.sirschrolli.kingdomsatwar.block.dungeon.DungeonSpikesBlock> DUNGEON_SPIKES = ModBlocks.blockWithItem(
+            "dungeon_spikes", io.github.sirschrolli.kingdomsatwar.block.dungeon.DungeonSpikesBlock::new,
+            p -> p.mapColor(MapColor.METAL).noOcclusion().strength(-1.0f, 3600000.0f).noLootTable().sound(SoundType.METAL)
+                    .pushReaction(PushReaction.IMMOVEABLE),
+            ip -> ip.component(DataComponents.LORE, ModItems.lore("dungeon_spikes", 1)), ModItems.KINGDOM_TAB);
+
+    /** Der Pfeilschlitz: eine Fratze in der Mauer, aus deren Mund Pfeile schießen. */
+    public static final DeferredBlock<io.github.sirschrolli.kingdomsatwar.block.dungeon.DungeonDartTrapBlock> DUNGEON_DART_TRAP = ModBlocks.blockWithItem(
+            "dungeon_dart_trap", io.github.sirschrolli.kingdomsatwar.block.dungeon.DungeonDartTrapBlock::new,
+            p -> p.mapColor(MapColor.STONE).strength(-1.0f, 3600000.0f).noLootTable().sound(SoundType.STONE).pushReaction(PushReaction.IMMOVEABLE),
+            ip -> ip.component(DataComponents.LORE, ModItems.lore("dungeon_dart_trap", 1)), ModItems.KINGDOM_TAB);
+
+    /** Die Düse: ein Gitter im Boden, aus dem Flammen, Frost, Dampf oder Giftdunst schießen. */
+    public static final DeferredBlock<io.github.sirschrolli.kingdomsatwar.block.dungeon.DungeonVentBlock> DUNGEON_VENT = ModBlocks.blockWithItem(
+            "dungeon_vent", io.github.sirschrolli.kingdomsatwar.block.dungeon.DungeonVentBlock::new,
+            p -> p.mapColor(MapColor.METAL).strength(-1.0f, 3600000.0f).noLootTable().sound(SoundType.METAL).pushReaction(PushReaction.IMMOVEABLE),
+            ip -> ip.component(DataComponents.LORE, ModItems.lore("dungeon_vent", 1)), ModItems.KINGDOM_TAB);
+
     /** Der Rückweg: der helle Schlund in der Ankunft und in der Schatzkammer eines Dungeons. */
     public static final DeferredBlock<DungeonGateBlock> DUNGEON_EXIT = ModBlocks.blockWithItem("dungeon_exit",
             p -> new DungeonGateBlock(true, p),

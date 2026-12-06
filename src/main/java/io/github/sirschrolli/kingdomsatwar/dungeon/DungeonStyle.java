@@ -1,22 +1,25 @@
 package io.github.sirschrolli.kingdomsatwar.dungeon;
 
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
+import io.github.sirschrolli.kingdomsatwar.registry.Secrets;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
 
 /**
- * Die Steine eines Dungeons (seit 3.2.5): Mauern aus mehreren Sorten desselben Steins (heil, rissig, bemoost …), damit keine Wand
- * wie die andere aussieht, ein Boden, der sich vom Mauerwerk abhebt, Säulen, Zierbänder, Treppen, Stufen, Brüstungen und das Licht.
- * Jede Art hat drei Bauweisen, und der Samen wählt, in welcher ein Dungeon gebaut ist:
+ * Die Steine eines Dungeons (seit 3.2.5): Mauern aus mehreren Sorten desselben Steins (heil, rissig, bemoost …) in ähnlichen Tönen,
+ * damit keine Wand wie die andere aussieht und doch nichts unruhig wirkt; ein Boden, der sich vom Mauerwerk abhebt, mit einer
+ * Einfassung entlang der Wände (manche Bauweisen haben ein Schachbrett aus Fliesen); Säulen, Zierbänder, Treppen, Stufen, Brüstungen
+ * und das Licht. Jede Art hat drei Bauweisen, und der Samen wählt, in welcher ein Dungeon gebaut ist:
  *
  * <ul>
- *   <li>Gruft: Steingruft (Steinziegel), Schieferkatakomben (Tiefenschiefer, Säulen aus Knochen), Tuffgrab (Tuffziegel)</li>
+ *   <li>Gruft: Steingruft (Steinziegel), Schieferkatakomben (Tiefenschiefer), Tuffgrab (Tuffziegel)</li>
  *   <li>Schmiede: Schwarzschmiede (Schwarzstein), Netherfeste (Netherziegel), Vulkanhalle (Vulkangestein, Goldader)</li>
- *   <li>Eis: Raureifgewölbe (Raureifstein), Frostpalast (Diorit, Kalzit, Quarz), Gletscherhöhle (Packeis, Blaueis, Schnee)</li>
+ *   <li>Eis: Raureifgewölbe (Raureifstein), Frostpalast (Diorit, Kalzit, Quarz; Fliesen aus Packeis), Gletscherhöhle (Packeis, Schnee)</li>
  *   <li>Versunkenes: Prismarintempel, Tiefseegrab (Abyssstein), Versunkene Feste (bemooste Steinziegel, Schlammziegel)</li>
  * </ul>
  *
@@ -38,6 +41,10 @@ public final class DungeonStyle {
     private final BlockState light;
     private final BlockState deepLight;
     private final BlockState rubble;
+    /** Die Einfassung des Bodens entlang der Wände. */
+    private BlockState border;
+    /** Ein Schachbrett aus Fliesen (je zwei mal zwei) aus den ersten beiden Bodensorten statt des Zufalls. */
+    private boolean checker;
 
     private DungeonStyle(DungeonTheme theme, int build, BlockState[] walls, int[] wallWeights, BlockState[] floors, int[] floorWeights,
             BlockState ceiling, BlockState pillar, BlockState trim, Block stairs, Block slab, Block railing, BlockState light, BlockState deepLight,
@@ -57,6 +64,17 @@ public final class DungeonStyle {
         this.light = light;
         this.deepLight = deepLight;
         this.rubble = rubble;
+        this.border = ceiling;
+    }
+
+    private DungeonStyle border(BlockState border) {
+        this.border = border;
+        return this;
+    }
+
+    private DungeonStyle checker() {
+        this.checker = true;
+        return this;
     }
 
     private static BlockState s(Block block) {
@@ -86,111 +104,123 @@ public final class DungeonStyle {
                 case 1 -> new DungeonStyle(theme, build,
                         new BlockState[] {s(Blocks.DEEPSLATE_BRICKS), s(Blocks.CRACKED_DEEPSLATE_BRICKS), s(Blocks.DEEPSLATE_TILES),
                                 s(Blocks.CRACKED_DEEPSLATE_TILES)},
-                        new int[] {50, 25, 15, 10},
-                        new BlockState[] {s(Blocks.POLISHED_DEEPSLATE), s(Blocks.DEEPSLATE_TILES), s(Blocks.COBBLED_DEEPSLATE)},
-                        new int[] {50, 30, 20},
-                        s(Blocks.DEEPSLATE_BRICKS), upright(Blocks.BONE_BLOCK), s(Blocks.CHISELED_DEEPSLATE),
+                        new int[] {55, 25, 12, 8},
+                        new BlockState[] {s(Blocks.DEEPSLATE_TILES), s(Blocks.CRACKED_DEEPSLATE_TILES), s(Blocks.COBBLED_DEEPSLATE)},
+                        new int[] {65, 25, 10},
+                        s(Blocks.DEEPSLATE_BRICKS), s(Blocks.POLISHED_DEEPSLATE), s(Blocks.CHISELED_DEEPSLATE),
                         Blocks.DEEPSLATE_BRICK_STAIRS, Blocks.DEEPSLATE_BRICK_SLAB, Blocks.DEEPSLATE_BRICK_WALL,
-                        hanging(Blocks.SOUL_LANTERN), hanging(Blocks.SOUL_LANTERN), s(Blocks.COBBLED_DEEPSLATE));
+                        hanging(Blocks.SOUL_LANTERN), hanging(Blocks.SOUL_LANTERN), s(Blocks.COBBLED_DEEPSLATE))
+                        .border(s(Blocks.POLISHED_DEEPSLATE));
                 case 2 -> new DungeonStyle(theme, build,
                         new BlockState[] {s(Blocks.TUFF_BRICKS), s(Blocks.POLISHED_TUFF), s(Blocks.TUFF)},
-                        new int[] {60, 25, 15},
-                        new BlockState[] {s(Blocks.POLISHED_TUFF), s(Blocks.TUFF), s(Blocks.COBBLED_DEEPSLATE)},
-                        new int[] {60, 25, 15},
+                        new int[] {65, 22, 13},
+                        new BlockState[] {s(Blocks.POLISHED_TUFF), s(Blocks.TUFF)},
+                        new int[] {75, 25},
                         s(Blocks.TUFF_BRICKS), s(Blocks.CHISELED_TUFF), s(Blocks.CHISELED_TUFF_BRICKS),
                         Blocks.TUFF_BRICK_STAIRS, Blocks.TUFF_BRICK_SLAB, Blocks.TUFF_BRICK_WALL,
-                        hanging(Blocks.LANTERN), hanging(Blocks.SOUL_LANTERN), s(Blocks.TUFF));
+                        hanging(Blocks.LANTERN), hanging(Blocks.SOUL_LANTERN), s(Blocks.TUFF))
+                        .border(s(Blocks.TUFF_BRICKS));
                 default -> new DungeonStyle(theme, 0,
                         new BlockState[] {s(Blocks.STONE_BRICKS), s(Blocks.CRACKED_STONE_BRICKS), s(Blocks.MOSSY_STONE_BRICKS),
                                 s(ModBlocks.WEATHERED_STONE_BRICKS.base().get())},
-                        new int[] {50, 20, 20, 10},
+                        new int[] {55, 20, 15, 10},
                         new BlockState[] {s(Blocks.DEEPSLATE_TILES), s(Blocks.CRACKED_DEEPSLATE_TILES), s(Blocks.POLISHED_DEEPSLATE)},
-                        new int[] {60, 25, 15},
+                        new int[] {65, 25, 10},
                         s(Blocks.STONE_BRICKS), s(Blocks.POLISHED_DEEPSLATE), s(Blocks.CHISELED_STONE_BRICKS),
                         Blocks.STONE_BRICK_STAIRS, Blocks.STONE_BRICK_SLAB, Blocks.STONE_BRICK_WALL,
-                        hanging(Blocks.LANTERN), hanging(Blocks.SOUL_LANTERN), s(Blocks.COBBLESTONE));
+                        hanging(Blocks.LANTERN), hanging(Blocks.SOUL_LANTERN), s(Blocks.COBBLESTONE))
+                        .border(s(Blocks.STONE_BRICKS));
             };
             case FORGE -> switch (build) {
                 case 1 -> new DungeonStyle(theme, build,
                         new BlockState[] {s(Blocks.NETHER_BRICKS), s(Blocks.CRACKED_NETHER_BRICKS), s(Blocks.RED_NETHER_BRICKS),
                                 s(Blocks.CHISELED_NETHER_BRICKS)},
-                        new int[] {55, 25, 12, 8},
-                        new BlockState[] {s(Blocks.POLISHED_BLACKSTONE), s(Blocks.SMOOTH_BASALT), s(Blocks.NETHER_BRICKS)},
-                        new int[] {40, 35, 25},
-                        s(Blocks.NETHER_BRICKS), upright(Blocks.POLISHED_BASALT), s(Blocks.CHISELED_NETHER_BRICKS),
+                        new int[] {62, 26, 8, 4},
+                        new BlockState[] {s(Blocks.NETHER_BRICKS), s(Blocks.CRACKED_NETHER_BRICKS)},
+                        new int[] {70, 30},
+                        s(Blocks.NETHER_BRICKS), s(Blocks.POLISHED_BLACKSTONE_BRICKS), s(Blocks.CHISELED_NETHER_BRICKS),
                         Blocks.NETHER_BRICK_STAIRS, Blocks.NETHER_BRICK_SLAB, Blocks.NETHER_BRICK_WALL,
-                        hanging(Blocks.LANTERN), hanging(Blocks.LANTERN), s(Blocks.NETHERRACK));
+                        hanging(Blocks.LANTERN), hanging(Blocks.LANTERN), s(Blocks.NETHERRACK))
+                        .border(s(Blocks.RED_NETHER_BRICKS));
                 case 2 -> new DungeonStyle(theme, build,
                         new BlockState[] {s(ModBlocks.VOLCANIC_ROCK.base().get()), s(ModBlocks.COBBLED_VOLCANIC_ROCK.base().get()),
                                 s(Blocks.BLACKSTONE)},
-                        new int[] {50, 30, 20},
-                        new BlockState[] {s(Blocks.SMOOTH_BASALT), s(ModBlocks.COBBLED_VOLCANIC_ROCK.base().get()), s(Blocks.POLISHED_BLACKSTONE)},
-                        new int[] {55, 30, 15},
+                        new int[] {60, 28, 12},
+                        new BlockState[] {s(Blocks.SMOOTH_BASALT), s(ModBlocks.COBBLED_VOLCANIC_ROCK.base().get())},
+                        new int[] {70, 30},
                         s(ModBlocks.VOLCANIC_ROCK.base().get()), upright(Blocks.POLISHED_BASALT), s(Blocks.GILDED_BLACKSTONE),
                         ModBlocks.VOLCANIC_ROCK.stairs().get(), ModBlocks.VOLCANIC_ROCK.slab().get(), ModBlocks.VOLCANIC_ROCK.wall().get(),
-                        hanging(Blocks.LANTERN), hanging(Blocks.LANTERN), s(Blocks.BLACKSTONE));
+                        hanging(Blocks.LANTERN), hanging(Blocks.LANTERN), s(Blocks.BLACKSTONE))
+                        .border(s(Blocks.POLISHED_BLACKSTONE));
                 default -> new DungeonStyle(theme, 0,
                         new BlockState[] {s(Blocks.POLISHED_BLACKSTONE_BRICKS), s(Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS), s(Blocks.BLACKSTONE),
                                 s(Blocks.GILDED_BLACKSTONE)},
-                        new int[] {60, 25, 11, 4},
-                        new BlockState[] {s(Blocks.SMOOTH_BASALT), s(Blocks.POLISHED_BLACKSTONE), s(ModBlocks.VOLCANIC_ROCK.base().get())},
-                        new int[] {50, 35, 15},
+                        new int[] {62, 25, 10, 3},
+                        new BlockState[] {s(Blocks.SMOOTH_BASALT), s(Blocks.POLISHED_BLACKSTONE)},
+                        new int[] {65, 35},
                         s(Blocks.POLISHED_BLACKSTONE_BRICKS), upright(Blocks.POLISHED_BASALT), s(Blocks.CHISELED_POLISHED_BLACKSTONE),
                         Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Blocks.POLISHED_BLACKSTONE_BRICK_SLAB, Blocks.POLISHED_BLACKSTONE_BRICK_WALL,
-                        hanging(Blocks.LANTERN), hanging(Blocks.LANTERN), s(Blocks.BLACKSTONE));
+                        hanging(Blocks.LANTERN), hanging(Blocks.LANTERN), s(Blocks.BLACKSTONE))
+                        .border(s(Blocks.POLISHED_BLACKSTONE_BRICKS));
             };
             case ICE -> switch (build) {
                 case 1 -> new DungeonStyle(theme, build,
-                        new BlockState[] {s(Blocks.POLISHED_DIORITE), s(Blocks.CALCITE), s(Blocks.PACKED_ICE)},
-                        new int[] {45, 30, 25},
-                        new BlockState[] {s(Blocks.PACKED_ICE), s(Blocks.POLISHED_DIORITE), s(Blocks.SNOW_BLOCK)},
-                        new int[] {40, 40, 20},
+                        new BlockState[] {s(Blocks.POLISHED_DIORITE), s(Blocks.CALCITE), s(Blocks.DIORITE)},
+                        new int[] {68, 22, 10},
+                        new BlockState[] {s(Blocks.PACKED_ICE), s(Blocks.POLISHED_DIORITE)},
+                        new int[] {50, 50},
                         s(Blocks.CALCITE), upright(Blocks.QUARTZ_PILLAR), s(Blocks.CHISELED_QUARTZ_BLOCK),
                         Blocks.POLISHED_DIORITE_STAIRS, Blocks.POLISHED_DIORITE_SLAB, Blocks.DIORITE_WALL,
-                        hanging(Blocks.SOUL_LANTERN), hanging(Blocks.SOUL_LANTERN), s(Blocks.DIORITE));
+                        hanging(Blocks.SOUL_LANTERN), hanging(Blocks.SOUL_LANTERN), s(Blocks.DIORITE))
+                        .border(s(Blocks.CALCITE)).checker();
                 case 2 -> new DungeonStyle(theme, build,
-                        new BlockState[] {s(Blocks.PACKED_ICE), s(Blocks.SNOW_BLOCK), s(ModBlocks.RIME_STONE.base().get()), s(Blocks.BLUE_ICE)},
-                        new int[] {45, 20, 20, 15},
-                        new BlockState[] {s(Blocks.SNOW_BLOCK), s(Blocks.PACKED_ICE), s(ModBlocks.COBBLED_RIME_STONE.base().get())},
-                        new int[] {55, 30, 15},
+                        new BlockState[] {s(Blocks.PACKED_ICE), s(Blocks.BLUE_ICE), s(Blocks.SNOW_BLOCK)},
+                        new int[] {75, 15, 10},
+                        new BlockState[] {s(Blocks.SNOW_BLOCK), s(Blocks.PACKED_ICE)},
+                        new int[] {65, 35},
                         s(Blocks.PACKED_ICE), s(Blocks.BLUE_ICE), s(Blocks.POLISHED_DIORITE),
                         ModBlocks.RIME_STONE.stairs().get(), ModBlocks.RIME_STONE.slab().get(), ModBlocks.RIME_STONE.wall().get(),
-                        hanging(Blocks.SOUL_LANTERN), hanging(Blocks.SOUL_LANTERN), s(ModBlocks.COBBLED_RIME_STONE.base().get()));
+                        hanging(Blocks.SOUL_LANTERN), hanging(Blocks.SOUL_LANTERN), s(ModBlocks.COBBLED_RIME_STONE.base().get()))
+                        .border(s(Blocks.POLISHED_DIORITE));
                 default -> new DungeonStyle(theme, 0,
-                        new BlockState[] {s(ModBlocks.RIME_STONE.base().get()), s(Blocks.PACKED_ICE), s(ModBlocks.COBBLED_RIME_STONE.base().get())},
-                        new int[] {55, 30, 15},
-                        new BlockState[] {s(Blocks.SNOW_BLOCK), s(ModBlocks.RIME_STONE.base().get()), s(Blocks.PACKED_ICE)},
-                        new int[] {55, 30, 15},
-                        s(Blocks.PACKED_ICE), s(Blocks.BLUE_ICE), s(Blocks.POLISHED_DIORITE),
+                        new BlockState[] {s(ModBlocks.RIME_STONE.base().get()), s(ModBlocks.COBBLED_RIME_STONE.base().get()), s(Blocks.PACKED_ICE)},
+                        new int[] {65, 20, 15},
+                        new BlockState[] {s(Blocks.SNOW_BLOCK), s(ModBlocks.RIME_STONE.base().get())},
+                        new int[] {60, 40},
+                        s(ModBlocks.RIME_STONE.base().get()), s(Blocks.BLUE_ICE), s(Blocks.POLISHED_DIORITE),
                         ModBlocks.RIME_STONE.stairs().get(), ModBlocks.RIME_STONE.slab().get(), ModBlocks.RIME_STONE.wall().get(),
-                        hanging(Blocks.SOUL_LANTERN), hanging(Blocks.SOUL_LANTERN), s(ModBlocks.COBBLED_RIME_STONE.base().get()));
+                        hanging(Blocks.SOUL_LANTERN), hanging(Blocks.SOUL_LANTERN), s(ModBlocks.COBBLED_RIME_STONE.base().get()))
+                        .border(s(Blocks.PACKED_ICE));
             };
             case SUNKEN -> switch (build) {
                 case 1 -> new DungeonStyle(theme, build,
                         new BlockState[] {s(ModBlocks.ABYSSAL_STONE.base().get()), s(ModBlocks.COBBLED_ABYSSAL_STONE.base().get()),
                                 s(Blocks.DARK_PRISMARINE)},
-                        new int[] {50, 25, 25},
-                        new BlockState[] {s(Blocks.DARK_PRISMARINE), s(ModBlocks.ABYSSAL_STONE.base().get()), s(ModBlocks.COBBLED_ABYSSAL_STONE.base().get())},
-                        new int[] {50, 30, 20},
+                        new int[] {60, 25, 15},
+                        new BlockState[] {s(ModBlocks.ABYSSAL_STONE.base().get()), s(ModBlocks.COBBLED_ABYSSAL_STONE.base().get())},
+                        new int[] {60, 40},
                         s(ModBlocks.ABYSSAL_STONE.base().get()), s(Blocks.PRISMARINE_BRICKS), s(Blocks.SEA_LANTERN),
                         ModBlocks.ABYSSAL_STONE.stairs().get(), ModBlocks.ABYSSAL_STONE.slab().get(), ModBlocks.ABYSSAL_STONE.wall().get(),
-                        hanging(Blocks.SOUL_LANTERN), hanging(Blocks.SOUL_LANTERN), s(ModBlocks.COBBLED_ABYSSAL_STONE.base().get()));
+                        hanging(Blocks.SOUL_LANTERN), hanging(Blocks.SOUL_LANTERN), s(ModBlocks.COBBLED_ABYSSAL_STONE.base().get()))
+                        .border(s(Blocks.DARK_PRISMARINE));
                 case 2 -> new DungeonStyle(theme, build,
-                        new BlockState[] {s(Blocks.MOSSY_STONE_BRICKS), s(Blocks.STONE_BRICKS), s(Blocks.MOSSY_COBBLESTONE), s(Blocks.CRACKED_STONE_BRICKS)},
-                        new int[] {45, 25, 15, 15},
-                        new BlockState[] {s(Blocks.MUD_BRICKS), s(Blocks.PACKED_MUD), s(Blocks.MOSSY_STONE_BRICKS)},
-                        new int[] {40, 30, 30},
+                        new BlockState[] {s(Blocks.MOSSY_STONE_BRICKS), s(Blocks.STONE_BRICKS), s(Blocks.CRACKED_STONE_BRICKS), s(Blocks.MOSSY_COBBLESTONE)},
+                        new int[] {50, 25, 15, 10},
+                        new BlockState[] {s(Blocks.MUD_BRICKS), s(Blocks.PACKED_MUD)},
+                        new int[] {70, 30},
                         s(Blocks.STONE_BRICKS), s(Blocks.DARK_PRISMARINE), s(Blocks.PRISMARINE_BRICKS),
                         Blocks.MOSSY_STONE_BRICK_STAIRS, Blocks.MOSSY_STONE_BRICK_SLAB, Blocks.MOSSY_STONE_BRICK_WALL,
-                        hanging(Blocks.LANTERN), hanging(Blocks.SOUL_LANTERN), s(Blocks.MOSSY_COBBLESTONE));
+                        hanging(Blocks.LANTERN), hanging(Blocks.SOUL_LANTERN), s(Blocks.MOSSY_COBBLESTONE))
+                        .border(s(Blocks.MOSSY_STONE_BRICKS));
                 default -> new DungeonStyle(theme, 0,
                         new BlockState[] {s(Blocks.PRISMARINE_BRICKS), s(Blocks.PRISMARINE), s(Blocks.DARK_PRISMARINE)},
-                        new int[] {55, 30, 15},
-                        new BlockState[] {s(Blocks.DARK_PRISMARINE), s(Blocks.PRISMARINE_BRICKS), s(ModBlocks.ABYSSAL_STONE.base().get())},
-                        new int[] {45, 35, 20},
+                        new int[] {60, 28, 12},
+                        new BlockState[] {s(Blocks.DARK_PRISMARINE), s(ModBlocks.ABYSSAL_STONE.base().get())},
+                        new int[] {70, 30},
                         s(Blocks.PRISMARINE_BRICKS), s(Blocks.DARK_PRISMARINE), s(Blocks.SEA_LANTERN),
                         Blocks.PRISMARINE_BRICK_STAIRS, Blocks.PRISMARINE_BRICK_SLAB, Blocks.PRISMARINE_WALL,
-                        hanging(Blocks.LANTERN), hanging(Blocks.SOUL_LANTERN), s(ModBlocks.COBBLED_ABYSSAL_STONE.base().get()));
+                        hanging(Blocks.LANTERN), hanging(Blocks.SOUL_LANTERN), s(ModBlocks.COBBLED_ABYSSAL_STONE.base().get()))
+                        .border(s(Blocks.PRISMARINE_BRICKS));
             };
         };
     }
@@ -227,7 +257,15 @@ public final class DungeonStyle {
     }
 
     public BlockState floor(int x, int z) {
+        if (this.checker) {
+            return this.floors[Math.floorMod((x >> 1) + (z >> 1), 2)];
+        }
         return pick(this.floors, this.floorWeights, roll(x, 7, z));
+    }
+
+    /** Die Einfassung des Bodens entlang der Wände eines Raums. */
+    public BlockState border() {
+        return this.border;
     }
 
     public BlockState ceiling() {
@@ -258,11 +296,10 @@ public final class DungeonStyle {
      * Der Geheimstein, der in diesem Mauerwerk nicht auffällt – oder {@code null}, wenn es keinen gibt (dann verbirgt ein Drehregal
      * den Weg).
      */
-    public @org.jspecify.annotations.Nullable Block secretStone() {
+    public @Nullable Block secretStone() {
         return switch (this.theme) {
-            case CRYPT -> this.build == 0 ? io.github.sirschrolli.kingdomsatwar.registry.Secrets.SECRET_STONE_BRICKS.get()
-                    : this.build == 1 ? io.github.sirschrolli.kingdomsatwar.registry.Secrets.SECRET_DEEPSLATE_BRICKS.get() : null;
-            case SUNKEN -> this.build == 2 ? io.github.sirschrolli.kingdomsatwar.registry.Secrets.SECRET_MOSSY_STONE_BRICKS.get() : null;
+            case CRYPT -> this.build == 0 ? Secrets.SECRET_STONE_BRICKS.get() : this.build == 1 ? Secrets.SECRET_DEEPSLATE_BRICKS.get() : null;
+            case SUNKEN -> this.build == 2 ? Secrets.SECRET_MOSSY_STONE_BRICKS.get() : null;
             default -> null;
         };
     }
@@ -270,6 +307,12 @@ public final class DungeonStyle {
     /** Eine hängende Laterne (auf den tieferen Ebenen fahleres Licht). */
     public BlockState light(int floor) {
         return floor >= 2 ? this.deepLight : this.light;
+    }
+
+    /** Fackeln an den Wandpfeilern: Seelenfeuer im Eis, in der Tiefe und in der Gruft unten, sonst Feuer. */
+    public Block wallTorch(int floor) {
+        return this.theme == DungeonTheme.ICE || this.theme == DungeonTheme.SUNKEN || this.theme == DungeonTheme.CRYPT && floor >= 1
+                ? Blocks.SOUL_WALL_TORCH : Blocks.WALL_TORCH;
     }
 
     public BlockState rubble() {

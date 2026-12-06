@@ -306,6 +306,23 @@ public final class DungeonWorlds {
         return dungeon != null && (theme == null || theme == dungeon.theme) ? dungeon : null;
     }
 
+    /**
+     * Für Vorführungen und Tests: ein Dungeon mit fester Nummer und festem Fluch (ein schon vorhandener mit derselben Nummer wird
+     * ersetzt).
+     */
+    public Dungeon createAt(int index, ResourceKey<Level> level, BlockPos gate, DungeonTheme theme, long seed, DungeonBane bane) {
+        this.dungeons.removeIf(d -> d.index == index);
+        Dungeon dungeon = new Dungeon(index, seed, theme, level, gate, 0, bane.id(), false, 0, List.of(), List.of(), Optional.empty(), List.of());
+        this.dungeons.add(dungeon);
+        this.next = Math.max(this.next, index + 1);
+        return dungeon;
+    }
+
+    /** Baut die Ebenen dieses Dungeons bis einschließlich {@code floor} (für Vorführungen und Tests). */
+    public static void build(ServerLevel realm, Dungeon dungeon, int floor) {
+        dungeon.ensureFloor(realm, floor);
+    }
+
     /** Ein neuer Dungeon; {@code group}: spielen gerade mehrere (dann kommen auch die Flüche für Gruppen in Frage). */
     public Dungeon create(ResourceKey<Level> level, BlockPos gate, DungeonTheme theme, long seed, boolean group) {
         Dungeon dungeon = new Dungeon(this.next++, seed, theme, level, gate, 0, DungeonBane.roll(seed, group).id(), false, 0, List.of(), List.of(),
@@ -374,11 +391,16 @@ public final class DungeonWorlds {
         }
     }
 
-    /** Der große Titel beim Hineingehen: der Name des Dungeons, darunter sein Fluch oder Segen. */
+    /**
+     * Der große Titel beim Hineingehen: der Name des Dungeons, darunter nur eine Ahnung – welcher Fluch oder Segen über ihm liegt, verrät
+     * niemand; das muss man selbst herausfinden.
+     */
     private static void announce(ServerPlayer player, Dungeon dungeon, @Nullable DungeonBane bane) {
         player.connection.send(new ClientboundSetTitlesAnimationPacket(15, 80, 25));
         player.connection.send(new ClientboundSetTitleTextPacket(DungeonNames.name(dungeon.theme, dungeon.seed).copy().withStyle(ChatFormatting.GOLD)));
-        player.connection.send(new ClientboundSetSubtitleTextPacket(bane != null ? bane.title() : Component.empty()));
+        player.connection.send(new ClientboundSetSubtitleTextPacket(bane != null
+                ? Component.translatable("title.kingdomsatwar.dungeon.something").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)
+                : Component.empty()));
     }
 
     /**

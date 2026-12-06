@@ -218,8 +218,8 @@ public final class DungeonGroupBanes {
                 }
             }
             if (near) {
-                player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1, true, false, true));
-                player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 0, true, false, true));
+                player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1, true, false, false));
+                player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 0, true, false, false));
                 if (now % 60 < 10) {
                     player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.dungeon.lonely").withStyle(ChatFormatting.GRAY));
                 }
@@ -296,7 +296,7 @@ public final class DungeonGroupBanes {
         }
         MobEffectInstance glow = target.getEffect(MobEffects.GLOWING);
         if (glow == null || glow.getDuration() < 60) {
-            target.addEffect(new MobEffectInstance(MobEffects.GLOWING, 120, 0, true, false, true));
+            target.addEffect(new MobEffectInstance(MobEffects.GLOWING, 120, 0, true, false, false));
         }
         for (Mob mob : realm.getEntitiesOfClass(Mob.class, target.getBoundingBox().inflate(24.0), DungeonGroupBanes::hunter)) {
             if (mob.getTarget() != target) {

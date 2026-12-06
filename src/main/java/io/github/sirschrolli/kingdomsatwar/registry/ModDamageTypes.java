@@ -22,6 +22,8 @@ public final class ModDamageTypes {
     public static final ResourceKey<DamageType> SKY_BOLT = key("sky_bolt");
     /** Die Sonne auf der Haut eines Vampirs (2.0): durch jede Rüstung, ohne Rückstoß – „… zerfiel im Sonnenlicht zu Asche“. */
     public static final ResourceKey<DamageType> SUNLIGHT = key("sunlight");
+    /** Die Fallen der Dungeons (seit 3.2.5): Stacheln, Düsen, einstürzender Boden – „… fiel einer Falle zum Opfer“. */
+    public static final ResourceKey<DamageType> DUNGEON_TRAP = key("dungeon_trap");
 
     private ModDamageTypes() {}
 
@@ -33,6 +35,7 @@ public final class ModDamageTypes {
         context.register(SKY_BOLT, new DamageType(KingdomsAtWar.MODID + ".sky_bolt", DamageScaling.WHEN_CAUSED_BY_LIVING_NON_PLAYER, 0.1f));
         context.register(SUNLIGHT, new DamageType(KingdomsAtWar.MODID + ".sunlight", DamageScaling.NEVER, 0.0f,
                 net.minecraft.world.damagesource.DamageEffects.BURNING));
+        context.register(DUNGEON_TRAP, new DamageType(KingdomsAtWar.MODID + ".dungeon_trap", DamageScaling.NEVER, 0.1f));
     }
 
     private static ResourceKey<DamageType> key(String name) {

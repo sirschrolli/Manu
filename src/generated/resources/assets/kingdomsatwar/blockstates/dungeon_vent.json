@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "theme=crypt": {
+      "model": "kingdomsatwar:block/dungeon_vent_crypt"
+    },
+    "theme=forge": {
+      "model": "kingdomsatwar:block/dungeon_vent_forge"
+    },
+    "theme=ice": {
+      "model": "kingdomsatwar:block/dungeon_vent_ice"
+    },
+    "theme=sunken": {
+      "model": "kingdomsatwar:block/dungeon_vent_sunken"
+    }
+  }
+}
