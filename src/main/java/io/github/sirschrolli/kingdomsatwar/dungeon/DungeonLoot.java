@@ -3,17 +3,28 @@ package io.github.sirschrolli.kingdomsatwar.dungeon;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.accessory.AccessorySlot;
+import io.github.sirschrolli.kingdomsatwar.accessory.Worn;
+import io.github.sirschrolli.kingdomsatwar.accessory.WornAccessories;
+import io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents;
 import io.github.sirschrolli.kingdomsatwar.registry.Dungeons;
 import io.github.sirschrolli.kingdomsatwar.registry.ModAttachments;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Unit;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.component.BundleContents;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
@@ -53,35 +64,151 @@ public final class DungeonLoot {
 
     private DungeonLoot() {}
 
+    /** Wie tief Behälter in Behältern durchsucht werden (ein Bündel in einer Kiste in einem Rucksack …). */
+    private static final int NESTING = 4;
+
     /** Ist das Beute aus einer Truhe des Dungeons? */
     public static boolean marked(ItemStack stack) {
         return stack.has(Dungeons.DUNGEON_LOOT.get());
     }
 
-    /** Lebend hinaus: Die Beute gehört dem Spieler (das Zeichen verschwindet). Gibt zurück, ob er Beute aus dem Dungeon trug. */
+    /** Zeichnet einen Stapel als Beute aus dem Dungeon. */
+    public static void mark(ItemStack stack) {
+        if (!stack.isEmpty()) {
+            stack.set(Dungeons.DUNGEON_LOOT.get(), Unit.INSTANCE);
+        }
+    }
+
+    /**
+     * Beute bleibt Beute (seit 3.2.7): Was aus gezeichneter Beute hergestellt wird (im Feld des Inventars wie an der Werkbank),
+     * trägt ebenfalls das Zeichen. Gibt {@code result} zurück.
+     */
+    public static ItemStack crafted(Container grid, ItemStack result) {
+        if (result.isEmpty() || marked(result)) {
+            return result;
+        }
+        for (int k = 0; k < grid.getContainerSize(); k++) {
+            if (marked(grid.getItem(k))) {
+                mark(result);
+                break;
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Lebend hinaus: Die Beute gehört dem Spieler (das Zeichen verschwindet) – seit 3.2.7 auch in Rucksäcken, Bündeln und Kisten, im
+     * Rucksack auf dem Rücken und an dem, was er trägt. Gibt zurück, ob er Beute aus dem Dungeon trug.
+     */
     public static boolean claim(ServerPlayer player) {
+        // ein offener Rucksack schreibt seinen Inhalt zurück, was in der Werkbank oder an der Maus hängt, kommt ins Gepäck
+        if (player.containerMenu != player.inventoryMenu) {
+            player.closeContainer();
+        }
         boolean any = false;
         Inventory inventory = player.getInventory();
         for (int k = 0; k < inventory.getContainerSize(); k++) {
-            ItemStack stack = inventory.getItem(k);
-            if (marked(stack)) {
-                stack.remove(Dungeons.DUNGEON_LOOT.get());
-                any = true;
+            any |= unmark(inventory.getItem(k));
+        }
+        any |= unmark(player.containerMenu.getCarried());
+        for (net.minecraft.world.inventory.Slot slot : player.inventoryMenu.getInputGridSlots()) {
+            any |= unmark(slot.getItem());
+        }
+        Worn worn = WornAccessories.of(player);
+        Worn after = worn;
+        for (int k = 0; k < AccessorySlot.SIZE; k++) {
+            ItemStack copy = worn.get(k).copy();
+            if (unmark(copy)) {
+                after = after.with(k, copy);
             }
         }
-        ItemStack carried = player.containerMenu.getCarried();
-        if (marked(carried)) {
-            carried.remove(Dungeons.DUNGEON_LOOT.get());
+        if (after != worn) {
+            WornAccessories.set(player, after);
             any = true;
+        }
+        return any;
+    }
+
+    /** Nimmt dem Stapel das Zeichen – und allem, was darin liegt (Rucksack, Kiste, Bündel). Gibt zurück, ob etwas gezeichnet war. */
+    public static boolean unmark(ItemStack stack) {
+        boolean any = marked(stack);
+        if (any) {
+            stack.remove(Dungeons.DUNGEON_LOOT.get());
+        }
+        return inside(stack, true, 0) | any;
+    }
+
+    /**
+     * Wirft die gezeichnete Beute aus einem Behälter (Rucksack, Kiste, Bündel) – mit dem Tod ist sie fort; was Grabesruhe trägt, bleibt.
+     * Gibt zurück, ob etwas fort ist.
+     */
+    public static boolean purge(ItemStack stack) {
+        return inside(stack, false, 0);
+    }
+
+    /** Der Inhalt eines Behälters: {@code keep} nimmt der Beute nur das Zeichen, sonst fliegt sie hinaus (auch verschachtelt). */
+    private static boolean inside(ItemStack stack, boolean keep, int depth) {
+        if (stack.isEmpty() || depth > NESTING) {
+            return false;
+        }
+        boolean changed = false;
+        ItemContainerContents box = stack.get(DataComponents.CONTAINER);
+        if (box != null && box.size() > 0) {
+            List<ItemStack> items = box.itemCopies().collect(Collectors.toCollection(ArrayList::new));
+            if (rework(items, keep, depth)) {
+                stack.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(items));
+                changed = true;
+            }
+        }
+        BundleContents bundle = stack.get(DataComponents.BUNDLE_CONTENTS);
+        if (bundle != null && !bundle.isEmpty()) {
+            List<ItemStack> items = bundle.itemCopies().collect(Collectors.toCollection(ArrayList::new));
+            if (rework(items, keep, depth)) {
+                List<ItemStackTemplate> rest = new ArrayList<>();
+                for (ItemStack item : items) {
+                    if (!item.isEmpty()) {
+                        rest.add(ItemStackTemplate.fromNonEmptyStack(item));
+                    }
+                }
+                stack.set(DataComponents.BUNDLE_CONTENTS, new BundleContents(rest));
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
+    private static boolean rework(List<ItemStack> items, boolean keep, int depth) {
+        boolean any = false;
+        for (int i = 0; i < items.size(); i++) {
+            ItemStack item = items.get(i);
+            if (item.isEmpty()) {
+                continue;
+            }
+            if (marked(item)) {
+                if (keep) {
+                    item.remove(Dungeons.DUNGEON_LOOT.get());
+                    any = true;
+                } else if (!SpoilsEvents.graveRest(item)) {
+                    items.set(i, ItemStack.EMPTY);
+                    any = true;
+                    continue;
+                }
+            }
+            any |= inside(item, keep, depth + 1);
         }
         return any;
     }
 
     /**
      * Die Abrechnung beim Tod: Beute fort, vom Mitgebrachten die Hälfte ({@code mercy}: nichts davon). Gibt zurück, was bleibt, und
-     * leert das Gepäck (damit nichts im Dungeon liegen bleibt).
+     * leert das Gepäck (damit nichts im Dungeon liegen bleibt). Seit 3.2.7 ist die Beute auch aus Rucksäcken, Bündeln und Kisten fort,
+     * aus dem Rucksack auf dem Rücken und von dem, was der Spieler trägt.
      */
     public static List<Slot> settle(ServerPlayer player, RandomSource random, boolean mercy) {
+        // ein offener Rucksack zuerst zu (er schriebe sonst später, was er noch weiß, in den Rucksack zurück)
+        if (player.containerMenu instanceof io.github.sirschrolli.kingdomsatwar.backpack.BackpackMenu) {
+            player.closeContainer();
+        }
         Inventory inventory = player.getInventory();
         List<Slot> kept = new ArrayList<>();
         for (int k = 0; k < inventory.getContainerSize(); k++) {
@@ -91,13 +218,14 @@ public final class DungeonLoot {
             }
             inventory.setItem(k, ItemStack.EMPTY);
             // Grabesruhe (seit 3.2.5, ein Buch der Tiefe): bleibt ganz – auch Beute aus den Truhen
-            if (io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.graveRest(stack)) {
+            if (SpoilsEvents.graveRest(stack)) {
                 kept.add(new Slot(k, stack));
                 continue;
             }
             if (marked(stack)) {
                 continue;
             }
+            purge(stack);
             if (mercy) {
                 kept.add(new Slot(k, stack));
             } else if (stack.getCount() > 1) {
@@ -108,6 +236,26 @@ public final class DungeonLoot {
             }
         }
         player.containerMenu.setCarried(ItemStack.EMPTY);
+        // was er trägt: gezeichnete Ringe und Ketten fort, die Beute aus dem Rucksack auf dem Rücken auch (das Übrige fällt wie sonst)
+        Worn worn = WornAccessories.of(player);
+        Worn after = worn;
+        for (int k = 0; k < AccessorySlot.SIZE; k++) {
+            ItemStack stack = worn.get(k);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            if (marked(stack) && !SpoilsEvents.graveRest(stack)) {
+                after = after.with(k, ItemStack.EMPTY);
+                continue;
+            }
+            ItemStack copy = stack.copy();
+            if (purge(copy)) {
+                after = after.with(k, copy);
+            }
+        }
+        if (after != worn) {
+            WornAccessories.set(player, after);
+        }
         return kept;
     }
 
@@ -128,6 +276,14 @@ public final class DungeonLoot {
         player.setData(ModAttachments.DUNGEON_KEEP, new Keep(dungeon.index(), kept));
         if (bane != null) {
             bane.leave(player);
+        }
+    }
+
+    /** Wer auf anderem Weg als durch den hellen Schlund aus einer Dungeonwelt kommt (ein Befehl etwa), dem gehört die Beute ebenso. */
+    @SubscribeEvent
+    static void onChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && DungeonTheme.of(event.getFrom()) != null && DungeonTheme.of(event.getTo()) == null) {
+            claim(player);
         }
     }
 

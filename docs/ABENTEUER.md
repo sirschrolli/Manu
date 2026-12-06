@@ -601,3 +601,38 @@ Tests (`DungeonRoomGameTests`): `dungeon_room_variants` (über 400 Varianten mö
 `dungeon_lock_in` (Fallgitter fällt, hebt sich – Wächter heil –, fällt wieder und hebt sich nach dem Sieg; keine Flügel drinnen, wohl
 draußen) und `dungeon_background_build` (Ankunft sofort, Rest im Hintergrund, Gegner erst in der Nähe); `dungeon_plan` prüft jetzt
 Bauform, Größe, Höhen und Formen. Vorführung: `dungeon_raeume` (je Bauform der Grundriss als Karte, die neuen Räume, das Fallgitter).
+
+## Dungeon-Beute (3.2.7)
+
+**Etage für Etage** (`datagen/DungeonChestLoot`): Die fünf Tabellen der Dungeontruhen (`dungeon_room`, `_treasure`, `_secret`,
+`_locked`, `_vault`) haben ihre Grundpools wie bisher und dazu je Ebene k (1–6) Pools, die nur ab dieser Ebene gezogen werden
+(`perFloor`) – an der Truhe auf Ebene f also f solcher Pools: Münzen, ein Hort (`hoard(k)`: Gold, Smaragde, Erfahrung, Edelsteine,
+Amethyst; bis k 2 Eisen, Redstone, Lapis; ab k 2 Diamanten, ab 3 goldene Äpfel, ab 4 Goldblöcke, ab 5 Netheritschrott), verzauberte
+Ausrüstung (`gear(k)`: bis k 2 Eisen, k 3–4 gemischt, ab 5 Diamant; Stufen 5 + 4k bis 12 + 5k, höchstens 39), Bücher (`book(k)`),
+Bücher der Tiefe (`depthBook`, Tag `loot/dungeon_common` – alle außer der Grabesruhe), Kristalle, die großen Stücke (`majorSpoils`:
+Wächterrüstung, Seelenglöckchen, Fallenfinder-Amulett). Die Bedingung dafür ist eigen: `kingdomsatwar:dungeon_depth`
+(`loot/DungeonDepthCondition`, `min_floor`, `theme`) – die Ebene aus der Höhe der Truhe (`DungeonRealm.floorOf`), die Art aus der Welt
+(auf dem Testserver aus dem Dungeon an dieser Stelle). Die Kargheit (`LeanLootModifier`) ist in den Dungeons je Ebene um
+`DEPTH_MILDNESS` (ein Zehntel) milder.
+
+**Die Beute der Dungeonarten** (`DungeonSpoils.themed`): je Art ein Pool (Waffen Gewicht 3, Kleinod 2) mit der Bedingung
+`dungeon_depth{theme}` – Gruft: Gruftklinge, Grabsichel, Ring der Totenwache; Schmiede: Glutkernhammer, Essenherz; Eis: Frostspeer,
+Raureifbogen, Frostherz; Versunkenes: Gezeitenanker, Gezeitendolch, Tiefenperle. In den Kammern ab Ebene 3 selten, in Schatzkammern,
+verborgenen Kammern und verschlossenen Truhen je Ebene etwas öfter, hinter dem Endgegner am häufigsten. Die Stücke:
+`GraveSickleItem` (Komponente `kingdomsatwar:harvested_souls` 0–5; `SpoilsEvents.onKill` fängt die Seele, `release`: 3 Schaden je
+Seele an jedem `Enemy` im Umkreis 6, je Seele ein halbes Herz Heilung, 2 s Ruhe), `EmberHammerItem` (Brand 4 s; `CriticalHitEvent` →
+`slam`, im selben Tick `wave`: 5 Schaden, Brand, Rückstoß im Umkreis 3,5), `RimeBowItem` (Pfeile mit dem Zeichen
+`kingdomsatwar.rime_arrow`; der Treffer ruft `FrostSpearItem.chill`), `TideDaggerItem` (von hinten ×1,75 – Blick des Ziels und
+Richtung zum Angreifer –, im Wasser oder Regen +3); Zubehör `DEATHWATCH_RING` (Untote ×⅔), `FORGE_HEART`, `FROST_HEART` (beide
+`SpoilsEvents.retaliate`; das Frostherz setzt alle zehn Ticks das Erfrieren zurück), `ABYSS_PEARL` (im Wasser Meereskraft).
+`DepthCompassItem`: alle zehn Ticks der `lodestone_tracker` – solange der Wächter der Ebene lebt, das große Tor (`bossDoor`), danach
+die Treppe, zuunterst die Schatzkammer; außerhalb kein Ziel (die Nadel dreht sich).
+
+**Sehr selten** (seit 3.2.7): Grabesruhe (`graveRest`, nur über `HolderSet.direct`), Ring der Spiegelbilder und Talisman der Wahrheit
+liegen in eigenen Pools – nie auf den Ebenen 0 und 1, die Grabesruhe ab Ebene 2 (verschlossene Truhen), 3 (verborgene Kammern) und 4
+(Schatzkammern), der Talisman erst ab Ebene 4 (in den Kammern gar nicht).
+
+Tests (`DungeonLootGameTests`): `dungeon_loot_floors` (der mittlere Wert jeder Truhenart steigt von Ebene 0 über 2 und 4 bis 6; unten
+verzauberter Diamant und Netheritschrott, oben nie), `dungeon_loot_rare` (oben nie, unten selten; der gewöhnliche Topf ohne
+Grabesruhe), `dungeon_loot_themes` (jede Art findet all ihre Stücke und nie die einer anderen; kein Rezept) und
+`dungeon_spoils_themed` (was die neuen Stücke tun, der Kompass). Vorführung: `halten` mit den neuen Waffen.

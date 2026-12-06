@@ -80,7 +80,15 @@ public class DungeonGateBlock extends Block {
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier,
             boolean isPrecise) {
-        if (level instanceof ServerLevel server && entity instanceof ServerPlayer player && !player.isPassenger() && player.isAlive()) {
+        if (level instanceof ServerLevel server && entity instanceof ServerPlayer player && player.isAlive()) {
+            // nur Spieler (seit 3.2.7): Reittiere bleiben draußen – wer reitet, muss absteigen
+            if (player.isPassenger()) {
+                if (player.tickCount % 20 == 0) {
+                    player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.kingdomsatwar.dungeon.dismount")
+                            .withStyle(net.minecraft.ChatFormatting.RED));
+                }
+                return;
+            }
             if (this.exit) {
                 DungeonWorlds.leave(player);
             } else {

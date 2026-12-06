@@ -2,9 +2,11 @@ package io.github.sirschrolli.kingdomsatwar.gametest;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.accessory.Accessory;
+import io.github.sirschrolli.kingdomsatwar.accessory.AccessorySlot;
 import io.github.sirschrolli.kingdomsatwar.accessory.Worn;
 import io.github.sirschrolli.kingdomsatwar.accessory.WornAccessories;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonBane;
+import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonLoot;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonPlan;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonRealm;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme;
@@ -17,6 +19,7 @@ import io.github.sirschrolli.kingdomsatwar.dungeon.spoils.RimeBowItem;
 import io.github.sirschrolli.kingdomsatwar.loot.ModLootTables;
 import io.github.sirschrolli.kingdomsatwar.registry.AccessoryItems;
 import io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils;
+import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
 import io.github.sirschrolli.kingdomsatwar.registry.ModTags;
 import io.netty.channel.embedded.EmbeddedChannel;
@@ -49,8 +52,11 @@ import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.component.BundleContents;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
@@ -76,6 +82,12 @@ final class DungeonLootGameTests {
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> THEMES = test("dungeon_loot_themes", DungeonLootGameTests::themes);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPOILS = test("dungeon_spoils_themed",
             DungeonLootGameTests::spoils);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CARRIED = test("dungeon_loot_carried",
+            DungeonLootGameTests::carriedLoot);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EXCHANGE = test("dungeon_loot_exchange",
+            DungeonLootGameTests::exchange);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ONLY_PLAYERS = test("dungeon_only_players",
+            DungeonLootGameTests::onlyPlayers);
 
     private static final List<ResourceKey<LootTable>> TABLES = List.of(ModLootTables.DUNGEON_ROOM, ModLootTables.DUNGEON_TREASURE,
             ModLootTables.DUNGEON_SECRET, ModLootTables.DUNGEON_LOCKED, ModLootTables.DUNGEON_VAULT);
@@ -89,7 +101,8 @@ final class DungeonLootGameTests {
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> test : List.of(FLOORS, RARE, THEMES, SPOILS)) {
+        for (DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> test : List.of(FLOORS, RARE, THEMES, SPOILS, CARRIED, EXCHANGE,
+                ONLY_PLAYERS)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 400, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -566,6 +579,309 @@ final class DungeonLootGameTests {
                 helper.fail(String.join("; ", late));
             }
         });
+    }
+
+    // =====================================================================================
+    // Beute bleibt Beute: im Rucksack, beim Wechseln, beim Herstellen
+    // =====================================================================================
+
+    /** Gezeichnete Beute dieser Art und Menge. */
+    private static ItemStack loot(Item item, int count) {
+        ItemStack stack = new ItemStack(item, count);
+        DungeonLoot.mark(stack);
+        return stack;
+    }
+
+    /** Ein Behälter (Rucksack oder Kiste) mit diesem Inhalt. */
+    private static ItemStack filled(Item container, ItemStack... items) {
+        ItemStack stack = new ItemStack(container);
+        stack.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(items)));
+        return stack;
+    }
+
+    /** Ein Bündel mit diesem Inhalt. */
+    private static ItemStack bundle(ItemStack... items) {
+        ItemStack stack = new ItemStack(Items.BUNDLE);
+        List<ItemStackTemplate> templates = new ArrayList<>();
+        for (ItemStack item : items) {
+            templates.add(ItemStackTemplate.fromNonEmptyStack(item));
+        }
+        stack.set(DataComponents.BUNDLE_CONTENTS, new BundleContents(templates));
+        return stack;
+    }
+
+    /** Was ein Stapel enthält (verschachtelt), samt ihm selbst. */
+    private static List<ItemStack> deep(ItemStack stack) {
+        List<ItemStack> all = new ArrayList<>();
+        if (stack.isEmpty()) {
+            return all;
+        }
+        all.add(stack);
+        ItemContainerContents box = stack.get(DataComponents.CONTAINER);
+        if (box != null) {
+            box.nonEmptyItemCopyStream().forEach(item -> all.addAll(deep(item)));
+        }
+        BundleContents bundle = stack.get(DataComponents.BUNDLE_CONTENTS);
+        if (bundle != null) {
+            bundle.itemCopies().forEach(item -> all.addAll(deep(item)));
+        }
+        return all;
+    }
+
+    /** Alles, was der Spieler bei sich hat (Inventar und was er trägt, samt Inhalt). */
+    private static List<ItemStack> carried(ServerPlayer player) {
+        List<ItemStack> all = new ArrayList<>();
+        for (int k = 0; k < player.getInventory().getContainerSize(); k++) {
+            all.addAll(deep(player.getInventory().getItem(k)));
+        }
+        for (ItemStack worn : WornAccessories.of(player).stacks()) {
+            all.addAll(deep(worn));
+        }
+        return all;
+    }
+
+    private static int count(List<ItemStack> stacks, Item item, boolean marked) {
+        int n = 0;
+        for (ItemStack stack : stacks) {
+            if (stack.is(item) && DungeonLoot.marked(stack) == marked) {
+                n += stack.getCount();
+            }
+        }
+        return n;
+    }
+
+    /**
+     * Gepäck voll Beute: ein Rucksack (darin Beute, Eigenes und ein Bündel mit Beute), ein Bündel, eine Kiste im Rucksack auf dem Rücken,
+     * dazu ein gezeichneter Ring und ein eigener.
+     */
+    private static void pack(ServerPlayer player) {
+        player.getInventory().clearContent();
+        player.getInventory().setItem(0, filled(io.github.sirschrolli.kingdomsatwar.registry.Backpacks.BACKPACK.get(), loot(Items.DIAMOND, 3),
+                new ItemStack(Items.BREAD, 5), bundle(loot(Items.GOLD_INGOT, 2), new ItemStack(Items.ARROW, 6))));
+        player.getInventory().setItem(1, bundle(loot(Items.EMERALD, 4), new ItemStack(Items.STRING, 3)));
+        ItemStack worn = filled(io.github.sirschrolli.kingdomsatwar.registry.Backpacks.BACKPACK.get(), loot(Items.AMETHYST_SHARD, 7),
+                new ItemStack(Items.TORCH, 8), filled(Items.SHULKER_BOX, loot(Items.LAPIS_LAZULI, 9), new ItemStack(Items.COAL, 2)));
+        ItemStack ring = new ItemStack(AccessoryItems.get(Accessory.DEATHWATCH_RING));
+        DungeonLoot.mark(ring);
+        WornAccessories.set(player, Worn.EMPTY.with(AccessorySlot.BACK.first(), worn).with(AccessorySlot.RING.first(), ring)
+                .with(AccessorySlot.RING.first() + 1, new ItemStack(AccessoryItems.get(Accessory.FROST_HEART))));
+    }
+
+    /**
+     * Seit 3.2.7: Wer lebend hinausgeht, dem gehört die Beute auch im Rucksack, im Bündel, in der Kiste im Rucksack auf dem Rücken und
+     * am Finger (kein Zeichen bleibt). Wer stirbt, verliert sie auch dort – das Mitgebrachte daneben bleibt.
+     */
+    private static void carriedLoot(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = MageGameTests.survivalPlayer(helper, "Rucksacktraeger", new EmbeddedChannel[1], 0);
+        Runnable cleanup = () -> level.getServer().getPlayerList().remove(player);
+        List<String> problems = new ArrayList<>();
+        try {
+            // ---- lebend hinaus
+            pack(player);
+            boolean claimed = DungeonLoot.claim(player);
+            List<ItemStack> after = carried(player);
+            long still = after.stream().filter(DungeonLoot::marked).count();
+            if (!claimed || still > 0) {
+                problems.add("hinaus: " + still + " Stapel tragen noch das Zeichen (Beute erkannt: " + claimed + ")");
+            }
+            int[] kept = {count(after, Items.DIAMOND, false), count(after, Items.GOLD_INGOT, false), count(after, Items.EMERALD, false),
+                    count(after, Items.AMETHYST_SHARD, false), count(after, Items.LAPIS_LAZULI, false),
+                    count(after, AccessoryItems.get(Accessory.DEATHWATCH_RING), false)};
+            if (kept[0] != 3 || kept[1] != 2 || kept[2] != 4 || kept[3] != 7 || kept[4] != 9 || kept[5] != 1) {
+                problems.add("hinaus: Beute fehlt (Diamanten " + kept[0] + ", Gold " + kept[1] + ", Smaragde " + kept[2] + ", Amethyst " + kept[3]
+                        + ", Lapis " + kept[4] + ", Ring " + kept[5] + ")");
+            }
+
+            // ---- im Dungeon gestorben (unter der Gnade: alles Mitgebrachte bleibt)
+            pack(player);
+            List<DungeonLoot.Slot> slots = DungeonLoot.settle(player, net.minecraft.util.RandomSource.create(5), true);
+            List<ItemStack> left = new ArrayList<>();
+            for (DungeonLoot.Slot slot : slots) {
+                left.addAll(deep(slot.stack()));
+            }
+            for (ItemStack worn : WornAccessories.of(player).stacks()) {
+                left.addAll(deep(worn));
+            }
+            long marked = left.stream().filter(DungeonLoot::marked).count();
+            if (marked > 0) {
+                problems.add("Tod: " + marked + " Stapel Beute sind noch da: "
+                        + left.stream().filter(DungeonLoot::marked).map(s -> s.getItem().toString()).toList());
+            }
+            int[] own = {count(left, Items.BREAD, false), count(left, Items.ARROW, false), count(left, Items.STRING, false),
+                    count(left, Items.TORCH, false), count(left, Items.COAL, false), count(left, AccessoryItems.get(Accessory.FROST_HEART).asItem(), false)};
+            if (own[0] != 5 || own[1] != 6 || own[2] != 3 || own[3] != 8 || own[4] != 2 || own[5] != 1) {
+                problems.add("Tod: Mitgebrachtes fehlt (Brot " + own[0] + ", Pfeile " + own[1] + ", Faden " + own[2] + ", Fackeln " + own[3]
+                        + ", Kohle " + own[4] + ", Frostherz " + own[5] + ")");
+            }
+            if (WornAccessories.wears(player, Accessory.DEATHWATCH_RING)) {
+                problems.add("Tod: der gezeichnete Ring steckt noch am Finger");
+            }
+        } catch (RuntimeException e) {
+            cleanup.run();
+            throw e;
+        }
+        cleanup.run();
+        finish(helper, problems);
+    }
+
+    /**
+     * Seit 3.2.7: Gezeichnete Münzen gewechselt (neun Bronze zu Silber, ein Gold zu neun Silber) geben gezeichnete Münzen; was im Feld des
+     * Inventars aus Beute hergestellt wird, ist gezeichnet – auch Stapel für Stapel mit Umschalt-Klick. Aus Eigenem wird Eigenes.
+     */
+    private static void exchange(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = MageGameTests.survivalPlayer(helper, "Muenzwechsler", new EmbeddedChannel[1], 0);
+        Runnable cleanup = () -> level.getServer().getPlayerList().remove(player);
+        List<String> problems = new ArrayList<>();
+        try {
+            for (boolean marked : new boolean[] {true, false}) {
+                String how = marked ? "Beute" : "Eigenes";
+                // ---- neun Bronze zu einem Silber
+                player.getInventory().clearContent();
+                ItemStack bronze = new ItemStack(io.github.sirschrolli.kingdomsatwar.economy.Coin.BRONZE.item(), 9);
+                if (marked) {
+                    DungeonLoot.mark(bronze);
+                }
+                player.setShiftKeyDown(false);
+                player.setItemInHand(InteractionHand.MAIN_HAND, bronze);
+                bronze.getItem().use(level, player, InteractionHand.MAIN_HAND);
+                List<ItemStack> now = carried(player);
+                Item silver = io.github.sirschrolli.kingdomsatwar.economy.Coin.SILVER.item();
+                if (count(now, silver, marked) != 1 || count(now, silver, !marked) != 0) {
+                    problems.add(how + ": neun Bronze gaben " + count(now, silver, marked) + " Silber mit richtigem Zeichen, "
+                            + count(now, silver, !marked) + " mit falschem");
+                }
+                // ---- ein Gold zu neun Silber
+                player.getInventory().clearContent();
+                ItemStack gold = new ItemStack(io.github.sirschrolli.kingdomsatwar.economy.Coin.GOLD.item());
+                if (marked) {
+                    DungeonLoot.mark(gold);
+                }
+                player.setShiftKeyDown(true);
+                player.setItemInHand(InteractionHand.MAIN_HAND, gold);
+                gold.getItem().use(level, player, InteractionHand.MAIN_HAND);
+                player.setShiftKeyDown(false);
+                now = carried(player);
+                if (count(now, silver, marked) != 9 || count(now, silver, !marked) != 0) {
+                    problems.add(how + ": ein Gold gab " + count(now, silver, marked) + " Silber mit richtigem Zeichen, "
+                            + count(now, silver, !marked) + " mit falschem");
+                }
+                // ---- im Feld des Inventars: zwei Goldblöcke zu Barren, mit Umschalt-Klick (zwei Mal hintereinander)
+                player.getInventory().clearContent();
+                net.minecraft.world.inventory.InventoryMenu menu = player.inventoryMenu;
+                ItemStack blocks = new ItemStack(Items.GOLD_BLOCK, 2);
+                if (marked) {
+                    DungeonLoot.mark(blocks);
+                }
+                menu.getInputGridSlots().getFirst().set(blocks);
+                ItemStack result = menu.getSlot(net.minecraft.world.inventory.InventoryMenu.RESULT_SLOT).getItem();
+                if (!result.is(Items.GOLD_INGOT) || DungeonLoot.marked(result) != marked) {
+                    problems.add(how + ": im Feld liegt " + result + " (Zeichen " + DungeonLoot.marked(result) + ")");
+                }
+                menu.clicked(net.minecraft.world.inventory.InventoryMenu.RESULT_SLOT, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE,
+                        player);
+                now = carried(player);
+                if (count(now, Items.GOLD_INGOT, marked) != 18 || count(now, Items.GOLD_INGOT, !marked) != 0) {
+                    problems.add(how + ": hergestellt " + count(now, Items.GOLD_INGOT, marked) + " Barren mit richtigem Zeichen, "
+                            + count(now, Items.GOLD_INGOT, !marked) + " mit falschem");
+                }
+                for (net.minecraft.world.inventory.Slot slot : menu.getInputGridSlots()) {
+                    slot.set(ItemStack.EMPTY);
+                }
+            }
+        } catch (RuntimeException e) {
+            cleanup.run();
+            throw e;
+        }
+        cleanup.run();
+        finish(helper, problems);
+    }
+
+    // =====================================================================================
+    // Nur Spieler
+    // =====================================================================================
+
+    /**
+     * Seit 3.2.7 kommen nur Spieler in einen Dungeon: Wer reitet, bleibt vor dem Schlund stehen; wer absteigt, kommt hinein – der Papagei
+     * auf seiner Schulter aber bleibt draußen. Gerät doch ein Begleiter hinein (ein gezähmter Schneeleopard), wartet er bald draußen
+     * vor dem Schlund.
+     */
+    private static void onlyPlayers(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        DungeonWorlds.standIn(Level.OVERWORLD);
+        BlockPos gate = helper.absolutePos(new BlockPos(6, 1, 6));
+        level.setBlock(gate, io.github.sirschrolli.kingdomsatwar.registry.Dungeons.DUNGEON_GATE.get().defaultBlockState()
+                .setValue(io.github.sirschrolli.kingdomsatwar.block.dungeon.DungeonGateBlock.AXIS, net.minecraft.core.Direction.Axis.X), 3);
+        DungeonWorlds worlds = DungeonWorlds.of(level.getServer());
+        DungeonWorlds.Dungeon dungeon = worlds.createAt(391, level.dimension(), gate, DungeonTheme.CRYPT, 7391L, DungeonBane.CAT_EYES);
+        ServerPlayer player = MageGameTests.survivalPlayer(helper, "Nur-Spieler", new EmbeddedChannel[1], 0);
+        player.getAbilities().invulnerable = true;
+        List<Entity> spawned = new ArrayList<>();
+        boolean[] cleaned = {false};
+        Runnable cleanup = () -> {
+            if (cleaned[0]) {
+                return;
+            }
+            cleaned[0] = true;
+            spawned.forEach(Entity::discard);
+            level.getEntitiesOfClass(net.minecraft.world.entity.animal.parrot.Parrot.class, new net.minecraft.world.phys.AABB(gate).inflate(8.0))
+                    .forEach(Entity::discard);
+            level.setBlock(gate, Blocks.AIR.defaultBlockState(), 3);
+            level.getServer().getPlayerList().remove(player);
+        };
+        try {
+            DungeonGameTests.teleport(player, gate);
+            // ---- im Boot: kein Durchkommen
+            var boat = net.minecraft.world.entity.EntityTypes.OAK_BOAT.create(level, EntitySpawnReason.TRIGGERED);
+            if (boat == null) {
+                throw new IllegalStateException("kein Boot");
+            }
+            boat.snapTo(gate.getX() + 0.5, gate.getY(), gate.getZ() + 0.5, 0.0f, 0.0f);
+            level.addFreshEntity(boat);
+            spawned.add(boat);
+            player.startRiding(boat, true, false);
+            level.getBlockState(gate).entityInside(level, gate, player, net.minecraft.world.entity.InsideBlockEffectApplier.NOOP, true);
+            if (worlds.at(player) != null) {
+                DungeonGameTests.check(helper, cleanup, false, "im Boot durch den Schlund gekommen");
+                return;
+            }
+            player.stopRiding();
+            boat.discard();
+            DungeonGameTests.teleport(player, gate);
+            // ---- zu Fuß, mit einem Papagei auf der Schulter
+            var parrot = ModEntities.PARROT.get().create(level, EntitySpawnReason.TRIGGERED);
+            if (parrot == null) {
+                throw new IllegalStateException("kein Papagei");
+            }
+            parrot.snapTo(gate.getX() + 0.5, gate.getY(), gate.getZ() + 0.5, 0.0f, 0.0f);
+            parrot.tame(player);
+            ((io.github.sirschrolli.kingdomsatwar.mixin.ServerPlayerShoulderAccess) player).kingdomsatwar$setShoulderEntityLeft(parrot.shoulderTag());
+            level.getBlockState(gate).entityInside(level, gate, player, net.minecraft.world.entity.InsideBlockEffectApplier.NOOP, true);
+            DungeonGameTests.check(helper, cleanup, worlds.at(player) == dungeon, "zu Fuß nicht in den Dungeon gekommen ("
+                    + player.blockPosition().toShortString() + ")");
+            DungeonGameTests.check(helper, cleanup, player.getShoulderEntityLeft().isEmpty(), "der Papagei sitzt im Dungeon noch auf der Schulter");
+            List<net.minecraft.world.entity.animal.parrot.Parrot> outside = level.getEntitiesOfClass(
+                    net.minecraft.world.entity.animal.parrot.Parrot.class, new net.minecraft.world.phys.AABB(gate).inflate(4.0));
+            DungeonGameTests.check(helper, cleanup, !outside.isEmpty(), "der Papagei wartet nicht draußen vor dem Schlund");
+            // ---- ein Begleiter im Dungeon: der gezähmte Schneeleopard muss hinaus
+            var leopard = io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.SNOW_LEOPARD.get().create(level, EntitySpawnReason.TRIGGERED);
+            if (leopard == null) {
+                throw new IllegalStateException("kein Schneeleopard");
+            }
+            leopard.snapTo(player.getX() + 1.5, player.getY(), player.getZ(), 0.0f, 0.0f);
+            leopard.tame(player);
+            level.addFreshEntity(leopard);
+            spawned.add(leopard);
+            io.github.sirschrolli.kingdomsatwar.dungeon.DungeonFollowers.sweep(level, worlds);
+            DungeonGameTests.check(helper, cleanup, leopard.distanceToSqr(Vec3.atBottomCenterOf(gate)) < 5.0 * 5.0 && worlds.at(leopard) == null,
+                    "der Schneeleopard ist noch im Dungeon (" + leopard.blockPosition().toShortString() + ", lebt " + leopard.isAlive() + ")");
+        } catch (RuntimeException e) {
+            cleanup.run();
+            throw e;
+        }
+        cleanup.run();
+        helper.succeed();
     }
 
     private static void finish(GameTestHelper helper, List<String> problems) {

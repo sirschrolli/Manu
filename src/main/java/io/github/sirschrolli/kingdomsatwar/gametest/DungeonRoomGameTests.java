@@ -402,7 +402,7 @@ final class DungeonRoomGameTests {
                     DungeonGameTests.check(helper, cleanup, guardian != null, "kein Wächter in der Halle");
                     guardian.setHealth(guardian.getMaxHealth() / 3.0f);
                     wounded[0] = guardian.getHealth();
-                    // alle in der Halle sind gefallen (hier: fort)
+                    // alle in der Halle sind gefallen (hier: fort, so weit, dass die Halle nicht mehr geladen bleibt)
                     DungeonGameTests.teleport(player, entry);
                 })
                 .thenWaitUntil(() -> helper.assertTrue(!dungeon.locked(0), "das Fallgitter hebt sich nicht, als niemand mehr in der Halle lebt"))
@@ -411,10 +411,17 @@ final class DungeonRoomGameTests {
                         DungeonGameTests.check(helper, cleanup, !level.getBlockState(bar).is(Blocks.IRON_BARS), "das Fallgitter bleibt bei "
                                 + bar.toShortString());
                     }
+                    // zurück vor das große Tor: Spätestens jetzt, da die Halle wieder geladen ist, hat sich der Wächter erholt (seit 3.2.7)
+                    DungeonPlan.GateSpot door = plan.bossDoor(0);
+                    Room before = door != null ? plan.roomAt(0, door.i(), door.j()) : null;
+                    DungeonGameTests.teleport(player, before != null ? DungeonGameTests.spot(level, dungeon, before) : entry);
+                })
+                .thenWaitUntil(() -> {
                     LivingEntity guardian = DungeonGameTests.guardian(level, dungeon, 0);
-                    DungeonGameTests.check(helper, cleanup, guardian != null && guardian.getHealth() > wounded[0]
-                            && guardian.getHealth() >= guardian.getMaxHealth() - 0.01f, "der Wächter erholt sich nicht ("
-                            + (guardian == null ? "fort" : guardian.getHealth() + "/" + guardian.getMaxHealth()) + ")");
+                    helper.assertTrue(guardian != null && guardian.getHealth() > wounded[0] && guardian.getHealth() >= guardian.getMaxHealth() - 0.01f,
+                            "der Wächter erholt sich nicht (" + (guardian == null ? "fort" : guardian.getHealth() + "/" + guardian.getMaxHealth()) + ")");
+                })
+                .thenExecute(() -> {
                     // draußen tragen die Flügel wieder
                     DungeonGameTests.teleport(player, helper.absolutePos(new BlockPos(24, 1, 24)));
                 })

@@ -215,6 +215,9 @@ final class DungeonLang {
         text.add(m + "no_return", "The gate stays shut – there is no way back until the final boss falls.",
                 "Das Tor bleibt verschlossen – kein Zurück, bis der Endgegner fällt.");
         text.add(m + "only_together", "Only together: %s of %s at the gate.", "Nur gemeinsam: %s von %s am Tor.");
+        text.add(m + "dismount", "Dismount – only players may pass through the maw.", "Steig ab – durch den Schlund gehen nur Spieler.");
+        text.add(m + "follower_out", "%s waits outside the dungeon – only players may enter.",
+                "%s wartet draußen vor dem Dungeon – hinein dürfen nur Spieler.");
         text.add(m + "guardian_slain", "The guardian has fallen – the gate rises. The way down to level %s is open.",
                 "Der Wächter ist gefallen – das Gitter hebt sich. Der Weg hinab zur Ebene %s ist frei.");
         text.add(m + "boss_slain", "The final boss has fallen – the treasury is open!", "Der Endgegner ist gefallen – die Schatzkammer ist offen!");

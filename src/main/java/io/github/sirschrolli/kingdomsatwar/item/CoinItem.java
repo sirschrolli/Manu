@@ -41,9 +41,11 @@ public class CoinItem extends Item {
                 return InteractionResult.PASS;
             }
             if (!level.isClientSide()) {
+                ItemStack coins = new ItemStack(smaller.item(), Coin.RATIO);
+                loot(stack, coins);
                 stack.shrink(1);
                 // ausdrücklich neun kleinere Münzen (Coins.give würde sie wieder zur großen zusammenfassen)
-                player.getInventory().placeItemBackInInventory(new ItemStack(smaller.item(), Coin.RATIO), net.minecraft.util.Prediction.SERVER_ONLY);
+                player.getInventory().placeItemBackInInventory(coins, net.minecraft.util.Prediction.SERVER_ONLY);
                 clink(level, player, 1.25f);
             }
             return InteractionResult.SUCCESS;
@@ -59,11 +61,20 @@ public class CoinItem extends Item {
             return InteractionResult.FAIL;
         }
         if (!level.isClientSide()) {
+            ItemStack coin = new ItemStack(larger.item());
+            loot(stack, coin);
             stack.shrink(Coin.RATIO);
-            player.getInventory().placeItemBackInInventory(new ItemStack(larger.item()), net.minecraft.util.Prediction.SERVER_ONLY);
+            player.getInventory().placeItemBackInInventory(coin, net.minecraft.util.Prediction.SERVER_ONLY);
             clink(level, player, 0.9f);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    /** Beute bleibt Beute (seit 3.2.7): Aus gezeichneten Münzen aus einem Dungeon werden gezeichnete Münzen. */
+    private static void loot(ItemStack from, ItemStack to) {
+        if (io.github.sirschrolli.kingdomsatwar.dungeon.DungeonLoot.marked(from)) {
+            io.github.sirschrolli.kingdomsatwar.dungeon.DungeonLoot.mark(to);
+        }
     }
 
     private static void clink(Level level, Player player, float pitch) {

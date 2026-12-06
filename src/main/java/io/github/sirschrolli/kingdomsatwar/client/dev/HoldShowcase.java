@@ -35,7 +35,7 @@ final class HoldShowcase {
         return level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(0, 0, 0));
     }
 
-    static final List<String> BOWS = List.of("minecraft:bow", "kingdomsatwar:star_bow");
+    static final List<String> BOWS = List.of("minecraft:bow", "kingdomsatwar:star_bow", "kingdomsatwar:rime_bow");
 
     static final List<String> SPEARS = List.of("minecraft:iron_spear", "kingdomsatwar:glut_spear", "kingdomsatwar:tide_spear",
             "kingdomsatwar:world_spear", "kingdomsatwar:star_lance");
@@ -222,7 +222,7 @@ final class HoldShowcase {
                 ServerPlayer player = player(any);
                 ServerLevel level = player.level();
                 BlockPos top = origin(level);
-                String[] held = {"minecraft:bow", "kingdomsatwar:star_bow"};
+                String[] held = {"minecraft:bow", "kingdomsatwar:star_bow", "kingdomsatwar:rime_bow"};
                 for (int i = 0; i < held.length; i++) {
                     double x = top.getX() + 0.5 + (i - 2.5) * 2.2;
                     level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack().withSuppressedOutput(),
@@ -286,8 +286,9 @@ final class HoldShowcase {
                 "shepherd_crook", "soul_scythe", "star_bow", "star_fishing_rod", "steel_axe", "steel_buckler", "steel_double_axe",
                 "steel_halberd", "steel_hoe", "steel_pickaxe", "steel_shovel", "steel_sword", "surveyors_rod", "tower_shield",
                 "troll_club", "vein_breaker",
-                // die Beute der Dungeons (3.2.5)
-                "crypt_blade", "tide_anchor", "frost_spear", "vault_key", "soul_chime", "return_scroll")
+                // die Beute der Dungeons (3.2.5), seit 3.2.7 die Waffen der Dungeonarten und der Kompass der Tiefe
+                "crypt_blade", "tide_anchor", "frost_spear", "vault_key", "soul_chime", "return_scroll", "grave_sickle", "ember_hammer",
+                "tide_dagger", "depth_compass")
                 .stream().map(n -> "kingdomsatwar:" + n).toList();
     }
 }

@@ -6,6 +6,7 @@
   "mixins": [
     "BiomeMixin",
     "BucketItemMixin",
+    "CraftingMenuMixin",
     "EnchantmentHelperMixin",
     "EnchantmentMenuMixin",
     "FishingHookMixin",
@@ -13,6 +14,7 @@
     "OreFeatureMixin",
     "RangedAttributeMixin",
     "ServerPlayerMixin",
+    "ServerPlayerShoulderAccess",
     "SpongeBlockMixin",
     "TheEndBiomeSourceMixin"
   ],

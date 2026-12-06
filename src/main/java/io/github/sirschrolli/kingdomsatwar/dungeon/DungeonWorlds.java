@@ -85,23 +85,27 @@ public final class DungeonWorlds {
                 Codec.INT.optionalFieldOf("layout", 1).forGetter(p -> p.layout),
                 Codec.LONG.listOf().optionalFieldOf("built", List.of()).forGetter(p -> longs(p.built)),
                 Codec.LONG.listOf().optionalFieldOf("populated", List.of()).forGetter(p -> longs(p.populated)),
-                Codec.INT.optionalFieldOf("locked", 0).forGetter(p -> p.locked)
-        ).apply(instance, (layout, built, populated, locked) -> new Progress(layout, bits(built), bits(populated), locked)));
+                Codec.INT.optionalFieldOf("locked", 0).forGetter(p -> p.locked),
+                Codec.INT.optionalFieldOf("heal", 0).forGetter(p -> p.heal)
+        ).apply(instance, (layout, built, populated, locked, heal) -> new Progress(layout, bits(built), bits(populated), locked, heal)));
 
         int layout;
         final java.util.BitSet built;
         final java.util.BitSet populated;
         int locked;
+        /** Seit 3.2.7: Auf welchen Ebenen sich der Wächter noch erholen muss (er war nicht geladen, als alle fort waren). */
+        int heal;
 
-        Progress(int layout, java.util.BitSet built, java.util.BitSet populated, int locked) {
+        Progress(int layout, java.util.BitSet built, java.util.BitSet populated, int locked, int heal) {
             this.layout = layout;
             this.built = built;
             this.populated = populated;
             this.locked = locked;
+            this.heal = heal;
         }
 
         static Progress fresh() {
-            return new Progress(CURRENT, new java.util.BitSet(), new java.util.BitSet(), 0);
+            return new Progress(CURRENT, new java.util.BitSet(), new java.util.BitSet(), 0, 0);
         }
 
         private static List<Long> longs(java.util.BitSet bits) {
@@ -179,7 +183,7 @@ public final class DungeonWorlds {
             this.traitor = traitor.orElse(null);
             this.returns.addAll(returns);
             // (ein Dungeon aus 3.2.5 hat keinen Fortschritt: er gilt als alte Fassung)
-            this.progress = progress.orElseGet(() -> new Progress(1, new java.util.BitSet(), new java.util.BitSet(), 0));
+            this.progress = progress.orElseGet(() -> new Progress(1, new java.util.BitSet(), new java.util.BitSet(), 0, 0));
         }
 
         /** Seit 3.2.6: Ist dieser Dungeon noch nach den alten Plänen (3.2.5) gebaut? */
@@ -605,6 +609,8 @@ public final class DungeonWorlds {
         dungeon.remember(new Return(player.getUUID(), from.dimension(), back, yaw));
         worlds.save(server);
         from.playSound(null, gate, SoundEvents.PORTAL_TRIGGER, SoundSource.BLOCKS, 0.6f, 0.6f);
+        // nur Spieler (seit 3.2.7): die Papageien fliegen von der Schulter und bleiben draußen
+        DungeonFollowers.leaveShoulders(player);
         Vec3 arrival = Vec3.atBottomCenterOf(DungeonBuilder.arrival(dungeon.index, dungeon.plan()));
         player.teleport(new TeleportTransition(realm, arrival, Vec3.ZERO, 0.0f, 0.0f, TeleportTransition.DO_NOTHING));
         realm.playSound(null, BlockPos.containing(arrival), SoundEvents.AMBIENT_CAVE.value(), SoundSource.AMBIENT, 1.2f, 0.7f);
@@ -1145,6 +1151,9 @@ public final class DungeonWorlds {
                 }
                 continue;
             }
+            if ((dungeon.progress.heal & (1 << floor)) != 0) {
+                heal(realm, dungeon, floor);
+            }
             boolean inside = false;
             for (ServerPlayer player : realm.players()) {
                 if (player.isSpectator() || player.isCreative() || !player.isAlive()) {
@@ -1209,13 +1218,25 @@ public final class DungeonWorlds {
             realm.playSound(null, bars.get(bars.size() / 2), SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.5f, 0.6f);
         }
         if (reset) {
-            // (ein Mini-Boss schläft danach von selbst wieder ein, wenn niemand mehr da ist)
-            for (LivingEntity guardian : guardians(realm, dungeon, floor)) {
-                guardian.setHealth(guardian.getMaxHealth());
-                if (guardian instanceof net.minecraft.world.entity.Mob mob) {
-                    mob.setTarget(null);
-                }
+            // (seit 3.2.7 gemerkt: Sind alle fort – gestorben oder weit weg –, ist die Halle oft schon nicht mehr geladen; dann erholt sich
+            // der Wächter, sobald sie es wieder ist, und noch bevor ihn jemand wieder angreifen kann)
+            dungeon.progress.heal |= 1 << floor;
+            heal(realm, dungeon, floor);
+        }
+    }
+
+    /** Der Wächter dieser Ebene erholt sich ganz (wenn er gerade geladen ist; dann ist es erledigt). */
+    private static void heal(ServerLevel realm, Dungeon dungeon, int floor) {
+        // (ein Mini-Boss schläft danach von selbst wieder ein, wenn niemand mehr da ist)
+        List<LivingEntity> found = guardians(realm, dungeon, floor);
+        for (LivingEntity guardian : found) {
+            guardian.setHealth(guardian.getMaxHealth());
+            if (guardian instanceof net.minecraft.world.entity.Mob mob) {
+                mob.setTarget(null);
             }
+        }
+        if (!found.isEmpty()) {
+            dungeon.progress.heal &= ~(1 << floor);
         }
     }
 
