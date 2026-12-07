@@ -63,6 +63,8 @@ final class DungeonSpoilsModels {
         ModModelProvider.flat(items, DungeonSpoils.GRAVE_SICKLE.get());
         ModModelProvider.flat(items, DungeonSpoils.EMBER_HAMMER.get());
         ModModelProvider.flat(items, DungeonSpoils.TIDE_DAGGER.get());
+        // seit 3.3.3: der Chepesch des Sandgrabs (gehalten wie ein Schwert)
+        ModModelProvider.flat(items, DungeonSpoils.KHOPESH.get());
         rimeBow(items, DungeonSpoils.RIME_BOW.get());
         depthCompass(items, DungeonSpoils.DEPTH_COMPASS.get());
         // seit 3.2.8: Manuels Würfel

@@ -1105,6 +1105,107 @@ def frost_heart() -> Image.Image:
     return c.image(prefer=("core", "gem", "metal"))
 
 
+def catmull(points: list[tuple[float, float]], steps: int = 40) -> list[tuple[float, float]]:
+    """Eine glatte Linie durch die Punkte (Catmull-Rom), {@code steps} Stücke je Abschnitt."""
+    pts = [points[0]] + list(points) + [points[-1]]
+    out = []
+    for i in range(1, len(pts) - 2):
+        p0, p1, p2, p3 = pts[i - 1], pts[i], pts[i + 1], pts[i + 2]
+        for k in range(steps):
+            t = k / steps
+            t2, t3 = t * t, t * t * t
+            out.append(tuple(0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2
+                                    + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3) for j in (0, 1)))
+    out.append(points[-1])
+    return out
+
+
+# seit 3.3.3: das Sandgrab
+SUN_BRONZE = st.ramp("#a8702e", dark=0.16, light=0.94, cool=20, warm=70, chroma_dark=1.15)
+LAPIS = st.ramp("#2a4fb0", dark=0.16, light=0.9, cool=255, warm=220)
+EBONY = st.ramp("#3a2a24", dark=0.1, light=0.62, cool=15)
+CARNELIAN = st.ramp("#d0502a", dark=0.24, light=0.97, cool=10, warm=40)
+
+
+def khopesh() -> Image.Image:
+    """Chepesch: unten ein Knauf aus Lapislazuli, der Griff aus Ebenholz mit einem Goldband, ein kleines Parierstück aus Gold, dann der
+    gerade Hals aus Sonnenbronze; darüber steigt die Sichel auf und biegt sich wie ein Fragezeichen nach vorn und hinab – außen die blanke
+    goldene Schneide, innen der dunkle Rücken, im Bauch der Klinge eine Einlage aus Lapislazuli."""
+    neck_end = 8.4
+    spine = catmull([(6.5, 9.5), (7.1, 7.3), (8.2, 5.0), (9.9, 3.2), (11.9, 2.3), (13.5, 2.7), (14.4, 4.1), (14.3, 5.9)])
+    n = len(spine)
+    tang = []
+    for i in range(n):
+        (ax_, ay_), (bx_, by_) = spine[max(0, i - 1)], spine[min(n - 1, i + 1)]
+        ln = math.hypot(bx_ - ax_, by_ - ay_) or 1.0
+        tang.append(((bx_ - ax_) / ln, (by_ - ay_) / ln))
+    run = [0.0]
+    for i in range(1, n):
+        run.append(run[-1] + math.hypot(spine[i][0] - spine[i - 1][0], spine[i][1] - spine[i - 1][1]))
+
+    def half(t: float) -> float:
+        """Die halbe Breite der Klinge: schmal am Hals, breit im Bauch, spitz am Haken."""
+        if t < 0.45:
+            return 0.6 + 1.2 * math.sin(t / 0.45 * math.pi / 2)
+        return 0.22 + 1.58 * (1.0 - (t - 0.45) / 0.55) ** 0.85
+
+    def fn(x: float, y: float) -> Px | None:
+        s, off = along(x, y)
+        a = abs(off)
+        lit = off > 0
+        # die Sichel: der nächste Punkt der Leitlinie, wie weit, auf welcher Seite
+        k = min(range(n), key=lambda i: (x - spine[i][0]) ** 2 + (y - spine[i][1]) ** 2)
+        dist = math.hypot(x - spine[k][0], y - spine[k][1])
+        t = run[k] / run[-1]
+        tx, ty = tang[k]
+        outer = tx * (y - spine[k][1]) - ty * (x - spine[k][0]) < 0    # links der Laufrichtung: die gewölbte Seite
+        w = half(t)
+        inside = dist <= w and (k < n - 1 or dist < w) and (k > 0 or (x - spine[0][0]) * tx + (y - spine[0][1]) * ty > -0.2)
+        if inside and s > neck_end - 0.4:
+            if outer and dist > w - 0.55:
+                return ("E", 6 if t < 0.7 else 5)                      # die Schneide außen
+            if not outer and dist > w - 0.5:
+                return ("A", 2)                                        # der Rücken innen
+            if 0.14 < t < 0.62 and dist < 0.42 and w > 1.0:
+                return ("L", 5 if t < 0.4 else 4)                      # die Einlage aus Lapislazuli
+            return ("A", 5 if outer else 4) if t < 0.85 else ("A", 4)
+        if 6.2 < s <= neck_end and a < 0.6:
+            return ("A", 4 if lit else 3)                              # der Hals
+        if 5.4 < s <= 6.2 and a < 1.25:
+            return ("G", 5 if lit else 3)                              # das Parierstück
+        if 1.9 < s <= 5.4 and a < 0.66:
+            if 3.5 < s < 4.0:
+                return ("G", 5 if lit else 4)                          # das Goldband
+            return ("W", 4 if lit else 2)                              # der Griff aus Ebenholz
+        if math.hypot(s - 1.3, off) < 1.05:
+            return ("L", 5 if off > 0 else 3)                          # der Knauf
+        return None
+    return render(raster(fn), {"A": SUN_BRONZE, "E": GOLD, "G": GOLD, "W": EBONY, "L": LAPIS}, prefer=("E", "L", "A", "G", "W"))
+
+
+def scarab_amulet() -> Image.Image:
+    """Skarabäus-Amulett: an einer Goldkette ein geflügelter Skarabäus – Kopf und Flügeldecken aus Lapislazuli mit goldener Naht und
+    goldenem Halsschild, seitlich die ausgebreiteten Flügel und Beine aus Gold, über dem Kopf die rote Sonnenscheibe aus Karneol, die er
+    jeden Morgen heraufrollt."""
+    c = acc.Canvas()
+    acc.chain(c, GOLD, bottom=5.6)
+    sun = acc.ell(7.5, 6.4, 1.3, 1.3)
+    c.shade(sun, CARNELIAN, "sun", cuts=(-0.2, 0.3, 0.7, 0.9), low=2)
+    head = acc.ell(7.5, 8.4, 1.4, 0.9)
+    c.shade(head, LAPIS, "head", cuts=(0.0, 0.4, 0.75, 0.93), low=1)
+    body = acc.ell(7.5, 11.6, 3.0, 3.1)
+    c.shade(body, LAPIS, "gem", cuts=(-0.1, 0.35, 0.7, 0.9), low=1)
+    for y in range(10, 15):
+        c.put(7, y, GOLD, "metal", 3)                                  # die Naht der Flügeldecken
+    for x in range(6, 10):
+        c.put(x, 9, GOLD, "metal", 4 if x < 8 else 3)                  # der Halsschild
+    for (x, y, level) in ((3, 10, 5), (2, 10, 4), (1, 11, 3), (3, 11, 4), (12, 10, 4), (13, 10, 3), (14, 11, 2), (12, 11, 3)):
+        c.put(x, y, GOLD, "wing", level)                               # die Flügel
+    for (x, y) in ((4, 10), (11, 10), (4, 13), (11, 13)):
+        c.put(x, y, GOLD, "metal", 3)                                  # die Beine
+    return c.image(prefer=("sun", "gem", "head", "metal", "wing", "chain"))
+
+
 def abyss_pearl() -> Image.Image:
     """Tiefenperle: an einer Kette aus Meersilber eine schwarze Perle mit grünblauem Schimmer, gefasst in eine kleine Muschel aus
     grüner Bronze."""
@@ -1180,6 +1281,9 @@ def build(put: Callable[[str, Image.Image], None]) -> None:
     put("item/forge_heart", forge_heart())
     put("item/frost_heart", frost_heart())
     put("item/abyss_pearl", abyss_pearl())
+    # seit 3.3.3: die Beute des Sandgrabs
+    put("item/khopesh", khopesh())
+    put("item/scarab_amulet", scarab_amulet())
 
 
 if __name__ == "__main__":

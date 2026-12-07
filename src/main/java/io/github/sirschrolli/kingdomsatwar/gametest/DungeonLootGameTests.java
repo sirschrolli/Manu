@@ -88,6 +88,8 @@ final class DungeonLootGameTests {
             DungeonLootGameTests::exchange);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ONLY_PLAYERS = test("dungeon_only_players",
             DungeonLootGameTests::onlyPlayers);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TOMB = test("dungeon_spoils_tomb",
+            DungeonLootGameTests::tomb);
 
     private static final List<ResourceKey<LootTable>> TABLES = List.of(ModLootTables.DUNGEON_ROOM, ModLootTables.DUNGEON_TREASURE,
             ModLootTables.DUNGEON_SECRET, ModLootTables.DUNGEON_LOCKED, ModLootTables.DUNGEON_VAULT);
@@ -102,7 +104,7 @@ final class DungeonLootGameTests {
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
         for (DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> test : List.of(FLOORS, RARE, THEMES, SPOILS, CARRIED, EXCHANGE,
-                ONLY_PLAYERS)) {
+                ONLY_PLAYERS, TOMB)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 400, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -579,6 +581,103 @@ final class DungeonLootGameTests {
                 helper.fail(String.join("; ", late));
             }
         });
+    }
+
+    /**
+     * Die Beute des Sandgrabs (3.3.3): Der Chepesch ist ein Schwert mit halbem Schwunghieb, und sein Haken reißt Schilde fünf Sekunden
+     * lang beiseite. Das Skarabäus-Amulett lässt seinen Träger nicht blenden (nur ein Boss kann es) und lässt ihn unter zwei Herzen neu
+     * erwachen – einmal, dann ruht es zwei Minuten.
+     */
+    private static void tomb(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<String> problems = new ArrayList<>();
+        List<Entity> spawned = new ArrayList<>();
+        ServerPlayer hero = MageGameTests.survivalPlayer(helper, "Grabraeuber", new EmbeddedChannel[1], 0);
+        DungeonGameTests.vulnerable(hero);
+        BlockPos base = helper.absolutePos(new BlockPos(4, 2, 4));
+        DungeonGameTests.teleport(hero, base);
+        Runnable cleanup = () -> {
+            spawned.forEach(Entity::discard);
+            io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.wakeScarab(hero);
+            level.getServer().getPlayerList().remove(hero);
+        };
+        try {
+            // ---- der Chepesch
+            if (!DungeonSpoils.themed(DungeonTheme.TOMB).contains(DungeonSpoils.KHOPESH.get())
+                    || !DungeonSpoils.themed(DungeonTheme.TOMB).contains(AccessoryItems.get(Accessory.SCARAB_AMULET))) {
+                problems.add("Sandgrab: Chepesch und Skarabäus-Amulett sind nicht seine Beute");
+            }
+            ItemStack khopesh = new ItemStack(DungeonSpoils.KHOPESH.get());
+            if (!khopesh.is(net.minecraft.tags.ItemTags.SWORDS) || !khopesh.canPerformAction(net.neoforged.neoforge.common.ItemAbilities.SWORD_SWEEP)) {
+                problems.add("Chepesch: kein Schwert, kein Schwunghieb");
+            }
+            double sweep = 0.0;
+            double damage = 0.0;
+            for (var entry : khopesh.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS,
+                    net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY).modifiers()) {
+                if (entry.attribute().value() == net.minecraft.world.entity.ai.attributes.Attributes.SWEEPING_DAMAGE_RATIO.value()) {
+                    sweep += entry.modifier().amount();
+                }
+                if (entry.attribute().value() == net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE.value()) {
+                    damage += entry.modifier().amount();
+                }
+            }
+            if (Math.abs(sweep - DungeonSpoils.KHOPESH_SWEEP) > 0.001 || Math.abs(damage - 6.5) > 0.001) {
+                problems.add("Chepesch: Schwunghieb " + sweep + " statt " + DungeonSpoils.KHOPESH_SWEEP + ", Schaden " + damage + " statt 6.5");
+            }
+            hero.setItemInHand(InteractionHand.MAIN_HAND, khopesh);
+            if (hero.getSecondsToDisableBlocking() < 5.0f) {
+                problems.add("Chepesch: reißt Schilde nur " + hero.getSecondsToDisableBlocking() + " s beiseite");
+            }
+            hero.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+
+            // ---- das Skarabäus-Amulett: nicht blenden – außer ein Boss
+            WornAccessories.set(hero, Worn.EMPTY.with(1, new ItemStack(AccessoryItems.get(Accessory.SCARAB_AMULET))));
+            hero.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.BLINDNESS, 100, 0));
+            if (hero.hasEffect(MobEffects.BLINDNESS)) {
+                problems.add("Skarabäus-Amulett: geblendet");
+            }
+            Mob pharaoh = zombie(level, base.offset(3, 0, 3), spawned);
+            pharaoh.addTag(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonFurnisher.BOSS_TAG);
+            hero.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.BLINDNESS, 100, 0), pharaoh);
+            if (!hero.hasEffect(MobEffects.BLINDNESS)) {
+                problems.add("Skarabäus-Amulett: schützt auch vor der Blindheit eines Bosses");
+            }
+            hero.removeEffect(MobEffects.BLINDNESS);
+
+            // ---- die Wiedergeburt: unter zwei Herzen Regeneration und ein Schild aus Gold, dann zwei Minuten Ruhe
+            io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.wakeScarab(hero);
+            hero.setHealth(8.0f);
+            hero.damageCooldownTime = 0;
+            hero.hurtServer(level, level.damageSources().generic(), 5.0f);
+            if (!hero.isAlive() || !hero.hasEffect(MobEffects.REGENERATION) || hero.getAbsorptionAmount() < 3.9f) {
+                problems.add("Skarabäus-Amulett: kein neues Erwachen bei " + hero.getHealth() + " Leben (Regeneration "
+                        + hero.hasEffect(MobEffects.REGENERATION) + ", Schild " + hero.getAbsorptionAmount() + ")");
+            }
+            hero.removeEffect(MobEffects.REGENERATION);
+            hero.removeEffect(MobEffects.ABSORPTION);
+            hero.setAbsorptionAmount(0.0f);
+            hero.setHealth(8.0f);
+            hero.damageCooldownTime = 0;
+            hero.hurtServer(level, level.damageSources().generic(), 5.0f);
+            if (hero.hasEffect(MobEffects.REGENERATION)) {
+                problems.add("Skarabäus-Amulett: erwacht gleich noch einmal");
+            }
+            // ohne Amulett: nichts
+            io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.wakeScarab(hero);
+            WornAccessories.set(hero, Worn.EMPTY);
+            hero.setHealth(8.0f);
+            hero.damageCooldownTime = 0;
+            hero.hurtServer(level, level.damageSources().generic(), 5.0f);
+            if (hero.hasEffect(MobEffects.REGENERATION)) {
+                problems.add("Skarabäus-Amulett: wirkt auch ohne Amulett");
+            }
+        } catch (RuntimeException e) {
+            cleanup.run();
+            throw e;
+        }
+        cleanup.run();
+        finish(helper, problems);
     }
 
     // =====================================================================================

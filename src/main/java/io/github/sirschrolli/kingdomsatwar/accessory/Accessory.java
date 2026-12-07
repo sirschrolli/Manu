@@ -93,7 +93,12 @@ public enum Accessory {
     /** Frostherz (Eis): Du erfrierst nie; wer dich im Nahkampf trifft, erstarrt halb. */
     FROST_HEART("frost_heart", AccessorySlot.NECKLACE, Rarity.EPIC, MOVEMENT_SPEED, 0.04),
     /** Tiefenperle (Versunkenes): im Wasser die Meereskraft – atmen, sehen und graben unter Wasser –, dazu schneller schwimmen. */
-    ABYSS_PEARL("abyss_pearl", AccessorySlot.NECKLACE, Rarity.EPIC, SWIM_SPEED, 0.3);
+    ABYSS_PEARL("abyss_pearl", AccessorySlot.NECKLACE, Rarity.EPIC, SWIM_SPEED, 0.3),
+    /**
+     * Seit 3.3.3: Skarabäus-Amulett (Sandgrab): Blindheit wirkt nicht; bringt dich ein Treffer unter zwei Herzen, erwachst du neu
+     * (Regeneration und ein Schild aus Gold – dann ruht der Skarabäus zwei Minuten).
+     */
+    SCARAB_AMULET("scarab_amulet", AccessorySlot.NECKLACE, Rarity.EPIC, MAX_HEALTH, 2.0);
 
     private final String id;
     private final AccessorySlot slot;
@@ -132,7 +137,7 @@ public enum Accessory {
     /** Dungeonbeute (seit 3.2.5): gibt es nur in den Dungeons – ohne Rezept, nicht als Belohnung, nicht als Glücksfund. */
     public boolean dungeon() {
         return switch (this) {
-            case TRAP_FINDER_AMULET, MIRROR_RING, TRUTH_TALISMAN, DEATHWATCH_RING, FORGE_HEART, FROST_HEART, ABYSS_PEARL -> true;
+            case TRAP_FINDER_AMULET, MIRROR_RING, TRUTH_TALISMAN, DEATHWATCH_RING, FORGE_HEART, FROST_HEART, ABYSS_PEARL, SCARAB_AMULET -> true;
             default -> false;
         };
     }

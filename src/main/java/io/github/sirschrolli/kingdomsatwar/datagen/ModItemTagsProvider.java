@@ -229,6 +229,8 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
         // die Waffen der Dungeonarten (3.2.7): Sichel, Hammer und Dolch wie Schwerter, der Raureifbogen wie jeder Bogen
         add(ItemTags.SWORDS, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.GRAVE_SICKLE,
                 io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.EMBER_HAMMER, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.TIDE_DAGGER);
+        // der Chepesch (3.3.3): ein Schwert – so geht auch sein Schwunghieb
+        add(ItemTags.SWORDS, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.KHOPESH);
         add(ItemTags.BOW_ENCHANTABLE, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.RIME_BOW);
         add(ItemTags.DURABILITY_ENCHANTABLE, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.RIME_BOW);
         add(ItemTags.VANISHING_ENCHANTABLE, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.RIME_BOW);

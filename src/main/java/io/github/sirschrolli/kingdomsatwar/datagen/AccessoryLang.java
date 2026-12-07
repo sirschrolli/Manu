@@ -115,6 +115,12 @@ final class AccessoryLang {
                 "Eine schwarze Perle, die unter Wasser leuchtet – nur in den versunkenen Tempeln zu finden.");
         text.add("lore.kingdomsatwar.abyss_pearl.2", "In water: Conduit Power – breathe, see and dig under water",
                 "Im Wasser: Meereskraft – atmen, sehen und graben unter Wasser");
+        // seit 3.3.3: das Kleinod der Sandgräber
+        item(text, "scarab_amulet", "Scarab Amulet", "Skarabäus-Amulett",
+                "A scarab of lapis and gold that rolls the sun up every morning – found only in the sand tombs.",
+                "Ein Skarabäus aus Lapislazuli und Gold, der jeden Morgen die Sonne heraufrollt – nur in den Sandgräbern zu finden.");
+        text.add("lore.kingdomsatwar.scarab_amulet.2", "Only bosses can blind you; fall below two hearts and you rise anew (every 2 minutes)",
+                "Nur Bosse können dich blenden; fällst du unter zwei Herzen, erwachst du neu (alle 2 Minuten)");
 
         // --- Plätze und Tooltip ---
         text.add("accessory.kingdomsatwar.slot.back", "Back (backpack)", "Rücken (Rucksack)");

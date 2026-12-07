@@ -203,6 +203,11 @@ public final class SpoilsEvents {
                 && attacker.isAlive() && WornAccessories.wears(player, Accessory.MIRROR_RING)) {
             mirrorAlly(level, player, attacker);
         }
+        // das Skarabäus-Amulett (3.3.3): Wer unter zwei Herzen fällt (und noch lebt), erwacht neu
+        if (target instanceof ServerPlayer player && player.isAlive() && player.getHealth() <= SCARAB_THRESHOLD
+                && WornAccessories.wears(player, Accessory.SCARAB_AMULET)) {
+            rebirth(level, player);
+        }
         // Spiegelschlag: kurz darauf noch einmal, mit halbem Schaden
         if (!echoing && source.getEntity() instanceof ServerPlayer player && source.getDirectEntity() == player && target != player) {
             int strike = EnchantPower.level(player.getMainHandItem(), DungeonEnchantments.MIRROR_STRIKE);
@@ -233,6 +238,60 @@ public final class SpoilsEvents {
                     false, true, true));
             attacker.setTicksFrozen(Math.max(attacker.getTicksFrozen(), attacker.getTicksRequiredToFreeze()));
             level.sendParticles(ParticleTypes.SNOWFLAKE, attacker.getX(), attacker.getY(0.6), attacker.getZ(), 12, 0.3, 0.4, 0.3, 0.02);
+        }
+    }
+
+    /** Seit 3.3.3: Unter so viel Leben (zwei Herzen) erwacht der Träger des Skarabäus-Amuletts neu … */
+    public static final float SCARAB_THRESHOLD = 4.0f;
+    /** … und so lange ruht der Skarabäus danach (Ticks: zwei Minuten). */
+    public static final int SCARAB_PAUSE = 2400;
+    /** Die Wiedergeburt: so lange Regeneration II, so lange ein Schild aus Gold (Absorption I, zwei Herzen) – in Ticks. */
+    public static final int SCARAB_REGENERATION = 100;
+    public static final int SCARAB_ABSORPTION = 200;
+
+    /** Wann der Skarabäus wieder wach ist (Ticks des Servers). */
+    private static final Map<UUID, Integer> SCARAB_READY = new HashMap<>();
+
+    /**
+     * Das Skarabäus-Amulett (3.3.3): Der Skarabäus rollt die Sonne neu herauf – Regeneration II (5 s) und ein Schild aus Gold (zwei Herzen,
+     * 10 s), goldener Sand wirbelt um den Träger. Danach ruht er zwei Minuten. {@code true}, wenn er erwacht ist.
+     */
+    public static boolean rebirth(ServerLevel level, ServerPlayer player) {
+        int now = level.getServer().getTickCount();
+        Integer ready = SCARAB_READY.get(player.getUUID());
+        if (ready != null && now < ready) {
+            return false;
+        }
+        SCARAB_READY.put(player.getUUID(), now + SCARAB_PAUSE);
+        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, SCARAB_REGENERATION, 1));
+        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.ABSORPTION, SCARAB_ABSORPTION, 0));
+        level.sendParticles(new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SAND.defaultBlockState()), player.getX(), player.getY(1.0),
+                player.getZ(), 30, 0.6, 0.5, 0.6, 0.0);
+        level.sendParticles(ParticleTypes.WAX_ON, player.getX(), player.getY(0.6), player.getZ(), 16, 0.5, 0.7, 0.5, 0.4);
+        level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY(0.5), player.getZ(), 8, 0.3, 0.6, 0.3, 0.05);
+        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.9f, 1.5f);
+        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SAND_BREAK, SoundSource.PLAYERS, 1.0f, 0.7f);
+        player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.scarab_amulet.rebirth").withColor(0xF2C14A));
+        if (SCARAB_READY.size() > 256) {
+            SCARAB_READY.values().removeIf(at -> at < now);
+        }
+        return true;
+    }
+
+    /** Für die Spieltests: Der Skarabäus ist (wieder) wach. */
+    public static void wakeScarab(Player player) {
+        SCARAB_READY.remove(player.getUUID());
+    }
+
+    /**
+     * Das Skarabäus-Amulett (3.3.3): Blindheit legt sich nicht über die Augen seines Trägers – Sand, Rauch und Flüche nicht; nur was ein
+     * Wächter, Endgegner oder Boss wirkt, wirkt weiter.
+     */
+    @SubscribeEvent
+    static void onEffect(net.neoforged.neoforge.event.entity.living.MobEffectEvent.Applicable event) {
+        if (event.getEffectInstance().is(net.minecraft.world.effect.MobEffects.BLINDNESS) && event.getEntity() instanceof Player player
+                && (event.getEffectSource() == null || !guardian(event.getEffectSource())) && WornAccessories.wears(player, Accessory.SCARAB_AMULET)) {
+            event.setResult(net.neoforged.neoforge.event.entity.living.MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
         }
     }
 

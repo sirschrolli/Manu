@@ -46,6 +46,14 @@ final class DungeonSpoilsLang {
                 "Meersilber, die Parierstange eine brechende Welle, der Knauf eine Perle – nur in den versunkenen Tempeln zu finden");
         text.add("lore.kingdomsatwar.tide_dagger.2", "Quick; strikes three quarters harder from behind, and harder still in water and rain",
                 "Schnell; trifft von hinten um drei Viertel härter, im Wasser und im Regen noch mehr");
+        // seit 3.3.3: die Waffe der Sandgräber
+        text.add("item.kingdomsatwar.khopesh", "Khopesh", "Chepesch");
+        text.add("lore.kingdomsatwar.khopesh.1", "A sickle sword of sun bronze, its hook worn bright – found only in the sand tombs",
+                "Ein Sichelschwert aus Sonnenbronze, der Haken blank gewetzt – nur in den Sandgräbern zu finden");
+        text.add("lore.kingdomsatwar.khopesh.2", "Its curve cuts the foes beside your target too; its hook tears shields aside",
+                "Sein Bogen trifft auch die Gegner neben dem Ziel; sein Haken reißt Schilde beiseite");
+        text.add("message.kingdomsatwar.scarab_amulet.rebirth", "The scarab stirs – the sun rises in you once more!",
+                "Der Skarabäus regt sich – die Sonne geht in dir wieder auf!");
 
         // --- Die Wächterrüstung ---
         text.add("item.kingdomsatwar.dungeon_warden_helmet", "Dungeon Warden Helmet", "Wächterhelm");

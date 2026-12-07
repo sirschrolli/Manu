@@ -85,6 +85,9 @@ public final class DungeonSpoils {
     /** Seit 3.2.7: das Meersilber des Gezeitendolchs – leicht und scharf. */
     public static final ToolMaterial DAGGER_MATERIAL = new ToolMaterial(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1500, 8.0f, 2.5f, 18,
             ItemTags.DIAMOND_TOOL_MATERIALS);
+    /** Seit 3.3.3: die Sonnenbronze des Chepesch – gehärtet in den Gräbern der Wüste. */
+    public static final ToolMaterial KHOPESH_MATERIAL = new ToolMaterial(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1600, 8.0f, 3.0f, 15,
+            ItemTags.DIAMOND_TOOL_MATERIALS);
 
     public static final ResourceKey<EquipmentAsset> WARDEN_ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID, KingdomsAtWar.id("dungeon_warden"));
     /** Die Wächterrüstung: so fest wie Diamant, etwas zäher. */
@@ -118,9 +121,36 @@ public final class DungeonSpoils {
     /** Gezeitendolch (Versunkenes): schnell; von hinten, im Wasser und im Regen härter. */
     public static final DeferredItem<TideDaggerItem> TIDE_DAGGER = weapon("tide_dagger", TideDaggerItem::new,
             p -> p.sword(DAGGER_MATERIAL, 1.5f, -1.6f).rarity(Rarity.EPIC));
+    /**
+     * Seit 3.3.3: Chepesch (Sandgrab) – ein Sichelschwert. Sein Bogen trifft die Gegner neben dem Ziel mit halber Wucht (der Schwunghieb
+     * eines Schwerts mit eingebauter Schwungkraft I), und sein Haken reißt Schilde für fünf Sekunden beiseite (wie eine Axt).
+     */
+    public static final DeferredItem<Item> KHOPESH = weapon("khopesh", Item::new,
+            p -> p.sword(KHOPESH_MATERIAL, DungeonSpoils.KHOPESH_DAMAGE, DungeonSpoils.KHOPESH_SPEED).attributes(khopeshAttributes())
+                    .component(DataComponents.WEAPON, new net.minecraft.world.item.component.Weapon(1,
+                            net.minecraft.world.item.component.Weapon.AXE_DISABLES_BLOCKING_FOR_SECONDS))
+                    .rarity(Rarity.EPIC));
 
     public static List<DeferredItem<? extends Item>> weapons() {
-        return List.of(CRYPT_BLADE, FROST_SPEAR, TIDE_ANCHOR, GRAVE_SICKLE, EMBER_HAMMER, RIME_BOW, TIDE_DAGGER);
+        return List.of(CRYPT_BLADE, FROST_SPEAR, TIDE_ANCHOR, GRAVE_SICKLE, EMBER_HAMMER, RIME_BOW, TIDE_DAGGER, KHOPESH);
+    }
+
+    /** Der Chepesch: Schaden und Tempo wie ein Schwert (etwas langsamer), dazu der halbe Schwunghieb. */
+    public static final float KHOPESH_DAMAGE = 3.5f;
+    public static final float KHOPESH_SPEED = -2.5f;
+    public static final double KHOPESH_SWEEP = 0.5;
+
+    private static net.minecraft.world.item.component.ItemAttributeModifiers khopeshAttributes() {
+        var hand = net.minecraft.world.entity.EquipmentSlotGroup.MAINHAND;
+        var add = net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE;
+        return net.minecraft.world.item.component.ItemAttributeModifiers.builder()
+                .add(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                        Item.BASE_ATTACK_DAMAGE_ID, KHOPESH_DAMAGE + KHOPESH_MATERIAL.attackDamageBonus(), add), hand)
+                .add(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED, new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                        Item.BASE_ATTACK_SPEED_ID, KHOPESH_SPEED, add), hand)
+                .add(net.minecraft.world.entity.ai.attributes.Attributes.SWEEPING_DAMAGE_RATIO, new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                        KingdomsAtWar.id("khopesh_sweep"), KHOPESH_SWEEP, add), hand)
+                .build();
     }
 
     /** Seit 3.2.7: die Seelen, die eine Grabsichel gefangen hat (0–5). */
@@ -139,7 +169,8 @@ public final class DungeonSpoils {
             case FORGE -> List.of(EMBER_HAMMER.get(), AccessoryItems.get(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.FORGE_HEART));
             case ICE -> List.of(FROST_SPEAR.get(), RIME_BOW.get(), AccessoryItems.get(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.FROST_HEART));
             case SUNKEN -> List.of(TIDE_ANCHOR.get(), TIDE_DAGGER.get(), AccessoryItems.get(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.ABYSS_PEARL));
-            case TOMB -> List.of(CRYPT_BLADE.get(), AccessoryItems.get(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.DEATHWATCH_RING));
+            // seit 3.3.3: der Chepesch und das Skarabäus-Amulett
+            case TOMB -> List.of(KHOPESH.get(), AccessoryItems.get(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.SCARAB_AMULET));
         };
     }
 
