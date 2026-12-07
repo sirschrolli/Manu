@@ -722,8 +722,8 @@ Frau), Name mit Titel (`entity.kingdomsatwar.dungeon_trader.titled[_female]`, vi
 fort: alle zwei Sekunden zurück), Seelenlaterne in der Hand (fällt nicht), unverwundbar außer gegen `BYPASSES_INVULNERABILITY`, nicht
 schiebbar, verschwindet nie. Handel wie beim fahrenden Händler: `Trading.open`, Handelsgrenze und Pause in Echtzeit, Rabatt nur durch
 Ansehen (`Trading.discount` gibt Reichsrabatt und Kriegsaufschlag nur `VillagerEntity`); Vampire weist er ab. Angebote
-(`DungeonTrader.offers`, Bronze): Karte `DungeonMaps.OFFER` 162, Gewölbeschlüssel 324, Schriftrolle der Heimkehr 243, Seelenglöckchen
-324, Kompass der Tiefe 405, Fallenfinder-Amulett 486. Aussehen: `DungeonTraderRenderer` (Bürgermodell mit `HOOD | ROBE | QUIVER |
+(`DungeonTrader.offers`, Bronze; seit 3.3.3 das Doppelte): Karte `DungeonMaps.OFFER` 324, Gewölbeschlüssel 648, Schriftrolle der
+Heimkehr 486, Seelenglöckchen 648, Kompass der Tiefe 810, Fallenfinder-Amulett 972. Aussehen: `DungeonTraderRenderer` (Bürgermodell mit `HOOD | ROBE | QUIVER |
 POUCH`), Häute `dungeon_trader_1..3` aus `tools/generate_villagers.py` (`dungeon_trader`), Spawn-Ei aus `tools/items_eggs.py`.
 
 **Die Stände** (`dungeon/DungeonTraders`): alle drei Sekunden je Spieler (kein Zuschauer) die Dörfer im Umkreis von 80

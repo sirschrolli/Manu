@@ -110,7 +110,7 @@ final class DungeonTraderGameTests {
         DungeonGameTests.check(helper, cleanup, offers.size() == 6, offers.size() + " Angebote (erwartet: sechs)");
         DungeonGameTests.check(helper, cleanup, offers.getFirst().special().equals(DungeonMaps.OFFER), "die Karte ist nicht das erste Angebot");
         for (Trading.Offer offer : offers) {
-            DungeonGameTests.check(helper, cleanup, offer.giveCoins() >= 162 && offer.give().isEmpty(),
+            DungeonGameTests.check(helper, cleanup, offer.giveCoins() >= DungeonTrader.MAP_PRICE && offer.giveCoins() >= 324 && offer.give().isEmpty(),
                     "zu billig oder kein Verkauf: " + offer.get() + " für " + offer.giveCoins());
         }
         int key = -1;

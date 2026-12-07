@@ -72,13 +72,19 @@ public class DungeonTrader extends PathfinderMob implements CoinTrader {
     /** Von hier wird er zurückgeholt (geschoben, gestoßen, durch eine Tür geirrt). */
     private static final double STRAY = 4.0;
 
-    // ---- die Preise (in Bronze; ein Silber sind 9, ein Gold 81) – alles sehr teuer
-    public static final int MAP_PRICE = 162;
-    public static final int KEY_PRICE = 324;
-    public static final int SCROLL_PRICE = 243;
-    public static final int CHIME_PRICE = 324;
-    public static final int COMPASS_PRICE = 405;
-    public static final int AMULET_PRICE = 486;
+    // ---- die Preise (in Bronze; ein Silber sind 9, ein Gold 81) – alles sehr teuer, seit 3.3.3 doppelt so teuer wie vorher
+    /** Eine Karte: 4 Gold (bis 3.3.2: 2). */
+    public static final int MAP_PRICE = 324;
+    /** Ein Gewölbeschlüssel: 8 Gold (bis 3.3.2: 4). */
+    public static final int KEY_PRICE = 648;
+    /** Die Schriftrolle der Heimkehr: 6 Gold (bis 3.3.2: 3). */
+    public static final int SCROLL_PRICE = 486;
+    /** Das Seelenglöckchen: 8 Gold (bis 3.3.2: 4). */
+    public static final int CHIME_PRICE = 648;
+    /** Der Kompass der Tiefe: 10 Gold (bis 3.3.2: 5). */
+    public static final int COMPASS_PRICE = 810;
+    /** Das Fallenfinder-Amulett: 12 Gold (bis 3.3.2: 6). */
+    public static final int AMULET_PRICE = 972;
 
     private String personName = "";
     private @Nullable BlockPos home;
