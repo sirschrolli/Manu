@@ -448,8 +448,34 @@ final class DungeonCurseGameTests {
         DungeonGameTests.teleport(player, hatch.above());
         NeoForge.EVENT_BUS.post(new PlayerTickEvent.Post(player));
         DungeonGameTests.check(helper, cleanup, level.getBlockState(hatch).getValue(TrapDoorBlock.OPEN), "Falltüren: die Falltür klappt nicht weg");
-        cleanup.run();
-        helper.succeed();
+        // der Totenpriester heilt, wer verwundet um ihn steht (alle zwei Sekunden, drei Leben)
+        Mob priest = mobs.stream().filter(m -> m.entityTags().contains(DungeonCurses.PRIEST_TAG)).findFirst().orElseThrow();
+        priest.setNoAi(true);
+        // (die anderen Gegner fort: ihre Pfeile und Hiebe gelten dem Spieler und träfen sonst den Priester, neben dem er steht)
+        for (Mob mob : mobs) {
+            if (mob != priest) {
+                mob.discard();
+            }
+        }
+        BlockPos near = free(level, priest.blockPosition(), p -> p.distSqr(priest.blockPosition()) >= 4);
+        DungeonGameTests.check(helper, cleanup, near != null, "Totenpriester: kein Platz neben ihm");
+        Mob hurt = mob(level, near, true);
+        hurt.setHealth(4.0f);
+        DungeonGameTests.teleport(player, priest.blockPosition());
+        // (der Chunk bleibt geladen: der Testspieler hält ihn nicht von selbst)
+        int chunkX = priest.blockPosition().getX() >> 4;
+        int chunkZ = priest.blockPosition().getZ() >> 4;
+        level.setChunkForced(chunkX, chunkZ, true);
+        Runnable release = () -> {
+            level.setChunkForced(chunkX, chunkZ, false);
+            cleanup.run();
+        };
+        helper.runAfterDelay(45, () -> {
+            DungeonGameTests.check(helper, release, hurt.getHealth() > 4.0f, "Totenpriester: er heilt nicht (" + hurt.getHealth() + " Leben; Priester "
+                    + priest.getRemovalReason() + ", Verwundeter " + hurt.getRemovalReason() + ")");
+            release.run();
+            helper.succeed();
+        });
     }
 
     // =====================================================================================

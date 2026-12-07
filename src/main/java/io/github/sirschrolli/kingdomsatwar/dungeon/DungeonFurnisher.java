@@ -355,6 +355,9 @@ public final class DungeonFurnisher {
                         }
                     }
                     this.chestAt(doorX + dir.getStepX() * 3, y0, doorZ + dir.getStepZ() * 3, dir.getOpposite(), ModLootTables.DUNGEON_ROOM);
+                    // (eine Laterne an der Decke: durch die offene Tür sieht man die Truhe schimmern)
+                    this.set(doorX + dir.getStepX() * 2, y0 + 3, doorZ + dir.getStepZ() * 2, Blocks.LANTERN.defaultBlockState()
+                            .setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
                     this.b.door(doorX, y0, doorZ, Blocks.IRON_DOOR, dir.getOpposite());
                     this.set(doorX, y0 + 2, doorZ, this.s.trim());
                     this.set(leverX, y0 + 1, leverZ, Blocks.LEVER.defaultBlockState()

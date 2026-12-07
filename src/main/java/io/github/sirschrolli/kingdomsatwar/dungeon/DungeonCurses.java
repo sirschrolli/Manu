@@ -1278,8 +1278,10 @@ public final class DungeonCurses {
                     other.heal(3.0f);
                     Vec3 from = priest.position().add(0.0, priest.getBbHeight() * 0.8, 0.0);
                     Vec3 to = other.position().add(0.0, other.getBbHeight() * 0.6, 0.0);
-                    for (int k = 1; k < 8; k++) {
-                        Vec3 at = from.lerp(to, k / 8.0);
+                    // (dicht genug, dass es ein Faden ist – vier Flämmchen je Block)
+                    int parts = Math.max(8, (int) Math.ceil(from.distanceTo(to) * 4.0));
+                    for (int k = 1; k < parts; k++) {
+                        Vec3 at = from.lerp(to, k / (double) parts);
                         level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, at.x, at.y, at.z, 1, 0.02, 0.02, 0.02, 0.0);
                     }
                     level.sendParticles(ParticleTypes.HEART, to.x, to.y + 0.4, to.z, 1, 0.2, 0.1, 0.2, 0.0);

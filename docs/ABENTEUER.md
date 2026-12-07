@@ -766,27 +766,27 @@ Falltüren, Hebel, Ranken, Flut, Totenpriester, Sanduhr, Zeitschleife …).
 Fiebertraum (1 : 240 Übelkeit, sieben Sekunden), Staubige Kehle (Sprinten 0,2 Erschöpfung je Block dazu), Kein Sprint, Zäher Schlamm
 (auf `MUD` Tempo −45 %), Verlöschende Fackeln (`TorchBlock` im Umkreis von 6 gemerkt, nach `TORCH_LIFE` 1.200 Ticks Luft mit Rauch),
 Schatten im Rücken (1 : 90: ein Gegner der Dungeonart – `ModEntities`, weil die Mod Vanilla-Mobs beim Betreten ersetzt – ohne KI,
-unverwundbar, stumm, zwei Blöcke hinter dem Spieler; zerfließt, sobald er angesehen wird, nach 30 Ticks oder getroffen),
+unverwundbar, stumm, 2,3 Blöcke hinter dem Spieler; zerfließt, sobald er angesehen wird, nach 30 Ticks oder getroffen),
 Knochenhände (beim Gehen 1 : 60: Tempo und Sprungkraft −100 % für 50 Ticks, Knochenstaub), Verfluchtes Gold (jede Minute zwei
 Schaden durch Magie, wenn Gold aus den Truhen – Pfad mit „gold“ und Beutemarke – im Inventar liegt), Sanduhr (`HOURGLASS_TICKS`
 54.000; Warnungen bei 10/5/1 Minuten, dann `DungeonLoot.forfeit` und `DungeonWorlds.escape`), Flut. Ereignisse: Bleiches Blut
-(`LivingHealEvent` halb, außer kleiner Heilung ohne Trank), Pestbeulen (Treffer von Untoten: Gift fünf Sekunden), Sterblichkeit
+(`LivingHealEvent` halb, wenn mehr als ein Leben auf einmal kommt oder Regeneration wirkt – das Heilen aus der Sättigung bleibt), Pestbeulen (Treffer von Untoten: Gift fünf Sekunden), Sterblichkeit
 (`LivingUseTotemEvent` abgebrochen), Feiger Arm (`CriticalHitEvent`), Glücklose Hand (jeder fünfte Schlag abgebrochen), Ermüdung
 (0,6 Erschöpfung je Schlag), Stumpfe Klingen (+2 Abnutzung je Treffer und Pfeil), Rückschlag (25 % als Dornenschaden), Rostige
 Rüstung, Brüchige Schätze (ab sechs Schaden zu 25 % ein Stück Dungeonbeute zerbröselt), Geisterlicht (`MobEffectEvent.Applicable`:
-kein Leuchten), Leerer Magen (halbe Nahrung und Sättigung nach `Finish`), Saure Tränke (jeder zweite wird zu einem von sechs
-schlechten; Heilung wird Schaden), Stumme Glocken (Seelenglöckchen, Drachen-, Gezeiten- und Ziegenhorn: Benutzen abgebrochen).
+kein Leuchten), Leerer Magen (halbe Nahrung und Sättigung nach `Finish`), Saure Tränke (jeder zweite: Heilung wird Schaden und umgekehrt, jede andere
+Wirkung eine zufällige aus `SOUR` – was schadet, höchstens zehn Sekunden), Stumme Glocken (Seelenglöckchen, Drachen-, Gezeiten- und Ziegenhorn: Benutzen abgebrochen).
 Verfluchte Ringe: `WornAccessories.cursed` – `wears` falsch, `apply` mit leeren Summen (beim Betreten und Verlassen neu angelegt).
 Versiegtes Mana: `Mana` lädt nicht nach. Verblasste Runen: `DungeonBaneEvents.gatherDeadMagic` mit halber Stufe. Trügerische Zeichen:
 `SpoilsEvents` setzt dazu Marken aus `fakeTraps` an Stellen ohne Falle.
 
-**Gegner** (`DungeonCurses`, `DungeonFurnisher`): Rachsucht (`LivingDeathEvent`: alle Dungeongegner im Umkreis von 10 Stärke und
-Tempo, stapelnd bis II), Untote Wächter (der Wächter einer Ebene außer der letzten steht einmal mit halbem Leben wieder auf, Marke
+**Gegner** (`DungeonCurses`, `DungeonFurnisher`): Rachsucht (`LivingDeathEvent`: alle Dungeongegner im Umkreis von 10 bekommen Stärke
+und Tempo, mit jedem Tod eine Stufe mehr – Stärke bis III, Tempo bis II), Untote Wächter (der Wächter einer Ebene außer der letzten steht einmal mit halbem Leben wieder auf, Marke
 `RISEN`), Totenpriester (`priest` in `populate`: zwei von drei Kammern, Wachräumen und Hallen mit Gegnern; Skelett der Dungeonart mit
 violetter Lederkappe 0x3A1F52 und Seelenfackel, Marke `PRIEST_TAG`, +50 % Leben; alle 40 Ticks heilt er Dungeongegner im Umkreis von
 8 um drei, mit einem Strahl aus Seelenfeuer), Gepanzerte Feinde (`armor`: Skelette und Zombies in Eisen ohne Fallchance, sonst
-+10 Rüstung), Wut der Wächter (+100 % Leben), Lebendige Fässer (jedes dritte Fass – `mimic(pos)` – beißt beim Öffnen; Töpfe beim
-Zerschlagen), Verschlossene Treppe (`guardianFallen` hebt das Gitter erst ohne Gegner auf der Ebene – `DungeonGroupCurses.foesOnFloor`;
++10 Rüstung), Wut der Wächter (+100 % Leben), Lebendige Fässer (jedes dritte Fass – `DungeonBaneEvents.mimic(pos)` – beißt beim Öffnen; ebenso jeder
+dritte Topf beim Zerschlagen), Verschlossene Treppe (`guardianFallen` hebt das Gitter erst ohne Gegner auf der Ebene – `DungeonGroupCurses.foesOnFloor`;
 sonst leuchten sie auf; jeder Tod fragt mit `DungeonWorlds.recheckStairs` nach).
 
 **Was der Bau anders macht** (`DungeonFurnisher.curses(room)`, nach dem Einrichten): Zäher Schlamm (gewöhnliche Räume, Id durch 3
