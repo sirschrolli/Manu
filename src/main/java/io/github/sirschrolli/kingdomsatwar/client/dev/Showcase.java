@@ -385,6 +385,8 @@ final class Showcase {
                         DungeonRoomShowcase.rooms(steps);
                     } else if (scene.equals("manuel")) {
                         ManuelShowcase.manuel(steps);
+                    } else if (scene.equals("haendler")) {
+                        DungeonTraderShowcase.haendler(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {
