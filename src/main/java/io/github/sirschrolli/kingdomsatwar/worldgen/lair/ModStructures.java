@@ -541,6 +541,8 @@ public final class ModStructures {
                 case MIRROR -> spread(120, 40, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_019, castles);
                 // die Eingänge der Dungeons (3.2.5): man soll sie finden – etwa so oft wie den Tiefen Kerker
                 case DUNGEON -> spread(36, 12, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_021, castles);
+                // der Fallentempel (3.3.0): nur in Wüsten – so oft wie die Karawanserei, damit man einen findet
+                case TRAP_TEMPLE -> spread(40, 12, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_023, castles);
                 // die Bauwerke von 2.0 teilen sich je Dimension eine Verteilung (siehe unten)
                 default -> null;
             };

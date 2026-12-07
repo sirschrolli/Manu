@@ -933,7 +933,9 @@ final class ModAdvancements extends AdvancementSubProvider {
                 {"pirate_bay", io.github.sirschrolli.kingdomsatwar.registry.Cuisine.RUM, "Yo Ho Ho", "Jo-ho-ho", "Find a pirate bay",
                         "Finde eine Piratenbucht"},
                 {"treasure_isle", vanilla(Items.BURIED_TREASURE_MAP), "X Marks the Spot", "X markiert die Stelle", "Find a treasure isle",
-                        "Finde eine Schatzinsel"}};
+                        "Finde eine Schatzinsel"},
+                {"trap_temple", io.github.sirschrolli.kingdomsatwar.registry.TempleGear.DART_WALL, "Watch Your Step", "Vorsicht, Stufe!",
+                        "Find a trap temple in the desert", "Finde einen Fallentempel in der Wüste"}};
         B wanderer = node("adventure/wanderer", "adventure/root", vanilla(Items.COMPASS)).challenge();
         for (Object[] s : sites) {
             String structure = (String) s[0];
@@ -987,6 +989,11 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .challenge().when("slain", p -> granted())
                 .text("Natural Twenty", "Natürliche Zwanzig", "Make a dungeon as hard as it gets – and defeat Manuel the Dungeon Master at its end",
                         "Mach einen Dungeon so schwer es geht – und besiege an seinem Ende Manuel den Dungeon Master");
+        // der Fallentempel (3.3.0): das goldene Idol vom Altar nehmen (das meldet das Idol)
+        node("adventure/golden_idol", "adventure/trap_temple", io.github.sirschrolli.kingdomsatwar.registry.TempleGear.GOLDEN_IDOL).goal()
+                .when("taken", p -> granted())
+                .text("The Golden Idol", "Das goldene Idol", "Take the golden idol from the altar of a trap temple",
+                        "Nimm das goldene Idol vom Altar eines Fallentempels");
         // die Herberge (3.2.6): eine Nacht im gemieteten Zimmer durchschlafen (das meldet Inn)
         node("adventure/inn_rest", "adventure/root", io.github.sirschrolli.kingdomsatwar.registry.Inns.INN_REGISTER)
                 .when("rested", p -> granted())

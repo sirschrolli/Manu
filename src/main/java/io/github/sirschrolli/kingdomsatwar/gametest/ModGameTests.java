@@ -282,6 +282,7 @@ public final class ModGameTests {
         SmithingGameTests.init();  // seit 2.2: Schmieden im Takt
         TailoringGameTests.init(); // seit 2.2: Schneiderei
         GlassGameTests.init();     // seit 3.2.14: Glasbläserei
+        TempleGameTests.init();    // seit 3.3.0: Fallentempel
         TradeGameTests.init();     // seit 2.3: Handel
         BountyGameTests.init();    // seit 2.3.2: gesuchte Banditen
         BloodMoonGameTests.init(); // seit 2.4.0: der Blutmond
@@ -481,6 +482,7 @@ public final class ModGameTests {
         SmithingGameTests.register(event, environment);
         TailoringGameTests.register(event, environment);
         GlassGameTests.register(event, environment);
+        TempleGameTests.register(event, environment);
         TradeGameTests.register(event, environment);
         BountyGameTests.register(event, environment);
         BloodMoonGameTests.register(event);

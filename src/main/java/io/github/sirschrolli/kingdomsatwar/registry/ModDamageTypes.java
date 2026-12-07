@@ -26,6 +26,8 @@ public final class ModDamageTypes {
     public static final ResourceKey<DamageType> DUNGEON_TRAP = key("dungeon_trap");
     /** Der Einsturz eines Dungeons (seit 3.2.13): durch alles hindurch, auch durch ein Totem – „… wurde vom einstürzenden Dungeon begraben“. */
     public static final ResourceKey<DamageType> DUNGEON_COLLAPSE = key("dungeon_collapse");
+    /** Der rollende Felsen des Fallentempels (seit 3.3.0): „… wurde von einem rollenden Felsen zermalmt“. */
+    public static final ResourceKey<DamageType> ROLLING_BOULDER = key("rolling_boulder");
 
     private ModDamageTypes() {}
 
@@ -39,6 +41,7 @@ public final class ModDamageTypes {
                 net.minecraft.world.damagesource.DamageEffects.BURNING));
         context.register(DUNGEON_TRAP, new DamageType(KingdomsAtWar.MODID + ".dungeon_trap", DamageScaling.NEVER, 0.1f));
         context.register(DUNGEON_COLLAPSE, new DamageType(KingdomsAtWar.MODID + ".dungeon_collapse", DamageScaling.NEVER, 0.0f));
+        context.register(ROLLING_BOULDER, new DamageType(KingdomsAtWar.MODID + ".rolling_boulder", DamageScaling.NEVER, 0.1f));
     }
 
     private static ResourceKey<DamageType> key(String name) {

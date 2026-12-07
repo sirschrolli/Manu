@@ -247,7 +247,13 @@ public enum SiteKind implements StringRepresentable {
      * Der Eingang eines Dungeons (seit 3.2.5): ein steinernes Tor, halb in einen Hügel gebaut, darin der Schlund – je nach Gegend
      * Gruftportal, Glutportal, Frosttor oder Flutentor. Zuletzt gebaut.
      */
-    DUNGEON(GenerationStep.Decoration.TOP_LAYER_MODIFICATION);
+    DUNGEON(GenerationStep.Decoration.TOP_LAYER_MODIFICATION),
+    /**
+     * Der Fallentempel (seit 3.3.0): eine Stufenpyramide aus Sandstein in der Wüste, halb im Sand, mit Torbau, Sphingen und Obelisken.
+     * Darunter Pfeilgang, Grubengang, Pendelhalle, die Rätseltür und die Schatzkammer mit dem goldenen Idol – wer es nimmt, den jagt
+     * ein rollender Felsen durch den Fluchtgang hinaus. Zuletzt gebaut.
+     */
+    TRAP_TEMPLE(GenerationStep.Decoration.TOP_LAYER_MODIFICATION);
 
     public static final Codec<SiteKind> CODEC = StringRepresentable.fromEnum(SiteKind::values);
 

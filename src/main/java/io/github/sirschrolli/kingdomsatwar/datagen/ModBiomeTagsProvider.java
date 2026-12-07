@@ -439,6 +439,8 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
                 .add(net.minecraft.world.level.biome.Biomes.SWAMP).add(net.minecraft.world.level.biome.Biomes.MANGROVE_SWAMP)
                 .add(net.minecraft.world.level.biome.Biomes.BEACH).add(net.minecraft.world.level.biome.Biomes.SNOWY_BEACH)
                 .add(OverworldBiomes.ROYAL_MEADOWS);
+        // der Fallentempel (3.3.0): in der Wüste
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.TRAP_TEMPLE)).add(net.minecraft.world.level.biome.Biomes.DESERT);
         // in der Unterwelt: die Aschenesse überall (wie die Festung, die sie ersetzt)
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.ASH_FORGE)).addTag(BiomeTags.IS_NETHER);
         this.tag(BiomeTags.HAS_NETHER_FORTRESS).replace();

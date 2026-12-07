@@ -363,6 +363,13 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
                         .copy(io.github.sirschrolli.kingdomsatwar.glass.StainedWindowBlock.PATTERN)
                         .copy(io.github.sirschrolli.kingdomsatwar.glass.StainedWindowBlock.GROUND)
                         .copy(io.github.sirschrolli.kingdomsatwar.glass.StainedWindowBlock.FIGURE))))));
+        // der Fallentempel (3.3.0): die Fallen und das Idol geben sich selbst (Symbolsteine und Tempeltor sind unzerstörbar)
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.TempleGear.TRAP_PLATE.get());
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.TempleGear.DART_WALL.get());
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.TempleGear.BRITTLE_TILE.get());
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.TempleGear.BOULDER_TRAP.get());
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.TempleGear.PENDULUM.get());
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.TempleGear.GOLDEN_IDOL.get());
         // der Marktstand (2.3): zwei Hälften wie eine Tür – nur die untere gibt den Stand
         add(io.github.sirschrolli.kingdomsatwar.registry.Trade.MARKET_STALL.get(), this::createDoorTable);
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Trade.MAP_TABLE.get());

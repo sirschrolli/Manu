@@ -51,6 +51,7 @@ public class ModLanguageProvider extends LanguageProvider {
         SmithingLang.register(this::text);
         TailoringLang.register(this::text);
         GlassworksLang.register(this::text);     // seit 3.2.14: Glasbläserei
+        TempleLang.register(this::text);         // seit 3.3.0: Fallentempel
         TradeLang.register(this::text);
         BountyLang.register(this::text);
         RiddleLang.register(this::text);

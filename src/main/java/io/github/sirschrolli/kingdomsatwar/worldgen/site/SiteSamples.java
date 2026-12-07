@@ -517,6 +517,11 @@ public final class SiteSamples {
         return origin.offset(MirrorSite.MIRROR);
     }
 
+    /** Der Fallentempel (seit 3.3.0) mit der Mitte der Pyramide bei {@code origin} (y = erster freier Block über dem Sand), das Tor im Norden. */
+    public static SitePiece trapTemple(BlockPos origin) {
+        return TrapTemple.piece(origin, Rotation.NONE, 0x330L);
+    }
+
     /** Der Eingang eines Dungeons (seit 3.2.5) dieser Art, mit dem Fuß des Schlunds bei {@code origin} (er blickt nach Süden). */
     public static SitePiece dungeon(BlockPos origin, io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme theme) {
         return DungeonSite.piece(origin, Rotation.NONE, 0x325L + theme.ordinal(), theme);

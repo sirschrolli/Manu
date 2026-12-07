@@ -141,6 +141,7 @@ public class SitePiece extends StructurePiece {
             case TREASURE_ISLE -> TreasureIsle.build(b, this);
             case MIRROR -> MirrorSite.build(b, this);
             case DUNGEON -> DungeonSite.build(b, this);
+            case TRAP_TEMPLE -> TrapTemple.build(b, this);
             default -> Wonders.build(this.kind, b, this);
         }
         b.finish();

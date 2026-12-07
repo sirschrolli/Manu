@@ -2374,6 +2374,7 @@ public class ModRecipeProvider extends RecipeProvider {
         // die Schneiderei (2.2): Schneidertisch, Kapuze, Wappenrock, Umhang – gefärbt wie Leder
         tailoring();
         glassworks();
+        templeTraps();
         trade();
         // der Schmiedeamboss (2.2): ein Amboss auf einem Klotz
         shapeless(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Smithing.SMITHING_ANVIL.get())
@@ -2459,6 +2460,39 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('G', Items.GLASS_PANE).define('P', pipe).define('B', Items.BRICKS).define('F', Items.FURNACE).define('W', ItemTags.PLANKS)
                 .unlockedBy("has_glass_pipe", has(pipe))
                 .save(output, key("glass_bench"));
+    }
+
+    /**
+     * Die Fallen des Fallentempels (3.3.0), auch zum Selberbauen: Fallenplatte (Sandstein mit einer Druckplatte darunter), Pfeilwand
+     * (Sandstein mit Pfeilen und Redstone), Bröckelplatten (Sandstein und Kies), Felsenfalle (Stein für den Felsen, ein Kolben) und
+     * Pendelbeil (eine Eisenklinge an einer Kette).
+     */
+    private void templeTraps() {
+        Item redstone = Items.REDSTONE;
+        shapeless(RecipeCategory.REDSTONE, io.github.sirschrolli.kingdomsatwar.registry.TempleGear.TRAP_PLATE.get(), 2)
+                .requires(net.minecraft.world.level.block.Blocks.SMOOTH_SANDSTONE, 2).requires(Items.STONE_PRESSURE_PLATE)
+                .unlockedBy(getHasName(Items.STONE_PRESSURE_PLATE), has(Items.STONE_PRESSURE_PLATE))
+                .save(output, key("trap_plate"));
+        shaped(RecipeCategory.REDSTONE, io.github.sirschrolli.kingdomsatwar.registry.TempleGear.DART_WALL.get())
+                .pattern("CCC").pattern("ARA").pattern("CCC")
+                .define('C', net.minecraft.world.level.block.Blocks.CUT_SANDSTONE).define('A', Items.ARROW).define('R', redstone)
+                .unlockedBy(getHasName(Items.ARROW), has(Items.ARROW))
+                .save(output, key("dart_wall"));
+        shapeless(RecipeCategory.REDSTONE, io.github.sirschrolli.kingdomsatwar.registry.TempleGear.BRITTLE_TILE.get(), 4)
+                .requires(net.minecraft.world.level.block.Blocks.SMOOTH_SANDSTONE, 4).requires(net.minecraft.world.level.block.Blocks.GRAVEL)
+                .unlockedBy(getHasName(net.minecraft.world.level.block.Blocks.GRAVEL), has(net.minecraft.world.level.block.Blocks.GRAVEL))
+                .save(output, key("brittle_tile"));
+        shaped(RecipeCategory.REDSTONE, io.github.sirschrolli.kingdomsatwar.registry.TempleGear.BOULDER_TRAP.get())
+                .pattern("CCC").pattern("SPS").pattern("SSS")
+                .define('C', net.minecraft.world.level.block.Blocks.CUT_SANDSTONE).define('S', net.minecraft.world.level.block.Blocks.COBBLESTONE)
+                .define('P', Items.PISTON)
+                .unlockedBy(getHasName(Items.PISTON), has(Items.PISTON))
+                .save(output, key("boulder_trap"));
+        shaped(RecipeCategory.REDSTONE, io.github.sirschrolli.kingdomsatwar.registry.TempleGear.PENDULUM.get())
+                .pattern("CCC").pattern(" H ").pattern("III")
+                .define('C', net.minecraft.world.level.block.Blocks.CUT_SANDSTONE).define('H', Items.IRON_CHAIN).define('I', Items.IRON_INGOT)
+                .unlockedBy(getHasName(Items.IRON_CHAIN), has(Items.IRON_CHAIN))
+                .save(output, key("pendulum"));
     }
 
     /** Räucherei und Vorrat (2.2): Räucherkammer, Einmachglas und was man darin einlegt. */

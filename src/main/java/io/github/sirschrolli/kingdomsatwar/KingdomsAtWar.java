@@ -76,6 +76,7 @@ public final class KingdomsAtWar {
         io.github.sirschrolli.kingdomsatwar.registry.Smithing.init();        // seit 2.2: Schmieden im Takt
         io.github.sirschrolli.kingdomsatwar.registry.Tailoring.init();       // seit 2.2: Schneiderei
         io.github.sirschrolli.kingdomsatwar.registry.Glassworks.init();      // seit 3.2.14: Glasbläserei
+        io.github.sirschrolli.kingdomsatwar.registry.TempleGear.init();      // seit 3.3.0: Fallentempel
         io.github.sirschrolli.kingdomsatwar.registry.Trade.init();           // seit 2.3: Handel
         io.github.sirschrolli.kingdomsatwar.registry.Bounty.init();          // seit 2.3.2: Gesuchte Banditen
         io.github.sirschrolli.kingdomsatwar.registry.Riddles.init();         // seit 2.6.0: Rätsel-Schatzsuche

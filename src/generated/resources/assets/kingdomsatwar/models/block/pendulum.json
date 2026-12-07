@@ -1,0 +1,218 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "cullface": "down",
+          "texture": "#bottom"
+        },
+        "east": {
+          "cullface": "east",
+          "texture": "#side"
+        },
+        "north": {
+          "cullface": "north",
+          "texture": "#side"
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#side"
+        },
+        "up": {
+          "cullface": "up",
+          "texture": "#top"
+        },
+        "west": {
+          "cullface": "west",
+          "texture": "#side"
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#bronze"
+        },
+        "east": {
+          "texture": "#bronze",
+          "uv": [
+            4.0,
+            0.0,
+            12.0,
+            1.0
+          ]
+        },
+        "north": {
+          "texture": "#bronze",
+          "uv": [
+            4.0,
+            0.0,
+            12.0,
+            1.0
+          ]
+        },
+        "south": {
+          "texture": "#bronze",
+          "uv": [
+            4.0,
+            0.0,
+            12.0,
+            1.0
+          ]
+        },
+        "up": {
+          "texture": "#bronze"
+        },
+        "west": {
+          "texture": "#bronze",
+          "uv": [
+            4.0,
+            0.0,
+            12.0,
+            1.0
+          ]
+        }
+      },
+      "from": [
+        4,
+        -1,
+        4
+      ],
+      "to": [
+        12,
+        0,
+        12
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#bronze"
+        },
+        "east": {
+          "texture": "#bronze",
+          "uv": [
+            10.5,
+            1.0,
+            11.5,
+            5.0
+          ]
+        },
+        "north": {
+          "texture": "#bronze",
+          "uv": [
+            6.0,
+            1.0,
+            10.0,
+            5.0
+          ]
+        },
+        "south": {
+          "texture": "#bronze",
+          "uv": [
+            6.0,
+            1.0,
+            10.0,
+            5.0
+          ]
+        },
+        "up": {
+          "texture": "#bronze"
+        },
+        "west": {
+          "texture": "#bronze",
+          "uv": [
+            4.5,
+            1.0,
+            5.5,
+            5.0
+          ]
+        }
+      },
+      "from": [
+        6,
+        -5,
+        4.5
+      ],
+      "to": [
+        10,
+        -1,
+        5.5
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#bronze"
+        },
+        "east": {
+          "texture": "#bronze",
+          "uv": [
+            4.5,
+            1.0,
+            5.5,
+            5.0
+          ]
+        },
+        "north": {
+          "texture": "#bronze",
+          "uv": [
+            6.0,
+            1.0,
+            10.0,
+            5.0
+          ]
+        },
+        "south": {
+          "texture": "#bronze",
+          "uv": [
+            6.0,
+            1.0,
+            10.0,
+            5.0
+          ]
+        },
+        "up": {
+          "texture": "#bronze"
+        },
+        "west": {
+          "texture": "#bronze",
+          "uv": [
+            10.5,
+            1.0,
+            11.5,
+            5.0
+          ]
+        }
+      },
+      "from": [
+        6,
+        -5,
+        10.5
+      ],
+      "to": [
+        10,
+        -1,
+        11.5
+      ]
+    }
+  ],
+  "textures": {
+    "bottom": "minecraft:block/sandstone_bottom",
+    "bronze": "kingdomsatwar:block/temple/bronze",
+    "particle": "minecraft:block/cut_sandstone",
+    "side": "minecraft:block/cut_sandstone",
+    "top": "minecraft:block/sandstone_top"
+  }
+}

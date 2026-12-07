@@ -320,6 +320,11 @@ public class ModChestLootProvider implements LootTableSubProvider {
                 0, 4, 2, 6, 0.4f)
                 .withPool(pool(1, 2, item(Items.GOLD_NUGGET, 6, 3, 9), item(Items.EMERALD, 4, 1, 3), item(ModItems.GEMSTONE.get(), 3, 1, 2),
                         item(Items.COCOA_BEANS, 3, 2, 5))));
+        // Fallentempel (3.3.0): die Grabbeigaben der Schatzkammer (wie in der Wüstenpyramide), Gold, Lapis, selten ein Kristall
+        this.output.accept(ModLootTables.SITE_TRAP_TEMPLE, coins(vanilla(net.minecraft.world.level.storage.loot.BuiltInLootTables.DESERT_PYRAMID)
+                .withPool(crystals(12, 8)), 0, 4, 2, 6, 0.35f)
+                .withPool(pool(1, 2, item(Items.GOLD_NUGGET, 6, 3, 9), item(Items.GOLD_INGOT, 3, 1, 2), item(Items.LAPIS_LAZULI, 4, 2, 6),
+                        item(ModItems.GEMSTONE.get(), 2, 1, 2), item(Items.EMERALD, 2, 1, 2))));
         // Hexenbaum: Zutaten der Hexe
         this.output.accept(ModLootTables.SITE_WITCH_TREE, coins(LootTable.lootTable(), 1, 5, 0, 2, 0.05f)
                 .withPool(pool(3, 6, item(Items.GLASS_BOTTLE, 6, 1, 4), item(Items.REDSTONE, 5, 1, 4), item(Items.GLOWSTONE_DUST, 4, 1, 3),

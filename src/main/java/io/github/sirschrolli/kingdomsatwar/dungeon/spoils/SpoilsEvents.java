@@ -155,7 +155,7 @@ public final class SpoilsEvents {
         LivingEntity target = event.getEntity();
         DamageSource source = event.getSource();
         // Fallen: die Wächterrüstung und das Fallengespür
-        if (source.is(ModDamageTypes.DUNGEON_TRAP)
+        if (source.is(ModDamageTypes.DUNGEON_TRAP) || source.is(ModDamageTypes.ROLLING_BOULDER)
                 || source.getDirectEntity() != null && source.getDirectEntity().entityTags().contains(DungeonTraps.TRAP_ARROW)) {
             float factor = trapFactor(target);
             if (factor <= 0.0f) {
