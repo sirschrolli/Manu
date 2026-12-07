@@ -1027,6 +1027,22 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SootWing>> SOOT_WING =
             ENTITIES.registerEntityType("soot_wing", io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SootWing::new,
                     MobCategory.MONSTER, builder -> builder.sized(0.9f, 0.8f).eyeHeight(0.5f).fireImmune().clientTrackingRange(10));
+    /** Frostgeist (Eis): schwebender Geist aus Eis; Eissplitter und Frostatem. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.FrostSpirit>> FROST_SPIRIT =
+            ENTITIES.registerEntityType("frost_spirit", io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.FrostSpirit::new,
+                    MobCategory.MONSTER, builder -> builder.sized(0.8f, 1.9f).eyeHeight(1.6f).clientTrackingRange(10));
+    /** Eisspinne (Eis): große Spinne, klettert, schießt ein Frostnetz. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.IceSpider>> ICE_SPIDER =
+            ENTITIES.registerEntityType("ice_spider", io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.IceSpider::new,
+                    MobCategory.MONSTER, builder -> builder.sized(1.7f, 1.1f).eyeHeight(0.75f).clientTrackingRange(10));
+    /** Raureifwolf (Eis): Eiswolf im Rudel; Heulen und Ansprung. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.RimeWolf>> RIME_WOLF =
+            ENTITIES.registerEntityType("rime_wolf", io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.RimeWolf::new,
+                    MobCategory.MONSTER, builder -> builder.sized(0.8f, 1.1f).eyeHeight(0.9f).clientTrackingRange(10));
+    /** Frostpanzer (Eis): Schildkröte mit Eisstacheln; Stachelhagel und Einigeln. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.FrostTortoise>> FROST_TORTOISE =
+            ENTITIES.registerEntityType("frost_tortoise", io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.FrostTortoise::new,
+                    MobCategory.MONSTER, builder -> builder.sized(1.5f, 1.4f).eyeHeight(0.9f).clientTrackingRange(10));
     /** Das Spiegelbild (3.2.2): die Gestalt des Spielers mit einem Gegenstand aus seinem Inventar, nur mit demselben zu treffen. */
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity>> MIRROR_IMAGE =
             ENTITIES.registerEntityType("mirror_image", io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity::new,
@@ -1099,6 +1115,10 @@ public final class ModEntities {
         event.put(SPARK_IMP.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SparkImp.createAttributes().build());
         event.put(HAMMER_THRALL.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.HammerThrall.createAttributes().build());
         event.put(SOOT_WING.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SootWing.createAttributes().build());
+        event.put(FROST_SPIRIT.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.FrostSpirit.createAttributes().build());
+        event.put(ICE_SPIDER.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.IceSpider.createAttributes().build());
+        event.put(RIME_WOLF.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.RimeWolf.createAttributes().build());
+        event.put(FROST_TORTOISE.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.FrostTortoise.createAttributes().build());
         event.put(MIRROR_IMAGE.get(), io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity.createAttributes().build());
         event.put(PIRATE.get(), io.github.sirschrolli.kingdomsatwar.entity.pirate.PirateEntity.createAttributes().build());
         event.put(PIRATE_CAPTAIN.get(), io.github.sirschrolli.kingdomsatwar.entity.pirate.PirateCaptainEntity.createAttributes().build());

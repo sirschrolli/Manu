@@ -6,8 +6,12 @@ import io.github.sirschrolli.kingdomsatwar.client.model.geom.MasterDieGeometry;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.BoneCallerModel;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.CryptCrawlerModel;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.DungeonMonsterRenderer;
+import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.FrostSpiritModel;
+import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.FrostTortoiseModel;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.GraveWardenModel;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.HammerThrallModel;
+import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.IceSpiderModel;
+import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.RimeWolfModel;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.SlagGolemModel;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.SootWingModel;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.SparkImpModel;
@@ -29,6 +33,10 @@ public final class DungeonRenderers {
     public static final ModelLayerLocation SPARK_IMP = layer("spark_imp");
     public static final ModelLayerLocation HAMMER_THRALL = layer("hammer_thrall");
     public static final ModelLayerLocation SOOT_WING = layer("soot_wing");
+    public static final ModelLayerLocation FROST_SPIRIT = layer("frost_spirit");
+    public static final ModelLayerLocation ICE_SPIDER = layer("ice_spider");
+    public static final ModelLayerLocation RIME_WOLF = layer("rime_wolf");
+    public static final ModelLayerLocation FROST_TORTOISE = layer("frost_tortoise");
 
     private DungeonRenderers() {}
 
@@ -47,6 +55,10 @@ public final class DungeonRenderers {
         event.registerLayerDefinition(SPARK_IMP, io.github.sirschrolli.kingdomsatwar.client.model.geom.SparkImpGeometry::createLayer);
         event.registerLayerDefinition(HAMMER_THRALL, io.github.sirschrolli.kingdomsatwar.client.model.geom.HammerThrallGeometry::createLayer);
         event.registerLayerDefinition(SOOT_WING, io.github.sirschrolli.kingdomsatwar.client.model.geom.SootWingGeometry::createLayer);
+        event.registerLayerDefinition(FROST_SPIRIT, io.github.sirschrolli.kingdomsatwar.client.model.geom.FrostSpiritGeometry::createLayer);
+        event.registerLayerDefinition(ICE_SPIDER, io.github.sirschrolli.kingdomsatwar.client.model.geom.IceSpiderGeometry::createLayer);
+        event.registerLayerDefinition(RIME_WOLF, io.github.sirschrolli.kingdomsatwar.client.model.geom.RimeWolfGeometry::createLayer);
+        event.registerLayerDefinition(FROST_TORTOISE, io.github.sirschrolli.kingdomsatwar.client.model.geom.FrostTortoiseGeometry::createLayer);
     }
 
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -71,5 +83,13 @@ public final class DungeonRenderers {
                 new HammerThrallModel(context.bakeLayer(HAMMER_THRALL)), 0.7f, "hammer_thrall"));
         event.registerEntityRenderer(ModEntities.SOOT_WING.get(), context -> new DungeonMonsterRenderer<>(context,
                 new SootWingModel(context.bakeLayer(SOOT_WING)), 0.35f, "soot_wing"));
+        event.registerEntityRenderer(ModEntities.FROST_SPIRIT.get(), context -> new DungeonMonsterRenderer<>(context,
+                new FrostSpiritModel(context.bakeLayer(FROST_SPIRIT)), 0.3f, "frost_spirit"));
+        event.registerEntityRenderer(ModEntities.ICE_SPIDER.get(), context -> new DungeonMonsterRenderer<>(context,
+                new IceSpiderModel(context.bakeLayer(ICE_SPIDER)), 0.8f, "ice_spider", 1.3f));
+        event.registerEntityRenderer(ModEntities.RIME_WOLF.get(), context -> new DungeonMonsterRenderer<>(context,
+                new RimeWolfModel(context.bakeLayer(RIME_WOLF)), 0.5f, "rime_wolf"));
+        event.registerEntityRenderer(ModEntities.FROST_TORTOISE.get(), context -> new DungeonMonsterRenderer<>(context,
+                new FrostTortoiseModel(context.bakeLayer(FROST_TORTOISE)), 0.8f, "frost_tortoise", 1.3f));
     }
 }

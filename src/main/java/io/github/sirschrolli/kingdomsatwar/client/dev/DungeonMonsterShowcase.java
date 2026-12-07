@@ -58,7 +58,11 @@ final class DungeonMonsterShowcase {
             new Actor("slag_golem", ModEntities.SLAG_GOLEM, DungeonTheme.FORGE, 4.6, 1.8, new int[] {5, 19, 21}),
             new Actor("spark_imp", ModEntities.SPARK_IMP, DungeonTheme.FORGE, 2.4, 1.1, new int[] {-1, 6, 3}),
             new Actor("hammer_thrall", ModEntities.HAMMER_THRALL, DungeonTheme.FORGE, 4.0, 1.7, new int[] {7, 23}),
-            new Actor("soot_wing", ModEntities.SOOT_WING, DungeonTheme.FORGE, 3.2, 3.0, new int[] {3, 14}));
+            new Actor("soot_wing", ModEntities.SOOT_WING, DungeonTheme.FORGE, 3.2, 3.0, new int[] {3, 14}),
+            new Actor("frost_spirit", ModEntities.FROST_SPIRIT, DungeonTheme.ICE, 3.6, 1.8, new int[] {-1, 9, 26}),
+            new Actor("ice_spider", ModEntities.ICE_SPIDER, DungeonTheme.ICE, 3.4, 1.6, new int[] {4, 11}),
+            new Actor("rime_wolf", ModEntities.RIME_WOLF, DungeonTheme.ICE, 3.0, 1.3, new int[] {4, 16, 10}),
+            new Actor("frost_tortoise", ModEntities.FROST_TORTOISE, DungeonTheme.ICE, 3.6, 1.6, new int[] {5, 14}));
 
     /** Die vorgeführten Gegner; mit {@code -Dkingdomsatwar.gegner=forge,ice} nur die dieser Dungeonarten. */
     static final List<Actor> ACTORS = only(System.getProperty("kingdomsatwar.gegner", ""));
@@ -275,6 +279,9 @@ final class DungeonMonsterShowcase {
         if (mob instanceof io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SootWing) {
             // (die Rußschwinge flattert in Kopfhöhe)
             spot = spot.add(0.0, 1.3, 0.0);
+        } else if (mob instanceof io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.FrostSpirit) {
+            // (der Frostgeist schwebt)
+            spot = spot.add(0.0, 0.4, 0.0);
         }
         mob.snapTo(spot.x, spot.y, spot.z, yaw, 0.0f);
         mob.setYHeadRot(yaw);

@@ -52,6 +52,7 @@ public class DungeonMonsterRenderer<T extends DungeonMonster> extends MobRendere
         float moving = (float) Math.min(1.0, entity.getDeltaMovement().horizontalDistance() * 6.0);
         state.drift = Anim.follow(entity, 0, moving, state.ageInTicks, 4.0f);
         state.flag = entity.flag();
+        state.flagBlend = Anim.follow(entity, 1, state.flag ? 1.0f : 0.0f, state.ageInTicks, 6.0f);
         state.climbing = entity.climbingWall();
         state.scale *= this.scale;
     }

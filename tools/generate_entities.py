@@ -44,7 +44,7 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               mud_ball, vampire, raven, owl,
                               dungeon_master, master_die,
                               grave_warden, crypt_crawler, bone_caller, wailing_spirit, slag_golem, spark_imp, hammer_thrall,
-                              soot_wing)
+                              soot_wing, frost_spirit, ice_spider, rime_wolf, frost_tortoise)
 from entitygen.paint import paint_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -601,6 +601,14 @@ DUNGEON_MONSTERS = [
      "Ketten, in der Rechten der Schmiedehammer (hammer)."),
     (soot_wing, "SootWingGeometry", "Geometrie der Rußschwinge (3.2.11): große Fledermaus mit Ohren, zweigliedrigen glühenden Flügeln "
      "(right_wing, right_wing_tip, left_wing, left_wing_tip), Krallenfüßen und kurzem Schwanz."),
+    (frost_spirit, "FrostSpiritGeometry", "Geometrie des Frostgeists (3.2.11): Leib aus Eisschollen mit blauem Herz, Schulterkristalle, "
+     "Krone aus Eiszapfen, Eiskrallen, Schneetreiben (tail, tail_low, tail_tip) und drei kreisende Splitter (orbit)."),
+    (ice_spider, "IceSpiderGeometry", "Geometrie der Eisspinne (3.2.11): Vorderleib, Kopf mit acht Augen und Klauen (right_fang, "
+     "left_fang), Hinterleib mit Eiskristallen (abdomen), acht zweigliedrige Beine (<seite>_<paar>_leg, <seite>_<paar>_shin)."),
+    (rime_wolf, "RimeWolfGeometry", "Geometrie des Raureifwolfs (3.2.11): Rumpf mit Halskrause, Kamm aus Eiszapfen (spike_0..5), Kopf "
+     "mit Kiefer (jaw) und Ohren, vier Beine, Schwanz mit gefrorener Spitze (tail, tail_tip)."),
+    (frost_tortoise, "FrostTortoiseGeometry", "Geometrie des Frostpanzers (3.2.11): Panzer (shell) mit Eisstacheln (spike_0..9), "
+     "Kopf mit Schnabel, vier stämmige Beine, kurzer Schwanz."),
 ]
 
 

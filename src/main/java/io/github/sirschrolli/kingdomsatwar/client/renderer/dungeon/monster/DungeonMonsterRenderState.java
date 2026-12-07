@@ -15,6 +15,8 @@ public class DungeonMonsterRenderState extends LivingEntityRenderState {
     public int activeSkill = -1;
     /** Eigene Zustände der Arten (z. B. eingeigelt, getaucht). */
     public boolean flag;
+    /** {@link #flag} geglättet (0..1), für den Übergang in die Haltung und zurück. */
+    public float flagBlend;
     /** Klettert es gerade an einer Wand? */
     public boolean climbing;
 }
