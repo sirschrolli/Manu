@@ -405,6 +405,8 @@ final class Showcase {
                         SpecialRoomsShowcase.raeume(steps);
                     } else if (scene.equals("tiefe")) {
                         DepthsShowcase.tiefe(steps);
+                    } else if (scene.equals("sandgrab")) {
+                        SandTombShowcase.sandgrab(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {
