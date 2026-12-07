@@ -386,6 +386,7 @@ public class ModModelProvider extends ModelProvider {
         GlassworksModels.registerItems(items);
         TempleModels.register(blocks);           // seit 3.3.0: Fallentempel
         TempleModels.registerItems(items);
+        NestModels.register(blocks);             // seit 3.3.4: das Spinnennest
         TradeModels.register(blocks);
         BountyModels.register(blocks);
         BountyModels.registerItems(items);

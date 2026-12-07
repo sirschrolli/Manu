@@ -169,6 +169,7 @@ public final class ClientSetup {
         event.registerLayerDefinition(ModModelLayers.ICE_LANCE, io.github.sirschrolli.kingdomsatwar.client.model.geom.IceLanceGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.ICICLE, io.github.sirschrolli.kingdomsatwar.client.model.geom.IcicleGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.ICE_PRISON, io.github.sirschrolli.kingdomsatwar.client.model.geom.IcePrisonGeometry::createLayer);
+        event.registerLayerDefinition(ModModelLayers.WEB_COCOON, io.github.sirschrolli.kingdomsatwar.client.model.geom.WebCocoonGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.STONE_SPIKE, io.github.sirschrolli.kingdomsatwar.client.model.geom.StoneSpikeGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.MOON_CRYSTAL, io.github.sirschrolli.kingdomsatwar.client.model.geom.MoonCrystalGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.STONE_KEEPER, io.github.sirschrolli.kingdomsatwar.client.model.geom.StoneKeeperGeometry::createLayer);

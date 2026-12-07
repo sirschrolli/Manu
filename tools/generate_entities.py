@@ -45,7 +45,8 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               dungeon_master, master_die,
                               grave_warden, crypt_crawler, bone_caller, wailing_spirit, slag_golem, spark_imp, hammer_thrall,
                               soot_wing, frost_spirit, ice_spider, rime_wolf, frost_tortoise, shell_warrior, deep_eel, coral_golem,
-                              silt_kraken, goblin_trader, scarab, sand_wraith, jackal_warden, sand_pharaoh)
+                              silt_kraken, goblin_trader, scarab, sand_wraith, jackal_warden, sand_pharaoh,
+                              spiderling, web_weaver, spider_knight, spider_queen, web_cocoon)
 from entitygen.paint import paint_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -593,6 +594,17 @@ def main():
     write_model(sand_pharaoh, "SandPharaohGeometry", "Geometrie des Sandpharaos (3.3.3): Mumie in Binden mit Totenmaske, Kopftuch "
                 "(<seite>_lappet), Bart (beard), Schurz (kilt), losen Binden (strip, <seite>_strip), Krummstab (crook) rechts und Wedel (flail "
                 "mit flail_beads) links.", "sand_pharaoh", sand_pharaoh.PALETTES, preview)
+    # das Spinnennest (3.3.4): Wächter, Endgegner und ihr Netzgefängnis
+    write_model(spider_knight, "SpiderKnightGeometry", "Geometrie des Spinnenritters (3.3.4): Vorderleib einer Spinne (body) mit "
+                "Kieferklauen (<seite>_fang), Hinterleib (abdomen), acht Beinen (<seite>_<paar>_leg, <seite>_<paar>_shin) und dem "
+                "Oberkörper eines Ritters (torso) mit Helm (head, <seite>_horn), Lanze (lance) rechts und Schild (shield) links.",
+                "spider_knight", spider_knight.PALETTES, preview)
+    write_model(spider_queen, "SpiderQueenGeometry", "Geometrie der Spinnenkönigin (3.3.4): Vorderleib (body), Kopf (head) mit Krone "
+                "(crown_0..4), Kieferklauen (<seite>_fang) und Tastern (<seite>_palp), Hinterleib (abdomen), acht Beine "
+                "(<seite>_<paar>_leg, <seite>_<paar>_shin).", "spider_queen", spider_queen.PALETTES, preview)
+    write_model(web_cocoon, "WebCocoonGeometry", "Geometrie des Netzgefängnisses (3.3.4): acht Seidenbahnen shard0–shard7 mit Drehpunkt "
+                "am Fuß auf dem Boden und der Seidenknoten \"cap\" (wie das Eisgefängnis; durchscheinend).", "spell/web_cocoon",
+                web_cocoon.PALETTES, preview)
 
 
 # die Gegner der Dungeons (3.2.11): Modul, Klasse, Beschreibung
@@ -635,6 +647,11 @@ DUNGEON_MONSTERS = [
     (sand_wraith, "SandWraithGeometry", "Geometrie des Sandgeists (3.3.3): Leib in Binden (body), Kopf mit Totenmaske und Kopftuch "
      "(head, <seite>_lappet), lange Arme mit Krallen (<seite>_arm, <seite>_forearm, <seite>_strip), Binde am Rücken (wrap), Sandwirbel "
      "statt der Beine (vortex, vortex_mid, vortex_tip)."),
+    (spiderling, "SpiderlingGeometry", "Geometrie des Spinnlings (3.3.4): Vorderleib (body), Kopf mit acht Augen und Klauen (head, "
+     "<seite>_fang), runder Hinterleib mit Spinnwarzen (abdomen), acht dünne Beine (<seite>_<paar>_leg, <seite>_<paar>_shin)."),
+    (web_weaver, "WebWeaverGeometry", "Geometrie der Netzweberin (3.3.4): Vorderleib (body), Kopf mit acht Augen und langen Klauen "
+     "(head, <seite>_fang), Seidenballen als Hinterleib (abdomen) mit hängendem Faden (thread), acht lange Beine "
+     "(<seite>_<paar>_leg, <seite>_<paar>_shin)."),
 ]
 
 

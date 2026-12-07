@@ -79,6 +79,8 @@ public final class ModModelLayers {
     public static final ModelLayerLocation ICE_LANCE = new ModelLayerLocation(KingdomsAtWar.id("ice_lance"), "main");
     public static final ModelLayerLocation ICICLE = new ModelLayerLocation(KingdomsAtWar.id("icicle"), "main");
     public static final ModelLayerLocation ICE_PRISON = new ModelLayerLocation(KingdomsAtWar.id("ice_prison"), "main");
+    /** Das Netzgefängnis der Spinnen des Nests (3.3.4). */
+    public static final ModelLayerLocation WEB_COCOON = new ModelLayerLocation(KingdomsAtWar.id("web_cocoon"), "main");
     public static final ModelLayerLocation STONE_SPIKE = new ModelLayerLocation(KingdomsAtWar.id("stone_spike"), "main");
     public static final ModelLayerLocation MOON_CRYSTAL = new ModelLayerLocation(KingdomsAtWar.id("moon_crystal"), "main");
     public static final ModelLayerLocation STONE_KEEPER = new ModelLayerLocation(KingdomsAtWar.id("stone_keeper"), "main");

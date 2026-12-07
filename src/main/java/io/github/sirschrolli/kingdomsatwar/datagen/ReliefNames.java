@@ -246,6 +246,7 @@ final class ReliefNames {
             "vault_key",
             "vegetable_stew",
             "venison",
+            "venom_fang",
             "vitality_belt",
             "void_shard",
             "warding_ring",
@@ -253,6 +254,7 @@ final class ReliefNames {
             "water_rune",
             "water_seal_shard",
             "water_spell_tablet",
+            "weaver_ring",
             "werewolf_claw",
             "wine",
             "wyvernit");

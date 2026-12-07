@@ -4090,6 +4090,11 @@ ELEMENTS.update({
     "sand_pharaoh": dict(m0="#1e160a", m1="#8a6a36", m2="#e6cc90", acc="#7af0e0", glow="#e8fffa", deep="#061a1a",
                          f0="#06383c", f1="#1a8a84", f2="#7af0e0", f3="#e8fffa", gold="#f2c14a", gold_dark="#9a6a14",
                          lapis="#3a64c8", lapis_dark="#18306e"),
+    # die Herren des Spinnennests (3.3.4): Netze vor schwarzem Chitin; der Spinnenritter mit Blutrot, die Spinnenkönigin mit Gift
+    "spider_knight": dict(m0="#0c0a10", m1="#3a3446", m2="#a8a2b4", acc="#ff3a2a", glow="#ffe0d8", deep="#1a0606",
+                          f0="#3a0204", f1="#9a1410", f2="#ff3a2a", f3="#ffe0d8"),
+    "spider_queen": dict(m0="#0e0a14", m1="#3a2c4a", m2="#b0a2c4", acc="#9cf04a", glow="#eaffc8", deep="#081406",
+                         f0="#1a3a08", f1="#4a8a1a", f2="#9cf04a", f3="#eaffc8"),
     # Manuel der Dungeon Master (3.2.8): violetter Samt mit Goldsaum, hinter dem Medaillon sein Spielleiterschirm, auf dem Rahmen
     # Würfel, unter der Leiste gewürfelte Würfel, als Spitze ein leuchtender Zwanzigseiter; Füllung aus Würfelflächen
     "dungeon_master": dict(m0="#140c1e", m1="#4a3470", m2="#d8c8f0", acc="#c79bff", glow="#f4eaff", deep="#0e061a",
@@ -4099,12 +4104,13 @@ ELEMENTS.update({
 })
 MINI_STYLES = tuple(k for k in ("brood_mother", "crypt_king", "rune_warden", "troll_father", "gorrak", "chorus_warden",
                                 "shadow_archivist", "void_keeper", "chain_lord", "ghost_captain", "thorn_queen", "minotaur",
-                                "jackal_warden", "sand_pharaoh"))
+                                "jackal_warden", "sand_pharaoh", "spider_knight", "spider_queen"))
 PHASES.update({k: (0.4,) for k in MINI_STYLES})
 # Füllmuster der Elemente
 MINI_FILL = {"brood_mother": "nature", "crypt_king": "ice", "rune_warden": "lightning", "troll_father": "earth", "gorrak": "fire",
              "chorus_warden": "nature", "shadow_archivist": "shadow", "void_keeper": "void", "chain_lord": "earth",
-             "ghost_captain": "water", "thorn_queen": "nature", "minotaur": "earth", "jackal_warden": "earth", "sand_pharaoh": "water"}
+             "ghost_captain": "water", "thorn_queen": "nature", "minotaur": "earth", "jackal_warden": "earth", "sand_pharaoh": "water",
+             "spider_knight": "fire", "spider_queen": "nature"}
 # Bildnis: Modell, Bemalung, welche Knochen bleiben, Blick, Ausschnitt, Helligkeit
 MINI_PORTRAIT = {
     "brood_mother": ("spider", "brutmutter", None, ["head"], 1.0, -30, 22, 1.7),
@@ -4126,6 +4132,11 @@ MINI_PORTRAIT = {
     "jackal_warden": ("jackal_warden", "jackal_warden", {"body", "head", "jaw", "right_ear", "left_ear", "right_lappet", "left_lappet"},
                       ["head"], 0.95, -28, 6, 2.2),
     "sand_pharaoh": ("sand_pharaoh", "sand_pharaoh", {"body", "head", "beard", "right_lappet", "left_lappet"}, ["head"], 1.1, -26, 6, 1.5),
+    # die Herren des Spinnennests (3.3.4): der Ritter mit Helm und Schulterstücken, die Königin mit Krone, Taster und Giftzähnen
+    "spider_knight": ("spider_knight", "spider_knight", {"torso", "head", "right_horn", "left_horn", "right_arm", "left_arm"}, ["head"],
+                      0.95, -34, 8, 1.9),
+    "spider_queen": ("spider_queen", "spider_queen", {"body", "head", "crown_0", "crown_1", "crown_2", "crown_3", "crown_4", "right_fang",
+                                                      "left_fang", "right_palp", "left_palp"}, ["head"], 0.95, -32, 20, 2.0),
     # Manuel der Dungeon Master (3.2.8; kein Mini-Boss – nur sein Bildnis entsteht wie bei ihnen)
     "dungeon_master": ("dungeon_master", "dungeon_master", {"body", "chest", "head", "hat", "hat_mid", "hat_tip", "collar"}, ["head"],
                        0.9, -26, 4, 1.5),
@@ -4337,6 +4348,8 @@ DECOS = {"schrolli": deco_schrolli, "schrolli_true": deco_schrolli, "schrolli_al
          "chorus_warden": deco_nature, "shadow_archivist": deco_shadow, "void_keeper": deco_lightning, "chain_lord": deco_chains,
          "ghost_captain": deco_water, "thorn_queen": deco_nature, "minotaur": deco_earth,
          "jackal_warden": deco_tomb, "sand_pharaoh": deco_tomb,
+         # die Herren des Spinnennests (3.3.4): Netze wie bei der Brutmutter
+         "spider_knight": deco_web, "spider_queen": deco_web,
          # Manuel der Dungeon Master (3.2.8)
          "dungeon_master": deco_dungeon_master}
 

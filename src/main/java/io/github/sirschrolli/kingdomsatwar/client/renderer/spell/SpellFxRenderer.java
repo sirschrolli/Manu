@@ -62,6 +62,8 @@ public class SpellFxRenderer extends EntityRenderer<SpellFxEntity, SpellFxRender
     private final SpellFxModels.Vine vine;
     private final SpellFxModels.Flower flower;
     private final SpellFxModels.Prison prison;
+    /** Seit 3.3.4: das Netzgefängnis – Seidenbahnen statt Kristallen, sie wachsen wie diese. */
+    private final SpellFxModels.Prison cocoon;
     private final SpellFxModels.Crystal crystal;
 
     public SpellFxRenderer(EntityRendererProvider.Context context) {
@@ -72,6 +74,7 @@ public class SpellFxRenderer extends EntityRenderer<SpellFxEntity, SpellFxRender
         this.vine = new SpellFxModels.Vine(context.bakeLayer(ModModelLayers.THORN_VINE));
         this.flower = new SpellFxModels.Flower(context.bakeLayer(ModModelLayers.POISON_FLOWER));
         this.prison = new SpellFxModels.Prison(context.bakeLayer(ModModelLayers.ICE_PRISON));
+        this.cocoon = new SpellFxModels.Prison(context.bakeLayer(ModModelLayers.WEB_COCOON));
         this.crystal = new SpellFxModels.Crystal(context.bakeLayer(ModModelLayers.MOON_CRYSTAL));
     }
 
@@ -143,6 +146,8 @@ public class SpellFxRenderer extends EntityRenderer<SpellFxEntity, SpellFxRender
             case VINE -> this.model(this.vine, "thorn_vine", false, state, poseStack, collector, 1.0f);
             case FLOWER -> this.model(this.flower, "poison_flower", false, state, poseStack, collector, 1.0f);
             case PRISON -> this.model(this.prison, "ice_prison", true, state, poseStack, collector,
+                    Mth.clamp((state.life - state.age) / 3.0f, 0.0f, 1.0f));
+            case WEB -> this.model(this.cocoon, "web_cocoon", true, state, poseStack, collector,
                     Mth.clamp((state.life - state.age) / 3.0f, 0.0f, 1.0f));
             case CRYSTAL -> this.model(this.crystal, "moon_crystal", false, state, poseStack, collector, 1.0f);
             case CORAL -> this.model(this.crystal, "coral_spike", false, state, poseStack, collector, 1.0f);

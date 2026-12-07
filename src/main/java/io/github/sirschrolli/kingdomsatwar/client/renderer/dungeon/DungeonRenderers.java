@@ -48,6 +48,11 @@ public final class DungeonRenderers {
     public static final ModelLayerLocation SAND_WRAITH = layer("sand_wraith");
     public static final ModelLayerLocation JACKAL_WARDEN = layer("jackal_warden");
     public static final ModelLayerLocation SAND_PHARAOH = layer("sand_pharaoh");
+    // das Spinnennest (3.3.4)
+    public static final ModelLayerLocation SPIDERLING = layer("spiderling");
+    public static final ModelLayerLocation WEB_WEAVER = layer("web_weaver");
+    public static final ModelLayerLocation SPIDER_KNIGHT = layer("spider_knight");
+    public static final ModelLayerLocation SPIDER_QUEEN = layer("spider_queen");
     public static final ModelLayerLocation CORAL_GOLEM = layer("coral_golem");
     public static final ModelLayerLocation SILT_KRAKEN = layer("silt_kraken");
     /** Der Goblin-Händler (3.3.2). */
@@ -83,6 +88,10 @@ public final class DungeonRenderers {
         event.registerLayerDefinition(SAND_WRAITH, io.github.sirschrolli.kingdomsatwar.client.model.geom.SandWraithGeometry::createLayer);
         event.registerLayerDefinition(JACKAL_WARDEN, io.github.sirschrolli.kingdomsatwar.client.model.geom.JackalWardenGeometry::createLayer);
         event.registerLayerDefinition(SAND_PHARAOH, io.github.sirschrolli.kingdomsatwar.client.model.geom.SandPharaohGeometry::createLayer);
+        event.registerLayerDefinition(SPIDERLING, io.github.sirschrolli.kingdomsatwar.client.model.geom.SpiderlingGeometry::createLayer);
+        event.registerLayerDefinition(WEB_WEAVER, io.github.sirschrolli.kingdomsatwar.client.model.geom.WebWeaverGeometry::createLayer);
+        event.registerLayerDefinition(SPIDER_KNIGHT, io.github.sirschrolli.kingdomsatwar.client.model.geom.SpiderKnightGeometry::createLayer);
+        event.registerLayerDefinition(SPIDER_QUEEN, io.github.sirschrolli.kingdomsatwar.client.model.geom.SpiderQueenGeometry::createLayer);
     }
 
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -135,5 +144,17 @@ public final class DungeonRenderers {
         event.registerEntityRenderer(ModEntities.SAND_PHARAOH.get(), context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.tomb.TombBossRenderer<>(
                 context, new io.github.sirschrolli.kingdomsatwar.client.renderer.tomb.SandPharaohModel(context.bakeLayer(SAND_PHARAOH)), 0.8f,
                 "sand_pharaoh"));
+        event.registerEntityRenderer(ModEntities.SPIDERLING.get(), context -> new DungeonMonsterRenderer<>(context,
+                new io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.NestSpiderModel(context.bakeLayer(SPIDERLING), false), 0.35f,
+                "spiderling"));
+        event.registerEntityRenderer(ModEntities.WEB_WEAVER.get(), context -> new DungeonMonsterRenderer<>(context,
+                new io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.NestSpiderModel(context.bakeLayer(WEB_WEAVER), true), 0.7f,
+                "web_weaver"));
+        event.registerEntityRenderer(ModEntities.SPIDER_KNIGHT.get(), context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.tomb.TombBossRenderer<>(
+                context, new io.github.sirschrolli.kingdomsatwar.client.renderer.nest.SpiderKnightModel(context.bakeLayer(SPIDER_KNIGHT)), 0.9f,
+                "spider_knight"));
+        event.registerEntityRenderer(ModEntities.SPIDER_QUEEN.get(), context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.tomb.TombBossRenderer<>(
+                context, new io.github.sirschrolli.kingdomsatwar.client.renderer.nest.SpiderQueenModel(context.bakeLayer(SPIDER_QUEEN)), 1.2f,
+                "spider_queen"));
     }
 }

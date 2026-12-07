@@ -65,6 +65,8 @@ final class DungeonSpoilsModels {
         ModModelProvider.flat(items, DungeonSpoils.TIDE_DAGGER.get());
         // seit 3.3.3: der Chepesch des Sandgrabs (gehalten wie ein Schwert)
         ModModelProvider.flat(items, DungeonSpoils.KHOPESH.get());
+        // seit 3.3.4: der Giftzahn des Spinnennests (ein Dolch, gehalten wie ein Schwert)
+        ModModelProvider.flat(items, DungeonSpoils.VENOM_FANG.get());
         rimeBow(items, DungeonSpoils.RIME_BOW.get());
         depthCompass(items, DungeonSpoils.DEPTH_COMPASS.get());
         // seit 3.2.8: Manuels Würfel

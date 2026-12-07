@@ -1228,6 +1228,120 @@ def abyss_pearl() -> Image.Image:
 
 
 # =============================================================================
+# seit 3.3.4: die Beute des Spinnennests
+# =============================================================================
+
+CHITIN = st.ramp("#2a2236", dark=0.08, light=0.72, cool=280)
+CHITIN_SHINE = st.ramp("#2c2238", dark=0.07, light=0.52, cool=285)
+FANG = st.ramp("#4a3c64", dark=0.12, light=0.9, cool=280)
+WEAVER_GEM = st.ramp("#3a2a56", dark=0.1, light=0.82, cool=285)
+VENOM = st.ramp("#6ad03a", dark=0.3, light=0.98, cool=120, warm=90)
+SILK = st.ramp("#e8e6de", dark=0.45, light=1.0, cool=60)
+BLOOD_RED = st.ramp("#c8202a", dark=0.2, light=0.95, cool=350, warm=15)
+
+
+def venom_fang() -> Image.Image:
+    """Giftzahn: unten ein Knauf wie ein bernsteinfarbenes Spinnenauge, der Griff mit Seide umwickelt, die Parierstange zwei kurze Klauen
+    aus Chitin, darüber die Klinge – ein schwarzer Fangzahn mit violettem Schimmer, leicht gebogen; in seiner Rinne glänzt grünes Gift,
+    und an der Spitze hängt ein Tropfen."""
+    def fn(x: float, y: float) -> Px | None:
+        s, off = along(x, y)
+        lit = off > 0
+        r = math.hypot(s - 1.7, off)
+        if r < 1.45:
+            if r < 0.55:
+                return ("P", 1)                                        # die Pupille
+            return ("P", 6 if off > 0.25 and s < 1.9 else 5 if off > -0.5 else 3)
+        if s < 2.9:
+            return None
+        if s < 5.5:
+            # der Griff, mit Seide umwickelt: helle und dunkle Wicklungen im Wechsel
+            if abs(off) < 0.95:
+                band = int((s - 2.9) * 2.3) % 2 == 0
+                return ("C", (6 if lit else 4) if band else (4 if lit else 2))
+            return None
+        if s < 6.6:
+            # die Parierstange aus Chitin; ihre Enden sind zwei bleiche Klauen
+            a = abs(off)
+            if a < 1.9:
+                return ("B", 5 if lit else 3)
+            if a < 2.9:
+                return ("E", 6 if lit else 4)
+            return None
+        if s < 7.5 and 1.7 < abs(off) < 2.7:
+            return ("E", 5 if lit else 3)                              # die Klauen krümmen sich zur Klinge
+        # die Klinge: ein gebogener Zahn (die Mitte weicht zur Schattenseite aus), breit am Ansatz, spitz am Ende
+        u = (s - 6.6) / 8.4
+        if u < 0.0 or u > 1.0:
+            return None
+        center = -0.85 * u * u
+        w = 1.4 * (1.0 - u) ** 0.75 + 0.2
+        d = off - center
+        a = abs(d)
+        if a > w:
+            return None
+        if u > 0.8:
+            return ("V", 6 if d > 0 else 5)                            # die Spitze trieft vor Gift
+        if a < 0.36 and 0.1 < u < 0.74:
+            return ("V", 5 if u < 0.45 else 4)                         # die Giftrinne
+        if d > w - 0.5:
+            return ("A", 6)                                            # die Schneide glänzt
+        return ("A", 4 if d > 0 else 3)
+    return render(raster(fn), {"A": FANG, "B": CHITIN, "C": SILK, "E": BONE, "P": AMBER, "V": VENOM},
+                  prefer=("V", "P", "E", "A", "B", "C"))
+
+
+def weaver_ring() -> Image.Image:
+    """Ring der Weberin: ein Reif aus Mondsilber, dessen Fassung eine Spinne ist – ihr Hinterleib ein schwarzvioletter Stein mit roter
+    Sanduhr, ihre acht Beine die silbernen Krallen, die ihn halten."""
+    c = acc.Canvas()
+    silver = acc.METAL["moonsilver"]
+    acc.ring_band(c, silver)
+    for (x, y, level) in ((4, 2, 5), (3, 1, 6), (4, 3, 5), (3, 3, 5), (2, 2, 6), (4, 5, 4), (3, 5, 4), (2, 6, 5), (4, 6, 4), (3, 7, 4)):
+        c.put(x, y, silver, "leg", level)                              # die Beine links
+        c.put(15 - x, y, silver, "leg", max(2, level - 2))             # und rechts im Schatten
+    body = acc.ell(7.5, 4.7, 2.5, 2.3)
+    acc.gem_shade(c, body, WEAVER_GEM)
+    head = {(7, 1), (8, 1)}
+    c.shade(head, WEAVER_GEM, "head", cuts=(0.0, 0.4, 0.75, 0.93), low=2)
+    c.put(7, 4, BLOOD_RED, "mark", 5)                                  # die Sanduhr
+    c.put(8, 4, BLOOD_RED, "mark", 4)
+    c.put(7, 5, BLOOD_RED, "mark", 3)
+    c.put(8, 5, BLOOD_RED, "mark", 3)
+    return c.image(prefer=("mark", "gem", "head", "leg", "metal"))
+
+
+def spider_queen_trophy() -> Image.Image:
+    """Die Spinnenkönigin (3.3.4): ihr schwarzer Kopf mit der Krone aus bleichen Dornen, die Spitzen aus Gold, acht bernsteinfarbene
+    Augen und die Kieferklauen mit grünem Gift."""
+    s = st.Spr()
+    head = {(x, y) for x in range(4, 12) for y in range(5, 10)} - {(4, 9), (11, 9)}
+    shade_mask(s, head, "A")
+    for x, top in ((4, 2), (6, 1), (9, 1), (11, 2)):
+        for y in range(top + 1, 5):
+            s.set(x, y, ("C", 5 if x < 8 else 3))
+        s.set(x, top, ("B", 6))                                        # die goldenen Spitzen
+    for x in range(4, 12):
+        s.set(x, 4, ("C", 5 if x < 8 else 3))                          # der Reif der Krone
+    s.set(7, 3, ("B", 5))
+    s.set(8, 3, ("B", 4))
+    # acht Augen: zwei große vorn, daneben und darüber die kleinen
+    for (x, y, level) in ((5, 6, 6), (6, 6, 5), (5, 7, 4), (6, 7, 4), (9, 6, 6), (10, 6, 5), (9, 7, 4), (10, 7, 4),
+                          (7, 5, 3), (8, 5, 3), (4, 6, 3), (11, 6, 3)):
+        s.set(x, y, ("D", level))
+    # die Kieferklauen: zwei Wülste, darunter die nach innen gekrümmten Giftzähne
+    for x in (5, 6, 9, 10):
+        s.set(x, 10, ("A", 3 if x < 8 else 2))
+    for (x, y) in ((5, 11), (10, 11)):
+        s.set(x, y, ("A", 2))
+    for (x, y) in ((6, 11), (9, 11)):
+        s.set(x, y, ("G", 5))
+    pedestal(s)
+    return render(s, {"A": CHITIN_SHINE, "B": GOLD, "C": BONE, "D": AMBER, "F": STONE, "G": VENOM},
+                  prefer=("D", "G", "B", "C", "A", "F"))
+
+
+# =============================================================================
 # Ausgabe
 # =============================================================================
 
@@ -1284,6 +1398,10 @@ def build(put: Callable[[str, Image.Image], None]) -> None:
     # seit 3.3.3: die Beute des Sandgrabs
     put("item/khopesh", khopesh())
     put("item/scarab_amulet", scarab_amulet())
+    # seit 3.3.4: die Beute des Spinnennests
+    put("item/venom_fang", venom_fang())
+    put("item/weaver_ring", weaver_ring())
+    put("item/spider_queen_trophy", spider_queen_trophy())
 
 
 if __name__ == "__main__":

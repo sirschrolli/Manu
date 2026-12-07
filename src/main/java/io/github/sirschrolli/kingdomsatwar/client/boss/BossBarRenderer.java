@@ -266,6 +266,11 @@ public final class BossBarRenderer {
                 new Motes(Drift.GLITTER, 1.2f, 0xFFF6D0, 0xF2C14A)));
         STYLES.put("sand_pharaoh", style("sand_pharaoh", 0x7AF0E0, rage, new Motes(Drift.DUST, 3.0f, 0xE6CC90, 0x8A6A36),
                 new Motes(Drift.TWINKLE, 1.2f, 0xE8FFFA, 0x7AF0E0)));
+        // die Herren des Spinnennests (3.3.4): Netze vor schwarzem Chitin; Seidenflocken treiben, Blut oder Gift tropft
+        STYLES.put("spider_knight", style("spider_knight", 0xFF3A2A, rage, new Motes(Drift.DRIP, 2.0f, 0xFF3A2A, 0x9A1410),
+                new Motes(Drift.DUST, 1.4f, 0xE8E6E0, 0xA8A2B4)));
+        STYLES.put("spider_queen", style("spider_queen", 0x9CF04A, rage, new Motes(Drift.DRIP, 2.4f, 0x9CF04A, 0x4A8A1A),
+                new Motes(Drift.DUST, 1.4f, 0xE8E6E0, 0xB0A2C4)));
     }
 
     private static Style style(String key, int color, float[] phases, Motes... motes) {
