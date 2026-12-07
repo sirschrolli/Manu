@@ -92,6 +92,7 @@ public final class ModNetwork {
         toClient(registrar, OpenMercenaryBoardPayload.TYPE, OpenMercenaryBoardPayload.STREAM_CODEC);
         toClient(registrar, RecruitResultPayload.TYPE, RecruitResultPayload.STREAM_CODEC);
         toClient(registrar, ScreenShakePayload.TYPE, ScreenShakePayload.STREAM_CODEC);
+        toClient(registrar, DungeonClockPayload.TYPE, DungeonClockPayload.STREAM_CODEC);
         toClient(registrar, OpenChroniclePayload.TYPE, OpenChroniclePayload.STREAM_CODEC);
         toClient(registrar, OpenFishBookPayload.TYPE, OpenFishBookPayload.STREAM_CODEC);
         toClient(registrar, OpenFishBagPayload.TYPE, OpenFishBagPayload.STREAM_CODEC);

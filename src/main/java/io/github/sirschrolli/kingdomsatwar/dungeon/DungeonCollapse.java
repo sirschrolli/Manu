@@ -120,6 +120,16 @@ public final class DungeonCollapse {
         }
         // (Sand rinnt, wenn die Sanduhr zuerst abläuft; sonst bebt es)
         boolean sand = limit == HOURGLASS_TICKS && curseLeft <= doomLeft;
+        // seit 3.3.2: die Sanduhr am Bildschirmrand – was zuerst abläuft
+        boolean curse = curseLeft <= doomLeft;
+        io.github.sirschrolli.kingdomsatwar.network.DungeonClockPayload clock = new io.github.sirschrolli.kingdomsatwar.network.DungeonClockPayload(
+                (int) Math.max(0L, left), (int) (curse ? limit : CONQUERED_TICKS),
+                !curse ? io.github.sirschrolli.kingdomsatwar.network.DungeonClockPayload.CONQUERED
+                        : sand ? io.github.sirschrolli.kingdomsatwar.network.DungeonClockPayload.HOURGLASS
+                        : io.github.sirschrolli.kingdomsatwar.network.DungeonClockPayload.COLLAPSE);
+        for (ServerPlayer player : inside) {
+            ModNetwork.send(player, clock);
+        }
         if (left <= 0) {
             close(realm, worlds, dungeon, sand);
             return;

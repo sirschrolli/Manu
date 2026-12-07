@@ -191,6 +191,26 @@ final class DepthsShowcase {
         steps.add(Step.waitTicks(10));
         steps.add(Step.screenshot("tiefe_rangliste"));
         steps.add(Step.once(minecraft -> minecraft.options.keyPlayerList.setDown(false)));
+
+        // ---- die Sanduhr am Bildschirmrand: noch 27 Minuten – dann die letzten Augenblicke nach dem Sieg (roter Sand)
+        steps.add(Step.once(minecraft -> minecraft.gui.hud.getChat().clearMessages(false)));
+        steps.add(Step.server(level -> {
+            if (stage.dungeon != null) {
+                stage.dungeon.setClock(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonCollapse.HOURGLASS_TICKS - 32400L);
+            }
+        }));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.screenshot("tiefe_sanduhr"));
+        steps.add(Step.server(level -> {
+            ServerLevel realm = realm(level);
+            if (stage.dungeon != null && realm != null) {
+                io.github.sirschrolli.kingdomsatwar.dungeon.DungeonCollapse.conquered(realm, stage.dungeon);
+                stage.dungeon.setDoom(level.getServer().overworld().getGameTime() + 880L);
+            }
+        }));
+        steps.add(Step.waitTicks(25));
+        steps.add(Step.once(minecraft -> minecraft.gui.hud.getChat().clearMessages(false)));
+        steps.add(Step.screenshot("tiefe_sanduhr_sieg"));
         steps.add(Step.server(level -> {
             for (ServerPlayer guest : new ServerPlayer[] {stage.brunhild, stage.falko}) {
                 if (guest != null) {
@@ -240,8 +260,9 @@ final class DepthsShowcase {
             return;
         }
         DungeonWorlds worlds = DungeonWorlds.of(overworld.getServer());
+        // (mit dem Fluch Sanduhr: ihre Uhr läuft, solange man darin ist – am Bildschirmrand die Sanduhr)
         DungeonWorlds.Dungeon dungeon = worlds.createAt(INDEX, overworld.dimension(), new BlockPos(6100, 120, -8300), DungeonTheme.CRYPT, pick(),
-                DungeonBane.CAT_EYES);
+                DungeonBane.HOURGLASS);
         stage.dungeon = dungeon;
         DungeonWorlds.build(realm, dungeon, 1);
         worlds.save(overworld.getServer());
