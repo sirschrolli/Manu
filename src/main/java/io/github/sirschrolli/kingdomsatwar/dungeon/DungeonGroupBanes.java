@@ -100,12 +100,16 @@ public final class DungeonGroupBanes {
     // Wer gehört dazu
     // =====================================================================================
 
-    /** Ein Gruppenfluch an dieser Stelle: der Dungeon, sein Fluch, wer darin ist. */
-    record Group(ServerLevel realm, DungeonWorlds.Dungeon dungeon, DungeonBane bane, List<ServerPlayer> party) {
+    /** Die Gruppenflüche an dieser Stelle (seit 3.2.8 auch mehrere): der Dungeon, seine Flüche für Gruppen, wer darin ist. */
+    record Group(ServerLevel realm, DungeonWorlds.Dungeon dungeon, List<DungeonBane> banes, List<ServerPlayer> party) {
         List<ServerPlayer> mates(Entity self) {
             List<ServerPlayer> list = new ArrayList<>(this.party);
             list.removeIf(p -> p == self);
             return list;
+        }
+
+        boolean has(DungeonBane bane) {
+            return this.banes.contains(bane);
         }
     }
 
@@ -126,11 +130,16 @@ public final class DungeonGroupBanes {
             return null;
         }
         DungeonWorlds.Dungeon dungeon = DungeonWorlds.of(realm.getServer()).byIndex(DungeonRealm.index(entity.getX()));
-        DungeonBane bane = dungeon != null ? DungeonBane.byId(dungeon.bane()) : null;
-        if (bane == null || !bane.group()) {
+        if (dungeon == null) {
             return null;
         }
-        return new Group(realm, dungeon, bane, party(realm, dungeon.index()));
+        List<DungeonBane> banes = new ArrayList<>();
+        for (DungeonBane bane : dungeon.banes()) {
+            if (bane.group()) {
+                banes.add(bane);
+            }
+        }
+        return banes.isEmpty() ? null : new Group(realm, dungeon, banes, party(realm, dungeon.index()));
     }
 
     /** Beim Hinausgehen (oder Sterben): was nur im Dungeon galt, vergessen. */
@@ -452,7 +461,7 @@ public final class DungeonGroupBanes {
             return;
         }
         Group group = group(player);
-        if (group == null || group.bane() != DungeonBane.COMRADES_AID) {
+        if (group == null || !group.has(DungeonBane.COMRADES_AID)) {
             return;
         }
         boolean helper = false;
@@ -492,30 +501,32 @@ public final class DungeonGroupBanes {
                 return;
             }
             List<ServerPlayer> mates = group.mates(player);
-            switch (group.bane()) {
-                case SHARED_FATE -> {
-                    sharing = true;
-                    try {
-                        for (ServerPlayer mate : mates) {
-                            mate.hurtServer(group.realm(), mate.damageSources().magic(), mate.getHealth() / 2.0f);
+            for (DungeonBane bane : group.banes()) {
+                switch (bane) {
+                    case SHARED_FATE -> {
+                        sharing = true;
+                        try {
+                            for (ServerPlayer mate : mates) {
+                                mate.hurtServer(group.realm(), mate.damageSources().magic(), mate.getHealth() / 2.0f);
+                            }
+                        } finally {
+                            sharing = false;
                         }
-                    } finally {
-                        sharing = false;
+                        tell(mates, Component.translatable("message.kingdomsatwar.dungeon.shared_fate", player.getName()).withStyle(ChatFormatting.DARK_RED));
                     }
-                    tell(mates, Component.translatable("message.kingdomsatwar.dungeon.shared_fate", player.getName()).withStyle(ChatFormatting.DARK_RED));
-                }
-                case FALLEN_SHADOWS -> shade(group.realm(), player);
-                case TRAITOR -> {
-                    ServerPlayer traitor = group.dungeon().traitor() != null ? find(mates, group.dungeon().traitor()) : null;
-                    if (traitor != null) {
-                        inherit(player, traitor);
+                    case FALLEN_SHADOWS -> shade(group.realm(), player);
+                    case TRAITOR -> {
+                        ServerPlayer traitor = group.dungeon().traitor() != null ? find(mates, group.dungeon().traitor()) : null;
+                        if (traitor != null) {
+                            inherit(player, traitor);
+                        }
                     }
+                    default -> { }
                 }
-                default -> { }
             }
             return;
         }
-        if (group.bane() == DungeonBane.HOST_PER_HEAD && dead instanceof Mob mob && hunter(mob) && !mob.entityTags().contains(EXTRA_TAG)
+        if (group.has(DungeonBane.HOST_PER_HEAD) && dead instanceof Mob mob && hunter(mob) && !mob.entityTags().contains(EXTRA_TAG)
                 && group.party().size() > 1) {
             float chance = 0.5f * (group.party().size() - 1);
             int spawns = (int) chance + (group.realm().getRandom().nextFloat() < chance - (int) chance ? 1 : 0);
@@ -584,7 +595,7 @@ public final class DungeonGroupBanes {
         if (group == null) {
             return;
         }
-        if (group.bane() == DungeonBane.BLOOD_BOND) {
+        if (group.has(DungeonBane.BLOOD_BOND)) {
             sharing = true;
             try {
                 for (ServerPlayer mate : group.mates(player)) {
@@ -593,7 +604,7 @@ public final class DungeonGroupBanes {
             } finally {
                 sharing = false;
             }
-        } else if (group.bane() == DungeonBane.TRAITOR && event.getSource().getEntity() instanceof ServerPlayer attacker && attacker != player
+        } else if (group.has(DungeonBane.TRAITOR) && event.getSource().getEntity() instanceof ServerPlayer attacker && attacker != player
                 && isTraitor(group.dungeon(), attacker)) {
             attacker.heal(amount);
         }
@@ -620,15 +631,15 @@ public final class DungeonGroupBanes {
             return;
         }
         long now = group.realm().getGameTime();
-        if (group.bane() == DungeonBane.BLACK_PETER && attacker.getUUID().equals(PETER.get(group.dungeon().index()))
+        if (group.has(DungeonBane.BLACK_PETER) && attacker.getUUID().equals(PETER.get(group.dungeon().index()))
                 && !target.getUUID().equals(PETER_FROM.get(group.dungeon().index()))) {
             givePeter(group.realm(), group.dungeon(), group.party(), target, attacker, now);
         }
-        boolean forced = group.bane() == DungeonBane.STRIFE || group.bane() == DungeonBane.TRAITOR && isTraitor(group.dungeon(), attacker);
+        boolean forced = group.has(DungeonBane.STRIFE) || group.has(DungeonBane.TRAITOR) && isTraitor(group.dungeon(), attacker);
         if (forced && !attacker.canHarmPlayer(target)) {
             event.setCanceled(true);
             float damage = (float) attacker.getAttributeValue(Attributes.ATTACK_DAMAGE) * attacker.getAttackStrengthScale(0.5f);
-            if (group.bane() == DungeonBane.STRIFE) {
+            if (group.has(DungeonBane.STRIFE)) {
                 damage *= 2.0f;
             }
             attacker.resetAttackStrengthTicker();
@@ -636,7 +647,7 @@ public final class DungeonGroupBanes {
                 Vec3 away = target.position().subtract(attacker.position()).multiply(1.0, 0.0, 1.0).normalize().scale(0.4);
                 target.push(away.x, 0.2, away.z);
                 target.connection.send(new ClientboundSetEntityMotionPacket(target));
-                if (group.bane() == DungeonBane.TRAITOR) {
+                if (group.has(DungeonBane.TRAITOR)) {
                     attacker.heal(damage);
                 }
             }
@@ -655,10 +666,10 @@ public final class DungeonGroupBanes {
         if (group == null) {
             return;
         }
-        if (group.bane() == DungeonBane.STRIFE && victim instanceof ServerPlayer && event.getSource().getEntity() instanceof ServerPlayer attacker
+        if (group.has(DungeonBane.STRIFE) && victim instanceof ServerPlayer && event.getSource().getEntity() instanceof ServerPlayer attacker
                 && attacker != victim && group.party().contains(attacker)) {
             event.setAmount(event.getAmount() * 2.0f);
-        } else if (group.bane() == DungeonBane.HOST_PER_HEAD && victim instanceof Mob mob && mob.entityTags().contains(DungeonFurnisher.MOB_TAG)
+        } else if (group.has(DungeonBane.HOST_PER_HEAD) && victim instanceof Mob mob && mob.entityTags().contains(DungeonFurnisher.MOB_TAG)
                 && event.getSource().getEntity() instanceof ServerPlayer && group.party().size() > 1) {
             event.setAmount(event.getAmount() / (1.0f + 0.3f * (group.party().size() - 1)));
         }
@@ -671,7 +682,7 @@ public final class DungeonGroupBanes {
             return;
         }
         Group group = group(player);
-        if (group == null || group.bane() != DungeonBane.LIFE_BOND) {
+        if (group == null || !group.has(DungeonBane.LIFE_BOND)) {
             return;
         }
         sharing = true;
@@ -701,7 +712,7 @@ public final class DungeonGroupBanes {
             return;
         }
         Group group = group(mob);
-        if (group == null || group.bane() != DungeonBane.THE_MARK || group.party().size() < 2) {
+        if (group == null || !group.has(DungeonBane.THE_MARK) || group.party().size() < 2) {
             return;
         }
         UUID marked = MARK.get(group.dungeon().index());
@@ -723,7 +734,7 @@ public final class DungeonGroupBanes {
             return;
         }
         Group group = group(event.getEntity());
-        if (group == null || group.bane() != DungeonBane.SHARED_EXPERIENCE || group.party().size() < 2) {
+        if (group == null || !group.has(DungeonBane.SHARED_EXPERIENCE) || group.party().size() < 2) {
             return;
         }
         int each = Math.round(event.getDroppedExperience() * 1.5f);
@@ -773,7 +784,7 @@ public final class DungeonGroupBanes {
             return;
         }
         Group group = group(player);
-        if (group == null || group.bane() != DungeonBane.LOOT_FOR_ALL) {
+        if (group == null || !group.has(DungeonBane.LOOT_FOR_ALL)) {
             return;
         }
         BlockPos pos = event.getPos();

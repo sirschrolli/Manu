@@ -125,6 +125,35 @@ public final class DungeonWorlds {
         }
     }
 
+    /**
+     * Seit 3.2.8: was Manuel der Dungeon Master aus einem Dungeon gemacht hat – die Stufe (0–3), die Flüche und Segen, die er dazugewürfelt
+     * hat, und wie es um ihn selbst steht ({@code manuel}: 0 nichts, 1 wartet am Ende, 2 kämpft, 3 besiegt).
+     */
+    public record Mastery(int level, List<String> extra, int manuel) {
+        public static final Mastery NONE = new Mastery(0, List.of(), 0);
+        public static final int WAITING = 1;
+        public static final int FIGHTING = 2;
+        public static final int BEATEN = 3;
+        static final Codec<Mastery> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.intRange(0, DungeonMastery.MAX).optionalFieldOf("level", 0).forGetter(Mastery::level),
+                Codec.STRING.listOf().optionalFieldOf("extra", List.of()).forGetter(Mastery::extra),
+                Codec.INT.optionalFieldOf("manuel", 0).forGetter(Mastery::manuel)
+        ).apply(instance, Mastery::new));
+
+        public Mastery withManuel(int state) {
+            return new Mastery(this.level, this.extra, state);
+        }
+    }
+
+    /** Seit 3.2.8: die Stufe, die jemand bei Manuel vor einem Schlund gewählt hat, durch den noch niemand ging. */
+    public record Choice(ResourceKey<Level> level, BlockPos gate, int stage) {
+        static final Codec<Choice> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Level.RESOURCE_KEY_CODEC.fieldOf("level").forGetter(Choice::level),
+                BlockPos.CODEC.fieldOf("gate").forGetter(Choice::gate),
+                Codec.intRange(0, DungeonMastery.MAX).fieldOf("stage").forGetter(Choice::stage)
+        ).apply(instance, Choice::new));
+    }
+
     /** Ein Dungeon: seine Nummer, sein Samen, seine Art, sein Schlund – und was darin geschah. */
     public static final class Dungeon {
         static final Codec<Dungeon> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -141,7 +170,8 @@ public final class DungeonWorlds {
                 Codec.INT.listOf().optionalFieldOf("mirrors_done", List.of()).forGetter(d -> List.copyOf(d.mirrorsDone)),
                 UUIDUtil.CODEC.optionalFieldOf("traitor").forGetter(d -> Optional.ofNullable(d.traitor)),
                 Return.CODEC.listOf().optionalFieldOf("returns", List.of()).forGetter(d -> List.copyOf(d.returns)),
-                Progress.CODEC.optionalFieldOf("progress").forGetter(d -> Optional.of(d.progress))
+                Progress.CODEC.optionalFieldOf("progress").forGetter(d -> Optional.of(d.progress)),
+                Mastery.CODEC.optionalFieldOf("mastery", Mastery.NONE).forGetter(d -> d.mastery)
         ).apply(instance, Dungeon::new));
 
         private final int index;
@@ -163,12 +193,17 @@ public final class DungeonWorlds {
         private final List<Return> returns = new ArrayList<>();
         /** Seit 3.2.6: Bau, Gegner, Fallgitter. */
         private final Progress progress;
+        /** Seit 3.2.8: Manuels Stufe, seine Flüche und er selbst. */
+        private Mastery mastery;
+        /** Alle Flüche und Segen (aus {@link #bane} und {@link #mastery}; nur im Speicher). */
+        private @Nullable List<DungeonBane> banes;
         /** Der Baumeister der Ebene, die gerade entsteht (nur im Speicher). */
         private @Nullable DungeonBuilder builder;
 
         Dungeon(int index, long seed, DungeonTheme theme, ResourceKey<Level> gateLevel, BlockPos gate, int floorsBuilt, String bane,
                 boolean bossSlain, int gatesOpen, List<Integer> mirrorsAwake, List<Integer> mirrorsDone, Optional<UUID> traitor,
-                List<Return> returns, Optional<Progress> progress) {
+                List<Return> returns, Optional<Progress> progress, Mastery mastery) {
+            this.mastery = mastery;
             this.index = index;
             this.seed = seed;
             this.theme = theme;
@@ -234,6 +269,49 @@ public final class DungeonWorlds {
             return this.bane;
         }
 
+        /** Seit 3.2.8: alle Flüche und Segen dieses Dungeons – der eigene, dann die, die Manuel dazugewürfelt hat. */
+        public List<DungeonBane> banes() {
+            if (this.banes == null) {
+                List<DungeonBane> all = new ArrayList<>(DungeonBane.parse(this.bane));
+                for (DungeonBane extra : DungeonBane.parse(String.join(",", this.mastery.extra()))) {
+                    if (!all.contains(extra)) {
+                        all.add(extra);
+                    }
+                }
+                this.banes = List.copyOf(all);
+            }
+            return this.banes;
+        }
+
+        /** Gilt dieser Fluch oder Segen hier? */
+        public boolean has(DungeonBane bane) {
+            return this.banes().contains(bane);
+        }
+
+        /** Seit 3.2.8: die Stufe, die bei Manuel gewählt wurde (0: wie er ist). */
+        public int mastery() {
+            return this.mastery.level();
+        }
+
+        public Mastery masteryState() {
+            return this.mastery;
+        }
+
+        /** Wie es um Manuel am Ende dieses Dungeons steht ({@link Mastery#WAITING} …). */
+        void setManuel(int state) {
+            this.mastery = this.mastery.withManuel(state);
+        }
+
+        /** Für Vorführungen und Tests: Stufe und dazugewürfelte Flüche fest setzen. */
+        public void setMastery(int level, List<DungeonBane> extra) {
+            List<String> ids = new ArrayList<>();
+            for (DungeonBane bane : extra) {
+                ids.add(bane.id());
+            }
+            this.mastery = new Mastery(level, ids, this.mastery.manuel());
+            this.banes = null;
+        }
+
         public boolean bossSlain() {
             return this.bossSlain;
         }
@@ -288,7 +366,7 @@ public final class DungeonWorlds {
         /** Der Baumeister der Ebene {@code floor} (er merkt sich, welche Räume schon stehen). */
         private DungeonBuilder builder(ServerLevel realm, int floor) {
             if (this.builder == null || this.builder.floor != floor || this.builder.level != realm) {
-                this.builder = new DungeonBuilder(realm, this.theme, this.index, this.seed, DungeonBane.byId(this.bane), floor, this.progress.built);
+                this.builder = new DungeonBuilder(realm, this.theme, this.index, this.seed, this.banes(), this.mastery(), floor, this.progress.built);
             }
             return this.builder;
         }
@@ -389,7 +467,7 @@ public final class DungeonWorlds {
                 return;
             }
             this.progress.populated.set(room.id);
-            DungeonBuilder builder = new DungeonBuilder(realm, this.theme, this.index, this.seed, DungeonBane.byId(this.bane), room.floor,
+            DungeonBuilder builder = new DungeonBuilder(realm, this.theme, this.index, this.seed, this.banes(), this.mastery(), room.floor,
                     this.progress.built);
             builder.populate(room);
         }
@@ -411,11 +489,14 @@ public final class DungeonWorlds {
 
     public static final Codec<DungeonWorlds> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Dungeon.CODEC.listOf().optionalFieldOf("dungeons", List.of()).forGetter(w -> List.copyOf(w.dungeons)),
-            Codec.INT.optionalFieldOf("next", 0).forGetter(w -> w.next)
+            Codec.INT.optionalFieldOf("next", 0).forGetter(w -> w.next),
+            Choice.CODEC.listOf().optionalFieldOf("choices", List.of()).forGetter(w -> List.copyOf(w.choices))
     ).apply(instance, DungeonWorlds::new));
 
     private final List<Dungeon> dungeons = new ArrayList<>();
     private int next;
+    /** Seit 3.2.8: was bei Manuel vor Schlünden gewählt wurde, durch die noch niemand ging. */
+    private final List<Choice> choices = new ArrayList<>();
     /** Wann jemand zuletzt durch einen Schlund ging (damit er nicht gleich wieder hindurchfällt). */
     private static final Map<UUID, Long> LAST_PASS = new HashMap<>();
     /** So nah muss ein Schlund an dem eines Dungeons sein, um derselbe zu sein (ein Schlund ist mehrere Blöcke breit). */
@@ -424,12 +505,13 @@ public final class DungeonWorlds {
     static final String MIRROR_TAG = "kaw_dungeon_mirror_";
 
     public DungeonWorlds() {
-        this(List.of(), 0);
+        this(List.of(), 0, List.of());
     }
 
-    private DungeonWorlds(List<Dungeon> dungeons, int next) {
+    private DungeonWorlds(List<Dungeon> dungeons, int next, List<Choice> choices) {
         this.dungeons.addAll(dungeons);
         this.next = next;
+        this.choices.addAll(choices);
     }
 
     public static DungeonWorlds of(MinecraftServer server) {
@@ -513,9 +595,10 @@ public final class DungeonWorlds {
     public Dungeon createAt(int index, ResourceKey<Level> level, BlockPos gate, DungeonTheme theme, long seed, DungeonBane bane) {
         this.dungeons.removeIf(d -> d.index == index);
         Dungeon dungeon = new Dungeon(index, seed, theme, level, gate, 0, bane.id(), false, 0, List.of(), List.of(), Optional.empty(), List.of(),
-                Optional.of(Progress.fresh()));
+                Optional.of(Progress.fresh()), Mastery.NONE);
         this.dungeons.add(dungeon);
         this.next = Math.max(this.next, index + 1);
+        this.choices.removeIf(c -> c.level() == level && c.gate().closerThan(gate, SAME_GATE));
         return dungeon;
     }
 
@@ -537,12 +620,46 @@ public final class DungeonWorlds {
         }
     }
 
-    /** Ein neuer Dungeon; {@code group}: spielen gerade mehrere (dann kommen auch die Flüche für Gruppen in Frage). */
+    /**
+     * Ein neuer Dungeon; {@code group}: spielen gerade mehrere (dann kommen auch die Flüche für Gruppen in Frage). Seit 3.2.8 gilt, was
+     * bei Manuel vor diesem Schlund gewählt wurde: Er würfelt Flüche und Segen dazu ({@link DungeonMastery}).
+     */
     public Dungeon create(ResourceKey<Level> level, BlockPos gate, DungeonTheme theme, long seed, boolean group) {
-        Dungeon dungeon = new Dungeon(this.next++, seed, theme, level, gate, 0, DungeonBane.roll(seed, group).id(), false, 0, List.of(), List.of(),
-                Optional.empty(), List.of(), Optional.of(Progress.fresh()));
+        DungeonBane main = DungeonBane.roll(seed, group);
+        int stage = this.choice(level, gate);
+        List<String> extra = new ArrayList<>();
+        for (DungeonBane bane : DungeonBane.rollExtra(seed, List.of(main), DungeonMastery.extraBanes(stage), group)) {
+            extra.add(bane.id());
+        }
+        Dungeon dungeon = new Dungeon(this.next++, seed, theme, level, gate, 0, main.id(), false, 0, List.of(), List.of(),
+                Optional.empty(), List.of(), Optional.of(Progress.fresh()), new Mastery(stage, extra, 0));
         this.dungeons.add(dungeon);
+        this.choices.removeIf(c -> c.level() == level && c.gate().closerThan(gate, SAME_GATE));
         return dungeon;
+    }
+
+    /** Seit 3.2.8: wie es um Manuel am Ende dieses Dungeons steht ({@link Mastery#WAITING} …) – gemerkt. */
+    public static void manuel(ServerLevel level, Dungeon dungeon, int state) {
+        dungeon.setManuel(state);
+        of(level.getServer()).save(level.getServer());
+    }
+
+    /** Seit 3.2.8: die Stufe, die bei Manuel vor diesem Schlund gewählt wurde (0: keine). */
+    public int choice(ResourceKey<Level> level, BlockPos gate) {
+        for (Choice choice : this.choices) {
+            if (choice.level() == level && choice.gate().closerThan(gate, SAME_GATE)) {
+                return choice.stage();
+            }
+        }
+        return 0;
+    }
+
+    /** Seit 3.2.8: bei Manuel gewählt – gilt für den Dungeon, der hinter diesem Schlund entsteht. */
+    public void choose(ResourceKey<Level> level, BlockPos gate, int stage) {
+        this.choices.removeIf(c -> c.level() == level && c.gate().closerThan(gate, SAME_GATE));
+        if (stage > 0) {
+            this.choices.add(new Choice(level, gate.immutable(), Math.min(stage, DungeonMastery.MAX)));
+        }
     }
 
     /**
@@ -615,24 +732,24 @@ public final class DungeonWorlds {
         player.teleport(new TeleportTransition(realm, arrival, Vec3.ZERO, 0.0f, 0.0f, TeleportTransition.DO_NOTHING));
         realm.playSound(null, BlockPos.containing(arrival), SoundEvents.AMBIENT_CAVE.value(), SoundSource.AMBIENT, 1.2f, 0.7f);
         realm.sendParticles(ParticleTypes.REVERSE_PORTAL, arrival.x, arrival.y + 1.0, arrival.z, 40, 0.4, 0.8, 0.4, 0.05);
-        DungeonBane bane = DungeonBane.byId(dungeon.bane);
-        announce(player, dungeon, bane);
-        if (bane != null) {
-            bane.enter(player);
-        }
+        List<DungeonBane> banes = dungeon.banes();
+        announce(player, dungeon, !banes.isEmpty());
+        DungeonBane.enter(player, banes);
         io.github.sirschrolli.kingdomsatwar.advancement.Achievements.grant(player, "adventure/dungeon");
     }
 
     /**
      * Der große Titel beim Hineingehen: der Name des Dungeons, darunter nur eine Ahnung – welcher Fluch oder Segen über ihm liegt, verrät
-     * niemand; das muss man selbst herausfinden.
+     * niemand; das muss man selbst herausfinden. Seit 3.2.8 steht unter dem Namen, wenn Manuel gewürfelt hat, seine Stufe.
      */
-    private static void announce(ServerPlayer player, Dungeon dungeon, @Nullable DungeonBane bane) {
+    private static void announce(ServerPlayer player, Dungeon dungeon, boolean something) {
         player.connection.send(new ClientboundSetTitlesAnimationPacket(15, 80, 25));
         player.connection.send(new ClientboundSetTitleTextPacket(DungeonNames.name(dungeon.theme, dungeon.seed).copy().withStyle(ChatFormatting.GOLD)));
-        player.connection.send(new ClientboundSetSubtitleTextPacket(bane != null
-                ? Component.translatable("title.kingdomsatwar.dungeon.something").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)
-                : Component.empty()));
+        Component sub = dungeon.mastery() > 0
+                ? Component.translatable("title.kingdomsatwar.dungeon.mastery." + dungeon.mastery()).withColor(DungeonMastery.COLOR)
+                : something ? Component.translatable("title.kingdomsatwar.dungeon.something").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)
+                : Component.empty();
+        player.connection.send(new ClientboundSetSubtitleTextPacket(sub));
         // (seit 3.2.6: wie er gebaut ist – jeder anders)
         DungeonPlan plan = dungeon.plan();
         player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.dungeon.layout", plan.shape.displayName(), plan.floors)
@@ -650,12 +767,11 @@ public final class DungeonWorlds {
         MinecraftServer server = player.level().getServer();
         DungeonWorlds worlds = of(server);
         Dungeon dungeon = worlds.byIndex(DungeonRealm.index(player.getX()));
-        DungeonBane bane = dungeon != null ? DungeonBane.byId(dungeon.bane) : null;
-        if (!player.isCreative() && dungeon != null && bane == DungeonBane.NO_RETURN && !dungeon.bossSlain) {
+        if (!player.isCreative() && dungeon != null && dungeon.has(DungeonBane.NO_RETURN) && !dungeon.bossSlain) {
             refuse(player, Component.translatable("message.kingdomsatwar.dungeon.no_return"));
             return;
         }
-        if (!player.isCreative() && dungeon != null && bane == DungeonBane.ONLY_TOGETHER && player.level() instanceof ServerLevel realm) {
+        if (!player.isCreative() && dungeon != null && dungeon.has(DungeonBane.ONLY_TOGETHER) && player.level() instanceof ServerLevel realm) {
             List<ServerPlayer> party = DungeonGroupBanes.party(realm, dungeon.index);
             if (party.size() > 1) {
                 int here = 0;
@@ -671,12 +787,12 @@ public final class DungeonWorlds {
                 for (ServerPlayer other : party) {
                     if (other != player) {
                         LAST_PASS.put(other.getUUID(), other.level().getGameTime());
-                        exit(other, worlds, dungeon, bane);
+                        exit(other, worlds, dungeon);
                     }
                 }
             }
         }
-        exit(player, worlds, dungeon, bane);
+        exit(player, worlds, dungeon);
     }
 
     /**
@@ -689,8 +805,7 @@ public final class DungeonWorlds {
         }
         DungeonWorlds worlds = of(player.level().getServer());
         Dungeon dungeon = worlds.byIndex(DungeonRealm.index(player.getX()));
-        DungeonBane bane = dungeon != null ? DungeonBane.byId(dungeon.bane) : null;
-        exit(player, worlds, dungeon, bane);
+        exit(player, worlds, dungeon);
         LAST_PASS.put(player.getUUID(), player.level().getGameTime());
         return true;
     }
@@ -707,12 +822,12 @@ public final class DungeonWorlds {
         player.level().playSound(null, player.blockPosition(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS, 0.6f, 0.6f);
     }
 
-    private static void exit(ServerPlayer player, DungeonWorlds worlds, @Nullable Dungeon dungeon, @Nullable DungeonBane bane) {
+    private static void exit(ServerPlayer player, DungeonWorlds worlds, @Nullable Dungeon dungeon) {
         MinecraftServer server = player.level().getServer();
         Return back = dungeon != null ? dungeon.returnOf(player.getUUID()) : null;
         ServerLevel destination = back != null ? server.getLevel(back.level()) : null;
-        if (bane != null) {
-            bane.leave(player);
+        if (dungeon != null && !dungeon.banes().isEmpty()) {
+            DungeonBane.leaveAll(player);
         }
         if (DungeonLoot.claim(player)) {
             io.github.sirschrolli.kingdomsatwar.advancement.Achievements.grant(player, "adventure/dungeon_loot");
@@ -793,12 +908,16 @@ public final class DungeonWorlds {
                 io.github.sirschrolli.kingdomsatwar.advancement.Achievements.grant(player, "adventure/dungeon_boss");
             }
         }
-        if (last && DungeonBane.byId(dungeon.bane) == DungeonBane.TRAITOR && dungeon.traitor != null) {
+        if (last && dungeon.has(DungeonBane.TRAITOR) && dungeon.traitor != null) {
             ServerPlayer traitor = realm.getServer().getPlayerList().getPlayer(dungeon.traitor);
             Component name = traitor != null ? traitor.getName() : Component.literal("?");
             for (ServerPlayer player : party) {
                 player.sendSystemMessage(Component.translatable("message.kingdomsatwar.dungeon.traitor_was", name).withStyle(ChatFormatting.DARK_RED));
             }
+        }
+        // seit 3.2.8: auf Manuels höchster Stufe wartet er jetzt in der Halle des Endgegners
+        if (last) {
+            DungeonMastery.endgame(realm, dungeon, party);
         }
         worlds.save(realm.getServer());
     }
@@ -1014,9 +1133,8 @@ public final class DungeonWorlds {
                 if (dungeon.plan().shape == DungeonShape.ISLANDS && !player.isCreative() && abyss(realm, dungeon, player)) {
                     continue;
                 }
-                DungeonBane bane = DungeonBane.byId(dungeon.bane);
-                if (bane != null && !player.isCreative()) {
-                    bane.tick(player);
+                if (!player.isCreative() && !dungeon.banes().isEmpty()) {
+                    DungeonBane.tick(player, dungeon.banes());
                 }
                 wings(player, !player.isCreative());
                 visited.computeIfAbsent(dungeon, d -> new ArrayList<>()).add(player);
@@ -1025,9 +1143,10 @@ public final class DungeonWorlds {
             }
             for (Map.Entry<Dungeon, List<ServerPlayer>> entry : visited.entrySet()) {
                 Dungeon dungeon = entry.getKey();
-                DungeonBane bane = DungeonBane.byId(dungeon.bane);
-                if (bane != null && bane.group()) {
-                    DungeonGroupBanes.tick(realm, worlds, dungeon, bane, DungeonGroupBanes.party(realm, dungeon.index));
+                for (DungeonBane bane : dungeon.banes()) {
+                    if (bane.group()) {
+                        DungeonGroupBanes.tick(realm, worlds, dungeon, bane, DungeonGroupBanes.party(realm, dungeon.index));
+                    }
                 }
                 lockTick(realm, worlds, dungeon);
             }
@@ -1065,7 +1184,7 @@ public final class DungeonWorlds {
     /** Hinaus aus einem Dungeon, den es so nicht mehr gibt (mit allem, was man trägt). */
     private static void evict(ServerPlayer player, DungeonWorlds worlds, @Nullable Dungeon dungeon) {
         player.sendSystemMessage(Component.translatable("message.kingdomsatwar.dungeon.renewed").withStyle(ChatFormatting.GOLD));
-        exit(player, worlds, dungeon, dungeon == null ? null : DungeonBane.byId(dungeon.bane));
+        exit(player, worlds, dungeon);
         LAST_PASS.put(player.getUUID(), player.level().getGameTime());
     }
 

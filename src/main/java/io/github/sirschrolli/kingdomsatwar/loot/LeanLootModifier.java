@@ -69,6 +69,7 @@ public class LeanLootModifier extends LootModifier {
      */
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> loot, LootContext context) {
+        this.mastery(loot, context);
         ObjectArrayList<ItemStack> result = this.lean(loot, context);
         Identifier id = context.getQueriedLootTableId();
         if (id != null && id.getPath().startsWith("chests/site/dungeon_")) {
@@ -77,6 +78,36 @@ public class LeanLootModifier extends LootModifier {
             }
         }
         return result;
+    }
+
+    /**
+     * Seit 3.2.8: In einem Dungeon, den Manuel schwerer gemacht hat, greift man je Stufe mit zwei Fünfteln Wahrscheinlichkeit ein weiteres
+     * Mal in die Truhe (ihre Tabelle noch einmal gezogen; was man für den Fortgang braucht, kommt nicht doppelt).
+     */
+    private void mastery(ObjectArrayList<ItemStack> loot, LootContext context) {
+        Identifier id = context.getQueriedLootTableId();
+        int stage = masteryAt(context);
+        if (id == null || stage <= 0 || !id.getPath().startsWith("chests/site/dungeon_")) {
+            return;
+        }
+        RandomSource random = context.getRandom();
+        ServerLevel level = context.getLevel();
+        LootTable table = level.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, id));
+        for (int k = 0; k < stage; k++) {
+            if (random.nextFloat() < io.github.sirschrolli.kingdomsatwar.dungeon.DungeonMastery.EXTRA_ROLL) {
+                table.getRandomItemsRaw(context, LootTable.createStackSplitter(level, stack -> {
+                    if (!needed(stack)) {
+                        loot.add(stack);
+                    }
+                }));
+            }
+        }
+    }
+
+    /** Die Stufe Manuels am Ort der Truhe (0: keine). */
+    private static int masteryAt(LootContext context) {
+        net.minecraft.world.phys.Vec3 origin = context.getOptional(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN);
+        return origin == null ? 0 : io.github.sirschrolli.kingdomsatwar.dungeon.DungeonMastery.at(context.getLevel(), origin);
     }
 
     private ObjectArrayList<ItemStack> lean(ObjectArrayList<ItemStack> loot, LootContext context) {
@@ -148,7 +179,9 @@ public class LeanLootModifier extends LootModifier {
         if (id == null || origin == null || !id.getPath().startsWith("chests/site/dungeon_")) {
             return 0.0f;
         }
-        return DEPTH_MILDNESS * Math.max(0, DungeonDepthCondition.floor(context.getLevel(), origin));
+        // (seit 3.2.8 dazu je Stufe Manuels etwas milder)
+        return DEPTH_MILDNESS * Math.max(0, DungeonDepthCondition.floor(context.getLevel(), origin))
+                + io.github.sirschrolli.kingdomsatwar.dungeon.DungeonMastery.MILDNESS * masteryAt(context);
     }
 
     /** Was man für den Fortgang braucht und anders kaum bekommt. */

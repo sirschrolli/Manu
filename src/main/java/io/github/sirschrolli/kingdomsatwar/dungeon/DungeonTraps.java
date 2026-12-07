@@ -94,8 +94,8 @@ public final class DungeonTraps {
     // Wo die Fallen liegen
     // =====================================================================================
 
-    /** Die Falle dieses Raums – oder {@code null} (keine Falle). */
-    public static @Nullable Layout layout(DungeonPlan plan, Room room, @Nullable DungeonBane bane) {
+    /** Die Falle dieses Raums – oder {@code null} (keine Falle); {@code master}: unter dem Fallenmeister (doppelt so viele). */
+    public static @Nullable Layout layout(DungeonPlan plan, Room room, boolean master) {
         int x0 = DungeonBuilder.x0(room);
         int x1 = DungeonBuilder.x1(room);
         int z0 = DungeonBuilder.z0(room);
@@ -109,7 +109,7 @@ public final class DungeonTraps {
         BlockPos plate = null;
         if (room.kind == Kind.PASSAGE) {
             // (nur im gewohnten Gang und im Höhlentunnel: über Spalten, Stufen und Brücken kein Stachelfeld)
-            if (Math.floorMod(room.variant, 3) != 0 && bane != DungeonBane.TRAP_MASTER
+            if (Math.floorMod(room.variant, 3) != 0 && !master
                     || room.form != DungeonForms.Form.CORRIDOR && room.form != DungeonForms.Form.TUNNEL) {
                 return null;
             }
@@ -178,7 +178,7 @@ public final class DungeonTraps {
             }
             default -> { }
         }
-        if (bane == DungeonBane.TRAP_MASTER && type != Type.DART_GALLERY) {
+        if (master && type != Type.DART_GALLERY) {
             walls(plan, room, darts, y0 + 1, true);
         }
         return new Layout(room.id, room.floor, type, x0, z0, x1, z1, y0, spikes, darts, ventsA, ventsB, crumble, plate);
@@ -364,7 +364,7 @@ public final class DungeonTraps {
         if (map.containsKey(room.id)) {
             return map.get(room.id);
         }
-        Layout layout = layout(dungeon.plan(), room, DungeonBane.byId(dungeon.bane()));
+        Layout layout = layout(dungeon.plan(), room, dungeon.has(DungeonBane.TRAP_MASTER));
         map.put(room.id, layout);
         if (LAYOUTS.size() > 32) {
             LAYOUTS.clear();
@@ -500,8 +500,7 @@ public final class DungeonTraps {
 
     private static void run(ServerLevel realm, DungeonWorlds.Dungeon dungeon, Layout layout, long key, long now) {
         BlockPos corner = DungeonRealm.corner(dungeon.index());
-        DungeonBane bane = DungeonBane.byId(dungeon.bane());
-        boolean silent = bane == DungeonBane.SILENT_TRAPS;
+        boolean silent = dungeon.has(DungeonBane.SILENT_TRAPS);
         DungeonTheme theme = dungeon.theme();
         switch (layout.type()) {
             case SPIKE_FIELD, CORRIDOR -> {

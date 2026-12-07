@@ -112,10 +112,10 @@ public final class DungeonFurnisher {
         }
         boolean plain = room.kind == Kind.CHAMBER || room.kind == Kind.GUARD || room.kind == Kind.TREASURE || room.kind == Kind.SHRINE
                 || room.kind == Kind.HALL;
-        if (this.d.bane == DungeonBane.HEALING_SPRINGS && plain && room.id % 3 == 0) {
+        if (this.d.has(DungeonBane.HEALING_SPRINGS) && plain && room.id % 3 == 0) {
             this.spring(room);
         }
-        if (this.d.bane == DungeonBane.FALSE_DOORS && (plain || room.kind == Kind.TRAP) && room.id % 2 == 0) {
+        if (this.d.has(DungeonBane.FALSE_DOORS) && (plain || room.kind == Kind.TRAP) && room.id % 2 == 0) {
             this.falseDoor(room);
         }
     }
@@ -346,7 +346,7 @@ public final class DungeonFurnisher {
         if (room.form != DungeonForms.Form.CORRIDOR && room.form != DungeonForms.Form.TUNNEL) {
             return;
         }
-        DungeonTraps.Layout layout = DungeonTraps.layout(this.d.plan, room, this.d.bane);
+        DungeonTraps.Layout layout = DungeonTraps.layout(this.d.plan, room, this.d.has(DungeonBane.TRAP_MASTER));
         if (layout != null) {
             for (BlockPos p : layout.spikes()) {
                 this.set(p.getX(), p.getY(), p.getZ(), DungeonTraps.spikeState());
@@ -1214,7 +1214,7 @@ public final class DungeonFurnisher {
     // =====================================================================================
 
     private void trapRoom(Room room) {
-        DungeonTraps.Layout layout = DungeonTraps.layout(this.d.plan, room, this.d.bane);
+        DungeonTraps.Layout layout = DungeonTraps.layout(this.d.plan, room, this.d.has(DungeonBane.TRAP_MASTER));
         if (layout == null) {
             return;
         }
@@ -1247,7 +1247,7 @@ public final class DungeonFurnisher {
                         }
                     }
                 }
-                if (layout.plate() != null && this.d.bane != DungeonBane.HIDDEN_PLATES) {
+                if (layout.plate() != null && !this.d.has(DungeonBane.HIDDEN_PLATES)) {
                     BlockPos p = layout.plate();
                     this.set(p.getX(), p.getY(), p.getZ(), this.plate());
                 }
@@ -2121,7 +2121,12 @@ public final class DungeonFurnisher {
 
     /** Die Gegner der Art: was in den Räumen lauert. */
     private EntityType<? extends Mob> mobType(RandomSource random) {
-        return switch (this.theme) {
+        return monster(this.theme, random);
+    }
+
+    /** Ein gewöhnlicher Gegner dieser Dungeonart (auch für Manuels Zufallsbegegnung, seit 3.2.8). */
+    public static EntityType<? extends Mob> monster(DungeonTheme theme, RandomSource random) {
+        return switch (theme) {
             case CRYPT -> random.nextInt(3) == 0 ? ModEntities.SKELETON.get() : ModEntities.ZOMBIE.get();
             case FORGE -> switch (random.nextInt(4)) {
                 case 0 -> net.minecraft.world.entity.EntityTypes.BLAZE;
@@ -2188,7 +2193,7 @@ public final class DungeonFurnisher {
             case GUARD -> 3 + random.nextInt(3);
             case HALL -> 4 + random.nextInt(3) + (room.cells() >= 4 ? 3 : 0);
             case TRAP -> {
-                DungeonTraps.Layout layout = DungeonTraps.layout(this.d.plan, room, this.d.bane);
+                DungeonTraps.Layout layout = DungeonTraps.layout(this.d.plan, room, this.d.has(DungeonBane.TRAP_MASTER));
                 yield layout != null && (layout.type() == DungeonTraps.Type.DART_GALLERY || layout.type() == DungeonTraps.Type.VENTS)
                         ? random.nextInt(2) : 0;
             }
@@ -2205,7 +2210,10 @@ public final class DungeonFurnisher {
     /** {@code count} Gegner im Raum (bei der Horde doppelt so viele), verteilt auf freie Stellen. */
     private void mobs(Room room, int count, RandomSource random) {
         // (die Trugbilder kommen zu den echten Gegnern hinzu: jeder zweite ist falsch)
-        if (this.d.bane == DungeonBane.HORDE || this.d.bane == DungeonBane.PHANTOMS) {
+        if (this.d.has(DungeonBane.HORDE)) {
+            count *= 2;
+        }
+        if (this.d.has(DungeonBane.PHANTOMS)) {
             count *= 2;
         }
         int y0 = DungeonBuilder.y0(room);
@@ -2226,7 +2234,7 @@ public final class DungeonFurnisher {
         for (int[] spot : spots) {
             Mob mob = this.create(this.mobType(random), spot[0], y0, spot[1], random.nextFloat() * 360.0f);
             if (mob != null) {
-                if (this.d.bane == DungeonBane.PHANTOMS && k++ % 2 == 1) {
+                if (this.d.has(DungeonBane.PHANTOMS) && k++ % 2 == 1) {
                     mob.addTag(DungeonHaunts.PHANTOM_TAG);
                 }
                 this.b.spawn(mob);
@@ -2274,26 +2282,25 @@ public final class DungeonFurnisher {
         mob.finalizeSpawn(this.d.level, this.d.level.getCurrentDifficultyAt(pos), EntitySpawnReason.STRUCTURE, null);
         mob.setPersistenceRequired();
         mob.addTag(MOB_TAG);
-        switch (this.d.bane) {
-            case TOUGH_BROOD -> {
-                var health = mob.getAttribute(Attributes.MAX_HEALTH);
-                if (health != null) {
-                    health.addPermanentModifier(new AttributeModifier(DungeonBane.MODIFIER, 0.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-                    mob.setHealth(mob.getMaxHealth());
-                }
+        if (this.d.has(DungeonBane.TOUGH_BROOD)) {
+            var health = mob.getAttribute(Attributes.MAX_HEALTH);
+            if (health != null) {
+                health.addPermanentModifier(new AttributeModifier(DungeonBane.MODIFIER, 0.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+                mob.setHealth(mob.getMaxHealth());
             }
-            case FRENZY -> {
-                var speed = mob.getAttribute(Attributes.MOVEMENT_SPEED);
-                if (speed != null) {
-                    speed.addPermanentModifier(new AttributeModifier(DungeonBane.MODIFIER, 0.25, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-                }
-                var damage = mob.getAttribute(Attributes.ATTACK_DAMAGE);
-                if (damage != null) {
-                    damage.addPermanentModifier(new AttributeModifier(DungeonBane.MODIFIER, 0.2, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-                }
-            }
-            default -> { }
         }
+        if (this.d.has(DungeonBane.FRENZY)) {
+            var speed = mob.getAttribute(Attributes.MOVEMENT_SPEED);
+            if (speed != null) {
+                speed.addPermanentModifier(new AttributeModifier(DungeonBane.MODIFIER, 0.25, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+            }
+            var damage = mob.getAttribute(Attributes.ATTACK_DAMAGE);
+            if (damage != null) {
+                damage.addPermanentModifier(new AttributeModifier(DungeonBane.MODIFIER, 0.2, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+            }
+        }
+        // Manuels Stufe 2 und 3 (seit 3.2.8): halb so viel Leben mehr
+        DungeonMastery.toughen(mob, this.d.mastery);
         return mob;
     }
 }

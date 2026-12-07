@@ -724,6 +724,8 @@ public final class HeroLevel {
         if (player.hasEffect(io.github.sirschrolli.kingdomsatwar.registry.ModEffects.WELL_RESTED)) {
             amount = Mth.ceil(amount * io.github.sirschrolli.kingdomsatwar.inn.Inn.RESTED_XP);
         }
+        // in einem Dungeon, den Manuel schwerer gemacht hat (seit 3.2.8): je Stufe mehr
+        amount = io.github.sirschrolli.kingdomsatwar.dungeon.DungeonMastery.scaleExperience(player, amount);
         Hero hero = of(player);
         int cap = total(MAX_LEVEL);
         if (hero.experience() >= cap) {

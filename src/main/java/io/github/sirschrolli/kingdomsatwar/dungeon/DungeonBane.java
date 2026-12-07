@@ -279,6 +279,56 @@ public enum DungeonBane {
         return pool.get(random.nextInt(pool.size()));
     }
 
+    /**
+     * Seit 3.2.8: die Flüche und Segen, die Manuel der Dungeon Master dazuwürfelt ({@code count} Stück, wie gewöhnlich drei von vier ein
+     * Fluch) – keiner doppelt, keiner, der einem schon geltenden widerspricht (Ewige Nacht und Katzenaugen …), die für Gruppen nur, wenn
+     * mehrere spielen.
+     */
+    public static List<DungeonBane> rollExtra(long seed, List<DungeonBane> taken, int count, boolean group) {
+        RandomSource random = RandomSource.create(seed ^ 0x3A57E2L);
+        List<DungeonBane> out = new ArrayList<>();
+        List<DungeonBane> all = new ArrayList<>(taken);
+        for (int k = 0; k < count; k++) {
+            boolean curse = random.nextInt(4) != 0;
+            List<DungeonBane> pool = new ArrayList<>();
+            for (DungeonBane bane : values()) {
+                if (bane.curse == curse && (group || !bane.group) && bane.ready() && !all.contains(bane) && all.stream().noneMatch(bane::clashes)) {
+                    pool.add(bane);
+                }
+            }
+            if (pool.isEmpty()) {
+                continue;
+            }
+            DungeonBane pick = pool.get(random.nextInt(pool.size()));
+            out.add(pick);
+            all.add(pick);
+        }
+        return out;
+    }
+
+    /** Passen diese beiden nicht zusammen (der eine höbe den anderen auf, oder beide wollen dasselbe Bild)? */
+    public boolean clashes(DungeonBane other) {
+        return pair(this, other) || pair(other, this);
+    }
+
+    private static boolean pair(DungeonBane a, DungeonBane b) {
+        return switch (a) {
+            case ETERNAL_NIGHT -> b == CAT_EYES || b == LIGHT_BEARER || b == FLICKERING_LIGHTS;
+            case FLICKERING_LIGHTS -> b == LIGHT_BEARER || b == THICK_FOG || b == CAT_EYES;
+            case GLASS_BONES -> b == FEATHER_FALL;
+            case THIN_SKIN -> b == IRON_SKIN;
+            case FEEBLE -> b == BEAR_STRENGTH;
+            case LEADEN_LIMBS -> b == WEASEL_SPEED;
+            case WOLF_HUNGER, ROTTEN_MEAT -> b == SATED;
+            case MIMICS -> b == MIMIC_HUNTER;
+            case BLOOD_THIN -> b == BLOOD_THIRST;
+            case SHADOW_STALKERS -> b == THICK_FOG;
+            case STRANGE_FACES -> b == SHINING_COMPANIONS;
+            case LONELY_PATHS -> b == INVISIBLE_CHAIN || b == LIFE_BOND;
+            default -> false;
+        };
+    }
+
     /** Für den Titel: „Fluch: Bleierne Glieder“ (rot) oder „Segen: Katzenaugen“ (grün). */
     public Component title() {
         MutableComponent kind = Component.translatable(this.curse ? "dungeon.kingdomsatwar.curse" : "dungeon.kingdomsatwar.blessing");
@@ -313,6 +363,11 @@ public enum DungeonBane {
         };
     }
 
+    /** Seit 3.2.8 (mehrere Flüche in einem Dungeon): jeder verändert die Werte des Spielers unter seiner eigenen Kennung. */
+    private Identifier modifier() {
+        return KingdomsAtWar.id("dungeon_bane/" + this.id());
+    }
+
     private void apply(ServerPlayer player) {
         // (wer den Talisman der Wahrheit trägt, den trifft ein Fluch nur halb)
         boolean weak = this.curse && io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.truth(player);
@@ -322,10 +377,10 @@ public enum DungeonBane {
                 continue;
             }
             double amount = weak ? change.amount() * 0.5 : change.amount();
-            AttributeModifier current = attribute.getModifier(MODIFIER);
+            AttributeModifier current = attribute.getModifier(this.modifier());
             if (current == null || current.amount() != amount) {
-                attribute.removeModifier(MODIFIER);
-                attribute.addTransientModifier(new AttributeModifier(MODIFIER, amount, change.operation()));
+                attribute.removeModifier(this.modifier());
+                attribute.addTransientModifier(new AttributeModifier(this.modifier(), amount, change.operation()));
             }
         }
     }
@@ -336,6 +391,9 @@ public enum DungeonBane {
             AttributeInstance instance = player.getAttribute(attribute);
             if (instance != null) {
                 instance.removeModifier(MODIFIER);
+                for (DungeonBane bane : values()) {
+                    instance.removeModifier(bane.modifier());
+                }
             }
         }
         if (player.getHealth() > player.getMaxHealth()) {
@@ -361,15 +419,54 @@ public enum DungeonBane {
      * geschieht (auch Dauerzauber zeigen kein Zeichen).
      */
     public void enter(ServerPlayer player) {
+        enter(player, List.of(this));
+    }
+
+    /** Seit 3.2.8: beim Betreten eines Dungeons mit mehreren Flüchen oder Segen (Manuel hat dazugewürfelt) – alle zugleich. */
+    public static void enter(ServerPlayer player, List<DungeonBane> banes) {
         ENTERED.put(player.getUUID(), player.level().getGameTime());
-        if (player.isCreative()) {
+        if (player.isCreative() || banes.isEmpty()) {
             return;
         }
-        player.setData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.DUNGEON_BANE, this.id());
-        this.apply(player);
-        if (this == GREY_VEIL) {
-            veil(player);
+        player.setData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.DUNGEON_BANE, ids(banes));
+        for (DungeonBane bane : banes) {
+            bane.apply(player);
+            if (bane == GREY_VEIL) {
+                veil(player);
+            }
         }
+    }
+
+    /** Die Kennungen, mit Kommas verbunden (so erfährt das Spiel des Spielers, was gilt: {@code DUNGEON_BANE}). */
+    public static String ids(List<DungeonBane> banes) {
+        StringBuilder out = new StringBuilder();
+        for (DungeonBane bane : banes) {
+            if (!out.isEmpty()) {
+                out.append(',');
+            }
+            out.append(bane.id());
+        }
+        return out.toString();
+    }
+
+    /** Was in {@code ids} steht (Kommas dazwischen; Unbekanntes fällt weg). */
+    public static List<DungeonBane> parse(@Nullable String ids) {
+        List<DungeonBane> out = new ArrayList<>();
+        if (ids == null || ids.isEmpty()) {
+            return out;
+        }
+        for (String id : ids.split(",")) {
+            DungeonBane bane = byId(id.trim());
+            if (bane != null && !out.contains(bane)) {
+                out.add(bane);
+            }
+        }
+        return out;
+    }
+
+    /** Beim Hinausgehen (oder Sterben): alles zurück (gleich, wie viele Flüche galten). */
+    public static void leaveAll(ServerPlayer player) {
+        CAT_EYES.leave(player);
     }
 
     /** Beim Hinausgehen (oder Sterben): alles zurück. */
@@ -396,14 +493,22 @@ public enum DungeonBane {
         return now - since;
     }
 
+    /** Alle zehn Ticks, solange der Spieler im Dungeon ist: jeder Fluch und Segen des Dungeons. */
+    public static void tick(ServerPlayer player, List<DungeonBane> banes) {
+        String ids = ids(banes);
+        if (!ids.equals(player.getData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.DUNGEON_BANE))) {
+            player.setData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.DUNGEON_BANE, ids);
+        }
+        for (DungeonBane bane : banes) {
+            bane.tick(player);
+        }
+    }
+
     /** Alle zehn Ticks, solange der Spieler im Dungeon ist. */
     public void tick(ServerPlayer player) {
         this.apply(player);
         if (this == GREY_VEIL) {
             veil(player);
-        }
-        if (!this.id().equals(player.getData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.DUNGEON_BANE))) {
-            player.setData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.DUNGEON_BANE, this.id());
         }
         RandomSource random = player.getRandom();
         long t = inside(player);

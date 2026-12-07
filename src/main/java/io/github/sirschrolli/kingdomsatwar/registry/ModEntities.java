@@ -981,6 +981,15 @@ public final class ModEntities {
             ENTITIES.registerEntityType("minotaur", io.github.sirschrolli.kingdomsatwar.entity.miniboss.MinotaurEntity::new,
                     MobCategory.MONSTER, builder -> builder.sized(1.4f, 2.95f).eyeHeight(2.5f).notInPeaceful().clientTrackingRange(12)
                             .updateInterval(2));
+    /** Manuel der Dungeon Master (3.2.8): vor den Schlünden der Dungeons, auf der höchsten Stufe am Ende als Gegner. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.DungeonMasterEntity>> DUNGEON_MASTER =
+            ENTITIES.registerEntityType("dungeon_master", io.github.sirschrolli.kingdomsatwar.entity.dungeon.DungeonMasterEntity::new,
+                    MobCategory.MONSTER, builder -> builder.sized(0.8f, 2.25f).eyeHeight(1.95f).fireImmune().clientTrackingRange(12)
+                            .updateInterval(2));
+    /** Manuels Zwanzigseiter (3.2.8): springt, zeigt seine Zahl und platzt. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.MasterDieEntity>> MASTER_DIE =
+            ENTITIES.registerEntityType("master_die", io.github.sirschrolli.kingdomsatwar.entity.dungeon.MasterDieEntity::new,
+                    MobCategory.MISC, builder -> builder.sized(0.6f, 0.6f).clientTrackingRange(10).updateInterval(1));
     /** Das Spiegelbild (3.2.2): die Gestalt des Spielers mit einem Gegenstand aus seinem Inventar, nur mit demselben zu treffen. */
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity>> MIRROR_IMAGE =
             ENTITIES.registerEntityType("mirror_image", io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity::new,
@@ -1043,6 +1052,7 @@ public final class ModEntities {
         event.put(RUNE_WARDEN.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.RuneWardenEntity.createAttributes().build());
         event.put(TROLL_FATHER.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.TrollFatherEntity.createAttributes().build());
         event.put(MINOTAUR.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.MinotaurEntity.createAttributes().build());
+        event.put(DUNGEON_MASTER.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.DungeonMasterEntity.createAttributes().build());
         event.put(MIRROR_IMAGE.get(), io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity.createAttributes().build());
         event.put(PIRATE.get(), io.github.sirschrolli.kingdomsatwar.entity.pirate.PirateEntity.createAttributes().build());
         event.put(PIRATE_CAPTAIN.get(), io.github.sirschrolli.kingdomsatwar.entity.pirate.PirateCaptainEntity.createAttributes().build());

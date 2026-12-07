@@ -20,15 +20,26 @@ import org.jspecify.annotations.Nullable;
 public final class DungeonClient {
     private DungeonClient() {}
 
-    /** Der Fluch oder Segen, unter dem der Spieler gerade steht – oder {@code null}. */
-    public static @Nullable DungeonBane bane() {
+    /** Die Flüche und Segen, unter denen der Spieler gerade steht (seit 3.2.8 auch mehrere: Manuel würfelt dazu). */
+    public static java.util.List<DungeonBane> banes() {
         Minecraft minecraft = Minecraft.getInstance();
-        return minecraft.player != null ? DungeonBane.byId(minecraft.player.getData(ModAttachments.DUNGEON_BANE)) : null;
+        return minecraft.player != null ? DungeonBane.parse(minecraft.player.getData(ModAttachments.DUNGEON_BANE)) : java.util.List.of();
+    }
+
+    /** Steht der Spieler gerade unter diesem Fluch oder Segen? */
+    public static boolean has(DungeonBane bane) {
+        return banes().contains(bane);
+    }
+
+    /** Der erste Fluch oder Segen, unter dem der Spieler gerade steht – oder {@code null}. */
+    public static @Nullable DungeonBane bane() {
+        java.util.List<DungeonBane> banes = banes();
+        return banes.isEmpty() ? null : banes.getFirst();
     }
 
     @SubscribeEvent
     static void onNameTag(RenderNameTagEvent.CanRender event) {
-        if (event.getEntity() instanceof Player && bane() == DungeonBane.STRANGE_FACES) {
+        if (event.getEntity() instanceof Player && has(DungeonBane.STRANGE_FACES)) {
             event.setCanRender(TriState.FALSE);
         }
     }
@@ -43,13 +54,12 @@ public final class DungeonClient {
      */
     @SubscribeEvent
     static void onFog(net.neoforged.neoforge.client.event.ViewportEvent.RenderFog event) {
-        DungeonBane bane = bane();
         Minecraft minecraft = Minecraft.getInstance();
         boolean talisman = io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.truth(minecraft.player);
         float far;
-        if (bane == DungeonBane.THICK_FOG) {
+        if (has(DungeonBane.THICK_FOG)) {
             far = talisman ? 18.0f : 9.0f;
-        } else if (bane == DungeonBane.FLICKERING_LIGHTS && minecraft.level != null) {
+        } else if (has(DungeonBane.FLICKERING_LIGHTS) && minecraft.level != null) {
             float dark = blackout(minecraft.level.getGameTime(), talisman);
             if (dark <= 0.01f) {
                 return;
@@ -67,13 +77,12 @@ public final class DungeonClient {
 
     @SubscribeEvent
     static void onFogColor(net.neoforged.neoforge.client.event.ViewportEvent.ComputeFogColor event) {
-        DungeonBane bane = bane();
         Minecraft minecraft = Minecraft.getInstance();
-        if (bane == DungeonBane.THICK_FOG) {
+        if (has(DungeonBane.THICK_FOG)) {
             event.setRed(0.30f);
             event.setGreen(0.31f);
             event.setBlue(0.34f);
-        } else if (bane == DungeonBane.FLICKERING_LIGHTS && minecraft.level != null) {
+        } else if (has(DungeonBane.FLICKERING_LIGHTS) && minecraft.level != null) {
             float light = 1.0f - blackout(minecraft.level.getGameTime(), io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.truth(minecraft.player));
             event.setRed(event.getRed() * light);
             event.setGreen(event.getGreen() * light);
@@ -112,7 +121,7 @@ public final class DungeonClient {
     @SubscribeEvent
     static void onClientTick(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level == null || minecraft.player == null || minecraft.isPaused() || bane() != DungeonBane.FLICKERING_LIGHTS) {
+        if (minecraft.level == null || minecraft.player == null || minecraft.isPaused() || !has(DungeonBane.FLICKERING_LIGHTS)) {
             return;
         }
         boolean talisman = io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.truth(minecraft.player);

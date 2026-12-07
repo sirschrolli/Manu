@@ -271,11 +271,10 @@ public final class DungeonLoot {
         if (dungeon == null) {
             return;
         }
-        DungeonBane bane = DungeonBane.byId(dungeon.bane());
-        List<Slot> kept = settle(player, player.getRandom(), bane == DungeonBane.MERCY);
+        List<Slot> kept = settle(player, player.getRandom(), dungeon.has(DungeonBane.MERCY));
         player.setData(ModAttachments.DUNGEON_KEEP, new Keep(dungeon.index(), kept));
-        if (bane != null) {
-            bane.leave(player);
+        if (!dungeon.banes().isEmpty()) {
+            DungeonBane.leaveAll(player);
         }
     }
 

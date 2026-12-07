@@ -451,21 +451,25 @@ public final class SpoilsEvents {
         REVEAL.values().removeIf(r -> r.until() < server.overworld().getGameTime() - 20);
     }
 
-    /** Der Talisman der Wahrheit verrät den Fluch oder Segen des Dungeons (einmal je Besuch). */
+    /** Der Talisman der Wahrheit verrät die Flüche und Segen des Dungeons (einmal je Besuch; seit 3.2.8 auch Manuels). */
     private static void tell(ServerPlayer player, DungeonWorlds.Dungeon dungeon) {
-        DungeonBane bane = DungeonBane.byId(dungeon.bane());
-        String key = dungeon.index() + ":" + (bane != null ? bane.id() : "-");
+        List<DungeonBane> banes = dungeon.banes();
+        String key = dungeon.index() + ":" + (banes.isEmpty() ? "-" : DungeonBane.ids(banes));
         if (key.equals(TOLD.get(player.getUUID()))) {
             return;
         }
         TOLD.put(player.getUUID(), key);
-        if (bane == null) {
+        if (banes.isEmpty()) {
             player.sendSystemMessage(Component.translatable("message.kingdomsatwar.truth_talisman.none").withStyle(ChatFormatting.LIGHT_PURPLE));
         } else {
-            player.sendSystemMessage(Component.translatable("message.kingdomsatwar.truth_talisman.reveal", bane.title())
-                    .withStyle(ChatFormatting.LIGHT_PURPLE));
-            player.sendSystemMessage(bane.description().copy().withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
-            if (bane.curse()) {
+            boolean anyCurse = false;
+            for (DungeonBane bane : banes) {
+                player.sendSystemMessage(Component.translatable("message.kingdomsatwar.truth_talisman.reveal", bane.title())
+                        .withStyle(ChatFormatting.LIGHT_PURPLE));
+                player.sendSystemMessage(bane.description().copy().withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+                anyCurse |= bane.curse();
+            }
+            if (anyCurse) {
                 player.sendSystemMessage(Component.translatable("message.kingdomsatwar.truth_talisman.weakened").withStyle(ChatFormatting.DARK_AQUA));
             }
         }

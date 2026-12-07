@@ -134,6 +134,24 @@ final class DungeonSite {
             case SUNKEN -> sunken(b);
             case CRYPT -> crypt(b);
         }
+        manuel(b);
+    }
+
+    /** Seit 3.2.8: Vor dem Tor steht Manuel der Dungeon Master – bis jemand hindurchgeht (rechts vor dem Tor, den Blick auf den Weg). */
+    private static void manuel(VillageBuilder b) {
+        BlockPos at = b.world(3, 0, 3);
+        if (!b.inside(at)) {
+            return;
+        }
+        var manuel = io.github.sirschrolli.kingdomsatwar.registry.ModEntities.DUNGEON_MASTER.get().create(b.level.getLevel(),
+                net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
+        if (manuel == null) {
+            return;
+        }
+        BlockPos gate = b.world(0, 0, 0);
+        io.github.sirschrolli.kingdomsatwar.entity.dungeon.DungeonMasterTable.place(manuel, net.minecraft.world.phys.Vec3.atBottomCenterOf(at), gate);
+        manuel.guard(b.level.getLevel().dimension(), gate);
+        b.spawn(manuel);
     }
 
     // =====================================================================================

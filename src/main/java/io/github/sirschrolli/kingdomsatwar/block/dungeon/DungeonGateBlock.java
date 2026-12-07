@@ -97,6 +97,19 @@ public class DungeonGateBlock extends Block {
         }
     }
 
+    /** Seit 3.2.8: Vor jeden Schlund, durch den noch niemand ging, stellt sich Manuel der Dungeon Master (auch in älteren Welten). */
+    @Override
+    protected boolean isRandomlyTicking(BlockState state) {
+        return !this.exit;
+    }
+
+    @Override
+    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (!this.exit && !DungeonWorlds.isRealm(level)) {
+            io.github.sirschrolli.kingdomsatwar.entity.dungeon.DungeonMasterTable.ensure(level, pos);
+        }
+    }
+
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (random.nextInt(this.exit ? 120 : 90) == 0) {

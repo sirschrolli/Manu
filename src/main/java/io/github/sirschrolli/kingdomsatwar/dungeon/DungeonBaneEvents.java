@@ -70,17 +70,26 @@ public final class DungeonBaneEvents {
 
     private DungeonBaneEvents() {}
 
-    /** Der Fluch oder Segen, unter dem dieses Wesen steht (wenn es in einem Dungeon ist) – oder {@code null}. */
-    static @Nullable DungeonBane baneAt(Entity entity) {
+    /** Die Flüche und Segen, unter denen dieses Wesen steht (wenn es in einem Dungeon ist; seit 3.2.8 auch mehrere) – oder keine. */
+    static List<DungeonBane> banesAt(Entity entity) {
         if (!(entity.level() instanceof ServerLevel level) || !DungeonWorlds.isRealm(level)) {
-            return null;
+            return List.of();
         }
         DungeonWorlds.Dungeon dungeon = DungeonWorlds.of(level.getServer()).byIndex(DungeonRealm.index(entity.getX()));
-        return dungeon != null ? DungeonBane.byId(dungeon.bane()) : null;
+        return dungeon != null ? dungeon.banes() : List.of();
     }
 
-    private static @Nullable DungeonBane playerBane(Entity entity) {
-        return entity instanceof ServerPlayer player && !player.isCreative() && !player.isSpectator() ? baneAt(player) : null;
+    /** Steht dieses Wesen unter diesem Fluch oder Segen? */
+    static boolean hasAt(Entity entity, DungeonBane bane) {
+        return banesAt(entity).contains(bane);
+    }
+
+    private static List<DungeonBane> playerBanes(Entity entity) {
+        return entity instanceof ServerPlayer player && !player.isCreative() && !player.isSpectator() ? banesAt(player) : List.of();
+    }
+
+    private static boolean playerHas(Entity entity, DungeonBane bane) {
+        return playerBanes(entity).contains(bane);
     }
 
     /** Was beim Hinausgehen zurückgesetzt wird. */
@@ -187,7 +196,7 @@ public final class DungeonBaneEvents {
         Set<ItemStack> dead = null;
         Set<ItemStack> half = null;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            if (playerBane(player) != DungeonBane.DEAD_MAGIC) {
+            if (!playerHas(player, DungeonBane.DEAD_MAGIC)) {
                 continue;
             }
             Set<ItemStack> into;
@@ -295,53 +304,63 @@ public final class DungeonBaneEvents {
     @SubscribeEvent
     static void onIncomingDamage(LivingIncomingDamageEvent event) {
         LivingEntity target = event.getEntity();
-        DungeonBane bane = playerBane(target);
-        if (bane != null) {
+        List<DungeonBane> banes = playerBanes(target);
+        if (!banes.isEmpty()) {
             // (wer den Talisman der Wahrheit trägt, den trifft ein Fluch nur halb: SpoilsEvents.weaken)
-            switch (bane) {
-                case THIN_SKIN -> event.setAmount(event.getAmount() * io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.weaken(target, 1.5f));
-                case IRON_SKIN -> event.setAmount(event.getAmount() * 0.75f);
-                case GLASS_BONES -> {
-                    if (event.getSource().is(DamageTypes.FALL)) {
-                        event.setAmount(event.getAmount() * io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.weaken(target, 3.0f));
-                    }
+            for (DungeonBane bane : banes) {
+                if (event.isCanceled()) {
+                    break;
                 }
-                case FEATHER_FALL -> {
-                    if (event.getSource().is(DamageTypes.FALL)) {
-                        event.setCanceled(true);
-                    }
-                }
-                case BURNING_BLOOD -> {
-                    if (event.getSource().is(DamageTypeTags.IS_FIRE)) {
-                        event.setAmount(event.getAmount() * io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.weaken(target, 2.0f));
-                    }
-                }
-                case BLOODSUCKERS -> {
-                    if (event.getSource().getEntity() instanceof Mob mob && mob.isAlive()) {
-                        mob.heal(event.getAmount() * (io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.truth(target) ? 0.5f : 1.0f));
-                    }
-                }
-                default -> { }
+                damage(event, target, bane);
             }
             return;
         }
         // Treffer gegen Gegner im Dungeon
         if (target instanceof Mob && event.getSource().getEntity() instanceof ServerPlayer player) {
-            DungeonBane hers = playerBane(player);
-            if (hers == DungeonBane.ARROW_PROOF && event.getSource().is(DamageTypeTags.IS_PROJECTILE)
+            List<DungeonBane> hers = playerBanes(player);
+            if (hers.contains(DungeonBane.ARROW_PROOF) && event.getSource().is(DamageTypeTags.IS_PROJECTILE)
                     && !(io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.truth(player) && player.getRandom().nextBoolean())) {
                 event.setCanceled(true);
                 target.level().playSound(null, target.blockPosition(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.HOSTILE, 0.8f, 1.2f);
-            } else if (hers == DungeonBane.BLOOD_THIRST) {
+            } else if (hers.contains(DungeonBane.BLOOD_THIRST)) {
                 player.heal(event.getAmount() * 0.15f);
             }
+        }
+    }
+
+    /** Was ein Fluch oder Segen mit einem Treffer gegen einen Spieler macht. */
+    private static void damage(LivingIncomingDamageEvent event, LivingEntity target, DungeonBane bane) {
+        switch (bane) {
+            case THIN_SKIN -> event.setAmount(event.getAmount() * io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.weaken(target, 1.5f));
+            case IRON_SKIN -> event.setAmount(event.getAmount() * 0.75f);
+            case GLASS_BONES -> {
+                if (event.getSource().is(DamageTypes.FALL)) {
+                    event.setAmount(event.getAmount() * io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.weaken(target, 3.0f));
+                }
+            }
+            case FEATHER_FALL -> {
+                if (event.getSource().is(DamageTypes.FALL)) {
+                    event.setCanceled(true);
+                }
+            }
+            case BURNING_BLOOD -> {
+                if (event.getSource().is(DamageTypeTags.IS_FIRE)) {
+                    event.setAmount(event.getAmount() * io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.weaken(target, 2.0f));
+                }
+            }
+            case BLOODSUCKERS -> {
+                if (event.getSource().getEntity() instanceof Mob mob && mob.isAlive()) {
+                    mob.heal(event.getAmount() * (io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.truth(target) ? 0.5f : 1.0f));
+                }
+            }
+            default -> { }
         }
     }
 
     /** Blutarmut: Das Leben heilt nicht von selbst (vom Essen) – Tränke, goldene Äpfel (Regeneration) und Quellen helfen noch. */
     @SubscribeEvent
     static void onHeal(LivingHealEvent event) {
-        if (playerBane(event.getEntity()) == DungeonBane.BLOOD_THIN && event.getAmount() <= 1.0f
+        if (playerHas(event.getEntity(), DungeonBane.BLOOD_THIN) && event.getAmount() <= 1.0f
                 && !event.getEntity().hasEffect(MobEffects.REGENERATION)
                 && !(io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.truth(event.getEntity()) && event.getEntity().getRandom().nextBoolean())) {
             event.setCanceled(true);
@@ -351,7 +370,7 @@ public final class DungeonBaneEvents {
     /** Fauliges Fleisch: Essen vergiftet mit eins zu drei. */
     @SubscribeEvent
     static void onEat(LivingEntityUseItemEvent.Finish event) {
-        if (playerBane(event.getEntity()) == DungeonBane.ROTTEN_MEAT
+        if (playerHas(event.getEntity(), DungeonBane.ROTTEN_MEAT)
                 && event.getItem().has(net.minecraft.core.component.DataComponents.FOOD) && event.getEntity().getRandom().nextInt(3) == 0) {
             event.getEntity().addEffect(new MobEffectInstance(MobEffects.POISON, 100, 0));
             event.getEntity().addEffect(new MobEffectInstance(MobEffects.HUNGER, 200, 0));
@@ -361,7 +380,7 @@ public final class DungeonBaneEvents {
     /** Verdorbene Tränke: Was man trinkt (nicht, was der Dungeon selbst gibt), wirkt halb so stark und halb so lang. */
     @SubscribeEvent
     static void onEffect(MobEffectEvent.Added event) {
-        if (spoiling || !(event.getEntity() instanceof ServerPlayer player) || playerBane(player) != DungeonBane.SPOILED_POTIONS) {
+        if (spoiling || !(event.getEntity() instanceof ServerPlayer player) || !playerHas(player, DungeonBane.SPOILED_POTIONS)) {
             return;
         }
         MobEffectInstance effect = event.getEffectInstance();
@@ -379,7 +398,7 @@ public final class DungeonBaneEvents {
     static void onDeath(LivingDeathEvent event) {
         LivingEntity dead = event.getEntity();
         // der Schutzengel: einmal je Besuch nicht sterben
-        if (dead instanceof ServerPlayer player && playerBane(player) == DungeonBane.GUARDIAN_ANGEL && SAVED.add(player.getUUID())) {
+        if (dead instanceof ServerPlayer player && playerHas(player, DungeonBane.GUARDIAN_ANGEL) && SAVED.add(player.getUUID())) {
             event.setCanceled(true);
             player.setHealth(6.0f);
             player.removeAllEffects();
@@ -393,7 +412,7 @@ public final class DungeonBaneEvents {
         // (Wächter und Endgegner bleiben liegen, Spiegelbilder zerspringen für immer)
         if (dead instanceof Mob mob && !mob.entityTags().contains(RISEN) && !mob.entityTags().contains(DungeonFurnisher.BOSS_TAG)
                 && !(mob instanceof io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity) && dead.level() instanceof ServerLevel level
-                && baneAt(mob) == DungeonBane.RISEN_DEAD && event.getSource().getEntity() instanceof Player) {
+                && hasAt(mob, DungeonBane.RISEN_DEAD) && event.getSource().getEntity() instanceof Player) {
             RISING.add(new Rising(level, mob.getType(), mob.position(), mob.getYRot(), level.getGameTime() + 50));
         }
     }
@@ -403,7 +422,7 @@ public final class DungeonBaneEvents {
     /** Weisheit: doppelte Erfahrung von Gegnern im Dungeon. */
     @SubscribeEvent
     static void onExperience(LivingExperienceDropEvent event) {
-        if (event.getAttackingPlayer() instanceof ServerPlayer player && playerBane(player) == DungeonBane.WISDOM) {
+        if (event.getAttackingPlayer() instanceof ServerPlayer player && playerHas(player, DungeonBane.WISDOM)) {
             event.setDroppedExperience(event.getDroppedExperience() * 2);
         }
     }
@@ -414,12 +433,14 @@ public final class DungeonBaneEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        DungeonBane bane = playerBane(player);
-        if (bane == DungeonBane.MIMICS || bane == DungeonBane.MIMIC_HUNTER) {
-            chest(event, player, bane);
-            return;
+        List<DungeonBane> banes = playerBanes(player);
+        // (Truhenmonster und Truhenjäger schließen einander aus; erst die Truhe selbst, dann die Gier)
+        for (DungeonBane bane : banes) {
+            if (bane == DungeonBane.MIMICS || bane == DungeonBane.MIMIC_HUNTER) {
+                chest(event, player, bane);
+            }
         }
-        if (bane != DungeonBane.GREED) {
+        if (event.isCanceled() || !banes.contains(DungeonBane.GREED)) {
             return;
         }
         if (player.level().getBlockEntity(event.getPos()) instanceof RandomizableContainerBlockEntity chest && chest.getLootTable() != null) {

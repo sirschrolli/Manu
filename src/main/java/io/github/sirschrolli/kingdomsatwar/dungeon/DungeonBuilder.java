@@ -57,7 +57,10 @@ public final class DungeonBuilder {
     /** Der Bauhelfer des Raums, der gerade entsteht. */
     VillageBuilder b;
     final RandomSource random;
-    final DungeonBane bane;
+    /** Die Flüche und Segen des Dungeons (seit 3.2.8 auch mehrere: Manuel würfelt dazu). */
+    final List<DungeonBane> banes;
+    /** Seit 3.2.8: die Stufe, die bei Manuel gewählt wurde. */
+    final int mastery;
     final long seed;
     final DungeonFurnisher furnisher;
     final DungeonFormBuilder forms;
@@ -66,7 +69,7 @@ public final class DungeonBuilder {
     /** Welche Räume (Nummern) schon stehen. */
     private final BitSet built;
 
-    DungeonBuilder(ServerLevel level, DungeonTheme theme, int index, long seed, @Nullable DungeonBane bane, int floor, BitSet built) {
+    DungeonBuilder(ServerLevel level, DungeonTheme theme, int index, long seed, List<DungeonBane> banes, int mastery, int floor, BitSet built) {
         this.level = level;
         this.plan = DungeonPlan.of(seed);
         this.theme = theme;
@@ -75,12 +78,18 @@ public final class DungeonBuilder {
         this.floor = floor;
         this.seed = seed;
         this.random = RandomSource.create(seed ^ 0x6A11L ^ floor * 0x9E3779B9L);
-        this.bane = bane != null ? bane : DungeonBane.CAT_EYES;
+        this.banes = banes.isEmpty() ? List.of(DungeonBane.CAT_EYES) : List.copyOf(banes);
+        this.mastery = mastery;
         this.built = built;
         this.order = order(this.plan, floor);
         this.b = this.builderFor(null);
         this.furnisher = new DungeonFurnisher(this);
         this.forms = new DungeonFormBuilder(this);
+    }
+
+    /** Gilt dieser Fluch oder Segen in diesem Dungeon? */
+    boolean has(DungeonBane bane) {
+        return this.banes.contains(bane);
     }
 
     /** Baut die Ebene {@code floor} des Dungeons mit dieser Nummer ganz und gleich (Tests, Vorführungen) – die Gegner gleich dazu. */
@@ -90,7 +99,7 @@ public final class DungeonBuilder {
         if (floor < 0 || floor >= plan.floors) {
             return;
         }
-        DungeonBuilder builder = new DungeonBuilder(level, theme, index, seed, bane, floor, new BitSet());
+        DungeonBuilder builder = new DungeonBuilder(level, theme, index, seed, bane != null ? List.of(bane) : List.of(), 0, floor, new BitSet());
         builder.loadChunks();
         while (builder.next(true) != null) {
             // Raum für Raum
