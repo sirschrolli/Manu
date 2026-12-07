@@ -2381,17 +2381,22 @@ public final class DungeonFurnisher {
         return monster(this.theme, random);
     }
 
-    /** Ein gewöhnlicher Gegner dieser Dungeonart (auch für Manuels Zufallsbegegnung, seit 3.2.8). */
+    /**
+     * Ein gewöhnlicher Gegner dieser Dungeonart (auch für Manuels Zufallsbegegnung, seit 3.2.8). Seit 3.2.11 lauern dort auch die eigenen
+     * Gegner der Dungeons – je Art vier, die schweren (Golems, Grabwächter, Frostpanzer) seltener.
+     */
     public static EntityType<? extends Mob> monster(DungeonTheme theme, RandomSource random) {
+        int r = random.nextInt(100);
         return switch (theme) {
-            case CRYPT -> random.nextInt(3) == 0 ? ModEntities.SKELETON.get() : ModEntities.ZOMBIE.get();
-            case FORGE -> switch (random.nextInt(4)) {
-                case 0 -> net.minecraft.world.entity.EntityTypes.BLAZE;
-                case 1 -> net.minecraft.world.entity.EntityTypes.MAGMA_CUBE;
-                default -> net.minecraft.world.entity.EntityTypes.WITHER_SKELETON;
-            };
-            case ICE -> random.nextInt(8) == 0 ? ModEntities.CAVE_TROLL.get() : ModEntities.STRAY.get();
-            case SUNKEN -> random.nextInt(3) == 0 ? ModEntities.BOGGED.get() : ModEntities.DROWNED.get();
+            case CRYPT -> r < 25 ? ModEntities.ZOMBIE.get() : r < 40 ? ModEntities.SKELETON.get() : r < 52 ? ModEntities.GRAVE_WARDEN.get()
+                    : r < 72 ? ModEntities.CRYPT_CRAWLER.get() : r < 86 ? ModEntities.BONE_CALLER.get() : ModEntities.WAILING_SPIRIT.get();
+            case FORGE -> r < 22 ? net.minecraft.world.entity.EntityTypes.WITHER_SKELETON : r < 32 ? net.minecraft.world.entity.EntityTypes.BLAZE
+                    : r < 40 ? net.minecraft.world.entity.EntityTypes.MAGMA_CUBE : r < 48 ? ModEntities.SLAG_GOLEM.get()
+                    : r < 70 ? ModEntities.SPARK_IMP.get() : r < 82 ? ModEntities.HAMMER_THRALL.get() : ModEntities.SOOT_WING.get();
+            case ICE -> r < 25 ? ModEntities.STRAY.get() : r < 30 ? ModEntities.CAVE_TROLL.get() : r < 47 ? ModEntities.FROST_SPIRIT.get()
+                    : r < 69 ? ModEntities.ICE_SPIDER.get() : r < 84 ? ModEntities.RIME_WOLF.get() : ModEntities.FROST_TORTOISE.get();
+            case SUNKEN -> r < 22 ? ModEntities.DROWNED.get() : r < 35 ? ModEntities.BOGGED.get() : r < 57 ? ModEntities.SHELL_WARRIOR.get()
+                    : r < 75 ? ModEntities.DEEP_EEL.get() : r < 83 ? ModEntities.CORAL_GOLEM.get() : ModEntities.SILT_KRAKEN.get();
         };
     }
 
@@ -2534,14 +2539,42 @@ public final class DungeonFurnisher {
                 spots.add(new int[] {x, z});
             }
         }
+        // seit 3.2.11: in manchem Raum wird einer zum Champion (höchstens einer, nie ein Trugbild)
+        int champion = !spots.isEmpty() && DungeonChampions.roll(random, room.floor) ? random.nextInt(spots.size()) : -1;
         int k = 0;
+        int index = 0;
         for (int[] spot : spots) {
-            Mob mob = this.create(this.mobType(random), spot[0], y0, spot[1], random.nextFloat() * 360.0f);
+            EntityType<? extends Mob> type = this.mobType(random);
+            Mob mob = this.create(type, spot[0], y0, spot[1], random.nextFloat() * 360.0f);
             if (mob != null) {
-                if (this.d.has(DungeonBane.PHANTOMS) && k++ % 2 == 1) {
+                boolean phantom = this.d.has(DungeonBane.PHANTOMS) && k++ % 2 == 1;
+                if (phantom) {
                     mob.addTag(DungeonHaunts.PHANTOM_TAG);
+                } else if (index == champion) {
+                    DungeonChampions.crown(mob, this.theme, room.floor);
                 }
                 this.b.spawn(mob);
+                // Raureifwölfe jagen im Rudel: zwei, drei zusammen
+                if (!phantom && type == ModEntities.RIME_WOLF.get()) {
+                    this.pack(type, spot, y0, 1 + random.nextInt(2), random);
+                }
+            }
+            index++;
+        }
+    }
+
+    /** {@code count} weitere Wesen derselben Art dicht neben {@code spot} (ein Rudel), wo Platz ist. */
+    private void pack(EntityType<? extends Mob> type, int[] spot, int y0, int count, RandomSource random) {
+        for (int n = 0, tries = 0; n < count && tries < 12; tries++) {
+            int x = spot[0] + random.nextInt(5) - 2;
+            int z = spot[1] + random.nextInt(5) - 2;
+            if ((x != spot[0] || z != spot[1]) && this.b.get(x, y0, z).isAir() && this.b.get(x, y0 + 1, z).isAir()
+                    && !this.b.get(x, y0 - 1, z).isAir() && !this.b.get(x, y0 - 1, z).liquid()) {
+                Mob mob = this.create(type, x, y0, z, random.nextFloat() * 360.0f);
+                if (mob != null) {
+                    this.b.spawn(mob);
+                    n++;
+                }
             }
         }
     }

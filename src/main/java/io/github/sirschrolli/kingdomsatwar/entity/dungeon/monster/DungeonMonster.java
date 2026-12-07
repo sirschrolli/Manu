@@ -139,6 +139,11 @@ public abstract class DungeonMonster extends Monster {
         this.start(index, target);
     }
 
+    /** Wie viele Künste es hat (für Tests). */
+    public int skillCount() {
+        return this.skills().size();
+    }
+
     /** Für Tests: alle Abklingzeiten vergessen. */
     public void resetCooldowns() {
         if (this.cooldowns != null) {

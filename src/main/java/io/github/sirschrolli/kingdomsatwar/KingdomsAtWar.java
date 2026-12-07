@@ -88,6 +88,7 @@ public final class KingdomsAtWar {
         io.github.sirschrolli.kingdomsatwar.registry.Jails.init();           // seit 3.2.4: Kerker und Lösegeld
         io.github.sirschrolli.kingdomsatwar.registry.Dungeons.init();        // seit 3.2.5: Dungeons
         io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.init();   // seit 3.2.5: die Beute der Dungeons
+        io.github.sirschrolli.kingdomsatwar.registry.DungeonMonsters.init(); // seit 3.2.11: die Gegner der Dungeons (Spawn-Eier)
         io.github.sirschrolli.kingdomsatwar.registry.Inns.init();            // seit 3.2.6: die Herberge
         io.github.sirschrolli.kingdomsatwar.registry.Adventures.init();      // seit 3.1.0: Questreihen
         io.github.sirschrolli.kingdomsatwar.registry.Sky.init();             // seit 2.4.0: Himmel und Jahreszeiten

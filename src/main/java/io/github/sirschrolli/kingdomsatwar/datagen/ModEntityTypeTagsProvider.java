@@ -149,6 +149,18 @@ public class ModEntityTypeTagsProvider extends TagsProvider<EntityType<?>> {
         // Untote, der Schattenarchivar ein Schattenwesen (Mondsilber trifft ihn, die Umbrer meiden ihn), die Dornenkönigin
         // gehört zum Feenvolk (Dornenhecken ritzen sie nicht)
         this.tag(EntityTypeTags.UNDEAD).add(ModEntities.CHAIN_LORD.key()).add(ModEntities.GHOST_CAPTAIN.key());
+        // die Gegner der Dungeons (3.2.11) – auch NICHT in c:bosses: die der Gruft sind Untote, die Eisspinne ein Gliederfüßer,
+        // Aal, Krake und Muschelkrieger Wasserwesen (Harpune wirkt), die Fliegenden fallen ohne Schaden
+        this.tag(EntityTypeTags.UNDEAD).add(ModEntities.GRAVE_WARDEN.key()).add(ModEntities.CRYPT_CRAWLER.key())
+                .add(ModEntities.BONE_CALLER.key()).add(ModEntities.WAILING_SPIRIT.key());
+        this.tag(EntityTypeTags.ARTHROPOD).add(ModEntities.ICE_SPIDER.key());
+        this.tag(EntityTypeTags.AQUATIC).add(ModEntities.DEEP_EEL.key()).add(ModEntities.SILT_KRAKEN.key()).add(ModEntities.SHELL_WARRIOR.key());
+        this.tag(EntityTypeTags.CAN_BREATHE_UNDER_WATER).add(ModEntities.SHELL_WARRIOR.key()).add(ModEntities.DEEP_EEL.key())
+                .add(ModEntities.CORAL_GOLEM.key()).add(ModEntities.SILT_KRAKEN.key());
+        this.tag(EntityTypeTags.FALL_DAMAGE_IMMUNE).add(ModEntities.WAILING_SPIRIT.key()).add(ModEntities.FROST_SPIRIT.key())
+                .add(ModEntities.SOOT_WING.key());
+        this.tag(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES).add(ModEntities.FROST_SPIRIT.key()).add(ModEntities.ICE_SPIDER.key())
+                .add(ModEntities.RIME_WOLF.key()).add(ModEntities.FROST_TORTOISE.key());
         // der Vampir (2.0): ein Untoter, den die Sonne verbrennt; er trägt Münzen bei sich
         this.tag(EntityTypeTags.UNDEAD).add(ModEntities.VAMPIRE.key());
         this.tag(EntityTypeTags.BURN_IN_DAYLIGHT).add(ModEntities.VAMPIRE.key());

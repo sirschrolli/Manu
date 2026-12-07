@@ -1,0 +1,36 @@
+package io.github.sirschrolli.kingdomsatwar.datagen;
+
+/**
+ * Texte zu den Gegnern der Dungeons (3.2.11): ihre Namen und Spawn-Eier, der Name eines Champions und die Meldung, wenn einer fällt.
+ */
+final class DungeonMonsterLang {
+    private DungeonMonsterLang() {}
+
+    static void register(HeroLang.Text text) {
+        monster(text, "grave_warden", "Grave Warden", "Grabwächter");
+        monster(text, "crypt_crawler", "Crypt Crawler", "Gruftkriecher");
+        monster(text, "bone_caller", "Bone Caller", "Knochenrufer");
+        monster(text, "wailing_spirit", "Wailing Spirit", "Klagegeist");
+        monster(text, "slag_golem", "Slag Golem", "Schlackengolem");
+        monster(text, "spark_imp", "Spark Imp", "Funkenkobold");
+        monster(text, "hammer_thrall", "Hammer Thrall", "Hammerknecht");
+        monster(text, "soot_wing", "Soot Wing", "Rußschwinge");
+        monster(text, "frost_spirit", "Frost Spirit", "Frostgeist");
+        monster(text, "ice_spider", "Ice Spider", "Eisspinne");
+        monster(text, "rime_wolf", "Rime Wolf", "Raureifwolf");
+        monster(text, "frost_tortoise", "Frost Tortoise", "Frostpanzer");
+        monster(text, "shell_warrior", "Shell Warrior", "Muschelkrieger");
+        monster(text, "deep_eel", "Deep Eel", "Tiefenaal");
+        monster(text, "coral_golem", "Coral Golem", "Korallengolem");
+        monster(text, "silt_kraken", "Silt Kraken", "Schlickkrake");
+
+        // die Champions
+        text.add("entity.kingdomsatwar.champion", "%s Champion", "%s (Champion)");
+        text.add("message.kingdomsatwar.dungeon.champion_slain", "A champion has fallen: %s", "Ein Champion ist gefallen: %s");
+    }
+
+    private static void monster(HeroLang.Text text, String id, String english, String deutsch) {
+        text.add("entity.kingdomsatwar." + id, english, deutsch);
+        text.add("item.kingdomsatwar." + id + "_spawn_egg", english + " Spawn Egg", deutsch + "-Spawn-Ei");
+    }
+}

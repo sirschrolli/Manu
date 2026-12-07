@@ -53,6 +53,7 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         this.add(ModEntities.VILLAGER.get(), LootTable.lootTable());
         this.add(ModEntities.GUILD_HERALD.get(), LootTable.lootTable());
         this.add(ModEntities.DUNGEON_TRADER.get(), LootTable.lootTable());
+        this.dungeonMonsters();
         // der Gesandte eines Reichs (3.0.2): bei ihm ist nichts zu holen
         this.add(io.github.sirschrolli.kingdomsatwar.registry.Envoys.REALM_ENVOY.get(), LootTable.lootTable());
         this.add(io.github.sirschrolli.kingdomsatwar.registry.Trade.CARAVAN_LEADER.get(), LootTable.lootTable());   // ein Bild der Fahrt (2.3.1)
@@ -799,6 +800,75 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         return LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.ATTACKING_PLAYER,
                 EntityPredicate.Builder.entity().player(PlayerPredicate.Builder.player()
                         .addStat(Stats.ENTITY_KILLED, boss.builtInRegistryHolder(), MinMaxBounds.Ints.exactly(1)).build()));
+    }
+
+    /**
+     * Die Gegner der Dungeons (3.2.11): maßvolle Beute, die zu ihnen passt – das Wertvolle bringen die Champions (eine Ziehung aus
+     * den Dungeontruhen, siehe {@link io.github.sirschrolli.kingdomsatwar.dungeon.DungeonChampions}).
+     */
+    private void dungeonMonsters() {
+        // Gruft
+        this.add(ModEntities.GRAVE_WARDEN.get(), LootTable.lootTable()
+                .withPool(this.drop(net.minecraft.world.item.Items.BONE, 1, 3))
+                .withPool(this.drop(net.minecraft.world.item.Items.IRON_NUGGET, 1, 4))
+                .withPool(this.rare(net.minecraft.world.item.Items.IRON_INGOT, 0.12f, 0.03f)));
+        this.add(ModEntities.CRYPT_CRAWLER.get(), LootTable.lootTable()
+                .withPool(this.drop(net.minecraft.world.item.Items.ROTTEN_FLESH, 1, 3))
+                .withPool(this.drop(net.minecraft.world.item.Items.BONE, 0, 2)));
+        this.add(ModEntities.BONE_CALLER.get(), LootTable.lootTable()
+                .withPool(this.drop(net.minecraft.world.item.Items.BONE, 2, 4))
+                .withPool(this.drop(net.minecraft.world.item.Items.BONE_MEAL, 0, 3))
+                .withPool(this.rare(net.minecraft.world.item.Items.SOUL_TORCH, 0.25f, 0.05f)));
+        this.add(ModEntities.WAILING_SPIRIT.get(), LootTable.lootTable()
+                .withPool(this.rare(net.minecraft.world.item.Items.PHANTOM_MEMBRANE, 0.35f, 0.05f))
+                .withPool(this.drop(net.minecraft.world.item.Items.STRING, 0, 2)));
+        // Schmiede
+        this.add(ModEntities.SLAG_GOLEM.get(), LootTable.lootTable()
+                .withPool(this.drop(net.minecraft.world.item.Items.MAGMA_CREAM, 1, 2))
+                .withPool(this.drop(net.minecraft.world.item.Items.IRON_INGOT, 1, 3))
+                .withPool(this.rare(net.minecraft.world.item.Items.GOLD_INGOT, 0.15f, 0.04f)));
+        this.add(ModEntities.SPARK_IMP.get(), LootTable.lootTable()
+                .withPool(this.drop(net.minecraft.world.item.Items.BLAZE_POWDER, 0, 2))
+                .withPool(this.drop(net.minecraft.world.item.Items.GOLD_NUGGET, 1, 3)));
+        this.add(ModEntities.HAMMER_THRALL.get(), LootTable.lootTable()
+                .withPool(this.drop(net.minecraft.world.item.Items.COAL, 1, 3))
+                .withPool(this.drop(net.minecraft.world.item.Items.IRON_NUGGET, 2, 5))
+                .withPool(this.rare(net.minecraft.world.item.Items.IRON_INGOT, 0.2f, 0.05f)));
+        this.add(ModEntities.SOOT_WING.get(), LootTable.lootTable()
+                .withPool(this.drop(net.minecraft.world.item.Items.LEATHER, 0, 2))
+                .withPool(this.drop(net.minecraft.world.item.Items.CHARCOAL, 0, 2)));
+        // Eis
+        this.add(ModEntities.FROST_SPIRIT.get(), LootTable.lootTable()
+                .withPool(this.drop(net.minecraft.world.item.Items.SNOWBALL, 1, 3))
+                .withPool(this.drop(net.minecraft.world.item.Items.ICE, 0, 2))
+                .withPool(this.rare(net.minecraft.world.item.Items.BLUE_ICE, 0.1f, 0.03f)));
+        this.add(ModEntities.ICE_SPIDER.get(), LootTable.lootTable()
+                .withPool(this.drop(net.minecraft.world.item.Items.STRING, 1, 3))
+                .withPool(this.rare(net.minecraft.world.item.Items.SPIDER_EYE, 0.4f, 0.1f))
+                .withPool(this.drop(net.minecraft.world.item.Items.SNOWBALL, 0, 2)));
+        this.add(ModEntities.RIME_WOLF.get(), LootTable.lootTable()
+                .withPool(this.drop(net.minecraft.world.item.Items.LEATHER, 0, 2))
+                .withPool(this.drop(net.minecraft.world.item.Items.BONE, 0, 2)));
+        this.add(ModEntities.FROST_TORTOISE.get(), LootTable.lootTable()
+                .withPool(this.drop(net.minecraft.world.item.Items.PACKED_ICE, 1, 2))
+                .withPool(this.rare(net.minecraft.world.item.Items.TURTLE_SCUTE, 0.25f, 0.05f))
+                .withPool(this.rare(net.minecraft.world.item.Items.BLUE_ICE, 0.2f, 0.05f)));
+        // Versunken
+        this.add(ModEntities.SHELL_WARRIOR.get(), LootTable.lootTable()
+                .withPool(this.drop(net.minecraft.world.item.Items.PRISMARINE_SHARD, 1, 2))
+                .withPool(this.drop(net.minecraft.world.item.Items.COD, 0, 2))
+                .withPool(this.rare(net.minecraft.world.item.Items.NAUTILUS_SHELL, 0.12f, 0.03f)));
+        this.add(ModEntities.DEEP_EEL.get(), LootTable.lootTable()
+                .withPool(this.drop(net.minecraft.world.item.Items.SALMON, 1, 2))
+                .withPool(this.rare(net.minecraft.world.item.Items.GLOW_INK_SAC, 0.3f, 0.05f)));
+        this.add(ModEntities.CORAL_GOLEM.get(), LootTable.lootTable()
+                .withPool(this.drop(net.minecraft.world.item.Items.PRISMARINE_CRYSTALS, 1, 2))
+                .withPool(this.drop(net.minecraft.world.item.Items.BRAIN_CORAL, 0, 2))
+                .withPool(this.drop(net.minecraft.world.item.Items.TUBE_CORAL, 0, 2))
+                .withPool(this.rare(net.minecraft.world.item.Items.NAUTILUS_SHELL, 0.15f, 0.04f)));
+        this.add(ModEntities.SILT_KRAKEN.get(), LootTable.lootTable()
+                .withPool(this.drop(net.minecraft.world.item.Items.INK_SAC, 1, 3))
+                .withPool(this.rare(net.minecraft.world.item.Items.GLOW_INK_SAC, 0.2f, 0.05f)));
     }
 
     /** So selten fällt das Sonderstück eines Bosses, der mehrfach kommt (und anderes Wertvolle). */
