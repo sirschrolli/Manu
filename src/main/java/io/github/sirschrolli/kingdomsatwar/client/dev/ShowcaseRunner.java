@@ -86,7 +86,8 @@ public final class ShowcaseRunner {
                 || SCENES.contains("phasmor_boss") || SCENES.contains("star_boss") || SCENES.contains("anni_boss") || SCENES.contains("boss_arena")
                 || SCENES.contains("creator_boss") || SCENES.contains("creator_melee") || SCENES.contains("kaw_reise")
                 || SCENES.contains("herold") || SCENES.contains("karawane") || SCENES.contains("steckbrief") || SCENES.contains("questreihen")
-                || SCENES.contains("blutmond") || SCENES.contains("jahreszeiten") || SCENES.contains("meteor") || SCENES.contains("dorffest"));
+                || SCENES.contains("blutmond") || SCENES.contains("jahreszeiten") || SCENES.contains("meteor") || SCENES.contains("dorffest")
+                || SCENES.contains("haendler"));
         try {
             String folder = FileUtil.findAvailableName(minecraft.getLevelSource().getBaseDir(), "Showcase", "");
             LevelSettings settings = new LevelSettings("Showcase", GameType.CREATIVE,

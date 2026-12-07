@@ -8,6 +8,14 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.2.9 – Dungeonhändler und Dungeonkarten.** In jedem Dorf (außer den Vampirdörfern) baut sich ein **Dungeonhändler** seinen
+> dunklen Stand am Dorfplatz auf – auch in älteren Welten, sobald man in die Nähe kommt: eine Theke aus Fässern mit Schädel,
+> Seelenlaterne und violetten Kerzen, darüber ein schwarz-violettes Sonnensegel. Der alte Gewölbegänger (violette Gugel, Mantel aus
+> fast schwarzem Leder, ein Köcher voller Kartenrollen, Schlüsselbund und Seelenlaterne) verkauft, was man in den Dungeons braucht –
+> und das **sehr teuer**: **Karten zu Dungeons** (2 Gold) – jede führt zu einem anderen Eingang, durch dessen Schlund noch niemand
+> ging, mit eigenem Zeichen auf der Karte und im Namen die Art des Dungeons –, **Gewölbeschlüssel** (4 Gold), die **Schriftrolle der
+> Heimkehr** (3 Gold), das **Seelenglöckchen** (4 Gold), den **Kompass der Tiefe** (5 Gold) und das **Fallenfinder-Amulett** (6 Gold).
+>
 > **3.2.8 – Manuel der Dungeon Master.** Vor jedem Dungeonschlund, durch den noch niemand ging, steht jetzt **Manuel der Dungeon Master** – ein hochgewachsener Spielleiter mit Spitzhut, Zwirbelbart, dickem Regelwerk und einem leuchtenden Zwanzigseiter über der Schulter. An **Manuels Spieltisch** macht man den Dungeon dahinter schwerer: **Stufe 1** würfelt einen weiteren Fluch oder Segen dazu, **Stufe 2** noch einen und gibt allen Gegnern **die Hälfte mehr Leben**, **Stufe 3** wie Stufe 2 – dann verschwindet Manuel mit einem dreckigen Lachen und **wartet am Ende des Dungeons**. Jede Stufe bringt **mehr Erfahrung** (bis zum Doppelten) und **mehr Beute** (bis zu 120 % mehr). Wer ihn dort anspricht, muss gegen ihn kämpfen: 2.600 Leben, drei Phasen, eine eigene Bossleiste – er wirft **Würfel**, die je nach Zahl platzen (eine 20 ist kritisch, eine 1 ein Patzer, der ihn verwundbar macht), würfelt **Fallen**, **Zufallsbegegnungen** und **Flüche**, schlägt mit dem **Regelbuch** zu, verschanzt sich hinter seinem **Spielleiterschirm** und rast unter der **Natürlichen Zwanzig**. Wer ihn besiegt, bekommt **Manuels Würfel**.
 >
 > **3.2.7 – Dungeon-Beute.** Je tiefer, desto reicher: Jede **Ebene** eines Dungeons legt in den Truhen etwas drauf – oben Eisen, Pfeile und ein wenig Gold, tiefer immer mehr Gold, Edelsteine und Diamanten, **verzauberte Ausrüstung** erst aus Eisen, dann aus Diamant und immer stärker verzaubert, ab der vierten Ebene Goldblöcke, zuunterst **Netheritschrott** – und unten sind die Truhen auch weniger karg. Jede **Dungeonart hat jetzt ihre eigene Beute**, die es nur in ihren Dungeons gibt: in der Gruft die **Grabsichel**, die die Seelen der Gefallenen fängt und in alle Feinde ringsum fahren lässt, und den **Ring der Totenwache**; in der Schmiede den **Glutkernhammer** – ein Sprungschlag schickt eine Glutwelle über den Boden – und das **Essenherz**; im Eisgewölbe den **Raureifbogen** und das **Frostherz**; im versunkenen Tempel den **Gezeitendolch**, der von hinten und im Wasser härter trifft, und die **Tiefenperle** – dazu die alten Waffen in ihrer Heimat. Der **Kompass der Tiefe** zeigt im Dungeon zum Tor des Wächters und danach zur Treppe hinab. **Grabesruhe**, der **Ring der Spiegelbilder** und der **Talisman der Wahrheit** sind jetzt **sehr selten** und liegen nur noch tief unten. Die Beute trägt ihr Zeichen jetzt auch im **Rucksack** (hinaus: gehört dir, Tod: fort), **Münzen wechseln** und **Herstellen** behalten es – und in einen Dungeon kommen **nur Spieler**: keine Ritter, Begleiter, Haustiere oder Reittiere.
@@ -568,6 +576,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Dungeonhändler und Dungeonkarten** (seit 3.2.9): in jedem Dorf (nicht im Vampirdorf, auch in älteren Welten) ein Dungeonhändler mit dunklem Stand am Dorfplatz (Theke aus Fässern, Schädel, Seelenlaternen, schwarz-violettes Sonnensegel; drei Gesichter; unverwundbar, bleibt am Stand, nach `/kill` steht ein neuer da); er verkauft sehr teuer gegen Münzen: Karten zu Dungeons (2 Gold; jede zu einem anderen unbetretenen Eingang, eigenes Kartenzeichen, Name nach der Art – Gruftportal, Glutportal, Frosttor, Flutentor), Gewölbeschlüssel (4 Gold), Schriftrolle der Heimkehr (3 Gold), Seelenglöckchen (4 Gold), Kompass der Tiefe (5 Gold), Fallenfinder-Amulett (6 Gold); Rabatt durch Ansehen, keiner Reiche untertan; Spawn-Ei | ✅ fertig |
 | **Manuel der Dungeon Master** (seit 3.2.8): vor jedem unbetretenen Schlund (auch in älteren Welten); Manuels Spieltisch mit vier Stufen (1: ein Fluch oder Segen mehr; 2: zwei mehr und alle Gegner +50 % Leben; 3: wie 2, Manuel wartet am Ende); je Stufe mehr Erfahrung (+25 %, +50 %, doppelt) und Beute (+40 %, +80 %, +120 %); mehrere Flüche je Dungeon (keine Doppelten, keine Widersprüche); Bosskampf am Ende (2.600 Leben, drei Phasen, eigene Bossleiste; W20-Wurf mit Zahlen – 20 kritisch, 1 Patzer –, Fallen, Zufallsbegegnung, Fluch, Regelbuch-Schlag, Spielzug, Spielleiterschirm, Natürliche Zwanzig); Manuels Würfel (geworfen: Patzer, Segen oder kritisch); Fortschritt „Natürliche Zwanzig“ | ✅ fertig |
 | **Dungeon-Beute** (seit 3.2.7): Truhen Etage für Etage besser (je Ebene mehr Gold, Edelsteine und Diamanten, verzauberte Ausrüstung erst aus Eisen, dann aus Diamant und stärker verzaubert, Bücher und Bücher der Tiefe, ab Ebene 4 Goldblöcke, zuunterst Netheritschrott; tiefer weniger karg); je Dungeonart eigene Beute: Grabsichel und Ring der Totenwache (Gruft), Glutkernhammer und Essenherz (Schmiede), Raureifbogen und Frostherz (Eis), Gezeitendolch und Tiefenperle (Versunkenes), dazu Gruftklinge, Frostspeer und Gezeitenanker in ihrer Heimat; Kompass der Tiefe (zum Tor des Wächters, dann zur Treppe hinab); Grabesruhe, Ring der Spiegelbilder und Talisman der Wahrheit sehr selten und nur tief unten; Beute auch im Rucksack gezeichnet, Münzwechsel und Herstellen behalten das Zeichen; nur Spieler in den Dungeon | ✅ fertig |
 | **Dungeon-Räume** (seit 3.2.6): gigantische Dungeons – Ebenen bis 20 × 20 Felder (gut 280 Blöcke), drei bis sieben Ebenen, Bau Raum für Raum im Hintergrund, Gegner erwachen erst in der Nähe; acht Bauformen (Hallennetz, Labyrinth, Ring um den Innenhof, Schacht-Turm, Höhlensystem, Palast, Zitadelle, Inseln im Abgrund mit Brücken); Raumformen (Kreuz- und Tonnengewölbe, Arkaden, Säulen, Senke, Podest, eingestürzt, Galerie, Zwischengeschoss, Turmkammer mit Wendeltreppe, Emporenhalle, Kirchenschiff, Gruftgewölbe, Innenhof, Atrium, Bergfried, Höhlendom, breite, Stufen-, Schutt- und Schluchtgänge, Tunnel, Brücken) mit Truhen auf den oberen Etagen; acht Kammereinrichtungen je Dungeonart, neue Wachstuben, Hallen, Schatzkammern, Schreine und Verstecke – zusammen 672 Raumvarianten; das Fallgitter fällt hinter dem, der die Halle des Wächters betritt (es hebt sich nach dem Sieg, oder wenn niemand mehr darin lebt – dann erholt sich der Wächter); im Dungeon öffnen sich keine Flügel; die Karte zeichnet die großen Ebenen gröber; alte Dungeons entstehen beim nächsten Betreten neu | ✅ fertig |
@@ -812,6 +821,39 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.2.9: Dungeonhändler und Dungeonkarten
+
+**Der Stand.** Kommt man in die Nähe eines Dorfs (kein Vampirdorf), hat dort ein **Dungeonhändler** seinen Stand am Rand des Dorfplatzes
+– auch in Dörfern älterer Welten. Er sucht sich ebenen, festen Boden mit Platz darüber (möglichst nicht auf einem Weg, nie vor einer Tür)
+und blickt zur Mitte des Platzes: eine Theke aus zwei Fässern und einer Platte aus Schwarzeiche, darauf ein Schädel, drei violette Kerzen
+und eine Seelenlaterne; neben ihm zwei Pfosten, über ihm ein Sonnensegel aus schwarzer und violetter Wolle, vorn ein Vordach mit zwei
+hängenden Seelenlaternen. Findet er keinen Platz, steht er ohne Stand nahe der Mitte.
+
+**Der Händler.** Ein alter Gewölbegänger: violette Gugel mit zurückgeschlagener Kapuze, ein langer Mantel aus fast schwarzem Leder über
+einem Harnisch mit Messingnieten, auf dem Rücken ein Köcher voller Kartenrollen, am Gürtel Geldbeutel und Schlüsselbund, in der Hand eine
+Seelenlaterne. Drei Gesichter: ein Haudegen mit Augenklappe und grauem Vollbart, ein hagerer Mann mit einer Narbe durch das Auge und eine
+Händlerin. Sein Name steht violett über ihm („Dungeonhändler Konrad“). Er ist unverwundbar, bleibt hinter seiner Theke (wer ihn
+fortschiebt, findet ihn bald wieder dort), und fehlt er einmal (`/kill`), tritt ein neuer an seinen Platz. Mit Vampiren handelt er nicht.
+
+**Seine Waren** – alles für die Dungeons, alles sehr teuer (Rabatt nur durch Ansehen; er gehört keinem Reich, also auch kein Aufschlag im
+Krieg; mit „Härte“ wie jeder Händler teurer, Karten doppelt):
+
+| Ware | Preis |
+|---|---|
+| **Karte zu einem Dungeon** | 2 Gold |
+| **Gewölbeschlüssel** | 4 Gold |
+| **Schriftrolle der Heimkehr** | 3 Gold |
+| **Seelenglöckchen** | 4 Gold |
+| **Kompass der Tiefe** | 5 Gold |
+| **Fallenfinder-Amulett** | 6 Gold |
+
+**Die Karten.** Eine Karte zu einem Dungeon entsteht erst beim Kauf: Sie führt zum nächsten Dungeoneingang, durch dessen Schlund noch
+niemand ging – und jede Karte zu einem anderen (ein Eingang, zu dem schon eine Karte führt, zählt nicht mehr, wie bei den
+Erkundungskarten von Minecraft). In ihrer Mitte steht der Eingang als eigenes **Kartenzeichen** – ein steinerner Torbogen mit violettem
+Schlund, auch im Rahmen an der Wand zu sehen –, im Namen die Art des Dungeons: **Karte zum Gruftportal**, **zum Glutportal**, **zum
+Frosttor** oder **zum Flutentor**. Wo es keinen solchen Eingang mehr gibt (in Reichweite alle betreten oder schon auf einer Karte), sagt
+er es und nimmt kein Geld. Vor einem unbetretenen Schlund steht übrigens Manuel der Dungeon Master.
 
 ### Neu in 3.2.8: Manuel der Dungeon Master
 
@@ -7262,7 +7304,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    Statuen und das große Heckenlabyrinth, seit 3.2.2 die Spiegelwelt, seit 3.2.3 Geheimgänge, seit 3.2.4 Kerker und Lösegeld, seit
    3.2.5 die Dungeons, seit 3.2.6 die Dungeon-Räume (gigantisch, acht Bauformen, Räume über mehrere Etagen), seit 3.2.7 die
    Dungeon-Beute (Etage für Etage besser, eigene Beute je Dungeonart), seit 3.2.8 Manuel der Dungeon Master (Stufen am Schlund,
-   Bosskampf am Ende), als Nächstes der Dungeonhändler, dann neue Flüche, die Dungeon-Monster und die Herberge
+   Bosskampf am Ende), seit 3.2.9 der Dungeonhändler (Stand im Dorf, Karten zu Dungeons), als Nächstes neue Flüche, dann die
+   Dungeon-Monster und die Herberge
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als

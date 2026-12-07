@@ -714,3 +714,35 @@ und beim Entstehen verbraucht; er geht und kommt nicht wieder), `dungeon_master_
 mit zwei Extras), `dungeon_master_stages` (Leben, Erfahrung, Extras je Stufe), `dungeon_master_endgame` (er wartet in der Halle, einmal;
 angesprochen der Kampf; nach dem Lachen verwundbar; besiegt: Würfel, Fortschritt, nicht wieder) und `dungeon_master_die` (der Würfel
 fliegt, zeigt eine Zahl, platzt und trifft; der Gegenstand). Vorführung: `manuel`, `halten` (Manuels Würfel).
+
+## Dungeonhändler und Dungeonkarten (3.2.9)
+
+**Der Händler** (`entity/villager/DungeonTrader`, `PathfinderMob` mit `CoinTrader`): Gesicht (`DATA_VARIANT`, drei; das letzte eine
+Frau), Name mit Titel (`entity.kingdomsatwar.dungeon_trader.titled[_female]`, violett), Platz `home` (Umkreis 1; weiter als vier Blöcke
+fort: alle zwei Sekunden zurück), Seelenlaterne in der Hand (fällt nicht), unverwundbar außer gegen `BYPASSES_INVULNERABILITY`, nicht
+schiebbar, verschwindet nie. Handel wie beim fahrenden Händler: `Trading.open`, Handelsgrenze und Pause in Echtzeit, Rabatt nur durch
+Ansehen (`Trading.discount` gibt Reichsrabatt und Kriegsaufschlag nur `VillagerEntity`); Vampire weist er ab. Angebote
+(`DungeonTrader.offers`, Bronze): Karte `DungeonMaps.OFFER` 162, Gewölbeschlüssel 324, Schriftrolle der Heimkehr 243, Seelenglöckchen
+324, Kompass der Tiefe 405, Fallenfinder-Amulett 486. Aussehen: `DungeonTraderRenderer` (Bürgermodell mit `HOOD | ROBE | QUIVER |
+POUCH`), Häute `dungeon_trader_1..3` aus `tools/generate_villagers.py` (`dungeon_trader`), Spawn-Ei aus `tools/items_eggs.py`.
+
+**Die Stände** (`dungeon/DungeonTraders`): alle drei Sekunden je Spieler (kein Zuschauer) die Dörfer im Umkreis von 80
+(`VillageLocator.within`, keine Vampirdörfer) → `settle(level, center)`. Gemerkt je Dorf (Schlüssel: Startchunk) in der Oberwelt
+(`ModAttachments.DUNGEON_TRADERS`, `Stand(home, facing, stall)`). Beim ersten Mal `place`: Ring 5–13 um die Mitte, Höhe ±2, Blick zur
+Mitte; `fits` – Hinter- und Thekenreihe je drei breit auf festem, ebenem Boden (kein Laub, keine Flüssigkeit, kein Ackerland; im ersten
+Durchgang auch kein Pfad, Kies, Grobes Erdreich), darüber drei frei, die Kundenreihe frei über festem Boden, keine Tür im Umkreis, hinter
+dem Händler Luft; sonst ein Platz ohne Stand. `build`: Fass – Schwarzeichen-Platte – Fass, darauf Schädel, drei violette Kerzen,
+Seelenlaterne; zwei Pfosten (zwei hoch), Sonnensegel schwarz-violett, Vordach aus Platten mit zwei hängenden Seelenlaternen. Der Händler
+selbst erst, wenn die Wesen der Chunks ringsum geladen sind (`areEntitiesLoaded`), und nur, wenn im Umkreis von 12 keiner steht.
+
+**Die Karten** (`dungeon/DungeonMaps`): `findNearestMapStructure` auf `kingdomsatwar:dungeon` mit Vermerk (jede Karte ein anderer
+Eingang), höchstens acht Versuche: der Eingang (`SitePiece` im Startchunk: Ursprung, Art aus `data(0)`) darf keinen Dungeon im Umkreis
+von 12 haben (`DungeonWorlds.enteredNear`). Die Karte: `MapItem.create` (Maßstab 2, mittig auf dem Eingang), Biomvorschau, Zeichen
+`Dungeons.GATE_MARK` (`MapDecorationType` `kingdomsatwar:dungeon_gate`, im Rahmen sichtbar; Bild `textures/map/decorations/
+dungeon_gate.png` aus `tools/dungeon_trader_textures.py`), Name `item.kingdomsatwar.map.dungeon.<art>`, Zeile darunter. Ohne Ziel:
+`message.kingdomsatwar.trade.no_dungeon`, kein Handel.
+
+Tests (`DungeonTraderGameTests`): `dungeon_trader_wares` (sechs Angebote, die Karte zuerst, jedes mindestens zwei Gold; ein Schlüssel
+wirklich gekauft, Wechselgeld; ohne Geld kein Kauf), `dungeon_trader_map` (je Art: gefüllte Karte, Name, Zeichen genau am Eingang) und
+`dungeon_trader_stand` (Stand am Rand, Blick zur Mitte, Theke und Segel; einer je Dorf; nach dem Tod ein neuer am selben Platz; fortgeschoben
+zurück hinter die Theke). Vorführung: `haendler` (ein echtes Dorf der Welt).
