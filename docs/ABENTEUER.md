@@ -732,7 +732,7 @@ POUCH`), Häute `dungeon_trader_1..3` aus `tools/generate_villagers.py` (`dungeo
 Mitte; `fits` – Hinter- und Thekenreihe je drei breit auf festem, ebenem Boden (kein Laub, keine Flüssigkeit, kein Ackerland; im ersten
 Durchgang auch kein Pfad, Kies, Grobes Erdreich), darüber drei frei, die Kundenreihe frei über festem Boden, keine Tür im Umkreis, hinter
 dem Händler Luft; sonst ein Platz ohne Stand. `build`: Fass – Schwarzeichen-Platte – Fass, darauf Schädel, drei violette Kerzen,
-Seelenlaterne; zwei Pfosten (zwei hoch), Sonnensegel schwarz-violett, Vordach aus Platten mit zwei hängenden Seelenlaternen. Der Händler
+Seelenlaterne; zwei Pfosten mit je einer Seelenlaterne obenauf, Sonnensegel schwarz-violett, Vordach aus Platten. Der Händler
 selbst erst, wenn die Wesen der Chunks ringsum geladen sind (`areEntitiesLoaded`), und nur, wenn im Umkreis von 12 keiner steht.
 
 **Die Karten** (`dungeon/DungeonMaps`): `findNearestMapStructure` auf `kingdomsatwar:dungeon` mit Vermerk (jede Karte ein anderer

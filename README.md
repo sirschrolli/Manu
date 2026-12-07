@@ -827,8 +827,8 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 **Der Stand.** Kommt man in die Nähe eines Dorfs (kein Vampirdorf), hat dort ein **Dungeonhändler** seinen Stand am Rand des Dorfplatzes
 – auch in Dörfern älterer Welten. Er sucht sich ebenen, festen Boden mit Platz darüber (möglichst nicht auf einem Weg, nie vor einer Tür)
 und blickt zur Mitte des Platzes: eine Theke aus zwei Fässern und einer Platte aus Schwarzeiche, darauf ein Schädel, drei violette Kerzen
-und eine Seelenlaterne; neben ihm zwei Pfosten, über ihm ein Sonnensegel aus schwarzer und violetter Wolle, vorn ein Vordach mit zwei
-hängenden Seelenlaternen. Findet er keinen Platz, steht er ohne Stand nahe der Mitte.
+und eine Seelenlaterne; neben ihm zwei Pfosten mit je einer Seelenlaterne, über ihm ein Sonnensegel aus schwarzer und violetter Wolle,
+vorn ein Vordach über den Kunden. Findet er keinen Platz, steht er ohne Stand nahe der Mitte.
 
 **Der Händler.** Ein alter Gewölbegänger: violette Gugel mit zurückgeschlagener Kapuze, ein langer Mantel aus fast schwarzem Leder über
 einem Harnisch mit Messingnieten, auf dem Rücken ein Köcher voller Kartenrollen, am Gürtel Geldbeutel und Schlüsselbund, in der Hand eine

@@ -40,8 +40,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * Die Stände der Dungeonhändler (seit 3.2.9): Kommt ein Spieler in die Nähe eines Dorfs (kein Vampirdorf), baut sich dort am Rand des
  * Dorfplatzes ein Dungeonhändler einen Stand auf – auch in älteren Welten. Der Stand ist dunkel: eine Theke aus zwei Fässern und einer
- * Platte aus Schwarzeiche, darauf ein Schädel, eine Seelenlaterne und violette Kerzen; hinter dem Händler zwei Pfosten, darüber ein
- * Sonnensegel aus schwarzer und violetter Wolle mit einem Vordach, unter dem zwei Seelenlaternen hängen. Der Stand blickt zur Mitte des
+ * Platte aus Schwarzeiche, darauf ein Schädel, eine Seelenlaterne und violette Kerzen; neben dem Händler zwei Pfosten mit je einer
+ * Seelenlaterne, darüber ein Sonnensegel aus schwarzer und violetter Wolle mit einem Vordach über den Kunden. Der Stand blickt zur Mitte des
  * Platzes. Wo er keinen Platz findet (ebener, fester Boden, darüber frei, keine Tür und möglichst kein Weg), steht der Händler ohne Stand
  * in der Nähe der Mitte.
  *
@@ -317,10 +317,10 @@ public final class DungeonTraders {
                 .setValue(SkullBlock.ROTATION, RotationSegment.convertToSegment(facing)));
         set(level, counter.above(), Blocks.DYED_CANDLE.purple().defaultBlockState().setValue(CandleBlock.CANDLES, 3).setValue(CandleBlock.LIT, true));
         set(level, counter.relative(side, 1).above(), Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
-        // die Pfosten neben dem Händler, zwei hoch
+        // die Pfosten neben dem Händler, obenauf je eine Seelenlaterne (sie tragen das Sonnensegel)
         for (int w = -1; w <= 1; w += 2) {
             set(level, home.relative(side, w), Blocks.DARK_OAK_FENCE.defaultBlockState());
-            set(level, home.relative(side, w).above(), Blocks.DARK_OAK_FENCE.defaultBlockState());
+            set(level, home.relative(side, w).above(), Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
         }
         // das Sonnensegel über Händler und Theke: schwarz und violett gestreift
         for (int d = 0; d <= 1; d++) {
@@ -329,13 +329,10 @@ public final class DungeonTraders {
                 set(level, home.relative(facing, d).relative(side, w).above(2), wool.defaultBlockState());
             }
         }
-        // das Vordach über den Kunden, darunter zwei Seelenlaternen
+        // das Vordach über den Kunden
         for (int w = -1; w <= 1; w++) {
             set(level, home.relative(facing, 2).relative(side, w).above(2),
                     Blocks.DARK_OAK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM));
-        }
-        for (int w = -1; w <= 1; w += 2) {
-            set(level, home.relative(facing, 2).relative(side, w).above(), Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
         }
     }
 

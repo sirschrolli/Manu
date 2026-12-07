@@ -26,17 +26,20 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.MapDecorations;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import org.jspecify.annotations.Nullable;
 
 /**
- * Der Dungeonhändler ({@code haendler}, 3.2.9): in einem echten Dorf der Welt baut er sich seinen Stand am Dorfplatz (so, wie es im Spiel
- * geschieht) – der Stand von vorn und aus der Nähe, der Platz von oben, seine drei Gesichter, das Handelsfenster, die gekaufte Karte in
- * der Hand und zuletzt am Ziel: die Karte füllt sich, und vor dem Schlund wartet Manuel.
+ * Der Dungeonhändler ({@code haendler}, 3.2.9): In einem echten Dorf der Welt baut er sich seinen Stand am Dorfplatz (so, wie es im Spiel
+ * geschieht) – der Stand schräg von vorn, aus der Nähe, von oben über den Platz und bei Nacht, seine drei Gesichter, das Handelsfenster
+ * (die Karte unter der Maus), die gekaufte Karte in der Hand und zuletzt am Ziel: Die Karte füllt sich, und vor dem Schlund wartet Manuel.
+ * Die Kameras suchen sich ihren Platz selbst (in jedem Dorf steht etwas anderes im Weg: Bäume, Brunnen, Häuser).
  */
 final class DungeonTraderShowcase {
     private DungeonTraderShowcase() {}
@@ -47,8 +50,13 @@ final class DungeonTraderShowcase {
         volatile DungeonTraders.Stand stand;
         volatile int trader = -1;
         volatile BlockPos gate;
+        volatile Vec3 standEye;
+        volatile Vec3 standFocus;
         final List<Integer> faces = new ArrayList<>();
     }
+
+    /** Ein Kameravorschlag: Drehung aus der Blickrichtung des Stands (Grad), Abstand, Höhe über dem Boden des Stands. */
+    private record Option(double angle, double distance, double up) {}
 
     static void haendler(Deque<Step> steps) {
         Stage stage = new Stage();
@@ -100,7 +108,7 @@ final class DungeonTraderShowcase {
                 if (trader != null) {
                     stage.trader = trader.getId();
                     stage.stand = DungeonTraders.stand(level, c);
-                    KingdomsAtWar.LOGGER.info("[Showcase] Dungeonhändler {} am Stand {} (Blick {}, Stand: {})", trader.getName().getString(),
+                    KingdomsAtWar.LOGGER.info("[Showcase] Dungeonhändler: {} am Stand {} (Blick {}, Stand: {})", trader.getName().getString(),
                             stage.stand.home(), stage.stand.facing(), stage.stand.stall());
                 }
             }));
@@ -108,47 +116,41 @@ final class DungeonTraderShowcase {
         }
         steps.add(settle());
 
-        // ---- der Stand von vorn (schräg), aus der Nähe, der Platz von oben
-        steps.add(standCamera(stage, 5.6, 2.2, 1.8, 0.9));
+        // ---- der Stand schräg von vorn
+        steps.add(camera(stage, true, 0.75, 1.3, new Option(30, 6.2, 2.0), new Option(-30, 6.2, 2.0), new Option(45, 6.0, 2.2),
+                new Option(-45, 6.0, 2.2), new Option(20, 7.5, 2.6), new Option(-20, 7.5, 2.6), new Option(60, 5.5, 2.0),
+                new Option(-60, 5.5, 2.0), new Option(30, 5.0, 3.0), new Option(-30, 5.0, 3.0)));
         steps.add(Step.waitTicks(40));
         steps.add(Step.waitForChunks(1500));
         steps.add(Step.waitTicks(30));
         steps.add(Step.screenshot("haendler_stand"));
-        steps.add(standCamera(stage, 3.0, -1.0, 1.75, 1.35));
+        // ---- aus der Nähe (unter dem Vordach hindurch)
+        steps.add(camera(stage, false, 0.35, 1.45, new Option(10, 3.7, 1.62), new Option(-10, 3.7, 1.62), new Option(22, 4.0, 1.62),
+                new Option(-22, 4.0, 1.62), new Option(0, 4.4, 1.62), new Option(35, 4.2, 1.7), new Option(-35, 4.2, 1.7)));
         steps.add(Step.waitTicks(20));
         steps.add(Step.screenshot("haendler_nah"));
-        steps.add(standCamera(stage, 13.0, 7.0, 9.0, 1.0));
+        // ---- von oben über den Platz
+        steps.add(camera(stage, false, 1.0, 1.0, new Option(35, 11.0, 7.0), new Option(-35, 11.0, 7.0), new Option(55, 10.0, 6.5),
+                new Option(-55, 10.0, 6.5), new Option(20, 13.0, 8.0), new Option(-20, 13.0, 8.0), new Option(160, 8.0, 7.0),
+                new Option(-160, 8.0, 7.0)));
         steps.add(Step.waitTicks(40));
         steps.add(Step.waitForChunks(1500));
         steps.add(Step.waitTicks(20));
         steps.add(Step.screenshot("haendler_platz"));
-
-        // ---- seine drei Gesichter (vor dem Stand, zur Kamera gewandt)
+        // ---- bei Nacht (wie das erste Bild)
+        steps.add(Step.command("time set 18000"));
         steps.add(sync(level -> {
-            DungeonTraders.Stand stand = stage.stand;
-            if (stand == null) {
-                return;
-            }
-            Direction facing = stand.facing();
-            Direction side = facing.getClockWise();
-            for (int k = 0; k < DungeonTrader.VARIANTS; k++) {
-                DungeonTrader face = ModEntities.DUNGEON_TRADER.get().create(level, EntitySpawnReason.COMMAND);
-                if (face == null) {
-                    continue;
-                }
-                Vec3 at = Vec3.atBottomCenterOf(stand.home()).add(facing.getStepX() * 4.2, 0.0, facing.getStepZ() * 4.2)
-                        .add(side.getStepX() * (k - 1) * 1.35, 0.0, side.getStepZ() * (k - 1) * 1.35);
-                face.setup(k, new String[] {"Konrad", "Wendel", "Greta"}[k], BlockPos.containing(at));
-                float yaw = facing.toYRot();
-                face.snapTo(at.x, ground(level, at), at.z, yaw, 0.0f);
-                face.setYHeadRot(yaw);
-                face.setYBodyRot(yaw);
-                face.setNoAi(true);
-                level.addFreshEntity(face);
-                stage.faces.add(face.getId());
+            if (stage.standEye != null) {
+                aim(level, stage.standEye, stage.standFocus);
             }
         }));
-        steps.add(standCamera(stage, 7.6, 0.0, 1.45, 1.2, 4.2));
+        steps.add(Step.waitTicks(40));
+        steps.add(Step.screenshot("haendler_nacht"));
+        steps.add(Step.command("time set 2600"));
+        steps.add(Step.waitTicks(10));
+
+        // ---- seine drei Gesichter: vor oder hinter dem Stand, wo Platz ist
+        steps.add(sync(level -> faces(level, stage)));
         steps.add(Step.waitTicks(30));
         steps.add(Step.screenshot("haendler_gesichter"));
         steps.add(sync(level -> {
@@ -159,7 +161,7 @@ final class DungeonTraderShowcase {
             }
         }));
 
-        // ---- das Handelsfenster (als Kunde vor der Theke, mit vier Gold und etwas Silber)
+        // ---- das Handelsfenster (als Kunde vor der Theke, mit acht Gold und etwas Silber); die Maus auf der Karte
         steps.add(sync(level -> {
             DungeonTraders.Stand stand = stage.stand;
             if (stand == null || !(level.getEntity(stage.trader) instanceof DungeonTrader trader)) {
@@ -170,17 +172,18 @@ final class DungeonTraderShowcase {
             Vec3 at = Vec3.atBottomCenterOf(stand.home()).add(stand.facing().getStepX() * 2.2, 0.0, stand.facing().getStepZ() * 2.2);
             look(player, at.x, ground(level, at), at.z, trader.getX(), trader.getY() + 1.5, trader.getZ());
             player.getInventory().clearContent();
-            Coins.give(player, 4 * 81 + 5 * 9);
+            Coins.give(player, 8 * 81 + 3 * 9);
             Trading.open(player, trader);
         }));
         steps.add(Step.until(() -> net.minecraft.client.Minecraft.getInstance().gui.screen()
                 instanceof io.github.sirschrolli.kingdomsatwar.client.town.TradeScreen, 100));
-        steps.add(Step.once(Showcase::parkMouse));
-        steps.add(Step.waitTicks(12));
+        steps.add(Step.waitTicks(6));
+        steps.add(Step.once(minecraft -> hover(minecraft, -27, -51)));
+        steps.add(Step.waitTicks(10));
         steps.add(Step.screenshot("haendler_handel"));
         steps.add(Step.once(minecraft -> minecraft.gui.setScreen(null)));
 
-        // ---- die gekaufte Karte in der Hand (der Eingang ist das Zeichen in der Mitte)
+        // ---- die gekaufte Karte in der Hand (der Eingang ist das Zeichen auf der Karte)
         steps.add(sync(level -> {
             if (stage.center == null) {
                 return;
@@ -196,7 +199,7 @@ final class DungeonTraderShowcase {
             if (mark != null) {
                 stage.gate = BlockPos.containing(mark.x(), stage.center.getY(), mark.z());
             }
-            KingdomsAtWar.LOGGER.info("[Showcase] Dungeonhändler: Karte {} zu {}", map.getHoverName().getString(), stage.gate);
+            KingdomsAtWar.LOGGER.info("[Showcase] Dungeonhändler: {} zu {}", map.getHoverName().getString(), stage.gate);
             player.getInventory().clearContent();
             player.setItemInHand(InteractionHand.MAIN_HAND, map);
             // den Blick auf die Karte senken (die Drehung gehört dem Spieler: darum ein Sprung an dieselbe Stelle)
@@ -207,33 +210,52 @@ final class DungeonTraderShowcase {
         steps.add(Step.waitTicks(80));
         steps.add(Step.screenshot("haendler_karte"));
 
-        // ---- am Ziel: vor dem Schlund (Manuel wartet dort), die Karte füllt sich
+        // ---- am Ziel: erst als Zuschauer hin (die Welt dort entsteht erst), dann zu Fuß vor den Schlund, wo Manuel wartet
+        steps.add(Step.hud(false));
         steps.add(sync(level -> {
             BlockPos gate = stage.gate;
             if (gate == null) {
                 return;
             }
+            ServerPlayer player = player(level);
+            player.setGameMode(GameType.SPECTATOR);
             for (int cx = (gate.getX() >> 4) - 3; cx <= (gate.getX() >> 4) + 3; cx++) {
                 for (int cz = (gate.getZ() >> 4) - 3; cz <= (gate.getZ() >> 4) + 3; cz++) {
                     level.getChunk(cx, cz, ChunkStatus.FULL, true);
                 }
             }
+            double y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, gate.getX(), gate.getZ());
+            player.teleportTo(level, gate.getX() + 0.5, y + 12.0, gate.getZ() + 12.5, Set.of(), 180.0f, 30.0f, true);
+        }));
+        steps.add(Step.waitForChunks(3000));
+        steps.add(Step.waitTicks(200));
+        steps.add(settle());
+        steps.add(Step.waitForChunks(3000));
+        steps.add(sync(level -> {
+            BlockPos gate = stage.gate;
+            if (gate == null) {
+                return;
+            }
             // vor das Tor: dorthin, wo Manuel steht (er steht vor der offenen Seite), sonst nach Süden
             Vec3 front = new Vec3(0.0, 0.0, 1.0);
+            Vec3 manuelAt = null;
             for (DungeonMasterEntity manuel : level.getEntitiesOfClass(DungeonMasterEntity.class, new AABB(gate).inflate(16.0))) {
                 Vec3 d = manuel.position().subtract(Vec3.atBottomCenterOf(gate)).multiply(1.0, 0.0, 1.0);
                 if (d.lengthSqr() > 0.5) {
                     front = d.normalize();
+                    manuelAt = manuel.position();
                 }
             }
-            Vec3 at = Vec3.atBottomCenterOf(gate).add(front.scale(9.0));
-            double y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(at.x), (int) Math.floor(at.z));
+            Vec3 at = Vec3.atBottomCenterOf(gate).add(front.scale(10.0));
             ServerPlayer player = player(level);
-            look(player, at.x, y, at.z, gate.getX() + 0.5, gate.getY() + 2.0, gate.getZ() + 0.5);
-            player.teleportTo(level, player.getX(), player.getY(), player.getZ(), Set.of(), player.getYRot(), 20.0f, true);
+            player.setGameMode(GameType.SURVIVAL);
+            Vec3 target = manuelAt != null ? manuelAt.add(0.0, 1.6, 0.0) : Vec3.atBottomCenterOf(gate).add(0.0, 2.0, 0.0);
+            look(player, at.x, ground(level, at), at.z, target.x, target.y, target.z);
+            player.teleportTo(level, player.getX(), player.getY(), player.getZ(), Set.of(), player.getYRot(), 6.0f, true);
+            KingdomsAtWar.LOGGER.info("[Showcase] Dungeonhändler: am Ziel {} (Manuel: {})", BlockPos.containing(at), manuelAt);
         }));
-        steps.add(Step.waitForChunks(1500));
-        steps.add(Step.waitTicks(240));
+        steps.add(Step.hud(true));
+        steps.add(Step.waitTicks(200));
         steps.add(Step.screenshot("haendler_karte_ziel"));
         steps.add(Step.quit());
     }
@@ -243,34 +265,118 @@ final class DungeonTraderShowcase {
     // =====================================================================================
 
     /**
-     * Kamera vor dem Stand: {@code front} Blöcke vor dem Händler (zur Mitte des Platzes), {@code side} zur Seite, {@code up} über seinen
-     * Füßen; Blick auf seine Brust ({@code focusUp}) – {@code focusFront} Blöcke vor ihm.
+     * Die erste freie Kamera aus den Vorschlägen: Ihr Platz ist Luft (kein Laub, keine Wand), und sie sieht den Händler, seine Theke und den
+     * Blickpunkt ({@code focusFront} Blöcke vor ihm, {@code focusUp} hoch). {@code remember}: für das Bild bei Nacht merken.
      */
-    private static Step standCamera(Stage stage, double front, double side, double up, double focusUp) {
-        return standCamera(stage, front, side, up, focusUp, 0.6);
-    }
-
-    private static Step standCamera(Stage stage, double front, double side, double up, double focusUp, double focusFront) {
+    private static Step camera(Stage stage, boolean remember, double focusFront, double focusUp, Option... options) {
         return sync(level -> {
             DungeonTraders.Stand stand = stage.stand;
             if (stand == null) {
                 return;
             }
-            ServerPlayer player = player(level);
-            player.setGameMode(GameType.SPECTATOR);
             Direction facing = stand.facing();
-            Direction right = facing.getClockWise();
             Vec3 home = Vec3.atBottomCenterOf(stand.home());
-            Vec3 eye = home.add(facing.getStepX() * front + right.getStepX() * side, up, facing.getStepZ() * front + right.getStepZ() * side);
-            Vec3 focus = home.add(facing.getStepX() * focusFront, focusUp, facing.getStepZ() * focusFront);
-            for (int i = 0; i < 10 && blocked(level, eye, focus); i++) {
-                eye = eye.add(0.0, 0.6, 0.0);
+            Vec3 forward = new Vec3(facing.getStepX(), 0.0, facing.getStepZ());
+            Vec3 focus = home.add(forward.scale(focusFront)).add(0.0, focusUp, 0.0);
+            List<Vec3> mustSee = List.of(home.add(0.0, 1.6, 0.0), home.add(forward.scale(1.0)).add(0.0, 1.2, 0.0), focus);
+            Vec3 eye = pick(level, home, forward, options, mustSee);
+            if (eye == null) {
+                Option last = options[options.length - 1];
+                eye = home.add(forward.yRot((float) Math.toRadians(last.angle())).scale(last.distance())).add(0.0, last.up() + 3.0, 0.0);
+                KingdomsAtWar.LOGGER.warn("[Showcase] Dungeonhändler: keine freie Kamera – von oben");
             }
-            Vec3 d = focus.subtract(eye);
-            float yaw = (float) (-Math.atan2(d.x, d.z) * 180.0 / Math.PI);
-            float pitch = (float) (-Math.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)) * 180.0 / Math.PI);
-            player.teleportTo(level, eye.x, eye.y - 1.62, eye.z, Set.of(), yaw, pitch, true);
+            if (remember) {
+                stage.standEye = eye;
+                stage.standFocus = focus;
+            }
+            player(level).setGameMode(GameType.SPECTATOR);
+            aim(level, eye, focus);
         });
+    }
+
+    /** Der erste Vorschlag, dessen Platz frei ist und der alles in {@code mustSee} sieht (oder {@code null}). */
+    private static @Nullable Vec3 pick(ServerLevel level, Vec3 base, Vec3 forward, Option[] options, List<Vec3> mustSee) {
+        for (Option o : options) {
+            Vec3 eye = base.add(forward.yRot((float) Math.toRadians(o.angle())).scale(o.distance())).add(0.0, o.up(), 0.0);
+            if (!air(level, eye) || !air(level, eye.add(0.0, -0.9, 0.0))) {
+                continue;
+            }
+            boolean clear = true;
+            for (Vec3 target : mustSee) {
+                if (blocked(level, eye, target)) {
+                    clear = false;
+                    break;
+                }
+            }
+            if (clear) {
+                return eye;
+            }
+        }
+        return null;
+    }
+
+    /** Die Gesichter: drei Händler nebeneinander, vor dem Stand oder dahinter (wo die Kamera frei steht), zur Kamera gewandt. */
+    private static void faces(ServerLevel level, Stage stage) {
+        DungeonTraders.Stand stand = stage.stand;
+        if (stand == null) {
+            return;
+        }
+        Vec3 home = Vec3.atBottomCenterOf(stand.home());
+        Vec3 forward = new Vec3(stand.facing().getStepX(), 0.0, stand.facing().getStepZ());
+        for (double at : new double[] {3.3, -2.5, 4.2, -3.5}) {
+            Vec3 middle = home.add(forward.scale(at));
+            Vec3 out = at > 0 ? forward : forward.scale(-1.0);              // wohin sie blicken: vom Stand fort
+            Vec3 side = new Vec3(-out.z, 0.0, out.x);
+            List<Vec3> spots = new ArrayList<>();
+            boolean standable = true;
+            for (int k = -1; k <= 1; k++) {
+                Vec3 spot = middle.add(side.scale(k * 1.3));
+                double y = ground(level, spot);
+                if (Math.abs(y - home.y) > 1.5 || !air(level, new Vec3(spot.x, y + 0.5, spot.z)) || !air(level, new Vec3(spot.x, y + 1.5, spot.z))) {
+                    standable = false;
+                    break;
+                }
+                spots.add(new Vec3(spot.x, y, spot.z));
+            }
+            if (!standable) {
+                continue;
+            }
+            List<Vec3> heads = spots.stream().map(s -> s.add(0.0, 1.6, 0.0)).toList();
+            Vec3 eye = pick(level, middle, out, new Option[] {new Option(0, 4.4, 1.55), new Option(18, 4.6, 1.6), new Option(-18, 4.6, 1.6),
+                    new Option(32, 4.8, 1.7), new Option(-32, 4.8, 1.7), new Option(0, 5.4, 1.9)}, heads);
+            if (eye == null) {
+                continue;
+            }
+            for (int k = 0; k < DungeonTrader.VARIANTS; k++) {
+                DungeonTrader face = ModEntities.DUNGEON_TRADER.get().create(level, EntitySpawnReason.COMMAND);
+                if (face == null) {
+                    continue;
+                }
+                Vec3 spot = spots.get(k);
+                face.setup(k, new String[] {"Konrad", "Wendel", "Greta"}[k], BlockPos.containing(spot));
+                Vec3 look = eye.subtract(spot);
+                float yaw = (float) (-Math.atan2(look.x, look.z) * 180.0 / Math.PI);
+                face.snapTo(spot.x, spot.y, spot.z, yaw, 0.0f);
+                face.setYHeadRot(yaw);
+                face.setYBodyRot(yaw);
+                face.setNoAi(true);
+                level.addFreshEntity(face);
+                stage.faces.add(face.getId());
+            }
+            player(level).setGameMode(GameType.SPECTATOR);
+            aim(level, eye, middle.add(0.0, 1.15, 0.0));
+            KingdomsAtWar.LOGGER.info("[Showcase] Dungeonhändler: Gesichter bei {} ({} vor dem Stand)", BlockPos.containing(middle), at);
+            return;
+        }
+        KingdomsAtWar.LOGGER.warn("[Showcase] Dungeonhändler: kein Platz für die Gesichter");
+    }
+
+    /** Die Kamera (Augen) nach {@code eye}, Blick auf {@code focus}. */
+    private static void aim(ServerLevel level, Vec3 eye, Vec3 focus) {
+        Vec3 d = focus.subtract(eye);
+        float yaw = (float) (-Math.atan2(d.x, d.z) * 180.0 / Math.PI);
+        float pitch = (float) (-Math.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)) * 180.0 / Math.PI);
+        player(level).teleportTo(level, eye.x, eye.y - 1.62, eye.z, Set.of(), yaw, pitch, true);
     }
 
     /** Der Spieler bei ({@code x}, {@code y}, {@code z}), der Blick auf ({@code tx}, {@code ty}, {@code tz}). */
@@ -283,13 +389,36 @@ final class DungeonTraderShowcase {
         player.teleportTo(player.level(), x, y, z, Set.of(), yaw, pitch, true);
     }
 
+    /** Die Maus auf eine Stelle im Fenster ({@code fromCenterX}, {@code fromCenterY} in GUI-Punkten von der Mitte). */
+    private static void hover(net.minecraft.client.Minecraft minecraft, int fromCenterX, int fromCenterY) {
+        double scale = minecraft.getWindow().getGuiScale();
+        double x = (minecraft.getWindow().getGuiScaledWidth() / 2.0 + fromCenterX) * scale;
+        double y = (minecraft.getWindow().getGuiScaledHeight() / 2.0 + fromCenterY) * scale;
+        try {
+            for (String name : new String[] {"xpos", "ypos"}) {
+                java.lang.reflect.Field field = minecraft.mouseHandler.getClass().getDeclaredField(name);
+                field.setAccessible(true);
+                field.setDouble(minecraft.mouseHandler, name.equals("xpos") ? x : y);
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     /** Die Höhe des Bodens unter {@code at} (der erste freie Block über dem Boden). */
     private static double ground(ServerLevel level, Vec3 at) {
         return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(at.x), (int) Math.floor(at.z));
     }
 
+    /** Ist hier Luft (oder etwas ohne Gestalt wie Gras), aber kein Laub? */
+    private static boolean air(ServerLevel level, Vec3 at) {
+        BlockPos pos = BlockPos.containing(at);
+        BlockState state = level.getBlockState(pos);
+        return !state.is(net.minecraft.tags.BlockTags.LEAVES) && state.getCollisionShape(level, pos).isEmpty();
+    }
+
     private static boolean blocked(ServerLevel level, Vec3 from, Vec3 to) {
-        return level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty())).getType()
+        return level.clip(new ClipContext(from, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, CollisionContext.empty())).getType()
                 != HitResult.Type.MISS;
     }
 
