@@ -8,6 +8,15 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.3.0 – Fallentempel.** In der Wüste steht jetzt eine **Stufenpyramide**, halb im Sand, mit Torbau, Sphingen und Obelisken – und
+> darunter ein **Fallentempel**: ein Pfeilgang mit **Fallenplatten** und **Pfeilwänden** voller Giftpfeile, ein Grubengang aus
+> **Bröckelplatten** über Tropfsteinspitzen, eine Halle mit vier schwingenden **Pendelbeilen** über einem schmalen Steg, eine
+> **Rätseltür** mit drei Symbolsteinen (die Lösung steht in der Vorhalle) und die Schatzkammer mit dem **goldenen Idol**. Wer es
+> nimmt, hinter dem schließt sich die Tür – und ein **rollender Felsen** jagt ihn durch den Fluchtgang hinaus. Alle Fallen gibt es auch
+> zum Selberbauen. Und in den Dungeons steht auf jeder Ebene ein **Wiederbelebungsschrein**: Wer lebt, holt dort die Gefährten zurück,
+> **die zusehen** – mit allem, was sie beim Tod verloren hatten. Wer in einem Dungeon gestorben ist, kommt nicht wieder hinein, solange
+> noch andere darin sind.
+>
 > **3.2.14 – Glasbläserei.** Jetzt machst du **Buntglasfenster** – am neuen **Glasbläsertisch** aus Glasscheiben und zwei Farbstoffen,
 > in **zwölf Mustern**: Rosette, Lilie, Kreuz, Wappen, Stern, Sonne, Mond, Krone, Drache, Schwert, Rauten und Rahmen, Grund und Motiv in
 > jeder der sechzehn Farben. Nebeneinander gesetzt fügen sich die Fenster zu einer Fläche, und aus vielen kleinen wird ein großes.
@@ -618,6 +627,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Fallentempel und Wiederbelebungsschrein** (seit 3.3.0): die Stufenpyramide in der Wüste (halb im Sand, Torbau mit geflügelter Sonne, Allee mit Sphingen und Obelisken) und darunter der Fallentempel – Pfeilgang (Fallenplatten, Pfeilwände mit Giftpfeilen), Grubengang (Bröckelplatten über Tropfsteinspitzen, ein sicherer Pfad), Pendelhalle (vier Pendelbeile über einem Steg), Rätseltür (drei Symbolsteine, die Lösung in der Vorhalle), Schatzkammer mit dem goldenen Idol (wer es nimmt: Tür zu, Fluchtgang auf, ein rollender Felsen jagt ihn hinaus); alle Fallen zum Selberbauen; in den Dungeons ein Wiederbelebungsschrein je Ebene (holt die Gefährten zurück, die zusehen – mit allem, was sie beim Tod verloren hatten, mit halber Gesundheit; danach erlischt er); wer in einem Dungeon gestorben ist, kommt nicht wieder hinein, solange noch andere darin sind | ✅ fertig |
 | **Glasbläserei** (seit 3.2.14): Buntglasfenster in zwölf Mustern (Rosette, Lilie, Kreuz, Wappen, Stern, Sonne, Mond, Krone, Drache, Schwert, Rauten, Rahmen), Grund- und Motivfarbe frei aus den sechzehn Farben, quer zum Blick gesetzt, nebeneinander zu einer Fläche gefügt, abgebaut mit Muster und Farben; der Glasbläsertisch (Glas- oder Bleiglasscheiben und zwei Farbstoffe, zwölf Muster in den eigenen Farben zur Wahl, bis zu vier Fenster auf einmal) mit glühendem Ofen; die Glasmacherpfeife; die Glashütte als Bau der Siedlung (Glasofen, Tisch, Fenster in allen Mustern) und der Glasbläser als Beruf (arbeitet am Tisch, verkauft Fenster, Glas und Scheiben, kauft Sand und Farbstoffe); Buntglas in den Dorfkapellen | ✅ fertig |
 | **Zuschauen und Einsturz** (seit 3.2.13): wer im Dungeon fällt, während andere darin sind, wählt auf dem Todesbildschirm: wiederbeleben oder den Gefährten zusehen – nur aus ihrer Sicht (als Zuschauer an einem Gefährten, ohne umherzufliegen; mit seinen Händen und dem, was er hält, oben seine Herzen; Schleichen: der Nächste, Springen: heim; ist niemand mehr darin, steht man wieder vor dem Schlund, in der Spielart von vorher); Einsturz (30 Minuten) und Sanduhr (45 Minuten) als Frist für den ganzen Dungeon (die Uhr läuft, solange jemand darin ist), ein geschaffter Dungeon steht nach dem Endgegner noch fünf Minuten; Warnungen, in der letzten Minute Beben, Staub und fallende Steine; dann stürzt er ein – wer darin ist, wird begraben (durch Rüstung, Totem und Schutzengel), nur die Sanduhr wirft hinaus ohne die Dungeonbeute –, sein Schlund wird verschüttet, und er ist nicht mehr spielbar | ✅ fertig |
 | **Herberge** (seit 3.2.12; das Haus seit 3.2.6): in drei von fünf Dörfern und als Bau der Siedlung; am Gästebuch ein Zimmer für die Nacht mieten (6 Bronze, Zimmerschlüssel) – wer durchschläft, ist einen Tag ausgeruht (heilt schneller, ein Viertel mehr Erfahrung); abends kehren Reisende ein (Pilger, Kaufmann, Söldner, je drei Gesichter), schlafen in den Gästebetten und ziehen am Morgen weiter; sie erzählen Neuigkeiten (Heiligtümer und Dungeons, was die Reiche tun, gesuchte Banden) und zeichnen den Ort gegen Münzen mit einem roten X auf eine Karte; den Söldner für einen Tag anheuern; eigene Waren je Art; Spawn-Ei | ✅ fertig |
@@ -684,6 +694,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Fallentempel und Wiederbelebungsschrein (3.3.0): die Stufenpyramide mit Torbau, Sphingen und Obelisken; die Vorhalle mit der Lösung; Giftpfeile im Pfeilgang; der Grubengang; die Pendelhalle; die Rätseltür sinkt; die Schatzkammer mit dem goldenen Idol; das Idol in der Hand; der rollende Felsen; der Wiederbelebungsschrein in der Ankunft eines Dungeons; durch Brunhilds Augen; zurück am erloschenen Schrein](docs/bilder/falle_3_3_0.jpg)
 
 ![Glasbläserei (3.2.14): die Glashütte aus Ziegeln neben der Dorfkapelle; der Glasbläser an seinem Tisch, über der Tür das Sonnenfenster; der Glasbläsertisch mit Scheiben, blauem Grund und gelbem Motiv – das Lilienfenster; das große Fenster der Halle aus Rauten, Kreuz, Lilien, Rosette, Wappen und Stern; das Chorfenster der Dorfkapelle hinter dem Altar; das Drachenfenster in der Hand; die Glasmacherpfeife mit glühendem Posten; der Laden des Glasbläsers](docs/bilder/glas_3_2_14.jpg)
 
@@ -880,6 +892,32 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.3.0: Fallentempel und Wiederbelebungsschrein
+
+**Die Stufenpyramide.** In Wüsten steht jetzt selten eine Pyramide aus Sandstein, halb vom Sand verweht: vier Stufen mit einem
+Schrein obenauf, davor ein **Torbau** mit geflügelter Sonne und eine **Allee** mit zwei Paar Sphingen und zwei Obelisken. Durch das
+Tor führt eine Treppe hinab in den **Fallentempel**:
+
+| Raum | Was dort lauert |
+|---|---|
+| **Vorhalle** | über dem Treppenbogen drei Zeichen – die Lösung des Rätsels |
+| **Pfeilgang** | **Fallenplatten** im Boden; wer darauftritt, aus den **Pfeilwänden** fliegen Giftpfeile quer über den Gang |
+| **Grubengang** | **Bröckelplatten**, die unter den Füßen knirschen und in die Tiefe auf Tropfsteinspitzen stürzen – nur ein schmaler Pfad trägt |
+| **Pendelhalle** | vier **Pendelbeile** schwingen über einem Steg zwischen zwei Abgründen |
+| **Vorraum** | die **Rätseltür** mit drei **Symbolsteinen** (Sonne, Mond, Stern, Auge, Schlange, Skarabäus): stimmen sie, sinkt das Tor Reihe für Reihe in den Boden |
+| **Schatzkammer** | das **goldene Idol** auf dem Altar, Truhen, Krüge und Gold |
+
+Wer das Idol nimmt, hinter dem schließt sich die Rätseltür, der Tempel bebt – und aus der Nische bricht ein **rollender Felsen**, der
+ihn durch den Fluchtgang jagt: immer schneller, wer ihn einholen lässt, wird überrollt. Alle Fallen gibt es auch zum Selberbauen
+(Fallenplatte, Pfeilwand, Bröckelplatte, Felsenfalle, Pendelbeil); sie lösen über Redstone oder Fallenplatten aus.
+
+**Der Wiederbelebungsschrein.** In jedem Dungeon steht auf jeder Ebene ein Schrein mit leuchtendem Herzkristall – oben in der Ankunft,
+unten am Fuß der Wendeltreppe. Wer lebt, holt dort die Gefährten zurück, **die zusehen** (seit 3.2.13 auf dem Todesbildschirm: „Den
+Gefährten zusehen“): Sie stehen vor dem Schrein, in ihrer Spielart von vorher, mit halber Gesundheit – und mit **allem, was sie beim
+Tod verloren hatten**: Gepäck, Rüstung, Erfahrung und die Beute des Dungeons. Wer „Wiederbeleben“ gewählt hat, kommt hier nicht
+zurück. Danach erlischt der Kristall: einmal je Ebene. Und wer in einem Dungeon gestorben ist, **kommt nicht wieder hinein**, solange
+noch andere darin sind – erst wenn er leer ist.
 
 ### Neu in 3.2.14: Glasbläserei
 
@@ -7539,8 +7577,9 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    für Gruppen), seit 3.2.11 die Dungeon-Monster (je Dungeonart vier, dazu Champions), seit 3.2.12 die Herberge (Zimmer mieten,
    Reisende mit Neuigkeiten und Karten, der Söldner für einen Tag), seit 3.2.13 Zuschauen und Einsturz in den Dungeons (den
    Gefährten durch ihre Augen zusehen; eingestürzte Dungeons mit verschüttetem Schlund, auch fünf Minuten nach dem Sieg), seit
-   3.2.14 die Glasbläserei (Buntglasfenster in zwölf Mustern, Glasbläsertisch, Glashütte und Glasbläser), als Nächstes Wüste und
-   Wildnis ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
+   3.2.14 die Glasbläserei (Buntglasfenster in zwölf Mustern, Glasbläsertisch, Glashütte und Glasbläser), seit 3.3.0 der
+   Fallentempel in der Wüste (Pfeile, Bröckelplatten, Pendelbeile, Rätseltür, das goldene Idol und der rollende Felsen) und der
+   Wiederbelebungsschrein in den Dungeons, als Nächstes mehr im Dungeon und dann die Wüste ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
    eingebauter Bauplan und als .litematic) sind fertig.

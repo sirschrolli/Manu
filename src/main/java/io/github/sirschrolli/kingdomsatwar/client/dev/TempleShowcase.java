@@ -96,7 +96,7 @@ final class TempleShowcase {
         steps.add(Step.waitForChunks(1500));
 
         // 1. von außen: Obelisken, Sphingen, Torbau, Pyramide, die Düne an der Ostseite
-        steps.add(at(stage, 25.0, 13.0, -52.0, 0.0, 5.0, -8.0));
+        steps.add(at(stage, 19.0, 9.0, -40.0, 0.0, 6.0, -10.0));
         steps.add(Step.waitTicks(40));
         steps.add(Step.waitForChunks(600));
         steps.add(Step.screenshot("falle_aussen"));
@@ -154,16 +154,13 @@ final class TempleShowcase {
             }
             TempleTraps.checkPuzzles(level, stage.origin.offset(TrapTemple.STONES[1]));
         }));
-        steps.add(Step.waitTicks(15));
+        steps.add(Step.waitTicks(9));
         steps.add(Step.screenshot("falle_tor"));
         steps.add(Step.waitTicks(40));
         // 8. die Schatzkammer: der Altar mit dem Idol, Säulen, Gold, Truhen, die Sonne an der Wand
         steps.add(at(stage, 13.6, W + 2.3, 24.6, 20.0, W + 1.2, 23.5));
         steps.add(Step.waitTicks(30));
         steps.add(Step.screenshot("falle_schatz"));
-        steps.add(at(stage, 23.0, W + 3.8, 17.0, 18.0, W + 0.5, 25.5));
-        steps.add(Step.waitTicks(20));
-        steps.add(Step.screenshot("falle_schatz_oben"));
         // 9. das Idol in der Hand: aus den eigenen Augen vor dem Altar, dann von vorn
         steps.add(sync(level -> {
             ServerPlayer player = player(level);

@@ -67,6 +67,17 @@ public final class Dungeons {
             p -> p.mapColor(MapColor.METAL).strength(-1.0f, 3600000.0f).noLootTable().sound(SoundType.METAL).pushReaction(PushReaction.IMMOVEABLE),
             ip -> ip.component(DataComponents.LORE, ModItems.lore("dungeon_vent", 1)), ModItems.KINGDOM_TAB);
 
+    /**
+     * Der Wiederbelebungsschrein (seit 3.3.0): einer je Ebene; wer lebt, holt hier die Gefährten zurück, die zusehen – dann erlischt er
+     * ({@link io.github.sirschrolli.kingdomsatwar.block.dungeon.ReviveShrineBlock}).
+     */
+    public static final DeferredBlock<io.github.sirschrolli.kingdomsatwar.block.dungeon.ReviveShrineBlock> REVIVE_SHRINE = ModBlocks.blockWithItem(
+            "revive_shrine", io.github.sirschrolli.kingdomsatwar.block.dungeon.ReviveShrineBlock::new,
+            p -> p.mapColor(MapColor.DEEPSLATE).noOcclusion().strength(-1.0f, 3600000.0f).noLootTable().sound(SoundType.DEEPSLATE_BRICKS)
+                    .lightLevel(state -> state.getValue(io.github.sirschrolli.kingdomsatwar.block.dungeon.ReviveShrineBlock.LIT) ? 10 : 2)
+                    .pushReaction(PushReaction.IMMOVEABLE),
+            ip -> ip.component(DataComponents.LORE, ModItems.lore("revive_shrine", 2)), ModItems.KINGDOM_TAB);
+
     /** Der Rückweg: der helle Schlund in der Ankunft und in der Schatzkammer eines Dungeons. */
     public static final DeferredBlock<DungeonGateBlock> DUNGEON_EXIT = ModBlocks.blockWithItem("dungeon_exit",
             p -> new DungeonGateBlock(true, p),

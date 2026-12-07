@@ -146,6 +146,15 @@ public final class ModAttachments {
                     .serialize(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonWatch.Watch.CODEC.fieldOf("watch"), watch -> watch.active()).build());
 
     /**
+     * Was ein Gefallener bei sich hatte (seit 3.3.0, {@code DungeonWatch}): Fiel er in einem Dungeon, in dem noch andere waren, bekommt er
+     * es am Wiederbelebungsschrein ganz zurück. Übersteht den Tod.
+     */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.dungeon.DungeonWatch.Fallen>> DUNGEON_FALLEN = ATTACHMENTS.register(
+            "dungeon_fallen", () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.dungeon.DungeonWatch.Fallen.NONE)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonWatch.Fallen.CODEC.fieldOf("fallen"), fallen -> fallen.active())
+                    .copyOnDeath().build());
+
+    /**
      * „Beute für jeden“ (seit 3.2.5): was in den Truhen der Dungeons für diesen Spieler liegt – je Truhe ({@code <Dungeon>:<Ort>})
      * ihr Inhalt. Bleibt über den Tod hinaus.
      */

@@ -111,6 +111,9 @@ public final class DungeonFurnisher {
                 || room.kind == Kind.VAULT) {
             this.banners(room);
         }
+        if (room.kind == Kind.START || room.kind == Kind.LANDING) {
+            this.reviveShrine(room);
+        }
         boolean plain = room.kind == Kind.CHAMBER || room.kind == Kind.GUARD || room.kind == Kind.TREASURE || room.kind == Kind.SHRINE
                 || room.kind == Kind.HALL;
         if (this.d.has(DungeonBane.HEALING_SPRINGS) && plain && room.id % 3 == 0) {
@@ -621,6 +624,34 @@ public final class DungeonFurnisher {
         this.floorRose(x0 + CELL / 2, y0, z0 + CELL / 2 + 1);
         for (int[] p : new int[][] {{3, 4}, {11, 4}}) {
             this.statue(x0 + p[0], y0, z0 + p[1], Direction.SOUTH);
+        }
+    }
+
+    /**
+     * Der Wiederbelebungsschrein (seit 3.3.0), einer je Ebene: in der Ankunft mitten auf dem Muster im Boden (der Kristall zum Tor hin),
+     * unten am Fuß der Wendeltreppe an einer Mauer ohne Durchgang (sonst in einer Ecke), flankiert von zwei Kerzen.
+     */
+    private void reviveShrine(Room room) {
+        int y0 = DungeonBuilder.y0(room);
+        int x0 = room.i0 * CELL;
+        int z0 = room.j0 * CELL;
+        BlockState shrine = io.github.sirschrolli.kingdomsatwar.registry.Dungeons.REVIVE_SHRINE.get().defaultBlockState();
+        if (room.kind == Kind.START) {
+            this.set(x0 + CELL / 2, y0, z0 + CELL / 2 + 1, shrine.setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
+            return;
+        }
+        Direction wall = this.quietWall(room);
+        if (wall == null) {
+            this.set(x0 + 2, y0, z0 + 2, shrine.setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH));
+            return;
+        }
+        int[] p = onWall(room, wall, 7, 2);
+        this.set(p[0], y0, p[1], shrine.setValue(HorizontalDirectionalBlock.FACING, wall.getOpposite()));
+        for (int w : new int[] {-2, 2}) {
+            int x = p[0] + (wall.getAxis() == Direction.Axis.Z ? w : 0);
+            int z = p[1] + (wall.getAxis() == Direction.Axis.X ? w : 0);
+            this.set(x, y0, z, this.s.trim());
+            this.set(x, y0 + 1, z, DungeonBuilder.candles(3));
         }
     }
 

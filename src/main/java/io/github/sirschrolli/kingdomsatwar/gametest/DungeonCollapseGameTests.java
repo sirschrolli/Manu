@@ -61,6 +61,7 @@ final class DungeonCollapseGameTests {
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONQUERED = test("dungeon_collapse_conquered",
             DungeonCollapseGameTests::conquered);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WATCH = test("dungeon_watch", DungeonCollapseGameTests::watch);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHRINE = test("dungeon_shrine", DungeonCollapseGameTests::shrine);
 
     private DungeonCollapseGameTests() {}
 
@@ -71,7 +72,7 @@ final class DungeonCollapseGameTests {
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(COLLAPSE, HOURGLASS, CONQUERED, WATCH)) {
+        for (var test : List.of(COLLAPSE, HOURGLASS, CONQUERED, WATCH, SHRINE)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, TOWN, 1200, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -405,6 +406,117 @@ final class DungeonCollapseGameTests {
                             + back.blockPosition().toShortString());
                     DungeonGameTests.check(helper, cleanup, dungeon.returnOf(back.getUUID()) == null, "sein Rückweg ist nicht vergessen");
                     DungeonGameTests.check(helper, cleanup, !DungeonWatch.begin(back, dungeon), "er kann zusehen, obwohl niemand mehr drin ist");
+                    cleanup.run();
+                })
+                .thenSucceed();
+    }
+
+    // =====================================================================================
+    // Der Wiederbelebungsschrein (seit 3.3.0)
+    // =====================================================================================
+
+    /**
+     * Der Wiederbelebungsschrein steht in der Ankunft. Sieht niemand zu, holt er niemanden zurück und leuchtet weiter. Wer zusieht, kommt
+     * zurück – vor den Schrein, in seiner Spielart, mit halber Gesundheit –; wer einfach „Wiederbeleben“ gewählt hat, nicht. Danach ist
+     * der Schrein erloschen und holt niemanden mehr.
+     */
+    private static void shrine(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos gate = helper.absolutePos(new BlockPos(24, 2, 24));
+        maw(level, gate);
+        DungeonWorlds.Dungeon dungeon = dungeon(level, 785, DungeonGameTests.seed(9850L, plan -> true), gate, DungeonBane.CAT_EYES);
+        ServerPlayer hero = player(helper, "test-schrein");
+        ServerPlayer fallen = player(helper, "test-schrein-zuschauer");
+        ServerPlayer plain = player(helper, "test-schrein-einfach");
+        ServerPlayer[] players = {hero, fallen, plain};
+        Runnable cleanup = cleanup(level, gate, players);
+        for (ServerPlayer player : players) {
+            player.getAbilities().invulnerable = true;
+            enter(level, player, gate);
+            DungeonGameTests.check(helper, cleanup, inside(player, dungeon), player.getScoreboardName() + " ist nicht im Dungeon");
+        }
+        ServerLevel realm = (ServerLevel) hero.level();
+        // der Schrein in der Ankunft
+        BlockPos arrival = io.github.sirschrolli.kingdomsatwar.dungeon.DungeonBuilder.arrival(dungeon.index(), dungeon.plan());
+        BlockPos found = null;
+        for (BlockPos pos : BlockPos.betweenClosed(arrival.offset(-7, -1, -4), arrival.offset(7, 2, 10))) {
+            if (realm.getBlockState(pos).is(Dungeons.REVIVE_SHRINE.get())) {
+                found = pos.immutable();
+            }
+        }
+        DungeonGameTests.check(helper, cleanup, found != null, "kein Wiederbelebungsschrein in der Ankunft");
+        BlockPos shrine = found;
+        BlockState lit = realm.getBlockState(shrine);
+        DungeonGameTests.check(helper, cleanup, lit.getValue(io.github.sirschrolli.kingdomsatwar.block.dungeon.ReviveShrineBlock.LIT),
+                "der Schrein leuchtet nicht");
+        // niemand sieht zu: nichts geschieht, er leuchtet weiter
+        int none = io.github.sirschrolli.kingdomsatwar.block.dungeon.ReviveShrineBlock.activate(realm, shrine, lit, hero);
+        DungeonGameTests.check(helper, cleanup, none == 0 && realm.getBlockState(shrine).getValue(
+                io.github.sirschrolli.kingdomsatwar.block.dungeon.ReviveShrineBlock.LIT), "ohne Zuschauer holt der Schrein " + none + " zurück");
+        // der eine fällt und wählt „Wiederbeleben“, der andere fällt (mit Gepäck, Beute und Erfahrung) und sieht zu
+        plain.hurtServer(realm, realm.damageSources().genericKill(), Float.MAX_VALUE);
+        players[2] = respawn(level, plain);
+        fallen.getInventory().clearContent();
+        fallen.getInventory().add(new ItemStack(Items.APPLE, 12));
+        fallen.getInventory().add(new ItemStack(Items.IRON_SWORD));
+        ItemStack loot = new ItemStack(Items.DIAMOND, 3);
+        DungeonLoot.mark(loot);
+        fallen.getInventory().add(loot);
+        fallen.setExperienceLevels(9);
+        fallen.hurtServer(realm, realm.damageSources().genericKill(), Float.MAX_VALUE);
+        DungeonGameTests.check(helper, cleanup, !fallen.isAlive(), "er fällt nicht");
+        DungeonWatch.chooseWatching(fallen);
+        players[1] = respawn(level, fallen);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(DungeonWatch.watching(players[1]) && players[1].isSpectator(), "er sieht nicht zu"))
+                .thenExecute(() -> {
+                    ServerPlayer watcher = players[1];
+                    ServerPlayer outside = players[2];
+                    DungeonGameTests.check(helper, cleanup, !DungeonWatch.watching(outside) && !inside(outside, dungeon),
+                            "wer „Wiederbeleben“ gewählt hat, ist noch im Dungeon oder sieht zu");
+                    int back = io.github.sirschrolli.kingdomsatwar.block.dungeon.ReviveShrineBlock.activate(realm, shrine,
+                            realm.getBlockState(shrine), hero);
+                    DungeonGameTests.check(helper, cleanup, back == 1, "der Schrein holt " + back + " statt einen zurück");
+                    DungeonGameTests.check(helper, cleanup, !DungeonWatch.watching(watcher) && !watcher.isSpectator()
+                            && watcher.gameMode() == GameType.SURVIVAL && watcher.getCamera() == watcher,
+                            "der Zuschauer ist nicht zurück (" + watcher.gameMode() + ")");
+                    DungeonGameTests.check(helper, cleanup, watcher.level() == realm && watcher.position().distanceTo(
+                            net.minecraft.world.phys.Vec3.atBottomCenterOf(shrine)) < 2.5, "nicht vor dem Schrein, sondern bei "
+                            + watcher.blockPosition().toShortString() + " (Schrein " + shrine.toShortString() + ")");
+                    DungeonGameTests.check(helper, cleanup, Math.abs(watcher.getHealth() - watcher.getMaxHealth() / 2.0f) < 0.01f,
+                            "nicht mit halber Gesundheit zurück: " + watcher.getHealth());
+                    DungeonGameTests.check(helper, cleanup, count(watcher, Items.APPLE) == 12 && count(watcher, Items.IRON_SWORD) == 1
+                            && count(watcher, Items.DIAMOND) == 3 && watcher.experienceLevel == 9, "nicht alles zurück: " + count(watcher, Items.APPLE)
+                            + " Äpfel, " + count(watcher, Items.IRON_SWORD) + " Schwert, " + count(watcher, Items.DIAMOND) + " Diamanten (Beute), Stufe "
+                            + watcher.experienceLevel);
+                    DungeonGameTests.check(helper, cleanup, !inside(outside, dungeon) && !outside.isSpectator(),
+                            "wer „Wiederbeleben“ gewählt hat, kommt am Schrein zurück");
+                    DungeonGameTests.check(helper, cleanup, !realm.getBlockState(shrine).getValue(
+                            io.github.sirschrolli.kingdomsatwar.block.dungeon.ReviveShrineBlock.LIT), "der Schrein ist nicht erloschen");
+                    // erloschen: er holt niemanden mehr (auch wer jetzt zusieht, bleibt Zuschauer)
+                    DungeonWatch.begin(outside, dungeon);
+                    int again = io.github.sirschrolli.kingdomsatwar.block.dungeon.ReviveShrineBlock.activate(realm, shrine,
+                            realm.getBlockState(shrine), hero);
+                    DungeonGameTests.check(helper, cleanup, again == 0, "der erloschene Schrein holt noch " + again + " zurück");
+                    DungeonWatch.stop(outside, null, "watch_left");
+                })
+                // (durch den Schlund nicht gleich wieder: kurz warten)
+                .thenIdle(45)
+                .thenExecute(() -> {
+                    // wer gestorben ist, kommt nicht wieder hinein, solange noch andere drin sind
+                    ServerPlayer outside = players[2];
+                    enter(level, outside, gate);
+                    DungeonGameTests.check(helper, cleanup, !inside(outside, dungeon), "der Gestorbene kommt wieder hinein, obwohl andere drin sind");
+                    DungeonWorlds.leave(hero);
+                    DungeonWorlds.leave(players[1]);
+                    DungeonGameTests.check(helper, cleanup, !inside(hero, dungeon) && !inside(players[1], dungeon), "die beiden kommen nicht hinaus");
+                })
+                .thenIdle(45)
+                .thenExecute(() -> {
+                    // jetzt ist er leer: alle dürfen wieder hinein
+                    ServerPlayer outside = players[2];
+                    enter(level, outside, gate);
+                    DungeonGameTests.check(helper, cleanup, inside(outside, dungeon), "in den leeren Dungeon kommt der Gestorbene nicht hinein");
                     cleanup.run();
                 })
                 .thenSucceed();

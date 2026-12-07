@@ -167,8 +167,9 @@ final class TempleModels {
         b.transform(ItemDisplayContext.GUI, t -> t.rotation(25, 200, 0).translation(0, 0.5f, 0).scale(0.95f));
         b.transform(ItemDisplayContext.GROUND, t -> t.rotation(0, 0, 0).translation(0, 3, 0).scale(0.5f));
         b.transform(ItemDisplayContext.FIXED, t -> t.rotation(0, 180, 0).translation(0, 0, 0).scale(0.9f));
-        b.transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, t -> t.rotation(0, 180, 0).translation(0, 2.5f, 1.5f).scale(0.6f));
-        b.transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, t -> t.rotation(0, 180, 0).translation(0, 2.5f, 1.5f).scale(0.6f));
+        // (in der Hand zeigt „oben“ des Modells nach vorn: um 75 Grad aufgerichtet steht das Idol aufrecht, das Gesicht nach vorn)
+        b.transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, t -> t.rotation(75, 0, 0).translation(0, 2.0f, 3.5f).scale(0.6f));
+        b.transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, t -> t.rotation(75, 0, 0).translation(0, 2.0f, 3.5f).scale(0.6f));
         b.transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, t -> t.rotation(0, 200, 0).translation(0, 2.5f, 0).scale(0.75f));
         b.transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, t -> t.rotation(0, 160, 0).translation(0, 2.5f, 0).scale(0.75f));
         return b.build();

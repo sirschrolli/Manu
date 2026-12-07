@@ -50,8 +50,32 @@ public final class DungeonWatch {
         }
     }
 
+    /**
+     * Was ein Gefallener bei sich hatte (seit 3.3.0): Gepäck (Platz für Platz) und Erfahrung, so wie im Augenblick des Todes – noch bevor
+     * der Dungeon abrechnet ({@link DungeonLoot}). Am Wiederbelebungsschrein bekommt er alles zurück.
+     */
+    public record Fallen(int dungeon, List<DungeonLoot.Slot> items, int level, float progress, int total) {
+        public static final Fallen NONE = new Fallen(-1, List.of(), 0, 0.0f, 0);
+        public static final Codec<Fallen> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.INT.optionalFieldOf("dungeon", -1).forGetter(Fallen::dungeon),
+                DungeonLoot.Slot.CODEC.listOf().optionalFieldOf("items", List.of()).forGetter(Fallen::items),
+                Codec.INT.optionalFieldOf("level", 0).forGetter(Fallen::level),
+                Codec.FLOAT.optionalFieldOf("progress", 0.0f).forGetter(Fallen::progress),
+                Codec.INT.optionalFieldOf("total", 0).forGetter(Fallen::total)
+        ).apply(instance, Fallen::new));
+
+        public boolean active() {
+            return this.dungeon >= 0;
+        }
+    }
+
     /** Wer in welchem Dungeon gefallen ist (bis er wiederbelebt ist). */
     private static final Map<UUID, Integer> FALLEN = new HashMap<>();
+    /**
+     * Wer in welchem Dungeon gestorben ist (seit 3.3.0): Er kommt nicht wieder hinein, solange noch andere darin sind – erst wenn der
+     * Dungeon leer ist oder er am Schrein zurückgeholt wurde.
+     */
+    private static final Map<Integer, Set<UUID>> BARRED = new HashMap<>();
     /** Wer auf dem Todesbildschirm „Den Gefährten zusehen“ gewählt hat (die anderen werden einfach wiederbelebt). */
     private static final Set<UUID> WANTS = new HashSet<>();
     /** Wer nach dem Wiederbeleben zusehen soll (im nächsten Tick). */
@@ -80,6 +104,7 @@ public final class DungeonWatch {
         if (dungeon == null || dungeon.collapsed()) {
             return;
         }
+        BARRED.computeIfAbsent(dungeon.index(), k -> new HashSet<>()).add(player.getUUID());
         WANTS.remove(player.getUUID());
         if (!targets(realm, dungeon.index(), player).isEmpty()) {
             // (auf dem Todesbildschirm: zusehen oder einfach wiederbeleben – vor dem Bildschirm selbst, damit er die Wahl schon kennt)
@@ -88,6 +113,59 @@ public final class DungeonWatch {
                     new io.github.sirschrolli.kingdomsatwar.network.DungeonWatchOfferPayload(true));
             player.sendSystemMessage(Component.translatable("message.kingdomsatwar.dungeon.watch_offer").withStyle(ChatFormatting.GRAY));
         }
+    }
+
+    /**
+     * Bevor der Dungeon abrechnet (seit 3.3.0): Wer fällt, während noch andere darin sind, dessen Gepäck und Erfahrung werden gemerkt – am
+     * Wiederbelebungsschrein bekommt er alles zurück. (Sonst wird ein altes Bild vergessen.)
+     */
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    static void onDeathRemember(LivingDeathEvent event) {
+        if (event.isCanceled() || !(event.getEntity() instanceof ServerPlayer player) || player.isSpectator()) {
+            return;
+        }
+        player.setData(ModAttachments.DUNGEON_FALLEN, Fallen.NONE);
+        if (player.isCreative() || !(player.level() instanceof ServerLevel realm) || !DungeonWorlds.isRealm(realm)) {
+            return;
+        }
+        DungeonWorlds.Dungeon dungeon = DungeonWorlds.of(realm.getServer()).at(player);
+        if (dungeon == null || dungeon.collapsed() || targets(realm, dungeon.index(), player).isEmpty()) {
+            return;
+        }
+        List<DungeonLoot.Slot> items = new ArrayList<>();
+        net.minecraft.world.entity.player.Inventory inventory = player.getInventory();
+        for (int k = 0; k < inventory.getContainerSize(); k++) {
+            if (!inventory.getItem(k).isEmpty()) {
+                items.add(new DungeonLoot.Slot(k, inventory.getItem(k).copy()));
+            }
+        }
+        player.setData(ModAttachments.DUNGEON_FALLEN, new Fallen(dungeon.index(), items, player.experienceLevel, player.experienceProgress,
+                player.totalExperience));
+    }
+
+    /** Wessen Erfahrung gemerkt ist, der verstreut sie nicht (sonst gäbe es sie am Schrein doppelt). */
+    @SubscribeEvent
+    static void onExperienceDrop(net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && player.getData(ModAttachments.DUNGEON_FALLEN).active()) {
+            event.setDroppedExperience(0);
+        }
+    }
+
+    /**
+     * Darf dieser Spieler nicht in diesen Dungeon (seit 3.3.0)? Wer darin gestorben ist, kommt nicht wieder hinein, solange noch andere
+     * darin sind; ist er leer, dürfen wieder alle.
+     */
+    public static boolean barred(MinecraftServer server, DungeonWorlds.Dungeon dungeon, ServerPlayer player) {
+        Set<UUID> fallen = BARRED.get(dungeon.index());
+        if (fallen == null || !fallen.contains(player.getUUID())) {
+            return false;
+        }
+        ServerLevel realm = DungeonWorlds.realm(server, dungeon.theme());
+        if (realm == null || targets(realm, dungeon.index(), player).isEmpty()) {
+            BARRED.remove(dungeon.index());
+            return false;
+        }
+        return true;
     }
 
     /** Auf dem Todesbildschirm gewählt: nach dem Wiederbeleben den anderen zusehen (nur wer eben im Dungeon gefallen ist). */
@@ -105,6 +183,9 @@ public final class DungeonWatch {
         Integer index = FALLEN.remove(player.getUUID());
         if (index != null && WANTS.remove(player.getUUID())) {
             PENDING.put(player.getUUID(), index);
+        } else {
+            // (wer einfach wiederbelebt wird, kann nicht mehr am Schrein zurückkommen – was er verlor, bleibt verloren)
+            player.setData(ModAttachments.DUNGEON_FALLEN, Fallen.NONE);
         }
         WANTS.remove(player.getUUID());
     }
@@ -134,6 +215,7 @@ public final class DungeonWatch {
                 DungeonWorlds.Dungeon dungeon = worlds.byIndex(entry.getValue());
                 if (player != null && player.isAlive() && dungeon != null && !begin(player, dungeon)) {
                     // (in der Zwischenzeit sind alle gefallen oder hinausgegangen)
+                    player.setData(ModAttachments.DUNGEON_FALLEN, Fallen.NONE);
                     player.sendSystemMessage(Component.translatable("message.kingdomsatwar.dungeon.watch_none").withStyle(ChatFormatting.GOLD));
                 }
             }
@@ -275,8 +357,91 @@ public final class DungeonWatch {
         player.sendSystemMessage(Component.translatable("message.kingdomsatwar.dungeon." + why).withStyle(ChatFormatting.GOLD));
     }
 
+    // =====================================================================================
+    // Der Wiederbelebungsschrein (seit 3.3.0)
+    // =====================================================================================
+
+    /**
+     * Am Wiederbelebungsschrein: Wer in diesem Dungeon zusieht, kommt zurück – vor den Schrein (je einer auf einen freien Platz davor und
+     * daneben, den Blick zum Schrein), in seiner Spielart von vorher, mit halber Gesundheit und drei Sekunden Schutz. Nur wer zusieht:
+     * Wer einfach wiederbelebt wurde, ist längst draußen; wer im Hardcore-Modus zusieht, war schon vorher Zuschauer und bleibt es.
+     * Gibt zurück, wie viele zurückgekommen sind.
+     */
+    public static int revive(ServerLevel realm, net.minecraft.core.BlockPos shrine, net.minecraft.core.Direction facing, ServerPlayer user) {
+        if (!DungeonWorlds.isRealm(realm) || !user.isAlive() || user.isSpectator()) {
+            return 0;
+        }
+        int index = DungeonRealm.index(shrine.getX());
+        DungeonWorlds.Dungeon dungeon = DungeonWorlds.of(realm.getServer()).byIndex(index);
+        if (dungeon == null || dungeon.collapsed()) {
+            return 0;
+        }
+        List<net.minecraft.world.phys.Vec3> spots = spots(realm, shrine, facing);
+        int back = 0;
+        for (ServerPlayer player : List.copyOf(realm.getServer().getPlayerList().getPlayers())) {
+            Watch watch = player.getData(ModAttachments.DUNGEON_WATCH);
+            GameType mode = GameType.byName(watch.mode(), GameType.SURVIVAL);
+            if (!watch.active() || watch.dungeon() != index || mode == GameType.SPECTATOR || player == user) {
+                continue;
+            }
+            // alles zurück, was er beim Tod hatte (was er danach behielt, ist darin schon enthalten)
+            Fallen fallen = player.getData(ModAttachments.DUNGEON_FALLEN);
+            if (fallen.active() && fallen.dungeon() == index) {
+                net.minecraft.world.entity.player.Inventory inventory = player.getInventory();
+                inventory.clearContent();
+                for (DungeonLoot.Slot slot : fallen.items()) {
+                    net.minecraft.world.item.ItemStack stack = slot.stack().copy();
+                    if (slot.slot() >= 0 && slot.slot() < inventory.getContainerSize() && inventory.getItem(slot.slot()).isEmpty()) {
+                        inventory.setItem(slot.slot(), stack);
+                    } else if (!inventory.add(stack)) {
+                        player.spawnAtLocation(realm, stack);
+                    }
+                }
+                player.experienceProgress = fallen.progress();
+                player.totalExperience = fallen.total();
+                player.setExperienceLevels(fallen.level());
+            }
+            Set<UUID> barred = BARRED.get(index);
+            if (barred != null) {
+                barred.remove(player.getUUID());
+            }
+            forget(player);
+            player.setCamera(player);
+            player.setGameMode(mode);
+            net.minecraft.world.phys.Vec3 at = spots.isEmpty() ? user.position() : spots.get(back % spots.size());
+            double dx = shrine.getX() + 0.5 - at.x;
+            double dz = shrine.getZ() + 0.5 - at.z;
+            float yaw = (float) (-Math.atan2(dx, dz) * 180.0 / Math.PI);
+            player.teleportTo(realm, at.x, at.y, at.z, java.util.Set.of(), yaw, 10.0f, true);
+            player.setHealth(Math.max(1.0f, player.getMaxHealth() * 0.5f));
+            player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 60, 4));
+            player.sendSystemMessage(Component.translatable("message.kingdomsatwar.dungeon.shrine_revived", user.getDisplayName())
+                    .withStyle(ChatFormatting.GOLD));
+            back++;
+        }
+        return back;
+    }
+
+    /** Die freien Plätze vor und neben dem Schrein (zwei Blöcke hoch frei, darunter fester Boden): erst davor, dann schräg, dann daneben. */
+    static List<net.minecraft.world.phys.Vec3> spots(ServerLevel level, net.minecraft.core.BlockPos shrine, net.minecraft.core.Direction facing) {
+        net.minecraft.core.Direction left = facing.getCounterClockWise();
+        net.minecraft.core.BlockPos front = shrine.relative(facing);
+        net.minecraft.core.BlockPos[] order = {front, front.relative(left), front.relative(left.getOpposite()), shrine.relative(left),
+                shrine.relative(left.getOpposite()), front.relative(facing), front.relative(facing).relative(left),
+                front.relative(facing).relative(left.getOpposite())};
+        List<net.minecraft.world.phys.Vec3> list = new ArrayList<>();
+        for (net.minecraft.core.BlockPos pos : order) {
+            if (level.getBlockState(pos).getCollisionShape(level, pos).isEmpty() && level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty()
+                    && !level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty() && level.getFluidState(pos).isEmpty()) {
+                list.add(net.minecraft.world.phys.Vec3.atBottomCenterOf(pos));
+            }
+        }
+        return list;
+    }
+
     private static void forget(ServerPlayer player) {
         player.setData(ModAttachments.DUNGEON_WATCH, Watch.NONE);
+        player.setData(ModAttachments.DUNGEON_FALLEN, Fallen.NONE);
         TARGET.remove(player.getUUID());
         SWITCH.remove(player.getUUID());
         JUMPING.remove(player.getUUID());

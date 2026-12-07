@@ -215,7 +215,19 @@ final class DungeonLang {
                 "%1$s wurde vom einstürzenden Dungeon begraben");
         text.add("death.attack.kingdomsatwar.dungeon_collapse.player", "%1$s was buried by the collapsing dungeon while fighting %2$s",
                 "%1$s wurde im Kampf mit %2$s vom einstürzenden Dungeon begraben");
-        text.add(m + "watch_offer", "The others fight on – you can watch them.", "Die anderen kämpfen weiter – du kannst ihnen zusehen.");
+        text.add(m + "watch_offer", "The others fight on – you can watch them. Only those who watch can be brought back at a revive shrine.",
+                "Die anderen kämpfen weiter – du kannst ihnen zusehen. Nur wer zusieht, kann am Wiederbelebungsschrein zurückgeholt werden.");
+        text.add("block.kingdomsatwar.revive_shrine", "Revive Shrine", "Wiederbelebungsschrein");
+        text.add("lore.kingdomsatwar.revive_shrine.1", "Brings back the companions who are watching", "Holt die Gefährten zurück, die zusehen");
+        text.add("lore.kingdomsatwar.revive_shrine.2", "Once per dungeon floor – then it goes dark", "Einmal je Ebene – dann erlischt er");
+        text.add(m + "shrine_revived", "%s brought you back at the revive shrine – with everything you had lost.",
+                "%s hat dich am Wiederbelebungsschrein zurückgeholt – mit allem, was du verloren hattest.");
+        text.add(m + "fallen_barred", "You fell in this dungeon – it won't let you back in while others are still inside.",
+                "Du bist in diesem Dungeon gefallen – solange noch andere darin sind, lässt er dich nicht mehr hinein.");
+        text.add(m + "shrine_used", "The crystal goes dark – your companions return!", "Der Kristall erlischt – deine Gefährten kehren zurück!");
+        text.add(m + "shrine_nobody", "No one is watching – the shrine only brings back those who watch.",
+                "Niemand sieht zu – der Schrein holt nur zurück, wer zusieht.");
+        text.add(m + "shrine_spent", "This shrine has gone dark.", "Dieser Schrein ist erloschen.");
         text.add("deathScreen.kingdomsatwar.watch", "Watch your companions", "Den Gefährten zusehen");
         text.add(m + "watch_none", "No one is left in the dungeon to watch.", "Im Dungeon ist niemand mehr, dem du zusehen könntest.");
         text.add(m + "doomed", "This dungeon has been conquered – in five minutes it collapses!",

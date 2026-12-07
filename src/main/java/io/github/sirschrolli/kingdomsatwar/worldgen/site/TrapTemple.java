@@ -71,8 +71,9 @@ public final class TrapTemple {
     private static final BlockState RED = Blocks.CUT_RED_SANDSTONE.defaultBlockState();
     private static final BlockState RED_CHISELED = Blocks.CHISELED_RED_SANDSTONE.defaultBlockState();
     private static final BlockState ORANGE = Blocks.DYED_TERRACOTTA.pick(DyeColor.ORANGE).defaultBlockState();
-    private static final BlockState BLUE = Blocks.DYED_TERRACOTTA.pick(DyeColor.LIGHT_BLUE).defaultBlockState();
-    private static final BlockState DEEP_BLUE = Blocks.DYED_TERRACOTTA.pick(DyeColor.BLUE).defaultBlockState();
+    /** Das Blau der Malereien: Lapis (gefärbte Keramik sah violett und fleckig aus). */
+    private static final BlockState BLUE = Blocks.LAPIS_BLOCK.defaultBlockState();
+    private static final BlockState DEEP_BLUE = Blocks.LAPIS_BLOCK.defaultBlockState();
     private static final BlockState YELLOW = Blocks.DYED_TERRACOTTA.pick(DyeColor.YELLOW).defaultBlockState();
     private static final BlockState GOLD = Blocks.GOLD_BLOCK.defaultBlockState();
 
@@ -282,7 +283,7 @@ public final class TrapTemple {
             for (int v = -1; v <= 1; v++) {
                 for (int u = 0; u <= 1; u++) {
                     this.b.set(cx + u * dir, 3, cz + v, v == 0 ? CUT : DEEP_BLUE);
-                    this.b.set(cx + u * dir, 4, cz + v, v == 0 ? CUT : BLUE);
+                    this.b.set(cx + u * dir, 4, cz + v, v == 0 ? CUT : SMOOTH);
                 }
             }
             this.b.set(cx + dir, 3, cz, CHISELED);
@@ -611,13 +612,15 @@ public final class TrapTemple {
                     }
                 }
             }
-            // das Wandbild: die Sonne über dem Altar
-            this.b.set(25, W + 3, 23, GOLD);
-            for (int[] r : new int[][] {{22, 0}, {24, 0}, {23, -1}, {23, 1}}) {
-                this.b.set(25, W + 3 + r[1], r[0], ORANGE);
-            }
-            for (int[] r : new int[][] {{22, -1}, {24, -1}, {22, 1}, {24, 1}}) {
-                this.b.set(25, W + 3 + r[1], r[0], YELLOW);
+            // das Wandbild: die Sonne über dem Altar – eine goldene Scheibe, ringsum acht Strahlen
+            for (int dz = -2; dz <= 2; dz++) {
+                for (int dy = -2; dy <= 2; dy++) {
+                    boolean disk = Math.abs(dz) <= 1 && Math.abs(dy) <= 1;
+                    boolean ray = (Math.abs(dz) == 2 || Math.abs(dy) == 2) && (dz == 0 || dy == 0 || Math.abs(dz) == Math.abs(dy));
+                    if (disk || ray) {
+                        this.b.set(25, W + 3 + dy, 23 + dz, disk ? GOLD : ORANGE);
+                    }
+                }
             }
             // Truhen, Krüge, Gold
             Kit.chest(this.b, 24, W, 17, Direction.WEST, ModLootTables.SITE_TRAP_TEMPLE);

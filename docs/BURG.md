@@ -153,3 +153,24 @@ Umschalt-Klick verbraucht den Rest; ein Farbstoff aus dem Inventar geht in den G
 quer zum Blick, gedreht gedreht, Mittelklick, abgebaut mit Muster und Farben, alle Muster im Kreativ-Tab) und `glass_glassworks`
 (Arbeitsplatz und Handel des Glasbläsers, ein Bett, Tisch und Feuer an ihren Plätzen, alle zwölf Muster in den Wänden);
 `town_blueprints` prüft auch die Glashütte. Vorführung: `glas`.
+
+## Fallentempel und Wiederbelebungsschrein (3.3.0)
+
+**Der Fallentempel** (`worldgen/site/TrapTemple`, eine Stätte der Wüste, `SiteKind.TRAP_TEMPLE`, Abstand 40/12): oben die
+Stufenpyramide, Torbau und Allee, unter der Erde (`W = -8`) Vorhalle, Pfeilgang, Grubengang, Pendelhalle, Vorraum, Schatzkammer und
+Fluchtgang. Die Fallen (`temple/`): `TrapPlateBlock` (löst beim Betreten `TempleTraps.spring` aus: Pfeilwände und Felsenfallen im
+Umkreis 6, und gibt Redstone-Signal), `DartWallBlock` (zwei Giftpfeile, nicht aufzuheben), `BrittleTileBlock` (intakt → knirscht →
+fällt, nach zehn Sekunden wieder da), `BoulderTrapBlock` mit `RollingBoulderEntity` (2,8 Blöcke, beschleunigt, bergab schneller,
+zerschellt an Mauern, Schaden 4 + 40 × Tempo), `PendulumBlock` mit `PendulumBlockEntity` (Takt 56 Ticks, gezeichnet vom
+`PendulumRenderer`), `SymbolStoneBlock` (sechs Zeichen, die Lösung aus der Lage), `TempleDoorBlock` (drei mal vier Teile, sinkt
+Reihe für Reihe), `IdolBlock` (wer es nimmt: `TempleTraps.idolTaken` – Rätseltür zu, Ausgangstüren auf, die Felsen los). Spieltests
+`temple_*` (Platte, Pendel, Rätsel, Bröckelplatte, Felsen, die ganze Stätte mit Idol und Flucht). Vorführung: `falle`.
+
+**Der Wiederbelebungsschrein** (`block/dungeon/ReviveShrineBlock`, `Dungeons.REVIVE_SHRINE`): eingerichtet vom `DungeonFurnisher` in
+der Ankunft (mitten auf dem Muster im Boden) und in jedem Fuß einer Wendeltreppe (an einer Mauer ohne Durchgang, sonst in einer
+Ecke). `ReviveShrineBlock.activate` ruft `DungeonWatch.revive`: Wer in diesem Dungeon zusieht (nicht im Hardcore-Modus), kommt auf
+einen freien Platz vor dem Schrein, in seiner Spielart, mit halber Gesundheit; danach `LIT = false`. Was man beim Tod hatte, merkt
+`DungeonWatch.onDeathRemember` (vor der Abrechnung von `DungeonLoot`) im Anhang `dungeon_fallen` (übersteht den Tod) – der Schrein
+gibt alles zurück, Gepäck Platz für Platz und Erfahrung; wer „Wiederbeleben“ wählt oder zu sehen aufhört, verliert das Bild. Wer in
+einem Dungeon gestorben ist, kommt nicht wieder hinein, solange noch andere darin sind (`DungeonWatch.barred`, geprüft in
+`DungeonWorlds.enter`). Spieltest `dungeon_shrine`. Vorführung: `schrein`.

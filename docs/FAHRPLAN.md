@@ -99,6 +99,8 @@ In Schritten:
 ## 3.3 Wüste und Wildnis
 
 - **Fallentempel** – Druckplatten, Pfeilfallen, rollende Felsen und Fallgruben
+- **Mehr im Dungeon** – Wiederbelebungsschrein, Dunkelkammer, Bibliothek der Tiefe, Opferaltar und Wunschbrunnen, Schattenpirscher,
+  Goblin-Händler, Dungeonränge mit Titeln und vier neue Dungeonarten (Sandgrab, Spinnennest, Pilzhöhlen, Uhrwerkdungeon)
 - **Archäologie** – Ausgrabungen der alten Königreiche, Funde mit dem Pinsel freilegen
 - **Treibsand** – in Wüsten und Sümpfen; wer stehen bleibt, versinkt
 - **Sandstürme** – Sicht fast null, Wesen verirren sich
@@ -110,12 +112,18 @@ In Schritten:
 
 | Schritt | Inhalt |
 |---|---|
-| 3.3.0 ✅ | **Fallentempel:** eine Stufenpyramide aus Sandstein in der Wüste, halb im Sand, mit Torbau, Sphingen und Obelisken; darunter Pfeilgang (Fallenplatten und Pfeilwände mit Giftpfeilen), Grubengang (Bröckelplatten über Tropfsteinspitzen, ein schmaler sicherer Pfad), Pendelhalle (vier Pendelbeile über einem Steg zwischen zwei Abgründen), die Rätseltür mit drei Symbolsteinen (die Lösung steht über dem Treppenbogen der Vorhalle) und die Schatzkammer mit dem goldenen Idol – wer es nimmt, hinter dem schließt sich die Tür, und ein rollender Felsen jagt ihn durch den Fluchtgang hinaus. Die Fallen gibt es auch zum Selberbauen. |
-| 3.3.1 | **Treibsand:** in Wüsten und Sümpfen; wer stehen bleibt, versinkt. |
-| 3.3.2 | **Sandstürme und wandernde Dünen:** Sicht fast null, Wesen verirren sich; nach jedem Sandsturm liegen andere Ruinen frei. |
-| 3.3.3 | **Archäologie:** Ausgrabungen der alten Königreiche, Funde mit dem Pinsel freilegen. |
-| 3.3.4 | **Verschollene Expedition:** eine Spur verlassener Lager führt zu ihrem letzten Tagebuch. |
-| 3.3.5 | **Geisterdorf:** ein verlassenes Dorf, dessen Geister nachts ihre Geschichte erzählen. |
+| 3.3.0 ✅ | **Fallentempel:** eine Stufenpyramide aus Sandstein in der Wüste, halb im Sand, mit Torbau, Sphingen und Obelisken; darunter Pfeilgang (Fallenplatten und Pfeilwände mit Giftpfeilen), Grubengang (Bröckelplatten über Tropfsteinspitzen, ein schmaler sicherer Pfad), Pendelhalle (vier Pendelbeile über einem Steg zwischen zwei Abgründen), die Rätseltür mit drei Symbolsteinen (die Lösung steht über dem Treppenbogen der Vorhalle) und die Schatzkammer mit dem goldenen Idol – wer es nimmt, hinter dem schließt sich die Tür, und ein rollender Felsen jagt ihn durch den Fluchtgang hinaus. Die Fallen gibt es auch zum Selberbauen. Dazu im Dungeon der **Wiederbelebungsschrein** (einer je Ebene): Wer lebt, holt dort die Gefährten zurück, die zusehen – mit allem, was sie beim Tod verloren hatten; wer in einem Dungeon gestorben ist, kommt nicht wieder hinein, solange noch andere darin sind. |
+| 3.3.1 | **Neue Räume im Dungeon:** die Dunkelkammer, die Bibliothek der Tiefe mit Geheimgang, der Opferaltar und der Wunschbrunnen. |
+| 3.3.2 | **Neues im Dungeon:** der Schattenpirscher, der Goblin-Händler und Dungeonränge mit Titeln. |
+| 3.3.3 | **Sandgrab:** eine neue Dungeonart mit eigener Welt, Räumen, Gegnern, Wächter, Endgegner und Beute. |
+| 3.3.4 | **Spinnennest:** eine neue Dungeonart. |
+| 3.3.5 | **Pilzhöhlen:** eine neue Dungeonart. |
+| 3.3.6 | **Uhrwerkdungeon:** eine neue Dungeonart. |
+| 3.3.7 | **Treibsand:** in Wüsten und Sümpfen; wer stehen bleibt, versinkt. |
+| 3.3.8 | **Sandstürme und wandernde Dünen:** Sicht fast null, Wesen verirren sich; nach jedem Sandsturm liegen andere Ruinen frei. |
+| 3.3.9 | **Archäologie:** Ausgrabungen der alten Königreiche, Funde mit dem Pinsel freilegen. |
+| 3.3.10 | **Verschollene Expedition:** eine Spur verlassener Lager führt zu ihrem letzten Tagebuch. |
+| 3.3.11 | **Geisterdorf:** ein verlassenes Dorf, dessen Geister nachts ihre Geschichte erzählen. |
 
 ## 3.4 Neue Wesen
 

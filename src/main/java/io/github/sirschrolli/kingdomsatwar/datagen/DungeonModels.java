@@ -75,6 +75,67 @@ final class DungeonModels {
         spikes(blocks);
         darts(blocks);
         vents(blocks);
+        shrine(blocks);
+    }
+
+    // =====================================================================================
+    // Der Wiederbelebungsschrein (seit 3.3.0)
+    // =====================================================================================
+
+    private static final TextureSlot BASE = TextureSlot.create("base");
+    private static final TextureSlot GOLD = TextureSlot.create("gold");
+    private static final TextureSlot CRYSTAL = TextureSlot.create("crystal");
+
+    /**
+     * Der Schrein: ein Sockel aus dunklem Stein, ein Schaft mit goldenem Herzen vorn (nach Norden), ein Kapitell, vier goldene Krallen und
+     * darin der Herzkristall – über Eck gestellt, mit Spitze; brennt er ({@code lit}), leuchtet er aus sich selbst.
+     */
+    private static ModelTemplate shrineModel(boolean lit) {
+        ExtendedModelTemplateBuilder b = BreweryModels.builder(BASE, TextureSlot.SIDE, TextureSlot.FRONT, TextureSlot.TOP, GOLD, CRYSTAL);
+        if (!lit) {
+            b.suffix("_spent");
+        }
+        b.element(e -> BreweryModels.box(e, 1, 0, 1, 15, 3, 15, BreweryModels.all(BASE)));
+        b.element(e -> BreweryModels.box(e, 3, 3, 3, 13, 11, 13, d -> d == Direction.NORTH ? TextureSlot.FRONT : d.getAxis().isVertical() ? BASE
+                : TextureSlot.SIDE));
+        b.element(e -> BreweryModels.box(e, 2, 11, 2, 14, 13, 14, d -> d == Direction.UP ? TextureSlot.TOP : BASE));
+        for (float[] c : new float[][] {{5, 5}, {10, 5}, {5, 10}, {10, 10}}) {
+            b.element(e -> BreweryModels.box(e, c[0], 13, c[1], c[0] + 1, 15, c[1] + 1, BreweryModels.all(GOLD)));
+        }
+        b.element(e -> {
+            BreweryModels.box(e, 6, 13, 6, 10, 17, 10, BreweryModels.all(CRYSTAL)).rotation(r -> r.origin(8, 15, 8).singleAxis(Direction.Axis.Y, 45f));
+            if (lit) {
+                e.lightEmission(15).ambientOcclusion(false);
+            }
+        });
+        b.element(e -> {
+            BreweryModels.box(e, 6.75f, 17, 6.75f, 9.25f, 18.75f, 9.25f, BreweryModels.all(CRYSTAL))
+                    .rotation(r -> r.origin(8, 17, 8).singleAxis(Direction.Axis.Y, 45f));
+            if (lit) {
+                e.lightEmission(15).ambientOcclusion(false);
+            }
+        });
+        return b.build();
+    }
+
+    private static void shrine(BlockModelGenerators blocks) {
+        Block block = Dungeons.REVIVE_SHRINE.get();
+        Material base = TextureMapping.getBlockTexture(block, "_base");
+        Identifier[] models = new Identifier[2];
+        for (boolean lit : new boolean[] {true, false}) {
+            String spent = lit ? "" : "_spent";
+            TextureMapping mapping = new TextureMapping().put(BASE, base).put(TextureSlot.SIDE, TextureMapping.getBlockTexture(block, "_side"))
+                    .put(TextureSlot.FRONT, TextureMapping.getBlockTexture(block, "_front" + spent))
+                    .put(TextureSlot.TOP, TextureMapping.getBlockTexture(block, "_top"))
+                    .put(GOLD, TextureMapping.getBlockTexture(net.minecraft.world.level.block.Blocks.GOLD_BLOCK))
+                    .put(CRYSTAL, TextureMapping.getBlockTexture(block, "_crystal" + spent)).put(TextureSlot.PARTICLE, base);
+            models[lit ? 0 : 1] = shrineModel(lit).create(block, mapping, blocks.modelOutput);
+        }
+        blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(block).with(PropertyDispatch.initial(
+                        io.github.sirschrolli.kingdomsatwar.block.dungeon.ReviveShrineBlock.LIT)
+                .select(true, BlockModelGenerators.plainVariant(models[0]))
+                .select(false, BlockModelGenerators.plainVariant(models[1]))).with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
+        blocks.registerSimpleItemModel(block, models[0]);
     }
 
     // =====================================================================================

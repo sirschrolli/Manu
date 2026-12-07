@@ -823,6 +823,11 @@ public final class DungeonWorlds {
             DungeonCollapse.bury(server, worlds, dungeon);
             return;
         }
+        // seit 3.3.0: wer darin gestorben ist, kommt nicht wieder hinein, solange noch andere darin sind
+        if (dungeon != null && DungeonWatch.barred(server, dungeon, player)) {
+            refuse(player, Component.translatable("message.kingdomsatwar.dungeon.fallen_barred"));
+            return;
+        }
         if (dungeon == null) {
             long seed = from.getSeed() ^ gate.asLong() * 0x9E3779B97F4A7C15L ^ from.dimension().identifier().hashCode() ^ 0xD06E0FL;
             dungeon = worlds.create(from.dimension(), gate, theme, seed, server.getPlayerCount() > 1);
