@@ -174,3 +174,17 @@ einen freien Platz vor dem Schrein, in seiner Spielart, mit halber Gesundheit; d
 gibt alles zurück, Gepäck Platz für Platz und Erfahrung; wer „Wiederbeleben“ wählt oder zu sehen aufhört, verliert das Bild. Wer in
 einem Dungeon gestorben ist, kommt nicht wieder hinein, solange noch andere darin sind (`DungeonWatch.barred`, geprüft in
 `DungeonWorlds.enter`). Spieltest `dungeon_shrine`. Vorführung: `schrein`.
+
+## Neue Räume im Dungeon (3.3.1)
+
+**Im Plan** (`DungeonPlan.specials`, mit eigenem Zufall – am übrigen Plan ändert sich nichts): Nach jeder Ebene werden schlichte
+Kammern (ein Feld, eine Form aus `DungeonForms.SMALL` ohne etwas in der Mitte) zu besonderen Räumen – oben eine, darunter je zwei,
+reihum `DARK`, `LIBRARY`, `ALTAR`, `WELL` (`DungeonPlan.SPECIAL`) von einem Anfang, den der Samen bestimmt. Eingerichtet vom
+`DungeonFurnisher` (`darkRoom`, `deepLibrary`, `altarRoom`, `wellRoom`); die Dunkelkammer ohne Laternen und ohne Fackeln an den
+Pfeilern (`DungeonBuilder.pilasters`), mit drei bis vier Gegnern. **Dunkelheit:** `DungeonRooms` gibt jedem darin alle zehn Ticks
+Dunkelheit (beim Betreten ein Hinweis). **Bibliothek:** das Drehregal (`Secrets.SECRET_SHELF`) vorn im Bücherschrank und das lockere
+Buch (`Secrets.LOOSE_BOOK`) an der Mauer daneben, höchstens sechs Blöcke entfernt (`SecretMechanisms.RADIUS`). **Opferaltar**
+(`block/dungeon/SacrificeAltarBlock`): `offer` – Blut (drei Herzen, nur mit mehr als dreieinhalb übrig), Gold, großes Opfer; Segen
+drei Minuten; `LIT = false` danach. **Wunschbrunnen** (`block/dungeon/WishingWellBlock`): `wish` – eine Münze (`CoinItem`), Wurf
+0–99 plus 10 (Silber) oder 20 (Gold): unter 8 Zorn (ein Ertrunkener), unter 38 nichts, unter 63 Segen, unter 85 Heilung, sonst ein
+Geschenk; `WISHES` 3 → 0. Spieltests `dungeon_special_*` (Plan, Altar, Brunnen, Bibliothek, Dunkelkammer). Vorführung: `raeume`.

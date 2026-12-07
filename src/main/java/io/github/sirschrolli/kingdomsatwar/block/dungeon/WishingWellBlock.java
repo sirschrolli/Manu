@@ -148,8 +148,14 @@ public class WishingWellBlock extends Block {
             }
             default -> level.playSound(null, pos, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, SoundSource.BLOCKS, 0.8f, 0.8f);
         }
-        player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.dungeon.well_" + wish.name().toLowerCase(java.util.Locale.ROOT))
-                .withStyle(wish == Wish.WRATH ? ChatFormatting.DARK_AQUA : ChatFormatting.AQUA));
+        String key = switch (wish) {
+            case WRATH -> "message.kingdomsatwar.dungeon.well_wrath";
+            case BLESSING -> "message.kingdomsatwar.dungeon.well_blessing";
+            case HEALING -> "message.kingdomsatwar.dungeon.well_healing";
+            case GIFT -> "message.kingdomsatwar.dungeon.well_gift";
+            default -> "message.kingdomsatwar.dungeon.well_nothing";
+        };
+        player.sendOverlayMessage(Component.translatable(key).withStyle(wish == Wish.WRATH ? ChatFormatting.DARK_AQUA : ChatFormatting.AQUA));
         return wish;
     }
 

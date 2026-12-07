@@ -141,6 +141,8 @@ public final class DungeonForms {
             case PASSAGE -> shape == DungeonShape.ISLANDS ? List.of(Form.BRIDGE) : caves ? List.of(Form.TUNNEL) : CORRIDORS;
             case TRAP -> caves ? List.of(Form.CAVE) : cells > 1 ? List.of(Form.BOX, Form.TALL) : List.of(Form.BOX, Form.LOW, Form.TALL);
             case LAIR -> caves ? List.of(Form.CAVERN) : List.of(Form.HALL_PILLARS, Form.HALL_NAVE);
+            // seit 3.3.1: die besonderen Räume – aus schlichten Kammern einer kleinen Form ohne etwas in der Mitte (in Höhlen: niedrig)
+            case DARK, LIBRARY, ALTAR, WELL -> caves ? List.of(Form.LOW) : SMALL.stream().filter(f -> !f.center).toList();
             default -> List.of(Form.BOX);
         };
     }
