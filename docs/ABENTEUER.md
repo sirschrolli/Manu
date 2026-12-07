@@ -748,3 +748,79 @@ Tests (`DungeonTraderGameTests`): `dungeon_trader_wares` (sechs Angebote, die Ka
 wirklich gekauft, Wechselgeld; ohne Geld kein Kauf), `dungeon_trader_map` (je Art: gefüllte Karte, Name, Zeichen genau am Eingang) und
 `dungeon_trader_stand` (Stand am Rand, Blick zur Mitte, Theke und Segel; einer je Dorf; nach dem Tod ein neuer am selben Platz; fortgeschoben
 zurück hinter die Theke). Vorführung: `haendler` (ein echtes Dorf der Welt).
+
+## Neue Flüche (3.2.10)
+
+**Die Liste** (`DungeonBane`): 49 Flüche für jeden (Block „seit 3.2.10“ vor den Segen) und 13 für Gruppen (`(true, true)`, nach
+`ONLY_TOGETHER`). `roll(seed, group, theme)` und `rollExtra(…, theme)` fragen `fits(theme)` (Knochenhände nur in der Gruft),
+`clashes` hält Paare fern, die einander aufheben oder zusammen zu viel wären (Bleiches Blut mit Dünnem Blut, Staubige Kehle mit Kein
+Sprint und Satt, Stumpfe Klingen und Rostige Rüstung mit Unzerbrechlich, Wut der Wächter mit Untoten Wächtern, Abgründe mit Gläsernen
+Knochen, Flut mit Versiegelten Hallen, Sanduhr mit Einsturz, Zusammengekettet mit der Unsichtbaren Kette …). `under(player, bane)`
+liest den Anhang des Spielers (Ids durch Komma). Ändert sich die Liste im Dungeon (wechselnder Fluch), räumt `tick` erst alles
+Alte ab (`clear`, auch `JUMP_STRENGTH`) und setzt dann neu an. **Wechselnde Flüche**: `DungeonWorlds.Dungeon.banes()` hängt je
+Zeitabschnitt (`DungeonCurses.epoch()`: Zeit der Oberwelt / `SHIFT` 12.000, zehn Minuten) einen Fluch aus `shifting(seed, epoch,
+taken, theme)` an – nur aus `shiftable()`, also keiner, der am Bau, am Beginn oder an der Uhr hängt (Horde, Schlamm, Abgründe,
+Falltüren, Hebel, Ranken, Flut, Totenpriester, Sanduhr, Zeitschleife …).
+
+**Was am Spieler wirkt** (`dungeon/DungeonCurses`, `@EventBusSubscriber`; `tick` alle zehn Ticks über `DungeonBane.tick`):
+Fiebertraum (1 : 240 Übelkeit, sieben Sekunden), Staubige Kehle (Sprinten 0,2 Erschöpfung je Block dazu), Kein Sprint, Zäher Schlamm
+(auf `MUD` Tempo −45 %), Verlöschende Fackeln (`TorchBlock` im Umkreis von 6 gemerkt, nach `TORCH_LIFE` 1.200 Ticks Luft mit Rauch),
+Schatten im Rücken (1 : 90: ein Gegner der Dungeonart – `ModEntities`, weil die Mod Vanilla-Mobs beim Betreten ersetzt – ohne KI,
+unverwundbar, stumm, zwei Blöcke hinter dem Spieler; zerfließt, sobald er angesehen wird, nach 30 Ticks oder getroffen),
+Knochenhände (beim Gehen 1 : 60: Tempo und Sprungkraft −100 % für 50 Ticks, Knochenstaub), Verfluchtes Gold (jede Minute zwei
+Schaden durch Magie, wenn Gold aus den Truhen – Pfad mit „gold“ und Beutemarke – im Inventar liegt), Sanduhr (`HOURGLASS_TICKS`
+54.000; Warnungen bei 10/5/1 Minuten, dann `DungeonLoot.forfeit` und `DungeonWorlds.escape`), Flut. Ereignisse: Bleiches Blut
+(`LivingHealEvent` halb, außer kleiner Heilung ohne Trank), Pestbeulen (Treffer von Untoten: Gift fünf Sekunden), Sterblichkeit
+(`LivingUseTotemEvent` abgebrochen), Feiger Arm (`CriticalHitEvent`), Glücklose Hand (jeder fünfte Schlag abgebrochen), Ermüdung
+(0,6 Erschöpfung je Schlag), Stumpfe Klingen (+2 Abnutzung je Treffer und Pfeil), Rückschlag (25 % als Dornenschaden), Rostige
+Rüstung, Brüchige Schätze (ab sechs Schaden zu 25 % ein Stück Dungeonbeute zerbröselt), Geisterlicht (`MobEffectEvent.Applicable`:
+kein Leuchten), Leerer Magen (halbe Nahrung und Sättigung nach `Finish`), Saure Tränke (jeder zweite wird zu einem von sechs
+schlechten; Heilung wird Schaden), Stumme Glocken (Seelenglöckchen, Drachen-, Gezeiten- und Ziegenhorn: Benutzen abgebrochen).
+Verfluchte Ringe: `WornAccessories.cursed` – `wears` falsch, `apply` mit leeren Summen (beim Betreten und Verlassen neu angelegt).
+Versiegtes Mana: `Mana` lädt nicht nach. Verblasste Runen: `DungeonBaneEvents.gatherDeadMagic` mit halber Stufe. Trügerische Zeichen:
+`SpoilsEvents` setzt dazu Marken aus `fakeTraps` an Stellen ohne Falle.
+
+**Gegner** (`DungeonCurses`, `DungeonFurnisher`): Rachsucht (`LivingDeathEvent`: alle Dungeongegner im Umkreis von 10 Stärke und
+Tempo, stapelnd bis II), Untote Wächter (der Wächter einer Ebene außer der letzten steht einmal mit halbem Leben wieder auf, Marke
+`RISEN`), Totenpriester (`priest` in `populate`: zwei von drei Kammern, Wachräumen und Hallen mit Gegnern; Skelett der Dungeonart mit
+violetter Lederkappe 0x3A1F52 und Seelenfackel, Marke `PRIEST_TAG`, +50 % Leben; alle 40 Ticks heilt er Dungeongegner im Umkreis von
+8 um drei, mit einem Strahl aus Seelenfeuer), Gepanzerte Feinde (`armor`: Skelette und Zombies in Eisen ohne Fallchance, sonst
++10 Rüstung), Wut der Wächter (+100 % Leben), Lebendige Fässer (jedes dritte Fass – `mimic(pos)` – beißt beim Öffnen; Töpfe beim
+Zerschlagen), Verschlossene Treppe (`guardianFallen` hebt das Gitter erst ohne Gegner auf der Ebene – `DungeonGroupCurses.foesOnFloor`;
+sonst leuchten sie auf; jeder Tod fragt mit `DungeonWorlds.recheckStairs` nach).
+
+**Was der Bau anders macht** (`DungeonFurnisher.curses(room)`, nach dem Einrichten): Zäher Schlamm (gewöhnliche Räume, Id durch 3
+teilbar: Schlammflecken), Abgründe (Gänge mit gerader Id: ein 2×2-Loch acht tief, ein Sims an der Seite, unten Leiter und Spinnweben),
+Falltüren (Gänge mit ungerader Id, Kammern und Wachräume mit Id % 3 = 1: eine Grube – zwei Stufen hinab, Stacheln, zwei Stufen hinauf,
+darüber eiserne Falltüren; `onPlayerTick` klappt alle verbundenen unter den Füßen auf), Dornenranken (jeder dritte Bogen: Moos und
+Beerensträucher zu beiden Seiten), Vertauschte Hebel (`leverRoom`: eine Nische mit eiserner Tür und Truhe, daneben ein Hebel;
+`lever()` öffnet die Tür des nächsten Hebelraums im Kreis). Verhexte Türen: beim Gang durch jeden dritten Bogen (`hexed`) in einen
+zufälligen gebauten Raum der Ebene (dann 30 Sekunden Ruhe). Flut (`Flood`): in jedem dritten gewöhnlichen Raum (nicht auf den Inseln)
+fallen Gitter in die Bögen, nach drei Sekunden Wasser bis y0, nach sieben bis y0 + 1, nach 37 fließt es ab und die Gitter heben sich.
+Rückweg versperrt: `DungeonWorlds.leave` lässt erst gehen, wenn der erste Wächter fiel.
+
+**Truhen und Beute**: Hungrige Truhen (erst Essbares in der Hand, Marke `FED`), Blutpreis (zwei Leben, `PAID`; unter 2,5 Leben
+verweigert), Mageres Erbe (`onOpenLast`: Stapel halbiert, `MEAGER`), Katzengold (`DungeonWorlds.exit`: vor `claim` wird jeder zweite
+Goldbarren aus der Beute Kupfer), Gieriger Tod (`DungeonLoot.settle(…, greedy)`: es bleibt nur, was das Grab des Rastens hält).
+
+**Für Gruppen** (`dungeon/DungeonGroupCurses`, `tick` mit der ganzen Gruppe; unter zwei Spielern ruhen die Rollen): Rollen aus den
+sortierten UUIDs mit `mixStafford13` (der Auserwählte je Ebene, Schlüsselträger, Lastesel, stark und schwach je Ebene). Geteiltes Leid
+(Gift und Langsamkeit als Umgebungswirkung auf Gefährten im Umkreis von 4, Feuer mit Pause), Der Auserwählte und Lastesel (Truhen in
+`onUseBlock`; Lastesel −12 % Tempo), Schlüsselträger (Türen, Falltüren, Tore, Hebel, Knöpfe), Spiegelbande (in der ersten Halle je Dungeon
+für jeden ein `MirrorImageEntity`), Neidische Truhen (Marke `kaw_envied`; die anderen trifft ein zufälliger kurzer Fluch), Gemeinsame
+Schleife (Spuren; alle 2.400 Ticks alle zugleich zurück), Seelenpfand (`onDeath` → `DungeonLoot.forfeit` für alle), Zusammengekettet
+(Paare; über 6 Blöcke Zug, über 16 Sprung; eine Kette aus grauem Staub), Getrennte Wege (`arrive`: wer zu Gefährten stößt, landet woanders),
+Ungleiche Kräfte (±30 % Angriffsschaden), Gemeinsame Heimkehr (`homecoming`: die Schriftrolle wirkt nur, wenn keiner weiter als zehn
+Blöcke fort ist, und nimmt dann alle mit). Im Client (`client/dungeon/DungeonCurseClient`): Falsche Richtung (Geräusche gespiegelt um
+den Spieler – ein `SoundInstance`, das an das echte weiterreicht), Blindes Vertrauen (`RenderGuiLayerEvent.Pre` für Herzen und
+Hunger), Kein Sprint (Taste hoch, kein Sprinten), Misstrauen (1 : 1.800 je Tick: ein Zombie, der nur im Client steht, folgt
+einem Gefährten 80–120 Ticks lang, dessen Spielerfigur solange verborgen).
+
+Namen und Texte: `datagen/DungeonCurseLang` (en/de). Tests (`DungeonCurseGameTests`): `dungeon_curse_body` (Bleiches Blut,
+Pestbeulen, Sterblichkeit, Feiger Arm, Glücklose Hand, Stumpfe Klingen, Rückschlag, Rostige Rüstung, Geisterlicht, Stumme Glocken,
+Verfluchte Ringe – draußen wirkt das Zubehör wieder –, Kein Sprint), `dungeon_curse_loot` (hungrige Truhe, Blutpreis, mageres Erbe,
+lebendiges Fass, Katzengold, verfluchtes Gold, brüchige Schätze, gieriger Tod, Sanduhr), `dungeon_curse_build` (Schlamm, Abgrund mit
+Leiter, Ranken, Falltüren, Hebel und Türen – ein Hebel öffnet eine fremde Tür –, Totenpriester, Eisen, Wut der Wächter; die Falltür
+klappt weg), `dungeon_curse_foes` (Rückweg, Rachsucht, untoter Wächter, verschlossene Treppe, wechselnde Flüche, Flut) und
+`dungeon_curse_group` (der Auserwählte, geteiltes Leid, ungleiche Kräfte, gemeinsame Heimkehr, die Kette, das Seelenpfand).
+Vorführung: `fluche`.

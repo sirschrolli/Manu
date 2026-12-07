@@ -8,6 +8,16 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.2.10 – Neue Flüche.** Über den Dungeons liegen jetzt **62 weitere Flüche** – alle hast du selbst ausgesucht. Manche treffen den
+> **Leib** (Fiebertraum, Bleiches Blut, Pestbeulen, Sterblichkeit …), manche den **Kampf** (Stumpfe Klingen, Glücklose Hand, Rückschlag,
+> Wut der Wächter …), die **Sinne** (Geräusche aus der falschen Richtung, keine Herzen mehr, verlöschende Fackeln, ein Schatten im
+> Rücken …) und die **Wege** (zäher Schlamm, kein Sprint, Abgründe, die verschlossene Treppe, verhexte Türen). Tränke werden **sauer**,
+> Ringe wirken nicht, Mana kehrt nicht zurück; **Totenpriester** heilen die Gegner, **untote Wächter** stehen noch einmal auf, Fässer
+> **beißen**; Räume laufen voll Wasser, Böden klappen über Stacheln weg, **Hebel öffnen Türen in anderen Räumen**; Truhen wollen
+> **gefüttert** werden oder kosten ein Herz, Gold brennt im Gepäck, und manches Gold ist **Katzengold**. Die **Sanduhr** wirft nach 45
+> Minuten hinaus, und **wechselnde Flüche** tauschen sich alle zehn Minuten. Für Gruppen: der **Auserwählte**, der **Schlüsselträger**,
+> der **Lastesel**, **zusammengekettet**, **Misstrauen**, das **Seelenpfand** und mehr.
+>
 > **3.2.9 – Dungeonhändler und Dungeonkarten.** In jedem Dorf (außer den Vampirdörfern) baut sich ein **Dungeonhändler** seinen
 > dunklen Stand am Dorfplatz auf – auch in älteren Welten, sobald man in die Nähe kommt: eine Theke aus Fässern mit Schädel,
 > Seelenlaterne und violetten Kerzen, darüber ein schwarz-violettes Sonnensegel. Der alte Gewölbegänger (violette Gugel, Mantel aus
@@ -576,6 +586,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Neue Flüche** (seit 3.2.10): 62 weitere Flüche für die Dungeons, vom Spieler ausgewählt – 49 für jeden (Leib, Kampf, Sinne, Wege, Magie, Gegner, Fallen, Beute, Zeit) und 13 für Gruppen; manche verändern den Bau (Schlamm, Abgründe mit Leiter, Falltüren über Stacheln, Dornenranken, eiserne Türen mit vertauschten Hebeln, Totenpriester, gepanzerte Feinde), manche die Truhen (hungrig, blutig, mager), manche nur das, was man sieht und hört (falsche Richtung, blindes Vertrauen, Misstrauen); die Knochenhände nur in Grüften; wechselnde Flüche alle zehn Minuten; der Talisman der Wahrheit halbiert auch sie | ✅ fertig |
 | **Dungeonhändler und Dungeonkarten** (seit 3.2.9): in jedem Dorf (nicht im Vampirdorf, auch in älteren Welten) ein Dungeonhändler mit dunklem Stand am Dorfplatz (Theke aus Fässern, Schädel, Seelenlaternen, schwarz-violettes Sonnensegel; drei Gesichter; unverwundbar, bleibt am Stand, nach `/kill` steht ein neuer da); er verkauft sehr teuer gegen Münzen: Karten zu Dungeons (2 Gold; jede zu einem anderen unbetretenen Eingang, eigenes Kartenzeichen, Name nach der Art – Gruftportal, Glutportal, Frosttor, Flutentor), Gewölbeschlüssel (4 Gold), Schriftrolle der Heimkehr (3 Gold), Seelenglöckchen (4 Gold), Kompass der Tiefe (5 Gold), Fallenfinder-Amulett (6 Gold); Rabatt durch Ansehen, keiner Reiche untertan; Spawn-Ei | ✅ fertig |
 | **Manuel der Dungeon Master** (seit 3.2.8): vor jedem unbetretenen Schlund (auch in älteren Welten); Manuels Spieltisch mit vier Stufen (1: ein Fluch oder Segen mehr; 2: zwei mehr und alle Gegner +50 % Leben; 3: wie 2, Manuel wartet am Ende); je Stufe mehr Erfahrung (+25 %, +50 %, doppelt) und Beute (+40 %, +80 %, +120 %); mehrere Flüche je Dungeon (keine Doppelten, keine Widersprüche); Bosskampf am Ende (2.600 Leben, drei Phasen, eigene Bossleiste; W20-Wurf mit Zahlen – 20 kritisch, 1 Patzer –, Fallen, Zufallsbegegnung, Fluch, Regelbuch-Schlag, Spielzug, Spielleiterschirm, Natürliche Zwanzig); Manuels Würfel (geworfen: Patzer, Segen oder kritisch); Fortschritt „Natürliche Zwanzig“ | ✅ fertig |
 | **Dungeon-Beute** (seit 3.2.7): Truhen Etage für Etage besser (je Ebene mehr Gold, Edelsteine und Diamanten, verzauberte Ausrüstung erst aus Eisen, dann aus Diamant und stärker verzaubert, Bücher und Bücher der Tiefe, ab Ebene 4 Goldblöcke, zuunterst Netheritschrott; tiefer weniger karg); je Dungeonart eigene Beute: Grabsichel und Ring der Totenwache (Gruft), Glutkernhammer und Essenherz (Schmiede), Raureifbogen und Frostherz (Eis), Gezeitendolch und Tiefenperle (Versunkenes), dazu Gruftklinge, Frostspeer und Gezeitenanker in ihrer Heimat; Kompass der Tiefe (zum Tor des Wächters, dann zur Treppe hinab); Grabesruhe, Ring der Spiegelbilder und Talisman der Wahrheit sehr selten und nur tief unten; Beute auch im Rucksack gezeichnet, Münzwechsel und Herstellen behalten das Zeichen; nur Spieler in den Dungeon | ✅ fertig |
@@ -823,6 +834,26 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.2.10: Neue Flüche
+
+**62 weitere Flüche** – alle hast du im Chat selbst ausgewählt. Sie kommen zu den bisherigen hinzu: Ein neuer Dungeon würfelt seinen
+Fluch jetzt aus 90 Flüchen für jeden und 27 für Gruppen (bei Manuels Stufen auch mehrere zugleich – nie zwei, die einander aufheben
+oder zusammen zu viel wären). Wie immer verrät niemand, welcher es ist; nur der **Talisman der Wahrheit** – und wer ihn trägt, den trifft
+auch jeder neue Fluch nur halb.
+
+| | Neue Flüche |
+|---|---|
+| **Leib und Leben** | Fiebertraum (alle paar Minuten schwankt das Bild ein paar Sekunden lang), Bleiches Blut (Heiltränke, goldene Äpfel und Heilquellen heilen nur halb – was von selbst heilt, bleibt), Staubige Kehle (Sprinten macht dreimal so hungrig), Pestbeulen (Treffer von Untoten vergiften), Sterblichkeit (Totems der Unsterblichkeit bleiben kalt) |
+| **Kampf** | Stumpfe Klingen (Waffen und Bögen nutzen sich dreimal so schnell ab), Rostige Rüstung (Rüstung ebenso), Feiger Arm (keine kritischen Treffer), Glücklose Hand (jeder fünfte Schlag geht ins Leere), Rückschlag (ein Viertel des eigenen Nahkampfschadens trifft einen selbst), Wut der Wächter (die Wächter haben doppelt so viel Leben), Gepanzerte Feinde (Untote tragen Eisen, das nicht abfällt, die anderen sind hart wie Eisen), Ermüdung (jeder Schlag kostet Hunger) |
+| **Sinne und Sicht** | Falsche Richtung (jedes Geräusch kommt von der Gegenseite), Blindes Vertrauen (keine Herzen, keine Keulen in der Leiste), Verlöschende Fackeln (jede Fackel, die man brennen sieht, erlischt eine Minute später), Geisterlicht (Gegner leuchten nicht auf – kein Seelenglöckchen, kein Leuchtpfeil), Trügerische Zeichen (das Fallenfinder-Amulett zeigt auch Fallen, die es nicht gibt), Schatten im Rücken (für einen Augenblick steht ein Gegner hinter einem – dreht man sich um, zerfließt er) |
+| **Bewegung und Wege** | Zäher Schlamm (Schlammflecken in manchen Räumen bremsen fast um die Hälfte), Kein Sprint, Abgründe (in den Gängen fehlt der Boden: acht Blöcke tief, unten eine Leiter, an der Wand ein schmaler Sims), Verschlossene Treppe (das Gitter hinter dem Wächter hebt sich erst, wenn auf der Ebene kein Gegner mehr steht – die übrigen leuchten dann kurz auf), Verhexte Türen (jeder dritte Bogen führt in einen ganz anderen Raum der Ebene), Rückweg versperrt (das Tor zurück öffnet sich erst, wenn der erste Wächter fiel) |
+| **Magie, Tränke, Ausrüstung** | Saure Tränke (jeder zweite wirkt anders, als auf der Flasche steht – Heilung schadet), Verfluchte Ringe (kein Zubehör wirkt – Ringe, Amulette, Armreife, Gürtel, auch der Talisman der Wahrheit), Verblasste Runen (Verzauberungen wirken halb), Versiegtes Mana (Mana kehrt nicht von selbst zurück), Leerer Magen (Essen macht halb so satt), Stumme Glocken (Seelenglöckchen, Drachen-, Gezeiten- und Ziegenhorn bleiben stumm) |
+| **Gegner** | Rachsucht (fällt ein Gegner, rasen die anderen im Raum: stärker und schneller), Totenpriester (in zwei von drei Räumen mit Gegnern steht ein Untoter in violetter Kapuze mit einer Seelenfackel und heilt die anderen), Untote Wächter (der Wächter jeder Ebene steht einmal mit halbem Leben wieder auf – nicht der Endgegner), Lebendige Fässer (jedes dritte Fass beißt, und mancher Topf beim Zerschlagen) |
+| **Fallen und Gemäuer** | Flut (in jedem dritten Raum fallen Gitter in die Bögen, das Wasser steigt zwei Blöcke hoch und fließt erst nach einer guten halben Minute ab), Falltüren (eiserne Falltüren klappen unter einem weg – darunter Stacheln, vorn und hinten Stufen hinauf), Knochenhände (nur in Grüften: Hände greifen aus dem Boden und halten einen zweieinhalb Sekunden fest), Vertauschte Hebel (neben einer eisernen Tür zu einer kleinen Schatzkammer ein Hebel – doch er öffnet die Tür in einem anderen Raum), Dornenranken (Beerensträucher überwuchern jeden dritten Bogen) |
+| **Beute und Gier** | Mageres Erbe (volle Truhen halten nur halb so viel), Verfluchtes Gold (Gold aus den Truhen brennt einmal je Minute), Brüchige Schätze (bei harten Treffern zerfällt manchmal ein Stück Beute), Gieriger Tod (wer stirbt, verliert auch alles Mitgebrachte), Katzengold (draußen ist die Hälfte der Goldbarren aus den Truhen Kupfer), Hungrige Truhen (eine Truhe öffnet sich erst, wenn man ihr Essbares gibt), Blutpreis (jede Truhe kostet ein Herz) |
+| **Zeit und Seltsames** | Sanduhr (nach 45 Minuten wirft einen der Dungeon hinaus, und seine Beute bleibt zurück; Warnungen bei zehn, fünf und einer Minute), Wechselnde Flüche (alle zehn Minuten kommt ein anderer Fluch dazu) |
+| **Für Gruppen** | Geteiltes Leid (Gift, Brand und Verlangsamung springen auf Gefährten in der Nähe über), Der Auserwählte (nur einer öffnet Truhen, je Ebene ein anderer), Schlüsselträger (nur einer öffnet Türen, Falltüren, Tore und Hebel), Getrennte Wege (wer zu den anderen stößt, landet in einem anderen Raum), Spiegelbande (im großen Saal tritt jedem sein Doppelgänger entgegen), Neidische Truhen (öffnet einer eine Truhe, trifft die anderen ein kurzer Fluch), Gemeinsame Schleife (die Zeitschleife reißt alle zugleich zurück), Seelenpfand (stirbt einer, verlieren alle ihre Beute), Zusammengekettet (je zwei an einer Kette, höchstens sechs Blöcke auseinander), Misstrauen (manchmal sieht man einen Gefährten für Sekunden als Gegner), Lastesel (nur einer nimmt aus Truhen – und geht etwas langsamer), Ungleiche Kräfte (je Ebene einer stark und einer schwach), Gemeinsame Heimkehr (die Schriftrolle nimmt alle mit – oder niemanden) |
 
 ### Neu in 3.2.9: Dungeonhändler und Dungeonkarten
 
@@ -7308,8 +7339,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    Statuen und das große Heckenlabyrinth, seit 3.2.2 die Spiegelwelt, seit 3.2.3 Geheimgänge, seit 3.2.4 Kerker und Lösegeld, seit
    3.2.5 die Dungeons, seit 3.2.6 die Dungeon-Räume (gigantisch, acht Bauformen, Räume über mehrere Etagen), seit 3.2.7 die
    Dungeon-Beute (Etage für Etage besser, eigene Beute je Dungeonart), seit 3.2.8 Manuel der Dungeon Master (Stufen am Schlund,
-   Bosskampf am Ende), seit 3.2.9 der Dungeonhändler (Stand im Dorf, Karten zu Dungeons), als Nächstes neue Flüche, dann die
-   Dungeon-Monster und die Herberge
+   Bosskampf am Ende), seit 3.2.9 der Dungeonhändler (Stand im Dorf, Karten zu Dungeons), seit 3.2.10 die neuen Flüche (62, auch
+   für Gruppen), als Nächstes die Dungeon-Monster, dann die Herberge
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
