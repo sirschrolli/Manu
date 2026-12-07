@@ -302,6 +302,10 @@ public final class DungeonMap {
             case LAIR, BOSS -> MapColor.COLOR_RED;
             case MIRROR -> MapColor.COLOR_LIGHT_GRAY;
             case SHRINE -> MapColor.COLOR_PURPLE;
+            case DARK -> MapColor.COLOR_BLACK;
+            case LIBRARY -> MapColor.COLOR_BROWN;
+            case ALTAR -> MapColor.CRIMSON_NYLIUM;
+            case WELL -> MapColor.WATER;
             default -> MapColor.SAND;
         };
         return color.getPackedId(MapColor.Brightness.HIGH) & 0xFF;

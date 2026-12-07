@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "wishes=0": {
+      "model": "kingdomsatwar:block/wishing_well_dry"
+    },
+    "wishes=1": {
+      "model": "kingdomsatwar:block/wishing_well"
+    },
+    "wishes=2": {
+      "model": "kingdomsatwar:block/wishing_well"
+    },
+    "wishes=3": {
+      "model": "kingdomsatwar:block/wishing_well"
+    }
+  }
+}

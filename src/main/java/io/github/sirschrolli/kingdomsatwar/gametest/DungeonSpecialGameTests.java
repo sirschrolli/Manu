@@ -1,0 +1,304 @@
+package io.github.sirschrolli.kingdomsatwar.gametest;
+
+import com.mojang.authlib.GameProfile;
+import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.block.dungeon.SacrificeAltarBlock;
+import io.github.sirschrolli.kingdomsatwar.block.dungeon.WishingWellBlock;
+import io.github.sirschrolli.kingdomsatwar.block.secret.SecretMechanisms;
+import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonBane;
+import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonForms;
+import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonPlan;
+import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonPlan.Kind;
+import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonPlan.Room;
+import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonRealm;
+import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonRooms;
+import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme;
+import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonWorlds;
+import io.github.sirschrolli.kingdomsatwar.registry.Dungeons;
+import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
+import io.github.sirschrolli.kingdomsatwar.registry.Secrets;
+import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.gametest.framework.FunctionGameTestInstance;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.TestData;
+import net.minecraft.gametest.framework.TestEnvironmentDefinition;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+
+/**
+ * Die besonderen Räume der Dungeons (seit 3.3.1): Im Plan wird auf der obersten Ebene eine schlichte Kammer zu einem davon, auf jeder
+ * weiteren zwei – reihum Dunkelkammer, Bibliothek der Tiefe, Opferaltar und Wunschbrunnen. Der Opferaltar nimmt ein Blut- oder Goldopfer
+ * (einmal) und gibt den Segen; der Wunschbrunnen nimmt drei Münzen, dann ist er versiegt; in der Bibliothek dreht das lockere Buch das
+ * Drehregal vor dem Versteck; in der Dunkelkammer brennt kein Licht, und wer darin ist, den hüllt Finsternis ein.
+ */
+final class DungeonSpecialGameTests {
+    private static final Identifier ARENA = KingdomsAtWar.id("test_arena");
+    private static final Identifier TOWN = KingdomsAtWar.id("test_town");
+
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PLAN = test("dungeon_special_plan", DungeonSpecialGameTests::plan);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALTAR = test("dungeon_special_altar", DungeonSpecialGameTests::altar);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WELL = test("dungeon_special_well", DungeonSpecialGameTests::well);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBRARY = test("dungeon_special_library",
+            DungeonSpecialGameTests::library);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DARK = test("dungeon_special_dark", DungeonSpecialGameTests::dark);
+
+    private DungeonSpecialGameTests() {}
+
+    private static DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> test(String name, Consumer<GameTestHelper> function) {
+        return ModGameTests.TEST_FUNCTIONS.register(name, () -> function);
+    }
+
+    static void init() {}
+
+    static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
+        for (var test : List.of(PLAN, ALTAR, WELL)) {
+            event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
+                    new TestData<>(environment, Level.OVERWORLD, ARENA, 100, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
+        }
+        for (var test : List.of(LIBRARY, DARK)) {
+            event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
+                    new TestData<>(environment, Level.OVERWORLD, TOWN, 400, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
+        }
+    }
+
+    // =====================================================================================
+    // Hilfen
+    // =====================================================================================
+
+    /** Ein Testspieler, verwundbar im Überlebensmodus. */
+    private static ServerPlayer player(GameTestHelper helper, String name) {
+        ServerLevel level = helper.getLevel();
+        CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), name), false);
+        ServerPlayer player = new ServerPlayer(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation());
+        Connection connection = new Connection(PacketFlow.SERVERBOUND);
+        new EmbeddedChannel(connection);
+        level.getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
+        DungeonGameTests.vulnerable(player);
+        return player;
+    }
+
+    /** Ein Dungeon mit fester Nummer, seine oberste Ebene gebaut (auf dem Testserver in der Oberwelt). */
+    private static DungeonWorlds.Dungeon dungeon(ServerLevel level, int index, long seed, BlockPos gate) {
+        DungeonWorlds.standIn(Level.OVERWORLD);
+        DungeonWorlds worlds = DungeonWorlds.of(level.getServer());
+        DungeonWorlds.Dungeon dungeon = worlds.createAt(index, level.dimension(), gate, DungeonTheme.CRYPT, seed, DungeonBane.CAT_EYES);
+        DungeonWorlds.build(level, dungeon, 0);
+        worlds.save(level.getServer());
+        return dungeon;
+    }
+
+    /** Der besondere Raum dieser Art auf der obersten Ebene (oder keiner). */
+    private static Room special(DungeonPlan plan, Kind kind) {
+        for (Room room : plan.rooms(0)) {
+            if (room.kind == kind) {
+                return room;
+            }
+        }
+        return null;
+    }
+
+    /** Alle Stellen im Raum (sein Feld, vom Boden bis unter die Decke), an denen dieser Block steht. */
+    private static List<BlockPos> find(ServerLevel level, DungeonWorlds.Dungeon dungeon, Room room, java.util.function.Predicate<BlockState> wanted) {
+        BlockPos center = DungeonRealm.cellCenter(dungeon.index(), room.floor, room.i0, room.j0);
+        List<BlockPos> found = new ArrayList<>();
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-7, -1, -7), center.offset(7, 8, 7))) {
+            if (wanted.test(level.getBlockState(pos))) {
+                found.add(pos.immutable());
+            }
+        }
+        return found;
+    }
+
+    // =====================================================================================
+    // Der Plan
+    // =====================================================================================
+
+    /** Die besonderen Räume: oben einer, darunter je zwei, alle vier Arten kommen vor, immer schlichte Kammern aus einem Feld. */
+    private static void plan(GameTestHelper helper) {
+        Set<Kind> seen = EnumSet.noneOf(Kind.class);
+        int plans = 0;
+        for (long seed = 7_330_100L; seed < 7_330_140L; seed++) {
+            DungeonPlan plan = DungeonPlan.create(seed);
+            plans++;
+            for (int f = 0; f < plan.floors; f++) {
+                int count = 0;
+                for (Room room : plan.rooms(f)) {
+                    if (!DungeonPlan.SPECIAL.contains(room.kind)) {
+                        continue;
+                    }
+                    count++;
+                    seen.add(room.kind);
+                    helper.assertTrue(room.i0 == room.i1 && room.j0 == room.j1, "ein besonderer Raum ist größer als ein Feld: " + seed);
+                    helper.assertTrue(DungeonForms.SMALL.contains(room.form) && !room.form.center, "ein besonderer Raum hat die Form "
+                            + room.form + ": " + seed);
+                }
+                helper.assertTrue(count <= (f == 0 ? 1 : 2), "Ebene " + f + " hat " + count + " besondere Räume: " + seed);
+            }
+        }
+        helper.assertTrue(seen.size() == 4, "in " + plans + " Plänen kommen nur " + seen + " vor");
+        helper.succeed();
+    }
+
+    // =====================================================================================
+    // Opferaltar und Wunschbrunnen
+    // =====================================================================================
+
+    /**
+     * Der Opferaltar: ein Blutopfer kostet drei Herzen und gibt Stärke und Widerstand, danach ist die Mulde trocken und er nimmt nichts
+     * mehr; ein zweiter Altar nimmt einen Diamanten (großes Opfer: Stärke II) und gibt ihn nicht zurück; Erde ist kein Opfer.
+     */
+    private static void altar(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos first = helper.absolutePos(new BlockPos(2, 1, 2));
+        BlockPos second = helper.absolutePos(new BlockPos(6, 1, 6));
+        level.setBlock(first, Dungeons.SACRIFICE_ALTAR.get().defaultBlockState(), 3);
+        level.setBlock(second, Dungeons.SACRIFICE_ALTAR.get().defaultBlockState(), 3);
+        ServerPlayer player = player(helper, "test-opfer");
+        Runnable cleanup = () -> level.getServer().getPlayerList().remove(player);
+        player.setHealth(20.0f);
+        SacrificeAltarBlock.Offer blood = SacrificeAltarBlock.offer(level, first, level.getBlockState(first), player, ItemStack.EMPTY);
+        DungeonGameTests.check(helper, cleanup, blood == SacrificeAltarBlock.Offer.BLOOD, "das Blutopfer wird nicht angenommen: " + blood);
+        DungeonGameTests.check(helper, cleanup, Math.abs(player.getHealth() - 14.0f) < 0.01f, "das Blutopfer kostet nicht drei Herzen: "
+                + player.getHealth());
+        DungeonGameTests.check(helper, cleanup, player.hasEffect(MobEffects.STRENGTH) && player.hasEffect(MobEffects.RESISTANCE),
+                "kein Segen nach dem Blutopfer");
+        DungeonGameTests.check(helper, cleanup, !level.getBlockState(first).getValue(SacrificeAltarBlock.LIT), "die Mulde ist noch voll");
+        SacrificeAltarBlock.Offer again = SacrificeAltarBlock.offer(level, first, level.getBlockState(first), player, ItemStack.EMPTY);
+        DungeonGameTests.check(helper, cleanup, again == SacrificeAltarBlock.Offer.NONE && Math.abs(player.getHealth() - 14.0f) < 0.01f,
+                "der trockene Altar nimmt noch ein Opfer");
+        ItemStack dirt = new ItemStack(Items.DIRT, 3);
+        DungeonGameTests.check(helper, cleanup, SacrificeAltarBlock.offer(level, second, level.getBlockState(second), player, dirt)
+                == SacrificeAltarBlock.Offer.NONE && dirt.getCount() == 3, "Erde gilt als Opfer");
+        player.removeAllEffects();
+        ItemStack diamond = new ItemStack(Items.DIAMOND, 2);
+        SacrificeAltarBlock.Offer great = SacrificeAltarBlock.offer(level, second, level.getBlockState(second), player, diamond);
+        DungeonGameTests.check(helper, cleanup, great == SacrificeAltarBlock.Offer.GREAT && diamond.getCount() == 1,
+                "der Diamant ist kein großes Opfer: " + great + ", " + diamond.getCount() + " übrig");
+        var strength = player.getEffect(MobEffects.STRENGTH);
+        DungeonGameTests.check(helper, cleanup, strength != null && strength.getAmplifier() == 1, "das große Opfer gibt nicht Stärke II");
+        cleanup.run();
+        helper.succeed();
+    }
+
+    /** Der Wunschbrunnen: drei Münzen, drei Wünsche (jedes Mal geschieht etwas), dann ist er versiegt und nimmt keine Münze mehr. */
+    private static void well(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(4, 1, 4));
+        level.setBlock(pos, Dungeons.WISHING_WELL.get().defaultBlockState(), 3);
+        ServerPlayer player = player(helper, "test-brunnen");
+        Runnable cleanup = () -> level.getServer().getPlayerList().remove(player);
+        ItemStack coins = new ItemStack(ModItems.BRONZE_COIN.get(), 5);
+        RandomSource random = RandomSource.create(3301L);
+        for (int k = 0; k < 3; k++) {
+            WishingWellBlock.Wish wish = WishingWellBlock.wish(level, pos, level.getBlockState(pos), player, coins, random);
+            DungeonGameTests.check(helper, cleanup, wish != WishingWellBlock.Wish.NONE, "Wunsch " + (k + 1) + " wird nicht angenommen");
+        }
+        DungeonGameTests.check(helper, cleanup, level.getBlockState(pos).getValue(WishingWellBlock.WISHES) == 0, "nach drei Wünschen nicht versiegt");
+        int left = coins.getCount() + count(player, ModItems.BRONZE_COIN.get());
+        // (ein Geschenk gibt zwei Münzen zurück: mindestens zwei sind weg)
+        DungeonGameTests.check(helper, cleanup, coins.getCount() == 2, "drei Münzen genommen? noch " + coins.getCount() + " in der Hand, " + left
+                + " insgesamt");
+        WishingWellBlock.Wish dry = WishingWellBlock.wish(level, pos, level.getBlockState(pos), player, coins, random);
+        DungeonGameTests.check(helper, cleanup, dry == WishingWellBlock.Wish.NONE && coins.getCount() == 2, "der versiegte Brunnen nimmt noch Münzen");
+        ItemStack apple = new ItemStack(Items.APPLE);
+        level.setBlock(pos, Dungeons.WISHING_WELL.get().defaultBlockState(), 3);
+        DungeonGameTests.check(helper, cleanup, WishingWellBlock.wish(level, pos, level.getBlockState(pos), player, apple, random)
+                == WishingWellBlock.Wish.NONE && apple.getCount() == 1, "ein Apfel gilt als Münze");
+        level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(pos).inflate(6)).forEach(m -> m.discard());
+        cleanup.run();
+        helper.succeed();
+    }
+
+    private static int count(ServerPlayer player, net.minecraft.world.item.Item item) {
+        int n = 0;
+        for (int k = 0; k < player.getInventory().getContainerSize(); k++) {
+            if (player.getInventory().getItem(k).is(item)) {
+                n += player.getInventory().getItem(k).getCount();
+            }
+        }
+        return n;
+    }
+
+    // =====================================================================================
+    // Bibliothek und Dunkelkammer
+    // =====================================================================================
+
+    /** Die Bibliothek der Tiefe: ein Drehregal, ein lockeres Buch in Reichweite, dahinter eine Truhe; das Buch dreht das Regal auf. */
+    private static void library(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos gate = helper.absolutePos(new BlockPos(24, 2, 24));
+        long seed = DungeonGameTests.seed(9860L, plan -> special(plan, Kind.LIBRARY) != null && libraryWall(plan));
+        DungeonWorlds.Dungeon dungeon = dungeon(level, 786, seed, gate);
+        Room room = special(dungeon.plan(), Kind.LIBRARY);
+        List<BlockPos> books = find(level, dungeon, room, s -> s.is(Secrets.LOOSE_BOOK.get()));
+        List<BlockPos> doors = find(level, dungeon, room, s -> s.is(Secrets.SECRET_SHELF.get()));
+        List<BlockPos> chests = find(level, dungeon, room, s -> s.is(Blocks.CHEST));
+        helper.assertTrue(books.size() == 1, "die Bibliothek hat " + books.size() + " lockere Bücher");
+        helper.assertTrue(doors.size() == 2, "die Bibliothek hat " + doors.size() + " Teile von Drehregalen");
+        helper.assertTrue(chests.size() == 1, "die Bibliothek hat " + chests.size() + " Truhen");
+        helper.assertTrue(find(level, dungeon, room, s -> s.is(Blocks.BOOKSHELF)).size() >= 30, "zu wenige Bücherregale");
+        SecretMechanisms.Result result = SecretMechanisms.trigger(level, books.getFirst());
+        helper.assertTrue(result == SecretMechanisms.Result.OPENED, "das lockere Buch dreht das Regal nicht: " + result);
+        helper.assertTrue(level.getBlockState(doors.getFirst()).getValue(DoorBlock.OPEN), "das Drehregal ist nicht offen");
+        helper.succeed();
+    }
+
+    /** Für die Bibliothek mit Versteck braucht ihr Feld eine Mauer ohne Durchgang. */
+    private static boolean libraryWall(DungeonPlan plan) {
+        Room room = special(plan, Kind.LIBRARY);
+        for (net.minecraft.core.Direction dir : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            if (plan.link(0, room.i0, room.j0, dir) == null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Die Dunkelkammer: kein Licht darin, eine Truhe in der Mitte, und wer darin steht, den hüllt Finsternis ein – draußen nicht mehr. */
+    private static void dark(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos gate = helper.absolutePos(new BlockPos(24, 2, 24));
+        long seed = DungeonGameTests.seed(9870L, plan -> special(plan, Kind.DARK) != null);
+        DungeonWorlds.Dungeon dungeon = dungeon(level, 787, seed, gate);
+        Room room = special(dungeon.plan(), Kind.DARK);
+        helper.assertTrue(find(level, dungeon, room, s -> s.getLightEmission() > 0).isEmpty(), "in der Dunkelkammer brennt Licht: "
+                + find(level, dungeon, room, s -> s.getLightEmission() > 0).stream().map(p -> level.getBlockState(p).getBlock().toString()).toList());
+        helper.assertTrue(find(level, dungeon, room, s -> s.is(Blocks.CHEST)).size() == 1, "keine Truhe in der Dunkelkammer");
+        ServerPlayer player = player(helper, "test-dunkel");
+        BlockPos center = DungeonRealm.cellCenter(dungeon.index(), 0, room.i0, room.j0);
+        DungeonGameTests.teleport(player, center.offset(3, 0, 3));
+        DungeonRooms.update(player);
+        boolean inside = player.hasEffect(MobEffects.DARKNESS) && DungeonRooms.inDark(player);
+        player.removeAllEffects();
+        DungeonGameTests.teleport(player, DungeonRealm.cellCenter(dungeon.index(), 0, dungeon.plan().startI(), DungeonPlan.START_J));
+        DungeonRooms.update(player);
+        boolean outside = !DungeonRooms.inDark(player);
+        level.getServer().getPlayerList().remove(player);
+        helper.assertTrue(inside, "in der Dunkelkammer keine Finsternis");
+        helper.assertTrue(outside, "draußen noch in der Dunkelkammer");
+        helper.succeed();
+    }
+}

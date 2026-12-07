@@ -54,8 +54,19 @@ public final class DungeonPlan {
         /** Die Schatzkammer hinter dem Endgegner, mit dem Tor zurück. */
         VAULT,
         /** Eine verborgene Kammer hinter einer Geheimtür. */
-        SECRET
+        SECRET,
+        /** Seit 3.3.1: die Dunkelkammer – kein Licht, und wer darin ist, den hüllt Finsternis ein; in der Mitte eine Truhe. */
+        DARK,
+        /** Seit 3.3.1: die Bibliothek der Tiefe – Bücherwände, und hinter einer davon ein Versteck, das ein herausragendes Buch öffnet. */
+        LIBRARY,
+        /** Seit 3.3.1: der Opferaltar – ein Blut- oder Goldopfer, und der Altar gibt einen Segen (einmal). */
+        ALTAR,
+        /** Seit 3.3.1: der Wunschbrunnen – eine Münze hinein, und vielleicht erfüllt er einen Wunsch (dreimal). */
+        WELL
     }
+
+    /** Die besonderen Räume (seit 3.3.1), reihum auf die Ebenen verteilt. */
+    public static final List<Kind> SPECIAL = List.of(Kind.DARK, Kind.LIBRARY, Kind.ALTAR, Kind.WELL);
 
     /** Was zwischen zwei Feldern ist (keine Angabe: eine Mauer). */
     public enum Link {
@@ -373,9 +384,37 @@ public final class DungeonPlan {
         int[] origin = {plan.startI(), START_J};
         for (int f = 0; f < plan.floors; f++) {
             origin = plan.floor(f, origin, random);
+            plan.specials(f);
         }
         return plan;
     }
+
+    /**
+     * Die besonderen Räume (seit 3.3.1): Auf der obersten Ebene wird eine schlichte Kammer (ein Feld, eine kleine Form ohne etwas in der
+     * Mitte) zu einem davon, auf jeder weiteren werden es zwei – reihum Dunkelkammer, Bibliothek, Opferaltar, Wunschbrunnen, von einem
+     * Anfang, den der Samen bestimmt. Mit eigenem Zufall: Am übrigen Plan ändert sich nichts.
+     */
+    private void specials(int f) {
+        RandomSource random = RandomSource.create(this.seed ^ 0x3301_5EC1A1L ^ f * 0x9E3779B9L);
+        List<Room> candidates = new ArrayList<>();
+        for (Room room : this.rooms) {
+            if (room.floor == f && room.kind == Kind.CHAMBER && room.i0 == room.i1 && room.j0 == room.j1 && DungeonForms.SMALL.contains(room.form)
+                    && !room.form.center) {
+                candidates.add(room);
+            }
+        }
+        int want = Math.min(candidates.size(), f == 0 ? 1 : 2);
+        int start = (int) Math.floorMod(this.seed >>> 7, (long) SPECIAL.size());
+        for (int k = 0; k < want; k++) {
+            Room room = candidates.remove(random.nextInt(candidates.size()));
+            room.kind = SPECIAL.get(Math.floorMod(start + this.specialCount, SPECIAL.size()));
+            room.furnish = 0;
+            this.specialCount++;
+        }
+    }
+
+    /** Wie viele besondere Räume der Plan schon hat (für die Reihe). */
+    private int specialCount;
 
     /** Was eine Bauform auf einer Ebene vorgibt: Felder, die frei bleiben müssen, und vorgefertigte Hallen. */
     private static final class Frame {

@@ -1,0 +1,107 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#top"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "west": {
+          "texture": "#side"
+        }
+      },
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        10,
+        15
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "west": {
+          "texture": "#side"
+        }
+      },
+      "from": [
+        0,
+        10,
+        0
+      ],
+      "to": [
+        16,
+        13,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#blood"
+        },
+        "east": {
+          "texture": "#blood"
+        },
+        "north": {
+          "texture": "#blood"
+        },
+        "south": {
+          "texture": "#blood"
+        },
+        "up": {
+          "texture": "#blood"
+        },
+        "west": {
+          "texture": "#blood"
+        }
+      },
+      "from": [
+        4,
+        12.25,
+        4
+      ],
+      "to": [
+        12,
+        13.1,
+        12
+      ]
+    }
+  ],
+  "textures": {
+    "blood": "kingdomsatwar:block/sacrifice_altar_blood_dry",
+    "particle": "kingdomsatwar:block/sacrifice_altar_side",
+    "side": "kingdomsatwar:block/sacrifice_altar_side",
+    "top": "kingdomsatwar:block/sacrifice_altar_top"
+  }
+}

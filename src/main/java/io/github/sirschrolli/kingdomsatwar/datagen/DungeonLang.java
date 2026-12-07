@@ -228,6 +228,26 @@ final class DungeonLang {
         text.add(m + "shrine_nobody", "No one is watching – the shrine only brings back those who watch.",
                 "Niemand sieht zu – der Schrein holt nur zurück, wer zusieht.");
         text.add(m + "shrine_spent", "This shrine has gone dark.", "Dieser Schrein ist erloschen.");
+        // 3.3.1: die besonderen Räume
+        text.add("block.kingdomsatwar.sacrifice_altar", "Sacrificial Altar", "Opferaltar");
+        text.add("lore.kingdomsatwar.sacrifice_altar.1", "Offer three hearts, gold or a diamond", "Opfere drei Herzen, Gold oder einen Diamanten");
+        text.add("lore.kingdomsatwar.sacrifice_altar.2", "and it grants a blessing – once", "und er gibt einen Segen – einmal");
+        text.add("block.kingdomsatwar.wishing_well", "Wishing Well", "Wunschbrunnen");
+        text.add("lore.kingdomsatwar.wishing_well.1", "Toss in a coin and make a wish", "Wirf eine Münze hinein und wünsch dir etwas");
+        text.add("lore.kingdomsatwar.wishing_well.2", "Three wishes – the better the coin, the better the odds",
+                "Drei Wünsche – je besser die Münze, desto besser die Aussichten");
+        text.add(m + "dark_enter", "A dark chamber – the darkness swallows every light.", "Eine Dunkelkammer – die Finsternis verschluckt jedes Licht.");
+        text.add(m + "altar_blessed", "The altar accepts your offering – blessing of the altar!", "Der Altar nimmt dein Opfer an – Segen des Altars!");
+        text.add(m + "altar_great", "A great offering – the altar's great blessing!", "Ein großes Opfer – der große Segen des Altars!");
+        text.add(m + "altar_spent", "The altar is sated.", "Der Altar ist gesättigt.");
+        text.add(m + "altar_weak", "You are too weak for a blood offering.", "Du bist zu schwach für ein Blutopfer.");
+        text.add(m + "well_hint", "Toss in a coin and make a wish …", "Wirf eine Münze hinein und wünsch dir etwas …");
+        text.add(m + "well_dry", "The well has run dry.", "Der Brunnen ist versiegt.");
+        text.add(m + "well_nothing", "The coin sinks. Nothing happens.", "Die Münze versinkt. Nichts geschieht.");
+        text.add(m + "well_blessing", "The water shimmers – a blessing!", "Das Wasser schimmert – ein Segen!");
+        text.add(m + "well_healing", "Fresh strength flows through you.", "Frische Kraft durchströmt dich.");
+        text.add(m + "well_gift", "The well gives something back!", "Der Brunnen gibt etwas zurück!");
+        text.add(m + "well_wrath", "The well is angry!", "Der Brunnen zürnt!");
         text.add("deathScreen.kingdomsatwar.watch", "Watch your companions", "Den Gefährten zusehen");
         text.add(m + "watch_none", "No one is left in the dungeon to watch.", "Im Dungeon ist niemand mehr, dem du zusehen könntest.");
         text.add(m + "doomed", "This dungeon has been conquered – in five minutes it collapses!",

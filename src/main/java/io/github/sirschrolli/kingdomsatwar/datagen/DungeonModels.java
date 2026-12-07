@@ -76,6 +76,74 @@ final class DungeonModels {
         darts(blocks);
         vents(blocks);
         shrine(blocks);
+        altar(blocks);
+        well(blocks);
+    }
+
+    // =====================================================================================
+    // Die besonderen Räume (seit 3.3.1)
+    // =====================================================================================
+
+    private static final TextureSlot BLOOD = TextureSlot.create("blood");
+    private static final TextureSlot WATER = TextureSlot.create("water");
+
+    /** Der Opferaltar: ein Sockel, darauf eine schwere Platte, in ihrer Mulde Blut (frisch leuchtet es schwach). */
+    private static ModelTemplate altarModel(boolean lit) {
+        ExtendedModelTemplateBuilder b = BreweryModels.builder(TextureSlot.SIDE, TextureSlot.TOP, BLOOD);
+        if (!lit) {
+            b.suffix("_spent");
+        }
+        b.element(e -> BreweryModels.box(e, 1, 0, 1, 15, 10, 15, d -> d.getAxis().isVertical() ? TextureSlot.TOP : TextureSlot.SIDE));
+        b.element(e -> BreweryModels.box(e, 0, 10, 0, 16, 13, 16, d -> d == Direction.UP ? TextureSlot.TOP : TextureSlot.SIDE));
+        b.element(e -> {
+            BreweryModels.box(e, 4, 12.25f, 4, 12, 13.1f, 12, BreweryModels.all(BLOOD));
+            if (lit) {
+                e.lightEmission(9);
+            }
+        });
+        return b.build();
+    }
+
+    private static void altar(BlockModelGenerators blocks) {
+        Block block = Dungeons.SACRIFICE_ALTAR.get();
+        Identifier[] models = new Identifier[2];
+        for (boolean lit : new boolean[] {true, false}) {
+            Material side = TextureMapping.getBlockTexture(block, "_side");
+            TextureMapping mapping = new TextureMapping().put(TextureSlot.SIDE, side).put(TextureSlot.TOP, TextureMapping.getBlockTexture(block, "_top"))
+                    .put(BLOOD, TextureMapping.getBlockTexture(block, lit ? "_blood" : "_blood_dry")).put(TextureSlot.PARTICLE, side);
+            models[lit ? 0 : 1] = altarModel(lit).create(block, mapping, blocks.modelOutput);
+        }
+        blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(block).with(PropertyDispatch.initial(
+                        io.github.sirschrolli.kingdomsatwar.block.dungeon.SacrificeAltarBlock.LIT)
+                .select(true, BlockModelGenerators.plainVariant(models[0]))
+                .select(false, BlockModelGenerators.plainVariant(models[1]))));
+        blocks.registerSimpleItemModel(block, models[0]);
+    }
+
+    /** Das Becken des Wunschbrunnens: oben Wasser mit Münzen auf dem Grund (versiegt: Schlamm), die Seiten aus Steinziegeln. */
+    private static ModelTemplate wellModel(boolean dry) {
+        ExtendedModelTemplateBuilder b = BreweryModels.builder(TextureSlot.SIDE, WATER);
+        if (dry) {
+            b.suffix("_dry");
+        }
+        b.element(e -> BreweryModels.box(e, 0, 0, 0, 16, 11, 16, d -> d == Direction.UP ? WATER : TextureSlot.SIDE));
+        return b.build();
+    }
+
+    private static void well(BlockModelGenerators blocks) {
+        Block block = Dungeons.WISHING_WELL.get();
+        Material side = TextureMapping.getBlockTexture(net.minecraft.world.level.block.Blocks.STONE_BRICKS);
+        Identifier wet = wellModel(false).create(block, new TextureMapping().put(TextureSlot.SIDE, side)
+                .put(WATER, TextureMapping.getBlockTexture(block, "_water")).put(TextureSlot.PARTICLE, side), blocks.modelOutput);
+        Identifier dry = wellModel(true).create(block, new TextureMapping().put(TextureSlot.SIDE, side)
+                .put(WATER, TextureMapping.getBlockTexture(block, "_dry")).put(TextureSlot.PARTICLE, side), blocks.modelOutput);
+        PropertyDispatch.C1<MultiVariant, Integer> dispatch = PropertyDispatch.initial(
+                io.github.sirschrolli.kingdomsatwar.block.dungeon.WishingWellBlock.WISHES);
+        for (int wishes = 0; wishes <= 3; wishes++) {
+            dispatch.select(wishes, BlockModelGenerators.plainVariant(wishes == 0 ? dry : wet));
+        }
+        blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(block).with(dispatch));
+        blocks.registerSimpleItemModel(block, wet);
     }
 
     // =====================================================================================

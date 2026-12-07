@@ -78,6 +78,22 @@ public final class Dungeons {
                     .pushReaction(PushReaction.IMMOVEABLE),
             ip -> ip.component(DataComponents.LORE, ModItems.lore("revive_shrine", 2)), ModItems.KINGDOM_TAB);
 
+    /** Der Opferaltar (seit 3.3.1): ein Blut- oder Goldopfer, und der Altar gibt einen Segen – einmal. */
+    public static final DeferredBlock<io.github.sirschrolli.kingdomsatwar.block.dungeon.SacrificeAltarBlock> SACRIFICE_ALTAR = ModBlocks.blockWithItem(
+            "sacrifice_altar", io.github.sirschrolli.kingdomsatwar.block.dungeon.SacrificeAltarBlock::new,
+            p -> p.mapColor(MapColor.COLOR_BLACK).strength(-1.0f, 3600000.0f).noLootTable().sound(SoundType.DEEPSLATE_BRICKS)
+                    .lightLevel(state -> state.getValue(io.github.sirschrolli.kingdomsatwar.block.dungeon.SacrificeAltarBlock.LIT) ? 5 : 0)
+                    .pushReaction(PushReaction.IMMOVEABLE),
+            ip -> ip.component(DataComponents.LORE, ModItems.lore("sacrifice_altar", 2)), ModItems.KINGDOM_TAB);
+
+    /** Der Wunschbrunnen (seit 3.3.1): eine Münze hinein – und vielleicht erfüllt er einen Wunsch (dreimal). */
+    public static final DeferredBlock<io.github.sirschrolli.kingdomsatwar.block.dungeon.WishingWellBlock> WISHING_WELL = ModBlocks.blockWithItem(
+            "wishing_well", io.github.sirschrolli.kingdomsatwar.block.dungeon.WishingWellBlock::new,
+            p -> p.mapColor(MapColor.WATER).strength(-1.0f, 3600000.0f).noLootTable().sound(SoundType.STONE)
+                    .lightLevel(state -> state.getValue(io.github.sirschrolli.kingdomsatwar.block.dungeon.WishingWellBlock.WISHES) > 0 ? 4 : 0)
+                    .pushReaction(PushReaction.IMMOVEABLE),
+            ip -> ip.component(DataComponents.LORE, ModItems.lore("wishing_well", 2)), ModItems.KINGDOM_TAB);
+
     /** Der Rückweg: der helle Schlund in der Ankunft und in der Schatzkammer eines Dungeons. */
     public static final DeferredBlock<DungeonGateBlock> DUNGEON_EXIT = ModBlocks.blockWithItem("dungeon_exit",
             p -> new DungeonGateBlock(true, p),

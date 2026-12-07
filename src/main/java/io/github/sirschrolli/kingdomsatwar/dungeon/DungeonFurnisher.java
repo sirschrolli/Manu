@@ -90,8 +90,14 @@ public final class DungeonFurnisher {
             this.curses(room);
             return;
         }
-        this.lights(room);
+        if (room.kind != Kind.DARK) {
+            this.lights(room);
+        }
         switch (room.kind) {
+            case DARK -> this.darkRoom(room);
+            case LIBRARY -> this.deepLibrary(room);
+            case ALTAR -> this.altarRoom(room);
+            case WELL -> this.wellRoom(room);
             case START -> this.start(room);
             case STAIRS, LANDING -> this.stairwell(room);
             case CHAMBER -> this.chamber(room);
@@ -624,6 +630,189 @@ public final class DungeonFurnisher {
         this.floorRose(x0 + CELL / 2, y0, z0 + CELL / 2 + 1);
         for (int[] p : new int[][] {{3, 4}, {11, 4}}) {
             this.statue(x0 + p[0], y0, z0 + p[1], Direction.SOUTH);
+        }
+    }
+
+    // =====================================================================================
+    // Die besonderen Räume (seit 3.3.1)
+    // =====================================================================================
+
+    /**
+     * Die Dunkelkammer: kein Licht, schwarzer Teppich in Flecken, Spinnweben in den Ecken, erloschene schwarze Kerzen; in der Mitte auf
+     * einem Sockel aus Schwarzstein eine Schatztruhe, ringsum vier Schädel. Wer darin ist, den hüllt Finsternis ein ({@link DungeonRooms}).
+     */
+    private void darkRoom(Room room) {
+        int y0 = DungeonBuilder.y0(room);
+        int x0 = room.i0 * CELL;
+        int z0 = room.j0 * CELL;
+        int cx = x0 + CELL / 2;
+        int cz = z0 + CELL / 2;
+        BlockState black = Blocks.CARPET.pick(net.minecraft.world.item.DyeColor.BLACK).defaultBlockState();
+        for (int dx = -5; dx <= 5; dx++) {
+            for (int dz = -5; dz <= 5; dz++) {
+                if (Math.max(Math.abs(dx), Math.abs(dz)) >= 2 && this.random.nextInt(3) == 0) {
+                    this.put(cx + dx, y0, cz + dz, black);
+                }
+            }
+        }
+        for (int[] q : quadrants(2)) {
+            this.put(x0 + q[0], y0, z0 + q[1], Blocks.COBWEB.defaultBlockState());
+            this.put(x0 + q[0] + (q[0] < 7 ? 1 : -1), y0, z0 + q[1], Blocks.DYED_CANDLE.pick(net.minecraft.world.item.DyeColor.BLACK)
+                    .defaultBlockState().setValue(net.minecraft.world.level.block.CandleBlock.CANDLES, 2 + this.random.nextInt(3)));
+        }
+        this.set(cx, y0, cz, Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState());
+        this.chestAt(cx, y0 + 1, cz, this.facingDoor(room), ModLootTables.DUNGEON_TREASURE);
+        int k = 0;
+        for (int[] d : new int[][] {{-2, -2}, {2, -2}, {2, 2}, {-2, 2}}) {
+            this.put(cx + d[0], y0, cz + d[1], skull(Blocks.SKELETON_SKULL, 2 + 4 * k++));
+        }
+    }
+
+    /**
+     * Die Bibliothek der Tiefe: an der stillen Mauer ein großer Bücherschrank (fünf breit, drei tief, drei hoch), in seiner Mitte ein
+     * Drehregal der Geheimgänge – dahinter das Versteck mit einer Truhe; an der Mauer daneben Regale, eines davon mit dem lockeren Buch
+     * (nah genug am Drehregal, dass es es dreht); in der Mitte ein Lesepult auf einem Teppich, Kerzen auf zwei Regalen.
+     */
+    private void deepLibrary(Room room) {
+        int y0 = DungeonBuilder.y0(room);
+        int x0 = room.i0 * CELL;
+        int z0 = room.j0 * CELL;
+        int cx = x0 + CELL / 2;
+        int cz = z0 + CELL / 2;
+        int h = DungeonBuilder.height(room);
+        BlockState shelf = Blocks.BOOKSHELF.defaultBlockState();
+        Direction wall = this.quietWall(room);
+        if (wall != null) {
+            Direction into = wall.getOpposite();
+            for (int u = 5; u <= 9; u++) {
+                for (int t = 1; t <= 3; t++) {
+                    int[] p = onWall(room, wall, u, t);
+                    boolean nook = u >= 6 && u <= 8 && t <= 2;
+                    for (int y = y0; y < y0 + 3; y++) {
+                        this.set(p[0], y, p[1], nook && y < y0 + 2 ? Blocks.AIR.defaultBlockState() : shelf);
+                    }
+                }
+            }
+            // das Drehregal vorn in der Mitte (zwei hoch), dahinter Truhe und Kerzen
+            int[] door = onWall(room, wall, 7, 3);
+            BlockState turn = io.github.sirschrolli.kingdomsatwar.registry.Secrets.SECRET_SHELF.get().defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.DoorBlock.FACING, wall);
+            this.set(door[0], y0, door[1], turn.setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                    net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER));
+            this.set(door[0], y0 + 1, door[1], turn.setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                    net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
+            int[] chest = onWall(room, wall, 7, 1);
+            this.chestAt(chest[0], y0, chest[1], into, ModLootTables.DUNGEON_SECRET);
+            int[] lamp = onWall(room, wall, 6, 1);
+            this.set(lamp[0], y0, lamp[1], DungeonBuilder.candles(2));
+            // die Regale an der Mauer daneben
+            for (int u : new int[] {1, 2, 3, 11, 12, 13}) {
+                int[] p = onWall(room, wall, u, 1);
+                for (int y = y0; y < y0 + 3; y++) {
+                    this.set(p[0], y, p[1], shelf);
+                }
+            }
+            // das lockere Buch: an der Mauer zur Linken, nahe der stillen Mauer, in Augenhöhe
+            Direction side = wall.getCounterClockWise();
+            int near = wall == Direction.NORTH || wall == Direction.WEST ? 3 : CELL - 3;
+            for (int u = near - 1; u <= near + 1; u++) {
+                int[] p = onWall(room, side, u, 1);
+                for (int y = y0; y < y0 + 3; y++) {
+                    boolean book = u == near && y == y0 + 1;
+                    this.set(p[0], y, p[1], book ? io.github.sirschrolli.kingdomsatwar.registry.Secrets.LOOSE_BOOK.get().defaultBlockState()
+                            .setValue(HorizontalDirectionalBlock.FACING, side.getOpposite()) : shelf);
+                }
+            }
+        } else {
+            this.chestAt(cx, y0, cz - 3, Direction.SOUTH, ModLootTables.DUNGEON_ROOM);
+        }
+        // in der Mitte: ein Lesepult auf einem Teppich, zwei Regale mit Kerzen
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                this.put(cx + dx, y0, cz + dz, this.carpet());
+            }
+        }
+        this.set(cx, y0, cz, Blocks.LECTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LecternBlock.HAS_BOOK, true)
+                .setValue(net.minecraft.world.level.block.LecternBlock.FACING, wall == null ? Direction.SOUTH : wall.getOpposite()));
+        for (int d : new int[] {-3, 3}) {
+            int x = cx + (wall == null || wall.getAxis() == Direction.Axis.Z ? d : 0);
+            int z = cz + (wall != null && wall.getAxis() == Direction.Axis.X ? d : 0);
+            this.put(x, y0, z, shelf);
+            this.set(x, y0 + 1, z, DungeonBuilder.candles(3));
+        }
+    }
+
+    /**
+     * Der Opferaltar: ein Podest aus Zierstein in der Mitte, ringsum Stufen, darauf der Altar und vier Kerzen; an den Ecken des Raums
+     * Säulen mit Schädeln, ein roter Läufer von der Tür zum Podest, roter Netherziegel im Boden um das Podest.
+     */
+    private void altarRoom(Room room) {
+        int y0 = DungeonBuilder.y0(room);
+        int x0 = room.i0 * CELL;
+        int z0 = room.j0 * CELL;
+        int cx = x0 + CELL / 2;
+        int cz = z0 + CELL / 2;
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                int ring = Math.max(Math.abs(dx), Math.abs(dz));
+                if (ring == 3) {
+                    this.set(cx + dx, y0 - 1, cz + dz, Blocks.RED_NETHER_BRICKS.defaultBlockState());
+                } else if (ring == 2) {
+                    this.set(cx + dx, y0, cz + dz, this.slab(SlabType.BOTTOM));
+                } else {
+                    this.set(cx + dx, y0, cz + dz, this.s.trim());
+                }
+            }
+        }
+        this.set(cx, y0 + 1, cz, io.github.sirschrolli.kingdomsatwar.registry.Dungeons.SACRIFICE_ALTAR.get().defaultBlockState());
+        for (int[] d : new int[][] {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}}) {
+            this.set(cx + d[0], y0 + 1, cz + d[1], DungeonBuilder.candles(1 + this.random.nextInt(3)));
+        }
+        Direction door = this.facingDoor(room);
+        for (int k = 4; k <= 6; k++) {
+            this.put(cx + door.getStepX() * k, y0, cz + door.getStepZ() * k, Blocks.CARPET.pick(net.minecraft.world.item.DyeColor.RED).defaultBlockState());
+        }
+        for (int[] q : quadrants(2)) {
+            this.statue(x0 + q[0], y0, z0 + q[1], DungeonBuilder.direction(cx - x0 - q[0], cz - z0 - q[1]));
+        }
+    }
+
+    /**
+     * Der Wunschbrunnen: ein Rand aus Zierstein, in der Mitte das Becken; zwei Pfosten tragen ein kleines Dach, von dem eine Kette ins
+     * Wasser hängt; ringsum vier Bänke, die auf den Brunnen blicken, und Blumen.
+     */
+    private void wellRoom(Room room) {
+        int y0 = DungeonBuilder.y0(room);
+        int cx = room.i0 * CELL + CELL / 2;
+        int cz = room.j0 * CELL + CELL / 2;
+        int h = DungeonBuilder.height(room);
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                this.set(cx + dx, y0, cz + dz, dx == 0 && dz == 0
+                        ? io.github.sirschrolli.kingdomsatwar.registry.Dungeons.WISHING_WELL.get().defaultBlockState() : this.s.trim());
+            }
+        }
+        BlockState fence = Blocks.DARK_OAK_FENCE.defaultBlockState();
+        if (h >= 5) {
+            for (int dx : new int[] {-1, 1}) {
+                this.set(cx + dx, y0 + 1, cz, fence);
+                this.set(cx + dx, y0 + 2, cz, fence);
+            }
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    this.set(cx + dx, y0 + 3, cz + dz, DungeonBuilder.slab(Blocks.DARK_OAK_SLAB, SlabType.BOTTOM));
+                }
+            }
+            this.set(cx, y0 + 2, cz, Blocks.IRON_CHAIN.defaultBlockState());
+            this.set(cx, y0 + 1, cz, Blocks.IRON_CHAIN.defaultBlockState());
+        }
+        // vier Bänke (Stufen), die auf den Brunnen blicken, dazwischen Blumen
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            int x = cx + dir.getStepX() * 4;
+            int z = cz + dir.getStepZ() * 4;
+            this.put(x, y0, z, this.stairs(dir.getOpposite(), Half.BOTTOM));
+            Direction left = dir.getClockWise();
+            this.put(x + left.getStepX() * 2, y0, z + left.getStepZ() * 2, Blocks.POTTED_BLUE_ORCHID.defaultBlockState());
         }
     }
 
@@ -2492,6 +2681,9 @@ public final class DungeonFurnisher {
             }
             case TREASURE -> 1;
             case PASSAGE -> random.nextInt(5) == 0 ? 1 : 0;
+            // (in der Dunkelkammer lauern mehr – man sieht sie nur nicht)
+            case DARK -> 3 + random.nextInt(2);
+            case LIBRARY -> random.nextInt(2);
             default -> 0;
         };
         this.mobs(room, count, random);

@@ -379,7 +379,8 @@ public final class DungeonBuilder {
      */
     void pilasters(Room room, int x0, int x1, int z0, int z1, int y0, int h) {
         BlockState pillar = this.style.pillar();
-        boolean torches = room.floor <= 1 && room.kind != Kind.SECRET && room.kind != Kind.TREASURE;
+        // (in der Dunkelkammer brennt nichts – seit 3.3.1)
+        boolean torches = room.floor <= 1 && room.kind != Kind.SECRET && room.kind != Kind.TREASURE && room.kind != Kind.DARK;
         BlockState torch = this.style.wallTorch(room.floor).defaultBlockState();
         for (int x = x0; x < x1; x += CELL) {
             for (int dx : new int[] {4, 10}) {
