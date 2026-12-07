@@ -685,6 +685,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Glasbläserei (3.2.14): die Glashütte aus Ziegeln neben der Dorfkapelle; der Glasbläser an seinem Tisch, über der Tür das Sonnenfenster; der Glasbläsertisch mit Scheiben, blauem Grund und gelbem Motiv – das Lilienfenster; das große Fenster der Halle aus Rauten, Kreuz, Lilien, Rosette, Wappen und Stern; das Chorfenster der Dorfkapelle hinter dem Altar; das Drachenfenster in der Hand; die Glasmacherpfeife mit glühendem Posten; der Laden des Glasbläsers](docs/bilder/glas_3_2_14.jpg)
+
 ![Zuschauen und Einsturz (3.2.13): der offene Schlund einer Gruft; gefallen – auf dem Todesbildschirm die Wahl zwischen Wiederbeleben und Den Gefährten zusehen; durch Brunhilds Augen mit ihrem Drachenschild, ihrem Draconiumschwert und ihren Herzen; Schleichen – Falko spannt den Bogen; die letzte Minute mit der Warnung und rieselndem Staub; Steine fallen ringsum; der Tod unter dem einstürzenden Dungeon; der verschüttete Schlund](docs/bilder/einsturz_3_2_13.jpg)
 
 ![Herberge (3.2.12): bei Sonnenuntergang kommen ein Pilger, ein Kaufmann und ein Söldner die Straße herauf; in der Schankstube am Kamin erzählt der Pilger, die Kauffrau trägt sich ins Gästebuch ein; nachts schläft der Pilger in seinem Gästezimmer; die Neuigkeiten der drei im Chat; der Laden des Söldners mit der Karte und dem Anheuern; die Karte mit dem roten X in der Hand; der angeheuerte Söldner gegen einen Banditen; die neun Gesichter der Reisenden](docs/bilder/herberge_3_2_12.jpg)

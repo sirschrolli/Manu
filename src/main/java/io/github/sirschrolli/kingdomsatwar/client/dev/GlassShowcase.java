@@ -54,8 +54,8 @@ import net.minecraft.world.phys.Vec3;
 final class GlassShowcase {
     /** Der Ursprung der Glashütte (Fußboden: y = 0; die Wiese liegt einen Block tiefer). */
     private static final BlockPos HUT = new BlockPos(5600, 180, -6800);
-    /** Die Halle mit dem großen Fenster (westlich der Hütte); Fußboden y = 0. */
-    private static final BlockPos HALL = HUT.offset(-18, 0, 0);
+    /** Die Halle mit dem großen Fenster (hinter der Hütte); Fußboden y = 0. */
+    private static final BlockPos HALL = HUT.offset(-6, 0, 24);
     /** Die Dorfkapelle (östlich; ihr Ursprung liegt auf der Höhe der Wiese, ihr Turm vorn bei z = 0). */
     private static final BlockPos CHAPEL = HUT.offset(14, -1, -6);
 
@@ -103,41 +103,42 @@ final class GlassShowcase {
         steps.add(Step.waitForChunks(1500));
 
         // 1. die Glashütte von außen: Ziegel, rotes Dach, Rauch aus dem Schornstein, die Fenster in allen Mustern
-        steps.add(at(HUT, -8.5, 4.2, -14.0, -0.5, 4.6, -3.0));
+        steps.add(at(HUT, -8.0, 4.0, -12.5, -0.3, 4.4, -3.0));
         steps.add(Step.waitTicks(40));
         steps.add(Step.waitForChunks(400));
         steps.add(Step.screenshot("glas_huette"));
-        // 2. innen: der Glasbläser am Tisch, hinter ihm die Fenster der Vorderwand, links der glühende Ofen
-        steps.add(at(HUT, 1.3, 2.35, 1.4, -2.2, 1.55, -1.6));
+        // 2. innen: der Glasbläser am Tisch (von vorn rechts), hinter ihm die Fenster der Vorderwand im Gegenlicht
+        steps.add(at(HUT, 0.2, 2.0, 0.4, -2.0, 1.9, -2.0));
         steps.add(Step.waitTicks(30));
         steps.add(Step.screenshot("glas_blaeser"));
         // 3. das große Fenster in der Halle (von innen gegen den Himmel)
-        steps.add(at(HALL, 0.0, 2.2, -3.2, 0.0, 4.4, 4.0));
+        steps.add(Step.once(minecraft -> minecraft.options.fov().set(58)));
+        steps.add(at(HALL, 0.0, 2.1, -1.6, 0.0, 4.2, 5.0));
         steps.add(Step.waitTicks(30));
         steps.add(Step.waitForChunks(300));
         steps.add(Step.screenshot("glas_fenster"));
         // 4. die Dorfkapelle: vom Mittelgang auf Altar und Chorfenster
-        steps.add(at(CHAPEL, 4.0, 2.3, 6.2, 4.0, 3.9, 14.0));
+        steps.add(at(CHAPEL, 4.0, 2.5, 7.4, 4.0, 4.0, 14.0));
         steps.add(Step.waitTicks(30));
         steps.add(Step.waitForChunks(300));
         steps.add(Step.screenshot("glas_kapelle"));
-        // 5. das Fenster in der Hand (aus den eigenen Augen) vor dem großen Fenster
+        steps.add(Step.once(minecraft -> minecraft.options.fov().set(70)));
+        // 5. das Fenster in der Hand (aus den eigenen Augen), draußen vor der Glashütte
         steps.add(sync(level -> {
             ServerPlayer player = player(level);
             player.setGameMode(GameType.SURVIVAL);
             player.getAbilities().invulnerable = true;
             player.onUpdateAbilities();
             player.getInventory().clearContent();
-            player.getInventory().setItem(0, StainedWindowItem.of(WindowPattern.DRAGON, DyeColor.GREEN, DyeColor.RED, 8));
-            player.getInventory().setItem(1, StainedWindowItem.of(WindowPattern.ROSE, DyeColor.BLUE, DyeColor.RED, 16));
+            player.getInventory().setItem(0, StainedWindowItem.of(WindowPattern.ROSE, DyeColor.BLUE, DyeColor.RED, 16));
+            player.getInventory().setItem(1, StainedWindowItem.of(WindowPattern.DRAGON, DyeColor.GREEN, DyeColor.RED, 8));
             player.getInventory().setItem(2, StainedWindowItem.of(WindowPattern.LILY, DyeColor.BLUE, DyeColor.YELLOW, 16));
             player.getInventory().setItem(3, StainedWindowItem.of(WindowPattern.STAR, DyeColor.PURPLE, DyeColor.YELLOW, 4));
             player.getInventory().setItem(4, new ItemStack(Glassworks.GLASS_PIPE.get()));
             player.getInventory().setItem(5, new ItemStack(Glassworks.GLASS_BENCH.get()));
             player.getInventory().setItem(6, new ItemStack(Items.GLASS_PANE, 32));
             player.getInventory().setSelectedSlot(0);
-            Vec3 eye = local(HALL, 0.6, 2.05, -2.2);
-            aim(level, eye, local(HALL, 0.3, 3.6, 4.0));
+            look(player, HUT.getX() + 2.2, HUT.getY(), HUT.getZ() - 8.0, HUT.getX() + 0.3, HUT.getY() + 4.2, HUT.getZ() - 3.0);
         }));
         steps.add(Step.hud(true));
         steps.add(Step.once(minecraft -> {
@@ -147,6 +148,16 @@ final class GlassShowcase {
         steps.add(Step.waitTicks(30));
         steps.add(clearHud());
         steps.add(Step.screenshot("glas_hand"));
+        // dasselbe in der Halle: das Drachenfenster in der Hand, vor dem großen Fenster (die Steinwand hinter der Hand ist ruhig)
+        steps.add(sync(level -> {
+            ServerPlayer player = player(level);
+            player.getInventory().setSelectedSlot(1);
+            look(player, HALL.getX() + 1.8, HALL.getY() + 1, HALL.getZ() - 2.6, HALL.getX() - 0.2, HALL.getY() + 3.6, HALL.getZ() + 5.0);
+        }));
+        steps.add(Step.once(minecraft -> minecraft.player.getInventory().setSelectedSlot(1)));
+        steps.add(Step.waitTicks(30));
+        steps.add(clearHud());
+        steps.add(Step.screenshot("glas_hand_halle"));
         // 6. von vorn: die Glasmacherpfeife in der Hand, hinten die Glashütte
         steps.add(sync(level -> {
             ServerPlayer player = player(level);
@@ -210,9 +221,10 @@ final class GlassShowcase {
             }
         }));
         steps.add(Step.until(() -> Minecraft.getInstance().gui.screen() instanceof io.github.sirschrolli.kingdomsatwar.client.town.TradeScreen, 100));
+        // die Maus auf das erste Angebot (die Rosettenfenster)
         for (int k = 0; k < 3; k++) {
             steps.add(Step.waitTicks(5));
-            steps.add(Step.once(minecraft -> hover(minecraft, -60, -40)));
+            steps.add(Step.once(minecraft -> hover(minecraft, -20, -52)));
         }
         steps.add(Step.waitTicks(4));
         steps.add(clearHud());
@@ -315,11 +327,9 @@ final class GlassShowcase {
             }
         }
         set(level, HALL, 0, 6, 5, Glassworks.STAINED_WINDOW.get().with(WindowPattern.STAR, DyeColor.BLUE, DyeColor.YELLOW, Direction.Axis.X));
-        // zwei schmale Fenster in den Seitenwänden, Kerzen auf einem Pult, eine Laterne
+        // zwei schmale Fenster in den Seitenwänden, Kerzen in den Ecken, eine Laterne
         set(level, HALL, -5, 3, 1, Glassworks.STAINED_WINDOW.get().with(WindowPattern.DRAGON, DyeColor.GREEN, DyeColor.RED, Direction.Axis.Z));
         set(level, HALL, 5, 3, 1, Glassworks.STAINED_WINDOW.get().with(WindowPattern.CROWN, DyeColor.PURPLE, DyeColor.RED, Direction.Axis.Z));
-        set(level, HALL, 0, 1, 3, Blocks.POLISHED_DEEPSLATE_WALL.defaultBlockState());
-        set(level, HALL, 0, 2, 3, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 3).setValue(CandleBlock.LIT, true));
         set(level, HALL, -3, 1, 4, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 4).setValue(CandleBlock.LIT, true));
         set(level, HALL, 3, 1, 4, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 4).setValue(CandleBlock.LIT, true));
         set(level, HALL, 0, 7, 0, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
@@ -346,7 +356,7 @@ final class GlassShowcase {
         }
         for (int x = -44; x <= 36; x++) {
             for (int z = -30; z <= 30; z++) {
-                boolean busy = (x >= -24 && x <= -12 && z >= -6 && z <= 7) || (x >= -6 && x <= 6 && z >= -5 && z <= 6)
+                boolean busy = (x >= -12 && x <= 0 && z >= 19 && z <= 30) || (x >= -6 && x <= 6 && z >= -5 && z <= 6)
                         || (x >= 12 && x <= 25 && z >= -9 && z <= 10) || (Math.abs(x) <= 2 && z < -4);
                 if (busy || !level.getBlockState(HUT.offset(x, 0, z)).isAir() || !level.getBlockState(HUT.offset(x, -1, z)).is(Blocks.GRASS_BLOCK)) {
                     continue;
@@ -380,6 +390,7 @@ final class GlassShowcase {
             minecraft.gui.toastManager().clear();
             minecraft.gui.hud.clearTitles();
             minecraft.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.empty(), false);
+            minecraft.gui.hud.getChat().clearMessages(false);
         });
     }
 
