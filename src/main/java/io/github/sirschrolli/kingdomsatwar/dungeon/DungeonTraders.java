@@ -238,7 +238,9 @@ public final class DungeonTraders {
                 }
             }
         }
-        return null;
+        // (nirgends fester Boden – ein Dorf auf Stelzen über dem Wasser): dann eben mitten auf dem Platz, damit nicht jedes Mal gesucht wird
+        return new Stand(new BlockPos(center.getX(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, center.getX(), center.getZ()),
+                center.getZ()), Direction.SOUTH, false);
     }
 
     /**
