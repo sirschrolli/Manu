@@ -317,10 +317,13 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
         io.github.sirschrolli.kingdomsatwar.war.Reign.rebelDown(level, this, by);
     }
 
-    /** Womit er sich erhebt: Bauer, Holzfäller, Bergmann und Baumeister mit ihrem Werkzeug, der Schmied mit dem Hammer, die anderen mit einer Fackel. */
+    /**
+     * Womit er sich erhebt: Bauer, Holzfäller, Bergmann und Baumeister mit ihrem Werkzeug, der Schmied mit dem Hammer, der Glasbläser
+     * mit seiner glühenden Pfeife, die anderen mit einer Fackel.
+     */
     public ItemStack rebelWeapon() {
         return switch (this.getProfession()) {
-            case BUILDER, FARMER, LUMBERJACK, MINER, SMITH -> this.getProfession().workItem();
+            case BUILDER, FARMER, LUMBERJACK, MINER, SMITH, GLASSBLOWER -> this.getProfession().workItem();
             default -> new ItemStack(Items.TORCH);
         };
     }

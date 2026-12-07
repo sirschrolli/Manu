@@ -7,6 +7,8 @@ import io.github.sirschrolli.kingdomsatwar.economy.town.Profession;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
 import io.github.sirschrolli.kingdomsatwar.fishing.FishBag;
 import io.github.sirschrolli.kingdomsatwar.fishing.FishSpecies;
+import io.github.sirschrolli.kingdomsatwar.glass.StainedWindowItem;
+import io.github.sirschrolli.kingdomsatwar.glass.WindowPattern;
 import io.github.sirschrolli.kingdomsatwar.network.OpenTradePayload;
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
@@ -32,7 +34,7 @@ import net.minecraft.world.level.ItemLike;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Handel mit den Bürgern: Schmied, Händler, Wirt und Kartograf kaufen und verkaufen gegen Münzen. Je höher das Ansehen
+ * Handel mit den Bürgern: Schmied, Händler, Wirt, Kartograf und Glasbläser kaufen und verkaufen gegen Münzen. Je höher das Ansehen
  * des Spielers, desto günstiger der Einkauf und desto besser der Verkauf; dem gekrönten Herrscher geben die eigenen
  * Bürger alles umsonst. Nach einer gewissen Zahl von Handeln macht der Laden Pause – in Echtzeit (Standard drei Stunden).
  */
@@ -159,10 +161,33 @@ public final class Trading {
                 list.add(Offer.sell(Items.PAPER, 24, 5));
                 list.add(Offer.sell(Items.FEATHER, 16, 4));
             }
+            case GLASSBLOWER -> {
+                // seit 3.2.14: Buntglasfenster aus der eigenen Hütte, Glas und Scheiben; er kauft Sand und Farbstoffe
+                list.add(Offer.buy(window(WindowPattern.ROSE, 4), 14));
+                list.add(Offer.buy(window(WindowPattern.LILY, 4), 14));
+                list.add(Offer.buy(window(WindowPattern.CROSS, 4), 14));
+                list.add(Offer.buy(window(WindowPattern.DRAGON, 2), 12));
+                list.add(Offer.buy(window(WindowPattern.LOZENGE, 8), 16));
+                list.add(Offer.buy(window(WindowPattern.FRAME, 8), 12));
+                list.add(Offer.buy(Items.GLASS, 16, 12));
+                list.add(Offer.buy(Items.GLASS_PANE, 32, 10));
+                list.add(Offer.buy(ModBlocks.LEADED_GLASS_PANE.get(), 16, 12));
+                list.add(Offer.buy(Items.GLASS_BOTTLE, 8, 5));
+                list.add(Offer.buy(io.github.sirschrolli.kingdomsatwar.registry.Glassworks.GLASS_BENCH.get(), 1, 36));
+                list.add(Offer.sell(Items.SAND, 32, 6));
+                list.add(Offer.sell(Items.RED_SAND, 32, 6));
+                list.add(Offer.sell(Items.DYE.blue(), 4, 4));
+                list.add(Offer.sell(Items.DYE.red(), 4, 4));
+            }
             default -> {
             }
         }
         return list;
+    }
+
+    /** Fenster in den Farben ihres Musters. */
+    private static ItemStack window(WindowPattern pattern, int count) {
+        return StainedWindowItem.of(pattern, pattern.ground(), pattern.figure(), count);
     }
 
     public static ItemStack named(Item item, String key) {

@@ -895,25 +895,31 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
         Component beds = Component.translatable("gui.kingdomsatwar.town.free_beds", Math.max(0, v.capacity() - v.residents().size()));
         g.text(this.font, beds, x0 + CONTENT_W - 5 - this.font.width(beds), y0 + 3, MUTED, false);
         int cw = 148;
-        int ch = 31;
+        // seit 3.2.14 neun Berufe: fünf Reihen passen nur, wenn die Karten etwas flacher werden
+        boolean compact = (Profession.values().length + 1) / 2 > 4;
+        int ch = compact ? 25 : 31;
+        int gap = compact ? 1 : 2;
+        int textY = compact ? 3 : 4;
+        int priceY = compact ? 14 : 16;
+        int buttonY = (ch - 16) / 2;
         for (Profession p : Profession.values()) {
             int col = p.ordinal() % 2;
             int row = p.ordinal() / 2;
             int x = x0 + 2 + col * (cw + 2);
-            int y = y0 + 15 + row * (ch + 2);
+            int y = y0 + 15 + row * (ch + gap);
             TownView.HireView h = v.hires().get(p.ordinal());
             boolean hover = mouseX >= x && mouseX < x + cw && mouseY >= y && mouseY < y + ch;
             this.card(g, x, y, cw, ch, hover);
             this.face(g, x + 4, y + 4, 16, p, 0);
             this.itemScaled(g, new ItemStack(p.tool()), x + 13, y + 15, 0.5f);
-            g.text(this.font, Component.translatable(p.translationKey()).withStyle(ChatFormatting.BOLD), x + 25, y + 4, TEXT, false);
+            g.text(this.font, Component.translatable(p.translationKey()).withStyle(ChatFormatting.BOLD), x + 25, y + textY, TEXT, false);
             if (h.price() <= 0) {
-                g.text(this.font, Component.translatable("gui.kingdomsatwar.town.free"), x + 25, y + 17, GOOD, false);
+                g.text(this.font, Component.translatable("gui.kingdomsatwar.town.free"), x + 25, y + priceY + 1, GOOD, false);
             } else {
-                this.price(g, x + 25, y + 16, h.price(), creative || purse >= h.price() ? TEXT : BAD);
+                this.price(g, x + 25, y + priceY, h.price(), creative || purse >= h.price() ? TEXT : BAD);
             }
             String count = "×" + h.count();
-            g.text(this.font, count, x + cw - 52 - this.font.width(count), y + 17, MUTED, false);
+            g.text(this.font, count, x + cw - 52 - this.font.width(count), y + priceY + 1, MUTED, false);
             boolean affordable = creative || purse >= h.price();
             boolean ok = h.blocked() == 0 && affordable;
             List<Component> why = new ArrayList<>();
@@ -926,9 +932,9 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
             } else if (!affordable) {
                 why.add(Component.translatable("gui.kingdomsatwar.town.hire.not_enough"));
             }
-            this.woodButton(g, x + cw - 48, y + 8, 44, 16, Component.translatable("gui.kingdomsatwar.town.hire"), ok, mouseX, mouseY,
+            this.woodButton(g, x + cw - 48, y + buttonY, 44, 16, Component.translatable("gui.kingdomsatwar.town.hire"), ok, mouseX, mouseY,
                     () -> this.send(TownActions.HIRE, p.ordinal(), ""), why.isEmpty() ? null : why);
-            if (hover && !(mouseX >= x + cw - 48 && mouseX < x + cw - 4 && mouseY >= y + 8 && mouseY < y + 24)) {
+            if (hover && !(mouseX >= x + cw - 48 && mouseX < x + cw - 4 && mouseY >= y + buttonY && mouseY < y + buttonY + 16)) {
                 List<FormattedCharSequence> tip = new ArrayList<>();
                 tip.add(Component.translatable(p.translationKey()).withStyle(ChatFormatting.GOLD).getVisualOrderText());
                 tip.addAll(this.font.split(Component.translatable(p.translationKey() + ".description").withStyle(ChatFormatting.GRAY), 200));
@@ -1819,7 +1825,13 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
         int room = CONTENT_W - 12 - w1 - w2;
         this.centeredFit(g, hint, x0 + CONTENT_W - 4 - room / 2, y0 + 4, room, MUTED);
         int cw = 58;
-        int ch = 42;
+        int cards = 0;
+        for (BuildingType type : BuildingType.values()) {
+            cards += type.page() == buildPage ? 1 : 0;
+        }
+        // seit 3.2.14: mehr als drei Reihen passen nur mit flacheren Karten (kleineres Bild, Name und Preis rücken hoch)
+        CardLayout layout = cards > 15 ? CardLayout.COMPACT : CardLayout.NORMAL;
+        int ch = layout.height();
         int index = 0;
         for (BuildingType type : BuildingType.values()) {
             if (type.page() != buildPage) {
@@ -1829,26 +1841,27 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
             int row = index / 5;
             index++;
             int x = x0 + 2 + col * (cw + 2);
-            int y = y0 + 15 + row * (ch + 2);
+            int y = y0 + layout.top() + row * (ch + layout.gap());
             if (type.custom()) {
-                this.drawPlansCard(g, x, y, cw, ch, mouseX, mouseY, type.ordinal() < v.builds().size() ? v.builds().get(type.ordinal()).count() : 0);
+                this.drawPlansCard(g, x, y, cw, layout, mouseX, mouseY, type.ordinal() < v.builds().size() ? v.builds().get(type.ordinal()).count() : 0);
                 continue;
             }
             TownView.BuildView b = v.builds().get(type.ordinal());
             boolean hover = mouseX >= x && mouseX < x + cw && mouseY >= y && mouseY < y + ch;
             boolean usable = v.isOwner() && b.allowed();
             this.card(g, x, y, cw, ch, hover && usable);
-            this.itemScaled(g, new ItemStack(type.icon()), x + (cw - 16) / 2, y + 3, 1.0f);
+            int icon = Math.round(16 * layout.icon());
+            this.itemScaled(g, new ItemStack(type.icon()), x + (cw - icon) / 2, y + layout.iconY(), layout.icon());
             Component name = Component.translatable(type.translationKey());
-            this.centeredFit(g, name, x + cw / 2, y + 21, cw - 4, b.allowed() ? TEXT : MUTED);
+            this.centeredFit(g, name, x + cw / 2, y + layout.nameY(), cw - 4, b.allowed() ? TEXT : MUTED);
             if (!b.allowed()) {
                 this.centeredFit(g, Component.translatable("gui.kingdomsatwar.town.build.locked", Component.translatable(type.tier().translationKey())),
-                        x + cw / 2, y + 31, cw - 4, BAD);
+                        x + cw / 2, y + layout.subY(), cw - 4, BAD);
             } else if (b.price() <= 0) {
-                this.centeredFit(g, Component.translatable("gui.kingdomsatwar.town.free"), x + cw / 2, y + 31, cw - 4, GOOD);
+                this.centeredFit(g, Component.translatable("gui.kingdomsatwar.town.free"), x + cw / 2, y + layout.subY(), cw - 4, GOOD);
             } else {
                 int pw = this.priceWidth(b.price());
-                this.price(g, x + (cw - pw) / 2, y + 30, b.price(), creative || purse >= b.price() ? TEXT : BAD);
+                this.price(g, x + (cw - pw) / 2, y + layout.subY() - 1, b.price(), creative || purse >= b.price() ? TEXT : BAD);
             }
             if (b.count() > 0) {
                 String n = "×" + b.count();
@@ -1918,7 +1931,15 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
     private static final int PLAN_ROW_H = 32;
 
     /** Die Karte „Eigene Pläne“ im Reiter Bauen. */
-    private void drawPlansCard(GuiGraphicsExtractor g, int x, int y, int cw, int ch, int mouseX, int mouseY, int built) {
+    /** Wie die Karten im Reiter „Bauen“ liegen: Höhe, Abstand, oberer Rand, Größe und Lage von Bild, Name und Preis. */
+    private record CardLayout(int height, int gap, int top, float icon, int iconY, int nameY, int subY) {
+        static final CardLayout NORMAL = new CardLayout(42, 2, 15, 1.0f, 3, 21, 31);
+        /** Für vier Reihen (seit 3.2.14). */
+        static final CardLayout COMPACT = new CardLayout(33, 1, 14, 0.75f, 2, 15, 24);
+    }
+
+    private void drawPlansCard(GuiGraphicsExtractor g, int x, int y, int cw, CardLayout layout, int mouseX, int mouseY, int built) {
+        int ch = layout.height();
         boolean hover = mouseX >= x && mouseX < x + cw && mouseY >= y && mouseY < y + ch;
         float glow = UiMotion.hover(x, y, cw, ch, hover);
         g.fill(x, y, x + cw, y + ch, UiMotion.mix(0xFF203F6C, 0xFF2B4E80, glow));
@@ -1929,11 +1950,12 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
             g.fill(x + 1, gy, x + cw - 1, gy + 1, 0x22A9C8F0);
         }
         g.outline(x, y, cw, ch, UiMotion.mix(0xFF9DBBE4, 0xFFF2C23A, glow));
-        this.itemScaled(g, new ItemStack(ModItems.SURVEYORS_ROD.get()), x + (cw - 16) / 2, y + 3, 1.0f);
-        this.centeredFit(g, Component.translatable("gui.kingdomsatwar.town.plans"), x + cw / 2, y + 21, cw - 4, 0xFFF3F7FF);
+        int icon = Math.round(16 * layout.icon());
+        this.itemScaled(g, new ItemStack(ModItems.SURVEYORS_ROD.get()), x + (cw - icon) / 2, y + layout.iconY(), layout.icon());
+        this.centeredFit(g, Component.translatable("gui.kingdomsatwar.town.plans"), x + cw / 2, y + layout.nameY(), cw - 4, 0xFFF3F7FF);
         Component sub = this.plans.isEmpty() ? Component.translatable("gui.kingdomsatwar.town.plans.scan")
                 : Component.translatable("gui.kingdomsatwar.town.plans.count", this.plans.size());
-        this.centeredFit(g, sub, x + cw / 2, y + 31, cw - 4, 0xFFBFD5F2);
+        this.centeredFit(g, sub, x + cw / 2, y + layout.subY(), cw - 4, 0xFFBFD5F2);
         if (built > 0) {
             String n = "×" + built;
             g.text(this.font, n, x + cw - 3 - this.font.width(n), y + 3, 0xFFBFD5F2, false);

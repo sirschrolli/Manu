@@ -605,6 +605,42 @@ def cartographer(look, feminine: bool) -> Skin:
     return s
 
 
+def glassblower(look, feminine: bool) -> Skin:
+    """Der Glasbläser (seit 3.2.14): Leinenhemd mit aufgekrempelten Ärmeln, ein kobaltblaues Halstuch und eine Leinenkappe mit
+    blauem Band, darüber eine Lederschürze in hellem Ocker; die Wangen glühen von der Hitze des Ofens."""
+    s, skin, hair = base(look, feminine)
+    x0, y0, w, h = gs.face_rect("head", "front")
+    s.set(x0 + 1, y0 + 5, mix(skin[2], hexc("#d0503a"), 0.3))
+    s.set(x0 + 6, y0 + 5, mix(skin[2], hexc("#d0503a"), 0.3))
+    cobalt = pal("#0c1640", "#16246a", "#203496", "#3050c0", "#5a7ae0")
+    cap(s, LINEN, band=cobalt[2])
+    shirt = cloth(LINEN, 3, "gshirt", folds=(2,))
+    def front(x, y, w, h):
+        if y == 0 and 2 <= x <= 5:
+            return cobalt[3]
+        if y == 1 and 3 <= x <= 4:
+            return cobalt[2]
+        return shirt(x, y, w, h)
+    torso(s, front, shirt, cloth(LINEN, 3, "gshirts"), top=LINEN[3])
+    apron = pal("#3a2410", "#5c3a1a", "#80562a", "#a0703a", "#bc8a4c")
+    apron_body(s, apron, 2, "gapron", bib=True)
+    # aufgekrempelte Ärmel: oben Leinen, ab dem Ellbogen die nackten Arme
+    arms(s, cloth(LINEN, 3, "gsleeve", folds=(1,)), 5, skin, cuff=LINEN[2])
+    apron_flap(s, apron, "gflap")
+    # zwei Glasperlen am Latz – Proben aus dem Ofen
+    x0, y0, w, h = gs.face_rect("jacket", "front")
+    s.set(x0 + 2, y0 + 4, hexc("#c83a2a"))
+    s.set(x0 + 5, y0 + 4, cobalt[4])
+    if feminine:
+        def back(x, y, w, h):
+            return cloth(TEAL, 2, "gskirt", folds=(1, 4, 7))(x, y, w, h)
+        s.fill_all("flap_back", back)
+        dress_legs(s, TEAL, BROWN, "gdress")
+    else:
+        legs(s, cloth(NAVY, 3, "gtrousers", folds=(2,), shade_bottom=False), pal("#1a120c", "#2a1d13", "#3a2a1c", "#4c3826", "#5e4632"), 9)
+    return s
+
+
 PROFESSIONS = {
     "builder": (builder, [("light", "brown", "blue", "mustache"), ("tan", "black", "brown", "stubble"), ("light", "blond", "green", "woman")]),
     "farmer": (farmer, [("medium", "brown", "brown", "beard"), ("light", "blond", "blue", "plain"), ("light", "red", "green", "freckles")]),
@@ -614,6 +650,7 @@ PROFESSIONS = {
     "merchant": (merchant, [("light", "brown", "green", "mustache"), ("dark", "black", "brown", "plain"), ("light", "blond", "blue", "woman")]),
     "innkeeper": (innkeeper, [("light", "chestnut", "brown", "fullbeard"), ("medium", "gray", "blue", "mustache"), ("tan", "brown", "hazel", "woman")]),
     "cartographer": (cartographer, [("light", "gray", "blue", "beard"), ("medium", "brown", "green", "plain"), ("dark", "black", "brown", "woman")]),
+    "glassblower": (glassblower, [("medium", "brown", "brown", "mustache"), ("light", "blond", "blue", "stubble"), ("tan", "chestnut", "hazel", "woman")]),
 }
 
 

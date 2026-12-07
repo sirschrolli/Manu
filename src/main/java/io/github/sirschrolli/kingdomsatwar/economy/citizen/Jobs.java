@@ -2087,7 +2087,10 @@ final class Jobs {
     // Händler, Schmied, Wirt, Kartograf
     // =====================================================================================
 
-    /** Händler stehen an ihrem Platz in der Werkstatt; der Schmied hämmert am Amboss, der Wirt geht zwischen Theke und Tischen. */
+    /**
+     * Händler stehen an ihrem Platz in der Werkstatt; der Schmied hämmert am Amboss, der Glasbläser bläst am Glasbläsertisch, der Wirt
+     * geht zwischen Theke und Tischen.
+     */
     static final class ShopJob extends Job {
         private int work;
 
@@ -2147,6 +2150,19 @@ final class Jobs {
                     this.citizen.swingArm();
                     this.level().playSound(null, anvil, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.35f, 1.1f + this.citizen.getRandom().nextFloat() * 0.2f);
                     this.level().sendParticles(ParticleTypes.LAVA, anvil.getX() + 0.5, anvil.getY() + 1.0, anvil.getZ() + 0.5, 2, 0.1, 0.05, 0.1, 0.0);
+                }
+            } else if (this.profession() == Profession.GLASSBLOWER && shop != null) {
+                // seit 3.2.14: am Glasbläsertisch die Pfeife drehen und blasen; ab und zu stiebt der Glasposten
+                BlockPos bench = shop.world(shop.plan().anchor("bench", new BlockPos(-2, 1, -1)));
+                this.citizen.setWorking(true);
+                this.lookAt(bench);
+                if (this.work % 30 == 0) {
+                    this.citizen.swingArm();
+                    this.level().playSound(null, bench, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.15f, 1.6f + this.citizen.getRandom().nextFloat() * 0.2f);
+                    this.level().sendParticles(ParticleTypes.SMALL_FLAME, bench.getX() + 0.5, bench.getY() + 0.9, bench.getZ() + 0.5, 3, 0.15, 0.05, 0.15, 0.0);
+                }
+                if (this.work % 90 == 45) {
+                    this.level().playSound(null, bench, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.4f, 1.3f);
                 }
             } else {
                 this.citizen.setWorking(false);

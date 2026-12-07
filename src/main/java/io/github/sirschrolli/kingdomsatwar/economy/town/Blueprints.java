@@ -53,6 +53,7 @@ final class Blueprints {
             case HEDGE_GARDEN -> List.of(GardenDesigns::hedgeGarden);
             case JAIL -> List.of(JailDesigns::jail);
             case INN -> List.of(InnDesigns::inn);
+            case GLASSWORKS -> List.of(WorkDesigns::glassworks);
             case CUSTOM -> List.of(b -> {}); // eigene Pläne kommen aus dem Verzeichnis der Baupläne
         };
         Blueprint[] plans = new Blueprint[designs.size()];

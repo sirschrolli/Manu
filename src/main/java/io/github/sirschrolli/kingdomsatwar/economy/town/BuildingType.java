@@ -35,6 +35,11 @@ public enum BuildingType implements StringRepresentable {
      * sind Gästebetten, keine Betten für Bewohner (siehe {@link io.github.sirschrolli.kingdomsatwar.inn.Inn}).
      */
     INN(TownTier.VILLAGE, 162, 0, 0),
+    /**
+     * Die Glashütte (seit 3.2.14, {@link WorkDesigns#glassworks}): eine Halle aus Ziegeln mit Glasofen und Glasbläsertisch, in den
+     * Wänden Buntglasfenster in allen Mustern. Werkstatt des Glasbläsers.
+     */
+    GLASSWORKS(TownTier.VILLAGE, 135, 1, 1),
     TOWNHOUSE(TownTier.MARKET_TOWN, 135, 4, 0),
     BARRACKS(TownTier.MARKET_TOWN, 243, 0, 0),
     MAP_HOUSE(TownTier.MARKET_TOWN, 189, 1, 1),
@@ -125,6 +130,7 @@ public enum BuildingType implements StringRepresentable {
             case HEDGE_GARDEN -> io.github.sirschrolli.kingdomsatwar.registry.Gardens.TOPIARY_CONE.get().asItem();
             case JAIL -> Items.IRON_BARS;
             case INN -> io.github.sirschrolli.kingdomsatwar.registry.Inns.INN_REGISTER.get().asItem();
+            case GLASSWORKS -> io.github.sirschrolli.kingdomsatwar.registry.Glassworks.STAINED_WINDOW_ITEM.get();
             case CUSTOM -> io.github.sirschrolli.kingdomsatwar.registry.ModItems.SURVEYORS_ROD.get();
         };
     }

@@ -114,6 +114,9 @@ final class EconomyLang {
         prof(t, "cartographer", "Cartographer", "Kartograf",
                 "Draws maps to the Seal Circle and to the nests of dragons not yet defeated; sells compasses and spyglasses.",
                 "Zeichnet Karten zum Siegelkreis und zu den Nestern noch unbesiegter Drachen; verkauft Kompasse und Fernrohre.");
+        prof(t, "glassblower", "Glassblower", "Glasbläser",
+                "Blows glass at the bench of the glassworks and leads it into stained glass windows: sells windows, glass and panes; buys sand and dyes.",
+                "Bläst am Tisch der Glashütte Glas und setzt es zu Buntglasfenstern: verkauft Fenster, Glas und Scheiben; kauft Sand und Farbstoffe.");
     }
 
     private static void prof(Text t, String id, String en, String de, String descEn, String descDe) {
@@ -216,6 +219,13 @@ final class EconomyLang {
                 "Ein breites Fachwerkhaus mit Stall: unten die Schankstube mit dem Gästebuch, oben vier Gästezimmer. Miete ein Zimmer für "
                         + "die Nacht und wach ausgeruht auf – und abends kehren Reisende ein, die Neuigkeiten erzählen.");
         designs(t, "inn", "Inn with four guest rooms", "Herberge mit vier Gästezimmern");
+        // die Glashütte (seit 3.2.14)
+        bld(t, "glassworks", "Glassworks", "Glashütte",
+                "A brick hall open up to the roof: in the glass furnace the fire glows, at the glassblower's bench the windows are made – and "
+                        + "in its own walls it shows its finest stained glass in all twelve patterns. One bed; workplace of a glassblower.",
+                "Eine Halle aus Ziegeln, offen bis unters Dach: im Glasofen glüht das Feuer, am Glasbläsertisch entstehen die Fenster – und "
+                        + "in ihren eigenen Wänden zeigt sie ihr schönstes Buntglas in allen zwölf Mustern. Ein Bett; Arbeitsplatz eines Glasbläsers.");
+        designs(t, "glassworks", "Brick glassworks", "Glashütte aus Ziegeln");
         t.add("item.kingdomsatwar.blueprint.castle.design", "Building block: %s (%s of %s)", "Baustein: %s (%s von %s)");
         t.add("item.kingdomsatwar.blueprint.castle.piece", "Castle plan: %s", "Burgplan: %s");
         t.add("item.kingdomsatwar.blueprint.castle.grid", "Snaps into the grid around the town banner", "Rastet im Raster um das Stadtbanner ein");

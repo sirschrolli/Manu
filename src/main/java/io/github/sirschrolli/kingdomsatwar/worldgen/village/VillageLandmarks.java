@@ -5,12 +5,15 @@ import static io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageBuildi
 import static io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageBuildings.chest;
 
 import io.github.sirschrolli.kingdomsatwar.entity.villager.VillageProfession;
+import io.github.sirschrolli.kingdomsatwar.glass.WindowPattern;
 import io.github.sirschrolli.kingdomsatwar.loot.ModLootTables;
+import io.github.sirschrolli.kingdomsatwar.registry.Glassworks;
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 import io.github.sirschrolli.kingdomsatwar.worldgen.umbrer.VillageBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -58,9 +61,10 @@ final class VillageLandmarks {
             a.window(0, 2, z, Direction.WEST, 3);
             a.window(8, 2, z, Direction.EAST, 3);
         }
-        for (int y = 3; y <= 5; y++) {
-            b.set(4, y, 14, chapelGlass(a));
-        }
+        // das Chorfenster hinter dem Altar (seit 3.2.14 Buntglas): unten Rauten, darüber das Kreuz, oben die Rosette
+        b.set(4, 3, 14, chapelGlass(a, WindowPattern.LOZENGE));
+        b.set(4, 4, 14, chapelGlass(a, WindowPattern.CROSS));
+        b.set(4, 5, 14, chapelGlass(a, WindowPattern.ROSE));
         // Turm aus Stein (Pfahlbau: Holz), Eingang unten
         BlockState tower = a.style == VillageStyle.STILT ? a.p.planks() : a.p.stone();
         for (int y = 1; y <= 12; y++) {
@@ -84,8 +88,8 @@ final class VillageLandmarks {
         b.set(3, 3, 4, Arch.stairs(a.p.stoneStairs(), Direction.EAST, Half.TOP));
         b.set(5, 3, 4, Arch.stairs(a.p.stoneStairs(), Direction.WEST, Half.TOP));
         // Fenster im Turm, Glockenstube mit Schallöffnungen
-        b.set(4, 6, 0, chapelGlass(a));
-        b.set(4, 7, 0, chapelGlass(a));
+        b.set(4, 6, 0, chapelGlass(a, WindowPattern.LILY));
+        b.set(4, 7, 0, chapelGlass(a, WindowPattern.STAR));
         for (int y = 9; y <= 10; y++) {
             b.set(4, y, 0, Blocks.AIR.defaultBlockState());
             b.set(2, y, 2, Blocks.AIR.defaultBlockState());
@@ -147,13 +151,38 @@ final class VillageLandmarks {
         }
     }
 
-    private static BlockState chapelGlass(Arch a) {
-        return switch (a.style) {
-            case TIMBER -> ModBlocks.LEADED_GLASS_PANE.get().defaultBlockState();
-            case NORDIC -> Blocks.STAINED_GLASS_PANE.lightBlue().defaultBlockState();
-            case CLAY -> Blocks.STAINED_GLASS_PANE.yellow().defaultBlockState();
-            case STILT -> Blocks.STAINED_GLASS_PANE.green().defaultBlockState();
-        };
+    /**
+     * Ein Buntglasfenster der Kapelle (seit 3.2.14) in den Farben des Dorfs: Fachwerk Blau und Rot, Nordisch Himmelblau und Weiß,
+     * Lehm Gelb und Orange, Pfahlbau Grün und Hellgrün – die Gruftkapelle des Vampirdorfs Purpur und Rot. Die Scheibe läuft entlang x
+     * (Chor und Turm schauen nach Süden bzw. Norden).
+     */
+    private static BlockState chapelGlass(Arch a, WindowPattern pattern) {
+        DyeColor ground;
+        DyeColor figure;
+        if (a.p.night) {
+            ground = DyeColor.PURPLE;
+            figure = DyeColor.RED;
+        } else {
+            switch (a.style) {
+                case NORDIC -> {
+                    ground = DyeColor.LIGHT_BLUE;
+                    figure = DyeColor.WHITE;
+                }
+                case CLAY -> {
+                    ground = DyeColor.YELLOW;
+                    figure = DyeColor.ORANGE;
+                }
+                case STILT -> {
+                    ground = DyeColor.GREEN;
+                    figure = DyeColor.LIME;
+                }
+                default -> {
+                    ground = DyeColor.BLUE;
+                    figure = DyeColor.RED;
+                }
+            }
+        }
+        return Glassworks.STAINED_WINDOW.get().with(pattern, ground, figure, Direction.Axis.X);
     }
 
     // =====================================================================================

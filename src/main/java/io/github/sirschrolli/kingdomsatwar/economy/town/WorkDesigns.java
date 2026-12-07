@@ -24,7 +24,10 @@ import static io.github.sirschrolli.kingdomsatwar.economy.town.Blueprints.waterC
 import static io.github.sirschrolli.kingdomsatwar.economy.town.Blueprints.window;
 
 import io.github.sirschrolli.kingdomsatwar.economy.town.PlanBuilder.RoofShape;
+import io.github.sirschrolli.kingdomsatwar.glass.GlassBenchBlock;
+import io.github.sirschrolli.kingdomsatwar.glass.WindowPattern;
 import io.github.sirschrolli.kingdomsatwar.registry.BuildingSet;
+import io.github.sirschrolli.kingdomsatwar.registry.Glassworks;
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.AnvilBlock;
@@ -852,5 +855,109 @@ final class WorkDesigns {
         b.entranceAt(-1, 0, -4);
         b.anchor("camera", 1, 1, -1).anchor("look", -2, 1, 3);
         b.anchor("camera2", 5, 11, -1).anchor("look2", 2, 11, -9);
+    }
+
+    // =====================================================================================
+    // Glashütte (seit 3.2.14)
+    // =====================================================================================
+
+    /**
+     * Glashütte (Glasbläser, 1 Bett): eine Halle aus Ziegeln über einem Steinsockel, offen bis unters rote Ziegeldach. Hinten links
+     * glüht der Glasofen – eine Kuppel aus Ziegeln mit dem Feuer darin, aus der der Schornstein übers Dach steigt –, davor der
+     * Glasbläsertisch und der Wasserkessel. Rechts Fässer mit farbigem Glas, Tisch und Stuhl, hinten das Bett. In ihren Wänden zeigt
+     * die Hütte, was sie kann: Buntglasfenster in allen zwölf Mustern, über dem Tor eine Sonne, oben in den Giebeln ein Stern und
+     * eine Krone.
+     */
+    static void glassworks(PlanBuilder b) {
+        BuildingSet roof = ModBlocks.RED_ROOF_TILES;
+        BlockState brick = s(Blocks.BRICKS);
+        b.foundation(-4, -3, 4, 4, fieldstone());
+        b.fill(-4, 0, -3, 4, 0, 4, stone());
+        b.fill(-3, 0, -2, 3, 0, 3, s(Blocks.STONE_BRICKS));
+        // Wände: unten Stein, darüber Ziegel, die Ecken aus Stein
+        b.ring(-4, -3, 4, 4, 1, 1, stone());
+        b.ring(-4, -3, 4, 4, 2, 4, brick);
+        for (int x : new int[] {-4, 4}) {
+            for (int z : new int[] {-3, 4}) {
+                b.fill(x, 1, z, x, 4, z, stone());
+            }
+        }
+        b.air(-3, 1, -2, 3, 9, 3);
+        int ridge = b.gableAlongZ(-4, 4, -3, 4, 5, roof.stairs().get(), Blueprints.roofBlock(roof), brick);
+        // ein Zugbalken quer durch die Halle, daran die Laterne
+        b.fill(-3, 4, 0, 3, 4, 0, beam(Direction.Axis.X));
+        b.hangingLantern(1, 3, 0, Blocks.LANTERN);
+        // der Glasofen: eine Kuppel aus Ziegeln (3 × 3) mit dem Feuer darin; das Ofenloch schaut nach vorn zum Tisch
+        for (int y = 1; y <= 2; y++) {
+            for (int x = -3; x <= -1; x++) {
+                for (int z = 1; z <= 3; z++) {
+                    boolean fire = x == -2 && z == 2;
+                    boolean hole = x == -2 && z == 1;
+                    if (!fire && !hole) {
+                        b.set(x, y, z, brick);
+                    }
+                }
+            }
+        }
+        b.set(-2, 1, 2, litCampfire());
+        b.set(-2, 2, 2, s(Blocks.AIR));
+        b.set(-2, 1, 1, s(Blocks.AIR));
+        b.set(-2, 2, 1, s(Blocks.AIR));
+        for (int x = -3; x <= -1; x++) {
+            for (int z = 1; z <= 3; z++) {
+                if (x == -2 && z == 2) {
+                    continue;
+                }
+                Direction out = x == -3 ? Direction.WEST : x == -1 ? Direction.EAST : z == 1 ? Direction.NORTH : Direction.SOUTH;
+                b.set(x, 3, z, PlanBuilder.stairs(Blocks.BRICK_STAIRS, out.getOpposite(), Half.BOTTOM));
+            }
+        }
+        chimney(b, -2, 2, 3, ridge);
+        // vor dem Ofen der Glasbläsertisch (vorn steht der Glasbläser), daneben der Wasserkessel
+        b.set(-2, 1, -1, Glassworks.GLASS_BENCH.get().defaultBlockState().setValue(GlassBenchBlock.FACING, Direction.NORTH));
+        b.set(-3, 1, -1, waterCauldron());
+        b.set(-3, 1, 0, s(Blocks.SAND));
+        // rechts: Fässer mit farbigem Glas, Tisch und Stuhl, hinten das Bett und die Truhe
+        b.set(3, 1, -2, barrel(Direction.UP));
+        b.set(3, 2, -2, s(Blocks.STAINED_GLASS.red()));
+        b.set(3, 1, -1, barrel(Direction.UP));
+        b.set(3, 2, -1, s(Blocks.STAINED_GLASS.blue()));
+        b.set(2, 1, -2, s(Blocks.STAINED_GLASS.yellow()));
+        b.set(3, 1, 0, ModBlocks.OAK_TABLE.get());
+        b.set(3, 2, 0, Blocks.CANDLE.defaultBlockState().setValue(net.minecraft.world.level.block.CandleBlock.LIT, true));
+        b.set(2, 1, 0, seat(ModBlocks.OAK_CHAIR.get(), Direction.EAST));
+        b.bed(2, 1, 2, Blocks.BED.orange(), Direction.SOUTH);
+        b.chestAt(3, 1, 3, Direction.WEST);
+        // die Fenster: vorn zwei hohe Fenster und über dem Tor die Sonne, an den Seiten und hinten je eins, oben in den Giebeln
+        b.door(0, 1, -3, Blocks.SPRUCE_DOOR, Direction.SOUTH);
+        Direction.Axis front = Direction.Axis.X;
+        Direction.Axis side = Direction.Axis.Z;
+        b.set(-2, 2, -3, glass(WindowPattern.LOZENGE, front));
+        b.set(-2, 3, -3, glass(WindowPattern.ROSE, front));
+        b.set(2, 2, -3, glass(WindowPattern.LOZENGE, front));
+        b.set(2, 3, -3, glass(WindowPattern.LILY, front));
+        b.set(0, 3, -3, glass(WindowPattern.SUN, front));
+        b.set(0, 6, -3, glass(WindowPattern.FRAME, front));
+        b.set(0, 7, -3, glass(WindowPattern.STAR, front));
+        b.set(-4, 2, -1, glass(WindowPattern.SWORD, side));
+        b.set(-4, 3, -1, glass(WindowPattern.DRAGON, side));
+        b.set(4, 2, 1, glass(WindowPattern.SHIELD, side));
+        b.set(4, 3, 1, glass(WindowPattern.CROSS, side));
+        b.set(4, 3, 3, glass(WindowPattern.MOON, side));
+        b.set(1, 3, 4, glass(WindowPattern.FRAME, front));
+        b.set(0, 7, 4, glass(WindowPattern.CROWN, front));
+        // eine Stufe vor dem Tor, Laternen an der Wand
+        step(b, 0, -4, Direction.SOUTH, ModBlocks.MEDIEVAL_STONE.stairs().get());
+        bracketLantern(b, -1, 3, -3, Direction.NORTH, Blocks.LANTERN);
+        bracketLantern(b, 1, 3, -3, Direction.NORTH, Blocks.LANTERN);
+        b.workAt(-2, 1, -2);
+        b.entranceAt(0, 0, -5);
+        b.anchor("bench", -2, 1, -1).anchor("furnace", -2, 1, 2);
+        b.anchor("camera", 2, 1, -2).anchor("look", -2, 1, 2);
+    }
+
+    /** Ein Buntglasfenster in den Farben seines Musters. */
+    private static BlockState glass(WindowPattern pattern, Direction.Axis axis) {
+        return Glassworks.STAINED_WINDOW.get().with(pattern, pattern.ground(), pattern.figure(), axis);
     }
 }
