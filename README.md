@@ -8,6 +8,8 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.2.8 – Manuel der Dungeon Master.** Vor jedem Dungeonschlund, durch den noch niemand ging, steht jetzt **Manuel der Dungeon Master** – ein hochgewachsener Spielleiter mit Spitzhut, Zwirbelbart, dickem Regelwerk und einem leuchtenden Zwanzigseiter über der Schulter. An **Manuels Spieltisch** macht man den Dungeon dahinter schwerer: **Stufe 1** würfelt einen weiteren Fluch oder Segen dazu, **Stufe 2** noch einen und gibt allen Gegnern **die Hälfte mehr Leben**, **Stufe 3** wie Stufe 2 – dann verschwindet Manuel mit einem dreckigen Lachen und **wartet am Ende des Dungeons**. Jede Stufe bringt **mehr Erfahrung** (bis zum Doppelten) und **mehr Beute** (bis zu 120 % mehr). Wer ihn dort anspricht, muss gegen ihn kämpfen: 2.600 Leben, drei Phasen, eine eigene Bossleiste – er wirft **Würfel**, die je nach Zahl platzen (eine 20 ist kritisch, eine 1 ein Patzer, der ihn verwundbar macht), würfelt **Fallen**, **Zufallsbegegnungen** und **Flüche**, schlägt mit dem **Regelbuch** zu, verschanzt sich hinter seinem **Spielleiterschirm** und rast unter der **Natürlichen Zwanzig**. Wer ihn besiegt, bekommt **Manuels Würfel**.
+>
 > **3.2.7 – Dungeon-Beute.** Je tiefer, desto reicher: Jede **Ebene** eines Dungeons legt in den Truhen etwas drauf – oben Eisen, Pfeile und ein wenig Gold, tiefer immer mehr Gold, Edelsteine und Diamanten, **verzauberte Ausrüstung** erst aus Eisen, dann aus Diamant und immer stärker verzaubert, ab der vierten Ebene Goldblöcke, zuunterst **Netheritschrott** – und unten sind die Truhen auch weniger karg. Jede **Dungeonart hat jetzt ihre eigene Beute**, die es nur in ihren Dungeons gibt: in der Gruft die **Grabsichel**, die die Seelen der Gefallenen fängt und in alle Feinde ringsum fahren lässt, und den **Ring der Totenwache**; in der Schmiede den **Glutkernhammer** – ein Sprungschlag schickt eine Glutwelle über den Boden – und das **Essenherz**; im Eisgewölbe den **Raureifbogen** und das **Frostherz**; im versunkenen Tempel den **Gezeitendolch**, der von hinten und im Wasser härter trifft, und die **Tiefenperle** – dazu die alten Waffen in ihrer Heimat. Der **Kompass der Tiefe** zeigt im Dungeon zum Tor des Wächters und danach zur Treppe hinab. **Grabesruhe**, der **Ring der Spiegelbilder** und der **Talisman der Wahrheit** sind jetzt **sehr selten** und liegen nur noch tief unten. Die Beute trägt ihr Zeichen jetzt auch im **Rucksack** (hinaus: gehört dir, Tod: fort), **Münzen wechseln** und **Herstellen** behalten es – und in einen Dungeon kommen **nur Spieler**: keine Ritter, Begleiter, Haustiere oder Reittiere.
 >
 > **3.2.6 – Dungeon-Räume.** Die Dungeons sind **gigantisch** geworden: Eine Ebene ist jetzt bis zu **20 × 20 Felder** groß (gut 280 Blöcke im Geviert), ein Dungeon hat **drei bis sieben Ebenen** – die größten weit über tausend Räume. Und jeder ist **anders aufgebaut**: als **Hallennetz**, als **Labyrinth** voller Gänge und Sackgassen, als **Ring um einen Innenhof**, als **Schacht-Turm** um ein hohes Atrium, als **Höhlensystem** mit Höhlendomen, als **Palast** mit spiegelgleichen Flügeln, als **Zitadelle** mit Mauerringen um den Bergfried oder als **Inseln im Abgrund**, die nur schmale Brücken verbinden. Jeder Raum hat jetzt eine **Form** – Kreuzgewölbe, Tonnengewölbe, Arkaden, Säulen, Senke, Podest, eingestürzt … –, und viele gehen **über mehrere Etagen**: die **Galerie** mit der Leiter hinauf, das **Zwischengeschoss**, die **Turmkammer** mit der Wendeltreppe zur Plattform, die **Emporenhalle**, das **Kirchenschiff** (fünfzehn Blöcke hoch), das **Atrium** mit zwei Galerien übereinander – oben liegt immer eine Truhe. Mit acht Einrichtungen je Kammer und Dungeonart sind das **672 Raumvarianten**. Wer die Halle eines Wächters betritt, hinter dem **kracht das Fallgitter herab**: Raus geht es erst nach dem Sieg – fällt die ganze Gruppe, hebt es sich wieder, und der Wächter erholt sich. **Flügel** lassen sich im Dungeon gar nicht erst öffnen, weder Elytren noch Schwingen. Damit niemand warten muss, entsteht jede Ebene **Raum für Raum im Hintergrund**; die Gegner erwachen erst, wenn du in ihre Nähe kommst, und während du beim Wächter kämpfst, entsteht schon die Ebene darunter.
@@ -566,6 +568,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Manuel der Dungeon Master** (seit 3.2.8): vor jedem unbetretenen Schlund (auch in älteren Welten); Manuels Spieltisch mit vier Stufen (1: ein Fluch oder Segen mehr; 2: zwei mehr und alle Gegner +50 % Leben; 3: wie 2, Manuel wartet am Ende); je Stufe mehr Erfahrung (+25 %, +50 %, doppelt) und Beute (+40 %, +80 %, +120 %); mehrere Flüche je Dungeon (keine Doppelten, keine Widersprüche); Bosskampf am Ende (2.600 Leben, drei Phasen, eigene Bossleiste; W20-Wurf mit Zahlen – 20 kritisch, 1 Patzer –, Fallen, Zufallsbegegnung, Fluch, Regelbuch-Schlag, Spielzug, Spielleiterschirm, Natürliche Zwanzig); Manuels Würfel (geworfen: Patzer, Segen oder kritisch); Fortschritt „Natürliche Zwanzig“ | ✅ fertig |
 | **Dungeon-Beute** (seit 3.2.7): Truhen Etage für Etage besser (je Ebene mehr Gold, Edelsteine und Diamanten, verzauberte Ausrüstung erst aus Eisen, dann aus Diamant und stärker verzaubert, Bücher und Bücher der Tiefe, ab Ebene 4 Goldblöcke, zuunterst Netheritschrott; tiefer weniger karg); je Dungeonart eigene Beute: Grabsichel und Ring der Totenwache (Gruft), Glutkernhammer und Essenherz (Schmiede), Raureifbogen und Frostherz (Eis), Gezeitendolch und Tiefenperle (Versunkenes), dazu Gruftklinge, Frostspeer und Gezeitenanker in ihrer Heimat; Kompass der Tiefe (zum Tor des Wächters, dann zur Treppe hinab); Grabesruhe, Ring der Spiegelbilder und Talisman der Wahrheit sehr selten und nur tief unten; Beute auch im Rucksack gezeichnet, Münzwechsel und Herstellen behalten das Zeichen; nur Spieler in den Dungeon | ✅ fertig |
 | **Dungeon-Räume** (seit 3.2.6): gigantische Dungeons – Ebenen bis 20 × 20 Felder (gut 280 Blöcke), drei bis sieben Ebenen, Bau Raum für Raum im Hintergrund, Gegner erwachen erst in der Nähe; acht Bauformen (Hallennetz, Labyrinth, Ring um den Innenhof, Schacht-Turm, Höhlensystem, Palast, Zitadelle, Inseln im Abgrund mit Brücken); Raumformen (Kreuz- und Tonnengewölbe, Arkaden, Säulen, Senke, Podest, eingestürzt, Galerie, Zwischengeschoss, Turmkammer mit Wendeltreppe, Emporenhalle, Kirchenschiff, Gruftgewölbe, Innenhof, Atrium, Bergfried, Höhlendom, breite, Stufen-, Schutt- und Schluchtgänge, Tunnel, Brücken) mit Truhen auf den oberen Etagen; acht Kammereinrichtungen je Dungeonart, neue Wachstuben, Hallen, Schatzkammern, Schreine und Verstecke – zusammen 672 Raumvarianten; das Fallgitter fällt hinter dem, der die Halle des Wächters betritt (es hebt sich nach dem Sieg, oder wenn niemand mehr darin lebt – dann erholt sich der Wächter); im Dungeon öffnen sich keine Flügel; die Karte zeichnet die großen Ebenen gröber; alte Dungeons entstehen beim nächsten Betreten neu | ✅ fertig |
 | **Dungeons** (seit 3.2.5): Dungeoneingang (auf Land aller Art, etwa alle 600 Blöcke einer) – ein steinernes Tor in der Stirn eines runden Hügels mit Flügelmauern, je nach Gegend Gruftportal, Glutportal, Frosttor oder Flutentor; vier Dungeonwelten (Gruft, Feuerschmiede, Eisgewölbe, versunkener Tempel – ohne Himmel, mit eigenem Dunst, eigenen Teilchen und Klängen), je Art drei Bauweisen und acht Namen; hinter jedem Tor ein eigener Dungeon aus drei bis fünf Ebenen zu 8 × 8 bis 10 × 10 Feldern (je 14 Blöcke): Ankunft mit dem Tor zurück, Kammern in vier Spielarten je Art, Wachstuben, Säulenhallen, Festsäle, Statuenhallen, Gänge, Schatzkammern, Schreine, verborgene Kammern hinter Geheimtüren, Spiegelkammern mit den eigenen Spiegelbildern; je Ebene ein Wächter vor dem Gitter zur Wendeltreppe (tiefer stärker; er trägt den Gewölbeschlüssel), ganz unten der Endgegner (Morvan der Gruftkönig, Runenwächter, Grumbold der Trollvater, Kapitän Schwarzflut) vor Schatzkammer und Rückweg; Fallen (Stachelfelder, Pfeilgalerien, Düsenfelder, Abgründe mit Bröckelpfaden); über jedem Dungeon ein verborgener Fluch oder Segen (41 Flüche, 17 Segen, für Gruppen 14 Flüche und 5 Segen); Tod: Dungeonbeute verloren, vom Mitgebrachten die Hälfte; Beute nur aus Dungeons (Gruftklinge, Frostspeer, Gezeitenanker, Wächterrüstung, Fallenfinder-Amulett, Ring der Spiegelbilder, Talisman der Wahrheit, Schriftrolle der Heimkehr, Gewölbeschlüssel und verschlossene Schatztruhen, Seelenglöckchen, vier Trophäen, Goldkelch, Juwelenkrone, Edelsteinschatulle, vier Bücher der Tiefe); kein Bauen, kein Abbauen, keine Elytren, keine Enderperlen und Chorusfrüchte; drei Fortschritte; `/kaw structure dungeon` | ✅ fertig |
@@ -807,6 +810,56 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.2.8: Manuel der Dungeon Master
+
+**Manuel am Schlund.** Vor jedem Dungeonschlund, durch den noch niemand gegangen ist, steht jetzt **Manuel der Dungeon Master**: ein
+hochgewachsener Spielleiter im violetten Mantel mit Goldborten und eingestickten Würfeln, mit Spitzhut, Zwirbelbart und einem
+schiefen Grinsen; in der linken Hand hält er das dicke Regelwerk, über seiner rechten Schulter dreht sich ein leuchtender
+Zwanzigseiter. Sein Name steht über ihm, und er ist dort unverwundbar. Auch vor die Schlunde älterer Welten stellt er sich mit der
+Zeit. Sobald jemand durch den Schlund gegangen ist, ist er fort.
+
+**Manuels Spieltisch.** Wer ihn anspricht (Rechtsklick), sieht auf violettem Samt vier Karten – eine je Stufe. Was man wählt, gilt für
+den Dungeon, der dahinter entsteht, sobald der Erste hindurchgeht (bis dahin lässt sich die Wahl ändern):
+
+| Stufe | Name | schwerer | Lohn |
+|---|---|---|---|
+| 0 | Wie gewürfelt | – | – |
+| 1 | Ein Fluch mehr | ein weiterer Fluch oder Segen (Zufall) | +25 % Erfahrung, +40 % Beute |
+| 2 | Harte Brocken | zwei weitere Flüche oder Segen, alle Gegner +50 % Leben | +50 % Erfahrung, +80 % Beute |
+| 3 | Manuels Kampagne | wie Stufe 2 – und Manuel wartet am Ende | doppelte Erfahrung, +120 % Beute, Manuels Würfel |
+
+Die Extras würfelt Manuel: meist einen Fluch, manchmal einen Segen, nie doppelt und nie einen, der einem anderen widerspricht (Ewige
+Nacht und Katzenaugen gibt es nicht zusammen); Flüche für Gruppen nur, wenn mehrere spielen. Mehr Erfahrung heißt mehr
+Heldenerfahrung für alles, was man im Dungeon tut; mehr Beute heißt zusätzliche Würfe aus den Dungeontruhen (und sie sind weniger
+karg). Wer den Dungeon betritt, liest unter seinem Namen die Stufe. **Stufe 3** will zweimal angeklickt sein – dann verschwindet
+Manuel mit einem dreckigen Lachen in einer Rauchwolke.
+
+**Am Ende des Dungeons.** Fällt auf Stufe 3 der Endgegner, hallt ein Kichern durch die Halle: Manuel tritt in ihre Mitte und wartet.
+Wer ihn anspricht, muss gegen ihn kämpfen – „Würfelt Initiative!“. Er ist stark, etwas schwächer als Schrolli der Schöpfer: 2.600
+Lebenspunkte (mit mehreren Spielern mehr), dicke Rüstung, eine eigene **Bossleiste** (sein Spielleiterschirm hinter dem Bildnis,
+Würfel auf und unter der Leiste, ein Zwanzigseiter als Spitze) und drei Phasen. Seine Künste:
+
+- **W20-Wurf:** Er wirft einen großen Zwanzigseiter im Bogen; der springt auf, bleibt liegen (oder an einem Spieler hängen) und zeigt
+  seine Zahl. Je höher, desto weiter und härter platzt er – eine **20** ist **kritisch** (ein Feuerkreis), eine **1** ein **Patzer**:
+  Der Würfel zerfällt, und Manuel nimmt drei Sekunden lang anderthalbfachen Schaden.
+- **Fallen würfeln:** Drei (später vier) Linien quer durch die Halle glühen rot – dann schnellen Stacheln heraus.
+- **Zufallsbegegnung:** In Rauchkreisen stehen Gegner der Dungeonart (höchstens sechs zugleich).
+- **Fluch** (unter 60 %): Aus dem Regelwerk ein Fluch für alle in der Halle, zehn Sekunden lang: Bleierne Glieder, Kraftlos, Ewige Nacht,
+  Wolfshunger, Lahme Arme oder Schale Tränke.
+- **Regelbuch-Schlag:** das Buch hoch über den Kopf, dann zu Boden – ein Bebenring läuft hinaus (wer springt, entgeht ihm).
+- **Spielzug:** in einer Rauchwolke hinter seinen Gegner, dann ein Hieb.
+- **Spielleiterschirm** (unter 60 %): Er klappt den Schirm vor sich auf – von vorn prallen Pfeile ab, Hiebe dringen kaum durch; über den
+  Schirm fliegen Würfel.
+- **Natürliche Zwanzig** (unter 25 %): Er hebt den Würfel über den Kopf, schimmert golden und rast zwölf Sekunden lang (härtere Schläge,
+  seine Würfel zeigen mindestens eine 10).
+
+Ist niemand mehr am Tisch, heilt er sich und wartet wieder. Besiegt lässt er **Manuels Würfel** fallen (immer), dazu Gold und
+Edelsteine, selten einen Herzkristall – und es gibt den Fortschritt **„Natürliche Zwanzig“**. Er kommt nicht wieder.
+
+**Manuels Würfel.** Wer ihn wirft (Rechtsklick), dem fällt eine Zahl: Eine **1** ist ein Patzer (kurz langsam und schwach), **2 bis 9**
+ein kleiner Segen (Tempo, Eile, Sprungkraft oder Nachtsicht), **10 bis 19** ein guter (Stärke, Widerstand, Regeneration, schneller
+Schritt oder Absorption), eine **20** macht stark: Stärke II, Widerstand und Regeneration II. Danach braucht er fünf Minuten.
 
 ### Neu in 3.2.7: Dungeon-Beute
 
@@ -7206,8 +7259,9 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    ([docs/ABENTEUER.md](docs/ABENTEUER.md)); seit 3.2.0 Burg und Garten mit den Burgmodulen ([docs/BURG.md](docs/BURG.md)), seit 3.2.1 Gärten und
    Statuen und das große Heckenlabyrinth, seit 3.2.2 die Spiegelwelt, seit 3.2.3 Geheimgänge, seit 3.2.4 Kerker und Lösegeld, seit
    3.2.5 die Dungeons, seit 3.2.6 die Dungeon-Räume (gigantisch, acht Bauformen, Räume über mehrere Etagen), seit 3.2.7 die
-   Dungeon-Beute (Etage für Etage besser, eigene Beute je Dungeonart), als Nächstes Manuel der Dungeon Master, dann der Dungeonhändler,
-   neue Flüche, die Dungeon-Monster und die Herberge ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
+   Dungeon-Beute (Etage für Etage besser, eigene Beute je Dungeonart), seit 3.2.8 Manuel der Dungeon Master (Stufen am Schlund,
+   Bosskampf am Ende), als Nächstes der Dungeonhändler, dann neue Flüche, die Dungeon-Monster und die Herberge
+   ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
    eingebauter Bauplan und als .litematic) sind fertig.

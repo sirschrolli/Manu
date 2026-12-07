@@ -655,3 +655,61 @@ Rücken, Ring: hinaus ohne Zeichen, Tod ohne Beute, mit allem Mitgebrachten), `d
 Feld des Inventars mit Umschalt-Klick – aus Beute wird Beute, aus Eigenem Eigenes) und `dungeon_only_players` (im Boot kein
 Durchkommen, zu Fuß hinein, der Papagei bleibt draußen, ein gezähmter Schneeleopard im Dungeon wartet bald vor dem Schlund).
 Vorführung: `halten` mit den neuen Waffen, `dungeon_beute` (die Waffenkammer der vier Dungeonarten).
+
+## Manuel der Dungeon Master (3.2.8)
+
+**Mehrere Flüche je Dungeon** (`DungeonBane`, `DungeonWorlds.Dungeon`): Zum Fluch (`bane`) kommt die Stufe `Mastery(level, extra,
+manuel)` – `extra` sind die Ids der Flüche und Segen, die Manuel dazuwürfelt; `banes()` ist die ganze Liste, `has(bane)` fragt danach
+(Bauen, Fallen, Gegner, Truhen, Gruppen, Client: alles läuft jetzt über `has`). `DungeonBane.rollExtra` würfelt mit gut gemischtem
+Samen (`RandomSupport.mixStafford13`) wie gewöhnlich drei von vier einen Fluch – nie doppelt, nie einer, der einem geltenden
+widerspricht (`clashes`: Ewige Nacht mit Katzenaugen, Lichtträger und Flackernden Lichtern; Gläserne Knochen mit Federfall; Dünne
+Haut mit Eisenhaut …), Flüche für Gruppen nur, wenn mehrere spielen. Was ein Spieler gerade trägt, merkt sich sein Anhang als Liste von Ids.
+
+**Die Stufen** (`DungeonMastery`, höchstens `MAX` 3): `extraBanes` 0/1/2/2; ab Stufe 2 `toughen` – jeder Gegner, den
+`DungeonFurnisher.create` weckt, bekommt den Modifikator `dungeon_mastery` (+50 %, `ADD_MULTIPLIED_TOTAL`) und volles Leben;
+Heldenerfahrung ×1/1,25/1,5/2 (`HeroLevel.award` → `scaleExperience`, nach der Stelle des Spielers); Beute (`LeanLootModifier.mastery`)
+je Stufe 40 % weitere Würfe derselben Dungeontabelle (die `needed`-Pools nicht), und die Kargheit je Stufe um `MILDNESS` (0,08) milder.
+
+**Am Schlund** (`entity/dungeon/DungeonMasterEntity`, Modus `GATE`): `DungeonSite.manuel` stellt ihn beim Bauen des Eingangs davor,
+`DungeonGateBlock.randomTick` → `DungeonMasterTable.ensure` vor ältere und selbst gesetzte Schlunde (der unterste Block, kein Dungeon
+dahinter, nicht schon Stufe 3, kein Manuel im Umkreis von 16). Er steht `spotBefore` (drei vor dem Tor auf der offenen Seite, zwei zur
+Seite), ist unverwundbar, bleibt im Umkreis von acht Blöcken und geht, sobald ein Dungeon dahinter steht, Stufe 3 gewählt ist oder der
+Schlund fehlt. Rechtsklick: `OpenDungeonMasterPayload` → `DungeonMasterScreen` („Manuels Spieltisch“, `textures/gui/dungeon_master.png`
+aus `tools/dungeon_master_textures.py`); Klick auf eine Karte (Tasten 0–3, Stufe 3 zweimal) → `DungeonMasterChoicePayload` →
+`DungeonMasterTable.choose` (Modus, Abstand ≤ 10, Stufe 0–3; steht der Dungeon schon: „Zu spät“). Die Wahl liegt in
+`DungeonWorlds.choices` (`Choice(level, gate, stage)`, gilt im Umkreis von sechs Blöcken des Tors) und wird beim `create` verbraucht.
+Beim Hineingehen steht die Stufe unter dem Namen (`title.kingdomsatwar.dungeon.mastery.N`).
+
+**Am Ende** (`DungeonMastery.endgame`, von `guardianFallen`, wenn der letzte Wächter fällt): Auf Stufe 3 und solange `manuel` 0 ist,
+steht er in der Mitte der Halle des Endgegners (`hall`), Modus `WAITING`, Stand `WAITING`. Rechtsklick → `challenge`: Modus `BOSS`
+(verwundbar, Bossleiste `boss.kingdomsatwar.dungeon_master`), Stand `FIGHTING`; ohne Gegner nach `GIVE_UP` (30 s) heilt er sich und
+wartet wieder in der Halle. Tod → Stand `BEATEN`, Fortschritt `adventure/dungeon_master` für alle im Umkreis von 40, Beute
+(`entities/dungeon_master`): Manuels Würfel immer, 3–6 Goldmünzen, 1–3 Edelsteine, `hearts(1)`.
+
+**Der Kampf**: 2.600 Leben (`BossHealth`, `PartyBoss`), Rüstung 20 und Härte 8, Rückstoß 95 %, Nahkampf 14; Phasen bei 60 % (Lachen;
+dazu Schirm und Fluch) und 25 % (Natürliche Zwanzig: zwölf Sekunden Raserei – Schaden ×1,25, Würfel mindestens 10, halbe Pausen).
+Künste (`choose` nach Abstand und Phase, nie zweimal dieselbe): `DIE` (`MasterDieEntity`: im Bogen, springt zweimal auf oder bleibt an
+einem Spieler hängen, zeigt 1–20 als Namen; nach 16 Ticks platzt er im Umkreis 1,8 + 0,12·Zahl mit 3 + 0,55·Zahl Schaden – gemessen bis
+zum nächsten Punkt des Getroffenen –, 20: kritisch, Umkreis 5, 18 Schaden, Feuer; 1: Patzer, Manuel drei Sekunden ×1,5 verwundbar),
+`TRAPS` (drei bzw. vier Linien durch das Ziel, 1,5 s rote Warnung, dann Stacheln, 11), `ENCOUNTER` (zwei bzw. drei Gegner der
+Dungeonart, `DungeonFurnisher.monster`, höchstens sechs mit `kaw_manuel_summon`), `CURSE` (zehn Sekunden: Langsamkeit II, Schwäche II,
+Dunkelheit, Hunger III, Abbaulähmung II oder Übelkeit), `SLAM` (Warnscheibe, dann ein Bebenring bis 7,5 – nur wer am Boden steht,
+12), `MOVE` (hinter das Ziel), `SCREEN` (sechs Sekunden: von vorn prallen Geschosse ab, Hiebe zu 30 %; alle 32 Ticks ein Würfel),
+`NAT20`, `MELEE`, `LAUGH`. Getroffen wird, wer `hittable` ist: Spieler (nicht Kreativ oder Zuschauer) und Lebewesen, die keine Mobs sind.
+
+**Aussehen** (`tools/entitygen/models/dungeon_master.py`, `master_die.py`): Knochen `body`, `chest`, `head` mit `hat`/`hat_mid`/
+`hat_tip`, `collar`, `cape`, `robe`, Arme mit `book` links, `die` (schwebt, zwei verdrehte Quader), `screen` mit `screen_left`/
+`screen_right` (nur im Kampf: klappt aus dem Boden hoch). `DungeonMasterModel` gibt jeder Kunst ihre Haltung, `DungeonMasterRenderer`
+das Leuchten (unter der Natürlichen Zwanzig golden) und den Namen außerhalb des Kampfs; `MasterDieRenderer` dreht über den
+Pose-Stapel. Bossleiste: Stil `dungeon_master` (`tools/bossbar_textures.py`, `deco_dungeon_master`).
+
+**Manuels Würfel** (`dungeon/spoils/MasterDieItem`): 1 – Langsamkeit und Schwäche (10 s); 2–9 – Tempo, Eile oder Sprungkraft (60 s),
+Nachtsicht (120 s); 10–19 – Stärke, Widerstand, Absorption (45 s), Tempo II (45 s), Regeneration (15 s); 20 – Stärke II und Widerstand
+(30 s), Regeneration II (10 s). Abklingzeit fünf Minuten.
+
+Tests (`DungeonMasterGameTests`): `dungeon_master_banes` (Extras ohne Doppelte, Widersprüche und Gruppenflüche allein; drei von vier
+ein Fluch; Ids hin und zurück), `dungeon_master_choice` (einer vor dem Schlund, unverwundbar; falsche Stufe abgelehnt; Stufe 2 gemerkt
+und beim Entstehen verbraucht; er geht und kommt nicht wieder), `dungeon_master_max_stage` (Stufe 3: fort, nicht wieder; der Dungeon
+mit zwei Extras), `dungeon_master_stages` (Leben, Erfahrung, Extras je Stufe), `dungeon_master_endgame` (er wartet in der Halle, einmal;
+angesprochen der Kampf; nach dem Lachen verwundbar; besiegt: Würfel, Fortschritt, nicht wieder) und `dungeon_master_die` (der Würfel
+fliegt, zeigt eine Zahl, platzt und trifft; der Gegenstand). Vorführung: `manuel`, `halten` (Manuels Würfel).

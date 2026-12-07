@@ -383,6 +383,8 @@ final class Showcase {
                         BaneShowcase.banes(steps);
                     } else if (scene.equals("dungeon_raeume")) {
                         DungeonRoomShowcase.rooms(steps);
+                    } else if (scene.equals("manuel")) {
+                        ManuelShowcase.manuel(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {

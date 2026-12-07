@@ -286,9 +286,9 @@ final class HoldShowcase {
                 "shepherd_crook", "soul_scythe", "star_bow", "star_fishing_rod", "steel_axe", "steel_buckler", "steel_double_axe",
                 "steel_halberd", "steel_hoe", "steel_pickaxe", "steel_shovel", "steel_sword", "surveyors_rod", "tower_shield",
                 "troll_club", "vein_breaker",
-                // die Beute der Dungeons (3.2.5), seit 3.2.7 die Waffen der Dungeonarten und der Kompass der Tiefe
+                // die Beute der Dungeons (3.2.5), seit 3.2.7 die Waffen der Dungeonarten und der Kompass der Tiefe, seit 3.2.8 Manuels Würfel
                 "crypt_blade", "tide_anchor", "frost_spear", "vault_key", "soul_chime", "return_scroll", "grave_sickle", "ember_hammer",
-                "tide_dagger", "depth_compass")
+                "tide_dagger", "depth_compass", "master_die")
                 .stream().map(n -> "kingdomsatwar:" + n).toList();
     }
 }

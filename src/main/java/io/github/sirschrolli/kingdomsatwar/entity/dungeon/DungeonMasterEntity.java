@@ -291,6 +291,35 @@ public class DungeonMasterEntity extends Monster implements io.github.sirschroll
         }
     }
 
+    // =====================================================================================
+    // Für Vorführungen
+    // =====================================================================================
+
+    /** Der Kampf beginnt gegen {@code target} (ohne Lachen, ohne dass er von selbst eine Kunst wählt – die gibt {@link #forceAttack} vor). */
+    public void fightForShow(LivingEntity target) {
+        this.setMode(Mode.BOSS);
+        this.setTarget(target);
+        this.lonely = 0;
+        this.phase = 2;
+        this.cooldown = 100000;
+    }
+
+    /** Beginnt sofort diese Kunst ({@link Attack#NONE} beendet die laufende); danach wählt er nichts von selbst. */
+    public void forceAttack(Attack attack) {
+        if (attack == Attack.NONE) {
+            if (this.attack != Attack.NONE) {
+                this.end();
+            }
+        } else {
+            this.begin(attack);
+        }
+        this.cooldown = 100000;
+        if (attack != Attack.NAT20) {
+            this.rage = 0;
+            this.entityData.set(DATA_RAGE, false);
+        }
+    }
+
     /** Ein Satz Manuels an alle in der Nähe. */
     void say(ServerLevel level, Component text) {
         Component line = Component.translatable("message.kingdomsatwar.dungeon_master.says", this.getDisplayName(), text).withColor(DungeonMastery.COLOR);
