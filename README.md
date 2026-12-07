@@ -1202,13 +1202,13 @@ fortschiebt, findet ihn bald wieder dort), und fehlt er einmal (`/kill`), tritt 
 **Seine Waren** – alles für die Dungeons, alles sehr teuer (Rabatt nur durch Ansehen; er gehört keinem Reich, also auch kein Aufschlag im
 Krieg; mit „Härte“ wie jeder Händler teurer, Karten doppelt):
 
-| Ware | Preis (seit 3.3.3 doppelt so hoch) |
+| Ware | Preis (seit 3.3.3 – vorher die Hälfte, beim Kompass ein Viertel) |
 |---|---|
 | **Karte zu einem Dungeon** | 4 Gold |
 | **Gewölbeschlüssel** | 8 Gold |
 | **Schriftrolle der Heimkehr** | 6 Gold |
 | **Seelenglöckchen** | 8 Gold |
-| **Kompass der Tiefe** | 10 Gold |
+| **Kompass der Tiefe** | 20 Gold |
 | **Fallenfinder-Amulett** | 12 Gold |
 
 **Die Karten.** Eine Karte zu einem Dungeon entsteht erst beim Kauf: Sie führt zum nächsten Dungeoneingang, durch dessen Schlund noch

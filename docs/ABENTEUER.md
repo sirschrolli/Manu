@@ -723,7 +723,7 @@ fort: alle zwei Sekunden zurück), Seelenlaterne in der Hand (fällt nicht), unv
 schiebbar, verschwindet nie. Handel wie beim fahrenden Händler: `Trading.open`, Handelsgrenze und Pause in Echtzeit, Rabatt nur durch
 Ansehen (`Trading.discount` gibt Reichsrabatt und Kriegsaufschlag nur `VillagerEntity`); Vampire weist er ab. Angebote
 (`DungeonTrader.offers`, Bronze; seit 3.3.3 das Doppelte): Karte `DungeonMaps.OFFER` 324, Gewölbeschlüssel 648, Schriftrolle der
-Heimkehr 486, Seelenglöckchen 648, Kompass der Tiefe 810, Fallenfinder-Amulett 972. Aussehen: `DungeonTraderRenderer` (Bürgermodell mit `HOOD | ROBE | QUIVER |
+Heimkehr 486, Seelenglöckchen 648, Kompass der Tiefe 1620 (20 Gold), Fallenfinder-Amulett 972. Aussehen: `DungeonTraderRenderer` (Bürgermodell mit `HOOD | ROBE | QUIVER |
 POUCH`), Häute `dungeon_trader_1..3` aus `tools/generate_villagers.py` (`dungeon_trader`), Spawn-Ei aus `tools/items_eggs.py`.
 
 **Die Stände** (`dungeon/DungeonTraders`): alle drei Sekunden je Spieler (kein Zuschauer) die Dörfer im Umkreis von 80
