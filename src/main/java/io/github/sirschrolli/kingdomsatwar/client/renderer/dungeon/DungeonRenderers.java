@@ -4,7 +4,9 @@ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.client.model.geom.DungeonMasterGeometry;
 import io.github.sirschrolli.kingdomsatwar.client.model.geom.MasterDieGeometry;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.BoneCallerModel;
+import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.CoralGolemModel;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.CryptCrawlerModel;
+import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.DeepEelModel;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.DungeonMonsterRenderer;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.FrostSpiritModel;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.FrostTortoiseModel;
@@ -12,6 +14,8 @@ import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.Grave
 import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.HammerThrallModel;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.IceSpiderModel;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.RimeWolfModel;
+import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.ShellWarriorModel;
+import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.SiltKrakenModel;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.SlagGolemModel;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.SootWingModel;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.SparkImpModel;
@@ -37,6 +41,10 @@ public final class DungeonRenderers {
     public static final ModelLayerLocation ICE_SPIDER = layer("ice_spider");
     public static final ModelLayerLocation RIME_WOLF = layer("rime_wolf");
     public static final ModelLayerLocation FROST_TORTOISE = layer("frost_tortoise");
+    public static final ModelLayerLocation SHELL_WARRIOR = layer("shell_warrior");
+    public static final ModelLayerLocation DEEP_EEL = layer("deep_eel");
+    public static final ModelLayerLocation CORAL_GOLEM = layer("coral_golem");
+    public static final ModelLayerLocation SILT_KRAKEN = layer("silt_kraken");
 
     private DungeonRenderers() {}
 
@@ -59,6 +67,10 @@ public final class DungeonRenderers {
         event.registerLayerDefinition(ICE_SPIDER, io.github.sirschrolli.kingdomsatwar.client.model.geom.IceSpiderGeometry::createLayer);
         event.registerLayerDefinition(RIME_WOLF, io.github.sirschrolli.kingdomsatwar.client.model.geom.RimeWolfGeometry::createLayer);
         event.registerLayerDefinition(FROST_TORTOISE, io.github.sirschrolli.kingdomsatwar.client.model.geom.FrostTortoiseGeometry::createLayer);
+        event.registerLayerDefinition(SHELL_WARRIOR, io.github.sirschrolli.kingdomsatwar.client.model.geom.ShellWarriorGeometry::createLayer);
+        event.registerLayerDefinition(DEEP_EEL, io.github.sirschrolli.kingdomsatwar.client.model.geom.DeepEelGeometry::createLayer);
+        event.registerLayerDefinition(CORAL_GOLEM, io.github.sirschrolli.kingdomsatwar.client.model.geom.CoralGolemGeometry::createLayer);
+        event.registerLayerDefinition(SILT_KRAKEN, io.github.sirschrolli.kingdomsatwar.client.model.geom.SiltKrakenGeometry::createLayer);
     }
 
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -91,5 +103,13 @@ public final class DungeonRenderers {
                 new RimeWolfModel(context.bakeLayer(RIME_WOLF)), 0.5f, "rime_wolf"));
         event.registerEntityRenderer(ModEntities.FROST_TORTOISE.get(), context -> new DungeonMonsterRenderer<>(context,
                 new FrostTortoiseModel(context.bakeLayer(FROST_TORTOISE)), 0.8f, "frost_tortoise", 1.3f));
+        event.registerEntityRenderer(ModEntities.SHELL_WARRIOR.get(), context -> new DungeonMonsterRenderer<>(context,
+                new ShellWarriorModel(context.bakeLayer(SHELL_WARRIOR)), 0.5f, "shell_warrior"));
+        event.registerEntityRenderer(ModEntities.DEEP_EEL.get(), context -> new DungeonMonsterRenderer<>(context,
+                new DeepEelModel(context.bakeLayer(DEEP_EEL)), 0.5f, "deep_eel", 1.2f));
+        event.registerEntityRenderer(ModEntities.CORAL_GOLEM.get(), context -> new DungeonMonsterRenderer<>(context,
+                new CoralGolemModel(context.bakeLayer(CORAL_GOLEM)), 0.9f, "coral_golem"));
+        event.registerEntityRenderer(ModEntities.SILT_KRAKEN.get(), context -> new DungeonMonsterRenderer<>(context,
+                new SiltKrakenModel(context.bakeLayer(SILT_KRAKEN)), 0.6f, "silt_kraken"));
     }
 }

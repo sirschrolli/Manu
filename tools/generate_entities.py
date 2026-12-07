@@ -44,7 +44,8 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               mud_ball, vampire, raven, owl,
                               dungeon_master, master_die,
                               grave_warden, crypt_crawler, bone_caller, wailing_spirit, slag_golem, spark_imp, hammer_thrall,
-                              soot_wing, frost_spirit, ice_spider, rime_wolf, frost_tortoise)
+                              soot_wing, frost_spirit, ice_spider, rime_wolf, frost_tortoise, shell_warrior, deep_eel, coral_golem,
+                              silt_kraken)
 from entitygen.paint import paint_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -609,6 +610,14 @@ DUNGEON_MONSTERS = [
      "mit Kiefer (jaw) und Ohren, vier Beine, Schwanz mit gefrorener Spitze (tail, tail_tip)."),
     (frost_tortoise, "FrostTortoiseGeometry", "Geometrie des Frostpanzers (3.2.11): Panzer (shell) mit Eisstacheln (spike_0..9), "
      "Kopf mit Schnabel, vier stämmige Beine, kurzer Schwanz."),
+    (shell_warrior, "ShellWarriorGeometry", "Geometrie des Muschelkriegers (3.2.11): Fischmensch mit Muschelpanzer und Schulterstücken, "
+     "Fischkopf mit Kamm (crest) und Kiemenflossen, Korallendreizack (trident) rechts, Muschelschild (shield) links."),
+    (deep_eel, "DeepEelGeometry", "Geometrie des Tiefenaals (3.2.11): Kopf mit Kiefer (jaw), Leib als Kette von Gliedern (body, seg1, "
+     "seg2, seg3, tail) mit Flossensaum und Schwanzflosse."),
+    (coral_golem, "CoralGolemGeometry", "Geometrie des Korallengolems (3.2.11): gebeugter Riese aus Korallenstein mit Riff auf dem "
+     "Buckel (coral_*), Hirnkorallen-Höcker, Seestern, langen Armen mit Seepockenfäusten."),
+    (silt_kraken, "SiltKrakenGeometry", "Geometrie des Schlickkraken (3.2.11): Kopf mit Augen, geneigter Mantel (mantle), acht Arme "
+     "(tentacle_0..7 mit tentacle_<k>_tip)."),
 ]
 
 

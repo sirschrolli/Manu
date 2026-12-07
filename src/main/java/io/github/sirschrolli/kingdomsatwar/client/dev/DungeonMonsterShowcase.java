@@ -62,7 +62,11 @@ final class DungeonMonsterShowcase {
             new Actor("frost_spirit", ModEntities.FROST_SPIRIT, DungeonTheme.ICE, 3.6, 1.8, new int[] {-1, 9, 26}),
             new Actor("ice_spider", ModEntities.ICE_SPIDER, DungeonTheme.ICE, 3.4, 1.6, new int[] {4, 11}),
             new Actor("rime_wolf", ModEntities.RIME_WOLF, DungeonTheme.ICE, 3.0, 1.3, new int[] {4, 16, 10}),
-            new Actor("frost_tortoise", ModEntities.FROST_TORTOISE, DungeonTheme.ICE, 3.6, 1.6, new int[] {5, 14}));
+            new Actor("frost_tortoise", ModEntities.FROST_TORTOISE, DungeonTheme.ICE, 3.6, 1.6, new int[] {5, 14}),
+            new Actor("shell_warrior", ModEntities.SHELL_WARRIOR, DungeonTheme.SUNKEN, 3.6, 1.7, new int[] {7, 8, -1, 13}),
+            new Actor("deep_eel", ModEntities.DEEP_EEL, DungeonTheme.SUNKEN, 3.4, 1.6, new int[] {4, 16, 10}),
+            new Actor("coral_golem", ModEntities.CORAL_GOLEM, DungeonTheme.SUNKEN, 4.4, 1.8, new int[] {6, 15, 19}),
+            new Actor("silt_kraken", ModEntities.SILT_KRAKEN, DungeonTheme.SUNKEN, 2.8, 1.3, new int[] {4, 9, 14}));
 
     /** Die vorgeführten Gegner; mit {@code -Dkingdomsatwar.gegner=forge,ice} nur die dieser Dungeonarten. */
     static final List<Actor> ACTORS = only(System.getProperty("kingdomsatwar.gegner", ""));

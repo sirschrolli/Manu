@@ -1043,6 +1043,22 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.FrostTortoise>> FROST_TORTOISE =
             ENTITIES.registerEntityType("frost_tortoise", io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.FrostTortoise::new,
                     MobCategory.MONSTER, builder -> builder.sized(1.5f, 1.4f).eyeHeight(0.9f).clientTrackingRange(10));
+    /** Muschelkrieger (Versunken): Fischmensch mit Dreizack und Muschelschild. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.ShellWarrior>> SHELL_WARRIOR =
+            ENTITIES.registerEntityType("shell_warrior", io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.ShellWarrior::new,
+                    MobCategory.MONSTER, builder -> builder.sized(0.7f, 2.0f).eyeHeight(1.75f).clientTrackingRange(10));
+    /** Tiefenaal (Versunken): langer Aal, schwimmt, Stromschlag. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.DeepEel>> DEEP_EEL =
+            ENTITIES.registerEntityType("deep_eel", io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.DeepEel::new,
+                    MobCategory.MONSTER, builder -> builder.sized(0.9f, 0.5f).eyeHeight(0.3f).clientTrackingRange(10));
+    /** Korallengolem (Versunken): Riese aus Korallenstein; Korallenhagel und Flutwelle. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.CoralGolem>> CORAL_GOLEM =
+            ENTITIES.registerEntityType("coral_golem", io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.CoralGolem::new,
+                    MobCategory.MONSTER, builder -> builder.sized(1.3f, 2.1f).eyeHeight(1.6f).clientTrackingRange(10));
+    /** Schlickkrake (Versunken): kleiner Krake; Tinte und Griff. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SiltKraken>> SILT_KRAKEN =
+            ENTITIES.registerEntityType("silt_kraken", io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SiltKraken::new,
+                    MobCategory.MONSTER, builder -> builder.sized(0.9f, 0.9f).eyeHeight(0.6f).clientTrackingRange(10));
     /** Das Spiegelbild (3.2.2): die Gestalt des Spielers mit einem Gegenstand aus seinem Inventar, nur mit demselben zu treffen. */
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity>> MIRROR_IMAGE =
             ENTITIES.registerEntityType("mirror_image", io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity::new,
@@ -1119,6 +1135,10 @@ public final class ModEntities {
         event.put(ICE_SPIDER.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.IceSpider.createAttributes().build());
         event.put(RIME_WOLF.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.RimeWolf.createAttributes().build());
         event.put(FROST_TORTOISE.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.FrostTortoise.createAttributes().build());
+        event.put(SHELL_WARRIOR.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.ShellWarrior.createAttributes().build());
+        event.put(DEEP_EEL.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.DeepEel.createAttributes().build());
+        event.put(CORAL_GOLEM.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.CoralGolem.createAttributes().build());
+        event.put(SILT_KRAKEN.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SiltKraken.createAttributes().build());
         event.put(MIRROR_IMAGE.get(), io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity.createAttributes().build());
         event.put(PIRATE.get(), io.github.sirschrolli.kingdomsatwar.entity.pirate.PirateEntity.createAttributes().build());
         event.put(PIRATE_CAPTAIN.get(), io.github.sirschrolli.kingdomsatwar.entity.pirate.PirateCaptainEntity.createAttributes().build());

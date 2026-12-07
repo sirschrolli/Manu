@@ -230,9 +230,16 @@ public abstract class DungeonMonster extends Monster {
         return 1.0;
     }
 
+    /** Treibt es im Wasser nach oben (sonst taucht es, wie Aal und Krake)? */
+    protected boolean floats() {
+        return true;
+    }
+
     @Override
     protected void registerGoals() {
-        this.goalSelector.addGoal(0, new FloatGoal(this));
+        if (this.floats()) {
+            this.goalSelector.addGoal(0, new FloatGoal(this));
+        }
         this.registerOwnGoals();
         if (this.melee()) {
             this.goalSelector.addGoal(4, new MeleeAttackGoal(this, this.chaseSpeed(), true) {
