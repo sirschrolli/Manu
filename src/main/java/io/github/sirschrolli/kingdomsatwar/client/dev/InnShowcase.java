@@ -195,10 +195,10 @@ final class InnShowcase {
             pilgrim.snapTo(bed.getX() + 0.5, bed.getY(), bed.getZ() + 0.5, 0.0f, 0.0f);
             pilgrim.startSleeping(bed);
             KingdomsAtWar.LOGGER.info("[Showcase] Herberge: der Pilger schläft in {}", bed);
-            // die Kamera schräg vor dem Fußende (an der Wand zum Flur), der Blick übers Bett zum Kissen
+            // die Kamera neben dem Bett (zwischen Bett und Truhe), der Blick schräg hinab aufs Gesicht im Kissen
             Vec3 pillow = Vec3.atBottomCenterOf(bed).add(0.0, 0.55, 0.0);
-            Vec3 eye = Vec3.atBottomCenterOf(bed).add(1.3, 1.3, 2.05);
-            aim(level, eye, pillow.add(0.0, -0.1, 0.55));
+            Vec3 eye = Vec3.atBottomCenterOf(bed).add(1.25, 1.85, 1.1);
+            aim(level, eye, pillow.add(0.0, -0.05, 0.45));
         }));
         steps.add(Step.once(minecraft -> minecraft.options.gamma().set(0.9)));
         steps.add(Step.waitTicks(40));
@@ -269,6 +269,11 @@ final class InnShowcase {
             look(player, at.x, at.y, at.z, INN.getX() + 2.0, INN.getY() + 1.9, INN.getZ() - 1.4);
         }));
         steps.add(Step.hud(true));
+        // (große Schrift: Chat, Laden und Karte sollen auch auf der Bildtafel lesbar sein)
+        steps.add(Step.once(minecraft -> {
+            minecraft.options.guiScale().set(4);
+            minecraft.resizeGui();
+        }));
         // (wer als Spieler in die Welt kommt, bekommt erst die Grenze des Reichs gemeldet, in dem die Herberge steht – abwarten)
         steps.add(Step.waitTicks(160));
         steps.add(clearHud());
@@ -346,7 +351,11 @@ final class InnShowcase {
         steps.add(Step.waitTicks(4));
         steps.add(Step.screenshot("herberge_karte"));
         steps.add(Step.hud(false));
-        steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = true));
+        steps.add(Step.once(minecraft -> {
+            ShowcaseRunner.hideHand = true;
+            minecraft.options.guiScale().set(0);
+            minecraft.resizeGui();
+        }));
     }
 
     // =====================================================================================
