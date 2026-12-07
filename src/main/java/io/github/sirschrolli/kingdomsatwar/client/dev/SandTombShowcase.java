@@ -20,6 +20,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.miniboss.SandPharaohEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.AccessoryItems;
 import io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+import io.github.sirschrolli.kingdomsatwar.registry.TempleGear;
 import io.github.sirschrolli.kingdomsatwar.worldgen.site.SitePiece;
 import io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteSamples;
 import io.github.sirschrolli.kingdomsatwar.worldgen.site.TrapTemple;
@@ -39,9 +40,12 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -49,7 +53,9 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 
 /**
  * Das Sandgrab im Bild ({@code sandgrab}, 3.3.3): der Schlund in der Wüste, drinnen die drei Bauweisen – eine Halle der Pharaonen, eine
@@ -76,8 +82,14 @@ final class SandTombShowcase {
         final long[] seeds = new long[3];
         final DungeonPlan[] plans = new DungeonPlan[3];
         volatile DungeonWorlds.Dungeon full;
-        volatile JackalWardenEntity jackal;
-        volatile SandPharaohEntity pharaoh;
+        // (nur Nummer und Ort: Wird ihr Abschnitt entladen, ist das alte Objekt nicht mehr der Endgegner – er wird jedes Mal frisch
+        // nachgeschlagen)
+        volatile java.util.UUID jackalId;
+        volatile java.util.UUID pharaohId;
+        volatile Vec3 jackalAt;
+        volatile Vec3 pharaohAt;
+        /** Von welcher Seite man den Pharao frei sah (dorthin blickt seine Trophäe). */
+        volatile Vec3 pharaohDir;
         volatile ServerPlayer brunhild;
         volatile ServerPlayer falko;
     }
@@ -138,7 +150,8 @@ final class SandTombShowcase {
         }
         Room gallery = first(planC, Kind.CHAMBER, 4, false);
         if (gallery != null) {
-            shot(steps, "sandgrab_hieroglyphen", cell(dim, C, gallery, 12.8, 3.0, 1.6, 2.5, 1.4, 11.0), 30);
+            shot(steps, "sandgrab_hieroglyphen", cell(dim, C, gallery, 7.0, 2.4, 12.4, 7.0, 1.8, 0.5), 30);
+            shot(steps, "sandgrab_hieroglyphen2", cell(dim, C, gallery, 12.4, 2.4, 7.0, 0.5, 1.8, 7.0), 25);
         }
         Room burial = first(stage.plans[1], Kind.CHAMBER, 0, true);
         if (burial != null) {
@@ -155,33 +168,31 @@ final class SandTombShowcase {
             shot(steps, "sandgrab_skarabaeen2", cell(dim, A, pit, c + 5.0, 2.6, c + 3.6, c - 0.4, 0.6, c - 0.2), 25);
         }
 
-        // ---- der Schakalwächter, wach und mit Leiste – dann seine Kunst
+        // ---- der Schakalwächter, wach und mit Leiste – dann seine Kunst (erst hin, damit seine Gegend samt ihm geladen ist)
         steps.add(Step.hud(true));
-        steps.add(Step.server(level -> stageBoss(level, stage, stage.jackal, 0)));
+        approach(steps, stage, false);
+        steps.add(Step.server(level -> stageBoss(level, stage, false)));
         steps.add(Step.waitTicks(40));
         steps.add(Step.waitForChunks(1500));
         steps.add(Step.waitTicks(15));
         steps.add(Step.once(minecraft -> minecraft.gui.hud.getChat().clearMessages(false)));
         steps.add(Step.screenshot("sandgrab_schakal"));
-        steps.add(Step.server(level -> art(level, stage.jackal, "judgement", stage.brunhild)));
+        steps.add(Step.server(level -> art(level, stage, false, "judgement", stage.brunhild)));
         steps.add(Step.waitTicks(12));
         steps.add(Step.screenshot("sandgrab_schakal_kunst"));
         steps.add(Step.waitTicks(16));
         steps.add(Step.screenshot("sandgrab_schakal_kunst2"));
 
-        // ---- der Sandpharao in seiner Halle – dann die Sandsäulen
-        steps.add(Step.server(level -> {
-            if (stage.jackal != null) {
-                stage.jackal.discard();
-            }
-            stageBoss(level, stage, stage.pharaoh, stage.plans[0].floors - 1);
-        }));
+        // ---- der Sandpharao in seiner Halle – dann die Sandsäulen (der Schakal geht vorher, samt seinen Skarabäen)
+        steps.add(Step.server(level -> banish(level, stage, stage.jackalAt)));
+        approach(steps, stage, true);
+        steps.add(Step.server(level -> stageBoss(level, stage, true)));
         steps.add(Step.waitTicks(40));
         steps.add(Step.waitForChunks(1500));
         steps.add(Step.waitTicks(15));
         steps.add(Step.once(minecraft -> minecraft.gui.hud.getChat().clearMessages(false)));
         steps.add(Step.screenshot("sandgrab_pharao"));
-        steps.add(Step.server(level -> art(level, stage.pharaoh, "sand_pillars", stage.falko)));
+        steps.add(Step.server(level -> art(level, stage, true, "sand_pillars", stage.falko)));
         steps.add(Step.waitTicks(14));
         steps.add(Step.screenshot("sandgrab_pharao_kunst"));
         steps.add(Step.waitTicks(16));
@@ -190,8 +201,13 @@ final class SandTombShowcase {
         // ---- die Beute: der Pharao ist gefallen – Trophäe, Chepesch, Amulett, und die rote Sanduhr mit den zehn Minuten
         steps.add(Step.server(level -> loot(level, stage)));
         steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = false));
-        steps.add(Step.waitTicks(40));
-        steps.add(Step.once(minecraft -> minecraft.gui.hud.getChat().clearMessages(false)));
+        // (bis er gefallen ist und die Meldungen – neue Gegend, Erfolg – wieder verschwunden sind)
+        steps.add(Step.waitTicks(140));
+        steps.add(Step.once(minecraft -> {
+            minecraft.gui.hud.getChat().clearMessages(false);
+            minecraft.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.empty(), false);
+        }));
+        steps.add(Step.waitTicks(4));
         steps.add(Step.screenshot("sandgrab_beute"));
         steps.add(Step.once(minecraft -> minecraft.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT)));
         steps.add(Step.waitTicks(15));
@@ -355,15 +371,17 @@ final class SandTombShowcase {
             AABB box = new AABB(corner.getX(), DungeonRealm.floorY(full.plan().floors - 1) - 8, corner.getZ(), corner.getX() + size + 1,
                     DungeonRealm.floorY(0) + 20, corner.getZ() + size + 1);
             for (Mob mob : realm.getEntitiesOfClass(Mob.class, box)) {
-                if (mob instanceof JackalWardenEntity jackal && stage.jackal == null) {
-                    stage.jackal = jackal;
-                } else if (mob instanceof SandPharaohEntity pharaoh && stage.pharaoh == null) {
-                    stage.pharaoh = pharaoh;
+                if (mob instanceof JackalWardenEntity jackal && stage.jackalId == null) {
+                    stage.jackalId = jackal.getUUID();
+                    stage.jackalAt = jackal.position();
+                } else if (mob instanceof SandPharaohEntity pharaoh && stage.pharaohId == null) {
+                    stage.pharaohId = pharaoh.getUUID();
+                    stage.pharaohAt = pharaoh.position();
                 } else if (mob.entityTags().contains(DungeonFurnisher.MOB_TAG) && !mob.entityTags().contains(DungeonFurnisher.BOSS_TAG)) {
                     mob.discard();
                 }
             }
-            KingdomsAtWar.LOGGER.info("[Showcase] Sandgrab: Schakal {}, Pharao {}", stage.jackal, stage.pharaoh);
+            KingdomsAtWar.LOGGER.info("[Showcase] Sandgrab: Schakal bei {}, Pharao bei {}", stage.jackalAt, stage.pharaohAt);
             Vec3 arrival = Vec3.atBottomCenterOf(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonBuilder.arrival(full.index(), full.plan()));
             stage.brunhild = ShowcaseGuest.join(realm, "Brunhild", arrival.add(1.5, 0.0, 2.0), 0.0f, new ItemStack(DungeonSpoils.KHOPESH.get()),
                     GameType.SURVIVAL);
@@ -389,7 +407,9 @@ final class SandTombShowcase {
         double y0 = DungeonRealm.floorY(pit.floor);
         double c = pit.form.center ? 3.5 : 7.0;
         if (stage.falko != null) {
-            place(realm, stage.falko, new Vec3(x0 + c + 0.3, y0 - 0.95, z0 + c + 0.6), 150.0f);
+            // (schwerelos – sonst sänke er bis auf den Grund)
+            stage.falko.setNoGravity(true);
+            place(realm, stage.falko, new Vec3(x0 + c + 0.3, y0 - 0.85, z0 + c + 0.6), 150.0f);
             stage.falko.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BOW));
         }
         spawn(realm, ModEntities.SCARAB::get, new Vec3(x0 + c - 1.4, y0, z0 + c - 1.0), 40.0f);
@@ -415,50 +435,212 @@ final class SandTombShowcase {
         realm.addFreshEntity(mob);
     }
 
-    /** Ein Endgegner erwacht; die beiden Gefährten stehen vor ihm, die Kamera hinter ihnen. */
-    private static void stageBoss(ServerLevel level, Stage stage, Mob boss, int floor) {
+    /** Erst hin, über den Endgegner: Seine Gegend wird geladen – und mit ihr er selbst. */
+    private static void approach(Deque<Step> steps, Stage stage, boolean pharaoh) {
+        steps.add(Step.server(level -> {
+            Vec3 at = pharaoh ? stage.pharaohAt : stage.jackalAt;
+            if (at != null) {
+                tp(level, self(level, stage), at.add(0.0, 3.0, 0.0), at.add(1.0, 0.0, 0.0));
+            }
+        }));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.waitForChunks(1500));
+        steps.add(Step.waitTicks(20));
+    }
+
+    /** Der Endgegner, frisch nachgeschlagen: unter seiner Nummer, sonst der nächste seiner Art bei seinem Ort ({@code null}: keiner). */
+    private static Mob boss(ServerLevel realm, Stage stage, boolean pharaoh) {
+        java.util.UUID id = pharaoh ? stage.pharaohId : stage.jackalId;
+        Class<? extends Mob> type = pharaoh ? SandPharaohEntity.class : JackalWardenEntity.class;
+        if (id != null && realm.getEntity(id) instanceof Mob mob && type.isInstance(mob) && mob.isAlive()) {
+            return mob;
+        }
+        Vec3 near = pharaoh ? stage.pharaohAt : stage.jackalAt;
+        if (near == null) {
+            return null;
+        }
+        List<? extends Mob> found = realm.getEntitiesOfClass(type, AABB.ofSize(near, 80.0, 30.0, 80.0), e -> e.isAlive());
+        return found.isEmpty() ? null : found.getFirst();
+    }
+
+    /** Alle Gegner um diesen Ort gehen (ohne Tod und Beute). */
+    private static void banish(ServerLevel level, Stage stage, Vec3 near) {
         ServerLevel realm = DungeonWorlds.realm(level.getServer(), DungeonTheme.TOMB);
-        if (realm == null || boss == null || stage.full == null) {
+        if (realm == null || near == null) {
             return;
         }
-        DungeonPlan plan = stage.full.plan();
-        Room room = plan.lair(floor);
-        BlockPos corner = DungeonRealm.corner(A);
-        Vec3 at = boss.position();
-        Vec3 dir;
-        if (room != null) {
-            double cx = corner.getX() + (room.i0 + room.i1 + 1) * DungeonRealm.CELL / 2.0;
-            double cz = corner.getZ() + (room.j0 + room.j1 + 1) * DungeonRealm.CELL / 2.0;
-            dir = new Vec3(cx - at.x, 0.0, cz - at.z);
-        } else {
-            dir = Vec3.directionFromRotation(0.0f, boss.getYRot());
+        for (Mob mob : realm.getEntitiesOfClass(Mob.class, AABB.ofSize(near, 60.0, 20.0, 60.0))) {
+            mob.discard();
         }
-        dir = dir.lengthSqr() < 4.0 ? Vec3.directionFromRotation(0.0f, boss.getYRot()) : dir.normalize();
-        Vec3 side = new Vec3(dir.z, 0.0, -dir.x);
+    }
+
+    /**
+     * Ein Endgegner erwacht; die beiden Gefährten stehen vor ihm, die Kamera hinter ihnen – dort, von wo man ihn und beide frei sieht
+     * (zuerst von der Mitte seiner Halle her, sonst aus einer anderen Richtung, auch schräg). Er selbst bleibt stehen, wo er ist (sonst
+     * ginge er hinter eine Säule); seine Künste wirkt er weiter.
+     */
+    private static void stageBoss(ServerLevel level, Stage stage, boolean pharaoh) {
+        ServerLevel realm = DungeonWorlds.realm(level.getServer(), DungeonTheme.TOMB);
+        if (realm == null || stage.full == null) {
+            return;
+        }
+        Mob boss = boss(realm, stage, pharaoh);
+        if (boss == null) {
+            KingdomsAtWar.LOGGER.warn("[Showcase] Sandgrab: kein {} gefunden", pharaoh ? "Pharao" : "Schakal");
+            return;
+        }
+        Vec3 at = boss.position();
+        Room room = roomAt(stage.full.plan(), at);
+        BlockPos corner = DungeonRealm.corner(A);
+        // die Halle (innen, mit Abstand zu den Wänden)
+        double rx0 = at.x - 6.0;
+        double rx1 = at.x + 6.0;
+        double rz0 = at.z - 6.0;
+        double rz1 = at.z + 6.0;
+        Vec3 toCenter = Vec3.directionFromRotation(0.0f, boss.getYRot());
+        if (room != null) {
+            rx0 = corner.getX() + room.i0 * DungeonRealm.CELL + 2.0;
+            rx1 = corner.getX() + (room.i1 + 1) * DungeonRealm.CELL - 2.0;
+            rz0 = corner.getZ() + room.j0 * DungeonRealm.CELL + 2.0;
+            rz1 = corner.getZ() + (room.j1 + 1) * DungeonRealm.CELL - 2.0;
+            Vec3 d = new Vec3((rx0 + rx1) / 2.0 - at.x, 0.0, (rz0 + rz1) / 2.0 - at.z);
+            if (d.lengthSqr() >= 4.0) {
+                toCenter = d;
+            }
+        }
+        double height = pharaoh ? 4.4 : 3.6;
+        Vec3 head = at.add(0.0, pharaoh ? 2.0 : 1.5, 0.0);
+        Vec3 dir = null;
+        Vec3 eye = null;
+        Vec3[] guests = null;
+        // (je Richtung der weiteste freie Platz in der Halle; am besten weit weg und von der Mitte her – sonst stehen die Gefährten
+        // groß im Bild)
+        double best = Double.NEGATIVE_INFINITY;
+        List<Vec3> order = directions(toCenter);
+        for (int n = 0; n < order.size(); n++) {
+            Vec3 d = order.get(n);
+            Vec3 side = new Vec3(d.z, 0.0, -d.x);
+            Vec3 g1 = ground(realm, at.add(d.scale(3.8)).add(side.scale(1.5)));
+            Vec3 g2 = ground(realm, at.add(d.scale(4.4)).add(side.scale(-1.6)));
+            if (g1 == null || g2 == null) {
+                continue;
+            }
+            for (double reach = pharaoh ? 13.0 : 11.0; reach >= 6.5; reach -= 0.5) {
+                Vec3 e = at.add(d.scale(reach)).add(0.0, height, 0.0);
+                if (e.x < rx0 || e.x > rx1 || e.z < rz0 || e.z > rz1) {
+                    continue;
+                }
+                if (free(realm, e) && sees(realm, e, head) && sees(realm, e, g1.add(0.0, 1.5, 0.0)) && sees(realm, e, g2.add(0.0, 1.5, 0.0))) {
+                    // (weiter als acht Blöcke bringt nichts mehr; dann zählt die Richtung)
+                    double score = Math.min(reach, 8.0) - 0.75 * n;
+                    if (score > best) {
+                        best = score;
+                        dir = d;
+                        eye = e;
+                        guests = new Vec3[] {g1, g2};
+                    }
+                    break;
+                }
+            }
+        }
+        if (dir == null) {
+            // (nirgends ganz frei: die Hauptachse zur Mitte der Halle)
+            dir = directions(toCenter).getFirst();
+            Vec3 side = new Vec3(dir.z, 0.0, -dir.x);
+            Vec3 far = at.add(dir.scale(pharaoh ? 13.0 : 10.0));
+            eye = new Vec3(Math.clamp(far.x, rx0, rx1), at.y + height, Math.clamp(far.z, rz0, rz1));
+            guests = new Vec3[] {at.add(dir.scale(3.8)).add(side.scale(1.5)), at.add(dir.scale(4.4)).add(side.scale(-1.6))};
+            KingdomsAtWar.LOGGER.warn("[Showcase] Sandgrab: kein freier Blick auf {}", boss.getName().getString());
+        }
+        if (pharaoh) {
+            stage.pharaohDir = dir;
+        }
         float toBoss = (float) (Math.atan2(dir.z, dir.x) * 180.0 / Math.PI) + 90.0f;
-        place(realm, stage.brunhild, at.add(dir.scale(4.0)).add(side.scale(1.4)), toBoss);
-        place(realm, stage.falko, at.add(dir.scale(4.6)).add(side.scale(-1.6)), toBoss);
+        place(realm, stage.brunhild, guests[0], toBoss);
+        place(realm, stage.falko, guests[1], toBoss);
         if (stage.falko != null) {
+            stage.falko.setNoGravity(false);
             stage.falko.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BOW));
         }
         boss.setYRot(toBoss + 180.0f);
         boss.setYHeadRot(toBoss + 180.0f);
         boss.setYBodyRot(toBoss + 180.0f);
+        AttributeInstance speed = boss.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed != null) {
+            speed.setBaseValue(0.0);
+        }
+        boss.getNavigation().stop();
         if (boss instanceof MiniBoss mini) {
             mini.miniBoss().wake(realm, stage.brunhild);
+            // (keine Kunst von selbst, bis wir sie rufen – der Schakal spränge sonst aus dem Bild hinter Brunhild)
+            mini.miniBoss().hold(600);
         }
-        double distance = boss instanceof SandPharaohEntity ? 10.5 : 8.5;
-        double lift = boss instanceof SandPharaohEntity ? 4.2 : 3.4;
-        tp(level, self(level, stage), at.add(dir.scale(distance)).add(side.scale(0.6)).add(0.0, lift, 0.0),
-                at.add(0.0, boss instanceof SandPharaohEntity ? 2.2 : 1.6, 0.0));
+        tp(level, self(level, stage), eye, head);
+        KingdomsAtWar.LOGGER.info("[Showcase] Sandgrab: {} bei {}, Raum {}, Blick aus {} ({})", boss.getName().getString(), at,
+                room == null ? "?" : room.kind, eye, dir);
+    }
+
+    /** Die Blickrichtungen, die beste zuerst: zur Mitte der Halle hin, dann nach und nach davon weg (die Achsen und schräg). */
+    private static List<Vec3> directions(Vec3 toCenter) {
+        Vec3 c = toCenter.normalize();
+        double r = Math.sqrt(0.5);
+        List<Vec3> all = new ArrayList<>(List.of(new Vec3(1.0, 0.0, 0.0), new Vec3(-1.0, 0.0, 0.0), new Vec3(0.0, 0.0, 1.0),
+                new Vec3(0.0, 0.0, -1.0), new Vec3(r, 0.0, r), new Vec3(r, 0.0, -r), new Vec3(-r, 0.0, r), new Vec3(-r, 0.0, -r)));
+        all.sort(java.util.Comparator.comparingDouble(d -> -d.dot(c)));
+        return all;
+    }
+
+    /** Der Raum des Plans, in dem dieser Punkt liegt ({@code null}: in keinem). */
+    private static Room roomAt(DungeonPlan plan, Vec3 at) {
+        int floor = DungeonRealm.floorOf(at.y);
+        if (floor < 0 || floor >= plan.floors) {
+            return null;
+        }
+        BlockPos corner = DungeonRealm.corner(A);
+        double i = (at.x - corner.getX()) / DungeonRealm.CELL;
+        double j = (at.z - corner.getZ()) / DungeonRealm.CELL;
+        for (Room room : plan.rooms(floor)) {
+            if (i >= room.i0 && i < room.i1 + 1 && j >= room.j0 && j < room.j1 + 1) {
+                return room;
+            }
+        }
+        return null;
+    }
+
+    /** Wo ein Gast bei {@code pos} steht: auf dem Boden darunter (höchstens drei Blöcke tiefer); {@code null}: dort nicht. */
+    private static Vec3 ground(ServerLevel realm, Vec3 pos) {
+        BlockPos p = BlockPos.containing(pos.x, pos.y + 1.0, pos.z);
+        for (int k = 0; k < 5; k++, p = p.below()) {
+            BlockState below = realm.getBlockState(p.below());
+            if (open(realm, p) && open(realm, p.above()) && !below.getCollisionShape(realm, p.below()).isEmpty()
+                    && !below.is(TempleGear.QUICKSAND.get())) {
+                return new Vec3(pos.x, p.getY(), pos.z);
+            }
+        }
+        return null;
+    }
+
+    private static boolean open(ServerLevel realm, BlockPos pos) {
+        return realm.getBlockState(pos).getCollisionShape(realm, pos).isEmpty();
+    }
+
+    /** Die Kamera steht hier nicht in einem Block. */
+    private static boolean free(ServerLevel realm, Vec3 eye) {
+        return open(realm, BlockPos.containing(eye));
+    }
+
+    /** Nichts im Weg zwischen den beiden Punkten. */
+    private static boolean sees(ServerLevel realm, Vec3 from, Vec3 to) {
+        return realm.clip(new ClipContext(from, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, CollisionContext.empty())).getType()
+                == HitResult.Type.MISS;
     }
 
     /** Eine Kunst des Endgegners gegen einen der Gefährten. */
-    private static void art(ServerLevel level, Mob boss, String id, ServerPlayer target) {
+    private static void art(ServerLevel level, Stage stage, boolean pharaoh, String id, ServerPlayer target) {
         ServerLevel realm = DungeonWorlds.realm(level.getServer(), DungeonTheme.TOMB);
-        if (realm != null && boss instanceof MiniBoss mini && target != null) {
+        if (realm != null && boss(realm, stage, pharaoh) instanceof MiniBoss mini && target != null) {
             boolean ok = mini.miniBoss().force(realm, id, target);
-            KingdomsAtWar.LOGGER.info("[Showcase] Sandgrab: {} wirkt {}: {}", boss.getName().getString(), id, ok);
+            KingdomsAtWar.LOGGER.info("[Showcase] Sandgrab: {} wirkt {}: {}", pharaoh ? "Pharao" : "Schakal", id, ok);
         }
     }
 
@@ -471,14 +653,25 @@ final class SandTombShowcase {
         if (realm == null || stage.full == null) {
             return;
         }
-        Vec3 at = stage.pharaoh != null ? stage.pharaoh.position() : Vec3.atBottomCenterOf(DungeonRealm.cellCenter(A, stage.full.plan().floors - 1, 1, 1));
-        Vec3 dir = Vec3.directionFromRotation(0.0f, stage.pharaoh != null ? stage.pharaoh.getYRot() : 0.0f);
-        if (stage.pharaoh != null) {
-            stage.pharaoh.discard();
+        Mob pharaoh = boss(realm, stage, true);
+        Vec3 at = pharaoh != null ? pharaoh.position()
+                : stage.pharaohAt != null ? stage.pharaohAt : Vec3.atBottomCenterOf(DungeonRealm.cellCenter(A, stage.full.plan().floors - 1, 1, 1));
+        // (zu der Seite hin, von der aus man ihn eben frei sah)
+        Vec3 dir = stage.pharaohDir != null ? stage.pharaohDir : new Vec3(0.0, 0.0, 1.0);
+        // er fällt wirklich (sonst holt ihn der Dungeon zurück) – und seine Diener gehen mit ihm: Die Schatzkammer geht auf, die zehn
+        // Minuten laufen
+        for (Mob mob : realm.getEntitiesOfClass(Mob.class, AABB.ofSize(at, 60.0, 20.0, 60.0))) {
+            if (mob instanceof SandPharaohEntity) {
+                mob.kill(realm);
+            }
+            if (mob.isAlive()) {
+                mob.discard();
+            }
         }
+        KingdomsAtWar.LOGGER.info("[Showcase] Sandgrab: Pharao bei {} gefallen: {}", at, pharaoh == null ? "nicht gefunden" : !pharaoh.isAlive());
         DungeonCollapse.conquered(realm, stage.full);
         // die Trophäe dort, wo er stand, zum Betrachter gedreht
-        BlockPos spot = BlockPos.containing(at);
+        BlockPos spot = BlockPos.containing(at.add(dir.scale(1.0)));
         Direction facing = Direction.getApproximateNearest(dir.x, 0.0, dir.z);
         realm.setBlock(spot, DungeonSpoils.SAND_PHARAOH_TROPHY.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing),
                 Block.UPDATE_ALL);
@@ -493,8 +686,8 @@ final class SandTombShowcase {
         self.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(DungeonSpoils.KHOPESH.get()));
         self.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(AccessoryItems.get(Accessory.SCARAB_AMULET)));
         self.getInventory().add(new ItemStack(DungeonSpoils.SAND_PHARAOH_TROPHY.get()));
-        Vec3 eye = at.add(dir.scale(3.6)).add(0.0, 1.62, 0.0);
-        tp(level, self, eye, at.add(0.0, 0.5, 0.0));
+        Vec3 eye = at.add(dir.scale(3.9)).add(0.0, 1.62, 0.0);
+        tp(level, self, eye, at.add(dir.scale(1.0)).add(0.0, 0.45, 0.0));
         // die Gefährten ein Stück weiter weg (sie stören den Blick nicht)
         place(realm, stage.brunhild, at.add(dir.scale(3.0)).add(new Vec3(dir.z, 0.0, -dir.x).scale(2.4)), 0.0f);
         place(realm, stage.falko, at.add(dir.scale(3.4)).add(new Vec3(dir.z, 0.0, -dir.x).scale(-2.6)), 0.0f);
@@ -505,14 +698,17 @@ final class SandTombShowcase {
         ServerPlayer self = self(level, stage);
         self.setGameMode(GameType.SPECTATOR);
         int w = TrapTemple.W;
-        Vec3 sand = new Vec3(TEMPLE.getX() - 10.6, TEMPLE.getY() + w - 0.9, TEMPLE.getZ() - 3.6);
+        Vec3 sand = new Vec3(TEMPLE.getX() - 10.5, TEMPLE.getY() + w - 0.9, TEMPLE.getZ() - 3.5);
         if (stage.brunhild != null) {
-            stage.brunhild.teleportTo(level, sand.x, sand.y, sand.z, java.util.Set.of(), 60.0f, 0.0f, true);
-            stage.brunhild.setYHeadRot(60.0f);
-            stage.brunhild.setYBodyRot(60.0f);
+            // (schwerelos – sonst sänke sie bis auf den Grund)
+            stage.brunhild.setNoGravity(true);
+            stage.brunhild.teleportTo(level, sand.x, sand.y, sand.z, java.util.Set.of(), 20.0f, 0.0f, true);
+            stage.brunhild.setYHeadRot(20.0f);
+            stage.brunhild.setYBodyRot(20.0f);
         }
-        Vec3 eye = new Vec3(TEMPLE.getX() - 6.8, TEMPLE.getY() + w + 2.4, TEMPLE.getZ() - 1.6);
-        tpIn(level, self, "minecraft:overworld", eye, sand.add(0.0, 0.8, 0.0));
+        // von Süden den Pfeilgang hinauf: vorn die Pfeilwände, hinten die Verwehung mit Brunhild darin
+        Vec3 eye = new Vec3(TEMPLE.getX() - 10.5, TEMPLE.getY() + w + 2.3, TEMPLE.getZ() + 3.5);
+        tpIn(level, self, "minecraft:overworld", eye, sand.add(0.0, 1.0, 0.0));
     }
 
     // =====================================================================================

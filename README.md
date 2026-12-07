@@ -8,6 +8,18 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.3.3 – Das Sandgrab.** In Wüsten und Tafelbergen steht jetzt ein neuer Dungeon-Eingang: das **Sandtor**, halb in einer Düne,
+> mit Obelisken, Laternen und alten Krügen. Dahinter liegt eine eigene Welt aus Sandstein – Sandsteingrab, Rotsandgruft oder
+> Pharaonenhalle – mit Grabkammern, Kanopenhallen, Hieroglyphengalerien und Opferkammern. Dort warten **Mumien**, **Dörrgebeine**,
+> **Skarabäen**, die im Schwarm kommen, und **Sandgeister**, die dir Sand in die Augen blasen. Den Weg hinab bewacht der
+> **Schakalwächter**, ganz unten herrscht der **Sandpharao**. Wer ihn bezwingt, findet den **Chepesch** (ein Sichelschwert, das auch
+> die Gegner daneben trifft und Schilde beiseitereißt), das **Skarabäus-Amulett** (keine Blindheit, und unter zwei Herzen erwachst
+> du neu) und seine Trophäe. Neu ist auch der **Treibsand**: Er sieht fast aus wie Sand, aber wer hineintritt, sinkt ein. Wer stehen
+> bleibt, versinkt schneller, mit Springen kämpft man sich heraus. Es gibt ihn im Sandgrab und im **Fallentempel**, und dort wie im
+> Sandgrab gibt **kein Stein mehr nach** – man kann nichts abbauen und nichts bauen außer Fackeln. Außerdem steht ein geschaffter
+> Dungeon nach dem Endgegner jetzt **zehn Minuten** (statt fünf), und der **Dungeonhändler im Dorf** verlangt das Doppelte – den
+> Kompass der Tiefe gibt es erst für 20 Gold.
+>
 > **3.3.2 – Händler, Pirscher und Ränge.** Am Fuß der Treppe der zweiten (und vierten) Ebene eines Dungeons hat jetzt ein
 > **Goblin-Händler** seinen Stand: hinter einem Tresen aus Fässern, die Kiepe voller Waren – Heiltränke, Regeneration, Nachtsicht,
 > Pfeile, Proviant, tief unten sogar ein goldener Apfel, teuer, aber er ist eben der Einzige. In jeder Dunkelkammer wartet ein
@@ -644,6 +656,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Das Sandgrab** (seit 3.3.3): eine fünfte Dungeonart in Wüsten und Tafelbergen mit eigener Welt (Sandtor mit Obelisken, Laternen und Krügen; drei Bauweisen: Sandsteingrab, Rotsandgruft, Pharaonenhalle; acht Kammern: Grabkammer, Grabbeigaben, Kanopenhalle, Einbalsamierung, Hieroglyphengalerie, Bibliothek, Skarabäengrube, Opferkammer; Sandverwehungen, Sandnebel, Wüstenmusik); Gegner: Mumie, Dörrgebein, Skarabäus (im Schwarm, Sprung, Biss macht hungrig), Sandgeist (Sandstoß blendet, löst sich auf und taucht hinter einem auf), Grabwächter; Wächter: der Schakalwächter (Schattensprung, Skarabäenschwarm, Gericht, in Rage der Sandsturm), Endgegner: der Sandpharao (Sandsäulen, Fluch, Diener, Wüstenriss, in Rage der Sandsturm), beide mit eigener Bossleiste, Spawn-Ei, Erfolg, der Pharao mit Trophäe; Beute: der Chepesch (Schwunghieb mit halber Wucht, reißt Schilde 5 s beiseite) und das Skarabäus-Amulett (+2 Leben, keine Blindheit außer von Bossen, unter zwei Herzen Regeneration II und zwei Herzen Schild, dann 2 Minuten Ruhe); Treibsand (sinken, langsam vorwärts, wer steht, sinkt schneller, Springen hilft hinauf, Ersticken mit eigener Todesmeldung, Monster meiden ihn, Rezept: 4 Sand und ein Eimer Wasser) im Sandgrab (Skarabäengrube, unter den Bröckelplatten, in den Spalten) und im Fallentempel (Pfeilgang, Abgründe der Pendelhalle); der Bann der Wüste: im Sandgrab und am Fallentempel nichts abbauen, nichts setzen außer Fackeln, keine Eimer, kein Feuer, keine Explosion; ein geschaffter Dungeon steht zehn Minuten; der Dungeonhändler doppelt so teuer, der Kompass 20 Gold | ✅ fertig |
 | **Händler, Pirscher und Ränge** (seit 3.3.2): der Goblin-Händler am Fuß der Treppe der zweiten und vierten Ebene (hinter einem Tresen aus Fässern mit Laterne; Heiltrank immer, dazu fünf aus Regeneration, Nachtsicht, Feuerschutz, Wurfheiltrank, Pfeilen, Brot, gebratenem Fleisch und goldenen Karotten, ab der vierten Ebene ein goldener Apfel – gegen Münzen; unverwundbar, rührt sich nicht vom Fleck); der Schattenpirscher in jeder Dunkelkammer und tiefer unten selten in Kammern und Wachräumen; Dungeonränge (2 Punkte je Wächter, 6 je Endgegner und 2 je Stufe des Dungeon Masters, auch für Zuschauer; Neuling, Gruftgänger, Tiefenläufer, Wächterbezwinger, Dungeonfürst, Herr der Tiefe, Dungeonlegende; der Titel in der Spielerliste und im Dungeon über dem Kopf und im Chat; ein neuer Rang groß auf dem Bildschirm und für alle im Chat); der Wunschbrunnen halb Segen, halb Fluch; die Bossleisten nur für die Spieler beim Kampf (64 Blöcke, dieselbe Welt, am Leben); alle Rüstungen der Mod (auch Pferde- und Drachenpanzer) doppelt so haltbar; die Sanduhr am Bildschirmrand, solange im Dungeon eine Frist läuft (gold beim Fluch Sanduhr, grau beim Einsturz, rot nach dem Sieg; in der letzten Minute zitternd); stärkere Wächter (oben schon +25 % Leben und +15 % Schaden, je Ebene +12,5 % und +7,5 % dazu) und Endgegner (doppeltes Leben, +40 % Schaden); das Fallgitter vor ihren Hallen lässt jeden hinein, aber niemanden hinaus | ✅ fertig |
 | **Neue Räume im Dungeon** (seit 3.3.1): besondere Räume, auf der obersten Ebene einer, auf jeder weiteren zwei (reihum, aus schlichten Kammern): die Dunkelkammer (kein Licht, keine Fackeln, Finsternis für jeden darin, drei bis vier Gegner, in der Mitte eine Schatztruhe zwischen vier Schädeln), die Bibliothek der Tiefe (Bücherwände, ein großer Bücherschrank mit einem Drehregal, das lockere Buch dreht es auf, dahinter das Versteck mit einer Truhe), der Opferaltar (Blutopfer für drei Herzen, Gold, ein Smaragd oder eine Goldmünze; ein Diamant, Netherit oder ein Herzkristall als großes Opfer – Stärke und Widerstand für drei Minuten, einmal je Altar) und der Wunschbrunnen (eine Münze: Segen, Heilung, ein Geschenk, nichts oder der Zorn des Brunnens; Silber und Gold verbessern die Aussichten; drei Wünsche) | ✅ fertig |
 | **Fallentempel und Wiederbelebungsschrein** (seit 3.3.0): die Stufenpyramide in der Wüste (halb im Sand, Torbau mit geflügelter Sonne, Allee mit Sphingen und Obelisken) und darunter der Fallentempel – Pfeilgang (Fallenplatten, Pfeilwände mit Giftpfeilen), Grubengang (Bröckelplatten über Tropfsteinspitzen, ein sicherer Pfad), Pendelhalle (vier Pendelbeile über einem Steg), Rätseltür (drei Symbolsteine, die Lösung in der Vorhalle), Schatzkammer mit dem goldenen Idol (wer es nimmt: Tür zu, Fluchtgang auf, ein rollender Felsen jagt ihn hinaus); alle Fallen zum Selberbauen; in den Dungeons ein Wiederbelebungsschrein je Ebene (holt die Gefährten zurück, die zusehen – mit allem, was sie beim Tod verloren hatten, mit halber Gesundheit; danach erlischt er); wer in einem Dungeon gestorben ist, kommt nicht wieder hinein, solange noch andere darin sind | ✅ fertig |
@@ -915,6 +928,70 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.3.3: Das Sandgrab
+
+**Das Sandtor.** In Wüsten und Tafelbergen ist der Eingang eines Dungeons jetzt ein **Sandtor**: ein Torbau aus Sandstein, halb in
+eine Düne gebaut, davor zwei Obelisken, Laternen und alte Krüge, über dem Tor ein blaues Band, ringsum Säulenstümpfe, tote Büsche und
+trockenes Gras.
+Durch den Schlund – Ocker und Gold, in dem feiner Sand rieselt – geht es in eine eigene Welt: warm, staubig, im Dunst hängt Sand,
+und die Musik der Wüste spielt. Der Dungeonhändler verkauft auch Karten zum Sandtor.
+
+**Drei Bauweisen.** Jedes Sandgrab ist anders gebaut: das **Sandsteingrab** (Sandstein und geschnittener Sandstein, Schutt aus Sand),
+die **Rotsandgruft** (roter Sandstein mit orangefarbenen Bändern) oder die **Pharaonenhalle** (glatter Sandstein im Schachbrett, blaue
+Bänder). In den Kammern liegt Sand in den Ecken, und jede ist eingerichtet:
+
+| Kammer | Was darin ist |
+|---|---|
+| Grabkammer | in der Mitte der Sarkophag eines Fürsten zwischen vier Feuerschalen, an den Seiten zwei schlichte |
+| Grabbeigaben | Rohgold, Fässer, Urnen, ein Thron aus Sandstein, ein Tisch mit Kerzen |
+| Kanopenhalle | an jeder Wand ohne Tür ein Sims mit Urnen und Kerzen, in der Mitte ein Opfertisch |
+| Einbalsamierung | zwei Steintische mit Leichentüchern, Braustände und Kessel, viele Kerzen |
+| Hieroglyphengalerie | ringsum Bänder aus Lapis und Meißelsandstein, zwei Statuen |
+| Bibliothek | Regale an den Wänden, ein Lesepult, ein Tisch mit Kerzen |
+| Skarabäengrube | ein Becken voller Treibsand, aus dem Schädel ragen |
+| Opferkammer | ein Altar mit Schale und Kerzen, ein gelber Läufer, Feuerschalen |
+
+**Die Gegner.** **Mumien** und **Dörrgebeine**, dazu zwei neue: Der **Skarabäus** kommt im Schwarm (zu dritt), springt dich an, und
+sein Biss macht hungrig; wird einer getroffen, kommen die anderen. Der **Sandgeist** steigt aus einem Wirbel aus Sand, bläst dir Sand
+ins Gesicht (du bist drei Sekunden blind und wirst zurückgestoßen) und löst sich auf, um hinter dir wieder aufzutauchen. Selten wacht
+auch ein **Grabwächter**.
+
+**Der Schakalwächter.** Den Weg hinab bewacht ein Hüter der Toten mit schwarzem Schakalkopf und goldenen Augen, Kragen aus Gold, Lapis
+und Türkis, weißem Schurz, Chepesch und Schakalstab: Er springt aus dem Schatten
+hinter dich, ruft einen Schwarm Skarabäen, hält **Gericht** (ein Schlag rings um sich) und entfesselt in seiner Rage einen
+**Sandsturm**. Eigene Bossleiste mit Pyramiden und Lapisglyphen.
+
+**Der Sandpharao.** Ganz unten wartet der Endgegner, ein König, der sich weigerte zu sterben – anderthalbmal so groß wie ein Mensch, in
+Binden gewickelt, mit goldener Totenmaske, türkis glühenden Augen, Kopftuch in Gold und Lapis, Krummstab und Wedel: Er lässt
+**Sandsäulen** aus dem Boden brechen, schlägt dich mit seinem **Fluch** in Bande (und Verdorren), ruft **Mumien** als Diener, reißt den
+Boden in einem **Wüstenriss** auf und lässt in der Rage den **Sandsturm** los. Wer ihn bezwingt, bekommt seine **Trophäe** und den
+Erfolg „Der Fluch des Pharaos“ (für den Schakalwächter: „Gewogen und zu leicht befunden“).
+
+**Die Beute des Sandgrabs** (es gibt sie nur dort):
+
+| Stück | Was es kann |
+|---|---|
+| **Chepesch** | ein Sichelschwert aus Sonnenbronze (7,5 Schaden): Sein Bogen trifft auch die Gegner neben dem Ziel mit halber Wucht, und sein Haken reißt Schilde fünf Sekunden lang beiseite (wie eine Axt) |
+| **Skarabäus-Amulett** | +2 Leben; nichts kann dich blenden außer einem Boss; fällst du unter zwei Herzen, erwachst du neu – Regeneration II (5 s) und ein Schild aus Gold (zwei Herzen, 10 s) –, dann ruht der Skarabäus zwei Minuten |
+
+**Treibsand.** Ein neuer Block, der fast aussieht wie Sand – nur etwas dunkler, und wer genau hinsieht, sieht ihn sich ganz langsam
+regen. Wer hineintritt, sinkt ein: langsam, solange er sich bewegt, schneller, wer stehen bleibt. Vorwärts geht es nur mühsam, mit
+**Springen** kämpft man sich ein Stück herauf, und am Rand steigt man hinaus. Steckt der Kopf im Sand, sieht man nichts mehr und
+**erstickt** („… wurde vom Treibsand verschluckt“). Ein Sturz hinein tut nicht weh; Gegenstände und Pfeile bleiben obenauf liegen, und
+Monster gehen nicht hinein. Im Sandgrab füllt er die **Skarabäengrube**, liegt unter den **Bröckelplatten** im Abgrund (statt
+Stacheln) und unten in den **Spalten** unter den Stegen; im **Fallentempel** liegt eine Verwehung quer über dem Anfang des
+**Pfeilgangs**, und er füllt die beiden **Abgründe der Pendelhalle** – wen ein Beil vom Steg stößt, der fällt weich und sinkt. Zum
+Selberbauen: vier Sand und ein Eimer Wasser geben vier Treibsand (der Eimer bleibt).
+
+**Der Bann der Wüste.** Im ganzen Sandgrab und am **Fallentempel** (über und unter der Erde) gibt kein Stein nach: Man kann nichts
+abbauen – also auch nicht um die Fallen herum graben oder durch die Wand in die Schatzkammer – und nichts setzen außer **Fackeln** (die
+man auch wieder aufheben kann). Eimer und Feuer wirken dort nicht, keine Explosion und kein Untier reißt eine Lücke. Im Kreativmodus
+bleibt alles frei.
+
+**Außerdem:** Ist der Endgegner gefallen, steht ein Dungeon jetzt **zehn Minuten** (bisher fünf), bevor er einstürzt – gewarnt wird in
+den letzten fünf. Und der **Dungeonhändler im Dorf** verlangt das Doppelte: Karte 4 Gold, Schriftrolle der Heimkehr 6, Gewölbeschlüssel
+und Seelenglöckchen je 8, Fallenfinder-Amulett 12 – und der **Kompass der Tiefe** kostet 20 Gold.
 
 ### Neu in 3.3.2: Händler, Pirscher und Ränge
 
@@ -7675,8 +7752,9 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    Fallentempel in der Wüste (Pfeile, Bröckelplatten, Pendelbeile, Rätseltür, das goldene Idol und der rollende Felsen) und der
    Wiederbelebungsschrein in den Dungeons, seit 3.3.1 die besonderen Räume (Dunkelkammer, Bibliothek der Tiefe, Opferaltar,
    Wunschbrunnen), seit 3.3.2 der Goblin-Händler, der Schattenpirscher, die Dungeonränge mit Titeln, die Sanduhr am
-   Bildschirmrand und stärkere Wächter, als Nächstes neue
-   Dungeonarten (Sandgrab, Spinnennest, Pilzhöhlen, Uhrwerkdungeon) und dann die Wüste ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
+   Bildschirmrand und stärkere Wächter, seit 3.3.3 das Sandgrab (eigene Dungeonwelt mit Skarabäen, Sandgeistern, dem
+   Schakalwächter und dem Sandpharao, Chepesch und Skarabäus-Amulett), der Treibsand und der Bann der Wüste, als Nächstes neue
+   Dungeonarten (Spinnennest, Pilzhöhlen, Uhrwerkdungeon) und dann die Wüste ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
    eingebauter Bauplan und als .litematic) sind fertig.

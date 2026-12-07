@@ -217,3 +217,45 @@ der Endgegner `BOSS_HEALTH` 1,0 und `BOSS_DAMAGE` 0,4 (alles als Anteil unter `D
 Halle liegt auf der Seite, auf der `DungeonRealm.room` sie findet). Spieltests `dungeon_special_rank`, `dungeon_special_goblin` (auch
 die Stärke der Wächter), `dungeon_special_clock`, `dungeon_lock_in` (auch einer, der zu spät kommt), `boss_bar_range`. Vorführung:
 `tiefe`.
+
+## Das Sandgrab, Treibsand und der Bann der Wüste (3.3.3)
+
+**Die Dungeonart** `DungeonTheme.TOMB` (Ordinalzahl 4, Welt `kingdomsatwar:dungeon_tomb`; `DungeonDimensions`: Nebel 0x2A1E10, rieselnder
+Sand und Asche, Wüstenmusik): `DungeonSite` wählt sie in Wüsten und Tafelbergen (Schlund `dungeon_gate_tomb` aus `tools/dungeon_textures.py`,
+das Tor mit `tomb(b)`: Obelisken, Laternen, Krüge, blaues Band, Stümpfe). `DungeonStyle` baut drei Weisen (0 Sandsteingrab, 1 Rotsandgruft,
+2 Pharaonenhalle); `DungeonFurnisher` richtet die Kammern ein (0 `burialChamber`, 1 `graveGoods`, 2 `canopicHall`, 3 `embalming`,
+4 `hieroglyphGallery`, 5 `library`, 6 `scarabPit`, 7 `offeringRoom`, danach `sandDrifts`); Gegner `r < 28` Mumie, `< 42` Dörrgebein,
+`< 72` Skarabäus (als Schwarm, `pack` mit `Scarab.SWARM`), `< 90` Sandgeist, sonst Grabwächter; Wächter je Ebene Schakalwächter,
+Minotaurus, Schakalwächter, Brutmutter, Endgegner der Sandpharao. **Die Gegner:** `entity/dungeon/monster/Scarab` (Sprung, Schwarm,
+Hungerbiss) und `SandWraith` (Sandstoß: Blindheit 3 s und Rückstoß bis 7 Blöcke, Auflösen und hinter dem Ziel erscheinen); die
+Endgegner `entity/miniboss/TombBossEntity` (Grundlage: `DATA_SPECIAL`, Schwung) mit `JackalWardenEntity` (Größe 1,3; `RealmArts`
+Blink `shadow_leap`, Summon `scarabs`, Nova `judgement`, Vortex `sandstorm` in Rage) und `SandPharaohEntity` (Größe 1,5; Barrage
+`sand_pillars`, Bind `curse` mit Verdorren, Summon `servants` (Mumien), Rift `desert_rift`, Vortex `sandstorm` in Rage); Modelle aus
+`tools/entitygen/models/jackal_warden.py` und `sand_pharaoh.py`, Leisten `gui/boss_bar/jackal_warden.png` und `sand_pharaoh.png`
+(`tools/bossbar_textures.py`, `deco_tomb`), Trophäe `sand_pharaoh_trophy`. **Die Beute** (`DungeonSpoils.themed(TOMB)`): der Chepesch
+`khopesh` (Werkstoff `KHOPESH_MATERIAL`, Schaden 1 + 3,5 + 3, Tempo −2,5, `SWEEPING_DAMAGE_RATIO` + 0,5 als eigener Modifikator,
+`Weapon(1, 5 s)` legt Schilde lahm wie eine Axt, in `ItemTags.SWORDS`) und das Skarabäus-Amulett `Accessory.SCARAB_AMULET` (+2 Leben;
+`SpoilsEvents.onEffect` verwehrt Blindheit, außer sie kommt von einem Wächter, Endgegner oder Boss; `SpoilsEvents.rebirth` bei höchstens
+4 Leben nach einem Treffer: Regeneration II 100 Ticks, Absorption I 200 Ticks, dann `SCARAB_PAUSE` 2400 Ticks); Bilder in
+`tools/dungeon_spoils_textures.py` (`khopesh` entlang einer Leitlinie, `scarab_amulet`), plastisch per `tools/relief_models.py`.
+
+**Treibsand** (`block/QuicksandBlock`, `TempleGear.QUICKSAND`, Bild `block/quicksand` mit 16 Bildern aus `tools/quicksand_textures.py`):
+Kollision leer für Lebewesen (außer Zuschauern), sonst ein ganzer Block (Gegenstände, Pfeile, fallende Blöcke liegen obenauf; Pfadsuche
+und `isInWall` sehen einen festen Block); `entityInside` bremst mit `makeStuckInBlock` (seitwärts `DRAG` 0,32, senkrecht 0,07 in
+Bewegung, 0,2 im Stehen, 0,12 beim Springen mit einem Zug von 0,32 nach oben – das wirkt dort, wo die Bewegung gerechnet wird, beim
+eigenen Spieler also im Spiel); steckt das Auge im Block, Schaden 1 der Art `kingdomsatwar:quicksand` (durch Rüstung und Schild, kein
+Rückstoß; „… wurde vom Treibsand verschluckt“); `isViewBlocking` zeigt dann innen den Sand; Monster sehen `PathType.POWDER_SNOW`.
+Rezept: 4 Sand + Wassereimer → 4. Im Sandgrab: die Skarabäengrube (zwei tief), der Abgrund unter den Bröckelplatten (`pit`, statt
+Stacheln) und die Spalte unter dem Steg (`chasmCorridor`); im Fallentempel (`TrapTemple.quicksand`): x −12 … −10, z −5 … −3 am Anfang
+des Pfeilgangs und die Böden beider Abgründe der Pendelhalle (je zwei tief, zusammen `QUICKSAND_BLOCKS` = 198).
+
+**Der Bann der Wüste** (`worldgen/site/DesertWard`, wie `LabyrinthWard`): `guards` – in der ganzen Welt des Sandgrabs (auf dem
+Testserver nur im Bereich eines Sandgrabs) und im Bauteil eines Fallentempels (`startsForStructure`, von Hand gebaute über `manual`);
+dort brechen `BreakBlockEvent` und `EntityPlaceEvent` ab (Fackeln ausgenommen), Feuerzeug, Feuerkugeln und volle Eimer wirken nicht,
+`ExplosionEvent.Detonate` lässt die Blöcke stehen, `LivingDestroyBlockEvent` bricht ab; im Sandgrab weiß es schon der eigene Client
+(`BreakSpeed`), sonst springt der Block nach dem Abbauen zurück. Kreativ- und Zuschauermodus bleiben frei.
+
+**Außerdem:** `DungeonCollapse.CONQUERED_TICKS` = 12000 (zehn Minuten); `DungeonTrader`-Preise verdoppelt, `COMPASS_PRICE` 1620
+(20 Gold). Spieltests `dungeon_spoils_tomb` (Chepesch, Amulett), `temple_quicksand`, `temple_ward`, `temple_site` (zählt den Treibsand),
+`dungeon_loot_themes` (eigene Beute des Sandgrabs), `miniboss_jackal_*`, `miniboss_pharaoh_*`, `dungeon_monster_*`. Vorführung:
+`sandgrab`.
