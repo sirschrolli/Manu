@@ -439,16 +439,16 @@ final class CurseShowcase {
             if (spikes && picky) {
                 continue;
             }
-            double up = Math.min(3.3, height(plan, BUILT, hole) - 1.4);
+            // (wie einer, der sich über den Rand beugt: der Schacht hinab bis zum Grund, an der Wand gegenüber die Leiter, rechts der Sims)
             List<Vec3> eyes = new ArrayList<>();
-            for (double d : new double[] {7.0, 7.5, 6.5, 8.0}) {
-                for (double w : new double[] {0.9, 0.0, -0.9}) {
-                    eyes.add(line.add(flat(in).scale(d)).add(flat(side).scale(w)).add(0.0, up, 0.0));
+            for (double d : new double[] {4.4, 4.8, 4.0}) {
+                for (double w : new double[] {-0.5, 0.0, -1.0}) {
+                    eyes.add(line.add(flat(in).scale(d)).add(flat(side).scale(w)).add(0.0, 2.2, 0.0));
                 }
             }
-            Vec3 eye = first(realm, eyes, hole.add(0.0, 0.2, 0.0));
+            Vec3 eye = first(realm, eyes, hole.add(0.0, -1.0, 0.0));
             if (eye != null) {
-                stage.cams.put("fluche_abgrund", cam(eye, hole.add(0.0, -2.8, 0.0)));
+                stage.cams.put("fluche_abgrund", cam(eye, line.add(flat(in).scale(3.0)).add(flat(side).scale(-0.5)).add(0.0, -6.0, 0.0)));
                 return;
             }
         }
@@ -785,7 +785,7 @@ final class CurseShowcase {
         }
     }
 
-    /** Der Spieler an seinen Platz (Schwert und Fackel in den Händen), hinter ihm der Schatten – ein Untoter, den Blick auf seinen Rücken. */
+    /** Der Spieler an seinen Platz (das Schwert in der Hand), hinter ihm der Schatten – ein Untoter, den Blick auf seinen Rücken. */
     private static void shadow(ServerLevel overworld, Stage stage) {
         ServerLevel realm = DungeonWorlds.realm(overworld.getServer(), DungeonTheme.CRYPT);
         Vec3 feet = stage.feet;
@@ -797,7 +797,6 @@ final class CurseShowcase {
         player.teleport(new TeleportTransition(realm, feet, Vec3.ZERO, stage.yaw, PITCH, TeleportTransition.DO_NOTHING));
         player.setYHeadRot(stage.yaw);
         player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
-        player.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.TORCH));
         Mob mob = ModEntities.ZOMBIE.get().create(realm, EntitySpawnReason.EVENT);
         if (mob != null) {
             pose(mob, behind, stage.yaw);
