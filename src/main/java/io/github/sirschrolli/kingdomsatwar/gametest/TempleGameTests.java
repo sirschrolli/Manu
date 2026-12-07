@@ -142,20 +142,26 @@ final class TempleGameTests {
         // ein Rüstungsständer oben auf dem ersten Becken: Er sinkt ein
         net.minecraft.world.entity.decoration.ArmorStand stand = helper.spawn(EntityTypes.ARMOR_STAND, new Vec3(2.5, 4.0, 4.5));
         double start = stand.getY();
-        // ein Zombie ganz im zweiten Becken (ohne eigenen Willen): Ihm steht der Sand über dem Kopf
-        Mob buried = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new Vec3(5.5, 1.0, 4.5));
-        float health = buried.getHealth();
+        // ein Eisengolem ganz unten im zweiten Becken (ohne eigenen Willen): Ihm steht der Sand über dem Kopf. (Nachgeschlagen, wer
+        // wirklich in der Welt steht – beim Erscheinen tauscht die Mod manches Wesen gegen ein eigenes aus.)
+        Mob spawned = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new Vec3(6.0, 1.0, 4.5));
+        java.util.UUID buriedId = spawned.getUUID();
+        float health = spawned.getHealth();
         // ein Stein, den man fallen lässt: Er bleibt oben liegen
         net.minecraft.world.entity.item.ItemEntity pebble = helper.spawnItem(net.minecraft.world.item.Items.COBBLESTONE, new Vec3(6.5, 4.5, 3.5));
-        helper.assertTrue(TempleGear.QUICKSAND.get().getBlockPathType(sand, level, helper.absolutePos(new BlockPos(2, 3, 4)), buried)
+        helper.assertTrue(TempleGear.QUICKSAND.get().getBlockPathType(sand, level, helper.absolutePos(new BlockPos(2, 3, 4)), spawned)
                 == net.minecraft.world.level.pathfinder.PathType.POWDER_SNOW, "Monster meiden den Treibsand nicht");
         helper.runAfterDelay(60, () -> {
             double sunk = start - stand.getY();
             helper.assertTrue(sunk > 0.3 && stand.getY() > helper.absolutePos(new BlockPos(0, 1, 0)).getY(),
                     "Der Rüstungsständer sank " + sunk + " Blöcke (erwartet: mehr als 0,3, aber nicht hindurch)");
+            net.minecraft.world.entity.Entity found = level.getEntity(buriedId);
+            helper.assertTrue(found instanceof Mob, "Der Begrabene ist fort");
+            Mob buried = (Mob) found;
             helper.assertTrue(buried.getHealth() < health && buried.getLastDamageSource() != null
                     && buried.getLastDamageSource().is(io.github.sirschrolli.kingdomsatwar.registry.ModDamageTypes.QUICKSAND),
-                    "Der Begrabene erstickt nicht (" + buried.getHealth() + " von " + health + ", " + buried.getLastDamageSource() + ")");
+                    "Der Begrabene erstickt nicht (" + buried.getHealth() + " von " + health + ", " + buried.getLastDamageSource() + "; Augen in "
+                            + level.getBlockState(BlockPos.containing(buried.getEyePosition())) + ")");
             helper.assertTrue(pebble.isAlive() && pebble.getY() > helper.absolutePos(new BlockPos(0, 4, 0)).getY() - 0.05,
                     "Der Stein versank im Treibsand (y " + pebble.getY() + ")");
             stand.discard();
@@ -175,7 +181,9 @@ final class TempleGameTests {
         // ein Tempel, der nur als Bauplatz da ist (sein Ursprung mitten im Testfeld – gebaut wird nichts)
         SitePiece temple = SiteSamples.trapTemple(helper.absolutePos(new BlockPos(4, 1, 4)));
         io.github.sirschrolli.kingdomsatwar.worldgen.site.DesertWard.manual(temple);
-        net.minecraft.server.level.ServerPlayer digger = helper.makeMockServerPlayerInLevel();
+        // (ein echter Spieler im Überlebensmodus – der Testspieler des Spiels zählt immer als Kreativmodus)
+        net.minecraft.server.level.ServerPlayer digger = MageGameTests.survivalPlayer(helper, "test-wuestenbann",
+                new io.netty.channel.embedded.EmbeddedChannel[1], 0);
         try {
             BlockPos inside = new BlockPos(3, 1, 3);
             helper.setBlock(inside, Blocks.SANDSTONE);
@@ -197,10 +205,12 @@ final class TempleGameTests {
                     3.0f, Level.ExplosionInteraction.TNT);
             helper.assertTrue(helper.getBlockState(blast).is(Blocks.SANDSTONE) && helper.getBlockState(new BlockPos(6, 0, 6)).is(Blocks.STONE),
                     "Eine Explosion riss am Fallentempel Steine heraus");
-            // wer im Kreativmodus ist, bleibt frei
-            digger.setGameMode(GameType.CREATIVE);
-            helper.assertTrue(io.github.sirschrolli.kingdomsatwar.worldgen.site.DesertWard.may(digger, helper.absolutePos(inside),
-                    Blocks.SANDSTONE.defaultBlockState()), "Im Kreativmodus gilt der Bann");
+            // wer im Kreativmodus ist, bleibt frei (der Testspieler des Spiels)
+            net.minecraft.server.level.ServerPlayer builder = helper.makeMockServerPlayerInLevel();
+            boolean free = io.github.sirschrolli.kingdomsatwar.worldgen.site.DesertWard.may(builder, helper.absolutePos(inside),
+                    Blocks.SANDSTONE.defaultBlockState());
+            level.getServer().getPlayerList().remove(builder);
+            helper.assertTrue(free, "Im Kreativmodus gilt der Bann");
             // fern des Tempels gilt nichts
             helper.assertFalse(io.github.sirschrolli.kingdomsatwar.worldgen.site.DesertWard.guards(level, helper.absolutePos(inside).offset(200, 0, 0)),
                     "Der Bann reicht weit über den Tempel hinaus");
