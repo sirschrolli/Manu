@@ -13,6 +13,7 @@ import java.util.Set;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetCameraPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -202,6 +203,11 @@ public final class DungeonWatch {
         // (er bleibt, wo er ist, solange er an einem von ihnen hängt und auch dort ist – nicht etwa in eine andere Welt versetzt)
         if (!next && camera instanceof ServerPlayer current && targets.contains(current) && player.level() == current.level()
                 && player.distanceToSqr(current) < 8.0 * 8.0) {
+            // (alle halbe Sekunde noch einmal sagen, an wem er hängt: Kannte sein Client den anderen noch nicht – gerade erst
+            // wiederbelebt, in eine andere Welt versetzt –, hätte er es überhört und flöge frei umher)
+            if (server.getTickCount() % 10 == 0) {
+                player.connection.send(new ClientboundSetCameraPacket(current));
+            }
             return;
         }
         look(player, choose(targets, TARGET.get(player.getUUID()), next));

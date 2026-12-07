@@ -23,7 +23,9 @@
     "client.EnchantmentScreenMixin",
     "client.FirstPersonHandsAccess",
     "client.FishingHookRendererMixin",
+    "client.GameRendererWatchMixin",
     "client.HudTitleMixin",
+    "client.LevelExtractorWatchMixin",
     "client.LivingEntityRendererInvoker",
     "client.SkullBlockRendererMixin"
   ],

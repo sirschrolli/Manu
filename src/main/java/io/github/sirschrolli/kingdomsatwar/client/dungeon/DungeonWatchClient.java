@@ -45,12 +45,19 @@ public final class DungeonWatchClient {
         event.registerAbove(VanillaGuiLayers.SPECTATOR_TOOLTIP, LAYER, DungeonWatchClient::render);
     }
 
+    /** Durch wessen Augen man gerade schaut: den Gefährten, dem man zusieht – sonst die eigenen. */
+    public static @Nullable Player eyes(Minecraft minecraft) {
+        Player watched = watched(minecraft);
+        return watched != null ? watched : minecraft.player;
+    }
+
     @SubscribeEvent
     static void onClientTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
         if (watched(minecraft) != null && minecraft.gui.hud.getSpectatorGui().isMenuActive()) {
             minecraft.gui.hud.getSpectatorGui().onSpectatorMenuClosed(null);
         }
+        WatchedHands.tick(minecraft);
     }
 
     static void render(GuiGraphicsExtractor g, DeltaTracker delta) {

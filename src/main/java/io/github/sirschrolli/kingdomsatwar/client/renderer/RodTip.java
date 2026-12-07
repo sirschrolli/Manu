@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.client.renderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.client.dungeon.WatchedHands;
 import io.github.sirschrolli.kingdomsatwar.mixin.client.CameraAccess;
 import io.github.sirschrolli.kingdomsatwar.mixin.client.FirstPersonHandsAccess;
 import io.github.sirschrolli.kingdomsatwar.mixin.client.LivingEntityRendererInvoker;
@@ -78,8 +79,12 @@ public final class RodTip {
     /** Die Spitze in der Welt – aus der eigenen Sicht oder von außen; {@code null}, wenn sie sich nicht bestimmen lässt. */
     public static @Nullable Vec3 tip(Player owner, HumanoidArm arm, float partialTicks) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.options.getCameraType().isFirstPerson() && owner == minecraft.player) {
+        if (minecraft.options.getCameraType().isFirstPerson() && owner == minecraft.player && minecraft.player != null) {
             return firstPerson(minecraft, minecraft.player, arm, partialTicks);
+        }
+        // seit 3.2.13: wer einem Gefährten im Dungeon durch dessen Augen zusieht, sieht dessen Rute aus dessen Sicht
+        if (minecraft.options.getCameraType().isFirstPerson() && owner == WatchedHands.owner(minecraft) && WatchedHands.showing()) {
+            return firstPerson(minecraft, owner, arm, partialTicks);
         }
         return thirdPerson(minecraft, owner, arm, partialTicks);
     }
@@ -89,22 +94,29 @@ public final class RodTip {
      * im Bild der Welt (eigenes Sichtfeld, Sprinten, Wasser …) an derselben Stelle erscheint – in derselben Tiefe, damit auch
      * das Wippen beim Gehen beide gleich bewegt.
      */
-    private static @Nullable Vec3 firstPerson(Minecraft minecraft, LocalPlayer player, HumanoidArm arm, float partialTicks) {
+    private static @Nullable Vec3 firstPerson(Minecraft minecraft, Player player, HumanoidArm arm, float partialTicks) {
         Camera camera = minecraft.gameRenderer.mainCamera();
         boolean left = arm == HumanoidArm.LEFT;
         int invert = left ? -1 : 1;
         InteractionHand hand = arm == player.getMainArm() ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
         PoseStack pose = new PoseStack();
-        // die Hand schwingt beim Umsehen etwas nach
-        float xBob = Mth.lerp(partialTicks, player.xBobO, player.xBob);
-        float yBob = Mth.lerp(partialTicks, player.yBobO, player.yBob);
+        // die Hand schwingt beim Umsehen etwas nach (bei dem, dem man zusieht, so, wie seine Hände gezeichnet werden)
+        LocalPlayer self = player instanceof LocalPlayer local ? local : null;
+        float xBob = self != null ? Mth.lerp(partialTicks, self.xBobO, self.xBob) : WatchedHands.xBob(partialTicks);
+        float yBob = self != null ? Mth.lerp(partialTicks, self.yBobO, self.yBob) : WatchedHands.yBob(partialTicks);
+        float viewYRot = player.getViewYRot(partialTicks);
         pose.rotateDegrees(Axis.XP, (player.getViewXRot(partialTicks) - xBob) * 0.1f);
-        pose.rotateDegrees(Axis.YP, (player.getViewYRot(partialTicks) - yBob) * 0.1f);
+        pose.rotateDegrees(Axis.YP, Mth.wrapDegrees(viewYRot - yBob) * 0.1f);
         // gesenkt nach dem Wechseln und gleich nach dem Auswerfen, dann wieder gehoben
-        FirstPersonHandsAccess hands = (FirstPersonHandsAccess) player.firstPersonHandsAndItems();
-        float height = hand == InteractionHand.MAIN_HAND
-                ? Mth.lerp(partialTicks, hands.kingdomsatwar$oMainHandHeight(), hands.kingdomsatwar$mainHandHeight())
-                : Mth.lerp(partialTicks, hands.kingdomsatwar$oOffHandHeight(), hands.kingdomsatwar$offHandHeight());
+        float height;
+        if (self != null) {
+            FirstPersonHandsAccess hands = (FirstPersonHandsAccess) self.firstPersonHandsAndItems();
+            height = hand == InteractionHand.MAIN_HAND
+                    ? Mth.lerp(partialTicks, hands.kingdomsatwar$oMainHandHeight(), hands.kingdomsatwar$mainHandHeight())
+                    : Mth.lerp(partialTicks, hands.kingdomsatwar$oOffHandHeight(), hands.kingdomsatwar$offHandHeight());
+        } else {
+            height = WatchedHands.height(hand, partialTicks);
+        }
         float lowered = minecraft.getItemModelResolver().swapAnimationScale(player.getItemInHand(hand)) * (1.0f - height);
         pose.translate(invert * 0.56f, -0.52f + lowered * -0.6f, -0.72f);
         // Ausholen beim Auswerfen und Einholen

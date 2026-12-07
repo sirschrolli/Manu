@@ -156,19 +156,20 @@ public final class DungeonCollapse {
         }
     }
 
-    /** Ein Stück Decke ein paar Schritte vom Spieler (mindestens drei Blöcke über dem Boden) – oder keins. */
+    /** Ein Stück Decke ein paar Schritte vom Spieler (mindestens drei Blöcke über dem Boden, auch in hohen Hallen) – oder keins. */
     private static BlockPos ceiling(ServerLevel level, ServerPlayer player, RandomSource random, double near, double far) {
         for (int attempt = 0; attempt < 4; attempt++) {
             double angle = random.nextDouble() * Math.PI * 2.0;
             double dist = near + random.nextDouble() * (far - near);
             BlockPos feet = BlockPos.containing(player.getX() + Math.cos(angle) * dist, player.getY() + 0.1, player.getZ() + Math.sin(angle) * dist);
-            if (!level.getBlockState(feet).isAir()) {
+            // (Gras und Blumen am Boden stören nicht; die Decke ist der erste feste Block darüber, und darunter muss Luft sein)
+            if (!level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()) {
                 continue;
             }
-            for (int dy = 1; dy <= 12; dy++) {
+            for (int dy = 1; dy <= 28; dy++) {
                 BlockPos p = feet.above(dy);
-                if (!level.getBlockState(p).isAir()) {
-                    if (dy >= 3) {
+                if (!level.getBlockState(p).getCollisionShape(level, p).isEmpty()) {
+                    if (dy >= 3 && level.getBlockState(p.below()).isAir()) {
                         return p.below();
                     }
                     break;

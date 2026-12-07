@@ -393,6 +393,8 @@ final class Showcase {
                         DungeonMonsterShowcase.gegner(steps);
                     } else if (scene.equals("herberge")) {
                         InnShowcase.herberge(steps);
+                    } else if (scene.equals("einsturz")) {
+                        CollapseShowcase.einsturz(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {

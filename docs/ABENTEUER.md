@@ -936,3 +936,60 @@ Tests (`InnGameTests`): `inn_rooms` (das erste freie Bett, Schlüssel und Preis,
 `inn_traveler_arrival` (zwei verschiedene Arten mit eigenem Bett, einmal je Abend, höchstens drei, Weiterziehen gibt das Bett frei),
 `inn_traveler_index` (Merkpunkte beim Aufstellen, Nachtragen beim Laden, Abbauen) und `inn_traveler_trade` (Karte mit dem roten X,
 Anheuern, Dienstende, der Pilger lässt sich nicht anheuern). Vorführung: `herberge`.
+
+## Zuschauen und Einsturz (3.2.13)
+
+**Zuschauen** (`dungeon/DungeonWatch`): Wer in einem Dungeon fällt (kein Zuschauer, der Dungeon steht noch), wird gemerkt; sind
+noch andere darin, sagt ihm der Chat, dass er ihnen zusehen kann. Nach dem Wiederbeleben (`PlayerRespawnEvent`, einen Tick später)
+wird er **Zuschauer** und hängt an einem von ihnen (`setCamera` – das versetzt ihn auch in die Dungeonwelt). Wem man zusehen kann:
+jedem, der in diesem Dungeon lebt und kein Zuschauer ist. Wer zusieht, steht am Spieler (`ModAttachments.DUNGEON_WATCH`: Dungeon und
+Spielart von vorher – übersteht Abmelden und Neustart).
+
+- **Kein Umherfliegen:** Jeden Tick prüft der Server, ob er noch an einem von ihnen hängt und auch bei ihm ist (gleiche Welt, höchstens
+  8 Blöcke); sonst hängt er ihn neu an. Alle halbe Sekunde sagt er dem Client noch einmal, an wem er hängt (falls der Client den
+  anderen beim ersten Mal noch nicht kannte). Das Menü der Zuschauer (Zifferntasten, Mausrad – mit ihm könnte man sich anderswohin
+  versetzen) schließt der Client sofort wieder.
+- **Schleichen** wechselt zum Nächsten: zu Beginn jedes Server-Ticks, bevor Minecraft ihn beim Schleichen loslassen würde (die Taste
+  gilt danach als losgelassen – einmal drücken, einmal wechseln). **Springen** (ein neuer Druck) bringt ihn heim.
+- **Ende:** Ist niemand mehr darin (alle gefallen oder draußen) oder stürzt der Dungeon ein, ist das Zusehen vorbei – ebenso, wenn
+  jemand seine Spielart ändert. Er bekommt die Spielart von vorher zurück (im Hardcore-Modus bleibt er Zuschauer) und steht vor dem
+  Schlund, durch den er kam (`DungeonWorlds.sendHome`: der gemerkte Rückweg, sonst das eigene Bett oder der Weltspawn); der Rückweg ist
+  dann vergessen.
+
+**Im Bild** (`client/dungeon/DungeonWatchClient`, `WatchedHands`): oben „Du siehst Brunhild zu“ mit seinen zehn Herzen, unten die
+Tasten für den Nächsten und die Heimkehr. Minecraft zeichnet Zuschauern keine Hände; wer zusieht, sieht aber die **Hände dessen, dem
+er zusieht**: Nach dem eigenen Zustand für das Bild (`LevelExtractorWatchMixin`) kommen dessen Arm in seiner Haut, die Dinge in seinen
+Händen (mit Karte, Bogen, Armbrust, Essen, Schild), sein Ausholen, sein Nachschwingen beim Umsehen und das Senken und Heben beim
+Wechseln hinein; nur dann gilt man beim Zeichnen der Hände nicht als Zuschauer (`GameRendererWatchMixin`). Brennt er, brennt es auch
+vor den eigenen Augen. Die Schnur seiner Angel setzt an der Spitze seiner Rute an, wie er sie sieht (`RodTip`); als Fledermaus hat er
+auch für den Zuschauer keine Hände.
+
+**Einsturz und Sanduhr** (`dungeon/DungeonCollapse`): Die beiden Flüche geben seit 3.2.13 dem ganzen Dungeon eine Frist (vorher jedem
+Spieler seine eigene): Seine **Uhr** (`Progress.clock`) läuft, solange jemand darin ist (nicht im Kreativmodus; Zuschauer zählen
+nicht) – beim **Einsturz** 30 Minuten (36 000 Ticks), bei der **Sanduhr** 45 (54 000) –, und wird jede Minute gemerkt. Warnungen
+über der Schnellleiste: bei der Sanduhr bei zehn, fünf und einer Minute (Sand rinnt), beim Einsturz in jeder der letzten fünf (es
+bebt, die Kamera wackelt). In der letzten Minute bebt es immer stärker, Staub rieselt (Kies, bei der Sanduhr Sand); beim Einsturz
+lösen sich Steine aus der Decke (erst einzelne, ein paar Schritte entfernt – mit Staub vorher als Warnung –, in den letzten drei
+Sekunden ringsum, dazu Donnern).
+
+Ist die Frist um, **stürzt der Dungeon ein** (`Progress.ruin`: 1 eingestürzt, 2 auch der Schlund verschüttet):
+
+- Beim **Einsturz** werden alle darin begraben – Schaden `ModDamageTypes.DUNGEON_COLLAPSE` („… wurde vom einstürzenden Dungeon
+  begraben“): durch Rüstung, Schild, Verzauberungen, Widerstand und Totem; auch Schutzengel und Kameradenhilfe helfen nicht. Wer es
+  doch überlebt, steht draußen.
+- Bei der **Sanduhr** stehen alle draußen vor dem Schlund – die Beute des Dungeons bleibt zurück (`DungeonLoot.forfeit`), was sie
+  mitbrachten, nicht.
+- Wer im Kreativmodus ist, steht nur draußen. Wer beim Einsturz abgemeldet war und zurückkommt, den erwischt es genauso.
+
+Danach ist der Dungeon **nicht mehr spielbar**: Sein **Schlund wird verschüttet** – Geröll in der Art des Dungeons (Gruft:
+Bruchstein, bemooster Bruchstein, rissige Steinziegel, Kies, Tiefenschiefer; Schmiede: Schwarzstein, Basalt …; Eis: Packeis, Schnee …;
+Versunken: Prismarin, Sand …) füllt das Tor, mit Staub und Donner. Ist seine Gegend beim Einsturz nicht geladen, geschieht es, sobald
+sie es ist; wer an einen noch offenen Schlund eines eingestürzten Dungeons tritt, wird zurückgewiesen. Manuel stellt sich vor keinen
+verschütteten Schlund.
+
+Texte: `datagen/DungeonLang`, `DungeonCurseLang`. Tests (`DungeonCollapseGameTests`): `dungeon_collapse` (die Uhr läuft mit, im
+Kreativmodus nicht; der Einsturz begräbt durch Widerstand V hindurch, der Schlund ist verschüttet, wer zusah, steht wieder draußen,
+wer jetzt kommt, kommt nicht hinein), `dungeon_collapse_hourglass` (hinaus vor den Schlund, ohne die Dungeonbeute, mit dem
+Mitgebrachten; verschüttet) und `dungeon_watch` (fallen und wiederbeleben – zusehen, Schleichen wechselt, fällt der eine, sieht man
+dem anderen zu, geht der Letzte hinaus, steht man vor dem Schlund, in der Spielart von vorher, der Rückweg vergessen). Vorführung:
+`einsturz`.

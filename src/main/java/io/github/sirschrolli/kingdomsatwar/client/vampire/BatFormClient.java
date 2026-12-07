@@ -118,10 +118,10 @@ public final class BatFormClient {
         pose.popPose();
     }
 
-    /** In der eigenen Sicht: keine Hand, nichts in der Hand. */
+    /** In der eigenen Sicht: keine Hand, nichts in der Hand (auch nicht für den, der ihr im Dungeon zusieht – seit 3.2.13). */
     @SubscribeEvent
     static void onRenderHand(RenderHandEvent event) {
-        if (BatForm.isBat(Minecraft.getInstance().player)) {
+        if (BatForm.isBat(io.github.sirschrolli.kingdomsatwar.client.dungeon.DungeonWatchClient.eyes(Minecraft.getInstance()))) {
             event.setCanceled(true);
         }
     }
