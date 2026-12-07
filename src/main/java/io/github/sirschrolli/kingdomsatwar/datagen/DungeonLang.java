@@ -274,8 +274,8 @@ final class DungeonLang {
         text.add(m + "well_wrath", "The well is angry!", "Der Brunnen zürnt!");
         text.add("deathScreen.kingdomsatwar.watch", "Watch your companions", "Den Gefährten zusehen");
         text.add(m + "watch_none", "No one is left in the dungeon to watch.", "Im Dungeon ist niemand mehr, dem du zusehen könntest.");
-        text.add(m + "doomed", "This dungeon has been conquered – in five minutes it collapses!",
-                "Dieser Dungeon ist bezwungen – in fünf Minuten stürzt er ein!");
+        text.add(m + "doomed", "This dungeon has been conquered – in ten minutes it collapses!",
+                "Dieser Dungeon ist bezwungen – in zehn Minuten stürzt er ein!");
         text.add(m + "watch_begin", "You watch your companions through their eyes. Sneak: next one · Jump: return home.",
                 "Du siehst deinen Gefährten durch ihre Augen zu. Schleichen: der Nächste · Springen: heimkehren.");
         text.add(m + "watch_end", "No one is left in the dungeon – you stand before its maw again.",
@@ -298,8 +298,8 @@ final class DungeonLang {
                 "%s wartet draußen vor dem Dungeon – hinein dürfen nur Spieler.");
         text.add(m + "guardian_slain", "The guardian has fallen – the gate rises. The way down to level %s is open.",
                 "Der Wächter ist gefallen – das Gitter hebt sich. Der Weg hinab zur Ebene %s ist frei.");
-        text.add(m + "boss_slain", "The final boss has fallen – the treasury is open! In five minutes the dungeon collapses.",
-                "Der Endgegner ist gefallen – die Schatzkammer ist offen! In fünf Minuten stürzt der Dungeon ein.");
+        text.add(m + "boss_slain", "The final boss has fallen – the treasury is open! In ten minutes the dungeon collapses.",
+                "Der Endgegner ist gefallen – die Schatzkammer ist offen! In zehn Minuten stürzt der Dungeon ein.");
         text.add(m + "traitor_was", "The traitor was %s.", "Der Verräter war %s.");
         text.add(m + "traitor_among", "One of you is a traitor …", "Einer von euch ist ein Verräter …");
         text.add("title.kingdomsatwar.dungeon.something", "Something lies over this place …", "Etwas liegt über diesem Ort …");

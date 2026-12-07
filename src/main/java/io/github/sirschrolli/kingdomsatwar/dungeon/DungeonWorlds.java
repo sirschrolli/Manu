@@ -260,7 +260,7 @@ public final class DungeonWorlds {
         }
 
         /**
-         * Seit 3.2.13: Ist dieser Dungeon eingestürzt (Einsturz, Sanduhr oder fünf Minuten nach dem Endgegner, {@link DungeonCollapse})
+         * Seit 3.2.13: Ist dieser Dungeon eingestürzt (Einsturz, Sanduhr oder zehn Minuten nach dem Endgegner, {@link DungeonCollapse})
          * – nicht mehr spielbar?
          */
         public boolean collapsed() {
@@ -1042,7 +1042,7 @@ public final class DungeonWorlds {
             schedule(dungeon, floor + 1);
         } else {
             dungeon.bossSlain = true;
-            // seit 3.2.13: bezwungen – noch fünf Minuten, dann stürzt er ein
+            // seit 3.2.13: bezwungen – noch zehn Minuten (bis 3.3.2 fünf), dann stürzt er ein
             DungeonCollapse.conquered(realm, dungeon);
         }
         if (dungeon.locked(floor)) {

@@ -953,7 +953,7 @@ Dungeons, die Kronen, die Pferde- und Drachenpanzer; was schon getragen wird, be
 **Die Sanduhr am Bildschirmrand.** Hat der Dungeon, in dem du bist, eine Frist, steht rechts am Bildschirmrand eine kleine Sanduhr aus
 Holz und Glas: Oben schwindet der Sand, ein dünner Strahl rinnt durch den Hals, unten wächst der Haufen, und darunter steht die
 verbleibende Zeit. **Goldener Sand** beim Fluch Sanduhr, **grauer Staub**, wenn der Dungeon einzustürzen droht, und **roter Sand** in
-den fünf Minuten nach dem Sieg, bevor er sich schließt. In der letzten Minute zittert sie, und die Zeit blinkt rot. Auch wer gerade
+den Minuten nach dem Sieg (seit 3.3.3 zehn), bevor er sich schließt. In der letzten Minute zittert sie, und die Zeit blinkt rot. Auch wer gerade
 zusieht, sieht sie; wer hinausgeht, dem verschwindet sie.
 
 **Stärkere Wächter und Endgegner.** Die Wächter jeder Ebene haben schon auf der obersten Ebene ein Viertel mehr Leben und 15 Prozent
@@ -1081,9 +1081,9 @@ wird es ernst: Die Erde bebt immer stärker, Staub rieselt von der Decke, und be
 in den letzten Sekunden ringsum.
 
 **Geschafft – und jetzt nichts wie raus.** Fällt der **Endgegner**, ist die Schatzkammer offen – und der Dungeon steht nur noch
-**fünf Minuten**, ob ihr darin seid oder nicht. Jede Minute bebt es, in der letzten fallen die Steine. Nehmt, was ihr tragen könnt,
-und geht durch den hellen Schlund in der Schatzkammer. (Ein Dungeon, der schon vorher geschafft war, stürzt fünf Minuten nach dem
-nächsten Besuch ein.)
+**fünf Minuten** (seit 3.3.3 **zehn**), ob ihr darin seid oder nicht. In den letzten fünf Minuten bebt es jede Minute, in der letzten
+fallen die Steine. Nehmt, was ihr tragen könnt, und geht durch den hellen Schlund in der Schatzkammer. (Ein Dungeon, der schon vorher
+geschafft war, stürzt so lange nach dem nächsten Besuch ein.)
 
 Ist die Frist um, **stürzt der Dungeon ein**:
 

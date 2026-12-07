@@ -31,7 +31,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 /**
  * Einsturz (seit 3.2.13): Drei Dinge geben einem Dungeon eine Frist. Die beiden Flüche mit seiner Uhr, die läuft, solange jemand darin ist
  * – beim {@link DungeonBane#COLLAPSE Einsturz} 30, bei der {@link DungeonBane#HOURGLASS Sanduhr} 45 Minuten –, und der Sieg: Ist der
- * Endgegner gefallen, steht der Dungeon noch fünf Minuten (nach der Uhr der Welt, ob jemand darin ist oder nicht). In den letzten Minuten
+ * Endgegner gefallen, steht der Dungeon noch zehn Minuten (seit 3.3.3, vorher fünf; nach der Uhr der Welt, ob jemand darin ist oder nicht). In den letzten Minuten
  * warnt er: Beim Einsturz bebt es jede Minute, in der letzten rieselt Staub und lösen sich Steine aus der Decke; bei der Sanduhr rinnt
  * Sand. Ist die Frist um, stürzt er ein – wer noch darin ist, ist begraben; nur die Sanduhr wirft sie hinaus (ohne die Beute des
  * Dungeons). Danach ist er nicht mehr spielbar: Sein Schlund ist verschüttet (sobald dessen Gegend geladen ist), und wer zurückkommt,
@@ -43,8 +43,8 @@ public final class DungeonCollapse {
     public static final long COLLAPSE_TICKS = 36000L;
     /** Die Frist der Sanduhr: 45 Minuten. */
     public static final long HOURGLASS_TICKS = 54000L;
-    /** Ein bezwungener Dungeon steht noch fünf Minuten. */
-    public static final long CONQUERED_TICKS = 6000L;
+    /** Ein bezwungener Dungeon steht noch zehn Minuten (seit 3.3.3; vorher fünf). */
+    public static final long CONQUERED_TICKS = 12000L;
     /** In der letzten Minute bebt es, Steine fallen (beim Einsturz) oder Sand rinnt (bei der Sanduhr). */
     static final long QUAKE = 1200L;
     /** Die letzten drei Sekunden: Die Decke kommt herunter. */
@@ -73,7 +73,7 @@ public final class DungeonCollapse {
         return left == Long.MAX_VALUE ? -1L : left;
     }
 
-    /** Der Endgegner ist gefallen: Der Dungeon steht noch fünf Minuten (einmal – wer ihn noch einmal bezwingt, verlängert nichts). */
+    /** Der Endgegner ist gefallen: Der Dungeon steht noch zehn Minuten (einmal – wer ihn noch einmal bezwingt, verlängert nichts). */
     public static void conquered(ServerLevel realm, DungeonWorlds.Dungeon dungeon) {
         if (dungeon.doom() > 0 || dungeon.collapsed()) {
             return;
@@ -93,7 +93,7 @@ public final class DungeonCollapse {
             return;
         }
         MinecraftServer server = realm.getServer();
-        // ein Dungeon, der schon vor 3.2.13 bezwungen war: Er stürzt fünf Minuten nach dem nächsten Besuch ein
+        // ein Dungeon, der schon vor 3.2.13 bezwungen war: Er stürzt zehn Minuten nach dem nächsten Besuch ein
         if (dungeon.bossSlain() && dungeon.doom() == 0) {
             conquered(realm, dungeon);
             for (ServerPlayer player : inside) {
@@ -101,7 +101,7 @@ public final class DungeonCollapse {
             }
         }
         if (inside.stream().allMatch(ServerPlayer::isCreative)) {
-            // (im Kreativmodus läuft keine Uhr der Flüche; die fünf Minuten nach dem Sieg wacht onServerTick)
+            // (im Kreativmodus läuft keine Uhr der Flüche; die zehn Minuten nach dem Sieg wacht onServerTick)
             return;
         }
         // die Uhr der Flüche: nur, solange jemand darin ist
@@ -112,7 +112,7 @@ public final class DungeonCollapse {
             curseBefore = limit - dungeon.clock();
             curseLeft = limit - dungeon.advanceClock(10);
         }
-        // die fünf Minuten nach dem Sieg: nach der Uhr der Welt
+        // die zehn Minuten nach dem Sieg: nach der Uhr der Welt
         long doomLeft = dungeon.doom() > 0 ? dungeon.doom() - server.overworld().getGameTime() : Long.MAX_VALUE;
         long doomBefore = dungeon.doom() > 0 ? doomLeft + 10 : Long.MAX_VALUE;
         long left = Math.min(curseLeft, doomLeft);
@@ -149,7 +149,7 @@ public final class DungeonCollapse {
 
     /**
      * Was die Sanduhr am Bildschirmrand zeigt (seit 3.3.2): die Frist, die zuerst abläuft – die Uhr der Flüche ({@code limit} lang, noch
-     * {@code curseLeft}) oder die fünf Minuten nach dem Sieg (noch {@code doomLeft}); {@code Long.MAX_VALUE}: läuft nicht. {@code null},
+     * {@code curseLeft}) oder die zehn Minuten nach dem Sieg (noch {@code doomLeft}); {@code Long.MAX_VALUE}: läuft nicht. {@code null},
      * wenn gar nichts läuft.
      */
     static DungeonClockPayload clock(long limit, long curseLeft, long doomLeft) {
@@ -170,7 +170,10 @@ public final class DungeonCollapse {
         return clock(limit, curseLeft, doomLeft);
     }
 
-    /** Die Warnungen: bei der Sanduhr bei zehn, fünf und einer Minute; beim Einsturz in jeder der letzten fünf Minuten (es bebt). */
+    /**
+     * Die Warnungen: bei der Sanduhr bei zehn, fünf und einer Minute; beim Einsturz (und nach dem Sieg) in jeder der letzten fünf
+     * Minuten (es bebt).
+     */
     private static void warn(ServerLevel realm, DungeonWorlds.Dungeon dungeon, List<ServerPlayer> inside, long before, long left, boolean sand) {
         for (int minutes = 10; minutes >= 1; minutes--) {
             long mark = minutes * 1200L;
@@ -373,7 +376,7 @@ public final class DungeonCollapse {
     }
 
     /**
-     * Alle zwei Sekunden: Bezwungene Dungeons, deren fünf Minuten um sind, stürzen ein – auch wenn niemand mehr darin ist; Schlünde
+     * Alle zwei Sekunden: Bezwungene Dungeons, deren zehn Minuten um sind, stürzen ein – auch wenn niemand mehr darin ist; Schlünde
      * eingestürzter Dungeons, die beim Einsturz nicht geladen waren, werden verschüttet, sobald ihre Gegend es ist.
      */
     @SubscribeEvent

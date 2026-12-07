@@ -18,7 +18,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * Die Sanduhr am Bildschirmrand (seit 3.3.2): Hat der Dungeon, in dem man ist, eine Frist – der Fluch Sanduhr (goldener Sand), der
- * Einsturz (grauer Staub) oder die fünf Minuten nach dem Sieg (roter Sand) –, steht rechts in der Mitte eine Sanduhr aus Holz und Glas:
+ * Einsturz (grauer Staub) oder die zehn Minuten nach dem Sieg (roter Sand) –, steht rechts in der Mitte eine Sanduhr aus Holz und Glas:
  * Oben schwindet der Sand, ein dünner Strahl rinnt durch den Hals, unten wächst der Haufen; darunter die Zeit. In der letzten Minute
  * zittert sie, und die Zeit blinkt rot. Kommt zwei Sekunden lang nichts vom Server (man ist hinaus), verschwindet sie.
  */

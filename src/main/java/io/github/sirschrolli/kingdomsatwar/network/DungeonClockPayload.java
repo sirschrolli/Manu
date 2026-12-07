@@ -8,7 +8,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /**
  * Server an Spiel (seit 3.3.2): die Frist des Dungeons, in dem man ist – für die Sanduhr am Bildschirmrand. {@code left} und {@code total}
- * in Ticks; {@code kind}: 0 die Sanduhr (goldener Sand), 1 der Einsturz (grauer Staub), 2 die fünf Minuten nach dem Sieg (roter Sand).
+ * in Ticks; {@code kind}: 0 die Sanduhr (goldener Sand), 1 der Einsturz (grauer Staub), 2 die zehn Minuten nach dem Sieg (roter Sand).
  * Kommt zweimal je Sekunde, solange die Frist läuft; bleibt sie aus, verschwindet die Sanduhr.
  */
 public record DungeonClockPayload(int left, int total, int kind) implements CustomPacketPayload {

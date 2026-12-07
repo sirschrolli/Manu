@@ -277,7 +277,7 @@ final class DungeonCollapseGameTests {
     }
 
     /**
-     * Bezwungen: Fällt der Endgegner, steht der Dungeon noch fünf Minuten (ein zweiter Sieg verlängert nichts); dann stürzt er ein und
+     * Bezwungen: Fällt der Endgegner, steht der Dungeon noch zehn Minuten (ein zweiter Sieg verlängert nichts); dann stürzt er ein und
      * begräbt, wer noch darin ist. Ein bezwungener Dungeon, in dem niemand mehr ist, stürzt ebenso ein, und sein Schlund ist verschüttet.
      */
     private static void conquered(GameTestHelper helper) {
@@ -302,7 +302,8 @@ final class DungeonCollapseGameTests {
         DungeonCollapse.conquered(level, dungeon);
         long left = DungeonCollapse.left(level.getServer(), dungeon);
         DungeonGameTests.check(helper, cleanup, left > DungeonCollapse.CONQUERED_TICKS - 20 && left <= DungeonCollapse.CONQUERED_TICKS,
-                "bezwungen: noch " + left + " Ticks statt fünf Minuten");
+                "bezwungen: noch " + left + " Ticks statt zehn Minuten");
+        DungeonGameTests.check(helper, cleanup, DungeonCollapse.CONQUERED_TICKS == 12000L, "nach dem Sieg nicht zehn Minuten");
         dungeon.setDoom(now + 100);
         DungeonCollapse.conquered(level, dungeon);
         DungeonGameTests.check(helper, cleanup, dungeon.doom() == now + 100, "ein zweiter Sieg verlängert die Frist");

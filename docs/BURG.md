@@ -207,7 +207,7 @@ ist der Boss fort, verschwindet sie allen. **Rüstungen:** `ModEquipment.DURABIL
 (alle entstehen in `ModEquipment.armor`, auch über `material`) hält doppelt so lange. **Die Sanduhr am Bildschirmrand**
 (`network/DungeonClockPayload`, `client/dungeon/HourglassHud`): `DungeonCollapse.tick` schickt alle zehn Ticks jedem darin und jedem,
 der gerade zusieht, die Frist, die zuerst abläuft (nicht, solange alle darin im Kreativmodus sind) – Rest und Gesamtdauer in Ticks und die Art (0 Sanduhr: goldener Sand,
-1 Einsturz: grauer Staub, 2 die fünf Minuten nach dem Sieg: roter Sand). Die Ebene `dungeon_hourglass` (über der Schnellleiste) malt
+1 Einsturz: grauer Staub, 2 die Minuten nach dem Sieg – seit 3.3.3 zehn –: roter Sand). Die Ebene `dungeon_hourglass` (über der Schnellleiste) malt
 daraus eine Sanduhr aus 12 × 22 Bildpunkten rechts in der Mitte, rechnet zwischen zwei Nachrichten selbst weiter (ein Tick = 50 ms) und
 verschwindet zwei Sekunden nach der letzten (`DungeonCollapse.clock` sagt, was sie zeigt). **Stärkere Wächter:** `DungeonFurnisher`
 `GUARDIAN_HEALTH` 0,25 + `GUARDIAN_HEALTH_PER_FLOOR` 0,125 je Ebene, `GUARDIAN_DAMAGE` 0,15 + `GUARDIAN_DAMAGE_PER_FLOOR` 0,075;

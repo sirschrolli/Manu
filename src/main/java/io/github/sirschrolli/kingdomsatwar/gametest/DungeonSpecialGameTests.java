@@ -425,7 +425,7 @@ final class DungeonSpecialGameTests {
 
     /**
      * Die Sanduhr am Bildschirmrand (seit 3.3.2): Ohne Frist zeigt sie nichts; beim Fluch Sanduhr goldenen Sand mit der Uhr des Fluchs,
-     * beim Einsturz grauen Staub; ist der Endgegner gefallen, roten Sand mit den fünf Minuten nach dem Sieg (die zuerst ablaufen).
+     * beim Einsturz grauen Staub; ist der Endgegner gefallen, roten Sand mit den zehn Minuten nach dem Sieg (die zuerst ablaufen).
      */
     private static void clock(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
