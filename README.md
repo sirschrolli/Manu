@@ -629,6 +629,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Manuel der Dungeon Master (3.2.8): Manuel vor dem Schlund einer Gruft und aus der Nähe; Manuels Spieltisch mit den vier Stufen; auf Stufe 3 verschwindet er in einer Rauchwolke; am Ende des Dungeons wartet er in der Halle des Endgegners; der Kampf mit seiner Bossleiste; W20-Wurf und gewürfelte Würfel (20, 7, 1); Fallen, Zufallsbegegnung, Fluch, Regelbuch-Schlag, Spielleiterschirm und Natürliche Zwanzig; Manuels Würfel in der Hand](docs/bilder/dungeonmaster_3_2_8.jpg)
+
 ![Dungeon-Beute (3.2.7): die Waffenkammer der vier Dungeonarten – Gruft, Schmiede, Eisgewölbe, versunkener Tempel – mit ihrer Waffe und ihrem Kleinod; die neuen Stücke als Symbole; ein Schaubild, wie viel mehr die Truhen auf Ebene 6 bringen als auf Ebene 0; Grabsichel, Glutkernhammer, Raureifbogen und Gezeitendolch in der Hand, von vorn und aus der eigenen Sicht](docs/bilder/dungeonbeute_3_2_7.jpg)
 
 ![Dungeon-Räume (3.2.6): die Grundrisse der acht Bauformen, wie die Karte des Kartographen sie zeichnet – Hallennetz, Labyrinth, Ring um den Innenhof, Schacht-Turm, Höhlensystem, Palast, Zitadelle, Inseln im Abgrund; eingesperrt hinter dem Fallgitter in der Halle des Wächters; ein Kirchenschiff; eine Emporenhalle; eine Galerie; ein Zwischengeschoss; eine Turmkammer mit Wendeltreppe; ein Atrium; ein Innenhof; ein Bergfried; ein Höhlendom; Brücken zwischen Inseln im Abgrund; eine Schlucht im Gang; ein Kreuzgewölbe; Arkaden; eine Senke; eine eingestürzte Kammer; ein Gruftgewölbe](docs/bilder/dungeonraeume_3_2_6.jpg)
