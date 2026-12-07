@@ -425,6 +425,16 @@ public class DungeonMasterEntity extends Monster implements io.github.sirschroll
             this.vanish(level, false);
             return;
         }
+        // nur einer je Schlund: Steht doch ein zweiter davor (aus einer Welt, in der zwei entstanden), geht der mit der größeren
+        // Kennung – leise, ohne Rauch und Lachen (beide sehen einander, und beide wählen denselben)
+        BlockPos mine = this.gate;
+        for (DungeonMasterEntity other : level.getEntitiesOfClass(DungeonMasterEntity.class, this.getBoundingBox().inflate(16.0),
+                o -> o != this && o.isAlive() && o.mode() == Mode.GATE && mine.equals(o.gate))) {
+            if (other.getUUID().compareTo(this.getUUID()) < 0) {
+                this.discard();
+                return;
+            }
+        }
         // er bleibt bei seinem Schlund
         if (this.distanceToSqr(Vec3.atBottomCenterOf(this.gate)) > 8.0 * 8.0) {
             Vec3 home = DungeonMasterTable.spotBefore(level, this.gate);

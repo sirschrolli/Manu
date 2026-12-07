@@ -103,8 +103,19 @@ public final class DungeonMasterTable {
             gate = gate.below();
         }
         DungeonWorlds worlds = DungeonWorlds.of(level.getServer());
-        if (worlds.byGate(level.dimension(), gate) != null || worlds.choice(level.dimension(), gate) >= DungeonMastery.MAX
-                || !level.getEntitiesOfClass(DungeonMasterEntity.class, new AABB(gate).inflate(16.0)).isEmpty()) {
+        if (worlds.byGate(level.dimension(), gate) != null || worlds.choice(level.dimension(), gate) >= DungeonMastery.MAX) {
+            return;
+        }
+        // (erst wenn die Wesen ringsum geladen sind: Gleich nach dem Laden eines Chunks wäre der Manuel, der schon davorsteht, noch
+        // nicht wieder da – und es stünde ein zweiter vor dem Schlund)
+        for (int cx = (gate.getX() - 16) >> 4; cx <= (gate.getX() + 16) >> 4; cx++) {
+            for (int cz = (gate.getZ() - 16) >> 4; cz <= (gate.getZ() + 16) >> 4; cz++) {
+                if (!level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.pack(cx, cz))) {
+                    return;
+                }
+            }
+        }
+        if (!level.getEntitiesOfClass(DungeonMasterEntity.class, new AABB(gate).inflate(16.0)).isEmpty()) {
             return;
         }
         DungeonMasterEntity manuel = ModEntities.DUNGEON_MASTER.get().create(level, EntitySpawnReason.TRIGGERED);

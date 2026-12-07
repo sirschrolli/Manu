@@ -65,6 +65,8 @@ final class DungeonMasterGameTests {
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ENDGAME = test("dungeon_master_endgame",
             DungeonMasterGameTests::endgame);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DIE = test("dungeon_master_die", DungeonMasterGameTests::die);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SINGLE = test("dungeon_master_single",
+            DungeonMasterGameTests::single);
 
     private DungeonMasterGameTests() {}
 
@@ -75,7 +77,7 @@ final class DungeonMasterGameTests {
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> test : List.of(BANES, CHOICE, MAX_STAGE, STAGES, ENDGAME, DIE)) {
+        for (DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> test : List.of(BANES, CHOICE, MAX_STAGE, STAGES, ENDGAME, DIE, SINGLE)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 400, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -234,6 +236,45 @@ final class DungeonMasterGameTests {
                 DungeonGameTests.check(helper, cleanup, !manuel.isAlive() || manuel.isRemoved(), "Manuel steht noch vor dem Schlund, obwohl der Dungeon steht");
                 DungeonMasterTable.ensure(level, gate);
                 DungeonGameTests.check(helper, cleanup, manuels(level, gate, 16.0).isEmpty(), "vor einem Schlund mit Dungeon steht wieder ein Manuel");
+                cleanup.run();
+                helper.succeed();
+            });
+        } catch (RuntimeException e) {
+            cleanup.run();
+            throw e;
+        }
+    }
+
+    /**
+     * Nur einer je Schlund: Steht ein zweiter Manuel vor demselben Schlund (wie ihn früher das Laden eines Chunks hinstellen konnte, solange
+     * der erste noch nicht wieder geladen war), geht einer von beiden – und der Schlund behält seinen Spielleiter.
+     */
+    private static void single(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        DungeonWorlds.standIn(Level.OVERWORLD);
+        BlockPos gate = gate(helper, MIDDLE);
+        DungeonWorlds worlds = DungeonWorlds.of(level.getServer());
+        worlds.forget(level.dimension(), gate);
+        manuels(level, gate, 24.0).forEach(Entity::discard);
+        Runnable cleanup = () -> {
+            manuels(level, gate, 24.0).forEach(Entity::discard);
+            level.setBlock(gate, Blocks.AIR.defaultBlockState(), 3);
+            worlds.forget(level.dimension(), gate);
+        };
+        try {
+            DungeonMasterTable.ensure(level, gate);
+            DungeonMasterEntity twin = ModEntities.DUNGEON_MASTER.get().create(level, EntitySpawnReason.TRIGGERED);
+            DungeonGameTests.check(helper, cleanup, twin != null, "kein zweiter Manuel");
+            DungeonMasterTable.place(twin, DungeonMasterTable.spotBefore(level, gate).add(1.5, 0.0, 0.0), gate);
+            twin.guard(level.dimension(), gate);
+            level.addFreshEntity(twin);
+            List<DungeonMasterEntity> two = manuels(level, gate, 16.0);
+            DungeonGameTests.check(helper, cleanup, two.size() == 2, two.size() + " Manuels vor dem Schlund (erwartet zu Beginn: zwei)");
+            helper.runAfterDelay(45, () -> {
+                List<DungeonMasterEntity> left = manuels(level, gate, 16.0);
+                DungeonGameTests.check(helper, cleanup, left.size() == 1, left.size() + " Manuels vor dem Schlund (erwartet: einer)");
+                DungeonGameTests.check(helper, cleanup, left.get(0).mode() == DungeonMasterEntity.Mode.GATE && gate.equals(left.get(0).gate()),
+                        "der verbliebene Manuel hütet den Schlund nicht mehr");
                 cleanup.run();
                 helper.succeed();
             });
