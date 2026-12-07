@@ -7434,7 +7434,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    Dungeon-Beute (Etage für Etage besser, eigene Beute je Dungeonart), seit 3.2.8 Manuel der Dungeon Master (Stufen am Schlund,
    Bosskampf am Ende), seit 3.2.9 der Dungeonhändler (Stand im Dorf, Karten zu Dungeons), seit 3.2.10 die neuen Flüche (62, auch
    für Gruppen), seit 3.2.11 die Dungeon-Monster (je Dungeonart vier, dazu Champions), seit 3.2.12 die Herberge (Zimmer mieten,
-   Reisende mit Neuigkeiten und Karten, der Söldner für einen Tag), als Nächstes die Glasbläserei
+   Reisende mit Neuigkeiten und Karten, der Söldner für einen Tag), als Nächstes Zuschauen und Einsturz in den Dungeons, dann
+   die Glasbläserei
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
