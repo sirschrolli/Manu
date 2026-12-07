@@ -71,7 +71,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Ein Reisender, der abends in einer Herberge einkehrt (seit 3.2.6): ein {@link Kind#PILGRIM Pilger}, ein {@link Kind#MERCHANT Kaufmann}
+ * Ein Reisender, der abends in einer Herberge einkehrt (seit 3.2.6, im Spiel seit 3.2.12 – wann und wo er kommt: {@link Travelers}):
+ * ein {@link Kind#PILGRIM Pilger}, ein {@link Kind#MERCHANT Kaufmann}
  * oder ein {@link Kind#MERCENARY Söldner}. Er kommt in der Dämmerung über die Straße, bleibt in der Schankstube beim Gästebuch, nimmt
  * sich eines der Gästebetten ({@link #bed()}) und schläft darin, bis es Tag wird. Am Morgen zieht er weiter – er geht ein Stück die
  * Straße hinunter und ist fort.

@@ -164,9 +164,12 @@ final class InnShowcase {
             place(level, stage.mercenary, local(0.0, 1.0, 1.2), pilgrim.add(0.0, 1.6, 0.0));
             aim(level, eye, local(1.0, 1.35, 0.0));
         }));
+        // (enger Blickwinkel: die drei hinten größer, die Tafeln vorn als Rahmen)
+        steps.add(Step.once(minecraft -> minecraft.options.fov().set(54)));
         steps.add(Step.waitTicks(30));
         steps.add(Step.waitForChunks(600));
         steps.add(Step.screenshot("herberge_schankstube"));
+        steps.add(Step.once(minecraft -> minecraft.options.fov().set(70)));
         // das Gästebuch: der Kaufmann trägt sich ein
         steps.add(sync(level -> {
             place(level, stage.merchant, local(2.0, 1.0, -3.0), local(3.0, 1.2, -3.0));
@@ -194,10 +197,10 @@ final class InnShowcase {
             KingdomsAtWar.LOGGER.info("[Showcase] Herberge: der Pilger schläft in {}", bed);
             // die Kamera schräg vor dem Fußende (an der Wand zum Flur), der Blick übers Bett zum Kissen
             Vec3 pillow = Vec3.atBottomCenterOf(bed).add(0.0, 0.55, 0.0);
-            Vec3 eye = Vec3.atBottomCenterOf(bed).add(1.45, 1.5, 2.2);
-            aim(level, eye, pillow.add(0.0, 0.0, 0.7));
+            Vec3 eye = Vec3.atBottomCenterOf(bed).add(1.3, 1.3, 2.05);
+            aim(level, eye, pillow.add(0.0, -0.1, 0.55));
         }));
-        steps.add(Step.once(minecraft -> minecraft.options.gamma().set(0.85)));
+        steps.add(Step.once(minecraft -> minecraft.options.gamma().set(0.9)));
         steps.add(Step.waitTicks(40));
         steps.add(Step.screenshot("herberge_nacht"));
         steps.add(Step.once(minecraft -> minecraft.options.gamma().set(1.0)));
@@ -354,7 +357,7 @@ final class InnShowcase {
         steps.add(sync(level -> {
             clock(level, 11000);
             player(level).setGameMode(GameType.SPECTATOR);
-            ServerPlayer guest = ShowcaseGuest.join(level, "Gero", local(-6.0, 0.0, -14.0), 0.0f, ItemStack.EMPTY, GameType.SURVIVAL);
+            ServerPlayer guest = ShowcaseGuest.join(level, "Gero", local(-7.2, 0.0, -15.8), 0.0f, ItemStack.EMPTY, GameType.SURVIVAL);
             guest.getAbilities().invulnerable = true;
             guest.onUpdateAbilities();
             stage.guest = guest;
@@ -381,7 +384,7 @@ final class InnShowcase {
             face(guest, foe.add(0.0, 1.2, 0.0));
         }));
         // von der Seite, nah dran (der Söldner links, der Bandit rechts, dahinter Gero)
-        steps.add(at(-8.6, 1.55, -9.9, -4.5, 1.15, -10.6));
+        steps.add(at(-8.3, 1.45, -10.2, -4.5, 1.2, -10.5));
         steps.add(Step.waitTicks(30));
         steps.add(Step.waitForChunks(600));
         // der Schlag: drei Ticks nach dem Ausholen angehalten

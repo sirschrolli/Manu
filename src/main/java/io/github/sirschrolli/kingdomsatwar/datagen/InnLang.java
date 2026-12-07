@@ -1,6 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.datagen;
 
-/** Texte der Herberge (3.2.6): Gästebuch, Zimmerschlüssel, ausgeruht. */
+/** Texte der Herberge (3.2.6): Gästebuch, Zimmerschlüssel, ausgeruht – und seit 3.2.12 die Reisenden, ihre Neuigkeiten und das Anheuern. */
 final class InnLang {
     private InnLang() {}
 
