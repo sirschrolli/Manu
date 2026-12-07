@@ -66,7 +66,12 @@ final class DungeonMonsterShowcase {
             new Actor("shell_warrior", ModEntities.SHELL_WARRIOR, DungeonTheme.SUNKEN, 3.6, 1.7, new int[] {7, 8, -1, 13}),
             new Actor("deep_eel", ModEntities.DEEP_EEL, DungeonTheme.SUNKEN, 3.4, 1.6, new int[] {4, 16, 10}),
             new Actor("coral_golem", ModEntities.CORAL_GOLEM, DungeonTheme.SUNKEN, 4.4, 1.8, new int[] {6, 15, 19}),
-            new Actor("silt_kraken", ModEntities.SILT_KRAKEN, DungeonTheme.SUNKEN, 2.8, 1.3, new int[] {4, 9, 14}));
+            new Actor("silt_kraken", ModEntities.SILT_KRAKEN, DungeonTheme.SUNKEN, 2.8, 1.3, new int[] {4, 9, 14}),
+            // je Dungeonart ein Champion (mit der Aura seiner Art)
+            new Actor("champion_grave_warden", ModEntities.GRAVE_WARDEN, DungeonTheme.CRYPT, 3.8, 1.7, new int[] {}),
+            new Actor("champion_hammer_thrall", ModEntities.HAMMER_THRALL, DungeonTheme.FORGE, 4.0, 1.7, new int[] {}),
+            new Actor("champion_ice_spider", ModEntities.ICE_SPIDER, DungeonTheme.ICE, 3.6, 1.7, new int[] {}),
+            new Actor("champion_shell_warrior", ModEntities.SHELL_WARRIOR, DungeonTheme.SUNKEN, 3.6, 1.7, new int[] {}));
 
     /** Die vorgeführten Gegner; mit {@code -Dkingdomsatwar.gegner=forge,ice} nur die dieser Dungeonarten. */
     static final List<Actor> ACTORS = only(System.getProperty("kingdomsatwar.gegner", ""));
@@ -161,11 +166,32 @@ final class DungeonMonsterShowcase {
                     }
                 }));
                 steps.add(Step.waitTicks(ticks));
+                // (angehalten, damit das Bild genau diesen Augenblick zeigt – der Screenshot wartet noch ein paar gezeichnete Bilder)
+                steps.add(Step.command("tick freeze"));
                 steps.add(Step.screenshot(actor.name() + "_pose" + i));
+                steps.add(Step.command("tick unfreeze"));
                 steps.add(Step.waitTicks(30));
             }
+            // der Darsteller geht, solange sein Raum noch geladen ist (sonst kehrte er beim nächsten Besuch zurück)
+            steps.add(Step.server(level -> dismiss(level, stage, actor)));
         }
         steps.add(Step.quit());
+    }
+
+    /** Räumt den Raum eines Darstellers (ihn und was er gerufen hat). */
+    private static void dismiss(ServerLevel overworld, Stage stage, Actor actor) {
+        ServerLevel realm = DungeonWorlds.realm(overworld.getServer(), actor.theme());
+        Room room = stage.rooms.get(actor.theme());
+        DungeonWorlds.Dungeon dungeon = stage.dungeons.get(actor.theme());
+        if (realm == null || room == null || dungeon == null) {
+            return;
+        }
+        BlockPos corner = DungeonRealm.corner(dungeon.index());
+        int y0 = DungeonRealm.floorY(0);
+        for (Mob old : realm.getEntitiesOfClass(Mob.class, new AABB(corner.getX() + DungeonBuilder.x0(room), y0 - 2, corner.getZ() + DungeonBuilder.z0(room),
+                corner.getX() + DungeonBuilder.x1(room) + 1, y0 + 12, corner.getZ() + DungeonBuilder.z1(room) + 1))) {
+            old.discard();
+        }
     }
 
     private static String cam(DungeonTheme theme, Vec3 eye, Vec3 target) {
@@ -286,6 +312,9 @@ final class DungeonMonsterShowcase {
         } else if (mob instanceof io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.FrostSpirit) {
             // (der Frostgeist schwebt)
             spot = spot.add(0.0, 0.4, 0.0);
+        }
+        if (actor.name().startsWith("champion_")) {
+            io.github.sirschrolli.kingdomsatwar.dungeon.DungeonChampions.crown(mob, actor.theme(), 3);
         }
         mob.snapTo(spot.x, spot.y, spot.z, yaw, 0.0f);
         mob.setYHeadRot(yaw);

@@ -824,3 +824,64 @@ Leiter, Ranken, Falltüren, Hebel und Türen – ein Hebel öffnet eine fremde T
 klappt weg), `dungeon_curse_foes` (Rückweg, Rachsucht, untoter Wächter, verschlossene Treppe, wechselnde Flüche, Flut) und
 `dungeon_curse_group` (der Auserwählte, geteiltes Leid, ungleiche Kräfte, gemeinsame Heimkehr, die Kette, das Seelenpfand).
 Vorführung: `fluche`.
+
+## Dungeon-Monster (3.2.11)
+
+**Die Grundlage** (`entity/dungeon/monster/DungeonMonster`): ein `Monster` mit bis zu drei Künsten (`Skill`: Name, Abklingzeit,
+Mindest- und Höchstabstand, Ausholen, Nachspiel, freie Sicht nötig, bleibt stehen, `Action`). `customServerAiStep` zählt die
+Abklingzeiten herunter (zu Beginn je Kunst eine zufällige Weile), beginnt die erste passende Kunst (`ready` fragt die Art), sendet
+`EVENT_SKILL + i` an den Client, hält während einer stehenden Kunst still und sieht das Ziel an, wirkt nach dem Ausholen (`Action`)
+und ruft danach jeden Tick `channel` (Frostatem, Einigeln). Der gewöhnliche Hieb sendet `EVENT_ATTACK`; `onMeleeHit` hängt Wirkungen
+an. Ziele: Spieler und Soldaten; `foe` (Spieler außer Kreativ und Zuschauer, Soldaten und das eigene Ziel) für alles im Umkreis.
+`KeepDistanceGoal` hält Schützen und Zauberer auf Abstand, `floats()` aus lässt Aal und Krake tauchen. Ein synchroner Zustand
+(`DATA_STATE`): klettert an der Wand (Kriecher, Spinne), eigener Zustand (`flag`: eingeigelt, hinter dem Schild). `force(i, ziel)`
+für Tests und Vorführung.
+
+**Die sechzehn** (Leben; Künste – Abklingzeit in Ticks):
+
+| Gegner | Leben | Künste und Eigenheiten |
+|---|---|---|
+| Grabwächter | 40, Rüstung 8 | Schildstoß (100: 4 Schaden, stößt weg, Langsamkeit II und Übelkeit), Grabesruf (260: Knochenhände im Umkreis 4 halten fest – Langsamkeit VII, 34 Ticks); Geschosse innerhalb von 70° vorn prallen am Grabstein ab |
+| Gruftkriecher | 22 | `WallClimberNavigation`, klettert; Ansprung (80, 3–8 Blöcke, Berührung +2); Biss: Hunger II |
+| Knochenrufer | 26 | Abstand 6–12; Knochensplitter (50, drei im Fächer, je 4), Gebeine rufen (420, höchstens zwei Gerippe mit Steinschwert, Marke `kaw_bone_summon`, ohne Beute und Erfahrung), Blinzeln (140, unter 3,5 Blöcken 6–9 fort) |
+| Klagegeist | 24 | fliegt, kreist eng ums Ziel; Klageschrei (220: Umkreis 10, Finsternis, Langsamkeit II, Schwäche), Lebensentzug (50: 4 Schaden, heilt 4); durchscheinend |
+| Schlackengolem | 70, Rüstung 10 | feuerfest; Hammerfaust (120: Glutwelle 4,5 Blöcke – wer am Boden steht, 8 Schaden, hochgeschleudert, brennt), Glutbrocken (160, 6–14 Blöcke, im Bogen, 6); Fäuste setzen in Brand |
+| Funkenkobold | 14 | feuerfest, Abstand 4–10; Funke (30, setzt 3 s in Brand), Rückzugssprung (60) |
+| Hammerknecht | 50 | feuerfest; Rüstungsbrecher (100: 11 Schaden, jede Rüstung −25 Haltbarkeit, stößt weg, setzt in Brand); geschulterter Hammer |
+| Rußschwinge | 16 | fliegt, feuerfest, kreist über dem Ziel und beißt; Sturzflug (70: 5 Schaden, Blindheit, Brand) |
+| Frostgeist | 24, Rüstung 4 | fliegt, hält etwa sechs Blöcke Abstand; Eissplitter (45: drei im Fächer, verlangsamen und lassen frieren), Frostatem (160: Kegel von 32° und 5 Blöcken, alle drei Ticks 1,5 Frostschaden, Langsamkeit, Frieren) |
+| Eisspinne | 24, Rüstung 3 | klettert, Netze halten sie nicht; Frostnetz (100: ein `WEB`-Geschoss – hält fest, ein Netz bleibt drei Sekunden); Biss verlangsamt und lässt frieren |
+| Raureifwolf | 20 | im Rudel (`DungeonFurnisher.pack`: zu jedem ein, zwei weitere); Heulen (300, nur im Rudel oder verwundet: Wölfe im Umkreis 12 Tempo und Stärke, 8 s), Ansprung (70, 3–7 Blöcke); Biss lässt frieren |
+| Frostpanzer | 45, Rüstung 14 | Stachelhagel (110: fünf Eisstacheln im Fächer, je 3), Einigeln (200, nur wenn es gerade getroffen wurde: 66 Ticks lang ein Viertel Schaden, Angreifer im Nahkampf stechen sich – 2 und Langsamkeit –, dann Frostschlag 3,5 Blöcke: 5, Langsamkeit, Frieren, stößt weg) |
+| Muschelkrieger | 32, Rüstung 6 | atmet unter Wasser; Sturmstoß (90, 2,5–5 Blöcke: Ausfall, +1), Muschelschild (160, gegen Bogen und Armbrust ab 5 Blöcken oder unter halbem Leben: 40 Ticks – Geschosse von vorn prallen ab, Schläge halb), Korallenspeer (100, 6–16 Blöcke, 6) |
+| Tiefenaal | 22 | `AmphibiousPathNavigation`, `SmoothSwimmingMoveControl`, taucht; Stromschlag (120: Umkreis 3,5, 5 Schaden – im Wasser 10 –, Langsamkeit II), Vorschnellen (60, 2,5–6 Blöcke) |
+| Korallengolem | 55, Rüstung 8 | atmet unter Wasser; Korallenhagel (70: drei Splitter im Fächer, je 4), Flutwelle (140: Umkreis 3,5, 6 Schaden, wirft zurück) |
+| Schlickkrake | 20 | amphibisch wie der Aal, Abstand 3–7; Tinte (70: blendet), Griff (120, bis 7,5 Blöcke: 3 Schaden, zieht heran, Langsamkeit II) |
+
+Neue Geschossarten in `MonsterShot` (hinten angehängt): `BONE`, `SPARK`, `FROST`, `CORAL`, `INK`. Kennzeichen: die der Gruft
+`undead`, die Eisspinne `arthropod`, Aal, Krake und Muschelkrieger `aquatic`, die Fliegenden `fall_damage_immune`, die des Eises
+`freeze_immune_entity_types` – keiner in `c:bosses`.
+
+**In den Dungeons** (`DungeonFurnisher.monster`): je Art aus 100 gewürfelt – Gruft: Wiedergänger 25, Gerippe 15, Grabwächter 12,
+Gruftkriecher 20, Knochenrufer 14, Klagegeist 14; Schmiede: Witherskelett 22, Lohe 10, Magmawürfel 8, Schlackengolem 8,
+Funkenkobold 22, Hammerknecht 12, Rußschwinge 18; Eis: Eiswanderer 25, Höhlentroll 5, Frostgeist 17, Eisspinne 22, Raureifwolf 15,
+Frostpanzer 16; Versunken: Ertrunkener 22, Sumpfskelett 13, Muschelkrieger 22, Tiefenaal 18, Korallengolem 8, Schlickkrake 17.
+
+**Champions** (`dungeon/DungeonChampions`): je Raum mit Gegnern (`mobs`) mit `roomChance(ebene)` = 10 % + 2 % je Ebene (höchstens
+20 %) einer – nie ein Trugbild, nie Wächter, Endgegner, Schütze oder Totenpriester. `crown`: Marken `kaw_champion`,
+`kaw_champion_theme_<art>`, `kaw_champion_floor_<n>`; Leben ×2,5, Schaden ×1,5 (`ADD_MULTIPLIED_TOTAL`), +0,5 Rückstoßfestigkeit,
++4 Rüstung, goldener Name „… (Champion)“. Aura (`EntityTickEvent.Post`, alle vier Ticks): zwei Funken der Art kreisen (Seelenfeuer,
+Flamme, Schneeflocke, Leuchtfunke) und ein Endstab-Schimmer. Besiegt ihn ein Spieler (`LivingDropsEvent`): eine Ziehung aus
+`DUNGEON_ROOM` (ab der dritten Ebene `DUNGEON_TREASURE`) und 2–5 Goldmünzen; Erfahrung ×3 (vor dem Teilen in der Gruppe); beim Tod
+Totem-Funken, ein Ton und eine Meldung in der Aktionsleiste.
+
+**Bild** (`client/renderer/dungeon/monster`): `DungeonMonsterRenderer` mit Leucht-Textur (`<art>_glow.png`, `RenderTypes.eyes`) und
+Maßstab (Eisspinne und Frostpanzer ×1,3, Aal ×1,2); je Art ein Modell mit Lauf, Hieb und Künsten (`DungeonMonsterRenderState`:
+`attack`, `skills[3]`, `drift`, `flag` und `flagBlend` geglättet, `climbing`). Geometrie und Texturen aus `tools/entitygen/models`
+(je Art eine Datei, `DUNGEON_MONSTERS` in `tools/generate_entities.py`), Spawn-Eier aus `tools/items_eggs.py` (`registry/DungeonMonsters`).
+Namen: `datagen/DungeonMonsterLang`, Beute: `ModEntityLootProvider.dungeonMonsters`.
+
+Tests (`DungeonMonsterGameTests`): `dungeon_monster_kinds` (alle sechzehn: Leben, Künste, Beutetabelle, nicht in `c:bosses`; jede
+Kunst einmal ausgelöst), `dungeon_monster_effects` (Grabstein-Schild vorn und hinten, Einigeln und Frostschlag, Gebeine rufen,
+Rüstungsbrecher, Heulen, Griff, Stromschlag, Hammerfaust) und `dungeon_monster_champion` (Werte, Herkunft, Beute, Häufigkeit, die
+Mischung je Dungeonart). Vorführung: `dungeon_gegner` (mit `-Dkingdomsatwar.gegner=forge,ice` nur einzelne Arten).
