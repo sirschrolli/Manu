@@ -155,10 +155,12 @@ public class MasterDieEntity extends Entity {
             owner.say(level, Component.translatable("message.kingdomsatwar.dungeon_master.crit"));
         }
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(radius, 2.0, radius), owner::hittable)) {
-            if (victim.distanceToSqr(c) > radius * radius) {
+            // (gemessen bis zum nächsten Punkt des Getroffenen: ein Würfel, der ihm auf dem Kopf liegt, trifft ihn voll)
+            double d2 = victim.getBoundingBox().distanceToSqr(c);
+            if (d2 > radius * radius) {
                 continue;
             }
-            float falloff = (float) (1.0 - 0.5 * Math.sqrt(victim.distanceToSqr(c)) / radius);
+            float falloff = (float) (1.0 - 0.5 * Math.sqrt(d2) / radius);
             if (victim.hurtServer(level, owner.damageSources().indirectMagic(this, owner), damage * falloff)) {
                 DungeonMasterEntity.push(victim, victim.position().subtract(c).multiply(1.0, 0.0, 1.0).normalize().scale(0.6).add(0.0, 0.35, 0.0));
                 if (crit) {

@@ -285,7 +285,8 @@ public enum DungeonBane {
      * mehrere spielen.
      */
     public static List<DungeonBane> rollExtra(long seed, List<DungeonBane> taken, int count, boolean group) {
-        RandomSource random = RandomSource.create(seed ^ 0x3A57E2L);
+        // (der Samen gut gemischt: nah beieinander liegende Samen ergäben sonst fast dieselben ersten Würfe)
+        RandomSource random = RandomSource.create(net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(seed ^ 0x3A57E2L));
         List<DungeonBane> out = new ArrayList<>();
         List<DungeonBane> all = new ArrayList<>(taken);
         for (int k = 0; k < count; k++) {

@@ -602,6 +602,15 @@ public final class DungeonWorlds {
         return dungeon;
     }
 
+    /**
+     * Für Tests: vergisst die Dungeons hinter diesem Schlund und was dort bei Manuel gewählt wurde (die Testwelt bleibt von Lauf zu Lauf
+     * erhalten – ein Dungeon aus einem früheren Lauf stünde sonst noch da).
+     */
+    public void forget(ResourceKey<Level> level, BlockPos gate) {
+        this.dungeons.removeIf(d -> d.gateLevel.equals(level) && d.gate.distSqr(gate) <= SAME_GATE * SAME_GATE);
+        this.choices.removeIf(c -> c.level() == level && c.gate().closerThan(gate, SAME_GATE));
+    }
+
     /** Baut die Ebenen dieses Dungeons bis einschließlich {@code floor} (für Vorführungen und Tests). */
     public static void build(ServerLevel realm, Dungeon dungeon, int floor) {
         dungeon.ensureFloor(realm, floor);
