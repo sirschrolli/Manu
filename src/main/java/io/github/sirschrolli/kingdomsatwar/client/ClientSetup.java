@@ -238,6 +238,9 @@ public final class ClientSetup {
                 io.github.sirschrolli.kingdomsatwar.client.renderer.RealmEnvoyRenderer::new);
         event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Tourneys.TOURNEY_KNIGHT.get(),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.TourneyKnightRenderer::new);
+        // seit 3.2.12: die Reisenden der Herbergen (Menschen-Modell der Bürger)
+        event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Inns.TRAVELER.get(),
+                io.github.sirschrolli.kingdomsatwar.client.renderer.TravelerRenderer::new);
         ModEntities.MAGES.values().forEach(type -> event.registerEntityRenderer(type.get(),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.mage.MageRenderer::new));
         event.registerEntityRenderer(ModEntities.MAGE_IMAGE.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.mage.MageRenderer::new);

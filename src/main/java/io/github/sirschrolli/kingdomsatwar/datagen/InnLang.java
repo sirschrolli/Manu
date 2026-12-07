@@ -29,7 +29,14 @@ final class InnLang {
                 "Du wachst ausgeruht auf: Einen Tag lang heilst du schneller und bekommst ein Viertel mehr Erfahrung.");
         text.add("inn.kingdomsatwar.key_returned", "You hand back the room key.", "Du gibst den Zimmerschlüssel ab.");
 
-        // die Reisenden (sie kehren mit der Herberge ein; Texte schon jetzt)
+        // die Reisenden (seit 3.2.12 im Spiel): Art, Art mit Namen („Pilger Konrad“), das Spawn-Ei
+        String e = "entity.kingdomsatwar.traveler";
+        text.add(e, "Traveler", "Reisender");
+        traveler(text, "pilgrim", "Pilgrim", "Pilger", "Pilgerin");
+        traveler(text, "merchant", "Merchant", "Kaufmann", "Kauffrau");
+        traveler(text, "mercenary", "Mercenary", "Söldner", "Söldnerin");
+        text.add("item.kingdomsatwar.traveler_spawn_egg", "Traveler Spawn Egg", "Reisenden-Spawn-Ei");
+
         String n = "traveler.kingdomsatwar.news.";
         text.add(n + "far_from_home", "I have been on the road for weeks – I know nothing of these parts.",
                 "Ich bin seit Wochen unterwegs – von dieser Gegend weiß ich nichts.");
@@ -77,5 +84,14 @@ final class InnLang {
         text.add(h + "farewell", "The day is over – I go my own way again.", "Der Tag ist um – ich gehe wieder meiner Wege.");
         text.add(h + "fallen", "%s has fallen.", "%s ist gefallen.");
         text.add("traveler.kingdomsatwar.asleep", "%s is asleep.", "%s schläft.");
+    }
+
+    /** Eine Art der Reisenden: Name (männlich, weiblich) und mit Namen dahinter. */
+    private static void traveler(HeroLang.Text text, String kind, String en, String de, String deFemale) {
+        String key = "entity.kingdomsatwar.traveler." + kind;
+        text.add(key, en, de);
+        text.add(key + ".female", en, deFemale);
+        text.add(key + ".titled", en + " %s", de + " %s");
+        text.add(key + ".titled_female", en + " %s", deFemale + " %s");
     }
 }

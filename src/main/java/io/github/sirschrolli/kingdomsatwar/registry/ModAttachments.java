@@ -108,6 +108,11 @@ public final class ModAttachments {
             "inn_room", () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.inn.Inn.Room.NONE)
                     .serialize(io.github.sirschrolli.kingdomsatwar.inn.Inn.Room.CODEC.fieldOf("room")).copyOnDeath().build());
 
+    /** Wann an welchem Gästebuch zuletzt Reisende einkehrten (seit 3.2.12, an der Oberwelt; {@code Travelers}): je Abend nur einmal. */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.inn.Travelers.Arrivals>> INN_ARRIVALS = ATTACHMENTS.register(
+            "inn_arrivals", () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.inn.Travelers.Arrivals::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.inn.Travelers.Arrivals.CODEC.fieldOf("days")).build());
+
     /** Die Dungeons (seit 3.2.5, an der Oberwelt): je Schlund ein Dungeon, was darin geschah und wohin man heimkehrt. */
     /** Die Stände der Dungeonhändler (seit 3.2.9): je Dorf, wo sein Händler steht. */
     public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTraders.Stands>> DUNGEON_TRADERS = ATTACHMENTS.register(

@@ -369,7 +369,12 @@ public class TravelerEntity extends PathfinderMob implements CoinTrader {
     }
 
     static boolean seen(Mob mob, Vec3 at) {
-        for (Player player : mob.level().players()) {
+        return seen(mob.level(), at);
+    }
+
+    /** Sieht gerade ein Spieler diese Stelle (nah dran oder mit freiem Blick)? */
+    static boolean seen(Level level, Vec3 at) {
+        for (Player player : level.players()) {
             if (player.isSpectator()) {
                 continue;
             }
@@ -377,7 +382,7 @@ public class TravelerEntity extends PathfinderMob implements CoinTrader {
             if (d < 16 * 16) {
                 return true;
             }
-            if (d < 80 * 80 && mob.level().clip(new ClipContext(player.getEyePosition(), at.add(0.0, 1.2, 0.0), ClipContext.Block.VISUAL,
+            if (d < 80 * 80 && level.clip(new ClipContext(player.getEyePosition(), at.add(0.0, 1.2, 0.0), ClipContext.Block.VISUAL,
                     ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS) {
                 return true;
             }
@@ -440,7 +445,7 @@ public class TravelerEntity extends PathfinderMob implements CoinTrader {
     }
 
     /** Der Tag ist um: Er verabschiedet sich und zieht weiter. */
-    void dismiss(ServerLevel level) {
+    public void dismiss(ServerLevel level) {
         ServerPlayer player = this.employer == null ? null : level.getServer().getPlayerList().getPlayer(this.employer);
         if (player != null) {
             player.sendSystemMessage(says(this, Component.translatable("traveler.kingdomsatwar.hire.farewell")));
@@ -565,7 +570,7 @@ public class TravelerEntity extends PathfinderMob implements CoinTrader {
     }
 
     /** Erinnert sich an das, was er erzählt (die Suche nach dem Ort läuft nur einmal). */
-    void learn(TravelerNews.News found) {
+    public void learn(TravelerNews.News found) {
         this.newsKnown = true;
         this.news = found.line();
         this.newsTarget = found.target();

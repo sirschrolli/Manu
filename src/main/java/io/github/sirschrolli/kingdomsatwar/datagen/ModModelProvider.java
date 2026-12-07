@@ -456,6 +456,7 @@ public class ModModelProvider extends ModelProvider {
         flat(items, ModItems.VILLAGER_SPAWN_EGG.get());
         flat(items, ModItems.GUILD_HERALD_SPAWN_EGG.get());
         flat(items, ModItems.DUNGEON_TRADER_SPAWN_EGG.get());
+        flat(items, io.github.sirschrolli.kingdomsatwar.registry.Inns.TRAVELER_SPAWN_EGG.get());   // seit 3.2.12
         flat(items, ModItems.BANDIT_ARCHER_SPAWN_EGG.get());
         flat(items, ModItems.DRAGON_HORN.get());
         // Belagerungswaffen: Munition und Bausätze

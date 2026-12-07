@@ -274,6 +274,7 @@ public final class ModGameTests {
         DungeonTraderGameTests.init(); // seit 3.2.9: der Dungeonhändler und seine Karten
         DungeonCurseGameTests.init();  // seit 3.2.10: die neuen Flüche
         DungeonMonsterGameTests.init();  // seit 3.2.11: die Gegner der Dungeons und die Champions
+        InnGameTests.init();       // seit 3.2.12: die Herberge und ihre Reisenden
         CuisineGameTests.init();   // seit 2.0: die Küche der Welten
         BreweryGameTests.init();   // seit 2.2: die Brauerei
         PantryGameTests.init();    // seit 2.2: Räucherei und Vorrat
@@ -470,6 +471,7 @@ public final class ModGameTests {
         DungeonTraderGameTests.register(event, environment);
         DungeonCurseGameTests.register(event, environment);
         DungeonMonsterGameTests.register(event, environment);
+        InnGameTests.register(event, environment);
         CuisineGameTests.register(event, environment);
         BreweryGameTests.register(event, environment);
         PantryGameTests.register(event, environment);
