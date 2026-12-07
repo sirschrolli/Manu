@@ -672,9 +672,10 @@ je Stufe 40 % weitere Würfe derselben Dungeontabelle (die `needed`-Pools nicht)
 
 **Am Schlund** (`entity/dungeon/DungeonMasterEntity`, Modus `GATE`): `DungeonSite.manuel` stellt ihn beim Bauen des Eingangs davor,
 `DungeonGateBlock.randomTick` → `DungeonMasterTable.ensure` vor ältere und selbst gesetzte Schlunde (der unterste Block, kein Dungeon
-dahinter, nicht schon Stufe 3, kein Manuel im Umkreis von 16). Er steht `spotBefore` (drei vor dem Tor auf der offenen Seite, zwei zur
-Seite), ist unverwundbar, bleibt im Umkreis von acht Blöcken und geht, sobald ein Dungeon dahinter steht, Stufe 3 gewählt ist oder der
-Schlund fehlt. Rechtsklick: `OpenDungeonMasterPayload` → `DungeonMasterScreen` („Manuels Spieltisch“, `textures/gui/dungeon_master.png`
+dahinter, nicht schon Stufe 3, die Wesen der Chunks im Umkreis von 16 geladen – `areEntitiesLoaded` – und dort kein Manuel). Er steht
+`spotBefore` (drei vor dem Tor auf der offenen Seite, zwei zur Seite), ist unverwundbar, bleibt im Umkreis von acht Blöcken und geht,
+sobald ein Dungeon dahinter steht, Stufe 3 gewählt ist oder der Schlund fehlt; hütet ein zweiter denselben Schlund, geht leise der mit
+der größeren UUID (Test `dungeon_master_single`). Rechtsklick: `OpenDungeonMasterPayload` → `DungeonMasterScreen` („Manuels Spieltisch“, `textures/gui/dungeon_master.png`
 aus `tools/dungeon_master_textures.py`); Klick auf eine Karte (Tasten 0–3, Stufe 3 zweimal) → `DungeonMasterChoicePayload` →
 `DungeonMasterTable.choose` (Modus, Abstand ≤ 10, Stufe 0–3; steht der Dungeon schon: „Zu spät“). Die Wahl liegt in
 `DungeonWorlds.choices` (`Choice(level, gate, stage)`, gilt im Umkreis von sechs Blöcken des Tors) und wird beim `create` verbraucht.
