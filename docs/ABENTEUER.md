@@ -885,3 +885,54 @@ Tests (`DungeonMonsterGameTests`): `dungeon_monster_kinds` (alle sechzehn: Leben
 Kunst einmal ausgelöst), `dungeon_monster_effects` (Grabstein-Schild vorn und hinten, Einigeln und Frostschlag, Gebeine rufen,
 Rüstungsbrecher, Heulen, Griff, Stromschlag, Hammerfaust) und `dungeon_monster_champion` (Werte, Herkunft, Beute, Häufigkeit, die
 Mischung je Dungeonart). Vorführung: `dungeon_gegner` (mit `-Dkingdomsatwar.gegner=forge,ice` nur einzelne Arten).
+
+## Die Herberge und ihre Reisenden (3.2.12)
+
+**Das Haus** (seit 3.2.6): in drei von fünf Dörfern (`VillagePlanner`, nicht unter Vampiren; `worldgen/village/VillageInn`, 17 × 11)
+und als Bau der Siedlung (`BuildingType.INN`, Stufe Dorf; `economy/town/InnDesigns`): unten die Schankstube mit dem **Gästebuch**
+(`registry/Inns.INN_REGISTER`, `block/inn/InnRegisterBlock`), oben vier Gästezimmer. Gästebetten sind alle Betten bis 12 Blöcke um
+das Gästebuch (senkrecht 4), nach Höhe, z und x nummeriert (`Inn.beds`).
+
+**Zimmer** (`inn/Inn`): Rechtsklick aufs Gästebuch – das erste freie Gästebett (frei: niemand liegt darin, kein Spieler hat es gemietet,
+kein Reisender hat es sich genommen) für 6 Bronze bis zum nächsten Morgen (`Room` am Spieler, `ModAttachments.INN_ROOM`), dazu der
+**Zimmerschlüssel** mit der Nummer (`RoomKeyItem`); grüne Funken zeigen das Bett. Wer schon ein Zimmer hat, sieht es noch einmal und
+zahlt nicht. In einem Gästebett schläft nur, wer es gemietet hat (`CanPlayerSleepEvent`). Wer die Nacht darin durchschläft
+(`PlayerWakeUpEvent`), wacht **ausgeruht** auf (`ModEffects.WELL_RESTED`, 24 000 Ticks: heilt ohne die Bremse der Härte, +25 %
+Erfahrung); das Zimmer ist dann frei, der Schlüssel weg.
+
+**Die Reisenden** (`inn/TravelerEntity`, `Inns.TRAVELER`, 0,6 × 1,95): Pilger, Kaufmann oder Söldner, je drei Gesichter (das dritte
+eine Frau), Name aus `TownNames.citizen`, Titel „Pilger Konrad“ (`entity.kingdomsatwar.traveler.<art>.titled[_female]`). Tageslauf:
+abends in der Schankstube beim Gästebuch (`InnGoal`, 7 Blöcke), von 12 500 bis 23 500 im eigenen Gästebett (`SleepGoal`; wer den
+Weg nicht findet, steht ungesehen davor), am Morgen nach dem Aufbruchszeitpunkt (`departure`) die Straße hinunter und fort
+(`LeaveGoal`, verschwindet ungesehen). Der Söldner hat 30 Leben und Rüstung 6, die anderen 20.
+
+**Einkehr** (`inn/Travelers`): Jedes Gästebuch ist ein Merkpunkt (`Inns.INN_POI`, im Register der Zelte). Gesetzte bekommen ihn von
+selbst; die aus der Weltentstehung und aus älteren Welten beim Laden ihres Chunks (`index`: nur Abschnitte, deren Palette ein
+Gästebuch enthalten kann). Alle 100 Ticks zwischen 11 000 und 21 000 schaut jede Herberge bis 64 Blöcke um einen Spieler (kein
+Zuschauer) nach Gästen (`arrive`; nicht, wenn die Spielregel `spawn_mobs` aus ist), einmal je Abend (`INN_ARRIVALS` an der Oberwelt: Gästebuch → Tag): wie viele, wird gewürfelt
+(keiner 10 %, einer 35 %, zwei 35 %, drei 20 %), höchstens so viele, wie Gästebetten frei sind, und höchstens drei im Haus; möglichst
+verschiedene Arten. Bis 12 400 tauchen sie 16–30 Blöcke vom Gästebuch auf festem Grund unter freiem Himmel auf (am liebsten auf einem
+Weg), danach in der Schankstube – beides nur, wo kein Spieler hinsieht (sonst ein neuer Versuch beim nächsten Mal). Jeder nimmt sich
+ein freies Gästebett und zieht am nächsten Morgen weiter (600–2400 Ticks nach Tagesbeginn).
+
+**Neuigkeiten** (`inn/TravelerNews`, beim ersten Gespräch gesucht, dann gemerkt; nur in der Oberwelt, Reichweite 3000 Blöcke):
+der Pilger von einem Bauwerk, Heiligtum, Dungeon oder Wunder (drei Orte werden versucht), der Kaufmann von einem der drei nächsten
+Reiche (erobert, Krieg mit dir, Fürst gefallen, Tribut, Bündnis, Handelsvertrag, sonst Stärke und Schwäche oder der Herrscher), der
+Söldner von der nächsten Bande mit Kopfgeld (sonst einem Räuberlager oder einer Raubritterburg). Richtung und Entfernung umsonst; gegen
+Münzen die **Karte mit dem roten X** (`RUMOR_MAP`, 30 Bronze, beim Kaufmann 40; `Maps.explorerMap`).
+
+**Laden** (`VillageTrades.innTraveler`): Pilger – Brot, Kerzen, Fackeln, Heiltrank, Wegzehrung; Kaufmann – fünf seltene Waren aus
+vierzehn, ein Zauberbuch, kauft Diamanten und Gold; Söldner – Pfeile, Verbände, Schild, verzaubertes Eisenschwert, kauft Eisen.
+**Anheuern** (`HIRE_OFFER`, nur der Söldner, 27 Bronze): einen Tag lang (`SERVICE`) folgt er seinem Herrn (weiter als 24 Blöcke:
+gleich neben ihm), trägt ein Eisenschwert, nimmt sich vor, wer den Herrn bedroht oder angreift oder wen der Herr angreift (nie
+Spieler, Bewohner, zahme Tiere oder Creeper), und die Schläge seines Herrn treffen ihn nicht; danach verabschiedet er sich und zieht
+weiter.
+
+**Bild** (`client/renderer/TravelerRenderer`): das Menschen-Modell der Bürger mit Zusatzteilen je Art (Pilger: Krempe, Hut, Kutte,
+Tasche; Kaufmann: Barett, Feder, Kutte, Beutel; Söldner: Krempe, Hut, Beutel); Texturen aus `tools/generate_travelers.py`, das Spawn-Ei
+aus `tools/items_eggs.py`. Texte: `datagen/InnLang`.
+
+Tests (`InnGameTests`): `inn_rooms` (das erste freie Bett, Schlüssel und Preis, belegte Betten, voll ist voll, ausgeruht),
+`inn_traveler_arrival` (zwei verschiedene Arten mit eigenem Bett, einmal je Abend, höchstens drei, Weiterziehen gibt das Bett frei),
+`inn_traveler_index` (Merkpunkte beim Aufstellen, Nachtragen beim Laden, Abbauen) und `inn_traveler_trade` (Karte mit dem roten X,
+Anheuern, Dienstende, der Pilger lässt sich nicht anheuern). Vorführung: `herberge`.

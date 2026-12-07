@@ -987,6 +987,15 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .when("rested", p -> granted())
                 .text("A Good Night's Sleep", "Ausgeschlafen", "Sleep through the night in a room you rented at an inn",
                         "Schlafe eine Nacht in einem gemieteten Zimmer einer Herberge durch");
+        // die Reisenden (3.2.12): eine Karte mit dem roten X kaufen (das meldet Trading), einen Söldner anheuern (das meldet er selbst)
+        node("adventure/inn_rumor", "adventure/inn_rest", vanilla(Items.FILLED_MAP))
+                .when("bought", p -> granted())
+                .text("Word on the Road", "Was man so hört", "Buy a map marked with a red X from a traveler at an inn",
+                        "Kaufe einem Reisenden in der Herberge eine Karte mit dem roten X ab");
+        node("adventure/inn_hire", "adventure/inn_rest", vanilla(Items.IRON_SWORD))
+                .when("hired", p -> granted())
+                .text("A Sword for a Day", "Ein Schwert für einen Tag", "Hire a mercenary at an inn",
+                        "Heuere in einer Herberge einen Söldner an");
         // die Kreaturen der Nacht
         Object[][] creatures = {
                 {ModEntities.WEREWOLF, vanilla(Items.BONE), "Silver Bullet", "Silberkugel", "Defeat a werewolf", "Besiege einen Werwolf"},

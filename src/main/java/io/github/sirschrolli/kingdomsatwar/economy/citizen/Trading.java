@@ -356,6 +356,10 @@ public final class Trading {
         if (hired != null) {
             hired.hire(player);
         }
+        if (offer.special().equals(io.github.sirschrolli.kingdomsatwar.inn.TravelerEntity.RUMOR_MAP)) {
+            // seit 3.2.12: die erste Karte mit dem roten X
+            io.github.sirschrolli.kingdomsatwar.advancement.Achievements.grant(player, "adventure/inn_rumor");
+        }
         if (bagUpgrade) {
             // der Beutel wächst, sein Inhalt bleibt
             FishBag.upgrade(player);

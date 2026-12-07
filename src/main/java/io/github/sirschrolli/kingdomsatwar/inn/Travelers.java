@@ -32,6 +32,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -160,7 +161,8 @@ public final class Travelers {
         }
         ServerLevel overworld = server.overworld();
         long time = Math.floorMod(overworld.getOverworldClockTime(), 24000L);
-        if (time < ARRIVE_FROM || time >= LAST_ARRIVAL) {
+        // (wer das Erscheinen von Wesen abgeschaltet hat, bekommt auch keine Gäste)
+        if (time < ARRIVE_FROM || time >= LAST_ARRIVAL || !overworld.getGameRules().get(GameRules.SPAWN_MOBS)) {
             return;
         }
         Set<BlockPos> registers = new LinkedHashSet<>();

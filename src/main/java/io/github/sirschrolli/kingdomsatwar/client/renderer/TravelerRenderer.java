@@ -23,6 +23,8 @@ public class TravelerRenderer extends HumanoidMobRenderer<TravelerEntity, Citize
     public static final int MERCHANT = CitizenModel.CAP | CitizenModel.FEATHER | CitizenModel.ROBE | CitizenModel.POUCH;
     /** Was der Söldner trägt. */
     public static final int MERCENARY = CitizenModel.BRIM | CitizenModel.CROWN | CitizenModel.POUCH;
+    /** Was auf dem Kopf sitzt (im Bett nicht). */
+    private static final int HATS = CitizenModel.BRIM | CitizenModel.CROWN | CitizenModel.CAP | CitizenModel.FEATHER;
 
     public TravelerRenderer(EntityRendererProvider.Context context) {
         super(context, new CitizenModel(context.bakeLayer(ModModelLayers.CITIZEN)), 0.5f);
@@ -46,7 +48,8 @@ public class TravelerRenderer extends HumanoidMobRenderer<TravelerEntity, Citize
     public void extractRenderState(TravelerEntity traveler, CitizenRenderState state, float partialTicks) {
         super.extractRenderState(traveler, state, partialTicks);
         state.texture = traveler.texture();
-        state.parts = parts(traveler.kind());
+        // zum Schlafen nimmt er den Hut ab
+        state.parts = traveler.isSleeping() ? parts(traveler.kind()) & ~HATS : parts(traveler.kind());
         state.feminine = traveler.isFeminine();
         state.working = false;
         state.hammer = false;

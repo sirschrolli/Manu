@@ -40,30 +40,31 @@ final class InnLang {
         String n = "traveler.kingdomsatwar.news.";
         text.add(n + "far_from_home", "I have been on the road for weeks – I know nothing of these parts.",
                 "Ich bin seit Wochen unterwegs – von dieser Gegend weiß ich nichts.");
-        text.add(n + "pilgrim.1", "On my way here I passed %1$s – about %3$s blocks to the %2$s. A place worth seeing.",
-                "Auf dem Weg hierher kam ich an %1$s vorbei – etwa %3$s Blöcke im %2$s. Ein Ort, den man gesehen haben muss.");
-        text.add(n + "pilgrim.2", "They say %1$s lies about %3$s blocks to the %2$s. I prayed there.",
-                "Man sagt, %1$s liegt etwa %3$s Blöcke im %2$s. Ich habe dort gebetet.");
-        text.add(n + "pilgrim.3", "If you seek %1$s: about %3$s blocks to the %2$s. Go carefully.",
-                "Wenn du %1$s suchst: etwa %3$s Blöcke im %2$s. Geh mit Bedacht.");
+        // (Orte und Reiche heißen ohne Artikel – „Stille Kathedrale“, „Königreich Eisenmark“ –, darum stehen sie hier wie eine Überschrift)
+        text.add(n + "pilgrim.1", "On my way here I passed a place worth seeing: %1$s – about %3$s blocks to the %2$s.",
+                "Auf dem Weg hierher kam ich an einem Ort vorbei, den man gesehen haben muss: %1$s – etwa %3$s Blöcke im %2$s.");
+        text.add(n + "pilgrim.2", "A place for prayer: %1$s – about %3$s blocks to the %2$s. I have been there.",
+                "Ein Ort zum Beten: %1$s – etwa %3$s Blöcke im %2$s. Ich war dort.");
+        text.add(n + "pilgrim.3", "Seeking adventure? %1$s – about %3$s blocks to the %2$s. Go carefully.",
+                "Suchst du Abenteuer? %1$s – etwa %3$s Blöcke im %2$s. Geh mit Bedacht.");
         text.add(n + "pilgrim.none", "I have heard of no holy places nearby.", "Von heiligen Stätten in der Nähe habe ich nichts gehört.");
         text.add(n + "merchant.none", "Business is quiet – no news from the realms.", "Die Geschäfte sind ruhig – aus den Reichen gibt es nichts Neues.");
-        text.add(n + "merchant.conquered", "%1$s has been conquered! Its castle lies about %3$s blocks to the %2$s.",
-                "%1$s ist erobert! Seine Burg liegt etwa %3$s Blöcke im %2$s.");
-        text.add(n + "merchant.war", "You are at war with %1$s – its castle lies about %3$s blocks to the %2$s. I would not trade there now.",
-                "Du liegst mit %1$s im Krieg – seine Burg liegt etwa %3$s Blöcke im %2$s. Ich würde dort jetzt nicht handeln.");
-        text.add(n + "merchant.lord_fallen", "The lord of %1$s has fallen! The castle, about %3$s blocks to the %2$s, is in mourning.",
-                "Der Fürst von %1$s ist gefallen! Die Burg, etwa %3$s Blöcke im %2$s, trägt Trauer.");
+        text.add(n + "merchant.conquered", "Conquered: %1$s! Its castle lies about %3$s blocks to the %2$s.",
+                "Erobert: %1$s! Die Burg liegt etwa %3$s Blöcke im %2$s.");
+        text.add(n + "merchant.war", "War with %1$s! Its castle lies about %3$s blocks to the %2$s – I would not trade there now.",
+                "Krieg mit %1$s! Die Burg liegt etwa %3$s Blöcke im %2$s – dort würde ich jetzt nicht handeln.");
+        text.add(n + "merchant.lord_fallen", "%1$s is in mourning – its ruler has fallen! The castle lies about %3$s blocks to the %2$s.",
+                "%1$s trägt Trauer – der Herrscher ist gefallen! Die Burg liegt etwa %3$s Blöcke im %2$s.");
         text.add(n + "merchant.tribute", "%1$s pays you tribute, they grumble in its market – about %3$s blocks to the %2$s.",
                 "%1$s zahlt dir Tribut, murrt man auf seinem Markt – etwa %3$s Blöcke im %2$s.");
-        text.add(n + "merchant.alliance", "Your alliance with %1$s holds – about %3$s blocks to the %2$s, they speak well of you.",
-                "Dein Bündnis mit %1$s hält – etwa %3$s Blöcke im %2$s spricht man gut von dir.");
-        text.add(n + "merchant.trade", "Since your trade pact, the roads to %1$s are busy – about %3$s blocks to the %2$s.",
-                "Seit eurem Handelsvertrag sind die Straßen nach %1$s voll – etwa %3$s Blöcke im %2$s.");
-        text.add(n + "merchant.traits", "%1$s, about %3$s blocks to the %2$s: strong in %4$s, but weak in %5$s.",
-                "%1$s, etwa %3$s Blöcke im %2$s: stark in %4$s, aber schwach in %5$s.");
-        text.add(n + "merchant.ruler", "%1$s rules %2$s, about %4$s blocks to the %3$s – known for %5$s.",
-                "%1$s herrscht über %2$s, etwa %4$s Blöcke im %3$s – bekannt für %5$s.");
+        text.add(n + "merchant.alliance", "%1$s stands by you – your alliance holds; about %3$s blocks to the %2$s they speak well of you.",
+                "%1$s hält zu dir – das Bündnis steht; etwa %3$s Blöcke im %2$s spricht man gut von dir.");
+        text.add(n + "merchant.trade", "%1$s likes trading with you – since your pact the roads are full of wagons, about %3$s blocks to the %2$s.",
+                "%1$s handelt gern mit dir – seit dem Vertrag sind die Straßen voller Wagen, etwa %3$s Blöcke im %2$s.");
+        text.add(n + "merchant.traits", "%1$s, about %3$s blocks to the %2$s – strength: %4$s, weakness: %5$s.",
+                "%1$s, etwa %3$s Blöcke im %2$s – Stärke: %4$s, Schwäche: %5$s.");
+        text.add(n + "merchant.ruler", "%2$s, about %4$s blocks to the %3$s: %1$s rules there – strength: %5$s.",
+                "%2$s, etwa %4$s Blöcke im %3$s: Dort herrscht %1$s – Stärke: %5$s.");
         text.add(n + "mercenary.wanted", "%1$s is wanted – %2$s on his head. His band camps about %4$s blocks to the %3$s.",
                 "%1$s wird gesucht – %2$s auf seinen Kopf. Seine Bande lagert etwa %4$s Blöcke im %3$s.");
         text.add(n + "mercenary.raeuberlager", "There is a robbers' camp about %2$s blocks to the %1$s. Watch your purse.",

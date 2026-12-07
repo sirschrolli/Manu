@@ -8,6 +8,14 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.2.12 – Herberge.** In drei von fünf Dörfern steht jetzt eine **Herberge**, und deine Siedlung kann eine bauen. Am **Gästebuch**
+> neben der Tür mietest du für sechs Bronze ein **Zimmer** – wer darin die Nacht durchschläft, wacht **ausgeruht** auf: Einen Tag lang
+> heilst du schneller und bekommst ein Viertel mehr Erfahrung. Und wenn die Sonne untergeht, kommen **Reisende** die Straße herauf –
+> ein **Pilger**, eine **Kauffrau**, ein **Söldner** … Sie übernachten in den Gästezimmern und erzählen **Neuigkeiten**: wo ein
+> Heiligtum oder ein Dungeon liegt, was die Reiche tun, wo eine **gesuchte Bande** lagert. Gegen ein paar Münzen zeichnen sie dir den
+> Ort mit einem **roten X auf eine Karte**, und den Söldner kannst du **für einen Tag anheuern** – dann zieht er mit dir und kämpft
+> an deiner Seite. Am Morgen ziehen sie weiter.
+>
 > **3.2.11 – Dungeon-Monster.** In den Dungeons lauern jetzt **sechzehn neue Gegner** – je Dungeonart vier, jeder mit eigenem
 > Aussehen und eigenen Künsten. In den **Grüften** der Grabwächter, an dessen Grabstein-Schild Pfeile abprallen, der Gruftkriecher, der
 > an den Wänden klettert, der Knochenrufer, der Gebeine ruft, und der Klagegeist; in den **Schmieden** der Schlackengolem mit seinem
@@ -595,6 +603,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Herberge** (seit 3.2.12; das Haus seit 3.2.6): in drei von fünf Dörfern und als Bau der Siedlung; am Gästebuch ein Zimmer für die Nacht mieten (6 Bronze, Zimmerschlüssel) – wer durchschläft, ist einen Tag ausgeruht (heilt schneller, ein Viertel mehr Erfahrung); abends kehren Reisende ein (Pilger, Kaufmann, Söldner, je drei Gesichter), schlafen in den Gästebetten und ziehen am Morgen weiter; sie erzählen Neuigkeiten (Heiligtümer und Dungeons, was die Reiche tun, gesuchte Banden) und zeichnen den Ort gegen Münzen mit einem roten X auf eine Karte; den Söldner für einen Tag anheuern; eigene Waren je Art; Spawn-Ei | ✅ fertig |
 | **Dungeon-Monster** (seit 3.2.11): je Dungeonart vier neue Gegner mit eigenem Aussehen und eigenen Künsten – Gruft: Grabwächter (Grabstein-Schild gegen Geschosse von vorn, Schildstoß, Grabesruf), Gruftkriecher (klettert, Ansprung, Biss macht Hunger), Knochenrufer (Knochensplitter im Fächer, ruft zwei Gebeine, weicht aus), Klagegeist (schwebt, Klageschrei mit Finsternis, Lebensentzug); Schmiede: Schlackengolem (Hammerfaust mit Glutwelle, Glutbrocken), Funkenkobold (Funken, Rückzugssprung), Hammerknecht (Rüstungsbrecher), Rußschwinge (fliegt, Sturzflug); Eis: Frostgeist (Eissplitter, Frostatem), Eisspinne (klettert, Frostnetz), Raureifwolf (im Rudel, Heulen, Ansprung), Frostpanzer (Stachelhagel, Einigeln mit Frostschlag); Versunken: Muschelkrieger (Sturmstoß, Muschelschild, Korallenspeer), Tiefenaal (taucht, Stromschlag – im Wasser doppelt), Korallengolem (Korallenhagel, Flutwelle), Schlickkrake (Tinte, Griff); Champions (jeder zehnte Raum mit Gegnern, tiefer öfter: 2,5-faches Leben, 1,5-facher Schaden, goldener Name, leuchtende Aura je Dungeonart, eine Ziehung aus den Dungeontruhen, Goldmünzen, dreifache Erfahrung); Spawn-Eier | ✅ fertig |
 | **Neue Flüche** (seit 3.2.10): 62 weitere Flüche für die Dungeons, vom Spieler ausgewählt – 49 für jeden (Leib, Kampf, Sinne, Wege, Magie, Gegner, Fallen, Beute, Zeit) und 13 für Gruppen; manche verändern den Bau (Schlamm, Abgründe mit Leiter, Falltüren über Stacheln, Dornenranken, eiserne Türen mit vertauschten Hebeln, Totenpriester, gepanzerte Feinde), manche die Truhen (hungrig, blutig, mager), manche nur das, was man sieht und hört (falsche Richtung, blindes Vertrauen, Misstrauen); die Knochenhände nur in Grüften; wechselnde Flüche alle zehn Minuten; der Talisman der Wahrheit halbiert auch sie | ✅ fertig |
 | **Dungeonhändler und Dungeonkarten** (seit 3.2.9): in jedem Dorf (nicht im Vampirdorf, auch in älteren Welten) ein Dungeonhändler mit dunklem Stand am Dorfplatz (Theke aus Fässern, Schädel, Seelenlaternen, schwarz-violettes Sonnensegel; drei Gesichter; unverwundbar, bleibt am Stand, nach `/kill` steht ein neuer da); er verkauft sehr teuer gegen Münzen: Karten zu Dungeons (2 Gold; jede zu einem anderen unbetretenen Eingang, eigenes Kartenzeichen, Name nach der Art – Gruftportal, Glutportal, Frosttor, Flutentor), Gewölbeschlüssel (4 Gold), Schriftrolle der Heimkehr (3 Gold), Seelenglöckchen (4 Gold), Kompass der Tiefe (5 Gold), Fallenfinder-Amulett (6 Gold); Rabatt durch Ansehen, keiner Reiche untertan; Spawn-Ei | ✅ fertig |
@@ -658,6 +667,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Herberge (3.2.12): bei Sonnenuntergang kommen ein Pilger, ein Kaufmann und ein Söldner die Straße herauf; in der Schankstube am Kamin erzählt der Pilger, die Kauffrau trägt sich ins Gästebuch ein; nachts schläft der Pilger in seinem Gästezimmer; die Neuigkeiten der drei im Chat; der Laden des Söldners mit der Karte und dem Anheuern; die Karte mit dem roten X in der Hand; der angeheuerte Söldner gegen einen Banditen; die neun Gesichter der Reisenden](docs/bilder/herberge_3_2_12.jpg)
 
 ![Dungeon-Monster (3.2.11): je Dungeonart die vier neuen Gegner – Grabwächter, Gruftkriecher im Sprung, Knochenrufer mit erhobenem Stab, Klagegeist beim Schrei; Schlackengolem, Funkenkobold beim Werfen, Hammerknecht beim Schlag, Rußschwinge; Frostgeist mit Eissplittern, Eisspinne, Raureifwolf im Sprung, Frostpanzer; Muschelkrieger beim Stoß, Tiefenaal beim Stromschlag, Korallengolem, Schlickkrake – darunter je Dungeonart ein Champion mit seiner Aura aus Seelenfeuer, Glut, Schneeflocken und Leuchtfunken](docs/bilder/gegner_3_2_11.jpg)
 
@@ -848,6 +859,39 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.2.12: Herberge
+
+**Das Haus.** In drei von fünf Dörfern (nicht unter Vampiren) steht eine Herberge – ein zweistöckiges Haus mit Stall in der Bauweise
+des Dorfs –, und als **Bau der Siedlung** (ab der Stufe Dorf) errichten deine Baumeister eine aus Fachwerk auf einem Sockel aus
+Feldstein. Unten liegt die **Schankstube** mit Kamin, Tafeln, Fässern und dem **Gästebuch** neben der Tür, oben gibt es vier
+**Gästezimmer**. Ein Gästebuch kannst du auch selbst aufstellen: Alle Betten bis zwölf Blöcke darum sind dann seine Gästebetten.
+
+**Ein Zimmer für die Nacht.** Ein Rechtsklick aufs Gästebuch: Für **6 Bronze** bekommst du das nächste freie Zimmer bis zum Morgen
+und den **Zimmerschlüssel** mit seiner Nummer; grüne Funken zeigen dir dein Bett. In einem Gästebett schläft nur, wer es gemietet
+hat. Wer darin die Nacht durchschläft, wacht **ausgeruht** auf: Einen Tag lang heilst du so schnell, als gäbe es die Härte nicht,
+und bekommst **ein Viertel mehr Erfahrung**.
+
+**Die Reisenden.** Wenn die Sonne untergeht, kehren an jeder Herberge in deiner Nähe Reisende ein – meist einer oder zwei, manchmal
+drei, nie mehr, als Zimmer frei sind, und möglichst von verschiedener Art. Sie kommen die Straße herauf, bleiben abends in der
+Schankstube, schlafen nachts in einem Gästebett und ziehen am Morgen weiter. Je Art gibt es drei Gesichter, das dritte ist eine Frau.
+
+| Reisender | Was er erzählt | Was er anbietet |
+|---|---|---|
+| **Pilger** / Pilgerin | wo ein Bauwerk, ein Heiligtum, ein Dungeon oder ein Wunder liegt, an dem er vorbeikam | Brot, Kerzen, Fackeln, einen Heiltrank und Wegzehrung |
+| **Kaufmann** / Kauffrau | was die Reiche ringsum tun: wer erobert ist, mit wem du im Krieg liegst, wo ein Herrscher gefallen ist, wer dir Tribut zahlt, wer zu dir hält – sonst, wer dort herrscht und worin das Reich stark und schwach ist | fünf seltene Waren aus fernen Ländern (Fernrohr, Nautilusschale, Echoscherbe, Schnüffler-Ei, Schmiedevorlagen …) und ein Zauberbuch; kauft Diamanten und Gold |
+| **Söldner** / Söldnerin | wo ein gesuchter Hauptmann mit seiner Bande lagert und was auf seinen Kopf ausgesetzt ist – sonst ein Räuberlager oder eine Raubritterburg | Pfeile, Verbände, einen Schild und ein verzaubertes Eisenschwert; kauft Eisen – und **lässt sich für einen Tag anheuern** |
+
+**Neuigkeiten und Karten.** Sprich einen Reisenden an: Er erzählt, was er gehört hat – Richtung und Entfernung umsonst. In seinem
+Laden zeichnet er dir den Ort gegen ein paar Münzen mit einem **roten X auf eine Karte**.
+
+**Der Söldner für einen Tag.** Angeheuert folgt er dir einen Tag lang, wohin du gehst (fällt er zurück, steht er bald wieder neben
+dir), zieht sein Schwert und nimmt sich vor, wer dich bedroht, dich angreift oder wen du angreifst – nie Spieler, Bewohner oder zahme
+Tiere. Deine eigenen Schläge treffen ihn nicht, und über ihm steht sein Name in Gold. Ist der Tag um, verabschiedet er sich und
+zieht weiter.
+
+Zwei neue Fortschritte: **Was man so hört** (eine Karte mit dem roten X kaufen) und **Ein Schwert für einen Tag** (einen Söldner
+anheuern). Den Reisenden gibt es auch als **Spawn-Ei**.
 
 ### Neu in 3.2.11: Dungeon-Monster
 
@@ -7389,8 +7433,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    3.2.5 die Dungeons, seit 3.2.6 die Dungeon-Räume (gigantisch, acht Bauformen, Räume über mehrere Etagen), seit 3.2.7 die
    Dungeon-Beute (Etage für Etage besser, eigene Beute je Dungeonart), seit 3.2.8 Manuel der Dungeon Master (Stufen am Schlund,
    Bosskampf am Ende), seit 3.2.9 der Dungeonhändler (Stand im Dorf, Karten zu Dungeons), seit 3.2.10 die neuen Flüche (62, auch
-   für Gruppen), seit 3.2.11 die Dungeon-Monster (je Dungeonart vier, dazu Champions), als Nächstes die Herberge, dann die
-   Glasbläserei
+   für Gruppen), seit 3.2.11 die Dungeon-Monster (je Dungeonart vier, dazu Champions), seit 3.2.12 die Herberge (Zimmer mieten,
+   Reisende mit Neuigkeiten und Karten, der Söldner für einen Tag), als Nächstes die Glasbläserei
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als

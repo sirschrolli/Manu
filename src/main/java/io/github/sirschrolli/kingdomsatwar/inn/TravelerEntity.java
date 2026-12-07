@@ -442,6 +442,7 @@ public class TravelerEntity extends PathfinderMob implements CoinTrader {
         this.updateName();
         this.playSound(SoundEvents.ARMOR_EQUIP_CHAIN.value(), 1.0f, 0.9f);
         player.sendSystemMessage(says(this, Component.translatable("traveler.kingdomsatwar.hire.hired")));
+        io.github.sirschrolli.kingdomsatwar.advancement.Achievements.grant(player, "adventure/inn_hire");
     }
 
     /** Der Tag ist um: Er verabschiedet sich und zieht weiter. */
@@ -637,6 +638,9 @@ public class TravelerEntity extends PathfinderMob implements CoinTrader {
             shown.set(net.minecraft.core.component.DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(List.of(
                     Component.translatable("traveler.kingdomsatwar.hire.lore.1").withStyle(style -> style.withItalic(false).withColor(ChatFormatting.GRAY)),
                     Component.translatable("traveler.kingdomsatwar.hire.lore.2").withStyle(style -> style.withItalic(false).withColor(ChatFormatting.GRAY)))));
+            // (das Schwert ist nur das Bild des Angebots: seine Werte gehören nicht in den Hinweis)
+            shown.set(net.minecraft.core.component.DataComponents.TOOLTIP_DISPLAY, net.minecraft.world.item.component.TooltipDisplay.DEFAULT
+                    .withHidden(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS, true));
             offers.add(Trading.Offer.special(HIRE_OFFER, shown, HIRE_PRICE));
         }
         offers.addAll(VillageTrades.innTraveler(this.kind().id(), this.registryAccess(), this.tradeSeed));
