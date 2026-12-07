@@ -2,8 +2,11 @@ package io.github.sirschrolli.kingdomsatwar.worldgen.site;
 
 import io.github.sirschrolli.kingdomsatwar.block.dungeon.DungeonGateBlock;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme;
+import io.github.sirschrolli.kingdomsatwar.nest.CocoonBlock;
+import io.github.sirschrolli.kingdomsatwar.nest.SpiderEggsBlock;
 import io.github.sirschrolli.kingdomsatwar.registry.Dungeons;
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
+import io.github.sirschrolli.kingdomsatwar.registry.NestGear;
 import io.github.sirschrolli.kingdomsatwar.worldgen.umbrer.VillageBuilder;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
@@ -71,7 +74,10 @@ final class DungeonSite {
         return SitePiece.box(origin, rotation, -SIDE, -12, BACK, SIDE, 14, 13);
     }
 
-    /** Welche Art von Dungeon in dieser Gegend: Kälte, Strand und Sumpf, Wüste und Tafelberge (seit 3.3.3), Hitze – sonst eine Gruft. */
+    /**
+     * Welche Art von Dungeon in dieser Gegend: Kälte, Strand und Sumpf, Wüste und Tafelberge (seit 3.3.3), dunkle Wälder und Dschungel
+     * (seit 3.3.4), Hitze – sonst eine Gruft.
+     */
     static DungeonTheme theme(Holder<Biome> biome) {
         float t = biome.value().getBaseTemperature();
         if (t < 0.2f) {
@@ -82,6 +88,9 @@ final class DungeonSite {
         }
         if (biome.is(Biomes.DESERT) || biome.is(BiomeTags.IS_BADLANDS)) {
             return DungeonTheme.TOMB;
+        }
+        if (biome.is(Biomes.DARK_FOREST) || biome.is(Biomes.PALE_GARDEN) || biome.is(BiomeTags.IS_JUNGLE)) {
+            return DungeonTheme.NEST;
         }
         if (t >= 1.5f) {
             return DungeonTheme.FORGE;
@@ -123,6 +132,12 @@ final class DungeonSite {
                     Kit.s(Blocks.STONE_BRICKS), Kit.s(Blocks.STONE_BRICKS), Kit.s(Blocks.CHISELED_STONE_BRICKS),
                     Kit.s(Blocks.CHISELED_STONE_BRICKS), Kit.s(Blocks.STONE_BRICKS), Kit.s(Blocks.MOSSY_STONE_BRICKS),
                     Blocks.STONE_BRICK_STAIRS, Blocks.STONE_BRICK_SLAB);
+            // seit 3.3.4: das Nest – ein Erdhügel im Waldboden, Torpfosten aus dunkler Eiche, Mauern aus Schlamm, ein Knoten aus Seide
+            case NEST -> new Look(Kit.s(Blocks.PODZOL), Kit.s(Blocks.DIRT), Kit.s(Blocks.MOSSY_COBBLESTONE),
+                    Kit.s(Blocks.COARSE_DIRT), Kit.s(Blocks.ROOTED_DIRT), Kit.s(Blocks.MOSS_BLOCK),
+                    Kit.s(Blocks.DARK_OAK_LOG), Kit.s(Blocks.DARK_OAK_WOOD), Kit.s(NestGear.SILK_BLOCK.get()),
+                    Kit.s(Blocks.MUD_BRICKS), Kit.s(Blocks.MUD_BRICKS), Kit.s(Blocks.PACKED_MUD),
+                    Blocks.MUD_BRICK_STAIRS, Blocks.MUD_BRICK_SLAB);
         };
     }
 
@@ -142,6 +157,7 @@ final class DungeonSite {
             case SUNKEN -> sunken(b);
             case CRYPT -> crypt(b);
             case TOMB -> tomb(b);
+            case NEST -> nest(b);
         }
         manuel(b);
     }
@@ -514,6 +530,41 @@ final class DungeonSite {
                 b.set(s[0], y, s[1], y == s[2] - 1 ? Blocks.SMOOTH_SANDSTONE_SLAB.defaultBlockState() : Blocks.CUT_SANDSTONE.defaultBlockState());
             }
         }
+    }
+
+    /**
+     * Das Nest (seit 3.3.4): Wurzeln greifen links und rechts am Tor empor und schließen sich als Bogen über dem Knoten aus Seide; Netze
+     * in den Ecken, zwei Kokons hängen an Fäden, vor dem Eingang leere Gelege, ein liegender Kokon und Gebeine.
+     */
+    private static void nest(VillageBuilder b) {
+        BlockState roots = Blocks.MANGROVE_ROOTS.defaultBlockState();
+        BlockState web = Blocks.COBWEB.defaultBlockState();
+        for (int x : new int[] {-3, 3}) {
+            int s = Integer.signum(x);
+            for (int y = 0; y <= 5; y++) {
+                b.set(x, y, 1, roots);
+            }
+            b.set(x + s, 0, 2, roots);
+            b.set(x + s, 0, 1, roots);
+            b.set(x - s, 6, 1, roots);
+            // ein Kokon an einem Faden neben dem Tor
+            b.set(x + 2 * s, 4, 1, web);
+            b.set(x + 2 * s, 3, 1, NestGear.SILK_COCOON.get().defaultBlockState().setValue(CocoonBlock.HANGING, true));
+            b.set(x + s, 5, 1, web);
+        }
+        for (int x = -1; x <= 1; x++) {
+            b.set(x, 7, 0, roots);
+        }
+        b.set(-1, 4, 1, web);
+        b.set(1, 4, 1, web);
+        BlockState empty = NestGear.SPIDER_EGGS.get().defaultBlockState().setValue(SpiderEggsBlock.HATCHED, true);
+        b.set(-4, 0, 3, empty);
+        b.set(-5, 0, 4, empty);
+        b.set(5, 0, 4, empty);
+        b.set(4, 0, 6, NestGear.SILK_COCOON.get().defaultBlockState().setValue(CocoonBlock.HANGING, false).setValue(CocoonBlock.AXIS, Direction.Axis.Z));
+        b.set(-6, 0, 7, Blocks.BONE_BLOCK.defaultBlockState());
+        b.set(-6, 1, 7, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, 2));
+        b.set(6, 0, 9, web);
     }
 
     /** Das Versunkene: zerbrochene Säulen aus Prismarin, Meeresleuchten am Tor, Pfützen mit Seegras und Seegurken. */

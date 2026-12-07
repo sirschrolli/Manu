@@ -151,6 +151,10 @@ public class ModEntityTypeTagsProvider extends TagsProvider<EntityType<?>> {
         this.tag(EntityTypeTags.UNDEAD).add(ModEntities.CHAIN_LORD.key()).add(ModEntities.GHOST_CAPTAIN.key());
         // das Sandgrab (3.3.3): die Mumie von einem Pharao und die Sandgeister sind Untote
         this.tag(EntityTypeTags.UNDEAD).add(ModEntities.SAND_PHARAOH.key()).add(ModEntities.SAND_WRAITH.key());
+        // das Spinnennest (3.3.4): Spinnlinge, Netzweberinnen, der Spinnenritter (halb Spinne) und die Königin sind Gliederfüßer
+        // (Nemesis der Gliederfüßer wirkt) – auch sie NICHT in c:bosses
+        this.tag(EntityTypeTags.ARTHROPOD).add(ModEntities.SPIDERLING.key()).add(ModEntities.WEB_WEAVER.key())
+                .add(ModEntities.SPIDER_KNIGHT.key()).add(ModEntities.SPIDER_QUEEN.key());
         // die Gegner der Dungeons (3.2.11) – auch NICHT in c:bosses: die der Gruft sind Untote, die Eisspinne ein Gliederfüßer,
         // Aal, Krake und Muschelkrieger Wasserwesen (Harpune wirkt), die Fliegenden fallen ohne Schaden
         this.tag(EntityTypeTags.UNDEAD).add(ModEntities.GRAVE_WARDEN.key()).add(ModEntities.CRYPT_CRAWLER.key())

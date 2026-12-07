@@ -1072,6 +1072,14 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SandWraith>> SAND_WRAITH =
             ENTITIES.registerEntityType("sand_wraith", io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SandWraith::new,
                     MobCategory.MONSTER, builder -> builder.sized(0.8f, 2.0f).eyeHeight(1.75f).clientTrackingRange(10));
+    /** Spinnling (Spinnennest, seit 3.3.4): junge Spinne im Schwarm, aus den Eiersäcken; Sprung, Brutruf, Giftbiss. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.Spiderling>> SPIDERLING =
+            ENTITIES.registerEntityType("spiderling", io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.Spiderling::new,
+                    MobCategory.MONSTER, builder -> builder.sized(0.6f, 0.35f).eyeHeight(0.25f).clientTrackingRange(10));
+    /** Netzweberin (Spinnennest, seit 3.3.4): bleiche Spinne mit Seidenleib, hält Abstand; Netzball und Netzfalle. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.WebWeaver>> WEB_WEAVER =
+            ENTITIES.registerEntityType("web_weaver", io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.WebWeaver::new,
+                    MobCategory.MONSTER, builder -> builder.sized(1.3f, 0.85f).eyeHeight(0.6f).clientTrackingRange(10));
     /** Das Spiegelbild (3.2.2): die Gestalt des Spielers mit einem Gegenstand aus seinem Inventar, nur mit demselben zu treffen. */
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity>> MIRROR_IMAGE =
             ENTITIES.registerEntityType("mirror_image", io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity::new,
@@ -1135,6 +1143,16 @@ public final class ModEntities {
             ENTITIES.registerEntityType("sand_pharaoh", io.github.sirschrolli.kingdomsatwar.entity.miniboss.SandPharaohEntity::new,
                     MobCategory.MONSTER, builder -> builder.sized(0.75f, 2.0f).eyeHeight(1.75f).notInPeaceful().clientTrackingRange(12)
                             .updateInterval(2));
+    /** Der Spinnenritter (3.3.4): Wächter im Spinnennest – Krieger auf dem Leib einer Spinne, Lanze und Schild (im Spiel 1,25-mal so groß). */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.miniboss.SpiderKnightEntity>> SPIDER_KNIGHT =
+            ENTITIES.registerEntityType("spider_knight", io.github.sirschrolli.kingdomsatwar.entity.miniboss.SpiderKnightEntity::new,
+                    MobCategory.MONSTER, builder -> builder.sized(1.3f, 1.9f).eyeHeight(1.65f).notInPeaceful().clientTrackingRange(12)
+                            .updateInterval(2));
+    /** Die Spinnenkönigin (3.3.4): Endgegner des Spinnennests – riesige Spinne mit Dornenkrone (im Spiel 1,8-mal so groß). */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.miniboss.SpiderQueenEntity>> SPIDER_QUEEN =
+            ENTITIES.registerEntityType("spider_queen", io.github.sirschrolli.kingdomsatwar.entity.miniboss.SpiderQueenEntity::new,
+                    MobCategory.MONSTER, builder -> builder.sized(1.6f, 1.1f).eyeHeight(0.8f).notInPeaceful().clientTrackingRange(12)
+                            .updateInterval(2));
 
     private ModEntities() {}
 
@@ -1165,6 +1183,8 @@ public final class ModEntities {
         event.put(SILT_KRAKEN.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SiltKraken.createAttributes().build());
         event.put(SCARAB.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.Scarab.createAttributes().build());
         event.put(SAND_WRAITH.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SandWraith.createAttributes().build());
+        event.put(SPIDERLING.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.Spiderling.createAttributes().build());
+        event.put(WEB_WEAVER.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.WebWeaver.createAttributes().build());
         event.put(MIRROR_IMAGE.get(), io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity.createAttributes().build());
         event.put(PIRATE.get(), io.github.sirschrolli.kingdomsatwar.entity.pirate.PirateEntity.createAttributes().build());
         event.put(PIRATE_CAPTAIN.get(), io.github.sirschrolli.kingdomsatwar.entity.pirate.PirateCaptainEntity.createAttributes().build());
@@ -1177,6 +1197,8 @@ public final class ModEntities {
         event.put(THORN_QUEEN.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.ThornQueenEntity.createAttributes().build());
         event.put(JACKAL_WARDEN.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.JackalWardenEntity.createAttributes().build());
         event.put(SAND_PHARAOH.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.SandPharaohEntity.createAttributes().build());
+        event.put(SPIDER_KNIGHT.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.SpiderKnightEntity.createAttributes().build());
+        event.put(SPIDER_QUEEN.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.SpiderQueenEntity.createAttributes().build());
         DRAGONS.values().forEach(type -> event.put(type.get(), DragonEntity.createAttributes().build()));
         SOLDIERS.values().forEach(type -> event.put(type.get(), SoldierEntity.createAttributes().build()));
         event.put(BANDIT.get(), BanditEntity.createAttributes().build());

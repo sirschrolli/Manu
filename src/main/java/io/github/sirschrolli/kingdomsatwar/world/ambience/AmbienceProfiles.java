@@ -858,6 +858,14 @@ public final class AmbienceProfiles {
                 .spot("pebbles", 0.5f, ALWAYS, 6, 20, -2, 6, false, 1.2f, 1.0f)
                 .spot("rock_grind", 0.25f, ALWAYS, 8, 24, -2, 6, false, 0.8f, 1.0f)
                 .far("deep_moan", 0.15f, ALWAYS));
+        // das Spinnennest (3.3.4): Tropfen, ein Rascheln in den Ecken (es krabbelt), knarrende Wurzeln und ein Flüstern
+        put(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme.NEST.biome(), AmbienceProfile.builder()
+                .everywhere("drips", 0.1f, 1.0f)
+                .everywhere("whispers", 0.05f, 1.0f)
+                .spot("leaves_rustle", 0.7f, ALWAYS, 4, 18, -2, 6, false, 1.4f, 1.0f)
+                .spot("wood_creak", 0.4f, ALWAYS, 6, 22, -2, 6, false, 0.8f, 1.0f)
+                .spot("drip", 0.5f, ALWAYS, 6, 20, -2, 6, false, 1.0f, 1.0f)
+                .far("deep_moan", 0.12f, ALWAYS));
         put(io.github.sirschrolli.kingdomsatwar.arena.BossArenaKind.MYSTIK.biome(), AmbienceProfile.builder()
                 .everywhere("magic_grove", 0.22f, 1.0f)
                 .wind("wind_breeze", 0.14f)

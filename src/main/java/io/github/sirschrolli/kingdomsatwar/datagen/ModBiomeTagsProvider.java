@@ -438,7 +438,10 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
                 .add(net.minecraft.world.level.biome.Biomes.SAVANNA).add(net.minecraft.world.level.biome.Biomes.SAVANNA_PLATEAU)
                 .add(net.minecraft.world.level.biome.Biomes.SWAMP).add(net.minecraft.world.level.biome.Biomes.MANGROVE_SWAMP)
                 .add(net.minecraft.world.level.biome.Biomes.BEACH).add(net.minecraft.world.level.biome.Biomes.SNOWY_BEACH)
-                .add(OverworldBiomes.ROYAL_MEADOWS);
+                .add(OverworldBiomes.ROYAL_MEADOWS)
+                // seit 3.3.4: das Spinnennest auch im Blassen Garten und in den Dschungeln
+                .add(net.minecraft.world.level.biome.Biomes.PALE_GARDEN).add(net.minecraft.world.level.biome.Biomes.JUNGLE)
+                .add(net.minecraft.world.level.biome.Biomes.SPARSE_JUNGLE).add(net.minecraft.world.level.biome.Biomes.BAMBOO_JUNGLE);
         // der Fallentempel (3.3.0): in der Wüste
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.TRAP_TEMPLE)).add(net.minecraft.world.level.biome.Biomes.DESERT);
         // in der Unterwelt: die Aschenesse überall (wie die Festung, die sie ersetzt)

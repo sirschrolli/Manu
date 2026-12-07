@@ -63,6 +63,7 @@ final class DungeonFormBuilder {
             case ICE -> Blocks.STRIPPED_SPRUCE_LOG;
             case SUNKEN -> Blocks.STRIPPED_MANGROVE_LOG;
             case TOMB -> Blocks.STRIPPED_DARK_OAK_LOG;
+            case NEST -> Blocks.DARK_OAK_LOG;
         };
         BlockState state = log.defaultBlockState();
         return state.hasProperty(RotatedPillarBlock.AXIS) ? state.setValue(RotatedPillarBlock.AXIS, axis) : state;
@@ -80,6 +81,9 @@ final class DungeonFormBuilder {
                     .defaultBlockState();
             case TOMB -> (roll < 45 ? Blocks.SANDSTONE : roll < 65 ? Blocks.SMOOTH_SANDSTONE : roll < 85 ? Blocks.TERRACOTTA : Blocks.RED_SANDSTONE)
                     .defaultBlockState();
+            // seit 3.3.4: Erde, Wurzeln und Tuff, hier und da Seide
+            case NEST -> (roll < 35 ? Blocks.PACKED_MUD : roll < 60 ? Blocks.TUFF : roll < 80 ? Blocks.ROOTED_DIRT : roll < 92 ? Blocks.DEEPSLATE
+                    : io.github.sirschrolli.kingdomsatwar.registry.NestGear.SILK_BLOCK.get()).defaultBlockState();
         };
     }
 
@@ -92,6 +96,7 @@ final class DungeonFormBuilder {
             case ICE -> (roll < 60 ? Blocks.SNOW_BLOCK : Blocks.STONE).defaultBlockState();
             case SUNKEN -> (roll < 50 ? Blocks.SMOOTH_SANDSTONE : roll < 80 ? Blocks.MOSSY_COBBLESTONE : Blocks.PRISMARINE).defaultBlockState();
             case TOMB -> (roll < 55 ? Blocks.SANDSTONE : roll < 85 ? Blocks.SMOOTH_SANDSTONE : Blocks.TERRACOTTA).defaultBlockState();
+            case NEST -> (roll < 50 ? Blocks.COARSE_DIRT : roll < 80 ? Blocks.ROOTED_DIRT : Blocks.MOSS_BLOCK).defaultBlockState();
         };
     }
 
@@ -626,6 +631,7 @@ final class DungeonFormBuilder {
                     case FORGE -> (DungeonStyle.roll(x, 1, z) < 70 ? Blocks.BLACKSTONE : Blocks.CRIMSON_NYLIUM).defaultBlockState();
                     case ICE -> Blocks.SNOW_BLOCK.defaultBlockState();
                     case SUNKEN, TOMB -> Blocks.SAND.defaultBlockState();
+                    case NEST -> (DungeonStyle.roll(x, 1, z) < 60 ? Blocks.MOSS_BLOCK : Blocks.ROOTED_DIRT).defaultBlockState();
                 };
                 this.set(x, y0 - 1, z, ground);
                 int roll = DungeonStyle.roll(x, 2, z);
@@ -637,6 +643,9 @@ final class DungeonFormBuilder {
                     case SUNKEN -> roll < 10 ? Blocks.DEAD_BUSH.defaultBlockState() : null;
                     // (seit 3.3.3: im Sandgrab eine kleine Oase – trockenes Gras und tote Büsche um das Wasser)
                     case TOMB -> roll < 8 ? Blocks.DEAD_BUSH.defaultBlockState() : roll < 18 ? Blocks.SHORT_DRY_GRASS.defaultBlockState() : null;
+                    // (seit 3.3.4: im Spinnennest ein dunkler Garten – Farn, Moos, Pilze und Netze)
+                    case NEST -> roll < 10 ? Blocks.FERN.defaultBlockState() : roll < 16 ? Blocks.MOSS_CARPET.defaultBlockState()
+                            : roll < 19 ? Blocks.BROWN_MUSHROOM.defaultBlockState() : roll < 23 ? Blocks.COBWEB.defaultBlockState() : null;
                 };
                 if (plant != null) {
                     this.set(x, y0, z, plant);
@@ -849,10 +858,15 @@ final class DungeonFormBuilder {
                         case CRYPT -> DungeonTraps.spikeState();
                         // seit 3.3.3: im Sandgrab Treibsand (zwei tief)
                         case TOMB -> io.github.sirschrolli.kingdomsatwar.registry.TempleGear.QUICKSAND.get().defaultBlockState();
+                        // seit 3.3.4: im Spinnennest fangen Netze den Sturz
+                        case NEST -> Blocks.COBWEB.defaultBlockState();
                     };
                     this.set(x, y0 - depth, z, bottom);
                     if (this.d.theme == DungeonTheme.TOMB) {
                         this.set(x, y0 - depth - 1, z, bottom);
+                    }
+                    if (this.d.theme == DungeonTheme.NEST && depth >= 2) {
+                        this.set(x, y0 - depth + 1, z, bottom);
                     }
                 }
             }

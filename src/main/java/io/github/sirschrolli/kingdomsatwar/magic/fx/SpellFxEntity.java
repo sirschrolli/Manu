@@ -86,7 +86,9 @@ public class SpellFxEntity extends Entity {
          * Der Ruf der Echoortung (Rüstung der Lauscher, seit 1.6): zwei flache Ringe wie Wellen auf einem Teich, die sich am
          * Boden ausbreiten (der zweite folgt dem ersten); trifft niemanden. Größe = Anfangshalbmesser, Zusatz = Zuwachs je Tick.
          */
-        ECHO;
+        ECHO,
+        /** Ein Kokon aus Spinnenseide um ein Wesen (die Spinnen des Nests, seit 3.3.4). Größe = Maßstab. */
+        WEB;
 
         public static Kind of(int index) {
             return values()[Mth.clamp(index, 0, values().length - 1)];
@@ -423,6 +425,22 @@ public class SpellFxEntity extends Entity {
                     for (int i = 0; i < 40; i++) {
                         level.addParticle(ice, this.getX() + (this.random.nextDouble() - 0.5) * 1.4 * size, this.getY() + this.random.nextDouble() * 2.2 * size,
                                 this.getZ() + (this.random.nextDouble() - 0.5) * 1.4 * size, 0.0, 0.1, 0.0);
+                    }
+                }
+            }
+            case WEB -> {
+                // Fäden schweben herab; wenn er reißt, stiebt die Seide auseinander
+                if (this.random.nextInt(3) == 0) {
+                    level.addParticle(ParticleTypes.ITEM_COBWEB, this.getX() + (this.random.nextDouble() - 0.5) * 1.4 * size,
+                            this.getY() + this.random.nextDouble() * 2.2 * size, this.getZ() + (this.random.nextDouble() - 0.5) * 1.4 * size,
+                            0.0, -0.01, 0.0);
+                }
+                if (t == life - 1) {
+                    BlockParticleOption silk = new BlockParticleOption(ParticleTypes.BLOCK,
+                            io.github.sirschrolli.kingdomsatwar.registry.NestGear.SILK_BLOCK.get().defaultBlockState());
+                    for (int i = 0; i < 40; i++) {
+                        level.addParticle(silk, this.getX() + (this.random.nextDouble() - 0.5) * 1.2 * size, this.getY() + this.random.nextDouble() * 2.0 * size,
+                                this.getZ() + (this.random.nextDouble() - 0.5) * 1.2 * size, 0.0, 0.1, 0.0);
                     }
                 }
             }

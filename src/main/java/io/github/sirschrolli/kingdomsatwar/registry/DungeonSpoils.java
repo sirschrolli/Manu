@@ -130,9 +130,15 @@ public final class DungeonSpoils {
                     .component(DataComponents.WEAPON, new net.minecraft.world.item.component.Weapon(1,
                             net.minecraft.world.item.component.Weapon.AXE_DISABLES_BLOCKING_FOR_SECONDS))
                     .rarity(Rarity.EPIC));
+    /**
+     * Seit 3.3.4: Giftzahn (Spinnennest) – ein Dolch aus dem Fangzahn einer Riesenspinne: schnell, jeder Stich vergiftet, und Vergiftete
+     * trifft er härter.
+     */
+    public static final DeferredItem<io.github.sirschrolli.kingdomsatwar.dungeon.spoils.VenomFangItem> VENOM_FANG = weapon("venom_fang",
+            io.github.sirschrolli.kingdomsatwar.dungeon.spoils.VenomFangItem::new, p -> p.sword(DAGGER_MATERIAL, 1.5f, -1.6f).rarity(Rarity.EPIC));
 
     public static List<DeferredItem<? extends Item>> weapons() {
-        return List.of(CRYPT_BLADE, FROST_SPEAR, TIDE_ANCHOR, GRAVE_SICKLE, EMBER_HAMMER, RIME_BOW, TIDE_DAGGER, KHOPESH);
+        return List.of(CRYPT_BLADE, FROST_SPEAR, TIDE_ANCHOR, GRAVE_SICKLE, EMBER_HAMMER, RIME_BOW, TIDE_DAGGER, KHOPESH, VENOM_FANG);
     }
 
     /** Der Chepesch: Schaden und Tempo wie ein Schwert (etwas langsamer), dazu der halbe Schwunghieb. */
@@ -171,6 +177,8 @@ public final class DungeonSpoils {
             case SUNKEN -> List.of(TIDE_ANCHOR.get(), TIDE_DAGGER.get(), AccessoryItems.get(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.ABYSS_PEARL));
             // seit 3.3.3: der Chepesch und das Skarabäus-Amulett
             case TOMB -> List.of(KHOPESH.get(), AccessoryItems.get(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.SCARAB_AMULET));
+            // seit 3.3.4: der Giftzahn und der Ring der Weberin
+            case NEST -> List.of(VENOM_FANG.get(), AccessoryItems.get(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.WEAVER_RING));
         };
     }
 
@@ -226,15 +234,18 @@ public final class DungeonSpoils {
     /** Seit 3.3.3: der Sandpharao, Endgegner des Sandgrabs. */
     public static final DeferredBlock<DungeonTrophyBlock> SAND_PHARAOH_TROPHY = trophy("sand_pharaoh_trophy",
             () -> io.github.sirschrolli.kingdomsatwar.registry.ModEntities.SAND_PHARAOH.get());
+    /** Seit 3.3.4: die Spinnenkönigin, Endgegner des Spinnennests. */
+    public static final DeferredBlock<DungeonTrophyBlock> SPIDER_QUEEN_TROPHY = trophy("spider_queen_trophy",
+            () -> io.github.sirschrolli.kingdomsatwar.registry.ModEntities.SPIDER_QUEEN.get());
 
     public static List<DeferredBlock<DungeonTrophyBlock>> trophies() {
-        return List.of(CRYPT_KING_TROPHY, RUNE_WARDEN_TROPHY, TROLL_FATHER_TROPHY, GHOST_CAPTAIN_TROPHY, SAND_PHARAOH_TROPHY);
+        return List.of(CRYPT_KING_TROPHY, RUNE_WARDEN_TROPHY, TROLL_FATHER_TROPHY, GHOST_CAPTAIN_TROPHY, SAND_PHARAOH_TROPHY, SPIDER_QUEEN_TROPHY);
     }
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DungeonTrophyBlockEntity>> TROPHY_ENTITY =
             ModBlockEntities.BLOCK_ENTITIES.register("dungeon_trophy", () -> new BlockEntityType<>(DungeonTrophyBlockEntity::new,
                     CRYPT_KING_TROPHY.get(), RUNE_WARDEN_TROPHY.get(), TROLL_FATHER_TROPHY.get(), GHOST_CAPTAIN_TROPHY.get(),
-                    SAND_PHARAOH_TROPHY.get()));
+                    SAND_PHARAOH_TROPHY.get(), SPIDER_QUEEN_TROPHY.get()));
 
     /** Goldkelch: ein schwerer Kelch mit Rubinen. */
     public static final DeferredBlock<TreasureBlock> GOLDEN_CHALICE = treasure("golden_chalice", TreasureBlock.Kind.CHALICE);

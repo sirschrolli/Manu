@@ -526,6 +526,7 @@ public final class DungeonFurnisher {
             case ICE -> DyeColor.LIGHT_BLUE;
             case SUNKEN -> DyeColor.CYAN;
             case TOMB -> DyeColor.YELLOW;
+            case NEST -> DyeColor.LIGHT_GRAY;
         };
     }
 
@@ -988,6 +989,20 @@ public final class DungeonFurnisher {
                 }
                 this.sandDrifts(room, x0, y0, z0);
             }
+            // seit 3.3.4: das Spinnennest
+            case NEST -> {
+                switch (v) {
+                    case 0 -> this.eggChamber(x0, y0, z0, center);
+                    case 1 -> this.cocoonHall(x0, y0, z0, h, center);
+                    case 2 -> this.larder(room, x0, y0, z0);
+                    case 3 -> this.webVault(x0, y0, z0, h, center);
+                    case 4 -> this.bonePit(x0, y0, z0, center);
+                    case 5 -> this.silkChamber(room, x0, y0, z0, h);
+                    case 6 -> this.rootChamber(x0, y0, z0, h);
+                    default -> this.lostCamp(x0, y0, z0, center);
+                }
+                this.nestWebs(room, x0, y0, z0, h);
+            }
         }
         if (this.random.nextInt(3) == 0) {
             int[] q = quadrants(3)[this.random.nextInt(4)];
@@ -1330,6 +1345,287 @@ public final class DungeonFurnisher {
             this.put(x0 + c[0], y0, z0 + c[1], Blocks.SAND.defaultBlockState());
             this.put(x0 + c[0] + sx, y0, z0 + c[1], Blocks.SAND.defaultBlockState());
             this.put(x0 + c[0], y0, z0 + c[1] + sz, Blocks.SAND.defaultBlockState());
+        }
+    }
+
+    // ---- Spinnennest (neu seit 3.3.4)
+
+    private BlockState silk() {
+        return io.github.sirschrolli.kingdomsatwar.registry.NestGear.SILK_BLOCK.get().defaultBlockState();
+    }
+
+    private BlockState eggs() {
+        return io.github.sirschrolli.kingdomsatwar.registry.NestGear.SPIDER_EGGS.get().defaultBlockState();
+    }
+
+    /** Ein leeres Gelege (es schlüpft nichts mehr). */
+    private BlockState hatchedEggs() {
+        return this.eggs().setValue(io.github.sirschrolli.kingdomsatwar.nest.SpiderEggsBlock.HATCHED, true);
+    }
+
+    private BlockState cocoon(boolean hanging, Direction.Axis axis) {
+        return io.github.sirschrolli.kingdomsatwar.registry.NestGear.SILK_COCOON.get().defaultBlockState()
+                .setValue(io.github.sirschrolli.kingdomsatwar.nest.CocoonBlock.HANGING, hanging)
+                .setValue(io.github.sirschrolli.kingdomsatwar.nest.CocoonBlock.AXIS, axis);
+    }
+
+    /** Seide über dem Boden: um (x, z) im Halbmesser {@code r} wird der Boden zu Seide (am Rand ausgefranst). */
+    private void silkFloor(int x, int y0, int z, int r) {
+        for (int dx = -r; dx <= r; dx++) {
+            for (int dz = -r; dz <= r; dz++) {
+                if (dx * dx + dz * dz > r * r + 1 || (Math.max(Math.abs(dx), Math.abs(dz)) == r && DungeonStyle.roll(x + dx, y0, z + dz) < 35)) {
+                    continue;
+                }
+                BlockState floor = this.b.get(x + dx, y0 - 1, z + dz);
+                if (!floor.isAir() && !floor.liquid() && floor.isSolid() && this.b.get(x + dx, y0, z + dz).isAir()) {
+                    this.set(x + dx, y0 - 1, z + dz, this.silk());
+                }
+            }
+        }
+    }
+
+    /**
+     * Die Eierkammer: in den Ecken Gelege auf Seide, manche schon leer; in der Mitte (wo frei) ein Hügel aus Seide, auf dem die größten
+     * Gelege liegen. Wer zu nahe kommt, dem platzen sie vor den Füßen.
+     */
+    private void eggChamber(int x0, int y0, int z0, boolean center) {
+        for (int[] q : quadrants(3)) {
+            int x = x0 + q[0];
+            int z = z0 + q[1];
+            this.silkFloor(x, y0, z, 1);
+            this.put(x, y0, z, this.eggs());
+            int sx = q[0] < 7 ? -1 : 1;
+            int sz = q[1] < 7 ? -1 : 1;
+            if (this.random.nextBoolean()) {
+                this.put(x + sx, y0, z, this.hatchedEggs());
+            }
+            if (this.b.get(x + sx, y0 + 2, z + sz).isAir()) {
+                this.set(x + sx, y0 + 2, z + sz, Blocks.COBWEB);
+            }
+        }
+        if (!center) {
+            // der Hügel: drei mal drei Seide, die Mitte eine Lage höher; obenauf und an den Ecken Gelege
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    this.set(x0 + 7 + dx, y0, z0 + 7 + dz, this.silk());
+                }
+            }
+            this.set(x0 + 7, y0 + 1, z0 + 7, this.silk());
+            this.set(x0 + 7, y0 + 2, z0 + 7, this.eggs());
+            this.set(x0 + 6, y0 + 1, z0 + 6, this.eggs());
+            this.set(x0 + 8, y0 + 1, z0 + 8, this.hatchedEggs());
+            this.set(x0 + 8, y0 + 1, z0 + 6, this.hatchedEggs());
+            this.silkFloor(x0 + 7, y0, z0 + 7, 3);
+        }
+    }
+
+    /** Die Kokonhalle: unter der Decke hängen Kokons, manche tiefer an Fäden aus Netz; am Boden liegen zwei, dazwischen Gebeine. */
+    private void cocoonHall(int x0, int y0, int z0, int h, boolean center) {
+        int top = y0 + h - 1;
+        for (int[] p : new int[][] {{3, 3}, {7, 3}, {11, 3}, {3, 7}, {11, 7}, {3, 11}, {7, 11}, {11, 11}, {7, 7}}) {
+            if (center && p[0] == 7 && p[1] == 7) {
+                continue;
+            }
+            int x = x0 + p[0];
+            int z = z0 + p[1];
+            if (!this.b.get(x, top, z).isAir() || this.b.get(x, top + 1, z).isAir()) {
+                continue;
+            }
+            Direction.Axis axis = (p[0] + p[1]) % 4 == 2 ? Direction.Axis.Z : Direction.Axis.X;
+            if (h >= 6 && DungeonStyle.roll(x, top, z) < 45 && this.b.get(x, top - 1, z).isAir()) {
+                this.set(x, top, z, Blocks.COBWEB);
+                this.set(x, top - 1, z, this.cocoon(true, axis));
+            } else {
+                this.set(x, top, z, this.cocoon(true, axis));
+            }
+        }
+        this.put(x0 + 5, y0, z0 + 2, this.cocoon(false, Direction.Axis.X));
+        this.put(x0 + 12, y0, z0 + 9, this.cocoon(false, Direction.Axis.Z));
+        this.put(x0 + 2, y0, z0 + 9, skull(Blocks.SKELETON_SKULL, this.random.nextInt(16)));
+        this.put(x0 + 9, y0, z0 + 12, Blocks.BONE_BLOCK.defaultBlockState());
+        this.put(x0 + 10, y0, z0 + 12, skull(Blocks.SKELETON_SKULL, this.random.nextInt(16)));
+    }
+
+    /** Die Vorratskammer: an den Wänden ohne Tür liegen Kokons in Reihen, dazwischen Gebeine; ein Gelege, ein leeres. */
+    private void larder(Room room, int x0, int y0, int z0) {
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            if (this.door(room, room.i0, room.j0, dir)) {
+                continue;
+            }
+            Direction.Axis along = dir.getAxis() == Direction.Axis.Z ? Direction.Axis.X : Direction.Axis.Z;
+            for (int u = 3; u <= 11; u += 2) {
+                int[] p = onWall(room, dir, u, 1);
+                this.put(p[0], y0, p[1], this.random.nextInt(5) == 0 ? Blocks.BONE_BLOCK.defaultBlockState() : this.cocoon(false, along));
+            }
+        }
+        this.silkFloor(x0 + 4, y0, z0 + 4, 1);
+        this.put(x0 + 4, y0, z0 + 4, this.eggs());
+        this.put(x0 + 10, y0, z0 + 10, this.hatchedEggs());
+        this.put(x0 + 10, y0, z0 + 4, skull(Blocks.SKELETON_SKULL, this.random.nextInt(16)));
+    }
+
+    /**
+     * Das Netzgewölbe: über Kopfhöhe hängen Netze dicht an dicht von Wand zu Wand, darunter nur vereinzelt (wer hindurch will, schneidet
+     * sich frei); in der Mitte (wo frei) ein Kokon auf einem Sockel aus Seide.
+     */
+    private void webVault(int x0, int y0, int z0, int h, boolean center) {
+        for (int x = x0 + 2; x <= x0 + 12; x++) {
+            for (int z = z0 + 2; z <= z0 + 12; z++) {
+                for (int y = y0 + 1; y <= y0 + h - 2; y++) {
+                    int r = DungeonStyle.roll(x, y, z);
+                    if ((y >= y0 + 2 ? r < 24 : r < 5) && this.b.get(x, y, z).isAir()) {
+                        this.set(x, y, z, Blocks.COBWEB);
+                    }
+                }
+            }
+        }
+        if (!center) {
+            this.set(x0 + 7, y0, z0 + 7, this.silk());
+            this.set(x0 + 7, y0 + 1, z0 + 7, this.cocoon(false, Direction.Axis.X));
+            this.silkFloor(x0 + 7, y0, z0 + 7, 2);
+        }
+    }
+
+    /** Die Knochengrube: in der Mitte (wo frei) eine Grube voller Gebeine mit Schädeln obenauf, ein Saum ringsum; Knochenhaufen in den Ecken. */
+    private void bonePit(int x0, int y0, int z0, boolean center) {
+        if (!center) {
+            for (int dx = -2; dx <= 2; dx++) {
+                for (int dz = -2; dz <= 2; dz++) {
+                    int x = x0 + 7 + dx;
+                    int z = z0 + 7 + dz;
+                    if (Math.abs(dx) == 2 || Math.abs(dz) == 2) {
+                        this.set(x, y0, z, this.slab(SlabType.BOTTOM));
+                    } else {
+                        this.set(x, y0 - 1, z, Blocks.BONE_BLOCK.defaultBlockState());
+                        int roll = DungeonStyle.roll(x, y0, z);
+                        if (roll < 30) {
+                            this.set(x, y0, z, skull(Blocks.SKELETON_SKULL, roll));
+                        }
+                    }
+                }
+            }
+        }
+        for (int[] q : quadrants(2)) {
+            int x = x0 + q[0];
+            int z = z0 + q[1];
+            int sx = q[0] < 7 ? 1 : -1;
+            this.put(x, y0, z, Blocks.BONE_BLOCK.defaultBlockState());
+            this.put(x, y0 + 1, z, skull(Blocks.SKELETON_SKULL, this.random.nextInt(16)));
+            this.put(x + sx, y0, z, Blocks.BONE_BLOCK.defaultBlockState());
+            if (this.b.get(x, y0 + 2, z).isAir()) {
+                this.set(x, y0 + 2, z, Blocks.COBWEB);
+            }
+        }
+    }
+
+    /**
+     * Die Seidenkammer: an der stillen Wand ein Behang aus Netzen, davor Ballen aus Seide; ein Kokon ist in die Seide eingewoben, der
+     * Boden davor glänzt weiß.
+     */
+    private void silkChamber(Room room, int x0, int y0, int z0, int h) {
+        Direction wall = this.quietWall(room);
+        if (wall != null) {
+            for (int u = 2; u <= 12; u++) {
+                int[] p = onWall(room, wall, u, 1);
+                for (int y = y0; y <= Math.min(y0 + 3, y0 + h - 2); y++) {
+                    if ((u + y) % 2 == 0 || y > y0 + 1) {
+                        this.put(p[0], y, p[1], Blocks.COBWEB.defaultBlockState());
+                    }
+                }
+            }
+            for (int u : new int[] {3, 4, 10, 11}) {
+                int[] p = onWall(room, wall, u, 2);
+                this.put(p[0], y0, p[1], this.silk());
+                if (u == 4 || u == 10) {
+                    this.put(p[0], y0 + 1, p[1], this.silk());
+                }
+            }
+            int[] c = onWall(room, wall, 7, 2);
+            this.put(c[0], y0, c[1], this.silk());
+            Direction.Axis along = wall.getAxis() == Direction.Axis.Z ? Direction.Axis.X : Direction.Axis.Z;
+            this.put(c[0], y0 + 1, c[1], this.cocoon(false, along));
+            int[] f = onWall(room, wall, 7, 4);
+            this.silkFloor(f[0], y0, f[1], 2);
+        }
+    }
+
+    /** Die Wurzelkammer: von der Decke hängen Wurzeln, in den Ecken ranken Mangrovenwurzeln hinab; Moos und Wurzelerde am Boden. */
+    private void rootChamber(int x0, int y0, int z0, int h) {
+        int top = y0 + h - 1;
+        for (int k = 0; k < 22; k++) {
+            int x = x0 + 2 + this.random.nextInt(11);
+            int z = z0 + 2 + this.random.nextInt(11);
+            if (this.b.get(x, top, z).isAir() && !this.b.get(x, top + 1, z).isAir()) {
+                this.set(x, top, z, Blocks.HANGING_ROOTS);
+            }
+        }
+        for (int[] q : quadrants(1)) {
+            for (int y = y0; y <= top; y++) {
+                if (this.b.get(x0 + q[0], y, z0 + q[1]).isAir() && DungeonStyle.roll(x0 + q[0], y, z0 + q[1]) < 75) {
+                    this.set(x0 + q[0], y, z0 + q[1], Blocks.MANGROVE_ROOTS);
+                }
+            }
+        }
+        for (int k = 0; k < 16; k++) {
+            int x = x0 + 2 + this.random.nextInt(11);
+            int z = z0 + 2 + this.random.nextInt(11);
+            BlockState floor = this.b.get(x, y0 - 1, z);
+            if (!floor.isAir() && floor.isSolid() && this.b.get(x, y0, z).isAir()) {
+                this.set(x, y0 - 1, z, this.random.nextInt(3) == 0 ? Blocks.ROOTED_DIRT.defaultBlockState() : Blocks.MOSS_BLOCK.defaultBlockState());
+                if (this.random.nextInt(3) == 0) {
+                    this.set(x, y0, z, Blocks.MOSS_CARPET);
+                }
+            }
+        }
+    }
+
+    /**
+     * Das verlassene Lager: Hier rasteten Abenteurer – und kamen nicht weiter. Ein erloschenes Lagerfeuer, zwei Schlafrollen, ein Fass
+     * mit Vorräten und eine Laterne; alles unter Netzen, daneben zwei Kokons und ein Schädel.
+     */
+    private void lostCamp(int x0, int y0, int z0, boolean center) {
+        int cx = center ? x0 + 4 : x0 + 7;
+        int cz = center ? z0 + 4 : z0 + 7;
+        this.put(cx, y0, cz, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false).setValue(CampfireBlock.SIGNAL_FIRE, false));
+        for (int k = 0; k < 2; k++) {
+            this.put(cx + 2, y0, cz - 1 + k, Blocks.CARPET.pick(DyeColor.RED).defaultBlockState());
+            this.put(cx - 1 + k, y0, cz + 2, Blocks.CARPET.pick(DyeColor.GREEN).defaultBlockState());
+        }
+        this.put(cx + 2, y0, cz + 1, Blocks.CARPET.pick(DyeColor.WHITE).defaultBlockState());
+        this.put(cx + 1, y0, cz + 2, Blocks.CARPET.pick(DyeColor.WHITE).defaultBlockState());
+        this.put(cx - 2, y0, cz - 1, barrel());
+        this.put(cx - 2, y0, cz, Blocks.LANTERN.defaultBlockState());
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                int r = DungeonStyle.roll(cx + dx, y0 + 1, cz + dz);
+                if (r < 30 && this.b.get(cx + dx, y0 + 1, cz + dz).isAir()) {
+                    this.set(cx + dx, y0 + 1, cz + dz, Blocks.COBWEB);
+                }
+            }
+        }
+        this.put(cx + 3, y0, cz - 2, this.cocoon(false, Direction.Axis.Z));
+        this.put(cx - 3, y0, cz + 2, this.cocoon(false, Direction.Axis.X));
+        this.put(cx + 1, y0, cz - 2, skull(Blocks.SKELETON_SKULL, this.random.nextInt(16)));
+    }
+
+    /** Netze im Nest: in den oberen Ecken jedes Raums, dazu ein paar unter der Decke. */
+    private void nestWebs(Room room, int x0, int y0, int z0, int h) {
+        int top = y0 + h - 1;
+        for (int[] q : quadrants(1)) {
+            int x = x0 + q[0];
+            int z = z0 + q[1];
+            for (int y = top; y >= top - 1; y--) {
+                if (this.b.get(x, y, z).isAir() && this.random.nextInt(4) > 0) {
+                    this.set(x, y, z, Blocks.COBWEB);
+                }
+            }
+        }
+        for (int k = 0; k < 6; k++) {
+            int x = x0 + 1 + this.random.nextInt(13);
+            int z = z0 + 1 + this.random.nextInt(13);
+            if (this.b.get(x, top, z).isAir() && !this.b.get(x, top + 1, z).isAir()) {
+                this.set(x, top, z, Blocks.COBWEB);
+            }
         }
     }
 
@@ -2030,6 +2326,11 @@ public final class DungeonFurnisher {
                         this.set(x, y0 - 3, z, io.github.sirschrolli.kingdomsatwar.registry.TempleGear.QUICKSAND.get().defaultBlockState());
                         this.set(x, y0 - 2, z, air);
                     }
+                    // seit 3.3.4: im Spinnennest fangen Netze den Sturz – und halten fest
+                    case NEST -> {
+                        this.set(x, y0 - 3, z, Blocks.COBWEB.defaultBlockState());
+                        this.set(x, y0 - 2, z, (x + z) % 3 == 0 ? Blocks.COBWEB.defaultBlockState() : air);
+                    }
                 }
                 this.set(x, y0 - 1, z, air);
             }
@@ -2715,6 +3016,17 @@ public final class DungeonFurnisher {
                     this.set(x, y0 + 3, z, Blocks.CHISELED_SANDSTONE);
                     this.set(x + (c[0] > 14 ? -2 : 2), y0, z + (c[1] > 14 ? -2 : 2), this.brazier());
                 }
+                case NEST -> {
+                    // ein Pfeiler aus Seide, daneben ein liegender Kokon und ein leeres Gelege, Netze darüber
+                    this.column(x, z, y0, 3, this.silk());
+                    this.set(x, y0 + 3, z, Blocks.COBWEB);
+                    int sx = c[0] > 14 ? -1 : 1;
+                    int sz = c[1] > 14 ? -1 : 1;
+                    this.set(x + sx, y0, z, this.cocoon(false, Direction.Axis.Z));
+                    this.set(x, y0, z + sz, this.hatchedEggs());
+                    this.set(x + sx, y0 + 1, z + sz, Blocks.COBWEB);
+                    this.set(x + 2 * sx, y0, z + 2 * sz, this.brazier());
+                }
             }
         }
         Mob boss = this.create(this.bossType(), x0 + size / 2, y0, z0 + size / 2, 0.0f);
@@ -2871,6 +3183,9 @@ public final class DungeonFurnisher {
             // seit 3.3.3: Mumien, vertrocknete Gerippe mit Bögen, Skarabäen (im Schwarm), Sandgeister – und selten ein Grabwächter
             case TOMB -> r < 28 ? ModEntities.HUSK.get() : r < 42 ? ModEntities.PARCHED.get() : r < 72 ? ModEntities.SCARAB.get()
                     : r < 90 ? ModEntities.SAND_WRAITH.get() : ModEntities.GRAVE_WARDEN.get();
+            // seit 3.3.4: Spinnen und Höhlenspinnen, Spinnlinge (im Schwarm), Netzweberinnen – und selten ein Zombie, der sich losgerissen hat
+            case NEST -> r < 22 ? ModEntities.SPIDER.get() : r < 38 ? ModEntities.CAVE_SPIDER.get() : r < 66 ? ModEntities.SPIDERLING.get()
+                    : r < 90 ? ModEntities.WEB_WEAVER.get() : ModEntities.ZOMBIE.get();
             case SUNKEN -> r < 22 ? ModEntities.DROWNED.get() : r < 35 ? ModEntities.BOGGED.get() : r < 57 ? ModEntities.SHELL_WARRIOR.get()
                     : r < 75 ? ModEntities.DEEP_EEL.get() : r < 83 ? ModEntities.CORAL_GOLEM.get() : ModEntities.SILT_KRAKEN.get();
         };
@@ -2887,6 +3202,9 @@ public final class DungeonFurnisher {
             // seit 3.3.3: im Sandgrab wacht zweimal der Schakalwächter, dazwischen Minotaurus und Brutmutter
             case TOMB -> List.of(ModEntities.JACKAL_WARDEN.get(), ModEntities.MINOTAUR.get(), ModEntities.JACKAL_WARDEN.get(),
                     ModEntities.BROOD_MOTHER.get());
+            // seit 3.3.4: im Spinnennest wacht zweimal der Spinnenritter, dazwischen die Brutmutter und der Minotaurus
+            case NEST -> List.of(ModEntities.SPIDER_KNIGHT.get(), ModEntities.BROOD_MOTHER.get(), ModEntities.SPIDER_KNIGHT.get(),
+                    ModEntities.MINOTAUR.get());
             case SUNKEN -> List.of(ModEntities.BROOD_MOTHER.get(), ModEntities.SHADOW_ARCHIVIST.get(), ModEntities.THORN_QUEEN.get(),
                     ModEntities.MINOTAUR.get());
         };
@@ -2902,6 +3220,7 @@ public final class DungeonFurnisher {
             case ICE -> ModEntities.TROLL_FATHER.get();
             case SUNKEN -> ModEntities.GHOST_CAPTAIN.get();
             case TOMB -> ModEntities.SAND_PHARAOH.get();
+            case NEST -> ModEntities.SPIDER_QUEEN.get();
         };
     }
 
@@ -2982,6 +3301,7 @@ public final class DungeonFurnisher {
                 case ICE -> ModEntities.STRAY.get();
                 case SUNKEN -> ModEntities.BOGGED.get();
                 case TOMB -> ModEntities.PARCHED.get();
+                case NEST -> ModEntities.SKELETON.get();
             };
             Mob priest = this.create(type, x, y0, z, random.nextFloat() * 360.0f);
             if (priest == null) {
@@ -3129,6 +3449,10 @@ public final class DungeonFurnisher {
                 if (!phantom && type == ModEntities.SCARAB.get()) {
                     this.pack(type, spot, y0, io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.Scarab.SWARM - 1, random);
                 }
+                // seit 3.3.4: Spinnlinge auch
+                if (!phantom && type == ModEntities.SPIDERLING.get()) {
+                    this.pack(type, spot, y0, io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.Spiderling.SWARM - 1, random);
+                }
             }
             index++;
         }
@@ -3169,6 +3493,8 @@ public final class DungeonFurnisher {
                         case ICE -> ModEntities.STRAY.get();
                         case SUNKEN -> ModEntities.BOGGED.get();
                         case TOMB -> ModEntities.PARCHED.get();
+                        // (im Nest lauert oben eine Netzweberin)
+                        case NEST -> ModEntities.WEB_WEAVER.get();
                     };
                     Mob mob = this.create(type, x, y, z, random.nextFloat() * 360.0f);
                     if (mob != null) {

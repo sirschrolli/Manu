@@ -143,6 +143,7 @@ public final class DungeonChampions {
             case ICE -> ParticleTypes.SNOWFLAKE;
             case SUNKEN -> ParticleTypes.GLOW;
             case TOMB -> ParticleTypes.WAX_ON;
+            case NEST -> ParticleTypes.ITEM_COBWEB;
         };
         double w = mob.getBbWidth() * 0.6 + 0.2;
         double angle = (mob.tickCount * 0.35) % (Math.PI * 2.0);

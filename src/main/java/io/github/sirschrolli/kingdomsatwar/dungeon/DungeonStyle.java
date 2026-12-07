@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.dungeon;
 
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
+import io.github.sirschrolli.kingdomsatwar.registry.NestGear;
 import io.github.sirschrolli.kingdomsatwar.registry.Secrets;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
@@ -23,6 +24,8 @@ import org.jspecify.annotations.Nullable;
  *   <li>Versunkenes: Prismarintempel, Tiefseegrab (Abyssstein), Versunkene Feste (bemooste Steinziegel, Schlammziegel)</li>
  *   <li>Sandgrab (seit 3.3.3): Sandsteingrab (geschnittener Sandstein), Rotsandgruft (roter Sandstein, Terrakotta), Pharaonenhalle
  *   (glatter Sandstein, Fliesen im Schachbrett, blau eingefasst)</li>
+ *   <li>Spinnennest (seit 3.3.4): Wurzelnest (Schlamm, Wurzelerde, Balken aus dunkler Eiche), Seidengrotte (Tuff und Kalzit unter
+ *   Seide, die Decke ganz aus Seide), Verlassener Stollen (Tiefenschiefer, Bretterdecke, Balken)</li>
  * </ul>
  *
  * Welche Sorte an einer Stelle liegt, entscheidet ein fester Zufall aus der Position (derselbe Dungeon sieht immer gleich aus).
@@ -254,6 +257,37 @@ public final class DungeonStyle {
                         Blocks.SMOOTH_SANDSTONE_STAIRS, Blocks.CUT_SANDSTONE_SLAB, Blocks.SANDSTONE_WALL,
                         hanging(Blocks.LANTERN), hanging(Blocks.SOUL_LANTERN), s(Blocks.SAND))
                         .border(s(Blocks.SMOOTH_SANDSTONE));
+            };
+            // seit 3.3.4: das Spinnennest – Erde und Wurzeln, Seide über Tuff, verlassene Stollen aus Tiefenschiefer mit Balken
+            case NEST -> switch (build) {
+                case 1 -> new DungeonStyle(theme, build,
+                        new BlockState[] {s(Blocks.TUFF), s(NestGear.SILK_BLOCK.get()), s(Blocks.CALCITE), s(Blocks.POLISHED_TUFF)},
+                        new int[] {44, 28, 16, 12},
+                        new BlockState[] {s(Blocks.TUFF), s(Blocks.POLISHED_TUFF), s(Blocks.CALCITE)},
+                        new int[] {50, 32, 18},
+                        s(NestGear.SILK_BLOCK.get()), s(Blocks.CALCITE), s(Blocks.POLISHED_TUFF),
+                        Blocks.TUFF_STAIRS, Blocks.TUFF_SLAB, Blocks.TUFF_WALL,
+                        hanging(Blocks.SOUL_LANTERN), hanging(Blocks.SOUL_LANTERN), s(Blocks.TUFF))
+                        .border(s(Blocks.CALCITE));
+                case 2 -> new DungeonStyle(theme, build,
+                        new BlockState[] {s(Blocks.COBBLED_DEEPSLATE), s(Blocks.DEEPSLATE_BRICKS), s(Blocks.CRACKED_DEEPSLATE_BRICKS),
+                                upright(Blocks.DEEPSLATE)},
+                        new int[] {42, 26, 18, 14},
+                        new BlockState[] {s(Blocks.DEEPSLATE_TILES), s(Blocks.COBBLED_DEEPSLATE), s(Blocks.CRACKED_DEEPSLATE_TILES)},
+                        new int[] {48, 36, 16},
+                        s(Blocks.DARK_OAK_PLANKS), upright(Blocks.DARK_OAK_LOG), s(Blocks.STRIPPED_DARK_OAK_LOG),
+                        Blocks.COBBLED_DEEPSLATE_STAIRS, Blocks.COBBLED_DEEPSLATE_SLAB, Blocks.COBBLED_DEEPSLATE_WALL,
+                        hanging(Blocks.LANTERN), hanging(Blocks.LANTERN), s(Blocks.COBBLED_DEEPSLATE))
+                        .border(s(Blocks.POLISHED_DEEPSLATE));
+                default -> new DungeonStyle(theme, 0,
+                        new BlockState[] {s(Blocks.PACKED_MUD), s(Blocks.MUD_BRICKS), s(Blocks.ROOTED_DIRT), s(Blocks.COARSE_DIRT)},
+                        new int[] {40, 30, 18, 12},
+                        new BlockState[] {s(Blocks.COARSE_DIRT), s(Blocks.ROOTED_DIRT), s(Blocks.PACKED_MUD)},
+                        new int[] {50, 30, 20},
+                        s(Blocks.PACKED_MUD), upright(Blocks.DARK_OAK_LOG), s(Blocks.MUD_BRICKS),
+                        Blocks.MUD_BRICK_STAIRS, Blocks.MUD_BRICK_SLAB, Blocks.MUD_BRICK_WALL,
+                        hanging(Blocks.LANTERN), hanging(Blocks.SOUL_LANTERN), s(Blocks.COARSE_DIRT))
+                        .border(s(Blocks.MUD_BRICKS));
             };
         };
     }

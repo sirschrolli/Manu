@@ -299,6 +299,8 @@ public final class DungeonTraps {
             case CRYPT -> new DustParticleOptions(0x6FA83A, 1.6f);
             // seit 3.3.3: im Sandgrab bläst die Düse Sand – er brennt in den Augen
             case TOMB -> new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.SAND.defaultBlockState());
+            // seit 3.3.4: im Spinnennest stäubt die Düse klebrige Fäden – sie halten fest
+            case NEST -> ParticleTypes.ITEM_COBWEB;
         };
         if (warn) {
             realm.sendParticles(theme == DungeonTheme.FORGE ? ParticleTypes.SMOKE : main, x, y + 0.1, z, 2, 0.15, 0.05, 0.15, 0.01);
@@ -339,6 +341,11 @@ public final class DungeonTraps {
                     living.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 50, 0, false, false, false));
                     living.hurtServer(realm, trap(realm), 2.0f);
                 }
+                case NEST -> {
+                    living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 3, false, false, false));
+                    living.addEffect(new MobEffectInstance(MobEffects.POISON, 40, 0, false, false, false));
+                    living.hurtServer(realm, trap(realm), 1.0f);
+                }
             }
         }
         if (!silent && realm.getGameTime() % 8 == 0) {
@@ -348,6 +355,7 @@ public final class DungeonTraps {
                 case SUNKEN -> SoundEvents.FIRE_EXTINGUISH;
                 case CRYPT -> SoundEvents.SOUL_ESCAPE.value();
                 case TOMB -> SoundEvents.SAND_BREAK;
+                case NEST -> SoundEvents.SPIDER_AMBIENT;
             };
             realm.playSound(null, pos.above(), sound, SoundSource.BLOCKS, 0.4f, 0.8f + realm.getRandom().nextFloat() * 0.3f);
         }

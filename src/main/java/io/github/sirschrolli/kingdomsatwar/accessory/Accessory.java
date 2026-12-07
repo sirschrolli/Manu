@@ -98,7 +98,12 @@ public enum Accessory {
      * Seit 3.3.3: Skarabäus-Amulett (Sandgrab): Blindheit wirkt nicht; bringt dich ein Treffer unter zwei Herzen, erwachst du neu
      * (Regeneration und ein Schild aus Gold – dann ruht der Skarabäus zwei Minuten).
      */
-    SCARAB_AMULET("scarab_amulet", AccessorySlot.NECKLACE, Rarity.EPIC, MAX_HEALTH, 2.0);
+    SCARAB_AMULET("scarab_amulet", AccessorySlot.NECKLACE, Rarity.EPIC, MAX_HEALTH, 2.0),
+    /**
+     * Seit 3.3.4: Ring der Weberin (Spinnennest): Spinnennetze halten dich nicht auf, Gift wirkt nicht (außer von Bossen), und du fällst
+     * sanfter – wie an einem Faden.
+     */
+    WEAVER_RING("weaver_ring", AccessorySlot.RING, Rarity.EPIC, SAFE_FALL, 4.0);
 
     private final String id;
     private final AccessorySlot slot;
@@ -137,7 +142,8 @@ public enum Accessory {
     /** Dungeonbeute (seit 3.2.5): gibt es nur in den Dungeons – ohne Rezept, nicht als Belohnung, nicht als Glücksfund. */
     public boolean dungeon() {
         return switch (this) {
-            case TRAP_FINDER_AMULET, MIRROR_RING, TRUTH_TALISMAN, DEATHWATCH_RING, FORGE_HEART, FROST_HEART, ABYSS_PEARL, SCARAB_AMULET -> true;
+            case TRAP_FINDER_AMULET, MIRROR_RING, TRUTH_TALISMAN, DEATHWATCH_RING, FORGE_HEART, FROST_HEART, ABYSS_PEARL, SCARAB_AMULET,
+                    WEAVER_RING -> true;
             default -> false;
         };
     }

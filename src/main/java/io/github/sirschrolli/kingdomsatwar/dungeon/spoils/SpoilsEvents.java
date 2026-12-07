@@ -293,6 +293,11 @@ public final class SpoilsEvents {
                 && (event.getEffectSource() == null || !guardian(event.getEffectSource())) && WornAccessories.wears(player, Accessory.SCARAB_AMULET)) {
             event.setResult(net.neoforged.neoforge.event.entity.living.MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
         }
+        // der Ring der Weberin (3.3.4): Gift wirkt nicht – nur das eines Wächters, Endgegners oder Bosses
+        if (event.getEffectInstance().is(net.minecraft.world.effect.MobEffects.POISON) && event.getEntity() instanceof Player player
+                && (event.getEffectSource() == null || !guardian(event.getEffectSource())) && WornAccessories.wears(player, Accessory.WEAVER_RING)) {
+            event.setResult(net.neoforged.neoforge.event.entity.living.MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
+        }
     }
 
     /** Die Grabsichel (3.2.7): Wen sie niederstreckt, dessen Seele fängt sie. */

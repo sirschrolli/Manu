@@ -233,6 +233,7 @@ public final class DungeonShifts {
             case ICE -> Blocks.PACKED_ICE.defaultBlockState();
             case SUNKEN -> Blocks.MOSSY_COBBLESTONE.defaultBlockState();
             case TOMB -> Blocks.SANDSTONE.defaultBlockState();
+            case NEST -> Blocks.PACKED_MUD.defaultBlockState();
         };
     }
 

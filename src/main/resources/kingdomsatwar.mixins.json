@@ -16,7 +16,8 @@
     "ServerPlayerMixin",
     "ServerPlayerShoulderAccess",
     "SpongeBlockMixin",
-    "TheEndBiomeSourceMixin"
+    "TheEndBiomeSourceMixin",
+    "WebBlockMixin"
   ],
   "client": [
     "client.CameraAccess",

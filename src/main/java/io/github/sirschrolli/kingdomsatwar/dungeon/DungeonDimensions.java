@@ -45,7 +45,8 @@ import net.minecraft.world.level.levelgen.structure.StructureSet;
  *     <li>die Feuerschmiede: rotbrauner Rauch, Asche, die rieselt, hin und wieder ein Glutfunke, das Brummen der Basaltdeltas;</li>
  *     <li>das Eisgewölbe: blasser, eisblauer Nebel, in dem Schneeflocken treiben, die Musik der Gipfel;</li>
  *     <li>der versunkene Tempel: grüngraue Tiefe, Schwebeteilchen wie unter Wasser, die Musik des Meeres;</li>
- *     <li>das Sandgrab (seit 3.3.3): goldbrauner Staub, feiner Sand rieselt, die Musik der Wüste.</li>
+ *     <li>das Sandgrab (seit 3.3.3): goldbrauner Staub, feiner Sand rieselt, die Musik der Wüste;</li>
+ *     <li>das Spinnennest (seit 3.3.4): dunkler, grünlicher Dunst, in dem Seidenfäden treiben, die Musik der Tropfsteinhöhlen.</li>
  * </ul>
  */
 public final class DungeonDimensions {
@@ -74,6 +75,10 @@ public final class DungeonDimensions {
                     List.of(new AmbientParticle(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.FALLING_DUST,
                             Blocks.SAND.defaultBlockState()), 0.0022f), new AmbientParticle(ParticleTypes.WHITE_ASH, 0.0008f)),
                     SoundEvents.MUSIC_BIOME_DESERT, SoundEvents.AMBIENT_CAVE, BlockTags.INFINIBURN_OVERWORLD, 0x32A598);
+            // seit 3.3.4: das Spinnennest – dunkler, grünlicher Dunst, Seidenfäden treiben, die Musik der Tropfsteinhöhlen
+            case NEST -> new Look(0x12160E, 7.0f, 64.0f, 0x9AAE86, 0.07f,
+                    List.of(new AmbientParticle(ParticleTypes.WHITE_ASH, 0.0016f), new AmbientParticle(ParticleTypes.SPORE_BLOSSOM_AIR, 0.0012f)),
+                    SoundEvents.MUSIC_BIOME_DRIPSTONE_CAVES, SoundEvents.AMBIENT_CAVE, BlockTags.INFINIBURN_OVERWORLD, 0x4A6A3A);
         };
     }
 
