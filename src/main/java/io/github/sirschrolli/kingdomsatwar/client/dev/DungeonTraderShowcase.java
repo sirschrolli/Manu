@@ -37,7 +37,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Der Dungeonhändler ({@code haendler}, 3.2.9): In einem echten Dorf der Welt baut er sich seinen Stand am Dorfplatz (so, wie es im Spiel
- * geschieht) – der Stand schräg von vorn, aus der Nähe, von oben über den Platz und bei Nacht, seine drei Gesichter, das Handelsfenster
+ * geschieht) – der Stand schräg von vorn, aus der Nähe und bei Nacht, seine drei Gesichter, das Handelsfenster
  * (die Karte unter der Maus), die gekaufte Karte in der Hand und zuletzt am Ziel: Die Karte füllt sich, und vor dem Schlund wartet Manuel.
  * Die Kameras suchen sich ihren Platz selbst (in jedem Dorf steht etwas anderes im Weg: Bäume, Brunnen, Häuser).
  */
@@ -119,7 +119,7 @@ final class DungeonTraderShowcase {
 
         // ---- der Stand schräg von vorn
         // (der Blickpunkt knapp vor dem Händler, nicht in der Theke – in ihr stünde er hinter Kerzen und Laterne)
-        steps.add(camera(stage, true, false, 0.4, 1.5, new Option(30, 5.6, 2.3), new Option(-30, 5.6, 2.3), new Option(40, 5.8, 2.3),
+        steps.add(camera(stage, true, 0.4, 1.5, new Option(30, 5.6, 2.3), new Option(-30, 5.6, 2.3), new Option(40, 5.8, 2.3),
                 new Option(-40, 5.8, 2.3), new Option(20, 6.6, 2.4), new Option(-20, 6.6, 2.4), new Option(55, 5.4, 2.2),
                 new Option(-55, 5.4, 2.2)));
         steps.add(Step.waitTicks(40));
@@ -127,18 +127,10 @@ final class DungeonTraderShowcase {
         steps.add(Step.waitTicks(30));
         steps.add(Step.screenshot("haendler_stand"));
         // ---- aus der Nähe (unter dem Vordach hindurch)
-        steps.add(camera(stage, false, false, 0.0, 1.55, new Option(12, 4.0, 1.8), new Option(-12, 4.0, 1.8), new Option(22, 4.2, 1.8),
+        steps.add(camera(stage, false, 0.0, 1.55, new Option(12, 4.0, 1.8), new Option(-12, 4.0, 1.8), new Option(22, 4.2, 1.8),
                 new Option(-22, 4.2, 1.8), new Option(0, 4.4, 1.8), new Option(35, 4.2, 1.85), new Option(-35, 4.2, 1.85)));
         steps.add(Step.waitTicks(20));
         steps.add(Step.screenshot("haendler_nah"));
-        // ---- von oben über den Platz
-        steps.add(camera(stage, false, true, 1.0, 1.0, new Option(35, 11.0, 7.0), new Option(-35, 11.0, 7.0), new Option(55, 10.0, 6.5),
-                new Option(-55, 10.0, 6.5), new Option(20, 13.0, 8.0), new Option(-20, 13.0, 8.0), new Option(70, 10.0, 7.0),
-                new Option(-70, 10.0, 7.0)));
-        steps.add(Step.waitTicks(40));
-        steps.add(Step.waitForChunks(1500));
-        steps.add(Step.waitTicks(20));
-        steps.add(Step.screenshot("haendler_platz"));
         // ---- bei Nacht (wie das erste Bild)
         steps.add(sync(level -> clock(level, 18000)));
         steps.add(Step.once(minecraft -> minecraft.options.gamma().set(0.35)));      // (bei voller Helligkeit wäre die Nacht Tag)
@@ -284,10 +276,9 @@ final class DungeonTraderShowcase {
 
     /**
      * Die beste freie Kamera aus den Vorschlägen: Ihr Platz ist Luft (kein Laub, keine Wand), und sie sieht den Händler, seine Theke und den
-     * Blickpunkt ({@code focusFront} Blöcke vor ihm, {@code focusUp} hoch) – von oben ({@code overview}) statt des Händlers das Segel.
-     * {@code remember}: für das Bild bei Nacht merken.
+     * Blickpunkt ({@code focusFront} Blöcke vor ihm, {@code focusUp} hoch). {@code remember}: für das Bild bei Nacht merken.
      */
-    private static Step camera(Stage stage, boolean remember, boolean overview, double focusFront, double focusUp, Option... options) {
+    private static Step camera(Stage stage, boolean remember, double focusFront, double focusUp, Option... options) {
         return sync(level -> {
             DungeonTraders.Stand stand = stage.stand;
             if (stand == null) {
@@ -297,12 +288,11 @@ final class DungeonTraderShowcase {
             Vec3 home = Vec3.atBottomCenterOf(stand.home());
             Vec3 forward = new Vec3(facing.getStepX(), 0.0, facing.getStepZ());
             Vec3 focus = home.add(forward.scale(focusFront)).add(0.0, focusUp, 0.0);
-            // (der ganze Kopf unter dem Vordach – darum seine Oberkante –, über der Theke Schädel, Kerzen und Laterne; von oben das Segel)
-            List<Vec3> mustSee = overview ? List.of(home.add(forward.scale(0.5)).add(0.0, 4.1, 0.0), home.add(forward.scale(2.4)).add(0.0, 3.6, 0.0))
-                    : List.of(home.add(0.0, 1.9, 0.0), home.add(0.0, 1.55, 0.0), home.add(forward.scale(1.0)).add(0.0, 1.7, 0.0), focus);
+            // (der ganze Kopf unter dem Segel – darum seine Oberkante –, über der Theke Schädel, Kerzen und Laterne)
+            List<Vec3> mustSee = List.of(home.add(0.0, 1.9, 0.0), home.add(0.0, 1.55, 0.0), home.add(forward.scale(1.0)).add(0.0, 1.7, 0.0), focus);
             // (Dorfbewohner und Wachen, die gerade am Stand vorbeigehen, gehören nicht ins Bild)
             for (net.minecraft.world.entity.Mob mob : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
-                    new AABB(stand.home()).inflate(4.0, 2.0, 4.0), m -> m.getId() != stage.trader && !(m instanceof DungeonTrader))) {
+                    new AABB(stand.home()).inflate(8.0, 3.0, 8.0), m -> m.getId() != stage.trader && !(m instanceof DungeonTrader))) {
                 mob.discard();
             }
             Vec3 eye = pick(level, home, forward, options, mustSee, focus);
@@ -316,7 +306,7 @@ final class DungeonTraderShowcase {
                 stage.standFocus = focus;
             }
             // (der Händler blickt in die Kamera – sonst schaut er gerade zur Seite, wohin ihn sein Umherblicken führt)
-            if (!overview && level.getEntity(stage.trader) instanceof DungeonTrader trader) {
+            if (level.getEntity(stage.trader) instanceof DungeonTrader trader) {
                 face(trader, eye);
             }
             player(level).setGameMode(GameType.SPECTATOR);
