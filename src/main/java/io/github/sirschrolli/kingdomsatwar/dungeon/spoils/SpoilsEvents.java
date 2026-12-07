@@ -438,7 +438,12 @@ public final class SpoilsEvents {
                     radius = Math.max(radius, reveal.radius());
                 }
                 if (radius > 0.0) {
-                    for (DungeonTraps.Mark mark : DungeonTraps.trapsNear(dungeon, player, radius)) {
+                    List<DungeonTraps.Mark> marks = new java.util.ArrayList<>(DungeonTraps.trapsNear(dungeon, player, radius));
+                    // seit 3.2.10: Trügerische Zeichen – das Amulett zeigt auch Fallen, die es nicht gibt
+                    if (dungeon.has(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonBane.DECEPTIVE_SIGNS) && !player.isCreative()) {
+                        marks.addAll(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonCurses.fakeTraps(dungeon, player, radius));
+                    }
+                    for (DungeonTraps.Mark mark : marks) {
                         realm.sendParticles(player, new DustParticleOptions(mark.color(), 1.1f), true, false, mark.at().x, mark.at().y,
                                 mark.at().z, 2, 0.22, 0.04, 0.22, 0.0);
                     }

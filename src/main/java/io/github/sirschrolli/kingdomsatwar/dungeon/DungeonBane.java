@@ -31,7 +31,8 @@ import org.jspecify.annotations.Nullable;
  * Fluch oder Segen eines Dungeons (seit 3.2.5): Jeder Dungeon hat genau einen – drei von vier einen Fluch –, gewürfelt, wenn er
  * entsteht, und groß angekündigt, wenn man ihn betritt. Er gilt für alle darin, solange sie darin sind (außer im Kreativmodus), und
  * endet, wenn man hinausgeht. Ausgewählt hat sie der Spieler aus hundert Vorschlägen: 41 Flüche, 17 Segen – und dazu für Gruppen
- * 14 Flüche und 5 Segen, die nur gewürfelt werden, wenn beim Entstehen des Dungeons mehrere auf dem Server spielen. Was einer tut,
+ * 14 Flüche und 5 Segen, die nur gewürfelt werden, wenn beim Entstehen des Dungeons mehrere auf dem Server spielen. Seit 3.2.10 kommen
+ * 49 Flüche und 13 für Gruppen dazu, wieder vom Spieler ausgewählt ({@link DungeonCurses}, {@link DungeonGroupCurses}). Was einer tut,
  * steht hier ({@link #enter}, {@link #leave}, {@link #tick}), in {@link DungeonBaneEvents} (Schaden, Heilung, Gegner, Beute) und in
  * {@link DungeonGroupBanes} (die für Gruppen); was der Bau berücksichtigt, in {@link DungeonFurnisher}. Das Spiel des Spielers kennt
  * den Fluch auch ({@code DUNGEON_BANE}), für das, was nur dort zu sehen ist.
@@ -124,6 +125,114 @@ public enum DungeonBane {
     GREED(true),
     /** Der Ausgang öffnet sich erst, wenn der Endgegner fällt. */
     NO_RETURN(true),
+    // ================================================================ seit 3.2.10 (ausgewählt im Chat; was sie tun: DungeonCurses)
+    // ---------------------------------------------------------------- Leib und Leben
+    /** Alle paar Minuten wird einem für einige Sekunden übel. */
+    FEVER_DREAM(true),
+    /** Heiltränke, goldene Äpfel und Heilquellen heilen nur halb so viel. */
+    PALE_BLOOD(true),
+    /** Sprinten macht dreimal so hungrig. */
+    DUSTY_THROAT(true),
+    /** Treffer von Untoten vergiften. */
+    PLAGUE_BOILS(true),
+    /** Totems der Unsterblichkeit wirken nicht. */
+    MORTALITY(true),
+    // ---------------------------------------------------------------- Kampf
+    /** Waffen nutzen sich dreimal so schnell ab. */
+    DULL_BLADES(true),
+    /** Rüstung nutzt sich dreimal so schnell ab. */
+    RUSTY_ARMOR(true),
+    /** Keine kritischen Treffer. */
+    COWARDS_ARM(true),
+    /** Jeder fünfte Schlag geht ins Leere. */
+    LUCKLESS_HAND(true),
+    /** Ein Viertel des eigenen Nahkampfschadens trifft einen selbst. */
+    RECOIL(true),
+    /** Die Wächter haben doppelt so viel Leben. */
+    GUARDIANS_WRATH(true),
+    /** Gegner tragen Rüstung wie aus Eisen. */
+    ARMORED_FOES(true),
+    /** Jeder Schlag kostet Hunger. */
+    FATIGUE(true),
+    // ---------------------------------------------------------------- Sinne und Sicht
+    /** Geräusche kommen von der falschen Seite (im Spiel des Spielers). */
+    WRONG_DIRECTION(true),
+    /** Leben und Hunger werden nicht angezeigt (im Spiel des Spielers). */
+    BLIND_TRUST(true),
+    /** Fackeln erlöschen nach einer Minute. */
+    DYING_TORCHES(true),
+    /** Gegner lassen sich nicht aufleuchten. */
+    GHOST_LIGHT(true),
+    /** Das Fallenfinder-Amulett zeigt auch Fallen, die es nicht gibt. */
+    DECEPTIVE_SIGNS(true),
+    /** Ab und zu steht für einen Augenblick ein Gegner hinter einem, der nicht da ist. */
+    SHADOW_BEHIND(true),
+    // ---------------------------------------------------------------- Bewegung und Wege
+    /** In manchen Räumen bremst Schlamm jeden Schritt. */
+    TOUGH_MUD(true),
+    /** Man kann nicht sprinten. */
+    NO_SPRINT(true),
+    /** Mehr Abgründe in den Gängen. */
+    CHASMS(true),
+    /** Die Treppe hinab öffnet sich erst, wenn kein Gegner der Ebene mehr steht. */
+    LOCKED_STAIRS(true),
+    /** Manche Durchgänge führen in einen ganz anderen Raum. */
+    HEXED_DOORS(true),
+    /** Das Tor zurück öffnet sich erst, wenn der erste Wächter fällt. */
+    NO_WAY_BACK(true),
+    // ---------------------------------------------------------------- Magie, Tränke, Ausrüstung
+    /** Tränke wirken zufällig anders, als auf der Flasche steht. */
+    SOUR_POTIONS(true),
+    /** Zubehör wirkt nicht. */
+    CURSED_RINGS(true),
+    /** Verzauberungen wirken nur halb. */
+    FADED_RUNES(true),
+    /** Mana kehrt nicht von selbst zurück. */
+    DRIED_MANA(true),
+    /** Essen macht nur halb so satt. */
+    EMPTY_STOMACH(true),
+    /** Seelenglöckchen und Hörner bleiben ohne Wirkung. */
+    MUTE_BELLS(true),
+    // ---------------------------------------------------------------- Gegner
+    /** Fällt ein Gegner, werden die anderen im Raum schneller und stärker. */
+    VENGEANCE(true),
+    /** In vielen Räumen steht ein Priester, der die anderen heilt. */
+    DEATH_PRIEST(true),
+    /** Der Wächter jeder Ebene steht einmal wieder auf. */
+    UNDEAD_GUARDIANS(true),
+    /** Auch Fässer und Töpfe können beißen. */
+    LIVING_BARRELS(true),
+    // ---------------------------------------------------------------- Fallen und Gemäuer
+    /** Manche Räume laufen langsam voll Wasser. */
+    FLOOD(true),
+    /** Mancher Boden klappt weg, darunter Stacheln. */
+    TRAPDOORS(true),
+    /** Aus dem Boden greifen Hände und halten einen fest (nur in Grüften). */
+    BONE_HANDS(true),
+    /** Hebel öffnen Türen in einem anderen Raum. */
+    SWAPPED_LEVERS(true),
+    /** Dornige Ranken überwuchern Durchgänge. */
+    THORN_VINES(true),
+    // ---------------------------------------------------------------- Beute und Gier
+    /** Truhen halten nur halb so viel. */
+    MEAGER_INHERITANCE(true),
+    /** Gold aus Truhen brennt im Gepäck. */
+    CURSED_GOLD(true),
+    /** Bei harten Treffern zerfällt manchmal ein Stück Beute. */
+    BRITTLE_TREASURES(true),
+    /** Wer stirbt, verliert alles, was er mitbrachte. */
+    GREEDY_DEATH(true),
+    /** Manche Goldbarren sind Kupfer – das merkt man erst draußen. */
+    FOOLS_GOLD(true),
+    /** Eine Truhe öffnet sich erst, wenn man ihr etwas Essen gibt. */
+    HUNGRY_CHESTS(true),
+    /** Jede Truhe kostet beim Öffnen ein Herz. */
+    BLOOD_PRICE(true),
+    // ---------------------------------------------------------------- Zeit und Seltsames
+    /** Nach 45 Minuten wirft einen der Dungeon hinaus – ohne seine Beute. */
+    HOURGLASS(true),
+    /** Alle zehn Minuten wechselt der Fluch. */
+    SHIFTING_CURSES(true),
     // ---------------------------------------------------------------- Segen
     /** Mehr Nahkampfschaden. */
     BEAR_STRENGTH(false),
@@ -188,6 +297,33 @@ public enum DungeonBane {
     BLACK_PETER(true, true),
     /** Hinaus geht es nur gemeinsam: alle müssen am Tor stehen. */
     ONLY_TOGETHER(true, true),
+    // ---------------------------------------------------------------- seit 3.2.10 (was sie tun: DungeonGroupCurses)
+    /** Gift, Brand und Verlangsamung springen auf Gefährten in der Nähe über. */
+    SHARED_SUFFERING(true, true),
+    /** Nur einer kann Truhen öffnen – wer, wechselt jede Ebene. */
+    THE_CHOSEN(true, true),
+    /** Nur einer kann Gitter und Türen öffnen. */
+    KEY_BEARER(true, true),
+    /** Beim Betreten landet jeder in einem anderen Raum der Ebene. */
+    SEPARATE_WAYS(true, true),
+    /** Im großen Saal tritt jedem sein eigener Doppelgänger entgegen. */
+    MIRROR_GANG(true, true),
+    /** Öffnet einer eine Truhe, trifft die anderen ein kurzer Fluch. */
+    ENVIOUS_CHESTS(true, true),
+    /** Die Zeitschleife reißt alle zugleich zurück. */
+    SHARED_LOOP(true, true),
+    /** Stirbt einer, verlieren alle ihre Dungeonbeute. */
+    SOUL_PLEDGE(true, true),
+    /** Je zwei sind aneinander gekettet: höchstens sechs Blöcke Abstand. */
+    CHAINED(true, true),
+    /** Gefährten sehen einander manchmal für Sekunden als Gegner (im Spiel des Spielers). */
+    DISTRUST(true, true),
+    /** Nur einer kann Beute aus Truhen nehmen und trägt sie für alle. */
+    PACK_MULE(true, true),
+    /** Je Ebene ist einer stark und einer schwach. */
+    UNEQUAL_POWERS(true, true),
+    /** Die Schriftrolle der Heimkehr nimmt alle mit – oder niemanden. */
+    SHARED_HOMECOMING(true, true),
     // ---------------------------------------------------------------- Segen für Gruppen
     /** Heilt sich einer, heilen die Gefährten in der Nähe zur Hälfte mit. */
     LIFE_BOND(false, true),
@@ -256,6 +392,11 @@ public enum DungeonBane {
      * denen für Gruppen.
      */
     public static DungeonBane roll(long seed, boolean group) {
+        return roll(seed, group, null);
+    }
+
+    /** Wie {@link #roll(long, boolean)}, nur unter denen, die zu dieser Dungeonart passen ({@link #fits}; {@code null}: alle). */
+    public static DungeonBane roll(long seed, boolean group, @Nullable DungeonTheme theme) {
         // (der Samen erst gut durchmischt: Die ersten Würfe eines frischen Zufalls hängen sonst an ähnlichen Samen zusammen)
         long mixed = seed ^ 0xBA4EL;
         mixed = (mixed ^ mixed >>> 33) * 0xFF51AFD7ED558CCDL;
@@ -265,18 +406,54 @@ public enum DungeonBane {
         boolean fromGroup = group && random.nextBoolean();
         List<DungeonBane> pool = new ArrayList<>();
         for (DungeonBane bane : values()) {
-            if (bane.curse == curse && bane.group == fromGroup && bane.ready()) {
+            if (bane.curse == curse && bane.group == fromGroup && bane.ready() && bane.fits(theme)) {
                 pool.add(bane);
             }
         }
         if (pool.isEmpty()) {
             for (DungeonBane bane : values()) {
-                if (bane.curse == curse && !bane.group && bane.ready()) {
+                if (bane.curse == curse && !bane.group && bane.ready() && bane.fits(theme)) {
                     pool.add(bane);
                 }
             }
         }
         return pool.get(random.nextInt(pool.size()));
+    }
+
+    /** Seit 3.2.10: Passt er zu dieser Dungeonart? Die Knochenhände greifen nur in Grüften aus dem Boden ({@code null}: jede Art). */
+    public boolean fits(@Nullable DungeonTheme theme) {
+        return theme == null || this != BONE_HANDS || theme == DungeonTheme.CRYPT;
+    }
+
+    /**
+     * Seit 3.2.10: Kann er als wechselnder Fluch dazukommen ({@link #SHIFTING_CURSES})? Nicht, was schon beim Bau gilt (Schlamm, Abgründe,
+     * Gegner …), was an der Zeit im Dungeon hängt, was nur Gruppen trifft – und nicht er selbst.
+     */
+    public boolean shiftable() {
+        if (!this.curse || this.group) {
+            return false;
+        }
+        return switch (this) {
+            case HORDE, TOUGH_BROOD, FRENZY, PHANTOMS, TRAP_MASTER, HIDDEN_PLATES, FALSE_DOORS, COLLAPSE, TOUGH_MUD, CHASMS, TRAPDOORS,
+                    SWAPPED_LEVERS, THORN_VINES, DEATH_PRIEST, ARMORED_FOES, GUARDIANS_WRATH, HOURGLASS, SHIFTING_CURSES, TIME_LOOP, FLOOD,
+                    NO_WAY_BACK, NO_RETURN -> false;
+            default -> true;
+        };
+    }
+
+    /**
+     * Seit 3.2.10: der wechselnde Fluch der Zeitspanne {@code epoch} (je zehn Minuten eine) – einer, der zu den übrigen passt, keiner
+     * doppelt; {@code null}, wenn keiner passt.
+     */
+    public static @Nullable DungeonBane shifting(long seed, long epoch, List<DungeonBane> taken, @Nullable DungeonTheme theme) {
+        RandomSource random = RandomSource.create(net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(seed ^ epoch * 0x5DEECE66DL ^ 0x5417L));
+        List<DungeonBane> pool = new ArrayList<>();
+        for (DungeonBane bane : values()) {
+            if (bane.shiftable() && bane.fits(theme) && !taken.contains(bane) && taken.stream().noneMatch(bane::clashes)) {
+                pool.add(bane);
+            }
+        }
+        return pool.isEmpty() ? null : pool.get(random.nextInt(pool.size()));
     }
 
     /**
@@ -285,6 +462,11 @@ public enum DungeonBane {
      * mehrere spielen.
      */
     public static List<DungeonBane> rollExtra(long seed, List<DungeonBane> taken, int count, boolean group) {
+        return rollExtra(seed, taken, count, group, null);
+    }
+
+    /** Wie {@link #rollExtra(long, List, int, boolean)}, nur unter denen, die zu dieser Dungeonart passen ({@code null}: alle). */
+    public static List<DungeonBane> rollExtra(long seed, List<DungeonBane> taken, int count, boolean group, @Nullable DungeonTheme theme) {
         // (der Samen gut gemischt: nah beieinander liegende Samen ergäben sonst fast dieselben ersten Würfe)
         RandomSource random = RandomSource.create(net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(seed ^ 0x3A57E2L));
         List<DungeonBane> out = new ArrayList<>();
@@ -293,7 +475,8 @@ public enum DungeonBane {
             boolean curse = random.nextInt(4) != 0;
             List<DungeonBane> pool = new ArrayList<>();
             for (DungeonBane bane : values()) {
-                if (bane.curse == curse && (group || !bane.group) && bane.ready() && !all.contains(bane) && all.stream().noneMatch(bane::clashes)) {
+                if (bane.curse == curse && (group || !bane.group) && bane.ready() && bane.fits(theme) && !all.contains(bane)
+                        && all.stream().noneMatch(bane::clashes)) {
                     pool.add(bane);
                 }
             }
@@ -326,6 +509,33 @@ public enum DungeonBane {
             case SHADOW_STALKERS -> b == THICK_FOG;
             case STRANGE_FACES -> b == SHINING_COMPANIONS;
             case LONELY_PATHS -> b == INVISIBLE_CHAIN || b == LIFE_BOND;
+            // seit 3.2.10: was einander aufhebt, dasselbe noch einmal wäre – oder zusammen zu viel
+            case PALE_BLOOD -> b == BLOOD_THIN;
+            case DUSTY_THROAT -> b == NO_SPRINT || b == SATED;
+            case FATIGUE, EMPTY_STOMACH -> b == SATED;
+            case DULL_BLADES, RUSTY_ARMOR -> b == UNBREAKABLE;
+            case GUARDIANS_WRATH -> b == UNDEAD_GUARDIANS;
+            case ARMORED_FOES -> b == TOUGH_BROOD;
+            case DYING_TORCHES -> b == FLICKERING_LIGHTS;
+            case TOUGH_MUD -> b == LEADEN_LIMBS;
+            case CHASMS -> b == GLASS_BONES;
+            case LOCKED_STAIRS -> b == HORDE;
+            case NO_WAY_BACK -> b == NO_RETURN;
+            case SOUR_POTIONS -> b == SPOILED_POTIONS;
+            case FADED_RUNES -> b == DEAD_MAGIC;
+            case FLOOD -> b == SEALED_HALLS;
+            case SWAPPED_LEVERS -> b == FALSE_DOORS;
+            case MEAGER_INHERITANCE -> b == LUCKY || b == MIMIC_HUNTER;
+            case CURSED_GOLD -> b == FOOLS_GOLD;
+            case GREEDY_DEATH -> b == MERCY;
+            case HUNGRY_CHESTS -> b == BLOOD_PRICE;
+            case HOURGLASS -> b == COLLAPSE;
+            case THE_CHOSEN -> b == PACK_MULE || b == LOOT_FOR_ALL;
+            case PACK_MULE -> b == LOOT_FOR_ALL;
+            case SEPARATE_WAYS -> b == CHAINED || b == INVISIBLE_CHAIN;
+            case MIRROR_GANG -> b == DOPPELGANGER;
+            case SHARED_LOOP -> b == TIME_LOOP;
+            case CHAINED -> b == INVISIBLE_CHAIN || b == LONELY_PATHS;
             default -> false;
         };
     }
@@ -365,8 +575,29 @@ public enum DungeonBane {
     }
 
     /** Seit 3.2.8 (mehrere Flüche in einem Dungeon): jeder verändert die Werte des Spielers unter seiner eigenen Kennung. */
-    private Identifier modifier() {
+    Identifier modifier() {
         return KingdomsAtWar.id("dungeon_bane/" + this.id());
+    }
+
+    /**
+     * Seit 3.2.10: Steht der Spieler gerade unter diesem Fluch oder Segen? Nach dem, was der Server ihm beim Betreten geschickt hat
+     * ({@code DUNGEON_BANE}) – so wissen es Zubehör, Mana und das Spiel des Spielers gleichermaßen, und im Kreativmodus gilt nichts.
+     */
+    public static boolean under(net.minecraft.world.entity.player.Player player, DungeonBane bane) {
+        String ids = player.getData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.DUNGEON_BANE);
+        if (ids == null || ids.isEmpty()) {
+            return false;
+        }
+        String id = bane.id();
+        int at = ids.indexOf(id);
+        while (at >= 0) {
+            int end = at + id.length();
+            if ((at == 0 || ids.charAt(at - 1) == ',') && (end == ids.length() || ids.charAt(end) == ',')) {
+                return true;
+            }
+            at = ids.indexOf(id, end);
+        }
+        return false;
     }
 
     private void apply(ServerPlayer player) {
@@ -388,7 +619,7 @@ public enum DungeonBane {
 
     private static void clear(ServerPlayer player) {
         for (Holder<Attribute> attribute : List.of(Attributes.MAX_HEALTH, Attributes.MOVEMENT_SPEED, Attributes.ATTACK_SPEED, Attributes.ATTACK_DAMAGE,
-                Attributes.LUCK)) {
+                Attributes.LUCK, Attributes.JUMP_STRENGTH)) {
             AttributeInstance instance = player.getAttribute(attribute);
             if (instance != null) {
                 instance.removeModifier(MODIFIER);
@@ -436,6 +667,7 @@ public enum DungeonBane {
                 veil(player);
             }
         }
+        DungeonCurses.enter(player, banes);
     }
 
     /** Die Kennungen, mit Kommas verbunden (so erfährt das Spiel des Spielers, was gilt: {@code DUNGEON_BANE}). */
@@ -481,6 +713,8 @@ public enum DungeonBane {
         DungeonShifts.forget(player);
         DungeonMap.forget(player);
         io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.forget(player);
+        DungeonCurses.forget(player);
+        DungeonGroupCurses.forget(player);
     }
 
     /** Wie lange der Spieler schon im Dungeon ist (Ticks). */
@@ -497,8 +731,17 @@ public enum DungeonBane {
     /** Alle zehn Ticks, solange der Spieler im Dungeon ist: jeder Fluch und Segen des Dungeons. */
     public static void tick(ServerPlayer player, List<DungeonBane> banes) {
         String ids = ids(banes);
-        if (!ids.equals(player.getData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.DUNGEON_BANE))) {
+        String before = player.getData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.DUNGEON_BANE);
+        if (!ids.equals(before)) {
+            // (seit 3.2.10: der wechselnde Fluch hat gewechselt – was der alte an den Werten änderte, fort; die neuen setzen sie gleich)
+            if (before != null && !before.isEmpty()) {
+                clear(player);
+                if (banes.contains(SHIFTING_CURSES)) {
+                    DungeonCurses.shifted(player);
+                }
+            }
             player.setData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.DUNGEON_BANE, ids);
+            DungeonCurses.enter(player, banes);
         }
         for (DungeonBane bane : banes) {
             bane.tick(player);
@@ -566,6 +809,7 @@ public enum DungeonBane {
             default -> { }
         }
         DungeonBaneEvents.tick(this, player, t);
+        DungeonCurses.tick(this, player, t);
     }
 
     /** Ein Dauerzauber, der nie abläuft, solange man im Dungeon ist (kurz, und immer wieder erneuert). */

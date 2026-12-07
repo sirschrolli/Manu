@@ -119,6 +119,11 @@ public final class Mana {
         if (last != null && player.tickCount - last < REGEN_DELAY && player.tickCount >= last) {
             return;
         }
+        // seit 3.2.10: Versiegtes Mana – im Dungeon unter diesem Fluch kehrt nichts von selbst zurück
+        if (!player.isCreative() && io.github.sirschrolli.kingdomsatwar.dungeon.DungeonBane.under(player,
+                io.github.sirschrolli.kingdomsatwar.dungeon.DungeonBane.DRIED_MANA)) {
+            return;
+        }
         regenerate(player, REGEN_INTERVAL);
     }
 

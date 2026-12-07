@@ -61,14 +61,22 @@ public final class WornAccessories {
         return player.getData(ModAttachments.ACCESSORIES);
     }
 
-    /** Trägt der Spieler dieses Teil (an irgendeinem Platz)? */
+    /** Trägt der Spieler dieses Teil (an irgendeinem Platz)? Seit 3.2.10: Unter dem Fluch der verfluchten Ringe wirkt keines. */
     public static boolean wears(Player player, Accessory accessory) {
+        if (cursed(player)) {
+            return false;
+        }
         for (ItemStack stack : of(player).stacks()) {
             if (stack.getItem() instanceof AccessoryItem item && item.accessory() == accessory) {
                 return true;
             }
         }
         return false;
+    }
+
+    /** Seit 3.2.10: Steht der Spieler im Dungeon unter dem Fluch der verfluchten Ringe (dann wirkt kein Zubehör – weder Werte noch Kräfte)? */
+    public static boolean cursed(Player player) {
+        return io.github.sirschrolli.kingdomsatwar.dungeon.DungeonBane.under(player, io.github.sirschrolli.kingdomsatwar.dungeon.DungeonBane.CURSED_RINGS);
     }
 
     /** Setzt das Zubehör (wird an alle verschickt, die den Spieler sehen) und passt auf dem Server die Werte an. */
@@ -152,7 +160,7 @@ public final class WornAccessories {
 
     /** Setzt die Steigerungen der Werte nach dem getragenen Zubehör (gleiche Teile zählen einmal). */
     public static void apply(ServerPlayer player) {
-        Map<AccessoryStat, Double> totals = of(player).totals();
+        Map<AccessoryStat, Double> totals = cursed(player) ? Map.of() : of(player).totals();
         for (AccessoryStat stat : AccessoryStat.values()) {
             Holder<Attribute> attribute = stat.attribute();
             AttributeModifier.Operation operation = stat.operation();

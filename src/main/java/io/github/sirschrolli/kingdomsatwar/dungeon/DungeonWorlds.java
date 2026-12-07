@@ -280,8 +280,26 @@ public final class DungeonWorlds {
                 }
                 this.banes = List.copyOf(all);
             }
+            // seit 3.2.10: Wechselnde Flüche – alle zehn Minuten ein anderer dazu
+            if (this.banes.contains(DungeonBane.SHIFTING_CURSES)) {
+                long epoch = DungeonCurses.epoch();
+                if (this.shifted == null || this.shiftEpoch != epoch) {
+                    this.shiftEpoch = epoch;
+                    DungeonBane now = DungeonBane.shifting(this.seed, epoch, this.banes, this.theme);
+                    List<DungeonBane> all = new ArrayList<>(this.banes);
+                    if (now != null) {
+                        all.add(now);
+                    }
+                    this.shifted = List.copyOf(all);
+                }
+                return this.shifted;
+            }
             return this.banes;
         }
+
+        /** Seit 3.2.10: die Flüche mit dem wechselnden der gerade laufenden zehn Minuten (und für welche Spanne er gewürfelt ist). */
+        private @Nullable List<DungeonBane> shifted;
+        private long shiftEpoch = -1;
 
         /** Gilt dieser Fluch oder Segen hier? */
         public boolean has(DungeonBane bane) {
@@ -648,10 +666,10 @@ public final class DungeonWorlds {
      * bei Manuel vor diesem Schlund gewählt wurde: Er würfelt Flüche und Segen dazu ({@link DungeonMastery}).
      */
     public Dungeon create(ResourceKey<Level> level, BlockPos gate, DungeonTheme theme, long seed, boolean group) {
-        DungeonBane main = DungeonBane.roll(seed, group);
+        DungeonBane main = DungeonBane.roll(seed, group, theme);
         int stage = this.choice(level, gate);
         List<String> extra = new ArrayList<>();
-        for (DungeonBane bane : DungeonBane.rollExtra(seed, List.of(main), DungeonMastery.extraBanes(stage), group)) {
+        for (DungeonBane bane : DungeonBane.rollExtra(seed, List.of(main), DungeonMastery.extraBanes(stage), group, theme)) {
             extra.add(bane.id());
         }
         Dungeon dungeon = new Dungeon(this.next++, seed, theme, level, gate, 0, main.id(), false, 0, List.of(), List.of(),
@@ -758,6 +776,10 @@ public final class DungeonWorlds {
         List<DungeonBane> banes = dungeon.banes();
         announce(player, dungeon, !banes.isEmpty());
         DungeonBane.enter(player, banes);
+        // seit 3.2.10: Getrennte Wege – wer zu den anderen stößt, landet in einem anderen Raum
+        if (!player.isCreative() && dungeon.has(DungeonBane.SEPARATE_WAYS)) {
+            DungeonGroupCurses.arrive(realm, dungeon, player);
+        }
         io.github.sirschrolli.kingdomsatwar.advancement.Achievements.grant(player, "adventure/dungeon");
     }
 
@@ -792,6 +814,11 @@ public final class DungeonWorlds {
         Dungeon dungeon = worlds.byIndex(DungeonRealm.index(player.getX()));
         if (!player.isCreative() && dungeon != null && dungeon.has(DungeonBane.NO_RETURN) && !dungeon.bossSlain) {
             refuse(player, Component.translatable("message.kingdomsatwar.dungeon.no_return"));
+            return;
+        }
+        // seit 3.2.10: Rückweg versperrt – das Tor öffnet sich erst, wenn der erste Wächter fiel
+        if (!player.isCreative() && dungeon != null && dungeon.has(DungeonBane.NO_WAY_BACK) && !dungeon.gateOpen(0)) {
+            refuse(player, Component.translatable("message.kingdomsatwar.dungeon.no_way_back"));
             return;
         }
         if (!player.isCreative() && dungeon != null && dungeon.has(DungeonBane.ONLY_TOGETHER) && player.level() instanceof ServerLevel realm) {
@@ -849,6 +876,10 @@ public final class DungeonWorlds {
         MinecraftServer server = player.level().getServer();
         Return back = dungeon != null ? dungeon.returnOf(player.getUUID()) : null;
         ServerLevel destination = back != null ? server.getLevel(back.level()) : null;
+        // seit 3.2.10: Katzengold – draußen zeigt sich, was Kupfer war (bevor die Beute ihm gehört)
+        if (dungeon != null && dungeon.has(DungeonBane.FOOLS_GOLD) && !player.isCreative()) {
+            DungeonCurses.foolsGold(player);
+        }
         if (dungeon != null && !dungeon.banes().isEmpty()) {
             DungeonBane.leaveAll(player);
         }
@@ -895,6 +926,15 @@ public final class DungeonWorlds {
         }
         DungeonPlan plan = dungeon.plan();
         boolean last = floor >= plan.floors - 1;
+        // seit 3.2.10: Verschlossene Treppe – das Gitter hebt sich erst, wenn auf der Ebene kein Gegner mehr steht (wer in der Halle des
+        // Wächters steht, dem wird es immer wieder geprüft: roomTick)
+        if (!last && dungeon.has(DungeonBane.LOCKED_STAIRS)) {
+            int foes = DungeonGroupCurses.foesOnFloor(realm, dungeon, floor);
+            if (foes > 0) {
+                DungeonGroupCurses.stairsLocked(realm, dungeon, floor, foes);
+                return;
+            }
+        }
         dungeon.gatesOpen |= 1 << floor;
         if (!last) {
             // der Fuß der Treppe und was darum liegt gleich (falls der Bau im Hintergrund noch nicht so weit ist), der Rest weiter dort
@@ -943,6 +983,14 @@ public final class DungeonWorlds {
             DungeonMastery.endgame(realm, dungeon, party);
         }
         worlds.save(realm.getServer());
+    }
+
+    /** Seit 3.2.10 (Verschlossene Treppe): Fiel der letzte Gegner einer Ebene, deren Wächter schon fiel, hebt sich jetzt ihr Gitter. */
+    static void recheckStairs(ServerLevel realm, Dungeon dungeon, int floor) {
+        Room lair = floor >= 0 && floor < dungeon.plan().floors ? dungeon.plan().lair(floor) : null;
+        if (lair != null && !dungeon.gateOpen(floor) && dungeon.populated(lair) && !guardianAlive(realm, dungeon, floor)) {
+            guardianFallen(realm, of(realm.getServer()), dungeon, floor);
+        }
     }
 
     /** Lebt der Wächter dieser Ebene noch (irgendwo im Dungeon)? */
@@ -1168,7 +1216,9 @@ public final class DungeonWorlds {
                 Dungeon dungeon = entry.getKey();
                 for (DungeonBane bane : dungeon.banes()) {
                     if (bane.group()) {
-                        DungeonGroupBanes.tick(realm, worlds, dungeon, bane, DungeonGroupBanes.party(realm, dungeon.index));
+                        List<ServerPlayer> party = DungeonGroupBanes.party(realm, dungeon.index);
+                        DungeonGroupBanes.tick(realm, worlds, dungeon, bane, party);
+                        DungeonGroupCurses.tick(realm, dungeon, bane, party);
                     }
                 }
                 lockTick(realm, worlds, dungeon);

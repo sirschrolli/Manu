@@ -205,6 +205,11 @@ public final class DungeonLoot {
      * aus dem Rucksack auf dem Rücken und von dem, was der Spieler trägt.
      */
     public static List<Slot> settle(ServerPlayer player, RandomSource random, boolean mercy) {
+        return settle(player, random, mercy, false);
+    }
+
+    /** Wie {@link #settle(ServerPlayer, RandomSource, boolean)}; {@code greedy} (seit 3.2.10, Gieriger Tod): auch vom Mitgebrachten nichts. */
+    public static List<Slot> settle(ServerPlayer player, RandomSource random, boolean mercy, boolean greedy) {
         // ein offener Rucksack zuerst zu (er schriebe sonst später, was er noch weiß, in den Rucksack zurück)
         if (player.containerMenu instanceof io.github.sirschrolli.kingdomsatwar.backpack.BackpackMenu) {
             player.closeContainer();
@@ -222,7 +227,7 @@ public final class DungeonLoot {
                 kept.add(new Slot(k, stack));
                 continue;
             }
-            if (marked(stack)) {
+            if (marked(stack) || greedy) {
                 continue;
             }
             purge(stack);
@@ -259,6 +264,51 @@ public final class DungeonLoot {
         return kept;
     }
 
+    /**
+     * Seit 3.2.10 (Sanduhr, Seelenpfand): Die Beute aus dem Dungeon ist fort – aus dem Gepäck, aus Rucksäcken, Bündeln und Kisten darin
+     * und von dem, was er trägt. Was er mitbrachte, bleibt; Grabesruhe bewahrt auch hier.
+     */
+    public static void forfeit(ServerPlayer player) {
+        if (player.containerMenu != player.inventoryMenu) {
+            player.closeContainer();
+        }
+        Inventory inventory = player.getInventory();
+        for (int k = 0; k < inventory.getContainerSize(); k++) {
+            ItemStack stack = inventory.getItem(k);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            if (marked(stack) && !SpoilsEvents.graveRest(stack)) {
+                inventory.setItem(k, ItemStack.EMPTY);
+            } else {
+                purge(stack);
+            }
+        }
+        ItemStack carried = player.containerMenu.getCarried();
+        if (marked(carried) && !SpoilsEvents.graveRest(carried)) {
+            player.containerMenu.setCarried(ItemStack.EMPTY);
+        }
+        Worn worn = WornAccessories.of(player);
+        Worn after = worn;
+        for (int k = 0; k < AccessorySlot.SIZE; k++) {
+            ItemStack stack = worn.get(k);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            if (marked(stack) && !SpoilsEvents.graveRest(stack)) {
+                after = after.with(k, ItemStack.EMPTY);
+                continue;
+            }
+            ItemStack copy = stack.copy();
+            if (purge(copy)) {
+                after = after.with(k, copy);
+            }
+        }
+        if (after != worn) {
+            WornAccessories.set(player, after);
+        }
+    }
+
     /** Wer im Dungeon stirbt (und nicht im Kreativ- oder Zuschauermodus spielt), rechnet ab, bevor etwas fallen kann. */
     @SubscribeEvent(priority = EventPriority.LOW)
     static void onDeath(LivingDeathEvent event) {
@@ -271,7 +321,7 @@ public final class DungeonLoot {
         if (dungeon == null) {
             return;
         }
-        List<Slot> kept = settle(player, player.getRandom(), dungeon.has(DungeonBane.MERCY));
+        List<Slot> kept = settle(player, player.getRandom(), dungeon.has(DungeonBane.MERCY), dungeon.has(DungeonBane.GREEDY_DEATH));
         player.setData(ModAttachments.DUNGEON_KEEP, new Keep(dungeon.index(), kept));
         if (!dungeon.banes().isEmpty()) {
             DungeonBane.leaveAll(player);

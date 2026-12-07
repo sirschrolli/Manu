@@ -87,6 +87,7 @@ public final class DungeonFurnisher {
     void furnish(Room room) {
         if (room.kind == Kind.PASSAGE) {
             this.passage(room);
+            this.curses(room);
             return;
         }
         this.lights(room);
@@ -117,6 +118,251 @@ public final class DungeonFurnisher {
         }
         if (this.d.has(DungeonBane.FALSE_DOORS) && (plain || room.kind == Kind.TRAP) && room.id % 2 == 0) {
             this.falseDoor(room);
+        }
+        this.curses(room);
+    }
+
+    // =====================================================================================
+    // Was die neuen Flüche (seit 3.2.10) am Bau ändern
+    // =====================================================================================
+
+    /** Schlamm in manchen Räumen, Abgründe und Falltüren in Gängen, Dornenranken in Bögen, Hebel und Türen in Nischen. */
+    private void curses(Room room) {
+        boolean plain = room.kind == Kind.CHAMBER || room.kind == Kind.GUARD || room.kind == Kind.TREASURE || room.kind == Kind.SHRINE
+                || room.kind == Kind.HALL;
+        if (this.d.has(DungeonBane.TOUGH_MUD) && plain && room.id % 3 == 0) {
+            this.mud(room);
+        }
+        if (this.d.has(DungeonBane.CHASMS) && room.kind == Kind.PASSAGE && room.id % 2 == 0) {
+            this.chasm(room);
+        }
+        if (this.d.has(DungeonBane.TRAPDOORS) && (room.kind == Kind.PASSAGE && room.id % 2 == 1
+                || (room.kind == Kind.CHAMBER || room.kind == Kind.GUARD) && room.id % 3 == 1)) {
+            this.pit(room);
+        }
+        if (this.d.has(DungeonBane.THORN_VINES)) {
+            this.thorns(room);
+        }
+        if (this.d.has(DungeonBane.SWAPPED_LEVERS) && leverRoom(room)) {
+            this.leverNiche(room);
+        }
+    }
+
+    /** Vertauschte Hebel: Hat dieser Raum eine Nische mit eiserner Tür und einen Hebel daneben (jeder dritte schlichte Raum)? */
+    static boolean leverRoom(Room room) {
+        return (room.kind == Kind.CHAMBER || room.kind == Kind.GUARD || room.kind == Kind.TREASURE || room.kind == Kind.SHRINE || room.kind == Kind.HALL)
+                && Math.floorMod(room.id * 5 + 1, 3) == 0;
+    }
+
+    /** Der erste Bogen des Raums (Feld und Richtung, in fester Reihe) – oder {@code null}. */
+    private int @org.jspecify.annotations.Nullable [] firstArch(Room room) {
+        for (int i = room.i0; i <= room.i1; i++) {
+            for (int j = room.j0; j <= room.j1; j++) {
+                for (Direction dir : Direction.Plane.HORIZONTAL) {
+                    if (!room.covers(i + dir.getStepX(), j + dir.getStepZ()) && this.d.plan.link(room.floor, i, j, dir) == Link.ARCH) {
+                        return new int[] {i, j, dir.get2DDataValue()};
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Zäher Schlamm: Flecken aus Schlamm im Boden (je vier mal vier, gut die Hälfte des Raums) – darauf geht es schwer voran. */
+    private void mud(Room room) {
+        int y0 = DungeonBuilder.y0(room);
+        for (int x = DungeonBuilder.x0(room) + 2; x <= DungeonBuilder.x1(room) - 2; x++) {
+            for (int z = DungeonBuilder.z0(room) + 2; z <= DungeonBuilder.z1(room) - 2; z++) {
+                long patch = net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(this.d.seed ^ (long) (x >> 2) * 0x9E3779B97F4A7C15L
+                        ^ (long) (z >> 2) * 0xC2B2AE3D27D4EB4FL ^ room.id);
+                if (Math.floorMod(patch, 10) >= 6 || Math.floorMod(x * 31 + z * 17, 11) == 0) {
+                    continue;
+                }
+                BlockState floor = this.b.get(x, y0 - 1, z);
+                if (this.b.get(x, y0, z).isAir() && !floor.isAir() && !floor.liquid() && !(floor.getBlock() instanceof DungeonSpikesBlock)
+                        && floor.isCollisionShapeFullBlock(this.d.level, this.b.world(x, y0 - 1, z))) {
+                    this.set(x, y0 - 1, z, Blocks.MUD.defaultBlockState());
+                }
+            }
+        }
+    }
+
+    /**
+     * Abgründe: zwei Schritte vor dem ersten Bogen eines Gangs fehlt der Boden – zwei breit, acht tief, unten eine Leiter hinauf; an der
+     * einen Wand bleibt ein schmaler Sims, auf dem man vorsichtig hinübergeht.
+     */
+    private void chasm(Room room) {
+        int[] arch = this.firstArch(room);
+        if (arch == null) {
+            return;
+        }
+        Direction dir = Direction.from2DDataValue(arch[2]);
+        Direction in = dir.getOpposite();
+        Direction side = dir.getClockWise();
+        int y0 = DungeonBuilder.y0(room);
+        int lineX = arch[0] * CELL + CELL / 2 + dir.getStepX() * (CELL / 2);
+        int lineZ = arch[1] * CELL + CELL / 2 + dir.getStepZ() * (CELL / 2);
+        // erst prüfen: in Reihe 3 und 4 vor dem Bogen ist Gang (frei über festem Boden)
+        for (int d = 3; d <= 4; d++) {
+            for (int w = -1; w <= 1; w++) {
+                int x = lineX + in.getStepX() * d + side.getStepX() * w;
+                int z = lineZ + in.getStepZ() * d + side.getStepZ() * w;
+                if (!this.b.get(x, y0, z).isAir() || this.b.get(x, y0 - 1, z).isAir()) {
+                    return;
+                }
+            }
+        }
+        for (int d = 2; d <= 5; d++) {
+            for (int w = -2; w <= 1; w++) {
+                int x = lineX + in.getStepX() * d + side.getStepX() * w;
+                int z = lineZ + in.getStepZ() * d + side.getStepZ() * w;
+                boolean hole = d >= 3 && d <= 4 && w >= -1 && w <= 0;
+                for (int y = y0 - 9; y <= y0 - 1; y++) {
+                    if (hole && y > y0 - 9) {
+                        this.set(x, y, z, Blocks.AIR.defaultBlockState());
+                    } else if (y <= y0 - 3) {
+                        this.set(x, y, z, this.s.wall(x, y, z));
+                    }
+                }
+            }
+        }
+        // die Leiter an der Wand zum Bogen hin, vom Grund bis hinauf
+        int lx = lineX + in.getStepX() * 3;
+        int lz = lineZ + in.getStepZ() * 3;
+        for (int y = y0 - 8; y <= y0 - 1; y++) {
+            this.set(lx, y, lz, Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING, in));
+        }
+        // ein paar Knochen und Spinnweben unten
+        this.set(lineX + in.getStepX() * 4 - side.getStepX(), y0 - 8, lineZ + in.getStepZ() * 4 - side.getStepZ(), Blocks.COBWEB.defaultBlockState());
+    }
+
+    /**
+     * Falltüren: vor dem ersten Bogen drei Reihen eiserner Falltüren im Boden (drei breit). Tritt jemand darauf, klappen sie weg; darunter
+     * in der Mitte Stacheln, vorn und hinten Stufen, auf denen man wieder hinaufkommt ({@link DungeonCurses}).
+     */
+    private void pit(Room room) {
+        int[] arch = this.firstArch(room);
+        if (arch == null) {
+            return;
+        }
+        Direction dir = Direction.from2DDataValue(arch[2]);
+        Direction in = dir.getOpposite();
+        Direction side = dir.getClockWise();
+        int y0 = DungeonBuilder.y0(room);
+        int lineX = arch[0] * CELL + CELL / 2 + dir.getStepX() * (CELL / 2);
+        int lineZ = arch[1] * CELL + CELL / 2 + dir.getStepZ() * (CELL / 2);
+        for (int d = 2; d <= 4; d++) {
+            for (int w = -1; w <= 1; w++) {
+                int x = lineX + in.getStepX() * d + side.getStepX() * w;
+                int z = lineZ + in.getStepZ() * d + side.getStepZ() * w;
+                BlockState floor = this.b.get(x, y0 - 1, z);
+                if (!this.b.get(x, y0, z).isAir() || floor.isAir() || floor.liquid() || floor.getBlock() instanceof DungeonSpikesBlock) {
+                    return;
+                }
+            }
+        }
+        for (int d = 2; d <= 4; d++) {
+            for (int w = -1; w <= 1; w++) {
+                int x = lineX + in.getStepX() * d + side.getStepX() * w;
+                int z = lineZ + in.getStepZ() * d + side.getStepZ() * w;
+                this.set(x, y0 - 3, z, this.s.wall(x, y0 - 3, z));
+                BlockState below = d == 3 ? DungeonTraps.spikeState().setValue(DungeonSpikesBlock.EXTENDED, true)
+                        : VillageBuilder.stairs(this.s.stairs(), d == 2 ? dir : in, Half.BOTTOM);
+                this.set(x, y0 - 2, z, below);
+                this.set(x, y0 - 1, z, Blocks.IRON_TRAPDOOR.defaultBlockState().setValue(net.minecraft.world.level.block.TrapDoorBlock.HALF, Half.TOP)
+                        .setValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN, false).setValue(HorizontalDirectionalBlock.FACING, side));
+            }
+        }
+    }
+
+    /** Dornenranken: In jedem dritten Bogen wuchern Beerensträucher auf Moos – auf beiden Seiten, drei breit. */
+    private void thorns(Room room) {
+        int y0 = DungeonBuilder.y0(room);
+        for (int i = room.i0; i <= room.i1; i++) {
+            for (int j = room.j0; j <= room.j1; j++) {
+                for (Direction dir : Direction.Plane.HORIZONTAL) {
+                    int ni = i + dir.getStepX();
+                    int nj = j + dir.getStepZ();
+                    if (room.covers(ni, nj) || this.d.plan.link(room.floor, i, j, dir) != Link.ARCH) {
+                        continue;
+                    }
+                    // (für beide Räume derselbe Wurf: nach dem Bogen, nicht nach dem Raum)
+                    long arch = net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(this.d.seed ^ Math.min(i, ni) * 131L
+                            ^ Math.min(j, nj) * 7919L ^ (dir.getAxis() == Direction.Axis.X ? 0x51L : 0x77L) ^ room.floor * 0x1F3L);
+                    if (Math.floorMod(arch, 3) != 0) {
+                        continue;
+                    }
+                    Direction in = dir.getOpposite();
+                    Direction side = dir.getClockWise();
+                    int lineX = i * CELL + CELL / 2 + dir.getStepX() * (CELL / 2);
+                    int lineZ = j * CELL + CELL / 2 + dir.getStepZ() * (CELL / 2);
+                    for (int d = 1; d <= 2; d++) {
+                        for (int w = -1; w <= 1; w++) {
+                            if (d == 2 && w != 0 && Math.floorMod(arch >>> (8 + w + 1), 2) == 0) {
+                                continue;
+                            }
+                            int x = lineX + in.getStepX() * d + side.getStepX() * w;
+                            int z = lineZ + in.getStepZ() * d + side.getStepZ() * w;
+                            BlockState floor = this.b.get(x, y0 - 1, z);
+                            if (this.b.get(x, y0, z).isAir() && !floor.isAir() && !floor.liquid() && !(floor.getBlock() instanceof DungeonSpikesBlock)
+                                    && !floor.is(Blocks.IRON_TRAPDOOR)) {
+                                this.set(x, y0 - 1, z, Blocks.MOSS_BLOCK.defaultBlockState());
+                                this.set(x, y0, z, Blocks.SWEET_BERRY_BUSH.defaultBlockState()
+                                        .setValue(net.minecraft.world.level.block.SweetBerryBushBlock.AGE, 1));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Vertauschte Hebel: In einer Mauer, hinter der kein Raum liegt, eine eiserne Tür zu einer kleinen Kammer mit einer Truhe, daneben
+     * ein Hebel – der aber öffnet die Tür im nächsten Raum mit einem Hebel ({@link DungeonCurses}). Die eigene öffnet ein anderer.
+     */
+    private void leverNiche(Room room) {
+        DungeonPlan plan = this.d.plan;
+        int y0 = DungeonBuilder.y0(room);
+        List<Direction> dirs = new ArrayList<>(Direction.Plane.HORIZONTAL.stream().toList());
+        net.minecraft.util.Util.shuffle(dirs, this.random);
+        for (int i = room.i0; i <= room.i1; i++) {
+            for (int j = room.j0; j <= room.j1; j++) {
+                for (Direction dir : dirs) {
+                    int ni = i + dir.getStepX();
+                    int nj = j + dir.getStepZ();
+                    if (room.covers(ni, nj) || ni < 0 || nj < 0 || ni >= plan.grid || nj >= plan.grid || plan.roomAt(room.floor, ni, nj) != null) {
+                        continue;
+                    }
+                    int doorX = i * CELL + CELL / 2 + dir.getStepX() * (CELL / 2);
+                    int doorZ = j * CELL + CELL / 2 + dir.getStepZ() * (CELL / 2);
+                    Direction side = dir.getClockWise();
+                    int leverX = doorX - dir.getStepX() + side.getStepX() * 2;
+                    int leverZ = doorZ - dir.getStepZ() + side.getStepZ() * 2;
+                    if (!this.b.get(doorX - dir.getStepX(), y0, doorZ - dir.getStepZ()).isAir()
+                            || !this.b.get(doorX - dir.getStepX(), y0 + 1, doorZ - dir.getStepZ()).isAir() || !this.b.get(leverX, y0 + 1, leverZ).isAir()) {
+                        continue;
+                    }
+                    for (int d = 1; d <= 4; d++) {
+                        for (int w = -2; w <= 2; w++) {
+                            int x = doorX + dir.getStepX() * d + side.getStepX() * w;
+                            int z = doorZ + dir.getStepZ() * d + side.getStepZ() * w;
+                            for (int y = y0 - 2; y <= y0 + 4; y++) {
+                                boolean shell = d == 4 || Math.abs(w) == 2 || y <= y0 - 2 || y >= y0 + 4;
+                                BlockState state = shell ? this.s.wall(x, y, z) : y == y0 - 1 ? this.s.floor(x, z) : Blocks.AIR.defaultBlockState();
+                                this.set(x, y, z, state);
+                            }
+                        }
+                    }
+                    this.chestAt(doorX + dir.getStepX() * 3, y0, doorZ + dir.getStepZ() * 3, dir.getOpposite(), ModLootTables.DUNGEON_ROOM);
+                    this.b.door(doorX, y0, doorZ, Blocks.IRON_DOOR, dir.getOpposite());
+                    this.set(doorX, y0 + 2, doorZ, this.s.trim());
+                    this.set(leverX, y0 + 1, leverZ, Blocks.LEVER.defaultBlockState()
+                            .setValue(net.minecraft.world.level.block.LeverBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.WALL)
+                            .setValue(HorizontalDirectionalBlock.FACING, dir.getOpposite()));
+                    return;
+                }
+            }
         }
     }
 
@@ -1936,6 +2182,14 @@ public final class DungeonFurnisher {
             guardian.addTag(BOSS_TAG);
             guardian.addTag(FLOOR_TAG + room.floor);
             this.strengthen(guardian, 0.1 * room.floor, 0.05 * room.floor);
+            // seit 3.2.10: Wut der Wächter – doppelt so viel Leben
+            if (this.d.has(DungeonBane.GUARDIANS_WRATH)) {
+                var health = guardian.getAttribute(Attributes.MAX_HEALTH);
+                if (health != null) {
+                    health.addPermanentModifier(new AttributeModifier(DungeonBane.MODIFIER.withSuffix("_wrath"), 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+                    guardian.setHealth(guardian.getMaxHealth());
+                }
+            }
             this.b.spawn(guardian);
         }
     }
@@ -2205,6 +2459,53 @@ public final class DungeonFurnisher {
         if (room.form.upper && (room.kind == Kind.CHAMBER || room.kind == Kind.GUARD || room.kind == Kind.HALL)) {
             this.archer(room, random);
         }
+        // seit 3.2.10: Totenpriester – in zwei von drei Räumen mit Gegnern steht einer und heilt sie
+        if (this.d.has(DungeonBane.DEATH_PRIEST) && count > 0 && room.id % 3 != 2
+                && (room.kind == Kind.CHAMBER || room.kind == Kind.GUARD || room.kind == Kind.HALL)) {
+            this.priest(room, random);
+        }
+    }
+
+    /** Ein Totenpriester: ein Untoter in violetter Kapuze mit einer Seelenfackel statt einer Waffe, zäher als die anderen. */
+    private void priest(Room room, RandomSource random) {
+        int y0 = DungeonBuilder.y0(room);
+        int x0 = DungeonBuilder.x0(room);
+        int z0 = DungeonBuilder.z0(room);
+        int w = DungeonBuilder.x1(room) - x0;
+        int l = DungeonBuilder.z1(room) - z0;
+        for (int k = 0; k < 24; k++) {
+            int x = x0 + 3 + random.nextInt(Math.max(1, w - 5));
+            int z = z0 + 3 + random.nextInt(Math.max(1, l - 5));
+            if (!this.b.get(x, y0, z).isAir() || !this.b.get(x, y0 + 1, z).isAir() || this.b.get(x, y0 - 1, z).isAir() || this.b.get(x, y0 - 1, z).liquid()) {
+                continue;
+            }
+            EntityType<? extends Mob> type = switch (this.theme) {
+                case CRYPT -> ModEntities.SKELETON.get();
+                case FORGE -> ModEntities.WITHER_SKELETON.get();
+                case ICE -> ModEntities.STRAY.get();
+                case SUNKEN -> ModEntities.BOGGED.get();
+            };
+            Mob priest = this.create(type, x, y0, z, random.nextFloat() * 360.0f);
+            if (priest == null) {
+                return;
+            }
+            net.minecraft.world.item.ItemStack hood = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.LEATHER_HELMET);
+            hood.set(net.minecraft.core.component.DataComponents.DYED_COLOR, new net.minecraft.world.item.component.DyedItemColor(0x3A1F52));
+            priest.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, hood);
+            priest.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
+                    new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SOUL_TORCH));
+            priest.setDropChance(net.minecraft.world.entity.EquipmentSlot.HEAD, 0.0f);
+            priest.setDropChance(net.minecraft.world.entity.EquipmentSlot.MAINHAND, 0.0f);
+            priest.setCustomName(net.minecraft.network.chat.Component.translatable("entity.kingdomsatwar.death_priest"));
+            priest.addTag(DungeonCurses.PRIEST_TAG);
+            var health = priest.getAttribute(Attributes.MAX_HEALTH);
+            if (health != null) {
+                health.addPermanentModifier(new AttributeModifier(DungeonBane.MODIFIER.withSuffix("_priest"), 0.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+                priest.setHealth(priest.getMaxHealth());
+            }
+            this.b.spawn(priest);
+            return;
+        }
     }
 
     /** {@code count} Gegner im Raum (bei der Horde doppelt so viele), verteilt auf freie Stellen. */
@@ -2301,6 +2602,31 @@ public final class DungeonFurnisher {
         }
         // Manuels Stufe 2 und 3 (seit 3.2.8): halb so viel Leben mehr
         DungeonMastery.toughen(mob, this.d.mastery);
+        // seit 3.2.10: Gepanzerte Feinde – wer Rüstung tragen kann, trägt Eisen (es fällt nicht ab); die anderen sind hart wie Eisen
+        if (this.d.has(DungeonBane.ARMORED_FOES)) {
+            armor(mob);
+        }
         return mob;
+    }
+
+    /** Gepanzerte Feinde: Eisen auf jedem freien Platz (Untote in Menschengestalt), sonst zehn Punkte Rüstung. */
+    static void armor(Mob mob) {
+        if (mob instanceof net.minecraft.world.entity.monster.skeleton.AbstractSkeleton || mob instanceof net.minecraft.world.entity.monster.zombie.Zombie) {
+            net.minecraft.world.entity.EquipmentSlot[] slots = {net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+                    net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET};
+            net.minecraft.world.item.Item[] items = {net.minecraft.world.item.Items.IRON_HELMET, net.minecraft.world.item.Items.IRON_CHESTPLATE,
+                    net.minecraft.world.item.Items.IRON_LEGGINGS, net.minecraft.world.item.Items.IRON_BOOTS};
+            for (int k = 0; k < slots.length; k++) {
+                if (mob.getItemBySlot(slots[k]).isEmpty()) {
+                    mob.setItemSlot(slots[k], new net.minecraft.world.item.ItemStack(items[k]));
+                    mob.setDropChance(slots[k], 0.0f);
+                }
+            }
+            return;
+        }
+        var armor = mob.getAttribute(Attributes.ARMOR);
+        if (armor != null) {
+            armor.addPermanentModifier(new AttributeModifier(DungeonBane.MODIFIER.withSuffix("_armored"), 10.0, AttributeModifier.Operation.ADD_VALUE));
+        }
     }
 }

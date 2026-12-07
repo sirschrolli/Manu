@@ -67,9 +67,18 @@ public class ReturnScrollItem extends Item {
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         if (entity instanceof ServerPlayer player && level instanceof ServerLevel server && DungeonWorlds.isRealm(level)) {
+            // seit 3.2.10: Gemeinsame Heimkehr – alle mit, oder (fehlt einer) niemand; dann bleibt die Schriftrolle
+            java.util.List<ServerPlayer> along = player.isCreative() ? java.util.List.of()
+                    : io.github.sirschrolli.kingdomsatwar.dungeon.DungeonGroupCurses.homecoming(player);
+            if (along == null) {
+                return stack;
+            }
             server.sendParticles(ParticleTypes.REVERSE_PORTAL, player.getX(), player.getY(0.5), player.getZ(), 60, 0.4, 0.9, 0.4, 0.15);
             server.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.PLAYERS, 1.0f, 0.9f);
             stack.consume(1, player);
+            for (ServerPlayer mate : along) {
+                DungeonWorlds.escape(mate);
+            }
             DungeonWorlds.escape(player);
             player.sendSystemMessage(Component.translatable("message.kingdomsatwar.return_scroll.home").withStyle(ChatFormatting.GOLD));
         }

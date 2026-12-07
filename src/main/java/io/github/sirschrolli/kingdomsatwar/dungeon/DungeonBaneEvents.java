@@ -196,11 +196,13 @@ public final class DungeonBaneEvents {
         Set<ItemStack> dead = null;
         Set<ItemStack> half = null;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            if (!playerHas(player, DungeonBane.DEAD_MAGIC)) {
+            // (seit 3.2.10: Verblasste Runen – die Verzauberungen wirken halb, wie unter toter Magie mit dem Talisman)
+            boolean faded = playerHas(player, DungeonBane.FADED_RUNES);
+            if (!faded && !playerHas(player, DungeonBane.DEAD_MAGIC)) {
                 continue;
             }
             Set<ItemStack> into;
-            if (io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.truth(player)) {
+            if (faded || io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.truth(player)) {
                 into = half = half != null ? half : java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
             } else {
                 into = dead = dead != null ? dead : java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
