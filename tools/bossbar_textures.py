@@ -4082,6 +4082,12 @@ ELEMENTS.update({
     # Asterion, der Minotaurus (3.1.1): Bronze wie seine Armschienen, Blutrot und alter Stein
     "minotaur": dict(m0="#1a0e08", m1="#6a4222", m2="#d09a5a", acc="#e0402a", glow="#ffe2c8", deep="#1e0806",
                      f0="#3e0c06", f1="#9a2214", f2="#e0402a", f3="#ffd8c0"),
+    # Manuel der Dungeon Master (3.2.8): violetter Samt mit Goldsaum, hinter dem Medaillon sein Spielleiterschirm, auf dem Rahmen
+    # Würfel, unter der Leiste gewürfelte Würfel, als Spitze ein leuchtender Zwanzigseiter; Füllung aus Würfelflächen
+    "dungeon_master": dict(m0="#140c1e", m1="#4a3470", m2="#d8c8f0", acc="#c79bff", glow="#f4eaff", deep="#0e061a",
+                           f0="#2a0a4a", f1="#6a2aa8", f2="#b07cff", f3="#f6ecff", gold="#ffd35a", gold_dark="#8a5e14",
+                           wood="#5a3a20", wood_dark="#2a1a0c", parchment="#f0e0b8", parchment_dark="#a8916a", red="#c83a2a",
+                           ink="#6a4a2a", bone="#f4f0e6", bone_dark="#a8a294"),
 })
 MINI_STYLES = tuple(k for k in ("brood_mother", "crypt_king", "rune_warden", "troll_father", "gorrak", "chorus_warden",
                                 "shadow_archivist", "void_keeper", "chain_lord", "ghost_captain", "thorn_queen", "minotaur"))
@@ -4107,7 +4113,11 @@ MINI_PORTRAIT = {
                                                  "horn3", "horn4"}, ["head"], 1.0, -24, 6, 1.6),
     "minotaur": ("minotaur", "minotaur", {"hips", "body", "head", "left_ear", "right_ear", "left_horn", "left_horn_mid", "left_horn_tip",
                                           "right_horn", "right_horn_mid", "right_horn_tip"}, ["head"], 0.95, -24, 4, 1.7),
+    # Manuel der Dungeon Master (3.2.8; kein Mini-Boss – nur sein Bildnis entsteht wie bei ihnen)
+    "dungeon_master": ("dungeon_master", "dungeon_master", {"body", "chest", "head", "hat", "hat_mid", "hat_tip", "collar"}, ["head"],
+                       0.9, -26, 4, 1.5),
 }
+PHASES["dungeon_master"] = (0.6, 0.25)          # unter 60 % die zweite Phase, unter 25 % die dritte (Natürliche Zwanzig)
 
 
 def mini_portrait(element: str) -> Image.Image:
@@ -4156,6 +4166,96 @@ def mini_portrait(element: str) -> Image.Image:
                 op[x, y] = (10, 8, 12, 255)
     return out
 
+def deco_dungeon_master(img: Image.Image, pal: dict) -> None:
+    """Manuel der Dungeon Master (3.2.8): Hinter dem Medaillon steigt sein Spielleiterschirm nach rechts oben auf (drei Tafeln aus
+    dunklem Holz mit Pergament, auf der mittleren ein roter Drache), auf dem Rahmen sitzen Würfel – Sechser mit Augen und goldene
+    Zwanzigseiter im Wechsel –, unter der Leiste liegen gewürfelte Würfel. Als Spitze ein violett leuchtender Zwanzigseiter."""
+    px = img.load()
+    f2, f3 = c(pal, "f2"), c(pal, "f3")
+    gold, gold_dark = c(pal, "gold"), c(pal, "gold_dark")
+    wood, wood_dark = c(pal, "wood"), c(pal, "wood_dark")
+    paper, paper_dark = c(pal, "parchment"), c(pal, "parchment_dark")
+    red, ink = c(pal, "red"), c(pal, "ink")
+    bone, bone_dark = c(pal, "bone"), c(pal, "bone_dark")
+    top, bottom = BAR_Y - 3, BAR_Y + BAR_H + 2
+
+    def panel(cx: float, cy: float, ang: float, w: float, h: float, dragon: bool):
+        """Eine Tafel des Schirms (w x h um (cx, cy) gedreht): Holzrahmen, Pergament mit Tintenzeilen – nie über der Leiste."""
+        ca, sa = math.cos(ang), math.sin(ang)
+        for y in range(FRAME_H):
+            for x in range(FRAME_W):
+                if x >= BAR_X - 3 and y >= BAR_Y - 3:
+                    continue
+                dx, dy = x + 0.5 - cx, y + 0.5 - cy
+                u = dx * ca + dy * sa
+                v = -dx * sa + dy * ca
+                if abs(u) > w or abs(v) > h:
+                    continue
+                if abs(u) > w - 0.9 or abs(v) > h - 0.9:
+                    col = OUTLINE
+                elif abs(u) > w - 1.9 or abs(v) > h - 1.9:
+                    col = wood if (u + v) < 0 else wood_dark
+                else:
+                    col = mix(paper, paper_dark, 0.15 + 0.3 * (v + h) / (2 * h))
+                    if dragon and abs(u) < 2.6 and -2.5 < v < 1.0 and v > -2.5 + abs(u) * 0.6:
+                        col = red
+                    elif dragon and abs(u) < 1.2 and 1.5 < v < 3.0:
+                        col = gold
+                    elif not dragon and round(v + h) % 2 == 0 and abs(u) < w - 2.4:
+                        col = mix(col, ink, 0.55)
+                put(px, img, x, y, col)
+
+    # der Schirm: drei Tafeln, die mittlere vorn
+    panel(EMB_X + 19, EMB_Y - 12, math.radians(-18), 4.2, 6.0, False)
+    panel(EMB_X + 35, EMB_Y - 13, math.radians(14), 4.2, 6.0, False)
+    panel(EMB_X + 27, EMB_Y - 14, math.radians(-2), 5.0, 6.6, True)
+
+    def d6(x: int, y: int, pips: int):
+        """Ein kleiner Sechser (5 x 5): beinweiß mit dunklem Rand und seinen Augen."""
+        spots = {1: [(2, 2)], 2: [(1, 1), (3, 3)], 3: [(1, 1), (2, 2), (3, 3)], 4: [(1, 1), (3, 1), (1, 3), (3, 3)],
+                 5: [(1, 1), (3, 1), (2, 2), (1, 3), (3, 3)], 6: [(1, 1), (3, 1), (1, 2), (3, 2), (1, 3), (3, 3)]}[pips]
+        for gy in range(5):
+            for gx in range(5):
+                edge = gx in (0, 4) or gy in (0, 4)
+                col = OUTLINE if edge and (gx, gy) not in ((0, 0), (4, 0), (0, 4), (4, 4)) else None
+                if not edge:
+                    col = red if (gx, gy) in spots and pips == 1 else (OUTLINE if (gx, gy) in spots else (bone if gx + gy < 4 else bone_dark))
+                if col is not None:
+                    put(px, img, x + gx, y + gy, col)
+
+    def d20(x: int, y: int, r: int, fill, light, edge):
+        """Ein Zwanzigseiter als Sechseck (Spitze oben) mit einem Dreieck darin."""
+        for gy in range(-r, r + 1):
+            for gx in range(-r, r + 1):
+                inside = abs(gx) * 0.87 + abs(gy) * 0.5 <= r * 0.87 and abs(gy) <= r
+                if not inside:
+                    continue
+                border = abs(gx) * 0.87 + abs(gy) * 0.5 > r * 0.87 - 1.0 or abs(gy) == r
+                tri = gy >= -r * 0.5 and abs(gx) <= (gy + r * 0.5) * 0.62 + 0.3 and gy <= r * 0.5
+                tri_edge = tri and (abs(gx) > (gy + r * 0.5) * 0.62 - 0.8 or gy > r * 0.5 - 1)
+                col = OUTLINE if border else (edge if tri_edge else (light if tri else fill))
+                put(px, img, x + gx, y + gy, col)
+
+    # Würfel auf dem Rahmen: Sechser und kleine goldene Zwanzigseiter im Wechsel
+    for k, x in enumerate(range(BAR_X + 30, BAR_X + BAR_W - 8, 16)):
+        if k % 2 == 0:
+            d6(x - 2, top - 6, 1 + (k * 5) % 6)
+        else:
+            d20(x, top - 3, 3, gold_dark, gold, f3)
+    # gewürfelte Würfel unter der Leiste
+    for x in range(BAR_X + 6, BAR_X + BAR_W - 8, 13):
+        if hash01(x, 1013) > 0.45:
+            y = bottom + 1 + int(hash01(x, 1019) * 3)
+            if hash01(x, 1021) > 0.6:
+                d20(x + 2, y + 2, 2, c(pal, "f1"), f2, f3)
+            else:
+                d6(x, y, 1 + int(hash01(x, 1031) * 6) % 6)
+    # Spitze: ein leuchtender Zwanzigseiter
+    ex, ey = BAR_X + BAR_W + 5, BAR_Y + BAR_H // 2
+    d20(ex, ey, 4, c(pal, "f1"), f2, gold)
+    put(px, img, ex, ey + 1, f3)
+
+
 POST = {"schrolli": post_schrolli, "schrolli_true": post_schrolli, "schrolli_almighty": post_almighty,
         "world_eater": post_world_eater, "kraken": post_kraken, "keeper": post_keeper, "sea_witch": post_sea_witch,
         "soul_shepherd": post_soul_shepherd, "star_weaver": post_star_weaver, "ignara": post_ignara, "phasmor": post_phasmor,
@@ -4172,7 +4272,9 @@ DECOS = {"schrolli": deco_schrolli, "schrolli_true": deco_schrolli, "schrolli_al
          # die Mini-Bosse (2.0)
          "brood_mother": deco_web, "crypt_king": deco_ice, "rune_warden": deco_earth, "troll_father": deco_nature, "gorrak": deco_fire,
          "chorus_warden": deco_nature, "shadow_archivist": deco_shadow, "void_keeper": deco_lightning, "chain_lord": deco_chains,
-         "ghost_captain": deco_water, "thorn_queen": deco_nature, "minotaur": deco_earth}
+         "ghost_captain": deco_water, "thorn_queen": deco_nature, "minotaur": deco_earth,
+         # Manuel der Dungeon Master (3.2.8)
+         "dungeon_master": deco_dungeon_master}
 
 
 def frame(element: str, phases: tuple | None = None) -> Image.Image:
@@ -4261,6 +4363,15 @@ def fill_value(element: str, x: int, y: int) -> float:
         if edge < 0.07:
             return 0.82
         return 0.62 if cell else 0.36
+    if element == "dungeon_master":
+        # Würfelflächen: Dreiecke im Wechsel hell und dunkel (wie auf einem Zwanzigseiter), darin funkelnde Augen
+        row = y // 3
+        u = (x + row * 3) % 6
+        up = (row % 2 == 0) == (((x + row * 3) // 6) % 2 == 0)
+        tri = (u >= abs((y % 3) - (0 if up else 2)) * 1.5) and (u <= 6 - abs((y % 3) - (0 if up else 2)) * 1.5)
+        if hash01(x, y, 1201) > 0.975:
+            return 1.0
+        return (0.66 if tri else 0.38) + 0.08 * math.sin(tau * x / 64)
     if element in ("anni", "anni2"):
         # ein kaputtes Bild: Zeilen, verrutschte Blöcke (4 x 1), dazwischen helle Fehlerpixel
         block = hash01(x // 4 + (y % 3) * 7, y, 71)

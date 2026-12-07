@@ -169,6 +169,9 @@ public final class DungeonSpoils {
     /** Seit 3.2.7: Kompass der Tiefe – zeigt im Dungeon zum Tor des Wächters, danach zur Treppe hinab. */
     public static final DeferredItem<DepthCompassItem> DEPTH_COMPASS = item("depth_compass", DepthCompassItem::new,
             p -> p.stacksTo(1).rarity(Rarity.RARE), 2);
+    /** Seit 3.2.8: Manuels Würfel – nur Manuel der Dungeon Master lässt ihn fallen; geworfen bringt er Glück (oder einen Patzer). */
+    public static final DeferredItem<io.github.sirschrolli.kingdomsatwar.dungeon.spoils.MasterDieItem> MASTER_DIE = item("master_die",
+            io.github.sirschrolli.kingdomsatwar.dungeon.spoils.MasterDieItem::new, p -> p.stacksTo(1).rarity(Rarity.EPIC), 3);
 
     // =====================================================================================
     // Truhen, Trophäen, Schätze

@@ -984,12 +984,12 @@ public final class ModEntities {
     /** Manuel der Dungeon Master (3.2.8): vor den Schlünden der Dungeons, auf der höchsten Stufe am Ende als Gegner. */
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.DungeonMasterEntity>> DUNGEON_MASTER =
             ENTITIES.registerEntityType("dungeon_master", io.github.sirschrolli.kingdomsatwar.entity.dungeon.DungeonMasterEntity::new,
-                    MobCategory.MONSTER, builder -> builder.sized(0.8f, 2.25f).eyeHeight(1.95f).fireImmune().clientTrackingRange(12)
-                            .updateInterval(2));
+                    MobCategory.MONSTER, builder -> builder.sized(0.8f, 2.25f).eyeHeight(1.95f).nameTagOffset(3.05f).fireImmune()
+                            .clientTrackingRange(12).updateInterval(2));
     /** Manuels Zwanzigseiter (3.2.8): springt, zeigt seine Zahl und platzt. */
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.MasterDieEntity>> MASTER_DIE =
             ENTITIES.registerEntityType("master_die", io.github.sirschrolli.kingdomsatwar.entity.dungeon.MasterDieEntity::new,
-                    MobCategory.MISC, builder -> builder.sized(0.6f, 0.6f).clientTrackingRange(10).updateInterval(1));
+                    MobCategory.MISC, builder -> builder.sized(0.6f, 0.6f).noLootTable().noSave().clientTrackingRange(10).updateInterval(1));
     /** Das Spiegelbild (3.2.2): die Gestalt des Spielers mit einem Gegenstand aus seinem Inventar, nur mit demselben zu treffen. */
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity>> MIRROR_IMAGE =
             ENTITIES.registerEntityType("mirror_image", io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity::new,

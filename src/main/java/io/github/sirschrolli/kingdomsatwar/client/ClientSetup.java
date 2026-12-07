@@ -67,6 +67,7 @@ public final class ClientSetup {
         io.github.sirschrolli.kingdomsatwar.client.renderer.castle.CastleRenderers.registerLayers(event);
         io.github.sirschrolli.kingdomsatwar.client.renderer.arena.ArenaRenderers.registerLayers(event);
         io.github.sirschrolli.kingdomsatwar.client.renderer.serpent.SerpentRenderers.registerLayers(event);
+        io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.DungeonRenderers.registerLayers(event);
         io.github.sirschrolli.kingdomsatwar.client.renderer.creator.CreatorRenderers.registerLayers(event);
         io.github.sirschrolli.kingdomsatwar.client.renderer.siege.SiegeRenderers.registerLayers(event);
         event.registerLayerDefinition(io.github.sirschrolli.kingdomsatwar.client.armor.MonsterArmorLayer.LAYER,
@@ -262,6 +263,7 @@ public final class ClientSetup {
         io.github.sirschrolli.kingdomsatwar.client.renderer.castle.CastleRenderers.registerRenderers(event);
         io.github.sirschrolli.kingdomsatwar.client.renderer.arena.ArenaRenderers.registerRenderers(event);
         io.github.sirschrolli.kingdomsatwar.client.renderer.serpent.SerpentRenderers.registerRenderers(event);
+        io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.DungeonRenderers.registerRenderers(event);
         io.github.sirschrolli.kingdomsatwar.client.renderer.creator.CreatorRenderers.registerRenderers(event);
         io.github.sirschrolli.kingdomsatwar.client.renderer.siege.SiegeRenderers.registerRenderers(event);
         event.registerEntityRenderer(ModEntities.WILD_BOAR.get(), WildBoarRenderer::new);

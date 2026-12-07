@@ -686,6 +686,13 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         // das Spiegelbild (3.2.2): was es führt, ist nur eine Abschrift und zerspringt mit ihm; manchmal bleibt eine Scherbe
         this.add(ModEntities.MIRROR_IMAGE.get(), LootTable.lootTable()
                 .withPool(chance(io.github.sirschrolli.kingdomsatwar.registry.Mirrors.MIRROR_SHARD.get(), 0.5f)));
+        // Manuel der Dungeon Master (3.2.8, nur auf der höchsten Stufe): sein Würfel immer (es gibt ihn nur bei ihm), dazu Gold und
+        // Edelsteine; der Herzkristall nur selten
+        this.add(ModEntities.DUNGEON_MASTER.get(), LootTable.lootTable()
+                .withPool(exactly(io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.MASTER_DIE.get(), 1))
+                .withPool(material(ModItems.GOLD_COIN.get(), 3, 6))
+                .withPool(material(ModItems.GEMSTONE.get(), 1, 3))
+                .withPool(hearts(1)));
         this.realmLords();
     }
 

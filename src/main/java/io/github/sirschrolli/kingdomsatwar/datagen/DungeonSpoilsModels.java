@@ -65,6 +65,8 @@ final class DungeonSpoilsModels {
         ModModelProvider.flat(items, DungeonSpoils.TIDE_DAGGER.get());
         rimeBow(items, DungeonSpoils.RIME_BOW.get());
         depthCompass(items, DungeonSpoils.DEPTH_COMPASS.get());
+        // seit 3.2.8: Manuels Würfel
+        ModModelProvider.flat(items, DungeonSpoils.MASTER_DIE.get());
     }
 
     /** Der Raureifbogen: im Inventar das Bild, sonst plastisch; ruhend und drei Stufen gespannt (wie der Sternenbogen). */

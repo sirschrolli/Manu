@@ -977,6 +977,11 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .challenge().when("slain", p -> granted())
                 .text("Master of the Dungeon", "Herr des Dungeons", "Defeat the final foe of a dungeon and open its treasure vault",
                         "Besiege den Endgegner eines Dungeons und öffne seine Schatzkammer");
+        // Manuel der Dungeon Master (3.2.8): auf der höchsten Stufe am Ende des Dungeons besiegt (das meldet er selbst)
+        node("adventure/dungeon_master", "adventure/dungeon_boss", io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.MASTER_DIE)
+                .challenge().when("slain", p -> granted())
+                .text("Natural Twenty", "Natürliche Zwanzig", "Make a dungeon as hard as it gets – and defeat Manuel the Dungeon Master at its end",
+                        "Mach einen Dungeon so schwer es geht – und besiege an seinem Ende Manuel den Dungeon Master");
         // die Herberge (3.2.6): eine Nacht im gemieteten Zimmer durchschlafen (das meldet Inn)
         node("adventure/inn_rest", "adventure/root", io.github.sirschrolli.kingdomsatwar.registry.Inns.INN_REGISTER)
                 .when("rested", p -> granted())

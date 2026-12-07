@@ -211,6 +211,10 @@ public final class BossBarRenderer {
         // MissMystik, die Feen-Zauberkünstlerin: violetter Samt mit Goldsaum, Zauberkarten, Harlekin-Rauten
         STYLES.put("mystic", style("mystic", 0xE88AFF, new float[] {0.6f, 0.3f},
                 new Motes(Drift.CONFETTI, 4.0f, 0xFF7AC8, 0x4AE0E8, 0xFFD86A, 0xFBF7FF), new Motes(Drift.TWINKLE, 1.0f, 0xFFFFFF)));
+        // Manuel der Dungeon Master (3.2.8): violetter Samt mit Goldsaum, sein Spielleiterschirm, Würfel auf und unter der Leiste, ein
+        // Zwanzigseiter als Spitze; die Füllung aus Würfelflächen; unter 60 % die zweite Phase, unter 25 % die Natürliche Zwanzig
+        STYLES.put("dungeon_master", style("dungeon_master", 0xC79BFF, new float[] {0.6f, 0.25f},
+                new Motes(Drift.TWINKLE, 3.0f, 0xF6ECFF, 0xC79BFF, 0xB07CFF), new Motes(Drift.GLITTER, 1.2f, 0xFFD35A, 0xFFF0B0)));
         // Anni der Troll: dunkles Metall mit Farbsäumen, der Bannhammer mit fehlender Textur, ein kaputtes Bild als Füllung
         STYLES.put("anni", style("anni", 0xF800F8, new float[] {0.5f}, new Motes(Drift.GLITCH, 7.0f, 0xF800F8, 0x22D8E8, 0x40FF70, 0xFFD400)));
         // Anni 2.0 (aus der Sicherung wiederhergestellt): derselbe Rahmen, aber alles in Alarmrot

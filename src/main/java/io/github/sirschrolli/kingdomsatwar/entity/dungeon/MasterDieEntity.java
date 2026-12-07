@@ -39,6 +39,8 @@ public class MasterDieEntity extends Entity {
     private boolean lucky;
     private int bounces;
     private int rolledAt = -1;
+    /** Im Client: wann die Zahl fiel (danach liegt er still und glüht bis zum Platzen auf). */
+    public int clientRolledAt = -1;
 
     public MasterDieEntity(EntityType<? extends MasterDieEntity> type, Level level) {
         super(type, level);
@@ -47,6 +49,14 @@ public class MasterDieEntity extends Entity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DATA_ROLL, 0);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (DATA_ROLL.equals(key) && this.roll() > 0 && this.clientRolledAt < 0) {
+            this.clientRolledAt = this.tickCount;
+        }
     }
 
     /** Was er zeigt (0: er rollt noch). */

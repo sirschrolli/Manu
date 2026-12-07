@@ -41,7 +41,8 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               quetzara, quetzara_segment, quetzara_tail, quetzara_feather, venom_glob,
                               schrolli, seraphling, divine_spear, divine_feather, divine_halo, divine_planet,
                               snow_leopard, primeval_elk, storm_gull, griffin, ember_salamander, mire_snapper, flamingo, butterfly,
-                              mud_ball, vampire, raven, owl)
+                              mud_ball, vampire, raven, owl,
+                              dungeon_master, master_die)
 from entitygen.paint import paint_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -290,8 +291,9 @@ def main():
                 breeze.PALETTES, preview)
     write_model(breeze_wind, "BreezeWindGeometry", "Geometrie des Windgeists (Wind-Ebene mit nahtlos rollender Textur).",
                 "breeze/wind", breeze_wind.PALETTES, preview)
-    wind_img, _ = breeze_wind.full_texture()               # die Wind-Textur rollt: das ganze Bild, nicht nur die Flächen
-    wind_img.save(TEX / "breeze/wind" / "windgeist.png")
+    if not ONLY or "BreezeWindGeometry" in ONLY:
+        wind_img, _ = breeze_wind.full_texture()           # die Wind-Textur rollt: das ganze Bild, nicht nur die Flächen
+        wind_img.save(TEX / "breeze/wind" / "windgeist.png")
     write_model(creaking, "CreakingGeometry", "Geometrie des Knorz (Knochen wie beim Vanilla-Knarz, Geweih aus Ästen).", "creaking",
                 creaking.PALETTES, preview)
     write_model(warden, "WardenGeometry", "Geometrie des Tiefenhüters (Knochen wie beim Vanilla-Wärter, Hörner statt Fühler).",
@@ -567,6 +569,13 @@ def main():
                 "schrolli/shots", divine_halo.PALETTES, preview)
     write_model(divine_planet, "DivinePlanetGeometry", "Geometrie einer Welt der Schöpfung (Knochen \"planet\" und \"ring\").",
                 "schrolli/planet", divine_planet.PALETTES, preview, same_seed=True)
+    # Manuel der Dungeon Master (3.2.8)
+    write_model(dungeon_master, "DungeonMasterGeometry",
+                "Geometrie Manuels des Dungeon Masters (3.2.8): Mantel, Umhang, Spitzhut, Regelwerk (book) in der linken Hand, schwebender "
+                "Zwanzigseiter (die); nur im Kampf sichtbar: der Spielleiterschirm (screen mit screen_left und screen_right).",
+                "dungeon_master", dungeon_master.PALETTES, preview)
+    write_model(master_die, "MasterDieGeometry", "Geometrie von Manuels Würfel (3.2.8; Knochen \"die\" mit dem verdrehten \"twist\").",
+                "dungeon_master", master_die.PALETTES, preview)
 
 
 if __name__ == "__main__":
