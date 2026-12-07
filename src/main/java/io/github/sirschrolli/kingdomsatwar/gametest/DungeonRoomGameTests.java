@@ -359,6 +359,24 @@ final class DungeonRoomGameTests {
      * niemand mehr in der Halle, hebt es sich, und der Wächter erholt sich ganz. Draußen tragen die Flügel wieder. Beim zweiten Mal
      * fällt das Gitter wieder – und nach dem Sieg hebt es sich, mit dem Gitter hinter dem Wächter.
      */
+    /** Der Platz draußen dicht vor der Mitte des Fallgitters (in der untersten Reihe) – oder {@code null}. */
+    private static BlockPos front(ServerLevel level, DungeonWorlds.Dungeon dungeon, Room lair, List<BlockPos> bars) {
+        int low = bars.stream().mapToInt(BlockPos::getY).min().orElse(0);
+        List<BlockPos> bottom = bars.stream().filter(b -> b.getY() == low).toList();
+        if (bottom.isEmpty()) {
+            return null;
+        }
+        BlockPos middle = bottom.get(bottom.size() / 2);
+        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            BlockPos pos = middle.relative(d);
+            if (level.getBlockState(pos).isAir() && level.getBlockState(pos.above()).isAir()
+                    && DungeonRealm.room(dungeon.plan(), dungeon.index(), pos.getX() + 0.5, pos.getY() + 0.1, pos.getZ() + 0.5) != lair) {
+                return pos;
+            }
+        }
+        return null;
+    }
+
     private static void lockIn(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         DungeonWorlds.standIn(Level.OVERWORLD);
@@ -374,7 +392,15 @@ final class DungeonRoomGameTests {
         ServerPlayer player = MageGameTests.survivalPlayer(helper, "test-dungeon-lock", new EmbeddedChannel[1], 0);
         player.getAbilities().invulnerable = true;
         player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.ELYTRA));
-        Runnable cleanup = () -> level.getServer().getPlayerList().remove(player);
+        // (seit 3.3.2: einer, der zu spät kommt – das Gitter lässt ihn ein)
+        ServerPlayer[] late = new ServerPlayer[1];
+        Runnable cleanup = () -> {
+            level.getServer().getPlayerList().remove(player);
+            if (late[0] != null) {
+                level.getServer().getPlayerList().remove(late[0]);
+                late[0] = null;
+            }
+        };
         DungeonGameTests.check(helper, cleanup, !bars.isEmpty(), "vor der Wächterhalle ist kein großes Tor");
         for (BlockPos bar : bars) {
             DungeonGameTests.check(helper, cleanup, level.getBlockState(bar).isAir(), "das große Tor ist schon zu: " + level.getBlockState(bar));
@@ -397,6 +423,21 @@ final class DungeonRoomGameTests {
                     player.startFallFlying();
                 })
                 .thenWaitUntil(() -> helper.assertTrue(!player.isFallFlying(), "im Dungeon gleitet der Spieler mit Elytren"))
+                .thenExecute(() -> {
+                    // seit 3.3.2: hinein kommt man immer – wer draußen dicht vor dem Gitter steht, den lässt es ein
+                    BlockPos front = front(level, dungeon, lair, bars);
+                    DungeonGameTests.check(helper, cleanup, front != null, "vor dem Fallgitter ist kein Platz");
+                    late[0] = MageGameTests.survivalPlayer(helper, "test-dungeon-late", new EmbeddedChannel[1], 0);
+                    late[0].getAbilities().invulnerable = true;
+                    DungeonGameTests.teleport(late[0], front);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(late[0] != null && DungeonRealm.room(plan, dungeon.index(), late[0].getX(),
+                        late[0].getY() + 0.1, late[0].getZ()) == lair, "das Fallgitter lässt den, der zu spät kommt, nicht ein"))
+                .thenExecute(() -> {
+                    DungeonGameTests.check(helper, cleanup, dungeon.locked(0), "das Fallgitter hebt sich, als einer hineinkommt");
+                    level.getServer().getPlayerList().remove(late[0]);
+                    late[0] = null;
+                })
                 .thenExecute(() -> {
                     LivingEntity guardian = DungeonGameTests.guardian(level, dungeon, 0);
                     DungeonGameTests.check(helper, cleanup, guardian != null, "kein Wächter in der Halle");

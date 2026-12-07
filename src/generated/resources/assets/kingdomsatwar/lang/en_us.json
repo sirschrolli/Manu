@@ -22908,6 +22908,7 @@
   "message.kingdomsatwar.dragon_retreat": "%s is badly wounded and breaks off the attack",
   "message.kingdomsatwar.dragon_ride_hint": "%s: take off / climb · %s: breath · %s: dismount",
   "message.kingdomsatwar.dungeon.abyss": "The abyss spits you back out.",
+  "message.kingdomsatwar.dungeon.admitted": "The portcullis lets you in – out only once the guardian falls!",
   "message.kingdomsatwar.dungeon.altar_blessed": "The altar accepts your offering – blessing of the altar!",
   "message.kingdomsatwar.dungeon.altar_great": "A great offering – the altar's great blessing!",
   "message.kingdomsatwar.dungeon.altar_spent": "The altar is sated.",

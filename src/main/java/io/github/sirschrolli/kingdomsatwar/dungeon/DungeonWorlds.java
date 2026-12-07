@@ -1475,7 +1475,63 @@ public final class DungeonWorlds {
             } else if (!inside && locked) {
                 unlock(realm, dungeon, floor, true);
                 worlds.save(realm.getServer());
+            } else if (locked) {
+                // seit 3.3.2: hinein kommt man immer – nur nicht hinaus
+                admit(realm, dungeon, floor, lair);
             }
+        }
+    }
+
+    /**
+     * Seit 3.3.2 sperrt das Fallgitter nur in eine Richtung: Wer draußen dicht davor steht (wer zu spät kommt, wer am Schrein
+     * wiederbelebt wurde), den lässt es durch – anderthalb Schritte in die Halle. Hinaus geht es erst, wenn der Wächter fällt.
+     */
+    static void admit(ServerLevel realm, Dungeon dungeon, int floor, Room lair) {
+        List<BlockPos> bars = DungeonBuilder.bossDoorBars(dungeon.plan(), dungeon.index, floor);
+        if (bars.isEmpty()) {
+            return;
+        }
+        int y0 = DungeonRealm.floorY(floor);
+        BlockPos middle = bars.get(bars.size() / 2);
+        // (das Gitter steht quer zur x- oder zur z-Achse; die Halle liegt auf einer Seite davon)
+        boolean crossX = bars.getFirst().getX() == bars.getLast().getX();
+        Direction in = null;
+        for (Direction d : crossX ? new Direction[] {Direction.EAST, Direction.WEST} : new Direction[] {Direction.SOUTH, Direction.NORTH}) {
+            BlockPos probe = middle.relative(d, 2);
+            if (DungeonRealm.room(dungeon.plan(), dungeon.index, probe.getX() + 0.5, y0 + 0.1, probe.getZ() + 0.5) == lair) {
+                in = d;
+                break;
+            }
+        }
+        if (in == null) {
+            return;
+        }
+        int lo = Integer.MAX_VALUE;
+        int hi = Integer.MIN_VALUE;
+        for (BlockPos bar : bars) {
+            int along = crossX ? bar.getZ() : bar.getX();
+            lo = Math.min(lo, along);
+            hi = Math.max(hi, along);
+        }
+        double plate = (crossX ? middle.getX() : middle.getZ()) + 0.5;
+        int sign = crossX ? in.getStepX() : in.getStepZ();
+        for (ServerPlayer player : List.copyOf(realm.players())) {
+            if (player.isSpectator() || !player.isAlive()) {
+                continue;
+            }
+            double depth = ((crossX ? player.getX() : player.getZ()) - plate) * sign;
+            double along = crossX ? player.getZ() : player.getX();
+            if (depth >= 0.0 || depth < -1.7 || along < lo - 0.2 || along > hi + 1.2 || Math.abs(player.getY() - y0) > 1.2) {
+                continue;
+            }
+            double cross = plate + sign * 1.5;
+            double mid = (lo + hi + 1) / 2.0;
+            Vec3 to = crossX ? new Vec3(cross, y0, mid) : new Vec3(mid, y0, cross);
+            player.teleport(new TeleportTransition(realm, to, Vec3.ZERO, in.toYRot(), player.getXRot(), TeleportTransition.DO_NOTHING));
+            player.resetFallDistance();
+            realm.playSound(null, BlockPos.containing(to), SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 1.2f, 0.7f);
+            realm.sendParticles(ParticleTypes.CRIT, to.x, to.y + 1.0, to.z, 12, 0.4, 0.6, 0.4, 0.05);
+            player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.dungeon.admitted").withStyle(ChatFormatting.RED));
         }
     }
 

@@ -212,5 +212,8 @@ daraus eine Sanduhr aus 12 × 22 Bildpunkten rechts in der Mitte, rechnet zwisch
 verschwindet zwei Sekunden nach der letzten (`DungeonCollapse.clock` sagt, was sie zeigt). **Stärkere Wächter:** `DungeonFurnisher`
 `GUARDIAN_HEALTH` 0,25 + `GUARDIAN_HEALTH_PER_FLOOR` 0,125 je Ebene, `GUARDIAN_DAMAGE` 0,15 + `GUARDIAN_DAMAGE_PER_FLOOR` 0,075;
 der Endgegner `BOSS_HEALTH` 1,0 und `BOSS_DAMAGE` 0,4 (alles als Anteil unter `DEPTH_MODIFIER`; bis 3.3.1 0,1/0,05 je Ebene und
-0,6/0,25). Spieltests `dungeon_special_rank`, `dungeon_special_goblin` (auch die Stärke der Wächter), `dungeon_special_clock`,
-`boss_bar_range`. Vorführung: `tiefe`.
+0,6/0,25). **Hinein immer, hinaus nicht:** Ist das Fallgitter einer Wächterhalle gefallen, ruft `lockTick` alle zehn Ticks
+`DungeonWorlds.admit` – wer draußen höchstens 1,7 Blöcke vor dem Gitter in dessen Breite steht, kommt anderthalb Schritte hinein (die
+Halle liegt auf der Seite, auf der `DungeonRealm.room` sie findet). Spieltests `dungeon_special_rank`, `dungeon_special_goblin` (auch
+die Stärke der Wächter), `dungeon_special_clock`, `dungeon_lock_in` (auch einer, der zu spät kommt), `boss_bar_range`. Vorführung:
+`tiefe`.

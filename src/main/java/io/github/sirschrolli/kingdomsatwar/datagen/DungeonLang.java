@@ -330,6 +330,8 @@ final class DungeonLang {
         text.add(m + "layout", "%s · %s levels", "%s · %s Ebenen");
         text.add(m + "locked_in", "The portcullis crashes down behind you – no way out until the guardian falls!",
                 "Hinter dir kracht das Fallgitter herab – kein Weg hinaus, bis der Wächter fällt!");
+        text.add(m + "admitted", "The portcullis lets you in – out only once the guardian falls!",
+                "Das Fallgitter lässt dich ein – hinaus erst, wenn der Wächter fällt!");
         text.add(m + "abyss", "The abyss spits you back out.", "Der Abgrund speit dich wieder aus.");
         text.add(m + "renewed", "This dungeon has changed from the ground up – it casts you out.",
                 "Dieser Dungeon hat sich von Grund auf verändert – er speit dich aus.");
