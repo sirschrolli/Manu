@@ -149,7 +149,7 @@ public final class DungeonFurnisher {
     }
 
     /** Vertauschte Hebel: Hat dieser Raum eine Nische mit eiserner Tür und einen Hebel daneben (jeder dritte schlichte Raum)? */
-    static boolean leverRoom(Room room) {
+    public static boolean leverRoom(Room room) {
         return (room.kind == Kind.CHAMBER || room.kind == Kind.GUARD || room.kind == Kind.TREASURE || room.kind == Kind.SHRINE || room.kind == Kind.HALL)
                 && Math.floorMod(room.id * 5 + 1, 3) == 0;
     }

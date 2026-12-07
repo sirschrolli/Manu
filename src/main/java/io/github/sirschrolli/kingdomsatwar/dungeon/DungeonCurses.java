@@ -755,7 +755,7 @@ public final class DungeonCurses {
     }
 
     /** Nimmt einer Truhe die Hälfte ihrer Stapel (mit dem Talisman ein Viertel) – welche, entscheidet der Ort. */
-    static void halve(net.minecraft.world.Container chest, long seed, boolean weak) {
+    public static void halve(net.minecraft.world.Container chest, long seed, boolean weak) {
         List<Integer> full = new ArrayList<>();
         for (int k = 0; k < chest.getContainerSize(); k++) {
             if (!chest.getItem(k).isEmpty()) {
@@ -817,7 +817,7 @@ public final class DungeonCurses {
     }
 
     /** Die eiserne Tür der Nische eines Raums (Fuß der Tür) – oder {@code null}, wenn der Raum noch nicht steht. */
-    static @Nullable BlockPos nicheDoor(ServerLevel level, DungeonWorlds.Dungeon dungeon, Room room) {
+    public static @Nullable BlockPos nicheDoor(ServerLevel level, DungeonWorlds.Dungeon dungeon, Room room) {
         BlockPos corner = DungeonRealm.corner(dungeon.index());
         int y0 = DungeonRealm.floorY(room.floor);
         for (int x = DungeonBuilder.x0(room); x <= DungeonBuilder.x1(room); x++) {
@@ -857,7 +857,8 @@ public final class DungeonCurses {
             return;
         }
         ServerLevel level = player.level();
-        player.hurtServer(level, player.damageSources().inFire(), truth(player) ? 1.0f : 2.0f);
+        // (ein Zauber, kein Feuer: Feuerschutz hilft nicht, und es brennt auch, wo Feuer keinen Schaden tut)
+        player.hurtServer(level, player.damageSources().magic(), truth(player) ? 1.0f : 2.0f);
         level.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY(0.5), player.getZ(), 10, 0.3, 0.4, 0.3, 0.02);
         level.sendParticles(ParticleTypes.WAX_ON, player.getX(), player.getY(0.6), player.getZ(), 6, 0.3, 0.3, 0.3, 0.05);
         say(player, "cursed_gold", ChatFormatting.GOLD);
@@ -887,7 +888,7 @@ public final class DungeonCurses {
     }
 
     /** Katzengold (beim Hinausgehen, bevor die Beute ihm gehört): Die Hälfte der Goldbarren aus den Truhen war Kupfer. */
-    static void foolsGold(ServerPlayer player) {
+    public static void foolsGold(ServerPlayer player) {
         Inventory inventory = player.getInventory();
         int copper = 0;
         RandomSource random = player.getRandom();
@@ -1307,5 +1308,20 @@ public final class DungeonCurses {
     /** Für die Spieltests: wie viele Fluten laufen. */
     public static int floods() {
         return FLOODS.size();
+    }
+
+    /** Für die Spieltests: das verfluchte Gold brennt jetzt (sonst einmal je Minute). */
+    public static void burnNow(ServerPlayer player) {
+        burn(player);
+    }
+
+    /** Für die Spieltests: ein Stück Beute zerfällt jetzt (sonst bei manchem harten Treffer). */
+    public static void crumbleNow(ServerPlayer player) {
+        crumble(player);
+    }
+
+    /** Für die Spieltests: Der Sand der Sanduhr ist jetzt verronnen. */
+    public static void expireNow(ServerPlayer player) {
+        hourglass(player, HOURGLASS_TICKS);
     }
 }

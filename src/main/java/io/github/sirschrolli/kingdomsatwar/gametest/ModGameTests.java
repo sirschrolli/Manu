@@ -272,6 +272,7 @@ public final class ModGameTests {
         DungeonLootGameTests.init(); // seit 3.2.7: Dungeon-Beute
         DungeonMasterGameTests.init(); // seit 3.2.8: Manuel der Dungeon Master
         DungeonTraderGameTests.init(); // seit 3.2.9: der Dungeonhändler und seine Karten
+        DungeonCurseGameTests.init();  // seit 3.2.10: die neuen Flüche
         CuisineGameTests.init();   // seit 2.0: die Küche der Welten
         BreweryGameTests.init();   // seit 2.2: die Brauerei
         PantryGameTests.init();    // seit 2.2: Räucherei und Vorrat
@@ -466,6 +467,7 @@ public final class ModGameTests {
         DungeonLootGameTests.register(event, environment);
         DungeonMasterGameTests.register(event, environment);
         DungeonTraderGameTests.register(event, environment);
+        DungeonCurseGameTests.register(event, environment);
         CuisineGameTests.register(event, environment);
         BreweryGameTests.register(event, environment);
         PantryGameTests.register(event, environment);

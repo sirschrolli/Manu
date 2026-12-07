@@ -586,6 +586,16 @@ public final class DungeonGroupCurses {
         }
     }
 
+    /** Für die Spieltests: Ist er auf seiner Ebene der Auserwählte? */
+    public static boolean isChosen(DungeonWorlds.Dungeon dungeon, List<ServerPlayer> party, ServerPlayer player) {
+        return chosen(dungeon, party, floorOf(player)) == player;
+    }
+
+    /** Für die Spieltests: ein Takt dieses Gruppenfluchs (sonst alle zehn Ticks aus DungeonWorlds). */
+    public static void tickFor(ServerLevel realm, DungeonWorlds.Dungeon dungeon, DungeonBane bane, List<ServerPlayer> party) {
+        tick(realm, dungeon, bane, party);
+    }
+
     /** Für die Spieltests: was nur im Dungeon galt, vergessen (die Hallen der Spiegelbande, die Ansagen). */
     public static void reset() {
         HALLS.clear();

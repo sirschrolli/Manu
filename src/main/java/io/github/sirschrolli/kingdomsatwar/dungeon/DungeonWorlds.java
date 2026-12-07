@@ -625,9 +625,18 @@ public final class DungeonWorlds {
      * ersetzt).
      */
     public Dungeon createAt(int index, ResourceKey<Level> level, BlockPos gate, DungeonTheme theme, long seed, DungeonBane bane) {
+        return this.createAt(index, level, gate, theme, seed, List.of(bane));
+    }
+
+    /** Seit 3.2.10, für Tests: mit mehreren Flüchen zugleich (der erste ist der seine, die anderen wie von Manuel dazugewürfelt). */
+    public Dungeon createAt(int index, ResourceKey<Level> level, BlockPos gate, DungeonTheme theme, long seed, List<DungeonBane> banes) {
         this.dungeons.removeIf(d -> d.index == index);
-        Dungeon dungeon = new Dungeon(index, seed, theme, level, gate, 0, bane.id(), false, 0, List.of(), List.of(), Optional.empty(), List.of(),
-                Optional.of(Progress.fresh()), Mastery.NONE);
+        List<String> extra = new ArrayList<>();
+        for (DungeonBane bane : banes.subList(1, banes.size())) {
+            extra.add(bane.id());
+        }
+        Dungeon dungeon = new Dungeon(index, seed, theme, level, gate, 0, banes.getFirst().id(), false, 0, List.of(), List.of(), Optional.empty(),
+                List.of(), Optional.of(Progress.fresh()), extra.isEmpty() ? Mastery.NONE : new Mastery(0, extra, 0));
         this.dungeons.add(dungeon);
         this.next = Math.max(this.next, index + 1);
         this.choices.removeIf(c -> c.level() == level && c.gate().closerThan(gate, SAME_GATE));
