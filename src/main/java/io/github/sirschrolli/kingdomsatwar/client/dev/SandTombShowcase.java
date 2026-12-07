@@ -508,39 +508,42 @@ final class SandTombShowcase {
                 toCenter = d;
             }
         }
-        double height = pharaoh ? 4.4 : 3.6;
+        double[] heights = pharaoh ? new double[] {4.4, 3.4, 2.6} : new double[] {3.6, 2.8, 2.2};
+        double height = heights[0];
         Vec3 head = at.add(0.0, pharaoh ? 2.0 : 1.5, 0.0);
         Vec3 dir = null;
         Vec3 eye = null;
         Vec3[] guests = null;
-        // (je Richtung der weiteste freie Platz in der Halle; am besten weit weg und von der Mitte her – sonst stehen die Gefährten
-        // groß im Bild)
-        double best = Double.NEGATIVE_INFINITY;
-        List<Vec3> order = directions(toCenter);
-        for (int n = 0; n < order.size(); n++) {
-            Vec3 d = order.get(n);
-            Vec3 side = new Vec3(d.z, 0.0, -d.x);
-            Vec3 g1 = ground(realm, at.add(d.scale(3.8)).add(side.scale(1.5)));
-            Vec3 g2 = ground(realm, at.add(d.scale(4.4)).add(side.scale(-1.6)));
-            if (g1 == null || g2 == null) {
+        // (je Richtung der weiteste freie Platz in der Halle, notfalls etwas tiefer – unter den Kronleuchtern durch; am besten weit weg
+        // und von vorn: Der Wächter blickt vom Podest den Läufer hinab in seine Halle. Verdeckt ihn von dort eine Säule halb, tritt er
+        // auf seinem Podest einen Schritt zur Seite.)
+        Vec3 front = pharaoh ? toCenter : facing(realm, boss);
+        List<Vec3> order = directions(front);
+        double[] box = {rx0, rx1, rz0, rz1};
+        Vec3 lateral = new Vec3(front.z, 0.0, -front.x).normalize();
+        StringBuilder why = new StringBuilder();
+        View view = null;
+        for (double shift : pharaoh ? new double[] {0.0} : new double[] {0.0, 1.0, -1.0}) {
+            Vec3 spot = at.add(lateral.scale(shift));
+            why.append(String.format(Locale.ROOT, " {Schritt %.0f}", shift));
+            if (shift != 0.0 && !fits(realm, spot, at, boss.getBbHeight())) {
+                why.append(" kein Platz");
                 continue;
             }
-            for (double reach = pharaoh ? 13.0 : 11.0; reach >= 6.5; reach -= 0.5) {
-                Vec3 e = at.add(d.scale(reach)).add(0.0, height, 0.0);
-                if (e.x < rx0 || e.x > rx1 || e.z < rz0 || e.z > rz1) {
-                    continue;
-                }
-                if (free(realm, e) && sees(realm, e, head) && sees(realm, e, g1.add(0.0, 1.5, 0.0)) && sees(realm, e, g2.add(0.0, 1.5, 0.0))) {
-                    // (weiter als acht Blöcke bringt nichts mehr; dann zählt die Richtung)
-                    double score = Math.min(reach, 8.0) - 0.75 * n;
-                    if (score > best) {
-                        best = score;
-                        dir = d;
-                        eye = e;
-                        guests = new Vec3[] {g1, g2};
-                    }
-                    break;
-                }
+            View v = view(realm, boss, spot, pharaoh ? 2.0 : 1.5, heights, order, box, pharaoh ? 13.0 : 11.0, why);
+            if (v != null && (view == null || v.score() - 0.6 * Math.abs(shift) > view.score())) {
+                view = new View(v.dir(), v.eye(), v.guests(), v.score() - 0.6 * Math.abs(shift), spot);
+            }
+        }
+        KingdomsAtWar.LOGGER.info("[Showcase] Sandgrab: Blicke auf {}:{}", boss.getName().getString(), why);
+        if (view != null) {
+            dir = view.dir();
+            eye = view.eye();
+            guests = view.guests();
+            if (view.spot().distanceToSqr(at) > 0.01) {
+                at = view.spot();
+                head = at.add(0.0, pharaoh ? 2.0 : 1.5, 0.0);
+                boss.teleportTo(at.x, at.y, at.z);
             }
         }
         if (dir == null) {
@@ -578,6 +581,117 @@ final class SandTombShowcase {
         tp(level, self(level, stage), eye, head);
         KingdomsAtWar.LOGGER.info("[Showcase] Sandgrab: {} bei {}, Raum {}, Blick aus {} ({})", boss.getName().getString(), at,
                 room == null ? "?" : room.kind, eye, dir);
+    }
+
+    /** Ein Blick auf den Endgegner: aus welcher Richtung, von wo, wo die Gefährten stehen, wie gut – und wo er dafür steht. */
+    private record View(Vec3 dir, Vec3 eye, Vec3[] guests, double score, Vec3 spot) {}
+
+    /**
+     * Der beste Blick auf den Endgegner, wenn er bei {@code at} steht ({@code null}: keiner frei): je Richtung der weiteste freie Platz
+     * in der Halle (innerhalb {@code box}: x0, x1, z0, z1), in einer der Höhen; man sieht ihn ganz – Kopf, Schultern, Hüften – und beide
+     * Gefährten vor ihm.
+     */
+    private static View view(ServerLevel realm, Mob boss, Vec3 at, double look, double[] heights, List<Vec3> order, double[] box, double maxReach,
+            StringBuilder why) {
+        double tall = boss.getBbHeight();
+        double wide = Math.max(0.75, boss.getBbWidth() / 2.0 + 0.3);
+        Vec3 head = at.add(0.0, look, 0.0);
+        View best = null;
+        for (int n = 0; n < order.size(); n++) {
+            Vec3 d = order.get(n);
+            Vec3 side = new Vec3(d.z, 0.0, -d.x);
+            Vec3 g1 = ground(realm, at.add(d.scale(3.8)).add(side.scale(1.5)));
+            Vec3 g2 = ground(realm, at.add(d.scale(4.4)).add(side.scale(-1.6)));
+            why.append(String.format(Locale.ROOT, " [%.1f %.1f]", d.x, d.z));
+            if (g1 == null || g2 == null) {
+                why.append(" kein Stand");
+                continue;
+            }
+            Vec3[] body = {head, at.add(0.0, tall * 0.85, 0.0), at.add(side.scale(wide)).add(0.0, tall * 0.65, 0.0),
+                    at.add(side.scale(-wide)).add(0.0, tall * 0.65, 0.0), at.add(side.scale(wide * 0.7)).add(0.0, tall * 0.35, 0.0),
+                    at.add(side.scale(-wide * 0.7)).add(0.0, tall * 0.35, 0.0)};
+            boolean found = false;
+            String reason = " außerhalb";
+            for (double reach = maxReach; reach >= 6.0 && !found; reach -= 0.5) {
+                for (double h : heights) {
+                    Vec3 e = at.add(d.scale(reach)).add(0.0, h, 0.0);
+                    if (e.x < box[0] || e.x > box[1] || e.z < box[2] || e.z > box[3]) {
+                        break;
+                    }
+                    if (!free(realm, e)) {
+                        reason = " im Block";
+                        continue;
+                    }
+                    boolean all = true;
+                    for (Vec3 point : body) {
+                        all &= sees(realm, e, point);
+                    }
+                    if (!all) {
+                        reason = " verdeckt";
+                        continue;
+                    }
+                    if (!sees(realm, e, g1.add(0.0, 1.5, 0.0)) || !sees(realm, e, g2.add(0.0, 1.5, 0.0))) {
+                        reason = " Gäste verdeckt";
+                        continue;
+                    }
+                    // (weiter als acht Blöcke bringt nichts mehr; dann zählt die Richtung, und höher ist besser)
+                    double score = Math.min(reach, 8.0) - 0.75 * n - 0.4 * (heights[0] - h);
+                    why.append(String.format(Locale.ROOT, " %.1f/%.1f", reach, h));
+                    if (best == null || score > best.score()) {
+                        best = new View(d, e, new Vec3[] {g1, g2}, score, at);
+                    }
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                why.append(reason);
+            }
+        }
+        return best;
+    }
+
+    /** Hat der Endgegner bei {@code spot} Platz – auf demselben Boden wie bei {@code at}, so hoch, wie er ist? */
+    private static boolean fits(ServerLevel realm, Vec3 spot, Vec3 at, double tall) {
+        BlockPos feet = BlockPos.containing(spot.x, at.y + 0.1, spot.z);
+        BlockState below = realm.getBlockState(feet.below());
+        if (below.getCollisionShape(realm, feet.below()).isEmpty()) {
+            return false;
+        }
+        for (int k = 0; k < Math.ceil(tall); k++) {
+            if (!open(realm, feet.above(k))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Wohin der Wächter von seinem Podest blickt: den Läufer hinab, der vor dem Podest in die Halle führt (sonst wohin er schaut, auf die
+     * nächste Achse gedreht).
+     */
+    private static Vec3 facing(ServerLevel realm, Mob boss) {
+        Vec3 at = boss.position();
+        Vec3 bestDir = null;
+        int most = 0;
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            int carpets = 0;
+            for (int k = 2; k <= 7; k++) {
+                BlockPos pos = BlockPos.containing(at.x + direction.getStepX() * k, at.y - 1.0, at.z + direction.getStepZ() * k);
+                if (realm.getBlockState(pos).is(net.minecraft.tags.BlockTags.WOOL_CARPETS)) {
+                    carpets++;
+                }
+            }
+            if (carpets > most) {
+                most = carpets;
+                bestDir = new Vec3(direction.getStepX(), 0.0, direction.getStepZ());
+            }
+        }
+        if (bestDir != null) {
+            return bestDir;
+        }
+        Vec3 look = Vec3.directionFromRotation(0.0f, boss.getYRot());
+        return Math.abs(look.x) > Math.abs(look.z) ? new Vec3(Math.signum(look.x), 0.0, 0.0) : new Vec3(0.0, 0.0, Math.signum(look.z));
     }
 
     /** Die Blickrichtungen, die beste zuerst: zur Mitte der Halle hin, dann nach und nach davon weg (die Achsen und schräg). */
