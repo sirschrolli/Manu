@@ -638,6 +638,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Dungeonhändler und Dungeonkarten (3.2.9): der Stand des Dungeonhändlers am Dorfplatz bei Tag und bei Nacht; der Händler hinter Schädel, Kerzen und Seelenlaterne; seine drei Gesichter; das Handelsfenster mit Karte, Gewölbeschlüssel, Schriftrolle, Glöckchen, Kompass und Amulett; das Kartenzeichen; die Karte zu einem Dungeon in der Hand und am Ziel vor dem Schlund, wo Manuel wartet](docs/bilder/dungeonhaendler_3_2_9.jpg)
+
 ![Manuel der Dungeon Master (3.2.8): Manuel vor dem Schlund einer Gruft und aus der Nähe; Manuels Spieltisch mit den vier Stufen; auf Stufe 3 verschwindet er in einer Rauchwolke; am Ende des Dungeons wartet er in der Halle des Endgegners; der Kampf mit seiner Bossleiste; W20-Wurf und gewürfelte Würfel (20, 7, 1); Fallen, Zufallsbegegnung, Fluch, Spielleiterschirm und Natürliche Zwanzig; besiegt sinkt er in die Knie; Manuels Würfel in der Hand](docs/bilder/dungeonmaster_3_2_8.jpg)
 
 ![Dungeon-Beute (3.2.7): die Waffenkammer der vier Dungeonarten – Gruft, Schmiede, Eisgewölbe, versunkener Tempel – mit ihrer Waffe und ihrem Kleinod; die neuen Stücke als Symbole; ein Schaubild, wie viel mehr die Truhen auf Ebene 6 bringen als auf Ebene 0; Grabsichel, Glutkernhammer, Raureifbogen und Gezeitendolch in der Hand, von vorn und aus der eigenen Sicht](docs/bilder/dungeonbeute_3_2_7.jpg)
