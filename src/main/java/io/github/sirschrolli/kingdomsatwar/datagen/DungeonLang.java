@@ -33,7 +33,8 @@ final class DungeonLang {
                 {"crypt", "Crypt", "Gruft"},
                 {"forge", "Forge", "Schmiede"},
                 {"ice", "Ice Vault", "Eisgewölbe"},
-                {"sunken", "Sunken Temple", "Versunkener Tempel"}};
+                {"sunken", "Sunken Temple", "Versunkener Tempel"},
+                {"tomb", "Sand Tomb", "Sandgrab"}};
         for (String[] theme : themes) {
             text.add("dungeon.kingdomsatwar.theme." + theme[0], theme[1], theme[2]);
             text.add("biome.kingdomsatwar.dungeon_" + theme[0], theme[1], theme[2]);
@@ -72,14 +73,23 @@ final class DungeonLang {
                 {"sunken", "The Deep of Ys", "Die Tiefe von Ys"},
                 {"sunken", "The Drowned Keep", "Die Ertrunkene Feste"},
                 {"sunken", "The Reef of Silence", "Das Riff der Stille"},
-                {"sunken", "The Tidal Chambers", "Die Gezeitenkammern"}};
-        int[] counter = new int[4];
+                {"sunken", "The Tidal Chambers", "Die Gezeitenkammern"},
+                {"tomb", "The Tomb of the Sun King", "Das Grab des Sonnenkönigs"},
+                {"tomb", "The Halls of Akhet", "Die Hallen von Achet"},
+                {"tomb", "The Sand Pharaoh's Rest", "Die Ruhestatt des Sandpharaos"},
+                {"tomb", "The Necropolis of the Dunes", "Die Totenstadt der Dünen"},
+                {"tomb", "The Chambers of the Scarab", "Die Kammern des Skarabäus"},
+                {"tomb", "The Buried Pyramid", "Die Verschüttete Pyramide"},
+                {"tomb", "The Vault of the Golden Mask", "Das Gewölbe der Goldenen Maske"},
+                {"tomb", "The Tomb of a Thousand Jars", "Das Grab der Tausend Krüge"}};
+        int[] counter = new int[5];
         for (String[] name : names) {
             int t = switch (name[0]) {
                 case "crypt" -> 0;
                 case "forge" -> 1;
                 case "ice" -> 2;
-                default -> 3;
+                case "sunken" -> 3;
+                default -> 4;
             };
             text.add("dungeon.kingdomsatwar.name." + name[0] + "." + counter[t]++, name[1], name[2]);
         }

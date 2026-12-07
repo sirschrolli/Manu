@@ -21,6 +21,8 @@ import org.jspecify.annotations.Nullable;
  *   <li>Schmiede: Schwarzschmiede (Schwarzstein), Netherfeste (Netherziegel), Vulkanhalle (Vulkangestein, Goldader)</li>
  *   <li>Eis: Raureifgewölbe (Raureifstein), Frostpalast (Diorit, Kalzit, Quarz; Fliesen aus Packeis), Gletscherhöhle (Packeis, Schnee)</li>
  *   <li>Versunkenes: Prismarintempel, Tiefseegrab (Abyssstein), Versunkene Feste (bemooste Steinziegel, Schlammziegel)</li>
+ *   <li>Sandgrab (seit 3.3.3): Sandsteingrab (geschnittener Sandstein), Rotsandgruft (roter Sandstein, Terrakotta), Pharaonenhalle
+ *   (glatter Sandstein, Fliesen im Schachbrett, blau eingefasst)</li>
  * </ul>
  *
  * Welche Sorte an einer Stelle liegt, entscheidet ein fester Zufall aus der Position (derselbe Dungeon sieht immer gleich aus).
@@ -221,6 +223,37 @@ public final class DungeonStyle {
                         Blocks.PRISMARINE_BRICK_STAIRS, Blocks.PRISMARINE_BRICK_SLAB, Blocks.PRISMARINE_WALL,
                         hanging(Blocks.LANTERN), hanging(Blocks.SOUL_LANTERN), s(ModBlocks.COBBLED_ABYSSAL_STONE.base().get()))
                         .border(s(Blocks.PRISMARINE_BRICKS));
+            };
+            // seit 3.3.3: das Sandgrab – Sandstein in drei Tönen, Hieroglyphenbänder aus gemeißeltem Sandstein, blaue Einfassungen
+            case TOMB -> switch (build) {
+                case 1 -> new DungeonStyle(theme, build,
+                        new BlockState[] {s(Blocks.CUT_RED_SANDSTONE), s(Blocks.RED_SANDSTONE), s(Blocks.SMOOTH_RED_SANDSTONE),
+                                s(Blocks.CHISELED_RED_SANDSTONE)},
+                        new int[] {50, 30, 13, 7},
+                        new BlockState[] {s(Blocks.SMOOTH_RED_SANDSTONE), s(Blocks.CUT_RED_SANDSTONE), s(Blocks.TERRACOTTA)},
+                        new int[] {55, 33, 12},
+                        s(Blocks.CUT_RED_SANDSTONE), s(Blocks.SMOOTH_RED_SANDSTONE), s(Blocks.CHISELED_RED_SANDSTONE),
+                        Blocks.SMOOTH_RED_SANDSTONE_STAIRS, Blocks.CUT_RED_SANDSTONE_SLAB, Blocks.RED_SANDSTONE_WALL,
+                        hanging(Blocks.LANTERN), hanging(Blocks.SOUL_LANTERN), s(Blocks.RED_SAND))
+                        .border(s(Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.ORANGE)));
+                case 2 -> new DungeonStyle(theme, build,
+                        new BlockState[] {s(Blocks.SMOOTH_SANDSTONE), s(Blocks.CUT_SANDSTONE), s(Blocks.CHISELED_SANDSTONE), s(Blocks.SANDSTONE)},
+                        new int[] {52, 30, 10, 8},
+                        new BlockState[] {s(Blocks.SMOOTH_SANDSTONE), s(Blocks.CUT_SANDSTONE)},
+                        new int[] {50, 50},
+                        s(Blocks.SMOOTH_SANDSTONE), s(Blocks.CUT_SANDSTONE), s(Blocks.CHISELED_SANDSTONE),
+                        Blocks.SMOOTH_SANDSTONE_STAIRS, Blocks.SMOOTH_SANDSTONE_SLAB, Blocks.SANDSTONE_WALL,
+                        hanging(Blocks.LANTERN), hanging(Blocks.LANTERN), s(Blocks.SAND))
+                        .border(s(Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.BLUE))).checker();
+                default -> new DungeonStyle(theme, 0,
+                        new BlockState[] {s(Blocks.CUT_SANDSTONE), s(Blocks.SANDSTONE), s(Blocks.SMOOTH_SANDSTONE), s(Blocks.CHISELED_SANDSTONE)},
+                        new int[] {50, 30, 12, 8},
+                        new BlockState[] {s(Blocks.SMOOTH_SANDSTONE), s(Blocks.CUT_SANDSTONE), s(Blocks.SANDSTONE)},
+                        new int[] {60, 30, 10},
+                        s(Blocks.CUT_SANDSTONE), s(Blocks.SMOOTH_SANDSTONE), s(Blocks.CHISELED_SANDSTONE),
+                        Blocks.SMOOTH_SANDSTONE_STAIRS, Blocks.CUT_SANDSTONE_SLAB, Blocks.SANDSTONE_WALL,
+                        hanging(Blocks.LANTERN), hanging(Blocks.SOUL_LANTERN), s(Blocks.SAND))
+                        .border(s(Blocks.SMOOTH_SANDSTONE));
             };
         };
     }

@@ -20,14 +20,17 @@ import org.jspecify.annotations.Nullable;
  *     <li>{@link #CRYPT} – die Gruft: graues, bemoostes Mauerwerk über dunklen Fliesen, Särge, Gebeine, Kerzen und Spinnweben;</li>
  *     <li>{@link #FORGE} – die Feuerschmiede: schwarzer Stein und Basalt, Lavarinnen, Ambosse, Ketten und Glut;</li>
  *     <li>{@link #ICE} – das Eisgewölbe: Raureifstein und Gletschereis, Schnee, Eiszapfen und blaues Licht;</li>
- *     <li>{@link #SUNKEN} – der versunkene Tempel: Prismarin, Meereslaternen, Tang und halb überflutete Säle.</li>
+ *     <li>{@link #SUNKEN} – der versunkene Tempel: Prismarin, Meereslaternen, Tang und halb überflutete Säle;</li>
+ *     <li>{@link #TOMB} (seit 3.3.3) – das Sandgrab: Sandstein, Gold und tiefes Blau, Sarkophage, Urnen und rieselnder Sand – unter
+ *     den Wüsten.</li>
  * </ul>
  */
 public enum DungeonTheme implements StringRepresentable {
     CRYPT("crypt"),
     FORGE("forge"),
     ICE("ice"),
-    SUNKEN("sunken");
+    SUNKEN("sunken"),
+    TOMB("tomb");
 
     public static final com.mojang.serialization.Codec<DungeonTheme> CODEC = StringRepresentable.fromEnum(DungeonTheme::values);
 

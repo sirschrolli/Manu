@@ -850,6 +850,14 @@ public final class AmbienceProfiles {
                 .spot("bubbles", 0.6f, ALWAYS, 6, 20, -2, 6, false, 1.0f, 1.0f)
                 .spot("drip", 0.8f, ALWAYS, 6, 20, -2, 6, false, 0.9f, 1.0f)
                 .far("deep_moan", 0.15f, ALWAYS));
+        // das Sandgrab (3.3.3): ein trockener Hauch durch die Schächte, rieselnder Sand, mahlender Stein und ein Flüstern
+        put(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme.TOMB.biome(), AmbienceProfile.builder()
+                .everywhere("wind_dry", 0.12f, 1.0f)
+                .everywhere("whispers", 0.06f, 1.0f)
+                .spot("sand_wind", 0.6f, ALWAYS, 6, 22, -2, 6, false, 1.0f, 1.0f)
+                .spot("pebbles", 0.5f, ALWAYS, 6, 20, -2, 6, false, 1.2f, 1.0f)
+                .spot("rock_grind", 0.25f, ALWAYS, 8, 24, -2, 6, false, 0.8f, 1.0f)
+                .far("deep_moan", 0.15f, ALWAYS));
         put(io.github.sirschrolli.kingdomsatwar.arena.BossArenaKind.MYSTIK.biome(), AmbienceProfile.builder()
                 .everywhere("magic_grove", 0.22f, 1.0f)
                 .wind("wind_breeze", 0.14f)

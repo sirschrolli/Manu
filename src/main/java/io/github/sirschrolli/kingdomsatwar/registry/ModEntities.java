@@ -1064,6 +1064,14 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SiltKraken>> SILT_KRAKEN =
             ENTITIES.registerEntityType("silt_kraken", io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SiltKraken::new,
                     MobCategory.MONSTER, builder -> builder.sized(0.9f, 0.9f).eyeHeight(0.6f).clientTrackingRange(10));
+    /** Skarabäus (Sandgrab, seit 3.3.3): Käfer aus Lapis und Gold, im Schwarm; Flugsprung und Schwarmruf. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.Scarab>> SCARAB =
+            ENTITIES.registerEntityType("scarab", io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.Scarab::new,
+                    MobCategory.MONSTER, builder -> builder.sized(0.8f, 0.55f).eyeHeight(0.35f).clientTrackingRange(10));
+    /** Sandgeist (Sandgrab, seit 3.3.3): Gestalt in Binden über einem Sandwirbel; Sandstoß und Zerrinnen. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SandWraith>> SAND_WRAITH =
+            ENTITIES.registerEntityType("sand_wraith", io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SandWraith::new,
+                    MobCategory.MONSTER, builder -> builder.sized(0.8f, 2.0f).eyeHeight(1.75f).clientTrackingRange(10));
     /** Das Spiegelbild (3.2.2): die Gestalt des Spielers mit einem Gegenstand aus seinem Inventar, nur mit demselben zu treffen. */
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity>> MIRROR_IMAGE =
             ENTITIES.registerEntityType("mirror_image", io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity::new,
@@ -1145,6 +1153,8 @@ public final class ModEntities {
         event.put(DEEP_EEL.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.DeepEel.createAttributes().build());
         event.put(CORAL_GOLEM.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.CoralGolem.createAttributes().build());
         event.put(SILT_KRAKEN.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SiltKraken.createAttributes().build());
+        event.put(SCARAB.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.Scarab.createAttributes().build());
+        event.put(SAND_WRAITH.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SandWraith.createAttributes().build());
         event.put(MIRROR_IMAGE.get(), io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity.createAttributes().build());
         event.put(PIRATE.get(), io.github.sirschrolli.kingdomsatwar.entity.pirate.PirateEntity.createAttributes().build());
         event.put(PIRATE_CAPTAIN.get(), io.github.sirschrolli.kingdomsatwar.entity.pirate.PirateCaptainEntity.createAttributes().build());

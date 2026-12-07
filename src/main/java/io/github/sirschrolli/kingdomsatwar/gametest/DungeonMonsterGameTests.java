@@ -77,12 +77,13 @@ final class DungeonMonsterGameTests {
         }
     }
 
-    /** Die sechzehn Gegner (in der Reihenfolge der Dungeonarten). */
+    /** Die Gegner (in der Reihenfolge der Dungeonarten; seit 3.3.3 achtzehn mit Skarabäus und Sandgeist). */
     static List<Supplier<? extends EntityType<? extends Mob>>> all() {
         return List.of(ModEntities.GRAVE_WARDEN, ModEntities.CRYPT_CRAWLER, ModEntities.BONE_CALLER, ModEntities.WAILING_SPIRIT,
                 ModEntities.SLAG_GOLEM, ModEntities.SPARK_IMP, ModEntities.HAMMER_THRALL, ModEntities.SOOT_WING,
                 ModEntities.FROST_SPIRIT, ModEntities.ICE_SPIDER, ModEntities.RIME_WOLF, ModEntities.FROST_TORTOISE,
-                ModEntities.SHELL_WARRIOR, ModEntities.DEEP_EEL, ModEntities.CORAL_GOLEM, ModEntities.SILT_KRAKEN);
+                ModEntities.SHELL_WARRIOR, ModEntities.DEEP_EEL, ModEntities.CORAL_GOLEM, ModEntities.SILT_KRAKEN,
+                ModEntities.SCARAB, ModEntities.SAND_WRAITH);
     }
 
     /** Ein freies, ebenes Feld (Stein, darüber Luft) und keine Wesen darauf. */
@@ -136,8 +137,9 @@ final class DungeonMonsterGameTests {
         for (int i = 0; i < types.size(); i++) {
             EntityType<? extends Mob> type = types.get(i).get();
             String name = EntityType.getKey(type).getPath();
-            double x = 4.5 + (i % 4) * 11.0;
-            double z = 4.5 + (i / 4) * 11.0;
+            // (fünf je Reihe, seit es achtzehn sind)
+            double x = 4.5 + (i % 5) * 9.0;
+            double z = 4.5 + (i / 5) * 11.0;
             Mob mob = place(helper, type, x, z, 0.0f);
             if (!(mob instanceof DungeonMonster monster)) {
                 problems.add(name + " ist kein Dungeongegner");
@@ -358,7 +360,10 @@ final class DungeonMonsterGameTests {
                         theme + ": Boss unter den Gegnern");
                 seen.add(type);
             }
-            for (int i = theme.ordinal() * 4; i < theme.ordinal() * 4 + 4; i++) {
+            // (das Sandgrab hat zwei eigene – dazu Mumien und vertrocknete Gerippe)
+            int from = theme == DungeonTheme.TOMB ? 16 : theme.ordinal() * 4;
+            int to = theme == DungeonTheme.TOMB ? 18 : from + 4;
+            for (int i = from; i < to; i++) {
                 EntityType<? extends Mob> own = types.get(i).get();
                 helper.assertTrue(seen.contains(own), theme + ": " + EntityType.getKey(own).getPath() + " lauert nie");
             }

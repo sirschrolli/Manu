@@ -62,6 +62,7 @@ final class DungeonFormBuilder {
             case FORGE -> Blocks.POLISHED_BASALT;
             case ICE -> Blocks.STRIPPED_SPRUCE_LOG;
             case SUNKEN -> Blocks.STRIPPED_MANGROVE_LOG;
+            case TOMB -> Blocks.STRIPPED_DARK_OAK_LOG;
         };
         BlockState state = log.defaultBlockState();
         return state.hasProperty(RotatedPillarBlock.AXIS) ? state.setValue(RotatedPillarBlock.AXIS, axis) : state;
@@ -77,6 +78,8 @@ final class DungeonFormBuilder {
             case ICE -> (roll < 40 ? Blocks.PACKED_ICE : roll < 60 ? Blocks.SNOW_BLOCK : roll < 90 ? Blocks.STONE : Blocks.BLUE_ICE).defaultBlockState();
             case SUNKEN -> (roll < 35 ? Blocks.PRISMARINE : roll < 55 ? Blocks.DARK_PRISMARINE : roll < 80 ? Blocks.STONE : Blocks.TUFF)
                     .defaultBlockState();
+            case TOMB -> (roll < 45 ? Blocks.SANDSTONE : roll < 65 ? Blocks.SMOOTH_SANDSTONE : roll < 85 ? Blocks.TERRACOTTA : Blocks.RED_SANDSTONE)
+                    .defaultBlockState();
         };
     }
 
@@ -88,6 +91,7 @@ final class DungeonFormBuilder {
             case FORGE -> (roll < 60 ? Blocks.BLACKSTONE : Blocks.BASALT).defaultBlockState();
             case ICE -> (roll < 60 ? Blocks.SNOW_BLOCK : Blocks.STONE).defaultBlockState();
             case SUNKEN -> (roll < 50 ? Blocks.SMOOTH_SANDSTONE : roll < 80 ? Blocks.MOSSY_COBBLESTONE : Blocks.PRISMARINE).defaultBlockState();
+            case TOMB -> (roll < 55 ? Blocks.SANDSTONE : roll < 85 ? Blocks.SMOOTH_SANDSTONE : Blocks.TERRACOTTA).defaultBlockState();
         };
     }
 
@@ -621,7 +625,7 @@ final class DungeonFormBuilder {
                     case CRYPT -> (DungeonStyle.roll(x, 1, z) < 70 ? Blocks.MOSS_BLOCK : Blocks.ROOTED_DIRT).defaultBlockState();
                     case FORGE -> (DungeonStyle.roll(x, 1, z) < 70 ? Blocks.BLACKSTONE : Blocks.CRIMSON_NYLIUM).defaultBlockState();
                     case ICE -> Blocks.SNOW_BLOCK.defaultBlockState();
-                    case SUNKEN -> Blocks.SAND.defaultBlockState();
+                    case SUNKEN, TOMB -> Blocks.SAND.defaultBlockState();
                 };
                 this.set(x, y0 - 1, z, ground);
                 int roll = DungeonStyle.roll(x, 2, z);
@@ -631,6 +635,8 @@ final class DungeonFormBuilder {
                     case FORGE -> roll < 10 ? Blocks.CRIMSON_ROOTS.defaultBlockState() : roll < 14 ? Blocks.CRIMSON_FUNGUS.defaultBlockState() : null;
                     case ICE -> roll < 15 ? Blocks.SNOW.defaultBlockState() : null;
                     case SUNKEN -> roll < 10 ? Blocks.DEAD_BUSH.defaultBlockState() : null;
+                    // (seit 3.3.3: im Sandgrab eine kleine Oase – trockenes Gras und tote Büsche um das Wasser)
+                    case TOMB -> roll < 8 ? Blocks.DEAD_BUSH.defaultBlockState() : roll < 18 ? Blocks.SHORT_DRY_GRASS.defaultBlockState() : null;
                 };
                 if (plant != null) {
                     this.set(x, y0, z, plant);
@@ -840,7 +846,7 @@ final class DungeonFormBuilder {
                         case FORGE -> Blocks.MAGMA_BLOCK.defaultBlockState();
                         case ICE -> Blocks.POWDER_SNOW.defaultBlockState();
                         case SUNKEN -> Blocks.WATER.defaultBlockState();
-                        case CRYPT -> DungeonTraps.spikeState();
+                        case CRYPT, TOMB -> DungeonTraps.spikeState();
                     };
                     this.set(x, y0 - depth, z, bottom);
                 }

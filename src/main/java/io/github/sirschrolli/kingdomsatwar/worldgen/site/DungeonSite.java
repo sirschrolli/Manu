@@ -71,7 +71,7 @@ final class DungeonSite {
         return SitePiece.box(origin, rotation, -SIDE, -12, BACK, SIDE, 14, 13);
     }
 
-    /** Welche Art von Dungeon in dieser Gegend: Kälte, Strand und Sumpf, Hitze – sonst eine Gruft. */
+    /** Welche Art von Dungeon in dieser Gegend: Kälte, Strand und Sumpf, Wüste und Tafelberge (seit 3.3.3), Hitze – sonst eine Gruft. */
     static DungeonTheme theme(Holder<Biome> biome) {
         float t = biome.value().getBaseTemperature();
         if (t < 0.2f) {
@@ -79,6 +79,9 @@ final class DungeonSite {
         }
         if (biome.is(BiomeTags.IS_BEACH) || biome.is(Biomes.SWAMP) || biome.is(Biomes.MANGROVE_SWAMP)) {
             return DungeonTheme.SUNKEN;
+        }
+        if (biome.is(Biomes.DESERT) || biome.is(BiomeTags.IS_BADLANDS)) {
+            return DungeonTheme.TOMB;
         }
         if (t >= 1.5f) {
             return DungeonTheme.FORGE;
@@ -110,6 +113,11 @@ final class DungeonSite {
                     Kit.s(Blocks.PRISMARINE_BRICKS), Kit.s(Blocks.DARK_PRISMARINE), Kit.s(Blocks.SAND),
                     Kit.s(Blocks.PRISMARINE_BRICKS), Kit.s(Blocks.DARK_PRISMARINE), Kit.s(Blocks.SEA_LANTERN), Kit.s(Blocks.DARK_PRISMARINE),
                     Kit.s(Blocks.PRISMARINE_BRICKS), Kit.s(Blocks.PRISMARINE), Blocks.PRISMARINE_BRICK_STAIRS, Blocks.PRISMARINE_BRICK_SLAB);
+            case TOMB -> new Look(Kit.s(Blocks.SAND), Kit.s(Blocks.SANDSTONE), Kit.s(Blocks.SMOOTH_SANDSTONE),
+                    Kit.s(Blocks.CUT_SANDSTONE), Kit.s(Blocks.SMOOTH_SANDSTONE), Kit.s(Blocks.SANDSTONE),
+                    Kit.s(Blocks.CUT_SANDSTONE), Kit.s(Blocks.SMOOTH_SANDSTONE), Kit.s(Blocks.CHISELED_RED_SANDSTONE),
+                    Kit.s(Blocks.SMOOTH_SANDSTONE), Kit.s(Blocks.CUT_SANDSTONE), Kit.s(Blocks.SANDSTONE),
+                    Blocks.SMOOTH_SANDSTONE_STAIRS, Blocks.SMOOTH_SANDSTONE_SLAB);
             case CRYPT -> new Look(Kit.s(Blocks.GRASS_BLOCK), Kit.s(Blocks.DIRT), Kit.s(Blocks.MOSSY_COBBLESTONE),
                     Kit.s(Blocks.STONE_BRICKS), Kit.s(Blocks.MOSSY_STONE_BRICKS), Kit.s(Blocks.CRACKED_STONE_BRICKS),
                     Kit.s(Blocks.STONE_BRICKS), Kit.s(Blocks.STONE_BRICKS), Kit.s(Blocks.CHISELED_STONE_BRICKS),
@@ -133,6 +141,7 @@ final class DungeonSite {
             case FORGE -> forge(b);
             case SUNKEN -> sunken(b);
             case CRYPT -> crypt(b);
+            case TOMB -> tomb(b);
         }
         manuel(b);
     }
@@ -317,6 +326,13 @@ final class DungeonSite {
                             b.set(x, h, z, Blocks.SHORT_DRY_GRASS.defaultBlockState());
                         }
                     }
+                    case TOMB -> {
+                        if (r < 0.03f) {
+                            b.set(x, h, z, Blocks.DEAD_BUSH.defaultBlockState());
+                        } else if (r < 0.07f) {
+                            b.set(x, h, z, Blocks.SHORT_DRY_GRASS.defaultBlockState());
+                        }
+                    }
                     case CRYPT -> {
                         if (r < 0.02f && h >= 3) {
                             bush(b, hill, x, z, leaves);
@@ -468,6 +484,34 @@ final class DungeonSite {
                 if (Math.abs(x) > 2 && b.chance(x, 0, z, 0.5f) && b.get(x, 0, z).isAir() && !b.get(x, -1, z).isAir()) {
                     b.set(x, 0, z, Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 1 + Math.floorMod(x * 7 + z, 3)));
                 }
+            }
+        }
+    }
+
+    /**
+     * Das Sandgrab (seit 3.3.3): zwei Obelisken mit Hieroglyphen links und rechts des Wegs, Laternen unter dem Sturz, Urnen am Tor, zwei
+     * halb versunkene Säulenstümpfe und ein Band aus tiefem Blau über dem Schlund.
+     */
+    private static void tomb(VillageBuilder b) {
+        for (int x : new int[] {-4, 4}) {
+            b.set(x, -1, 2, Blocks.CUT_SANDSTONE.defaultBlockState());
+            b.set(x, 0, 2, Blocks.CUT_SANDSTONE.defaultBlockState());
+            b.set(x, 1, 2, Blocks.CHISELED_SANDSTONE.defaultBlockState());
+            b.set(x, 2, 2, Blocks.SMOOTH_SANDSTONE.defaultBlockState());
+            b.set(x, 3, 2, Blocks.SMOOTH_SANDSTONE.defaultBlockState());
+            b.set(x, 4, 2, Blocks.CHISELED_SANDSTONE.defaultBlockState());
+            b.set(x, 5, 2, Blocks.SMOOTH_SANDSTONE_SLAB.defaultBlockState());
+            b.set(x - Integer.signum(x), 4, 0, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+            b.set(x + Integer.signum(x), 0, 1, Blocks.DECORATED_POT.defaultBlockState()
+                    .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+        }
+        for (int x = -1; x <= 1; x++) {
+            b.set(x, 5, 0, Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.BLUE).defaultBlockState());
+        }
+        int[][] stumps = {{6, 7, 2}, {-7, 6, 1}};
+        for (int[] s : stumps) {
+            for (int y = 0; y < s[2]; y++) {
+                b.set(s[0], y, s[1], y == s[2] - 1 ? Blocks.SMOOTH_SANDSTONE_SLAB.defaultBlockState() : Blocks.CUT_SANDSTONE.defaultBlockState());
             }
         }
     }

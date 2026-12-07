@@ -439,6 +439,7 @@ public final class DungeonCurses {
             case FORGE -> io.github.sirschrolli.kingdomsatwar.registry.ModEntities.WITHER_SKELETON.get();
             case ICE -> io.github.sirschrolli.kingdomsatwar.registry.ModEntities.STRAY.get();
             case SUNKEN -> io.github.sirschrolli.kingdomsatwar.registry.ModEntities.DROWNED.get();
+            case TOMB -> io.github.sirschrolli.kingdomsatwar.registry.ModEntities.HUSK.get();
         };
         Mob mob = type.create(level, EntitySpawnReason.EVENT);
         if (mob == null) {

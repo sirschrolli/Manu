@@ -23,6 +23,8 @@ final class DungeonMonsterLang {
         monster(text, "deep_eel", "Deep Eel", "Tiefenaal");
         monster(text, "coral_golem", "Coral Golem", "Korallengolem");
         monster(text, "silt_kraken", "Silt Kraken", "Schlickkrake");
+        monster(text, "scarab", "Scarab", "Skarabäus");
+        monster(text, "sand_wraith", "Sand Wraith", "Sandgeist");
 
         // die Champions
         text.add("entity.kingdomsatwar.champion", "%s Champion", "%s (Champion)");

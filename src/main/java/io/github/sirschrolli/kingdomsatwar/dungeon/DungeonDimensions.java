@@ -44,7 +44,8 @@ import net.minecraft.world.level.levelgen.structure.StructureSet;
  *     <li>die Gruft: fast schwarzer, bläulicher Dunst, Staub in der Luft, das Grollen der Höhlen;</li>
  *     <li>die Feuerschmiede: rotbrauner Rauch, Asche, die rieselt, hin und wieder ein Glutfunke, das Brummen der Basaltdeltas;</li>
  *     <li>das Eisgewölbe: blasser, eisblauer Nebel, in dem Schneeflocken treiben, die Musik der Gipfel;</li>
- *     <li>der versunkene Tempel: grüngraue Tiefe, Schwebeteilchen wie unter Wasser, die Musik des Meeres.</li>
+ *     <li>der versunkene Tempel: grüngraue Tiefe, Schwebeteilchen wie unter Wasser, die Musik des Meeres;</li>
+ *     <li>das Sandgrab (seit 3.3.3): goldbrauner Staub, feiner Sand rieselt, die Musik der Wüste.</li>
  * </ul>
  */
 public final class DungeonDimensions {
@@ -68,6 +69,11 @@ public final class DungeonDimensions {
             case SUNKEN -> new Look(0x0C2A30, 8.0f, 72.0f, 0x6AC8C0, 0.08f,
                     List.of(new AmbientParticle(ParticleTypes.UNDERWATER, 0.006f)), SoundEvents.MUSIC_UNDER_WATER, SoundEvents.AMBIENT_CAVE,
                     BlockTags.INFINIBURN_OVERWORLD, 0x3AB0A0);
+            // seit 3.3.3: das Sandgrab – warmer, goldbrauner Staub, in dem feiner Sand rieselt, die Musik der Wüste
+            case TOMB -> new Look(0x2A1E10, 9.0f, 76.0f, 0xFFC878, 0.1f,
+                    List.of(new AmbientParticle(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.FALLING_DUST,
+                            Blocks.SAND.defaultBlockState()), 0.0022f), new AmbientParticle(ParticleTypes.WHITE_ASH, 0.0008f)),
+                    SoundEvents.MUSIC_BIOME_DESERT, SoundEvents.AMBIENT_CAVE, BlockTags.INFINIBURN_OVERWORLD, 0x32A598);
         };
     }
 
@@ -129,7 +135,7 @@ public final class DungeonDimensions {
             Look l = look(theme);
             context.register(theme.biome(), new Biome.BiomeBuilder()
                     .hasPrecipitation(false)
-                    .temperature(theme == DungeonTheme.ICE ? -0.5f : theme == DungeonTheme.FORGE ? 2.0f : 0.5f)
+                    .temperature(theme == DungeonTheme.ICE ? -0.5f : theme == DungeonTheme.FORGE || theme == DungeonTheme.TOMB ? 2.0f : 0.5f)
                     .downfall(0.0f)
                     .specialEffects(new BiomeSpecialEffects.Builder().waterColor(l.water()).build())
                     .setAttribute(EnvironmentAttributes.SKY_COLOR, ARGB.vector3fFromRGB24(l.fog()))

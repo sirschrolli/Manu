@@ -45,7 +45,7 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               dungeon_master, master_die,
                               grave_warden, crypt_crawler, bone_caller, wailing_spirit, slag_golem, spark_imp, hammer_thrall,
                               soot_wing, frost_spirit, ice_spider, rime_wolf, frost_tortoise, shell_warrior, deep_eel, coral_golem,
-                              silt_kraken, goblin_trader)
+                              silt_kraken, goblin_trader, scarab, sand_wraith)
 from entitygen.paint import paint_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -622,6 +622,12 @@ DUNGEON_MONSTERS = [
      "Buckel (coral_*), Hirnkorallen-Höcker, Seestern, langen Armen mit Seepockenfäusten."),
     (silt_kraken, "SiltKrakenGeometry", "Geometrie des Schlickkraken (3.2.11): Kopf mit Augen, geneigter Mantel (mantle), acht Arme "
      "(tentacle_0..7 mit tentacle_<k>_tip)."),
+    (scarab, "ScarabGeometry", "Geometrie des Skarabäus (3.3.3): Halsschild und Bauch (body), Kopfschaufel mit Zähnen, Kieferzangen "
+     "(<seite>_mandible) und Fühlern (<seite>_antenna), Deckflügel (<seite>_elytron) über den Hautflügeln (<seite>_wing), sechs Beine "
+     "(<seite>_<paar>_leg, <seite>_<paar>_shin)."),
+    (sand_wraith, "SandWraithGeometry", "Geometrie des Sandgeists (3.3.3): Leib in Binden (body), Kopf mit Totenmaske und Kopftuch "
+     "(head, <seite>_lappet), lange Arme mit Krallen (<seite>_arm, <seite>_forearm, <seite>_strip), Binde am Rücken (wrap), Sandwirbel "
+     "statt der Beine (vortex, vortex_mid, vortex_tip)."),
 ]
 
 

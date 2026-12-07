@@ -525,6 +525,7 @@ public final class DungeonFurnisher {
             case FORGE -> DyeColor.RED;
             case ICE -> DyeColor.LIGHT_BLUE;
             case SUNKEN -> DyeColor.CYAN;
+            case TOMB -> DyeColor.YELLOW;
         };
     }
 
@@ -973,6 +974,20 @@ public final class DungeonFurnisher {
                     default -> this.drownedLibrary(room, x0, y0, z0, h);
                 }
             }
+            // seit 3.3.3: das Sandgrab
+            case TOMB -> {
+                switch (v) {
+                    case 0 -> this.burialChamber(x0, y0, z0, center);
+                    case 1 -> this.graveGoods(x0, y0, z0, center);
+                    case 2 -> this.canopicHall(room, x0, y0, z0);
+                    case 3 -> this.embalming(x0, y0, z0);
+                    case 4 -> this.hieroglyphGallery(room, x0, y0, z0, h);
+                    case 5 -> this.library(room, x0, y0, z0, h, false);
+                    case 6 -> this.scarabPit(x0, y0, z0, center);
+                    default -> this.offeringRoom(room, x0, y0, z0, center);
+                }
+                this.sandDrifts(room, x0, y0, z0);
+            }
         }
         if (this.random.nextInt(3) == 0) {
             int[] q = quadrants(3)[this.random.nextInt(4)];
@@ -1108,6 +1123,211 @@ public final class DungeonFurnisher {
         this.put(x0 + 3, y0, z0 + 11, Blocks.CAULDRON.defaultBlockState());
         this.put(x0 + 2, y0, z0 + 10, DungeonBuilder.candles(4));
         this.put(x0 + 12, y0, z0 + 4, DungeonBuilder.candles(2));
+    }
+
+    // ---- Sandgrab (seit 3.3.3)
+
+    /**
+     * Ein Sarkophag des Sandgrabs: drei lang ({@code alongX}: in x, sonst in z), der Leib aus glattem Sandstein mit gemeißeltem Kopfende
+     * und einem blauen Band, darauf der Deckel; am Kopf eine Kerze.
+     */
+    private void tombSarcophagus(int x, int y0, int z, boolean alongX) {
+        for (int k = 0; k < 3; k++) {
+            int px = x + (alongX ? k : 0);
+            int pz = z + (alongX ? 0 : k);
+            this.set(px, y0, pz, k == 0 ? Blocks.CHISELED_SANDSTONE : k == 1 ? Blocks.DYED_TERRACOTTA.pick(DyeColor.BLUE) : Blocks.SMOOTH_SANDSTONE);
+            this.set(px, y0 + 1, pz, DungeonBuilder.slab(Blocks.SMOOTH_SANDSTONE_SLAB, SlabType.BOTTOM));
+        }
+        if (this.random.nextBoolean()) {
+            this.set(x, y0 + 2, z, DungeonBuilder.candles(1 + this.random.nextInt(3)));
+        }
+    }
+
+    /** Eine Urne (Kanope) – verzierter Krug, nur auf freien Boden. */
+    private void urn(int x, int y, int z) {
+        this.put(x, y, z, Blocks.DECORATED_POT.defaultBlockState()
+                .setValue(HorizontalDirectionalBlock.FACING, Direction.Plane.HORIZONTAL.getRandomDirection(this.random)));
+    }
+
+    /**
+     * Die Grabkammer: in der Mitte der Sarkophag eines Fürsten (zwei breit, golden gesäumt) zwischen vier Feuerschalen, an den Seiten
+     * zwei schlichte Sarkophage, Urnen in den Ecken ({@code center}: in der Mitte steht schon etwas – dann nur die Seiten).
+     */
+    private void burialChamber(int x0, int y0, int z0, boolean center) {
+        if (!center) {
+            for (int dx = 0; dx <= 1; dx++) {
+                for (int dz = 0; dz <= 2; dz++) {
+                    int x = x0 + 6 + dx;
+                    int z = z0 + 6 + dz;
+                    this.set(x, y0, z, dz == 1 ? Blocks.DYED_TERRACOTTA.pick(DyeColor.BLUE) : dz == 0 ? Blocks.CHISELED_SANDSTONE : Blocks.SMOOTH_SANDSTONE);
+                    this.set(x, y0 + 1, z, DungeonBuilder.slab(Blocks.SMOOTH_SANDSTONE_SLAB, SlabType.BOTTOM));
+                }
+                this.set(x0 + 6 + dx, y0 + 2, z0 + 6, Blocks.CARPET.pick(DyeColor.YELLOW).defaultBlockState());
+            }
+            for (int[] p : new int[][] {{4, 4}, {9, 4}, {4, 10}, {9, 10}}) {
+                this.put(x0 + p[0], y0, z0 + p[1], this.brazier());
+            }
+        }
+        this.tombSarcophagus(x0 + 2, y0, z0 + 5, false);
+        this.tombSarcophagus(x0 + 12, y0, z0 + 5, false);
+        for (int[] q : quadrants(2)) {
+            this.urn(x0 + q[0], y0, z0 + q[1]);
+        }
+    }
+
+    /**
+     * Die Grabbeigaben: was der Tote mitnahm – ein Haufen Rohgold, Fässer, Urnen, ein Thron aus Sandstein; in der Mitte ein niedriger
+     * Tisch mit Kerzen und einem Krug.
+     */
+    private void graveGoods(int x0, int y0, int z0, boolean center) {
+        // Rohgold (ein kleiner Haufen – der Rest liegt in den Truhen)
+        this.put(x0 + 2, y0, z0 + 2, Blocks.RAW_GOLD_BLOCK.defaultBlockState());
+        this.put(x0 + 3, y0, z0 + 2, Blocks.RAW_GOLD_BLOCK.defaultBlockState());
+        this.urn(x0 + 2, y0, z0 + 3);
+        // Fässer
+        this.put(x0 + 12, y0, z0 + 2, barrel());
+        this.put(x0 + 11, y0, z0 + 2, barrel());
+        this.put(x0 + 12, y0, z0 + 3, barrel());
+        this.put(x0 + 12, y0 + 1, z0 + 2, barrel());
+        // Urnen
+        for (int[] p : new int[][] {{2, 12}, {3, 12}, {2, 11}}) {
+            this.urn(x0 + p[0], y0, z0 + p[1]);
+        }
+        // der Thron, mit Blick in den Raum
+        this.put(x0 + 11, y0, z0 + 11, this.stairs(Direction.SOUTH, Half.BOTTOM));
+        this.put(x0 + 10, y0, z0 + 11, Blocks.SANDSTONE_WALL.defaultBlockState());
+        this.put(x0 + 12, y0, z0 + 11, Blocks.SANDSTONE_WALL.defaultBlockState());
+        this.put(x0 + 11, y0, z0 + 12, Blocks.CHISELED_SANDSTONE.defaultBlockState());
+        if (!center) {
+            for (int dx = 0; dx <= 2; dx++) {
+                this.put(x0 + 6 + dx, y0, z0 + 7, this.slab(SlabType.TOP));
+            }
+            this.set(x0 + 6, y0 + 1, z0 + 7, DungeonBuilder.candles(3));
+            this.set(x0 + 8, y0 + 1, z0 + 7, Blocks.DECORATED_POT.defaultBlockState());
+            for (int dx = -1; dx <= 3; dx++) {
+                this.put(x0 + 6 + dx, y0, z0 + 9, Blocks.CARPET.pick(DyeColor.YELLOW).defaultBlockState());
+                this.put(x0 + 6 + dx, y0, z0 + 5, Blocks.CARPET.pick(DyeColor.BLUE).defaultBlockState());
+            }
+        }
+    }
+
+    /** Die Halle der Kanopen: an jeder Wand ohne Tür ein Sims aus Zierstein, darauf Urnen und Kerzen; in der Mitte ein Opfertisch. */
+    private void canopicHall(Room room, int x0, int y0, int z0) {
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            if (this.door(room, room.i0, room.j0, dir)) {
+                continue;
+            }
+            for (int u = 2; u <= 12; u++) {
+                int[] p = onWall(room, dir, u, 1);
+                this.set(p[0], y0, p[1], this.s.trim());
+                if (u % 2 == 0) {
+                    this.set(p[0], y0 + 1, p[1], Blocks.DECORATED_POT.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, dir.getOpposite()));
+                } else if (u % 4 == 1) {
+                    this.set(p[0], y0 + 1, p[1], DungeonBuilder.candles(1 + this.random.nextInt(2)));
+                }
+            }
+        }
+        for (int dz = 0; dz <= 1; dz++) {
+            this.put(x0 + 7, y0, z0 + 6 + dz, this.s.trim());
+            this.set(x0 + 7, y0 + 1, z0 + 6 + dz, dz == 0 ? DungeonBuilder.candles(4) : Blocks.FLOWER_POT.defaultBlockState());
+        }
+    }
+
+    /**
+     * Die Galerie der Hieroglyphen: an den Wänden ohne Tür Bänder aus gemeißeltem Sandstein (gelb und rot im Wechsel), darüber und
+     * darunter ein Saum aus Blau; vor den Wänden zwei Wächterstatuen.
+     */
+    private void hieroglyphGallery(Room room, int x0, int y0, int z0, int h) {
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            if (this.door(room, room.i0, room.j0, dir)) {
+                continue;
+            }
+            for (int u = 2; u <= 12; u++) {
+                int[] p = onWall(room, dir, u, 0);
+                this.set(p[0], y0 + 1, p[1], Blocks.DYED_TERRACOTTA.pick(DyeColor.BLUE));
+                this.set(p[0], y0 + 2, p[1], u % 2 == 0 ? Blocks.CHISELED_SANDSTONE : Blocks.CHISELED_RED_SANDSTONE);
+                this.set(p[0], y0 + 3, p[1], Blocks.DYED_TERRACOTTA.pick(DyeColor.BLUE));
+            }
+        }
+        // zwei Statuen: Sockel, Leib, ein gemeißelter Kopf
+        for (int[] q : new int[][] {{3, 3}, {11, 11}}) {
+            int x = x0 + q[0];
+            int z = z0 + q[1];
+            this.put(x, y0, z, Blocks.CUT_SANDSTONE.defaultBlockState());
+            if (this.b.get(x, y0, z).is(Blocks.CUT_SANDSTONE)) {
+                this.set(x, y0 + 1, z, Blocks.SMOOTH_SANDSTONE);
+                this.set(x, y0 + 2, z, Blocks.CHISELED_SANDSTONE);
+                this.set(x, y0 + 3, z, DungeonBuilder.slab(Blocks.SMOOTH_SANDSTONE_SLAB, SlabType.BOTTOM));
+            }
+        }
+    }
+
+    /** Die Grube der Skarabäen: ein Becken voller Seelensand mit Gebeinen darin, ringsum ein Saum und Kerzen; in den Ecken Urnen. */
+    private void scarabPit(int x0, int y0, int z0, boolean center) {
+        int x = center ? x0 + 2 : x0 + 5;
+        int z = center ? z0 + 2 : z0 + 5;
+        int w = center ? 3 : 4;
+        for (int dx = -1; dx <= w; dx++) {
+            for (int dz = -1; dz <= w; dz++) {
+                boolean rim = dx == -1 || dz == -1 || dx == w || dz == w;
+                if (rim) {
+                    this.set(x + dx, y0, z + dz, this.slab(SlabType.BOTTOM));
+                } else {
+                    this.set(x + dx, y0 - 1, z + dz, Blocks.SOUL_SAND);
+                    int roll = DungeonStyle.roll(x + dx, y0, z + dz);
+                    if (roll < 14) {
+                        this.set(x + dx, y0, z + dz, skull(Blocks.SKELETON_SKULL, roll));
+                    } else if (roll < 26) {
+                        this.set(x + dx, y0, z + dz, Blocks.DEAD_BUSH);
+                    }
+                }
+            }
+        }
+        this.set(x - 1, y0 + 1, z - 1, DungeonBuilder.candles(2));
+        this.set(x + w, y0 + 1, z + w, DungeonBuilder.candles(3));
+        for (int[] q : quadrants(2)) {
+            if (this.random.nextInt(3) > 0) {
+                this.urn(x0 + q[0], y0, z0 + q[1]);
+            }
+        }
+    }
+
+    /** Die Opferkammer: an der stillen Wand ein Altar mit Schale und Kerzen, davor ein gelber Läufer, Feuerschalen und Urnen. */
+    private void offeringRoom(Room room, int x0, int y0, int z0, boolean center) {
+        Direction wall = this.quietWall(room);
+        Direction facing = wall == null ? Direction.NORTH : wall;
+        if (wall != null) {
+            int[] a = onWall(room, facing, 7, 2);
+            for (int w = -1; w <= 1; w++) {
+                int x = a[0] + (facing.getAxis() == Direction.Axis.Z ? w : 0);
+                int z = a[1] + (facing.getAxis() == Direction.Axis.X ? w : 0);
+                this.put(x, y0, z, w == 0 ? Blocks.CHISELED_SANDSTONE.defaultBlockState() : this.s.trim());
+                this.set(x, y0 + 1, z, w == 0 ? Blocks.CAULDRON.defaultBlockState() : DungeonBuilder.candles(2 + this.random.nextInt(2)));
+            }
+            for (int k = 3; k <= 11; k++) {
+                int[] p = onWall(room, facing, 7, k);
+                if (!center || k < 5 || k > 9) {
+                    this.put(p[0], y0, p[1], Blocks.CARPET.pick(DyeColor.YELLOW).defaultBlockState());
+                }
+            }
+        }
+        for (int[] q : quadrants(3)) {
+            this.put(x0 + q[0], y0, z0 + q[1], this.brazier());
+            this.urn(x0 + q[0] + (q[0] < 7 ? -1 : 1), y0, z0 + q[1]);
+        }
+    }
+
+    /** Sand, der durch die Fugen rieselte: in zwei Ecken des Raums ein kleiner Haufen. */
+    private void sandDrifts(Room room, int x0, int y0, int z0) {
+        int[][] q = quadrants(1);
+        for (int k = 0; k < 2; k++) {
+            int[] c = q[Math.floorMod(room.variant + k * 3, 4)];
+            int sx = c[0] < 7 ? 1 : -1;
+            int sz = c[1] < 7 ? 1 : -1;
+            this.put(x0 + c[0], y0, z0 + c[1], Blocks.SAND.defaultBlockState());
+            this.put(x0 + c[0] + sx, y0, z0 + c[1], Blocks.SAND.defaultBlockState());
+            this.put(x0 + c[0], y0, z0 + c[1] + sz, Blocks.SAND.defaultBlockState());
+        }
     }
 
     // ---- Schmiede (neu seit 3.2.6)
@@ -1796,7 +2016,7 @@ public final class DungeonFurnisher {
                         this.set(x, y0 - 3, z, Blocks.WATER.defaultBlockState());
                         this.set(x, y0 - 2, z, Blocks.WATER.defaultBlockState());
                     }
-                    case CRYPT -> {
+                    case CRYPT, TOMB -> {
                         this.set(x, y0 - 3, z, DungeonTraps.spikeState().setValue(DungeonSpikesBlock.EXTENDED, true));
                         this.set(x, y0 - 2, z, air);
                     }
@@ -2478,6 +2698,13 @@ public final class DungeonFurnisher {
                     this.column(x, z + (c[1] > 14 ? -1 : 1), y0, 3, Blocks.PACKED_ICE.defaultBlockState());
                 }
                 case SUNKEN -> this.pool(x - (c[0] > 14 ? 1 : 0), y0, z - (c[1] > 14 ? 1 : 0), 2, 2);
+                case TOMB -> {
+                    // ein aufrechter Sarkophag aus Gold und Blau, davor eine Feuerschale
+                    this.column(x, z, y0, 3, Blocks.SMOOTH_SANDSTONE.defaultBlockState());
+                    this.set(x, y0 + 1, z, Blocks.DYED_TERRACOTTA.pick(DyeColor.BLUE));
+                    this.set(x, y0 + 3, z, Blocks.CHISELED_SANDSTONE);
+                    this.set(x + (c[0] > 14 ? -2 : 2), y0, z + (c[1] > 14 ? -2 : 2), this.brazier());
+                }
             }
         }
         Mob boss = this.create(this.bossType(), x0 + size / 2, y0, z0 + size / 2, 0.0f);
@@ -2631,6 +2858,9 @@ public final class DungeonFurnisher {
                     : r < 70 ? ModEntities.SPARK_IMP.get() : r < 82 ? ModEntities.HAMMER_THRALL.get() : ModEntities.SOOT_WING.get();
             case ICE -> r < 25 ? ModEntities.STRAY.get() : r < 30 ? ModEntities.CAVE_TROLL.get() : r < 47 ? ModEntities.FROST_SPIRIT.get()
                     : r < 69 ? ModEntities.ICE_SPIDER.get() : r < 84 ? ModEntities.RIME_WOLF.get() : ModEntities.FROST_TORTOISE.get();
+            // seit 3.3.3: Mumien, vertrocknete Gerippe mit Bögen, Skarabäen (im Schwarm), Sandgeister – und selten ein Grabwächter
+            case TOMB -> r < 28 ? ModEntities.HUSK.get() : r < 42 ? ModEntities.PARCHED.get() : r < 72 ? ModEntities.SCARAB.get()
+                    : r < 90 ? ModEntities.SAND_WRAITH.get() : ModEntities.GRAVE_WARDEN.get();
             case SUNKEN -> r < 22 ? ModEntities.DROWNED.get() : r < 35 ? ModEntities.BOGGED.get() : r < 57 ? ModEntities.SHELL_WARRIOR.get()
                     : r < 75 ? ModEntities.DEEP_EEL.get() : r < 83 ? ModEntities.CORAL_GOLEM.get() : ModEntities.SILT_KRAKEN.get();
         };
@@ -2644,6 +2874,8 @@ public final class DungeonFurnisher {
             case FORGE -> List.of(ModEntities.GORRAK.get(), ModEntities.MINOTAUR.get(), ModEntities.CHAIN_LORD.get(), ModEntities.BROOD_MOTHER.get());
             case ICE -> List.of(ModEntities.MINOTAUR.get(), ModEntities.VOID_KEEPER.get(), ModEntities.SHADOW_ARCHIVIST.get(),
                     ModEntities.CHAIN_LORD.get());
+            case TOMB -> List.of(ModEntities.MINOTAUR.get(), ModEntities.BROOD_MOTHER.get(), ModEntities.CHAIN_LORD.get(),
+                    ModEntities.SHADOW_ARCHIVIST.get());
             case SUNKEN -> List.of(ModEntities.BROOD_MOTHER.get(), ModEntities.SHADOW_ARCHIVIST.get(), ModEntities.THORN_QUEEN.get(),
                     ModEntities.MINOTAUR.get());
         };
@@ -2658,6 +2890,7 @@ public final class DungeonFurnisher {
             case FORGE -> ModEntities.RUNE_WARDEN.get();
             case ICE -> ModEntities.TROLL_FATHER.get();
             case SUNKEN -> ModEntities.GHOST_CAPTAIN.get();
+            case TOMB -> ModEntities.CRYPT_KING.get();
         };
     }
 
@@ -2737,6 +2970,7 @@ public final class DungeonFurnisher {
                 case FORGE -> ModEntities.WITHER_SKELETON.get();
                 case ICE -> ModEntities.STRAY.get();
                 case SUNKEN -> ModEntities.BOGGED.get();
+                case TOMB -> ModEntities.PARCHED.get();
             };
             Mob priest = this.create(type, x, y0, z, random.nextFloat() * 360.0f);
             if (priest == null) {
@@ -2880,6 +3114,10 @@ public final class DungeonFurnisher {
                 if (!phantom && type == ModEntities.RIME_WOLF.get()) {
                     this.pack(type, spot, y0, 1 + random.nextInt(2), random);
                 }
+                // seit 3.3.3: Skarabäen kommen zu dritt
+                if (!phantom && type == ModEntities.SCARAB.get()) {
+                    this.pack(type, spot, y0, io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.Scarab.SWARM - 1, random);
+                }
             }
             index++;
         }
@@ -2919,6 +3157,7 @@ public final class DungeonFurnisher {
                         case FORGE -> net.minecraft.world.entity.EntityTypes.BLAZE;
                         case ICE -> ModEntities.STRAY.get();
                         case SUNKEN -> ModEntities.BOGGED.get();
+                        case TOMB -> ModEntities.PARCHED.get();
                     };
                     Mob mob = this.create(type, x, y, z, random.nextFloat() * 360.0f);
                     if (mob != null) {

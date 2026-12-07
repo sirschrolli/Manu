@@ -366,6 +366,7 @@ public final class DungeonCollapse {
             case FORGE -> new Block[] {Blocks.BLACKSTONE, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS, Blocks.BASALT, Blocks.GRAVEL, Blocks.COBBLED_DEEPSLATE};
             case ICE -> new Block[] {Blocks.PACKED_ICE, Blocks.SNOW_BLOCK, Blocks.COBBLESTONE, Blocks.GRAVEL, Blocks.PACKED_ICE};
             case SUNKEN -> new Block[] {Blocks.MOSSY_COBBLESTONE, Blocks.PRISMARINE, Blocks.GRAVEL, Blocks.SAND, Blocks.COBBLESTONE};
+            case TOMB -> new Block[] {Blocks.SANDSTONE, Blocks.SAND, Blocks.CUT_SANDSTONE, Blocks.SAND, Blocks.SMOOTH_SANDSTONE};
         };
         long h = pos.asLong() * 0x9E3779B97F4A7C15L;
         return mix[(int) Math.floorMod(h >>> 33, (long) mix.length)].defaultBlockState();

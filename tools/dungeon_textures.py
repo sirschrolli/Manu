@@ -38,10 +38,13 @@ RAMPS = {
             (0.9, (190, 236, 255)), (1.0, (246, 254, 255))],
     "sunken": [(0.0, (1, 8, 8)), (0.22, (4, 34, 30)), (0.42, (10, 78, 66)), (0.6, (26, 130, 110)), (0.76, (76, 196, 168)),
                (0.9, (170, 240, 220)), (1.0, (236, 255, 248))],
+    # seit 3.3.3: das Sandgrab – tiefes Braun, Ocker und Gold, feiner Sand rieselt hinab
+    "tomb": [(0.0, (12, 7, 2)), (0.22, (46, 28, 8)), (0.42, (104, 66, 18)), (0.6, (170, 116, 38)), (0.76, (222, 170, 72)),
+             (0.9, (250, 222, 140)), (1.0, (255, 248, 214))],
     "exit": [(0.0, (70, 40, 8)), (0.22, (128, 84, 18)), (0.42, (190, 140, 40)), (0.6, (236, 190, 76)), (0.76, (255, 222, 128)),
              (0.9, (255, 244, 200)), (1.0, (255, 255, 255))],
 }
-SEEDS = {"crypt": 32501, "forge": 32502, "ice": 32503, "sunken": 32504, "exit": 32505}
+SEEDS = {"crypt": 32501, "forge": 32502, "ice": 32503, "sunken": 32504, "exit": 32505, "tomb": 33301}
 
 
 def _ramp(heat: np.ndarray, ramp) -> np.ndarray:
@@ -95,6 +98,12 @@ def gate(kind: str) -> Image.Image:
                 # eine Blase: heller Punkt, darüber ein Schimmer
                 rgb[iy, ix] = rgb[iy, ix] * (1 - b) + top * b
                 rgb[(iy - 1) % N, ix] = rgb[(iy - 1) % N, ix] * (1 - 0.35 * b) + top * 0.35 * b
+            elif kind == "tomb":
+                # ein rieselnder Faden Sand: das Korn, darüber zwei blassere
+                for k, w in ((0, 1.0), (1, 0.55), (2, 0.25)):
+                    jy = (iy - k) % N
+                    a = b * w
+                    rgb[jy, ix] = rgb[jy, ix] * (1 - a) + top * a
             elif kind == "exit":
                 # Funkeln: ein Kreuz, das auf- und abschwillt
                 pulse = 0.5 + 0.5 * math.sin(2 * math.pi * (t * 2 + mx / N))
@@ -174,6 +183,7 @@ STONES = {
     "forge": ((26, 22, 28), (44, 38, 46), (66, 58, 68), (255, 120, 30)),
     "ice": ((150, 176, 200), (190, 214, 232), (226, 240, 250), (120, 200, 255)),
     "sunken": ((40, 84, 78), (66, 128, 116), (100, 170, 152), (150, 255, 230)),
+    "tomb": ((150, 116, 66), (196, 160, 98), (226, 200, 140), (255, 196, 80)),
 }
 
 
@@ -319,7 +329,7 @@ def spike_metal() -> Image.Image:
 
 
 def build(put: Callable[[str, Image.Image], None]) -> None:
-    for kind in ("crypt", "forge", "ice", "sunken"):
+    for kind in ("crypt", "forge", "ice", "sunken", "tomb"):
         put(f"block/dungeon_gate_{kind}", gate(kind))
         put(f"block/dungeon_dart_trap_{kind}_front", dart_front(kind))
         put(f"block/dungeon_dart_trap_{kind}_side", stone_block(kind, 32501))
@@ -334,7 +344,7 @@ def build(put: Callable[[str, Image.Image], None]) -> None:
 def preview(path: str) -> None:
     """Je Schlund drei Bilder der Folge (3×3 gekachelt) und die beiden Gegenstände, achtfach vergrößert."""
     tiles = []
-    for kind in ("crypt", "forge", "ice", "sunken", "exit"):
+    for kind in ("crypt", "forge", "ice", "sunken", "tomb", "exit"):
         sheet = gate(kind)
         row = []
         for f in (0, 10, 20):
@@ -346,7 +356,7 @@ def preview(path: str) -> None:
             row.append(big.resize((N * 3 * 4, N * 3 * 4), Image.NEAREST))
         tiles.append(row)
     w = N * 3 * 4
-    out = Image.new("RGBA", (w * 3 + 40 + 2 * N * 8, w * 5 + 40), (40, 40, 48, 255))
+    out = Image.new("RGBA", (w * 3 + 40 + 2 * N * 8, w * 6 + 45), (40, 40, 48, 255))
     for r, row in enumerate(tiles):
         for c, img in enumerate(row):
             out.paste(img, (10 + c * (w + 5), 10 + r * (w + 5)), img)

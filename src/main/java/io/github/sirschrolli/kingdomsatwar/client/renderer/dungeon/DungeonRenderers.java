@@ -43,6 +43,9 @@ public final class DungeonRenderers {
     public static final ModelLayerLocation FROST_TORTOISE = layer("frost_tortoise");
     public static final ModelLayerLocation SHELL_WARRIOR = layer("shell_warrior");
     public static final ModelLayerLocation DEEP_EEL = layer("deep_eel");
+    // das Sandgrab (3.3.3)
+    public static final ModelLayerLocation SCARAB = layer("scarab");
+    public static final ModelLayerLocation SAND_WRAITH = layer("sand_wraith");
     public static final ModelLayerLocation CORAL_GOLEM = layer("coral_golem");
     public static final ModelLayerLocation SILT_KRAKEN = layer("silt_kraken");
     /** Der Goblin-Händler (3.3.2). */
@@ -74,6 +77,8 @@ public final class DungeonRenderers {
         event.registerLayerDefinition(CORAL_GOLEM, io.github.sirschrolli.kingdomsatwar.client.model.geom.CoralGolemGeometry::createLayer);
         event.registerLayerDefinition(SILT_KRAKEN, io.github.sirschrolli.kingdomsatwar.client.model.geom.SiltKrakenGeometry::createLayer);
         event.registerLayerDefinition(GOBLIN_TRADER, io.github.sirschrolli.kingdomsatwar.client.model.geom.GoblinTraderGeometry::createLayer);
+        event.registerLayerDefinition(SCARAB, io.github.sirschrolli.kingdomsatwar.client.model.geom.ScarabGeometry::createLayer);
+        event.registerLayerDefinition(SAND_WRAITH, io.github.sirschrolli.kingdomsatwar.client.model.geom.SandWraithGeometry::createLayer);
     }
 
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -115,5 +120,10 @@ public final class DungeonRenderers {
         event.registerEntityRenderer(ModEntities.SILT_KRAKEN.get(), context -> new DungeonMonsterRenderer<>(context,
                 new SiltKrakenModel(context.bakeLayer(SILT_KRAKEN)), 0.6f, "silt_kraken"));
         event.registerEntityRenderer(ModEntities.GOBLIN_TRADER.get(), GoblinTraderRenderer::new);
+        event.registerEntityRenderer(ModEntities.SCARAB.get(), context -> new DungeonMonsterRenderer<>(context,
+                new io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.ScarabModel(context.bakeLayer(SCARAB)), 0.45f, "scarab"));
+        event.registerEntityRenderer(ModEntities.SAND_WRAITH.get(), context -> new DungeonMonsterRenderer<>(context,
+                new io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.SandWraithModel(context.bakeLayer(SAND_WRAITH)), 0.45f,
+                "sand_wraith"));
     }
 }

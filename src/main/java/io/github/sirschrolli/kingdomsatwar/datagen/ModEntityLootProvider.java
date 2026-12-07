@@ -871,6 +871,14 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         this.add(ModEntities.SILT_KRAKEN.get(), LootTable.lootTable()
                 .withPool(this.drop(net.minecraft.world.item.Items.INK_SAC, 1, 3))
                 .withPool(this.rare(net.minecraft.world.item.Items.GLOW_INK_SAC, 0.2f, 0.05f)));
+        // Sandgrab (seit 3.3.3): karg – Käferschalen sind nichts wert, nur selten ein Splitter Lapis oder ein Goldkorn
+        this.add(ModEntities.SCARAB.get(), LootTable.lootTable()
+                .withPool(this.rare(net.minecraft.world.item.Items.LAPIS_LAZULI, 0.12f, 0.03f))
+                .withPool(this.rare(net.minecraft.world.item.Items.GOLD_NUGGET, 0.25f, 0.05f)));
+        this.add(ModEntities.SAND_WRAITH.get(), LootTable.lootTable()
+                .withPool(this.drop(net.minecraft.world.item.Items.SAND, 1, 2))
+                .withPool(this.drop(net.minecraft.world.item.Items.STRING, 0, 2))
+                .withPool(this.rare(net.minecraft.world.item.Items.GOLD_NUGGET, 0.3f, 0.05f)));
     }
 
     /** So selten fällt das Sonderstück eines Bosses, der mehrfach kommt (und anderes Wertvolle). */

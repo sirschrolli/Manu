@@ -139,6 +139,7 @@ public final class DungeonSpoils {
             case FORGE -> List.of(EMBER_HAMMER.get(), AccessoryItems.get(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.FORGE_HEART));
             case ICE -> List.of(FROST_SPEAR.get(), RIME_BOW.get(), AccessoryItems.get(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.FROST_HEART));
             case SUNKEN -> List.of(TIDE_ANCHOR.get(), TIDE_DAGGER.get(), AccessoryItems.get(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.ABYSS_PEARL));
+            case TOMB -> List.of(CRYPT_BLADE.get(), AccessoryItems.get(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.DEATHWATCH_RING));
         };
     }
 

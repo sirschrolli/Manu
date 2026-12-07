@@ -297,6 +297,8 @@ public final class DungeonTraps {
             case ICE -> ParticleTypes.SNOWFLAKE;
             case SUNKEN -> ParticleTypes.CLOUD;
             case CRYPT -> new DustParticleOptions(0x6FA83A, 1.6f);
+            // seit 3.3.3: im Sandgrab bläst die Düse Sand – er brennt in den Augen
+            case TOMB -> new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.SAND.defaultBlockState());
         };
         if (warn) {
             realm.sendParticles(theme == DungeonTheme.FORGE ? ParticleTypes.SMOKE : main, x, y + 0.1, z, 2, 0.15, 0.05, 0.15, 0.01);
@@ -333,6 +335,10 @@ public final class DungeonTraps {
                     living.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 1, false, false, false));
                     living.hurtServer(realm, trap(realm), 1.0f);
                 }
+                case TOMB -> {
+                    living.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 50, 0, false, false, false));
+                    living.hurtServer(realm, trap(realm), 2.0f);
+                }
             }
         }
         if (!silent && realm.getGameTime() % 8 == 0) {
@@ -341,6 +347,7 @@ public final class DungeonTraps {
                 case ICE -> SoundEvents.POWDER_SNOW_BREAK;
                 case SUNKEN -> SoundEvents.FIRE_EXTINGUISH;
                 case CRYPT -> SoundEvents.SOUL_ESCAPE.value();
+                case TOMB -> SoundEvents.SAND_BREAK;
             };
             realm.playSound(null, pos.above(), sound, SoundSource.BLOCKS, 0.4f, 0.8f + realm.getRandom().nextFloat() * 0.3f);
         }
