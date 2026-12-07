@@ -200,11 +200,14 @@ public final class DungeonTraders {
     // =====================================================================================
 
     /**
-     * Ein Platz für den Stand am Rand des Dorfplatzes: Ring um Ring von innen nach außen, zuerst ohne Wegeboden, dann mit; der Stand blickt
-     * zur Mitte. Findet sich keiner, ein Platz ohne Stand nah der Mitte.
+     * Ein Platz für den Stand am Rand des Dorfplatzes, der Stand blickt zur Mitte: der schönste unter allen, die passen (Ring um Ring von
+     * innen nach außen, zuerst ohne Wegeboden, dann mit) – vor ihm offen, kein Baum, der ihn bedrängt, und nicht weit von der Mitte. Findet
+     * sich keiner, ein Platz ohne Stand nah der Mitte.
      */
     static @Nullable Stand place(ServerLevel level, BlockPos center) {
         for (boolean roads : new boolean[] {false, true}) {
+            Stand best = null;
+            double bestScore = -Double.MAX_VALUE;
             for (int r = MIN_RING + 1; r <= MAX_RING; r++) {
                 int steps = Math.max(12, r * 6);
                 for (int i = 0; i < steps; i++) {
@@ -220,9 +223,16 @@ public final class DungeonTraders {
                         continue;
                     }
                     if (fits(level, home, facing, roads)) {
-                        return new Stand(home, facing, true);
+                        double score = openness(level, home, facing) - r * 0.4;
+                        if (score > bestScore) {
+                            bestScore = score;
+                            best = new Stand(home, facing, true);
+                        }
                     }
                 }
+            }
+            if (best != null) {
+                return best;
             }
         }
         // ohne Stand: fester Boden, zwei Blöcke frei
@@ -277,6 +287,36 @@ public final class DungeonTraders {
             }
         }
         return free(level, home.relative(facing.getOpposite())) && free(level, home.relative(facing.getOpposite()).above());
+    }
+
+    /**
+     * Wie schön der Platz ist: Vor der Kundenreihe soll der Platz offen sein (fünf breit, drei tief: ebener Boden, frei darüber – dort
+     * kommen die Kunden, von dort sieht man den Stand), und kein Baum soll ihn bedrängen (Stämme und Laub ringsum zählen dagegen).
+     */
+    static double openness(ServerLevel level, BlockPos home, Direction facing) {
+        Direction side = facing.getClockWise();
+        double score = 0.0;
+        for (int d = 3; d <= 5; d++) {
+            for (int w = -2; w <= 2; w++) {
+                BlockPos column = home.relative(facing, d).relative(side, w);
+                int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ());
+                // (die erste Reihe eben – dort tritt man an die Theke –, dahinter darf es eine Stufe hinauf oder hinab gehen)
+                if (Math.abs(y - home.getY()) <= (d == 3 ? 0 : 1) && free(level, column.atY(y)) && free(level, column.atY(y + 1))) {
+                    score += 1.0;
+                }
+            }
+        }
+        for (int d = -2; d <= 4; d++) {
+            for (int w = -3; w <= 3; w++) {
+                for (int dy = 0; dy <= 4; dy++) {
+                    BlockState state = level.getBlockState(home.relative(facing, d).relative(side, w).above(dy));
+                    if (state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES)) {
+                        score -= 0.5;
+                    }
+                }
+            }
+        }
+        return score;
     }
 
     /** Fester, ebener Boden (kein Laub, keine Flüssigkeit, kein Ackerland); ohne {@code roads} auch kein Weg aus Pfad, Kies oder Grobem Erdreich. */
