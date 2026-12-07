@@ -120,6 +120,9 @@ public final class DungeonFurnisher {
         if (room.kind == Kind.START || room.kind == Kind.LANDING) {
             this.reviveShrine(room);
         }
+        if (room.kind == Kind.LANDING && goblinFloor(room.floor)) {
+            this.goblinStall(room);
+        }
         boolean plain = room.kind == Kind.CHAMBER || room.kind == Kind.GUARD || room.kind == Kind.TREASURE || room.kind == Kind.SHRINE
                 || room.kind == Kind.HALL;
         if (this.d.has(DungeonBane.HEALING_SPRINGS) && plain && room.id % 3 == 0) {
@@ -2690,6 +2693,14 @@ public final class DungeonFurnisher {
         if (room.form.upper && (room.kind == Kind.CHAMBER || room.kind == Kind.GUARD || room.kind == Kind.HALL)) {
             this.archer(room, random);
         }
+        // seit 3.3.2: der Goblin-Händler hinter seinem Tresen
+        if (room.kind == Kind.LANDING && goblinFloor(room.floor)) {
+            this.goblin(room);
+        }
+        // seit 3.3.2: der Schattenpirscher – in jeder Dunkelkammer einer, tiefer unten selten auch in Kammern und Wachräumen
+        if (room.kind == Kind.DARK || room.floor >= 2 && (room.kind == Kind.CHAMBER || room.kind == Kind.GUARD) && random.nextInt(10) == 0) {
+            this.stalker(room, random);
+        }
         // seit 3.2.10: Totenpriester – in zwei von drei Räumen mit Gegnern steht einer und heilt sie
         if (this.d.has(DungeonBane.DEATH_PRIEST) && count > 0 && room.id % 3 != 2
                 && (room.kind == Kind.CHAMBER || room.kind == Kind.GUARD || room.kind == Kind.HALL)) {
@@ -2740,6 +2751,83 @@ public final class DungeonFurnisher {
     }
 
     /** {@code count} Gegner im Raum (bei der Horde doppelt so viele), verteilt auf freie Stellen. */
+    /** Hat der Fuß der Treppe auf dieser Ebene einen Goblin-Händler (seit 3.3.2)? Auf der zweiten und der vierten. */
+    public static boolean goblinFloor(int floor) {
+        return floor == 1 || floor == 3;
+    }
+
+    /** Wo der Goblin steht: in der Ecke gegenüber dem Wiederbelebungsschrein (drei Schritte von beiden Mauern) – Raumkoordinaten. */
+    private int[] goblinSpot(Room room) {
+        Direction wall = this.quietWall(room);
+        if (wall == null) {
+            return new int[] {room.i0 * CELL + CELL - 3, room.j0 * CELL + CELL - 3};
+        }
+        return onWall(room, wall.getOpposite(), 3, 3);
+    }
+
+    /** Der Stand des Goblins: ein Tresen aus Fässern zum Raum hin, darauf eine Laterne, hinter ihm Vorräte, unter ihm ein Teppich. */
+    private void goblinStall(Room room) {
+        int y0 = DungeonBuilder.y0(room);
+        int[] g = this.goblinSpot(room);
+        int cx = room.i0 * CELL + CELL / 2;
+        int cz = room.j0 * CELL + CELL / 2;
+        int dx = Integer.signum(cx - g[0]);
+        int dz = Integer.signum(cz - g[1]);
+        BlockState barrel = barrel();
+        this.set(g[0] + dx, y0, g[1], barrel);
+        this.set(g[0], y0, g[1] + dz, barrel);
+        this.set(g[0] + dx, y0, g[1] + dz, barrel);
+        this.set(g[0] + dx, y0 + 1, g[1] + dz, Blocks.LANTERN.defaultBlockState());
+        this.set(g[0] - dx, y0, g[1] - dz, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.NORTH));
+        this.set(g[0] - dx, y0, g[1], barrel);
+        this.set(g[0] - dx, y0 + 1, g[1], Blocks.DECORATED_POT.defaultBlockState());
+        this.set(g[0], y0, g[1], Blocks.CARPET.pick(net.minecraft.world.item.DyeColor.RED).defaultBlockState());
+    }
+
+    /** Der Goblin selbst – hinter dem Tresen, den Blick in den Raum; er gehört nicht zu den Gegnern. */
+    private void goblin(Room room) {
+        int y0 = DungeonBuilder.y0(room);
+        int[] g = this.goblinSpot(room);
+        int cx = room.i0 * CELL + CELL / 2;
+        int cz = room.j0 * CELL + CELL / 2;
+        io.github.sirschrolli.kingdomsatwar.entity.dungeon.GoblinTrader goblin = ModEntities.GOBLIN_TRADER.get().create(this.d.level,
+                EntitySpawnReason.STRUCTURE);
+        if (goblin == null) {
+            return;
+        }
+        BlockPos pos = this.b.world(g[0], y0, g[1]);
+        float yaw = (float) (-Math.atan2(cx - g[0], cz - g[1]) * 180.0 / Math.PI);
+        goblin.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, yaw, 0.0f);
+        goblin.setYHeadRot(yaw);
+        goblin.setYBodyRot(yaw);
+        goblin.setup(room.floor, this.d.seed ^ room.id * 0x9E3779B97F4A7C15L);
+        this.b.spawn(goblin);
+    }
+
+    /**
+     * Ein Schattenpirscher (seit 3.3.2): fast unsichtbar, solange man ihn nicht ansieht, schneller als ein rennender Spieler – und er meidet
+     * helles Licht, darum fühlt er sich in der Dunkelkammer am wohlsten. Er steht an einer freien Stelle nahe einer Ecke.
+     */
+    private void stalker(Room room, RandomSource random) {
+        int y0 = DungeonBuilder.y0(room);
+        int x0 = DungeonBuilder.x0(room);
+        int z0 = DungeonBuilder.z0(room);
+        int w = DungeonBuilder.x1(room) - x0;
+        int l = DungeonBuilder.z1(room) - z0;
+        for (int k = 0; k < 16; k++) {
+            int x = x0 + 2 + random.nextInt(Math.max(1, w - 3));
+            int z = z0 + 2 + random.nextInt(Math.max(1, l - 3));
+            if (this.b.get(x, y0, z).isAir() && this.b.get(x, y0 + 1, z).isAir() && this.b.get(x, y0 + 2, z).isAir()
+                    && !this.b.get(x, y0 - 1, z).isAir() && !this.b.get(x, y0 - 1, z).liquid()) {
+                Mob mob = this.create(ModEntities.SHADE_STALKER.get(), x, y0, z, random.nextFloat() * 360.0f);
+                if (mob != null) {
+                    this.b.spawn(mob);
+                }
+                return;
+            }
+        }
+    }
+
     private void mobs(Room room, int count, RandomSource random) {
         // (die Trugbilder kommen zu den echten Gegnern hinzu: jeder zweite ist falsch)
         if (this.d.has(DungeonBane.HORDE)) {

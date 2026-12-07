@@ -45,7 +45,7 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               dungeon_master, master_die,
                               grave_warden, crypt_crawler, bone_caller, wailing_spirit, slag_golem, spark_imp, hammer_thrall,
                               soot_wing, frost_spirit, ice_spider, rime_wolf, frost_tortoise, shell_warrior, deep_eel, coral_golem,
-                              silt_kraken)
+                              silt_kraken, goblin_trader)
 from entitygen.paint import paint_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -582,6 +582,10 @@ def main():
     # die Gegner der Dungeons (3.2.11): je Dungeonart vier
     for module, class_name, doc in DUNGEON_MONSTERS:
         write_model(module, class_name, doc, "dungeon_monster/" + module.__name__.rsplit(".", 1)[-1], module.PALETTES, preview)
+    # der Goblin-Händler (3.3.2)
+    write_model(goblin_trader, "GoblinTraderGeometry", "Geometrie des Goblin-Händlers (3.3.2): kleiner Goblin mit Zipfelmütze (hood, "
+                "hood_tip), langen Ohren, Hakennase, Wams und Gurt, einer Kiepe voller Waren (pack) und einer Laterne an der Hüfte (lantern).",
+                "goblin_trader", goblin_trader.PALETTES, preview)
 
 
 # die Gegner der Dungeons (3.2.11): Modul, Klasse, Beschreibung

@@ -1034,6 +1034,8 @@ public final class DungeonWorlds {
             }
         }
         dungeon.gatesOpen |= 1 << floor;
+        // seit 3.3.2: Punkte für den Dungeonrang
+        DungeonRanks.fallen(realm, dungeon, last);
         if (!last) {
             // der Fuß der Treppe und was darum liegt gleich (falls der Bau im Hintergrund noch nicht so weit ist), der Rest weiter dort
             dungeon.buildStart(realm, floor + 1, START_ROOMS);

@@ -33,8 +33,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Der Wunschbrunnen (seit 3.3.1): das Becken in der Mitte eines Brunnens, tiefes Wasser, auf dem Grund glänzen Münzen. Wer eine Münze
- * hineinwirft (mit der Münze in der Hand benutzen), dem erfüllt er vielleicht einen Wunsch: ein Segen, Heilung, ein Geschenk – oder
- * nichts, und selten zürnt er. Je wertvoller die Münze, desto besser die Aussichten. Drei Wünsche, dann ist er versiegt.
+ * hineinwirft (mit der Münze in der Hand benutzen), den segnet er oder verflucht ihn – halb und halb (seit 3.3.2): ein Segen (ein guter
+ * Trank, volle Gesundheit oder ein Geschenk) oder ein Fluch (Schwäche, Langsamkeit, Gift, Hunger, Finsternis – oder sein Zorn: ein
+ * Ertrunkener steigt herauf). Die Münze ändert nichts an den Aussichten, nur macht eine wertvollere den Segen stärker. Drei Wünsche,
+ * dann ist er versiegt.
  */
 public class WishingWellBlock extends Block {
     /** Wie viele Wünsche der Brunnen noch erfüllt. */
@@ -46,16 +48,21 @@ public class WishingWellBlock extends Block {
     public enum Wish {
         /** Keine Münze, oder der Brunnen ist versiegt. */
         NONE,
-        /** Die Münze versinkt – nichts geschieht. */
-        NOTHING,
-        /** Ein Segen: Regeneration, Schnelligkeit, Glück, Nachtsicht oder Absorption. */
+        /** Ein Segen: Regeneration, Schnelligkeit, Glück, Nachtsicht, Absorption oder Stärke. */
         BLESSING,
         /** Volle Gesundheit und satt. */
         HEALING,
         /** Ein Geschenk: zwei Münzen derselben Art und ein Edelstein. */
         GIFT,
+        /** Ein Fluch: Schwäche, Langsamkeit, Gift, Hunger oder Finsternis. */
+        CURSE,
         /** Der Brunnen zürnt: ein Ertrunkener steigt herauf. */
-        WRATH
+        WRATH;
+
+        /** Ist es ein Segen (sonst ein Fluch)? */
+        public boolean good() {
+            return this == BLESSING || this == HEALING || this == GIFT;
+        }
     }
 
     public WishingWellBlock(Properties properties) {
@@ -94,12 +101,12 @@ public class WishingWellBlock extends Block {
         return InteractionResult.SUCCESS;
     }
 
-    /** Wie viel eine Münze den Aussichten hinzufügt: Bronze nichts, Silber etwas, Gold mehr. */
-    static int bonus(ItemStack coin) {
-        return coin.is(ModItems.GOLD_COIN.get()) ? 20 : coin.is(ModItems.SILVER_COIN.get()) ? 10 : 0;
+    /** Wie viel stärker eine Münze den Segen macht: Bronze gar nicht, Silber etwas (länger), Gold mehr (auch eine Stufe höher). */
+    static int worth(ItemStack coin) {
+        return coin.is(ModItems.GOLD_COIN.get()) ? 2 : coin.is(ModItems.SILVER_COIN.get()) ? 1 : 0;
     }
 
-    /** Ein Wunsch mit einer Münze: Der Brunnen nimmt sie und würfelt (Zufall {@code random}). Gibt zurück, was geschah. */
+    /** Ein Wunsch mit einer Münze: Der Brunnen nimmt sie – und segnet oder verflucht, halb und halb. Gibt zurück, was geschah. */
     public static Wish wish(ServerLevel level, BlockPos pos, BlockState state, ServerPlayer player, ItemStack coin, RandomSource random) {
         int wishes = state.getValue(WISHES);
         if (wishes <= 0) {
@@ -110,15 +117,32 @@ public class WishingWellBlock extends Block {
             return Wish.NONE;
         }
         Item kind = coin.getItem();
-        int roll = random.nextInt(100) + bonus(coin);
+        int worth = worth(coin);
         if (!player.getAbilities().instabuild) {
             coin.shrink(1);
         }
         level.setBlock(pos, state.setValue(WISHES, wishes - 1), Block.UPDATE_ALL);
         level.playSound(null, pos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.6f, 1.4f);
         level.sendParticles(ParticleTypes.SPLASH, pos.getX() + 0.5, pos.getY() + 0.75, pos.getZ() + 0.5, 20, 0.25, 0.05, 0.25, 0.1);
-        Wish wish = roll < 8 ? Wish.WRATH : roll < 38 ? Wish.NOTHING : roll < 63 ? Wish.BLESSING : roll < 85 ? Wish.HEALING : Wish.GIFT;
+        // halb und halb: Segen (Trank, Heilung, Geschenk) oder Fluch (ein böser Trank, selten sein Zorn)
+        Wish wish;
+        if (random.nextBoolean()) {
+            int k = random.nextInt(3);
+            wish = k == 0 ? Wish.BLESSING : k == 1 ? Wish.HEALING : Wish.GIFT;
+        } else {
+            wish = random.nextInt(4) == 0 ? Wish.WRATH : Wish.CURSE;
+        }
+        float longer = 1.0f + 0.5f * worth;
+        int stronger = worth >= 2 ? 1 : 0;
         switch (wish) {
+            case CURSE -> {
+                MobEffectInstance[] curses = {new MobEffectInstance(MobEffects.WEAKNESS, 20 * 60, 0),
+                        new MobEffectInstance(MobEffects.SLOWNESS, 20 * 45, 1), new MobEffectInstance(MobEffects.POISON, 20 * 8, 0),
+                        new MobEffectInstance(MobEffects.HUNGER, 20 * 30, 1), new MobEffectInstance(MobEffects.DARKNESS, 20 * 20, 0)};
+                player.addEffect(curses[random.nextInt(curses.length)]);
+                level.playSound(null, pos, SoundEvents.WITCH_CELEBRATE, SoundSource.BLOCKS, 0.8f, 0.8f);
+                level.sendParticles(ParticleTypes.SQUID_INK, pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5, 12, 0.3, 0.1, 0.3, 0.02);
+            }
             case WRATH -> {
                 Mob mob = io.github.sirschrolli.kingdomsatwar.registry.ModEntities.DROWNED.get().create(level, EntitySpawnReason.MOB_SUMMONED);
                 if (mob != null) {
@@ -129,9 +153,12 @@ public class WishingWellBlock extends Block {
                 level.playSound(null, pos, SoundEvents.DROWNED_AMBIENT_WATER, SoundSource.HOSTILE, 1.0f, 0.7f);
             }
             case BLESSING -> {
-                MobEffectInstance[] blessings = {new MobEffectInstance(MobEffects.REGENERATION, 20 * 30, 0),
-                        new MobEffectInstance(MobEffects.SPEED, 20 * 120, 0), new MobEffectInstance(MobEffects.LUCK, 20 * 300, 0),
-                        new MobEffectInstance(MobEffects.NIGHT_VISION, 20 * 180, 0), new MobEffectInstance(MobEffects.ABSORPTION, 20 * 120, 1)};
+                MobEffectInstance[] blessings = {new MobEffectInstance(MobEffects.REGENERATION, (int) (20 * 30 * longer), stronger),
+                        new MobEffectInstance(MobEffects.SPEED, (int) (20 * 120 * longer), stronger),
+                        new MobEffectInstance(MobEffects.LUCK, (int) (20 * 300 * longer), stronger),
+                        new MobEffectInstance(MobEffects.NIGHT_VISION, (int) (20 * 180 * longer), 0),
+                        new MobEffectInstance(MobEffects.ABSORPTION, (int) (20 * 120 * longer), 1 + stronger),
+                        new MobEffectInstance(MobEffects.STRENGTH, (int) (20 * 90 * longer), stronger)};
                 player.addEffect(blessings[random.nextInt(blessings.length)]);
                 level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.0f, 1.2f);
             }
@@ -143,19 +170,20 @@ public class WishingWellBlock extends Block {
             }
             case GIFT -> {
                 give(player, new ItemStack(kind, 2));
-                give(player, new ItemStack(roll >= 110 ? Items.DIAMOND : random.nextBoolean() ? Items.EMERALD : Items.GOLD_INGOT));
+                give(player, new ItemStack(worth >= 2 && random.nextInt(3) == 0 ? Items.DIAMOND : random.nextBoolean() ? Items.EMERALD
+                        : Items.GOLD_INGOT));
                 level.playSound(null, pos, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.BLOCKS, 1.0f, 1.3f);
             }
-            default -> level.playSound(null, pos, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, SoundSource.BLOCKS, 0.8f, 0.8f);
+            default -> { }
         }
         String key = switch (wish) {
             case WRATH -> "message.kingdomsatwar.dungeon.well_wrath";
+            case CURSE -> "message.kingdomsatwar.dungeon.well_curse";
             case BLESSING -> "message.kingdomsatwar.dungeon.well_blessing";
             case HEALING -> "message.kingdomsatwar.dungeon.well_healing";
-            case GIFT -> "message.kingdomsatwar.dungeon.well_gift";
-            default -> "message.kingdomsatwar.dungeon.well_nothing";
+            default -> "message.kingdomsatwar.dungeon.well_gift";
         };
-        player.sendOverlayMessage(Component.translatable(key).withStyle(wish == Wish.WRATH ? ChatFormatting.DARK_AQUA : ChatFormatting.AQUA));
+        player.sendOverlayMessage(Component.translatable(key).withStyle(wish.good() ? ChatFormatting.AQUA : ChatFormatting.DARK_PURPLE));
         return wish;
     }
 

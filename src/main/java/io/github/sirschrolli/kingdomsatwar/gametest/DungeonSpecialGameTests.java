@@ -64,6 +64,9 @@ final class DungeonSpecialGameTests {
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBRARY = test("dungeon_special_library",
             DungeonSpecialGameTests::library);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DARK = test("dungeon_special_dark", DungeonSpecialGameTests::dark);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RANK = test("dungeon_special_rank", DungeonSpecialGameTests::rank);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOBLIN = test("dungeon_special_goblin",
+            DungeonSpecialGameTests::goblin);
 
     private DungeonSpecialGameTests() {}
 
@@ -74,11 +77,11 @@ final class DungeonSpecialGameTests {
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(PLAN, ALTAR, WELL)) {
+        for (var test : List.of(PLAN, ALTAR, WELL, RANK)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 100, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
-        for (var test : List.of(LIBRARY, DARK)) {
+        for (var test : List.of(LIBRARY, DARK, GOBLIN)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, TOWN, 400, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -227,6 +230,17 @@ final class DungeonSpecialGameTests {
         level.setBlock(pos, Dungeons.WISHING_WELL.get().defaultBlockState(), 3);
         DungeonGameTests.check(helper, cleanup, WishingWellBlock.wish(level, pos, level.getBlockState(pos), player, apple, random)
                 == WishingWellBlock.Wish.NONE && apple.getCount() == 1, "ein Apfel gilt als Münze");
+        // halb und halb (seit 3.3.2): in 200 Wünschen etwa 100 Segen und 100 Flüche
+        int good = 0;
+        for (int k = 0; k < 200; k++) {
+            level.setBlock(pos, Dungeons.WISHING_WELL.get().defaultBlockState(), 3);
+            WishingWellBlock.Wish wish = WishingWellBlock.wish(level, pos, level.getBlockState(pos), player, new ItemStack(ModItems.GOLD_COIN.get()),
+                    random);
+            good += wish.good() ? 1 : 0;
+            player.removeAllEffects();
+            player.setHealth(player.getMaxHealth());
+        }
+        DungeonGameTests.check(helper, cleanup, good >= 75 && good <= 125, "nicht halb und halb: " + good + " Segen in 200 Wünschen");
         level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(pos).inflate(6)).forEach(m -> m.discard());
         cleanup.run();
         helper.succeed();
@@ -275,6 +289,64 @@ final class DungeonSpecialGameTests {
             }
         }
         return false;
+    }
+
+    // =====================================================================================
+    // Dungeonränge, Goblin-Händler, Schattenpirscher (seit 3.3.2)
+    // =====================================================================================
+
+    /** Dungeonränge: Punkte bringen Ränge (4 Punkte: Gruftgänger, 12: Tiefenläufer); der Titel steht in der Spielerliste. */
+    private static void rank(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "test-rang");
+        Runnable cleanup = () -> helper.getLevel().getServer().getPlayerList().remove(player);
+        io.github.sirschrolli.kingdomsatwar.dungeon.DungeonRanks.Rank start = io.github.sirschrolli.kingdomsatwar.dungeon.DungeonRanks.rank(player);
+        DungeonGameTests.check(helper, cleanup, start == io.github.sirschrolli.kingdomsatwar.dungeon.DungeonRanks.Rank.NOVICE, "kein Neuling: " + start);
+        io.github.sirschrolli.kingdomsatwar.dungeon.DungeonRanks.add(player, 2);
+        io.github.sirschrolli.kingdomsatwar.dungeon.DungeonRanks.add(player, 2);
+        DungeonGameTests.check(helper, cleanup, io.github.sirschrolli.kingdomsatwar.dungeon.DungeonRanks.rank(player)
+                == io.github.sirschrolli.kingdomsatwar.dungeon.DungeonRanks.Rank.CRYPT_WALKER, "mit vier Punkten kein Gruftgänger");
+        io.github.sirschrolli.kingdomsatwar.dungeon.DungeonRanks.add(player, 8);
+        DungeonGameTests.check(helper, cleanup, io.github.sirschrolli.kingdomsatwar.dungeon.DungeonRanks.rank(player)
+                == io.github.sirschrolli.kingdomsatwar.dungeon.DungeonRanks.Rank.DEEP_DELVER, "mit zwölf Punkten kein Tiefenläufer");
+        net.minecraft.network.chat.Component tab = player.getTabListDisplayName();
+        DungeonGameTests.check(helper, cleanup, tab != null && tab.getString().contains("[") , "kein Titel in der Spielerliste: " + tab);
+        cleanup.run();
+        helper.succeed();
+    }
+
+    /**
+     * Der Goblin-Händler: Auf der zweiten Ebene steht am Fuß der Treppe genau einer hinter seinem Tresen, mit Heiltränken im Angebot, und
+     * er lässt sich nicht verletzen; auf der obersten Ebene ist keiner. In jeder Dunkelkammer wartet ein Schattenpirscher.
+     */
+    private static void goblin(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos gate = helper.absolutePos(new BlockPos(24, 2, 24));
+        long seed = DungeonGameTests.seed(9880L, plan -> plan.floors >= 2 && special(plan, Kind.DARK) != null);
+        DungeonWorlds.standIn(Level.OVERWORLD);
+        DungeonWorlds worlds = DungeonWorlds.of(level.getServer());
+        DungeonWorlds.Dungeon dungeon = worlds.createAt(788, level.dimension(), gate, DungeonTheme.CRYPT, seed, DungeonBane.CAT_EYES);
+        DungeonWorlds.build(level, dungeon, 1);
+        BlockPos corner = DungeonRealm.corner(dungeon.index());
+        int size = dungeon.plan().grid * DungeonRealm.CELL;
+        net.minecraft.world.phys.AABB all = new net.minecraft.world.phys.AABB(corner.getX(), DungeonRealm.floorY(1) - 4, corner.getZ(),
+                corner.getX() + size, DungeonRealm.floorY(0) + 12, corner.getZ() + size);
+        List<io.github.sirschrolli.kingdomsatwar.entity.dungeon.GoblinTrader> goblins = level.getEntitiesOfClass(
+                io.github.sirschrolli.kingdomsatwar.entity.dungeon.GoblinTrader.class, all);
+        helper.assertTrue(goblins.size() == 1, "statt einem " + goblins.size() + " Goblin-Händler");
+        io.github.sirschrolli.kingdomsatwar.entity.dungeon.GoblinTrader goblin = goblins.getFirst();
+        helper.assertTrue(DungeonRealm.floorOf(goblin.getY() + 0.1) == 1, "der Goblin steht nicht auf der zweiten Ebene");
+        helper.assertTrue(goblin.baseOffers().stream().anyMatch(o -> o.get().is(Items.POTION)), "der Goblin hat keine Tränke");
+        boolean hurt = goblin.hurtServer(level, level.damageSources().generic(), 10.0f);
+        helper.assertTrue(!hurt && goblin.getHealth() == goblin.getMaxHealth(), "der Goblin lässt sich verletzen");
+        Room dark = special(dungeon.plan(), Kind.DARK);
+        BlockPos center = DungeonRealm.cellCenter(dungeon.index(), 0, dark.i0, dark.j0);
+        int stalkers = level.getEntitiesOfClass(io.github.sirschrolli.kingdomsatwar.entity.shadow.ShadeStalkerEntity.class,
+                new net.minecraft.world.phys.AABB(center).inflate(8, 6, 8)).size();
+        helper.assertTrue(stalkers >= 1, "in der Dunkelkammer wartet kein Schattenpirscher");
+        for (net.minecraft.world.entity.Mob mob : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, all)) {
+            mob.discard();
+        }
+        helper.succeed();
     }
 
     /** Die Dunkelkammer: kein Licht darin, eine Truhe in der Mitte, und wer darin steht, den hüllt Finsternis ein – draußen nicht mehr. */

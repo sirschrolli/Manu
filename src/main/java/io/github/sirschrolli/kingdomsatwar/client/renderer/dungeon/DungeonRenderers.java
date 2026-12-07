@@ -45,6 +45,8 @@ public final class DungeonRenderers {
     public static final ModelLayerLocation DEEP_EEL = layer("deep_eel");
     public static final ModelLayerLocation CORAL_GOLEM = layer("coral_golem");
     public static final ModelLayerLocation SILT_KRAKEN = layer("silt_kraken");
+    /** Der Goblin-Händler (3.3.2). */
+    public static final ModelLayerLocation GOBLIN_TRADER = layer("goblin_trader");
 
     private DungeonRenderers() {}
 
@@ -71,6 +73,7 @@ public final class DungeonRenderers {
         event.registerLayerDefinition(DEEP_EEL, io.github.sirschrolli.kingdomsatwar.client.model.geom.DeepEelGeometry::createLayer);
         event.registerLayerDefinition(CORAL_GOLEM, io.github.sirschrolli.kingdomsatwar.client.model.geom.CoralGolemGeometry::createLayer);
         event.registerLayerDefinition(SILT_KRAKEN, io.github.sirschrolli.kingdomsatwar.client.model.geom.SiltKrakenGeometry::createLayer);
+        event.registerLayerDefinition(GOBLIN_TRADER, io.github.sirschrolli.kingdomsatwar.client.model.geom.GoblinTraderGeometry::createLayer);
     }
 
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -111,5 +114,6 @@ public final class DungeonRenderers {
                 new CoralGolemModel(context.bakeLayer(CORAL_GOLEM)), 0.9f, "coral_golem"));
         event.registerEntityRenderer(ModEntities.SILT_KRAKEN.get(), context -> new DungeonMonsterRenderer<>(context,
                 new SiltKrakenModel(context.bakeLayer(SILT_KRAKEN)), 0.6f, "silt_kraken"));
+        event.registerEntityRenderer(ModEntities.GOBLIN_TRADER.get(), GoblinTraderRenderer::new);
     }
 }

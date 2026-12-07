@@ -780,6 +780,11 @@ public final class ModEntities {
             WardenShardEntity::new, MobCategory.MISC,
             builder -> builder.sized(0.4f, 0.4f).noLootTable().clientTrackingRange(8).updateInterval(1));
 
+    /** Goblin-Händler (seit 3.3.2): hat am Fuß der Wendeltreppe mancher Dungeonebene seinen Stand, handelt gegen Münzen. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.GoblinTrader>> GOBLIN_TRADER =
+            ENTITIES.registerEntityType("goblin_trader", io.github.sirschrolli.kingdomsatwar.entity.dungeon.GoblinTrader::new, MobCategory.MISC,
+                    builder -> builder.sized(0.6f, 1.25f).eyeHeight(1.0f).noLootTable().clientTrackingRange(10));
+
     // ---------------------------------------------------------------- Das Meervolk (seit 0.93)
     /** Meerjungfrau: Bewohnerin der Meeresdörfer im Urmeer, tauscht gegen Perlen (Beruf und Gestalt je Tier). */
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.merfolk.MermaidEntity>> MERMAID =
@@ -1323,6 +1328,7 @@ public final class ModEntities {
         event.put(GIANT_CRAB.get(), io.github.sirschrolli.kingdomsatwar.entity.sea.GiantCrabEntity.createAttributes().build());
         event.put(UMBRER.get(), io.github.sirschrolli.kingdomsatwar.entity.umbrer.UmbrerEntity.createAttributes().build());
         event.put(MERMAID.get(), io.github.sirschrolli.kingdomsatwar.entity.merfolk.MermaidEntity.createAttributes().build());
+        event.put(GOBLIN_TRADER.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.GoblinTrader.createAttributes().build());
         event.put(TRITON.get(), io.github.sirschrolli.kingdomsatwar.entity.merfolk.TritonEntity.createAttributes().build());
         event.put(UMBRER_GUARD.get(), io.github.sirschrolli.kingdomsatwar.entity.umbrer.UmbrerGuardEntity.createAttributes().build());
     }

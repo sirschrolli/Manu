@@ -145,6 +145,11 @@ public final class ModAttachments {
             "dungeon_watch", () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.dungeon.DungeonWatch.Watch.NONE)
                     .serialize(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonWatch.Watch.CODEC.fieldOf("watch"), watch -> watch.active()).build());
 
+    /** Dungeonrang (seit 3.3.2, {@code DungeonRanks}): die Punkte – allen zugeschickt, denn der Titel steht hinter dem Namen. */
+    public static final Supplier<AttachmentType<Integer>> DUNGEON_RANK = ATTACHMENTS.register("dungeon_rank",
+            () -> AttachmentType.builder(() -> 0).serialize(Codec.INT.fieldOf("points"))
+                    .sync((holder, to) -> true, net.minecraft.network.codec.ByteBufCodecs.VAR_INT).copyOnDeath().build());
+
     /**
      * Was ein Gefallener bei sich hatte (seit 3.3.0, {@code DungeonWatch}): Fiel er in einem Dungeon, in dem noch andere waren, bekommt er
      * es am Wiederbelebungsschrein ganz zurück. Übersteht den Tod.
