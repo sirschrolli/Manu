@@ -119,16 +119,16 @@ final class DungeonTraderShowcase {
 
         // ---- der Stand schräg von vorn
         // (der Blickpunkt knapp vor dem Händler, nicht in der Theke – in ihr stünde er hinter Kerzen und Laterne)
-        steps.add(camera(stage, true, false, 0.4, 1.3, new Option(30, 5.4, 1.85), new Option(-30, 5.4, 1.85), new Option(40, 5.6, 1.85),
-                new Option(-40, 5.6, 1.85), new Option(20, 6.4, 1.9), new Option(-20, 6.4, 1.9), new Option(55, 5.2, 1.8),
-                new Option(-55, 5.2, 1.8)));
+        steps.add(camera(stage, true, false, 0.4, 1.5, new Option(30, 5.6, 2.3), new Option(-30, 5.6, 2.3), new Option(40, 5.8, 2.3),
+                new Option(-40, 5.8, 2.3), new Option(20, 6.6, 2.4), new Option(-20, 6.6, 2.4), new Option(55, 5.4, 2.2),
+                new Option(-55, 5.4, 2.2)));
         steps.add(Step.waitTicks(40));
         steps.add(Step.waitForChunks(1500));
         steps.add(Step.waitTicks(30));
         steps.add(Step.screenshot("haendler_stand"));
         // ---- aus der Nähe (unter dem Vordach hindurch)
-        steps.add(camera(stage, false, false, 0.0, 1.45, new Option(12, 4.2, 1.7), new Option(-12, 4.2, 1.7), new Option(22, 4.4, 1.7),
-                new Option(-22, 4.4, 1.7), new Option(0, 4.6, 1.7), new Option(35, 4.4, 1.75), new Option(-35, 4.4, 1.75)));
+        steps.add(camera(stage, false, false, 0.0, 1.55, new Option(12, 4.0, 1.8), new Option(-12, 4.0, 1.8), new Option(22, 4.2, 1.8),
+                new Option(-22, 4.2, 1.8), new Option(0, 4.4, 1.8), new Option(35, 4.2, 1.85), new Option(-35, 4.2, 1.85)));
         steps.add(Step.waitTicks(20));
         steps.add(Step.screenshot("haendler_nah"));
         // ---- von oben über den Platz
@@ -181,6 +181,7 @@ final class DungeonTraderShowcase {
             player.setGameMode(GameType.SURVIVAL);
             Vec3 at = Vec3.atBottomCenterOf(stand.home()).add(stand.facing().getStepX() * 2.2, 0.0, stand.facing().getStepZ() * 2.2);
             look(player, at.x, ground(level, at), at.z, trader.getX(), trader.getY() + 1.5, trader.getZ());
+            face(trader, player.getEyePosition());
             player.getInventory().clearContent();
             Coins.give(player, 8 * 81 + 3 * 9);
             Trading.open(player, trader);
@@ -297,7 +298,7 @@ final class DungeonTraderShowcase {
             Vec3 forward = new Vec3(facing.getStepX(), 0.0, facing.getStepZ());
             Vec3 focus = home.add(forward.scale(focusFront)).add(0.0, focusUp, 0.0);
             // (der ganze Kopf unter dem Vordach – darum seine Oberkante –, über der Theke Schädel, Kerzen und Laterne; von oben das Segel)
-            List<Vec3> mustSee = overview ? List.of(home.add(forward.scale(0.5)).add(0.0, 3.1, 0.0), focus)
+            List<Vec3> mustSee = overview ? List.of(home.add(forward.scale(0.5)).add(0.0, 4.1, 0.0), home.add(forward.scale(2.4)).add(0.0, 3.6, 0.0))
                     : List.of(home.add(0.0, 1.9, 0.0), home.add(0.0, 1.55, 0.0), home.add(forward.scale(1.0)).add(0.0, 1.7, 0.0), focus);
             // (Dorfbewohner und Wachen, die gerade am Stand vorbeigehen, gehören nicht ins Bild)
             for (net.minecraft.world.entity.Mob mob : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
@@ -314,9 +315,25 @@ final class DungeonTraderShowcase {
                 stage.standEye = eye;
                 stage.standFocus = focus;
             }
+            // (der Händler blickt in die Kamera – sonst schaut er gerade zur Seite, wohin ihn sein Umherblicken führt)
+            if (!overview && level.getEntity(stage.trader) instanceof DungeonTrader trader) {
+                face(trader, eye);
+            }
             player(level).setGameMode(GameType.SPECTATOR);
             aim(level, eye, focus);
         });
+    }
+
+    /** Das Wesen steht still und blickt nach {@code target}. */
+    private static void face(net.minecraft.world.entity.Mob mob, Vec3 target) {
+        mob.setNoAi(true);
+        Vec3 d = target.subtract(mob.getEyePosition());
+        float yaw = (float) (-Math.atan2(d.x, d.z) * 180.0 / Math.PI);
+        float pitch = (float) (-Math.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)) * 180.0 / Math.PI);
+        mob.setYRot(yaw);
+        mob.setYHeadRot(yaw);
+        mob.setYBodyRot(yaw);
+        mob.setXRot(pitch);
     }
 
     /**

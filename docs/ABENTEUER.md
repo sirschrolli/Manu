@@ -730,9 +730,11 @@ POUCH`), Häute `dungeon_trader_1..3` aus `tools/generate_villagers.py` (`dungeo
 (`VillageLocator.within`, keine Vampirdörfer) → `settle(level, center)`. Gemerkt je Dorf (Schlüssel: Startchunk) in der Oberwelt
 (`ModAttachments.DUNGEON_TRADERS`, `Stand(home, facing, stall)`). Beim ersten Mal `place`: Ring 5–13 um die Mitte, Höhe ±2, Blick zur
 Mitte; `fits` – Hinter- und Thekenreihe je drei breit auf festem, ebenem Boden (kein Laub, keine Flüssigkeit, kein Ackerland; im ersten
-Durchgang auch kein Pfad, Kies, Grobes Erdreich), darüber drei frei, die Kundenreihe frei über festem Boden, keine Tür im Umkreis, hinter
-dem Händler Luft; sonst ein Platz ohne Stand. `build`: Fass – Schwarzeichen-Platte – Fass, darauf Schädel, drei violette Kerzen,
-Seelenlaterne; zwei Pfosten mit je einer Seelenlaterne obenauf, Sonnensegel schwarz-violett, Vordach aus Platten. Der Händler
+Durchgang auch kein Pfad, Kies, Grobes Erdreich), darüber vier frei, die Kundenreihe frei über festem Boden, keine Tür im Umkreis, hinter
+dem Händler Luft; unter allen, die passen, der schönste (`openness`: vor der Kundenreihe fünf breit und drei tief eben und frei, je +1;
+Stämme und Laub ringsum je −0,5; je Ring −0,4); sonst ein Platz ohne Stand. `build`: Fass – Schwarzeichen-Platte – Fass, darauf
+Schädel, drei violette Kerzen, Seelenlaterne; zwei Pfosten (zwei Zäune hoch) mit je einer Seelenlaterne obenauf, darauf das Sonnensegel
+schwarz-violett (y + 3, der Kopf des Händlers ganz darunter), Vordach aus Platten. Der Händler
 selbst erst, wenn die Wesen der Chunks ringsum geladen sind (`areEntitiesLoaded`), und nur, wenn im Umkreis von 12 keiner steht.
 
 **Die Karten** (`dungeon/DungeonMaps`): `findNearestMapStructure` auf `kingdomsatwar:dungeon` mit Vermerk (jede Karte ein anderer

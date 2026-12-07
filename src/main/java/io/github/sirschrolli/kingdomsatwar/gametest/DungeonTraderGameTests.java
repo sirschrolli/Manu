@@ -197,8 +197,9 @@ final class DungeonTraderGameTests {
                     "der Stand blickt nicht zur Mitte (" + facing + ")");
             DungeonGameTests.check(helper, cleanup, level.getBlockState(home.relative(facing).relative(side)).is(Blocks.BARREL)
                     && level.getBlockState(home.relative(facing).relative(side, -1)).is(Blocks.BARREL), "die Theke fehlt");
-            DungeonGameTests.check(helper, cleanup, level.getBlockState(home.above(2)).is(Blocks.WOOL.black())
-                    || level.getBlockState(home.above(2)).is(Blocks.WOOL.purple()), "kein Sonnensegel über dem Händler");
+            DungeonGameTests.check(helper, cleanup, level.getBlockState(home.above(3)).is(Blocks.WOOL.black())
+                    || level.getBlockState(home.above(3)).is(Blocks.WOOL.purple()), "kein Sonnensegel über dem Händler");
+            DungeonGameTests.check(helper, cleanup, level.getBlockState(home.above(2)).isAir(), "unter dem Sonnensegel kein Platz für den Kopf");
             DungeonGameTests.check(helper, cleanup, first.home() != null && first.home().equals(home), "der Händler hat einen anderen Platz");
             // nur einer je Dorf
             DungeonTrader again = DungeonTraders.settle(level, center);

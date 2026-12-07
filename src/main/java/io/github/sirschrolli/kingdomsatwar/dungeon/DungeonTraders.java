@@ -40,10 +40,10 @@ import org.jspecify.annotations.Nullable;
 /**
  * Die Stände der Dungeonhändler (seit 3.2.9): Kommt ein Spieler in die Nähe eines Dorfs (kein Vampirdorf), baut sich dort am Rand des
  * Dorfplatzes ein Dungeonhändler einen Stand auf – auch in älteren Welten. Der Stand ist dunkel: eine Theke aus zwei Fässern und einer
- * Platte aus Schwarzeiche, darauf ein Schädel, eine Seelenlaterne und violette Kerzen; neben dem Händler zwei Pfosten mit je einer
- * Seelenlaterne, darüber ein Sonnensegel aus schwarzer und violetter Wolle mit einem Vordach über den Kunden. Der Stand blickt zur Mitte des
- * Platzes. Wo er keinen Platz findet (ebener, fester Boden, darüber frei, keine Tür und möglichst kein Weg), steht der Händler ohne Stand
- * in der Nähe der Mitte.
+ * Platte aus Schwarzeiche, darauf ein Schädel, eine Seelenlaterne und violette Kerzen; neben dem Händler zwei hohe Pfosten mit je einer
+ * Seelenlaterne, darauf ein Sonnensegel aus schwarzer und violetter Wolle mit einem Vordach über den Kunden. Der Stand blickt zur Mitte des
+ * Platzes, an der schönsten Stelle (vorn offen, kein Baum daneben). Wo er keinen Platz findet (ebener, fester Boden, darüber frei, keine
+ * Tür und möglichst kein Weg), steht der Händler ohne Stand in der Nähe der Mitte.
  *
  * <p>Wo jedes Dorf seinen Händler hat, steht in der Oberwelt ({@link Stands}); fehlt er (nach {@code /kill}), stellt sich ein neuer an
  * denselben Platz – aber erst, wenn die Wesen ringsum geladen sind (so stehen nie zwei da).
@@ -255,7 +255,7 @@ public final class DungeonTraders {
 
     /**
      * Passt der Stand hierher? {@code home}: wo der Händler steht (die Füße); vor ihm ({@code facing}) die Theke, davor der Platz der
-     * Kunden. Hinter-, Theken- und Kundenreihe je drei breit: eben, fester Boden (Hinter- und Thekenreihe), darüber drei Blöcke frei;
+     * Kunden. Hinter-, Theken- und Kundenreihe je drei breit: eben, fester Boden (Hinter- und Thekenreihe), darüber vier Blöcke frei;
      * ringsum keine Tür; ohne {@code roads} auch kein Wegeboden darunter.
      */
     static boolean fits(ServerLevel level, BlockPos home, Direction facing, boolean roads) {
@@ -269,7 +269,7 @@ public final class DungeonTraders {
                 if (d == 2 && !level.getBlockState(at.below()).isFaceSturdy(level, at.below(), Direction.UP)) {
                     return false;
                 }
-                for (int dy = 0; dy <= 2; dy++) {
+                for (int dy = 0; dy <= 3; dy++) {
                     if (!free(level, at.above(dy))) {
                         return false;
                     }
@@ -342,10 +342,10 @@ public final class DungeonTraders {
     /** Baut den Stand um {@code home} (Blick nach {@code facing}). */
     static void build(ServerLevel level, BlockPos home, Direction facing) {
         Direction side = facing.getClockWise();
-        // erst frei räumen (Gras, Blumen) – drei Reihen, drei hoch
+        // erst frei räumen (Gras, Blumen) – drei Reihen, vier hoch
         for (int d = 0; d <= 2; d++) {
             for (int w = -1; w <= 1; w++) {
-                for (int dy = 0; dy <= 2; dy++) {
+                for (int dy = 0; dy <= 3; dy++) {
                     set(level, home.relative(facing, d).relative(side, w).above(dy), Blocks.AIR.defaultBlockState());
                 }
             }
@@ -360,21 +360,22 @@ public final class DungeonTraders {
                 .setValue(SkullBlock.ROTATION, RotationSegment.convertToSegment(facing.getOpposite())));
         set(level, counter.above(), Blocks.DYED_CANDLE.purple().defaultBlockState().setValue(CandleBlock.CANDLES, 3).setValue(CandleBlock.LIT, true));
         set(level, counter.relative(side, 1).above(), Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
-        // die Pfosten neben dem Händler, obenauf je eine Seelenlaterne (sie tragen das Sonnensegel)
+        // die Pfosten neben dem Händler, zwei hoch, obenauf je eine Seelenlaterne – auf ihnen ruht das Sonnensegel
         for (int w = -1; w <= 1; w += 2) {
             set(level, home.relative(side, w), Blocks.DARK_OAK_FENCE.defaultBlockState());
-            set(level, home.relative(side, w).above(), Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
+            set(level, home.relative(side, w).above(), Blocks.DARK_OAK_FENCE.defaultBlockState());
+            set(level, home.relative(side, w).above(2), Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
         }
-        // das Sonnensegel über Händler und Theke: schwarz und violett gestreift
+        // das Sonnensegel über Händler und Theke, schwarz und violett gewürfelt – so hoch, dass man den Händler darunter ganz sieht
         for (int d = 0; d <= 1; d++) {
             for (int w = -1; w <= 1; w++) {
                 Block wool = (w + d) % 2 == 0 ? Blocks.WOOL.black() : Blocks.WOOL.purple();
-                set(level, home.relative(facing, d).relative(side, w).above(2), wool.defaultBlockState());
+                set(level, home.relative(facing, d).relative(side, w).above(3), wool.defaultBlockState());
             }
         }
         // das Vordach über den Kunden
         for (int w = -1; w <= 1; w++) {
-            set(level, home.relative(facing, 2).relative(side, w).above(2),
+            set(level, home.relative(facing, 2).relative(side, w).above(3),
                     Blocks.DARK_OAK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM));
         }
     }
