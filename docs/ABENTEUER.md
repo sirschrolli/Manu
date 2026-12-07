@@ -939,11 +939,15 @@ Anheuern, Dienstende, der Pilger lässt sich nicht anheuern). Vorführung: `herb
 
 ## Zuschauen und Einsturz (3.2.13)
 
-**Zuschauen** (`dungeon/DungeonWatch`): Wer in einem Dungeon fällt (kein Zuschauer, der Dungeon steht noch), wird gemerkt; sind
-noch andere darin, sagt ihm der Chat, dass er ihnen zusehen kann. Nach dem Wiederbeleben (`PlayerRespawnEvent`, einen Tick später)
-wird er **Zuschauer** und hängt an einem von ihnen (`setCamera` – das versetzt ihn auch in die Dungeonwelt). Wem man zusehen kann:
-jedem, der in diesem Dungeon lebt und kein Zuschauer ist. Wer zusieht, steht am Spieler (`ModAttachments.DUNGEON_WATCH`: Dungeon und
-Spielart von vorher – übersteht Abmelden und Neustart).
+**Zuschauen** (`dungeon/DungeonWatch`): Wer in einem Dungeon fällt (kein Zuschauer, der Dungeon steht noch), während andere darin
+sind, bekommt die **Wahl**: Noch vor dem Todesbildschirm erfährt sein Client davon (`DungeonWatchOfferPayload`), und unter
+„Wiederbeleben“ steht der Knopf **„Den Gefährten zusehen“** (`client/dungeon/DungeonWatchClient`; das Hauptmenü rückt eine Zeile
+tiefer; wie die anderen erst nach einer Sekunde zu drücken). Wer ihn drückt, sagt es dem Server (`DungeonWatchChoicePayload`) und
+wird wiederbelebt; wer „Wiederbeleben“ drückt, wird einfach wiederbelebt. Nach dem Wiederbeleben mit dieser Wahl
+(`PlayerRespawnEvent`, einen Tick später) wird er **Zuschauer** und hängt an einem von ihnen (`setCamera` – das versetzt ihn auch in
+die Dungeonwelt); ist inzwischen niemand mehr darin, sagt es ihm der Chat. Wem man zusehen kann: jedem, der in diesem Dungeon lebt und
+kein Zuschauer ist. Wer zusieht, steht am Spieler (`ModAttachments.DUNGEON_WATCH`: Dungeon und Spielart von vorher – übersteht
+Abmelden und Neustart).
 
 - **Kein Umherfliegen:** Jeden Tick prüft der Server, ob er noch an einem von ihnen hängt und auch bei ihm ist (gleiche Welt, höchstens
   8 Blöcke); sonst hängt er ihn neu an. Alle halbe Sekunde sagt er dem Client noch einmal, an wem er hängt (falls der Client den
@@ -972,13 +976,21 @@ bebt, die Kamera wackelt). In der letzten Minute bebt es immer stärker, Staub r
 lösen sich Steine aus der Decke (erst einzelne, ein paar Schritte entfernt – mit Staub vorher als Warnung –, in den letzten drei
 Sekunden ringsum, dazu Donnern).
 
-Ist die Frist um, **stürzt der Dungeon ein** (`Progress.ruin`: 1 eingestürzt, 2 auch der Schlund verschüttet):
+**Bezwungen:** Fällt der Endgegner (`DungeonWorlds.guardianFallen`, letzte Ebene), steht der Dungeon noch **fünf Minuten**
+(`DungeonCollapse.conquered`, `Progress.doom` = Spielzeit der Oberwelt + 6000; ein zweiter Sieg verlängert nichts) – nach der Uhr der
+Welt, ob jemand darin ist oder nicht: Alle zwei Sekunden prüft der Server jeden Dungeon, auch die leeren. Wer darin ist, hört es im
+Chat („… In fünf Minuten stürzt der Dungeon ein.“) und wird gewarnt wie beim Einsturz (jede Minute, in der letzten Beben, Staub und
+Steine). Hinaus geht es am schnellsten durch den hellen Schlund in der Schatzkammer. Ein Dungeon, der vor 3.2.13 bezwungen wurde,
+bekommt seine fünf Minuten beim nächsten Besuch.
 
-- Beim **Einsturz** werden alle darin begraben – Schaden `ModDamageTypes.DUNGEON_COLLAPSE` („… wurde vom einstürzenden Dungeon
+Ist eine Frist um (die erste von beiden, wenn ein Dungeon zwei hat), **stürzt der Dungeon ein** (`Progress.ruin`, Bits: 1
+eingestürzt, 2 der Schlund verschüttet, 4 die Sanduhr hat ihn geschlossen):
+
+- Wer noch darin ist, wird **begraben** – Schaden `ModDamageTypes.DUNGEON_COLLAPSE` („… wurde vom einstürzenden Dungeon
   begraben“): durch Rüstung, Schild, Verzauberungen, Widerstand und Totem; auch Schutzengel und Kameradenhilfe helfen nicht. Wer es
   doch überlebt, steht draußen.
-- Bei der **Sanduhr** stehen alle draußen vor dem Schlund – die Beute des Dungeons bleibt zurück (`DungeonLoot.forfeit`), was sie
-  mitbrachten, nicht.
+- Nur bei der **Sanduhr** stehen alle draußen vor dem Schlund – die Beute des Dungeons bleibt zurück (`DungeonLoot.forfeit`), was
+  sie mitbrachten, nicht.
 - Wer im Kreativmodus ist, steht nur draußen. Wer beim Einsturz abgemeldet war und zurückkommt, den erwischt es genauso.
 
 Danach ist der Dungeon **nicht mehr spielbar**: Sein **Schlund wird verschüttet** – Geröll in der Art des Dungeons (Gruft:
@@ -990,6 +1002,7 @@ verschütteten Schlund.
 Texte: `datagen/DungeonLang`, `DungeonCurseLang`. Tests (`DungeonCollapseGameTests`): `dungeon_collapse` (die Uhr läuft mit, im
 Kreativmodus nicht; der Einsturz begräbt durch Widerstand V hindurch, der Schlund ist verschüttet, wer zusah, steht wieder draußen,
 wer jetzt kommt, kommt nicht hinein), `dungeon_collapse_hourglass` (hinaus vor den Schlund, ohne die Dungeonbeute, mit dem
-Mitgebrachten; verschüttet) und `dungeon_watch` (fallen und wiederbeleben – zusehen, Schleichen wechselt, fällt der eine, sieht man
-dem anderen zu, geht der Letzte hinaus, steht man vor dem Schlund, in der Spielart von vorher, der Rückweg vergessen). Vorführung:
-`einsturz`.
+Mitgebrachten; verschüttet), `dungeon_collapse_conquered` (nach dem Sieg fünf Minuten, ein zweiter verlängert nichts; dann begraben,
+auch der leere Dungeon stürzt ein, beide Schlünde verschüttet) und `dungeon_watch` („Wiederbeleben“ – kein Zusehen; „Den Gefährten
+zusehen“ – zusehen, Schleichen wechselt, fällt der eine, sieht man dem anderen zu, geht der Letzte hinaus, steht man vor dem Schlund,
+in der Spielart von vorher, der Rückweg vergessen). Vorführung: `einsturz`.

@@ -8,13 +8,14 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
-> **3.2.13 – Zuschauen und Einsturz.** Wer in einem Dungeon fällt, während seine Gefährten weiterkämpfen, ist jetzt nicht einfach
-> draußen: Nach dem Wiederbeleben **siehst du ihnen zu – durch ihre Augen**, mit ihren Händen und dem, was sie darin halten, und
-> ihren Herzen oben im Bild. Umherfliegen kannst du dabei nicht; **Schleichen** wechselt zum Nächsten, **Springen** bringt dich heim,
-> und ist niemand mehr drin, stehst du wieder vor dem Schlund. Die Flüche **Einsturz** und **Sanduhr** geben jetzt dem ganzen Dungeon
-> eine Frist: In der letzten Minute bebt es, Staub rieselt, Steine lösen sich aus der Decke – dann **stürzt er ein**. Wer noch drin
-> ist, wird **begraben** (die Sanduhr wirft dich hinaus, ohne die Beute des Dungeons), und sein Schlund ist danach **verschüttet**:
-> Dieser Dungeon ist nicht mehr spielbar.
+> **3.2.13 – Zuschauen und Einsturz.** Wer in einem Dungeon fällt, während seine Gefährten weiterkämpfen, hat jetzt die Wahl:
+> einfach **wiederbeleben** – oder ihnen **zusehen, durch ihre Augen**, mit ihren Händen und dem, was sie darin halten, und ihren
+> Herzen oben im Bild. Umherfliegen kannst du dabei nicht; **Schleichen** wechselt zum Nächsten, **Springen** bringt dich heim, und
+> ist niemand mehr drin, stehst du wieder vor dem Schlund. Und Dungeons **stürzen ein**: die mit den Flüchen **Einsturz** und
+> **Sanduhr**, wenn ihre Frist um ist, und jeder **geschaffte** Dungeon fünf Minuten, nachdem sein Endgegner gefallen ist. In der
+> letzten Minute bebt es, Staub rieselt, Steine lösen sich aus der Decke – wer dann noch drin ist, wird **begraben** (die Sanduhr
+> wirft dich hinaus, ohne die Beute des Dungeons), und sein Schlund ist danach **verschüttet**: Dieser Dungeon ist nicht mehr
+> spielbar.
 >
 > **3.2.12 – Herberge.** In drei von fünf Dörfern steht jetzt eine **Herberge**, und deine Siedlung kann eine bauen. Am **Gästebuch**
 > neben der Tür mietest du für sechs Bronze ein **Zimmer** – wer darin die Nacht durchschläft, wacht **ausgeruht** auf: Einen Tag lang
@@ -611,7 +612,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
-| **Zuschauen und Einsturz** (seit 3.2.13): wer im Dungeon fällt, während andere darin sind, sieht ihnen nach dem Wiederbeleben zu – nur aus ihrer Sicht (als Zuschauer an einem Gefährten, ohne umherzufliegen; mit seinen Händen und dem, was er hält, oben seine Herzen; Schleichen: der Nächste, Springen: heim; ist niemand mehr darin, steht man wieder vor dem Schlund, in der Spielart von vorher); Einsturz (30 Minuten) und Sanduhr (45 Minuten) als Frist für den ganzen Dungeon (die Uhr läuft, solange jemand darin ist; Warnungen, in der letzten Minute Beben, Staub und fallende Steine); dann stürzt er ein – der Einsturz begräbt alle darin (durch Rüstung, Totem und Schutzengel), die Sanduhr wirft hinaus ohne die Dungeonbeute –, sein Schlund wird verschüttet, und er ist nicht mehr spielbar | ✅ fertig |
+| **Zuschauen und Einsturz** (seit 3.2.13): wer im Dungeon fällt, während andere darin sind, wählt auf dem Todesbildschirm: wiederbeleben oder den Gefährten zusehen – nur aus ihrer Sicht (als Zuschauer an einem Gefährten, ohne umherzufliegen; mit seinen Händen und dem, was er hält, oben seine Herzen; Schleichen: der Nächste, Springen: heim; ist niemand mehr darin, steht man wieder vor dem Schlund, in der Spielart von vorher); Einsturz (30 Minuten) und Sanduhr (45 Minuten) als Frist für den ganzen Dungeon (die Uhr läuft, solange jemand darin ist), ein geschaffter Dungeon steht nach dem Endgegner noch fünf Minuten; Warnungen, in der letzten Minute Beben, Staub und fallende Steine; dann stürzt er ein – wer darin ist, wird begraben (durch Rüstung, Totem und Schutzengel), nur die Sanduhr wirft hinaus ohne die Dungeonbeute –, sein Schlund wird verschüttet, und er ist nicht mehr spielbar | ✅ fertig |
 | **Herberge** (seit 3.2.12; das Haus seit 3.2.6): in drei von fünf Dörfern und als Bau der Siedlung; am Gästebuch ein Zimmer für die Nacht mieten (6 Bronze, Zimmerschlüssel) – wer durchschläft, ist einen Tag ausgeruht (heilt schneller, ein Viertel mehr Erfahrung); abends kehren Reisende ein (Pilger, Kaufmann, Söldner, je drei Gesichter), schlafen in den Gästebetten und ziehen am Morgen weiter; sie erzählen Neuigkeiten (Heiligtümer und Dungeons, was die Reiche tun, gesuchte Banden) und zeichnen den Ort gegen Münzen mit einem roten X auf eine Karte; den Söldner für einen Tag anheuern; eigene Waren je Art; Spawn-Ei | ✅ fertig |
 | **Dungeon-Monster** (seit 3.2.11): je Dungeonart vier neue Gegner mit eigenem Aussehen und eigenen Künsten – Gruft: Grabwächter (Grabstein-Schild gegen Geschosse von vorn, Schildstoß, Grabesruf), Gruftkriecher (klettert, Ansprung, Biss macht Hunger), Knochenrufer (Knochensplitter im Fächer, ruft zwei Gebeine, weicht aus), Klagegeist (schwebt, Klageschrei mit Finsternis, Lebensentzug); Schmiede: Schlackengolem (Hammerfaust mit Glutwelle, Glutbrocken), Funkenkobold (Funken, Rückzugssprung), Hammerknecht (Rüstungsbrecher), Rußschwinge (fliegt, Sturzflug); Eis: Frostgeist (Eissplitter, Frostatem), Eisspinne (klettert, Frostnetz), Raureifwolf (im Rudel, Heulen, Ansprung), Frostpanzer (Stachelhagel, Einigeln mit Frostschlag); Versunken: Muschelkrieger (Sturmstoß, Muschelschild, Korallenspeer), Tiefenaal (taucht, Stromschlag – im Wasser doppelt), Korallengolem (Korallenhagel, Flutwelle), Schlickkrake (Tinte, Griff); Champions (jeder zehnte Raum mit Gegnern, tiefer öfter: 2,5-faches Leben, 1,5-facher Schaden, goldener Name, leuchtende Aura je Dungeonart, eine Ziehung aus den Dungeontruhen, Goldmünzen, dreifache Erfahrung); Spawn-Eier | ✅ fertig |
 | **Neue Flüche** (seit 3.2.10): 62 weitere Flüche für die Dungeons, vom Spieler ausgewählt – 49 für jeden (Leib, Kampf, Sinne, Wege, Magie, Gegner, Fallen, Beute, Zeit) und 13 für Gruppen; manche verändern den Bau (Schlamm, Abgründe mit Leiter, Falltüren über Stacheln, Dornenranken, eiserne Türen mit vertauschten Hebeln, Totenpriester, gepanzerte Feinde), manche die Truhen (hungrig, blutig, mager), manche nur das, was man sieht und hört (falsche Richtung, blindes Vertrauen, Misstrauen); die Knochenhände nur in Grüften; wechselnde Flüche alle zehn Minuten; der Talisman der Wahrheit halbiert auch sie | ✅ fertig |
@@ -676,6 +677,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Zuschauen und Einsturz (3.2.13): der offene Schlund einer Gruft; gefallen – auf dem Todesbildschirm die Wahl zwischen Wiederbeleben und Den Gefährten zusehen; durch Brunhilds Augen mit ihrem Drachenschild, ihrem Draconiumschwert und ihren Herzen; Schleichen – Falko spannt den Bogen; die letzte Minute mit der Warnung und rieselndem Staub; Steine fallen ringsum; der Tod unter dem einstürzenden Dungeon; der verschüttete Schlund](docs/bilder/einsturz_3_2_13.jpg)
 
 ![Herberge (3.2.12): bei Sonnenuntergang kommen ein Pilger, ein Kaufmann und ein Söldner die Straße herauf; in der Schankstube am Kamin erzählt der Pilger, die Kauffrau trägt sich ins Gästebuch ein; nachts schläft der Pilger in seinem Gästezimmer; die Neuigkeiten der drei im Chat; der Laden des Söldners mit der Karte und dem Anheuern; die Karte mit dem roten X in der Hand; der angeheuerte Söldner gegen einen Banditen; die neun Gesichter der Reisenden](docs/bilder/herberge_3_2_12.jpg)
 
@@ -871,10 +874,11 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 
 ### Neu in 3.2.13: Zuschauen und Einsturz
 
-**Zusehen, wenn man gefallen ist.** Stirbst du in einem Dungeon, während deine Gefährten noch darin sind, sagt dir der Chat: Nach
-dem Wiederbeleben kannst du ihnen zusehen. Klickst du auf „Wiederbeleben“, schaust du gleich **durch die Augen** eines von ihnen –
-du siehst, was er sieht, **seine Hände** und was er darin hält (sein Schwert und seinen Schild, den Bogen, den er spannt, die Fackel,
-die Karte), sein Ausholen und sein Wechseln. Oben steht, wem du zusiehst, darunter seine **Herzen**; unten, welche Tasten was tun:
+**Zusehen, wenn man gefallen ist.** Stirbst du in einem Dungeon, während deine Gefährten noch darin sind, hast du auf dem
+Todesbildschirm die **Wahl**: **„Wiederbeleben“** bringt dich wie immer zurück, **„Den Gefährten zusehen“** lässt dich ihnen zusehen.
+Dann schaust du gleich **durch die Augen** eines von ihnen – du siehst, was er sieht, **seine Hände** und was er darin hält (sein
+Schwert und seinen Schild, den Bogen, den er spannt, die Fackel, die Karte), sein Ausholen und sein Wechseln. Oben steht, wem du
+zusiehst, darunter seine **Herzen**; unten, welche Tasten was tun:
 
 | Taste | Was sie tut |
 |---|---|
@@ -891,11 +895,16 @@ rinnt der Sand bei zehn, fünf und einer Minute, beim Einsturz bebt es in jeder 
 wird es ernst: Die Erde bebt immer stärker, Staub rieselt von der Decke, und beim Einsturz lösen sich **Steine** – erst einzelne,
 in den letzten Sekunden ringsum.
 
+**Geschafft – und jetzt nichts wie raus.** Fällt der **Endgegner**, ist die Schatzkammer offen – und der Dungeon steht nur noch
+**fünf Minuten**, ob ihr darin seid oder nicht. Jede Minute bebt es, in der letzten fallen die Steine. Nehmt, was ihr tragen könnt,
+und geht durch den hellen Schlund in der Schatzkammer. (Ein Dungeon, der schon vorher geschafft war, stürzt fünf Minuten nach dem
+nächsten Besuch ein.)
+
 Ist die Frist um, **stürzt der Dungeon ein**:
 
-- Beim **Einsturz** begräbt er alle, die noch darin sind – kein Totem, keine Rüstung, kein Schutzengel hilft („… wurde vom
-  einstürzenden Dungeon begraben“).
-- Die **Sanduhr** wirft dich hinaus, vor den Schlund – die Beute des Dungeons bleibt zurück, was du mitbrachtest, nicht.
+- Wer noch darin ist, den **begräbt** er – kein Totem, keine Rüstung, kein Schutzengel hilft („… wurde vom einstürzenden Dungeon
+  begraben“).
+- Nur die **Sanduhr** wirft dich hinaus, vor den Schlund – die Beute des Dungeons bleibt zurück, was du mitbrachtest, nicht.
 
 Danach ist er **nicht mehr spielbar**: Sein **Schlund ist verschüttet** – Geröll in der Art des Dungeons füllt das Tor (bei der
 Gruft Bruchstein und rissige Ziegel, bei der Schmiede Schwarzstein und Basalt, beim Eis Packeis und Schnee, beim versunkenen Tempel
@@ -7476,7 +7485,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    Bosskampf am Ende), seit 3.2.9 der Dungeonhändler (Stand im Dorf, Karten zu Dungeons), seit 3.2.10 die neuen Flüche (62, auch
    für Gruppen), seit 3.2.11 die Dungeon-Monster (je Dungeonart vier, dazu Champions), seit 3.2.12 die Herberge (Zimmer mieten,
    Reisende mit Neuigkeiten und Karten, der Söldner für einen Tag), seit 3.2.13 Zuschauen und Einsturz in den Dungeons (den
-   Gefährten durch ihre Augen zusehen; eingestürzte Dungeons mit verschüttetem Schlund), als Nächstes die Glasbläserei
+   Gefährten durch ihre Augen zusehen; eingestürzte Dungeons mit verschüttetem Schlund, auch fünf Minuten nach dem Sieg), als
+   Nächstes die Glasbläserei
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als

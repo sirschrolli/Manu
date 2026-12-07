@@ -73,6 +73,13 @@ final class CollapseShowcase {
         volatile ServerPlayer brunhild;
         volatile ServerPlayer falko;
         volatile Mob warden;
+        volatile java.util.UUID self;
+    }
+
+    /** Man selbst (auf dem Server). */
+    private static ServerPlayer self(ServerLevel level, Stage stage) {
+        ServerPlayer player = stage.self == null ? null : level.getServer().getPlayerList().getPlayer(stage.self);
+        return player != null ? player : level.getServer().getPlayerList().getPlayers().getFirst();
     }
 
     static void einsturz(Deque<Step> steps) {
@@ -84,6 +91,8 @@ final class CollapseShowcase {
             minecraft.options.fov().set(70);
             minecraft.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
             ShowcaseRunner.hideHand = true;
+            // (nach dem Wiederbeleben steht man in der Spielerliste nicht mehr vorn – also nach der Kennung suchen)
+            stage.self = minecraft.player.getUUID();
         }));
         for (String command : new String[] {"gamerule spawn_monsters false", "gamerule advance_time false", "time set 6000", "weather clear",
                 "difficulty normal", "gamemode spectator"}) {
@@ -114,7 +123,7 @@ final class CollapseShowcase {
 
         // ---- selbst im Dungeon: der Grabwächter fällt einen – und auf dem Todesbildschirm die Wahl
         steps.add(Step.server(level -> {
-            ServerPlayer self = level.getServer().getPlayerList().getPlayers().getFirst();
+            ServerPlayer self = self(level, stage);
             self.setGameMode(GameType.SURVIVAL);
             self.getInventory().clearContent();
             self.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TORCH));
@@ -128,7 +137,7 @@ final class CollapseShowcase {
         steps.add(Step.waitTicks(20));
         steps.add(Step.once(minecraft -> minecraft.gui.hud.getChat().clearMessages(false)));
         steps.add(Step.server(level -> {
-            ServerPlayer self = level.getServer().getPlayerList().getPlayers().getFirst();
+            ServerPlayer self = self(level, stage);
             if (stage.warden != null && self.level() instanceof ServerLevel realm) {
                 self.hurtServer(realm, realm.damageSources().mobAttack(stage.warden), Float.MAX_VALUE);
             }
@@ -143,7 +152,7 @@ final class CollapseShowcase {
         }));
         steps.add(Step.until(() -> watching("Brunhild") || watching("Falko"), 400));
         steps.add(Step.server(level -> {
-            ServerPlayer self = level.getServer().getPlayerList().getPlayers().getFirst();
+            ServerPlayer self = self(level, stage);
             if (DungeonWatch.watching(self) && DungeonWatch.target(self) != stage.brunhild) {
                 DungeonWatch.switchNext(self);
             }
@@ -154,20 +163,26 @@ final class CollapseShowcase {
         steps.add(Step.once(minecraft -> minecraft.gui.hud.getChat().clearMessages(false)));
         steps.add(Step.waitTicks(20));
         steps.add(Step.screenshot("einsturz_zusehen"));
-        // sie holt aus (angehalten mitten im Hieb)
-        steps.add(Step.server(level -> {
-            if (stage.brunhild != null) {
-                stage.brunhild.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-                ShowcaseRunner.freezeAt(level.getGameTime() + 3);
+        // sie holt aus – angehalten, dann genau drei Ticks weiter: mitten im Hieb
+        steps.add(Step.command("tick freeze"));
+        steps.add(Step.frozen());
+        steps.add(Step.once(minecraft -> {
+            if (minecraft.level != null) {
+                for (var entity : minecraft.level.entitiesForRendering()) {
+                    if (entity instanceof net.minecraft.world.entity.player.Player player && "Brunhild".equals(player.getScoreboardName())) {
+                        player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+                    }
+                }
             }
         }));
-        steps.add(Step.frozen());
+        steps.add(Step.command("tick step 3"));
+        steps.add(Step.waitTicks(20));
         steps.add(Step.screenshot("einsturz_zusehen_hieb"));
         steps.add(Step.thaw());
 
         // ---- Schleichen: zu Falko, der den Bogen spannt
         steps.add(Step.server(level -> {
-            ServerPlayer self = level.getServer().getPlayerList().getPlayers().getFirst();
+            ServerPlayer self = self(level, stage);
             DungeonWatch.switchNext(self);
             if (stage.falko != null) {
                 stage.falko.startUsingItem(InteractionHand.MAIN_HAND);
@@ -180,7 +195,7 @@ final class CollapseShowcase {
 
         // ---- die letzte Minute: selbst mitten darin (mit einer Fackel)
         steps.add(Step.server(level -> {
-            ServerPlayer self = level.getServer().getPlayerList().getPlayers().getFirst();
+            ServerPlayer self = self(level, stage);
             if (DungeonWatch.watching(self)) {
                 DungeonWatch.stop(self, stage.dungeon, "watch_left");
             }
