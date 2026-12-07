@@ -112,6 +112,7 @@ public final class KingdomsAtWar {
         io.github.sirschrolli.kingdomsatwar.registry.ModPotions.POTIONS.register(modBus);   // seit 2.0: eigene Tränke
         io.github.sirschrolli.kingdomsatwar.registry.RelicItems.CONSUME_EFFECTS.register(modBus);
         ModEntities.ENTITIES.register(modBus);
+        io.github.sirschrolli.kingdomsatwar.registry.Dungeons.MAP_DECORATIONS.register(modBus);   // seit 3.2.9: das Zeichen der Dungeonkarten
         io.github.sirschrolli.kingdomsatwar.enchant.ModEnchantments.EFFECTS.register(modBus);
         ModParticles.PARTICLE_TYPES.register(modBus);
         io.github.sirschrolli.kingdomsatwar.registry.ModBlockEntities.BLOCK_ENTITIES.register(modBus);

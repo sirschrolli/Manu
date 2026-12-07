@@ -560,6 +560,20 @@ public final class DungeonWorlds {
     // =====================================================================================
 
     /** Der Dungeon hinter diesem Schlund – oder keiner, wenn noch niemand hindurchging. */
+    /** Steht hinter einem Schlund im waagrechten Umkreis von {@code radius} Blöcken um {@code pos} schon ein Dungeon (seit 3.2.9: Karten)? */
+    public boolean enteredNear(ResourceKey<Level> level, BlockPos pos, int radius) {
+        for (Dungeon dungeon : this.dungeons) {
+            if (dungeon.gateLevel.equals(level)) {
+                long dx = dungeon.gate.getX() - pos.getX();
+                long dz = dungeon.gate.getZ() - pos.getZ();
+                if (dx * dx + dz * dz <= (long) radius * radius) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     public @Nullable Dungeon byGate(ResourceKey<Level> level, BlockPos gate) {
         for (Dungeon dungeon : this.dungeons) {
             if (dungeon.gateLevel.equals(level) && dungeon.gate.distSqr(gate) <= SAME_GATE * SAME_GATE) {

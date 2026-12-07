@@ -52,6 +52,7 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         // Dorfbewohner lassen nichts fallen (wer sie umbringt, gewinnt nichts außer schlechtem Ruf)
         this.add(ModEntities.VILLAGER.get(), LootTable.lootTable());
         this.add(ModEntities.GUILD_HERALD.get(), LootTable.lootTable());
+        this.add(ModEntities.DUNGEON_TRADER.get(), LootTable.lootTable());
         // der Gesandte eines Reichs (3.0.2): bei ihm ist nichts zu holen
         this.add(io.github.sirschrolli.kingdomsatwar.registry.Envoys.REALM_ENVOY.get(), LootTable.lootTable());
         this.add(io.github.sirschrolli.kingdomsatwar.registry.Trade.CARAVAN_LEADER.get(), LootTable.lootTable());   // ein Bild der Fahrt (2.3.1)

@@ -26,5 +26,7 @@ public final class DungeonRenderers {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.DUNGEON_MASTER.get(), DungeonMasterRenderer::new);
         event.registerEntityRenderer(ModEntities.MASTER_DIE.get(), MasterDieRenderer::new);
+        // seit 3.2.9: der Dungeonhändler (Menschen-Modell der Bürger)
+        event.registerEntityRenderer(ModEntities.DUNGEON_TRADER.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.DungeonTraderRenderer::new);
     }
 }

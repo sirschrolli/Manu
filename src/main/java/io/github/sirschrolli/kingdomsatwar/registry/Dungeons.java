@@ -28,6 +28,19 @@ public final class Dungeons {
                     .lightLevel(state -> 11).sound(SoundType.GLASS).pushReaction(PushReaction.IMMOVEABLE),
             ip -> ip.component(DataComponents.LORE, ModItems.lore("dungeon_gate", 2)), ModItems.KINGDOM_TAB);
 
+    /** Kartenzeichen (seit 3.2.9): im Register von Minecraft, angemeldet in {@link io.github.sirschrolli.kingdomsatwar.KingdomsAtWar}. */
+    public static final net.neoforged.neoforge.registries.DeferredRegister<net.minecraft.world.level.saveddata.maps.MapDecorationType> MAP_DECORATIONS =
+            net.neoforged.neoforge.registries.DeferredRegister.create(net.minecraft.core.registries.Registries.MAP_DECORATION_TYPE,
+                    io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.MODID);
+
+    /**
+     * Der Eingang eines Dungeons auf den Karten des Dungeonhändlers (seit 3.2.9): ein steinerner Torbogen mit violettem Schlund
+     * ({@code textures/map/decorations/dungeon_gate.png}); auch im Rahmen an der Wand zu sehen.
+     */
+    public static final DeferredHolder<net.minecraft.world.level.saveddata.maps.MapDecorationType, net.minecraft.world.level.saveddata.maps.MapDecorationType>
+            GATE_MARK = MAP_DECORATIONS.register("dungeon_gate", () -> new net.minecraft.world.level.saveddata.maps.MapDecorationType(
+                    io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("dungeon_gate"), true, false));
+
     /**
      * Beute aus einer Truhe des Dungeons: Wer im Dungeon stirbt, verliert sie ganz; wer ihn lebend verlässt, dem gehört sie (dann
      * verschwindet das Zeichen).

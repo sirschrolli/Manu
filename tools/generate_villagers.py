@@ -746,6 +746,80 @@ def traveler(look, feminine: bool) -> gs.Skin:
 
 
 
+# =============================================================================
+# Dungeonhändler (3.2.9): kein Beruf im Dorf – ein alter Gewölbegänger an seinem dunklen Stand am Dorfplatz
+# =============================================================================
+
+DELVER = pal("#110d14", "#1b1520", "#271f2e", "#342a3d", "#45394f")      # fast schwarzes Leder mit violettem Schimmer
+DUSK = pal("#1c0e2c", "#2c1644", "#402060", "#583080", "#7446a4")        # das Violett der Gugel
+PARCHMENT = pal("#7a6444", "#9c8460", "#bca47c", "#d8c49c", "#efe2c0")   # die Kartenrollen
+WAX = hexc("#a02c24")                                                    # die Siegel
+
+
+def dungeon_trader(look, feminine: bool) -> gs.Skin:
+    """
+    Dungeonhändler: ein alter Gewölbegänger – violette Gugel mit zurückgeschlagener Kapuze, ein langer Mantel aus fast schwarzem Leder
+    (vorn offen) über einem braunen Harnisch mit Messingnieten, quer über die Brust der Riemen des Kartenköchers (auf dem Rücken, voller
+    Kartenrollen mit rotem Siegel), am Gürtel ein Schlüsselbund aus Messing und der Geldbeutel, Lederstulpen an den Armen, hohe Stiefel.
+    Der erste trägt eine Augenklappe, der zweite eine Narbe durch das linke Auge.
+    """
+    s, skin, hair = base(look, feminine)
+    mark = look[4] if len(look) > 4 else ""
+    if mark == "patch":
+        eyepatch(s)
+    elif mark == "scar":
+        scar = mix(skin[3], hexc("#c0645a"), 0.45)
+        x0, y0, w, h = gs.face_rect("head", "front")
+        for x, y in ((5, 2), (5, 3), (5, 5), (6, 6)):
+            s.set(x0 + x, y0 + y, scar)
+    hood(s, DUSK, lining=DUSK[4], seed="dthood")
+    coat = leather(DELVER, 3, "dtcoat")
+    harness = leather(LEATHER, 2, "dtharness")
+    def front(x, y, w, h):
+        if y <= 1 and 2 <= x <= 5:
+            return DELVER[1] if y == 0 else DELVER[2]                     # dunkles Hemd am Hals
+        if 2 <= x <= 5:
+            if x in (2, 5) and y in (3, 6):
+                return BRASS[3]                                           # Nieten
+            return harness(x, y, w, h)
+        if x in (1, 6):
+            return DELVER[4] if y % 4 == 0 else DELVER[3]                 # der Saum des offenen Mantels
+        return coat(x, y, w, h)
+    torso(s, front, coat, coat, top=DELVER[3])
+    belt(s, 8, ramp=BROWN, buckle=BRASS)
+    # das Schlüsselbund hängt rechts am Gürtel (zweite Schicht), zwei Bärte aus Messing
+    x0, y0, w, h = gs.face_rect("jacket", "front")
+    s.set(x0 + 5, y0 + 9, BRASS[2])
+    s.set(x0 + 6, y0 + 9, BRASS[3])
+    s.set(x0 + 5, y0 + 10, BRASS[3])
+    s.set(x0 + 6, y0 + 11, BRASS[2])
+    strap(s, LEATHER, rising=True)
+    def sleeve(x, y, w, h):
+        if 7 <= y <= 9:
+            return LEATHER[3] if y != 8 else LEATHER[2]                   # Lederstulpe
+        return coat(x, y, w, h)
+    arms(s, sleeve, 10, skin, cuff=LEATHER[1])
+    skirt_flaps(s, DELVER, "dtskirt" + look[0], hem=DELVER[1])
+    if feminine:
+        dress_legs(s, DELVER, BLACK_BOOTS, "dtdress")
+    else:
+        legs(s, cloth(pal("#1c1814", "#2a241e", "#3a322a", "#4a4036", "#5c5044"), 3, "dttrousers", folds=(2,), shade_bottom=False),
+             BLACK_BOOTS, 6)
+    pouch(s, pal("#3a2a08", "#5a4210", "#8a6a20", "#b48e30", "#d8b450"))
+    # der Kartenköcher: dunkles Leder mit Messingringen, oben die Kartenrollen mit roten Siegeln
+    def quiver(x, y, w, h):
+        if y == 0:
+            return BRASS[3]
+        if y in (4, 8):
+            return BRASS[2]
+        return DELVER[3] if x == 0 else DELVER[2]
+    for f in SIDES:
+        s.fill("scroll", f, quiver)
+    s.fill("scroll", "top", lambda x, y, w, h: WAX if (x, y) == (1, 1) else PARCHMENT[3] if (x + y) % 2 else PARCHMENT[2])
+    s.fill("scroll", "bottom", DELVER[1])
+    return s
+
+
 ROYAL = pal("#0c1640", "#14246a", "#1d3592", "#2a4cb8", "#4268d2")
 PLUME = pal("#8c887c", "#b4b0a4", "#d6d3ca", "#ebe9e2", "#fbfaf6")
 SEAL = hexc("#a02c24")
@@ -835,6 +909,9 @@ PROFESSIONS = {
     "traveler": (traveler, [("tan", "gray", "brown", "fullbeard"), ("medium", "brown", "green", "mustache"),
                             ("light", "red", "hazel", "woman")]),
     "herald": (herald, [("light", "brown", "blue", "mustache"), ("dark", "black", "brown", "plain"), ("light", "red", "green", "woman")]),
+    # der Dungeonhändler (3.2.9): ein Haudegen mit Augenklappe, ein hagerer Mann mit Narbe, eine Händlerin
+    "dungeon_trader": (dungeon_trader, [("light", "gray", "gray", "fullbeard", "patch"), ("tan", "black", "brown", "stubble", "scar"),
+                                        ("light", "black", "green", "woman")]),
 }
 
 

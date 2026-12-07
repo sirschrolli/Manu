@@ -400,6 +400,15 @@ public final class Trading {
             map.set(net.minecraft.core.component.DataComponents.ITEM_NAME, Component.translatable("item.kingdomsatwar.map.rumor", traveler.newsPlace()));
             return map;
         }
+        if (id.equals(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonMaps.OFFER)) {
+            // seit 3.2.9: beim Dungeonhändler die Karte zum nächsten Dungeon, durch dessen Schlund noch niemand ging
+            ItemStack map = level == overworld ? io.github.sirschrolli.kingdomsatwar.dungeon.DungeonMaps.create(overworld, trader.blockPosition()) : null;
+            if (map == null) {
+                player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.trade.no_dungeon").withStyle(ChatFormatting.GRAY));
+                return ItemStack.EMPTY;
+            }
+            return map;
+        }
         if (id.equals("realm_map")) {
             ItemStack map = level == overworld ? Maps.realmMap(overworld, player.blockPosition()) : null;
             if (map == null) {

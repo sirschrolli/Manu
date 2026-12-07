@@ -109,6 +109,11 @@ public final class ModAttachments {
                     .serialize(io.github.sirschrolli.kingdomsatwar.inn.Inn.Room.CODEC.fieldOf("room")).copyOnDeath().build());
 
     /** Die Dungeons (seit 3.2.5, an der Oberwelt): je Schlund ein Dungeon, was darin geschah und wohin man heimkehrt. */
+    /** Die Stände der Dungeonhändler (seit 3.2.9): je Dorf, wo sein Händler steht. */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTraders.Stands>> DUNGEON_TRADERS = ATTACHMENTS.register(
+            "dungeon_traders", () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTraders.Stands::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTraders.Stands.CODEC.fieldOf("stands")).build());
+
     public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.dungeon.DungeonWorlds>> DUNGEON_WORLDS = ATTACHMENTS.register(
             "dungeon_worlds", () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonWorlds::new)
                     .serialize(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonWorlds.CODEC.fieldOf("dungeons")).build());

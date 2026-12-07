@@ -402,6 +402,9 @@ public final class ModItems {
     /** Der Gildenherold (seit 2.0). */
     public static final DeferredItem<SpawnEggItem> GUILD_HERALD_SPAWN_EGG = addTo(KINGDOM_TAB, ITEMS.registerItem("guild_herald_spawn_egg",
             SpawnEggItem::new, p -> p.spawnEgg(ModEntities.GUILD_HERALD.get())));
+    /** Der Dungeonhändler (seit 3.2.9). */
+    public static final DeferredItem<SpawnEggItem> DUNGEON_TRADER_SPAWN_EGG = addTo(KINGDOM_TAB, ITEMS.registerItem("dungeon_trader_spawn_egg",
+            SpawnEggItem::new, p -> p.spawnEgg(ModEntities.DUNGEON_TRADER.get())));
     public static final DeferredItem<SpawnEggItem> BANDIT_SPAWN_EGG = addTo(KINGDOM_TAB, ITEMS.registerItem("bandit_spawn_egg",
             SpawnEggItem::new, p -> p.spawnEgg(ModEntities.BANDIT.get())));
     public static final DeferredItem<SpawnEggItem> BANDIT_ARCHER_SPAWN_EGG = addTo(KINGDOM_TAB, ITEMS.registerItem("bandit_archer_spawn_egg",

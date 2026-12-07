@@ -990,6 +990,10 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.MasterDieEntity>> MASTER_DIE =
             ENTITIES.registerEntityType("master_die", io.github.sirschrolli.kingdomsatwar.entity.dungeon.MasterDieEntity::new,
                     MobCategory.MISC, builder -> builder.sized(0.6f, 0.6f).noLootTable().noSave().clientTrackingRange(10).updateInterval(1));
+    /** Der Dungeonhändler (3.2.9): an seinem dunklen Stand am Dorfplatz, verkauft (sehr teuer) alles für die Dungeons. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.villager.DungeonTrader>> DUNGEON_TRADER =
+            ENTITIES.registerEntityType("dungeon_trader", io.github.sirschrolli.kingdomsatwar.entity.villager.DungeonTrader::new,
+                    MobCategory.MISC, builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10));
     /** Das Spiegelbild (3.2.2): die Gestalt des Spielers mit einem Gegenstand aus seinem Inventar, nur mit demselben zu treffen. */
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity>> MIRROR_IMAGE =
             ENTITIES.registerEntityType("mirror_image", io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity::new,
@@ -1053,6 +1057,7 @@ public final class ModEntities {
         event.put(TROLL_FATHER.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.TrollFatherEntity.createAttributes().build());
         event.put(MINOTAUR.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.MinotaurEntity.createAttributes().build());
         event.put(DUNGEON_MASTER.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.DungeonMasterEntity.createAttributes().build());
+        event.put(DUNGEON_TRADER.get(), io.github.sirschrolli.kingdomsatwar.entity.villager.DungeonTrader.createAttributes().build());
         event.put(MIRROR_IMAGE.get(), io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity.createAttributes().build());
         event.put(PIRATE.get(), io.github.sirschrolli.kingdomsatwar.entity.pirate.PirateEntity.createAttributes().build());
         event.put(PIRATE_CAPTAIN.get(), io.github.sirschrolli.kingdomsatwar.entity.pirate.PirateCaptainEntity.createAttributes().build());
