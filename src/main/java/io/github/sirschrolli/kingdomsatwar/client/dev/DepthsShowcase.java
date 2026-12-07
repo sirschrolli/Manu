@@ -170,6 +170,10 @@ final class DepthsShowcase {
             ServerPlayer self = self(level, stage);
             self.removeAllEffects();
             self.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 20 * 600, 4, false, false));
+            // (schwebend – sonst verschiebt ihn bis zur Spielerliste etwas)
+            self.getAbilities().mayfly = true;
+            self.getAbilities().flying = true;
+            self.onUpdateAbilities();
             GoblinTrader goblin = stage.goblin;
             if (goblin != null) {
                 Vec3 at = goblin.position();
@@ -192,21 +196,40 @@ final class DepthsShowcase {
         steps.add(Step.screenshot("tiefe_rangliste"));
         steps.add(Step.once(minecraft -> minecraft.options.keyPlayerList.setDown(false)));
 
-        // ---- die Sanduhr am Bildschirmrand: noch 27 Minuten – dann die letzten Augenblicke nach dem Sieg (roter Sand)
-        steps.add(Step.once(minecraft -> minecraft.gui.hud.getChat().clearMessages(false)));
+        // ---- die Sanduhr am Bildschirmrand: oben in der Ankunft bei Brunhild und Falko, noch 27 Minuten – dann die letzten
+        // Augenblicke nach dem Sieg (roter Sand, es bebt). (Schwebend, damit ihn nichts verschiebt.)
         steps.add(Step.server(level -> {
-            if (stage.dungeon != null) {
-                stage.dungeon.setClock(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonCollapse.HOURGLASS_TICKS - 32400L);
+            ServerPlayer self = self(level, stage);
+            ServerLevel realm = realm(level);
+            if (stage.dungeon == null || realm == null) {
+                return;
             }
+            Vec3 at = Vec3.atBottomCenterOf(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonBuilder.arrival(stage.dungeon.index(), stage.dungeon.plan()));
+            // (weit genug auseinander, dass sich ihre Namen nicht überdecken)
+            place(realm, stage.brunhild, at.add(1.8, 0.0, 4.5), 165.0f);
+            place(realm, stage.falko, at.add(-1.8, 0.0, 4.7), 195.0f);
+            self.getAbilities().mayfly = true;
+            self.getAbilities().flying = true;
+            self.onUpdateAbilities();
+            self.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+            tp(level, self, at.add(0.2, 1.62, 0.0), at.add(0.0, 1.15, 4.6));
+            stage.dungeon.setClock(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonCollapse.HOURGLASS_TICKS - 32400L);
         }));
         steps.add(Step.waitTicks(30));
+        steps.add(Step.waitForChunks(1500));
+        steps.add(Step.waitTicks(10));
+        steps.add(Step.once(minecraft -> minecraft.gui.hud.getChat().clearMessages(false)));
         steps.add(Step.screenshot("tiefe_sanduhr"));
         steps.add(Step.server(level -> {
             ServerLevel realm = realm(level);
-            if (stage.dungeon != null && realm != null) {
-                io.github.sirschrolli.kingdomsatwar.dungeon.DungeonCollapse.conquered(realm, stage.dungeon);
-                stage.dungeon.setDoom(level.getServer().overworld().getGameTime() + 880L);
+            if (stage.dungeon == null || realm == null) {
+                return;
             }
+            io.github.sirschrolli.kingdomsatwar.dungeon.DungeonCollapse.conquered(realm, stage.dungeon);
+            stage.dungeon.setDoom(level.getServer().overworld().getGameTime() + 880L);
+            // (schräg von der anderen Seite und etwas erhöht: die beiden am Schrein, darüber rieselt es von der Decke)
+            Vec3 at = Vec3.atBottomCenterOf(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonBuilder.arrival(stage.dungeon.index(), stage.dungeon.plan()));
+            tp(level, self(level, stage), at.add(2.3, 2.3, 0.6), at.add(-0.4, 1.0, 4.6));
         }));
         steps.add(Step.waitTicks(25));
         steps.add(Step.once(minecraft -> minecraft.gui.hud.getChat().clearMessages(false)));
@@ -223,6 +246,16 @@ final class DepthsShowcase {
 
     private static ServerLevel realm(ServerLevel level) {
         return DungeonWorlds.realm(level.getServer(), DungeonTheme.CRYPT);
+    }
+
+    /** Stellt einen Gast an eine andere Stelle, mit Blick nach {@code yaw}. */
+    private static void place(ServerLevel realm, ServerPlayer guest, Vec3 pos, float yaw) {
+        if (guest == null) {
+            return;
+        }
+        guest.teleportTo(realm, pos.x, pos.y, pos.z, java.util.Set.of(), yaw, 0.0f, true);
+        guest.setYHeadRot(yaw);
+        guest.setYBodyRot(yaw);
     }
 
     private static void tp(ServerLevel level, ServerPlayer player, Vec3 eye, Vec3 target) {

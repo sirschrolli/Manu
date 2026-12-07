@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.dungeon;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.block.dungeon.DungeonGateBlock;
+import io.github.sirschrolli.kingdomsatwar.network.DungeonClockPayload;
 import io.github.sirschrolli.kingdomsatwar.network.ModNetwork;
 import io.github.sirschrolli.kingdomsatwar.network.ScreenShakePayload;
 import io.github.sirschrolli.kingdomsatwar.registry.ModDamageTypes;
@@ -121,14 +122,16 @@ public final class DungeonCollapse {
         // (Sand rinnt, wenn die Sanduhr zuerst abläuft; sonst bebt es)
         boolean sand = limit == HOURGLASS_TICKS && curseLeft <= doomLeft;
         // seit 3.3.2: die Sanduhr am Bildschirmrand – was zuerst abläuft
-        boolean curse = curseLeft <= doomLeft;
-        io.github.sirschrolli.kingdomsatwar.network.DungeonClockPayload clock = new io.github.sirschrolli.kingdomsatwar.network.DungeonClockPayload(
-                (int) Math.max(0L, left), (int) (curse ? limit : CONQUERED_TICKS),
-                !curse ? io.github.sirschrolli.kingdomsatwar.network.DungeonClockPayload.CONQUERED
-                        : sand ? io.github.sirschrolli.kingdomsatwar.network.DungeonClockPayload.HOURGLASS
-                        : io.github.sirschrolli.kingdomsatwar.network.DungeonClockPayload.COLLAPSE);
+        DungeonClockPayload clock = clock(limit, curseLeft, doomLeft);
         for (ServerPlayer player : inside) {
             ModNetwork.send(player, clock);
+        }
+        // (auch wer gerade zusieht, sieht sie)
+        for (ServerPlayer watcher : realm.players()) {
+            if (!inside.contains(watcher) && watcher.getData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.DUNGEON_WATCH).dungeon()
+                    == dungeon.index()) {
+                ModNetwork.send(watcher, clock);
+            }
         }
         if (left <= 0) {
             close(realm, worlds, dungeon, sand);
@@ -142,6 +145,29 @@ public final class DungeonCollapse {
         if (limit > 0 && curseBefore / 1200 != curseLeft / 1200) {
             worlds.save(server);
         }
+    }
+
+    /**
+     * Was die Sanduhr am Bildschirmrand zeigt (seit 3.3.2): die Frist, die zuerst abläuft – die Uhr der Flüche ({@code limit} lang, noch
+     * {@code curseLeft}) oder die fünf Minuten nach dem Sieg (noch {@code doomLeft}); {@code Long.MAX_VALUE}: läuft nicht. {@code null},
+     * wenn gar nichts läuft.
+     */
+    static DungeonClockPayload clock(long limit, long curseLeft, long doomLeft) {
+        long left = Math.min(curseLeft, doomLeft);
+        if (left == Long.MAX_VALUE) {
+            return null;
+        }
+        boolean curse = curseLeft <= doomLeft;
+        int kind = !curse ? DungeonClockPayload.CONQUERED : limit == HOURGLASS_TICKS ? DungeonClockPayload.HOURGLASS : DungeonClockPayload.COLLAPSE;
+        return new DungeonClockPayload((int) Math.max(0L, left), (int) (curse ? limit : CONQUERED_TICKS), kind);
+    }
+
+    /** Was die Sanduhr am Bildschirmrand gerade zeigt (für die Spieltests) – oder {@code null}: Der Dungeon hat keine Frist. */
+    public static DungeonClockPayload clock(MinecraftServer server, DungeonWorlds.Dungeon dungeon) {
+        long limit = limit(dungeon);
+        long curseLeft = limit > 0 ? limit - dungeon.clock() : Long.MAX_VALUE;
+        long doomLeft = dungeon.doom() > 0 ? dungeon.doom() - server.overworld().getGameTime() : Long.MAX_VALUE;
+        return clock(limit, curseLeft, doomLeft);
     }
 
     /** Die Warnungen: bei der Sanduhr bei zehn, fünf und einer Minute; beim Einsturz in jeder der letzten fünf Minuten (es bebt). */

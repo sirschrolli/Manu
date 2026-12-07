@@ -6,7 +6,9 @@ import io.github.sirschrolli.kingdomsatwar.block.dungeon.SacrificeAltarBlock;
 import io.github.sirschrolli.kingdomsatwar.block.dungeon.WishingWellBlock;
 import io.github.sirschrolli.kingdomsatwar.block.secret.SecretMechanisms;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonBane;
+import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonCollapse;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonForms;
+import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonFurnisher;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonPlan;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonPlan.Kind;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonPlan.Room;
@@ -14,6 +16,7 @@ import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonRealm;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonRooms;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonWorlds;
+import io.github.sirschrolli.kingdomsatwar.network.DungeonClockPayload;
 import io.github.sirschrolli.kingdomsatwar.registry.Dungeons;
 import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
 import io.github.sirschrolli.kingdomsatwar.registry.Secrets;
@@ -38,6 +41,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -69,6 +74,8 @@ final class DungeonSpecialGameTests {
             DungeonSpecialGameTests::goblin);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOSS_BAR = test("boss_bar_range",
             DungeonSpecialGameTests::bossBar);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CLOCK = test("dungeon_special_clock",
+            DungeonSpecialGameTests::clock);
 
     private DungeonSpecialGameTests() {}
 
@@ -79,7 +86,7 @@ final class DungeonSpecialGameTests {
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(PLAN, ALTAR, WELL, RANK, BOSS_BAR)) {
+        for (var test : List.of(PLAN, ALTAR, WELL, RANK, BOSS_BAR, CLOCK)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 100, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -382,9 +389,69 @@ final class DungeonSpecialGameTests {
         int stalkers = level.getEntitiesOfClass(io.github.sirschrolli.kingdomsatwar.entity.shadow.ShadeStalkerEntity.class,
                 new net.minecraft.world.phys.AABB(center).inflate(8, 6, 8)).size();
         helper.assertTrue(stalkers >= 1, "in der Dunkelkammer wartet kein Schattenpirscher");
+        // seit 3.3.2: die Wächter jeder Ebene stärker (oben schon ein Viertel mehr Leben), der Endgegner doppelt so zäh
+        List<String> weak = new ArrayList<>();
+        for (int floor = 0; floor <= 1; floor++) {
+            int f = floor;
+            boolean last = f == dungeon.plan().floors - 1;
+            net.minecraft.world.entity.Mob guardian = level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, all,
+                    m -> m.entityTags().contains(DungeonFurnisher.BOSS_TAG) && m.entityTags().contains(DungeonFurnisher.FLOOR_TAG + f))
+                    .stream().findFirst().orElse(null);
+            if (guardian == null) {
+                weak.add("kein Wächter auf Ebene " + f);
+                continue;
+            }
+            double health = last ? DungeonFurnisher.BOSS_HEALTH : DungeonFurnisher.GUARDIAN_HEALTH + DungeonFurnisher.GUARDIAN_HEALTH_PER_FLOOR * f;
+            double damage = last ? DungeonFurnisher.BOSS_DAMAGE : DungeonFurnisher.GUARDIAN_DAMAGE + DungeonFurnisher.GUARDIAN_DAMAGE_PER_FLOOR * f;
+            AttributeModifier more = guardian.getAttribute(Attributes.MAX_HEALTH).getModifier(DungeonFurnisher.DEPTH_MODIFIER);
+            if (more == null || Math.abs(more.amount() - health) > 1.0e-6) {
+                weak.add("Ebene " + f + ": Leben +" + (more == null ? "–" : more.amount()) + " statt +" + health);
+            }
+            var attack = guardian.getAttribute(Attributes.ATTACK_DAMAGE);
+            AttributeModifier harder = attack == null ? null : attack.getModifier(DungeonFurnisher.DEPTH_MODIFIER);
+            if (attack != null && (harder == null || Math.abs(harder.amount() - damage) > 1.0e-6)) {
+                weak.add("Ebene " + f + ": Schaden +" + (harder == null ? "–" : harder.amount()) + " statt +" + damage);
+            }
+            if (guardian.getHealth() < guardian.getMaxHealth() - 0.01f) {
+                weak.add("Ebene " + f + ": nicht voll geheilt (" + guardian.getHealth() + "/" + guardian.getMaxHealth() + ")");
+            }
+        }
         for (net.minecraft.world.entity.Mob mob : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, all)) {
             mob.discard();
         }
+        helper.assertTrue(weak.isEmpty(), "Wächter: " + weak);
+        helper.succeed();
+    }
+
+    /**
+     * Die Sanduhr am Bildschirmrand (seit 3.3.2): Ohne Frist zeigt sie nichts; beim Fluch Sanduhr goldenen Sand mit der Uhr des Fluchs,
+     * beim Einsturz grauen Staub; ist der Endgegner gefallen, roten Sand mit den fünf Minuten nach dem Sieg (die zuerst ablaufen).
+     */
+    private static void clock(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        net.minecraft.server.MinecraftServer server = level.getServer();
+        BlockPos gate = helper.absolutePos(new BlockPos(2, 2, 2));
+        DungeonWorlds.standIn(Level.OVERWORLD);
+        DungeonWorlds worlds = DungeonWorlds.of(server);
+        worlds.forget(level.dimension(), gate);
+        DungeonWorlds.Dungeon plain = worlds.createAt(789, level.dimension(), gate, DungeonTheme.CRYPT, 9890L, DungeonBane.CAT_EYES);
+        DungeonWorlds.Dungeon sand = worlds.createAt(790, level.dimension(), gate.east(2), DungeonTheme.CRYPT, 9891L, DungeonBane.HOURGLASS);
+        DungeonWorlds.Dungeon rubble = worlds.createAt(791, level.dimension(), gate.east(4), DungeonTheme.CRYPT, 9892L, DungeonBane.COLLAPSE);
+        DungeonClockPayload none = DungeonCollapse.clock(server, plain);
+        sand.setClock(DungeonCollapse.HOURGLASS_TICKS - 32400L);
+        DungeonClockPayload gold = DungeonCollapse.clock(server, sand);
+        rubble.setClock(600L);
+        DungeonClockPayload grey = DungeonCollapse.clock(server, rubble);
+        DungeonCollapse.conquered(level, sand);
+        DungeonClockPayload red = DungeonCollapse.clock(server, sand);
+        worlds.forget(level.dimension(), gate);
+        helper.assertTrue(none == null, "ohne Frist zeigt die Sanduhr " + none);
+        helper.assertTrue(gold != null && gold.kind() == DungeonClockPayload.HOURGLASS && gold.left() == 32400
+                && gold.total() == (int) DungeonCollapse.HOURGLASS_TICKS, "Fluch Sanduhr: " + gold);
+        helper.assertTrue(grey != null && grey.kind() == DungeonClockPayload.COLLAPSE && grey.left() == (int) (DungeonCollapse.COLLAPSE_TICKS - 600L)
+                && grey.total() == (int) DungeonCollapse.COLLAPSE_TICKS, "Einsturz: " + grey);
+        helper.assertTrue(red != null && red.kind() == DungeonClockPayload.CONQUERED && red.left() > 0 && red.left() <= (int) DungeonCollapse.CONQUERED_TICKS
+                && red.total() == (int) DungeonCollapse.CONQUERED_TICKS, "nach dem Sieg: " + red);
         helper.succeed();
     }
 

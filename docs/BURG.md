@@ -204,5 +204,13 @@ die Zuschauer); Ränge ab 4/12/25/45/75/120 Punkten; der Titel per `TabListNameF
 Fluch der Zorn). **Bossleisten** (`entity/boss/BossBars`): Die Bosse melden ihre Leiste mit `BossBars.seen` statt `addPlayer` an; zweimal
 je Sekunde `sync` – wer nicht in derselben Welt, nicht innerhalb von 64 Blöcken (40 senkrecht) oder nicht am Leben ist, verliert sie;
 ist der Boss fort, verschwindet sie allen. **Rüstungen:** `ModEquipment.DURABILITY_FACTOR` = 2 – jeder Rüstungswerkstoff der Mod
-(alle entstehen in `ModEquipment.armor`, auch über `material`) hält doppelt so lange. Spieltests `dungeon_special_rank`,
-`dungeon_special_goblin`, `boss_bar_range`. Vorführung: `tiefe`.
+(alle entstehen in `ModEquipment.armor`, auch über `material`) hält doppelt so lange. **Die Sanduhr am Bildschirmrand**
+(`network/DungeonClockPayload`, `client/dungeon/HourglassHud`): `DungeonCollapse.tick` schickt alle zehn Ticks jedem darin und jedem,
+der gerade zusieht, die Frist, die zuerst abläuft (nicht, solange alle darin im Kreativmodus sind) – Rest und Gesamtdauer in Ticks und die Art (0 Sanduhr: goldener Sand,
+1 Einsturz: grauer Staub, 2 die fünf Minuten nach dem Sieg: roter Sand). Die Ebene `dungeon_hourglass` (über der Schnellleiste) malt
+daraus eine Sanduhr aus 12 × 22 Bildpunkten rechts in der Mitte, rechnet zwischen zwei Nachrichten selbst weiter (ein Tick = 50 ms) und
+verschwindet zwei Sekunden nach der letzten (`DungeonCollapse.clock` sagt, was sie zeigt). **Stärkere Wächter:** `DungeonFurnisher`
+`GUARDIAN_HEALTH` 0,25 + `GUARDIAN_HEALTH_PER_FLOOR` 0,125 je Ebene, `GUARDIAN_DAMAGE` 0,15 + `GUARDIAN_DAMAGE_PER_FLOOR` 0,075;
+der Endgegner `BOSS_HEALTH` 1,0 und `BOSS_DAMAGE` 0,4 (alles als Anteil unter `DEPTH_MODIFIER`; bis 3.3.1 0,1/0,05 je Ebene und
+0,6/0,25). Spieltests `dungeon_special_rank`, `dungeon_special_goblin` (auch die Stärke der Wächter), `dungeon_special_clock`,
+`boss_bar_range`. Vorführung: `tiefe`.

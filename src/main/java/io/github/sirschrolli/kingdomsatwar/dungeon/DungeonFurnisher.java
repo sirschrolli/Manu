@@ -64,6 +64,19 @@ public final class DungeonFurnisher {
     public static final String FLOOR_TAG = "kaw_dungeon_floor_";
     /** Woran man die Gegner eines Dungeons erkennt. */
     public static final String MOB_TAG = "kaw_dungeon_mob";
+    /**
+     * Wie viel zäher und stärker die Wächter sind (Anteile; seit 3.3.2 mehr): schon auf der obersten Ebene ein Viertel mehr Leben und
+     * 15 Prozent mehr Schaden, mit jeder Ebene darunter 12,5 und 7,5 Prozent dazu (bis 3.3.1: oben nichts, je Ebene 10 und 5 Prozent).
+     */
+    public static final double GUARDIAN_HEALTH = 0.25;
+    public static final double GUARDIAN_HEALTH_PER_FLOOR = 0.125;
+    public static final double GUARDIAN_DAMAGE = 0.15;
+    public static final double GUARDIAN_DAMAGE_PER_FLOOR = 0.075;
+    /** Der Endgegner: doppelt so viel Leben und 40 Prozent mehr Schaden (bis 3.3.1: 60 und 25 Prozent mehr). */
+    public static final double BOSS_HEALTH = 1.0;
+    public static final double BOSS_DAMAGE = 0.4;
+    /** Die Kennung, unter der Wächter und Endgegner ihr Mehr an Leben und Schaden tragen. */
+    public static final net.minecraft.resources.Identifier DEPTH_MODIFIER = DungeonBane.MODIFIER.withSuffix("_depth");
 
     private final DungeonBuilder d;
     private VillageBuilder b;
@@ -2407,7 +2420,7 @@ public final class DungeonFurnisher {
         if (guardian != null) {
             guardian.addTag(BOSS_TAG);
             guardian.addTag(FLOOR_TAG + room.floor);
-            this.strengthen(guardian, 0.1 * room.floor, 0.05 * room.floor);
+            this.strengthen(guardian, GUARDIAN_HEALTH + GUARDIAN_HEALTH_PER_FLOOR * room.floor, GUARDIAN_DAMAGE + GUARDIAN_DAMAGE_PER_FLOOR * room.floor);
             // seit 3.2.10: Wut der Wächter – doppelt so viel Leben
             if (this.d.has(DungeonBane.GUARDIANS_WRATH)) {
                 var health = guardian.getAttribute(Attributes.MAX_HEALTH);
@@ -2471,7 +2484,7 @@ public final class DungeonFurnisher {
         if (boss != null) {
             boss.addTag(BOSS_TAG);
             boss.addTag(FLOOR_TAG + room.floor);
-            this.strengthen(boss, 0.6, 0.25);
+            this.strengthen(boss, BOSS_HEALTH, BOSS_DAMAGE);
             this.b.spawn(boss);
         }
     }
@@ -2653,16 +2666,14 @@ public final class DungeonFurnisher {
         if (health > 0) {
             var attribute = mob.getAttribute(Attributes.MAX_HEALTH);
             if (attribute != null) {
-                attribute.addPermanentModifier(new AttributeModifier(DungeonBane.MODIFIER.withSuffix("_depth"), health,
-                        AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+                attribute.addPermanentModifier(new AttributeModifier(DEPTH_MODIFIER, health, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
                 mob.setHealth(mob.getMaxHealth());
             }
         }
         if (damage > 0) {
             var attribute = mob.getAttribute(Attributes.ATTACK_DAMAGE);
             if (attribute != null) {
-                attribute.addPermanentModifier(new AttributeModifier(DungeonBane.MODIFIER.withSuffix("_depth"), damage,
-                        AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+                attribute.addPermanentModifier(new AttributeModifier(DEPTH_MODIFIER, damage, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
             }
         }
     }

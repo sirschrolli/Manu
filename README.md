@@ -14,7 +14,9 @@ ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 > **Schattenpirscher**: fast unsichtbar, solange du ihn nicht ansiehst. Für jeden Wächter und jeden Endgegner gibt es Punkte für deinen
 > **Dungeonrang** – vom Gruftgänger bis zur Dungeonlegende, und der Titel steht hinter deinem Namen. Der **Wunschbrunnen** gibt jetzt
 > halb Segen, halb Fluch. Die **Bossleisten** sieht nur noch, wer beim Kampf ist; wer stirbt oder sich wegteleportiert, dem
-> verschwindet sie sofort. Und **alle Rüstungen der Mod halten doppelt so lange**.
+> verschwindet sie sofort. Und **alle Rüstungen der Mod halten doppelt so lange**. Läuft im Dungeon eine Frist ab – der Fluch
+> Sanduhr, der Einsturz oder die letzten Minuten nach dem Sieg –, rinnt am rechten Bildschirmrand eine **Sanduhr** mit. Dafür sind
+> die **Wächter jeder Ebene und die Endgegner stärker** geworden: ein Viertel mehr Leben, mehr Schaden, und tiefer unten noch mehr.
 >
 > **3.3.1 – Neue Räume im Dungeon.** In jedem Dungeon warten jetzt besondere Räume – auf der obersten Ebene einer, auf jeder weiteren
 > zwei: die **Dunkelkammer**, in der kein Licht brennt und die Finsternis jeden einhüllt (und mehr Gegner lauern, als man sieht), die
@@ -641,7 +643,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
-| **Händler, Pirscher und Ränge** (seit 3.3.2): der Goblin-Händler am Fuß der Treppe der zweiten und vierten Ebene (hinter einem Tresen aus Fässern mit Laterne; Heiltrank immer, dazu fünf aus Regeneration, Nachtsicht, Feuerschutz, Wurfheiltrank, Pfeilen, Brot, gebratenem Fleisch und goldenen Karotten, ab der vierten Ebene ein goldener Apfel – gegen Münzen; unverwundbar, rührt sich nicht vom Fleck); der Schattenpirscher in jeder Dunkelkammer und tiefer unten selten in Kammern und Wachräumen; Dungeonränge (2 Punkte je Wächter, 6 je Endgegner und 2 je Stufe des Dungeon Masters, auch für Zuschauer; Neuling, Gruftgänger, Tiefenläufer, Wächterbezwinger, Dungeonfürst, Herr der Tiefe, Dungeonlegende; der Titel in der Spielerliste und im Dungeon über dem Kopf und im Chat; ein neuer Rang groß auf dem Bildschirm und für alle im Chat); der Wunschbrunnen halb Segen, halb Fluch; die Bossleisten nur für die Spieler beim Kampf (64 Blöcke, dieselbe Welt, am Leben); alle Rüstungen der Mod (auch Pferde- und Drachenpanzer) doppelt so haltbar | ✅ fertig |
+| **Händler, Pirscher und Ränge** (seit 3.3.2): der Goblin-Händler am Fuß der Treppe der zweiten und vierten Ebene (hinter einem Tresen aus Fässern mit Laterne; Heiltrank immer, dazu fünf aus Regeneration, Nachtsicht, Feuerschutz, Wurfheiltrank, Pfeilen, Brot, gebratenem Fleisch und goldenen Karotten, ab der vierten Ebene ein goldener Apfel – gegen Münzen; unverwundbar, rührt sich nicht vom Fleck); der Schattenpirscher in jeder Dunkelkammer und tiefer unten selten in Kammern und Wachräumen; Dungeonränge (2 Punkte je Wächter, 6 je Endgegner und 2 je Stufe des Dungeon Masters, auch für Zuschauer; Neuling, Gruftgänger, Tiefenläufer, Wächterbezwinger, Dungeonfürst, Herr der Tiefe, Dungeonlegende; der Titel in der Spielerliste und im Dungeon über dem Kopf und im Chat; ein neuer Rang groß auf dem Bildschirm und für alle im Chat); der Wunschbrunnen halb Segen, halb Fluch; die Bossleisten nur für die Spieler beim Kampf (64 Blöcke, dieselbe Welt, am Leben); alle Rüstungen der Mod (auch Pferde- und Drachenpanzer) doppelt so haltbar; die Sanduhr am Bildschirmrand, solange im Dungeon eine Frist läuft (gold beim Fluch Sanduhr, grau beim Einsturz, rot nach dem Sieg; in der letzten Minute zitternd); stärkere Wächter (oben schon +25 % Leben und +15 % Schaden, je Ebene +12,5 % und +7,5 % dazu) und Endgegner (doppeltes Leben, +40 % Schaden) | ✅ fertig |
 | **Neue Räume im Dungeon** (seit 3.3.1): besondere Räume, auf der obersten Ebene einer, auf jeder weiteren zwei (reihum, aus schlichten Kammern): die Dunkelkammer (kein Licht, keine Fackeln, Finsternis für jeden darin, drei bis vier Gegner, in der Mitte eine Schatztruhe zwischen vier Schädeln), die Bibliothek der Tiefe (Bücherwände, ein großer Bücherschrank mit einem Drehregal, das lockere Buch dreht es auf, dahinter das Versteck mit einer Truhe), der Opferaltar (Blutopfer für drei Herzen, Gold, ein Smaragd oder eine Goldmünze; ein Diamant, Netherit oder ein Herzkristall als großes Opfer – Stärke und Widerstand für drei Minuten, einmal je Altar) und der Wunschbrunnen (eine Münze: Segen, Heilung, ein Geschenk, nichts oder der Zorn des Brunnens; Silber und Gold verbessern die Aussichten; drei Wünsche) | ✅ fertig |
 | **Fallentempel und Wiederbelebungsschrein** (seit 3.3.0): die Stufenpyramide in der Wüste (halb im Sand, Torbau mit geflügelter Sonne, Allee mit Sphingen und Obelisken) und darunter der Fallentempel – Pfeilgang (Fallenplatten, Pfeilwände mit Giftpfeilen), Grubengang (Bröckelplatten über Tropfsteinspitzen, ein sicherer Pfad), Pendelhalle (vier Pendelbeile über einem Steg), Rätseltür (drei Symbolsteine, die Lösung in der Vorhalle), Schatzkammer mit dem goldenen Idol (wer es nimmt: Tür zu, Fluchtgang auf, ein rollender Felsen jagt ihn hinaus); alle Fallen zum Selberbauen; in den Dungeons ein Wiederbelebungsschrein je Ebene (holt die Gefährten zurück, die zusehen – mit allem, was sie beim Tod verloren hatten, mit halber Gesundheit; danach erlischt er); wer in einem Dungeon gestorben ist, kommt nicht wieder hinein, solange noch andere darin sind | ✅ fertig |
 | **Glasbläserei** (seit 3.2.14): Buntglasfenster in zwölf Mustern (Rosette, Lilie, Kreuz, Wappen, Stern, Sonne, Mond, Krone, Drache, Schwert, Rauten, Rahmen), Grund- und Motivfarbe frei aus den sechzehn Farben, quer zum Blick gesetzt, nebeneinander zu einer Fläche gefügt, abgebaut mit Muster und Farben; der Glasbläsertisch (Glas- oder Bleiglasscheiben und zwei Farbstoffe, zwölf Muster in den eigenen Farben zur Wahl, bis zu vier Fenster auf einmal) mit glühendem Ofen; die Glasmacherpfeife; die Glashütte als Bau der Siedlung (Glasofen, Tisch, Fenster in allen Mustern) und der Glasbläser als Beruf (arbeitet am Tisch, verkauft Fenster, Glas und Scheiben, kauft Sand und Farbstoffe); Buntglas in den Dorfkapellen | ✅ fertig |
@@ -711,7 +713,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
-![Händler, Pirscher und Ränge (3.3.2): der Goblin-Händler hinter seinem Tresen am Fuß der Treppe, von nah und sein Handelsfenster; der Schattenpirscher in der Dunkelkammer; ein neuer Dungeonrang groß auf dem Bildschirm; die Spielerliste mit den Titeln](docs/bilder/tiefe_3_3_2.jpg)
+![Händler, Pirscher und Ränge (3.3.2): der Goblin-Händler hinter seinem Tresen am Fuß der Treppe, von nah und sein Handelsfenster; der Schattenpirscher in der Dunkelkammer; ein neuer Dungeonrang groß auf dem Bildschirm; die Spielerliste mit den Titeln; die Sanduhr am Bildschirmrand – goldener Sand beim Fluch Sanduhr, roter in den letzten Augenblicken nach dem Sieg](docs/bilder/tiefe_3_3_2.jpg)
 
 ![Neue Räume im Dungeon (3.3.1): die Bibliothek der Tiefe mit ihrem Bücherschrank – das lockere Buch dreht das Regal auf; der Opferaltar und ein Blutopfer aus eigener Sicht; der Wunschbrunnen, eine Goldmünze in der Hand, ein Segen; die Dunkelkammer in der Finsternis und mit Nachtsicht](docs/bilder/raeume_3_3_1.jpg)
 
@@ -946,6 +948,27 @@ Zorn); eine Goldmünze macht den Segen stärker. Die **Bossleisten** sieht nur n
 64 Blöcke vom Boss, am Leben) – wer stirbt, sich wegteleportiert oder die Welt wechselt, dem verschwindet sie sofort. Und **alle
 Rüstungen der Mod halten doppelt so lange** – Stahl, Konterit, Drachenschuppen, Nachtstahl, Abyssit, die Beuterüstungen der Bosse und
 Dungeons, die Kronen, die Pferde- und Drachenpanzer; was schon getragen wird, bekommt das doppelte Maximum gleich mit.
+
+**Die Sanduhr am Bildschirmrand.** Hat der Dungeon, in dem du bist, eine Frist, steht rechts am Bildschirmrand eine kleine Sanduhr aus
+Holz und Glas: Oben schwindet der Sand, ein dünner Strahl rinnt durch den Hals, unten wächst der Haufen, und darunter steht die
+verbleibende Zeit. **Goldener Sand** beim Fluch Sanduhr, **grauer Staub**, wenn der Dungeon einzustürzen droht, und **roter Sand** in
+den fünf Minuten nach dem Sieg, bevor er sich schließt. In der letzten Minute zittert sie, und die Zeit blinkt rot. Auch wer gerade
+zusieht, sieht sie; wer hinausgeht, dem verschwindet sie.
+
+**Stärkere Wächter und Endgegner.** Die Wächter jeder Ebene haben schon auf der obersten Ebene ein Viertel mehr Leben und 15 Prozent
+mehr Schaden, mit jeder Ebene darunter 12,5 und 7,5 Prozent dazu (bisher oben nichts, je Ebene 10 und 5 Prozent). Der Endgegner hat
+doppelt so viel Leben und 40 Prozent mehr Schaden (bisher 60 und 25 Prozent mehr).
+
+| Ebene | Wächter: Leben | Wächter: Schaden |
+|---|---|---|
+| 1 | +25 % | +15 % |
+| 2 | +37,5 % | +22,5 % |
+| 3 | +50 % | +30 % |
+| 4 | +62,5 % | +37,5 % |
+| 5 | +75 % | +45 % |
+| 6 | +87,5 % | +52,5 % |
+
+(Auf der untersten Ebene wartet statt des Wächters der Endgegner.)
 
 ### Neu in 3.3.1: Neue Räume im Dungeon
 
