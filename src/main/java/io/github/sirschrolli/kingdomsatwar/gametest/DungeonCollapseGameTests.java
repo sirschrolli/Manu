@@ -26,6 +26,7 @@ import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -33,7 +34,6 @@ import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -58,6 +58,8 @@ final class DungeonCollapseGameTests {
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COLLAPSE = test("dungeon_collapse", DungeonCollapseGameTests::collapse);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HOURGLASS = test("dungeon_collapse_hourglass",
             DungeonCollapseGameTests::hourglass);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONQUERED = test("dungeon_collapse_conquered",
+            DungeonCollapseGameTests::conquered);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WATCH = test("dungeon_watch", DungeonCollapseGameTests::watch);
 
     private DungeonCollapseGameTests() {}
@@ -69,7 +71,7 @@ final class DungeonCollapseGameTests {
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(COLLAPSE, HOURGLASS, WATCH)) {
+        for (var test : List.of(COLLAPSE, HOURGLASS, CONQUERED, WATCH)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, TOWN, 1200, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -156,6 +158,16 @@ final class DungeonCollapseGameTests {
             }
         }
         return n;
+    }
+
+    /** Wiederbeleben wie nach dem Klick auf dem Todesbildschirm: derselbe Befehl an den Server (die Verbindung gehört dann dem neuen). */
+    private static ServerPlayer respawn(ServerLevel level, ServerPlayer dead) {
+        var connection = dead.connection;
+        connection.handleClientCommand(new ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
+        ServerPlayer back = connection.player;
+        // (sonst gälte er noch eine Weile als einer, der die Welt erst lädt – und wäre unverwundbar)
+        back.connection.markClientLoaded();
+        return back;
     }
 
     private static boolean inside(ServerPlayer player, DungeonWorlds.Dungeon dungeon) {
@@ -263,14 +275,63 @@ final class DungeonCollapseGameTests {
                 .thenSucceed();
     }
 
+    /**
+     * Bezwungen: Fällt der Endgegner, steht der Dungeon noch fünf Minuten (ein zweiter Sieg verlängert nichts); dann stürzt er ein und
+     * begräbt, wer noch darin ist. Ein bezwungener Dungeon, in dem niemand mehr ist, stürzt ebenso ein, und sein Schlund ist verschüttet.
+     */
+    private static void conquered(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos gate = helper.absolutePos(new BlockPos(24, 2, 24));
+        BlockPos empty = helper.absolutePos(new BlockPos(10, 2, 10));
+        maw(level, gate);
+        maw(level, empty);
+        DungeonWorlds.Dungeon dungeon = dungeon(level, 783, DungeonGameTests.seed(9830L, plan -> true), gate, DungeonBane.CAT_EYES);
+        DungeonWorlds.Dungeon abandoned = dungeon(level, 784, DungeonGameTests.seed(9840L, plan -> true), empty, DungeonBane.CAT_EYES);
+        ServerPlayer hero = player(helper, "test-bezwungen");
+        Runnable cleanup = () -> {
+            cleanup(level, gate, new ServerPlayer[] {hero}).run();
+            for (BlockPos pos : BlockPos.betweenClosed(empty.offset(-2, -1, 0), empty.offset(2, 5, 0))) {
+                level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+            }
+        };
+        enter(level, hero, gate);
+        DungeonGameTests.check(helper, cleanup, inside(hero, dungeon), "nicht in den Dungeon gekommen");
+        DungeonGameTests.check(helper, cleanup, DungeonCollapse.left(level.getServer(), dungeon) < 0, "ohne Fluch und Sieg hat er eine Frist");
+        long now = level.getServer().overworld().getGameTime();
+        DungeonCollapse.conquered(level, dungeon);
+        long left = DungeonCollapse.left(level.getServer(), dungeon);
+        DungeonGameTests.check(helper, cleanup, left > DungeonCollapse.CONQUERED_TICKS - 20 && left <= DungeonCollapse.CONQUERED_TICKS,
+                "bezwungen: noch " + left + " Ticks statt fünf Minuten");
+        dungeon.setDoom(now + 100);
+        DungeonCollapse.conquered(level, dungeon);
+        DungeonGameTests.check(helper, cleanup, dungeon.doom() == now + 100, "ein zweiter Sieg verlängert die Frist");
+        // die letzten Augenblicke (die Steine prallen ab, der Einsturz nicht); der leere stürzt gleich mit ein
+        hero.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 600, 4));
+        dungeon.setDoom(now + 25);
+        abandoned.setDoom(now + 5);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(dungeon.collapsed() && abandoned.collapsed(), "die bezwungenen Dungeons stürzen nicht ein ("
+                        + dungeon.collapsed() + ", " + abandoned.collapsed() + ")"))
+                .thenExecute(() -> {
+                    DamageSource source = hero.getLastDamageSource();
+                    DungeonGameTests.check(helper, cleanup, !hero.isAlive() && source != null && source.is(ModDamageTypes.DUNGEON_COLLAPSE),
+                            "wer im bezwungenen Dungeon bleibt, ist nicht begraben: " + (source == null ? "lebt" : source.getMsgId()));
+                    DungeonGameTests.check(helper, cleanup, !dungeon.sanded(), "der bezwungene Dungeon wirft hinaus, statt zu begraben");
+                })
+                .thenWaitUntil(() -> helper.assertTrue(dungeon.gateBuried() && abandoned.gateBuried(), "die Schlünde sind nicht verschüttet"))
+                .thenExecute(cleanup)
+                .thenSucceed();
+    }
+
     // =====================================================================================
     // Zusehen
     // =====================================================================================
 
     /**
-     * Wer im Dungeon fällt, während andere noch drin sind, sieht ihnen nach dem Wiederbeleben zu: als Zuschauer, an einem von ihnen.
-     * Schleichen wechselt zum Nächsten; fällt der, dem er zusieht, hängt er am anderen. Geht der Letzte hinaus, steht er wieder vor dem
-     * Schlund – in seiner Spielart, sein Rückweg vergessen –, und zusehen kann er nicht mehr.
+     * Wer im Dungeon fällt, während andere noch drin sind, wählt: „Wiederbeleben“ – dann sieht er nicht zu –, oder „Den Gefährten
+     * zusehen“ – dann sieht er ihnen nach dem Wiederbeleben zu, als Zuschauer an einem von ihnen. Schleichen wechselt zum Nächsten; fällt
+     * der, dem er zusieht, hängt er am anderen. Geht der Letzte hinaus, steht er wieder vor dem Schlund – in seiner Spielart, sein
+     * Rückweg vergessen –, und zusehen kann er nicht mehr.
      */
     private static void watch(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -288,16 +349,31 @@ final class DungeonCollapseGameTests {
             enter(level, player, gate);
             DungeonGameTests.check(helper, cleanup, inside(player, dungeon), player.getScoreboardName() + " ist nicht im Dungeon");
         }
-        // er fällt – und wird wiederbelebt (wie nach einem Klick auf „Wiederbeleben“)
+        // er fällt und wählt „Wiederbeleben“: einfach wiederbelebt, kein Zusehen
         fallen.hurtServer(level, level.damageSources().genericKill(), Float.MAX_VALUE);
         DungeonGameTests.check(helper, cleanup, !fallen.isAlive(), "er fällt nicht");
-        ServerPlayer back = level.getServer().getPlayerList().respawn(fallen, false, Entity.RemovalReason.KILLED);
-        back.connection.player = back;
-        players[0] = back;
+        ServerPlayer revived = respawn(level, fallen);
+        players[0] = revived;
         ServerPlayer[] seen = new ServerPlayer[1];
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(DungeonWatch.watching(back) && back.isSpectator(), "er sieht nach dem Wiederbeleben nicht zu"))
+                .thenIdle(3)
                 .thenExecute(() -> {
+                    DungeonGameTests.check(helper, cleanup, !DungeonWatch.watching(revived) && !revived.isSpectator(),
+                            "er sieht zu, obwohl er „Wiederbeleben“ gewählt hat");
+                    // wieder hinein, er fällt noch einmal – und wählt „Den Gefährten zusehen“
+                    DungeonGameTests.teleport(revived, io.github.sirschrolli.kingdomsatwar.dungeon.DungeonBuilder.arrival(dungeon.index(), dungeon.plan()));
+                    boolean hurt = revived.hurtServer(level, level.damageSources().genericKill(), Float.MAX_VALUE);
+                    DungeonGameTests.check(helper, cleanup, !revived.isAlive(), "er fällt nicht noch einmal (getroffen " + hurt + ", unverwundbar "
+                            + revived.isInvulnerableTo(level, level.damageSources().genericKill()) + ", geladen " + revived.connection.hasClientLoaded()
+                            + ", Weltwechsel " + revived.isChangingDimension() + ", entfernt " + revived.isRemoved() + ", Leben " + revived.getHealth()
+                            + ", Welt " + revived.level().dimension().identifier() + ")");
+                    DungeonWatch.chooseWatching(revived);
+                    players[0] = respawn(level, revived);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(DungeonWatch.watching(players[0]) && players[0].isSpectator(),
+                        "er sieht nach dem Wiederbeleben nicht zu"))
+                .thenExecute(() -> {
+                    ServerPlayer back = players[0];
                     ServerPlayer target = DungeonWatch.target(back);
                     DungeonGameTests.check(helper, cleanup, target == first || target == second, "er sieht niemandem aus dem Dungeon zu: " + target);
                     DungeonGameTests.check(helper, cleanup, back.distanceToSqr(target) < 1.0, "er ist nicht dort, wo der ist, dem er zusieht");
@@ -317,6 +393,7 @@ final class DungeonCollapseGameTests {
                 // (durch den hellen Schlund nicht gleich wieder: kurz warten)
                 .thenIdle(45)
                 .thenExecute(() -> {
+                    ServerPlayer back = players[0];
                     // der Letzte geht heim – niemand ist mehr drin
                     DungeonWorlds.leave(seen[0]);
                     DungeonGameTests.check(helper, cleanup, !inside(seen[0], dungeon), "der Letzte kommt nicht hinaus");

@@ -28,8 +28,9 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Zusehen (seit 3.2.13): Wer in einem Dungeon stirbt, während noch andere darin sind, sieht ihnen nach dem Wiederbeleben zu – nur aus
- * ihrer Sicht: als Zuschauer, der an einem von ihnen hängt, ohne umherzufliegen (wer sich losmacht, hängt gleich wieder an ihm).
+ * Zusehen (seit 3.2.13): Wer in einem Dungeon stirbt, während noch andere darin sind, wählt auf dem Todesbildschirm: einfach wiederbeleben
+ * oder den anderen zusehen. Wer zusieht, sieht nur aus ihrer Sicht zu: als Zuschauer, der an einem von ihnen hängt, ohne umherzufliegen
+ * (wer sich losmacht, hängt gleich wieder an ihm).
  * Schleichen wechselt zum Nächsten, Springen bringt einen heim. Ist niemand mehr im Dungeon (alle gefallen oder draußen) oder stürzt er
  * ein, steht man wieder vor seinem Schlund – in der Spielart von vorher (im Hardcore-Modus bleibt man Zuschauer). Wer zusieht, steht
  * am Spieler ({@link ModAttachments#DUNGEON_WATCH}) und übersteht so auch das Abmelden.
@@ -51,6 +52,8 @@ public final class DungeonWatch {
 
     /** Wer in welchem Dungeon gefallen ist (bis er wiederbelebt ist). */
     private static final Map<UUID, Integer> FALLEN = new HashMap<>();
+    /** Wer auf dem Todesbildschirm „Den Gefährten zusehen“ gewählt hat (die anderen werden einfach wiederbelebt). */
+    private static final Set<UUID> WANTS = new HashSet<>();
     /** Wer nach dem Wiederbeleben zusehen soll (im nächsten Tick). */
     private static final Map<UUID, Integer> PENDING = new HashMap<>();
     /** Wem jeder gerade zusieht. */
@@ -77,9 +80,20 @@ public final class DungeonWatch {
         if (dungeon == null || dungeon.collapsed()) {
             return;
         }
-        FALLEN.put(player.getUUID(), dungeon.index());
+        WANTS.remove(player.getUUID());
         if (!targets(realm, dungeon.index(), player).isEmpty()) {
+            // (auf dem Todesbildschirm: zusehen oder einfach wiederbeleben – vor dem Bildschirm selbst, damit er die Wahl schon kennt)
+            FALLEN.put(player.getUUID(), dungeon.index());
+            io.github.sirschrolli.kingdomsatwar.network.ModNetwork.send(player,
+                    new io.github.sirschrolli.kingdomsatwar.network.DungeonWatchOfferPayload(true));
             player.sendSystemMessage(Component.translatable("message.kingdomsatwar.dungeon.watch_offer").withStyle(ChatFormatting.GRAY));
+        }
+    }
+
+    /** Auf dem Todesbildschirm gewählt: nach dem Wiederbeleben den anderen zusehen (nur wer eben im Dungeon gefallen ist). */
+    public static void chooseWatching(ServerPlayer player) {
+        if (FALLEN.containsKey(player.getUUID())) {
+            WANTS.add(player.getUUID());
         }
     }
 
@@ -89,9 +103,10 @@ public final class DungeonWatch {
             return;
         }
         Integer index = FALLEN.remove(player.getUUID());
-        if (index != null) {
+        if (index != null && WANTS.remove(player.getUUID())) {
             PENDING.put(player.getUUID(), index);
         }
+        WANTS.remove(player.getUUID());
     }
 
     /**
@@ -117,8 +132,9 @@ public final class DungeonWatch {
                 PENDING.remove(entry.getKey());
                 ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
                 DungeonWorlds.Dungeon dungeon = worlds.byIndex(entry.getValue());
-                if (player != null && player.isAlive() && dungeon != null) {
-                    begin(player, dungeon);
+                if (player != null && player.isAlive() && dungeon != null && !begin(player, dungeon)) {
+                    // (in der Zwischenzeit sind alle gefallen oder hinausgegangen)
+                    player.sendSystemMessage(Component.translatable("message.kingdomsatwar.dungeon.watch_none").withStyle(ChatFormatting.GOLD));
                 }
             }
         }

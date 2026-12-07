@@ -2,9 +2,14 @@ package io.github.sirschrolli.kingdomsatwar.client.dungeon;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonRealm;
+import io.github.sirschrolli.kingdomsatwar.network.DungeonWatchChoicePayload;
+import io.github.sirschrolli.kingdomsatwar.network.DungeonWatchOfferPayload;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -13,15 +18,19 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Zusehen im Dungeon (seit 3.2.13, siehe {@code dungeon.DungeonWatch}) auf dem eigenen Bildschirm: oben, wem man zusieht, darunter
- * seine Herzen; unten, wie man wechselt oder heimgeht. Das Menü der Zuschauer (Zifferntasten, Mausrad) bleibt zu – mit ihm könnte
- * man sich anderswohin versetzen.
+ * Zusehen im Dungeon (seit 3.2.13, siehe {@code dungeon.DungeonWatch}) auf dem eigenen Bildschirm: auf dem Todesbildschirm die Wahl
+ * (einfach wiederbeleben oder den Gefährten zusehen); beim Zusehen oben, wem man zusieht, darunter seine Herzen, unten, wie man wechselt
+ * oder heimgeht. Das Menü der Zuschauer (Zifferntasten, Mausrad) bleibt zu – mit ihm könnte man sich anderswohin versetzen.
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID, value = Dist.CLIENT)
 public final class DungeonWatchClient {
@@ -58,6 +67,78 @@ public final class DungeonWatchClient {
             minecraft.gui.hud.getSpectatorGui().onSpectatorMenuClosed(null);
         }
         WatchedHands.tick(minecraft);
+        // der Knopf auf dem Todesbildschirm: wie die anderen erst nach einer Sekunde zu drücken
+        if (watchButton != null) {
+            if (!(minecraft.gui.screen() instanceof DeathScreen)) {
+                watchButton = null;
+            } else if (++watchTicks >= 20 && !chosen) {
+                watchButton.active = true;
+            }
+        }
+    }
+
+    // =====================================================================================
+    // Die Wahl auf dem Todesbildschirm
+    // =====================================================================================
+
+    /** Hat der Server angeboten, den anderen zuzusehen (gefallen im Dungeon, andere noch darin)? */
+    private static boolean offer;
+    private static @Nullable Button watchButton;
+    private static int watchTicks;
+    private static boolean chosen;
+
+    @SubscribeEvent
+    static void registerHandlers(RegisterClientPayloadHandlersEvent event) {
+        event.register(DungeonWatchOfferPayload.TYPE, (payload, context) -> offer = payload.available());
+    }
+
+    /**
+     * Auf dem Todesbildschirm: unter „Wiederbeleben“ der Knopf „Den Gefährten zusehen“ (das Hauptmenü rückt eine Zeile tiefer) – wer ihn
+     * drückt, wird wiederbelebt und sieht dann den anderen zu; wer „Wiederbeleben“ drückt, wird einfach wiederbelebt.
+     */
+    @SubscribeEvent
+    static void onScreenInit(ScreenEvent.Init.Post event) {
+        if (!(event.getScreen() instanceof DeathScreen screen) || !offer) {
+            return;
+        }
+        int row = screen.height / 4 + 96;
+        for (GuiEventListener child : event.getListenersList()) {
+            if (child instanceof Button button && button.getY() >= row) {
+                button.setY(button.getY() + 24);
+            }
+        }
+        Button watch = Button.builder(Component.translatable("deathScreen.kingdomsatwar.watch"), button -> {
+            chooseWatching(Minecraft.getInstance());
+            button.active = false;
+        }).bounds(screen.width / 2 - 100, row, 200, 20).build();
+        watch.active = false;
+        event.addListener(watch);
+        watchButton = watch;
+        watchTicks = 0;
+        chosen = false;
+    }
+
+    /** Zusehen gewählt: dem Server sagen, dann wiederbeleben (er sieht die Wahl vor dem Wiederbeleben). */
+    public static void chooseWatching(Minecraft minecraft) {
+        if (minecraft.player == null) {
+            return;
+        }
+        chosen = true;
+        offer = false;
+        ClientPacketDistributor.sendToServer(DungeonWatchChoicePayload.INSTANCE);
+        minecraft.player.respawn();
+    }
+
+    /** Nach dem Wiederbeleben (wie auch immer) gilt das Angebot nicht mehr. */
+    @SubscribeEvent
+    static void onRespawn(ClientPlayerNetworkEvent.Clone event) {
+        offer = false;
+    }
+
+    @SubscribeEvent
+    static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        offer = false;
+        watchButton = null;
     }
 
     static void render(GuiGraphicsExtractor g, DeltaTracker delta) {

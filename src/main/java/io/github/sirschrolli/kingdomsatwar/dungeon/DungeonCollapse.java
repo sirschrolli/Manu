@@ -28,11 +28,12 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * Einsturz und Sanduhr (seit 3.2.13): Diese beiden Flüche geben einem Dungeon eine Frist. Seine Uhr läuft, solange jemand darin ist –
- * beim {@link DungeonBane#COLLAPSE Einsturz} 30, bei der {@link DungeonBane#HOURGLASS Sanduhr} 45 Minuten. In den letzten Minuten warnt
- * er: Beim Einsturz bebt es jede Minute, in der letzten rieselt Staub und lösen sich Steine aus der Decke; bei der Sanduhr rinnt Sand. Ist
- * die Frist um, ist der Dungeon zu – der Einsturz begräbt alle darin, die Sanduhr wirft sie hinaus (ohne die Beute des Dungeons) –, und er
- * stürzt ein. Danach ist er nicht mehr spielbar: Sein Schlund ist verschüttet (sobald dessen Gegend geladen ist), und wer zurückkommt,
+ * Einsturz (seit 3.2.13): Drei Dinge geben einem Dungeon eine Frist. Die beiden Flüche mit seiner Uhr, die läuft, solange jemand darin ist
+ * – beim {@link DungeonBane#COLLAPSE Einsturz} 30, bei der {@link DungeonBane#HOURGLASS Sanduhr} 45 Minuten –, und der Sieg: Ist der
+ * Endgegner gefallen, steht der Dungeon noch fünf Minuten (nach der Uhr der Welt, ob jemand darin ist oder nicht). In den letzten Minuten
+ * warnt er: Beim Einsturz bebt es jede Minute, in der letzten rieselt Staub und lösen sich Steine aus der Decke; bei der Sanduhr rinnt
+ * Sand. Ist die Frist um, stürzt er ein – wer noch darin ist, ist begraben; nur die Sanduhr wirft sie hinaus (ohne die Beute des
+ * Dungeons). Danach ist er nicht mehr spielbar: Sein Schlund ist verschüttet (sobald dessen Gegend geladen ist), und wer zurückkommt,
  * während er noch drin war, den erwischt es auch.
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
@@ -41,6 +42,8 @@ public final class DungeonCollapse {
     public static final long COLLAPSE_TICKS = 36000L;
     /** Die Frist der Sanduhr: 45 Minuten. */
     public static final long HOURGLASS_TICKS = 54000L;
+    /** Ein bezwungener Dungeon steht noch fünf Minuten. */
+    public static final long CONQUERED_TICKS = 6000L;
     /** In der letzten Minute bebt es, Steine fallen (beim Einsturz) oder Sand rinnt (bei der Sanduhr). */
     static final long QUAKE = 1200L;
     /** Die letzten drei Sekunden: Die Decke kommt herunter. */
@@ -48,7 +51,7 @@ public final class DungeonCollapse {
 
     private DungeonCollapse() {}
 
-    /** Die Frist dieses Dungeons (Ticks, in denen jemand darin ist) – oder 0: Er hat keine. */
+    /** Die Frist der Flüche (Ticks, in denen jemand darin ist) – oder 0: Er hat keine. */
     public static long limit(DungeonWorlds.Dungeon dungeon) {
         if (dungeon.has(DungeonBane.COLLAPSE)) {
             return COLLAPSE_TICKS;
@@ -57,9 +60,26 @@ public final class DungeonCollapse {
     }
 
     /** Wie lange dieser Dungeon noch steht (Ticks) – oder −1: Er hat keine Frist. */
-    public static long left(DungeonWorlds.Dungeon dungeon) {
+    public static long left(MinecraftServer server, DungeonWorlds.Dungeon dungeon) {
+        long left = Long.MAX_VALUE;
         long limit = limit(dungeon);
-        return limit <= 0 ? -1L : Math.max(0L, limit - dungeon.clock());
+        if (limit > 0) {
+            left = Math.max(0L, limit - dungeon.clock());
+        }
+        if (dungeon.doom() > 0) {
+            left = Math.min(left, Math.max(0L, dungeon.doom() - server.overworld().getGameTime()));
+        }
+        return left == Long.MAX_VALUE ? -1L : left;
+    }
+
+    /** Der Endgegner ist gefallen: Der Dungeon steht noch fünf Minuten (einmal – wer ihn noch einmal bezwingt, verlängert nichts). */
+    public static void conquered(ServerLevel realm, DungeonWorlds.Dungeon dungeon) {
+        if (dungeon.doom() > 0 || dungeon.collapsed()) {
+            return;
+        }
+        MinecraftServer server = realm.getServer();
+        dungeon.setDoom(server.overworld().getGameTime() + CONQUERED_TICKS);
+        DungeonWorlds.of(server).save(server);
     }
 
     // =====================================================================================
@@ -68,24 +88,49 @@ public final class DungeonCollapse {
 
     /** Alle zehn Ticks für jeden Dungeon, in dem jemand ist ({@code inside}: die Spieler darin, ohne Zuschauer). */
     static void tick(ServerLevel realm, DungeonWorlds worlds, DungeonWorlds.Dungeon dungeon, List<ServerPlayer> inside) {
+        if (dungeon.collapsed()) {
+            return;
+        }
+        MinecraftServer server = realm.getServer();
+        // ein Dungeon, der schon vor 3.2.13 bezwungen war: Er stürzt fünf Minuten nach dem nächsten Besuch ein
+        if (dungeon.bossSlain() && dungeon.doom() == 0) {
+            conquered(realm, dungeon);
+            for (ServerPlayer player : inside) {
+                player.sendSystemMessage(Component.translatable("message.kingdomsatwar.dungeon.doomed").withStyle(ChatFormatting.GOLD));
+            }
+        }
+        if (inside.stream().allMatch(ServerPlayer::isCreative)) {
+            // (im Kreativmodus läuft keine Uhr der Flüche; die fünf Minuten nach dem Sieg wacht onServerTick)
+            return;
+        }
+        // die Uhr der Flüche: nur, solange jemand darin ist
         long limit = limit(dungeon);
-        if (limit <= 0 || dungeon.collapsed() || inside.stream().allMatch(ServerPlayer::isCreative)) {
+        long curseBefore = Long.MAX_VALUE;
+        long curseLeft = Long.MAX_VALUE;
+        if (limit > 0) {
+            curseBefore = limit - dungeon.clock();
+            curseLeft = limit - dungeon.advanceClock(10);
+        }
+        // die fünf Minuten nach dem Sieg: nach der Uhr der Welt
+        long doomLeft = dungeon.doom() > 0 ? dungeon.doom() - server.overworld().getGameTime() : Long.MAX_VALUE;
+        long doomBefore = dungeon.doom() > 0 ? doomLeft + 10 : Long.MAX_VALUE;
+        long left = Math.min(curseLeft, doomLeft);
+        if (left == Long.MAX_VALUE) {
             return;
         }
-        long before = limit - dungeon.clock();
-        long left = limit - dungeon.advanceClock(10);
+        // (Sand rinnt, wenn die Sanduhr zuerst abläuft; sonst bebt es)
+        boolean sand = limit == HOURGLASS_TICKS && curseLeft <= doomLeft;
         if (left <= 0) {
-            close(realm, worlds, dungeon);
+            close(realm, worlds, dungeon, sand);
             return;
         }
-        boolean sand = !dungeon.has(DungeonBane.COLLAPSE);
-        warn(realm, dungeon, inside, before, left, sand);
+        warn(realm, dungeon, inside, Math.min(curseBefore, doomBefore), left, sand);
         if (left <= QUAKE) {
             quake(realm, dungeon, inside, left, sand);
         }
         // (die Uhr übersteht einen Neustart: jede Minute gemerkt)
-        if (before / 1200 != left / 1200) {
-            worlds.save(realm.getServer());
+        if (limit > 0 && curseBefore / 1200 != curseLeft / 1200) {
+            worlds.save(server);
         }
     }
 
@@ -183,18 +228,23 @@ public final class DungeonCollapse {
     // Der Einsturz
     // =====================================================================================
 
-    /**
-     * Die Frist ist um: Der Dungeon ist zu und stürzt ein. Wer noch darin ist, den begräbt er (Einsturz) oder wirft ihn hinaus – ohne die
-     * Beute des Dungeons (Sanduhr). Dann wird sein Schlund verschüttet.
-     */
+    /** Die Frist eines Fluchs ist um – Einsturz oder Sanduhr, wie es der Fluch will (auch für Tests). */
     public static void close(ServerLevel realm, DungeonWorlds worlds, DungeonWorlds.Dungeon dungeon) {
+        close(realm, worlds, dungeon, !dungeon.has(DungeonBane.COLLAPSE) && dungeon.has(DungeonBane.HOURGLASS));
+    }
+
+    /**
+     * Die Frist ist um: Der Dungeon ist zu und stürzt ein. Wer noch darin ist, den begräbt er – oder ({@code sand}: die Sanduhr) wirft ihn
+     * hinaus, ohne die Beute des Dungeons. Dann wird sein Schlund verschüttet.
+     */
+    public static void close(ServerLevel realm, DungeonWorlds worlds, DungeonWorlds.Dungeon dungeon, boolean sand) {
         if (dungeon.collapsed()) {
             return;
         }
-        boolean sand = !dungeon.has(DungeonBane.COLLAPSE);
-        dungeon.collapse();
+        dungeon.collapse(sand);
         worlds.save(realm.getServer());
-        KingdomsAtWar.LOGGER.info("Dungeon {} ({}) ist eingestürzt ({})", dungeon.index(), dungeon.theme().id(), sand ? "Sanduhr" : "Einsturz");
+        KingdomsAtWar.LOGGER.info("Dungeon {} ({}) ist eingestürzt ({})", dungeon.index(), dungeon.theme().id(),
+                sand ? "Sanduhr" : dungeon.has(DungeonBane.COLLAPSE) ? "Einsturz" : "bezwungen");
         for (ServerPlayer player : List.copyOf(realm.players())) {
             if (DungeonRealm.index(player.getX()) != dungeon.index() || player.isSpectator() || !player.isAlive()) {
                 continue;
@@ -208,8 +258,8 @@ public final class DungeonCollapse {
     }
 
     /**
-     * Wer in diesem eingestürzten Dungeon steckt (beim Einsturz, oder wer später zurückkommt): Beim Einsturz ist er begraben, bei der
-     * Sanduhr steht er draußen – ohne die Beute des Dungeons. Wer im Kreativmodus ist, steht nur draußen.
+     * Wer in diesem eingestürzten Dungeon steckt (beim Einsturz, oder wer später zurückkommt): Er ist begraben – nur bei der Sanduhr
+     * steht er draußen, ohne die Beute des Dungeons. Wer im Kreativmodus ist, steht nur draußen.
      */
     static void caught(ServerLevel realm, DungeonWorlds.Dungeon dungeon, ServerPlayer player) {
         if (player.isCreative()) {
@@ -217,7 +267,7 @@ public final class DungeonCollapse {
             DungeonWorlds.escape(player);
             return;
         }
-        if (!dungeon.has(DungeonBane.COLLAPSE)) {
+        if (dungeon.sanded()) {
             DungeonLoot.forfeit(player);
             player.sendSystemMessage(Component.translatable("message.kingdomsatwar.dungeon.hourglass_out").withStyle(ChatFormatting.GOLD));
             DungeonWorlds.escape(player);
@@ -285,7 +335,10 @@ public final class DungeonCollapse {
         return mix[(int) Math.floorMod(h >>> 33, (long) mix.length)].defaultBlockState();
     }
 
-    /** Schlünde eingestürzter Dungeons, die beim Einsturz nicht geladen waren, werden verschüttet, sobald ihre Gegend es ist. */
+    /**
+     * Alle zwei Sekunden: Bezwungene Dungeons, deren fünf Minuten um sind, stürzen ein – auch wenn niemand mehr darin ist; Schlünde
+     * eingestürzter Dungeons, die beim Einsturz nicht geladen waren, werden verschüttet, sobald ihre Gegend es ist.
+     */
     @SubscribeEvent
     static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
@@ -293,7 +346,14 @@ public final class DungeonCollapse {
             return;
         }
         DungeonWorlds worlds = DungeonWorlds.of(server);
+        long now = server.overworld().getGameTime();
         for (DungeonWorlds.Dungeon dungeon : worlds.dungeons()) {
+            if (!dungeon.collapsed() && dungeon.doom() > 0 && now >= dungeon.doom()) {
+                ServerLevel realm = DungeonWorlds.realm(server, dungeon.theme());
+                if (realm != null) {
+                    close(realm, worlds, dungeon, false);
+                }
+            }
             if (dungeon.collapsed() && !dungeon.gateBuried()) {
                 bury(server, worlds, dungeon);
             }

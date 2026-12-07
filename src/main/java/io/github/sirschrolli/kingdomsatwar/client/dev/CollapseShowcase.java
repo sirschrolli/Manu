@@ -72,6 +72,7 @@ final class CollapseShowcase {
         volatile String quakeCam = "say kein Saal";
         volatile ServerPlayer brunhild;
         volatile ServerPlayer falko;
+        volatile Mob warden;
     }
 
     static void einsturz(Deque<Step> steps) {
@@ -111,16 +112,43 @@ final class CollapseShowcase {
         steps.add(Step.waitTicks(15));
         steps.add(Step.screenshot("einsturz_schlund_vorher"));
 
-        // ---- zusehen: durch Brunhilds Augen
+        // ---- selbst im Dungeon: der Grabwächter fällt einen – und auf dem Todesbildschirm die Wahl
         steps.add(Step.server(level -> {
             ServerPlayer self = level.getServer().getPlayerList().getPlayers().getFirst();
-            if (stage.dungeon != null && DungeonWatch.begin(self, stage.dungeon) && DungeonWatch.target(self) != stage.brunhild) {
+            self.setGameMode(GameType.SURVIVAL);
+            self.getInventory().clearContent();
+            self.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TORCH));
+        }));
+        steps.add(Step.waitTicks(10));
+        steps.add(Step.once(minecraft -> minecraft.player.connection.sendCommand(stage.quakeCam)));
+        steps.add(Step.waitTicks(40));
+        steps.add(Step.waitForChunks(1500));
+        steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = false));
+        steps.add(Step.hud(true));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.once(minecraft -> minecraft.gui.hud.getChat().clearMessages(false)));
+        steps.add(Step.server(level -> {
+            ServerPlayer self = level.getServer().getPlayerList().getPlayers().getFirst();
+            if (stage.warden != null && self.level() instanceof ServerLevel realm) {
+                self.hurtServer(realm, realm.damageSources().mobAttack(stage.warden), Float.MAX_VALUE);
+            }
+        }));
+        steps.add(Step.until(() -> net.minecraft.client.Minecraft.getInstance().gui.screen() instanceof DeathScreen, 400));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.screenshot("einsturz_wahl"));
+        // „Den Gefährten zusehen“ – durch Brunhilds Augen
+        steps.add(Step.once(minecraft -> {
+            io.github.sirschrolli.kingdomsatwar.client.dungeon.DungeonWatchClient.chooseWatching(minecraft);
+            minecraft.gui.setScreen(null);
+        }));
+        steps.add(Step.until(() -> watching("Brunhild") || watching("Falko"), 400));
+        steps.add(Step.server(level -> {
+            ServerPlayer self = level.getServer().getPlayerList().getPlayers().getFirst();
+            if (DungeonWatch.watching(self) && DungeonWatch.target(self) != stage.brunhild) {
                 DungeonWatch.switchNext(self);
             }
         }));
         steps.add(Step.until(() -> watching("Brunhild"), 400));
-        steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = false));
-        steps.add(Step.hud(true));
         steps.add(Step.waitTicks(40));
         steps.add(Step.waitForChunks(1500));
         steps.add(Step.once(minecraft -> minecraft.gui.hud.getChat().clearMessages(false)));
@@ -344,33 +372,38 @@ final class CollapseShowcase {
     private static boolean cast(ServerLevel realm, Stage stage, BlockPos corner, int y0, Room room) {
         Vec3 middle = new Vec3(corner.getX() + (DungeonBuilder.x0(room) + DungeonBuilder.x1(room)) / 2.0 + 0.5, y0,
                 corner.getZ() + (DungeonBuilder.z0(room) + DungeonBuilder.z1(room)) / 2.0 + 0.5);
-        for (int r = 0; r <= 9; r++) {
-            for (int dx = -r; dx <= r; dx++) {
-                for (int dz = -r; dz <= r; dz++) {
-                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
-                        continue;
-                    }
-                    Vec3 at = middle.add(dx, 0.0, dz);
-                    if (!free(realm, at, 3)) {
-                        continue;
-                    }
-                    for (int k = 0; k < 4; k++) {
-                        double angle = Math.PI * k / 2.0;
-                        Vec3 dir = new Vec3(Math.sin(angle), 0.0, Math.cos(angle));
-                        Vec3 side = new Vec3(dir.z, 0.0, -dir.x);
-                        // (side zeigt nach links: Falko steht rechts hinter ihr – so ist sie links in seinem Bild, sein Bogen rechts)
-                        Vec3 warden = at.add(dir.scale(4.0));
-                        Vec3 falko = at.add(side.scale(-2.6)).add(dir.scale(-1.6));
-                        Vec3 quake = at.add(dir.scale(-5.5)).add(side.scale(0.6));
-                        if (free(realm, warden, 3) && free(realm, falko, 3) && free(realm, quake, 3)
-                                && clear(realm, at.add(0.0, 1.6, 0.0), warden.add(0.0, 1.4, 0.0))
-                                && clear(realm, falko.add(0.0, 1.6, 0.0), warden.add(0.0, 1.4, 0.0))
-                                && clear(realm, quake.add(0.0, 1.6, 0.0), warden.add(0.0, 1.4, 0.0))
-                                && clear(realm, quake.add(0.0, 1.6, 0.0), at.add(0.0, 1.0, 0.0))
-                                && clear(realm, quake.add(0.0, 1.6, 0.0), falko.add(0.0, 1.0, 0.0))
-                                && free(realm, at.add(dir.scale(2.0)), 3) && free(realm, falko.add(dir.scale(2.0)), 3)) {
-                            place(realm, stage, at, warden, falko, quake);
-                            return true;
+        // erst mit viel Platz ringsum und Falko rechts hinter ihr (so ist sie links in seinem Bild, sein Bogen rechts), dann bescheidener
+        for (int pass = 0; pass < 3; pass++) {
+            boolean wide = pass < 2;
+            double s = pass == 1 ? 1.0 : -1.0;
+            for (int r = 0; r <= 12; r++) {
+                for (int dx = -r; dx <= r; dx++) {
+                    for (int dz = -r; dz <= r; dz++) {
+                        if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
+                            continue;
+                        }
+                        Vec3 at = middle.add(dx, 0.0, dz);
+                        if (!free(realm, at, 3, wide)) {
+                            continue;
+                        }
+                        for (int k = 0; k < 4; k++) {
+                            double angle = Math.PI * k / 2.0;
+                            Vec3 dir = new Vec3(Math.sin(angle), 0.0, Math.cos(angle));
+                            // (side zeigt nach links)
+                            Vec3 side = new Vec3(dir.z, 0.0, -dir.x);
+                            Vec3 warden = at.add(dir.scale(4.0));
+                            Vec3 falko = at.add(side.scale(2.6 * s)).add(dir.scale(-1.6));
+                            Vec3 quake = at.add(dir.scale(-5.5)).add(side.scale(-0.6 * s));
+                            if (free(realm, warden, 3, wide) && free(realm, falko, 3, wide) && free(realm, quake, 3, wide)
+                                    && clear(realm, at.add(0.0, 1.6, 0.0), warden.add(0.0, 1.4, 0.0))
+                                    && clear(realm, falko.add(0.0, 1.6, 0.0), warden.add(0.0, 1.4, 0.0))
+                                    && clear(realm, quake.add(0.0, 1.6, 0.0), warden.add(0.0, 1.4, 0.0))
+                                    && clear(realm, quake.add(0.0, 1.6, 0.0), at.add(0.0, 1.0, 0.0))
+                                    && clear(realm, quake.add(0.0, 1.6, 0.0), falko.add(0.0, 1.0, 0.0))
+                                    && free(realm, at.add(dir.scale(2.0)), 3, wide) && free(realm, falko.add(dir.scale(2.0)), 3, wide)) {
+                                place(realm, stage, at, warden, falko, quake);
+                                return true;
+                            }
                         }
                     }
                 }
@@ -390,6 +423,7 @@ final class CollapseShowcase {
             mob.setPersistenceRequired();
             mob.setSilent(true);
             realm.addFreshEntity(mob);
+            stage.warden = mob;
         }
         ServerPlayer brunhild = ShowcaseGuest.join(realm, "Brunhild", at, yaw(at, warden), new ItemStack(ModItems.DRACONIUM_SWORD.get()),
                 GameType.SURVIVAL);
@@ -421,11 +455,12 @@ final class CollapseShowcase {
         return String.format(Locale.ROOT, "%.2f %.2f %.2f %.1f %.1f", eye.x, eye.y - 1.62, eye.z, yaw, pitch);
     }
 
-    /** Ist hier Platz – auch ringsum ein Schritt (so viele Blöcke hoch frei, kein Wasser, darunter fester Boden)? */
-    private static boolean free(ServerLevel level, Vec3 feet, int height) {
+    /** Ist hier Platz – mit {@code wide} auch ringsum ein Schritt (so viele Blöcke hoch frei, kein Wasser, darunter fester Boden)? */
+    private static boolean free(ServerLevel level, Vec3 feet, int height, boolean wide) {
         BlockPos center = BlockPos.containing(feet.x, feet.y + 0.1, feet.z);
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dz = -1; dz <= 1; dz++) {
+        int reach = wide ? 1 : 0;
+        for (int dx = -reach; dx <= reach; dx++) {
+            for (int dz = -reach; dz <= reach; dz++) {
                 BlockPos pos = center.offset(dx, 0, dz);
                 for (int k = 0; k < height; k++) {
                     if (!level.getBlockState(pos.above(k)).getCollisionShape(level, pos.above(k)).isEmpty()

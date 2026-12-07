@@ -88,11 +88,13 @@ public final class DungeonWorlds {
                 Codec.INT.optionalFieldOf("locked", 0).forGetter(p -> p.locked),
                 Codec.INT.optionalFieldOf("heal", 0).forGetter(p -> p.heal),
                 Codec.LONG.optionalFieldOf("clock", 0L).forGetter(p -> p.clock),
-                Codec.INT.optionalFieldOf("ruin", 0).forGetter(p -> p.ruin)
-        ).apply(instance, (layout, built, populated, locked, heal, clock, ruin) -> {
+                Codec.INT.optionalFieldOf("ruin", 0).forGetter(p -> p.ruin),
+                Codec.LONG.optionalFieldOf("doom", 0L).forGetter(p -> p.doom)
+        ).apply(instance, (layout, built, populated, locked, heal, clock, ruin, doom) -> {
             Progress progress = new Progress(layout, bits(built), bits(populated), locked, heal);
             progress.clock = clock;
             progress.ruin = ruin;
+            progress.doom = doom;
             return progress;
         }));
 
@@ -104,8 +106,13 @@ public final class DungeonWorlds {
         int heal;
         /** Seit 3.2.13: wie lange schon jemand im Dungeon war (Ticks) – die Uhr von Einsturz und Sanduhr ({@link DungeonCollapse}). */
         long clock;
-        /** Seit 3.2.13: 0 steht, 1 eingestürzt, 2 eingestürzt und sein Schlund verschüttet. */
+        /**
+         * Seit 3.2.13, Bits: 1 eingestürzt, 2 sein Schlund verschüttet, 4 die Sanduhr hat ihn geschlossen (wer noch darin ist, steht
+         * draußen – sonst ist er begraben).
+         */
         int ruin;
+        /** Seit 3.2.13: Wann der bezwungene Dungeon einstürzt (Spielzeit der Oberwelt) – oder 0. */
+        long doom;
 
         Progress(int layout, java.util.BitSet built, java.util.BitSet populated, int locked, int heal) {
             this.layout = layout;
@@ -252,22 +259,40 @@ public final class DungeonWorlds {
             return (this.progress.locked & (1 << floor)) != 0;
         }
 
-        /** Seit 3.2.13: Ist dieser Dungeon eingestürzt (Einsturz oder Sanduhr, {@link DungeonCollapse}) – nicht mehr spielbar? */
+        /**
+         * Seit 3.2.13: Ist dieser Dungeon eingestürzt (Einsturz, Sanduhr oder fünf Minuten nach dem Endgegner, {@link DungeonCollapse})
+         * – nicht mehr spielbar?
+         */
         public boolean collapsed() {
-            return this.progress.ruin > 0;
+            return (this.progress.ruin & 1) != 0;
         }
 
         /** Seit 3.2.13: Ist auch sein Schlund schon verschüttet? */
         public boolean gateBuried() {
-            return this.progress.ruin > 1;
+            return (this.progress.ruin & 2) != 0;
         }
 
-        void collapse() {
-            this.progress.ruin = Math.max(this.progress.ruin, 1);
+        /** Seit 3.2.13: Hat ihn die Sanduhr geschlossen (wer noch darin ist, steht draußen, statt begraben zu sein)? */
+        public boolean sanded() {
+            return (this.progress.ruin & 4) != 0;
+        }
+
+        void collapse(boolean sand) {
+            this.progress.ruin |= sand ? 5 : 1;
         }
 
         void buryGate() {
-            this.progress.ruin = 2;
+            this.progress.ruin |= 2;
+        }
+
+        /** Seit 3.2.13: Wann der bezwungene Dungeon einstürzt (Spielzeit der Oberwelt) – oder 0: Er ist nicht bezwungen. */
+        public long doom() {
+            return this.progress.doom;
+        }
+
+        /** Für Tests und Vorführungen: wann er einstürzt. */
+        public void setDoom(long gameTime) {
+            this.progress.doom = gameTime;
         }
 
         /** Seit 3.2.13: wie lange schon jemand in diesem Dungeon war (Ticks). */
@@ -1010,6 +1035,8 @@ public final class DungeonWorlds {
             schedule(dungeon, floor + 1);
         } else {
             dungeon.bossSlain = true;
+            // seit 3.2.13: bezwungen – noch fünf Minuten, dann stürzt er ein
+            DungeonCollapse.conquered(realm, dungeon);
         }
         if (dungeon.locked(floor)) {
             unlock(realm, dungeon, floor, false);
