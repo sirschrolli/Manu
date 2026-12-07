@@ -354,6 +354,15 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKEHOUSE.get());
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Smithing.SMITHING_ANVIL.get());
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Tailoring.TAILOR_TABLE.get());
+        // die Glasbläserei (3.2.14): der Tisch gibt sich selbst, das Fenster sich selbst mit Muster und Farben
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Glassworks.GLASS_BENCH.get());
+        Block window = io.github.sirschrolli.kingdomsatwar.registry.Glassworks.STAINED_WINDOW.get();
+        add(window, LootTable.lootTable().withPool(this.applyExplosionCondition(window, LootPool.lootPool()
+                .setRolls(ContextIntProviders.exactly(1))
+                .add(LootItem.lootTableItem(window).apply(net.minecraft.world.level.storage.loot.functions.CopyBlockState.copyState(window)
+                        .copy(io.github.sirschrolli.kingdomsatwar.glass.StainedWindowBlock.PATTERN)
+                        .copy(io.github.sirschrolli.kingdomsatwar.glass.StainedWindowBlock.GROUND)
+                        .copy(io.github.sirschrolli.kingdomsatwar.glass.StainedWindowBlock.FIGURE))))));
         // der Marktstand (2.3): zwei Hälften wie eine Tür – nur die untere gibt den Stand
         add(io.github.sirschrolli.kingdomsatwar.registry.Trade.MARKET_STALL.get(), this::createDoorTable);
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Trade.MAP_TABLE.get());

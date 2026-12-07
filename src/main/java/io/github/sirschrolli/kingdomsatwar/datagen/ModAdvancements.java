@@ -318,6 +318,11 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .goal().when("arms", p -> granted())
                 .text("Coat of Arms", "Wappenträger", "Put the coat of arms of a banner on a garment",
                         "Bring das Wappen eines Banners auf ein Kleidungsstück");
+        // die Glasbläserei (3.2.14)
+        node("kingdoms/glassblower", "kingdoms/root", () -> io.github.sirschrolli.kingdomsatwar.registry.Glassworks.STAINED_WINDOW_ITEM.get())
+                .when("window", p -> granted())
+                .text("Light Through Colour", "Licht durch Farbe", "Blow a stained glass window at a glassblower's bench",
+                        "Blase ein Buntglasfenster am Glasbläsertisch");
         // der Handel (2.3)
         node("kingdoms/market_day", "kingdoms/root", () -> io.github.sirschrolli.kingdomsatwar.registry.Trade.MARKET_STALL.get())
                 .when("sale", p -> granted())

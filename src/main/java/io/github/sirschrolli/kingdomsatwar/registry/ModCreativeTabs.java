@@ -23,7 +23,11 @@ public final class ModCreativeTabs {
                     .title(Component.translatable("itemGroup.kingdomsatwar.building"))
                     .icon(() -> ModBlocks.RED_ROOF_TILES.stairs().toStack())
                     .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
-                    .displayItems((parameters, output) -> accept(output, ModBlocks.BUILDING_TAB))
+                    .displayItems((parameters, output) -> {
+                        accept(output, ModBlocks.BUILDING_TAB);
+                        // seit 3.2.14: die Buntglasfenster, je Muster eins in seinen Farben
+                        Glassworks.windows().forEach(output::accept);
+                    })
                     .build());
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> RESOURCES = TABS.register("resources",

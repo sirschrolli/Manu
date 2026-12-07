@@ -382,6 +382,8 @@ public class ModModelProvider extends ModelProvider {
         SmithingModels.register(blocks);
         TailoringModels.register(blocks);
         TailoringModels.registerItems(items);
+        GlassworksModels.register(blocks);       // seit 3.2.14: Buntglasfenster und Glasbläsertisch
+        GlassworksModels.registerItems(items);
         TradeModels.register(blocks);
         BountyModels.register(blocks);
         BountyModels.registerItems(items);

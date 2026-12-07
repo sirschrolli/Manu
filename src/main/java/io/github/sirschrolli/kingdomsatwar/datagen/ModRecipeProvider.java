@@ -2373,6 +2373,7 @@ public class ModRecipeProvider extends RecipeProvider {
         pantry(garlic);
         // die Schneiderei (2.2): Schneidertisch, Kapuze, Wappenrock, Umhang – gefärbt wie Leder
         tailoring();
+        glassworks();
         trade();
         // der Schmiedeamboss (2.2): ein Amboss auf einem Klotz
         shapeless(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Smithing.SMITHING_ANVIL.get())
@@ -2441,6 +2442,23 @@ public class ModRecipeProvider extends RecipeProvider {
                     .unlockedBy(getHasName(garment), has(garment)).group("dyed_garment")
                     .save(output, key(getItemName(garment) + "_dyed"));
         }
+    }
+
+    /**
+     * Die Glasbläserei (3.2.14): die Glasmacherpfeife (ein Eisenrohr mit hölzernem Mundstück) und der Glasbläsertisch – ein Ofen aus
+     * Ziegeln unter einer Holzplatte, darauf Pfeife und Scheiben. Die Fenster selbst entstehen nur am Tisch.
+     */
+    private void glassworks() {
+        Item pipe = io.github.sirschrolli.kingdomsatwar.registry.Glassworks.GLASS_PIPE.get();
+        shaped(RecipeCategory.TOOLS, pipe).pattern("  I").pattern(" I ").pattern("S  ")
+                .define('I', Items.IRON_INGOT).define('S', Items.STICK)
+                .unlockedBy("has_glass_pane", has(Items.GLASS_PANE))
+                .save(output, key("glass_pipe"));
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Glassworks.GLASS_BENCH.get())
+                .pattern("GPG").pattern("BFB").pattern("WWW")
+                .define('G', Items.GLASS_PANE).define('P', pipe).define('B', Items.BRICKS).define('F', Items.FURNACE).define('W', ItemTags.PLANKS)
+                .unlockedBy("has_glass_pipe", has(pipe))
+                .save(output, key("glass_bench"));
     }
 
     /** Räucherei und Vorrat (2.2): Räucherkammer, Einmachglas und was man darin einlegt. */
