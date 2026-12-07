@@ -522,6 +522,11 @@ public final class SiteSamples {
         return TrapTemple.piece(origin, Rotation.NONE, 0x330L);
     }
 
+    /** Was ein so gebauter Fallentempel einnimmt (samt Platz, Allee und Dünen). */
+    public static BoundingBox trapTempleBox(BlockPos origin) {
+        return TrapTemple.box(origin, Rotation.NONE);
+    }
+
     /** Der Eingang eines Dungeons (seit 3.2.5) dieser Art, mit dem Fuß des Schlunds bei {@code origin} (er blickt nach Süden). */
     public static SitePiece dungeon(BlockPos origin, io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme theme) {
         return DungeonSite.piece(origin, Rotation.NONE, 0x325L + theme.ordinal(), theme);

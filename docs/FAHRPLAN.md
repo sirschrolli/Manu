@@ -106,6 +106,17 @@ In Schritten:
 - **Verschollene Expedition** – eine Spur verlassener Lager führt zu ihrem letzten Tagebuch
 - **Geisterdorf** – ein verlassenes Dorf, dessen Geister nachts ihre Geschichte erzählen
 
+In Schritten:
+
+| Schritt | Inhalt |
+|---|---|
+| 3.3.0 ✅ | **Fallentempel:** eine Stufenpyramide aus Sandstein in der Wüste, halb im Sand, mit Torbau, Sphingen und Obelisken; darunter Pfeilgang (Fallenplatten und Pfeilwände mit Giftpfeilen), Grubengang (Bröckelplatten über Tropfsteinspitzen, ein schmaler sicherer Pfad), Pendelhalle (vier Pendelbeile über einem Steg zwischen zwei Abgründen), die Rätseltür mit drei Symbolsteinen (die Lösung steht über dem Treppenbogen der Vorhalle) und die Schatzkammer mit dem goldenen Idol – wer es nimmt, hinter dem schließt sich die Tür, und ein rollender Felsen jagt ihn durch den Fluchtgang hinaus. Die Fallen gibt es auch zum Selberbauen. |
+| 3.3.1 | **Treibsand:** in Wüsten und Sümpfen; wer stehen bleibt, versinkt. |
+| 3.3.2 | **Sandstürme und wandernde Dünen:** Sicht fast null, Wesen verirren sich; nach jedem Sandsturm liegen andere Ruinen frei. |
+| 3.3.3 | **Archäologie:** Ausgrabungen der alten Königreiche, Funde mit dem Pinsel freilegen. |
+| 3.3.4 | **Verschollene Expedition:** eine Spur verlassener Lager führt zu ihrem letzten Tagebuch. |
+| 3.3.5 | **Geisterdorf:** ein verlassenes Dorf, dessen Geister nachts ihre Geschichte erzählen. |
+
 ## 3.4 Neue Wesen
 
 - **Basilisk** – sein Blick versteinert langsam, ein Schild spiegelt ihn zurück

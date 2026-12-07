@@ -397,6 +397,8 @@ final class Showcase {
                         CollapseShowcase.einsturz(steps);
                     } else if (scene.equals("glas")) {
                         GlassShowcase.glas(steps);
+                    } else if (scene.equals("falle")) {
+                        TempleShowcase.falle(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {
