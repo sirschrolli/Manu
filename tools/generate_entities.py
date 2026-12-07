@@ -42,7 +42,9 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               schrolli, seraphling, divine_spear, divine_feather, divine_halo, divine_planet,
                               snow_leopard, primeval_elk, storm_gull, griffin, ember_salamander, mire_snapper, flamingo, butterfly,
                               mud_ball, vampire, raven, owl,
-                              dungeon_master, master_die)
+                              dungeon_master, master_die,
+                              grave_warden, crypt_crawler, bone_caller, wailing_spirit, slag_golem, spark_imp, hammer_thrall,
+                              soot_wing)
 from entitygen.paint import paint_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -576,6 +578,30 @@ def main():
                 "dungeon_master", dungeon_master.PALETTES, preview)
     write_model(master_die, "MasterDieGeometry", "Geometrie von Manuels Würfel (3.2.8; Knochen \"die\" mit dem verdrehten \"twist\").",
                 "dungeon_master", master_die.PALETTES, preview)
+    # die Gegner der Dungeons (3.2.11): je Dungeonart vier
+    for module, class_name, doc in DUNGEON_MONSTERS:
+        write_model(module, class_name, doc, "dungeon_monster/" + module.__name__.rsplit(".", 1)[-1], module.PALETTES, preview)
+
+
+# die Gegner der Dungeons (3.2.11): Modul, Klasse, Beschreibung
+DUNGEON_MONSTERS = [
+    (grave_warden, "GraveWardenGeometry", "Geometrie des Grabwächters (3.2.11): Plattenrüstung, Topfhelm mit Reif, Grabstein als Schild "
+     "(shield) und Streitkolben (mace), Waffenrock (tabard, tabard_back) und Umhang (cape)."),
+    (crypt_crawler, "CryptCrawlerGeometry", "Geometrie des Gruftkriechers (3.2.11): Ghul auf allen vieren – Rumpf, Hüfte, Hals und Kopf mit "
+     "Kiefer (jaw), lange Arme mit Händen, angewinkelte Hinterbeine, Leichentuchfetzen (rag_back)."),
+    (bone_caller, "BoneCallerGeometry", "Geometrie des Knochenrufers (3.2.11): Gerippe in Kutte mit Kapuze (hood_tip), Ärmelfetzen, "
+     "Knochenstab (staff) mit Schädel und Seelenfeuer (soul)."),
+    (wailing_spirit, "WailingSpiritGeometry", "Geometrie des Klagegeists (3.2.11): schwebende Frauengestalt mit wehendem Haar (hair, "
+     "hair_low), Schleier (veil), ausgestreckten Armen und einem Totenhemd, das in Nebel ausläuft (gown, gown_low, gown_tip)."),
+    (slag_golem, "SlagGolemGeometry", "Geometrie des Schlackengolems (3.2.11): Schlackenkoloss mit Glutkern, Basaltplatten, langen Armen "
+     "mit Hammerfäusten (right_fist, left_fist) und kurzen Beinen."),
+    (spark_imp, "SparkImpGeometry", "Geometrie des Funkenkobolds (3.2.11): kleiner Kobold mit Ohren, Hörnern, Schürze und einem Schwanz "
+     "mit Funkenquaste (tail, tail_tip)."),
+    (hammer_thrall, "HammerThrallGeometry", "Geometrie des Hammerknechts (3.2.11): gebeugter Schmiedeknecht mit Schürze, Eisenschellen und "
+     "Ketten, in der Rechten der Schmiedehammer (hammer)."),
+    (soot_wing, "SootWingGeometry", "Geometrie der Rußschwinge (3.2.11): große Fledermaus mit Ohren, zweigliedrigen glühenden Flügeln "
+     "(right_wing, right_wing_tip, left_wing, left_wing_tip), Krallenfüßen und kurzem Schwanz."),
+]
 
 
 if __name__ == "__main__":

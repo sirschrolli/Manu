@@ -42,8 +42,11 @@ import net.minecraft.world.phys.Vec3;
  * <b>Leerenbrocken</b> (schwindelig).
  */
 public class MonsterShot extends ThrowableItemProjectile {
+    /** Die Reihenfolge ist Teil des Netzprotokolls (die Art kommt als Nummer) – neue Arten nur hinten anhängen. */
     public enum Kind {
-        MUD, MAGMA, SOUL, CHORUS, WEB, ROCK, SAND, SLIME, SKULL, VOID
+        MUD, MAGMA, SOUL, CHORUS, WEB, ROCK, SAND, SLIME, SKULL, VOID,
+        // seit 3.2.11 (die Gegner der Dungeons): Knochensplitter, Funken, Eissplitter, Korallensplitter, Tinte
+        BONE, SPARK, FROST, CORAL, INK
     }
 
     private static final EntityDataAccessor<Byte> DATA_KIND = SynchedEntityData.defineId(MonsterShot.class, EntityDataSerializers.BYTE);
@@ -66,6 +69,11 @@ public class MonsterShot extends ThrowableItemProjectile {
             case SLIME -> new ItemStack(Items.SLIME_BALL);
             case SKULL -> new ItemStack(Items.WITHER_SKELETON_SKULL);
             case VOID -> new ItemStack(Items.END_STONE);
+            case BONE -> new ItemStack(Items.BONE);
+            case SPARK -> ItemStack.EMPTY;
+            case FROST -> new ItemStack(Items.ICE);
+            case CORAL -> new ItemStack(Items.FIRE_CORAL);
+            case INK -> new ItemStack(Items.INK_SAC);
         });
     }
 
@@ -111,7 +119,11 @@ public class MonsterShot extends ThrowableItemProjectile {
 
     @Override
     protected double getDefaultGravity() {
-        return this.kind() == Kind.SOUL ? 0.0 : 0.04;
+        return switch (this.kind()) {
+            case SOUL, FROST -> 0.0;
+            case BONE, SPARK -> 0.012;
+            default -> 0.04;
+        };
     }
 
     @Override
@@ -191,6 +203,45 @@ public class MonsterShot extends ThrowableItemProjectile {
                         level.addParticle(ParticleTypes.SOUL, this.getX(), this.getY(), this.getZ(), -v.x * 0.05, 0.02, -v.z * 0.05);
                     }
                 }
+                case BONE -> {
+                    if (this.random.nextInt(2) == 0) {
+                        level.addParticle(new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.BONE_BLOCK.defaultBlockState()), this.getX(),
+                                this.getY(), this.getZ(), 0.0, 0.0, 0.0);
+                    }
+                    level.addParticle(ParticleTypes.SOUL_FIRE_FLAME, this.getX() - v.x * 0.4, this.getY() - v.y * 0.4, this.getZ() - v.z * 0.4, 0.0,
+                            0.0, 0.0);
+                }
+                case SPARK -> {
+                    // ein glühender Funke mit einem Schweif aus Flämmchen
+                    for (int i = 0; i < 2; i++) {
+                        level.addParticle(ParticleTypes.FLAME, this.getX() + (this.random.nextDouble() - 0.5) * 0.15,
+                                this.getY() + (this.random.nextDouble() - 0.5) * 0.15, this.getZ() + (this.random.nextDouble() - 0.5) * 0.15,
+                                -v.x * 0.08, -v.y * 0.08, -v.z * 0.08);
+                    }
+                    if (this.random.nextInt(3) == 0) {
+                        level.addParticle(ParticleTypes.LAVA, this.getX(), this.getY(), this.getZ(), 0.0, 0.0, 0.0);
+                    }
+                    level.addParticle(ParticleTypes.SMALL_FLAME, this.getX(), this.getY(), this.getZ(), 0.0, 0.0, 0.0);
+                }
+                case FROST -> {
+                    level.addParticle(ParticleTypes.SNOWFLAKE, this.getX(), this.getY(), this.getZ(), -v.x * 0.1, -v.y * 0.1, -v.z * 0.1);
+                    if (this.random.nextInt(2) == 0) {
+                        level.addParticle(new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.PACKED_ICE.defaultBlockState()), this.getX(),
+                                this.getY(), this.getZ(), 0.0, 0.0, 0.0);
+                    }
+                }
+                case CORAL -> {
+                    if (this.random.nextInt(2) == 0) {
+                        level.addParticle(new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.FIRE_CORAL_BLOCK.defaultBlockState()), this.getX(),
+                                this.getY(), this.getZ(), 0.0, 0.0, 0.0);
+                    }
+                    if (this.random.nextInt(3) == 0) {
+                        level.addParticle(ParticleTypes.BUBBLE_POP, this.getX(), this.getY(), this.getZ(), 0.0, 0.0, 0.0);
+                    }
+                }
+                case INK -> {
+                    level.addParticle(ParticleTypes.SQUID_INK, this.getX(), this.getY(), this.getZ(), -v.x * 0.05, -v.y * 0.05, -v.z * 0.05);
+                }
             }
         } else if (++this.age > 200) {
             this.discard();
@@ -247,6 +298,19 @@ public class MonsterShot extends ThrowableItemProjectile {
                 case VOID -> {
                     living.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 100, 0), owner);
                     living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 0), owner);
+                }
+                case SPARK -> living.igniteForSeconds(3.0f);
+                case FROST -> {
+                    // Eis: langsam, und die Kälte kriecht in die Glieder
+                    living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1), owner);
+                    living.setTicksFrozen(Math.min(living.getTicksRequiredToFreeze() + 60, living.getTicksFrozen() + 90));
+                }
+                case CORAL -> living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 0), owner);
+                case INK -> {
+                    living.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 50, 0), owner);
+                    living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 0), owner);
+                }
+                default -> {
                 }
             }
         }
@@ -337,6 +401,31 @@ public class MonsterShot extends ThrowableItemProjectile {
                 level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, this.getItem().getItem() instanceof net.minecraft.world.item.BlockItem block
                         ? block.getBlock().defaultBlockState() : Blocks.END_STONE.defaultBlockState()), p.x, p.y, p.z, 20, 0.3, 0.3, 0.3, 0.15);
                 level.playSound(null, p.x, p.y, p.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.HOSTILE, 0.8f, 0.6f);
+            }
+            case BONE -> {
+                level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BONE_BLOCK.defaultBlockState()), p.x, p.y, p.z, 14, 0.2, 0.2,
+                        0.2, 0.1);
+                level.playSound(null, p.x, p.y, p.z, SoundEvents.BONE_BLOCK_BREAK, SoundSource.HOSTILE, 1.0f, 1.2f + this.random.nextFloat() * 0.2f);
+            }
+            case SPARK -> {
+                level.sendParticles(ParticleTypes.FLAME, p.x, p.y, p.z, 14, 0.2, 0.2, 0.2, 0.06);
+                level.sendParticles(ParticleTypes.LAVA, p.x, p.y, p.z, 3, 0.1, 0.1, 0.1, 0.0);
+                level.playSound(null, p.x, p.y, p.z, SoundEvents.FIRECHARGE_USE, SoundSource.HOSTILE, 0.7f, 1.5f + this.random.nextFloat() * 0.2f);
+            }
+            case FROST -> {
+                level.sendParticles(ParticleTypes.SNOWFLAKE, p.x, p.y, p.z, 20, 0.3, 0.3, 0.3, 0.05);
+                level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.PACKED_ICE.defaultBlockState()), p.x, p.y, p.z, 14, 0.2, 0.2,
+                        0.2, 0.1);
+                level.playSound(null, p.x, p.y, p.z, SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 0.8f, 1.4f + this.random.nextFloat() * 0.2f);
+            }
+            case CORAL -> {
+                level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.FIRE_CORAL_BLOCK.defaultBlockState()), p.x, p.y, p.z, 18, 0.25,
+                        0.25, 0.25, 0.1);
+                level.playSound(null, p.x, p.y, p.z, SoundEvents.CORAL_BLOCK_BREAK, SoundSource.HOSTILE, 1.0f, 0.9f + this.random.nextFloat() * 0.2f);
+            }
+            case INK -> {
+                level.sendParticles(ParticleTypes.SQUID_INK, p.x, p.y, p.z, 26, 0.4, 0.4, 0.4, 0.05);
+                level.playSound(null, p.x, p.y, p.z, SoundEvents.SQUID_SQUIRT, SoundSource.HOSTILE, 1.0f, 0.9f);
             }
         }
         this.discard();

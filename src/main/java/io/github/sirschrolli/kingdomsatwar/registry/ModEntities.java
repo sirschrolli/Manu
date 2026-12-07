@@ -994,6 +994,39 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.villager.DungeonTrader>> DUNGEON_TRADER =
             ENTITIES.registerEntityType("dungeon_trader", io.github.sirschrolli.kingdomsatwar.entity.villager.DungeonTrader::new,
                     MobCategory.MISC, builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10));
+    // ---- die Gegner der Dungeons (3.2.11): je Dungeonart vier
+    /** Grabwächter (Gruft): untoter Ritter mit Grabstein und Streitkolben. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.GraveWarden>> GRAVE_WARDEN =
+            ENTITIES.registerEntityType("grave_warden", io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.GraveWarden::new,
+                    MobCategory.MONSTER, builder -> builder.sized(0.9f, 2.3f).eyeHeight(2.0f).clientTrackingRange(10));
+    /** Gruftkriecher (Gruft): Ghul auf allen vieren, klettert an Wänden, springt an. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.CryptCrawler>> CRYPT_CRAWLER =
+            ENTITIES.registerEntityType("crypt_crawler", io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.CryptCrawler::new,
+                    MobCategory.MONSTER, builder -> builder.sized(0.9f, 0.95f).eyeHeight(0.75f).clientTrackingRange(10));
+    /** Knochenrufer (Gruft): Gerippe in Kutte, Knochensplitter, ruft Gebeine. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.BoneCaller>> BONE_CALLER =
+            ENTITIES.registerEntityType("bone_caller", io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.BoneCaller::new,
+                    MobCategory.MONSTER, builder -> builder.sized(0.7f, 2.2f).eyeHeight(1.95f).clientTrackingRange(10));
+    /** Klagegeist (Gruft): schwebender, durchscheinender Geist; Klageschrei und Lebensentzug. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.WailingSpirit>> WAILING_SPIRIT =
+            ENTITIES.registerEntityType("wailing_spirit", io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.WailingSpirit::new,
+                    MobCategory.MONSTER, builder -> builder.sized(0.7f, 1.9f).eyeHeight(1.65f).clientTrackingRange(10));
+    /** Schlackengolem (Schmiede): Koloss aus Schlacke mit Glutkern; Hammerfaust und Glutbrocken. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SlagGolem>> SLAG_GOLEM =
+            ENTITIES.registerEntityType("slag_golem", io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SlagGolem::new,
+                    MobCategory.MONSTER, builder -> builder.sized(1.3f, 2.2f).eyeHeight(1.9f).fireImmune().clientTrackingRange(10));
+    /** Funkenkobold (Schmiede): kleiner, flinker Kobold, wirft Funken und springt zurück. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SparkImp>> SPARK_IMP =
+            ENTITIES.registerEntityType("spark_imp", io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SparkImp::new,
+                    MobCategory.MONSTER, builder -> builder.sized(0.6f, 1.3f).eyeHeight(1.0f).fireImmune().clientTrackingRange(10));
+    /** Hammerknecht (Schmiede): gebeugter Schmiedeknecht mit Hammer; der Rüstungsbrecher beschädigt Rüstung. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.HammerThrall>> HAMMER_THRALL =
+            ENTITIES.registerEntityType("hammer_thrall", io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.HammerThrall::new,
+                    MobCategory.MONSTER, builder -> builder.sized(1.0f, 2.0f).eyeHeight(1.7f).fireImmune().clientTrackingRange(10));
+    /** Rußschwinge (Schmiede): große Fledermaus aus den Schloten; Biss und Sturzflug. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SootWing>> SOOT_WING =
+            ENTITIES.registerEntityType("soot_wing", io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SootWing::new,
+                    MobCategory.MONSTER, builder -> builder.sized(0.9f, 0.8f).eyeHeight(0.5f).fireImmune().clientTrackingRange(10));
     /** Das Spiegelbild (3.2.2): die Gestalt des Spielers mit einem Gegenstand aus seinem Inventar, nur mit demselben zu treffen. */
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity>> MIRROR_IMAGE =
             ENTITIES.registerEntityType("mirror_image", io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity::new,
@@ -1058,6 +1091,14 @@ public final class ModEntities {
         event.put(MINOTAUR.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.MinotaurEntity.createAttributes().build());
         event.put(DUNGEON_MASTER.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.DungeonMasterEntity.createAttributes().build());
         event.put(DUNGEON_TRADER.get(), io.github.sirschrolli.kingdomsatwar.entity.villager.DungeonTrader.createAttributes().build());
+        event.put(GRAVE_WARDEN.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.GraveWarden.createAttributes().build());
+        event.put(CRYPT_CRAWLER.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.CryptCrawler.createAttributes().build());
+        event.put(BONE_CALLER.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.BoneCaller.createAttributes().build());
+        event.put(WAILING_SPIRIT.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.WailingSpirit.createAttributes().build());
+        event.put(SLAG_GOLEM.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SlagGolem.createAttributes().build());
+        event.put(SPARK_IMP.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SparkImp.createAttributes().build());
+        event.put(HAMMER_THRALL.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.HammerThrall.createAttributes().build());
+        event.put(SOOT_WING.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SootWing.createAttributes().build());
         event.put(MIRROR_IMAGE.get(), io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity.createAttributes().build());
         event.put(PIRATE.get(), io.github.sirschrolli.kingdomsatwar.entity.pirate.PirateEntity.createAttributes().build());
         event.put(PIRATE_CAPTAIN.get(), io.github.sirschrolli.kingdomsatwar.entity.pirate.PirateCaptainEntity.createAttributes().build());
