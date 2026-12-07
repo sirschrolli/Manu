@@ -118,20 +118,21 @@ final class DungeonTraderShowcase {
         steps.add(settle());
 
         // ---- der Stand schräg von vorn
-        steps.add(camera(stage, true, false, 1.0, 1.35, new Option(30, 5.4, 2.2), new Option(-30, 5.4, 2.2), new Option(40, 5.6, 2.4),
-                new Option(-40, 5.6, 2.4), new Option(20, 6.4, 2.6), new Option(-20, 6.4, 2.6), new Option(55, 5.2, 2.2),
-                new Option(-55, 5.2, 2.2), new Option(30, 4.8, 3.0), new Option(-30, 4.8, 3.0)));
+        // (der Blickpunkt knapp vor dem Händler, nicht in der Theke – in ihr stünde er hinter Kerzen und Laterne)
+        steps.add(camera(stage, true, false, 0.4, 1.3, new Option(30, 5.4, 1.85), new Option(-30, 5.4, 1.85), new Option(40, 5.6, 1.85),
+                new Option(-40, 5.6, 1.85), new Option(20, 6.4, 1.9), new Option(-20, 6.4, 1.9), new Option(55, 5.2, 1.8),
+                new Option(-55, 5.2, 1.8)));
         steps.add(Step.waitTicks(40));
         steps.add(Step.waitForChunks(1500));
         steps.add(Step.waitTicks(30));
         steps.add(Step.screenshot("haendler_stand"));
         // ---- aus der Nähe (unter dem Vordach hindurch)
-        steps.add(camera(stage, false, false, 0.0, 1.45, new Option(12, 4.4, 1.75), new Option(-12, 4.4, 1.75), new Option(22, 4.6, 1.75),
-                new Option(-22, 4.6, 1.75), new Option(0, 4.8, 1.8), new Option(35, 4.6, 1.8), new Option(-35, 4.6, 1.8)));
+        steps.add(camera(stage, false, false, 0.0, 1.45, new Option(12, 4.2, 1.7), new Option(-12, 4.2, 1.7), new Option(22, 4.4, 1.7),
+                new Option(-22, 4.4, 1.7), new Option(0, 4.6, 1.7), new Option(35, 4.4, 1.75), new Option(-35, 4.4, 1.75)));
         steps.add(Step.waitTicks(20));
         steps.add(Step.screenshot("haendler_nah"));
         // ---- von oben über den Platz
-        steps.add(camera(stage, false, true, 2.0, 1.0, new Option(35, 11.0, 7.0), new Option(-35, 11.0, 7.0), new Option(55, 10.0, 6.5),
+        steps.add(camera(stage, false, true, 1.0, 1.0, new Option(35, 11.0, 7.0), new Option(-35, 11.0, 7.0), new Option(55, 10.0, 6.5),
                 new Option(-55, 10.0, 6.5), new Option(20, 13.0, 8.0), new Option(-20, 13.0, 8.0), new Option(70, 10.0, 7.0),
                 new Option(-70, 10.0, 7.0)));
         steps.add(Step.waitTicks(40));
@@ -295,9 +296,9 @@ final class DungeonTraderShowcase {
             Vec3 home = Vec3.atBottomCenterOf(stand.home());
             Vec3 forward = new Vec3(facing.getStepX(), 0.0, facing.getStepZ());
             Vec3 focus = home.add(forward.scale(focusFront)).add(0.0, focusUp, 0.0);
-            // (über der Theke: auf ihr stehen Schädel, Kerzen und Laterne – die Sicht soll knapp darüber frei sein; von oben das Segel)
+            // (der ganze Kopf unter dem Vordach – darum seine Oberkante –, über der Theke Schädel, Kerzen und Laterne; von oben das Segel)
             List<Vec3> mustSee = overview ? List.of(home.add(forward.scale(0.5)).add(0.0, 3.1, 0.0), focus)
-                    : List.of(home.add(0.0, 1.6, 0.0), home.add(forward.scale(1.0)).add(0.0, 1.7, 0.0), focus);
+                    : List.of(home.add(0.0, 1.9, 0.0), home.add(0.0, 1.55, 0.0), home.add(forward.scale(1.0)).add(0.0, 1.7, 0.0), focus);
             // (Dorfbewohner und Wachen, die gerade am Stand vorbeigehen, gehören nicht ins Bild)
             for (net.minecraft.world.entity.Mob mob : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
                     new AABB(stand.home()).inflate(4.0, 2.0, 4.0), m -> m.getId() != stage.trader && !(m instanceof DungeonTrader))) {
@@ -328,7 +329,7 @@ final class DungeonTraderShowcase {
         List<Option> all = new ArrayList<>(List.of(options));
         for (int a = -80; a <= 80; a += 10) {
             for (double d = Math.max(2.5, ideal.distance() - 1.5); d <= ideal.distance() + 3.0; d += 0.75) {
-                for (double u = ideal.up(); u <= ideal.up() + 2.4; u += 0.6) {
+                for (double u = Math.max(1.4, ideal.up() - 0.3); u <= ideal.up() + 2.4; u += 0.3) {
                     all.add(new Option(a, d, u));
                 }
             }
