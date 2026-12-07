@@ -117,7 +117,7 @@ final class DungeonTraderShowcase {
         steps.add(settle());
 
         // ---- der Stand schräg von vorn
-        steps.add(camera(stage, true, 0.75, 1.3, new Option(30, 6.2, 2.0), new Option(-30, 6.2, 2.0), new Option(45, 6.0, 2.2),
+        steps.add(camera(stage, true, 0.0, 1.35, new Option(30, 6.2, 2.0), new Option(-30, 6.2, 2.0), new Option(45, 6.0, 2.2),
                 new Option(-45, 6.0, 2.2), new Option(20, 7.5, 2.6), new Option(-20, 7.5, 2.6), new Option(60, 5.5, 2.0),
                 new Option(-60, 5.5, 2.0), new Option(30, 5.0, 3.0), new Option(-30, 5.0, 3.0)));
         steps.add(Step.waitTicks(40));
@@ -125,7 +125,7 @@ final class DungeonTraderShowcase {
         steps.add(Step.waitTicks(30));
         steps.add(Step.screenshot("haendler_stand"));
         // ---- aus der Nähe (unter dem Vordach hindurch)
-        steps.add(camera(stage, false, 0.35, 1.45, new Option(10, 3.7, 1.62), new Option(-10, 3.7, 1.62), new Option(22, 4.0, 1.62),
+        steps.add(camera(stage, false, 0.0, 1.45, new Option(10, 3.7, 1.62), new Option(-10, 3.7, 1.62), new Option(22, 4.0, 1.62),
                 new Option(-22, 4.0, 1.62), new Option(0, 4.4, 1.62), new Option(35, 4.2, 1.7), new Option(-35, 4.2, 1.7)));
         steps.add(Step.waitTicks(20));
         steps.add(Step.screenshot("haendler_nah"));
@@ -304,25 +304,49 @@ final class DungeonTraderShowcase {
         });
     }
 
-    /** Der erste Vorschlag, dessen Platz frei ist und der alles in {@code mustSee} sieht (oder {@code null}). */
+    /**
+     * Der erste Vorschlag, dessen Platz frei ist und der alles in {@code mustSee} sieht – und gibt es keinen, die freie Kamera, die dem
+     * ersten Vorschlag am nächsten kommt (Winkel in Zehnerschritten, Abstand und Höhe etwas mehr; oder {@code null}).
+     */
     private static @Nullable Vec3 pick(ServerLevel level, Vec3 base, Vec3 forward, Option[] options, List<Vec3> mustSee) {
         for (Option o : options) {
-            Vec3 eye = base.add(forward.yRot((float) Math.toRadians(o.angle())).scale(o.distance())).add(0.0, o.up(), 0.0);
-            if (!air(level, eye) || !air(level, eye.add(0.0, -0.9, 0.0))) {
-                continue;
+            Vec3 eye = view(level, base, forward, o, mustSee);
+            if (eye != null) {
+                return eye;
             }
-            boolean clear = true;
-            for (Vec3 target : mustSee) {
-                if (blocked(level, eye, target)) {
-                    clear = false;
-                    break;
+        }
+        Option ideal = options[0];
+        List<Option> sweep = new ArrayList<>();
+        for (int a = -80; a <= 80; a += 10) {
+            for (double d = Math.max(2.5, ideal.distance() - 1.5); d <= ideal.distance() + 3.0; d += 0.75) {
+                for (double u = ideal.up(); u <= ideal.up() + 2.4; u += 0.6) {
+                    sweep.add(new Option(a, d, u));
                 }
             }
-            if (clear) {
+        }
+        sweep.sort(java.util.Comparator.comparingDouble(o -> Math.abs(o.angle() - ideal.angle()) / 10.0 + Math.abs(o.distance() - ideal.distance())
+                + Math.abs(o.up() - ideal.up()) * 1.5));
+        for (Option o : sweep) {
+            Vec3 eye = view(level, base, forward, o, mustSee);
+            if (eye != null) {
                 return eye;
             }
         }
         return null;
+    }
+
+    /** Die Kamera dieses Vorschlags, wenn ihr Platz frei ist und sie alles in {@code mustSee} sieht. */
+    private static @Nullable Vec3 view(ServerLevel level, Vec3 base, Vec3 forward, Option o, List<Vec3> mustSee) {
+        Vec3 eye = base.add(forward.yRot((float) Math.toRadians(o.angle())).scale(o.distance())).add(0.0, o.up(), 0.0);
+        if (!air(level, eye)) {
+            return null;
+        }
+        for (Vec3 target : mustSee) {
+            if (blocked(level, eye, target)) {
+                return null;
+            }
+        }
+        return eye;
     }
 
     /** Die Gesichter: drei Händler nebeneinander, vor dem Stand oder dahinter (wo die Kamera frei steht), zur Kamera gewandt. */
@@ -333,22 +357,27 @@ final class DungeonTraderShowcase {
         }
         Vec3 home = Vec3.atBottomCenterOf(stand.home());
         Vec3 forward = new Vec3(stand.facing().getStepX(), 0.0, stand.facing().getStepZ());
-        Vec3 right = new Vec3(-forward.z, 0.0, forward.x);
-        // (Mitte der Reihe, wohin sie blicken): vor dem Stand, dahinter, zu beiden Seiten
-        Vec3[][] places = {{home.add(forward.scale(3.3)), forward}, {home.add(forward.scale(4.2)), forward},
-                {home.add(forward.scale(-2.5)), forward.scale(-1.0)}, {home.add(forward.scale(-3.5)), forward.scale(-1.0)},
-                {home.add(right.scale(4.5)).add(forward.scale(0.5)), right}, {home.add(right.scale(-4.5)).add(forward.scale(0.5)), right.scale(-1.0)}};
+        // (Mitte der Reihe, wohin sie blicken – vom Stand fort): vor dem Stand, dahinter, zu den Seiten, schräg; nah zuerst
+        List<Vec3[]> places = new ArrayList<>();
+        for (double r : new double[] {3.3, 4.2, 5.2, 6.4}) {
+            for (int angle : new int[] {0, 180, 90, -90, 45, -45, 135, -135}) {
+                Vec3 out = forward.yRot((float) Math.toRadians(angle));
+                places.add(new Vec3[] {home.add(out.scale(r)), out});
+            }
+        }
         for (Vec3[] place : places) {
             Vec3 middle = place[0];
-            Vec3 out = place[1];                                            // wohin sie blicken: vom Stand fort
+            Vec3 out = place[1];
             Vec3 side = new Vec3(-out.z, 0.0, out.x);
             List<Vec3> spots = new ArrayList<>();
             boolean standable = true;
+            double level0 = ground(level, middle);
             for (int k = -1; k <= 1; k++) {
                 Vec3 spot = middle.add(side.scale(k * 1.3));
                 double y = ground(level, spot);
-                // (alle drei auf derselben Höhe wie der Stand – sonst steht einer auf einer Mauer)
-                if (Math.abs(y - home.y) > 0.4 || !air(level, new Vec3(spot.x, y + 0.5, spot.z)) || !air(level, new Vec3(spot.x, y + 1.5, spot.z))) {
+                // (alle drei auf derselben Höhe – sonst steht einer auf einer Mauer – und nicht weit über oder unter dem Stand)
+                if (Math.abs(y - level0) > 0.4 || Math.abs(y - home.y) > 2.5 || !air(level, new Vec3(spot.x, y + 0.5, spot.z))
+                        || !air(level, new Vec3(spot.x, y + 1.5, spot.z))) {
                     standable = false;
                     break;
                 }
@@ -362,7 +391,7 @@ final class DungeonTraderShowcase {
                 visible.add(spot.add(0.0, 1.6, 0.0));
                 visible.add(spot.add(0.0, 0.9, 0.0));
             }
-            Vec3 eye = pick(level, middle, out, new Option[] {new Option(0, 4.4, 1.55), new Option(18, 4.6, 1.6), new Option(-18, 4.6, 1.6),
+            Vec3 eye = pick(level, new Vec3(middle.x, level0, middle.z), out, new Option[] {new Option(0, 4.4, 1.55), new Option(18, 4.6, 1.6), new Option(-18, 4.6, 1.6),
                     new Option(32, 4.8, 1.7), new Option(-32, 4.8, 1.7), new Option(0, 5.4, 1.9)}, visible);
             if (eye == null) {
                 continue;
@@ -384,7 +413,7 @@ final class DungeonTraderShowcase {
                 stage.faces.add(face.getId());
             }
             player(level).setGameMode(GameType.SPECTATOR);
-            aim(level, eye, middle.add(0.0, 1.15, 0.0));
+            aim(level, eye, new Vec3(middle.x, level0 + 1.15, middle.z));
             KingdomsAtWar.LOGGER.info("[Showcase] Dungeonhändler: Gesichter bei {} (Blick {})", BlockPos.containing(middle), out);
             return;
         }
