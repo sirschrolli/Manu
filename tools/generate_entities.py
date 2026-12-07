@@ -45,7 +45,7 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               dungeon_master, master_die,
                               grave_warden, crypt_crawler, bone_caller, wailing_spirit, slag_golem, spark_imp, hammer_thrall,
                               soot_wing, frost_spirit, ice_spider, rime_wolf, frost_tortoise, shell_warrior, deep_eel, coral_golem,
-                              silt_kraken, goblin_trader, scarab, sand_wraith)
+                              silt_kraken, goblin_trader, scarab, sand_wraith, jackal_warden, sand_pharaoh)
 from entitygen.paint import paint_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -586,6 +586,13 @@ def main():
     write_model(goblin_trader, "GoblinTraderGeometry", "Geometrie des Goblin-Händlers (3.3.2): kleiner Goblin mit Zipfelmütze (hood, "
                 "hood_tip), langen Ohren, Hakennase, Wams und Gurt, einer Kiepe voller Waren (pack) und einer Laterne an der Hüfte (lantern).",
                 "goblin_trader", goblin_trader.PALETTES, preview)
+    # das Sandgrab (3.3.3): Wächter und Endgegner
+    write_model(jackal_warden, "JackalWardenGeometry", "Geometrie des Schakalwächters (3.3.3): Menschengestalt mit Schakalkopf (head mit "
+                "jaw, <seite>_ear, <seite>_lappet), Schurz (kilt), Sichelschwert (khopesh) rechts, Stab (staff) links.",
+                "jackal_warden", jackal_warden.PALETTES, preview)
+    write_model(sand_pharaoh, "SandPharaohGeometry", "Geometrie des Sandpharaos (3.3.3): Mumie in Binden mit Totenmaske, Kopftuch "
+                "(<seite>_lappet), Bart (beard), Schurz (kilt), losen Binden (strip, <seite>_strip), Krummstab (crook) rechts und Wedel (flail "
+                "mit flail_beads) links.", "sand_pharaoh", sand_pharaoh.PALETTES, preview)
 
 
 # die Gegner der Dungeons (3.2.11): Modul, Klasse, Beschreibung

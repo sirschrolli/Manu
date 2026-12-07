@@ -46,6 +46,8 @@ public final class DungeonRenderers {
     // das Sandgrab (3.3.3)
     public static final ModelLayerLocation SCARAB = layer("scarab");
     public static final ModelLayerLocation SAND_WRAITH = layer("sand_wraith");
+    public static final ModelLayerLocation JACKAL_WARDEN = layer("jackal_warden");
+    public static final ModelLayerLocation SAND_PHARAOH = layer("sand_pharaoh");
     public static final ModelLayerLocation CORAL_GOLEM = layer("coral_golem");
     public static final ModelLayerLocation SILT_KRAKEN = layer("silt_kraken");
     /** Der Goblin-Händler (3.3.2). */
@@ -79,6 +81,8 @@ public final class DungeonRenderers {
         event.registerLayerDefinition(GOBLIN_TRADER, io.github.sirschrolli.kingdomsatwar.client.model.geom.GoblinTraderGeometry::createLayer);
         event.registerLayerDefinition(SCARAB, io.github.sirschrolli.kingdomsatwar.client.model.geom.ScarabGeometry::createLayer);
         event.registerLayerDefinition(SAND_WRAITH, io.github.sirschrolli.kingdomsatwar.client.model.geom.SandWraithGeometry::createLayer);
+        event.registerLayerDefinition(JACKAL_WARDEN, io.github.sirschrolli.kingdomsatwar.client.model.geom.JackalWardenGeometry::createLayer);
+        event.registerLayerDefinition(SAND_PHARAOH, io.github.sirschrolli.kingdomsatwar.client.model.geom.SandPharaohGeometry::createLayer);
     }
 
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -125,5 +129,11 @@ public final class DungeonRenderers {
         event.registerEntityRenderer(ModEntities.SAND_WRAITH.get(), context -> new DungeonMonsterRenderer<>(context,
                 new io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.SandWraithModel(context.bakeLayer(SAND_WRAITH)), 0.45f,
                 "sand_wraith"));
+        event.registerEntityRenderer(ModEntities.JACKAL_WARDEN.get(), context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.tomb.TombBossRenderer<>(
+                context, new io.github.sirschrolli.kingdomsatwar.client.renderer.tomb.JackalWardenModel(context.bakeLayer(JACKAL_WARDEN)), 0.7f,
+                "jackal_warden"));
+        event.registerEntityRenderer(ModEntities.SAND_PHARAOH.get(), context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.tomb.TombBossRenderer<>(
+                context, new io.github.sirschrolli.kingdomsatwar.client.renderer.tomb.SandPharaohModel(context.bakeLayer(SAND_PHARAOH)), 0.8f,
+                "sand_pharaoh"));
     }
 }

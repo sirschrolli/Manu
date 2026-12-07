@@ -25,6 +25,9 @@ final class DungeonMonsterLang {
         monster(text, "silt_kraken", "Silt Kraken", "Schlickkrake");
         monster(text, "scarab", "Scarab", "Skarabäus");
         monster(text, "sand_wraith", "Sand Wraith", "Sandgeist");
+        // die Herren des Sandgrabs (3.3.3): Wächter und Endgegner
+        monster(text, "jackal_warden", "Jackal Warden", "Schakalwächter");
+        monster(text, "sand_pharaoh", "Sand Pharaoh", "Sandpharao");
 
         // die Champions
         text.add("entity.kingdomsatwar.champion", "%s Champion", "%s (Champion)");

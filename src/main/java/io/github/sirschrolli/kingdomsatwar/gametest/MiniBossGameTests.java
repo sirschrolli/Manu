@@ -71,7 +71,17 @@ final class MiniBossGameTests {
             new Case("minotaur_charge", () -> ModEntities.MINOTAUR.get(), "charge", 9.0, Check.HURT),
             new Case("minotaur_whirl", () -> ModEntities.MINOTAUR.get(), "whirl", 2.8, Check.HURT),
             new Case("minotaur_stomp", () -> ModEntities.MINOTAUR.get(), "stomp", 4.0, Check.HURT),
-            new Case("minotaur_roar", () -> ModEntities.MINOTAUR.get(), "roar", 5.0, Check.SLOWED));
+            new Case("minotaur_roar", () -> ModEntities.MINOTAUR.get(), "roar", 5.0, Check.SLOWED),
+            // die Herren des Sandgrabs (3.3.3)
+            new Case("jackal_leap", () -> ModEntities.JACKAL_WARDEN.get(), "shadow_leap", 8.0, Check.HURT),
+            new Case("jackal_scarabs", () -> ModEntities.JACKAL_WARDEN.get(), "scarabs", 6.0, Check.MINIONS),
+            new Case("jackal_judgement", () -> ModEntities.JACKAL_WARDEN.get(), "judgement", 3.5, Check.HURT),
+            new Case("jackal_sandstorm", () -> ModEntities.JACKAL_WARDEN.get(), "sandstorm", 6.0, Check.HURT),
+            new Case("pharaoh_pillars", () -> ModEntities.SAND_PHARAOH.get(), "sand_pillars", 8.0, Check.HURT),
+            new Case("pharaoh_curse", () -> ModEntities.SAND_PHARAOH.get(), "curse", 6.0, Check.HURT),
+            new Case("pharaoh_servants", () -> ModEntities.SAND_PHARAOH.get(), "servants", 6.0, Check.MINIONS),
+            new Case("pharaoh_rift", () -> ModEntities.SAND_PHARAOH.get(), "desert_rift", 8.0, Check.HURT),
+            new Case("pharaoh_sandstorm", () -> ModEntities.SAND_PHARAOH.get(), "sandstorm", 6.0, Check.HURT));
 
     private static final List<DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>>> SPECIALS = new ArrayList<>();
 

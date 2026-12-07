@@ -4082,6 +4082,14 @@ ELEMENTS.update({
     # Asterion, der Minotaurus (3.1.1): Bronze wie seine Armschienen, Blutrot und alter Stein
     "minotaur": dict(m0="#1a0e08", m1="#6a4222", m2="#d09a5a", acc="#e0402a", glow="#ffe2c8", deep="#1e0806",
                      f0="#3e0c06", f1="#9a2214", f2="#e0402a", f3="#ffd8c0"),
+    # die Herren des Sandgrabs (3.3.3): Sandstein mit Pyramiden, Gold und Lapis; der Schakalwächter mit goldener Füllung, der
+    # Sandpharao mit dem Türkis seiner Augen
+    "jackal_warden": dict(m0="#1e160a", m1="#8a6a36", m2="#e6cc90", acc="#f2c14a", glow="#fff6d0", deep="#1a1006",
+                          f0="#4a2e04", f1="#a8780e", f2="#f2c14a", f3="#fff6d0", gold="#f2c14a", gold_dark="#9a6a14",
+                          lapis="#3a64c8", lapis_dark="#18306e"),
+    "sand_pharaoh": dict(m0="#1e160a", m1="#8a6a36", m2="#e6cc90", acc="#7af0e0", glow="#e8fffa", deep="#061a1a",
+                         f0="#06383c", f1="#1a8a84", f2="#7af0e0", f3="#e8fffa", gold="#f2c14a", gold_dark="#9a6a14",
+                         lapis="#3a64c8", lapis_dark="#18306e"),
     # Manuel der Dungeon Master (3.2.8): violetter Samt mit Goldsaum, hinter dem Medaillon sein Spielleiterschirm, auf dem Rahmen
     # Würfel, unter der Leiste gewürfelte Würfel, als Spitze ein leuchtender Zwanzigseiter; Füllung aus Würfelflächen
     "dungeon_master": dict(m0="#140c1e", m1="#4a3470", m2="#d8c8f0", acc="#c79bff", glow="#f4eaff", deep="#0e061a",
@@ -4090,12 +4098,13 @@ ELEMENTS.update({
                            ink="#6a4a2a", bone="#f4f0e6", bone_dark="#a8a294"),
 })
 MINI_STYLES = tuple(k for k in ("brood_mother", "crypt_king", "rune_warden", "troll_father", "gorrak", "chorus_warden",
-                                "shadow_archivist", "void_keeper", "chain_lord", "ghost_captain", "thorn_queen", "minotaur"))
+                                "shadow_archivist", "void_keeper", "chain_lord", "ghost_captain", "thorn_queen", "minotaur",
+                                "jackal_warden", "sand_pharaoh"))
 PHASES.update({k: (0.4,) for k in MINI_STYLES})
 # Füllmuster der Elemente
 MINI_FILL = {"brood_mother": "nature", "crypt_king": "ice", "rune_warden": "lightning", "troll_father": "earth", "gorrak": "fire",
              "chorus_warden": "nature", "shadow_archivist": "shadow", "void_keeper": "void", "chain_lord": "earth",
-             "ghost_captain": "water", "thorn_queen": "nature", "minotaur": "earth"}
+             "ghost_captain": "water", "thorn_queen": "nature", "minotaur": "earth", "jackal_warden": "earth", "sand_pharaoh": "water"}
 # Bildnis: Modell, Bemalung, welche Knochen bleiben, Blick, Ausschnitt, Helligkeit
 MINI_PORTRAIT = {
     "brood_mother": ("spider", "brutmutter", None, ["head"], 1.0, -30, 22, 1.7),
@@ -4113,6 +4122,10 @@ MINI_PORTRAIT = {
                                                  "horn3", "horn4"}, ["head"], 1.0, -24, 6, 1.6),
     "minotaur": ("minotaur", "minotaur", {"hips", "body", "head", "left_ear", "right_ear", "left_horn", "left_horn_mid", "left_horn_tip",
                                           "right_horn", "right_horn_mid", "right_horn_tip"}, ["head"], 0.95, -24, 4, 1.7),
+    # die Herren des Sandgrabs (3.3.3)
+    "jackal_warden": ("jackal_warden", "jackal_warden", {"body", "head", "jaw", "right_ear", "left_ear", "right_lappet", "left_lappet"},
+                      ["head"], 0.95, -28, 6, 2.2),
+    "sand_pharaoh": ("sand_pharaoh", "sand_pharaoh", {"body", "head", "beard", "right_lappet", "left_lappet"}, ["head"], 1.1, -26, 6, 1.5),
     # Manuel der Dungeon Master (3.2.8; kein Mini-Boss – nur sein Bildnis entsteht wie bei ihnen)
     "dungeon_master": ("dungeon_master", "dungeon_master", {"body", "chest", "head", "hat", "hat_mid", "hat_tip", "collar"}, ["head"],
                        0.9, -26, 4, 1.5),
@@ -4165,6 +4178,56 @@ def mini_portrait(element: str) -> Image.Image:
             if near and math.hypot(x - 31.5, y - 31.5) <= 31.5:
                 op[x, y] = (10, 8, 12, 255)
     return out
+
+def deco_tomb(img: Image.Image, pal: dict) -> None:
+    """
+    Die Herren des Sandgrabs (3.3.3): kleine Pyramiden mit goldenen Spitzen auf dem Rahmen, dazwischen Zeichen in Lapis, unter der
+    Leiste ein Band aus Gold und Lapis, am Ende ein goldenes Anch.
+    """
+    px = img.load()
+    m0, m1, m2 = c(pal, "m0"), c(pal, "m1"), c(pal, "m2")
+    gold, gold_dark = c(pal, "gold"), c(pal, "gold_dark")
+    lapis, lapis_dark = c(pal, "lapis"), c(pal, "lapis_dark")
+    top, bottom = BAR_Y - 3, BAR_Y + BAR_H + 2
+    for i, cx in enumerate(range(BAR_X + 12, BAR_X + BAR_W - 8, 34)):
+        h = 7 if i % 2 == 0 else 5
+        for k in range(h):
+            half = h - 1 - k
+            for dx in range(-half, half + 1):
+                col = m2 if dx < 0 else m1
+                if k >= h - 2 and abs(dx) <= 1:
+                    col = gold if dx <= 0 else gold_dark
+                elif abs(dx) == half:
+                    col = mix(col, m0, 0.35)
+                put(px, img, cx + dx, top - 1 - k, col)
+        # Zeichen zwischen den Pyramiden: Striche und Punkte in Lapis
+        for j in range(3):
+            gx = cx + 11 + j * 6
+            if gx < BAR_X + BAR_W - 4:
+                put(px, img, gx, top - 2, lapis)
+                put(px, img, gx, top - 3, lapis_dark if j % 2 else lapis)
+                if j == 1:
+                    put(px, img, gx + 1, top - 4, gold_dark)
+    for x in range(BAR_X - 1, BAR_X + BAR_W + 1):
+        col = gold if (x // 4) % 2 == 0 else lapis
+        put(px, img, x, bottom + 1, col)
+        put(px, img, x, bottom + 2, mix(col, m0, 0.45))
+    # das Anch: Schlaufe, Querbalken, Stab
+    ex, ey = BAR_X + BAR_W + 5, BAR_Y + BAR_H // 2 + 1
+    for dy in range(1, 11):
+        put(px, img, ex, ey + dy - 1, gold)
+        put(px, img, ex + 1, ey + dy - 1, gold_dark)
+    for dx in range(-3, 5):
+        put(px, img, ex + dx, ey - 1, gold if dx <= 0 else gold_dark)
+        put(px, img, ex + dx, ey, mix(gold_dark, OUTLINE, 0.3))
+    for dx in range(-3, 5):
+        for dy in range(-9, -1):
+            u = (dx - 0.5) / 2.4
+            v = (dy + 5.0) / 3.6
+            r = u * u + v * v
+            if 0.55 < r < 1.35:
+                put(px, img, ex + dx, ey + dy, gold if dx <= 0 else gold_dark)
+
 
 def deco_dungeon_master(img: Image.Image, pal: dict) -> None:
     """Manuel der Dungeon Master (3.2.8): Hinter dem Medaillon steigt sein Spielleiterschirm nach rechts oben auf (drei Tafeln aus
@@ -4273,6 +4336,7 @@ DECOS = {"schrolli": deco_schrolli, "schrolli_true": deco_schrolli, "schrolli_al
          "brood_mother": deco_web, "crypt_king": deco_ice, "rune_warden": deco_earth, "troll_father": deco_nature, "gorrak": deco_fire,
          "chorus_warden": deco_nature, "shadow_archivist": deco_shadow, "void_keeper": deco_lightning, "chain_lord": deco_chains,
          "ghost_captain": deco_water, "thorn_queen": deco_nature, "minotaur": deco_earth,
+         "jackal_warden": deco_tomb, "sand_pharaoh": deco_tomb,
          # Manuel der Dungeon Master (3.2.8)
          "dungeon_master": deco_dungeon_master}
 

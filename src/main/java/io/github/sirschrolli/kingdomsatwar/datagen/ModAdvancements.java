@@ -771,7 +771,12 @@ final class ModAdvancements extends AdvancementSubProvider {
                         "Kapitän Schwarzflut"},
                 {ModEntities.THORN_QUEEN, vanilla(Items.SWEET_BERRIES), "Crown of Thorns", "Dornenkrone", "the Thorn Queen", "die Dornenkönigin"},
                 {ModEntities.MINOTAUR, io.github.sirschrolli.kingdomsatwar.registry.Adventures.LABRYS, "Ariadne's Thread", "Ariadnes Faden",
-                        "Asterion, the Minotaur", "Asterion, den Minotaurus"}};
+                        "Asterion, the Minotaur", "Asterion, den Minotaurus"},
+                // das Sandgrab (3.3.3)
+                {ModEntities.JACKAL_WARDEN, vanilla(Items.CHISELED_SANDSTONE), "Weighed and Found Wanting", "Gewogen und zu leicht befunden",
+                        "the Jackal Warden", "den Schakalwächter"},
+                {ModEntities.SAND_PHARAOH, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.SAND_PHARAOH_TROPHY, "The Pharaoh's Curse",
+                        "Der Fluch des Pharaos", "the Sand Pharaoh", "den Sandpharao"}};
         B firstMini = node("bosses/miniboss", "bosses/root", vanilla(Items.IRON_SWORD)).any();
         for (Object[] m : minis) {
             @SuppressWarnings("unchecked")

@@ -678,6 +678,19 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
                 .withPool(rare(ModItems.GEMSTONE.get(), 0.5f, 0.05f))
                 .withPool(chance(ModItems.TROLL_CLUB.get(), 0.35f))
                 .withPool(hearts(1)));
+        // die Herren des Sandgrabs (3.3.3): karg wie die anderen – ein wenig Lapis und Gold, Münzen, selten ein Edelstein
+        this.add(ModEntities.JACKAL_WARDEN.get(), LootTable.lootTable()
+                .withPool(drop(Items.BONE, 1, 3))
+                .withPool(drop(Items.LAPIS_LAZULI, 1, 3))
+                .withPool(material(ModItems.SILVER_COIN.get(), 2, 4))
+                .withPool(rare(ModItems.GEMSTONE.get(), 0.4f, 0.05f))
+                .withPool(hearts(1)));
+        this.add(ModEntities.SAND_PHARAOH.get(), LootTable.lootTable()
+                .withPool(drop(Items.GOLD_NUGGET, 4, 10))
+                .withPool(drop(Items.LAPIS_LAZULI, 2, 4))
+                .withPool(material(ModItems.GOLD_COIN.get(), 1, 3))
+                .withPool(material(ModItems.GEMSTONE.get(), 1, 2))
+                .withPool(hearts(1)));
         // Asterion, der Minotaurus (3.1.1): Leder, Knochen seiner Opfer, Bronze und ein wenig Gold, die Labrys nicht immer
         this.add(ModEntities.MINOTAUR.get(), LootTable.lootTable()
                 .withPool(drop(Items.LEATHER, 2, 4))

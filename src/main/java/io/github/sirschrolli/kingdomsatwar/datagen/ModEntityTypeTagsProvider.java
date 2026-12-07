@@ -149,6 +149,8 @@ public class ModEntityTypeTagsProvider extends TagsProvider<EntityType<?>> {
         // Untote, der Schattenarchivar ein Schattenwesen (Mondsilber trifft ihn, die Umbrer meiden ihn), die Dornenkönigin
         // gehört zum Feenvolk (Dornenhecken ritzen sie nicht)
         this.tag(EntityTypeTags.UNDEAD).add(ModEntities.CHAIN_LORD.key()).add(ModEntities.GHOST_CAPTAIN.key());
+        // das Sandgrab (3.3.3): die Mumie von einem Pharao und die Sandgeister sind Untote
+        this.tag(EntityTypeTags.UNDEAD).add(ModEntities.SAND_PHARAOH.key()).add(ModEntities.SAND_WRAITH.key());
         // die Gegner der Dungeons (3.2.11) – auch NICHT in c:bosses: die der Gruft sind Untote, die Eisspinne ein Gliederfüßer,
         // Aal, Krake und Muschelkrieger Wasserwesen (Harpune wirkt), die Fliegenden fallen ohne Schaden
         this.tag(EntityTypeTags.UNDEAD).add(ModEntities.GRAVE_WARDEN.key()).add(ModEntities.CRYPT_CRAWLER.key())

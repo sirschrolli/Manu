@@ -1125,6 +1125,16 @@ public final class ModEntities {
             ENTITIES.registerEntityType("thorn_queen", io.github.sirschrolli.kingdomsatwar.entity.miniboss.ThornQueenEntity::new,
                     MobCategory.MONSTER, builder -> builder.sized(0.8f, 2.3f).eyeHeight(2.0f).notInPeaceful().clientTrackingRange(12)
                             .updateInterval(2));
+    /** Der Schakalwächter (3.3.3): Wächter im Sandgrab – Schakalkopf, Sichelschwert, Stab (im Spiel 1,3-mal so groß). */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.miniboss.JackalWardenEntity>> JACKAL_WARDEN =
+            ENTITIES.registerEntityType("jackal_warden", io.github.sirschrolli.kingdomsatwar.entity.miniboss.JackalWardenEntity::new,
+                    MobCategory.MONSTER, builder -> builder.sized(0.75f, 2.0f).eyeHeight(1.75f).notInPeaceful().clientTrackingRange(12)
+                            .updateInterval(2));
+    /** Der Sandpharao (3.3.3): Endgegner des Sandgrabs – Mumie mit Totenmaske, Krummstab und Wedel (im Spiel 1,5-mal so groß). */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.miniboss.SandPharaohEntity>> SAND_PHARAOH =
+            ENTITIES.registerEntityType("sand_pharaoh", io.github.sirschrolli.kingdomsatwar.entity.miniboss.SandPharaohEntity::new,
+                    MobCategory.MONSTER, builder -> builder.sized(0.75f, 2.0f).eyeHeight(1.75f).notInPeaceful().clientTrackingRange(12)
+                            .updateInterval(2));
 
     private ModEntities() {}
 
@@ -1165,6 +1175,8 @@ public final class ModEntities {
         event.put(CHAIN_LORD.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.ChainLordEntity.createAttributes().build());
         event.put(GHOST_CAPTAIN.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.GhostCaptainEntity.createAttributes().build());
         event.put(THORN_QUEEN.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.ThornQueenEntity.createAttributes().build());
+        event.put(JACKAL_WARDEN.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.JackalWardenEntity.createAttributes().build());
+        event.put(SAND_PHARAOH.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.SandPharaohEntity.createAttributes().build());
         DRAGONS.values().forEach(type -> event.put(type.get(), DragonEntity.createAttributes().build()));
         SOLDIERS.values().forEach(type -> event.put(type.get(), SoldierEntity.createAttributes().build()));
         event.put(BANDIT.get(), BanditEntity.createAttributes().build());

@@ -192,14 +192,18 @@ public final class DungeonSpoils {
             () -> io.github.sirschrolli.kingdomsatwar.registry.ModEntities.TROLL_FATHER.get());
     public static final DeferredBlock<DungeonTrophyBlock> GHOST_CAPTAIN_TROPHY = trophy("ghost_captain_trophy",
             () -> io.github.sirschrolli.kingdomsatwar.registry.ModEntities.GHOST_CAPTAIN.get());
+    /** Seit 3.3.3: der Sandpharao, Endgegner des Sandgrabs. */
+    public static final DeferredBlock<DungeonTrophyBlock> SAND_PHARAOH_TROPHY = trophy("sand_pharaoh_trophy",
+            () -> io.github.sirschrolli.kingdomsatwar.registry.ModEntities.SAND_PHARAOH.get());
 
     public static List<DeferredBlock<DungeonTrophyBlock>> trophies() {
-        return List.of(CRYPT_KING_TROPHY, RUNE_WARDEN_TROPHY, TROLL_FATHER_TROPHY, GHOST_CAPTAIN_TROPHY);
+        return List.of(CRYPT_KING_TROPHY, RUNE_WARDEN_TROPHY, TROLL_FATHER_TROPHY, GHOST_CAPTAIN_TROPHY, SAND_PHARAOH_TROPHY);
     }
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DungeonTrophyBlockEntity>> TROPHY_ENTITY =
             ModBlockEntities.BLOCK_ENTITIES.register("dungeon_trophy", () -> new BlockEntityType<>(DungeonTrophyBlockEntity::new,
-                    CRYPT_KING_TROPHY.get(), RUNE_WARDEN_TROPHY.get(), TROLL_FATHER_TROPHY.get(), GHOST_CAPTAIN_TROPHY.get()));
+                    CRYPT_KING_TROPHY.get(), RUNE_WARDEN_TROPHY.get(), TROLL_FATHER_TROPHY.get(), GHOST_CAPTAIN_TROPHY.get(),
+                    SAND_PHARAOH_TROPHY.get()));
 
     /** Goldkelch: ein schwerer Kelch mit Rubinen. */
     public static final DeferredBlock<TreasureBlock> GOLDEN_CHALICE = treasure("golden_chalice", TreasureBlock.Kind.CHALICE);

@@ -592,6 +592,38 @@ def ghost_captain_trophy() -> Image.Image:
     return render(s, {"A": GHOST, "B": GOLD, "C": HAT, "F": STONE}, prefer=("B", "C", "A", "F"))
 
 
+def sand_pharaoh_trophy() -> Image.Image:
+    """Der Sandpharao (3.3.3): die goldene Totenmaske mit türkisen Augen unter dem Kopftuch aus Gold und Lapis, Kobra und Bart."""
+    s = st.Spr()
+    face = {(x, y) for x in range(5, 11) for y in range(4, 11)}
+    shade_mask(s, face, "B")
+    for y in range(4, 12):
+        for x in (3, 4, 11, 12):
+            if y == 11 and x in (3, 12):
+                continue
+            s.set(x, y, ("C" if y % 2 == 0 else "B", 4 if x in (4, 11) else 2))
+    for x in range(5, 11):
+        s.set(x, 2, ("C" if x % 2 == 0 else "B", 4))
+    for x in range(4, 12):
+        s.set(x, 3, ("B" if x % 2 == 0 else "C", 5 if x < 8 else 3))
+    s.set(7, 1, ("B", 6))
+    s.set(8, 1, ("E", 4))
+    for x in (6, 9):
+        s.set(x, 6, ("D", 6))
+        s.set(x, 5, ("C", 1))
+    s.set(5, 6, ("C", 0))
+    s.set(10, 6, ("C", 0))
+    s.set(7, 7, ("B", 6))
+    s.set(8, 7, ("B", 3))
+    s.set(7, 9, ("E", 3))
+    s.set(8, 9, ("E", 2))
+    for y in (10, 11):
+        s.set(7, y, ("C" if y == 10 else "B", 3))
+        s.set(8, y, ("C" if y == 10 else "B", 2))
+    pedestal(s)
+    return render(s, {"B": GOLD, "C": SAPPHIRE, "D": SOUL, "E": RUBY, "F": STONE}, prefer=("B", "C", "D", "E", "F"))
+
+
 # =============================================================================
 # Schätze
 # =============================================================================
@@ -1119,6 +1151,7 @@ def build(put: Callable[[str, Image.Image], None]) -> None:
     put("item/rune_warden_trophy", rune_warden_trophy())
     put("item/troll_father_trophy", troll_father_trophy())
     put("item/ghost_captain_trophy", ghost_captain_trophy())
+    put("item/sand_pharaoh_trophy", sand_pharaoh_trophy())
     put("item/golden_chalice", golden_chalice_icon())
     put("item/jeweled_crown", jeweled_crown_icon())
     put("item/gem_casket", gem_casket_icon())

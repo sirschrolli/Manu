@@ -2874,8 +2874,9 @@ public final class DungeonFurnisher {
             case FORGE -> List.of(ModEntities.GORRAK.get(), ModEntities.MINOTAUR.get(), ModEntities.CHAIN_LORD.get(), ModEntities.BROOD_MOTHER.get());
             case ICE -> List.of(ModEntities.MINOTAUR.get(), ModEntities.VOID_KEEPER.get(), ModEntities.SHADOW_ARCHIVIST.get(),
                     ModEntities.CHAIN_LORD.get());
-            case TOMB -> List.of(ModEntities.MINOTAUR.get(), ModEntities.BROOD_MOTHER.get(), ModEntities.CHAIN_LORD.get(),
-                    ModEntities.SHADOW_ARCHIVIST.get());
+            // seit 3.3.3: im Sandgrab wacht zweimal der Schakalwächter, dazwischen Minotaurus und Brutmutter
+            case TOMB -> List.of(ModEntities.JACKAL_WARDEN.get(), ModEntities.MINOTAUR.get(), ModEntities.JACKAL_WARDEN.get(),
+                    ModEntities.BROOD_MOTHER.get());
             case SUNKEN -> List.of(ModEntities.BROOD_MOTHER.get(), ModEntities.SHADOW_ARCHIVIST.get(), ModEntities.THORN_QUEEN.get(),
                     ModEntities.MINOTAUR.get());
         };
@@ -2890,7 +2891,7 @@ public final class DungeonFurnisher {
             case FORGE -> ModEntities.RUNE_WARDEN.get();
             case ICE -> ModEntities.TROLL_FATHER.get();
             case SUNKEN -> ModEntities.GHOST_CAPTAIN.get();
-            case TOMB -> ModEntities.CRYPT_KING.get();
+            case TOMB -> ModEntities.SAND_PHARAOH.get();
         };
     }
 

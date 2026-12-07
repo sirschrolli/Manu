@@ -261,6 +261,11 @@ public final class BossBarRenderer {
                 new Motes(Drift.SMOKE, 1.0f, 0x9AB8A8, 0x3A5048)));
         STYLES.put("thorn_queen", style("thorn_queen", 0xFF4A6A, rage, new Motes(Drift.LEAF, 3.0f, 0xE01838, 0xFF8AA0, 0x3E2E30),
                 new Motes(Drift.GLITTER, 1.0f, 0xFFE0E8, 0xFF4A6A)));
+        // die Herren des Sandgrabs (3.3.3): Sandstein mit Pyramiden und Anch; Sand rieselt, Goldstaub glitzert
+        STYLES.put("jackal_warden", style("jackal_warden", 0xF2C14A, rage, new Motes(Drift.DUST, 3.0f, 0xE6CC90, 0x8A6A36),
+                new Motes(Drift.GLITTER, 1.2f, 0xFFF6D0, 0xF2C14A)));
+        STYLES.put("sand_pharaoh", style("sand_pharaoh", 0x7AF0E0, rage, new Motes(Drift.DUST, 3.0f, 0xE6CC90, 0x8A6A36),
+                new Motes(Drift.TWINKLE, 1.2f, 0xE8FFFA, 0x7AF0E0)));
     }
 
     private static Style style(String key, int color, float[] phases, Motes... motes) {

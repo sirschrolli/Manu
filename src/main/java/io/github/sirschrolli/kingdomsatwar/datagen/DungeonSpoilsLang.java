@@ -88,6 +88,7 @@ final class DungeonSpoilsLang {
         trophy(text, "rune_warden_trophy", "Rune Warden Trophy", "Trophäe des Runenwächters");
         trophy(text, "troll_father_trophy", "Troll Father Trophy", "Trophäe des Trollvaters");
         trophy(text, "ghost_captain_trophy", "Ghost Captain Trophy", "Trophäe des Geisterkapitäns");
+        trophy(text, "sand_pharaoh_trophy", "Sand Pharaoh Trophy", "Trophäe des Sandpharaos");
         text.add("block.kingdomsatwar.golden_chalice", "Golden Chalice", "Goldkelch");
         text.add("lore.kingdomsatwar.golden_chalice.1", "Heavy gold set with rubies – a merchant pays well for it",
                 "Schweres Gold mit Rubinen – ein Händler zahlt gut dafür");

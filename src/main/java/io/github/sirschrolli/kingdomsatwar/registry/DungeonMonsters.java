@@ -40,12 +40,15 @@ public final class DungeonMonsters {
     // Sandgrab (seit 3.3.3)
     public static final DeferredItem<SpawnEggItem> SCARAB_SPAWN_EGG = egg("scarab", () -> ModEntities.SCARAB.get());
     public static final DeferredItem<SpawnEggItem> SAND_WRAITH_SPAWN_EGG = egg("sand_wraith", () -> ModEntities.SAND_WRAITH.get());
+    // die Herren des Sandgrabs (seit 3.3.3)
+    public static final DeferredItem<SpawnEggItem> JACKAL_WARDEN_SPAWN_EGG = egg("jackal_warden", () -> ModEntities.JACKAL_WARDEN.get());
+    public static final DeferredItem<SpawnEggItem> SAND_PHARAOH_SPAWN_EGG = egg("sand_pharaoh", () -> ModEntities.SAND_PHARAOH.get());
 
     public static List<DeferredItem<SpawnEggItem>> spawnEggs() {
         return List.of(GRAVE_WARDEN_SPAWN_EGG, CRYPT_CRAWLER_SPAWN_EGG, BONE_CALLER_SPAWN_EGG, WAILING_SPIRIT_SPAWN_EGG, SLAG_GOLEM_SPAWN_EGG,
                 SPARK_IMP_SPAWN_EGG, HAMMER_THRALL_SPAWN_EGG, SOOT_WING_SPAWN_EGG, FROST_SPIRIT_SPAWN_EGG, ICE_SPIDER_SPAWN_EGG, RIME_WOLF_SPAWN_EGG,
                 FROST_TORTOISE_SPAWN_EGG, SHELL_WARRIOR_SPAWN_EGG, DEEP_EEL_SPAWN_EGG, CORAL_GOLEM_SPAWN_EGG, SILT_KRAKEN_SPAWN_EGG,
-                SCARAB_SPAWN_EGG, SAND_WRAITH_SPAWN_EGG);
+                SCARAB_SPAWN_EGG, SAND_WRAITH_SPAWN_EGG, JACKAL_WARDEN_SPAWN_EGG, SAND_PHARAOH_SPAWN_EGG);
     }
 
     private static DeferredItem<SpawnEggItem> egg(String name, Supplier<EntityType<? extends Mob>> type) {
