@@ -457,8 +457,9 @@ public final class MiniBossCore {
     // Bossleiste, Tod, Speichern
     // =====================================================================================
 
+    /** Seit 3.3.2: nur wer nah ist, bekommt die Leiste ({@link io.github.sirschrolli.kingdomsatwar.entity.boss.BossBars}). */
     public void seenBy(ServerPlayer player) {
-        this.bar.addPlayer(player);
+        io.github.sirschrolli.kingdomsatwar.entity.boss.BossBars.seen(this.bar, this.mob, player);
     }
 
     public void unseenBy(ServerPlayer player) {

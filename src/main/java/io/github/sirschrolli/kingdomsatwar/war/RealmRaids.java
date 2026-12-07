@@ -576,6 +576,12 @@ public final class RealmRaids {
                 raid.realm.shortName(), raid.alive(), raid.total()));
         bar.setProgress(raid.total() == 0 ? 0.0f : Mth.clamp((float) raid.alive() / raid.total(), 0.0f, 1.0f));
         Vec3 banner = Vec3.atCenterOf(raid.banner);
+        // seit 3.3.2: wer gestorben ist (der alte Spieler) oder fort, dem verschwindet die Leiste sofort
+        for (ServerPlayer player : List.copyOf(bar.getPlayers())) {
+            if (player.isRemoved() || !player.isAlive() || player.level() != level || player.distanceToSqr(banner) >= BAR_RANGE * BAR_RANGE) {
+                bar.removePlayer(player);
+            }
+        }
         for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
             boolean near = player.level() == level && player.distanceToSqr(banner) < BAR_RANGE * BAR_RANGE;
             if (near && !bar.getPlayers().contains(player)) {

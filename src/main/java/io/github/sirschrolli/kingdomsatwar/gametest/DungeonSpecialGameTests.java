@@ -67,6 +67,8 @@ final class DungeonSpecialGameTests {
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RANK = test("dungeon_special_rank", DungeonSpecialGameTests::rank);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOBLIN = test("dungeon_special_goblin",
             DungeonSpecialGameTests::goblin);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOSS_BAR = test("boss_bar_range",
+            DungeonSpecialGameTests::bossBar);
 
     private DungeonSpecialGameTests() {}
 
@@ -77,7 +79,7 @@ final class DungeonSpecialGameTests {
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(PLAN, ALTAR, WELL, RANK)) {
+        for (var test : List.of(PLAN, ALTAR, WELL, RANK, BOSS_BAR)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 100, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -294,6 +296,43 @@ final class DungeonSpecialGameTests {
     // =====================================================================================
     // Dungeonränge, Goblin-Händler, Schattenpirscher (seit 3.3.2)
     // =====================================================================================
+
+    /**
+     * Die Bossleiste (seit 3.3.2): Sie sieht nur, wer nah beim Boss ist – wer weit weg ist, bekommt sie nicht, auch wenn er den Boss sieht;
+     * wer sich entfernt oder stirbt, dem verschwindet sie; ist der Boss fort, verschwindet sie allen.
+     */
+    private static void bossBar(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        net.minecraft.world.entity.decoration.ArmorStand boss = helper.spawn(net.minecraft.world.entity.EntityTypes.ARMOR_STAND, new BlockPos(4, 1, 4));
+        ServerPlayer near = player(helper, "test-leiste-nah");
+        ServerPlayer far = player(helper, "test-leiste-fern");
+        Runnable cleanup = () -> {
+            level.getServer().getPlayerList().remove(near);
+            level.getServer().getPlayerList().remove(far);
+        };
+        DungeonGameTests.teleport(near, boss.blockPosition().offset(6, 0, 0));
+        DungeonGameTests.teleport(far, boss.blockPosition().offset(120, 0, 0));
+        net.minecraft.server.level.ServerBossEvent bar = new net.minecraft.server.level.ServerBossEvent(UUID.randomUUID(),
+                net.minecraft.network.chat.Component.literal("Testboss"), net.minecraft.world.BossEvent.BossBarColor.RED,
+                net.minecraft.world.BossEvent.BossBarOverlay.PROGRESS);
+        io.github.sirschrolli.kingdomsatwar.entity.boss.BossBars.seen(bar, boss, near);
+        io.github.sirschrolli.kingdomsatwar.entity.boss.BossBars.seen(bar, boss, far);
+        DungeonGameTests.check(helper, cleanup, bar.getPlayers().contains(near) && !bar.getPlayers().contains(far),
+                "die Leiste: nah " + bar.getPlayers().contains(near) + ", fern " + bar.getPlayers().contains(far));
+        // er entfernt sich – weg ist sie
+        DungeonGameTests.teleport(near, boss.blockPosition().offset(90, 0, 0));
+        io.github.sirschrolli.kingdomsatwar.entity.boss.BossBars.sync(bar, boss);
+        DungeonGameTests.check(helper, cleanup, !bar.getPlayers().contains(near), "nach dem Entfernen hat er die Leiste noch");
+        // er kommt zurück – da ist sie wieder; er stirbt – weg ist sie
+        DungeonGameTests.teleport(near, boss.blockPosition().offset(5, 0, 2));
+        io.github.sirschrolli.kingdomsatwar.entity.boss.BossBars.sync(bar, boss);
+        DungeonGameTests.check(helper, cleanup, bar.getPlayers().contains(near), "zurück beim Boss hat er die Leiste nicht");
+        near.hurtServer(level, level.damageSources().genericKill(), Float.MAX_VALUE);
+        io.github.sirschrolli.kingdomsatwar.entity.boss.BossBars.sync(bar, boss);
+        DungeonGameTests.check(helper, cleanup, !bar.getPlayers().contains(near), "nach dem Tod hat er die Leiste noch");
+        cleanup.run();
+        helper.succeed();
+    }
 
     /** Dungeonränge: Punkte bringen Ränge (4 Punkte: Gruftgänger, 12: Tiefenläufer); der Titel steht in der Spielerliste. */
     private static void rank(GameTestHelper helper) {

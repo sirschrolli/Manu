@@ -289,7 +289,7 @@ public class SeaWitchEntity extends Monster implements io.github.sirschrolli.kin
     @Override
     public void startSeenByPlayer(ServerPlayer player) {
         super.startSeenByPlayer(player);
-        this.bossBar.addPlayer(player);
+        io.github.sirschrolli.kingdomsatwar.entity.boss.BossBars.seen(this.bossBar, this, player);
     }
 
     @Override

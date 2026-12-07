@@ -403,6 +403,8 @@ final class Showcase {
                         ShrineShowcase.schrein(steps);
                     } else if (scene.equals("raeume")) {
                         SpecialRoomsShowcase.raeume(steps);
+                    } else if (scene.equals("tiefe")) {
+                        DepthsShowcase.tiefe(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {

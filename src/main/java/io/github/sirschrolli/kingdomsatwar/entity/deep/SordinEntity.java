@@ -373,7 +373,7 @@ public class SordinEntity extends Monster implements SkyWarden, io.github.sirsch
     @Override
     public void startSeenByPlayer(ServerPlayer player) {
         super.startSeenByPlayer(player);
-        this.bossBar.addPlayer(player);
+        io.github.sirschrolli.kingdomsatwar.entity.boss.BossBars.seen(this.bossBar, this, player);
     }
 
     @Override

@@ -760,7 +760,7 @@ public class QuetzaraEntity extends Monster implements SkyWarden, io.github.sirs
     @Override
     public void startSeenByPlayer(ServerPlayer player) {
         super.startSeenByPlayer(player);
-        this.bossBar.addPlayer(player);
+        io.github.sirschrolli.kingdomsatwar.entity.boss.BossBars.seen(this.bossBar, this, player);
     }
 
     @Override
