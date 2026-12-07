@@ -148,7 +148,7 @@ final class ManuelShowcase {
         steps.add(Step.until(() -> stage.hallReady, 12000));
         steps.add(Step.until(() -> stage.hallLit, 6000));
         steps.add(settle());
-        steps.add(hallCamera(stage, 0.0, 5.6, 0.6));
+        steps.add(hallCamera(stage, 0.0, 4.6, 0.4));
         steps.add(Step.waitTicks(60));
         steps.add(Step.waitForChunks(1500));
         steps.add(Step.waitTicks(40));
@@ -161,43 +161,43 @@ final class ManuelShowcase {
         // der Kampf: ein Ritter (ohne eigenen Willen) als Herausforderer
         steps.add(sync(level -> fight(stage)));
         // {Kunst, Tick des Bildes, Name, Blickwinkel zur Linie Manuel–Ritter (Grad), Abstand, Höhe über seiner Brust}
-        for (String[] shot : new String[][] {{"LAUGH", "12", "manuel_lachen", "-60", "4.6", "0.2"},
-                {"DIE", "13", "manuel_wurf_ausholen", "-70", "4.8", "0.4"},
-                {"DIE", "26", "manuel_wurf", "-100", "6.5", "0.8"},
-                {"TRAPS", "30", "manuel_fallen", "-120", "7.5", "2.5"},
-                {"ENCOUNTER", "24", "manuel_begegnung", "-75", "6.0", "0.6"},
-                {"CURSE", "20", "manuel_fluch", "-55", "4.6", "0.2"},
-                {"SLAM", "12", "manuel_schlag_hoch", "-70", "5.0", "0.3"},
-                {"SLAM", "19", "manuel_schlag", "-95", "6.5", "1.2"},
-                {"MOVE", "11", "manuel_spielzug", "-120", "5.5", "0.6"},
-                {"SCREEN", "40", "manuel_schirm", "-30", "6.0", "0.6"},
-                {"NAT20", "24", "manuel_natuerliche_zwanzig", "-50", "5.4", "0.4"}}) {
+        // (die Welt hält im Augenblick des Bildes an – so stimmt die Haltung genau, egal wie langsam gezeichnet wird)
+        for (String[] shot : new String[][] {{"LAUGH", "12", "manuel_lachen", "-40", "4.2", "0.0"},
+                {"DIE", "12", "manuel_wurf_ausholen", "-50", "4.4", "0.2"},
+                {"DIE", "22", "manuel_wurf", "-95", "6.0", "0.5"},
+                {"TRAPS", "30", "manuel_fallen", "-110", "7.0", "3.0"},
+                {"ENCOUNTER", "34", "manuel_begegnung", "-70", "10.0", "3.5"},
+                {"CURSE", "20", "manuel_fluch", "-45", "4.2", "0.0"},
+                {"SLAM", "12", "manuel_schlag_hoch", "-60", "4.6", "0.2"},
+                {"SLAM", "19", "manuel_schlag", "-80", "6.0", "1.5"},
+                {"MOVE", "11", "manuel_spielzug", "-120", "5.0", "0.5"},
+                {"SCREEN", "40", "manuel_schirm", "-25", "5.5", "0.6"},
+                {"NAT20", "24", "manuel_natuerliche_zwanzig", "-40", "5.0", "0.6"}}) {
             if (!Step.wanted(shot[2])) {
                 continue;
             }
+            double angle = Double.parseDouble(shot[3]);
+            double distance = Double.parseDouble(shot[4]);
+            double height = Double.parseDouble(shot[5]);
             steps.add(calm(stage));
             steps.add(Step.waitTicks(2));
             // (die Kamera schon vorher an ihren Platz: sonst lädt die Welt erst im Augenblick des Bildes)
-            steps.add(follow(stage, Double.parseDouble(shot[3]), Double.parseDouble(shot[4]), Double.parseDouble(shot[5])));
+            steps.add(follow(stage, angle, distance, height));
             steps.add(Step.waitTicks(10));
-            steps.add(place(stage, shot[0]));
-            steps.add(Step.waitTicks(Integer.parseInt(shot[1]) - 4));
-            steps.add(follow(stage, Double.parseDouble(shot[3]), Double.parseDouble(shot[4]), Double.parseDouble(shot[5])));
-            steps.add(Step.waitTicks(4));
+            steps.add(place(stage, shot[0], Integer.parseInt(shot[1])));
+            steps.add(Step.frozen());
+            steps.add(follow(stage, angle, distance, height));
+            steps.add(Step.waitTicks(6));
             steps.add(Step.screenshot(shot[2]));
-            if (shot[0].equals("SCREEN")) {
-                // mit Bossleiste (gut die Hälfte seiner Kraft ist fort: der erste Edelstein ist zersprungen)
-                steps.add(sync(level -> {
-                    if (stage.realm.getEntity(stage.manuel) instanceof DungeonMasterEntity manuel) {
-                        manuel.setHealth(manuel.getMaxHealth() * 0.55f);
-                    }
-                }));
+            if (shot[0].equals("LAUGH")) {
+                // mit Bossleiste (gut die Hälfte seiner Kraft ist fort: der erste Edelstein ist zersprungen; die Leiste füllt sich erst)
                 steps.add(Step.hud(true));
-                steps.add(Step.waitTicks(6));
+                steps.add(Step.waitTicks(50));
                 steps.add(Step.screenshot("manuel_bossleiste"));
                 steps.add(Step.hud(false));
             }
-            steps.add(Step.waitTicks(20));
+            steps.add(Step.thaw());
+            steps.add(Step.waitTicks(16));
             steps.add(sync(level -> clear(stage)));
         }
         // ---- gewürfelte Würfel: eine 20, eine 7 und eine 1
@@ -208,18 +208,27 @@ final class ManuelShowcase {
         steps.add(Step.waitTicks(8));
         steps.add(Step.screenshot("manuel_wuerfel"));
         steps.add(sync(level -> clear(stage)));
-        // ---- sein Tod: er sinkt in die Knie
-        steps.add(follow(stage, -70.0, 5.0, 0.0));
+        // ---- sein Tod: er sinkt in die Knie (von vorn: erst tritt der Ritter wieder vor ihn, nach ihm richtet sich die Kamera)
+        steps.add(sync(level -> {
+            if (stage.realm.getEntity(stage.manuel) instanceof DungeonMasterEntity manuel) {
+                manuel.forceAttack(DungeonMasterEntity.Attack.NONE);
+                place(stage, manuel, stage.realm.getEntity(stage.target));
+            }
+        }));
+        steps.add(follow(stage, -25.0, 4.4, 0.0));
         steps.add(Step.waitTicks(10));
         steps.add(sync(level -> {
             if (stage.realm.getEntity(stage.manuel) instanceof DungeonMasterEntity manuel) {
-                place(stage, manuel, null);
+                place(stage, manuel, stage.realm.getEntity(stage.target));
                 manuel.forceAttack(DungeonMasterEntity.Attack.NONE);
                 manuel.kill(stage.realm);
+                ShowcaseRunner.freezeAt(level.getGameTime() + 40);
             }
         }));
-        steps.add(Step.waitTicks(38));
+        steps.add(Step.frozen());
+        steps.add(Step.waitTicks(6));
         steps.add(Step.screenshot("manuel_tod"));
+        steps.add(Step.thaw());
         steps.add(Step.waitTicks(60));
         steps.add(Step.quit());
     }
@@ -393,13 +402,18 @@ final class ManuelShowcase {
     // Die Künste
     // =====================================================================================
 
-    /** Stellt Manuel in die Mitte der Halle, den Ritter ihm gegenüber, und beginnt die Kunst. */
-    private static Step place(Stage stage, String attack) {
+    /**
+     * Stellt Manuel in die Mitte der Halle, den Ritter ihm gegenüber, und beginnt die Kunst; {@code tick} Ticks danach hält die Welt an.
+     * Beim Lachen ist gut die Hälfte seiner Kraft fort (die Bossleiste zeigt dann den zersprungenen ersten Edelstein).
+     */
+    private static Step place(Stage stage, String attack, int tick) {
         return sync(level -> {
             if (stage.realm != null && stage.realm.getEntity(stage.manuel) instanceof DungeonMasterEntity manuel) {
                 purge(stage);
                 place(stage, manuel, stage.realm.getEntity(stage.target));
+                manuel.setHealth(manuel.getMaxHealth() * (attack.equals("LAUGH") ? 0.55f : 1.0f));
                 manuel.forceAttack(DungeonMasterEntity.Attack.valueOf(attack));
+                ShowcaseRunner.freezeAt(level.getGameTime() + tick);
             }
         });
     }
@@ -452,6 +466,11 @@ final class ManuelShowcase {
         place(stage, manuel, stage.realm.getEntity(stage.target));
         Vec3 m = Vec3.atBottomCenterOf(stage.hall);
         Vec3 side = new Vec3(-stage.front.z, 0.0, stage.front.x);
+        // der Ritter tritt beiseite (er stünde sonst vor der Kamera)
+        if (stage.realm.getEntity(stage.target) instanceof LivingEntity knight) {
+            Vec3 away = m.subtract(stage.front.scale(7.0));
+            knight.teleportTo(away.x, away.y, away.z);
+        }
         int[] rolls = {20, 7, 1};
         for (int k = 0; k < rolls.length; k++) {
             MasterDieEntity die = ModEntities.MASTER_DIE.get().create(stage.realm, EntitySpawnReason.EVENT);
@@ -514,8 +533,8 @@ final class ManuelShowcase {
                 return;
             }
             Vec3 m = Vec3.atBottomCenterOf(stage.hall);
-            Vec3 focus = m.add(stage.front.scale(2.4)).add(0.0, 0.6, 0.0);
-            Vec3 eye = m.add(stage.front.scale(6.4)).add(new Vec3(-stage.front.z, 0.0, stage.front.x).scale(1.4)).add(0.0, 2.4, 0.0);
+            Vec3 focus = m.add(stage.front.scale(2.2)).add(0.0, 0.7, 0.0);
+            Vec3 eye = m.add(stage.front.scale(6.2)).add(new Vec3(-stage.front.z, 0.0, stage.front.x).scale(0.8)).add(0.0, 2.6, 0.0);
             teleport(stage, focus, eye, focus);
         });
     }

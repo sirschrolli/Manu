@@ -747,8 +747,9 @@ public class DungeonMasterEntity extends Monster implements io.github.sirschroll
             }
         }
         if (t > 8 && t < 8 + TRAP_WARN && t % 4 == 0) {
+            // (eng um die Mitte jedes Blocks: so lesen sich die Linien als Linien – und man sieht genau, wohin man nicht treten darf)
             for (BlockPos pos : this.traps) {
-                level.sendParticles(RED, pos.getX() + 0.5, pos.getY() + 0.1, pos.getZ() + 0.5, 1, 0.25, 0.0, 0.25, 0.0);
+                level.sendParticles(RED, pos.getX() + 0.5, pos.getY() + 0.1, pos.getZ() + 0.5, 2, 0.1, 0.0, 0.1, 0.0);
             }
         }
         if (t == 8 + TRAP_WARN) {

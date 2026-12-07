@@ -10,8 +10,8 @@ Bilder zu Manuel dem Dungeon Master (3.2.8), alles selbst gezeichnet:
     violett glühendem Rand), die Würfelzeichen (violett, golden, ein Sechser) und das Band „gewählt“.
 
 Lage im Fenster-Bild (muss zu DungeonMasterScreen.java passen):
-    Tisch (0, 0) 316 x 200 · Pergamentkarte (320, 0) 72 x 118 · dunkle Karte (396, 0) 72 x 118 ·
-    Würfel violett (320, 122) · golden (336, 122) · Sechser (352, 122), je 13 x 13 · Band (320, 138) 56 x 11
+    Tisch (0, 0) 316 x 212 · Pergamentkarte (320, 0) 72 x 128 · dunkle Karte (396, 0) 72 x 128 ·
+    Würfel violett (320, 132) · golden (336, 132) · Sechser (352, 132), je 13 x 13 · Band (320, 148) 56 x 11
 
 Aufruf (aus dem Projektordner):  python3 tools/dungeon_master_textures.py [--preview DATEI]
 """
@@ -122,8 +122,8 @@ def item_die() -> Image.Image:
 # Manuels Spieltisch (Fenster)
 # =============================================================================================
 
-PANEL_W, PANEL_H = 316, 200
-CARD_W, CARD_H = 72, 118
+PANEL_W, PANEL_H = 316, 212
+CARD_W, CARD_H = 72, 128
 
 WOOD = [hexc(h) for h in ("#1c1008", "#2e1c0e", "#432a16", "#5a3a20", "#74502e", "#8e6a40")]
 GOLDS = [hexc(h) for h in ("#5a3a0a", "#8a5e14", "#c8922c", "#e8b84a", "#ffd86a", "#fff2b8")]
@@ -229,7 +229,7 @@ def card(dark: bool) -> Image.Image:
                     if 3 <= y < 28 and 3 <= x < CARD_W - 3:
                         col = mix(col, GLOW[0], 0.25)           # das Kopffeld, leicht violett
                     # ein großer, schwacher Zwanzigseiter als Wasserzeichen
-                    px, py = x - CARD_W / 2 + 0.5, y - 76
+                    px, py = x - CARD_W / 2 + 0.5, y - 84
                     r = 18
                     if abs(px) <= r * 0.87 and abs(px) * 0.577 + abs(py) <= r:
                         if abs(px) > r * 0.87 - 1.0 or abs(px) * 0.577 + abs(py) > r - 1.0:
@@ -339,10 +339,10 @@ def gui() -> Image.Image:
     img.alpha_composite(table(), (0, 0))
     img.alpha_composite(card(False), (320, 0))
     img.alpha_composite(card(True), (396, 0))
-    img.alpha_composite(d20_icon(GLOW[1], GLOW[2], GOLDS[4], GLOW[0]), (320, 122))
-    img.alpha_composite(d20_icon(GOLDS[3], GOLDS[5], hexc("#ffffff"), GOLDS[1]), (336, 122))
-    img.alpha_composite(d6_icon(), (352, 122))
-    img.alpha_composite(ribbon(), (320, 138))
+    img.alpha_composite(d20_icon(GLOW[1], GLOW[2], GOLDS[4], GLOW[0]), (320, 132))
+    img.alpha_composite(d20_icon(GOLDS[3], GOLDS[5], hexc("#ffffff"), GOLDS[1]), (336, 132))
+    img.alpha_composite(d6_icon(), (352, 132))
+    img.alpha_composite(ribbon(), (320, 148))
     return img
 
 

@@ -36,9 +36,12 @@ public class DungeonMasterScreen extends Screen {
     static final int TEX_W = 512;
     static final int TEX_H = 256;
     static final int W = 316;
-    static final int H = 200;
+    static final int H = 212;
     static final int CARD_W = 72;
-    static final int CARD_H = 118;
+    static final int CARD_H = 128;
+    /** Wo im Bild die Würfelzeichen und das Band „gewählt“ liegen (siehe tools/dungeon_master_textures.py). */
+    static final float ICONS_V = 132.0f;
+    static final float RIBBON_V = 148.0f;
     static final int CARD_TOP = 46;
     static final int CARD_GAP = 4;
     static final int CARD_LEFT = (W - 4 * CARD_W - 3 * CARD_GAP) / 2;
@@ -239,12 +242,12 @@ public class DungeonMasterScreen extends Screen {
         // die Würfel (so viele wie die Stufe; auf der ersten ein schlichter Sechser)
         int dy = y + 32;
         if (stage == 0) {
-            g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, cx - 6, dy, 352.0f, 122.0f, 13, 13, TEX_W, TEX_H);
+            g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, cx - 6, dy, 352.0f, ICONS_V, 13, 13, TEX_W, TEX_H);
         } else {
             int total = stage * 13 + (stage - 1) * 2;
             for (int k = 0; k < stage; k++) {
                 float bob = hover ? Mth.sin((Util.getMillis() / 160.0f) + k * 1.3f) * 1.2f : 0.0f;
-                g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, cx - total / 2 + k * 15, dy + Math.round(bob), dark ? 336.0f : 320.0f, 122.0f,
+                g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, cx - total / 2 + k * 15, dy + Math.round(bob), dark ? 336.0f : 320.0f, ICONS_V,
                         13, 13, TEX_W, TEX_H);
             }
         }
@@ -269,7 +272,7 @@ public class DungeonMasterScreen extends Screen {
         }
         // das goldene Band der gewählten Stufe
         if (chosen) {
-            g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, cx - 28, y + CARD_H - 15, 320.0f, 138.0f, 56, 11, TEX_W, TEX_H);
+            g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, cx - 28, y + CARD_H - 15, 320.0f, RIBBON_V, 56, 11, TEX_W, TEX_H);
             centered(g, Component.translatable("screen.kingdomsatwar.dungeon_master.chosen"), cx, y + CARD_H - 13, 0xFF4A2E08, 0.66f);
         }
     }
