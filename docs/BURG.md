@@ -94,3 +94,62 @@ und als Löwen vor dem Tor.
 fallen als Ganzes und geben eine Statue zurück; der Rosenbogen lässt hindurch; Formschnitt auch auf einem Trampelpfad; die
 Baustoffe) und `garden_build` (die drei Gärten nebeneinander: Nach einer Weile steht noch alles, die Hecken welken nicht, das Wasser
 bleibt im Becken, der Löwe auf seinem Sockel); `town_blueprints` prüft auch die Gärten in allen Drehungen. Vorführung: `garten`.
+
+## Glasbläserei (3.2.14)
+
+**Das Buntglasfenster** (`glass/StainedWindowBlock`, ein Block für alles): eine dünne Scheibe mitten im Block, gerade wie eine
+Glasscheibe ohne Anschlüsse; `AXIS` (X oder Z – quer zum Blick gesetzt), `PATTERN` (`WindowPattern`, zwölf Muster: Rosette, Lilie,
+Kreuz, Wappen, Stern, Sonne, Mond, Krone, Drache, Schwert, Rauten, Rahmen), `GROUND` und `FIGURE` (je eine der 16 `DyeColor`) und
+`WATERLOGGED` – 12 288 Zustände, dafür kein Blockobjekt: Die Farben stehen im Zustand, und das Spiel tönt die Scheibe ohne weiteres.
+Gedreht dreht sich die Scheibe (`rotate` tauscht die Achse), zwei Fenster derselben Flucht verbergen die Kante zwischen sich
+(`skipRendering`), Licht und Himmel gehen hindurch wie bei Glas; abgebaut fällt das Fenster mit Muster und Farben (`copy_state`),
+Mittelklick nimmt genau dieses Fenster.
+
+**Das Modell** (`datagen/GlassworksModels`): drei Schichten in einer Ebene (z = 8, beide Seiten ungespiegelt) – das Grundglas mit
+Farbe 0, das Motiv mit Farbe 1, darüber Blei, Gold und Klarglas ungetönt; die Pixel der drei Schichten decken sich nie, so ist die
+Reihenfolge beim Zeichnen egal. Ringsum eine schmale Bleikante. Je Muster ein Modell, für die Achse Z um 90° gedreht. Die Farben
+kommen aus `GlassClient` (`BlockTintSource` für `GROUND` und `FIGURE`, `DyeColor.getTextureDiffuseColor`). Der Gegenstand
+(`StainedWindowItem`) trägt Muster und Farben als `block_state`; sein Modell wählt das Muster über `select` auf die Eigenschaft
+`pattern` und tönt die drei flachen Schichten mit `kingdomsatwar:window_dye` (`WindowDyeTint`, Grund oder Motiv). Der Name nennt das
+Muster („Rosettenfenster“), darunter die Farben; im Kreativ-Tab „Bauen“ je Muster ein Fenster in seinen Farben.
+
+**Die Bilder** (`tools/glass_textures.py`): Jedes Muster ist eine Zeichenkarte aus 16 × 16 Zeichen (`#` Blei, `.` Grundglas,
+`o` Motiv, `y` Gold, `w` Klarglas), außen immer Blei; die Formen wurden als Umrisse gezeichnet und das Blei um jedes Stück daraus
+gewonnen. Die getönten Schichten sind grau und halb durchsichtig (am Blei etwas dunkler, an der Lichtkante heller, hier und da ein
+Bläschen), das Blei wie beim Bleiglas der Siedlung oben und links im Licht. Dasselbe Werkzeug zeichnet die Kante, die Glut, das
+Fensterchen und den Ruß des Tischs, die Glasmacherpfeife und das Fenster des Tischs (`--preview` zeigt alle Muster in sechs
+Farbpaaren und als Wand).
+
+**Der Glasbläsertisch** (`glass/GlassBenchBlock`, `GlassBenchMenu`, `client/glass/GlassBenchScreen`): unten ein Ofen aus Ziegeln mit
+glühendem Maul (die Glut leuchtet mit voller Helligkeit, der Tisch selbst mit 9), darauf eine Platte aus Fichte mit der
+Glasmacherpfeife und ihrem glühenden Posten, zwei Glastafeln, hinten ein Gestell mit einem fertigen Fensterchen und der Schornstein;
+im Ofenmaul kleine Flammen, aus dem Schornstein Rauch, ab und zu knistert es. Im Fenster: oben die Scheiben (Glasscheibe oder
+Bleiglasscheibe), darunter zwei Farbstoffe (links Grund, rechts Motiv), in der Mitte zwölf Knöpfe – jeder zeigt sein Muster in den
+Farben, die bereitliegen (`clickMenuButton`, gewählt wird über eine `DataSlot`) –, rechts bis zu vier Fenster
+(`GlassBenchMenu.BATCH`). Jedes Fenster kostet eine Scheibe, jedes Nehmen je einen Farbstoff; Umschalt-Klick nimmt, solange die
+Zutaten reichen, und berechnet nur, was ins Inventar passte. Leere Plätze zeigen ein Schattenbild und sagen, was hineingehört.
+Rezepte: Glasmacherpfeife (zwei Eisenbarren schräg über einem Stock), Glasbläsertisch (Glasscheibe, Pfeife, Glasscheibe; Ziegel, Ofen,
+Ziegel; drei Bretter). Fortschritt: „Licht durch Farbe“ (`kingdoms/glassblower`).
+
+**Die Glashütte und der Glasbläser** (`BuildingType.GLASSWORKS`, `WorkDesigns.glassworks`, `Profession.GLASSBLOWER`): ab dem Dorf,
+135 Bronze, ein Bett, ein Arbeitsplatz. Eine Halle aus Ziegeln (9 × 8) über einem Steinsockel, offen bis unters rote Ziegeldach mit
+Giebeln vorn und hinten; hinten links der Glasofen (eine Kuppel aus Ziegeln mit Lagerfeuer, das Ofenloch nach vorn, der Schornstein
+aus der Kuppel übers Dach), davor der Glasbläsertisch und der Wasserkessel, rechts Fässer mit farbigem Glas, Tisch und Stuhl, hinten
+Bett und Truhe; in den Wänden Fenster in allen zwölf Mustern, über dem Tor die Sonne, im Giebel vorn Stern, hinten Krone. Der
+Glasbläser (72 Bronze, drei Gesichter aus `tools/generate_citizens.py`: Leinenhemd mit aufgekrempelten Ärmeln, kobaltblaues
+Halstuch, Leinenkappe, Lederschürze in hellem Ocker) steht am Tisch (`ShopJob`, Anker `bench`): Er hält die Pfeife, dreht und bläst,
+und am Tisch stieben Flammen; im Aufstand schwingt er die glühende Pfeife. Er verkauft Fenster (Rosette, Lilie, Kreuz, Drache, Rauten,
+Rahmen), Glas, Scheiben, Bleiglasscheiben, Flaschen und seinen Tisch und kauft Sand, roten Sand und Farbstoffe. Neun Berufe passen im
+Stadtfenster nur mit etwas flacheren Karten (im Reiter Anheuern fünf Reihen, im Reiter Bauen vier Reihen, sobald eine Seite mehr
+als fünfzehn Karten hat).
+
+**Buntglas in den Dorfkapellen** (`VillageLandmarks.chapelGlass`): das Chorfenster hinter dem Altar (Rauten, Kreuz, Rosette) und das
+Turmfenster (Lilie, Stern) in den Farben des Dorfs – Fachwerk Blau und Rot, nordisch Himmelblau und Weiß, Lehm Gelb und Orange,
+Pfahlbau Grün und Hellgrün, die Gruftkapelle des Vampirdorfs Purpur und Rot.
+
+**Spieltests** (`gametest/GlassGameTests`): `glass_bench` (ohne Muster, aus Glasblöcken oder mit Redstone kein Fenster; Bleiglas geht;
+vier Lilienfenster Rot auf Blau, Nehmen kostet vier Scheiben und je einen Farbstoff, die letzten zwei Scheiben werden zwei Fenster,
+Umschalt-Klick verbraucht den Rest; ein Farbstoff aus dem Inventar geht in den Grund), `glass_window` (gesetzt mit Muster und Farben,
+quer zum Blick, gedreht gedreht, Mittelklick, abgebaut mit Muster und Farben, alle Muster im Kreativ-Tab) und `glass_glassworks`
+(Arbeitsplatz und Handel des Glasbläsers, ein Bett, Tisch und Feuer an ihren Plätzen, alle zwölf Muster in den Wänden);
+`town_blueprints` prüft auch die Glashütte. Vorführung: `glas`.

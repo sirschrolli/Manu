@@ -8,6 +8,12 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.2.14 – Glasbläserei.** Jetzt machst du **Buntglasfenster** – am neuen **Glasbläsertisch** aus Glasscheiben und zwei Farbstoffen,
+> in **zwölf Mustern**: Rosette, Lilie, Kreuz, Wappen, Stern, Sonne, Mond, Krone, Drache, Schwert, Rauten und Rahmen, Grund und Motiv in
+> jeder der sechzehn Farben. Nebeneinander gesetzt gehen die Fenster nahtlos ineinander über, und aus vielen kleinen wird ein großes.
+> Deine Siedlung kann eine **Glashütte** bauen, in der der **Glasbläser** vor dem glühenden Ofen die Pfeife dreht und seine Fenster
+> verkauft – und die **Kapellen der Dörfer** leuchten jetzt in Buntglas.
+>
 > **3.2.13 – Zuschauen und Einsturz.** Wer in einem Dungeon fällt, während seine Gefährten weiterkämpfen, hat jetzt die Wahl:
 > einfach **wiederbeleben** – oder ihnen **zusehen, durch ihre Augen**, mit ihren Händen und dem, was sie darin halten, und ihren
 > Herzen oben im Bild. Umherfliegen kannst du dabei nicht; **Schleichen** wechselt zum Nächsten, **Springen** bringt dich heim, und
@@ -612,6 +618,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Glasbläserei** (seit 3.2.14): Buntglasfenster in zwölf Mustern (Rosette, Lilie, Kreuz, Wappen, Stern, Sonne, Mond, Krone, Drache, Schwert, Rauten, Rahmen), Grund- und Motivfarbe frei aus den sechzehn Farben, quer zum Blick gesetzt, nebeneinander nahtlos, abgebaut mit Muster und Farben; der Glasbläsertisch (Glas- oder Bleiglasscheiben und zwei Farbstoffe, zwölf Muster in den eigenen Farben zur Wahl, bis zu vier Fenster auf einmal) mit glühendem Ofen; die Glasmacherpfeife; die Glashütte als Bau der Siedlung (Glasofen, Tisch, Fenster in allen Mustern) und der Glasbläser als Beruf (arbeitet am Tisch, verkauft Fenster, Glas und Scheiben, kauft Sand und Farbstoffe); Buntglas in den Dorfkapellen | ✅ fertig |
 | **Zuschauen und Einsturz** (seit 3.2.13): wer im Dungeon fällt, während andere darin sind, wählt auf dem Todesbildschirm: wiederbeleben oder den Gefährten zusehen – nur aus ihrer Sicht (als Zuschauer an einem Gefährten, ohne umherzufliegen; mit seinen Händen und dem, was er hält, oben seine Herzen; Schleichen: der Nächste, Springen: heim; ist niemand mehr darin, steht man wieder vor dem Schlund, in der Spielart von vorher); Einsturz (30 Minuten) und Sanduhr (45 Minuten) als Frist für den ganzen Dungeon (die Uhr läuft, solange jemand darin ist), ein geschaffter Dungeon steht nach dem Endgegner noch fünf Minuten; Warnungen, in der letzten Minute Beben, Staub und fallende Steine; dann stürzt er ein – wer darin ist, wird begraben (durch Rüstung, Totem und Schutzengel), nur die Sanduhr wirft hinaus ohne die Dungeonbeute –, sein Schlund wird verschüttet, und er ist nicht mehr spielbar | ✅ fertig |
 | **Herberge** (seit 3.2.12; das Haus seit 3.2.6): in drei von fünf Dörfern und als Bau der Siedlung; am Gästebuch ein Zimmer für die Nacht mieten (6 Bronze, Zimmerschlüssel) – wer durchschläft, ist einen Tag ausgeruht (heilt schneller, ein Viertel mehr Erfahrung); abends kehren Reisende ein (Pilger, Kaufmann, Söldner, je drei Gesichter), schlafen in den Gästebetten und ziehen am Morgen weiter; sie erzählen Neuigkeiten (Heiligtümer und Dungeons, was die Reiche tun, gesuchte Banden) und zeichnen den Ort gegen Münzen mit einem roten X auf eine Karte; den Söldner für einen Tag anheuern; eigene Waren je Art; Spawn-Ei | ✅ fertig |
 | **Dungeon-Monster** (seit 3.2.11): je Dungeonart vier neue Gegner mit eigenem Aussehen und eigenen Künsten – Gruft: Grabwächter (Grabstein-Schild gegen Geschosse von vorn, Schildstoß, Grabesruf), Gruftkriecher (klettert, Ansprung, Biss macht Hunger), Knochenrufer (Knochensplitter im Fächer, ruft zwei Gebeine, weicht aus), Klagegeist (schwebt, Klageschrei mit Finsternis, Lebensentzug); Schmiede: Schlackengolem (Hammerfaust mit Glutwelle, Glutbrocken), Funkenkobold (Funken, Rückzugssprung), Hammerknecht (Rüstungsbrecher), Rußschwinge (fliegt, Sturzflug); Eis: Frostgeist (Eissplitter, Frostatem), Eisspinne (klettert, Frostnetz), Raureifwolf (im Rudel, Heulen, Ansprung), Frostpanzer (Stachelhagel, Einigeln mit Frostschlag); Versunken: Muschelkrieger (Sturmstoß, Muschelschild, Korallenspeer), Tiefenaal (taucht, Stromschlag – im Wasser doppelt), Korallengolem (Korallenhagel, Flutwelle), Schlickkrake (Tinte, Griff); Champions (jeder zehnte Raum mit Gegnern, tiefer öfter: 2,5-faches Leben, 1,5-facher Schaden, goldener Name, leuchtende Aura je Dungeonart, eine Ziehung aus den Dungeontruhen, Goldmünzen, dreifache Erfahrung); Spawn-Eier | ✅ fertig |
@@ -871,6 +878,50 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.2.14: Glasbläserei
+
+**Buntglasfenster.** Ein neues Fenster für alle, die bauen: eine dünne Scheibe aus Bleiglas mitten im Block, wie eine Glasscheibe,
+und darauf ein Bild – in **zwölf Mustern**:
+
+| Muster | Was darauf ist |
+|---|---|
+| **Rosette** | ein Rad aus vier Blättern mit weißen Strahlen, goldene Nabe, ringsum der Kreis |
+| **Lilie** | die Wappenlilie mit goldenem Band |
+| **Kreuz** | ein lateinisches Kreuz, golden in der Vierung |
+| **Wappen** | ein gevierter Schild mit goldenem Kreuz |
+| **Stern** und **Sonne** | acht Strahlen um eine goldene Mitte – die Sonne als goldene Scheibe |
+| **Mond** | eine Sichel mit einem goldenen Stern |
+| **Krone** | golden, mit Perlen, Edelsteinen und Kissen |
+| **Drache** | ein Drachenkopf mit Horn, goldenem Auge und weißen Zähnen |
+| **Schwert** | weiße Klinge, goldene Parierstange |
+| **Rauten** und **Rahmen** | ein Rautengitter und schlichtes Glas mit Borte – zum Füllen großer Fenster rings um die Bilder |
+
+Jedes Fenster hat **zwei Farben**, die du selbst wählst – das **Grundglas** und das **Motiv**, jede der sechzehn Farben der
+Farbstoffe –, dazu Gold, Klarglas und Blei. Gesetzt steht die Scheibe quer zu deinem Blick; nebeneinander gesetzte Fenster gehen
+**nahtlos** ineinander über, so werden aus vielen kleinen ein großes. Abgebaut behält ein Fenster Muster und Farben, und Mittelklick
+nimmt genau dieses Fenster.
+
+**Der Glasbläsertisch.** Die Fenster entstehen am **Glasbläsertisch**: unten ein Ofen aus Ziegeln, durch dessen Maul die Glut leuchtet,
+darauf die Glasmacherpfeife mit dem glühenden Posten, hinten ein fertiges Fensterchen und der rauchende Schornstein. Leg
+**Glasscheiben** hinein (schlichte oder Bleiglas) und **zwei Farbstoffe** – links den für das Grundglas, rechts den für das Motiv –
+und wähle eines der zwölf Muster; jedes zeigt sich gleich in deinen Farben. Heraus kommen bis zu **vier Fenster** auf einmal: Jedes
+kostet eine Scheibe, jedes Nehmen je einen Farbstoff.
+
+| Rezept | Zutaten |
+|---|---|
+| **Glasmacherpfeife** | zwei Eisenbarren schräg über einem Stock |
+| **Glasbläsertisch** | oben Glasscheibe, Glasmacherpfeife, Glasscheibe – in der Mitte Ziegel, Ofen, Ziegel – unten drei Bretter |
+
+**Die Glashütte und der Glasbläser.** Deine Siedlung kann ab dem Dorf eine **Glashütte** bauen (135 Bronze): eine Halle aus Ziegeln,
+offen bis unters rote Dach, hinten der **Glasofen** mit dem Feuer und dem Schornstein, davor der Glasbläsertisch – und in ihren
+eigenen Wänden Fenster in **allen zwölf Mustern**, über dem Tor eine Sonne, oben im Giebel ein Stern. Darin arbeitet der
+**Glasbläser** (72 Bronze; Leinenkappe, kobaltblaues Halstuch, Lederschürze): Er dreht und bläst am Tisch, die Pfeife in der Hand,
+und verkauft Fenster, Glas und Scheiben (und seinen Tisch); er kauft Sand und Farbstoffe.
+
+**Buntglas in den Dorfkapellen.** Die Kapellen der Dörfer tragen jetzt Buntglas: hinter dem Altar ein Chorfenster aus Rauten, Kreuz
+und Rosette, oben im Turm Lilie und Stern – in den Farben des Dorfs (Fachwerk Blau und Rot, nordisch Himmelblau und Weiß, Lehm Gelb
+und Orange, Pfahlbau Grün, das Vampirdorf Purpur und Rot).
 
 ### Neu in 3.2.13: Zuschauen und Einsturz
 
@@ -7485,9 +7536,9 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    Bosskampf am Ende), seit 3.2.9 der Dungeonhändler (Stand im Dorf, Karten zu Dungeons), seit 3.2.10 die neuen Flüche (62, auch
    für Gruppen), seit 3.2.11 die Dungeon-Monster (je Dungeonart vier, dazu Champions), seit 3.2.12 die Herberge (Zimmer mieten,
    Reisende mit Neuigkeiten und Karten, der Söldner für einen Tag), seit 3.2.13 Zuschauen und Einsturz in den Dungeons (den
-   Gefährten durch ihre Augen zusehen; eingestürzte Dungeons mit verschüttetem Schlund, auch fünf Minuten nach dem Sieg), als
-   Nächstes die Glasbläserei
-   ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
+   Gefährten durch ihre Augen zusehen; eingestürzte Dungeons mit verschüttetem Schlund, auch fünf Minuten nach dem Sieg), seit
+   3.2.14 die Glasbläserei (Buntglasfenster in zwölf Mustern, Glasbläsertisch, Glashütte und Glasbläser), als Nächstes Wüste und
+   Wildnis ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
    eingebauter Bauplan und als .litematic) sind fertig.

@@ -94,7 +94,7 @@ In Schritten:
 | 3.2.11 ✅ | **Dungeon-Monster:** je Dungeonart vier neue Gegner mit eigenem Aussehen und eigenen Angriffen (Gruft: Grabwächter, Gruftkriecher, Knochenrufer, Klagegeist; Schmiede: Schlackengolem, Funkenkobold, Hammerknecht, Rußschwinge; Eis: Frostgeist, Eisspinne, Raureifwolf, Frostpanzer; Versunken: Muschelkrieger, Tiefenaal, Korallengolem, Schlickkrake) und seltene, stärkere Champions mit leuchtender Aura und besserer Beute. |
 | 3.2.12 ✅ | **Herberge:** in Dörfern und als Bau der Siedlung – Reisende kehren ein (Pilger, Kaufmann, Söldner), übernachten und erzählen Neuigkeiten (wo ein Bauwerk liegt, was die Reiche tun, wo eine Bande lagert) – erzählt oder auf einer Karte; ein Zimmer mieten macht ausgeruht, den Söldner kann man für einen Tag anheuern. |
 | 3.2.13 ✅ | **Zuschauen und Einsturz:** wer im Dungeon stirbt, wählt: wiederbeleben oder den anderen zusehen, solange noch jemand darin ist – nur aus ihrer Sicht, ohne umherzufliegen; Dungeons, die ein Fluch schließt (Einsturz, Sanduhr), stürzen ein und sind danach nicht mehr spielbar – geschaffte Dungeons fünf Minuten nach dem Endgegner. |
-| 3.2.14 | **Glasbläserei:** die Werkbank des Glasbläsers, an der man Buntglasfenster mit eigenen Mustern macht (Rosette, Lilie, Kreuz, Wappen …), als Bau der Siedlung mit dem Glasbläser als Beruf. |
+| 3.2.14 ✅ | **Glasbläserei:** die Werkbank des Glasbläsers, an der man Buntglasfenster mit eigenen Mustern macht (Rosette, Lilie, Kreuz, Wappen, Stern, Sonne, Mond, Krone, Drache, Schwert, Rauten, Rahmen – Grund und Motiv in jeder Farbe), als Bau der Siedlung (die Glashütte) mit dem Glasbläser als Beruf; Buntglas auch in den Dorfkapellen. |
 
 ## 3.3 Wüste und Wildnis
 
