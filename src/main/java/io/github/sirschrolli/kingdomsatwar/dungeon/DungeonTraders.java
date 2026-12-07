@@ -315,8 +315,9 @@ public final class DungeonTraders {
         set(level, counter.relative(side, -1), Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, facing));
         set(level, counter, Blocks.DARK_OAK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
         set(level, counter.relative(side, 1), Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, facing));
+        // (der Schädel blickt die Kunden an: gemessen wird, wohin sein Hinterkopf zeigt)
         set(level, counter.relative(side, -1).above(), Blocks.SKELETON_SKULL.defaultBlockState()
-                .setValue(SkullBlock.ROTATION, RotationSegment.convertToSegment(facing)));
+                .setValue(SkullBlock.ROTATION, RotationSegment.convertToSegment(facing.getOpposite())));
         set(level, counter.above(), Blocks.DYED_CANDLE.purple().defaultBlockState().setValue(CandleBlock.CANDLES, 3).setValue(CandleBlock.LIT, true));
         set(level, counter.relative(side, 1).above(), Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
         // die Pfosten neben dem Händler, obenauf je eine Seelenlaterne (sie tragen das Sonnensegel)

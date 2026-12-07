@@ -74,6 +74,7 @@ final class DungeonTraderShowcase {
         }
         // ---- ein Dorf (kein Vampirdorf) nicht weit vom Ursprung; die Kamera darüber, damit es lädt
         steps.add(sync(level -> {
+            clock(level, 2600);
             for (BlockPos from : new BlockPos[] {BlockPos.ZERO, new BlockPos(2400, 64, 1800), new BlockPos(-2200, 64, -1600)}) {
                 VillageLocator.Found found = VillageLocator.nearest(level, from, null, 8);
                 if (found != null && !found.night()) {
@@ -138,7 +139,7 @@ final class DungeonTraderShowcase {
         steps.add(Step.waitTicks(20));
         steps.add(Step.screenshot("haendler_platz"));
         // ---- bei Nacht (wie das erste Bild)
-        steps.add(Step.command("time set 18000"));
+        steps.add(sync(level -> clock(level, 18000)));
         steps.add(Step.once(minecraft -> minecraft.options.gamma().set(0.35)));      // (bei voller Helligkeit wäre die Nacht Tag)
         steps.add(sync(level -> {
             if (stage.standEye != null) {
@@ -147,18 +148,24 @@ final class DungeonTraderShowcase {
         }));
         steps.add(Step.waitTicks(40));
         steps.add(Step.screenshot("haendler_nacht"));
-        steps.add(Step.command("time set 2600"));
+        steps.add(sync(level -> clock(level, 2600)));
         steps.add(Step.once(minecraft -> minecraft.options.gamma().set(1.0)));
         steps.add(Step.waitTicks(10));
 
-        // ---- seine drei Gesichter: vor oder hinter dem Stand, wo Platz ist
-        steps.add(sync(level -> faces(level, stage)));
-        steps.add(Step.waitTicks(30));
+        // ---- seine drei Gesichter: auf einem Boden hoch über dem Dorf, der Himmel dahinter (so stört nichts – kein Laternenpfahl,
+        // kein Baum, keine Wache); danach ist der Boden wieder fort
+        steps.add(sync(level -> studio(level, stage)));
+        steps.add(Step.waitTicks(40));
         steps.add(Step.screenshot("haendler_gesichter"));
         steps.add(sync(level -> {
             for (int id : stage.faces) {
                 if (level.getEntity(id) != null) {
                     level.getEntity(id).discard();
+                }
+            }
+            if (stage.stand != null) {
+                for (BlockPos pos : studioFloor(studioBase(stage.stand))) {
+                    level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
                 }
             }
         }));
@@ -257,7 +264,7 @@ final class DungeonTraderShowcase {
             Vec3 target = manuelAt != null ? manuelAt.add(0.0, 1.6, 0.0) : Vec3.atBottomCenterOf(gate).add(0.0, 2.0, 0.0);
             look(player, at.x, ground(level, at), at.z, target.x, target.y, target.z);
             // (so tief, dass die Karte gut zu sehen ist und Manuel noch darüber steht)
-            player.teleportTo(level, player.getX(), player.getY(), player.getZ(), Set.of(), player.getYRot(), 21.0f, true);
+            player.teleportTo(level, player.getX(), player.getY(), player.getZ(), Set.of(), player.getYRot(), 13.0f, true);
             KingdomsAtWar.LOGGER.info("[Showcase] Dungeonhändler: am Ziel {} (Manuel: {})", BlockPos.containing(at), manuelAt);
         }));
         steps.add(Step.hud(true));
@@ -289,7 +296,12 @@ final class DungeonTraderShowcase {
             Vec3 focus = home.add(forward.scale(focusFront)).add(0.0, focusUp, 0.0);
             // (über der Theke: auf ihr stehen Schädel, Kerzen und Laterne – die Sicht soll knapp darüber frei sein)
             List<Vec3> mustSee = List.of(home.add(0.0, 1.6, 0.0), home.add(forward.scale(1.0)).add(0.0, 1.7, 0.0), focus);
-            Vec3 eye = pick(level, home, forward, options, mustSee);
+            // (Dorfbewohner und Wachen, die gerade am Stand vorbeigehen, gehören nicht ins Bild)
+            for (net.minecraft.world.entity.Mob mob : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
+                    new AABB(stand.home()).inflate(4.0, 2.0, 4.0), m -> m.getId() != stage.trader && !(m instanceof DungeonTrader))) {
+                mob.discard();
+            }
+            Vec3 eye = pick(level, home, forward, options, mustSee, focus);
             if (eye == null) {
                 Option last = options[options.length - 1];
                 eye = home.add(forward.yRot((float) Math.toRadians(last.angle())).scale(last.distance())).add(0.0, last.up() + 3.0, 0.0);
@@ -305,34 +317,66 @@ final class DungeonTraderShowcase {
     }
 
     /**
-     * Der erste Vorschlag, dessen Platz frei ist und der alles in {@code mustSee} sieht – und gibt es keinen, die freie Kamera, die dem
-     * ersten Vorschlag am nächsten kommt (Winkel in Zehnerschritten, Abstand und Höhe etwas mehr; oder {@code null}).
+     * Die beste freie Kamera: Ihr Platz ist Luft, sie sieht alles in {@code mustSee}, und im Vordergrund steht so wenig wie möglich
+     * (Mauern, Stämme, Dächer); sonst zählt, wie nah sie dem ersten Vorschlag kommt (erst die Vorschläge, dann Winkel in Zehnerschritten,
+     * Abstand und Höhe etwas mehr). {@code null}, wenn keine frei ist.
      */
-    private static @Nullable Vec3 pick(ServerLevel level, Vec3 base, Vec3 forward, Option[] options, List<Vec3> mustSee) {
-        for (Option o : options) {
-            Vec3 eye = view(level, base, forward, o, mustSee);
-            if (eye != null) {
-                return eye;
-            }
-        }
+    private static @Nullable Vec3 pick(ServerLevel level, Vec3 base, Vec3 forward, Option[] options, List<Vec3> mustSee, Vec3 focus) {
         Option ideal = options[0];
-        List<Option> sweep = new ArrayList<>();
+        List<Option> all = new ArrayList<>(List.of(options));
         for (int a = -80; a <= 80; a += 10) {
             for (double d = Math.max(2.5, ideal.distance() - 1.5); d <= ideal.distance() + 3.0; d += 0.75) {
                 for (double u = ideal.up(); u <= ideal.up() + 2.4; u += 0.6) {
-                    sweep.add(new Option(a, d, u));
+                    all.add(new Option(a, d, u));
                 }
             }
         }
-        sweep.sort(java.util.Comparator.comparingDouble(o -> Math.abs(o.angle() - ideal.angle()) / 10.0 + Math.abs(o.distance() - ideal.distance())
-                + Math.abs(o.up() - ideal.up()) * 1.5));
-        for (Option o : sweep) {
+        Vec3 best = null;
+        double bestScore = Double.MAX_VALUE;
+        int bestClutter = -1;
+        for (int i = 0; i < all.size(); i++) {
+            Option o = all.get(i);
             Vec3 eye = view(level, base, forward, o, mustSee);
-            if (eye != null) {
-                return eye;
+            if (eye == null) {
+                continue;
+            }
+            int clutter = clutter(level, eye, focus, base.y);
+            double score = clutter * 4.0 + Math.abs(o.angle() - ideal.angle()) / 10.0 + Math.abs(o.distance() - ideal.distance())
+                    + Math.abs(o.up() - ideal.up()) * 1.5 + (i < options.length ? i * 0.3 : 2.0);
+            if (score < bestScore) {
+                bestScore = score;
+                best = eye;
+                bestClutter = clutter;
             }
         }
-        return null;
+        KingdomsAtWar.LOGGER.info("[Showcase] Dungeonhändler: Kamera {} (im Vordergrund {} von 25)", best, bestClutter);
+        return best;
+    }
+
+    /**
+     * Wie viel im Vordergrund steht: 5 × 5 Strahlen über das Bild (in der Tiefe des Blickpunkts), die schon auf dem ersten guten halben
+     * Weg an etwas stoßen, das höher ist als der Boden des Stands – eine Mauer, ein Stamm, ein Dach. (Der Boden selbst zählt nicht, und was
+     * nah beim Stand steht, gehört zum Bild.)
+     */
+    private static int clutter(ServerLevel level, Vec3 eye, Vec3 focus, double floor) {
+        Vec3 view = focus.subtract(eye);
+        double distance = view.length();
+        Vec3 dir = view.normalize();
+        Vec3 right = dir.cross(new Vec3(0.0, 1.0, 0.0)).normalize();
+        Vec3 up = right.cross(dir).normalize();
+        int count = 0;
+        for (int sx = -2; sx <= 2; sx++) {
+            for (int sy = -2; sy <= 2; sy++) {
+                Vec3 target = focus.add(right.scale(sx * 0.45 * distance)).add(up.scale(sy * 0.25 * distance));
+                HitResult hit = level.clip(new ClipContext(eye, target, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE,
+                        CollisionContext.empty()));
+                if (hit.getType() != HitResult.Type.MISS && hit.getLocation().y > floor + 0.6
+                        && hit.getLocation().distanceTo(eye) < 0.55 * eye.distanceTo(target)) {
+                    count++;
+                }
+            }
+        }
+        return count;
     }
 
     /** Die Kamera dieses Vorschlags, wenn ihr Platz frei ist und sie alles in {@code mustSee} sieht. */
@@ -349,75 +393,53 @@ final class DungeonTraderShowcase {
         return eye;
     }
 
-    /** Die Gesichter: drei Händler nebeneinander, vor dem Stand oder dahinter (wo die Kamera frei steht), zur Kamera gewandt. */
-    private static void faces(ServerLevel level, Stage stage) {
+    /** Wo der Boden für die Gesichter liegt: hoch über dem Stand. */
+    private static BlockPos studioBase(DungeonTraders.Stand stand) {
+        return new BlockPos(stand.home().getX(), 214, stand.home().getZ());
+    }
+
+    /** Der Boden für die Gesichter (so breit und tief, dass die Kamera nirgends über seinen Rand sieht – nur der Himmel dahinter). */
+    private static Iterable<BlockPos> studioFloor(BlockPos base) {
+        return BlockPos.betweenClosed(base.offset(-8, -1, -5), base.offset(8, -1, 3));
+    }
+
+    /** Die drei Gesichter nebeneinander auf einem Boden aus Steinziegeln hoch über dem Dorf, zur Kamera gewandt (nach Süden). */
+    private static void studio(ServerLevel level, Stage stage) {
         DungeonTraders.Stand stand = stage.stand;
         if (stand == null) {
             return;
         }
-        Vec3 home = Vec3.atBottomCenterOf(stand.home());
-        Vec3 forward = new Vec3(stand.facing().getStepX(), 0.0, stand.facing().getStepZ());
-        // (Mitte der Reihe, wohin sie blicken – vom Stand fort): vor dem Stand, dahinter, zu den Seiten, schräg; nah zuerst
-        List<Vec3[]> places = new ArrayList<>();
-        for (double r : new double[] {3.3, 4.2, 5.2, 6.4}) {
-            for (int angle : new int[] {0, 180, 90, -90, 45, -45, 135, -135}) {
-                Vec3 out = forward.yRot((float) Math.toRadians(angle));
-                places.add(new Vec3[] {home.add(out.scale(r)), out});
-            }
+        BlockPos base = studioBase(stand);
+        for (BlockPos pos : studioFloor(base)) {
+            int dx = pos.getX() - base.getX();
+            int dz = pos.getZ() - base.getZ();
+            boolean edge = Math.abs(dx) == 8 || dz == -5 || dz == 3;
+            level.setBlock(pos, (edge ? net.minecraft.world.level.block.Blocks.POLISHED_DEEPSLATE
+                    : net.minecraft.world.level.block.Blocks.STONE_BRICKS).defaultBlockState(), 3);
         }
-        for (Vec3[] place : places) {
-            Vec3 middle = place[0];
-            Vec3 out = place[1];
-            Vec3 side = new Vec3(-out.z, 0.0, out.x);
-            List<Vec3> spots = new ArrayList<>();
-            boolean standable = true;
-            double level0 = ground(level, middle);
-            for (int k = -1; k <= 1; k++) {
-                Vec3 spot = middle.add(side.scale(k * 1.3));
-                double y = ground(level, spot);
-                // (alle drei auf derselben Höhe – sonst steht einer auf einer Mauer – und nicht weit über oder unter dem Stand)
-                if (Math.abs(y - level0) > 0.4 || Math.abs(y - home.y) > 2.5 || !air(level, new Vec3(spot.x, y + 0.5, spot.z))
-                        || !air(level, new Vec3(spot.x, y + 1.5, spot.z))) {
-                    standable = false;
-                    break;
-                }
-                spots.add(new Vec3(spot.x, y, spot.z));
-            }
-            if (!standable) {
+        for (int k = 0; k < DungeonTrader.VARIANTS; k++) {
+            DungeonTrader face = ModEntities.DUNGEON_TRADER.get().create(level, EntitySpawnReason.COMMAND);
+            if (face == null) {
                 continue;
             }
-            List<Vec3> visible = new ArrayList<>();
-            for (Vec3 spot : spots) {
-                visible.add(spot.add(0.0, 1.6, 0.0));
-                visible.add(spot.add(0.0, 0.9, 0.0));
-            }
-            Vec3 eye = pick(level, new Vec3(middle.x, level0, middle.z), out, new Option[] {new Option(0, 4.4, 1.55), new Option(18, 4.6, 1.6), new Option(-18, 4.6, 1.6),
-                    new Option(32, 4.8, 1.7), new Option(-32, 4.8, 1.7), new Option(0, 5.4, 1.9)}, visible);
-            if (eye == null) {
-                continue;
-            }
-            for (int k = 0; k < DungeonTrader.VARIANTS; k++) {
-                DungeonTrader face = ModEntities.DUNGEON_TRADER.get().create(level, EntitySpawnReason.COMMAND);
-                if (face == null) {
-                    continue;
-                }
-                Vec3 spot = spots.get(k);
-                face.setup(k, new String[] {"Konrad", "Wendel", "Greta"}[k], BlockPos.containing(spot));
-                Vec3 look = eye.subtract(spot);
-                float yaw = (float) (-Math.atan2(look.x, look.z) * 180.0 / Math.PI);
-                face.snapTo(spot.x, spot.y, spot.z, yaw, 0.0f);
-                face.setYHeadRot(yaw);
-                face.setYBodyRot(yaw);
-                face.setNoAi(true);
-                level.addFreshEntity(face);
-                stage.faces.add(face.getId());
-            }
-            player(level).setGameMode(GameType.SPECTATOR);
-            aim(level, eye, new Vec3(middle.x, level0 + 1.15, middle.z));
-            KingdomsAtWar.LOGGER.info("[Showcase] Dungeonhändler: Gesichter bei {} (Blick {})", BlockPos.containing(middle), out);
-            return;
+            double x = base.getX() + 0.5 + (k - 1) * 1.45;
+            face.setup(k, new String[] {"Konrad", "Wendel", "Greta"}[k], BlockPos.containing(x, base.getY(), base.getZ() + 0.5));
+            float yaw = (k - 1) * 12.0f;                                    // (die äußeren ein wenig zur Kamera gedreht, wie für ein Bild)
+            face.snapTo(x, base.getY(), base.getZ() + 0.5, yaw, 0.0f);
+            face.setYHeadRot(yaw);
+            face.setYBodyRot(yaw);
+            face.setNoAi(true);
+            level.addFreshEntity(face);
+            stage.faces.add(face.getId());
         }
-        KingdomsAtWar.LOGGER.warn("[Showcase] Dungeonhändler: kein Platz für die Gesichter");
+        player(level).setGameMode(GameType.SPECTATOR);
+        aim(level, new Vec3(base.getX() + 0.5, base.getY() + 1.55, base.getZ() + 0.5 + 4.6), new Vec3(base.getX() + 0.5, base.getY() + 1.1,
+                base.getZ() + 0.5));
+    }
+
+    /** Stellt die Uhr dieser Welt (seit 26.x hat jede Welt ihre Uhren; der Befehl „time set“ vom Spieler aus kam hier nicht an). */
+    private static void clock(ServerLevel level, int ticks) {
+        level.dimensionTypeRegistration().value().defaultClock().ifPresent(clock -> level.getServer().clockManager().setTotalTicks(clock, ticks));
     }
 
     /** Die Kamera (Augen) nach {@code eye}, Blick auf {@code focus}. */
