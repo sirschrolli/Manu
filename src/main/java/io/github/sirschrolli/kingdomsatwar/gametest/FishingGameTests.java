@@ -183,9 +183,13 @@ final class FishingGameTests {
         // jedes Biom hat eigene Arten: die Biome der Mod je einundfünfzig, die von Minecraft einunddreißig oder dreiunddreißig (seit
         // 0.83 zwei Wellen, seit 0.90 dazu die Legende des Bioms, seit 0.99 dreißig oder zwanzig mehr), die des Urmeers die meisten
         // (518 oder 519) – nur die Kampfarenen, das Spiegelreich (seit 3.2.2: im kleinen Teich der Insel angelt man wie bei Minecraft),
-        // die Welten der Dungeons (seit 3.2.5: in ihren Becken auch) und das leere Nichts nicht (dort angelt niemand)
-        java.util.Set<String> arenas = java.util.Set.of("arcane_sphere", "creation", "ember_forge", "error_space", "moon_stage", "star_canopy",
-                "throne_realm", "world_maw", "mirror_realm", "dungeon_crypt", "dungeon_forge", "dungeon_ice", "dungeon_sunken");
+        // die Welten der Dungeons (seit 3.2.5: in ihren Becken auch – alle, auch die neuen Arten seit 3.3.3) und das leere Nichts nicht
+        // (dort angelt niemand)
+        java.util.Set<String> arenas = new java.util.HashSet<>(java.util.Set.of("arcane_sphere", "creation", "ember_forge", "error_space",
+                "moon_stage", "star_canopy", "throne_realm", "world_maw", "mirror_realm"));
+        for (io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme theme : io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme.values()) {
+            arenas.add(theme.biome().identifier().getPath());
+        }
         java.util.Set<String> known = new java.util.HashSet<>();
         helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME).listElementIds().forEach(key -> {
             Identifier biome = key.identifier();

@@ -727,6 +727,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Das Sandgrab (3.3.3): das Sandtor halb in der Düne; die Pharaonenhalle, die Hieroglyphengalerie und die Grabkammer; die Skarabäengrube voller Treibsand – Falko steckt bis zum Bauch darin, Skarabäen, ein Sandgeist und eine Mumie kommen; der Schakalwächter auf seinem Podest; der Sandpharao lässt Sandsäulen aus dem Boden brechen; die Beute – Chepesch, Skarabäus-Amulett und die Trophäe, am Rand die rote Sanduhr mit den zehn Minuten](docs/bilder/sandgrab_3_3_3.jpg)
+
 ![Händler, Pirscher und Ränge (3.3.2): der Goblin-Händler hinter seinem Tresen am Fuß der Treppe, von nah und sein Handelsfenster; der Schattenpirscher in der Dunkelkammer; ein neuer Dungeonrang groß auf dem Bildschirm; die Spielerliste mit den Titeln; die Sanduhr am Bildschirmrand – goldener Sand beim Fluch Sanduhr, roter in den letzten Augenblicken nach dem Sieg](docs/bilder/tiefe_3_3_2.jpg)
 
 ![Neue Räume im Dungeon (3.3.1): die Bibliothek der Tiefe mit ihrem Bücherschrank – das lockere Buch dreht das Regal auf; der Opferaltar und ein Blutopfer aus eigener Sicht; der Wunschbrunnen, eine Goldmünze in der Hand, ein Segen; die Dunkelkammer in der Finsternis und mit Nachtsicht](docs/bilder/raeume_3_3_1.jpg)
