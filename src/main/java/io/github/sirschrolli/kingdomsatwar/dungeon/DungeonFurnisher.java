@@ -1262,23 +1262,26 @@ public final class DungeonFurnisher {
         }
     }
 
-    /** Die Grube der Skarabäen: ein Becken voller Seelensand mit Gebeinen darin, ringsum ein Saum und Kerzen; in den Ecken Urnen. */
+    /**
+     * Die Grube der Skarabäen: ein Becken voller Treibsand (seit 3.3.3; zwei tief – wer hineintritt, sinkt ein, während die Käfer
+     * kommen), aus dem Schädel ragen; ringsum ein Saum und Kerzen; in den Ecken Urnen.
+     */
     private void scarabPit(int x0, int y0, int z0, boolean center) {
         int x = center ? x0 + 2 : x0 + 5;
         int z = center ? z0 + 2 : z0 + 5;
         int w = center ? 3 : 4;
+        BlockState quicksand = io.github.sirschrolli.kingdomsatwar.registry.TempleGear.QUICKSAND.get().defaultBlockState();
         for (int dx = -1; dx <= w; dx++) {
             for (int dz = -1; dz <= w; dz++) {
                 boolean rim = dx == -1 || dz == -1 || dx == w || dz == w;
                 if (rim) {
                     this.set(x + dx, y0, z + dz, this.slab(SlabType.BOTTOM));
                 } else {
-                    this.set(x + dx, y0 - 1, z + dz, Blocks.SOUL_SAND);
+                    this.set(x + dx, y0 - 2, z + dz, quicksand);
+                    this.set(x + dx, y0 - 1, z + dz, quicksand);
                     int roll = DungeonStyle.roll(x + dx, y0, z + dz);
                     if (roll < 14) {
                         this.set(x + dx, y0, z + dz, skull(Blocks.SKELETON_SKULL, roll));
-                    } else if (roll < 26) {
-                        this.set(x + dx, y0, z + dz, Blocks.DEAD_BUSH);
                     }
                 }
             }
@@ -1985,7 +1988,8 @@ public final class DungeonFurnisher {
 
     /**
      * Der Abgrund: Der Boden innerhalb des Rings an den Wänden wird zur Grube (drei tief) – unten Lava (Schmiede), Pulverschnee (Eis),
-     * Wasser über Magma, das hinabzieht (Versunkenes), oder Stacheln (Gruft). Hinüber führen nur die Bröckelpfade; in den Ecken Leitern.
+     * Wasser über Magma, das hinabzieht (Versunkenes), Stacheln (Gruft) oder Treibsand (Sandgrab, seit 3.3.3). Hinüber führen nur die
+     * Bröckelpfade; in den Ecken Leitern.
      */
     private void pit(Room room, DungeonTraps.Layout layout) {
         int y0 = layout.y0();
@@ -2016,8 +2020,14 @@ public final class DungeonFurnisher {
                         this.set(x, y0 - 3, z, Blocks.WATER.defaultBlockState());
                         this.set(x, y0 - 2, z, Blocks.WATER.defaultBlockState());
                     }
-                    case CRYPT, TOMB -> {
+                    case CRYPT -> {
                         this.set(x, y0 - 3, z, DungeonTraps.spikeState().setValue(DungeonSpikesBlock.EXTENDED, true));
+                        this.set(x, y0 - 2, z, air);
+                    }
+                    // seit 3.3.3: im Sandgrab Treibsand (zwei tief) statt Stacheln
+                    case TOMB -> {
+                        this.set(x, y0 - 4, z, io.github.sirschrolli.kingdomsatwar.registry.TempleGear.QUICKSAND.get().defaultBlockState());
+                        this.set(x, y0 - 3, z, io.github.sirschrolli.kingdomsatwar.registry.TempleGear.QUICKSAND.get().defaultBlockState());
                         this.set(x, y0 - 2, z, air);
                     }
                 }

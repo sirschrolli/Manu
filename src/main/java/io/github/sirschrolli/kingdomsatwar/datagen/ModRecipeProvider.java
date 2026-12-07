@@ -2493,6 +2493,11 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('C', net.minecraft.world.level.block.Blocks.CUT_SANDSTONE).define('H', Items.IRON_CHAIN).define('I', Items.IRON_INGOT)
                 .unlockedBy(getHasName(Items.IRON_CHAIN), has(Items.IRON_CHAIN))
                 .save(output, key("pendulum"));
+        // seit 3.3.3: Treibsand – vier Sand mit einem Eimer Wasser verrührt (der Eimer bleibt)
+        shapeless(RecipeCategory.BUILDING_BLOCKS, io.github.sirschrolli.kingdomsatwar.registry.TempleGear.QUICKSAND.get(), 4)
+                .requires(net.minecraft.world.level.block.Blocks.SAND, 4).requires(Items.WATER_BUCKET)
+                .unlockedBy(getHasName(net.minecraft.world.level.block.Blocks.SAND), has(net.minecraft.world.level.block.Blocks.SAND))
+                .save(output, key("quicksand"));
     }
 
     /** Räucherei und Vorrat (2.2): Räucherkammer, Einmachglas und was man darin einlegt. */

@@ -37,5 +37,16 @@ final class TempleLang {
         text.add("death.attack.kingdomsatwar.rolling_boulder.player", "%1$s was crushed by a rolling boulder while fleeing %2$s",
                 "%1$s wurde auf der Flucht vor %2$s von einem rollenden Felsen zermalmt");
         text.add("temple.kingdomsatwar.awakens", "The temple trembles – run!", "Der Tempel erbebt – lauf!");
+
+        // seit 3.3.3: Treibsand, und der Bann der Wüste (Fallentempel und Sandgrab)
+        text.add("block.kingdomsatwar.quicksand", "Quicksand", "Treibsand");
+        text.add("lore.kingdomsatwar.quicksand.1", "Looks like sand – but it stirs, ever so slowly", "Sieht aus wie Sand – doch er regt sich, ganz langsam");
+        text.add("lore.kingdomsatwar.quicksand.2", "Whoever stands still sinks; jump to fight your way up", "Wer stehen bleibt, versinkt; springen, um sich herauszukämpfen");
+        String m = "message.kingdomsatwar.desert_ward.";
+        text.add(m + "no_break", "The old stones of the desert do not yield.", "Die alten Steine der Wüste geben nicht nach.");
+        text.add(m + "no_place", "Nothing you build holds here – only torches.", "Hier hält nichts, was du baust – nur Fackeln.");
+        text.add("death.attack.kingdomsatwar.quicksand", "%1$s was swallowed by quicksand", "%1$s wurde vom Treibsand verschluckt");
+        text.add("death.attack.kingdomsatwar.quicksand.player", "%1$s was swallowed by quicksand while fleeing %2$s",
+                "%1$s wurde auf der Flucht vor %2$s vom Treibsand verschluckt");
     }
 }

@@ -58,6 +58,11 @@ public final class TrapTemple {
     public static final BlockPos[] HINTS = {new BlockPos(-1, W + 4, -7), new BlockPos(0, W + 4, -7), new BlockPos(1, W + 4, -7)};
     /** Die Pendelbeile (x; alle bei z = 24 an der Decke). */
     public static final int[] PENDULUMS = {-5, -2, 1, 4};
+    /** Seit 3.3.3: Die Treibsandverwehung am Anfang des Pfeilgangs reicht von z = QUICKSAND_FROM bis QUICKSAND_TO (x −12 … −10). */
+    public static final int QUICKSAND_FROM = -5;
+    public static final int QUICKSAND_TO = -3;
+    /** Seit 3.3.3: so viele Blöcke Treibsand liegen im Tempel (die Verwehung und die Böden der beiden Abgründe, je zwei tief). */
+    public static final int QUICKSAND_BLOCKS = 3 * 3 * 2 + 15 * 6 * 2;
     /** Der sichere Pfad durch den Grubengang (x, z). */
     static final int[][] SAFE_PATH = {{-11, 11}, {-11, 12}, {-12, 12}, {-12, 13}, {-12, 14}, {-11, 14}, {-10, 14}, {-10, 15}, {-10, 16},
             {-11, 16}, {-11, 17}, {-11, 18}, {-12, 18}, {-12, 19}, {-12, 20}, {-11, 20}, {-11, 21}};
@@ -132,7 +137,30 @@ public final class TrapTemple {
             this.antechamber();
             this.treasury();
             this.escape();
+            this.quicksand();
             this.dunes();
+        }
+
+        /**
+         * Seit 3.3.3: Treibsand – am Anfang des Pfeilgangs eine Verwehung quer über den Gang (wer hindurch will, muss waten), und unten in
+         * den beiden Abgründen der Pendelhalle (wen ein Beil vom Steg stößt, der fällt weich – und sinkt).
+         */
+        private void quicksand() {
+            BlockState sand = TempleGear.QUICKSAND.get().defaultBlockState();
+            for (int x = -12; x <= -10; x++) {
+                for (int z = QUICKSAND_FROM; z <= QUICKSAND_TO; z++) {
+                    this.b.set(x, W - 1, z, sand);
+                    this.b.set(x, W - 2, z, sand);
+                }
+            }
+            for (int x = -8; x <= 6; x++) {
+                for (int z = 20; z <= 28; z++) {
+                    if (z < 23 || z > 25) {
+                        this.b.set(x, W - 7, z, sand);
+                        this.b.set(x, W - 8, z, sand);
+                    }
+                }
+            }
         }
 
         // =================================================================================

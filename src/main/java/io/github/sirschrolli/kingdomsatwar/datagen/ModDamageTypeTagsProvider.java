@@ -43,5 +43,9 @@ public class ModDamageTypeTagsProvider extends DamageTypeTagsProvider {
         this.tag(DamageTypeTags.BYPASSES_RESISTANCE).add(ModDamageTypes.DUNGEON_COLLAPSE);
         this.tag(DamageTypeTags.BYPASSES_EFFECTS).add(ModDamageTypes.DUNGEON_COLLAPSE);
         this.tag(DamageTypeTags.NO_KNOCKBACK).add(ModDamageTypes.DUNGEON_COLLAPSE);
+        // Treibsand über dem Kopf (3.3.3): wie in einer Wand – keine Rüstung, kein Schild, kein Rückstoß
+        this.tag(DamageTypeTags.BYPASSES_ARMOR).add(ModDamageTypes.QUICKSAND);
+        this.tag(DamageTypeTags.BYPASSES_SHIELD).add(ModDamageTypes.QUICKSAND);
+        this.tag(DamageTypeTags.NO_KNOCKBACK).add(ModDamageTypes.QUICKSAND);
     }
 }

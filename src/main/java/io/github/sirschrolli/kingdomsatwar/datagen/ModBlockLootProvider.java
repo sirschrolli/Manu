@@ -370,6 +370,7 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.TempleGear.BOULDER_TRAP.get());
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.TempleGear.PENDULUM.get());
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.TempleGear.GOLDEN_IDOL.get());
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.TempleGear.QUICKSAND.get());   // seit 3.3.3
         // der Marktstand (2.3): zwei Hälften wie eine Tür – nur die untere gibt den Stand
         add(io.github.sirschrolli.kingdomsatwar.registry.Trade.MARKET_STALL.get(), this::createDoorTable);
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Trade.MAP_TABLE.get());

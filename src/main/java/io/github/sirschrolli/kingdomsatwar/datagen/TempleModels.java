@@ -276,6 +276,9 @@ final class TempleModels {
         blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(idol, BlockModelGenerators.plainVariant(idolModel))
                 .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
         blocks.itemModelOutput.accept(idol.asItem(), ItemModelUtils.plainModel(idolModel));
+
+        // seit 3.3.3: der Treibsand – ein Würfel mit dem eigenen, sich langsam regenden Sandbild
+        blocks.createTrivialCube(TempleGear.QUICKSAND.get());
     }
 
     static void registerItems(ItemModelGenerators items) {

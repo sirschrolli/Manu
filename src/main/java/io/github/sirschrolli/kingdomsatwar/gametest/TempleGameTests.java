@@ -71,13 +71,17 @@ final class TempleGameTests {
             ModGameTests.TEST_FUNCTIONS.register("temple_boulder", () -> TempleGameTests::boulder);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SITE =
             ModGameTests.TEST_FUNCTIONS.register("temple_site", () -> TempleGameTests::site);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> QUICKSAND =
+            ModGameTests.TEST_FUNCTIONS.register("temple_quicksand", () -> TempleGameTests::quicksand);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WARD =
+            ModGameTests.TEST_FUNCTIONS.register("temple_ward", () -> TempleGameTests::ward);
 
     private TempleGameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(PLATE, PENDULUM, PUZZLE)) {
+        for (var test : List.of(PLATE, PENDULUM, PUZZLE, QUICKSAND, WARD)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 200, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -116,6 +120,111 @@ final class TempleGameTests {
                     a -> a.entityTags().contains(DungeonTraps.TRAP_ARROW));
             helper.assertTrue(darts.size() >= 2, "Die Pfeilwand hat nicht geschossen (" + darts.size() + " Pfeile)");
         });
+    }
+
+    /**
+     * Treibsand (3.3.3): Wer darin steht, sinkt langsam ein (und fällt nicht hindurch); wem er über dem Kopf steht, der erstickt
+     * („… vom Treibsand verschluckt“); was man fallen lässt, bleibt obenauf liegen; Monster meiden ihn.
+     */
+    private static void quicksand(GameTestHelper helper) {
+        floor(helper, 0, 0, 8, 8, 6);
+        BlockState sand = TempleGear.QUICKSAND.get().defaultBlockState();
+        // zwei Becken: drei tief, ringsum Stein
+        for (int x = 1; x <= 7; x++) {
+            for (int z = 1; z <= 7; z++) {
+                for (int y = 1; y <= 3; y++) {
+                    boolean basin = (x >= 2 && x <= 3 || x >= 5 && x <= 6) && z >= 2 && z <= 6;
+                    helper.setBlock(new BlockPos(x, y, z), basin ? sand : Blocks.STONE.defaultBlockState());
+                }
+            }
+        }
+        ServerLevel level = helper.getLevel();
+        // ein Rüstungsständer oben auf dem ersten Becken: Er sinkt ein
+        net.minecraft.world.entity.decoration.ArmorStand stand = helper.spawn(EntityTypes.ARMOR_STAND, new Vec3(2.5, 4.0, 4.5));
+        double start = stand.getY();
+        // ein Zombie ganz im zweiten Becken (ohne eigenen Willen): Ihm steht der Sand über dem Kopf
+        Mob buried = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new Vec3(5.5, 1.0, 4.5));
+        float health = buried.getHealth();
+        // ein Stein, den man fallen lässt: Er bleibt oben liegen
+        net.minecraft.world.entity.item.ItemEntity pebble = helper.spawnItem(net.minecraft.world.item.Items.COBBLESTONE, new Vec3(6.5, 4.5, 3.5));
+        helper.assertTrue(TempleGear.QUICKSAND.get().getBlockPathType(sand, level, helper.absolutePos(new BlockPos(2, 3, 4)), buried)
+                == net.minecraft.world.level.pathfinder.PathType.POWDER_SNOW, "Monster meiden den Treibsand nicht");
+        helper.runAfterDelay(60, () -> {
+            double sunk = start - stand.getY();
+            helper.assertTrue(sunk > 0.3 && stand.getY() > helper.absolutePos(new BlockPos(0, 1, 0)).getY(),
+                    "Der Rüstungsständer sank " + sunk + " Blöcke (erwartet: mehr als 0,3, aber nicht hindurch)");
+            helper.assertTrue(buried.getHealth() < health && buried.getLastDamageSource() != null
+                    && buried.getLastDamageSource().is(io.github.sirschrolli.kingdomsatwar.registry.ModDamageTypes.QUICKSAND),
+                    "Der Begrabene erstickt nicht (" + buried.getHealth() + " von " + health + ", " + buried.getLastDamageSource() + ")");
+            helper.assertTrue(pebble.isAlive() && pebble.getY() > helper.absolutePos(new BlockPos(0, 4, 0)).getY() - 0.05,
+                    "Der Stein versank im Treibsand (y " + pebble.getY() + ")");
+            stand.discard();
+            buried.discard();
+            pebble.discard();
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Der Bann der Wüste (3.3.3): Am Fallentempel kann niemand im Überlebensmodus etwas abbauen oder setzen – nur Fackeln –, und eine
+     * Explosion reißt nichts heraus; außerhalb und im Kreativmodus geht alles. Im Sandgrab gilt dasselbe, in einer Gruft nicht.
+     */
+    private static void ward(GameTestHelper helper) {
+        floor(helper, 0, 0, 8, 8, 5);
+        ServerLevel level = helper.getLevel();
+        // ein Tempel, der nur als Bauplatz da ist (sein Ursprung mitten im Testfeld – gebaut wird nichts)
+        SitePiece temple = SiteSamples.trapTemple(helper.absolutePos(new BlockPos(4, 1, 4)));
+        io.github.sirschrolli.kingdomsatwar.worldgen.site.DesertWard.manual(temple);
+        net.minecraft.server.level.ServerPlayer digger = helper.makeMockServerPlayerInLevel();
+        try {
+            BlockPos inside = new BlockPos(3, 1, 3);
+            helper.setBlock(inside, Blocks.SANDSTONE);
+            digger.setGameMode(GameType.SURVIVAL);
+            BlockPos stand = helper.absolutePos(new BlockPos(4, 1, 5));
+            digger.snapTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5);
+            boolean broke = digger.gameMode.destroyBlock(helper.absolutePos(inside));
+            helper.assertTrue(!broke && helper.getBlockState(inside).is(Blocks.SANDSTONE), "Am Fallentempel ließ sich Sandstein abbauen");
+            BlockPos torch = new BlockPos(5, 1, 3);
+            helper.setBlock(torch, Blocks.TORCH);
+            helper.assertTrue(io.github.sirschrolli.kingdomsatwar.worldgen.site.DesertWard.may(digger, helper.absolutePos(torch),
+                    Blocks.TORCH.defaultBlockState()), "Fackeln lassen sich am Fallentempel nicht setzen und aufheben");
+            helper.assertFalse(io.github.sirschrolli.kingdomsatwar.worldgen.site.DesertWard.may(digger, helper.absolutePos(inside.above()),
+                    Blocks.COBBLESTONE.defaultBlockState()), "Am Fallentempel lässt sich bauen");
+            // eine Explosion reißt nichts heraus
+            BlockPos blast = new BlockPos(6, 1, 6);
+            helper.setBlock(blast, Blocks.SANDSTONE);
+            level.explode(null, helper.absolutePos(blast).getX() + 0.5, helper.absolutePos(blast).getY() + 1.0, helper.absolutePos(blast).getZ() + 0.5,
+                    3.0f, Level.ExplosionInteraction.TNT);
+            helper.assertTrue(helper.getBlockState(blast).is(Blocks.SANDSTONE) && helper.getBlockState(new BlockPos(6, 0, 6)).is(Blocks.STONE),
+                    "Eine Explosion riss am Fallentempel Steine heraus");
+            // wer im Kreativmodus ist, bleibt frei
+            digger.setGameMode(GameType.CREATIVE);
+            helper.assertTrue(io.github.sirschrolli.kingdomsatwar.worldgen.site.DesertWard.may(digger, helper.absolutePos(inside),
+                    Blocks.SANDSTONE.defaultBlockState()), "Im Kreativmodus gilt der Bann");
+            // fern des Tempels gilt nichts
+            helper.assertFalse(io.github.sirschrolli.kingdomsatwar.worldgen.site.DesertWard.guards(level, helper.absolutePos(inside).offset(200, 0, 0)),
+                    "Der Bann reicht weit über den Tempel hinaus");
+            // das Sandgrab: ganz unter dem Bann – eine Gruft nicht
+            io.github.sirschrolli.kingdomsatwar.dungeon.DungeonWorlds.standIn(Level.OVERWORLD);
+            var worlds = io.github.sirschrolli.kingdomsatwar.dungeon.DungeonWorlds.of(level.getServer());
+            BlockPos tombGate = helper.absolutePos(new BlockPos(1, 1, 1));
+            BlockPos cryptGate = helper.absolutePos(new BlockPos(1, 1, 1)).offset(400, 0, 0);
+            var tomb = worlds.createAt(851, level.dimension(), tombGate, io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme.TOMB,
+                    0x3303L, io.github.sirschrolli.kingdomsatwar.dungeon.DungeonBane.CAT_EYES);
+            var crypt = worlds.createAt(852, level.dimension(), cryptGate, io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme.CRYPT,
+                    0x3304L, io.github.sirschrolli.kingdomsatwar.dungeon.DungeonBane.CAT_EYES);
+            BlockPos inTomb = io.github.sirschrolli.kingdomsatwar.dungeon.DungeonRealm.cellCenter(tomb.index(), 0, 1, 1);
+            BlockPos inCrypt = io.github.sirschrolli.kingdomsatwar.dungeon.DungeonRealm.cellCenter(crypt.index(), 0, 1, 1);
+            boolean tombGuarded = io.github.sirschrolli.kingdomsatwar.worldgen.site.DesertWard.guards(level, inTomb);
+            boolean cryptGuarded = io.github.sirschrolli.kingdomsatwar.worldgen.site.DesertWard.guards(level, inCrypt);
+            worlds.forget(level.dimension(), tombGate);
+            worlds.forget(level.dimension(), cryptGate);
+            helper.assertTrue(tombGuarded && !cryptGuarded, "Bann im Sandgrab " + tombGuarded + ", in der Gruft " + cryptGuarded);
+        } finally {
+            io.github.sirschrolli.kingdomsatwar.worldgen.site.DesertWard.forgetManual();
+            level.getServer().getPlayerList().remove(digger);
+        }
+        helper.succeed();
     }
 
     /** Die Bröckelplatte knirscht, bricht weg (wer darauf stand, fällt) und liegt nach einer Weile wieder da. */
@@ -277,10 +386,12 @@ final class TempleGameTests {
         if (TempleTraps.solved(level, o.offset(TrapTemple.PUZZLE_DOOR))) {
             problems.add("das Rätsel ist schon gelöst");
         }
-        int[] counts = new int[6];
+        int[] counts = new int[7];
         for (BlockPos pos : BlockPos.betweenClosed(all.minX(), all.minY(), all.minZ(), all.maxX(), all.maxY(), all.maxZ())) {
             BlockState state = level.getBlockState(pos);
-            if (state.getBlock() instanceof DartWallBlock) {
+            if (state.is(TempleGear.QUICKSAND.get())) {
+                counts[6]++;
+            } else if (state.getBlock() instanceof DartWallBlock) {
                 counts[0]++;
             } else if (state.getBlock() instanceof TrapPlateBlock) {
                 counts[1]++;
@@ -294,9 +405,10 @@ final class TempleGameTests {
                 counts[5]++;
             }
         }
-        if (counts[0] != 8 || counts[1] != 4 || counts[2] != 15 || counts[3] != 4 || counts[4] != 36 || counts[5] != 1) {
+        if (counts[0] != 8 || counts[1] != 4 || counts[2] != 15 || counts[3] != 4 || counts[4] != 36 || counts[5] != 1
+                || counts[6] != TrapTemple.QUICKSAND_BLOCKS) {
             problems.add("Fallen: Pfeilwände " + counts[0] + ", Platten " + counts[1] + ", Bröckelplatten " + counts[2] + ", Pendel " + counts[3]
-                    + ", Torstücke " + counts[4] + ", Felsenfallen " + counts[5]);
+                    + ", Torstücke " + counts[4] + ", Felsenfallen " + counts[5] + ", Treibsand " + counts[6] + " statt " + TrapTemple.QUICKSAND_BLOCKS);
         }
         int chests = DeepLairGameTests.countIn(level, all, be -> be instanceof RandomizableContainer c && ModLootTables.SITE_TRAP_TEMPLE.equals(c.getLootTable()));
         if (chests != 3) {

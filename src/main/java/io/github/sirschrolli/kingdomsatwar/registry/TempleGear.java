@@ -75,6 +75,17 @@ public final class TempleGear {
                     .lightLevel(state -> 4).pushReaction(PushReaction.POPPED),
             ip -> ip.stacksTo(1).rarity(Rarity.RARE).component(DataComponents.LORE, ModItems.lore("golden_idol", 2)), ModBlocks.BUILDING_TAB);
 
+    /**
+     * Seit 3.3.3: Treibsand – fast wie Sand; wer hineintritt, sinkt ein (siehe {@link io.github.sirschrolli.kingdomsatwar.block.QuicksandBlock}).
+     * Im Fallentempel und im Sandgrab; auch zum Selberbauen (mit der Schaufel abzubauen).
+     */
+    public static final DeferredBlock<io.github.sirschrolli.kingdomsatwar.block.QuicksandBlock> QUICKSAND = ModBlocks.blockWithItem("quicksand",
+            io.github.sirschrolli.kingdomsatwar.block.QuicksandBlock::new,
+            p -> p.mapColor(MapColor.SAND).instrument(NoteBlockInstrument.SNARE).strength(0.6f).sound(SoundType.SAND)
+                    .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos, box) -> true)
+                    .isValidSpawn((state, level, pos, type) -> false),
+            ip -> ip.component(DataComponents.LORE, ModItems.lore("quicksand", 2)), ModBlocks.BUILDING_TAB);
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PendulumBlockEntity>> PENDULUM_ENTITY =
             ModBlockEntities.BLOCK_ENTITIES.register("pendulum", () -> new BlockEntityType<>(PendulumBlockEntity::new, PENDULUM.get()));
 

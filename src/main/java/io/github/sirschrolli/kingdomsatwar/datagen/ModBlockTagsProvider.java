@@ -527,6 +527,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 io.github.sirschrolli.kingdomsatwar.registry.TempleGear.DART_WALL, io.github.sirschrolli.kingdomsatwar.registry.TempleGear.BRITTLE_TILE,
                 io.github.sirschrolli.kingdomsatwar.registry.TempleGear.BOULDER_TRAP, io.github.sirschrolli.kingdomsatwar.registry.TempleGear.PENDULUM,
                 io.github.sirschrolli.kingdomsatwar.registry.TempleGear.GOLDEN_IDOL);
+        add(BlockTags.MINEABLE_WITH_SHOVEL, io.github.sirschrolli.kingdomsatwar.registry.TempleGear.QUICKSAND);       // seit 3.3.3
         add(BlockTags.MINEABLE_WITH_AXE, io.github.sirschrolli.kingdomsatwar.registry.Trade.MARKET_STALL);
         add(BlockTags.MINEABLE_WITH_AXE, io.github.sirschrolli.kingdomsatwar.registry.Trade.MAP_TABLE);
         add(BlockTags.MINEABLE_WITH_AXE, io.github.sirschrolli.kingdomsatwar.registry.Bounty.WANTED_BOARD);

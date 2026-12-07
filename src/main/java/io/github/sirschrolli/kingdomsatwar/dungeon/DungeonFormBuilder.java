@@ -846,9 +846,14 @@ final class DungeonFormBuilder {
                         case FORGE -> Blocks.MAGMA_BLOCK.defaultBlockState();
                         case ICE -> Blocks.POWDER_SNOW.defaultBlockState();
                         case SUNKEN -> Blocks.WATER.defaultBlockState();
-                        case CRYPT, TOMB -> DungeonTraps.spikeState();
+                        case CRYPT -> DungeonTraps.spikeState();
+                        // seit 3.3.3: im Sandgrab Treibsand (zwei tief)
+                        case TOMB -> io.github.sirschrolli.kingdomsatwar.registry.TempleGear.QUICKSAND.get().defaultBlockState();
                     };
                     this.set(x, y0 - depth, z, bottom);
+                    if (this.d.theme == DungeonTheme.TOMB) {
+                        this.set(x, y0 - depth - 1, z, bottom);
+                    }
                 }
             }
         }
