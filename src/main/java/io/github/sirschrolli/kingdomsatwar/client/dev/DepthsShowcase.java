@@ -106,10 +106,11 @@ final class DepthsShowcase {
         steps.add(Step.server(level -> {
             GoblinTrader goblin = stage.goblin;
             if (goblin != null) {
+                // von der Seite des Tresens ohne Laterne, über das Fass hinweg
                 Vec3 at = goblin.position();
                 Vec3 forward = Vec3.directionFromRotation(0.0f, goblin.getYRot());
-                Vec3 side = new Vec3(forward.z, 0.0, -forward.x);
-                tp(level, self(level, stage), at.add(forward.scale(2.4)).add(side.scale(0.6)).add(0.0, 1.35, 0.0), at.add(0.0, 1.0, 0.0));
+                Vec3 axis = new Vec3(Math.signum(forward.x), 0.0, 0.0);
+                tp(level, self(level, stage), at.add(axis.scale(2.5)).add(0.0, 1.9, 0.0), at.add(0.0, 0.95, 0.0));
             }
         }));
         steps.add(Step.waitTicks(25));
@@ -132,6 +133,7 @@ final class DepthsShowcase {
         }));
         steps.add(Step.hud(true));
         steps.add(Step.waitTicks(20));
+        steps.add(Step.once(minecraft -> minecraft.gui.hud.getChat().clearMessages(false)));
         steps.add(Step.server(level -> {
             if (stage.goblin != null) {
                 Trading.open(self(level, stage), stage.goblin);
@@ -271,12 +273,11 @@ final class DepthsShowcase {
         KingdomsAtWar.LOGGER.info("[Showcase] Tiefe: Goblin {}, Pirscher {}, Dunkelkammer {}", stage.goblin, stage.stalker, stage.dark);
         // zwei Gefährten mit Rängen für die Spielerliste (weit weg, am Fuß der Treppe der oberen Ebene)
         if (stage.goblin != null) {
-            Vec3 at = stage.goblin.position().add(0.0, 0.0, 0.0);
-            stage.brunhild = ShowcaseGuest.join(realm, "Brunhild", at.add(Vec3.directionFromRotation(0.0f, stage.goblin.getYRot()).scale(3.0))
-                    .add(1.5, 0.0, 0.0), stage.goblin.getYRot() + 180.0f, new ItemStack(Items.IRON_SWORD), GameType.SURVIVAL);
+            // (in der Ankunft oben – weit weg vom Stand, sie sollen nur in der Spielerliste stehen)
+            Vec3 at = Vec3.atBottomCenterOf(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonBuilder.arrival(dungeon.index(), plan));
+            stage.brunhild = ShowcaseGuest.join(realm, "Brunhild", at.add(1.5, 0.0, 2.0), 0.0f, new ItemStack(Items.IRON_SWORD), GameType.SURVIVAL);
             stage.brunhild.setData(ModAttachments.DUNGEON_RANK, 52);
-            stage.falko = ShowcaseGuest.join(realm, "Falko", at.add(Vec3.directionFromRotation(0.0f, stage.goblin.getYRot()).scale(3.0))
-                    .add(-1.5, 0.0, 0.0), stage.goblin.getYRot() + 180.0f, new ItemStack(Items.BOW), GameType.SURVIVAL);
+            stage.falko = ShowcaseGuest.join(realm, "Falko", at.add(-1.5, 0.0, 2.0), 0.0f, new ItemStack(Items.BOW), GameType.SURVIVAL);
             stage.falko.setData(ModAttachments.DUNGEON_RANK, 6);
             for (ServerPlayer guest : new ServerPlayer[] {stage.brunhild, stage.falko}) {
                 guest.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 20 * 600, 4, false, false));

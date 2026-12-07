@@ -188,3 +188,21 @@ Buch (`Secrets.LOOSE_BOOK`) an der Mauer daneben, höchstens sechs Blöcke entfe
 drei Minuten; `LIT = false` danach. **Wunschbrunnen** (`block/dungeon/WishingWellBlock`): `wish` – eine Münze (`CoinItem`), Wurf
 0–99 plus 10 (Silber) oder 20 (Gold): unter 8 Zorn (ein Ertrunkener), unter 38 nichts, unter 63 Segen, unter 85 Heilung, sonst ein
 Geschenk; `WISHES` 3 → 0. Spieltests `dungeon_special_*` (Plan, Altar, Brunnen, Bibliothek, Dunkelkammer). Vorführung: `raeume`.
+
+## Händler, Pirscher und Ränge (3.3.2)
+
+**Der Goblin-Händler** (`entity/dungeon/GoblinTrader`, ein `AbstractVillager` mit `CoinTrader`; Modell und Bild aus
+`tools/entitygen/models/goblin_trader.py`, `GoblinTraderRenderer` mit leuchtender Laterne und Augen): Der `DungeonFurnisher` baut am
+Fuß der Treppe der Ebenen 1 und 3 (`goblinFloor`) in der Ecke gegenüber dem Wiederbelebungsschrein einen Tresen aus Fässern
+(`goblinStall`) und setzt den Goblin beim Erwachen des Raums dahinter (`goblin`, ohne das Zeichen der Gegner). Angebote:
+`GoblinTrader.offers(floor, seed)`; unverwundbar außer im Kreativmodus und durch die Leere. **Der Schattenpirscher**
+(`entity/shadow/ShadeStalkerEntity`) kommt dazu (`DungeonFurnisher.stalker`): in jeder Dunkelkammer einer, ab Ebene 2 in jeder zehnten
+Kammer oder jedem zehnten Wachraum. **Dungeonränge** (`dungeon/DungeonRanks`, Anhang `dungeon_rank`, allen zugeschickt):
+`DungeonWorlds.guardianFallen` ruft `DungeonRanks.fallen` (Wächter 2, Endgegner 6 + 2 je Stufe des Dungeon Masters, für alle darin und
+die Zuschauer); Ränge ab 4/12/25/45/75/120 Punkten; der Titel per `TabListNameFormat` immer, per `NameFormat` in den Dungeonwelten.
+**Der Wunschbrunnen**: halb Segen (Trank, Heilung, Geschenk), halb Fluch (Schwäche, Langsamkeit, Gift, Hunger, Finsternis; jeder vierte
+Fluch der Zorn). **Bossleisten** (`entity/boss/BossBars`): Die Bosse melden ihre Leiste mit `BossBars.seen` statt `addPlayer` an; zweimal
+je Sekunde `sync` – wer nicht in derselben Welt, nicht innerhalb von 64 Blöcken (40 senkrecht) oder nicht am Leben ist, verliert sie;
+ist der Boss fort, verschwindet sie allen. **Rüstungen:** `ModEquipment.DURABILITY_FACTOR` = 2 – jeder Rüstungswerkstoff der Mod
+(alle entstehen in `ModEquipment.armor`, auch über `material`) hält doppelt so lange. Spieltests `dungeon_special_rank`,
+`dungeon_special_goblin`, `boss_bar_range`. Vorführung: `tiefe`.

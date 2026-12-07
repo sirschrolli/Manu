@@ -8,6 +8,14 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.3.2 – Händler, Pirscher und Ränge.** Am Fuß der Treppe der zweiten (und vierten) Ebene eines Dungeons hat jetzt ein
+> **Goblin-Händler** seinen Stand: hinter einem Tresen aus Fässern, die Kiepe voller Waren – Heiltränke, Regeneration, Nachtsicht,
+> Pfeile, Proviant, tief unten sogar ein goldener Apfel, teuer, aber er ist eben der Einzige. In jeder Dunkelkammer wartet ein
+> **Schattenpirscher**: fast unsichtbar, solange du ihn nicht ansiehst. Für jeden Wächter und jeden Endgegner gibt es Punkte für deinen
+> **Dungeonrang** – vom Gruftgänger bis zur Dungeonlegende, und der Titel steht hinter deinem Namen. Der **Wunschbrunnen** gibt jetzt
+> halb Segen, halb Fluch. Die **Bossleisten** sieht nur noch, wer beim Kampf ist; wer stirbt oder sich wegteleportiert, dem
+> verschwindet sie sofort. Und **alle Rüstungen der Mod halten doppelt so lange**.
+>
 > **3.3.1 – Neue Räume im Dungeon.** In jedem Dungeon warten jetzt besondere Räume – auf der obersten Ebene einer, auf jeder weiteren
 > zwei: die **Dunkelkammer**, in der kein Licht brennt und die Finsternis jeden einhüllt (und mehr Gegner lauern, als man sieht), die
 > **Bibliothek der Tiefe**, in der ein lockeres Buch ein Drehregal öffnet – dahinter ein Versteck mit Truhe –, der **Opferaltar**, der
@@ -633,6 +641,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Händler, Pirscher und Ränge** (seit 3.3.2): der Goblin-Händler am Fuß der Treppe der zweiten und vierten Ebene (hinter einem Tresen aus Fässern mit Laterne; Heiltrank immer, dazu fünf aus Regeneration, Nachtsicht, Feuerschutz, Wurfheiltrank, Pfeilen, Brot, gebratenem Fleisch und goldenen Karotten, ab der vierten Ebene ein goldener Apfel – gegen Münzen; unverwundbar, rührt sich nicht vom Fleck); der Schattenpirscher in jeder Dunkelkammer und tiefer unten selten in Kammern und Wachräumen; Dungeonränge (2 Punkte je Wächter, 6 je Endgegner und 2 je Stufe des Dungeon Masters, auch für Zuschauer; Neuling, Gruftgänger, Tiefenläufer, Wächterbezwinger, Dungeonfürst, Herr der Tiefe, Dungeonlegende; der Titel in der Spielerliste und im Dungeon über dem Kopf und im Chat; ein neuer Rang groß auf dem Bildschirm und für alle im Chat); der Wunschbrunnen halb Segen, halb Fluch; die Bossleisten nur für die Spieler beim Kampf (64 Blöcke, dieselbe Welt, am Leben); alle Rüstungen der Mod (auch Pferde- und Drachenpanzer) doppelt so haltbar | ✅ fertig |
 | **Neue Räume im Dungeon** (seit 3.3.1): besondere Räume, auf der obersten Ebene einer, auf jeder weiteren zwei (reihum, aus schlichten Kammern): die Dunkelkammer (kein Licht, keine Fackeln, Finsternis für jeden darin, drei bis vier Gegner, in der Mitte eine Schatztruhe zwischen vier Schädeln), die Bibliothek der Tiefe (Bücherwände, ein großer Bücherschrank mit einem Drehregal, das lockere Buch dreht es auf, dahinter das Versteck mit einer Truhe), der Opferaltar (Blutopfer für drei Herzen, Gold, ein Smaragd oder eine Goldmünze; ein Diamant, Netherit oder ein Herzkristall als großes Opfer – Stärke und Widerstand für drei Minuten, einmal je Altar) und der Wunschbrunnen (eine Münze: Segen, Heilung, ein Geschenk, nichts oder der Zorn des Brunnens; Silber und Gold verbessern die Aussichten; drei Wünsche) | ✅ fertig |
 | **Fallentempel und Wiederbelebungsschrein** (seit 3.3.0): die Stufenpyramide in der Wüste (halb im Sand, Torbau mit geflügelter Sonne, Allee mit Sphingen und Obelisken) und darunter der Fallentempel – Pfeilgang (Fallenplatten, Pfeilwände mit Giftpfeilen), Grubengang (Bröckelplatten über Tropfsteinspitzen, ein sicherer Pfad), Pendelhalle (vier Pendelbeile über einem Steg), Rätseltür (drei Symbolsteine, die Lösung in der Vorhalle), Schatzkammer mit dem goldenen Idol (wer es nimmt: Tür zu, Fluchtgang auf, ein rollender Felsen jagt ihn hinaus); alle Fallen zum Selberbauen; in den Dungeons ein Wiederbelebungsschrein je Ebene (holt die Gefährten zurück, die zusehen – mit allem, was sie beim Tod verloren hatten, mit halber Gesundheit; danach erlischt er); wer in einem Dungeon gestorben ist, kommt nicht wieder hinein, solange noch andere darin sind | ✅ fertig |
 | **Glasbläserei** (seit 3.2.14): Buntglasfenster in zwölf Mustern (Rosette, Lilie, Kreuz, Wappen, Stern, Sonne, Mond, Krone, Drache, Schwert, Rauten, Rahmen), Grund- und Motivfarbe frei aus den sechzehn Farben, quer zum Blick gesetzt, nebeneinander zu einer Fläche gefügt, abgebaut mit Muster und Farben; der Glasbläsertisch (Glas- oder Bleiglasscheiben und zwei Farbstoffe, zwölf Muster in den eigenen Farben zur Wahl, bis zu vier Fenster auf einmal) mit glühendem Ofen; die Glasmacherpfeife; die Glashütte als Bau der Siedlung (Glasofen, Tisch, Fenster in allen Mustern) und der Glasbläser als Beruf (arbeitet am Tisch, verkauft Fenster, Glas und Scheiben, kauft Sand und Farbstoffe); Buntglas in den Dorfkapellen | ✅ fertig |
@@ -701,6 +710,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Händler, Pirscher und Ränge (3.3.2): der Goblin-Händler hinter seinem Tresen am Fuß der Treppe, von nah und sein Handelsfenster; der Schattenpirscher in der Dunkelkammer; ein neuer Dungeonrang groß auf dem Bildschirm; die Spielerliste mit den Titeln](docs/bilder/tiefe_3_3_2.jpg)
 
 ![Neue Räume im Dungeon (3.3.1): die Bibliothek der Tiefe mit ihrem Bücherschrank – das lockere Buch dreht das Regal auf; der Opferaltar und ein Blutopfer aus eigener Sicht; der Wunschbrunnen, eine Goldmünze in der Hand, ein Segen; die Dunkelkammer in der Finsternis und mit Nachtsicht](docs/bilder/raeume_3_3_1.jpg)
 
@@ -901,6 +912,40 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.3.2: Händler, Pirscher und Ränge
+
+**Der Goblin-Händler.** Am Fuß der Wendeltreppe der zweiten und der vierten Ebene eines Dungeons hat ein Goblin seinen Stand – grüne,
+warzige Haut, lange Ohren mit Messingring, eine Zipfelmütze mit Glöckchen, die Kiepe voller Waren auf dem Rücken und eine Laterne an der
+Hüfte. Hinter seinem Tresen aus Fässern verkauft er, was man da unten braucht: immer einen **Heiltrank**, dazu fünf aus Regeneration,
+**Nachtsicht** (für die Dunkelkammer), Feuerschutz, Wurfheiltrank, Pfeilen, Brot, gebratenem Fleisch und goldenen Karotten; ab der
+vierten Ebene auch einen **goldenen Apfel**. Gehandelt wird gegen Münzen, mit kräftigem Aufschlag. Er rührt sich nicht vom Fleck und
+lässt sich nicht verletzen.
+
+**Der Schattenpirscher.** In jeder Dunkelkammer wartet einer, und tiefer unten schleicht selten auch einer durch die Kammern und
+Wachräume: fast unsichtbar und schneller als ein rennender Spieler, solange du ihn nicht ansiehst – siehst du hin, wird er sichtbar und
+zögert. Seine Hiebe hüllen dich in Finsternis.
+
+**Dungeonränge.** Wer dabei ist, wenn ein Wächter fällt, bekommt **2 Punkte**, beim Endgegner **6** (und je Stufe, die Manuel dem
+Dungeon gab, 2 mehr) – auch wer gerade zusieht. Die Ränge:
+
+| Rang | ab Punkten |
+|---|---|
+| Gruftgänger | 4 |
+| Tiefenläufer | 12 |
+| Wächterbezwinger | 25 |
+| Dungeonfürst | 45 |
+| Herr der Tiefe | 75 |
+| Dungeonlegende | 120 |
+
+Der Titel steht in der Spielerliste hinter deinem Namen, im Dungeon auch über deinem Kopf und im Chat. Ein neuer Rang erscheint groß
+auf dem Bildschirm, und alle erfahren davon.
+
+**Außerdem:** Der **Wunschbrunnen** gibt jetzt halb Segen, halb Fluch (Schwäche, Langsamkeit, Gift, Hunger, Finsternis – oder sein
+Zorn); eine Goldmünze macht den Segen stärker. Die **Bossleisten** sieht nur noch, wer beim Kampf ist (in derselben Welt, höchstens
+64 Blöcke vom Boss, am Leben) – wer stirbt, sich wegteleportiert oder die Welt wechselt, dem verschwindet sie sofort. Und **alle
+Rüstungen der Mod halten doppelt so lange** – Stahl, Konterit, Drachenschuppen, Nachtstahl, Abyssit, die Beuterüstungen der Bosse und
+Dungeons, die Kronen, die Pferde- und Drachenpanzer; was schon getragen wird, bekommt das doppelte Maximum gleich mit.
 
 ### Neu in 3.3.1: Neue Räume im Dungeon
 
@@ -7601,8 +7646,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    3.2.14 die Glasbläserei (Buntglasfenster in zwölf Mustern, Glasbläsertisch, Glashütte und Glasbläser), seit 3.3.0 der
    Fallentempel in der Wüste (Pfeile, Bröckelplatten, Pendelbeile, Rätseltür, das goldene Idol und der rollende Felsen) und der
    Wiederbelebungsschrein in den Dungeons, seit 3.3.1 die besonderen Räume (Dunkelkammer, Bibliothek der Tiefe, Opferaltar,
-   Wunschbrunnen), als Nächstes Schattenpirscher, Goblin-Händler und Dungeonränge, dann neue Dungeonarten und die Wüste
-   ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
+   Wunschbrunnen), seit 3.3.2 der Goblin-Händler, der Schattenpirscher und die Dungeonränge mit Titeln, als Nächstes neue
+   Dungeonarten (Sandgrab, Spinnennest, Pilzhöhlen, Uhrwerkdungeon) und dann die Wüste ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
    eingebauter Bauplan und als .litematic) sind fertig.

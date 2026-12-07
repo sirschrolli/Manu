@@ -109,6 +109,9 @@ public final class ModEquipment {
         return ResourceKey.create(EquipmentAssets.ROOT_ID, KingdomsAtWar.id(name));
     }
 
+    /** Seit 3.3.2: Alle Rüstungen der Mod halten doppelt so lange (die Werte oben sind die alten). */
+    public static final int DURABILITY_FACTOR = 2;
+
     private static ArmorMaterial armor(int durability, int boots, int legs, int chest, int helmet, int body, int enchantment,
             Holder<SoundEvent> sound, float toughness, float knockback, TagKey<Item> repair, ResourceKey<EquipmentAsset> asset) {
         Map<ArmorType, Integer> defense = new EnumMap<>(ArmorType.class);
@@ -117,6 +120,6 @@ public final class ModEquipment {
         defense.put(ArmorType.CHESTPLATE, chest);
         defense.put(ArmorType.HELMET, helmet);
         defense.put(ArmorType.BODY, body);
-        return new ArmorMaterial(durability, defense, enchantment, sound, toughness, knockback, repair, asset);
+        return new ArmorMaterial(durability * DURABILITY_FACTOR, defense, enchantment, sound, toughness, knockback, repair, asset);
     }
 }
