@@ -130,6 +130,7 @@ final class ReliefNames {
             "lightning_spell_tablet",
             "magnet_bracelet",
             "mana_crystal",
+            "master_die",
             "may_punch",
             "mead",
             "meat_pie",

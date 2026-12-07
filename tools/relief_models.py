@@ -98,6 +98,8 @@ GROUPS: dict[tuple[float, float], list[str]] = {
         "molten_glob", "shadow_heart", "bog_heart", "aether_core", "shadow_essence", "creator_spark",
         "earth_seal_shard", "fire_seal_shard", "ice_seal_shard", "lightning_seal_shard", "nature_seal_shard", "water_seal_shard",
         "blood_moon_shard",
+        # Manuels Würfel (3.2.8): ein Zwanzigseiter, in fremder Hand aufrecht vor sich, die Zahl nach vorn
+        "master_die",
     ],
     (1.0, 0.5): [   # flache Dinge: Schuppen, Münzen, Runen, Tafeln, Muscheln
         "earth_dragon_scale", "fire_dragon_scale", "ice_dragon_scale", "lightning_dragon_scale", "nature_dragon_scale",
