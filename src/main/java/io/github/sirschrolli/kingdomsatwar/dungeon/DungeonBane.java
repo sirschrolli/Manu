@@ -783,14 +783,7 @@ public enum DungeonBane {
                 }
             }
             case COLLAPSE -> {
-                long left = 36000 - t;
-                if (left <= 0) {
-                    player.hurtServer(player.level(), player.damageSources().fellOutOfWorld(), Float.MAX_VALUE);
-                } else if (left % 1200 < 10 && left <= 6000) {
-                    player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.dungeon.collapse", Math.max(1, left / 1200))
-                            .withStyle(ChatFormatting.RED));
-                    player.level().playSound(null, player.blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.AMBIENT, 0.6f, 0.5f);
-                }
+                // seit 3.2.13 für den ganzen Dungeon: DungeonCollapse
             }
             case CAT_EYES -> refresh(player, MobEffects.NIGHT_VISION);
             case SATED -> {

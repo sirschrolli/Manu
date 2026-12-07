@@ -135,7 +135,8 @@ final class DungeonLang {
                 "Türen fallen zu, bis kein Gegner mehr steht.");
         bane(text, "false_doors", "False Doors", "Falsche Türen", "Some doors lead only into a trap.", "Manche Türen führen nur in eine Falle.");
         bane(text, "wandering_walls", "Wandering Walls", "Wandernde Mauern", "Every few minutes, passages shift.", "Alle paar Minuten verschieben sich Gänge.");
-        bane(text, "collapse", "Collapse", "Einsturz", "After thirty minutes the dungeon collapses.", "Nach dreißig Minuten stürzt der Dungeon ein.");
+        bane(text, "collapse", "Collapse", "Einsturz", "After thirty minutes the dungeon collapses and buries everyone inside – then its maw is gone.",
+                "Nach dreißig Minuten stürzt der Dungeon ein und begräbt alle darin – danach ist sein Schlund verschüttet.");
         bane(text, "dead_magic", "Dead Magic", "Tote Magie", "Enchantments don't work.", "Verzauberungen wirken nicht.");
         bane(text, "light_fingers", "Light Fingers", "Langfinger", "A goblin steals something from you and flees.", "Ein Kobold stiehlt dir etwas und flieht.");
         bane(text, "greed", "Greed", "Gier", "Every chest you open makes the foes stronger.", "Mit jeder geöffneten Truhe werden die Gegner stärker.");
@@ -205,6 +206,24 @@ final class DungeonLang {
         text.add(m + "no_wings", "No wings carry you here.", "Hier tragen dich keine Flügel.");
         text.add(m + "no_leap", "No leap carries you here.", "Hier trägt dich kein Sprung.");
         text.add(m + "collapse", "The dungeon is collapsing – %s minutes left!", "Der Dungeon stürzt ein – noch %s Minuten!");
+        // Einsturz und Zusehen (3.2.13)
+        text.add(m + "collapse_last", "The dungeon is collapsing – one minute left!", "Der Dungeon stürzt ein – noch eine Minute!");
+        text.add(m + "collapse_now", "The ceiling comes down – the dungeon collapses!", "Die Decke bricht herab – der Dungeon stürzt ein!");
+        text.add(m + "collapsed", "The dungeon has collapsed – you stand outside its maw.", "Der Dungeon ist eingestürzt – du stehst draußen vor seinem Schlund.");
+        text.add(m + "collapsed_gate", "This dungeon has collapsed – its maw is buried.", "Dieser Dungeon ist eingestürzt – sein Schlund ist verschüttet.");
+        text.add("death.attack.kingdomsatwar.dungeon_collapse", "%1$s was buried by the collapsing dungeon",
+                "%1$s wurde vom einstürzenden Dungeon begraben");
+        text.add("death.attack.kingdomsatwar.dungeon_collapse.player", "%1$s was buried by the collapsing dungeon while fighting %2$s",
+                "%1$s wurde im Kampf mit %2$s vom einstürzenden Dungeon begraben");
+        text.add(m + "watch_offer", "The others fight on – after respawning you can watch them.",
+                "Die anderen kämpfen weiter – nach dem Wiederbeleben kannst du ihnen zusehen.");
+        text.add(m + "watch_begin", "You watch your companions through their eyes. Sneak: next one · Jump: return home.",
+                "Du siehst deinen Gefährten durch ihre Augen zu. Schleichen: der Nächste · Springen: heimkehren.");
+        text.add(m + "watch_end", "No one is left in the dungeon – you stand before its maw again.",
+                "Im Dungeon ist niemand mehr – du stehst wieder vor seinem Schlund.");
+        text.add(m + "watch_left", "You stop watching and return to the maw.", "Du hörst auf zuzusehen und kehrst zum Schlund zurück.");
+        text.add("hud.kingdomsatwar.dungeon_watch.watching", "Watching %s", "Du siehst %s zu");
+        text.add("hud.kingdomsatwar.dungeon_watch.hint", "%s: next player · %s: return home", "%s: nächster Spieler · %s: heimkehren");
         text.add(m + "time_loop", "Time snaps back …", "Die Zeit springt zurück …");
         text.add(m + "guardian_angel", "Your guardian angel catches you!", "Dein Schutzengel fängt dich auf!");
         text.add(m + "greed", "The dungeon senses your greed – the foes grow stronger.", "Der Dungeon spürt deine Gier – die Gegner werden stärker.");

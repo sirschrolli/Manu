@@ -457,7 +457,9 @@ public final class DungeonGroupBanes {
     /** Kameradenhilfe: wer fällt, liegt erst am Boden – wenn noch ein Gefährte auf den Beinen ist. */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     static void onDeathFirst(LivingDeathEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || FINISHING.contains(player.getUUID()) || downed(player)) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || FINISHING.contains(player.getUUID()) || downed(player)
+                || event.getSource().is(io.github.sirschrolli.kingdomsatwar.registry.ModDamageTypes.DUNGEON_COLLAPSE)) {
+            // (unter einem Einsturz liegt niemand nur am Boden – seit 3.2.13)
             return;
         }
         Group group = group(player);
@@ -658,7 +660,8 @@ public final class DungeonGroupBanes {
     @SubscribeEvent
     static void onIncoming(LivingIncomingDamageEvent event) {
         LivingEntity victim = event.getEntity();
-        if (downed(victim) && !FINISHING.contains(victim.getUUID())) {
+        if (downed(victim) && !FINISHING.contains(victim.getUUID())
+                && !event.getSource().is(io.github.sirschrolli.kingdomsatwar.registry.ModDamageTypes.DUNGEON_COLLAPSE)) {
             event.setCanceled(true);
             return;
         }

@@ -88,8 +88,8 @@ final class DungeonCurseLang {
                 "Eine Truhe öffnet sich erst, wenn du ihr etwas Essen gibst.");
         bane(text, "blood_price", "Blood Price", "Blutpreis", "Every chest costs a heart to open.", "Jede Truhe kostet beim Öffnen ein Herz.");
         // ---- Zeit und Seltsames
-        bane(text, "hourglass", "Hourglass", "Sanduhr", "After 45 minutes the dungeon casts you out – without its loot.",
-                "Nach 45 Minuten wirft dich der Dungeon hinaus – ohne seine Beute.");
+        bane(text, "hourglass", "Hourglass", "Sanduhr", "After 45 minutes the dungeon casts you out – without its loot – and collapses.",
+                "Nach 45 Minuten wirft dich der Dungeon hinaus – ohne seine Beute – und stürzt ein.");
         bane(text, "shifting_curses", "Shifting Curses", "Wechselnde Flüche", "Every ten minutes the curse changes.", "Alle zehn Minuten wechselt der Fluch.");
         // ---- Gruppe
         bane(text, "shared_suffering", "Shared Suffering", "Geteiltes Leid", "Poison, burning and slowness spread to companions nearby.",
@@ -140,8 +140,9 @@ final class DungeonCurseLang {
         text.add(m + "fools_gold", "Fool's gold! %s of your gold ingots were copper.", "Katzengold! %s deiner Goldbarren waren Kupfer.");
         text.add(m + "bone_hands", "Bony hands hold you fast!", "Knochenhände halten dich fest!");
         text.add(m + "hourglass", "The sand is running out: %s minutes left.", "Der Sand rinnt: noch %s Minuten.");
-        text.add(m + "hourglass_out", "The sand has run out – the dungeon casts you out, and its loot stays behind.",
-                "Der Sand ist verronnen – der Dungeon wirft dich hinaus, seine Beute bleibt zurück.");
+        text.add(m + "hourglass_last", "The sand is running out: one minute left.", "Der Sand rinnt: noch eine Minute.");
+        text.add(m + "hourglass_out", "The sand has run out – the dungeon casts you out and collapses; its loot stays behind.",
+                "Der Sand ist verronnen – der Dungeon wirft dich hinaus und stürzt ein; seine Beute bleibt zurück.");
         text.add(m + "hexed_door", "The passage twists – this is not where you were going.", "Der Durchgang verdreht sich – hier wolltest du nicht hin.");
         text.add(m + "flood", "The doors slam shut – water pours in!", "Die Türen fallen zu – Wasser strömt herein!");
         text.add(m + "flood_drained", "The water drains away, the doors open.", "Das Wasser fließt ab, die Türen gehen auf.");

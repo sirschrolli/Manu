@@ -97,8 +97,6 @@ import org.jspecify.annotations.Nullable;
 public final class DungeonCurses {
     /** Wechselnde Flüche: so lange gilt einer (zehn Minuten). */
     static final long SHIFT = 12000L;
-    /** Sanduhr: so lange darf man bleiben (45 Minuten). */
-    static final long HOURGLASS_TICKS = 54000L;
     /** Verlöschende Fackeln: so lange brennt eine Fackel, nachdem man sie zum ersten Mal sah (eine Minute). */
     static final long TORCH_LIFE = 1200L;
     /** Woran man die Totenpriester erkennt. */
@@ -117,7 +115,6 @@ public final class DungeonCurses {
     private static final Map<UUID, Vec3> LAST = new HashMap<>();
     private static final Map<UUID, Integer> SWINGS = new HashMap<>();
     private static final Map<UUID, Long> HELD = new HashMap<>();
-    private static final Map<UUID, Integer> WARNED = new HashMap<>();
     private record Meal(int food, float saturation) {}
     private static final Map<UUID, Meal> MEALS = new HashMap<>();
     private static final Map<UUID, Integer> ROOM = new HashMap<>();
@@ -195,7 +192,6 @@ public final class DungeonCurses {
         LAST.remove(id);
         SWINGS.remove(id);
         HELD.remove(id);
-        WARNED.remove(id);
         MEALS.remove(id);
         ROOM.remove(id);
         HEXED.remove(id);
@@ -253,7 +249,6 @@ public final class DungeonCurses {
                     burn(player);
                 }
             }
-            case HOURGLASS -> hourglass(player, inside);
             case FLOOD -> flood(player);
             default -> { }
         }
@@ -945,28 +940,6 @@ public final class DungeonCurses {
         }
     }
 
-    /** Sanduhr: Warnungen bei zehn, fünf und einer Minute; dann hinaus – die Beute des Dungeons bleibt zurück. */
-    private static void hourglass(ServerPlayer player, long inside) {
-        long left = HOURGLASS_TICKS - inside;
-        if (left <= 0) {
-            WARNED.remove(player.getUUID());
-            DungeonLoot.forfeit(player);
-            player.sendSystemMessage(Component.translatable("message.kingdomsatwar.dungeon.hourglass_out").withStyle(ChatFormatting.GOLD));
-            DungeonWorlds.escape(player);
-            return;
-        }
-        int minutes = (int) ((left + 1199) / 1200);
-        Integer warned = WARNED.get(player.getUUID());
-        for (int mark : new int[] {1, 5, 10}) {
-            if (minutes <= mark && (warned == null || warned > mark)) {
-                WARNED.put(player.getUUID(), mark);
-                say(player, "hourglass", ChatFormatting.GOLD, mark);
-                player.level().playSound(null, player.blockPosition(), SoundEvents.SAND_FALL, SoundSource.AMBIENT, 1.0f, 0.6f);
-                break;
-            }
-        }
-    }
-
     // =====================================================================================
     // Jeden Tick: Falltüren, verhexte Türen
     // =====================================================================================
@@ -1322,8 +1295,12 @@ public final class DungeonCurses {
         crumble(player);
     }
 
-    /** Für die Spieltests: Der Sand der Sanduhr ist jetzt verronnen. */
+    /** Für die Spieltests: Der Sand der Sanduhr ist jetzt verronnen (seit 3.2.13 für den ganzen Dungeon: er stürzt ein). */
     public static void expireNow(ServerPlayer player) {
-        hourglass(player, HOURGLASS_TICKS);
+        DungeonWorlds worlds = DungeonWorlds.of(player.level().getServer());
+        DungeonWorlds.Dungeon dungeon = worlds.at(player);
+        if (dungeon != null) {
+            DungeonCollapse.close(player.level(), worlds, dungeon);
+        }
     }
 }

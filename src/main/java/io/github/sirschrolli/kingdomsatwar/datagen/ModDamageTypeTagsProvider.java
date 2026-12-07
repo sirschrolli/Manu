@@ -34,5 +34,14 @@ public class ModDamageTypeTagsProvider extends DamageTypeTagsProvider {
         this.tag(DamageTypeTags.BYPASSES_SHIELD).add(ModDamageTypes.SUNLIGHT);
         this.tag(DamageTypeTags.BYPASSES_ENCHANTMENTS).add(ModDamageTypes.SUNLIGHT);
         this.tag(DamageTypeTags.NO_KNOCKBACK).add(ModDamageTypes.SUNLIGHT);
+        // der Einsturz eines Dungeons (3.2.13): nichts hält die Decke auf – keine Rüstung, kein Schild, keine Verzauberung,
+        // kein Widerstand, keine Unverwundbarkeit
+        this.tag(DamageTypeTags.BYPASSES_INVULNERABILITY).add(ModDamageTypes.DUNGEON_COLLAPSE);
+        this.tag(DamageTypeTags.BYPASSES_ARMOR).add(ModDamageTypes.DUNGEON_COLLAPSE);
+        this.tag(DamageTypeTags.BYPASSES_SHIELD).add(ModDamageTypes.DUNGEON_COLLAPSE);
+        this.tag(DamageTypeTags.BYPASSES_ENCHANTMENTS).add(ModDamageTypes.DUNGEON_COLLAPSE);
+        this.tag(DamageTypeTags.BYPASSES_RESISTANCE).add(ModDamageTypes.DUNGEON_COLLAPSE);
+        this.tag(DamageTypeTags.BYPASSES_EFFECTS).add(ModDamageTypes.DUNGEON_COLLAPSE);
+        this.tag(DamageTypeTags.NO_KNOCKBACK).add(ModDamageTypes.DUNGEON_COLLAPSE);
     }
 }

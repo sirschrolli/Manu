@@ -140,6 +140,11 @@ public final class ModAttachments {
             () -> AttachmentType.builder(() -> "").sync((holder, to) -> holder == to, net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8)
                     .build());
 
+    /** Wer im Dungeon gefallen ist und den anderen zusieht (seit 3.2.13, {@code DungeonWatch}): in welchem, in welcher Spielart vorher. */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.dungeon.DungeonWatch.Watch>> DUNGEON_WATCH = ATTACHMENTS.register(
+            "dungeon_watch", () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.dungeon.DungeonWatch.Watch.NONE)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonWatch.Watch.CODEC.fieldOf("watch"), watch -> watch.active()).build());
+
     /**
      * „Beute für jeden“ (seit 3.2.5): was in den Truhen der Dungeons für diesen Spieler liegt – je Truhe ({@code <Dungeon>:<Ort>})
      * ihr Inhalt. Bleibt über den Tod hinaus.

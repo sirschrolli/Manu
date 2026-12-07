@@ -399,8 +399,9 @@ public final class DungeonBaneEvents {
     @SubscribeEvent(priority = EventPriority.HIGH)
     static void onDeath(LivingDeathEvent event) {
         LivingEntity dead = event.getEntity();
-        // der Schutzengel: einmal je Besuch nicht sterben
-        if (dead instanceof ServerPlayer player && playerHas(player, DungeonBane.GUARDIAN_ANGEL) && SAVED.add(player.getUUID())) {
+        // der Schutzengel: einmal je Besuch nicht sterben (seit 3.2.13: nur gegen einen Einsturz hilft auch er nicht)
+        if (dead instanceof ServerPlayer player && playerHas(player, DungeonBane.GUARDIAN_ANGEL)
+                && !event.getSource().is(io.github.sirschrolli.kingdomsatwar.registry.ModDamageTypes.DUNGEON_COLLAPSE) && SAVED.add(player.getUUID())) {
             event.setCanceled(true);
             player.setHealth(6.0f);
             player.removeAllEffects();

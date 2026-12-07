@@ -86,8 +86,15 @@ public final class DungeonWorlds {
                 Codec.LONG.listOf().optionalFieldOf("built", List.of()).forGetter(p -> longs(p.built)),
                 Codec.LONG.listOf().optionalFieldOf("populated", List.of()).forGetter(p -> longs(p.populated)),
                 Codec.INT.optionalFieldOf("locked", 0).forGetter(p -> p.locked),
-                Codec.INT.optionalFieldOf("heal", 0).forGetter(p -> p.heal)
-        ).apply(instance, (layout, built, populated, locked, heal) -> new Progress(layout, bits(built), bits(populated), locked, heal)));
+                Codec.INT.optionalFieldOf("heal", 0).forGetter(p -> p.heal),
+                Codec.LONG.optionalFieldOf("clock", 0L).forGetter(p -> p.clock),
+                Codec.INT.optionalFieldOf("ruin", 0).forGetter(p -> p.ruin)
+        ).apply(instance, (layout, built, populated, locked, heal, clock, ruin) -> {
+            Progress progress = new Progress(layout, bits(built), bits(populated), locked, heal);
+            progress.clock = clock;
+            progress.ruin = ruin;
+            return progress;
+        }));
 
         int layout;
         final java.util.BitSet built;
@@ -95,6 +102,10 @@ public final class DungeonWorlds {
         int locked;
         /** Seit 3.2.7: Auf welchen Ebenen sich der Wächter noch erholen muss (er war nicht geladen, als alle fort waren). */
         int heal;
+        /** Seit 3.2.13: wie lange schon jemand im Dungeon war (Ticks) – die Uhr von Einsturz und Sanduhr ({@link DungeonCollapse}). */
+        long clock;
+        /** Seit 3.2.13: 0 steht, 1 eingestürzt, 2 eingestürzt und sein Schlund verschüttet. */
+        int ruin;
 
         Progress(int layout, java.util.BitSet built, java.util.BitSet populated, int locked, int heal) {
             this.layout = layout;
@@ -239,6 +250,40 @@ public final class DungeonWorlds {
         /** Ist das Fallgitter vor der Halle des Wächters dieser Ebene unten? */
         public boolean locked(int floor) {
             return (this.progress.locked & (1 << floor)) != 0;
+        }
+
+        /** Seit 3.2.13: Ist dieser Dungeon eingestürzt (Einsturz oder Sanduhr, {@link DungeonCollapse}) – nicht mehr spielbar? */
+        public boolean collapsed() {
+            return this.progress.ruin > 0;
+        }
+
+        /** Seit 3.2.13: Ist auch sein Schlund schon verschüttet? */
+        public boolean gateBuried() {
+            return this.progress.ruin > 1;
+        }
+
+        void collapse() {
+            this.progress.ruin = Math.max(this.progress.ruin, 1);
+        }
+
+        void buryGate() {
+            this.progress.ruin = 2;
+        }
+
+        /** Seit 3.2.13: wie lange schon jemand in diesem Dungeon war (Ticks). */
+        public long clock() {
+            return this.progress.clock;
+        }
+
+        /** Die Uhr läuft weiter; gibt den neuen Stand zurück. */
+        long advanceClock(long ticks) {
+            this.progress.clock += ticks;
+            return this.progress.clock;
+        }
+
+        /** Für Tests und Vorführungen: die Uhr stellen. */
+        public void setClock(long ticks) {
+            this.progress.clock = Math.max(0L, ticks);
         }
 
         public int index() {
@@ -747,6 +792,12 @@ public final class DungeonWorlds {
         DungeonTheme theme = gateState.getBlock() instanceof DungeonGateBlock ? gateState.getValue(DungeonGateBlock.THEME) : DungeonTheme.CRYPT;
         DungeonWorlds worlds = of(server);
         Dungeon dungeon = worlds.byGate(from.dimension(), gate);
+        // seit 3.2.13: ein eingestürzter Dungeon ist nicht mehr spielbar – sein Schlund ist (spätestens jetzt) verschüttet
+        if (dungeon != null && dungeon.collapsed()) {
+            refuse(player, Component.translatable("message.kingdomsatwar.dungeon.collapsed_gate"));
+            DungeonCollapse.bury(server, worlds, dungeon);
+            return;
+        }
         if (dungeon == null) {
             long seed = from.getSeed() ^ gate.asLong() * 0x9E3779B97F4A7C15L ^ from.dimension().identifier().hashCode() ^ 0xD06E0FL;
             dungeon = worlds.create(from.dimension(), gate, theme, seed, server.getPlayerCount() > 1);
@@ -882,9 +933,6 @@ public final class DungeonWorlds {
     }
 
     private static void exit(ServerPlayer player, DungeonWorlds worlds, @Nullable Dungeon dungeon) {
-        MinecraftServer server = player.level().getServer();
-        Return back = dungeon != null ? dungeon.returnOf(player.getUUID()) : null;
-        ServerLevel destination = back != null ? server.getLevel(back.level()) : null;
         // seit 3.2.10: Katzengold – draußen zeigt sich, was Kupfer war (bevor die Beute ihm gehört)
         if (dungeon != null && dungeon.has(DungeonBane.FOOLS_GOLD) && !player.isCreative()) {
             DungeonCurses.foolsGold(player);
@@ -896,6 +944,17 @@ public final class DungeonWorlds {
             io.github.sirschrolli.kingdomsatwar.advancement.Achievements.grant(player, "adventure/dungeon_loot");
         }
         player.level().playSound(null, player.blockPosition(), SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.3f, 1.6f);
+        sendHome(player, dungeon);
+    }
+
+    /**
+     * Seit 3.2.13: vor den Schlund des Dungeons, dorthin, woher man kam – ohne gemerkten Rückweg ans eigene Bett (oder zum Weltspawn).
+     * Der Rückweg ist danach vergessen.
+     */
+    public static void sendHome(ServerPlayer player, @Nullable Dungeon dungeon) {
+        MinecraftServer server = player.level().getServer();
+        Return back = dungeon != null ? dungeon.returnOf(player.getUUID()) : null;
+        ServerLevel destination = back != null ? server.getLevel(back.level()) : null;
         if (back != null && destination != null) {
             player.teleport(new TeleportTransition(destination, back.pos(), Vec3.ZERO, back.yaw(), 0.0f, TeleportTransition.DO_NOTHING));
         } else {
@@ -903,7 +962,7 @@ public final class DungeonWorlds {
         }
         if (dungeon != null) {
             dungeon.returns.removeIf(r -> r.player().equals(player.getUUID()));
-            worlds.save(server);
+            of(server).save(server);
         }
     }
 
@@ -1198,6 +1257,14 @@ public final class DungeonWorlds {
                 if (dungeon == null || player.isSpectator()) {
                     continue;
                 }
+                // seit 3.2.13: in einem eingestürzten Dungeon (wer beim Einsturz abgemeldet war und jetzt zurückkommt) – begraben oder
+                // draußen, wie die anderen
+                if (dungeon.collapsed() && !player.isCreative()) {
+                    if (player.isAlive()) {
+                        DungeonCollapse.caught(realm, dungeon, player);
+                    }
+                    continue;
+                }
                 if (dungeon.outdated()) {
                     // ein Dungeon nach den alten Plänen (3.2.5): er wird beim nächsten Hineingehen neu erschaffen
                     evict(player, worlds, dungeon);
@@ -1231,6 +1298,8 @@ public final class DungeonWorlds {
                     }
                 }
                 lockTick(realm, worlds, dungeon);
+                // seit 3.2.13: die Frist von Einsturz und Sanduhr – für den ganzen Dungeon
+                DungeonCollapse.tick(realm, worlds, dungeon, entry.getValue());
             }
         }
         // wer nicht (mehr) in einem Dungeon ist, kann wieder gleiten

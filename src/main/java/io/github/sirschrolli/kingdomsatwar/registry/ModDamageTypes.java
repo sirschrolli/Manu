@@ -24,6 +24,8 @@ public final class ModDamageTypes {
     public static final ResourceKey<DamageType> SUNLIGHT = key("sunlight");
     /** Die Fallen der Dungeons (seit 3.2.5): Stacheln, Düsen, einstürzender Boden – „… fiel einer Falle zum Opfer“. */
     public static final ResourceKey<DamageType> DUNGEON_TRAP = key("dungeon_trap");
+    /** Der Einsturz eines Dungeons (seit 3.2.13): durch alles hindurch, auch durch ein Totem – „… wurde vom einstürzenden Dungeon begraben“. */
+    public static final ResourceKey<DamageType> DUNGEON_COLLAPSE = key("dungeon_collapse");
 
     private ModDamageTypes() {}
 
@@ -36,6 +38,7 @@ public final class ModDamageTypes {
         context.register(SUNLIGHT, new DamageType(KingdomsAtWar.MODID + ".sunlight", DamageScaling.NEVER, 0.0f,
                 net.minecraft.world.damagesource.DamageEffects.BURNING));
         context.register(DUNGEON_TRAP, new DamageType(KingdomsAtWar.MODID + ".dungeon_trap", DamageScaling.NEVER, 0.1f));
+        context.register(DUNGEON_COLLAPSE, new DamageType(KingdomsAtWar.MODID + ".dungeon_collapse", DamageScaling.NEVER, 0.0f));
     }
 
     private static ResourceKey<DamageType> key(String name) {

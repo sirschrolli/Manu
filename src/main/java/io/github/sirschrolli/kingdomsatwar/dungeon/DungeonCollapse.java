@@ -1,0 +1,301 @@
+package io.github.sirschrolli.kingdomsatwar.dungeon;
+
+import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.block.dungeon.DungeonGateBlock;
+import io.github.sirschrolli.kingdomsatwar.network.ModNetwork;
+import io.github.sirschrolli.kingdomsatwar.network.ScreenShakePayload;
+import io.github.sirschrolli.kingdomsatwar.registry.ModDamageTypes;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/**
+ * Einsturz und Sanduhr (seit 3.2.13): Diese beiden Flüche geben einem Dungeon eine Frist. Seine Uhr läuft, solange jemand darin ist –
+ * beim {@link DungeonBane#COLLAPSE Einsturz} 30, bei der {@link DungeonBane#HOURGLASS Sanduhr} 45 Minuten. In den letzten Minuten warnt
+ * er: Beim Einsturz bebt es jede Minute, in der letzten rieselt Staub und lösen sich Steine aus der Decke; bei der Sanduhr rinnt Sand. Ist
+ * die Frist um, ist der Dungeon zu – der Einsturz begräbt alle darin, die Sanduhr wirft sie hinaus (ohne die Beute des Dungeons) –, und er
+ * stürzt ein. Danach ist er nicht mehr spielbar: Sein Schlund ist verschüttet (sobald dessen Gegend geladen ist), und wer zurückkommt,
+ * während er noch drin war, den erwischt es auch.
+ */
+@EventBusSubscriber(modid = KingdomsAtWar.MODID)
+public final class DungeonCollapse {
+    /** Die Frist beim Einsturz (Ticks, in denen jemand im Dungeon ist): 30 Minuten. */
+    public static final long COLLAPSE_TICKS = 36000L;
+    /** Die Frist der Sanduhr: 45 Minuten. */
+    public static final long HOURGLASS_TICKS = 54000L;
+    /** In der letzten Minute bebt es, Steine fallen (beim Einsturz) oder Sand rinnt (bei der Sanduhr). */
+    static final long QUAKE = 1200L;
+    /** Die letzten drei Sekunden: Die Decke kommt herunter. */
+    static final long FALL = 60L;
+
+    private DungeonCollapse() {}
+
+    /** Die Frist dieses Dungeons (Ticks, in denen jemand darin ist) – oder 0: Er hat keine. */
+    public static long limit(DungeonWorlds.Dungeon dungeon) {
+        if (dungeon.has(DungeonBane.COLLAPSE)) {
+            return COLLAPSE_TICKS;
+        }
+        return dungeon.has(DungeonBane.HOURGLASS) ? HOURGLASS_TICKS : 0L;
+    }
+
+    /** Wie lange dieser Dungeon noch steht (Ticks) – oder −1: Er hat keine Frist. */
+    public static long left(DungeonWorlds.Dungeon dungeon) {
+        long limit = limit(dungeon);
+        return limit <= 0 ? -1L : Math.max(0L, limit - dungeon.clock());
+    }
+
+    // =====================================================================================
+    // Die Uhr
+    // =====================================================================================
+
+    /** Alle zehn Ticks für jeden Dungeon, in dem jemand ist ({@code inside}: die Spieler darin, ohne Zuschauer). */
+    static void tick(ServerLevel realm, DungeonWorlds worlds, DungeonWorlds.Dungeon dungeon, List<ServerPlayer> inside) {
+        long limit = limit(dungeon);
+        if (limit <= 0 || dungeon.collapsed() || inside.stream().allMatch(ServerPlayer::isCreative)) {
+            return;
+        }
+        long before = limit - dungeon.clock();
+        long left = limit - dungeon.advanceClock(10);
+        if (left <= 0) {
+            close(realm, worlds, dungeon);
+            return;
+        }
+        boolean sand = !dungeon.has(DungeonBane.COLLAPSE);
+        warn(realm, dungeon, inside, before, left, sand);
+        if (left <= QUAKE) {
+            quake(realm, dungeon, inside, left, sand);
+        }
+        // (die Uhr übersteht einen Neustart: jede Minute gemerkt)
+        if (before / 1200 != left / 1200) {
+            worlds.save(realm.getServer());
+        }
+    }
+
+    /** Die Warnungen: bei der Sanduhr bei zehn, fünf und einer Minute; beim Einsturz in jeder der letzten fünf Minuten (es bebt). */
+    private static void warn(ServerLevel realm, DungeonWorlds.Dungeon dungeon, List<ServerPlayer> inside, long before, long left, boolean sand) {
+        for (int minutes = 10; minutes >= 1; minutes--) {
+            long mark = minutes * 1200L;
+            if (before <= mark || left > mark) {
+                continue;
+            }
+            if (sand && minutes != 10 && minutes != 5 && minutes != 1 || !sand && minutes > 5) {
+                return;
+            }
+            String key = "message.kingdomsatwar.dungeon." + (sand ? "hourglass" : "collapse") + (minutes == 1 ? "_last" : "");
+            for (ServerPlayer player : inside) {
+                if (sand) {
+                    player.sendOverlayMessage(Component.translatable(key, minutes).withStyle(ChatFormatting.GOLD));
+                    realm.playSound(null, player.blockPosition(), SoundEvents.SAND_FALL, SoundSource.AMBIENT, 1.0f, 0.6f);
+                } else {
+                    player.sendOverlayMessage(Component.translatable(key, minutes).withStyle(ChatFormatting.RED));
+                    realm.playSound(null, player.blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.AMBIENT, 0.6f, 0.5f);
+                    realm.playSound(null, player.blockPosition(), SoundEvents.AMBIENT_CAVE.value(), SoundSource.AMBIENT, 1.2f, 0.5f);
+                    ModNetwork.send(player, new ScreenShakePayload(0.15f + 0.08f * (5 - minutes), 30));
+                }
+            }
+            return;
+        }
+    }
+
+    /** Die letzte Minute: Es bebt immer stärker, Staub rieselt, Steine lösen sich aus der Decke – oder es rinnt Sand. */
+    private static void quake(ServerLevel realm, DungeonWorlds.Dungeon dungeon, List<ServerPlayer> inside, long left, boolean sand) {
+        RandomSource random = realm.getRandom();
+        float urgency = 1.0f - (float) left / QUAKE;
+        boolean falling = left <= FALL;
+        for (ServerPlayer player : inside) {
+            if (player.isCreative()) {
+                continue;
+            }
+            if (falling || left % 60 < 10) {
+                ModNetwork.send(player, new ScreenShakePayload(sand ? 0.1f + 0.2f * urgency : falling ? 0.9f : 0.2f + 0.4f * urgency, falling ? 14 : 24));
+            }
+            BlockState dust = sand ? Blocks.SAND.defaultBlockState() : Blocks.GRAVEL.defaultBlockState();
+            for (int k = 0; k < (falling ? 6 : 2); k++) {
+                realm.sendParticles(new BlockParticleOption(ParticleTypes.FALLING_DUST, dust), player.getX() + (random.nextDouble() - 0.5) * 8.0,
+                        player.getY() + 3.0 + random.nextDouble() * 2.0, player.getZ() + (random.nextDouble() - 0.5) * 8.0, 6, 0.6, 0.1, 0.6, 0.0);
+            }
+            if (sand) {
+                if (random.nextFloat() < 0.3f + 0.5f * urgency) {
+                    realm.playSound(null, player.blockPosition(), SoundEvents.SAND_FALL, SoundSource.AMBIENT, 0.8f, 0.5f + 0.3f * random.nextFloat());
+                }
+                continue;
+            }
+            if (random.nextFloat() < 0.25f + 0.5f * urgency) {
+                realm.playSound(null, player.blockPosition(), random.nextBoolean() ? SoundEvents.GRAVEL_BREAK : SoundEvents.DEEPSLATE_BREAK,
+                        SoundSource.AMBIENT, 1.0f, 0.4f + 0.2f * random.nextFloat());
+            }
+            // Steine aus der Decke: erst einzelne, ein paar Schritte entfernt; zuletzt ringsum (sie fallen nach einem Augenblick Staub)
+            int rocks = falling ? 3 : random.nextFloat() < 0.15f + 0.45f * urgency ? 1 : 0;
+            for (int k = 0; k < rocks; k++) {
+                BlockPos ceiling = ceiling(realm, player, random, falling ? 1.0 : 2.5, falling ? 5.0 : 7.0);
+                if (ceiling != null) {
+                    DungeonShifts.dropRock(realm, ceiling, dungeon.theme());
+                }
+            }
+            if (falling && left % 20 < 10) {
+                realm.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.AMBIENT, 0.7f, 0.4f);
+            }
+        }
+    }
+
+    /** Ein Stück Decke ein paar Schritte vom Spieler (mindestens drei Blöcke über dem Boden) – oder keins. */
+    private static BlockPos ceiling(ServerLevel level, ServerPlayer player, RandomSource random, double near, double far) {
+        for (int attempt = 0; attempt < 4; attempt++) {
+            double angle = random.nextDouble() * Math.PI * 2.0;
+            double dist = near + random.nextDouble() * (far - near);
+            BlockPos feet = BlockPos.containing(player.getX() + Math.cos(angle) * dist, player.getY() + 0.1, player.getZ() + Math.sin(angle) * dist);
+            if (!level.getBlockState(feet).isAir()) {
+                continue;
+            }
+            for (int dy = 1; dy <= 12; dy++) {
+                BlockPos p = feet.above(dy);
+                if (!level.getBlockState(p).isAir()) {
+                    if (dy >= 3) {
+                        return p.below();
+                    }
+                    break;
+                }
+            }
+        }
+        return null;
+    }
+
+    // =====================================================================================
+    // Der Einsturz
+    // =====================================================================================
+
+    /**
+     * Die Frist ist um: Der Dungeon ist zu und stürzt ein. Wer noch darin ist, den begräbt er (Einsturz) oder wirft ihn hinaus – ohne die
+     * Beute des Dungeons (Sanduhr). Dann wird sein Schlund verschüttet.
+     */
+    public static void close(ServerLevel realm, DungeonWorlds worlds, DungeonWorlds.Dungeon dungeon) {
+        if (dungeon.collapsed()) {
+            return;
+        }
+        boolean sand = !dungeon.has(DungeonBane.COLLAPSE);
+        dungeon.collapse();
+        worlds.save(realm.getServer());
+        KingdomsAtWar.LOGGER.info("Dungeon {} ({}) ist eingestürzt ({})", dungeon.index(), dungeon.theme().id(), sand ? "Sanduhr" : "Einsturz");
+        for (ServerPlayer player : List.copyOf(realm.players())) {
+            if (DungeonRealm.index(player.getX()) != dungeon.index() || player.isSpectator() || !player.isAlive()) {
+                continue;
+            }
+            ModNetwork.send(player, new ScreenShakePayload(1.0f, 40));
+            realm.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.AMBIENT, 1.4f, 0.5f);
+            realm.playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.AMBIENT, 0.5f, 0.4f);
+            caught(realm, dungeon, player);
+        }
+        bury(realm.getServer(), worlds, dungeon);
+    }
+
+    /**
+     * Wer in diesem eingestürzten Dungeon steckt (beim Einsturz, oder wer später zurückkommt): Beim Einsturz ist er begraben, bei der
+     * Sanduhr steht er draußen – ohne die Beute des Dungeons. Wer im Kreativmodus ist, steht nur draußen.
+     */
+    static void caught(ServerLevel realm, DungeonWorlds.Dungeon dungeon, ServerPlayer player) {
+        if (player.isCreative()) {
+            player.sendSystemMessage(Component.translatable("message.kingdomsatwar.dungeon.collapsed").withStyle(ChatFormatting.GOLD));
+            DungeonWorlds.escape(player);
+            return;
+        }
+        if (!dungeon.has(DungeonBane.COLLAPSE)) {
+            DungeonLoot.forfeit(player);
+            player.sendSystemMessage(Component.translatable("message.kingdomsatwar.dungeon.hourglass_out").withStyle(ChatFormatting.GOLD));
+            DungeonWorlds.escape(player);
+            return;
+        }
+        player.sendSystemMessage(Component.translatable("message.kingdomsatwar.dungeon.collapse_now").withStyle(ChatFormatting.DARK_RED));
+        DamageSource rubble = new DamageSource(realm.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(ModDamageTypes.DUNGEON_COLLAPSE));
+        player.hurtServer(realm, rubble, Float.MAX_VALUE);
+        if (player.isAlive()) {
+            // (was ihn auch gerettet hat – im verschütteten Dungeon bleibt er nicht)
+            DungeonWorlds.escape(player);
+        }
+    }
+
+    // =====================================================================================
+    // Der Schlund
+    // =====================================================================================
+
+    /**
+     * Der Schlund eines eingestürzten Dungeons wird verschüttet: Geröll in der Art des Dungeons füllt das Tor. Gibt zurück, ob es erledigt
+     * ist (sonst – die Gegend ist nicht geladen – geschieht es später).
+     */
+    public static boolean bury(MinecraftServer server, DungeonWorlds worlds, DungeonWorlds.Dungeon dungeon) {
+        if (!dungeon.collapsed() || dungeon.gateBuried()) {
+            return true;
+        }
+        ServerLevel level = server.getLevel(dungeon.gateLevel());
+        BlockPos gate = dungeon.gate();
+        if (level == null || !level.isLoaded(gate)) {
+            return false;
+        }
+        List<BlockPos> portal = new ArrayList<>();
+        for (BlockPos pos : BlockPos.betweenClosed(gate.offset(-3, -5, -3), gate.offset(3, 5, 3))) {
+            if (level.getBlockState(pos).getBlock() instanceof DungeonGateBlock block && !block.isExit()) {
+                portal.add(pos.immutable());
+            }
+        }
+        for (BlockPos pos : portal) {
+            BlockState rubble = rubble(dungeon.theme(), pos);
+            level.setBlock(pos, rubble, Block.UPDATE_ALL);
+            level.levelEvent(2001, pos, Block.getId(rubble));
+        }
+        if (!portal.isEmpty()) {
+            BlockPos middle = portal.get(portal.size() / 2);
+            level.playSound(null, middle, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 1.0f, 0.5f);
+            level.playSound(null, middle, SoundEvents.GRAVEL_BREAK, SoundSource.BLOCKS, 1.5f, 0.6f);
+            level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, middle.getX() + 0.5, middle.getY() + 0.5, middle.getZ() + 0.5, 18, 1.0, 1.4, 1.0,
+                    0.02);
+        }
+        dungeon.buryGate();
+        worlds.save(server);
+        KingdomsAtWar.LOGGER.info("Dungeon {}: Schlund bei {} verschüttet ({} Blöcke)", dungeon.index(), gate.toShortString(), portal.size());
+        return true;
+    }
+
+    /** Das Geröll im Schlund: gemischt nach der Art des Dungeons (immer dasselbe an derselben Stelle). */
+    static BlockState rubble(DungeonTheme theme, BlockPos pos) {
+        Block[] mix = switch (theme) {
+            case CRYPT -> new Block[] {Blocks.COBBLESTONE, Blocks.MOSSY_COBBLESTONE, Blocks.CRACKED_STONE_BRICKS, Blocks.GRAVEL, Blocks.COBBLED_DEEPSLATE};
+            case FORGE -> new Block[] {Blocks.BLACKSTONE, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS, Blocks.BASALT, Blocks.GRAVEL, Blocks.COBBLED_DEEPSLATE};
+            case ICE -> new Block[] {Blocks.PACKED_ICE, Blocks.SNOW_BLOCK, Blocks.COBBLESTONE, Blocks.GRAVEL, Blocks.PACKED_ICE};
+            case SUNKEN -> new Block[] {Blocks.MOSSY_COBBLESTONE, Blocks.PRISMARINE, Blocks.GRAVEL, Blocks.SAND, Blocks.COBBLESTONE};
+        };
+        long h = pos.asLong() * 0x9E3779B97F4A7C15L;
+        return mix[(int) Math.floorMod(h >>> 33, (long) mix.length)].defaultBlockState();
+    }
+
+    /** Schlünde eingestürzter Dungeons, die beim Einsturz nicht geladen waren, werden verschüttet, sobald ihre Gegend es ist. */
+    @SubscribeEvent
+    static void onServerTick(ServerTickEvent.Post event) {
+        MinecraftServer server = event.getServer();
+        if (server.getTickCount() % 40 != 17) {
+            return;
+        }
+        DungeonWorlds worlds = DungeonWorlds.of(server);
+        for (DungeonWorlds.Dungeon dungeon : worlds.dungeons()) {
+            if (dungeon.collapsed() && !dungeon.gateBuried()) {
+                bury(server, worlds, dungeon);
+            }
+        }
+    }
+}
