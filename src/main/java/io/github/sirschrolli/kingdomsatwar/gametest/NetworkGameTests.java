@@ -29,6 +29,7 @@ import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.FunctionGameTestInstance;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -206,6 +207,13 @@ final class NetworkGameTests {
             }
             codec.encode(second, copy);
             if (!Arrays.equals(bytes, ByteBufUtil.getBytes(second))) {
+                // seit 3.2.14: Der Blockzustand eines Gegenstands (block_state, z. B. Muster und Farben eines Buntglasfensters) ist eine
+                // Tabelle, deren Reihenfolge auf dem Weg nicht feststeht (Minecraft packt sie in eine Streutabelle) – da genügt es,
+                // wenn derselbe Gegenstand ankommt
+                if (value instanceof ItemStack stack && copy instanceof ItemStack arrived && stack.has(DataComponents.BLOCK_STATE)
+                        && ItemStack.matches(stack, arrived)) {
+                    return null;
+                }
                 return "kommt verändert an: " + shorten(value) + " → " + shorten(copy);
             }
             return null;
