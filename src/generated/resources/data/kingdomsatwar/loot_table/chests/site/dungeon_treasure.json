@@ -2790,6 +2790,35 @@
           },
           {
             "type": "kingdomsatwar:dungeon_depth",
+            "min_floor": 1,
+            "theme": "tomb"
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:khopesh",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:scarab_amulet",
+          "weight": 2
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.008
+          },
+          {
+            "type": "kingdomsatwar:dungeon_depth",
             "min_floor": 2,
             "theme": "crypt"
           }
@@ -2906,6 +2935,35 @@
         {
           "type": "minecraft:item",
           "name": "kingdomsatwar:abyss_pearl",
+          "weight": 2
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.008
+          },
+          {
+            "type": "kingdomsatwar:dungeon_depth",
+            "min_floor": 2,
+            "theme": "tomb"
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:khopesh",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:scarab_amulet",
           "weight": 2
         }
       ],
@@ -3052,6 +3110,35 @@
           },
           {
             "type": "kingdomsatwar:dungeon_depth",
+            "min_floor": 3,
+            "theme": "tomb"
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:khopesh",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:scarab_amulet",
+          "weight": 2
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.008
+          },
+          {
+            "type": "kingdomsatwar:dungeon_depth",
             "min_floor": 4,
             "theme": "crypt"
           }
@@ -3183,6 +3270,35 @@
           },
           {
             "type": "kingdomsatwar:dungeon_depth",
+            "min_floor": 4,
+            "theme": "tomb"
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:khopesh",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:scarab_amulet",
+          "weight": 2
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.008
+          },
+          {
+            "type": "kingdomsatwar:dungeon_depth",
             "min_floor": 5,
             "theme": "crypt"
           }
@@ -3314,6 +3430,35 @@
           },
           {
             "type": "kingdomsatwar:dungeon_depth",
+            "min_floor": 5,
+            "theme": "tomb"
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:khopesh",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:scarab_amulet",
+          "weight": 2
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.008
+          },
+          {
+            "type": "kingdomsatwar:dungeon_depth",
             "min_floor": 6,
             "theme": "crypt"
           }
@@ -3430,6 +3575,35 @@
         {
           "type": "minecraft:item",
           "name": "kingdomsatwar:abyss_pearl",
+          "weight": 2
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.008
+          },
+          {
+            "type": "kingdomsatwar:dungeon_depth",
+            "min_floor": 6,
+            "theme": "tomb"
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:khopesh",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:scarab_amulet",
           "weight": 2
         }
       ],

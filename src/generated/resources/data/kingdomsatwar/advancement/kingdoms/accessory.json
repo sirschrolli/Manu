@@ -281,6 +281,16 @@
       },
       "trigger": "minecraft:inventory_changed"
     },
+    "scarab_amulet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:scarab_amulet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
     "steadfast_bracelet": {
       "conditions": {
         "items": [
@@ -465,7 +475,8 @@
       "deathwatch_ring",
       "forge_heart",
       "frost_heart",
-      "abyss_pearl"
+      "abyss_pearl",
+      "scarab_amulet"
     ]
   ],
   "sends_telemetry_event": true

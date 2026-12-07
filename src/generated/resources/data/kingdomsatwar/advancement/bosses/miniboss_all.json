@@ -73,6 +73,18 @@
       },
       "trigger": "minecraft:player_killed_entity"
     },
+    "jackal_warden": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:jackal_warden"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
     "minotaur": {
       "conditions": {
         "entity": {
@@ -92,6 +104,18 @@
           "entity": "this",
           "predicate": {
             "minecraft:entity_type": "kingdomsatwar:rune_warden"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "sand_pharaoh": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:sand_pharaoh"
           }
         }
       },
@@ -194,6 +218,12 @@
     ],
     [
       "minotaur"
+    ],
+    [
+      "jackal_warden"
+    ],
+    [
+      "sand_pharaoh"
     ]
   ],
   "sends_telemetry_event": true

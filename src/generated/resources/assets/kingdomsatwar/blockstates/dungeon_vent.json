@@ -11,6 +11,9 @@
     },
     "theme=sunken": {
       "model": "kingdomsatwar:block/dungeon_vent_sunken"
+    },
+    "theme=tomb": {
+      "model": "kingdomsatwar:block/dungeon_vent_tomb"
     }
   }
 }
