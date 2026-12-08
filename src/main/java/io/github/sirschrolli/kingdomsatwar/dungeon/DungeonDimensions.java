@@ -46,7 +46,9 @@ import net.minecraft.world.level.levelgen.structure.StructureSet;
  *     <li>das Eisgewölbe: blasser, eisblauer Nebel, in dem Schneeflocken treiben, die Musik der Gipfel;</li>
  *     <li>der versunkene Tempel: grüngraue Tiefe, Schwebeteilchen wie unter Wasser, die Musik des Meeres;</li>
  *     <li>das Sandgrab (seit 3.3.3): goldbrauner Staub, feiner Sand rieselt, die Musik der Wüste;</li>
- *     <li>das Spinnennest (seit 3.3.4): dunkler, grünlicher Dunst, in dem Seidenfäden treiben, die Musik der Tropfsteinhöhlen.</li>
+ *     <li>das Spinnennest (seit 3.3.4): dunkler, grünlicher Dunst, in dem Seidenfäden treiben, die Musik der Tropfsteinhöhlen;</li>
+ *     <li>die Pilzhöhle (seit 3.3.5): feuchter, bläulicher Dunst, Sporen und Leuchtsporen, die Musik der üppigen Höhlen;</li>
+ *     <li>das Uhrwerk (seit 3.3.6): warmer, messingbrauner Dunst, Staub und hin und wieder ein Funke, die Musik der Gipfel.</li>
  * </ul>
  */
 public final class DungeonDimensions {
@@ -83,6 +85,10 @@ public final class DungeonDimensions {
             case FUNGAL -> new Look(0x101A1C, 7.0f, 60.0f, 0x7AB8A8, 0.08f,
                     List.of(new AmbientParticle(ParticleTypes.SPORE_BLOSSOM_AIR, 0.0024f), new AmbientParticle(ParticleTypes.WHITE_ASH, 0.0012f)),
                     SoundEvents.MUSIC_BIOME_LUSH_CAVES, SoundEvents.AMBIENT_CAVE, BlockTags.INFINIBURN_OVERWORLD, 0x3A6A6A);
+            // seit 3.3.6: das Uhrwerk – warmer, messingbrauner Dunst, Staub und hin und wieder ein Funke, die Musik der Gipfel
+            case CLOCKWORK -> new Look(0x221A10, 9.0f, 76.0f, 0xFFD08A, 0.1f,
+                    List.of(new AmbientParticle(ParticleTypes.WHITE_ASH, 0.0014f), new AmbientParticle(ParticleTypes.ELECTRIC_SPARK, 0.0003f)),
+                    SoundEvents.MUSIC_BIOME_STONY_PEAKS, SoundEvents.AMBIENT_CAVE, BlockTags.INFINIBURN_OVERWORLD, 0x4A7A8A);
         };
     }
 

@@ -7,6 +7,8 @@ import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonPlan.Kind;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonPlan.Link;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonPlan.Room;
 import io.github.sirschrolli.kingdomsatwar.loot.ModLootTables;
+import io.github.sirschrolli.kingdomsatwar.registry.ClockTower;
+import io.github.sirschrolli.kingdomsatwar.registry.ClockworkGear;
 import io.github.sirschrolli.kingdomsatwar.registry.Dungeons;
 import io.github.sirschrolli.kingdomsatwar.registry.FungalGear;
 import io.github.sirschrolli.kingdomsatwar.registry.Mirrors;
@@ -531,6 +533,7 @@ public final class DungeonFurnisher {
             case TOMB -> DyeColor.YELLOW;
             case NEST -> DyeColor.LIGHT_GRAY;
             case FUNGAL -> DyeColor.GREEN;
+            case CLOCKWORK -> DyeColor.ORANGE;
         };
     }
 
@@ -1020,6 +1023,20 @@ public final class DungeonFurnisher {
                     default -> this.lostForager(x0, y0, z0, center);
                 }
                 this.fungalGrowth(x0, y0, z0, h);
+            }
+            // seit 3.3.6: das Uhrwerk
+            case CLOCKWORK -> {
+                switch (v) {
+                    case 0 -> this.gearChamber(x0, y0, z0, h, center);
+                    case 1 -> this.pendulumHall(x0, y0, z0, h, center);
+                    case 2 -> this.clockRoom(room, x0, y0, z0, center);
+                    case 3 -> this.clockWorkshop(room, x0, y0, z0, center);
+                    case 4 -> this.steamChamber(x0, y0, z0, h, center);
+                    case 5 -> this.bellChamber(x0, y0, z0, h, center);
+                    case 6 -> this.musicBox(x0, y0, z0, center);
+                    default -> this.partsStore(x0, y0, z0, center);
+                }
+                this.clockworkTouches(x0, y0, z0, h);
             }
         }
         if (this.random.nextInt(3) == 0) {
@@ -1912,6 +1929,323 @@ public final class DungeonFurnisher {
         }
     }
 
+    // ---- Uhrwerk (seit 3.3.6)
+
+    private static BlockState copperChain() {
+        return Blocks.COPPER_CHAIN.waxed().weathered().defaultBlockState();
+    }
+
+    private static BlockState copperRod(Direction facing) {
+        return Blocks.LIGHTNING_ROD.waxed().exposed().defaultBlockState().setValue(BlockStateProperties.FACING, facing);
+    }
+
+    private static BlockState bronzeSlab(SlabType type) {
+        return DungeonBuilder.slab(ClockTower.CLOCK_BRONZE.slab().get(), type);
+    }
+
+    /** Eine Standuhr: ein Kasten aus dunklem Holz, oben das Zifferblatt, darauf eine Krone aus Bronze. */
+    private void grandfatherClock(int x, int y0, int z) {
+        this.set(x, y0, z, Blocks.STRIPPED_DARK_OAK_WOOD);
+        this.set(x, y0 + 1, z, Blocks.STRIPPED_DARK_OAK_WOOD);
+        this.set(x, y0 + 2, z, ClockTower.CLOCK_FACE.get());
+        if (this.b.get(x, y0 + 3, z).isAir()) {
+            this.set(x, y0 + 3, z, bronzeSlab(SlabType.BOTTOM));
+        }
+    }
+
+    /** Ein großes Zahnrad im Boden: die Nabe aus Uhrwerk, vier Speichen, ein Kranz aus Kupfer und zwölf Zähne darum. */
+    private void floorGear(int cx, int y0, int cz) {
+        BlockState copper = Blocks.CUT_COPPER.waxed().unaffected().defaultBlockState();
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                int ax = Math.abs(dx);
+                int az = Math.abs(dz);
+                int ring = Math.max(ax, az);
+                BlockState state;
+                if (ring == 0) {
+                    state = ClockTower.CLOCKWORK.get().defaultBlockState();
+                } else if (ring == 1) {
+                    state = ax == 0 || az == 0 ? Blocks.CHISELED_COPPER.waxed().weathered().defaultBlockState() : Blocks.POLISHED_DEEPSLATE.defaultBlockState();
+                } else if (ring == 2) {
+                    state = copper;
+                } else if (Math.min(ax, az) == 0 || Math.min(ax, az) == 2) {
+                    state = copper;
+                } else {
+                    continue;
+                }
+                this.set(cx + dx, y0 - 1, cz + dz, state);
+            }
+        }
+    }
+
+    /**
+     * Die Zahnradkammer: in den Ecken Türme aus Uhrwerk mit einem Gitter obenauf, an ihrem Fuß eine Bronzeplatte und ein Kupferstab; in der
+     * Mitte (wo frei) ein großes Zahnrad, in den Boden eingelassen.
+     */
+    private void gearChamber(int x0, int y0, int z0, int h, boolean center) {
+        int tall = Math.max(2, Math.min(4, h - 2));
+        for (int[] q : quadrants(2)) {
+            int x = x0 + q[0];
+            int z = z0 + q[1];
+            this.column(x, z, y0, tall, ClockTower.CLOCKWORK.get().defaultBlockState());
+            this.set(x, y0 + tall, z, Blocks.COPPER_GRATE.waxed().weathered());
+            int sx = q[0] < 7 ? 1 : -1;
+            int sz = q[1] < 7 ? 1 : -1;
+            this.put(x + sx, y0, z, bronzeSlab(SlabType.BOTTOM));
+            this.put(x, y0, z + sz, copperRod(Direction.UP));
+        }
+        if (!center) {
+            this.floorGear(x0 + 7, y0, z0 + 7);
+        }
+    }
+
+    /**
+     * Die Pendelhalle: schwere Pendel hängen von der Decke – Ketten aus Kupfer, unten ein Gewicht aus Kupfer mit einer glimmenden Lampe –,
+     * unter jedem eine Bahn aus Kupfer im Boden, quer zur Halle; in den Ecken Standuhren.
+     */
+    private void pendulumHall(int x0, int y0, int z0, int h, boolean center) {
+        int top = y0 + h - 1;
+        for (int u : center ? new int[] {3, 11} : new int[] {3, 7, 11}) {
+            int x = x0 + u;
+            int z = z0 + 7;
+            if (h >= 5 && this.b.get(x, top, z).isAir() && !this.b.get(x, top + 1, z).isAir()) {
+                for (int y = top; y >= y0 + 2; y--) {
+                    this.set(x, y, z, copperChain());
+                }
+                this.set(x, y0 + 1, z, Blocks.COPPER_BULB.waxed().weathered().defaultBlockState().setValue(BlockStateProperties.LIT, true));
+            }
+            for (int dz = -2; dz <= 2; dz++) {
+                this.set(x, y0 - 1, z + dz, Blocks.CUT_COPPER.waxed().exposed());
+            }
+        }
+        if (h >= 5) {
+            for (int[] q : quadrants(1)) {
+                if (this.b.get(x0 + q[0], y0, z0 + q[1]).isAir()) {
+                    this.grandfatherClock(x0 + q[0], y0, z0 + q[1]);
+                }
+            }
+        }
+    }
+
+    /**
+     * Die Uhrenkammer: in der stillen Wand ein großes Zifferblatt (drei mal drei, gerahmt in Bronze), zu beiden Seiten Standuhren; in den
+     * Ecken Zahnradstapel, in der Mitte (wo frei) ein Tisch mit einer Laterne.
+     */
+    private void clockRoom(Room room, int x0, int y0, int z0, boolean center) {
+        Direction wall = this.quietWall(room);
+        int h = DungeonBuilder.height(room);
+        if (wall != null && h >= 5) {
+            for (int u = 5; u <= 9; u++) {
+                int[] p = onWall(room, wall, u, 0);
+                for (int dy = 0; dy <= 4; dy++) {
+                    if (this.b.get(p[0], y0 + dy, p[1]).isAir()) {
+                        continue;
+                    }
+                    boolean frame = u == 5 || u == 9 || dy == 0 || dy == 4;
+                    this.set(p[0], y0 + dy, p[1], frame ? ClockTower.CLOCK_BRONZE.base().get() : ClockTower.CLOCK_FACE.get());
+                }
+            }
+            for (int u : new int[] {3, 11}) {
+                int[] p = onWall(room, wall, u, 1);
+                if (this.b.get(p[0], y0, p[1]).isAir()) {
+                    this.grandfatherClock(p[0], y0, p[1]);
+                }
+            }
+        }
+        for (int[] q : quadrants(2)) {
+            this.put(x0 + q[0], y0, z0 + q[1], ClockTower.CLOCKWORK.get().defaultBlockState());
+        }
+        if (!center) {
+            this.put(x0 + 7, y0, z0 + 8, bronzeSlab(SlabType.TOP));
+            if (this.b.get(x0 + 7, y0 + 1, z0 + 8).isAir() && this.b.get(x0 + 7, y0, z0 + 8).getBlock() instanceof net.minecraft.world.level.block.SlabBlock) {
+                this.set(x0 + 7, y0 + 1, z0 + 8, Blocks.LANTERN.defaultBlockState());
+            }
+        }
+    }
+
+    /**
+     * Die Werkstatt des Uhrmachers: an der stillen Wand eine lange Werkbank aus Bronze mit Amboss, Werkbank und Schmiedetisch, Kerzen und
+     * einer Lampe darauf, Fässer an den Enden; in der Mitte (wo frei) ein halb fertiger Automat aus Kupfer, ringsum Teile.
+     */
+    private void clockWorkshop(Room room, int x0, int y0, int z0, boolean center) {
+        Direction wall = this.quietWall(room);
+        if (wall != null) {
+            for (int u = 3; u <= 11; u++) {
+                int[] p = onWall(room, wall, u, 1);
+                BlockState piece = switch (u) {
+                    case 3, 11 -> barrel();
+                    case 5 -> Blocks.CRAFTING_TABLE.defaultBlockState();
+                    case 7 -> Blocks.ANVIL.defaultBlockState().setValue(AnvilBlock.FACING, wall.getClockWise());
+                    case 9 -> Blocks.SMITHING_TABLE.defaultBlockState();
+                    default -> bronzeSlab(SlabType.TOP);
+                };
+                this.put(p[0], y0, p[1], piece);
+                if (this.b.get(p[0], y0 + 1, p[1]).isAir() && this.b.get(p[0], y0, p[1]).getBlock() instanceof net.minecraft.world.level.block.SlabBlock) {
+                    BlockState on = switch (u) {
+                        case 6 -> Blocks.COPPER_LANTERN.waxed().unaffected().defaultBlockState();
+                        case 8 -> copperRod(wall.getClockWise());
+                        default -> DungeonBuilder.candles(2);
+                    };
+                    this.set(p[0], y0 + 1, p[1], on);
+                }
+            }
+        }
+        if (!center) {
+            this.set(x0 + 7, y0 - 1, z0 + 7, Blocks.CHISELED_COPPER.waxed().weathered());
+            this.put(x0 + 7, y0, z0 + 7, facing(Blocks.COPPER_GOLEM_STATUE.waxed().unaffected(), wall != null ? wall.getOpposite() : Direction.SOUTH));
+            this.put(x0 + 6, y0, z0 + 8, bronzeSlab(SlabType.BOTTOM));
+            this.put(x0 + 8, y0, z0 + 6, copperRod(Direction.EAST));
+            this.put(x0 + 8, y0, z0 + 8, ClockTower.CLOCKWORK.get().defaultBlockState());
+        }
+    }
+
+    /**
+     * Die Dampfkammer: zwei Kessel aus Kupfer (zwei mal zwei, oben genietet), ein Rohr von jedem zur Decke; im Boden Schlote, aus denen
+     * weißer Dampf steigt (Feuer unter einem Kranz aus Gittern) – wer hineintritt, verbrüht sich.
+     */
+    private void steamChamber(int x0, int y0, int z0, int h, boolean center) {
+        int tall = Math.max(2, Math.min(3, h - 2));
+        for (int[] q : new int[][] {{3, 3}, {10, 10}}) {
+            for (int dx = 0; dx < 2; dx++) {
+                for (int dz = 0; dz < 2; dz++) {
+                    this.column(x0 + q[0] + dx, z0 + q[1] + dz, y0, tall, Blocks.COPPER_BLOCK.waxed().exposed().defaultBlockState());
+                    this.set(x0 + q[0] + dx, y0 + tall, z0 + q[1] + dz, Blocks.CHISELED_COPPER.waxed().exposed());
+                }
+            }
+            for (int y = y0 + tall + 1; y < y0 + h && this.b.get(x0 + q[0], y, z0 + q[1]).isAir(); y++) {
+                this.set(x0 + q[0], y, z0 + q[1], copperRod(Direction.UP));
+            }
+        }
+        for (int[] v : center ? new int[][] {{3, 11}, {11, 3}} : new int[][] {{3, 11}, {11, 3}, {7, 7}}) {
+            int x = x0 + v[0];
+            int z = z0 + v[1];
+            if (!this.b.get(x, y0, z).isAir()) {
+                continue;
+            }
+            this.set(x, y0 - 2, z, Blocks.HAY_BLOCK);
+            this.set(x, y0 - 1, z, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.SIGNAL_FIRE, true));
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    if (dx != 0 || dz != 0) {
+                        this.set(x + dx, y0 - 1, z + dz, Blocks.COPPER_GRATE.waxed().oxidized());
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Die Glockenstube: in der Mitte (wo frei) hängt eine große Glocke an einer Kette von der Decke, unter ihr ein Kranz aus Bronze im
+     * Boden; in den Ecken kleinere Glocken auf Sockeln aus Bronze.
+     */
+    private void bellChamber(int x0, int y0, int z0, int h, boolean center) {
+        int top = y0 + h - 1;
+        if (!center) {
+            int x = x0 + 7;
+            int z = z0 + 7;
+            if (h >= 5 && this.b.get(x, top, z).isAir() && !this.b.get(x, top + 1, z).isAir()) {
+                for (int y = top; y >= y0 + 3; y--) {
+                    this.set(x, y, z, copperChain());
+                }
+                this.set(x, y0 + 2, z, Blocks.BELL.defaultBlockState().setValue(net.minecraft.world.level.block.BellBlock.ATTACHMENT,
+                        net.minecraft.world.level.block.state.properties.BellAttachType.CEILING));
+            }
+            for (int dx = -2; dx <= 2; dx++) {
+                for (int dz = -2; dz <= 2; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) == 2 && Math.abs(dx) + Math.abs(dz) < 4) {
+                        this.set(x + dx, y0 - 1, z + dz, ClockTower.CLOCK_BRONZE.base().get());
+                    }
+                }
+            }
+        }
+        for (int[] q : quadrants(3)) {
+            int x = x0 + q[0];
+            int z = z0 + q[1];
+            if (!this.b.get(x, y0, z).isAir() || !this.b.get(x, y0 + 1, z).isAir()) {
+                continue;
+            }
+            this.set(x, y0, z, ClockTower.CLOCK_BRONZE.base().get());
+            Direction toward = Math.abs(q[0] - 7) >= Math.abs(q[1] - 7) ? (q[0] < 7 ? Direction.EAST : Direction.WEST)
+                    : (q[1] < 7 ? Direction.SOUTH : Direction.NORTH);
+            this.set(x, y0 + 1, z, Blocks.BELL.defaultBlockState().setValue(net.minecraft.world.level.block.BellBlock.FACING, toward));
+        }
+    }
+
+    /**
+     * Die Spieluhr: ein Podest aus Kupfer mit einem Plattenspieler, ringsum ein Kreis aus Notenblöcken mit Kerzen, und davor die Tänzerin
+     * der Spieluhr – ein Automat aus Kupfer, die Arme ausgebreitet.
+     */
+    private void musicBox(int x0, int y0, int z0, boolean center) {
+        int cx = center ? x0 + 4 : x0 + 7;
+        int cz = center ? z0 + 4 : z0 + 7;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                this.set(cx + dx, y0 - 1, cz + dz, Blocks.CHISELED_COPPER.waxed().unaffected());
+            }
+        }
+        this.put(cx, y0, cz, Blocks.JUKEBOX.defaultBlockState());
+        for (int[] d : new int[][] {{2, 0}, {-2, 0}, {0, 2}, {0, -2}, {2, 2}, {2, -2}, {-2, 2}, {-2, -2}}) {
+            this.put(cx + d[0], y0, cz + d[1], Blocks.NOTE_BLOCK.defaultBlockState());
+            if (d[0] != 0 && d[1] != 0 && this.b.get(cx + d[0], y0, cz + d[1]).is(Blocks.NOTE_BLOCK)
+                    && this.b.get(cx + d[0], y0 + 1, cz + d[1]).isAir()) {
+                this.set(cx + d[0], y0 + 1, cz + d[1], DungeonBuilder.candles(1));
+            }
+        }
+        this.put(cx, y0, cz + 3, facing(Blocks.COPPER_GOLEM_STATUE.waxed().unaffected(), Direction.SOUTH)
+                .setValue(net.minecraft.world.level.block.CopperGolemStatueBlock.POSE, net.minecraft.world.level.block.CopperGolemStatueBlock.Pose.STAR));
+    }
+
+    /**
+     * Das Lager des Uhrmachers: in zwei Reihen Fässer, Rohkupfer, Zahnräder und Kupferblöcke, manches gestapelt; dazwischen Kupferstäbe
+     * und ein paar Sprungfedern – auf Lager, aber gespannt.
+     */
+    private void partsStore(int x0, int y0, int z0, boolean center) {
+        for (int row : new int[] {3, 11}) {
+            int z = z0 + row;
+            for (int x = x0 + 3; x <= x0 + 11; x++) {
+                int roll = DungeonStyle.roll(x, y0, z);
+                BlockState stock = roll < 38 ? barrel() : roll < 56 ? Blocks.RAW_COPPER_BLOCK.defaultBlockState()
+                        : roll < 72 ? ClockTower.CLOCKWORK.get().defaultBlockState() : roll < 84 ? Blocks.COPPER_BLOCK.waxed().weathered().defaultBlockState()
+                        : null;
+                if (stock == null) {
+                    continue;
+                }
+                this.put(x, y0, z, stock);
+                if (roll < 22 && this.b.get(x, y0, z).is(Blocks.BARREL)) {
+                    this.put(x, y0 + 1, z, barrel());
+                }
+            }
+        }
+        this.put(x0 + 4, y0, z0 + 6, copperRod(Direction.EAST));
+        this.put(x0 + 10, y0, z0 + 8, copperRod(Direction.SOUTH));
+        for (int[] s : center ? new int[][] {{5, 5}, {9, 9}} : new int[][] {{5, 7}, {9, 7}}) {
+            this.put(x0 + s[0], y0, z0 + s[1], ClockworkGear.SPRING_PLATE.get().defaultBlockState());
+        }
+    }
+
+    /** In jeder Kammer des Uhrwerks: in zwei Ecken ein Zahnradstapel, hier und da eine Kette von der Decke, manchmal eine Sprungfeder. */
+    private void clockworkTouches(int x0, int y0, int z0, int h) {
+        int[][] corners = quadrants(1);
+        for (int k : new int[] {0, 3}) {
+            this.put(x0 + corners[k][0], y0, z0 + corners[k][1], ClockTower.CLOCKWORK.get().defaultBlockState());
+        }
+        int top = y0 + h - 1;
+        for (int k = 0; k < 3; k++) {
+            int x = x0 + 2 + this.random.nextInt(11);
+            int z = z0 + 2 + this.random.nextInt(11);
+            if (!this.b.get(x, top, z).isAir() || this.b.get(x, top + 1, z).isAir()) {
+                continue;
+            }
+            int length = 1 + this.random.nextInt(2);
+            for (int y = top; y > top - length && this.b.get(x, y, z).isAir(); y--) {
+                this.set(x, y, z, copperChain());
+            }
+        }
+        if (this.random.nextInt(3) == 0) {
+            this.put(x0 + 3 + this.random.nextInt(9), y0, z0 + 3 + this.random.nextInt(9), ClockworkGear.SPRING_PLATE.get().defaultBlockState());
+        }
+    }
+
     // ---- Schmiede (neu seit 3.2.6)
 
     /** Das Erzlager: Haufen aus Roherz (Eisen, Kupfer, Gold) in den Ecken, Fässer dazwischen. */
@@ -2618,6 +2952,13 @@ public final class DungeonFurnisher {
                     case FUNGAL -> {
                         this.set(x, y0 - 4, z, Blocks.MYCELIUM.defaultBlockState());
                         this.set(x, y0 - 3, z, (x + z) % 2 == 0 ? FungalGear.PUFFBALL.get().defaultBlockState() : air);
+                        this.set(x, y0 - 2, z, air);
+                    }
+                    // seit 3.3.6: im Uhrwerk glühen unten Kohlen zwischen Gittern – der Dampfkessel
+                    case CLOCKWORK -> {
+                        this.set(x, y0 - 4, z, Blocks.STONE.defaultBlockState());
+                        this.set(x, y0 - 3, z, (x + z) % 2 == 0 ? Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.SIGNAL_FIRE, false)
+                                : Blocks.COPPER_GRATE.waxed().oxidized().defaultBlockState());
                         this.set(x, y0 - 2, z, air);
                     }
                 }
@@ -3331,6 +3672,16 @@ public final class DungeonFurnisher {
                     this.set(x, y0, z + sz, FungalGear.PUFFBALL.get().defaultBlockState());
                     this.set(x + 2 * sx, y0, z + 2 * sz, this.brazier());
                 }
+                case CLOCKWORK -> {
+                    // eine Standuhr, daneben ein Stapel Zahnräder mit einer Kupferlaterne darauf, eine Feuerschale
+                    int sx = c[0] > 14 ? -1 : 1;
+                    int sz = c[1] > 14 ? -1 : 1;
+                    this.grandfatherClock(x, y0, z);
+                    this.column(x + sx, z, y0, 2, ClockTower.CLOCKWORK.get().defaultBlockState());
+                    this.set(x + sx, y0 + 2, z, Blocks.COPPER_LANTERN.waxed().unaffected().defaultBlockState());
+                    this.set(x, y0, z + sz, ClockTower.CLOCK_BRONZE.slab().get().defaultBlockState());
+                    this.set(x + 2 * sx, y0, z + 2 * sz, this.brazier());
+                }
             }
         }
         Mob boss = this.create(this.bossType(), x0 + size / 2, y0, z0 + size / 2, 0.0f);
@@ -3493,6 +3844,9 @@ public final class DungeonFurnisher {
             // seit 3.3.5: Sporenbläser, Schirmlinge, bemooste Gerippe und Schleime – und selten ein Wiedergänger voller Pilze
             case FUNGAL -> r < 32 ? ModEntities.SPORE_PUFFER.get() : r < 58 ? ModEntities.SHROOM_WALKER.get() : r < 74 ? ModEntities.BOGGED.get()
                     : r < 88 ? ModEntities.SLIME.get() : ModEntities.ZOMBIE.get();
+            // seit 3.3.6: Aufziehsoldaten, Zahnradroller, Gerippe der alten Arbeiter, Funkenwichte im Getriebe – und selten ein Zombie
+            case CLOCKWORK -> r < 34 ? ModEntities.CLOCKWORK_SOLDIER.get() : r < 60 ? ModEntities.GEAR_ROLLER.get()
+                    : r < 75 ? ModEntities.SKELETON.get() : r < 88 ? ModEntities.SPARK_IMP.get() : ModEntities.ZOMBIE.get();
             case SUNKEN -> r < 22 ? ModEntities.DROWNED.get() : r < 35 ? ModEntities.BOGGED.get() : r < 57 ? ModEntities.SHELL_WARRIOR.get()
                     : r < 75 ? ModEntities.DEEP_EEL.get() : r < 83 ? ModEntities.CORAL_GOLEM.get() : ModEntities.SILT_KRAKEN.get();
         };
@@ -3515,6 +3869,9 @@ public final class DungeonFurnisher {
             // seit 3.3.5: in der Pilzhöhle wacht zweimal der Pilzkoloss, dazwischen der Trollvater und der Minotaurus
             case FUNGAL -> List.of(ModEntities.FUNGAL_COLOSSUS.get(), ModEntities.TROLL_FATHER.get(), ModEntities.FUNGAL_COLOSSUS.get(),
                     ModEntities.MINOTAUR.get());
+            // seit 3.3.6: im Uhrwerk wacht zweimal der Messingwächter, dazwischen der Kettenfürst und der Minotaurus
+            case CLOCKWORK -> List.of(ModEntities.BRASS_SENTINEL.get(), ModEntities.CHAIN_LORD.get(), ModEntities.BRASS_SENTINEL.get(),
+                    ModEntities.MINOTAUR.get());
             case SUNKEN -> List.of(ModEntities.BROOD_MOTHER.get(), ModEntities.SHADOW_ARCHIVIST.get(), ModEntities.THORN_QUEEN.get(),
                     ModEntities.MINOTAUR.get());
         };
@@ -3532,6 +3889,7 @@ public final class DungeonFurnisher {
             case TOMB -> ModEntities.SAND_PHARAOH.get();
             case NEST -> ModEntities.SPIDER_QUEEN.get();
             case FUNGAL -> ModEntities.MYCELIUM_MOTHER.get();
+            case CLOCKWORK -> ModEntities.CLOCKMAKER.get();
         };
     }
 
@@ -3614,6 +3972,7 @@ public final class DungeonFurnisher {
                 case TOMB -> ModEntities.PARCHED.get();
                 case NEST -> ModEntities.SKELETON.get();
                 case FUNGAL -> ModEntities.BOGGED.get();
+                case CLOCKWORK -> ModEntities.SKELETON.get();
             };
             Mob priest = this.create(type, x, y0, z, random.nextFloat() * 360.0f);
             if (priest == null) {
@@ -3809,6 +4168,8 @@ public final class DungeonFurnisher {
                         case NEST -> ModEntities.WEB_WEAVER.get();
                         // (in der Pilzhöhle ein bemoostes Gerippe mit Giftpfeilen)
                         case FUNGAL -> ModEntities.BOGGED.get();
+                        // (im Uhrwerk ein Gerippe mit Bogen auf der Galerie)
+                        case CLOCKWORK -> ModEntities.SKELETON.get();
                     };
                     Mob mob = this.create(type, x, y, z, random.nextFloat() * 360.0f);
                     if (mob != null) {

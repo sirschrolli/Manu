@@ -225,6 +225,61 @@ public final class SpoilsEvents {
                 && attacker != wearer && attacker.isAlive()) {
             retaliate(level, wearer, attacker);
         }
+        // die Taschenuhr (3.3.6): trifft den Träger ein Gegner, bleibt um ihn die Zeit stehen
+        if (target instanceof ServerPlayer player && player.isAlive() && source.getEntity() instanceof LivingEntity attacker && attacker != player
+                && WornAccessories.wears(player, Accessory.POCKET_WATCH)) {
+            stopTime(level, player);
+        }
+    }
+
+    /** Seit 3.3.6: So weit (Blöcke) bleibt um den Träger der Taschenuhr die Zeit stehen … */
+    public static final double WATCH_RADIUS = 5.0;
+    /** … so lange (Ticks: zwei Sekunden) … */
+    public static final int WATCH_TICKS = 40;
+    /** … und so lange (Ticks: eine halbe Minute) braucht die Uhr danach, bis sie wieder aufgezogen ist. */
+    public static final int WATCH_PAUSE = 600;
+    private static final int WATCH_GOLD = 0xF0C860;
+
+    /** Wann die Taschenuhr wieder aufgezogen ist (Ticks des Servers). */
+    private static final Map<UUID, Integer> WATCH_READY = new HashMap<>();
+
+    /**
+     * Die Taschenuhr (3.3.6): Alle Feinde ringsum ({@link #WATCH_RADIUS}) werden {@link #WATCH_TICKS} lang fast reglos (Langsamkeit V –
+     * Wächter, Endgegner und Bosse nur Langsamkeit II), ein Ring aus Goldstaub zeigt, wie weit es reicht. Dann ruht die Uhr. {@code true},
+     * wenn die Zeit stehen blieb.
+     */
+    public static boolean stopTime(ServerLevel level, ServerPlayer player) {
+        int now = level.getServer().getTickCount();
+        Integer ready = WATCH_READY.get(player.getUUID());
+        if (ready != null && now < ready) {
+            return false;
+        }
+        WATCH_READY.put(player.getUUID(), now + WATCH_PAUSE);
+        for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(WATCH_RADIUS),
+                e -> e != player && e.isAlive() && e.distanceTo(player) <= WATCH_RADIUS
+                        && (e instanceof net.minecraft.world.entity.monster.Enemy || e instanceof net.minecraft.world.entity.Mob mob && mob.getTarget() == player))) {
+            foe.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, WATCH_TICKS,
+                    guardian(foe) ? 1 : 4), player);
+            level.sendParticles(new DustParticleOptions(WATCH_GOLD, 1.2f), foe.getX(), foe.getY(0.6), foe.getZ(), 10, 0.3, 0.5, 0.3, 0.01);
+        }
+        for (int i = 0; i < 32; i++) {
+            double a = i * Math.PI * 2.0 / 32.0;
+            level.sendParticles(new DustParticleOptions(WATCH_GOLD, 1.0f), player.getX() + Math.cos(a) * WATCH_RADIUS, player.getY() + 0.2,
+                    player.getZ() + Math.sin(a) * WATCH_RADIUS, 1, 0.0, 0.05, 0.0, 0.0);
+        }
+        level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY(0.6), player.getZ(), 8, 0.4, 0.5, 0.4, 0.02);
+        level.playSound(null, player.getX(), player.getY(), player.getZ(), io.github.sirschrolli.kingdomsatwar.registry.ModSounds.HOUR_WARDEN_TIME_STOP.get(),
+                SoundSource.PLAYERS, 0.8f, 1.4f);
+        player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.pocket_watch.stop").withColor(WATCH_GOLD));
+        if (WATCH_READY.size() > 256) {
+            WATCH_READY.values().removeIf(at -> at < now);
+        }
+        return true;
+    }
+
+    /** Für die Spieltests: Die Taschenuhr ist (wieder) aufgezogen. */
+    public static void windWatch(Player player) {
+        WATCH_READY.remove(player.getUUID());
     }
 
     /** Das Essenherz setzt den Angreifer in Brand, das Frostherz lässt ihn erstarren. */

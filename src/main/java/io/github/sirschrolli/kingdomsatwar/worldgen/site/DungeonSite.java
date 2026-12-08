@@ -4,6 +4,7 @@ import io.github.sirschrolli.kingdomsatwar.block.dungeon.DungeonGateBlock;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme;
 import io.github.sirschrolli.kingdomsatwar.nest.CocoonBlock;
 import io.github.sirschrolli.kingdomsatwar.nest.SpiderEggsBlock;
+import io.github.sirschrolli.kingdomsatwar.registry.ClockTower;
 import io.github.sirschrolli.kingdomsatwar.registry.Dungeons;
 import io.github.sirschrolli.kingdomsatwar.registry.FungalGear;
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
@@ -42,6 +43,8 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  *   <li>im Schnee das <b>Frosttor</b> – Packeis und Blaueis, Eiszapfen, Eisstacheln ringsum, ein verschneiter Hügel;</li>
  *   <li>in Wüste, Steppe und Tafelland das <b>Glutportal</b> – Schwarzstein und Basalt, Magma in Rinnen, Ketten, Feuerschalen;</li>
  *   <li>am Strand und im Sumpf das <b>Flutentor</b> – Prismarin im Sand, Meeresleuchten, Pfützen mit Seegras;</li>
+ *   <li>auf Gipfeln, windigen Hügeln und Bergwiesen (seit 3.3.6) das <b>Zahnradtor</b> – Pfeiler aus Uhrwerk, ein Sturz aus Bronze mit
+ *   einem Zifferblatt, zwei große Zahnräder neben dem Weg, Schlote aus Kupfer, aus denen Dampf steigt;</li>
  *   <li>sonst das <b>Gruftportal</b> – verwitterte Steinziegel, Grabsteine mit Kerzen, Wächterstatuen, ein grüner Hügel mit Büschen.</li>
  * </ul>
  *
@@ -77,7 +80,7 @@ final class DungeonSite {
 
     /**
      * Welche Art von Dungeon in dieser Gegend: Kälte, Strand und Sumpf, Wüste und Tafelberge (seit 3.3.3), dunkle Wälder und Dschungel
-     * (seit 3.3.4), Hitze – sonst eine Gruft.
+     * (seit 3.3.4), Pilzinseln und alte Taigas (seit 3.3.5), Gipfel, windige Hügel und Bergwiesen (seit 3.3.6), Hitze – sonst eine Gruft.
      */
     static DungeonTheme theme(Holder<Biome> biome) {
         float t = biome.value().getBaseTemperature();
@@ -95,6 +98,10 @@ final class DungeonSite {
         }
         if (biome.is(Biomes.MUSHROOM_FIELDS) || biome.is(Biomes.OLD_GROWTH_PINE_TAIGA) || biome.is(Biomes.OLD_GROWTH_SPRUCE_TAIGA)) {
             return DungeonTheme.FUNGAL;
+        }
+        if (biome.is(Biomes.STONY_PEAKS) || biome.is(Biomes.MEADOW) || biome.is(Biomes.WINDSWEPT_HILLS) || biome.is(Biomes.WINDSWEPT_GRAVELLY_HILLS)
+                || biome.is(Biomes.WINDSWEPT_FOREST)) {
+            return DungeonTheme.CLOCKWORK;
         }
         if (t >= 1.5f) {
             return DungeonTheme.FORGE;
@@ -148,6 +155,12 @@ final class DungeonSite {
                     Kit.s(Blocks.MUSHROOM_STEM), Kit.s(Blocks.RED_MUSHROOM_BLOCK), Kit.s(Blocks.SHROOMLIGHT),
                     Kit.s(Blocks.MOSSY_STONE_BRICKS), Kit.s(Blocks.MOSSY_STONE_BRICKS), Kit.s(Blocks.MOSSY_COBBLESTONE),
                     Blocks.MOSSY_STONE_BRICK_STAIRS, Blocks.MOSSY_STONE_BRICK_SLAB);
+            // seit 3.3.6: das Uhrwerk – ein grüner Bergbuckel, Torpfeiler aus Uhrwerk, ein Sturz aus Bronze, im Schlussstein ein Zifferblatt
+            case CLOCKWORK -> new Look(Kit.s(Blocks.GRASS_BLOCK), Kit.s(Blocks.DIRT), Kit.s(Blocks.ANDESITE),
+                    Kit.s(Blocks.POLISHED_ANDESITE), Kit.s(Blocks.STONE_BRICKS), Kit.s(Blocks.COBBLESTONE),
+                    Kit.s(ClockTower.CLOCKWORK.get()), Kit.s(ClockTower.CLOCK_BRONZE.base().get()), Kit.s(ClockTower.CLOCK_FACE.get()),
+                    Kit.s(Blocks.POLISHED_DEEPSLATE), Kit.s(Blocks.CUT_COPPER.waxed().weathered()), Kit.s(Blocks.STONE_BRICKS),
+                    ClockTower.CLOCK_BRONZE.stairs().get(), ClockTower.CLOCK_BRONZE.slab().get());
         };
     }
 
@@ -169,6 +182,7 @@ final class DungeonSite {
             case TOMB -> tomb(b);
             case NEST -> nest(b);
             case FUNGAL -> fungal(b);
+            case CLOCKWORK -> clockwork(b);
         }
         manuel(b);
     }
@@ -379,6 +393,16 @@ final class DungeonSite {
                             b.set(x, h, z, Blocks.BROWN_MUSHROOM.defaultBlockState());
                         } else if (r < 0.11f) {
                             b.set(x, h, z, ModBlocks.GLOWCAP.get().defaultBlockState());
+                        }
+                    }
+                    // seit 3.3.6: auf dem Bergbuckel Gras, hier und da ein Brocken Andesit und ein Kupferstab, der aus dem Hang ragt
+                    case CLOCKWORK -> {
+                        if (r < 0.025f) {
+                            b.set(x, h, z, Blocks.ANDESITE.defaultBlockState());
+                        } else if (r < 0.045f) {
+                            b.set(x, h, z, Blocks.LIGHTNING_ROD.waxed().weathered().defaultBlockState());
+                        } else if (r < 0.32f) {
+                            b.set(x, h, z, Blocks.SHORT_GRASS.defaultBlockState());
                         }
                     }
                     default -> {
@@ -647,6 +671,53 @@ final class DungeonSite {
             int x = (int) Math.round(4.0 + Math.cos(a) * 2.2);
             int z = (int) Math.round(12.0 + Math.sin(a) * 2.2);
             b.set(x, 0, z, (k % 2 == 0 ? Blocks.RED_MUSHROOM : Blocks.BROWN_MUSHROOM).defaultBlockState());
+        }
+    }
+
+    /**
+     * Das Uhrwerk (seit 3.3.6): links und rechts des Wegs je ein großes Zahnrad, hochkant (Nabe aus Uhrwerk, Speichen und Kranz aus Kupfer,
+     * zwölf Zähne), vor dem Tor zwei Schlote aus Kupfer, aus denen Dampf steigt, und am Weg Laternen auf Bronzepfosten.
+     */
+    private static void clockwork(VillageBuilder b) {
+        BlockState copper = Blocks.CUT_COPPER.waxed().weathered().defaultBlockState();
+        for (int cx : new int[] {-7, 7}) {
+            int cz = 5;
+            int cy = 3;
+            for (int dx = -3; dx <= 3; dx++) {
+                for (int dy = -3; dy <= 3; dy++) {
+                    int ax = Math.abs(dx);
+                    int ay = Math.abs(dy);
+                    int ring = Math.max(ax, ay);
+                    BlockState state;
+                    if (ring == 0) {
+                        state = ClockTower.CLOCKWORK.get().defaultBlockState();
+                    } else if (ring == 1) {
+                        if (ax != 0 && ay != 0) {
+                            continue;
+                        }
+                        state = Blocks.CHISELED_COPPER.waxed().weathered().defaultBlockState();
+                    } else if (ring == 2 || Math.min(ax, ay) == 0 || Math.min(ax, ay) == 2) {
+                        state = copper;
+                    } else {
+                        continue;
+                    }
+                    b.set(cx + dx, cy + dy, cz, state);
+                }
+            }
+        }
+        // die Schlote: drei Kupferblöcke, obenauf ein Feuer, dessen Rauch wie Dampf aufsteigt
+        for (int x : new int[] {-5, 5}) {
+            for (int y = 0; y < 3; y++) {
+                b.set(x, y, 1, Blocks.COPPER_BLOCK.waxed().exposed().defaultBlockState());
+            }
+            b.set(x, 3, 1, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.SIGNAL_FIRE, true));
+        }
+        // Laternen auf Bronzepfosten am Weg
+        for (int z : new int[] {4, 8}) {
+            for (int x : new int[] {-3, 3}) {
+                b.set(x, 0, z, ClockTower.CLOCK_BRONZE.wall().get().defaultBlockState());
+                b.set(x, 1, z, Blocks.COPPER_LANTERN.waxed().unaffected().defaultBlockState());
+            }
         }
     }
 

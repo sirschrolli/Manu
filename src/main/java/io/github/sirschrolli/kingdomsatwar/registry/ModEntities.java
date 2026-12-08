@@ -1080,14 +1080,22 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.WebWeaver>> WEB_WEAVER =
             ENTITIES.registerEntityType("web_weaver", io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.WebWeaver::new,
                     MobCategory.MONSTER, builder -> builder.sized(1.3f, 0.85f).eyeHeight(0.6f).clientTrackingRange(10));
-    /** Sporenbläser (Pilzhöhle, seit 3.3.5): ein watschelnder Bovist; Sporenwolke und Sporenstoß. */
+    /** Sporenbovist (Pilzhöhle, seit 3.3.5): ein watschelnder Bovist; Sporenwolke und Sporenstoß. */
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SporePuffer>> SPORE_PUFFER =
             ENTITIES.registerEntityType("spore_puffer", io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SporePuffer::new,
                     MobCategory.MONSTER, builder -> builder.sized(0.9f, 0.9f).eyeHeight(0.6f).clientTrackingRange(10));
-    /** Schirmling (Pilzhöhle, seit 3.3.5): ein wandelnder Pilz mit breitem Hut; Hutschlag und Wurzelgriff. */
+    /** Schreitpilz (Pilzhöhle, seit 3.3.5): ein wandelnder Pilz mit breitem Hut; Hutschlag und Wurzelgriff. */
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.ShroomWalker>> SHROOM_WALKER =
             ENTITIES.registerEntityType("shroom_walker", io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.ShroomWalker::new,
                     MobCategory.MONSTER, builder -> builder.sized(0.9f, 2.2f).eyeHeight(1.6f).clientTrackingRange(10));
+    /** Aufziehsoldat (Uhrwerk, seit 3.3.6): ein Zinnsoldat mit Schlüssel im Rücken; Federstoß und Wirbel – und manchmal läuft er ab. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.ClockworkSoldier>> CLOCKWORK_SOLDIER =
+            ENTITIES.registerEntityType("clockwork_soldier", io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.ClockworkSoldier::new,
+                    MobCategory.MONSTER, builder -> builder.sized(0.7f, 1.9f).eyeHeight(1.6f).clientTrackingRange(10));
+    /** Zahnradroller (Uhrwerk, seit 3.3.6): eine Kugel aus Zahnrädern, die heranrollt; Anrollen und Funkenschlag. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.GearRoller>> GEAR_ROLLER =
+            ENTITIES.registerEntityType("gear_roller", io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.GearRoller::new,
+                    MobCategory.MONSTER, builder -> builder.sized(0.9f, 0.9f).eyeHeight(0.5f).clientTrackingRange(10));
     /** Das Spiegelbild (3.2.2): die Gestalt des Spielers mit einem Gegenstand aus seinem Inventar, nur mit demselben zu treffen. */
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity>> MIRROR_IMAGE =
             ENTITIES.registerEntityType("mirror_image", io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity::new,
@@ -1171,6 +1179,16 @@ public final class ModEntities {
             ENTITIES.registerEntityType("mycelium_mother", io.github.sirschrolli.kingdomsatwar.entity.miniboss.MyceliumMotherEntity::new,
                     MobCategory.MONSTER, builder -> builder.sized(1.5f, 2.2f).eyeHeight(1.7f).notInPeaceful().clientTrackingRange(12)
                             .updateInterval(2));
+    /** Der Messingwächter (3.3.6): Wächter im Uhrwerk – ein Automat aus Messing mit einem Zifferblatt in der Brust (1,4-mal so groß). */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.miniboss.BrassSentinelEntity>> BRASS_SENTINEL =
+            ENTITIES.registerEntityType("brass_sentinel", io.github.sirschrolli.kingdomsatwar.entity.miniboss.BrassSentinelEntity::new,
+                    MobCategory.MONSTER, builder -> builder.sized(1.2f, 2.4f).eyeHeight(2.0f).notInPeaceful().clientTrackingRange(12)
+                            .updateInterval(2));
+    /** Der Uhrmacher (3.3.6): Endgegner des Uhrwerks – ein hagerer Meister mit vier Armen aus Messing (im Spiel 1,5-mal so groß). */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.miniboss.ClockmakerEntity>> CLOCKMAKER =
+            ENTITIES.registerEntityType("clockmaker", io.github.sirschrolli.kingdomsatwar.entity.miniboss.ClockmakerEntity::new,
+                    MobCategory.MONSTER, builder -> builder.sized(0.9f, 2.2f).eyeHeight(1.9f).notInPeaceful().clientTrackingRange(12)
+                            .updateInterval(2));
 
     private ModEntities() {}
 
@@ -1205,6 +1223,8 @@ public final class ModEntities {
         event.put(WEB_WEAVER.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.WebWeaver.createAttributes().build());
         event.put(SPORE_PUFFER.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SporePuffer.createAttributes().build());
         event.put(SHROOM_WALKER.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.ShroomWalker.createAttributes().build());
+        event.put(CLOCKWORK_SOLDIER.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.ClockworkSoldier.createAttributes().build());
+        event.put(GEAR_ROLLER.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.GearRoller.createAttributes().build());
         event.put(MIRROR_IMAGE.get(), io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity.createAttributes().build());
         event.put(PIRATE.get(), io.github.sirschrolli.kingdomsatwar.entity.pirate.PirateEntity.createAttributes().build());
         event.put(PIRATE_CAPTAIN.get(), io.github.sirschrolli.kingdomsatwar.entity.pirate.PirateCaptainEntity.createAttributes().build());
@@ -1221,6 +1241,8 @@ public final class ModEntities {
         event.put(SPIDER_QUEEN.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.SpiderQueenEntity.createAttributes().build());
         event.put(FUNGAL_COLOSSUS.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.FungalColossusEntity.createAttributes().build());
         event.put(MYCELIUM_MOTHER.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.MyceliumMotherEntity.createAttributes().build());
+        event.put(BRASS_SENTINEL.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.BrassSentinelEntity.createAttributes().build());
+        event.put(CLOCKMAKER.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.ClockmakerEntity.createAttributes().build());
         DRAGONS.values().forEach(type -> event.put(type.get(), DragonEntity.createAttributes().build()));
         SOLDIERS.values().forEach(type -> event.put(type.get(), SoldierEntity.createAttributes().build()));
         event.put(BANDIT.get(), BanditEntity.createAttributes().build());

@@ -873,6 +873,13 @@ public final class AmbienceProfiles {
                 .close("sparkle", 0.5f, ALWAYS)
                 .spot("wood_creak", 0.3f, ALWAYS, 6, 22, -2, 6, false, 0.7f, 1.0f)
                 .far("deep_moan", 0.1f, ALWAYS));
+        // das Uhrwerk (3.3.6): ein Brummen der Getriebe, zischender Dampf, mahlende Zahnräder, hin und wieder ein Funke
+        put(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme.CLOCKWORK.biome(), AmbienceProfile.builder()
+                .everywhere("earth_rumble", 0.08f, 1.0f)
+                .spot("steam_vent", 0.7f, ALWAYS, 6, 22, -2, 6, false, 1.1f, 1.0f)
+                .spot("rock_grind", 0.4f, ALWAYS, 6, 22, -2, 6, false, 1.5f, 1.0f)
+                .close("zap", 0.3f, ALWAYS)
+                .spot("drip", 0.3f, ALWAYS, 6, 20, -2, 6, false, 1.0f, 1.0f));
         put(io.github.sirschrolli.kingdomsatwar.arena.BossArenaKind.MYSTIK.biome(), AmbienceProfile.builder()
                 .everywhere("magic_grove", 0.22f, 1.0f)
                 .wind("wind_breeze", 0.14f)

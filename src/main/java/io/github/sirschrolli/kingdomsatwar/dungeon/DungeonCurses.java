@@ -442,6 +442,7 @@ public final class DungeonCurses {
             case TOMB -> io.github.sirschrolli.kingdomsatwar.registry.ModEntities.HUSK.get();
             case NEST -> io.github.sirschrolli.kingdomsatwar.registry.ModEntities.SPIDER.get();
             case FUNGAL -> io.github.sirschrolli.kingdomsatwar.registry.ModEntities.SHROOM_WALKER.get();
+            case CLOCKWORK -> io.github.sirschrolli.kingdomsatwar.registry.ModEntities.CLOCKWORK_SOLDIER.get();
         };
         Mob mob = type.create(level, EntitySpawnReason.EVENT);
         if (mob == null) {

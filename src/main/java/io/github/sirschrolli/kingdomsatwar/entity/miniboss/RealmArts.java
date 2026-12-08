@@ -262,7 +262,12 @@ public final class RealmArts {
                 return;
             }
             Vec3 g = ground(level, this.from.add(this.dir.scale(2.0 + 2.0 * k)));
-            SpellFxEntity.create(level, this.eruption, g, null, this.eruptionColor, 20, this.eruptionSize).param(0.35f).spawn();
+            SpellFxEntity eruption = SpellFxEntity.create(level, this.eruption, g, null, this.eruptionColor, 20, this.eruptionSize).param(0.35f);
+            if (this.eruption == SpellFxEntity.Kind.COG) {
+                // (die Sägeblätter stehen längs der Spur)
+                eruption.setYRot((float) Math.toDegrees(Math.atan2(-this.dir.x, this.dir.z)));
+            }
+            eruption.spawn();
             level.sendParticles(this.look.particle(), g.x, g.y + 0.4, g.z, 10, 0.4, 0.3, 0.4, 0.06);
             MiniBossCore core = core(this.boss);
             if (k % 2 == 0) {
@@ -351,6 +356,15 @@ public final class RealmArts {
 
         @Override
         public void tick(ServerLevel level, LivingEntity target, int t) {
+            // seit 3.3.6: ein Zahnrad stürzt herab – es erscheint so viele Ticks vor dem Einschlag, wie es fällt
+            int lead = this.impact == SpellFxEntity.Kind.COG ? SpellFxEntity.COG_FALL : 0;
+            if (lead > 0 && t >= this.windup - lead && (t - this.windup + lead) % 4 == 0) {
+                int j = (t - this.windup + lead) / 4;
+                if (j < this.spots.size()) {
+                    SpellFxEntity.create(level, SpellFxEntity.Kind.COG, this.spots.get(j), null, this.look.color(), 34, (float) this.radius * 0.75f)
+                            .param(4.5f).spawn();
+                }
+            }
             if (t < this.windup) {
                 this.boss.getLookControl().setLookAt(target, 30.0f, 30.0f);
                 return;
@@ -363,13 +377,16 @@ public final class RealmArts {
                 return;
             }
             Vec3 s = this.spots.get(i);
-            SpellFxEntity fx = SpellFxEntity.create(level, this.impact, s.add(0.0, 0.05, 0.0), null, this.look.color(), 16, (float) this.radius * 0.6f);
-            if (this.impact == SpellFxEntity.Kind.PILLAR) {
-                fx.param(4.0f);
-            } else if (this.impact == SpellFxEntity.Kind.SHOCKWAVE) {
-                fx.param(0.12f);
+            if (lead == 0) {
+                SpellFxEntity fx = SpellFxEntity.create(level, this.impact, s.add(0.0, 0.05, 0.0), null, this.look.color(), 16,
+                        (float) this.radius * 0.6f);
+                if (this.impact == SpellFxEntity.Kind.PILLAR) {
+                    fx.param(4.0f);
+                } else if (this.impact == SpellFxEntity.Kind.SHOCKWAVE) {
+                    fx.param(0.12f);
+                }
+                fx.spawn();
             }
-            fx.spawn();
             level.sendParticles(this.look.particle(), s.x, s.y + 0.5, s.z, 24, this.radius * 0.35, 0.4, this.radius * 0.35, 0.06);
             MiniBossCore core = core(this.boss);
             core.sound(this.look.strike(), 1.8f, this.look.pitch() + i * 0.04f);
@@ -637,7 +654,9 @@ public final class RealmArts {
             MiniBossCore core = core(this.boss);
             core.sound(this.look.strike(), 2.0f, this.look.pitch());
             for (LivingEntity victim : core.foesAround(this.at, 1.7, 1.5, 3.0)) {
-                SpellFxEntity.create(level, this.cage, victim.position(), null, this.look.color(), this.hold, 1.0f).param(0.25f).anchor(victim).spawn();
+                // (eine Blase ist so groß wie ihr Durchmesser – sie umschließt ihn ganz)
+                float size = this.cage == SpellFxEntity.Kind.BUBBLE ? victim.getBbHeight() * 1.3f : 1.0f;
+                SpellFxEntity.create(level, this.cage, victim.position(), null, this.look.color(), this.hold, size).param(0.25f).anchor(victim).spawn();
                 victim.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, this.hold, 6), this.boss);
                 victim.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.JUMP_BOOST, this.hold, 128), this.boss);
                 victim.setDeltaMovement(Vec3.ZERO);

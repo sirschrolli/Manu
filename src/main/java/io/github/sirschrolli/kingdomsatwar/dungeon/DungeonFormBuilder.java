@@ -65,6 +65,8 @@ final class DungeonFormBuilder {
             case TOMB -> Blocks.STRIPPED_DARK_OAK_LOG;
             case NEST -> Blocks.DARK_OAK_LOG;
             case FUNGAL -> Blocks.MUSHROOM_STEM;
+            // seit 3.3.6: im Uhrwerk Träger aus Bronze
+            case CLOCKWORK -> io.github.sirschrolli.kingdomsatwar.registry.ClockTower.CLOCK_BRONZE.base().get();
         };
         BlockState state = log.defaultBlockState();
         return state.hasProperty(RotatedPillarBlock.AXIS) ? state.setValue(RotatedPillarBlock.AXIS, axis) : state;
@@ -88,6 +90,9 @@ final class DungeonFormBuilder {
             // seit 3.3.5: Stein und Moos, Tuff und hier und da ein Pilzhut im Fels
             case FUNGAL -> (roll < 40 ? Blocks.STONE : roll < 62 ? Blocks.MOSS_BLOCK : roll < 80 ? Blocks.TUFF : roll < 93 ? Blocks.MOSSY_COBBLESTONE
                     : Blocks.BROWN_MUSHROOM_BLOCK).defaultBlockState();
+            // seit 3.3.6: Stein und Tiefenschiefer, Tuff, und hier und da eine Kupferader
+            case CLOCKWORK -> (roll < 40 ? Blocks.STONE : roll < 64 ? Blocks.DEEPSLATE : roll < 80 ? Blocks.TUFF : roll < 94 ? Blocks.ANDESITE
+                    : Blocks.DEEPSLATE_COPPER_ORE).defaultBlockState();
         };
     }
 
@@ -102,6 +107,7 @@ final class DungeonFormBuilder {
             case TOMB -> (roll < 55 ? Blocks.SANDSTONE : roll < 85 ? Blocks.SMOOTH_SANDSTONE : Blocks.TERRACOTTA).defaultBlockState();
             case NEST -> (roll < 50 ? Blocks.COARSE_DIRT : roll < 80 ? Blocks.ROOTED_DIRT : Blocks.MOSS_BLOCK).defaultBlockState();
             case FUNGAL -> (roll < 45 ? Blocks.MYCELIUM : roll < 75 ? Blocks.MOSS_BLOCK : Blocks.COARSE_DIRT).defaultBlockState();
+            case CLOCKWORK -> (roll < 50 ? Blocks.STONE : roll < 80 ? Blocks.COBBLED_DEEPSLATE : Blocks.TUFF).defaultBlockState();
         };
     }
 
@@ -638,6 +644,7 @@ final class DungeonFormBuilder {
                     case SUNKEN, TOMB -> Blocks.SAND.defaultBlockState();
                     case NEST -> (DungeonStyle.roll(x, 1, z) < 60 ? Blocks.MOSS_BLOCK : Blocks.ROOTED_DIRT).defaultBlockState();
                     case FUNGAL -> (DungeonStyle.roll(x, 1, z) < 55 ? Blocks.MYCELIUM : Blocks.MOSS_BLOCK).defaultBlockState();
+                    case CLOCKWORK -> (DungeonStyle.roll(x, 1, z) < 60 ? Blocks.MOSS_BLOCK : Blocks.COARSE_DIRT).defaultBlockState();
                 };
                 this.set(x, y0 - 1, z, ground);
                 int roll = DungeonStyle.roll(x, 2, z);
@@ -657,6 +664,10 @@ final class DungeonFormBuilder {
                             : roll < 22 ? io.github.sirschrolli.kingdomsatwar.registry.ModBlocks.GLOWCAP.get().defaultBlockState()
                             : roll < 26 ? Blocks.MOSS_CARPET.defaultBlockState()
                             : roll < 28 ? io.github.sirschrolli.kingdomsatwar.registry.FungalGear.PUFFBALL.get().defaultBlockState() : null;
+                    // (seit 3.3.6: im Uhrwerk ein Garten des Uhrmachers – Farn und Moos, Kupferstäbe wie Halme, hier und da eine Sprungfeder)
+                    case CLOCKWORK -> roll < 7 ? Blocks.LIGHTNING_ROD.waxed().exposed().defaultBlockState()
+                            : roll < 14 ? Blocks.FERN.defaultBlockState() : roll < 19 ? Blocks.MOSS_CARPET.defaultBlockState()
+                            : roll < 21 ? io.github.sirschrolli.kingdomsatwar.registry.ClockworkGear.SPRING_PLATE.get().defaultBlockState() : null;
                 };
                 if (plant != null) {
                     this.set(x, y0, z, plant);
@@ -873,6 +884,8 @@ final class DungeonFormBuilder {
                         case NEST -> Blocks.COBWEB.defaultBlockState();
                         // seit 3.3.5: in der Pilzhöhle liegen unten Boviste – wer hineinfällt, dem puffen sie Sporen ins Gesicht
                         case FUNGAL -> io.github.sirschrolli.kingdomsatwar.registry.FungalGear.PUFFBALL.get().defaultBlockState();
+                        // seit 3.3.6: im Uhrwerk liegen unten Sprungfedern – sie fangen den Sturz und schleudern wieder hinauf
+                        case CLOCKWORK -> io.github.sirschrolli.kingdomsatwar.registry.ClockworkGear.SPRING_PLATE.get().defaultBlockState();
                     };
                     this.set(x, y0 - depth, z, bottom);
                     if (this.d.theme == DungeonTheme.TOMB) {

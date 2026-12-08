@@ -372,6 +372,8 @@ public final class DungeonCollapse {
             case TOMB -> new Block[] {Blocks.SANDSTONE, Blocks.SAND, Blocks.CUT_SANDSTONE, Blocks.SAND, Blocks.SMOOTH_SANDSTONE};
             case NEST -> new Block[] {Blocks.PACKED_MUD, Blocks.COARSE_DIRT, Blocks.ROOTED_DIRT, Blocks.COBWEB, Blocks.MUD_BRICKS};
             case FUNGAL -> new Block[] {Blocks.MOSSY_COBBLESTONE, Blocks.COARSE_DIRT, Blocks.STONE, Blocks.MOSS_BLOCK, Blocks.BROWN_MUSHROOM_BLOCK};
+            case CLOCKWORK -> new Block[] {Blocks.POLISHED_DEEPSLATE, Blocks.COBBLED_DEEPSLATE, Blocks.STONE_BRICKS, Blocks.GRAVEL,
+                    Blocks.CUT_COPPER.waxed().weathered()};
         };
         long h = pos.asLong() * 0x9E3779B97F4A7C15L;
         return mix[(int) Math.floorMod(h >>> 33, (long) mix.length)].defaultBlockState();

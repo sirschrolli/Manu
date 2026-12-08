@@ -79,7 +79,8 @@ final class DungeonMonsterGameTests {
 
     /**
      * Die Gegner (in der Reihenfolge der Dungeonarten; seit 3.3.3 achtzehn mit Skarabäus und Sandgeist, seit 3.3.4 zwanzig mit Spinnling
-     * und Weberin).
+     * und Weberin, seit 3.3.5 zweiundzwanzig mit Sporenbovist und Schreitpilz, seit 3.3.6 vierundzwanzig mit Aufziehsoldat und
+     * Zahnradroller).
      */
     static List<Supplier<? extends EntityType<? extends Mob>>> all() {
         return List.of(ModEntities.GRAVE_WARDEN, ModEntities.CRYPT_CRAWLER, ModEntities.BONE_CALLER, ModEntities.WAILING_SPIRIT,
@@ -87,7 +88,7 @@ final class DungeonMonsterGameTests {
                 ModEntities.FROST_SPIRIT, ModEntities.ICE_SPIDER, ModEntities.RIME_WOLF, ModEntities.FROST_TORTOISE,
                 ModEntities.SHELL_WARRIOR, ModEntities.DEEP_EEL, ModEntities.CORAL_GOLEM, ModEntities.SILT_KRAKEN,
                 ModEntities.SCARAB, ModEntities.SAND_WRAITH, ModEntities.SPIDERLING, ModEntities.WEB_WEAVER, ModEntities.SPORE_PUFFER,
-                ModEntities.SHROOM_WALKER);
+                ModEntities.SHROOM_WALKER, ModEntities.CLOCKWORK_SOLDIER, ModEntities.GEAR_ROLLER);
     }
 
     /** Ein freies, ebenes Feld (Stein, darüber Luft) und keine Wesen darauf. */
@@ -370,9 +371,11 @@ final class DungeonMonsterGameTests {
                 case TOMB -> 16;
                 case NEST -> 18;
                 case FUNGAL -> 20;
+                case CLOCKWORK -> 22;
                 default -> theme.ordinal() * 4;
             };
-            int to = theme == DungeonTheme.TOMB || theme == DungeonTheme.NEST || theme == DungeonTheme.FUNGAL ? from + 2 : from + 4;
+            int to = theme == DungeonTheme.TOMB || theme == DungeonTheme.NEST || theme == DungeonTheme.FUNGAL || theme == DungeonTheme.CLOCKWORK
+                    ? from + 2 : from + 4;
             for (int i = from; i < to; i++) {
                 EntityType<? extends Mob> own = types.get(i).get();
                 helper.assertTrue(seen.contains(own), theme + ": " + EntityType.getKey(own).getPath() + " lauert nie");

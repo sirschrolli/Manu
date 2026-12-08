@@ -303,6 +303,8 @@ public final class DungeonTraps {
             case NEST -> ParticleTypes.ITEM_COBWEB;
             // seit 3.3.5: in der Pilzhöhle pufft die Düse Sporen – schwindelig und schwer
             case FUNGAL -> new net.minecraft.core.particles.DustParticleOptions(0x9A7A4A, 1.6f);
+            // seit 3.3.6: im Uhrwerk zischt aus der Düse kochender Dampf – er verbrüht und stößt hoch
+            case CLOCKWORK -> ParticleTypes.CLOUD;
         };
         if (warn) {
             realm.sendParticles(theme == DungeonTheme.FORGE ? ParticleTypes.SMOKE : main, x, y + 0.1, z, 2, 0.15, 0.05, 0.15, 0.01);
@@ -353,6 +355,15 @@ public final class DungeonTraps {
                     living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 50, 1, false, false, false));
                     living.hurtServer(realm, trap(realm), 1.0f);
                 }
+                case CLOCKWORK -> {
+                    if (living.hurtServer(realm, trap(realm), 2.0f)) {
+                        living.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0, false, false, false));
+                        living.setDeltaMovement(living.getDeltaMovement().add(0.0, 0.5, 0.0));
+                        if (living instanceof ServerPlayer player) {
+                            player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(player));
+                        }
+                    }
+                }
             }
         }
         if (!silent && realm.getGameTime() % 8 == 0) {
@@ -364,6 +375,7 @@ public final class DungeonTraps {
                 case TOMB -> SoundEvents.SAND_BREAK;
                 case NEST -> SoundEvents.SPIDER_AMBIENT;
                 case FUNGAL -> SoundEvents.PUFFER_FISH_BLOW_OUT;
+                case CLOCKWORK -> SoundEvents.LAVA_EXTINGUISH;
             };
             realm.playSound(null, pos.above(), sound, SoundSource.BLOCKS, 0.4f, 0.8f + realm.getRandom().nextFloat() * 0.3f);
         }

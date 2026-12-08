@@ -55,6 +55,12 @@ public final class DungeonMonsters {
     // die Herren der Pilzhöhle (seit 3.3.5)
     public static final DeferredItem<SpawnEggItem> FUNGAL_COLOSSUS_SPAWN_EGG = egg("fungal_colossus", () -> ModEntities.FUNGAL_COLOSSUS.get());
     public static final DeferredItem<SpawnEggItem> MYCELIUM_MOTHER_SPAWN_EGG = egg("mycelium_mother", () -> ModEntities.MYCELIUM_MOTHER.get());
+    // Uhrwerk (seit 3.3.6)
+    public static final DeferredItem<SpawnEggItem> CLOCKWORK_SOLDIER_SPAWN_EGG = egg("clockwork_soldier", () -> ModEntities.CLOCKWORK_SOLDIER.get());
+    public static final DeferredItem<SpawnEggItem> GEAR_ROLLER_SPAWN_EGG = egg("gear_roller", () -> ModEntities.GEAR_ROLLER.get());
+    // die Herren des Uhrwerks (seit 3.3.6)
+    public static final DeferredItem<SpawnEggItem> BRASS_SENTINEL_SPAWN_EGG = egg("brass_sentinel", () -> ModEntities.BRASS_SENTINEL.get());
+    public static final DeferredItem<SpawnEggItem> CLOCKMAKER_SPAWN_EGG = egg("clockmaker", () -> ModEntities.CLOCKMAKER.get());
 
     public static List<DeferredItem<SpawnEggItem>> spawnEggs() {
         return List.of(GRAVE_WARDEN_SPAWN_EGG, CRYPT_CRAWLER_SPAWN_EGG, BONE_CALLER_SPAWN_EGG, WAILING_SPIRIT_SPAWN_EGG, SLAG_GOLEM_SPAWN_EGG,
@@ -62,7 +68,8 @@ public final class DungeonMonsters {
                 FROST_TORTOISE_SPAWN_EGG, SHELL_WARRIOR_SPAWN_EGG, DEEP_EEL_SPAWN_EGG, CORAL_GOLEM_SPAWN_EGG, SILT_KRAKEN_SPAWN_EGG,
                 SCARAB_SPAWN_EGG, SAND_WRAITH_SPAWN_EGG, JACKAL_WARDEN_SPAWN_EGG, SAND_PHARAOH_SPAWN_EGG, SPIDERLING_SPAWN_EGG,
                 WEB_WEAVER_SPAWN_EGG, SPIDER_KNIGHT_SPAWN_EGG, SPIDER_QUEEN_SPAWN_EGG, SPORE_PUFFER_SPAWN_EGG, SHROOM_WALKER_SPAWN_EGG,
-                FUNGAL_COLOSSUS_SPAWN_EGG, MYCELIUM_MOTHER_SPAWN_EGG);
+                FUNGAL_COLOSSUS_SPAWN_EGG, MYCELIUM_MOTHER_SPAWN_EGG, CLOCKWORK_SOLDIER_SPAWN_EGG, GEAR_ROLLER_SPAWN_EGG, BRASS_SENTINEL_SPAWN_EGG,
+                CLOCKMAKER_SPAWN_EGG);
     }
 
     private static DeferredItem<SpawnEggItem> egg(String name, Supplier<EntityType<? extends Mob>> type) {

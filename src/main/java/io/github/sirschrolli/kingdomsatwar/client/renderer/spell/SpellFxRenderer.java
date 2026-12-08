@@ -56,6 +56,13 @@ public class SpellFxRenderer extends EntityRenderer<SpellFxEntity, SpellFxRender
     private static final RenderType BUBBLE_TYPE = RenderTypes.entityTranslucentEmissive(BUBBLE);
     private static final RenderType CORE_TYPE = RenderTypes.entityTranslucent(CORE);
     private static final RenderType SWIRL_TYPE = RenderTypes.entityTranslucent(SWIRL);
+    /** Seit 3.3.6: das Zahnrad des Uhrwerks – die Scheibe (mit Zähnen, Speichen und Nabe) und der Kranz. */
+    private static final RenderType COG_TYPE = RenderTypes.entityCutout(KingdomsAtWar.id("textures/entity/spell/cog.png"));
+    private static final RenderType COG_RIM_TYPE = RenderTypes.entityCutout(KingdomsAtWar.id("textures/entity/spell/cog_rim.png"));
+    /** Zahl der Zähne eines Zahnrads, der Fußkreis (Anteil am Halbmesser) und die halbe Breite eines Zahnkopfs (Grad). */
+    private static final int COG_TEETH = 12;
+    private static final float COG_ROOT = 0.8f;
+    private static final float COG_TOOTH = 7.0f;
 
     private final SpellFxModels.Spike spike;
     private final SpellFxModels.Fist fist;
@@ -151,6 +158,7 @@ public class SpellFxRenderer extends EntityRenderer<SpellFxEntity, SpellFxRender
                     Mth.clamp((state.life - state.age) / 3.0f, 0.0f, 1.0f));
             case CRYSTAL -> this.model(this.crystal, "moon_crystal", false, state, poseStack, collector, 1.0f);
             case CORAL -> this.model(this.crystal, "coral_spike", false, state, poseStack, collector, 1.0f);
+            case COG -> this.cog(state, poseStack, collector);
         }
         poseStack.popPose();
         super.submit(state, poseStack, collector, camera);
@@ -685,6 +693,102 @@ public class SpellFxRenderer extends EntityRenderer<SpellFxEntity, SpellFxRender
             float v1 = (i + 1) / (float) sides * outer * 0.6f;
             quadTwoSided(pose, buffer, i0, o0, o1, i1, 0.0f, 1.0f, v0, v1, color, FULL_BRIGHT);
         }
+    }
+
+    // =====================================================================================
+    // Zahnrad (seit 3.3.6)
+    // =====================================================================================
+
+    /**
+     * Zahnrad: ein Messingrad mit zwölf Zähnen, hochkant (die Scheibe steht in Blickrichtung). Ab Zusatz 1 stürzt es aus dieser Höhe
+     * herab und dreht sich dabei wild, schlägt ein, neigt sich und bleibt im Boden stecken, bis es versinkt; darunter bricht es wie ein
+     * Sägeblatt aus dem Boden, kreist und versinkt wieder.
+     */
+    private void cog(SpellFxRenderState s, PoseStack poseStack, SubmitNodeCollector collector) {
+        float r = s.size;
+        float sink = ease(Mth.clamp((s.age - (s.life - 6.0f)) / 6.0f, 0.0f, 1.0f));
+        float y;
+        float spin;
+        float tilt;
+        if (s.param >= 1.0f) {
+            float f = Mth.clamp(s.age / SpellFxEntity.COG_FALL, 0.0f, 1.0f);
+            float landed = Math.max(0.0f, s.age - SpellFxEntity.COG_FALL);
+            y = r * 0.55f + s.param * (1.0f - f * f) - r * 1.4f * sink;
+            // im Fall dreht es sich wild, nach dem Einschlag läuft es aus und neigt sich (es federt noch ein wenig nach)
+            spin = s.age * 45.0f + (f >= 1.0f ? 50.0f * (1.0f - (float) Math.exp(-landed * 0.3f)) - landed * 45.0f : 0.0f);
+            tilt = f < 1.0f ? 0.0f
+                    : 14.0f * (1.0f - (float) Math.exp(-landed * 0.6f)) + 4.0f * Mth.sin(landed * 1.4f) * (float) Math.exp(-landed * 0.35f);
+        } else {
+            y = -r + r * 1.45f * ease(s.age / 4.0f) - r * 1.5f * sink;
+            spin = s.age * 32.0f;
+            tilt = 0.0f;
+        }
+        float half = r * 0.12f;
+        int light = s.lightCoords;
+        poseStack.pushPose();
+        poseStack.rotate(Axis.YP.rotationDegrees(180.0f - s.yaw));
+        poseStack.translate(0.0f, y, 0.0f);
+        poseStack.rotate(Axis.ZP.rotationDegrees(tilt));
+        poseStack.rotate(Axis.XP.rotationDegrees(spin));
+        collector.submitCustomGeometry(poseStack, COG_TYPE, (pose, buffer) -> cogFaces(pose, buffer, r, half, light));
+        collector.submitCustomGeometry(poseStack, COG_RIM_TYPE, (pose, buffer) -> cogRim(pose, buffer, r, half, light));
+        poseStack.popPose();
+    }
+
+    /** Die beiden Seiten der Scheibe (in der Ebene aus Y und Z, die Achse ist X). */
+    private static void cogFaces(PoseStack.Pose pose, VertexConsumer buffer, float r, float half, int light) {
+        for (int side = -1; side <= 1; side += 2) {
+            float x = side * half;
+            litVertex(buffer, pose, x, -r, -r, 0.0f, 1.0f, light, side, 0.0f, 0.0f);
+            litVertex(buffer, pose, x, r, -r, 0.0f, 0.0f, light, side, 0.0f, 0.0f);
+            litVertex(buffer, pose, x, r, r, 1.0f, 0.0f, light, side, 0.0f, 0.0f);
+            litVertex(buffer, pose, x, -r, r, 1.0f, 1.0f, light, side, 0.0f, 0.0f);
+        }
+    }
+
+    /** Der Kranz: Köpfe und Flanken der Zähne und der Grund zwischen ihnen (passend zu den Zähnen der Scheibe). */
+    private static void cogRim(PoseStack.Pose pose, VertexConsumer buffer, float r, float half, int light) {
+        float root = r * COG_ROOT;
+        float step = Mth.TWO_PI / COG_TEETH;
+        float tooth = COG_TOOTH * Mth.DEG_TO_RAD;
+        for (int i = 0; i < COG_TEETH; i++) {
+            float a = i * step;
+            cogBand(pose, buffer, r, a - tooth, a + tooth, half, light);
+            cogFlank(pose, buffer, root, r, a - tooth, half, light);
+            cogFlank(pose, buffer, root, r, a + tooth, half, light);
+            cogBand(pose, buffer, root, a + tooth, a + step - tooth, half, light);
+        }
+    }
+
+    private static void cogBand(PoseStack.Pose pose, VertexConsumer buffer, float radius, float a0, float a1, float half, int light) {
+        float z0 = Mth.cos(a0) * radius;
+        float y0 = Mth.sin(a0) * radius;
+        float z1 = Mth.cos(a1) * radius;
+        float y1 = Mth.sin(a1) * radius;
+        float ny = Mth.sin((a0 + a1) * 0.5f);
+        float nz = Mth.cos((a0 + a1) * 0.5f);
+        float v = (a1 - a0) * radius;
+        litVertex(buffer, pose, -half, y0, z0, 0.0f, 0.0f, light, 0.0f, ny, nz);
+        litVertex(buffer, pose, half, y0, z0, 1.0f, 0.0f, light, 0.0f, ny, nz);
+        litVertex(buffer, pose, half, y1, z1, 1.0f, v, light, 0.0f, ny, nz);
+        litVertex(buffer, pose, -half, y1, z1, 0.0f, v, light, 0.0f, ny, nz);
+    }
+
+    private static void cogFlank(PoseStack.Pose pose, VertexConsumer buffer, float r0, float r1, float a, float half, int light) {
+        float c = Mth.cos(a);
+        float s = Mth.sin(a);
+        float v = r1 - r0;
+        litVertex(buffer, pose, -half, s * r0, c * r0, 0.0f, 0.0f, light, 0.0f, c, -s);
+        litVertex(buffer, pose, half, s * r0, c * r0, 1.0f, 0.0f, light, 0.0f, c, -s);
+        litVertex(buffer, pose, half, s * r1, c * r1, 1.0f, v, light, 0.0f, c, -s);
+        litVertex(buffer, pose, -half, s * r1, c * r1, 0.0f, v, light, 0.0f, c, -s);
+    }
+
+    /** Ein Eckpunkt mit eigener Flächennormale (für beleuchtete, feste Körper wie das Zahnrad). */
+    private static void litVertex(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, float u, float v, int light, float nx,
+            float ny, float nz) {
+        buffer.addVertex(pose, x, y, z).setColor(0xFFFFFFFF).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
+                .setNormal(pose, nx, ny, nz);
     }
 
     // =====================================================================================

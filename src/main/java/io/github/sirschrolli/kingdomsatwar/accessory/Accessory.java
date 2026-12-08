@@ -108,7 +108,12 @@ public enum Accessory {
      * Seit 3.3.5: Myzelamulett (Pilzhöhle): +2 Leben; wer auf Erde, Moos, Myzel oder Gras steht, heilt langsam (das Geflecht unter ihm
      * nährt ihn), und Übelkeit wirkt nicht (außer von Bossen).
      */
-    MYCEL_AMULET("mycel_amulet", AccessorySlot.NECKLACE, Rarity.EPIC, MAX_HEALTH, 2.0);
+    MYCEL_AMULET("mycel_amulet", AccessorySlot.NECKLACE, Rarity.EPIC, MAX_HEALTH, 2.0),
+    /**
+     * Seit 3.3.6: Taschenuhr (Uhrwerk), am Gürtel getragen: ein wenig schneller; trifft dich ein Gegner, bleibt um dich die Zeit
+     * stehen – alle Feinde ringsum werden kurz fast reglos (dann braucht die Uhr eine halbe Minute, bis sie wieder aufgezogen ist).
+     */
+    POCKET_WATCH("pocket_watch", AccessorySlot.BELT, Rarity.EPIC, MOVEMENT_SPEED, 0.04);
 
     private final String id;
     private final AccessorySlot slot;
@@ -148,7 +153,7 @@ public enum Accessory {
     public boolean dungeon() {
         return switch (this) {
             case TRAP_FINDER_AMULET, MIRROR_RING, TRUTH_TALISMAN, DEATHWATCH_RING, FORGE_HEART, FROST_HEART, ABYSS_PEARL, SCARAB_AMULET,
-                    WEAVER_RING, MYCEL_AMULET -> true;
+                    WEAVER_RING, MYCEL_AMULET, POCKET_WATCH -> true;
             default -> false;
         };
     }

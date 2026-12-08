@@ -88,7 +88,13 @@ public class SpellFxEntity extends Entity {
          */
         ECHO,
         /** Ein Kokon aus Spinnenseide um ein Wesen (die Spinnen des Nests, seit 3.3.4). Größe = Maßstab. */
-        WEB;
+        WEB,
+        /**
+         * Ein Zahnrad aus Messing, hochkant, das sich dreht (das Uhrwerk, seit 3.3.6). Zusatz ab 1: es stürzt aus dieser Höhe herab
+         * ({@link #COG_FALL} Ticks lang), schlägt ein und bleibt schräg im Boden stecken; darunter bricht es wie ein Sägeblatt aus dem
+         * Boden, kreist und versinkt wieder. Größe = Halbmesser.
+         */
+        COG;
 
         public static Kind of(int index) {
             return values()[Mth.clamp(index, 0, values().length - 1)];
@@ -99,6 +105,8 @@ public class SpellFxEntity extends Entity {
     public static final int AETHER = 255;
     /** So weit (Blöcke) eilt die Mitte einer Mondsichel ihren Spitzen voraus. */
     public static final float CRESCENT_BULGE = 1.1f;
+    /** So lange (Ticks) stürzt ein Zahnrad herab, bis es einschlägt. */
+    public static final int COG_FALL = 4;
     /** So hoch (Blöcke über dem Boden) reicht ein Bebenring; wer im Sprung höher ist, bleibt unversehrt. */
     public static final float SHOCKWAVE_HEIGHT = 0.9f;
 
@@ -395,6 +403,20 @@ public class SpellFxEntity extends Entity {
                     this.groundBurst(size * 0.9, 10);
                 }
             }
+            case COG -> {
+                // seit 3.3.6: wo es einschlägt oder aus dem Boden bricht, spritzt der Boden, und Funken stieben
+                if (t == (this.param() >= 1.0f ? COG_FALL : 1)) {
+                    this.groundBurst(size * 1.2, 18);
+                    for (int i = 0; i < 8; i++) {
+                        level.addParticle(ParticleTypes.CRIT, this.getX() + (this.random.nextDouble() - 0.5) * size, this.getY() + 0.3,
+                                this.getZ() + (this.random.nextDouble() - 0.5) * size, (this.random.nextDouble() - 0.5) * 0.5, 0.25,
+                                (this.random.nextDouble() - 0.5) * 0.5);
+                    }
+                }
+                if (t == life - 6) {
+                    this.groundBurst(size * 0.8, 8);
+                }
+            }
             case SPIKE, FIST, VINE -> {
                 if (t == 1) {
                     this.groundBurst(size * (this.kind() == Kind.FIST ? 1.4 : 0.9), 18);
@@ -606,6 +628,7 @@ public class SpellFxEntity extends Entity {
             case VORTEX -> box.inflate(size * 1.3 + 1.0);
             case SHOCKWAVE, ECHO -> box.inflate(size + this.param() * this.life() + 1.0, 2.0, size + this.param() * this.life() + 1.0);
             case CIRCLE, CAST_CIRCLE -> box.inflate(size + 0.5, 1.0, size + 0.5);
+            case COG -> box.inflate(size + 1.0, size + 1.0, size + 1.0).expandTowards(0.0, Math.max(0.0f, this.param()), 0.0);
             default -> box.inflate(Math.max(2.0, size * 2.5), 3.5 * Math.max(1.0, size), Math.max(2.0, size * 2.5));
         };
     }

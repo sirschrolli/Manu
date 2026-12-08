@@ -26,7 +26,9 @@ import org.jspecify.annotations.Nullable;
  *     <li>{@link #NEST} (seit 3.3.4) – das Spinnennest: Wurzeln, Erde und Seide, Netze von Wand zu Wand, Eiersäcke und Kokons – unter
  *     den dunklen Wäldern und Dschungeln;</li>
  *     <li>{@link #FUNGAL} (seit 3.3.5) – die Pilzhöhle: Myzel, Moos und feuchter Stein, Riesenpilze, Leuchtpilze und Sporen in der Luft
- *     – unter den Pilzinseln und den alten Taigas.</li>
+ *     – unter den Pilzinseln und den alten Taigas;</li>
+ *     <li>{@link #CLOCKWORK} (seit 3.3.6) – das Uhrwerk: Bronze, Kupfer und Messing, Zahnräder, Pendel, Zifferblätter und Dampf – unter
+ *     den Bergen und Hochwiesen.</li>
  * </ul>
  */
 public enum DungeonTheme implements StringRepresentable {
@@ -36,7 +38,8 @@ public enum DungeonTheme implements StringRepresentable {
     SUNKEN("sunken"),
     TOMB("tomb"),
     NEST("nest"),
-    FUNGAL("fungal");
+    FUNGAL("fungal"),
+    CLOCKWORK("clockwork");
 
     public static final com.mojang.serialization.Codec<DungeonTheme> CODEC = StringRepresentable.fromEnum(DungeonTheme::values);
 

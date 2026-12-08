@@ -88,6 +88,9 @@ public final class DungeonSpoils {
     /** Seit 3.3.3: die Sonnenbronze des Chepesch – gehärtet in den Gräbern der Wüste. */
     public static final ToolMaterial KHOPESH_MATERIAL = new ToolMaterial(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1600, 8.0f, 3.0f, 15,
             ItemTags.DIAMOND_TOOL_MATERIALS);
+    /** Seit 3.3.6: das Uhrmachermessing des Aufziehschlüssels – zäh und fein gearbeitet. */
+    public static final ToolMaterial BRASS_MATERIAL = new ToolMaterial(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1700, 8.0f, 3.0f, 16,
+            ItemTags.DIAMOND_TOOL_MATERIALS);
 
     public static final ResourceKey<EquipmentAsset> WARDEN_ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID, KingdomsAtWar.id("dungeon_warden"));
     /** Die Wächterrüstung: so fest wie Diamant, etwas zäher. */
@@ -142,9 +145,16 @@ public final class DungeonSpoils {
      */
     public static final DeferredItem<io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SporeClubItem> SPORE_CLUB = weapon("spore_club",
             io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SporeClubItem::new, p -> p.sword(DAGGER_MATERIAL, 4.5f, -3.0f).rarity(Rarity.EPIC));
+    /**
+     * Seit 3.3.6: Aufziehschlüssel (Uhrwerk) – ein Schlüssel aus Messing, so lang wie ein Schwert: Jeder Treffer zieht ihn auf, beim
+     * vierten schnellt die Feder los (mehr Schaden, der Gegner fliegt fort und ist kurz gelähmt).
+     */
+    public static final DeferredItem<io.github.sirschrolli.kingdomsatwar.dungeon.spoils.WindKeyItem> WIND_KEY = weapon("wind_key",
+            io.github.sirschrolli.kingdomsatwar.dungeon.spoils.WindKeyItem::new, p -> p.sword(BRASS_MATERIAL, 3.5f, -2.6f).rarity(Rarity.EPIC));
 
     public static List<DeferredItem<? extends Item>> weapons() {
-        return List.of(CRYPT_BLADE, FROST_SPEAR, TIDE_ANCHOR, GRAVE_SICKLE, EMBER_HAMMER, RIME_BOW, TIDE_DAGGER, KHOPESH, VENOM_FANG, SPORE_CLUB);
+        return List.of(CRYPT_BLADE, FROST_SPEAR, TIDE_ANCHOR, GRAVE_SICKLE, EMBER_HAMMER, RIME_BOW, TIDE_DAGGER, KHOPESH, VENOM_FANG, SPORE_CLUB,
+                WIND_KEY);
     }
 
     /** Der Chepesch: Schaden und Tempo wie ein Schwert (etwas langsamer), dazu der halbe Schwunghieb. */
@@ -170,6 +180,11 @@ public final class DungeonSpoils {
             ModDataComponents.COMPONENTS.registerComponentType("harvested_souls", builder -> builder
                     .persistent(com.mojang.serialization.Codec.intRange(0, GraveSickleItem.MAX_SOULS))
                     .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
+    /** Seit 3.3.6: wie weit ein Aufziehschlüssel aufgezogen ist (0–3). */
+    public static final DeferredHolder<net.minecraft.core.component.DataComponentType<?>, net.minecraft.core.component.DataComponentType<Integer>> WIND =
+            ModDataComponents.COMPONENTS.registerComponentType("wind_up", builder -> builder
+                    .persistent(com.mojang.serialization.Codec.intRange(0, io.github.sirschrolli.kingdomsatwar.dungeon.spoils.WindKeyItem.WINDS))
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
 
     /**
      * Seit 3.2.7: was es nur in den Dungeons einer Art gibt – die Waffen (die drei alten in ihrer Heimat und je eine neue) und das
@@ -187,6 +202,8 @@ public final class DungeonSpoils {
             case NEST -> List.of(VENOM_FANG.get(), AccessoryItems.get(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.WEAVER_RING));
             // seit 3.3.5: die Sporenkeule und das Myzelamulett
             case FUNGAL -> List.of(SPORE_CLUB.get(), AccessoryItems.get(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.MYCEL_AMULET));
+            // seit 3.3.6: der Aufziehschlüssel und die Taschenuhr
+            case CLOCKWORK -> List.of(WIND_KEY.get(), AccessoryItems.get(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.POCKET_WATCH));
         };
     }
 
@@ -248,16 +265,19 @@ public final class DungeonSpoils {
     /** Seit 3.3.5: die Myzelmutter, Endgegnerin der Pilzhöhle. */
     public static final DeferredBlock<DungeonTrophyBlock> MYCELIUM_MOTHER_TROPHY = trophy("mycelium_mother_trophy",
             () -> io.github.sirschrolli.kingdomsatwar.registry.ModEntities.MYCELIUM_MOTHER.get());
+    /** Seit 3.3.6: der Uhrmacher, Endgegner des Uhrwerks. */
+    public static final DeferredBlock<DungeonTrophyBlock> CLOCKMAKER_TROPHY = trophy("clockmaker_trophy",
+            () -> io.github.sirschrolli.kingdomsatwar.registry.ModEntities.CLOCKMAKER.get());
 
     public static List<DeferredBlock<DungeonTrophyBlock>> trophies() {
         return List.of(CRYPT_KING_TROPHY, RUNE_WARDEN_TROPHY, TROLL_FATHER_TROPHY, GHOST_CAPTAIN_TROPHY, SAND_PHARAOH_TROPHY, SPIDER_QUEEN_TROPHY,
-                MYCELIUM_MOTHER_TROPHY);
+                MYCELIUM_MOTHER_TROPHY, CLOCKMAKER_TROPHY);
     }
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DungeonTrophyBlockEntity>> TROPHY_ENTITY =
             ModBlockEntities.BLOCK_ENTITIES.register("dungeon_trophy", () -> new BlockEntityType<>(DungeonTrophyBlockEntity::new,
                     CRYPT_KING_TROPHY.get(), RUNE_WARDEN_TROPHY.get(), TROLL_FATHER_TROPHY.get(), GHOST_CAPTAIN_TROPHY.get(),
-                    SAND_PHARAOH_TROPHY.get(), SPIDER_QUEEN_TROPHY.get(), MYCELIUM_MOTHER_TROPHY.get()));
+                    SAND_PHARAOH_TROPHY.get(), SPIDER_QUEEN_TROPHY.get(), MYCELIUM_MOTHER_TROPHY.get(), CLOCKMAKER_TROPHY.get()));
 
     /** Goldkelch: ein schwerer Kelch mit Rubinen. */
     public static final DeferredBlock<TreasureBlock> GOLDEN_CHALICE = treasure("golden_chalice", TreasureBlock.Kind.CHALICE);

@@ -79,6 +79,7 @@ public final class KingdomsAtWar {
         io.github.sirschrolli.kingdomsatwar.registry.TempleGear.init();      // seit 3.3.0: Fallentempel
         io.github.sirschrolli.kingdomsatwar.registry.NestGear.init();        // seit 3.3.4: Spinnennest
         io.github.sirschrolli.kingdomsatwar.registry.FungalGear.init();      // seit 3.3.5: Pilzhöhlen
+        io.github.sirschrolli.kingdomsatwar.registry.ClockworkGear.init();   // seit 3.3.6: Uhrwerk
         io.github.sirschrolli.kingdomsatwar.registry.Trade.init();           // seit 2.3: Handel
         io.github.sirschrolli.kingdomsatwar.registry.Bounty.init();          // seit 2.3.2: Gesuchte Banditen
         io.github.sirschrolli.kingdomsatwar.registry.Riddles.init();         // seit 2.6.0: Rätsel-Schatzsuche

@@ -443,7 +443,10 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
                 .add(net.minecraft.world.level.biome.Biomes.PALE_GARDEN).add(net.minecraft.world.level.biome.Biomes.JUNGLE)
                 .add(net.minecraft.world.level.biome.Biomes.SPARSE_JUNGLE).add(net.minecraft.world.level.biome.Biomes.BAMBOO_JUNGLE)
                 // seit 3.3.5: die Pilzhöhle auch auf den Pilzinseln (die alten Taigas sind schon dabei)
-                .add(net.minecraft.world.level.biome.Biomes.MUSHROOM_FIELDS);
+                .add(net.minecraft.world.level.biome.Biomes.MUSHROOM_FIELDS)
+                // seit 3.3.6: das Uhrwerk auf den Gipfeln und windigen Hügeln (die Bergwiesen sind schon dabei)
+                .add(net.minecraft.world.level.biome.Biomes.STONY_PEAKS).add(net.minecraft.world.level.biome.Biomes.WINDSWEPT_HILLS)
+                .add(net.minecraft.world.level.biome.Biomes.WINDSWEPT_GRAVELLY_HILLS).add(net.minecraft.world.level.biome.Biomes.WINDSWEPT_FOREST);
         // der Fallentempel (3.3.0): in der Wüste
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.TRAP_TEMPLE)).add(net.minecraft.world.level.biome.Biomes.DESERT);
         // in der Unterwelt: die Aschenesse überall (wie die Festung, die sie ersetzt)

@@ -47,6 +47,12 @@ final class DungeonLang {
                 "Prall und bleich, und bis zum Platzen voller Sporen");
         text.add("lore.kingdomsatwar.puffball.2", "Bump into it and it puffs a cloud in your face – it grows back soon after",
                 "Stößt man ihn an, pufft er einem eine Wolke ins Gesicht – bald darauf wächst er nach");
+        // seit 3.3.6: die Sprungfeder des Uhrwerks
+        text.add("block.kingdomsatwar.spring_plate", "Spring Plate", "Sprungfeder");
+        text.add("lore.kingdomsatwar.spring_plate.1", "A brass plate on a mighty spring – step on it and up you go",
+                "Eine Messingplatte auf einer starken Feder – wer drauftritt, fliegt hinauf");
+        text.add("lore.kingdomsatwar.spring_plate.2", "Sneak to cross it safely; whoever falls onto it is caught unharmed",
+                "Schleichend kommt man heil darüber; wer auf sie fällt, den fängt sie sanft ab");
 
         // die Arten und ihre Welten
         String[][] themes = {
@@ -56,7 +62,8 @@ final class DungeonLang {
                 {"sunken", "Sunken Temple", "Versunkener Tempel"},
                 {"tomb", "Sand Tomb", "Sandgrab"},
                 {"nest", "Spider Nest", "Spinnennest"},
-                {"fungal", "Fungal Cave", "Pilzhöhle"}};
+                {"fungal", "Fungal Cave", "Pilzhöhle"},
+                {"clockwork", "Clockwork", "Uhrwerk"}};
         for (String[] theme : themes) {
             text.add("dungeon.kingdomsatwar.theme." + theme[0], theme[1], theme[2]);
             text.add("biome.kingdomsatwar.dungeon_" + theme[0], theme[1], theme[2]);
@@ -119,8 +126,16 @@ final class DungeonLang {
                 {"fungal", "The Hollow Beneath the Moss", "Die Höhle unter dem Moos"},
                 {"fungal", "The Spore Cathedral", "Die Sporenkathedrale"},
                 {"fungal", "The Witch's Cellar of Morchel", "Der Hexenkeller von Morchel"},
-                {"fungal", "The Mother's Weave", "Das Gewebe der Mutter"}};
-        int[] counter = new int[7];
+                {"fungal", "The Mother's Weave", "Das Gewebe der Mutter"},
+                {"clockwork", "The Clockworks of Zahnfeld", "Das Uhrwerk von Zahnfeld"},
+                {"clockwork", "The Brass Halls", "Die Messinghallen"},
+                {"clockwork", "The Workshop of the Last Hour", "Die Werkstatt der Letzten Stunde"},
+                {"clockwork", "The Pendulum Deeps", "Die Pendeltiefen"},
+                {"clockwork", "The Gearworks of Unruh", "Das Räderwerk von Unruh"},
+                {"clockwork", "The Steam Vaults", "Die Dampfgewölbe"},
+                {"clockwork", "The Hall of a Thousand Clocks", "Die Halle der Tausend Uhren"},
+                {"clockwork", "The Clockmaker's Heart", "Das Herz des Uhrmachers"}};
+        int[] counter = new int[8];
         for (String[] name : names) {
             int t = switch (name[0]) {
                 case "crypt" -> 0;
@@ -129,7 +144,8 @@ final class DungeonLang {
                 case "sunken" -> 3;
                 case "tomb" -> 4;
                 case "nest" -> 5;
-                default -> 6;
+                case "fungal" -> 6;
+                default -> 7;
             };
             text.add("dungeon.kingdomsatwar.name." + name[0] + "." + counter[t]++, name[1], name[2]);
         }
