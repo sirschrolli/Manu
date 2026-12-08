@@ -233,22 +233,32 @@ public final class BasiliskWell {
             }
         }
 
-        /** Ein toter Baum: kahler Stamm mit zwei Ästen. */
+        /** Ein toter Baum: ein schiefer, kahler Stamm, oben abgebrochen, dürre Äste schräg hinauf (Zäune als Zweige). */
         private void deadTree() {
             int tx = 8;
             int tz = -6;
             if (this.b.get(tx, -1, tz).isAir()) {
                 return;
             }
-            BlockState log = Blocks.OAK_LOG.defaultBlockState();
+            BlockState log = Blocks.DARK_OAK_LOG.defaultBlockState();
+            BlockState wood = Blocks.DARK_OAK_WOOD.defaultBlockState();
+            BlockState twig = Blocks.DARK_OAK_FENCE.defaultBlockState();
             for (int y = 0; y <= 4; y++) {
                 this.b.set(tx, y, tz, log);
             }
-            this.b.set(tx + 1, 3, tz, log.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
-            this.b.set(tx + 2, 4, tz, log.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
-            this.b.set(tx - 1, 4, tz, log.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
-            this.b.set(tx, 4, tz + 1, log.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z));
-            this.b.set(tx, 5, tz + 2, log.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z));
+            this.b.set(tx, 5, tz, twig);                                 // oben abgebrochen
+            // drei Äste gabeln sich schräg hinauf: nach Westen, nach Norden, nach Südosten
+            this.b.set(tx - 1, 3, tz, wood);
+            this.b.set(tx - 2, 4, tz, wood);
+            this.b.set(tx - 2, 5, tz, twig);
+            this.b.set(tx - 3, 5, tz, twig);
+            this.b.set(tx, 4, tz - 1, wood);
+            this.b.set(tx, 5, tz - 2, wood);
+            this.b.set(tx, 6, tz - 2, twig);
+            this.b.set(tx + 1, 2, tz + 1, wood);
+            this.b.set(tx + 2, 3, tz + 1, twig);
+            this.b.set(tx + 1, 0, tz, wood);                             // eine Wurzel
+            this.b.set(tx - 1, 0, tz + 1, Blocks.DEAD_BUSH.defaultBlockState());
         }
 
         /** Reste der alten Hofmauer: drei Stücke auf einem Kreis, eins bis drei Blöcke hoch. */
@@ -277,7 +287,7 @@ public final class BasiliskWell {
             if (!this.b.inside(pos)) {
                 return;
             }
-            this.b.set(5, 1, -5, Blocks.DARK_OAK_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, 14));
+            this.b.set(5, 1, -5, Blocks.DARK_OAK_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, 6));
             if (this.b.level.getBlockEntity(pos) instanceof SignBlockEntity sign && sign.getLevel() != null) {
                 var front = net.minecraft.world.level.block.entity.SignTextSlot.FRONT;
                 sign.setText(sign.getText(front).asMutable().setLine(0, Component.translatable("sign.kingdomsatwar.basilisk_well.1"))
@@ -346,8 +356,11 @@ public final class BasiliskWell {
         private BlockState floor(int x, int z) {
             double n = Kit.smooth(this.b, x, z, 2.5, 81);
             float speck = this.b.noise(x, 83, z);
+            if (n > 0.8) {
+                return speck < 0.5f ? Blocks.MOSS_BLOCK.defaultBlockState() : Blocks.MOSSY_COBBLESTONE.defaultBlockState();
+            }
             if (n > 0.72) {
-                return Blocks.MOSS_BLOCK.defaultBlockState();
+                return Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
             }
             if (speck < 0.12f) {
                 return Blocks.GRAVEL.defaultBlockState();
@@ -449,7 +462,7 @@ public final class BasiliskWell {
         /** Die Steinbilder: zwei oben am Brunnen, fünf in der Zisterne, jedes in seiner Haltung. */
         private void statues() {
             // oben: einer, der in den Brunnen sah und die Hand hob; einer, der floh und sich umdrehte
-            this.statue(0, 0, -4, Direction.SOUTH, 0.0f, StoneStatue.FENDING, 0);
+            this.statue(3, 0, 1, Direction.WEST, 10.0f, StoneStatue.FENDING, 0);
             this.statue(-6, 0, 4, Direction.WEST, 20.0f, StoneStatue.FLEEING, 1);
             // unten
             this.statue(2, FLOOR + 1, 5, Direction.SOUTH, -10.0f, StoneStatue.AGHAST, 2);

@@ -49,7 +49,7 @@ public class StatueRenderer extends HumanoidMobRenderer<StoneStatue, CitizenRend
         state.yRot = 0.0f;
         state.xRot = 0.0f;
         state.walkAnimationPos = 0.0f;
-        state.walkAnimationSpeed = pose == StoneStatue.FLEEING ? 1.0f : 0.0f;
+        state.walkAnimationSpeed = pose == StoneStatue.FLEEING ? 0.45f : 0.0f;
         state.rebel = pose == StoneStatue.FENDING ? 1.0f : 0.0f;
         state.yielded = pose == StoneStatue.FALLEN ? 1.0f : 0.0f;
     }

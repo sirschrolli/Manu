@@ -423,6 +423,8 @@ final class Showcase {
                         ExpeditionShowcase.expedition(steps);
                     } else if (scene.equals("geisterdorf")) {
                         GhostShowcase.geisterdorf(steps);
+                    } else if (scene.equals("basilisk")) {
+                        BasiliskShowcase.basilisk(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {
