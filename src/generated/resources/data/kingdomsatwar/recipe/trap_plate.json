@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    "minecraft:smooth_sandstone",
+    "minecraft:smooth_sandstone",
+    "minecraft:stone_pressure_plate"
+  ],
+  "result": {
+    "count": 2,
+    "id": "kingdomsatwar:trap_plate"
+  }
+}

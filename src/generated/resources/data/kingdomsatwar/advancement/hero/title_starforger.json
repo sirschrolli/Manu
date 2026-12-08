@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:hero/title_sunwarden",
+  "criteria": {
+    "reached": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.hero.title_starforger.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:anvil"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hero.title_starforger.title"
+    }
+  },
+  "requirements": [
+    [
+      "reached"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

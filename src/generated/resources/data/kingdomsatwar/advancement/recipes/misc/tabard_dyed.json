@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_tabard": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:tabard"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "kingdomsatwar:tabard_dyed"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_tabard"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kingdomsatwar:tabard_dyed"
+    ]
+  }
+}

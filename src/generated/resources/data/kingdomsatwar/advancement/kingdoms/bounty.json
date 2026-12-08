@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/wanted",
+  "criteria": {
+    "paid": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.bounty.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:captain_ring"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.bounty.title"
+    }
+  },
+  "requirements": [
+    [
+      "paid"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

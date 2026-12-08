@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:hero/title_dragonslayer",
+  "criteria": {
+    "reached": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.hero.title_sunwarden.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:sunflower"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hero.title_sunwarden.title"
+    }
+  },
+  "requirements": [
+    [
+      "reached"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

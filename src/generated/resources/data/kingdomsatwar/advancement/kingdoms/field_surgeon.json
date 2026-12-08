@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/hot_meal",
+  "criteria": {
+    "field_surgeon": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.field_surgeon.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:bandage"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.field_surgeon.title"
+    }
+  },
+  "requirements": [
+    [
+      "field_surgeon"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

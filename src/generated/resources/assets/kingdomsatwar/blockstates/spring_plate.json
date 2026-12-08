@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "sprung=false": {
+      "model": "kingdomsatwar:block/spring_plate"
+    },
+    "sprung=true": {
+      "model": "kingdomsatwar:block/spring_plate_sprung"
+    }
+  }
+}

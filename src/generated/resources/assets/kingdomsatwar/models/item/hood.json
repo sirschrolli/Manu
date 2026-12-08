@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "kingdomsatwar:item/hood",
+    "layer1": "kingdomsatwar:item/hood_overlay"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_coin": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:bronze_coin"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "kingdomsatwar:market_stall"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_coin"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kingdomsatwar:market_stall"
+    ]
+  }
+}

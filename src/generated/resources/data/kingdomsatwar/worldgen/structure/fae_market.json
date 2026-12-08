@@ -1,0 +1,7 @@
+{
+  "type": "kingdomsatwar:site",
+  "biomes": "#kingdomsatwar:has_site/fae_market",
+  "kind": "fae_market",
+  "spawn_overrides": {},
+  "step": "top_layer_modification"
+}

@@ -1,0 +1,7 @@
+{
+  "type": "kingdomsatwar:site",
+  "biomes": "#kingdomsatwar:has_site/ghost_village",
+  "kind": "ghost_village",
+  "spawn_overrides": {},
+  "step": "top_layer_modification"
+}

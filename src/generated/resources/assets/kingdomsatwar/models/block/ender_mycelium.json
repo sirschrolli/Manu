@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/grass_block",
+  "textures": {
+    "bottom": "minecraft:block/end_stone",
+    "overlay": "kingdomsatwar:block/ender_mycelium_side_overlay",
+    "particle": "minecraft:block/end_stone",
+    "side": "minecraft:block/end_stone",
+    "top": "kingdomsatwar:block/ender_mycelium_top"
+  }
+}

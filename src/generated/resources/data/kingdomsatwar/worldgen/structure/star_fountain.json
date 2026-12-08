@@ -1,0 +1,7 @@
+{
+  "type": "kingdomsatwar:site",
+  "biomes": "#kingdomsatwar:has_site/star_fountain",
+  "kind": "star_fountain",
+  "spawn_overrides": {},
+  "step": "top_layer_modification"
+}

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "kingdomsatwar:block/enderwood_plank_slab"
+    },
+    "type=double": {
+      "model": "kingdomsatwar:block/enderwood_planks"
+    },
+    "type=top": {
+      "model": "kingdomsatwar:block/enderwood_plank_slab_top"
+    }
+  }
+}

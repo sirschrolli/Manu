@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "kingdomsatwar:steel_barding",
+    "M": "kingdomsatwar:mithril_ingot"
+  },
+  "pattern": [
+    "M M",
+    "MBM",
+    "M M"
+  ],
+  "result": {
+    "id": "kingdomsatwar:mithril_barding"
+  }
+}

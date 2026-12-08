@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:hero/rank_immortal",
+  "criteria": {
+    "reached": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.hero.title_lightbringer.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:glowstone"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hero.title_lightbringer.title"
+    }
+  },
+  "requirements": [
+    [
+      "reached"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

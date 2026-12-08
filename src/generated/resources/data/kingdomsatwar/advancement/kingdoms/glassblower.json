@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/root",
+  "criteria": {
+    "window": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.glassblower.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:stained_window"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.glassblower.title"
+    }
+  },
+  "requirements": [
+    [
+      "window"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

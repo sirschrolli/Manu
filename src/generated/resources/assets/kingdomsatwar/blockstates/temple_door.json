@@ -1,0 +1,904 @@
+{
+  "variants": {
+    "column=0,facing=east,row=0,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_0_0",
+      "y": 90
+    },
+    "column=0,facing=east,row=0,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_0_1",
+      "y": 90
+    },
+    "column=0,facing=east,row=0,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_0_2",
+      "y": 90
+    },
+    "column=0,facing=east,row=0,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 90
+    },
+    "column=0,facing=east,row=0,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 90
+    },
+    "column=0,facing=east,row=1,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_0_1",
+      "y": 90
+    },
+    "column=0,facing=east,row=1,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_0_2",
+      "y": 90
+    },
+    "column=0,facing=east,row=1,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 90
+    },
+    "column=0,facing=east,row=1,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 90
+    },
+    "column=0,facing=east,row=1,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 90
+    },
+    "column=0,facing=east,row=2,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_0_2",
+      "y": 90
+    },
+    "column=0,facing=east,row=2,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 90
+    },
+    "column=0,facing=east,row=2,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 90
+    },
+    "column=0,facing=east,row=2,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 90
+    },
+    "column=0,facing=east,row=2,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 90
+    },
+    "column=0,facing=east,row=3,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 90
+    },
+    "column=0,facing=east,row=3,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 90
+    },
+    "column=0,facing=east,row=3,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 90
+    },
+    "column=0,facing=east,row=3,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 90
+    },
+    "column=0,facing=east,row=3,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 90
+    },
+    "column=0,facing=north,row=0,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_0_0"
+    },
+    "column=0,facing=north,row=0,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_0_1"
+    },
+    "column=0,facing=north,row=0,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_0_2"
+    },
+    "column=0,facing=north,row=0,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_0_3"
+    },
+    "column=0,facing=north,row=0,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_0_3"
+    },
+    "column=0,facing=north,row=1,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_0_1"
+    },
+    "column=0,facing=north,row=1,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_0_2"
+    },
+    "column=0,facing=north,row=1,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_0_3"
+    },
+    "column=0,facing=north,row=1,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_0_3"
+    },
+    "column=0,facing=north,row=1,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_0_3"
+    },
+    "column=0,facing=north,row=2,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_0_2"
+    },
+    "column=0,facing=north,row=2,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_0_3"
+    },
+    "column=0,facing=north,row=2,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_0_3"
+    },
+    "column=0,facing=north,row=2,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_0_3"
+    },
+    "column=0,facing=north,row=2,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_0_3"
+    },
+    "column=0,facing=north,row=3,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_0_3"
+    },
+    "column=0,facing=north,row=3,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_0_3"
+    },
+    "column=0,facing=north,row=3,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_0_3"
+    },
+    "column=0,facing=north,row=3,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_0_3"
+    },
+    "column=0,facing=north,row=3,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_0_3"
+    },
+    "column=0,facing=south,row=0,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_0_0",
+      "y": 180
+    },
+    "column=0,facing=south,row=0,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_0_1",
+      "y": 180
+    },
+    "column=0,facing=south,row=0,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_0_2",
+      "y": 180
+    },
+    "column=0,facing=south,row=0,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 180
+    },
+    "column=0,facing=south,row=0,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 180
+    },
+    "column=0,facing=south,row=1,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_0_1",
+      "y": 180
+    },
+    "column=0,facing=south,row=1,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_0_2",
+      "y": 180
+    },
+    "column=0,facing=south,row=1,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 180
+    },
+    "column=0,facing=south,row=1,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 180
+    },
+    "column=0,facing=south,row=1,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 180
+    },
+    "column=0,facing=south,row=2,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_0_2",
+      "y": 180
+    },
+    "column=0,facing=south,row=2,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 180
+    },
+    "column=0,facing=south,row=2,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 180
+    },
+    "column=0,facing=south,row=2,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 180
+    },
+    "column=0,facing=south,row=2,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 180
+    },
+    "column=0,facing=south,row=3,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 180
+    },
+    "column=0,facing=south,row=3,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 180
+    },
+    "column=0,facing=south,row=3,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 180
+    },
+    "column=0,facing=south,row=3,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 180
+    },
+    "column=0,facing=south,row=3,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 180
+    },
+    "column=0,facing=west,row=0,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_0_0",
+      "y": 270
+    },
+    "column=0,facing=west,row=0,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_0_1",
+      "y": 270
+    },
+    "column=0,facing=west,row=0,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_0_2",
+      "y": 270
+    },
+    "column=0,facing=west,row=0,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 270
+    },
+    "column=0,facing=west,row=0,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 270
+    },
+    "column=0,facing=west,row=1,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_0_1",
+      "y": 270
+    },
+    "column=0,facing=west,row=1,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_0_2",
+      "y": 270
+    },
+    "column=0,facing=west,row=1,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 270
+    },
+    "column=0,facing=west,row=1,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 270
+    },
+    "column=0,facing=west,row=1,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 270
+    },
+    "column=0,facing=west,row=2,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_0_2",
+      "y": 270
+    },
+    "column=0,facing=west,row=2,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 270
+    },
+    "column=0,facing=west,row=2,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 270
+    },
+    "column=0,facing=west,row=2,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 270
+    },
+    "column=0,facing=west,row=2,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 270
+    },
+    "column=0,facing=west,row=3,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 270
+    },
+    "column=0,facing=west,row=3,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 270
+    },
+    "column=0,facing=west,row=3,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 270
+    },
+    "column=0,facing=west,row=3,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 270
+    },
+    "column=0,facing=west,row=3,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_0_3",
+      "y": 270
+    },
+    "column=1,facing=east,row=0,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_1_0",
+      "y": 90
+    },
+    "column=1,facing=east,row=0,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_1_1",
+      "y": 90
+    },
+    "column=1,facing=east,row=0,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_1_2",
+      "y": 90
+    },
+    "column=1,facing=east,row=0,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 90
+    },
+    "column=1,facing=east,row=0,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 90
+    },
+    "column=1,facing=east,row=1,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_1_1",
+      "y": 90
+    },
+    "column=1,facing=east,row=1,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_1_2",
+      "y": 90
+    },
+    "column=1,facing=east,row=1,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 90
+    },
+    "column=1,facing=east,row=1,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 90
+    },
+    "column=1,facing=east,row=1,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 90
+    },
+    "column=1,facing=east,row=2,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_1_2",
+      "y": 90
+    },
+    "column=1,facing=east,row=2,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 90
+    },
+    "column=1,facing=east,row=2,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 90
+    },
+    "column=1,facing=east,row=2,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 90
+    },
+    "column=1,facing=east,row=2,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 90
+    },
+    "column=1,facing=east,row=3,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 90
+    },
+    "column=1,facing=east,row=3,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 90
+    },
+    "column=1,facing=east,row=3,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 90
+    },
+    "column=1,facing=east,row=3,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 90
+    },
+    "column=1,facing=east,row=3,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 90
+    },
+    "column=1,facing=north,row=0,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_1_0"
+    },
+    "column=1,facing=north,row=0,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_1_1"
+    },
+    "column=1,facing=north,row=0,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_1_2"
+    },
+    "column=1,facing=north,row=0,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_1_3"
+    },
+    "column=1,facing=north,row=0,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_1_3"
+    },
+    "column=1,facing=north,row=1,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_1_1"
+    },
+    "column=1,facing=north,row=1,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_1_2"
+    },
+    "column=1,facing=north,row=1,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_1_3"
+    },
+    "column=1,facing=north,row=1,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_1_3"
+    },
+    "column=1,facing=north,row=1,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_1_3"
+    },
+    "column=1,facing=north,row=2,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_1_2"
+    },
+    "column=1,facing=north,row=2,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_1_3"
+    },
+    "column=1,facing=north,row=2,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_1_3"
+    },
+    "column=1,facing=north,row=2,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_1_3"
+    },
+    "column=1,facing=north,row=2,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_1_3"
+    },
+    "column=1,facing=north,row=3,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_1_3"
+    },
+    "column=1,facing=north,row=3,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_1_3"
+    },
+    "column=1,facing=north,row=3,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_1_3"
+    },
+    "column=1,facing=north,row=3,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_1_3"
+    },
+    "column=1,facing=north,row=3,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_1_3"
+    },
+    "column=1,facing=south,row=0,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_1_0",
+      "y": 180
+    },
+    "column=1,facing=south,row=0,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_1_1",
+      "y": 180
+    },
+    "column=1,facing=south,row=0,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_1_2",
+      "y": 180
+    },
+    "column=1,facing=south,row=0,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 180
+    },
+    "column=1,facing=south,row=0,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 180
+    },
+    "column=1,facing=south,row=1,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_1_1",
+      "y": 180
+    },
+    "column=1,facing=south,row=1,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_1_2",
+      "y": 180
+    },
+    "column=1,facing=south,row=1,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 180
+    },
+    "column=1,facing=south,row=1,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 180
+    },
+    "column=1,facing=south,row=1,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 180
+    },
+    "column=1,facing=south,row=2,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_1_2",
+      "y": 180
+    },
+    "column=1,facing=south,row=2,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 180
+    },
+    "column=1,facing=south,row=2,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 180
+    },
+    "column=1,facing=south,row=2,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 180
+    },
+    "column=1,facing=south,row=2,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 180
+    },
+    "column=1,facing=south,row=3,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 180
+    },
+    "column=1,facing=south,row=3,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 180
+    },
+    "column=1,facing=south,row=3,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 180
+    },
+    "column=1,facing=south,row=3,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 180
+    },
+    "column=1,facing=south,row=3,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 180
+    },
+    "column=1,facing=west,row=0,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_1_0",
+      "y": 270
+    },
+    "column=1,facing=west,row=0,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_1_1",
+      "y": 270
+    },
+    "column=1,facing=west,row=0,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_1_2",
+      "y": 270
+    },
+    "column=1,facing=west,row=0,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 270
+    },
+    "column=1,facing=west,row=0,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 270
+    },
+    "column=1,facing=west,row=1,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_1_1",
+      "y": 270
+    },
+    "column=1,facing=west,row=1,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_1_2",
+      "y": 270
+    },
+    "column=1,facing=west,row=1,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 270
+    },
+    "column=1,facing=west,row=1,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 270
+    },
+    "column=1,facing=west,row=1,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 270
+    },
+    "column=1,facing=west,row=2,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_1_2",
+      "y": 270
+    },
+    "column=1,facing=west,row=2,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 270
+    },
+    "column=1,facing=west,row=2,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 270
+    },
+    "column=1,facing=west,row=2,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 270
+    },
+    "column=1,facing=west,row=2,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 270
+    },
+    "column=1,facing=west,row=3,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 270
+    },
+    "column=1,facing=west,row=3,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 270
+    },
+    "column=1,facing=west,row=3,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 270
+    },
+    "column=1,facing=west,row=3,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 270
+    },
+    "column=1,facing=west,row=3,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_1_3",
+      "y": 270
+    },
+    "column=2,facing=east,row=0,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_2_0",
+      "y": 90
+    },
+    "column=2,facing=east,row=0,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_2_1",
+      "y": 90
+    },
+    "column=2,facing=east,row=0,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_2_2",
+      "y": 90
+    },
+    "column=2,facing=east,row=0,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 90
+    },
+    "column=2,facing=east,row=0,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 90
+    },
+    "column=2,facing=east,row=1,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_2_1",
+      "y": 90
+    },
+    "column=2,facing=east,row=1,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_2_2",
+      "y": 90
+    },
+    "column=2,facing=east,row=1,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 90
+    },
+    "column=2,facing=east,row=1,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 90
+    },
+    "column=2,facing=east,row=1,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 90
+    },
+    "column=2,facing=east,row=2,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_2_2",
+      "y": 90
+    },
+    "column=2,facing=east,row=2,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 90
+    },
+    "column=2,facing=east,row=2,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 90
+    },
+    "column=2,facing=east,row=2,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 90
+    },
+    "column=2,facing=east,row=2,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 90
+    },
+    "column=2,facing=east,row=3,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 90
+    },
+    "column=2,facing=east,row=3,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 90
+    },
+    "column=2,facing=east,row=3,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 90
+    },
+    "column=2,facing=east,row=3,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 90
+    },
+    "column=2,facing=east,row=3,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 90
+    },
+    "column=2,facing=north,row=0,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_2_0"
+    },
+    "column=2,facing=north,row=0,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_2_1"
+    },
+    "column=2,facing=north,row=0,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_2_2"
+    },
+    "column=2,facing=north,row=0,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_2_3"
+    },
+    "column=2,facing=north,row=0,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_2_3"
+    },
+    "column=2,facing=north,row=1,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_2_1"
+    },
+    "column=2,facing=north,row=1,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_2_2"
+    },
+    "column=2,facing=north,row=1,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_2_3"
+    },
+    "column=2,facing=north,row=1,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_2_3"
+    },
+    "column=2,facing=north,row=1,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_2_3"
+    },
+    "column=2,facing=north,row=2,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_2_2"
+    },
+    "column=2,facing=north,row=2,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_2_3"
+    },
+    "column=2,facing=north,row=2,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_2_3"
+    },
+    "column=2,facing=north,row=2,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_2_3"
+    },
+    "column=2,facing=north,row=2,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_2_3"
+    },
+    "column=2,facing=north,row=3,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_2_3"
+    },
+    "column=2,facing=north,row=3,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_2_3"
+    },
+    "column=2,facing=north,row=3,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_2_3"
+    },
+    "column=2,facing=north,row=3,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_2_3"
+    },
+    "column=2,facing=north,row=3,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_2_3"
+    },
+    "column=2,facing=south,row=0,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_2_0",
+      "y": 180
+    },
+    "column=2,facing=south,row=0,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_2_1",
+      "y": 180
+    },
+    "column=2,facing=south,row=0,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_2_2",
+      "y": 180
+    },
+    "column=2,facing=south,row=0,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 180
+    },
+    "column=2,facing=south,row=0,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 180
+    },
+    "column=2,facing=south,row=1,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_2_1",
+      "y": 180
+    },
+    "column=2,facing=south,row=1,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_2_2",
+      "y": 180
+    },
+    "column=2,facing=south,row=1,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 180
+    },
+    "column=2,facing=south,row=1,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 180
+    },
+    "column=2,facing=south,row=1,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 180
+    },
+    "column=2,facing=south,row=2,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_2_2",
+      "y": 180
+    },
+    "column=2,facing=south,row=2,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 180
+    },
+    "column=2,facing=south,row=2,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 180
+    },
+    "column=2,facing=south,row=2,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 180
+    },
+    "column=2,facing=south,row=2,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 180
+    },
+    "column=2,facing=south,row=3,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 180
+    },
+    "column=2,facing=south,row=3,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 180
+    },
+    "column=2,facing=south,row=3,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 180
+    },
+    "column=2,facing=south,row=3,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 180
+    },
+    "column=2,facing=south,row=3,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 180
+    },
+    "column=2,facing=west,row=0,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_2_0",
+      "y": 270
+    },
+    "column=2,facing=west,row=0,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_2_1",
+      "y": 270
+    },
+    "column=2,facing=west,row=0,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_2_2",
+      "y": 270
+    },
+    "column=2,facing=west,row=0,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 270
+    },
+    "column=2,facing=west,row=0,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 270
+    },
+    "column=2,facing=west,row=1,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_2_1",
+      "y": 270
+    },
+    "column=2,facing=west,row=1,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_2_2",
+      "y": 270
+    },
+    "column=2,facing=west,row=1,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 270
+    },
+    "column=2,facing=west,row=1,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 270
+    },
+    "column=2,facing=west,row=1,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 270
+    },
+    "column=2,facing=west,row=2,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_2_2",
+      "y": 270
+    },
+    "column=2,facing=west,row=2,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 270
+    },
+    "column=2,facing=west,row=2,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 270
+    },
+    "column=2,facing=west,row=2,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 270
+    },
+    "column=2,facing=west,row=2,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 270
+    },
+    "column=2,facing=west,row=3,stage=0": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 270
+    },
+    "column=2,facing=west,row=3,stage=1": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 270
+    },
+    "column=2,facing=west,row=3,stage=2": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 270
+    },
+    "column=2,facing=west,row=3,stage=3": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 270
+    },
+    "column=2,facing=west,row=3,stage=4": {
+      "model": "kingdomsatwar:block/temple_door_2_3",
+      "y": 270
+    }
+  }
+}

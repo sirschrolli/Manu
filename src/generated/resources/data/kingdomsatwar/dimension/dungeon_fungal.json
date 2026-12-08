@@ -1,0 +1,18 @@
+{
+  "type": "kingdomsatwar:dungeon_fungal",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "kingdomsatwar:dungeon_fungal",
+      "features": false,
+      "lakes": false,
+      "layers": [
+        {
+          "block": "minecraft:air",
+          "height": 1
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

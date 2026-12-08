@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "R": "kingdomsatwar:reinforced_leather",
+    "S": "kingdomsatwar:sea_silver_ingot",
+    "X": "kingdomsatwar:chaos_iron_ingot"
+  },
+  "pattern": [
+    "SXS",
+    "XRX",
+    "SXS"
+  ],
+  "result": {
+    "id": "kingdomsatwar:backpack_upgrade"
+  }
+}

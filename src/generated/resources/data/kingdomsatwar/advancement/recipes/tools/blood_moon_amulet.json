@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_blood_moon_shard": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:blood_moon_shard"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "kingdomsatwar:blood_moon_amulet"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_blood_moon_shard"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kingdomsatwar:blood_moon_amulet"
+    ]
+  }
+}

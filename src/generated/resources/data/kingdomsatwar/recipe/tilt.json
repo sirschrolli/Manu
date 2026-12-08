@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "L": "minecraft:stripped_spruce_log",
+    "R": "minecraft:red_wool",
+    "W": "minecraft:white_wool"
+  },
+  "pattern": [
+    "LLL",
+    "RWR",
+    "RWR"
+  ],
+  "result": {
+    "count": 6,
+    "id": "kingdomsatwar:tilt"
+  }
+}

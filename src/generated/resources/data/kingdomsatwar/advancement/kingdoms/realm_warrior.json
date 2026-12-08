@@ -1,0 +1,99 @@
+{
+  "parent": "kingdomsatwar:kingdoms/root",
+  "criteria": {
+    "archer": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:realm_archer"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "captain": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:realm_captain"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "crossbowman": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:realm_crossbowman"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "footman": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:realm_footman"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "knight": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:realm_knight"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "lord": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:realm_lord"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.realm_warrior.description"
+    },
+    "icon": {
+      "id": "minecraft:shield"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.realm_warrior.title"
+    }
+  },
+  "requirements": [
+    [
+      "footman",
+      "archer",
+      "crossbowman",
+      "knight",
+      "captain",
+      "lord"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

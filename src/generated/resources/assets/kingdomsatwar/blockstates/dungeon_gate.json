@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "axis=x,theme=clockwork": {
+      "model": "kingdomsatwar:block/dungeon_gate_clockwork_ns"
+    },
+    "axis=x,theme=crypt": {
+      "model": "kingdomsatwar:block/dungeon_gate_crypt_ns"
+    },
+    "axis=x,theme=forge": {
+      "model": "kingdomsatwar:block/dungeon_gate_forge_ns"
+    },
+    "axis=x,theme=fungal": {
+      "model": "kingdomsatwar:block/dungeon_gate_fungal_ns"
+    },
+    "axis=x,theme=ice": {
+      "model": "kingdomsatwar:block/dungeon_gate_ice_ns"
+    },
+    "axis=x,theme=nest": {
+      "model": "kingdomsatwar:block/dungeon_gate_nest_ns"
+    },
+    "axis=x,theme=sunken": {
+      "model": "kingdomsatwar:block/dungeon_gate_sunken_ns"
+    },
+    "axis=x,theme=tomb": {
+      "model": "kingdomsatwar:block/dungeon_gate_tomb_ns"
+    },
+    "axis=z,theme=clockwork": {
+      "model": "kingdomsatwar:block/dungeon_gate_clockwork_ew"
+    },
+    "axis=z,theme=crypt": {
+      "model": "kingdomsatwar:block/dungeon_gate_crypt_ew"
+    },
+    "axis=z,theme=forge": {
+      "model": "kingdomsatwar:block/dungeon_gate_forge_ew"
+    },
+    "axis=z,theme=fungal": {
+      "model": "kingdomsatwar:block/dungeon_gate_fungal_ew"
+    },
+    "axis=z,theme=ice": {
+      "model": "kingdomsatwar:block/dungeon_gate_ice_ew"
+    },
+    "axis=z,theme=nest": {
+      "model": "kingdomsatwar:block/dungeon_gate_nest_ew"
+    },
+    "axis=z,theme=sunken": {
+      "model": "kingdomsatwar:block/dungeon_gate_sunken_ew"
+    },
+    "axis=z,theme=tomb": {
+      "model": "kingdomsatwar:block/dungeon_gate_tomb_ew"
+    }
+  }
+}

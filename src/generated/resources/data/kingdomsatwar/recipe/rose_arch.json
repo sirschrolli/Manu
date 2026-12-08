@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "F": "minecraft:dark_oak_fence",
+    "L": "#minecraft:leaves",
+    "R": "minecraft:rose_bush"
+  },
+  "pattern": [
+    "LRL",
+    "F F",
+    "F F"
+  ],
+  "result": {
+    "id": "kingdomsatwar:rose_arch"
+  }
+}

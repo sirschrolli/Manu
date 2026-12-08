@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "kingdomsatwar:block/window/crown_ground",
+    "layer1": "kingdomsatwar:block/window/crown_figure",
+    "layer2": "kingdomsatwar:block/window/crown_lead"
+  }
+}

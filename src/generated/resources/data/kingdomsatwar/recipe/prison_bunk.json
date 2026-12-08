@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "H": "minecraft:hay_block",
+    "S": "#minecraft:wooden_slabs"
+  },
+  "pattern": [
+    " H ",
+    "SSS"
+  ],
+  "result": {
+    "count": 2,
+    "id": "kingdomsatwar:prison_bunk"
+  }
+}

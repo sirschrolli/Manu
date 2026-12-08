@@ -1,0 +1,516 @@
+{
+  "parent": "kingdomsatwar:kingdoms/backpack",
+  "criteria": {
+    "abyss_pearl": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:abyss_pearl"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "archivist_amulet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:archivist_amulet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "beacon_ring": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:beacon_ring"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "blood_moon_amulet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:blood_moon_amulet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "bulwark_bracelet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:bulwark_bracelet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "captain_amulet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:captain_amulet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "chain_belt": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:chain_belt"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "chaos_amulet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:chaos_amulet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "chorus_ring": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:chorus_ring"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "deathwatch_ring": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:deathwatch_ring"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "ember_amulet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:ember_amulet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "feather_amulet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:feather_amulet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "force_bracelet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:force_bracelet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "forge_heart": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:forge_heart"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "fortune_ring": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:fortune_ring"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "frost_heart": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:frost_heart"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "heart_amulet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:heart_amulet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "jailer_bracelet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:jailer_bracelet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "leaper_belt": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:leaper_belt"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "life_ring": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:life_ring"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "magnet_bracelet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:magnet_bracelet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "miner_ring": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:miner_ring"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "mirror_ring": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:mirror_ring"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "moon_amulet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:moon_amulet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "mycel_amulet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:mycel_amulet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "pocket_watch": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:pocket_watch"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "power_belt": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:power_belt"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "quick_bracelet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:quick_bracelet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "reach_ring": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:reach_ring"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "rose_bracelet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:rose_bracelet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "scarab_amulet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:scarab_amulet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "steadfast_bracelet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:steadfast_bracelet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "strength_ring": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:strength_ring"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "summit_amulet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:summit_amulet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "swiftness_ring": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:swiftness_ring"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "swimmer_belt": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:swimmer_belt"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "thorn_bracelet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:thorn_bracelet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "tide_amulet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:tide_amulet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "trap_finder_amulet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:trap_finder_amulet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "traveler_belt": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:traveler_belt"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "truth_talisman": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:truth_talisman"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "vampire_ring": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:vampire_ring"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "vitality_belt": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:vitality_belt"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "warding_ring": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:warding_ring"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "weaver_ring": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:weaver_ring"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.accessory.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:strength_ring"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.accessory.title"
+    }
+  },
+  "requirements": [
+    [
+      "strength_ring",
+      "life_ring",
+      "swiftness_ring",
+      "warding_ring",
+      "miner_ring",
+      "fortune_ring",
+      "reach_ring",
+      "vampire_ring",
+      "ember_amulet",
+      "tide_amulet",
+      "moon_amulet",
+      "heart_amulet",
+      "summit_amulet",
+      "feather_amulet",
+      "chaos_amulet",
+      "blood_moon_amulet",
+      "force_bracelet",
+      "steadfast_bracelet",
+      "bulwark_bracelet",
+      "quick_bracelet",
+      "magnet_bracelet",
+      "thorn_bracelet",
+      "traveler_belt",
+      "power_belt",
+      "leaper_belt",
+      "swimmer_belt",
+      "vitality_belt",
+      "jailer_bracelet",
+      "chorus_ring",
+      "archivist_amulet",
+      "beacon_ring",
+      "chain_belt",
+      "captain_amulet",
+      "rose_bracelet",
+      "trap_finder_amulet",
+      "mirror_ring",
+      "truth_talisman",
+      "deathwatch_ring",
+      "forge_heart",
+      "frost_heart",
+      "abyss_pearl",
+      "scarab_amulet",
+      "weaver_ring",
+      "mycel_amulet",
+      "pocket_watch"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

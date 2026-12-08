@@ -1,0 +1,27 @@
+{
+  "parent": "kingdomsatwar:hero/root",
+  "criteria": {
+    "turned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.hero.vampire.description"
+    },
+    "frame": "goal",
+    "hidden": true,
+    "icon": {
+      "id": "kingdomsatwar:blood_vial"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hero.vampire.title"
+    }
+  },
+  "requirements": [
+    [
+      "turned"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

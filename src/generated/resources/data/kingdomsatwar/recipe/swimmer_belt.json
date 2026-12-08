@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "kingdomsatwar:sea_silver_ingot",
+    "G": "kingdomsatwar:pearl",
+    "L": "kingdomsatwar:reinforced_leather"
+  },
+  "pattern": [
+    "LBL",
+    " G "
+  ],
+  "result": {
+    "id": "kingdomsatwar:swimmer_belt"
+  }
+}

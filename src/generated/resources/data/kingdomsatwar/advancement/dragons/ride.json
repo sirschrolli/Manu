@@ -1,0 +1,112 @@
+{
+  "parent": "kingdomsatwar:dragons/root",
+  "criteria": {
+    "earth": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:vehicle": {
+              "minecraft:entity_type": "kingdomsatwar:earth_dragon"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:started_riding"
+    },
+    "fire": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:vehicle": {
+              "minecraft:entity_type": "kingdomsatwar:fire_dragon"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:started_riding"
+    },
+    "ice": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:vehicle": {
+              "minecraft:entity_type": "kingdomsatwar:ice_dragon"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:started_riding"
+    },
+    "lightning": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:vehicle": {
+              "minecraft:entity_type": "kingdomsatwar:lightning_dragon"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:started_riding"
+    },
+    "nature": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:vehicle": {
+              "minecraft:entity_type": "kingdomsatwar:nature_dragon"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:started_riding"
+    },
+    "water": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:vehicle": {
+              "minecraft:entity_type": "kingdomsatwar:water_dragon"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:started_riding"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.dragons.ride.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:saddle"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.dragons.ride.title"
+    }
+  },
+  "requirements": [
+    [
+      "fire",
+      "ice",
+      "lightning",
+      "nature",
+      "earth",
+      "water"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

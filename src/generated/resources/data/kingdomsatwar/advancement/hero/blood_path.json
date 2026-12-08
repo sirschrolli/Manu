@@ -1,0 +1,27 @@
+{
+  "parent": "kingdomsatwar:hero/blood_skill",
+  "criteria": {
+    "max": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.hero.blood_path.description"
+    },
+    "frame": "challenge",
+    "hidden": true,
+    "icon": {
+      "id": "minecraft:wither_rose"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hero.blood_path.title"
+    }
+  },
+  "requirements": [
+    [
+      "max"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

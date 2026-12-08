@@ -1,0 +1,88 @@
+{
+  "variants": {
+    "axis=x,pattern=cross": {
+      "model": "kingdomsatwar:block/stained_window_cross"
+    },
+    "axis=x,pattern=crown": {
+      "model": "kingdomsatwar:block/stained_window_crown"
+    },
+    "axis=x,pattern=dragon": {
+      "model": "kingdomsatwar:block/stained_window_dragon"
+    },
+    "axis=x,pattern=frame": {
+      "model": "kingdomsatwar:block/stained_window_frame"
+    },
+    "axis=x,pattern=lily": {
+      "model": "kingdomsatwar:block/stained_window_lily"
+    },
+    "axis=x,pattern=lozenge": {
+      "model": "kingdomsatwar:block/stained_window_lozenge"
+    },
+    "axis=x,pattern=moon": {
+      "model": "kingdomsatwar:block/stained_window_moon"
+    },
+    "axis=x,pattern=rose": {
+      "model": "kingdomsatwar:block/stained_window_rose"
+    },
+    "axis=x,pattern=shield": {
+      "model": "kingdomsatwar:block/stained_window_shield"
+    },
+    "axis=x,pattern=star": {
+      "model": "kingdomsatwar:block/stained_window_star"
+    },
+    "axis=x,pattern=sun": {
+      "model": "kingdomsatwar:block/stained_window_sun"
+    },
+    "axis=x,pattern=sword": {
+      "model": "kingdomsatwar:block/stained_window_sword"
+    },
+    "axis=z,pattern=cross": {
+      "model": "kingdomsatwar:block/stained_window_cross",
+      "y": 90
+    },
+    "axis=z,pattern=crown": {
+      "model": "kingdomsatwar:block/stained_window_crown",
+      "y": 90
+    },
+    "axis=z,pattern=dragon": {
+      "model": "kingdomsatwar:block/stained_window_dragon",
+      "y": 90
+    },
+    "axis=z,pattern=frame": {
+      "model": "kingdomsatwar:block/stained_window_frame",
+      "y": 90
+    },
+    "axis=z,pattern=lily": {
+      "model": "kingdomsatwar:block/stained_window_lily",
+      "y": 90
+    },
+    "axis=z,pattern=lozenge": {
+      "model": "kingdomsatwar:block/stained_window_lozenge",
+      "y": 90
+    },
+    "axis=z,pattern=moon": {
+      "model": "kingdomsatwar:block/stained_window_moon",
+      "y": 90
+    },
+    "axis=z,pattern=rose": {
+      "model": "kingdomsatwar:block/stained_window_rose",
+      "y": 90
+    },
+    "axis=z,pattern=shield": {
+      "model": "kingdomsatwar:block/stained_window_shield",
+      "y": 90
+    },
+    "axis=z,pattern=star": {
+      "model": "kingdomsatwar:block/stained_window_star",
+      "y": 90
+    },
+    "axis=z,pattern=sun": {
+      "model": "kingdomsatwar:block/stained_window_sun",
+      "y": 90
+    },
+    "axis=z,pattern=sword": {
+      "model": "kingdomsatwar:block/stained_window_sword",
+      "y": 90
+    }
+  }
+}

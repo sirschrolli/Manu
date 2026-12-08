@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:hero/rank_starwalker",
+  "criteria": {
+    "reached": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.hero.rank_immortal.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:totem_of_undying"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hero.rank_immortal.title"
+    }
+  },
+  "requirements": [
+    [
+      "reached"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

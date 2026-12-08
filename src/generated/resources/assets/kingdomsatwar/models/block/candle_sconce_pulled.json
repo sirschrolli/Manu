@@ -1,0 +1,284 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#iron"
+        },
+        "east": {
+          "texture": "#iron"
+        },
+        "north": {
+          "texture": "#iron"
+        },
+        "south": {
+          "texture": "#iron"
+        },
+        "up": {
+          "texture": "#iron"
+        },
+        "west": {
+          "texture": "#iron"
+        }
+      },
+      "from": [
+        6.5,
+        3,
+        15
+      ],
+      "to": [
+        9.5,
+        9,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#iron"
+        },
+        "east": {
+          "texture": "#iron"
+        },
+        "north": {
+          "texture": "#iron"
+        },
+        "south": {
+          "texture": "#iron"
+        },
+        "up": {
+          "texture": "#iron"
+        },
+        "west": {
+          "texture": "#iron"
+        }
+      },
+      "from": [
+        7.5,
+        4.5,
+        10
+      ],
+      "rotation": {
+        "angle": -22.5,
+        "axis": "x",
+        "origin": [
+          8,
+          5,
+          15
+        ]
+      },
+      "to": [
+        8.5,
+        5.5,
+        15
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#iron"
+        },
+        "east": {
+          "texture": "#iron"
+        },
+        "north": {
+          "texture": "#iron"
+        },
+        "south": {
+          "texture": "#iron"
+        },
+        "up": {
+          "texture": "#iron"
+        },
+        "west": {
+          "texture": "#iron"
+        }
+      },
+      "from": [
+        6,
+        5.5,
+        8
+      ],
+      "rotation": {
+        "angle": -22.5,
+        "axis": "x",
+        "origin": [
+          8,
+          5,
+          15
+        ]
+      },
+      "to": [
+        10,
+        6.5,
+        12
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#light",
+          "uv": [
+            0.0,
+            14.0,
+            2.0,
+            16.0
+          ]
+        },
+        "east": {
+          "texture": "#light",
+          "uv": [
+            0.0,
+            8.0,
+            2.0,
+            14.0
+          ]
+        },
+        "north": {
+          "texture": "#light",
+          "uv": [
+            0.0,
+            8.0,
+            2.0,
+            14.0
+          ]
+        },
+        "south": {
+          "texture": "#light",
+          "uv": [
+            0.0,
+            8.0,
+            2.0,
+            14.0
+          ]
+        },
+        "up": {
+          "texture": "#light",
+          "uv": [
+            0.0,
+            6.0,
+            2.0,
+            8.0
+          ]
+        },
+        "west": {
+          "texture": "#light",
+          "uv": [
+            0.0,
+            8.0,
+            2.0,
+            14.0
+          ]
+        }
+      },
+      "from": [
+        7,
+        6.5,
+        9
+      ],
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "x",
+        "origin": [
+          8,
+          5,
+          15
+        ]
+      },
+      "to": [
+        9,
+        12.5,
+        11
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#light",
+          "uv": [
+            0.0,
+            5.0,
+            0.5,
+            6.0
+          ]
+        },
+        "east": {
+          "texture": "#light",
+          "uv": [
+            0.0,
+            5.0,
+            0.5,
+            6.0
+          ]
+        },
+        "north": {
+          "texture": "#light",
+          "uv": [
+            0.0,
+            5.0,
+            0.5,
+            6.0
+          ]
+        },
+        "south": {
+          "texture": "#light",
+          "uv": [
+            0.0,
+            5.0,
+            0.5,
+            6.0
+          ]
+        },
+        "up": {
+          "texture": "#light",
+          "uv": [
+            0.0,
+            5.0,
+            0.5,
+            6.0
+          ]
+        },
+        "west": {
+          "texture": "#light",
+          "uv": [
+            0.0,
+            5.0,
+            0.5,
+            6.0
+          ]
+        }
+      },
+      "from": [
+        7.75,
+        12.5,
+        9.75
+      ],
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "x",
+        "origin": [
+          8,
+          5,
+          15
+        ]
+      },
+      "to": [
+        8.25,
+        13.5,
+        10.25
+      ]
+    }
+  ],
+  "textures": {
+    "iron": "kingdomsatwar:block/secret_iron",
+    "light": "minecraft:block/candle_lit",
+    "particle": "kingdomsatwar:block/secret_iron"
+  }
+}

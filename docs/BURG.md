@@ -1,0 +1,631 @@
+# Burg und Garten (3.2) – Technik
+
+Der Meilenstein 3.2 macht aus der eigenen Siedlung eine Burg: zuerst die Burgmodule – Türme, Mauern und ein Torhaus als
+Bausteine –, danach Gärten und Statuen, die Spiegelwelt, Geheimgänge, Kerker und Lösegeld, die Herberge und die Glasbläserei. Die Schritte stehen
+in [FAHRPLAN.md](FAHRPLAN.md). Grundsatz wie überall: lieber wenige Teile, die schön sind und von selbst zusammenpassen, als
+viele, die man mühsam ausrichten muss.
+
+## Burgmodule (3.2.0)
+
+**Der Burgplan** (`BuildingType.CASTLE`, ab dem Dorf; 81 Bronze, also ein Gold je Baustein, mit Rabatt nach Ansehen) ist eine
+Gebäudeart wie jede andere – Baustelle, Baumeister, Baustoffe aus dem Lager –, nur sind seine „Entwürfe“ keine Varianten, sondern
+fünf **Bausteine** (`CastleDesigns`, in dieser Reihenfolge):
+
+| Nr. | Baustein | Maße | Inhalt |
+|---|---|---|---|
+| 0 | Eckiger Mauerturm | 7 × 7, Zinnen auf 13, Fahne bis 15 | Eckquader und Gesimse aus dunklem Stein, Schießscharten (Eisengitter) unten und oben, innen eine Leiter vom Boden bis zur Plattform, Bretterboden in Wehrganghöhe, Laternen, Fässer |
+| 1 | Runder Mauerturm | Kreis mit Halbmesser 3,5, Kegeldach bis 17, Fahne bis 19 | wie der eckige, oben ein Dachboden unter dem Kegel aus Schieferschindeln (Treppen, an den Schrägen äußere Ecken), Fahne auf der Spitze |
+| 2 | Mauer mit Schießscharten | 17 × 4, Wehrgang auf 7 | Sockel aus Feldstein, Gesims, Zinnen außen, Brüstung innen, vier Schießscharten, zwei Standlaternen auf dem Wehrgang |
+| 3 | Mauer mit Treppe | 17 × 5 | dieselbe Mauer, innen eine Treppe vom Boden zum Wehrgang (ausgefüllt, kein Loch darunter), oben eine Lücke in der Brüstung |
+| 4 | Torhaus | 17 × 7 (Torbau 9 × 7) | Torweg 3 breit und 5 hoch mit Pflaster, Gewände und Sturz aus dunklem Stein mit Schlussstein, Fallgitter oben im Torweg, innen zwei offene Torflügel; darüber die Torstube (Bleiglas zum Hof, Scharten zum Feld, Türen zu beiden Wehrgängen, Winde, Fass, Laterne an der Kette), eine Leiter aus dem Torweg hinauf, ein Satteldach aus Schiefer, außen ein rotes Banner über dem Tor |
+
+Alle Bausteine haben vorn (−z) ihre Innenseite und hinten (+z) die Feldseite mit den Zinnen. Der Wehrgang liegt überall auf
+derselben Höhe (`WALK` = 6, man steht auf 7), und die Türme haben in dieser Höhe in der Mitte jeder Seite eine **Burgtür** – so läuft
+der Wehrgang durch die Türme hindurch rundum. Unten hat jeder Turm eine Tür zur Vorderseite; die Böden liegen auf −1 (der Sockel
+auf 0), damit man ohne Stufe hineingeht.
+
+**Das Raster** (`CastleGrid`): Um das Stadtbanner liegt ein Gitter mit `PITCH` = 24 Blöcken. Türme stehen auf den Kreuzungen,
+Mauern und Torhäuser auf den Kanten dazwischen – zwischen zwei Türmen (7 breit) bleiben genau 17 Blöcke, so lang wie eine Mauer.
+`snap(design, at, anchor, level, viewerX, viewerZ)` sucht zur angeklickten Stelle die nächste passende: für Türme die nächste
+Kreuzung (`Math.round` je Achse), für Mauern und Tore die nächste Kantenmitte (entlang x bei i·24 + 12, j·24 oder entlang z bei
+i·24, j·24 + 12; die nähere gewinnt). Die Drehung ergibt sich aus der Lage (`inward`): Die Vorderseite zeigt über die längere Achse
+zum Banner – Mauern und Tore kehren also die Treppe und die Torflügel nach innen und die Zinnen nach außen. **Ecktürme** (gleich weit
+nach beiden Seiten) tragen an beiden Innenseiten Mauern; ihre Pforte geht deshalb nach draußen (`j > 0` Süden, sonst Norden). Nur wo
+das Banner selbst auf der Linie liegt (ein Turm auf der Mitte, eine Kante durch das Banner), entscheidet die Seite, von der man
+schaut.
+
+**Eine Höhe für alle.** `CastleGrid.level(town)` ist die Höhe des ersten Bausteins (eines fertigen oder einer Baustelle); jeder
+weitere rastet auf dieser Höhe ein, und das Fundament (`foundation`) reicht bis zum Boden. So passen die Wehrgänge auch an einem
+Hang aufeinander. Der Burgplan trägt dafür einen **Stempel** (`CastleGrid.Stamp` als Datenkomponente `CASTLE_GRID`: Banner und
+Höhe), damit die Vorschau im Client dasselbe Raster kennt; nach jedem Aufstellen wird der Stempel des restlichen Stapels erneuert.
+
+**Aufstellen** (`TownManager.placeProject`): Ein Burgbaustein rastet erst ein, dann wird geprüft (`check` mit `castle`): Es reicht,
+dass die **Mitte** im Gebiet der Siedlung liegt (Mauern stehen am Rand und dürfen hinausragen); Burgbausteine dürfen einander
+**berühren** (`Town.overlaps(box, true)` nimmt zwischen zwei Burgbausteinen die Kiste ohne den Abstand von einem Block), alles
+andere hält wie immer einen Block Abstand. Gelände (nicht zu steil, kein Wasser) und die Zahl der Baustellen (drei) gelten wie
+bei jedem Bau.
+
+**In der Hand** (`BlueprintItem`): Der Burgplan aus dem Stadtfenster beginnt mit dem eckigen Turm (`castle(town, 0)`).
+**Schleichen + Rechtsklick** wählt den nächsten Baustein (statt den Plan zu drehen – das tut das Raster) und meldet ihn über der
+Leiste; der Name des Plans und sein Tooltip zeigen den gewählten („Baustein: Torhaus (5 von 5)“, „Rastet im Raster um das
+Stadtbanner ein“). Nach dem Aufstellen bleibt der Rest des Stapels beim gewählten Baustein. Die **Vorschau** (`ArchitectClient`)
+rechnet mit dem Stempel dasselbe `snap` wie der Server: goldener Rahmen, der Name des Bausteins darüber, der grüne Pfeil zum Eingang.
+
+**Im Stadtfenster** steht der Burgplan als eigene Karte unter „Bauen“ (der Tooltip: „5 Bausteine – Schleichen + Rechtsklick wechselt
+zwischen ihnen“, die größten Maße und die Spanne der Baustoffe); Baustellen heißen nach ihrem Baustein.
+
+**Tests:** `castle_grid` (das Einrasten: Kreuzungen, Kanten, Drehungen, Ecktürme, die Höhe) und `castle_ring` (ein ganzer Ring aus
+16 Bausteinen um eine Siedlung, jeder schief daneben angeklickt, einer drei Blöcke zu hoch: Alles rastet ein und steht auf einer
+Höhe, nichts überschneidet sich; ein Haus an der Mauer und ein zweiter Turm auf derselben Kreuzung werden abgewiesen, eine Mauer
+weit draußen auch; die Zinnen zeigen nach außen; der Wehrgang ist vom Fuß der Treppe aus rundum begehbar, durch alle Türme und die
+Torstube bis hinauf auf Plattform und Dachboden; durch das Tor kommt man hinein und hinaus). `town_blueprints` prüft wie bei jedem Bau, dass jeder Baustein vollständig,
+zusammenhängend und begehbar ist. Vorführung: `burg`.
+
+## Gärten und Statuen (3.2.1)
+
+**Die Seiten im Reiter Bauen** (`BuildingType.page()`, `TownScreen.selectBuildPage`): Seite 0 „Siedlung“ (alle Häuser wie bisher),
+Seite 1 „Burg und Garten“ (der Burgplan und die drei Gärten). Oben im Reiter zwei Knöpfe; die Karten jeder Seite stehen in ihrer
+eigenen Reihenfolge.
+
+**Die Gärten** (`GardenDesigns`, je ein Entwurf): `HERB_GARDEN` (ab dem Weiler, 27 Bronze = 3 Silber; 13 × 13: niedrige bemooste
+Mauer mit Laternen an den Ecken, Kieswege über Kreuz, vier Beete mit Kräutern und Blumen, in der Mitte ein Wasserbecken, hinten
+eine Bank), `ROSE_GARDEN` (ab dem Dorf, 54 Bronze; 13 × 13: niedrige Hecke, vorn ein Rosenbogen als Eingang, Rosensträucher,
+Pfingstrosen und Tulpen, ein gepflasterter Weg um den Löwenbrunnen – ein Becken aus Steinziegeln, das stille Wasser in einer
+Ebene rings um den Sockel, damit nichts überläuft, auf dem Sockel der Löwe –, zwei Bänke) und `HEDGE_GARDEN` (ab dem Marktflecken, 81 Bronze;
+15 × 15: mannshohe Hecke mit Durchlass, Kieswege über Kreuz, vier Parterres aus niedrigem Buchs und Blumen, Formschnitt an den
+Wegen, die Ritterstatue in der Mitte). Keine Betten, keine Arbeit; Pflanzen, Laub, Erde und Wasser kosten nichts
+(`Material.AZALEA_LEAVES` ist frei), der Rest ist vor allem Stein. Laub in Gärten ist dauerhaft (`LeavesBlock.PERSISTENT`).
+`Blueprint.apply` setzt Rosenbögen als Ganzes und zu jeder unteren Hälfte eines hohen Schmucks die obere; `WalkCheck` lässt
+zwischen den Pfosten eines Rosenbogens hindurch.
+
+**Die Blöcke** (`registry/Gardens`, Modelle in `datagen/GardenModels`): der **Statuensockel** (ein Vollblock mit Fuß und Deckplatte);
+vier **Statuen** (`TallDecorBlock`, zwei Hälften wie eine Tür: die untere trägt das ganze Modell, die obere hält nur den Platz frei;
+die Vorderseite zum Spieler; steht auf festem Grund und fällt als Ganzes, im Kreativmodus ohne Rückgabe), gezeichnet auf glattem
+weißem Quarz (auf dem rauschigen Kalzit verschwämmen die Formen); der **Rosenbogen** (`RoseArchBlock`, drei Teile übereinander,
+nur der Fuß gibt ihn zurück; man geht zwischen den Pfosten hindurch); **Formschnitt** (`GardenDecorBlock` für die Kugel,
+`TallDecorBlock` für Kegel und Etagen) im Tontopf, das Laub mit der Moosblock-Textur und geschichtet statt ineinander gesteckt (durch
+Laub sähe man die inneren Flächen). Rezepte: fünf Kalzit um Eisenschwert, Goldbarren, Drachenschuppe oder Goldklumpen; sechs glatte
+Steinstufen um Steinziegel; Laub, Rosenstrauch und Schwarzeichenzäune; Laub und Blumentopf (dazu ein Stock für die Etagen).
+
+**Im großen Heckenlabyrinth** (`worldgen/site/Labyrinth`, siehe [ABENTEUER.md](ABENTEUER.md)) stehen die Statuen auf den vier Plätzen
+und als Löwen vor dem Tor.
+
+**Spieltests** (`gametest/GardenGameTests`): `garden_decor` (vier Statuen auf vier Sockeln – die obere Hälfte kommt von selbst, sie
+fallen als Ganzes und geben eine Statue zurück; der Rosenbogen lässt hindurch; Formschnitt auch auf einem Trampelpfad; die
+Baustoffe) und `garden_build` (die drei Gärten nebeneinander: Nach einer Weile steht noch alles, die Hecken welken nicht, das Wasser
+bleibt im Becken, der Löwe auf seinem Sockel); `town_blueprints` prüft auch die Gärten in allen Drehungen. Vorführung: `garten`.
+
+## Glasbläserei (3.2.14)
+
+**Das Buntglasfenster** (`glass/StainedWindowBlock`, ein Block für alles): eine dünne Scheibe mitten im Block, gerade wie eine
+Glasscheibe ohne Anschlüsse; `AXIS` (X oder Z – quer zum Blick gesetzt), `PATTERN` (`WindowPattern`, zwölf Muster: Rosette, Lilie,
+Kreuz, Wappen, Stern, Sonne, Mond, Krone, Drache, Schwert, Rauten, Rahmen), `GROUND` und `FIGURE` (je eine der 16 `DyeColor`) und
+`WATERLOGGED` – 12 288 Zustände, dafür kein Blockobjekt: Die Farben stehen im Zustand, und das Spiel tönt die Scheibe ohne weiteres.
+Gedreht dreht sich die Scheibe (`rotate` tauscht die Achse), zwei Fenster derselben Flucht verbergen die Kante zwischen sich
+(`skipRendering`), Licht und Himmel gehen hindurch wie bei Glas; abgebaut fällt das Fenster mit Muster und Farben (`copy_state`),
+Mittelklick nimmt genau dieses Fenster.
+
+**Das Modell** (`datagen/GlassworksModels`): drei Schichten in einer Ebene (z = 8, beide Seiten ungespiegelt) – das Grundglas mit
+Farbe 0, das Motiv mit Farbe 1, darüber Blei, Gold und Klarglas ungetönt; die Pixel der drei Schichten decken sich nie, so ist die
+Reihenfolge beim Zeichnen egal. Ringsum eine schmale Bleikante. Je Muster ein Modell, für die Achse Z um 90° gedreht. Die Farben
+kommen aus `GlassClient` (`BlockTintSource` für `GROUND` und `FIGURE`, `DyeColor.getTextureDiffuseColor`). Der Gegenstand
+(`StainedWindowItem`) trägt Muster und Farben als `block_state`; sein Modell wählt das Muster über `select` auf die Eigenschaft
+`pattern` und tönt die drei flachen Schichten mit `kingdomsatwar:window_dye` (`WindowDyeTint`, Grund oder Motiv). Der Name nennt das
+Muster („Rosettenfenster“), darunter die Farben; im Kreativ-Tab „Bauen“ je Muster ein Fenster in seinen Farben.
+
+**Die Bilder** (`tools/glass_textures.py`): Jedes Muster ist eine Zeichenkarte aus 16 × 16 Zeichen (`#` Blei, `.` Grundglas,
+`o` Motiv, `y` Gold, `w` Klarglas), außen immer Blei; die Formen wurden als Umrisse gezeichnet und das Blei um jedes Stück daraus
+gewonnen. Die getönten Schichten sind grau und halb durchsichtig (am Blei etwas dunkler, an der Lichtkante heller, hier und da ein
+Bläschen), das Blei wie beim Bleiglas der Siedlung oben und links im Licht. Dasselbe Werkzeug zeichnet die Kante, die Glut, das
+Fensterchen und den Ruß des Tischs, die Glasmacherpfeife und das Fenster des Tischs (`--preview` zeigt alle Muster in sechs
+Farbpaaren und als Wand).
+
+**Der Glasbläsertisch** (`glass/GlassBenchBlock`, `GlassBenchMenu`, `client/glass/GlassBenchScreen`): unten ein Ofen aus Ziegeln mit
+glühendem Maul (die Glut leuchtet mit voller Helligkeit, der Tisch selbst mit 9), darauf eine Platte aus Fichte mit der
+Glasmacherpfeife und ihrem glühenden Posten, zwei Glastafeln, hinten ein Gestell mit einem fertigen Fensterchen und der Schornstein;
+im Ofenmaul kleine Flammen, aus dem Schornstein Rauch, ab und zu knistert es. Im Fenster: oben die Scheiben (Glasscheibe oder
+Bleiglasscheibe), darunter zwei Farbstoffe (links Grund, rechts Motiv), in der Mitte zwölf Knöpfe – jeder zeigt sein Muster in den
+Farben, die bereitliegen (`clickMenuButton`, gewählt wird über eine `DataSlot`) –, rechts bis zu vier Fenster
+(`GlassBenchMenu.BATCH`). Jedes Fenster kostet eine Scheibe, jedes Nehmen je einen Farbstoff; Umschalt-Klick nimmt, solange die
+Zutaten reichen, und berechnet nur, was ins Inventar passte. Leere Plätze zeigen ein Schattenbild und sagen, was hineingehört.
+Rezepte: Glasmacherpfeife (zwei Eisenbarren schräg über einem Stock), Glasbläsertisch (Glasscheibe, Pfeife, Glasscheibe; Ziegel, Ofen,
+Ziegel; drei Bretter). Fortschritt: „Licht durch Farbe“ (`kingdoms/glassblower`).
+
+**Die Glashütte und der Glasbläser** (`BuildingType.GLASSWORKS`, `WorkDesigns.glassworks`, `Profession.GLASSBLOWER`): ab dem Dorf,
+135 Bronze, ein Bett, ein Arbeitsplatz. Eine Halle aus Ziegeln (9 × 8) über einem Steinsockel, offen bis unters rote Ziegeldach mit
+Giebeln vorn und hinten; hinten links der Glasofen (eine Kuppel aus Ziegeln mit Lagerfeuer, das Ofenloch nach vorn, der Schornstein
+aus der Kuppel übers Dach), davor der Glasbläsertisch und der Wasserkessel, rechts Fässer mit farbigem Glas, Tisch und Stuhl, hinten
+Bett und Truhe; in den Wänden Fenster in allen zwölf Mustern, über dem Tor die Sonne, im Giebel vorn Stern, hinten Krone. Der
+Glasbläser (72 Bronze, drei Gesichter aus `tools/generate_citizens.py`: Leinenhemd mit aufgekrempelten Ärmeln, kobaltblaues
+Halstuch, Leinenkappe, Lederschürze in hellem Ocker) steht am Tisch (`ShopJob`, Anker `bench`): Er hält die Pfeife, dreht und bläst,
+und am Tisch stieben Flammen; im Aufstand schwingt er die glühende Pfeife. Er verkauft Fenster (Rosette, Lilie, Kreuz, Drache, Rauten,
+Rahmen), Glas, Scheiben, Bleiglasscheiben, Flaschen und seinen Tisch und kauft Sand, roten Sand und Farbstoffe. Neun Berufe passen im
+Stadtfenster nur mit etwas flacheren Karten (im Reiter Anheuern fünf Reihen, im Reiter Bauen vier Reihen, sobald eine Seite mehr
+als fünfzehn Karten hat).
+
+**Buntglas in den Dorfkapellen** (`VillageLandmarks.chapelGlass`): das Chorfenster hinter dem Altar (Rauten, Kreuz, Rosette) und das
+Turmfenster (Lilie, Stern) in den Farben des Dorfs – Fachwerk Blau und Rot, nordisch Himmelblau und Weiß, Lehm Gelb und Orange,
+Pfahlbau Grün und Hellgrün, die Gruftkapelle des Vampirdorfs Purpur und Rot.
+
+**Spieltests** (`gametest/GlassGameTests`): `glass_bench` (ohne Muster, aus Glasblöcken oder mit Redstone kein Fenster; Bleiglas geht;
+vier Lilienfenster Rot auf Blau, Nehmen kostet vier Scheiben und je einen Farbstoff, die letzten zwei Scheiben werden zwei Fenster,
+Umschalt-Klick verbraucht den Rest; ein Farbstoff aus dem Inventar geht in den Grund), `glass_window` (gesetzt mit Muster und Farben,
+quer zum Blick, gedreht gedreht, Mittelklick, abgebaut mit Muster und Farben, alle Muster im Kreativ-Tab) und `glass_glassworks`
+(Arbeitsplatz und Handel des Glasbläsers, ein Bett, Tisch und Feuer an ihren Plätzen, alle zwölf Muster in den Wänden);
+`town_blueprints` prüft auch die Glashütte. Vorführung: `glas`.
+
+## Fallentempel und Wiederbelebungsschrein (3.3.0)
+
+**Der Fallentempel** (`worldgen/site/TrapTemple`, eine Stätte der Wüste, `SiteKind.TRAP_TEMPLE`, Abstand 40/12): oben die
+Stufenpyramide, Torbau und Allee, unter der Erde (`W = -8`) Vorhalle, Pfeilgang, Grubengang, Pendelhalle, Vorraum, Schatzkammer und
+Fluchtgang. Die Fallen (`temple/`): `TrapPlateBlock` (löst beim Betreten `TempleTraps.spring` aus: Pfeilwände und Felsenfallen im
+Umkreis 6, und gibt Redstone-Signal), `DartWallBlock` (zwei Giftpfeile, nicht aufzuheben), `BrittleTileBlock` (intakt → knirscht →
+fällt, nach zehn Sekunden wieder da), `BoulderTrapBlock` mit `RollingBoulderEntity` (2,8 Blöcke, beschleunigt, bergab schneller,
+zerschellt an Mauern, Schaden 4 + 40 × Tempo), `PendulumBlock` mit `PendulumBlockEntity` (Takt 56 Ticks, gezeichnet vom
+`PendulumRenderer`), `SymbolStoneBlock` (sechs Zeichen, die Lösung aus der Lage), `TempleDoorBlock` (drei mal vier Teile, sinkt
+Reihe für Reihe), `IdolBlock` (wer es nimmt: `TempleTraps.idolTaken` – Rätseltür zu, Ausgangstüren auf, die Felsen los). Spieltests
+`temple_*` (Platte, Pendel, Rätsel, Bröckelplatte, Felsen, die ganze Stätte mit Idol und Flucht). Vorführung: `falle`.
+
+**Der Wiederbelebungsschrein** (`block/dungeon/ReviveShrineBlock`, `Dungeons.REVIVE_SHRINE`): eingerichtet vom `DungeonFurnisher` in
+der Ankunft (mitten auf dem Muster im Boden) und in jedem Fuß einer Wendeltreppe (an einer Mauer ohne Durchgang, sonst in einer
+Ecke). `ReviveShrineBlock.activate` ruft `DungeonWatch.revive`: Wer in diesem Dungeon zusieht (nicht im Hardcore-Modus), kommt auf
+einen freien Platz vor dem Schrein, in seiner Spielart, mit halber Gesundheit; danach `LIT = false`. Was man beim Tod hatte, merkt
+`DungeonWatch.onDeathRemember` (vor der Abrechnung von `DungeonLoot`) im Anhang `dungeon_fallen` (übersteht den Tod) – der Schrein
+gibt alles zurück, Gepäck Platz für Platz und Erfahrung; wer „Wiederbeleben“ wählt oder zu sehen aufhört, verliert das Bild. Wer in
+einem Dungeon gestorben ist, kommt nicht wieder hinein, solange noch andere darin sind (`DungeonWatch.barred`, geprüft in
+`DungeonWorlds.enter`). Spieltest `dungeon_shrine`. Vorführung: `schrein`.
+
+## Neue Räume im Dungeon (3.3.1)
+
+**Im Plan** (`DungeonPlan.specials`, mit eigenem Zufall – am übrigen Plan ändert sich nichts): Nach jeder Ebene werden schlichte
+Kammern (ein Feld, eine Form aus `DungeonForms.SMALL` ohne etwas in der Mitte) zu besonderen Räumen – oben eine, darunter je zwei,
+reihum `DARK`, `LIBRARY`, `ALTAR`, `WELL` (`DungeonPlan.SPECIAL`) von einem Anfang, den der Samen bestimmt. Eingerichtet vom
+`DungeonFurnisher` (`darkRoom`, `deepLibrary`, `altarRoom`, `wellRoom`); die Dunkelkammer ohne Laternen und ohne Fackeln an den
+Pfeilern (`DungeonBuilder.pilasters`), mit drei bis vier Gegnern. **Dunkelheit:** `DungeonRooms` gibt jedem darin alle zehn Ticks
+Dunkelheit (beim Betreten ein Hinweis). **Bibliothek:** das Drehregal (`Secrets.SECRET_SHELF`) vorn im Bücherschrank und das lockere
+Buch (`Secrets.LOOSE_BOOK`) an der Mauer daneben, höchstens sechs Blöcke entfernt (`SecretMechanisms.RADIUS`). **Opferaltar**
+(`block/dungeon/SacrificeAltarBlock`): `offer` – Blut (drei Herzen, nur mit mehr als dreieinhalb übrig), Gold, großes Opfer; Segen
+drei Minuten; `LIT = false` danach. **Wunschbrunnen** (`block/dungeon/WishingWellBlock`): `wish` – eine Münze (`CoinItem`), Wurf
+0–99 plus 10 (Silber) oder 20 (Gold): unter 8 Zorn (ein Ertrunkener), unter 38 nichts, unter 63 Segen, unter 85 Heilung, sonst ein
+Geschenk; `WISHES` 3 → 0. Spieltests `dungeon_special_*` (Plan, Altar, Brunnen, Bibliothek, Dunkelkammer). Vorführung: `raeume`.
+
+## Händler, Pirscher und Ränge (3.3.2)
+
+**Der Goblin-Händler** (`entity/dungeon/GoblinTrader`, ein `AbstractVillager` mit `CoinTrader`; Modell und Bild aus
+`tools/entitygen/models/goblin_trader.py`, `GoblinTraderRenderer` mit leuchtender Laterne und Augen): Der `DungeonFurnisher` baut am
+Fuß der Treppe der Ebenen 1 und 3 (`goblinFloor`) in der Ecke gegenüber dem Wiederbelebungsschrein einen Tresen aus Fässern
+(`goblinStall`) und setzt den Goblin beim Erwachen des Raums dahinter (`goblin`, ohne das Zeichen der Gegner). Angebote:
+`GoblinTrader.offers(floor, seed)`; unverwundbar außer im Kreativmodus und durch die Leere. **Der Schattenpirscher**
+(`entity/shadow/ShadeStalkerEntity`) kommt dazu (`DungeonFurnisher.stalker`): in jeder Dunkelkammer einer, ab Ebene 2 in jeder zehnten
+Kammer oder jedem zehnten Wachraum. **Dungeonränge** (`dungeon/DungeonRanks`, Anhang `dungeon_rank`, allen zugeschickt):
+`DungeonWorlds.guardianFallen` ruft `DungeonRanks.fallen` (Wächter 2, Endgegner 6 + 2 je Stufe des Dungeon Masters, für alle darin und
+die Zuschauer); Ränge ab 4/12/25/45/75/120 Punkten; der Titel per `TabListNameFormat` immer, per `NameFormat` in den Dungeonwelten.
+**Der Wunschbrunnen**: halb Segen (Trank, Heilung, Geschenk), halb Fluch (Schwäche, Langsamkeit, Gift, Hunger, Finsternis; jeder vierte
+Fluch der Zorn). **Bossleisten** (`entity/boss/BossBars`): Die Bosse melden ihre Leiste mit `BossBars.seen` statt `addPlayer` an; zweimal
+je Sekunde `sync` – wer nicht in derselben Welt, nicht innerhalb von 64 Blöcken (40 senkrecht) oder nicht am Leben ist, verliert sie;
+ist der Boss fort, verschwindet sie allen. **Rüstungen:** `ModEquipment.DURABILITY_FACTOR` = 2 – jeder Rüstungswerkstoff der Mod
+(alle entstehen in `ModEquipment.armor`, auch über `material`) hält doppelt so lange. **Die Sanduhr am Bildschirmrand**
+(`network/DungeonClockPayload`, `client/dungeon/HourglassHud`): `DungeonCollapse.tick` schickt alle zehn Ticks jedem darin und jedem,
+der gerade zusieht, die Frist, die zuerst abläuft (nicht, solange alle darin im Kreativmodus sind) – Rest und Gesamtdauer in Ticks und die Art (0 Sanduhr: goldener Sand,
+1 Einsturz: grauer Staub, 2 die Minuten nach dem Sieg – seit 3.3.3 zehn –: roter Sand). Die Ebene `dungeon_hourglass` (über der Schnellleiste) malt
+daraus eine Sanduhr aus 12 × 22 Bildpunkten rechts in der Mitte, rechnet zwischen zwei Nachrichten selbst weiter (ein Tick = 50 ms) und
+verschwindet zwei Sekunden nach der letzten (`DungeonCollapse.clock` sagt, was sie zeigt). **Stärkere Wächter:** `DungeonFurnisher`
+`GUARDIAN_HEALTH` 0,25 + `GUARDIAN_HEALTH_PER_FLOOR` 0,125 je Ebene, `GUARDIAN_DAMAGE` 0,15 + `GUARDIAN_DAMAGE_PER_FLOOR` 0,075;
+der Endgegner `BOSS_HEALTH` 1,0 und `BOSS_DAMAGE` 0,4 (alles als Anteil unter `DEPTH_MODIFIER`; bis 3.3.1 0,1/0,05 je Ebene und
+0,6/0,25). **Hinein immer, hinaus nicht:** Ist das Fallgitter einer Wächterhalle gefallen, ruft `lockTick` alle zehn Ticks
+`DungeonWorlds.admit` – wer draußen höchstens 1,7 Blöcke vor dem Gitter in dessen Breite steht, kommt anderthalb Schritte hinein (die
+Halle liegt auf der Seite, auf der `DungeonRealm.room` sie findet). Spieltests `dungeon_special_rank`, `dungeon_special_goblin` (auch
+die Stärke der Wächter), `dungeon_special_clock`, `dungeon_lock_in` (auch einer, der zu spät kommt), `boss_bar_range`. Vorführung:
+`tiefe`.
+
+## Das Sandgrab, Treibsand und der Bann der Wüste (3.3.3)
+
+**Die Dungeonart** `DungeonTheme.TOMB` (Ordinalzahl 4, Welt `kingdomsatwar:dungeon_tomb`; `DungeonDimensions`: Nebel 0x2A1E10, rieselnder
+Sand und Asche, Wüstenmusik): `DungeonSite` wählt sie in Wüsten und Tafelbergen (Schlund `dungeon_gate_tomb` aus `tools/dungeon_textures.py`,
+das Tor mit `tomb(b)`: Obelisken, Laternen, Krüge, blaues Band, Stümpfe). `DungeonStyle` baut drei Weisen (0 Sandsteingrab, 1 Rotsandgruft,
+2 Pharaonenhalle); `DungeonFurnisher` richtet die Kammern ein (0 `burialChamber`, 1 `graveGoods`, 2 `canopicHall`, 3 `embalming`,
+4 `hieroglyphGallery`, 5 `library`, 6 `scarabPit`, 7 `offeringRoom`, danach `sandDrifts`); Gegner `r < 28` Mumie, `< 42` Dörrgebein,
+`< 72` Skarabäus (als Schwarm, `pack` mit `Scarab.SWARM`), `< 90` Sandgeist, sonst Grabwächter; Wächter je Ebene Schakalwächter,
+Minotaurus, Schakalwächter, Brutmutter, Endgegner der Sandpharao. **Die Gegner:** `entity/dungeon/monster/Scarab` (Sprung, Schwarm,
+Hungerbiss) und `SandWraith` (Sandstoß: Blindheit 3 s und Rückstoß bis 7 Blöcke, Auflösen und hinter dem Ziel erscheinen); die
+Endgegner `entity/miniboss/TombBossEntity` (Grundlage: `DATA_SPECIAL`, Schwung) mit `JackalWardenEntity` (Größe 1,3; `RealmArts`
+Blink `shadow_leap`, Summon `scarabs`, Nova `judgement`, Vortex `sandstorm` in Rage) und `SandPharaohEntity` (Größe 1,5; Barrage
+`sand_pillars`, Bind `curse` mit Verdorren, Summon `servants` (Mumien), Rift `desert_rift`, Vortex `sandstorm` in Rage); Modelle aus
+`tools/entitygen/models/jackal_warden.py` und `sand_pharaoh.py`, Leisten `gui/boss_bar/jackal_warden.png` und `sand_pharaoh.png`
+(`tools/bossbar_textures.py`, `deco_tomb`), Trophäe `sand_pharaoh_trophy`. **Die Beute** (`DungeonSpoils.themed(TOMB)`): der Chepesch
+`khopesh` (Werkstoff `KHOPESH_MATERIAL`, Schaden 1 + 3,5 + 3, Tempo −2,5, `SWEEPING_DAMAGE_RATIO` + 0,5 als eigener Modifikator,
+`Weapon(1, 5 s)` legt Schilde lahm wie eine Axt, in `ItemTags.SWORDS`) und das Skarabäus-Amulett `Accessory.SCARAB_AMULET` (+2 Leben;
+`SpoilsEvents.onEffect` verwehrt Blindheit, außer sie kommt von einem Wächter, Endgegner oder Boss; `SpoilsEvents.rebirth` bei höchstens
+4 Leben nach einem Treffer: Regeneration II 100 Ticks, Absorption I 200 Ticks, dann `SCARAB_PAUSE` 2400 Ticks); Bilder in
+`tools/dungeon_spoils_textures.py` (`khopesh` entlang einer Leitlinie, `scarab_amulet`), plastisch per `tools/relief_models.py`.
+
+**Treibsand** (`block/QuicksandBlock`, `TempleGear.QUICKSAND`, Bild `block/quicksand` mit 16 Bildern aus `tools/quicksand_textures.py`):
+Kollision leer für Lebewesen (außer Zuschauern), sonst ein ganzer Block (Gegenstände, Pfeile, fallende Blöcke liegen obenauf; Pfadsuche
+und `isInWall` sehen einen festen Block); `entityInside` bremst mit `makeStuckInBlock` (seitwärts `DRAG` 0,32, senkrecht 0,07 in
+Bewegung, 0,2 im Stehen, 0,12 beim Springen mit einem Zug von 0,32 nach oben – das wirkt dort, wo die Bewegung gerechnet wird, beim
+eigenen Spieler also im Spiel); steckt das Auge im Block, Schaden 1 der Art `kingdomsatwar:quicksand` (durch Rüstung und Schild, kein
+Rückstoß; „… wurde vom Treibsand verschluckt“); `isViewBlocking` zeigt dann innen den Sand; Monster sehen `PathType.POWDER_SNOW`.
+Rezept: 4 Sand + Wassereimer → 4. Im Sandgrab: die Skarabäengrube (zwei tief), der Abgrund unter den Bröckelplatten (`pit`, statt
+Stacheln) und die Spalte unter dem Steg (`chasmCorridor`); im Fallentempel (`TrapTemple.quicksand`): x −12 … −10, z −5 … −3 am Anfang
+des Pfeilgangs und die Böden beider Abgründe der Pendelhalle (je zwei tief, zusammen `QUICKSAND_BLOCKS` = 198).
+
+**Der Bann der Wüste** (`worldgen/site/DesertWard`, wie `LabyrinthWard`): `guards` – in der ganzen Welt des Sandgrabs (auf dem
+Testserver nur im Bereich eines Sandgrabs) und im Bauteil eines Fallentempels (`startsForStructure`, von Hand gebaute über `manual`);
+dort brechen `BreakBlockEvent` und `EntityPlaceEvent` ab (Fackeln ausgenommen), Feuerzeug, Feuerkugeln und volle Eimer wirken nicht,
+`ExplosionEvent.Detonate` lässt die Blöcke stehen, `LivingDestroyBlockEvent` bricht ab; im Sandgrab weiß es schon der eigene Client
+(`BreakSpeed`), sonst springt der Block nach dem Abbauen zurück. Kreativ- und Zuschauermodus bleiben frei.
+
+**Außerdem:** `DungeonCollapse.CONQUERED_TICKS` = 12000 (zehn Minuten); `DungeonTrader`-Preise verdoppelt, `COMPASS_PRICE` 1620
+(20 Gold). Spieltests `dungeon_spoils_tomb` (Chepesch, Amulett), `temple_quicksand`, `temple_ward`, `temple_site` (zählt den Treibsand),
+`dungeon_loot_themes` (eigene Beute des Sandgrabs), `miniboss_jackal_*`, `miniboss_pharaoh_*`, `dungeon_monster_*`. Vorführung:
+`sandgrab`.
+
+## Das Spinnennest (3.3.4)
+
+**Die Dungeonart** `DungeonTheme.NEST` (Ordinalzahl 5, Welt `kingdomsatwar:dungeon_nest`; `DungeonDimensions`: Nebel 0x12160E, weiße
+Asche und Sporen, Wasser 0x4A6A3A, Tropfsteinmusik; `AmbienceProfiles`: Tropfen, Flüstern, Rascheln, knarrendes Holz): `DungeonSite`
+wählt sie im dunklen Wald, im Blassen Garten und in allen Dschungeln (`#is_jungle`; nach Eis, Küste/Sumpf und Wüste, vor der Schmiede);
+der Schlund `dungeon_gate_nest` (Moderdunkel mit sinkenden Seidenfäden, `tools/dungeon_textures.py`), das Tor mit `nest(b)`:
+Lehmziegel, Rahmen aus Schwarzeiche, Bögen aus Mangrovenwurzeln, Netze, hängende Kokons, leere Gelege, ein liegender Kokon, Knochen und
+Schädel. `DungeonStyle` baut drei Weisen (0 Wurzelnest: gestampfter Lehm, Lehmziegel, Wurzelerde; 1 Seidengrotte: Tuff, Seide,
+Kalzit, Decke aus Seide; 2 verlassener Stollen: Tiefenschiefer, Balken aus Schwarzeiche); `DungeonFurnisher` richtet die Kammern ein
+(0 `eggChamber`, 1 `cocoonHall`, 2 `larder`, 3 `webVault`, 4 `bonePit`, 5 `silkChamber`, 6 `rootChamber`, 7 `lostCamp`, danach
+`nestWebs`); die Grubenfalle hat Netze statt Stacheln, die Düse sprüht Fäden (Langsamkeit IV 3 s, Gift 2 s, 1 Schaden); Gegner `r < 22`
+Spinne, `< 38` Höhlenspinne, `< 66` Spinnling (als Schwarm, `pack` mit `Spiderling.SWARM`), `< 90` Weberin, sonst Wiedergänger; Wächter
+je Ebene Spinnenritter, Brutmutter, Spinnenritter, Minotaurus, Endgegner die Spinnenkönigin; die Galerieschützen sind Weberinnen.
+**Die Gegner:** `entity/dungeon/monster/Spiderling` (6 Leben, Tempo 0,36, Schaden 2; Kletterer; `pounce`, `brood`; jeder dritte Biss
+Gift 2 s; der Schwarm hilft sich) und `WebWeaver` (22 Leben; hält 4 bis 10 Blöcke Abstand; `web_spit` als `MonsterShot.Kind.WEB`,
+`web_trap`: Netze rings um das Ziel als `TemporaryBlocks`, `TRAP_TICKS` 80; ihr Schlag verlangsamt), beide giftfest und im Netz frei,
+in `#arthropod`. **Die Endgegner** (`entity/miniboss/NestBossEntity` auf `TombBossEntity`: im Netz frei, giftfest, Fäden in der Luft,
+solange wach): `SpiderKnightEntity` (190 Leben, Größe 1,25, Tempo 0,29, in Rage 0,33; `RealmArts` Blink `rappel` mit Gift, Bind
+`web_throw` mit `SpellFxEntity.Kind.WEB` – ein Kokon um das Ziel –, Nova `venom_thrust`, Summon `brood` (Spinnlinge), Vortex
+`silk_storm` in Rage; sein Schlag vergiftet) und `SpiderQueenEntity` (200 Leben, Größe 1,8; Barrage `venom_fountains`, Bind
+`web_prison`, Summon `brood`, Vortex `silk_pull`, Nova `poison_cloud` in Rage; ihr Biss Gift II 4 s, in Rage dazu Schwäche); Modelle aus
+`tools/entitygen/models/spiderling.py`, `web_weaver.py`, `spider_knight.py`, `spider_queen.py` und `web_cocoon.py` (der Kokon der
+Zauber), bewegt in `NestSpiderModel`, `SpiderKnightModel` und `SpiderQueenModel`; Leisten `gui/boss_bar/spider_knight.png` und
+`spider_queen.png` (`deco_web`), Trophäe `spider_queen_trophy`. **Die Blöcke** (`registry/NestGear`): `silk_block` (wie Wolle, in
+`#wool`; Rezept 9 Fäden, zurück 9), `spider_eggs` (`nest/SpiderEggsBlock`: braucht festen Boden; lauscht alle `LISTEN` 10 Ticks, ob ein
+Spieler im Überlebens- oder Abenteuermodus bis `REACH` 3 herankommt – auch beim Berühren und Abbauen –, dann `hatch`: 2 bis 3
+Spinnlinge mit dem Spieler als Ziel, der Block wird `hatched`; auf Friedlich nichts; Beute: mit Behutsamkeit ungeschlüpft sich selbst,
+sonst 1 bis 2 Fäden) und `silk_cocoon` (`nest/CocoonBlock`: `hanging` unter einem festen Block oder Netz, sonst liegend längs `axis`;
+ohne Behutsamkeit mit 1/6 eine Höhlenspinne; Beute: ein, zwei Dinge aus Fäden, Knochen, Leder, Pfeilen, Eisen- und Goldkörnern,
+Silbermünzen, selten ein Smaragd; Rezept zwei Seidenblöcke und ein Knochen); Bilder aus `tools/nest_textures.py`, Modelle in
+`datagen/NestModels` (die Eier greifen genau die Kacheln des Eierbilds). **Die Beute** (`DungeonSpoils.themed(NEST)`): der Giftzahn
+`venom_fang` (`VenomFangItem`, Werkstoff `DAGGER_MATERIAL` wie der Gezeitendolch; `hurtEnemy` Gift `POISON_TICKS` 80,
+`getAttackDamageBonus` + `VENOM_BONUS` 2 gegen Vergiftete; in `ItemTags.SWORDS`) und der Ring der Weberin `Accessory.WEAVER_RING`
+(`SAFE_FALL` + 4; `mixin/WebBlockMixin` bricht `WebBlock.entityInside` für seine Träger ab; `SpoilsEvents.onEffect` verwehrt Gift,
+außer es kommt von einem Wächter, Endgegner oder Boss); Bilder in `tools/dungeon_spoils_textures.py`, plastisch per
+`tools/relief_models.py`. Spieltests `nest_eggs`, `nest_cocoon`, `nest_weaver`, `dungeon_spoils_nest`, `miniboss_spider_*`,
+`dungeon_monster_*`, `site_dungeon`. Vorführung: `spinnennest`.
+
+## Die Pilzhöhlen (3.3.5)
+
+**Die Dungeonart** `DungeonTheme.FUNGAL` (Ordinalzahl 6, Welt `kingdomsatwar:dungeon_fungal`; `DungeonDimensions`: Nebel 0x101A1C,
+Sporenblüten-Staub und weiße Asche, Wasser 0x3A6A6A, die Musik der üppigen Höhlen; `AmbienceProfiles`: Tropfen, Glitzern, knarrendes
+Holz, tiefes Stöhnen): `DungeonSite` wählt sie auf Pilzinseln und in beiden alten Riesentaigas (nach dem Spinnennest, vor der Schmiede;
+die Pilzinseln stehen dafür neu in `#has_site/dungeon`); der Schlund `dungeon_gate_fungal` (violettgraues Myzel mit aufsteigenden
+türkisen Sporen, `tools/dungeon_textures.py`), das Tor mit `fungal(b)`: ein roter und ein brauner Riesenpilz, Leuchtkappen, Boviste,
+Moos und ein Hexenring aus Pilzen. `DungeonStyle` baut drei Weisen (0 Myzelgrotte: Stein und bemooster Bruchstein, Böden aus Myzel,
+Podsol und grober Erde, Bögen aus braunem Pilzblock; 1 Moosgrotte: Tuff, Moos und Basalt, Bögen aus Pilzlicht, Seelenlaternen;
+2 Pilzruine: bemooste Steinziegel, Böden mit Myzel, Bögen aus rotem Pilzblock; Säulen und Balken immer aus Pilzstiel);
+`DungeonFurnisher` richtet die Kammern ein (0 `giantGrove`, 1 `sporeChamber`, 2 `glowGrotto`, 3 `witchKitchen`, 4 `mushroomFarm`,
+5 `mossPool`, 6 `myceliumVeil`, 7 `lostForager`, danach `fungalGrowth`); auf dem Grund der Grubenfalle liegen Boviste, die Düse sprüht
+Sporen (Übelkeit 6 s, Langsamkeit II 2,5 s, 1 Schaden); Gegner `r < 32` Sporenbovist, `< 58` Schreitpilz, `< 74` Sumpfskelett, `< 88`
+Schleim, sonst Zombie; Wächter je Ebene Pilzkoloss, Trollvater, Pilzkoloss, Minotaurus, Endgegnerin die Myzelmutter; die
+Galerieschützen sind Sumpfskelette. Als Licht dienen die Leuchtkappen des Hains (`ModBlocks.GLOWCAP`).
+**Die Gegner:** `entity/dungeon/monster/SporePuffer` (18 Leben, Tempo 0,22, Schaden 2; `spore_cloud`: `SporePuffer.spores` legt eine
+`AreaEffectCloud` mit `CLOUD_RADIUS` 3 für 5 s – Übelkeit 7 s, Gift 2 s –; `spore_burst`: 3 Schaden, Stoß, Blindheit 1,5 s; stirbt er,
+eine kleine Wolke) und `ShroomWalker` (30 Leben, Rüstung 4, Schaden 5; `cap_slam` vor ihm im Umkreis `SLAM_RADIUS` 2,8: 6 Schaden,
+Langsamkeit II 2,5 s; `root_grab` auf 3 bis 11 Blöcke: 3 Schaden, Langsamkeit V 2,5 s; heilt alle 40 Ticks 1 auf Myzel, Moos, Podsol,
+Wurzelerde und grober Erde), beide fest gegen Gift und Übelkeit. **Die Endgegner** (`entity/miniboss/FungalBossEntity` auf
+`TombBossEntity`: fest gegen Gift und Übelkeit, Sporenstaub, solange wach): `FungalColossusEntity` (210 Leben, Größe 1,5, Rüstung 10,
+Schaden 12, Tempo 0,25, in Rage 0,29; `RealmArts` Nova `spore_stomp` mit Übelkeit, Barrage `spore_bloom` mit Gift, Rift `root_rift`
+mit Langsamkeit, Summon `puffers` (Sporenboviste), Vortex `spore_storm` in Rage; sein Schlag macht übel, in Rage auch langsam) und
+`MyceliumMotherEntity` (220 Leben, Größe 1,6; Rift `mycel_rift`, Barrage `glow_bloom` mit Gift II, Bind `thread_cocoon` mit
+`SpellFxEntity.Kind.WEB`, Summon `brood` (Schreitpilze), Nova `spore_nova` in Rage; ihr Schlag Gift II 4 s, in Rage dazu Schwäche);
+Modelle aus `tools/entitygen/models/spore_puffer.py`, `shroom_walker.py`, `fungal_colossus.py` und `mycelium_mother.py`, bewegt in
+`SporePufferModel` (bläht sich mit `xScale`/`yScale`/`zScale` auf), `ShroomWalkerModel`, `client/renderer/fungal/FungalColossusModel`
+und `MyceliumMotherModel`; Leisten `gui/boss_bar/fungal_colossus.png` und `mycelium_mother.png` (`deco_fungal`), Trophäe
+`mycelium_mother_trophy`. **Der Block** (`registry/FungalGear`): `puffball` (`fungal/PuffballBlock`: braucht festen Boden;
+`stepOn`, `attack`, `onProjectileHit` und `fallOn` lösen `puff` aus – Übelkeit `NAUSEA_TICKS` 140 und Langsamkeit 3 s für jeden in
+`REACH` 3, dann `puffed`, bis er nach `REGROW_TICKS` 240 nachwächst; `fallOn` dämpft den Sturz auf ein Fünftel wie Heu; Beute: mit
+Behutsamkeit sich selbst, sonst höchstens ein brauner Pilz); Bilder aus `tools/fungal_textures.py`, Modelle in `datagen/FungalModels`.
+**Die Beute** (`DungeonSpoils.themed(FUNGAL)`): die Sporenkeule `spore_club` (`SporeClubItem`, Werkstoff `DAGGER_MATERIAL`, + 4,5 und
+− 3,0: 8 Schaden, langsam; `hurtEnemy` Schwäche `WEAKNESS_TICKS` 80, fällt das Ziel, `bloom`: `HEAL_SELF` 3 für den Träger, `HEAL_ALLIES`
+2 für Spieler in `HEAL_RADIUS` 6; in `ItemTags.SWORDS`) und das Myzelamulett `Accessory.MYCEL_AMULET` (`MAX_HEALTH` + 2;
+`SpoilsEvents.onEffect` verwehrt Übelkeit, außer sie kommt von einem Wächter, Endgegner oder Boss; `SpoilsEvents.rooted` – am Boden
+auf Erde, Moos oder Myzel – heilt alle `MYCEL_TICKS` 40 um `MYCEL_HEAL` 1); Bilder in `tools/dungeon_spoils_textures.py`, plastisch per
+`tools/relief_models.py`. Spieltests `fungal_puffball`, `fungal_puffer`, `fungal_walker`, `dungeon_spoils_fungal`,
+`miniboss_colossus_*`, `miniboss_mother_*`, `dungeon_monster_*`. Vorführung: `pilzhoehlen`.
+
+## Das Uhrwerk (3.3.6)
+
+**Die Dungeonart** `DungeonTheme.CLOCKWORK` (Welt `kingdomsatwar:dungeon_clockwork`; `DungeonDimensions`: Nebel 0x221A10 von 9 bis 76,
+warmes Licht 0xFFD08A, weiße Asche und Funken, Wasser 0x4A7A8A, die Musik der steinigen Gipfel; `AmbienceProfiles`: Erdgrollen,
+Dampfzischen, Steinmahlen, Funken, Tropfen): `DungeonSite` wählt sie auf Gipfeln, Bergwiesen und den drei windigen Hügeln (vor der
+Schmiede; die vier stehen dafür neu in `#has_site/dungeon`); der Schlund `dungeon_gate_clockwork` (glühendes Messing mit bläulich
+weißen Funken, `tools/dungeon_textures.py`), das Tor mit `clockwork(b)`: zwei Zahnräder, elf Blöcke hoch, hochkant vor den
+Flügelmauern (Kranz aus Kupfer mit zwölf Zähnen, Speichen und Ring aus Uhrbronze, Nabe aus Uhrwerk), zwei Schlote aus Kupfer mit
+Signalfeuern, Laternen auf Bronzepfosten. `DungeonStyle` baut drei Weisen (0 Bronzewerk: Tiefenschiefer mit Uhrbronze und Uhrwerk,
+Säulen aus Uhrbronze, Schlusssteine und Kapitelle aus Uhrwerk; 1 Kupferstollen: verwittertes und oxidiertes Kupfer, Steinziegel, Säulen aus
+oxidiertem Kupfer; 2 Uhrensaal: Kalzit, Zifferblatt, Diorit und Quarz, Säulen aus entrindeter Dunkeleiche, Gesimse aus Uhrbronze);
+`DungeonFurnisher` richtet die Kammern ein (0 `gearChamber`, 1 `pendulumHall`, 2 `clockRoom` – das Zifferblatt mit Nabe und zwei
+Blitzableitern als Zeigern –, 3 `clockWorkshop`, 4 `steamChamber`, 5 `bellChamber`, 6 `musicBox`, 7 `partsStore`, danach
+`clockworkTouches`); in der Grubenfalle glühen Lagerfeuer zwischen Kupfergittern, die Düse bläst Dampf (2 Schaden, Schwäche 3 s, ein
+Stoß nach oben), auf dem Grund der Spalten liegen Sprungfedern; Gegner `r < 34` Aufziehsoldat, `< 60` Zahnradroller, `< 75` Skelett,
+`< 88` Funkenkobold, sonst Zombie; Wächter je Ebene Messingwächter, Kettenfürst, Messingwächter, Minotaurus, Endgegner der Uhrmacher;
+in den Ecken seiner Halle Standuhren, Zahnradsäulen mit Kupferlaternen, Bronzeplatten und Feuerschalen.
+**Die Gegner:** `entity/dungeon/monster/ClockworkSoldier` (28 Leben, Rüstung 6, Schaden 5; `spring_lunge` auf 2,5 bis 7 Blöcke: ein
+Satz, der beim ersten Kontakt Schaden + 2 macht; `gear_spin` im Umkreis `SPIN_RADIUS` 2,6: 5 Schaden und Stoß; `run_down`: `flag` für
+`RUN_DOWN_TICKS` 56, dabei `RUN_DOWN_DAMAGE` 1,5-facher Schaden) und `GearRoller` (22 Leben, Rüstung 8, Schaden 4; `roll_charge` auf 3,5
+bis 12 Blöcke: rollt `ROLL_TICKS` 22 geradeaus, trifft jeden einmal mit 6, stoppt an Wänden und ist dann langsam; `spark_burst` in
+`SPARK_RADIUS` 3: 4 Blitzschaden und Langsamkeit III 2 s), beide fest gegen Gift. **Die Endgegner**
+(`entity/miniboss/ClockworkBossEntity` auf `TombBossEntity`: fest gegen Gift und Übelkeit, Dampf, solange wach):
+`BrassSentinelEntity` (210 Leben, Größe 1,4, Rüstung 12/3, Schaden 12, Tempo 0,24, in Rage 0,28; `RealmArts` Nova `steam_burst`, Rift
+`saw_rift` mit `SpellFxEntity.Kind.COG`, Barrage `steam_vents` mit Säulen, Summon `rollers`, Vortex `magnet_pull` in Rage) und
+`ClockmakerEntity` (220 Leben, Größe 1,5, Rüstung 10/2, Schaden 10, Tempo 0,27, in Rage 0,31; Blink `time_skip`, Bind `time_stop` mit
+`Kind.BUBBLE`, Barrage `cog_rain` mit `Kind.COG` – das Zahnrad fällt `COG_FALL` 4 Ticks vor dem Einschlag aus `param` Blöcken Höhe –,
+Summon `automatons`, Nova `midnight_toll` in Rage; sein Schlag Langsamkeit 2 s, in Rage dazu Schwäche); das Zahnrad zeichnet
+`SpellFxRenderer.cog` (eine Scheibe mit zwölf Zähnen und Kranz, `cog.png` und `cog_rim.png` aus `tools/clockwork_textures.py`). Modelle
+aus `tools/entitygen/models/clockwork_soldier.py`, `gear_roller.py`, `brass_sentinel.py` und `clockmaker.py` (gemeinsam
+`clockwork_common.py`), bewegt in `ClockworkSoldierModel` (der Schlüssel dreht sich ruckweise), `GearRollerModel`,
+`client/renderer/clockwork/BrassSentinelModel` (Zeiger auf dem Zifferblatt) und `ClockmakerModel` (der Zeiger seiner Uhr läuft
+rückwärts, die Messingarme greifen); Leisten `gui/boss_bar/brass_sentinel.png` und `clockmaker.png` (`deco_clockwork`), Trophäe
+`clockmaker_trophy`. **Der Block** (`registry/ClockworkGear`): `spring_plate` (`clockwork/SpringPlateBlock`: braucht festen Boden;
+`stepOn` schleudert mit `LAUNCH` 0,92 hinauf und `FORWARD` 0,55 voran – nicht, wer schleicht, fliegt oder zuschaut, und keinen Mini-Boss
+–, dann `SPRUNG` für `RELOAD_TICKS` 12; `fallOn` ohne Fallschaden; Rezept: drei Kupferbarren über Eisen, Schleim, Eisen, zwei Stück);
+Bilder aus `tools/clockwork_textures.py`, Modelle in `datagen/ClockworkModels`. **Die Beute** (`DungeonSpoils.themed(CLOCKWORK)`): der
+Aufziehschlüssel `wind_key` (`WindKeyItem`, Werkstoff `BRASS_MATERIAL`, + 3,5 und − 2,6: 7,5 Schaden; das Bauteil `DungeonSpoils.WIND`
+zählt die Treffer, `getAttackDamageBonus` gibt beim `WINDS`. Treffer `BONUS` 6, `hurtEnemy` stößt dann fort und gibt Langsamkeit III
+`SLOW_TICKS` 40; in `ItemTags.SWORDS`) und die Taschenuhr `Accessory.POCKET_WATCH` (Gürtel, `MOVEMENT_SPEED` + 4 %; trifft den Träger
+ein Wesen, `SpoilsEvents.stopTime`: Langsamkeit V für `WATCH_TICKS` 40 an allen Feinden in `WATCH_RADIUS` 5 – Wächter, Endgegner und
+Bosse Langsamkeit II –, dann `WATCH_PAUSE` 600); Bilder in `tools/dungeon_spoils_textures.py`, plastisch per `tools/relief_models.py`.
+Spieltests `clockwork_spring_plate`, `clockwork_soldier`, `clockwork_roller`, `dungeon_spoils_clockwork`, `miniboss_sentinel_*`,
+`miniboss_clockmaker_*`, `dungeon_monster_*`. Vorführung: `uhrwerk`.
+
+## Treibsand in freier Natur (3.3.7)
+
+**Das Feature** `worldgen/overworld/feature/QuicksandFeature` (Typ `kingdomsatwar:quicksand`; `sink`, `rim`, `floor`, `skull_chance`):
+eine bis drei ineinanderliegende Ellipsen um den Ursprung (höchstens `REACH` 6 Blöcke), je nach Abstand zur Mitte `DEPTH` 3, zwei oder
+ein Block tief, bündig mit dem Gelände (eine Stufe höher wird abgetragen, höchstens ein Drittel der Fläche); darunter `floor`, wo kein
+fester Boden ist. Es entsteht nur auf trockenem, ebenem Boden (`Kit.ground`), nie im Wasser und nicht, wenn ein Bauteil irgendeines
+Bauwerks näher als `STRUCTURE_MARGIN` 8 Blöcke liegt (`nearStructure` liest wie `VillageClearing` nur Chunks, die schon bereitstehen);
+am Rand zu 16 % `rim` (wo er wachsen kann), zu `skull_chance` ein Skelettschädel. In `OverworldFeatures` (Schritt
+`LOCAL_MODIFICATIONS`, mit dem Dorfabstand aller Felsen und Teiche): `standard/desert/quicksand` (Treibsand, verdorrter Busch,
+Sandstein, 30 %, `rare(10)`) und `standard/swamp/quagmire` (Morast, Farn, Schlamm, 20 %, `rare(8)`) über `StandardBiomes` für Wüste,
+Sumpf und Mangrovensumpf, `mist_moor/quagmire` (Morast, Farn, Torf, 25 %, `rare(5)`) im Nebelmoor. **Die Blöcke:**
+`block/QuicksandBlock` bekommt eine eigene Todesart je Block (`ModDamageTypes.QUAGMIRE` „… versank im Morast“, wie der Treibsand durch
+Rüstung und Schild, ohne Rückstoß), seine Partikel und Geräusche nimmt er vom Block selbst, und `animateTick` lässt hin und wieder ein
+Korn von der freien Fläche springen; `TempleGear.QUAGMIRE` (`quagmire`: Schlammgeräusche, mit der Schaufel, gibt sich selbst; Rezept
+vier Schlamm und ein Eimer Wasser zu vier). Bild `block/quagmire` (16 Bilder: nasser Glanz und zwei Blasen) in
+`tools/quicksand_textures.py`. Spieltests `quicksand_wild` (alle drei Features: bündig, höchstens drei tief, fester Grund, nicht im
+Wasser), `quicksand_quagmire`, dazu `overworld_features` und `standard_biomes`. Vorführung: `treibsand`.
+
+## Sandstürme und wandernde Dünen (3.3.8)
+
+**Der Sturm** `world/sandstorm/Sandstorm`: Es stürmt, wo es in der Oberwelt regnet (`level.isRaining()`), die Stelle im Freien liegt
+(höchstens drei unter `MOTION_BLOCKING`) und ihr Biom im Merkmal `kingdomsatwar:has_sandstorms` steht (Wüste, die drei Tafelberge). Der
+Wind (`wind(time)`) bläst jeden Tag aus einer anderen Richtung, über den Tag sanft gedreht – Server und Client rechnen ihn gleich aus der
+Uhr. Einmal je Sekunde (solange es regnet und zwei Minuten danach) die Wesen bis 48 Blöcke um jeden Spieler (`lose`): im Sturm ein
+flüchtiger Abzug `kingdomsatwar:sandstorm` von −75 % auf `FOLLOW_RANGE`, das Ziel fort, wenn es weiter als `LOSE_SIGHT` 8 Blöcke ist, und
+Tiere und Monster ohne Ziel (nicht zahm, nicht an der Leine, kein Reiter) laufen zu einem Drittel ein Stück mit dem Wind; `c:bosses`,
+`PartyBoss` und alles ab 80 Leben bleibt unberührt, draußen wird der Abzug wieder entfernt. **Auf dem Bildschirm**
+`client/sandstorm/SandstormClient`: Stärke aus Regen × Anteil der Sturmbiome an neun Proben um die Kamera × Himmelslicht, ohne Tiefe
+unter der Oberfläche, weich nachgeführt; `RenderFog` blendet harmonisch auf die Sicht (Böen `gust`: 10 bis 22 Blöcke, im Gewitter ein
+Viertel weniger; auch `skyEnd`/`cloudEnd`), `ComputeFogColor` auf Ocker bzw. rötlich (Tafelberge), so hell wie der Dunst gerade ist;
+Partikel `sand_grain` (helle Körner, schnell) und `sand_cloud` (Schwaden, mal heller, mal dunkler) aus `SandParticle`, vor allem dort,
+wohin man blickt, nur im Freien; in `BiomeAmbience` heult `wind_gale` mit. Bilder `particle/sand_grain_*`, `sand_cloud_*` aus
+`tools/sandstorm_textures.py`. **Die Dünenruine** `worldgen/site/DuneRuin` (`SiteKind.DUNE_RUIN`, nur Wüste, Feld 22 Chunks, Abstand 10):
+`Kit.land` (Umkreis 13, höchstens 4 Höhenunterschied), `Kit.pad` 10,5; Bauweise und Zustand stehen in `data` (0 Säulenhalle, 1 Gehöft,
+2 Obelisk, 3 Zisterne; 1 = zugedeckt, beim Erzeugen halb und halb); je eine Truhe `chests/site/dune_ruin` und Krüge
+`dune_ruin_pot`; gewöhnlicher Sand in den Winkeln (`drifts`), verdorrte Büsche und trockenes Gras (`decorate`). `cover(b, wind)`: eine
+Sicheldüne (Kamm 2,5 hinter der Mitte, Luv 14, Lee 6 steil, Flanken 13,5, Hörner 5, Höhe 7,2, verwehte Ränder) aus
+`TempleGear.DRIFT_SAND` – füllt nur Luft, Pflanzen und Kakteen von unten nach oben, über dem Platz deckt die unterste Lage auch
+Öffnungen zu, sonst schwebt nichts; `uncover` nimmt allen Flugsand fort; `covered` zählt ihn um die Mitte. Der **Flugsand**
+(`block/DriftSandBlock`, Sand in allem: dasselbe Modell, gibt Sand, kein Gegenstand, in `supports_dry_vegetation`, `supports_cactus`,
+`camel_sand_step_sound_blocks`, `triggers_ambient_desert_sand_block_sounds`). **Wandernde Dünen** `world/sandstorm/DuneShift`: Wechselt
+das Regenflag von an auf aus, suchen sich um jeden Spieler (8 Chunks) die Starts der Dünenruinen in geladenen Chunks; ganz geladen,
+wird eine zugedeckte zu 65 % frei, eine freie zu 45 % zugedeckt (nicht, wenn ein Spieler darin steht), mit dem Wind des Sturms; was im
+Flugsand stünde, steht danach obenauf. Spieltests `dune_ruins` (alle Bauweisen: eine Truhe, Krüge, behauene Steine; zudecken ohne
+Schweben, Truhe bleibt; freilegen stellt die Ruine wieder her; zugedeckt gebaut ragt die Spitze des Obelisken heraus), `dune_shift`
+(der Sturm legt sich zweimal: zu, frei; über einen Spieler weht keine Düne), `sandstorm_lost`. Vorführung: `sandsturm`.
+
+## Archäologie (3.3.9)
+
+**Die Ausgrabung** `worldgen/site/DigSite` (`SiteKind.DIG_SITE`, Merkmal `kingdomsatwar:has_site/dig_site`: Ebene, Sonnenblumenebene,
+Bergwiese, Savanne, Savannenhochebene, Wüste, Tafelberge, Königsauen; Feld 34 Chunks, Abstand 11): `Kit.land` (Umkreis 13, höchstens
+3 Höhenunterschied), `Kit.pad` 13,5; der Boden steht in `data[0]` (0 Gras, 1 Sand – Wüste, 2 roter Sand – Tafelberge) und bestimmt
+Schichten, Abraum und Steine. Der Schnitt reicht von x −6 bis 4 und z −4 bis 3 (im Süden eine Stufe einen tief, die Treppe im Westen),
+der Grund liegt bei `FLOOR` −4: ein Mosaik 5 × 5 (Stern aus glasierter Keramik, die Südostecke unter Erde), die Grundmauer, ein
+Säulenfuß, zwei Krüge (`dune_ruin_pot`) und ein Grab. Die zwölf Fundstellen `FINDS` (verdächtiger Kies bzw. Sand über
+`Kit.brushable`, jede von der Grube aus zu erreichen) tragen `archaeology/dig_site`, die zwei Stellen `RARE_A`/`RARE_B`
+`archaeology/dig_site_rare`. Ringsum Geländer mit Laternen, das Zelt (Wollstufen, Feldbett, Fass `chests/site/dig_site_camp`), der
+Abraumhaufen mit dem Sieb, das Lagerfeuer und der Feldtisch unter einem Sonnendach mit dem Archäologen (`DESK`). `nearestOther` sucht
+die nächste andere Grabung (`findNearestMapStructure`, Bekanntes übersprungen, nicht näher als 48 Blöcke). **Die Funde**
+`registry/Archaeology`: `ancient_coin`, `clay_tablet` (sechs Tafeln: der Titel per `set_name` als `item_name`, die Zeilen per `set_lore`
+`replace_all`; Texte `item.kingdomsatwar.clay_tablet.<n>` und `lore.kingdomsatwar.clay_tablet.<n>.<1–3>`), `crown_circlet`,
+`crown_spike`, `crown_gem`, `crown_lily`, dazu die Krone `ancient_crown` und die Statuette `statuette` als `block/RelicBlock` (nach der
+Blickrichtung, nur auf festem Grund). Die Krone ist `EQUIPPABLE` am Kopf ohne Rüstungsbild: Auf dem Kopf zeigt sie das Modell
+`item/ancient_crown_worn` (dieselben Teile wie aufgestellt, um den Scheitel gelegt), im Inventar das Bild, sonst das plastische Bild;
+das Rezept fügt die vier Bruchstücke formlos zusammen. Die Beute: gewöhnlich etwa jedes zwölfte Mal ein Bruchstück und jedes achte Mal
+eine Tontafel, an den zwei besonderen Stellen zu 40 % ein Bruchstück; in der Dünenruine (`DuneRuin.relics`, drei Stellen)
+`archaeology/dune_ruin`. **Der Archäologe** `entity/villager/Archaeologist` (Händler gegen Münzen wie der Dungeonhändler, unverwundbar,
+bleibt; drei Gesichter, das letzte eine Frau; sein Platz ist der Feldtisch, weiter als 10 Blöcke fort wird er zurückgeholt):
+`dig_map` (81) über `Trading.special` und `DigSite.nearestOther` zur Karte mit dem roten X (`item.kingdomsatwar.map.dig_site`), Pinsel
+18; er kauft die alte Münze für 6, die Tontafel für 18, die Statuette für 81. Bilder `tools/archaeology_textures.py` (Gegenstände,
+`block/archaeology/*`), Hauttexturen `tools/generate_villagers.py` (`archaeologist_1..3`), Spawn-Ei `tools/items_eggs.py`, plastische
+Modelle `tools/relief_models.py`. Erfolge `adventure/dig_site`, `adventure/clay_tablet`, `adventure/ancient_crown`. Spieltests
+`dig_site` (drei Böden: Fundstellen, der Archäologe am Feldtisch und zurück, Fass, Krüge, offener Schnitt, Mosaik; die Dünenruine mit
+drei Stellen), `dig_site_finds` (Anteile der Funde, alle sechs Tafeln mit Titel und Zeilen, Pinseln), `dig_site_crown` (Rezept, Kopf,
+Aufstellen), `dig_site_archaeologist` (Angebote, Verkauf einer Tontafel). Vorführung: `ausgrabung`.
+
+## Die verschollene Expedition (3.3.10)
+
+**Das Basislager** `worldgen/site/ExpeditionCamp` (`SiteKind.EXPEDITION`, Merkmal `kingdomsatwar:has_site/expedition`: Wald,
+Birkenwald, Taiga, die alten Taigas, Ebene, Bergwiese, verschneite Ebene, Königsauen; Feld 44 Chunks, Abstand 14): `Kit.land` (Umkreis
+11, höchstens 3 Höhenunterschied), die Lagerstufe in `data[0]` (1 Basislager, 2 Regen, 3 Eile, 4 das letzte), dazu Ursprung und Samen
+der Spur (`data[1..5]`). Gebaut wird in Lagerkoordinaten (y 0 der erste freie Block über dem Boden; `area()` ±11, −2..6), der Boden
+richtet sich nach dem Gelände (`top`/`fill`): auf Gras, Podsol und Erde gibt es ausgetretenen Boden (`trample`: Trampelpfad und grobe
+Erde in weichen Flecken nach `Kit.smooth`), Schlamm (`mud`), Pfützen (`puddle`: ein Block Wasser im Boden über Schlamm, ringsum fester
+Grund) und Moos auf dem Felsen. Zelte (`tent`): Satteldach aus Wollstufen, First aus Wolle, ein grünes Band in der Mitte, hinten zu;
+`torn` lässt Stücke fehlen. Die Flagge ist ein stehendes Banner mit Weltkugel und Rand (`BannerPatternLayers`). Das letzte Lager
+(`boulder`): ein Ellipsoid (Halbachsen 6,5, 5,5 und 4), das mit der Höhe nach vorn rückt (`inRock`, der Überhang), mit Rauschen am
+Rand, darunter bis zum Boden gefüllt, oben bemoost; die Höhlung 5 × 3 × 4 mit grober Erde und Kies. Truhen: erst die Gegenstände hinein (das Kartenblatt
+in der Mitte, das Tagebuch daneben), dann `setLootTable` – `chests/site/expedition` (Vorräte, Werkzeug, Karte, Fernrohr) in den
+ersten drei Lagern, `chests/site/expedition_last` im letzten (genau eines der vier Bruchstücke der Krone, Gold, Edelsteine, alte
+Münzen, Kristalle über `crystals`; `LeanLootModifier.EARNED`). Das Tagebuch `diary(stage)`: ein beschriebenes Buch (Autor Aldric
+Weißdorn) mit `book.kingdomsatwar.expedition.<n>.page<k>` und dem Namen `.title` (`PAGES` 2, 2, 2, 3); im Basislager liegt es auf dem
+Lesepult. **Die Spur** `world/expedition/ExpeditionTrails` (Level-Anhang `expedition_trails`): `plan` legt vom Basislager aus drei
+weitere Lager, je 170 bis 230 Blöcke weiter (Richtung aus dem Samen, je Etappe bis 30° schwankend; liegt das Ziel im Wasser – Meer,
+Fluss, Strand, Sumpf –, dreht die Expedition in Schritten von 25° ab, zuletzt auf kürzerer Etappe; am Ziel der ebenste trockene Grund
+bis 8 Blöcke daneben, Höhen aus `getBaseHeight`), alles ohne geladene Chunks und immer gleich. `register` nimmt die
+Spur auf, `decipher` gibt die Karte zum nächsten Lager (`Maps.explorerMap` mit `MapDecorationTypes.RED_X`, Name
+`item.kingdomsatwar.map.expedition.<n>`). Jede Sekunde baut `onLevelTick` die Lager, deren Gelände (±24 Blöcke) geladen ist, auf den
+gewachsenen Boden (`ground`: ohne Bäume, Gras und Schnee) mit `build` (Samen `seed * 31 + index`), und vergibt den Erfolg
+`adventure/last_diary`, wer dem letzten Lager auf 8 Blöcke nahekommt. **Das Kartenblatt** `registry/Expeditions` (`expedition_note`,
+Bauteil `expedition_leg`: Ursprung, Samen, Etappe; `ExpeditionNoteItem`: Rechtsklick in der Oberwelt verwandelt das Blatt in die
+Karte, sonst „verblasst“). Texte `datagen/ExpeditionLang` (Blatt, Karten, Grab, vier Teile des Tagebuchs), Bild
+`tools/expedition_textures.py`. Erfolge `adventure/expedition` (das Basislager finden), `adventure/last_diary`. Spieltests
+`expedition_camps` (alle vier Lager: genau eine Truhe mit der richtigen Beute, Kartenblatt und Tagebuch am rechten Ort, das Schild am
+Grab, die Zelte), `expedition_trail` (Planung gleich und in der Weite, die Karte mit dem roten X am zweiten Lager, das Lager entsteht,
+sobald sein Gelände geladen ist), `expedition_loot` (immer genau ein Bruchstück, keins in den Vorräten, Kristalle selten). Vorführung:
+`expedition`.
+
+## Das Geisterdorf (3.3.11)
+
+**Das Dorf** `worldgen/site/GhostVillage` (`SiteKind.GHOST_VILLAGE`, Merkmal `kingdomsatwar:has_site/ghost_village`: dunkler Wald,
+Bleicher Garten, alter Birkenwald, Wald, Taiga, alte Fichtentaiga, Ebene, Nebelmoor; Feld 40 Chunks, Abstand 13): `Kit.land` (Umkreis
+18, höchstens 5 Höhenunterschied), `Kit.pad` 23,5; (0, 0) ist der Brunnen. Der Boden: altes Pflaster um den Brunnen (Bruchstein,
+bemooster Bruchstein, Kies), Wege zu den Türen (`onPath`: Strecken, je ein Block breit), grobe Erde und Moos nach `Kit.smooth`. Der
+Brunnen fünf Blöcke tief mit Wasser über Schlamm, darüber zwei Pfosten, ein halbes Dach und eine Kette. Die Häuser (`house`):
+Grund aus bemoostem Bruchstein, `Kit.timber` (Fichtenbretter zwischen Balken aus Schwarzeiche), Fensterlöcher alle drei Blöcke,
+zufällige Löcher, die Tür als Loch, Satteldach aus Schwarzeiche (Traufe auf Höhe 3) mit eingesunkener Seite (`collapse`),
+`Kit.crumble`, Spinnweben: das Haus des Schultheißen (Tisch, Stuhl, Bett, Truhe), die Backstube (Räucherofen in Ziegeln, Schornstein
+durchs Dach, Heu, Fass, Tisch), das Wohnhaus (zwei Betten, Truhe, Blumentopf). Die Schmiede offen nach vorn mit Pultdach aus
+Stufen (nach hinten ansteigend, mit Löchern), Amboss (beschädigt), Hochofen, Schleifstein, Löschtrog, Kette. Die Kapelle (x −4..4,
+z −19..−8) aus Steinziegeln (bemoost nach Rauschen), Tür mit Rundbogen, hohe Fenster, ein Kreuzfenster im Norden, Schieferdach
+(`gableAlongZ`) in der Mitte eingestürzt (Trümmer am Boden), Bänke (`Kit.chair`, Blick zum Altar), der Altar mit kalten Kerzen und
+einer Wither-Rose im Topf, der Opferstock (`chests/site/ghost_chapel`). Der Glockenstuhl (`BELL`, x 7, y 3, z −8): zwei Pfosten,
+Balken, Brett, die Glocke an der Decke (vom Boden zu läuten). Der Friedhof mit lückenhaftem Zaun, vier Grabsteinen (Mauern), Gräbern
+aus grober und durchwurzelter Erde, Kerzen und einem toten Baum. Das Schild „Nebelgrund – verlassen –“ (`sign.kingdomsatwar.ghost_village.*`).
+Truhen und Fass in den Häusern: `chests/site/ghost_village` (Kerzen, Faden, Knochen, Papier, ein Buch, Weizen, Flaschen,
+Eisenklümpchen, Kürbiskerne, selten eine Uhr oder ein Namensschild, ein paar Münzen). **Die Geister** `entity/ghost/VillageGhost`
+(`registry/Ghosts`: `village_ghost`, Spawn-Ei): `role` 0..4 (Schultheiß, Bäckerin, Schmied, Kind, Pfarrer) und `home` aus
+`GhostVillage.HOMES`; unverwundbar, bleibt, ohne Schwerkraft und Zusammenstoß (`noPhysics`), ohne Schritt. `night()` (draußen
+dunkel; für Tests und Vorführungen `forceNight`) bestimmt `DATA_SHOWN`: bei Tag unsichtbar, nicht zu greifen, still an seinem Platz;
+nachts schwebt er um ihn (2,2 Blöcke, durch Wände), sieht Spieler an, und kommt einer auf 5 Blöcke heran (alle Minute wieder,
+ansprechen geht immer), erzählt er (`begin`): drei Sätze `ghost.kingdomsatwar.<rolle>.<1–3>` im Abstand von 70 Ticks an alle in 16
+Blöcken (`ghost.kingdomsatwar.says`, ein Seelenseufzer dazu). Wer am Ende in Hörweite ist, hat ihn gehört (`world/ghost/GhostStories`:
+Spieler-Anhang `ghost_stories`, Bit je Geist, bleibt nach dem Tod; alle fünf: Erfolg `adventure/ghost_stories`). **Die Glocke**
+`world/ghost/GhostBell`: Läutet eine Glocke (Spieler, Pfeil – `VanillaGameEvent` `BLOCK_CHANGE` an einer `BellBlock`), hören sie alle
+Geister in 48 Blöcken, für die es Nacht ist; hat einer der Spieler ringsum alle fünf gehört, nimmt jeder Abschied (`farewell`: das
+Lebewohl `.farewell`, 70 Ticks Aufstieg und Verblassen mit Seelenfunken, dann 12 Erfahrung und fort), alle ringsum bekommen
+`adventure/ghost_rest`; sonst sagt der Pfarrer `ghost.kingdomsatwar.not_yet`. **Das Bild** `client/renderer/GhostRenderer`:
+Menschen-Modell der Bürger mit den Teilen je Rolle (Mütze mit Feder, hohe Mütze und Schürze, Lederschürze, Gugel, Gewand),
+`entityTranslucent`, Tönung Blauweiß mit Deckkraft 170 (beim Abschied bis 0), Licht 15, kein Schatten, eine Handbreit über dem Boden,
+sacht auf und ab, das Kind auf 0,62 verkleinert; Texturen `tools/ghost_textures.py` (die Maler der Dorfbewohner, dann Blauweiß nach
+Helligkeit, hohle Augen mit hellem Funken, von den Knien und am Saum abwärts verblassend), Spawn-Ei `tools/items_eggs.py`. Texte
+`datagen/GhostLang`, Ort `geisterdorf`. Erfolge `adventure/ghost_village` (finden), `adventure/ghost_stories`, `adventure/ghost_rest`.
+Spieltests `ghost_village` (fünf Geister mit allen Rollen und Plätzen, die Glocke, Beute in Häusern und Kapelle, das Schild),
+`ghost_story` (bei Tag unsichtbar und still, nachts zu sehen; erzählt dem, der herankommt; danach gilt er als gehört), `ghost_bell`
+(weit fort von den anderen Tests: zu früh geläutet bleiben sie, danach nehmen sie Abschied und vergehen, der Erfolg). Vorführung:
+`geisterdorf`.
+
+## Der Basilisk (3.4.0)
+
+**Das Wesen** `entity/creature/basilisk/Basilisk` (`registry/Legends`: `basilisk`, Monster, 1,5 × 1,2; 70 Leben, Biss 7, Rüstung 6,
+Rückstoßfestigkeit 0,7, Schritthöhe 1; 30 Erfahrung; Spawn-Ei): Ziele sind Spieler (und wer ihn verletzt). Die Phasen (`DATA_PHASE`):
+`CALM`, `REARING` (20 Ticks: steht still, Zischen `entity.basilisk.rear`), `STARING` (60 Ticks), `STONE` (110 Ticks); nach dem
+Starren ruht der Blick 140–220 Ticks, nach dem Stein 100–160. Beim Starren (`stare`) wirkt der Blick auf jeden Spieler und auf sein
+Ziel in 18 Blöcken, im Kegel vor ihm (Skalarprodukt ≥ 0,45) und in Sicht, ausgehend von `eyes()` (vorn am Kopf, 1,0 bzw. aufgerichtet
+1,3 hoch): `StoneGaze.gaze` legt je Tick einen Punkt Stein auf, zwei, wenn ein Spieler ihm in die Augen sieht (`looksInto`,
+Skalarprodukt > 0,93). Die Spur (`TrailParticleOption`, Farbe `GAZE_COLOR`) und ein Schimmer aus Staub enden 1,3 bis 1,6 Blöcke vor
+dem Opfer und gehen an alle Spieler außer dem Opfer selbst (`show`). Hält ein Spieler den Schild ihm entgegen (`mirrors`:
+`isBlocking`, Blick zu ihm > 0,7), wirft er den Blick zurück (`reflect`): `mirrored` zählt je Tick 1 (Spiegelschild der Rüstkammer
+2), alle zehn ein Schildklang und ein Punkt Abnutzung (nicht am Spiegelschild); bei `MIRROR_TICKS` (20) `petrify` – Phase `STONE`,
+Erfolg `adventure/basilisk_mirror` für den Schildträger. Die anderen sehen den Blick hin und zurück (Spuren und Staub in
+`MIRROR_COLOR`), der Schildträger nur ein Funkeln vor seinem Gesicht (`WAX_OFF`). Als Stein (`isStone`) ist er reglos (`isImmobile`,
+kein Blick, kein Biss), nimmt `BRITTLE` (1,33) fachen Schaden, und nach Ablauf springt der Stein auf (`crumble`, Schutt). Spawnregel
+`checkBasiliskSpawnRules`: unter y = 40, ohne Himmel, jeder vierte Versuch, kein anderer Basilisk in 64 Blöcken (Merkmal
+`kingdomsatwar:has_basilisks`: Tropfsteinhöhlen; `add_basilisk_spawns`, Gewicht 4). Beute `entities/basilisk`: immer das Auge, 1–3
+Knochen; Münzen (`drops_coins`). **Der Blick** `StoneGaze`: Anhänge `STONE_GAZE` (0–100, gespeichert, an den Spieler selbst
+übertragen), `STONE_GAZE_AT` (letzter Blick), `STONE_FROZEN` (Merkzeichen für eingefrorene Wesen). Ab 25/50/75 der Zustand
+`petrifying` I–III (je Stufe −15 % Gehen, −12 % Schlagtempo); bei 100 `petrified` (`StoneGaze.Petrified`: Gehen, Fliegen, Sprung
+−100 %, Rückstoßfestigkeit +1; Spieler 50 Ticks, andere 80, Wesen ohne KI mit `STONE_FROZEN`), dazu kein Schlag, kein Benutzen,
+`LivingIncomingDamageEvent` hält `SHELL` (ein Viertel) ab. 40 Ticks nach dem letzten Blick bröckelt alle drei Ticks ein Punkt.
+Milch hilft nicht: Der Stein steckt im Anhang, die Stufe kommt im nächsten Tick wieder (und als Stein benutzt man nichts). Gefeit: Kreativ und Zuschauer, Bosse (`Hardness.isBoss`, `BossParty`),
+Basilisken, Steinbilder. **Die Steinbilder** `StoneStatue` (`stone_statue`, 0,6 × 1,95): ohne KI, fest (`canBeCollidedWith`), nicht
+zu schieben, gegen alles gefeit außer dem direkten Schlag eines Spielers – dann zerfällt es zu Schutt (`entity.basilisk.crumble`).
+`statuePose` (verteidigend, gestürzt, fliehend, sich verbergend, entsetzt) und `look` (Wanderer, Jäger, Gelehrter, Archäologin,
+Schäferin; Texturen `textures/entity/statue/stone_statue_<look>.png` aus `tools/statue_textures.py`, nach Helligkeit in Stein
+umgefärbt). Bild `client/renderer/StatueRenderer`: Menschen-Modell der Bürger mit den Teilen der Gestalt, Haltung je Pose, starr.
+**Das Auge** `BasiliskEyeItem` (drei Nutzungen, selten): `StoneGaze.glare(level, user, 12, 0.8, 70)` – Feinde (`Enemy`) im Kegel,
+in Sicht, nicht gefeit – werden 70 Ticks zu Stein; 200 Ticks Pause; Klang `item.basilisk_eye.glare`; in der Hand plastisch
+(`tools/relief_models.py`, „Rundes“: aufrecht in fremder Hand, aus eigener Sicht klein und ganz im Bild). **Das Bild**
+`client/model/creature/BasiliskModel` (Geometrie `tools/entitygen/models/basilisk.py`, 128 × 128, Texturen `basilisk`,
+`basilisk_glow`, `basilisk_stone`): Kreuzgang, wiegender Leib, schlängelnder Schwanz, Kopf folgt dem Blick; aufgerichtet (`spread`,
+weich nachgeführt) gespreizte Kragen (zitternd), offenes Maul, gestellte Krone; Biss mit vorschnellendem Hals.
+`BasiliskRenderer`: leuchtende Augen (`EyesLayer`, beim Starren doppelt), als Stein die Steintextur ohne Leuchten und eingefroren.
+**Im Client** `client/basilisk/BasiliskClient`: die Steinkruste `textures/misc/stone_gaze.png` (Ebene über `CAMERA_OVERLAYS`, weich
+nachgeführt, je mehr Stein desto weiter herein; ganz versteinert ein grauer Schleier), die Maus wird träge (`CalculatePlayerTurnEvent`,
+bis drei Fünftel langsamer, als Stein gar nicht). **Der Brunnen** `worldgen/site/BasiliskWell` (`SiteKind.BASILISK_WELL`, Merkmal
+`has_site/basilisk_well`: Ebene, Sonnenblumenebene, Bergwiese, Savanne, Savannenhochebene, Wüste, Tafelberge, bewaldete Tafelberge,
+Königsauen; Feld 42 Chunks, Abstand 14): `Kit.land` (Umkreis 12, Höhenunterschied 4), `Kit.pad` 11,5 (in Sandgegenden Sandstein);
+verdorrtes Land bis 12,5 Blöcke (grobe Erde, Erde, Kies, tote Büsche), Pflaster aus Steinziegeln (bemoost, rissig) mit Lücken, der
+Brunnen (Brüstung, zwei Pfosten aus Schwarzeiche, Dach, Kette), der Schacht 3 × 3 hinab mit Leiter an der Nordwand, drei Stücke der
+Hofmauer, ein toter Baum, das Schild (`sign.kingdomsatwar.basilisk_well.*`). Die Zisterne (x −8..8, z −1..16, Boden y = −16, Decke
+y = −10; ringsum fest): unter dem Schacht das Becken, eine Rinne nach Süden, Pfeiler mit Bögen (z 3, 8, 13), Boden aus Ziegeln,
+Kies, Bruchstein und Moos, Glimmflechten, Seelenlaternen, Tropfsteine, Spinnweben; im Süden das Nest (Schutt, Kies, Knochen,
+Schädel) mit dem Hort (`chests/site/basilisk_hoard`: Münzen und selten ein Kristall, beschädigtes Eisenzeug, Gold, Smaragde,
+Edelsteine, Kompass, Brot, Knochen, Pfeile, Laterne, Buch); zwei Steinbilder oben, fünf in der Zisterne, der Basilisk am Nest
+(`LAIR`). Texte `datagen/BasiliskLang`, Ort `basiliskenbrunnen`. Erfolge `adventure/basilisk_well` (finden), `adventure/basilisk_mirror`,
+`adventure/basilisk` (besiegen). Klänge `tools/audio/creature_sounds.py` (Rasseln, Zischen, Biss, Schritte, Stein schließt sich und
+springt auf, das Auge). Spieltests `basilisk_gaze` (aufrichten, starren, der Stein wächst, in die Augen gesehen ganz zu Stein, er
+bleibt beim Starren stehen), `basilisk_mirror` (Schild: er wird zu Stein, der Spieler nicht, der Schild nutzt sich ab, der Erfolg,
+spröde, der Stein springt wieder auf), `basilisk_stone` (als Stein kein Schritt, kein Sprung, kein Schlag, ein Viertel weniger
+Schaden, danach frei), `basilisk_fade` (Stufe II bei 60, der Stein bröckelt, Wesen ohne KI und wieder mit), `basilisk_eye` (nur
+vorn, Abnutzung, drei Nutzungen, Pause), `basilisk_statue` (Haltung und Gestalt, fest, gefeit, ein Schlag – Schutt),
+`basilisk_well` (der Bau mit Basilisk, Steinbildern, Hort und Schild). Vorführung: `basilisk`.
+
+## Die Mimik (3.4.1)
+
+**Das Wesen** `entity/creature/mimic/Mimic` (`registry/Legends`: `mimic`, Kategorie Monster, 0,875 × 0,875 wie eine Truhe – erwacht
+1,05 hoch, `getDefaultDimensions` nach `DATA_DISGUISED`; Spawn-Ei) ist ein `TamableAnimal` (kein Futter, keine Jungen; im Frieden
+verschwinden die wilden in `aiStep`, die zahmen bleiben – darum kein `notInPeaceful`): 40 Leben, Biss 6, Rüstung 6, Tempo 0,3,
+Rückstoßfestigkeit 0,5, 12 Erfahrung. **Als Truhe** (`DATA_DISGUISED`, Vorgabe): `isImmobile` (keine Gedanken), `canBeCollidedWith`
+(fest wie ein Block), nicht zu schieben, kein Laut; `settle()` stellt sie in die Mitte ihres Blocks, nach einer der vier Seiten, Deckel
+zu (beim Erscheinen in `finalizeSpawn`, ohne Ziel nach `REST_TICKS` = 160, zahm auf Befehl). `lurk`: ein Spieler (nicht Kreativ oder
+Zuschauer) näher als 1,9 Blöcke und auf gleicher Höhe, `LURE_TICKS` = 40 lang → `wake()` (Truhe auf, Brüllen) und `snap` (Biss aus dem
+Stand, Meldung `message.kingdomsatwar.dungeon.mimic`); ebenso ein Rechtsklick ohne Gold und jeder Treffer. `betray`: alle 220–480 Ticks,
+wenn jemand in zehn Blöcken ist, `EVENT_PEEK` (der Deckel hebt sich auf 0,08 – die Zungenspitze schaut heraus) und `entity.mimic.creak`;
+wer den Talisman der Wahrheit trägt (`SpoilsEvents.truth`), dem schickt sie alle 25 Ticks roten Staub an die Fuge (nur ihm). **Erwacht**:
+`MeleeAttackGoal`, Ziel Spieler (`NearestAttackableTargetGoal`, nur wild und nicht beim Kauen), `HurtByTargetGoal`. **Gold**
+(`Items.GOLD_INGOT`, Rechtsklick): ein Barren, 60 Ticks Ruhe (`calm`: kein Biss, kein Lauern), `EVENT_MUNCH` (Deckel kaut, Wachsfunken)
+und `entity.mimic.munch`; wild mit `TAME_CHANCE` (1 zu 3) zahm (`EventHooks.onAnimalTame`, Herzen, Erfolg `adventure/mimic_tame`,
+`message.kingdomsatwar.mimic.tamed` und `.hint`), zahm heilt er 8. **Zahm**: `FollowOwnerGoal` (8 / 2,5 Blöcke), `OwnerHurtByTargetGoal`,
+`OwnerHurtTargetGoal`, `Companions.wantsToAttack`, Herumstreifen; der Herr öffnet sie (`ChestMenu.threeRows` über `pack`, 27 Plätze,
+`DATA_OPEN` – der Deckel steht offen, solange einer hineinsieht), Schleichen und Rechtsklick: `setOrderedToSit` und `settle` (zurück:
+`wake`); ein Fremder, der hineingreift, wird gebissen (danach setzt sie sich nach 40 Ticks wieder hin). **Beute**: wild `entities/mimic`
+(3–8 Goldkörner, 2–5 Silbermünzen, ein Goldbarren zur Hälfte, ein Edelstein zu einem Fünftel); `belly` (die Beutetafel einer
+verfluchten Truhe mit ihrem Samen) wird stattdessen als Truhenbeute gewürfelt (Ort, der Sieger mit seinem Glück); zahm nur `pack`.
+Gespeichert: `Disguised`, `Belly`, `BellySeed`, `Pack`. Spawnregel `checkMimicSpawnRules`: nicht im Frieden, unter y = 50, ohne Himmel,
+dunkel genug (`Monster.isDarkEnoughToSpawn`), fester Boden, jeder fünfte Versuch, keine andere in 48 Blöcken (Merkmal
+`kingdomsatwar:has_mimics` = `#minecraft:is_overworld`; `add_mimic_spawns`, Gewicht 3). **Der Fluch** `dungeon/DungeonBaneEvents.chest`:
+Truhenmonster lässt die volle Truhe (jede dritte nach `mimic(pos)`) nicht mehr nur zubeißen – `Mimic.rise` nimmt ihr Beutetafel und
+Samen, leert und entfernt sie, setzt die Mimik nach derselben Seite an ihre Stelle (bleibt, `setPersistenceRequired`), weckt sie und
+lässt sie zuschnappen; Text `dungeon.kingdomsatwar.bane.mimics` „Jede dritte Truhe ist eine Mimik.“ (Truhen, die vor 3.4.1 schon gebissen
+haben, bleiben zahm). **Das Bild** `client/renderer/creature/MimicRenderer`: Die Truhe ist `ChestModel` von Minecraft (`ModelLayers.CHEST`)
+mit dem Sprite `Sheets.CHEST_REGULAR` (zu Weihnachten `CHEST_CHRISTMAS`, wie `ChestRenderer.xmasTextures`), als Ebene `ChestShell` in
+der Lage des Leibs (`body`, Modellraum → Truhe: `translate(-0,5, 1,5, 0,5)`, 180° um X), mit derselben Deckelöffnung und dem
+Treffer-Aufleuchten; Schatten nach den Beinen (als Truhe keiner); die Augen leuchten (`EyesLayer`, nur bei offenem Deckel).
+`client/model/creature/MimicModel` (Geometrie `tools/entitygen/models/mimic.py`, 128 × 64: Zahnfleisch und untere Zähne, Zunge in drei
+Gliedern, unter dem Deckel Gaumen, obere Zähne und Augen, vier Beine): der Leib hebt sich um `LIFT` (5 Pixel) mal Beine, wippt und
+schaukelt beim Rennen, die Beine wachsen (`yScale`) und trippeln im Kreuzgang, der Deckel (`lid.xRot = -lid · π/2`, wie die Truhe), die
+Zunge nur bei offenem Deckel, schlackernd. Im Client (`Mimic.tick`): Beine 0→1 (0,14 je Tick), Deckel je nach Lage – Biss 1,15 und zu,
+offenes Inneres 1, als Truhe 0 (Spalt 0,08), Kauen, auf der Jagd ein Schnappen im Takt, sonst angelehnt. Texte `datagen/MimicLang`,
+Klänge `tools/audio/creature_sounds.py` (Gurgeln, Zuschnappen, Brüllen, Schmerz, Tod, Trippeln, Gold kauen, Knarren), Spawn-Ei
+`tools/items_eggs.py`. Erfolge `adventure/mimic` (besiegen), `adventure/mimic_tame`. Spieltests `mimic_disguise` (erscheint als Truhe,
+ausgerichtet, fest; wer neben ihr steht, den beißt sie nach zwei Sekunden), `mimic_bite` (Rechtsklick ohne Gold: Biss, wach, kein
+Öffnen), `mimic_rest` (ohne Ziel wieder Truhe, ausgerichtet), `mimic_tame` (Gold statt Biss, zahm, Erfolg, ihr Herr sieht hinein, wartet
+als Truhe, beißt Fremde), `mimic_loot` (aus der Truhe eine Mimik mit deren Beute, die sie im Tod hergibt; die zahme nur ihr Inneres);
+dazu `dungeon_bane_chests` (die verfluchte Truhe wird zur Mimik mit der Beute). Vorführung: `mimik`.

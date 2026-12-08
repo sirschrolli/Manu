@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:adventure/basilisk_well",
+  "criteria": {
+    "mirrored": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.basilisk_mirror.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:shield"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.basilisk_mirror.title"
+    }
+  },
+  "requirements": [
+    [
+      "mirrored"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

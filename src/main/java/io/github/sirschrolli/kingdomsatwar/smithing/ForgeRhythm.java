@@ -1,0 +1,72 @@
+package io.github.sirschrolli.kingdomsatwar.smithing;
+
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+
+/**
+ * Der Takt am Schmiedeamboss (seit 2.2): fünf Schläge. Über die Leiste wandert ein Zeiger hin und her, für jeden Schlag liegt
+ * die Zone an einer anderen Stelle – trifft man ihre Mitte, ist der Schlag {@linkplain #PERFECT meisterhaft} (zwei Punkte), sonst
+ * in der Zone {@linkplain #GOOD gut} (einer), daneben {@linkplain #MISS verfehlt}. Mit jedem Schlag wird der Zeiger schneller und
+ * die Zone schmaler. Aus den Punkten (höchstens zehn) folgt die {@link ForgeQuality Güte}.
+ */
+public final class ForgeRhythm {
+    public static final int STRIKES = 5;
+    public static final int MISS = 0;
+    public static final int GOOD = 1;
+    public static final int PERFECT = 2;
+    /** Höchstens so viele Punkte. */
+    public static final int MAX_POINTS = STRIKES * PERFECT;
+
+    private ForgeRhythm() {}
+
+    /** Wo die Zone für den Schlag {@code strike} liegt (0–1 auf der Leiste), aus dem Samen der Sitzung. */
+    public static float zone(long seed, int strike) {
+        RandomSource random = RandomSource.create(seed * 31L + strike * 977L);
+        return 0.18f + random.nextFloat() * 0.64f;
+    }
+
+    /** Halbe Breite der Zone (gut). */
+    public static float goodHalf(int strike) {
+        return 0.12f - strike * 0.012f;
+    }
+
+    /** Halbe Breite der Mitte (meisterhaft). */
+    public static float perfectHalf(int strike) {
+        return 0.034f - strike * 0.003f;
+    }
+
+    /** Wie schnell der Zeiger wandert (Leisten je Sekunde). */
+    public static float speed(int strike) {
+        return 0.85f + strike * 0.22f;
+    }
+
+    /** Wo der Zeiger nach {@code seconds} steht: von links nach rechts und zurück. */
+    public static float marker(float seconds, int strike) {
+        float travel = seconds * speed(strike);
+        float phase = travel - 2.0f * Mth.floor(travel / 2.0f);
+        return phase <= 1.0f ? phase : 2.0f - phase;
+    }
+
+    /** Wie gut ein Schlag mit dem Zeiger bei {@code marker} trifft. */
+    public static int rating(float marker, float zone, int strike) {
+        float off = Math.abs(marker - zone);
+        return off <= perfectHalf(strike) ? PERFECT : off <= goodHalf(strike) ? GOOD : MISS;
+    }
+
+    /** Die Güte aus den Punkten aller fünf Schläge. */
+    public static ForgeQuality tier(int points) {
+        if (points >= MAX_POINTS) {
+            return ForgeQuality.LEGENDARY;
+        }
+        if (points >= 8) {
+            return ForgeQuality.MASTER;
+        }
+        if (points >= 6) {
+            return ForgeQuality.FINE;
+        }
+        if (points >= 4) {
+            return ForgeQuality.SOLID;
+        }
+        return ForgeQuality.NONE;
+    }
+}

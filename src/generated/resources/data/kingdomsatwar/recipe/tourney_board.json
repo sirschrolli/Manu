@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "B": "#minecraft:banners",
+    "P": "minecraft:spruce_planks",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "PPP",
+    "PBP",
+    "S S"
+  ],
+  "result": {
+    "id": "kingdomsatwar:tourney_board"
+  }
+}

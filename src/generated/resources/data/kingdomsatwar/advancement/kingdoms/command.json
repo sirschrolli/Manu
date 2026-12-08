@@ -1,0 +1,32 @@
+{
+  "parent": "kingdomsatwar:kingdoms/siege",
+  "criteria": {
+    "baton": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:command_baton"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.command.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:command_baton"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.command.title"
+    }
+  },
+  "requirements": [
+    [
+      "baton"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

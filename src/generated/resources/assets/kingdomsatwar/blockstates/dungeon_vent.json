@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "theme=clockwork": {
+      "model": "kingdomsatwar:block/dungeon_vent_clockwork"
+    },
+    "theme=crypt": {
+      "model": "kingdomsatwar:block/dungeon_vent_crypt"
+    },
+    "theme=forge": {
+      "model": "kingdomsatwar:block/dungeon_vent_forge"
+    },
+    "theme=fungal": {
+      "model": "kingdomsatwar:block/dungeon_vent_fungal"
+    },
+    "theme=ice": {
+      "model": "kingdomsatwar:block/dungeon_vent_ice"
+    },
+    "theme=nest": {
+      "model": "kingdomsatwar:block/dungeon_vent_nest"
+    },
+    "theme=sunken": {
+      "model": "kingdomsatwar:block/dungeon_vent_sunken"
+    },
+    "theme=tomb": {
+      "model": "kingdomsatwar:block/dungeon_vent_tomb"
+    }
+  }
+}

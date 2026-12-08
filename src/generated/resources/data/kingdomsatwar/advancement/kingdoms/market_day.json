@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/root",
+  "criteria": {
+    "sale": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.market_day.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:market_stall"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.market_day.title"
+    }
+  },
+  "requirements": [
+    [
+      "sale"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

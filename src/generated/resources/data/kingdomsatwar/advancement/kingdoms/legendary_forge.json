@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/masterwork",
+  "criteria": {
+    "legendary": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.legendary_forge.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:netherite_sword"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.legendary_forge.title"
+    }
+  },
+  "requirements": [
+    [
+      "legendary"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

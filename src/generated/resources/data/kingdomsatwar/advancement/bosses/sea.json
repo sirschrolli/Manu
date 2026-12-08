@@ -1,0 +1,74 @@
+{
+  "parent": "kingdomsatwar:bosses/root",
+  "criteria": {
+    "elder_guardian": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:elder_guardian"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "kraken": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:kraken"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "reef_colossus": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:reef_colossus"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "sea_witch": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:sea_witch"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.bosses.sea.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:nautilus_shell"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bosses.sea.title"
+    }
+  },
+  "requirements": [
+    [
+      "kraken",
+      "reef_colossus",
+      "sea_witch",
+      "elder_guardian"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

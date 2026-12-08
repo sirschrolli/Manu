@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/root",
+  "criteria": {
+    "forge": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.forge.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:smithing_anvil"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.forge.title"
+    }
+  },
+  "requirements": [
+    [
+      "forge"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

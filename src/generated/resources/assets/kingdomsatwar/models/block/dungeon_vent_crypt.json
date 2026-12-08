@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "kingdomsatwar:block/dungeon_dart_trap_crypt_side",
+    "side": "kingdomsatwar:block/dungeon_dart_trap_crypt_side",
+    "top": "kingdomsatwar:block/dungeon_vent_crypt"
+  }
+}
