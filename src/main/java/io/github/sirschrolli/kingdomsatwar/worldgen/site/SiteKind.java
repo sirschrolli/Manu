@@ -276,7 +276,12 @@ public enum SiteKind implements StringRepresentable {
      * Das Geisterdorf (seit 3.3.11): Nebelgrund, verlassen und verfallen – Brunnen, vier Ruinen, die Kapelle, der Glockenstuhl und der
      * Friedhof; nachts erzählen seine fünf Geister ihre Geschichte ({@link GhostVillage}). Zuletzt gebaut.
      */
-    GHOST_VILLAGE(GenerationStep.Decoration.TOP_LAYER_MODIFICATION);
+    GHOST_VILLAGE(GenerationStep.Decoration.TOP_LAYER_MODIFICATION),
+    /**
+     * Der Basiliskenbrunnen (seit 3.4.0): ein alter Brunnen in einem verfallenen Hof im verdorrten Land, darunter die Zisterne mit den
+     * Steinbildern, dem Nest und dem Hort – und dem Basilisken ({@link BasiliskWell}). Zuletzt gebaut.
+     */
+    BASILISK_WELL(GenerationStep.Decoration.TOP_LAYER_MODIFICATION);
 
     public static final Codec<SiteKind> CODEC = StringRepresentable.fromEnum(SiteKind::values);
 

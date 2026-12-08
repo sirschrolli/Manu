@@ -3283,6 +3283,163 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.bandit.hurt"
   },
+  "entity.basilisk.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/basilisk_ambient1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/basilisk_ambient2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/basilisk_ambient3",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/basilisk_ambient4",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.basilisk.ambient"
+  },
+  "entity.basilisk.bite": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/basilisk_bite1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/basilisk_bite2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/basilisk_bite3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.basilisk.bite"
+  },
+  "entity.basilisk.crumble": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/stone_crumble1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/stone_crumble2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/stone_crumble3",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.basilisk.crumble"
+  },
+  "entity.basilisk.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/basilisk_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/basilisk_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.basilisk.death"
+  },
+  "entity.basilisk.gaze": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/basilisk_gaze1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/basilisk_gaze2",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.basilisk.gaze"
+  },
+  "entity.basilisk.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/basilisk_hurt1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/basilisk_hurt2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/basilisk_hurt3",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/basilisk_hurt4",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.basilisk.hurt"
+  },
+  "entity.basilisk.petrify": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/stone_petrify1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/stone_petrify2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/stone_petrify3",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.basilisk.petrify"
+  },
+  "entity.basilisk.rear": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/basilisk_rear1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/basilisk_rear2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/basilisk_rear3",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.basilisk.rear"
+  },
+  "entity.basilisk.step": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/basilisk_step1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/basilisk_step2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/basilisk_step3",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/basilisk_step4",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.basilisk.step"
+  },
   "entity.cave_troll.ambient": {
     "sounds": [
       {
@@ -11565,6 +11722,19 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.item.bannhammer.jolt"
+  },
+  "item.basilisk_eye.glare": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:item/basilisk_eye_glare1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:item/basilisk_eye_glare2",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.item.basilisk_eye.glare"
   },
   "item.command_baton.command": {
     "sounds": [

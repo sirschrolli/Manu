@@ -371,6 +371,16 @@ public class ModChestLootProvider implements LootTableSubProvider {
         this.output.accept(ModLootTables.SITE_GHOST_CHAPEL, coins(LootTable.lootTable().withPool(crystals(6, 6)), 2, 6, 1, 3, 0.1f)
                 .withPool(pool(2, 4, item(Items.CANDLE, 5, 1, 4), item(Items.GOLD_NUGGET, 4, 2, 6), item(Items.BOOK, 2, 1, 2),
                         item(Items.GLASS_BOTTLE, 2, 1, 2), item(Items.EMERALD, 1, 1, 1), item(Items.GOLD_INGOT, 1, 1, 1))));
+        // der Basiliskenbrunnen (3.4.0): der Hort im Nest – was seine Opfer bei sich trugen: Münzen, Gold, ein Kompass, Proviant,
+        // ein schartiges Schwert, ein zerkratzter Schild (sie hätten ihn heben sollen), selten ein Smaragd, ein Edelstein, ein Kristall
+        this.output.accept(ModLootTables.SITE_BASILISK_HOARD, coins(LootTable.lootTable().withPool(crystals(8, 6)), 2, 8, 1, 3, 0.15f)
+                .withPool(pool(1, 2,
+                        item(Items.IRON_SWORD, 3, 1, 1).apply(SetItemDamageFunction.setDamage(ContextFloatProviders.between(0.2f, 0.6f))),
+                        item(Items.SHIELD, 3, 1, 1).apply(SetItemDamageFunction.setDamage(ContextFloatProviders.between(0.3f, 0.7f))),
+                        item(Items.IRON_HELMET, 1, 1, 1).apply(SetItemDamageFunction.setDamage(ContextFloatProviders.between(0.2f, 0.6f)))))
+                .withPool(pool(2, 4, item(Items.GOLD_NUGGET, 5, 2, 7), item(Items.GOLD_INGOT, 2, 1, 2), item(Items.EMERALD, 1, 1, 1),
+                        item(ModItems.GEMSTONE.get(), 1, 1, 1), item(Items.COMPASS, 2, 1, 1), item(Items.BREAD, 3, 1, 3),
+                        item(Items.BONE, 4, 1, 3), item(Items.ARROW, 3, 2, 8), item(Items.LANTERN, 2, 1, 1), item(Items.BOOK, 2, 1, 1))));
         // Hexenbaum: Zutaten der Hexe
         this.output.accept(ModLootTables.SITE_WITCH_TREE, coins(LootTable.lootTable(), 1, 5, 0, 2, 0.05f)
                 .withPool(pool(3, 6, item(Items.GLASS_BOTTLE, 6, 1, 4), item(Items.REDSTONE, 5, 1, 4), item(Items.GLOWSTONE_DUST, 4, 1, 3),

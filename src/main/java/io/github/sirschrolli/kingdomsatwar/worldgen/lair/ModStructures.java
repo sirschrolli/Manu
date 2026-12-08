@@ -551,6 +551,8 @@ public final class ModStructures {
                 case EXPEDITION -> spread(44, 14, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_029, castles);
                 // die Geisterdörfer (3.3.11): selten – im dunklen Wald, in der Taiga, im Nebelmoor findet man mit Glück eines
                 case GHOST_VILLAGE -> spread(40, 13, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_031, castles);
+                // die Basiliskenbrunnen (3.4.0): selten – auf Ebenen, Wiesen, Savannen, in Wüsten und auf Tafelbergen
+                case BASILISK_WELL -> spread(42, 14, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_033, castles);
                 // die Bauwerke von 2.0 teilen sich je Dimension eine Verteilung (siehe unten)
                 default -> null;
             };

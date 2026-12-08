@@ -48,7 +48,8 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               silt_kraken, goblin_trader, scarab, sand_wraith, jackal_warden, sand_pharaoh,
                               spiderling, web_weaver, spider_knight, spider_queen, web_cocoon,
                               spore_puffer, shroom_walker, fungal_colossus, mycelium_mother,
-                              clockwork_soldier, gear_roller, brass_sentinel, clockmaker)
+                              clockwork_soldier, gear_roller, brass_sentinel, clockmaker,
+                              basilisk)
 from entitygen.paint import paint_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -625,6 +626,11 @@ def main():
                 "watch_hand), Kopf mit Zylinder und Lupe (head, loupe), Arme (<seite>_arm, <seite>_forearm), zwei Messingarme aus dem Rücken "
                 "(mech_<seite>, mech_<seite>_fore, pincer_<seite>), Beine (<seite>_leg).",
                 "clockmaker", clockmaker.PALETTES, preview)
+    # die neuen Wesen (3.4)
+    write_model(basilisk, "BasiliskGeometry", "Geometrie des Basilisken (3.4.0): flacher Leib mit Steinplatten (body), Hals (neck) mit "
+                "den Hautkragen (<seite>_frill), Kopf mit Unterkiefer und der Krone aus fünf Zacken (head, jaw, crown_mid, crown_<seite>, "
+                "crown_<seite>2), gespreizte Beine (<seite>_<paar>_leg, <seite>_<paar>_shin), Schwanz in fünf Gliedern (tail1..tail5).",
+                "basilisk", basilisk.PALETTES, preview)
 
 
 # die Gegner der Dungeons (3.2.11): Modul, Klasse, Beschreibung

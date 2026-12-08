@@ -98,6 +98,32 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect, MobEffect> WELL_RESTED = EFFECTS.register("well_rested",
             () -> new Simple(MobEffectCategory.BENEFICIAL, 0xF2C46B));
 
+    /**
+     * Versteinerung (seit 3.4.0): der Blick des Basilisken kriecht in die Glieder – je Stufe (I bis III) langsamer und schwerfälliger.
+     * Woher die Stufe kommt und wie der Stein wieder bröckelt, steht in {@code entity.creature.basilisk.StoneGaze}; Milch hilft nicht.
+     */
+    public static final DeferredHolder<MobEffect, MobEffect> PETRIFYING = EFFECTS.register("petrifying",
+            () -> new Simple(MobEffectCategory.HARMFUL, 0xA4A496)
+                    .addAttributeModifier(Attributes.MOVEMENT_SPEED, KingdomsAtWar.id("effect.petrifying.speed"), -0.15,
+                            AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
+                    .addAttributeModifier(Attributes.ATTACK_SPEED, KingdomsAtWar.id("effect.petrifying.attack"), -0.12,
+                            AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+
+    /**
+     * Versteinert (seit 3.4.0): ganz zu Stein – kein Schritt, kein Sprung, kein Schlag, nichts in die Hand nehmen; die Steinschicht hält
+     * ein Viertel jedes Treffers ab. Danach springt der Stein auf (siehe {@code entity.creature.basilisk.StoneGaze}).
+     */
+    public static final DeferredHolder<MobEffect, MobEffect> PETRIFIED = EFFECTS.register("petrified",
+            () -> new io.github.sirschrolli.kingdomsatwar.entity.creature.basilisk.StoneGaze.Petrified(0x8C8C80)
+                    .addAttributeModifier(Attributes.MOVEMENT_SPEED, KingdomsAtWar.id("effect.petrified.speed"), -1.0,
+                            AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
+                    .addAttributeModifier(Attributes.FLYING_SPEED, KingdomsAtWar.id("effect.petrified.flying"), -1.0,
+                            AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
+                    .addAttributeModifier(Attributes.JUMP_STRENGTH, KingdomsAtWar.id("effect.petrified.jump"), -1.0,
+                            AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
+                    .addAttributeModifier(Attributes.KNOCKBACK_RESISTANCE, KingdomsAtWar.id("effect.petrified.knockback"), 1.0,
+                            AttributeModifier.Operation.ADD_VALUE));
+
     private ModEffects() {}
 
     /** Ein Zustand ohne eigenes Verhalten (was er bewirkt, tun seine Merkmale oder die Ereignisse der Mod). */

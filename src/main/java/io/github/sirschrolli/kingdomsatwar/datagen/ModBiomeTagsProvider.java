@@ -127,6 +127,7 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
                 .add(OverworldBiomes.ASH_FIELDS)
                 .add(OverworldBiomes.STORM_COAST)
                 .add(OverworldBiomes.CORAL_COAST);
+        this.tag(ModTags.Biomes.HAS_BASILISKS).add(net.minecraft.world.level.biome.Biomes.DRIPSTONE_CAVES);
         this.tag(ModTags.Biomes.HAS_LINDWORMS)
                 .addTag(BiomeTags.IS_MOUNTAIN)
                 .addTag(BiomeTags.IS_BADLANDS)
@@ -469,6 +470,12 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
                 .add(net.minecraft.world.level.biome.Biomes.FOREST).add(net.minecraft.world.level.biome.Biomes.TAIGA)
                 .add(net.minecraft.world.level.biome.Biomes.OLD_GROWTH_SPRUCE_TAIGA).add(net.minecraft.world.level.biome.Biomes.PLAINS)
                 .add(OverworldBiomes.MIST_MOOR);
+        // die Basiliskenbrunnen (3.4.0): auf Ebenen, Wiesen und Savannen, in der Wüste und auf den Tafelbergen
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.BASILISK_WELL)).add(net.minecraft.world.level.biome.Biomes.PLAINS)
+                .add(net.minecraft.world.level.biome.Biomes.SUNFLOWER_PLAINS).add(net.minecraft.world.level.biome.Biomes.MEADOW)
+                .add(net.minecraft.world.level.biome.Biomes.SAVANNA).add(net.minecraft.world.level.biome.Biomes.SAVANNA_PLATEAU)
+                .add(net.minecraft.world.level.biome.Biomes.DESERT).add(net.minecraft.world.level.biome.Biomes.BADLANDS)
+                .add(net.minecraft.world.level.biome.Biomes.WOODED_BADLANDS).add(OverworldBiomes.ROYAL_MEADOWS);
         // die Sandstürme (3.3.8): in der Wüste und auf den Tafelbergen
         this.tag(ModTags.Biomes.HAS_SANDSTORMS).add(net.minecraft.world.level.biome.Biomes.DESERT).add(net.minecraft.world.level.biome.Biomes.BADLANDS)
                 .add(net.minecraft.world.level.biome.Biomes.ERODED_BADLANDS).add(net.minecraft.world.level.biome.Biomes.WOODED_BADLANDS);

@@ -83,6 +83,7 @@ public final class KingdomsAtWar {
         io.github.sirschrolli.kingdomsatwar.registry.Archaeology.init();     // seit 3.3.9: Archäologie
         io.github.sirschrolli.kingdomsatwar.registry.Expeditions.init();     // seit 3.3.10: die verschollene Expedition
         io.github.sirschrolli.kingdomsatwar.registry.Ghosts.init();          // seit 3.3.11: das Geisterdorf
+        io.github.sirschrolli.kingdomsatwar.registry.Legends.init();         // seit 3.4: die neuen Wesen
         io.github.sirschrolli.kingdomsatwar.registry.Trade.init();           // seit 2.3: Handel
         io.github.sirschrolli.kingdomsatwar.registry.Bounty.init();          // seit 2.3.2: Gesuchte Banditen
         io.github.sirschrolli.kingdomsatwar.registry.Riddles.init();         // seit 2.6.0: Rätsel-Schatzsuche
@@ -146,6 +147,8 @@ public final class KingdomsAtWar {
         modBus.addListener(ModEntities::registerSpawnPlacements);
         modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts::registerAttributes);
         modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts::registerSpawnPlacements);
+        modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.Legends::registerAttributes);
+        modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.Legends::registerSpawnPlacements);
         modBus.addListener(this::commonSetup);
         container.registerConfig(ModConfig.Type.CLIENT, ModClientConfig.SPEC);
         container.registerConfig(ModConfig.Type.SYNCED, ModServerConfig.SPEC);

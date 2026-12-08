@@ -909,6 +909,180 @@ def maw_death(seed: int) -> np.ndarray:
 
 
 # =====================================================================================
+# Basilisk (3.4.0)
+# =====================================================================================
+
+def rattle(dur: float, seed: int, rate: float, amps, center: float = 2400.0) -> np.ndarray:
+    """Ein trockenes Rasseln aus der Kehle: schnelle, raue Stöße (wie Schuppen, die aneinanderschlagen)."""
+    n = frames_len(dur)
+    r = rng(seed)
+    t = np.arange(n) / SR
+    wobble = 1.0 + 0.08 * np.sin(2 * np.pi * r.uniform(1.5, 3.0) * t)
+    pulses = np.clip((np.sin(2 * np.pi * rate * t * wobble + r.uniform(0.0, 6.0)) - 0.55) / 0.45, 0.0, 1.0) ** 2
+    noise = filt(r.standard_normal(n), "band", [center * 0.5, center * 1.7], SR, 2)
+    return norm(noise * pulses * curve(n, amps))
+
+
+def basilisk_ambient(seed: int) -> np.ndarray:
+    """Er zischt lang, darunter rasselt es trocken in der Kehle und grollt tief."""
+    r = rng(seed)
+    dur = r.uniform(1.2, 1.6)
+    n = frames_len(dur)
+    y = np.zeros(n + int(0.4 * SR))
+    mix_at(y, hiss(dur, seed, [(0.0, 0.0), (0.2, 1.0), (0.75, 0.7), (1.0, 0.0)], r.uniform(3800.0, 4800.0)), 0.0, 0.5)
+    mix_at(y, rattle(dur * 0.8, seed + 1, r.uniform(22.0, 30.0), [(0.0, 0.0), (0.3, 1.0), (1.0, 0.0)]), dur * 0.15, 0.35)
+    f = curve(n, [(0.0, 62.0), (0.5, 70.0), (1.0, 55.0)]) * r.uniform(0.93, 1.07)
+    amp = curve(n, [(0.0, 0.0), (0.25, 1.0), (0.8, 0.6), (1.0, 0.0)])
+    growl = pulse_voice(f, amp, seed + 2, "o", size=0.7, jitter=0.15, shimmer=0.3, sub=0.5, breath=0.5, bright=1500.0)
+    mix_at(y, saturate(growl, 1.6), 0.05, 0.6)
+    return y
+
+
+def basilisk_rear(seed: int) -> np.ndarray:
+    """Er richtet sich auf: ein anschwellendes Zischen, das Rasseln wird lauter, ein rauer, steigender Schrei aus der Kehle."""
+    r = rng(seed)
+    dur = 1.1
+    n = frames_len(dur)
+    y = np.zeros(n + int(0.5 * SR))
+    mix_at(y, swept(dur, [(0.0, 2600.0), (1.0, 5200.0)], 0.9, [(0.0, 0.0), (0.7, 1.0), (1.0, 0.2)], seed, flicker=0.3,
+                    flicker_rate=(14.0, 22.0)), 0.0, 0.55)
+    mix_at(y, rattle(dur, seed + 1, r.uniform(24.0, 28.0), [(0.0, 0.1), (0.8, 1.0), (1.0, 0.0)], 2000.0), 0.0, 0.45)
+    f = curve(n, [(0.0, 180.0), (0.6, 330.0), (1.0, 300.0)]) * r.uniform(0.95, 1.05)
+    amp = curve(n, [(0.0, 0.0), (0.4, 0.3), (0.85, 1.0), (1.0, 0.0)])
+    v = morph_voice(f, amp, seed + 2, [(0.0, "o"), (1.0, "a")], 0.7, jitter=0.15, shimmer=0.35, sub=0.2, breath=0.8, bright=5000.0)
+    mix_at(y, saturate(v, 2.4), 0.0, 0.6)
+    return filt(y, "low", 9000.0, SR, 2)
+
+
+def basilisk_gaze(seed: int) -> np.ndarray:
+    """Der Blick: ein unheimlicher, gläserner Klang – reine Töne, die schweben und schwingen, ein heller Schimmer, leises Wispern."""
+    r = rng(seed)
+    dur = 3.0
+    n = frames_len(dur)
+    t = np.arange(n) / SR
+    y = np.zeros(n + int(0.8 * SR))
+    base = r.uniform(196.0, 220.0)
+    amp = curve(n, [(0.0, 0.0), (0.12, 1.0), (0.8, 0.85), (1.0, 0.0)])
+    for k, (ratio, a) in enumerate(((1.0, 1.0), (1.5, 0.6), (2.0, 0.45), (2.997, 0.25))):
+        f = np.full(n, base * ratio) * (1.0 + 0.004 * np.sin(2 * np.pi * (0.7 + 0.3 * k) * t))
+        mix_at(y, tone(f, amp, SR, harmonics=((1, 1.0), (2, 0.15))) * a, 0.0, 0.35)
+    shimmer = curve(n, [(0.0, 0.0), (0.3, 0.6), (1.0, 0.0)])
+    f2 = np.full(n, base * 4.02)
+    mix_at(y, tone(f2, shimmer, SR) + tone(f2 * 1.006, shimmer, SR), 0.0, 0.18)
+    mix_at(y, swept(dur, [(0.0, 6000.0), (1.0, 5000.0)], 0.6, [(0.0, 0.0), (0.2, 0.6), (0.9, 0.4), (1.0, 0.0)], seed + 1, flicker=0.4),
+           0.0, 0.15)
+    mix_at(y, sparkle(dur, seed + 2, 6.0, 1800.0, 4200.0, env=[(0.0, 0.2), (0.5, 1.0), (1.0, 0.0)]), 0.0, 0.12)
+    return y
+
+
+def basilisk_bite(seed: int) -> np.ndarray:
+    """Er schnappt zu: ein scharfes Zischen, harte Zähne, ein kurzes Knurren."""
+    r = rng(seed)
+    y = np.zeros(int(0.6 * SR))
+    mix_at(y, hiss(0.12, seed, [(0.0, 0.0), (0.5, 1.0), (1.0, 0.3)], 4200.0), 0.0, 0.45)
+    teeth = [(r.uniform(1700.0, 2000.0), 1.0), (r.uniform(3000.0, 3400.0), 0.7), (r.uniform(4600.0, 5200.0), 0.4)]
+    mix_at(y, clack(teeth, 0.025, seed + 1, q=16.0), 0.1, 1.0)
+    dur = 0.3
+    n = frames_len(dur)
+    f = curve(n, [(0.0, 140.0), (0.3, 155.0), (1.0, 100.0)])
+    amp = curve(n, [(0.0, 0.0), (0.12, 1.0), (1.0, 0.0)])
+    growl = pulse_voice(f, amp, seed + 2, "a", size=0.7, jitter=0.12, shimmer=0.25, sub=0.3, breath=0.6, bright=3400.0)
+    mix_at(y, filt(saturate(growl, 1.8), "high", 140.0, SR, 2), 0.09, 0.4)
+    return y
+
+
+def basilisk_hurt(seed: int) -> np.ndarray:
+    """Ein rauer, schriller Aufschrei mit Zischen und Rasseln."""
+    r = rng(seed)
+    dur = r.uniform(0.4, 0.55)
+    n = frames_len(dur)
+    top = r.uniform(270.0, 320.0)
+    f = curve(n, [(0.0, top * 0.75), (0.15, top), (1.0, top * 0.6)])
+    amp = curve(n, [(0.0, 0.0), (0.05, 1.0), (0.4, 0.7), (1.0, 0.0)])
+    voice = morph_voice(f, amp, seed, [(0.0, "a"), (1.0, "e")], 0.7, jitter=0.14, shimmer=0.32, sub=0.25, breath=0.7, bright=4800.0)
+    y = np.zeros(n + int(0.3 * SR))
+    mix_at(y, saturate(voice, 2.3), 0.0, 0.9)
+    mix_at(y, hiss(dur, seed + 1, [(0.0, 0.0), (0.1, 1.0), (1.0, 0.0)], 3800.0), 0.0, 0.35)
+    mix_at(y, rattle(dur * 0.8, seed + 2, 28.0, [(0.0, 1.0), (1.0, 0.0)]), 0.05, 0.25)
+    return filt(y, "low", 8000.0, SR, 2)
+
+
+def basilisk_death(seed: int) -> np.ndarray:
+    """Ein langer, sinkender Schrei, der in ein ersterbendes Zischen und Rasseln übergeht; der schwere Leib schlägt auf."""
+    r = rng(seed)
+    dur = r.uniform(1.6, 1.9)
+    n = frames_len(dur)
+    f = curve(n, [(0.0, 230.0), (0.15, 260.0), (0.6, 150.0), (1.0, 70.0)]) * r.uniform(0.95, 1.05)
+    amp = curve(n, [(0.0, 0.0), (0.08, 1.0), (0.6, 0.6), (1.0, 0.0)])
+    voice = morph_voice(f, amp, seed, [(0.0, "a"), (0.5, "o"), (1.0, "u")], 0.7, jitter=0.12, shimmer=0.28, sub=0.35, breath=0.6,
+                        bright=3600.0)
+    y = np.zeros(n + int(1.2 * SR))
+    mix_at(y, saturate(voice, 1.9), 0.0, 1.0)
+    mix_at(y, hiss(dur * 0.9, seed + 1, [(0.0, 0.0), (0.4, 0.4), (0.8, 1.0), (1.0, 0.0)], 4000.0), dur * 0.3, 0.4)
+    mix_at(y, rattle(dur * 0.7, seed + 2, 20.0, [(0.0, 0.0), (0.3, 1.0), (1.0, 0.0)]), dur * 0.4, 0.3)
+    for k in range(2):
+        mix_at(y, thud(0.45, 68.0 - 6 * k, 40.0, seed + 3 + k, noise_hi=320.0, grit=0.6), dur * 0.85 + 0.15 * k, 0.6 - 0.15 * k)
+    return y
+
+
+def basilisk_step(seed: int) -> np.ndarray:
+    """Ein schwerer Schritt mit Krallen: dumpf, dazu das Klicken der Krallen auf Stein."""
+    r = rng(seed)
+    y = np.zeros(int(0.45 * SR))
+    mix_at(y, thud(0.3, r.uniform(72.0, 84.0), 46.0, seed, noise_hi=300.0, grit=0.5), 0.0, 0.45)
+    for k in range(3):
+        claws = [(r.uniform(2400.0, 3000.0), 1.0), (r.uniform(4200.0, 5200.0), 0.4)]
+        mix_at(y, clack(claws, 0.012, seed + 1 + k, q=12.0), 0.01 + k * r.uniform(0.012, 0.02), 0.25)
+    mix_at(y, crackle(0.15, seed + 5, 500.0, lo=700.0, hi=3000.0, env=[(0.0, 1.0), (1.0, 0.0)]), 0.0, 0.3)
+    return y
+
+
+def stone_petrify(seed: int) -> np.ndarray:
+    """Stein schließt sich um ein Opfer: ein rasches Knirschen und Knacken, das in einem harten Klicken endet."""
+    r = rng(seed)
+    dur = r.uniform(0.7, 0.85)
+    y = np.zeros(int((dur + 0.4) * SR))
+    grind = swept(dur, [(0.0, 420.0), (0.7, 900.0), (1.0, 700.0)], 1.3, [(0.0, 0.0), (0.2, 0.8), (0.9, 1.0), (1.0, 0.0)], seed,
+                  flicker=0.6, flicker_rate=(22.0, 36.0))
+    mix_at(y, grind, 0.0, 0.6)
+    mix_at(y, crackle(dur, seed + 1, 700.0, lo=900.0, hi=4200.0, env=[(0.0, 0.3), (0.8, 1.0), (1.0, 0.5)]), 0.0, 0.6)
+    for k in range(int(r.integers(4, 7))):
+        modes = [(r.uniform(1200.0, 1800.0), 1.0), (r.uniform(2600.0, 3400.0), 0.5)]
+        mix_at(y, clack(modes, 0.018, seed + 10 + k, q=8.0), r.uniform(0.05, dur * 0.95), r.uniform(0.25, 0.5))
+    mix_at(y, clack([(900.0, 1.0), (2100.0, 0.6), (3900.0, 0.3)], 0.03, seed + 2, q=9.0), dur * 0.95, 0.8)
+    return y
+
+
+def stone_crumble(seed: int) -> np.ndarray:
+    """Der Stein springt auf: ein scharfer Knacks, dann rieselnder und polternder Schutt."""
+    r = rng(seed)
+    y = np.zeros(int(1.2 * SR))
+    mix_at(y, clack([(r.uniform(700.0, 900.0), 1.0), (r.uniform(1800.0, 2200.0), 0.7), (r.uniform(3600.0, 4200.0), 0.4)], 0.04, seed,
+                    q=6.0), 0.0, 1.0)
+    mix_at(y, swept(0.12, [(0.0, 2400.0), (1.0, 800.0)], 1.6, [(0.0, 1.0), (1.0, 0.0)], seed + 1), 0.0, 0.6)
+    mix_at(y, crackle(0.8, seed + 2, 900.0, lo=600.0, hi=3800.0, env=[(0.0, 1.0), (0.4, 0.6), (1.0, 0.0)]), 0.02, 0.55)
+    for k in range(int(r.integers(4, 7))):
+        mix_at(y, thud(0.18, r.uniform(110.0, 170.0), 70.0, seed + 3 + k, noise_hi=900.0, grit=0.9), r.uniform(0.05, 0.7),
+               r.uniform(0.15, 0.4))
+    return y
+
+
+def basilisk_eye_glare(seed: int) -> np.ndarray:
+    """Das Basiliskenauge blickt: ein gläserner Akkord schwillt jäh an und verklingt, darüber ein Hauch und kristallenes Funkeln."""
+    r = rng(seed)
+    dur = 1.0
+    n = frames_len(dur)
+    y = np.zeros(n + int(0.6 * SR))
+    base = r.uniform(392.0, 440.0)
+    amp = curve(n, [(0.0, 0.0), (0.05, 1.0), (0.4, 0.5), (1.0, 0.0)])
+    for ratio, a in ((1.0, 1.0), (1.5, 0.55), (2.0, 0.4), (3.0, 0.2)):
+        mix_at(y, tone(np.full(n, base * ratio), amp, SR, harmonics=((1, 1.0), (2, 0.12))) * a, 0.0, 0.3)
+    mix_at(y, swept(0.5, [(0.0, 1500.0), (1.0, 5200.0)], 1.0, [(0.0, 0.0), (0.3, 1.0), (1.0, 0.0)], seed + 1, flicker=0.2), 0.0, 0.25)
+    mix_at(y, sparkle(dur, seed + 2, 12.0, 2200.0, 5200.0, env=[(0.0, 1.0), (1.0, 0.0)]), 0.0, 0.15)
+    return y
+
+
+# =====================================================================================
 # Tabelle
 # =====================================================================================
 
@@ -968,6 +1142,17 @@ SYNTH = {
     "void_maw_bite": (maw_bite, 3, (1.4, 0.25), -16.0, "void"),
     "void_maw_hurt": (maw_hurt, 3, (1.2, 0.2), -17.0, "void"),
     "void_maw_death": (maw_death, 1, (2.0, 0.3), -16.0, "void"),
+    # seit 3.4.0: der Basilisk
+    "basilisk_ambient": (basilisk_ambient, 4, (0.6, 0.12), -21.0, "beast"),
+    "basilisk_rear": (basilisk_rear, 3, (0.7, 0.14), -16.0, "beast"),
+    "basilisk_gaze": (basilisk_gaze, 2, (1.6, 0.25), -19.0, "beast"),
+    "basilisk_bite": (basilisk_bite, 3, (0.4, 0.08), -17.0, "beast"),
+    "basilisk_hurt": (basilisk_hurt, 4, (0.5, 0.1), -16.5, "beast"),
+    "basilisk_death": (basilisk_death, 2, (0.9, 0.15), -16.0, "beast"),
+    "basilisk_step": (basilisk_step, 4, None, -24.0, "beast"),
+    "stone_petrify": (stone_petrify, 3, (0.6, 0.12), -17.0, "beast"),
+    "stone_crumble": (stone_crumble, 3, (0.6, 0.12), -16.5, "beast"),
+    "basilisk_eye_glare": (basilisk_eye_glare, 2, (1.2, 0.2), -18.0, "item"),
 }
 
 # Ereignis: (Klang, Reichweite in Blöcken)
@@ -1025,6 +1210,16 @@ EVENTS = {
     "entity.void_maw.bite": ("void_maw_bite", 24),
     "entity.void_maw.hurt": ("void_maw_hurt", 24),
     "entity.void_maw.death": ("void_maw_death", 32),
+    "entity.basilisk.ambient": ("basilisk_ambient", 20),
+    "entity.basilisk.rear": ("basilisk_rear", 32),
+    "entity.basilisk.gaze": ("basilisk_gaze", 32),
+    "entity.basilisk.bite": ("basilisk_bite", 16),
+    "entity.basilisk.hurt": ("basilisk_hurt", 20),
+    "entity.basilisk.death": ("basilisk_death", 24),
+    "entity.basilisk.step": ("basilisk_step", 12),
+    "entity.basilisk.petrify": ("stone_petrify", 20),
+    "entity.basilisk.crumble": ("stone_crumble", 20),
+    "item.basilisk_eye.glare": ("basilisk_eye_glare", 16),
 }
 
 

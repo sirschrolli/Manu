@@ -27,4 +27,6 @@ public class CitizenRenderState extends HumanoidRenderState {
     public float fade = 1.0f;
     /** Wie weit der Geist gerade auf und ab schwebt (Blöcke). */
     public float bob;
+    /** Seit 3.4.0, ein Steinbild in der Zisterne des Basilisken: seine Haltung (−1: kein Steinbild). */
+    public int statuePose = -1;
 }

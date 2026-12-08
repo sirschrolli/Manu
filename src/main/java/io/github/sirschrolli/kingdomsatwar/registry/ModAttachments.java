@@ -419,5 +419,21 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<Integer>> GHOST_STORIES = ATTACHMENTS.register("ghost_stories",
             () -> AttachmentType.builder(() -> 0).serialize(Codec.INT.fieldOf("heard")).copyOnDeath().build());
 
+    /**
+     * Wie weit der Blick eines Basilisken jemanden schon versteinert hat (seit 3.4.0; 0 bis 100). Nur er selbst bekommt es zugeschickt –
+     * für die Steinschicht am Rand des Bildschirms (siehe {@code entity.creature.basilisk.StoneGaze}). Nach dem Tod ist der Stein fort.
+     */
+    public static final Supplier<AttachmentType<Integer>> STONE_GAZE = ATTACHMENTS.register("stone_gaze",
+            () -> AttachmentType.builder(() -> 0).serialize(Codec.INT.fieldOf("stone"))
+                    .sync((holder, to) -> holder == to, net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
+
+    /** Wann der Blick zuletzt traf (Spielzeit; nicht gespeichert – erst danach bröckelt der Stein). */
+    public static final Supplier<AttachmentType<Long>> STONE_GAZE_AT = ATTACHMENTS.register("stone_gaze_at",
+            () -> AttachmentType.builder(() -> 0L).build());
+
+    /** Ein Wesen, das als Stein still steht (seine Gedanken ruhen, bis der Stein aufspringt; seit 3.4.0). */
+    public static final Supplier<AttachmentType<Boolean>> STONE_FROZEN = ATTACHMENTS.register("stone_frozen",
+            () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL.fieldOf("frozen")).build());
+
     private ModAttachments() {}
 }

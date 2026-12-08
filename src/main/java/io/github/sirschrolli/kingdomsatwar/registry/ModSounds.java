@@ -706,6 +706,18 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> OWL_HURT = register("entity.owl.hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> OWL_DEATH = register("entity.owl.death");
     public static final DeferredHolder<SoundEvent, SoundEvent> OWL_FLAP = register("entity.owl.flap");
+    // der Basilisk (3.4.0): Zischen, das Aufrichten zum Blick, der Blick selbst, Biss, Schmerz, Tod, Schritte; Stein, der sich um
+    // ein Opfer schließt und wieder zerspringt; das Basiliskenauge
+    public static final DeferredHolder<SoundEvent, SoundEvent> BASILISK_AMBIENT = register("entity.basilisk.ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BASILISK_REAR = register("entity.basilisk.rear");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BASILISK_GAZE = register("entity.basilisk.gaze");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BASILISK_BITE = register("entity.basilisk.bite");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BASILISK_HURT = register("entity.basilisk.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BASILISK_DEATH = register("entity.basilisk.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BASILISK_STEP = register("entity.basilisk.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STONE_PETRIFY = register("entity.basilisk.petrify");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STONE_CRUMBLE = register("entity.basilisk.crumble");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BASILISK_EYE_GLARE = register("item.basilisk_eye.glare");
 
     private ModSounds() {}
 

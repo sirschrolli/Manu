@@ -196,6 +196,8 @@ public final class ModTags {
         public static final TagKey<Biome> HAS_WILL_O_WISPS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_will_o_wisps"));
         public static final TagKey<Biome> HAS_CAVE_TROLLS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_cave_trolls"));
         public static final TagKey<Biome> HAS_LINDWORMS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_lindworms"));
+        /** Wo tief unten Basilisken hausen (seit 3.4.0): die Tropfsteinhöhlen. */
+        public static final TagKey<Biome> HAS_BASILISKS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_basilisks"));
         public static final TagKey<Biome> HAS_WEREWOLVES = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_werewolves"));
         /** Wo im Vampir-Modus nachts Vampire umgehen (2.0): fast überall in der Oberwelt, nur nicht auf den Pilzinseln. */
         public static final TagKey<Biome> HAS_VAMPIRES = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_vampires"));

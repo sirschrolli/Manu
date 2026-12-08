@@ -75,6 +75,7 @@ public class SiteStructure extends Structure {
             case DIG_SITE -> DigSite.plan(context, terrain, seed);
             case EXPEDITION -> ExpeditionCamp.plan(context, terrain, seed);
             case GHOST_VILLAGE -> GhostVillage.plan(context, terrain, seed);
+            case BASILISK_WELL -> BasiliskWell.plan(context, terrain, seed);
             default -> Wonders.plan(this.kind, context, terrain, seed);
         };
     }

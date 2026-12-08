@@ -138,6 +138,21 @@ In Schritten:
 - **Bluthund** – folgt der Fährte gesuchter Banditen bis ins Lager
 - **Brieftauben** – Briefe und kleine Päckchen an Mitspieler schicken
 
+In Schritten:
+
+| Schritt | Inhalt |
+|---|---|
+| 3.4.0 | **Basilisk:** sein Blick versteinert langsam, ein Schild spiegelt ihn zurück. |
+| 3.4.1 | **Mimik:** eine Truhe, die beißt. |
+| 3.4.2 | **Kobolde:** stehlen in Höhlen Erz und Fackeln. |
+| 3.4.3 | **Yeti:** in Gletschern und Schneestürmen, wirft Eisbrocken. |
+| 3.4.4 | **Mammut:** trägt Lasten und trampelt Feinde nieder. |
+| 3.4.5 | **Riesenschildkröte:** ein Reittier, das schwimmt und taucht. |
+| 3.4.6 | **Zentauren:** ein Reitervolk mit Bögen in den Steppen. |
+| 3.4.7 | **Trüffelschwein:** schnüffelt Trüffel auf, eine edle Zutat. |
+| 3.4.8 | **Bluthund:** folgt der Fährte gesuchter Banditen bis ins Lager. |
+| 3.4.9 | **Brieftauben:** Briefe und kleine Päckchen an Mitspieler schicken. |
+
 ## 3.5 Neue Gegner
 
 - **Der Nekromant** – erweckt einen ganzen Friedhof gegen dich

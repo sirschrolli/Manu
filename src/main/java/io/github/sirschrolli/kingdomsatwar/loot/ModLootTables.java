@@ -186,6 +186,8 @@ public final class ModLootTables {
     /** Das Geisterdorf (seit 3.3.11): was in den verlassenen Häusern blieb, und der Opferstock der Kapelle. */
     public static final ResourceKey<LootTable> SITE_GHOST_VILLAGE = site("ghost_village");
     public static final ResourceKey<LootTable> SITE_GHOST_CHAPEL = site("ghost_chapel");
+    /** Der Basiliskenbrunnen (seit 3.4.0): der Hort im Nest – was seine Opfer bei sich trugen. */
+    public static final ResourceKey<LootTable> SITE_BASILISK_HOARD = site("basilisk_hoard");
     /** Der Tiefe Kerker (seit 3.1.2): die Truhe jeder Ebene (mit der Tiefe besser) und die Schatzkammer zuunterst. */
     public static final ResourceKey<LootTable> SITE_DEEP_DUNGEON_1 = site("deep_dungeon_1");
     public static final ResourceKey<LootTable> SITE_DEEP_DUNGEON_2 = site("deep_dungeon_2");

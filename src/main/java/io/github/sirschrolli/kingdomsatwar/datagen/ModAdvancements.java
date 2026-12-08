@@ -1044,6 +1044,16 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("adventure/ghost_rest", "adventure/ghost_stories", vanilla(Items.BELL)).goal().when("rested", p -> granted())
                 .text("Rest in Peace", "Ruhe in Frieden", "Ring the bell at night so that the ghosts of the village find rest",
                         "Läute nachts die Glocke, damit die Geister des Dorfs Ruhe finden");
+        // der Basilisk (3.4.0): seinen Brunnen finden; ihm mit dem Schild den eigenen Blick zurückwerfen (das meldet er selbst); ihn
+        // besiegen
+        node("adventure/basilisk_well", "adventure/root", vanilla(Items.IRON_CHAIN)).when("visited", p -> p.visit("basilisk_well"))
+                .text("Don't Look Down", "Nicht hinabsehen", "Find the well of a basilisk", "Finde den Brunnen eines Basilisken");
+        node("adventure/basilisk_mirror", "adventure/basilisk_well", vanilla(Items.SHIELD)).goal().when("mirrored", p -> granted())
+                .text("Mirror, Mirror", "Spieglein, Spieglein", "Turn a basilisk to stone by throwing its own gaze back with your shield",
+                        "Wirf einem Basilisken mit dem Schild seinen eigenen Blick zurück, bis er zu Stein wird");
+        node("adventure/basilisk", "adventure/basilisk_well", io.github.sirschrolli.kingdomsatwar.registry.Legends.BASILISK_EYE)
+                .when("killed", p -> p.kill(io.github.sirschrolli.kingdomsatwar.registry.Legends.BASILISK.get()))
+                .text("King of Serpents", "Der König der Schlangen", "Defeat a basilisk", "Besiege einen Basilisken");
         // die Herberge (3.2.6): eine Nacht im gemieteten Zimmer durchschlafen (das meldet Inn)
         node("adventure/inn_rest", "adventure/root", io.github.sirschrolli.kingdomsatwar.registry.Inns.INN_REGISTER)
                 .when("rested", p -> granted())

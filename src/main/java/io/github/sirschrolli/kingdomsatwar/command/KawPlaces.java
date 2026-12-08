@@ -192,6 +192,8 @@ public final class KawPlaces {
     public static final Site EXPEDITION = siteKind("expeditionslager", SiteKind.EXPEDITION, Approach.FRONT, 16);
     // ---- Oberwelt: das Geisterdorf (3.3.11), am Weg ins Dorf
     public static final Site GHOST_VILLAGE = siteKind("geisterdorf", SiteKind.GHOST_VILLAGE, Approach.FRONT, 20);
+    // ---- Oberwelt: der Basiliskenbrunnen (3.4.0), vor dem Hof
+    public static final Site BASILISK_WELL = siteKind("basiliskenbrunnen", SiteKind.BASILISK_WELL, Approach.FRONT, 14);
     // Abenteuer (3.1.2): vor der Tür des Hungerturms
     public static final Site DEEP_DUNGEON = siteKind("tiefer_kerker", SiteKind.DEEP_DUNGEON, Approach.FRONT, 8);
     // Abenteuer (3.1.3): an Deck des Piratenschiffs, mitten in der Bucht, auf dem Sand der Schatzinsel

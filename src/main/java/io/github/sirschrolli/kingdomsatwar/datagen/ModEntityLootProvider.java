@@ -59,6 +59,13 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         this.add(io.github.sirschrolli.kingdomsatwar.registry.Archaeology.ARCHAEOLOGIST.get(), LootTable.lootTable());
         // die Geister des Geisterdorfs (3.3.11): sie hinterlassen nichts (beim Abschied ein wenig Erfahrung)
         this.add(io.github.sirschrolli.kingdomsatwar.registry.Ghosts.VILLAGE_GHOST.get(), LootTable.lootTable());
+        // der Basilisk (3.4.0): immer sein Auge (dreimal noch blickt es), dazu Knochen; die Steinbilder zerfallen nur zu Schutt (das
+        // tun sie selbst)
+        this.add(io.github.sirschrolli.kingdomsatwar.registry.Legends.BASILISK.get(), LootTable.lootTable()
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.Legends.BASILISK_EYE.get())))
+                .withPool(drop(Items.BONE, 1, 3)));
+        this.add(io.github.sirschrolli.kingdomsatwar.registry.Legends.STONE_STATUE.get(), LootTable.lootTable());
         this.dungeonMonsters();
         // der Gesandte eines Reichs (3.0.2): bei ihm ist nichts zu holen
         this.add(io.github.sirschrolli.kingdomsatwar.registry.Envoys.REALM_ENVOY.get(), LootTable.lootTable());

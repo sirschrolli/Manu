@@ -145,6 +145,8 @@ public final class ModModelLayers {
     public static final ModelLayerLocation SHATTERED_CROWN = new ModelLayerLocation(KingdomsAtWar.id("shattered_crown"), "main");
     /** Erzmagier (alle Elemente, Zubehör je Element). */
     public static final ModelLayerLocation MAGE = new ModelLayerLocation(KingdomsAtWar.id("mage"), "main");
+    /** Der Basilisk (seit 3.4.0). */
+    public static final ModelLayerLocation BASILISK = new ModelLayerLocation(KingdomsAtWar.id("basilisk"), "main");
 
     private ModModelLayers() {}
 }

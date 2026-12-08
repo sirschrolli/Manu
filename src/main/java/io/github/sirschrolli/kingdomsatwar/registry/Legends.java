@@ -1,0 +1,62 @@
+package io.github.sirschrolli.kingdomsatwar.registry;
+
+import io.github.sirschrolli.kingdomsatwar.entity.creature.basilisk.Basilisk;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.basilisk.BasiliskEyeItem;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.basilisk.StoneStatue;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+
+/**
+ * Die neuen Wesen (seit 3.4): Wesenarten, Spawn-Eier, Werte und Regeln für ihr Auftreten.
+ * <ul>
+ *     <li><b>Basilisk</b> (3.4.0): der König der Schlangen – sein Blick versteinert langsam, ein Schild wirft ihn zurück; dazu die
+ *     Steinbilder seiner Opfer und sein Auge.</li>
+ * </ul>
+ */
+public final class Legends {
+    private Legends() {}
+
+    /** Lädt die Klasse, damit sich alles anmeldet, bevor die Register gefüllt werden. */
+    public static void init() {}
+
+    /** Der Basilisk: haust im alten Brunnen und in Tropfsteinhöhlen; sein Blick versteinert. */
+    public static final DeferredHolder<EntityType<?>, EntityType<Basilisk>> BASILISK = ModEntities.ENTITIES.registerEntityType(
+            "basilisk", Basilisk::new, MobCategory.MONSTER,
+            builder -> builder.sized(1.5f, 1.2f).eyeHeight(1.0f).clientTrackingRange(10));
+
+    /** Ein Steinbild: wer dem Blick des Basilisken begegnet ist (in seiner Zisterne; zerfällt unter einem Schlag). */
+    public static final DeferredHolder<EntityType<?>, EntityType<StoneStatue>> STONE_STATUE = ModEntities.ENTITIES.registerEntityType(
+            "stone_statue", StoneStatue::new, MobCategory.MISC,
+            builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10).fireImmune());
+
+    public static final DeferredItem<SpawnEggItem> BASILISK_SPAWN_EGG = ModItems.ITEMS.registerItem("basilisk_spawn_egg",
+            SpawnEggItem::new, p -> p.spawnEgg(BASILISK.get()));
+
+    /** Das Basiliskenauge: sein Blick, noch dreimal – wer es den Feinden entgegenhält, lässt sie für Augenblicke zu Stein werden. */
+    public static final DeferredItem<BasiliskEyeItem> BASILISK_EYE = ModItems.ITEMS.registerItem("basilisk_eye", BasiliskEyeItem::new,
+            p -> p.durability(BasiliskEyeItem.USES).rarity(Rarity.RARE).component(DataComponents.LORE, ModItems.lore("basilisk_eye", 2)));
+
+    static {
+        ModItems.DRAGON_TAB.add(BASILISK_SPAWN_EGG);
+        ModItems.EQUIPMENT_TAB.add(BASILISK_EYE);
+    }
+
+    public static void registerAttributes(EntityAttributeCreationEvent event) {
+        event.put(BASILISK.get(), Basilisk.createAttributes().build());
+        event.put(STONE_STATUE.get(), StoneStatue.createAttributes().build());
+    }
+
+    public static void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
+        event.register(BASILISK.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Basilisk::checkBasiliskSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+    }
+}

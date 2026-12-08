@@ -15,6 +15,9 @@ public class CreatureRenderState extends LivingEntityRenderState {
     public float rage;
     /** Troll im Sonnenlicht. */
     public boolean petrifying;
+    /** Basilisk: wie weit er sich zum Blick aufgerichtet und die Kragen gespreizt hat (0..1), und ob er zu Stein ist. */
+    public float spread;
+    public boolean stone;
     /** Gans: Flügelschlag. */
     public float flap;
     public float flapSpeed;

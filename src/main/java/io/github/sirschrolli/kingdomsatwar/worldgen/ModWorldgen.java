@@ -390,6 +390,7 @@ public final class ModWorldgen {
     public static final ResourceKey<BiomeModifier> WILL_O_WISP_SPAWNS = spawnModifier("add_will_o_wisp_spawns");
     public static final ResourceKey<BiomeModifier> CAVE_TROLL_SPAWNS = spawnModifier("add_cave_troll_spawns");
     public static final ResourceKey<BiomeModifier> LINDWORM_SPAWNS = spawnModifier("add_lindworm_spawns");
+    public static final ResourceKey<BiomeModifier> BASILISK_SPAWNS = spawnModifier("add_basilisk_spawns");
     public static final ResourceKey<BiomeModifier> WEREWOLF_SPAWNS = spawnModifier("add_werewolf_spawns");
     public static final ResourceKey<BiomeModifier> VAMPIRE_SPAWNS = spawnModifier("add_vampire_spawns");
     public static final ResourceKey<BiomeModifier> MIRE_SHAMBLER_SPAWNS = spawnModifier("add_mire_shambler_spawns");
@@ -566,6 +567,9 @@ public final class ModWorldgen {
         context.register(WILL_O_WISP_SPAWNS, spawns(biomes, ModTags.Biomes.HAS_WILL_O_WISPS, ModEntities.WILL_O_WISP.get(), 12, 1, 3));
         context.register(CAVE_TROLL_SPAWNS, spawns(biomes, ModTags.Biomes.HAS_CAVE_TROLLS, ModEntities.CAVE_TROLL.get(), 6, 1, 1));
         context.register(LINDWORM_SPAWNS, spawns(biomes, ModTags.Biomes.HAS_LINDWORMS, ModEntities.LINDWORM.get(), 3, 1, 1));
+        // der Basilisk (3.4.0): tief in den Tropfsteinhöhlen, selten (die Spawnregel verlangt Tiefe und Abstand zum nächsten)
+        context.register(BASILISK_SPAWNS, spawns(biomes, ModTags.Biomes.HAS_BASILISKS,
+                io.github.sirschrolli.kingdomsatwar.registry.Legends.BASILISK.get(), 4, 1, 1));
         // Neue Monster (0.69)
         context.register(WEREWOLF_SPAWNS, spawns(biomes, ModTags.Biomes.HAS_WEREWOLVES, ModEntities.WEREWOLF.get(), 10, 1, 1));
         // Vampire (2.0): die Spawnregel lässt sie nur im Vampir-Modus und nur nachts zu
