@@ -92,7 +92,18 @@ final class MiniBossGameTests {
             new Case("spider_queen_prison", () -> ModEntities.SPIDER_QUEEN.get(), "web_prison", 8.0, Check.HURT),
             new Case("spider_queen_brood", () -> ModEntities.SPIDER_QUEEN.get(), "brood", 6.0, Check.MINIONS),
             new Case("spider_queen_pull", () -> ModEntities.SPIDER_QUEEN.get(), "silk_pull", 6.0, Check.HURT),
-            new Case("spider_queen_cloud", () -> ModEntities.SPIDER_QUEEN.get(), "poison_cloud", 3.5, Check.HURT));
+            new Case("spider_queen_cloud", () -> ModEntities.SPIDER_QUEEN.get(), "poison_cloud", 3.5, Check.HURT),
+            // die Herren der Pilzhöhle (3.3.5)
+            new Case("colossus_stomp", () -> ModEntities.FUNGAL_COLOSSUS.get(), "spore_stomp", 3.5, Check.HURT),
+            new Case("colossus_bloom", () -> ModEntities.FUNGAL_COLOSSUS.get(), "spore_bloom", 8.0, Check.HURT),
+            new Case("colossus_rift", () -> ModEntities.FUNGAL_COLOSSUS.get(), "root_rift", 8.0, Check.HURT),
+            new Case("colossus_puffers", () -> ModEntities.FUNGAL_COLOSSUS.get(), "puffers", 6.0, Check.MINIONS),
+            new Case("colossus_storm", () -> ModEntities.FUNGAL_COLOSSUS.get(), "spore_storm", 6.0, Check.HURT),
+            new Case("mother_rift", () -> ModEntities.MYCELIUM_MOTHER.get(), "mycel_rift", 8.0, Check.HURT),
+            new Case("mother_bloom", () -> ModEntities.MYCELIUM_MOTHER.get(), "glow_bloom", 8.0, Check.HURT),
+            new Case("mother_cocoon", () -> ModEntities.MYCELIUM_MOTHER.get(), "thread_cocoon", 8.0, Check.HURT),
+            new Case("mother_brood", () -> ModEntities.MYCELIUM_MOTHER.get(), "brood", 6.0, Check.MINIONS),
+            new Case("mother_nova", () -> ModEntities.MYCELIUM_MOTHER.get(), "spore_nova", 3.5, Check.HURT));
 
     private static final List<DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>>> SPECIALS = new ArrayList<>();
 

@@ -409,6 +409,8 @@ final class Showcase {
                         SandTombShowcase.sandgrab(steps);
                     } else if (scene.equals("spinnennest")) {
                         SpiderNestShowcase.spinnennest(steps);
+                    } else if (scene.equals("pilzhoehlen")) {
+                        FungalShowcase.pilzhoehlen(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {

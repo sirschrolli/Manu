@@ -92,6 +92,8 @@ final class DungeonLootGameTests {
             DungeonLootGameTests::tomb);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEST = test("dungeon_spoils_nest",
             DungeonLootGameTests::nest);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FUNGAL = test("dungeon_spoils_fungal",
+            DungeonLootGameTests::fungal);
 
     private static final List<ResourceKey<LootTable>> TABLES = List.of(ModLootTables.DUNGEON_ROOM, ModLootTables.DUNGEON_TREASURE,
             ModLootTables.DUNGEON_SECRET, ModLootTables.DUNGEON_LOCKED, ModLootTables.DUNGEON_VAULT);
@@ -106,7 +108,7 @@ final class DungeonLootGameTests {
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
         for (DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> test : List.of(FLOORS, RARE, THEMES, SPOILS, CARRIED, EXCHANGE,
-                ONLY_PLAYERS, TOMB, NEST)) {
+                ONLY_PLAYERS, TOMB, NEST, FUNGAL)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 400, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -764,6 +766,110 @@ final class DungeonLootGameTests {
         }
         cleanup.run();
         finish(helper, problems);
+    }
+
+    /**
+     * Die Beute der Pilzhöhle (3.3.5): Die Sporenkeule ist wie ein Schwert verzauberbar und schwächt, wen sie trifft; wer unter ihr fällt,
+     * dessen Sporen heilen den Träger und die Gefährten ringsum. Das Myzelamulett: Übelkeit wirkt nicht – außer der eines Bosses –, und
+     * wer auf Erde, Moos oder Myzel steht, heilt langsam (auf Stein nicht).
+     */
+    private static void fungal(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<String> problems = new ArrayList<>();
+        List<Entity> spawned = new ArrayList<>();
+        // ein Gang aus Moos, an einem Ende Stein, darüber frei
+        for (int x = 1; x <= 8; x++) {
+            for (int z = 3; z <= 5; z++) {
+                helper.setBlock(new BlockPos(x, 1, z), x <= 6 ? net.minecraft.world.level.block.Blocks.MOSS_BLOCK
+                        : net.minecraft.world.level.block.Blocks.STONE);
+                for (int y = 2; y <= 4; y++) {
+                    helper.setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.AIR);
+                }
+            }
+        }
+        ServerPlayer hero = MageGameTests.survivalPlayer(helper, "Pilzsammler", new EmbeddedChannel[1], 0);
+        ServerPlayer friend = MageGameTests.survivalPlayer(helper, "Pilzfreund", new EmbeddedChannel[1], 0);
+        DungeonGameTests.vulnerable(hero);
+        DungeonGameTests.vulnerable(friend);
+        BlockPos base = helper.absolutePos(new BlockPos(2, 2, 4));
+        DungeonGameTests.teleport(hero, base);
+        DungeonGameTests.teleport(friend, base.offset(2, 0, 0));
+        Runnable cleanup = () -> {
+            spawned.forEach(Entity::discard);
+            WornAccessories.set(hero, Worn.EMPTY);
+            level.getServer().getPlayerList().remove(hero);
+            level.getServer().getPlayerList().remove(friend);
+        };
+        try {
+            if (!DungeonSpoils.themed(DungeonTheme.FUNGAL).contains(DungeonSpoils.SPORE_CLUB.get())
+                    || !DungeonSpoils.themed(DungeonTheme.FUNGAL).contains(AccessoryItems.get(Accessory.MYCEL_AMULET))) {
+                problems.add("Pilzhöhle: Sporenkeule und Myzelamulett sind nicht ihre Beute");
+            }
+            // ---- die Sporenkeule
+            ItemStack club = new ItemStack(DungeonSpoils.SPORE_CLUB.get());
+            if (!club.is(net.minecraft.tags.ItemTags.SWORDS)) {
+                problems.add("Sporenkeule: nicht wie ein Schwert verzauberbar");
+            }
+            var cow = net.minecraft.world.entity.EntityTypes.COW.create(level, EntitySpawnReason.COMMAND);
+            cow.setNoAi(true);
+            cow.snapTo(base.getX() + 4.5, base.getY(), base.getZ() + 0.5, 0.0f, 0.0f);
+            level.addFreshEntity(cow);
+            spawned.add(cow);
+            club.getItem().hurtEnemy(club, cow, hero);
+            if (!cow.hasEffect(MobEffects.WEAKNESS)) {
+                problems.add("Sporenkeule: schwächt nicht");
+            }
+            // ein Gegner fällt: seine Sporen heilen den Träger und den Gefährten
+            hero.setHealth(10.0f);
+            friend.setHealth(10.0f);
+            cow.hurtServer(level, level.damageSources().playerAttack(hero), 1000.0f);
+            club.getItem().hurtEnemy(club, cow, hero);
+            if (hero.getHealth() < 10.0f + io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SporeClubItem.HEAL_SELF - 0.01f
+                    || friend.getHealth() < 10.0f + io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SporeClubItem.HEAL_ALLIES - 0.01f) {
+                problems.add(String.format(Locale.ROOT, "Sporenkeule: der Fall heilt nicht (Träger %.1f, Gefährte %.1f)", hero.getHealth(),
+                        friend.getHealth()));
+            }
+
+            // ---- das Myzelamulett: keine Übelkeit – außer von einem Boss
+            WornAccessories.set(hero, Worn.EMPTY.with(AccessorySlot.NECKLACE.first(), new ItemStack(AccessoryItems.get(Accessory.MYCEL_AMULET))));
+            hero.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.NAUSEA, 100, 0));
+            if (hero.hasEffect(MobEffects.NAUSEA)) {
+                problems.add("Myzelamulett: Übelkeit wirkt");
+            }
+            Mob mother = zombie(level, base.offset(0, 0, 2), spawned);
+            mother.addTag(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonFurnisher.BOSS_TAG);
+            hero.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.NAUSEA, 100, 0), mother);
+            if (!hero.hasEffect(MobEffects.NAUSEA)) {
+                problems.add("Myzelamulett: schützt auch vor der Übelkeit eines Bosses");
+            }
+            hero.removeEffect(MobEffects.NAUSEA);
+            // ...und auf Moos heilt er langsam, auf Stein nicht
+            hero.setOnGround(true);
+            if (!io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.rooted(hero)) {
+                problems.add("Myzelamulett: auf Moos keine Heilung");
+            }
+            DungeonGameTests.teleport(hero, helper.absolutePos(new BlockPos(7, 2, 4)));
+            hero.setOnGround(true);
+            if (io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.rooted(hero)) {
+                problems.add("Myzelamulett: auch auf Stein Heilung");
+            }
+            DungeonGameTests.teleport(hero, base);
+            hero.setOnGround(true);
+        } catch (RuntimeException e) {
+            cleanup.run();
+            throw e;
+        }
+        // (hungrig genug, dass er nicht von selbst heilt)
+        hero.getFoodData().setFoodLevel(10);
+        hero.setHealth(10.0f);
+        helper.runAfterDelay(90, () -> {
+            float healed = hero.getHealth() - 10.0f;
+            if (healed < io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.MYCEL_HEAL - 0.01f) {
+                problems.add(String.format(Locale.ROOT, "Myzelamulett: in viereinhalb Sekunden auf Moos nur %.1f geheilt", healed));
+            }
+            cleanup.run();
+            finish(helper, problems);
+        });
     }
 
     /** Der Spieler steckt in einem Netz und tut einen Schritt (ein Block nach Osten): wie weit er kommt. */

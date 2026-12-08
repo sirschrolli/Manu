@@ -22,8 +22,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Schirmling (Pilzhöhle, seit 3.3.5): ein Pilz, so groß wie ein Mann, der auf zwei Wurzelbeinen geht – ein fahler Stiel mit Lamellenkragen,
- * zwei Arme aus Wurzelgeflecht und darüber ein breiter, rotbrauner Hut mit hellen Schuppen. Er schlägt mit dem Hut zu (der
+ * Schreitpilz (Pilzhöhle, seit 3.3.5): ein Pilz, so groß wie ein Mann, der auf zwei Wurzelbeinen geht – ein fahler Stiel mit zerrissenem
+ * Ring, zwei Arme aus Wurzelgeflecht und darüber ein breiter, roter Hut mit weißen Tupfen. Er schlägt mit dem Hut zu (der
  * <b>Hutschlag</b> trifft alle vor ihm und macht schwer), lässt <b>Wurzeln</b> unter seinem Ziel aufbrechen, die es festhalten, und wo
  * er auf Myzel, Moos oder Erde steht, wächst er langsam nach.
  */
