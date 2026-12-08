@@ -127,6 +127,12 @@ final class AccessoryLang {
                 "Eine Spinne aus schwarzem Stein in einer Fassung aus Mondsilber – nur in den Spinnennestern zu finden.");
         text.add("lore.kingdomsatwar.weaver_ring.2", "Cobwebs no longer hold you; only bosses can poison you",
                 "Spinnweben halten dich nicht mehr fest; nur Bosse können dich vergiften");
+        // seit 3.3.5: das Kleinod der Pilzhöhlen
+        item(text, "mycel_amulet", "Mycelium Amulet", "Myzelamulett",
+                "A glowcap on a cushion of moss, strung on braided mycelium – found only in the fungal caves.",
+                "Ein Glimmhütchen auf einem Moospolster, an geflochtenem Myzel – nur in den Pilzhöhlen zu finden.");
+        text.add("lore.kingdomsatwar.mycel_amulet.2", "Spores no longer make you dizzy (only bosses can); on earth, moss or mycelium you slowly heal",
+                "Sporen machen dich nicht mehr schwindlig (nur Bosse können es); auf Erde, Moos oder Myzel heilst du langsam");
 
         // --- Plätze und Tooltip ---
         text.add("accessory.kingdomsatwar.slot.back", "Back (backpack)", "Rücken (Rucksack)");

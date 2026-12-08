@@ -31,7 +31,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * Riesenbovist (seit 3.3.5): ein weißer, praller Pilz, groß wie ein Kürbis. Wer auf ihn tritt, ihn schlägt oder mit einem Pfeil trifft,
  * dem pufft er eine Wolke brauner Sporen ins Gesicht: Ringsum wird jedem schwindelig ({@link #NAUSEA_TICKS}) und die Beine werden schwer.
- * Dann liegt er schlaff da, bis er sich nach {@link #REGROW_TICKS} wieder aufbläht.
+ * Dann liegt er schlaff da, bis er sich nach {@link #REGROW_TICKS} wieder aufbläht. Wer auf ihn fällt, landet weich wie auf Heu.
  */
 public class PuffballBlock extends Block {
     public static final BooleanProperty PUFFED = BooleanProperty.create("puffed");
@@ -84,6 +84,15 @@ public class PuffballBlock extends Block {
             puff(server, pos, state);
         }
         super.stepOn(level, pos, state, entity);
+    }
+
+    /** Wer auf ihn fällt, landet weich (wie auf Heu) – und bekommt die Sporen ab. */
+    @Override
+    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, double fallDistance) {
+        entity.causeFallDamage(fallDistance, 0.2f, level.damageSources().fall());
+        if (level instanceof ServerLevel server && triggers(entity)) {
+            puff(server, pos, state);
+        }
     }
 
     @Override

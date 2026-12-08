@@ -654,7 +654,7 @@ final class DungeonFormBuilder {
                             : roll < 19 ? Blocks.BROWN_MUSHROOM.defaultBlockState() : roll < 23 ? Blocks.COBWEB.defaultBlockState() : null;
                     // (seit 3.3.5: in der Pilzhöhle ein Pilzgarten – Pilze, Leuchtpilze, Moos und hier und da ein Bovist)
                     case FUNGAL -> roll < 8 ? Blocks.RED_MUSHROOM.defaultBlockState() : roll < 16 ? Blocks.BROWN_MUSHROOM.defaultBlockState()
-                            : roll < 22 ? io.github.sirschrolli.kingdomsatwar.registry.FungalGear.GLOWCAP.get().defaultBlockState()
+                            : roll < 22 ? io.github.sirschrolli.kingdomsatwar.registry.ModBlocks.GLOWCAP.get().defaultBlockState()
                             : roll < 26 ? Blocks.MOSS_CARPET.defaultBlockState()
                             : roll < 28 ? io.github.sirschrolli.kingdomsatwar.registry.FungalGear.PUFFBALL.get().defaultBlockState() : null;
                 };

@@ -49,6 +49,18 @@
       },
       "trigger": "minecraft:player_killed_entity"
     },
+    "fungal_colossus": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:fungal_colossus"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
     "ghost_captain": {
       "conditions": {
         "entity": {
@@ -92,6 +104,18 @@
           "entity": "this",
           "predicate": {
             "minecraft:entity_type": "kingdomsatwar:minotaur"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "mycelium_mother": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:mycelium_mother"
           }
         }
       },
@@ -254,6 +278,12 @@
     ],
     [
       "spider_queen"
+    ],
+    [
+      "fungal_colossus"
+    ],
+    [
+      "mycelium_mother"
     ]
   ],
   "sends_telemetry_event": true

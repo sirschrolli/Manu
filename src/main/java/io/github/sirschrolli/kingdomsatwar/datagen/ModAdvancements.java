@@ -780,7 +780,12 @@ final class ModAdvancements extends AdvancementSubProvider {
                 // das Spinnennest (3.3.4)
                 {ModEntities.SPIDER_KNIGHT, vanilla(Items.COBWEB), "Unhorsed", "Aus dem Sattel gehoben", "the Spider Knight", "den Spinnenritter"},
                 {ModEntities.SPIDER_QUEEN, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.SPIDER_QUEEN_TROPHY, "Long Live the Queen?",
-                        "Lang lebe die Königin?", "the Spider Queen", "die Spinnenkönigin"}};
+                        "Lang lebe die Königin?", "the Spider Queen", "die Spinnenkönigin"},
+                // die Pilzhöhle (3.3.5)
+                {ModEntities.FUNGAL_COLOSSUS, vanilla(Items.BROWN_MUSHROOM_BLOCK), "Mushroom Picking", "In die Pilze gegangen",
+                        "the Fungal Colossus", "den Pilzkoloss"},
+                {ModEntities.MYCELIUM_MOTHER, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.MYCELIUM_MOTHER_TROPHY, "Unravelled",
+                        "Aufgedröselt", "the Mycelium Mother", "die Myzelmutter"}};
         B firstMini = node("bosses/miniboss", "bosses/root", vanilla(Items.IRON_SWORD)).any();
         for (Object[] m : minis) {
             @SuppressWarnings("unchecked")

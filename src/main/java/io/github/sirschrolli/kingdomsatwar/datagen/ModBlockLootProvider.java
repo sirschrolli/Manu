@@ -395,6 +395,13 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
                         .add(counted(net.minecraft.world.item.Items.GOLD_NUGGET, 2, 1, 3))
                         .add(counted(ModItems.SILVER_COIN.get(), 2, 1, 2))
                         .add(counted(net.minecraft.world.item.Items.EMERALD, 1, 1, 1))));
+        // die Pilzhöhle (3.3.5): der Riesenbovist mit Behutsamkeit sich selbst, sonst ein brauner Pilz (oder nichts)
+        add(io.github.sirschrolli.kingdomsatwar.registry.FungalGear.PUFFBALL.get(), block -> LootTable.lootTable()
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1)).add(LootItem.lootTableItem(block).when(this.hasSilkTouch())))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1)).when(this.doesNotHaveSilkTouch())
+                        .add((net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer.Builder<?>) this.applyExplosionDecay(block,
+                                LootItem.lootTableItem(net.minecraft.world.item.Items.BROWN_MUSHROOM)
+                                        .apply(SetItemCountFunction.setCount(ContextIntProviders.between(0, 1)))))));
         // der Marktstand (2.3): zwei Hälften wie eine Tür – nur die untere gibt den Stand
         add(io.github.sirschrolli.kingdomsatwar.registry.Trade.MARKET_STALL.get(), this::createDoorTable);
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Trade.MAP_TABLE.get());

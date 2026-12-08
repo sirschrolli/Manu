@@ -33,6 +33,11 @@ final class DungeonMonsterLang {
         monster(text, "web_weaver", "Web Weaver", "Weberin");
         monster(text, "spider_knight", "Spider Knight", "Spinnenritter");
         monster(text, "spider_queen", "Spider Queen", "Spinnenkönigin");
+        // die Pilzhöhle (3.3.5): Sporenboviste und Schreitpilze, der Pilzkoloss als Wächter, die Myzelmutter als Endgegnerin
+        monster(text, "spore_puffer", "Spore Puffer", "Sporenbovist");
+        monster(text, "shroom_walker", "Shroom Walker", "Schreitpilz");
+        monster(text, "fungal_colossus", "Fungal Colossus", "Pilzkoloss");
+        monster(text, "mycelium_mother", "Mycelium Mother", "Myzelmutter");
 
         // die Champions
         text.add("entity.kingdomsatwar.champion", "%s Champion", "%s (Champion)");

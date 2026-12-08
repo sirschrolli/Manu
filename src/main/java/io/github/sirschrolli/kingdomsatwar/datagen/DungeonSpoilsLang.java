@@ -60,6 +60,12 @@ final class DungeonSpoilsLang {
                 "Ein Spinnenzahn, so lang wie ein Unterarm, seine Rinne noch feucht – nur in den Spinnennestern zu finden");
         text.add("lore.kingdomsatwar.venom_fang.2", "Quick; poisons every foe it hits and strikes poisoned foes harder",
                 "Schnell; vergiftet jeden, den er trifft, und trifft Vergiftete härter");
+        // seit 3.3.5: die Waffe der Pilzhöhlen
+        text.add("item.kingdomsatwar.spore_club", "Spore Club", "Sporenkeule");
+        text.add("lore.kingdomsatwar.spore_club.1", "A club of root wood crowned with a hard red cap – found only in the fungal caves",
+                "Eine Keule aus Wurzelholz mit einem harten roten Pilzhut – nur in den Pilzhöhlen zu finden");
+        text.add("lore.kingdomsatwar.spore_club.2", "Slow and heavy; weakens every foe it hits, and when one falls, its spores heal you and your companions",
+                "Langsam und wuchtig; schwächt jeden, den sie trifft – fällt einer, heilen seine Sporen dich und deine Gefährten");
 
         // --- Die Wächterrüstung ---
         text.add("item.kingdomsatwar.dungeon_warden_helmet", "Dungeon Warden Helmet", "Wächterhelm");
@@ -104,6 +110,7 @@ final class DungeonSpoilsLang {
         trophy(text, "ghost_captain_trophy", "Ghost Captain Trophy", "Trophäe des Geisterkapitäns");
         trophy(text, "sand_pharaoh_trophy", "Sand Pharaoh Trophy", "Trophäe des Sandpharaos");
         trophy(text, "spider_queen_trophy", "Spider Queen Trophy", "Trophäe der Spinnenkönigin");
+        trophy(text, "mycelium_mother_trophy", "Mycelium Mother Trophy", "Trophäe der Myzelmutter");
         text.add("block.kingdomsatwar.golden_chalice", "Golden Chalice", "Goldkelch");
         text.add("lore.kingdomsatwar.golden_chalice.1", "Heavy gold set with rubies – a merchant pays well for it",
                 "Schweres Gold mit Rubinen – ein Händler zahlt gut dafür");

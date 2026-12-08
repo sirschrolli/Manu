@@ -233,6 +233,8 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
         add(ItemTags.SWORDS, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.KHOPESH);
         // der Giftzahn (3.3.4): ein Dolch, wie ein Schwert verzauberbar
         add(ItemTags.SWORDS, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.VENOM_FANG);
+        // die Sporenkeule (3.3.5): eine Keule, wie ein Schwert verzauberbar
+        add(ItemTags.SWORDS, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.SPORE_CLUB);
         add(ItemTags.BOW_ENCHANTABLE, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.RIME_BOW);
         add(ItemTags.DURABILITY_ENCHANTABLE, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.RIME_BOW);
         add(ItemTags.VANISHING_ENCHANTABLE, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.RIME_BOW);

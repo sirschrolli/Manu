@@ -6,6 +6,9 @@
     "axis=x,theme=forge": {
       "model": "kingdomsatwar:block/dungeon_gate_forge_ns"
     },
+    "axis=x,theme=fungal": {
+      "model": "kingdomsatwar:block/dungeon_gate_fungal_ns"
+    },
     "axis=x,theme=ice": {
       "model": "kingdomsatwar:block/dungeon_gate_ice_ns"
     },
@@ -23,6 +26,9 @@
     },
     "axis=z,theme=forge": {
       "model": "kingdomsatwar:block/dungeon_gate_forge_ew"
+    },
+    "axis=z,theme=fungal": {
+      "model": "kingdomsatwar:block/dungeon_gate_fungal_ew"
     },
     "axis=z,theme=ice": {
       "model": "kingdomsatwar:block/dungeon_gate_ice_ew"

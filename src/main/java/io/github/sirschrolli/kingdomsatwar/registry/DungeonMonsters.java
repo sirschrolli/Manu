@@ -49,13 +49,20 @@ public final class DungeonMonsters {
     // die Herren des Spinnennests (seit 3.3.4)
     public static final DeferredItem<SpawnEggItem> SPIDER_KNIGHT_SPAWN_EGG = egg("spider_knight", () -> ModEntities.SPIDER_KNIGHT.get());
     public static final DeferredItem<SpawnEggItem> SPIDER_QUEEN_SPAWN_EGG = egg("spider_queen", () -> ModEntities.SPIDER_QUEEN.get());
+    // Pilzhöhle (seit 3.3.5)
+    public static final DeferredItem<SpawnEggItem> SPORE_PUFFER_SPAWN_EGG = egg("spore_puffer", () -> ModEntities.SPORE_PUFFER.get());
+    public static final DeferredItem<SpawnEggItem> SHROOM_WALKER_SPAWN_EGG = egg("shroom_walker", () -> ModEntities.SHROOM_WALKER.get());
+    // die Herren der Pilzhöhle (seit 3.3.5)
+    public static final DeferredItem<SpawnEggItem> FUNGAL_COLOSSUS_SPAWN_EGG = egg("fungal_colossus", () -> ModEntities.FUNGAL_COLOSSUS.get());
+    public static final DeferredItem<SpawnEggItem> MYCELIUM_MOTHER_SPAWN_EGG = egg("mycelium_mother", () -> ModEntities.MYCELIUM_MOTHER.get());
 
     public static List<DeferredItem<SpawnEggItem>> spawnEggs() {
         return List.of(GRAVE_WARDEN_SPAWN_EGG, CRYPT_CRAWLER_SPAWN_EGG, BONE_CALLER_SPAWN_EGG, WAILING_SPIRIT_SPAWN_EGG, SLAG_GOLEM_SPAWN_EGG,
                 SPARK_IMP_SPAWN_EGG, HAMMER_THRALL_SPAWN_EGG, SOOT_WING_SPAWN_EGG, FROST_SPIRIT_SPAWN_EGG, ICE_SPIDER_SPAWN_EGG, RIME_WOLF_SPAWN_EGG,
                 FROST_TORTOISE_SPAWN_EGG, SHELL_WARRIOR_SPAWN_EGG, DEEP_EEL_SPAWN_EGG, CORAL_GOLEM_SPAWN_EGG, SILT_KRAKEN_SPAWN_EGG,
                 SCARAB_SPAWN_EGG, SAND_WRAITH_SPAWN_EGG, JACKAL_WARDEN_SPAWN_EGG, SAND_PHARAOH_SPAWN_EGG, SPIDERLING_SPAWN_EGG,
-                WEB_WEAVER_SPAWN_EGG, SPIDER_KNIGHT_SPAWN_EGG, SPIDER_QUEEN_SPAWN_EGG);
+                WEB_WEAVER_SPAWN_EGG, SPIDER_KNIGHT_SPAWN_EGG, SPIDER_QUEEN_SPAWN_EGG, SPORE_PUFFER_SPAWN_EGG, SHROOM_WALKER_SPAWN_EGG,
+                FUNGAL_COLOSSUS_SPAWN_EGG, MYCELIUM_MOTHER_SPAWN_EGG);
     }
 
     private static DeferredItem<SpawnEggItem> egg(String name, Supplier<EntityType<? extends Mob>> type) {

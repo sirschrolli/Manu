@@ -3989,6 +3989,63 @@ def deco_web(img: Image.Image, pal: dict) -> None:
     put(px, img, ex + 5, ey, f3)
 
 
+def deco_fungal(img: Image.Image, pal: dict) -> None:
+    """Pilzhöhle (3.3.5): kleine Pilze wachsen aus der Oberkante des Rahmens und rings um das Medaillon, unter der Leiste hängen weiße
+    Myzelfäden, dazwischen schwebt Sporenstaub; als Spitze ein Pilzhut, der nach vorn zeigt."""
+    px = img.load()
+    cap, cap_light = hexc(pal["cap"]), hexc(pal["cap_light"])
+    spot, stem = hexc(pal["spot"]), hexc(pal["stem"])
+    mycel, mycel_dark = hexc(pal["mycel"]), hexc(pal["mycel_dark"])
+    f2, f3 = c(pal, "f2"), c(pal, "f3")
+    top, bottom = BAR_Y - 3, BAR_Y + BAR_H + 2
+
+    def mushroom(x: int, y: int, height: int, width: int):
+        """Ein Pilz, der bei (x, y) aus dem Rahmen wächst: Stiel nach oben, darauf ein gewölbter Hut mit einem hellen Tupfen."""
+        for k in range(height):
+            put(px, img, x, y - k, stem)
+        ytop = y - height
+        half = width // 2
+        for dx in range(-half, half + 1):
+            put(px, img, x + dx, ytop, OUTLINE if abs(dx) == half else (cap if dx > 0 else cap_light))
+        for dx in range(-half + 1, half):
+            put(px, img, x + dx, ytop - 1, OUTLINE if abs(dx) == half - 1 else cap_light)
+        if half >= 2:
+            put(px, img, x - 1, ytop - 1, spot)
+
+    # Pilze auf der Oberkante, mal groß, mal klein, in Gruppen
+    for i, x in enumerate(range(BAR_X + 6, BAR_X + BAR_W - 4, 13)):
+        h = 2 + (i * 5) % 4
+        w = 5 if i % 3 == 0 else 3
+        mushroom(x, top - 1, h, w)
+        if i % 4 == 1:
+            mushroom(x + 3, top - 1, 1 + (i % 2), 3)
+    # Myzelfäden unter der Leiste, verschieden lang, mit Knoten
+    for x in range(BAR_X - 2, BAR_X + BAR_W + 2, 3):
+        length = 1 + int(3.5 * (0.5 + 0.5 * math.sin(x * 0.37) * math.cos(x * 0.11)))
+        for k in range(length):
+            put(px, img, x + (1 if k == length - 1 and x % 2 else 0), bottom + 1 + k, mycel if k % 3 else mycel_dark)
+    # Sporenstaub über der Leiste
+    for x in range(BAR_X + 3, BAR_X + BAR_W, 7):
+        y = top - 6 - int(3 * (0.5 + 0.5 * math.sin(x * 0.29)))
+        put(px, img, x, y, f2 if x % 3 else f3)
+    # ein Kranz kleiner Pilze um das Medaillon (oben und an den Seiten)
+    for ang in range(-160, -10, 30):
+        a = math.radians(ang)
+        mx, my = round(EMB_X + math.cos(a) * (EMB_R + 1)), round(EMB_Y + math.sin(a) * (EMB_R + 1))
+        mushroom(mx, my, 2, 3 if ang % 60 else 5)
+    # die Spitze: ein Pilzhut, der nach vorn zeigt
+    ex, ey = BAR_X + BAR_W + 3, BAR_Y + BAR_H // 2
+    for k in range(10):
+        half = round(4.6 * math.cos(math.pi * 0.5 * k / 10) ** 0.6)
+        for dy in range(-half, half + 1):
+            col = OUTLINE if abs(dy) == half or k == 9 else (cap_light if dy < 0 else cap)
+            if k == 0 and abs(dy) < half:
+                col = stem                                         # die Lamellen
+            put(px, img, ex + k, ey + dy, col)
+    put(px, img, ex + 4, ey - 2, spot)
+    put(px, img, ex + 6, ey + 1, spot)
+
+
 def deco_chains(img: Image.Image, pal: dict) -> None:
     """Kettenfürst: schwere Glieder hängen in Bögen unter der Leiste, Ketten laufen über den Rahmen, ein Ring mit Haken am
     Medaillon, eine offene Fessel als Spitze."""
@@ -4095,6 +4152,14 @@ ELEMENTS.update({
                           f0="#3a0204", f1="#9a1410", f2="#ff3a2a", f3="#ffe0d8"),
     "spider_queen": dict(m0="#0e0a14", m1="#3a2c4a", m2="#b0a2c4", acc="#9cf04a", glow="#eaffc8", deep="#081406",
                          f0="#1a3a08", f1="#4a8a1a", f2="#9cf04a", f3="#eaffc8"),
+    # die Herren der Pilzhöhle (3.3.5): Pilze, die aus dem Rahmen wachsen, Myzelfäden darunter; der Pilzkoloss in Braun mit dem
+    # Bernstein seiner Augen, die Myzelmutter in Weiß mit dem Türkis ihrer Glimmhütchen
+    "fungal_colossus": dict(m0="#1a120a", m1="#6a4a2a", m2="#d8b88a", acc="#ffcf4a", glow="#fff4c8", deep="#1a1206",
+                            f0="#3a2408", f1="#8a5a1a", f2="#ffcf4a", f3="#fff4c8", cap="#8a5a32", cap_light="#c88e58",
+                            spot="#f4ead2", stem="#e8dcc4", mycel="#ece6f0", mycel_dark="#8a8496"),
+    "mycelium_mother": dict(m0="#120e16", m1="#5a5064", m2="#e8e2ec", acc="#5ae8d0", glow="#e0fff8", deep="#061a18",
+                            f0="#063a34", f1="#1a8a7a", f2="#5ae8d0", f3="#e0fff8", cap="#22a090", cap_light="#7af0dc",
+                            spot="#e0fff8", stem="#e8e2d8", mycel="#f4f0ea", mycel_dark="#8a8496"),
     # Manuel der Dungeon Master (3.2.8): violetter Samt mit Goldsaum, hinter dem Medaillon sein Spielleiterschirm, auf dem Rahmen
     # Würfel, unter der Leiste gewürfelte Würfel, als Spitze ein leuchtender Zwanzigseiter; Füllung aus Würfelflächen
     "dungeon_master": dict(m0="#140c1e", m1="#4a3470", m2="#d8c8f0", acc="#c79bff", glow="#f4eaff", deep="#0e061a",
@@ -4104,13 +4169,14 @@ ELEMENTS.update({
 })
 MINI_STYLES = tuple(k for k in ("brood_mother", "crypt_king", "rune_warden", "troll_father", "gorrak", "chorus_warden",
                                 "shadow_archivist", "void_keeper", "chain_lord", "ghost_captain", "thorn_queen", "minotaur",
-                                "jackal_warden", "sand_pharaoh", "spider_knight", "spider_queen"))
+                                "jackal_warden", "sand_pharaoh", "spider_knight", "spider_queen", "fungal_colossus",
+                                "mycelium_mother"))
 PHASES.update({k: (0.4,) for k in MINI_STYLES})
 # Füllmuster der Elemente
 MINI_FILL = {"brood_mother": "nature", "crypt_king": "ice", "rune_warden": "lightning", "troll_father": "earth", "gorrak": "fire",
              "chorus_warden": "nature", "shadow_archivist": "shadow", "void_keeper": "void", "chain_lord": "earth",
              "ghost_captain": "water", "thorn_queen": "nature", "minotaur": "earth", "jackal_warden": "earth", "sand_pharaoh": "water",
-             "spider_knight": "fire", "spider_queen": "nature"}
+             "spider_knight": "fire", "spider_queen": "nature", "fungal_colossus": "earth", "mycelium_mother": "nature"}
 # Bildnis: Modell, Bemalung, welche Knochen bleiben, Blick, Ausschnitt, Helligkeit
 MINI_PORTRAIT = {
     "brood_mother": ("spider", "brutmutter", None, ["head"], 1.0, -30, 22, 1.7),
@@ -4137,6 +4203,11 @@ MINI_PORTRAIT = {
                       0.95, -34, 8, 1.9),
     "spider_queen": ("spider_queen", "spider_queen", {"body", "head", "crown_0", "crown_1", "crown_2", "crown_3", "crown_4", "right_fang",
                                                       "left_fang", "right_palp", "left_palp"}, ["head"], 0.95, -32, 20, 2.0),
+    # die Herren der Pilzhöhle (3.3.5): der Koloss mit seinem großen Hut, die Mutter in der Kapuze mit der Krone aus Glimmhütchen
+    "fungal_colossus": ("fungal_colossus", "fungal_colossus", {"body", "chest", "head", "cap"}, ["head"], 0.75, -28, 12, 1.7),
+    "mycelium_mother": ("mycelium_mother", "mycelium_mother", {"body", "veil", "head", "crown_0", "crown_1", "crown_2", "crown_3",
+                                                              "crown_4", "shoulder_cap_0", "shoulder_cap_1", "shoulder_cap_2"},
+                        ["head"], 0.9, -26, 8, 1.6),
     # Manuel der Dungeon Master (3.2.8; kein Mini-Boss – nur sein Bildnis entsteht wie bei ihnen)
     "dungeon_master": ("dungeon_master", "dungeon_master", {"body", "chest", "head", "hat", "hat_mid", "hat_tip", "collar"}, ["head"],
                        0.9, -26, 4, 1.5),
@@ -4350,6 +4421,8 @@ DECOS = {"schrolli": deco_schrolli, "schrolli_true": deco_schrolli, "schrolli_al
          "jackal_warden": deco_tomb, "sand_pharaoh": deco_tomb,
          # die Herren des Spinnennests (3.3.4): Netze wie bei der Brutmutter
          "spider_knight": deco_web, "spider_queen": deco_web,
+         # die Herren der Pilzhöhle (3.3.5): Pilze und Myzel
+         "fungal_colossus": deco_fungal, "mycelium_mother": deco_fungal,
          # Manuel der Dungeon Master (3.2.8)
          "dungeon_master": deco_dungeon_master}
 

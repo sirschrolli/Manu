@@ -378,7 +378,7 @@ final class DungeonSite {
                         } else if (r < 0.09f) {
                             b.set(x, h, z, Blocks.BROWN_MUSHROOM.defaultBlockState());
                         } else if (r < 0.11f) {
-                            b.set(x, h, z, FungalGear.GLOWCAP.get().defaultBlockState());
+                            b.set(x, h, z, ModBlocks.GLOWCAP.get().defaultBlockState());
                         }
                     }
                     default -> {
@@ -633,7 +633,7 @@ final class DungeonSite {
             }
         }
         // Leuchtpilze am Tor, Boviste, Moos und ein Hexenring aus Pilzen vor dem Eingang
-        BlockState glowcap = FungalGear.GLOWCAP.get().defaultBlockState();
+        BlockState glowcap = ModBlocks.GLOWCAP.get().defaultBlockState();
         b.set(-3, 0, 2, glowcap);
         b.set(3, 0, 2, glowcap);
         b.set(-4, 0, 1, glowcap);

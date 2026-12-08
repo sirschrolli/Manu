@@ -569,6 +569,34 @@
         "terms": [
           {
             "type": "minecraft:random_chance",
+            "chance": 0.15
+          },
+          {
+            "type": "kingdomsatwar:dungeon_depth",
+            "theme": "fungal"
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:spore_club",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:mycel_amulet",
+          "weight": 2
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:random_chance",
             "chance": 0.9
           },
           {
@@ -2566,6 +2594,35 @@
           },
           {
             "type": "kingdomsatwar:dungeon_depth",
+            "min_floor": 2,
+            "theme": "fungal"
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:spore_club",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:mycel_amulet",
+          "weight": 2
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.04
+          },
+          {
+            "type": "kingdomsatwar:dungeon_depth",
             "min_floor": 3,
             "theme": "crypt"
           }
@@ -2755,6 +2812,35 @@
           },
           {
             "type": "kingdomsatwar:dungeon_depth",
+            "min_floor": 3,
+            "theme": "fungal"
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:spore_club",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:mycel_amulet",
+          "weight": 2
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.04
+          },
+          {
+            "type": "kingdomsatwar:dungeon_depth",
             "min_floor": 4,
             "theme": "crypt"
           }
@@ -2944,6 +3030,35 @@
           },
           {
             "type": "kingdomsatwar:dungeon_depth",
+            "min_floor": 4,
+            "theme": "fungal"
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:spore_club",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:mycel_amulet",
+          "weight": 2
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.04
+          },
+          {
+            "type": "kingdomsatwar:dungeon_depth",
             "min_floor": 5,
             "theme": "crypt"
           }
@@ -3133,6 +3248,35 @@
           },
           {
             "type": "kingdomsatwar:dungeon_depth",
+            "min_floor": 5,
+            "theme": "fungal"
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:spore_club",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:mycel_amulet",
+          "weight": 2
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.04
+          },
+          {
+            "type": "kingdomsatwar:dungeon_depth",
             "min_floor": 6,
             "theme": "crypt"
           }
@@ -3307,6 +3451,35 @@
         {
           "type": "minecraft:item",
           "name": "kingdomsatwar:weaver_ring",
+          "weight": 2
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.04
+          },
+          {
+            "type": "kingdomsatwar:dungeon_depth",
+            "min_floor": 6,
+            "theme": "fungal"
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:spore_club",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:mycel_amulet",
           "weight": 2
         }
       ],

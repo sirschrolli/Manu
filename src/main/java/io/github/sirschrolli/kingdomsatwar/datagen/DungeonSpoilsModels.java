@@ -67,6 +67,8 @@ final class DungeonSpoilsModels {
         ModModelProvider.flat(items, DungeonSpoils.KHOPESH.get());
         // seit 3.3.4: der Giftzahn des Spinnennests (ein Dolch, gehalten wie ein Schwert)
         ModModelProvider.flat(items, DungeonSpoils.VENOM_FANG.get());
+        // seit 3.3.5: die Sporenkeule der Pilzhöhle (gehalten wie ein Schwert)
+        ModModelProvider.flat(items, DungeonSpoils.SPORE_CLUB.get());
         rimeBow(items, DungeonSpoils.RIME_BOW.get());
         depthCompass(items, DungeonSpoils.DEPTH_COMPASS.get());
         // seit 3.2.8: Manuels Würfel

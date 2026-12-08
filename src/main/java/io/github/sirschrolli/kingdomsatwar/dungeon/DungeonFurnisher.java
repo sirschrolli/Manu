@@ -1689,7 +1689,7 @@ public final class DungeonFurnisher {
             this.giantMushroom(x, y0, z, red ? stem : stem + (h >= 7 ? 1 : 0), red);
             int sx = q[0] < 7 ? 1 : -1;
             int sz = q[1] < 7 ? 1 : -1;
-            this.put(x + sx, y0, z, FungalGear.GLOWCAP.get().defaultBlockState());
+            this.put(x + sx, y0, z, ModBlocks.GLOWCAP.get().defaultBlockState());
             this.put(x, y0, z + sz, (red ? Blocks.RED_MUSHROOM : Blocks.BROWN_MUSHROOM).defaultBlockState());
             red = !red;
         }
@@ -1739,12 +1739,12 @@ public final class DungeonFurnisher {
         for (int k = 0; k < 30; k++) {
             int x = x0 + 2 + this.random.nextInt(11);
             int z = z0 + 2 + this.random.nextInt(11);
-            this.put(x, y0, z, FungalGear.GLOWCAP.get().defaultBlockState());
+            this.put(x, y0, z, ModBlocks.GLOWCAP.get().defaultBlockState());
         }
         for (int[] q : quadrants(4)) {
             int x = x0 + q[0];
             int z = z0 + q[1];
-            if (this.b.get(x, y0, z).isAir() || this.b.get(x, y0, z).is(FungalGear.GLOWCAP.get())) {
+            if (this.b.get(x, y0, z).isAir() || this.b.get(x, y0, z).is(ModBlocks.GLOWCAP.get())) {
                 this.set(x, y0 - 1, z, Blocks.SHROOMLIGHT);
                 this.set(x, y0, z, Blocks.AIR.defaultBlockState());
             }
@@ -1761,7 +1761,7 @@ public final class DungeonFurnisher {
                 boolean rim = dx == -1 || dz == -1 || dx == w || dz == l;
                 if (rim) {
                     this.set(x + dx, y0 - 1, z + dz, Blocks.MOSS_BLOCK);
-                    if (this.b.get(x + dx, y0, z + dz).is(FungalGear.GLOWCAP.get())) {
+                    if (this.b.get(x + dx, y0, z + dz).is(ModBlocks.GLOWCAP.get())) {
                         continue;
                     }
                     this.set(x + dx, y0, z + dz, (dx + dz) % 2 == 0 ? Blocks.MOSS_CARPET.defaultBlockState() : Blocks.AIR.defaultBlockState());
@@ -1889,14 +1889,14 @@ public final class DungeonFurnisher {
             int z = cz - 3 + this.random.nextInt(7);
             int roll = DungeonStyle.roll(x, y0, z);
             this.put(x, y0, z, roll < 35 ? Blocks.RED_MUSHROOM.defaultBlockState() : roll < 70 ? Blocks.BROWN_MUSHROOM.defaultBlockState()
-                    : roll < 85 ? FungalGear.GLOWCAP.get().defaultBlockState() : FungalGear.PUFFBALL.get().defaultBlockState());
+                    : roll < 85 ? ModBlocks.GLOWCAP.get().defaultBlockState() : FungalGear.PUFFBALL.get().defaultBlockState());
         }
     }
 
     /** In jeder Kammer der Pilzhöhle: Leuchtpilze in den Ecken, hier und da ein Pilz oder Moos am Boden, eine Sporenblüte unter der Decke. */
     private void fungalGrowth(int x0, int y0, int z0, int h) {
         for (int[] q : quadrants(1)) {
-            this.put(x0 + q[0], y0, z0 + q[1], FungalGear.GLOWCAP.get().defaultBlockState());
+            this.put(x0 + q[0], y0, z0 + q[1], ModBlocks.GLOWCAP.get().defaultBlockState());
         }
         for (int k = 0; k < 6; k++) {
             int x = x0 + 1 + this.random.nextInt(13);
@@ -3327,7 +3327,7 @@ public final class DungeonFurnisher {
                         }
                     }
                     this.set(x, y0 + 4, z, Blocks.RED_MUSHROOM_BLOCK.defaultBlockState());
-                    this.set(x + sx, y0, z, FungalGear.GLOWCAP.get().defaultBlockState());
+                    this.set(x + sx, y0, z, ModBlocks.GLOWCAP.get().defaultBlockState());
                     this.set(x, y0, z + sz, FungalGear.PUFFBALL.get().defaultBlockState());
                     this.set(x + 2 * sx, y0, z + 2 * sz, this.brazier());
                 }

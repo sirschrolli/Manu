@@ -8,6 +8,10 @@
       "model": "kingdomsatwar:block/dungeon_dart_trap_forge",
       "y": 90
     },
+    "facing=east,theme=fungal": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_fungal",
+      "y": 90
+    },
     "facing=east,theme=ice": {
       "model": "kingdomsatwar:block/dungeon_dart_trap_ice",
       "y": 90
@@ -30,6 +34,9 @@
     "facing=north,theme=forge": {
       "model": "kingdomsatwar:block/dungeon_dart_trap_forge"
     },
+    "facing=north,theme=fungal": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_fungal"
+    },
     "facing=north,theme=ice": {
       "model": "kingdomsatwar:block/dungeon_dart_trap_ice"
     },
@@ -48,6 +55,10 @@
     },
     "facing=south,theme=forge": {
       "model": "kingdomsatwar:block/dungeon_dart_trap_forge",
+      "y": 180
+    },
+    "facing=south,theme=fungal": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_fungal",
       "y": 180
     },
     "facing=south,theme=ice": {
@@ -72,6 +83,10 @@
     },
     "facing=west,theme=forge": {
       "model": "kingdomsatwar:block/dungeon_dart_trap_forge",
+      "y": 270
+    },
+    "facing=west,theme=fungal": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_fungal",
       "y": 270
     },
     "facing=west,theme=ice": {

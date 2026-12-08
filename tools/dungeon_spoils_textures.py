@@ -1342,6 +1342,103 @@ def spider_queen_trophy() -> Image.Image:
 
 
 # =============================================================================
+# seit 3.3.5: die Beute der Pilzhöhle
+# =============================================================================
+
+SHROOM_CAP = st.ramp("#b82a26", dark=0.16, light=0.82, cool=355, warm=15)
+SHROOM_STEM = st.ramp("#e8dec6", dark=0.42, light=1.0, cool=40)
+MYCEL_WHITE = st.ramp("#ece6f0", dark=0.45, light=1.0, cool=280)
+GLOWCAP_TEAL = st.ramp("#36d6be", dark=0.3, light=1.0, cool=190, warm=165, chroma_light=0.4)
+ROOT_WOOD = st.ramp("#5e4028", dark=0.12, light=0.78, cool=20)
+MOSS_GREEN = st.ramp("#5a8a2e", dark=0.16, light=0.86, cool=110, warm=80)
+HOOD_SHADOW = st.ramp("#2a2236", dark=0.06, light=0.4, cool=280)
+
+
+def spore_club() -> Image.Image:
+    """Sporenkeule: ein Griff aus Wurzelholz, mit weißen Myzelfäden umwickelt, unten ein knotiger Wurzelknauf; daraus wächst ein Stiel,
+    der sich zur Knolle weitet, und oben ein gewölbter, roter Pilzhut mit weißen Tupfen, an dessen Rand türkise Lamellen leuchten."""
+    spots = ((14.3, 2.0, 0.85), (16.3, -1.0, 0.75), (13.2, -2.4, 0.7), (17.4, 1.3, 0.6), (15.2, 0.4, 0.5))
+
+    def fn(x: float, y: float) -> Px | None:
+        s, off = along(x, y)
+        lit = off > 0
+        r = math.hypot(s - 1.7, off)
+        if r < 1.45:
+            return ("R", 5 if off > 0.35 else 3 if off > -0.45 else 2)          # der knotige Wurzelknauf
+        if s < 2.9:
+            return None
+        if s < 8.6:
+            if abs(off) < 0.9:
+                band = int((s - 2.9) * 1.7) % 3 == 0
+                return ("M", 5 if lit else 3) if band else ("R", 4 if lit else 2)
+            return None
+        if s < 11.2:
+            w = 0.95 + (s - 8.6) * 0.5
+            if abs(off) < w:
+                return ("S", 5 if off > 0.25 else 4 if off > -0.45 else 2)       # der Stiel weitet sich zur Knolle
+            return None
+        # der Hut: eine Kuppel vom Rand (s = 11.2) bis zum Scheitel (s = 18.6)
+        u = (s - 11.2) / 7.4
+        if u > 1.0:
+            return None
+        half = 4.4 * math.sqrt(max(0.0, 1.0 - u * u))
+        if abs(off) > half:
+            return None
+        if u < 0.12:
+            return ("G", 6 if int((off + 6) * 1.3) % 2 == 0 else 4)               # die leuchtenden Lamellen am Rand
+        for (ss, so, rr) in spots:
+            if math.hypot(s - ss, off - so) < rr:
+                return ("W", 6 if off > so else 5)                              # weiße Tupfen
+        if math.hypot(s - 15.6, off - 2.2) < 0.9:
+            return ("C", 5)                                                     # der Glanz
+        return ("C", 4 if off > 0.8 else 3 if off > -1.4 else 2 if off > -3.0 else 1)
+    return render(raster(fn), {"C": SHROOM_CAP, "G": GLOWCAP_TEAL, "M": MYCEL_WHITE, "R": ROOT_WOOD, "S": SHROOM_STEM, "W": SHROOM_STEM},
+                  prefer=("G", "W", "C", "S", "M", "R"))
+
+
+def mycel_amulet() -> Image.Image:
+    """Myzelamulett: an einer Schnur aus geflochtenem Myzel hängt ein Glimmhütchen – ein gewölbter, türkis leuchtender Hut mit hellen
+    Tupfen auf einem weißen Stiel, der aus einem Moospolster wächst."""
+    c = acc.Canvas()
+    acc.chain(c, MYCEL_WHITE, bottom=5.4)
+    moss = acc.ell(7.5, 13.9, 3.4, 1.3)
+    c.shade(moss, MOSS_GREEN, "moss", cuts=(0.0, 0.4, 0.75, 0.93), low=1)
+    for y in range(10, 13):
+        c.put(7, y, SHROOM_STEM, "stem", 5)                                    # der Stiel
+        c.put(8, y, SHROOM_STEM, "stem", 3)
+    cap = {(x, y) for (x, y) in acc.ell(7.5, 10.2, 4.6, 4.0) if y <= 10}       # der gewölbte Hut (die obere Hälfte)
+    acc.gem_shade(c, cap, GLOWCAP_TEAL)
+    for x in range(4, 12):
+        c.put(x, 10, GLOWCAP_TEAL, "rim", 3 if x < 8 else 2)                   # der Rand, darunter die Lamellen
+    for (x, y, level) in ((6, 7, 6), (9, 8, 5), (5, 9, 5), (8, 6, 6)):
+        c.put(x, y, SHROOM_STEM, "spot", level)                                # helle Tupfen
+    return c.image(prefer=("spot", "gem", "rim", "stem", "moss", "chain"))
+
+
+def mycelium_mother_trophy() -> Image.Image:
+    """Die Myzelmutter (3.3.5): ihre Kapuze aus weißen Fäden, darin das Gesicht im Schatten mit zwei schmalen, türkis leuchtenden
+    Augen, auf der Kapuze die Krone aus Glimmhütchen."""
+    s = st.Spr()
+    hood = {(x, y) for y in range(4, 12) for x in range(4, 12) if y >= 6 or (y == 5 and 5 <= x <= 10) or (y == 4 and 6 <= x <= 9)}
+    shade_mask(s, hood, "C")
+    face = {(x, y) for x in range(6, 10) for y in range(6, 11)}
+    for (x, y) in face:
+        s.set(x, y, ("A", 1 if y < 8 else 2))
+    for x in (6, 9):
+        s.set(x, 8, ("D", 6))                                                  # die Augen
+    s.set(7, 8, ("D", 4))
+    s.set(8, 8, ("D", 4))
+    # die Krone: drei Glimmhütchen auf der Kapuze
+    for (x, y, level) in ((6, 1, 5), (7, 1, 6), (8, 1, 6), (9, 1, 4), (4, 3, 5), (5, 3, 4), (10, 3, 5), (11, 3, 3)):
+        s.set(x, y, ("D", level))
+    for (x, y) in ((7, 2), (8, 2), (7, 3), (8, 3), (5, 4), (10, 4)):
+        s.set(x, y, ("E", 5 if x < 8 else 3))                                  # die Stiele
+    pedestal(s)
+    return render(s, {"A": HOOD_SHADOW, "B": GOLD, "C": MYCEL_WHITE, "D": GLOWCAP_TEAL, "E": SHROOM_STEM, "F": STONE},
+                  prefer=("D", "E", "B", "C", "A", "F"))
+
+
+# =============================================================================
 # Ausgabe
 # =============================================================================
 
@@ -1402,6 +1499,10 @@ def build(put: Callable[[str, Image.Image], None]) -> None:
     put("item/venom_fang", venom_fang())
     put("item/weaver_ring", weaver_ring())
     put("item/spider_queen_trophy", spider_queen_trophy())
+    # seit 3.3.5: die Beute der Pilzhöhle
+    put("item/spore_club", spore_club())
+    put("item/mycel_amulet", mycel_amulet())
+    put("item/mycelium_mother_trophy", mycelium_mother_trophy())
 
 
 if __name__ == "__main__":

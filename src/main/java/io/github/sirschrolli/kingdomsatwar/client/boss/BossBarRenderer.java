@@ -271,6 +271,11 @@ public final class BossBarRenderer {
                 new Motes(Drift.DUST, 1.4f, 0xE8E6E0, 0xA8A2B4)));
         STYLES.put("spider_queen", style("spider_queen", 0x9CF04A, rage, new Motes(Drift.DRIP, 2.4f, 0x9CF04A, 0x4A8A1A),
                 new Motes(Drift.DUST, 1.4f, 0xE8E6E0, 0xB0A2C4)));
+        // die Herren der Pilzhöhle (3.3.5): Pilze wachsen aus dem Rahmen; Sporen steigen auf, Myzelflocken rieseln
+        STYLES.put("fungal_colossus", style("fungal_colossus", 0xFFCF4A, rage, new Motes(Drift.SMOKE, 2.4f, 0xC8A060, 0x8A6A3A),
+                new Motes(Drift.DUST, 1.2f, 0xECE6F0, 0x8A8496)));
+        STYLES.put("mycelium_mother", style("mycelium_mother", 0x5AE8D0, rage, new Motes(Drift.GLITTER, 2.6f, 0xE0FFF8, 0x5AE8D0),
+                new Motes(Drift.DUST, 1.4f, 0xF4F0EA, 0x8A8496)));
     }
 
     private static Style style(String key, int color, float[] phases, Motes... motes) {

@@ -6,6 +6,9 @@
     "theme=forge": {
       "model": "kingdomsatwar:block/dungeon_vent_forge"
     },
+    "theme=fungal": {
+      "model": "kingdomsatwar:block/dungeon_vent_fungal"
+    },
     "theme=ice": {
       "model": "kingdomsatwar:block/dungeon_vent_ice"
     },

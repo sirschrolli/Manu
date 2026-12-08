@@ -704,6 +704,19 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
                 .withPool(material(ModItems.GOLD_COIN.get(), 1, 3))
                 .withPool(material(ModItems.GEMSTONE.get(), 1, 2))
                 .withPool(hearts(1)));
+        // die Herren der Pilzhöhle (3.3.5): Pilze und Pilzlicht, Münzen, selten ein Edelstein
+        this.add(ModEntities.FUNGAL_COLOSSUS.get(), LootTable.lootTable()
+                .withPool(drop(Items.BROWN_MUSHROOM, 2, 4))
+                .withPool(drop(Items.MOSS_BLOCK, 1, 2))
+                .withPool(material(ModItems.SILVER_COIN.get(), 2, 4))
+                .withPool(rare(ModItems.GEMSTONE.get(), 0.4f, 0.05f))
+                .withPool(hearts(1)));
+        this.add(ModEntities.MYCELIUM_MOTHER.get(), LootTable.lootTable()
+                .withPool(drop(Items.SHROOMLIGHT, 1, 3))
+                .withPool(drop(io.github.sirschrolli.kingdomsatwar.registry.ModBlocks.GLOWCAP.get().asItem(), 2, 4))
+                .withPool(material(ModItems.GOLD_COIN.get(), 1, 3))
+                .withPool(material(ModItems.GEMSTONE.get(), 1, 2))
+                .withPool(hearts(1)));
         // Asterion, der Minotaurus (3.1.1): Leder, Knochen seiner Opfer, Bronze und ein wenig Gold, die Labrys nicht immer
         this.add(ModEntities.MINOTAUR.get(), LootTable.lootTable()
                 .withPool(drop(Items.LEATHER, 2, 4))
@@ -913,6 +926,12 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
                 .withPool(this.drop(net.minecraft.world.item.Items.STRING, 1, 3))
                 .withPool(this.rare(net.minecraft.world.item.Items.SPIDER_EYE, 0.25f, 0.05f))
                 .withPool(this.rare(io.github.sirschrolli.kingdomsatwar.registry.NestGear.SILK_BLOCK.get(), 0.08f, 0.03f)));
+        // Pilzhöhle (seit 3.3.5): ein Bovist gibt einen braunen Pilz, ein Schreitpilz einen roten – selten ein Stück Pilzlicht
+        this.add(ModEntities.SPORE_PUFFER.get(), LootTable.lootTable()
+                .withPool(this.drop(net.minecraft.world.item.Items.BROWN_MUSHROOM, 0, 1)));
+        this.add(ModEntities.SHROOM_WALKER.get(), LootTable.lootTable()
+                .withPool(this.drop(net.minecraft.world.item.Items.RED_MUSHROOM, 0, 2))
+                .withPool(this.rare(net.minecraft.world.item.Items.SHROOMLIGHT, 0.06f, 0.03f)));
     }
 
     /** So selten fällt das Sonderstück eines Bosses, der mehrfach kommt (und anderes Wertvolle). */

@@ -41,6 +41,12 @@ final class DungeonLang {
                 "Darin bewahren die Spinnen ihre Beute auf – von der Decke hängend oder am Boden liegend");
         text.add("lore.kingdomsatwar.silk_cocoon.2", "Cut it open, and now and then something crawls out",
                 "Schneidet man ihn auf, kriecht hin und wieder etwas heraus");
+        // seit 3.3.5: der Riesenbovist der Pilzhöhle
+        text.add("block.kingdomsatwar.puffball", "Giant Puffball", "Riesenbovist");
+        text.add("lore.kingdomsatwar.puffball.1", "Plump and pale, and full to bursting with spores",
+                "Prall und bleich, und bis zum Platzen voller Sporen");
+        text.add("lore.kingdomsatwar.puffball.2", "Bump into it and it puffs a cloud in your face – it grows back soon after",
+                "Stößt man ihn an, pufft er einem eine Wolke ins Gesicht – bald darauf wächst er nach");
 
         // die Arten und ihre Welten
         String[][] themes = {
@@ -49,7 +55,8 @@ final class DungeonLang {
                 {"ice", "Ice Vault", "Eisgewölbe"},
                 {"sunken", "Sunken Temple", "Versunkener Tempel"},
                 {"tomb", "Sand Tomb", "Sandgrab"},
-                {"nest", "Spider Nest", "Spinnennest"}};
+                {"nest", "Spider Nest", "Spinnennest"},
+                {"fungal", "Fungal Cave", "Pilzhöhle"}};
         for (String[] theme : themes) {
             text.add("dungeon.kingdomsatwar.theme." + theme[0], theme[1], theme[2]);
             text.add("biome.kingdomsatwar.dungeon_" + theme[0], theme[1], theme[2]);
@@ -104,8 +111,16 @@ final class DungeonLang {
                 {"nest", "The Weaver's Lair", "Der Bau der Weberin"},
                 {"nest", "The Root Nest of Mirkwald", "Das Wurzelnest von Finsterwald"},
                 {"nest", "The Cocoon Vaults", "Die Kokongewölbe"},
-                {"nest", "The Queen's Larder", "Die Speisekammer der Königin"}};
-        int[] counter = new int[6];
+                {"nest", "The Queen's Larder", "Die Speisekammer der Königin"},
+                {"fungal", "The Mycelium Halls of Sporenheim", "Die Myzelhallen von Sporenheim"},
+                {"fungal", "The Glowing Grotto", "Die Glimmgrotte"},
+                {"fungal", "The Puffball Deeps", "Die Bovisttiefen"},
+                {"fungal", "The Garden of Rot", "Der Garten der Fäulnis"},
+                {"fungal", "The Hollow Beneath the Moss", "Die Höhle unter dem Moos"},
+                {"fungal", "The Spore Cathedral", "Die Sporenkathedrale"},
+                {"fungal", "The Witch's Cellar of Morchel", "Der Hexenkeller von Morchel"},
+                {"fungal", "The Mother's Weave", "Das Gewebe der Mutter"}};
+        int[] counter = new int[7];
         for (String[] name : names) {
             int t = switch (name[0]) {
                 case "crypt" -> 0;
@@ -113,7 +128,8 @@ final class DungeonLang {
                 case "ice" -> 2;
                 case "sunken" -> 3;
                 case "tomb" -> 4;
-                default -> 5;
+                case "nest" -> 5;
+                default -> 6;
             };
             text.add("dungeon.kingdomsatwar.name." + name[0] + "." + counter[t]++, name[1], name[2]);
         }

@@ -13,8 +13,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Die Sporenkeule (Dungeonbeute der Pilzhöhle, seit 3.3.5): eine schwere Keule aus versteinertem Pilzstiel, der Kopf ein harter, rotbrauner
- * Hut mit hellen Flecken, um den Griff Wurzelgeflecht. Langsam und wuchtig; wen sie trifft, den schwächen ihre Sporen
+ * Die Sporenkeule (Dungeonbeute der Pilzhöhle, seit 3.3.5): eine schwere Keule aus versteinertem Pilzstiel, der Kopf ein harter, roter
+ * Hut mit weißen Tupfen, der Griff aus Wurzelholz mit Myzelfäden umwickelt. Langsam und wuchtig; wen sie trifft, den schwächen ihre Sporen
  * ({@link #WEAKNESS_TICKS}), und wer unter ihr fällt, dessen Sporen steigen als heilende Wolke auf: Der Träger bekommt {@link #HEAL_SELF}
  * Leben zurück, die Gefährten ringsum ({@link #HEAL_RADIUS} Blöcke) je {@link #HEAL_ALLIES}.
  */

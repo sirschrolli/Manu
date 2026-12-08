@@ -241,6 +241,16 @@
       },
       "trigger": "minecraft:inventory_changed"
     },
+    "mycel_amulet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:mycel_amulet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
     "power_belt": {
       "conditions": {
         "items": [
@@ -487,7 +497,8 @@
       "frost_heart",
       "abyss_pearl",
       "scarab_amulet",
-      "weaver_ring"
+      "weaver_ring",
+      "mycel_amulet"
     ]
   ],
   "sends_telemetry_event": true
