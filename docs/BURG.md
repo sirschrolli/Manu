@@ -400,3 +400,32 @@ Korn von der freien Fläche springen; `TempleGear.QUAGMIRE` (`quagmire`: Schlamm
 vier Schlamm und ein Eimer Wasser zu vier). Bild `block/quagmire` (16 Bilder: nasser Glanz und zwei Blasen) in
 `tools/quicksand_textures.py`. Spieltests `quicksand_wild` (alle drei Features: bündig, höchstens drei tief, fester Grund, nicht im
 Wasser), `quicksand_quagmire`, dazu `overworld_features` und `standard_biomes`. Vorführung: `treibsand`.
+
+## Sandstürme und wandernde Dünen (3.3.8)
+
+**Der Sturm** `world/sandstorm/Sandstorm`: Es stürmt, wo es in der Oberwelt regnet (`level.isRaining()`), die Stelle im Freien liegt
+(höchstens drei unter `MOTION_BLOCKING`) und ihr Biom im Merkmal `kingdomsatwar:has_sandstorms` steht (Wüste, die drei Tafelberge). Der
+Wind (`wind(time)`) bläst jeden Tag aus einer anderen Richtung, über den Tag sanft gedreht – Server und Client rechnen ihn gleich aus der
+Uhr. Einmal je Sekunde (solange es regnet und zwei Minuten danach) die Wesen bis 48 Blöcke um jeden Spieler (`lose`): im Sturm ein
+flüchtiger Abzug `kingdomsatwar:sandstorm` von −75 % auf `FOLLOW_RANGE`, das Ziel fort, wenn es weiter als `LOSE_SIGHT` 8 Blöcke ist, und
+Tiere und Monster ohne Ziel (nicht zahm, nicht an der Leine, kein Reiter) laufen zu einem Drittel ein Stück mit dem Wind; `c:bosses`,
+`PartyBoss` und alles ab 80 Leben bleibt unberührt, draußen wird der Abzug wieder entfernt. **Auf dem Bildschirm**
+`client/sandstorm/SandstormClient`: Stärke aus Regen × Anteil der Sturmbiome an neun Proben um die Kamera × Himmelslicht, ohne Tiefe
+unter der Oberfläche, weich nachgeführt; `RenderFog` blendet harmonisch auf die Sicht (Böen `gust`: 10 bis 22 Blöcke, im Gewitter ein
+Viertel weniger; auch `skyEnd`/`cloudEnd`), `ComputeFogColor` auf Ocker bzw. rötlich (Tafelberge), so hell wie der Dunst gerade ist;
+Partikel `sand_grain` (helle Körner, schnell) und `sand_cloud` (Schwaden, mal heller, mal dunkler) aus `SandParticle`, vor allem dort,
+wohin man blickt, nur im Freien; in `BiomeAmbience` heult `wind_gale` mit. Bilder `particle/sand_grain_*`, `sand_cloud_*` aus
+`tools/sandstorm_textures.py`. **Die Dünenruine** `worldgen/site/DuneRuin` (`SiteKind.DUNE_RUIN`, nur Wüste, Feld 22 Chunks, Abstand 10):
+`Kit.land` (Umkreis 13, höchstens 4 Höhenunterschied), `Kit.pad` 10,5; Bauweise und Zustand stehen in `data` (0 Säulenhalle, 1 Gehöft,
+2 Obelisk, 3 Zisterne; 1 = zugedeckt, beim Erzeugen halb und halb); je eine Truhe `chests/site/dune_ruin` und Krüge
+`dune_ruin_pot`; gewöhnlicher Sand in den Winkeln (`drifts`), verdorrte Büsche und trockenes Gras (`decorate`). `cover(b, wind)`: eine
+Sicheldüne (Kamm 2,5 hinter der Mitte, Luv 14, Lee 6 steil, Flanken 13,5, Hörner 5, Höhe 7,2, verwehte Ränder) aus
+`TempleGear.DRIFT_SAND` – füllt nur Luft, Pflanzen und Kakteen von unten nach oben, über dem Platz deckt die unterste Lage auch
+Öffnungen zu, sonst schwebt nichts; `uncover` nimmt allen Flugsand fort; `covered` zählt ihn um die Mitte. Der **Flugsand**
+(`block/DriftSandBlock`, Sand in allem: dasselbe Modell, gibt Sand, kein Gegenstand, in `supports_dry_vegetation`, `supports_cactus`,
+`camel_sand_step_sound_blocks`, `triggers_ambient_desert_sand_block_sounds`). **Wandernde Dünen** `world/sandstorm/DuneShift`: Wechselt
+das Regenflag von an auf aus, suchen sich um jeden Spieler (8 Chunks) die Starts der Dünenruinen in geladenen Chunks; ganz geladen,
+wird eine zugedeckte zu 65 % frei, eine freie zu 45 % zugedeckt (nicht, wenn ein Spieler darin steht), mit dem Wind des Sturms; was im
+Flugsand stünde, steht danach obenauf. Spieltests `dune_ruins` (alle Bauweisen: eine Truhe, Krüge, behauene Steine; zudecken ohne
+Schweben, Truhe bleibt; freilegen stellt die Ruine wieder her; zugedeckt gebaut ragt die Spitze des Obelisken heraus), `dune_shift`
+(der Sturm legt sich zweimal: zu, frei; über einen Spieler weht keine Düne), `sandstorm_lost`. Vorführung: `sandsturm`.

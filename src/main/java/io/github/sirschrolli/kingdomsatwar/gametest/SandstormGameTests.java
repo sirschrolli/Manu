@@ -231,8 +231,8 @@ final class SandstormGameTests {
         if (!DuneShift.covered(level, buried)) {
             problems.add("zugedeckt gebaut, aber frei");
         }
-        if (!level.getBlockState(o.offset(0, 11, 3)).is(Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.YELLOW))
-                || !level.getBlockState(o.offset(0, 12, 3)).isAir()) {
+        if (!level.getBlockState(o.offset(0, 11, 4)).is(Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.YELLOW))
+                || !level.getBlockState(o.offset(0, 12, 4)).isAir()) {
             problems.add("die goldene Spitze des Obelisken ragt nicht aus der Düne");
         }
         release(level, forced);

@@ -40,10 +40,10 @@ def _rgba(alpha: np.ndarray, tint: np.ndarray | None = None) -> Image.Image:
 def grains() -> list[Image.Image]:
     """Vier Körner: Punkt, Splitter, Doppelkorn, Krümel – mit hellem Kern und leicht gelblichem Rand (vom Spiel eingefärbt)."""
     shapes = [
-        [(4.0, 4.0, 1.9, 1.0)],
-        [(3.2, 4.0, 1.5, 1.0), (4.8, 4.1, 1.5, 0.95), (5.9, 4.2, 1.1, 0.7)],
-        [(3.3, 3.6, 1.4, 1.0), (5.0, 4.8, 1.3, 0.9)],
-        [(4.0, 4.0, 1.6, 0.95), (2.9, 4.9, 0.9, 0.6), (5.2, 3.0, 0.8, 0.5)],
+        [(4.0, 4.0, 2.8, 1.0)],
+        [(2.8, 4.0, 2.2, 1.0), (4.6, 4.1, 2.2, 0.95), (6.0, 4.2, 1.6, 0.75)],
+        [(3.2, 3.4, 2.1, 1.0), (5.0, 5.0, 1.9, 0.9)],
+        [(4.0, 4.0, 2.4, 0.95), (2.6, 5.4, 1.3, 0.65), (5.6, 2.6, 1.2, 0.55)],
     ]
     out = []
     for spots in shapes:

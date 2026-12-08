@@ -60,6 +60,7 @@ public final class DuneRuin {
     private static final double WINDWARD = 14.0;
     private static final double LEEWARD = 6.0;
     private static final double FLANK = 13.5;
+    private static final double HORNS = 5.0;
     /** So viele Flugsandblöcke dicht um die Mitte heißen: zugedeckt. */
     private static final int COVERED = 30;
 
@@ -71,7 +72,8 @@ public final class DuneRuin {
     private static final BlockState CHISELED = Blocks.CHISELED_SANDSTONE.defaultBlockState();
     private static final BlockState WALL = Blocks.SANDSTONE_WALL.defaultBlockState();
     private static final BlockState ORANGE = Blocks.DYED_TERRACOTTA.pick(DyeColor.ORANGE).defaultBlockState();
-    private static final BlockState BLUE = Blocks.DYED_TERRACOTTA.pick(DyeColor.LIGHT_BLUE).defaultBlockState();
+    /** Blau wie Fayence: glasierte Keramik (das hellblaue Terrakotta wäre graulila). */
+    private static final BlockState BLUE = Blocks.GLAZED_TERRACOTTA.pick(DyeColor.LIGHT_BLUE).defaultBlockState();
     private static final BlockState YELLOW = Blocks.DYED_TERRACOTTA.pick(DyeColor.YELLOW).defaultBlockState();
     private static final BlockState SMOOTH_SLAB = VillageBuilder.slab(Blocks.SMOOTH_SANDSTONE_SLAB, SlabType.BOTTOM);
     private static final BlockState SLAB = VillageBuilder.slab(Blocks.SANDSTONE_SLAB, SlabType.BOTTOM);
@@ -168,16 +170,23 @@ public final class DuneRuin {
         return placed;
     }
 
-    /** Die höchste Lage der Düne über der Stelle (eigene Koordinaten), oder weniger als -1: dort keine Düne. */
+    /**
+     * Die höchste Lage der Düne über der Stelle (eigene Koordinaten), oder weniger als -1: dort keine Düne. Eine Sicheldüne: Der Kamm
+     * biegt sich an den Flanken mit dem Wind nach hinten (die Hörner), die Ränder sind verweht (die Lage verzieht sich ein wenig, sonst
+     * wären die Stufen Ellipsen wie mit dem Zirkel gezogen), und die Höhe wogt.
+     */
     private static int duneTop(VillageBuilder b, int x, int z, double ux, double uz) {
-        double u = x * ux + z * uz;
-        double v = -x * uz + z * ux;
-        double f = u <= CREST ? 1.0 - sq((CREST - u) / WINDWARD) : 1.0 - Math.pow((u - CREST) / LEEWARD, 1.6);
+        double wx = x + (Kit.smooth(b, x, z, 6.0, 41) - 0.5) * 6.0;
+        double wz = z + (Kit.smooth(b, x, z, 6.0, 43) - 0.5) * 6.0;
+        double u = wx * ux + wz * uz;
+        double v = -wx * uz + wz * ux;
+        double crest = CREST + HORNS * sq(v / FLANK);
+        double f = u <= crest ? 1.0 - sq((crest - u) / WINDWARD) : 1.0 - Math.pow((u - crest) / LEEWARD, 1.6);
         double g = 1.0 - sq(v / FLANK);
         if (f <= 0.0 || g <= 0.0) {
             return -9;
         }
-        double h = HEIGHT * f * Math.pow(g, 0.7) + (Kit.smooth(b, x, z, 5.0, 31) - 0.5) * 1.6;
+        double h = HEIGHT * f * Math.pow(g, 0.7) + (Kit.smooth(b, x, z, 4.0, 31) - 0.5) * 2.0 + (Kit.smooth(b, x, z, 9.0, 37) - 0.5) * 1.8;
         return (int) Math.round(h) - 1;
     }
 
@@ -498,47 +507,51 @@ public final class DuneRuin {
         /** Das Pylontor mit der geflügelten Sonne (halb eingestürzt), davor Sphingen am Weg, dahinter der Obelisk und ein Schrein. */
         void obelisk() {
             // der Prozessionsweg von Norden: Platten aus geglättetem Sandstein, halb im Sand
-            for (int z = -10; z <= 1; z++) {
+            for (int z = -10; z <= 2; z++) {
                 for (int x = -1; x <= 1; x++) {
                     if (!this.b.chance(x, -1, z, 0.22f)) {
                         this.b.set(x, -1, z, SMOOTH);
                     }
                 }
             }
-            // die beiden Türme des Tors (über y = 3 tritt die Außenseite zurück), vorn ein Band aus Orange und Blau
+            // die beiden Türme des Tors (über y = 3 tritt die Außenseite zurück), vorn ein Band aus Orange und Blau, oben ein Gesims
             for (int side : new int[] {-1, 1}) {
                 for (int y = 0; y <= 6; y++) {
                     int outer = y <= 3 ? 6 : 5;
                     for (int ax = 2; ax <= outer; ax++) {
-                        for (int z = -4; z <= -2; z++) {
-                            BlockState state = y == 6 ? SMOOTH : y == 5 && z == -4 ? ax % 2 == 0 ? ORANGE : BLUE : CUT;
+                        for (int z = -3; z <= -1; z++) {
+                            BlockState state = y == 6 ? SMOOTH : y == 5 && z == -3 ? ax % 2 == 0 ? ORANGE : BLUE : CUT;
                             this.b.set(side * ax, y, z, state);
                         }
                     }
                 }
+                for (int ax = 2; ax <= 5; ax++) {
+                    this.b.set(side * ax, 6, -4, VillageBuilder.stairs(Blocks.SMOOTH_SANDSTONE_STAIRS, Direction.SOUTH, Half.TOP));
+                }
             }
             // der Sturz über dem Tor, vorn die geflügelte Sonne
             for (int x = -1; x <= 1; x++) {
-                for (int z = -4; z <= -2; z++) {
-                    this.b.set(x, 5, z, z == -4 ? x == 0 ? CHISELED : YELLOW : CUT);
+                for (int z = -3; z <= -1; z++) {
+                    this.b.set(x, 5, z, z == -3 ? x == 0 ? CHISELED : YELLOW : CUT);
                     this.b.set(x, 6, z, SMOOTH);
                 }
+                this.b.set(x, 6, -4, VillageBuilder.stairs(Blocks.SMOOTH_SANDSTONE_STAIRS, Direction.SOUTH, Half.TOP));
             }
             // eingestürzt: der Osten des Turms bröckelt, ein Stück des Sturzes liegt vor dem Tor im Sand
-            Kit.crumble(this.b, 3, -4, 6, -2, 4, 6, 0.7f);
-            for (int z = -4; z <= -2; z++) {
+            Kit.crumble(this.b, 3, -4, 6, -1, 4, 6, 0.7f);
+            for (int z = -4; z <= -1; z++) {
                 for (int y = 5; y <= 6; y++) {
                     this.b.set(1, y, z, AIR);
                 }
             }
-            this.b.set(1, 0, -6, YELLOW);
-            this.b.set(2, 0, -7, CUT);
-            this.b.set(2, 0, -6, SMOOTH_SLAB);
+            this.b.set(1, 0, -5, YELLOW);
+            this.b.set(2, 0, -6, CUT);
+            this.b.set(2, 0, -5, SMOOTH_SLAB);
             // zwei Sphingen am Weg
-            this.sphinx(-3, -8);
-            this.sphinx(3, -8);
+            this.sphinx(-5, -9);
+            this.sphinx(3, -9);
             // der Obelisk: ein Sockel aus zwei Lagen, der Schaft mit einem Band, die Spitze wie vergoldet
-            int oz = 3;
+            int oz = 4;
             for (int x = -1; x <= 1; x++) {
                 for (int z = -1; z <= 1; z++) {
                     this.b.set(x, 0, oz + z, SMOOTH);
@@ -555,33 +568,45 @@ public final class DuneRuin {
             // der kleine Schrein dahinter mit der Truhe
             for (int y = 0; y <= 1; y++) {
                 for (int x = -1; x <= 1; x++) {
-                    this.b.set(x, y, 8, CUT);
+                    this.b.set(x, y, 9, CUT);
                 }
-                this.b.set(-1, y, 7, CUT);
-                this.b.set(1, y, 7, CUT);
+                this.b.set(-1, y, 8, CUT);
+                this.b.set(1, y, 8, CUT);
             }
             for (int x = -1; x <= 1; x++) {
-                for (int z = 7; z <= 8; z++) {
+                for (int z = 8; z <= 9; z++) {
                     this.b.set(x, 2, z, SMOOTH_SLAB);
                 }
             }
-            Kit.chest(this.b, 0, 0, 7, Direction.NORTH, ModLootTables.SITE_DUNE_RUIN);
+            Kit.chest(this.b, 0, 0, 8, Direction.NORTH, ModLootTables.SITE_DUNE_RUIN);
             this.pot(-3, 0, 2);
-            this.pot(3, 0, 4);
-            this.skull(2, 0, 0);
-            this.bone(-3, 0, 5, Direction.Axis.X);
+            this.pot(3, 0, 5);
+            this.skull(2, 0, 1);
+            this.bone(-3, 0, 6, Direction.Axis.X);
         }
 
-        /** Eine kleine Sphinx mit Blick nach Norden: vorn die Pranken, der Kopf mit dem Tuch, der Rücken fällt nach hinten ab. */
+        /**
+         * Eine Sphinx (zwei Blöcke breit, von {@code x} nach Osten, vorn bei {@code z}) mit Blick nach Norden, auf einem Sockel: vorn die
+         * Pranken, darüber das Gesicht mit dem Kopftuch, der Leib fällt nach hinten ab.
+         */
         private void sphinx(int x, int z) {
-            this.b.set(x, 0, z - 1, SLAB);
-            for (int k = 0; k <= 2; k++) {
-                this.b.set(x, 0, z + k, STONE);
+            for (int dx = 0; dx <= 1; dx++) {
+                for (int k = 0; k <= 4; k++) {
+                    this.b.set(x + dx, 0, z + k, SMOOTH);
+                }
+                this.b.set(x + dx, 1, z, SLAB);
+                for (int k = 1; k <= 4; k++) {
+                    this.b.set(x + dx, 1, z + k, STONE);
+                }
+                this.b.set(x + dx, 2, z + 1, CHISELED);
+                this.b.set(x + dx, 2, z + 2, CUT);
+                this.b.set(x + dx, 2, z + 3, VillageBuilder.stairs(Blocks.SANDSTONE_STAIRS, Direction.NORTH, Half.BOTTOM));
+                this.b.set(x + dx, 2, z + 4, SLAB);
+                this.b.set(x + dx, 3, z + 1, SMOOTH_SLAB);
             }
-            this.b.set(x, 1, z, CHISELED);
-            this.b.set(x, 2, z, SMOOTH_SLAB);
-            this.b.set(x, 1, z + 1, VillageBuilder.stairs(Blocks.SANDSTONE_STAIRS, Direction.NORTH, Half.BOTTOM));
-            this.b.set(x, 1, z + 2, SLAB);
+            // das Kopftuch fällt zu beiden Seiten herab
+            this.b.set(x - 1, 2, z + 1, VillageBuilder.stairs(Blocks.SANDSTONE_STAIRS, Direction.EAST, Half.TOP));
+            this.b.set(x + 2, 2, z + 1, VillageBuilder.stairs(Blocks.SANDSTONE_STAIRS, Direction.WEST, Half.TOP));
         }
 
         // ---------------------------------------------------------------- Zisterne

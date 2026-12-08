@@ -34,17 +34,25 @@ public class SandParticle extends SingleQuadParticle {
         this.friction = cloud ? 0.995f : 0.99f;
         this.gravity = cloud ? 0.0f : 0.004f;
         this.lifetime = cloud ? 50 + this.random.nextInt(40) : 18 + this.random.nextInt(18);
-        this.quadSize = cloud ? 1.0f + this.random.nextFloat() * 1.2f : 0.03f + this.random.nextFloat() * 0.035f;
+        this.quadSize = cloud ? 1.0f + this.random.nextFloat() * 1.2f : 0.034f + this.random.nextFloat() * 0.03f;
         this.grow = cloud ? 1.6f + this.random.nextFloat() * 0.6f : 1.0f;
         this.roll = this.random.nextFloat() * Mth.TWO_PI;
         this.oRoll = this.roll;
         this.spin = (this.random.nextFloat() - 0.5f) * (cloud ? 0.02f : 0.3f);
-        this.peak = cloud ? 0.2f + this.random.nextFloat() * 0.16f : 0.8f + this.random.nextFloat() * 0.2f;
+        this.peak = cloud ? 0.35f + this.random.nextFloat() * 0.25f : 0.9f + this.random.nextFloat() * 0.1f;
+        // die Körner hell (so sieht man sie gegen den Dunst vorbeischießen), die Schwaden mal heller, mal dunkler – so wogt der Sand
         boolean red = level.getBiome(BlockPos.containing(x, y, z)).is(BiomeTags.IS_BADLANDS);
-        float shade = (cloud ? 0.96f : 0.86f) + this.random.nextFloat() * 0.14f;
-        this.rCol = Math.min(1.0f, (red ? 0.80f : 0.90f) * shade);
-        this.gCol = Math.min(1.0f, (red ? 0.52f : 0.79f) * shade);
-        this.bCol = Math.min(1.0f, (red ? 0.33f : 0.58f) * shade);
+        if (cloud) {
+            float shade = this.random.nextBoolean() ? 1.14f + this.random.nextFloat() * 0.12f : 0.62f + this.random.nextFloat() * 0.12f;
+            this.rCol = Math.min(1.0f, (red ? 0.82f : 0.88f) * shade);
+            this.gCol = Math.min(1.0f, (red ? 0.50f : 0.70f) * shade);
+            this.bCol = Math.min(1.0f, (red ? 0.31f : 0.47f) * shade);
+        } else {
+            float shade = 0.92f + this.random.nextFloat() * 0.08f;
+            this.rCol = shade;
+            this.gCol = (red ? 0.74f : 0.88f) * shade;
+            this.bCol = (red ? 0.55f : 0.66f) * shade;
+        }
         this.alpha = 0.0f;
     }
 

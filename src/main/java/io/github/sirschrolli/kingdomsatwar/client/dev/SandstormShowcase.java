@@ -59,6 +59,7 @@ final class SandstormShowcase {
         volatile SitePiece obelisk;
         volatile SitePiece farmstead;
         volatile ServerPlayer falko;
+        volatile Mob husk;
     }
 
     static void sandsturm(Deque<Step> steps) {
@@ -99,16 +100,16 @@ final class SandstormShowcase {
         settle(steps, "sandsturm_vorher", 60);
         steps.add(Step.server(level -> tp(level, stage, Vec3.atBottomCenterOf(HALL).add(-8.5, 4.6, -13.5), Vec3.atBottomCenterOf(HALL).add(0.0, 2.2, 0.5))));
         settle(steps, "sandsturm_halle", 20);
-        steps.add(Step.server(level -> tp(level, stage, Vec3.atBottomCenterOf(FARMSTEAD).add(9.5, 6.5, -14.5),
-                Vec3.atBottomCenterOf(FARMSTEAD).add(-0.5, 1.0, 0.5))));
+        steps.add(Step.server(level -> tp(level, stage, Vec3.atBottomCenterOf(FARMSTEAD).add(1.5, 7.5, -16.5),
+                Vec3.atBottomCenterOf(FARMSTEAD).add(0.0, 1.0, -1.0))));
         settle(steps, "sandsturm_gehoeft", 20);
 
         // ---- der Sturm: Falko zwischen den Säulen, kaum zu sehen
         steps.add(Step.server(level -> guests(level, stage)));
-        steps.add(Step.server(level -> tp(level, stage, Vec3.atBottomCenterOf(HALL).add(-7.5, 3.6, -14.0), Vec3.atBottomCenterOf(HALL).add(-1.0, 2.0, -2.0))));
+        steps.add(Step.server(level -> tp(level, stage, Vec3.atBottomCenterOf(HALL).add(-5.5, 3.0, -9.5), Vec3.atBottomCenterOf(HALL).add(-1.0, 2.0, -3.0))));
         steps.add(Step.command("weather rain"));
         settle(steps, "sandsturm_sturm", 260);
-        steps.add(Step.server(level -> tp(level, stage, Vec3.atBottomCenterOf(HALL).add(-3.6, 2.6, -8.8), Vec3.atBottomCenterOf(HALL).add(-1.0, 1.9, -4.0))));
+        steps.add(Step.server(level -> tp(level, stage, Vec3.atBottomCenterOf(HALL).add(-3.0, 2.5, -7.2), Vec3.atBottomCenterOf(HALL).add(-1.0, 1.9, -3.5))));
         settle(steps, "sandsturm_nah", 30);
 
         // ---- der Sturm legt sich: Die Dünen sind gewandert
@@ -116,6 +117,10 @@ final class SandstormShowcase {
             if (stage.falko != null) {
                 ShowcaseGuest.leave(level, stage.falko);
                 stage.falko = null;
+            }
+            if (stage.husk != null) {
+                stage.husk.discard();
+                stage.husk = null;
             }
             tp(level, stage, overview, overviewAt);
         }));
@@ -134,7 +139,7 @@ final class SandstormShowcase {
             }
         }));
         settle(steps, "sandsturm_nachher", 240);
-        steps.add(Step.server(level -> tp(level, stage, Vec3.atBottomCenterOf(OBELISK).add(7.5, 4.2, -15.5), Vec3.atBottomCenterOf(OBELISK).add(0.0, 3.4, 0.0))));
+        steps.add(Step.server(level -> tp(level, stage, Vec3.atBottomCenterOf(OBELISK).add(0.5, 3.6, -18.5), Vec3.atBottomCenterOf(OBELISK).add(0.5, 4.6, 2.0))));
         settle(steps, "sandsturm_obelisk", 20);
         steps.add(Step.quit());
     }
@@ -251,6 +256,7 @@ final class SandstormShowcase {
             husk.setPersistenceRequired();
             level.addFreshEntity(husk);
             if (level.getEntity(husk.getUUID()) instanceof Mob placed) {
+                stage.husk = placed;
                 placed.setNoAi(true);
                 placed.setPersistenceRequired();
                 placed.setYHeadRot(200.0f);

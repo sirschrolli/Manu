@@ -52,9 +52,9 @@ public final class SandstormClient {
         return (float) Mth.clamp(g, 0.0, 1.0);
     }
 
-    /** Wie weit man im vollen Sturm sieht (Blöcke): in den Böen sechs, in den Pausen vierzehn, im Gewitter ein Viertel weniger. */
+    /** Wie weit man im vollen Sturm sieht (Blöcke): in den Böen zehn, in den Pausen gut zwanzig, im Gewitter ein Viertel weniger. */
     static float sight(ClientLevel level, float partial) {
-        return Mth.lerp(gust(level.getGameTime() + partial), 14.0f, 6.0f) * (1.0f - 0.25f * level.getThunderLevel(partial));
+        return Mth.lerp(gust(level.getGameTime() + partial), 22.0f, 10.0f) * (1.0f - 0.25f * level.getThunderLevel(partial));
     }
 
     private static float ease(float s) {
@@ -108,7 +108,11 @@ public final class SandstormClient {
         }
     }
 
-    /** Körner und Schwaden um die Kamera, vom Wind herangetragen – nur im Freien (nicht in Wänden, nicht unter Dach). */
+    /**
+     * Körner und Schwaden, vom Wind herangetragen – dort, wohin man blickt (was hinter einem vorbeiweht, sieht ohnehin keiner), ein
+     * Teil auch ringsum; nur im Freien (nicht in Wänden, nicht unter Dach). Gegen den Wind startet jedes ein Stück früher, so zieht es
+     * durchs Bild.
+     */
     private static void particles(ClientLevel level, Entity camera, float s) {
         RandomSource random = level.getRandom();
         double wind = Sandstorm.wind(level.getGameTime());
@@ -116,27 +120,39 @@ public final class SandstormClient {
         double wz = Math.sin(wind);
         float gust = gust(level.getGameTime());
         Vec3 eye = camera.getEyePosition();
-        int grains = Math.round(s * (36.0f + 44.0f * gust));
+        Vec3 look = camera.getViewVector(1.0f);
+        int grains = Math.round(s * (60.0f + 60.0f * gust));
         for (int i = 0; i < grains; i++) {
-            double x = eye.x + (random.nextDouble() - 0.5) * 18.0 - wx * 4.0;
-            double y = eye.y + (random.nextDouble() - 0.62) * 6.0;
-            double z = eye.z + (random.nextDouble() - 0.5) * 18.0 - wz * 4.0;
+            double x;
+            double y;
+            double z;
+            if (i % 3 == 0) {
+                x = eye.x + (random.nextDouble() - 0.5) * 16.0;
+                y = eye.y + (random.nextDouble() - 0.62) * 6.0;
+                z = eye.z + (random.nextDouble() - 0.5) * 16.0;
+            } else {
+                double d = 1.8 + random.nextDouble() * 6.5;
+                x = eye.x + look.x * d + (random.nextDouble() - 0.5) * d * 1.6;
+                y = eye.y + look.y * d + (random.nextDouble() - 0.55) * d * 1.0;
+                z = eye.z + look.z * d + (random.nextDouble() - 0.5) * d * 1.6;
+            }
+            x -= wx * 3.0;
+            z -= wz * 3.0;
             if (!outside(level, x, y, z)) {
                 continue;
             }
-            double speed = 0.55 + random.nextDouble() * 0.45 + gust * 0.3;
+            double speed = 0.45 + random.nextDouble() * 0.4 + gust * 0.3;
             level.addParticle(ModParticles.SAND_GRAIN.get(), x, y, z, wx * speed, (random.nextDouble() - 0.45) * 0.06, wz * speed);
         }
-        float clouds = s * (0.7f + 1.1f * gust);
+        float clouds = s * (1.0f + 1.4f * gust);
         while (clouds > 0.0f) {
             if (random.nextFloat() < clouds) {
-                double angle = random.nextDouble() * Math.PI * 2.0;
-                double distance = 3.0 + random.nextDouble() * 12.0;
-                double x = eye.x + Math.cos(angle) * distance - wx * 5.0;
-                double y = eye.y - 1.6 + random.nextDouble() * 3.6;
-                double z = eye.z + Math.sin(angle) * distance - wz * 5.0;
+                double d = 2.5 + random.nextDouble() * 6.5;
+                double x = eye.x + look.x * d + (random.nextDouble() - 0.5) * d * 1.8 - wx * 4.0;
+                double y = eye.y - 1.4 + random.nextDouble() * 3.2;
+                double z = eye.z + look.z * d + (random.nextDouble() - 0.5) * d * 1.8 - wz * 4.0;
                 if (outside(level, x, y, z)) {
-                    double speed = 0.16 + random.nextDouble() * 0.14 + gust * 0.12;
+                    double speed = 0.14 + random.nextDouble() * 0.12 + gust * 0.12;
                     level.addParticle(ModParticles.SAND_CLOUD.get(), x, y, z, wx * speed, (random.nextDouble() - 0.5) * 0.01, wz * speed);
                 }
             }
@@ -172,7 +188,7 @@ public final class SandstormClient {
         // harmonisch überblendet: schon ein halber Sturm nimmt den größten Teil der Sicht
         float storm = 1.0f / Mth.lerp(s, 1.0f / far, 1.0f / sight(level, partial));
         event.setFarPlaneDistance(Math.min(far, storm));
-        event.setNearPlaneDistance(Math.min(event.getNearPlaneDistance(), Mth.lerp(s, event.getNearPlaneDistance(), 0.0f)));
+        event.setNearPlaneDistance(Math.min(event.getNearPlaneDistance(), Mth.lerp(s, event.getNearPlaneDistance(), storm * 0.12f)));
         FogData data = event.getFogData();
         data.skyEnd = Math.min(data.skyEnd, Mth.lerp(s, data.skyEnd, storm * 0.8f));
         data.cloudEnd = Math.min(data.cloudEnd, Mth.lerp(s, data.cloudEnd, storm));
@@ -192,8 +208,8 @@ public final class SandstormClient {
         float g = event.getGreen();
         float b = event.getBlue();
         float light = Mth.clamp(Math.max(r, Math.max(g, b)) / 0.62f, 0.05f, 1.0f);
-        event.setRed(Mth.lerp(s, r, Mth.lerp(redness, 0.86f, 0.80f) * light));
-        event.setGreen(Mth.lerp(s, g, Mth.lerp(redness, 0.74f, 0.50f) * light));
-        event.setBlue(Mth.lerp(s, b, Mth.lerp(redness, 0.53f, 0.31f) * light));
+        event.setRed(Mth.lerp(s, r, Mth.lerp(redness, 0.88f, 0.80f) * light));
+        event.setGreen(Mth.lerp(s, g, Mth.lerp(redness, 0.71f, 0.49f) * light));
+        event.setBlue(Mth.lerp(s, b, Mth.lerp(redness, 0.47f, 0.30f) * light));
     }
 }
