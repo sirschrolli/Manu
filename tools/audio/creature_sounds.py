@@ -1083,6 +1083,149 @@ def basilisk_eye_glare(seed: int) -> np.ndarray:
 
 
 # =====================================================================================
+# Mimik (3.4.1)
+# =====================================================================================
+
+def creak(dur: float, seed: int, lo: float, hi: float, amps, rate=(26.0, 44.0)) -> np.ndarray:
+    """Knarrendes Holz: ein enges Band, das langsam steigt, und das Haften und Rutschen der Fasern (schnelles Flackern)."""
+    return swept(dur, [(0.0, lo), (0.6, hi), (1.0, hi * 0.92)], 0.35, amps, seed, flicker=0.85, flicker_rate=rate)
+
+
+def wood_knock(seed: int, low: float = 1.0) -> np.ndarray:
+    """Ein Deckel schlägt zu: dumpfes Holz mit ein paar Eigenklängen, darunter ein kurzer, tiefer Stoß."""
+    r = rng(seed)
+    y = np.zeros(int(0.5 * SR))
+    modes = [(r.uniform(190.0, 230.0) * low, 1.0), (r.uniform(410.0, 470.0) * low, 0.6), (r.uniform(780.0, 900.0), 0.35)]
+    mix_at(y, clack(modes, 0.03, seed, q=5.0), 0.0, 1.0)
+    mix_at(y, thud(0.2, 110.0 * low, 55.0, seed + 1, noise_hi=500.0, grit=0.5), 0.0, 0.5)
+    return y
+
+
+def mimic_ambient(seed: int) -> np.ndarray:
+    """Sie gurgelt tief und nass in ihrem Kasten, das Holz knarrt ein wenig dazu."""
+    r = rng(seed)
+    dur = r.uniform(1.0, 1.4)
+    n = frames_len(dur)
+    y = np.zeros(n + int(0.4 * SR))
+    f = curve(n, [(0.0, 64.0), (0.4, 78.0), (1.0, 58.0)]) * r.uniform(0.92, 1.08)
+    amp = curve(n, [(0.0, 0.0), (0.2, 1.0), (0.75, 0.7), (1.0, 0.0)])
+    v = pulse_voice(f, amp, seed, "u", size=0.65, jitter=0.2, shimmer=0.4, sub=0.5, breath=0.3, bright=1300.0)
+    mix_at(y, saturate(v, 1.7), 0.0, 0.8)
+    mix_at(y, bubbles(dur * 0.8, seed + 1, 14.0, 180.0, 520.0, env=[(0.0, 0.0), (0.4, 1.0), (1.0, 0.0)]), 0.1, 0.35)
+    mix_at(y, creak(0.35, seed + 2, 420.0, 560.0, [(0.0, 0.0), (0.4, 1.0), (1.0, 0.0)]), dur * r.uniform(0.3, 0.6), 0.22)
+    return y
+
+
+def mimic_chomp(seed: int) -> np.ndarray:
+    """Sie schnappt zu: der Deckel kracht herunter, die Zähne klacken, es schmatzt nass, ein kurzes Knurren."""
+    r = rng(seed)
+    y = np.zeros(int(0.7 * SR))
+    mix_at(y, wood_knock(seed, r.uniform(0.95, 1.1)), 0.04, 0.9)
+    teeth = [(r.uniform(1800.0, 2200.0), 1.0), (r.uniform(3200.0, 3600.0), 0.6), (r.uniform(5000.0, 5600.0), 0.3)]
+    mix_at(y, clack(teeth, 0.02, seed + 1, q=14.0), 0.045, 0.7)
+    mix_at(y, squelch(0.18, seed + 2, hi=1300.0, lo=380.0), 0.06, 0.5)
+    dur = 0.32
+    n = frames_len(dur)
+    f = curve(n, [(0.0, 120.0), (0.3, 135.0), (1.0, 90.0)])
+    amp = curve(n, [(0.0, 0.0), (0.15, 1.0), (1.0, 0.0)])
+    growl = pulse_voice(f, amp, seed + 3, "a", size=0.7, jitter=0.15, shimmer=0.3, sub=0.4, breath=0.4, bright=2600.0)
+    mix_at(y, saturate(growl, 2.0), 0.0, 0.45)
+    return y
+
+
+def mimic_roar(seed: int) -> np.ndarray:
+    """Sie erwacht: der Deckel knarrt auf, dann ein gurgelndes Brüllen aus dem Kasten, die Beine schlagen auf das Holz."""
+    r = rng(seed)
+    y = np.zeros(int(1.6 * SR))
+    mix_at(y, creak(0.32, seed, 300.0, 700.0, [(0.0, 0.2), (0.6, 1.0), (1.0, 0.0)], rate=(18.0, 30.0)), 0.0, 0.55)
+    dur = 0.9
+    n = frames_len(dur)
+    f = curve(n, [(0.0, 95.0), (0.25, 160.0), (0.7, 140.0), (1.0, 80.0)]) * r.uniform(0.93, 1.07)
+    amp = curve(n, [(0.0, 0.0), (0.12, 1.0), (0.7, 0.75), (1.0, 0.0)])
+    v = morph_voice(f, amp, seed + 1, [(0.0, "o"), (0.4, "a"), (1.0, "o")], 0.75, jitter=0.18, shimmer=0.35, sub=0.45, breath=0.5,
+                    bright=3000.0)
+    mix_at(y, saturate(v, 2.4), 0.22, 0.95)
+    mix_at(y, bubbles(0.7, seed + 2, 20.0, 160.0, 480.0, env=[(0.0, 1.0), (1.0, 0.0)]), 0.3, 0.35)
+    for k in range(4):
+        mix_at(y, wood_knock(seed + 3 + k, 1.3), 0.25 + k * r.uniform(0.07, 0.1), 0.2)
+    return filt(y, "low", 8000.0, SR, 2)
+
+
+def mimic_hurt(seed: int) -> np.ndarray:
+    """Holz splittert, dazu ein gequältes, nasses Quieken aus dem Kasten."""
+    r = rng(seed)
+    dur = r.uniform(0.35, 0.5)
+    n = frames_len(dur)
+    top = r.uniform(240.0, 300.0)
+    f = curve(n, [(0.0, top * 0.8), (0.15, top), (1.0, top * 0.6)])
+    amp = curve(n, [(0.0, 0.0), (0.06, 1.0), (0.5, 0.6), (1.0, 0.0)])
+    v = morph_voice(f, amp, seed, [(0.0, "a"), (1.0, "e")], 0.7, jitter=0.16, shimmer=0.3, sub=0.3, breath=0.5, bright=4200.0)
+    y = np.zeros(n + int(0.3 * SR))
+    mix_at(y, saturate(v, 2.0), 0.02, 0.85)
+    mix_at(y, clack([(r.uniform(500.0, 650.0), 1.0), (r.uniform(1300.0, 1600.0), 0.6)], 0.025, seed + 1, q=6.0), 0.0, 0.6)
+    mix_at(y, crackle(0.2, seed + 2, 600.0, lo=800.0, hi=3500.0, env=[(0.0, 1.0), (1.0, 0.0)]), 0.0, 0.35)
+    return y
+
+
+def mimic_death(seed: int) -> np.ndarray:
+    """Ein langes, sinkendes Stöhnen; der Kasten bricht knackend zusammen, und es klimpert ein letztes Mal Gold."""
+    r = rng(seed)
+    dur = r.uniform(1.3, 1.6)
+    n = frames_len(dur)
+    f = curve(n, [(0.0, 180.0), (0.2, 200.0), (0.7, 110.0), (1.0, 60.0)]) * r.uniform(0.95, 1.05)
+    amp = curve(n, [(0.0, 0.0), (0.1, 1.0), (0.6, 0.6), (1.0, 0.0)])
+    v = morph_voice(f, amp, seed, [(0.0, "a"), (0.5, "o"), (1.0, "u")], 0.72, jitter=0.15, shimmer=0.3, sub=0.4, breath=0.5,
+                    bright=3000.0)
+    y = np.zeros(n + int(1.0 * SR))
+    mix_at(y, saturate(v, 1.9), 0.0, 0.9)
+    mix_at(y, crackle(0.7, seed + 1, 500.0, lo=600.0, hi=3000.0, env=[(0.0, 1.0), (0.5, 0.6), (1.0, 0.0)]), dur * 0.7, 0.5)
+    for k in range(3):
+        mix_at(y, wood_knock(seed + 2 + k, 0.9), dur * 0.75 + k * 0.12, 0.45 - 0.1 * k)
+    mix_at(y, sparkle(0.6, seed + 6, 14.0, 2600.0, 5200.0, env=[(0.0, 1.0), (1.0, 0.0)]), dur * 0.85, 0.18)
+    return y
+
+
+def mimic_step(seed: int) -> np.ndarray:
+    """Ein trippelnder Schritt: ein leises Tappen, das Holz klappert darüber."""
+    r = rng(seed)
+    y = np.zeros(int(0.3 * SR))
+    mix_at(y, thud(0.12, r.uniform(140.0, 170.0), 90.0, seed, noise_hi=700.0, grit=0.5), 0.0, 0.5)
+    mix_at(y, clack([(r.uniform(700.0, 850.0), 1.0), (r.uniform(1500.0, 1800.0), 0.5)], 0.012, seed + 1, q=7.0), 0.01, 0.35)
+    return y
+
+
+def mimic_munch(seed: int) -> np.ndarray:
+    """Sie kaut Gold: knirschende Bisse, das Metall klingt hell, zuletzt ein zufriedenes Schlucken."""
+    r = rng(seed)
+    y = np.zeros(int(1.4 * SR))
+    for k in range(4):
+        at = k * r.uniform(0.17, 0.22)
+        mix_at(y, wood_knock(seed + k, 1.2), at, 0.45)
+        mix_at(y, crackle(0.08, seed + 10 + k, 900.0, lo=1200.0, hi=5000.0, env=[(0.0, 1.0), (1.0, 0.0)]), at, 0.35)
+        mix_at(y, clack([(r.uniform(2600.0, 3000.0), 1.0), (r.uniform(4400.0, 5200.0), 0.7)], 0.05, seed + 20 + k, q=30.0), at + 0.01,
+               0.18)
+    dur = 0.35
+    n = frames_len(dur)
+    f = curve(n, [(0.0, 150.0), (1.0, 95.0)])
+    amp = curve(n, [(0.0, 0.0), (0.3, 1.0), (1.0, 0.0)])
+    gulp = pulse_voice(f, amp, seed + 30, "u", size=0.7, jitter=0.1, shimmer=0.2, sub=0.5, breath=0.2, bright=1200.0)
+    mix_at(y, gulp, 0.85, 0.6)
+    return y
+
+
+def mimic_creak(seed: int) -> np.ndarray:
+    """Wie sie sich verrät: ein langes, leises Knarren, als hebe sich ein Truhendeckel einen Spalt – und ein Atemzug."""
+    r = rng(seed)
+    dur = r.uniform(0.7, 0.9)
+    y = np.zeros(int((dur + 0.5) * SR))
+    mix_at(y, creak(dur, seed, r.uniform(260.0, 300.0), r.uniform(420.0, 480.0), [(0.0, 0.0), (0.3, 1.0), (0.8, 0.7), (1.0, 0.0)],
+                    rate=(14.0, 24.0)), 0.0, 0.8)
+    breath = swept(dur * 0.8, [(0.0, 700.0), (1.0, 500.0)], 1.2, [(0.0, 0.0), (0.5, 1.0), (1.0, 0.0)], seed + 2)
+    mix_at(y, breath, 0.15, 0.2)
+    return y
+
+
+# =====================================================================================
 # Tabelle
 # =====================================================================================
 
@@ -1153,6 +1296,14 @@ SYNTH = {
     "stone_petrify": (stone_petrify, 3, (0.6, 0.12), -17.0, "beast"),
     "stone_crumble": (stone_crumble, 3, (0.6, 0.12), -16.5, "beast"),
     "basilisk_eye_glare": (basilisk_eye_glare, 2, (1.2, 0.2), -18.0, "item"),
+    "mimic_ambient": (mimic_ambient, 3, (0.5, 0.1), -22.0, "beast"),
+    "mimic_chomp": (mimic_chomp, 3, (0.4, 0.08), -16.5, "beast"),
+    "mimic_roar": (mimic_roar, 2, (0.6, 0.12), -16.0, "beast"),
+    "mimic_hurt": (mimic_hurt, 3, (0.4, 0.08), -17.0, "beast"),
+    "mimic_death": (mimic_death, 2, (0.7, 0.12), -16.5, "beast"),
+    "mimic_step": (mimic_step, 4, None, -25.0, "beast"),
+    "mimic_munch": (mimic_munch, 2, (0.4, 0.08), -18.0, "beast"),
+    "mimic_creak": (mimic_creak, 3, (0.5, 0.1), -24.0, "beast"),
 }
 
 # Ereignis: (Klang, Reichweite in Blöcken)
@@ -1220,6 +1371,14 @@ EVENTS = {
     "entity.basilisk.petrify": ("stone_petrify", 20),
     "entity.basilisk.crumble": ("stone_crumble", 20),
     "item.basilisk_eye.glare": ("basilisk_eye_glare", 16),
+    "entity.mimic.ambient": ("mimic_ambient", 16),
+    "entity.mimic.chomp": ("mimic_chomp", 16),
+    "entity.mimic.roar": ("mimic_roar", 24),
+    "entity.mimic.hurt": ("mimic_hurt", 16),
+    "entity.mimic.death": ("mimic_death", 20),
+    "entity.mimic.step": ("mimic_step", 10),
+    "entity.mimic.munch": ("mimic_munch", 12),
+    "entity.mimic.creak": ("mimic_creak", 10),
 }
 
 

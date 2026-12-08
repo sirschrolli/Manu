@@ -66,6 +66,13 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
                         .add(LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.Legends.BASILISK_EYE.get())))
                 .withPool(drop(Items.BONE, 1, 3)));
         this.add(io.github.sirschrolli.kingdomsatwar.registry.Legends.STONE_STATUE.get(), LootTable.lootTable());
+        // die Mimik (3.4.1): was sie so im Bauch hat – Goldkörner, Silbermünzen, oft ein Goldbarren, selten ein Edelstein (eine, die
+        // eine verfluchte Dungeontruhe war, gibt stattdessen deren Beute her; eine zahme nur, was man ihr anvertraut hat)
+        this.add(io.github.sirschrolli.kingdomsatwar.registry.Legends.MIMIC.get(), LootTable.lootTable()
+                .withPool(drop(Items.GOLD_NUGGET, 3, 8))
+                .withPool(drop(ModItems.SILVER_COIN.get(), 2, 5))
+                .withPool(chance(Items.GOLD_INGOT, 0.5f))
+                .withPool(rare(ModItems.GEMSTONE.get(), 0.2f, 0.05f)));
         this.dungeonMonsters();
         // der Gesandte eines Reichs (3.0.2): bei ihm ist nichts zu holen
         this.add(io.github.sirschrolli.kingdomsatwar.registry.Envoys.REALM_ENVOY.get(), LootTable.lootTable());

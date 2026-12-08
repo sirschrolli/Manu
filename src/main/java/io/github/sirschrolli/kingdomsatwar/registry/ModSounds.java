@@ -718,6 +718,16 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> STONE_PETRIFY = register("entity.basilisk.petrify");
     public static final DeferredHolder<SoundEvent, SoundEvent> STONE_CRUMBLE = register("entity.basilisk.crumble");
     public static final DeferredHolder<SoundEvent, SoundEvent> BASILISK_EYE_GLARE = register("item.basilisk_eye.glare");
+    // die Mimik (3.4.1): Gurgeln, Zuschnappen, Erwachen (Brüllen aus der Truhe), Schmerz, Tod, trippelnde Schritte, Gold kauen und das
+    // leise Knarren, mit dem sie sich verrät
+    public static final DeferredHolder<SoundEvent, SoundEvent> MIMIC_AMBIENT = register("entity.mimic.ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MIMIC_CHOMP = register("entity.mimic.chomp");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MIMIC_ROAR = register("entity.mimic.roar");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MIMIC_HURT = register("entity.mimic.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MIMIC_DEATH = register("entity.mimic.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MIMIC_STEP = register("entity.mimic.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MIMIC_MUNCH = register("entity.mimic.munch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MIMIC_CREAK = register("entity.mimic.creak");
 
     private ModSounds() {}
 

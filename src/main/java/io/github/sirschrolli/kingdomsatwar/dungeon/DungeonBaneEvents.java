@@ -229,9 +229,6 @@ public final class DungeonBaneEvents {
 
     public static final String BITTEN = "kaw_mimic_bitten";
     public static final String RICH = "kaw_treasure_rolled";
-    /** Truhen, deren Deckel nach dem Biss gleich wieder zuschlägt. */
-    private record Lid(ServerLevel level, BlockPos pos, long at) {}
-    private static final List<Lid> LIDS = new ArrayList<>();
 
     /** Jede dritte Truhe (nach ihrem Ort) ist ein Truhenmonster – oder, beim Truhenjäger, eine Schatztruhe. */
     public static boolean mimic(BlockPos pos) {
@@ -239,7 +236,8 @@ public final class DungeonBaneEvents {
     }
 
     /**
-     * Truhenmonster: Wer eine noch volle Truhe öffnen will, die ein Truhenmonster ist, den beißt sie (einmal; danach ist sie zahm).
+     * Truhenmonster: Wer eine noch volle Truhe öffnen will, die ein Truhenmonster ist, dem springt sie als Mimik entgegen (seit 3.4.1;
+     * vorher biss sie nur einmal zu): Sie beißt, rennt ihm nach, und ihre Beute gibt sie erst her, wenn sie besiegt ist.
      * Truhenjäger: Dieselben Truhen sind Schatztruhen – ihre Beute wird zweimal gewürfelt. Die verschlossene Schatztruhe bleibt, wie sie ist.
      */
     private static void chest(PlayerInteractEvent.RightClickBlock event, ServerPlayer player, DungeonBane bane) {
@@ -252,23 +250,12 @@ public final class DungeonBaneEvents {
         net.minecraft.nbt.CompoundTag data = chest.getPersistentData();
         if (bane == DungeonBane.MIMICS) {
             if (data.getBooleanOr(BITTEN, false)) {
-                return;
+                return;                                        // (aus Welten vor 3.4.1: hat schon gebissen und ist zahm)
             }
-            data.putBoolean(BITTEN, true);
-            chest.setChanged();
+            // seit 3.4.1 wird die Truhe zur Mimik: Sie springt auf, beißt zu und rennt ihm nach – ihre Beute gibt sie erst im Tod her
             event.setCanceled(true);
-            level.blockEvent(pos, level.getBlockState(pos).getBlock(), 1, 1);
-            LIDS.add(new Lid(level, pos.immutable(), level.getGameTime() + 6));
-            level.playSound(null, pos, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 1.0f, 0.6f);
-            level.playSound(null, pos, SoundEvents.EVOKER_FANGS_ATTACK, SoundSource.HOSTILE, 1.0f, 0.8f);
             level.sendParticles(ParticleTypes.CRIT, pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5, 12, 0.3, 0.2, 0.3, 0.2);
-            float damage = io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.truth(player) ? 3.0f : 6.0f;
-            player.hurtServer(level, DungeonTraps.trap(level), damage);
-            Vec3 push = player.position().subtract(Vec3.atCenterOf(pos)).multiply(1.0, 0.0, 1.0);
-            push = push.lengthSqr() < 1.0e-4 ? Vec3.ZERO : push.normalize().scale(0.7);
-            player.setDeltaMovement(push.add(0.0, 0.3, 0.0));
-            player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(player));
-            player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.dungeon.mimic").withStyle(ChatFormatting.DARK_RED));
+            io.github.sirschrolli.kingdomsatwar.entity.creature.mimic.Mimic.rise(level, pos.immutable(), chest, player);
         } else {
             if (data.getBooleanOr(RICH, false)) {
                 return;
@@ -465,16 +452,6 @@ public final class DungeonBaneEvents {
     static void onServerTick(ServerTickEvent.Post event) {
         if (event.getServer().getTickCount() % 10 == 0) {
             gatherDeadMagic(event.getServer());
-        }
-        if (!LIDS.isEmpty()) {
-            LIDS.removeIf(lid -> {
-                if (lid.level().getGameTime() < lid.at()) {
-                    return false;
-                }
-                lid.level().blockEvent(lid.pos(), lid.level().getBlockState(lid.pos()).getBlock(), 1, 0);
-                lid.level().playSound(null, lid.pos(), SoundEvents.CHEST_CLOSE, SoundSource.BLOCKS, 1.0f, 0.6f);
-                return true;
-            });
         }
         if (!SPOILING.isEmpty()) {
             spoiling = true;

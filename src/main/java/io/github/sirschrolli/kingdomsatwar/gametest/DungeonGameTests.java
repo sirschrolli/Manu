@@ -799,8 +799,8 @@ final class DungeonGameTests {
     }
 
     /**
-     * Truhenmonster: Jede dritte volle Truhe beißt zu, wenn man sie öffnen will (sie bleibt zu), danach lässt sie sich öffnen.
-     * Truhenjäger: Dieselben Truhen sind Schatztruhen (doppelt gewürfelt), die anderen nicht.
+     * Truhenmonster: Jede dritte volle Truhe springt als Mimik auf, wenn man sie öffnen will – sie beißt, und ihre Beute steckt in ihr
+     * (seit 3.4.1). Truhenjäger: Dieselben Truhen sind Schatztruhen (doppelt gewürfelt), die anderen nicht.
      */
     private static void chests(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -817,13 +817,15 @@ final class DungeonGameTests {
         check(helper, cleanup, biter != null, "keine Stelle für ein Truhenmonster");
         player.setHealth(20.0f);
         use(player, level, biter);
-        ChestBlockEntity bit = (ChestBlockEntity) level.getBlockEntity(biter);
-        check(helper, cleanup, player.getHealth() < 20.0f, "Truhenmonster: die Truhe beißt nicht");
-        check(helper, cleanup, bit != null && bit.getLootTable() != null, "Truhenmonster: die Truhe geht trotz Biss auf");
+        // seit 3.4.1 wird die Truhe zur Mimik: Sie beißt, die Truhe ist fort, ihre Beute steckt in der Mimik
+        java.util.List<io.github.sirschrolli.kingdomsatwar.entity.creature.mimic.Mimic> risen = level.getEntitiesOfClass(
+                io.github.sirschrolli.kingdomsatwar.entity.creature.mimic.Mimic.class, new AABB(biter).inflate(1.0));
         player.closeContainer();
-        use(player, level, biter);
-        player.closeContainer();
-        check(helper, cleanup, bit.getLootTable() == null && !bit.isEmpty(), "Truhenmonster: nach dem Biss lässt sich die Truhe nicht öffnen");
+        check(helper, cleanup, player.getHealth() < 20.0f, "Truhenmonster: die Mimik beißt nicht");
+        check(helper, cleanup, !(level.getBlockEntity(biter) instanceof ChestBlockEntity), "Truhenmonster: die Truhe bleibt stehen");
+        check(helper, cleanup, risen.size() == 1 && risen.getFirst().belly() == ModLootTables.DUNGEON_ROOM && !risen.getFirst().isDisguised(),
+                "Truhenmonster: keine wache Mimik mit der Beute der Truhe");
+        risen.forEach(Entity::discard);
         // Truhenjäger
         DungeonWorlds.Dungeon hunter = dungeon(level, 305, seed, DungeonBane.MIMIC_HUNTER, helper.absolutePos(new BlockPos(8, 1, 12)));
         Room same = first(hunter.plan(), 0, r -> r.kind == Kind.CHAMBER || r.kind == Kind.GUARD);

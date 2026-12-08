@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.registry;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.basilisk.Basilisk;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.basilisk.BasiliskEyeItem;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.basilisk.StoneStatue;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.mimic.Mimic;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -20,6 +21,8 @@ import net.neoforged.neoforge.registries.DeferredItem;
  * <ul>
  *     <li><b>Basilisk</b> (3.4.0): der König der Schlangen – sein Blick versteinert langsam, ein Schild wirft ihn zurück; dazu die
  *     Steinbilder seiner Opfer und sein Auge.</li>
+ *     <li><b>Mimik</b> (3.4.1): eine Truhe, die beißt – in dunklen Höhlen und aus verfluchten Dungeontruhen; mit Gold zu zähmen, dann
+ *     eine Truhe auf Beinen.</li>
  * </ul>
  */
 public final class Legends {
@@ -31,15 +34,26 @@ public final class Legends {
     /** Der Basilisk: haust im alten Brunnen und in Tropfsteinhöhlen; sein Blick versteinert. */
     public static final DeferredHolder<EntityType<?>, EntityType<Basilisk>> BASILISK = ModEntities.ENTITIES.registerEntityType(
             "basilisk", Basilisk::new, MobCategory.MONSTER,
-            builder -> builder.sized(1.5f, 1.2f).eyeHeight(1.0f).clientTrackingRange(10));
+            builder -> builder.sized(1.5f, 1.2f).eyeHeight(1.0f).clientTrackingRange(10).notInPeaceful());
 
     /** Ein Steinbild: wer dem Blick des Basilisken begegnet ist (in seiner Zisterne; zerfällt unter einem Schlag). */
     public static final DeferredHolder<EntityType<?>, EntityType<StoneStatue>> STONE_STATUE = ModEntities.ENTITIES.registerEntityType(
             "stone_statue", StoneStatue::new, MobCategory.MISC,
             builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10).fireImmune());
 
+    /**
+     * Die Mimik: steht als Truhe da und beißt (Größe einer Truhe; erwacht wächst sie auf ihren Beinen). Eine zahme gibt es auch im
+     * Frieden – die wilden verschwinden dort von selbst.
+     */
+    public static final DeferredHolder<EntityType<?>, EntityType<Mimic>> MIMIC = ModEntities.ENTITIES.registerEntityType(
+            "mimic", Mimic::new, MobCategory.MONSTER,
+            builder -> builder.sized(0.875f, 0.875f).eyeHeight(0.6f).clientTrackingRange(10));
+
     public static final DeferredItem<SpawnEggItem> BASILISK_SPAWN_EGG = ModItems.ITEMS.registerItem("basilisk_spawn_egg",
             SpawnEggItem::new, p -> p.spawnEgg(BASILISK.get()));
+
+    public static final DeferredItem<SpawnEggItem> MIMIC_SPAWN_EGG = ModItems.ITEMS.registerItem("mimic_spawn_egg",
+            SpawnEggItem::new, p -> p.spawnEgg(MIMIC.get()));
 
     /** Das Basiliskenauge: sein Blick, noch dreimal – wer es den Feinden entgegenhält, lässt sie für Augenblicke zu Stein werden. */
     public static final DeferredItem<BasiliskEyeItem> BASILISK_EYE = ModItems.ITEMS.registerItem("basilisk_eye", BasiliskEyeItem::new,
@@ -48,15 +62,19 @@ public final class Legends {
     static {
         ModItems.DRAGON_TAB.add(BASILISK_SPAWN_EGG);
         ModItems.EQUIPMENT_TAB.add(BASILISK_EYE);
+        ModItems.DRAGON_TAB.add(MIMIC_SPAWN_EGG);
     }
 
     public static void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(BASILISK.get(), Basilisk.createAttributes().build());
         event.put(STONE_STATUE.get(), StoneStatue.createAttributes().build());
+        event.put(MIMIC.get(), Mimic.createAttributes().build());
     }
 
     public static void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
         event.register(BASILISK.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Basilisk::checkBasiliskSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(MIMIC.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Mimic::checkMimicSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 }

@@ -147,6 +147,7 @@ public final class ModModelLayers {
     public static final ModelLayerLocation MAGE = new ModelLayerLocation(KingdomsAtWar.id("mage"), "main");
     /** Der Basilisk (seit 3.4.0). */
     public static final ModelLayerLocation BASILISK = new ModelLayerLocation(KingdomsAtWar.id("basilisk"), "main");
+    public static final ModelLayerLocation MIMIC = new ModelLayerLocation(KingdomsAtWar.id("mimic"), "main");
 
     private ModModelLayers() {}
 }

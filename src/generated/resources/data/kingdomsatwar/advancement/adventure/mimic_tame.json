@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:adventure/mimic",
+  "criteria": {
+    "tamed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.mimic_tame.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:gold_ingot"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.mimic_tame.title"
+    }
+  },
+  "requirements": [
+    [
+      "tamed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -198,6 +198,8 @@ public final class ModTags {
         public static final TagKey<Biome> HAS_LINDWORMS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_lindworms"));
         /** Wo tief unten Basilisken hausen (seit 3.4.0): die Tropfsteinhöhlen. */
         public static final TagKey<Biome> HAS_BASILISKS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_basilisks"));
+        /** Wo in dunklen Höhlen Mimiken als Truhen lauern (seit 3.4.1): überall in der Oberwelt (die Spawnregel will Tiefe und Dunkel). */
+        public static final TagKey<Biome> HAS_MIMICS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_mimics"));
         public static final TagKey<Biome> HAS_WEREWOLVES = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_werewolves"));
         /** Wo im Vampir-Modus nachts Vampire umgehen (2.0): fast überall in der Oberwelt, nur nicht auf den Pilzinseln. */
         public static final TagKey<Biome> HAS_VAMPIRES = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_vampires"));

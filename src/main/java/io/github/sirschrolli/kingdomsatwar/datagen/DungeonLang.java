@@ -187,7 +187,7 @@ final class DungeonLang {
         bane(text, "shadow_stalkers", "Shadow Stalkers", "Schattenpirscher", "Foes are invisible until they are close.",
                 "Gegner sind unsichtbar, bis sie ganz nah sind.");
         bane(text, "arrow_proof", "Arrow-Proof", "Pfeilfest", "Arrows bounce off foes – only melee helps.", "Pfeile prallen an Gegnern ab – nur der Nahkampf hilft.");
-        bane(text, "mimics", "Mimics", "Truhenmonster", "Every third chest bites back.", "Jede dritte Truhe beißt zurück.");
+        bane(text, "mimics", "Mimics", "Truhenmonster", "Every third chest is a mimic.", "Jede dritte Truhe ist eine Mimik.");
         bane(text, "the_pursuer", "The Pursuer", "Der Verfolger", "An invulnerable shadow follows you through the dungeon.",
                 "Ein unverwundbarer Schatten folgt dir durch den Dungeon.");
         bane(text, "doppelganger", "Doppelganger", "Doppelgänger", "In every great hall your own shadow faces you.",

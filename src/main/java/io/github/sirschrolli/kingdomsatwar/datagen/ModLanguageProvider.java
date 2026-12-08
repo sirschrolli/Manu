@@ -56,6 +56,7 @@ public class ModLanguageProvider extends LanguageProvider {
         ExpeditionLang.register(this::text);     // seit 3.3.10: die verschollene Expedition
         GhostLang.register(this::text);          // seit 3.3.11: das Geisterdorf
         BasiliskLang.register(this::text);       // seit 3.4.0: der Basilisk
+        MimicLang.register(this::text);          // seit 3.4.1: die Mimik
         TradeLang.register(this::text);
         BountyLang.register(this::text);
         RiddleLang.register(this::text);

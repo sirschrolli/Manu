@@ -49,7 +49,7 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               spiderling, web_weaver, spider_knight, spider_queen, web_cocoon,
                               spore_puffer, shroom_walker, fungal_colossus, mycelium_mother,
                               clockwork_soldier, gear_roller, brass_sentinel, clockmaker,
-                              basilisk)
+                              basilisk, mimic)
 from entitygen.paint import paint_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -631,6 +631,10 @@ def main():
                 "den Hautkragen (<seite>_frill), Kopf mit Unterkiefer und der Krone aus fünf Zacken (head, jaw, crown_mid, crown_<seite>, "
                 "crown_<seite>2), gespreizte Beine (<seite>_<paar>_leg, <seite>_<paar>_shin), Schwanz in fünf Gliedern (tail1..tail5).",
                 "basilisk", basilisk.PALETTES, preview)
+    write_model(mimic, "MimicGeometry", "Geometrie der Mimik (3.4.1) – nur was in der Truhe steckt (die Truhe zeichnet MimicRenderer mit "
+                "dem Modell von Minecraft): Zahnfleisch und untere Zähne (body), Zunge in drei Gliedern (tongue, tongue_mid, tongue_tip), "
+                "unter dem Deckel Gaumen, obere Zähne und zwei Augen (lid), vier krumme Beine (<seite>_<vorn|hinten>_leg).",
+                "mimic", mimic.PALETTES, preview)
 
 
 # die Gegner der Dungeons (3.2.11): Modul, Klasse, Beschreibung

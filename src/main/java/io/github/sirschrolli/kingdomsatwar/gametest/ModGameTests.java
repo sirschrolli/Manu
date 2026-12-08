@@ -293,6 +293,7 @@ public final class ModGameTests {
         ExpeditionGameTests.init();  // seit 3.3.10: die verschollene Expedition
         GhostGameTests.init();       // seit 3.3.11: das Geisterdorf
         BasiliskGameTests.init();    // seit 3.4.0: der Basilisk
+        MimicGameTests.init();       // seit 3.4.1: die Mimik
         TradeGameTests.init();    // seit 2.3: Handel
         BountyGameTests.init();    // seit 2.3.2: gesuchte Banditen
         BloodMoonGameTests.init(); // seit 2.4.0: der Blutmond
@@ -503,6 +504,7 @@ public final class ModGameTests {
         ExpeditionGameTests.register(event, environment);
         GhostGameTests.register(event, environment);
         BasiliskGameTests.register(event, environment);
+        MimicGameTests.register(event, environment);
         TradeGameTests.register(event, environment);
         BountyGameTests.register(event, environment);
         BloodMoonGameTests.register(event);

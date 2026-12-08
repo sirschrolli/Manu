@@ -5975,6 +5975,134 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.mermaid.yes"
   },
+  "entity.mimic.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/mimic_ambient1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/mimic_ambient2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/mimic_ambient3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.mimic.ambient"
+  },
+  "entity.mimic.chomp": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/mimic_chomp1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/mimic_chomp2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/mimic_chomp3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.mimic.chomp"
+  },
+  "entity.mimic.creak": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/mimic_creak1",
+        "attenuation_distance": 10
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/mimic_creak2",
+        "attenuation_distance": 10
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/mimic_creak3",
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.mimic.creak"
+  },
+  "entity.mimic.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/mimic_death1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/mimic_death2",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.mimic.death"
+  },
+  "entity.mimic.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/mimic_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/mimic_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/mimic_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.mimic.hurt"
+  },
+  "entity.mimic.munch": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/mimic_munch1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/mimic_munch2",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.mimic.munch"
+  },
+  "entity.mimic.roar": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/mimic_roar1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/mimic_roar2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.mimic.roar"
+  },
+  "entity.mimic.step": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/mimic_step1",
+        "attenuation_distance": 10
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/mimic_step2",
+        "attenuation_distance": 10
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/mimic_step3",
+        "attenuation_distance": 10
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/mimic_step4",
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.mimic.step"
+  },
   "entity.mire_shambler.ambient": {
     "sounds": [
       {

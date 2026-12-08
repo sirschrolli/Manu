@@ -1054,6 +1054,12 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("adventure/basilisk", "adventure/basilisk_well", io.github.sirschrolli.kingdomsatwar.registry.Legends.BASILISK_EYE)
                 .when("killed", p -> p.kill(io.github.sirschrolli.kingdomsatwar.registry.Legends.BASILISK.get()))
                 .text("King of Serpents", "Der König der Schlangen", "Defeat a basilisk", "Besiege einen Basilisken");
+        // die Mimik (3.4.1): eine besiegen; eine mit Gold zähmen (das meldet sie selbst)
+        node("adventure/mimic", "adventure/root", vanilla(Items.CHEST))
+                .when("killed", p -> p.kill(io.github.sirschrolli.kingdomsatwar.registry.Legends.MIMIC.get()))
+                .text("The Chest Bites!", "Die Truhe beißt!", "Defeat a mimic", "Besiege eine Mimik");
+        node("adventure/mimic_tame", "adventure/mimic", vanilla(Items.GOLD_INGOT)).goal().when("tamed", p -> granted())
+                .text("Eats Out of Your Hand", "Frisst aus der Hand", "Tame a mimic with gold", "Zähme eine Mimik mit Gold");
         // die Herberge (3.2.6): eine Nacht im gemieteten Zimmer durchschlafen (das meldet Inn)
         node("adventure/inn_rest", "adventure/root", io.github.sirschrolli.kingdomsatwar.registry.Inns.INN_REGISTER)
                 .when("rested", p -> granted())
