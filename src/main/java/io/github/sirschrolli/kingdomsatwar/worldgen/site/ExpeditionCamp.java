@@ -10,6 +10,7 @@ import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.network.Filterable;
@@ -28,6 +29,9 @@ import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.StandingSignBlock;
+import net.minecraft.world.level.block.entity.BannerBlockEntity;
+import net.minecraft.world.level.block.entity.BannerPatternLayers;
+import net.minecraft.world.level.block.entity.BannerPatterns;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
@@ -178,51 +182,68 @@ public final class ExpeditionCamp {
 
         // ---------------------------------------------------------------- die vier Lager
 
-        /** Das Basislager: großes Zelt, Vorratszelt, Feuerstelle mit Kessel, Flagge, Truhe, Lesepult mit dem Tagebuch. */
+        /**
+         * Das Basislager: großes Zelt mit zwei Feldbetten, Vorratszelt mit Fässern und Heu, die kalte Feuerstelle mit dem Kochkessel und
+         * zwei Stämmen zum Sitzen, Aldrics Ecke (Truhe, Kartentisch mit Laterne und Stuhl, Lesepult), die Flagge, gestapeltes Brennholz;
+         * der Boden ringsum ausgetreten.
+         */
         private void base() {
             Kit.pad(this.b, 9.5, this.top, this.fill, 8);
+            this.trample(8.0, 0.2, 0.36);
             this.tent(-2, -7, -3, 3, DyeColor.WHITE, DyeColor.GREEN, 0.0f);
             this.b.bed(-4, 0, -4, Blocks.BED.pick(DyeColor.GREEN), Direction.NORTH);
             this.b.bed(0, 0, -4, Blocks.BED.pick(DyeColor.GREEN), Direction.NORTH);
             Kit.barrel(this.b, -2, 0, -6, Direction.UP);
             this.b.hangingLantern(-2, 2, -5, Blocks.LANTERN);
             this.ropes(-2, -3, 3);
-            // das Vorratszelt mit Fässern
-            this.tent(5, -5, -3, 2, DyeColor.LIGHT_GRAY, DyeColor.GREEN, 0.0f);
+            // das Vorratszelt mit Fässern und Heu, daneben gestapelte Vorräte
+            this.tent(5, -5, -3, 2, DyeColor.WHITE, DyeColor.GREEN, 0.0f);
             Kit.barrel(this.b, 4, 0, -4, Direction.UP);
+            this.b.set(5, 0, -4, Blocks.HAY_BLOCK.defaultBlockState());
             Kit.barrel(this.b, 6, 0, -4, Direction.NORTH);
-            // die kalte Feuerstelle, zwei Stämme zum Sitzen, der Kochkessel
+            Kit.barrel(this.b, 8, 0, -4, Direction.UP);
+            Kit.barrel(this.b, 8, 1, -4, Direction.WEST);
+            this.b.set(8, 0, -3, Blocks.HAY_BLOCK.defaultBlockState());
+            // die kalte Feuerstelle mit dem Kochkessel, zwei Stämme zum Sitzen
             Kit.campfire(this.b, 1, 0, 2, Blocks.CAMPFIRE, false);
-            this.b.set(1, 0, 4, this.wood.log(Direction.Axis.X));
-            this.b.set(3, 0, 2, this.wood.log(Direction.Axis.Z));
             this.b.set(-1, 0, 2, Blocks.CAULDRON.defaultBlockState());
-            // die Vorräte, das Kartenblatt und das Tagebuch
+            this.b.set(0, 0, 4, this.wood.log(Direction.Axis.X));
+            this.b.set(1, 0, 4, this.wood.log(Direction.Axis.X));
+            this.b.set(3, 0, 1, this.wood.log(Direction.Axis.Z));
+            this.b.set(3, 0, 2, this.wood.log(Direction.Axis.Z));
+            // Aldrics Ecke: die Vorräte mit dem Kartenblatt, der Kartentisch mit Laterne und Stuhl, das Tagebuch auf dem Lesepult
             Kit.barrel(this.b, -6, 0, 0, Direction.UP);
             this.chest(-6, 0, 1, Direction.EAST, ModLootTables.SITE_EXPEDITION, note(this.trailOrigin, this.trailSeed, 1));
+            this.b.set(-6, 0, 2, Blocks.CARTOGRAPHY_TABLE.defaultBlockState());
+            this.b.set(-6, 1, 2, Blocks.LANTERN.defaultBlockState());
+            Kit.chair(this.b, -7, 0, 2, this.wood, Direction.EAST);
             this.lectern(-6, 0, 3, Direction.EAST, diary(BASE));
-            // die Flagge der Expedition an ihrer Stange, daneben Brennholz
+            // die Flagge der Expedition an ihrer Stange: eine weiße Weltkugel auf Grün
             for (int y = 0; y <= 2; y++) {
                 this.b.set(5, y, 3, this.wood.fence().defaultBlockState());
             }
-            this.b.set(5, 3, 3, Blocks.BANNER.pick(DyeColor.GREEN).defaultBlockState().setValue(BannerBlock.ROTATION, 0));
-            this.b.set(7, 0, 2, this.wood.log(Direction.Axis.X));
-            this.b.set(7, 0, 3, this.wood.log(Direction.Axis.X));
-            this.b.set(7, 1, 2, this.wood.log(Direction.Axis.X));
+            this.flag(5, 3, 3);
+            // Brennholz, neben den Vorräten gestapelt
+            for (int z = -2; z <= 0; z++) {
+                this.b.set(8, 0, z, this.wood.log(Direction.Axis.X));
+            }
+            this.b.set(8, 1, -2, this.wood.log(Direction.Axis.X));
+            this.b.set(8, 1, -1, this.wood.log(Direction.Axis.X));
         }
 
-        /** Das Lager im Regen: ein Zelt steht, eines ist eingestürzt, ein Karren mit gebrochenem Rad, umgestürzte Fässer, Schlamm. */
+        /** Das Lager im Regen: ein Zelt steht, eines ist eingestürzt, ein Karren mit gebrochenem Rad, umgestürzte Fässer, Schlamm, Pfützen. */
         private void rain() {
             Kit.pad(this.b, 8.5, this.top, this.fill, 8);
-            this.mud(0.2f);
-            this.tent(-2, -6, -3, 2, DyeColor.LIGHT_GRAY, DyeColor.GREEN, 0.08f);
+            this.mud(0.4);
+            this.tent(-2, -6, -3, 2, DyeColor.WHITE, DyeColor.GREEN, 0.08f);
             this.b.bed(-2, 0, -4, Blocks.BED.pick(DyeColor.GREEN), Direction.NORTH);
             this.ropes(-2, -3, 2);
             // das eingestürzte Zelt: die Leinwand liegt am Boden, darunter Falten, daneben die gebrochene Stange
             for (int x = 2; x <= 6; x++) {
                 for (int z = -6; z <= -3; z++) {
                     boolean fold = (x == 3 && z == -5) || (x == 5 && z == -4);
-                    Block carpet = Blocks.CARPET.pick(z == -5 ? DyeColor.GREEN : DyeColor.LIGHT_GRAY);
-                    this.b.set(x, 0, z, fold ? VillageBuilder.stairs(Blocks.WOOL_STAIRS.pick(DyeColor.LIGHT_GRAY), Direction.EAST, Half.BOTTOM)
+                    Block carpet = Blocks.CARPET.pick(z == -5 ? DyeColor.GREEN : DyeColor.WHITE);
+                    this.b.set(x, 0, z, fold ? VillageBuilder.stairs(Blocks.WOOL_STAIRS.pick(DyeColor.WHITE), Direction.EAST, Half.BOTTOM)
                             : carpet.defaultBlockState());
                 }
             }
@@ -244,69 +265,69 @@ public final class ExpeditionCamp {
             // umgestürzte Fässer
             Kit.barrel(this.b, 3, 0, 2, Direction.EAST);
             Kit.barrel(this.b, 4, 0, 3, Direction.UP);
+            // Pfützen im Schlamm
+            this.puddle(2, 0);
+            this.puddle(3, 0);
+            this.puddle(-3, 2);
+            this.puddle(6, 1);
             // die Truhe: Vorräte, das zweite Kartenblatt, die nächsten Seiten des Tagebuchs
             this.chest(-2, 0, -1, Direction.SOUTH, ModLootTables.SITE_EXPEDITION, note(this.trailOrigin, this.trailSeed, 2), diary(RAIN));
         }
 
-        /** Das Lager in Eile: ein zerrissenes Zelt voller Spinnweben, die Gebeine des Lasttiers mit der Packtruhe, ein Grab mit Schild. */
+        /**
+         * Das Lager in Eile: ein zerrissenes Zelt voller Spinnweben, die Gebeine eines Lasttiers halb im Boden mit seiner Packtruhe, ein
+         * Grab mit Schild und einer Mohnblume.
+         */
         private void haste() {
             Kit.pad(this.b, 8.5, this.top, this.fill, 8);
-            this.tent(0, -5, -2, 2, DyeColor.BROWN, DyeColor.GREEN, 0.35f);
-            Kit.cobwebs(this.b, -2, 0, -5, 2, 2, -2, 0.22f);
-            // die Gebeine des Lasttiers, seine Packtruhe daneben
-            this.b.set(4, 0, 0, Blocks.BONE_BLOCK.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
-            this.b.set(5, 0, 0, Blocks.BONE_BLOCK.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
-            this.b.set(6, 0, 0, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, 12));
-            this.chest(4, 0, 1, Direction.WEST, ModLootTables.SITE_EXPEDITION, note(this.trailOrigin, this.trailSeed, 3), diary(HASTE));
-            // das Grab: ein Hügel aus grober Erde, am Kopf ein Pfahl mit einem Schild
-            this.b.set(-4, 0, 1, Blocks.COARSE_DIRT.defaultBlockState());
-            this.b.set(-4, 0, 2, Blocks.COARSE_DIRT.defaultBlockState());
+            this.tent(0, -5, -2, 2, DyeColor.WHITE, DyeColor.GREEN, 0.35f);
+            this.b.set(-1, 0, -4, Blocks.CARPET.pick(DyeColor.GREEN).defaultBlockState());
+            Kit.cobwebs(this.b, -2, 1, -5, 2, 2, -2, 0.18f);
+            // eine Decke, draußen am Feuer liegen gelassen
+            this.b.set(-2, 0, 2, Blocks.CARPET.pick(DyeColor.WHITE).defaultBlockState());
+            this.b.set(-2, 0, 3, Blocks.CARPET.pick(DyeColor.GREEN).defaultBlockState());
+            // die Gebeine des Lasttiers, halb im Boden: die Wirbel (von oben rund), die Rippen, der Schädel; die Packtruhe daneben
+            BlockState vertebra = Blocks.BONE_BLOCK.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
+            BlockState rib = Blocks.BONE_BLOCK.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z);
+            for (int x = 4; x <= 6; x++) {
+                this.b.set(x, -1, 0, vertebra);
+            }
+            this.b.set(5, -1, -1, rib);
+            this.b.set(5, -1, 1, rib);
+            this.b.set(7, 0, 0, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, 4));
+            this.chest(4, 0, 2, Direction.SOUTH, ModLootTables.SITE_EXPEDITION, note(this.trailOrigin, this.trailSeed, 3), diary(HASTE));
+            // das Grab: ein Fleck grober Erde mit einer Mohnblume, am Kopf ein Pfahl mit dem Schild
+            this.b.set(-4, -1, 1, Blocks.COARSE_DIRT.defaultBlockState());
+            this.b.set(-4, -1, 2, Blocks.COARSE_DIRT.defaultBlockState());
             this.b.set(-4, 0, 0, this.wood.fence().defaultBlockState());
             this.sign(-4, 1, 0, "grave");
-            this.b.set(-3, 0, 2, Blocks.POPPY.defaultBlockState());
+            this.b.set(-4, 0, 2, Blocks.POPPY.defaultBlockState());
             // die kalte Feuerstelle, ein umgestürztes Fass
             Kit.campfire(this.b, 0, 0, 3, Blocks.CAMPFIRE, false);
             Kit.barrel(this.b, 2, 0, -1, Direction.NORTH);
         }
 
-        /** Das letzte Lager: ein Unterschlupf unter einem Felsen, Bettzeug, Aldrics Gebeine, kalte Kerzen und seine Truhe. */
+        /**
+         * Das letzte Lager: ein Felsbrocken, der sich über eine Höhlung neigt; darin Aldrics Schädel am Kopfende seiner Decke, seine
+         * Truhe und kalte Kerzen; draußen die kalte Feuerstelle und ein paar Steine.
+         */
         private void last() {
             Kit.pad(this.b, 7.5, this.top, this.fill, 8);
-            // der Felsen: hinten eine Wand, an den Seiten Wände, darüber ein Dach, vorn ein Überhang
-            for (int x = -3; x <= 3; x++) {
-                for (int y = 0; y <= 2; y++) {
-                    this.b.set(x, y, -4, this.rock(x, y, -4));
-                }
-            }
-            for (int z = -3; z <= -1; z++) {
-                for (int y = 0; y <= 2; y++) {
-                    if (!(z == -1 && y == 2 && this.b.noise(z, y, 7) < 0.5f)) {
-                        this.b.set(-3, y, z, this.rock(-3, y, z));
-                    }
-                    this.b.set(3, y, z, this.rock(3, y, z));
-                }
-            }
-            for (int x = -3; x <= 3; x++) {
-                for (int z = -4; z <= -1; z++) {
-                    this.b.set(x, 3, z, this.rock(x, 3, z));
-                }
-                this.b.set(x, 3, 0, VillageBuilder.slab(Blocks.COBBLESTONE_SLAB, SlabType.BOTTOM));
-                if (this.b.noise(x, 4, 3) < 0.45f) {
-                    this.b.set(x, 4, -3 + (int) (this.b.noise(x, 5, 3) * 2.0f), this.rock(x, 4, -3));
-                }
-            }
-            // drinnen: das Bettzeug, daneben Aldrics Gebeine, seine Truhe, kalte Kerzen, Spinnweben
-            this.b.set(-2, 0, -3, Blocks.CARPET.pick(DyeColor.WHITE).defaultBlockState());
-            this.b.set(-2, 0, -2, Blocks.CARPET.pick(DyeColor.GREEN).defaultBlockState());
-            this.b.set(-1, 0, -3, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, 0));
-            this.b.set(-1, 0, -2, Blocks.BONE_BLOCK.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z));
+            this.boulder();
+            // (Schädel: ROTATION 0 blickt nach Norden, 4 nach Osten, 8 nach Süden – hier zum Eingang)
+            this.b.set(-1, 0, -3, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, 8));
+            this.b.set(-1, 0, -2, Blocks.CARPET.pick(DyeColor.GREEN).defaultBlockState());
+            this.b.set(-1, 0, -1, Blocks.CARPET.pick(DyeColor.GREEN).defaultBlockState());
             this.chest(1, 0, -3, Direction.SOUTH, ModLootTables.SITE_EXPEDITION_LAST, diary(LAST));
             Kit.candles(this.b, 2, 0, -3, Blocks.CANDLE, 3, false);
-            Kit.candles(this.b, 0, 0, -3, Blocks.CANDLE, 1, false);
-            Kit.cobwebs(this.b, -2, 1, -3, 2, 2, -1, 0.3f);
-            // draußen die kalte Feuerstelle
-            Kit.campfire(this.b, 0, 0, 2, Blocks.CAMPFIRE, false);
-            this.b.set(2, 0, 3, Blocks.DEAD_BUSH.defaultBlockState());
+            Kit.candles(this.b, 0, 0, -4, Blocks.CANDLE, 1, false);
+            Kit.cobwebs(this.b, -2, 2, -4, 2, 2, -3, 0.35f);
+            // draußen die kalte Feuerstelle und ein paar Steine
+            Kit.campfire(this.b, 0, 0, 3, Blocks.CAMPFIRE, false);
+            this.b.set(-5, 0, 1, Blocks.MOSSY_COBBLESTONE.defaultBlockState());
+            this.b.set(4, 0, 2, VillageBuilder.slab(Blocks.COBBLESTONE_SLAB, SlabType.BOTTOM));
+            this.b.set(-3, 0, 4, VillageBuilder.slab(Blocks.STONE_SLAB, SlabType.BOTTOM));
+            this.b.set(3, 0, 4, Blocks.DEAD_BUSH.defaultBlockState());
         }
 
         // ---------------------------------------------------------------- Bauteile
@@ -349,24 +370,129 @@ public final class ExpeditionCamp {
             this.b.set(cx + half + 1, 0, z1 + 1, this.wood.fence().defaultBlockState());
         }
 
-        /** Schlammige Stellen auf dem Platz (auf Gras grobe Erde und Schlamm). */
-        private void mud(float share) {
-            if (!this.top.is(Blocks.GRASS_BLOCK) && !this.top.is(Blocks.PODZOL) && !this.top.is(Blocks.DIRT)) {
+        /** Wächst hier Gras (oder Podsol, Erde)? Nur dann gibt es Schlamm, Pfützen, ausgetretenen Boden und Moos. */
+        private boolean soft() {
+            return this.top.is(Blocks.GRASS_BLOCK) || this.top.is(Blocks.PODZOL) || this.top.is(Blocks.DIRT);
+        }
+
+        /** Schlammige Flecken auf dem Platz (auf Gras grobe Erde, in der Mitte der Flecken Schlamm). */
+        private void mud(double share) {
+            if (!this.soft()) {
                 return;
             }
             for (int x = -7; x <= 7; x++) {
                 for (int z = -7; z <= 7; z++) {
-                    float n = this.b.noise(x, 61, z);
+                    double n = Kit.smooth(this.b, x, z, 3.0, 61);
                     if (x * x + z * z <= 49 && n < share && this.b.get(x, 0, z).isAir()) {
-                        this.b.set(x, -1, z, n < share * 0.4f ? Blocks.MUD.defaultBlockState() : Blocks.COARSE_DIRT.defaultBlockState());
+                        this.b.set(x, -1, z, n < share * 0.6 ? Blocks.MUD.defaultBlockState() : Blocks.COARSE_DIRT.defaultBlockState());
                     }
                 }
             }
         }
 
+        /** Eine Pfütze: ein Block Wasser im Boden (darunter Schlamm), ringsum fester Grund oder Wasser. */
+        private void puddle(int x, int z) {
+            if (!this.soft() || !this.b.get(x, 0, z).isAir()) {
+                return;
+            }
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                BlockState next = this.b.get(x + side.getStepX(), -1, z + side.getStepZ());
+                if (!next.is(Blocks.WATER) && !VillageBuilder.isSolidGround(next)) {
+                    return;
+                }
+            }
+            this.b.set(x, -2, z, Blocks.MUD.defaultBlockState());
+            this.b.set(x, -1, z, Blocks.WATER.defaultBlockState());
+        }
+
+        /** Ausgetretener Boden: Trampelpfad und grobe Erde in weichen Flecken, zur Mitte hin mehr. */
+        private void trample(double r, double path, double coarse) {
+            if (!this.soft()) {
+                return;
+            }
+            int reach = (int) Math.ceil(r);
+            for (int x = -reach; x <= reach; x++) {
+                for (int z = -reach; z <= reach; z++) {
+                    double d = Math.sqrt(x * x + z * z) / r;
+                    if (d > 1.0) {
+                        continue;
+                    }
+                    double n = Kit.smooth(this.b, x, z, 2.5, 47) * (0.55 + 0.7 * d);
+                    if (n < path) {
+                        this.b.set(x, -1, z, Blocks.DIRT_PATH.defaultBlockState());
+                    } else if (n < coarse) {
+                        this.b.set(x, -1, z, Blocks.COARSE_DIRT.defaultBlockState());
+                    }
+                }
+            }
+        }
+
+        /** Die Flagge der Expedition (ein stehendes Banner): eine weiße Weltkugel in weißem Rand auf Grün, nach vorn gewandt. */
+        private void flag(int x, int y, int z) {
+            this.b.set(x, y, z, Blocks.BANNER.pick(DyeColor.GREEN).defaultBlockState().setValue(BannerBlock.ROTATION, 0));
+            BlockPos pos = this.b.world(x, y, z);
+            if (this.b.inside(pos) && this.b.level.getBlockEntity(pos) instanceof BannerBlockEntity banner) {
+                var patterns = this.b.level.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN);
+                ItemStack stack = new ItemStack(Items.BANNER.pick(DyeColor.GREEN));
+                stack.set(DataComponents.BANNER_PATTERNS, new BannerPatternLayers.Builder()
+                        .add(patterns.getOrThrow(BannerPatterns.GLOBE), DyeColor.WHITE)
+                        .add(patterns.getOrThrow(BannerPatterns.BORDER), DyeColor.WHITE).build());
+                banner.applyComponentsFromItemStack(stack);
+                banner.setChanged();
+            }
+        }
+
+        /**
+         * Der Felsen des letzten Lagers: ein schiefer Brocken (13 breit, gut 6 hoch), der sich nach vorn über eine Höhlung neigt (fünf
+         * breit, drei hoch, vier tief, der Boden grobe Erde und Kies); oben bemoost, wo Gras wächst; darunter bis zum Boden gefüllt.
+         */
+        private void boulder() {
+            boolean green = this.soft();
+            for (int x = -7; x <= 7; x++) {
+                for (int z = -10; z <= 2; z++) {
+                    int low = Integer.MAX_VALUE;
+                    for (int y = -1; y <= 6; y++) {
+                        if (!this.inRock(x, y, z)) {
+                            continue;
+                        }
+                        boolean mossy = green && y >= 1 && !this.inRock(x, y + 1, z) && this.b.noise(x, y + 13, z) < 0.6f;
+                        this.b.set(x, y, z, mossy ? Blocks.MOSS_BLOCK.defaultBlockState() : this.rock(x, y, z));
+                        low = Math.min(low, y);
+                    }
+                    if (low != Integer.MAX_VALUE) {
+                        for (int y = low - 1; y >= low - 6 && !VillageBuilder.isSolidGround(this.b.get(x, y, z)); y--) {
+                            this.b.set(x, y, z, this.rock(x, y, z));
+                        }
+                    }
+                }
+            }
+            for (int x = -2; x <= 2; x++) {
+                for (int z = -4; z <= 1; z++) {
+                    for (int y = 0; y <= 2; y++) {
+                        // hinten oben bleibt die Höhlung rund
+                        if (!((x == -2 || x == 2) && y == 2 && z <= -3)) {
+                            this.b.set(x, y, z, Blocks.AIR.defaultBlockState());
+                        }
+                    }
+                    if (z <= 0) {
+                        this.b.set(x, -1, z, this.b.noise(x, 5, z) < 0.55f ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.GRAVEL.defaultBlockState());
+                    }
+                }
+            }
+        }
+
+        /** Gehört (x, y, z) zum Felsen? Ein Ellipsoid, das mit der Höhe nach vorn rückt (der Überhang), mit etwas Rauschen am Rand. */
+        private boolean inRock(int x, int y, int z) {
+            double front = -5.0 + 0.8 * Math.max(0, y);
+            double dx = x / 6.5;
+            double dy = y / 5.5;
+            double dz = (z - front) / 4.0;
+            return dx * dx + dy * dy + dz * dz + (this.b.noise(x, y + 40, z) - 0.5) * 0.35 <= 1.0;
+        }
+
         private BlockState rock(int x, int y, int z) {
             float n = this.b.noise(x, y + 31, z);
-            return (n < 0.35f ? Blocks.COBBLESTONE : n < 0.6f ? Blocks.MOSSY_COBBLESTONE : n < 0.85f ? Blocks.STONE : Blocks.ANDESITE)
+            return (n < 0.4f ? Blocks.STONE : n < 0.6f ? Blocks.ANDESITE : n < 0.8f ? Blocks.COBBLESTONE : Blocks.MOSSY_COBBLESTONE)
                     .defaultBlockState();
         }
 

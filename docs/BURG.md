@@ -458,3 +458,35 @@ Modelle `tools/relief_models.py`. Erfolge `adventure/dig_site`, `adventure/clay_
 `dig_site` (drei Böden: Fundstellen, der Archäologe am Feldtisch und zurück, Fass, Krüge, offener Schnitt, Mosaik; die Dünenruine mit
 drei Stellen), `dig_site_finds` (Anteile der Funde, alle sechs Tafeln mit Titel und Zeilen, Pinseln), `dig_site_crown` (Rezept, Kopf,
 Aufstellen), `dig_site_archaeologist` (Angebote, Verkauf einer Tontafel). Vorführung: `ausgrabung`.
+
+## Die verschollene Expedition (3.3.10)
+
+**Das Basislager** `worldgen/site/ExpeditionCamp` (`SiteKind.EXPEDITION`, Merkmal `kingdomsatwar:has_site/expedition`: Wald,
+Birkenwald, Taiga, die alten Taigas, Ebene, Bergwiese, verschneite Ebene, Königsauen; Feld 44 Chunks, Abstand 14): `Kit.land` (Umkreis
+11, höchstens 3 Höhenunterschied), die Lagerstufe in `data[0]` (1 Basislager, 2 Regen, 3 Eile, 4 das letzte), dazu Ursprung und Samen
+der Spur (`data[1..5]`). Gebaut wird in Lagerkoordinaten (y 0 der erste freie Block über dem Boden; `area()` ±11, −2..6), der Boden
+richtet sich nach dem Gelände (`top`/`fill`): auf Gras, Podsol und Erde gibt es ausgetretenen Boden (`trample`: Trampelpfad und grobe
+Erde in weichen Flecken nach `Kit.smooth`), Schlamm (`mud`), Pfützen (`puddle`: ein Block Wasser im Boden über Schlamm, ringsum fester
+Grund) und Moos auf dem Felsen. Zelte (`tent`): Satteldach aus Wollstufen, First aus Wolle, ein grünes Band in der Mitte, hinten zu;
+`torn` lässt Stücke fehlen. Die Flagge ist ein stehendes Banner mit Weltkugel und Rand (`BannerPatternLayers`). Das letzte Lager
+(`boulder`): ein Ellipsoid (Halbachsen 6,5, 5,5 und 4), das mit der Höhe nach vorn rückt (`inRock`, der Überhang), mit Rauschen am
+Rand, darunter bis zum Boden gefüllt, oben bemoost; die Höhlung 5 × 3 × 4 mit grober Erde und Kies. Truhen: erst die Gegenstände hinein (das Kartenblatt
+in der Mitte, das Tagebuch daneben), dann `setLootTable` – `chests/site/expedition` (Vorräte, Werkzeug, Karte, Fernrohr) in den
+ersten drei Lagern, `chests/site/expedition_last` im letzten (genau eines der vier Bruchstücke der Krone, Gold, Edelsteine, alte
+Münzen, Kristalle über `crystals`; `LeanLootModifier.EARNED`). Das Tagebuch `diary(stage)`: ein beschriebenes Buch (Autor Aldric
+Weißdorn) mit `book.kingdomsatwar.expedition.<n>.page<k>` und dem Namen `.title` (`PAGES` 2, 2, 2, 3); im Basislager liegt es auf dem
+Lesepult. **Die Spur** `world/expedition/ExpeditionTrails` (Level-Anhang `expedition_trails`): `plan` legt vom Basislager aus drei
+weitere Lager, je 170 bis 230 Blöcke weiter (Richtung aus dem Samen, je Etappe bis 30° schwankend; liegt das Ziel im Wasser – Meer,
+Fluss, Strand, Sumpf –, dreht die Expedition in Schritten von 25° ab, zuletzt auf kürzerer Etappe; am Ziel der ebenste trockene Grund
+bis 8 Blöcke daneben, Höhen aus `getBaseHeight`), alles ohne geladene Chunks und immer gleich. `register` nimmt die
+Spur auf, `decipher` gibt die Karte zum nächsten Lager (`Maps.explorerMap` mit `MapDecorationTypes.RED_X`, Name
+`item.kingdomsatwar.map.expedition.<n>`). Jede Sekunde baut `onLevelTick` die Lager, deren Gelände (±24 Blöcke) geladen ist, auf den
+gewachsenen Boden (`ground`: ohne Bäume, Gras und Schnee) mit `build` (Samen `seed * 31 + index`), und vergibt den Erfolg
+`adventure/last_diary`, wer dem letzten Lager auf 8 Blöcke nahekommt. **Das Kartenblatt** `registry/Expeditions` (`expedition_note`,
+Bauteil `expedition_leg`: Ursprung, Samen, Etappe; `ExpeditionNoteItem`: Rechtsklick in der Oberwelt verwandelt das Blatt in die
+Karte, sonst „verblasst“). Texte `datagen/ExpeditionLang` (Blatt, Karten, Grab, vier Teile des Tagebuchs), Bild
+`tools/expedition_textures.py`. Erfolge `adventure/expedition` (das Basislager finden), `adventure/last_diary`. Spieltests
+`expedition_camps` (alle vier Lager: genau eine Truhe mit der richtigen Beute, Kartenblatt und Tagebuch am rechten Ort, das Schild am
+Grab, die Zelte), `expedition_trail` (Planung gleich und in der Weite, die Karte mit dem roten X am zweiten Lager, das Lager entsteht,
+sobald sein Gelände geladen ist), `expedition_loot` (immer genau ein Bruchstück, keins in den Vorräten, Kristalle selten). Vorführung:
+`expedition`.

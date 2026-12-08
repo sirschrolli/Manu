@@ -239,7 +239,8 @@ public final class ExpeditionTrails {
     public static ItemStack decipher(ServerLevel level, ExpeditionLeg leg) {
         Trail trail = register(level, leg.origin(), leg.seed());
         int next = Mth.clamp(leg.leg(), 1, CAMPS - 1);
-        return Maps.explorerMap(level, trail.camp(next, level.getSeaLevel()), "item.kingdomsatwar.map.expedition." + (next + 1));
+        return Maps.explorerMap(level, trail.camp(next, level.getSeaLevel()), "item.kingdomsatwar.map.expedition." + (next + 1),
+                net.minecraft.world.level.saveddata.maps.MapDecorationTypes.RED_X);
     }
 
     // =====================================================================================

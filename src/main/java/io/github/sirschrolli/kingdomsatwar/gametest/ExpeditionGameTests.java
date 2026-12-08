@@ -251,9 +251,9 @@ final class ExpeditionGameTests {
         }
         BlockPos second = plan.get(1);
         MapDecorations decorations = map.getOrDefault(DataComponents.MAP_DECORATIONS, MapDecorations.EMPTY);
-        if (decorations.decorations().values().stream().noneMatch(e -> e.type().value() == MapDecorationTypes.TARGET_X.value()
+        if (decorations.decorations().values().stream().noneMatch(e -> e.type().value() == MapDecorationTypes.RED_X.value()
                 && (int) e.x() == second.getX() && (int) e.z() == second.getZ())) {
-            problems.add("das X sitzt nicht am zweiten Lager " + second + ": " + decorations);
+            problems.add("das rote X sitzt nicht am zweiten Lager " + second + ": " + decorations);
         }
         ExpeditionTrails.Trail registered = ExpeditionTrails.of(level).find(origin);
         if (registered == null || !registered.camps().get(0).built() || registered.camps().get(1).built()) {

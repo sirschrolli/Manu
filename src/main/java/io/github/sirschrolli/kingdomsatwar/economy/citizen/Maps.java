@@ -24,11 +24,17 @@ import org.jspecify.annotations.Nullable;
 public final class Maps {
     private Maps() {}
 
-    /** Eine Schatzkarte (Maßstab 1:4, das Gelände ringsum) mit einem roten X am Ziel, benannt nach {@code nameKey}. */
+    /** Eine Schatzkarte (Maßstab 1:4, das Gelände ringsum) mit einem Kreuz am Ziel, benannt nach {@code nameKey}. */
     public static ItemStack explorerMap(ServerLevel overworld, BlockPos target, String nameKey) {
+        return explorerMap(overworld, target, nameKey, MapDecorationTypes.TARGET_X);
+    }
+
+    /** Wie {@link #explorerMap(ServerLevel, BlockPos, String)}, aber mit dieser Marke am Ziel (etwa dem roten X der Schatzkarten). */
+    public static ItemStack explorerMap(ServerLevel overworld, BlockPos target, String nameKey,
+            Holder<net.minecraft.world.level.saveddata.maps.MapDecorationType> mark) {
         ItemStack map = MapItem.create(overworld, target.getX(), target.getZ(), (byte) 2, true, true);
         MapItem.renderBiomePreviewMap(overworld, map);
-        MapItemSavedData.addTargetDecoration(map, target, "+", MapDecorationTypes.TARGET_X);
+        MapItemSavedData.addTargetDecoration(map, target, "+", mark);
         map.set(DataComponents.ITEM_NAME, Component.translatable(nameKey));
         return map;
     }

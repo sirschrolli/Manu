@@ -8,6 +8,14 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.3.10 – Die verschollene Expedition.** In Wäldern, Taigas, Ebenen und auf Bergwiesen steht hier und da das verlassene
+> **Basislager** einer Expedition: Zelte mit Feldbetten, eine kalte Feuerstelle, die grüne Flagge mit der Weltkugel und auf einem
+> Lesepult das Tagebuch des Kartografen **Aldric Weißdorn**, der den Thron der alten Könige suchte. In der Truhe liegt sein
+> **Kartenblatt** – wer es entziffert, hält eine Karte mit einem roten X in der Hand. Dort wartet das nächste Lager, jedes ärmlicher als
+> das vorige: das **Lager im Regen** mit Schlamm, Pfützen und einem eingestürzten Zelt, das **Lager in Eile** mit einem Grab, und
+> zuletzt das **letzte Lager** in der Höhlung unter einem überhängenden Felsen – mit Aldrics letztem Tagebuch und dem Stück der Krone,
+> das er fand.
+>
 > **3.3.9 – Archäologie.** Auf Wiesen, Ebenen und Savannen, in der Wüste und auf den Tafelbergen liegen jetzt **Ausgrabungen** der
 > alten Königreiche: ein Grabungsschnitt mit den Schichten der Erde in den Wänden, unten ein Mosaik, eine Grundmauer und ein Grab,
 > ringsum das Zelt, der Abraumhaufen mit dem Sieb und der Feldtisch des **Archäologen**. Mit dem **Pinsel** legt man alte Münzen und
@@ -707,6 +715,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Verschollene Expedition** (seit 3.3.10): das Basislager der Expedition des Kartografen Aldric Weißdorn in Wäldern, Taigas, Ebenen, Bergwiesen, verschneiten Ebenen und den Königsauen – zwei Zelte mit Feldbetten, Fässern und Heu, eine kalte Feuerstelle mit Kochkessel, Aldrics Ecke mit Truhe, Kartentisch und Lesepult (darauf der erste Teil seines Tagebuchs), die Flagge der Expedition (weiße Weltkugel auf Grün), Brennholz, ausgetretener Boden; in der Truhe das Kartenblatt (Rechtsklick: entziffern – eine Karte mit dem roten X am nächsten Lager); die Spur führt über vier Lager, je gut 170 bis 230 Blöcke weiter, um Wasser herum, und jedes Lager entsteht erst, wenn sein Gelände geladen ist: das Lager im Regen (Schlamm, Pfützen, ein eingestürztes Zelt, ein Karren mit gebrochenem Rad), das Lager in Eile (zerrissenes Zelt voller Spinnweben, ein Grab mit Schild, die Gebeine eines Lasttiers), das letzte Lager in der Höhlung unter einem überhängenden Felsen (Aldrics Schädel, kalte Kerzen, das letzte Tagebuch und immer genau ein Bruchstück der Krone der alten Könige, dazu Gold, Edelsteine und manchmal ein Kristall); Tagebuch in vier Teilen mit zusammen neun Seiten | ✅ fertig |
 | **Archäologie** (seit 3.3.9): Ausgrabungen der alten Königreiche auf Wiesen, Ebenen, Savannen, in der Wüste und auf den Tafelbergen – ein Grabungsschnitt drei Blöcke tief mit den Schichten der Erde in den Wänden (je nach Boden Gras, grobe Erde und Kies; Sand, Sandstein und orangefarbener Ton; roter Sand und zweierlei Ton), unten ein Mosaik mit einem Stern aus glasierter Keramik, eine Grundmauer, ein Säulenfuß, Krüge und ein Grab; ringsum Geländer mit Laternen, Zelt mit Vorräten, Abraumhaufen mit Sieb, Lagerfeuer und der Feldtisch des Archäologen; zwölf Fundstellen (verdächtiger Kies bzw. Sand, zwei mit den selteneren Funden), auch drei in jeder Dünenruine; Funde: alte Münzen, sechs Tontafeln mit Titel und der Geschichte der alten Könige, die bemalte Statuette (zum Aufstellen), die vier Bruchstücke der Krone (Reif, Zacke, Edelstein, Lilie – im Mittel etwa eines je Grabung), aus ihnen die Krone der alten Könige (auf dem Kopf zu tragen, aufzustellen); der Archäologe (drei Gesichter) kauft alte Münzen, Tontafeln und Statuetten und verkauft Pinsel und Karten zu einer anderen Grabung | ✅ fertig |
 | **Sandstürme und wandernde Dünen** (seit 3.3.8): Sandsturm in Wüste und Tafelbergen, wenn es anderswo regnet – ein ockerfarbener Dunst (auf den Tafelbergen rötlich; in den Böen zehn Blöcke Sicht, in den Pausen gut zwanzig, im Gewitter ein Viertel weniger), Körner und Schwaden im Wind (der jeden Tag aus einer anderen Richtung weht), heulender Wind; unter Dach und unter der Erde legt er sich, am Rand der Wüste wird er dünner; Wesen im Sturm spüren nur ein Viertel so weit, verlieren die Spur von allem über acht Blöcke und irren mit dem Wind umher (zahme Tiere, Reittiere, Leute und Wesen mit viel Leben nicht); Dünenruinen in der Wüste in vier Bauweisen (Säulenhalle, Gehöft mit Palme und Brunnen, Obelisk hinter einem Pylontor mit Sphingen, Zisterne mit Gewölbe) mit einer kargen Truhe und Krügen, mal frei, mal unter einer Sicheldüne aus Flugsand, aus der nur die höchsten Steine ragen; nach jedem Sturm wandern die Dünen um die Spieler (zugedeckte Ruinen liegen zu zwei Dritteln frei, über freie wandert knapp zur Hälfte eine Düne – nie über jemanden, der darin steht) | ✅ fertig |
 | **Treibsand in freier Natur** (seit 3.3.7): Treibsand in der Wüste (etwa in jedem zehnten Chunk ein Versuch), Morast im Sumpf und im Mangrovensumpf (jeder achte) und im Nebelmoor (jeder fünfte) – unregelmäßige Flächen bündig mit dem Gelände, in der Mitte drei Blöcke tief, darunter fester Grund (Sandstein, Schlamm, Torf); am Rand verdorrte Büsche oder Farn, manchmal ein Schädel; nur auf ebenem, trockenem Boden, nie im Wasser, mit Abstand zu Bauwerken und Dörfern; beide Blöcke regen sich (hin und wieder springen Körner oder Schlammspritzer auf); der Morast mit eigener Todesmeldung, aus vier Schlamm und einem Eimer Wasser zu vier Morast | ✅ fertig |
@@ -784,6 +793,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Die verschollene Expedition (3.3.10): das Basislager am Waldrand mit den Zelten, der Feuerstelle, der grünen Flagge und Aldrics Ecke mit Truhe, Kartentisch und Lesepult; das Lager im Regen mit Schlamm, Pfützen und einem eingestürzten Zelt; das Lager in Eile in der Taiga mit dem zerrissenen Zelt, dem Grab und den Gebeinen eines Lasttiers; das letzte Lager in der Höhlung unter dem Felsen mit Aldrics Schädel, seiner Truhe und kalten Kerzen; zwei Seiten aus Aldrics letztem Tagebuch; die entzifferte Karte mit dem roten X](docs/bilder/expedition_3_3_10.jpg)
 ![Archäologie (3.3.9): eine Ausgrabung auf der Wiese mit dem Grabungsschnitt, dem Zelt, dem Abraumhaufen und dem Feldtisch unter dem Sonnendach; im Schnitt der Mosaikboden mit dem blau-goldenen Stern, die Grundmauer, ein Säulenfuß und Krüge, Falko mit dem Pinsel; der Archäologe mit Tropenhelm, Brille und rotem Halstuch an seinem Feldtisch; die Funde in einer kleinen Ausstellung – die Krone der alten Könige und die bemalte Statuette auf Sockeln, an der Wand die alte Münze, eine Tontafel und die vier Bruchstücke; Brunhild trägt die Krone und hält die Statuette; dieselbe Grabung in der Wüste](docs/bilder/ausgrabung_3_3_9.jpg)
 ![Sandstürme und wandernde Dünen (3.3.8): vor dem Sturm liegt die Säulenhalle frei, daneben eine Düne, aus der die goldene Spitze eines Obelisken ragt; im Sandsturm ist Falko zwischen den Säulen kaum zu sehen, alles verschwimmt in ockerfarbenem Dunst; nach dem Sturm ist die Halle unter einer Düne verschwunden und der Obelisk liegt frei; das Pylontor mit der geflügelten Sonne und dem blau-orangen Band, dahinter der Obelisk; die Säulenhalle mit gestürzten Säulen, Altar und Stele; das Gehöft mit Hofmauer, Kammern und Palme](docs/bilder/sandsturm_3_3_8.jpg)
 ![Treibsand in freier Natur (3.3.7): ein Treibsandloch in der Wüste zwischen Dünen, Kakteen und verdorrten Büschen; Falko steckt bis zur Brust im Treibsand, Brunhild steht mit einem Seil am Rand, dahinter ragt der Kopf eines Wüstlings aus dem Sand; Sand und Treibsand, Schlamm und Morast nebeneinander; der Morast im Sumpf zwischen Sumpfeichen im Regen; ein Zombie steckt bis zum Hals im Morast; der Treibsand ist kaum vom Sand zu unterscheiden](docs/bilder/treibsand_3_3_7.jpg)
@@ -993,6 +1003,33 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.3.10: Die verschollene Expedition
+
+**Das Basislager.** In Wäldern, Taigas, Ebenen, auf Bergwiesen, in verschneiten Ebenen und in den Königsauen steht hier und da ein
+verlassenes Lager: das Basislager der Expedition des Kartografen **Aldric Weißdorn**, die im Auftrag des Königs den Thron der alten
+Könige suchte. Ein großes Zelt aus weißem Segeltuch mit einem grünen Band, darin zwei Feldbetten und eine Laterne; ein Vorratszelt mit
+Fässern und Heu; die kalte Feuerstelle mit dem Kochkessel und zwei Stämmen zum Sitzen; die Flagge der Expedition – eine weiße
+Weltkugel auf Grün –, gestapeltes Brennholz und ringsum ausgetretener Boden. In Aldrics Ecke stehen seine Truhe, der Kartentisch mit
+einer Laterne und das Lesepult, auf dem der erste Teil seines **Tagebuchs** aufgeschlagen liegt.
+
+**Die Spur.** In der Truhe liegt zwischen den Vorräten **Aldrics Kartenblatt**, eine eilige Skizze des Weges. Wer es mit einem
+Rechtsklick entziffert, hält eine **Karte mit einem roten X** in der Hand – dort, gut zweihundert Blöcke weiter, wartet das nächste
+Lager (es entsteht, sobald man in seine Nähe kommt). Jedes Lager ist ärmlicher als das vorige, jedes birgt in einer Truhe das nächste
+Kartenblatt und die nächsten Seiten des Tagebuchs:
+
+- **Das Lager im Regen:** Schlamm und Pfützen, ein Zelt steht noch, das zweite ist eingestürzt, ein Karren hat ein Rad verloren,
+  Fässer liegen umgestürzt herum.
+- **Das Lager in Eile:** ein zerrissenes Zelt voller Spinnweben, eine Decke am kalten Feuer, die Gebeine eines Lasttiers halb im
+  Boden und ein Grab mit einem Schild – *Bernhard, Tag 38*.
+- **Das letzte Lager:** eine Höhlung unter einem überhängenden, bemoosten Felsen. Darin Aldrics Schädel am Kopfende seiner Decke,
+  kalte Kerzen und seine Truhe – mit seinem **letzten Tagebuch** und dem Fund, für den er sein Leben gab: **immer genau ein Bruchstück
+  der Krone der alten Könige**, dazu Gold, Edelsteine, alte Münzen und manchmal ein Kristall.
+
+**Das Tagebuch.** In vier Teilen, mit zusammen neun Seiten, erzählt Aldric vom Aufbruch mit zwölf Mann und sechs Lasttieren, vom
+Archäologen am Fluss, vom Regen, der Scherbe mit dem Stern der alten Könige, von Bernhards Tod, den Wölfen in der Nacht – und von dem,
+was er unter dem Felsen fand. Erfolge: *Auf Aldrics Spuren* (das Basislager finden) und *Das letzte Tagebuch* (der Spur bis zum
+letzten Lager folgen).
 
 ### Neu in 3.3.9: Archäologie
 
@@ -8081,7 +8118,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    mit Aufziehsoldaten, Zahnradrollern und Sprungfedern, dem Messingwächter und dem Uhrmacher, Aufziehschlüssel und Taschenuhr), seit
    3.3.7 Treibsand in der Wüste und Morast in den Sümpfen, seit 3.3.8 Sandstürme (Sicht fast null, verirrte Wesen) und wandernde
    Dünen über den Dünenruinen, seit 3.3.9 die Archäologie (Ausgrabungen mit dem Archäologen, Tontafeln, die Krone der alten Könige),
-   als Nächstes die verschollene Expedition ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
+   seit 3.3.10 die verschollene Expedition (eine Spur verlassener Lager bis zu Aldrics letztem Tagebuch), als Nächstes das
+   Geisterdorf ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
    eingebauter Bauplan und als .litematic) sind fertig.
