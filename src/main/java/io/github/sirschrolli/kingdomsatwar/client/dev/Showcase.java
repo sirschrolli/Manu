@@ -407,6 +407,8 @@ final class Showcase {
                         DepthsShowcase.tiefe(steps);
                     } else if (scene.equals("sandgrab")) {
                         SandTombShowcase.sandgrab(steps);
+                    } else if (scene.equals("spinnennest")) {
+                        SpiderNestShowcase.spinnennest(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {

@@ -27,6 +27,8 @@ N = 16
 
 SILK_RAMP = [(0.0, (92, 88, 82)), (0.22, (138, 134, 124)), (0.45, (186, 182, 170)), (0.65, (212, 208, 196)), (0.82, (230, 227, 216)),
              (1.0, (247, 245, 236))]
+COCOON_RAMP = [(0.0, (70, 62, 50)), (0.22, (128, 118, 96)), (0.45, (190, 182, 156)), (0.65, (222, 216, 192)), (0.82, (238, 234, 216)),
+               (1.0, (252, 250, 240))]
 EGG_RAMP = [(0.0, (96, 90, 62)), (0.3, (156, 150, 112)), (0.55, (204, 198, 154)), (0.75, (226, 222, 184)), (0.9, (242, 239, 210)),
             (1.0, (255, 253, 236))]
 GERM = (66, 58, 46)
@@ -66,20 +68,20 @@ def silk_block() -> Image.Image:
     # die Lagen: eine weiche, kachelbare Schwankung
     layer = (0.5 + 0.18 * np.sin(2 * math.pi * (xx + 0.6 * yy) / N + 0.7) + 0.12 * np.sin(2 * math.pi * (2 * yy - xx) / N + 2.1)
              + 0.08 * np.sin(2 * math.pi * (xx + 3 * yy) / N + 4.0))
-    heat = 0.5 + 0.12 * (layer - 0.5)
+    heat = 0.54 + 0.08 * (layer - 0.5)
     # Spalten zwischen den Lagen
     for (a, b, c, wob) in ((1, 1, 3.0, 1.2), (2, -1, 9.0, 1.6)):
         d = _torus_line(xx, yy, a, b, c, wobble=wob, freq=1, phase=rnd.random() * 6.28)
-        heat -= 0.26 * np.clip(1.0 - d / 0.8, 0, 1)
+        heat -= 0.3 * np.clip(1.0 - d / 0.75, 0, 1)
     # die Fäden: viele Richtungen, leicht durchhängend, hell
     strands = ((1, 0, 2.5), (1, 0, 11.0), (0, 1, 6.0), (1, 2, 4.0), (2, 1, 13.0), (1, -1, 7.5), (1, -2, 1.0), (3, 1, 9.0))
     for (a, b, c) in strands:
         d = _torus_line(xx, yy, a, b, c, wobble=0.7, freq=1, phase=rnd.random() * 6.28)
-        heat += 0.26 * np.clip(1.0 - d / 0.5, 0, 1)
+        heat += 0.3 * np.clip(1.0 - d / 0.45, 0, 1)
     # Glanzpunkte, wo Fäden sich kreuzen (dort ist die Summe am größten)
     heat = np.clip(heat, 0, 1)
     grain = np.array([[rnd.random() for _ in range(N)] for _ in range(N)])
-    heat += np.where(grain > 0.93, 0.07, np.where(grain < 0.06, -0.07, 0.0))
+    heat += np.where(grain > 0.95, 0.05, np.where(grain < 0.04, -0.05, 0.0))
     return _image(_ramp(np.clip(heat, 0, 1), SILK_RAMP))
 
 
@@ -219,15 +221,15 @@ def cocoon() -> Image.Image:
     # Lage im Band: 0 oben, 1 unten (Bänder mit Steigung 1/4: über 16 Pixel 4 Pixel – kachelbar)
     v = (yy + xx / 4 + 0.6 * np.sin(2 * math.pi * xx / N * 2 + 1.0)) % 4 / 4
     bulge = np.sin(math.pi * v)                       # gewölbt
-    heat = 0.38 + 0.5 * bulge - 0.18 * v              # oben heller
-    heat -= 0.3 * np.clip(1 - bulge / 0.35, 0, 1)    # die Fugen
+    heat = 0.42 + 0.52 * bulge - 0.16 * v             # oben heller
+    heat -= 0.42 * np.clip(1 - bulge / 0.35, 0, 1)   # die Fugen (tief im Schatten)
     # lose Fäden
     for (a, b, cc) in ((1, -2, 5.0), (2, -1, 12.0)):
         d = _torus_line(xx, yy, a, b, cc, wobble=0.5, freq=1, phase=rnd.random() * 6.28)
         heat += 0.16 * np.clip(1 - d / 0.5, 0, 1)
     grain = np.array([[rnd.random() for _ in range(N)] for _ in range(N)])
     heat += np.where(grain > 0.92, 0.06, np.where(grain < 0.07, -0.06, 0.0))
-    return _image(_ramp(np.clip(heat, 0, 1), SILK_RAMP))
+    return _image(_ramp(np.clip(heat, 0, 1), COCOON_RAMP))
 
 
 def build(put) -> None:

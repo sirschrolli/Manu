@@ -8,6 +8,16 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.3.4 – Das Spinnennest.** In dunklen Wäldern, im Blassen Garten und im Dschungel steht jetzt ein neuer Dungeon-Eingang: das
+> **Seidentor**, ein Hügel aus Lehmziegeln unter Mangrovenwurzeln, verhangen mit Netzen und Kokons. Dahinter liegt eine eigene Welt –
+> **Wurzelnest**, **Seidengrotte** oder **verlassener Stollen** – mit Brutkammern, Kokonhallen, Vorratskammern, Netzgewölben und dem
+> Lager einer Expedition, die nicht weiterkam. Dort krabbeln Spinnen und Höhlenspinnen, **Spinnlinge**, die im Schwarm kommen, und
+> **Weberinnen**, die Netze spucken und um dich herum spannen. Die **Gelege** schlüpfen, wenn man ihnen zu nahe kommt. Den Weg hinab
+> bewacht der **Spinnenritter** – halb Ritter, halb Spinne, mit Lanze und Schild –, ganz unten lauert die **Spinnenkönigin**. Wer sie
+> bezwingt, findet den **Giftzahn** (ein schneller Dolch, der vergiftet und Vergiftete härter trifft), den **Ring der Weberin**
+> (Spinnweben halten dich nicht mehr fest, und Gift wirkt nur noch von Bossen) und ihre Trophäe. Seidenblock und Kokons gibt es auch
+> zum Selberbauen, Spinneneier nimmt man mit Behutsamkeit mit.
+>
 > **3.3.3 – Das Sandgrab.** In Wüsten und Tafelbergen steht jetzt ein neuer Dungeon-Eingang: das **Sandtor**, halb in einer Düne,
 > mit Obelisken, Laternen und alten Krügen. Dahinter liegt eine eigene Welt aus Sandstein – Sandsteingrab, Rotsandgruft oder
 > Pharaonenhalle – mit Grabkammern, Kanopenhallen, Hieroglyphengalerien und Opferkammern. Dort warten **Mumien**, **Dörrgebeine**,
@@ -656,6 +666,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Das Spinnennest** (seit 3.3.4): eine sechste Dungeonart in dunklen Wäldern, im Blassen Garten und im Dschungel mit eigener Welt (Seidentor aus Lehmziegeln unter Mangrovenwurzeln, mit Netzen, Kokons und Gelegen; drei Bauweisen: Wurzelnest, Seidengrotte, verlassener Stollen; acht Kammern: Brutkammer, Kokonhalle, Vorratskammer, Netzgewölbe, Knochengrube, Seidenkammer, Wurzelkammer, das Lager der Verschollenen; Netze in allen Ecken, Moderdunst, Tropfsteinmusik); Gegner: Spinne, Höhlenspinne, Spinnling (im Schwarm, Sprung, Giftbiss, ruft die Brut), Weberin (spuckt Netze, spannt eine Netzfalle um ihr Ziel, hält Abstand), selten ein Wiedergänger; Spinneneier (schlüpfen, wenn ein Spieler bis auf drei Blöcke herankommt oder sie berührt: zwei, drei Spinnlinge) und Kokons (hängend oder liegend, manchmal kriecht eine Höhlenspinne heraus); Wächter: der Spinnenritter (Abseilen, Netzwurf, Giftstoß, Brut, in Rage der Seidensturm), Endgegner: die Spinnenkönigin (Giftfontänen, Netzgefängnis, Brut, Seidenzug, in Rage die Giftwolke), beide mit eigener Bossleiste, Spawn-Ei, Erfolg, die Königin mit Trophäe; Beute: der Giftzahn (Dolch, vergiftet 4 s, +2 Schaden gegen Vergiftete) und der Ring der Weberin (Spinnweben halten nicht fest, Gift wirkt nur von Bossen, vier Blöcke tiefer fallen ohne Schaden); Seidenblock (9 Fäden), Kokon zum Selberbauen | ✅ fertig |
 | **Das Sandgrab** (seit 3.3.3): eine fünfte Dungeonart in Wüsten und Tafelbergen mit eigener Welt (Sandtor mit Obelisken, Laternen und Krügen; drei Bauweisen: Sandsteingrab, Rotsandgruft, Pharaonenhalle; acht Kammern: Grabkammer, Grabbeigaben, Kanopenhalle, Einbalsamierung, Hieroglyphengalerie, Bibliothek, Skarabäengrube, Opferkammer; Sandverwehungen, Sandnebel, Wüstenmusik); Gegner: Mumie, Dörrgebein, Skarabäus (im Schwarm, Sprung, Biss macht hungrig), Sandgeist (Sandstoß blendet, löst sich auf und taucht hinter einem auf), Grabwächter; Wächter: der Schakalwächter (Schattensprung, Skarabäenschwarm, Gericht, in Rage der Sandsturm), Endgegner: der Sandpharao (Sandsäulen, Fluch, Diener, Wüstenriss, in Rage der Sandsturm), beide mit eigener Bossleiste, Spawn-Ei, Erfolg, der Pharao mit Trophäe; Beute: der Chepesch (Schwunghieb mit halber Wucht, reißt Schilde 5 s beiseite) und das Skarabäus-Amulett (+2 Leben, keine Blindheit außer von Bossen, unter zwei Herzen Regeneration II und zwei Herzen Schild, dann 2 Minuten Ruhe); Treibsand (sinken, langsam vorwärts, wer steht, sinkt schneller, Springen hilft hinauf, Ersticken mit eigener Todesmeldung, Monster meiden ihn, Rezept: 4 Sand und ein Eimer Wasser) im Sandgrab (Skarabäengrube, unter den Bröckelplatten, in den Spalten) und im Fallentempel (Pfeilgang, Abgründe der Pendelhalle); der Bann der Wüste: im Sandgrab und am Fallentempel nichts abbauen, nichts setzen außer Fackeln, keine Eimer, kein Feuer, keine Explosion; ein geschaffter Dungeon steht zehn Minuten; der Dungeonhändler doppelt so teuer, der Kompass 20 Gold | ✅ fertig |
 | **Händler, Pirscher und Ränge** (seit 3.3.2): der Goblin-Händler am Fuß der Treppe der zweiten und vierten Ebene (hinter einem Tresen aus Fässern mit Laterne; Heiltrank immer, dazu fünf aus Regeneration, Nachtsicht, Feuerschutz, Wurfheiltrank, Pfeilen, Brot, gebratenem Fleisch und goldenen Karotten, ab der vierten Ebene ein goldener Apfel – gegen Münzen; unverwundbar, rührt sich nicht vom Fleck); der Schattenpirscher in jeder Dunkelkammer und tiefer unten selten in Kammern und Wachräumen; Dungeonränge (2 Punkte je Wächter, 6 je Endgegner und 2 je Stufe des Dungeon Masters, auch für Zuschauer; Neuling, Gruftgänger, Tiefenläufer, Wächterbezwinger, Dungeonfürst, Herr der Tiefe, Dungeonlegende; der Titel in der Spielerliste und im Dungeon über dem Kopf und im Chat; ein neuer Rang groß auf dem Bildschirm und für alle im Chat); der Wunschbrunnen halb Segen, halb Fluch; die Bossleisten nur für die Spieler beim Kampf (64 Blöcke, dieselbe Welt, am Leben); alle Rüstungen der Mod (auch Pferde- und Drachenpanzer) doppelt so haltbar; die Sanduhr am Bildschirmrand, solange im Dungeon eine Frist läuft (gold beim Fluch Sanduhr, grau beim Einsturz, rot nach dem Sieg; in der letzten Minute zitternd); stärkere Wächter (oben schon +25 % Leben und +15 % Schaden, je Ebene +12,5 % und +7,5 % dazu) und Endgegner (doppeltes Leben, +40 % Schaden); das Fallgitter vor ihren Hallen lässt jeden hinein, aber niemanden hinaus | ✅ fertig |
 | **Neue Räume im Dungeon** (seit 3.3.1): besondere Räume, auf der obersten Ebene einer, auf jeder weiteren zwei (reihum, aus schlichten Kammern): die Dunkelkammer (kein Licht, keine Fackeln, Finsternis für jeden darin, drei bis vier Gegner, in der Mitte eine Schatztruhe zwischen vier Schädeln), die Bibliothek der Tiefe (Bücherwände, ein großer Bücherschrank mit einem Drehregal, das lockere Buch dreht es auf, dahinter das Versteck mit einer Truhe), der Opferaltar (Blutopfer für drei Herzen, Gold, ein Smaragd oder eine Goldmünze; ein Diamant, Netherit oder ein Herzkristall als großes Opfer – Stärke und Widerstand für drei Minuten, einmal je Altar) und der Wunschbrunnen (eine Münze: Segen, Heilung, ein Geschenk, nichts oder der Zorn des Brunnens; Silber und Gold verbessern die Aussichten; drei Wünsche) | ✅ fertig |
@@ -727,6 +738,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Das Spinnennest (3.3.4): das Seidentor im dunklen Wald, verhangen mit Netzen; die Seidengrotte mit Kokons unter der Decke; das Lager der Verschollenen im verlassenen Stollen; das Wurzelnest aus Lehmziegeln und Schwarzeichenstämmen; in der Brutkammer kam Falko den Gelegen zu nahe – Spinnlinge schlüpfen; der Spinnenritter auf seinem Podest mit seinem Giftstoß; die Spinnenkönigin lässt Giftfontänen aus dem Boden brechen; die Beute – Giftzahn, Ring der Weberin und die Trophäe](docs/bilder/spinnennest_3_3_4.jpg)
 ![Das Sandgrab (3.3.3): das Sandtor halb in der Düne; die Pharaonenhalle, die Hieroglyphengalerie und die Grabkammer; die Skarabäengrube voller Treibsand – Falko steckt bis zum Bauch darin, Skarabäen, ein Sandgeist und eine Mumie kommen; der Schakalwächter auf seinem Podest; der Sandpharao lässt Sandsäulen aus dem Boden brechen; die Beute – Chepesch, Skarabäus-Amulett und die Trophäe, am Rand die rote Sanduhr mit den zehn Minuten](docs/bilder/sandgrab_3_3_3.jpg)
 
 ![Händler, Pirscher und Ränge (3.3.2): der Goblin-Händler hinter seinem Tresen am Fuß der Treppe, von nah und sein Handelsfenster; der Schattenpirscher in der Dunkelkammer; ein neuer Dungeonrang groß auf dem Bildschirm; die Spielerliste mit den Titeln; die Sanduhr am Bildschirmrand – goldener Sand beim Fluch Sanduhr, roter in den letzten Augenblicken nach dem Sieg](docs/bilder/tiefe_3_3_2.jpg)
@@ -930,6 +942,63 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.3.4: Das Spinnennest
+
+**Das Seidentor.** In dunklen Wäldern, im Blassen Garten und im Dschungel ist der Eingang eines Dungeons jetzt ein **Seidentor**: ein
+Hügel aus Lehmziegeln und gestampftem Lehm, das Tor in einem Rahmen aus Schwarzeichenholz, darüber Bögen aus Mangrovenwurzeln. Netze
+hängen in den Ecken, Kokons baumeln an den Wurzeln, vor dem Tor liegen ein Kokon, leere Gelege, ein Schädel und Knochen.
+Durch den Schlund – Moderdunkel, durchzogen von bleichen Seidenfäden, die langsam herabsinken – geht es in eine eigene Welt: dunkel und
+feucht, Sporen und Asche treiben im Dunst, Wasser tropft, und manchmal raschelt es irgendwo. Der Dungeonhändler verkauft auch Karten
+zum Seidentor.
+
+**Drei Bauweisen.** Jedes Spinnennest ist anders gebaut: das **Wurzelnest** (Lehmziegel, gestampfter Lehm und Wurzelerde, Stämme aus
+Schwarzeiche), die **Seidengrotte** (Tuff mit Adern aus Seide und Kalzit, die Decke aus Seide) oder der **verlassene Stollen**
+(Tiefenschiefer, gestützt von Balken aus Schwarzeiche, Laternen). In jedem Raum hängen Netze in den oberen Ecken, und jede Kammer ist
+eingerichtet:
+
+| Kammer | Was darin ist |
+|---|---|
+| Brutkammer | in den Ecken Gelege auf Seide, manche schon leer; in der Mitte ein Hügel aus Seide mit den größten Gelegen |
+| Kokonhalle | unter der Decke hängen Kokons, manche tiefer an Fäden aus Netz; am Boden liegen zwei, dazwischen Gebeine |
+| Vorratskammer | an den Wänden liegen Kokons in Reihen, dazwischen Gebeine; ein Gelege, ein leeres |
+| Netzgewölbe | über Kopfhöhe Netze dicht an dicht von Wand zu Wand; in der Mitte ein Kokon auf einem Sockel aus Seide |
+| Knochengrube | eine Grube voller Gebeine mit Schädeln obenauf, Knochenhaufen in den Ecken |
+| Seidenkammer | an der stillen Wand ein Behang aus Netzen, davor Ballen aus Seide; ein Kokon ist in die Seide eingewoben |
+| Wurzelkammer | von der Decke hängen Wurzeln, in den Ecken ranken Mangrovenwurzeln hinab; Moos und Wurzelerde am Boden |
+| Lager der Verschollenen | ein erloschenes Lagerfeuer, zwei Schlafrollen, ein Fass mit Vorräten, eine Laterne – alles unter Netzen, daneben zwei Kokons und ein Schädel |
+
+**Die Gegner.** **Spinnen** und **Höhlenspinnen**, selten ein Wiedergänger, dazu zwei neue: Der **Spinnling** ist klein, flink und kommt
+im Schwarm; er springt dich an, sein Biss vergiftet manchmal, und wird einer getroffen, kommen die anderen. Die **Weberin** hält
+Abstand, spuckt Netze (wer getroffen wird, kommt kaum vom Fleck) und spannt eine **Netzfalle** um dich herum, die nach ein paar
+Augenblicken wieder vergeht. Beiden schadet kein Gift, und Netze halten sie nicht fest. Die Fallendüsen sprühen im Spinnennest
+klebrige Fäden und Gift, und die Gruben sind voller Netze.
+
+**Gelege und Kokons.** Die **Spinneneier** lauschen: Kommt ein Spieler im Überlebensmodus bis auf drei Blöcke heran oder berührt sie,
+platzen sie, und zwei, drei Spinnlinge krabbeln heraus und fallen über ihn her – zurück bleibt die leere Hülle (auf Friedlich schlüpft
+nichts). Die **Kokons** hängen unter der Decke oder an einem Netz oder liegen am Boden; schneidet man einen auf, findet man Fäden,
+Knochen oder was das Opfer bei sich trug – und manchmal kriecht eine Höhlenspinne heraus. Mit Behutsamkeit gibt es beide als Block.
+
+**Der Spinnenritter.** Den Weg hinab bewacht ein Ritter, der mit einer Riesenspinne verwachsen ist: schwarzer Chitinpanzer mit roter
+Sanduhr, darauf der Oberkörper in Rüstung, ein Helm mit Hörnern, Lanze und Schild. Er seilt sich hinter dich ab, wirft ein Netz, das
+dich einspinnt, stößt mit seiner **Giftlanze** rings um sich, ruft seine **Brut** und entfesselt in seiner Rage einen **Seidensturm**.
+Eigene Bossleiste mit Netzen.
+
+**Die Spinnenkönigin.** Ganz unten lauert die Endgegnerin – fast doppelt so groß wie eine Spinne, schwarzviolett, mit einer Krone aus
+bleichen Dornen mit goldenen Spitzen, acht bernsteinfarbenen Augen und grün triefenden Giftzähnen: Sie lässt **Giftfontänen** aus
+dem Boden brechen, sperrt dich in ein **Netzgefängnis**, ruft ihre **Brut**, zieht dich mit ihren Fäden heran und hüllt in der Rage
+alles in eine **Giftwolke**. Wer sie bezwingt, bekommt ihre **Trophäe** und den Erfolg „Lang lebe die Königin?“ (für den
+Spinnenritter: „Aus dem Sattel gehoben“).
+
+**Die Beute des Spinnennests** (es gibt sie nur dort):
+
+| Stück | Was es kann |
+|---|---|
+| **Giftzahn** | ein Dolch aus dem Fangzahn einer Riesenspinne (5 Schaden, sehr schnell): Jeder Stich vergiftet vier Sekunden lang, und wer schon Gift im Blut hat, den trifft er um 2 härter |
+| **Ring der Weberin** | Spinnweben halten dich nicht mehr fest; Gift wirkt nicht mehr – außer dem eines Wächters, Endgegners oder Bosses; du fällst vier Blöcke tiefer ohne Schaden |
+
+**Zum Selberbauen:** der **Seidenblock** (neun Fäden; zurück in neun Fäden), weich wie Wolle und gut mit der Schere zu schneiden, und
+der **Kokon** (zwei Seidenblöcke um einen Knochen) – hängend, wenn man ihn unter eine Decke setzt, sonst liegend.
 
 ### Neu in 3.3.3: Das Sandgrab
 
@@ -7755,8 +7824,10 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    Wiederbelebungsschrein in den Dungeons, seit 3.3.1 die besonderen Räume (Dunkelkammer, Bibliothek der Tiefe, Opferaltar,
    Wunschbrunnen), seit 3.3.2 der Goblin-Händler, der Schattenpirscher, die Dungeonränge mit Titeln, die Sanduhr am
    Bildschirmrand und stärkere Wächter, seit 3.3.3 das Sandgrab (eigene Dungeonwelt mit Skarabäen, Sandgeistern, dem
-   Schakalwächter und dem Sandpharao, Chepesch und Skarabäus-Amulett), der Treibsand und der Bann der Wüste, als Nächstes neue
-   Dungeonarten (Spinnennest, Pilzhöhlen, Uhrwerkdungeon) und dann die Wüste ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
+   Schakalwächter und dem Sandpharao, Chepesch und Skarabäus-Amulett), der Treibsand und der Bann der Wüste, seit 3.3.4 das
+   Spinnennest (eigene Dungeonwelt mit Spinnlingen, Weberinnen, Gelegen und Kokons, dem Spinnenritter und der Spinnenkönigin,
+   Giftzahn und Ring der Weberin), als Nächstes zwei weitere Dungeonarten (Pilzhöhlen, Uhrwerkdungeon) und dann die Wüste
+   ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
    eingebauter Bauplan und als .litematic) sind fertig.

@@ -259,3 +259,41 @@ dort brechen `BreakBlockEvent` und `EntityPlaceEvent` ab (Fackeln ausgenommen), 
 (20 Gold). Spieltests `dungeon_spoils_tomb` (Chepesch, Amulett), `temple_quicksand`, `temple_ward`, `temple_site` (zählt den Treibsand),
 `dungeon_loot_themes` (eigene Beute des Sandgrabs), `miniboss_jackal_*`, `miniboss_pharaoh_*`, `dungeon_monster_*`. Vorführung:
 `sandgrab`.
+
+## Das Spinnennest (3.3.4)
+
+**Die Dungeonart** `DungeonTheme.NEST` (Ordinalzahl 5, Welt `kingdomsatwar:dungeon_nest`; `DungeonDimensions`: Nebel 0x12160E, weiße
+Asche und Sporen, Wasser 0x4A6A3A, Tropfsteinmusik; `AmbienceProfiles`: Tropfen, Flüstern, Rascheln, knarrendes Holz): `DungeonSite`
+wählt sie im dunklen Wald, im Blassen Garten und in allen Dschungeln (`#is_jungle`; nach Eis, Küste/Sumpf und Wüste, vor der Schmiede);
+der Schlund `dungeon_gate_nest` (Moderdunkel mit sinkenden Seidenfäden, `tools/dungeon_textures.py`), das Tor mit `nest(b)`:
+Lehmziegel, Rahmen aus Schwarzeiche, Bögen aus Mangrovenwurzeln, Netze, hängende Kokons, leere Gelege, ein liegender Kokon, Knochen und
+Schädel. `DungeonStyle` baut drei Weisen (0 Wurzelnest: gestampfter Lehm, Lehmziegel, Wurzelerde; 1 Seidengrotte: Tuff, Seide,
+Kalzit, Decke aus Seide; 2 verlassener Stollen: Tiefenschiefer, Balken aus Schwarzeiche); `DungeonFurnisher` richtet die Kammern ein
+(0 `eggChamber`, 1 `cocoonHall`, 2 `larder`, 3 `webVault`, 4 `bonePit`, 5 `silkChamber`, 6 `rootChamber`, 7 `lostCamp`, danach
+`nestWebs`); die Grubenfalle hat Netze statt Stacheln, die Düse sprüht Fäden (Langsamkeit IV 3 s, Gift 2 s, 1 Schaden); Gegner `r < 22`
+Spinne, `< 38` Höhlenspinne, `< 66` Spinnling (als Schwarm, `pack` mit `Spiderling.SWARM`), `< 90` Weberin, sonst Wiedergänger; Wächter
+je Ebene Spinnenritter, Brutmutter, Spinnenritter, Minotaurus, Endgegner die Spinnenkönigin; die Galerieschützen sind Weberinnen.
+**Die Gegner:** `entity/dungeon/monster/Spiderling` (6 Leben, Tempo 0,36, Schaden 2; Kletterer; `pounce`, `brood`; jeder dritte Biss
+Gift 2 s; der Schwarm hilft sich) und `WebWeaver` (22 Leben; hält 4 bis 10 Blöcke Abstand; `web_spit` als `MonsterShot.Kind.WEB`,
+`web_trap`: Netze rings um das Ziel als `TemporaryBlocks`, `TRAP_TICKS` 80; ihr Schlag verlangsamt), beide giftfest und im Netz frei,
+in `#arthropod`. **Die Endgegner** (`entity/miniboss/NestBossEntity` auf `TombBossEntity`: im Netz frei, giftfest, Fäden in der Luft,
+solange wach): `SpiderKnightEntity` (190 Leben, Größe 1,25, Tempo 0,29, in Rage 0,33; `RealmArts` Blink `rappel` mit Gift, Bind
+`web_throw` mit `SpellFxEntity.Kind.WEB` – ein Kokon um das Ziel –, Nova `venom_thrust`, Summon `brood` (Spinnlinge), Vortex
+`silk_storm` in Rage; sein Schlag vergiftet) und `SpiderQueenEntity` (200 Leben, Größe 1,8; Barrage `venom_fountains`, Bind
+`web_prison`, Summon `brood`, Vortex `silk_pull`, Nova `poison_cloud` in Rage; ihr Biss Gift II 4 s, in Rage dazu Schwäche); Modelle aus
+`tools/entitygen/models/spiderling.py`, `web_weaver.py`, `spider_knight.py`, `spider_queen.py` und `web_cocoon.py` (der Kokon der
+Zauber), bewegt in `NestSpiderModel`, `SpiderKnightModel` und `SpiderQueenModel`; Leisten `gui/boss_bar/spider_knight.png` und
+`spider_queen.png` (`deco_web`), Trophäe `spider_queen_trophy`. **Die Blöcke** (`registry/NestGear`): `silk_block` (wie Wolle, in
+`#wool`; Rezept 9 Fäden, zurück 9), `spider_eggs` (`nest/SpiderEggsBlock`: braucht festen Boden; lauscht alle `LISTEN` 10 Ticks, ob ein
+Spieler im Überlebens- oder Abenteuermodus bis `REACH` 3 herankommt – auch beim Berühren und Abbauen –, dann `hatch`: 2 bis 3
+Spinnlinge mit dem Spieler als Ziel, der Block wird `hatched`; auf Friedlich nichts; Beute: mit Behutsamkeit ungeschlüpft sich selbst,
+sonst 1 bis 2 Fäden) und `silk_cocoon` (`nest/CocoonBlock`: `hanging` unter einem festen Block oder Netz, sonst liegend längs `axis`;
+ohne Behutsamkeit mit 1/6 eine Höhlenspinne; Beute: ein, zwei Dinge aus Fäden, Knochen, Leder, Pfeilen, Eisen- und Goldkörnern,
+Silbermünzen, selten ein Smaragd; Rezept zwei Seidenblöcke und ein Knochen); Bilder aus `tools/nest_textures.py`, Modelle in
+`datagen/NestModels` (die Eier greifen genau die Kacheln des Eierbilds). **Die Beute** (`DungeonSpoils.themed(NEST)`): der Giftzahn
+`venom_fang` (`VenomFangItem`, Werkstoff `DAGGER_MATERIAL` wie der Gezeitendolch; `hurtEnemy` Gift `POISON_TICKS` 80,
+`getAttackDamageBonus` + `VENOM_BONUS` 2 gegen Vergiftete; in `ItemTags.SWORDS`) und der Ring der Weberin `Accessory.WEAVER_RING`
+(`SAFE_FALL` + 4; `mixin/WebBlockMixin` bricht `WebBlock.entityInside` für seine Träger ab; `SpoilsEvents.onEffect` verwehrt Gift,
+außer es kommt von einem Wächter, Endgegner oder Boss); Bilder in `tools/dungeon_spoils_textures.py`, plastisch per
+`tools/relief_models.py`. Spieltests `nest_eggs`, `nest_cocoon`, `nest_weaver`, `dungeon_spoils_nest`, `miniboss_spider_*`,
+`dungeon_monster_*`, `site_dungeon`. Vorführung: `spinnennest`.
