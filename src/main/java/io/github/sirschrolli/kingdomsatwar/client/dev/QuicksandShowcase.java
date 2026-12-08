@@ -134,10 +134,32 @@ final class QuicksandShowcase {
     }
 
     private static void settle(Deque<Step> steps, String name, int wait) {
+        steps.add(Step.server(QuicksandShowcase::tidy));
         steps.add(Step.waitTicks(wait));
         steps.add(Step.waitForChunks(1500));
         steps.add(Step.waitTicks(15));
         steps.add(Step.screenshot(name));
+    }
+
+    /**
+     * Räumt vor jedem Bild auf: Verdorrte Büsche, denen der Treibsand den Boden nahm, ließen Stöcke fallen, und die
+     * Wesen heben auf, was herumliegt – nichts liegt herum, nichts ragt aus dem Sand.
+     */
+    private static void tidy(ServerLevel level) {
+        for (BlockPos c : new BlockPos[] {DESERT, SWAMP}) {
+            net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(c).inflate(48.0, 24.0, 48.0);
+            for (var item : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box)) {
+                item.discard();
+            }
+            for (Mob mob : level.getEntitiesOfClass(Mob.class, box)) {
+                if (!mob.getMainHandItem().isEmpty() || !mob.getOffhandItem().isEmpty()) {
+                    KingdomsAtWar.LOGGER.info("[Showcase] Treibsand: {} hielt {} / {}", mob.getType(), mob.getMainHandItem(), mob.getOffhandItem());
+                }
+                mob.setCanPickUpLoot(false);
+                mob.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+                mob.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+            }
+        }
     }
 
     // =====================================================================================
@@ -467,6 +489,7 @@ final class QuicksandShowcase {
         placed.setPersistenceRequired();
         placed.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 20 * 900, 4, false, false));
         // (mit leeren Händen: nichts ragt aus dem Sand)
+        placed.setCanPickUpLoot(false);
         placed.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ItemStack.EMPTY);
         placed.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, ItemStack.EMPTY);
         return placed;
