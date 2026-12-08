@@ -297,3 +297,43 @@ Silbermünzen, selten ein Smaragd; Rezept zwei Seidenblöcke und ein Knochen); B
 außer es kommt von einem Wächter, Endgegner oder Boss); Bilder in `tools/dungeon_spoils_textures.py`, plastisch per
 `tools/relief_models.py`. Spieltests `nest_eggs`, `nest_cocoon`, `nest_weaver`, `dungeon_spoils_nest`, `miniboss_spider_*`,
 `dungeon_monster_*`, `site_dungeon`. Vorführung: `spinnennest`.
+
+## Die Pilzhöhlen (3.3.5)
+
+**Die Dungeonart** `DungeonTheme.FUNGAL` (Ordinalzahl 6, Welt `kingdomsatwar:dungeon_fungal`; `DungeonDimensions`: Nebel 0x101A1C,
+Sporenblüten-Staub und weiße Asche, Wasser 0x3A6A6A, die Musik der üppigen Höhlen; `AmbienceProfiles`: Tropfen, Glitzern, knarrendes
+Holz, tiefes Stöhnen): `DungeonSite` wählt sie auf Pilzinseln und in beiden alten Riesentaigas (nach dem Spinnennest, vor der Schmiede;
+die Pilzinseln stehen dafür neu in `#has_site/dungeon`); der Schlund `dungeon_gate_fungal` (violettgraues Myzel mit aufsteigenden
+türkisen Sporen, `tools/dungeon_textures.py`), das Tor mit `fungal(b)`: ein roter und ein brauner Riesenpilz, Leuchtkappen, Boviste,
+Moos und ein Hexenring aus Pilzen. `DungeonStyle` baut drei Weisen (0 Myzelgrotte: Stein und bemooster Bruchstein, Böden aus Myzel,
+Podsol und grober Erde, Bögen aus braunem Pilzblock; 1 Moosgrotte: Tuff, Moos und Basalt, Bögen aus Pilzlicht, Seelenlaternen;
+2 Pilzruine: bemooste Steinziegel, Böden mit Myzel, Bögen aus rotem Pilzblock; Säulen und Balken immer aus Pilzstiel);
+`DungeonFurnisher` richtet die Kammern ein (0 `giantGrove`, 1 `sporeChamber`, 2 `glowGrotto`, 3 `witchKitchen`, 4 `mushroomFarm`,
+5 `mossPool`, 6 `myceliumVeil`, 7 `lostForager`, danach `fungalGrowth`); auf dem Grund der Grubenfalle liegen Boviste, die Düse sprüht
+Sporen (Übelkeit 6 s, Langsamkeit II 2,5 s, 1 Schaden); Gegner `r < 32` Sporenbovist, `< 58` Schreitpilz, `< 74` Sumpfskelett, `< 88`
+Schleim, sonst Zombie; Wächter je Ebene Pilzkoloss, Trollvater, Pilzkoloss, Minotaurus, Endgegnerin die Myzelmutter; die
+Galerieschützen sind Sumpfskelette. Als Licht dienen die Leuchtkappen des Hains (`ModBlocks.GLOWCAP`).
+**Die Gegner:** `entity/dungeon/monster/SporePuffer` (18 Leben, Tempo 0,22, Schaden 2; `spore_cloud`: `SporePuffer.spores` legt eine
+`AreaEffectCloud` mit `CLOUD_RADIUS` 3 für 5 s – Übelkeit 7 s, Gift 2 s –; `spore_burst`: 3 Schaden, Stoß, Blindheit 1,5 s; stirbt er,
+eine kleine Wolke) und `ShroomWalker` (30 Leben, Rüstung 4, Schaden 5; `cap_slam` vor ihm im Umkreis `SLAM_RADIUS` 2,8: 6 Schaden,
+Langsamkeit II 2,5 s; `root_grab` auf 3 bis 11 Blöcke: 3 Schaden, Langsamkeit V 2,5 s; heilt alle 40 Ticks 1 auf Myzel, Moos, Podsol,
+Wurzelerde und grober Erde), beide fest gegen Gift und Übelkeit. **Die Endgegner** (`entity/miniboss/FungalBossEntity` auf
+`TombBossEntity`: fest gegen Gift und Übelkeit, Sporenstaub, solange wach): `FungalColossusEntity` (210 Leben, Größe 1,5, Rüstung 10,
+Schaden 12, Tempo 0,25, in Rage 0,29; `RealmArts` Nova `spore_stomp` mit Übelkeit, Barrage `spore_bloom` mit Gift, Rift `root_rift`
+mit Langsamkeit, Summon `puffers` (Sporenboviste), Vortex `spore_storm` in Rage; sein Schlag macht übel, in Rage auch langsam) und
+`MyceliumMotherEntity` (220 Leben, Größe 1,6; Rift `mycel_rift`, Barrage `glow_bloom` mit Gift II, Bind `thread_cocoon` mit
+`SpellFxEntity.Kind.WEB`, Summon `brood` (Schreitpilze), Nova `spore_nova` in Rage; ihr Schlag Gift II 4 s, in Rage dazu Schwäche);
+Modelle aus `tools/entitygen/models/spore_puffer.py`, `shroom_walker.py`, `fungal_colossus.py` und `mycelium_mother.py`, bewegt in
+`SporePufferModel` (bläht sich mit `xScale`/`yScale`/`zScale` auf), `ShroomWalkerModel`, `client/renderer/fungal/FungalColossusModel`
+und `MyceliumMotherModel`; Leisten `gui/boss_bar/fungal_colossus.png` und `mycelium_mother.png` (`deco_fungal`), Trophäe
+`mycelium_mother_trophy`. **Der Block** (`registry/FungalGear`): `puffball` (`fungal/PuffballBlock`: braucht festen Boden;
+`stepOn`, `attack`, `onProjectileHit` und `fallOn` lösen `puff` aus – Übelkeit `NAUSEA_TICKS` 140 und Langsamkeit 3 s für jeden in
+`REACH` 3, dann `puffed`, bis er nach `REGROW_TICKS` 240 nachwächst; `fallOn` dämpft den Sturz auf ein Fünftel wie Heu; Beute: mit
+Behutsamkeit sich selbst, sonst höchstens ein brauner Pilz); Bilder aus `tools/fungal_textures.py`, Modelle in `datagen/FungalModels`.
+**Die Beute** (`DungeonSpoils.themed(FUNGAL)`): die Sporenkeule `spore_club` (`SporeClubItem`, Werkstoff `DAGGER_MATERIAL`, + 4,5 und
+− 3,0: 8 Schaden, langsam; `hurtEnemy` Schwäche `WEAKNESS_TICKS` 80, fällt das Ziel, `bloom`: `HEAL_SELF` 3 für den Träger, `HEAL_ALLIES`
+2 für Spieler in `HEAL_RADIUS` 6; in `ItemTags.SWORDS`) und das Myzelamulett `Accessory.MYCEL_AMULET` (`MAX_HEALTH` + 2;
+`SpoilsEvents.onEffect` verwehrt Übelkeit, außer sie kommt von einem Wächter, Endgegner oder Boss; `SpoilsEvents.rooted` – am Boden
+auf Erde, Moos oder Myzel – heilt alle `MYCEL_TICKS` 40 um `MYCEL_HEAL` 1); Bilder in `tools/dungeon_spoils_textures.py`, plastisch per
+`tools/relief_models.py`. Spieltests `fungal_puffball`, `fungal_puffer`, `fungal_walker`, `dungeon_spoils_fungal`,
+`miniboss_colossus_*`, `miniboss_mother_*`, `dungeon_monster_*`. Vorführung: `pilzhoehlen`.

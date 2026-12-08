@@ -147,7 +147,7 @@ final class FungalShowcase {
         String dim = DungeonTheme.FUNGAL.level().identifier().toString();
         Room glow = first(stage.plans[1], Kind.CHAMBER, 2, false);
         if (glow != null) {
-            shot(steps, "pilzhoehlen_leuchtgrotte", cell(dim, B, glow, 1.6, 3.0, 1.6, 8.5, 0.6, 8.5), 40);
+            shot(steps, "pilzhoehlen_leuchtgrotte", cell(dim, B, glow, 7.0, 2.6, 12.4, 7.0, 0.8, 3.0), 40);
             shot(steps, "pilzhoehlen_leuchtgrotte2", cell(dim, B, glow, 12.4, 2.4, 7.0, 3.0, 1.0, 7.0), 25);
         }
         DungeonPlan planC = stage.plans[2];
@@ -157,18 +157,18 @@ final class FungalShowcase {
         }
         Room ruin = first(planC, Kind.HALL, -1, false);
         if (ruin != null) {
-            shot(steps, "pilzhoehlen_ruine", along(dim, C, ruin), 30);
+            hallShot(steps, stage, "pilzhoehlen_ruine", C, ruin);
         }
         Room hall = first(stage.plans[0], Kind.HALL, -1, false);
         if (hall != null) {
-            shot(steps, "pilzhoehlen_myzelgrotte", along(dim, A, hall), 30);
+            hallShot(steps, stage, "pilzhoehlen_myzelgrotte", A, hall);
         }
 
         // ---- die Sporenkammer: Falko kommt den Bovisten zu nahe – sie puffen, ein Sporenbovist pufft mit, ein Schreitpilz lauert
         Room spores = first(stage.plans[0], Kind.CHAMBER, 1, true);
         if (spores != null) {
             steps.add(Step.server(level -> stageSpores(level, stage, spores)));
-            shot(steps, "pilzhoehlen_sporen", cell(dim, A, spores, 12.6, 3.4, 12.6, 6.4, 0.8, 6.4), 30);
+            shot(steps, "pilzhoehlen_sporen", cell(dim, A, spores, 10.2, 2.3, 3.2, 7.0, 1.0, 8.2), 30);
             steps.add(Step.server(level -> puff(level, stage, spores)));
             steps.add(Step.waitTicks(8));
             steps.add(Step.screenshot("pilzhoehlen_sporen_puff"));
@@ -440,15 +440,16 @@ final class FungalShowcase {
         // (im Kreativmodus stößt Falko die Boviste nicht an: So pufft nichts, bevor wir es wollen)
         if (stage.falko != null) {
             stage.falko.setGameMode(GameType.CREATIVE);
-            place(realm, stage.falko, new Vec3(x0 + 9.4, y0, z0 + 8.6), 135.0f);
+            place(realm, stage.falko, new Vec3(x0 + 9.6, y0, z0 + 10.6), 150.0f);
             stage.falko.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TORCH));
         }
-        Mob puffer = spawn(realm, ModEntities.SPORE_PUFFER::get, new Vec3(x0 + 5.5, y0, z0 + 7.5), 280.0f);
+        // (der Sporenbovist rückt Falko auf den Leib, der Schreitpilz kommt von hinten, beide zur Kamera gedreht)
+        Mob puffer = spawn(realm, ModEntities.SPORE_PUFFER::get, new Vec3(x0 + 8.6, y0, z0 + 7.8), 20.0f);
         if (puffer != null) {
             stage.pufferId = puffer.getUUID();
         }
-        spawn(realm, ModEntities.SHROOM_WALKER::get, new Vec3(x0 + 4.5, y0, z0 + 3.5), 315.0f);
-        tp(level, self(level, stage), new Vec3(x0 + 12.6, y0 + 3.4, z0 + 12.6), new Vec3(x0 + 6.4, y0 + 0.8, z0 + 6.4));
+        spawn(realm, ModEntities.SHROOM_WALKER::get, new Vec3(x0 + 5.8, y0, z0 + 6.4), 330.0f);
+        tp(level, self(level, stage), new Vec3(x0 + 10.2, y0 + 2.3, z0 + 3.2), new Vec3(x0 + 7.0, y0 + 1.0, z0 + 8.2));
     }
 
     /** Die Boviste bei Falko puffen, der Sporenbovist pufft mit. */
@@ -595,16 +596,21 @@ final class FungalShowcase {
         Vec3 lateral = new Vec3(front.z, 0.0, -front.x).normalize();
         StringBuilder why = new StringBuilder();
         View view = null;
-        for (double shift : mother ? new double[] {0.0} : new double[] {0.0, 1.0, -1.0}) {
-            Vec3 spot = at.add(lateral.scale(shift));
-            why.append(String.format(Locale.ROOT, " {Schritt %.0f}", shift));
-            if (shift != 0.0 && !fits(realm, spot, at, boss.getBbHeight())) {
+        // (der Wächter darf dafür von seinem Podest den Läufer hinab treten oder einen Schritt zur Seite – nie in eine Säule)
+        double[][] moves = mother ? new double[][] {{0.0, 0.0}}
+                : new double[][] {{0.0, 0.0}, {0.0, 1.0}, {0.0, -1.0}, {2.0, 0.0}, {3.0, 0.0}, {2.0, 1.0}, {2.0, -1.0}, {4.0, 0.0}};
+        Vec3 ahead = front.normalize();
+        for (double[] move : moves) {
+            why.append(String.format(Locale.ROOT, " {Schritt %.0f/%.0f}", move[0], move[1]));
+            Vec3 spot = move[0] == 0.0 && move[1] == 0.0 ? at : settle(realm, boss, at.add(ahead.scale(move[0])).add(lateral.scale(move[1])), at);
+            if (spot == null) {
                 why.append(" kein Platz");
                 continue;
             }
-            View v = view(realm, boss, spot, look, heights, order, box, mother ? 12.0 : 10.0, why);
-            if (v != null && (view == null || v.score() - 0.6 * Math.abs(shift) > view.score())) {
-                view = new View(v.dir(), v.eye(), v.guests(), v.score() - 0.6 * Math.abs(shift), spot);
+            View v = view(realm, boss, spot, look, heights, order, box, 7.5, why);
+            double penalty = 0.3 * move[0] + 0.6 * Math.abs(move[1]);
+            if (v != null && (view == null || v.score() - penalty > view.score())) {
+                view = new View(v.dir(), v.eye(), v.guests(), v.score() - penalty, spot);
             }
         }
         KingdomsAtWar.LOGGER.info("[Showcase] Pilzhöhle: Blicke auf {}:{}", boss.getName().getString(), why);
@@ -668,6 +674,8 @@ final class FungalShowcase {
         double wide = Math.max(0.75, boss.getBbWidth() / 2.0 + 0.3);
         Vec3 head = at.add(0.0, look, 0.0);
         View best = null;
+        // (zur Not ein Blick, bei dem man ihn ganz sieht, aber einen der Gefährten nicht)
+        View backup = null;
         for (int n = 0; n < order.size(); n++) {
             Vec3 d = order.get(n);
             Vec3 side = new Vec3(d.z, 0.0, -d.x);
@@ -683,7 +691,7 @@ final class FungalShowcase {
                     at.add(side.scale(-wide * 0.7)).add(0.0, tall * 0.35, 0.0)};
             boolean found = false;
             String reason = " außerhalb";
-            for (double reach = maxReach; reach >= 6.0 && !found; reach -= 0.5) {
+            for (double reach = maxReach; reach >= 5.0 && !found; reach -= 0.5) {
                 for (double h : heights) {
                     Vec3 e = at.add(d.scale(reach)).add(0.0, h, 0.0);
                     if (e.x < box[0] || e.x > box[1] || e.z < box[2] || e.z > box[3]) {
@@ -703,6 +711,9 @@ final class FungalShowcase {
                     }
                     if (!sees(realm, e, g1.add(0.0, 1.5, 0.0)) || !sees(realm, e, g2.add(0.0, 1.5, 0.0))) {
                         reason = " Gäste verdeckt";
+                        if (backup == null) {
+                            backup = new View(d, e, new Vec3[] {g1, g2}, Math.min(reach, 9.0) - 0.75 * n - 0.4 * (heights[0] - h) - 2.5, at);
+                        }
                         continue;
                     }
                     // (weiter als neun Blöcke bringt nichts mehr; dann zählt die Richtung, und höher ist besser)
@@ -719,22 +730,28 @@ final class FungalShowcase {
                 why.append(reason);
             }
         }
-        return best;
+        return best != null ? best : backup;
     }
 
-    /** Hat der Endgegner bei {@code spot} Platz – auf demselben Boden wie bei {@code at}, so hoch, wie er ist? */
-    private static boolean fits(ServerLevel realm, Vec3 spot, Vec3 at, double tall) {
-        BlockPos feet = BlockPos.containing(spot.x, at.y + 0.1, spot.z);
-        BlockState below = realm.getBlockState(feet.below());
-        if (below.getCollisionShape(realm, feet.below()).isEmpty()) {
-            return false;
-        }
-        for (int k = 0; k < Math.ceil(tall); k++) {
-            if (!open(realm, feet.above(k))) {
-                return false;
+    /**
+     * Wo der Endgegner bei {@code spot} steht: auf dem Boden dort (so hoch wie bei {@code at} oder bis zu zwei Blöcke tiefer – vom Podest
+     * herab), mit Platz, so breit und hoch, wie er ist (beide sind groß: Steckte er auch nur mit der Schulter in einer Säule, erstickte
+     * er); {@code null}: dort nicht.
+     */
+    private static Vec3 settle(ServerLevel realm, Mob boss, Vec3 spot, Vec3 at) {
+        for (int dy = 0; dy <= 2; dy++) {
+            double y = Math.floor(at.y + 0.1) - dy;
+            BlockPos feet = BlockPos.containing(spot.x, y + 0.1, spot.z);
+            BlockState below = realm.getBlockState(feet.below());
+            if (below.getCollisionShape(realm, feet.below()).isEmpty() || below.is(FungalGear.PUFFBALL.get())) {
+                continue;
             }
+            if (realm.noCollision(boss, boss.getDimensions(boss.getPose()).makeBoundingBox(spot.x, y, spot.z))) {
+                return new Vec3(spot.x, y, spot.z);
+            }
+            return null;
         }
-        return true;
+        return null;
     }
 
     /**
@@ -918,17 +935,50 @@ final class FungalShowcase {
         return "execute in " + dim + " run tp @s " + look(new Vec3(x0 + ex, y0 + ey, z0 + ez), new Vec3(x0 + tx, y0 + ty, z0 + tz));
     }
 
-    /** Eine Halle von einem Ende der Länge nach. */
-    private static String along(String dim, int index, Room room) {
-        BlockPos corner = DungeonRealm.corner(index);
-        double x0 = corner.getX() + room.i0 * DungeonRealm.CELL;
-        double z0 = corner.getZ() + room.j0 * DungeonRealm.CELL;
-        double y0 = DungeonRealm.floorY(room.floor);
-        boolean alongX = room.width() > room.length();
-        double far = Math.max(room.width(), room.length()) * DungeonRealm.CELL - 2.0;
-        Vec3 eye = alongX ? new Vec3(x0 + 1.8, y0 + 4.2, z0 + 7.0) : new Vec3(x0 + 7.0, y0 + 4.2, z0 + 1.8);
-        Vec3 target = alongX ? new Vec3(x0 + far, y0 + 1.0, z0 + 7.0) : new Vec3(x0 + 7.0, y0 + 1.0, z0 + far);
-        return "execute in " + dim + " run tp @s " + look(eye, target);
+    /**
+     * Eine Halle von einem Ende der Länge nach: Die Kamera steht am Ende in der Mitte, etwas erhöht – steckte sie dort in einer Säule
+     * oder einem Bogen, rückt sie Schritt für Schritt tiefer in die Halle, zur Seite und tiefer, bis sie frei steht und frei blickt.
+     */
+    private static void hallShot(Deque<Step> steps, Stage stage, String name, int index, Room room) {
+        steps.add(Step.server(level -> {
+            ServerLevel realm = DungeonWorlds.realm(level.getServer(), DungeonTheme.FUNGAL);
+            if (realm == null) {
+                return;
+            }
+            BlockPos corner = DungeonRealm.corner(index);
+            double x0 = corner.getX() + room.i0 * DungeonRealm.CELL;
+            double z0 = corner.getZ() + room.j0 * DungeonRealm.CELL;
+            double y0 = DungeonRealm.floorY(room.floor);
+            boolean alongX = room.width() > room.length();
+            double far = Math.max(room.width(), room.length()) * DungeonRealm.CELL - 2.0;
+            Vec3 eye = null;
+            Vec3 target = null;
+            search:
+            for (double forward = 1.8; forward <= 8.0; forward += 1.0) {
+                for (double side : new double[] {7.0, 5.5, 8.5, 4.0, 10.0}) {
+                    for (double up : new double[] {4.2, 3.4, 2.6}) {
+                        Vec3 e = alongX ? new Vec3(x0 + forward, y0 + up, z0 + side) : new Vec3(x0 + side, y0 + up, z0 + forward);
+                        Vec3 t = alongX ? new Vec3(x0 + far, y0 + 1.0, z0 + 7.0) : new Vec3(x0 + 7.0, y0 + 1.0, z0 + far);
+                        Vec3 mid = e.add(t).scale(0.5);
+                        if (free(realm, e) && free(realm, e.add(0.0, -0.6, 0.0)) && sees(realm, e, mid)) {
+                            eye = e;
+                            target = t;
+                            break search;
+                        }
+                    }
+                }
+            }
+            if (eye == null) {
+                KingdomsAtWar.LOGGER.warn("[Showcase] Pilzhöhle: kein freier Blick in die Halle von {}", index);
+                eye = alongX ? new Vec3(x0 + 7.0, y0 + 2.6, z0 + 7.0) : new Vec3(x0 + 7.0, y0 + 2.6, z0 + 7.0);
+                target = alongX ? new Vec3(x0 + far, y0 + 1.0, z0 + 7.0) : new Vec3(x0 + 7.0, y0 + 1.0, z0 + far);
+            }
+            tp(level, self(level, stage), eye, target);
+        }));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.waitForChunks(1500));
+        steps.add(Step.waitTicks(15));
+        steps.add(Step.screenshot(name));
     }
 
     private static void lightOf(ServerLevel level, BlockPos center, int radius, List<CompletableFuture<?>> pending) {

@@ -8,6 +8,16 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.3.5 – Die Pilzhöhlen.** Auf Pilzinseln und in den alten Riesentaigas steht jetzt ein neuer Dungeon-Eingang: das **Sporentor**,
+> zwischen einem roten und einem braunen Riesenpilz, mit Leuchtkappen, Bovisten und einem Hexenring aus Pilzen davor. Dahinter liegt
+> eine eigene Welt – **Myzelgrotte**, **Moosgrotte** oder **Pilzruine** – mit Riesenpilzhainen, Sporenkammern, Leuchtgrotten,
+> Hexenküchen, Pilzgärten und Weihern. Dort tappen **Sporenboviste**, die dir Sporenwolken ins Gesicht puffen, und **Schreitpilze**,
+> die mit dem Hut zuschlagen und dich mit Wurzeln festhalten; dazu Sumpfskelette und Schleime. Die **Riesenboviste** puffen jedem,
+> der sie anstößt, Sporen ins Gesicht (wem schwindelig wird, der sieht die Welt schwanken). Den Weg hinab bewacht der **Pilzkoloss**,
+> ganz unten wartet die **Myzelmutter** mit ihrer Krone aus Leuchtkappen. Wer sie bezwingt, findet die **Sporenkeule** (langsam und
+> wuchtig; sie schwächt, und wer unter ihr fällt, dessen Sporen heilen dich und deine Gefährten), das **Myzelamulett** (ein Herz mehr,
+> keine Übelkeit, und auf Erde, Moos oder Myzel heilst du langsam) und ihre Trophäe. Den Riesenbovist nimmt man mit Behutsamkeit mit.
+>
 > **3.3.4 – Das Spinnennest.** In dunklen Wäldern, im Blassen Garten und im Dschungel steht jetzt ein neuer Dungeon-Eingang: das
 > **Seidentor**, ein Hügel aus Lehmziegeln unter Mangrovenwurzeln, verhangen mit Netzen und Kokons. Dahinter liegt eine eigene Welt –
 > **Wurzelnest**, **Seidengrotte** oder **verlassener Stollen** – mit Brutkammern, Kokonhallen, Vorratskammern, Netzgewölben und dem
@@ -666,6 +676,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Die Pilzhöhlen** (seit 3.3.5): eine siebte Dungeonart auf Pilzinseln und in den alten Riesentaigas mit eigener Welt (Sporentor zwischen einem roten und einem braunen Riesenpilz, mit Leuchtkappen, Bovisten und einem Hexenring; drei Bauweisen: Myzelgrotte, Moosgrotte, Pilzruine; acht Kammern: Riesenpilzhain, Sporenkammer, Leuchtgrotte, Hexenküche, Pilzzucht, Moosweiher, Myzelschleier, das Lager des verirrten Sammlers; Sporen und Asche im türkisgrauen Dunst, die Musik der üppigen Höhlen); Gegner: Sporenbovist (Sporenwolke, Sporenstoß, platzt beim Sterben), Schreitpilz (Hutschlag, Wurzelgriff, wächst auf Myzel und Moos nach), Sumpfskelett, Schleim, selten ein Zombie; Riesenboviste (puffen Übelkeit und schwere Beine in drei Blöcken Umkreis, wenn man sie anstößt, schlägt, beschießt oder auf sie fällt – weich wie Heu –, und wachsen nach 12 s nach); Fallendüsen voller Sporen, auf dem Grund der Fallgruben Boviste; Wächter: der Pilzkoloss (Sporenstampfer, Sporenblüte, Wurzelriss, ruft Sporenboviste, in Rage der Sporensturm), Endgegnerin: die Myzelmutter (Myzelriss, Glimmblüte, Fadenkokon, ruft Schreitpilze, in Rage die Sporennova), beide mit eigener Bossleiste, Spawn-Ei, Erfolg, die Mutter mit Trophäe; Beute: die Sporenkeule (8 Schaden, langsam; schwächt 4 s, wer unter ihr fällt, dessen Sporen heilen den Träger um 1,5 Herzen und die Gefährten in 6 Blöcken um 1 Herz) und das Myzelamulett (+1 Herz, Übelkeit wirkt nur von Bossen, auf Erde, Moos und Myzel ein halbes Herz alle 2 s); Riesenbovist zum Selberbauen | ✅ fertig |
 | **Das Spinnennest** (seit 3.3.4): eine sechste Dungeonart in dunklen Wäldern, im Blassen Garten und im Dschungel mit eigener Welt (Seidentor aus Lehmziegeln unter Mangrovenwurzeln, mit Netzen, Kokons und Gelegen; drei Bauweisen: Wurzelnest, Seidengrotte, verlassener Stollen; acht Kammern: Brutkammer, Kokonhalle, Vorratskammer, Netzgewölbe, Knochengrube, Seidenkammer, Wurzelkammer, das Lager der Verschollenen; Netze in allen Ecken, Moderdunst, Tropfsteinmusik); Gegner: Spinne, Höhlenspinne, Spinnling (im Schwarm, Sprung, Giftbiss, ruft die Brut), Weberin (spuckt Netze, spannt eine Netzfalle um ihr Ziel, hält Abstand), selten ein Wiedergänger; Spinneneier (schlüpfen, wenn ein Spieler bis auf drei Blöcke herankommt oder sie berührt: zwei, drei Spinnlinge) und Kokons (hängend oder liegend, manchmal kriecht eine Höhlenspinne heraus); Wächter: der Spinnenritter (Abseilen, Netzwurf, Giftstoß, Brut, in Rage der Seidensturm), Endgegner: die Spinnenkönigin (Giftfontänen, Netzgefängnis, Brut, Seidenzug, in Rage die Giftwolke), beide mit eigener Bossleiste, Spawn-Ei, Erfolg, die Königin mit Trophäe; Beute: der Giftzahn (Dolch, vergiftet 4 s, +2 Schaden gegen Vergiftete) und der Ring der Weberin (Spinnweben halten nicht fest, Gift wirkt nur von Bossen, vier Blöcke tiefer fallen ohne Schaden); Seidenblock (9 Fäden), Kokon zum Selberbauen | ✅ fertig |
 | **Das Sandgrab** (seit 3.3.3): eine fünfte Dungeonart in Wüsten und Tafelbergen mit eigener Welt (Sandtor mit Obelisken, Laternen und Krügen; drei Bauweisen: Sandsteingrab, Rotsandgruft, Pharaonenhalle; acht Kammern: Grabkammer, Grabbeigaben, Kanopenhalle, Einbalsamierung, Hieroglyphengalerie, Bibliothek, Skarabäengrube, Opferkammer; Sandverwehungen, Sandnebel, Wüstenmusik); Gegner: Mumie, Dörrgebein, Skarabäus (im Schwarm, Sprung, Biss macht hungrig), Sandgeist (Sandstoß blendet, löst sich auf und taucht hinter einem auf), Grabwächter; Wächter: der Schakalwächter (Schattensprung, Skarabäenschwarm, Gericht, in Rage der Sandsturm), Endgegner: der Sandpharao (Sandsäulen, Fluch, Diener, Wüstenriss, in Rage der Sandsturm), beide mit eigener Bossleiste, Spawn-Ei, Erfolg, der Pharao mit Trophäe; Beute: der Chepesch (Schwunghieb mit halber Wucht, reißt Schilde 5 s beiseite) und das Skarabäus-Amulett (+2 Leben, keine Blindheit außer von Bossen, unter zwei Herzen Regeneration II und zwei Herzen Schild, dann 2 Minuten Ruhe); Treibsand (sinken, langsam vorwärts, wer steht, sinkt schneller, Springen hilft hinauf, Ersticken mit eigener Todesmeldung, Monster meiden ihn, Rezept: 4 Sand und ein Eimer Wasser) im Sandgrab (Skarabäengrube, unter den Bröckelplatten, in den Spalten) und im Fallentempel (Pfeilgang, Abgründe der Pendelhalle); der Bann der Wüste: im Sandgrab und am Fallentempel nichts abbauen, nichts setzen außer Fackeln, keine Eimer, kein Feuer, keine Explosion; ein geschaffter Dungeon steht zehn Minuten; der Dungeonhändler doppelt so teuer, der Kompass 20 Gold | ✅ fertig |
 | **Händler, Pirscher und Ränge** (seit 3.3.2): der Goblin-Händler am Fuß der Treppe der zweiten und vierten Ebene (hinter einem Tresen aus Fässern mit Laterne; Heiltrank immer, dazu fünf aus Regeneration, Nachtsicht, Feuerschutz, Wurfheiltrank, Pfeilen, Brot, gebratenem Fleisch und goldenen Karotten, ab der vierten Ebene ein goldener Apfel – gegen Münzen; unverwundbar, rührt sich nicht vom Fleck); der Schattenpirscher in jeder Dunkelkammer und tiefer unten selten in Kammern und Wachräumen; Dungeonränge (2 Punkte je Wächter, 6 je Endgegner und 2 je Stufe des Dungeon Masters, auch für Zuschauer; Neuling, Gruftgänger, Tiefenläufer, Wächterbezwinger, Dungeonfürst, Herr der Tiefe, Dungeonlegende; der Titel in der Spielerliste und im Dungeon über dem Kopf und im Chat; ein neuer Rang groß auf dem Bildschirm und für alle im Chat); der Wunschbrunnen halb Segen, halb Fluch; die Bossleisten nur für die Spieler beim Kampf (64 Blöcke, dieselbe Welt, am Leben); alle Rüstungen der Mod (auch Pferde- und Drachenpanzer) doppelt so haltbar; die Sanduhr am Bildschirmrand, solange im Dungeon eine Frist läuft (gold beim Fluch Sanduhr, grau beim Einsturz, rot nach dem Sieg; in der letzten Minute zitternd); stärkere Wächter (oben schon +25 % Leben und +15 % Schaden, je Ebene +12,5 % und +7,5 % dazu) und Endgegner (doppeltes Leben, +40 % Schaden); das Fallgitter vor ihren Hallen lässt jeden hinein, aber niemanden hinaus | ✅ fertig |
@@ -738,6 +749,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Die Pilzhöhlen (3.3.5): das Sporentor auf einer Pilzinsel zwischen Riesenpilzen; die Moosgrotte mit Leuchtkappen und Pilzlicht im Moos; der Riesenpilzhain in der Pilzruine; die Myzelgrotte mit Säulen aus Pilzstielen; in der Sporenkammer kam Falko den Bovisten zu nahe – sie puffen, ein Sporenbovist pufft mit; der Pilzkoloss und seine Sporenblüte; die Myzelmutter und ihre Glimmblüte; die Beute – Sporenkeule, Myzelamulett und die Trophäe](docs/bilder/pilzhoehlen_3_3_5.jpg)
 ![Das Spinnennest (3.3.4): das Seidentor im dunklen Wald, verhangen mit Netzen; die Seidengrotte mit Kokons unter der Decke; das Lager der Verschollenen im verlassenen Stollen; das Wurzelnest aus Lehmziegeln und Schwarzeichenstämmen; in der Brutkammer kam Falko den Gelegen zu nahe – Spinnlinge schlüpfen; der Spinnenritter auf seinem Podest mit seinem Giftstoß; die Spinnenkönigin lässt Giftfontänen aus dem Boden brechen; die Beute – Giftzahn, Ring der Weberin und die Trophäe](docs/bilder/spinnennest_3_3_4.jpg)
 ![Das Sandgrab (3.3.3): das Sandtor halb in der Düne; die Pharaonenhalle, die Hieroglyphengalerie und die Grabkammer; die Skarabäengrube voller Treibsand – Falko steckt bis zum Bauch darin, Skarabäen, ein Sandgeist und eine Mumie kommen; der Schakalwächter auf seinem Podest; der Sandpharao lässt Sandsäulen aus dem Boden brechen; die Beute – Chepesch, Skarabäus-Amulett und die Trophäe, am Rand die rote Sanduhr mit den zehn Minuten](docs/bilder/sandgrab_3_3_3.jpg)
 
@@ -942,6 +954,63 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.3.5: Die Pilzhöhlen
+
+**Das Sporentor.** Auf Pilzinseln und in den alten Fichten- und Kiefernwäldern der Riesentaiga ist der Eingang eines Dungeons jetzt
+ein **Sporentor**: ein Torbau aus bemoostem Stein auf Myzel und Podsol, links ein roter Riesenpilz mit gewölbtem Hut, rechts ein
+brauner mit flachem, breitem Hut, am Tor Leuchtkappen, davor Boviste, Moos und ein **Hexenring** aus roten und braunen Pilzen.
+Durch den Schlund – violettgraues Myzel, durch das türkis leuchtende Sporen aufsteigen – geht es in eine eigene Welt: feucht und
+still, im türkisgrauen Dunst treiben Sporen und Asche, Wasser tropft, irgendwo knarrt es, und die Musik der üppigen Höhlen spielt.
+Der Dungeonhändler verkauft auch Karten zum Sporentor.
+
+**Drei Bauweisen.** Jede Pilzhöhle ist anders gebaut: die **Myzelgrotte** (Stein und bemooster Bruchstein, Böden aus Myzel, Podsol
+und grober Erde, Säulen aus Pilzstielen, Bögen aus braunem Pilzfleisch), die **Moosgrotte** (Tuff, Moos und Basalt, Böden aus Moos,
+Ton und Wurzelerde, Bögen aus leuchtendem Pilzlicht, Seelenlaternen) oder die **Pilzruine** (bemooste Steinziegel, Böden aus
+Steinziegeln und Myzel, Bögen aus rotem Pilzfleisch). In jeder Kammer leuchten Leuchtkappen in den Ecken, und jede ist eingerichtet:
+
+| Kammer | Was darin ist |
+|---|---|
+| Riesenpilzhain | in den vier Ecken Riesenpilze, rot und braun im Wechsel, mit Leuchtkappen am Fuß; in der Mitte ein Bovist auf Moos |
+| Sporenkammer | unter der Decke Sporenblüten, die unablässig Sporen rieseln lassen; am Boden Haufen aus Bovisten auf Moos |
+| Leuchtgrotte | der Boden voller Leuchtkappen, Pilzlicht glüht im Boden; in der Mitte ein Weiher mit Seerosen |
+| Hexenküche | an der stillen Wand ein Kessel mit einem Sud, ein Braustand, ein Feuer, Fässer und auf einem Sims getopfte Pilze und Kerzen; in der Mitte ein Tisch mit einem Pilzkorb |
+| Pilzzucht | drei Beete aus Podsol und Myzel mit Reihen roter und brauner Pilze, Komposter an den Enden |
+| Moosweiher | ein Weiher mit Seerosen, Moos ringsum, Farn und Pilze am Ufer |
+| Myzelschleier | von der Decke hängt bleiches Moos in langen Fäden, am Boden liegt bleicher Moosteppich wie ein Geflecht |
+| Lager des verirrten Sammlers | hier kam einer, Pilze zu sammeln, und ging nicht mehr: Knochen und ein Schädel, ein Korb, eine Laterne, ringsum Pilze und Boviste |
+
+**Die Gegner.** Sumpfskelette und Schleime, selten ein Zombie, dazu zwei neue: Der **Sporenbovist** ist ein kniehoher, praller
+Bovist mit mürrischem Gesicht. Er pufft eine **Sporenwolke**, die eine Weile liegen bleibt (wer darin steht, dem wird übel, und ein
+wenig Gift ist auch dabei), stößt jeden, der ihm zu nahe kommt, mit einem **Sporenstoß** zurück und blendet ihn kurz – und stirbt er,
+platzt er ein letztes Mal. Der **Schreitpilz** ist ein mannshoher Fliegenpilz auf Wurzelbeinen: Er schmettert seinen **Hut** auf
+alle vor ihm (die Beine werden schwer), lässt unter seinem Ziel **Wurzeln** aufbrechen, die es festhalten, und wo er auf Myzel, Moos,
+Podsol oder Wurzelerde steht, wächst er langsam nach. Beiden schaden ihre Sporen nicht. Die Fallendüsen sprühen in der Pilzhöhle Sporen (Übelkeit
+und schwere Beine), und auf dem Grund der Fallgruben liegen Boviste.
+
+**Der Riesenbovist.** Weiß, prall und groß wie ein Kürbis: Wer auf ihn tritt, ihn schlägt, mit einem Pfeil trifft oder auf ihn fällt,
+dem pufft er eine Wolke brauner Sporen ins Gesicht – jedem in drei Blöcken Umkreis wird sieben Sekunden lang übel, und die Beine
+werden schwer. Dann liegt er schlaff da, bis er sich nach zwölf Sekunden wieder aufbläht. Wer auf ihn fällt, landet weich wie auf
+Heu. Mit Behutsamkeit nimmt man ihn mit (sonst bleibt höchstens ein brauner Pilz).
+
+**Der Pilzkoloss.** Den Weg hinab bewacht ein Riese, in dem ein ganzer Hain gewachsen ist: Beine wie gedrungene Stiele auf
+Wurzelballen, ein massiger Leib aus hellem Pilzfleisch mit einem Mantel aus Moos, darin kleine braune Pilze und zwei leuchtende
+Pilzlichter, statt eines Kopfes ein gewaltiger brauner Hut mit hellen Tupfen, darunter zwei bernsteingelbe Augen. Er stampft, dass
+die Sporen stieben (**Sporenstampfer**), lässt **Sporenblüten** aufbrechen, reißt einen **Wurzelriss** durch den Boden, ruft
+**Sporenboviste** und zieht in seiner Rage alles in einen **Sporensturm**. Eigene Bossleiste mit Pilzen, die aus dem Rahmen wachsen.
+
+**Die Myzelmutter.** Ganz unten wartet die Endgegnerin – eine hagere, gebeugte Gestalt, gewoben aus weißem Myzel, mit einem Rock aus
+tausend Fäden, langen Armen mit Wurzelfingern und einer Kapuze, in deren Schatten nur zwei türkise Augen leuchten; auf der Kapuze eine
+Krone aus Leuchtkappen, auf dem Rücken leuchtende Baumpilze. Sie lässt einen **Myzelriss** durch den Boden fahren, **Glimmblüten**
+aufbrechen, spinnt dich in einen **Fadenkokon**, ruft **Schreitpilze** und entlädt in ihrer Rage eine **Sporennova**. Wer sie
+bezwingt, bekommt ihre **Trophäe** und den Erfolg „Aufgedröselt“ (für den Pilzkoloss: „In die Pilze gegangen“).
+
+**Die Beute der Pilzhöhle** (es gibt sie nur dort):
+
+| Stück | Was es kann |
+|---|---|
+| **Sporenkeule** | eine Keule aus Wurzelholz mit einem harten roten Pilzhut (8 Schaden, langsam und wuchtig): Wen sie trifft, den schwächen ihre Sporen vier Sekunden lang; fällt einer unter ihr, steigen seine Sporen als heilende Wolke auf – der Träger bekommt 1,5 Herzen zurück, die Gefährten in sechs Blöcken je ein Herz |
+| **Myzelamulett** | ein Herz mehr; Übelkeit wirkt nicht mehr – außer der eines Wächters, Endgegners oder Bosses; wer auf Erde, Moos oder Myzel steht, heilt alle zwei Sekunden ein halbes Herz |
 
 ### Neu in 3.3.4: Das Spinnennest
 
@@ -7826,8 +7895,9 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    Bildschirmrand und stärkere Wächter, seit 3.3.3 das Sandgrab (eigene Dungeonwelt mit Skarabäen, Sandgeistern, dem
    Schakalwächter und dem Sandpharao, Chepesch und Skarabäus-Amulett), der Treibsand und der Bann der Wüste, seit 3.3.4 das
    Spinnennest (eigene Dungeonwelt mit Spinnlingen, Weberinnen, Gelegen und Kokons, dem Spinnenritter und der Spinnenkönigin,
-   Giftzahn und Ring der Weberin), als Nächstes zwei weitere Dungeonarten (Pilzhöhlen, Uhrwerkdungeon) und dann die Wüste
-   ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
+   Giftzahn und Ring der Weberin), seit 3.3.5 die Pilzhöhlen (eigene Dungeonwelt mit Sporenbovisten, Schreitpilzen und
+   Riesenbovisten, dem Pilzkoloss und der Myzelmutter, Sporenkeule und Myzelamulett), als Nächstes das Uhrwerkdungeon und dann die
+   Wüste ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
    eingebauter Bauplan und als .litematic) sind fertig.
