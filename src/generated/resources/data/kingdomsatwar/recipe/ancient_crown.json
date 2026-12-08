@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "kingdomsatwar:crown_circlet",
+    "kingdomsatwar:crown_spike",
+    "kingdomsatwar:crown_gem",
+    "kingdomsatwar:crown_lily"
+  ],
+  "result": {
+    "id": "kingdomsatwar:ancient_crown"
+  }
+}

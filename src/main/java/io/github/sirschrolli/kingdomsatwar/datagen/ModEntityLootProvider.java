@@ -55,6 +55,8 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         this.add(ModEntities.DUNGEON_TRADER.get(), LootTable.lootTable());
         // die Reisenden der Herbergen (3.2.12): bei ihnen ist nichts zu holen
         this.add(io.github.sirschrolli.kingdomsatwar.registry.Inns.TRAVELER.get(), LootTable.lootTable());
+        // der Archäologe (3.3.9): seine Funde verkauft er nur
+        this.add(io.github.sirschrolli.kingdomsatwar.registry.Archaeology.ARCHAEOLOGIST.get(), LootTable.lootTable());
         this.dungeonMonsters();
         // der Gesandte eines Reichs (3.0.2): bei ihm ist nichts zu holen
         this.add(io.github.sirschrolli.kingdomsatwar.registry.Envoys.REALM_ENVOY.get(), LootTable.lootTable());
