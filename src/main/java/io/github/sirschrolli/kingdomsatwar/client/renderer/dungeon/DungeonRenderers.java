@@ -58,6 +58,10 @@ public final class DungeonRenderers {
     public static final ModelLayerLocation SHROOM_WALKER = layer("shroom_walker");
     public static final ModelLayerLocation FUNGAL_COLOSSUS = layer("fungal_colossus");
     public static final ModelLayerLocation MYCELIUM_MOTHER = layer("mycelium_mother");
+    public static final ModelLayerLocation CLOCKWORK_SOLDIER = layer("clockwork_soldier");
+    public static final ModelLayerLocation GEAR_ROLLER = layer("gear_roller");
+    public static final ModelLayerLocation BRASS_SENTINEL = layer("brass_sentinel");
+    public static final ModelLayerLocation CLOCKMAKER = layer("clockmaker");
     public static final ModelLayerLocation CORAL_GOLEM = layer("coral_golem");
     public static final ModelLayerLocation SILT_KRAKEN = layer("silt_kraken");
     /** Der Goblin-Händler (3.3.2). */
@@ -101,6 +105,10 @@ public final class DungeonRenderers {
         event.registerLayerDefinition(SHROOM_WALKER, io.github.sirschrolli.kingdomsatwar.client.model.geom.ShroomWalkerGeometry::createLayer);
         event.registerLayerDefinition(FUNGAL_COLOSSUS, io.github.sirschrolli.kingdomsatwar.client.model.geom.FungalColossusGeometry::createLayer);
         event.registerLayerDefinition(MYCELIUM_MOTHER, io.github.sirschrolli.kingdomsatwar.client.model.geom.MyceliumMotherGeometry::createLayer);
+        event.registerLayerDefinition(CLOCKWORK_SOLDIER, io.github.sirschrolli.kingdomsatwar.client.model.geom.ClockworkSoldierGeometry::createLayer);
+        event.registerLayerDefinition(GEAR_ROLLER, io.github.sirschrolli.kingdomsatwar.client.model.geom.GearRollerGeometry::createLayer);
+        event.registerLayerDefinition(BRASS_SENTINEL, io.github.sirschrolli.kingdomsatwar.client.model.geom.BrassSentinelGeometry::createLayer);
+        event.registerLayerDefinition(CLOCKMAKER, io.github.sirschrolli.kingdomsatwar.client.model.geom.ClockmakerGeometry::createLayer);
     }
 
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -178,5 +186,18 @@ public final class DungeonRenderers {
         event.registerEntityRenderer(ModEntities.MYCELIUM_MOTHER.get(), context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.tomb.TombBossRenderer<>(
                 context, new io.github.sirschrolli.kingdomsatwar.client.renderer.fungal.MyceliumMotherModel(context.bakeLayer(MYCELIUM_MOTHER)), 0.9f,
                 "mycelium_mother"));
+        // das Uhrwerk (3.3.6)
+        event.registerEntityRenderer(ModEntities.CLOCKWORK_SOLDIER.get(), context -> new DungeonMonsterRenderer<>(context,
+                new io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.ClockworkSoldierModel(context.bakeLayer(CLOCKWORK_SOLDIER)),
+                0.45f, "clockwork_soldier"));
+        event.registerEntityRenderer(ModEntities.GEAR_ROLLER.get(), context -> new DungeonMonsterRenderer<>(context,
+                new io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.GearRollerModel(context.bakeLayer(GEAR_ROLLER)), 0.55f,
+                "gear_roller"));
+        event.registerEntityRenderer(ModEntities.BRASS_SENTINEL.get(), context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.tomb.TombBossRenderer<>(
+                context, new io.github.sirschrolli.kingdomsatwar.client.renderer.clockwork.BrassSentinelModel(context.bakeLayer(BRASS_SENTINEL)), 1.0f,
+                "brass_sentinel"));
+        event.registerEntityRenderer(ModEntities.CLOCKMAKER.get(), context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.tomb.TombBossRenderer<>(
+                context, new io.github.sirschrolli.kingdomsatwar.client.renderer.clockwork.ClockmakerModel(context.bakeLayer(CLOCKMAKER)), 0.8f,
+                "clockmaker"));
     }
 }

@@ -47,7 +47,8 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               soot_wing, frost_spirit, ice_spider, rime_wolf, frost_tortoise, shell_warrior, deep_eel, coral_golem,
                               silt_kraken, goblin_trader, scarab, sand_wraith, jackal_warden, sand_pharaoh,
                               spiderling, web_weaver, spider_knight, spider_queen, web_cocoon,
-                              spore_puffer, shroom_walker, fungal_colossus, mycelium_mother)
+                              spore_puffer, shroom_walker, fungal_colossus, mycelium_mother,
+                              clockwork_soldier, gear_roller, brass_sentinel, clockmaker)
 from entitygen.paint import paint_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -615,6 +616,15 @@ def main():
                 "gebeugter Leib (body) mit Schleier (veil) und Baumpilzen (bracket_0..2), Haupt in der Kapuze mit der Krone aus "
                 "Glimmhütchen (head, crown_0..4), lange Arme mit Wurzelfingern (<seite>_arm, <seite>_forearm, <seite>_hand).",
                 "mycelium_mother", mycelium_mother.PALETTES, preview)
+    # das Uhrwerk (3.3.6): Wächter und Endgegner
+    write_model(brass_sentinel, "BrassSentinelGeometry", "Geometrie des Messingwächters (3.3.6): Hüftrock (hips), Brustkessel (body) mit "
+                "Zifferblatt (dial mit hand_hour und hand_minute), Dampfkessel und Schloten, Kuppelkopf (head), Arme mit Kugelgelenk und "
+                "Hammer (<seite>_arm, <seite>_forearm), Kolbenbeine (<seite>_leg, <seite>_shin).",
+                "brass_sentinel", brass_sentinel.PALETTES, preview)
+    write_model(clockmaker, "ClockmakerGeometry", "Geometrie des Uhrmachers (3.3.6): Gehrock mit Schürze (body) und Taschenuhr (watch mit "
+                "watch_hand), Kopf mit Zylinder und Lupe (head, loupe), Arme (<seite>_arm, <seite>_forearm), zwei Messingarme aus dem Rücken "
+                "(mech_<seite>, mech_<seite>_fore, pincer_<seite>), Beine (<seite>_leg).",
+                "clockmaker", clockmaker.PALETTES, preview)
 
 
 # die Gegner der Dungeons (3.2.11): Modul, Klasse, Beschreibung
@@ -666,6 +676,10 @@ DUNGEON_MONSTERS = [
      "zwei Stummelbeinen (<seite>_leg)."),
     (shroom_walker, "ShroomWalkerGeometry", "Geometrie des Schreitpilzes (3.3.5): Stiel mit Manschette (body), Kopf mit den Augen und "
      "dem roten Hut (head, cap), Wurzelarme mit Krallenfasern (<seite>_arm, <seite>_hand), Wurzelbeine (<seite>_leg)."),
+    (clockwork_soldier, "ClockworkSoldierGeometry", "Geometrie des Aufziehsoldaten (3.3.6): roter Rock (body) mit Aufziehschlüssel "
+     "(key), Kopf mit Tschako (head), Arme mit Aufschlägen und Bajonett rechts (<seite>_arm, <seite>_forearm), Beine (<seite>_leg)."),
+    (gear_roller, "GearRollerGeometry", "Geometrie des Zahnradrollers (3.3.6): eiserner Kessel mit Auge, Federhaus und Schlot (body, "
+     "core), zwei Zahnräder als Räder mit Kranz (wheel_r, wheel_l mit wheel_<s>_rim0..7), obenauf ein kleines Zahnrad (top_gear)."),
 ]
 
 
