@@ -271,7 +271,12 @@ public enum SiteKind implements StringRepresentable {
      * erste Kartenblatt – der Anfang einer Spur aus vier Lagern ({@link ExpeditionCamp}; die drei weiteren entstehen erst, wenn jemand
      * ihr Kartenblatt entziffert hat). Zuletzt gebaut.
      */
-    EXPEDITION(GenerationStep.Decoration.TOP_LAYER_MODIFICATION);
+    EXPEDITION(GenerationStep.Decoration.TOP_LAYER_MODIFICATION),
+    /**
+     * Das Geisterdorf (seit 3.3.11): Nebelgrund, verlassen und verfallen – Brunnen, vier Ruinen, die Kapelle, der Glockenstuhl und der
+     * Friedhof; nachts erzählen seine fünf Geister ihre Geschichte ({@link GhostVillage}). Zuletzt gebaut.
+     */
+    GHOST_VILLAGE(GenerationStep.Decoration.TOP_LAYER_MODIFICATION);
 
     public static final Codec<SiteKind> CODEC = StringRepresentable.fromEnum(SiteKind::values);
 

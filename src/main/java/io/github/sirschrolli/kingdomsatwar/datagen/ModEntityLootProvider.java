@@ -57,6 +57,8 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         this.add(io.github.sirschrolli.kingdomsatwar.registry.Inns.TRAVELER.get(), LootTable.lootTable());
         // der Archäologe (3.3.9): seine Funde verkauft er nur
         this.add(io.github.sirschrolli.kingdomsatwar.registry.Archaeology.ARCHAEOLOGIST.get(), LootTable.lootTable());
+        // die Geister des Geisterdorfs (3.3.11): sie hinterlassen nichts (beim Abschied ein wenig Erfahrung)
+        this.add(io.github.sirschrolli.kingdomsatwar.registry.Ghosts.VILLAGE_GHOST.get(), LootTable.lootTable());
         this.dungeonMonsters();
         // der Gesandte eines Reichs (3.0.2): bei ihm ist nichts zu holen
         this.add(io.github.sirschrolli.kingdomsatwar.registry.Envoys.REALM_ENVOY.get(), LootTable.lootTable());

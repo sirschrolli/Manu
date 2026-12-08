@@ -291,6 +291,7 @@ public final class ModGameTests {
         SandstormGameTests.init(); // seit 3.3.8: Sandstürme und wandernde Dünen
         ArchaeologyGameTests.init(); // seit 3.3.9: Archäologie
         ExpeditionGameTests.init();  // seit 3.3.10: die verschollene Expedition
+        GhostGameTests.init();       // seit 3.3.11: das Geisterdorf
         TradeGameTests.init();    // seit 2.3: Handel
         BountyGameTests.init();    // seit 2.3.2: gesuchte Banditen
         BloodMoonGameTests.init(); // seit 2.4.0: der Blutmond
@@ -499,6 +500,7 @@ public final class ModGameTests {
         SandstormGameTests.register(event, environment);
         ArchaeologyGameTests.register(event, environment);
         ExpeditionGameTests.register(event, environment);
+        GhostGameTests.register(event, environment);
         TradeGameTests.register(event, environment);
         BountyGameTests.register(event, environment);
         BloodMoonGameTests.register(event);

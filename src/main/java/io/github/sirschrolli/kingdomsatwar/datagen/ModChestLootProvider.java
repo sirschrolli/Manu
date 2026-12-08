@@ -361,6 +361,16 @@ public class ModChestLootProvider implements LootTableSubProvider {
                 .withPool(pool(2, 4, item(Items.GOLD_INGOT, 4, 1, 2), item(Items.EMERALD, 3, 1, 2), item(ModItems.GEMSTONE.get(), 2, 1, 1),
                         item(io.github.sirschrolli.kingdomsatwar.registry.Archaeology.ANCIENT_COIN.get(), 3, 1, 2), item(Items.SPYGLASS, 2, 1, 1),
                         item(Items.COMPASS, 2, 1, 1), item(Items.CLOCK, 1, 1, 1))));
+        // das Geisterdorf (3.3.11): was in den verlassenen Häusern blieb – Kerzen, Faden, ein Buch, Knochen, ein paar Münzen; im
+        // Opferstock der Kapelle ein wenig Silber und Gold, Kerzen, selten ein Smaragd oder ein Kristall
+        this.output.accept(ModLootTables.SITE_GHOST_VILLAGE, coins(LootTable.lootTable(), 1, 4, 0, 1, 0.0f)
+                .withPool(pool(2, 4, item(Items.CANDLE, 5, 1, 3), item(Items.STRING, 4, 1, 3), item(Items.BONE, 4, 1, 3),
+                        item(Items.PAPER, 3, 1, 3), item(Items.BOOK, 2, 1, 1), item(Items.WHEAT, 3, 1, 4), item(Items.GLASS_BOTTLE, 3, 1, 2),
+                        item(Items.IRON_NUGGET, 3, 1, 4), item(Items.PUMPKIN_SEEDS, 2, 1, 3), item(Items.COBWEB, 2, 1, 2),
+                        item(Items.CLOCK, 1, 1, 1), item(Items.NAME_TAG, 1, 1, 1))));
+        this.output.accept(ModLootTables.SITE_GHOST_CHAPEL, coins(LootTable.lootTable().withPool(crystals(6, 6)), 2, 6, 1, 3, 0.1f)
+                .withPool(pool(2, 4, item(Items.CANDLE, 5, 1, 4), item(Items.GOLD_NUGGET, 4, 2, 6), item(Items.BOOK, 2, 1, 2),
+                        item(Items.GLASS_BOTTLE, 2, 1, 2), item(Items.EMERALD, 1, 1, 1), item(Items.GOLD_INGOT, 1, 1, 1))));
         // Hexenbaum: Zutaten der Hexe
         this.output.accept(ModLootTables.SITE_WITCH_TREE, coins(LootTable.lootTable(), 1, 5, 0, 2, 0.05f)
                 .withPool(pool(3, 6, item(Items.GLASS_BOTTLE, 6, 1, 4), item(Items.REDSTONE, 5, 1, 4), item(Items.GLOWSTONE_DUST, 4, 1, 3),

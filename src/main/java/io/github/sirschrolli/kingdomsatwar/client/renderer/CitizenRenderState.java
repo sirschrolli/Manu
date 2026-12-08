@@ -21,4 +21,10 @@ public class CitizenRenderState extends HumanoidRenderState {
     public float rebel;
     /** Seit 3.0.4: Wie weit er besiegt am Boden sitzt und die Hände hebt (0..1, weich). */
     public float yielded;
+    /** Seit 3.3.11, nur bei den Geistern des Geisterdorfs: welcher Geist (-1: keiner). */
+    public int ghostRole = -1;
+    /** Wie sichtbar der Geist noch ist (1; beim Abschied bis 0). */
+    public float fade = 1.0f;
+    /** Wie weit der Geist gerade auf und ab schwebt (Blöcke). */
+    public float bob;
 }

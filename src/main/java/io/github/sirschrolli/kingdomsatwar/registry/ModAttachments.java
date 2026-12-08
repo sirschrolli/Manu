@@ -415,5 +415,9 @@ public final class ModAttachments {
             ATTACHMENTS.register("expedition_trails", () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.world.expedition.ExpeditionTrails::new)
                     .serialize(io.github.sirschrolli.kingdomsatwar.world.expedition.ExpeditionTrails.CODEC.fieldOf("trails")).build());
 
+    /** Welche Geister des Geisterdorfs ein Spieler zu Ende gehört hat (Bit je Geist; seit 3.3.11, bleibt nach dem Tod). */
+    public static final Supplier<AttachmentType<Integer>> GHOST_STORIES = ATTACHMENTS.register("ghost_stories",
+            () -> AttachmentType.builder(() -> 0).serialize(Codec.INT.fieldOf("heard")).copyOnDeath().build());
+
     private ModAttachments() {}
 }

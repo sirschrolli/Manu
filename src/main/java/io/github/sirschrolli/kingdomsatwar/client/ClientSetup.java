@@ -245,6 +245,9 @@ public final class ClientSetup {
         // seit 3.3.9: der Archäologe an seiner Grabung (Menschen-Modell der Bürger)
         event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Archaeology.ARCHAEOLOGIST.get(),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.ArchaeologistRenderer::new);
+        // seit 3.3.11: die Geister des Geisterdorfs (bleich und halb durchsichtig, Menschen-Modell der Bürger)
+        event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Ghosts.VILLAGE_GHOST.get(),
+                io.github.sirschrolli.kingdomsatwar.client.renderer.GhostRenderer::new);
         ModEntities.MAGES.values().forEach(type -> event.registerEntityRenderer(type.get(),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.mage.MageRenderer::new));
         event.registerEntityRenderer(ModEntities.MAGE_IMAGE.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.mage.MageRenderer::new);

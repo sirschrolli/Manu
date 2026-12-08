@@ -54,6 +54,7 @@ public class ModLanguageProvider extends LanguageProvider {
         TempleLang.register(this::text);         // seit 3.3.0: Fallentempel
         ArchaeologyLang.register(this::text);    // seit 3.3.9: Archäologie
         ExpeditionLang.register(this::text);     // seit 3.3.10: die verschollene Expedition
+        GhostLang.register(this::text);          // seit 3.3.11: das Geisterdorf
         TradeLang.register(this::text);
         BountyLang.register(this::text);
         RiddleLang.register(this::text);

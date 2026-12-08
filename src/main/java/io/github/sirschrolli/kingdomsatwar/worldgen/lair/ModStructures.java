@@ -549,6 +549,8 @@ public final class ModStructures {
                 case DIG_SITE -> spread(34, 11, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_027, castles);
                 // die Basislager der verschollenen Expedition (3.3.10): selten – jedes ist der Anfang einer langen Spur
                 case EXPEDITION -> spread(44, 14, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_029, castles);
+                // die Geisterdörfer (3.3.11): selten – im dunklen Wald, in der Taiga, im Nebelmoor findet man mit Glück eines
+                case GHOST_VILLAGE -> spread(40, 13, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_031, castles);
                 // die Bauwerke von 2.0 teilen sich je Dimension eine Verteilung (siehe unten)
                 default -> null;
             };

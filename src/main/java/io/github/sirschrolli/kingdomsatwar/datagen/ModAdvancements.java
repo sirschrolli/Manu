@@ -1033,6 +1033,17 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("adventure/last_diary", "adventure/expedition", vanilla(Items.WRITTEN_BOOK)).goal().when("found", p -> granted())
                 .text("The Last Diary", "Das letzte Tagebuch", "Follow the lost expedition to its last camp",
                         "Folge der verschollenen Expedition bis zu ihrem letzten Lager");
+        // das Geisterdorf (3.3.11): finden; alle fünf Geister bis zum Ende anhören (das meldet GhostStories); die Glocke für sie läuten
+        // (das meldet GhostBell)
+        node("adventure/ghost_village", "adventure/root", vanilla(Items.CARVED_PUMPKIN))
+                .when("visited", p -> p.visit("ghost_village"))
+                .text("Where the Mist Dwells", "Wo der Nebel wohnt", "Find a ghost village", "Finde ein Geisterdorf");
+        node("adventure/ghost_stories", "adventure/ghost_village", vanilla(Items.SOUL_LANTERN)).when("heard", p -> granted())
+                .text("Ghost Stories", "Geistergeschichten", "Hear all five ghosts of a ghost village tell their story at night",
+                        "Höre nachts alle fünf Geister eines Geisterdorfs ihre Geschichte erzählen");
+        node("adventure/ghost_rest", "adventure/ghost_stories", vanilla(Items.BELL)).goal().when("rested", p -> granted())
+                .text("Rest in Peace", "Ruhe in Frieden", "Ring the bell at night so that the ghosts of the village find rest",
+                        "Läute nachts die Glocke, damit die Geister des Dorfs Ruhe finden");
         // die Herberge (3.2.6): eine Nacht im gemieteten Zimmer durchschlafen (das meldet Inn)
         node("adventure/inn_rest", "adventure/root", io.github.sirschrolli.kingdomsatwar.registry.Inns.INN_REGISTER)
                 .when("rested", p -> granted())

@@ -463,6 +463,12 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
                 .add(net.minecraft.world.level.biome.Biomes.OLD_GROWTH_PINE_TAIGA).add(net.minecraft.world.level.biome.Biomes.OLD_GROWTH_SPRUCE_TAIGA)
                 .add(net.minecraft.world.level.biome.Biomes.PLAINS).add(net.minecraft.world.level.biome.Biomes.MEADOW)
                 .add(net.minecraft.world.level.biome.Biomes.SNOWY_PLAINS).add(OverworldBiomes.ROYAL_MEADOWS);
+        // die Geisterdörfer (3.3.11): in dunklen und alten Wäldern, in der Taiga, auf Ebenen und im Nebelmoor
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.GHOST_VILLAGE)).add(net.minecraft.world.level.biome.Biomes.DARK_FOREST)
+                .add(net.minecraft.world.level.biome.Biomes.PALE_GARDEN).add(net.minecraft.world.level.biome.Biomes.OLD_GROWTH_BIRCH_FOREST)
+                .add(net.minecraft.world.level.biome.Biomes.FOREST).add(net.minecraft.world.level.biome.Biomes.TAIGA)
+                .add(net.minecraft.world.level.biome.Biomes.OLD_GROWTH_SPRUCE_TAIGA).add(net.minecraft.world.level.biome.Biomes.PLAINS)
+                .add(OverworldBiomes.MIST_MOOR);
         // die Sandstürme (3.3.8): in der Wüste und auf den Tafelbergen
         this.tag(ModTags.Biomes.HAS_SANDSTORMS).add(net.minecraft.world.level.biome.Biomes.DESERT).add(net.minecraft.world.level.biome.Biomes.BADLANDS)
                 .add(net.minecraft.world.level.biome.Biomes.ERODED_BADLANDS).add(net.minecraft.world.level.biome.Biomes.WOODED_BADLANDS);

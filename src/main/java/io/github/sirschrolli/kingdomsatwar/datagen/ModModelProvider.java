@@ -388,6 +388,7 @@ public class ModModelProvider extends ModelProvider {
         TempleModels.registerItems(items);
         ArchaeologyModels.register(blocks, items);   // seit 3.3.9: Archäologie
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Expeditions.EXPEDITION_NOTE.get());   // seit 3.3.10: Aldrics Kartenblatt
+        flat(items, io.github.sirschrolli.kingdomsatwar.registry.Ghosts.VILLAGE_GHOST_SPAWN_EGG.get());   // seit 3.3.11: das Geister-Spawn-Ei
         NestModels.register(blocks);             // seit 3.3.4: das Spinnennest
         FungalModels.register(blocks);           // seit 3.3.5: die Pilzhöhle
         ClockworkModels.register(blocks);        // seit 3.3.6: das Uhrwerk
