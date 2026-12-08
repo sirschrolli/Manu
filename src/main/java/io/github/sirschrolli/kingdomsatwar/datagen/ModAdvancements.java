@@ -1025,6 +1025,14 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .when("crown", p -> p.has(io.github.sirschrolli.kingdomsatwar.registry.Archaeology.ANCIENT_CROWN.get()))
                 .text("Heir of the Old Kings", "Erbe der alten Könige", "Join the four pieces of the crown of the old kings",
                         "Füge die vier Bruchstücke der Krone der alten Könige zusammen");
+        // die verschollene Expedition (3.3.10): das Basislager finden; der Spur bis zum letzten Lager folgen (das meldet ExpeditionTrails)
+        node("adventure/expedition", "adventure/root", io.github.sirschrolli.kingdomsatwar.registry.Expeditions.EXPEDITION_NOTE)
+                .when("visited", p -> p.visit("expedition"))
+                .text("On Aldric's Trail", "Auf Aldrics Spuren", "Find the base camp of the lost expedition",
+                        "Finde das Basislager der verschollenen Expedition");
+        node("adventure/last_diary", "adventure/expedition", vanilla(Items.WRITTEN_BOOK)).goal().when("found", p -> granted())
+                .text("The Last Diary", "Das letzte Tagebuch", "Follow the lost expedition to its last camp",
+                        "Folge der verschollenen Expedition bis zu ihrem letzten Lager");
         // die Herberge (3.2.6): eine Nacht im gemieteten Zimmer durchschlafen (das meldet Inn)
         node("adventure/inn_rest", "adventure/root", io.github.sirschrolli.kingdomsatwar.registry.Inns.INN_REGISTER)
                 .when("rested", p -> granted())

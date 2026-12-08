@@ -53,6 +53,7 @@ public class ModLanguageProvider extends LanguageProvider {
         GlassworksLang.register(this::text);     // seit 3.2.14: Glasbläserei
         TempleLang.register(this::text);         // seit 3.3.0: Fallentempel
         ArchaeologyLang.register(this::text);    // seit 3.3.9: Archäologie
+        ExpeditionLang.register(this::text);     // seit 3.3.10: die verschollene Expedition
         TradeLang.register(this::text);
         BountyLang.register(this::text);
         RiddleLang.register(this::text);

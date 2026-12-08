@@ -80,6 +80,7 @@ final class PlaceLang {
         map.put("fallentempel", new String[] {"Trap Temple", "Fallentempel"});
         map.put("duenenruine", new String[] {"Dune Ruin", "Dünenruine"});
         map.put("ausgrabung", new String[] {"Dig Site", "Ausgrabung"});
+        map.put("expeditionslager", new String[] {"Expedition Base Camp", "Basislager der Expedition"});
         map.put("tiefer_kerker", new String[] {"Deep Dungeon", "Tiefer Kerker"});
         map.put("piratenschiff", new String[] {"Pirate Ship", "Piratenschiff"});
         map.put("piratenbucht", new String[] {"Pirate Bay", "Piratenbucht"});

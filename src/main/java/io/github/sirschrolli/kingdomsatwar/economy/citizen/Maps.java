@@ -21,10 +21,11 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import org.jspecify.annotations.Nullable;
 
 /** Karten des Kartografen: eine Schatzkarte mit Kreuz am Ziel und dem Gelände ringsum. */
-final class Maps {
+public final class Maps {
     private Maps() {}
 
-    static ItemStack explorerMap(ServerLevel overworld, BlockPos target, String nameKey) {
+    /** Eine Schatzkarte (Maßstab 1:4, das Gelände ringsum) mit einem roten X am Ziel, benannt nach {@code nameKey}. */
+    public static ItemStack explorerMap(ServerLevel overworld, BlockPos target, String nameKey) {
         ItemStack map = MapItem.create(overworld, target.getX(), target.getZ(), (byte) 2, true, true);
         MapItem.renderBiomePreviewMap(overworld, map);
         MapItemSavedData.addTargetDecoration(map, target, "+", MapDecorationTypes.TARGET_X);

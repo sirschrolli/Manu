@@ -58,10 +58,11 @@ public class LeanLootModifier extends LootModifier {
 
     /**
      * Schätze, die sich niemand nebenbei holt, bleiben, wie sie sind: seit 3.2.2 der Schatz einer Spiegelinsel (die alten Spiegel
-     * sind sehr selten, und man muss erst die eigenen Spiegelbilder besiegen).
+     * sind sehr selten, und man muss erst die eigenen Spiegelbilder besiegen), seit 3.3.10 Aldrics Truhe am Ende der Spur der
+     * verschollenen Expedition.
      */
     private static final java.util.Set<String> EARNED = java.util.Set.of("chests/site/mirror_treasure", "chests/site/dungeon_vault",
-            "chests/site/dungeon_locked");
+            "chests/site/dungeon_locked", "chests/site/expedition_last");
 
     /**
      * Seit 3.2.5: Was aus einer Truhe eines Dungeons kommt (auch ein Glücksfund obendrauf), trägt das Zeichen der Dungeonbeute – wer im

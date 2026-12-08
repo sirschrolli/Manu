@@ -180,6 +180,9 @@ public final class ModLootTables {
     public static final ResourceKey<LootTable> DIG_SITE_RARE = ResourceKey.create(Registries.LOOT_TABLE, KingdomsAtWar.id("archaeology/dig_site_rare"));
     public static final ResourceKey<LootTable> DUNE_RUIN_ARCHAEOLOGY = ResourceKey.create(Registries.LOOT_TABLE,
             KingdomsAtWar.id("archaeology/dune_ruin"));
+    /** Die verschollene Expedition (seit 3.3.10): die Vorräte in ihren Lagern und Aldrics Truhe im letzten. */
+    public static final ResourceKey<LootTable> SITE_EXPEDITION = site("expedition");
+    public static final ResourceKey<LootTable> SITE_EXPEDITION_LAST = site("expedition_last");
     /** Der Tiefe Kerker (seit 3.1.2): die Truhe jeder Ebene (mit der Tiefe besser) und die Schatzkammer zuunterst. */
     public static final ResourceKey<LootTable> SITE_DEEP_DUNGEON_1 = site("deep_dungeon_1");
     public static final ResourceKey<LootTable> SITE_DEEP_DUNGEON_2 = site("deep_dungeon_2");

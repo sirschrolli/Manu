@@ -410,5 +410,10 @@ public final class ModAttachments {
             "quest_sites", () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.quest.QuestSites::new)
                     .serialize(io.github.sirschrolli.kingdomsatwar.quest.QuestSites.CODEC.fieldOf("sites")).build());
 
+    /** Die Spuren der verschollenen Expedition: Basislager, Samen, wo die Lager liegen und welche gebaut sind (seit 3.3.10, an der Oberwelt). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.world.expedition.ExpeditionTrails>> EXPEDITIONS =
+            ATTACHMENTS.register("expedition_trails", () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.world.expedition.ExpeditionTrails::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.world.expedition.ExpeditionTrails.CODEC.fieldOf("trails")).build());
+
     private ModAttachments() {}
 }

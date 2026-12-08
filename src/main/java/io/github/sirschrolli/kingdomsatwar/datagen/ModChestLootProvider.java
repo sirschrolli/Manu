@@ -344,6 +344,23 @@ public class ModChestLootProvider implements LootTableSubProvider {
                         item(Items.MAP, 1, 1, 1), item(Items.BRUSH, 1, 1, 1)))
                 .withPool(ModArchaeologyLootProvider.tablets(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1)), 1)
                         .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.2f))));
+        // die verschollene Expedition (3.3.10): in den Lagern, was die Expedition zurückließ – Proviant, Fackeln, Papier, Schnur, selten
+        // ein Kompass oder ein Fernrohr; in Aldrics Truhe im letzten Lager sein Fund (immer ein Bruchstück der Krone der alten Könige),
+        // ein wenig Gold, Smaragde, alte Münzen, selten ein Kristall
+        this.output.accept(ModLootTables.SITE_EXPEDITION, coins(LootTable.lootTable(), 1, 5, 0, 1, 0.0f)
+                .withPool(pool(2, 5, item(Items.BREAD, 6, 1, 3), item(ModItems.BREAD_ROLL.get(), 4, 1, 3), item(Items.APPLE, 3, 1, 2),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKED_SAUSAGE.get(), 3, 1, 2), item(Items.TORCH, 5, 2, 6),
+                        item(Items.PAPER, 4, 1, 4), item(Items.STRING, 3, 1, 3), item(Items.LEATHER, 3, 1, 2), item(Items.INK_SAC, 2, 1, 2),
+                        item(Items.FEATHER, 2, 1, 3), item(Items.MAP, 1, 1, 1), item(Items.COMPASS, 1, 1, 1), item(Items.SPYGLASS, 1, 1, 1))));
+        this.output.accept(ModLootTables.SITE_EXPEDITION_LAST, coins(LootTable.lootTable().withPool(crystals(10, 6)), 2, 8, 1, 4, 0.2f)
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.Archaeology.CROWN_CIRCLET.get()))
+                        .add(LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.Archaeology.CROWN_SPIKE.get()))
+                        .add(LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.Archaeology.CROWN_GEM.get()))
+                        .add(LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.Archaeology.CROWN_LILY.get())))
+                .withPool(pool(2, 4, item(Items.GOLD_INGOT, 4, 1, 2), item(Items.EMERALD, 3, 1, 2), item(ModItems.GEMSTONE.get(), 2, 1, 1),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.Archaeology.ANCIENT_COIN.get(), 3, 1, 2), item(Items.SPYGLASS, 2, 1, 1),
+                        item(Items.COMPASS, 2, 1, 1), item(Items.CLOCK, 1, 1, 1))));
         // Hexenbaum: Zutaten der Hexe
         this.output.accept(ModLootTables.SITE_WITCH_TREE, coins(LootTable.lootTable(), 1, 5, 0, 2, 0.05f)
                 .withPool(pool(3, 6, item(Items.GLASS_BOTTLE, 6, 1, 4), item(Items.REDSTONE, 5, 1, 4), item(Items.GLOWSTONE_DUST, 4, 1, 3),

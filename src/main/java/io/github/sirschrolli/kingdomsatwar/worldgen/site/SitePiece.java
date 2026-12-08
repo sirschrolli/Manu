@@ -144,6 +144,7 @@ public class SitePiece extends StructurePiece {
             case TRAP_TEMPLE -> TrapTemple.build(b, this);
             case DUNE_RUIN -> DuneRuin.build(b, this);
             case DIG_SITE -> DigSite.build(b, this);
+            case EXPEDITION -> ExpeditionCamp.build(b, this);
             default -> Wonders.build(this.kind, b, this);
         }
         b.finish();

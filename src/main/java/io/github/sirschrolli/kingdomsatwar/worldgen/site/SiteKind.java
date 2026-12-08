@@ -265,7 +265,13 @@ public enum SiteKind implements StringRepresentable {
      * Mosaikboden, eine Grundmauer, ein Grab, Verdächtiges für den Pinsel –, dazu das Zelt der Grabung, der Abraum mit dem Sieb und der
      * Feldtisch des Archäologen ({@link DigSite}). Zuletzt gebaut.
      */
-    DIG_SITE(GenerationStep.Decoration.TOP_LAYER_MODIFICATION);
+    DIG_SITE(GenerationStep.Decoration.TOP_LAYER_MODIFICATION),
+    /**
+     * Das Basislager der verschollenen Expedition (seit 3.3.10): zwei Zelte, die Feuerstelle, die Flagge, Aldrics Tagebuch und das
+     * erste Kartenblatt – der Anfang einer Spur aus vier Lagern ({@link ExpeditionCamp}; die drei weiteren entstehen erst, wenn jemand
+     * ihr Kartenblatt entziffert hat). Zuletzt gebaut.
+     */
+    EXPEDITION(GenerationStep.Decoration.TOP_LAYER_MODIFICATION);
 
     public static final Codec<SiteKind> CODEC = StringRepresentable.fromEnum(SiteKind::values);
 

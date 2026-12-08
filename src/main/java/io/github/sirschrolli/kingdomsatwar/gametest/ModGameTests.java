@@ -290,6 +290,7 @@ public final class ModGameTests {
         QuicksandGameTests.init(); // seit 3.3.7: Treibsand in freier Natur
         SandstormGameTests.init(); // seit 3.3.8: Sandstürme und wandernde Dünen
         ArchaeologyGameTests.init(); // seit 3.3.9: Archäologie
+        ExpeditionGameTests.init();  // seit 3.3.10: die verschollene Expedition
         TradeGameTests.init();    // seit 2.3: Handel
         BountyGameTests.init();    // seit 2.3.2: gesuchte Banditen
         BloodMoonGameTests.init(); // seit 2.4.0: der Blutmond
@@ -497,6 +498,7 @@ public final class ModGameTests {
         QuicksandGameTests.register(event, environment);
         SandstormGameTests.register(event, environment);
         ArchaeologyGameTests.register(event, environment);
+        ExpeditionGameTests.register(event, environment);
         TradeGameTests.register(event, environment);
         BountyGameTests.register(event, environment);
         BloodMoonGameTests.register(event);

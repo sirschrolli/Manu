@@ -547,6 +547,8 @@ public final class ModStructures {
                 case DUNE_RUIN -> spread(14, 5, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_025, castles);
                 // die Ausgrabungen (3.3.9): auf Wiesen, Ebenen, Savannen, in Wüsten und auf Tafelbergen – etwa so oft wie der Tiefe Kerker
                 case DIG_SITE -> spread(34, 11, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_027, castles);
+                // die Basislager der verschollenen Expedition (3.3.10): selten – jedes ist der Anfang einer langen Spur
+                case EXPEDITION -> spread(44, 14, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_029, castles);
                 // die Bauwerke von 2.0 teilen sich je Dimension eine Verteilung (siehe unten)
                 default -> null;
             };
