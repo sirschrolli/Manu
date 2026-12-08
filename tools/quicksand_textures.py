@@ -62,19 +62,84 @@ def quicksand() -> Image.Image:
     return Image.fromarray(sheet, "RGBA")
 
 
+# Morast (3.3.7): nasser, fast schwarzer Schlamm, etwas wärmer als der gewöhnliche – glatter als Sand, mit nassem Glanz
+MUD_RAMP = [(0.0, (42, 36, 36)), (0.3, (58, 50, 48)), (0.5, (71, 62, 57)), (0.7, (84, 74, 67)), (0.88, (106, 96, 86)),
+            (1.0, (156, 146, 128))]
+MUD_SEED = 33307
+# zwei Blasen: Stelle (x, y) und wann sie aufsteigt (Anteil des Umlaufs)
+BUBBLES = [(4.5, 5.5, 0.0), (11.5, 11.0, 0.5)]
+
+
+def _mud_ramp(heat: np.ndarray) -> np.ndarray:
+    xs = [p[0] for p in MUD_RAMP]
+    return np.stack([np.interp(heat, xs, [c[1][j] for c in MUD_RAMP]) for j in range(3)], -1)
+
+
+def mud_grains() -> np.ndarray:
+    """Der Schlamm: ruhiger als Sand – fast überall die Mitte, nur hier und da etwas dunkler oder heller (nasse Klumpen)."""
+    rnd = random.Random(MUD_SEED)
+    out = np.zeros((N, N))
+    for y in range(N):
+        for x in range(N):
+            r = rnd.random()
+            out[y, x] = 0.26 if r < 0.1 else 0.4 if r < 0.35 else 0.6 if r > 0.85 else 0.48
+    return out
+
+
+def quagmire() -> Image.Image:
+    """Die Bildfolge: der Schlamm, darüber ein matter, nasser Glanz, der langsam wandert, und zwei Blasen, die aufsteigen, sich weiten
+    und platzen (nahtlos über 16 Bilder)."""
+    yy, xx = np.mgrid[0:N, 0:N].astype(float)
+    base = mud_grains()
+    sheet = np.zeros((N * FRAMES, N, 4), dtype=np.uint8)
+    for f in range(FRAMES):
+        t = f / FRAMES
+        u = 2 * math.pi * xx / N
+        v = 2 * math.pi * yy / N
+        a = np.sin(u + v + 2 * math.pi * t + 0.8 * np.sin(v - 2 * math.pi * t))
+        b = np.sin(u - v + 0.7 * np.sin(u + 2 * math.pi * t) + math.pi / 4)
+        field = 0.5 * (a + b)
+        sheen = np.clip(field, 0, 1) ** 5                      # ein schmaler, nasser Glanz
+        heat = base + 0.42 * sheen
+        for bx, by, phase in BUBBLES:
+            p = (t - phase) % 1.0
+            if p < 0.4:
+                # die Blase steigt auf und weitet sich: ein heller Ring, innen dunkel
+                s = p / 0.4
+                r = 0.6 + 1.6 * s
+                dx = np.minimum(np.abs(xx + 0.5 - bx), N - np.abs(xx + 0.5 - bx))
+                dy = np.minimum(np.abs(yy + 0.5 - by), N - np.abs(yy + 0.5 - by))
+                d = np.sqrt(dx * dx + dy * dy)
+                ring = np.clip(1 - np.abs(d - r) / 0.7, 0, 1) * (1 - 0.6 * s)
+                inner = np.clip(1 - d / max(r, 0.6), 0, 1) * 0.15
+                heat = heat + 0.5 * ring - inner
+            elif p < 0.5:
+                # geplatzt: ein paar dunkle Spritzer, die gleich vergehen
+                dx = np.minimum(np.abs(xx + 0.5 - bx), N - np.abs(xx + 0.5 - bx))
+                dy = np.minimum(np.abs(yy + 0.5 - by), N - np.abs(yy + 0.5 - by))
+                d = np.sqrt(dx * dx + dy * dy)
+                heat = heat - 0.12 * np.clip(1 - np.abs(d - 2.4) / 0.8, 0, 1)
+        rgb = _mud_ramp(np.clip(heat, 0, 1))
+        alpha = np.full((N, N, 1), 255.0)
+        sheet[f * N:(f + 1) * N] = np.clip(np.concatenate([rgb, alpha], -1), 0, 255).astype(np.uint8)
+    return Image.fromarray(sheet, "RGBA")
+
+
 def build(put) -> None:
     put("block/quicksand", quicksand())
+    put("block/quagmire", quagmire())
 
 
 if __name__ == "__main__":
-    img = quicksand()
     out = sys.argv[1] if len(sys.argv) > 1 else "quicksand.png"
-    frames = [img.crop((0, k * N, N, (k + 1) * N)) for k in (0, 4, 8, 12)]
-    sheet = Image.new("RGBA", (len(frames) * (N * 3 * 8 + 8), N * 3 * 8), (60, 60, 70, 255))
-    for i, fr in enumerate(frames):
-        tile = Image.new("RGBA", (N * 3, N * 3))
-        for ty in range(3):
-            for tx in range(3):
-                tile.paste(fr, (tx * N, ty * N))
-        sheet.paste(tile.resize((N * 3 * 8, N * 3 * 8), Image.NEAREST), (i * (N * 3 * 8 + 8), 0))
+    rows = [quicksand(), quagmire()]
+    sheet = Image.new("RGBA", (4 * (N * 3 * 8 + 8), len(rows) * (N * 3 * 8 + 8)), (60, 60, 70, 255))
+    for row, img in enumerate(rows):
+        frames = [img.crop((0, k * N, N, (k + 1) * N)) for k in (0, 4, 8, 12)]
+        for i, fr in enumerate(frames):
+            tile = Image.new("RGBA", (N * 3, N * 3))
+            for ty in range(3):
+                for tx in range(3):
+                    tile.paste(fr, (tx * N, ty * N))
+            sheet.paste(tile.resize((N * 3 * 8, N * 3 * 8), Image.NEAREST), (i * (N * 3 * 8 + 8), row * (N * 3 * 8 + 8)))
     sheet.save(out)

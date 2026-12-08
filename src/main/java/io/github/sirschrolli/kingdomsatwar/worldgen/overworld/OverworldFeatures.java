@@ -15,6 +15,7 @@ import io.github.sirschrolli.kingdomsatwar.worldgen.overworld.feature.IcicleFeat
 import io.github.sirschrolli.kingdomsatwar.worldgen.overworld.feature.MoorTreeFeature;
 import io.github.sirschrolli.kingdomsatwar.worldgen.overworld.feature.OasisFeature;
 import io.github.sirschrolli.kingdomsatwar.worldgen.overworld.feature.PalmFeature;
+import io.github.sirschrolli.kingdomsatwar.worldgen.overworld.feature.QuicksandFeature;
 import io.github.sirschrolli.kingdomsatwar.worldgen.overworld.feature.ReedBedFeature;
 import io.github.sirschrolli.kingdomsatwar.worldgen.overworld.feature.ReefFeature;
 import io.github.sirschrolli.kingdomsatwar.worldgen.overworld.feature.SpireFeature;
@@ -229,6 +230,10 @@ public final class OverworldFeatures {
     static final Entry MOOR_BOULDERS = own(LOCAL, "mist_moor/boulders", () -> new BoulderFeature(Blocks.COBBLESTONE.defaultBlockState(),
             Blocks.MOSSY_COBBLESTONE.defaultBlockState(), 0.6f, Blocks.MOSSY_COBBLESTONE.defaultBlockState(), 0.0f,
             Blocks.MOSS_CARPET.defaultBlockState(), 1.2f, 2.2f, false), ground(rare(4), 0));
+    /** Seit 3.3.7: Morast im Nebelmoor (häufiger als im Sumpf), am Rand Farn. */
+    static final Entry MOOR_QUAGMIRE = own(LOCAL, "mist_moor/quagmire", () -> new QuicksandFeature(
+            state(io.github.sirschrolli.kingdomsatwar.registry.TempleGear.QUAGMIRE), Blocks.FERN.defaultBlockState(), state(ModBlocks.PEAT), 0.25f),
+            ground(rare(5), 0));
 
     // --- unter Überhängen ---
     static final Entry FROST_ICICLES = own(UNDERGROUND, "frost_peaks/icicles", () -> new IcicleFeature(24), anywhere(count(3)));
@@ -374,6 +379,16 @@ public final class OverworldFeatures {
     static final Entry STD_MEADOW_BOULDERS = own(LOCAL, "standard/meadow/boulders", () -> new BoulderFeature(Blocks.STONE.defaultBlockState(),
             Blocks.CALCITE.defaultBlockState(), 0.3f, Blocks.ANDESITE.defaultBlockState(), 0.08f, Blocks.AIR.defaultBlockState(), 1.0f, 2.0f,
             false), ground(rare(7), 0));
+
+    // --- Treibsand (seit 3.3.7) ---
+    /** Treibsand in der Wüste: bündig im Sand, am Rand verdorrte Büsche, manchmal ein Schädel … */
+    static final Entry STD_DESERT_QUICKSAND = own(LOCAL, "standard/desert/quicksand", () -> new QuicksandFeature(
+            state(io.github.sirschrolli.kingdomsatwar.registry.TempleGear.QUICKSAND), Blocks.DEAD_BUSH.defaultBlockState(),
+            Blocks.SANDSTONE.defaultBlockState(), 0.3f), ground(rare(10), 0));
+    /** … und Morast im Sumpf und im Mangrovensumpf, am Rand Farn. */
+    static final Entry STD_SWAMP_QUAGMIRE = own(LOCAL, "standard/swamp/quagmire", () -> new QuicksandFeature(
+            state(io.github.sirschrolli.kingdomsatwar.registry.TempleGear.QUAGMIRE), Blocks.FERN.defaultBlockState(), Blocks.MUD.defaultBlockState(),
+            0.2f), ground(rare(8), 0));
 
     // --- unter Überhängen ---
     static final Entry STD_ICICLES = own(UNDERGROUND, "standard/peaks/icicles", () -> new IcicleFeature(20), anywhere(count(2)));
@@ -637,6 +652,7 @@ public final class OverworldFeatures {
         builder.addFeature(VEGETATION, VegetationPlacements.PATCH_FIREFLY_BUSH_SWAMP);
         builder.addFeature(VEGETATION, VegetationPlacements.PATCH_FIREFLY_BUSH_NEAR_WATER_SWAMP);
         builder.addFeature(VEGETATION, AquaticPlacements.SEAGRASS_SWAMP);
-        return finish(builder, MOOR_POOLS, MOOR_BOULDERS, MOOR_DEAD_TREES, MOOR_BIRCHES, MOOR_PALE_OAKS, MOOR_REEDS, MOOR_FERNS, MOOR_MOONFLOWERS);
+        return finish(builder, MOOR_POOLS, MOOR_BOULDERS, MOOR_QUAGMIRE, MOOR_DEAD_TREES, MOOR_BIRCHES, MOOR_PALE_OAKS, MOOR_REEDS, MOOR_FERNS,
+                MOOR_MOONFLOWERS);
     }
 }

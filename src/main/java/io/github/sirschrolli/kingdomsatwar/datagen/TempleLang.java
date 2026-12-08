@@ -48,5 +48,14 @@ final class TempleLang {
         text.add("death.attack.kingdomsatwar.quicksand", "%1$s was swallowed by quicksand", "%1$s wurde vom Treibsand verschluckt");
         text.add("death.attack.kingdomsatwar.quicksand.player", "%1$s was swallowed by quicksand while fleeing %2$s",
                 "%1$s wurde auf der Flucht vor %2$s vom Treibsand verschluckt");
+        // seit 3.3.7: der Morast der Sümpfe
+        text.add("block.kingdomsatwar.quagmire", "Quagmire", "Morast");
+        text.add("lore.kingdomsatwar.quagmire.1", "Wet black mud with a dull sheen – now and then a bubble rises",
+                "Nasser, schwarzer Schlamm mit mattem Glanz – hin und wieder steigt eine Blase auf");
+        text.add("lore.kingdomsatwar.quagmire.2", "Whoever stands still sinks; jump to fight your way up",
+                "Wer stehen bleibt, versinkt; springen, um sich herauszukämpfen");
+        text.add("death.attack.kingdomsatwar.quagmire", "%1$s sank into the quagmire", "%1$s versank im Morast");
+        text.add("death.attack.kingdomsatwar.quagmire.player", "%1$s sank into the quagmire while fleeing %2$s",
+                "%1$s versank auf der Flucht vor %2$s im Morast");
     }
 }

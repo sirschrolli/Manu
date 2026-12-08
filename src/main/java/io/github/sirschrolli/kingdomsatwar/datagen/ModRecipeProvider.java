@@ -2508,6 +2508,11 @@ public class ModRecipeProvider extends RecipeProvider {
                 .requires(net.minecraft.world.level.block.Blocks.SAND, 4).requires(Items.WATER_BUCKET)
                 .unlockedBy(getHasName(net.minecraft.world.level.block.Blocks.SAND), has(net.minecraft.world.level.block.Blocks.SAND))
                 .save(output, key("quicksand"));
+        // seit 3.3.7: Morast – vier Schlamm mit einem Eimer Wasser verrührt (der Eimer bleibt)
+        shapeless(RecipeCategory.BUILDING_BLOCKS, io.github.sirschrolli.kingdomsatwar.registry.TempleGear.QUAGMIRE.get(), 4)
+                .requires(net.minecraft.world.level.block.Blocks.MUD, 4).requires(Items.WATER_BUCKET)
+                .unlockedBy(getHasName(net.minecraft.world.level.block.Blocks.MUD), has(net.minecraft.world.level.block.Blocks.MUD))
+                .save(output, key("quagmire"));
         // seit 3.3.4: Seide – neun Fäden zu einem Seidenblock (und zurück); ein Kokon aus zwei Seidenblöcken um einen Knochen
         Item silk = io.github.sirschrolli.kingdomsatwar.registry.NestGear.SILK_BLOCK.get().asItem();
         shaped(RecipeCategory.BUILDING_BLOCKS, silk)

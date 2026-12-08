@@ -413,6 +413,8 @@ final class Showcase {
                         FungalShowcase.pilzhoehlen(steps);
                     } else if (scene.equals("uhrwerk")) {
                         ClockworkShowcase.uhrwerk(steps);
+                    } else if (scene.equals("treibsand")) {
+                        QuicksandShowcase.treibsand(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {

@@ -279,6 +279,8 @@ final class TempleModels {
 
         // seit 3.3.3: der Treibsand – ein Würfel mit dem eigenen, sich langsam regenden Sandbild
         blocks.createTrivialCube(TempleGear.QUICKSAND.get());
+        // seit 3.3.7: der Morast – ebenso, mit dem eigenen, nass glänzenden Schlammbild
+        blocks.createTrivialCube(TempleGear.QUAGMIRE.get());
     }
 
     static void registerItems(ItemModelGenerators items) {

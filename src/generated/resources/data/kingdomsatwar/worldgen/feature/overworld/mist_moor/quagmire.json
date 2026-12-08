@@ -1,0 +1,7 @@
+{
+  "type": "kingdomsatwar:quicksand",
+  "floor": "kingdomsatwar:peat",
+  "rim": "minecraft:fern",
+  "sink": "kingdomsatwar:quagmire",
+  "skull_chance": 0.25
+}

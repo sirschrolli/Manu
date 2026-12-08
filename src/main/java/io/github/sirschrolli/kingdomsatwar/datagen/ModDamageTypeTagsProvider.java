@@ -47,5 +47,9 @@ public class ModDamageTypeTagsProvider extends DamageTypeTagsProvider {
         this.tag(DamageTypeTags.BYPASSES_ARMOR).add(ModDamageTypes.QUICKSAND);
         this.tag(DamageTypeTags.BYPASSES_SHIELD).add(ModDamageTypes.QUICKSAND);
         this.tag(DamageTypeTags.NO_KNOCKBACK).add(ModDamageTypes.QUICKSAND);
+        // … und der Morast (3.3.7) ebenso
+        this.tag(DamageTypeTags.BYPASSES_ARMOR).add(ModDamageTypes.QUAGMIRE);
+        this.tag(DamageTypeTags.BYPASSES_SHIELD).add(ModDamageTypes.QUAGMIRE);
+        this.tag(DamageTypeTags.NO_KNOCKBACK).add(ModDamageTypes.QUAGMIRE);
     }
 }

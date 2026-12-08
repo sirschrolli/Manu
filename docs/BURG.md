@@ -382,3 +382,21 @@ ein Wesen, `SpoilsEvents.stopTime`: Langsamkeit V für `WATCH_TICKS` 40 an allen
 Bosse Langsamkeit II –, dann `WATCH_PAUSE` 600); Bilder in `tools/dungeon_spoils_textures.py`, plastisch per `tools/relief_models.py`.
 Spieltests `clockwork_spring_plate`, `clockwork_soldier`, `clockwork_roller`, `dungeon_spoils_clockwork`, `miniboss_sentinel_*`,
 `miniboss_clockmaker_*`, `dungeon_monster_*`. Vorführung: `uhrwerk`.
+
+## Treibsand in freier Natur (3.3.7)
+
+**Das Feature** `worldgen/overworld/feature/QuicksandFeature` (Typ `kingdomsatwar:quicksand`; `sink`, `rim`, `floor`, `skull_chance`):
+eine bis drei ineinanderliegende Ellipsen um den Ursprung (höchstens `REACH` 6 Blöcke), je nach Abstand zur Mitte `DEPTH` 3, zwei oder
+ein Block tief, bündig mit dem Gelände (eine Stufe höher wird abgetragen, höchstens ein Drittel der Fläche); darunter `floor`, wo kein
+fester Boden ist. Es entsteht nur auf trockenem, ebenem Boden (`Kit.ground`), nie im Wasser und nicht, wenn ein Bauteil irgendeines
+Bauwerks näher als `STRUCTURE_MARGIN` 8 Blöcke liegt (`nearStructure` liest wie `VillageClearing` nur Chunks, die schon bereitstehen);
+am Rand zu 16 % `rim` (wo er wachsen kann), zu `skull_chance` ein Skelettschädel. In `OverworldFeatures` (Schritt
+`LOCAL_MODIFICATIONS`, mit dem Dorfabstand aller Felsen und Teiche): `standard/desert/quicksand` (Treibsand, verdorrter Busch,
+Sandstein, 30 %, `rare(10)`) und `standard/swamp/quagmire` (Morast, Farn, Schlamm, 20 %, `rare(8)`) über `StandardBiomes` für Wüste,
+Sumpf und Mangrovensumpf, `mist_moor/quagmire` (Morast, Farn, Torf, 25 %, `rare(5)`) im Nebelmoor. **Die Blöcke:**
+`block/QuicksandBlock` bekommt eine eigene Todesart je Block (`ModDamageTypes.QUAGMIRE` „… versank im Morast“, wie der Treibsand durch
+Rüstung und Schild, ohne Rückstoß), seine Partikel und Geräusche nimmt er vom Block selbst, und `animateTick` lässt hin und wieder ein
+Korn von der freien Fläche springen; `TempleGear.QUAGMIRE` (`quagmire`: Schlammgeräusche, mit der Schaufel, gibt sich selbst; Rezept
+vier Schlamm und ein Eimer Wasser zu vier). Bild `block/quagmire` (16 Bilder: nasser Glanz und zwei Blasen) in
+`tools/quicksand_textures.py`. Spieltests `quicksand_wild` (alle drei Features: bündig, höchstens drei tief, fester Grund, nicht im
+Wasser), `quicksand_quagmire`, dazu `overworld_features` und `standard_biomes`. Vorführung: `treibsand`.

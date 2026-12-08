@@ -8,6 +8,12 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.3.7 – Treibsand in freier Natur.** In der Wüste liegt jetzt hier und da **Treibsand** – bündig im Sand und kaum von ihm zu
+> unterscheiden, in der Mitte drei Blöcke tief. Wer hineintritt, sinkt ein; wer stehen bleibt, versinkt; mit Springen kämpft man sich
+> heraus. Am Rand stehen verdorrte Büsche, manchmal liegt dort ein Schädel, und wer genau hinsieht, sieht hin und wieder ein paar Körner
+> springen. In Sümpfen, Mangrovensümpfen und im Nebelmoor lauert dasselbe als **Morast**: nasser, schwarzer Schlamm, über den ein
+> matter Glanz zieht und in dem Blasen aufsteigen. Den Morast kann man auch selbst anrühren.
+>
 > **3.3.6 – Das Uhrwerk.** Auf Gipfeln, Bergwiesen und windigen Hügeln steht jetzt ein neuer Dungeon-Eingang: das **Zahnradtor**
 > mit Pfeilern aus Uhrwerk und einem Zifferblatt im Sturz, links und rechts ein mannshohes Zahnrad aus Kupfer, daneben dampfende
 > Schlote. Dahinter liegt eine eigene Welt – **Bronzewerk**, **Kupferstollen** oder **Uhrensaal** – mit Zahnradkammern,
@@ -687,6 +693,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Treibsand in freier Natur** (seit 3.3.7): Treibsand in der Wüste (etwa in jedem zehnten Chunk ein Versuch), Morast im Sumpf und im Mangrovensumpf (jeder achte) und im Nebelmoor (jeder fünfte) – unregelmäßige Flächen bündig mit dem Gelände, in der Mitte drei Blöcke tief, darunter fester Grund (Sandstein, Schlamm, Torf); am Rand verdorrte Büsche oder Farn, manchmal ein Schädel; nur auf ebenem, trockenem Boden, nie im Wasser, mit Abstand zu Bauwerken und Dörfern; beide Blöcke regen sich (hin und wieder springen Körner oder Schlammspritzer auf); der Morast mit eigener Todesmeldung, aus vier Schlamm und einem Eimer Wasser zu vier Morast | ✅ fertig |
 | **Das Uhrwerk** (seit 3.3.6): eine achte Dungeonart auf Gipfeln, Bergwiesen und windigen Hügeln mit eigener Welt (Zahnradtor mit Pfeilern aus Uhrwerk, Sturz aus Uhrbronze und einem Zifferblatt, zwei großen Zahnrädern aus Kupfer, dampfenden Schloten und Laternen auf Bronzepfosten; drei Bauweisen: Bronzewerk, Kupferstollen, Uhrensaal; acht Kammern: Zahnradkammer, Pendelhalle, Uhrenkammer, Werkstatt des Uhrmachers, Dampfkammer, Glockenstube, Spieluhr, das Lager des Uhrmachers; weiße Asche und Funken im bernsteinbraunen Dunst, Rumpeln, Zischen und Mahlen, die Musik der steinigen Gipfel); Gegner: Aufziehsoldat (Federstoß, Wirbel, läuft ab und nimmt dann anderthalbfachen Schaden), Zahnradroller (rollt an, prallt an Wänden ab, Funkenschlag lähmt), Skelett, Funkenkobold, selten ein Zombie; Sprungfedern (schleudern fünf Blöcke hoch und voran, fangen jeden Sturz, wer schleicht, geht vorsichtig darüber) – in den Kammern, im Garten des Uhrmachers und auf dem Grund der Spalten; Dampfdüsen (verbrühen, schwächen, werfen hoch), in den Grubenfallen glühen Kohlen unter Gittern; Wächter: der Messingwächter (Dampfstoß, Sägespur, Dampfschlote, ruft Zahnradroller, in Rage der Magnetsog), Endgegner: der Uhrmacher (Zeitsprung, Zeitstillstand, Zahnradregen, ruft Aufziehsoldaten, in Rage der Mitternachtsschlag), beide mit eigener Bossleiste, Spawn-Ei, Erfolg, der Uhrmacher mit Trophäe; Beute: der Aufziehschlüssel (wie ein Schwert, 7,5 Schaden; jeder Treffer zieht ihn auf, der vierte schnellt los: +6 Schaden, schleudert fort, Langsamkeit III 2 s) und die Taschenuhr (am Gürtel, 4 % schneller; trifft dich ein Gegner, stehen alle Feinde in 5 Blöcken 2 s fast still – Wächter und Bosse nur verlangsamt –, dann ruht sie 30 s); Sprungfeder zum Selberbauen | ✅ fertig |
 | **Die Pilzhöhlen** (seit 3.3.5): eine siebte Dungeonart auf Pilzinseln und in den alten Riesentaigas mit eigener Welt (Sporentor zwischen einem roten und einem braunen Riesenpilz, mit Leuchtkappen, Bovisten und einem Hexenring; drei Bauweisen: Myzelgrotte, Moosgrotte, Pilzruine; acht Kammern: Riesenpilzhain, Sporenkammer, Leuchtgrotte, Hexenküche, Pilzzucht, Moosweiher, Myzelschleier, das Lager des verirrten Sammlers; Sporen und Asche im türkisgrauen Dunst, die Musik der üppigen Höhlen); Gegner: Sporenbovist (Sporenwolke, Sporenstoß, platzt beim Sterben), Schreitpilz (Hutschlag, Wurzelgriff, wächst auf Myzel und Moos nach), Sumpfskelett, Schleim, selten ein Zombie; Riesenboviste (puffen Übelkeit und schwere Beine in drei Blöcken Umkreis, wenn man sie anstößt, schlägt, beschießt oder auf sie fällt – weich wie Heu –, und wachsen nach 12 s nach); Fallendüsen voller Sporen, auf dem Grund der Fallgruben Boviste; Wächter: der Pilzkoloss (Sporenstampfer, Sporenblüte, Wurzelriss, ruft Sporenboviste, in Rage der Sporensturm), Endgegnerin: die Myzelmutter (Myzelriss, Glimmblüte, Fadenkokon, ruft Schreitpilze, in Rage die Sporennova), beide mit eigener Bossleiste, Spawn-Ei, Erfolg, die Mutter mit Trophäe; Beute: die Sporenkeule (8 Schaden, langsam; schwächt 4 s, wer unter ihr fällt, dessen Sporen heilen den Träger um 1,5 Herzen und die Gefährten in 6 Blöcken um 1 Herz) und das Myzelamulett (+1 Herz, Übelkeit wirkt nur von Bossen, auf Erde, Moos und Myzel ein halbes Herz alle 2 s); Riesenbovist zum Selberbauen | ✅ fertig |
 | **Das Spinnennest** (seit 3.3.4): eine sechste Dungeonart in dunklen Wäldern, im Blassen Garten und im Dschungel mit eigener Welt (Seidentor aus Lehmziegeln unter Mangrovenwurzeln, mit Netzen, Kokons und Gelegen; drei Bauweisen: Wurzelnest, Seidengrotte, verlassener Stollen; acht Kammern: Brutkammer, Kokonhalle, Vorratskammer, Netzgewölbe, Knochengrube, Seidenkammer, Wurzelkammer, das Lager der Verschollenen; Netze in allen Ecken, Moderdunst, Tropfsteinmusik); Gegner: Spinne, Höhlenspinne, Spinnling (im Schwarm, Sprung, Giftbiss, ruft die Brut), Weberin (spuckt Netze, spannt eine Netzfalle um ihr Ziel, hält Abstand), selten ein Wiedergänger; Spinneneier (schlüpfen, wenn ein Spieler bis auf drei Blöcke herankommt oder sie berührt: zwei, drei Spinnlinge) und Kokons (hängend oder liegend, manchmal kriecht eine Höhlenspinne heraus); Wächter: der Spinnenritter (Abseilen, Netzwurf, Giftstoß, Brut, in Rage der Seidensturm), Endgegner: die Spinnenkönigin (Giftfontänen, Netzgefängnis, Brut, Seidenzug, in Rage die Giftwolke), beide mit eigener Bossleiste, Spawn-Ei, Erfolg, die Königin mit Trophäe; Beute: der Giftzahn (Dolch, vergiftet 4 s, +2 Schaden gegen Vergiftete) und der Ring der Weberin (Spinnweben halten nicht fest, Gift wirkt nur von Bossen, vier Blöcke tiefer fallen ohne Schaden); Seidenblock (9 Fäden), Kokon zum Selberbauen | ✅ fertig |
@@ -967,6 +974,24 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.3.7: Treibsand in freier Natur
+
+**Treibsand in der Wüste.** Den Treibsand gibt es seit 3.3.3 im Fallentempel und im Sandgrab – jetzt liegt er auch draußen: In der
+Wüste trifft man hier und da (etwa in jedem zehnten Chunk ein Versuch) auf eine unregelmäßige Fläche Treibsand, bündig mit dem Sand und
+auf den ersten Blick kaum von ihm zu unterscheiden – nur etwas dunkler, und wer genau hinsieht, sieht helle Ringe langsam darüber ziehen
+und hin und wieder ein paar Körner aufspringen. In der Mitte ist sie drei Blöcke tief, zum Rand hin zwei und einen; darunter liegt
+Sandstein, damit niemand in eine Höhle hindurchsinkt. Am Rand stehen verdorrte Büsche, und manchmal liegt dort ein Schädel – eine
+Warnung. Wer hineintritt, sinkt ein: langsam, solange er sich bewegt, schneller, wer stehen bleibt; vorwärts kommt man nur mühsam, mit
+Springen kämpft man sich ein Stück herauf, und am Rand steigt man hinaus. Ist der Kopf unten, erstickt man. Monster meiden ihn.
+
+**Morast in den Sümpfen.** Im Sumpf und im Mangrovensumpf (etwa in jedem achten Chunk ein Versuch) und im Nebelmoor (in jedem
+fünften) lauert dasselbe als **Morast**: nasser, fast schwarzer Schlamm, dunkler und glänzender als gewöhnlicher Schlamm – über ihn
+zieht langsam ein matter, nasser Glanz, und hin und wieder steigt eine Blase auf und platzt. Er verschluckt jeden wie der Treibsand
+(„… versank im Morast“); darunter liegt Schlamm oder Torf, am Rand wächst Farn. Man rührt ihn auch selbst an: vier Schlamm und ein
+Eimer Wasser geben vier Morast (wie beim Treibsand mit Sand); beide baut man mit der Schaufel ab.
+
+Treibsand und Morast liegen nur auf ebenem, trockenem Boden, nie im Wasser, und halten Abstand zu Bauwerken und Dörfern.
 
 ### Neu in 3.3.6: Das Uhrwerk
 
@@ -7975,8 +8000,9 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    Spinnennest (eigene Dungeonwelt mit Spinnlingen, Weberinnen, Gelegen und Kokons, dem Spinnenritter und der Spinnenkönigin,
    Giftzahn und Ring der Weberin), seit 3.3.5 die Pilzhöhlen (eigene Dungeonwelt mit Sporenbovisten, Schreitpilzen und
    Riesenbovisten, dem Pilzkoloss und der Myzelmutter, Sporenkeule und Myzelamulett), seit 3.3.6 das Uhrwerk (eigene Dungeonwelt
-   mit Aufziehsoldaten, Zahnradrollern und Sprungfedern, dem Messingwächter und dem Uhrmacher, Aufziehschlüssel und Taschenuhr), als
-   Nächstes die Wüste ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
+   mit Aufziehsoldaten, Zahnradrollern und Sprungfedern, dem Messingwächter und dem Uhrmacher, Aufziehschlüssel und Taschenuhr), seit
+   3.3.7 Treibsand in der Wüste und Morast in den Sümpfen, als Nächstes Sandstürme und wandernde Dünen
+   ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
    eingebauter Bauplan und als .litematic) sind fertig.

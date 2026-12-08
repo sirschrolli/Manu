@@ -85,6 +85,17 @@ public final class TempleGear {
                     .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos, box) -> true)
                     .isValidSpawn((state, level, pos, type) -> false),
             ip -> ip.component(DataComponents.LORE, ModItems.lore("quicksand", 2)), ModBlocks.BUILDING_TAB);
+    /**
+     * Seit 3.3.7: Morast – der Treibsand der Sümpfe: dunkler, nasser Schlamm, über den langsam ein matter Glanz zieht und in dem hier und
+     * da eine Blase aufsteigt; wer hineintritt, sinkt ein wie im Treibsand („… versank im Morast“). Im Sumpf, im Mangrovensumpf und im
+     * Nebelmoor; mit der Schaufel abzubauen.
+     */
+    public static final DeferredBlock<io.github.sirschrolli.kingdomsatwar.block.QuicksandBlock> QUAGMIRE = ModBlocks.blockWithItem("quagmire",
+            p -> new io.github.sirschrolli.kingdomsatwar.block.QuicksandBlock(p, ModDamageTypes.QUAGMIRE),
+            p -> p.mapColor(MapColor.TERRACOTTA_CYAN).instrument(NoteBlockInstrument.BASEDRUM).strength(0.6f).sound(SoundType.MUD)
+                    .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos, box) -> true)
+                    .isValidSpawn((state, level, pos, type) -> false),
+            ip -> ip.component(DataComponents.LORE, ModItems.lore("quagmire", 2)), ModBlocks.BUILDING_TAB);
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PendulumBlockEntity>> PENDULUM_ENTITY =
             ModBlockEntities.BLOCK_ENTITIES.register("pendulum", () -> new BlockEntityType<>(PendulumBlockEntity::new, PENDULUM.get()));

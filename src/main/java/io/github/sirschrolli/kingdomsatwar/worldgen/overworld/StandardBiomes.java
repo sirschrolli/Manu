@@ -89,6 +89,9 @@ public record StandardBiomes() implements BiomeModifier {
         touch(List.of(Biomes.SWAMP), OverworldFeatures.STD_MOSSY_BOULDERS, OverworldFeatures.STD_SWAMP_DEAD_TREES, OverworldFeatures.STD_FERNS,
                 OverworldFeatures.STD_MOSS, OverworldFeatures.STD_REEDS);
         touch(List.of(Biomes.MANGROVE_SWAMP), OverworldFeatures.STD_REEDS);
+        // seit 3.3.7: Treibsand in der Wüste, Morast in den Sümpfen
+        touch(List.of(Biomes.DESERT), OverworldFeatures.STD_DESERT_QUICKSAND);
+        touch(List.of(Biomes.SWAMP, Biomes.MANGROVE_SWAMP), OverworldFeatures.STD_SWAMP_QUAGMIRE);
         touch(List.of(Biomes.JUNGLE, Biomes.SPARSE_JUNGLE, Biomes.BAMBOO_JUNGLE), OverworldFeatures.STD_MOSSY_BOULDERS,
                 OverworldFeatures.STD_FALLEN_JUNGLE, OverworldFeatures.STD_FERNS, OverworldFeatures.STD_MOSS, OverworldFeatures.STD_GLOWCAPS);
         // Hügel, Gipfel, Kirschhain

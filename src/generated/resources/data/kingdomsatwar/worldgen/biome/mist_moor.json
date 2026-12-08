@@ -149,7 +149,8 @@
     ],
     [
       "minecraft:amethyst_geode",
-      "kingdomsatwar:overworld/mist_moor/boulders"
+      "kingdomsatwar:overworld/mist_moor/boulders",
+      "kingdomsatwar:overworld/mist_moor/quagmire"
     ],
     [
       "minecraft:fossil_upper",

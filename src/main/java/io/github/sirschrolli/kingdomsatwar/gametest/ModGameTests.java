@@ -287,6 +287,7 @@ public final class ModGameTests {
         NestGameTests.init();      // seit 3.3.4: das Spinnennest
         FungalGameTests.init();    // seit 3.3.5: die Pilzhöhle
         ClockworkGameTests.init(); // seit 3.3.6: das Uhrwerk
+        QuicksandGameTests.init(); // seit 3.3.7: Treibsand in freier Natur
         TradeGameTests.init();    // seit 2.3: Handel
         BountyGameTests.init();    // seit 2.3.2: gesuchte Banditen
         BloodMoonGameTests.init(); // seit 2.4.0: der Blutmond
@@ -491,6 +492,7 @@ public final class ModGameTests {
         NestGameTests.register(event, environment);
         FungalGameTests.register(event, environment);
         ClockworkGameTests.register(event, environment);
+        QuicksandGameTests.register(event, environment);
         TradeGameTests.register(event, environment);
         BountyGameTests.register(event, environment);
         BloodMoonGameTests.register(event);

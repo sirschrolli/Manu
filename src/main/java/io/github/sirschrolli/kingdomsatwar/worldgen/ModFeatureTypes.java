@@ -140,6 +140,9 @@ public final class ModFeatureTypes {
             FEATURE_TYPES.register("bog_pool", () -> io.github.sirschrolli.kingdomsatwar.worldgen.overworld.feature.BogPoolFeature.CODEC);
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<io.github.sirschrolli.kingdomsatwar.worldgen.overworld.feature.OasisFeature>> OASIS =
             FEATURE_TYPES.register("oasis", () -> io.github.sirschrolli.kingdomsatwar.worldgen.overworld.feature.OasisFeature.CODEC);
+    /** Seit 3.3.7: Treibsand und Morast in freier Natur. */
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<io.github.sirschrolli.kingdomsatwar.worldgen.overworld.feature.QuicksandFeature>> QUICKSAND =
+            FEATURE_TYPES.register("quicksand", () -> io.github.sirschrolli.kingdomsatwar.worldgen.overworld.feature.QuicksandFeature.CODEC);
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<io.github.sirschrolli.kingdomsatwar.worldgen.overworld.feature.ReedBedFeature>> REED_BED =
             FEATURE_TYPES.register("reed_bed", () -> io.github.sirschrolli.kingdomsatwar.worldgen.overworld.feature.ReedBedFeature.CODEC);
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<io.github.sirschrolli.kingdomsatwar.worldgen.overworld.feature.IceSpikeFeature>> ICE_SPIKE =
