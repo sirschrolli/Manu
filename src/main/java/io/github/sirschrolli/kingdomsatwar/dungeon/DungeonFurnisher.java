@@ -2038,7 +2038,7 @@ public final class DungeonFurnisher {
         int h = DungeonBuilder.height(room);
         if (wall != null && h >= 6) {
             // (in hohen Kammern hängt es einen Block über dem Boden – und wo unten an der Wand etwas steht, darüber; ein Gesims aus Stufen
-            // und Platten unterbricht es, Pfeiler nicht)
+            // und Platten samt seinem Schlussstein unterbricht es, Pfeiler nicht)
             int base = y0 + (h >= 8 ? 1 : 0);
             boolean free = false;
             for (; !free && base + 4 <= y0 + h - 2; base++) {
@@ -2048,7 +2048,7 @@ public final class DungeonFurnisher {
                     for (int dy = 0; dy <= 4; dy++) {
                         BlockState there = this.b.get(p[0], base + dy, p[1]);
                         free &= there.isAir() || there.getBlock() instanceof net.minecraft.world.level.block.StairBlock
-                                || there.getBlock() instanceof net.minecraft.world.level.block.SlabBlock;
+                                || there.getBlock() instanceof net.minecraft.world.level.block.SlabBlock || there.equals(this.s.trim());
                     }
                 }
             }

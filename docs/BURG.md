@@ -347,7 +347,7 @@ Schmiede; die vier stehen dafür neu in `#has_site/dungeon`); der Schlund `dunge
 weißen Funken, `tools/dungeon_textures.py`), das Tor mit `clockwork(b)`: zwei Zahnräder, elf Blöcke hoch, hochkant vor den
 Flügelmauern (Kranz aus Kupfer mit zwölf Zähnen, Speichen und Ring aus Uhrbronze, Nabe aus Uhrwerk), zwei Schlote aus Kupfer mit
 Signalfeuern, Laternen auf Bronzepfosten. `DungeonStyle` baut drei Weisen (0 Bronzewerk: Tiefenschiefer mit Uhrbronze und Uhrwerk,
-Säulen aus Uhrbronze, Gesimse und Kapitelle aus Uhrwerk; 1 Kupferstollen: verwittertes und oxidiertes Kupfer, Steinziegel, Säulen aus
+Säulen aus Uhrbronze, Schlusssteine und Kapitelle aus Uhrwerk; 1 Kupferstollen: verwittertes und oxidiertes Kupfer, Steinziegel, Säulen aus
 oxidiertem Kupfer; 2 Uhrensaal: Kalzit, Zifferblatt, Diorit und Quarz, Säulen aus entrindeter Dunkeleiche, Gesimse aus Uhrbronze);
 `DungeonFurnisher` richtet die Kammern ein (0 `gearChamber`, 1 `pendulumHall`, 2 `clockRoom` – das Zifferblatt mit Nabe und zwei
 Blitzableitern als Zeigern –, 3 `clockWorkshop`, 4 `steamChamber`, 5 `bellChamber`, 6 `musicBox`, 7 `partsStore`, danach
