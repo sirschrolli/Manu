@@ -8,6 +8,13 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.3.9 – Archäologie.** Auf Wiesen, Ebenen und Savannen, in der Wüste und auf den Tafelbergen liegen jetzt **Ausgrabungen** der
+> alten Königreiche: ein Grabungsschnitt mit den Schichten der Erde in den Wänden, unten ein Mosaik, eine Grundmauer und ein Grab,
+> ringsum das Zelt, der Abraumhaufen mit dem Sieb und der Feldtisch des **Archäologen**. Mit dem **Pinsel** legt man alte Münzen und
+> **Tontafeln** frei – sechs sind es, zusammen erzählen sie die Geschichte der alten Könige –, selten eine bemalte **Statuette** und noch
+> seltener eines der vier **Bruchstücke der Krone der alten Könige**. Wer alle vier findet, fügt die Krone wieder zusammen: auf dem Kopf
+> zu tragen oder aufzustellen. Der Archäologe kauft Funde an und verkauft Pinsel und Karten zu anderen Grabungen.
+>
 > **3.3.8 – Sandstürme und wandernde Dünen.** In der Wüste und auf den Tafelbergen regnet es nie – wenn es anderswo regnet, tobt dort
 > jetzt ein **Sandsturm**: Ein ockerfarbener Dunst verschluckt Himmel und Sonne, in den Böen reicht die Sicht kaum zehn Blöcke weit,
 > Körner schießen vorbei, Schwaden ziehen durch, und der Wind heult. Die Wesen verirren sich: Sie verlieren die Spur und irren mit
@@ -700,6 +707,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Archäologie** (seit 3.3.9): Ausgrabungen der alten Königreiche auf Wiesen, Ebenen, Savannen, in der Wüste und auf den Tafelbergen – ein Grabungsschnitt drei Blöcke tief mit den Schichten der Erde in den Wänden (je nach Boden Gras, grobe Erde und Kies; Sand, Sandstein und orangefarbener Ton; roter Sand und zweierlei Ton), unten ein Mosaik mit einem Stern aus glasierter Keramik, eine Grundmauer, ein Säulenfuß, Krüge und ein Grab; ringsum Geländer mit Laternen, Zelt mit Vorräten, Abraumhaufen mit Sieb, Lagerfeuer und der Feldtisch des Archäologen; zwölf Fundstellen (verdächtiger Kies bzw. Sand, zwei mit den selteneren Funden), auch drei in jeder Dünenruine; Funde: alte Münzen, sechs Tontafeln mit Titel und der Geschichte der alten Könige, die bemalte Statuette (zum Aufstellen), die vier Bruchstücke der Krone (Reif, Zacke, Edelstein, Lilie – im Mittel etwa eines je Grabung), aus ihnen die Krone der alten Könige (auf dem Kopf zu tragen, aufzustellen); der Archäologe (drei Gesichter) kauft alte Münzen, Tontafeln und Statuetten und verkauft Pinsel und Karten zu einer anderen Grabung | ✅ fertig |
 | **Sandstürme und wandernde Dünen** (seit 3.3.8): Sandsturm in Wüste und Tafelbergen, wenn es anderswo regnet – ein ockerfarbener Dunst (auf den Tafelbergen rötlich; in den Böen zehn Blöcke Sicht, in den Pausen gut zwanzig, im Gewitter ein Viertel weniger), Körner und Schwaden im Wind (der jeden Tag aus einer anderen Richtung weht), heulender Wind; unter Dach und unter der Erde legt er sich, am Rand der Wüste wird er dünner; Wesen im Sturm spüren nur ein Viertel so weit, verlieren die Spur von allem über acht Blöcke und irren mit dem Wind umher (zahme Tiere, Reittiere, Leute und Wesen mit viel Leben nicht); Dünenruinen in der Wüste in vier Bauweisen (Säulenhalle, Gehöft mit Palme und Brunnen, Obelisk hinter einem Pylontor mit Sphingen, Zisterne mit Gewölbe) mit einer kargen Truhe und Krügen, mal frei, mal unter einer Sicheldüne aus Flugsand, aus der nur die höchsten Steine ragen; nach jedem Sturm wandern die Dünen um die Spieler (zugedeckte Ruinen liegen zu zwei Dritteln frei, über freie wandert knapp zur Hälfte eine Düne – nie über jemanden, der darin steht) | ✅ fertig |
 | **Treibsand in freier Natur** (seit 3.3.7): Treibsand in der Wüste (etwa in jedem zehnten Chunk ein Versuch), Morast im Sumpf und im Mangrovensumpf (jeder achte) und im Nebelmoor (jeder fünfte) – unregelmäßige Flächen bündig mit dem Gelände, in der Mitte drei Blöcke tief, darunter fester Grund (Sandstein, Schlamm, Torf); am Rand verdorrte Büsche oder Farn, manchmal ein Schädel; nur auf ebenem, trockenem Boden, nie im Wasser, mit Abstand zu Bauwerken und Dörfern; beide Blöcke regen sich (hin und wieder springen Körner oder Schlammspritzer auf); der Morast mit eigener Todesmeldung, aus vier Schlamm und einem Eimer Wasser zu vier Morast | ✅ fertig |
 | **Das Uhrwerk** (seit 3.3.6): eine achte Dungeonart auf Gipfeln, Bergwiesen und windigen Hügeln mit eigener Welt (Zahnradtor mit Pfeilern aus Uhrwerk, Sturz aus Uhrbronze und einem Zifferblatt, zwei großen Zahnrädern aus Kupfer, dampfenden Schloten und Laternen auf Bronzepfosten; drei Bauweisen: Bronzewerk, Kupferstollen, Uhrensaal; acht Kammern: Zahnradkammer, Pendelhalle, Uhrenkammer, Werkstatt des Uhrmachers, Dampfkammer, Glockenstube, Spieluhr, das Lager des Uhrmachers; weiße Asche und Funken im bernsteinbraunen Dunst, Rumpeln, Zischen und Mahlen, die Musik der steinigen Gipfel); Gegner: Aufziehsoldat (Federstoß, Wirbel, läuft ab und nimmt dann anderthalbfachen Schaden), Zahnradroller (rollt an, prallt an Wänden ab, Funkenschlag lähmt), Skelett, Funkenkobold, selten ein Zombie; Sprungfedern (schleudern fünf Blöcke hoch und voran, fangen jeden Sturz, wer schleicht, geht vorsichtig darüber) – in den Kammern, im Garten des Uhrmachers und auf dem Grund der Spalten; Dampfdüsen (verbrühen, schwächen, werfen hoch), in den Grubenfallen glühen Kohlen unter Gittern; Wächter: der Messingwächter (Dampfstoß, Sägespur, Dampfschlote, ruft Zahnradroller, in Rage der Magnetsog), Endgegner: der Uhrmacher (Zeitsprung, Zeitstillstand, Zahnradregen, ruft Aufziehsoldaten, in Rage der Mitternachtsschlag), beide mit eigener Bossleiste, Spawn-Ei, Erfolg, der Uhrmacher mit Trophäe; Beute: der Aufziehschlüssel (wie ein Schwert, 7,5 Schaden; jeder Treffer zieht ihn auf, der vierte schnellt los: +6 Schaden, schleudert fort, Langsamkeit III 2 s) und die Taschenuhr (am Gürtel, 4 % schneller; trifft dich ein Gegner, stehen alle Feinde in 5 Blöcken 2 s fast still – Wächter und Bosse nur verlangsamt –, dann ruht sie 30 s); Sprungfeder zum Selberbauen | ✅ fertig |
@@ -776,6 +784,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Archäologie (3.3.9): eine Ausgrabung auf der Wiese mit dem Grabungsschnitt, dem Zelt, dem Abraumhaufen und dem Feldtisch unter dem Sonnendach; im Schnitt der Mosaikboden mit dem blau-goldenen Stern, die Grundmauer, ein Säulenfuß und Krüge, Falko mit dem Pinsel; der Archäologe mit Tropenhelm, Brille und rotem Halstuch an seinem Feldtisch; die Funde in einer kleinen Ausstellung – die Krone der alten Könige und die bemalte Statuette auf Sockeln, an der Wand die alte Münze, eine Tontafel und die vier Bruchstücke; Brunhild trägt die Krone und hält die Statuette; dieselbe Grabung in der Wüste](docs/bilder/ausgrabung_3_3_9.jpg)
 ![Sandstürme und wandernde Dünen (3.3.8): vor dem Sturm liegt die Säulenhalle frei, daneben eine Düne, aus der die goldene Spitze eines Obelisken ragt; im Sandsturm ist Falko zwischen den Säulen kaum zu sehen, alles verschwimmt in ockerfarbenem Dunst; nach dem Sturm ist die Halle unter einer Düne verschwunden und der Obelisk liegt frei; das Pylontor mit der geflügelten Sonne und dem blau-orangen Band, dahinter der Obelisk; die Säulenhalle mit gestürzten Säulen, Altar und Stele; das Gehöft mit Hofmauer, Kammern und Palme](docs/bilder/sandsturm_3_3_8.jpg)
 ![Treibsand in freier Natur (3.3.7): ein Treibsandloch in der Wüste zwischen Dünen, Kakteen und verdorrten Büschen; Falko steckt bis zur Brust im Treibsand, Brunhild steht mit einem Seil am Rand, dahinter ragt der Kopf eines Wüstlings aus dem Sand; Sand und Treibsand, Schlamm und Morast nebeneinander; der Morast im Sumpf zwischen Sumpfeichen im Regen; ein Zombie steckt bis zum Hals im Morast; der Treibsand ist kaum vom Sand zu unterscheiden](docs/bilder/treibsand_3_3_7.jpg)
 ![Das Uhrwerk (3.3.6): das Zahnradtor auf einer Bergwiese vor verschneiten Gipfeln, links und rechts ein großes Zahnrad aus Kupfer; die Uhrenkammer im Uhrensaal mit dem großen Zifferblatt zwischen Säulen aus dunkler Eiche; Kessel und Dampf in der Dampfkammer des Kupferstollens; im Bronzewerk lauern ein Aufziehsoldat und ein Zahnradroller, daneben liegt eine Sprungfeder; eine Sprungfeder schleudert einen Aufziehsoldaten hoch; der Messingwächter und seine Sägespur; der Uhrmacher und sein Zahnradregen; die Beute – Aufziehschlüssel, Taschenuhr und die Trophäe](docs/bilder/uhrwerk_3_3_6.jpg)
@@ -984,6 +993,37 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.3.9: Archäologie
+
+**Die Ausgrabungen.** Auf Wiesen, Ebenen und Savannen, in der Wüste und auf den Tafelbergen liegen jetzt Ausgrabungen in den Resten
+der alten Königreiche. Ein Grabungsschnitt, drei Blöcke tief, mit einer Stufe und einer Treppe hinab; in seinen Wänden sieht man die
+Schichten der Erde – auf der Wiese Gras, grobe Erde und ein Band aus Kies, in der Wüste Sand, Sandstein und orangefarbenen Ton, auf den
+Tafelbergen roten Sand und zweierlei Ton. Unten kommt ein Mosaikboden mit einem blau-goldenen Stern zum Vorschein (eine Ecke ist noch
+nicht freigelegt), dazu die Grundmauer eines Hauses, ein Säulenfuß, zwei Krüge und ein Grab. Ringsum stehen ein Geländer mit
+Laternen, das Zelt der Grabung mit Feldbett und einem Fass mit Vorräten, der Abraumhaufen mit dem Sieb, ein Lagerfeuer und unter
+einem Sonnendach der Feldtisch des Archäologen.
+
+**Mit dem Pinsel.** In jeder Grabung stecken zwölf Fundstellen – verdächtiger Kies (in der Wüste und auf den Tafelbergen Sand) im
+Boden, in der Erde über dem Mosaik und in den Wänden. Mit dem Pinsel legt man Knochen, Goldkrümel, Ziegel, Scherben und ein paar
+Münzen frei, **alte Münzen** mit dem Bild eines vergessenen Königs, **Tontafeln**, selten eine **bemalte Statuette** (eine Königin der
+alten Zeit im weißen Kleid, das Kopftuch in Lapis und Gold – zum Aufstellen) und noch seltener eines der vier **Bruchstücke der Krone
+der alten Könige**. Zwei Stellen jeder Grabung – die über der Ecke des Mosaiks und eine in der Wand am Grab – bergen eher die
+Kostbarkeiten. Auch jede Dünenruine hat jetzt drei Stellen verdächtigen Sand.
+
+**Die Tontafeln.** Sechs Tafeln gibt es, jede mit ihrem Titel und drei Zeilen Schrift; zusammen erzählen sie die Geschichte der alten
+Königreiche: *Die Gründung*, *Die Krone*, *Der Pakt* (mit den Drachen), *Das Feuer*, *Die Teilung* und *Das Vermächtnis*.
+
+**Die Krone der alten Könige.** Reif, Zacke, Edelstein und Lilie – die vier Bruchstücke liegen weit verstreut; im Mittel findet man
+etwa eines je Grabung. Wer alle vier beisammen hat, fügt sie in der Werkbank wieder zur Krone zusammen: ein Reif aus altem Gold mit
+Rubinen und Saphiren, Lilien und Perlen, innen roter Samt mit einem goldenen Reichsapfel. Man trägt sie auf dem Kopf (ein Schmuck,
+kein Helm) oder stellt sie auf.
+
+**Der Archäologe.** Er steht an seinem Feldtisch – ein Gelehrter mit Brille, ein junger Grabungshelfer oder eine Archäologin, mit
+Tropenhelm, rotem Halstuch und einer Weste voller Taschen, den Pinsel in der Hand. Er kauft alte Münzen (6 Bronze), Tontafeln
+(2 Silber) und Statuetten (1 Gold) und verkauft Pinsel (2 Silber) und **Karten zu einer anderen Grabung** (1 Gold, mit einem roten X).
+Wer ihn fortschiebt, findet ihn an seinem Feldtisch wieder. Erfolge: *Schichten der Zeit* (eine Ausgrabung finden), *In Ton
+geschrieben* (eine Tontafel freilegen), *Erbe der alten Könige* (die Krone zusammenfügen).
 
 ### Neu in 3.3.8: Sandstürme und wandernde Dünen
 
@@ -8040,8 +8080,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    Riesenbovisten, dem Pilzkoloss und der Myzelmutter, Sporenkeule und Myzelamulett), seit 3.3.6 das Uhrwerk (eigene Dungeonwelt
    mit Aufziehsoldaten, Zahnradrollern und Sprungfedern, dem Messingwächter und dem Uhrmacher, Aufziehschlüssel und Taschenuhr), seit
    3.3.7 Treibsand in der Wüste und Morast in den Sümpfen, seit 3.3.8 Sandstürme (Sicht fast null, verirrte Wesen) und wandernde
-   Dünen über den Dünenruinen, als Nächstes die Archäologie
-   ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
+   Dünen über den Dünenruinen, seit 3.3.9 die Archäologie (Ausgrabungen mit dem Archäologen, Tontafeln, die Krone der alten Könige),
+   als Nächstes die verschollene Expedition ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
    eingebauter Bauplan und als .litematic) sind fertig.

@@ -32,7 +32,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * Die Ausgrabung (seit 3.3.9): eine Grabung in den Resten der alten Königreiche, auf Wiesen, Ebenen, Savannen, in der Wüste und auf den
  * Tafelbergen. Ein Grabungsschnitt, drei Blöcke tief, mit einer Stufe an der Südseite; in seinen Wänden die Schichten der Erde – oben
- * Gras, darunter Erde, grobe Erde mit den Funden, ein Band aus Kies. Unten kommt ein Mosaikboden zum Vorschein (eine Ecke ist noch
+ * Gras, darunter grobe Erde, ein Band aus Kies (in der Wüste Sand, Sandstein, orangefarbener Ton; auf den Tafelbergen roter Sand und
+ * zweierlei Ton), der Grund aus festem Lehm. Unten kommt ein Mosaikboden zum Vorschein (eine Ecke ist noch
  * nicht freigelegt), die Grundmauer eines Hauses, ein Säulenfuß, zwei Krüge und ein Grab; im Boden, in der Erde über dem Mosaik und in
  * den Wänden steckt Verdächtiges – mit dem Pinsel freizulegen. Ringsum ein Geländer mit Laternen, das Zelt der Grabung, der Abraumhaufen
  * mit dem Sieb, ein Lagerfeuer und unter einem Sonnendach der Feldtisch des Archäologen.
@@ -53,7 +54,7 @@ public final class DigSite {
     /** Der Boden des Schnitts (der Block, auf dem man steht, liegt bei y = FLOOR, man steht bei FLOOR + 1). */
     public static final int FLOOR = -4;
     /** Wo der Archäologe an seinem Feldtisch steht. */
-    public static final BlockPos DESK = new BlockPos(-7, 0, 7);
+    public static final BlockPos DESK = new BlockPos(-8, 0, 8);
     /**
      * Die Fundstellen (eigene Koordinaten): fünf im Boden, zwei in der Erde über der Ecke des Mosaiks, fünf in den Wänden (jede von
      * der Grube aus zu erreichen, nicht hinter der Grundmauer). Die Stellen {@link #RARE_A} (über dem Mosaik) und {@link #RARE_B} (in
@@ -122,8 +123,13 @@ public final class DigSite {
     private static final class Dig {
         private final VillageBuilder b;
         private final int ground;
-        /** Die Schichten der Erde von oben: Oberfläche, darunter, die Fundschicht, ein Band, und tiefer. */
+        /**
+         * Die Schichten der Erde von oben (in den Wänden des Schnitts zu sehen): die Oberfläche, darunter eine helle oder dunkle Lage,
+         * die Fundschicht in deutlich anderer Farbe, darunter der Grund.
+         */
         private final BlockState[] strata;
+        /** Woraus der Abraumhaufen besteht (meist, oft, selten). */
+        private final BlockState[] heap;
         private final BlockState fill;
         private final BlockState soil;
         private final BlockState suspicious;
@@ -138,8 +144,9 @@ public final class DigSite {
             this.b = b;
             this.ground = ground;
             if (ground == SAND) {
-                this.strata = new BlockState[] {s(Blocks.SAND), s(Blocks.SAND), s(Blocks.SANDSTONE), s(Blocks.DYED_TERRACOTTA.pick(DyeColor.ORANGE)),
-                        s(Blocks.SANDSTONE)};
+                this.strata = new BlockState[] {s(Blocks.SAND), s(Blocks.SMOOTH_SANDSTONE), s(Blocks.DYED_TERRACOTTA.pick(DyeColor.ORANGE)),
+                        s(Blocks.SANDSTONE), s(Blocks.SANDSTONE)};
+                this.heap = new BlockState[] {s(Blocks.SAND), s(Blocks.SAND), s(Blocks.DYED_TERRACOTTA.pick(DyeColor.ORANGE))};
                 this.fill = s(Blocks.SANDSTONE);
                 this.soil = s(Blocks.SAND);
                 this.suspicious = s(Blocks.SUSPICIOUS_SAND);
@@ -149,8 +156,9 @@ public final class DigSite {
                 this.chiseled = s(Blocks.CHISELED_SANDSTONE);
                 this.column = s(Blocks.SANDSTONE_WALL);
             } else if (ground == RED_SAND) {
-                this.strata = new BlockState[] {s(Blocks.RED_SAND), s(Blocks.RED_SAND), s(Blocks.DYED_TERRACOTTA.pick(DyeColor.ORANGE)),
-                        s(Blocks.TERRACOTTA), s(Blocks.RED_SANDSTONE)};
+                this.strata = new BlockState[] {s(Blocks.RED_SAND), s(Blocks.DYED_TERRACOTTA.pick(DyeColor.ORANGE)), s(Blocks.TERRACOTTA),
+                        s(Blocks.RED_SANDSTONE), s(Blocks.RED_SANDSTONE)};
+                this.heap = new BlockState[] {s(Blocks.RED_SAND), s(Blocks.RED_SAND), s(Blocks.TERRACOTTA)};
                 this.fill = s(Blocks.RED_SANDSTONE);
                 this.soil = s(Blocks.RED_SAND);
                 this.suspicious = s(Blocks.SUSPICIOUS_SAND);
@@ -160,9 +168,10 @@ public final class DigSite {
                 this.chiseled = s(Blocks.CHISELED_RED_SANDSTONE);
                 this.column = s(Blocks.RED_SANDSTONE_WALL);
             } else {
-                this.strata = new BlockState[] {s(Blocks.GRASS_BLOCK), s(Blocks.DIRT), s(Blocks.COARSE_DIRT), s(Blocks.GRAVEL), s(Blocks.PACKED_MUD)};
+                this.strata = new BlockState[] {s(Blocks.GRASS_BLOCK), s(Blocks.COARSE_DIRT), s(Blocks.GRAVEL), s(Blocks.PACKED_MUD), s(Blocks.PACKED_MUD)};
+                this.heap = new BlockState[] {s(Blocks.COARSE_DIRT), s(Blocks.DIRT), s(Blocks.GRAVEL)};
                 this.fill = s(Blocks.DIRT);
-                this.soil = s(Blocks.COARSE_DIRT);
+                this.soil = s(Blocks.PACKED_MUD);
                 this.suspicious = s(Blocks.SUSPICIOUS_GRAVEL);
                 this.brick = s(Blocks.STONE_BRICKS);
                 this.cracked = s(Blocks.CRACKED_STONE_BRICKS);
@@ -186,7 +195,7 @@ public final class DigSite {
             this.tent();
             this.desk();
             this.campfire();
-            Kit.mob(this.b, Archaeology.ARCHAEOLOGIST.get(), DESK.getX(), DESK.getY(), DESK.getZ(), Direction.EAST);
+            Kit.mob(this.b, Archaeology.ARCHAEOLOGIST.get(), DESK.getX(), DESK.getY(), DESK.getZ(), Direction.SOUTH);
         }
 
         // ---------------------------------------------------------------- der Schnitt
@@ -324,7 +333,7 @@ public final class DigSite {
                     int h = (int) Math.round(2.6 - d * 0.9);
                     for (int y = 0; y < h; y++) {
                         float n = this.b.noise(x, 42 + y, z);
-                        this.b.set(x, y, z, n < 0.2f ? this.strata[3] : n < 0.6f ? this.strata[2] : this.strata[1]);
+                        this.b.set(x, y, z, n < 0.15f ? this.heap[2] : n < 0.45f ? this.heap[1] : this.heap[0]);
                     }
                 }
             }
@@ -333,9 +342,11 @@ public final class DigSite {
             this.b.set(8, 0, -3, this.wood.fence().defaultBlockState());
             this.b.set(7, 1, -3, this.wood.trapdoor().defaultBlockState().setValue(net.minecraft.world.level.block.TrapDoorBlock.HALF, Half.BOTTOM));
             this.b.set(8, 1, -3, this.wood.trapdoor().defaultBlockState().setValue(net.minecraft.world.level.block.TrapDoorBlock.HALF, Half.BOTTOM));
-            this.b.set(7, 0, -2, this.strata[3].is(Blocks.GRAVEL) ? Blocks.GRAVEL.defaultBlockState() : this.strata[1]);
+            this.b.set(7, 0, -2, this.heap[2]);
             this.b.set(8, 0, -2, VillageBuilder.slab(Blocks.SPRUCE_SLAB, SlabType.BOTTOM));
             Kit.barrel(this.b, 9, 0, -3, Direction.UP);
+            // ein Eimer für das Gesiebte (ein Komposter sieht aus wie ein Holzeimer)
+            this.b.set(6, 0, -3, Blocks.COMPOSTER.defaultBlockState());
         }
 
         /**
@@ -365,7 +376,10 @@ public final class DigSite {
             this.b.set(2, 0, -6, this.wood.fence().defaultBlockState());
         }
 
-        /** Der Feldtisch des Archäologen unter einem Sonnendach: Kartentisch, Lesepult, Stuhl, Laterne und die Fundkiste. */
+        /**
+         * Der Feldtisch des Archäologen unter einem Sonnendach: hinten der Arbeitstisch (Kartentisch mit einem Schädel darauf, ein
+         * Brettertisch mit Laterne, davor ein Stuhl), links das Lesepult, daneben die Fundkiste (zwei Krüge); er selbst steht vorn.
+         */
         private void desk() {
             int x0 = -10;
             int x1 = -6;
@@ -381,21 +395,22 @@ public final class DigSite {
                     this.b.set(x, 2, z, edge ? this.wood.slab(SlabType.TOP) : Blocks.WOOL.pick(DyeColor.WHITE).defaultBlockState());
                 }
             }
-            this.b.set(-9, 0, 8, Blocks.CARTOGRAPHY_TABLE.defaultBlockState());
-            this.b.set(-8, 0, 8, this.wood.planks().defaultBlockState());
-            this.b.set(-8, 1, 8, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
-            Kit.facing(this.b, -10, 0, 7, Blocks.LECTERN, Direction.EAST);
-            Kit.chair(this.b, -9, 0, 7, this.wood, Direction.SOUTH);
-            // die Fundkiste: zwei Krüge und ein Schädel neben dem Tisch
-            this.pot(-6, 0, 8);
-            this.b.set(-7, 0, 9, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, 6));
+            this.b.set(-9, 0, 6, Blocks.CARTOGRAPHY_TABLE.defaultBlockState());
+            this.b.set(-9, 1, 6, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, 0));
+            this.b.set(-8, 0, 6, this.wood.planks().defaultBlockState());
+            this.b.set(-8, 1, 6, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
+            Kit.chair(this.b, -9, 0, 7, this.wood, Direction.NORTH);
+            Kit.facing(this.b, -10, 0, 8, Blocks.LECTERN, Direction.EAST);
+            // die Fundkiste: zwei Krüge an der Seite
+            this.pot(-7, 0, 6);
+            this.pot(-10, 0, 6);
         }
 
-        /** Ein Lagerfeuer mit zwei Stämmen zum Sitzen. */
+        /** Ein Lagerfeuer zwischen Zelt und Abraumhaufen, mit zwei Stämmen zum Sitzen. */
         private void campfire() {
-            Kit.campfire(this.b, 5, 0, 8, Blocks.CAMPFIRE, true);
-            this.b.set(5, 0, 10, this.wood.log(Direction.Axis.X));
-            this.b.set(7, 0, 8, this.wood.log(Direction.Axis.Z));
+            Kit.campfire(this.b, 7, 0, -8, Blocks.CAMPFIRE, true);
+            this.b.set(7, 0, -10, this.wood.log(Direction.Axis.X));
+            this.b.set(9, 0, -8, this.wood.log(Direction.Axis.Z));
         }
     }
 

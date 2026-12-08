@@ -417,6 +417,8 @@ final class Showcase {
                         QuicksandShowcase.treibsand(steps);
                     } else if (scene.equals("sandsturm")) {
                         SandstormShowcase.sandsturm(steps);
+                    } else if (scene.equals("ausgrabung")) {
+                        ArchaeologyShowcase.ausgrabung(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {

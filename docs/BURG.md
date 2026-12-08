@@ -429,3 +429,32 @@ wird eine zugedeckte zu 65 % frei, eine freie zu 45 % zugedeckt (nicht, wenn ein
 Flugsand stünde, steht danach obenauf. Spieltests `dune_ruins` (alle Bauweisen: eine Truhe, Krüge, behauene Steine; zudecken ohne
 Schweben, Truhe bleibt; freilegen stellt die Ruine wieder her; zugedeckt gebaut ragt die Spitze des Obelisken heraus), `dune_shift`
 (der Sturm legt sich zweimal: zu, frei; über einen Spieler weht keine Düne), `sandstorm_lost`. Vorführung: `sandsturm`.
+
+## Archäologie (3.3.9)
+
+**Die Ausgrabung** `worldgen/site/DigSite` (`SiteKind.DIG_SITE`, Merkmal `kingdomsatwar:has_site/dig_site`: Ebene, Sonnenblumenebene,
+Bergwiese, Savanne, Savannenhochebene, Wüste, Tafelberge, Königsauen; Feld 34 Chunks, Abstand 11): `Kit.land` (Umkreis 13, höchstens
+3 Höhenunterschied), `Kit.pad` 13,5; der Boden steht in `data[0]` (0 Gras, 1 Sand – Wüste, 2 roter Sand – Tafelberge) und bestimmt
+Schichten, Abraum und Steine. Der Schnitt reicht von x −6 bis 4 und z −4 bis 3 (im Süden eine Stufe einen tief, die Treppe im Westen),
+der Grund liegt bei `FLOOR` −4: ein Mosaik 5 × 5 (Stern aus glasierter Keramik, die Südostecke unter Erde), die Grundmauer, ein
+Säulenfuß, zwei Krüge (`dune_ruin_pot`) und ein Grab. Die zwölf Fundstellen `FINDS` (verdächtiger Kies bzw. Sand über
+`Kit.brushable`, jede von der Grube aus zu erreichen) tragen `archaeology/dig_site`, die zwei Stellen `RARE_A`/`RARE_B`
+`archaeology/dig_site_rare`. Ringsum Geländer mit Laternen, das Zelt (Wollstufen, Feldbett, Fass `chests/site/dig_site_camp`), der
+Abraumhaufen mit dem Sieb, das Lagerfeuer und der Feldtisch unter einem Sonnendach mit dem Archäologen (`DESK`). `nearestOther` sucht
+die nächste andere Grabung (`findNearestMapStructure`, Bekanntes übersprungen, nicht näher als 48 Blöcke). **Die Funde**
+`registry/Archaeology`: `ancient_coin`, `clay_tablet` (sechs Tafeln: der Titel per `set_name` als `item_name`, die Zeilen per `set_lore`
+`replace_all`; Texte `item.kingdomsatwar.clay_tablet.<n>` und `lore.kingdomsatwar.clay_tablet.<n>.<1–3>`), `crown_circlet`,
+`crown_spike`, `crown_gem`, `crown_lily`, dazu die Krone `ancient_crown` und die Statuette `statuette` als `block/RelicBlock` (nach der
+Blickrichtung, nur auf festem Grund). Die Krone ist `EQUIPPABLE` am Kopf ohne Rüstungsbild: Auf dem Kopf zeigt sie das Modell
+`item/ancient_crown_worn` (dieselben Teile wie aufgestellt, um den Scheitel gelegt), im Inventar das Bild, sonst das plastische Bild;
+das Rezept fügt die vier Bruchstücke formlos zusammen. Die Beute: gewöhnlich etwa jedes zwölfte Mal ein Bruchstück und jedes achte Mal
+eine Tontafel, an den zwei besonderen Stellen zu 40 % ein Bruchstück; in der Dünenruine (`DuneRuin.relics`, drei Stellen)
+`archaeology/dune_ruin`. **Der Archäologe** `entity/villager/Archaeologist` (Händler gegen Münzen wie der Dungeonhändler, unverwundbar,
+bleibt; drei Gesichter, das letzte eine Frau; sein Platz ist der Feldtisch, weiter als 10 Blöcke fort wird er zurückgeholt):
+`dig_map` (81) über `Trading.special` und `DigSite.nearestOther` zur Karte mit dem roten X (`item.kingdomsatwar.map.dig_site`), Pinsel
+18; er kauft die alte Münze für 6, die Tontafel für 18, die Statuette für 81. Bilder `tools/archaeology_textures.py` (Gegenstände,
+`block/archaeology/*`), Hauttexturen `tools/generate_villagers.py` (`archaeologist_1..3`), Spawn-Ei `tools/items_eggs.py`, plastische
+Modelle `tools/relief_models.py`. Erfolge `adventure/dig_site`, `adventure/clay_tablet`, `adventure/ancient_crown`. Spieltests
+`dig_site` (drei Böden: Fundstellen, der Archäologe am Feldtisch und zurück, Fass, Krüge, offener Schnitt, Mosaik; die Dünenruine mit
+drei Stellen), `dig_site_finds` (Anteile der Funde, alle sechs Tafeln mit Titel und Zeilen, Pinseln), `dig_site_crown` (Rezept, Kopf,
+Aufstellen), `dig_site_archaeologist` (Angebote, Verkauf einer Tontafel). Vorführung: `ausgrabung`.
