@@ -81,7 +81,18 @@ final class MiniBossGameTests {
             new Case("pharaoh_curse", () -> ModEntities.SAND_PHARAOH.get(), "curse", 6.0, Check.HURT),
             new Case("pharaoh_servants", () -> ModEntities.SAND_PHARAOH.get(), "servants", 6.0, Check.MINIONS),
             new Case("pharaoh_rift", () -> ModEntities.SAND_PHARAOH.get(), "desert_rift", 8.0, Check.HURT),
-            new Case("pharaoh_sandstorm", () -> ModEntities.SAND_PHARAOH.get(), "sandstorm", 6.0, Check.HURT));
+            new Case("pharaoh_sandstorm", () -> ModEntities.SAND_PHARAOH.get(), "sandstorm", 6.0, Check.HURT),
+            // die Herren des Spinnennests (3.3.4)
+            new Case("spider_knight_rappel", () -> ModEntities.SPIDER_KNIGHT.get(), "rappel", 8.0, Check.HURT),
+            new Case("spider_knight_web", () -> ModEntities.SPIDER_KNIGHT.get(), "web_throw", 8.0, Check.HURT),
+            new Case("spider_knight_thrust", () -> ModEntities.SPIDER_KNIGHT.get(), "venom_thrust", 3.5, Check.HURT),
+            new Case("spider_knight_brood", () -> ModEntities.SPIDER_KNIGHT.get(), "brood", 6.0, Check.MINIONS),
+            new Case("spider_knight_storm", () -> ModEntities.SPIDER_KNIGHT.get(), "silk_storm", 6.0, Check.HURT),
+            new Case("spider_queen_fountains", () -> ModEntities.SPIDER_QUEEN.get(), "venom_fountains", 8.0, Check.HURT),
+            new Case("spider_queen_prison", () -> ModEntities.SPIDER_QUEEN.get(), "web_prison", 8.0, Check.HURT),
+            new Case("spider_queen_brood", () -> ModEntities.SPIDER_QUEEN.get(), "brood", 6.0, Check.MINIONS),
+            new Case("spider_queen_pull", () -> ModEntities.SPIDER_QUEEN.get(), "silk_pull", 6.0, Check.HURT),
+            new Case("spider_queen_cloud", () -> ModEntities.SPIDER_QUEEN.get(), "poison_cloud", 3.5, Check.HURT));
 
     private static final List<DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>>> SPECIALS = new ArrayList<>();
 

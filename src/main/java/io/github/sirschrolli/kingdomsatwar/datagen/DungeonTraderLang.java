@@ -22,6 +22,7 @@ final class DungeonTraderLang {
         text.add("item.kingdomsatwar.map.dungeon.ice", "Map to the Frost Gate", "Karte zum Frosttor");
         text.add("item.kingdomsatwar.map.dungeon.sunken", "Map to the Tide Gate", "Karte zum Flutentor");
         text.add("item.kingdomsatwar.map.dungeon.tomb", "Map to the Sand Gate", "Karte zum Sandtor");
+        text.add("item.kingdomsatwar.map.dungeon.nest", "Map to the Silk Gate", "Karte zum Seidentor");
         text.add("lore.kingdomsatwar.map.dungeon", "Leads to a dungeon nobody has entered yet",
                 "Führt zu einem Dungeon, durch dessen Schlund noch niemand ging");
 

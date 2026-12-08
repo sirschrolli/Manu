@@ -284,6 +284,7 @@ public final class ModGameTests {
         TailoringGameTests.init(); // seit 2.2: Schneiderei
         GlassGameTests.init();     // seit 3.2.14: Glasbläserei
         TempleGameTests.init();    // seit 3.3.0: Fallentempel
+        NestGameTests.init();      // seit 3.3.4: das Spinnennest
         TradeGameTests.init();     // seit 2.3: Handel
         BountyGameTests.init();    // seit 2.3.2: gesuchte Banditen
         BloodMoonGameTests.init(); // seit 2.4.0: der Blutmond
@@ -485,6 +486,7 @@ public final class ModGameTests {
         TailoringGameTests.register(event, environment);
         GlassGameTests.register(event, environment);
         TempleGameTests.register(event, environment);
+        NestGameTests.register(event, environment);
         TradeGameTests.register(event, environment);
         BountyGameTests.register(event, environment);
         BloodMoonGameTests.register(event);

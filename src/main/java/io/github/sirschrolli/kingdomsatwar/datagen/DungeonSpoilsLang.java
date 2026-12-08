@@ -54,6 +54,12 @@ final class DungeonSpoilsLang {
                 "Sein Bogen trifft auch die Gegner neben dem Ziel; sein Haken reißt Schilde beiseite");
         text.add("message.kingdomsatwar.scarab_amulet.rebirth", "The scarab stirs – the sun rises in you once more!",
                 "Der Skarabäus regt sich – die Sonne geht in dir wieder auf!");
+        // seit 3.3.4: die Waffe der Spinnennester
+        text.add("item.kingdomsatwar.venom_fang", "Venom Fang", "Giftzahn");
+        text.add("lore.kingdomsatwar.venom_fang.1", "A spider's fang as long as a forearm, its channel still wet – found only in the spider nests",
+                "Ein Spinnenzahn, so lang wie ein Unterarm, seine Rinne noch feucht – nur in den Spinnennestern zu finden");
+        text.add("lore.kingdomsatwar.venom_fang.2", "Quick; poisons every foe it hits and strikes poisoned foes harder",
+                "Schnell; vergiftet jeden, den er trifft, und trifft Vergiftete härter");
 
         // --- Die Wächterrüstung ---
         text.add("item.kingdomsatwar.dungeon_warden_helmet", "Dungeon Warden Helmet", "Wächterhelm");
@@ -97,6 +103,7 @@ final class DungeonSpoilsLang {
         trophy(text, "troll_father_trophy", "Troll Father Trophy", "Trophäe des Trollvaters");
         trophy(text, "ghost_captain_trophy", "Ghost Captain Trophy", "Trophäe des Geisterkapitäns");
         trophy(text, "sand_pharaoh_trophy", "Sand Pharaoh Trophy", "Trophäe des Sandpharaos");
+        trophy(text, "spider_queen_trophy", "Spider Queen Trophy", "Trophäe der Spinnenkönigin");
         text.add("block.kingdomsatwar.golden_chalice", "Golden Chalice", "Goldkelch");
         text.add("lore.kingdomsatwar.golden_chalice.1", "Heavy gold set with rubies – a merchant pays well for it",
                 "Schweres Gold mit Rubinen – ein Händler zahlt gut dafür");

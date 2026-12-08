@@ -420,6 +420,16 @@
         ]
       },
       "trigger": "minecraft:inventory_changed"
+    },
+    "weaver_ring": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:weaver_ring"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
     }
   },
   "display": {
@@ -476,7 +486,8 @@
       "forge_heart",
       "frost_heart",
       "abyss_pearl",
-      "scarab_amulet"
+      "scarab_amulet",
+      "weaver_ring"
     ]
   ],
   "sends_telemetry_event": true

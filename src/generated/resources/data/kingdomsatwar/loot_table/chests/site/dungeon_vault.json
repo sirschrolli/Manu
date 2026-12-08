@@ -541,6 +541,34 @@
         "terms": [
           {
             "type": "minecraft:random_chance",
+            "chance": 0.15
+          },
+          {
+            "type": "kingdomsatwar:dungeon_depth",
+            "theme": "nest"
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:venom_fang",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:weaver_ring",
+          "weight": 2
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:random_chance",
             "chance": 0.9
           },
           {
@@ -2509,6 +2537,35 @@
           },
           {
             "type": "kingdomsatwar:dungeon_depth",
+            "min_floor": 2,
+            "theme": "nest"
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:venom_fang",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:weaver_ring",
+          "weight": 2
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.04
+          },
+          {
+            "type": "kingdomsatwar:dungeon_depth",
             "min_floor": 3,
             "theme": "crypt"
           }
@@ -2669,6 +2726,35 @@
           },
           {
             "type": "kingdomsatwar:dungeon_depth",
+            "min_floor": 3,
+            "theme": "nest"
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:venom_fang",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:weaver_ring",
+          "weight": 2
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.04
+          },
+          {
+            "type": "kingdomsatwar:dungeon_depth",
             "min_floor": 4,
             "theme": "crypt"
           }
@@ -2829,6 +2915,35 @@
           },
           {
             "type": "kingdomsatwar:dungeon_depth",
+            "min_floor": 4,
+            "theme": "nest"
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:venom_fang",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:weaver_ring",
+          "weight": 2
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.04
+          },
+          {
+            "type": "kingdomsatwar:dungeon_depth",
             "min_floor": 5,
             "theme": "crypt"
           }
@@ -2989,6 +3104,35 @@
           },
           {
             "type": "kingdomsatwar:dungeon_depth",
+            "min_floor": 5,
+            "theme": "nest"
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:venom_fang",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:weaver_ring",
+          "weight": 2
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.04
+          },
+          {
+            "type": "kingdomsatwar:dungeon_depth",
             "min_floor": 6,
             "theme": "crypt"
           }
@@ -3134,6 +3278,35 @@
         {
           "type": "minecraft:item",
           "name": "kingdomsatwar:scarab_amulet",
+          "weight": 2
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.04
+          },
+          {
+            "type": "kingdomsatwar:dungeon_depth",
+            "min_floor": 6,
+            "theme": "nest"
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:venom_fang",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:weaver_ring",
           "weight": 2
         }
       ],

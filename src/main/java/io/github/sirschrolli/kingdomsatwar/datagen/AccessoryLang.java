@@ -121,6 +121,12 @@ final class AccessoryLang {
                 "Ein Skarabäus aus Lapislazuli und Gold, der jeden Morgen die Sonne heraufrollt – nur in den Sandgräbern zu finden.");
         text.add("lore.kingdomsatwar.scarab_amulet.2", "Only bosses can blind you; fall below two hearts and you rise anew (every 2 minutes)",
                 "Nur Bosse können dich blenden; fällst du unter zwei Herzen, erwachst du neu (alle 2 Minuten)");
+        // seit 3.3.4: das Kleinod der Spinnennester
+        item(text, "weaver_ring", "Weaver's Ring", "Ring der Weberin",
+                "A spider of black stone in a setting of moon silver – found only in the spider nests.",
+                "Eine Spinne aus schwarzem Stein in einer Fassung aus Mondsilber – nur in den Spinnennestern zu finden.");
+        text.add("lore.kingdomsatwar.weaver_ring.2", "Cobwebs no longer hold you; only bosses can poison you",
+                "Spinnweben halten dich nicht mehr fest; nur Bosse können dich vergiften");
 
         // --- Plätze und Tooltip ---
         text.add("accessory.kingdomsatwar.slot.back", "Back (backpack)", "Rücken (Rucksack)");

@@ -77,13 +77,16 @@ final class DungeonMonsterGameTests {
         }
     }
 
-    /** Die Gegner (in der Reihenfolge der Dungeonarten; seit 3.3.3 achtzehn mit Skarabäus und Sandgeist). */
+    /**
+     * Die Gegner (in der Reihenfolge der Dungeonarten; seit 3.3.3 achtzehn mit Skarabäus und Sandgeist, seit 3.3.4 zwanzig mit Spinnling
+     * und Weberin).
+     */
     static List<Supplier<? extends EntityType<? extends Mob>>> all() {
         return List.of(ModEntities.GRAVE_WARDEN, ModEntities.CRYPT_CRAWLER, ModEntities.BONE_CALLER, ModEntities.WAILING_SPIRIT,
                 ModEntities.SLAG_GOLEM, ModEntities.SPARK_IMP, ModEntities.HAMMER_THRALL, ModEntities.SOOT_WING,
                 ModEntities.FROST_SPIRIT, ModEntities.ICE_SPIDER, ModEntities.RIME_WOLF, ModEntities.FROST_TORTOISE,
                 ModEntities.SHELL_WARRIOR, ModEntities.DEEP_EEL, ModEntities.CORAL_GOLEM, ModEntities.SILT_KRAKEN,
-                ModEntities.SCARAB, ModEntities.SAND_WRAITH);
+                ModEntities.SCARAB, ModEntities.SAND_WRAITH, ModEntities.SPIDERLING, ModEntities.WEB_WEAVER);
     }
 
     /** Ein freies, ebenes Feld (Stein, darüber Luft) und keine Wesen darauf. */
@@ -360,9 +363,14 @@ final class DungeonMonsterGameTests {
                         theme + ": Boss unter den Gegnern");
                 seen.add(type);
             }
-            // (das Sandgrab hat zwei eigene – dazu Mumien und vertrocknete Gerippe)
-            int from = theme == DungeonTheme.TOMB ? 16 : theme.ordinal() * 4;
-            int to = theme == DungeonTheme.TOMB ? 18 : from + 4;
+            // (das Sandgrab hat zwei eigene – dazu Mumien und vertrocknete Gerippe –, das Spinnennest auch – dazu Spinnen und
+            // Höhlenspinnen)
+            int from = switch (theme) {
+                case TOMB -> 16;
+                case NEST -> 18;
+                default -> theme.ordinal() * 4;
+            };
+            int to = theme == DungeonTheme.TOMB || theme == DungeonTheme.NEST ? from + 2 : from + 4;
             for (int i = from; i < to; i++) {
                 EntityType<? extends Mob> own = types.get(i).get();
                 helper.assertTrue(seen.contains(own), theme + ": " + EntityType.getKey(own).getPath() + " lauert nie");

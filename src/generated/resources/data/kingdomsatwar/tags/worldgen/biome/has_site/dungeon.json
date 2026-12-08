@@ -23,6 +23,10 @@
     "minecraft:mangrove_swamp",
     "minecraft:beach",
     "minecraft:snowy_beach",
-    "kingdomsatwar:royal_meadows"
+    "kingdomsatwar:royal_meadows",
+    "minecraft:pale_garden",
+    "minecraft:jungle",
+    "minecraft:sparse_jungle",
+    "minecraft:bamboo_jungle"
   ]
 }

@@ -90,6 +90,8 @@ final class DungeonLootGameTests {
             DungeonLootGameTests::onlyPlayers);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TOMB = test("dungeon_spoils_tomb",
             DungeonLootGameTests::tomb);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEST = test("dungeon_spoils_nest",
+            DungeonLootGameTests::nest);
 
     private static final List<ResourceKey<LootTable>> TABLES = List.of(ModLootTables.DUNGEON_ROOM, ModLootTables.DUNGEON_TREASURE,
             ModLootTables.DUNGEON_SECRET, ModLootTables.DUNGEON_LOCKED, ModLootTables.DUNGEON_VAULT);
@@ -104,7 +106,7 @@ final class DungeonLootGameTests {
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
         for (DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> test : List.of(FLOORS, RARE, THEMES, SPOILS, CARRIED, EXCHANGE,
-                ONLY_PLAYERS, TOMB)) {
+                ONLY_PLAYERS, TOMB, NEST)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 400, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -678,6 +680,101 @@ final class DungeonLootGameTests {
         }
         cleanup.run();
         finish(helper, problems);
+    }
+
+    /**
+     * Die Beute des Spinnennests (3.3.4): Der Giftzahn ist ein Dolch (wie ein Schwert verzauberbar), vergiftet, wen er trifft, und trifft
+     * Vergiftete härter. Der Ring der Weberin: Spinnweben halten seinen Träger nicht mehr fest, und Gift wirkt nicht – außer dem eines
+     * Bosses.
+     */
+    private static void nest(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<String> problems = new ArrayList<>();
+        List<Entity> spawned = new ArrayList<>();
+        // ein Gang aus Stein, darüber frei (zum Gehen durchs Netz)
+        for (int x = 1; x <= 8; x++) {
+            for (int z = 3; z <= 5; z++) {
+                helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE);
+                for (int y = 2; y <= 4; y++) {
+                    helper.setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.AIR);
+                }
+            }
+        }
+        ServerPlayer hero = MageGameTests.survivalPlayer(helper, "Spinnenfaenger", new EmbeddedChannel[1], 0);
+        DungeonGameTests.vulnerable(hero);
+        BlockPos base = helper.absolutePos(new BlockPos(2, 2, 4));
+        DungeonGameTests.teleport(hero, base);
+        Runnable cleanup = () -> {
+            spawned.forEach(Entity::discard);
+            WornAccessories.set(hero, Worn.EMPTY);
+            level.getServer().getPlayerList().remove(hero);
+        };
+        try {
+            if (!DungeonSpoils.themed(DungeonTheme.NEST).contains(DungeonSpoils.VENOM_FANG.get())
+                    || !DungeonSpoils.themed(DungeonTheme.NEST).contains(AccessoryItems.get(Accessory.WEAVER_RING))) {
+                problems.add("Spinnennest: Giftzahn und Ring der Weberin sind nicht seine Beute");
+            }
+            // ---- der Giftzahn
+            ItemStack fang = new ItemStack(DungeonSpoils.VENOM_FANG.get());
+            if (!fang.is(net.minecraft.tags.ItemTags.SWORDS)) {
+                problems.add("Giftzahn: nicht wie ein Schwert verzauberbar");
+            }
+            var cow = net.minecraft.world.entity.EntityTypes.COW.create(level, EntitySpawnReason.COMMAND);
+            cow.setNoAi(true);
+            cow.snapTo(base.getX() + 4.5, base.getY(), base.getZ() + 0.5, 0.0f, 0.0f);
+            level.addFreshEntity(cow);
+            spawned.add(cow);
+            var venom = (io.github.sirschrolli.kingdomsatwar.dungeon.spoils.VenomFangItem) fang.getItem();
+            var source = level.damageSources().playerAttack(hero);
+            if (venom.getAttackDamageBonus(cow, 4.0f, source) != 0.0f) {
+                problems.add("Giftzahn: trifft Unvergiftete härter");
+            }
+            venom.hurtEnemy(fang, cow, hero);
+            if (!cow.hasEffect(MobEffects.POISON)) {
+                problems.add("Giftzahn: vergiftet nicht");
+            }
+            if (Math.abs(venom.getAttackDamageBonus(cow, 4.0f, source) - io.github.sirschrolli.kingdomsatwar.dungeon.spoils.VenomFangItem.VENOM_BONUS)
+                    > 1.0e-4f) {
+                problems.add("Giftzahn: trifft Vergiftete nicht härter");
+            }
+
+            // ---- der Ring der Weberin: kein Gift – außer von einem Boss
+            WornAccessories.set(hero, Worn.EMPTY.with(AccessorySlot.RING.first(), new ItemStack(AccessoryItems.get(Accessory.WEAVER_RING))));
+            hero.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.POISON, 100, 0));
+            if (hero.hasEffect(MobEffects.POISON)) {
+                problems.add("Ring der Weberin: vergiftet");
+            }
+            Mob queen = zombie(level, base.offset(0, 0, 2), spawned);
+            queen.addTag(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonFurnisher.BOSS_TAG);
+            hero.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.POISON, 100, 0), queen);
+            if (!hero.hasEffect(MobEffects.POISON)) {
+                problems.add("Ring der Weberin: schützt auch vor dem Gift eines Bosses");
+            }
+            hero.removeEffect(MobEffects.POISON);
+            // ...und kein Netz hält ihn fest: ein Schritt im Netz geht ganz, ohne Ring nur ein Viertel
+            double free = stepInWeb(level, hero);
+            WornAccessories.set(hero, Worn.EMPTY);
+            double stuck = stepInWeb(level, hero);
+            if (free < 0.9 || stuck > 0.4) {
+                problems.add(String.format(Locale.ROOT, "Ring der Weberin: im Netz ein Schritt von %.2f mit Ring, %.2f ohne", free, stuck));
+            }
+        } catch (RuntimeException e) {
+            cleanup.run();
+            throw e;
+        }
+        cleanup.run();
+        finish(helper, problems);
+    }
+
+    /** Der Spieler steckt in einem Netz und tut einen Schritt (ein Block nach Osten): wie weit er kommt. */
+    private static double stepInWeb(ServerLevel level, ServerPlayer player) {
+        double start = player.getX();
+        net.minecraft.world.level.block.Blocks.COBWEB.defaultBlockState().entityInside(level, player.blockPosition(), player,
+                net.minecraft.world.entity.InsideBlockEffectApplier.NOOP, true);
+        player.move(net.minecraft.world.entity.MoverType.SELF, new net.minecraft.world.phys.Vec3(1.0, 0.0, 0.0));
+        double moved = player.getX() - start;
+        player.snapTo(start, player.getY(), player.getZ(), player.getYRot(), 0.0f);
+        return moved;
     }
 
     // =====================================================================================

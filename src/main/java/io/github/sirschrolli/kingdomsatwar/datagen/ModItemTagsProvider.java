@@ -231,6 +231,8 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
                 io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.EMBER_HAMMER, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.TIDE_DAGGER);
         // der Chepesch (3.3.3): ein Schwert – so geht auch sein Schwunghieb
         add(ItemTags.SWORDS, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.KHOPESH);
+        // der Giftzahn (3.3.4): ein Dolch, wie ein Schwert verzauberbar
+        add(ItemTags.SWORDS, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.VENOM_FANG);
         add(ItemTags.BOW_ENCHANTABLE, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.RIME_BOW);
         add(ItemTags.DURABILITY_ENCHANTABLE, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.RIME_BOW);
         add(ItemTags.VANISHING_ENCHANTABLE, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.RIME_BOW);

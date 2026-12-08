@@ -9,6 +9,9 @@
     "axis=x,theme=ice": {
       "model": "kingdomsatwar:block/dungeon_gate_ice_ns"
     },
+    "axis=x,theme=nest": {
+      "model": "kingdomsatwar:block/dungeon_gate_nest_ns"
+    },
     "axis=x,theme=sunken": {
       "model": "kingdomsatwar:block/dungeon_gate_sunken_ns"
     },
@@ -23,6 +26,9 @@
     },
     "axis=z,theme=ice": {
       "model": "kingdomsatwar:block/dungeon_gate_ice_ew"
+    },
+    "axis=z,theme=nest": {
+      "model": "kingdomsatwar:block/dungeon_gate_nest_ew"
     },
     "axis=z,theme=sunken": {
       "model": "kingdomsatwar:block/dungeon_gate_sunken_ew"

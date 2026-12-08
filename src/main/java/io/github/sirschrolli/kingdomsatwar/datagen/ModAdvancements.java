@@ -776,7 +776,11 @@ final class ModAdvancements extends AdvancementSubProvider {
                 {ModEntities.JACKAL_WARDEN, vanilla(Items.CHISELED_SANDSTONE), "Weighed and Found Wanting", "Gewogen und zu leicht befunden",
                         "the Jackal Warden", "den Schakalwächter"},
                 {ModEntities.SAND_PHARAOH, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.SAND_PHARAOH_TROPHY, "The Pharaoh's Curse",
-                        "Der Fluch des Pharaos", "the Sand Pharaoh", "den Sandpharao"}};
+                        "Der Fluch des Pharaos", "the Sand Pharaoh", "den Sandpharao"},
+                // das Spinnennest (3.3.4)
+                {ModEntities.SPIDER_KNIGHT, vanilla(Items.COBWEB), "Unhorsed", "Aus dem Sattel gehoben", "the Spider Knight", "den Spinnenritter"},
+                {ModEntities.SPIDER_QUEEN, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.SPIDER_QUEEN_TROPHY, "Long Live the Queen?",
+                        "Lang lebe die Königin?", "the Spider Queen", "die Spinnenkönigin"}};
         B firstMini = node("bosses/miniboss", "bosses/root", vanilla(Items.IRON_SWORD)).any();
         for (Object[] m : minis) {
             @SuppressWarnings("unchecked")

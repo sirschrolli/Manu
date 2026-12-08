@@ -528,6 +528,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 io.github.sirschrolli.kingdomsatwar.registry.TempleGear.BOULDER_TRAP, io.github.sirschrolli.kingdomsatwar.registry.TempleGear.PENDULUM,
                 io.github.sirschrolli.kingdomsatwar.registry.TempleGear.GOLDEN_IDOL);
         add(BlockTags.MINEABLE_WITH_SHOVEL, io.github.sirschrolli.kingdomsatwar.registry.TempleGear.QUICKSAND);       // seit 3.3.3
+        // seit 3.3.4: die Seide des Spinnennests – wie Wolle (die Schere schneidet sie schnell, sie dämpft Erschütterungen)
+        add(BlockTags.WOOL, io.github.sirschrolli.kingdomsatwar.registry.NestGear.SILK_BLOCK, io.github.sirschrolli.kingdomsatwar.registry.NestGear.SILK_COCOON);
         add(BlockTags.MINEABLE_WITH_AXE, io.github.sirschrolli.kingdomsatwar.registry.Trade.MARKET_STALL);
         add(BlockTags.MINEABLE_WITH_AXE, io.github.sirschrolli.kingdomsatwar.registry.Trade.MAP_TABLE);
         add(BlockTags.MINEABLE_WITH_AXE, io.github.sirschrolli.kingdomsatwar.registry.Bounty.WANTED_BOARD);

@@ -9,6 +9,9 @@
     "theme=ice": {
       "model": "kingdomsatwar:block/dungeon_vent_ice"
     },
+    "theme=nest": {
+      "model": "kingdomsatwar:block/dungeon_vent_nest"
+    },
     "theme=sunken": {
       "model": "kingdomsatwar:block/dungeon_vent_sunken"
     },

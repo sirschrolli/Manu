@@ -371,6 +371,30 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.TempleGear.PENDULUM.get());
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.TempleGear.GOLDEN_IDOL.get());
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.TempleGear.QUICKSAND.get());   // seit 3.3.3
+        // das Spinnennest (3.3.4): der Seidenblock gibt sich selbst; die Eier mit Behutsamkeit sich selbst (nur ungeschlüpft), sonst
+        // Fäden; der Kokon mit Behutsamkeit sich selbst, sonst ein, zwei Dinge, die vom Opfer blieben – karg, selten Wertvolles
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.NestGear.SILK_BLOCK.get());
+        add(io.github.sirschrolli.kingdomsatwar.registry.NestGear.SPIDER_EGGS.get(), block -> LootTable.lootTable()
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1)).add(LootItem.lootTableItem(block)
+                        .when(this.hasSilkTouch())
+                        .when(MatchBlock.blockMatches(this.blocks, block, StatePropertiesPredicate.Builder.properties()
+                                .hasProperty(io.github.sirschrolli.kingdomsatwar.nest.SpiderEggsBlock.HATCHED, false)))))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1)).when(this.doesNotHaveSilkTouch())
+                        .add((net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer.Builder<?>) this.applyExplosionDecay(block,
+                                LootItem.lootTableItem(net.minecraft.world.item.Items.STRING)
+                                        .apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 2)))))));
+        add(io.github.sirschrolli.kingdomsatwar.registry.NestGear.SILK_COCOON.get(), block -> LootTable.lootTable()
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1)).add(LootItem.lootTableItem(block).when(this.hasSilkTouch())))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.between(1, 2)).when(this.doesNotHaveSilkTouch())
+                        .add(counted(net.minecraft.world.item.Items.STRING, 12, 2, 4))
+                        .add(counted(net.minecraft.world.item.Items.BONE, 10, 1, 3))
+                        .add(counted(net.minecraft.world.item.Items.ROTTEN_FLESH, 6, 1, 2))
+                        .add(counted(net.minecraft.world.item.Items.LEATHER, 4, 1, 1))
+                        .add(counted(net.minecraft.world.item.Items.ARROW, 4, 2, 5))
+                        .add(counted(net.minecraft.world.item.Items.IRON_NUGGET, 4, 1, 3))
+                        .add(counted(net.minecraft.world.item.Items.GOLD_NUGGET, 2, 1, 3))
+                        .add(counted(ModItems.SILVER_COIN.get(), 2, 1, 2))
+                        .add(counted(net.minecraft.world.item.Items.EMERALD, 1, 1, 1))));
         // der Marktstand (2.3): zwei Hälften wie eine Tür – nur die untere gibt den Stand
         add(io.github.sirschrolli.kingdomsatwar.registry.Trade.MARKET_STALL.get(), this::createDoorTable);
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Trade.MAP_TABLE.get());

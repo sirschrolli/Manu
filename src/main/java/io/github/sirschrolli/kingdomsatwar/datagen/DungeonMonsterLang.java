@@ -28,6 +28,11 @@ final class DungeonMonsterLang {
         // die Herren des Sandgrabs (3.3.3): Wächter und Endgegner
         monster(text, "jackal_warden", "Jackal Warden", "Schakalwächter");
         monster(text, "sand_pharaoh", "Sand Pharaoh", "Sandpharao");
+        // das Spinnennest (3.3.4): Spinnlinge und Weberinnen, der Spinnenritter als Wächter, die Spinnenkönigin als Endgegnerin
+        monster(text, "spiderling", "Spiderling", "Spinnling");
+        monster(text, "web_weaver", "Web Weaver", "Weberin");
+        monster(text, "spider_knight", "Spider Knight", "Spinnenritter");
+        monster(text, "spider_queen", "Spider Queen", "Spinnenkönigin");
 
         // die Champions
         text.add("entity.kingdomsatwar.champion", "%s Champion", "%s (Champion)");

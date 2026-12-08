@@ -28,13 +28,28 @@ final class DungeonLang {
         text.add("container.kingdomsatwar.dungeon_chest", "Your Share", "Deine Beute");
         text.add("tooltip.kingdomsatwar.dungeon_loot", "Dungeon loot – lost if you die in the dungeon", "Dungeonbeute – verloren, wenn du im Dungeon stirbst");
 
+        // seit 3.3.4: die Seide des Spinnennests
+        text.add("block.kingdomsatwar.silk_block", "Block of Silk", "Seidenblock");
+        text.add("lore.kingdomsatwar.silk_block.1", "Spider silk, woven tight – soft as wool, pale as bone",
+                "Dicht gewobene Spinnenseide – weich wie Wolle, bleich wie Knochen");
+        text.add("block.kingdomsatwar.spider_eggs", "Spider Eggs", "Spinneneier");
+        text.add("lore.kingdomsatwar.spider_eggs.1", "Something stirs inside", "Darin regt sich etwas");
+        text.add("lore.kingdomsatwar.spider_eggs.2", "They hatch when you come too close – or touch them",
+                "Sie schlüpfen, wenn man ihnen zu nahe kommt – oder sie berührt");
+        text.add("block.kingdomsatwar.silk_cocoon", "Silk Cocoon", "Kokon");
+        text.add("lore.kingdomsatwar.silk_cocoon.1", "The spiders keep their prey in it – hanging from the ceiling or lying on the floor",
+                "Darin bewahren die Spinnen ihre Beute auf – von der Decke hängend oder am Boden liegend");
+        text.add("lore.kingdomsatwar.silk_cocoon.2", "Cut it open, and now and then something crawls out",
+                "Schneidet man ihn auf, kriecht hin und wieder etwas heraus");
+
         // die Arten und ihre Welten
         String[][] themes = {
                 {"crypt", "Crypt", "Gruft"},
                 {"forge", "Forge", "Schmiede"},
                 {"ice", "Ice Vault", "Eisgewölbe"},
                 {"sunken", "Sunken Temple", "Versunkener Tempel"},
-                {"tomb", "Sand Tomb", "Sandgrab"}};
+                {"tomb", "Sand Tomb", "Sandgrab"},
+                {"nest", "Spider Nest", "Spinnennest"}};
         for (String[] theme : themes) {
             text.add("dungeon.kingdomsatwar.theme." + theme[0], theme[1], theme[2]);
             text.add("biome.kingdomsatwar.dungeon_" + theme[0], theme[1], theme[2]);
@@ -81,15 +96,24 @@ final class DungeonLang {
                 {"tomb", "The Chambers of the Scarab", "Die Kammern des Skarabäus"},
                 {"tomb", "The Buried Pyramid", "Die Verschüttete Pyramide"},
                 {"tomb", "The Vault of the Golden Mask", "Das Gewölbe der Goldenen Maske"},
-                {"tomb", "The Tomb of a Thousand Jars", "Das Grab der Tausend Krüge"}};
-        int[] counter = new int[5];
+                {"tomb", "The Tomb of a Thousand Jars", "Das Grab der Tausend Krüge"},
+                {"nest", "The Brood Halls of Arachna", "Die Bruthallen der Arachna"},
+                {"nest", "The Silken Deep", "Die Seidene Tiefe"},
+                {"nest", "The Hollow of a Thousand Eyes", "Die Höhle der Tausend Augen"},
+                {"nest", "The Webbed Mine", "Der Verwobene Stollen"},
+                {"nest", "The Weaver's Lair", "Der Bau der Weberin"},
+                {"nest", "The Root Nest of Mirkwald", "Das Wurzelnest von Finsterwald"},
+                {"nest", "The Cocoon Vaults", "Die Kokongewölbe"},
+                {"nest", "The Queen's Larder", "Die Speisekammer der Königin"}};
+        int[] counter = new int[6];
         for (String[] name : names) {
             int t = switch (name[0]) {
                 case "crypt" -> 0;
                 case "forge" -> 1;
                 case "ice" -> 2;
                 case "sunken" -> 3;
-                default -> 4;
+                case "tomb" -> 4;
+                default -> 5;
             };
             text.add("dungeon.kingdomsatwar.name." + name[0] + "." + counter[t]++, name[1], name[2]);
         }

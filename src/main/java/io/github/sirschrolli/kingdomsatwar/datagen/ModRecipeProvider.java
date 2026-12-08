@@ -2498,6 +2498,21 @@ public class ModRecipeProvider extends RecipeProvider {
                 .requires(net.minecraft.world.level.block.Blocks.SAND, 4).requires(Items.WATER_BUCKET)
                 .unlockedBy(getHasName(net.minecraft.world.level.block.Blocks.SAND), has(net.minecraft.world.level.block.Blocks.SAND))
                 .save(output, key("quicksand"));
+        // seit 3.3.4: Seide – neun Fäden zu einem Seidenblock (und zurück); ein Kokon aus zwei Seidenblöcken um einen Knochen
+        Item silk = io.github.sirschrolli.kingdomsatwar.registry.NestGear.SILK_BLOCK.get().asItem();
+        shaped(RecipeCategory.BUILDING_BLOCKS, silk)
+                .pattern("SSS").pattern("SSS").pattern("SSS")
+                .define('S', Items.STRING)
+                .unlockedBy(getHasName(Items.STRING), has(Items.STRING))
+                .save(output, key("silk_block"));
+        shapeless(RecipeCategory.MISC, Items.STRING, 9)
+                .requires(silk)
+                .unlockedBy(getHasName(silk), has(silk))
+                .save(output, key("string_from_silk_block"));
+        shapeless(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.NestGear.SILK_COCOON.get())
+                .requires(silk, 2).requires(Items.BONE)
+                .unlockedBy(getHasName(silk), has(silk))
+                .save(output, key("silk_cocoon"));
     }
 
     /** Räucherei und Vorrat (2.2): Räucherkammer, Einmachglas und was man darin einlegt. */

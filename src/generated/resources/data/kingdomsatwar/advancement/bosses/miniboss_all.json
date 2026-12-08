@@ -133,6 +133,30 @@
       },
       "trigger": "minecraft:player_killed_entity"
     },
+    "spider_knight": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:spider_knight"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "spider_queen": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:spider_queen"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
     "thorn_queen": {
       "conditions": {
         "entity": {
@@ -224,6 +248,12 @@
     ],
     [
       "sand_pharaoh"
+    ],
+    [
+      "spider_knight"
+    ],
+    [
+      "spider_queen"
     ]
   ],
   "sends_telemetry_event": true

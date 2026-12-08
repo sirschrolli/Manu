@@ -1,0 +1,17 @@
+{
+  "variants": {
+    "axis=x,hanging=false": {
+      "model": "kingdomsatwar:block/silk_cocoon_lying"
+    },
+    "axis=x,hanging=true": {
+      "model": "kingdomsatwar:block/silk_cocoon"
+    },
+    "axis=z,hanging=false": {
+      "model": "kingdomsatwar:block/silk_cocoon_lying",
+      "y": 90
+    },
+    "axis=z,hanging=true": {
+      "model": "kingdomsatwar:block/silk_cocoon"
+    }
+  }
+}

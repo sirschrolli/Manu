@@ -691,6 +691,19 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
                 .withPool(material(ModItems.GOLD_COIN.get(), 1, 3))
                 .withPool(material(ModItems.GEMSTONE.get(), 1, 2))
                 .withPool(hearts(1)));
+        // die Herren des Spinnennests (3.3.4): Fäden und Spinnenaugen, Münzen, selten ein Edelstein
+        this.add(ModEntities.SPIDER_KNIGHT.get(), LootTable.lootTable()
+                .withPool(drop(Items.STRING, 2, 4))
+                .withPool(drop(Items.SPIDER_EYE, 1, 2))
+                .withPool(material(ModItems.SILVER_COIN.get(), 2, 4))
+                .withPool(rare(ModItems.GEMSTONE.get(), 0.4f, 0.05f))
+                .withPool(hearts(1)));
+        this.add(ModEntities.SPIDER_QUEEN.get(), LootTable.lootTable()
+                .withPool(drop(Items.STRING, 3, 6))
+                .withPool(drop(Items.FERMENTED_SPIDER_EYE, 1, 2))
+                .withPool(material(ModItems.GOLD_COIN.get(), 1, 3))
+                .withPool(material(ModItems.GEMSTONE.get(), 1, 2))
+                .withPool(hearts(1)));
         // Asterion, der Minotaurus (3.1.1): Leder, Knochen seiner Opfer, Bronze und ein wenig Gold, die Labrys nicht immer
         this.add(ModEntities.MINOTAUR.get(), LootTable.lootTable()
                 .withPool(drop(Items.LEATHER, 2, 4))
@@ -892,6 +905,14 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
                 .withPool(this.drop(net.minecraft.world.item.Items.SAND, 1, 2))
                 .withPool(this.drop(net.minecraft.world.item.Items.STRING, 0, 2))
                 .withPool(this.rare(net.minecraft.world.item.Items.GOLD_NUGGET, 0.3f, 0.05f)));
+        // Spinnennest (seit 3.3.4): Spinnlinge sind zu klein für mehr als einen Faden; die Weberinnen tragen Seide
+        this.add(ModEntities.SPIDERLING.get(), LootTable.lootTable()
+                .withPool(this.drop(net.minecraft.world.item.Items.STRING, 0, 1))
+                .withPool(this.rare(net.minecraft.world.item.Items.SPIDER_EYE, 0.08f, 0.03f)));
+        this.add(ModEntities.WEB_WEAVER.get(), LootTable.lootTable()
+                .withPool(this.drop(net.minecraft.world.item.Items.STRING, 1, 3))
+                .withPool(this.rare(net.minecraft.world.item.Items.SPIDER_EYE, 0.25f, 0.05f))
+                .withPool(this.rare(io.github.sirschrolli.kingdomsatwar.registry.NestGear.SILK_BLOCK.get(), 0.08f, 0.03f)));
     }
 
     /** So selten fällt das Sonderstück eines Bosses, der mehrfach kommt (und anderes Wertvolle). */
