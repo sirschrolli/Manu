@@ -1,6 +1,18 @@
 {
   "parent": "kingdomsatwar:bosses/root",
   "criteria": {
+    "brass_sentinel": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:brass_sentinel"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
     "brood_mother": {
       "conditions": {
         "entity": {
@@ -32,6 +44,18 @@
           "entity": "this",
           "predicate": {
             "minecraft:entity_type": "kingdomsatwar:chorus_warden"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "clockmaker": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:clockmaker"
           }
         }
       },
@@ -248,7 +272,9 @@
       "spider_knight",
       "spider_queen",
       "fungal_colossus",
-      "mycelium_mother"
+      "mycelium_mother",
+      "brass_sentinel",
+      "clockmaker"
     ]
   ],
   "sends_telemetry_event": true

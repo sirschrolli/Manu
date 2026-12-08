@@ -1,5 +1,8 @@
 {
   "variants": {
+    "axis=x,theme=clockwork": {
+      "model": "kingdomsatwar:block/dungeon_gate_clockwork_ns"
+    },
     "axis=x,theme=crypt": {
       "model": "kingdomsatwar:block/dungeon_gate_crypt_ns"
     },
@@ -20,6 +23,9 @@
     },
     "axis=x,theme=tomb": {
       "model": "kingdomsatwar:block/dungeon_gate_tomb_ns"
+    },
+    "axis=z,theme=clockwork": {
+      "model": "kingdomsatwar:block/dungeon_gate_clockwork_ew"
     },
     "axis=z,theme=crypt": {
       "model": "kingdomsatwar:block/dungeon_gate_crypt_ew"

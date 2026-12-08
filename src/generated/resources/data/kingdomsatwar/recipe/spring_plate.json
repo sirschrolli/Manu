@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "I": "minecraft:iron_ingot",
+    "S": "minecraft:slime_ball"
+  },
+  "pattern": [
+    "CCC",
+    "ISI"
+  ],
+  "result": {
+    "count": 2,
+    "id": "kingdomsatwar:spring_plate"
+  }
+}

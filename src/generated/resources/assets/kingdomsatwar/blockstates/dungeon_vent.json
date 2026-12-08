@@ -1,5 +1,8 @@
 {
   "variants": {
+    "theme=clockwork": {
+      "model": "kingdomsatwar:block/dungeon_vent_clockwork"
+    },
     "theme=crypt": {
       "model": "kingdomsatwar:block/dungeon_vent_crypt"
     },

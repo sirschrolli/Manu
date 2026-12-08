@@ -2877,6 +2877,35 @@
           },
           {
             "type": "kingdomsatwar:dungeon_depth",
+            "min_floor": 1,
+            "theme": "clockwork"
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:wind_key",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:pocket_watch",
+          "weight": 2
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.008
+          },
+          {
+            "type": "kingdomsatwar:dungeon_depth",
             "min_floor": 2,
             "theme": "crypt"
           }
@@ -3095,6 +3124,35 @@
           },
           {
             "type": "kingdomsatwar:dungeon_depth",
+            "min_floor": 2,
+            "theme": "clockwork"
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:wind_key",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:pocket_watch",
+          "weight": 2
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.008
+          },
+          {
+            "type": "kingdomsatwar:dungeon_depth",
             "min_floor": 3,
             "theme": "crypt"
           }
@@ -3313,6 +3371,35 @@
           },
           {
             "type": "kingdomsatwar:dungeon_depth",
+            "min_floor": 3,
+            "theme": "clockwork"
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:wind_key",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:pocket_watch",
+          "weight": 2
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.008
+          },
+          {
+            "type": "kingdomsatwar:dungeon_depth",
             "min_floor": 4,
             "theme": "crypt"
           }
@@ -3531,6 +3618,35 @@
           },
           {
             "type": "kingdomsatwar:dungeon_depth",
+            "min_floor": 4,
+            "theme": "clockwork"
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:wind_key",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:pocket_watch",
+          "weight": 2
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.008
+          },
+          {
+            "type": "kingdomsatwar:dungeon_depth",
             "min_floor": 5,
             "theme": "crypt"
           }
@@ -3749,6 +3865,35 @@
           },
           {
             "type": "kingdomsatwar:dungeon_depth",
+            "min_floor": 5,
+            "theme": "clockwork"
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:wind_key",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:pocket_watch",
+          "weight": 2
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.008
+          },
+          {
+            "type": "kingdomsatwar:dungeon_depth",
             "min_floor": 6,
             "theme": "crypt"
           }
@@ -3952,6 +4097,35 @@
         {
           "type": "minecraft:item",
           "name": "kingdomsatwar:mycel_amulet",
+          "weight": 2
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.008
+          },
+          {
+            "type": "kingdomsatwar:dungeon_depth",
+            "min_floor": 6,
+            "theme": "clockwork"
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:wind_key",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:pocket_watch",
           "weight": 2
         }
       ],

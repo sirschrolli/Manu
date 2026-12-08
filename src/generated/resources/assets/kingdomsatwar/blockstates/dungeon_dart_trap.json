@@ -1,5 +1,9 @@
 {
   "variants": {
+    "facing=east,theme=clockwork": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_clockwork",
+      "y": 90
+    },
     "facing=east,theme=crypt": {
       "model": "kingdomsatwar:block/dungeon_dart_trap_crypt",
       "y": 90
@@ -28,6 +32,9 @@
       "model": "kingdomsatwar:block/dungeon_dart_trap_tomb",
       "y": 90
     },
+    "facing=north,theme=clockwork": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_clockwork"
+    },
     "facing=north,theme=crypt": {
       "model": "kingdomsatwar:block/dungeon_dart_trap_crypt"
     },
@@ -48,6 +55,10 @@
     },
     "facing=north,theme=tomb": {
       "model": "kingdomsatwar:block/dungeon_dart_trap_tomb"
+    },
+    "facing=south,theme=clockwork": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_clockwork",
+      "y": 180
     },
     "facing=south,theme=crypt": {
       "model": "kingdomsatwar:block/dungeon_dart_trap_crypt",
@@ -76,6 +87,10 @@
     "facing=south,theme=tomb": {
       "model": "kingdomsatwar:block/dungeon_dart_trap_tomb",
       "y": 180
+    },
+    "facing=west,theme=clockwork": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_clockwork",
+      "y": 270
     },
     "facing=west,theme=crypt": {
       "model": "kingdomsatwar:block/dungeon_dart_trap_crypt",

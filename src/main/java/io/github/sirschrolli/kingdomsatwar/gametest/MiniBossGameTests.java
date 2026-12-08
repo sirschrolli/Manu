@@ -103,7 +103,18 @@ final class MiniBossGameTests {
             new Case("mother_bloom", () -> ModEntities.MYCELIUM_MOTHER.get(), "glow_bloom", 8.0, Check.HURT),
             new Case("mother_cocoon", () -> ModEntities.MYCELIUM_MOTHER.get(), "thread_cocoon", 8.0, Check.HURT),
             new Case("mother_brood", () -> ModEntities.MYCELIUM_MOTHER.get(), "brood", 6.0, Check.MINIONS),
-            new Case("mother_nova", () -> ModEntities.MYCELIUM_MOTHER.get(), "spore_nova", 3.5, Check.HURT));
+            new Case("mother_nova", () -> ModEntities.MYCELIUM_MOTHER.get(), "spore_nova", 3.5, Check.HURT),
+            // das Uhrwerk (3.3.6)
+            new Case("sentinel_steam", () -> ModEntities.BRASS_SENTINEL.get(), "steam_burst", 3.5, Check.HURT),
+            new Case("sentinel_saw", () -> ModEntities.BRASS_SENTINEL.get(), "saw_rift", 8.0, Check.HURT),
+            new Case("sentinel_vents", () -> ModEntities.BRASS_SENTINEL.get(), "steam_vents", 8.0, Check.HURT),
+            new Case("sentinel_rollers", () -> ModEntities.BRASS_SENTINEL.get(), "rollers", 6.0, Check.MINIONS),
+            new Case("sentinel_magnet", () -> ModEntities.BRASS_SENTINEL.get(), "magnet_pull", 6.0, Check.HURT),
+            new Case("clockmaker_skip", () -> ModEntities.CLOCKMAKER.get(), "time_skip", 8.0, Check.HURT),
+            new Case("clockmaker_stop", () -> ModEntities.CLOCKMAKER.get(), "time_stop", 8.0, Check.HURT),
+            new Case("clockmaker_cogs", () -> ModEntities.CLOCKMAKER.get(), "cog_rain", 8.0, Check.HURT),
+            new Case("clockmaker_automatons", () -> ModEntities.CLOCKMAKER.get(), "automatons", 6.0, Check.MINIONS),
+            new Case("clockmaker_toll", () -> ModEntities.CLOCKMAKER.get(), "midnight_toll", 4.0, Check.HURT));
 
     private static final List<DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>>> SPECIALS = new ArrayList<>();
 

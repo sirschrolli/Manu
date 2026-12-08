@@ -251,6 +251,16 @@
       },
       "trigger": "minecraft:inventory_changed"
     },
+    "pocket_watch": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:pocket_watch"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
     "power_belt": {
       "conditions": {
         "items": [
@@ -498,7 +508,8 @@
       "abyss_pearl",
       "scarab_amulet",
       "weaver_ring",
-      "mycel_amulet"
+      "mycel_amulet",
+      "pocket_watch"
     ]
   ],
   "sends_telemetry_event": true

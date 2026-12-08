@@ -286,7 +286,8 @@ public final class ModGameTests {
         TempleGameTests.init();    // seit 3.3.0: Fallentempel
         NestGameTests.init();      // seit 3.3.4: das Spinnennest
         FungalGameTests.init();    // seit 3.3.5: die Pilzhöhle
-        TradeGameTests.init();     // seit 2.3: Handel
+        ClockworkGameTests.init(); // seit 3.3.6: das Uhrwerk
+        TradeGameTests.init();    // seit 2.3: Handel
         BountyGameTests.init();    // seit 2.3.2: gesuchte Banditen
         BloodMoonGameTests.init(); // seit 2.4.0: der Blutmond
         SeasonGameTests.init();    // seit 2.4.1: die Jahreszeiten
@@ -489,6 +490,7 @@ public final class ModGameTests {
         TempleGameTests.register(event, environment);
         NestGameTests.register(event, environment);
         FungalGameTests.register(event, environment);
+        ClockworkGameTests.register(event, environment);
         TradeGameTests.register(event, environment);
         BountyGameTests.register(event, environment);
         BloodMoonGameTests.register(event);

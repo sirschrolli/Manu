@@ -411,6 +411,8 @@ final class Showcase {
                         SpiderNestShowcase.spinnennest(steps);
                     } else if (scene.equals("pilzhoehlen")) {
                         FungalShowcase.pilzhoehlen(steps);
+                    } else if (scene.equals("uhrwerk")) {
+                        ClockworkShowcase.uhrwerk(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {

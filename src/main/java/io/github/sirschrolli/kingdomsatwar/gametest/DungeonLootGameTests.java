@@ -94,6 +94,8 @@ final class DungeonLootGameTests {
             DungeonLootGameTests::nest);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FUNGAL = test("dungeon_spoils_fungal",
             DungeonLootGameTests::fungal);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CLOCKWORK = test("dungeon_spoils_clockwork",
+            DungeonLootGameTests::clockwork);
 
     private static final List<ResourceKey<LootTable>> TABLES = List.of(ModLootTables.DUNGEON_ROOM, ModLootTables.DUNGEON_TREASURE,
             ModLootTables.DUNGEON_SECRET, ModLootTables.DUNGEON_LOCKED, ModLootTables.DUNGEON_VAULT);
@@ -108,7 +110,7 @@ final class DungeonLootGameTests {
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
         for (DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> test : List.of(FLOORS, RARE, THEMES, SPOILS, CARRIED, EXCHANGE,
-                ONLY_PLAYERS, TOMB, NEST, FUNGAL)) {
+                ONLY_PLAYERS, TOMB, NEST, FUNGAL, CLOCKWORK)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 400, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -214,7 +216,8 @@ final class DungeonLootGameTests {
         ServerLevel level = helper.getLevel();
         List<String> problems = new ArrayList<>();
         DungeonWorlds.Dungeon dungeon = dungeon(level, 380, DungeonTheme.FORGE);
-        int samples = 400;
+        // (die Kammertruhen werden von Ebene 0 zu Ebene 2 nur wenig besser: genug Truhen, dass der Zufall das nicht verdeckt)
+        int samples = 1200;
         for (ResourceKey<LootTable> table : TABLES) {
             StringBuilder line = new StringBuilder(name(table)).append(':');
             double last = -1.0;
@@ -870,6 +873,119 @@ final class DungeonLootGameTests {
             cleanup.run();
             finish(helper, problems);
         });
+    }
+
+    /**
+     * Die Beute des Uhrwerks (3.3.6): Der Aufziehschlüssel ist wie ein Schwert verzauberbar; jeder Treffer zieht ihn auf, der vierte
+     * schnellt los – mehr Schaden, und der Gegner ist gelähmt –, dann ist er wieder leer. Die Taschenuhr: Trifft den Träger ein Gegner,
+     * bleibt um ihn die Zeit stehen (Feinde fast reglos, Bosse nur verlangsamt); danach ruht sie eine halbe Minute.
+     */
+    private static void clockwork(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<String> problems = new ArrayList<>();
+        List<Entity> spawned = new ArrayList<>();
+        for (int x = 1; x <= 8; x++) {
+            for (int z = 1; z <= 7; z++) {
+                helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE);
+                for (int y = 2; y <= 4; y++) {
+                    helper.setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.AIR);
+                }
+            }
+        }
+        // (auf „Friedlich“ schmerzt kein Hieb eines Gegners – und dann hält auch keine Uhr die Zeit an)
+        level.getServer().setDifficulty(net.minecraft.world.Difficulty.HARD, true);
+        ServerPlayer hero = MageGameTests.survivalPlayer(helper, "Uhrmacherlehrling", new EmbeddedChannel[1], 0);
+        DungeonGameTests.vulnerable(hero);
+        BlockPos base = helper.absolutePos(new BlockPos(2, 2, 4));
+        DungeonGameTests.teleport(hero, base);
+        Runnable cleanup = () -> {
+            spawned.forEach(Entity::discard);
+            WornAccessories.set(hero, Worn.EMPTY);
+            io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.windWatch(hero);
+            level.getServer().getPlayerList().remove(hero);
+        };
+        try {
+            if (!DungeonSpoils.themed(DungeonTheme.CLOCKWORK).contains(DungeonSpoils.WIND_KEY.get())
+                    || !DungeonSpoils.themed(DungeonTheme.CLOCKWORK).contains(AccessoryItems.get(Accessory.POCKET_WATCH))) {
+                problems.add("Uhrwerk: Aufziehschlüssel und Taschenuhr sind nicht seine Beute");
+            }
+            // ---- der Aufziehschlüssel
+            hero.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(DungeonSpoils.WIND_KEY.get()));
+            ItemStack key = hero.getMainHandItem();
+            if (!key.is(net.minecraft.tags.ItemTags.SWORDS)) {
+                problems.add("Aufziehschlüssel: nicht wie ein Schwert verzauberbar");
+            }
+            var cow = net.minecraft.world.entity.EntityTypes.COW.create(level, EntitySpawnReason.COMMAND);
+            cow.setNoAi(true);
+            cow.snapTo(base.getX() + 2.5, base.getY(), base.getZ() + 0.5, 0.0f, 0.0f);
+            level.addFreshEntity(cow);
+            spawned.add(cow);
+            var wind = (io.github.sirschrolli.kingdomsatwar.dungeon.spoils.WindKeyItem) key.getItem();
+            var source = level.damageSources().playerAttack(hero);
+            for (int hit = 1; hit < io.github.sirschrolli.kingdomsatwar.dungeon.spoils.WindKeyItem.WINDS; hit++) {
+                if (wind.getAttackDamageBonus(cow, 4.0f, source) != 0.0f) {
+                    problems.add("Aufziehschlüssel: schnellt schon beim " + hit + ". Treffer los");
+                    break;
+                }
+                wind.hurtEnemy(key, cow, hero);
+            }
+            if (cow.hasEffect(MobEffects.SLOWNESS)) {
+                problems.add("Aufziehschlüssel: lähmt, bevor er losschnellt");
+            }
+            if (Math.abs(wind.getAttackDamageBonus(cow, 4.0f, source) - io.github.sirschrolli.kingdomsatwar.dungeon.spoils.WindKeyItem.BONUS)
+                    > 1.0e-4f) {
+                problems.add("Aufziehschlüssel: der " + io.github.sirschrolli.kingdomsatwar.dungeon.spoils.WindKeyItem.WINDS
+                        + ". Treffer trifft nicht härter (aufgezogen " + io.github.sirschrolli.kingdomsatwar.dungeon.spoils.WindKeyItem.wound(key) + ")");
+            }
+            wind.hurtEnemy(key, cow, hero);
+            if (!cow.hasEffect(MobEffects.SLOWNESS)) {
+                problems.add("Aufziehschlüssel: der losschnellende Schlag lähmt nicht");
+            }
+            if (io.github.sirschrolli.kingdomsatwar.dungeon.spoils.WindKeyItem.wound(key) != 0
+                    || wind.getAttackDamageBonus(cow, 4.0f, source) != 0.0f) {
+                problems.add("Aufziehschlüssel: nach dem Losschnellen nicht wieder leer");
+            }
+
+            // ---- die Taschenuhr
+            io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.windWatch(hero);
+            Mob foe = zombie(level, base.offset(2, 0, 2), spawned);
+            Mob boss = zombie(level, base.offset(-1, 0, -2), spawned);
+            boss.addTag(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonFurnisher.BOSS_TAG);
+            Mob far = zombie(level, base.offset(6, 0, 0), spawned);
+            // ohne Uhr: nichts
+            hero.damageCooldownTime = 0;
+            hero.hurtServer(level, level.damageSources().mobAttack(foe), 1.0f);
+            if (foe.hasEffect(MobEffects.SLOWNESS)) {
+                problems.add("Taschenuhr: hält die Zeit auch ohne Uhr an");
+            }
+            WornAccessories.set(hero, Worn.EMPTY.with(AccessorySlot.BELT.first(), new ItemStack(AccessoryItems.get(Accessory.POCKET_WATCH))));
+            hero.setHealth(20.0f);
+            hero.damageCooldownTime = 0;
+            hero.hurtServer(level, level.damageSources().mobAttack(foe), 1.0f);
+            var stopped = foe.getEffect(MobEffects.SLOWNESS);
+            var slowed = boss.getEffect(MobEffects.SLOWNESS);
+            if (stopped == null || stopped.getAmplifier() < 4) {
+                problems.add("Taschenuhr: der Feind daneben steht nicht still (" + stopped + ")");
+            }
+            if (slowed == null || slowed.getAmplifier() != 1) {
+                problems.add("Taschenuhr: ein Boss wird nicht nur verlangsamt (" + slowed + ")");
+            }
+            if (far.hasEffect(MobEffects.SLOWNESS)) {
+                problems.add("Taschenuhr: reicht weiter als " + io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents.WATCH_RADIUS + " Blöcke");
+            }
+            // gleich noch ein Treffer: Die Uhr ruht
+            foe.removeEffect(MobEffects.SLOWNESS);
+            hero.damageCooldownTime = 0;
+            hero.hurtServer(level, level.damageSources().mobAttack(foe), 1.0f);
+            if (foe.hasEffect(MobEffects.SLOWNESS)) {
+                problems.add("Taschenuhr: hält die Zeit gleich noch einmal an");
+            }
+        } catch (RuntimeException e) {
+            cleanup.run();
+            throw e;
+        }
+        cleanup.run();
+        finish(helper, problems);
     }
 
     /** Der Spieler steckt in einem Netz und tut einen Schritt (ein Block nach Osten): wie weit er kommt. */
