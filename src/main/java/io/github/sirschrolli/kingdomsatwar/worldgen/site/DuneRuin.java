@@ -7,6 +7,7 @@ import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.DecoratedPotBlock;
@@ -162,7 +163,12 @@ public final class DuneRuin {
                     if (!held && !(pad && y == -1)) {
                         continue;
                     }
-                    b.set(x, y, z, drift);
+                    // ohne den Anstoß beim Setzen (wie bei der Weltgenerierung): Sonst rieselte die unterste Lage über einer Öffnung
+                    // gleich hinab – und die Düne darüber hinterher; so liegt sie, bis jemand an ihr gräbt
+                    BlockPos at = b.world(x, y, z);
+                    if (b.inside(at)) {
+                        b.level.setBlock(at, drift, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SKIP_ON_PLACE);
+                    }
                     placed++;
                 }
             }

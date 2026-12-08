@@ -205,6 +205,16 @@ final class SandstormGameTests {
             if (loose > 0) {
                 problems.add(name + ": " + loose + " Flugsand schwebt");
             }
+            // die Düne liegt still (kein Korn rieselt von selbst, auch nicht über der Treppe der Zisterne)
+            int trickling = 0;
+            for (BlockPos pos : BlockPos.betweenClosed(area.minX(), area.minY(), area.minZ(), area.maxX(), area.maxY(), area.maxZ())) {
+                if (level.getBlockTicks().hasScheduledTick(pos, drift)) {
+                    trickling++;
+                }
+            }
+            if (trickling > 0) {
+                problems.add(name + ": " + trickling + " Flugsand rieselt");
+            }
             if (containers(level, area, ModLootTables.SITE_DUNE_RUIN) != 1) {
                 problems.add(name + ": die Truhe ist unter der Düne verschwunden");
             }
