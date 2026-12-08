@@ -388,6 +388,7 @@ public class ModModelProvider extends ModelProvider {
         TempleModels.registerItems(items);
         NestModels.register(blocks);             // seit 3.3.4: das Spinnennest
         FungalModels.register(blocks);           // seit 3.3.5: die Pilzhöhle
+        ClockworkModels.register(blocks);        // seit 3.3.6: das Uhrwerk
         TradeModels.register(blocks);
         BountyModels.register(blocks);
         BountyModels.registerItems(items);

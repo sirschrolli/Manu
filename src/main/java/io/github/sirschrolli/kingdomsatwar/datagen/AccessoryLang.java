@@ -133,6 +133,13 @@ final class AccessoryLang {
                 "Ein Glimmhütchen auf einem Moospolster, an geflochtenem Myzel – nur in den Pilzhöhlen zu finden.");
         text.add("lore.kingdomsatwar.mycel_amulet.2", "Spores no longer make you dizzy (only bosses can); on earth, moss or mycelium you slowly heal",
                 "Sporen machen dich nicht mehr schwindlig (nur Bosse können es); auf Erde, Moos oder Myzel heilst du langsam");
+        // seit 3.3.6: das Kleinod des Uhrwerks (am Gürtel)
+        item(text, "pocket_watch", "Pocket Watch", "Taschenuhr",
+                "A brass watch on a short chain whose hands run backwards – found only in the clockworks.",
+                "Eine Messinguhr an einer kurzen Kette, deren Zeiger rückwärts laufen – nur im Uhrwerk zu finden.");
+        text.add("lore.kingdomsatwar.pocket_watch.2", "When a foe strikes you, time stands still around you (every 30 seconds)",
+                "Trifft dich ein Gegner, bleibt um dich die Zeit stehen (alle 30 Sekunden)");
+        text.add("message.kingdomsatwar.pocket_watch.stop", "Tick … tock … time stands still!", "Tick … tack … die Zeit steht still!");
 
         // --- Plätze und Tooltip ---
         text.add("accessory.kingdomsatwar.slot.back", "Back (backpack)", "Rücken (Rucksack)");

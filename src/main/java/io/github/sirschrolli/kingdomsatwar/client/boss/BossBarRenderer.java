@@ -276,6 +276,11 @@ public final class BossBarRenderer {
                 new Motes(Drift.DUST, 1.2f, 0xECE6F0, 0x8A8496)));
         STYLES.put("mycelium_mother", style("mycelium_mother", 0x5AE8D0, rage, new Motes(Drift.GLITTER, 2.6f, 0xE0FFF8, 0x5AE8D0),
                 new Motes(Drift.DUST, 1.4f, 0xF4F0EA, 0x8A8496)));
+        // die Herren des Uhrwerks (3.3.6): Zahnräder und Kupferrohre um den Rahmen; Dampf zischt, Funken springen
+        STYLES.put("brass_sentinel", style("brass_sentinel", 0xFFC85A, rage, new Motes(Drift.SMOKE, 2.4f, 0xE8E4DC, 0xA8A49C),
+                new Motes(Drift.SPARK, 1.2f, 0xFFF0B0, 0x8AD8FF)));
+        STYLES.put("clockmaker", style("clockmaker", 0x8AD8FF, rage, new Motes(Drift.GLITTER, 2.6f, 0xFFF0C0, 0xF0C860),
+                new Motes(Drift.SMOKE, 1.0f, 0xE8E4DC, 0xA8A49C)));
     }
 
     private static Style style(String key, int color, float[] phases, Motes... motes) {

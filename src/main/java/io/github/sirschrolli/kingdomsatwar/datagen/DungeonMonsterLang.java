@@ -38,6 +38,11 @@ final class DungeonMonsterLang {
         monster(text, "shroom_walker", "Shroom Walker", "Schreitpilz");
         monster(text, "fungal_colossus", "Fungal Colossus", "Pilzkoloss");
         monster(text, "mycelium_mother", "Mycelium Mother", "Myzelmutter");
+        // das Uhrwerk (3.3.6): Aufziehsoldaten und Zahnradroller, der Messingwächter als Wächter, der Uhrmacher als Endgegner
+        monster(text, "clockwork_soldier", "Clockwork Soldier", "Aufziehsoldat");
+        monster(text, "gear_roller", "Gear Roller", "Zahnradroller");
+        monster(text, "brass_sentinel", "Brass Sentinel", "Messingwächter");
+        monster(text, "clockmaker", "Clockmaker", "Uhrmacher");
 
         // die Champions
         text.add("entity.kingdomsatwar.champion", "%s Champion", "%s (Champion)");

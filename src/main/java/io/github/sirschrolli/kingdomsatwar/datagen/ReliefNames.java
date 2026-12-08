@@ -155,6 +155,7 @@ final class ReliefNames {
             "nightsteel_ingot",
             "phasit",
             "pilgrim_ration",
+            "pocket_watch",
             "power_belt",
             "pretzel",
             "quick_bracelet",
@@ -258,6 +259,7 @@ final class ReliefNames {
             "water_spell_tablet",
             "weaver_ring",
             "werewolf_claw",
+            "wind_key",
             "wine",
             "wyvernit");
 }

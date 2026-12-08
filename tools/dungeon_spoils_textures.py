@@ -1439,6 +1439,107 @@ def mycelium_mother_trophy() -> Image.Image:
 
 
 # =============================================================================
+# seit 3.3.6: die Beute des Uhrwerks
+# =============================================================================
+
+BRASS = st.ramp("#d4a23a", dark=0.2, light=0.97, cool=25, warm=90, hue_dark=24)
+CLOCK_BRONZE = st.ramp("#9a6428", dark=0.14, light=0.86, cool=20, warm=70)
+ENAMEL = st.ramp("#efe6d0", dark=0.46, light=1.0, cool=60, warm=80)
+BLUED = st.ramp("#2a3c8a", dark=0.12, light=0.8, cool=260, warm=230)
+TOP_HAT = st.ramp("#2a2632", dark=0.06, light=0.5, cool=275)
+OLD_SKIN = st.ramp("#e2b496", dark=0.36, light=0.98, cool=20, warm=40)
+LOUPE_GOLD = st.ramp("#ffd24a", dark=0.42, light=1.0, cool=40, warm=90, chroma_light=0.4)
+
+
+def wind_key() -> Image.Image:
+    """Aufziehschlüssel: unten links der Bart aus Messing – zwei runde Flügel mit Löchern wie ein Schmetterling –, ein Kragen aus Bronze,
+    der lange vierkantige Schaft, oben rechts ein Zahnrad aus Uhrbronze mit einer Messingnabe."""
+    gear_s, gear_r = 17.2, 2.7
+
+    def fn(x: float, y: float) -> Px | None:
+        s, off = along(x, y)
+        lit = off > 0
+        # die Flügel des Barts: zwei Ringe zu beiden Seiten
+        for so in (2.0, -2.0):
+            d = math.hypot(s - 3.6, off - so)
+            if d < 1.65:
+                if d < 0.7:
+                    return None                                                 # das Loch im Flügel
+                return ("B", 6 if so > 0 and off > so else 5 if so > 0 else 3)
+        if 2.2 < s < 5.2 and abs(off) < 0.8:
+            return ("B", 5 if lit else 3)
+        if 5.2 <= s < 6.4 and abs(off) < 1.3:
+            return ("Z", 5 if lit else 2)                                       # der Kragen
+        if 6.4 <= s < gear_s - gear_r + 0.6 and abs(off) < 0.72:
+            return ("B", 6 if off > 0.3 else 4 if off > -0.3 else 2)            # der Schaft (eine helle und eine dunkle Fläche)
+        # das Zahnrad am Ende: Messing, die Zähne und der Kranz aus Bronze, in der Mitte ein Loch
+        r = math.hypot(s - gear_s, off)
+        if r > gear_r + 0.8:
+            return None
+        a = math.atan2(off, s - gear_s)
+        if r > gear_r:
+            k = (a / (2 * math.pi) * 6.0) % 1.0
+            if abs(k - 0.5) > 0.22:
+                return None
+            return ("Z", 5 if lit else 3)
+        if r < 0.7:
+            return None                                                         # das Vierkantloch
+        if r > gear_r - 0.7:
+            return ("Z", 5 if off > 0.5 else 3 if off > -0.8 else 2)
+        return ("B", 6 if off > 0.6 else 5 if off > -0.6 else 3)
+    return render(raster(fn), {"B": BRASS, "Z": CLOCK_BRONZE}, prefer=("B", "Z"))
+
+
+def pocket_watch() -> Image.Image:
+    """Taschenuhr: ein Gehäuse aus Messing mit geriffeltem Rand, oben die Krone mit dem Bügel und ein Stück Kette; das Zifferblatt aus
+    hellem Email, Stundenstriche, zwei gebläute Zeiger."""
+    c = acc.Canvas()
+    case = acc.ell(7.5, 9.0, 5.6, 5.6)
+    c.shade(case, BRASS, "case", cuts=(0.0, 0.35, 0.7, 0.92), low=2)
+    face = acc.ell(7.5, 9.0, 4.1, 4.1)
+    c.shade(face, ENAMEL, "face", cuts=(-0.3, 0.2, 0.6, 0.9), low=3)
+    for (x, y) in ((7, 5), (8, 5), (11, 8), (11, 9), (7, 12), (8, 12), (4, 8), (4, 9)):
+        c.put(x, y, CLOCK_BRONZE, "mark", 2)                                    # die Hauptstunden
+    for (x, y) in ((7, 9), (7, 8), (7, 7), (7, 6), (8, 9), (9, 10), (10, 10)):
+        c.put(x, y, BLUED, "hand", 4 if y < 9 else 3)                           # die Zeiger (kurz nach Mitternacht)
+    c.put(8, 8, BRASS, "hub", 6)
+    for (x, y, level) in ((7, 2, 5), (8, 2, 4), (7, 3, 4), (8, 3, 3)):
+        c.put(x, y, BRASS, "crown", level)                                      # die Krone
+    for (x, y, level) in ((6, 1, 4), (7, 0, 5), (8, 0, 4), (9, 1, 3)):
+        c.put(x, y, BRASS, "bow", level)                                        # der Bügel
+    for (x, y, level) in ((10, 1, 4), (11, 2, 3), (12, 2, 4), (13, 3, 3), (14, 4, 4)):
+        c.put(x, y, BRASS, "chain", level)                                      # ein Stück Kette
+    return c.image(prefer=("hand", "hub", "mark", "face", "crown", "bow", "chain", "case"))
+
+
+def clockmaker_trophy() -> Image.Image:
+    """Der Uhrmacher (3.3.6): sein schmales Gesicht unter dem hohen Zylinder mit Messingband, die weißen Brauen und der Spitzbart, vor dem
+    rechten Auge die golden glühende Lupe."""
+    s = st.Spr()
+    hat = {(x, y) for x in range(5, 11) for y in range(0, 5)}
+    shade_mask(s, hat, "A")
+    for x in range(5, 11):
+        s.set(x, 4, ("B", 5 if x < 8 else 4))                                  # das Messingband
+    for x in range(3, 13):
+        s.set(x, 5, ("A", 2 if x < 8 else 1))                                  # die Krempe
+    face = {(x, y) for x in range(5, 11) for y in range(6, 11)}
+    shade_mask(s, face, "C")
+    for x in (5, 6, 9, 10):
+        s.set(x, 6, ("E", 6))                                                  # die weißen Brauen
+    s.set(9, 7, ("A", 0))                                                      # das linke Auge
+    for (x, y, level) in ((5, 7, 6), (6, 7, 5), (5, 8, 4), (6, 8, 3)):
+        s.set(x, y, ("D", level))                                              # die glühende Lupe
+    s.set(4, 7, ("B", 4))
+    s.set(4, 8, ("B", 3))
+    s.set(7, 8, ("C", 3))                                                      # die Nase
+    for (x, y, level) in ((6, 9, 6), (7, 9, 5), (8, 9, 5), (9, 9, 6), (7, 10, 5), (8, 10, 4), (7, 11, 4), (8, 11, 3)):
+        s.set(x, y, ("E", level))                                              # Schnauzer und Spitzbart
+    pedestal(s)
+    return render(s, {"A": TOP_HAT, "B": BRASS, "C": OLD_SKIN, "D": LOUPE_GOLD, "E": WHITE, "F": STONE},
+                  prefer=("D", "E", "B", "C", "A", "F"))
+
+
+# =============================================================================
 # Ausgabe
 # =============================================================================
 
@@ -1503,6 +1604,10 @@ def build(put: Callable[[str, Image.Image], None]) -> None:
     put("item/spore_club", spore_club())
     put("item/mycel_amulet", mycel_amulet())
     put("item/mycelium_mother_trophy", mycelium_mother_trophy())
+    # seit 3.3.6: die Beute des Uhrwerks
+    put("item/wind_key", wind_key())
+    put("item/pocket_watch", pocket_watch())
+    put("item/clockmaker_trophy", clockmaker_trophy())
 
 
 if __name__ == "__main__":

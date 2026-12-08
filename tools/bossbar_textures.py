@@ -4046,6 +4046,88 @@ def deco_fungal(img: Image.Image, pal: dict) -> None:
     put(px, img, ex + 6, ey + 1, spot)
 
 
+def deco_clockwork(img: Image.Image, pal: dict) -> None:
+    """Das Uhrwerk (3.3.6): hinter dem Medaillon ein Kranz aus zwölf Zähnen (die vier Hauptstunden glühen), über der Oberkante greifen
+    Zahnräder ineinander, unter der Leiste läuft ein Dampfrohr aus Kupfer mit Ventilrädern, aus dem hier und da Dampf entweicht, und
+    an Ketten hängen Uhrgewichte; als Spitze ein gebläuter Zeiger."""
+    g = {k: c(pal, k) for k in pal}
+    # der Zahnkranz hinter dem Medaillon
+    ring = Image.new("RGBA", (FRAME_W, FRAME_H), CLEAR)
+    rp = ring.load()
+    for k in range(12):
+        a = k * math.tau / 12 - math.pi / 2
+        for dr in (0.0, 1.0, 2.0):
+            for dw in (-1.0, 0.0, 1.0):
+                x = EMB_X + math.cos(a) * (EMB_R + 0.8 + dr) - math.sin(a) * dw
+                y = EMB_Y + math.sin(a) * (EMB_R + 0.8 + dr) + math.cos(a) * dw
+                main = k % 3 == 0
+                col = (g["acc"] if dr < 2.0 else g["glow"]) if main else (g["brass2"] if dw < 0 else g["brass1"])
+                put(rp, ring, int(round(x - 0.5)), int(round(y - 0.5)), col)
+    _outline(ring, OUTLINE)
+    img.alpha_composite(ring)
+    # Zahnräder über der Oberkante, je zwei, die ineinandergreifen
+    gears = Image.new("RGBA", (FRAME_W, FRAME_H), CLEAR)
+    for (gx, gy, r, teeth, turn) in ((BAR_X + 16.0, 10.5, 5.2, 10, 0.2), (BAR_X + 25.5, 8.5, 3.4, 7, 0.5),
+                                     (BAR_X + 92.0, 10.0, 4.6, 9, 0.4), (BAR_X + 140.0, 10.5, 5.0, 10, 0.1),
+                                     (BAR_X + 149.0, 8.0, 3.2, 6, 0.7)):
+        if any(abs(gx - (BAR_X + round(BAR_W * f))) < 9 for f in GEMS):
+            continue
+        _clock_gear(gears, g, gx, gy, r, teeth, turn)
+    _outline(gears, OUTLINE)
+    img.alpha_composite(gears)
+    # die Spitze: ein gebläuter Zeiger mit durchbrochener Raute – nach rechts
+    tip = Image.new("RGBA", (FRAME_W, FRAME_H), CLEAR)
+    tp = tip.load()
+    x0, cy = BAR_X + BAR_W + 1, BAR_Y + BAR_H / 2.0
+    for x in range(x0, x0 + 10):
+        t = (x - x0) / 9.0
+        half = 0.7 if t < 0.15 else max(0.5, 3.4 * (1.0 - abs(t - 0.5) / 0.5))
+        for y in range(int(cy) - 6, int(cy) + 6):
+            d = abs(y + 0.5 - cy)
+            if d > half:
+                continue
+            if 0.35 < t < 0.65 and d < half - 1.4:
+                continue
+            put(tp, tip, x, y, g["blued2"] if y < cy else g["blued1"] if d > 0.6 else g["brass2"])
+    _outline(tip, OUTLINE)
+    img.alpha_composite(tip)
+    # unter der Leiste: das Dampfrohr mit Ventilrädern, Dampf, und Uhrgewichte an Ketten
+    px = img.load()
+    bottom = BAR_Y + BAR_H + 2
+    hang = Image.new("RGBA", (FRAME_W, FRAME_H), CLEAR)
+    hp = hang.load()
+    for x in range(BAR_X + 6, BAR_X + BAR_W - 6):
+        joint = (x - BAR_X) % 14 == 0
+        put(hp, hang, x, bottom + 2, g["copper2"] if not joint else g["brass2"])
+        put(hp, hang, x, bottom + 3, g["copper1"] if not joint else g["brass1"])
+    for vx in (BAR_X + 34, BAR_X + 76, BAR_X + 118):
+        if any(abs(vx - (BAR_X + round(BAR_W * f))) < 6 for f in GEMS):
+            continue
+        for dy in range(-2, 3):
+            for dx in range(-2, 3):
+                d = abs(dx) + abs(dy)
+                if d == 2 or dx == 0 and abs(dy) <= 2 or dy == 0 and abs(dx) <= 2:
+                    put(hp, hang, vx + dx, bottom + 3 + dy, g["brass2"] if dx + dy < 0 else g["brass1"])
+        for k, (sx, sy) in enumerate(((1, 4), (2, 6), (1, 8), (3, 9))):
+            put(hp, hang, vx + 5 + sx, bottom + sy, g["steam"] if k % 2 == 0 else g["steam_dark"])
+    for i, x0w in enumerate((BAR_X + 52, BAR_X + 100, BAR_X + 160)):
+        if any(abs(x0w - (BAR_X + round(BAR_W * f))) < 6 for f in GEMS):
+            continue
+        length = 3 + round(hash01(x0w, 1301) * 3)
+        for k in range(length):
+            put(hp, hang, x0w, bottom + 4 + k, g["brass2"] if k % 2 == 0 else g["brass0"])
+        y = bottom + 4 + length
+        for dy, half in enumerate((1, 1, 1, 1, 0)):
+            for dx in range(-half, half + 1):
+                put(hp, hang, x0w + dx, y + dy, g["brass2"] if (dx + dy) % 2 == 0 else g["brass1"])
+    _outline(hang, OUTLINE)
+    hl = hang.load()
+    for y in range(FRAME_H):
+        for x in range(FRAME_W):
+            if hl[x, y][3] and y > bottom:
+                px[x, y] = hl[x, y]
+
+
 def deco_chains(img: Image.Image, pal: dict) -> None:
     """Kettenfürst: schwere Glieder hängen in Bögen unter der Leiste, Ketten laufen über den Rahmen, ein Ring mit Haken am
     Medaillon, eine offene Fessel als Spitze."""
@@ -4160,6 +4242,18 @@ ELEMENTS.update({
     "mycelium_mother": dict(m0="#120e16", m1="#5a5064", m2="#e8e2ec", acc="#5ae8d0", glow="#e0fff8", deep="#061a18",
                             f0="#063a34", f1="#1a8a7a", f2="#5ae8d0", f3="#e0fff8", cap="#22a090", cap_light="#7af0dc",
                             spot="#e0fff8", stem="#e8e2d8", mycel="#f4f0ea", mycel_dark="#8a8496"),
+    # die Herren des Uhrwerks (3.3.6): Zahnräder über dem Rahmen, ein Dampfrohr darunter; der Messingwächter in Uhrbronze mit den
+    # blauen Funken seines Magnetsogs, der Uhrmacher in dunklem Violett mit dem Gold seiner Lupe
+    "brass_sentinel": dict(m0="#1e1006", m1="#6c4016", m2="#e8bc62", acc="#ffb347", glow="#fff0c4", deep="#120802",
+                           f0="#06142a", f1="#1a4a8a", f2="#8ad8ff", f3="#f0fbff",
+                           brass0="#5a3c0e", brass1="#a07420", brass2="#deb44a", brass3="#fff0b8",
+                           blued0="#0b1030", blued1="#283a86", blued2="#7e96dc", copper1="#90401e", copper2="#cc6c36",
+                           steam="#f4f4f0", steam_dark="#b8b8b4"),
+    "clockmaker": dict(m0="#120c18", m1="#4a3a5a", m2="#e8bc62", acc="#ffd24a", glow="#fff6d0", deep="#0a0610",
+                       f0="#2a1a04", f1="#8a5a0a", f2="#ffd24a", f3="#fff6d0",
+                       brass0="#5a3c0e", brass1="#a07420", brass2="#deb44a", brass3="#fff0b8",
+                       blued0="#0b1030", blued1="#283a86", blued2="#7e96dc", copper1="#90401e", copper2="#cc6c36",
+                       steam="#f4f4f0", steam_dark="#b8b8b4"),
     # Manuel der Dungeon Master (3.2.8): violetter Samt mit Goldsaum, hinter dem Medaillon sein Spielleiterschirm, auf dem Rahmen
     # Würfel, unter der Leiste gewürfelte Würfel, als Spitze ein leuchtender Zwanzigseiter; Füllung aus Würfelflächen
     "dungeon_master": dict(m0="#140c1e", m1="#4a3470", m2="#d8c8f0", acc="#c79bff", glow="#f4eaff", deep="#0e061a",
@@ -4170,13 +4264,14 @@ ELEMENTS.update({
 MINI_STYLES = tuple(k for k in ("brood_mother", "crypt_king", "rune_warden", "troll_father", "gorrak", "chorus_warden",
                                 "shadow_archivist", "void_keeper", "chain_lord", "ghost_captain", "thorn_queen", "minotaur",
                                 "jackal_warden", "sand_pharaoh", "spider_knight", "spider_queen", "fungal_colossus",
-                                "mycelium_mother"))
+                                "mycelium_mother", "brass_sentinel", "clockmaker"))
 PHASES.update({k: (0.4,) for k in MINI_STYLES})
 # Füllmuster der Elemente
 MINI_FILL = {"brood_mother": "nature", "crypt_king": "ice", "rune_warden": "lightning", "troll_father": "earth", "gorrak": "fire",
              "chorus_warden": "nature", "shadow_archivist": "shadow", "void_keeper": "void", "chain_lord": "earth",
              "ghost_captain": "water", "thorn_queen": "nature", "minotaur": "earth", "jackal_warden": "earth", "sand_pharaoh": "water",
-             "spider_knight": "fire", "spider_queen": "nature", "fungal_colossus": "earth", "mycelium_mother": "nature"}
+             "spider_knight": "fire", "spider_queen": "nature", "fungal_colossus": "earth", "mycelium_mother": "nature",
+             "brass_sentinel": "lightning", "clockmaker": "void"}
 # Bildnis: Modell, Bemalung, welche Knochen bleiben, Blick, Ausschnitt, Helligkeit
 MINI_PORTRAIT = {
     "brood_mother": ("spider", "brutmutter", None, ["head"], 1.0, -30, 22, 1.7),
@@ -4205,6 +4300,11 @@ MINI_PORTRAIT = {
                                                       "left_fang", "right_palp", "left_palp"}, ["head"], 0.95, -32, 20, 2.0),
     # die Herren der Pilzhöhle (3.3.5): der Koloss mit seinem großen Hut, die Mutter in der Kapuze mit der Krone aus Glimmhütchen
     "fungal_colossus": ("fungal_colossus", "fungal_colossus", {"body", "chest", "head", "cap"}, ["head"], 0.75, -28, 12, 1.7),
+    # die Herren des Uhrwerks (3.3.6): der Wächter mit Kuppelkopf, Schloten und dem Zifferblatt, der Uhrmacher mit Zylinder, Lupe und
+    # den Messingarmen über den Schultern
+    "brass_sentinel": ("brass_sentinel", "brass_sentinel", {"body", "head", "dial", "hand_hour", "hand_minute"}, ["head"], 0.8, -14, 6,
+                       1.5),
+    "clockmaker": ("clockmaker", "clockmaker", {"body", "head", "loupe", "watch", "watch_hand"}, ["head"], 0.95, -20, 4, 1.8),
     "mycelium_mother": ("mycelium_mother", "mycelium_mother", {"body", "veil", "head", "crown_0", "crown_1", "crown_2", "crown_3",
                                                               "crown_4", "shoulder_cap_0", "shoulder_cap_1", "shoulder_cap_2"},
                         ["head"], 0.9, -26, 8, 1.6),
@@ -4423,6 +4523,8 @@ DECOS = {"schrolli": deco_schrolli, "schrolli_true": deco_schrolli, "schrolli_al
          "spider_knight": deco_web, "spider_queen": deco_web,
          # die Herren der Pilzhöhle (3.3.5): Pilze und Myzel
          "fungal_colossus": deco_fungal, "mycelium_mother": deco_fungal,
+         # die Herren des Uhrwerks (3.3.6): Zahnräder, Dampfrohr und Uhrgewichte
+         "brass_sentinel": deco_clockwork, "clockmaker": deco_clockwork,
          # Manuel der Dungeon Master (3.2.8)
          "dungeon_master": deco_dungeon_master}
 

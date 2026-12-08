@@ -785,7 +785,12 @@ final class ModAdvancements extends AdvancementSubProvider {
                 {ModEntities.FUNGAL_COLOSSUS, vanilla(Items.BROWN_MUSHROOM_BLOCK), "Mushroom Picking", "In die Pilze gegangen",
                         "the Fungal Colossus", "den Pilzkoloss"},
                 {ModEntities.MYCELIUM_MOTHER, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.MYCELIUM_MOTHER_TROPHY, "Unravelled",
-                        "Aufgedröselt", "the Mycelium Mother", "die Myzelmutter"}};
+                        "Aufgedröselt", "the Mycelium Mother", "die Myzelmutter"},
+                // das Uhrwerk (3.3.6)
+                {ModEntities.BRASS_SENTINEL, vanilla(Items.PISTON), "Out of Steam", "Dampf abgelassen", "the Brass Sentinel",
+                        "den Messingwächter"},
+                {ModEntities.CLOCKMAKER, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.CLOCKMAKER_TROPHY, "Time's Up",
+                        "Die Zeit ist abgelaufen", "the Clockmaker", "den Uhrmacher"}};
         B firstMini = node("bosses/miniboss", "bosses/root", vanilla(Items.IRON_SWORD)).any();
         for (Object[] m : minis) {
             @SuppressWarnings("unchecked")

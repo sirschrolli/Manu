@@ -80,10 +80,12 @@ ITEMS: dict[str, tuple[str, float, float]] = {
     "venom_fang": ("minecraft:item/handheld", 0.75, 0.5),
     # die Sporenkeule der Pilzhöhle (3.3.5): wie ein Schwert, der Pilzhut gewölbt
     "spore_club": ("minecraft:item/handheld", 1.0, 0.5),
+    # der Aufziehschlüssel des Uhrwerks (3.3.6): wie ein Schwert, Bart und Zahnrad plastisch
+    "wind_key": ("minecraft:item/handheld", 0.75, 0.5),
 }
 # Gegenstände mit eigener Haltung (siehe unten), die nicht wie Götzenbild oder Apfel in fremder Hand liegen
 OWN_HOLD = {"throwing_knife", "throwing_axe", "javelin", "javelin_in_hand", "bola", "crypt_blade", "tide_anchor", "frost_spear",
-            "frost_spear_in_hand", "grave_sickle", "ember_hammer", "tide_dagger", "khopesh", "venom_fang", "spore_club"}
+            "frost_spear_in_hand", "grave_sickle", "ember_hammer", "tide_dagger", "khopesh", "venom_fang", "spore_club", "wind_key"}
 
 # Seit 0.88: die übrigen Gegenstände, die man in die Hand nimmt – Barren, Steine, Schuppen, Monsterteile, Runen, Münzen,
 # Essen und Trinken, Hörner, Kronen, Laternen … (nicht: Fische, Spawn-Eier, Pflanzen, Saatgut, Bausätze, Pläne und Papier).
@@ -158,6 +160,8 @@ ACCESSORIES = [
     "weaver_ring",
     # das Kleinod der Pilzhöhle (3.3.5)
     "mycel_amulet",
+    # das Kleinod des Uhrwerks (3.3.6)
+    "pocket_watch",
 ]
 GROUPS |= {
     (1.0, 0.45): ACCESSORIES,

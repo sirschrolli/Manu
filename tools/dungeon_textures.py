@@ -47,12 +47,18 @@ RAMPS = {
     # seit 3.3.5: die Pilzhöhle – violettgraues Myzel, die Adern blass wie Pilzfleisch; türkise Sporen steigen auf
     "fungal": [(0.0, (8, 4, 10)), (0.22, (30, 18, 34)), (0.42, (66, 46, 70)), (0.6, (112, 92, 114)), (0.76, (164, 150, 160)),
                (0.9, (214, 226, 216)), (1.0, (236, 255, 246))],
+    # seit 3.3.6: das Uhrwerk – tiefe Bronze, die Adern glänzen wie Messing; Funken rieseln herab wie vom Schleifstein
+    "clockwork": [(0.0, (6, 4, 2)), (0.22, (32, 18, 6)), (0.42, (78, 44, 14)), (0.6, (140, 88, 30)), (0.76, (200, 146, 60)),
+                  (0.9, (236, 204, 128)), (1.0, (250, 238, 200))],
     "exit": [(0.0, (70, 40, 8)), (0.22, (128, 84, 18)), (0.42, (190, 140, 40)), (0.6, (236, 190, 76)), (0.76, (255, 222, 128)),
              (0.9, (255, 244, 200)), (1.0, (255, 255, 255))],
 }
-SEEDS = {"crypt": 32501, "forge": 32502, "ice": 32503, "sunken": 32504, "exit": 32505, "tomb": 33301, "nest": 33401, "fungal": 33501}
+SEEDS = {"crypt": 32501, "forge": 32502, "ice": 32503, "sunken": 32504, "exit": 32505, "tomb": 33301, "nest": 33401, "fungal": 33501,
+         "clockwork": 33601}
 # die Sporen der Pilzhöhle leuchten türkis
 SPORE_GLOW = np.array([110, 250, 220])
+# die Funken des Uhrwerks: bläulich weiß
+SPARK = np.array([214, 236, 255])
 
 
 def _ramp(heat: np.ndarray, ramp) -> np.ndarray:
@@ -119,6 +125,13 @@ def gate(kind: str) -> Image.Image:
                     jx, jy = (ix + dx) % N, (iy + dy) % N
                     a = b * w * pulse
                     rgb[jy, jx] = rgb[jy, jx] * (1 - a) + SPORE_GLOW * a
+            elif kind == "clockwork":
+                # ein Funke: bläulich weiß, dahinter eine kurze, verglühende Spur
+                for k, w in ((0, 1.0), (1, 0.6), (2, 0.3)):
+                    jy = (iy - k) % N
+                    a = b * w
+                    col = SPARK if k == 0 else _ramp(np.array([0.9]), ramp)[0]
+                    rgb[jy, ix] = rgb[jy, ix] * (1 - a) + col * a
             elif kind == "exit":
                 # Funkeln: ein Kreuz, das auf- und abschwillt
                 pulse = 0.5 + 0.5 * math.sin(2 * math.pi * (t * 2 + mx / N))
@@ -201,6 +214,7 @@ STONES = {
     "tomb": ((150, 116, 66), (196, 160, 98), (226, 200, 140), (255, 196, 80)),
     "nest": ((70, 54, 42), (106, 84, 64), (140, 114, 88), (154, 240, 74)),
     "fungal": ((54, 64, 50), (84, 98, 76), (118, 134, 106), (110, 250, 220)),
+    "clockwork": ((74, 50, 26), (116, 80, 40), (160, 118, 62), (255, 196, 90)),
 }
 
 
@@ -346,7 +360,7 @@ def spike_metal() -> Image.Image:
 
 
 def build(put: Callable[[str, Image.Image], None]) -> None:
-    for kind in ("crypt", "forge", "ice", "sunken", "tomb", "nest", "fungal"):
+    for kind in ("crypt", "forge", "ice", "sunken", "tomb", "nest", "fungal", "clockwork"):
         put(f"block/dungeon_gate_{kind}", gate(kind))
         put(f"block/dungeon_dart_trap_{kind}_front", dart_front(kind))
         put(f"block/dungeon_dart_trap_{kind}_side", stone_block(kind, 32501))
@@ -361,7 +375,7 @@ def build(put: Callable[[str, Image.Image], None]) -> None:
 def preview(path: str) -> None:
     """Je Schlund drei Bilder der Folge (3×3 gekachelt) und die beiden Gegenstände, achtfach vergrößert."""
     tiles = []
-    for kind in ("crypt", "forge", "ice", "sunken", "tomb", "nest", "fungal", "exit"):
+    for kind in ("crypt", "forge", "ice", "sunken", "tomb", "nest", "fungal", "clockwork", "exit"):
         sheet = gate(kind)
         row = []
         for f in (0, 10, 20):

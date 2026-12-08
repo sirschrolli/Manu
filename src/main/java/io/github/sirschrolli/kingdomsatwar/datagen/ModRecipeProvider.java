@@ -356,6 +356,16 @@ public class ModRecipeProvider extends RecipeProvider {
                 .requires(Items.BOWL)
                 .unlockedBy(getHasName(glowcap), has(glowcap))
                 .save(output, key("mushroom_stew_from_glowcaps"));
+        // Sprungfeder (3.3.6): Kupferplatte über einer Feder aus Eisen und Schleim; zwei Stück
+        ItemLike springPlate = io.github.sirschrolli.kingdomsatwar.registry.ClockworkGear.SPRING_PLATE.get();
+        shaped(RecipeCategory.REDSTONE, springPlate, 2)
+                .pattern("CCC")
+                .pattern("ISI")
+                .define('C', Items.COPPER_INGOT)
+                .define('I', Items.IRON_INGOT)
+                .define('S', Items.SLIME_BALL)
+                .unlockedBy(getHasName(Items.SLIME_BALL), has(Items.SLIME_BALL))
+                .save(output, key("spring_plate"));
         // vier Bernsteindrusen zu einem Bernsteinblock (wie Amethystsplitter)
         shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.AMBER_CRYSTAL.get())
                 .pattern("AA")

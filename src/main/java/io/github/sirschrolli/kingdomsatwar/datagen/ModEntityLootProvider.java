@@ -717,6 +717,19 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
                 .withPool(material(ModItems.GOLD_COIN.get(), 1, 3))
                 .withPool(material(ModItems.GEMSTONE.get(), 1, 2))
                 .withPool(hearts(1)));
+        // die Herren des Uhrwerks (3.3.6): Kupfer, Messingteile (Uhrwerk) und Münzen, selten ein Edelstein
+        this.add(ModEntities.BRASS_SENTINEL.get(), LootTable.lootTable()
+                .withPool(drop(Items.COPPER_INGOT, 3, 6))
+                .withPool(drop(io.github.sirschrolli.kingdomsatwar.registry.ClockTower.CLOCKWORK.get().asItem(), 0, 1))
+                .withPool(material(ModItems.SILVER_COIN.get(), 2, 4))
+                .withPool(rare(ModItems.GEMSTONE.get(), 0.4f, 0.05f))
+                .withPool(hearts(1)));
+        this.add(ModEntities.CLOCKMAKER.get(), LootTable.lootTable()
+                .withPool(drop(Items.CLOCK, 1, 1))
+                .withPool(drop(io.github.sirschrolli.kingdomsatwar.registry.ClockTower.CLOCKWORK.get().asItem(), 1, 2))
+                .withPool(material(ModItems.GOLD_COIN.get(), 1, 3))
+                .withPool(material(ModItems.GEMSTONE.get(), 1, 2))
+                .withPool(hearts(1)));
         // Asterion, der Minotaurus (3.1.1): Leder, Knochen seiner Opfer, Bronze und ein wenig Gold, die Labrys nicht immer
         this.add(ModEntities.MINOTAUR.get(), LootTable.lootTable()
                 .withPool(drop(Items.LEATHER, 2, 4))
@@ -932,6 +945,13 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         this.add(ModEntities.SHROOM_WALKER.get(), LootTable.lootTable()
                 .withPool(this.drop(net.minecraft.world.item.Items.RED_MUSHROOM, 0, 2))
                 .withPool(this.rare(net.minecraft.world.item.Items.SHROOMLIGHT, 0.06f, 0.03f)));
+        // Uhrwerk (seit 3.3.6): ein Soldat aus Blech gibt ein paar Kupferklumpen, ein Roller etwas Kupfer und selten eine Feder
+        this.add(ModEntities.CLOCKWORK_SOLDIER.get(), LootTable.lootTable()
+                .withPool(this.drop(net.minecraft.world.item.Items.COPPER_NUGGET, 1, 4))
+                .withPool(this.rare(net.minecraft.world.item.Items.IRON_NUGGET, 0.25f, 0.05f)));
+        this.add(ModEntities.GEAR_ROLLER.get(), LootTable.lootTable()
+                .withPool(this.drop(net.minecraft.world.item.Items.COPPER_INGOT, 0, 1))
+                .withPool(this.rare(io.github.sirschrolli.kingdomsatwar.registry.ClockworkGear.SPRING_PLATE.get().asItem(), 0.05f, 0.02f)));
     }
 
     /** So selten fällt das Sonderstück eines Bosses, der mehrfach kommt (und anderes Wertvolle). */

@@ -66,6 +66,12 @@ final class DungeonSpoilsLang {
                 "Eine Keule aus Wurzelholz mit einem harten roten Pilzhut – nur in den Pilzhöhlen zu finden");
         text.add("lore.kingdomsatwar.spore_club.2", "Slow and heavy; weakens every foe it hits, and when one falls, its spores heal you and your companions",
                 "Langsam und wuchtig; schwächt jeden, den sie trifft – fällt einer, heilen seine Sporen dich und deine Gefährten");
+        // seit 3.3.6: die Waffe des Uhrwerks
+        text.add("item.kingdomsatwar.wind_key", "Wind-Up Key", "Aufziehschlüssel");
+        text.add("lore.kingdomsatwar.wind_key.1", "A brass key as long as a sword, its bit a cogwheel – found only in the clockworks",
+                "Ein Messingschlüssel, so lang wie ein Schwert, der Bart ein Zahnrad – nur im Uhrwerk zu finden");
+        text.add("lore.kingdomsatwar.wind_key.2", "Every hit winds it up; the fourth releases the spring – a harder blow that hurls the foe away and stuns it",
+                "Jeder Treffer zieht ihn auf; der vierte lässt die Feder los – ein härterer Schlag, der den Gegner fortschleudert und lähmt");
 
         // --- Die Wächterrüstung ---
         text.add("item.kingdomsatwar.dungeon_warden_helmet", "Dungeon Warden Helmet", "Wächterhelm");
@@ -111,6 +117,7 @@ final class DungeonSpoilsLang {
         trophy(text, "sand_pharaoh_trophy", "Sand Pharaoh Trophy", "Trophäe des Sandpharaos");
         trophy(text, "spider_queen_trophy", "Spider Queen Trophy", "Trophäe der Spinnenkönigin");
         trophy(text, "mycelium_mother_trophy", "Mycelium Mother Trophy", "Trophäe der Myzelmutter");
+        trophy(text, "clockmaker_trophy", "Clockmaker Trophy", "Trophäe des Uhrmachers");
         text.add("block.kingdomsatwar.golden_chalice", "Golden Chalice", "Goldkelch");
         text.add("lore.kingdomsatwar.golden_chalice.1", "Heavy gold set with rubies – a merchant pays well for it",
                 "Schweres Gold mit Rubinen – ein Händler zahlt gut dafür");

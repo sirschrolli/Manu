@@ -1050,7 +1050,7 @@ public class ModLanguageProvider extends LanguageProvider {
         // die eigenen Leisten der Mini-Bosse (2.0): der Schlüssel wählt Rahmen und Bildnis, gezeigt wird der Name des Wesens
         for (String style : new String[] {"brood_mother", "crypt_king", "rune_warden", "troll_father", "gorrak", "chorus_warden", "shadow_archivist",
                 "void_keeper", "chain_lord", "ghost_captain", "thorn_queen", "jackal_warden", "sand_pharaoh", "spider_knight", "spider_queen",
-                "fungal_colossus", "mycelium_mother"}) {
+                "fungal_colossus", "mycelium_mother", "brass_sentinel", "clockmaker"}) {
             text("boss.kingdomsatwar." + style + ".named", "%s", "%s");
         }
         // der Steinhüter und der alte Mondsteinbruch (0.96)

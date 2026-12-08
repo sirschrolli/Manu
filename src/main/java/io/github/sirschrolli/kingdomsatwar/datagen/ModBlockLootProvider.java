@@ -402,6 +402,8 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
                         .add((net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer.Builder<?>) this.applyExplosionDecay(block,
                                 LootItem.lootTableItem(net.minecraft.world.item.Items.BROWN_MUSHROOM)
                                         .apply(SetItemCountFunction.setCount(ContextIntProviders.between(0, 1)))))));
+        // das Uhrwerk (3.3.6): die Sprungfeder gibt sich selbst
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.ClockworkGear.SPRING_PLATE.get());
         // der Marktstand (2.3): zwei Hälften wie eine Tür – nur die untere gibt den Stand
         add(io.github.sirschrolli.kingdomsatwar.registry.Trade.MARKET_STALL.get(), this::createDoorTable);
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Trade.MAP_TABLE.get());
