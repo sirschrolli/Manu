@@ -8,6 +8,14 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.4.0 – Der Basilisk.** Das erste der neuen Wesen ist der **Basilisk**, der König der Schlangen: eine schwere Echse mit
+> Knochenkrone, die in alten Brunnen und tief in den Tropfsteinhöhlen haust. Er beißt hart, doch gefährlicher ist sein **Blick** – er
+> richtet sich auf, spreizt zischend die roten Hautkragen und starrt, und wen er dabei ansieht, in den kriecht langsam der **Stein**,
+> bis er ganz erstarrt. Wer ihm aber den erhobenen **Schild** entgegenhält, wirft den Blick zurück: Dann wird der Basilisk selbst zu
+> Stein. Auf Ebenen und Wiesen, in Savanne, Wüste und Tafelbergen steht hier und da sein verfallener **Brunnen**, am Rand die
+> **Steinbilder** derer, die hinabsahen; unten in der Zisterne liegt sein Nest. Und wer ihn besiegt, nimmt sein **Auge** mit – darin
+> wohnt sein Blick noch dreimal.
+>
 > **3.3.11 – Das Geisterdorf.** In dunklen und alten Wäldern, in der Taiga, auf Ebenen und im Nebelmoor liegt hier und da
 > **Nebelgrund**, ein Dorf, das in einer Herbstnacht im Nebel starb: der Brunnen auf altem Pflaster, die Ruinen der Häuser mit
 > eingesunkenen Dächern, die Kapelle, der Glockenstuhl und der Friedhof. Bei Tag ist es still. Nachts gehen seine fünf **Geister** um –
@@ -722,6 +730,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Basilisk** (seit 3.4.0): der König der Schlangen – schwere Echse mit Knochenkrone, Steinplatten auf dem Rücken und roten Hautkragen (eigenes Modell, Kreuzgang, schlängelnder Schwanz, glühende Augen), 70 Lebenspunkte, harter Biss; alle sieben bis elf Sekunden richtet er sich auf (eine Sekunde Warnung: Kragen gespreizt, Zischen) und starrt drei Sekunden lang: In wen er dabei sieht, in den kriecht der Stein (Versteinerung I–III, langsamer gehen und zuschlagen; wer ihm in die Augen sieht, doppelt so schnell; voll „Versteinert“ – ein Spieler zweieinhalb Sekunden, ein anderes Wesen vier, kein Schritt, kein Schlag, doch die Steinschicht hält ein Viertel jedes Treffers ab), am Bildrand wächst eine Steinkruste, das Umsehen wird schwer, Milch hilft nicht, zwei Sekunden nach dem Blick bröckelt der Stein; ein erhobener Schild wirft den Blick zurück – nach einer Sekunde wird er selbst zu Stein (gut fünf Sekunden, spröde: ein Drittel mehr Schaden), jeder zurückgeworfene Blick nagt am Schild, der Spiegelschild der Rüstkammer wirft doppelt so schnell zurück und hält stand; der Basiliskenbrunnen auf Ebenen, Wiesen, Savannen, in Wüste, Tafelbergen und den Königsauen (verdorrtes Land, altes Pflaster, Brunnendach mit Kette, Mauerreste, toter Baum, Warnschild; der Schacht mit Leiter hinab in die gewölbte Zisterne mit Pfeilern, Bögen, Wasserrinne, Moos und Tropfsteinen, dem Nest aus Schutt und Knochen und dem Hort seiner Opfer); selten tief in den Tropfsteinhöhlen; Steinbilder (Wanderer, Jäger, Gelehrter, Archäologin, Schäferin in fünf Haltungen; ein Schlag lässt sie zerfallen); das Basiliskenauge (Rechtsklick: Feinde bis zwölf Blöcke vor einem für dreieinhalb Sekunden zu Stein, Bosse nicht; dreimal, dann zerfällt es); drei Erfolge; Basilisken-Spawn-Ei | ✅ fertig |
 | **Geisterdorf** (seit 3.3.11): Nebelgrund in dunklen Wäldern, Wäldern, alten Birken- und Fichtenwäldern, der Taiga, auf Ebenen, im Bleichen Garten und im Nebelmoor – der Brunnen auf altem Pflaster, die verfallenen Fachwerkhäuser (Haus des Schultheißen, Backstube mit Ziegelofen, Wohnhaus), die offene Schmiede mit Amboss und Esse, die Kapelle mit eingestürztem Schieferdach, Bänken, Altar und Opferstock, der Glockenstuhl und der Friedhof mit totem Baum, ausgehöhlte Kürbisse, Spinnweben, ein Schild am Weg; fünf Geister (Schultheiß, Bäckerin, Schmied, Kind, Pfarrer), bei Tag unsichtbar, nachts bleich, halb durchsichtig und leuchtend, schweben um ihren Platz (auch durch Wände) und erzählen dem, der herankommt oder sie anspricht, ihre Geschichte in drei Sätzen; wer alle fünf gehört hat und nachts die Glocke läutet, bringt sie zur Ruhe (Lebewohl, Aufstieg, etwas Erfahrung); zu früh geläutet, bittet der Pfarrer, erst allen zuzuhören; drei Erfolge; Geister-Spawn-Ei | ✅ fertig |
 | **Verschollene Expedition** (seit 3.3.10): das Basislager der Expedition des Kartografen Aldric Weißdorn in Wäldern, Taigas, Ebenen, Bergwiesen, verschneiten Ebenen und den Königsauen – zwei Zelte mit Feldbetten, Fässern und Heu, eine kalte Feuerstelle mit Kochkessel, Aldrics Ecke mit Truhe, Kartentisch und Lesepult (darauf der erste Teil seines Tagebuchs), die Flagge der Expedition (weiße Weltkugel auf Grün), Brennholz, ausgetretener Boden; in der Truhe das Kartenblatt (Rechtsklick: entziffern – eine Karte mit dem roten X am nächsten Lager); die Spur führt über vier Lager, je gut 170 bis 230 Blöcke weiter, um Wasser herum, und jedes Lager entsteht erst, wenn sein Gelände geladen ist: das Lager im Regen (Schlamm, Pfützen, ein eingestürztes Zelt, ein Karren mit gebrochenem Rad), das Lager in Eile (zerrissenes Zelt voller Spinnweben, ein Grab mit Schild, die Gebeine eines Lasttiers), das letzte Lager in der Höhlung unter einem überhängenden Felsen (Aldrics Schädel, kalte Kerzen, das letzte Tagebuch und immer genau ein Bruchstück der Krone der alten Könige, dazu Gold, Edelsteine und manchmal ein Kristall); Tagebuch in vier Teilen mit zusammen neun Seiten | ✅ fertig |
 | **Archäologie** (seit 3.3.9): Ausgrabungen der alten Königreiche auf Wiesen, Ebenen, Savannen, in der Wüste und auf den Tafelbergen – ein Grabungsschnitt drei Blöcke tief mit den Schichten der Erde in den Wänden (je nach Boden Gras, grobe Erde und Kies; Sand, Sandstein und orangefarbener Ton; roter Sand und zweierlei Ton), unten ein Mosaik mit einem Stern aus glasierter Keramik, eine Grundmauer, ein Säulenfuß, Krüge und ein Grab; ringsum Geländer mit Laternen, Zelt mit Vorräten, Abraumhaufen mit Sieb, Lagerfeuer und der Feldtisch des Archäologen; zwölf Fundstellen (verdächtiger Kies bzw. Sand, zwei mit den selteneren Funden), auch drei in jeder Dünenruine; Funde: alte Münzen, sechs Tontafeln mit Titel und der Geschichte der alten Könige, die bemalte Statuette (zum Aufstellen), die vier Bruchstücke der Krone (Reif, Zacke, Edelstein, Lilie – im Mittel etwa eines je Grabung), aus ihnen die Krone der alten Könige (auf dem Kopf zu tragen, aufzustellen); der Archäologe (drei Gesichter) kauft alte Münzen, Tontafeln und Statuetten und verkauft Pinsel und Karten zu einer anderen Grabung | ✅ fertig |
@@ -801,6 +810,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Der Basilisk (3.4.0): der Basiliskenbrunnen auf verdorrtem Land mit dem alten Brunnen, dem Brunnendach und zwei Steinbildern am Rand; die Zisterne unter dem Brunnen mit Pfeilern, Wasserrinne und Steinbildern, hinten das Nest; ein Steinbild, auf der Flucht erstarrt; der Basilisk richtet sich mit gespreizten Kragen auf und starrt eine Mumie an; aus eigener Sicht kriecht die Steinkruste vom Bildrand herein; der erhobene Schild wirft ihm den Blick zurück; der versteinerte Basilisk; das Basiliskenauge in der Hand, aus eigener Sicht und von vorn](docs/bilder/basilisk_3_4_0.jpg)
 ![Das Geisterdorf (3.3.11): Nebelgrund bei Tag mit dem Brunnen, den verfallenen Häusern, der Schmiede und der Kapelle im dunklen Wald; bei Nacht leuchten der Schultheiß am Brunnen und der Schmied in seiner Schmiede; die Bäckerin erzählt in ihrer Backstube ihre Geschichte (im Chat ihre drei Sätze); der Pfarrer vor dem Altar der verfallenen Kapelle; das Kind am Bett im Wohnhaus; die Glocke hat geläutet, der Schultheiß löst sich in Seelenfunken auf, im Chat das Lebewohl der Geister](docs/bilder/geisterdorf_3_3_11.jpg)
 ![Die verschollene Expedition (3.3.10): das Basislager am Waldrand mit den Zelten, der Feuerstelle, der grünen Flagge und Aldrics Ecke mit Truhe, Kartentisch und Lesepult; das Lager im Regen mit Schlamm, Pfützen und einem eingestürzten Zelt; das Lager in Eile in der Taiga mit dem zerrissenen Zelt, dem Grab und den Gebeinen eines Lasttiers; das letzte Lager in der Höhlung unter dem Felsen mit Aldrics Schädel, seiner Truhe und kalten Kerzen; zwei Seiten aus Aldrics letztem Tagebuch; die entzifferte Karte mit dem roten X](docs/bilder/expedition_3_3_10.jpg)
 ![Archäologie (3.3.9): eine Ausgrabung auf der Wiese mit dem Grabungsschnitt, dem Zelt, dem Abraumhaufen und dem Feldtisch unter dem Sonnendach; im Schnitt der Mosaikboden mit dem blau-goldenen Stern, die Grundmauer, ein Säulenfuß und Krüge, Falko mit dem Pinsel; der Archäologe mit Tropenhelm, Brille und rotem Halstuch an seinem Feldtisch; die Funde in einer kleinen Ausstellung – die Krone der alten Könige und die bemalte Statuette auf Sockeln, an der Wand die alte Münze, eine Tontafel und die vier Bruchstücke; Brunhild trägt die Krone und hält die Statuette; dieselbe Grabung in der Wüste](docs/bilder/ausgrabung_3_3_9.jpg)
@@ -1012,6 +1022,40 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.4.0: Der Basilisk
+
+**Der König der Schlangen.** Der Basilisk ist eine schwere, gedrungene Echse mit langem Schwanz: grüne Schuppen mit
+einem Zickzackband, Steinplatten auf dem Rücken, eine Krone aus Knochenzacken mit goldenen Spitzen und zwei gefaltete Hautkragen
+am Hals. Er haust in alten Brunnen und selten tief in den Tropfsteinhöhlen, zieht im Kreuzgang umher, und sein Schwanz schlängelt
+hinterher. Er hat 70 Lebenspunkte und beißt hart, aber nicht der Biss ist das Gefährliche.
+
+**Der Blick.** Alle sieben bis elf Sekunden richtet er sich auf: Er zischt, spreizt die Kragen zu zwei roten Fächern, reißt das Maul
+auf, die Augen glühen – eine Sekunde Warnung. Dann starrt er drei Sekunden lang. Wen er dabei vor sich sieht, Spieler und das Wesen,
+das er gerade jagt, in den kriecht der **Stein**: Er macht schwerfällig (Versteinerung I bis III – langsamer gehen und zuschlagen),
+vom Bildrand wächst eine Steinkruste herein, und das Umsehen wird zäh. Wer ihm dabei in die Augen sieht, versteinert doppelt so
+schnell. Ist der Stein voll, steht man ganz **versteinert** da – ein Spieler zweieinhalb Sekunden, ein anderes Wesen vier: kein
+Schritt, kein Sprung, kein Schlag, nichts in die Hand nehmen, doch die Steinschicht hält ein Viertel jedes Treffers ab. Milch hilft
+nicht. Zwei Sekunden nach dem letzten Blick beginnt der Stein zu bröckeln. Also: wegsehen, hinter einen Pfeiler, oder …
+
+**Der Schild.** Wer dem Basilisken den erhobenen Schild entgegenhält, wirft ihm seinen Blick zurück. Hat er sich eine Sekunde lang
+selbst angesehen, wird er zu **Stein** – gut fünf Sekunden lang reglos, und seine steinerne Haut ist spröde (ein Drittel mehr
+Schaden). Dann springt der Stein auf. Jeder zurückgeworfene Blick nagt am Schild; nur der **Spiegelschild** der Rüstkammer hält ihm
+stand und wirft ihn doppelt so schnell zurück.
+
+**Der Basiliskenbrunnen.** Auf Ebenen, Sonnenblumenebenen, Bergwiesen, in Savannen, der Wüste, den Tafelbergen und den Königsauen
+steht hier und da ein verfallener Hof: altes Pflaster, die Reste der Hofmauer, ein Brunnen mit kleinem Dach und Kette, ringsum
+verdorrtes Land und ein toter Baum, am Weg ein Schild – „Hütet euch! Im Brunnen haust der Basilisk.“ Am Rand des Brunnens steht
+einer, der hinabsah, zu Stein; ein anderer ist auf der Flucht erstarrt. Wer in den Schacht springt (unten ist Wasser) oder die
+Leiter hinabsteigt, kommt in die **Zisterne**: eine gewölbte Halle aus Steinziegeln mit Pfeilern und Bögen, einer Wasserrinne, Moos,
+Glimmflechten und Tropfsteinen, darin die **Steinbilder** derer, die vor einem kamen – ein Wanderer, ein Jäger, ein Gelehrter, eine
+Archäologin, eine Schäferin, jeder in der Haltung, in der ihn der Stein fand. Ein Schlag lässt sie zu Schutt zerfallen. Hinten liegt
+das Nest des Basilisken aus Schutt und Knochen, halb verschüttet darin der Hort seiner Opfer.
+
+**Das Auge.** Ein besiegter Basilisk lässt immer sein **Auge** zurück. Darin wohnt sein Blick noch dreimal: Hält man es den Feinden
+entgegen (Rechtsklick), werden alle vor einem – bis zwölf Blöcke weit und in Sicht – für dreieinhalb Sekunden zu Stein (Bosse nicht).
+Danach ruht es zehn Sekunden; nach dem dritten Blick zerfällt es. Erfolge: *Nicht hinabsehen* (einen Basiliskenbrunnen finden),
+*Spieglein, Spieglein* (einen Basilisken mit dem Schild versteinern) und *Der König der Schlangen* (einen Basilisken besiegen).
 
 ### Neu in 3.3.11: Das Geisterdorf
 
@@ -8148,7 +8192,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    3.3.7 Treibsand in der Wüste und Morast in den Sümpfen, seit 3.3.8 Sandstürme (Sicht fast null, verirrte Wesen) und wandernde
    Dünen über den Dünenruinen, seit 3.3.9 die Archäologie (Ausgrabungen mit dem Archäologen, Tontafeln, die Krone der alten Könige),
    seit 3.3.10 die verschollene Expedition (eine Spur verlassener Lager bis zu Aldrics letztem Tagebuch), seit 3.3.11 das
-   Geisterdorf (Nebelgrund, dessen fünf Geister nachts ihre Geschichte erzählen, bis jemand die Glocke für sie läutet)
+   Geisterdorf (Nebelgrund, dessen fünf Geister nachts ihre Geschichte erzählen, bis jemand die Glocke für sie läutet), seit 3.4.0
+   der Basilisk (sein Blick versteinert langsam, ein Schild wirft ihn zurück)
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als

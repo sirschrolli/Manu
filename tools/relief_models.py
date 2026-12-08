@@ -138,6 +138,8 @@ GROUPS: dict[tuple[float, float], list[str]] = {
     ],
     (2.0, 0.6): [   # Rundes: Gemüse und Früchte
         "cabbage", "tomato", "moth_cocoon", "ember_pepper", "shadow_tuber", "starfruit",
+        # das Basiliskenauge (3.4.0): eine Kugel, in fremder Hand aufrecht vor sich, die Pupille nach vorn
+        "basilisk_eye",
     ],
     (1.25, 0.45): [  # Gerät und Schmuck
         "ember_fang", "werewolf_claw", "crab_claw", "shark_tooth", "bog_root", "dragon_horn", "tide_horn", "gemstone_crown",
@@ -213,6 +215,13 @@ for _bag in ("backpack_upgrade",):
 for _names in GROUPS.values():
     for _name in _names:
         DISPLAY[_name] = {**DISPLAY.get(_name, {}), **_FIRST_PERSON}
+
+# Das Basiliskenauge (3.4.0) füllt sein Bild ganz aus: Aus eigener Sicht säße die Kugel sonst groß und halb abgeschnitten am
+# Bildrand – kleiner, weiter weg und die Pupille etwas zum Betrachter gedreht (wie die Bügeltasche).
+DISPLAY["basilisk_eye"] = {**DISPLAY["basilisk_eye"], **{
+    "firstperson_righthand": {"rotation": [0, -70, 16], "translation": [1.2, 2.6, -1.6], "scale": [0.38, 0.38, 0.38]},
+    "firstperson_lefthand": {"rotation": [0, 70, -16], "translation": [1.2, 2.6, -1.6], "scale": [0.38, 0.38, 0.38]},
+}}
 
 # Das Seelenglöckchen (3.2.5) ist unten breit: Aus eigener Sicht säße es sonst groß am Bildrand und die Seelenflamme darunter
 # fiele aus dem Bild – kleiner, höher und aufrechter, wie man eine Handglocke hält.

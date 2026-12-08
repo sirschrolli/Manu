@@ -288,7 +288,9 @@ final class HoldShowcase {
                 "troll_club", "vein_breaker",
                 // die Beute der Dungeons (3.2.5), seit 3.2.7 die Waffen der Dungeonarten und der Kompass der Tiefe, seit 3.2.8 Manuels Würfel
                 "crypt_blade", "tide_anchor", "frost_spear", "vault_key", "soul_chime", "return_scroll", "grave_sickle", "ember_hammer",
-                "tide_dagger", "depth_compass", "master_die")
+                "tide_dagger", "depth_compass", "master_die",
+                // das Basiliskenauge (3.4.0)
+                "basilisk_eye")
                 .stream().map(n -> "kingdomsatwar:" + n).toList();
     }
 }

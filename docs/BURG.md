@@ -530,3 +530,59 @@ Spieltests `ghost_village` (fünf Geister mit allen Rollen und Plätzen, die Glo
 `ghost_story` (bei Tag unsichtbar und still, nachts zu sehen; erzählt dem, der herankommt; danach gilt er als gehört), `ghost_bell`
 (weit fort von den anderen Tests: zu früh geläutet bleiben sie, danach nehmen sie Abschied und vergehen, der Erfolg). Vorführung:
 `geisterdorf`.
+
+## Der Basilisk (3.4.0)
+
+**Das Wesen** `entity/creature/basilisk/Basilisk` (`registry/Legends`: `basilisk`, Monster, 1,5 × 1,2; 70 Leben, Biss 7, Rüstung 6,
+Rückstoßfestigkeit 0,7, Schritthöhe 1; 30 Erfahrung; Spawn-Ei): Ziele sind Spieler (und wer ihn verletzt). Die Phasen (`DATA_PHASE`):
+`CALM`, `REARING` (20 Ticks: steht still, Zischen `entity.basilisk.rear`), `STARING` (60 Ticks), `STONE` (110 Ticks); nach dem
+Starren ruht der Blick 140–220 Ticks, nach dem Stein 100–160. Beim Starren (`stare`) wirkt der Blick auf jeden Spieler und auf sein
+Ziel in 18 Blöcken, im Kegel vor ihm (Skalarprodukt ≥ 0,45) und in Sicht, ausgehend von `eyes()` (vorn am Kopf, 1,0 bzw. aufgerichtet
+1,3 hoch): `StoneGaze.gaze` legt je Tick einen Punkt Stein auf, zwei, wenn ein Spieler ihm in die Augen sieht (`looksInto`,
+Skalarprodukt > 0,93). Die Spur (`TrailParticleOption`, Farbe `GAZE_COLOR`) und ein Schimmer aus Staub enden 1,3 bis 1,6 Blöcke vor
+dem Opfer und gehen an alle Spieler außer dem Opfer selbst (`show`). Hält ein Spieler den Schild ihm entgegen (`mirrors`:
+`isBlocking`, Blick zu ihm > 0,7), wirft er den Blick zurück (`reflect`): `mirrored` zählt je Tick 1 (Spiegelschild der Rüstkammer
+2), alle zehn ein Schildklang und ein Punkt Abnutzung (nicht am Spiegelschild); bei `MIRROR_TICKS` (20) `petrify` – Phase `STONE`,
+Erfolg `adventure/basilisk_mirror` für den Schildträger. Die anderen sehen den Blick hin und zurück (Spuren und Staub in
+`MIRROR_COLOR`), der Schildträger nur ein Funkeln vor seinem Gesicht (`WAX_OFF`). Als Stein (`isStone`) ist er reglos (`isImmobile`,
+kein Blick, kein Biss), nimmt `BRITTLE` (1,33) fachen Schaden, und nach Ablauf springt der Stein auf (`crumble`, Schutt). Spawnregel
+`checkBasiliskSpawnRules`: unter y = 40, ohne Himmel, jeder vierte Versuch, kein anderer Basilisk in 64 Blöcken (Merkmal
+`kingdomsatwar:has_basilisks`: Tropfsteinhöhlen; `add_basilisk_spawns`, Gewicht 4). Beute `entities/basilisk`: immer das Auge, 1–3
+Knochen; Münzen (`drops_coins`). **Der Blick** `StoneGaze`: Anhänge `STONE_GAZE` (0–100, gespeichert, an den Spieler selbst
+übertragen), `STONE_GAZE_AT` (letzter Blick), `STONE_FROZEN` (Merkzeichen für eingefrorene Wesen). Ab 25/50/75 der Zustand
+`petrifying` I–III (je Stufe −15 % Gehen, −12 % Schlagtempo); bei 100 `petrified` (`StoneGaze.Petrified`: Gehen, Fliegen, Sprung
+−100 %, Rückstoßfestigkeit +1; Spieler 50 Ticks, andere 80, Wesen ohne KI mit `STONE_FROZEN`), dazu kein Schlag, kein Benutzen,
+`LivingIncomingDamageEvent` hält `SHELL` (ein Viertel) ab. 40 Ticks nach dem letzten Blick bröckelt alle drei Ticks ein Punkt.
+Milch hilft nicht: Der Stein steckt im Anhang, die Stufe kommt im nächsten Tick wieder (und als Stein benutzt man nichts). Gefeit: Kreativ und Zuschauer, Bosse (`Hardness.isBoss`, `BossParty`),
+Basilisken, Steinbilder. **Die Steinbilder** `StoneStatue` (`stone_statue`, 0,6 × 1,95): ohne KI, fest (`canBeCollidedWith`), nicht
+zu schieben, gegen alles gefeit außer dem direkten Schlag eines Spielers – dann zerfällt es zu Schutt (`entity.basilisk.crumble`).
+`statuePose` (verteidigend, gestürzt, fliehend, sich verbergend, entsetzt) und `look` (Wanderer, Jäger, Gelehrter, Archäologin,
+Schäferin; Texturen `textures/entity/statue/stone_statue_<look>.png` aus `tools/statue_textures.py`, nach Helligkeit in Stein
+umgefärbt). Bild `client/renderer/StatueRenderer`: Menschen-Modell der Bürger mit den Teilen der Gestalt, Haltung je Pose, starr.
+**Das Auge** `BasiliskEyeItem` (drei Nutzungen, selten): `StoneGaze.glare(level, user, 12, 0.8, 70)` – Feinde (`Enemy`) im Kegel,
+in Sicht, nicht gefeit – werden 70 Ticks zu Stein; 200 Ticks Pause; Klang `item.basilisk_eye.glare`; in der Hand plastisch
+(`tools/relief_models.py`, „Rundes“: aufrecht in fremder Hand, aus eigener Sicht klein und ganz im Bild). **Das Bild**
+`client/model/creature/BasiliskModel` (Geometrie `tools/entitygen/models/basilisk.py`, 128 × 128, Texturen `basilisk`,
+`basilisk_glow`, `basilisk_stone`): Kreuzgang, wiegender Leib, schlängelnder Schwanz, Kopf folgt dem Blick; aufgerichtet (`spread`,
+weich nachgeführt) gespreizte Kragen (zitternd), offenes Maul, gestellte Krone; Biss mit vorschnellendem Hals.
+`BasiliskRenderer`: leuchtende Augen (`EyesLayer`, beim Starren doppelt), als Stein die Steintextur ohne Leuchten und eingefroren.
+**Im Client** `client/basilisk/BasiliskClient`: die Steinkruste `textures/misc/stone_gaze.png` (Ebene über `CAMERA_OVERLAYS`, weich
+nachgeführt, je mehr Stein desto weiter herein; ganz versteinert ein grauer Schleier), die Maus wird träge (`CalculatePlayerTurnEvent`,
+bis drei Fünftel langsamer, als Stein gar nicht). **Der Brunnen** `worldgen/site/BasiliskWell` (`SiteKind.BASILISK_WELL`, Merkmal
+`has_site/basilisk_well`: Ebene, Sonnenblumenebene, Bergwiese, Savanne, Savannenhochebene, Wüste, Tafelberge, bewaldete Tafelberge,
+Königsauen; Feld 42 Chunks, Abstand 14): `Kit.land` (Umkreis 12, Höhenunterschied 4), `Kit.pad` 11,5 (in Sandgegenden Sandstein);
+verdorrtes Land bis 12,5 Blöcke (grobe Erde, Erde, Kies, tote Büsche), Pflaster aus Steinziegeln (bemoost, rissig) mit Lücken, der
+Brunnen (Brüstung, zwei Pfosten aus Schwarzeiche, Dach, Kette), der Schacht 3 × 3 hinab mit Leiter an der Nordwand, drei Stücke der
+Hofmauer, ein toter Baum, das Schild (`sign.kingdomsatwar.basilisk_well.*`). Die Zisterne (x −8..8, z −1..16, Boden y = −16, Decke
+y = −10; ringsum fest): unter dem Schacht das Becken, eine Rinne nach Süden, Pfeiler mit Bögen (z 3, 8, 13), Boden aus Ziegeln,
+Kies, Bruchstein und Moos, Glimmflechten, Seelenlaternen, Tropfsteine, Spinnweben; im Süden das Nest (Schutt, Kies, Knochen,
+Schädel) mit dem Hort (`chests/site/basilisk_hoard`: Münzen und selten ein Kristall, beschädigtes Eisenzeug, Gold, Smaragde,
+Edelsteine, Kompass, Brot, Knochen, Pfeile, Laterne, Buch); zwei Steinbilder oben, fünf in der Zisterne, der Basilisk am Nest
+(`LAIR`). Texte `datagen/BasiliskLang`, Ort `basiliskenbrunnen`. Erfolge `adventure/basilisk_well` (finden), `adventure/basilisk_mirror`,
+`adventure/basilisk` (besiegen). Klänge `tools/audio/creature_sounds.py` (Rasseln, Zischen, Biss, Schritte, Stein schließt sich und
+springt auf, das Auge). Spieltests `basilisk_gaze` (aufrichten, starren, der Stein wächst, in die Augen gesehen ganz zu Stein, er
+bleibt beim Starren stehen), `basilisk_mirror` (Schild: er wird zu Stein, der Spieler nicht, der Schild nutzt sich ab, der Erfolg,
+spröde, der Stein springt wieder auf), `basilisk_stone` (als Stein kein Schritt, kein Sprung, kein Schlag, ein Viertel weniger
+Schaden, danach frei), `basilisk_fade` (Stufe II bei 60, der Stein bröckelt, Wesen ohne KI und wieder mit), `basilisk_eye` (nur
+vorn, Abnutzung, drei Nutzungen, Pause), `basilisk_statue` (Haltung und Gestalt, fest, gefeit, ein Schlag – Schutt),
+`basilisk_well` (der Bau mit Basilisk, Steinbildern, Hort und Schild). Vorführung: `basilisk`.

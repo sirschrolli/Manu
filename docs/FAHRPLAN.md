@@ -142,7 +142,7 @@ In Schritten:
 
 | Schritt | Inhalt |
 |---|---|
-| 3.4.0 | **Basilisk:** sein Blick versteinert langsam, ein Schild spiegelt ihn zurück. |
+| 3.4.0 ✅ | **Basilisk:** sein Blick versteinert langsam, ein Schild spiegelt ihn zurück. Der König der Schlangen haust in alten **Basiliskenbrunnen** auf Ebenen, Wiesen, in Savanne, Wüste und Tafelbergen (und selten tief in den Tropfsteinhöhlen). Er richtet sich auf, spreizt die roten Hautkragen und starrt: In wen er sieht, in den kriecht der **Stein** (Versteinerung I–III, dann ganz versteinert; wer ihm in die Augen sieht, doppelt so schnell). Ein erhobener **Schild** wirft den Blick zurück, bis er selbst zu Stein wird. In der Zisterne unter dem Brunnen stehen die **Steinbilder** seiner Opfer; sein **Auge** versteinert dreimal die Feinde vor einem. |
 | 3.4.1 | **Mimik:** eine Truhe, die beißt. |
 | 3.4.2 | **Kobolde:** stehlen in Höhlen Erz und Fackeln. |
 | 3.4.3 | **Yeti:** in Gletschern und Schneestürmen, wirft Eisbrocken. |

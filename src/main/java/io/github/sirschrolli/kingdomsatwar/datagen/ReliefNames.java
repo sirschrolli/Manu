@@ -24,6 +24,7 @@ final class ReliefNames {
             "aquamarine",
             "archivist_amulet",
             "backpack_upgrade",
+            "basilisk_eye",
             "beacon_ring",
             "blood_moon_amulet",
             "blood_moon_shard",

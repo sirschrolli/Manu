@@ -267,11 +267,23 @@ public class Basilisk extends Monster {
                 continue;
             }
             StoneGaze.gaze(level, victim, victim instanceof Player player && this.looksInto(player) ? 2 : 1);
-            // die Spur und der Schimmer enden gut einen Block vor dem Opfer (sonst stünden sie ihm groß vor den Augen)
+            // Spur und Schimmer sehen nur die anderen (dem Opfer stünden sie groß vor den Augen – es spürt den Blick ohnehin);
+            // sie enden gut einen Block vor ihm
+            Entity blind = victim instanceof Player ? victim : null;
             Vec3 chest = victim.position().add(0.0, victim.getBbHeight() * 0.6, 0.0);
-            level.sendParticles(new TrailParticleOption(this.shortOf(eyes, chest, 1.3), GAZE_COLOR, 12), eyes.x, eyes.y, eyes.z, 2,
-                    0.1, 0.06, 0.1, 0.0);
-            this.beam(level, eyes, chest, GAZE, 0.3, 1.6);
+            Vec3 end = this.shortOf(eyes, chest, 1.3);
+            show(level, blind, new TrailParticleOption(end, GAZE_COLOR, 12), eyes, 2, 0.1, 0.06, 0.1);
+            this.beam(level, blind, eyes, chest, GAZE, 0.3, 1.6);
+        }
+    }
+
+    /** Teilchen für alle Spieler in der Nähe außer {@code blind}. */
+    private static void show(ServerLevel level, @Nullable Entity blind, net.minecraft.core.particles.ParticleOptions particle, Vec3 at,
+            int count, double dx, double dy, double dz) {
+        for (ServerPlayer player : level.players()) {
+            if (player != blind) {
+                level.sendParticles(player, particle, false, false, at.x, at.y, at.z, count, dx, dy, dz, 0.0);
+            }
         }
     }
 
@@ -286,7 +298,8 @@ public class Basilisk extends Monster {
      * Ein Schimmer längs des Blicks: zwei Stäubchen an zufälligen Stellen zwischen {@code from} und {@code to}, nicht näher als
      * {@code startGap} am Anfang und {@code endGap} am Ende.
      */
-    private void beam(ServerLevel level, Vec3 from, Vec3 to, DustParticleOptions dust, double startGap, double endGap) {
+    private void beam(ServerLevel level, @Nullable Entity blind, Vec3 from, Vec3 to, DustParticleOptions dust, double startGap,
+            double endGap) {
         Vec3 d = to.subtract(from);
         double len = d.length();
         double lo = startGap / Math.max(len, 1.0E-3);
@@ -295,8 +308,7 @@ public class Basilisk extends Monster {
             return;
         }
         for (int i = 0; i < 2; i++) {
-            Vec3 p = from.add(d.scale(lo + this.random.nextDouble() * (hi - lo)));
-            level.sendParticles(dust, p.x, p.y, p.z, 1, 0.03, 0.03, 0.03, 0.0);
+            show(level, blind, dust, from.add(d.scale(lo + this.random.nextDouble() * (hi - lo))), 1, 0.03, 0.03, 0.03);
         }
     }
 
@@ -325,12 +337,17 @@ public class Basilisk extends Monster {
         this.mirrored += mirror ? 2 : 1;
         this.mirrorHolder = player.getUUID();
         Vec3 shield = player.getEyePosition().add(player.getViewVector(1.0f).scale(0.7)).add(0.0, -0.35, 0.0);
-        // der Blick zum Schild und zurück – nicht bis dicht vor die Augen des Spielers
+        // die anderen sehen den Blick zum Schild und zurück; der Schildträger selbst nur, wie es ihm auf dem Kopf glitzert
         Vec3 near = this.shortOf(eyes, shield, 1.4);
-        level.sendParticles(new TrailParticleOption(near, GAZE_COLOR, 9), eyes.x, eyes.y, eyes.z, 2, 0.08, 0.05, 0.08, 0.0);
-        level.sendParticles(new TrailParticleOption(eyes, MIRROR_COLOR, 9), near.x, near.y, near.z, 2, 0.1, 0.1, 0.1, 0.0);
-        this.beam(level, eyes, shield, GAZE, 0.3, 1.5);
-        this.beam(level, shield, eyes, MIRROR, 1.5, 0.3);
+        show(level, player, new TrailParticleOption(near, GAZE_COLOR, 9), eyes, 2, 0.08, 0.05, 0.08);
+        show(level, player, new TrailParticleOption(eyes, MIRROR_COLOR, 9), near, 2, 0.1, 0.1, 0.1);
+        this.beam(level, player, eyes, shield, GAZE, 0.3, 1.5);
+        this.beam(level, player, shield, eyes, MIRROR, 1.5, 0.3);
+        if (player instanceof ServerPlayer holder && this.tickCount % 2 == 0) {
+            // ein Stück vor seinem Gesicht, zum Schild hin (sonst verschwänden sie in seinem Kopf)
+            Vec3 glint = eyes.add(player.getEyePosition().subtract(eyes).normalize().scale(0.3)).add(0.0, 0.3, 0.0);
+            level.sendParticles(holder, ParticleTypes.WAX_OFF, false, false, glint.x, glint.y, glint.z, 1, 0.3, 0.25, 0.3, 0.0);
+        }
         if (before == 0 || before / 10 != this.mirrored / 10) {
             level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.SHIELD_BLOCK, player.getSoundSource(), 0.7f, 1.4f);
             if (!mirror && !player.getUseItem().isEmpty()) {

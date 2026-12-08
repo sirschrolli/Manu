@@ -161,7 +161,8 @@ final class BasiliskShowcase {
             player.getInventory().clearContent();
             player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
             player.setHealth(player.getMaxHealth());
-            look(player, v.x - 0.2, v.y + floor, v.z + 7.2, v.x, v.y + floor + 1.1, v.z + BasiliskWell.LAIR.getZ());
+            // (neben der Rinne, den Blick in seine Augen: aufgerichtet 1,3 hoch, 1,2 vor ihm)
+            look(player, v.x - 1.2, v.y + floor, v.z + 7.2, v.x, v.y + floor + 1.3, v.z + BasiliskWell.LAIR.getZ() - 1.2);
             basilisk(level, b -> b.snapTo(v.x, v.y + floor, v.z + BasiliskWell.LAIR.getZ(), 180.0f, 0.0f));
         }));
         steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = false));
@@ -173,7 +174,7 @@ final class BasiliskShowcase {
             b.setTarget(self(level, stage));
             b.rear();
         })));
-        steps.add(Step.waitTicks(Basilisk.REAR_TICKS + 9));
+        steps.add(Step.waitTicks(Basilisk.REAR_TICKS + 4));       // (der Server läuft dem Bild manchmal ein paar Ticks voraus)
         steps.add(clearHud());
         steps.add(Step.screenshot("basilisk_spiegel"));
         steps.add(Step.waitTicks(Basilisk.MIRROR_TICKS));
@@ -203,7 +204,8 @@ final class BasiliskShowcase {
             player.setHealth(player.getMaxHealth());
             player.removeEffect(MobEffects.NIGHT_VISION);
             player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 100000, 0, false, false));
-            look(player, v.x - 0.2, v.y + floor, v.z + 7.0, v.x, v.y + floor + 1.1, v.z + BasiliskWell.LAIR.getZ());
+            // wer ihm in die Augen sieht, versteinert doppelt so schnell (wieder neben der Rinne)
+            look(player, v.x - 1.2, v.y + floor, v.z + 7.0, v.x, v.y + floor + 1.3, v.z + BasiliskWell.LAIR.getZ() - 1.2);
             basilisk(level, b -> {
                 b.snapTo(v.x, v.y + floor, v.z + BasiliskWell.LAIR.getZ(), 180.0f, 0.0f);
                 b.setTarget(player);
@@ -212,7 +214,7 @@ final class BasiliskShowcase {
         }));
         steps.add(Step.hud(true));
         steps.add(clearHud());
-        steps.add(Step.waitTicks(Basilisk.REAR_TICKS + 34));
+        steps.add(Step.waitTicks(Basilisk.REAR_TICKS + 54));
         steps.add(clearHud());
         steps.add(Step.screenshot("basilisk_versteinert"));
         steps.add(sync(level -> {
