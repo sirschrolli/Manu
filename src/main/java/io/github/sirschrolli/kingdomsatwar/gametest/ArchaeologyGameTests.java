@@ -254,6 +254,8 @@ final class ArchaeologyGameTests {
                 }
             }
             if (pushed != null) {
+                // (ohne eigenen Willen: Er soll nicht erst selbst ein Stück zurücklaufen – geprüft wird, dass er zurückgeholt wird)
+                pushed.setNoAi(true);
                 BlockPos home = pushed.home();
                 pushed.snapTo(home.getX() + 12.5, home.getY() + 1, home.getZ() + 0.5, 0.0f, 0.0f);
             }
