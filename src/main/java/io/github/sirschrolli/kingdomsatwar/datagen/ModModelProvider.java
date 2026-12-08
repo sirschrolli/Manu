@@ -386,6 +386,7 @@ public class ModModelProvider extends ModelProvider {
         GlassworksModels.registerItems(items);
         TempleModels.register(blocks);           // seit 3.3.0: Fallentempel
         TempleModels.registerItems(items);
+        ArchaeologyModels.register(blocks, items);   // seit 3.3.9: Archäologie
         NestModels.register(blocks);             // seit 3.3.4: das Spinnennest
         FungalModels.register(blocks);           // seit 3.3.5: die Pilzhöhle
         ClockworkModels.register(blocks);        // seit 3.3.6: das Uhrwerk

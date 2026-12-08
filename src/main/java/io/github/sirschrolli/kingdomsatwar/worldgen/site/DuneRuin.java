@@ -111,6 +111,7 @@ public final class DuneRuin {
             default -> ruin.hall();
         }
         drifts(b);
+        relics(b);
         decorate(b);
         if (piece.data(1) != 0) {
             cover(b, ((piece.seed() >>> 33) & 0xFFFFL) / 65536.0 * Math.PI * 2.0);
@@ -276,6 +277,48 @@ public final class DuneRuin {
                     b.set(x, y + k, z, SAND);
                 }
             }
+        }
+    }
+
+    /** So viele Stellen im Sand des Platzes bergen etwas (seit 3.3.9). */
+    public static final int RELICS = 3;
+
+    /**
+     * Seit 3.3.9: An {@value #RELICS} Stellen im Sand des Platzes liegt etwas – verdächtiger Sand, mit dem Pinsel freizulegen (Knochen,
+     * Goldkrümel, eine alte Münze, eine Tontafel, selten ein Bruchstück der Krone der alten Könige). Die Stellen liegen auseinander,
+     * wo der Sand frei liegt (nicht unter Mauern).
+     */
+    static void relics(VillageBuilder b) {
+        BlockState suspicious = Blocks.SUSPICIOUS_SAND.defaultBlockState();
+        java.util.List<int[]> picked = new java.util.ArrayList<>();
+        for (int round = 0; round < RELICS; round++) {
+            int[] best = null;
+            double score = -1.0;
+            for (int x = -9; x <= 9; x++) {
+                for (int z = -9; z <= 9; z++) {
+                    if (x * x + z * z > 81 || !b.get(x, -1, z).is(Blocks.SAND)) {
+                        continue;
+                    }
+                    BlockState above = b.get(x, 0, z);
+                    if (!above.isAir() && !above.is(Blocks.SAND) && !above.canBeReplaced()) {
+                        continue;
+                    }
+                    boolean near = false;
+                    for (int[] p : picked) {
+                        near |= Math.abs(p[0] - x) + Math.abs(p[1] - z) < 6;
+                    }
+                    double n = b.noise(x, 77, z);
+                    if (!near && n > score) {
+                        score = n;
+                        best = new int[] {x, z};
+                    }
+                }
+            }
+            if (best == null) {
+                return;
+            }
+            picked.add(best);
+            Kit.brushable(b, best[0], -1, best[1], suspicious, ModLootTables.DUNE_RUIN_ARCHAEOLOGY);
         }
     }
 

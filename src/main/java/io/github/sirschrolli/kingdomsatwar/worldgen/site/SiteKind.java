@@ -259,7 +259,13 @@ public enum SiteKind implements StringRepresentable {
      * einem Pylontor oder eine Zisterne. Mal liegt sie frei, mal deckt sie eine Düne aus Flugsand zu, aus der nur die höchsten Steine
      * ragen; nach jedem Sandsturm liegen andere frei ({@link DuneRuin}). Zuletzt gebaut.
      */
-    DUNE_RUIN(GenerationStep.Decoration.TOP_LAYER_MODIFICATION);
+    DUNE_RUIN(GenerationStep.Decoration.TOP_LAYER_MODIFICATION),
+    /**
+     * Die Ausgrabung (seit 3.3.9): ein Grabungsschnitt in den Resten der alten Königreiche – Erdschichten in den Wänden, ein
+     * Mosaikboden, eine Grundmauer, ein Grab, Verdächtiges für den Pinsel –, dazu das Zelt der Grabung, der Abraum mit dem Sieb und der
+     * Feldtisch des Archäologen ({@link DigSite}). Zuletzt gebaut.
+     */
+    DIG_SITE(GenerationStep.Decoration.TOP_LAYER_MODIFICATION);
 
     public static final Codec<SiteKind> CODEC = StringRepresentable.fromEnum(SiteKind::values);
 

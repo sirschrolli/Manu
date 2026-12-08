@@ -451,6 +451,12 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.TRAP_TEMPLE)).add(net.minecraft.world.level.biome.Biomes.DESERT);
         // die Dünenruinen (3.3.8): in der Wüste, wo die Dünen wandern
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.DUNE_RUIN)).add(net.minecraft.world.level.biome.Biomes.DESERT);
+        // die Ausgrabungen (3.3.9): auf offenem Land – Ebenen, Wiesen, Savannen, Wüste, Tafelberge
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.DIG_SITE)).add(net.minecraft.world.level.biome.Biomes.PLAINS)
+                .add(net.minecraft.world.level.biome.Biomes.SUNFLOWER_PLAINS).add(net.minecraft.world.level.biome.Biomes.MEADOW)
+                .add(net.minecraft.world.level.biome.Biomes.SAVANNA).add(net.minecraft.world.level.biome.Biomes.SAVANNA_PLATEAU)
+                .add(net.minecraft.world.level.biome.Biomes.DESERT).add(net.minecraft.world.level.biome.Biomes.BADLANDS)
+                .add(OverworldBiomes.ROYAL_MEADOWS);
         // die Sandstürme (3.3.8): in der Wüste und auf den Tafelbergen
         this.tag(ModTags.Biomes.HAS_SANDSTORMS).add(net.minecraft.world.level.biome.Biomes.DESERT).add(net.minecraft.world.level.biome.Biomes.BADLANDS)
                 .add(net.minecraft.world.level.biome.Biomes.ERODED_BADLANDS).add(net.minecraft.world.level.biome.Biomes.WOODED_BADLANDS);

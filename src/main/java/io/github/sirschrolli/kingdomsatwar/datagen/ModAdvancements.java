@@ -1013,6 +1013,18 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .when("taken", p -> granted())
                 .text("The Golden Idol", "Das goldene Idol", "Take the golden idol from the altar of a trap temple",
                         "Nimm das goldene Idol vom Altar eines Fallentempels");
+        // die Archäologie (3.3.9): eine Ausgrabung finden, eine Tontafel freilegen, die Krone der alten Könige zusammenfügen – bewusst
+        // nicht unter den Wundern des Wanderers
+        node("adventure/dig_site", "adventure/root", vanilla(Items.BRUSH)).when("visited", p -> p.visit("dig_site"))
+                .text("Layers of Time", "Schichten der Zeit", "Find a dig site of the old kingdoms", "Finde eine Ausgrabung der alten Königreiche");
+        node("adventure/clay_tablet", "adventure/dig_site", io.github.sirschrolli.kingdomsatwar.registry.Archaeology.CLAY_TABLET)
+                .when("tablet", p -> p.has(io.github.sirschrolli.kingdomsatwar.registry.Archaeology.CLAY_TABLET.get()))
+                .text("Written in Clay", "In Ton geschrieben", "Brush a clay tablet free from the earth",
+                        "Lege mit dem Pinsel eine Tontafel frei");
+        node("adventure/ancient_crown", "adventure/dig_site", io.github.sirschrolli.kingdomsatwar.registry.Archaeology.ANCIENT_CROWN).challenge()
+                .when("crown", p -> p.has(io.github.sirschrolli.kingdomsatwar.registry.Archaeology.ANCIENT_CROWN.get()))
+                .text("Heir of the Old Kings", "Erbe der alten Könige", "Join the four pieces of the crown of the old kings",
+                        "Füge die vier Bruchstücke der Krone der alten Könige zusammen");
         // die Herberge (3.2.6): eine Nacht im gemieteten Zimmer durchschlafen (das meldet Inn)
         node("adventure/inn_rest", "adventure/root", io.github.sirschrolli.kingdomsatwar.registry.Inns.INN_REGISTER)
                 .when("rested", p -> granted())

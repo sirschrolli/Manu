@@ -108,6 +108,8 @@ GROUPS: dict[tuple[float, float], list[str]] = {
         "blood_moon_shard",
         # Manuels Würfel (3.2.8): ein Zwanzigseiter, in fremder Hand aufrecht vor sich, die Zahl nach vorn
         "master_die",
+        # der Edelstein der Krone der alten Könige (3.3.9)
+        "crown_gem",
     ],
     (1.0, 0.5): [   # flache Dinge: Schuppen, Münzen, Runen, Tafeln, Muscheln
         "earth_dragon_scale", "fire_dragon_scale", "ice_dragon_scale", "lightning_dragon_scale", "nature_dragon_scale",
@@ -115,6 +117,8 @@ GROUPS: dict[tuple[float, float], list[str]] = {
         "earth_rune", "fire_rune", "ice_rune", "lightning_rune", "nature_rune", "water_rune",
         "earth_spell_tablet", "fire_spell_tablet", "ice_spell_tablet", "lightning_spell_tablet", "nature_spell_tablet",
         "water_spell_tablet", "creator_halo", "creator_rings",
+        # die Archäologie (3.3.9): die alte Münze und die Tontafel
+        "ancient_coin", "clay_tablet",
         "reinforced_leather",
     ],
     (1.75, 0.5): [  # Essen und Trinken
@@ -142,6 +146,8 @@ GROUPS: dict[tuple[float, float], list[str]] = {
         # die Beute der Dungeons (3.2.5): Schlüssel, Glocke, Schriftrolle, Trophäen, Schätze
         "vault_key", "soul_chime", "return_scroll", "crypt_king_trophy", "rune_warden_trophy", "troll_father_trophy",
         "ghost_captain_trophy", "golden_chalice", "jeweled_crown", "gem_casket",
+        # die Krone der alten Könige und drei ihrer Bruchstücke (3.3.9)
+        "ancient_crown", "crown_circlet", "crown_spike", "crown_lily",
     ],
 }
 # das Zubehör (2.0): Ringe, Amulette, Armreife, Gürtel – Schmuck, gleichmäßig dünn

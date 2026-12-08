@@ -336,6 +336,14 @@ public class ModChestLootProvider implements LootTableSubProvider {
         this.output.accept(ModLootTables.SITE_DUNE_RUIN_POT, LootTable.lootTable()
                 .withPool(pool(1, 1, item(Items.GOLD_NUGGET, 2, 1, 3), item(Items.BONE, 2, 1, 2), item(Items.SAND, 2, 1, 4))
                         .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.4f))));
+        // Ausgrabung (3.3.9): die Vorräte der Grabung im Zelt – Brot, Fackeln, Papier, Schnur, selten ein Pinsel, eine leere Karte oder
+        // eine Tontafel, die der Archäologe noch nicht gelesen hat
+        this.output.accept(ModLootTables.DIG_SITE_CAMP, coins(LootTable.lootTable(), 1, 4, 0, 1, 0.0f)
+                .withPool(pool(2, 5, item(Items.BREAD, 6, 1, 3), item(Items.TORCH, 5, 2, 6), item(Items.PAPER, 4, 1, 3), item(Items.STRING, 3, 1, 3),
+                        item(Items.APPLE, 3, 1, 2), item(Items.CANDLE, 2, 1, 2), item(Items.BOOK, 2, 1, 1), item(Items.GLASS_BOTTLE, 2, 1, 2),
+                        item(Items.MAP, 1, 1, 1), item(Items.BRUSH, 1, 1, 1)))
+                .withPool(ModArchaeologyLootProvider.tablets(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1)), 1)
+                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.2f))));
         // Hexenbaum: Zutaten der Hexe
         this.output.accept(ModLootTables.SITE_WITCH_TREE, coins(LootTable.lootTable(), 1, 5, 0, 2, 0.05f)
                 .withPool(pool(3, 6, item(Items.GLASS_BOTTLE, 6, 1, 4), item(Items.REDSTONE, 5, 1, 4), item(Items.GLOWSTONE_DUST, 4, 1, 3),

@@ -72,6 +72,7 @@ public class SiteStructure extends Structure {
             case DUNGEON -> DungeonSite.plan(context, terrain, seed);
             case TRAP_TEMPLE -> TrapTemple.plan(context, terrain, seed);
             case DUNE_RUIN -> DuneRuin.plan(context, terrain, seed);
+            case DIG_SITE -> DigSite.plan(context, terrain, seed);
             default -> Wonders.plan(this.kind, context, terrain, seed);
         };
     }

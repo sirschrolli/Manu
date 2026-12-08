@@ -2513,6 +2513,14 @@ public class ModRecipeProvider extends RecipeProvider {
                 .requires(net.minecraft.world.level.block.Blocks.MUD, 4).requires(Items.WATER_BUCKET)
                 .unlockedBy(getHasName(net.minecraft.world.level.block.Blocks.MUD), has(net.minecraft.world.level.block.Blocks.MUD))
                 .save(output, key("quagmire"));
+        // seit 3.3.9: die Krone der alten Könige – ihre vier Bruchstücke (aus den Ausgrabungen) wieder zusammengefügt
+        Item circlet = io.github.sirschrolli.kingdomsatwar.registry.Archaeology.CROWN_CIRCLET.get();
+        shapeless(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Archaeology.ANCIENT_CROWN.get())
+                .requires(circlet).requires(io.github.sirschrolli.kingdomsatwar.registry.Archaeology.CROWN_SPIKE.get())
+                .requires(io.github.sirschrolli.kingdomsatwar.registry.Archaeology.CROWN_GEM.get())
+                .requires(io.github.sirschrolli.kingdomsatwar.registry.Archaeology.CROWN_LILY.get())
+                .unlockedBy(getHasName(circlet), has(circlet))
+                .save(output, key("ancient_crown"));
         // seit 3.3.4: Seide – neun Fäden zu einem Seidenblock (und zurück); ein Kokon aus zwei Seidenblöcken um einen Knochen
         Item silk = io.github.sirschrolli.kingdomsatwar.registry.NestGear.SILK_BLOCK.get().asItem();
         shaped(RecipeCategory.BUILDING_BLOCKS, silk)

@@ -451,6 +451,9 @@ public final class Trading {
             case "nest_map" -> nearestNest(overworld, player.blockPosition());
             case "village_map" -> level == overworld ? Maps.nearestOtherVillage(overworld, trader) : null;
             case "tower_map" -> level == overworld ? Maps.nearestMageTower(overworld, trader.blockPosition()) : null;
+            // seit 3.3.9: beim Archäologen die Karte zu einer anderen Ausgrabung
+            case "dig_map" -> level == overworld ? io.github.sirschrolli.kingdomsatwar.worldgen.site.DigSite.nearestOther(overworld,
+                    trader.blockPosition()) : null;
             default -> null;
         };
         if (target == null) {
@@ -461,6 +464,7 @@ public final class Trading {
             case "seal_map" -> "seal_circle";
             case "nest_map" -> "nest";
             case "village_map" -> "village";
+            case "dig_map" -> "dig_site";
             default -> "mage_tower";
         });
     }

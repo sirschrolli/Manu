@@ -545,6 +545,8 @@ public final class ModStructures {
                 case TRAP_TEMPLE -> spread(40, 12, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_023, castles);
                 // die Dünenruinen (3.3.8): nur in Wüsten, klein und häufiger – in einer großen Wüste eine Handvoll
                 case DUNE_RUIN -> spread(14, 5, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_025, castles);
+                // die Ausgrabungen (3.3.9): auf Wiesen, Ebenen, Savannen, in Wüsten und auf Tafelbergen – etwa so oft wie der Tiefe Kerker
+                case DIG_SITE -> spread(34, 11, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_027, castles);
                 // die Bauwerke von 2.0 teilen sich je Dimension eine Verteilung (siehe unten)
                 default -> null;
             };

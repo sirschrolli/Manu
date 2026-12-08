@@ -885,6 +885,74 @@ def herald(look, feminine: bool) -> gs.Skin:
     s.set(x0 + 1, y0, SEAL)
     return s
 
+# =============================================================================
+# Archäologe (3.3.9): kein Beruf im Dorf – ein Gelehrter an seiner Ausgrabung in den Resten der alten Königreiche
+# =============================================================================
+
+PITH = pal("#7c6c4a", "#9e8e68", "#bcae86", "#d6caa4", "#ebe2c4")        # der Tropenhelm, hell
+KHAKI = pal("#4a3e26", "#665838", "#84744e", "#a29066", "#bcab80")       # Hemd mit hochgekrempelten Ärmeln
+FIELD_VEST = pal("#262414", "#38341e", "#4c472a", "#625b36", "#787046")  # die Weste voller Taschen, olivbraun
+DIG_TROUSERS = pal("#30261a", "#463826", "#5c4b34", "#726044", "#887556")
+NECKERCHIEF = pal("#4a120e", "#701a14", "#96261c", "#b83a26", "#d45a3c")
+DIG_DUST = hexc("#a8946c")
+
+
+def archaeologist(look, feminine: bool) -> gs.Skin:
+    """
+    Archäologe: ein heller Tropenhelm mit braunem Band, ein rotes Halstuch, ein Khakihemd mit hochgekrempelten Ärmeln unter einer
+    olivbraunen Weste voller Taschen, eine Hose mit Staub der Grabung an den Knien, hohe Schnürstiefel; quer über die Brust der Riemen
+    der Umhängetasche (darin Notizbuch und Pinsel), am Gürtel ein Beutel. Der alte Gelehrte trägt eine Brille, die Archäologin einen
+    Rock über der Hose.
+    """
+    s, skin, hair = base(look, feminine)
+    if len(look) > 4 and look[4] == "spectacles":
+        spectacles(s)
+    felt_hat(s, PITH, band=BROWN[2])
+    vest = cloth(FIELD_VEST, 3, "avest", folds=(1, 6))
+    shirt = cloth(KHAKI, 3, "ashirt", folds=(3,))
+    def front(x, y, w, h):
+        if y <= 1 and 2 <= x <= 5:
+            return NECKERCHIEF[3] if y == 0 else NECKERCHIEF[2]          # Halstuch
+        if y == 2 and x in (3, 4):
+            return NECKERCHIEF[1]                                        # sein Zipfel
+        if 3 <= x <= 4:
+            if x == 3 and y in (4, 7, 10):
+                return BROWN[3]                                          # Knöpfe des Hemds
+            return shirt(x, y, w, h)
+        if (x, y) in ((1, 4), (2, 4), (5, 4), (6, 4), (1, 9), (2, 9), (5, 9), (6, 9)):
+            return FIELD_VEST[1]                                         # die Klappen der Taschen
+        if (x, y) in ((1, 5), (2, 5), (5, 5), (6, 5), (1, 10), (2, 10), (5, 10), (6, 10)):
+            return FIELD_VEST[4]                                         # die Taschen
+        return vest(x, y, w, h)
+    def back(x, y, w, h):
+        if y <= 1 and 2 <= x <= 5:
+            return NECKERCHIEF[2]
+        return vest(x, y, w, h)
+    torso(s, front, back, cloth(FIELD_VEST, 3, "avests"), top=FIELD_VEST[3])
+    belt(s, 8, ramp=BROWN, buckle=BRASS)
+    def sleeve(x, y, w, h):
+        if y == 4:
+            return KHAKI[4]                                              # der hochgekrempelte Rand
+        return cloth(KHAKI, 3, "asleeve", folds=(1,))(x, y, w, h)
+    arms(s, sleeve, 5, skin, cuff=KHAKI[4])
+    trousers = cloth(DIG_TROUSERS, 3, "atrousers", folds=(2,), shade_bottom=False)
+    def dusty(x, y, w, h):
+        c = trousers(x, y, w, h)
+        return mix(c, DIG_DUST, 0.35) if 4 <= y <= 6 and h01("aknee", x, y) > 0.35 else c    # Staub an den Knien
+    legs(s, dusty, pal("#1a120c", "#2a1d13", "#3a2a1c", "#4c3826", "#5e4632"), 7)
+    if feminine:
+        skirt_flaps(s, KHAKI, "askirt" + look[0], hem=KHAKI[1])
+    strap(s, BROWN, rising=False)
+    satchel(s, LEATHER, flap=BROWN)
+    # aus der Tasche schauen das Notizbuch und der Stiel des Pinsels
+    x0, y0, w, h = gs.face_rect("satchel", "top")
+    s.set(x0 + 1, y0, hexc("#6a4a2a"))
+    s.set(x0 + 2, y0, hexc("#e8dcc0"))
+    s.set(x0 + 3, y0 + 1, hexc("#c49a5a"))
+    pouch(s, LEATHER)
+    return s
+
+
 # Gesichter: (Hautton, Haare, Augen, Gesicht[, Farbvariante der Gugel])
 PROFESSIONS = {
     "peasant": (peasant, [("medium", "brown", "brown", "stubble", 0), ("light", "blond", "blue", "plain", 1),
@@ -912,6 +980,9 @@ PROFESSIONS = {
     # der Dungeonhändler (3.2.9): ein Haudegen mit Augenklappe, ein hagerer Mann mit Narbe, eine Händlerin
     "dungeon_trader": (dungeon_trader, [("light", "gray", "gray", "fullbeard", "patch"), ("tan", "black", "brown", "stubble", "scar"),
                                         ("light", "black", "green", "woman")]),
+    # der Archäologe (3.3.9): ein Gelehrter mit grauem Schnurrbart und Brille, ein junger Grabungshelfer, eine Archäologin
+    "archaeologist": (archaeologist, [("light", "gray", "gray", "mustache", "spectacles"), ("tan", "brown", "brown", "stubble"),
+                                      ("light", "chestnut", "green", "woman")]),
 }
 
 

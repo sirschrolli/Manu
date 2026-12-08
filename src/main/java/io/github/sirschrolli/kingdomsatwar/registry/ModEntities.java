@@ -1201,6 +1201,7 @@ public final class ModEntities {
         event.put(DUNGEON_MASTER.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.DungeonMasterEntity.createAttributes().build());
         event.put(DUNGEON_TRADER.get(), io.github.sirschrolli.kingdomsatwar.entity.villager.DungeonTrader.createAttributes().build());
         event.put(Inns.TRAVELER.get(), io.github.sirschrolli.kingdomsatwar.inn.TravelerEntity.createAttributes().build());
+        event.put(Archaeology.ARCHAEOLOGIST.get(), io.github.sirschrolli.kingdomsatwar.entity.villager.Archaeologist.createAttributes().build());
         event.put(GRAVE_WARDEN.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.GraveWarden.createAttributes().build());
         event.put(CRYPT_CRAWLER.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.CryptCrawler.createAttributes().build());
         event.put(BONE_CALLER.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.BoneCaller.createAttributes().build());

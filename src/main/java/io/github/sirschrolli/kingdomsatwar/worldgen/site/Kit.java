@@ -381,6 +381,25 @@ final class Kit {
         b.chest(x, y, z, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP), loot);
     }
 
+    /**
+     * Verdächtiger Sand oder Kies ({@code suspicious}) mit einem Fund aus {@code loot} – mit dem Pinsel freizulegen (seit 3.3.9). Nur
+     * innerhalb des Bereichs, der gerade gebaut wird.
+     *
+     * @return ob er gesetzt wurde
+     */
+    static boolean brushable(VillageBuilder b, int x, int y, int z, BlockState suspicious, ResourceKey<LootTable> loot) {
+        BlockPos pos = b.world(x, y, z);
+        if (!b.inside(pos)) {
+            return false;
+        }
+        b.set(x, y, z, suspicious);
+        if (b.level.getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.BrushableBlockEntity brushable) {
+            brushable.setLootTable(loot, pos.asLong() ^ 0x339L);
+            return true;
+        }
+        return false;
+    }
+
     /** Ein Block mit Blickrichtung (Ofen, Räucherofen, Werkbank-artiges), zeigt nach {@code facing}. */
     static void facing(VillageBuilder b, int x, int y, int z, Block block, Direction facing) {
         BlockState state = block.defaultBlockState();
