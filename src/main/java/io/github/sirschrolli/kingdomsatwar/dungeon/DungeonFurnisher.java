@@ -2028,21 +2028,48 @@ public final class DungeonFurnisher {
     }
 
     /**
-     * Die Uhrenkammer: in der stillen Wand ein großes Zifferblatt (drei mal drei, gerahmt in Bronze), zu beiden Seiten Standuhren; in den
-     * Ecken Zahnradstapel, in der Mitte (wo frei) ein Tisch mit einer Laterne.
+     * Die Uhrenkammer: an der stillen Wand ein großes Zifferblatt (drei mal drei, gerahmt in Bronze, in der Mitte die Nabe aus Uhrwerk,
+     * davor zwei Zeiger aus Kupfer – der lange auf zwölf, der kurze auf drei), zu beiden Seiten Standuhren; in den Ecken Zahnradstapel, in
+     * der Mitte (wo frei) ein Tisch mit einer Laterne. (Das Blatt hängt vor der Wand, nicht in ihr: Die Mauer teilt sich die Kammer mit dem
+     * Nachbarfeld, und dessen Kasten schlösse sie wieder.)
      */
     private void clockRoom(Room room, int x0, int y0, int z0, boolean center) {
         Direction wall = this.quietWall(room);
         int h = DungeonBuilder.height(room);
-        if (wall != null && h >= 5) {
-            for (int u = 5; u <= 9; u++) {
-                int[] p = onWall(room, wall, u, 0);
-                for (int dy = 0; dy <= 4; dy++) {
-                    if (this.b.get(p[0], y0 + dy, p[1]).isAir()) {
-                        continue;
+        if (wall != null && h >= 6) {
+            // (in hohen Kammern hängt es einen Block über dem Boden – und wo unten an der Wand etwas steht, darüber; ein Gesims aus Stufen
+            // und Platten unterbricht es, Pfeiler nicht)
+            int base = y0 + (h >= 8 ? 1 : 0);
+            boolean free = false;
+            for (; !free && base + 4 <= y0 + h - 2; base++) {
+                free = true;
+                for (int u = 5; u <= 9 && free; u++) {
+                    int[] p = onWall(room, wall, u, 1);
+                    for (int dy = 0; dy <= 4; dy++) {
+                        BlockState there = this.b.get(p[0], base + dy, p[1]);
+                        free &= there.isAir() || there.getBlock() instanceof net.minecraft.world.level.block.StairBlock
+                                || there.getBlock() instanceof net.minecraft.world.level.block.SlabBlock;
                     }
-                    boolean frame = u == 5 || u == 9 || dy == 0 || dy == 4;
-                    this.set(p[0], y0 + dy, p[1], frame ? ClockTower.CLOCK_BRONZE.base().get() : ClockTower.CLOCK_FACE.get());
+                }
+            }
+            base--;
+            if (free) {
+                for (int u = 5; u <= 9; u++) {
+                    int[] p = onWall(room, wall, u, 1);
+                    for (int dy = 0; dy <= 4; dy++) {
+                        boolean frame = u == 5 || u == 9 || dy == 0 || dy == 4;
+                        boolean hub = u == 7 && dy == 2;
+                        this.set(p[0], base + dy, p[1], frame ? ClockTower.CLOCK_BRONZE.base().get() : hub ? ClockTower.CLOCKWORK.get()
+                                : ClockTower.CLOCK_FACE.get());
+                    }
+                }
+                // die Zeiger: vor dem Blatt, der lange von der Nabe hinauf, der kurze zur Seite
+                int[] up = onWall(room, wall, 7, 2);
+                int[] side = onWall(room, wall, 8, 2);
+                if (this.b.get(up[0], base + 3, up[1]).isAir() && this.b.get(side[0], base + 2, side[1]).isAir()) {
+                    Direction along = Direction.getApproximateNearest(side[0] - up[0], 0, side[1] - up[1]);
+                    this.set(up[0], base + 3, up[1], copperRod(Direction.UP));
+                    this.set(side[0], base + 2, side[1], copperRod(along));
                 }
             }
             for (int u : new int[] {3, 11}) {

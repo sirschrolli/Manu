@@ -97,13 +97,15 @@ final class ClockworkShowcase {
 
     static void uhrwerk(Deque<Step> steps) {
         Stage stage = new Stage();
-        // die Samen: A ein Bronzewerk mit möglichst wenigen Ebenen, einer Zahnradkammer oben und einem Messingwächter; B ein Uhrensaal mit
-        // Uhrenkammer; C ein Kupferstollen mit Dampfkammer und einer Halle
-        stage.seeds[0] = pick(0, 0, false, 3, true);
-        stage.seeds[1] = pick(2, 2, false, 0, false);
-        stage.seeds[2] = pick(1, 4, true, 0, false);
+        // die Samen: A ein Bronzewerk mit möglichst wenigen Ebenen, oben einer Zahnradkammer und einem Messingwächter; B ein Uhrensaal mit
+        // einer Uhrenkammer ohne Säulen und einer Halle; C ein Kupferstollen (gemauert, keine Höhlen) mit einer hohen Dampfkammer – dort
+        // fliegt der Soldat von der Sprungfeder
+        stage.seeds[0] = pick(0, 0, false, 3, true, null);
+        stage.seeds[1] = pick(2, 2, true, 0, false, PLAIN);
+        stage.seeds[2] = pick(1, 4, false, 0, false, HIGH);
         for (int k = 0; k < 3; k++) {
             stage.plans[k] = DungeonPlan.of(stage.seeds[k]);
+            KingdomsAtWar.LOGGER.info("[Showcase] Uhrwerk: Samen {} = {}", k, stage.seeds[k]);
         }
         steps.add(Step.hud(false));
         steps.add(Step.once(minecraft -> {
@@ -137,52 +139,62 @@ final class ClockworkShowcase {
         steps.add(Step.waitTicks(40));
 
         // ---- das Zahnradtor auf der Bergwiese
-        shot(steps, "uhrwerk_tor", "execute in minecraft:overworld run tp @s " + look(new Vec3(GATE.getX() + 10.5, GATE.getY() + 5.0,
-                GATE.getZ() + 17.5), new Vec3(GATE.getX() + 0.5, GATE.getY() + 4.0, GATE.getZ() - 1.5)), 60);
+        shot(steps, "uhrwerk_tor", "execute in minecraft:overworld run tp @s " + look(new Vec3(GATE.getX() + 2.5, GATE.getY() + 6.0,
+                GATE.getZ() + 24.5), new Vec3(GATE.getX() + 0.5, GATE.getY() + 6.5, GATE.getZ() - 4.0)), 60);
+        shot(steps, "uhrwerk_tor_schraeg", "execute in minecraft:overworld run tp @s " + look(new Vec3(GATE.getX() + 12.5, GATE.getY() + 5.0,
+                GATE.getZ() + 17.5), new Vec3(GATE.getX() + 0.5, GATE.getY() + 4.5, GATE.getZ() - 1.5)), 25);
         shot(steps, "uhrwerk_tor_nah", "execute in minecraft:overworld run tp @s " + look(new Vec3(GATE.getX() - 6.5, GATE.getY() + 3.2,
                 GATE.getZ() + 10.5), new Vec3(GATE.getX() + 0.5, GATE.getY() + 2.6, GATE.getZ() - 1.0)), 25);
 
         // ---- die drei Bauweisen: der Uhrensaal mit seiner Uhrenkammer (das große Zifferblatt hängt an der stillen Wand – von allen vier
         // Seiten), der Kupferstollen mit seiner Dampfkammer, das Bronzewerk
         String dim = DungeonTheme.CLOCKWORK.level().identifier().toString();
-        Room clocks = first(stage.plans[1], Kind.CHAMBER, 2, true);
+        Room clocks = first(stage.plans[1], Kind.CHAMBER, 2, true, PLAIN);
         if (clocks != null) {
             shot(steps, "uhrwerk_uhrenkammer_n", cell(dim, B, clocks, 7.0, 2.4, 12.6, 7.0, 2.0, 1.0), 40);
             shot(steps, "uhrwerk_uhrenkammer_s", cell(dim, B, clocks, 7.0, 2.4, 1.4, 7.0, 2.0, 13.0), 20);
             shot(steps, "uhrwerk_uhrenkammer_w", cell(dim, B, clocks, 12.6, 2.4, 7.0, 1.0, 2.0, 7.0), 20);
             shot(steps, "uhrwerk_uhrenkammer_o", cell(dim, B, clocks, 1.4, 2.4, 7.0, 13.0, 2.0, 7.0), 20);
         }
-        Room saal = first(stage.plans[1], Kind.HALL, -1, false);
+        Room saal = first(stage.plans[1], Kind.HALL, -1, false, null);
         if (saal != null) {
             hallShot(steps, stage, "uhrwerk_uhrensaal", B, saal);
         }
-        Room steam = first(stage.plans[2], Kind.CHAMBER, 4, true);
+        Room steam = first(stage.plans[2], Kind.CHAMBER, 4, true, HIGH);
         if (steam != null) {
             shot(steps, "uhrwerk_dampfkammer", cell(dim, C, steam, 7.0, 2.6, 12.6, 7.0, 1.2, 3.0), 30);
             shot(steps, "uhrwerk_dampfkammer2", cell(dim, C, steam, 12.6, 2.6, 7.0, 3.0, 1.2, 7.0), 20);
         }
-        Room stollen = first(stage.plans[2], Kind.HALL, -1, false);
+        Room stollen = first(stage.plans[2], Kind.HALL, -1, false, null);
         if (stollen != null) {
             hallShot(steps, stage, "uhrwerk_kupferstollen", C, stollen);
         }
-        Room werk = first(stage.plans[0], Kind.HALL, -1, false);
+        Room werk = first(stage.plans[0], Kind.HALL, -1, false, null);
         if (werk != null) {
             hallShot(steps, stage, "uhrwerk_bronzewerk", A, werk);
         }
 
-        // ---- die Zahnradkammer: ein Aufziehsoldat und ein Zahnradroller lauern Falko auf – dann schleudert eine Sprungfeder einen Soldaten
-        // hoch
-        Room gears = first(stage.plans[0], Kind.CHAMBER, 0, true);
+        // ---- die Zahnradkammer: ein Aufziehsoldat und ein Zahnradroller lauern Falko auf
+        Room gears = first(stage.plans[0], Kind.CHAMBER, 0, true, null);
         if (gears != null) {
             steps.add(Step.server(level -> stageGears(level, stage, gears)));
             shot(steps, "uhrwerk_kammer", cell(dim, A, gears, 10.2, 2.3, 3.2, 7.0, 1.0, 8.2), 30);
-            steps.add(Step.server(level -> spring(level, stage, gears)));
-            steps.add(Step.waitTicks(8));
-            steps.add(Step.screenshot("uhrwerk_feder"));
-            steps.add(Step.waitTicks(4));
-            steps.add(Step.screenshot("uhrwerk_feder2"));
-            steps.add(Step.waitTicks(4));
-            steps.add(Step.screenshot("uhrwerk_feder3"));
+        }
+        // ---- in der hohen Dampfkammer schleudert eine Sprungfeder einen Aufziehsoldaten hoch (die Welt hält an, während er fliegt)
+        if (steam != null) {
+            steps.add(Step.server(level -> placeForSpring(level, stage, C, steam)));
+            steps.add(Step.waitTicks(25));
+            steps.add(Step.waitForChunks(600));
+            for (int k = 0; k < 2; k++) {
+                int at = k == 0 ? 5 : 9;
+                String name = k == 0 ? "uhrwerk_feder" : "uhrwerk_feder2";
+                steps.add(Step.server(level -> spring(level, stage, at)));
+                steps.add(Step.frozen());
+                steps.add(Step.waitTicks(6));
+                steps.add(Step.screenshot(name));
+                steps.add(Step.thaw());
+                steps.add(Step.waitTicks(40));
+            }
         }
 
         // ---- der Messingwächter, wach und mit Leiste – dann sein Sägeriss (erst hin, damit seine Gegend samt ihm geladen ist)
@@ -195,11 +207,20 @@ final class ClockworkShowcase {
         steps.add(Step.waitTicks(15));
         steps.add(Step.once(minecraft -> minecraft.gui.hud.getChat().clearMessages(false)));
         steps.add(Step.screenshot("uhrwerk_waechter"));
-        steps.add(Step.server(level -> art(level, stage, false, "saw_rift", stage.brunhild)));
-        steps.add(Step.waitTicks(22));
+        // (für den Sägeriss tritt Brunhild zur Seite: So läuft die Spur quer durchs Bild, und man sieht die Zahnräder von vorn)
+        steps.add(Step.server(level -> aside(level, stage)));
+        steps.add(Step.waitTicks(10));
+        steps.add(Step.server(level -> art(level, stage, false, "saw_rift", stage.brunhild, 26)));
+        steps.add(Step.frozen());
+        steps.add(Step.waitTicks(6));
         steps.add(Step.screenshot("uhrwerk_waechter_kunst"));
-        steps.add(Step.waitTicks(8));
+        steps.add(Step.thaw());
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.server(level -> art(level, stage, false, "steam_vents", stage.falko, 28)));
+        steps.add(Step.frozen());
+        steps.add(Step.waitTicks(6));
         steps.add(Step.screenshot("uhrwerk_waechter_kunst2"));
+        steps.add(Step.thaw());
 
         // ---- der Uhrmacher in seiner Halle – dann der Zahnradregen (der Wächter geht vorher, samt seinen Rollern)
         steps.add(Step.server(level -> banish(level, stage, stage.guardAt)));
@@ -210,11 +231,24 @@ final class ClockworkShowcase {
         steps.add(Step.waitTicks(15));
         steps.add(Step.once(minecraft -> minecraft.gui.hud.getChat().clearMessages(false)));
         steps.add(Step.screenshot("uhrwerk_uhrmacher"));
-        steps.add(Step.server(level -> art(level, stage, true, "cog_rain", stage.falko)));
-        steps.add(Step.waitTicks(26));
+        // der Zahnradregen: die Welt hält an, als die ersten Zahnräder stecken und die nächsten noch fallen
+        steps.add(Step.server(level -> art(level, stage, true, "cog_rain", stage.falko, 24)));
+        steps.add(Step.frozen());
+        steps.add(Step.waitTicks(6));
         steps.add(Step.screenshot("uhrwerk_uhrmacher_kunst"));
-        steps.add(Step.waitTicks(8));
+        steps.add(Step.thaw());
+        steps.add(Step.server(level -> ShowcaseRunner.freezeAt(level.getServer().overworld().getGameTime() + 7)));
+        steps.add(Step.frozen());
+        steps.add(Step.waitTicks(6));
+        steps.add(Step.screenshot("uhrwerk_uhrmacher_kunst_b"));
+        steps.add(Step.thaw());
+        steps.add(Step.waitTicks(50));
+        // der Zeitstillstand: eine goldene Blase um Brunhild
+        steps.add(Step.server(level -> art(level, stage, true, "time_stop", stage.brunhild, 30)));
+        steps.add(Step.frozen());
+        steps.add(Step.waitTicks(6));
         steps.add(Step.screenshot("uhrwerk_uhrmacher_kunst2"));
+        steps.add(Step.thaw());
 
         // ---- die Beute: der Uhrmacher ist gefallen – Trophäe, Aufziehschlüssel, Taschenuhr
         steps.add(Step.server(level -> loot(level, stage)));
@@ -252,12 +286,20 @@ final class ClockworkShowcase {
         steps.add(Step.screenshot(name));
     }
 
+    /** Hohe Kammern ohne Säulen in der Mitte (dort hat ein fliegender Soldat Platz). */
+    private static final java.util.Set<DungeonForms.Form> HIGH = java.util.EnumSet.of(DungeonForms.Form.TALL, DungeonForms.Form.CROSS_VAULT,
+            DungeonForms.Form.BARREL_VAULT, DungeonForms.Form.ARCADE);
+    /** Kammern ohne frei stehende Säulen, Galerien oder Schutt (dort verstellt nichts den Blick). */
+    private static final java.util.Set<DungeonForms.Form> PLAIN = java.util.EnumSet.of(DungeonForms.Form.BOX, DungeonForms.Form.TALL,
+            DungeonForms.Form.CROSS_VAULT, DungeonForms.Form.BARREL_VAULT, DungeonForms.Form.ARCADE, DungeonForms.Form.BEAMS);
+
     /**
-     * Ein Samen für das Uhrwerk: in der Bauweise {@code build} (−1: egal), oben eine Kammer mit Einrichtung {@code furnish} (nicht in der
-     * Mitte bebaut), {@code hall}: dazu eine Halle; höchstens {@code maxFloors} Ebenen (0: egal); {@code sentinel}: auf einer der Ebenen
-     * wacht ein Messingwächter (nicht der Kettenfürst oder der Minotaurus).
+     * Ein Samen für das Uhrwerk: in der Bauweise {@code build} (−1: egal), nicht als Höhle, oben eine Kammer mit Einrichtung
+     * {@code furnish} (nicht in der Mitte bebaut, in einer der Formen {@code forms}), {@code hall}: dazu eine Halle; höchstens
+     * {@code maxFloors} Ebenen (0: egal); {@code sentinel}: auf einer der Ebenen wacht ein Messingwächter (nicht der Kettenfürst oder der
+     * Minotaurus).
      */
-    private static long pick(int build, int furnish, boolean hall, int maxFloors, boolean sentinel) {
+    private static long pick(int build, int furnish, boolean hall, int maxFloors, boolean sentinel, java.util.Set<DungeonForms.Form> forms) {
         long best = 0x3360_0000L;
         int bestFloors = Integer.MAX_VALUE;
         for (int k = 0; k < 20000; k++) {
@@ -266,10 +308,10 @@ final class ClockworkShowcase {
                 continue;
             }
             DungeonPlan plan = DungeonPlan.of(seed);
-            if (plan.grid > 13 || maxFloors > 0 && plan.floors > maxFloors) {
+            if (plan.grid > 13 || maxFloors > 0 && plan.floors > maxFloors || plan.shape == io.github.sirschrolli.kingdomsatwar.dungeon.DungeonShape.CAVES) {
                 continue;
             }
-            if (first(plan, Kind.CHAMBER, furnish, true) == null || hall && first(plan, Kind.HALL, -1, false) == null) {
+            if (first(plan, Kind.CHAMBER, furnish, true, forms) == null || hall && first(plan, Kind.HALL, -1, false, null) == null) {
                 continue;
             }
             if (sentinel && !sentinelGuards(seed, plan)) {
@@ -303,8 +345,11 @@ final class ClockworkShowcase {
         return false;
     }
 
-    /** Der erste Raum dieser Art auf der obersten Ebene ({@code furnish} ≥ 0: mit dieser Einrichtung; {@code open}: ohne Mittelbau). */
-    private static Room first(DungeonPlan plan, Kind kind, int furnish, boolean open) {
+    /**
+     * Der erste Raum dieser Art auf der obersten Ebene ({@code furnish} ≥ 0: mit dieser Einrichtung; {@code open}: ohne Mittelbau;
+     * {@code forms}: in einer dieser Formen, {@code null}: egal).
+     */
+    private static Room first(DungeonPlan plan, Kind kind, int furnish, boolean open, java.util.Set<DungeonForms.Form> forms) {
         for (Room room : plan.rooms(0)) {
             if (room.kind != kind || room.cells() != 1 && kind == Kind.CHAMBER) {
                 continue;
@@ -312,7 +357,7 @@ final class ClockworkShowcase {
             if (furnish >= 0 && Math.floorMod(room.furnish, DungeonForms.furnishings(kind)) != furnish) {
                 continue;
             }
-            if (open && room.form.center) {
+            if (open && room.form.center || forms != null && !forms.contains(room.form)) {
                 continue;
             }
             return room;
@@ -326,26 +371,28 @@ final class ClockworkShowcase {
 
     /** Die Gipfel hinter dem Tor: Mitte (x, z, vom Tor aus), Höhe, Halbmesser. */
     private static final double[][] PEAKS = {
-            {-26.0, -50.0, 24.0, 17.0}, {2.0, -58.0, 30.0, 20.0}, {27.0, -48.0, 22.0, 15.0}, {-9.0, -40.0, 13.0, 10.0}, {16.0, -38.0, 11.0, 9.0},
-            {-40.0, -34.0, 12.0, 10.0}, {40.0, -32.0, 10.0, 9.0}};
+            {-30.0, -56.0, 36.0, 22.0}, {2.0, -70.0, 48.0, 28.0}, {32.0, -58.0, 34.0, 20.0}, {-12.0, -44.0, 20.0, 12.0}, {17.0, -42.0, 18.0, 11.0},
+            {-52.0, -40.0, 22.0, 16.0}, {54.0, -40.0, 20.0, 15.0}, {-62.0, -8.0, 16.0, 14.0}, {64.0, -6.0, 14.0, 13.0}};
 
     private static void build(ServerLevel overworld, Stage stage) {
         RandomSource random = RandomSource.create(3306L);
-        // die Bergwiese: Erde, obenauf Gras – hier und da Stein, Andesit, Kies und grobe Erde, in Flecken
-        fill(overworld, GATE.offset(-46, -6, -70), GATE.offset(46, -2, 32), Blocks.DIRT.defaultBlockState());
-        for (BlockPos pos : BlockPos.betweenClosed(GATE.offset(-46, -1, -70), GATE.offset(46, -1, 32))) {
+        // die Bergwiese: Erde, obenauf Gras – nur selten ein Fleck Stein, Kies oder grobe Erde
+        fill(overworld, GATE.offset(-72, -6, -96), GATE.offset(72, -2, 40), Blocks.DIRT.defaultBlockState());
+        for (BlockPos pos : BlockPos.betweenClosed(GATE.offset(-72, -1, -96), GATE.offset(72, -1, 40))) {
             double x = pos.getX() - GATE.getX();
             double z = pos.getZ() - GATE.getZ();
             double n = Math.sin(x * 0.29 + 0.7) + Math.cos(z * 0.33 - 1.1) + Math.sin((x - z) * 0.17) + 0.4 * (random.nextDouble() - 0.5);
-            BlockState ground = n > 1.55 ? Blocks.STONE.defaultBlockState() : n > 1.35 ? Blocks.ANDESITE.defaultBlockState()
-                    : n < -1.8 ? Blocks.GRAVEL.defaultBlockState() : n < -1.55 ? Blocks.COARSE_DIRT.defaultBlockState()
-                    : Blocks.GRASS_BLOCK.defaultBlockState();
+            BlockState ground = n > 2.35 ? Blocks.STONE.defaultBlockState() : n < -2.45 ? Blocks.GRAVEL.defaultBlockState()
+                    : n < -2.2 ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState();
             overworld.setBlock(pos, ground, Block.UPDATE_CLIENTS);
         }
-        fill(overworld, GATE.offset(-46, 0, -70), GATE.offset(46, 40, 32), Blocks.AIR.defaultBlockState());
-        // die Gipfel hinter dem Tor: Stein, an den Flanken Andesit und Tuff, unten Gras, oben Schnee
-        for (int x = -46; x <= 46; x++) {
-            for (int z = -70; z <= -27; z++) {
+        fill(overworld, GATE.offset(-34, 0, -30), GATE.offset(34, 20, 30), Blocks.AIR.defaultBlockState());
+        // die Gipfel hinter dem Tor und zu den Seiten: Stein, an den Flanken Andesit und Tuff, unten Gras, oben Schnee
+        for (int x = -72; x <= 72; x++) {
+            for (int z = -96; z <= 40; z++) {
+                if (z > -27 && Math.abs(x) < 46) {
+                    continue;
+                }
                 double height = 0.0;
                 for (double[] peak : PEAKS) {
                     double d = Math.sqrt((x - peak[0]) * (x - peak[0]) + (z - peak[1]) * (z - peak[1])) / peak[3];
@@ -388,14 +435,14 @@ final class ClockworkShowcase {
         // Fichten zu beiden Seiten und an den Hängen (nicht vor dem Tor und nicht auf dem Hügel), dazwischen Felsbrocken
         var features = overworld.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.FEATURE);
         List<BlockPos> trees = new ArrayList<>();
-        for (int k = 0; k < 600 && trees.size() < 30; k++) {
-            int x = random.nextInt(90) - 45;
-            int z = random.nextInt(98) - 68;
-            if (Math.abs(x) < 18 && z > -28 && z < 24) {
+        for (int k = 0; k < 1500 && trees.size() < 64; k++) {
+            int x = random.nextInt(140) - 70;
+            int z = random.nextInt(130) - 92;
+            if (Math.abs(x) < 18 && z > -28 && z < 26) {
                 continue;
             }
             BlockPos at = surface(overworld, GATE.offset(x, 0, z));
-            if (at == null || at.getY() - GATE.getY() > 9 || trees.stream().anyMatch(t -> t.distSqr(at) < 25.0)
+            if (at == null || at.getY() - GATE.getY() > 12 || trees.stream().anyMatch(t -> t.distSqr(at) < 25.0)
                     || !overworld.getBlockState(at.below()).is(Blocks.GRASS_BLOCK)) {
                 continue;
             }
@@ -416,9 +463,9 @@ final class ClockworkShowcase {
         // Blumen der Bergwiese und Gras (nicht auf dem Weg)
         BlockState[] flowers = {Blocks.CORNFLOWER.defaultBlockState(), Blocks.OXEYE_DAISY.defaultBlockState(), Blocks.ALLIUM.defaultBlockState(),
                 Blocks.DANDELION.defaultBlockState(), Blocks.AZURE_BLUET.defaultBlockState()};
-        for (int k = 0; k < 420; k++) {
-            int x = random.nextInt(90) - 45;
-            int z = random.nextInt(60) - 28;
+        for (int k = 0; k < 1100; k++) {
+            int x = random.nextInt(120) - 60;
+            int z = random.nextInt(68) - 28;
             if (Math.abs(x) < 4 && z > -2) {
                 continue;
             }
@@ -432,7 +479,7 @@ final class ClockworkShowcase {
         }
 
         List<CompletableFuture<?>> pending = new ArrayList<>();
-        lightOf(overworld, GATE.offset(0, 0, -18), 56, pending);
+        lightOf(overworld, GATE.offset(0, 0, -28), 76, pending);
         ServerLevel realm = DungeonWorlds.realm(overworld.getServer(), DungeonTheme.CLOCKWORK);
         if (realm == null) {
             CompletableFuture.allOf(pending.toArray(CompletableFuture[]::new)).thenRun(() -> stage.lit = true);
@@ -528,36 +575,84 @@ final class ClockworkShowcase {
         }
         spawn(realm, ModEntities.CLOCKWORK_SOLDIER::get, new Vec3(x0 + 8.4, y0, z0 + 7.4), 25.0f);
         spawn(realm, ModEntities.GEAR_ROLLER::get, new Vec3(x0 + 5.4, y0, z0 + 8.6), 300.0f);
-        // die Sprungfeder: links vorn in der Kammer, wo der Boden trägt und darüber Platz ist
-        BlockPos plate = null;
-        for (double[] spot : new double[][] {{4.5, 5.0}, {5.0, 4.5}, {4.0, 6.0}, {6.0, 4.0}, {3.5, 5.5}, {5.5, 3.5}}) {
-            BlockPos pos = BlockPos.containing(x0 + spot[0], y0 + 0.1, z0 + spot[1]);
-            if (realm.getBlockState(pos).isAir() && realm.getBlockState(pos.above()).isAir() && realm.getBlockState(pos.above(2)).isAir()
-                    && realm.getBlockState(pos.above(3)).isAir() && realm.getBlockState(pos.below()).isFaceSturdy(realm, pos.below(), Direction.UP)) {
-                plate = pos;
-                break;
-            }
-        }
-        if (plate != null) {
-            realm.setBlock(plate, ClockworkGear.SPRING_PLATE.get().defaultBlockState(), Block.UPDATE_ALL);
-            stage.plate = plate;
-        }
-        KingdomsAtWar.LOGGER.info("[Showcase] Uhrwerk: Sprungfeder bei {}", plate);
+        // die Sprungfeder: links vorn in der Kammer
+        plateIn(realm, A, room);
         tp(level, self(level, stage), new Vec3(x0 + 10.2, y0 + 2.3, z0 + 3.2), new Vec3(x0 + 7.0, y0 + 1.0, z0 + 8.2));
     }
 
-    /** Ein zweiter Aufziehsoldat tritt auf die Sprungfeder: Sie schleudert ihn hoch und quer durch die Kammer. */
-    private static void spring(ServerLevel level, Stage stage, Room room) {
+    /** Legt eine Sprungfeder links vorn in die Kammer, wo der Boden trägt und darüber Platz ist ({@code null}: nirgends). */
+    private static BlockPos plateIn(ServerLevel realm, int index, Room room) {
+        BlockPos corner = DungeonRealm.corner(index);
+        double x0 = corner.getX() + room.i0 * DungeonRealm.CELL;
+        double z0 = corner.getZ() + room.j0 * DungeonRealm.CELL;
+        double y0 = DungeonRealm.floorY(room.floor);
+        for (double[] spot : new double[][] {{4.5, 5.0}, {5.0, 4.5}, {4.0, 6.0}, {6.0, 4.0}, {3.5, 5.5}, {5.5, 3.5}, {4.5, 7.5}, {7.5, 4.5}}) {
+            BlockPos pos = BlockPos.containing(x0 + spot[0], y0 + 0.1, z0 + spot[1]);
+            if (realm.getBlockState(pos).isAir() && realm.getBlockState(pos.above()).isAir() && realm.getBlockState(pos.above(2)).isAir()
+                    && realm.getBlockState(pos.above(3)).isAir() && realm.getBlockState(pos.below()).isFaceSturdy(realm, pos.below(), Direction.UP)) {
+                realm.setBlock(pos, ClockworkGear.SPRING_PLATE.get().defaultBlockState(), Block.UPDATE_ALL);
+                KingdomsAtWar.LOGGER.info("[Showcase] Uhrwerk: Sprungfeder in {} bei {}", index, pos);
+                return pos;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Für den Sprung: Falko tritt zur Seite (er sieht zu), die Kamera steht schräg gegenüber der Feder, etwas tiefer, und blickt über sie
+     * hinauf – dorthin, wo der Soldat gleich fliegt.
+     */
+    private static void placeForSpring(ServerLevel level, Stage stage, int index, Room room) {
+        ServerLevel realm = DungeonWorlds.realm(level.getServer(), DungeonTheme.CLOCKWORK);
+        if (realm == null) {
+            return;
+        }
+        BlockPos plate = plateIn(realm, index, room);
+        stage.plate = plate;
+        if (plate == null) {
+            return;
+        }
+        if (stage.falko != null) {
+            stage.falko.setGameMode(GameType.CREATIVE);
+            stage.falko.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+        }
+        BlockPos corner = DungeonRealm.corner(index);
+        double x0 = corner.getX() + room.i0 * DungeonRealm.CELL;
+        double z0 = corner.getZ() + room.j0 * DungeonRealm.CELL;
+        double y0 = DungeonRealm.floorY(room.floor);
+        place(realm, stage.falko, new Vec3(x0 + 11.2, y0, z0 + 5.4), 90.0f);
+        Vec3 target = new Vec3(plate.getX() + 2.6, y0 + 3.0, plate.getZ() + 1.2);
+        Vec3 eye = null;
+        for (double[] c : new double[][] {{5.6, 2.0, 12.6}, {4.6, 2.0, 12.4}, {6.6, 2.2, 12.6}, {5.6, 1.7, 11.6}, {3.6, 2.0, 12.0},
+                {7.6, 2.0, 12.0}, {5.6, 2.4, 10.6}}) {
+            Vec3 e = new Vec3(x0 + c[0], y0 + c[1], z0 + c[2]);
+            if (free(realm, e) && free(realm, e.add(0.0, -0.6, 0.0)) && sees(realm, e, target)) {
+                eye = e;
+                break;
+            }
+        }
+        if (eye == null) {
+            eye = new Vec3(x0 + 7.0, y0 + 2.2, z0 + 11.0);
+        }
+        tp(level, self(level, stage), eye, target);
+    }
+
+    /**
+     * Ein Aufziehsoldat tritt auf die Sprungfeder: Sie schleudert ihn hoch und quer durch die Kammer; {@code freeze} Ticks später hält die
+     * Welt an (er hängt in der Luft).
+     */
+    private static void spring(ServerLevel level, Stage stage, int freeze) {
+        // (auch wenn keine Feder liegt: sonst wartete der nächste Schritt vergeblich auf die angehaltene Welt)
+        ShowcaseRunner.freezeAt(level.getServer().overworld().getGameTime() + freeze);
         ServerLevel realm = DungeonWorlds.realm(level.getServer(), DungeonTheme.CLOCKWORK);
         BlockPos plate = stage.plate;
         if (realm == null || plate == null) {
             return;
         }
-        BlockState state = realm.getBlockState(plate);
-        if (!state.is(ClockworkGear.SPRING_PLATE.get())) {
-            return;
-        }
-        // (mit eigenem Willen, sonst fiele er nicht; er blickt quer durch die Kammer, nach Osten – dorthin fliegt er)
+        // (die Feder ist gespannt – war sie es noch nicht, jetzt)
+        BlockState state = ClockworkGear.SPRING_PLATE.get().defaultBlockState();
+        realm.setBlock(plate, state, Block.UPDATE_ALL);
+        // (mit eigenem Willen, sonst flöge er nicht; er blickt quer durch die Kammer, nach Osten – dorthin fliegt er)
         Mob soldier = ModEntities.CLOCKWORK_SOLDIER.get().create(realm, EntitySpawnReason.COMMAND);
         if (soldier == null) {
             return;
@@ -568,12 +663,31 @@ final class ClockworkShowcase {
         soldier.setPersistenceRequired();
         realm.addFreshEntity(soldier);
         SpringPlateBlock.launch(realm, plate, state, soldier);
-        BlockPos corner = DungeonRealm.corner(A);
-        double x0 = corner.getX() + room.i0 * DungeonRealm.CELL;
-        double z0 = corner.getZ() + room.j0 * DungeonRealm.CELL;
-        double y0 = DungeonRealm.floorY(room.floor);
-        // (die Kamera etwas tiefer, der Blick schräg hinauf über die Feder)
-        tp(level, self(level, stage), new Vec3(x0 + 11.0, y0 + 1.7, z0 + 11.4), new Vec3(plate.getX() + 2.5, y0 + 2.6, plate.getZ() + 1.0));
+    }
+
+    /** Brunhild tritt neben den Wächter (quer zum Blick der Kamera, auf festen Boden). */
+    private static void aside(ServerLevel level, Stage stage) {
+        ServerLevel realm = DungeonWorlds.realm(level.getServer(), DungeonTheme.CLOCKWORK);
+        if (realm == null || stage.brunhild == null) {
+            return;
+        }
+        Mob boss = boss(realm, stage, false);
+        ServerPlayer self = self(level, stage);
+        if (boss == null || self == null) {
+            return;
+        }
+        Vec3 toCamera = self.position().subtract(boss.position()).multiply(1.0, 0.0, 1.0).normalize();
+        Vec3 side = new Vec3(toCamera.z, 0.0, -toCamera.x);
+        for (double reach : new double[] {6.5, 5.5, 7.5, 4.5}) {
+            for (int sign : new int[] {1, -1}) {
+                Vec3 spot = ground(realm, boss.position().add(side.scale(sign * reach)).add(toCamera.scale(1.5)));
+                if (spot != null && sees(realm, boss.position().add(0.0, 1.0, 0.0), spot.add(0.0, 1.0, 0.0))) {
+                    float yaw = (float) (Math.atan2(-sign * side.z, -sign * side.x) * 180.0 / Math.PI) - 90.0f;
+                    place(realm, stage.brunhild, spot, yaw);
+                    return;
+                }
+            }
+        }
     }
 
     /** Ein Wesen ohne eigenen Willen, mit Blick nach {@code yaw}. */
@@ -929,13 +1043,15 @@ final class ClockworkShowcase {
                 == HitResult.Type.MISS;
     }
 
-    /** Eine Kunst des Endgegners gegen einen der Gefährten. */
-    private static void art(ServerLevel level, Stage stage, boolean maker, String id, ServerPlayer target) {
+    /** Eine Kunst des Endgegners gegen einen der Gefährten; {@code freeze} Ticks später hält die Welt an. */
+    private static void art(ServerLevel level, Stage stage, boolean maker, String id, ServerPlayer target, int freeze) {
         ServerLevel realm = DungeonWorlds.realm(level.getServer(), DungeonTheme.CLOCKWORK);
         if (realm != null && boss(realm, stage, maker) instanceof MiniBoss mini && target != null) {
             boolean ok = mini.miniBoss().force(realm, id, target);
             KingdomsAtWar.LOGGER.info("[Showcase] Uhrwerk: {} wirkt {}: {}", maker ? "Uhrmacher" : "Messingwächter", id, ok);
         }
+        // (auch wenn nichts gewirkt wird: sonst wartete der nächste Schritt vergeblich auf die angehaltene Welt)
+        ShowcaseRunner.freezeAt(level.getServer().overworld().getGameTime() + freeze);
     }
 
     /** Der Uhrmacher ist gefallen: Auf dem Boden steht seine Trophäe, und Dev hält den Aufziehschlüssel und die Taschenuhr. */

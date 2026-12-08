@@ -325,8 +325,9 @@ public final class DungeonStyle {
                         hanging(Blocks.LANTERN), hanging(Blocks.SOUL_LANTERN), s(Blocks.MOSSY_COBBLESTONE))
                         .border(s(Blocks.MOSSY_COBBLESTONE));
             };
-            // seit 3.3.6: das Uhrwerk – 0 Bronzewerk (Uhrbronze, Tiefenschiefer, Säulen aus Uhrwerk), 1 Kupferstollen (verwittertes
-            // Kupfer und Steinziegel), 2 Uhrensaal (Kalzit, Diorit und Quarz mit Zifferblättern, Säulen aus Uhrbronze)
+            // seit 3.3.6: das Uhrwerk – 0 Bronzewerk (Tiefenschiefer mit Uhrbronze und hier und da Uhrwerk, Säulen aus Uhrbronze mit
+            // Kapitellen aus Uhrwerk), 1 Kupferstollen (verwittertes Kupfer und Steinziegel), 2 Uhrensaal (Kalzit, Diorit und Quarz mit
+            // Zifferblättern, Säulen aus dunkler Eiche wie die Gehäuse der Standuhren, Gesimse aus Uhrbronze)
             case CLOCKWORK -> switch (build) {
                 case 1 -> new DungeonStyle(theme, build,
                         new BlockState[] {s(Blocks.CUT_COPPER.waxed().weathered()), s(Blocks.CUT_COPPER.waxed().oxidized()),
@@ -344,17 +345,17 @@ public final class DungeonStyle {
                         new int[] {32, 16, 28, 24},
                         new BlockState[] {s(Blocks.POLISHED_DIORITE), s(Blocks.CUT_COPPER.waxed().unaffected()), s(Blocks.CALCITE)},
                         new int[] {44, 32, 24},
-                        s(Blocks.SMOOTH_QUARTZ), s(ClockTower.CLOCK_BRONZE.base().get()), s(ClockTower.CLOCK_BRONZE.base().get()),
+                        s(Blocks.SMOOTH_QUARTZ), upright(Blocks.STRIPPED_DARK_OAK_LOG), s(ClockTower.CLOCK_BRONZE.base().get()),
                         Blocks.POLISHED_DIORITE_STAIRS, Blocks.POLISHED_DIORITE_SLAB, ClockTower.CLOCK_BRONZE.wall().get(),
                         hanging(Blocks.LANTERN), hanging(Blocks.COPPER_LANTERN.waxed().unaffected()), s(Blocks.CALCITE))
                         .border(s(ClockTower.CLOCK_BRONZE.base().get()));
                 default -> new DungeonStyle(theme, 0,
-                        new BlockState[] {s(ClockTower.CLOCK_BRONZE.base().get()), s(Blocks.POLISHED_DEEPSLATE), s(ClockTower.CLOCKWORK.get()),
-                                s(Blocks.DEEPSLATE_TILES)},
-                        new int[] {34, 26, 20, 20},
+                        new BlockState[] {s(Blocks.POLISHED_DEEPSLATE), s(Blocks.DEEPSLATE_TILES), s(Blocks.DEEPSLATE_BRICKS),
+                                s(ClockTower.CLOCK_BRONZE.base().get()), s(ClockTower.CLOCKWORK.get())},
+                        new int[] {34, 28, 16, 14, 8},
                         new BlockState[] {s(Blocks.POLISHED_DEEPSLATE), s(Blocks.CUT_COPPER.waxed().unaffected()), s(Blocks.DEEPSLATE_TILES)},
                         new int[] {40, 30, 30},
-                        s(Blocks.DEEPSLATE_TILES), s(ClockTower.CLOCKWORK.get()), s(ClockTower.CLOCK_BRONZE.base().get()),
+                        s(Blocks.DEEPSLATE_TILES), s(ClockTower.CLOCK_BRONZE.base().get()), s(ClockTower.CLOCKWORK.get()),
                         ClockTower.CLOCK_BRONZE.stairs().get(), ClockTower.CLOCK_BRONZE.slab().get(), ClockTower.CLOCK_BRONZE.wall().get(),
                         hanging(Blocks.COPPER_LANTERN.waxed().unaffected()), hanging(Blocks.COPPER_LANTERN.waxed().exposed()),
                         s(Blocks.POLISHED_DEEPSLATE))

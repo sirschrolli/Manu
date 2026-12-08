@@ -337,3 +337,48 @@ Behutsamkeit sich selbst, sonst höchstens ein brauner Pilz); Bilder aus `tools/
 auf Erde, Moos oder Myzel – heilt alle `MYCEL_TICKS` 40 um `MYCEL_HEAL` 1); Bilder in `tools/dungeon_spoils_textures.py`, plastisch per
 `tools/relief_models.py`. Spieltests `fungal_puffball`, `fungal_puffer`, `fungal_walker`, `dungeon_spoils_fungal`,
 `miniboss_colossus_*`, `miniboss_mother_*`, `dungeon_monster_*`. Vorführung: `pilzhoehlen`.
+
+## Das Uhrwerk (3.3.6)
+
+**Die Dungeonart** `DungeonTheme.CLOCKWORK` (Welt `kingdomsatwar:dungeon_clockwork`; `DungeonDimensions`: Nebel 0x221A10 von 9 bis 76,
+warmes Licht 0xFFD08A, weiße Asche und Funken, Wasser 0x4A7A8A, die Musik der steinigen Gipfel; `AmbienceProfiles`: Erdgrollen,
+Dampfzischen, Steinmahlen, Funken, Tropfen): `DungeonSite` wählt sie auf Gipfeln, Bergwiesen und den drei windigen Hügeln (vor der
+Schmiede; die vier stehen dafür neu in `#has_site/dungeon`); der Schlund `dungeon_gate_clockwork` (glühendes Messing mit bläulich
+weißen Funken, `tools/dungeon_textures.py`), das Tor mit `clockwork(b)`: zwei Zahnräder, elf Blöcke hoch, hochkant vor den
+Flügelmauern (Kranz aus Kupfer mit zwölf Zähnen, Speichen und Ring aus Uhrbronze, Nabe aus Uhrwerk), zwei Schlote aus Kupfer mit
+Signalfeuern, Laternen auf Bronzepfosten. `DungeonStyle` baut drei Weisen (0 Bronzewerk: Tiefenschiefer mit Uhrbronze und Uhrwerk,
+Säulen aus Uhrbronze, Gesimse und Kapitelle aus Uhrwerk; 1 Kupferstollen: verwittertes und oxidiertes Kupfer, Steinziegel, Säulen aus
+oxidiertem Kupfer; 2 Uhrensaal: Kalzit, Zifferblatt, Diorit und Quarz, Säulen aus entrindeter Dunkeleiche, Gesimse aus Uhrbronze);
+`DungeonFurnisher` richtet die Kammern ein (0 `gearChamber`, 1 `pendulumHall`, 2 `clockRoom` – das Zifferblatt mit Nabe und zwei
+Blitzableitern als Zeigern –, 3 `clockWorkshop`, 4 `steamChamber`, 5 `bellChamber`, 6 `musicBox`, 7 `partsStore`, danach
+`clockworkTouches`); in der Grubenfalle glühen Lagerfeuer zwischen Kupfergittern, die Düse bläst Dampf (2 Schaden, Schwäche 3 s, ein
+Stoß nach oben), auf dem Grund der Spalten liegen Sprungfedern; Gegner `r < 34` Aufziehsoldat, `< 60` Zahnradroller, `< 75` Skelett,
+`< 88` Funkenkobold, sonst Zombie; Wächter je Ebene Messingwächter, Kettenfürst, Messingwächter, Minotaurus, Endgegner der Uhrmacher;
+in den Ecken seiner Halle Standuhren, Zahnradsäulen mit Kupferlaternen, Bronzeplatten und Feuerschalen.
+**Die Gegner:** `entity/dungeon/monster/ClockworkSoldier` (28 Leben, Rüstung 6, Schaden 5; `spring_lunge` auf 2,5 bis 7 Blöcke: ein
+Satz, der beim ersten Kontakt Schaden + 2 macht; `gear_spin` im Umkreis `SPIN_RADIUS` 2,6: 5 Schaden und Stoß; `run_down`: `flag` für
+`RUN_DOWN_TICKS` 56, dabei `RUN_DOWN_DAMAGE` 1,5-facher Schaden) und `GearRoller` (22 Leben, Rüstung 8, Schaden 4; `roll_charge` auf 3,5
+bis 12 Blöcke: rollt `ROLL_TICKS` 22 geradeaus, trifft jeden einmal mit 6, stoppt an Wänden und ist dann langsam; `spark_burst` in
+`SPARK_RADIUS` 3: 4 Blitzschaden und Langsamkeit III 2 s), beide fest gegen Gift. **Die Endgegner**
+(`entity/miniboss/ClockworkBossEntity` auf `TombBossEntity`: fest gegen Gift und Übelkeit, Dampf, solange wach):
+`BrassSentinelEntity` (210 Leben, Größe 1,4, Rüstung 12/3, Schaden 12, Tempo 0,24, in Rage 0,28; `RealmArts` Nova `steam_burst`, Rift
+`saw_rift` mit `SpellFxEntity.Kind.COG`, Barrage `steam_vents` mit Säulen, Summon `rollers`, Vortex `magnet_pull` in Rage) und
+`ClockmakerEntity` (220 Leben, Größe 1,5, Rüstung 10/2, Schaden 10, Tempo 0,27, in Rage 0,31; Blink `time_skip`, Bind `time_stop` mit
+`Kind.BUBBLE`, Barrage `cog_rain` mit `Kind.COG` – das Zahnrad fällt `COG_FALL` 4 Ticks vor dem Einschlag aus `param` Blöcken Höhe –,
+Summon `automatons`, Nova `midnight_toll` in Rage; sein Schlag Langsamkeit 2 s, in Rage dazu Schwäche); das Zahnrad zeichnet
+`SpellFxRenderer.cog` (eine Scheibe mit zwölf Zähnen und Kranz, `cog.png` und `cog_rim.png` aus `tools/clockwork_textures.py`). Modelle
+aus `tools/entitygen/models/clockwork_soldier.py`, `gear_roller.py`, `brass_sentinel.py` und `clockmaker.py` (gemeinsam
+`clockwork_common.py`), bewegt in `ClockworkSoldierModel` (der Schlüssel dreht sich ruckweise), `GearRollerModel`,
+`client/renderer/clockwork/BrassSentinelModel` (Zeiger auf dem Zifferblatt) und `ClockmakerModel` (der Zeiger seiner Uhr läuft
+rückwärts, die Messingarme greifen); Leisten `gui/boss_bar/brass_sentinel.png` und `clockmaker.png` (`deco_clockwork`), Trophäe
+`clockmaker_trophy`. **Der Block** (`registry/ClockworkGear`): `spring_plate` (`clockwork/SpringPlateBlock`: braucht festen Boden;
+`stepOn` schleudert mit `LAUNCH` 0,92 hinauf und `FORWARD` 0,55 voran – nicht, wer schleicht, fliegt oder zuschaut, und keinen Mini-Boss
+–, dann `SPRUNG` für `RELOAD_TICKS` 12; `fallOn` ohne Fallschaden; Rezept: drei Kupferbarren über Eisen, Schleim, Eisen, zwei Stück);
+Bilder aus `tools/clockwork_textures.py`, Modelle in `datagen/ClockworkModels`. **Die Beute** (`DungeonSpoils.themed(CLOCKWORK)`): der
+Aufziehschlüssel `wind_key` (`WindKeyItem`, Werkstoff `BRASS_MATERIAL`, + 3,5 und − 2,6: 7,5 Schaden; das Bauteil `DungeonSpoils.WIND`
+zählt die Treffer, `getAttackDamageBonus` gibt beim `WINDS`. Treffer `BONUS` 6, `hurtEnemy` stößt dann fort und gibt Langsamkeit III
+`SLOW_TICKS` 40; in `ItemTags.SWORDS`) und die Taschenuhr `Accessory.POCKET_WATCH` (Gürtel, `MOVEMENT_SPEED` + 4 %; trifft den Träger
+ein Wesen, `SpoilsEvents.stopTime`: Langsamkeit V für `WATCH_TICKS` 40 an allen Feinden in `WATCH_RADIUS` 5 – Wächter, Endgegner und
+Bosse Langsamkeit II –, dann `WATCH_PAUSE` 600); Bilder in `tools/dungeon_spoils_textures.py`, plastisch per `tools/relief_models.py`.
+Spieltests `clockwork_spring_plate`, `clockwork_soldier`, `clockwork_roller`, `dungeon_spoils_clockwork`, `miniboss_sentinel_*`,
+`miniboss_clockmaker_*`, `dungeon_monster_*`. Vorführung: `uhrwerk`.

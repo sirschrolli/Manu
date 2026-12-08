@@ -8,6 +8,17 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.3.6 – Das Uhrwerk.** Auf Gipfeln, Bergwiesen und windigen Hügeln steht jetzt ein neuer Dungeon-Eingang: das **Zahnradtor**
+> mit Pfeilern aus Uhrwerk und einem Zifferblatt im Sturz, links und rechts ein mannshohes Zahnrad aus Kupfer, daneben dampfende
+> Schlote. Dahinter liegt eine eigene Welt – **Bronzewerk**, **Kupferstollen** oder **Uhrensaal** – mit Zahnradkammern,
+> Pendelhallen, Uhrenkammern, Dampfkammern, Glockenstuben, einer Spieluhr und der Werkstatt des Uhrmachers. Dort marschieren
+> **Aufziehsoldaten**, die mit der Kraft ihrer Feder vorstoßen und irgendwann ablaufen (dann treffen Schläge sie härter), und
+> **Zahnradroller**, die heranrollen und Funken schlagen; dazu Skelette und Funkenkobolde. **Sprungfedern** schleudern jeden hoch,
+> der auf sie tritt, und fangen jeden Sturz. Den Weg hinab bewacht der **Messingwächter**, ganz unten wartet der **Uhrmacher** mit
+> seinen Messingarmen und einer Uhr, deren Zeiger rückwärts laufen. Wer ihn bezwingt, findet den **Aufziehschlüssel** (jeder Treffer
+> zieht ihn auf, der vierte schnellt los), die **Taschenuhr** (trifft dich ein Gegner, bleibt um dich die Zeit stehen) und seine
+> Trophäe. Die Sprungfeder gibt es auch zum Selberbauen.
+>
 > **3.3.5 – Die Pilzhöhlen.** Auf Pilzinseln und in den alten Riesentaigas steht jetzt ein neuer Dungeon-Eingang: das **Sporentor**,
 > zwischen einem roten und einem braunen Riesenpilz, mit Leuchtkappen, Bovisten und einem Hexenring aus Pilzen davor. Dahinter liegt
 > eine eigene Welt – **Myzelgrotte**, **Moosgrotte** oder **Pilzruine** – mit Riesenpilzhainen, Sporenkammern, Leuchtgrotten,
@@ -676,6 +687,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Das Uhrwerk** (seit 3.3.6): eine achte Dungeonart auf Gipfeln, Bergwiesen und windigen Hügeln mit eigener Welt (Zahnradtor mit Pfeilern aus Uhrwerk, Sturz aus Uhrbronze und einem Zifferblatt, zwei großen Zahnrädern aus Kupfer, dampfenden Schloten und Laternen auf Bronzepfosten; drei Bauweisen: Bronzewerk, Kupferstollen, Uhrensaal; acht Kammern: Zahnradkammer, Pendelhalle, Uhrenkammer, Werkstatt des Uhrmachers, Dampfkammer, Glockenstube, Spieluhr, das Lager des Uhrmachers; weiße Asche und Funken im bernsteinbraunen Dunst, Rumpeln, Zischen und Mahlen, die Musik der steinigen Gipfel); Gegner: Aufziehsoldat (Federstoß, Wirbel, läuft ab und nimmt dann anderthalbfachen Schaden), Zahnradroller (rollt an, prallt an Wänden ab, Funkenschlag lähmt), Skelett, Funkenkobold, selten ein Zombie; Sprungfedern (schleudern fünf Blöcke hoch und voran, fangen jeden Sturz, wer schleicht, geht vorsichtig darüber) – in den Kammern, im Garten des Uhrmachers und auf dem Grund der Spalten; Dampfdüsen (verbrühen, schwächen, werfen hoch), in den Grubenfallen glühen Kohlen unter Gittern; Wächter: der Messingwächter (Dampfstoß, Sägespur, Dampfschlote, ruft Zahnradroller, in Rage der Magnetsog), Endgegner: der Uhrmacher (Zeitsprung, Zeitstillstand, Zahnradregen, ruft Aufziehsoldaten, in Rage der Mitternachtsschlag), beide mit eigener Bossleiste, Spawn-Ei, Erfolg, der Uhrmacher mit Trophäe; Beute: der Aufziehschlüssel (wie ein Schwert, 7,5 Schaden; jeder Treffer zieht ihn auf, der vierte schnellt los: +6 Schaden, schleudert fort, Langsamkeit III 2 s) und die Taschenuhr (am Gürtel, 4 % schneller; trifft dich ein Gegner, stehen alle Feinde in 5 Blöcken 2 s fast still – Wächter und Bosse nur verlangsamt –, dann ruht sie 30 s); Sprungfeder zum Selberbauen | ✅ fertig |
 | **Die Pilzhöhlen** (seit 3.3.5): eine siebte Dungeonart auf Pilzinseln und in den alten Riesentaigas mit eigener Welt (Sporentor zwischen einem roten und einem braunen Riesenpilz, mit Leuchtkappen, Bovisten und einem Hexenring; drei Bauweisen: Myzelgrotte, Moosgrotte, Pilzruine; acht Kammern: Riesenpilzhain, Sporenkammer, Leuchtgrotte, Hexenküche, Pilzzucht, Moosweiher, Myzelschleier, das Lager des verirrten Sammlers; Sporen und Asche im türkisgrauen Dunst, die Musik der üppigen Höhlen); Gegner: Sporenbovist (Sporenwolke, Sporenstoß, platzt beim Sterben), Schreitpilz (Hutschlag, Wurzelgriff, wächst auf Myzel und Moos nach), Sumpfskelett, Schleim, selten ein Zombie; Riesenboviste (puffen Übelkeit und schwere Beine in drei Blöcken Umkreis, wenn man sie anstößt, schlägt, beschießt oder auf sie fällt – weich wie Heu –, und wachsen nach 12 s nach); Fallendüsen voller Sporen, auf dem Grund der Fallgruben Boviste; Wächter: der Pilzkoloss (Sporenstampfer, Sporenblüte, Wurzelriss, ruft Sporenboviste, in Rage der Sporensturm), Endgegnerin: die Myzelmutter (Myzelriss, Glimmblüte, Fadenkokon, ruft Schreitpilze, in Rage die Sporennova), beide mit eigener Bossleiste, Spawn-Ei, Erfolg, die Mutter mit Trophäe; Beute: die Sporenkeule (8 Schaden, langsam; schwächt 4 s, wer unter ihr fällt, dessen Sporen heilen den Träger um 1,5 Herzen und die Gefährten in 6 Blöcken um 1 Herz) und das Myzelamulett (+1 Herz, Übelkeit wirkt nur von Bossen, auf Erde, Moos und Myzel ein halbes Herz alle 2 s); Riesenbovist zum Selberbauen | ✅ fertig |
 | **Das Spinnennest** (seit 3.3.4): eine sechste Dungeonart in dunklen Wäldern, im Blassen Garten und im Dschungel mit eigener Welt (Seidentor aus Lehmziegeln unter Mangrovenwurzeln, mit Netzen, Kokons und Gelegen; drei Bauweisen: Wurzelnest, Seidengrotte, verlassener Stollen; acht Kammern: Brutkammer, Kokonhalle, Vorratskammer, Netzgewölbe, Knochengrube, Seidenkammer, Wurzelkammer, das Lager der Verschollenen; Netze in allen Ecken, Moderdunst, Tropfsteinmusik); Gegner: Spinne, Höhlenspinne, Spinnling (im Schwarm, Sprung, Giftbiss, ruft die Brut), Weberin (spuckt Netze, spannt eine Netzfalle um ihr Ziel, hält Abstand), selten ein Wiedergänger; Spinneneier (schlüpfen, wenn ein Spieler bis auf drei Blöcke herankommt oder sie berührt: zwei, drei Spinnlinge) und Kokons (hängend oder liegend, manchmal kriecht eine Höhlenspinne heraus); Wächter: der Spinnenritter (Abseilen, Netzwurf, Giftstoß, Brut, in Rage der Seidensturm), Endgegner: die Spinnenkönigin (Giftfontänen, Netzgefängnis, Brut, Seidenzug, in Rage die Giftwolke), beide mit eigener Bossleiste, Spawn-Ei, Erfolg, die Königin mit Trophäe; Beute: der Giftzahn (Dolch, vergiftet 4 s, +2 Schaden gegen Vergiftete) und der Ring der Weberin (Spinnweben halten nicht fest, Gift wirkt nur von Bossen, vier Blöcke tiefer fallen ohne Schaden); Seidenblock (9 Fäden), Kokon zum Selberbauen | ✅ fertig |
 | **Das Sandgrab** (seit 3.3.3): eine fünfte Dungeonart in Wüsten und Tafelbergen mit eigener Welt (Sandtor mit Obelisken, Laternen und Krügen; drei Bauweisen: Sandsteingrab, Rotsandgruft, Pharaonenhalle; acht Kammern: Grabkammer, Grabbeigaben, Kanopenhalle, Einbalsamierung, Hieroglyphengalerie, Bibliothek, Skarabäengrube, Opferkammer; Sandverwehungen, Sandnebel, Wüstenmusik); Gegner: Mumie, Dörrgebein, Skarabäus (im Schwarm, Sprung, Biss macht hungrig), Sandgeist (Sandstoß blendet, löst sich auf und taucht hinter einem auf), Grabwächter; Wächter: der Schakalwächter (Schattensprung, Skarabäenschwarm, Gericht, in Rage der Sandsturm), Endgegner: der Sandpharao (Sandsäulen, Fluch, Diener, Wüstenriss, in Rage der Sandsturm), beide mit eigener Bossleiste, Spawn-Ei, Erfolg, der Pharao mit Trophäe; Beute: der Chepesch (Schwunghieb mit halber Wucht, reißt Schilde 5 s beiseite) und das Skarabäus-Amulett (+2 Leben, keine Blindheit außer von Bossen, unter zwei Herzen Regeneration II und zwei Herzen Schild, dann 2 Minuten Ruhe); Treibsand (sinken, langsam vorwärts, wer steht, sinkt schneller, Springen hilft hinauf, Ersticken mit eigener Todesmeldung, Monster meiden ihn, Rezept: 4 Sand und ein Eimer Wasser) im Sandgrab (Skarabäengrube, unter den Bröckelplatten, in den Spalten) und im Fallentempel (Pfeilgang, Abgründe der Pendelhalle); der Bann der Wüste: im Sandgrab und am Fallentempel nichts abbauen, nichts setzen außer Fackeln, keine Eimer, kein Feuer, keine Explosion; ein geschaffter Dungeon steht zehn Minuten; der Dungeonhändler doppelt so teuer, der Kompass 20 Gold | ✅ fertig |
@@ -954,6 +966,71 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.3.6: Das Uhrwerk
+
+**Das Zahnradtor.** Auf Gipfeln, Bergwiesen und windigen Hügeln ist der Eingang eines Dungeons jetzt ein **Zahnradtor**: Pfeiler aus
+Uhrwerk, ein Sturz aus Uhrbronze mit einem Zifferblatt als Schlussstein, links und rechts vor den Flügelmauern je ein Zahnrad, elf
+Blöcke hoch – ein Kranz aus Kupfer mit zwölf Zähnen, Speichen aus Bronze, eine Nabe aus Uhrwerk –, daneben zwei Schlote aus Kupfer,
+aus denen Dampf steigt, und am Weg Laternen auf Bronzepfosten. Durch den Schlund – warm glühendes Messing, durch das bläulich weiße
+Funken sprühen – geht es in eine eigene Welt: warm und staubig, im bernsteinbraunen Dunst treibt weiße Asche, hier und da springt ein
+Funke, irgendwo rumpelt, zischt und mahlt es, und die Musik der steinigen Gipfel spielt. Der Dungeonhändler verkauft auch Karten zum
+Zahnradtor.
+
+**Drei Bauweisen.** Jedes Uhrwerk ist anders gebaut: das **Bronzewerk** (Tiefenschiefer mit Platten aus Uhrbronze und hier und da
+einem Block Uhrwerk, Böden aus poliertem Tiefenschiefer und Kupfer, Säulen aus Uhrbronze mit Kapitellen aus Uhrwerk), der
+**Kupferstollen** (verwittertes und oxidiertes Kupfer und Steinziegel, Böden aus Kupfer und Andesit, Säulen aus grünem Kupfer,
+Kupferlaternen) oder der **Uhrensaal** (Kalzit, Diorit und Quarz, in den Wänden Zifferblätter, Böden aus Diorit, Kupfer und Kalzit,
+Säulen aus dunkler Eiche wie die Gehäuse der Standuhren, Gesimse aus Uhrbronze). In jeder Kammer stehen in zwei Ecken Zahnradstapel,
+hier und da hängt eine Kette von der Decke, manchmal liegt eine Sprungfeder; und jede ist eingerichtet:
+
+| Kammer | Was darin ist |
+|---|---|
+| Zahnradkammer | in den Ecken Türme aus Uhrwerk mit Gittern obenauf, an ihrem Fuß Bronzeplatten und Kupferstäbe; in der Mitte ein großes Zahnrad, in den Boden eingelassen |
+| Pendelhalle | schwere Pendel an Kupferketten, unten ein Gewicht mit einer glimmenden Lampe, darunter je eine Bahn aus Kupfer im Boden; in den Ecken Standuhren |
+| Uhrenkammer | in der stillen Wand ein großes Zifferblatt, gerahmt in Bronze, mit einer Nabe aus Uhrwerk und Zeigern aus Kupfer; zu beiden Seiten Standuhren, in der Mitte ein Tisch mit einer Laterne |
+| Werkstatt des Uhrmachers | eine lange Werkbank aus Bronze mit Amboss, Werkbank und Schmiedetisch, Kerzen und einer Lampe, Fässer an den Enden; in der Mitte ein halb fertiger Automat aus Kupfer, ringsum Teile |
+| Dampfkammer | zwei Kessel aus Kupfer, oben genietet, je ein Rohr zur Decke; im Boden Schlote, aus denen weißer Dampf steigt – wer hineintritt, verbrüht sich |
+| Glockenstube | eine große Glocke an einer Kette, unter ihr ein Kranz aus Bronze im Boden; in den Ecken kleinere Glocken auf Sockeln aus Bronze |
+| Spieluhr | ein Podest aus Kupfer mit einem Plattenspieler, ringsum Notenblöcke mit Kerzen, davor die Tänzerin der Spieluhr – ein Automat aus Kupfer mit ausgebreiteten Armen |
+| Lager des Uhrmachers | in zwei Reihen Fässer, Rohkupfer, Zahnräder und Kupferblöcke, manches gestapelt; dazwischen Kupferstäbe und ein paar gespannte Sprungfedern |
+
+**Die Gegner.** Skelette und Funkenkobolde, selten ein Zombie, dazu zwei neue: Der **Aufziehsoldat** ist ein Soldat aus Blech und
+Messing, so groß wie ein Mann – ein hoher Tschako mit rotem Busch, ein roter Rock mit Messingknöpfen, ein Bajonett am Arm, im Rücken
+ein großer Aufziehschlüssel, der sich dreht, solange er läuft. Er stößt mit der ganzen Kraft seiner Feder vor (**Federstoß**), wirbelt
+mit ausgestreckten Armen um sich (**Wirbel**), und irgendwann **läuft er ab**: Dann sackt er zusammen und steht still – wer jetzt
+zuschlägt, trifft ihn anderthalbmal so hart –, bis der Schlüssel ihn wieder aufgezogen hat. Der **Zahnradroller** ist eine Kugel aus
+ineinandergreifenden Zahnrädern, so groß wie ein Fass, mit einem glühenden Auge: Aus der Ferne dreht er sich auf der Stelle schneller
+und schneller und **rollt an** – geradeaus, bis er trifft oder gegen eine Wand prallt (dann ist er kurz benommen) –, und wer ihm zu
+nahe kommt, den trifft ein **Funkenschlag**, der kurz lähmt. Beiden schadet kein Gift. Die Fallendüsen blasen im Uhrwerk kochenden
+Dampf (er verbrüht, schwächt und wirft hoch), und in den Grubenfallen glühen unten Kohlen zwischen Gittern.
+
+**Die Sprungfeder.** Eine Platte aus Messing auf einer starken Feder: Wer darauf tritt, den schleudert sie etwa fünf Blöcke hoch und
+ein Stück voran (wer schleicht, geht vorsichtig darüber); danach steht sie kurz hoch, bis sie wieder gespannt ist. Wer auf sie fällt,
+den fängt sie ab – kein Fallschaden. Im Uhrwerk liegen sie in den Kammern, im Garten des Uhrmachers und auf dem Grund der Spalten; man
+baut sie aus drei Kupferbarren, zwei Eisenbarren und einem Schleimball (zwei Stück).
+
+**Der Messingwächter.** Den Weg hinab bewacht ein Automat aus Messing, breit wie ein Schrank, auf zwei stämmigen Kolbenbeinen; in
+seiner Brust tickt hinter Glas ein Zifferblatt, auf den Schultern sitzen zwei Schlote, aus denen Dampf steigt, und seine Arme enden in
+schweren Hämmern aus Bronze. Aus allen Ventilen bricht kochender Dampf (**Dampfstoß**), in einer Linie brechen Zahnräder wie
+Sägeblätter aus dem Boden (**Sägespur**), unter seinem Ziel schießen Säulen aus Dampf empor (**Dampfschlote**), aus seinem Rücken
+rollen **Zahnradroller**, und in seiner Rage glüht sein Zifferblatt blau: Ein **Magnetsog** zieht alle zu ihm, dann ein Schlag, der
+lähmt. Eigene Bossleiste mit Zahnrädern, Kupferrohren, Ventilen und Dampf.
+
+**Der Uhrmacher.** Ganz unten wartet der Endgegner – ein hagerer Meister in einem langen, dunklen Kittel mit einer Lederschürze und
+einem Zylinder, eine Lupe vor dem einen Auge, die golden glüht; aus seinem Rücken greifen zwei weitere Arme aus Messing mit feinen
+Zangen, und vor seiner Brust hängt eine große Taschenuhr, deren Zeiger rückwärts laufen. Er ist fort und steht im Rücken seines Ziels
+(**Zeitsprung**), hält die Zeit an – wer nicht aus dem Kreis tritt, bleibt in einer goldenen Blase stehen (**Zeitstillstand**) –, lässt
+Zahnräder herabstürzen, die im Boden stecken bleiben (**Zahnradregen**), zieht **Aufziehsoldaten** auf, und in seiner Rage schlägt seine
+Uhr zwölf (**Mitternachtsschlag**): eine Welle trifft alle ringsum, und die Zeit um sie wird zäh. Wer ihn bezwingt, bekommt seine
+**Trophäe** und den Erfolg „Die Zeit ist abgelaufen“ (für den Messingwächter: „Dampf abgelassen“).
+
+**Die Beute des Uhrwerks** (es gibt sie nur dort):
+
+| Stück | Was es kann |
+|---|---|
+| **Aufziehschlüssel** | ein Schlüssel aus Messing, so lang wie ein Schwert – der Griff ein Ring mit zwei Flügeln, der Bart ein Zahnrad (7,5 Schaden, wie ein Schwert verzauberbar): Jeder Treffer zieht ihn ein Stück auf (es klickt, jedes Mal höher); beim vierten schnellt die Feder los – der Schlag trifft mit 6 Schaden mehr, schleudert den Gegner fort und lähmt ihn zwei Sekunden lang –, dann ist sie wieder leer |
+| **Taschenuhr** | eine Messinguhr an einer kurzen Kette, deren Zeiger rückwärts laufen (am Gürtel, 4 % schneller): Trifft dich ein Gegner, bleibt um dich die Zeit stehen – alle Feinde in fünf Blöcken stehen zwei Sekunden lang fast still, Wächter, Endgegner und Bosse werden nur langsamer –; dann ruht die Uhr eine halbe Minute |
 
 ### Neu in 3.3.5: Die Pilzhöhlen
 
@@ -7896,8 +7973,9 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    Schakalwächter und dem Sandpharao, Chepesch und Skarabäus-Amulett), der Treibsand und der Bann der Wüste, seit 3.3.4 das
    Spinnennest (eigene Dungeonwelt mit Spinnlingen, Weberinnen, Gelegen und Kokons, dem Spinnenritter und der Spinnenkönigin,
    Giftzahn und Ring der Weberin), seit 3.3.5 die Pilzhöhlen (eigene Dungeonwelt mit Sporenbovisten, Schreitpilzen und
-   Riesenbovisten, dem Pilzkoloss und der Myzelmutter, Sporenkeule und Myzelamulett), als Nächstes das Uhrwerkdungeon und dann die
-   Wüste ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
+   Riesenbovisten, dem Pilzkoloss und der Myzelmutter, Sporenkeule und Myzelamulett), seit 3.3.6 das Uhrwerk (eigene Dungeonwelt
+   mit Aufziehsoldaten, Zahnradrollern und Sprungfedern, dem Messingwächter und dem Uhrmacher, Aufziehschlüssel und Taschenuhr), als
+   Nächstes die Wüste ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
    eingebauter Bauplan und als .litematic) sind fertig.

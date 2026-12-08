@@ -675,42 +675,55 @@ final class DungeonSite {
     }
 
     /**
-     * Das Uhrwerk (seit 3.3.6): links und rechts des Wegs je ein großes Zahnrad, hochkant (Nabe aus Uhrwerk, Speichen und Kranz aus Kupfer,
-     * zwölf Zähne), vor dem Tor zwei Schlote aus Kupfer, aus denen Dampf steigt, und am Weg Laternen auf Bronzepfosten.
+     * Das Uhrwerk (seit 3.3.6): links und rechts des Tors je ein großes Zahnrad, elf Blöcke hoch und hochkant vor den Flügelmauern (die
+     * Nabe aus Uhrwerk in einem Ring aus Bronze, vier Speichen aus Bronze – links gerade, rechts schräg –, ein runder Kranz aus Kupfer
+     * mit zwölf Zähnen), daneben zwei Schlote aus Kupfer, aus denen Dampf steigt, und am Weg Laternen auf Bronzepfosten.
      */
     private static void clockwork(VillageBuilder b) {
-        BlockState copper = Blocks.CUT_COPPER.waxed().weathered().defaultBlockState();
-        for (int cx : new int[] {-7, 7}) {
-            int cz = 5;
-            int cy = 3;
-            for (int dx = -3; dx <= 3; dx++) {
-                for (int dy = -3; dy <= 3; dy++) {
-                    int ax = Math.abs(dx);
-                    int ay = Math.abs(dy);
-                    int ring = Math.max(ax, ay);
-                    BlockState state;
-                    if (ring == 0) {
-                        state = ClockTower.CLOCKWORK.get().defaultBlockState();
-                    } else if (ring == 1) {
-                        if (ax != 0 && ay != 0) {
-                            continue;
+        BlockState rim = Blocks.CUT_COPPER.waxed().exposed().defaultBlockState();
+        BlockState tooth = Blocks.COPPER_BLOCK.waxed().exposed().defaultBlockState();
+        BlockState bronze = ClockTower.CLOCK_BRONZE.base().get().defaultBlockState();
+        BlockState hub = ClockTower.CLOCKWORK.get().defaultBlockState();
+        for (int side : new int[] {-1, 1}) {
+            int cx = 9 * side;
+            int cy = 5;
+            int cz = 1;
+            double spokes = side < 0 ? 0.0 : Math.PI / 4.0;
+            for (int dx = -5; dx <= 5; dx++) {
+                for (int dy = -5; dy <= 5; dy++) {
+                    double r = Math.sqrt(dx * dx + dy * dy);
+                    double a = Math.atan2(dy, dx);
+                    // (wie weit bis zur Mitte des nächsten Zahns – alle 30° – und der nächsten Speiche – alle 90°)
+                    double t = a / (Math.PI / 6.0);
+                    double offTooth = Math.abs(t - Math.round(t)) * 30.0;
+                    double s = (a - spokes) / (Math.PI / 2.0);
+                    double offSpoke = Math.abs(s - Math.round(s)) * 90.0;
+                    BlockState state = null;
+                    if (r < 0.5) {
+                        state = hub;
+                    } else if (r < 1.5) {
+                        state = bronze;
+                    } else if (r < 3.4) {
+                        if (offSpoke < 12.0) {
+                            state = bronze;
                         }
-                        state = Blocks.CHISELED_COPPER.waxed().weathered().defaultBlockState();
-                    } else if (ring == 2 || Math.min(ax, ay) == 0 || Math.min(ax, ay) == 2) {
-                        state = copper;
-                    } else {
-                        continue;
+                    } else if (r < 4.5) {
+                        state = rim;
+                    } else if (r < 5.6 && offTooth < 9.0) {
+                        state = tooth;
                     }
-                    b.set(cx + dx, cy + dy, cz, state);
+                    if (state != null) {
+                        b.set(cx + dx, cy + dy, cz, state);
+                    }
                 }
             }
         }
-        // die Schlote: drei Kupferblöcke, obenauf ein Feuer, dessen Rauch wie Dampf aufsteigt
-        for (int x : new int[] {-5, 5}) {
+        // die Schlote neben den Zahnrädern: drei Kupferblöcke, obenauf ein Feuer, dessen Rauch wie Dampf aufsteigt
+        for (int x : new int[] {-14, 14}) {
             for (int y = 0; y < 3; y++) {
-                b.set(x, y, 1, Blocks.COPPER_BLOCK.waxed().exposed().defaultBlockState());
+                b.set(x, y, 3, Blocks.COPPER_BLOCK.waxed().exposed().defaultBlockState());
             }
-            b.set(x, 3, 1, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.SIGNAL_FIRE, true));
+            b.set(x, 3, 3, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.SIGNAL_FIRE, true));
         }
         // Laternen auf Bronzepfosten am Weg
         for (int z : new int[] {4, 8}) {
