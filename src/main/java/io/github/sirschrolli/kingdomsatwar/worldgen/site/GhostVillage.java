@@ -436,9 +436,11 @@ public final class GhostVillage {
                     }
                 }
             }
-            for (int y = 0; y <= 3; y++) {
+            for (int y = 0; y <= 4; y++) {
                 for (int[] p : new int[][] {{x0, z0}, {x1, z0}, {x0, z1}, {x1, z1}}) {
-                    this.b.set(p[0], y, p[1], this.dark.logY());
+                    if (y <= 2 || p[1] == z1) {
+                        this.b.set(p[0], y, p[1], this.dark.logY());
+                    }
                 }
             }
             for (int x = x0 + 1; x < x1; x++) {
@@ -452,15 +454,17 @@ public final class GhostVillage {
                 this.b.set(x0, 0, z, this.stone(x0, 0, z, Blocks.COBBLESTONE, Blocks.MOSSY_COBBLESTONE, 0.35f));
                 this.b.set(x1, 0, z, this.stone(x1, 0, z, Blocks.COBBLESTONE, Blocks.MOSSY_COBBLESTONE, 0.35f));
             }
-            // das Pultdach, zum Teil herabgefallen
+            // das Pultdach (nach hinten ansteigend), zum Teil herabgefallen
             for (int x = x0 - 1; x <= x1 + 1; x++) {
                 for (int z = z0 - 1; z <= z1 + 1; z++) {
-                    if (Kit.smooth(this.b, x, z, 2.0, 43) < 0.33) {
+                    if (Kit.smooth(this.b, x, z, 2.0, 43) < 0.3) {
                         continue;
                     }
-                    this.b.set(x, 4, z, this.dark.slab(SlabType.BOTTOM));
+                    this.b.set(x, 3 + (z - z0 + 1) / 3, z, this.dark.stair(Direction.SOUTH, Half.BOTTOM));
                 }
             }
+            this.b.set(x0 + 1, 0, z0 + 1, this.dark.stair(Direction.SOUTH, Half.BOTTOM));
+            this.b.set(x1 - 1, 0, z0, this.dark.slab(SlabType.BOTTOM));
             this.b.set(8, 0, 8, Blocks.DAMAGED_ANVIL.defaultBlockState().setValue(AnvilBlock.FACING, Direction.EAST));
             this.b.set(10, 0, 10, Blocks.BLAST_FURNACE.defaultBlockState().setValue(AbstractFurnaceBlock.FACING, Direction.NORTH));
             this.b.set(7, 0, 10, Blocks.GRINDSTONE.defaultBlockState().setValue(GrindstoneBlock.FACE, AttachFace.FLOOR)

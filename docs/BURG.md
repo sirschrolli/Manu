@@ -490,3 +490,43 @@ Karte, sonst „verblasst“). Texte `datagen/ExpeditionLang` (Blatt, Karten, Gr
 Grab, die Zelte), `expedition_trail` (Planung gleich und in der Weite, die Karte mit dem roten X am zweiten Lager, das Lager entsteht,
 sobald sein Gelände geladen ist), `expedition_loot` (immer genau ein Bruchstück, keins in den Vorräten, Kristalle selten). Vorführung:
 `expedition`.
+
+## Das Geisterdorf (3.3.11)
+
+**Das Dorf** `worldgen/site/GhostVillage` (`SiteKind.GHOST_VILLAGE`, Merkmal `kingdomsatwar:has_site/ghost_village`: dunkler Wald,
+Bleicher Garten, alter Birkenwald, Wald, Taiga, alte Fichtentaiga, Ebene, Nebelmoor; Feld 40 Chunks, Abstand 13): `Kit.land` (Umkreis
+18, höchstens 5 Höhenunterschied), `Kit.pad` 23,5; (0, 0) ist der Brunnen. Der Boden: altes Pflaster um den Brunnen (Bruchstein,
+bemooster Bruchstein, Kies), Wege zu den Türen (`onPath`: Strecken, je ein Block breit), grobe Erde und Moos nach `Kit.smooth`. Der
+Brunnen fünf Blöcke tief mit Wasser über Schlamm, darüber zwei Pfosten, ein halbes Dach und eine Kette. Die Häuser (`house`):
+Grund aus bemoostem Bruchstein, `Kit.timber` (Fichtenbretter zwischen Balken aus Schwarzeiche), Fensterlöcher alle drei Blöcke,
+zufällige Löcher, die Tür als Loch, Satteldach aus Schwarzeiche (Traufe auf Höhe 3) mit eingesunkener Seite (`collapse`),
+`Kit.crumble`, Spinnweben: das Haus des Schultheißen (Tisch, Stuhl, Bett, Truhe), die Backstube (Räucherofen in Ziegeln, Schornstein
+durchs Dach, Heu, Fass, Tisch), das Wohnhaus (zwei Betten, Truhe, Blumentopf). Die Schmiede offen nach vorn mit Pultdach aus
+Stufen (nach hinten ansteigend, mit Löchern), Amboss (beschädigt), Hochofen, Schleifstein, Löschtrog, Kette. Die Kapelle (x −4..4,
+z −19..−8) aus Steinziegeln (bemoost nach Rauschen), Tür mit Rundbogen, hohe Fenster, ein Kreuzfenster im Norden, Schieferdach
+(`gableAlongZ`) in der Mitte eingestürzt (Trümmer am Boden), Bänke (`Kit.chair`, Blick zum Altar), der Altar mit kalten Kerzen und
+einer Wither-Rose im Topf, der Opferstock (`chests/site/ghost_chapel`). Der Glockenstuhl (`BELL`, x 7, y 3, z −8): zwei Pfosten,
+Balken, Brett, die Glocke an der Decke (vom Boden zu läuten). Der Friedhof mit lückenhaftem Zaun, vier Grabsteinen (Mauern), Gräbern
+aus grober und durchwurzelter Erde, Kerzen und einem toten Baum. Das Schild „Nebelgrund – verlassen –“ (`sign.kingdomsatwar.ghost_village.*`).
+Truhen und Fass in den Häusern: `chests/site/ghost_village` (Kerzen, Faden, Knochen, Papier, ein Buch, Weizen, Flaschen,
+Eisenklümpchen, Kürbiskerne, selten eine Uhr oder ein Namensschild, ein paar Münzen). **Die Geister** `entity/ghost/VillageGhost`
+(`registry/Ghosts`: `village_ghost`, Spawn-Ei): `role` 0..4 (Schultheiß, Bäckerin, Schmied, Kind, Pfarrer) und `home` aus
+`GhostVillage.HOMES`; unverwundbar, bleibt, ohne Schwerkraft und Zusammenstoß (`noPhysics`), ohne Schritt. `night()` (draußen
+dunkel; für Tests und Vorführungen `forceNight`) bestimmt `DATA_SHOWN`: bei Tag unsichtbar, nicht zu greifen, still an seinem Platz;
+nachts schwebt er um ihn (2,2 Blöcke, durch Wände), sieht Spieler an, und kommt einer auf 5 Blöcke heran (alle Minute wieder,
+ansprechen geht immer), erzählt er (`begin`): drei Sätze `ghost.kingdomsatwar.<rolle>.<1–3>` im Abstand von 70 Ticks an alle in 16
+Blöcken (`ghost.kingdomsatwar.says`, ein Seelenseufzer dazu). Wer am Ende in Hörweite ist, hat ihn gehört (`world/ghost/GhostStories`:
+Spieler-Anhang `ghost_stories`, Bit je Geist, bleibt nach dem Tod; alle fünf: Erfolg `adventure/ghost_stories`). **Die Glocke**
+`world/ghost/GhostBell`: Läutet eine Glocke (Spieler, Pfeil – `VanillaGameEvent` `BLOCK_CHANGE` an einer `BellBlock`), hören sie alle
+Geister in 48 Blöcken, für die es Nacht ist; hat einer der Spieler ringsum alle fünf gehört, nimmt jeder Abschied (`farewell`: das
+Lebewohl `.farewell`, 70 Ticks Aufstieg und Verblassen mit Seelenfunken, dann 12 Erfahrung und fort), alle ringsum bekommen
+`adventure/ghost_rest`; sonst sagt der Pfarrer `ghost.kingdomsatwar.not_yet`. **Das Bild** `client/renderer/GhostRenderer`:
+Menschen-Modell der Bürger mit den Teilen je Rolle (Mütze mit Feder, hohe Mütze und Schürze, Lederschürze, Gugel, Gewand),
+`entityTranslucent`, Tönung Blauweiß mit Deckkraft 170 (beim Abschied bis 0), Licht 15, kein Schatten, eine Handbreit über dem Boden,
+sacht auf und ab, das Kind auf 0,62 verkleinert; Texturen `tools/ghost_textures.py` (die Maler der Dorfbewohner, dann Blauweiß nach
+Helligkeit, hohle Augen mit hellem Funken, von den Knien und am Saum abwärts verblassend), Spawn-Ei `tools/items_eggs.py`. Texte
+`datagen/GhostLang`, Ort `geisterdorf`. Erfolge `adventure/ghost_village` (finden), `adventure/ghost_stories`, `adventure/ghost_rest`.
+Spieltests `ghost_village` (fünf Geister mit allen Rollen und Plätzen, die Glocke, Beute in Häusern und Kapelle, das Schild),
+`ghost_story` (bei Tag unsichtbar und still, nachts zu sehen; erzählt dem, der herankommt; danach gilt er als gehört), `ghost_bell`
+(weit fort von den anderen Tests: zu früh geläutet bleiben sie, danach nehmen sie Abschied und vergehen, der Erfolg). Vorführung:
+`geisterdorf`.

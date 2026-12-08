@@ -8,6 +8,13 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.3.11 – Das Geisterdorf.** In dunklen und alten Wäldern, in der Taiga, auf Ebenen und im Nebelmoor liegt hier und da
+> **Nebelgrund**, ein Dorf, das in einer Herbstnacht im Nebel starb: der Brunnen auf altem Pflaster, die Ruinen der Häuser mit
+> eingesunkenen Dächern, die Kapelle, der Glockenstuhl und der Friedhof. Bei Tag ist es still. Nachts gehen seine fünf **Geister** um –
+> der Schultheiß, die Bäckerin, der Schmied, das Kind und der Pfarrer –, bleich und halb durchsichtig, jeder an seinem Platz. Wer ihnen
+> nahe kommt, dem erzählen sie ihre Geschichte, Satz für Satz. Und wer alle fünf gehört hat und nachts die **Glocke** läutet, bringt sie
+> zur Ruhe: Sie sagen Lebewohl und steigen auf.
+>
 > **3.3.10 – Die verschollene Expedition.** In Wäldern, Taigas, Ebenen und auf Bergwiesen steht hier und da das verlassene
 > **Basislager** einer Expedition: Zelte mit Feldbetten, eine kalte Feuerstelle, die grüne Flagge mit der Weltkugel und auf einem
 > Lesepult das Tagebuch des Kartografen **Aldric Weißdorn**, der den Thron der alten Könige suchte. In der Truhe liegt sein
@@ -715,6 +722,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Geisterdorf** (seit 3.3.11): Nebelgrund in dunklen Wäldern, Wäldern, alten Birken- und Fichtenwäldern, der Taiga, auf Ebenen, im Bleichen Garten und im Nebelmoor – der Brunnen auf altem Pflaster, die verfallenen Fachwerkhäuser (Haus des Schultheißen, Backstube mit Ziegelofen, Wohnhaus), die offene Schmiede mit Amboss und Esse, die Kapelle mit eingestürztem Schieferdach, Bänken, Altar und Opferstock, der Glockenstuhl und der Friedhof mit totem Baum, ausgehöhlte Kürbisse, Spinnweben, ein Schild am Weg; fünf Geister (Schultheiß, Bäckerin, Schmied, Kind, Pfarrer), bei Tag unsichtbar, nachts bleich, halb durchsichtig und leuchtend, schweben um ihren Platz (auch durch Wände) und erzählen dem, der herankommt oder sie anspricht, ihre Geschichte in drei Sätzen; wer alle fünf gehört hat und nachts die Glocke läutet, bringt sie zur Ruhe (Lebewohl, Aufstieg, etwas Erfahrung); zu früh geläutet, bittet der Pfarrer, erst allen zuzuhören; drei Erfolge; Geister-Spawn-Ei | ✅ fertig |
 | **Verschollene Expedition** (seit 3.3.10): das Basislager der Expedition des Kartografen Aldric Weißdorn in Wäldern, Taigas, Ebenen, Bergwiesen, verschneiten Ebenen und den Königsauen – zwei Zelte mit Feldbetten, Fässern und Heu, eine kalte Feuerstelle mit Kochkessel, Aldrics Ecke mit Truhe, Kartentisch und Lesepult (darauf der erste Teil seines Tagebuchs), die Flagge der Expedition (weiße Weltkugel auf Grün), Brennholz, ausgetretener Boden; in der Truhe das Kartenblatt (Rechtsklick: entziffern – eine Karte mit dem roten X am nächsten Lager); die Spur führt über vier Lager, je gut 170 bis 230 Blöcke weiter, um Wasser herum, und jedes Lager entsteht erst, wenn sein Gelände geladen ist: das Lager im Regen (Schlamm, Pfützen, ein eingestürztes Zelt, ein Karren mit gebrochenem Rad), das Lager in Eile (zerrissenes Zelt voller Spinnweben, ein Grab mit Schild, die Gebeine eines Lasttiers), das letzte Lager in der Höhlung unter einem überhängenden Felsen (Aldrics Schädel, kalte Kerzen, das letzte Tagebuch und immer genau ein Bruchstück der Krone der alten Könige, dazu Gold, Edelsteine und manchmal ein Kristall); Tagebuch in vier Teilen mit zusammen neun Seiten | ✅ fertig |
 | **Archäologie** (seit 3.3.9): Ausgrabungen der alten Königreiche auf Wiesen, Ebenen, Savannen, in der Wüste und auf den Tafelbergen – ein Grabungsschnitt drei Blöcke tief mit den Schichten der Erde in den Wänden (je nach Boden Gras, grobe Erde und Kies; Sand, Sandstein und orangefarbener Ton; roter Sand und zweierlei Ton), unten ein Mosaik mit einem Stern aus glasierter Keramik, eine Grundmauer, ein Säulenfuß, Krüge und ein Grab; ringsum Geländer mit Laternen, Zelt mit Vorräten, Abraumhaufen mit Sieb, Lagerfeuer und der Feldtisch des Archäologen; zwölf Fundstellen (verdächtiger Kies bzw. Sand, zwei mit den selteneren Funden), auch drei in jeder Dünenruine; Funde: alte Münzen, sechs Tontafeln mit Titel und der Geschichte der alten Könige, die bemalte Statuette (zum Aufstellen), die vier Bruchstücke der Krone (Reif, Zacke, Edelstein, Lilie – im Mittel etwa eines je Grabung), aus ihnen die Krone der alten Könige (auf dem Kopf zu tragen, aufzustellen); der Archäologe (drei Gesichter) kauft alte Münzen, Tontafeln und Statuetten und verkauft Pinsel und Karten zu einer anderen Grabung | ✅ fertig |
 | **Sandstürme und wandernde Dünen** (seit 3.3.8): Sandsturm in Wüste und Tafelbergen, wenn es anderswo regnet – ein ockerfarbener Dunst (auf den Tafelbergen rötlich; in den Böen zehn Blöcke Sicht, in den Pausen gut zwanzig, im Gewitter ein Viertel weniger), Körner und Schwaden im Wind (der jeden Tag aus einer anderen Richtung weht), heulender Wind; unter Dach und unter der Erde legt er sich, am Rand der Wüste wird er dünner; Wesen im Sturm spüren nur ein Viertel so weit, verlieren die Spur von allem über acht Blöcke und irren mit dem Wind umher (zahme Tiere, Reittiere, Leute und Wesen mit viel Leben nicht); Dünenruinen in der Wüste in vier Bauweisen (Säulenhalle, Gehöft mit Palme und Brunnen, Obelisk hinter einem Pylontor mit Sphingen, Zisterne mit Gewölbe) mit einer kargen Truhe und Krügen, mal frei, mal unter einer Sicheldüne aus Flugsand, aus der nur die höchsten Steine ragen; nach jedem Sturm wandern die Dünen um die Spieler (zugedeckte Ruinen liegen zu zwei Dritteln frei, über freie wandert knapp zur Hälfte eine Düne – nie über jemanden, der darin steht) | ✅ fertig |
@@ -793,6 +801,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Das Geisterdorf (3.3.11): Nebelgrund bei Tag mit dem Brunnen, den verfallenen Häusern, der Schmiede und der Kapelle im dunklen Wald; bei Nacht leuchten der Schultheiß am Brunnen und der Schmied in seiner Schmiede; die Bäckerin erzählt in ihrer Backstube ihre Geschichte (im Chat ihre drei Sätze); der Pfarrer vor dem Altar der verfallenen Kapelle; das Kind am Bett im Wohnhaus; die Glocke hat geläutet, der Schultheiß löst sich in Seelenfunken auf, im Chat das Lebewohl der Geister](docs/bilder/geisterdorf_3_3_11.jpg)
 ![Die verschollene Expedition (3.3.10): das Basislager am Waldrand mit den Zelten, der Feuerstelle, der grünen Flagge und Aldrics Ecke mit Truhe, Kartentisch und Lesepult; das Lager im Regen mit Schlamm, Pfützen und einem eingestürzten Zelt; das Lager in Eile in der Taiga mit dem zerrissenen Zelt, dem Grab und den Gebeinen eines Lasttiers; das letzte Lager in der Höhlung unter dem Felsen mit Aldrics Schädel, seiner Truhe und kalten Kerzen; zwei Seiten aus Aldrics letztem Tagebuch; die entzifferte Karte mit dem roten X](docs/bilder/expedition_3_3_10.jpg)
 ![Archäologie (3.3.9): eine Ausgrabung auf der Wiese mit dem Grabungsschnitt, dem Zelt, dem Abraumhaufen und dem Feldtisch unter dem Sonnendach; im Schnitt der Mosaikboden mit dem blau-goldenen Stern, die Grundmauer, ein Säulenfuß und Krüge, Falko mit dem Pinsel; der Archäologe mit Tropenhelm, Brille und rotem Halstuch an seinem Feldtisch; die Funde in einer kleinen Ausstellung – die Krone der alten Könige und die bemalte Statuette auf Sockeln, an der Wand die alte Münze, eine Tontafel und die vier Bruchstücke; Brunhild trägt die Krone und hält die Statuette; dieselbe Grabung in der Wüste](docs/bilder/ausgrabung_3_3_9.jpg)
 ![Sandstürme und wandernde Dünen (3.3.8): vor dem Sturm liegt die Säulenhalle frei, daneben eine Düne, aus der die goldene Spitze eines Obelisken ragt; im Sandsturm ist Falko zwischen den Säulen kaum zu sehen, alles verschwimmt in ockerfarbenem Dunst; nach dem Sturm ist die Halle unter einer Düne verschwunden und der Obelisk liegt frei; das Pylontor mit der geflügelten Sonne und dem blau-orangen Band, dahinter der Obelisk; die Säulenhalle mit gestürzten Säulen, Altar und Stele; das Gehöft mit Hofmauer, Kammern und Palme](docs/bilder/sandsturm_3_3_8.jpg)
@@ -1003,6 +1012,26 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.3.11: Das Geisterdorf
+
+**Nebelgrund.** In dunklen Wäldern, Wäldern, alten Birken- und Fichtenwäldern, der Taiga, auf Ebenen, im Bleichen Garten und im
+Nebelmoor liegt hier und da ein verlassenes Dorf: Nebelgrund, das in einer Herbstnacht im Nebel starb. Um den Brunnen auf dem alten Pflaster stehen das Haus
+des Schultheißen, die Backstube mit ihrem Ziegelofen und dem Schornstein, ein Wohnhaus und die offene Schmiede – Fachwerk voller
+Löcher, die Dächer eingesunken, überall Spinnweben. Im Norden die Kapelle aus bemoosten Steinziegeln, ihr Schieferdach in der Mitte
+eingestürzt; drinnen Bänke, der Altar mit kalten Kerzen und der Opferstock. Daneben der Glockenstuhl und der Friedhof mit vier
+Gräbern und einem toten Baum; am Weg ins Dorf ein Schild. Ausgehöhlte Kürbisse grinsen zwischen den Ruinen.
+
+**Die Geister.** Bei Tag ist Nebelgrund still. Nachts gehen seine fünf Geister um – **der Schultheiß** am Brunnen, **die Bäckerin**
+an ihrem Ofen, **der Schmied** an seinem Amboss, **das Kind** im Wohnhaus und **der Pfarrer** vor dem Altar –, bleich, halb
+durchsichtig und von innen leuchtend, und schweben um ihren Platz, auch durch Wände hindurch. Wer ihnen nahe kommt (oder sie
+anspricht), dem erzählen sie ihre Geschichte: drei Sätze, einer nach dem anderen. Zusammen erzählen sie, was in jener Nacht geschah –
+und wie sie Ruhe finden könnten.
+
+**Die Glocke.** Wer alle fünf gehört hat und nachts die Glocke im Glockenstuhl läutet, bringt sie zur Ruhe: Jeder sagt Lebewohl, steigt
+auf und vergeht in Seelenfunken, und zurück bleibt ein wenig Erfahrung. Läutet man zu früh, bittet der Pfarrer, erst allen
+zuzuhören. Erfolge: *Wo der Nebel wohnt* (ein Geisterdorf finden), *Geistergeschichten* (alle fünf hören) und *Ruhe in Frieden* (die
+Glocke für sie läuten).
 
 ### Neu in 3.3.10: Die verschollene Expedition
 
@@ -8118,8 +8147,9 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    mit Aufziehsoldaten, Zahnradrollern und Sprungfedern, dem Messingwächter und dem Uhrmacher, Aufziehschlüssel und Taschenuhr), seit
    3.3.7 Treibsand in der Wüste und Morast in den Sümpfen, seit 3.3.8 Sandstürme (Sicht fast null, verirrte Wesen) und wandernde
    Dünen über den Dünenruinen, seit 3.3.9 die Archäologie (Ausgrabungen mit dem Archäologen, Tontafeln, die Krone der alten Könige),
-   seit 3.3.10 die verschollene Expedition (eine Spur verlassener Lager bis zu Aldrics letztem Tagebuch), als Nächstes das
-   Geisterdorf ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
+   seit 3.3.10 die verschollene Expedition (eine Spur verlassener Lager bis zu Aldrics letztem Tagebuch), seit 3.3.11 das
+   Geisterdorf (Nebelgrund, dessen fünf Geister nachts ihre Geschichte erzählen, bis jemand die Glocke für sie läutet)
+   ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
    eingebauter Bauplan und als .litematic) sind fertig.

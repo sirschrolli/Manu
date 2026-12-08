@@ -421,6 +421,8 @@ final class Showcase {
                         ArchaeologyShowcase.ausgrabung(steps);
                     } else if (scene.equals("expedition")) {
                         ExpeditionShowcase.expedition(steps);
+                    } else if (scene.equals("geisterdorf")) {
+                        GhostShowcase.geisterdorf(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {
