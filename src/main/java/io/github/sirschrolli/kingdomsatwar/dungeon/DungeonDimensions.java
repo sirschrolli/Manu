@@ -79,6 +79,10 @@ public final class DungeonDimensions {
             case NEST -> new Look(0x12160E, 7.0f, 64.0f, 0x9AAE86, 0.07f,
                     List.of(new AmbientParticle(ParticleTypes.WHITE_ASH, 0.0016f), new AmbientParticle(ParticleTypes.SPORE_BLOSSOM_AIR, 0.0012f)),
                     SoundEvents.MUSIC_BIOME_DRIPSTONE_CAVES, SoundEvents.AMBIENT_CAVE, BlockTags.INFINIBURN_OVERWORLD, 0x4A6A3A);
+            // seit 3.3.5: die Pilzhöhle – feuchter, bläulicher Dunst, Sporen und Leuchtsporen treiben, die Musik der üppigen Höhlen
+            case FUNGAL -> new Look(0x101A1C, 7.0f, 60.0f, 0x7AB8A8, 0.08f,
+                    List.of(new AmbientParticle(ParticleTypes.SPORE_BLOSSOM_AIR, 0.0024f), new AmbientParticle(ParticleTypes.WHITE_ASH, 0.0012f)),
+                    SoundEvents.MUSIC_BIOME_LUSH_CAVES, SoundEvents.AMBIENT_CAVE, BlockTags.INFINIBURN_OVERWORLD, 0x3A6A6A);
         };
     }
 

@@ -136,9 +136,15 @@ public final class DungeonSpoils {
      */
     public static final DeferredItem<io.github.sirschrolli.kingdomsatwar.dungeon.spoils.VenomFangItem> VENOM_FANG = weapon("venom_fang",
             io.github.sirschrolli.kingdomsatwar.dungeon.spoils.VenomFangItem::new, p -> p.sword(DAGGER_MATERIAL, 1.5f, -1.6f).rarity(Rarity.EPIC));
+    /**
+     * Seit 3.3.5: Sporenkeule (Pilzhöhle) – eine schwere Keule aus versteinertem Pilzstiel mit einem harten Hut als Kopf: Sporen schwächen,
+     * wen sie trifft, und wer unter ihr fällt, dessen Sporen heilen den Träger und die Gefährten ringsum.
+     */
+    public static final DeferredItem<io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SporeClubItem> SPORE_CLUB = weapon("spore_club",
+            io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SporeClubItem::new, p -> p.sword(DAGGER_MATERIAL, 4.5f, -3.0f).rarity(Rarity.EPIC));
 
     public static List<DeferredItem<? extends Item>> weapons() {
-        return List.of(CRYPT_BLADE, FROST_SPEAR, TIDE_ANCHOR, GRAVE_SICKLE, EMBER_HAMMER, RIME_BOW, TIDE_DAGGER, KHOPESH, VENOM_FANG);
+        return List.of(CRYPT_BLADE, FROST_SPEAR, TIDE_ANCHOR, GRAVE_SICKLE, EMBER_HAMMER, RIME_BOW, TIDE_DAGGER, KHOPESH, VENOM_FANG, SPORE_CLUB);
     }
 
     /** Der Chepesch: Schaden und Tempo wie ein Schwert (etwas langsamer), dazu der halbe Schwunghieb. */
@@ -179,6 +185,8 @@ public final class DungeonSpoils {
             case TOMB -> List.of(KHOPESH.get(), AccessoryItems.get(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.SCARAB_AMULET));
             // seit 3.3.4: der Giftzahn und der Ring der Weberin
             case NEST -> List.of(VENOM_FANG.get(), AccessoryItems.get(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.WEAVER_RING));
+            // seit 3.3.5: die Sporenkeule und das Myzelamulett
+            case FUNGAL -> List.of(SPORE_CLUB.get(), AccessoryItems.get(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.MYCEL_AMULET));
         };
     }
 
@@ -237,15 +245,19 @@ public final class DungeonSpoils {
     /** Seit 3.3.4: die Spinnenkönigin, Endgegner des Spinnennests. */
     public static final DeferredBlock<DungeonTrophyBlock> SPIDER_QUEEN_TROPHY = trophy("spider_queen_trophy",
             () -> io.github.sirschrolli.kingdomsatwar.registry.ModEntities.SPIDER_QUEEN.get());
+    /** Seit 3.3.5: die Myzelmutter, Endgegnerin der Pilzhöhle. */
+    public static final DeferredBlock<DungeonTrophyBlock> MYCELIUM_MOTHER_TROPHY = trophy("mycelium_mother_trophy",
+            () -> io.github.sirschrolli.kingdomsatwar.registry.ModEntities.MYCELIUM_MOTHER.get());
 
     public static List<DeferredBlock<DungeonTrophyBlock>> trophies() {
-        return List.of(CRYPT_KING_TROPHY, RUNE_WARDEN_TROPHY, TROLL_FATHER_TROPHY, GHOST_CAPTAIN_TROPHY, SAND_PHARAOH_TROPHY, SPIDER_QUEEN_TROPHY);
+        return List.of(CRYPT_KING_TROPHY, RUNE_WARDEN_TROPHY, TROLL_FATHER_TROPHY, GHOST_CAPTAIN_TROPHY, SAND_PHARAOH_TROPHY, SPIDER_QUEEN_TROPHY,
+                MYCELIUM_MOTHER_TROPHY);
     }
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DungeonTrophyBlockEntity>> TROPHY_ENTITY =
             ModBlockEntities.BLOCK_ENTITIES.register("dungeon_trophy", () -> new BlockEntityType<>(DungeonTrophyBlockEntity::new,
                     CRYPT_KING_TROPHY.get(), RUNE_WARDEN_TROPHY.get(), TROLL_FATHER_TROPHY.get(), GHOST_CAPTAIN_TROPHY.get(),
-                    SAND_PHARAOH_TROPHY.get(), SPIDER_QUEEN_TROPHY.get()));
+                    SAND_PHARAOH_TROPHY.get(), SPIDER_QUEEN_TROPHY.get(), MYCELIUM_MOTHER_TROPHY.get()));
 
     /** Goldkelch: ein schwerer Kelch mit Rubinen. */
     public static final DeferredBlock<TreasureBlock> GOLDEN_CHALICE = treasure("golden_chalice", TreasureBlock.Kind.CHALICE);

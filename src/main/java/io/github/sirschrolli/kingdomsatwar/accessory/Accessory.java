@@ -103,7 +103,12 @@ public enum Accessory {
      * Seit 3.3.4: Ring der Weberin (Spinnennest): Spinnennetze halten dich nicht auf, Gift wirkt nicht (außer von Bossen), und du fällst
      * sanfter – wie an einem Faden.
      */
-    WEAVER_RING("weaver_ring", AccessorySlot.RING, Rarity.EPIC, SAFE_FALL, 4.0);
+    WEAVER_RING("weaver_ring", AccessorySlot.RING, Rarity.EPIC, SAFE_FALL, 4.0),
+    /**
+     * Seit 3.3.5: Myzelamulett (Pilzhöhle): +2 Leben; wer auf Erde, Moos, Myzel oder Gras steht, heilt langsam (das Geflecht unter ihm
+     * nährt ihn), und Übelkeit wirkt nicht (außer von Bossen).
+     */
+    MYCEL_AMULET("mycel_amulet", AccessorySlot.NECKLACE, Rarity.EPIC, MAX_HEALTH, 2.0);
 
     private final String id;
     private final AccessorySlot slot;
@@ -143,7 +148,7 @@ public enum Accessory {
     public boolean dungeon() {
         return switch (this) {
             case TRAP_FINDER_AMULET, MIRROR_RING, TRUTH_TALISMAN, DEATHWATCH_RING, FORGE_HEART, FROST_HEART, ABYSS_PEARL, SCARAB_AMULET,
-                    WEAVER_RING -> true;
+                    WEAVER_RING, MYCEL_AMULET -> true;
             default -> false;
         };
     }

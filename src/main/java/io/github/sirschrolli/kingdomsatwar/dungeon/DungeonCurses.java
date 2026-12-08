@@ -441,6 +441,7 @@ public final class DungeonCurses {
             case SUNKEN -> io.github.sirschrolli.kingdomsatwar.registry.ModEntities.DROWNED.get();
             case TOMB -> io.github.sirschrolli.kingdomsatwar.registry.ModEntities.HUSK.get();
             case NEST -> io.github.sirschrolli.kingdomsatwar.registry.ModEntities.SPIDER.get();
+            case FUNGAL -> io.github.sirschrolli.kingdomsatwar.registry.ModEntities.SHROOM_WALKER.get();
         };
         Mob mob = type.create(level, EntitySpawnReason.EVENT);
         if (mob == null) {

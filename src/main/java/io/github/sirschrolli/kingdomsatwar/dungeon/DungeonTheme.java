@@ -24,7 +24,9 @@ import org.jspecify.annotations.Nullable;
  *     <li>{@link #TOMB} (seit 3.3.3) – das Sandgrab: Sandstein, Gold und tiefes Blau, Sarkophage, Urnen und rieselnder Sand – unter
  *     den Wüsten;</li>
  *     <li>{@link #NEST} (seit 3.3.4) – das Spinnennest: Wurzeln, Erde und Seide, Netze von Wand zu Wand, Eiersäcke und Kokons – unter
- *     den dunklen Wäldern und Dschungeln.</li>
+ *     den dunklen Wäldern und Dschungeln;</li>
+ *     <li>{@link #FUNGAL} (seit 3.3.5) – die Pilzhöhle: Myzel, Moos und feuchter Stein, Riesenpilze, Leuchtpilze und Sporen in der Luft
+ *     – unter den Pilzinseln und den alten Taigas.</li>
  * </ul>
  */
 public enum DungeonTheme implements StringRepresentable {
@@ -33,7 +35,8 @@ public enum DungeonTheme implements StringRepresentable {
     ICE("ice"),
     SUNKEN("sunken"),
     TOMB("tomb"),
-    NEST("nest");
+    NEST("nest"),
+    FUNGAL("fungal");
 
     public static final com.mojang.serialization.Codec<DungeonTheme> CODEC = StringRepresentable.fromEnum(DungeonTheme::values);
 

@@ -8,6 +8,7 @@ import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonPlan.Link;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonPlan.Room;
 import io.github.sirschrolli.kingdomsatwar.loot.ModLootTables;
 import io.github.sirschrolli.kingdomsatwar.registry.Dungeons;
+import io.github.sirschrolli.kingdomsatwar.registry.FungalGear;
 import io.github.sirschrolli.kingdomsatwar.registry.Mirrors;
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
@@ -29,6 +30,8 @@ import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.CandleBlock;
+import net.minecraft.world.level.block.HangingMossBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.LecternBlock;
@@ -527,6 +530,7 @@ public final class DungeonFurnisher {
             case SUNKEN -> DyeColor.CYAN;
             case TOMB -> DyeColor.YELLOW;
             case NEST -> DyeColor.LIGHT_GRAY;
+            case FUNGAL -> DyeColor.GREEN;
         };
     }
 
@@ -1002,6 +1006,20 @@ public final class DungeonFurnisher {
                     default -> this.lostCamp(x0, y0, z0, center);
                 }
                 this.nestWebs(room, x0, y0, z0, h);
+            }
+            // seit 3.3.5: die Pilzhöhle
+            case FUNGAL -> {
+                switch (v) {
+                    case 0 -> this.giantGrove(x0, y0, z0, h, center);
+                    case 1 -> this.sporeChamber(x0, y0, z0, h, center);
+                    case 2 -> this.glowGrotto(x0, y0, z0, center);
+                    case 3 -> this.witchKitchen(room, x0, y0, z0);
+                    case 4 -> this.mushroomFarm(x0, y0, z0, center);
+                    case 5 -> this.mossPool(x0, y0, z0, center);
+                    case 6 -> this.myceliumVeil(x0, y0, z0, h);
+                    default -> this.lostForager(x0, y0, z0, center);
+                }
+                this.fungalGrowth(x0, y0, z0, h);
             }
         }
         if (this.random.nextInt(3) == 0) {
@@ -1626,6 +1644,271 @@ public final class DungeonFurnisher {
             if (this.b.get(x, top, z).isAir() && !this.b.get(x, top + 1, z).isAir()) {
                 this.set(x, top, z, Blocks.COBWEB);
             }
+        }
+    }
+
+    // ---- Pilzhöhle (seit 3.3.5)
+
+    /** Ein Riesenpilz: ein Stiel, darüber ein roter Hut (Kuppel mit Rand) oder ein flacher brauner (so breit, wie Platz ist). */
+    private void giantMushroom(int x, int y0, int z, int stem, boolean red) {
+        this.column(x, z, y0, stem, Blocks.MUSHROOM_STEM.defaultBlockState());
+        int top = y0 + stem;
+        if (red) {
+            for (int dx = -2; dx <= 2; dx++) {
+                for (int dz = -2; dz <= 2; dz++) {
+                    if (Math.abs(dx) == 2 && Math.abs(dz) == 2) {
+                        continue;
+                    }
+                    if ((Math.abs(dx) == 2 || Math.abs(dz) == 2) && this.b.get(x + dx, top - 1, z + dz).isAir()) {
+                        this.set(x + dx, top - 1, z + dz, Blocks.RED_MUSHROOM_BLOCK);
+                    }
+                    if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1 || this.b.get(x + dx, top, z + dz).isAir()) {
+                        this.set(x + dx, top, z + dz, Blocks.RED_MUSHROOM_BLOCK);
+                    }
+                }
+            }
+        } else {
+            for (int dx = -3; dx <= 3; dx++) {
+                for (int dz = -3; dz <= 3; dz++) {
+                    if (Math.abs(dx) == 3 && Math.abs(dz) == 3 || !this.b.get(x + dx, top, z + dz).isAir()) {
+                        continue;
+                    }
+                    this.set(x + dx, top, z + dz, Blocks.BROWN_MUSHROOM_BLOCK);
+                }
+            }
+        }
+    }
+
+    /** Der Riesenpilzhain: in den Ecken Riesenpilze, rot und braun, an ihrem Fuß Leuchtpilze und Pilze; in der Mitte (wo frei) ein Moospolster. */
+    private void giantGrove(int x0, int y0, int z0, int h, boolean center) {
+        int stem = Math.max(2, Math.min(4, h - 3));
+        boolean red = true;
+        for (int[] q : quadrants(3)) {
+            int x = x0 + q[0];
+            int z = z0 + q[1];
+            this.giantMushroom(x, y0, z, red ? stem : stem + (h >= 7 ? 1 : 0), red);
+            int sx = q[0] < 7 ? 1 : -1;
+            int sz = q[1] < 7 ? 1 : -1;
+            this.put(x + sx, y0, z, FungalGear.GLOWCAP.get().defaultBlockState());
+            this.put(x, y0, z + sz, (red ? Blocks.RED_MUSHROOM : Blocks.BROWN_MUSHROOM).defaultBlockState());
+            red = !red;
+        }
+        if (!center) {
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    this.set(x0 + 7 + dx, y0 - 1, z0 + 7 + dz, Blocks.MOSS_BLOCK);
+                    if ((dx + dz) % 2 == 0) {
+                        this.put(x0 + 7 + dx, y0, z0 + 7 + dz, Blocks.MOSS_CARPET.defaultBlockState());
+                    }
+                }
+            }
+            this.put(x0 + 7, y0, z0 + 7, FungalGear.PUFFBALL.get().defaultBlockState());
+        }
+    }
+
+    /**
+     * Die Sporenkammer: unter der Decke hängen Sporenblüten, die unablässig Sporen rieseln lassen; am Boden Haufen aus Bovisten auf
+     * Moos – wer sie anstößt, dem puffen sie Sporen ins Gesicht.
+     */
+    private void sporeChamber(int x0, int y0, int z0, int h, boolean center) {
+        int top = y0 + h - 1;
+        for (int k = 0; k < 7; k++) {
+            int x = x0 + 2 + this.random.nextInt(11);
+            int z = z0 + 2 + this.random.nextInt(11);
+            if (this.b.get(x, top, z).isAir() && !this.b.get(x, top + 1, z).isAir()) {
+                this.set(x, top, z, Blocks.SPORE_BLOSSOM);
+            }
+        }
+        for (int[] q : quadrants(3)) {
+            for (int[] d : new int[][] {{0, 0}, {1, 0}, {0, 1}}) {
+                int x = x0 + q[0] + (q[0] < 7 ? d[0] : -d[0]);
+                int z = z0 + q[1] + (q[1] < 7 ? d[1] : -d[1]);
+                this.set(x, y0 - 1, z, Blocks.MOSS_BLOCK);
+                this.put(x, y0, z, d[0] + d[1] == 0 || this.random.nextBoolean() ? FungalGear.PUFFBALL.get().defaultBlockState()
+                        : Blocks.MOSS_CARPET.defaultBlockState());
+            }
+        }
+        if (!center) {
+            this.put(x0 + 7, y0, z0 + 7, FungalGear.PUFFBALL.get().defaultBlockState());
+            this.put(x0 + 6, y0, z0 + 8, FungalGear.PUFFBALL.get().defaultBlockState());
+        }
+    }
+
+    /** Die Leuchtgrotte: der Boden voller Leuchtpilze, hier und da glüht Pilzlicht im Boden; in der Mitte (wo frei) ein Weiher. */
+    private void glowGrotto(int x0, int y0, int z0, boolean center) {
+        for (int k = 0; k < 30; k++) {
+            int x = x0 + 2 + this.random.nextInt(11);
+            int z = z0 + 2 + this.random.nextInt(11);
+            this.put(x, y0, z, FungalGear.GLOWCAP.get().defaultBlockState());
+        }
+        for (int[] q : quadrants(4)) {
+            int x = x0 + q[0];
+            int z = z0 + q[1];
+            if (this.b.get(x, y0, z).isAir() || this.b.get(x, y0, z).is(FungalGear.GLOWCAP.get())) {
+                this.set(x, y0 - 1, z, Blocks.SHROOMLIGHT);
+                this.set(x, y0, z, Blocks.AIR.defaultBlockState());
+            }
+        }
+        if (!center) {
+            this.mossWater(x0 + 6, y0, z0 + 6, 3, 3);
+        }
+    }
+
+    /** Ein flacher Weiher im Boden (ein Block tief, Ton darunter), ringsum Moos, Seerosen darauf. */
+    private void mossWater(int x, int y0, int z, int w, int l) {
+        for (int dx = -1; dx <= w; dx++) {
+            for (int dz = -1; dz <= l; dz++) {
+                boolean rim = dx == -1 || dz == -1 || dx == w || dz == l;
+                if (rim) {
+                    this.set(x + dx, y0 - 1, z + dz, Blocks.MOSS_BLOCK);
+                    if (this.b.get(x + dx, y0, z + dz).is(FungalGear.GLOWCAP.get())) {
+                        continue;
+                    }
+                    this.set(x + dx, y0, z + dz, (dx + dz) % 2 == 0 ? Blocks.MOSS_CARPET.defaultBlockState() : Blocks.AIR.defaultBlockState());
+                } else {
+                    this.set(x + dx, y0 - 2, z + dz, Blocks.CLAY);
+                    this.set(x + dx, y0 - 1, z + dz, Blocks.WATER);
+                    this.set(x + dx, y0, z + dz, (dx * 3 + dz) % 4 == 0 ? Blocks.LILY_PAD.defaultBlockState() : Blocks.AIR.defaultBlockState());
+                }
+            }
+        }
+    }
+
+    /**
+     * Die Hexenküche: an der stillen Wand ein Kessel mit einem Sud, ein Braustand, Fässer, auf einem Sims getopfte Pilze und Kerzen; in
+     * der Mitte ein Tisch mit einem Pilzkorb.
+     */
+    private void witchKitchen(Room room, int x0, int y0, int z0) {
+        Direction wall = this.quietWall(room);
+        if (wall != null) {
+            int[] kettle = onWall(room, wall, 7, 2);
+            this.put(kettle[0], y0, kettle[1], Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
+            int[] stand = onWall(room, wall, 5, 2);
+            this.put(stand[0], y0, stand[1], Blocks.BREWING_STAND.defaultBlockState());
+            int[] fire = onWall(room, wall, 9, 2);
+            this.put(fire[0], y0, fire[1], Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.SIGNAL_FIRE, false));
+            for (int u : new int[] {3, 11}) {
+                int[] p = onWall(room, wall, u, 1);
+                this.put(p[0], y0, p[1], barrel());
+            }
+            for (int u = 3; u <= 11; u++) {
+                int[] p = onWall(room, wall, u, 1);
+                if (u == 3 || u == 11) {
+                    continue;
+                }
+                this.put(p[0], y0, p[1], this.slab(SlabType.TOP));
+                if (this.b.get(p[0], y0 + 1, p[1]).isAir()) {
+                    BlockState pot = switch (u % 3) {
+                        case 0 -> Blocks.POTTED_RED_MUSHROOM.defaultBlockState();
+                        case 1 -> Blocks.POTTED_BROWN_MUSHROOM.defaultBlockState();
+                        default -> Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 2).setValue(CandleBlock.LIT, true);
+                    };
+                    this.set(p[0], y0 + 1, p[1], pot);
+                }
+            }
+        }
+        this.put(x0 + 7, y0, z0 + 8, this.slab(SlabType.TOP));
+        if (this.b.get(x0 + 7, y0 + 1, z0 + 8).isAir() && this.b.get(x0 + 7, y0, z0 + 8).getBlock() instanceof net.minecraft.world.level.block.SlabBlock) {
+            this.set(x0 + 7, y0 + 1, z0 + 8, barrel());
+        }
+        this.put(x0 + 6, y0, z0 + 8, Blocks.RED_MUSHROOM.defaultBlockState());
+        this.put(x0 + 8, y0, z0 + 8, Blocks.BROWN_MUSHROOM.defaultBlockState());
+    }
+
+    /** Die Pilzzucht: drei Beete aus Podsol mit Reihen von Pilzen, dazwischen Pfade; Komposter an den Enden. */
+    private void mushroomFarm(int x0, int y0, int z0, boolean center) {
+        for (int row : new int[] {3, 7, 11}) {
+            for (int x = x0 + 3; x <= x0 + 11; x++) {
+                int z = z0 + row;
+                if (center && Math.abs(x - (x0 + 7)) <= 2 && row == 7) {
+                    continue;
+                }
+                BlockState ground = this.b.get(x, y0 - 1, z);
+                if (ground.isAir() || !this.b.get(x, y0, z).isAir()) {
+                    continue;
+                }
+                this.set(x, y0 - 1, z, (x + row) % 4 == 0 ? Blocks.MYCELIUM : Blocks.PODZOL);
+                if ((x - x0) % 2 == 1) {
+                    this.set(x, y0, z, ((x + row) % 3 == 0 ? Blocks.RED_MUSHROOM : Blocks.BROWN_MUSHROOM).defaultBlockState());
+                }
+            }
+            this.put(x0 + 2, y0, z0 + row, Blocks.COMPOSTER.defaultBlockState());
+        }
+    }
+
+    /** Der Moosweiher: ein Weiher (mitten im Raum oder in der Ecke), Moos ringsum, Farn und Pilze am Ufer. */
+    private void mossPool(int x0, int y0, int z0, boolean center) {
+        int px = center ? x0 + 2 : x0 + 5;
+        int pz = center ? z0 + 2 : z0 + 5;
+        int size = center ? 3 : 5;
+        this.mossWater(px, y0, pz, size, size);
+        for (int k = 0; k < 10; k++) {
+            int x = px - 2 + this.random.nextInt(size + 4);
+            int z = pz - 2 + this.random.nextInt(size + 4);
+            int roll = DungeonStyle.roll(x, y0, z);
+            this.put(x, y0, z, (roll < 40 ? Blocks.FERN : roll < 70 ? Blocks.BROWN_MUSHROOM : Blocks.RED_MUSHROOM).defaultBlockState());
+        }
+    }
+
+    /** Der Myzelschleier: von der Decke hängt bleiches Moos in langen Fäden, am Boden liegt bleicher Moosteppich wie ein Geflecht. */
+    private void myceliumVeil(int x0, int y0, int z0, int h) {
+        int top = y0 + h - 1;
+        for (int k = 0; k < 26; k++) {
+            int x = x0 + 2 + this.random.nextInt(11);
+            int z = z0 + 2 + this.random.nextInt(11);
+            if (!this.b.get(x, top, z).isAir() || this.b.get(x, top + 1, z).isAir()) {
+                continue;
+            }
+            int length = 1 + this.random.nextInt(Math.max(1, Math.min(4, h - 3)));
+            for (int y = top; y > top - length && this.b.get(x, y, z).isAir(); y--) {
+                this.set(x, y, z, Blocks.PALE_HANGING_MOSS.defaultBlockState().setValue(HangingMossBlock.TIP, y == top - length + 1));
+            }
+        }
+        for (int k = 0; k < 24; k++) {
+            int x = x0 + 2 + this.random.nextInt(11);
+            int z = z0 + 2 + this.random.nextInt(11);
+            this.put(x, y0, z, Blocks.PALE_MOSS_CARPET.defaultBlockState());
+        }
+    }
+
+    /**
+     * Der verirrte Sammler: Hier kam einer, Pilze zu sammeln, und ging nicht mehr: ein Schädel und Knochen, ein umgestürzter Korb, eine
+     * Laterne, ringsum Pilze und Boviste.
+     */
+    private void lostForager(int x0, int y0, int z0, boolean center) {
+        int cx = center ? x0 + 4 : x0 + 7;
+        int cz = center ? z0 + 4 : z0 + 7;
+        this.put(cx, y0, cz, Blocks.BONE_BLOCK.defaultBlockState());
+        this.put(cx + 1, y0, cz, skull(Blocks.SKELETON_SKULL, this.random.nextInt(16)));
+        this.put(cx - 1, y0, cz + 1, barrel());
+        this.put(cx + 1, y0, cz + 2, Blocks.LANTERN.defaultBlockState());
+        this.put(cx - 2, y0, cz - 1, Blocks.CARPET.pick(DyeColor.BROWN).defaultBlockState());
+        this.put(cx - 2, y0, cz, Blocks.CARPET.pick(DyeColor.BROWN).defaultBlockState());
+        for (int k = 0; k < 12; k++) {
+            int x = cx - 3 + this.random.nextInt(7);
+            int z = cz - 3 + this.random.nextInt(7);
+            int roll = DungeonStyle.roll(x, y0, z);
+            this.put(x, y0, z, roll < 35 ? Blocks.RED_MUSHROOM.defaultBlockState() : roll < 70 ? Blocks.BROWN_MUSHROOM.defaultBlockState()
+                    : roll < 85 ? FungalGear.GLOWCAP.get().defaultBlockState() : FungalGear.PUFFBALL.get().defaultBlockState());
+        }
+    }
+
+    /** In jeder Kammer der Pilzhöhle: Leuchtpilze in den Ecken, hier und da ein Pilz oder Moos am Boden, eine Sporenblüte unter der Decke. */
+    private void fungalGrowth(int x0, int y0, int z0, int h) {
+        for (int[] q : quadrants(1)) {
+            this.put(x0 + q[0], y0, z0 + q[1], FungalGear.GLOWCAP.get().defaultBlockState());
+        }
+        for (int k = 0; k < 6; k++) {
+            int x = x0 + 1 + this.random.nextInt(13);
+            int z = z0 + 1 + this.random.nextInt(13);
+            int roll = DungeonStyle.roll(x, y0, z);
+            this.put(x, y0, z, (roll < 40 ? Blocks.MOSS_CARPET : roll < 70 ? Blocks.BROWN_MUSHROOM : Blocks.RED_MUSHROOM).defaultBlockState());
+        }
+        int top = y0 + h - 1;
+        int x = x0 + 3 + this.random.nextInt(9);
+        int z = z0 + 3 + this.random.nextInt(9);
+        if (this.b.get(x, top, z).isAir() && !this.b.get(x, top + 1, z).isAir()) {
+            this.set(x, top, z, Blocks.SPORE_BLOSSOM);
         }
     }
 
@@ -2331,6 +2614,12 @@ public final class DungeonFurnisher {
                         this.set(x, y0 - 3, z, Blocks.COBWEB.defaultBlockState());
                         this.set(x, y0 - 2, z, (x + z) % 3 == 0 ? Blocks.COBWEB.defaultBlockState() : air);
                     }
+                    // seit 3.3.5: in der Pilzhöhle liegen unten Boviste auf Myzel – sie puffen dem Gefallenen Sporen ins Gesicht
+                    case FUNGAL -> {
+                        this.set(x, y0 - 4, z, Blocks.MYCELIUM.defaultBlockState());
+                        this.set(x, y0 - 3, z, (x + z) % 2 == 0 ? FungalGear.PUFFBALL.get().defaultBlockState() : air);
+                        this.set(x, y0 - 2, z, air);
+                    }
                 }
                 this.set(x, y0 - 1, z, air);
             }
@@ -3027,6 +3316,21 @@ public final class DungeonFurnisher {
                     this.set(x + sx, y0 + 1, z + sz, Blocks.COBWEB);
                     this.set(x + 2 * sx, y0, z + 2 * sz, this.brazier());
                 }
+                case FUNGAL -> {
+                    // ein Riesenpilz: Stiel drei hoch, ein roter Hut darüber; am Fuß Leuchtpilze und ein Bovist, eine Feuerschale
+                    int sx = c[0] > 14 ? -1 : 1;
+                    int sz = c[1] > 14 ? -1 : 1;
+                    this.column(x, z, y0, 3, Blocks.MUSHROOM_STEM.defaultBlockState());
+                    for (int dx = -1; dx <= 1; dx++) {
+                        for (int dz = -1; dz <= 1; dz++) {
+                            this.set(x + dx, y0 + 3, z + dz, Blocks.RED_MUSHROOM_BLOCK.defaultBlockState());
+                        }
+                    }
+                    this.set(x, y0 + 4, z, Blocks.RED_MUSHROOM_BLOCK.defaultBlockState());
+                    this.set(x + sx, y0, z, FungalGear.GLOWCAP.get().defaultBlockState());
+                    this.set(x, y0, z + sz, FungalGear.PUFFBALL.get().defaultBlockState());
+                    this.set(x + 2 * sx, y0, z + 2 * sz, this.brazier());
+                }
             }
         }
         Mob boss = this.create(this.bossType(), x0 + size / 2, y0, z0 + size / 2, 0.0f);
@@ -3186,6 +3490,9 @@ public final class DungeonFurnisher {
             // seit 3.3.4: Spinnen und Höhlenspinnen, Spinnlinge (im Schwarm), Netzweberinnen – und selten ein Zombie, der sich losgerissen hat
             case NEST -> r < 22 ? ModEntities.SPIDER.get() : r < 38 ? ModEntities.CAVE_SPIDER.get() : r < 66 ? ModEntities.SPIDERLING.get()
                     : r < 90 ? ModEntities.WEB_WEAVER.get() : ModEntities.ZOMBIE.get();
+            // seit 3.3.5: Sporenbläser, Schirmlinge, bemooste Gerippe und Schleime – und selten ein Wiedergänger voller Pilze
+            case FUNGAL -> r < 32 ? ModEntities.SPORE_PUFFER.get() : r < 58 ? ModEntities.SHROOM_WALKER.get() : r < 74 ? ModEntities.BOGGED.get()
+                    : r < 88 ? ModEntities.SLIME.get() : ModEntities.ZOMBIE.get();
             case SUNKEN -> r < 22 ? ModEntities.DROWNED.get() : r < 35 ? ModEntities.BOGGED.get() : r < 57 ? ModEntities.SHELL_WARRIOR.get()
                     : r < 75 ? ModEntities.DEEP_EEL.get() : r < 83 ? ModEntities.CORAL_GOLEM.get() : ModEntities.SILT_KRAKEN.get();
         };
@@ -3205,6 +3512,9 @@ public final class DungeonFurnisher {
             // seit 3.3.4: im Spinnennest wacht zweimal der Spinnenritter, dazwischen die Brutmutter und der Minotaurus
             case NEST -> List.of(ModEntities.SPIDER_KNIGHT.get(), ModEntities.BROOD_MOTHER.get(), ModEntities.SPIDER_KNIGHT.get(),
                     ModEntities.MINOTAUR.get());
+            // seit 3.3.5: in der Pilzhöhle wacht zweimal der Pilzkoloss, dazwischen der Trollvater und der Minotaurus
+            case FUNGAL -> List.of(ModEntities.FUNGAL_COLOSSUS.get(), ModEntities.TROLL_FATHER.get(), ModEntities.FUNGAL_COLOSSUS.get(),
+                    ModEntities.MINOTAUR.get());
             case SUNKEN -> List.of(ModEntities.BROOD_MOTHER.get(), ModEntities.SHADOW_ARCHIVIST.get(), ModEntities.THORN_QUEEN.get(),
                     ModEntities.MINOTAUR.get());
         };
@@ -3221,6 +3531,7 @@ public final class DungeonFurnisher {
             case SUNKEN -> ModEntities.GHOST_CAPTAIN.get();
             case TOMB -> ModEntities.SAND_PHARAOH.get();
             case NEST -> ModEntities.SPIDER_QUEEN.get();
+            case FUNGAL -> ModEntities.MYCELIUM_MOTHER.get();
         };
     }
 
@@ -3302,6 +3613,7 @@ public final class DungeonFurnisher {
                 case SUNKEN -> ModEntities.BOGGED.get();
                 case TOMB -> ModEntities.PARCHED.get();
                 case NEST -> ModEntities.SKELETON.get();
+                case FUNGAL -> ModEntities.BOGGED.get();
             };
             Mob priest = this.create(type, x, y0, z, random.nextFloat() * 360.0f);
             if (priest == null) {
@@ -3495,6 +3807,8 @@ public final class DungeonFurnisher {
                         case TOMB -> ModEntities.PARCHED.get();
                         // (im Nest lauert oben eine Netzweberin)
                         case NEST -> ModEntities.WEB_WEAVER.get();
+                        // (in der Pilzhöhle ein bemoostes Gerippe mit Giftpfeilen)
+                        case FUNGAL -> ModEntities.BOGGED.get();
                     };
                     Mob mob = this.create(type, x, y, z, random.nextFloat() * 360.0f);
                     if (mob != null) {

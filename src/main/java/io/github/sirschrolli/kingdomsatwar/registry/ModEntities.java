@@ -1080,6 +1080,14 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.WebWeaver>> WEB_WEAVER =
             ENTITIES.registerEntityType("web_weaver", io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.WebWeaver::new,
                     MobCategory.MONSTER, builder -> builder.sized(1.3f, 0.85f).eyeHeight(0.6f).clientTrackingRange(10));
+    /** Sporenbläser (Pilzhöhle, seit 3.3.5): ein watschelnder Bovist; Sporenwolke und Sporenstoß. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SporePuffer>> SPORE_PUFFER =
+            ENTITIES.registerEntityType("spore_puffer", io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SporePuffer::new,
+                    MobCategory.MONSTER, builder -> builder.sized(0.9f, 0.9f).eyeHeight(0.6f).clientTrackingRange(10));
+    /** Schirmling (Pilzhöhle, seit 3.3.5): ein wandelnder Pilz mit breitem Hut; Hutschlag und Wurzelgriff. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.ShroomWalker>> SHROOM_WALKER =
+            ENTITIES.registerEntityType("shroom_walker", io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.ShroomWalker::new,
+                    MobCategory.MONSTER, builder -> builder.sized(0.9f, 2.2f).eyeHeight(1.6f).clientTrackingRange(10));
     /** Das Spiegelbild (3.2.2): die Gestalt des Spielers mit einem Gegenstand aus seinem Inventar, nur mit demselben zu treffen. */
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity>> MIRROR_IMAGE =
             ENTITIES.registerEntityType("mirror_image", io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity::new,
@@ -1153,6 +1161,16 @@ public final class ModEntities {
             ENTITIES.registerEntityType("spider_queen", io.github.sirschrolli.kingdomsatwar.entity.miniboss.SpiderQueenEntity::new,
                     MobCategory.MONSTER, builder -> builder.sized(1.6f, 1.1f).eyeHeight(0.8f).notInPeaceful().clientTrackingRange(12)
                             .updateInterval(2));
+    /** Der Pilzkoloss (3.3.5): Wächter in der Pilzhöhle – ein Riese aus Pilzstiel und braunem Hut (im Spiel 1,5-mal so groß). */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.miniboss.FungalColossusEntity>> FUNGAL_COLOSSUS =
+            ENTITIES.registerEntityType("fungal_colossus", io.github.sirschrolli.kingdomsatwar.entity.miniboss.FungalColossusEntity::new,
+                    MobCategory.MONSTER, builder -> builder.sized(1.2f, 2.3f).eyeHeight(1.9f).notInPeaceful().clientTrackingRange(12)
+                            .updateInterval(2));
+    /** Die Myzelmutter (3.3.5): Endgegnerin der Pilzhöhle – ein riesiges Geflecht mit leuchtenden Hüten (im Spiel 1,6-mal so groß). */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.miniboss.MyceliumMotherEntity>> MYCELIUM_MOTHER =
+            ENTITIES.registerEntityType("mycelium_mother", io.github.sirschrolli.kingdomsatwar.entity.miniboss.MyceliumMotherEntity::new,
+                    MobCategory.MONSTER, builder -> builder.sized(1.5f, 2.2f).eyeHeight(1.7f).notInPeaceful().clientTrackingRange(12)
+                            .updateInterval(2));
 
     private ModEntities() {}
 
@@ -1185,6 +1203,8 @@ public final class ModEntities {
         event.put(SAND_WRAITH.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SandWraith.createAttributes().build());
         event.put(SPIDERLING.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.Spiderling.createAttributes().build());
         event.put(WEB_WEAVER.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.WebWeaver.createAttributes().build());
+        event.put(SPORE_PUFFER.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.SporePuffer.createAttributes().build());
+        event.put(SHROOM_WALKER.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.ShroomWalker.createAttributes().build());
         event.put(MIRROR_IMAGE.get(), io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity.createAttributes().build());
         event.put(PIRATE.get(), io.github.sirschrolli.kingdomsatwar.entity.pirate.PirateEntity.createAttributes().build());
         event.put(PIRATE_CAPTAIN.get(), io.github.sirschrolli.kingdomsatwar.entity.pirate.PirateCaptainEntity.createAttributes().build());
@@ -1199,6 +1219,8 @@ public final class ModEntities {
         event.put(SAND_PHARAOH.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.SandPharaohEntity.createAttributes().build());
         event.put(SPIDER_KNIGHT.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.SpiderKnightEntity.createAttributes().build());
         event.put(SPIDER_QUEEN.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.SpiderQueenEntity.createAttributes().build());
+        event.put(FUNGAL_COLOSSUS.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.FungalColossusEntity.createAttributes().build());
+        event.put(MYCELIUM_MOTHER.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.MyceliumMotherEntity.createAttributes().build());
         DRAGONS.values().forEach(type -> event.put(type.get(), DragonEntity.createAttributes().build()));
         SOLDIERS.values().forEach(type -> event.put(type.get(), SoldierEntity.createAttributes().build()));
         event.put(BANDIT.get(), BanditEntity.createAttributes().build());

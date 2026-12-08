@@ -26,6 +26,8 @@ import org.jspecify.annotations.Nullable;
  *   (glatter Sandstein, Fliesen im Schachbrett, blau eingefasst)</li>
  *   <li>Spinnennest (seit 3.3.4): Wurzelnest (Schlamm, Wurzelerde, Balken aus dunkler Eiche), Seidengrotte (Tuff und Kalzit unter
  *   Seide, die Decke ganz aus Seide), Verlassener Stollen (Tiefenschiefer, Bretterdecke, Balken)</li>
+ *   <li>Pilzhöhle (seit 3.3.5): Myzelgrotte (Stein und bemooster Bruchstein über Myzel, Pfeiler aus Pilzstielen), Moosgrotte (Tuff und
+ *   Moos über Ton, Bänder aus Pilzlicht), Pilzruine (bemooste Steinziegel, Säume aus rotem Pilzhut)</li>
  * </ul>
  *
  * Welche Sorte an einer Stelle liegt, entscheidet ein fester Zufall aus der Position (derselbe Dungeon sieht immer gleich aus).
@@ -288,6 +290,37 @@ public final class DungeonStyle {
                         Blocks.MUD_BRICK_STAIRS, Blocks.MUD_BRICK_SLAB, Blocks.MUD_BRICK_WALL,
                         hanging(Blocks.LANTERN), hanging(Blocks.SOUL_LANTERN), s(Blocks.COARSE_DIRT))
                         .border(s(Blocks.MUD_BRICKS));
+            };
+            // seit 3.3.5: die Pilzhöhle – Stein und Myzel, eine Moosgrotte mit leuchtenden Bändern, eine überwucherte Halle
+            case FUNGAL -> switch (build) {
+                case 1 -> new DungeonStyle(theme, build,
+                        new BlockState[] {s(Blocks.TUFF), s(Blocks.MOSS_BLOCK), s(Blocks.STONE), s(Blocks.SMOOTH_BASALT)},
+                        new int[] {32, 28, 24, 16},
+                        new BlockState[] {s(Blocks.MOSS_BLOCK), s(Blocks.CLAY), s(Blocks.ROOTED_DIRT)},
+                        new int[] {50, 25, 25},
+                        s(Blocks.TUFF), s(Blocks.MUSHROOM_STEM), s(Blocks.SHROOMLIGHT),
+                        Blocks.TUFF_STAIRS, Blocks.TUFF_SLAB, Blocks.TUFF_WALL,
+                        hanging(Blocks.SOUL_LANTERN), hanging(Blocks.SOUL_LANTERN), s(Blocks.MOSS_BLOCK))
+                        .border(s(Blocks.POLISHED_TUFF));
+                case 2 -> new DungeonStyle(theme, build,
+                        new BlockState[] {s(Blocks.MOSSY_STONE_BRICKS), s(Blocks.STONE_BRICKS), s(Blocks.CRACKED_STONE_BRICKS),
+                                s(Blocks.MOSSY_COBBLESTONE)},
+                        new int[] {34, 30, 20, 16},
+                        new BlockState[] {s(Blocks.STONE_BRICKS), s(Blocks.MOSSY_STONE_BRICKS), s(Blocks.MYCELIUM)},
+                        new int[] {40, 35, 25},
+                        s(Blocks.STONE_BRICKS), s(Blocks.MUSHROOM_STEM), s(Blocks.RED_MUSHROOM_BLOCK),
+                        Blocks.MOSSY_STONE_BRICK_STAIRS, Blocks.MOSSY_STONE_BRICK_SLAB, Blocks.MOSSY_STONE_BRICK_WALL,
+                        hanging(Blocks.LANTERN), hanging(Blocks.LANTERN), s(Blocks.MOSSY_COBBLESTONE))
+                        .border(s(Blocks.STONE_BRICKS));
+                default -> new DungeonStyle(theme, 0,
+                        new BlockState[] {s(Blocks.STONE), s(Blocks.MOSSY_COBBLESTONE), s(Blocks.COBBLESTONE), s(Blocks.ANDESITE)},
+                        new int[] {34, 26, 22, 18},
+                        new BlockState[] {s(Blocks.MYCELIUM), s(Blocks.PODZOL), s(Blocks.COARSE_DIRT)},
+                        new int[] {44, 30, 26},
+                        s(Blocks.STONE), s(Blocks.MUSHROOM_STEM), s(Blocks.BROWN_MUSHROOM_BLOCK),
+                        Blocks.MOSSY_COBBLESTONE_STAIRS, Blocks.MOSSY_COBBLESTONE_SLAB, Blocks.MOSSY_COBBLESTONE_WALL,
+                        hanging(Blocks.LANTERN), hanging(Blocks.SOUL_LANTERN), s(Blocks.MOSSY_COBBLESTONE))
+                        .border(s(Blocks.MOSSY_COBBLESTONE));
             };
         };
     }

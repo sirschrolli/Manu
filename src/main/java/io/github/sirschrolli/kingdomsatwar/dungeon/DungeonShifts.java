@@ -234,6 +234,7 @@ public final class DungeonShifts {
             case SUNKEN -> Blocks.MOSSY_COBBLESTONE.defaultBlockState();
             case TOMB -> Blocks.SANDSTONE.defaultBlockState();
             case NEST -> Blocks.PACKED_MUD.defaultBlockState();
+            case FUNGAL -> Blocks.MOSSY_COBBLESTONE.defaultBlockState();
         };
     }
 

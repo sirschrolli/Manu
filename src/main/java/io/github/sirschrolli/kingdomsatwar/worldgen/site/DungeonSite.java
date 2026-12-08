@@ -5,6 +5,7 @@ import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme;
 import io.github.sirschrolli.kingdomsatwar.nest.CocoonBlock;
 import io.github.sirschrolli.kingdomsatwar.nest.SpiderEggsBlock;
 import io.github.sirschrolli.kingdomsatwar.registry.Dungeons;
+import io.github.sirschrolli.kingdomsatwar.registry.FungalGear;
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.NestGear;
 import io.github.sirschrolli.kingdomsatwar.worldgen.umbrer.VillageBuilder;
@@ -92,6 +93,9 @@ final class DungeonSite {
         if (biome.is(Biomes.DARK_FOREST) || biome.is(Biomes.PALE_GARDEN) || biome.is(BiomeTags.IS_JUNGLE)) {
             return DungeonTheme.NEST;
         }
+        if (biome.is(Biomes.MUSHROOM_FIELDS) || biome.is(Biomes.OLD_GROWTH_PINE_TAIGA) || biome.is(Biomes.OLD_GROWTH_SPRUCE_TAIGA)) {
+            return DungeonTheme.FUNGAL;
+        }
         if (t >= 1.5f) {
             return DungeonTheme.FORGE;
         }
@@ -138,6 +142,12 @@ final class DungeonSite {
                     Kit.s(Blocks.DARK_OAK_LOG), Kit.s(Blocks.DARK_OAK_WOOD), Kit.s(NestGear.SILK_BLOCK.get()),
                     Kit.s(Blocks.MUD_BRICKS), Kit.s(Blocks.MUD_BRICKS), Kit.s(Blocks.PACKED_MUD),
                     Blocks.MUD_BRICK_STAIRS, Blocks.MUD_BRICK_SLAB);
+            // seit 3.3.5: die Pilzhöhle – ein Myzelhügel, Torpfosten aus Pilzstielen, ein Sturz aus rotem Hut, in der Mitte Pilzlicht
+            case FUNGAL -> new Look(Kit.s(Blocks.MYCELIUM), Kit.s(Blocks.DIRT), Kit.s(Blocks.MOSSY_COBBLESTONE),
+                    Kit.s(Blocks.COARSE_DIRT), Kit.s(Blocks.PODZOL), Kit.s(Blocks.MOSS_BLOCK),
+                    Kit.s(Blocks.MUSHROOM_STEM), Kit.s(Blocks.RED_MUSHROOM_BLOCK), Kit.s(Blocks.SHROOMLIGHT),
+                    Kit.s(Blocks.MOSSY_STONE_BRICKS), Kit.s(Blocks.MOSSY_STONE_BRICKS), Kit.s(Blocks.MOSSY_COBBLESTONE),
+                    Blocks.MOSSY_STONE_BRICK_STAIRS, Blocks.MOSSY_STONE_BRICK_SLAB);
         };
     }
 
@@ -158,6 +168,7 @@ final class DungeonSite {
             case CRYPT -> crypt(b);
             case TOMB -> tomb(b);
             case NEST -> nest(b);
+            case FUNGAL -> fungal(b);
         }
         manuel(b);
     }
@@ -359,6 +370,18 @@ final class DungeonSite {
                         } else if (r < 0.36f) {
                             b.set(x, h, z, Blocks.SHORT_GRASS.defaultBlockState());
                         }
+                    }
+                    // seit 3.3.5: auf dem Myzelhügel Pilze, hier und da ein Leuchtpilz
+                    case FUNGAL -> {
+                        if (r < 0.04f) {
+                            b.set(x, h, z, Blocks.RED_MUSHROOM.defaultBlockState());
+                        } else if (r < 0.09f) {
+                            b.set(x, h, z, Blocks.BROWN_MUSHROOM.defaultBlockState());
+                        } else if (r < 0.11f) {
+                            b.set(x, h, z, FungalGear.GLOWCAP.get().defaultBlockState());
+                        }
+                    }
+                    default -> {
                     }
                 }
             }
@@ -565,6 +588,66 @@ final class DungeonSite {
         b.set(-6, 0, 7, Blocks.BONE_BLOCK.defaultBlockState());
         b.set(-6, 1, 7, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, 2));
         b.set(6, 0, 9, web);
+    }
+
+    /**
+     * Die Pilzhöhle (seit 3.3.5): links ein Riesenpilz mit rotem Hut, rechts einer mit flachem braunem, am Tor Leuchtpilze, davor Boviste,
+     * Moos und ein Ring aus Pilzen.
+     */
+    private static void fungal(VillageBuilder b) {
+        BlockState stem = Blocks.MUSHROOM_STEM.defaultBlockState();
+        BlockState red = Blocks.RED_MUSHROOM_BLOCK.defaultBlockState();
+        BlockState brown = Blocks.BROWN_MUSHROOM_BLOCK.defaultBlockState();
+        // der rote: Stiel vier hoch, darüber eine Kuppel
+        int rx = -7;
+        int rz = 4;
+        for (int y = 0; y < 4; y++) {
+            b.set(rx, y, rz, stem);
+        }
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                if (Math.abs(dx) == 2 && Math.abs(dz) == 2) {
+                    continue;
+                }
+                if (Math.abs(dx) == 2 || Math.abs(dz) == 2) {
+                    b.set(rx + dx, 3, rz + dz, red);
+                }
+                b.set(rx + dx, 4, rz + dz, red);
+                if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1) {
+                    b.set(rx + dx, 5, rz + dz, red);
+                }
+            }
+        }
+        // der braune: Stiel fünf hoch, darüber ein flacher, breiter Hut
+        int bx = 7;
+        int bz = 5;
+        for (int y = 0; y < 5; y++) {
+            b.set(bx, y, bz, stem);
+        }
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                if (Math.abs(dx) == 3 && Math.abs(dz) == 3) {
+                    continue;
+                }
+                b.set(bx + dx, 5, bz + dz, brown);
+            }
+        }
+        // Leuchtpilze am Tor, Boviste, Moos und ein Hexenring aus Pilzen vor dem Eingang
+        BlockState glowcap = FungalGear.GLOWCAP.get().defaultBlockState();
+        b.set(-3, 0, 2, glowcap);
+        b.set(3, 0, 2, glowcap);
+        b.set(-4, 0, 1, glowcap);
+        b.set(4, 0, 1, glowcap);
+        b.set(-5, 0, 8, FungalGear.PUFFBALL.get().defaultBlockState());
+        b.set(5, 0, 10, FungalGear.PUFFBALL.get().defaultBlockState());
+        b.set(-3, 0, 6, Blocks.MOSS_CARPET.defaultBlockState());
+        b.set(3, 0, 7, Blocks.MOSS_CARPET.defaultBlockState());
+        for (int k = 0; k < 10; k++) {
+            double a = k * Math.PI * 2.0 / 10.0;
+            int x = (int) Math.round(4.0 + Math.cos(a) * 2.2);
+            int z = (int) Math.round(12.0 + Math.sin(a) * 2.2);
+            b.set(x, 0, z, (k % 2 == 0 ? Blocks.RED_MUSHROOM : Blocks.BROWN_MUSHROOM).defaultBlockState());
+        }
     }
 
     /** Das Versunkene: zerbrochene Säulen aus Prismarin, Meeresleuchten am Tor, Pfützen mit Seegras und Seegurken. */

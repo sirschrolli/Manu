@@ -64,6 +64,7 @@ final class DungeonFormBuilder {
             case SUNKEN -> Blocks.STRIPPED_MANGROVE_LOG;
             case TOMB -> Blocks.STRIPPED_DARK_OAK_LOG;
             case NEST -> Blocks.DARK_OAK_LOG;
+            case FUNGAL -> Blocks.MUSHROOM_STEM;
         };
         BlockState state = log.defaultBlockState();
         return state.hasProperty(RotatedPillarBlock.AXIS) ? state.setValue(RotatedPillarBlock.AXIS, axis) : state;
@@ -84,6 +85,9 @@ final class DungeonFormBuilder {
             // seit 3.3.4: Erde, Wurzeln und Tuff, hier und da Seide
             case NEST -> (roll < 35 ? Blocks.PACKED_MUD : roll < 60 ? Blocks.TUFF : roll < 80 ? Blocks.ROOTED_DIRT : roll < 92 ? Blocks.DEEPSLATE
                     : io.github.sirschrolli.kingdomsatwar.registry.NestGear.SILK_BLOCK.get()).defaultBlockState();
+            // seit 3.3.5: Stein und Moos, Tuff und hier und da ein Pilzhut im Fels
+            case FUNGAL -> (roll < 40 ? Blocks.STONE : roll < 62 ? Blocks.MOSS_BLOCK : roll < 80 ? Blocks.TUFF : roll < 93 ? Blocks.MOSSY_COBBLESTONE
+                    : Blocks.BROWN_MUSHROOM_BLOCK).defaultBlockState();
         };
     }
 
@@ -97,6 +101,7 @@ final class DungeonFormBuilder {
             case SUNKEN -> (roll < 50 ? Blocks.SMOOTH_SANDSTONE : roll < 80 ? Blocks.MOSSY_COBBLESTONE : Blocks.PRISMARINE).defaultBlockState();
             case TOMB -> (roll < 55 ? Blocks.SANDSTONE : roll < 85 ? Blocks.SMOOTH_SANDSTONE : Blocks.TERRACOTTA).defaultBlockState();
             case NEST -> (roll < 50 ? Blocks.COARSE_DIRT : roll < 80 ? Blocks.ROOTED_DIRT : Blocks.MOSS_BLOCK).defaultBlockState();
+            case FUNGAL -> (roll < 45 ? Blocks.MYCELIUM : roll < 75 ? Blocks.MOSS_BLOCK : Blocks.COARSE_DIRT).defaultBlockState();
         };
     }
 
@@ -632,6 +637,7 @@ final class DungeonFormBuilder {
                     case ICE -> Blocks.SNOW_BLOCK.defaultBlockState();
                     case SUNKEN, TOMB -> Blocks.SAND.defaultBlockState();
                     case NEST -> (DungeonStyle.roll(x, 1, z) < 60 ? Blocks.MOSS_BLOCK : Blocks.ROOTED_DIRT).defaultBlockState();
+                    case FUNGAL -> (DungeonStyle.roll(x, 1, z) < 55 ? Blocks.MYCELIUM : Blocks.MOSS_BLOCK).defaultBlockState();
                 };
                 this.set(x, y0 - 1, z, ground);
                 int roll = DungeonStyle.roll(x, 2, z);
@@ -646,6 +652,11 @@ final class DungeonFormBuilder {
                     // (seit 3.3.4: im Spinnennest ein dunkler Garten – Farn, Moos, Pilze und Netze)
                     case NEST -> roll < 10 ? Blocks.FERN.defaultBlockState() : roll < 16 ? Blocks.MOSS_CARPET.defaultBlockState()
                             : roll < 19 ? Blocks.BROWN_MUSHROOM.defaultBlockState() : roll < 23 ? Blocks.COBWEB.defaultBlockState() : null;
+                    // (seit 3.3.5: in der Pilzhöhle ein Pilzgarten – Pilze, Leuchtpilze, Moos und hier und da ein Bovist)
+                    case FUNGAL -> roll < 8 ? Blocks.RED_MUSHROOM.defaultBlockState() : roll < 16 ? Blocks.BROWN_MUSHROOM.defaultBlockState()
+                            : roll < 22 ? io.github.sirschrolli.kingdomsatwar.registry.FungalGear.GLOWCAP.get().defaultBlockState()
+                            : roll < 26 ? Blocks.MOSS_CARPET.defaultBlockState()
+                            : roll < 28 ? io.github.sirschrolli.kingdomsatwar.registry.FungalGear.PUFFBALL.get().defaultBlockState() : null;
                 };
                 if (plant != null) {
                     this.set(x, y0, z, plant);
@@ -860,6 +871,8 @@ final class DungeonFormBuilder {
                         case TOMB -> io.github.sirschrolli.kingdomsatwar.registry.TempleGear.QUICKSAND.get().defaultBlockState();
                         // seit 3.3.4: im Spinnennest fangen Netze den Sturz
                         case NEST -> Blocks.COBWEB.defaultBlockState();
+                        // seit 3.3.5: in der Pilzhöhle liegen unten Boviste – wer hineinfällt, dem puffen sie Sporen ins Gesicht
+                        case FUNGAL -> io.github.sirschrolli.kingdomsatwar.registry.FungalGear.PUFFBALL.get().defaultBlockState();
                     };
                     this.set(x, y0 - depth, z, bottom);
                     if (this.d.theme == DungeonTheme.TOMB) {

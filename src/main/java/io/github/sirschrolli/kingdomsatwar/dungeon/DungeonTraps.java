@@ -301,6 +301,8 @@ public final class DungeonTraps {
             case TOMB -> new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.SAND.defaultBlockState());
             // seit 3.3.4: im Spinnennest stäubt die Düse klebrige Fäden – sie halten fest
             case NEST -> ParticleTypes.ITEM_COBWEB;
+            // seit 3.3.5: in der Pilzhöhle pufft die Düse Sporen – schwindelig und schwer
+            case FUNGAL -> new net.minecraft.core.particles.DustParticleOptions(0x9A7A4A, 1.6f);
         };
         if (warn) {
             realm.sendParticles(theme == DungeonTheme.FORGE ? ParticleTypes.SMOKE : main, x, y + 0.1, z, 2, 0.15, 0.05, 0.15, 0.01);
@@ -346,6 +348,11 @@ public final class DungeonTraps {
                     living.addEffect(new MobEffectInstance(MobEffects.POISON, 40, 0, false, false, false));
                     living.hurtServer(realm, trap(realm), 1.0f);
                 }
+                case FUNGAL -> {
+                    living.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 120, 0, false, false, false));
+                    living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 50, 1, false, false, false));
+                    living.hurtServer(realm, trap(realm), 1.0f);
+                }
             }
         }
         if (!silent && realm.getGameTime() % 8 == 0) {
@@ -356,6 +363,7 @@ public final class DungeonTraps {
                 case CRYPT -> SoundEvents.SOUL_ESCAPE.value();
                 case TOMB -> SoundEvents.SAND_BREAK;
                 case NEST -> SoundEvents.SPIDER_AMBIENT;
+                case FUNGAL -> SoundEvents.PUFFER_FISH_BLOW_OUT;
             };
             realm.playSound(null, pos.above(), sound, SoundSource.BLOCKS, 0.4f, 0.8f + realm.getRandom().nextFloat() * 0.3f);
         }

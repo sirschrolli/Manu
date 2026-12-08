@@ -245,6 +245,9 @@ public final class SpoilsEvents {
     public static final float SCARAB_THRESHOLD = 4.0f;
     /** … und so lange ruht der Skarabäus danach (Ticks: zwei Minuten). */
     public static final int SCARAB_PAUSE = 2400;
+    /** Seit 3.3.5: So oft (Ticks) heilt das Myzelamulett, und so viel (ein halbes Herz). */
+    public static final int MYCEL_TICKS = 40;
+    public static final float MYCEL_HEAL = 1.0f;
     /** Die Wiedergeburt: so lange Regeneration II, so lange ein Schild aus Gold (Absorption I, zwei Herzen) – in Ticks. */
     public static final int SCARAB_REGENERATION = 100;
     public static final int SCARAB_ABSORPTION = 200;
@@ -298,6 +301,21 @@ public final class SpoilsEvents {
                 && (event.getEffectSource() == null || !guardian(event.getEffectSource())) && WornAccessories.wears(player, Accessory.WEAVER_RING)) {
             event.setResult(net.neoforged.neoforge.event.entity.living.MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
         }
+        // das Myzelamulett (3.3.5): Übelkeit wirkt nicht – nur die eines Wächters, Endgegners oder Bosses
+        if (event.getEffectInstance().is(net.minecraft.world.effect.MobEffects.NAUSEA) && event.getEntity() instanceof Player player
+                && (event.getEffectSource() == null || !guardian(event.getEffectSource())) && WornAccessories.wears(player, Accessory.MYCEL_AMULET)) {
+            event.setResult(net.neoforged.neoforge.event.entity.living.MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
+        }
+    }
+
+    /** Heilt das Myzelamulett diesen Spieler gerade (er steht auf Erde, Moos, Myzel oder Gras)? */
+    public static boolean rooted(Player player) {
+        if (!player.onGround() || !WornAccessories.wears(player, Accessory.MYCEL_AMULET)) {
+            return false;
+        }
+        net.minecraft.world.level.block.state.BlockState ground = player.level().getBlockState(player.getBlockPosBelowThatAffectsMyMovement());
+        return ground.is(net.minecraft.tags.BlockTags.DIRT) || ground.is(net.minecraft.world.level.block.Blocks.MOSS_BLOCK)
+                || ground.is(net.minecraft.world.level.block.Blocks.MYCELIUM) || ground.is(net.minecraft.world.level.block.Blocks.PALE_MOSS_BLOCK);
     }
 
     /** Die Grabsichel (3.2.7): Wen sie niederstreckt, dessen Seele fängt sie. */
@@ -477,6 +495,10 @@ public final class SpoilsEvents {
             if (player.isInWater() && WornAccessories.wears(player, Accessory.ABYSS_PEARL)) {
                 player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.CONDUIT_POWER, 60, 0,
                         true, false, true));
+            }
+            // das Myzelamulett (3.3.5): auf Erde, Moos, Myzel oder Gras alle zwei Sekunden ein halbes Herz
+            if (server.getTickCount() % MYCEL_TICKS == 0 && player.getHealth() < player.getMaxHealth() && rooted(player)) {
+                player.heal(MYCEL_HEAL);
             }
         }
         DungeonWorlds worlds = null;

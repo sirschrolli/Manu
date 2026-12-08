@@ -866,6 +866,13 @@ public final class AmbienceProfiles {
                 .spot("wood_creak", 0.4f, ALWAYS, 6, 22, -2, 6, false, 0.8f, 1.0f)
                 .spot("drip", 0.5f, ALWAYS, 6, 20, -2, 6, false, 1.0f, 1.0f)
                 .far("deep_moan", 0.12f, ALWAYS));
+        // die Pilzhöhle (3.3.5): viele Tropfen, ein Glucksen im Moos, ein leises Zauberflirren (Leuchtsporen) und ein fernes Grollen
+        put(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme.FUNGAL.biome(), AmbienceProfile.builder()
+                .everywhere("drips", 0.14f, 1.0f)
+                .spot("drip", 0.6f, ALWAYS, 4, 18, -2, 6, false, 1.0f, 1.0f)
+                .close("sparkle", 0.5f, ALWAYS)
+                .spot("wood_creak", 0.3f, ALWAYS, 6, 22, -2, 6, false, 0.7f, 1.0f)
+                .far("deep_moan", 0.1f, ALWAYS));
         put(io.github.sirschrolli.kingdomsatwar.arena.BossArenaKind.MYSTIK.biome(), AmbienceProfile.builder()
                 .everywhere("magic_grove", 0.22f, 1.0f)
                 .wind("wind_breeze", 0.14f)
