@@ -8,6 +8,13 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.4.1 – Die Mimik.** Eine Truhe, die beißt: In dunklen Höhlen steht hier und da eine Truhe, die keine ist – sie gleicht jeder
+> anderen aufs Haar. Wer sie öffnen will oder zu lange neben ihr steht, dem springt der Deckel entgegen: Zähne, eine lange Zunge, zwei
+> gelbe Augen, und auf vier krummen Beinen rennt sie ihm nach. Nur selten verrät sie sich, wenn sich ihr Deckel mit leisem Knarren
+> einen Spalt hebt. Auch in den Dungeons lauert sie jetzt: Beim Fluch **Truhenmonster** wird jede dritte Truhe zur Mimik, und ihre Beute
+> gibt sie erst her, wenn sie besiegt ist. Wer aber **Gold** in der Hand hält, den beißt sie nicht – sie frisst es, und irgendwann ist
+> sie zahm: eine **Truhe auf Beinen**, die einem folgt, 27 Dinge trägt und als Truhe wartet.
+>
 > **3.4.0 – Der Basilisk.** Das erste der neuen Wesen ist der **Basilisk**, der König der Schlangen: eine schwere Echse mit
 > Knochenkrone, die in alten Brunnen und tief in den Tropfsteinhöhlen haust. Er beißt hart, doch gefährlicher ist sein **Blick** – er
 > richtet sich auf, spreizt zischend die roten Hautkragen und starrt, und wen er dabei ansieht, in den kriecht langsam der **Stein**,
@@ -730,6 +737,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Mimik** (seit 3.4.1): eine Truhe, die beißt – das Modell und die Textur der Truhe von Minecraft (auch zu Weihnachten und mit Texturenpaketen), darin Zahnfleisch, zwei Zahnreihen, eine lange Zunge mit gespaltener Spitze, unter dem Deckel ein gefurchter Gaumen mit zwei gelb glühenden Augen, dazu vier krumme Beine mit Krallen (eigenes Modell); 40 Lebenspunkte, Biss; selten tief in dunklen Höhlen der Oberwelt, als Truhe genau in der Mitte ihres Blocks ausgerichtet, fest wie ein Block, ohne Schatten und stumm; wer sie öffnen will oder zwei Sekunden neben ihr steht, den beißt sie (Brüllen, Deckel auf, Beine heraus) und rennt ihm nach, ohne Ziel setzt sie sich nach acht Sekunden wieder als Truhe hin; sie verrät sich nur selten (der Deckel hebt sich einen Spalt, leises Knarren, die Zungenspitze schaut heraus), mit dem Talisman der Wahrheit schimmert es rot zwischen Deckel und Kasten; Beute im Bauch (Goldkörner, Silbermünzen, oft ein Goldbarren, selten ein Edelstein); der Fluch Truhenmonster macht in Dungeons jede dritte volle Truhe zur Mimik – sie springt auf, beißt und gibt die Beute der Truhe erst im Tod her; mit Goldbarren in der Hand beißt sie nicht, sondern frisst (jeder ein Drittel Aussicht auf Zähmung), zahm folgt sie als Truhe auf Beinen, trägt 27 Gegenstände (Rechtsklick), wartet als Truhe (Schleichen und Rechtsklick), beißt Feinde ihres Herrn und jeden Fremden, der hineingreifen will, Gold heilt sie; zwei Erfolge; Mimik-Spawn-Ei | ✅ fertig |
 | **Basilisk** (seit 3.4.0): der König der Schlangen – schwere Echse mit Knochenkrone, Steinplatten auf dem Rücken und roten Hautkragen (eigenes Modell, Kreuzgang, schlängelnder Schwanz, glühende Augen), 70 Lebenspunkte, harter Biss; alle sieben bis elf Sekunden richtet er sich auf (eine Sekunde Warnung: Kragen gespreizt, Zischen) und starrt drei Sekunden lang: In wen er dabei sieht, in den kriecht der Stein (Versteinerung I–III, langsamer gehen und zuschlagen; wer ihm in die Augen sieht, doppelt so schnell; voll „Versteinert“ – ein Spieler zweieinhalb Sekunden, ein anderes Wesen vier, kein Schritt, kein Schlag, doch die Steinschicht hält ein Viertel jedes Treffers ab), am Bildrand wächst eine Steinkruste, das Umsehen wird schwer, Milch hilft nicht, zwei Sekunden nach dem Blick bröckelt der Stein; ein erhobener Schild wirft den Blick zurück – nach einer Sekunde wird er selbst zu Stein (gut fünf Sekunden, spröde: ein Drittel mehr Schaden), jeder zurückgeworfene Blick nagt am Schild, der Spiegelschild der Rüstkammer wirft doppelt so schnell zurück und hält stand; der Basiliskenbrunnen auf Ebenen, Wiesen, Savannen, in Wüste, Tafelbergen und den Königsauen (verdorrtes Land, altes Pflaster, Brunnendach mit Kette, Mauerreste, toter Baum, Warnschild; der Schacht mit Leiter hinab in die gewölbte Zisterne mit Pfeilern, Bögen, Wasserrinne, Moos und Tropfsteinen, dem Nest aus Schutt und Knochen und dem Hort seiner Opfer); selten tief in den Tropfsteinhöhlen; Steinbilder (Wanderer, Jäger, Gelehrter, Archäologin, Schäferin in fünf Haltungen; ein Schlag lässt sie zerfallen); das Basiliskenauge (Rechtsklick: Feinde bis zwölf Blöcke vor einem für dreieinhalb Sekunden zu Stein, Bosse nicht; dreimal, dann zerfällt es); drei Erfolge; Basilisken-Spawn-Ei | ✅ fertig |
 | **Geisterdorf** (seit 3.3.11): Nebelgrund in dunklen Wäldern, Wäldern, alten Birken- und Fichtenwäldern, der Taiga, auf Ebenen, im Bleichen Garten und im Nebelmoor – der Brunnen auf altem Pflaster, die verfallenen Fachwerkhäuser (Haus des Schultheißen, Backstube mit Ziegelofen, Wohnhaus), die offene Schmiede mit Amboss und Esse, die Kapelle mit eingestürztem Schieferdach, Bänken, Altar und Opferstock, der Glockenstuhl und der Friedhof mit totem Baum, ausgehöhlte Kürbisse, Spinnweben, ein Schild am Weg; fünf Geister (Schultheiß, Bäckerin, Schmied, Kind, Pfarrer), bei Tag unsichtbar, nachts bleich, halb durchsichtig und leuchtend, schweben um ihren Platz (auch durch Wände) und erzählen dem, der herankommt oder sie anspricht, ihre Geschichte in drei Sätzen; wer alle fünf gehört hat und nachts die Glocke läutet, bringt sie zur Ruhe (Lebewohl, Aufstieg, etwas Erfahrung); zu früh geläutet, bittet der Pfarrer, erst allen zuzuhören; drei Erfolge; Geister-Spawn-Ei | ✅ fertig |
 | **Verschollene Expedition** (seit 3.3.10): das Basislager der Expedition des Kartografen Aldric Weißdorn in Wäldern, Taigas, Ebenen, Bergwiesen, verschneiten Ebenen und den Königsauen – zwei Zelte mit Feldbetten, Fässern und Heu, eine kalte Feuerstelle mit Kochkessel, Aldrics Ecke mit Truhe, Kartentisch und Lesepult (darauf der erste Teil seines Tagebuchs), die Flagge der Expedition (weiße Weltkugel auf Grün), Brennholz, ausgetretener Boden; in der Truhe das Kartenblatt (Rechtsklick: entziffern – eine Karte mit dem roten X am nächsten Lager); die Spur führt über vier Lager, je gut 170 bis 230 Blöcke weiter, um Wasser herum, und jedes Lager entsteht erst, wenn sein Gelände geladen ist: das Lager im Regen (Schlamm, Pfützen, ein eingestürztes Zelt, ein Karren mit gebrochenem Rad), das Lager in Eile (zerrissenes Zelt voller Spinnweben, ein Grab mit Schild, die Gebeine eines Lasttiers), das letzte Lager in der Höhlung unter einem überhängenden Felsen (Aldrics Schädel, kalte Kerzen, das letzte Tagebuch und immer genau ein Bruchstück der Krone der alten Könige, dazu Gold, Edelsteine und manchmal ein Kristall); Tagebuch in vier Teilen mit zusammen neun Seiten | ✅ fertig |
@@ -810,6 +818,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Die Mimik (3.4.1): drei Truhen an der Wand einer Höhle, eine davon ist die Mimik; der Spalt, durch den sie sich verrät (Zähne und Zungenspitze); sie erwacht und rennt auf vier Beinen einer Mumie nach; ihr offenes Maul mit zwei Zahnreihen und der langen Zunge; unter dem Deckel der gefurchte Gaumen mit zwei gelben Augen; im Dungeon springt eine verfluchte Truhe als Mimik auf; sie frisst Gold aus der Hand und wird zahm (Herzen); ihr Inneres mit 27 Plätzen; die zahme Mimik trippelt als Truhe auf Beinen durch die Halle](docs/bilder/mimik_3_4_1.jpg)
 ![Der Basilisk (3.4.0): der Basiliskenbrunnen auf verdorrtem Land mit dem alten Brunnen, dem Brunnendach und zwei Steinbildern am Rand; die Zisterne unter dem Brunnen mit Pfeilern, Wasserrinne und Steinbildern, hinten das Nest; ein Steinbild, auf der Flucht erstarrt; der Basilisk richtet sich mit gespreizten Kragen auf und starrt eine Mumie an; aus eigener Sicht kriecht die Steinkruste vom Bildrand herein; der erhobene Schild wirft ihm den Blick zurück; der versteinerte Basilisk; das Basiliskenauge in der Hand, aus eigener Sicht und von vorn](docs/bilder/basilisk_3_4_0.jpg)
 ![Das Geisterdorf (3.3.11): Nebelgrund bei Tag mit dem Brunnen, den verfallenen Häusern, der Schmiede und der Kapelle im dunklen Wald; bei Nacht leuchten der Schultheiß am Brunnen und der Schmied in seiner Schmiede; die Bäckerin erzählt in ihrer Backstube ihre Geschichte (im Chat ihre drei Sätze); der Pfarrer vor dem Altar der verfallenen Kapelle; das Kind am Bett im Wohnhaus; die Glocke hat geläutet, der Schultheiß löst sich in Seelenfunken auf, im Chat das Lebewohl der Geister](docs/bilder/geisterdorf_3_3_11.jpg)
 ![Die verschollene Expedition (3.3.10): das Basislager am Waldrand mit den Zelten, der Feuerstelle, der grünen Flagge und Aldrics Ecke mit Truhe, Kartentisch und Lesepult; das Lager im Regen mit Schlamm, Pfützen und einem eingestürzten Zelt; das Lager in Eile in der Taiga mit dem zerrissenen Zelt, dem Grab und den Gebeinen eines Lasttiers; das letzte Lager in der Höhlung unter dem Felsen mit Aldrics Schädel, seiner Truhe und kalten Kerzen; zwei Seiten aus Aldrics letztem Tagebuch; die entzifferte Karte mit dem roten X](docs/bilder/expedition_3_3_10.jpg)
@@ -1022,6 +1031,28 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.4.1: Die Mimik
+
+**Eine Truhe, die beißt.** Tief in dunklen Höhlen steht manchmal eine Truhe, wo keine sein sollte. Sie sieht aus wie jede andere – es
+ist die Truhe von Minecraft selbst, mit ihrem Holz, ihrem Schloss und ihrem Deckel, genau in die Mitte des Blocks gestellt, fest wie ein
+Block und ohne Schatten. Wer sie öffnen will oder zwei Sekunden neben ihr stehen bleibt, dem fliegt der Deckel entgegen: Darunter sitzen
+zwei Reihen gelblicher Zähne, eine lange Zunge hängt heraus, und unter dem Deckel glühen zwei gelbe Augen mit Schlitzpupillen. Sie
+schnappt zu, stellt sich auf vier krumme Beine und rennt ihm nach. Findet sie eine Weile niemanden mehr, setzt sie sich wieder hin und
+ist eine Truhe wie zuvor.
+
+**Woran man sie erkennt.** Fast an nichts. Nur ab und zu hebt sich ihr Deckel mit leisem Knarren einen Spalt, und die Zungenspitze
+schaut heraus. Wer den **Talisman der Wahrheit** aus den Dungeons trägt, sieht es außerdem immer wieder zwischen Deckel und Kasten rot
+schimmern. Besiegt gibt sie her, was sie im Bauch hat: Goldkörner, Silbermünzen, oft einen Goldbarren, selten einen Edelstein.
+
+**In den Dungeons.** Der Fluch **Truhenmonster** hat ein neues Gesicht: Jede dritte volle Truhe ist eine Mimik. Sie springt auf, wenn man
+sie öffnen will, beißt zu und rennt einem nach – und die Beute der Truhe gibt sie erst her, wenn sie besiegt ist.
+
+**Truhe auf Beinen.** Wer **Goldbarren** in der Hand hält, den beißt sie nicht: Sie frisst das Gold (jeder Barren ein Drittel Aussicht),
+und irgendwann frisst sie einem aus der Hand. Dann gehört sie einem: Sie folgt auf ihren Beinen, trägt 27 Gegenstände (Rechtsklick
+öffnet sie, der Deckel steht dann offen), wartet auf Schleichen und Rechtsklick als Truhe, wo man sie haben will, beißt, wen ihr Herr
+bekämpft – und jeden Fremden, der in sie hineingreifen will. Gold heilt sie. Stirbt sie, fällt heraus, was man ihr anvertraut hat.
+Erfolge: *Die Truhe beißt!* (eine Mimik besiegen) und *Frisst aus der Hand* (eine Mimik mit Gold zähmen).
 
 ### Neu in 3.4.0: Der Basilisk
 
@@ -8193,7 +8224,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    Dünen über den Dünenruinen, seit 3.3.9 die Archäologie (Ausgrabungen mit dem Archäologen, Tontafeln, die Krone der alten Könige),
    seit 3.3.10 die verschollene Expedition (eine Spur verlassener Lager bis zu Aldrics letztem Tagebuch), seit 3.3.11 das
    Geisterdorf (Nebelgrund, dessen fünf Geister nachts ihre Geschichte erzählen, bis jemand die Glocke für sie läutet), seit 3.4.0
-   der Basilisk (sein Blick versteinert langsam, ein Schild wirft ihn zurück)
+   der Basilisk (sein Blick versteinert langsam, ein Schild wirft ihn zurück), seit 3.4.1 die Mimik (eine Truhe, die beißt – mit Gold
+   gezähmt eine Truhe auf Beinen)
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als

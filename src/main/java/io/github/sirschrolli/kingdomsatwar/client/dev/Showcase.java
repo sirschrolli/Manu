@@ -425,6 +425,8 @@ final class Showcase {
                         GhostShowcase.geisterdorf(steps);
                     } else if (scene.equals("basilisk")) {
                         BasiliskShowcase.basilisk(steps);
+                    } else if (scene.equals("mimik")) {
+                        MimicShowcase.mimic(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {

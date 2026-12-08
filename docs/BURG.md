@@ -586,3 +586,46 @@ spröde, der Stein springt wieder auf), `basilisk_stone` (als Stein kein Schritt
 Schaden, danach frei), `basilisk_fade` (Stufe II bei 60, der Stein bröckelt, Wesen ohne KI und wieder mit), `basilisk_eye` (nur
 vorn, Abnutzung, drei Nutzungen, Pause), `basilisk_statue` (Haltung und Gestalt, fest, gefeit, ein Schlag – Schutt),
 `basilisk_well` (der Bau mit Basilisk, Steinbildern, Hort und Schild). Vorführung: `basilisk`.
+
+## Die Mimik (3.4.1)
+
+**Das Wesen** `entity/creature/mimic/Mimic` (`registry/Legends`: `mimic`, Kategorie Monster, 0,875 × 0,875 wie eine Truhe – erwacht
+1,05 hoch, `getDefaultDimensions` nach `DATA_DISGUISED`; Spawn-Ei) ist ein `TamableAnimal` (kein Futter, keine Jungen; im Frieden
+verschwinden die wilden in `aiStep`, die zahmen bleiben – darum kein `notInPeaceful`): 40 Leben, Biss 6, Rüstung 6, Tempo 0,3,
+Rückstoßfestigkeit 0,5, 12 Erfahrung. **Als Truhe** (`DATA_DISGUISED`, Vorgabe): `isImmobile` (keine Gedanken), `canBeCollidedWith`
+(fest wie ein Block), nicht zu schieben, kein Laut; `settle()` stellt sie in die Mitte ihres Blocks, nach einer der vier Seiten, Deckel
+zu (beim Erscheinen in `finalizeSpawn`, ohne Ziel nach `REST_TICKS` = 160, zahm auf Befehl). `lurk`: ein Spieler (nicht Kreativ oder
+Zuschauer) näher als 1,9 Blöcke und auf gleicher Höhe, `LURE_TICKS` = 40 lang → `wake()` (Truhe auf, Brüllen) und `snap` (Biss aus dem
+Stand, Meldung `message.kingdomsatwar.dungeon.mimic`); ebenso ein Rechtsklick ohne Gold und jeder Treffer. `betray`: alle 220–480 Ticks,
+wenn jemand in zehn Blöcken ist, `EVENT_PEEK` (der Deckel hebt sich auf 0,08 – die Zungenspitze schaut heraus) und `entity.mimic.creak`;
+wer den Talisman der Wahrheit trägt (`SpoilsEvents.truth`), dem schickt sie alle 25 Ticks roten Staub an die Fuge (nur ihm). **Erwacht**:
+`MeleeAttackGoal`, Ziel Spieler (`NearestAttackableTargetGoal`, nur wild und nicht beim Kauen), `HurtByTargetGoal`. **Gold**
+(`Items.GOLD_INGOT`, Rechtsklick): ein Barren, 60 Ticks Ruhe (`calm`: kein Biss, kein Lauern), `EVENT_MUNCH` (Deckel kaut, Wachsfunken)
+und `entity.mimic.munch`; wild mit `TAME_CHANCE` (1 zu 3) zahm (`EventHooks.onAnimalTame`, Herzen, Erfolg `adventure/mimic_tame`,
+`message.kingdomsatwar.mimic.tamed` und `.hint`), zahm heilt er 8. **Zahm**: `FollowOwnerGoal` (8 / 2,5 Blöcke), `OwnerHurtByTargetGoal`,
+`OwnerHurtTargetGoal`, `Companions.wantsToAttack`, Herumstreifen; der Herr öffnet sie (`ChestMenu.threeRows` über `pack`, 27 Plätze,
+`DATA_OPEN` – der Deckel steht offen, solange einer hineinsieht), Schleichen und Rechtsklick: `setOrderedToSit` und `settle` (zurück:
+`wake`); ein Fremder, der hineingreift, wird gebissen (danach setzt sie sich nach 40 Ticks wieder hin). **Beute**: wild `entities/mimic`
+(3–8 Goldkörner, 2–5 Silbermünzen, ein Goldbarren zur Hälfte, ein Edelstein zu einem Fünftel); `belly` (die Beutetafel einer
+verfluchten Truhe mit ihrem Samen) wird stattdessen als Truhenbeute gewürfelt (Ort, der Sieger mit seinem Glück); zahm nur `pack`.
+Gespeichert: `Disguised`, `Belly`, `BellySeed`, `Pack`. Spawnregel `checkMimicSpawnRules`: nicht im Frieden, unter y = 50, ohne Himmel,
+dunkel genug (`Monster.isDarkEnoughToSpawn`), fester Boden, jeder fünfte Versuch, keine andere in 48 Blöcken (Merkmal
+`kingdomsatwar:has_mimics` = `#minecraft:is_overworld`; `add_mimic_spawns`, Gewicht 3). **Der Fluch** `dungeon/DungeonBaneEvents.chest`:
+Truhenmonster lässt die volle Truhe (jede dritte nach `mimic(pos)`) nicht mehr nur zubeißen – `Mimic.rise` nimmt ihr Beutetafel und
+Samen, leert und entfernt sie, setzt die Mimik nach derselben Seite an ihre Stelle (bleibt, `setPersistenceRequired`), weckt sie und
+lässt sie zuschnappen; Text `dungeon.kingdomsatwar.bane.mimics` „Jede dritte Truhe ist eine Mimik.“ (Truhen, die vor 3.4.1 schon gebissen
+haben, bleiben zahm). **Das Bild** `client/renderer/creature/MimicRenderer`: Die Truhe ist `ChestModel` von Minecraft (`ModelLayers.CHEST`)
+mit dem Sprite `Sheets.CHEST_REGULAR` (zu Weihnachten `CHEST_CHRISTMAS`, wie `ChestRenderer.xmasTextures`), als Ebene `ChestShell` in
+der Lage des Leibs (`body`, Modellraum → Truhe: `translate(-0,5, 1,5, 0,5)`, 180° um X), mit derselben Deckelöffnung und dem
+Treffer-Aufleuchten; Schatten nach den Beinen (als Truhe keiner); die Augen leuchten (`EyesLayer`, nur bei offenem Deckel).
+`client/model/creature/MimicModel` (Geometrie `tools/entitygen/models/mimic.py`, 128 × 64: Zahnfleisch und untere Zähne, Zunge in drei
+Gliedern, unter dem Deckel Gaumen, obere Zähne und Augen, vier Beine): der Leib hebt sich um `LIFT` (5 Pixel) mal Beine, wippt und
+schaukelt beim Rennen, die Beine wachsen (`yScale`) und trippeln im Kreuzgang, der Deckel (`lid.xRot = -lid · π/2`, wie die Truhe), die
+Zunge nur bei offenem Deckel, schlackernd. Im Client (`Mimic.tick`): Beine 0→1 (0,14 je Tick), Deckel je nach Lage – Biss 1,15 und zu,
+offenes Inneres 1, als Truhe 0 (Spalt 0,08), Kauen, auf der Jagd ein Schnappen im Takt, sonst angelehnt. Texte `datagen/MimicLang`,
+Klänge `tools/audio/creature_sounds.py` (Gurgeln, Zuschnappen, Brüllen, Schmerz, Tod, Trippeln, Gold kauen, Knarren), Spawn-Ei
+`tools/items_eggs.py`. Erfolge `adventure/mimic` (besiegen), `adventure/mimic_tame`. Spieltests `mimic_disguise` (erscheint als Truhe,
+ausgerichtet, fest; wer neben ihr steht, den beißt sie nach zwei Sekunden), `mimic_bite` (Rechtsklick ohne Gold: Biss, wach, kein
+Öffnen), `mimic_rest` (ohne Ziel wieder Truhe, ausgerichtet), `mimic_tame` (Gold statt Biss, zahm, Erfolg, ihr Herr sieht hinein, wartet
+als Truhe, beißt Fremde), `mimic_loot` (aus der Truhe eine Mimik mit deren Beute, die sie im Tod hergibt; die zahme nur ihr Inneres);
+dazu `dungeon_bane_chests` (die verfluchte Truhe wird zur Mimik mit der Beute). Vorführung: `mimik`.
