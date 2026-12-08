@@ -325,6 +325,17 @@ public class ModChestLootProvider implements LootTableSubProvider {
                 .withPool(crystals(12, 8)), 0, 4, 2, 6, 0.35f)
                 .withPool(pool(1, 2, item(Items.GOLD_NUGGET, 6, 3, 9), item(Items.GOLD_INGOT, 3, 1, 2), item(Items.LAPIS_LAZULI, 4, 2, 6),
                         item(ModItems.GEMSTONE.get(), 2, 1, 2), item(Items.EMERALD, 2, 1, 2))));
+        // Dünenruine (3.3.8): was die alten Königreiche im Sand zurückließen – ein paar Goldkrümel, Scherben, Lapis, selten ein
+        // Smaragd, ein Edelstein oder ein Pinsel; karg, wie es sich für eine Ruine gehört, die jeder Sturm wieder freilegt
+        this.output.accept(ModLootTables.SITE_DUNE_RUIN, coins(LootTable.lootTable().withPool(crystals(4, 3)), 1, 5, 0, 2, 0.05f)
+                .withPool(pool(2, 4, item(Items.GOLD_NUGGET, 6, 2, 7), item(Items.BONE, 5, 1, 4), item(Items.LAPIS_LAZULI, 3, 1, 4),
+                        item(Items.STRING, 3, 1, 3), item(Items.PAPER, 2, 1, 3), item(Items.EMERALD, 1, 1, 1), item(ModItems.GEMSTONE.get(), 1, 1, 1),
+                        item(Items.ARCHER_POTTERY_SHERD, 1, 1, 1), item(Items.PRIZE_POTTERY_SHERD, 1, 1, 1), item(Items.SKULL_POTTERY_SHERD, 1, 1, 1),
+                        item(Items.BRUSH, 1, 1, 1))));
+        // die Krüge der Dünenruine: meist leer, sonst ein paar Goldkrümel, ein Knochen oder Sand
+        this.output.accept(ModLootTables.SITE_DUNE_RUIN_POT, LootTable.lootTable()
+                .withPool(pool(1, 1, item(Items.GOLD_NUGGET, 2, 1, 3), item(Items.BONE, 2, 1, 2), item(Items.SAND, 2, 1, 4))
+                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.4f))));
         // Hexenbaum: Zutaten der Hexe
         this.output.accept(ModLootTables.SITE_WITCH_TREE, coins(LootTable.lootTable(), 1, 5, 0, 2, 0.05f)
                 .withPool(pool(3, 6, item(Items.GLASS_BOTTLE, 6, 1, 4), item(Items.REDSTONE, 5, 1, 4), item(Items.GLOWSTONE_DUST, 4, 1, 3),

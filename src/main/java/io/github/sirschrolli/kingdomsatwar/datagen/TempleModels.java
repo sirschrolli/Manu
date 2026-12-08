@@ -281,6 +281,9 @@ final class TempleModels {
         blocks.createTrivialCube(TempleGear.QUICKSAND.get());
         // seit 3.3.7: der Morast – ebenso, mit dem eigenen, nass glänzenden Schlammbild
         blocks.createTrivialCube(TempleGear.QUAGMIRE.get());
+        // seit 3.3.8: der Flugsand – genau wie Sand (dasselbe Modell, ebenso zufällig gedreht): Eine Düne sieht aus wie jede andere
+        blocks.createRotatedVariantBlock(TempleGear.DRIFT_SAND.get(),
+                net.minecraft.client.data.models.model.ModelLocationUtils.getModelLocation(net.minecraft.world.level.block.Blocks.SAND));
     }
 
     static void registerItems(ItemModelGenerators items) {

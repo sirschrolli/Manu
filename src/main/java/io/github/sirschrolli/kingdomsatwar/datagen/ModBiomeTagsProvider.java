@@ -449,6 +449,11 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
                 .add(net.minecraft.world.level.biome.Biomes.WINDSWEPT_GRAVELLY_HILLS).add(net.minecraft.world.level.biome.Biomes.WINDSWEPT_FOREST);
         // der Fallentempel (3.3.0): in der Wüste
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.TRAP_TEMPLE)).add(net.minecraft.world.level.biome.Biomes.DESERT);
+        // die Dünenruinen (3.3.8): in der Wüste, wo die Dünen wandern
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.DUNE_RUIN)).add(net.minecraft.world.level.biome.Biomes.DESERT);
+        // die Sandstürme (3.3.8): in der Wüste und auf den Tafelbergen
+        this.tag(ModTags.Biomes.HAS_SANDSTORMS).add(net.minecraft.world.level.biome.Biomes.DESERT).add(net.minecraft.world.level.biome.Biomes.BADLANDS)
+                .add(net.minecraft.world.level.biome.Biomes.ERODED_BADLANDS).add(net.minecraft.world.level.biome.Biomes.WOODED_BADLANDS);
         // in der Unterwelt: die Aschenesse überall (wie die Festung, die sie ersetzt)
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.ASH_FORGE)).addTag(BiomeTags.IS_NETHER);
         this.tag(BiomeTags.HAS_NETHER_FORTRESS).replace();

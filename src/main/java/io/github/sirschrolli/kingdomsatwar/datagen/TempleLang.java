@@ -50,6 +50,7 @@ final class TempleLang {
                 "%1$s wurde auf der Flucht vor %2$s vom Treibsand verschluckt");
         // seit 3.3.7: der Morast der Sümpfe
         text.add("block.kingdomsatwar.quagmire", "Quagmire", "Morast");
+        text.add("block.kingdomsatwar.drift_sand", "Drift Sand", "Flugsand");
         text.add("lore.kingdomsatwar.quagmire.1", "Wet black mud with a dull sheen – now and then a bubble rises",
                 "Nasser, schwarzer Schlamm mit mattem Glanz – hin und wieder steigt eine Blase auf");
         text.add("lore.kingdomsatwar.quagmire.2", "Whoever stands still sinks; jump to fight your way up",

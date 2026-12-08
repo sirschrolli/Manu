@@ -499,5 +499,8 @@ public final class ClientSetup {
         event.registerSpriteSet(ModParticles.GLITCH_PIXEL.get(), io.github.sirschrolli.kingdomsatwar.client.glitch.GlitchPixelParticle.Provider::new);
         event.registerSpriteSet(ModParticles.DIVINE_SPARK.get(), sprites -> new BossParticle.Provider(sprites, BossParticle.DIVINE_SPARK));
         event.registerSpriteSet(ModParticles.DIVINE_FEATHER.get(), sprites -> new BossParticle.Provider(sprites, BossParticle.DIVINE_FEATHER));
+        // seit 3.3.8: der Sandsturm – treibende Körner und blasse Schwaden
+        event.registerSpriteSet(ModParticles.SAND_GRAIN.get(), sprites -> new io.github.sirschrolli.kingdomsatwar.client.sandstorm.SandParticle.Provider(sprites, false));
+        event.registerSpriteSet(ModParticles.SAND_CLOUD.get(), sprites -> new io.github.sirschrolli.kingdomsatwar.client.sandstorm.SandParticle.Provider(sprites, true));
     }
 }

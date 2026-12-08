@@ -97,6 +97,14 @@ public final class TempleGear {
                     .isValidSpawn((state, level, pos, type) -> false),
             ip -> ip.component(DataComponents.LORE, ModItems.lore("quagmire", 2)), ModBlocks.BUILDING_TAB);
 
+    /**
+     * Seit 3.3.8: Flugsand – der Sand der wandernden Dünen, die ein Sandsturm über eine Dünenruine weht und der nächste wieder
+     * fortträgt. Wie Sand (gibt beim Abbauen Sand); kein eigener Gegenstand.
+     */
+    public static final DeferredBlock<io.github.sirschrolli.kingdomsatwar.block.DriftSandBlock> DRIFT_SAND = ModBlocks.BLOCKS.registerBlock(
+            "drift_sand", io.github.sirschrolli.kingdomsatwar.block.DriftSandBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.SAND).instrument(NoteBlockInstrument.SNARE).strength(0.5f).sound(SoundType.SAND));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PendulumBlockEntity>> PENDULUM_ENTITY =
             ModBlockEntities.BLOCK_ENTITIES.register("pendulum", () -> new BlockEntityType<>(PendulumBlockEntity::new, PENDULUM.get()));
 

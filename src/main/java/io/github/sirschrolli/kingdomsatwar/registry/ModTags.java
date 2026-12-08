@@ -242,6 +242,11 @@ public final class ModTags {
         public static final TagKey<Biome> HAS_CLOCK_TOWER = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_clock_tower"));
         /** Wo Dörfer der jeweiligen Bauweise entstehen (Fachwerk, nordisch, Lehm, Pfahlbau). */
         public static final java.util.Map<io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageStyle, TagKey<Biome>> HAS_VILLAGE = villageTags();
+        /**
+         * Wo es Sandstürme gibt (seit 3.3.8): Wüste und Tafelberge – wenn es anderswo regnet, weht dort der Sand (siehe
+         * {@link io.github.sirschrolli.kingdomsatwar.world.sandstorm.Sandstorm}).
+         */
+        public static final TagKey<Biome> HAS_SANDSTORMS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_sandstorms"));
         /** Wo die eigenen Bauwerke der Oberwelt stehen können (je Art). */
         public static final java.util.Map<io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind, TagKey<Biome>> HAS_SITE = siteTags();
         /** Wo Vampirdörfer stehen (seit 2.1, nur im Vampir-Modus): dunkle Wälder, der fahle Garten, alte Fichten- und Kiefernwälder. */

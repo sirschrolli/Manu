@@ -415,6 +415,8 @@ final class Showcase {
                         ClockworkShowcase.uhrwerk(steps);
                     } else if (scene.equals("treibsand")) {
                         QuicksandShowcase.treibsand(steps);
+                    } else if (scene.equals("sandsturm")) {
+                        SandstormShowcase.sandsturm(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {

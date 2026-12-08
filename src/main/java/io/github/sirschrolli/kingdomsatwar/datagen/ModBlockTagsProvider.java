@@ -529,6 +529,12 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 io.github.sirschrolli.kingdomsatwar.registry.TempleGear.GOLDEN_IDOL);
         add(BlockTags.MINEABLE_WITH_SHOVEL, io.github.sirschrolli.kingdomsatwar.registry.TempleGear.QUICKSAND);       // seit 3.3.3
         add(BlockTags.MINEABLE_WITH_SHOVEL, io.github.sirschrolli.kingdomsatwar.registry.TempleGear.QUAGMIRE);        // seit 3.3.7
+        // seit 3.3.8: der Flugsand der wandernden Dünen – in allem wie Sand (Kakteen und verdorrte Büsche wachsen darauf, Kamele stapfen
+        // darüber, die Wüste raunt); nicht im Sand-Merkmal selbst, das auch für Gegenstände gilt – einen Gegenstand hat er nicht
+        for (TagKey<Block> tag : java.util.List.of(BlockTags.MINEABLE_WITH_SHOVEL, BlockTags.SUPPORTS_DRY_VEGETATION, BlockTags.SUPPORTS_CACTUS,
+                BlockTags.CAMEL_SAND_STEP_SOUND_BLOCKS, BlockTags.TRIGGERS_AMBIENT_DESERT_SAND_BLOCK_SOUNDS)) {
+            add(tag, io.github.sirschrolli.kingdomsatwar.registry.TempleGear.DRIFT_SAND);
+        }
         // seit 3.3.4: die Seide des Spinnennests – wie Wolle (die Schere schneidet sie schnell, sie dämpft Erschütterungen)
         add(BlockTags.WOOL, io.github.sirschrolli.kingdomsatwar.registry.NestGear.SILK_BLOCK, io.github.sirschrolli.kingdomsatwar.registry.NestGear.SILK_COCOON);
         add(BlockTags.MINEABLE_WITH_AXE, io.github.sirschrolli.kingdomsatwar.registry.Trade.MARKET_STALL);

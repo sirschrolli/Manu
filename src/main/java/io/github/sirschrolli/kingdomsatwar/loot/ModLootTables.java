@@ -170,6 +170,9 @@ public final class ModLootTables {
     public static final ResourceKey<LootTable> DUNGEON_LOCKED = site("dungeon_locked");
     /** Der Fallentempel (seit 3.3.0): die Truhen der Schatzkammer. */
     public static final ResourceKey<LootTable> SITE_TRAP_TEMPLE = site("trap_temple");
+    /** Die Dünenruine (seit 3.3.8): ihre Truhe und die Krüge (darin selten etwas). */
+    public static final ResourceKey<LootTable> SITE_DUNE_RUIN = site("dune_ruin");
+    public static final ResourceKey<LootTable> SITE_DUNE_RUIN_POT = site("dune_ruin_pot");
     /** Der Tiefe Kerker (seit 3.1.2): die Truhe jeder Ebene (mit der Tiefe besser) und die Schatzkammer zuunterst. */
     public static final ResourceKey<LootTable> SITE_DEEP_DUNGEON_1 = site("deep_dungeon_1");
     public static final ResourceKey<LootTable> SITE_DEEP_DUNGEON_2 = site("deep_dungeon_2");

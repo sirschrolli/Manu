@@ -291,6 +291,11 @@ public final class BiomeAmbience {
                 primary = false;
             }
         }
+        // seit 3.3.8: im Sandsturm heult der Wind (so stark, wie der Sturm um die Kamera tobt; unter Dach leiser – das weiß er selbst)
+        float storm = io.github.sirschrolli.kingdomsatwar.client.sandstorm.SandstormClient.strength(1.0f);
+        if (storm > 0.01f) {
+            targets.merge("wind_gale", storm * 0.85f * Mth.lerp(underwater, 1.0f, 0.12f) * master, Float::sum);
+        }
         // laufende Teppiche nachregeln, verstummte entfernen
         Iterator<Map.Entry<String, BedSound>> it = BEDS.entrySet().iterator();
         while (it.hasNext()) {

@@ -253,7 +253,13 @@ public enum SiteKind implements StringRepresentable {
      * Darunter Pfeilgang, Grubengang, Pendelhalle, die Rätseltür und die Schatzkammer mit dem goldenen Idol – wer es nimmt, den jagt
      * ein rollender Felsen durch den Fluchtgang hinaus. Zuletzt gebaut.
      */
-    TRAP_TEMPLE(GenerationStep.Decoration.TOP_LAYER_MODIFICATION);
+    TRAP_TEMPLE(GenerationStep.Decoration.TOP_LAYER_MODIFICATION),
+    /**
+     * Die Dünenruine (seit 3.3.8): Reste der alten Königreiche in der Wüste – eine Säulenhalle, ein Gehöft mit Palme, ein Obelisk vor
+     * einem Pylontor oder eine Zisterne. Mal liegt sie frei, mal deckt sie eine Düne aus Flugsand zu, aus der nur die höchsten Steine
+     * ragen; nach jedem Sandsturm liegen andere frei ({@link DuneRuin}). Zuletzt gebaut.
+     */
+    DUNE_RUIN(GenerationStep.Decoration.TOP_LAYER_MODIFICATION);
 
     public static final Codec<SiteKind> CODEC = StringRepresentable.fromEnum(SiteKind::values);
 

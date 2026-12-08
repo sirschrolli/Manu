@@ -372,6 +372,7 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.TempleGear.GOLDEN_IDOL.get());
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.TempleGear.QUICKSAND.get());   // seit 3.3.3
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.TempleGear.QUAGMIRE.get());    // seit 3.3.7
+        dropOther(io.github.sirschrolli.kingdomsatwar.registry.TempleGear.DRIFT_SAND.get(), net.minecraft.world.item.Items.SAND); // seit 3.3.8
         // das Spinnennest (3.3.4): der Seidenblock gibt sich selbst; die Eier mit Behutsamkeit sich selbst (nur ungeschlüpft), sonst
         // Fäden; der Kokon mit Behutsamkeit sich selbst, sonst ein, zwei Dinge, die vom Opfer blieben – karg, selten Wertvolles
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.NestGear.SILK_BLOCK.get());

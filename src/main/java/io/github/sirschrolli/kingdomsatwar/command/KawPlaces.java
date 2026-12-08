@@ -184,6 +184,8 @@ public final class KawPlaces {
     public static final Site DUNGEON = siteKind("dungeon", SiteKind.DUNGEON, Approach.FRONT, 12);
     // Wüste und Wildnis (3.3.0): vor den Sphingen des Fallentempels
     public static final Site TRAP_TEMPLE = siteKind("fallentempel", SiteKind.TRAP_TEMPLE, Approach.FRONT, 34);
+    // ---- Oberwelt: die Dünenruine (3.3.8)
+    public static final Site DUNE_RUIN = siteKind("duenenruine", SiteKind.DUNE_RUIN, Approach.FRONT, 18);
     // Abenteuer (3.1.2): vor der Tür des Hungerturms
     public static final Site DEEP_DUNGEON = siteKind("tiefer_kerker", SiteKind.DEEP_DUNGEON, Approach.FRONT, 8);
     // Abenteuer (3.1.3): an Deck des Piratenschiffs, mitten in der Bucht, auf dem Sand der Schatzinsel

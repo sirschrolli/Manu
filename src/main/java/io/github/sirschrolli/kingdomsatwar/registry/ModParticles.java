@@ -35,6 +35,10 @@ public final class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> DIVINE_SPARK = simple("divine_spark");
     /** Eine kleine goldene Feder, die trudelnd zu Boden sinkt (Schrolli der Schöpfer). */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> DIVINE_FEATHER = simple("divine_feather");
+    /** Sandsturm (seit 3.3.8): ein Sandkorn, das mit dem Wind vorbeischießt. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SAND_GRAIN = simple("sand_grain");
+    /** Sandsturm (seit 3.3.8): ein blasser Schwaden aus Staub, der langsamer vorbeizieht. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SAND_CLOUD = simple("sand_cloud");
 
     private ModParticles() {}
 
