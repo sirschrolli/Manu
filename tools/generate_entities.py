@@ -49,7 +49,7 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               spiderling, web_weaver, spider_knight, spider_queen, web_cocoon,
                               spore_puffer, shroom_walker, fungal_colossus, mycelium_mother,
                               clockwork_soldier, gear_roller, brass_sentinel, clockmaker,
-                              basilisk, mimic)
+                              basilisk, mimic, kobold)
 from entitygen.paint import paint_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -635,6 +635,11 @@ def main():
                 "dem Modell von Minecraft): Zahnfleisch und untere Zähne (body), Zunge in drei Gliedern (tongue, tongue_mid, tongue_tip), "
                 "unter dem Deckel Gaumen, obere Zähne und zwei Augen (lid), vier krumme Beine (<seite>_<vorn|hinten>_leg).",
                 "mimic", mimic.PALETTES, preview)
+    write_model(kobold, "KoboldGeometry", "Geometrie des Kobolds (3.4.2): gebeugter Leib mit Kittel, Kragen und Arschleder (body), Strick "
+                "(strap), Kopf mit Fledermausohren (head, <seite>_ear) und Zipfelmütze mit Glöckchen (cap, cap_tip, cap_mid, cap_end), "
+                "Arme (<seite>_arm, <seite>_forearm) mit Spitzhacke rechts (pick) und Fackel links (torch mit torch_fire, torch_soul, "
+                "torch_copper), Beine (<seite>_leg, <seite>_shin), Diebessack (sack), Schwanz (tail, tail_end).",
+                "kobold", kobold.PALETTES, preview)
 
 
 # die Gegner der Dungeons (3.2.11): Modul, Klasse, Beschreibung

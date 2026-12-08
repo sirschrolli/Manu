@@ -1,0 +1,10 @@
+{
+  "values": [
+    "minecraft:torch",
+    "minecraft:soul_torch",
+    "minecraft:copper_torch",
+    "#minecraft:coals",
+    "#c:raw_materials",
+    "#c:ores"
+  ]
+}

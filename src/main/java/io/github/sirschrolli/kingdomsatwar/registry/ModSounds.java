@@ -728,6 +728,15 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> MIMIC_STEP = register("entity.mimic.step");
     public static final DeferredHolder<SoundEvent, SoundEvent> MIMIC_MUNCH = register("entity.mimic.munch");
     public static final DeferredHolder<SoundEvent, SoundEvent> MIMIC_CREAK = register("entity.mimic.creak");
+    // der Kobold (3.4.2): Tuscheln, Diebeskichern, Zugreifen, Quieken, Tod, tappende Schritte (manchmal mit dem Glöckchen) und die
+    // kleine Hacke auf Stein
+    public static final DeferredHolder<SoundEvent, SoundEvent> KOBOLD_AMBIENT = register("entity.kobold.ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> KOBOLD_GIGGLE = register("entity.kobold.giggle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> KOBOLD_SNATCH = register("entity.kobold.snatch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> KOBOLD_HURT = register("entity.kobold.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> KOBOLD_DEATH = register("entity.kobold.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> KOBOLD_STEP = register("entity.kobold.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> KOBOLD_DIG = register("entity.kobold.dig");
 
     private ModSounds() {}
 

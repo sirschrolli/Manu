@@ -5466,6 +5466,129 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.ignara.wave"
   },
+  "entity.kobold.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/kobold_ambient1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/kobold_ambient2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/kobold_ambient3",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/kobold_ambient4",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.kobold.ambient"
+  },
+  "entity.kobold.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/kobold_death1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/kobold_death2",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.kobold.death"
+  },
+  "entity.kobold.dig": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/kobold_dig1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/kobold_dig2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/kobold_dig3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.kobold.dig"
+  },
+  "entity.kobold.giggle": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/kobold_giggle1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/kobold_giggle2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/kobold_giggle3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.kobold.giggle"
+  },
+  "entity.kobold.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/kobold_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/kobold_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/kobold_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.kobold.hurt"
+  },
+  "entity.kobold.snatch": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/kobold_snatch1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/kobold_snatch2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/kobold_snatch3",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.kobold.snatch"
+  },
+  "entity.kobold.step": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/kobold_step1",
+        "attenuation_distance": 8
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/kobold_step2",
+        "attenuation_distance": 8
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/kobold_step3",
+        "attenuation_distance": 8
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/kobold_step4",
+        "attenuation_distance": 8
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.kobold.step"
+  },
   "entity.kraken.ambient": {
     "sounds": [
       {

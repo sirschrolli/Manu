@@ -575,6 +575,11 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
                 net.minecraft.world.item.Items.GOLDEN_APPLE.builtInRegistryHolder().key(),
                 net.minecraft.world.item.Items.ENCHANTED_GOLDEN_APPLE.builtInRegistryHolder().key(),
                 net.minecraft.world.item.Items.GOLDEN_CARROT.builtInRegistryHolder().key());
+        // Kobolde (3.4.2): was sie aus der Tasche stehlen – Fackeln, Kohle, rohes Erz und Erzblöcke
+        tag(ModTags.Items.KOBOLD_LOOT).add(net.minecraft.world.item.Items.TORCH.builtInRegistryHolder().key(),
+                        net.minecraft.world.item.Items.SOUL_TORCH.builtInRegistryHolder().key(),
+                        net.minecraft.world.item.Items.COPPER_TORCH.builtInRegistryHolder().key())
+                .addTag(ItemTags.COALS).addTag(Tags.Items.RAW_MATERIALS).addTag(Tags.Items.ORES);
         fishing();
     }
 

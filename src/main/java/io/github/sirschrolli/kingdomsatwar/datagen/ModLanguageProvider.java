@@ -57,6 +57,7 @@ public class ModLanguageProvider extends LanguageProvider {
         GhostLang.register(this::text);          // seit 3.3.11: das Geisterdorf
         BasiliskLang.register(this::text);       // seit 3.4.0: der Basilisk
         MimicLang.register(this::text);          // seit 3.4.1: die Mimik
+        KoboldLang.register(this::text);         // seit 3.4.2: der Kobold
         TradeLang.register(this::text);
         BountyLang.register(this::text);
         RiddleLang.register(this::text);

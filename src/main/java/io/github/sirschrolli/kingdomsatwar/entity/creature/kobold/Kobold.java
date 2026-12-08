@@ -1,0 +1,738 @@
+package io.github.sirschrolli.kingdomsatwar.entity.creature.kobold;
+
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
+import io.github.sirschrolli.kingdomsatwar.registry.ModTags;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.EnumSet;
+import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.Containers;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.AnimationState;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.PanicGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LevelEvent;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.pathfinder.Node;
+import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.event.EventHooks;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Der Kobold (seit 3.4.2): ein kleiner Dieb aus den Höhlen. Er stiehlt, was in den Gängen leuchtet und glänzt – die Fackeln von Wand
+ * und Boden, bis es dunkel ist, und offenliegendes Erz, das er mit seiner kleinen Hacke herausschlägt (zurück bleibt tauber Stein, wie
+ * es die Bergleute den Kobolden immer nachgesagt haben). Wer ihm den Rücken zukehrt, dem schleicht er nach und greift ihm in die
+ * Tasche: Fackeln, Kohle und rohes Erz. Schaut man sich nach ihm um, erstarrt er – und ist man ihm nah, läuft er davon; nach einem
+ * Diebstahl rennt er kichernd fort. Was er stiehlt, steckt in seinem Sack, der mit der Beute wächst: Ein Schlag schüttelt etwas
+ * heraus, und stirbt er, fällt alles heraus. Ein Kobold mit Beute verschwindet nicht von selbst – man kann ihn jagen.
+ *
+ * <p>Er kämpft nicht. Fackeln, die drei Blöcke über dem Boden hängen, erreicht er nicht; Redstonefackeln lässt er stehen. Stehlen tut er
+ * nur, wenn Wesen Blöcke verändern dürfen (Spielregel {@code mobGriefing}).
+ */
+public class Kobold extends Monster {
+    public static final byte EVENT_SNATCH = 61;
+    public static final byte EVENT_HIT = 62;
+    /** So viele Gegenstände trägt er höchstens in seinem Sack. */
+    public static final int SACK_LIMIT = 32;
+    /** So lange schlägt er auf ein Erz ein, bis er es heraushat (Ticks; alle zehn Ticks ein Schlag). */
+    public static final int DIG_TICKS = 50;
+    /** So lange rennt er nach einem Diebstahl (oder einem Schlag) davon. */
+    public static final int FLEE_TICKS = 100;
+    /** So weit sucht er nach Fackeln und Erz (waagrecht; senkrecht zwei Blöcke hinab, drei hinauf). */
+    public static final int SEARCH = 8;
+    /** Welche Fackel er in der Hand trägt. */
+    public static final int TORCH_NONE = 0;
+    public static final int TORCH_FIRE = 1;
+    public static final int TORCH_SOUL = 2;
+    public static final int TORCH_COPPER = 3;
+    private static final EntityDataAccessor<Integer> DATA_LOOT = SynchedEntityData.defineId(Kobold.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Byte> DATA_TORCH = SynchedEntityData.defineId(Kobold.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Boolean> DATA_DIGGING = SynchedEntityData.defineId(Kobold.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_PROWLING = SynchedEntityData.defineId(Kobold.class, EntityDataSerializers.BOOLEAN);
+
+    /** Was er gestohlen hat. */
+    private final SimpleContainer sack = new SimpleContainer(9);
+    private int fleeTicks;
+    private int stealCooldown;
+    private int giggleIn;
+    /** Im Client: das Zugreifen (der rechte Arm schnellt vor) und die Schläge der Hacke. */
+    public final AnimationState snatchAnimation = new AnimationState();
+    public final AnimationState hitAnimation = new AnimationState();
+
+    public Kobold(EntityType<? extends Kobold> type, Level level) {
+        super(type, level);
+        this.xpReward = 5;
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return Monster.createMonsterAttributes()
+                .add(Attributes.MAX_HEALTH, 14.0)
+                .add(Attributes.MOVEMENT_SPEED, 0.28)
+                .add(Attributes.ATTACK_DAMAGE, 1.0)
+                .add(Attributes.FOLLOW_RANGE, 20.0);
+    }
+
+    @Override
+    protected void registerGoals() {
+        this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(1, new PanicGoal(this, 1.5));
+        this.goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Player.class, e -> e instanceof Player p && this.shuns(p), 10.0f, 1.15,
+                1.45, EntitySelector.NO_CREATIVE_OR_SPECTATOR));
+        this.goalSelector.addGoal(3, new PickpocketGoal(this));
+        this.goalSelector.addGoal(4, new RaidGoal(this));
+        this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8));
+        this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 10.0f));
+        this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_LOOT, 0);
+        builder.define(DATA_TORCH, (byte) TORCH_NONE);
+        builder.define(DATA_DIGGING, false);
+        builder.define(DATA_PROWLING, false);
+    }
+
+    // ------------------------------------------------------------------ Zustand
+
+    /** Wie viele Gegenstände in seinem Sack stecken. */
+    public int lootCount() {
+        return this.entityData.get(DATA_LOOT);
+    }
+
+    /** Wie voll sein Sack ist (0..1). */
+    public float lootFill() {
+        return Math.min(1.0f, this.lootCount() / (float) SACK_LIMIT);
+    }
+
+    /** Welche Fackel er trägt ({@link #TORCH_NONE} …). */
+    public int torchKind() {
+        return this.entityData.get(DATA_TORCH);
+    }
+
+    /** Schlägt er gerade auf ein Erz ein? */
+    public boolean isDigging() {
+        return this.entityData.get(DATA_DIGGING);
+    }
+
+    public void setDigging(boolean digging) {
+        this.entityData.set(DATA_DIGGING, digging);
+    }
+
+    /** Schleicht er sich gerade an jemanden heran (geduckt, lautlos)? */
+    public boolean isProwling() {
+        return this.entityData.get(DATA_PROWLING);
+    }
+
+    public void setProwling(boolean prowling) {
+        this.entityData.set(DATA_PROWLING, prowling);
+    }
+
+    public SimpleContainer sack() {
+        return this.sack;
+    }
+
+    /** Passt noch etwas in seinen Sack? */
+    public boolean canCarry() {
+        return this.lootCount() < SACK_LIMIT;
+    }
+
+    /** Steckt {@code stack} in seinen Sack; was nicht mehr hineinpasst, fällt herunter. */
+    public void stash(ItemStack stack) {
+        ItemStack rest = this.sack.addItem(stack);
+        if (!rest.isEmpty() && this.level() instanceof ServerLevel level) {
+            this.spawnAtLocation(level, rest);
+        }
+        this.sackChanged();
+    }
+
+    private void sackChanged() {
+        int count = 0;
+        int torch = TORCH_NONE;
+        for (ItemStack stack : this.sack.getItems()) {
+            count += stack.getCount();
+            if (torch == TORCH_NONE) {
+                torch = torchKind(stack);
+            }
+        }
+        this.entityData.set(DATA_LOOT, count);
+        this.entityData.set(DATA_TORCH, (byte) torch);
+    }
+
+    static int torchKind(ItemStack stack) {
+        if (stack.is(Items.TORCH)) {
+            return TORCH_FIRE;
+        }
+        if (stack.is(Items.SOUL_TORCH)) {
+            return TORCH_SOUL;
+        }
+        return stack.is(Items.COPPER_TORCH) ? TORCH_COPPER : TORCH_NONE;
+    }
+
+    /** Darf und will er gerade stehlen (nicht auf der Flucht, nicht gleich wieder, Platz im Sack, Spielregel {@code mobGriefing})? */
+    boolean mayThieve() {
+        return this.stealCooldown <= 0 && this.fleeTicks <= 0 && this.canCarry() && this.level() instanceof ServerLevel level
+                && EventHooks.canEntityGrief(level, this);
+    }
+
+    // ------------------------------------------------------------------ gesehen werden
+
+    /** Schaut {@code player} gerade zu ihm her (er ist ihm vor Augen und nichts verdeckt ihn)? */
+    public boolean isWatchedBy(Player player) {
+        Vec3 eye = player.getEyePosition();
+        Vec3 to = new Vec3(this.getX() - eye.x, this.getY(0.6) - eye.y, this.getZ() - eye.z);
+        double length = to.length();
+        if (length < 1.0E-4) {
+            return true;
+        }
+        return player.getViewVector(1.0f).dot(to.scale(1.0 / length)) > 0.5 && player.hasLineOfSight(this);
+    }
+
+    /** Vor wem er davonläuft: nach einem Diebstahl (oder Schlag) vor jedem, sonst vor dem, der ihn aus der Nähe ansieht. */
+    public boolean shuns(Player player) {
+        return this.fleeTicks > 0 || (this.distanceToSqr(player) < 6.0 * 6.0 && this.isWatchedBy(player));
+    }
+
+    // ------------------------------------------------------------------ Taschendiebstahl
+
+    static boolean isLoot(ItemStack stack) {
+        return !stack.isEmpty() && stack.is(ModTags.Items.KOBOLD_LOOT);
+    }
+
+    /** Kann er {@code player} bestehlen (im Überlebens- oder Abenteuermodus, mit etwas, das ihn lockt)? */
+    public boolean canRob(Player player) {
+        if (!player.isAlive() || player.isCreative() || player.isSpectator() || !this.canCarry()) {
+            return false;
+        }
+        Inventory inventory = player.getInventory();
+        for (int i = 0; i < Inventory.INVENTORY_SIZE; i++) {
+            if (isLoot(inventory.getItem(i))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Er greift {@code player} in die Tasche: ein paar Fackeln oder ein, zwei Stück Kohle oder Erz – und rennt kichernd davon. */
+    public void rob(ServerLevel level, Player player) {
+        Inventory inventory = player.getInventory();
+        List<Integer> slots = new ArrayList<>();
+        for (int i = 0; i < Inventory.INVENTORY_SIZE; i++) {
+            if (isLoot(inventory.getItem(i))) {
+                slots.add(i);
+            }
+        }
+        if (slots.isEmpty()) {
+            return;
+        }
+        int slot = slots.get(this.random.nextInt(slots.size()));
+        ItemStack from = inventory.getItem(slot);
+        int want = torchKind(from) != TORCH_NONE ? 2 + this.random.nextInt(5) : 1 + this.random.nextInt(3);
+        int amount = Math.min(want, Math.min(from.getCount(), SACK_LIMIT - this.lootCount()));
+        if (amount <= 0) {
+            return;
+        }
+        ItemStack taken = inventory.removeItem(slot, amount);
+        if (taken.isEmpty()) {
+            return;
+        }
+        Component what = taken.getHoverName();
+        int count = taken.getCount();
+        this.stash(taken);
+        this.snatch(level);
+        this.fleeTicks = FLEE_TICKS;
+        this.stealCooldown = 300 + this.random.nextInt(300);
+        if (player instanceof ServerPlayer server) {
+            server.sendOverlayMessage(Component.translatable("message.kingdomsatwar.kobold.stole", count, what).withStyle(ChatFormatting.GOLD));
+        }
+    }
+
+    /** Er greift zu (der Arm schnellt vor), es klimpert – und gleich darauf kichert er. */
+    private void snatch(ServerLevel level) {
+        level.broadcastEntityEvent(this, EVENT_SNATCH);
+        this.playSound(ModSounds.KOBOLD_SNATCH.get(), 1.0f, 0.95f + this.random.nextFloat() * 0.1f);
+        this.giggleIn = 12;
+    }
+
+    // ------------------------------------------------------------------ Fackeln und Erz
+
+    static boolean isTorch(BlockState state) {
+        return state.is(ModTags.Blocks.KOBOLD_TORCHES);
+    }
+
+    static boolean isOre(BlockState state) {
+        return state.is(Tags.Blocks.ORES);
+    }
+
+    private boolean exposed(BlockPos pos) {
+        for (Direction direction : Direction.values()) {
+            if (this.level().getBlockState(pos.relative(direction)).isAir()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Ist bei {@code pos} etwas zu holen: eine Fackel oder offenliegendes Erz (nicht das, auf dem er steht)? */
+    public boolean isPrize(BlockPos pos) {
+        BlockState state = this.level().getBlockState(pos);
+        if (isTorch(state)) {
+            return true;
+        }
+        return isOre(state) && this.exposed(pos) && !pos.equals(this.blockPosition().below());
+    }
+
+    /** Kommt er von hier aus an {@code pos} heran (eine Fackel hoch an der Wand nicht)? */
+    public boolean canReach(BlockPos pos) {
+        double dx = pos.getX() + 0.5 - this.getX();
+        double dz = pos.getZ() + 0.5 - this.getZ();
+        double dy = pos.getY() + 0.5 - this.getY();
+        return dx * dx + dz * dz < 1.7 * 1.7 && dy > -1.2 && dy < 2.6;
+    }
+
+    private static boolean reachableFrom(BlockPos stand, BlockPos target) {
+        int dy = target.getY() - stand.getY();
+        return Math.abs(target.getX() - stand.getX()) <= 1 && Math.abs(target.getZ() - stand.getZ()) <= 1 && dy >= -1 && dy <= 2;
+    }
+
+    /** Die nächste Fackel oder das nächste offenliegende Erz in seiner Nähe, zu dem er hinkommt (oder nichts). */
+    public @Nullable BlockPos findPrize() {
+        BlockPos home = this.blockPosition();
+        List<BlockPos> found = new ArrayList<>();
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int dy = -2; dy <= 3; dy++) {
+            for (int dx = -SEARCH; dx <= SEARCH; dx++) {
+                for (int dz = -SEARCH; dz <= SEARCH; dz++) {
+                    cursor.setWithOffset(home, dx, dy, dz);
+                    if (this.isPrize(cursor)) {
+                        found.add(cursor.immutable());
+                    }
+                }
+            }
+        }
+        found.sort(Comparator.comparingDouble(pos -> pos.distSqr(home)));
+        for (int i = 0; i < Math.min(3, found.size()); i++) {
+            BlockPos pos = found.get(i);
+            if (this.canReach(pos)) {
+                return pos;
+            }
+            Path path = this.getNavigation().createPath(pos, 1);
+            Node end = path == null ? null : path.getEndNode();
+            if (end != null && reachableFrom(end.asBlockPos(), pos)) {
+                return pos;
+            }
+        }
+        return null;
+    }
+
+    /** Er nimmt die Fackel bei {@code pos} weg und steckt sie ein. */
+    public void takeTorch(ServerLevel level, BlockPos pos, BlockState state) {
+        ItemStack stack = new ItemStack(state.getBlock().asItem());
+        level.removeBlock(pos, false);
+        level.gameEvent(GameEvent.BLOCK_DESTROY, pos, GameEvent.Context.of(this, state));
+        if (!stack.isEmpty()) {
+            this.stash(stack);
+        }
+        this.snatch(level);
+        this.stealCooldown = 40 + this.random.nextInt(60);
+    }
+
+    /** Das Erz bei {@code pos} ist heraus: Was es hergibt, kommt in den Sack, zurück bleibt tauber Stein. */
+    public void mineOre(ServerLevel level, BlockPos pos, BlockState state) {
+        List<ItemStack> drops = Block.getDrops(state, level, pos, null, this, ItemStack.EMPTY);
+        level.levelEvent(LevelEvent.PARTICLES_AND_SOUND_DESTROY_BLOCK, pos, Block.getId(state));
+        level.setBlock(pos, rock(state), Block.UPDATE_ALL);
+        level.gameEvent(GameEvent.BLOCK_DESTROY, pos, GameEvent.Context.of(this, state));
+        drops.forEach(this::stash);
+        this.giggleIn = 8;
+        this.stealCooldown = 60 + this.random.nextInt(80);
+    }
+
+    /** Der taube Stein, der vom Erz bleibt: Tiefenschiefer, Netherrack oder Stein. */
+    static BlockState rock(BlockState ore) {
+        if (ore.is(Tags.Blocks.ORES_IN_GROUND_DEEPSLATE)) {
+            return Blocks.DEEPSLATE.defaultBlockState();
+        }
+        if (ore.is(Tags.Blocks.ORES_IN_GROUND_NETHERRACK)) {
+            return Blocks.NETHERRACK.defaultBlockState();
+        }
+        return Blocks.STONE.defaultBlockState();
+    }
+
+    // ------------------------------------------------------------------ Takt
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (!(this.level() instanceof ServerLevel)) {
+            this.torchSmoke();
+            return;
+        }
+        if (this.fleeTicks > 0) {
+            this.fleeTicks--;
+        }
+        if (this.stealCooldown > 0) {
+            this.stealCooldown--;
+        }
+        if (this.giggleIn > 0 && --this.giggleIn == 0 && this.isAlive()) {
+            this.playSound(ModSounds.KOBOLD_GIGGLE.get(), 1.0f, 0.95f + this.random.nextFloat() * 0.15f);
+        }
+    }
+
+    /** Im Client: Über seiner Fackel kräuselt sich ein wenig Rauch. */
+    private void torchSmoke() {
+        if (this.torchKind() == TORCH_NONE || this.random.nextInt(10) != 0 || this.isInvisible()) {
+            return;
+        }
+        float yaw = this.yBodyRot * Mth.DEG_TO_RAD;
+        double side = 0.24;
+        double ahead = 0.16;
+        double x = this.getX() + Mth.cos(yaw) * side - Mth.sin(yaw) * ahead;
+        double z = this.getZ() + Mth.sin(yaw) * side + Mth.cos(yaw) * ahead;
+        this.level().addParticle(ParticleTypes.SMOKE, x, this.getY() + 0.74, z, 0.0, 0.02, 0.0);
+    }
+
+    @Override
+    public void handleEntityEvent(byte id) {
+        if (id == EVENT_SNATCH) {
+            this.snatchAnimation.start(this.tickCount);
+        } else if (id == EVENT_HIT) {
+            this.hitAnimation.start(this.tickCount);
+        } else {
+            super.handleEntityEvent(id);
+        }
+    }
+
+    // ------------------------------------------------------------------ Schläge und Tod
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean hurt = super.hurtServer(level, source, amount);
+        if (hurt && this.isAlive()) {
+            this.fleeTicks = FLEE_TICKS;
+            if (source.getEntity() instanceof Player && this.random.nextBoolean()) {
+                this.spill(level);
+            }
+        }
+        return hurt;
+    }
+
+    /** Ein Schlag schüttelt etwas aus seinem Sack (die Hälfte von einem Häufchen). */
+    private void spill(ServerLevel level) {
+        List<Integer> full = new ArrayList<>();
+        for (int i = 0; i < this.sack.getContainerSize(); i++) {
+            if (!this.sack.getItem(i).isEmpty()) {
+                full.add(i);
+            }
+        }
+        if (full.isEmpty()) {
+            return;
+        }
+        int slot = full.get(this.random.nextInt(full.size()));
+        ItemStack part = this.sack.removeItem(slot, Math.max(1, this.sack.getItem(slot).getCount() / 2));
+        this.spawnAtLocation(level, part);
+        this.sackChanged();
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean killedByPlayer) {
+        super.dropCustomDeathLoot(level, source, killedByPlayer);
+        Containers.dropContents(level, this, this.sack);
+        this.sack.clearContent();
+        this.sackChanged();
+    }
+
+    /** Mit Beute im Sack verschwindet er nicht von selbst. */
+    @Override
+    public boolean requiresCustomPersistence() {
+        return super.requiresCustomPersistence() || this.lootCount() > 0;
+    }
+
+    // ------------------------------------------------------------------ Spawnregeln
+
+    /** Tief und dunkel, ohne Himmel darüber – und nie mehr als drei in der Gegend. */
+    public static boolean checkKoboldSpawnRules(EntityType<? extends Monster> type, ServerLevelAccessor level, EntitySpawnReason reason,
+            BlockPos pos, RandomSource random) {
+        if (EntitySpawnReason.isSpawner(reason)) {
+            return Monster.checkMonsterSpawnRules(type, level, reason, pos, random);
+        }
+        return pos.getY() <= 40 && !level.canSeeSky(pos) && random.nextInt(2) == 0
+                && level.getEntitiesOfClass(Kobold.class, new AABB(pos).inflate(48.0)).size() < 3
+                && Monster.checkMonsterSpawnRules(type, level, reason, pos, random);
+    }
+
+    // ------------------------------------------------------------------ Klänge
+
+    @Override
+    protected @Nullable SoundEvent getAmbientSound() {
+        return this.isProwling() ? null : ModSounds.KOBOLD_AMBIENT.get();
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 160;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return ModSounds.KOBOLD_HURT.get();
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return ModSounds.KOBOLD_DEATH.get();
+    }
+
+    /** Barfuß tappt er leise; wenn er sich anschleicht, hört man ihn gar nicht. */
+    @Override
+    protected void playStepSound(BlockPos pos, BlockState state) {
+        if (!this.isProwling()) {
+            this.playSound(ModSounds.KOBOLD_STEP.get(), 0.4f, 1.0f + this.random.nextFloat() * 0.2f);
+        }
+    }
+
+    // ------------------------------------------------------------------ Speichern
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        ContainerHelper.saveAllItems(output.child("Sack"), this.sack.getItems());
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.sack.clearContent();
+        input.child("Sack").ifPresent(sack -> ContainerHelper.loadAllItems(sack, this.sack.getItems()));
+        this.sackChanged();
+    }
+
+    // ------------------------------------------------------------------ Ziele
+
+    /**
+     * Er schleicht sich an einen Spieler heran, der etwas Lockendes bei sich trägt, und greift ihm in die Tasche. Schaut der sich nach
+     * ihm um, erstarrt er – wie beim Spiel „Ochs am Berg“.
+     */
+    static final class PickpocketGoal extends Goal {
+        private final Kobold kobold;
+        private @Nullable Player victim;
+        private int ticks;
+        private int repath;
+
+        PickpocketGoal(Kobold kobold) {
+            this.kobold = kobold;
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!this.kobold.mayThieve() || this.kobold.getRandom().nextInt(reducedTickDelay(10)) != 0) {
+                return false;
+            }
+            this.victim = this.kobold.level().getNearestPlayer(this.kobold.getX(), this.kobold.getY(), this.kobold.getZ(), 16.0,
+                    e -> e instanceof Player p && this.kobold.canRob(p));
+            return this.victim != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return this.victim != null && this.ticks < 600 && this.kobold.mayThieve() && this.kobold.canRob(this.victim)
+                    && this.kobold.distanceToSqr(this.victim) < 24.0 * 24.0;
+        }
+
+        @Override
+        public void start() {
+            this.ticks = 0;
+            this.repath = 0;
+            this.kobold.setProwling(true);
+        }
+
+        @Override
+        public void stop() {
+            this.victim = null;
+            this.kobold.setProwling(false);
+            this.kobold.getNavigation().stop();
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            Player victim = this.victim;
+            if (victim == null || !(this.kobold.level() instanceof ServerLevel level)) {
+                return;
+            }
+            this.ticks++;
+            this.kobold.getLookControl().setLookAt(victim, 30.0f, 30.0f);
+            if (this.kobold.isWatchedBy(victim)) {
+                this.kobold.getNavigation().stop();         // er erstarrt – als wäre nichts
+                this.repath = 0;
+                return;
+            }
+            double dx = victim.getX() - this.kobold.getX();
+            double dz = victim.getZ() - this.kobold.getZ();
+            if (dx * dx + dz * dz < 1.6 * 1.6 && Math.abs(victim.getY() - this.kobold.getY()) < 1.5) {
+                this.kobold.rob(level, victim);
+                return;
+            }
+            if (--this.repath <= 0) {
+                this.repath = 6;
+                this.kobold.getNavigation().moveTo(victim, 1.0);
+            }
+        }
+    }
+
+    /** Er holt sich Fackeln von Wand und Boden und schlägt offenliegendes Erz heraus. */
+    static final class RaidGoal extends Goal {
+        private static final int GIVE_UP = 400;
+        private final Kobold kobold;
+        private @Nullable BlockPos target;
+        private int ticks;
+        private int dig;
+        private int repath;
+        private int pause;
+
+        RaidGoal(Kobold kobold) {
+            this.kobold = kobold;
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (this.pause > 0) {
+                this.pause--;
+                return false;
+            }
+            if (!this.kobold.mayThieve() || this.kobold.getRandom().nextInt(reducedTickDelay(10)) != 0) {
+                return false;
+            }
+            this.target = this.kobold.findPrize();
+            if (this.target == null) {
+                this.pause = reducedTickDelay(60);
+                return false;
+            }
+            return true;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return this.target != null && this.ticks < GIVE_UP && this.kobold.mayThieve() && this.kobold.isPrize(this.target);
+        }
+
+        @Override
+        public void start() {
+            this.ticks = 0;
+            this.dig = 0;
+            this.repath = 0;
+        }
+
+        @Override
+        public void stop() {
+            if (this.target != null) {
+                this.kobold.level().destroyBlockProgress(this.kobold.getId(), this.target, -1);
+            }
+            if (this.ticks >= GIVE_UP) {
+                this.pause = reducedTickDelay(200);
+            }
+            this.kobold.setDigging(false);
+            this.kobold.getNavigation().stop();
+            this.target = null;
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            BlockPos target = this.target;
+            if (target == null || !(this.kobold.level() instanceof ServerLevel level)) {
+                return;
+            }
+            this.ticks++;
+            Vec3 center = Vec3.atCenterOf(target);
+            this.kobold.getLookControl().setLookAt(center.x, center.y, center.z);
+            if (!this.kobold.canReach(target)) {
+                this.kobold.setDigging(false);
+                if (--this.repath <= 0) {
+                    this.repath = 10;
+                    Path path = this.kobold.getNavigation().createPath(target, 1);
+                    if (path == null) {
+                        this.ticks = GIVE_UP;                   // nicht zu erreichen
+                        return;
+                    }
+                    this.kobold.getNavigation().moveTo(path, 1.0);
+                }
+                return;
+            }
+            this.kobold.getNavigation().stop();
+            BlockState state = level.getBlockState(target);
+            if (isTorch(state)) {
+                this.kobold.takeTorch(level, target, state);
+                this.target = null;
+                return;
+            }
+            // das Erz: alle zehn Ticks ein Schlag mit der Hacke, bis es heraus ist
+            this.kobold.setDigging(true);
+            if (this.dig % 10 == 0) {
+                Direction face = Direction.getApproximateNearest(this.kobold.getX() - center.x, this.kobold.getEyeY() - center.y,
+                        this.kobold.getZ() - center.z);
+                level.broadcastEntityEvent(this.kobold, EVENT_HIT);
+                level.levelEvent(LevelEvent.PARTICLES_AND_SOUND_DESTROY_PROGRESS, target, face.ordinal());
+                this.kobold.playSound(ModSounds.KOBOLD_DIG.get(), 0.8f, 0.9f + this.kobold.getRandom().nextFloat() * 0.2f);
+            }
+            this.dig++;
+            level.destroyBlockProgress(this.kobold.getId(), target, Math.min(9, this.dig * 10 / DIG_TICKS));
+            if (this.dig >= DIG_TICKS) {
+                level.destroyBlockProgress(this.kobold.getId(), target, -1);
+                this.kobold.mineOre(level, target, state);
+                this.target = null;
+            }
+        }
+    }
+}

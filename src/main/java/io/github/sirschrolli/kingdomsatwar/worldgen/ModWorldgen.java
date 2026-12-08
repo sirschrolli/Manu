@@ -392,6 +392,7 @@ public final class ModWorldgen {
     public static final ResourceKey<BiomeModifier> LINDWORM_SPAWNS = spawnModifier("add_lindworm_spawns");
     public static final ResourceKey<BiomeModifier> BASILISK_SPAWNS = spawnModifier("add_basilisk_spawns");
     public static final ResourceKey<BiomeModifier> MIMIC_SPAWNS = spawnModifier("add_mimic_spawns");
+    public static final ResourceKey<BiomeModifier> KOBOLD_SPAWNS = spawnModifier("add_kobold_spawns");
     public static final ResourceKey<BiomeModifier> WEREWOLF_SPAWNS = spawnModifier("add_werewolf_spawns");
     public static final ResourceKey<BiomeModifier> VAMPIRE_SPAWNS = spawnModifier("add_vampire_spawns");
     public static final ResourceKey<BiomeModifier> MIRE_SHAMBLER_SPAWNS = spawnModifier("add_mire_shambler_spawns");
@@ -574,6 +575,9 @@ public final class ModWorldgen {
         // die Mimik (3.4.1): als Truhe in dunklen Höhlen, selten (die Spawnregel verlangt Tiefe, Dunkel und Abstand zur nächsten)
         context.register(MIMIC_SPAWNS, spawns(biomes, ModTags.Biomes.HAS_MIMICS,
                 io.github.sirschrolli.kingdomsatwar.registry.Legends.MIMIC.get(), 3, 1, 1));
+        // der Kobold (3.4.2): in dunklen Höhlen, einzeln oder zu zweit (die Spawnregel verlangt Tiefe und Dunkel und begrenzt die Zahl)
+        context.register(KOBOLD_SPAWNS, spawns(biomes, ModTags.Biomes.HAS_KOBOLDS,
+                io.github.sirschrolli.kingdomsatwar.registry.Legends.KOBOLD.get(), 10, 1, 2));
         // Neue Monster (0.69)
         context.register(WEREWOLF_SPAWNS, spawns(biomes, ModTags.Biomes.HAS_WEREWOLVES, ModEntities.WEREWOLF.get(), 10, 1, 1));
         // Vampire (2.0): die Spawnregel lässt sie nur im Vampir-Modus und nur nachts zu

@@ -129,6 +129,7 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
                 .add(OverworldBiomes.CORAL_COAST);
         this.tag(ModTags.Biomes.HAS_BASILISKS).add(net.minecraft.world.level.biome.Biomes.DRIPSTONE_CAVES);
         this.tag(ModTags.Biomes.HAS_MIMICS).addTag(BiomeTags.IS_OVERWORLD);
+        this.tag(ModTags.Biomes.HAS_KOBOLDS).addTag(BiomeTags.IS_OVERWORLD);
         this.tag(ModTags.Biomes.HAS_LINDWORMS)
                 .addTag(BiomeTags.IS_MOUNTAIN)
                 .addTag(BiomeTags.IS_BADLANDS)

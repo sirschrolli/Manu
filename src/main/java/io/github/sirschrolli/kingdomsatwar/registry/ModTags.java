@@ -89,6 +89,8 @@ public final class ModTags {
         public static final TagKey<Block> ARCHITECT_PRECIOUS = mod("architect/precious");
         /** Dragon Architect: gewachsener Boden (Erde, Gras, Fels, Sand, Kies …) – unter der Bodenlinie bleibt er, wie er ist. */
         public static final TagKey<Block> ARCHITECT_TERRAIN = mod("architect/terrain");
+        /** Kobolde (seit 3.4.2): die Fackeln, die sie von Wänden und Böden stehlen (Fackel, Seelenfackel, Kupferfackel). */
+        public static final TagKey<Block> KOBOLD_TORCHES = mod("kobold_torches");
 
         private static TagKey<Block> mod(String path) {
             return TagKey.create(Registries.BLOCK, KingdomsAtWar.id(path));
@@ -200,6 +202,8 @@ public final class ModTags {
         public static final TagKey<Biome> HAS_BASILISKS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_basilisks"));
         /** Wo in dunklen Höhlen Mimiken als Truhen lauern (seit 3.4.1): überall in der Oberwelt (die Spawnregel will Tiefe und Dunkel). */
         public static final TagKey<Biome> HAS_MIMICS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_mimics"));
+        /** Wo Kobolde in den Höhlen stehlen (seit 3.4.2): überall in der Oberwelt (die Spawnregel will Tiefe und Dunkel). */
+        public static final TagKey<Biome> HAS_KOBOLDS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_kobolds"));
         public static final TagKey<Biome> HAS_WEREWOLVES = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_werewolves"));
         /** Wo im Vampir-Modus nachts Vampire umgehen (2.0): fast überall in der Oberwelt, nur nicht auf den Pilzinseln. */
         public static final TagKey<Biome> HAS_VAMPIRES = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_vampires"));
@@ -465,6 +469,9 @@ public final class ModTags {
 
         /** Die eigenen Fische des Angelns (seit 0.79): Aus jedem wird gebraten ein Fischfilet. */
         public static final TagKey<Item> FISH = mod("fish");
+
+        /** Was Kobolde (seit 3.4.2) Spielern aus der Tasche stehlen: Fackeln, Kohle, rohes Erz und Erzblöcke. */
+        public static final TagKey<Item> KOBOLD_LOOT = mod("kobold_loot");
 
         /** Womit sich eine Angel der Mod am Amboss ausbessern lässt (seit 0.87). */
         public static TagKey<Item> rodRepair(io.github.sirschrolli.kingdomsatwar.fishing.RodType type) {

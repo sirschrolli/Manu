@@ -625,6 +625,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
             add(BlockTags.FLOWER_POTS, pot);
         });
         architect();
+        kobolds();
     }
 
     /** Dragon Architect: was beim Vermessen nicht übernommen wird, was kostbar ist und was gewachsener Boden ist. */
@@ -690,6 +691,14 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                         vanilla(net.minecraft.world.level.block.Blocks.SOUL_SOIL), vanilla(net.minecraft.world.level.block.Blocks.DIRT_PATH),
                         vanilla(net.minecraft.world.level.block.Blocks.FARMLAND), vanilla(net.minecraft.world.level.block.Blocks.CALCITE),
                         vanilla(net.minecraft.world.level.block.Blocks.SMOOTH_BASALT), vanilla(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK));
+    }
+
+    /** Kobolde (3.4.2): die Fackeln, die sie stehlen (nicht die Redstonefackel – sie sollen keine Schaltungen zerlegen). */
+    private void kobolds() {
+        tag(ModTags.Blocks.KOBOLD_TORCHES).add(vanilla(net.minecraft.world.level.block.Blocks.TORCH),
+                vanilla(net.minecraft.world.level.block.Blocks.WALL_TORCH), vanilla(net.minecraft.world.level.block.Blocks.SOUL_TORCH),
+                vanilla(net.minecraft.world.level.block.Blocks.SOUL_WALL_TORCH), vanilla(net.minecraft.world.level.block.Blocks.COPPER_TORCH),
+                vanilla(net.minecraft.world.level.block.Blocks.COPPER_WALL_TORCH));
     }
 
     private static net.minecraft.resources.ResourceKey<Block> vanilla(Block block) {

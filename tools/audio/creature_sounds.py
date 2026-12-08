@@ -1226,6 +1226,127 @@ def mimic_creak(seed: int) -> np.ndarray:
 
 
 # =====================================================================================
+# Kobold (3.4.2)
+# =====================================================================================
+
+def _kobold_syllable(f0: float, dur: float, seed: int, vowel: str, size: float = 0.5, breath: float = 0.45,
+                     bright: float = 5200.0, up: float = 1.0) -> np.ndarray:
+    """Eine kurze, helle, nasale Silbe einer kleinen Kehle."""
+    n = frames_len(dur)
+    f = curve(n, [(0.0, f0 * up), (0.5, f0 * 1.06), (1.0, f0 * 0.92)])
+    amp = curve(n, [(0.0, 0.0), (0.15, 1.0), (0.6, 0.7), (1.0, 0.0)])
+    return pulse_voice(f, amp, seed, str(vowel), size=size, jitter=0.05, shimmer=0.12, breath=breath, bright=bright)
+
+
+def _kobold_bell(seed: int, strokes: int = 3) -> np.ndarray:
+    """Das Messingglöckchen an seiner Mütze: ein paar helle, kurze Schläge."""
+    r = rng(seed)
+    y = np.zeros(int(0.9 * SR))
+    f0 = r.uniform(2900.0, 3300.0)
+    for k in range(strokes):
+        mix_at(y, soft_bell(f0 * r.uniform(0.98, 1.02), 0.5, 0.12, seed + k), k * r.uniform(0.06, 0.1), 0.6 - 0.12 * k)
+    return y
+
+
+def kobold_ambient(seed: int) -> np.ndarray:
+    """Er tuschelt vor sich hin: ein paar schnelle, halb geflüsterte Silben, zuletzt ein unterdrücktes Kichern."""
+    r = rng(seed)
+    y = np.zeros(int(1.8 * SR))
+    at = 0.0
+    base = r.uniform(380.0, 460.0)
+    for k in range(int(r.integers(3, 6))):
+        d = r.uniform(0.07, 0.13)
+        vowel = ("e", "a", "u", "e")[int(r.integers(0, 4))]
+        mix_at(y, _kobold_syllable(base * r.uniform(0.9, 1.2), d, seed + k, vowel, breath=0.55), at, 0.6)
+        at += d + r.uniform(0.02, 0.07)
+    at += 0.05
+    for k in range(3):
+        mix_at(y, _kobold_syllable(base * 1.45 * (1.0 - 0.05 * k), 0.06, seed + 20 + k, "e", breath=0.7), at, 0.4)
+        at += 0.085
+    return y
+
+
+def kobold_giggle(seed: int) -> np.ndarray:
+    """Das Diebeskichern: ein schnelles, helles „hihihi“, erst steigend, dann fallend; dazu klingelt das Glöckchen."""
+    r = rng(seed)
+    y = np.zeros(int(1.4 * SR))
+    count = int(r.integers(5, 8))
+    base = r.uniform(560.0, 640.0)
+    at = 0.0
+    for k in range(count):
+        rise = 1.0 + 0.12 * float(np.sin(k / (count - 1) * np.pi))
+        d = r.uniform(0.055, 0.075)
+        mix_at(y, _kobold_syllable(base * rise, d, seed + k, "e", size=0.45, breath=0.6, bright=6000.0), at, 0.7 - 0.04 * k)
+        at += d + r.uniform(0.025, 0.045)
+    mix_at(y, _kobold_bell(seed + 40), 0.02, 0.22)
+    return y
+
+
+def kobold_snatch(seed: int) -> np.ndarray:
+    """Er greift zu: ein schnelles Wischen, ein Klimpern im Sack und ein kleines, freches „hup!“."""
+    r = rng(seed)
+    y = np.zeros(int(0.9 * SR))
+    mix_at(y, swept(0.18, [(0.0, 1800.0), (1.0, 3800.0)], 1.0, [(0.0, 0.0), (0.4, 1.0), (1.0, 0.0)], seed), 0.0, 0.5)
+    mix_at(y, clack([(r.uniform(2400.0, 2800.0), 1.0), (r.uniform(4200.0, 4800.0), 0.6)], 0.04, seed + 1, q=25.0), 0.14, 0.25)
+    mix_at(y, crackle(0.12, seed + 2, 200.0, lo=900.0, hi=3500.0, env=[(0.0, 1.0), (1.0, 0.0)]), 0.15, 0.25)
+    mix_at(y, _kobold_syllable(r.uniform(620.0, 700.0), 0.09, seed + 3, "u", size=0.45, breath=0.5, up=0.85), 0.05, 0.55)
+    mix_at(y, _kobold_bell(seed + 4, 2), 0.12, 0.18)
+    return y
+
+
+def kobold_hurt(seed: int) -> np.ndarray:
+    """Ein spitzes Quieken, das Glöckchen klirrt."""
+    r = rng(seed)
+    dur = r.uniform(0.18, 0.26)
+    n = frames_len(dur)
+    top = r.uniform(820.0, 960.0)
+    f = curve(n, [(0.0, top * 0.8), (0.2, top), (1.0, top * 0.7)])
+    amp = curve(n, [(0.0, 0.0), (0.08, 1.0), (0.6, 0.6), (1.0, 0.0)])
+    v = morph_voice(f, amp, seed, [(0.0, "a"), (1.0, "e")], 0.45, jitter=0.08, shimmer=0.2, breath=0.4, bright=6500.0)
+    y = np.zeros(n + int(0.4 * SR))
+    mix_at(y, saturate(v, 1.5), 0.0, 0.9)
+    mix_at(y, _kobold_bell(seed + 1, 1), 0.0, 0.12)
+    return y
+
+
+def kobold_death(seed: int) -> np.ndarray:
+    """Ein langes, sinkendes Jammern; zuletzt fällt die Hacke klirrend, und das Glöckchen klingelt ein letztes Mal."""
+    r = rng(seed)
+    dur = r.uniform(0.8, 1.0)
+    n = frames_len(dur)
+    f = curve(n, [(0.0, 760.0), (0.2, 820.0), (0.7, 480.0), (1.0, 300.0)]) * r.uniform(0.95, 1.05)
+    amp = curve(n, [(0.0, 0.0), (0.08, 1.0), (0.6, 0.6), (1.0, 0.0)])
+    v = morph_voice(f, amp, seed, [(0.0, "e"), (0.5, "a"), (1.0, "u")], 0.48, jitter=0.1, shimmer=0.25, breath=0.45, bright=5500.0)
+    y = np.zeros(n + int(1.0 * SR))
+    mix_at(y, saturate(v, 1.5), 0.0, 0.85)
+    mix_at(y, clack([(r.uniform(1900.0, 2200.0), 1.0), (r.uniform(3600.0, 4000.0), 0.7), (5600.0, 0.3)], 0.08, seed + 1, q=30.0),
+           dur * 0.85, 0.3)
+    mix_at(y, _kobold_bell(seed + 2, 3), dur * 0.9, 0.2)
+    return y
+
+
+def kobold_step(seed: int) -> np.ndarray:
+    """Ein leichtes Tappen nackter Füße; manchmal klingelt dabei leise das Glöckchen."""
+    r = rng(seed)
+    y = np.zeros(int(0.5 * SR))
+    mix_at(y, thud(0.08, r.uniform(260.0, 320.0), 160.0, seed, noise_hi=1600.0, grit=0.4), 0.0, 0.45)
+    if r.random() < 0.5:
+        mix_at(y, _kobold_bell(seed + 1, 1), 0.02, 0.1)
+    return y
+
+
+def kobold_dig(seed: int) -> np.ndarray:
+    """Die kleine Hacke schlägt auf Stein: ein heller Eisenklang, das Gestein knirscht und bröckelt."""
+    r = rng(seed)
+    y = np.zeros(int(0.6 * SR))
+    mix_at(y, clack([(r.uniform(2100.0, 2500.0), 1.0), (r.uniform(3900.0, 4400.0), 0.7), (r.uniform(6000.0, 6800.0), 0.4)], 0.06, seed,
+                    q=28.0), 0.0, 0.6)
+    mix_at(y, thud(0.08, 180.0, 90.0, seed + 1, noise_hi=2400.0, grit=0.8), 0.0, 0.4)
+    mix_at(y, crackle(0.25, seed + 2, 120.0, lo=1500.0, hi=6000.0, env=[(0.0, 1.0), (1.0, 0.0)]), 0.02, 0.35)
+    return y
+
+
+# =====================================================================================
 # Tabelle
 # =====================================================================================
 
@@ -1304,6 +1425,13 @@ SYNTH = {
     "mimic_step": (mimic_step, 4, None, -25.0, "beast"),
     "mimic_munch": (mimic_munch, 2, (0.4, 0.08), -18.0, "beast"),
     "mimic_creak": (mimic_creak, 3, (0.5, 0.1), -24.0, "beast"),
+    "kobold_ambient": (kobold_ambient, 4, (0.4, 0.08), -24.0, "beast"),
+    "kobold_giggle": (kobold_giggle, 3, (0.4, 0.08), -21.0, "beast"),
+    "kobold_snatch": (kobold_snatch, 3, (0.3, 0.06), -20.0, "beast"),
+    "kobold_hurt": (kobold_hurt, 3, (0.3, 0.06), -18.0, "beast"),
+    "kobold_death": (kobold_death, 2, (0.5, 0.1), -18.0, "beast"),
+    "kobold_step": (kobold_step, 4, None, -28.0, "beast"),
+    "kobold_dig": (kobold_dig, 3, (0.4, 0.1), -20.0, "beast"),
 }
 
 # Ereignis: (Klang, Reichweite in Blöcken)
@@ -1379,6 +1507,13 @@ EVENTS = {
     "entity.mimic.step": ("mimic_step", 10),
     "entity.mimic.munch": ("mimic_munch", 12),
     "entity.mimic.creak": ("mimic_creak", 10),
+    "entity.kobold.ambient": ("kobold_ambient", 12),
+    "entity.kobold.giggle": ("kobold_giggle", 16),
+    "entity.kobold.snatch": ("kobold_snatch", 12),
+    "entity.kobold.hurt": ("kobold_hurt", 16),
+    "entity.kobold.death": ("kobold_death", 16),
+    "entity.kobold.step": ("kobold_step", 8),
+    "entity.kobold.dig": ("kobold_dig", 16),
 }
 
 

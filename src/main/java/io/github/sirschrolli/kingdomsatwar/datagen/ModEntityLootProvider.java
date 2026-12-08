@@ -73,6 +73,11 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
                 .withPool(drop(ModItems.SILVER_COIN.get(), 2, 5))
                 .withPool(chance(Items.GOLD_INGOT, 0.5f))
                 .withPool(rare(ModItems.GEMSTONE.get(), 0.2f, 0.05f)));
+        // der Kobold (3.4.2): ein paar Goldkörner, selten eine Silbermünze – vor allem aber fällt heraus, was in seinem Sack steckt (das
+        // tut er selbst)
+        this.add(io.github.sirschrolli.kingdomsatwar.registry.Legends.KOBOLD.get(), LootTable.lootTable()
+                .withPool(drop(Items.GOLD_NUGGET, 0, 3))
+                .withPool(chance(ModItems.SILVER_COIN.get(), 0.25f)));
         this.dungeonMonsters();
         // der Gesandte eines Reichs (3.0.2): bei ihm ist nichts zu holen
         this.add(io.github.sirschrolli.kingdomsatwar.registry.Envoys.REALM_ENVOY.get(), LootTable.lootTable());
