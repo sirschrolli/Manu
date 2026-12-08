@@ -46,7 +46,8 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               grave_warden, crypt_crawler, bone_caller, wailing_spirit, slag_golem, spark_imp, hammer_thrall,
                               soot_wing, frost_spirit, ice_spider, rime_wolf, frost_tortoise, shell_warrior, deep_eel, coral_golem,
                               silt_kraken, goblin_trader, scarab, sand_wraith, jackal_warden, sand_pharaoh,
-                              spiderling, web_weaver, spider_knight, spider_queen, web_cocoon)
+                              spiderling, web_weaver, spider_knight, spider_queen, web_cocoon,
+                              spore_puffer, shroom_walker, fungal_colossus, mycelium_mother)
 from entitygen.paint import paint_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -605,6 +606,15 @@ def main():
     write_model(web_cocoon, "WebCocoonGeometry", "Geometrie des Netzgefängnisses (3.3.4): acht Seidenbahnen shard0–shard7 mit Drehpunkt "
                 "am Fuß auf dem Boden und der Seidenknoten \"cap\" (wie das Eisgefängnis; durchscheinend).", "spell/web_cocoon",
                 web_cocoon.PALETTES, preview)
+    # die Pilzhöhle (3.3.5): Wächter und Endgegnerin
+    write_model(fungal_colossus, "FungalColossusGeometry", "Geometrie des Pilzkolosses (3.3.5): Hüfte (body), vorgebeugter Leib mit "
+                "Moosmantel, Pilzlichtern und kleinen Pilzen (chest, shroom_a..c), Kopf mit großem Hut (head, cap), lange Arme mit "
+                "knolligen Fäusten (<seite>_arm, <seite>_forearm, <seite>_fist), Stielbeine auf Wurzelballen (<seite>_leg).",
+                "fungal_colossus", fungal_colossus.PALETTES, preview)
+    write_model(mycelium_mother, "MyceliumMotherGeometry", "Geometrie der Myzelmutter (3.3.5): Rock aus Fäden (skirt, skirt_low), "
+                "gebeugter Leib (body) mit Schleier (veil) und Baumpilzen (bracket_0..2), Haupt in der Kapuze mit der Krone aus "
+                "Glimmhütchen (head, crown_0..4), lange Arme mit Wurzelfingern (<seite>_arm, <seite>_forearm, <seite>_hand).",
+                "mycelium_mother", mycelium_mother.PALETTES, preview)
 
 
 # die Gegner der Dungeons (3.2.11): Modul, Klasse, Beschreibung
@@ -652,6 +662,10 @@ DUNGEON_MONSTERS = [
     (web_weaver, "WebWeaverGeometry", "Geometrie der Netzweberin (3.3.4): Vorderleib (body), Kopf mit acht Augen und langen Klauen "
      "(head, <seite>_fang), Seidenballen als Hinterleib (abdomen) mit hängendem Faden (thread), acht lange Beine "
      "(<seite>_<paar>_leg, <seite>_<paar>_shin)."),
+    (spore_puffer, "SporePufferGeometry", "Geometrie des Sporenbovists (3.3.5): praller Ball (body) mit Gesicht, Schlot (vent) und "
+     "zwei Stummelbeinen (<seite>_leg)."),
+    (shroom_walker, "ShroomWalkerGeometry", "Geometrie des Schreitpilzes (3.3.5): Stiel mit Manschette (body), Kopf mit den Augen und "
+     "dem roten Hut (head, cap), Wurzelarme mit Krallenfasern (<seite>_arm, <seite>_hand), Wurzelbeine (<seite>_leg)."),
 ]
 
 

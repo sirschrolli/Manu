@@ -53,6 +53,11 @@ public final class DungeonRenderers {
     public static final ModelLayerLocation WEB_WEAVER = layer("web_weaver");
     public static final ModelLayerLocation SPIDER_KNIGHT = layer("spider_knight");
     public static final ModelLayerLocation SPIDER_QUEEN = layer("spider_queen");
+    // die Pilzhöhle (3.3.5)
+    public static final ModelLayerLocation SPORE_PUFFER = layer("spore_puffer");
+    public static final ModelLayerLocation SHROOM_WALKER = layer("shroom_walker");
+    public static final ModelLayerLocation FUNGAL_COLOSSUS = layer("fungal_colossus");
+    public static final ModelLayerLocation MYCELIUM_MOTHER = layer("mycelium_mother");
     public static final ModelLayerLocation CORAL_GOLEM = layer("coral_golem");
     public static final ModelLayerLocation SILT_KRAKEN = layer("silt_kraken");
     /** Der Goblin-Händler (3.3.2). */
@@ -92,6 +97,10 @@ public final class DungeonRenderers {
         event.registerLayerDefinition(WEB_WEAVER, io.github.sirschrolli.kingdomsatwar.client.model.geom.WebWeaverGeometry::createLayer);
         event.registerLayerDefinition(SPIDER_KNIGHT, io.github.sirschrolli.kingdomsatwar.client.model.geom.SpiderKnightGeometry::createLayer);
         event.registerLayerDefinition(SPIDER_QUEEN, io.github.sirschrolli.kingdomsatwar.client.model.geom.SpiderQueenGeometry::createLayer);
+        event.registerLayerDefinition(SPORE_PUFFER, io.github.sirschrolli.kingdomsatwar.client.model.geom.SporePufferGeometry::createLayer);
+        event.registerLayerDefinition(SHROOM_WALKER, io.github.sirschrolli.kingdomsatwar.client.model.geom.ShroomWalkerGeometry::createLayer);
+        event.registerLayerDefinition(FUNGAL_COLOSSUS, io.github.sirschrolli.kingdomsatwar.client.model.geom.FungalColossusGeometry::createLayer);
+        event.registerLayerDefinition(MYCELIUM_MOTHER, io.github.sirschrolli.kingdomsatwar.client.model.geom.MyceliumMotherGeometry::createLayer);
     }
 
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -156,5 +165,18 @@ public final class DungeonRenderers {
         event.registerEntityRenderer(ModEntities.SPIDER_QUEEN.get(), context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.tomb.TombBossRenderer<>(
                 context, new io.github.sirschrolli.kingdomsatwar.client.renderer.nest.SpiderQueenModel(context.bakeLayer(SPIDER_QUEEN)), 1.2f,
                 "spider_queen"));
+        // die Pilzhöhle (3.3.5)
+        event.registerEntityRenderer(ModEntities.SPORE_PUFFER.get(), context -> new DungeonMonsterRenderer<>(context,
+                new io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.SporePufferModel(context.bakeLayer(SPORE_PUFFER)), 0.45f,
+                "spore_puffer"));
+        event.registerEntityRenderer(ModEntities.SHROOM_WALKER.get(), context -> new DungeonMonsterRenderer<>(context,
+                new io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.ShroomWalkerModel(context.bakeLayer(SHROOM_WALKER)), 0.5f,
+                "shroom_walker"));
+        event.registerEntityRenderer(ModEntities.FUNGAL_COLOSSUS.get(), context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.tomb.TombBossRenderer<>(
+                context, new io.github.sirschrolli.kingdomsatwar.client.renderer.fungal.FungalColossusModel(context.bakeLayer(FUNGAL_COLOSSUS)), 0.9f,
+                "fungal_colossus"));
+        event.registerEntityRenderer(ModEntities.MYCELIUM_MOTHER.get(), context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.tomb.TombBossRenderer<>(
+                context, new io.github.sirschrolli.kingdomsatwar.client.renderer.fungal.MyceliumMotherModel(context.bakeLayer(MYCELIUM_MOTHER)), 0.9f,
+                "mycelium_mother"));
     }
 }
