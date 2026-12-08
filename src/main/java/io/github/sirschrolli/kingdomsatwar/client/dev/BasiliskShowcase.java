@@ -161,23 +161,28 @@ final class BasiliskShowcase {
             player.getInventory().clearContent();
             player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
             player.setHealth(player.getMaxHealth());
-            // (neben der Rinne, den Blick in seine Augen: aufgerichtet 1,3 hoch, 1,2 vor ihm)
-            look(player, v.x - 1.2, v.y + floor, v.z + 7.2, v.x, v.y + floor + 1.3, v.z + BasiliskWell.LAIR.getZ() - 1.2);
-            basilisk(level, b -> b.snapTo(v.x, v.y + floor, v.z + BasiliskWell.LAIR.getZ(), 180.0f, 0.0f));
+            // (östlich der Rinne – westlich stünde ein Steinbild im Bild –, er genau gegenüber; der Blick etwas gesenkt, damit sein
+            // Kopf über dem erhobenen Schild bleibt)
+            look(player, v.x + 1.2, v.y + floor, v.z + 7.0, v.x + 1.2, v.y + floor + 0.5, v.z + BasiliskWell.LAIR.getZ() - 1.0);
+            basilisk(level, b -> {
+                b.snapTo(v.x + 1.2, v.y + floor, v.z + BasiliskWell.LAIR.getZ(), 180.0f, 0.0f);
+                b.setTarget(player);
+                b.rear();
+            });
+            // der Augenblick: acht Ticks, nachdem der Schild den Blick zurückzuwerfen begann (zu Stein wird er nach MIRROR_TICKS) –
+            // die Welt hält an, gleich wie langsam der Rechner zeichnet
+            ShowcaseRunner.freezeAt(level.getGameTime() + Basilisk.REAR_TICKS + 8);
         }));
         steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = false));
         steps.add(Step.hud(true));
         steps.add(clearHud());
         steps.add(Step.once(minecraft -> minecraft.options.keyUse.setDown(true)));
-        steps.add(Step.waitTicks(12));
-        steps.add(Step.server(level -> basilisk(level, b -> {
-            b.setTarget(self(level, stage));
-            b.rear();
-        })));
-        steps.add(Step.waitTicks(Basilisk.REAR_TICKS + 4));       // (der Server läuft dem Bild manchmal ein paar Ticks voraus)
+        steps.add(Step.frozen());
+        steps.add(Step.waitTicks(6));
         steps.add(clearHud());
         steps.add(Step.screenshot("basilisk_spiegel"));
-        steps.add(Step.waitTicks(Basilisk.MIRROR_TICKS));
+        steps.add(Step.thaw());
+        steps.add(Step.waitTicks(Basilisk.MIRROR_TICKS + 10));
         steps.add(Step.once(minecraft -> minecraft.options.keyUse.setDown(false)));
         steps.add(Step.hud(false));
         steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = true));
@@ -186,6 +191,7 @@ final class BasiliskShowcase {
             ServerPlayer player = self(level, stage);
             player.setGameMode(GameType.SPECTATOR);
             player.setData(ModAttachments.STONE_GAZE, 0);
+            basilisk(level, b -> b.snapTo(v.x, v.y + floor, v.z + BasiliskWell.LAIR.getZ(), b.getYRot(), 0.0f));
         }));
         steps.add(Step.server(level -> tp(level, stage, v.add(2.8, floor + 2.0, 7.0), v.add(0.4, floor + 0.9, 10.0))));
         steps.add(Step.waitTicks(12));
@@ -204,19 +210,24 @@ final class BasiliskShowcase {
             player.setHealth(player.getMaxHealth());
             player.removeEffect(MobEffects.NIGHT_VISION);
             player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 100000, 0, false, false));
-            // wer ihm in die Augen sieht, versteinert doppelt so schnell (wieder neben der Rinne)
-            look(player, v.x - 1.2, v.y + floor, v.z + 7.0, v.x, v.y + floor + 1.3, v.z + BasiliskWell.LAIR.getZ() - 1.2);
+            // wer ihm in die Augen sieht, versteinert doppelt so schnell (wieder östlich der Rinne, er genau gegenüber)
+            look(player, v.x + 1.2, v.y + floor, v.z + 7.0, v.x + 1.2, v.y + floor + 1.3, v.z + BasiliskWell.LAIR.getZ() - 1.2);
             basilisk(level, b -> {
-                b.snapTo(v.x, v.y + floor, v.z + BasiliskWell.LAIR.getZ(), 180.0f, 0.0f);
+                b.snapTo(v.x + 1.2, v.y + floor, v.z + BasiliskWell.LAIR.getZ(), 180.0f, 0.0f);
                 b.setTarget(player);
                 b.rear();
             });
+            // nach fünfzig Ticks in seinen Augen ist man ganz zu Stein – die Welt hält kurz davor an (die Kruste ist fast zu,
+            // und noch fliegen keine Steinsplitter vor dem Auge)
+            ShowcaseRunner.freezeAt(level.getGameTime() + Basilisk.REAR_TICKS + 47);
         }));
         steps.add(Step.hud(true));
         steps.add(clearHud());
-        steps.add(Step.waitTicks(Basilisk.REAR_TICKS + 54));
+        steps.add(Step.frozen());
+        steps.add(Step.waitTicks(8));
         steps.add(clearHud());
         steps.add(Step.screenshot("basilisk_versteinert"));
+        steps.add(Step.thaw());
         steps.add(sync(level -> {
             ServerPlayer player = self(level, stage);
             player.setGameMode(GameType.SPECTATOR);
