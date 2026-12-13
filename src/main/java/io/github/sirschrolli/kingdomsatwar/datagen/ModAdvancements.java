@@ -1117,6 +1117,18 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("adventure/bloodhound_camp", "adventure/bloodhound_trail", vanilla(Items.CAMPFIRE)).goal().when("found", p -> granted())
                 .text("Cornered!", "Gestellt!", "Follow your bloodhound all the way to a bandit camp",
                         "Folge deinem Bluthund bis in ein Banditenlager");
+        // die Brieftaube (3.4.9): eine zähmen; mit ihr Post verschicken; von einer Post bekommen (beides meldet die Taubenpost)
+        node("adventure/carrier_pigeon", "adventure/root", vanilla(Items.WHEAT_SEEDS))
+                .when("tamed", p -> p.tamed(io.github.sirschrolli.kingdomsatwar.registry.Legends.CARRIER_PIGEON.get()))
+                .text("Coo!", "Gurr!", "Tame a carrier pigeon with seeds", "Zähme eine Brieftaube mit Körnern");
+        node("adventure/pigeon_send", "adventure/carrier_pigeon", vanilla(Items.WRITABLE_BOOK))
+                .when("sent", p -> granted())
+                .text("Fly, Little Dove!", "Flieg, kleine Taube!", "Send a letter or a bundle to another player by carrier pigeon",
+                        "Schicke einem Mitspieler mit der Brieftaube einen Brief oder ein Bündel");
+        node("adventure/pigeon_receive", "adventure/carrier_pigeon", vanilla(Items.PAPER)).goal()
+                .when("received", p -> granted())
+                .text("You've Got Mail!", "Post für dich!", "Receive a letter or a bundle from a carrier pigeon",
+                        "Erhalte von einer Brieftaube einen Brief oder ein Bündel");
         // die Herberge (3.2.6): eine Nacht im gemieteten Zimmer durchschlafen (das meldet Inn)
         node("adventure/inn_rest", "adventure/root", io.github.sirschrolli.kingdomsatwar.registry.Inns.INN_REGISTER)
                 .when("rested", p -> granted())

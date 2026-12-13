@@ -313,6 +313,9 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
                 .withPool(meat(Items.PORKCHOP, 1, 2)));
         // der Bluthund (3.4.8): wie ein Wolf ohne Beute
         this.add(io.github.sirschrolli.kingdomsatwar.registry.Legends.BLOODHOUND.get(), LootTable.lootTable());
+        // die Brieftaube (3.4.9): eine Feder
+        this.add(io.github.sirschrolli.kingdomsatwar.registry.Legends.CARRIER_PIGEON.get(), LootTable.lootTable()
+                .withPool(drop(Items.FEATHER, 0, 1)));
         this.add(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.STORM_GULL.get(), LootTable.lootTable()
                 .withPool(drop(Items.FEATHER, 0, 2)));
         this.add(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.GRIFFIN.get(), LootTable.lootTable()

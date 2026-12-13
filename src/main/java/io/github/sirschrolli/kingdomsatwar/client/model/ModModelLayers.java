@@ -161,6 +161,8 @@ public final class ModModelLayers {
     /** Das Trüffelschwein (seit 3.4.7). */
     public static final ModelLayerLocation TRUFFLE_PIG = new ModelLayerLocation(KingdomsAtWar.id("truffle_pig"), "main");
     public static final ModelLayerLocation BLOODHOUND = new ModelLayerLocation(KingdomsAtWar.id("bloodhound"), "main");
+    /** Die Brieftaube (seit 3.4.9). */
+    public static final ModelLayerLocation CARRIER_PIGEON = new ModelLayerLocation(KingdomsAtWar.id("carrier_pigeon"), "main");
 
     private ModModelLayers() {}
 }

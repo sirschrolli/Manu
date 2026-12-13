@@ -778,6 +778,11 @@ public final class ModSounds {
     // der Bluthund (3.4.8): das tiefe Geläut am Ende der Fährte und das Schnüffeln
     public static final DeferredHolder<SoundEvent, SoundEvent> BLOODHOUND_BAY = register("entity.bloodhound.bay");
     public static final DeferredHolder<SoundEvent, SoundEvent> BLOODHOUND_SNIFF = register("entity.bloodhound.sniff");
+    // die Brieftaube (3.4.9): das Gurren, das Flügelklatschen beim Auffliegen, Schmerz und Tod
+    public static final DeferredHolder<SoundEvent, SoundEvent> PIGEON_COO = register("entity.carrier_pigeon.coo");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PIGEON_FLAP = register("entity.carrier_pigeon.flap");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PIGEON_HURT = register("entity.carrier_pigeon.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PIGEON_DEATH = register("entity.carrier_pigeon.death");
 
     private ModSounds() {}
 

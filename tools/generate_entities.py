@@ -49,7 +49,8 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               spiderling, web_weaver, spider_knight, spider_queen, web_cocoon,
                               spore_puffer, shroom_walker, fungal_colossus, mycelium_mother,
                               clockwork_soldier, gear_roller, brass_sentinel, clockmaker,
-                              basilisk, mimic, kobold, yeti, mammoth, giant_turtle, centaur, truffle_pig, bloodhound)
+                              basilisk, mimic, kobold, yeti, mammoth, giant_turtle, centaur, truffle_pig, bloodhound,
+                              carrier_pigeon)
 from entitygen.paint import paint_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -671,6 +672,11 @@ def main():
                 "Säbelrute (tail, tail_tip), Beine mit Pfoten (<seite>_front_leg, <seite>_hind_leg). Drei Gestalten: schwarzloh, "
                 "leberloh, rot.",
                 "bloodhound", bloodhound.PALETTES, preview)
+    write_model(carrier_pigeon, "CarrierPigeonGeometry", "Geometrie der Brieftaube (3.4.9): rundlicher Leib mit Rücken, Bauch, Brust "
+                "und Bürzel (body), kleiner Kopf mit Schnabel, Wachshaut und Augen (head) auf dem Kropf (crop), lange spitze Flügel "
+                "(wing_l → wing_l_tip, wing_r → wing_r_tip), gerader Schwanz (tail), Beine (left_leg, right_leg) mit Fußring (ring, "
+                "nur zahm), Briefröhrchen (capsule) und Beutelchen (pouch). Drei Gestalten: blaugrau, weiss, braun.",
+                "carrier_pigeon", carrier_pigeon.PALETTES, preview, same_seed=True)
 
 
 # die Gegner der Dungeons (3.2.11): Modul, Klasse, Beschreibung

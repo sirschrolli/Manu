@@ -16,7 +16,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class ModNetwork {
     /** Erhöhen, wenn sich Nachrichten ändern – Client und Server müssen zusammenpassen. */
-    private static final String PROTOCOL = "26";   // 3.2.8: Manuel der Dungeon Master
+    private static final String PROTOCOL = "27";   // 3.4.9: die Brieftaube
 
     /** Eine angemeldete Nachricht: ihre Art, ihr Codec und die Richtung ({@code toServer}: vom Spiel zum Server). */
     public record Registered(CustomPacketPayload.Type<?> type, StreamCodec<? super RegistryFriendlyByteBuf, ?> codec, boolean toServer) {}
@@ -80,6 +80,7 @@ public final class ModNetwork {
         toServer(registrar, DungeonMasterChoicePayload.TYPE, DungeonMasterChoicePayload.STREAM_CODEC, DungeonMasterChoicePayload::handle);
         toServer(registrar, DungeonWatchChoicePayload.TYPE, DungeonWatchChoicePayload.STREAM_CODEC, DungeonWatchChoicePayload::handle);
         toServer(registrar, TourneyActionPayload.TYPE, TourneyActionPayload.STREAM_CODEC, TourneyActionPayload::handle);
+        toServer(registrar, SendPigeonPayload.TYPE, SendPigeonPayload.STREAM_CODEC, SendPigeonPayload::handle);
         toClient(registrar, OpenSavePlanPayload.TYPE, OpenSavePlanPayload.STREAM_CODEC);
         toClient(registrar, ForgeStartPayload.TYPE, ForgeStartPayload.STREAM_CODEC);
         toClient(registrar, PlanListPayload.TYPE, PlanListPayload.STREAM_CODEC);
@@ -117,6 +118,7 @@ public final class ModNetwork {
         toClient(registrar, OpenTourneyPayload.TYPE, OpenTourneyPayload.STREAM_CODEC);
         toClient(registrar, OpenDungeonMasterPayload.TYPE, OpenDungeonMasterPayload.STREAM_CODEC);
         toClient(registrar, DungeonWatchOfferPayload.TYPE, DungeonWatchOfferPayload.STREAM_CODEC);
+        toClient(registrar, OpenPigeonPayload.TYPE, OpenPigeonPayload.STREAM_CODEC);
     }
 
     private static <T extends CustomPacketPayload> void toServer(PayloadRegistrar registrar, CustomPacketPayload.Type<T> type,

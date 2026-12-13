@@ -275,6 +275,8 @@ public final class ModTags {
         public static final TagKey<Biome> HAS_TRUFFLE_PIGS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_truffle_pigs"));
         /** Wo Bluthunde streifen (seit 3.4.8): die Taigas – die gewöhnliche, die verschneite und die alten Fichten- und Kiefernwälder. */
         public static final TagKey<Biome> HAS_BLOODHOUNDS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_bloodhounds"));
+        /** Wo Brieftauben picken (seit 3.4.9): die offenen Ebenen – Ebene, Sonnenblumenebene und Bergwiese. */
+        public static final TagKey<Biome> HAS_CARRIER_PIGEONS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_carrier_pigeons"));
         /** Wo die eigenen Bauwerke der Oberwelt stehen können (je Art). */
         public static final java.util.Map<io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind, TagKey<Biome>> HAS_SITE = siteTags();
         /** Wo Vampirdörfer stehen (seit 2.1, nur im Vampir-Modus): dunkle Wälder, der fahle Garten, alte Fichten- und Kiefernwälder. */
@@ -492,6 +494,9 @@ public final class ModTags {
 
         /** Was Kobolde (seit 3.4.2) Spielern aus der Tasche stehlen: Fackeln, Kohle, rohes Erz und Erzblöcke. */
         public static final TagKey<Item> KOBOLD_LOOT = mod("kobold_loot");
+
+        /** Was eine Brieftaube (seit 3.4.9) trägt: Briefe (Papier, Bücher, Karten) und kleine Päckchen (Bündel). */
+        public static final TagKey<Item> PIGEON_MAIL = mod("pigeon_mail");
 
         /** Womit sich eine Angel der Mod am Amboss ausbessern lässt (seit 0.87). */
         public static TagKey<Item> rodRepair(io.github.sirschrolli.kingdomsatwar.fishing.RodType type) {

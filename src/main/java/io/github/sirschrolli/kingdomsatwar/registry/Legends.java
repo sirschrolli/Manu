@@ -9,6 +9,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.creature.kobold.Kobold;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.mammoth.Mammoth;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.mimic.Mimic;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.bloodhound.Bloodhound;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.pigeon.CarrierPigeon;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.trufflepig.TrufflePig;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.yeti.IceChunk;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.yeti.IceChunkItem;
@@ -109,6 +110,11 @@ public final class Legends {
             "bloodhound", Bloodhound::new, MobCategory.CREATURE,
             builder -> builder.sized(0.7f, 0.95f).eyeHeight(0.75f).clientTrackingRange(10));
 
+    /** Die Brieftaube (3.4.9): pickt auf den Ebenen; gezähmt trägt sie Briefe und Bündel zu Mitspielern. */
+    public static final DeferredHolder<EntityType<?>, EntityType<CarrierPigeon>> CARRIER_PIGEON = ModEntities.ENTITIES.registerEntityType(
+            "carrier_pigeon", CarrierPigeon::new, MobCategory.CREATURE,
+            builder -> builder.sized(0.45f, 0.5f).eyeHeight(0.42f).clientTrackingRange(10));
+
     /** Ein Eisbrocken: vom Yeti geschleudert (oder klein aus der Hand eines Spielers). */
     public static final DeferredHolder<EntityType<?>, EntityType<IceChunk>> ICE_CHUNK = ModEntities.ENTITIES.registerEntityType(
             "ice_chunk", IceChunk::new, MobCategory.MISC,
@@ -140,6 +146,9 @@ public final class Legends {
 
     public static final DeferredItem<SpawnEggItem> BLOODHOUND_SPAWN_EGG = ModItems.ITEMS.registerItem("bloodhound_spawn_egg",
             SpawnEggItem::new, p -> p.spawnEgg(BLOODHOUND.get()));
+
+    public static final DeferredItem<SpawnEggItem> CARRIER_PIGEON_SPAWN_EGG = ModItems.ITEMS.registerItem("carrier_pigeon_spawn_egg",
+            SpawnEggItem::new, p -> p.spawnEgg(CARRIER_PIGEON.get()));
 
     /** Die Trüffel: was das Trüffelschwein ausgräbt – roh kaum sättigend, aber eine edle Zutat (auf dem Markt teuer). */
     public static final DeferredItem<Item> TRUFFLE = ModItems.ITEMS.registerSimpleItem("truffle", p -> p.food(new FoodProperties.Builder()
@@ -173,6 +182,7 @@ public final class Legends {
         ModItems.FARMING_TAB.add(TRUFFLE);
         ModItems.FARMING_TAB.add(TRUFFLE_RAGOUT);
         ModItems.DRAGON_TAB.add(BLOODHOUND_SPAWN_EGG);
+        ModItems.DRAGON_TAB.add(CARRIER_PIGEON_SPAWN_EGG);
     }
 
     public static void registerAttributes(EntityAttributeCreationEvent event) {
@@ -186,6 +196,7 @@ public final class Legends {
         event.put(CENTAUR.get(), Centaur.createAttributes().build());
         event.put(TRUFFLE_PIG.get(), TrufflePig.createAttributes().build());
         event.put(BLOODHOUND.get(), Bloodhound.createAttributes().build());
+        event.put(CARRIER_PIGEON.get(), CarrierPigeon.createAttributes().build());
     }
 
     public static void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
@@ -207,5 +218,7 @@ public final class Legends {
                 TrufflePig::checkTrufflePigSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(BLOODHOUND.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Bloodhound::checkBloodhoundSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(CARRIER_PIGEON.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                CarrierPigeon::checkPigeonSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 }

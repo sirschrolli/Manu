@@ -435,5 +435,10 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<Boolean>> STONE_FROZEN = ATTACHMENTS.register("stone_frozen",
             () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL.fieldOf("frozen")).build());
 
+    /** Die Taubenpost (seit 3.4.9, an der Oberwelt): alle Brieftauben, die gerade unterwegs sind, mit ihrer Post. */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.entity.creature.pigeon.PigeonPost>> PIGEON_POST =
+            ATTACHMENTS.register("pigeon_post", () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.entity.creature.pigeon.PigeonPost::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.entity.creature.pigeon.PigeonPost.CODEC.fieldOf("post")).build());
+
     private ModAttachments() {}
 }

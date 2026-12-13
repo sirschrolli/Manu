@@ -3478,6 +3478,74 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.bloodhound.sniff"
   },
+  "entity.carrier_pigeon.coo": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/pigeon_coo1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/pigeon_coo2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/pigeon_coo3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/pigeon_coo4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.carrier_pigeon.coo"
+  },
+  "entity.carrier_pigeon.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/pigeon_death1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/pigeon_death2",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.carrier_pigeon.death"
+  },
+  "entity.carrier_pigeon.flap": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/pigeon_flap1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/pigeon_flap2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/pigeon_flap3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.carrier_pigeon.flap"
+  },
+  "entity.carrier_pigeon.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/pigeon_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/pigeon_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/pigeon_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.carrier_pigeon.hurt"
+  },
   "entity.cave_troll.ambient": {
     "sounds": [
       {

@@ -923,3 +923,44 @@ Leben, Sitzen, Welpen zahmer Eltern), `bloodhound_scent` (die Fährte einer geja
 einem Fremden; sie endet, wenn die Jagd vorbei ist), `bloodhound_trail` (im großen Prüffeld 40 Blöcke bis zum Lager: er läuft voraus,
 wartet auf den Herrn, läuft weiter, schlägt an, „Gestellt!“), `bloodhound_bandit` (zahm stellt er einen Banditen, wild nicht),
 `bloodhound_taiga` (Kreatur in den Taigas, nicht in der Ebene, Gestalt, Leine). Vorführung: `bloodhound`.
+
+## Die Brieftaube (3.4.9)
+
+**Das Wesen** `entity/creature/pigeon/CarrierPigeon` (`registry/Legends`: `carrier_pigeon`, Kategorie Kreatur, 0,45 × 0,5,
+Augenhöhe 0,42; Spawn-Ei) ist ein `CompanionBird` (wie Rabe und Eule: geht am Boden, segelt in der Luft, `SoaringBird`): Leben 6
+(zahm 10), Tempo 0,22, Flug 0,5 Blöcke je Takt, kreist 7 Blöcke weit in 8 Blöcken Höhe, lieber lange am Boden (25–85 Sekunden), landet
+auf festem Boden, Zäunen und Mauern (nicht im Laub). Gestalt `Variant` (0 blaugrau 60 %, 1 weiß 15 %, 2 braun 25 %). Wild flattert sie
+auf, wer aufrecht näher als 3 Blöcke kommt; geduckt frisst sie Körner (`#parrot_food`) aus der Hand und wird mit 1 : 3 zahm (Ereignis 7,
+`adventure/carrier_pigeon`); zahm folgt sie (fliegt nach, landet daneben), sitzt auf Rechtsklick mit leerer Hand, Körner heilen sie.
+Sie kämpft nicht (`targetSelector` leer, `wantsToAttack` nein). Synchron `DATA_CARGO` (0 nichts, 1 Brief, 2 Bündel). **Die Post**
+(`PigeonPost`, Anhang `pigeon_post` an der Oberwelt): Rechtsklick des Herrn mit einem Stück aus `#kingdomsatwar:pigeon_mail` (Papier,
+Buch und Feder, beschriebenes Buch, Karte, `#bundles`) – nur in der Oberwelt – schickt `OpenPigeonPayload` (Taube, Hand, das Stück, die
+anderen Spieler ohne Zuschauer mit Entfernung, −1 in einer anderen Welt; niemand da: Meldung `…nobody`); `PigeonScreen` (Briefbogen
+`textures/gui/pigeon_letter.png` aus `tools/pigeon_textures.py`, je Mitspieler ein Kärtchen mit Gesicht, Name, Entfernung und Flugzeit,
+zwei Spalten, mit dem Mausrad mehr) schickt `SendPigeonPayload` (Taube, Hand, Empfänger); `PigeonPost.send` prüft alles noch einmal
+(Herr, nicht unterwegs, höchstens 12 Blöcke, Post in der Hand, der Empfänger da), nimmt ein Stück und ruft `dispatch`: eine Reise
+(`Flight`: Nummer, Herr und Empfänger mit Namen, Gestalt, Name der Taube, das Stück, Abschnitt, fällig, Geduld, woher sie kommt,
+Träger) im Abschnitt `OUTBOUND`, fällig nach `DEPART_TICKS` = 50 + Flugzeit (`travel`: Weg ÷ 1,1, 100 bis 6000 Takte), Geduld
+`PATIENCE` = 24000 Takte; die Taube steigt mit dem Röhrchen (Bündel: Beutel) auf (`Errand.DEPART`, durch alles hindurch, unverwundbar
+außer gegen `#bypasses_invulnerability`, nicht gespeichert) und verschwindet nach 50 Takten oder kurz bevor sie die tickende Gegend
+verlässt; Meldung `…sent`, Erfolg `adventure/pigeon_send`. **Unterwegs** (alle 20 Takte, `LevelTickEvent` der Oberwelt): Ist eine Reise
+fällig und der Empfänger in der Oberwelt, entsteht die Taube neu (Gestalt, Name, Herr) 16 (10, 6) Blöcke vor ihm aus der Richtung des
+Absenders, wo die Sicht frei ist (sonst zwei Blöcke vor ihm) und fliegt an (`Errand.ARRIVE`, Abschnitt `DELIVERING`); vor ihm in
+Brusthöhe (`perch`; spätestens nach 400 Takten) gibt sie ihm das Stück (Inventar, sonst vor die Füße; Meldung `…delivered`, Erfolg
+`adventure/pigeon_receive`, der Herr bekommt `…arrived`) und fliegt heim (`HOMEWARD`, leer, fällig nach dem Rückweg). Ist der Empfänger
+nicht da, sieht sie alle 10 Sekunden nach; ist die Geduld aus, kehrt sie mit der Post um (`…not_found`). Daheim fliegt sie ebenso bei
+ihrem Herrn an (`HOMECOMING`), gibt ihm Unzugestelltes zurück (`…returned`, sonst `…home`) und ist wieder eine gewöhnliche Taube.
+Verschwindet eine Taube im Anflug (Spieler fort, Gegend entladen), geht die Reise einen Abschnitt zurück und sie kommt 5 Sekunden später
+wieder; stirbt sie unterwegs (nur mit Gewalt), fällt die Post herab. Spawnregel `checkPigeonSpawnRules` (auf `#animals_spawnable_on`,
+`#substrate_overworld`, Sand oder Stein, hell); Merkmal `kingdomsatwar:has_carrier_pigeons` (Ebene, Sonnenblumenebene, Bergwiese),
+`add_carrier_pigeon_spawns` (Gewicht 4, 2–4); Beute: 0–1 Feder. Klänge: Gurren, Flügelklatschen, Schmerz, Tod
+(`tools/audio/creature_sounds.py`, Ordner `beast`). **Das Bild** `CompanionBirdRenderer` mit `PigeonModel` (Schatten 0,25; drei Bilder
+`textures/entity/carrier_pigeon/<gestalt>.png`; Geometrie `tools/entitygen/models/carrier_pigeon.py`, 26 Quader, 64 × 48 bei doppelter
+Auflösung; `CompanionBirdRenderState.tame` und `cargo`): fast waagrecht mit voller Brust, die Flügel hängen angelegt senkrecht an den
+Flanken (die Unterseite mit den Binden außen), beim Gehen nickt der Kopf, beim Gurren bläht sich der Kropf (eigener Knochen), sie
+verbeugt sich zweimal und fächert den Schwanz; schnelle Schläge in der Luft; Fußring (`ring`, nur zahm), Briefröhrchen (`capsule`,
+linkes Bein) und Beutel (`pouch`, rechtes Bein) je nach Fracht. Texte `datagen/PigeonLang`, Spawn-Ei `tools/items_eggs.py`. Netz:
+Protokoll 27. Spieltests `pigeon_tame` (Körner zähmen nur geduckt, Brot nicht, mehr Leben, Sitzen, kein Angriff), `pigeon_mail` (was sie
+trägt, Röhrchen oder Beutel, Flugzeiten), `pigeon_deliver` (losschicken, unverwundbar und nicht gespeichert, beim Empfänger ankommen,
+das Buch übergeben, heimkehren als gewöhnliche Taube; beide Erfolge), `pigeon_return` (der Empfänger geht: sie wartet, kehrt um und
+bringt das Bündel zurück), `pigeon_plains` (Kreatur auf den Ebenen und Bergwiesen, nicht in der Taiga, Gestalt). Vorführung: `pigeon`.

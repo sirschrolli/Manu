@@ -441,6 +441,8 @@ final class Showcase {
                         TrufflePigShowcase.trufflePig(steps);
                     } else if (scene.equals("bloodhound")) {
                         BloodhoundShowcase.bloodhound(steps);
+                    } else if (scene.equals("pigeon")) {
+                        PigeonShowcase.pigeon(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {

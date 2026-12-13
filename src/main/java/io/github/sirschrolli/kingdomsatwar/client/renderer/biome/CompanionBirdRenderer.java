@@ -68,6 +68,8 @@ public class CompanionBirdRenderer<E extends CompanionBird, M extends EntityMode
         state.pitch = Anim.follow(entity, 3, flying ? (float) Mth.clamp(-Math.atan2(vy, Math.max(flat, 0.05)), -0.6, 0.6) : 0.0f, age, 4.0f);
         state.sit = Anim.follow(entity, 4, entity.isInSittingPose() && !flying ? 1.0f : 0.0f, age, 4.0f);
         state.dozing = entity instanceof OwlEntity owl && owl.isDozing();
+        state.tame = entity.isTame();
+        state.cargo = entity instanceof io.github.sirschrolli.kingdomsatwar.entity.creature.pigeon.CarrierPigeon pigeon ? pigeon.cargoKind() : 0;
         state.call.copyFrom(entity.callAnimation);
         state.peck.copyFrom(entity.peckAnimation);
         if (dev != null && !Float.isNaN(dev[1])) {

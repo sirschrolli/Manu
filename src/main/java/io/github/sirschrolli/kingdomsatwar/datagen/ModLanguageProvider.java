@@ -64,6 +64,7 @@ public class ModLanguageProvider extends LanguageProvider {
         CentaurLang.register(this::text);        // seit 3.4.6: die Zentauren
         TrufflePigLang.register(this::text);     // seit 3.4.7: das Trüffelschwein
         BloodhoundLang.register(this::text);     // seit 3.4.8: der Bluthund
+        PigeonLang.register(this::text);         // seit 3.4.9: die Brieftaube
         TradeLang.register(this::text);
         BountyLang.register(this::text);
         RiddleLang.register(this::text);

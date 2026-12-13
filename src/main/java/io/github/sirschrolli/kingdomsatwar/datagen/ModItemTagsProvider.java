@@ -580,6 +580,12 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
                         net.minecraft.world.item.Items.SOUL_TORCH.builtInRegistryHolder().key(),
                         net.minecraft.world.item.Items.COPPER_TORCH.builtInRegistryHolder().key())
                 .addTag(ItemTags.COALS).addTag(Tags.Items.RAW_MATERIALS).addTag(Tags.Items.ORES);
+        // was eine Brieftaube trägt (3.4.9): Briefe – Papier, Bücher, Karten – und kleine Päckchen (Bündel)
+        tag(ModTags.Items.PIGEON_MAIL).add(net.minecraft.world.item.Items.PAPER.builtInRegistryHolder().key(),
+                        net.minecraft.world.item.Items.WRITABLE_BOOK.builtInRegistryHolder().key(),
+                        net.minecraft.world.item.Items.WRITTEN_BOOK.builtInRegistryHolder().key(),
+                        net.minecraft.world.item.Items.FILLED_MAP.builtInRegistryHolder().key())
+                .addTag(ItemTags.BUNDLES);
         fishing();
     }
 

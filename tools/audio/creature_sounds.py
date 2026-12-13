@@ -1875,6 +1875,83 @@ def bloodhound_sniff(seed: int) -> np.ndarray:
 
 
 # =====================================================================================
+# Brieftaube (3.4.9)
+# =====================================================================================
+
+def _coo(dur: float, seed: int, points, amp=None, burble: float = 0.5, rate: float = 26.0) -> np.ndarray:
+    """Ein Taubenlaut: tief, weich und dumpf („u“), der geblähte Kropf lässt ihn blubbern (rasches Flattern der Lautstärke)."""
+    r = rng(seed)
+    n = frames_len(dur)
+    f = curve(n, points)
+    a = curve(n, amp or [(0.0, 0.0), (0.15, 1.0), (0.7, 0.85), (1.0, 0.0)])
+    t = np.arange(n) / SR
+    wobble = 1.0 - burble * 0.5 * (1.0 + np.sin(2.0 * np.pi * (rate + r.uniform(-3.0, 3.0)) * t + r.uniform(0.0, 3.0)))
+    voice = morph_voice(f, a * wobble, seed, [(0.0, "u"), (0.5, "o"), (1.0, "u")], 0.95, jitter=0.015, shimmer=0.06, sub=0.08,
+                        breath=0.12, bright=1700.0)
+    return filt(voice, "low", 2400.0, SR, 2)
+
+
+def pigeon_coo(seed: int) -> np.ndarray:
+    """Das Gurren: „ru-cke-di-guuh“ – zwei, drei kurze Silben, dann ein langes, erst steigendes, dann sinkendes „guuh“."""
+    r = rng(seed)
+    y = np.zeros(int(1.8 * SR))
+    f0 = r.uniform(330.0, 380.0)
+    at = 0.0
+    for k in range(2 + int(r.random() < 0.5)):
+        d = r.uniform(0.09, 0.13)
+        lift = 1.0 + 0.07 * k
+        mix_at(y, _coo(d, seed + k, [(0.0, f0 * 0.95 * lift), (0.5, f0 * 1.04 * lift), (1.0, f0 * lift)],
+                       amp=[(0.0, 0.0), (0.2, 1.0), (1.0, 0.0)], burble=0.3), at, 0.6)
+        at += d + r.uniform(0.03, 0.06)
+    long_d = r.uniform(0.5, 0.62)
+    mix_at(y, _coo(long_d, seed + 5, [(0.0, f0 * 1.02), (0.3, f0 * 1.2), (0.6, f0 * 1.08), (1.0, f0 * 0.82)],
+                   amp=[(0.0, 0.0), (0.1, 1.0), (0.65, 0.9), (1.0, 0.0)], burble=0.55), at + 0.04, 1.0)
+    return y
+
+
+def _clap(seed: int, gain: float = 1.0) -> np.ndarray:
+    """Ein Flügelklatschen: die Schwingen schlagen über dem Rücken zusammen – ein trockener, heller Schlag."""
+    return swept(0.045, [(0.0, 2600.0), (1.0, 1700.0)], 1.8, [(0.0, 0.0), (0.08, gain), (0.35, 0.4 * gain), (1.0, 0.0)], seed,
+                 lo=500.0, hi=9000.0)
+
+
+def pigeon_flap(seed: int) -> np.ndarray:
+    """Auffliegen: zwei, drei harte Klatscher, dann das schnelle, pfeifende Schwirren der Flügel."""
+    r = rng(seed)
+    y = np.zeros(int(1.2 * SR))
+    at = 0.0
+    for k in range(2 + int(r.random() < 0.5)):
+        mix_at(y, _clap(seed + k, 1.0 - 0.12 * k), at, 1.0)
+        at += r.uniform(0.085, 0.11)
+    mix_at(y, wing_flutter(r.uniform(0.6, 0.75), seed + 7, rate=r.uniform(8.5, 10.0), center=1500.0), at - 0.02, 0.7)
+    whistle = swept(0.5, [(0.0, 3000.0), (1.0, 2600.0)], 0.4, [(0.0, 0.0), (0.2, 1.0), (1.0, 0.0)], seed + 9, flicker=0.5,
+                    flicker_rate=(16.0, 20.0))
+    mix_at(y, whistle, at + 0.05, 0.12)
+    return y
+
+
+def pigeon_hurt(seed: int) -> np.ndarray:
+    """Erschreckt: ein kurzes, gepresstes „hrr“, dazu ein hastiges Flattern."""
+    r = rng(seed)
+    y = np.zeros(int(0.8 * SR))
+    f0 = r.uniform(420.0, 480.0)
+    mix_at(y, _coo(0.18, seed, [(0.0, f0), (0.4, f0 * 1.15), (1.0, f0 * 0.9)], amp=[(0.0, 0.0), (0.1, 1.0), (1.0, 0.0)],
+                   burble=0.85, rate=38.0), 0.0, 1.0)
+    mix_at(y, wing_flutter(0.35, seed + 3, rate=r.uniform(10.0, 12.0), center=1400.0), 0.05, 0.55)
+    return y
+
+
+def pigeon_death(seed: int) -> np.ndarray:
+    """Ein letztes, sinkendes „ruuh“; die Flügel schlagen noch zweimal."""
+    r = rng(seed)
+    y = np.zeros(int(1.3 * SR))
+    f0 = r.uniform(360.0, 400.0)
+    mix_at(y, _coo(0.55, seed, [(0.0, f0 * 1.1), (0.25, f0 * 1.15), (1.0, f0 * 0.62)], burble=0.6, rate=22.0), 0.0, 1.0)
+    mix_at(y, wing_flutter(0.4, seed + 4, rate=r.uniform(7.0, 9.0), center=1200.0), 0.2, 0.45)
+    return y
+
+
+# =====================================================================================
 # Tabelle
 # =====================================================================================
 
@@ -1993,6 +2070,10 @@ SYNTH = {
     "truffle_pig_find": (truffle_pig_find, 3, (0.5, 0.1), -18.5, "beast"),
     "bloodhound_bay": (bloodhound_bay, 3, (1.4, 0.22), -15.5, "beast"),
     "bloodhound_sniff": (bloodhound_sniff, 4, (0.4, 0.08), -22.0, "beast"),
+    "pigeon_coo": (pigeon_coo, 4, (0.5, 0.1), -22.0, "beast"),
+    "pigeon_flap": (pigeon_flap, 3, (0.3, 0.06), -20.0, "beast"),
+    "pigeon_hurt": (pigeon_hurt, 3, (0.4, 0.08), -19.5, "beast"),
+    "pigeon_death": (pigeon_death, 2, (0.5, 0.1), -19.5, "beast"),
 }
 
 # Ereignis: (Klang, Reichweite in Blöcken)
@@ -2108,6 +2189,10 @@ EVENTS = {
     "entity.truffle_pig.find": ("truffle_pig_find", 16),
     "entity.bloodhound.bay": ("bloodhound_bay", 64),
     "entity.bloodhound.sniff": ("bloodhound_sniff", 12),
+    "entity.carrier_pigeon.coo": ("pigeon_coo", 16),
+    "entity.carrier_pigeon.flap": ("pigeon_flap", 16),
+    "entity.carrier_pigeon.hurt": ("pigeon_hurt", 16),
+    "entity.carrier_pigeon.death": ("pigeon_death", 16),
 }
 
 

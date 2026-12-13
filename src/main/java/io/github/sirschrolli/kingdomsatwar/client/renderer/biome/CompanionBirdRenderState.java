@@ -18,6 +18,10 @@ public class CompanionBirdRenderState extends LivingEntityRenderState {
     public float sit;
     /** Döst mit geschlossenen Augen (die Eule bei Tag). */
     public boolean dozing;
+    /** Gezähmt (die Brieftaube trägt dann ihren Fußring). */
+    public boolean tame;
+    /** Was die Brieftaube am Bein trägt (0 nichts, 1 Brief, 2 Bündel; seit 3.4.9). */
+    public int cargo;
     public final AnimationState call = new AnimationState();
     public final AnimationState peck = new AnimationState();
 }

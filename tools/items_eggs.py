@@ -685,6 +685,36 @@ def bloodhound() -> Image.Image:
                    prefer=("A", "B", "D", "F"))
 
 
+def carrier_pigeon() -> Image.Image:
+    """Brieftaube (3.4.9): taubenblaues Ei – oben der kleine dunkle Kopf mit orangem Auge, weißer Wachshaut und schlankem Schnabel,
+    darunter der grün und violett schillernde Hals, quer über die Mitte die zwei schwarzen Flügelbinden, unten die dunkle
+    Schwanzbinde."""
+    e = Egg()
+    e.paint("""
+................
+................
+......xxxx......
+.....xYxxxx.....
+....xx@xxvkk....
+....xxxxxxx.....
+....QwPwQwPw....
+...wQwPwQwPwQ...
+...------------.
+...+kk++kk+++...
+...+kk++kk++++..
+...------------.
+....=========...
+....=kkkkkkk....
+.....=====......
+................
+""", {**REL, "@": ("G", 0), "v": ("E", 1), "k": ("D", 0), "Q": ("C", 0), "w": ("C", -2), "P": ("F", 0)})
+    return e.image({"A": R("#8e98a8", dark=0.25, light=0.95), "B": R("#4a5260", dark=0.2, light=0.8),
+                    "C": R("#3a8a64", dark=0.2, light=0.9, chroma_light=0.8), "D": R("#24242a", dark=0.15, light=0.6),
+                    "E": R("#f0ece2", dark=0.5, light=1.0), "F": R("#9a58b0", dark=0.25, light=0.9),
+                    "G": st.fixed(*["#f08a2c"] * 7)},
+                   prefer=("A", "B", "C", "D", "E", "F", "G"))
+
+
 def archer() -> Image.Image:
     """Bogenschütze: grüne Kapuze, Gesicht im Schatten, Lederweste mit Köcherriemen."""
     e = Egg()
@@ -7754,6 +7784,7 @@ def build(put: Callable[[str, Image.Image], None]) -> None:
     put("item/centaur_spawn_egg", centaur())               # 3.4.6
     put("item/truffle_pig_spawn_egg", truffle_pig())       # 3.4.7
     put("item/bloodhound_spawn_egg", bloodhound())         # 3.4.8
+    put("item/carrier_pigeon_spawn_egg", carrier_pigeon())  # 3.4.9
     put("item/bandit_spawn_egg", bandit())
     put("item/bandit_archer_spawn_egg", bandit_archer())
     put("item/pirate_spawn_egg", pirate())

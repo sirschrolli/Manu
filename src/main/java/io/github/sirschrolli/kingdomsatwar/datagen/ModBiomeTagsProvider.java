@@ -507,6 +507,8 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
         this.tag(ModTags.Biomes.HAS_BLOODHOUNDS).add(net.minecraft.world.level.biome.Biomes.TAIGA)
                 .add(net.minecraft.world.level.biome.Biomes.SNOWY_TAIGA).add(net.minecraft.world.level.biome.Biomes.OLD_GROWTH_PINE_TAIGA)
                 .add(net.minecraft.world.level.biome.Biomes.OLD_GROWTH_SPRUCE_TAIGA);
+        this.tag(ModTags.Biomes.HAS_CARRIER_PIGEONS).add(net.minecraft.world.level.biome.Biomes.PLAINS)
+                .add(net.minecraft.world.level.biome.Biomes.SUNFLOWER_PLAINS).add(net.minecraft.world.level.biome.Biomes.MEADOW);
         // in der Unterwelt: die Aschenesse überall (wie die Festung, die sie ersetzt)
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.ASH_FORGE)).addTag(BiomeTags.IS_NETHER);
         this.tag(BiomeTags.HAS_NETHER_FORTRESS).replace();
