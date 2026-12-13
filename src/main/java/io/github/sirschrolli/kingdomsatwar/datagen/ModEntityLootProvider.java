@@ -300,6 +300,10 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
                 .withPool(meat(Items.BEEF, 3, 5))
                 .withPool(drop(Items.LEATHER, 2, 5))
                 .withPool(drop(Items.BONE, 0, 2)));
+        // die Riesenschildkröte (3.4.5): Seegras aus dem Maul, selten ein Schildkrötenschild (nur, wenn ein Spieler sie besiegt)
+        this.add(io.github.sirschrolli.kingdomsatwar.registry.Legends.GIANT_TURTLE.get(), LootTable.lootTable()
+                .withPool(drop(Items.SEAGRASS, 1, 3))
+                .withPool(rare(Items.TURTLE_SCUTE, 0.35f, 0.1f)));
         this.add(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.STORM_GULL.get(), LootTable.lootTable()
                 .withPool(drop(Items.FEATHER, 0, 2)));
         this.add(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.GRIFFIN.get(), LootTable.lootTable()

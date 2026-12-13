@@ -395,6 +395,7 @@ public final class ModWorldgen {
     public static final ResourceKey<BiomeModifier> KOBOLD_SPAWNS = spawnModifier("add_kobold_spawns");
     public static final ResourceKey<BiomeModifier> YETI_SPAWNS = spawnModifier("add_yeti_spawns");
     public static final ResourceKey<BiomeModifier> MAMMOTH_SPAWNS = spawnModifier("add_mammoth_spawns");
+    public static final ResourceKey<BiomeModifier> GIANT_TURTLE_SPAWNS = spawnModifier("add_giant_turtle_spawns");
     public static final ResourceKey<BiomeModifier> WEREWOLF_SPAWNS = spawnModifier("add_werewolf_spawns");
     public static final ResourceKey<BiomeModifier> VAMPIRE_SPAWNS = spawnModifier("add_vampire_spawns");
     public static final ResourceKey<BiomeModifier> MIRE_SHAMBLER_SPAWNS = spawnModifier("add_mire_shambler_spawns");
@@ -587,6 +588,9 @@ public final class ModWorldgen {
         // das Mammut (3.4.4): kleine Herden aus zwei bis vier Tieren auf den verschneiten Ebenen und in den Taigas
         context.register(MAMMOTH_SPAWNS, spawns(biomes, ModTags.Biomes.HAS_MAMMOTHS,
                 io.github.sirschrolli.kingdomsatwar.registry.Legends.MAMMOTH.get(), 3, 2, 4));
+        // die Riesenschildkröte (3.4.5): einzeln, selten, in den warmen und lauen Meeren und an der Korallenküste
+        context.register(GIANT_TURTLE_SPAWNS, spawns(biomes, ModTags.Biomes.HAS_GIANT_TURTLES,
+                io.github.sirschrolli.kingdomsatwar.registry.Legends.GIANT_TURTLE.get(), 2, 1, 1));
         // Neue Monster (0.69)
         context.register(WEREWOLF_SPAWNS, spawns(biomes, ModTags.Biomes.HAS_WEREWOLVES, ModEntities.WEREWOLF.get(), 10, 1, 1));
         // Vampire (2.0): die Spawnregel lässt sie nur im Vampir-Modus und nur nachts zu

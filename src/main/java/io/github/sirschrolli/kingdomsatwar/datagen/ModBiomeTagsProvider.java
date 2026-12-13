@@ -492,6 +492,10 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
         this.tag(ModTags.Biomes.HAS_MAMMOTHS).add(net.minecraft.world.level.biome.Biomes.SNOWY_PLAINS)
                 .add(net.minecraft.world.level.biome.Biomes.SNOWY_TAIGA).add(net.minecraft.world.level.biome.Biomes.GROVE)
                 .add(net.minecraft.world.level.biome.Biomes.ICE_SPIKES);
+        // die Riesenschildkröten (3.4.5): in den warmen und lauen Meeren und an der Korallenküste
+        this.tag(ModTags.Biomes.HAS_GIANT_TURTLES).add(net.minecraft.world.level.biome.Biomes.WARM_OCEAN)
+                .add(net.minecraft.world.level.biome.Biomes.LUKEWARM_OCEAN).add(net.minecraft.world.level.biome.Biomes.DEEP_LUKEWARM_OCEAN)
+                .add(OverworldBiomes.CORAL_COAST);
         // in der Unterwelt: die Aschenesse überall (wie die Festung, die sie ersetzt)
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.ASH_FORGE)).addTag(BiomeTags.IS_NETHER);
         this.tag(BiomeTags.HAS_NETHER_FORTRESS).replace();

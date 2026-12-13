@@ -4557,6 +4557,163 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.giant_crab.step"
   },
+  "entity.giant_turtle.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/sea/giant_turtle_ambient1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/sea/giant_turtle_ambient2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/sea/giant_turtle_ambient3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/sea/giant_turtle_ambient4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.giant_turtle.ambient"
+  },
+  "entity.giant_turtle.dash": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/sea/giant_turtle_dash1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:entity/sea/giant_turtle_dash2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:entity/sea/giant_turtle_dash3",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.giant_turtle.dash"
+  },
+  "entity.giant_turtle.dash_ready": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/sea/giant_turtle_dash_ready1",
+        "attenuation_distance": 10
+      },
+      {
+        "name": "kingdomsatwar:entity/sea/giant_turtle_dash_ready2",
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.giant_turtle.dash_ready"
+  },
+  "entity.giant_turtle.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/sea/giant_turtle_death1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:entity/sea/giant_turtle_death2",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.giant_turtle.death"
+  },
+  "entity.giant_turtle.eat": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/sea/giant_turtle_eat1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/sea/giant_turtle_eat2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/sea/giant_turtle_eat3",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.giant_turtle.eat"
+  },
+  "entity.giant_turtle.hide": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/sea/giant_turtle_hide1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/sea/giant_turtle_hide2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/sea/giant_turtle_hide3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.giant_turtle.hide"
+  },
+  "entity.giant_turtle.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/sea/giant_turtle_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/sea/giant_turtle_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/sea/giant_turtle_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.giant_turtle.hurt"
+  },
+  "entity.giant_turtle.step": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/sea/giant_turtle_step1",
+        "attenuation_distance": 10
+      },
+      {
+        "name": "kingdomsatwar:entity/sea/giant_turtle_step2",
+        "attenuation_distance": 10
+      },
+      {
+        "name": "kingdomsatwar:entity/sea/giant_turtle_step3",
+        "attenuation_distance": 10
+      },
+      {
+        "name": "kingdomsatwar:entity/sea/giant_turtle_step4",
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.giant_turtle.step"
+  },
+  "entity.giant_turtle.swim": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/sea/giant_turtle_swim1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/sea/giant_turtle_swim2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/sea/giant_turtle_swim3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/sea/giant_turtle_swim4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.giant_turtle.swim"
+  },
   "entity.glow_jellyfish.ambient": {
     "sounds": [
       {

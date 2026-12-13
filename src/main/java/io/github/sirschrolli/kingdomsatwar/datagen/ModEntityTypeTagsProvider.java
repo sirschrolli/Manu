@@ -83,6 +83,9 @@ public class ModEntityTypeTagsProvider extends TagsProvider<EntityType<?>> {
         this.tag(EntityTypeTags.CAN_EQUIP_SADDLE).add(io.github.sirschrolli.kingdomsatwar.registry.Legends.MAMMOTH.key());
         this.tag(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES).add(io.github.sirschrolli.kingdomsatwar.registry.Legends.MAMMOTH.key());
         this.tag(EntityTypeTags.POWDER_SNOW_WALKABLE_MOBS).add(io.github.sirschrolli.kingdomsatwar.registry.Legends.MAMMOTH.key());
+        // die Riesenschildkröte (3.4.5): trägt einen Sattel; ein Wesen des Wassers (Wasserwesen-Schaden, keine Atemnot)
+        this.tag(EntityTypeTags.CAN_EQUIP_SADDLE).add(io.github.sirschrolli.kingdomsatwar.registry.Legends.GIANT_TURTLE.key());
+        this.tag(EntityTypeTags.AQUATIC).add(io.github.sirschrolli.kingdomsatwar.registry.Legends.GIANT_TURTLE.key());
         this.tag(EntityTypeTags.ARTHROPOD).add(ModEntities.CRYSTAL_CRAWLER.key());
         // Wesen der Leere: Münzen von den feindseligen, kein Fallschaden für die Schwebenden und den Wächter aus Marmor
         coins.add(ModEntities.VOID_MAW.key()).add(ModEntities.SHARD_WARDEN.key()).add(ModEntities.DISTORTLING.key());

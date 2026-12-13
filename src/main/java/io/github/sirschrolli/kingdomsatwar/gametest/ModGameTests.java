@@ -297,6 +297,7 @@ public final class ModGameTests {
         KoboldGameTests.init();      // seit 3.4.2: der Kobold
         YetiGameTests.init();        // seit 3.4.3: der Yeti
         MammothGameTests.init();     // seit 3.4.4: das Mammut
+        GiantTurtleGameTests.init(); // seit 3.4.5: die Riesenschildkröte
         TradeGameTests.init();    // seit 2.3: Handel
         BountyGameTests.init();    // seit 2.3.2: gesuchte Banditen
         BloodMoonGameTests.init(); // seit 2.4.0: der Blutmond
@@ -511,6 +512,7 @@ public final class ModGameTests {
         KoboldGameTests.register(event, environment);
         YetiGameTests.register(event, environment);
         MammothGameTests.register(event, environment);
+        GiantTurtleGameTests.register(event, environment);
         TradeGameTests.register(event, environment);
         BountyGameTests.register(event, environment);
         BloodMoonGameTests.register(event);

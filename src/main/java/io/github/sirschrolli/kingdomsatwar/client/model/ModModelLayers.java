@@ -154,6 +154,8 @@ public final class ModModelLayers {
     public static final ModelLayerLocation YETI = new ModelLayerLocation(KingdomsAtWar.id("yeti"), "main");
     /** Das Mammut (seit 3.4.4). */
     public static final ModelLayerLocation MAMMOTH = new ModelLayerLocation(KingdomsAtWar.id("mammoth"), "main");
+    /** Die Riesenschildkröte (seit 3.4.5). */
+    public static final ModelLayerLocation GIANT_TURTLE = new ModelLayerLocation(KingdomsAtWar.id("giant_turtle"), "main");
 
     private ModModelLayers() {}
 }

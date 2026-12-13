@@ -1559,6 +1559,117 @@ def mammoth_eat(seed: int) -> np.ndarray:
 
 
 # =====================================================================================
+# Riesenschildkröte (3.4.5)
+# =====================================================================================
+
+def _turtle_breath(dur: float, seed: int, top: float = 1400.0, amps=None) -> np.ndarray:
+    """Ein schwerer Atemzug durch die Nasenlöcher: rauschend, gedämpft, aus einer großen Brust."""
+    breath = gust(dur, [(0.0, top * 0.6), (0.4, top), (1.0, top * 0.7)], 1.1, amps or [(0.0, 0.0), (0.25, 1.0), (1.0, 0.0)], seed,
+                  flicker=0.15)
+    return filt(breath, "low", 3200.0, SR, 2)
+
+
+def _turtle_grunt(dur: float, seed: int, f0: float) -> np.ndarray:
+    """Ein tiefes, kehliges Grummeln aus dem Panzer."""
+    n = frames_len(dur)
+    f = curve(n, [(0.0, f0 * 0.9), (0.3, f0), (1.0, f0 * 0.82)])
+    a = curve(n, [(0.0, 0.0), (0.15, 1.0), (0.7, 0.7), (1.0, 0.0)])
+    v = pulse_voice(f, a, seed, "o", size=0.62, jitter=0.07, shimmer=0.2, sub=0.5, breath=0.5, bright=1600.0)
+    return saturate(filt(v, "low", 1800.0, SR, 2), 1.4)
+
+
+def giant_turtle_ambient(seed: int) -> np.ndarray:
+    """Sie bläst die Luft aus – ein schwerer, rauschender Atemzug –, holt Luft und grummelt tief."""
+    r = rng(seed)
+    y = np.zeros(int(2.2 * SR))
+    mix_at(y, _turtle_breath(r.uniform(0.5, 0.7), seed, r.uniform(1200.0, 1600.0)), 0.0, 0.7)
+    mix_at(y, _turtle_breath(0.4, seed + 1, 900.0, [(0.0, 0.0), (0.6, 1.0), (1.0, 0.0)]), 0.75, 0.35)
+    if r.random() < 0.6:
+        mix_at(y, _turtle_grunt(r.uniform(0.35, 0.5), seed + 2, r.uniform(62.0, 74.0)), 1.2, 0.8)
+    return y
+
+
+def giant_turtle_hurt(seed: int) -> np.ndarray:
+    """Ein scharfes Zischen und ein kurzes Grunzen."""
+    r = rng(seed)
+    y = np.zeros(int(0.8 * SR))
+    mix_at(y, gust(0.3, [(0.0, 2400.0), (1.0, 1600.0)], 0.9, [(0.0, 0.0), (0.05, 1.0), (1.0, 0.0)], seed, flicker=0.3), 0.0, 0.5)
+    mix_at(y, _turtle_grunt(0.25, seed + 1, r.uniform(84.0, 96.0)), 0.04, 0.9)
+    return filt(y, "low", 4500.0, SR, 2)
+
+
+def giant_turtle_death(seed: int) -> np.ndarray:
+    """Ein langer, verebbender Atemzug – dann sinkt der schwere Panzer dumpf nieder."""
+    r = rng(seed)
+    y = np.zeros(int(2.4 * SR))
+    mix_at(y, _turtle_breath(1.2, seed, 1100.0, [(0.0, 0.0), (0.1, 1.0), (0.6, 0.6), (1.0, 0.0)]), 0.0, 0.7)
+    mix_at(y, _turtle_grunt(0.8, seed + 1, r.uniform(58.0, 66.0)), 0.1, 0.6)
+    mix_at(y, thud(0.6, 70.0, 40.0, seed + 2, noise_hi=420.0, grit=0.5), 1.15, 0.9)
+    mix_at(y, clack([(r.uniform(320.0, 380.0), 1.0), (r.uniform(780.0, 880.0), 0.5)], 0.08, seed + 3, q=9.0), 1.15, 0.4)
+    return y
+
+
+def giant_turtle_swim(seed: int) -> np.ndarray:
+    """Ein großer Flossenschlag: das Wasser rauscht weich vorbei."""
+    r = rng(seed)
+    y = np.zeros(int(1.0 * SR))
+    mix_at(y, water_churn(0.7, seed, r.uniform(500.0, 700.0), [(0.0, 0.0), (0.35, 1.0), (1.0, 0.0)]), 0.0, 0.8)
+    mix_at(y, bubbles(0.5, seed + 1, 20.0, 250.0, 900.0, cycles=(6.0, 12.0)), 0.2, 0.25)
+    return filt(y, "low", 2600.0, SR, 2)
+
+
+def giant_turtle_dash(seed: int) -> np.ndarray:
+    """Ein kräftiger Schlag mit beiden Vorderflossen: ein Schwall Wasser, ein Strudel aus Blasen."""
+    r = rng(seed)
+    y = np.zeros(int(1.4 * SR))
+    mix_at(y, swept(0.35, [(0.0, 300.0), (0.5, 1200.0), (1.0, 600.0)], 1.8, [(0.0, 0.0), (0.2, 1.0), (1.0, 0.0)], seed, flicker=0.3),
+           0.0, 1.0)
+    mix_at(y, thud(0.3, 90.0, 55.0, seed + 1, noise_hi=600.0, grit=0.7), 0.05, 0.6)
+    mix_at(y, bubbles(0.9, seed + 2, 70.0, 200.0, 1400.0, cycles=(6.0, 14.0)), 0.1, 0.5)
+    return filt(y, "low", 3000.0, SR, 2)
+
+
+def giant_turtle_dash_ready(seed: int) -> np.ndarray:
+    """Bereit für den nächsten Schlag: ein leises Blubbern."""
+    y = np.zeros(int(0.6 * SR))
+    mix_at(y, bubbles(0.4, seed, 30.0, 500.0, 1600.0, cycles=(5.0, 9.0)), 0.0, 0.8)
+    return y
+
+
+def giant_turtle_eat(seed: int) -> np.ndarray:
+    """Der Hornschnabel zerkaut Seegras: feuchtes Knacken und Schmatzen."""
+    r = rng(seed)
+    y = np.zeros(int(1.1 * SR))
+    t = 0.0
+    for i in range(int(r.integers(3, 5))):
+        mix_at(y, crackle(0.12, seed + i, 700.0, lo=800.0, hi=3500.0, env=[(0.0, 0.0), (0.3, 1.0), (1.0, 0.0)]), t, 0.5)
+        mix_at(y, squelch(0.14, seed + 10 + i, hi=1200.0, lo=300.0), t + 0.02, 0.4)
+        t += r.uniform(0.2, 0.26)
+    return y
+
+
+def giant_turtle_step(seed: int) -> np.ndarray:
+    """Eine Flosse klatscht in den Sand, der schwere Panzer schiebt nach."""
+    r = rng(seed)
+    y = np.zeros(int(0.6 * SR))
+    mix_at(y, thud(0.25, r.uniform(110.0, 130.0), 70.0, seed, noise_hi=900.0, grit=0.8), 0.0, 0.6)
+    mix_at(y, crackle(0.3, seed + 1, 600.0, lo=1500.0, hi=5000.0, env=[(0.0, 1.0), (1.0, 0.0)]), 0.0, 0.3)
+    mix_at(y, swept(0.25, [(0.0, 1800.0), (1.0, 1200.0)], 1.0, [(0.0, 0.0), (0.3, 1.0), (1.0, 0.0)], seed + 2), 0.05, 0.15)
+    return y
+
+
+def giant_turtle_hide(seed: int) -> np.ndarray:
+    """Kopf und Flossen fahren in den Panzer: ein hohler, dumpfer Schlag wie auf ein Fass, ein kurzes Schnauben."""
+    r = rng(seed)
+    y = np.zeros(int(0.9 * SR))
+    shell = [(r.uniform(180.0, 220.0), 1.0), (r.uniform(460.0, 520.0), 0.6), (r.uniform(900.0, 1000.0), 0.3)]
+    mix_at(y, clack(shell, 0.14, seed, q=7.0), 0.0, 0.8)
+    mix_at(y, thud(0.35, 95.0, 60.0, seed + 1, noise_hi=500.0, grit=0.4), 0.0, 0.7)
+    mix_at(y, _turtle_breath(0.25, seed + 2, 1300.0, [(0.0, 0.0), (0.1, 1.0), (1.0, 0.0)]), 0.06, 0.15)
+    return filt(y, "low", 3500.0, SR, 2)
+
+
+# =====================================================================================
 # Tabelle
 # =====================================================================================
 
@@ -1658,6 +1769,15 @@ SYNTH = {
     "mammoth_step": (mammoth_step, 4, None, -21.0, "beast"),
     "mammoth_stomp": (mammoth_stomp, 3, (0.8, 0.12), -14.5, "beast"),
     "mammoth_eat": (mammoth_eat, 3, (0.4, 0.08), -20.0, "beast"),
+    "giant_turtle_ambient": (giant_turtle_ambient, 4, (0.6, 0.1), -22.0, "sea"),
+    "giant_turtle_hurt": (giant_turtle_hurt, 3, (0.5, 0.1), -18.0, "sea"),
+    "giant_turtle_death": (giant_turtle_death, 2, (0.8, 0.12), -17.0, "sea"),
+    "giant_turtle_swim": (giant_turtle_swim, 4, (0.6, 0.12), -24.0, "sea"),
+    "giant_turtle_dash": (giant_turtle_dash, 3, (0.7, 0.14), -17.0, "sea"),
+    "giant_turtle_dash_ready": (giant_turtle_dash_ready, 2, (0.5, 0.1), -24.0, "sea"),
+    "giant_turtle_eat": (giant_turtle_eat, 3, (0.4, 0.08), -20.0, "sea"),
+    "giant_turtle_step": (giant_turtle_step, 4, None, -22.0, "sea"),
+    "giant_turtle_hide": (giant_turtle_hide, 3, (0.5, 0.1), -17.0, "sea"),
 }
 
 # Ereignis: (Klang, Reichweite in Blöcken)
@@ -1754,6 +1874,15 @@ EVENTS = {
     "entity.mammoth.step": ("mammoth_step", 16),
     "entity.mammoth.stomp": ("mammoth_stomp", 32),
     "entity.mammoth.eat": ("mammoth_eat", 12),
+    "entity.giant_turtle.ambient": ("giant_turtle_ambient", 16),
+    "entity.giant_turtle.hurt": ("giant_turtle_hurt", 16),
+    "entity.giant_turtle.death": ("giant_turtle_death", 20),
+    "entity.giant_turtle.swim": ("giant_turtle_swim", 16),
+    "entity.giant_turtle.dash": ("giant_turtle_dash", 20),
+    "entity.giant_turtle.dash_ready": ("giant_turtle_dash_ready", 10),
+    "entity.giant_turtle.eat": ("giant_turtle_eat", 12),
+    "entity.giant_turtle.step": ("giant_turtle_step", 10),
+    "entity.giant_turtle.hide": ("giant_turtle_hide", 16),
 }
 
 

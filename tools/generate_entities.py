@@ -49,7 +49,7 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               spiderling, web_weaver, spider_knight, spider_queen, web_cocoon,
                               spore_puffer, shroom_walker, fungal_colossus, mycelium_mother,
                               clockwork_soldier, gear_roller, brass_sentinel, clockmaker,
-                              basilisk, mimic, kobold, yeti, mammoth)
+                              basilisk, mimic, kobold, yeti, mammoth, giant_turtle)
 from entitygen.paint import paint_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -650,6 +650,10 @@ def main():
                 "trunk_tip), Stoßzähne (tusk_<seite>, tusk_<seite>_mid, tusk_<seite>_tip), Schwanz (tail), Sattel mit Decke und zwei "
                 "Sitzen (saddle), Packtaschen (bags), Beine (<seite>_front_leg, <seite>_hind_leg).",
                 "mammoth", mammoth.PALETTES, preview)
+    write_model(giant_turtle, "GiantTurtleGeometry", "Geometrie der Riesenschildkröte (3.4.5): Panzer als gestufte Kuppel mit Rand und "
+                "Bauchpanzer (body), Kopf mit Hornschnabel (head, jaw), Vorderflossen in zwei Gliedern (<seite>_flipper, "
+                "<seite>_flipper_tip), Hinterflossen (<seite>_rear_flipper), Schwanz (tail), Sattel mit Decke und zwei Sitzen (saddle).",
+                "giant_turtle", giant_turtle.PALETTES, preview)
 
 
 # die Gegner der Dungeons (3.2.11): Modul, Klasse, Beschreibung

@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.registry;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.basilisk.Basilisk;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.basilisk.BasiliskEyeItem;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.basilisk.StoneStatue;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.giantturtle.GiantTurtle;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.kobold.Kobold;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.mammoth.Mammoth;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.mimic.Mimic;
@@ -32,6 +33,8 @@ import net.neoforged.neoforge.registries.DeferredItem;
  *     <li><b>Yeti</b> (3.4.3): der Schneemensch der Gletscher – brüllt, trommelt sich auf die Brust und schleudert Eisbrocken; im
  *     Schneesturm auch am Tag unterwegs. Dazu die Eisbrocken.</li>
  *     <li><b>Mammut</b> (3.4.4): in Herden im Schnee – trägt zwei Reiter und Lasten, trampelt im Ansturm Feinde nieder.</li>
+ *     <li><b>Riesenschildkröte</b> (3.4.5): in den warmen Meeren – trägt zwei Reiter, taucht, wohin man schaut, und zieht sich bei
+ *     Gefahr in den Panzer zurück.</li>
  * </ul>
  */
 public final class Legends {
@@ -73,6 +76,11 @@ public final class Legends {
             "mammoth", Mammoth::new, MobCategory.CREATURE,
             builder -> builder.sized(2.0f, 2.9f).eyeHeight(2.4f).clientTrackingRange(10));
 
+    /** Die Riesenschildkröte: in den warmen Meeren (gut zwei Blöcke breit, über einen Block hoch); zu zähmen, zu reiten, taucht. */
+    public static final DeferredHolder<EntityType<?>, EntityType<GiantTurtle>> GIANT_TURTLE = ModEntities.ENTITIES.registerEntityType(
+            "giant_turtle", GiantTurtle::new, MobCategory.WATER_CREATURE,
+            builder -> builder.sized(2.2f, 1.3f).eyeHeight(0.8f).clientTrackingRange(10));
+
     /** Ein Eisbrocken: vom Yeti geschleudert (oder klein aus der Hand eines Spielers). */
     public static final DeferredHolder<EntityType<?>, EntityType<IceChunk>> ICE_CHUNK = ModEntities.ENTITIES.registerEntityType(
             "ice_chunk", IceChunk::new, MobCategory.MISC,
@@ -93,6 +101,9 @@ public final class Legends {
     public static final DeferredItem<SpawnEggItem> MAMMOTH_SPAWN_EGG = ModItems.ITEMS.registerItem("mammoth_spawn_egg",
             SpawnEggItem::new, p -> p.spawnEgg(MAMMOTH.get()));
 
+    public static final DeferredItem<SpawnEggItem> GIANT_TURTLE_SPAWN_EGG = ModItems.ITEMS.registerItem("giant_turtle_spawn_egg",
+            SpawnEggItem::new, p -> p.spawnEgg(GIANT_TURTLE.get()));
+
     /** Ein Eisbrocken aus der Beute des Yetis: zum Werfen (Schaden, langsamer, frieren). */
     public static final DeferredItem<IceChunkItem> ICE_CHUNK_ITEM = ModItems.ITEMS.registerItem("ice_chunk", IceChunkItem::new,
             p -> p.stacksTo(16));
@@ -109,6 +120,7 @@ public final class Legends {
         ModItems.DRAGON_TAB.add(YETI_SPAWN_EGG);
         ModItems.EQUIPMENT_TAB.add(ICE_CHUNK_ITEM);
         ModItems.DRAGON_TAB.add(MAMMOTH_SPAWN_EGG);
+        ModItems.DRAGON_TAB.add(GIANT_TURTLE_SPAWN_EGG);
     }
 
     public static void registerAttributes(EntityAttributeCreationEvent event) {
@@ -118,6 +130,7 @@ public final class Legends {
         event.put(KOBOLD.get(), Kobold.createAttributes().build());
         event.put(YETI.get(), Yeti.createAttributes().build());
         event.put(MAMMOTH.get(), Mammoth.createAttributes().build());
+        event.put(GIANT_TURTLE.get(), GiantTurtle.createAttributes().build());
     }
 
     public static void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
@@ -131,5 +144,7 @@ public final class Legends {
                 Yeti::checkYetiSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(MAMMOTH.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Mammoth::checkMammothSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(GIANT_TURTLE.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                GiantTurtle::checkGiantTurtleSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 }

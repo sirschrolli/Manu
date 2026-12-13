@@ -753,6 +753,17 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> MAMMOTH_STEP = register("entity.mammoth.step");
     public static final DeferredHolder<SoundEvent, SoundEvent> MAMMOTH_STOMP = register("entity.mammoth.stomp");
     public static final DeferredHolder<SoundEvent, SoundEvent> MAMMOTH_EAT = register("entity.mammoth.eat");
+    // die Riesenschildkröte (3.4.5): ein tiefes Schnaufen, Schmerz, Tod, Schwimmen, der Flossenschlag, Fressen, Kriechen an Land und
+    // der dumpfe Schlag, wenn sie sich in den Panzer zieht
+    public static final DeferredHolder<SoundEvent, SoundEvent> GIANT_TURTLE_AMBIENT = register("entity.giant_turtle.ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GIANT_TURTLE_HURT = register("entity.giant_turtle.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GIANT_TURTLE_DEATH = register("entity.giant_turtle.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GIANT_TURTLE_SWIM = register("entity.giant_turtle.swim");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GIANT_TURTLE_DASH = register("entity.giant_turtle.dash");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GIANT_TURTLE_DASH_READY = register("entity.giant_turtle.dash_ready");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GIANT_TURTLE_EAT = register("entity.giant_turtle.eat");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GIANT_TURTLE_STEP = register("entity.giant_turtle.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GIANT_TURTLE_HIDE = register("entity.giant_turtle.hide");
 
     private ModSounds() {}
 

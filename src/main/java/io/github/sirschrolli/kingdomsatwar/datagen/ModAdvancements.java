@@ -1079,6 +1079,13 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("adventure/mammoth_stampede", "adventure/mammoth", vanilla(Items.ZOMBIE_HEAD)).goal().when("trampled", p -> granted())
                 .text("Stampede!", "Ansturm!", "Trample three foes in a single charge of your mammoth",
                         "Trample mit einem einzigen Ansturm deines Mammuts drei Feinde nieder");
+        // die Riesenschildkröte (3.4.5): eine zähmen; auf ihr tief abtauchen (das meldet die Schildkröte selbst)
+        node("adventure/giant_turtle", "adventure/root", vanilla(Items.SEAGRASS))
+                .when("tamed", p -> p.tamed(io.github.sirschrolli.kingdomsatwar.registry.Legends.GIANT_TURTLE.get()))
+                .text("Shell Ride", "Panzerfahrt", "Tame a giant turtle", "Zähme eine Riesenschildkröte");
+        node("adventure/giant_turtle_dive", "adventure/giant_turtle", vanilla(Items.HEART_OF_THE_SEA)).goal().when("dove", p -> granted())
+                .text("Into the Deep", "Abgetaucht", "Ride a giant turtle twenty blocks below the surface of the sea",
+                        "Reite auf einer Riesenschildkröte zwanzig Blöcke unter den Meeresspiegel");
         // die Herberge (3.2.6): eine Nacht im gemieteten Zimmer durchschlafen (das meldet Inn)
         node("adventure/inn_rest", "adventure/root", io.github.sirschrolli.kingdomsatwar.registry.Inns.INN_REGISTER)
                 .when("rested", p -> granted())
