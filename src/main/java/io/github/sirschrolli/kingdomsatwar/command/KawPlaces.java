@@ -23,6 +23,7 @@ import io.github.sirschrolli.kingdomsatwar.block.shadow.SoulBellBlockEntity;
 import io.github.sirschrolli.kingdomsatwar.block.voidrealm.ThroneSealBlockEntity;
 import io.github.sirschrolli.kingdomsatwar.block.voidrealm.WeaverNestBlockEntity;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
+import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.DragonBossEntity;
 import io.github.sirschrolli.kingdomsatwar.fae.FaeGate;
 import io.github.sirschrolli.kingdomsatwar.fae.Mondhain;
@@ -47,7 +48,9 @@ import io.github.sirschrolli.kingdomsatwar.worldgen.kraken.KrakenMawLocator;
 import io.github.sirschrolli.kingdomsatwar.worldgen.lair.ModStructures;
 import io.github.sirschrolli.kingdomsatwar.worldgen.lair.NestLocator;
 import io.github.sirschrolli.kingdomsatwar.worldgen.shepherd.SoulPenPiece;
+import io.github.sirschrolli.kingdomsatwar.worldgen.site.DungeonSite;
 import io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind;
+import io.github.sirschrolli.kingdomsatwar.worldgen.site.SitePiece;
 import io.github.sirschrolli.kingdomsatwar.worldgen.throne.ThroneLocator;
 import io.github.sirschrolli.kingdomsatwar.worldgen.umbrer.ShadowSiteStructure;
 import io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageStyle;
@@ -78,6 +81,9 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeResolver;
+import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -85,10 +91,13 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
+import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
 import net.minecraft.world.level.material.FluidState;
 import org.jspecify.annotations.Nullable;
 
@@ -182,6 +191,8 @@ public final class KawPlaces {
     // die Spiegelwelt (3.2.2): vor dem alten Spiegel
     public static final Site MIRROR = siteKind("spiegel", SiteKind.MIRROR, Approach.FRONT, 7);
     public static final Site DUNGEON = siteKind("dungeon", SiteKind.DUNGEON, Approach.FRONT, 12);
+    /** Seit 3.4.2: die Eingänge je Art des Dungeons ({@code dungeon_gruft}, {@code dungeon_sandgrab} …). */
+    public static final Map<DungeonTheme, Site> DUNGEONS = Collections.unmodifiableMap(dungeons());
     // Wüste und Wildnis (3.3.0): vor den Sphingen des Fallentempels
     public static final Site TRAP_TEMPLE = siteKind("fallentempel", SiteKind.TRAP_TEMPLE, Approach.FRONT, 34);
     // ---- Oberwelt: die Dünenruine (3.3.8)
@@ -406,6 +417,30 @@ public final class KawPlaces {
         return map;
     }
 
+    /** Die Eingänge der Dungeons je Art (seit 3.4.2): dasselbe Bauwerk, aber nur Eingänge der einen Art (die Gegend bestimmt sie). */
+    private static Map<DungeonTheme, Site> dungeons() {
+        Map<DungeonTheme, Site> map = new LinkedHashMap<>();
+        for (DungeonTheme theme : DungeonTheme.values()) {
+            map.put(theme, register(new Site(dungeonId(theme), Level.OVERWORLD, ModStructures.site(SiteKind.DUNGEON),
+                    (level, from) -> dungeonOf(level, from, theme), approach(Approach.FRONT, 12))));
+        }
+        return map;
+    }
+
+    /** Wie {@code /kaw structure} die Eingänge einer Art nennt: {@code dungeon_} und der deutsche Name der Art. */
+    public static String dungeonId(DungeonTheme theme) {
+        return "dungeon_" + switch (theme) {
+            case CRYPT -> "gruft";
+            case FORGE -> "schmiede";
+            case ICE -> "eisgewoelbe";
+            case SUNKEN -> "versunkener_tempel";
+            case TOMB -> "sandgrab";
+            case NEST -> "spinnennest";
+            case FUNGAL -> "pilzhoehle";
+            case CLOCKWORK -> "uhrwerk";
+        };
+    }
+
     private static Map<DragonType, Site> mageTowers() {
         Map<DragonType, Site> map = new LinkedHashMap<>();
         for (DragonType type : io.github.sirschrolli.kingdomsatwar.item.DragonCompassItem.ORDER) {
@@ -522,6 +557,89 @@ public final class KawPlaces {
             BoundingBox box = start.getBoundingBox();
             return new Spot(new BlockPos((box.minX() + box.maxX()) / 2, box.minY(), (box.minZ() + box.maxZ()) / 2), false, box);
         };
+    }
+
+    /** So viele Felder der Verteilung sucht {@link #dungeonOf} in jede Richtung ab (je 58 Chunks: gut 27 000 Blöcke). */
+    private static final int DUNGEON_RINGS = 30;
+    /** So viele Eingänge prüft {@link #dungeonOf} höchstens am Bauwerk selbst (dafür wird ihr Anfang erzeugt). */
+    private static final int DUNGEON_CHECKS = 24;
+
+    /**
+     * Der nächste Dungeoneingang einer Art (seit 3.4.2). Die Felder der Verteilung werden Ring um Ring von nah nach fern durchgesehen;
+     * zuerst zählt die Gegend dort, wo der Eingang stünde (sie bestimmt die Art, {@link DungeonSite#theme}) – das kostet fast nichts –,
+     * erst bei passender Gegend wird das Bauwerk selbst befragt (sein Anfang erzeugt): Steht dort wirklich ein Eingang dieser Art?
+     * Im ersten Ring mit einem Fund gewinnt der nächste.
+     */
+    private static @Nullable Spot dungeonOf(ServerLevel level, BlockPos from, DungeonTheme theme) {
+        Holder<Structure> holder = holder(level, ModStructures.site(SiteKind.DUNGEON));
+        if (holder == null) {
+            return null;
+        }
+        var state = level.getChunkSource().getGeneratorState();
+        RandomSpreadStructurePlacement placement = null;
+        for (StructurePlacement candidate : state.getPlacementsForStructure(holder)) {
+            if (candidate instanceof RandomSpreadStructurePlacement spread) {
+                placement = spread;
+                break;
+            }
+        }
+        if (placement == null) {
+            return null;
+        }
+        Climate.Sampler sampler = state.randomState().createClimateSampler(SamplerContext.EMPTY_UNCACHED);
+        BiomeResolver resolver = level.getChunkSource().getGenerator().getBiomeSource().createResolver(sampler);
+        int spacing = placement.spacing();
+        int gx = Math.floorDiv(from.getX() >> 4, spacing);
+        int gz = Math.floorDiv(from.getZ() >> 4, spacing);
+        int checked = 0;
+        for (int ring = 0; ring <= DUNGEON_RINGS; ring++) {
+            Spot best = null;
+            double bestDistance = Double.MAX_VALUE;
+            for (int dx = -ring; dx <= ring; dx++) {
+                for (int dz = -ring; dz <= ring; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != ring) {
+                        continue;
+                    }
+                    ChunkPos chunk = placement.getPotentialStructureChunk(state.getLevelSeed(), (gx + dx) * spacing, (gz + dz) * spacing);
+                    if (!placement.isStructureChunk(state, chunk.x(), chunk.z())) {
+                        continue;
+                    }
+                    Holder<Biome> biome = NestLocator.surfaceBiome(resolver, sampler, chunk.getMiddleBlockX(), chunk.getMiddleBlockZ());
+                    if (!holder.value().biomes().contains(biome) || DungeonSite.theme(biome) != theme) {
+                        continue;
+                    }
+                    if (++checked > DUNGEON_CHECKS) {
+                        return best;
+                    }
+                    StructureStart start = start(level, holder.value(), chunk);
+                    if (start == null || dungeonTheme(start) != theme) {
+                        continue;
+                    }
+                    BoundingBox box = start.getBoundingBox();
+                    BlockPos center = new BlockPos((box.minX() + box.maxX()) / 2, box.minY(), (box.minZ() + box.maxZ()) / 2);
+                    double distance = center.distSqr(new BlockPos(from.getX(), center.getY(), from.getZ()));
+                    if (distance < bestDistance) {
+                        best = new Spot(center, false, box);
+                        bestDistance = distance;
+                    }
+                }
+            }
+            if (best != null) {
+                return best;
+            }
+        }
+        return null;
+    }
+
+    /** Die Art des Dungeons hinter einem Eingang (aus seinem ersten Bauteil) – oder {@code null}. */
+    private static @Nullable DungeonTheme dungeonTheme(StructureStart start) {
+        for (StructurePiece piece : start.getPieces()) {
+            if (piece instanceof SitePiece site && site.kind() == SiteKind.DUNGEON) {
+                int index = site.data(0);
+                return index >= 0 && index < DungeonTheme.values().length ? DungeonTheme.values()[index] : null;
+            }
+        }
+        return null;
     }
 
     /** Wie {@link #structure}, aber die Mitte liegt in der Mitte des Chunks (Bauwerke, die dort beginnen). */

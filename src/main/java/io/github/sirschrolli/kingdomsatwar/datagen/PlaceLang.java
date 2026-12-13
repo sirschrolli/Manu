@@ -77,6 +77,15 @@ final class PlaceLang {
         map.put("labyrinth", new String[] {"Labyrinth", "Labyrinth"});
         map.put("spiegel", new String[] {"Ancient Mirror", "Alter Spiegel"});
         map.put("dungeon", new String[] {"Dungeon Entrance", "Dungeoneingang"});
+        // seit 3.4.2: die Eingänge je Art des Dungeons
+        map.put("dungeon_gruft", new String[] {"Dungeon Entrance (Crypt)", "Dungeoneingang (Gruft)"});
+        map.put("dungeon_schmiede", new String[] {"Dungeon Entrance (Forge)", "Dungeoneingang (Schmiede)"});
+        map.put("dungeon_eisgewoelbe", new String[] {"Dungeon Entrance (Ice Vault)", "Dungeoneingang (Eisgewölbe)"});
+        map.put("dungeon_versunkener_tempel", new String[] {"Dungeon Entrance (Sunken Temple)", "Dungeoneingang (Versunkener Tempel)"});
+        map.put("dungeon_sandgrab", new String[] {"Dungeon Entrance (Sand Tomb)", "Dungeoneingang (Sandgrab)"});
+        map.put("dungeon_spinnennest", new String[] {"Dungeon Entrance (Spider Nest)", "Dungeoneingang (Spinnennest)"});
+        map.put("dungeon_pilzhoehle", new String[] {"Dungeon Entrance (Fungal Cave)", "Dungeoneingang (Pilzhöhle)"});
+        map.put("dungeon_uhrwerk", new String[] {"Dungeon Entrance (Clockwork)", "Dungeoneingang (Uhrwerk)"});
         map.put("fallentempel", new String[] {"Trap Temple", "Fallentempel"});
         map.put("duenenruine", new String[] {"Dune Ruin", "Dünenruine"});
         map.put("ausgrabung", new String[] {"Dig Site", "Ausgrabung"});

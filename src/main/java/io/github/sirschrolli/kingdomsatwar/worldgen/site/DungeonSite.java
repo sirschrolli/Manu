@@ -51,7 +51,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  * <p>Eigene Koordinaten: der Fuß des Schlunds bei (0, 0, 0), y = 0 ist der erste freie Block über dem Boden; der Schlund blickt nach
  * Süden (+z), dahinter (−z) der Hügel.
  */
-final class DungeonSite {
+public final class DungeonSite {
     private DungeonSite() {}
 
     /** Wie weit der Hügel zu den Seiten reicht (|x|). */
@@ -81,8 +81,9 @@ final class DungeonSite {
     /**
      * Welche Art von Dungeon in dieser Gegend: Kälte, Strand und Sumpf, Wüste und Tafelberge (seit 3.3.3), dunkle Wälder und Dschungel
      * (seit 3.3.4), Pilzinseln und alte Taigas (seit 3.3.5), Gipfel, windige Hügel und Bergwiesen (seit 3.3.6), Hitze – sonst eine Gruft.
+     * (Öffentlich, seit 3.4.2: {@code /kaw structure dungeon_<art>} sucht damit die Eingänge einer Art.)
      */
-    static DungeonTheme theme(Holder<Biome> biome) {
+    public static DungeonTheme theme(Holder<Biome> biome) {
         float t = biome.value().getBaseTemperature();
         if (t < 0.2f) {
             return DungeonTheme.ICE;

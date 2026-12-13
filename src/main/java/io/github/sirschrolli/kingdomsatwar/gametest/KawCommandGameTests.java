@@ -49,13 +49,15 @@ final class KawCommandGameTests {
             ModGameTests.TEST_FUNCTIONS.register("kaw_landing", () -> KawCommandGameTests::landing);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CLICK =
             ModGameTests.TEST_FUNCTIONS.register("kaw_click", () -> KawCommandGameTests::click);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DUNGEON_KINDS =
+            ModGameTests.TEST_FUNCTIONS.register("kaw_dungeon_kinds", () -> KawCommandGameTests::dungeonKinds);
 
     private KawCommandGameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(TREE, COVERAGE, LANDING, CLICK)) {
+        for (var test : List.of(TREE, COVERAGE, LANDING, CLICK, DUNGEON_KINDS)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 200, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -133,6 +135,31 @@ final class KawCommandGameTests {
             helper.assertTrue(structures.get(key).isPresent(), "Ort zu einem Bauwerk, das es nicht gibt: " + key.identifier());
         }
         helper.assertTrue(covered.size() >= 57, "Zu wenige Bauwerke: " + covered.size());
+        helper.succeed();
+    }
+
+    /**
+     * Jede Art von Dungeon lässt sich finden (seit 3.4.2): {@code /kaw structure dungeon_<art>} gibt es für jede Art, in der Oberwelt, zum
+     * Bauwerk der Dungeoneingänge – und jede Art hat mindestens eine Gegend, in der ihr Eingang stehen darf (sonst gäbe es nichts zu
+     * finden).
+     */
+    private static void dungeonKinds(GameTestHelper helper) {
+        var dungeon = helper.getLevel().registryAccess().lookupOrThrow(Registries.STRUCTURE)
+                .get(io.github.sirschrolli.kingdomsatwar.worldgen.lair.ModStructures.site(
+                        io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.DUNGEON)).orElse(null);
+        helper.assertTrue(dungeon != null, "Das Bauwerk der Dungeoneingänge fehlt");
+        Set<io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme> found = new HashSet<>();
+        for (var biome : dungeon.value().biomes()) {
+            found.add(io.github.sirschrolli.kingdomsatwar.worldgen.site.DungeonSite.theme(biome));
+        }
+        for (var theme : io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme.values()) {
+            KawPlaces.Site site = KawPlaces.site(KawPlaces.dungeonId(theme));
+            helper.assertTrue(site != null && site == KawPlaces.DUNGEONS.get(theme), "/kaw structure für " + theme.id() + " fehlt");
+            helper.assertTrue(site.dimension() == Level.OVERWORLD && dungeon.is(site.structure()), "Falscher Ort für " + theme.id());
+            helper.assertTrue(found.contains(theme), "Keine Gegend, in der ein Dungeon der Art " + theme.id() + " stehen darf");
+        }
+        helper.assertValueEqual(KawPlaces.dungeonId(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme.TOMB), "dungeon_sandgrab",
+                "Name des Sandgrabs");
         helper.succeed();
     }
 
