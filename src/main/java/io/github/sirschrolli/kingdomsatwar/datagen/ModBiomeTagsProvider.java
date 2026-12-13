@@ -481,6 +481,13 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
         // die Sandstürme (3.3.8): in der Wüste und auf den Tafelbergen
         this.tag(ModTags.Biomes.HAS_SANDSTORMS).add(net.minecraft.world.level.biome.Biomes.DESERT).add(net.minecraft.world.level.biome.Biomes.BADLANDS)
                 .add(net.minecraft.world.level.biome.Biomes.ERODED_BADLANDS).add(net.minecraft.world.level.biome.Biomes.WOODED_BADLANDS);
+        // die Schneestürme und die Yetis (3.4.3): auf den Gletschern der Frostgipfel, den Eis- und Zackengipfeln, den verschneiten
+        // Hängen und bei den Eiszapfen
+        for (var tag : java.util.List.of(ModTags.Biomes.HAS_SNOWSTORMS, ModTags.Biomes.HAS_YETIS)) {
+            this.tag(tag).add(OverworldBiomes.FROST_PEAKS).add(net.minecraft.world.level.biome.Biomes.FROZEN_PEAKS)
+                    .add(net.minecraft.world.level.biome.Biomes.JAGGED_PEAKS).add(net.minecraft.world.level.biome.Biomes.SNOWY_SLOPES)
+                    .add(net.minecraft.world.level.biome.Biomes.ICE_SPIKES);
+        }
         // in der Unterwelt: die Aschenesse überall (wie die Festung, die sie ersetzt)
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.ASH_FORGE)).addTag(BiomeTags.IS_NETHER);
         this.tag(BiomeTags.HAS_NETHER_FORTRESS).replace();

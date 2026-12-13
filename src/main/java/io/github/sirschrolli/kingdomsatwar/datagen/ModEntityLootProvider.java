@@ -78,6 +78,10 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         this.add(io.github.sirschrolli.kingdomsatwar.registry.Legends.KOBOLD.get(), LootTable.lootTable()
                 .withPool(drop(Items.GOLD_NUGGET, 0, 3))
                 .withPool(chance(ModItems.SILVER_COIN.get(), 0.25f)));
+        // der Yeti (3.4.3): ein paar seiner Eisbrocken (zum Zurückwerfen) und Schneebälle; die Münzen bringt das Merkmal der Monster
+        this.add(io.github.sirschrolli.kingdomsatwar.registry.Legends.YETI.get(), LootTable.lootTable()
+                .withPool(drop(io.github.sirschrolli.kingdomsatwar.registry.Legends.ICE_CHUNK_ITEM.get(), 1, 3))
+                .withPool(drop(Items.SNOWBALL, 0, 4)));
         this.dungeonMonsters();
         // der Gesandte eines Reichs (3.0.2): bei ihm ist nichts zu holen
         this.add(io.github.sirschrolli.kingdomsatwar.registry.Envoys.REALM_ENVOY.get(), LootTable.lootTable());

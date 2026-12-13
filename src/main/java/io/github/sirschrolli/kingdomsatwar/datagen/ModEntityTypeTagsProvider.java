@@ -75,6 +75,10 @@ public class ModEntityTypeTagsProvider extends TagsProvider<EntityType<?>> {
                 .add(ModEntities.CRYSTAL_CRAWLER.key()).add(ModEntities.NIGHT_WING.key());
         // der Basilisk (3.4.0): Münzen wie die anderen großen Wesen
         coins.add(io.github.sirschrolli.kingdomsatwar.registry.Legends.BASILISK.key());
+        // der Yeti (3.4.3): Münzen wie die anderen großen Wesen; er friert nicht und sinkt im Pulverschnee nicht ein
+        coins.add(io.github.sirschrolli.kingdomsatwar.registry.Legends.YETI.key());
+        this.tag(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES).add(io.github.sirschrolli.kingdomsatwar.registry.Legends.YETI.key());
+        this.tag(EntityTypeTags.POWDER_SNOW_WALKABLE_MOBS).add(io.github.sirschrolli.kingdomsatwar.registry.Legends.YETI.key());
         this.tag(EntityTypeTags.ARTHROPOD).add(ModEntities.CRYSTAL_CRAWLER.key());
         // Wesen der Leere: Münzen von den feindseligen, kein Fallschaden für die Schwebenden und den Wächter aus Marmor
         coins.add(ModEntities.VOID_MAW.key()).add(ModEntities.SHARD_WARDEN.key()).add(ModEntities.DISTORTLING.key());

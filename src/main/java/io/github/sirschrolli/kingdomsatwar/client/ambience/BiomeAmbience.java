@@ -292,7 +292,9 @@ public final class BiomeAmbience {
             }
         }
         // seit 3.3.8: im Sandsturm heult der Wind (so stark, wie der Sturm um die Kamera tobt; unter Dach leiser – das weiß er selbst)
-        float storm = io.github.sirschrolli.kingdomsatwar.client.sandstorm.SandstormClient.strength(1.0f);
+        // (seit 3.4.3 auch im Schneesturm auf den Gletschern und Gipfeln)
+        float storm = Math.max(io.github.sirschrolli.kingdomsatwar.client.sandstorm.SandstormClient.strength(1.0f),
+                io.github.sirschrolli.kingdomsatwar.client.snowstorm.SnowstormClient.strength(1.0f));
         if (storm > 0.01f) {
             targets.merge("wind_gale", storm * 0.85f * Mth.lerp(underwater, 1.0f, 0.12f) * master, Float::sum);
         }

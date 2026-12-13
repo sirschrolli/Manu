@@ -5,6 +5,9 @@ import io.github.sirschrolli.kingdomsatwar.entity.creature.basilisk.BasiliskEyeI
 import io.github.sirschrolli.kingdomsatwar.entity.creature.basilisk.StoneStatue;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.kobold.Kobold;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.mimic.Mimic;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.yeti.IceChunk;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.yeti.IceChunkItem;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.yeti.Yeti;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -25,6 +28,8 @@ import net.neoforged.neoforge.registries.DeferredItem;
  *     <li><b>Mimik</b> (3.4.1): eine Truhe, die beißt – in dunklen Höhlen und aus verfluchten Dungeontruhen; mit Gold zu zähmen, dann
  *     eine Truhe auf Beinen.</li>
  *     <li><b>Kobold</b> (3.4.2): ein kleiner Dieb in den Höhlen – stiehlt Fackeln und Erz und greift Spielern in die Tasche.</li>
+ *     <li><b>Yeti</b> (3.4.3): der Schneemensch der Gletscher – brüllt, trommelt sich auf die Brust und schleudert Eisbrocken; im
+ *     Schneesturm auch am Tag unterwegs. Dazu die Eisbrocken.</li>
  * </ul>
  */
 public final class Legends {
@@ -56,6 +61,16 @@ public final class Legends {
             "kobold", Kobold::new, MobCategory.MONSTER,
             builder -> builder.sized(0.5f, 0.85f).eyeHeight(0.62f).clientTrackingRange(8).notInPeaceful());
 
+    /** Der Yeti: der Schneemensch der Gletscher (gut zweieinhalb Blöcke groß, gebeugt, breite Schultern). */
+    public static final DeferredHolder<EntityType<?>, EntityType<Yeti>> YETI = ModEntities.ENTITIES.registerEntityType(
+            "yeti", Yeti::new, MobCategory.MONSTER,
+            builder -> builder.sized(1.4f, 2.45f).eyeHeight(2.05f).clientTrackingRange(10).notInPeaceful());
+
+    /** Ein Eisbrocken: vom Yeti geschleudert (oder klein aus der Hand eines Spielers). */
+    public static final DeferredHolder<EntityType<?>, EntityType<IceChunk>> ICE_CHUNK = ModEntities.ENTITIES.registerEntityType(
+            "ice_chunk", IceChunk::new, MobCategory.MISC,
+            builder -> builder.sized(0.7f, 0.7f).noLootTable().clientTrackingRange(10).updateInterval(1));
+
     public static final DeferredItem<SpawnEggItem> BASILISK_SPAWN_EGG = ModItems.ITEMS.registerItem("basilisk_spawn_egg",
             SpawnEggItem::new, p -> p.spawnEgg(BASILISK.get()));
 
@@ -64,6 +79,13 @@ public final class Legends {
 
     public static final DeferredItem<SpawnEggItem> KOBOLD_SPAWN_EGG = ModItems.ITEMS.registerItem("kobold_spawn_egg",
             SpawnEggItem::new, p -> p.spawnEgg(KOBOLD.get()));
+
+    public static final DeferredItem<SpawnEggItem> YETI_SPAWN_EGG = ModItems.ITEMS.registerItem("yeti_spawn_egg",
+            SpawnEggItem::new, p -> p.spawnEgg(YETI.get()));
+
+    /** Ein Eisbrocken aus der Beute des Yetis: zum Werfen (Schaden, langsamer, frieren). */
+    public static final DeferredItem<IceChunkItem> ICE_CHUNK_ITEM = ModItems.ITEMS.registerItem("ice_chunk", IceChunkItem::new,
+            p -> p.stacksTo(16));
 
     /** Das Basiliskenauge: sein Blick, noch dreimal – wer es den Feinden entgegenhält, lässt sie für Augenblicke zu Stein werden. */
     public static final DeferredItem<BasiliskEyeItem> BASILISK_EYE = ModItems.ITEMS.registerItem("basilisk_eye", BasiliskEyeItem::new,
@@ -74,6 +96,8 @@ public final class Legends {
         ModItems.EQUIPMENT_TAB.add(BASILISK_EYE);
         ModItems.DRAGON_TAB.add(MIMIC_SPAWN_EGG);
         ModItems.DRAGON_TAB.add(KOBOLD_SPAWN_EGG);
+        ModItems.DRAGON_TAB.add(YETI_SPAWN_EGG);
+        ModItems.EQUIPMENT_TAB.add(ICE_CHUNK_ITEM);
     }
 
     public static void registerAttributes(EntityAttributeCreationEvent event) {
@@ -81,6 +105,7 @@ public final class Legends {
         event.put(STONE_STATUE.get(), StoneStatue.createAttributes().build());
         event.put(MIMIC.get(), Mimic.createAttributes().build());
         event.put(KOBOLD.get(), Kobold.createAttributes().build());
+        event.put(YETI.get(), Yeti.createAttributes().build());
     }
 
     public static void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
@@ -90,5 +115,7 @@ public final class Legends {
                 Mimic::checkMimicSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(KOBOLD.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Kobold::checkKoboldSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(YETI.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Yeti::checkYetiSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 }

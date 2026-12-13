@@ -39,6 +39,10 @@ public final class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SAND_GRAIN = simple("sand_grain");
     /** Sandsturm (seit 3.3.8): ein blasser Schwaden aus Staub, der langsamer vorbeizieht. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SAND_CLOUD = simple("sand_cloud");
+    /** Schneesturm (seit 3.4.3): eine Flocke, die mit dem Wind vorbeischießt. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SNOW_FLURRY = simple("snow_flurry");
+    /** Schneesturm (seit 3.4.3): eine Wolke aus Schneestaub, die langsamer vorbeizieht. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SNOW_DRIFT = simple("snow_drift");
 
     private ModParticles() {}
 

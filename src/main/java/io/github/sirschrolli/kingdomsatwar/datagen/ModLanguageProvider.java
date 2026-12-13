@@ -58,6 +58,7 @@ public class ModLanguageProvider extends LanguageProvider {
         BasiliskLang.register(this::text);       // seit 3.4.0: der Basilisk
         MimicLang.register(this::text);          // seit 3.4.1: die Mimik
         KoboldLang.register(this::text);         // seit 3.4.2: der Kobold
+        YetiLang.register(this::text);           // seit 3.4.3: der Yeti
         TradeLang.register(this::text);
         BountyLang.register(this::text);
         RiddleLang.register(this::text);

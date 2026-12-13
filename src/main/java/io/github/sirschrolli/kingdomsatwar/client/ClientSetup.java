@@ -508,5 +508,8 @@ public final class ClientSetup {
         // seit 3.3.8: der Sandsturm – treibende Körner und blasse Schwaden
         event.registerSpriteSet(ModParticles.SAND_GRAIN.get(), sprites -> new io.github.sirschrolli.kingdomsatwar.client.sandstorm.SandParticle.Provider(sprites, false));
         event.registerSpriteSet(ModParticles.SAND_CLOUD.get(), sprites -> new io.github.sirschrolli.kingdomsatwar.client.sandstorm.SandParticle.Provider(sprites, true));
+        // seit 3.4.3: der Schneesturm – vorbeischießende Flocken und Wolken aus Schneestaub
+        event.registerSpriteSet(ModParticles.SNOW_FLURRY.get(), sprites -> new io.github.sirschrolli.kingdomsatwar.client.snowstorm.SnowParticle.Provider(sprites, false));
+        event.registerSpriteSet(ModParticles.SNOW_DRIFT.get(), sprites -> new io.github.sirschrolli.kingdomsatwar.client.snowstorm.SnowParticle.Provider(sprites, true));
     }
 }

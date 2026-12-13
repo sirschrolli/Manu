@@ -91,6 +91,8 @@ public final class ModTags {
         public static final TagKey<Block> ARCHITECT_TERRAIN = mod("architect/terrain");
         /** Kobolde (seit 3.4.2): die Fackeln, die sie von Wänden und Böden stehlen (Fackel, Seelenfackel, Kupferfackel). */
         public static final TagKey<Block> KOBOLD_TORCHES = mod("kobold_torches");
+        /** Yetis (seit 3.4.3): der Boden, auf dem sie erscheinen – Schnee, Eis, Gletschereis, Raureifstein und Fels. */
+        public static final TagKey<Block> YETI_GROUND = mod("yeti_ground");
 
         private static TagKey<Block> mod(String path) {
             return TagKey.create(Registries.BLOCK, KingdomsAtWar.id(path));
@@ -255,6 +257,14 @@ public final class ModTags {
          * {@link io.github.sirschrolli.kingdomsatwar.world.sandstorm.Sandstorm}).
          */
         public static final TagKey<Biome> HAS_SANDSTORMS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_sandstorms"));
+        /**
+         * Wo es Schneestürme gibt (seit 3.4.3): auf den Gletschern der Frostgipfel, den Eis- und Zackengipfeln, an den verschneiten
+         * Hängen und bei den Eiszapfen – wenn es dort schneit, stürmt es (siehe
+         * {@link io.github.sirschrolli.kingdomsatwar.world.snowstorm.Snowstorm}).
+         */
+        public static final TagKey<Biome> HAS_SNOWSTORMS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_snowstorms"));
+        /** Wo Yetis leben (seit 3.4.3): dieselben Gletscher und Gipfel. */
+        public static final TagKey<Biome> HAS_YETIS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_yetis"));
         /** Wo die eigenen Bauwerke der Oberwelt stehen können (je Art). */
         public static final java.util.Map<io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind, TagKey<Biome>> HAS_SITE = siteTags();
         /** Wo Vampirdörfer stehen (seit 2.1, nur im Vampir-Modus): dunkle Wälder, der fahle Garten, alte Fichten- und Kiefernwälder. */

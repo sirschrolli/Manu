@@ -1347,6 +1347,107 @@ def kobold_dig(seed: int) -> np.ndarray:
 
 
 # =====================================================================================
+# Yeti (3.4.3)
+# =====================================================================================
+
+def _yeti_voice(dur: float, seed: int, points, vowels, size: float = 0.7, breath: float = 0.5, drive: float = 1.8,
+                amp=None) -> np.ndarray:
+    """Die Stimme des Yetis: tief und rau aus einer gewaltigen Brust, viel Atem darin."""
+    n = frames_len(dur)
+    f = curve(n, points)
+    a = curve(n, amp or [(0.0, 0.0), (0.1, 1.0), (0.7, 0.85), (1.0, 0.0)])
+    voice = morph_voice(f, a, seed, vowels, size, jitter=0.09, shimmer=0.22, sub=0.45, breath=breath, bright=2300.0)
+    return saturate(voice, drive)
+
+
+def yeti_ambient(seed: int) -> np.ndarray:
+    """Ein schweres Schnaufen durch die Nase, dann ein tiefes, brummendes „Hoh“ – mal kürzer, mal länger."""
+    r = rng(seed)
+    y = np.zeros(int(2.4 * SR))
+    mix_at(y, snort(0.4, seed, 1.0), 0.0, 0.35)
+    base = r.uniform(72.0, 84.0)
+    dur = r.uniform(0.7, 1.1)
+    mix_at(y, _yeti_voice(dur, seed + 1, [(0.0, base), (0.3, base * 1.12), (1.0, base * 0.85)], [(0.0, "o"), (0.6, "o"), (1.0, "u")],
+                          breath=0.55, drive=1.5), 0.36, 0.9)
+    if r.random() < 0.5:
+        mix_at(y, snort(0.3, seed + 2, 0.7), 0.4 + dur, 0.25)
+    return y
+
+
+def yeti_roar(seed: int) -> np.ndarray:
+    """Erst trommelt er sich auf die Brust (drei, vier dumpfe Schläge), dann brüllt er – lang, rau, aus voller Kehle, über die Gipfel."""
+    r = rng(seed)
+    y = np.zeros(int(3.0 * SR))
+    for k, at in enumerate((0.12, 0.3, 0.48, 0.64)[: 3 + (r.random() < 0.5)]):
+        mix_at(y, thud(0.22, r.uniform(90.0, 104.0), 58.0, seed + k, noise_hi=420.0, grit=0.35), at, 0.9 - 0.05 * k)
+    top = r.uniform(118.0, 132.0)
+    roar = _yeti_voice(1.6, seed + 10, [(0.0, top * 0.7), (0.15, top), (0.55, top * 1.06), (1.0, top * 0.62)],
+                       [(0.0, "a"), (0.5, "a"), (0.8, "o"), (1.0, "u")], size=0.68, breath=0.7, drive=2.6,
+                       amp=[(0.0, 0.0), (0.06, 1.0), (0.6, 0.9), (0.85, 0.5), (1.0, 0.0)])
+    mix_at(y, roar, 0.72, 1.0)
+    mix_at(y, gust(1.4, [(0.0, 700.0), (0.5, 1200.0), (1.0, 500.0)], 1.6, [(0.0, 0.0), (0.1, 1.0), (0.7, 0.6), (1.0, 0.0)], seed + 11),
+           0.75, 0.22)
+    return y
+
+
+def yeti_hurt(seed: int) -> np.ndarray:
+    """Ein kurzes, wütendes Aufknurren."""
+    r = rng(seed)
+    top = r.uniform(120.0, 140.0)
+    y = np.zeros(int(0.9 * SR))
+    mix_at(y, _yeti_voice(r.uniform(0.42, 0.55), seed, [(0.0, top * 0.8), (0.2, top), (1.0, top * 0.6)],
+                          [(0.0, "a"), (0.5, "o"), (1.0, "u")], breath=0.55, drive=2.4,
+                          amp=[(0.0, 0.0), (0.06, 1.0), (0.4, 0.8), (1.0, 0.0)]), 0.0, 1.0)
+    return y
+
+
+def yeti_death(seed: int) -> np.ndarray:
+    """Ein langes, sinkendes Stöhnen – dann fällt der schwere Leib in den Schnee, und es stäubt."""
+    r = rng(seed)
+    dur = r.uniform(1.7, 2.0)
+    y = np.zeros(int((dur + 1.3) * SR))
+    mix_at(y, _yeti_voice(dur, seed, [(0.0, 112.0), (0.2, 124.0), (0.6, 88.0), (1.0, 56.0)], [(0.0, "a"), (0.4, "o"), (1.0, "u")],
+                          breath=0.65, drive=1.8, amp=[(0.0, 0.0), (0.08, 1.0), (0.55, 0.8), (0.85, 0.35), (1.0, 0.0)]), 0.0, 1.0)
+    fall = dur * 0.88
+    mix_at(y, thud(0.7, 56.0, 30.0, seed + 1, noise_hi=300.0, grit=0.5), fall, 0.9)
+    mix_at(y, gust(0.9, [(0.0, 2400.0), (1.0, 1400.0)], 1.8, [(0.0, 0.0), (0.1, 1.0), (1.0, 0.0)], seed + 2), fall + 0.03, 0.3)
+    return y
+
+
+def yeti_step(seed: int) -> np.ndarray:
+    """Ein schwerer, barfüßiger Schritt in den Schnee: dumpf, dazu ein weiches Knirschen."""
+    r = rng(seed)
+    y = np.zeros(int(0.5 * SR))
+    mix_at(y, thud(0.3, r.uniform(64.0, 74.0), 40.0, seed, noise_hi=260.0, grit=0.35), 0.0, 0.6)
+    mix_at(y, crackle(0.22, seed + 1, 500.0, lo=1200.0, hi=4200.0, env=[(0.0, 1.0), (1.0, 0.0)]), 0.01, 0.32)
+    return y
+
+
+def yeti_throw(seed: int) -> np.ndarray:
+    """Ein gepresstes „Hrah!“ aus voller Kraft und das Sausen der Arme."""
+    r = rng(seed)
+    y = np.zeros(int(1.0 * SR))
+    top = r.uniform(130.0, 150.0)
+    mix_at(y, _yeti_voice(0.38, seed, [(0.0, top * 0.85), (0.25, top), (1.0, top * 0.7)], [(0.0, "a"), (1.0, "o")], breath=0.75,
+                          drive=2.6, amp=[(0.0, 0.0), (0.05, 1.0), (0.5, 0.7), (1.0, 0.0)]), 0.0, 0.9)
+    mix_at(y, gust(0.35, [(0.0, 300.0), (0.7, 1100.0), (1.0, 700.0)], 1.4, [(0.0, 0.0), (0.7, 1.0), (1.0, 0.0)], seed + 1, flicker=0.15),
+           0.05, 0.45)
+    return y
+
+
+def ice_chunk_shatter(seed: int) -> np.ndarray:
+    """Ein Brocken Eis zerschellt: ein harter Schlag, splitterndes Klirren, Scherben rieseln und klingeln nach."""
+    r = rng(seed)
+    y = np.zeros(int(1.2 * SR))
+    mix_at(y, thud(0.25, r.uniform(110.0, 130.0), 60.0, seed, noise_hi=900.0, grit=0.7), 0.0, 0.6)
+    mix_at(y, clack([(r.uniform(2600.0, 3000.0), 1.0), (r.uniform(4300.0, 4800.0), 0.7), (r.uniform(6500.0, 7200.0), 0.5)], 0.05, seed + 1,
+                    q=18.0), 0.0, 0.5)
+    mix_at(y, crackle(0.5, seed + 2, 1800.0, lo=2500.0, hi=9000.0, env=[(0.0, 1.0), (0.3, 0.45), (1.0, 0.0)]), 0.0, 0.7)
+    mix_at(y, sparkle(0.9, seed + 3, 18.0, 3500.0, 9000.0, env=[(0.0, 1.0), (1.0, 0.0)]), 0.05, 0.35)
+    return y
+
+
+# =====================================================================================
 # Tabelle
 # =====================================================================================
 
@@ -1432,6 +1533,13 @@ SYNTH = {
     "kobold_death": (kobold_death, 2, (0.5, 0.1), -18.0, "beast"),
     "kobold_step": (kobold_step, 4, None, -28.0, "beast"),
     "kobold_dig": (kobold_dig, 3, (0.4, 0.1), -20.0, "beast"),
+    "yeti_ambient": (yeti_ambient, 4, (0.7, 0.1), -21.0, "beast"),
+    "yeti_roar": (yeti_roar, 2, (1.2, 0.18), -14.5, "beast"),
+    "yeti_hurt": (yeti_hurt, 3, (0.6, 0.1), -16.5, "beast"),
+    "yeti_death": (yeti_death, 2, (0.9, 0.14), -16.0, "beast"),
+    "yeti_step": (yeti_step, 4, None, -22.0, "beast"),
+    "yeti_throw": (yeti_throw, 3, (0.6, 0.1), -16.5, "beast"),
+    "ice_chunk_shatter": (ice_chunk_shatter, 3, (0.6, 0.1), -16.0, "beast"),
 }
 
 # Ereignis: (Klang, Reichweite in Blöcken)
@@ -1514,6 +1622,13 @@ EVENTS = {
     "entity.kobold.death": ("kobold_death", 16),
     "entity.kobold.step": ("kobold_step", 8),
     "entity.kobold.dig": ("kobold_dig", 16),
+    "entity.yeti.ambient": ("yeti_ambient", 20),
+    "entity.yeti.roar": ("yeti_roar", 48),
+    "entity.yeti.hurt": ("yeti_hurt", 20),
+    "entity.yeti.death": ("yeti_death", 24),
+    "entity.yeti.step": ("yeti_step", 14),
+    "entity.yeti.throw": ("yeti_throw", 20),
+    "entity.ice_chunk.shatter": ("ice_chunk_shatter", 20),
 }
 
 

@@ -150,6 +150,8 @@ public final class ModModelLayers {
     public static final ModelLayerLocation MIMIC = new ModelLayerLocation(KingdomsAtWar.id("mimic"), "main");
     /** Der Kobold (seit 3.4.2). */
     public static final ModelLayerLocation KOBOLD = new ModelLayerLocation(KingdomsAtWar.id("kobold"), "main");
+    /** Der Yeti (seit 3.4.3). */
+    public static final ModelLayerLocation YETI = new ModelLayerLocation(KingdomsAtWar.id("yeti"), "main");
 
     private ModModelLayers() {}
 }

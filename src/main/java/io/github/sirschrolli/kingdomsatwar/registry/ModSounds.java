@@ -737,6 +737,14 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> KOBOLD_DEATH = register("entity.kobold.death");
     public static final DeferredHolder<SoundEvent, SoundEvent> KOBOLD_STEP = register("entity.kobold.step");
     public static final DeferredHolder<SoundEvent, SoundEvent> KOBOLD_DIG = register("entity.kobold.dig");
+    // der Yeti (3.4.3): Schnaufen, Brüllen mit Brustklopfen, Schmerz, Tod, schwere Schritte, der Wurf und der zerschellende Eisbrocken
+    public static final DeferredHolder<SoundEvent, SoundEvent> YETI_AMBIENT = register("entity.yeti.ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> YETI_ROAR = register("entity.yeti.roar");
+    public static final DeferredHolder<SoundEvent, SoundEvent> YETI_HURT = register("entity.yeti.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> YETI_DEATH = register("entity.yeti.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> YETI_STEP = register("entity.yeti.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> YETI_THROW = register("entity.yeti.throw");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ICE_CHUNK_SHATTER = register("entity.ice_chunk.shatter");
 
     private ModSounds() {}
 

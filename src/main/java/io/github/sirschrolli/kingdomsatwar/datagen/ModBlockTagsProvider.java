@@ -626,6 +626,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         });
         architect();
         kobolds();
+        yetis();
     }
 
     /** Dragon Architect: was beim Vermessen nicht übernommen wird, was kostbar ist und was gewachsener Boden ist. */
@@ -699,6 +700,12 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 vanilla(net.minecraft.world.level.block.Blocks.WALL_TORCH), vanilla(net.minecraft.world.level.block.Blocks.SOUL_TORCH),
                 vanilla(net.minecraft.world.level.block.Blocks.SOUL_WALL_TORCH), vanilla(net.minecraft.world.level.block.Blocks.COPPER_TORCH),
                 vanilla(net.minecraft.world.level.block.Blocks.COPPER_WALL_TORCH));
+    }
+
+    /** Yetis (3.4.3): Sie erscheinen auf Schnee, Eis, Gletschereis und dem Fels der Gipfel (Raureifstein gehört dazu). */
+    private void yetis() {
+        tag(ModTags.Blocks.YETI_GROUND).addTag(net.minecraft.tags.BlockTags.SNOW).addTag(net.minecraft.tags.BlockTags.ICE)
+                .addTag(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD).add(ModBlocks.GLACIER_ICE.key());
     }
 
     private static net.minecraft.resources.ResourceKey<Block> vanilla(Block block) {

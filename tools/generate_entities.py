@@ -49,7 +49,7 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               spiderling, web_weaver, spider_knight, spider_queen, web_cocoon,
                               spore_puffer, shroom_walker, fungal_colossus, mycelium_mother,
                               clockwork_soldier, gear_roller, brass_sentinel, clockmaker,
-                              basilisk, mimic, kobold)
+                              basilisk, mimic, kobold, yeti)
 from entitygen.paint import paint_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -640,6 +640,11 @@ def main():
                 "Arme (<seite>_arm, <seite>_forearm) mit Spitzhacke rechts (pick; sonst im Gürtel: pick_belt) und Fackel links (torch mit "
                 "torch_fire, torch_soul, torch_copper), Beine (<seite>_leg, <seite>_shin), Diebessack (sack), Schwanz (tail, tail_end).",
                 "kobold", kobold.PALETTES, preview)
+    write_model(yeti, "YetiGeometry", "Geometrie des Yetis (3.4.3): Becken mit Zottelrock (hips), gebeugter Rumpf mit Mähne, "
+                "Bauch- und Rückenzotteln und Raureif (body), Kopf mit Stirnwulst, Schnauze und Backenbart (head), Unterkiefer mit "
+                "Hauern (jaw), lange Arme (<seite>_arm, <seite>_forearm) mit gewaltigen Händen und Eiszapfen, Beine (<seite>_leg, "
+                "<seite>_shin) mit breiten Füßen.",
+                "yeti", yeti.PALETTES, preview)
 
 
 # die Gegner der Dungeons (3.2.11): Modul, Klasse, Beschreibung

@@ -5268,6 +5268,23 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.hour_warden.toll"
   },
+  "entity.ice_chunk.shatter": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/ice_chunk_shatter1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/ice_chunk_shatter2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/ice_chunk_shatter3",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.ice_chunk.shatter"
+  },
   "entity.ignara.ambient": {
     "sounds": [
       {
@@ -11798,6 +11815,108 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.world_eater.sweep"
+  },
+  "entity.yeti.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/yeti_ambient1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/yeti_ambient2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/yeti_ambient3",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/yeti_ambient4",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.yeti.ambient"
+  },
+  "entity.yeti.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/yeti_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/yeti_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.yeti.death"
+  },
+  "entity.yeti.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/yeti_hurt1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/yeti_hurt2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/yeti_hurt3",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.yeti.hurt"
+  },
+  "entity.yeti.roar": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/yeti_roar1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/yeti_roar2",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.yeti.roar"
+  },
+  "entity.yeti.step": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/yeti_step1",
+        "attenuation_distance": 14
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/yeti_step2",
+        "attenuation_distance": 14
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/yeti_step3",
+        "attenuation_distance": 14
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/yeti_step4",
+        "attenuation_distance": 14
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.yeti.step"
+  },
+  "entity.yeti.throw": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/yeti_throw1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/yeti_throw2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/yeti_throw3",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.yeti.throw"
   },
   "hero.pat": {
     "subtitle": "subtitles.kingdomsatwar.hero.pat",

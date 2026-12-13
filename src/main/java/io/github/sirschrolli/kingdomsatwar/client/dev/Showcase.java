@@ -429,6 +429,8 @@ final class Showcase {
                         MimicShowcase.mimic(steps);
                     } else if (scene.equals("kobold")) {
                         KoboldShowcase.kobold(steps);
+                    } else if (scene.equals("yeti")) {
+                        YetiShowcase.yeti(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {

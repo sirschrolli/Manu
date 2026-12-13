@@ -1065,6 +1065,13 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .when("killed", p -> p.kill(io.github.sirschrolli.kingdomsatwar.registry.Legends.KOBOLD.get()))
                 .text("Stop, Thief!", "Haltet den Dieb!", "Catch a kobold – and get back what it stole",
                         "Erwische einen Kobold – und hol dir zurück, was er gestohlen hat");
+        // der Yeti (3.4.3): einen besiegen; einen mit seinem eigenen Eisbrocken treffen (das meldet der Brocken selbst)
+        node("adventure/yeti", "adventure/root", io.github.sirschrolli.kingdomsatwar.registry.Legends.ICE_CHUNK_ITEM)
+                .when("killed", p -> p.kill(io.github.sirschrolli.kingdomsatwar.registry.Legends.YETI.get()))
+                .text("The Abominable Snowman", "Der abscheuliche Schneemensch", "Defeat a yeti", "Besiege einen Yeti");
+        node("adventure/yeti_return", "adventure/yeti", vanilla(Items.SNOWBALL)).goal().when("returned", p -> granted())
+                .text("Return to Sender", "Zurück an den Absender", "Hit a yeti with one of its own ice chunks",
+                        "Triff einen Yeti mit einem seiner eigenen Eisbrocken");
         // die Herberge (3.2.6): eine Nacht im gemieteten Zimmer durchschlafen (das meldet Inn)
         node("adventure/inn_rest", "adventure/root", io.github.sirschrolli.kingdomsatwar.registry.Inns.INN_REGISTER)
                 .when("rested", p -> granted())
