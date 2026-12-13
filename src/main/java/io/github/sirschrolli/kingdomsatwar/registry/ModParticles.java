@@ -43,6 +43,8 @@ public final class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SNOW_FLURRY = simple("snow_flurry");
     /** Schneesturm (seit 3.4.3): eine Wolke aus Schneestaub, die langsamer vorbeizieht. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SNOW_DRIFT = simple("snow_drift");
+    /** Totenfeuer (seit 3.5.0, der Nekromant): eine kleine grüne Flamme, die aufrecht flackert und verlischt. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> NECRO_FLAME = simple("necro_flame");
 
     private ModParticles() {}
 

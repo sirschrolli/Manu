@@ -46,7 +46,9 @@ public class MonsterShot extends ThrowableItemProjectile {
     public enum Kind {
         MUD, MAGMA, SOUL, CHORUS, WEB, ROCK, SAND, SLIME, SKULL, VOID,
         // seit 3.2.11 (die Gegner der Dungeons): Knochensplitter, Funken, Eissplitter, Korallensplitter, Tinte
-        BONE, SPARK, FROST, CORAL, INK
+        BONE, SPARK, FROST, CORAL, INK,
+        // seit 3.5.0: der Seelenblitz des Nekromanten (grünes Totenfeuer, lässt verdorren)
+        NECRO
     }
 
     private static final EntityDataAccessor<Byte> DATA_KIND = SynchedEntityData.defineId(MonsterShot.class, EntityDataSerializers.BYTE);
@@ -74,6 +76,7 @@ public class MonsterShot extends ThrowableItemProjectile {
             case FROST -> new ItemStack(Items.ICE);
             case CORAL -> new ItemStack(Items.FIRE_CORAL);
             case INK -> new ItemStack(Items.INK_SAC);
+            case NECRO -> ItemStack.EMPTY;
         });
     }
 
@@ -120,7 +123,7 @@ public class MonsterShot extends ThrowableItemProjectile {
     @Override
     protected double getDefaultGravity() {
         return switch (this.kind()) {
-            case SOUL, FROST -> 0.0;
+            case SOUL, FROST, NECRO -> 0.0;
             case BONE, SPARK -> 0.012;
             default -> 0.04;
         };
@@ -242,10 +245,32 @@ public class MonsterShot extends ThrowableItemProjectile {
                 case INK -> {
                     level.addParticle(ParticleTypes.SQUID_INK, this.getX(), this.getY(), this.getZ(), -v.x * 0.05, -v.y * 0.05, -v.z * 0.05);
                 }
+                case NECRO -> {
+                    // ein Ball aus grünem Totenfeuer, dahinter ein Schweif aus Flammen und Seelen
+                    for (int i = 0; i < 3; i++) {
+                        level.addParticle(io.github.sirschrolli.kingdomsatwar.registry.ModParticles.NECRO_FLAME.get(),
+                                this.getX() + (this.random.nextDouble() - 0.5) * 0.3, this.getY() + (this.random.nextDouble() - 0.5) * 0.3,
+                                this.getZ() + (this.random.nextDouble() - 0.5) * 0.3, -v.x * 0.08, -v.y * 0.08 + 0.01, -v.z * 0.08);
+                    }
+                    if (this.random.nextInt(3) == 0) {
+                        level.addParticle(ParticleTypes.SOUL, this.getX(), this.getY(), this.getZ(), -v.x * 0.05, 0.02, -v.z * 0.05);
+                    }
+                    if (this.random.nextInt(2) == 0) {
+                        level.addParticle(new net.minecraft.core.particles.DustParticleOptions(0x5CFF7A, 1.2f), this.getX() - v.x * 0.6,
+                                this.getY() - v.y * 0.6, this.getZ() - v.z * 0.6, 0.0, 0.0, 0.0);
+                    }
+                }
             }
         } else if (++this.age > 200) {
             this.discard();
         }
+    }
+
+    /** Seit 3.5.0: durch die Verbündeten des Werfers fliegt es hindurch (die Toten des Nekromanten stehen ihm oft im Weg). */
+    @Override
+    protected boolean canHitEntity(Entity entity) {
+        Entity owner = this.getOwner();
+        return super.canHitEntity(entity) && !(owner != null && owner.isAlliedTo(entity));
     }
 
     @Override
@@ -309,6 +334,11 @@ public class MonsterShot extends ThrowableItemProjectile {
                 case INK -> {
                     living.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 50, 0), owner);
                     living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 0), owner);
+                }
+                case NECRO -> {
+                    // das Totenfeuer zehrt: verdorren, und die Kraft schwindet
+                    living.addEffect(new MobEffectInstance(MobEffects.WITHER, 60, 0), owner);
+                    living.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0), owner);
                 }
                 default -> {
                 }
@@ -426,6 +456,13 @@ public class MonsterShot extends ThrowableItemProjectile {
             case INK -> {
                 level.sendParticles(ParticleTypes.SQUID_INK, p.x, p.y, p.z, 26, 0.4, 0.4, 0.4, 0.05);
                 level.playSound(null, p.x, p.y, p.z, SoundEvents.SQUID_SQUIRT, SoundSource.HOSTILE, 1.0f, 0.9f);
+            }
+            case NECRO -> {
+                level.sendParticles(io.github.sirschrolli.kingdomsatwar.registry.ModParticles.NECRO_FLAME.get(), p.x, p.y, p.z, 18, 0.3, 0.3, 0.3,
+                        0.03);
+                level.sendParticles(ParticleTypes.SOUL, p.x, p.y, p.z, 5, 0.2, 0.2, 0.2, 0.03);
+                level.playSound(null, p.x, p.y, p.z, SoundEvents.SOUL_ESCAPE.value(), SoundSource.HOSTILE, 1.2f, 0.7f + this.random.nextFloat() * 0.2f);
+                level.playSound(null, p.x, p.y, p.z, SoundEvents.WITHER_SHOOT, SoundSource.HOSTILE, 0.35f, 1.6f);
             }
         }
         this.discard();

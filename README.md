@@ -8,6 +8,12 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.5.0 – Der Nekromant.** In den Wäldern, der Taiga, auf Ebenen und im Nebelmoor liegen jetzt vergessene **Totenäcker**: eine
+> verfallene Mauer, ein Tor mit Seelenlaternen, Gräberreihen und im Norden eine **Gruft** aus Tiefenschiefer. Davor steht im
+> Ritualkreis **Malachor, der Nekromant**, über seinen Stab gebeugt – und wer ihn weckt, gegen den **erhebt sich der ganze Friedhof**:
+> Grünes Feuer flackert über den Gräbern, die Toten wühlen sich heraus. Dazu Seelenblitze, Knochenhände aus dem Boden, ein
+> Schattenschritt, und in Rage erntet er die Seelen seiner Toten. Das erste Kapitel der **neuen Gegner** (3.5).
+>
 > **3.4.9 – Die Brieftaube.** Auf den Ebenen und Bergwiesen picken jetzt Trupps von **Brieftauben** – blaugrau mit schillerndem Hals
 > und zwei schwarzen Flügelbinden, weiß oder rotgehämmert. Geduckt mit **Körnern** wird eine zahm und trägt einen blauen Fußring. Mit
 > einem **Brief** (Papier, Buch, Karte) oder einem **Bündel** in der Hand wählt man im Fenster der **Taubenpost** einen Mitspieler: Die
@@ -783,6 +789,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Der Nekromant und der Totenacker** (seit 3.5.0): Malachor, der Nekromant – ein großer, hagerer Totenbeschwörer in schwarzvioletter Robe mit grün glimmenden Runen, Rippenpanzer, Schulterschädeln, Knochenkrone auf der Kapuze, aschfahlem Gesicht mit grün glühenden Augen, einer Knochenhand und dem Totenstab mit gehörntem Schädel und grünem Feuer (eigenes Modell); Mini-Boss mit eigener Bossleiste, 180 Lebenspunkte, Untoter; schläft im Ritualkreis vor der Gruft des **Totenackers** (dunkler Wald, Blasser Garten, Wald, Birkenwald, Taiga, alte Kiefern-Taiga, Ebene, Nebelmoor; verfallene Mauer, Tor mit Seelenlaternen, Kiesweg, 26 Gräber, tote Bäume, die Gruft aus Tiefenschiefer mit Sarkophag und Grabbeigaben; `/kaw structure totenacker`); hält Abstand und zaubert: **Totenruf** (die Toten steigen aus den Gräbern nahe seinem Ziel – Gerippe mit Bögen und Wiedergänger mit alten Helmen, ohne Beute), **Seelenblitz** (drei Kugeln grünen Totenfeuers: Verdorren, Schwäche), **Griff der Toten** (Knochenhände aus dem Boden halten fest), **Schattenschritt** (fort von dem, der ihm zu nahe kommt) und in Rage die **Seelenernte** (er schwebt und heilt sich an seinen Toten); mit ihm vergehen die Toten; eigenes grünes Totenfeuer; Erfolge *Wo die Toten schlafen* und *Zurück ins Grab* | ✅ fertig |
 | **Brieftaube** (seit 3.4.9): eine rundliche Taube mit voller Brust, kleinem Kopf, schlankem Schnabel mit weißer Wachshaut, orangen Augen, grün und violett schillerndem Hals, langen spitzen Flügeln und korallenroten Füßen (eigenes Modell; drei Färbungen: blaugrau mit zwei schwarzen Flügelbinden und dunkler Schwanzbinde, weiß, rotgehämmert); 6 Lebenspunkte (zahm 10); in Trupps von zwei bis vier auf der Ebene, der Sonnenblumenebene und der Bergwiese; pickt, gurrt mit geblähtem Kropf, nickt beim Gehen und fliegt mit klatschenden Flügeln auf; geduckt mit Körnern gezähmt (jede dritte Handvoll im Schnitt) trägt sie einen blauen Fußring, folgt ihrem Herrn und sitzt auf Befehl; mit Papier, Buch und Feder, einem beschriebenen Buch, einer Karte oder einem Bündel in der Hand öffnet ein Rechtsklick das Fenster der **Taubenpost** (die Mitspieler mit Gesicht, Entfernung und Flugzeit): Die Taube nimmt den Brief im Messingröhrchen (das Bündel im Lederbeutel) ans Bein, steigt auf und ist fort; nach dem Flug (gut ein Block je Takt, 5 Sekunden bis 5 Minuten) flattert sie beim Empfänger heran, gibt ihm die Post (Meldung im Chat) und fliegt heim; ist er nicht in der Oberwelt, wartet sie bis zu einem Tag und bringt die Post dann zurück; unterwegs ist sie unverwundbar; eigene Klänge (Gurren, Flügelklatschen, Schmerz, Tod); Erfolge *Gurr!*, *Flieg, kleine Taube!* und *Post für dich!* | ✅ fertig |
 | **Bluthund** (seit 3.4.8): ein großer Spürhund mit tiefer Brust, aufgezogenem Bauch und hoch getragener Säbelrute, einem hoch gewölbten Kopf mit gefurchter Stirn, tief liegenden Augen mit hängendem, rotem Unterlid, langer Schnauze, großer Nase und hängenden Lefzen, einer Wamme unter der Kehle und sehr langen Hängeohren (eigenes Modell; drei Gestalten: schwarzloh mit schwarzem Sattel, Ohren und Scheitel, leberloh, rot); 20 Lebenspunkte (zahm 32), Angriff 5; einzeln oder zu zweit in der Taiga, der verschneiten Taiga und den alten Fichten- und Kiefernwäldern; Fleisch (roh oder gebraten, kein verdorbenes) lockt ihn an, zähmt ihn (jedes vierte Stück im Schnitt), heilt ihn und lässt zahme Hunde Welpen bekommen; zahm trägt er ein Lederhalsband mit Messingring und Marke, folgt seinem Herrn, sitzt auf Rechtsklick mit leerer Hand, wehrt ab, was seinen Herrn angreift, und stellt Banditen in der Nähe (nicht die gefangenen); hält ihm sein Herr einen **Steckbrief** hin, schnüffelt er daran und nimmt die **Fährte der Bande** auf: Mit der Nase am Boden läuft er Stück für Stück zum Lager (findet er keinen Weg, schräg daneben), hinter ihm rostrote Krümel, wartet und bellt, wenn sein Herr mehr als 16 Blöcke zurückbleibt, und schlägt mit tiefem Geläut an, wenn das Lager nah ist; ist die Jagd vorbei (Hauptmann besiegt oder gefangen, Kopfgeld ausgezahlt), ist die Fährte kalt; die Stimme eines großen Wolfs, tiefer, dazu zwei eigene Klänge (Geläut, Schnüffeln); Erfolge *Treuer Spürhund*, *Auf der Fährte* und *Gestellt!* | ✅ fertig |
 | **Trüffelschwein** (seit 3.4.7): ein Waldschwein mit tonnenrundem Leib, kräftigen Schinken und kurzen Beinen, einem keilförmigen Kopf mit breiten Backen, langem Rüssel und großer, feuchter Rüsselscheibe, halb hängenden Ohren, die nach vorn über die Stirn kippen, einem Borstenkamm im Nacken und einem Ringelschwanz (eigenes Modell; drei Gestalten: rotbraun wie das Tamworth-Schwein, schwarz mit weißer Blesse, weißen Socken und weißer Schwanzspitze wie das Berkshire-Schwein, weiß mit schwarzen Flecken wie das Gloucester-Schwein); 14 Lebenspunkte; einzeln oder zu zweit im Wald, im Birkenwald, im alten Birkenwald, im dunklen Wald und im Blumenwald; schnüffelt ab und zu mit erhobenem Rüssel; braune Champignons locken es an, zähmen es (jeder dritte im Schnitt) und lassen zahme Schweine Ferkel bekommen; wild gräbt es hin und wieder an der Wurzel eines Baums eine Trüffel aus und frisst sie selbst; zahm trägt es ein rotes Geschirr mit Messingnieten und Glöckchen, folgt seinem Herrn, bleibt auf Rechtsklick mit leerer Hand sitzen und gräbt alle zwei bis vier Minuten an einem Baum in der Nähe eine **Trüffel** aus (manchmal zwei), die es ihm überlässt; Trüffel wachsen nur an Bäumen – im Gras, in Erde, Podsol, Myzel oder Moos neben einem Stamm, über dem Laub hängt –, wo gegraben wurde, bleibt Wurzelerde; die Trüffel ist eine edle Zutat (auf dem Markt 2 für 5 Bronze), mit braunem Champignon, Ofenkartoffel und Schüssel wird daraus ein **Trüffelragout** (sättigt wie ein Kaninchenragout und mehr, dazu zehn Sekunden Regeneration); Ferkel zahmer Eltern gehören demselben Herrn; Beute: ein bis zwei Schweinekoteletts; drei eigene Klänge (Schnüffeln, Wühlen, Freudenquieken), dazu die Stimme eines Schweins; Erfolge *Der richtige Riecher*, *Schwarzes Gold* und *Feinschmecker* | ✅ fertig |
@@ -873,6 +880,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Der Nekromant (3.5.0): der Totenacker im dunklen Wald bei Sonnenuntergang – Mauer, Tor, Gräberreihen, tote Bäume und die Gruft; Malachor schläft im Ritualkreis, über seinen Stab gebeugt; erwacht vor der Gruft, mit grün glühenden Augen und der Knochenkrone; der Totenruf – ein Wiedergänger mit altem Helm wühlt sich aus dem Grab, Malachor hebt den Stab gen Himmel; der Seelenblitz aus grünem Totenfeuer; Knochenhände brechen unter einem Ritter hervor; die Seelenernte; seine Bossleiste; die Gruft von innen mit Sarkophag, Kerzen und Urnen](docs/bilder/nekromant_3_5_0.jpg)
 ![Die Brieftaube (3.4.9): ein Trupp Tauben auf einer Blumenwiese vor dem Taubenschlag – sie picken, zwei sitzen auf dem Flugbrett, eine fliegt heran; das Gesicht mit dem orangen Auge, der weißen Wachshaut und dem schillernden Hals; die drei Färbungen auf einem Zaun – blaugrau, weiß, rotgehämmert; aus eigener Sicht mit Körnern, Herzen über der Taube; das Fenster der Taubenpost mit den Mitspielern, ihrer Entfernung und der Flugzeit; der Abflug am Taubenschlag mit dem Briefröhrchen am Bein; die Ankunft beim Empfänger, die Meldung im Chat; eine weiße Taube mit dem Beutelchen am Bein; der Taubenschlag im Abendlicht](docs/bilder/brieftaube_3_4_9.jpg)
 ![Der Bluthund (3.4.8): zwei wilde Bluthunde in der Taiga, einer mit der Nase am Boden; das Gesicht mit den Stirnfalten, den tiefen Augen, den Lefzen und den langen Ohren; die drei Gestalten – schwarzloh, leberloh, rot – und ein Welpe; aus eigener Sicht mit Fleisch, Herzen über dem Hund; aus eigener Sicht mit einem Steckbrief, der Hund schnüffelt daran; auf der Fährte, die Nase am Boden, hinter ihm rostrote Krümel; am Lager der Bande schlägt er mit erhobenem Kopf an, die Banditen am Feuer; er geht auf einen Banditen mit einer Axt los; in der Dämmerung sitzt er am Feuer des Lagers](docs/bilder/bluthund_3_4_8.jpg)
 ![Das Trüffelschwein (3.4.7): drei wilde Trüffelschweine auf einer Waldlichtung – ein schwarzes schnüffelt mit erhobenem Rüssel, ein rotbraunes wühlt an der Wurzel einer Eiche, ein geflecktes kommt dazu; das Gesicht mit dem langen Rüssel, der Rüsselscheibe und den Schlappohren; die drei Gestalten und ein Ferkel; aus eigener Sicht mit braunen Champignons, Herzen über einem schwarzen Schwein; ein zahmes, geflecktes Schwein mit Geschirr wühlt an einer Eiche; Schwarzes Gold – die Trüffel springen aus der Wurzelerde, das Schwein hüpft vor Freude; aus eigener Sicht mit dem Trüffelragout, das zahme Schwein sitzt davor; eine Sau mit ihren Ferkeln; im Abendrot sitzt das zahme Schwein unter seinem Baum](docs/bilder/trueffelschwein_3_4_7.jpg)
@@ -1096,6 +1104,39 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.5.0: Der Nekromant
+
+**Der Totenacker.** In dunklen und lichten Wäldern, im Blassen Garten, in der Taiga, auf Ebenen und im Nebelmoor liegen jetzt
+vergessene Friedhöfe: eine niedrige, verfallene Mauer aus Bruchstein mit Pfeilern, im Süden ein Tor mit zwei Seelenlaternen und einem
+Gitterbogen, davor ein Schild („Hier ruhen die Vergessenen. Lasst sie schlafen.“). Ein Kiesweg mit Seelenlaternen auf Pfählen führt
+zwischen den Gräberreihen hindurch – **26 Gräber**, jedes mit seinem Stein (eine Steinsäule, ein schräger Stein, ein hoher Stein mit
+Deckplatte oder ein Holzkreuz) und einem Grabhügel aus Erde, auf manchen Kerzen, ein Schädel, Blumen oder ein toter Busch. Tote Bäume
+stehen dazwischen. Im Norden die **Gruft**: ein Mausoleum aus Tiefenschiefer mit Giebeldach und einem Schädel im Giebel, darin ein
+Sarkophag mit Kerzen, zwei Urnen, Seelenlaternen, Spinnweben und eine Truhe mit **Grabbeigaben**. `/kaw structure totenacker` findet den
+nächsten.
+
+**Malachor, der Nekromant.** Vor der Gruft, in einem Ritualkreis aus Seelenerde und schwarzen Ziegeln mit grünen Kerzen, steht ein
+Totenbeschwörer, der halb schon selbst ein Toter ist – groß und hager, in einer schwarzvioletten Robe mit grün glimmenden Runen, einem
+Brustpanzer aus Rippen (zwischen denen sein Seelenlicht glimmt), zwei Schädeln auf den Schultern und einer Krone aus Knochenzacken auf
+der Kapuze. Das Gesicht darunter ist aschfahl und eingefallen, die Augen glühen grün; die linke Hand ist nur noch Knochen. In der Rechten
+hält er den Totenstab, oben ein gehörnter Schädel, darüber grünes Feuer. Er schläft, über den Stab gebeugt. Wer ihm nahe kommt, den
+empfängt ein kaltes Lachen – und die grüne **Bossleiste**.
+
+**Der ganze Friedhof gegen dich.** Malachor hält Abstand und zaubert; wer ihm auf den Leib rückt, bekommt den Stab zu spüren.
+- **Totenruf:** Grünes Feuer flackert über drei Gräbern nahe seinem Ziel (in Rage vier), die Erde bricht auf – und die Toten wühlen
+  sich heraus, erst Kopf und Schultern, dann der Leib: Gerippe mit Bögen und Wiedergänger, alte Helme auf dem Kopf (gegen die Sonne).
+  Sie lassen nichts fallen. Höchstens fünf wandeln zugleich, in Rage sieben.
+- **Seelenblitz:** Aus der Knochenhand fliegen drei Kugeln aus grünem Totenfeuer nacheinander; sie lassen verdorren und schwächen.
+- **Griff der Toten:** Ein grüner Kreis unter den Füßen – wer nicht schnell herausspringt, den packen Knochenhände aus dem Boden und
+  halten ihn fest.
+- **Schattenschritt:** Wer ihm zu nahe kommt, dem entgleitet er in grünem Rauch und steht einige Schritte weiter.
+- **Seelenernte** (in Rage): Er schwebt mit ausgebreiteten Armen, seine Toten stehen gebannt, ihre Seelen strömen als grünes Feuer zu
+  ihm – sie zerfallen, und jeder heilt ihn. Wer die Toten vorher erschlägt, nimmt ihm die Heilung.
+
+Mit seinem Tod sinken die Toten zurück in ihre Gräber, und über dem Friedhof steigen die Seelen auf. Er ist ein Untoter (Bann wirkt,
+Heiltränke schaden ihm), 180 Lebenspunkte; Beute: Knochen, grüne Kerzen, Goldmünzen, manchmal ein Schädel, selten ein Edelstein oder ein
+Herzkristall. Erfolge: *Wo die Toten schlafen* (einen Totenacker finden) und *Zurück ins Grab* (bei den Mini-Bossen).
 
 ### Neu in 3.4.9: Die Brieftaube
 
@@ -8524,7 +8565,7 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    Steppen jagt mit Bögen Monster und verteidigt, wer ihm eine goldene Karotte schenkt), seit 3.4.7 das Trüffelschwein (mit
    Champignons gezähmt gräbt es an den Wurzeln der Bäume Trüffel aus – für den Markt und das Trüffelragout), seit 3.4.8 der
    Bluthund (mit einem Steckbrief folgt er der Fährte einer Bande bis in ihr Lager), seit 3.4.9 die Brieftaube (sie trägt Briefe und
-   Bündel zu Mitspielern und kommt wieder heim)
+   Bündel zu Mitspielern und kommt wieder heim), seit 3.5.0 der Nekromant (auf seinem Totenacker ruft er die Toten aus den Gräbern)
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als

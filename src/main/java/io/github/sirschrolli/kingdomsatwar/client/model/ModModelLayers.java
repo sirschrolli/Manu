@@ -163,6 +163,8 @@ public final class ModModelLayers {
     public static final ModelLayerLocation BLOODHOUND = new ModelLayerLocation(KingdomsAtWar.id("bloodhound"), "main");
     /** Die Brieftaube (seit 3.4.9). */
     public static final ModelLayerLocation CARRIER_PIGEON = new ModelLayerLocation(KingdomsAtWar.id("carrier_pigeon"), "main");
+    /** Der Nekromant (seit 3.5.0). */
+    public static final ModelLayerLocation NECROMANCER = new ModelLayerLocation(KingdomsAtWar.id("necromancer"), "main");
 
     private ModModelLayers() {}
 }

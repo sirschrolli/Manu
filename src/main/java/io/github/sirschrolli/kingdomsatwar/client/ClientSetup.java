@@ -103,6 +103,7 @@ public final class ClientSetup {
                 io.github.sirschrolli.kingdomsatwar.client.model.geom.AsteriaGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.CAVE_TROLL, CaveTrollGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.MINOTAUR, io.github.sirschrolli.kingdomsatwar.client.model.geom.MinotaurGeometry::createLayer);
+        event.registerLayerDefinition(ModModelLayers.NECROMANCER, io.github.sirschrolli.kingdomsatwar.client.model.geom.NecromancerGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.LINDWORM, LindwormGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.WEREWOLF, io.github.sirschrolli.kingdomsatwar.client.model.geom.WerewolfGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.VAMPIRE, io.github.sirschrolli.kingdomsatwar.client.model.geom.VampireGeometry::createLayer);
@@ -353,6 +354,8 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.RUNE_WARDEN.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.miniboss.RuneWardenRenderer::new);
         event.registerEntityRenderer(ModEntities.TROLL_FATHER.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.miniboss.TrollFatherRenderer::new);
         event.registerEntityRenderer(ModEntities.MINOTAUR.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.miniboss.MinotaurRenderer::new);
+        event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Foes.NECROMANCER.get(),
+                io.github.sirschrolli.kingdomsatwar.client.renderer.miniboss.NecromancerRenderer::new);
         // das Spiegelbild (3.2.2)
         event.registerEntityRenderer(ModEntities.MIRROR_IMAGE.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.mirror.MirrorImageRenderer::new);
         event.registerEntityRenderer(ModEntities.TROLL_BOULDER.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.miniboss.TrollBoulderRenderer::new);
@@ -511,5 +514,7 @@ public final class ClientSetup {
         // seit 3.4.3: der Schneesturm – vorbeischießende Flocken und Wolken aus Schneestaub
         event.registerSpriteSet(ModParticles.SNOW_FLURRY.get(), sprites -> new io.github.sirschrolli.kingdomsatwar.client.snowstorm.SnowParticle.Provider(sprites, false));
         event.registerSpriteSet(ModParticles.SNOW_DRIFT.get(), sprites -> new io.github.sirschrolli.kingdomsatwar.client.snowstorm.SnowParticle.Provider(sprites, true));
+        // seit 3.5.0: das grüne Totenfeuer des Nekromanten
+        event.registerSpriteSet(ModParticles.NECRO_FLAME.get(), sprites -> new BossParticle.Provider(sprites, BossParticle.NECRO_FLAME));
     }
 }

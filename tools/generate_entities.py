@@ -50,7 +50,7 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               spore_puffer, shroom_walker, fungal_colossus, mycelium_mother,
                               clockwork_soldier, gear_roller, brass_sentinel, clockmaker,
                               basilisk, mimic, kobold, yeti, mammoth, giant_turtle, centaur, truffle_pig, bloodhound,
-                              carrier_pigeon)
+                              carrier_pigeon, necromancer)
 from entitygen.paint import paint_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -677,6 +677,13 @@ def main():
                 "(wing_l → wing_l_tip, wing_r → wing_r_tip), gerader Schwanz (tail), Beine (left_leg, right_leg) mit Fußring (ring, "
                 "nur zahm), Briefröhrchen (capsule) und Beutelchen (pouch). Drei Gestalten: blaugrau, weiss, braun.",
                 "carrier_pigeon", carrier_pigeon.PALETTES, preview, same_seed=True)
+    # die neuen Gegner (3.5)
+    write_model(necromancer, "NecromancerGeometry", "Geometrie des Nekromanten Malachor (3.5.0): Robe mit Rippenpanzer, Gürtel, "
+                "Seelengefäß und hohem Kragen (body), Umhang (cape), Kopf mit Kapuze, Kapuzenzipfel und Bart (head, hood_tip, hood_tip2), "
+                "Knochenkrone (crown_0..crown_4), Arme mit Schulterschädeln und weiten Ärmeln (<seite>_arm, <seite>_forearm; links die "
+                "Knochenhand), der Totenstab mit gehörntem Schädel und grünem Feuer (staff, horn_<l/r>, horn_<l/r>_tip, flame), Beine "
+                "(<seite>_leg).",
+                "necromancer", necromancer.PALETTES, preview)
 
 
 # die Gegner der Dungeons (3.2.11): Modul, Klasse, Beschreibung

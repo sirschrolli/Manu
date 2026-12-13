@@ -478,6 +478,12 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
                 .add(net.minecraft.world.level.biome.Biomes.SAVANNA).add(net.minecraft.world.level.biome.Biomes.SAVANNA_PLATEAU)
                 .add(net.minecraft.world.level.biome.Biomes.DESERT).add(net.minecraft.world.level.biome.Biomes.BADLANDS)
                 .add(net.minecraft.world.level.biome.Biomes.WOODED_BADLANDS).add(OverworldBiomes.ROYAL_MEADOWS);
+        // die Totenäcker (3.5.0): in dunklen und lichten Wäldern, im Blassen Garten, in der Taiga, auf Ebenen und im Nebelmoor
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.GRAVEYARD)).add(net.minecraft.world.level.biome.Biomes.DARK_FOREST)
+                .add(net.minecraft.world.level.biome.Biomes.PALE_GARDEN).add(net.minecraft.world.level.biome.Biomes.FOREST)
+                .add(net.minecraft.world.level.biome.Biomes.BIRCH_FOREST).add(net.minecraft.world.level.biome.Biomes.TAIGA)
+                .add(net.minecraft.world.level.biome.Biomes.OLD_GROWTH_PINE_TAIGA).add(net.minecraft.world.level.biome.Biomes.PLAINS)
+                .add(OverworldBiomes.MIST_MOOR);
         // die Sandstürme (3.3.8): in der Wüste und auf den Tafelbergen
         this.tag(ModTags.Biomes.HAS_SANDSTORMS).add(net.minecraft.world.level.biome.Biomes.DESERT).add(net.minecraft.world.level.biome.Biomes.BADLANDS)
                 .add(net.minecraft.world.level.biome.Biomes.ERODED_BADLANDS).add(net.minecraft.world.level.biome.Biomes.WOODED_BADLANDS);

@@ -281,7 +281,12 @@ public enum SiteKind implements StringRepresentable {
      * Der Basiliskenbrunnen (seit 3.4.0): ein alter Brunnen in einem verfallenen Hof im verdorrten Land, darunter die Zisterne mit den
      * Steinbildern, dem Nest und dem Hort – und dem Basilisken ({@link BasiliskWell}). Zuletzt gebaut.
      */
-    BASILISK_WELL(GenerationStep.Decoration.TOP_LAYER_MODIFICATION);
+    BASILISK_WELL(GenerationStep.Decoration.TOP_LAYER_MODIFICATION),
+    /**
+     * Der Totenacker (seit 3.5.0): ein vergessener Friedhof mit Mauer, Tor, Gräberreihen und der Gruft; vor ihr steht Malachor, der
+     * Nekromant, im Ritualkreis und schläft – geweckt, ruft er die Toten aus allen Gräbern ({@link Graveyard}). Zuletzt gebaut.
+     */
+    GRAVEYARD(GenerationStep.Decoration.TOP_LAYER_MODIFICATION);
 
     public static final Codec<SiteKind> CODEC = StringRepresentable.fromEnum(SiteKind::values);
 

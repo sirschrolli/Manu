@@ -172,6 +172,8 @@ public class ModEntityTypeTagsProvider extends TagsProvider<EntityType<?>> {
         // Aal, Krake und Muschelkrieger Wasserwesen (Harpune wirkt), die Fliegenden fallen ohne Schaden
         this.tag(EntityTypeTags.UNDEAD).add(ModEntities.GRAVE_WARDEN.key()).add(ModEntities.CRYPT_CRAWLER.key())
                 .add(ModEntities.BONE_CALLER.key()).add(ModEntities.WAILING_SPIRIT.key());
+        // der Nekromant (3.5.0): halb schon selbst ein Toter – Bann wirkt, Heiltränke schaden ihm (auch er NICHT in c:bosses)
+        this.tag(EntityTypeTags.UNDEAD).add(io.github.sirschrolli.kingdomsatwar.registry.Foes.NECROMANCER.key());
         this.tag(EntityTypeTags.ARTHROPOD).add(ModEntities.ICE_SPIDER.key());
         this.tag(EntityTypeTags.AQUATIC).add(ModEntities.DEEP_EEL.key()).add(ModEntities.SILT_KRAKEN.key()).add(ModEntities.SHELL_WARRIOR.key());
         this.tag(EntityTypeTags.CAN_BREATHE_UNDER_WATER).add(ModEntities.SHELL_WARRIOR.key()).add(ModEntities.DEEP_EEL.key())

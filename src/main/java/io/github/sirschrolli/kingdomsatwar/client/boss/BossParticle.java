@@ -17,9 +17,14 @@ import org.joml.Quaternionf;
  * (z. B. von heller Flamme zu dunklem Rauch) und blenden aus. Leuchtende Arten (Feuer, Funken) sind immer hell.
  */
 public class BossParticle extends SingleQuadParticle {
-    /** Verhalten einer Partikelart. */
+    /** Verhalten einer Partikelart ({@code upright}: das Bild steht immer aufrecht, etwa eine Flamme). */
     public record Style(int minLife, int maxLife, float startSize, float endSize, float friction, float gravity, boolean emissive,
-            boolean translucent, float spin) {}
+            boolean translucent, float spin, boolean upright) {
+        public Style(int minLife, int maxLife, float startSize, float endSize, float friction, float gravity, boolean emissive,
+                boolean translucent, float spin) {
+            this(minLife, maxLife, startSize, endSize, friction, gravity, emissive, translucent, spin, false);
+        }
+    }
 
     public static final Style FLAME = new Style(16, 26, 0.55f, 2.4f, 0.9f, -0.012f, true, false, 0.12f);
     public static final Style FROST = new Style(20, 32, 0.45f, 1.9f, 0.9f, 0.004f, false, true, 0.05f);
@@ -38,6 +43,8 @@ public class BossParticle extends SingleQuadParticle {
     public static final Style DIVINE_SPARK = new Style(16, 34, 0.2f, 0.06f, 0.9f, -0.002f, true, true, 0.12f);
     /** Goldene Feder: trudelt langsam zu Boden. */
     public static final Style DIVINE_FEATHER = new Style(50, 80, 0.22f, 0.2f, 0.94f, 0.0035f, false, true, 0.25f);
+    /** Totenfeuer (seit 3.5.0, der Nekromant): eine kleine grüne Flamme, die aufrecht flackert, steigt und verlischt. */
+    public static final Style NECRO_FLAME = new Style(12, 22, 0.2f, 0.1f, 0.9f, -0.004f, true, true, 0.0f, true);
 
     private final SpriteSet sprites;
     private final Style style;
@@ -56,9 +63,9 @@ public class BossParticle extends SingleQuadParticle {
         this.hasPhysics = false;
         this.lifetime = style.minLife() + this.random.nextInt(Math.max(1, style.maxLife() - style.minLife() + 1));
         this.quadSize = style.startSize() * (0.8f + this.random.nextFloat() * 0.4f);
-        this.roll = this.random.nextFloat() * Mth.TWO_PI;
+        this.roll = style.upright() ? 0.0f : this.random.nextFloat() * Mth.TWO_PI;
         this.oRoll = this.roll;
-        this.spinSpeed = (this.random.nextFloat() - 0.5f) * style.spin();
+        this.spinSpeed = style.upright() ? 0.0f : (this.random.nextFloat() - 0.5f) * style.spin();
         this.setSpriteFromAge(sprites);
     }
 

@@ -787,6 +787,14 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
                 .withPool(rare(ModItems.GEMSTONE.get(), 0.4f, 0.05f))
                 .withPool(chance(io.github.sirschrolli.kingdomsatwar.registry.Adventures.LABRYS.get(), 0.35f))
                 .withPool(hearts(1)));
+        // Malachor, der Nekromant (3.5.0): Knochen und Kerzen, ein wenig Gold, manchmal ein Schädel und selten ein Edelstein
+        this.add(io.github.sirschrolli.kingdomsatwar.registry.Foes.NECROMANCER.get(), LootTable.lootTable()
+                .withPool(drop(Items.BONE, 2, 5))
+                .withPool(drop(Items.DYED_CANDLE.green(), 0, 2))
+                .withPool(material(ModItems.GOLD_COIN.get(), 1, 2))
+                .withPool(chance(Items.SKELETON_SKULL, 0.25f))
+                .withPool(rare(ModItems.GEMSTONE.get(), 0.4f, 0.05f))
+                .withPool(hearts(1)));
         // das Spiegelbild (3.2.2): was es führt, ist nur eine Abschrift und zerspringt mit ihm; manchmal bleibt eine Scherbe
         this.add(ModEntities.MIRROR_IMAGE.get(), LootTable.lootTable()
                 .withPool(chance(io.github.sirschrolli.kingdomsatwar.registry.Mirrors.MIRROR_SHARD.get(), 0.5f)));

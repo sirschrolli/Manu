@@ -205,6 +205,8 @@ public final class KawPlaces {
     public static final Site GHOST_VILLAGE = siteKind("geisterdorf", SiteKind.GHOST_VILLAGE, Approach.FRONT, 20);
     // ---- Oberwelt: der Basiliskenbrunnen (3.4.0), vor dem Hof
     public static final Site BASILISK_WELL = siteKind("basiliskenbrunnen", SiteKind.BASILISK_WELL, Approach.FRONT, 14);
+    // ---- Oberwelt: der Totenacker (3.5.0), vor dem Tor
+    public static final Site GRAVEYARD = siteKind("totenacker", SiteKind.GRAVEYARD, Approach.FRONT, 17);
     // Abenteuer (3.1.2): vor der Tür des Hungerturms
     public static final Site DEEP_DUNGEON = siteKind("tiefer_kerker", SiteKind.DEEP_DUNGEON, Approach.FRONT, 8);
     // Abenteuer (3.1.3): an Deck des Piratenschiffs, mitten in der Bucht, auf dem Sand der Schatzinsel
@@ -337,6 +339,8 @@ public final class KawPlaces {
         boss(new Boss("runenwaechter", ModEntities.RUNE_WARDEN, DWARF_HALL, null, null, null));
         boss(new Boss("trollvater", ModEntities.TROLL_FATHER, TROLL_DEN, null, null, null));
         boss(new Boss("minotaurus", ModEntities.MINOTAUR, LABYRINTH, null, null, null));
+        // der Nekromant (3.5.0) schläft vor der Gruft auf dem Totenacker
+        boss(new Boss("nekromant", io.github.sirschrolli.kingdomsatwar.registry.Foes.NECROMANCER, GRAVEYARD, null, null, null));
         boss(new Boss("quetzara", ModEntities.QUETZARA, SERPENT_TEMPLE, KawPlaces::awakenQuetzara, KawPlaces::resetQuetzara, null));
         boss(new Boss("noctua", ModEntities.MOTH_QUEEN, MONDHAIN, KawPlaces::awakenNoctua, null, null));
         boss(new Boss("missmystik", ModEntities.MISS_MYSTIK, MYSTIK_STAGE, KawPlaces::awakenMystik, KawPlaces::resetMystik, null));

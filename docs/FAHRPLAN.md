@@ -159,6 +159,14 @@ In Schritten:
 - **Der Zyklop** – auf einer einsamen Insel, wirft Felsen, geblendet verwundbar
 - **Die Wilde Jagd** – Geisterreiter jagen in Sturmnächten über den Himmel
 
+In Schritten:
+
+| Schritt | Inhalt |
+|---|---|
+| 3.5.0 ✅ | **Der Nekromant:** erweckt einen ganzen Friedhof gegen dich. In dunklen und lichten Wäldern, im Blassen Garten, in der Taiga, auf Ebenen und im Nebelmoor liegen jetzt **Totenäcker** – eine verfallene Mauer mit Tor und Seelenlaternen, ein Kiesweg zwischen 26 Gräbern, tote Bäume und im Norden die **Gruft** aus Tiefenschiefer mit Sarkophag und Grabbeigaben. Davor steht im Ritualkreis **Malachor, der Nekromant**, über seinen Stab gebeugt, und schläft. Geweckt ruft er die **Toten aus den Gräbern** – grünes Feuer flackert über ihnen, dann wühlen sie sich heraus (Gerippe mit Bögen, Wiedergänger, alte Helme auf dem Kopf) –, schleudert **Seelenblitze** aus grünem Totenfeuer, lässt **Knochenhände** aus dem Boden greifen, entgleitet mit einem **Schattenschritt**, wer ihm zu nahe kommt, und **erntet in Rage die Seelen** seiner Toten, um sich zu heilen. Mit ihm vergehen sie. Ein Mini-Boss mit eigener Bossleiste; `/kaw structure totenacker` findet den Friedhof. |
+| 3.5.1 | **Der Zyklop:** auf einer einsamen Insel, wirft Felsen, geblendet verwundbar. |
+| 3.5.2 | **Die Wilde Jagd:** Geisterreiter jagen in Sturmnächten über den Himmel. |
+
 ## 3.6 Magie und Mystik
 
 - **Runenschmiede** – Runen in Waffen und Rüstungen setzen

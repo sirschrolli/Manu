@@ -4254,6 +4254,9 @@ ELEMENTS.update({
                        brass0="#5a3c0e", brass1="#a07420", brass2="#deb44a", brass3="#fff0b8",
                        blued0="#0b1030", blued1="#283a86", blued2="#7e96dc", copper1="#90401e", copper2="#cc6c36",
                        steam="#f4f4f0", steam_dark="#b8b8b4"),
+    # der Nekromant (3.5.0): schwarzviolett und Knochen, grünes Totenfeuer; Schattenrauch um den Rahmen
+    "necromancer": dict(m0="#0e0a14", m1="#3a2e4a", m2="#d8d0b8", acc="#5cff7a", glow="#e8ffe8", deep="#061a0c",
+                        f0="#0a3a14", f1="#1a8a3a", f2="#5cff7a", f3="#e8ffe8"),
     # Manuel der Dungeon Master (3.2.8): violetter Samt mit Goldsaum, hinter dem Medaillon sein Spielleiterschirm, auf dem Rahmen
     # Würfel, unter der Leiste gewürfelte Würfel, als Spitze ein leuchtender Zwanzigseiter; Füllung aus Würfelflächen
     "dungeon_master": dict(m0="#140c1e", m1="#4a3470", m2="#d8c8f0", acc="#c79bff", glow="#f4eaff", deep="#0e061a",
@@ -4264,14 +4267,14 @@ ELEMENTS.update({
 MINI_STYLES = tuple(k for k in ("brood_mother", "crypt_king", "rune_warden", "troll_father", "gorrak", "chorus_warden",
                                 "shadow_archivist", "void_keeper", "chain_lord", "ghost_captain", "thorn_queen", "minotaur",
                                 "jackal_warden", "sand_pharaoh", "spider_knight", "spider_queen", "fungal_colossus",
-                                "mycelium_mother", "brass_sentinel", "clockmaker"))
+                                "mycelium_mother", "brass_sentinel", "clockmaker", "necromancer"))
 PHASES.update({k: (0.4,) for k in MINI_STYLES})
 # Füllmuster der Elemente
 MINI_FILL = {"brood_mother": "nature", "crypt_king": "ice", "rune_warden": "lightning", "troll_father": "earth", "gorrak": "fire",
              "chorus_warden": "nature", "shadow_archivist": "shadow", "void_keeper": "void", "chain_lord": "earth",
              "ghost_captain": "water", "thorn_queen": "nature", "minotaur": "earth", "jackal_warden": "earth", "sand_pharaoh": "water",
              "spider_knight": "fire", "spider_queen": "nature", "fungal_colossus": "earth", "mycelium_mother": "nature",
-             "brass_sentinel": "lightning", "clockmaker": "void"}
+             "brass_sentinel": "lightning", "clockmaker": "void", "necromancer": "shadow"}
 # Bildnis: Modell, Bemalung, welche Knochen bleiben, Blick, Ausschnitt, Helligkeit
 MINI_PORTRAIT = {
     "brood_mother": ("spider", "brutmutter", None, ["head"], 1.0, -30, 22, 1.7),
@@ -4308,6 +4311,9 @@ MINI_PORTRAIT = {
     "mycelium_mother": ("mycelium_mother", "mycelium_mother", {"body", "veil", "head", "crown_0", "crown_1", "crown_2", "crown_3",
                                                               "crown_4", "shoulder_cap_0", "shoulder_cap_1", "shoulder_cap_2"},
                         ["head"], 0.9, -26, 8, 1.6),
+    # der Nekromant (3.5.0): der Kopf in der Kapuze mit der Knochenkrone, darunter die Schultern
+    "necromancer": ("necromancer", "necromancer", {"body", "head", "hood_tip", "hood_tip2", "crown_0", "crown_1", "crown_2", "crown_3",
+                                                    "crown_4"}, ["head"], 1.25, -22, 4, 2.0),
     # Manuel der Dungeon Master (3.2.8; kein Mini-Boss – nur sein Bildnis entsteht wie bei ihnen)
     "dungeon_master": ("dungeon_master", "dungeon_master", {"body", "chest", "head", "hat", "hat_mid", "hat_tip", "collar"}, ["head"],
                        0.9, -26, 4, 1.5),
@@ -4525,6 +4531,8 @@ DECOS = {"schrolli": deco_schrolli, "schrolli_true": deco_schrolli, "schrolli_al
          "fungal_colossus": deco_fungal, "mycelium_mother": deco_fungal,
          # die Herren des Uhrwerks (3.3.6): Zahnräder, Dampfrohr und Uhrgewichte
          "brass_sentinel": deco_clockwork, "clockmaker": deco_clockwork,
+         # der Nekromant (3.5.0): Schattenrauch in seinem Grün
+         "necromancer": deco_shadow,
          # Manuel der Dungeon Master (3.2.8)
          "dungeon_master": deco_dungeon_master}
 

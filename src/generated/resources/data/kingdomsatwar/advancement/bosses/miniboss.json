@@ -145,6 +145,18 @@
       },
       "trigger": "minecraft:player_killed_entity"
     },
+    "necromancer": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:necromancer"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
     "rune_warden": {
       "conditions": {
         "entity": {
@@ -274,7 +286,8 @@
       "fungal_colossus",
       "mycelium_mother",
       "brass_sentinel",
-      "clockmaker"
+      "clockmaker",
+      "necromancer"
     ]
   ],
   "sends_telemetry_event": true

@@ -281,6 +281,9 @@ public final class BossBarRenderer {
                 new Motes(Drift.SPARK, 1.2f, 0xFFF0B0, 0x8AD8FF)));
         STYLES.put("clockmaker", style("clockmaker", 0x8AD8FF, rage, new Motes(Drift.GLITTER, 2.6f, 0xFFF0C0, 0xF0C860),
                 new Motes(Drift.SMOKE, 1.0f, 0xE8E4DC, 0xA8A49C)));
+        // der Nekromant (3.5.0): grüner Totenrauch zieht um den Rahmen, Seelenfunken glimmen
+        STYLES.put("necromancer", style("necromancer", 0x5CFF7A, rage, new Motes(Drift.SMOKE, 2.6f, 0x5CFF7A, 0x1A8A3A, 0xE8FFE8),
+                new Motes(Drift.TWINKLE, 1.0f, 0xE8FFE8, 0x9CFFB0)));
     }
 
     private static Style style(String key, int color, float[] phases, Motes... motes) {

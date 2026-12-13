@@ -790,7 +790,10 @@ final class ModAdvancements extends AdvancementSubProvider {
                 {ModEntities.BRASS_SENTINEL, vanilla(Items.PISTON), "Out of Steam", "Dampf abgelassen", "the Brass Sentinel",
                         "den Messingwächter"},
                 {ModEntities.CLOCKMAKER, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.CLOCKMAKER_TROPHY, "Time's Up",
-                        "Die Zeit ist abgelaufen", "the Clockmaker", "den Uhrmacher"}};
+                        "Die Zeit ist abgelaufen", "the Clockmaker", "den Uhrmacher"},
+                // der Totenacker (3.5.0)
+                {io.github.sirschrolli.kingdomsatwar.registry.Foes.NECROMANCER, vanilla(Items.DYED_CANDLE.green()), "Back to the Grave",
+                        "Zurück ins Grab", "Malachor, the Necromancer", "Malachor, den Nekromanten"}};
         B firstMini = node("bosses/miniboss", "bosses/root", vanilla(Items.IRON_SWORD)).any();
         for (Object[] m : minis) {
             @SuppressWarnings("unchecked")
@@ -1054,6 +1057,9 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("adventure/basilisk", "adventure/basilisk_well", io.github.sirschrolli.kingdomsatwar.registry.Legends.BASILISK_EYE)
                 .when("killed", p -> p.kill(io.github.sirschrolli.kingdomsatwar.registry.Legends.BASILISK.get()))
                 .text("King of Serpents", "Der König der Schlangen", "Defeat a basilisk", "Besiege einen Basilisken");
+        // der Totenacker (3.5.0): einen finden (den Nekromanten zu besiegen steht bei den Bezwingern)
+        node("adventure/graveyard", "adventure/root", vanilla(Items.SKELETON_SKULL)).when("visited", p -> p.visit("graveyard"))
+                .text("Where the Dead Sleep", "Wo die Toten schlafen", "Find a forsaken graveyard", "Finde einen Totenacker");
         // die Mimik (3.4.1): eine besiegen; eine mit Gold zähmen (das meldet sie selbst)
         node("adventure/mimic", "adventure/root", vanilla(Items.CHEST))
                 .when("killed", p -> p.kill(io.github.sirschrolli.kingdomsatwar.registry.Legends.MIMIC.get()))

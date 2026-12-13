@@ -964,3 +964,43 @@ Protokoll 27. Spieltests `pigeon_tame` (Körner zähmen nur geduckt, Brot nicht,
 trägt, Röhrchen oder Beutel, Flugzeiten), `pigeon_deliver` (losschicken, unverwundbar und nicht gespeichert, beim Empfänger ankommen,
 das Buch übergeben, heimkehren als gewöhnliche Taube; beide Erfolge), `pigeon_return` (der Empfänger geht: sie wartet, kehrt um und
 bringt das Bündel zurück), `pigeon_plains` (Kreatur auf den Ebenen und Bergwiesen, nicht in der Taiga, Gestalt). Vorführung: `pigeon`.
+
+## Der Nekromant (3.5.0)
+
+**Das Wesen** `entity/miniboss/NecromancerEntity` (`registry/Foes` – die neuen Gegner von 3.5 –: `necromancer`, Kategorie Monster,
+0,7 × 2,1, Augenhöhe 1,85, mit `Attributes.SCALE` 1,15; Spawn-Ei im Reiter „Legenden“) ist ein `Monster` und `MiniBoss`
+(`MiniBossCore`, grüne Leiste, 120 Erfahrung): Leben 180, Rüstung 6 (Härte 1), Stab 7, Tempo 0,25 (Rage 0,29), Rückstoßfestigkeit
+0,6; Untoter (`#minecraft:undead`, nicht in `c:bosses`). Er hält Abstand (`KeepDistanceGoal`: über 13 Blöcke oder ohne Sicht geht er
+heran, unter 5,5 weicht er zurück, dazwischen steht er; wer ihm auf 2,4 Blöcke nahe kommt, bekommt den Stab, Ereignis 123 – in Rage mit
+Verdorren). Synchron `DATA_POSE` (Totenruf, Seelenblitz, Griff, Schattenschritt, Seelenernte). Seine **Toten** sind Diener des Kerns
+(`ModEntities.ZOMBIE`/`SKELETON`, nie Kinder, alter Helm gegen die Sonne, `BoneCaller.SUMMON_TAG`: keine Beute, keine Erfahrung); sie sind
+seine Verbündeten (`considersEntityAsAlly`): Seine Seelenblitze fliegen durch sie hindurch (`MonsterShot.canHitEntity` lässt seit 3.5.0
+die Verbündeten des Werfers aus), ihre Pfeile tun ihm nichts. **Die Gräber**: `setGraves` (gespeichert als `Graves`) – der Totenacker
+trägt beim Bau alle 26 ein. **Künste** (`MiniSpecial`): `raise` (Totenruf, Gewicht 4, wenn höchstens 3 (Rage 5) Tote wandeln): ein
+grüner Zauberkreis unter ihm, Warnkreise über drei (Rage vier) Gräbern nahe dem Ziel (2,5 bis 13 Blöcke, frei, in 18 Blöcken um ihn;
+aus den sechs nächsten gelost; ohne Gräber Stellen im Boden rings um das Ziel), 24 Takte Totenfeuer und aufbrechende Erde, dann liegen
+die Toten 1,7 Blöcke tief (reglos, ohne Schwere, unverwundbar, ohne zu ersticken) und werden in 20 Takten herausgehoben; danach gehen sie
+los (Ziel gesetzt) – höchstens 5 (Rage 7) zugleich; `bolt` (Seelenblitz, Gewicht 5, 3,5 bis 22 Blöcke mit Sicht): drei Kugeln
+`MonsterShot.Kind.NECRO` (grünes Totenfeuer, 6 Schaden, Rage 7, Verdorren und Schwäche 3 Sekunden) aus der Knochenhand, auf das Ziel
+vorgehalten; `grasp` (Griff der Toten, Gewicht 4): Warnkreis (2,2) unter dem Ziel, nach 18 Takten fünf Knochenhände (`SpellFx SPIKE`),
+7 Schaden und Langsamkeit V 2¼ Sekunden; `blink` (Schattenschritt, Gewicht 6, unter 4,5 Blöcken): nach 6 Takten 7 bis 12 Blöcke vom Ziel
+fort (fester Boden, frei, höchstens 22 Blöcke von daheim); `harvest` (Seelenernte, nur in Rage, Gewicht 3, ab zwei Toten): er schwebt,
+seine Toten stehen gebannt, Seelenfeuer strömt 30 Takte lang zu ihm, dann zerfallen sie und jeder heilt ihn um 8. Mit seinem Tod
+vergehen die Toten, über den Gräbern steigen Seelen auf. Klänge vom Magier (tiefer), Beute: Knochen, grüne Kerzen, Goldmünzen, selten ein
+Schädel und ein Edelstein, `hearts(1)`. **Das Totenfeuer**: eigenes Teilchen `necro_flame` (`BossParticle.NECRO_FLAME`, aufrecht,
+leuchtend; acht Bilder aus `tools/necro_textures.py`). **Das Bild** `NecromancerRenderer` (Geometrie `tools/entitygen/models/necromancer.py`,
+46 Quader, 128 × 128 bei doppelter Auflösung; Leuchtbild für Augen, Runen, Seelenlicht, Knochenhand, Stabfeuer und Seelengefäß): Den Stab
+hält er immer aufrecht (aus den Winkeln von Arm und Unterarm gerechnet), das Feuer flackert, der Umhang weht; im Schlaf über den Stab
+gebeugt; Haltungen der Künste (in der Seelenernte schwebt er). Bossleiste `necromancer` (Bildnis und Schattenrauch aus
+`tools/bossbar_textures.py`, grüner Rauch und Funken). **Der Totenacker** `worldgen/site/Graveyard` (`SiteKind.GRAVEYARD`, zuletzt
+gebaut; Verteilung 40/13; Merkmal `has_site/graveyard`: dunkler Wald, Blasser Garten, Wald, Birkenwald, Taiga, alte Kiefern-Taiga, Ebene,
+Nebelmoor; `/kaw structure totenacker`, Boss `nekromant`): eine Fläche (Halbmesser 20,5) im Gelände, die Mauer 27 × 28 aus Bruchstein mit
+Pfeilern, das Tor im Süden (Seelenlaternen, Gitterbogen), der Kiesweg, 26 Gräber (Grabstein, Schrägstein, hoher Stein oder Holzkreuz;
+Grabhügel aus Wurzelerde und grober Erde; Kerzen, Schädel, Blumen), Seelenlaternen auf Pfählen, drei tote Bäume, der Ritualkreis
+(Seelenerde, schwarze Ziegel, grüne Kerzen) und die Gruft (Tiefenschiefer, Giebeldach mit Schädel; Sarkophag, Urnen, Kerzen, zwei
+Seelenlaternen, die Truhe `chests/site/graveyard_crypt`), das Schild „Hier ruhen die Vergessenen“. Erfolge `adventure/graveyard` und
+`bosses/necromancer` (bei den Mini-Bossen). Spieltests `necromancer_graves_rise` (drei Tote aus den Gräbern: erst reglos in der Erde,
+dann frei auf ihrem Grab, mit Helm, ohne Beute, auf das Ziel), `necromancer_harvest` (die Toten zerfallen, er heilt um 8 je Toten),
+`necromancer_blink` (danach gut sechs Blöcke fort), `necromancer_graveyard` (der Nekromant schläft im Ritualkreis, Heimplatz, kennt alle
+Gräber; Grabhügel und Platz über jedem Grab; eine Truhe, ein Schild) und bei den Mini-Bossen `necromancer_raise`, `…_bolt`, `…_grasp`.
+Vorführung: `necromancer`.

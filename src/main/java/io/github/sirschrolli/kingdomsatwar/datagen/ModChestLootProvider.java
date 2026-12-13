@@ -381,6 +381,19 @@ public class ModChestLootProvider implements LootTableSubProvider {
                 .withPool(pool(2, 4, item(Items.GOLD_NUGGET, 5, 2, 7), item(Items.GOLD_INGOT, 2, 1, 2), item(Items.EMERALD, 1, 1, 1),
                         item(ModItems.GEMSTONE.get(), 1, 1, 1), item(Items.COMPASS, 2, 1, 1), item(Items.BREAD, 3, 1, 3),
                         item(Items.BONE, 4, 1, 3), item(Items.ARROW, 3, 2, 8), item(Items.LANTERN, 2, 1, 1), item(Items.BOOK, 2, 1, 1))));
+        // der Totenacker (3.5.0): die Grabbeigaben in der Gruft – Kerzen, ein wenig Gold und Silber, Knochen, ein altes Schwert, selten ein
+        // Smaragd, ein Edelstein, ein Buch mit einem Zauber, ein Kristall
+        this.output.accept(ModLootTables.SITE_GRAVEYARD_CRYPT, coins(LootTable.lootTable().withPool(crystals(8, 6)), 2, 8, 1, 3, 0.15f)
+                .withPool(pool(1, 1,
+                        item(Items.IRON_SWORD, 3, 1, 1).apply(SetItemDamageFunction.setDamage(ContextFloatProviders.between(0.3f, 0.7f))),
+                        item(Items.GOLDEN_HELMET, 1, 1, 1).apply(SetItemDamageFunction.setDamage(ContextFloatProviders.between(0.3f, 0.7f))),
+                        item(Items.BOW, 2, 1, 1).apply(SetItemDamageFunction.setDamage(ContextFloatProviders.between(0.3f, 0.7f)))))
+                .withPool(pool(2, 4, item(Items.CANDLE, 4, 1, 3), item(Items.GOLD_NUGGET, 5, 2, 7), item(Items.GOLD_INGOT, 2, 1, 2),
+                        item(Items.BONE, 4, 2, 5), item(Items.EMERALD, 1, 1, 1), item(ModItems.GEMSTONE.get(), 1, 1, 1),
+                        item(Items.ROTTEN_FLESH, 2, 1, 3), item(Items.BOOK, 2, 1, 1)))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(LootItem.lootTableItem(Items.BOOK).apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.enchantments)))
+                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.25f))));
         // Hexenbaum: Zutaten der Hexe
         this.output.accept(ModLootTables.SITE_WITCH_TREE, coins(LootTable.lootTable(), 1, 5, 0, 2, 0.05f)
                 .withPool(pool(3, 6, item(Items.GLASS_BOTTLE, 6, 1, 4), item(Items.REDSTONE, 5, 1, 4), item(Items.GLOWSTONE_DUST, 4, 1, 3),
