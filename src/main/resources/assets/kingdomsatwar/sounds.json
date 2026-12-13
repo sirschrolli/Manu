@@ -5965,6 +5965,129 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.lindworm.slither"
   },
+  "entity.mammoth.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/mammoth_ambient1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/mammoth_ambient2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/mammoth_ambient3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/mammoth_ambient4",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.mammoth.ambient"
+  },
+  "entity.mammoth.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/mammoth_death1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/mammoth_death2",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.mammoth.death"
+  },
+  "entity.mammoth.eat": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/mammoth_eat1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/mammoth_eat2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/mammoth_eat3",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.mammoth.eat"
+  },
+  "entity.mammoth.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/mammoth_hurt1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/mammoth_hurt2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/mammoth_hurt3",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.mammoth.hurt"
+  },
+  "entity.mammoth.step": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/mammoth_step1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/mammoth_step2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/mammoth_step3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/mammoth_step4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.mammoth.step"
+  },
+  "entity.mammoth.stomp": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/mammoth_stomp1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/mammoth_stomp2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/mammoth_stomp3",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.mammoth.stomp"
+  },
+  "entity.mammoth.trumpet": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/mammoth_trumpet1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/mammoth_trumpet2",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/mammoth_trumpet3",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.mammoth.trumpet"
+  },
   "entity.manta_ray.death": {
     "sounds": [
       {

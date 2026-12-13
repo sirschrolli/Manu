@@ -4,6 +4,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.creature.basilisk.Basilisk;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.basilisk.BasiliskEyeItem;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.basilisk.StoneStatue;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.kobold.Kobold;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.mammoth.Mammoth;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.mimic.Mimic;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.yeti.IceChunk;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.yeti.IceChunkItem;
@@ -30,6 +31,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
  *     <li><b>Kobold</b> (3.4.2): ein kleiner Dieb in den Höhlen – stiehlt Fackeln und Erz und greift Spielern in die Tasche.</li>
  *     <li><b>Yeti</b> (3.4.3): der Schneemensch der Gletscher – brüllt, trommelt sich auf die Brust und schleudert Eisbrocken; im
  *     Schneesturm auch am Tag unterwegs. Dazu die Eisbrocken.</li>
+ *     <li><b>Mammut</b> (3.4.4): in Herden im Schnee – trägt zwei Reiter und Lasten, trampelt im Ansturm Feinde nieder.</li>
  * </ul>
  */
 public final class Legends {
@@ -66,6 +68,11 @@ public final class Legends {
             "yeti", Yeti::new, MobCategory.MONSTER,
             builder -> builder.sized(1.4f, 2.45f).eyeHeight(2.05f).clientTrackingRange(10).notInPeaceful());
 
+    /** Das Mammut: in Herden im Schnee (zwei Blöcke breit, knapp drei hoch); zu zähmen, zu reiten und zu beladen. */
+    public static final DeferredHolder<EntityType<?>, EntityType<Mammoth>> MAMMOTH = ModEntities.ENTITIES.registerEntityType(
+            "mammoth", Mammoth::new, MobCategory.CREATURE,
+            builder -> builder.sized(2.0f, 2.9f).eyeHeight(2.4f).clientTrackingRange(10));
+
     /** Ein Eisbrocken: vom Yeti geschleudert (oder klein aus der Hand eines Spielers). */
     public static final DeferredHolder<EntityType<?>, EntityType<IceChunk>> ICE_CHUNK = ModEntities.ENTITIES.registerEntityType(
             "ice_chunk", IceChunk::new, MobCategory.MISC,
@@ -83,6 +90,9 @@ public final class Legends {
     public static final DeferredItem<SpawnEggItem> YETI_SPAWN_EGG = ModItems.ITEMS.registerItem("yeti_spawn_egg",
             SpawnEggItem::new, p -> p.spawnEgg(YETI.get()));
 
+    public static final DeferredItem<SpawnEggItem> MAMMOTH_SPAWN_EGG = ModItems.ITEMS.registerItem("mammoth_spawn_egg",
+            SpawnEggItem::new, p -> p.spawnEgg(MAMMOTH.get()));
+
     /** Ein Eisbrocken aus der Beute des Yetis: zum Werfen (Schaden, langsamer, frieren). */
     public static final DeferredItem<IceChunkItem> ICE_CHUNK_ITEM = ModItems.ITEMS.registerItem("ice_chunk", IceChunkItem::new,
             p -> p.stacksTo(16));
@@ -98,6 +108,7 @@ public final class Legends {
         ModItems.DRAGON_TAB.add(KOBOLD_SPAWN_EGG);
         ModItems.DRAGON_TAB.add(YETI_SPAWN_EGG);
         ModItems.EQUIPMENT_TAB.add(ICE_CHUNK_ITEM);
+        ModItems.DRAGON_TAB.add(MAMMOTH_SPAWN_EGG);
     }
 
     public static void registerAttributes(EntityAttributeCreationEvent event) {
@@ -106,6 +117,7 @@ public final class Legends {
         event.put(MIMIC.get(), Mimic.createAttributes().build());
         event.put(KOBOLD.get(), Kobold.createAttributes().build());
         event.put(YETI.get(), Yeti.createAttributes().build());
+        event.put(MAMMOTH.get(), Mammoth.createAttributes().build());
     }
 
     public static void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
@@ -117,5 +129,7 @@ public final class Legends {
                 Kobold::checkKoboldSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(YETI.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Yeti::checkYetiSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(MAMMOTH.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Mammoth::checkMammothSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 }

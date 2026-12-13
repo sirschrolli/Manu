@@ -295,6 +295,11 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         this.add(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.PRIMEVAL_ELK.get(), LootTable.lootTable()
                 .withPool(meat(ModItems.VENISON.get(), 2, 4))
                 .withPool(drop(Items.LEATHER, 1, 3)));
+        // das Mammut (3.4.4): viel Fleisch und Leder, dazu manchmal ein Knochen
+        this.add(io.github.sirschrolli.kingdomsatwar.registry.Legends.MAMMOTH.get(), LootTable.lootTable()
+                .withPool(meat(Items.BEEF, 3, 5))
+                .withPool(drop(Items.LEATHER, 2, 5))
+                .withPool(drop(Items.BONE, 0, 2)));
         this.add(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.STORM_GULL.get(), LootTable.lootTable()
                 .withPool(drop(Items.FEATHER, 0, 2)));
         this.add(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.GRIFFIN.get(), LootTable.lootTable()

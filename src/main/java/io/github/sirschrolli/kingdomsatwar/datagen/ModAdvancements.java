@@ -1072,6 +1072,13 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("adventure/yeti_return", "adventure/yeti", vanilla(Items.SNOWBALL)).goal().when("returned", p -> granted())
                 .text("Return to Sender", "Zurück an den Absender", "Hit a yeti with one of its own ice chunks",
                         "Triff einen Yeti mit einem seiner eigenen Eisbrocken");
+        // das Mammut (3.4.4): eines zähmen; mit einem Ansturm drei Feinde auf einmal niedertrampeln (das meldet das Mammut selbst)
+        node("adventure/mammoth", "adventure/root", vanilla(Items.SADDLE))
+                .when("tamed", p -> p.tamed(io.github.sirschrolli.kingdomsatwar.registry.Legends.MAMMOTH.get()))
+                .text("The Gentle Giant", "Der sanfte Riese", "Tame a mammoth", "Zähme ein Mammut");
+        node("adventure/mammoth_stampede", "adventure/mammoth", vanilla(Items.ZOMBIE_HEAD)).goal().when("trampled", p -> granted())
+                .text("Stampede!", "Ansturm!", "Trample three foes in a single charge of your mammoth",
+                        "Trample mit einem einzigen Ansturm deines Mammuts drei Feinde nieder");
         // die Herberge (3.2.6): eine Nacht im gemieteten Zimmer durchschlafen (das meldet Inn)
         node("adventure/inn_rest", "adventure/root", io.github.sirschrolli.kingdomsatwar.registry.Inns.INN_REGISTER)
                 .when("rested", p -> granted())

@@ -265,6 +265,8 @@ public final class ModTags {
         public static final TagKey<Biome> HAS_SNOWSTORMS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_snowstorms"));
         /** Wo Yetis leben (seit 3.4.3): dieselben Gletscher und Gipfel. */
         public static final TagKey<Biome> HAS_YETIS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_yetis"));
+        /** Wo Mammutherden ziehen (seit 3.4.4): die verschneiten Ebenen und Taigas, der Hain und die Eiszapfen. */
+        public static final TagKey<Biome> HAS_MAMMOTHS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_mammoths"));
         /** Wo die eigenen Bauwerke der Oberwelt stehen können (je Art). */
         public static final java.util.Map<io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind, TagKey<Biome>> HAS_SITE = siteTags();
         /** Wo Vampirdörfer stehen (seit 2.1, nur im Vampir-Modus): dunkle Wälder, der fahle Garten, alte Fichten- und Kiefernwälder. */

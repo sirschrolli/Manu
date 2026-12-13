@@ -49,7 +49,7 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               spiderling, web_weaver, spider_knight, spider_queen, web_cocoon,
                               spore_puffer, shroom_walker, fungal_colossus, mycelium_mother,
                               clockwork_soldier, gear_roller, brass_sentinel, clockmaker,
-                              basilisk, mimic, kobold, yeti)
+                              basilisk, mimic, kobold, yeti, mammoth)
 from entitygen.paint import paint_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -645,6 +645,11 @@ def main():
                 "Hauern (jaw), lange Arme (<seite>_arm, <seite>_forearm) mit gewaltigen Händen und Eiszapfen, Beine (<seite>_leg, "
                 "<seite>_shin) mit breiten Füßen.",
                 "yeti", yeti.PALETTES, preview)
+    write_model(mammoth, "MammothGeometry", "Geometrie des Mammuts (3.4.4): Leib mit Buckel, Rückenlinie, zottiger Brust und "
+                "Fellschurz (body), Kopf mit Schopf und Ohren (head, ear_l, ear_r), Rüssel in drei Gliedern (trunk, trunk_mid, "
+                "trunk_tip), Stoßzähne (tusk_<seite>, tusk_<seite>_mid, tusk_<seite>_tip), Schwanz (tail), Sattel mit Decke und zwei "
+                "Sitzen (saddle), Packtaschen (bags), Beine (<seite>_front_leg, <seite>_hind_leg).",
+                "mammoth", mammoth.PALETTES, preview)
 
 
 # die Gegner der Dungeons (3.2.11): Modul, Klasse, Beschreibung

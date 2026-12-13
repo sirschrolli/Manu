@@ -488,6 +488,10 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
                     .add(net.minecraft.world.level.biome.Biomes.JAGGED_PEAKS).add(net.minecraft.world.level.biome.Biomes.SNOWY_SLOPES)
                     .add(net.minecraft.world.level.biome.Biomes.ICE_SPIKES);
         }
+        // die Mammuts (3.4.4): Herden auf den verschneiten Ebenen, in den verschneiten Taigas, im Hain und bei den Eiszapfen
+        this.tag(ModTags.Biomes.HAS_MAMMOTHS).add(net.minecraft.world.level.biome.Biomes.SNOWY_PLAINS)
+                .add(net.minecraft.world.level.biome.Biomes.SNOWY_TAIGA).add(net.minecraft.world.level.biome.Biomes.GROVE)
+                .add(net.minecraft.world.level.biome.Biomes.ICE_SPIKES);
         // in der Unterwelt: die Aschenesse überall (wie die Festung, die sie ersetzt)
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.ASH_FORGE)).addTag(BiomeTags.IS_NETHER);
         this.tag(BiomeTags.HAS_NETHER_FORTRESS).replace();

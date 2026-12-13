@@ -79,6 +79,10 @@ public class ModEntityTypeTagsProvider extends TagsProvider<EntityType<?>> {
         coins.add(io.github.sirschrolli.kingdomsatwar.registry.Legends.YETI.key());
         this.tag(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES).add(io.github.sirschrolli.kingdomsatwar.registry.Legends.YETI.key());
         this.tag(EntityTypeTags.POWDER_SNOW_WALKABLE_MOBS).add(io.github.sirschrolli.kingdomsatwar.registry.Legends.YETI.key());
+        // das Mammut (3.4.4): trägt einen Sattel, friert nicht und stapft über den Pulverschnee
+        this.tag(EntityTypeTags.CAN_EQUIP_SADDLE).add(io.github.sirschrolli.kingdomsatwar.registry.Legends.MAMMOTH.key());
+        this.tag(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES).add(io.github.sirschrolli.kingdomsatwar.registry.Legends.MAMMOTH.key());
+        this.tag(EntityTypeTags.POWDER_SNOW_WALKABLE_MOBS).add(io.github.sirschrolli.kingdomsatwar.registry.Legends.MAMMOTH.key());
         this.tag(EntityTypeTags.ARTHROPOD).add(ModEntities.CRYSTAL_CRAWLER.key());
         // Wesen der Leere: Münzen von den feindseligen, kein Fallschaden für die Schwebenden und den Wächter aus Marmor
         coins.add(ModEntities.VOID_MAW.key()).add(ModEntities.SHARD_WARDEN.key()).add(ModEntities.DISTORTLING.key());

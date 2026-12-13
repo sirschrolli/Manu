@@ -394,6 +394,7 @@ public final class ModWorldgen {
     public static final ResourceKey<BiomeModifier> MIMIC_SPAWNS = spawnModifier("add_mimic_spawns");
     public static final ResourceKey<BiomeModifier> KOBOLD_SPAWNS = spawnModifier("add_kobold_spawns");
     public static final ResourceKey<BiomeModifier> YETI_SPAWNS = spawnModifier("add_yeti_spawns");
+    public static final ResourceKey<BiomeModifier> MAMMOTH_SPAWNS = spawnModifier("add_mammoth_spawns");
     public static final ResourceKey<BiomeModifier> WEREWOLF_SPAWNS = spawnModifier("add_werewolf_spawns");
     public static final ResourceKey<BiomeModifier> VAMPIRE_SPAWNS = spawnModifier("add_vampire_spawns");
     public static final ResourceKey<BiomeModifier> MIRE_SHAMBLER_SPAWNS = spawnModifier("add_mire_shambler_spawns");
@@ -583,6 +584,9 @@ public final class ModWorldgen {
         // selten im Dunkeln, und nie zwei nahe beieinander)
         context.register(YETI_SPAWNS, spawns(biomes, ModTags.Biomes.HAS_YETIS,
                 io.github.sirschrolli.kingdomsatwar.registry.Legends.YETI.get(), 8, 1, 1));
+        // das Mammut (3.4.4): kleine Herden aus zwei bis vier Tieren auf den verschneiten Ebenen und in den Taigas
+        context.register(MAMMOTH_SPAWNS, spawns(biomes, ModTags.Biomes.HAS_MAMMOTHS,
+                io.github.sirschrolli.kingdomsatwar.registry.Legends.MAMMOTH.get(), 3, 2, 4));
         // Neue Monster (0.69)
         context.register(WEREWOLF_SPAWNS, spawns(biomes, ModTags.Biomes.HAS_WEREWOLVES, ModEntities.WEREWOLF.get(), 10, 1, 1));
         // Vampire (2.0): die Spawnregel lässt sie nur im Vampir-Modus und nur nachts zu

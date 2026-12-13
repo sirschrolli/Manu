@@ -745,6 +745,14 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> YETI_STEP = register("entity.yeti.step");
     public static final DeferredHolder<SoundEvent, SoundEvent> YETI_THROW = register("entity.yeti.throw");
     public static final DeferredHolder<SoundEvent, SoundEvent> ICE_CHUNK_SHATTER = register("entity.ice_chunk.shatter");
+    // das Mammut (3.4.4): tiefes Grollen, Trompeten, Schmerz, Tod, schwere Schritte, das Niedertrampeln und Kauen
+    public static final DeferredHolder<SoundEvent, SoundEvent> MAMMOTH_AMBIENT = register("entity.mammoth.ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MAMMOTH_TRUMPET = register("entity.mammoth.trumpet");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MAMMOTH_HURT = register("entity.mammoth.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MAMMOTH_DEATH = register("entity.mammoth.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MAMMOTH_STEP = register("entity.mammoth.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MAMMOTH_STOMP = register("entity.mammoth.stomp");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MAMMOTH_EAT = register("entity.mammoth.eat");
 
     private ModSounds() {}
 

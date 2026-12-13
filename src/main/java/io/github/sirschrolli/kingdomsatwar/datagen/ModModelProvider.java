@@ -395,6 +395,7 @@ public class ModModelProvider extends ModelProvider {
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Legends.KOBOLD_SPAWN_EGG.get());         // seit 3.4.2: der Kobold
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Legends.YETI_SPAWN_EGG.get());           // seit 3.4.3: der Yeti
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Legends.ICE_CHUNK_ITEM.get());           // und sein Eisbrocken
+        flat(items, io.github.sirschrolli.kingdomsatwar.registry.Legends.MAMMOTH_SPAWN_EGG.get());        // seit 3.4.4: das Mammut
         NestModels.register(blocks);             // seit 3.3.4: das Spinnennest
         FungalModels.register(blocks);           // seit 3.3.5: die Pilzhöhle
         ClockworkModels.register(blocks);        // seit 3.3.6: das Uhrwerk

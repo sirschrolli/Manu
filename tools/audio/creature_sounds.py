@@ -1448,6 +1448,117 @@ def ice_chunk_shatter(seed: int) -> np.ndarray:
 
 
 # =====================================================================================
+# Mammut (3.4.4)
+# =====================================================================================
+
+def _mammoth_rumble(dur: float, seed: int, f0: float, size: float = 0.62) -> np.ndarray:
+    """Das Grollen des Mammuts: so tief, dass man es mehr spürt als hört, ein langsames, schnurrendes Brummen aus dem Bauch."""
+    n = frames_len(dur)
+    f = curve(n, [(0.0, f0 * 0.92), (0.3, f0), (0.75, f0 * 1.04), (1.0, f0 * 0.86)])
+    a = curve(n, [(0.0, 0.0), (0.2, 1.0), (0.75, 0.85), (1.0, 0.0)])
+    v = pulse_voice(f, a, seed, "u", size=size, jitter=0.06, shimmer=0.18, sub=0.6, breath=0.35, bright=900.0)
+    return saturate(filt(v, "low", 1100.0, SR, 2), 1.4)
+
+
+def _mammoth_trumpet(dur: float, seed: int, top: float, rasp: float = 0.4, fall: float = 0.7) -> np.ndarray:
+    """Der Trompetenstoß durch den Rüssel: ein greller, schmetternder Ton, rau gebrochen, der anschwillt und am Ende abkippt."""
+    n = frames_len(dur)
+    f = curve(n, [(0.0, top * 0.62), (0.1, top * 0.96), (0.45, top), (0.8, top * 1.03), (1.0, top * fall)])
+    a = curve(n, [(0.0, 0.0), (0.06, 0.8), (0.2, 1.0), (0.8, 0.9), (1.0, 0.0)])
+    brass = horn(f, a, seed)
+    growl = morph_voice(f * 0.5, a * 0.9, seed + 1, [(0.0, "a"), (0.6, "a"), (1.0, "o")], 1.05, jitter=0.06, shimmer=0.3, sub=0.2,
+                        breath=0.55, bright=5200.0)
+    y = brass + rasp * saturate(growl, 2.8)
+    y = (1.0 - 0.5 * rasp) * y + 0.5 * rasp * ring_mod(y, top * 0.23, 0.6)
+    hiss = gust(dur, [(0.0, 1800.0), (0.5, 3200.0), (1.0, 2200.0)], 1.2, [(0.0, 0.0), (0.1, 1.0), (0.85, 0.7), (1.0, 0.0)], seed + 2)
+    return filt(saturate(y + 0.1 * hiss[:len(y)], 1.6), "low", 6000.0, SR, 2)
+
+
+def mammoth_ambient(seed: int) -> np.ndarray:
+    """Ein tiefes, langes Grollen, manchmal zwei; dazwischen bläst es Luft durch den Rüssel."""
+    r = rng(seed)
+    y = np.zeros(int(2.8 * SR))
+    t = 0.0
+    for i in range(1 + (r.random() < 0.5)):
+        d = r.uniform(0.8, 1.2)
+        mix_at(y, _mammoth_rumble(d, seed + i, r.uniform(56.0, 68.0)), t, 1.0 - 0.2 * i)
+        t += d + r.uniform(0.1, 0.25)
+    mix_at(y, gust(0.5, [(0.0, 600.0), (0.6, 1000.0), (1.0, 500.0)], 1.0, [(0.0, 0.0), (0.25, 1.0), (1.0, 0.0)], seed + 5, flicker=0.2),
+           min(t, 2.2), 0.12)
+    return y
+
+
+def mammoth_trumpet(seed: int) -> np.ndarray:
+    """Das Trompeten: ein kurzer Anstoß, dann der lange, gellende Ruf über die Ebene – darunter rollt das Grollen nach."""
+    r = rng(seed)
+    y = np.zeros(int(3.0 * SR))
+    top = r.uniform(380.0, 450.0)
+    mix_at(y, _mammoth_trumpet(0.18, seed, top * 0.85, rasp=0.5, fall=0.9), 0.0, 0.6)
+    mix_at(y, _mammoth_trumpet(r.uniform(1.15, 1.4), seed + 3, top, rasp=0.45), 0.26, 1.0)
+    mix_at(y, _mammoth_rumble(1.2, seed + 7, r.uniform(40.0, 46.0)), 1.3, 0.55)
+    return y
+
+
+def mammoth_hurt(seed: int) -> np.ndarray:
+    """Ein kurzer, schriller, gequetschter Trompeter."""
+    r = rng(seed)
+    y = np.zeros(int(1.0 * SR))
+    mix_at(y, _mammoth_trumpet(r.uniform(0.32, 0.42), seed, r.uniform(470.0, 530.0), rasp=0.75, fall=0.6), 0.0, 1.0)
+    mix_at(y, _mammoth_rumble(0.4, seed + 1, 46.0), 0.05, 0.35)
+    return y
+
+
+def mammoth_death(seed: int) -> np.ndarray:
+    """Ein letzter, langer, sinkender Ruf – dann bricht der gewaltige Leib zusammen, dass der Boden bebt."""
+    r = rng(seed)
+    dur = r.uniform(1.5, 1.8)
+    y = np.zeros(int((dur + 1.6) * SR))
+    mix_at(y, _mammoth_trumpet(dur, seed, r.uniform(360.0, 400.0), rasp=0.55, fall=0.35), 0.0, 1.0)
+    fall = dur * 0.9
+    mix_at(y, thud(1.1, 42.0, 24.0, seed + 1, noise_hi=260.0, grit=0.6), fall, 1.0)
+    mix_at(y, thud(0.5, 60.0, 34.0, seed + 2, noise_hi=320.0, grit=0.5), fall + 0.22, 0.5)
+    mix_at(y, crackle(0.8, seed + 3, 400.0, lo=600.0, hi=3500.0, env=[(0.0, 1.0), (1.0, 0.0)]), fall + 0.02, 0.35)
+    return y
+
+
+def mammoth_step(seed: int) -> np.ndarray:
+    """Ein Tritt wie ein Fass, das umfällt: sehr tief und dumpf, der Schnee knirscht unter dem breiten Fuß."""
+    r = rng(seed)
+    y = np.zeros(int(0.7 * SR))
+    mix_at(y, thud(0.45, r.uniform(44.0, 52.0), 28.0, seed, noise_hi=200.0, grit=0.3), 0.0, 0.8)
+    mix_at(y, crackle(0.25, seed + 1, 420.0, lo=900.0, hi=3600.0, env=[(0.0, 1.0), (1.0, 0.0)]), 0.015, 0.25)
+    return y
+
+
+def mammoth_stomp(seed: int) -> np.ndarray:
+    """Das Mammut kracht mit den Vorderbeinen nieder: ein Schlag, der den Boden erschüttert, Erde und Eis spritzen."""
+    r = rng(seed)
+    y = np.zeros(int(1.6 * SR))
+    mix_at(y, thud(0.9, r.uniform(36.0, 42.0), 22.0, seed, noise_hi=420.0, grit=0.9), 0.0, 1.0)
+    mix_at(y, thud(0.3, 90.0, 50.0, seed + 1, noise_hi=1200.0, grit=0.9), 0.0, 0.5)
+    mix_at(y, filt(crackle(0.7, seed + 2, 900.0, lo=500.0, hi=5000.0, env=[(0.0, 1.0), (0.3, 0.5), (1.0, 0.0)]), "low", 4500.0, SR, 2),
+           0.01, 0.3)
+    mix_at(y, rumble(1.2, seed + 3, 70.0, [(0.0, 0.0), (0.05, 1.0), (1.0, 0.0)]), 0.03, 0.4)
+    return y
+
+
+def mammoth_eat(seed: int) -> np.ndarray:
+    """Der Rüssel reißt ein Büschel Heu, dann mahlen die großen Backenzähne – langsam, schwer und knirschend."""
+    r = rng(seed)
+    y = np.zeros(int(1.6 * SR))
+    mix_at(y, swept(0.22, [(0.0, 1600.0), (1.0, 2600.0)], 1.0, [(0.0, 0.0), (0.2, 1.0), (1.0, 0.0)], seed, flicker=0.5,
+                    flicker_rate=(30.0, 50.0)), 0.0, 0.18)
+    mix_at(y, crackle(0.22, seed + 1, 800.0, lo=1200.0, hi=4000.0, env=[(0.0, 0.5), (0.5, 1.0), (1.0, 0.0)]), 0.0, 0.18)
+    t = 0.38
+    for i in range(int(r.integers(3, 5))):
+        chew = crackle(0.16, seed + 2 + i, 500.0, lo=350.0, hi=1900.0, env=[(0.0, 0.0), (0.3, 1.0), (1.0, 0.0)])
+        mix_at(y, filt(chew, "low", 2200.0, SR, 2), t, 0.55)
+        mix_at(y, thud(0.1, 110.0, 80.0, seed + 10 + i, noise_hi=400.0, grit=0.6), t, 0.3)
+        t += r.uniform(0.24, 0.3)
+    return y
+
+
+# =====================================================================================
 # Tabelle
 # =====================================================================================
 
@@ -1540,6 +1651,13 @@ SYNTH = {
     "yeti_step": (yeti_step, 4, None, -22.0, "beast"),
     "yeti_throw": (yeti_throw, 3, (0.6, 0.1), -16.5, "beast"),
     "ice_chunk_shatter": (ice_chunk_shatter, 3, (0.6, 0.1), -16.0, "beast"),
+    "mammoth_ambient": (mammoth_ambient, 4, (0.6, 0.1), -21.0, "beast"),
+    "mammoth_trumpet": (mammoth_trumpet, 3, (1.4, 0.2), -14.5, "beast"),
+    "mammoth_hurt": (mammoth_hurt, 3, (0.6, 0.1), -16.5, "beast"),
+    "mammoth_death": (mammoth_death, 2, (1.0, 0.15), -15.5, "beast"),
+    "mammoth_step": (mammoth_step, 4, None, -21.0, "beast"),
+    "mammoth_stomp": (mammoth_stomp, 3, (0.8, 0.12), -14.5, "beast"),
+    "mammoth_eat": (mammoth_eat, 3, (0.4, 0.08), -20.0, "beast"),
 }
 
 # Ereignis: (Klang, Reichweite in Blöcken)
@@ -1629,6 +1747,13 @@ EVENTS = {
     "entity.yeti.step": ("yeti_step", 14),
     "entity.yeti.throw": ("yeti_throw", 20),
     "entity.ice_chunk.shatter": ("ice_chunk_shatter", 20),
+    "entity.mammoth.ambient": ("mammoth_ambient", 24),
+    "entity.mammoth.trumpet": ("mammoth_trumpet", 64),
+    "entity.mammoth.hurt": ("mammoth_hurt", 24),
+    "entity.mammoth.death": ("mammoth_death", 32),
+    "entity.mammoth.step": ("mammoth_step", 16),
+    "entity.mammoth.stomp": ("mammoth_stomp", 32),
+    "entity.mammoth.eat": ("mammoth_eat", 12),
 }
 
 
