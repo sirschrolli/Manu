@@ -1094,6 +1094,17 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("adventure/centaur_rescue", "adventure/centaur_friend", vanilla(Items.BOW)).goal().when("rescued", p -> granted())
                 .text("Covering Fire", "Rückendeckung", "Have friendly centaurs shoot down a monster that was after you",
                         "Lass befreundete Zentauren ein Monster erlegen, das es auf dich abgesehen hatte");
+        // das Trüffelschwein (3.4.7): eines zähmen; mit ihm eine Trüffel finden (das meldet das Schwein selbst); das Ragout essen
+        node("adventure/truffle_pig", "adventure/root", vanilla(Items.BROWN_MUSHROOM))
+                .when("tamed", p -> p.tamed(io.github.sirschrolli.kingdomsatwar.registry.Legends.TRUFFLE_PIG.get()))
+                .text("A Nose for It", "Der richtige Riecher", "Tame a truffle pig with mushrooms", "Zähme ein Trüffelschwein mit Pilzen");
+        node("adventure/truffle_find", "adventure/truffle_pig", io.github.sirschrolli.kingdomsatwar.registry.Legends.TRUFFLE)
+                .when("found", p -> granted())
+                .text("Black Gold", "Schwarzes Gold", "Let your truffle pig dig up a truffle beneath a tree",
+                        "Lass dein Trüffelschwein unter einem Baum eine Trüffel ausgraben");
+        node("adventure/truffle_ragout", "adventure/truffle_find", io.github.sirschrolli.kingdomsatwar.registry.Legends.TRUFFLE_RAGOUT)
+                .goal().when("eaten", p -> p.eat(io.github.sirschrolli.kingdomsatwar.registry.Legends.TRUFFLE_RAGOUT.get()))
+                .text("Gourmet", "Feinschmecker", "Eat a truffle ragout", "Iss ein Trüffelragout");
         // die Herberge (3.2.6): eine Nacht im gemieteten Zimmer durchschlafen (das meldet Inn)
         node("adventure/inn_rest", "adventure/root", io.github.sirschrolli.kingdomsatwar.registry.Inns.INN_REGISTER)
                 .when("rested", p -> granted())

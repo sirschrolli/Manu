@@ -8,15 +8,23 @@ import io.github.sirschrolli.kingdomsatwar.entity.creature.giantturtle.GiantTurt
 import io.github.sirschrolli.kingdomsatwar.entity.creature.kobold.Kobold;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.mammoth.Mammoth;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.mimic.Mimic;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.trufflepig.TrufflePig;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.yeti.IceChunk;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.yeti.IceChunkItem;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.yeti.Yeti;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.component.Consumables;
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
@@ -37,6 +45,8 @@ import net.neoforged.neoforge.registries.DeferredItem;
  *     <li><b>Riesenschildkröte</b> (3.4.5): in den warmen Meeren – trägt zwei Reiter, taucht, wohin man schaut, und zieht sich bei
  *     Gefahr in den Panzer zurück.</li>
  *     <li><b>Zentauren</b> (3.4.6): das Reitervolk der Steppen – Trupps mit Bögen, die Monster jagen und ihre Freunde verteidigen.</li>
+ *     <li><b>Trüffelschwein</b> (3.4.7): in den Wäldern – mit Pilzen zu zähmen, gräbt an den Bäumen Trüffel aus; dazu die Trüffel
+ *     und das Trüffelragout.</li>
  * </ul>
  */
 public final class Legends {
@@ -88,6 +98,11 @@ public final class Legends {
             "centaur", Centaur::new, MobCategory.CREATURE,
             builder -> builder.sized(1.3f, 2.45f).eyeHeight(2.2f).clientTrackingRange(10));
 
+    /** Das Trüffelschwein: in den Wäldern (etwas kleiner als ein Hausschwein); gräbt an den Bäumen Trüffel aus. */
+    public static final DeferredHolder<EntityType<?>, EntityType<TrufflePig>> TRUFFLE_PIG = ModEntities.ENTITIES.registerEntityType(
+            "truffle_pig", TrufflePig::new, MobCategory.CREATURE,
+            builder -> builder.sized(0.8f, 0.85f).eyeHeight(0.6f).clientTrackingRange(10));
+
     /** Ein Eisbrocken: vom Yeti geschleudert (oder klein aus der Hand eines Spielers). */
     public static final DeferredHolder<EntityType<?>, EntityType<IceChunk>> ICE_CHUNK = ModEntities.ENTITIES.registerEntityType(
             "ice_chunk", IceChunk::new, MobCategory.MISC,
@@ -114,6 +129,19 @@ public final class Legends {
     public static final DeferredItem<SpawnEggItem> CENTAUR_SPAWN_EGG = ModItems.ITEMS.registerItem("centaur_spawn_egg",
             SpawnEggItem::new, p -> p.spawnEgg(CENTAUR.get()));
 
+    public static final DeferredItem<SpawnEggItem> TRUFFLE_PIG_SPAWN_EGG = ModItems.ITEMS.registerItem("truffle_pig_spawn_egg",
+            SpawnEggItem::new, p -> p.spawnEgg(TRUFFLE_PIG.get()));
+
+    /** Die Trüffel: was das Trüffelschwein ausgräbt – roh kaum sättigend, aber eine edle Zutat (auf dem Markt teuer). */
+    public static final DeferredItem<Item> TRUFFLE = ModItems.ITEMS.registerSimpleItem("truffle", p -> p.food(new FoodProperties.Builder()
+            .nutrition(2).saturationModifier(0.4f).build()).component(DataComponents.LORE, ModItems.lore("truffle", 1)));
+
+    /** Trüffelragout: Pilze, Kartoffeln und gehobelte Trüffel – ein Festessen, das kräftigt. */
+    public static final DeferredItem<Item> TRUFFLE_RAGOUT = ModItems.ITEMS.registerSimpleItem("truffle_ragout", p -> p.food(
+            new FoodProperties.Builder().nutrition(10).saturationModifier(0.8f).build(), Consumables.defaultFood().consumeSeconds(1.6f)
+                    .onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 0))).build())
+            .usingConvertsTo(Items.BOWL).stacksTo(1).component(DataComponents.LORE, ModItems.lore("truffle_ragout", 1)));
+
     /** Ein Eisbrocken aus der Beute des Yetis: zum Werfen (Schaden, langsamer, frieren). */
     public static final DeferredItem<IceChunkItem> ICE_CHUNK_ITEM = ModItems.ITEMS.registerItem("ice_chunk", IceChunkItem::new,
             p -> p.stacksTo(16));
@@ -132,6 +160,9 @@ public final class Legends {
         ModItems.DRAGON_TAB.add(MAMMOTH_SPAWN_EGG);
         ModItems.DRAGON_TAB.add(GIANT_TURTLE_SPAWN_EGG);
         ModItems.DRAGON_TAB.add(CENTAUR_SPAWN_EGG);
+        ModItems.DRAGON_TAB.add(TRUFFLE_PIG_SPAWN_EGG);
+        ModItems.FARMING_TAB.add(TRUFFLE);
+        ModItems.FARMING_TAB.add(TRUFFLE_RAGOUT);
     }
 
     public static void registerAttributes(EntityAttributeCreationEvent event) {
@@ -143,6 +174,7 @@ public final class Legends {
         event.put(MAMMOTH.get(), Mammoth.createAttributes().build());
         event.put(GIANT_TURTLE.get(), GiantTurtle.createAttributes().build());
         event.put(CENTAUR.get(), Centaur.createAttributes().build());
+        event.put(TRUFFLE_PIG.get(), TrufflePig.createAttributes().build());
     }
 
     public static void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
@@ -160,5 +192,7 @@ public final class Legends {
                 GiantTurtle::checkGiantTurtleSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(CENTAUR.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Centaur::checkCentaurSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(TRUFFLE_PIG.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                TrufflePig::checkTrufflePigSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 }

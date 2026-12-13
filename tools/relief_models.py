@@ -135,11 +135,15 @@ GROUPS: dict[tuple[float, float], list[str]] = {
         "salted_fish", "cured_meat", "salted_potatoes",
         # die Leckereien der Dorffeste (2.4.3)
         "may_punch", "stick_bread", "candy_apple", "candied_almonds",
+        # das Trüffelragout (3.4.7)
+        "truffle_ragout",
     ],
     (2.0, 0.6): [   # Rundes: Gemüse und Früchte
         "cabbage", "tomato", "moth_cocoon", "ember_pepper", "shadow_tuber", "starfruit",
         # das Basiliskenauge (3.4.0): eine Kugel, in fremder Hand aufrecht vor sich, die Pupille nach vorn
         "basilisk_eye",
+        # die Trüffel (3.4.7): eine runzlige Knolle
+        "truffle",
     ],
     (1.25, 0.45): [  # Gerät und Schmuck
         "ember_fang", "werewolf_claw", "crab_claw", "shark_tooth", "bog_root", "dragon_horn", "tide_horn", "gemstone_crown",

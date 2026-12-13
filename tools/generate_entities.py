@@ -49,7 +49,7 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               spiderling, web_weaver, spider_knight, spider_queen, web_cocoon,
                               spore_puffer, shroom_walker, fungal_colossus, mycelium_mother,
                               clockwork_soldier, gear_roller, brass_sentinel, clockmaker,
-                              basilisk, mimic, kobold, yeti, mammoth, giant_turtle, centaur)
+                              basilisk, mimic, kobold, yeti, mammoth, giant_turtle, centaur, truffle_pig)
 from entitygen.paint import paint_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -660,6 +660,11 @@ def main():
                 "Haarkappe, Stirnband, Bart und Zopf (head, ponytail, ponytail_tip), Zöpfe (braid_l, braid_r) und Arme mit "
                 "Lederschienen (left_arm, right_arm). Fünf Gestalten: fuchs, rappe, schimmel, falbe, schecke.",
                 "centaur", centaur.PALETTES, preview)
+    write_model(truffle_pig, "TrufflePigGeometry", "Geometrie des Trüffelschweins (3.4.7): schlanker Leib mit Widerrist, Kruppe und "
+                "Borstenkamm (body), Kopf mit Stirnschopf (head), Rüssel mit Scheibe (snout), nach vorn gekippte Ohren (ear_l, ear_r), "
+                "Ringelschwanz (tail), Geschirr mit Halsband, Glöckchen und Brustgurt (harness, nur zahm), Beine mit Klauen "
+                "(<seite>_front_leg, <seite>_hind_leg). Drei Gestalten: rotbraun, schwarz, gefleckt.",
+                "truffle_pig", truffle_pig.PALETTES, preview)
 
 
 # die Gegner der Dungeons (3.2.11): Modul, Klasse, Beschreibung

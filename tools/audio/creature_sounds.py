@@ -1762,6 +1762,72 @@ def centaur_gift(seed: int) -> np.ndarray:
 
 
 # =====================================================================================
+# Trüffelschwein (3.4.7)
+# =====================================================================================
+
+def _pig_grunt(dur: float, seed: int, f0: float, rasp: float = 0.35, amp=None) -> np.ndarray:
+    """Ein Grunzen aus dem Rüssel: kurze, knarrende Pulse durch einen engen, nasalen Rachen."""
+    n = frames_len(dur)
+    f = curve(n, [(0.0, f0 * 0.92), (0.3, f0), (1.0, f0 * 0.85)])
+    a = curve(n, amp or [(0.0, 0.0), (0.15, 1.0), (0.6, 0.8), (1.0, 0.0)])
+    voice = pulse_voice(f, a, seed, "o", size=0.7, jitter=0.06, shimmer=0.22, sub=0.35, breath=0.25, bright=2600.0)
+    return saturate(voice, 1.0 + rasp)
+
+
+def _sniff(dur: float, seed: int, gain: float = 1.0) -> np.ndarray:
+    """Ein kurzer Zug durch die Rüsselscheibe: helles, gehauchtes Rauschen, das ansteigt."""
+    return swept(dur, [(0.0, 1700.0), (1.0, 2600.0)], 0.9, [(0.0, 0.0), (0.25, gain), (0.7, 0.6 * gain), (1.0, 0.0)],
+                 seed, lo=700.0, hi=6000.0, flicker=0.3, flicker_rate=(40.0, 60.0))
+
+
+def truffle_pig_sniff(seed: int) -> np.ndarray:
+    """Es hebt den Rüssel und schnüffelt – drei, vier schnelle Züge, dann ein feuchtes Schnauben – und grunzt zufrieden."""
+    r = rng(seed)
+    y = np.zeros(int(1.3 * SR))
+    at = 0.0
+    for k in range(3 + int(r.random() < 0.6)):
+        d = r.uniform(0.06, 0.09)
+        mix_at(y, _sniff(d, seed + k, 1.0), at, 0.9 - 0.08 * k)
+        at += d + r.uniform(0.04, 0.07)
+    mix_at(y, snort(0.18, seed + 7, 0.7), at, 0.35)
+    mix_at(y, _pig_grunt(r.uniform(0.14, 0.2), seed + 9, r.uniform(105.0, 125.0)), at + 0.2, 0.6)
+    return y
+
+
+def truffle_pig_dig(seed: int) -> np.ndarray:
+    """Der Rüssel wühlt in der Erde: dumpfe Stöße, die Krume knirscht und rieselt, dazwischen ein gedämpftes Schnauben."""
+    r = rng(seed)
+    y = np.zeros(int(0.8 * SR))
+    at = 0.0
+    for k in range(2 + int(r.random() < 0.5)):
+        mix_at(y, thud(0.12, r.uniform(120.0, 150.0), 70.0, seed + k, noise_hi=900.0, grit=0.9), at, 0.45)
+        soil = crackle(0.22, seed + 10 + k, 260.0, lo=600.0, hi=3200.0, env=[(0.0, 1.0), (0.4, 0.6), (1.0, 0.0)])
+        mix_at(y, filt(soil, "low", 2800.0, SR, 2), at + 0.01, 0.4)
+        at += r.uniform(0.18, 0.24)
+    mix_at(y, filt(snort(0.2, seed + 5, 0.8), "low", 1800.0, SR, 2), r.uniform(0.1, 0.3), 0.25)
+    return y
+
+
+def truffle_pig_find(seed: int) -> np.ndarray:
+    """Gefunden! Ein helles, freudiges Quieken, dann zwei schnelle Grunzer und ein Schnauben."""
+    r = rng(seed)
+    y = np.zeros(int(1.4 * SR))
+    top = r.uniform(520.0, 600.0)
+    n = frames_len(r.uniform(0.26, 0.32))
+    f = curve(n, [(0.0, top * 0.75), (0.3, top), (0.7, top * 1.05), (1.0, top * 0.8)])
+    a = curve(n, [(0.0, 0.0), (0.1, 1.0), (0.7, 0.9), (1.0, 0.0)])
+    squeal = pulse_voice(f, a, seed, "e", size=1.35, jitter=0.03, shimmer=0.12, sub=0.1, breath=0.2, bright=5200.0)
+    mix_at(y, saturate(squeal, 1.3), 0.0, 1.0)
+    at = n / SR + 0.08
+    for k in range(2):
+        d = r.uniform(0.1, 0.14)
+        mix_at(y, _pig_grunt(d, seed + 3 + k, r.uniform(130.0, 150.0) * (1.0 - 0.08 * k), rasp=0.25), at, 0.7)
+        at += d + r.uniform(0.05, 0.08)
+    mix_at(y, snort(0.22, seed + 8, 0.8), at + 0.05, 0.35)
+    return y
+
+
+# =====================================================================================
 # Tabelle
 # =====================================================================================
 
@@ -1875,6 +1941,9 @@ SYNTH = {
     "centaur_death": (centaur_death, 2, (0.8, 0.12), -16.5, "beast"),
     "centaur_horn": (centaur_horn, 2, (1.6, 0.24), -15.0, "beast"),
     "centaur_gift": (centaur_gift, 3, (0.5, 0.1), -19.0, "beast"),
+    "truffle_pig_sniff": (truffle_pig_sniff, 4, (0.4, 0.08), -22.0, "beast"),
+    "truffle_pig_dig": (truffle_pig_dig, 4, (0.3, 0.06), -22.0, "beast"),
+    "truffle_pig_find": (truffle_pig_find, 3, (0.5, 0.1), -18.5, "beast"),
 }
 
 # Ereignis: (Klang, Reichweite in Blöcken)
@@ -1985,6 +2054,9 @@ EVENTS = {
     "entity.centaur.death": ("centaur_death", 24),
     "entity.centaur.horn": ("centaur_horn", 64),
     "entity.centaur.gift": ("centaur_gift", 16),
+    "entity.truffle_pig.sniff": ("truffle_pig_sniff", 12),
+    "entity.truffle_pig.dig": ("truffle_pig_dig", 12),
+    "entity.truffle_pig.find": ("truffle_pig_find", 16),
 }
 
 

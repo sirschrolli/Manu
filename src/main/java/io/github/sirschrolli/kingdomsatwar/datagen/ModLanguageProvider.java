@@ -62,6 +62,7 @@ public class ModLanguageProvider extends LanguageProvider {
         MammothLang.register(this::text);        // seit 3.4.4: das Mammut
         GiantTurtleLang.register(this::text);    // seit 3.4.5: die Riesenschildkröte
         CentaurLang.register(this::text);        // seit 3.4.6: die Zentauren
+        TrufflePigLang.register(this::text);     // seit 3.4.7: das Trüffelschwein
         TradeLang.register(this::text);
         BountyLang.register(this::text);
         RiddleLang.register(this::text);

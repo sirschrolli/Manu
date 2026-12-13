@@ -499,6 +499,10 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
         // die Zentauren (3.4.6): die Steppen der Savannen
         this.tag(ModTags.Biomes.HAS_CENTAURS).add(net.minecraft.world.level.biome.Biomes.SAVANNA)
                 .add(net.minecraft.world.level.biome.Biomes.SAVANNA_PLATEAU).add(net.minecraft.world.level.biome.Biomes.WINDSWEPT_SAVANNA);
+        // die Trüffelschweine (3.4.7): unter den Laubbäumen – Wald, Birkenwald, alter Birkenwald, dunkler Wald, Blumenwald
+        this.tag(ModTags.Biomes.HAS_TRUFFLE_PIGS).add(net.minecraft.world.level.biome.Biomes.FOREST)
+                .add(net.minecraft.world.level.biome.Biomes.BIRCH_FOREST).add(net.minecraft.world.level.biome.Biomes.OLD_GROWTH_BIRCH_FOREST)
+                .add(net.minecraft.world.level.biome.Biomes.DARK_FOREST).add(net.minecraft.world.level.biome.Biomes.FLOWER_FOREST);
         // in der Unterwelt: die Aschenesse überall (wie die Festung, die sie ersetzt)
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.ASH_FORGE)).addTag(BiomeTags.IS_NETHER);
         this.tag(BiomeTags.HAS_NETHER_FORTRESS).replace();

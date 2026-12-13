@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "kingdomsatwar:truffle",
+    "minecraft:brown_mushroom",
+    "minecraft:baked_potato",
+    "minecraft:bowl"
+  ],
+  "result": {
+    "id": "kingdomsatwar:truffle_ragout"
+  }
+}

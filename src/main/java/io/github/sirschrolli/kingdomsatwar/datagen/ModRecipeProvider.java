@@ -2330,6 +2330,14 @@ public class ModRecipeProvider extends RecipeProvider {
                 .requires(Items.BOWL)
                 .unlockedBy("has_tomato", has(ModItems.TOMATO.get()))
                 .save(output, key("vegetable_stew"));
+        // das Trüffelragout (3.4.7): Trüffel, Champignon und Ofenkartoffel in einer Schüssel
+        shapeless(RecipeCategory.FOOD, io.github.sirschrolli.kingdomsatwar.registry.Legends.TRUFFLE_RAGOUT.get())
+                .requires(io.github.sirschrolli.kingdomsatwar.registry.Legends.TRUFFLE.get())
+                .requires(Items.BROWN_MUSHROOM)
+                .requires(Items.BAKED_POTATO)
+                .requires(Items.BOWL)
+                .unlockedBy("has_truffle", has(io.github.sirschrolli.kingdomsatwar.registry.Legends.TRUFFLE.get()))
+                .save(output, key("truffle_ragout"));
         shapeless(RecipeCategory.FOOD, ModItems.MEAT_PIE.get())
                 .requires(Items.COOKED_BEEF)
                 .requires(ModItems.ONION.get())

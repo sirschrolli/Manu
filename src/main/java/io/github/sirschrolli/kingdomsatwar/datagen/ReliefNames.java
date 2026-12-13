@@ -251,6 +251,8 @@ final class ReliefNames {
             "trap_finder_amulet",
             "traveler_belt",
             "troll_father_trophy",
+            "truffle",
+            "truffle_ragout",
             "truth_talisman",
             "upside_down_cake",
             "vampire_ring",

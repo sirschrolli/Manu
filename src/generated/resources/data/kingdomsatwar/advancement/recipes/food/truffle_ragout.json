@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "kingdomsatwar:truffle_ragout"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_truffle": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:truffle"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_truffle"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kingdomsatwar:truffle_ragout"
+    ]
+  }
+}

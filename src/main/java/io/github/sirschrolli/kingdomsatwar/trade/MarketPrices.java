@@ -110,6 +110,9 @@ public final class MarketPrices {
             put(map, Items.COOKED_RABBIT, 4, 5);
             put(map, Items.COOKED_COD, 10, 8);
             put(map, Items.COOKED_SALMON, 9, 8);
+            // die Trüffel (3.4.7): eine edle Zutat, teuer; das Ragout bringt etwas mehr als seine Zutaten
+            put(map, io.github.sirschrolli.kingdomsatwar.registry.Legends.TRUFFLE.get(), 2, 5);
+            put(map, io.github.sirschrolli.kingdomsatwar.registry.Legends.TRUFFLE_RAGOUT.get(), 1, 4);
             // Baustoffe und Rohes aus der Werkstatt
             put(map, Items.COBBLESTONE, 32, 4);
             put(map, Items.STONE, 20, 8);

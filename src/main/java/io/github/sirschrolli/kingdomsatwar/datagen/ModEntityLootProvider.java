@@ -308,6 +308,9 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         this.add(io.github.sirschrolli.kingdomsatwar.registry.Legends.CENTAUR.get(), LootTable.lootTable()
                 .withPool(drop(Items.ARROW, 0, 2))
                 .withPool(drop(Items.LEATHER, 0, 2)));
+        // das Trüffelschwein (3.4.7): ein schlankes Schwein, also etwas weniger Fleisch als ein gewöhnliches
+        this.add(io.github.sirschrolli.kingdomsatwar.registry.Legends.TRUFFLE_PIG.get(), LootTable.lootTable()
+                .withPool(meat(Items.PORKCHOP, 1, 2)));
         this.add(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.STORM_GULL.get(), LootTable.lootTable()
                 .withPool(drop(Items.FEATHER, 0, 2)));
         this.add(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.GRIFFIN.get(), LootTable.lootTable()

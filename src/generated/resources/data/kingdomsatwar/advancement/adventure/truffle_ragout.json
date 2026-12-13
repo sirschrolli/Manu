@@ -1,0 +1,31 @@
+{
+  "parent": "kingdomsatwar:adventure/truffle_find",
+  "criteria": {
+    "eaten": {
+      "conditions": {
+        "item": {
+          "items": "kingdomsatwar:truffle_ragout"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.truffle_ragout.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:truffle_ragout"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.truffle_ragout.title"
+    }
+  },
+  "requirements": [
+    [
+      "eaten"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

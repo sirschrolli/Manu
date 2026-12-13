@@ -841,3 +841,45 @@ gebaut). Texte `datagen/CentaurLang`, Spawn-Ei `tools/items_eggs.py`. Erfolge `a
 trifft ihn mit Pfeilen), `centaur_kick` (der Huftritt, bevor ein Pfeil gespannt ist), `centaur_friend` (die Karotte macht den ganzen
 Trupp zum Freund, sie verteidigen ihn, „Rückendeckung“, nach dem Verrat wendet sich der Trupp gegen ihn), `centaur_steppe` (Kreatur in
 Trupps in den Savannen, Gestalt, Bogen, Anführer, bleibt). Vorführung: `centaur`.
+
+## Das Trüffelschwein (3.4.7)
+
+**Das Wesen** `entity/creature/trufflepig/TrufflePig` (`registry/Legends`: `truffle_pig`, Kategorie Kreatur, 0,8 × 0,85, Augenhöhe
+0,6; Spawn-Ei) ist ein `TamableAnimal`: Leben 14, Tempo 0,26, Lockweite 10. Gestalt `Variant` (0 rotbraun, 1 schwarz, 2 gefleckt;
+zufällig in `finalizeSpawn`, Ferkel nach einem Elternteil), synchron dazu `DATA_DIGGING`. Ziele: Schwimmen, Panik (1,35),
+`SitWhenOrderedToGoal`, `TruffleHuntGoal` (3), Paaren, Locken mit braunen Champignons (`isPigFood`), `FollowOwnerGoal` (1,15; 8 → 2,5
+Blöcke), Eltern folgen, Umherstreifen, Umschauen. **Zähmen** (`mobInteract`): ein brauner Champignon an ein wildes, erwachsenes Schwein
+– mit 1 : `TAME_CHANCE` = 3 zahm (`EventHooks.onAnimalTame`, Ereignis 7 = Herzen, sonst 6 = Rauch; der Auslöser `tame_animal` gibt
+`adventure/truffle_pig`); der Herr mit leerer Hand schaltet `setOrderedToSit` um; sonst `Animal.mobInteract` (Paaren zahmer Schweine,
+Ferkel füttern). `getBreedOffspring`: Gestalt eines Elternteils, bei zahmen Eltern derselbe Herr. **Trüffelgrund** (`isTruffleGround`):
+ein Bodenblock aus `#dirt`, `#grass_blocks` oder `#moss_blocks` (seit 26.x gehört Gras nicht mehr zu `#dirt`), nicht Wurzelerde, darüber
+Luft oder Ersetzbares (Gras, Laubstreu), und waagrecht daneben ein Stamm (`#logs`) auf solchem Boden mit einer Krone (`hasCrown`: über
+dem Stamm nach höchstens 14 Blöcken aus Stamm und Luft Laub). **Die Suche** (`TruffleHuntGoal`): ist `truffleCooldown` abgelaufen
+(nicht als Ferkel, sitzend, reitend, in Panik oder in der Luft), sucht es in ±`SEARCH_RANGE` = 10 waagrecht und −4…+3 senkrecht eine
+zufällige Stelle (keine: 400 Ticks warten), schnüffelt (`EVENT_SNIFF` = 110, `entity.truffle_pig.sniff`), läuft hin (1,15), wühlt
+`DIG_TICKS` = 50 Ticks (`DATA_DIGGING`, alle zwölf Ticks `entity.truffle_pig.dig`, im Zuschauer Erdkrumen vor dem Rüssel) und gräbt aus
+(`unearth`): Bruchpartikel (`levelEvent` 2001), der Boden wird Wurzelerde (nur wenn Wesen die Welt verändern dürfen,
+`EventHooks.canEntityGrief` – sonst bleibt die Stelle), `EVENT_FOUND` = 111 (Freudensprung),
+`entity.truffle_pig.find`. Zahm fällt eine Trüffel heraus (mit 1 : 6 zwei), der Herr in 32 Blöcken bekommt `adventure/truffle_find`,
+die nächste Suche in 2400–4800 Ticks; wild frisst es sie (`generic.eat`), die nächste in 4000–8000. Abgebrochen (unerreichbar nach 200
+Ticks, nach 400 Ticks, sitzen, Panik): in 300 Ticks noch einmal. Alle 8–20 Sekunden schnüffelt es so (nicht beim Wühlen, nicht im
+Sitzen). Gespeichert: `Variant`, `TruffleCooldown`. Spawnregel `checkTrufflePigSpawnRules` (auf `#animals_spawnable_on`, hell); Merkmal
+`kingdomsatwar:has_truffle_pigs` (Wald, Birkenwald, alter Birkenwald, dunkler Wald, Blumenwald), `add_truffle_pig_spawns` (Gewicht 3,
+1–2). Beute `entities/truffle_pig` (1–2 Schweinekoteletts, im Feuer gebraten). Stimme: die eines gewöhnlichen Schweins
+(`SoundEvents.PIG_SOUNDS` für `PigSoundVariants.SoundSet.CLASSIC`, die Ferkel mit den Ferkelklängen), Tonhöhe 0,88; eigene Klänge
+Schnüffeln, Wühlen, Freudenquieken (`tools/audio/creature_sounds.py`, Ordner `beast`). **Die Trüffel** `truffle` (Essen 2/0,4,
+Beschreibung) und das **Trüffelragout** `truffle_ragout` (Essen 10/0,8, 1,6 Sekunden, Regeneration I für 200 Ticks, gibt die Schüssel
+zurück, Stapel 1; formloses Rezept Trüffel + brauner Champignon + Ofenkartoffel + Schüssel); Marktpreise `trade/MarketPrices` 2 Trüffel
+für 5 Bronze, ein Ragout für 4; beide plastisch in der Hand (`tools/relief_models.py`: die Trüffel bei den runden Dingen, das Ragout beim
+Essen), Bilder `tools/truffle_textures.py`. **Das Bild** `TrufflePigRenderer` (Schatten 0,55; drei Bilder
+`textures/entity/truffle_pig/<gestalt>.png`; Ferkel nach `ageScale`), `TrufflePigRenderState` (`dig` und `sit` gleiten über
+`Anim.follow`, `sniff` und `found` als `AnimationState`), `TrufflePigModel` (Geometrie `tools/entitygen/models/truffle_pig.py`, 37
+Quader, 128 × 64 bei doppelter Auflösung; das Geschirr ist ein eigener Knochen, sichtbar nur zahm): Trab im Diagonalschritt, Ohren und
+Ringelschwanz zucken; beim Wühlen geht der Kopf tief, der Rüssel bohrt, die Vorderbeine spreizen sich; beim Schnüffeln hebt sich der
+Rüssel und zuckt; beim Fund ein Sprung vorn und der Kopf hoch; im Sitzen knicken die Hinterbeine ein. Texte `datagen/TrufflePigLang`,
+Spawn-Ei `tools/items_eggs.py`. Erfolge `adventure/truffle_pig` (zähmen), `adventure/truffle_find` (der Fund des eigenen Schweins) und
+`adventure/truffle_ragout` (das Ragout essen; Ziel). Spieltests `truffle_pig_tame` (Champignons zähmen, Erfolg, Sitzen ohne Suche,
+Ferkel zahmer Eltern), `truffle_pig_find` (an einer gebauten Eiche: es wühlt, die Trüffel fällt heraus, Wurzelerde, „Schwarzes Gold“,
+die nächste Suche in Minuten), `truffle_pig_wild` (wild frisst es sie; kein Grund an einem Pfeiler ohne Laub oder im Stein),
+`truffle_pig_ragout` (Rezept, sättigt, heilt, Schüssel, „Feinschmecker“, Marktpreis), `truffle_pig_forest` (Kreatur in den Wäldern,
+nicht in der Ebene, Gestalt, Leine). Vorführung: `truffle_pig`.

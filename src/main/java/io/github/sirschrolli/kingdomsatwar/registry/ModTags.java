@@ -271,6 +271,8 @@ public final class ModTags {
         public static final TagKey<Biome> HAS_GIANT_TURTLES = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_giant_turtles"));
         /** Wo die Zentauren reiten (seit 3.4.6): die Steppen – Savanne, Savannenhochebene und zerzauste Savanne. */
         public static final TagKey<Biome> HAS_CENTAURS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_centaurs"));
+        /** Wo Trüffelschweine wühlen (seit 3.4.7): die Laub- und Birkenwälder, der dunkle Wald und die Blumenwiese im Wald. */
+        public static final TagKey<Biome> HAS_TRUFFLE_PIGS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_truffle_pigs"));
         /** Wo die eigenen Bauwerke der Oberwelt stehen können (je Art). */
         public static final java.util.Map<io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind, TagKey<Biome>> HAS_SITE = siteTags();
         /** Wo Vampirdörfer stehen (seit 2.1, nur im Vampir-Modus): dunkle Wälder, der fahle Garten, alte Fichten- und Kiefernwälder. */

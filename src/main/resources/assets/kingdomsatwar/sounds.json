@@ -11194,6 +11194,65 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.triton.hurt"
   },
+  "entity.truffle_pig.dig": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/truffle_pig_dig1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/truffle_pig_dig2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/truffle_pig_dig3",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/truffle_pig_dig4",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.truffle_pig.dig"
+  },
+  "entity.truffle_pig.find": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/truffle_pig_find1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/truffle_pig_find2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/truffle_pig_find3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.truffle_pig.find"
+  },
+  "entity.truffle_pig.sniff": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/truffle_pig_sniff1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/truffle_pig_sniff2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/truffle_pig_sniff3",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/truffle_pig_sniff4",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.truffle_pig.sniff"
+  },
   "entity.ventor.ambient": {
     "sounds": [
       {

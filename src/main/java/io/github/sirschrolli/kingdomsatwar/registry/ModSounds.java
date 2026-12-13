@@ -771,6 +771,10 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> CENTAUR_DEATH = register("entity.centaur.death");
     public static final DeferredHolder<SoundEvent, SoundEvent> CENTAUR_HORN = register("entity.centaur.horn");
     public static final DeferredHolder<SoundEvent, SoundEvent> CENTAUR_GIFT = register("entity.centaur.gift");
+    // das Trüffelschwein (3.4.7): Schnüffeln, Wühlen in der Erde und das freudige Grunzen beim Fund (sonst klingt es wie ein Schwein)
+    public static final DeferredHolder<SoundEvent, SoundEvent> TRUFFLE_PIG_SNIFF = register("entity.truffle_pig.sniff");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TRUFFLE_PIG_DIG = register("entity.truffle_pig.dig");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TRUFFLE_PIG_FIND = register("entity.truffle_pig.find");
 
     private ModSounds() {}
 

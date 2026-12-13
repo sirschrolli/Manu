@@ -8,6 +8,12 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.4.7 – Das Trüffelschwein.** In den Laub- und Birkenwäldern wühlt jetzt das **Trüffelschwein**: ein Waldschwein mit
+> tonnenrundem Leib, langem Rüssel und Schlappohren – rotbraun, schwarz mit weißer Blesse oder gefleckt. Wild schnüffelt es unter den
+> Bäumen und frisst die Trüffel, die es findet, selbst. Mit **braunen Champignons** wird es zahm, trägt ein rotes Geschirr mit
+> Glöckchen, folgt einem (oder bleibt sitzen) und gräbt alle paar Minuten an der Wurzel eines Baums eine **Trüffel** aus, die es einem
+> überlässt – eine edle Zutat, auf dem Markt teuer und mit Champignon und Ofenkartoffel ein **Trüffelragout**, das sättigt und heilt.
+>
 > **3.4.6 – Die Zentauren.** Durch die Savannen ziehen jetzt **Zentauren** in Trupps von drei oder vier: unten ein kräftiges
 > Steppenpferd, oben ein Mensch im Lamellenwams, mit Stirnband, Köcher und **Bogen** – in fünf Gestalten, vom Fuchs bis zum Schecken.
 > Den Menschen tun sie nichts, aber sie jagen die Monster der Steppe: im Galopp, im weiten Kreis um ihr Ziel, und wer ihnen zu nah
@@ -767,6 +773,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Trüffelschwein** (seit 3.4.7): ein Waldschwein mit tonnenrundem Leib, kräftigen Schinken und kurzen Beinen, einem keilförmigen Kopf mit breiten Backen, langem Rüssel und großer, feuchter Rüsselscheibe, halb hängenden Ohren, die nach vorn über die Stirn kippen, einem Borstenkamm im Nacken und einem Ringelschwanz (eigenes Modell; drei Gestalten: rotbraun wie das Tamworth-Schwein, schwarz mit weißer Blesse, weißen Socken und weißer Schwanzspitze wie das Berkshire-Schwein, weiß mit schwarzen Flecken wie das Gloucester-Schwein); 14 Lebenspunkte; einzeln oder zu zweit im Wald, im Birkenwald, im alten Birkenwald, im dunklen Wald und im Blumenwald; schnüffelt ab und zu mit erhobenem Rüssel; braune Champignons locken es an, zähmen es (jeder dritte im Schnitt) und lassen zahme Schweine Ferkel bekommen; wild gräbt es hin und wieder an der Wurzel eines Baums eine Trüffel aus und frisst sie selbst; zahm trägt es ein rotes Geschirr mit Messingnieten und Glöckchen, folgt seinem Herrn, bleibt auf Rechtsklick mit leerer Hand sitzen und gräbt alle zwei bis vier Minuten an einem Baum in der Nähe eine **Trüffel** aus (manchmal zwei), die es ihm überlässt; Trüffel wachsen nur an Bäumen – im Gras, in Erde, Podsol, Myzel oder Moos neben einem Stamm, über dem Laub hängt –, wo gegraben wurde, bleibt Wurzelerde; die Trüffel ist eine edle Zutat (auf dem Markt 2 für 5 Bronze), mit braunem Champignon, Ofenkartoffel und Schüssel wird daraus ein **Trüffelragout** (sättigt wie ein Kaninchenragout und mehr, dazu zehn Sekunden Regeneration); Ferkel zahmer Eltern gehören demselben Herrn; Beute: ein bis zwei Schweinekoteletts; drei eigene Klänge (Schnüffeln, Wühlen, Freudenquieken), dazu die Stimme eines Schweins; Erfolge *Der richtige Riecher*, *Schwarzes Gold* und *Feinschmecker* | ✅ fertig |
 | **Zentauren** (seit 3.4.6): das Reitervolk der Steppen, gut zweieinhalb Blöcke hoch – unten ein Steppenpferd (tiefe Brust, runde Kruppe, Beine mit Gelenk und Hufen, langer Schweif, eine Filzdecke mit Borte und Rauten), oben ein Mensch im Wams aus Lamellen mit Schärpe, Lederschurz, Lederschienen und Fellkragen, mit Stirnband und Zopf, den Köcher schräg auf dem Rücken, den Bogen in der Hand (eigenes Modell; fünf Gestalten: Fuchs mit rotem Bart, Rappe und Falbe als Frauen mit langen Zöpfen, der alte Schimmel mit weißem Bart, der junge Schecke); 40 Lebenspunkte, Rüstung 4, schnell wie ein Pferd; in Trupps aus drei oder vier in der Savanne, auf der Savannenhochebene und in der zerzausten Savanne, mit einem Anführer, der hin und wieder weit hinausreitet – die anderen folgen ihm im Galopp; den Menschen friedlich, aber sie jagen die Monster in ihrer Nähe (keine neutralen, keine Bosse): im Kreis um das Ziel reiten und im Galopp schießen (der Mensch dreht sich in der Hüfte), wer zu nah kommt, den treffen die Vorderhufe (6 Schaden, aufbäumen); wer einen angreift, hat den ganzen Trupp gegen sich (einer bläst das Kriegshorn); eine goldene Karotte macht den Schenkenden zum Freund des Trupps – dann schießen sie auf Monster, die ihn angreifen oder mit denen er kämpft, nie auf ihn, und nicht, wenn er in der Schusslinie steht –, bis er einen von ihnen schlägt; Beute: Pfeile und Leder, selten ihr Bogen; fünf eigene Klänge (Summen, Stöhnen, Tod, Kriegshorn, Lachen), dazu Hufschlag und Wiehern wie beim Pferd; Erfolge *Freund der Steppe* und *Rückendeckung* | ✅ fertig |
 | **Riesenschildkröte** (seit 3.4.5): eine Meeresschildkröte, gut drei Blöcke lang – hoher, gefelderter Panzer in Oliv und Braun mit hellen Nähten, Seepocken und Algen, geschuppte Haut, ein breiter Kopf mit Hakenschnabel und dunklen Augen, lange Vorder- und kurze Hinterflossen, darunter der helle Bauchpanzer (eigenes Modell, Schwimmschläge im Wasser, Kriechen an Land; die Jungen kleiner); 60 Lebenspunkte, Rüstung 8, schwer zurückzustoßen, atmet unter Wasser; einzeln in den warmen und lauen Meeren und vor der Korallenküste, zwei bis 25 Blöcke unter dem Meeresspiegel; friedlich – wer sie angreift, vor dem zieht sie Kopf und Flossen in den Panzer (fünf Sekunden lang, und so lange nimmt sie nur drei Zehntel des Schadens), an Land sucht sie das Wasser; zähmen mit Seegras oder Seetang (jedes Mal eins zu fünf), züchten mit denselben; gesattelt zwei Reiter (vorn und dahinter), sie taucht, wohin der Reiter schaut, und beide bekommen den Atem des Nautilus; die Sprungtaste gibt ihr einen Flossenschlag (ein Schwall nach vorn, im Wasser weit, an Land kurz, dann zwei Sekunden Pause); Beute: Seegras, selten ein Schildpatt wie von den kleinen Schildkröten; neun eigene Klänge (Atmen, Zischen, Flossenschlag …); Erfolge *Panzerfahrt* und *Abgetaucht* | ✅ fertig |
 | **Mammut** (seit 3.4.4): ein Wollhaarmammut, gut drei Blöcke hoch – rotbraunes Zottelfell, über Buckel, Schopf und Brust fast schwarz, lange Fransen um Bauch und Wangen, hoher Schädel mit kleinen Augen und Ohren, ein behaarter Rüssel bis fast zum Boden, weit geschwungene Stoßzähne (eigenes Modell; die Kälber kleiner und noch ohne Stoßzähne); 64 bis 76 Lebenspunkte, Rüstung 4, kaum zurückzustoßen, steigt anderthalb Blöcke hoch; in kleinen Herden (2 bis 4) auf den verschneiten Ebenen, in der verschneiten Taiga, in den Hainen und bei den Eiszapfen; friedlich, grast und trompetet – wer eines angreift, auf den stürmt die ganze Herde mit gesenkten Stoßzähnen los (10 Schaden, schleudert zurück), die Kälber fliehen; zähmen wie ein Pferd (es braucht mehr Geduld), füttern und züchten mit Heu, Weizen und goldenen Äpfeln; gesattelt zwei Reiter hintereinander (vorn hoch auf dem Buckel, von dort sieht man über den Kopf hinweg), mit einer Truhe Packtaschen für 15 Stapel; statt zu springen stürmt es los (die Sprungtaste): eine Sekunde schnell geradeaus, Feinde vor ihm (Monster und wer es oder seinen Reiter angreift, nie Spieler) nimmt es mit 10 Schaden auf die Stoßzähne und schleudert sie hoch, danach drei Sekunden Pause; friert nicht, läuft über Pulverschnee; Beute: Rindfleisch, Leder, Knochen; sieben eigene Klänge (Grollen, Trompeten, Stampfen …); Erfolge *Der sanfte Riese* und *Ansturm!* | ✅ fertig |
@@ -854,6 +861,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Das Trüffelschwein (3.4.7): drei wilde Trüffelschweine auf einer Waldlichtung – ein schwarzes schnüffelt mit erhobenem Rüssel, ein rotbraunes wühlt an der Wurzel einer Eiche, ein geflecktes kommt dazu; das Gesicht mit dem langen Rüssel, der Rüsselscheibe und den Schlappohren; die drei Gestalten und ein Ferkel; aus eigener Sicht mit braunen Champignons, Herzen über einem schwarzen Schwein; ein zahmes, geflecktes Schwein mit Geschirr wühlt an einer Eiche; Schwarzes Gold – die Trüffel springen aus der Wurzelerde, das Schwein hüpft vor Freude; aus eigener Sicht mit dem Trüffelragout, das zahme Schwein sitzt davor; eine Sau mit ihren Ferkeln; im Abendrot sitzt das zahme Schwein unter seinem Baum](docs/bilder/trueffelschwein_3_4_7.jpg)
 ![Die Zentauren (3.4.6): ein Trupp Zentauren auf einem Hügel in der Savanne unter einer Akazie; das Gesicht einer Zentaurin mit Stirnband und Zöpfen; die fünf Gestalten nebeneinander – Fuchs, Rappe, Schimmel, Falbe, Schecke; der Trupp im Galopp; ein Zentaur spannt den Bogen und dreht sich in der Hüfte nach dem Ziel; ein Schimmel bäumt sich vor einem Wegelagerer auf; aus eigener Sicht mit einer goldenen Karotte, Herzen über dem Trupp; zwei Zentauren schießen auf Wegelagerer, die einen Reisenden bedrohen, Pfeile in der Luft; der Anführer auf dem Hügel im Abendrot](docs/bilder/zentauren_3_4_6.jpg)
 ![Die Riesenschildkröte (3.4.5): gezähmt und gesattelt mit zwei Reitern in einer Lagune; eine Riesenschildkröte schwimmt über ein Korallenriff; ihr Gesicht mit dem Hakenschnabel und den dunklen Augen; an Land am Strand; in den Panzer zurückgezogen; zähmen mit Seegras, Herzen steigen auf; aus eigener Sicht taucht man mit ihr zwischen die Korallen; Mutter und Junges im Riff; der Flossenschlag](docs/bilder/schildkroete_3_4_5.jpg)
 ![Das Mammut (3.4.4): eine Herde Mammuts auf einer verschneiten Ebene vor einem Fichtenwald; das Gesicht mit den kleinen Augen, dem Rüssel und den geschwungenen Stoßzähnen; ein Mammut reckt den Rüssel und trompetet; eine Mutter frisst, ihr Kalb steht bei ihr; gesattelt mit zwei Reitern; die geöffneten Packtaschen mit 15 Plätzen; aus eigener Sicht hoch im Sattel, das Schwert in der Hand, vor sich ein Plündertrupp; der Ansturm mitten in den Plündertrupp; ein wildes Mammut stürmt mit gesenkten Stoßzähnen los](docs/bilder/mammut_3_4_4.jpg)
@@ -1074,6 +1082,38 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.4.7: Das Trüffelschwein
+
+**Ein Schwein mit feiner Nase.** Im Wald, im Birkenwald, im alten Birkenwald, im dunklen Wald und im Blumenwald lebt jetzt das
+**Trüffelschwein** – einzeln oder zu zweit. Es ist ein Waldschwein mit tonnenrundem Leib, kräftigen Schinken und kurzen Beinen, einem
+keilförmigen Kopf mit breiten Backen und einem langen Rüssel, an dessen Ende eine große, feuchte Rüsselscheibe sitzt. Die Ohren stehen
+halb und kippen nach vorn über die Stirn, im Nacken sträubt sich ein Kamm aus Borsten, hinten ringelt sich der Schwanz. Es gibt **drei
+Gestalten**: rotbraun wie das Tamworth-Schwein, schwarz mit weißer Blesse, weißen Socken und weißer Schwanzspitze wie das
+Berkshire-Schwein und weiß mit schwarzen Flecken wie das Gloucester-Schwein. Ab und zu bleibt es stehen, hebt den Rüssel und
+**schnüffelt**.
+
+**Trüffel wachsen an Bäumen.** Eine Trüffel findet ein Schwein nur an der Wurzel eines Baums: im Gras, in der Erde, im Podsol, im
+Myzel oder im Moos gleich neben einem Stamm, über dem Laub hängt (ein Pfeiler aus Stämmen ist kein Baum). Hat es eine gewittert, läuft
+es mit gesenktem Kopf hin, **wühlt** ein paar Sekunden lang – die Erde fliegt – und gräbt sie aus. Zurück bleibt **Wurzelerde**; an
+derselben Stelle wächst keine zweite. Ein **wildes** Schwein frisst seinen Fund selbst und sucht danach lange nicht wieder.
+
+**Zähmen.** Mit **braunen Champignons** in der Hand folgt einem ein Trüffelschwein. Füttert man es damit, wird es im Schnitt mit jedem
+dritten Pilz **zahm** – Herzen steigen auf. Ein zahmes Schwein trägt ein rotes Geschirr mit Messingnieten und einem **Glöckchen** unter
+der Kehle und folgt seinem Herrn. Ein Rechtsklick mit leerer Hand lässt es **sitzen** (dann sucht es auch nicht) – ein zweiter lässt
+es wieder mitkommen. Mit Champignons bekommen zwei zahme Schweine **Ferkel**; die Ferkel gehören demselben Herrn und tragen die
+Gestalt eines Elternteils.
+
+**Schwarzes Gold.** Ein zahmes Schwein sucht **alle zwei bis vier Minuten** an den Bäumen in der Nähe (bis zehn Blöcke weit) und
+überlässt seinem Herrn, was es findet: eine **Trüffel**, manchmal zwei. Roh sättigt sie kaum – aber sie ist eine **edle Zutat**: Auf
+dem Markt bringen zwei Trüffel 5 Bronze, und mit einem **braunen Champignon**, einer **Ofenkartoffel** und einer **Schüssel** wird
+daraus ein **Trüffelragout**. Das Ragout sättigt kräftig (10 Hungerpunkte, viel Sättigung), heilt zehn Sekunden lang
+(**Regeneration**) und lässt die Schüssel übrig.
+
+**Was bleibt.** Ein Trüffelschwein hat 14 Lebenspunkte und gibt ein bis zwei Schweinekoteletts. Es hat drei eigene Klänge –
+Schnüffeln, Wühlen und ein freudiges Quieken beim Fund –, sonst die Stimme eines Schweins, nur etwas tiefer. Erfolge: *Der richtige
+Riecher* (ein Trüffelschwein zähmen), *Schwarzes Gold* (das eigene Schwein gräbt eine Trüffel aus) und *Feinschmecker* (ein
+Trüffelragout essen).
 
 ### Neu in 3.4.6: Die Zentauren
 
@@ -8412,7 +8452,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    seit 3.4.3 der Yeti (der Schneemensch der Gletscher wirft mit Eis – im Schneesturm auch am Tag), seit 3.4.4 das Mammut (trägt
    Lasten und zwei Reiter und trampelt im Ansturm Feinde nieder), seit 3.4.5 die Riesenschildkröte (trägt zwei Reiter, taucht mit
    ihnen ab, und unter Wasser atmen beide; bei Gefahr zieht sie sich in den Panzer zurück), seit 3.4.6 die Zentauren (das Reitervolk der
-   Steppen jagt mit Bögen Monster und verteidigt, wer ihm eine goldene Karotte schenkt)
+   Steppen jagt mit Bögen Monster und verteidigt, wer ihm eine goldene Karotte schenkt), seit 3.4.7 das Trüffelschwein (mit
+   Champignons gezähmt gräbt es an den Wurzeln der Bäume Trüffel aus – für den Markt und das Trüffelragout)
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
