@@ -1086,6 +1086,14 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("adventure/giant_turtle_dive", "adventure/giant_turtle", vanilla(Items.HEART_OF_THE_SEA)).goal().when("dove", p -> granted())
                 .text("Into the Deep", "Abgetaucht", "Ride a giant turtle twenty blocks below the surface of the sea",
                         "Reite auf einer Riesenschildkröte zwanzig Blöcke unter den Meeresspiegel");
+        // die Zentauren (3.4.6): Freund eines Trupps werden; befreundete Zentauren erlegen ein Monster, das hinter einem her war (das
+        // melden die Zentauren selbst)
+        node("adventure/centaur_friend", "adventure/root", vanilla(Items.GOLDEN_CARROT)).when("befriended", p -> granted())
+                .text("Friend of the Steppe", "Freund der Steppe", "Give a band of centaurs a golden carrot",
+                        "Schenke einem Trupp Zentauren eine goldene Karotte");
+        node("adventure/centaur_rescue", "adventure/centaur_friend", vanilla(Items.BOW)).goal().when("rescued", p -> granted())
+                .text("Covering Fire", "Rückendeckung", "Have friendly centaurs shoot down a monster that was after you",
+                        "Lass befreundete Zentauren ein Monster erlegen, das es auf dich abgesehen hatte");
         // die Herberge (3.2.6): eine Nacht im gemieteten Zimmer durchschlafen (das meldet Inn)
         node("adventure/inn_rest", "adventure/root", io.github.sirschrolli.kingdomsatwar.registry.Inns.INN_REGISTER)
                 .when("rested", p -> granted())

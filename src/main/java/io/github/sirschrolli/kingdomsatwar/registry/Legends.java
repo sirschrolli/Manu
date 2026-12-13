@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.registry;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.basilisk.Basilisk;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.basilisk.BasiliskEyeItem;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.basilisk.StoneStatue;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.centaur.Centaur;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.giantturtle.GiantTurtle;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.kobold.Kobold;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.mammoth.Mammoth;
@@ -35,6 +36,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
  *     <li><b>Mammut</b> (3.4.4): in Herden im Schnee – trägt zwei Reiter und Lasten, trampelt im Ansturm Feinde nieder.</li>
  *     <li><b>Riesenschildkröte</b> (3.4.5): in den warmen Meeren – trägt zwei Reiter, taucht, wohin man schaut, und zieht sich bei
  *     Gefahr in den Panzer zurück.</li>
+ *     <li><b>Zentauren</b> (3.4.6): das Reitervolk der Steppen – Trupps mit Bögen, die Monster jagen und ihre Freunde verteidigen.</li>
  * </ul>
  */
 public final class Legends {
@@ -81,6 +83,11 @@ public final class Legends {
             "giant_turtle", GiantTurtle::new, MobCategory.WATER_CREATURE,
             builder -> builder.sized(2.2f, 1.3f).eyeHeight(0.8f).clientTrackingRange(10));
 
+    /** Der Zentaur: in Trupps in den Savannen (gut einen Block breit, zweieinhalb hoch); Bogenschützen zu Pferd. */
+    public static final DeferredHolder<EntityType<?>, EntityType<Centaur>> CENTAUR = ModEntities.ENTITIES.registerEntityType(
+            "centaur", Centaur::new, MobCategory.CREATURE,
+            builder -> builder.sized(1.3f, 2.45f).eyeHeight(2.2f).clientTrackingRange(10));
+
     /** Ein Eisbrocken: vom Yeti geschleudert (oder klein aus der Hand eines Spielers). */
     public static final DeferredHolder<EntityType<?>, EntityType<IceChunk>> ICE_CHUNK = ModEntities.ENTITIES.registerEntityType(
             "ice_chunk", IceChunk::new, MobCategory.MISC,
@@ -104,6 +111,9 @@ public final class Legends {
     public static final DeferredItem<SpawnEggItem> GIANT_TURTLE_SPAWN_EGG = ModItems.ITEMS.registerItem("giant_turtle_spawn_egg",
             SpawnEggItem::new, p -> p.spawnEgg(GIANT_TURTLE.get()));
 
+    public static final DeferredItem<SpawnEggItem> CENTAUR_SPAWN_EGG = ModItems.ITEMS.registerItem("centaur_spawn_egg",
+            SpawnEggItem::new, p -> p.spawnEgg(CENTAUR.get()));
+
     /** Ein Eisbrocken aus der Beute des Yetis: zum Werfen (Schaden, langsamer, frieren). */
     public static final DeferredItem<IceChunkItem> ICE_CHUNK_ITEM = ModItems.ITEMS.registerItem("ice_chunk", IceChunkItem::new,
             p -> p.stacksTo(16));
@@ -121,6 +131,7 @@ public final class Legends {
         ModItems.EQUIPMENT_TAB.add(ICE_CHUNK_ITEM);
         ModItems.DRAGON_TAB.add(MAMMOTH_SPAWN_EGG);
         ModItems.DRAGON_TAB.add(GIANT_TURTLE_SPAWN_EGG);
+        ModItems.DRAGON_TAB.add(CENTAUR_SPAWN_EGG);
     }
 
     public static void registerAttributes(EntityAttributeCreationEvent event) {
@@ -131,6 +142,7 @@ public final class Legends {
         event.put(YETI.get(), Yeti.createAttributes().build());
         event.put(MAMMOTH.get(), Mammoth.createAttributes().build());
         event.put(GIANT_TURTLE.get(), GiantTurtle.createAttributes().build());
+        event.put(CENTAUR.get(), Centaur.createAttributes().build());
     }
 
     public static void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
@@ -146,5 +158,7 @@ public final class Legends {
                 Mammoth::checkMammothSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(GIANT_TURTLE.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 GiantTurtle::checkGiantTurtleSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(CENTAUR.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Centaur::checkCentaurSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 }

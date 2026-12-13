@@ -304,6 +304,10 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         this.add(io.github.sirschrolli.kingdomsatwar.registry.Legends.GIANT_TURTLE.get(), LootTable.lootTable()
                 .withPool(drop(Items.SEAGRASS, 1, 3))
                 .withPool(rare(Items.TURTLE_SCUTE, 0.35f, 0.1f)));
+        // die Zentauren (3.4.6): ein paar Pfeile aus dem Köcher und Leder (den Bogen selten, wie bei Skeletten)
+        this.add(io.github.sirschrolli.kingdomsatwar.registry.Legends.CENTAUR.get(), LootTable.lootTable()
+                .withPool(drop(Items.ARROW, 0, 2))
+                .withPool(drop(Items.LEATHER, 0, 2)));
         this.add(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.STORM_GULL.get(), LootTable.lootTable()
                 .withPool(drop(Items.FEATHER, 0, 2)));
         this.add(io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.GRIFFIN.get(), LootTable.lootTable()

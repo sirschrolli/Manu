@@ -3550,6 +3550,87 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.cave_troll.step"
   },
+  "entity.centaur.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/centaur_ambient1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/centaur_ambient2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/centaur_ambient3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/centaur_ambient4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.centaur.ambient"
+  },
+  "entity.centaur.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/centaur_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/centaur_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.centaur.death"
+  },
+  "entity.centaur.gift": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/centaur_gift1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/centaur_gift2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/centaur_gift3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.centaur.gift"
+  },
+  "entity.centaur.horn": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/centaur_horn1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/centaur_horn2",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.centaur.horn"
+  },
+  "entity.centaur.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/centaur_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/centaur_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/centaur_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.centaur.hurt"
+  },
   "entity.chorus_maw.ambient": {
     "sounds": [
       {

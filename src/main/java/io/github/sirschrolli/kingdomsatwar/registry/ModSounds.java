@@ -764,6 +764,13 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> GIANT_TURTLE_EAT = register("entity.giant_turtle.eat");
     public static final DeferredHolder<SoundEvent, SoundEvent> GIANT_TURTLE_STEP = register("entity.giant_turtle.step");
     public static final DeferredHolder<SoundEvent, SoundEvent> GIANT_TURTLE_HIDE = register("entity.giant_turtle.hide");
+    // die Zentauren (3.4.6): ein leises Summen, Schmerz, Tod, das Kriegshorn des Trupps und ein Lachen, wenn man ihnen etwas schenkt
+    // (Hufschlag, Wiehern und Bogen wie bei Minecraft)
+    public static final DeferredHolder<SoundEvent, SoundEvent> CENTAUR_AMBIENT = register("entity.centaur.ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CENTAUR_HURT = register("entity.centaur.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CENTAUR_DEATH = register("entity.centaur.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CENTAUR_HORN = register("entity.centaur.horn");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CENTAUR_GIFT = register("entity.centaur.gift");
 
     private ModSounds() {}
 

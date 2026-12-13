@@ -269,6 +269,8 @@ public final class ModTags {
         public static final TagKey<Biome> HAS_MAMMOTHS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_mammoths"));
         /** Wo Riesenschildkröten schwimmen (seit 3.4.5): die warmen und lauen Meere und die Korallenküste. */
         public static final TagKey<Biome> HAS_GIANT_TURTLES = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_giant_turtles"));
+        /** Wo die Zentauren reiten (seit 3.4.6): die Steppen – Savanne, Savannenhochebene und zerzauste Savanne. */
+        public static final TagKey<Biome> HAS_CENTAURS = TagKey.create(Registries.BIOME, KingdomsAtWar.id("has_centaurs"));
         /** Wo die eigenen Bauwerke der Oberwelt stehen können (je Art). */
         public static final java.util.Map<io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind, TagKey<Biome>> HAS_SITE = siteTags();
         /** Wo Vampirdörfer stehen (seit 2.1, nur im Vampir-Modus): dunkle Wälder, der fahle Garten, alte Fichten- und Kiefernwälder. */

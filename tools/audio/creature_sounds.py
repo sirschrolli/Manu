@@ -1670,6 +1670,98 @@ def giant_turtle_hide(seed: int) -> np.ndarray:
 
 
 # =====================================================================================
+# Zentauren (3.4.6)
+# =====================================================================================
+
+def _centaur_voice(dur: float, seed: int, points, vowels, breath: float = 0.3, drive: float = 1.2, amp=None,
+                   bright: float = 3800.0) -> np.ndarray:
+    """Die Stimme des Zentauren: ein Mensch aus einer großen Brust – warm, etwas rau, mit Atem darin."""
+    n = frames_len(dur)
+    f = curve(n, points)
+    a = curve(n, amp or [(0.0, 0.0), (0.12, 1.0), (0.7, 0.85), (1.0, 0.0)])
+    voice = morph_voice(f, a, seed, vowels, 0.92, jitter=0.03, shimmer=0.1, sub=0.12, breath=breath, bright=bright)
+    return saturate(voice, drive)
+
+
+def centaur_ambient(seed: int) -> np.ndarray:
+    """Er summt vor sich hin – drei, vier Töne mit geschlossenem Mund, wie ein altes Reiterlied –, manchmal schnaubt das Pferd dazu."""
+    r = rng(seed)
+    y = np.zeros(int(2.6 * SR))
+    base = r.uniform(118.0, 132.0)
+    steps = ((1.0, 1.125, 1.0), (1.0, 1.2, 1.125, 1.0), (1.125, 1.0, 0.89), (1.0, 1.0, 1.2, 1.0))[int(r.integers(0, 4))]
+    at = 0.0
+    for k, step in enumerate(steps):
+        d = r.uniform(0.26, 0.38) if k < len(steps) - 1 else r.uniform(0.45, 0.6)
+        hum = _centaur_voice(d, seed + k, [(0.0, base * step * 0.98), (0.3, base * step), (1.0, base * step * 0.99)],
+                             [(0.0, "u"), (1.0, "u")], breath=0.15, drive=1.05, bright=1400.0,
+                             amp=[(0.0, 0.0), (0.2, 1.0), (0.8, 0.85), (1.0, 0.0)])
+        mix_at(y, hum, at, 0.8)
+        at += d + r.uniform(0.0, 0.05)
+    if r.random() < 0.5:
+        mix_at(y, snort(0.35, seed + 9, 0.8), at + 0.15, 0.3)
+    return y
+
+
+def centaur_hurt(seed: int) -> np.ndarray:
+    """Ein kurzes, gepresstes „Hah!“ durch die Zähne."""
+    r = rng(seed)
+    top = r.uniform(150.0, 170.0)
+    y = np.zeros(int(0.7 * SR))
+    mix_at(y, _centaur_voice(r.uniform(0.22, 0.3), seed, [(0.0, top * 0.85), (0.15, top), (1.0, top * 0.7)],
+                             [(0.0, "a"), (0.6, "a"), (1.0, "o")], breath=0.45, drive=1.8,
+                             amp=[(0.0, 0.0), (0.05, 1.0), (0.45, 0.75), (1.0, 0.0)]), 0.0, 1.0)
+    mix_at(y, gust(0.12, [(0.0, 2200.0), (1.0, 1600.0)], 1.0, [(0.0, 0.0), (0.2, 1.0), (1.0, 0.0)], seed + 1), 0.0, 0.12)
+    return y
+
+
+def centaur_death(seed: int) -> np.ndarray:
+    """Ein langes, sinkendes Stöhnen, das Pferd wiehert schwach – dann bricht der schwere Leib zusammen."""
+    r = rng(seed)
+    dur = r.uniform(1.1, 1.35)
+    y = np.zeros(int((dur + 1.1) * SR))
+    mix_at(y, _centaur_voice(dur, seed, [(0.0, 150.0), (0.2, 158.0), (0.7, 112.0), (1.0, 84.0)], [(0.0, "a"), (0.5, "o"), (1.0, "u")],
+                             breath=0.5, drive=1.4, amp=[(0.0, 0.0), (0.08, 1.0), (0.6, 0.7), (0.9, 0.3), (1.0, 0.0)]), 0.0, 1.0)
+    whinny = tone_voice(curve(frames_len(0.6), [(0.0, 900.0), (0.2, 1100.0), (1.0, 520.0)]),
+                        curve(frames_len(0.6), [(0.0, 0.0), (0.1, 1.0), (0.6, 0.5), (1.0, 0.0)]), seed + 3, vib_depth=0.05,
+                        vib_rate=22.0, vowel="e", breath=0.4)
+    mix_at(y, whinny, dur * 0.45, 0.22)
+    fall = dur * 0.9
+    mix_at(y, thud(0.6, 70.0, 38.0, seed + 1, noise_hi=420.0, grit=0.55), fall, 0.85)
+    mix_at(y, thud(0.4, 90.0, 50.0, seed + 2, noise_hi=500.0, grit=0.4), fall + 0.12, 0.5)
+    return y
+
+
+def centaur_horn(seed: int) -> np.ndarray:
+    """Das Kriegshorn des Trupps: ein kurzer Stoß, dann ein langer, tiefer Ruf, der am Ende ansteigt und abbricht."""
+    r = rng(seed)
+    y = np.zeros(int(2.8 * SR))
+    f0 = r.uniform(132.0, 148.0)
+    short = frames_len(0.3)
+    mix_at(y, horn(curve(short, [(0.0, f0 * 0.85), (0.2, f0), (1.0, f0 * 0.97)]),
+                   curve(short, [(0.0, 0.0), (0.1, 0.8), (0.7, 0.7), (1.0, 0.0)]), seed), 0.0, 0.7)
+    long_n = frames_len(r.uniform(1.4, 1.7))
+    mix_at(y, horn(curve(long_n, [(0.0, f0 * 0.85), (0.08, f0), (0.75, f0 * 1.01), (0.9, f0 * 1.12), (1.0, f0 * 1.1)]),
+                   curve(long_n, [(0.0, 0.0), (0.06, 0.9), (0.5, 1.0), (0.9, 1.0), (1.0, 0.0)]), seed + 1), 0.42, 1.0)
+    return y
+
+
+def centaur_gift(seed: int) -> np.ndarray:
+    """Er lacht – ein warmes, kurzes „Ha-ha“ –, und das Pferd schnaubt zufrieden."""
+    r = rng(seed)
+    y = np.zeros(int(1.4 * SR))
+    base = r.uniform(150.0, 165.0)
+    at = 0.0
+    for k in range(2 + int(r.random() < 0.5)):
+        d = r.uniform(0.12, 0.16)
+        mix_at(y, _centaur_voice(d, seed + k, [(0.0, base * (1.06 - 0.06 * k)), (1.0, base * (0.96 - 0.06 * k))],
+                                 [(0.0, "a"), (1.0, "a")], breath=0.6, drive=1.15,
+                                 amp=[(0.0, 0.0), (0.12, 1.0), (0.6, 0.6), (1.0, 0.0)]), at, 0.85 - 0.1 * k)
+        at += d + r.uniform(0.05, 0.08)
+    mix_at(y, snort(0.35, seed + 7, 0.7), at + 0.1, 0.3)
+    return y
+
+
+# =====================================================================================
 # Tabelle
 # =====================================================================================
 
@@ -1778,6 +1870,11 @@ SYNTH = {
     "giant_turtle_eat": (giant_turtle_eat, 3, (0.4, 0.08), -20.0, "sea"),
     "giant_turtle_step": (giant_turtle_step, 4, None, -22.0, "sea"),
     "giant_turtle_hide": (giant_turtle_hide, 3, (0.5, 0.1), -17.0, "sea"),
+    "centaur_ambient": (centaur_ambient, 4, (0.6, 0.1), -23.0, "beast"),
+    "centaur_hurt": (centaur_hurt, 3, (0.5, 0.1), -17.0, "beast"),
+    "centaur_death": (centaur_death, 2, (0.8, 0.12), -16.5, "beast"),
+    "centaur_horn": (centaur_horn, 2, (1.6, 0.24), -15.0, "beast"),
+    "centaur_gift": (centaur_gift, 3, (0.5, 0.1), -19.0, "beast"),
 }
 
 # Ereignis: (Klang, Reichweite in Blöcken)
@@ -1883,6 +1980,11 @@ EVENTS = {
     "entity.giant_turtle.eat": ("giant_turtle_eat", 12),
     "entity.giant_turtle.step": ("giant_turtle_step", 10),
     "entity.giant_turtle.hide": ("giant_turtle_hide", 16),
+    "entity.centaur.ambient": ("centaur_ambient", 16),
+    "entity.centaur.hurt": ("centaur_hurt", 16),
+    "entity.centaur.death": ("centaur_death", 24),
+    "entity.centaur.horn": ("centaur_horn", 64),
+    "entity.centaur.gift": ("centaur_gift", 16),
 }
 
 

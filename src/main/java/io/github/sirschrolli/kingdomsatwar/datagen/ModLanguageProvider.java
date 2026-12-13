@@ -61,6 +61,7 @@ public class ModLanguageProvider extends LanguageProvider {
         YetiLang.register(this::text);           // seit 3.4.3: der Yeti
         MammothLang.register(this::text);        // seit 3.4.4: das Mammut
         GiantTurtleLang.register(this::text);    // seit 3.4.5: die Riesenschildkröte
+        CentaurLang.register(this::text);        // seit 3.4.6: die Zentauren
         TradeLang.register(this::text);
         BountyLang.register(this::text);
         RiddleLang.register(this::text);

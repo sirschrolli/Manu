@@ -49,7 +49,7 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               spiderling, web_weaver, spider_knight, spider_queen, web_cocoon,
                               spore_puffer, shroom_walker, fungal_colossus, mycelium_mother,
                               clockwork_soldier, gear_roller, brass_sentinel, clockmaker,
-                              basilisk, mimic, kobold, yeti, mammoth, giant_turtle)
+                              basilisk, mimic, kobold, yeti, mammoth, giant_turtle, centaur)
 from entitygen.paint import paint_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -654,6 +654,12 @@ def main():
                 "Bauchpanzer (body), Kopf mit Hornschnabel (head, jaw), Vorderflossen in zwei Gliedern (<seite>_flipper, "
                 "<seite>_flipper_tip), Hinterflossen (<seite>_rear_flipper), Schwanz (tail), Sattel mit Decke und zwei Sitzen (saddle).",
                 "giant_turtle", giant_turtle.PALETTES, preview)
+    write_model(centaur, "CentaurGeometry", "Geometrie des Zentauren (3.4.6): Pferdeleib mit Brust, Schultern, Kruppe und Filzdecke "
+                "(body), Schweif in zwei Gliedern (tail, tail_hair, tail_end), Beine mit Röhre und Huf (<seite>_<vorn/hinten>_leg, "
+                "<seite>_<vorn/hinten>_shin); der Mensch mit Lamellenwams, Schärpe und Lederschurz (torso), Köcher (quiver), Kopf mit "
+                "Haarkappe, Stirnband, Bart und Zopf (head, ponytail, ponytail_tip), Zöpfe (braid_l, braid_r) und Arme mit "
+                "Lederschienen (left_arm, right_arm). Fünf Gestalten: fuchs, rappe, schimmel, falbe, schecke.",
+                "centaur", centaur.PALETTES, preview)
 
 
 # die Gegner der Dungeons (3.2.11): Modul, Klasse, Beschreibung
