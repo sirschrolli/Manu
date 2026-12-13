@@ -797,3 +797,47 @@ bereit, Fressen, Kriechen, Panzer; Ordner `sea`), Spawn-Ei `tools/items_eggs.py`
 `giant_turtle_ride` (zwei Reiter, kein dritter, der erste lenkt, der zweite sitzt dahinter, beide atmen; „Abgetaucht“ nur für den,
 der lenkt), `giant_turtle_hide` (zurückziehen, der zweite Schlag trifft keine halb so hart, danach kommt sie wieder heraus),
 `giant_turtle_seas` (Wasserkreatur, in den warmen Meeren). Vorführung: `giant_turtle`.
+
+## Die Zentauren (3.4.6)
+
+**Das Wesen** `entity/creature/centaur/Centaur` (`registry/Legends`: `centaur`, Kategorie Kreatur, 1,3 × 2,45, Augenhöhe 2,2; Spawn-Ei)
+ist ein `PathfinderMob` mit `RangedAttackMob`: Leben 40, Tempo 0,28, Angriff 6 (der Huftritt), Rückstoß 1,2, Rüstung 4,
+Rückstoßfestigkeit 0,4, Spürweite 32, Lockweite 10, Stufen bis 1,1; verschwindet nie (`removeWhenFarAway`), keine Leine
+(`canBeLeashed`), 8 Erfahrung. Den Bogen
+bekommt er schon beim Erschaffen (fällt wie beim Skelett selten mit der Beute). Gestalt `DATA_VARIANT` (0–4: Fuchs, Rappe, Schimmel,
+Falbe, Schecke; Rappe und Falbe sind Frauen, die Stimme etwas höher), zufällig in `finalizeSpawn`; der Erste einer Gruppe
+(`SpawnGroupData` `BandData`) ist `leader`. Der Kopf dreht sich bis 105° gegen den Leib (`getMaxHeadYRot`): Das Modell teilt das auf
+Hüfte und Kopf auf. **Ziele**: Schwimmen; `HorseArcherGoal` (mit Ziel und Bogen: alle 8–15 Ticks ein neuer Punkt auf einem Kreis von
+elf Blöcken um das Ziel, 0,75 rad weiter in Reitrichtung, Tempo 1,2 bzw. 1,4 unter sechs Blöcken, manchmal die Richtung wechseln;
+ohne Sicht oder über 24 Blöcke direkt hin; unter `KICK_REACH` = 3 `kick`; spannen 20 Ticks, `SHOT_INTERVAL` = 30 Pause, bis 26
+Blöcke); Locken mit goldenen Karotten; `RideOutGoal` (der Anführer reitet etwa alle ein, zwei Minuten zu einem Punkt bis 28 Blöcke
+weit, Tempo 1,45; auf Befehl `rideOut` jeder – erst auf festem Boden, sonst bis zu 20 Versuche); `FollowBandGoal` (nicht der Anführer: zu
+ihm oder zur Mitte des Trupps, wenn weiter als sieben Blöcke; ab 16 Blöcken Tempo 1,5); Herumstreifen, Schauen. **Ziele im Kampf**:
+`HurtByTargetGoal` (Schaden von Zentauren zählt nicht) mit `setAlertOthers` und dem Horn (`soundHorn`, höchstens alle zehn
+Sekunden); `DefendFriendGoal` (jede halbe Sekunde: wer einen Freund in 24 Blöcken in den letzten fünf Sekunden angegriffen hat oder, wenn
+es ein Monster ist, von ihm angegriffen wurde – nie Spieler, Verbündete, Bosse); `NearestAttackableTargetGoal` auf `Mob` mit `isPrey`
+(`Enemy`, nicht `NeutralMob`, nicht `#c:bosses`, nicht im Wasser, bis `HUNT_RANGE` = 20). **Schießen** (`performRangedAttack`): Pfeil
+wie beim Skelett (`ProjectileUtil.getMobArrow`, nicht aufzuheben), Tempo 1,8, Streuung nach Schwierigkeit; er hält vor (die letzte
+Bewegung des Ziels mal Abstand/2,2); kein Schuss, wenn ein Verbündeter in der Linie steht (`allyInLineOfFire`). **Huftritt**: `kick`
+– Navigation aus, `EVENT_KICK` = 108 (Aufbäumen im Modell), Wiehern; nach sieben Ticks `doHurtTarget`, wenn das Ziel noch in vier
+Blöcken ist; `KICK_COOLDOWN` = 50. **Freunde**: eine Menge von UUIDs (gespeichert als `Friends`); eine goldene Karotte (`mobInteract`,
+nicht für den, den er gerade angreift) nimmt den Spieler bei allen Zentauren in `BAND_RANGE` = 24 auf, `EVENT_FRIEND` = 109 (Herzen),
+`entity.centaur.gift`, Erfolg `adventure/centaur_friend`; Zentauren und Freunde sind Verbündete (`considersEntityAsAlly`) – auf sie
+zielt keiner; schlägt ein Freund einen Zentauren (`hurtServer`), streicht ihn `betrayedBy` bei allen in 36 Blöcken, bevor der Trupp sich
+wehrt. Erlegt ein Zentaur ein Wesen, das einen Freund im Visier hatte (`killedEntity`), bekommt der Freund
+`adventure/centaur_rescue`. Ohne Anführer in der Nähe wird alle fünf Sekunden der mit der kleinsten Kennung Anführer. Spawnregel
+`checkCentaurSpawnRules`: auf `#animals_spawnable_on`, hell; Merkmal `kingdomsatwar:has_centaurs` (Savanne, Savannenhochebene,
+zerzauste Savanne), `add_centaur_spawns` (Gewicht 2, 3–4). Beute `entities/centaur` (0–2 Pfeile, 0–2 Leder). Klänge: Summen, Stöhnen,
+Tod, Kriegshorn, Lachen (`tools/audio/creature_sounds.py`, Ordner `beast`), Hufschlag `entity.horse.step`/`gallop`, Bogen wie bei
+Minecraft. **Das Bild** `CentaurRenderer` (Schatten 0,9; fünf Bilder `textures/entity/centaur/<gestalt>.png`; `ItemInHandLayer` für
+den Bogen, `ArmedEntityRenderState`), `CentaurRenderState` (`aim` und `gallop` gleiten über `Anim.follow`, `draw` aus der Spannzeit,
+`kick` als `AnimationState`), `CentaurModel` (Geometrie `tools/entitygen/models/centaur.py`, 52 Quader, 256 × 128 bei doppelter
+Auflösung; was eine Gestalt nicht trägt – Zöpfe, Bart –, ist in ihrem Bild durchsichtig): Schritt diagonal, Galopp paarweise mit
+gebeugten Knien und wiegendem Leib, der Schweif hebt sich; der Mensch dreht sich in der Hüfte (55 % des Blicks), im Galopp leicht
+vorgebeugt; im Anschlag beide Arme nach vorn, die Zughand an der Sehne; beim Treten bäumt sich der Leib um die Hinterhand auf, die
+Vorderhufe schlagen, der Mensch bleibt aufrecht; `translateToHand` über Leib, Rumpf und Arm (die Arme sind um ihren Drehpunkt
+gebaut). Texte `datagen/CentaurLang`, Spawn-Ei `tools/items_eggs.py`. Erfolge `adventure/centaur_friend` und
+`adventure/centaur_rescue`. Spieltests `centaur_band` (der Trupp hilft dem Angegriffenen), `centaur_shoot` (jagt einen Zombie und
+trifft ihn mit Pfeilen), `centaur_kick` (der Huftritt, bevor ein Pfeil gespannt ist), `centaur_friend` (die Karotte macht den ganzen
+Trupp zum Freund, sie verteidigen ihn, „Rückendeckung“, nach dem Verrat wendet sich der Trupp gegen ihn), `centaur_steppe` (Kreatur in
+Trupps in den Savannen, Gestalt, Bogen, Anführer, bleibt). Vorführung: `centaur`.

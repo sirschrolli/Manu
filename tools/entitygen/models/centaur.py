@@ -569,13 +569,15 @@ def _face(ctx: Ctx):
         if t == 11:
             if 4 <= m <= 6:
                 if female:
-                    return pick(ctx.pal["lip"], 0.3 if m == 4 else 0.42)
+                    return _skin(ctx, 0.5) if m == 4 else mix(_skin(ctx, 0.5), pick(ctx.pal["lip"], 0.42), 0.6)
                 return _skin(ctx, 0.36 if m >= 5 else 0.44)                 # Mund
             if short:
                 return _hair(ctx, 0.0)
         if t == 12:
             if 5 <= m <= 6:
-                return pick(ctx.pal["lip"], 0.6) if female else (_hair(ctx, 0.04) if short else _skin(ctx, 0.66))
+                if female:
+                    return mix(_skin(ctx, 0.62), pick(ctx.pal["lip"], 0.65), 0.3)
+                return _hair(ctx, 0.04) if short else _skin(ctx, 0.66)
             if short:
                 return _hair(ctx, -0.02)
             return _skin(ctx, 0.6 - (0.04 if m <= 1 else 0.0))

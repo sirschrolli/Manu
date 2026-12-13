@@ -435,6 +435,8 @@ final class Showcase {
                         MammothShowcase.mammoth(steps);
                     } else if (scene.equals("giant_turtle")) {
                         GiantTurtleShowcase.giantTurtle(steps);
+                    } else if (scene.equals("centaur")) {
+                        CentaurShowcase.centaur(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {

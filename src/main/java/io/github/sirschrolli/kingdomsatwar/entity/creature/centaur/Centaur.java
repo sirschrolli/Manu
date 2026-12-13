@@ -139,8 +139,8 @@ public class Centaur extends PathfinderMob implements RangedAttackMob {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new HorseArcherGoal());
         this.goalSelector.addGoal(2, new TemptGoal(this, 1.0, stack -> stack.is(Items.GOLDEN_CARROT), false));
-        this.goalSelector.addGoal(3, new FollowBandGoal());
-        this.goalSelector.addGoal(4, new RideOutGoal());
+        this.goalSelector.addGoal(3, new RideOutGoal());
+        this.goalSelector.addGoal(4, new FollowBandGoal());
         this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 10.0f));
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
@@ -213,6 +213,12 @@ public class Centaur extends PathfinderMob implements RangedAttackMob {
 
     @Override
     public boolean removeWhenFarAway(double distSqr) {
+        return false;
+    }
+
+    /** Ein Volk, kein Vieh: an die Leine lässt sich kein Zentaur legen. */
+    @Override
+    public boolean canBeLeashed() {
         return false;
     }
 
@@ -665,9 +671,13 @@ public class Centaur extends PathfinderMob implements RangedAttackMob {
         }
     }
 
-    /** Der Anführer reitet hin und wieder weit hinaus über die Steppe – die anderen folgen ihm. */
+    /**
+     * Der Anführer reitet hin und wieder weit hinaus über die Steppe – die anderen folgen ihm. Auch auf Befehl ({@link #rideOut}), dann
+     * jeder, der ihn bekommt.
+     */
     final class RideOutGoal extends Goal {
         private @Nullable Vec3 goal;
+        private double speed;
         private int rest = 300;
 
         RideOutGoal() {
@@ -677,7 +687,16 @@ public class Centaur extends PathfinderMob implements RangedAttackMob {
         @Override
         public boolean canUse() {
             Centaur self = Centaur.this;
-            if (!self.leader || self.getTarget() != null) {
+            if (self.getTarget() != null) {
+                return false;
+            }
+            if (self.rideGoal != null) {
+                // erst auf festem Boden lässt sich ein Weg finden (gleich nach dem Erscheinen noch nicht)
+                this.goal = self.rideGoal;
+                this.speed = self.rideSpeed;
+                return self.onGround();
+            }
+            if (!self.leader) {
                 return false;
             }
             if (this.rest > 0) {
@@ -685,14 +704,18 @@ public class Centaur extends PathfinderMob implements RangedAttackMob {
                 return false;
             }
             this.goal = LandRandomPos.getPos(self, 28, 6);
+            this.speed = 1.45;
             this.rest = 400 + self.random.nextInt(600);
             return this.goal != null;
         }
 
         @Override
         public void start() {
-            if (this.goal != null) {
-                Centaur.this.getNavigation().moveTo(this.goal.x, this.goal.y, this.goal.z, 1.45);
+            Centaur self = Centaur.this;
+            boolean moving = this.goal != null && self.getNavigation().moveTo(this.goal.x, this.goal.y, this.goal.z, this.speed);
+            if (this.goal != null && this.goal == self.rideGoal && (moving || ++self.rideTries > 20)) {
+                self.rideGoal = null;
+                self.rideTries = 0;
             }
         }
 
@@ -702,8 +725,13 @@ public class Centaur extends PathfinderMob implements RangedAttackMob {
         }
     }
 
-    /** Für Vorführung und Spieltests: den Anführer sofort losreiten lassen. */
+    private @Nullable Vec3 rideGoal;
+    private double rideSpeed;
+    private int rideTries;
+
+    /** Losreiten zu einem Ziel (für Vorführung und Spieltests; im Spiel tut es der Anführer von selbst). */
     public void rideOut(Vec3 goal, double speed) {
-        this.getNavigation().moveTo(goal.x, goal.y, goal.z, speed);
+        this.rideGoal = goal;
+        this.rideSpeed = speed;
     }
 }

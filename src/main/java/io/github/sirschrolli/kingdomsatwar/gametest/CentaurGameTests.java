@@ -222,6 +222,7 @@ final class CentaurGameTests {
         helper.assertTrue(centaur.isHoldingBow(), "Ohne Bogen");
         helper.assertTrue(centaur.isLeader(), "Der Erste eines Trupps führt ihn nicht an");
         helper.assertTrue(!centaur.removeWhenFarAway(10000.0), "Er verschwindet, wenn niemand in der Nähe ist");
+        helper.assertTrue(!centaur.canBeLeashed(), "Er lässt sich an die Leine legen");
         helper.assertTrue(Legends.CENTAUR_SPAWN_EGG.get() != null, "Kein Spawn-Ei");
         centaur.discard();
         helper.succeed();

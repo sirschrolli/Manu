@@ -8,6 +8,12 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.4.6 – Die Zentauren.** Durch die Savannen ziehen jetzt **Zentauren** in Trupps von drei oder vier: unten ein kräftiges
+> Steppenpferd, oben ein Mensch im Lamellenwams, mit Stirnband, Köcher und **Bogen** – in fünf Gestalten, vom Fuchs bis zum Schecken.
+> Den Menschen tun sie nichts, aber sie jagen die Monster der Steppe: im Galopp, im weiten Kreis um ihr Ziel, und wer ihnen zu nah
+> kommt, den treffen die Vorderhufe. Wer einen angreift, hat den ganzen Trupp gegen sich. Wer ihnen aber eine **goldene Karotte**
+> schenkt, wird ein **Freund des Trupps** – dann schießen sie auf alles, was ihn angreift (nur nie auf Spieler).
+>
 > **3.4.5 – Die Riesenschildkröte.** In den warmen und lauen Meeren und vor der Korallenküste schwimmt jetzt die **Riesenschildkröte**:
 > gut drei Blöcke lang, mit hohem, gefeldertem Panzer voller Seepocken und Algen, geschuppten Flossen und einem Hakenschnabel. Sie ist
 > friedlich – wer sie angreift, vor dem zieht sie Kopf und Flossen in den **Panzer**, und fast alles prallt an ihr ab. Mit **Seegras**
@@ -761,6 +767,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Zentauren** (seit 3.4.6): das Reitervolk der Steppen, gut zweieinhalb Blöcke hoch – unten ein Steppenpferd (tiefe Brust, runde Kruppe, Beine mit Gelenk und Hufen, langer Schweif, eine Filzdecke mit Borte und Rauten), oben ein Mensch im Wams aus Lamellen mit Schärpe, Lederschurz, Lederschienen und Fellkragen, mit Stirnband und Zopf, den Köcher schräg auf dem Rücken, den Bogen in der Hand (eigenes Modell; fünf Gestalten: Fuchs mit rotem Bart, Rappe und Falbe als Frauen mit langen Zöpfen, der alte Schimmel mit weißem Bart, der junge Schecke); 40 Lebenspunkte, Rüstung 4, schnell wie ein Pferd; in Trupps aus drei oder vier in der Savanne, auf der Savannenhochebene und in der zerzausten Savanne, mit einem Anführer, der hin und wieder weit hinausreitet – die anderen folgen ihm im Galopp; den Menschen friedlich, aber sie jagen die Monster in ihrer Nähe (keine neutralen, keine Bosse): im Kreis um das Ziel reiten und im Galopp schießen (der Mensch dreht sich in der Hüfte), wer zu nah kommt, den treffen die Vorderhufe (6 Schaden, aufbäumen); wer einen angreift, hat den ganzen Trupp gegen sich (einer bläst das Kriegshorn); eine goldene Karotte macht den Schenkenden zum Freund des Trupps – dann schießen sie auf Monster, die ihn angreifen oder mit denen er kämpft, nie auf ihn, und nicht, wenn er in der Schusslinie steht –, bis er einen von ihnen schlägt; Beute: Pfeile und Leder, selten ihr Bogen; fünf eigene Klänge (Summen, Stöhnen, Tod, Kriegshorn, Lachen), dazu Hufschlag und Wiehern wie beim Pferd; Erfolge *Freund der Steppe* und *Rückendeckung* | ✅ fertig |
 | **Riesenschildkröte** (seit 3.4.5): eine Meeresschildkröte, gut drei Blöcke lang – hoher, gefelderter Panzer in Oliv und Braun mit hellen Nähten, Seepocken und Algen, geschuppte Haut, ein breiter Kopf mit Hakenschnabel und dunklen Augen, lange Vorder- und kurze Hinterflossen, darunter der helle Bauchpanzer (eigenes Modell, Schwimmschläge im Wasser, Kriechen an Land; die Jungen kleiner); 60 Lebenspunkte, Rüstung 8, schwer zurückzustoßen, atmet unter Wasser; einzeln in den warmen und lauen Meeren und vor der Korallenküste, zwei bis 25 Blöcke unter dem Meeresspiegel; friedlich – wer sie angreift, vor dem zieht sie Kopf und Flossen in den Panzer (fünf Sekunden lang, und so lange nimmt sie nur drei Zehntel des Schadens), an Land sucht sie das Wasser; zähmen mit Seegras oder Seetang (jedes Mal eins zu fünf), züchten mit denselben; gesattelt zwei Reiter (vorn und dahinter), sie taucht, wohin der Reiter schaut, und beide bekommen den Atem des Nautilus; die Sprungtaste gibt ihr einen Flossenschlag (ein Schwall nach vorn, im Wasser weit, an Land kurz, dann zwei Sekunden Pause); Beute: Seegras, selten ein Schildpatt wie von den kleinen Schildkröten; neun eigene Klänge (Atmen, Zischen, Flossenschlag …); Erfolge *Panzerfahrt* und *Abgetaucht* | ✅ fertig |
 | **Mammut** (seit 3.4.4): ein Wollhaarmammut, gut drei Blöcke hoch – rotbraunes Zottelfell, über Buckel, Schopf und Brust fast schwarz, lange Fransen um Bauch und Wangen, hoher Schädel mit kleinen Augen und Ohren, ein behaarter Rüssel bis fast zum Boden, weit geschwungene Stoßzähne (eigenes Modell; die Kälber kleiner und noch ohne Stoßzähne); 64 bis 76 Lebenspunkte, Rüstung 4, kaum zurückzustoßen, steigt anderthalb Blöcke hoch; in kleinen Herden (2 bis 4) auf den verschneiten Ebenen, in der verschneiten Taiga, in den Hainen und bei den Eiszapfen; friedlich, grast und trompetet – wer eines angreift, auf den stürmt die ganze Herde mit gesenkten Stoßzähnen los (10 Schaden, schleudert zurück), die Kälber fliehen; zähmen wie ein Pferd (es braucht mehr Geduld), füttern und züchten mit Heu, Weizen und goldenen Äpfeln; gesattelt zwei Reiter hintereinander (vorn hoch auf dem Buckel, von dort sieht man über den Kopf hinweg), mit einer Truhe Packtaschen für 15 Stapel; statt zu springen stürmt es los (die Sprungtaste): eine Sekunde schnell geradeaus, Feinde vor ihm (Monster und wer es oder seinen Reiter angreift, nie Spieler) nimmt es mit 10 Schaden auf die Stoßzähne und schleudert sie hoch, danach drei Sekunden Pause; friert nicht, läuft über Pulverschnee; Beute: Rindfleisch, Leder, Knochen; sieben eigene Klänge (Grollen, Trompeten, Stampfen …); Erfolge *Der sanfte Riese* und *Ansturm!* | ✅ fertig |
 | **Yeti** (seit 3.4.3): der Schneemensch der Gletscher – ein gebeugter, zottiger Riese (gut zweieinhalb Blöcke) mit weißem Fell in Zotteln, Mähne und Raureif, blaugrauem Gesicht mit Stirnwulst, eisblau glühenden Augen und zwei Hauern, langen Armen mit gewaltigen Händen und Eiszapfen im Fell (eigenes Modell); 60 Lebenspunkte, Rüstung 4, Schlag mit beiden Fäusten; allein (nie zwei in 64 Blöcken) auf den Frostgipfeln, den Eis- und Zackengipfeln, an verschneiten Hängen und bei den Eiszapfen, auf Schnee, Eis oder Fels unter freiem Himmel – nachts selten, im Schneesturm auch am Tag; wen er zum ersten Mal sieht, den warnt er (aufrichten, auf die Brust trommeln, brüllen); aus 6 bis 24 Blöcken reißt er einen Eisbrocken aus dem Boden, stemmt ihn über den Kopf und schleudert ihn im Bogen (7 Schaden im Umkreis, langsamer, man friert); friert selbst nicht, sinkt im Pulverschnee nicht ein, im Schneesturm ein Viertel schneller, Feuer setzt ihm anderthalbfach zu; Beute: Eisbrocken (zum Werfen: 4 Schaden, langsamer, frieren), Schneebälle, Münzen; sieben eigene Klänge; Erfolge *Der abscheuliche Schneemensch* und *Zurück an den Absender* | ✅ fertig |
@@ -847,6 +854,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Die Zentauren (3.4.6): ein Trupp Zentauren auf einem Hügel in der Savanne unter einer Akazie; das Gesicht einer Zentaurin mit Stirnband und Zöpfen; die fünf Gestalten nebeneinander – Fuchs, Rappe, Schimmel, Falbe, Schecke; der Trupp im Galopp; ein Zentaur spannt den Bogen und dreht sich in der Hüfte nach dem Ziel; ein Schimmel bäumt sich vor einem Wegelagerer auf; aus eigener Sicht mit einer goldenen Karotte, Herzen über dem Trupp; zwei Zentauren schießen auf Wegelagerer, die einen Reisenden bedrohen, Pfeile in der Luft; der Anführer auf dem Hügel im Abendrot](docs/bilder/zentauren_3_4_6.jpg)
 ![Die Riesenschildkröte (3.4.5): gezähmt und gesattelt mit zwei Reitern in einer Lagune; eine Riesenschildkröte schwimmt über ein Korallenriff; ihr Gesicht mit dem Hakenschnabel und den dunklen Augen; an Land am Strand; in den Panzer zurückgezogen; zähmen mit Seegras, Herzen steigen auf; aus eigener Sicht taucht man mit ihr zwischen die Korallen; Mutter und Junges im Riff; der Flossenschlag](docs/bilder/schildkroete_3_4_5.jpg)
 ![Das Mammut (3.4.4): eine Herde Mammuts auf einer verschneiten Ebene vor einem Fichtenwald; das Gesicht mit den kleinen Augen, dem Rüssel und den geschwungenen Stoßzähnen; ein Mammut reckt den Rüssel und trompetet; eine Mutter frisst, ihr Kalb steht bei ihr; gesattelt mit zwei Reitern; die geöffneten Packtaschen mit 15 Plätzen; aus eigener Sicht hoch im Sattel, das Schwert in der Hand, vor sich ein Plündertrupp; der Ansturm mitten in den Plündertrupp; ein wildes Mammut stürmt mit gesenkten Stoßzähnen los](docs/bilder/mammut_3_4_4.jpg)
 ![Der Yeti (3.4.3): der Yeti vor der Wand eines Gletschers; sein Gesicht mit den eisblauen Augen, dem Stirnwulst und den zwei Hauern; er trommelt sich auf die Brust und brüllt mit hochgerissenen Armen; er stemmt einen Brocken Eis über den Kopf und schleudert ihn im Bogen; im Schneesturm nur ein Schemen; aus eigener Sicht getroffen, die Kälte am Bildrand; ein Eisbrocken fliegt zu ihm zurück](docs/bilder/yeti_3_4_3.jpg)
@@ -1066,6 +1074,33 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.4.6: Die Zentauren
+
+**Das Reitervolk der Steppen.** In der Savanne, auf der Savannenhochebene und in der zerzausten Savanne ziehen jetzt **Zentauren** umher –
+in Trupps aus drei oder vier. Ein Zentaur ist gut zweieinhalb Blöcke hoch: unten ein kräftiges Steppenpferd mit tiefer Brust, runder
+Kruppe und langem Schweif, auf dem Rücken eine Filzdecke mit Borte und Rautenmuster; oben ein Mensch in einem Wams aus Lamellen –
+schmalen Lederplättchen, mit Riemen verschnürt –, mit gewebter Schärpe, Lederschurz über der Pferdebrust, Lederschienen an den Armen
+und einem Fellkragen über der linken Schulter. Das Haar hält ein Stirnband mit einer Bronzescheibe, auf dem Rücken hängt schräg der
+Köcher, in der Hand liegt der **Bogen**. Es gibt **fünf Gestalten**: den Fuchs mit rotem Haar und Bart, den Rappen und die Falbe als
+Frauen mit langen Zöpfen, den alten Schimmel mit weißem Bart und den jungen Schecken.
+
+**Jäger der Steppe.** Den Menschen tun Zentauren nichts. Aber die Monster, die über die Steppe ziehen, jagen sie: Sie reiten **im weiten
+Kreis** um ihr Ziel und **schießen im Galopp** – der Mensch dreht sich dabei in der Hüfte nach dem Ziel, während das Pferd weiterläuft.
+Sie halten vor, wenn das Ziel läuft, und schießen nie, wenn einer der ihren oder ein Freund in der Schusslinie steht. Wer ihnen zu nah
+kommt, vor dem **bäumen sie sich auf** und treten mit den Vorderhufen zu (6 Schaden). Neutrale Wesen wie Endermen und die Bosse lassen sie
+in Ruhe. Ein Trupp hat einen **Anführer**, der hin und wieder weit über die Steppe hinausreitet; die anderen folgen ihm im Galopp. Fällt
+er, führt ein anderer.
+
+**Wer einen angreift …** hat den ganzen Trupp gegen sich: Einer bläst das **Kriegshorn**, und alle reiten um den Angreifer und schießen.
+Ein Zentaur hat 40 Lebenspunkte und Rüstung 4 und ist schnell wie ein Pferd – ein Trupp ist kein leichter Gegner.
+
+**Freund der Steppe.** Wer einem Zentauren eine **goldene Karotte** schenkt (Rechtsklick), wird ein Freund des ganzen Trupps – Herzen
+steigen auf, und er lacht. Ab dann schießen sie auf jedes Wesen, das ihren Freund angreift (nie auf Spieler), und auf die Monster, mit
+denen er kämpft. Schlägt er aber selbst einen von ihnen, ist die Freundschaft für den ganzen Trupp vorbei.
+
+**Was bleibt.** Ein Zentaur gibt ein paar Pfeile und Leder, selten seinen Bogen. Erfolge: *Freund der Steppe* (einem Trupp eine goldene
+Karotte schenken) und *Rückendeckung* (befreundete Zentauren erlegen ein Monster, das es auf einen abgesehen hatte).
 
 ### Neu in 3.4.5: Die Riesenschildkröte
 
@@ -8376,7 +8411,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    gezähmt eine Truhe auf Beinen), seit 3.4.2 die Kobolde (kleine Diebe, die in den Höhlen Fackeln, Erz und aus der Tasche stehlen),
    seit 3.4.3 der Yeti (der Schneemensch der Gletscher wirft mit Eis – im Schneesturm auch am Tag), seit 3.4.4 das Mammut (trägt
    Lasten und zwei Reiter und trampelt im Ansturm Feinde nieder), seit 3.4.5 die Riesenschildkröte (trägt zwei Reiter, taucht mit
-   ihnen ab, und unter Wasser atmen beide; bei Gefahr zieht sie sich in den Panzer zurück)
+   ihnen ab, und unter Wasser atmen beide; bei Gefahr zieht sie sich in den Panzer zurück), seit 3.4.6 die Zentauren (das Reitervolk der
+   Steppen jagt mit Bögen Monster und verteidigt, wer ihm eine goldene Karotte schenkt)
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
