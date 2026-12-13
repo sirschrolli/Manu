@@ -5,12 +5,15 @@ import io.github.sirschrolli.kingdomsatwar.entity.creature.kobold.Kobold;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /**
  * Der Kobold (3.4.2): trippelt auf kurzen Beinen, der Leib wippt und wackelt, die Zipfelmütze schlenkert mit ihrem Glöckchen, der
  * Schwanz pendelt. Schleicht er sich an, duckt er sich tief, die Knie gebeugt, die Hände gierig vorgestreckt; greift er zu, schnellt der
- * rechte Arm vor. Mit der Hacke holt er über den Kopf aus und schlägt im Takt der Schläge zu. Trägt er eine Fackel, hält er sie
- * angewinkelt neben dem Kopf, die Flamme flackert. Sein Sack wächst mit der Beute.
+ * rechte Arm vor (dorthin, wohin er schaut). Seine Hacke steckt im Gürtel; zum Graben nimmt er sie in die Hand, holt über den Kopf aus
+ * und schlägt im Takt der Schläge zu. Trägt er eine Fackel, hält er sie aufrecht neben dem Kopf, die Flamme flackert. Sein Sack wächst
+ * mit der Beute.
  */
 public class KoboldModel extends EntityModel<KoboldRenderState> {
     private final ModelPart body;
@@ -23,6 +26,7 @@ public class KoboldModel extends EntityModel<KoboldRenderState> {
     private final ModelPart rightArm;
     private final ModelPart rightForearm;
     private final ModelPart pick;
+    private final ModelPart pickBelt;
     private final ModelPart leftArm;
     private final ModelPart leftForearm;
     private final ModelPart torch;
@@ -48,6 +52,7 @@ public class KoboldModel extends EntityModel<KoboldRenderState> {
         this.rightArm = this.body.getChild("right_arm");
         this.rightForearm = this.rightArm.getChild("right_forearm");
         this.pick = this.rightForearm.getChild("pick");
+        this.pickBelt = this.body.getChild("pick_belt");
         this.leftArm = this.body.getChild("left_arm");
         this.leftForearm = this.leftArm.getChild("left_forearm");
         this.torch = this.leftForearm.getChild("torch");
@@ -108,38 +113,33 @@ public class KoboldModel extends EntityModel<KoboldRenderState> {
             this.leftEar.yRot += 0.3f * prowl;
         }
 
-        // die Fackel: angewinkelt neben dem Kopf, die Flamme flackert
-        this.torch.visible = state.torch != Kobold.TORCH_NONE;
-        for (int i = 0; i < this.flames.length; i++) {
-            ModelPart flame = this.flames[i];
-            flame.visible = state.torch == i + 1;
-            float flicker = 1.0f + Mth.sin(t * 1.3f + i) * 0.12f + Mth.sin(t * 2.9f + 1.0f) * 0.07f;
-            flame.zScale = flicker;
-            flame.xScale = flame.yScale = 1.0f / Mth.sqrt(flicker);
-        }
+        // die Fackel: der linke Arm hält sie ein wenig vor und zur Seite, neben den Kopf
         if (carry > 0.0f) {
-            this.leftArm.xRot += (-0.09f + Mth.sin(t * 0.1f) * 0.03f) * carry;
-            this.leftArm.zRot -= 0.31f * carry;
-            this.leftForearm.xRot -= 1.26f * carry;
+            this.leftArm.xRot += (-0.26f + Mth.sin(t * 0.1f) * 0.03f) * carry;
+            this.leftArm.zRot -= 0.6f * carry;
+            this.leftForearm.xRot -= 0.84f * carry;
         }
 
-        // die Hacke: ausholen über den Kopf, zuschlagen im Takt der Schläge (alle halbe Sekunde einer)
+        // die Hacke: steckt im Gürtel; zum Graben nimmt er sie in die Hand, holt über den Kopf aus und schlägt im Takt der Schläge zu
+        // (alle halbe Sekunde einer)
+        this.pick.visible = dig > 0.3f;
+        this.pickBelt.visible = !this.pick.visible;
         if (dig > 0.0f) {
             float since = Anim.seconds(state.hit, t);
             float p = since < 0.0f ? 1.0f : Math.min(1.0f, since / 0.5f);
             float raise = p < 0.75f ? Mth.sin(p / 0.75f * Mth.HALF_PI) : Mth.cos((p - 0.75f) / 0.25f * Mth.HALF_PI);
-            this.rightArm.xRot = Mth.lerp(dig, this.rightArm.xRot, -0.7f - 2.0f * raise);
-            this.rightForearm.xRot = Mth.lerp(dig, this.rightForearm.xRot, -0.2f - 0.5f * raise);
+            this.rightArm.xRot = Mth.lerp(dig, this.rightArm.xRot, -0.7f - 1.6f * raise);
+            this.rightForearm.xRot = Mth.lerp(dig, this.rightForearm.xRot, -0.2f - 0.6f * raise);
             this.pick.xRot += Mth.HALF_PI * dig;
             this.body.xRot += (0.18f * (1.0f - raise) - 0.06f) * dig;
             this.head.xRot -= 0.1f * dig;
         }
 
-        // zugreifen: der rechte Arm schnellt vor
+        // zugreifen: der rechte Arm schnellt vor – dorthin, wohin er schaut (zu einer Fackel an der Wand hinauf)
         float snatch = Anim.seconds(state.snatch, t);
         if (snatch >= 0.0f && snatch < 0.6f) {
             float g = Anim.bump(snatch, 0.08f, 0.18f, 0.6f);
-            this.rightArm.xRot -= 1.5f * g;
+            this.rightArm.xRot -= (1.5f + Math.max(0.0f, -state.xRot) * Anim.DEG * 1.2f) * g;
             this.rightForearm.xRot += 0.5f * g;
             this.body.xRot += 0.15f * g;
             this.head.xRot -= 0.1f * g;
@@ -169,5 +169,22 @@ public class KoboldModel extends EntityModel<KoboldRenderState> {
         this.tail.yRot += Mth.sin(t * 0.12f) * 0.25f + Mth.sin(phase) * 0.35f * speed;
         this.tail.xRot += 0.2f * speed;
         this.tailEnd.yRot += Mth.sin(t * 0.12f - 0.7f) * 0.3f;
+
+        // die Fackel steht aufrecht in der Faust, wie auch Leib und Arm sich bewegen; die Flamme flackert
+        this.torch.visible = state.torch != Kobold.TORCH_NONE;
+        if (this.torch.visible) {
+            Quaternionf held = new Quaternionf().rotationZYX(this.body.zRot, this.body.yRot, this.body.xRot)
+                    .rotateZYX(this.leftArm.zRot, this.leftArm.yRot, this.leftArm.xRot)
+                    .rotateZYX(this.leftForearm.zRot, this.leftForearm.yRot, this.leftForearm.xRot);
+            Vector3f upright = held.conjugate().getEulerAnglesZYX(new Vector3f());
+            this.torch.setRotation(upright.x, upright.y, upright.z);
+        }
+        for (int i = 0; i < this.flames.length; i++) {
+            ModelPart flame = this.flames[i];
+            flame.visible = state.torch == i + 1;
+            float flicker = 1.0f + Mth.sin(t * 1.3f + i) * 0.12f + Mth.sin(t * 2.9f + 1.0f) * 0.07f;
+            flame.yScale = flicker;
+            flame.xScale = flame.zScale = 1.0f / Mth.sqrt(flicker);
+        }
     }
 }

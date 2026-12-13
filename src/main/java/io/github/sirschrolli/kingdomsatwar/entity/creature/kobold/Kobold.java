@@ -9,7 +9,6 @@ import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -17,7 +16,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
@@ -406,7 +404,6 @@ public class Kobold extends Monster {
     public void aiStep() {
         super.aiStep();
         if (!(this.level() instanceof ServerLevel)) {
-            this.torchSmoke();
             return;
         }
         if (this.fleeTicks > 0) {
@@ -418,19 +415,6 @@ public class Kobold extends Monster {
         if (this.giggleIn > 0 && --this.giggleIn == 0 && this.isAlive()) {
             this.playSound(ModSounds.KOBOLD_GIGGLE.get(), 1.0f, 0.95f + this.random.nextFloat() * 0.15f);
         }
-    }
-
-    /** Im Client: Über seiner Fackel kräuselt sich ein wenig Rauch. */
-    private void torchSmoke() {
-        if (this.torchKind() == TORCH_NONE || this.random.nextInt(10) != 0 || this.isInvisible()) {
-            return;
-        }
-        float yaw = this.yBodyRot * Mth.DEG_TO_RAD;
-        double side = 0.24;
-        double ahead = 0.16;
-        double x = this.getX() + Mth.cos(yaw) * side - Mth.sin(yaw) * ahead;
-        double z = this.getZ() + Mth.sin(yaw) * side + Mth.cos(yaw) * ahead;
-        this.level().addParticle(ParticleTypes.SMOKE, x, this.getY() + 0.74, z, 0.0, 0.02, 0.0);
     }
 
     @Override

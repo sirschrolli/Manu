@@ -637,8 +637,8 @@ def main():
                 "mimic", mimic.PALETTES, preview)
     write_model(kobold, "KoboldGeometry", "Geometrie des Kobolds (3.4.2): gebeugter Leib mit Kittel, Kragen und Arschleder (body), Strick "
                 "(strap), Kopf mit Fledermausohren (head, <seite>_ear) und Zipfelmütze mit Glöckchen (cap, cap_tip, cap_mid, cap_end), "
-                "Arme (<seite>_arm, <seite>_forearm) mit Spitzhacke rechts (pick) und Fackel links (torch mit torch_fire, torch_soul, "
-                "torch_copper), Beine (<seite>_leg, <seite>_shin), Diebessack (sack), Schwanz (tail, tail_end).",
+                "Arme (<seite>_arm, <seite>_forearm) mit Spitzhacke rechts (pick; sonst im Gürtel: pick_belt) und Fackel links (torch mit "
+                "torch_fire, torch_soul, torch_copper), Beine (<seite>_leg, <seite>_shin), Diebessack (sack), Schwanz (tail, tail_end).",
                 "kobold", kobold.PALETTES, preview)
 
 

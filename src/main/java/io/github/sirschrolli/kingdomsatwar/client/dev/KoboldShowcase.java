@@ -20,7 +20,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -41,19 +40,20 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Der Kobold im Bild ({@code kobold}, 3.4.2): ein alter Stollen mit Stützbalken, Gleis und Fackeln – einer holt sich die Fackel vom
- * Balken, einer schlägt Gold aus der Wand, einer trägt eine gestohlene Fackel herbei –, sein Gesicht im Schein der Fackel, die Hacke
- * am Erz, einer, der sich von hinten angeschlichen hat (und erstarrt, als man sich umdreht), wie er mit vollem Sack davonrennt, die
- * Beute, die aus seinem Sack fällt, und in einer finsteren Kammer nur ihre Augen und die gestohlenen Flammen.
+ * Der Kobold im Bild ({@code kobold}, 3.4.2): eine Kammer in einem alten Bergwerk mit Stützbalken, Gleis und Fackeln – einer holt sich
+ * die Fackel von der Wand, einer schlägt Gold aus dem Fels, einer trägt eine gestohlene Fackel herbei –, sein Gesicht im Schein der
+ * Fackel, die Hacke am Erz, einer, der sich von hinten angeschlichen hat (und erstarrt, als man sich umdreht), wie er mit vollem Sack
+ * davonrennt, die Beute, die aus seinem Sack fällt, und in einer finsteren Kammer nur ihre Augen und die gestohlenen Flammen.
  */
 final class KoboldShowcase {
-    /** Die Mitte des Stollens (der erste freie Block über dem Boden). */
-    private static final BlockPos MINE = new BlockPos(16500, 30, -14000);
+    /** Die Mitte der Kammer im Bergwerk (der erste freie Block über dem Boden). */
+    private static final BlockPos MINE = new BlockPos(15500, 25, -14000);
     /** Die finstere Kammer, ein Stück abseits. */
-    private static final BlockPos DARK = MINE.offset(0, 0, 18);
+    private static final BlockPos DARK = MINE.offset(0, 0, 20);
     private static final int REACH = 32;
-    /** Das Golderz, an dem einer gräbt. */
-    private static final BlockPos GOLD = MINE.offset(2, 1, -3);
+    /** Das Golderz in der Nordwand, an dem einer gräbt, und die Fackel, die einer von der Wand holt. */
+    private static final BlockPos GOLD = MINE.offset(2, 1, -6);
+    private static final BlockPos WALL_TORCH = MINE.offset(-2, 2, -5);
 
     private KoboldShowcase() {}
 
@@ -76,9 +76,7 @@ final class KoboldShowcase {
             stage.self = minecraft.player.getUUID();
         }));
         for (String command : new String[] {"gamerule spawn_monsters false", "gamerule advance_time false", "gamerule advance_weather false",
-                "gamerule max_block_modifications 2000000", "time set 6000", "weather clear", "difficulty normal", "gamemode spectator",
-                "advancement grant @s only minecraft:adventure/root", "advancement grant @s only minecraft:adventure/kill_a_mob",
-                "advancement grant @s only kingdomsatwar:adventure/root"}) {
+                "gamerule max_block_modifications 2000000", "time set 6000", "weather clear", "difficulty normal", "gamemode spectator"}) {
             steps.add(Step.command(command));
         }
         steps.add(Step.command("tp @s " + MINE.getX() + " " + (MINE.getY() + 2) + " " + MINE.getZ() + " 0 0"));
@@ -109,52 +107,68 @@ final class KoboldShowcase {
         steps.add(sync(level -> {
             ServerPlayer player = self(level, stage);
             player.setGameMode(GameType.SURVIVAL);
-            look(player, m.x - 5.0, m.y, m.z, m.x, m.y + 1.0, m.z);
+            look(player, m.x - 3.0, m.y, m.z + 2.0, m.x, m.y + 1.0, m.z);
         }));
         steps.add(Step.waitTicks(40));
         steps.add(sync(level -> self(level, stage).setGameMode(GameType.SPECTATOR)));
         steps.add(Step.waitTicks(120));
 
-        // ---- der Stollen: einer holt sich die Fackel vom Balken, einer schlägt Gold aus der Wand, einer trägt eine Fackel herbei
+        // ---- die Kammer: einer schlägt Gold aus dem Fels, einer trägt eine gestohlene Fackel herbei, einer schleicht mit einer
+        // Seelenfackel an der Wand entlang
         steps.add(sync(level -> {
             self(level, stage).addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 100000, 0, false, false));
-            Kobold a = kobold(level, stage, "a", m.add(-2.0, 0.0, -1.0), 180.0f);
-            a.setXRot(-35.0f);
-            a.xRotO = -35.0f;
+            Kobold a = kobold(level, stage, "a", m.add(2.4, 0.0, -1.6), 110.0f);
+            a.setProwling(true);
+            a.stash(new ItemStack(Items.SOUL_TORCH, 3));
             a.stash(new ItemStack(Items.COAL, 5));
-            Kobold b = kobold(level, stage, "b", m.add(2.0, 0.0, -1.55), 180.0f);
+            Kobold b = kobold(level, stage, "b", m.add(2.0, 0.0, -4.6), 180.0f);
             b.setDigging(true);
             b.stash(new ItemStack(Items.RAW_IRON, 6));
-            b.stash(new ItemStack(Items.TORCH, 4));
-            Kobold c = kobold(level, stage, "c", m.add(0.2, 0.0, 0.1), 100.0f);
+            b.stash(new ItemStack(Items.COAL, 4));
+            Kobold c = kobold(level, stage, "c", m.add(-1.2, 0.0, -1.0), 47.0f);
             c.stash(new ItemStack(Items.TORCH, 7));
             c.stash(new ItemStack(Items.RAW_COPPER, 5));
             c.stash(new ItemStack(Items.COAL, 4));
             level.destroyBlockProgress(b.getId(), GOLD, 6);
         }));
-        steps.add(Step.server(level -> tp(level, stage, m.add(-6.2, 1.45, -0.5), m.add(0.6, 0.75, 0.1))));
+        steps.add(Step.server(level -> tp(level, stage, m.add(-2.3, 0.9, 1.3), m.add(1.4, 0.75, -2.6))));
         steps.add(Step.waitTicks(40));
-        steps.add(Step.server(level -> with(level, stage, "b", b -> level.broadcastEntityEvent(b, Kobold.EVENT_HIT))));
-        steps.add(Step.waitTicks(4));
+        steps.add(Step.server(level -> with(level, stage, "b", b -> {
+            level.broadcastEntityEvent(b, Kobold.EVENT_HIT);
+            ShowcaseRunner.freezeAt(level.getGameTime() + 7);
+        })));
+        steps.add(Step.frozen());
+        steps.add(Step.waitTicks(6));
+        steps.add(Step.screenshot("kobold_kammer"));
+        steps.add(Step.thaw());
+
+        // ---- sein Gesicht im Schein der gestohlenen Fackel
+        steps.add(Step.server(level -> tp(level, stage, m.add(-2.15, 0.8, -0.11), m.add(-1.2, 0.58, -1.0))));
+        settle(steps, "kobold_fackel", 30);
+
+        // ---- er holt sich die Fackel von der Wand (von der Seite)
+        steps.add(sync(level -> with(level, stage, "a", a -> {
+            a.setProwling(false);
+            a.snapTo(m.x - 2.0, m.y, m.z - 4.85, 180.0f, -38.0f);
+            a.setYHeadRot(180.0f);
+            a.setYBodyRot(180.0f);
+            a.yHeadRotO = 180.0f;
+            a.yBodyRotO = 180.0f;
+            a.xRotO = -38.0f;
+        })));
+        steps.add(Step.server(level -> tp(level, stage, m.add(0.0, 1.05, -4.7), m.add(-2.0, 1.35, -5.0))));
+        steps.add(Step.waitTicks(30));
         steps.add(Step.server(level -> with(level, stage, "a", a -> {
             level.broadcastEntityEvent(a, Kobold.EVENT_SNATCH);
             ShowcaseRunner.freezeAt(level.getGameTime() + 3);
         })));
         steps.add(Step.frozen());
         steps.add(Step.waitTicks(6));
-        steps.add(Step.screenshot("kobold_stollen"));
+        steps.add(Step.screenshot("kobold_fackelraub"));
         steps.add(Step.thaw());
 
-        // ---- sein Gesicht im Schein der gestohlenen Fackel
-        steps.add(sync(level -> with(level, stage, "c", c -> {
-            c.setYHeadRot(80.0f);
-            c.yHeadRotO = 80.0f;
-        })));
-        steps.add(Step.server(level -> tp(level, stage, m.add(-1.15, 0.78, 0.45), m.add(0.2, 0.58, 0.1))));
-        settle(steps, "kobold_fackel", 30);
-
-        // ---- die Hacke am Erz: er holt aus, das Gold hat schon Risse
-        steps.add(Step.server(level -> tp(level, stage, m.add(3.9, 1.15, 0.35), m.add(2.2, 0.75, -2.2))));
+        // ---- die Hacke am Erz: er holt aus, das Gold hat schon Risse (von der Seite)
+        steps.add(Step.server(level -> tp(level, stage, m.add(3.5, 0.85, -4.55), m.add(2.0, 1.15, -5.0))));
         steps.add(Step.waitTicks(30));
         steps.add(Step.server(level -> with(level, stage, "b", b -> {
             level.broadcastEntityEvent(b, Kobold.EVENT_HIT);
@@ -172,8 +186,6 @@ final class KoboldShowcase {
                 with(level, stage, key, net.minecraft.world.entity.Entity::discard);
             }
             ServerPlayer player = self(level, stage);
-            player.removeEffect(MobEffects.NIGHT_VISION);
-            player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 100000, 0, false, false));
             player.setGameMode(GameType.SURVIVAL);
             player.getInventory().clearContent();
             player.getInventory().setItem(0, new ItemStack(Items.IRON_PICKAXE));
@@ -182,8 +194,8 @@ final class KoboldShowcase {
             player.getInventory().setItem(3, new ItemStack(Items.COAL, 14));
             player.getInventory().setItem(4, new ItemStack(Items.BREAD, 6));
             player.getInventory().setSelectedSlot(0);
-            look(player, m.x - 6.0, m.y, m.z + 0.4, m.x - 4.4, m.y + 0.45, m.z + 0.3);
-            Kobold d = kobold(level, stage, "d", m.add(-4.45, 0.0, 0.3), 90.0f);
+            look(player, m.x + 7.6, m.y, m.z + 0.4, m.x + 9.8, m.y + 0.45, m.z + 0.25);
+            Kobold d = kobold(level, stage, "d", m.add(9.8, 0.0, 0.25), 125.0f);
             d.setProwling(true);
             d.stash(new ItemStack(Items.TORCH, 9));
             d.stash(new ItemStack(Items.RAW_GOLD, 6));
@@ -192,37 +204,45 @@ final class KoboldShowcase {
         }));
         steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = false));
         steps.add(Step.hud(true));
+        // (im Überlebensmodus meldet sich bald das Reich, in dem die Welt liegt – erst abwarten, dann die Anzeige leeren)
+        steps.add(Step.waitTicks(120));
         steps.add(clearHud());
-        steps.add(Step.waitTicks(40));
+        steps.add(Step.waitTicks(10));
         steps.add(clearHud());
         steps.add(Step.screenshot("kobold_dieb"));
 
         // ---- er greift doch zu – und rennt mit vollem Sack davon (die Meldung unten)
         steps.add(sync(level -> with(level, stage, "d", d -> {
             ServerPlayer player = self(level, stage);
-            look(player, m.x - 6.0, m.y, m.z + 0.4, m.x + 2.0, m.y + 0.5, m.z + 0.2);
-            d.snapTo(m.x - 5.0, m.y, m.z + 0.4, -90.0f, 0.0f);
+            look(player, m.x + 7.6, m.y, m.z + 0.4, m.x + 13.4, m.y + 0.2, m.z + 0.3);
+            d.snapTo(m.x + 9.2, m.y, m.z + 0.4, -90.0f, 0.0f);
             d.setYHeadRot(-90.0f);
             d.setYBodyRot(-90.0f);
             d.setProwling(false);
+        })));
+        steps.add(clearHud());
+        steps.add(Step.waitTicks(4));
+        steps.add(sync(level -> with(level, stage, "d", d -> {
             d.setNoAi(false);
-            d.rob(level, player);
-            ShowcaseRunner.freezeAt(level.getGameTime() + 16);
+            d.rob(level, self(level, stage));
+            ShowcaseRunner.freezeAt(level.getGameTime() + 20);
         })));
         steps.add(Step.frozen());
         steps.add(Step.waitTicks(6));
         steps.add(Step.screenshot("kobold_flucht"));
         steps.add(Step.thaw());
 
-        // ---- erwischt: Alles fällt aus seinem Sack (und die Errungenschaft)
+        // ---- erwischt: Alles fällt aus seinem Sack
         steps.add(sync(level -> with(level, stage, "d", d -> {
             ServerPlayer player = self(level, stage);
             d.setNoAi(true);
-            d.snapTo(m.x - 3.6, m.y, m.z + 0.3, 90.0f, 0.0f);
-            look(player, m.x - 6.0, m.y, m.z + 0.4, m.x - 3.4, m.y, m.z + 0.3);
-            d.hurtServer(level, level.damageSources().playerAttack(player), 100.0f);
+            d.snapTo(m.x + 9.9, m.y, m.z + 0.4, 90.0f, 0.0f);
+            look(player, m.x + 7.6, m.y, m.z + 0.4, m.x + 9.9, m.y, m.z + 0.4);
+            d.kill(level);
         })));
-        steps.add(Step.waitTicks(36));
+        steps.add(clearHud());
+        steps.add(Step.waitTicks(52));
+        steps.add(clearHud());
         steps.add(Step.server(level -> ShowcaseRunner.freezeAt(level.getGameTime() + 2)));
         steps.add(Step.frozen());
         steps.add(Step.waitTicks(6));
@@ -248,8 +268,10 @@ final class KoboldShowcase {
             g.stash(new ItemStack(Items.COPPER_TORCH, 4));
             g.setProwling(true);
         }));
-        steps.add(Step.once(minecraft -> minecraft.options.gamma().set(0.0)));
-        steps.add(Step.server(level -> tp(level, stage, k.add(0.0, 1.05, -2.6), k.add(0.1, 0.55, 1.6))));
+        // (Mitternacht: falls noch Himmelslicht in der eben gebauten Kammer steckt, ist es nun schwach)
+        steps.add(Step.command("time set 18000"));
+        steps.add(Step.once(minecraft -> minecraft.options.gamma().set(0.15)));
+        steps.add(Step.server(level -> tp(level, stage, k.add(0.0, 0.9, -0.7), k.add(0.1, 0.55, 1.8))));
         settle(steps, "kobold_dunkel", 60);
         steps.add(Step.quit());
     }
@@ -306,8 +328,8 @@ final class KoboldShowcase {
         dark(level, random);
         var source = level.getServer().createCommandSourceStack().withSuppressedOutput().withLevel(level);
         level.getServer().getCommands().performPrefixedCommand(source, String.format(Locale.ROOT,
-                "fillbiome %d %d %d %d %d %d minecraft:dripstone_caves", MINE.getX() - 20, MINE.getY() - 8, MINE.getZ() - 14,
-                MINE.getX() + 20, MINE.getY() + 12, DARK.getZ() + 12));
+                "fillbiome %d %d %d %d %d %d minecraft:dripstone_caves", MINE.getX() - 20, MINE.getY() - 6, MINE.getZ() - 14,
+                MINE.getX() + 20, MINE.getY() + 10, DARK.getZ() + 12));
     }
 
     /** Fels mit Andesit-, Tuff- und Tiefenschieferadern. */
@@ -318,21 +340,26 @@ final class KoboldShowcase {
     }
 
     /**
-     * Ein alter Stollen (29 lang, 5 breit, 4 hoch): alle fünf Blöcke ein Türstock aus Fichtenholz, an manchen eine Fackel, in der
-     * Mitte ein Gleis; in den Wänden Erz – Kohle, Eisen, Kupfer, Gold, Redstone, Lapis und ein Diamant.
+     * Ein Stück altes Bergwerk: ein Stollen (5 breit, 4 hoch) mit Türstöcken aus Fichtenholz, in der Mitte zu einer Kammer (13 × 11,
+     * 5 hoch) geweitet, deren Decke Balken tragen; ein Gleis läuft hindurch, Fackeln hängen an Wänden und Stempeln, und im Fels steckt
+     * Erz – Kohle, Eisen, Kupfer, Gold, Redstone, Lapis und ein Diamant.
      */
     private static void mine(ServerLevel level, RandomSource random) {
         BlockPos c = MINE;
-        for (int dx = -17; dx <= 17; dx++) {
-            for (int dz = -9; dz <= 9; dz++) {
-                for (int dy = -3; dy <= 8; dy++) {
-                    boolean inside = Math.abs(dx) <= 14 && Math.abs(dz) <= 2 && dy >= 0 && dy <= 3;
-                    level.setBlock(c.offset(dx, dy, dz), inside ? Blocks.AIR.defaultBlockState() : rock(random), Block.UPDATE_CLIENTS);
+        for (int dx = -18; dx <= 18; dx++) {
+            for (int dz = -10; dz <= 10; dz++) {
+                for (int dy = -3; dy <= 9; dy++) {
+                    boolean tunnel = Math.abs(dx) <= 16 && Math.abs(dz) <= 2 && dy >= 0 && dy <= 3;
+                    boolean chamber = Math.abs(dx) <= 6 && Math.abs(dz) <= 5 && dy >= 0 && dy <= 4;
+                    level.setBlock(c.offset(dx, dy, dz), tunnel || chamber ? Blocks.AIR.defaultBlockState() : rock(random), Block.UPDATE_CLIENTS);
                 }
             }
         }
-        for (int dx = -14; dx <= 14; dx++) {
-            for (int dz = -2; dz <= 2; dz++) {
+        for (int dx = -16; dx <= 16; dx++) {
+            for (int dz = -5; dz <= 5; dz++) {
+                if (Math.abs(dx) > 6 && Math.abs(dz) > 2) {
+                    continue;
+                }
                 int r = random.nextInt(10);
                 BlockState floor = (r < 5 ? Blocks.STONE : r < 7 ? Blocks.GRAVEL : r < 9 ? Blocks.COBBLESTONE : Blocks.COARSE_DIRT).defaultBlockState();
                 level.setBlock(c.offset(dx, -1, dz), floor, Block.UPDATE_CLIENTS);
@@ -340,8 +367,9 @@ final class KoboldShowcase {
             level.setBlock(c.offset(dx, 0, 0), Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, RailShape.EAST_WEST),
                     Block.UPDATE_CLIENTS);
         }
-        // die Türstöcke: zwei Stempel und eine Kappe
-        for (int dx = -12; dx <= 13; dx += 5) {
+        // die Türstöcke im Stollen: zwei Stempel und eine Kappe, an jedem zweiten eine Fackel
+        int n = 0;
+        for (int dx : new int[] {-15, -11, -7, 7, 11, 15}) {
             for (int dy = 0; dy <= 2; dy++) {
                 level.setBlock(c.offset(dx, dy, -2), Blocks.SPRUCE_LOG.defaultBlockState(), Block.UPDATE_CLIENTS);
                 level.setBlock(c.offset(dx, dy, 2), Blocks.SPRUCE_LOG.defaultBlockState(), Block.UPDATE_CLIENTS);
@@ -350,42 +378,62 @@ final class KoboldShowcase {
                 level.setBlock(c.offset(dx, 3, dz), Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState()
                         .setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z), Block.UPDATE_CLIENTS);
             }
-        }
-        // Fackeln an den Stempeln (abwechselnd links und rechts)
-        boolean north = true;
-        for (int dx = -12; dx <= 13; dx += 5) {
-            if (north) {
+            if (n++ % 2 == 0) {
                 level.setBlock(c.offset(dx, 2, -1), Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, Direction.SOUTH),
                         Block.UPDATE_CLIENTS);
             } else {
                 level.setBlock(c.offset(dx, 2, 1), Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, Direction.NORTH),
                         Block.UPDATE_CLIENTS);
             }
-            north = !north;
         }
-        // Erz in den Wänden (und eine Laterne am Ende)
-        BlockState[] ores = {Blocks.COAL_ORE.defaultBlockState(), Blocks.IRON_ORE.defaultBlockState(), Blocks.COPPER_ORE.defaultBlockState(),
-                Blocks.REDSTONE_ORE.defaultBlockState(), Blocks.LAPIS_ORE.defaultBlockState(), Blocks.COAL_ORE.defaultBlockState()};
-        for (int k = 0; k < 26; k++) {
-            int dx = -14 + random.nextInt(29);
-            int dy = random.nextInt(4);
-            int dz = random.nextBoolean() ? -3 : 3;
-            level.setBlock(c.offset(dx, dy, dz), ores[random.nextInt(ores.length)], Block.UPDATE_CLIENTS);
-        }
-        level.setBlock(GOLD, Blocks.GOLD_ORE.defaultBlockState(), Block.UPDATE_CLIENTS);
-        level.setBlock(c.offset(3, 0, -3), Blocks.GOLD_ORE.defaultBlockState(), Block.UPDATE_CLIENTS);
-        level.setBlock(c.offset(9, 1, 3), Blocks.DIAMOND_ORE.defaultBlockState(), Block.UPDATE_CLIENTS);
-        level.setBlock(c.offset(-1, 2, -3), Blocks.IRON_ORE.defaultBlockState(), Block.UPDATE_CLIENTS);
-        level.setBlock(c.offset(14, 3, 0), Blocks.IRON_CHAIN.defaultBlockState(), Block.UPDATE_CLIENTS);
-        level.setBlock(c.offset(14, 2, 0), Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), Block.UPDATE_CLIENTS);
-        // Spinnweben in den Winkeln
-        for (int k = 0; k < 10; k++) {
-            int dx = -14 + random.nextInt(29);
-            int dz = random.nextBoolean() ? -2 : 2;
-            if (level.getBlockState(c.offset(dx, 3, dz)).isAir()) {
-                level.setBlock(c.offset(dx, 3, dz), Blocks.COBWEB.defaultBlockState(), Block.UPDATE_CLIENTS);
+        // die Kammer: Balken unter der Decke, Stempel in den Ecken, Fackeln an den Wänden
+        for (int dx : new int[] {-4, 0, 4}) {
+            for (int dz = -5; dz <= 5; dz++) {
+                level.setBlock(c.offset(dx, 4, dz), Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState()
+                        .setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z), Block.UPDATE_CLIENTS);
             }
         }
+        for (int dx : new int[] {-6, 6}) {
+            for (int dz : new int[] {-5, 5}) {
+                for (int dy = 0; dy <= 3; dy++) {
+                    level.setBlock(c.offset(dx, dy, dz), Blocks.SPRUCE_LOG.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+            }
+        }
+        level.setBlock(WALL_TORCH, Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, Direction.SOUTH), Block.UPDATE_CLIENTS);
+        level.setBlock(c.offset(5, 2, -5), Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, Direction.SOUTH),
+                Block.UPDATE_CLIENTS);
+        level.setBlock(c.offset(-3, 2, 5), Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, Direction.NORTH),
+                Block.UPDATE_CLIENTS);
+        level.setBlock(c.offset(3, 2, 5), Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, Direction.NORTH),
+                Block.UPDATE_CLIENTS);
+        // Erz im Fels der Wände
+        BlockState[] ores = {Blocks.COAL_ORE.defaultBlockState(), Blocks.IRON_ORE.defaultBlockState(), Blocks.COPPER_ORE.defaultBlockState(),
+                Blocks.REDSTONE_ORE.defaultBlockState(), Blocks.LAPIS_ORE.defaultBlockState(), Blocks.COAL_ORE.defaultBlockState()};
+        for (int k = 0; k < 22; k++) {
+            int dx = -16 + random.nextInt(33);
+            int dy = random.nextInt(4);
+            int dz = Math.abs(dx) <= 6 ? (random.nextBoolean() ? -6 : 6) : (random.nextBoolean() ? -3 : 3);
+            level.setBlock(c.offset(dx, dy, dz), ores[random.nextInt(ores.length)], Block.UPDATE_CLIENTS);
+        }
+        for (int k = 0; k < 6; k++) {
+            int dz = (random.nextBoolean() ? -1 : 1) * (3 + random.nextInt(3));
+            level.setBlock(c.offset(random.nextBoolean() ? -7 : 7, random.nextInt(4), dz), ores[random.nextInt(ores.length)], Block.UPDATE_CLIENTS);
+        }
+        level.setBlock(GOLD, Blocks.GOLD_ORE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        level.setBlock(c.offset(3, 2, -6), Blocks.GOLD_ORE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        level.setBlock(c.offset(-5, 0, -6), Blocks.IRON_ORE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        level.setBlock(c.offset(5, 1, 6), Blocks.DIAMOND_ORE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        level.setBlock(c.offset(-1, 3, -6), Blocks.IRON_ORE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        level.setBlock(c.offset(16, 3, 0), Blocks.IRON_CHAIN.defaultBlockState(), Block.UPDATE_CLIENTS);
+        level.setBlock(c.offset(16, 2, 0), Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), Block.UPDATE_CLIENTS);
+        // Spinnweben in den Winkeln
+        for (int[] at : new int[][] {{-6, 4, -4}, {6, 4, 4}, {-5, 4, 5}, {-13, 3, 2}, {12, 3, -2}}) {
+            level.setBlock(c.offset(at[0], at[1], at[2]), Blocks.COBWEB.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        // ein paar Brocken auf dem Boden
+        level.setBlock(c.offset(-5, 0, 3), Blocks.COBBLESTONE_SLAB.defaultBlockState(), Block.UPDATE_CLIENTS);
+        level.setBlock(c.offset(5, 0, -4), Blocks.COBBLESTONE_SLAB.defaultBlockState(), Block.UPDATE_CLIENTS);
     }
 
     /** Eine finstere Kammer ohne Licht; nur ein paar Flecken Leuchtflechte schimmern am Boden. */

@@ -4,12 +4,12 @@ Kobalt, das nach ihm heißt), ein breiter, flacher Kopf mit zwei riesigen, gelb 
 Stupsnase und ein breites Grinsen voller spitzer Zähnchen. Auf dem Kopf eine rote Zipfelmütze mit einem Messingglöckchen am Zipfel,
 um die Schultern ein roter Kragen, am Leib ein geflickter brauner Kittel mit Strickgürtel und einem Beutel, hinten das Arschleder
 der Bergleute und ein dünner Schwanz mit Quaste; die Füße sind nackt und haben Krallen. Über dem Rücken hängt an einem Strick der
-Diebessack (er wächst mit der Beute), in der rechten Hand eine kleine Spitzhacke, in der linken – wenn er eine gestohlen hat – eine
-Fackel, deren Flamme glüht (gelb, blau oder grün, je nach Fackel).
+Diebessack (er wächst mit der Beute), im Gürtel steckt eine kleine Spitzhacke (zum Graben nimmt er sie in die rechte Hand), in der
+linken trägt er – wenn er eine gestohlen hat – eine Fackel, deren Flamme glüht (gelb, blau oder grün, je nach Fackel).
 
-Knochen (für KoboldModel in Java): body → head → <seite>_ear, cap → cap_tip → cap_end; body → <seite>_arm → <seite>_forearm (rechts
-mit pick, links mit torch → torch_fire | torch_soul | torch_copper); body → <seite>_leg → <seite>_shin; body → sack, strap;
-body → tail → tail_end.
+Knochen (für KoboldModel in Java): body → head → <seite>_ear, cap → cap_tip → cap_mid → cap_end; body → <seite>_arm →
+<seite>_forearm (rechts mit pick, links mit torch → torch_fire | torch_soul | torch_copper); body → pick_belt (die Hacke im Gürtel);
+body → <seite>_leg → <seite>_shin; body → sack, strap; body → tail → tail_end.
 """
 from __future__ import annotations
 
@@ -65,9 +65,12 @@ def build() -> Model:
     m.cube("head", (-3.5, -5.0, -3.0), (7.0, 5.0, 5.5), "head")
     m.cube("head", (-0.5, -2.75, -3.75), (1.0, 1.25, 0.75), "nose")
     for side, sx in (("right", -1), ("left", 1)):
+        # große, spitze Fledermausohren: in drei Stufen vom breiten Grund am Kopf zur Spitze oben außen
         ear = f"{side}_ear"
-        m.bone(ear, "head", pivot=(3.25 * sx, -2.75, -0.5), rotation=(0, -20 * sx, -24 * sx))
-        m.cube(ear, (0 if sx > 0 else -4.5, -3.5, -0.25), (4.5, 5.0, 0.5), "ear")
+        m.bone(ear, "head", pivot=(3.25 * sx, -2.5, -0.5), rotation=(0, -20 * sx, -24 * sx))
+        for k, (start, length, y0, h) in enumerate(((0.0, 3.0, -2.0, 3.5), (2.5, 2.0, -2.75, 3.0), (4.0, 1.5, -3.5, 2.0))):
+            x0 = start if sx > 0 else -(start + length)
+            m.cube(ear, (x0, y0, -0.25), (length, h, 0.5), "ear", tag=f"ear{k}")
 
     # die rote Zipfelmütze: Krempe, flaches Kopfteil und drei Glieder des Zipfels, der nach hinten und zur Seite fällt; am Ende ein
     # Messingglöckchen
@@ -91,17 +94,20 @@ def build() -> Model:
         m.bone(fore, arm, pivot=(0, 2.0, 0), rotation=(-20, 0, 0))
         m.cube(fore, (-0.5, 0, -0.5), (1.0, 2.5, 1.0), "arm")
         m.cube(fore, (-0.75, 2.0, -0.75), (1.5, 1.5, 1.5), "hand")
-    # rechts die kleine Spitzhacke (der Stiel nach vorn, das Eisen quer)
+    # die kleine Spitzhacke: zum Graben in der rechten Hand (der Stiel nach vorn, das Eisen quer), sonst hinten im Gürtel
     m.bone("pick", "right_forearm", pivot=(0, 2.75, 0))
     m.cube("pick", (-0.25, -0.25, -3.75), (0.5, 0.5, 5.0), "wood")
     m.cube("pick", (-0.25, -2.0, -4.25), (0.5, 4.0, 0.5), "iron")
-    # links die gestohlene Fackel (der Stiel nach vorn und ein wenig nach außen – bei angewinkeltem Unterarm steht sie aufrecht neben
-    # dem Kopf), die Flamme je nach Fackel
-    m.bone("torch", "left_forearm", pivot=(0, 2.75, 0), rotation=(0, -25, 0))
-    m.cube("torch", (-0.25, -0.25, -3.25), (0.5, 0.5, 4.0), "stick")
+    m.bone("pick_belt", "body", pivot=(-2.95, -1.0, 0.6), rotation=(-12, 0, 16))
+    m.cube("pick_belt", (-0.25, -3.75, -0.25), (0.5, 5.0, 0.5), "wood")
+    m.cube("pick_belt", (-2.0, -4.25, -0.25), (4.0, 0.5, 0.5), "iron", tag="belt")
+    # links die gestohlene Fackel, mitten in der Faust gepackt (KoboldModel hält sie aufrecht, wie auch der Arm schwingt), oben die
+    # Flamme je nach Fackel
+    m.bone("torch", "left_forearm", pivot=(0, 2.75, 0))
+    m.cube("torch", (-0.25, -3.5, -0.25), (0.5, 4.5, 0.5), "stick")
     for name, mat in (("torch_fire", "flame"), ("torch_soul", "soul_flame"), ("torch_copper", "copper_flame")):
-        m.bone(name, "torch", pivot=(0, 0, -3.25))
-        m.cube(name, (-0.5, -0.5, -1.25), (1.0, 1.0, 1.25), mat)
+        m.bone(name, "torch", pivot=(0, -3.5, 0))
+        m.cube(name, (-0.75, -1.5, -0.75), (1.5, 1.5, 1.5), mat)
 
     # kurze, nackte Beine mit Krallenfüßen
     for side, sx in (("right", -1), ("left", 1)):
@@ -204,37 +210,18 @@ def _nose(ctx: Ctx):
     return pick(ctx.pal["skin"], _skin_v(ctx, 0.62))
 
 
-def _ear_shape(ax: float, ay: float) -> float:
-    """Wie weit ein Punkt im Fledermausohr liegt (< 0 außerhalb, sonst Abstand zum Rand 0..): breit am Kopf, spitz nach oben außen."""
-    top = 0.42 * (1.0 - ax) ** 1.2                                  # Oberkante: vom Kopf zur Spitze hinauf
-    bottom = 1.0 - 0.92 * ax ** 1.4                                 # Unterkante: weit geschwungen zur Spitze
-    if ax > 0.97:
-        return -1.0
-    return min(ay - top, bottom - ay)
-
-
 def _ear(ctx: Ctx):
-    """Große, spitze Fledermausohren: innen rosig mit Adern, außen Haut, der Rand heller; außerhalb der Form durchsichtig."""
-    lx, ly, _ = ctx.local
-    ox, oy, _ = ctx.cube.origin
-    sw, sh, _ = ctx.cube.size
-    ax = (lx - ox) / sw                                             # 0..1 quer über das Ohr
-    if ox < 0:
-        ax = 1.0 - ax                                               # 0 = am Kopf, 1 = Spitze
-    ay = (ly - oy) / sh                                             # 0 oben, 1 unten
-    d = _ear_shape(ax, ay)
-    if ctx.face in ("front", "back") and d < 0.0:
-        return None
-    if ctx.face not in ("front", "back"):
-        return pick(ctx.pal["skin"], 0.45)
-    if d < 0.09:
-        return pick(ctx.pal["skin"], 0.6)                           # heller Rand
+    """Große, spitze Fledermausohren: innen rosig mit dunklen Adern und hellem Rand, außen Haut; zur Spitze hin dunkler."""
+    stage = int(ctx.cube.tag[-1]) if ctx.cube.tag.startswith("ear") else 0
     if ctx.face == "front":
-        v = 0.42 + min(d, 0.3) * 0.6
-        if abs(math.sin(ax * 7.0 - ay * 3.0)) < 0.16 and d > 0.12:
-            v -= 0.16                                               # Adern
+        edge = ctx.t == 0 or ctx.t == ctx.h - 1 or (stage == 2 and ctx.s in (0, ctx.w - 1))
+        if edge:
+            return pick(ctx.pal["skin"], 0.58 - stage * 0.06)       # heller Rand
+        v = 0.5 - stage * 0.08 + (hash01(ctx.u, ctx.v, 318) - 0.5) * 0.08
+        if (ctx.s + ctx.t) % 4 == 0 and stage < 2:
+            v -= 0.14                                               # Adern
         return pick(ctx.pal["inner"], v)
-    return pick(ctx.pal["skin"], _skin_v(ctx, 0.45))
+    return pick(ctx.pal["skin"], _skin_v(ctx, 0.47 - stage * 0.05))
 
 
 def _cap(ctx: Ctx):
@@ -362,27 +349,29 @@ def _wood(ctx: Ctx):
 
 def _iron(ctx: Ctx):
     """Das Eisen der Hacke: zur Mitte dunkler, die Spitzen blank."""
-    rt = _rt(ctx)
-    v = 0.4 + _LIT[ctx.face] + abs(rt - 0.5) * 0.7
-    if ctx.face in ("top", "bottom"):
+    along_ = _rs(ctx) if ctx.cube.tag == "belt" else _rt(ctx)
+    v = 0.4 + _LIT[ctx.face] + abs(along_ - 0.5) * 0.7
+    if ctx.face in (("west", "east") if ctx.cube.tag == "belt" else ("top", "bottom")):
         v = 0.75
     return pick(ctx.pal["iron"], v)
 
 
 def _stick(ctx: Ctx):
     """Der Fackelstiel: Holz, oben verkohlt."""
-    lz = ctx.local[2]
-    if lz < -2.5:
+    ly = ctx.local[1]
+    if ly < -2.75:
         return pick(ctx.pal["wood"], 0.08)
     return pick(ctx.pal["wood"], 0.5 + _LIT[ctx.face] + _n(ctx, 2.0, 313) * 0.1)
 
 
 def _flame(key: str):
     def paint(ctx: Ctx):
-        lz = ctx.local[2]
-        rel = min(1.0, max(0.0, -lz / 1.25))                        # 0 am Stiel, 1 an der Spitze
+        ly = ctx.local[1]
+        rel = min(1.0, max(0.0, -ly / 1.5))                         # 0 am Stiel, 1 an der Spitze
         core = ctx.face in ("west", "east", "front", "back") and abs(_rs(ctx) - 0.5) < 0.3
-        v = 0.95 - rel * 0.45 + (0.05 if core else -0.1) + (hash01(ctx.u, ctx.v, 314) - 0.5) * 0.1
+        v = 0.84 - rel * 0.42 + (0.08 if core else -0.12) + (hash01(ctx.u, ctx.v, 314) - 0.5) * 0.1
+        if ctx.face in ("west", "east", "front", "back") and rel > 0.66 and not core:
+            return None                                             # die Spitze züngelt schmaler
         if ctx.face == "bottom":
             v = 0.5
         col = pick(ctx.pal[key], v)
