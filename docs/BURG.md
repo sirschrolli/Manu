@@ -1004,3 +1004,51 @@ dann frei auf ihrem Grab, mit Helm, ohne Beute, auf das Ziel), `necromancer_harv
 `necromancer_blink` (danach gut sechs Blöcke fort), `necromancer_graveyard` (der Nekromant schläft im Ritualkreis, Heimplatz, kennt alle
 Gräber; Grabhügel und Platz über jedem Grab; eine Truhe, ein Schild) und bei den Mini-Bossen `necromancer_raise`, `…_bolt`, `…_grasp`.
 Vorführung: `necromancer`.
+
+## Der Zyklop (3.5.1)
+
+**Das Wesen** `entity/miniboss/CyclopsEntity` (`registry/Foes`: `cyclops`, Kategorie Monster, 1,8 × 3,7, Augenhöhe 3,35, nicht im
+Friedlichen; Spawn-Ei im Reiter „Legenden“) ist ein `Monster` und `MiniBoss` (`MiniBossCore`, gelbe Leiste, 120 Erfahrung): Leben 240,
+Rüstung 6 (Härte 2), Keule 12 (Rückstoß 1,6, Reichweite `getAttackBoundingBox(1.7)`), Tempo 0,25 (Rage 0,29), Rückstoßfestigkeit 0,9,
+Schritthöhe 1,5; nicht in `c:bosses`. Nahkampf (`MeleeAttackGoal`) nur wach, sehend und ohne laufende Kunst. Synchron `DATA_AWAKE`,
+`DATA_ENRAGED`, `DATA_BLIND` und `DATA_POSE` (Brocken stemmen, Wurf, Keule über dem Kopf, Zugreifen, Halten, Stampfen); Ereignisse 124
+(Hieb) und 125 (Schlag in den Boden). **Künste** (`MiniSpecial`): `boulder` (Felswurf, Gewicht 5, 5 bis 26 Blöcke mit Sicht): ein
+`TrollBoulderEntity` aus dem Gestein unter ihm (`rockFrom`), 24 Takte in der hoch erhobenen Linken (`boulderHold` – `TrollBoulderEntity`
+fragt seit 3.5.1 den Zyklopen, wo er den Brocken hält, und trifft ihn nie), dann im Bogen (1,2) dorthin, wo das Ziel in 8 Takten sein wird;
+12 Schaden, in Rage zerspringt er (`setSplit`); bricht die Kunst ab, zerschellt der Brocken in der Hand. `smash` (Keulenschlag, Gewicht 5,
+unter 5,9 Blöcken): er dreht sich zum Ziel, der Einschlag liegt dann 3,2 Blöcke vor ihm fest (Warnkreis 2,2, 20 Takte); 6 Takte vorher
+Ereignis 125 (die Keule fällt in 0,3 s), dann 13 Schaden, Stoß, Langsamkeit II 2 Sekunden, Schockwelle und drei Risse (`SpellFx FISSURE`).
+`grab` (Zupacken, Gewicht 4, unter 4,2 Blöcken, das Ziel höchstens 2 über ihm): nach 10 Takten greift er (2,4 um einen Punkt 1,9 vor ihm;
+nur Wesen unter 2,6 Höhe); wer gefasst ist, wird jeden Takt vor sein Auge gesetzt (`holdPoint`: die Augen des Opfers auf seiner
+Augenhöhe), 3 Schaden beim Zugriff, je 5 nach 16 und 32 Takten, nach 56 Takten wird er fortgeschleudert; greift er daneben, ist die Kunst
+nach 22 Takten vorbei (`duration()` überschrieben). `rockfall` (Felsregen, nur in Rage, Gewicht 3, unter 20 Blöcken): fünf Warnkreise (1,4)
+um das Ziel (einer genau darunter), zweimal Stampfen (Ereignis 125, Schockwelle), ab Takt 10 alle 2 Takte ein Brocken aus 9 Blöcken Höhe
+(`TrollBoulderEntity.drop`, 7 Schaden). **Das Auge** (`hitsEye`): ein Geschoss, dessen Einschlag (Schnitt mit der um 0,3 vergrößerten
+Hülle) vor ihm liegt, das auf ihn zufliegt und höchstens 0,6 neben der Augenhöhe (3,38) einschlägt; ein Hieb dessen, den er gepackt hält;
+oder ein Hieb von vorn, wenn die Augen des Angreifers höchstens 0,9 von seinem Auge entfernt sind (von einem Felsen herab). Dann – wach,
+sehend und nicht auf der Hut – `blind`: 140 Takte, er lässt los, die Kunst bricht ab (`MiniBossCore.interrupt`, neu), Erfolg
+`adventure/nobody` für den Spieler. Geblendet hält der Kern ihn an (`hold`), er taumelt (alle 20 bis 35 Takte ein Ziel 2,5 bis 5,5 Blöcke
+weit, höchstens 14 von daheim), schlägt alle 32 Takte um sich (0,8 × Keule, wer vor ihm steht), nimmt doppelten Schaden; danach ist er noch
+300 Takte auf der Hut. Eigene Klänge (`tools/audio/creature_sounds.py`, eine tiefe, langsame Riesenstimme: `entity.cyclops.ambient`,
+`…snore`, `…roar`, `…hurt`, `…blind`, `…death`, `…step`, `…throw`). Beute: Hammelfleisch, weiße Wolle, Leder, Goldmünzen, selten ein
+Edelstein, `hearts(1)`. **Das Bild** `CyclopsRenderer` (Geometrie `tools/entitygen/models/cyclops.py`, 56 Quader, 256 × 128 bei doppelter
+Auflösung; Leuchtbild für die Iris): das Lid (zu im Schlaf und geblendet, sonst blinzelt er), im Schlaf sitzend (Beine vor, Kopf auf der
+Brust, die Keule am Boden, Atemwölkchen), beim Erwachen steht er auf; schwerer Gang, Haltungen der Künste, geblendet die Linke auf dem
+Auge, der Kopf im Nacken, die Keule blind schwingend, Tränen. Bossleiste `cyclops` (Bildnis aus `tools/bossbar_textures.py`, Erde mit Staub
+und Glitzer). **Die Zyklopeninsel** `worldgen/site/CyclopsIsle` (`SiteKind.CYCLOPS_ISLE`, `TOP_LAYER_MODIFICATION`; Verteilung 44/14;
+Merkmal `has_site/cyclops_isle`: Ozean, kalter und lauer Ozean, je auch tief; Platz über `Kit.openWater` (24 rings mindestens 5 tief);
+`/kaw structure zyklopeninsel`, Boss `zyklop`): eine Insel (Halbachsen 17 × 15) vom Meeresgrund herauf (Säulen, deren Grund schon höher
+liegt, bleiben unberührt) – Strand, Wiese, ein flacher Hof vor der Höhle mit einem Pfad zum Strand, der Felshügel (Halbachsen 11 × 9,5, bis
+15 hoch, schroff, mit einem Nebenbuckel) aus Stein, Andesit, Tuff, Bruchstein und bemoostem Bruchstein, Gras- und Moosflecken, Büsche. Die
+Höhle (Ellipsoid 7,5 × 7,5 × 6,5, Mund nach Süden, Rauchschacht über dem Feuer): Lagerfeuer im Ring aus Bruchsteinstufen, der Spieß (eine
+Kette zwischen zwei Fichtenpfählen), der Pferch (Gatter nach Osten, Heu) mit drei Schafen (eins schwarz) – zwei weitere grasen draußen –,
+das Strohlager mit Teppichen, ein Fellpolster aus weißer Wolle hinter seinem Sitz, Fässer, ein Kessel „Milch“ (Pulverschnee), Knochen und
+die Truhe `chests/site/cyclops_cave` (Münzen, selten ein Herzkristall, ein altes Schwert, ein Kettenhelm oder ein Dreizack, Wein,
+Hammelfleisch, Wolle, Gold, ein Kompass, eine Nautilusschale, manchmal ein verzaubertes Buch); draußen der Türstein, Felsen und fünf
+Klippen im Wasser, zwei Olivenbäume (Eiche mit Blasseichenlaub), das gekenterte Boot (Fichtenstufen, Ruder, Schädel, Knochen) und das
+Schild (`sign.kingdomsatwar.cyclops_isle.1` bis `.3`). Der Zyklop schläft auf seinem Sitz am Feuer (Heimplatz). Erfolge
+`adventure/cyclops_isle`, `adventure/nobody` (aus `blind` vergeben) und `bosses/cyclops` (bei den Mini-Bossen). Spieltests
+`cyclops_blind_arrow` (ein Pfeil in den Rücken blendet nicht, einer ins Auge schon; geblendet doppelter Schaden; nach 140 Takten sieht er
+wieder und ist auf der Hut), `cyclops_blind_grab` (gepackt auf Augenhöhe gehalten, ein Hieb aus der Faust blendet ihn und befreit),
+`cyclops_isle` (der Zyklop schläft auf dem Sitz, Heimplatz, Platz über ihm, das Feuer brennt, der Eingang ist frei, eine Truhe, ein Schild,
+Schafe im Pferch, fester Strand) und bei den Mini-Bossen `cyclops_boulder`, `…_smash`, `…_grab`, `…_rockfall`. Vorführung: `cyclops`.

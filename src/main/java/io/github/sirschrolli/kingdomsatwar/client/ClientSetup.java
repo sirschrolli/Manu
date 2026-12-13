@@ -104,6 +104,7 @@ public final class ClientSetup {
         event.registerLayerDefinition(ModModelLayers.CAVE_TROLL, CaveTrollGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.MINOTAUR, io.github.sirschrolli.kingdomsatwar.client.model.geom.MinotaurGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.NECROMANCER, io.github.sirschrolli.kingdomsatwar.client.model.geom.NecromancerGeometry::createLayer);
+        event.registerLayerDefinition(ModModelLayers.CYCLOPS, io.github.sirschrolli.kingdomsatwar.client.model.geom.CyclopsGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.LINDWORM, LindwormGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.WEREWOLF, io.github.sirschrolli.kingdomsatwar.client.model.geom.WerewolfGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.VAMPIRE, io.github.sirschrolli.kingdomsatwar.client.model.geom.VampireGeometry::createLayer);
@@ -356,6 +357,8 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.MINOTAUR.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.miniboss.MinotaurRenderer::new);
         event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Foes.NECROMANCER.get(),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.miniboss.NecromancerRenderer::new);
+        event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Foes.CYCLOPS.get(),
+                io.github.sirschrolli.kingdomsatwar.client.renderer.miniboss.CyclopsRenderer::new);
         // das Spiegelbild (3.2.2)
         event.registerEntityRenderer(ModEntities.MIRROR_IMAGE.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.mirror.MirrorImageRenderer::new);
         event.registerEntityRenderer(ModEntities.TROLL_BOULDER.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.miniboss.TrollBoulderRenderer::new);

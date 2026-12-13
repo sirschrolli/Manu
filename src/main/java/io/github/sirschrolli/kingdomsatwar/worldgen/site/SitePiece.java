@@ -148,6 +148,7 @@ public class SitePiece extends StructurePiece {
             case GHOST_VILLAGE -> GhostVillage.build(b, this);
             case BASILISK_WELL -> BasiliskWell.build(b, this);
             case GRAVEYARD -> Graveyard.build(b, this);
+            case CYCLOPS_ISLE -> CyclopsIsle.build(b, this);
             default -> Wonders.build(this.kind, b, this);
         }
         b.finish();

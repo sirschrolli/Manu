@@ -50,7 +50,7 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               spore_puffer, shroom_walker, fungal_colossus, mycelium_mother,
                               clockwork_soldier, gear_roller, brass_sentinel, clockmaker,
                               basilisk, mimic, kobold, yeti, mammoth, giant_turtle, centaur, truffle_pig, bloodhound,
-                              carrier_pigeon, necromancer)
+                              carrier_pigeon, necromancer, cyclops)
 from entitygen.paint import paint_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -684,6 +684,12 @@ def main():
                 "Knochenhand), der Totenstab mit gehörntem Schädel und grünem Feuer (staff, horn_<l/r>, horn_<l/r>_tip, flame), Beine "
                 "(<seite>_leg).",
                 "necromancer", necromancer.PALETTES, preview)
+    write_model(cyclops, "CyclopsGeometry", "Geometrie des Zyklopen Polyphem (3.5.1): Becken mit Schaffellschurz und Ledergurt (hips), "
+                "vorgebeugter Rumpf mit Brust, Bauch und Riemen (body), Kopf mit dem einen Auge, Brauenwulst, Nase, Ohren, Mähne und "
+                "Backenbart (head), das Lid (eyelid; nur sichtbar, wenn das Auge zu ist), Unterkiefer mit Hauern und Bart (jaw), Arme "
+                "(<seite>_arm, <seite>_forearm; links das Schulterfell, rechts ein Bronzering), die Keule (club), Beine (<seite>_leg, "
+                "<seite>_shin) mit nackten Füßen.",
+                "cyclops", cyclops.PALETTES, preview)
 
 
 # die Gegner der Dungeons (3.2.11): Modul, Klasse, Beschreibung

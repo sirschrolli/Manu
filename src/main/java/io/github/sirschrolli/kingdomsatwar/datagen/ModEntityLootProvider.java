@@ -795,6 +795,14 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
                 .withPool(chance(Items.SKELETON_SKULL, 0.25f))
                 .withPool(rare(ModItems.GEMSTONE.get(), 0.4f, 0.05f))
                 .withPool(hearts(1)));
+        // Polyphem, der Zyklop (3.5.1): Hammelfleisch und Wolle seiner Herde, Leder, ein wenig Gold, selten ein Edelstein
+        this.add(io.github.sirschrolli.kingdomsatwar.registry.Foes.CYCLOPS.get(), LootTable.lootTable()
+                .withPool(drop(Items.MUTTON, 2, 4))
+                .withPool(drop(Items.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE), 1, 3))
+                .withPool(drop(Items.LEATHER, 1, 3))
+                .withPool(material(ModItems.GOLD_COIN.get(), 1, 2))
+                .withPool(rare(ModItems.GEMSTONE.get(), 0.4f, 0.05f))
+                .withPool(hearts(1)));
         // das Spiegelbild (3.2.2): was es führt, ist nur eine Abschrift und zerspringt mit ihm; manchmal bleibt eine Scherbe
         this.add(ModEntities.MIRROR_IMAGE.get(), LootTable.lootTable()
                 .withPool(chance(io.github.sirschrolli.kingdomsatwar.registry.Mirrors.MIRROR_SHARD.get(), 0.5f)));

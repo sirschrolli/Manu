@@ -783,6 +783,16 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> PIGEON_FLAP = register("entity.carrier_pigeon.flap");
     public static final DeferredHolder<SoundEvent, SoundEvent> PIGEON_HURT = register("entity.carrier_pigeon.hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> PIGEON_DEATH = register("entity.carrier_pigeon.death");
+    // der Zyklop (3.5.1): Brummen und Schnüffeln, Schnarchen im Schlaf, das Gebrüll beim Erwachen, Schmerz, der Schrei, wenn er
+    // geblendet ist, Tod, schwere Schritte und das gepresste Ächzen beim Wurf
+    public static final DeferredHolder<SoundEvent, SoundEvent> CYCLOPS_AMBIENT = register("entity.cyclops.ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CYCLOPS_SNORE = register("entity.cyclops.snore");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CYCLOPS_ROAR = register("entity.cyclops.roar");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CYCLOPS_HURT = register("entity.cyclops.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CYCLOPS_BLIND = register("entity.cyclops.blind");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CYCLOPS_DEATH = register("entity.cyclops.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CYCLOPS_STEP = register("entity.cyclops.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CYCLOPS_THROW = register("entity.cyclops.throw");
 
     private ModSounds() {}
 

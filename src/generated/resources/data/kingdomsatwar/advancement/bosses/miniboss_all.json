@@ -73,6 +73,18 @@
       },
       "trigger": "minecraft:player_killed_entity"
     },
+    "cyclops": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:cyclops"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
     "fungal_colossus": {
       "conditions": {
         "entity": {
@@ -329,6 +341,9 @@
     ],
     [
       "necromancer"
+    ],
+    [
+      "cyclops"
     ]
   ],
   "sends_telemetry_event": true

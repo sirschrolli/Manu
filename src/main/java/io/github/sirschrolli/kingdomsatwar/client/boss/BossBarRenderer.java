@@ -284,6 +284,9 @@ public final class BossBarRenderer {
         // der Nekromant (3.5.0): grüner Totenrauch zieht um den Rahmen, Seelenfunken glimmen
         STYLES.put("necromancer", style("necromancer", 0x5CFF7A, rage, new Motes(Drift.SMOKE, 2.6f, 0x5CFF7A, 0x1A8A3A, 0xE8FFE8),
                 new Motes(Drift.TWINKLE, 1.0f, 0xE8FFE8, 0x9CFFB0)));
+        // der Zyklop (3.5.1): Staub und Steinchen rieseln vom Fels, das Bernstein seines Auges funkelt
+        STYLES.put("cyclops", style("cyclops", 0xF0B040, rage, new Motes(Drift.DUST, 2.0f, 0xE0D4BC, 0x8A7A64),
+                new Motes(Drift.GLITTER, 1.0f, 0xFFF0C0, 0xF0B040)));
     }
 
     private static Style style(String key, int color, float[] phases, Motes... motes) {

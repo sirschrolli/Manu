@@ -3857,6 +3857,138 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.chorus_maw.teleport"
   },
+  "entity.cyclops.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/cyclops_ambient1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/cyclops_ambient2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/cyclops_ambient3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/cyclops_ambient4",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.cyclops.ambient"
+  },
+  "entity.cyclops.blind": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/cyclops_blind1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/cyclops_blind2",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.cyclops.blind"
+  },
+  "entity.cyclops.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/cyclops_death1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/cyclops_death2",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.cyclops.death"
+  },
+  "entity.cyclops.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/cyclops_hurt1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/cyclops_hurt2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/cyclops_hurt3",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.cyclops.hurt"
+  },
+  "entity.cyclops.roar": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/cyclops_roar1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/cyclops_roar2",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.cyclops.roar"
+  },
+  "entity.cyclops.snore": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/cyclops_snore1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/cyclops_snore2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/cyclops_snore3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.cyclops.snore"
+  },
+  "entity.cyclops.step": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/cyclops_step1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/cyclops_step2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/cyclops_step3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/cyclops_step4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.cyclops.step"
+  },
+  "entity.cyclops.throw": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/cyclops_throw1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/cyclops_throw2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/cyclops_throw3",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.cyclops.throw"
+  },
   "entity.deer.ambient": {
     "sounds": [
       {

@@ -250,6 +250,11 @@ public final class MiniBossCore {
         this.global = Math.max(this.global, ticks);
     }
 
+    /** Bricht den laufenden besonderen Angriff ab (er ist dann wie nach einem vollendeten erst eine Weile wieder bereit). */
+    public void interrupt(ServerLevel level) {
+        this.stopSpecial(level);
+    }
+
     // =====================================================================================
     // Schlaf
     // =====================================================================================

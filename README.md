@@ -8,6 +8,12 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.5.1 – Der Zyklop.** Draußen im offenen Meer liegen jetzt einsame **Zyklopeninseln**: Strand, Wiese, knorrige Olivenbäume,
+> Felsbrocken bis weit ins Wasser – und ein Felshügel mit einer **Höhle**. Darin brennt ein Feuer unter dem Rauchloch, Schafe stehen im
+> Pferch, und am Feuer sitzt **Polyphem, der Zyklop**, und schläft. Geweckt **wirft er Felsen**, schmettert seine Keule in den Boden,
+> packt sich, wer ihm zu nahe kommt, und lässt in Rage Felsen regnen. Sein **eines Auge** ist seine Schwäche: ein Pfeil, ein Dreizack
+> oder ein Schneeball hinein – und er ist **geblendet**, taumelt heulend umher und nimmt **doppelten Schaden**.
+>
 > **3.5.0 – Der Nekromant.** In den Wäldern, der Taiga, auf Ebenen und im Nebelmoor liegen jetzt vergessene **Totenäcker**: eine
 > verfallene Mauer, ein Tor mit Seelenlaternen, Gräberreihen und im Norden eine **Gruft** aus Tiefenschiefer. Davor steht im
 > Ritualkreis **Malachor, der Nekromant**, über seinen Stab gebeugt – und wer ihn weckt, gegen den **erhebt sich der ganze Friedhof**:
@@ -789,6 +795,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Der Zyklop und die Zyklopeninsel** (seit 3.5.1): Polyphem, der Zyklop – ein Riese von gut dreieinhalb Blöcken mit sonnengegerbter Haut, einem großen, bernsteingelben Auge mitten in der Stirn (mit Lid: zu im Schlaf und geblendet), schwerem Brauenwulst, Hauern, wildem Bart, Schaffellschurz, Lederriemen und einer knorrigen Keule aus Olivenholz (eigenes Modell, eigene Stimme); Mini-Boss mit eigener Bossleiste, 240 Lebenspunkte; sitzt schlafend am Feuer in seiner Höhle auf der **Zyklopeninsel** (offenes Meer: Ozean, tiefer Ozean, kalter und lauer Ozean; Strand, Wiese, Olivenbäume, Felsbrocken im Wasser, der Felshügel mit der Höhle – Feuer mit Spieß unter dem Rauchloch, Schafpferch, Strohlager, Fässer, ein Kessel Milch, die Truhe mit dem, was von den Seefahrern blieb –, der große Stein am Eingang, ein gekentertes Boot und ein Warnschild; `/kaw structure zyklopeninsel`); **Felswurf** (ein Brocken hoch in der Linken, im Bogen geschleudert), **Keulenschlag** (Warnkreis, dann Risse im Boden), **Zupacken** (er hebt seine Beute vor sein Auge, drückt zu und schleudert sie fort) und in Rage der **Felsregen**; **das Auge**: ein Pfeil, ein Dreizack oder ein Schneeball von vorn ins Auge oder ein Hieb ins Gesicht (aus seiner Faust oder von einem Felsen herab) blendet ihn sieben Sekunden lang – er lässt los, taumelt heulend umher, schlägt blind um sich und nimmt **doppelten Schaden**, danach ist er eine Weile auf der Hut; Erfolge *Die einsame Insel*, *Mein Name ist Niemand* (ihn blenden) und *Der Riese fällt* | ✅ fertig |
 | **Der Nekromant und der Totenacker** (seit 3.5.0): Malachor, der Nekromant – ein großer, hagerer Totenbeschwörer in schwarzvioletter Robe mit grün glimmenden Runen, Rippenpanzer, Schulterschädeln, Knochenkrone auf der Kapuze, aschfahlem Gesicht mit grün glühenden Augen, einer Knochenhand und dem Totenstab mit gehörntem Schädel und grünem Feuer (eigenes Modell); Mini-Boss mit eigener Bossleiste, 180 Lebenspunkte, Untoter; schläft im Ritualkreis vor der Gruft des **Totenackers** (dunkler Wald, Blasser Garten, Wald, Birkenwald, Taiga, alte Kiefern-Taiga, Ebene, Nebelmoor; verfallene Mauer, Tor mit Seelenlaternen, Kiesweg, 26 Gräber, tote Bäume, die Gruft aus Tiefenschiefer mit Sarkophag und Grabbeigaben; `/kaw structure totenacker`); hält Abstand und zaubert: **Totenruf** (die Toten steigen aus den Gräbern nahe seinem Ziel – Gerippe mit Bögen und Wiedergänger mit alten Helmen, ohne Beute), **Seelenblitz** (drei Kugeln grünen Totenfeuers: Verdorren, Schwäche), **Griff der Toten** (Knochenhände aus dem Boden halten fest), **Schattenschritt** (fort von dem, der ihm zu nahe kommt) und in Rage die **Seelenernte** (er schwebt und heilt sich an seinen Toten); mit ihm vergehen die Toten; eigenes grünes Totenfeuer; Erfolge *Wo die Toten schlafen* und *Zurück ins Grab* | ✅ fertig |
 | **Brieftaube** (seit 3.4.9): eine rundliche Taube mit voller Brust, kleinem Kopf, schlankem Schnabel mit weißer Wachshaut, orangen Augen, grün und violett schillerndem Hals, langen spitzen Flügeln und korallenroten Füßen (eigenes Modell; drei Färbungen: blaugrau mit zwei schwarzen Flügelbinden und dunkler Schwanzbinde, weiß, rotgehämmert); 6 Lebenspunkte (zahm 10); in Trupps von zwei bis vier auf der Ebene, der Sonnenblumenebene und der Bergwiese; pickt, gurrt mit geblähtem Kropf, nickt beim Gehen und fliegt mit klatschenden Flügeln auf; geduckt mit Körnern gezähmt (jede dritte Handvoll im Schnitt) trägt sie einen blauen Fußring, folgt ihrem Herrn und sitzt auf Befehl; mit Papier, Buch und Feder, einem beschriebenen Buch, einer Karte oder einem Bündel in der Hand öffnet ein Rechtsklick das Fenster der **Taubenpost** (die Mitspieler mit Gesicht, Entfernung und Flugzeit): Die Taube nimmt den Brief im Messingröhrchen (das Bündel im Lederbeutel) ans Bein, steigt auf und ist fort; nach dem Flug (gut ein Block je Takt, 5 Sekunden bis 5 Minuten) flattert sie beim Empfänger heran, gibt ihm die Post (Meldung im Chat) und fliegt heim; ist er nicht in der Oberwelt, wartet sie bis zu einem Tag und bringt die Post dann zurück; unterwegs ist sie unverwundbar; eigene Klänge (Gurren, Flügelklatschen, Schmerz, Tod); Erfolge *Gurr!*, *Flieg, kleine Taube!* und *Post für dich!* | ✅ fertig |
 | **Bluthund** (seit 3.4.8): ein großer Spürhund mit tiefer Brust, aufgezogenem Bauch und hoch getragener Säbelrute, einem hoch gewölbten Kopf mit gefurchter Stirn, tief liegenden Augen mit hängendem, rotem Unterlid, langer Schnauze, großer Nase und hängenden Lefzen, einer Wamme unter der Kehle und sehr langen Hängeohren (eigenes Modell; drei Gestalten: schwarzloh mit schwarzem Sattel, Ohren und Scheitel, leberloh, rot); 20 Lebenspunkte (zahm 32), Angriff 5; einzeln oder zu zweit in der Taiga, der verschneiten Taiga und den alten Fichten- und Kiefernwäldern; Fleisch (roh oder gebraten, kein verdorbenes) lockt ihn an, zähmt ihn (jedes vierte Stück im Schnitt), heilt ihn und lässt zahme Hunde Welpen bekommen; zahm trägt er ein Lederhalsband mit Messingring und Marke, folgt seinem Herrn, sitzt auf Rechtsklick mit leerer Hand, wehrt ab, was seinen Herrn angreift, und stellt Banditen in der Nähe (nicht die gefangenen); hält ihm sein Herr einen **Steckbrief** hin, schnüffelt er daran und nimmt die **Fährte der Bande** auf: Mit der Nase am Boden läuft er Stück für Stück zum Lager (findet er keinen Weg, schräg daneben), hinter ihm rostrote Krümel, wartet und bellt, wenn sein Herr mehr als 16 Blöcke zurückbleibt, und schlägt mit tiefem Geläut an, wenn das Lager nah ist; ist die Jagd vorbei (Hauptmann besiegt oder gefangen, Kopfgeld ausgezahlt), ist die Fährte kalt; die Stimme eines großen Wolfs, tiefer, dazu zwei eigene Klänge (Geläut, Schnüffeln); Erfolge *Treuer Spürhund*, *Auf der Fährte* und *Gestellt!* | ✅ fertig |
@@ -880,6 +887,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Der Zyklop (3.5.1): die Zyklopeninsel im Meer – Strand, Olivenbäume, Klippen und der Felshügel mit der Höhle; die Höhle von innen mit Feuer und Spieß, Schafpferch, Strohlager und einem Kessel Milch; Polyphem schläft am Feuer, die Keule neben sich; erwacht, mit seinem einen bernsteingelben Auge; der Felswurf – ein Brocken hoch über dem Kopf; der Keulenschlag mit Rissen im Boden; das Zupacken – ein Ritter vor sein Auge gehoben; der Felsregen in Rage; geblendet, die Hand auf dem Auge, die Keule blind schwingend](docs/bilder/zyklop_3_5_1.jpg)
 ![Der Nekromant (3.5.0): der Totenacker im dunklen Wald bei Sonnenuntergang – Mauer, Tor, Gräberreihen, tote Bäume und die Gruft; Malachor schläft im Ritualkreis, über seinen Stab gebeugt; erwacht vor der Gruft, mit grün glühenden Augen und der Knochenkrone; der Totenruf – ein Wiedergänger mit altem Helm wühlt sich aus dem Grab, Malachor hebt den Stab gen Himmel; der Seelenblitz aus grünem Totenfeuer; Knochenhände brechen unter einem Ritter hervor; die Seelenernte; seine Bossleiste; die Gruft von innen mit Sarkophag, Kerzen und Urnen](docs/bilder/nekromant_3_5_0.jpg)
 ![Die Brieftaube (3.4.9): ein Trupp Tauben auf einer Blumenwiese vor dem Taubenschlag – sie picken, zwei sitzen auf dem Flugbrett, eine fliegt heran; das Gesicht mit dem orangen Auge, der weißen Wachshaut und dem schillernden Hals; die drei Färbungen auf einem Zaun – blaugrau, weiß, rotgehämmert; aus eigener Sicht mit Körnern, Herzen über der Taube; das Fenster der Taubenpost mit den Mitspielern, ihrer Entfernung und der Flugzeit; der Abflug am Taubenschlag mit dem Briefröhrchen am Bein; die Ankunft beim Empfänger, die Meldung im Chat; eine weiße Taube mit dem Beutelchen am Bein; der Taubenschlag im Abendlicht](docs/bilder/brieftaube_3_4_9.jpg)
 ![Der Bluthund (3.4.8): zwei wilde Bluthunde in der Taiga, einer mit der Nase am Boden; das Gesicht mit den Stirnfalten, den tiefen Augen, den Lefzen und den langen Ohren; die drei Gestalten – schwarzloh, leberloh, rot – und ein Welpe; aus eigener Sicht mit Fleisch, Herzen über dem Hund; aus eigener Sicht mit einem Steckbrief, der Hund schnüffelt daran; auf der Fährte, die Nase am Boden, hinter ihm rostrote Krümel; am Lager der Bande schlägt er mit erhobenem Kopf an, die Banditen am Feuer; er geht auf einen Banditen mit einer Axt los; in der Dämmerung sitzt er am Feuer des Lagers](docs/bilder/bluthund_3_4_8.jpg)
@@ -1104,6 +1112,39 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.5.1: Der Zyklop
+
+**Die Zyklopeninsel.** Draußen auf dem offenen Meer (Ozean, tiefer Ozean, kalter und lauer Ozean) liegen jetzt einsame Inseln: ein
+heller Sandstrand, eine Wiese mit Gras und Blumen, zwei knorrige Olivenbäume, verstreute Felsbrocken und ein paar Klippen im Wasser.
+Darüber erhebt sich ein schroffer Felshügel mit Moos und Grasflecken – und in ihm eine **Höhle**. Neben dem Eingang liegt der große
+Stein, mit dem der Riese ihn nachts verschließt. Drinnen brennt ein Feuer unter dem Rauchloch, darüber ein Spieß zwischen zwei Pfählen;
+dahinter ein **Schafpferch** mit Gatter und Heu, ein Lager aus Stroh und Teppichen, Fässer, ein Kessel voll Milch, Knochen – und eine
+Truhe mit dem, was von den Seefahrern blieb, die vor dir hier waren (ein alter Helm, ein Schwert oder ein Dreizack, Wein, Hammelfleisch,
+Wolle, Gold, ein Kompass, eine Nautilusschale, manchmal ein verzaubertes Buch, selten ein Herzkristall). Am Strand liegt ein
+gekentertes Boot mit Ruder und Schädel, daneben ein Schild: „Kehr um! Hier haust der Einäugige.“ `/kaw structure zyklopeninsel` findet
+die nächste.
+
+**Polyphem, der Zyklop.** Am Feuer sitzt der Herr der Insel und schläft, die Keule neben sich, den Kopf auf der Brust – ein Riese von
+gut dreieinhalb Blöcken, sonnengegerbt und behaart, mit einem Schurz aus Schaffell, einem Lederriemen über der Brust, Hauern, wildem
+Bart und mitten in der Stirn einem großen **bernsteinfarbenen Auge**, das blinzelt und im Dunkeln glimmt. Er schnarcht. Wer ihm zu nahe
+kommt, den empfängt ein Brüllen – und die gelbe **Bossleiste**.
+
+**Keule und Felsen.** Polyphem kämpft mit der Keule aus Olivenholz, und er hat schwere Fäuste:
+- **Felswurf:** Er reißt einen Brocken aus dem Boden, stemmt ihn mit der Linken hoch über den Kopf und schleudert ihn im Bogen (in Rage
+  zerspringt er im Flug).
+- **Keulenschlag:** Er holt weit über den Kopf aus – ein Warnkreis zeigt, wo die Keule fällt – und schmettert sie in den Boden, dass
+  Risse laufen – wen der Schlag trifft, der kommt nur noch langsam vom Fleck.
+- **Zupacken:** Wer ihm zu nahe kommt, den greift er sich, hebt ihn vor sein Auge, drückt zweimal zu und schleudert ihn fort.
+- **Felsregen** (in Rage): Er stampft und hämmert auf den Boden, und rings um sein Ziel stürzen Felsen vom Himmel – ihre Schatten
+  zeigen, wo.
+
+**Sein Auge.** Polyphem ist zäh (240 Lebenspunkte, Rüstung) – aber er hat nur ein Auge. Ein Pfeil, ein Dreizack oder ein Schneeball
+**von vorn ins Auge**, ein Hieb ins Gesicht (von einem Felsen herab oder aus seiner Faust, wenn er dich gepackt hat) – und er ist
+**geblendet**: Er lässt fallen, was er hält, presst die Hand aufs Auge, taumelt heulend umher und schlägt blind um sich. Sieben Sekunden
+lang trifft ihn jeder Schlag **doppelt**. Danach ist er eine Weile auf der Hut, ehe es wieder gelingt. Pfeile in den Rücken blenden ihn
+nicht. Beute: Hammelfleisch, Wolle, Leder, Goldmünzen, selten ein Edelstein oder ein Herzkristall. Erfolge: *Die einsame Insel* (eine
+Zyklopeninsel finden), *Mein Name ist Niemand* (den Zyklopen blenden) und *Der Riese fällt* (bei den Mini-Bossen).
 
 ### Neu in 3.5.0: Der Nekromant
 
@@ -8565,7 +8606,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    Steppen jagt mit Bögen Monster und verteidigt, wer ihm eine goldene Karotte schenkt), seit 3.4.7 das Trüffelschwein (mit
    Champignons gezähmt gräbt es an den Wurzeln der Bäume Trüffel aus – für den Markt und das Trüffelragout), seit 3.4.8 der
    Bluthund (mit einem Steckbrief folgt er der Fährte einer Bande bis in ihr Lager), seit 3.4.9 die Brieftaube (sie trägt Briefe und
-   Bündel zu Mitspielern und kommt wieder heim), seit 3.5.0 der Nekromant (auf seinem Totenacker ruft er die Toten aus den Gräbern)
+   Bündel zu Mitspielern und kommt wieder heim), seit 3.5.0 der Nekromant (auf seinem Totenacker ruft er die Toten aus den Gräbern),
+   seit 3.5.1 der Zyklop (auf seiner einsamen Insel wirft er Felsen – ein Treffer ins Auge blendet ihn)
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als

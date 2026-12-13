@@ -394,6 +394,20 @@ public class ModChestLootProvider implements LootTableSubProvider {
                 .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
                         .add(LootItem.lootTableItem(Items.BOOK).apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.enchantments)))
                         .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.25f))));
+        // Zyklopenhöhle (3.5.1): was von den Seefahrern blieb – Münzen, eine alte Waffe, Wein (mit dem man ihn betrunken machte),
+        // Hammelfleisch und Wolle seiner Herde
+        this.output.accept(ModLootTables.SITE_CYCLOPS_CAVE, coins(LootTable.lootTable().withPool(crystals(8, 6)), 2, 8, 1, 3, 0.15f)
+                .withPool(pool(1, 1,
+                        item(Items.IRON_SWORD, 3, 1, 1).apply(SetItemDamageFunction.setDamage(ContextFloatProviders.between(0.3f, 0.7f))),
+                        item(Items.CHAINMAIL_HELMET, 2, 1, 1).apply(SetItemDamageFunction.setDamage(ContextFloatProviders.between(0.3f, 0.7f))),
+                        item(Items.TRIDENT, 1, 1, 1).apply(SetItemDamageFunction.setDamage(ContextFloatProviders.between(0.25f, 0.55f)))))
+                .withPool(pool(2, 4, item(ModItems.WINE.get(), 4, 1, 2), item(Items.COOKED_MUTTON, 5, 2, 5),
+                        item(Items.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE), 4, 2, 4),
+                        item(Items.GOLD_NUGGET, 4, 2, 6), item(Items.LEATHER, 3, 1, 3), item(Items.BONE, 3, 2, 4), item(Items.LEAD, 2, 1, 1),
+                        item(Items.NAUTILUS_SHELL, 1, 1, 1), item(Items.COMPASS, 1, 1, 1)))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(LootItem.lootTableItem(Items.BOOK).apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.enchantments)))
+                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.2f))));
         // Hexenbaum: Zutaten der Hexe
         this.output.accept(ModLootTables.SITE_WITCH_TREE, coins(LootTable.lootTable(), 1, 5, 0, 2, 0.05f)
                 .withPool(pool(3, 6, item(Items.GLASS_BOTTLE, 6, 1, 4), item(Items.REDSTONE, 5, 1, 4), item(Items.GLOWSTONE_DUST, 4, 1, 3),

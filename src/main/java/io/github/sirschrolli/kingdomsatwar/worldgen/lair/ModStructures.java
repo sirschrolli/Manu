@@ -555,6 +555,8 @@ public final class ModStructures {
                 case BASILISK_WELL -> spread(42, 14, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_033, castles);
                 // die Totenäcker (3.5.0): selten – in Wäldern, der Taiga, auf Ebenen und im Nebelmoor
                 case GRAVEYARD -> spread(40, 13, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_035, castles);
+                // die Zyklopeninseln (3.5.1): selten – einsam im offenen Meer
+                case CYCLOPS_ISLE -> spread(44, 14, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_037, castles);
                 // die Bauwerke von 2.0 teilen sich je Dimension eine Verteilung (siehe unten)
                 default -> null;
             };

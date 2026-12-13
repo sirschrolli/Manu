@@ -118,7 +118,12 @@ final class MiniBossGameTests {
             // der Nekromant (3.5.0)
             new Case("necromancer_raise", () -> io.github.sirschrolli.kingdomsatwar.registry.Foes.NECROMANCER.get(), "raise", 6.0, Check.MINIONS),
             new Case("necromancer_bolt", () -> io.github.sirschrolli.kingdomsatwar.registry.Foes.NECROMANCER.get(), "bolt", 8.0, Check.HURT),
-            new Case("necromancer_grasp", () -> io.github.sirschrolli.kingdomsatwar.registry.Foes.NECROMANCER.get(), "grasp", 6.0, Check.HURT));
+            new Case("necromancer_grasp", () -> io.github.sirschrolli.kingdomsatwar.registry.Foes.NECROMANCER.get(), "grasp", 6.0, Check.HURT),
+            // der Zyklop (3.5.1)
+            new Case("cyclops_boulder", () -> io.github.sirschrolli.kingdomsatwar.registry.Foes.CYCLOPS.get(), "boulder", 10.0, Check.HURT),
+            new Case("cyclops_smash", () -> io.github.sirschrolli.kingdomsatwar.registry.Foes.CYCLOPS.get(), "smash", 3.5, Check.HURT),
+            new Case("cyclops_grab", () -> io.github.sirschrolli.kingdomsatwar.registry.Foes.CYCLOPS.get(), "grab", 2.6, Check.HURT),
+            new Case("cyclops_rockfall", () -> io.github.sirschrolli.kingdomsatwar.registry.Foes.CYCLOPS.get(), "rockfall", 6.0, Check.HURT));
 
     private static final List<DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>>> SPECIALS = new ArrayList<>();
 

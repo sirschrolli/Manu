@@ -93,6 +93,7 @@ final class PlaceLang {
         map.put("geisterdorf", new String[] {"Ghost Village", "Geisterdorf"});
         map.put("basiliskenbrunnen", new String[] {"Basilisk Well", "Basiliskenbrunnen"});
         map.put("totenacker", new String[] {"Forsaken Graveyard", "Totenacker"});
+        map.put("zyklopeninsel", new String[] {"Cyclops' Isle", "Zyklopeninsel"});
         map.put("tiefer_kerker", new String[] {"Deep Dungeon", "Tiefer Kerker"});
         map.put("piratenschiff", new String[] {"Pirate Ship", "Piratenschiff"});
         map.put("piratenbucht", new String[] {"Pirate Bay", "Piratenbucht"});

@@ -484,6 +484,11 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
                 .add(net.minecraft.world.level.biome.Biomes.BIRCH_FOREST).add(net.minecraft.world.level.biome.Biomes.TAIGA)
                 .add(net.minecraft.world.level.biome.Biomes.OLD_GROWTH_PINE_TAIGA).add(net.minecraft.world.level.biome.Biomes.PLAINS)
                 .add(OverworldBiomes.MIST_MOOR);
+        // die Zyklopeninseln (3.5.1): einsam im offenen Meer – im gemäßigten, kühlen und lauen Wasser, flach oder tief
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.CYCLOPS_ISLE)).add(net.minecraft.world.level.biome.Biomes.OCEAN)
+                .add(net.minecraft.world.level.biome.Biomes.DEEP_OCEAN).add(net.minecraft.world.level.biome.Biomes.COLD_OCEAN)
+                .add(net.minecraft.world.level.biome.Biomes.DEEP_COLD_OCEAN).add(net.minecraft.world.level.biome.Biomes.LUKEWARM_OCEAN)
+                .add(net.minecraft.world.level.biome.Biomes.DEEP_LUKEWARM_OCEAN);
         // die Sandstürme (3.3.8): in der Wüste und auf den Tafelbergen
         this.tag(ModTags.Biomes.HAS_SANDSTORMS).add(net.minecraft.world.level.biome.Biomes.DESERT).add(net.minecraft.world.level.biome.Biomes.BADLANDS)
                 .add(net.minecraft.world.level.biome.Biomes.ERODED_BADLANDS).add(net.minecraft.world.level.biome.Biomes.WOODED_BADLANDS);

@@ -4257,6 +4257,9 @@ ELEMENTS.update({
     # der Nekromant (3.5.0): schwarzviolett und Knochen, grünes Totenfeuer; Schattenrauch um den Rahmen
     "necromancer": dict(m0="#0e0a14", m1="#3a2e4a", m2="#d8d0b8", acc="#5cff7a", glow="#e8ffe8", deep="#061a0c",
                         f0="#0a3a14", f1="#1a8a3a", f2="#5cff7a", f3="#e8ffe8"),
+    # der Zyklop (3.5.1): Felsen seiner Insel und das Bernstein seines Auges
+    "cyclops": dict(m0="#16120e", m1="#6a5c4c", m2="#e0d4bc", acc="#f0b040", glow="#fff0c0", deep="#1a0e04",
+                    f0="#3a2004", f1="#a06010", f2="#f0b040", f3="#fff0c0"),
     # Manuel der Dungeon Master (3.2.8): violetter Samt mit Goldsaum, hinter dem Medaillon sein Spielleiterschirm, auf dem Rahmen
     # Würfel, unter der Leiste gewürfelte Würfel, als Spitze ein leuchtender Zwanzigseiter; Füllung aus Würfelflächen
     "dungeon_master": dict(m0="#140c1e", m1="#4a3470", m2="#d8c8f0", acc="#c79bff", glow="#f4eaff", deep="#0e061a",
@@ -4267,14 +4270,14 @@ ELEMENTS.update({
 MINI_STYLES = tuple(k for k in ("brood_mother", "crypt_king", "rune_warden", "troll_father", "gorrak", "chorus_warden",
                                 "shadow_archivist", "void_keeper", "chain_lord", "ghost_captain", "thorn_queen", "minotaur",
                                 "jackal_warden", "sand_pharaoh", "spider_knight", "spider_queen", "fungal_colossus",
-                                "mycelium_mother", "brass_sentinel", "clockmaker", "necromancer"))
+                                "mycelium_mother", "brass_sentinel", "clockmaker", "necromancer", "cyclops"))
 PHASES.update({k: (0.4,) for k in MINI_STYLES})
 # Füllmuster der Elemente
 MINI_FILL = {"brood_mother": "nature", "crypt_king": "ice", "rune_warden": "lightning", "troll_father": "earth", "gorrak": "fire",
              "chorus_warden": "nature", "shadow_archivist": "shadow", "void_keeper": "void", "chain_lord": "earth",
              "ghost_captain": "water", "thorn_queen": "nature", "minotaur": "earth", "jackal_warden": "earth", "sand_pharaoh": "water",
              "spider_knight": "fire", "spider_queen": "nature", "fungal_colossus": "earth", "mycelium_mother": "nature",
-             "brass_sentinel": "lightning", "clockmaker": "void", "necromancer": "shadow"}
+             "brass_sentinel": "lightning", "clockmaker": "void", "necromancer": "shadow", "cyclops": "earth"}
 # Bildnis: Modell, Bemalung, welche Knochen bleiben, Blick, Ausschnitt, Helligkeit
 MINI_PORTRAIT = {
     "brood_mother": ("spider", "brutmutter", None, ["head"], 1.0, -30, 22, 1.7),
@@ -4314,6 +4317,8 @@ MINI_PORTRAIT = {
     # der Nekromant (3.5.0): der Kopf in der Kapuze mit der Knochenkrone, darunter die Schultern
     "necromancer": ("necromancer", "necromancer", {"body", "head", "hood_tip", "hood_tip2", "crown_0", "crown_1", "crown_2", "crown_3",
                                                     "crown_4"}, ["head"], 1.25, -22, 4, 2.0),
+    # der Zyklop (3.5.1): der Kopf mit dem offenen Auge, Bart und Schultern (ohne das Lid)
+    "cyclops": ("cyclops", "cyclops", {"hips", "body", "head", "jaw"}, ["head"], 1.3, -14, 4, 1.6),
     # Manuel der Dungeon Master (3.2.8; kein Mini-Boss – nur sein Bildnis entsteht wie bei ihnen)
     "dungeon_master": ("dungeon_master", "dungeon_master", {"body", "chest", "head", "hat", "hat_mid", "hat_tip", "collar"}, ["head"],
                        0.9, -26, 4, 1.5),
@@ -4533,6 +4538,8 @@ DECOS = {"schrolli": deco_schrolli, "schrolli_true": deco_schrolli, "schrolli_al
          "brass_sentinel": deco_clockwork, "clockmaker": deco_clockwork,
          # der Nekromant (3.5.0): Schattenrauch in seinem Grün
          "necromancer": deco_shadow,
+         # der Zyklop (3.5.1): die Felsen seiner Insel, Bernstein wie sein Auge
+         "cyclops": deco_earth,
          # Manuel der Dungeon Master (3.2.8)
          "dungeon_master": deco_dungeon_master}
 

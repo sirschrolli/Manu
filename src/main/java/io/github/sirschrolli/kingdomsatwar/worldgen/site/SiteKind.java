@@ -286,7 +286,13 @@ public enum SiteKind implements StringRepresentable {
      * Der Totenacker (seit 3.5.0): ein vergessener Friedhof mit Mauer, Tor, Gräberreihen und der Gruft; vor ihr steht Malachor, der
      * Nekromant, im Ritualkreis und schläft – geweckt, ruft er die Toten aus allen Gräbern ({@link Graveyard}). Zuletzt gebaut.
      */
-    GRAVEYARD(GenerationStep.Decoration.TOP_LAYER_MODIFICATION);
+    GRAVEYARD(GenerationStep.Decoration.TOP_LAYER_MODIFICATION),
+    /**
+     * Die Zyklopeninsel (seit 3.5.1): eine einsame Felseninsel im offenen Meer mit Strand, Wiese und Olivenbäumen; im Felshügel die
+     * Höhle des Zyklopen mit Feuerstelle, Schafpferch und Strohlager – dort sitzt Polyphem am Feuer und schläft ({@link CyclopsIsle}).
+     * Zuletzt gebaut.
+     */
+    CYCLOPS_ISLE(GenerationStep.Decoration.TOP_LAYER_MODIFICATION);
 
     public static final Codec<SiteKind> CODEC = StringRepresentable.fromEnum(SiteKind::values);
 

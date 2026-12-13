@@ -165,6 +165,8 @@ public final class ModModelLayers {
     public static final ModelLayerLocation CARRIER_PIGEON = new ModelLayerLocation(KingdomsAtWar.id("carrier_pigeon"), "main");
     /** Der Nekromant (seit 3.5.0). */
     public static final ModelLayerLocation NECROMANCER = new ModelLayerLocation(KingdomsAtWar.id("necromancer"), "main");
+    /** Der Zyklop (seit 3.5.1). */
+    public static final ModelLayerLocation CYCLOPS = new ModelLayerLocation(KingdomsAtWar.id("cyclops"), "main");
 
     private ModModelLayers() {}
 }

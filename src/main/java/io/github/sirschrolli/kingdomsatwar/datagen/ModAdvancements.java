@@ -793,7 +793,11 @@ final class ModAdvancements extends AdvancementSubProvider {
                         "Die Zeit ist abgelaufen", "the Clockmaker", "den Uhrmacher"},
                 // der Totenacker (3.5.0)
                 {io.github.sirschrolli.kingdomsatwar.registry.Foes.NECROMANCER, vanilla(Items.DYED_CANDLE.green()), "Back to the Grave",
-                        "Zurück ins Grab", "Malachor, the Necromancer", "Malachor, den Nekromanten"}};
+                        "Zurück ins Grab", "Malachor, the Necromancer", "Malachor, den Nekromanten"},
+                // die Zyklopeninsel (3.5.1)
+                {io.github.sirschrolli.kingdomsatwar.registry.Foes.CYCLOPS, vanilla(Items.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE)),
+                        "The Giant Falls", "Der Riese fällt",
+                        "Polyphemus, the Cyclops", "Polyphem, den Zyklopen"}};
         B firstMini = node("bosses/miniboss", "bosses/root", vanilla(Items.IRON_SWORD)).any();
         for (Object[] m : minis) {
             @SuppressWarnings("unchecked")
@@ -1060,6 +1064,11 @@ final class ModAdvancements extends AdvancementSubProvider {
         // der Totenacker (3.5.0): einen finden (den Nekromanten zu besiegen steht bei den Bezwingern)
         node("adventure/graveyard", "adventure/root", vanilla(Items.SKELETON_SKULL)).when("visited", p -> p.visit("graveyard"))
                 .text("Where the Dead Sleep", "Wo die Toten schlafen", "Find a forsaken graveyard", "Finde einen Totenacker");
+        // die Zyklopeninsel (3.5.1): eine finden; den Zyklopen blenden (das meldet er selbst)
+        node("adventure/cyclops_isle", "adventure/root", vanilla(Items.MOSSY_COBBLESTONE)).when("visited", p -> p.visit("cyclops_isle"))
+                .text("The Lonely Isle", "Die einsame Insel", "Find the island of the Cyclops", "Finde die Insel des Zyklopen");
+        node("adventure/nobody", "adventure/cyclops_isle", vanilla(Items.ARROW)).goal().when("blinded", p -> granted())
+                .text("My Name Is Nobody", "Mein Name ist Niemand", "Blind the Cyclops", "Blende den Zyklopen");
         // die Mimik (3.4.1): eine besiegen; eine mit Gold zähmen (das meldet sie selbst)
         node("adventure/mimic", "adventure/root", vanilla(Items.CHEST))
                 .when("killed", p -> p.kill(io.github.sirschrolli.kingdomsatwar.registry.Legends.MIMIC.get()))

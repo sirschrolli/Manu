@@ -98,8 +98,11 @@ public class TrollBoulderEntity extends ThrowableProjectile {
         this.split = split;
     }
 
-    /** Wo er ihn hält: über dem Kopf, ein wenig vor dem Gesicht. */
+    /** Wo er ihn hält: über dem Kopf, ein wenig vor dem Gesicht (der Zyklop in der hoch erhobenen Linken). */
     public static Vec3 held(Entity owner) {
+        if (owner instanceof CyclopsEntity cyclops) {
+            return cyclops.boulderHold();
+        }
         Vec3 look = Vec3.directionFromRotation(0.0f, owner instanceof LivingEntity l ? l.yBodyRot : owner.getYRot());
         return owner.position().add(look.scale(0.2)).add(0.0, owner.getBbHeight() * 1.08, 0.0);
     }
@@ -135,7 +138,7 @@ public class TrollBoulderEntity extends ThrowableProjectile {
 
     @Override
     protected boolean canHitEntity(Entity entity) {
-        return super.canHitEntity(entity) && !(entity instanceof CaveTrollEntity) && !this.isHeld();
+        return super.canHitEntity(entity) && !(entity instanceof CaveTrollEntity) && !(entity instanceof CyclopsEntity) && !this.isHeld();
     }
 
     /** Drehung im Flug (im Client). */

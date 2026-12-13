@@ -445,6 +445,8 @@ final class Showcase {
                         PigeonShowcase.pigeon(steps);
                     } else if (scene.equals("necromancer")) {
                         NecromancerShowcase.necromancer(steps);
+                    } else if (scene.equals("cyclops")) {
+                        CyclopsShowcase.cyclops(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {

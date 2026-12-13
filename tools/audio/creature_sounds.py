@@ -1952,6 +1952,133 @@ def pigeon_death(seed: int) -> np.ndarray:
 
 
 # =====================================================================================
+# Zyklop (3.5.1)
+# =====================================================================================
+
+def _cyclops_voice(dur: float, seed: int, points, vowels, size: float = 0.6, breath: float = 0.4, drive: float = 1.7, amp=None,
+                   jitter: float = 0.07) -> np.ndarray:
+    """Die Stimme des Zyklopen: ein riesiger Mann – tief, rau und voll, viel Atem darin."""
+    n = frames_len(dur)
+    f = curve(n, points)
+    a = curve(n, amp or [(0.0, 0.0), (0.1, 1.0), (0.7, 0.85), (1.0, 0.0)])
+    voice = morph_voice(f, a, seed, vowels, size, jitter=jitter, shimmer=0.18, sub=0.35, breath=breath, bright=2600.0)
+    return saturate(voice, drive)
+
+
+def cyclops_ambient(seed: int) -> np.ndarray:
+    """Ein tiefes, brummendes Murmeln wie ein Selbstgespräch („hmm … hoh“) – manchmal schnüffelt er vorher (er wittert Menschen)."""
+    r = rng(seed)
+    y = np.zeros(int(2.8 * SR))
+    at = 0.0
+    if r.random() < 0.5:
+        for k in range(2):
+            mix_at(y, snort(0.22, seed + k, 0.8), at, 0.3)
+            at += 0.26
+        at += 0.1
+    base = r.uniform(64.0, 74.0)
+    d1 = r.uniform(0.5, 0.7)
+    mix_at(y, _cyclops_voice(d1, seed + 3, [(0.0, base * 0.95), (0.4, base * 1.12), (1.0, base * 0.9)], [(0.0, "u"), (0.5, "o"), (1.0, "o")],
+                             breath=0.3, drive=1.4), at, 0.9)
+    at += d1 + r.uniform(0.08, 0.18)
+    d2 = r.uniform(0.6, 0.9)
+    mix_at(y, _cyclops_voice(d2, seed + 4, [(0.0, base * 1.05), (0.3, base * 1.18), (1.0, base * 0.82)], [(0.0, "a"), (0.4, "o"), (1.0, "u")],
+                             breath=0.35, drive=1.5), at, 1.0)
+    return y
+
+
+def cyclops_snore(seed: int) -> np.ndarray:
+    """Ein gewaltiges Schnarchen: beim Einatmen flattert das Gaumensegel (tief und rasselnd), dann pustet er die Luft wieder aus."""
+    r = rng(seed)
+    y = np.zeros(int(3.2 * SR))
+    di = r.uniform(1.1, 1.4)
+    n = frames_len(di)
+    f = curve(n, [(0.0, 24.0), (0.5, 31.0), (1.0, 26.0)]) * r.uniform(0.9, 1.1)
+    a = curve(n, [(0.0, 0.0), (0.25, 0.8), (0.7, 1.0), (1.0, 0.0)])
+    rattle = pulse_voice(f, a, seed, "o", size=0.55, jitter=0.25, shimmer=0.4, sub=0.5, breath=0.9, bright=1500.0)
+    mix_at(y, saturate(rattle, 1.8), 0.0, 1.0)
+    de = r.uniform(0.9, 1.2)
+    mix_at(y, gust(de, [(0.0, 500.0), (0.4, 800.0), (1.0, 400.0)], 1.2, [(0.0, 0.0), (0.2, 1.0), (0.6, 0.6), (1.0, 0.0)], seed + 1,
+                   flicker=0.3), di + 0.25, 0.4)
+    return y
+
+
+def cyclops_roar(seed: int) -> np.ndarray:
+    """Er holt tief Luft – dann brüllt er, lang und gewaltig, dass es über die ganze Insel hallt."""
+    r = rng(seed)
+    y = np.zeros(int(3.2 * SR))
+    mix_at(y, snort(0.35, seed, 1.0), 0.0, 0.35)
+    top = r.uniform(95.0, 108.0)
+    roar = _cyclops_voice(1.9, seed + 10, [(0.0, top * 0.65), (0.12, top), (0.5, top * 1.08), (0.8, top * 0.9), (1.0, top * 0.6)],
+                          [(0.0, "o"), (0.2, "a"), (0.6, "a"), (0.85, "o"), (1.0, "u")], size=0.58, breath=0.55, drive=2.6,
+                          amp=[(0.0, 0.0), (0.05, 1.0), (0.6, 0.92), (0.85, 0.5), (1.0, 0.0)])
+    mix_at(y, roar, 0.3, 1.0)
+    mix_at(y, gust(1.6, [(0.0, 600.0), (0.5, 1000.0), (1.0, 450.0)], 1.5, [(0.0, 0.0), (0.1, 1.0), (0.7, 0.5), (1.0, 0.0)], seed + 11),
+           0.32, 0.18)
+    return y
+
+
+def cyclops_hurt(seed: int) -> np.ndarray:
+    """Ein kurzes, wütendes „Hruh!“."""
+    r = rng(seed)
+    top = r.uniform(110.0, 128.0)
+    y = np.zeros(int(0.9 * SR))
+    mix_at(y, _cyclops_voice(r.uniform(0.35, 0.5), seed, [(0.0, top * 0.8), (0.2, top), (1.0, top * 0.62)], [(0.0, "a"), (0.5, "o"), (1.0, "u")],
+                             breath=0.5, drive=2.3, amp=[(0.0, 0.0), (0.06, 1.0), (0.4, 0.8), (1.0, 0.0)]), 0.0, 1.0)
+    return y
+
+
+def cyclops_blind(seed: int) -> np.ndarray:
+    """Geblendet: ein langes, gequältes Heulen, das sich überschlägt und bricht – danach keuchendes Schnaufen."""
+    r = rng(seed)
+    y = np.zeros(int(3.6 * SR))
+    top = r.uniform(150.0, 170.0)
+    howl = _cyclops_voice(1.8, seed, [(0.0, top * 0.7), (0.1, top), (0.35, top * 1.25), (0.6, top * 1.1), (0.8, top * 0.8), (1.0, top * 0.5)],
+                          [(0.0, "a"), (0.3, "a"), (0.6, "o"), (1.0, "u")], size=0.6, breath=0.7, drive=2.8, jitter=0.12,
+                          amp=[(0.0, 0.0), (0.04, 1.0), (0.55, 0.95), (0.8, 0.6), (1.0, 0.0)])
+    mix_at(y, howl, 0.0, 1.0)
+    at = 1.95
+    for k in range(2 + int(r.random() < 0.5)):
+        mix_at(y, _cyclops_voice(0.3, seed + 5 + k, [(0.0, top * 0.55), (1.0, top * 0.45)], [(0.0, "o"), (1.0, "u")], breath=0.85, drive=1.6,
+                                 amp=[(0.0, 0.0), (0.2, 1.0), (1.0, 0.0)]), at, 0.5)
+        at += 0.42
+    return y
+
+
+def cyclops_death(seed: int) -> np.ndarray:
+    """Ein langes, sinkendes Stöhnen – dann schlägt der gewaltige Leib auf, und Staub wirbelt."""
+    r = rng(seed)
+    dur = r.uniform(1.8, 2.1)
+    y = np.zeros(int((dur + 1.4) * SR))
+    mix_at(y, _cyclops_voice(dur, seed, [(0.0, 104.0), (0.2, 116.0), (0.6, 80.0), (1.0, 50.0)], [(0.0, "a"), (0.4, "o"), (1.0, "u")],
+                             breath=0.6, drive=1.8, amp=[(0.0, 0.0), (0.08, 1.0), (0.55, 0.8), (0.85, 0.35), (1.0, 0.0)]), 0.0, 1.0)
+    fall = dur * 0.85
+    mix_at(y, thud(0.8, 52.0, 28.0, seed + 1, noise_hi=320.0, grit=0.55), fall, 1.0)
+    mix_at(y, gust(1.0, [(0.0, 2000.0), (1.0, 1200.0)], 1.8, [(0.0, 0.0), (0.1, 1.0), (1.0, 0.0)], seed + 2), fall + 0.04, 0.25)
+    return y
+
+
+def cyclops_step(seed: int) -> np.ndarray:
+    """Ein schwerer, barfüßiger Schritt auf Fels: dumpf, dazu ein wenig knirschender Kies."""
+    r = rng(seed)
+    y = np.zeros(int(0.55 * SR))
+    mix_at(y, thud(0.34, r.uniform(54.0, 64.0), 34.0, seed, noise_hi=300.0, grit=0.4), 0.0, 0.7)
+    mix_at(y, crackle(0.2, seed + 1, 260.0, lo=900.0, hi=3800.0, env=[(0.0, 1.0), (1.0, 0.0)]), 0.01, 0.2)
+    return y
+
+
+def cyclops_throw(seed: int) -> np.ndarray:
+    """Ein gepresstes „Hraah!“ aus voller Kraft und das Sausen des Arms."""
+    r = rng(seed)
+    y = np.zeros(int(1.0 * SR))
+    top = r.uniform(112.0, 126.0)
+    mix_at(y, _cyclops_voice(0.42, seed, [(0.0, top * 0.85), (0.25, top), (1.0, top * 0.7)], [(0.0, "a"), (1.0, "o")], breath=0.7, drive=2.6,
+                             amp=[(0.0, 0.0), (0.05, 1.0), (0.5, 0.7), (1.0, 0.0)]), 0.0, 0.9)
+    mix_at(y, gust(0.4, [(0.0, 280.0), (0.7, 1000.0), (1.0, 600.0)], 1.4, [(0.0, 0.0), (0.7, 1.0), (1.0, 0.0)], seed + 1, flicker=0.15),
+           0.06, 0.45)
+    return y
+
+
+# =====================================================================================
 # Tabelle
 # =====================================================================================
 
@@ -2074,6 +2201,14 @@ SYNTH = {
     "pigeon_flap": (pigeon_flap, 3, (0.3, 0.06), -20.0, "beast"),
     "pigeon_hurt": (pigeon_hurt, 3, (0.4, 0.08), -19.5, "beast"),
     "pigeon_death": (pigeon_death, 2, (0.5, 0.1), -19.5, "beast"),
+    "cyclops_ambient": (cyclops_ambient, 4, (0.7, 0.12), -20.0, "beast"),
+    "cyclops_snore": (cyclops_snore, 3, (0.8, 0.16), -21.0, "beast"),
+    "cyclops_roar": (cyclops_roar, 2, (1.3, 0.2), -14.0, "beast"),
+    "cyclops_hurt": (cyclops_hurt, 3, (0.6, 0.1), -16.0, "beast"),
+    "cyclops_blind": (cyclops_blind, 2, (1.2, 0.18), -14.5, "beast"),
+    "cyclops_death": (cyclops_death, 2, (1.0, 0.15), -15.0, "beast"),
+    "cyclops_step": (cyclops_step, 4, None, -20.0, "beast"),
+    "cyclops_throw": (cyclops_throw, 3, (0.6, 0.1), -16.0, "beast"),
 }
 
 # Ereignis: (Klang, Reichweite in Blöcken)
@@ -2193,6 +2328,14 @@ EVENTS = {
     "entity.carrier_pigeon.flap": ("pigeon_flap", 16),
     "entity.carrier_pigeon.hurt": ("pigeon_hurt", 16),
     "entity.carrier_pigeon.death": ("pigeon_death", 16),
+    "entity.cyclops.ambient": ("cyclops_ambient", 24),
+    "entity.cyclops.snore": ("cyclops_snore", 16),
+    "entity.cyclops.roar": ("cyclops_roar", 64),
+    "entity.cyclops.hurt": ("cyclops_hurt", 24),
+    "entity.cyclops.blind": ("cyclops_blind", 48),
+    "entity.cyclops.death": ("cyclops_death", 32),
+    "entity.cyclops.step": ("cyclops_step", 16),
+    "entity.cyclops.throw": ("cyclops_throw", 24),
 }
 
 

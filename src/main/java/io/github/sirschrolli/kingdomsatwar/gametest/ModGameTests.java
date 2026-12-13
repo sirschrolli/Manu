@@ -303,6 +303,7 @@ public final class ModGameTests {
         BloodhoundGameTests.init();  // seit 3.4.8: der Bluthund
         PigeonGameTests.init();      // seit 3.4.9: die Brieftaube
         NecromancerGameTests.init(); // seit 3.5.0: der Nekromant
+        CyclopsGameTests.init(); // seit 3.5.1: der Zyklop
         TradeGameTests.init();    // seit 2.3: Handel
         BountyGameTests.init();    // seit 2.3.2: gesuchte Banditen
         BloodMoonGameTests.init(); // seit 2.4.0: der Blutmond
@@ -523,6 +524,7 @@ public final class ModGameTests {
         BloodhoundGameTests.register(event, environment);
         PigeonGameTests.register(event, environment);
         NecromancerGameTests.register(event, environment);
+        CyclopsGameTests.register(event, environment);
         TradeGameTests.register(event, environment);
         BountyGameTests.register(event, environment);
         BloodMoonGameTests.register(event);
