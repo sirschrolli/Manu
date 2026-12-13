@@ -8,6 +8,12 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.4.5 – Die Riesenschildkröte.** In den warmen und lauen Meeren und vor der Korallenküste schwimmt jetzt die **Riesenschildkröte**:
+> gut drei Blöcke lang, mit hohem, gefeldertem Panzer voller Seepocken und Algen, geschuppten Flossen und einem Hakenschnabel. Sie ist
+> friedlich – wer sie angreift, vor dem zieht sie Kopf und Flossen in den **Panzer**, und fast alles prallt an ihr ab. Mit **Seegras**
+> oder **Seetang** und etwas Geduld wird sie zahm; gesattelt trägt sie **zwei Reiter**, taucht, wohin man schaut, und unter Wasser
+> **atmen beide**. Die Sprungtaste gibt ihr einen **Flossenschlag**, einen Schwall nach vorn.
+>
 > **3.4.4 – Das Mammut.** Über die verschneiten Ebenen, durch die verschneiten Taigas, die Haine und die Eiszapfen ziehen jetzt
 > **Mammuts** in kleinen Herden: zottig und rotbraun, gut drei Blöcke hoch, mit hohem Schädel, langem Rüssel und weit geschwungenen
 > Stoßzähnen. Sie sind friedlich – wer aber eines angreift, auf den stürmt die ganze Herde los. Gezähmt trägt ein Mammut einen
@@ -755,6 +761,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Riesenschildkröte** (seit 3.4.5): eine Meeresschildkröte, gut drei Blöcke lang – hoher, gefelderter Panzer in Oliv und Braun mit hellen Nähten, Seepocken und Algen, geschuppte Haut, ein breiter Kopf mit Hakenschnabel und dunklen Augen, lange Vorder- und kurze Hinterflossen, darunter der helle Bauchpanzer (eigenes Modell, Schwimmschläge im Wasser, Kriechen an Land; die Jungen kleiner); 60 Lebenspunkte, Rüstung 8, schwer zurückzustoßen, atmet unter Wasser; einzeln in den warmen und lauen Meeren und vor der Korallenküste, zwei bis 25 Blöcke unter dem Meeresspiegel; friedlich – wer sie angreift, vor dem zieht sie Kopf und Flossen in den Panzer (fünf Sekunden lang, und so lange nimmt sie nur drei Zehntel des Schadens), an Land sucht sie das Wasser; zähmen mit Seegras oder Seetang (jedes Mal eins zu fünf), züchten mit denselben; gesattelt zwei Reiter (vorn und dahinter), sie taucht, wohin der Reiter schaut, und beide bekommen den Atem des Nautilus; die Sprungtaste gibt ihr einen Flossenschlag (ein Schwall nach vorn, im Wasser weit, an Land kurz, dann zwei Sekunden Pause); Beute: Seegras, selten ein Schildpatt wie von den kleinen Schildkröten; neun eigene Klänge (Atmen, Zischen, Flossenschlag …); Erfolge *Panzerfahrt* und *Abgetaucht* | ✅ fertig |
 | **Mammut** (seit 3.4.4): ein Wollhaarmammut, gut drei Blöcke hoch – rotbraunes Zottelfell, über Buckel, Schopf und Brust fast schwarz, lange Fransen um Bauch und Wangen, hoher Schädel mit kleinen Augen und Ohren, ein behaarter Rüssel bis fast zum Boden, weit geschwungene Stoßzähne (eigenes Modell; die Kälber kleiner und noch ohne Stoßzähne); 64 bis 76 Lebenspunkte, Rüstung 4, kaum zurückzustoßen, steigt anderthalb Blöcke hoch; in kleinen Herden (2 bis 4) auf den verschneiten Ebenen, in der verschneiten Taiga, in den Hainen und bei den Eiszapfen; friedlich, grast und trompetet – wer eines angreift, auf den stürmt die ganze Herde mit gesenkten Stoßzähnen los (10 Schaden, schleudert zurück), die Kälber fliehen; zähmen wie ein Pferd (es braucht mehr Geduld), füttern und züchten mit Heu, Weizen und goldenen Äpfeln; gesattelt zwei Reiter hintereinander (vorn hoch auf dem Buckel, von dort sieht man über den Kopf hinweg), mit einer Truhe Packtaschen für 15 Stapel; statt zu springen stürmt es los (die Sprungtaste): eine Sekunde schnell geradeaus, Feinde vor ihm (Monster und wer es oder seinen Reiter angreift, nie Spieler) nimmt es mit 10 Schaden auf die Stoßzähne und schleudert sie hoch, danach drei Sekunden Pause; friert nicht, läuft über Pulverschnee; Beute: Rindfleisch, Leder, Knochen; sieben eigene Klänge (Grollen, Trompeten, Stampfen …); Erfolge *Der sanfte Riese* und *Ansturm!* | ✅ fertig |
 | **Yeti** (seit 3.4.3): der Schneemensch der Gletscher – ein gebeugter, zottiger Riese (gut zweieinhalb Blöcke) mit weißem Fell in Zotteln, Mähne und Raureif, blaugrauem Gesicht mit Stirnwulst, eisblau glühenden Augen und zwei Hauern, langen Armen mit gewaltigen Händen und Eiszapfen im Fell (eigenes Modell); 60 Lebenspunkte, Rüstung 4, Schlag mit beiden Fäusten; allein (nie zwei in 64 Blöcken) auf den Frostgipfeln, den Eis- und Zackengipfeln, an verschneiten Hängen und bei den Eiszapfen, auf Schnee, Eis oder Fels unter freiem Himmel – nachts selten, im Schneesturm auch am Tag; wen er zum ersten Mal sieht, den warnt er (aufrichten, auf die Brust trommeln, brüllen); aus 6 bis 24 Blöcken reißt er einen Eisbrocken aus dem Boden, stemmt ihn über den Kopf und schleudert ihn im Bogen (7 Schaden im Umkreis, langsamer, man friert); friert selbst nicht, sinkt im Pulverschnee nicht ein, im Schneesturm ein Viertel schneller, Feuer setzt ihm anderthalbfach zu; Beute: Eisbrocken (zum Werfen: 4 Schaden, langsamer, frieren), Schneebälle, Münzen; sieben eigene Klänge; Erfolge *Der abscheuliche Schneemensch* und *Zurück an den Absender* | ✅ fertig |
 | **Schneestürme** (seit 3.4.3): auf den Frostgipfeln, den Eis- und Zackengipfeln, an verschneiten Hängen und bei den Eiszapfen wird jeder Schneefall zum Sturm – weißer Dunst (in den Böen zehn Blöcke Sicht, in den Pausen gut zwanzig, im Gewitter weniger), Flocken und Schneestaub mit dem Wind (aus derselben Richtung wie über der Wüste), heulender Wind; unter Dach und unter der Erde legt er sich, am Rand der Gipfel wird er dünner | ✅ fertig |
@@ -840,6 +847,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Die Riesenschildkröte (3.4.5): gezähmt und gesattelt mit zwei Reitern in einer Lagune; eine Riesenschildkröte schwimmt über ein Korallenriff; ihr Gesicht mit dem Hakenschnabel und den dunklen Augen; an Land am Strand; in den Panzer zurückgezogen; zähmen mit Seegras, Herzen steigen auf; aus eigener Sicht taucht man mit ihr zwischen die Korallen; Mutter und Junges im Riff; der Flossenschlag](docs/bilder/schildkroete_3_4_5.jpg)
 ![Das Mammut (3.4.4): eine Herde Mammuts auf einer verschneiten Ebene vor einem Fichtenwald; das Gesicht mit den kleinen Augen, dem Rüssel und den geschwungenen Stoßzähnen; ein Mammut reckt den Rüssel und trompetet; eine Mutter frisst, ihr Kalb steht bei ihr; gesattelt mit zwei Reitern; die geöffneten Packtaschen mit 15 Plätzen; aus eigener Sicht hoch im Sattel, das Schwert in der Hand, vor sich ein Plündertrupp; der Ansturm mitten in den Plündertrupp; ein wildes Mammut stürmt mit gesenkten Stoßzähnen los](docs/bilder/mammut_3_4_4.jpg)
 ![Der Yeti (3.4.3): der Yeti vor der Wand eines Gletschers; sein Gesicht mit den eisblauen Augen, dem Stirnwulst und den zwei Hauern; er trommelt sich auf die Brust und brüllt mit hochgerissenen Armen; er stemmt einen Brocken Eis über den Kopf und schleudert ihn im Bogen; im Schneesturm nur ein Schemen; aus eigener Sicht getroffen, die Kälte am Bildrand; ein Eisbrocken fliegt zu ihm zurück](docs/bilder/yeti_3_4_3.jpg)
 
@@ -1058,6 +1066,32 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.4.5: Die Riesenschildkröte
+
+**Die sanfte Riesin der warmen Meere.** In den warmen und lauen Meeren und vor der Korallenküste schwimmt jetzt die
+**Riesenschildkröte** – meist allein, zwei bis 25 Blöcke unter dem Meeresspiegel, gern über den Riffen. Sie ist gut drei Blöcke lang:
+ein hoher, gefelderter Panzer in Oliv und Braun mit hellen Nähten, hier und da Seepocken und Algen darauf, darunter der helle
+Bauchpanzer. Die Haut ist geschuppt, der breite Kopf trägt einen Hakenschnabel und zwei dunkle Augen, die langen Vorderflossen
+rudern in weiten Schlägen, die kurzen Hinterflossen steuern. An Land kriecht sie langsam und sucht bald wieder das Wasser. Die Jungen
+sind nur halb so groß.
+
+**In den Panzer.** Eine Riesenschildkröte ist friedlich und greift nie an. Wer sie aber schlägt, vor dem zieht sie **Kopf und Flossen
+in den Panzer** und bleibt fünf Sekunden lang liegen – so lange prallt fast alles an ihr ab, sie nimmt nur drei Zehntel des Schadens,
+und jeder neue Schlag hält sie wieder fünf Sekunden darin. Wer auf ihr reitet, den wirft sie dafür nicht ab: Mit Reitern bleibt sie
+draußen. Sie hat 60 Lebenspunkte und einen dicken Panzer (Rüstung 8), lässt
+sich schwer zurückstoßen und atmet unter Wasser.
+
+**Zähmen und reiten.** Mit **Seegras** oder **Seetang** in der Hand folgt sie einem; füttert man sie damit, wird sie jedes Mal mit
+einer Chance von eins zu fünf zahm – es braucht also etwas Geduld. Zahme Riesenschildkröten bekommen mit Seegras oder Seetang ein
+Junges. Gesattelt trägt sie **zwei Reiter**, einen vorn und einen dahinter, und solange man auf ihr sitzt, **atmet man unter Wasser**
+(der Atem des Nautilus, für beide Reiter). Im Wasser **taucht sie, wohin man schaut** – nach unten blicken, und es geht hinab zu den
+Korallen; an Land kriecht sie nur. Die Sprungtaste gibt ihr einen **Flossenschlag**: ein Schwall nach vorn, im Wasser weit, an Land
+kurz, danach braucht sie zwei Sekunden Pause. Den Sattel legt man ihr mit einem Rechtsklick auf, oder man öffnet schleichend mit
+einem Rechtsklick ihr Inventar.
+
+**Was bleibt.** Eine Riesenschildkröte gibt Seegras und selten ein Schildpatt wie die kleinen Schildkröten. Erfolge: *Panzerfahrt*
+(eine Riesenschildkröte zähmen) und *Abgetaucht* (auf einer Riesenschildkröte zwanzig Blöcke unter den Meeresspiegel tauchen).
 
 ### Neu in 3.4.4: Das Mammut
 
@@ -8341,7 +8375,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    der Basilisk (sein Blick versteinert langsam, ein Schild wirft ihn zurück), seit 3.4.1 die Mimik (eine Truhe, die beißt – mit Gold
    gezähmt eine Truhe auf Beinen), seit 3.4.2 die Kobolde (kleine Diebe, die in den Höhlen Fackeln, Erz und aus der Tasche stehlen),
    seit 3.4.3 der Yeti (der Schneemensch der Gletscher wirft mit Eis – im Schneesturm auch am Tag), seit 3.4.4 das Mammut (trägt
-   Lasten und zwei Reiter und trampelt im Ansturm Feinde nieder)
+   Lasten und zwei Reiter und trampelt im Ansturm Feinde nieder), seit 3.4.5 die Riesenschildkröte (trägt zwei Reiter, taucht mit
+   ihnen ab, und unter Wasser atmen beide; bei Gefahr zieht sie sich in den Panzer zurück)
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als

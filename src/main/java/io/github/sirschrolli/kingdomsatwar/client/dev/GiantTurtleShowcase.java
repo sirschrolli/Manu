@@ -111,16 +111,17 @@ final class GiantTurtleShowcase {
         steps.add(sync(level -> self(level, stage).setGameMode(GameType.SPECTATOR)));
         steps.add(Step.waitTicks(100));
 
-        // ---- über dem Riff: die Schildkröte gleitet durch das klare Wasser der Lagune (vom Strand aus)
+        // ---- in der Lagune: eine taucht zum Atmen auf (vom Strand aus), eine andere gleitet über das Riff
         steps.add(sync(level -> {
+            turtle(level, stage.c.add(-1.0, -1.7, 10.0), 150.0f, 0.0f);
             GiantTurtle swimmer = turtle(level, stage.c.add(-4.0, -3.6, -2.0), 60.0f, -8.0f);
             stage.swimmer = swimmer.getUUID();
         }));
-        steps.add(Step.server(level -> tp(level, stage, stage.c.add(9.0, 3.2, 17.0), stage.c.add(-4.0, -2.4, -2.0))));
+        steps.add(Step.server(level -> tp(level, stage, stage.c.add(2.2, 2.2, 16.2), stage.c.add(-1.0, -1.2, 10.0))));
         settle(steps, "turtle_lagune", 40);
 
         // ---- unter Wasser: über dem Korallenriff
-        steps.add(Step.server(level -> tp(level, stage, stage.c.add(3.2, -4.2, 5.4), stage.c.add(-4.2, -3.0, -2.0))));
+        steps.add(Step.server(level -> tp(level, stage, stage.c.add(0.8, -4.3, 3.0), stage.c.add(-4.2, -3.1, -2.0))));
         settle(steps, "turtle_riff", 30);
 
         // ---- ihr Gesicht
@@ -134,24 +135,27 @@ final class GiantTurtleShowcase {
 
         // ---- Mutter und Junges
         steps.add(sync(level -> {
-            turtle(level, stage.c.add(7.0, -4.6, -9.0), -40.0f, -4.0f);
-            GiantTurtle baby = turtle(level, stage.c.add(9.6, -3.9, -7.4), -30.0f, -4.0f);
+            turtle(level, stage.c.add(6.0, -3.6, -6.0), -40.0f, -4.0f);
+            GiantTurtle baby = turtle(level, stage.c.add(9.2, -3.0, -6.6), -30.0f, -4.0f);
             baby.setAge(-24000);
         }));
-        steps.add(Step.server(level -> tp(level, stage, stage.c.add(12.5, -3.4, -1.2), stage.c.add(8.0, -4.0, -8.4))));
+        steps.add(Step.server(level -> tp(level, stage, stage.c.add(11.2, -2.6, 1.2), stage.c.add(7.0, -3.2, -5.0))));
         settle(steps, "turtle_jung", 30);
 
         // ---- am Strand: sie liegt im Sand …
         steps.add(sync(level -> {
             Vec3 beach = beachSpot(stage);
-            GiantTurtle crawler = turtle(level, beach, 168.0f, 0.0f);
+            GiantTurtle crawler = turtle(level, beach, 115.0f, 0.0f);
             stage.crawler = crawler.getUUID();
         }));
-        steps.add(Step.server(level -> tp(level, stage, beachSpot(stage).add(4.6, 1.6, 2.8), beachSpot(stage).add(0.0, 0.6, -0.4))));
+        steps.add(Step.server(level -> tp(level, stage, surface(beachSpot(stage).add(-3.0, 0.0, 1.2)).add(0.0, 1.0, 0.0),
+                beachSpot(stage).add(-0.5, 0.5, 0.0))));
         settle(steps, "turtle_strand", 30);
 
         // ---- … und zieht sich in den Panzer zurück
         steps.add(sync(level -> withTurtle(level, stage.crawler, GiantTurtle::hide)));
+        steps.add(Step.server(level -> tp(level, stage, surface(beachSpot(stage).add(-2.6, 0.0, 1.0)).add(0.0, 0.9, 0.0),
+                beachSpot(stage).add(-0.3, 0.5, 0.0))));
         steps.add(Step.waitTicks(20));
         steps.add(Step.screenshot("turtle_panzer"));
         steps.add(Step.waitTicks(110));
@@ -167,14 +171,16 @@ final class GiantTurtleShowcase {
             player.getInventory().setItem(3, new ItemStack(Items.COOKED_COD, 9));
             player.getInventory().setSelectedSlot(0);
             Vec3 beach = beachSpot(stage);
-            look(player, beach.x + 0.6, beach.y, beach.z + 3.6, beach.x, beach.y + 0.7, beach.z - 0.6);
+            look(player, beach.x - 2.2, beach.y, beach.z + 2.8, beach.x, beach.y + 0.6, beach.z - 0.8);
         }));
         steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = false));
         steps.add(Step.hud(true));
         steps.add(Step.waitTicks(120));
         steps.add(clearHud());
         steps.add(sync(level -> withTurtle(level, stage.crawler, turtle -> level.broadcastEntityEvent(turtle, (byte) 7))));
-        steps.add(Step.waitTicks(8));
+        steps.add(Step.waitTicks(5));
+        steps.add(sync(level -> withTurtle(level, stage.crawler, turtle -> level.broadcastEntityEvent(turtle, (byte) 7))));
+        steps.add(Step.waitTicks(6));
         steps.add(clearHud());
         steps.add(Step.screenshot("turtle_zaehmen"));
         steps.add(Step.hud(false));
@@ -204,10 +210,11 @@ final class GiantTurtleShowcase {
                 stage.riders.add(rider.getUUID());
             }
         }));
-        steps.add(Step.server(level -> tp(level, stage, mountSpot(stage).add(-1.2, 1.8, 6.4), mountSpot(stage).add(-0.4, 1.2, 0.0))));
+        steps.add(Step.server(level -> tp(level, stage, mountSpot(stage).add(-1.4, 1.9, 4.8), mountSpot(stage).add(-0.3, 1.3, 0.0))));
         settle(steps, "turtle_sattel", 30);
 
-        // ---- aus eigener Sicht auf ihrem Rücken: abtauchen über dem Riff, den Dreizack in der Hand
+        // ---- aus eigener Sicht auf ihrem Rücken: abtauchen über dem Riff, den Dreizack in der Hand (erst die Schildkröte hinab, die
+        // Kamera dazu, dann aufsitzen – sonst hält der Client sie noch an der alten Stelle)
         steps.add(sync(level -> {
             for (UUID id : stage.riders) {
                 if (level.getEntity(id) instanceof TravelerEntity rider) {
@@ -219,18 +226,23 @@ final class GiantTurtleShowcase {
                 Vec3 dive = stage.c.add(-2.0, -5.2, 6.5);
                 mount.teleportTo(dive.x, dive.y, dive.z);
                 turn(mount, 140.0f, 0.0f);
-                ServerPlayer player = self(level, stage);
-                player.setGameMode(GameType.SURVIVAL);
-                player.getInventory().setSelectedSlot(2);
-                player.startRiding(mount, true, true);
             });
         }));
+        steps.add(Step.server(level -> tp(level, stage, stage.c.add(-1.0, -3.0, 8.0), stage.c.add(-2.0, -5.0, 6.5))));
+        steps.add(Step.waitTicks(30));
+        steps.add(sync(level -> withTurtle(level, stage.mount, mount -> {
+            ServerPlayer player = self(level, stage);
+            player.setGameMode(GameType.SURVIVAL);
+            player.getInventory().setSelectedSlot(2);
+            player.startRiding(mount, true, true);
+        })));
         steps.add(Step.waitTicks(10));
         steps.add(Step.once(minecraft -> {
+            minecraft.player.getInventory().setSelectedSlot(2);
             minecraft.player.setYRot(140.0f);
             minecraft.player.yRotO = 140.0f;
-            minecraft.player.setXRot(26.0f);
-            minecraft.player.xRotO = 26.0f;
+            minecraft.player.setXRot(36.0f);
+            minecraft.player.xRotO = 36.0f;
         }));
         steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = false));
         steps.add(Step.hud(true));
@@ -251,7 +263,7 @@ final class GiantTurtleShowcase {
             turn(swimmer, 60.0f, -8.0f);
             swimmer.teleportTo(stage.c.x - 1.0, stage.c.y - 3.6, stage.c.z - 4.0);
         })));
-        steps.add(Step.server(level -> tp(level, stage, stage.c.add(-1.0, -3.2, 3.6), stage.c.add(-5.0, -3.2, -2.2))));
+        steps.add(Step.server(level -> tp(level, stage, stage.c.add(1.4, -3.2, -0.2), stage.c.add(-2.6, -3.4, -3.1))));
         steps.add(Step.waitTicks(30));
         steps.add(Step.waitForChunks(600));
         steps.add(sync(level -> withTurtle(level, stage.swimmer, swimmer -> {
@@ -275,7 +287,7 @@ final class GiantTurtleShowcase {
     }
 
     private static Vec3 mountSpot(Stage stage) {
-        return stage.c.add(-3.0, -1.05, 13.0);
+        return stage.c.add(-3.0, -0.75, 13.0);
     }
 
     /** Wohin sie schaut (nach ihrem Blickwinkel). */
@@ -421,7 +433,9 @@ final class GiantTurtleShowcase {
         var features = level.registryAccess().lookupOrThrow(Registries.FEATURE);
         int trees = 0;
         for (BlockPos at : bushes) {
-            boolean tall = random.nextInt(5) == 0;
+            double bx = (at.getX() - LAGOON.getX()) / RX;
+            double bz = (at.getZ() - LAGOON.getZ()) / RZ;
+            boolean tall = random.nextInt(4) == 0 && Math.sqrt(bx * bx + bz * bz) > 1.55;
             if (features.getOrThrow(tall ? TreeFeatures.JUNGLE_TREE_NO_VINE : TreeFeatures.JUNGLE_BUSH).value()
                     .place(level, level.getChunkSource().getGenerator(), random, at)) {
                 trees++;

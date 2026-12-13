@@ -30,27 +30,30 @@ public final class GiantTurtleGeometry {
                 .texOffs(137, 41).addBox(-12.5F, 0.1F, -14.5F, 25F, 4F, 29F, new CubeDeformation(0F, -0.3F, 0F)),
                 PartPose.offset(0F, 14F, 0F));
         PartDefinition p_tail = p_body.addOrReplaceChild("tail", CubeListBuilder.create()
-                .texOffs(105, 144).addBox(-2F, -1.5F, -1F, 4F, 3F, 6F)
-                .texOffs(0, 154).addBox(-1.5F, -0.9F, 4.6F, 3F, 2F, 3F, new CubeDeformation(-0.3F, 0F, 0F)),
+                .texOffs(70, 144).addBox(-2F, -1.5F, -1F, 4F, 3F, 6F)
+                .texOffs(74, 154).addBox(-1.5F, -0.9F, 4.6F, 3F, 2F, 3F, new CubeDeformation(-0.3F, 0F, 0F)),
                 PartPose.offsetAndRotation(0F, 1F, 17F, -0.2094F, 0F, 0F));
         PartDefinition p_head = p_body.addOrReplaceChild("head", CubeListBuilder.create()
-                .texOffs(200, 111).addBox(-4.5F, -3.5F, -6F, 9F, 7F, 7F)
-                .texOffs(161, 111).addBox(-5F, -6.5F, -13.75F, 10F, 8F, 9F, new CubeDeformation(0F, 0F, -0.25F))
-                .texOffs(154, 144).addBox(-3.5F, -5F, -16.1F, 7F, 5F, 3F, new CubeDeformation(-0.1F, -0.4F, -0.1F))
-                .texOffs(83, 154).addBox(-1.5F, -2.3F, -16.7F, 3F, 2F, 1F, new CubeDeformation(-0.3F, -0.06F, -0.1F))
-                .texOffs(13, 154).addBox(4.45F, -4F, -11.9F, 1F, 2F, 3F, new CubeDeformation(-0.35F, 0F, -0.3F))
-                .texOffs(22, 154).addBox(-5.45F, -4F, -11.9F, 1F, 2F, 3F, new CubeDeformation(-0.35F, 0F, -0.3F)),
-                PartPose.offsetAndRotation(0F, -1F, -16F, -0.0698F, 0F, 0F));
+                .texOffs(196, 111).addBox(-4.5F, -3.5F, -6F, 9F, 7F, 7F)
+                .texOffs(161, 111).addBox(-4.5F, -6.75F, -12.75F, 9F, 7F, 8F, new CubeDeformation(0.04F, -0.25F, -0.25F))
+                .texOffs(200, 144).addBox(-3.5F, -7.35F, -11.8F, 7F, 1F, 6F, new CubeDeformation(0F, -0.15F, 0F))
+                .texOffs(119, 144).addBox(-5F, -3F, -12F, 10F, 3F, 5F, new CubeDeformation(-0.2F, 0.04F, 0F))
+                .texOffs(179, 144).addBox(-3.5F, -5F, -15.3F, 7F, 5F, 3F, new CubeDeformation(0F, -0.2F, -0.1F))
+                .texOffs(59, 154).addBox(-2.5F, -3.1F, -16.85F, 5F, 3F, 2F, new CubeDeformation(0F, -0.06F, -0.25F))
+                .texOffs(159, 154).addBox(-1F, -1F, -17.25F, 2F, 2F, 1F, new CubeDeformation(0F, -0.4F, -0.25F))
+                .texOffs(87, 154).addBox(3.1F, -5.4F, -13F, 2F, 2F, 3F, new CubeDeformation(-0.3F, 0F, -0.3F))
+                .texOffs(98, 154).addBox(-5.1F, -5.4F, -13F, 2F, 2F, 3F, new CubeDeformation(-0.3F, 0F, -0.3F)),
+                PartPose.offsetAndRotation(0F, -1F, -16F, 0.0873F, 0F, 0F));
         PartDefinition p_jaw = p_head.addOrReplaceChild("jaw", CubeListBuilder.create()
-                .texOffs(193, 131).addBox(-4F, -0.8F, -6.7F, 8F, 3F, 7F, new CubeDeformation(-0.2F, -0.4F, -0.1F))
-                .texOffs(68, 154).addBox(-3F, -0.4F, -7F, 6F, 2F, 1F, new CubeDeformation(0F, -0.2F, 0F)),
+                .texOffs(150, 144).addBox(-4F, -0.4F, -6F, 8F, 2F, 6F, new CubeDeformation(-0.4F, 0F, 0F))
+                .texOffs(146, 154).addBox(-2.5F, -0.6F, -6.6F, 5F, 2F, 1F, new CubeDeformation(-0.3F, -0.3F, 0F)),
                 PartPose.offset(0F, 1F, -9F));
         PartDefinition p_left_flipper = p_body.addOrReplaceChild("left_flipper", CubeListBuilder.create()
                 .texOffs(0, 131).addBox(0F, -1.5F, -4.5F, 11F, 3F, 9F, new CubeDeformation(0F, -0.2F, 0F)),
                 PartPose.offsetAndRotation(13F, -1F, -10F, 0F, -0.4189F, 0.1047F));
         PartDefinition p_left_flipper_tip = p_left_flipper.addOrReplaceChild("left_flipper_tip", CubeListBuilder.create()
-                .texOffs(0, 144).addBox(0F, -1F, -3.6F, 10F, 2F, 7F)
-                .texOffs(175, 144).addBox(9.5F, -1F, -2.8F, 4F, 2F, 5F, new CubeDeformation(0F, -0.2F, -0.2F)),
+                .texOffs(193, 131).addBox(0F, -1F, -3.6F, 10F, 2F, 7F)
+                .texOffs(227, 144).addBox(9.5F, -1F, -2.8F, 4F, 2F, 5F, new CubeDeformation(0F, -0.2F, -0.2F)),
                 PartPose.offsetAndRotation(10.5F, 0F, 0F, 0F, -0.2443F, 0F));
         PartDefinition p_left_rear_flipper = p_body.addOrReplaceChild("left_rear_flipper", CubeListBuilder.create()
                 .texOffs(82, 131).addBox(0F, -1F, -4F, 10F, 2F, 8F, new CubeDeformation(0F, 0F, -0.2F)),
@@ -59,8 +62,8 @@ public final class GiantTurtleGeometry {
                 .texOffs(41, 131).addBox(-11F, -1.5F, -4.5F, 11F, 3F, 9F, new CubeDeformation(0F, -0.2F, 0F)),
                 PartPose.offsetAndRotation(-13F, -1F, -10F, 0F, 0.4189F, -0.1047F));
         PartDefinition p_right_flipper_tip = p_right_flipper.addOrReplaceChild("right_flipper_tip", CubeListBuilder.create()
-                .texOffs(35, 144).addBox(-10F, -1F, -3.6F, 10F, 2F, 7F)
-                .texOffs(194, 144).addBox(-13.5F, -1F, -2.8F, 4F, 2F, 5F, new CubeDeformation(0F, -0.2F, -0.2F)),
+                .texOffs(0, 144).addBox(-10F, -1F, -3.6F, 10F, 2F, 7F)
+                .texOffs(0, 154).addBox(-13.5F, -1F, -2.8F, 4F, 2F, 5F, new CubeDeformation(0F, -0.2F, -0.2F)),
                 PartPose.offsetAndRotation(-10.5F, 0F, 0F, 0F, 0.2443F, 0F));
         PartDefinition p_right_rear_flipper = p_body.addOrReplaceChild("right_rear_flipper", CubeListBuilder.create()
                 .texOffs(119, 131).addBox(-10F, -1F, -4F, 10F, 2F, 8F, new CubeDeformation(0F, 0F, -0.2F)),
@@ -72,16 +75,16 @@ public final class GiantTurtleGeometry {
                 .texOffs(118, 111).addBox(-12.15F, -10.3F, -8F, 3F, 1F, 18F, new CubeDeformation(-0.35F, -0.1F, 0F))
                 .texOffs(140, 80).addBox(-12.35F, -9.8F, -8F, 1F, 4F, 18F, new CubeDeformation(-0.25F, -0.2F, 0F))
                 .texOffs(156, 131).addBox(-5F, -13F, -6.25F, 10F, 2F, 8F, new CubeDeformation(0F, -0.2F, -0.25F))
-                .texOffs(236, 144).addBox(-3F, -15.3F, -6.9F, 6F, 3F, 2F, new CubeDeformation(0F, -0.3F, -0.3F))
-                .texOffs(70, 144).addBox(-5F, -13F, 2.5F, 10F, 2F, 7F, new CubeDeformation(0F, -0.2F, 0F))
-                .texOffs(31, 154).addBox(-4.5F, -14.8F, 1.2F, 9F, 2F, 2F, new CubeDeformation(0F, 0F, -0.4F))
-                .texOffs(213, 144).addBox(-4.5F, -15.4F, 8.7F, 9F, 3F, 2F, new CubeDeformation(0F, -0.2F, -0.3F))
-                .texOffs(126, 144).addBox(14.8F, -6.5F, -3.4F, 1F, 7F, 2F, new CubeDeformation(-0.2F, -0.3F, -0.4F))
-                .texOffs(133, 144).addBox(14.8F, -6.5F, 5.6F, 1F, 7F, 2F, new CubeDeformation(-0.2F, -0.3F, -0.4F))
-                .texOffs(54, 154).addBox(15F, -7F, -3.4F, 1F, 2F, 2F, new CubeDeformation(-0.1F, -0.4F, -0.2F))
-                .texOffs(140, 144).addBox(-15.8F, -6.5F, -3.4F, 1F, 7F, 2F, new CubeDeformation(-0.2F, -0.3F, -0.4F))
-                .texOffs(147, 144).addBox(-15.8F, -6.5F, 5.6F, 1F, 7F, 2F, new CubeDeformation(-0.2F, -0.3F, -0.4F))
-                .texOffs(61, 154).addBox(-16F, -7F, -3.4F, 1F, 2F, 2F, new CubeDeformation(-0.1F, -0.4F, -0.2F)),
+                .texOffs(42, 154).addBox(-3F, -15.3F, -6.9F, 6F, 3F, 2F, new CubeDeformation(0F, -0.3F, -0.3F))
+                .texOffs(35, 144).addBox(-5F, -13F, 2.5F, 10F, 2F, 7F, new CubeDeformation(0F, -0.2F, 0F))
+                .texOffs(109, 154).addBox(-4.5F, -14.8F, 1.2F, 9F, 2F, 2F, new CubeDeformation(0F, 0F, -0.4F))
+                .texOffs(19, 154).addBox(-4.5F, -15.4F, 8.7F, 9F, 3F, 2F, new CubeDeformation(0F, -0.2F, -0.3F))
+                .texOffs(91, 144).addBox(14.8F, -6.5F, -3.4F, 1F, 7F, 2F, new CubeDeformation(-0.2F, -0.3F, -0.4F))
+                .texOffs(98, 144).addBox(14.8F, -6.5F, 5.6F, 1F, 7F, 2F, new CubeDeformation(-0.2F, -0.3F, -0.4F))
+                .texOffs(132, 154).addBox(15F, -7F, -3.4F, 1F, 2F, 2F, new CubeDeformation(-0.1F, -0.4F, -0.2F))
+                .texOffs(105, 144).addBox(-15.8F, -6.5F, -3.4F, 1F, 7F, 2F, new CubeDeformation(-0.2F, -0.3F, -0.4F))
+                .texOffs(112, 144).addBox(-15.8F, -6.5F, 5.6F, 1F, 7F, 2F, new CubeDeformation(-0.2F, -0.3F, -0.4F))
+                .texOffs(139, 154).addBox(-16F, -7F, -3.4F, 1F, 2F, 2F, new CubeDeformation(-0.1F, -0.4F, -0.2F)),
                 PartPose.offset(0F, 0F, 0F));
         return mesh;
     }

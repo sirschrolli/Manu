@@ -25,8 +25,8 @@ def _r(*cols: str):
 
 PALETTES = {
     "giant_turtle": {
-        "shell": _r("#2a2214", "#3a2f1b", "#4c3e24", "#5f4e2d", "#736037", "#887442", "#9d874e", "#b29b5e", "#c6af70"),
-        "skin": _r("#1e231b", "#2a3125", "#373f30", "#454f3b", "#556147", "#677354", "#7b8763"),
+        "shell": _r("#30271a", "#423520", "#554528", "#6a5631", "#7f683b", "#957c46", "#aa8f52", "#bea362", "#d0b673"),
+        "skin": _r("#262c22", "#333b2d", "#424b3a", "#525c47", "#636f56", "#768366", "#8a9778"),
         "scale": _r("#7f7a52", "#9a9463", "#b2ab76", "#c8c18a", "#dcd59f"),
         "plastron": _r("#5e5236", "#7a6c47", "#968858", "#b2a46c", "#cabd84", "#ddd29c"),
         "beak": _r("#2a241a", "#3c3324", "#524631", "#6a5b40", "#857252", "#a08b66"),
@@ -63,16 +63,20 @@ def build() -> Model:
     m.cube("tail", (-1.2, -0.9, 4.6), (2.4, 2, 3), "skin", tag="tail")
 
     # der Kopf auf dem dicken Hals: große Kopfschilde, seitlich die kleinen Augen, vorn der Hakenschnabel, darunter der Unterkiefer
-    m.bone("head", "body", pivot=(0, -1.0, -16.0), rotation=(-4, 0, 0))
+    m.bone("head", "body", pivot=(0, -1.0, -16.0), rotation=(5, 0, 0))
     m.cube("head", (-4.5, -3.5, -6.0), (9, 7, 7), "skin", tag="neck")
-    m.cube("head", (-5.0, -6.5, -13.5), (10, 8.0, 8.5), "head")
-    m.cube("head", (-3.4, -4.6, -16.0), (6.8, 4.2, 2.8), "beak", tag="upper")
-    m.cube("head", (-1.2, -2.2, -16.6), (2.4, 1.8, 0.8), "beak", tag="hook")
+    m.cube("head", (-4.5, -6.5, -12.5), (9, 6.5, 7.5), "head", tag="skull")
+    m.cube("head", (-3.5, -7.2, -11.8), (7, 0.7, 6.0), "head", tag="crown")
+    m.cube("head", (-4.8, -3.0, -12.0), (9.6, 3.0, 5.0), "head", tag="cheek")
+    m.cube("head", (-3.5, -4.8, -15.2), (7, 4.6, 2.8), "head", tag="snout")
+    m.cube("head", (-2.5, -3.0, -16.6), (5, 2.8, 1.5), "beak", tag="upper")
+    m.cube("head", (-1.0, -0.6, -17.0), (2.0, 1.2, 0.5), "beak", tag="hook")
     for sx in (1, -1):
-        m.cube("head", (4.8 if sx > 0 else -5.1, -4.0, -11.6), (0.3, 2.0, 2.4), "eye")
+        # die Augen an den vorderen Ecken des Schädels: von vorn wie von der Seite zu sehen
+        m.cube("head", (3.4 if sx > 0 else -4.8, -5.4, -12.7), (1.4, 2.0, 2.4), "eye")
     m.bone("jaw", "head", pivot=(0, 1.0, -9.0))
-    m.cube("jaw", (-3.8, -0.4, -6.6), (7.6, 2.2, 6.8), "skin", tag="chin")
-    m.cube("jaw", (-3.0, -0.2, -7.0), (6.0, 1.6, 1.0), "beak", tag="lower")
+    m.cube("jaw", (-3.6, -0.4, -6.0), (7.2, 2.0, 6.0), "skin", tag="chin")
+    m.cube("jaw", (-2.2, -0.3, -6.6), (4.4, 1.4, 1.0), "beak", tag="lower")
 
     # die Vorderflossen: lang und flügelartig in zwei Gliedern, nach hinten geschwungen
     for side, sx in (("left", 1), ("right", -1)):
@@ -250,13 +254,19 @@ def _beak(ctx: Ctx):
 
 
 def _eye(ctx: Ctx):
+    """Ein dunkles Auge mit einem Glanzpunkt, oben und unten ein Lid aus Haut."""
+    if ctx.face in ("top", "bottom", "back"):
+        return _scaled(ctx, _HEAD_SCALES, base=0.45, seam=0.2)
     rs = (ctx.s + 0.5) / max(ctx.w, 1)
     rt = (ctx.t + 0.5) / max(ctx.h, 1)
-    if ctx.face in ("west", "east"):
-        if rt < 0.4 and 0.3 < rs < 0.65:
-            return pick(ctx.pal["eye"], 0.95)                                       # Glanz
-        return pick(ctx.pal["eye"], 0.1)
-    return pick(ctx.pal["skin"], 0.35)
+    if rt < 0.45 and 0.3 < rs < 0.7:
+        return pick(ctx.pal["eye"], 0.95)                                           # Glanz
+    return pick(ctx.pal["eye"], 0.1)
+
+
+def _ring(ctx: Ctx):
+    """Der helle Ring kleiner Schuppen um das Auge."""
+    return pick(ctx.pal["scale"], 0.12 + _LIT[ctx.face] + hash01(ctx.u, ctx.v, 159) * 0.15)
 
 
 def _leather(ctx: Ctx):
@@ -295,4 +305,4 @@ def _rope(ctx: Ctx):
 
 def materials(variant: str) -> dict:
     return {"shell": _shell, "skin": _skin, "head": _head, "flipper": _flipper, "plastron": _plastron, "beak": _beak, "eye": _eye,
-            "leather": _leather, "cloth": _cloth, "metal": _metal, "rope": _rope}
+            "ring": _ring, "leather": _leather, "cloth": _cloth, "metal": _metal, "rope": _rope}

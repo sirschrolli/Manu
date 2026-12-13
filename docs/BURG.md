@@ -764,3 +764,36 @@ nur, wenn es sie trägt, die Stoßzähne nicht bei Kälbern. Texte `datagen/Mamm
 ohne Sattel nur einer, mit Truhe 15 Plätze), `mammoth_stampede` (trampelt Zombies nieder, keinen Spieler und nicht den Reiter; drei auf
 einmal bringen den Erfolg), `mammoth_herd` (die Herde greift den Angreifer an, nicht das zahme Mammut und nicht das Kalb), `mammoth_cold`
 (auf Pulverschnee, ohne einzusinken oder zu frieren). Vorführung: `mammoth`.
+
+## Die Riesenschildkröte (3.4.5)
+
+**Das Wesen** `entity/creature/giantturtle/GiantTurtle` (`registry/Legends`: `giant_turtle`, Kategorie Wasserkreatur, 2,2 × 1,3,
+Augenhöhe 0,8; Spawn-Ei) ist ein `AbstractNautilus` wie der Nautilus: zähmbar, sattelbar, mit Inventar (schleichend
+Rechtsklick), im Wasser lenkt der Blick des Reiters auch auf und ab, und die Sprungtaste ist der Flossenschlag des Nautilus (`dash`, im
+Wasser 1,2, an Land 0,5, 40 Ticks Pause). Leben 60, Tempo 1,15, Rüstung 8, Härte 2, Rückstoßfestigkeit 0,6, Stufen bis 1;
+`SmoothSwimmingMoveControl` (85, 10), `AmphibiousPathNavigation`, atmet unter Wasser. Ziele: `HideGoal` (im Panzer liegen bleiben),
+Panik 1,8, Zucht, Locken mit Seegras und Seetang, `ReturnToWaterGoal` (gestrandet ins nächste Wasser bis zwölf Blöcke, nicht mit
+Reiter), Schwimmen, Schauen. **Zähmen** (`mobInteract`, nur wilde Große): jedes Seegras oder jeder Seetang zähmt mit 1 zu
+`TAME_CHANCE` = 5 (`EventHooks.onAnimalTame`, Herzen oder Rauch), sonst wie beim Nautilus (zahm: verletzt heilt das Futter, sonst
+Zucht; die Jungen erben den Besitzer). **Panzer**: Trifft sie ein Wesen und trägt sie niemanden, `hide` – `DATA_HIDING`, `HIDE_TICKS` =
+100 (jeder Treffer beginnt sie neu), `EVENT_HIDE` = 107 (Blasen oder Staub), `entity.giant_turtle.hide`; solange nimmt sie nur `HIDE_DAMAGE` = 0,3 des Schadens
+(außer `#bypasses_armor`), rührt sich nicht (`isImmobile`) und klingt dumpf. **Reiten**: `canAddPassenger` gesattelt 2, sonst 1;
+`getPassengerAttachmentPoint` 1,42 hoch, vorn 0,14, hinten 0,38 dahinter; `getRiddenSpeed` im Wasser 0,034, an Land 0,03 × Tempo;
+in `tick` bekommt jeder Spieler auf ihr den Atem des Nautilus (der Nautilus gibt ihn nur dem ersten), und wer lenkt, bekommt
+`adventure/giant_turtle_dive`, sobald sie mit ihm `DIVE_DEPTH` = 20 Blöcke unter dem Meeresspiegel taucht (`deepDown`). Spawnregel
+`checkGiantTurtleSpawnRules`: im Wasser, 2 bis 25 unter dem Meeresspiegel (`IN_WATER`); Merkmal `kingdomsatwar:has_giant_turtles`
+(warmes, laues und tiefes laues Meer, Korallenküste), `add_giant_turtle_spawns` (Gewicht 2, einzeln). Wilde verschwinden wie der
+Nautilus, wenn kein Spieler in der Nähe ist, zahme bleiben. Beute `entities/giant_turtle` (1–3 Seegras; nur durch Spieler mit 35 % – je Stufe
+Plünderung 10 % mehr – ein Schildpatt). Dazu `#minecraft:can_equip_saddle` und `#minecraft:aquatic`. **Das Bild** `GiantTurtleRenderer`
+(Schatten 1,3; im Wasser kippt der ganze Leib mit dem Blick nach oben oder unten; `hiding`, `swimming` und `dash` gleiten über
+`Anim.follow`), `GiantTurtleModel` (Geometrie `tools/entitygen/models/giant_turtle.py`, 42 Quader, 256 × 256 bei doppelter Auflösung:
+hoher Panzer in Stufen mit Rand und Bauchpanzer, gefeldert mit hellen Nähten, selten Seepocken und Algen; breiter Kopf mit Hakenschnabel,
+Kiefer und den Augen an den vorderen Ecken; lange Vorderflossen in zwei Gliedern, kurze Hinterflossen; Sattel mit Decke, zwei Sitzen
+und Seilen): im Wasser große, langsame Flossenschläge, die Spitzen schwingen nach, im Flossenschlag schneller und weiter; an Land
+stemmt sie die Flossen in den Sand und schiebt sich vorwärts; im Panzer sind Kopf, Flossen und Schwanz eingezogen; `saddle` nur
+gesattelt. Texte `datagen/GiantTurtleLang`, Klänge `tools/audio/creature_sounds.py` (Atmen, Zischen, Tod, Schwimmen, Flossenschlag,
+bereit, Fressen, Kriechen, Panzer; Ordner `sea`), Spawn-Ei `tools/items_eggs.py`. Erfolge `adventure/giant_turtle` (zähmen) und
+`adventure/giant_turtle_dive`. Spieltests `giant_turtle_tame` (Seegras zähmt irgendwann, wird gegessen, Besitzer und Erfolg),
+`giant_turtle_ride` (zwei Reiter, kein dritter, der erste lenkt, der zweite sitzt dahinter, beide atmen; „Abgetaucht“ nur für den,
+der lenkt), `giant_turtle_hide` (zurückziehen, der zweite Schlag trifft keine halb so hart, danach kommt sie wieder heraus),
+`giant_turtle_seas` (Wasserkreatur, in den warmen Meeren). Vorführung: `giant_turtle`.
