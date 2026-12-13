@@ -727,3 +727,40 @@ neun Proben im Abstand von zwölf Blöcken, gedämpft unter Dach und unter der E
 Spieltests `yeti_throw` (er warnt, wirft, der Getroffene nimmt Schaden, wird langsamer und friert), `yeti_cold` (auf Pulverschnee, ohne
 einzusinken oder zu frieren; Feuer anderthalbfach), `yeti_return` (der Eisbrocken eines Spielers trifft, verlangsamt, der Erfolg
 kommt). Vorführung: `yeti`.
+
+## Das Mammut (3.4.4)
+
+**Das Wesen** `entity/creature/mammoth/Mammoth` (`registry/Legends`: `mammoth`, Kategorie Kreatur, 2,0 × 2,9, Augenhöhe 2,4; Spawn-Ei)
+ist ein `AbstractChestedHorse` wie Esel und Urelch: Leben 64–76 und Tempo 0,18–0,22 je Tier (`randomizeAttributes`, die Jungen aus
+beiden Eltern), Sprungkraft 0,5, Angriff `TRAMPLE_DAMAGE` = 10, Rückstoß 2, Rüstung 4, Rückstoßfestigkeit 0,8, Spürweite 24, Stufen bis
+1,5; zähmen wie ein Pferd mit `getMaxTemper` = 150, Futter und Zucht wie beim Pferd, kein Aufbäumen (`canPerformRearing`). Ziele
+(`addBehaviourGoals` statt der Pferdepanik): Schwimmen, `ChargeGoal` (nur wilde Große ohne Reiter, mit Ziel: Kopf runter – `DATA_CHARGING`
+–, `trumpet`, mit 1,9 hinterher; in Reichweite `doHurtTarget` mit Rückstoß und `EVENT_STOMP`, dann 50–80 Ticks Pause; höchstens 200
+Ticks, bis 28 Blöcke), Panik nur für Kälber, Locken mit Heu, Weizen und Pferdefutter; Ziel per `HurtByTargetGoal` (nur wilde Große) mit
+`setAlertOthers`, gerufen werden nur wilde große Mammuts. **Reiten**: `canAddPassenger` gesattelt 2, sonst 1; `mobInteract` setzt einen
+zweiten Spieler hinter den ersten (`doPlayerRide`); `getPassengerAttachmentPoint` vorn 3,2 hoch und 0,42 vor der Mitte (auf dem Buckel,
+der Blick geht über den Kopf), hinten 2,98 und 0,2 dahinter. **Ansturm** statt Sprung: Mit dem Spieler am Zügel bewegt sein Client das
+Tier – dort `executeRidersJump` → `rush` (Schub 7 × Kraft × Tempo nach vorn, `stampede` = `STAMPEDE_TICKS` = 20, `stampedeCooldown` =
+`STAMPEDE_COOLDOWN` = 60, im Ansturm `getRiddenInput` nur vorwärts und `getRiddenSpeed` × 1,8); der Server erfährt es über
+`handleStartJump` → `startTrampling` (dieselben Zeitgeber, `EVENT_STOMP`, Trompete). Ohne Spieler (`stampede`, im Test) beides auf dem
+Server. Solange `stampede` läuft, prüft der Server (`trample`) jeden Tick ein Feld vor dem Tier (Hitbox + 0,5, 1,1 nach vorn): Feinde
+(`isFoe`: `Enemy`, oder ein `Mob`, der das Mammut oder seinen Reiter angreift; nie Spieler, nie Mammuts, nie die Reiter) nimmt es je
+einmal mit 10 Schaden und schleudert sie hoch und weg (`stomp`: Erdbrocken, `entity.mammoth.stomp`); bei `STAMPEDE_GOAL` = 3 in einem
+Ansturm gibt es `adventure/mammoth_stampede` für den Reiter. Die Zeitgeber laufen in `tick` auf beiden Seiten (der Sprungbalken zeigt die
+Pause über `getJumpCooldown`). `canFreeze` nein (dazu `#minecraft:freeze_immune_entity_types`, `#minecraft:powder_snow_walkable_mobs`,
+`#minecraft:can_equip_saddle`). Spawnregel `checkMammothSpawnRules`: auf Schnee, Erde oder `#animals_spawnable_on`, hell; Merkmal
+`kingdomsatwar:has_mammoths` (verschneite Ebene, verschneite Taiga, Hain, Eiszapfen), `add_mammoth_spawns` (Gewicht 3, 2–4). Beute
+`entities/mammoth` (3–5 Rindfleisch, gebraten wenn es brennt, 2–5 Leder, 0–2 Knochen). Ereignisse `EVENT_TRUMPET` = 105,
+`EVENT_STOMP` = 106. **Das Bild** `MammothRenderer` (Schatten 1,4, Kälber nach `ageScale`), `MammothModel` (Geometrie
+`tools/entitygen/models/mammoth.py`, 88 Quader, 256 × 256 bei doppelter Auflösung: Schultern, Mitte und Kruppe fallen ab, Buckel und
+Rückenkamm dunkel, Fransen um Bauch, Brust und Wangen, Schädel mit Kuppe und Schopf, die Augen an den vorderen Ecken, behaarter Rüssel
+in drei Gliedern, Stoßzähne in fünf Gliedern (`tusk_l` … `tusk_l_tip`), Sattel auf dem Buckel mit Decke und Gurten, Packtaschen mit
+Seil): Passgang (die Beine diagonal, der Leib wiegt sich), Rüssel, Ohren und Schwanz pendeln; Grasen (`getEatAnim`), Ansturm (Kopf
+runter, Rüssel eingerollt, über `Anim.follow`), Trompeten (Rüssel hoch), Stampfen (vorn aufbäumen, herabkrachen); `saddle` und `bags`
+nur, wenn es sie trägt, die Stoßzähne nicht bei Kälbern. Texte `datagen/MammothLang`, Klänge `tools/audio/creature_sounds.py`
+(Grollen, Trompeten aus Horn und rauer Stimme, Quieken, Tod mit Fall, Tritte, Stampfen, Fressen), Spawn-Ei `tools/items_eggs.py`. Erfolge
+`adventure/mammoth` (zähmen) und `adventure/mammoth_stampede`. Nebenbei: Reisende (`traveler`) sitzen jetzt richtig auf Reittieren
+(`ridingOffset` wie die anderen Menschen). Spieltests `mammoth_ride` (aufsitzen mit leerer Hand, zwei Reiter hintereinander, kein dritter,
+ohne Sattel nur einer, mit Truhe 15 Plätze), `mammoth_stampede` (trampelt Zombies nieder, keinen Spieler und nicht den Reiter; drei auf
+einmal bringen den Erfolg), `mammoth_herd` (die Herde greift den Angreifer an, nicht das zahme Mammut und nicht das Kalb), `mammoth_cold`
+(auf Pulverschnee, ohne einzusinken oder zu frieren). Vorführung: `mammoth`.

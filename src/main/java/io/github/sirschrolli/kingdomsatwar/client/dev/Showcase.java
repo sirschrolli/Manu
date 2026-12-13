@@ -431,6 +431,8 @@ final class Showcase {
                         KoboldShowcase.kobold(steps);
                     } else if (scene.equals("yeti")) {
                         YetiShowcase.yeti(steps);
+                    } else if (scene.equals("mammoth")) {
+                        MammothShowcase.mammoth(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {

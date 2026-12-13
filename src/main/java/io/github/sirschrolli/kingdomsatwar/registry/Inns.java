@@ -45,7 +45,8 @@ public final class Inns {
 
     /** Ein Reisender (seit 3.2.12): Pilger, Kaufmann oder Söldner, der abends in einer Herberge einkehrt. */
     public static final DeferredHolder<EntityType<?>, EntityType<TravelerEntity>> TRAVELER = ModEntities.ENTITIES.registerEntityType("traveler",
-            TravelerEntity::new, MobCategory.MISC, builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10));
+            TravelerEntity::new, MobCategory.MISC, builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).ridingOffset(-0.7f)
+                    .clientTrackingRange(10));
 
     public static final DeferredItem<SpawnEggItem> TRAVELER_SPAWN_EGG = ModItems.ITEMS.registerItem("traveler_spawn_egg", SpawnEggItem::new,
             p -> p.spawnEgg(TRAVELER.get()));

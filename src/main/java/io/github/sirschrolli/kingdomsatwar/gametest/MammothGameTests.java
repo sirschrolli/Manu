@@ -16,6 +16,7 @@ import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.monster.zombie.Zombie;
@@ -118,8 +119,13 @@ final class MammothGameTests {
         ServerPlayer second = player(helper, "test-mammoth-2", helper.absoluteVec(new Vec3(6.5, 1, 4.5)), 0.0f);
         ServerPlayer third = player(helper, "test-mammoth-3", helper.absoluteVec(new Vec3(4.5, 1, 7.5)), 0.0f);
         helper.startSequence().thenIdle(2).thenExecute(() -> {
-            helper.assertTrue(first.startRiding(mammoth, false, false), "Der erste Reiter kommt nicht hinauf");
-            helper.assertTrue(second.startRiding(mammoth, false, false), "Der zweite Reiter kommt nicht hinauf");
+            // aufsitzen wie ein Spieler: mit leerer Hand auf das Mammut klicken
+            mammoth.interact(first, InteractionHand.MAIN_HAND, first.position());
+            helper.assertTrue(first.getVehicle() == mammoth, "Der erste Reiter kommt nicht hinauf");
+            mammoth.interact(second, InteractionHand.MAIN_HAND, second.position());
+            helper.assertTrue(second.getVehicle() == mammoth, "Der zweite Reiter kommt nicht hinauf");
+            mammoth.interact(third, InteractionHand.MAIN_HAND, third.position());
+            helper.assertTrue(third.getVehicle() == null, "Auch ein dritter Reiter findet Platz");
             helper.assertTrue(!third.startRiding(mammoth, false, false), "Auch ein dritter Reiter findet Platz");
             helper.assertTrue(mammoth.getPassengers().size() == 2, "Es trägt nicht zwei Reiter: " + mammoth.getPassengers().size());
             helper.assertTrue(mammoth.getControllingPassenger() == first, "Der erste Reiter lenkt nicht");
@@ -132,8 +138,13 @@ final class MammothGameTests {
             helper.assertTrue(third.startRiding(bare, false, false), "Auf das ungesattelte kommt keiner hinauf");
             helper.assertTrue(!first.startRiding(bare, false, false), "Ohne Sattel trägt es zwei");
             helper.assertTrue(mammoth.getInventorySize() == 0, "Ohne Truhe hat es Platz: " + mammoth.getInventorySize());
-            mammoth.setChest(true);
+            // die Truhe anlegen wie ein Spieler: Dann gibt es 15 Plätze (500 … 514), aber keinen sechzehnten
+            var chest = mammoth.getSlot(499);
+            helper.assertTrue(chest != null && chest.set(new ItemStack(Items.CHEST)), "Es nimmt keine Truhe");
             helper.assertTrue(mammoth.getInventorySize() == 15, "Die Packtaschen fassen nicht 15 Stapel: " + mammoth.getInventorySize());
+            var last = mammoth.getSlot(514);
+            helper.assertTrue(last != null && last.set(new ItemStack(Items.IRON_INGOT, 64)), "Der fünfzehnte Platz fehlt");
+            helper.assertTrue(mammoth.getSlot(515) == null, "Es gibt einen sechzehnten Platz");
             for (ServerPlayer player : List.of(first, second, third)) {
                 player.stopRiding();
                 leave(player);

@@ -20,6 +20,8 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.AnimationState;
@@ -228,11 +230,24 @@ public class Mammoth extends AbstractChestedHorse {
         return this.getPassengers().size() < (this.isSaddled() ? 2 : 1);
     }
 
+    /** Ein zweiter Reiter: Ist es gesattelt und sitzt schon jemand oben, steigt man hinter ihm auf (sonst wie beim Pferd). */
+    @Override
+    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (this.isVehicle() && this.isSaddled() && !this.isBaby() && this.getPassengers().size() < 2 && !this.hasPassenger(player)
+                && !player.isSecondaryUseActive()) {
+            this.doPlayerRide(player);
+            return InteractionResult.SUCCESS;
+        }
+        return super.mobInteract(player, hand);
+    }
+
+    /** Die beiden Sitze des Sattels: vorn hoch auf dem Buckel (von dort sieht der Reiter über den Kopf), dahinter etwas tiefer. */
     @Override
     protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
         int index = Math.max(this.getPassengers().indexOf(passenger), 0);
-        double forward = index == 0 ? 0.15 : -0.6;
-        return new Vec3(0.0, dimensions.height() - 0.28 * scale, forward * scale).yRot(-this.getYRot() * Mth.DEG_TO_RAD);
+        double forward = index == 0 ? 0.42 : -0.2;
+        double height = index == 0 ? 3.2 : 2.98;
+        return new Vec3(0.0, height * scale, forward * scale).yRot(-this.getYRot() * Mth.DEG_TO_RAD);
     }
 
     @Override
@@ -318,7 +333,7 @@ public class Mammoth extends AbstractChestedHorse {
             }
             if (victim.hurtServer(level, this.damageSources().mobAttack(this), TRAMPLE_DAMAGE)) {
                 Vec3 away = victim.position().subtract(this.position()).multiply(1.0, 0.0, 1.0).normalize();
-                victim.push(away.x * 0.9 + ahead.x * 0.6, 0.55, away.z * 0.9 + ahead.z * 0.6);
+                victim.push(away.x * 0.9 + ahead.x * 0.6, 0.7, away.z * 0.9 + ahead.z * 0.6);
                 victim.needsSync = true;
             }
             this.stomp(level, victim.blockPosition());
