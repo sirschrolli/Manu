@@ -49,7 +49,7 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               spiderling, web_weaver, spider_knight, spider_queen, web_cocoon,
                               spore_puffer, shroom_walker, fungal_colossus, mycelium_mother,
                               clockwork_soldier, gear_roller, brass_sentinel, clockmaker,
-                              basilisk, mimic, kobold, yeti, mammoth, giant_turtle, centaur, truffle_pig)
+                              basilisk, mimic, kobold, yeti, mammoth, giant_turtle, centaur, truffle_pig, bloodhound)
 from entitygen.paint import paint_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -665,6 +665,12 @@ def main():
                 "Ringelschwanz (tail), Geschirr mit Halsband, Glöckchen und Brustgurt (harness, nur zahm), Beine mit Klauen "
                 "(<seite>_front_leg, <seite>_hind_leg). Drei Gestalten: rotbraun, schwarz, gefleckt.",
                 "truffle_pig", truffle_pig.PALETTES, preview)
+    write_model(bloodhound, "BloodhoundGeometry", "Geometrie des Bluthunds (3.4.8): Leib mit tiefer Brust, Vorbrust, Widerrist und "
+                "Kruppe (body), Hals mit Wamme (neck), Halsband mit Ring und Marke (collar, nur zahm), Kopf mit gewölbtem Schädel, "
+                "Stirnfalten, langer Schnauze, Nase und hängenden Lefzen (head), Unterkiefer (jaw), lange Hängeohren (ear_l, ear_r), "
+                "Säbelrute (tail, tail_tip), Beine mit Pfoten (<seite>_front_leg, <seite>_hind_leg). Drei Gestalten: schwarzloh, "
+                "leberloh, rot.",
+                "bloodhound", bloodhound.PALETTES, preview)
 
 
 # die Gegner der Dungeons (3.2.11): Modul, Klasse, Beschreibung

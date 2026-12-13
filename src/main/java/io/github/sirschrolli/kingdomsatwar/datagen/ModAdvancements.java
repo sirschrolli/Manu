@@ -1105,6 +1105,18 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("adventure/truffle_ragout", "adventure/truffle_find", io.github.sirschrolli.kingdomsatwar.registry.Legends.TRUFFLE_RAGOUT)
                 .goal().when("eaten", p -> p.eat(io.github.sirschrolli.kingdomsatwar.registry.Legends.TRUFFLE_RAGOUT.get()))
                 .text("Gourmet", "Feinschmecker", "Eat a truffle ragout", "Iss ein Trüffelragout");
+        // der Bluthund (3.4.8): einen zähmen; ihn an einem Steckbrief schnüffeln lassen; mit ihm ein Banditenlager finden (das meldet der
+        // Hund selbst)
+        node("adventure/bloodhound", "adventure/root", vanilla(Items.BEEF))
+                .when("tamed", p -> p.tamed(io.github.sirschrolli.kingdomsatwar.registry.Legends.BLOODHOUND.get()))
+                .text("Man's Best Friend", "Treuer Spürhund", "Tame a bloodhound with meat", "Zähme einen Bluthund mit Fleisch");
+        node("adventure/bloodhound_trail", "adventure/bloodhound", io.github.sirschrolli.kingdomsatwar.registry.Bounty.WANTED_POSTER)
+                .when("sniffed", p -> granted())
+                .text("On the Trail", "Auf der Fährte", "Let your bloodhound sniff a wanted poster",
+                        "Lass deinen Bluthund an einem Steckbrief schnüffeln");
+        node("adventure/bloodhound_camp", "adventure/bloodhound_trail", vanilla(Items.CAMPFIRE)).goal().when("found", p -> granted())
+                .text("Cornered!", "Gestellt!", "Follow your bloodhound all the way to a bandit camp",
+                        "Folge deinem Bluthund bis in ein Banditenlager");
         // die Herberge (3.2.6): eine Nacht im gemieteten Zimmer durchschlafen (das meldet Inn)
         node("adventure/inn_rest", "adventure/root", io.github.sirschrolli.kingdomsatwar.registry.Inns.INN_REGISTER)
                 .when("rested", p -> granted())

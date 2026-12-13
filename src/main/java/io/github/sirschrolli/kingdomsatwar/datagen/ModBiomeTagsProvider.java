@@ -503,6 +503,10 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
         this.tag(ModTags.Biomes.HAS_TRUFFLE_PIGS).add(net.minecraft.world.level.biome.Biomes.FOREST)
                 .add(net.minecraft.world.level.biome.Biomes.BIRCH_FOREST).add(net.minecraft.world.level.biome.Biomes.OLD_GROWTH_BIRCH_FOREST)
                 .add(net.minecraft.world.level.biome.Biomes.DARK_FOREST).add(net.minecraft.world.level.biome.Biomes.FLOWER_FOREST);
+        // die Bluthunde (3.4.8): in den Taigas
+        this.tag(ModTags.Biomes.HAS_BLOODHOUNDS).add(net.minecraft.world.level.biome.Biomes.TAIGA)
+                .add(net.minecraft.world.level.biome.Biomes.SNOWY_TAIGA).add(net.minecraft.world.level.biome.Biomes.OLD_GROWTH_PINE_TAIGA)
+                .add(net.minecraft.world.level.biome.Biomes.OLD_GROWTH_SPRUCE_TAIGA);
         // in der Unterwelt: die Aschenesse überall (wie die Festung, die sie ersetzt)
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.ASH_FORGE)).addTag(BiomeTags.IS_NETHER);
         this.tag(BiomeTags.HAS_NETHER_FORTRESS).replace();

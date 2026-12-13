@@ -1828,6 +1828,53 @@ def truffle_pig_find(seed: int) -> np.ndarray:
 
 
 # =====================================================================================
+# Bluthund (3.4.8)
+# =====================================================================================
+
+def _hound_voice(dur: float, seed: int, points, vowels, amp=None, breath: float = 0.25, drive: float = 1.3) -> np.ndarray:
+    """Die Stimme eines großen Hundes: tief, voll, mit etwas Atem und Rauheit."""
+    n = frames_len(dur)
+    f = curve(n, points)
+    a = curve(n, amp or [(0.0, 0.0), (0.08, 1.0), (0.75, 0.85), (1.0, 0.0)])
+    voice = morph_voice(f, a, seed, vowels, 0.82, jitter=0.025, shimmer=0.1, sub=0.15, breath=breath, bright=3400.0)
+    return saturate(voice, drive)
+
+
+def bloodhound_bay(seed: int) -> np.ndarray:
+    """Das Geläut: ein kurzer, tiefer Ruf, dann ein langes, klagendes „Ruuuh“, das ansteigt und langsam abfällt."""
+    r = rng(seed)
+    y = np.zeros(int(2.6 * SR))
+    f0 = r.uniform(230.0, 260.0)
+    short = r.uniform(0.28, 0.34)
+    mix_at(y, _hound_voice(short, seed, [(0.0, f0 * 0.85), (0.25, f0 * 1.05), (1.0, f0 * 0.9)], [(0.0, "a"), (1.0, "o")],
+                           amp=[(0.0, 0.0), (0.1, 1.0), (0.6, 0.8), (1.0, 0.0)]), 0.0, 0.8)
+    long_d = r.uniform(1.35, 1.6)
+    mix_at(y, _hound_voice(long_d, seed + 1, [(0.0, f0 * 0.9), (0.12, f0 * 1.18), (0.45, f0 * 1.22), (0.8, f0 * 1.05), (1.0, f0 * 0.78)],
+                           [(0.0, "a"), (0.2, "o"), (0.7, "u"), (1.0, "u")],
+                           amp=[(0.0, 0.0), (0.06, 1.0), (0.6, 0.9), (0.85, 0.6), (1.0, 0.0)], breath=0.3), short + 0.12, 1.0)
+    return y
+
+
+def _hound_sniff(dur: float, seed: int, gain: float = 1.0) -> np.ndarray:
+    """Ein Zug durch die große, feuchte Hundenase: tiefer als beim Schwein, mit einem Hauch Flattern."""
+    return swept(dur, [(0.0, 1200.0), (1.0, 1900.0)], 1.0, [(0.0, 0.0), (0.2, gain), (0.7, 0.55 * gain), (1.0, 0.0)],
+                 seed, lo=500.0, hi=5200.0, flicker=0.35, flicker_rate=(35.0, 55.0))
+
+
+def bloodhound_sniff(seed: int) -> np.ndarray:
+    """Er schnüffelt: vier, fünf schnelle, feuchte Züge, dann ein kurzes Ausschnauben."""
+    r = rng(seed)
+    y = np.zeros(int(1.1 * SR))
+    at = 0.0
+    for k in range(4 + int(r.random() < 0.5)):
+        d = r.uniform(0.05, 0.075)
+        mix_at(y, _hound_sniff(d, seed + k, 1.0), at, 0.9 - 0.06 * k)
+        at += d + r.uniform(0.035, 0.06)
+    mix_at(y, filt(snort(0.2, seed + 9, 0.8), "low", 2400.0, SR, 2), at + 0.02, 0.45)
+    return y
+
+
+# =====================================================================================
 # Tabelle
 # =====================================================================================
 
@@ -1944,6 +1991,8 @@ SYNTH = {
     "truffle_pig_sniff": (truffle_pig_sniff, 4, (0.4, 0.08), -22.0, "beast"),
     "truffle_pig_dig": (truffle_pig_dig, 4, (0.3, 0.06), -22.0, "beast"),
     "truffle_pig_find": (truffle_pig_find, 3, (0.5, 0.1), -18.5, "beast"),
+    "bloodhound_bay": (bloodhound_bay, 3, (1.4, 0.22), -15.5, "beast"),
+    "bloodhound_sniff": (bloodhound_sniff, 4, (0.4, 0.08), -22.0, "beast"),
 }
 
 # Ereignis: (Klang, Reichweite in Blöcken)
@@ -2057,6 +2106,8 @@ EVENTS = {
     "entity.truffle_pig.sniff": ("truffle_pig_sniff", 12),
     "entity.truffle_pig.dig": ("truffle_pig_dig", 12),
     "entity.truffle_pig.find": ("truffle_pig_find", 16),
+    "entity.bloodhound.bay": ("bloodhound_bay", 64),
+    "entity.bloodhound.sniff": ("bloodhound_sniff", 12),
 }
 
 

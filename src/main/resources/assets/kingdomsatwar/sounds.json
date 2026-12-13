@@ -3440,6 +3440,44 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.basilisk.step"
   },
+  "entity.bloodhound.bay": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/bloodhound_bay1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/bloodhound_bay2",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/bloodhound_bay3",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.bloodhound.bay"
+  },
+  "entity.bloodhound.sniff": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/bloodhound_sniff1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/bloodhound_sniff2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/bloodhound_sniff3",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/bloodhound_sniff4",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.bloodhound.sniff"
+  },
   "entity.cave_troll.ambient": {
     "sounds": [
       {

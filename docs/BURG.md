@@ -883,3 +883,43 @@ Ferkel zahmer Eltern), `truffle_pig_find` (an einer gebauten Eiche: es wühlt, d
 die nächste Suche in Minuten), `truffle_pig_wild` (wild frisst es sie; kein Grund an einem Pfeiler ohne Laub oder im Stein),
 `truffle_pig_ragout` (Rezept, sättigt, heilt, Schüssel, „Feinschmecker“, Marktpreis), `truffle_pig_forest` (Kreatur in den Wäldern,
 nicht in der Ebene, Gestalt, Leine). Vorführung: `truffle_pig`.
+
+## Der Bluthund (3.4.8)
+
+**Das Wesen** `entity/creature/bloodhound/Bloodhound` (`registry/Legends`: `bloodhound`, Kategorie Kreatur, 0,7 × 0,95, Augenhöhe
+0,75; Spawn-Ei) ist ein `TamableAnimal`: Leben 20 (zahm 32, `applyTamingSideEffects`), Tempo 0,3, Angriff 5, Spürweite 32, Lockweite
+10. Gestalt `Variant` (0 schwarzloh, 1 leberloh, 2 rot; Welpen nach einem Elternteil), synchron dazu `DATA_TRAILING`. Ziele:
+Schwimmen, Panik bei Feuer und Ähnlichem (`TamableAnimalPanicGoal`), Sitzen, Anspringen (0,4), Nahkampf (1,2), `TrailGoal` (5),
+`FollowOwnerGoal` (10 → 2 Blöcke), Paaren (nur zahme, nicht sitzend), Locken mit Fleisch, Umherstreifen, Umschauen; Zielwahl: wer den
+Herrn angreift, wen der Herr angreift, wer ihn angreift, und zahm (nicht sitzend) Banditen in der Nähe (`BanditEntity`, nicht
+`isCaptive`); `wantsToAttack` schont Creeper, Rüstungsständer, zahme Tiere und Spieler, die der Herr nicht verletzen darf.
+**Zähmen** (`mobInteract`): Fleisch (`#meat` ohne verdorbenes) an einen wilden, erwachsenen Hund – mit 1 : `TAME_CHANCE` = 4 zahm
+(`EventHooks.onAnimalTame`, Ereignis 7, sonst 6; danach sitzt er; der Auslöser `tame_animal` gibt `adventure/bloodhound`); zahm heilt
+Fleisch (2 je Nährwert), der Herr mit leerer Hand schaltet das Sitzen um. **Die Fährte** (`takeScent`, der Herr mit einem Steckbrief,
+`Bounty.WANTED`): `EVENT_SNIFF` = 112, `entity.bloodhound.sniff`; ist die Bande in `Gangs` noch gejagt (`WAITING` oder `CAMPED`, der
+Steckbrief nicht erledigt, in der Oberwelt), merkt er sich ihre Nummer und das Lager (`TrailGang`, `TrailCamp`), steht auf, bellt,
+Meldung `message.kingdomsatwar.bloodhound.trail`, Erfolg `adventure/bloodhound_trail` – sonst winselt er (`…cold`). `TrailGoal`
+(Bewegung und Blick; zahm, mit Fährte, nicht sitzend, ohne Ziel, der Herr lebt in derselben Welt und ist näher als `LOST` = 48):
+alle fünf Sekunden liest er die Bande neu (das Lager rückt, wenn es entsteht; ist die Jagd vorbei, endet die Fährte mit Winseln);
+waagrecht näher als `ARRIVE` = 18 am Lager schlägt er an (`EVENT_BAY` = 113, `entity.bloodhound.bay`, laut), der Herr in 48 Blöcken
+bekommt `…found` und `adventure/bloodhound_camp`, die Fährte ist zu Ende; ist der Herr weiter als `LEAD` = 16 zurück, bleibt er stehen,
+schaut nach ihm und bellt alle 2,5–4 Sekunden; sonst läuft er alle zwei Sekunden (oder am Ziel) das nächste Stück (`STRIDE` = 14 Blöcke
+zum Lager, Höhe aus `MOTION_BLOCKING_NO_LEAVES`; der erste erreichbare Weg geradeaus, ±35° oder ±70°, sonst einfach geradeaus; Tempo
+1,2) und schnüffelt alle 2,5–4,5 Sekunden. Im Zuschauer fallen beim Laufen mit der Nase am Boden rostrote Krümel (`DustParticleOptions`
+0xA0442E). Gespeichert: `Variant`, `TrailGang`, `TrailCamp`. Spawnregel `checkBloodhoundSpawnRules` (auf `#animals_spawnable_on`,
+`#grass_blocks` oder `#snow`, hell); Merkmal `kingdomsatwar:has_bloodhounds` (Taiga, verschneite Taiga, alte Kiefern- und
+Fichtentaiga), `add_bloodhound_spawns` (Gewicht 2, 1–2). Keine Beute (`entities/bloodhound` leer). Stimme: die eines großen Wolfs
+(`SoundEvents.WOLF_SOUNDS` für `WolfSoundVariants.SoundSet.BIG`, Welpen mit den Welpenklängen; auf der Fährte statt Hecheln Schnüffeln),
+Tonhöhe 0,82; eigene Klänge Geläut und Schnüffeln (`tools/audio/creature_sounds.py`, Ordner `beast`). **Das Bild** `BloodhoundRenderer`
+(Schatten 0,5; drei Bilder `textures/entity/bloodhound/<gestalt>.png`; Welpen nach `ageScale`), `BloodhoundRenderState` (`trail`,
+`sit` und `angry` gleiten über `Anim.follow`, `sniff` und `bay` als `AnimationState`), `BloodhoundModel` (Geometrie
+`tools/entitygen/models/bloodhound.py`, 37 Quader, 128 × 64 bei doppelter Auflösung; das Halsband ist ein eigener Knochen, sichtbar nur
+zahm): schwerer Trab im Diagonalschritt, die Ohren schwingen, zahm wedelt die Rute; auf der Fährte streckt sich der Hals nach vorn
+unten, die Nase pendelt am Boden, die Rute steht hoch; im Angriff Kopf vor, Maul auf; im Sitzen knicken die Hinterbeine ein; beim
+Schnüffeln zuckt die Nase; beim Geläut geht der Kopf hoch, das Maul weit auf. Texte `datagen/BloodhoundLang`, Spawn-Ei
+`tools/items_eggs.py`. Erfolge `adventure/bloodhound` (zähmen), `adventure/bloodhound_trail` (am Steckbrief schnüffeln lassen) und
+`adventure/bloodhound_camp` (bis ins Lager; Ziel). Spieltests `bloodhound_tame` (Fleisch zähmt, verdorbenes und Knochen nicht, mehr
+Leben, Sitzen, Welpen zahmer Eltern), `bloodhound_scent` (die Fährte einer gejagten Bande, keine bei einer zerschlagenen, keine von
+einem Fremden; sie endet, wenn die Jagd vorbei ist), `bloodhound_trail` (im großen Prüffeld 40 Blöcke bis zum Lager: er läuft voraus,
+wartet auf den Herrn, läuft weiter, schlägt an, „Gestellt!“), `bloodhound_bandit` (zahm stellt er einen Banditen, wild nicht),
+`bloodhound_taiga` (Kreatur in den Taigas, nicht in der Ebene, Gestalt, Leine). Vorführung: `bloodhound`.

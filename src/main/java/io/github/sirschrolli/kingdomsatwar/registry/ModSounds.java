@@ -775,6 +775,9 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> TRUFFLE_PIG_SNIFF = register("entity.truffle_pig.sniff");
     public static final DeferredHolder<SoundEvent, SoundEvent> TRUFFLE_PIG_DIG = register("entity.truffle_pig.dig");
     public static final DeferredHolder<SoundEvent, SoundEvent> TRUFFLE_PIG_FIND = register("entity.truffle_pig.find");
+    // der Bluthund (3.4.8): das tiefe Geläut am Ende der Fährte und das Schnüffeln
+    public static final DeferredHolder<SoundEvent, SoundEvent> BLOODHOUND_BAY = register("entity.bloodhound.bay");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BLOODHOUND_SNIFF = register("entity.bloodhound.sniff");
 
     private ModSounds() {}
 

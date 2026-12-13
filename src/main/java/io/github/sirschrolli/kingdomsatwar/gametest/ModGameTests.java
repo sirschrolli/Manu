@@ -300,6 +300,7 @@ public final class ModGameTests {
         GiantTurtleGameTests.init(); // seit 3.4.5: die Riesenschildkröte
         CentaurGameTests.init();     // seit 3.4.6: die Zentauren
         TrufflePigGameTests.init();  // seit 3.4.7: das Trüffelschwein
+        BloodhoundGameTests.init();  // seit 3.4.8: der Bluthund
         TradeGameTests.init();    // seit 2.3: Handel
         BountyGameTests.init();    // seit 2.3.2: gesuchte Banditen
         BloodMoonGameTests.init(); // seit 2.4.0: der Blutmond
@@ -517,6 +518,7 @@ public final class ModGameTests {
         GiantTurtleGameTests.register(event, environment);
         CentaurGameTests.register(event, environment);
         TrufflePigGameTests.register(event, environment);
+        BloodhoundGameTests.register(event, environment);
         TradeGameTests.register(event, environment);
         BountyGameTests.register(event, environment);
         BloodMoonGameTests.register(event);

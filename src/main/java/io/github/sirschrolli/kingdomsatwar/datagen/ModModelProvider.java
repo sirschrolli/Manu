@@ -401,6 +401,7 @@ public class ModModelProvider extends ModelProvider {
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Legends.TRUFFLE_PIG_SPAWN_EGG.get());    // seit 3.4.7: das Trüffelschwein
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Legends.TRUFFLE.get());                  // seine Trüffel
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Legends.TRUFFLE_RAGOUT.get());           // und das Ragout daraus
+        flat(items, io.github.sirschrolli.kingdomsatwar.registry.Legends.BLOODHOUND_SPAWN_EGG.get());     // seit 3.4.8: der Bluthund
         NestModels.register(blocks);             // seit 3.3.4: das Spinnennest
         FungalModels.register(blocks);           // seit 3.3.5: die Pilzhöhle
         ClockworkModels.register(blocks);        // seit 3.3.6: das Uhrwerk
