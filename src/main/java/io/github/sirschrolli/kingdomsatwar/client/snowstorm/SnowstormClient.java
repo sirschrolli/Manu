@@ -26,7 +26,7 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 
 /**
  * Der Schneesturm (seit 3.4.3) auf dem Bildschirm: Wo es auf den Gletschern und Gipfeln schneit ({@code Snowstorm}), zieht ein weißer
- * Dunst auf – in den Böen reicht die Sicht nur acht Blöcke weit, in den Pausen gut doppelt so weit, im Gewitter noch weniger –, Flocken
+ * Dunst auf – in den Böen reicht die Sicht nur zehn Blöcke weit, in den Pausen gut doppelt so weit, im Gewitter noch weniger –, Flocken
  * schießen mit dem Wind vorbei, Wolken aus Schneestaub ziehen durch, und der Wind heult (siehe {@code BiomeAmbience}). Unter Dach und
  * unter der Erde legt sich das meiste, am Rand der Gipfel wird es nach und nach dünner. Der Wind weht wie über der Wüste.
  */
@@ -49,9 +49,9 @@ public final class SnowstormClient {
         return (float) Mth.clamp(g, 0.0, 1.0);
     }
 
-    /** Wie weit man im vollen Sturm sieht (Blöcke): in den Böen acht, in den Pausen gut zwanzig, im Gewitter ein Viertel weniger. */
+    /** Wie weit man im vollen Sturm sieht (Blöcke): in den Böen zehn, in den Pausen gut zwanzig, im Gewitter ein Viertel weniger. */
     static float sight(ClientLevel level, float partial) {
-        return Mth.lerp(gust(level.getGameTime() + partial), 21.0f, 8.0f) * (1.0f - 0.25f * level.getThunderLevel(partial));
+        return Mth.lerp(gust(level.getGameTime() + partial), 24.0f, 10.0f) * (1.0f - 0.25f * level.getThunderLevel(partial));
     }
 
     private static float ease(float s) {
@@ -138,7 +138,7 @@ public final class SnowstormClient {
             double speed = 0.4 + random.nextDouble() * 0.4 + gust * 0.35;
             level.addParticle(ModParticles.SNOW_FLURRY.get(), x, y, z, wx * speed, (random.nextDouble() - 0.6) * 0.08, wz * speed);
         }
-        float drifts = s * (1.0f + 1.6f * gust);
+        float drifts = s * (0.45f + 0.75f * gust);
         while (drifts > 0.0f) {
             if (random.nextFloat() < drifts) {
                 double d = 2.5 + random.nextDouble() * 6.5;

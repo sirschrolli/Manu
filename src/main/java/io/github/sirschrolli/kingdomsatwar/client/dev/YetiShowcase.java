@@ -119,7 +119,7 @@ final class YetiShowcase {
             level.addFreshEntity(yeti);
             stage.yeti = yeti.getUUID();
         }));
-        steps.add(Step.server(level -> tp(level, stage, stage.at.add(-6.2, 1.7, 9.8), stage.at.add(0.4, 2.4, -1.5))));
+        steps.add(Step.server(level -> tp(level, stage, stage.at.add(-4.4, 1.15, 7.0), stage.at.add(0.2, 2.5, -1.2))));
         settle(steps, "yeti_gletscher", 40);
 
         // ---- sein Gesicht
@@ -128,8 +128,8 @@ final class YetiShowcase {
         settle(steps, "yeti_gesicht", 20);
 
         // ---- er trommelt sich auf die Brust …
-        steps.add(sync(level -> withYeti(level, stage, yeti -> turn(yeti, -18.0f))));
-        steps.add(Step.server(level -> tp(level, stage, stage.at.add(-3.4, 1.55, 4.9), stage.at.add(0.0, 2.0, 0.0))));
+        steps.add(sync(level -> withYeti(level, stage, yeti -> turn(yeti, -10.0f))));
+        steps.add(Step.server(level -> tp(level, stage, stage.at.add(-1.7, 1.5, 3.9), stage.at.add(0.0, 2.15, 0.3))));
         steps.add(Step.waitTicks(30));
         steps.add(Step.server(level -> withYeti(level, stage, yeti -> {
             yeti.roar(level);
@@ -141,7 +141,10 @@ final class YetiShowcase {
         steps.add(Step.thaw());
         steps.add(Step.waitTicks(60));
 
-        // ---- … und reißt brüllend die Arme hoch
+        // ---- … und reißt brüllend die Arme hoch (von vorn, ein wenig von unten)
+        steps.add(sync(level -> withYeti(level, stage, yeti -> turn(yeti, 6.0f))));
+        steps.add(Step.server(level -> tp(level, stage, stage.at.add(-0.9, 1.25, 4.8), stage.at.add(0.0, 2.45, 0.2))));
+        steps.add(Step.waitTicks(10));
         steps.add(Step.server(level -> withYeti(level, stage, yeti -> {
             yeti.roar(level);
             ShowcaseRunner.freezeAt(level.getGameTime() + 27);
@@ -154,16 +157,17 @@ final class YetiShowcase {
 
         // ---- er reißt einen Brocken Eis aus dem Boden und stemmt ihn über den Kopf
         steps.add(sync(level -> withYeti(level, stage, yeti -> {
-            turn(yeti, 30.0f);
+            turn(yeti, -25.0f);
             level.broadcastEntityEvent(yeti, Yeti.EVENT_GRAB);
         })));
-        steps.add(Step.server(level -> tp(level, stage, stage.at.add(4.4, 1.9, 4.2), stage.at.add(0.0, 2.8, 0.0))));
+        steps.add(Step.server(level -> tp(level, stage, stage.at.add(2.4, 1.35, 4.0), stage.at.add(0.1, 2.8, 0.3))));
         steps.add(Step.waitTicks(8));
         steps.add(sync(level -> withYeti(level, stage, yeti -> yeti.rip(level))));
         settle(steps, "yeti_brocken", 30);
 
-        // ---- und schleudert ihn
-        steps.add(Step.server(level -> tp(level, stage, stage.at.add(8.6, 2.3, 3.4), stage.at.add(1.2, 2.9, 2.6))));
+        // ---- und schleudert ihn (von der Seite: der Brocken fliegt nach rechts aus dem Bild)
+        steps.add(sync(level -> withYeti(level, stage, yeti -> turn(yeti, -17.0f))));
+        steps.add(Step.server(level -> tp(level, stage, stage.at.add(6.0, 2.0, 1.6), stage.at.add(0.9, 3.0, 2.2))));
         steps.add(Step.waitTicks(20));
         steps.add(sync(level -> withYeti(level, stage, yeti -> {
             for (IceChunk chunk : level.getEntitiesOfClass(IceChunk.class, yeti.getBoundingBox().inflate(4.0))) {
@@ -171,7 +175,7 @@ final class YetiShowcase {
                     yeti.hurl(level, chunk, stage.at.add(4.0, 0.0, 13.0));
                 }
             }
-            ShowcaseRunner.freezeAt(level.getGameTime() + 6);
+            ShowcaseRunner.freezeAt(level.getGameTime() + 4);
         })));
         steps.add(Step.frozen());
         steps.add(Step.waitTicks(6));
@@ -183,7 +187,7 @@ final class YetiShowcase {
             tidy(level);
             withYeti(level, stage, yeti -> turn(yeti, -8.0f));
         }));
-        steps.add(Step.server(level -> tp(level, stage, stage.at.add(-2.4, 1.6, 8.6), stage.at.add(0.0, 2.1, 0.0))));
+        steps.add(Step.server(level -> tp(level, stage, stage.at.add(-0.9, 1.45, 3.5), stage.at.add(0.0, 2.3, 0.0))));
         steps.add(Step.command("weather rain"));
         steps.add(Step.waitTicks(300));
         steps.add(Step.server(level -> withYeti(level, stage, yeti -> {
@@ -209,37 +213,45 @@ final class YetiShowcase {
             player.getInventory().setItem(3, new ItemStack(Items.BREAD, 7));
             player.getInventory().setSelectedSlot(0);
             Vec3 y = stage.at;
-            look(player, y.x + 0.8, y.y, y.z + 7.0, y.x, y.y + 2.4, y.z);
-            withYeti(level, stage, yeti -> {
-                turn(yeti, 6.0f);
-                yeti.rip(level);
-            });
+            look(player, y.x + 0.8, y.y, y.z + 6.2, y.x, y.y + 2.5, y.z);
+            withYeti(level, stage, yeti -> turn(yeti, 6.0f));
         }));
         steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = false));
         steps.add(Step.hud(true));
         // (im Überlebensmodus meldet sich bald das Reich, in dem die Welt liegt – erst abwarten, dann die Anzeige leeren)
         steps.add(Step.waitTicks(120));
         steps.add(clearHud());
+        steps.add(sync(level -> withYeti(level, stage, yeti -> yeti.rip(level))));
+        steps.add(Step.waitTicks(14));
         steps.add(sync(level -> self(level, stage).setTicksFrozen(150)));
         steps.add(Step.waitTicks(3));
         steps.add(clearHud());
         steps.add(Step.screenshot("yeti_frost"));
 
-        // ---- was von ihm bleibt
+        // ---- zurück an den Absender: der Yeti brüllt, und der Eisbrocken fliegt ihm entgegen
         steps.add(sync(level -> {
             tidy(level);
             ServerPlayer player = self(level, stage);
+            player.setTicksFrozen(0);
             Vec3 y = stage.at;
-            look(player, y.x + 0.5, y.y, y.z + 3.6, y.x, y.y, y.z + 0.4);
-            withYeti(level, stage, yeti -> yeti.kill(level));
+            look(player, y.x + 0.7, y.y, y.z + 5.4, y.x, y.y + 2.0, y.z);
+            withYeti(level, stage, yeti -> turn(yeti, 6.0f));
         }));
         steps.add(clearHud());
-        steps.add(Step.waitTicks(50));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.server(level -> withYeti(level, stage, yeti -> yeti.roar(level))));
+        steps.add(Step.waitTicks(20));
         steps.add(clearHud());
-        steps.add(Step.server(level -> ShowcaseRunner.freezeAt(level.getGameTime() + 2)));
+        steps.add(sync(level -> {
+            ServerPlayer player = self(level, stage);
+            player.getMainHandItem().use(level, player, net.minecraft.world.InteractionHand.MAIN_HAND);
+            player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+            ShowcaseRunner.freezeAt(level.getGameTime() + 4);
+        }));
         steps.add(Step.frozen());
         steps.add(Step.waitTicks(6));
-        steps.add(Step.screenshot("yeti_beute"));
+        steps.add(clearHud());
+        steps.add(Step.screenshot("yeti_zurueck"));
         steps.add(Step.thaw());
         steps.add(Step.quit());
     }
@@ -331,8 +343,10 @@ final class YetiShowcase {
                     if (y >= h - 1 && steep < 2) {
                         state = snow;
                     } else if (ice) {
-                        int band = Math.floorMod(y * 3 + dz + (dx >> 3), 11);
-                        state = band == 0 ? Blocks.BLUE_ICE.defaultBlockState() : band < 4 ? Blocks.PACKED_ICE.defaultBlockState() : glacier;
+                        // das Eis des Gletschers: Gletschereis, darin senkrechte Spalten aus Packeis und hier und da blaues Eis
+                        boolean crevasse = Math.floorMod(dx * 7 + (dz >> 2) * 3, 13) == 0;
+                        boolean blue = Math.floorMod(dx * 31 + y * 17 + dz * 13, 23) == 0;
+                        state = blue ? Blocks.BLUE_ICE.defaultBlockState() : crevasse ? Blocks.PACKED_ICE.defaultBlockState() : glacier;
                     } else if (y >= h - 2 && steep < 3) {
                         state = snow;
                     } else {
@@ -342,9 +356,9 @@ final class YetiShowcase {
                     level.setBlock(GLEN.offset(dx, y, dz), state, Block.UPDATE_CLIENTS);
                 }
                 // Neuschnee auf dem Boden des Tals und auf flachen Hängen
-                if (steep < 2 && random.nextInt(10) < 4) {
-                    level.setBlock(GLEN.offset(dx, h, dz), Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS,
-                            1 + random.nextInt(2)), Block.UPDATE_CLIENTS);
+                if (steep < 2 && random.nextInt(10) < 2) {
+                    level.setBlock(GLEN.offset(dx, h, dz), Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 1),
+                            Block.UPDATE_CLIENTS);
                 }
             }
         }
@@ -358,10 +372,15 @@ final class YetiShowcase {
         placeSome(level, boulders, GLEN.offset(9, 0, 7), 441L);
         placeSome(level, boulders, GLEN.offset(-10, 0, 13), 442L);
         placeSome(level, boulders, GLEN.offset(-19, 0, -2), 443L);
-        var source = level.getServer().createCommandSourceStack().withSuppressedOutput().withLevel(level);
-        level.getServer().getCommands().performPrefixedCommand(source, String.format(Locale.ROOT,
-                "fillbiome %d %d %d %d %d %d minecraft:frozen_peaks", GLEN.getX() - WIDE - 8, GLEN.getY() - 16, GLEN.getZ() - NORTH - 8,
-                GLEN.getX() + WIDE + 8, GLEN.getY() + 60, GLEN.getZ() + SOUTH + 8));
+        // das Biom: vereiste Gipfel (für die Farben, den Schnee – und den Sturm); in Streifen, damit keiner zu groß für den Befehl wird
+        var source = level.getServer().createCommandSourceStack().withLevel(level);
+        for (int x = GLEN.getX() - WIDE - 8; x <= GLEN.getX() + WIDE + 8; x += 32) {
+            level.getServer().getCommands().performPrefixedCommand(source, String.format(Locale.ROOT,
+                    "fillbiome %d %d %d %d %d %d minecraft:frozen_peaks", x, GLEN.getY() - 16, GLEN.getZ() - NORTH - 8,
+                    Math.min(x + 31, GLEN.getX() + WIDE + 8), GLEN.getY() + 48, GLEN.getZ() + SOUTH + 8));
+        }
+        KingdomsAtWar.LOGGER.info("[Showcase] Yeti: Biom im Tal {}, vor dem Tal {}", level.getBiome(GLEN.above(2)).getRegisteredName(),
+                level.getBiome(GLEN.offset(0, 2, 12)).getRegisteredName());
     }
 
     private static Feature feature(ServerLevel level, String name) {

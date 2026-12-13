@@ -36,7 +36,7 @@ public class SnowParticle extends SingleQuadParticle {
         this.roll = this.random.nextFloat() * Mth.TWO_PI;
         this.oRoll = this.roll;
         this.spin = (this.random.nextFloat() - 0.5f) * (drift ? 0.02f : 0.4f);
-        this.peak = drift ? 0.32f + this.random.nextFloat() * 0.22f : 0.92f + this.random.nextFloat() * 0.08f;
+        this.peak = drift ? 0.2f + this.random.nextFloat() * 0.16f : 0.92f + this.random.nextFloat() * 0.08f;
         float shade = drift ? 0.9f + this.random.nextFloat() * 0.12f : 0.96f + this.random.nextFloat() * 0.04f;
         this.rCol = Math.min(1.0f, 0.93f * shade);
         this.gCol = Math.min(1.0f, 0.96f * shade);

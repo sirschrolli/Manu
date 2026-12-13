@@ -8,6 +8,12 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.4.3 – Der Yeti.** Auf den Gletschern der Frostgipfel, den Eis- und Zackengipfeln und an den verschneiten Hängen haust jetzt der
+> **Yeti**: ein gebeugter, zottiger Riese mit langen Armen, eisblauen Augen und zwei Hauern. Wen er sieht, den warnt er – er trommelt
+> sich auf die Brust und brüllt –, dann reißt er einen **Brocken Eis** aus dem Boden und schleudert ihn im Bogen: Wer getroffen wird,
+> nimmt Schaden, wird langsamer und friert. Dort oben gibt es jetzt auch **Schneestürme**: Wenn es schneit, reicht die Sicht nur ein
+> paar Blöcke weit – und im Sturm ist der Yeti auch am Tag unterwegs. Seine Eisbrocken kann man ihm zurückwerfen.
+>
 > **3.4.2 – Die Kobolde.** Tief unten in den Höhlen hausen jetzt **Kobolde**: kleine schieferblaue Diebe mit roter Zipfelmütze,
 > Fledermausohren und riesigen gelben Nachtaugen, einen Sack auf dem Rücken. Sie nehmen jede **Fackel** von der Wand, an die sie
 > herankommen, schlagen offenliegendes **Erz** aus dem Fels und lassen tauben Stein zurück – und wem sie nachschleichen, dem greifen
@@ -743,6 +749,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Yeti** (seit 3.4.3): der Schneemensch der Gletscher – ein gebeugter, zottiger Riese (gut zweieinhalb Blöcke) mit weißem Fell in Zotteln, Mähne und Raureif, blaugrauem Gesicht mit Stirnwulst, eisblau glühenden Augen und zwei Hauern, langen Armen mit gewaltigen Händen und Eiszapfen im Fell (eigenes Modell); 60 Lebenspunkte, Rüstung 4, Schlag mit beiden Fäusten; allein (nie zwei in 64 Blöcken) auf den Frostgipfeln, den Eis- und Zackengipfeln, an verschneiten Hängen und bei den Eiszapfen, auf Schnee, Eis oder Fels unter freiem Himmel – nachts selten, im Schneesturm auch am Tag; wen er zum ersten Mal sieht, den warnt er (aufrichten, auf die Brust trommeln, brüllen); aus 6 bis 24 Blöcken reißt er einen Eisbrocken aus dem Boden, stemmt ihn über den Kopf und schleudert ihn im Bogen (7 Schaden im Umkreis, langsamer, man friert); friert selbst nicht, sinkt im Pulverschnee nicht ein, im Schneesturm ein Viertel schneller, Feuer setzt ihm anderthalbfach zu; Beute: Eisbrocken (zum Werfen: 4 Schaden, langsamer, frieren), Schneebälle, Münzen; sieben eigene Klänge; Erfolge *Der abscheuliche Schneemensch* und *Zurück an den Absender* | ✅ fertig |
+| **Schneestürme** (seit 3.4.3): auf den Frostgipfeln, den Eis- und Zackengipfeln, an verschneiten Hängen und bei den Eiszapfen wird jeder Schneefall zum Sturm – weißer Dunst (in den Böen zehn Blöcke Sicht, in den Pausen gut zwanzig, im Gewitter weniger), Flocken und Schneestaub mit dem Wind (aus derselben Richtung wie über der Wüste), heulender Wind; unter Dach und unter der Erde legt er sich, am Rand der Gipfel wird er dünner | ✅ fertig |
 | **Kobolde** (seit 3.4.2): kleine Diebe tief in den Höhlen der Oberwelt – schieferblau, mit roter Zipfelmütze samt Glöckchen, Fledermausohren, riesigen gelb glühenden Augen und spitzen Zähnchen, Bergmannskittel mit Strick und Arschleder, die Hacke im Gürtel und auf dem Rücken ein Sack, der mit der Beute wächst (eigenes Modell); 14 Lebenspunkte, kämpfen nie; nur unter Y 40 ohne Himmel darüber, höchstens drei in einer Gegend; nehmen jede Fackel (auch Seelen- und Kupferfackeln), an die sie herankommen – was höher als drei Blöcke über dem Boden hängt, ist sicher –, und tragen eine davon aufrecht in der Hand; schlagen offenliegendes Erz heraus (zweieinhalb Sekunden, Risse im Block), die Ausbeute wandert in den Sack, zurück bleibt Stein, Tiefenschiefer oder Netherrack; schleichen Spielern mit Fackeln, Kohle, Rohmetall oder Erz geduckt und lautlos nach und stehlen zwei bis sechs Fackeln oder ein bis drei Stück davon (Meldung über der Schnellleiste), dann rennen sie kichernd davon; wer hinsieht, vor dem erstarren sie, ganz nah fliehen sie; ein Treffer schüttelt manchmal ein halbes Häufchen aus dem Sack, im Tod fällt der ganze Sack heraus, dazu Goldkörner und manchmal eine Silbermünze; mit Beute verschwinden sie nicht; ohne `mobGriefing` stehlen sie nichts; sieben eigene Klänge; Erfolg *Haltet den Dieb!* | ✅ fertig |
 | **Mimik** (seit 3.4.1): eine Truhe, die beißt – das Modell und die Textur der Truhe von Minecraft (auch zu Weihnachten und mit Texturenpaketen), darin Zahnfleisch, zwei Zahnreihen, eine lange Zunge mit gespaltener Spitze, unter dem Deckel ein gefurchter Gaumen mit zwei gelb glühenden Augen, dazu vier krumme Beine mit Krallen (eigenes Modell); 40 Lebenspunkte, Biss; selten tief in dunklen Höhlen der Oberwelt, als Truhe genau in der Mitte ihres Blocks ausgerichtet, fest wie ein Block, ohne Schatten und stumm; wer sie öffnen will oder zwei Sekunden neben ihr steht, den beißt sie (Brüllen, Deckel auf, Beine heraus) und rennt ihm nach, ohne Ziel setzt sie sich nach acht Sekunden wieder als Truhe hin; sie verrät sich nur selten (der Deckel hebt sich einen Spalt, leises Knarren, die Zungenspitze schaut heraus), mit dem Talisman der Wahrheit schimmert es rot zwischen Deckel und Kasten; Beute im Bauch (Goldkörner, Silbermünzen, oft ein Goldbarren, selten ein Edelstein); der Fluch Truhenmonster macht in Dungeons jede dritte volle Truhe zur Mimik – sie springt auf, beißt und gibt die Beute der Truhe erst im Tod her; mit Goldbarren in der Hand beißt sie nicht, sondern frisst (jeder ein Drittel Aussicht auf Zähmung), zahm folgt sie als Truhe auf Beinen, trägt 27 Gegenstände (Rechtsklick), wartet als Truhe (Schleichen und Rechtsklick), beißt Feinde ihres Herrn und jeden Fremden, der hineingreifen will, Gold heilt sie; zwei Erfolge; Mimik-Spawn-Ei | ✅ fertig |
 | **Basilisk** (seit 3.4.0): der König der Schlangen – schwere Echse mit Knochenkrone, Steinplatten auf dem Rücken und roten Hautkragen (eigenes Modell, Kreuzgang, schlängelnder Schwanz, glühende Augen), 70 Lebenspunkte, harter Biss; alle sieben bis elf Sekunden richtet er sich auf (eine Sekunde Warnung: Kragen gespreizt, Zischen) und starrt drei Sekunden lang: In wen er dabei sieht, in den kriecht der Stein (Versteinerung I–III, langsamer gehen und zuschlagen; wer ihm in die Augen sieht, doppelt so schnell; voll „Versteinert“ – ein Spieler zweieinhalb Sekunden, ein anderes Wesen vier, kein Schritt, kein Schlag, doch die Steinschicht hält ein Viertel jedes Treffers ab), am Bildrand wächst eine Steinkruste, das Umsehen wird schwer, Milch hilft nicht, zwei Sekunden nach dem Blick bröckelt der Stein; ein erhobener Schild wirft den Blick zurück – nach einer Sekunde wird er selbst zu Stein (gut fünf Sekunden, spröde: ein Drittel mehr Schaden), jeder zurückgeworfene Blick nagt am Schild, der Spiegelschild der Rüstkammer wirft doppelt so schnell zurück und hält stand; der Basiliskenbrunnen auf Ebenen, Wiesen, Savannen, in Wüste, Tafelbergen und den Königsauen (verdorrtes Land, altes Pflaster, Brunnendach mit Kette, Mauerreste, toter Baum, Warnschild; der Schacht mit Leiter hinab in die gewölbte Zisterne mit Pfeilern, Bögen, Wasserrinne, Moos und Tropfsteinen, dem Nest aus Schutt und Knochen und dem Hort seiner Opfer); selten tief in den Tropfsteinhöhlen; Steinbilder (Wanderer, Jäger, Gelehrter, Archäologin, Schäferin in fünf Haltungen; ein Schlag lässt sie zerfallen); das Basiliskenauge (Rechtsklick: Feinde bis zwölf Blöcke vor einem für dreieinhalb Sekunden zu Stein, Bosse nicht; dreimal, dann zerfällt es); drei Erfolge; Basilisken-Spawn-Ei | ✅ fertig |
@@ -824,6 +832,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Der Yeti (3.4.3): der Yeti vor der Wand eines Gletschers; sein Gesicht mit den eisblauen Augen, dem Stirnwulst und den zwei Hauern; er trommelt sich auf die Brust und brüllt mit hochgerissenen Armen; er stemmt einen Brocken Eis über den Kopf und schleudert ihn im Bogen; im Schneesturm nur ein Schemen; aus eigener Sicht getroffen, die Kälte am Bildrand; ein Eisbrocken fliegt zu ihm zurück](docs/bilder/yeti_3_4_3.jpg)
 
 ![Die Kobolde (3.4.2): drei Kobolde im alten Bergwerk – einer gräbt, einer schleicht, einer trägt eine Fackel; die Fackel aufrecht neben dem Kopf; das Gesicht mit den gelben Nachtaugen, Fledermausohren und Zähnchen; ein Kobold schlägt Golderz aus der Wand; er greift nach einer Fackel an der Wand; er schleicht dem Spieler im Stollen nach; mit der gestohlenen Kohle rennt er davon; aus seinem Sack fällt die Beute; im Dunkeln nur Augen und Flammen](docs/bilder/kobold_3_4_2.jpg)
 
@@ -1040,6 +1050,35 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.4.3: Der Yeti
+
+**Der Schneemensch der Gletscher.** Auf den Frostgipfeln mit ihrem Gletschereis, den Eis- und Zackengipfeln, an den verschneiten
+Hängen und bei den Eiszapfen haust jetzt der **Yeti** – allein, nie zwei nahe beieinander. Er ist ein gebeugter, zottiger Riese, gut
+zweieinhalb Blöcke groß: weißes Fell mit kalten, blaugrauen Schatten, über Schultern und Scheitel länger und struppig, an Armen,
+Waden und um die Hüfte in Zotteln, darin Raureif und kleine Eiszapfen. Gesicht, Hände und Fußsohlen sind nackt und blaugrau; unter
+dem dicken Stirnwulst glühen tief zwei eisblaue Augen, aus dem Unterkiefer ragen zwei Hauer. Seine Arme reichen fast bis zum Boden.
+Nachts zeigt er sich selten – im Schneesturm aber ist er auch am Tag unterwegs.
+
+**Erst die Warnung …** Wen er zum ersten Mal sieht, dem zeigt er, wer hier wohnt: Er richtet sich auf, trommelt sich auf die Brust und
+reißt brüllend die Arme hoch. Dann geht er auf ihn los.
+
+**… dann das Eis.** Steht man sechs bis vierundzwanzig Blöcke entfernt, bückt er sich, reißt einen **Brocken Eis** aus dem Boden,
+stemmt ihn über den Kopf und schleudert ihn im hohen Bogen. Wo er zerschellt, trifft er jeden in der Nähe: 7 Schaden, langsamer für
+drei Sekunden, und die Kälte kriecht in die Glieder (wie im Pulverschnee, ganz kurz bis zum Erfrieren). Wer nicht stehen bleibt, dem
+fliegt er vorbei. Ganz nah schlägt der Yeti mit beiden Fäusten zu. Er hat 60 Lebenspunkte und ein dickes Fell (Rüstung 4).
+
+**Kälte und Feuer.** Die Kälte kann ihm nichts anhaben – er friert nicht und sinkt im Pulverschnee nicht ein. Im Schneesturm ist er
+in seinem Element und ein Viertel schneller. **Feuer** aber setzt ihm anderthalbfach zu.
+
+**Schneestürme.** Auf denselben Gletschern und Gipfeln schneit es nicht einfach: Wenn es dort schneit, stürmt es. Ein weißer Dunst
+zieht auf – in den Böen reicht die Sicht nur zehn Blöcke weit, in den Pausen gut doppelt so weit, im Gewitter noch weniger –,
+Flocken schießen mit dem Wind vorbei, Wolken aus Schneestaub ziehen durch, und der Wind heult. Unter Dach und unter der Erde legt
+sich der Sturm, am Rand der Gipfel wird er dünner. Der Wind weht aus derselben Richtung wie über der Wüste.
+
+**Zurück an den Absender.** Wer einen Yeti besiegt, findet ein paar seiner **Eisbrocken** (dazu Schneebälle und Münzen). Ein
+Eisbrocken lässt sich werfen wie ein Schneeball, nur schwerer: Wen er trifft, der nimmt 4 Schaden, wird langsamer und friert. Erfolge:
+*Der abscheuliche Schneemensch* (einen Yeti besiegen) und *Zurück an den Absender* (einen Yeti mit einem seiner Eisbrocken treffen).
 
 ### Neu in 3.4.2: Die Kobolde
 
@@ -8264,7 +8303,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    seit 3.3.10 die verschollene Expedition (eine Spur verlassener Lager bis zu Aldrics letztem Tagebuch), seit 3.3.11 das
    Geisterdorf (Nebelgrund, dessen fünf Geister nachts ihre Geschichte erzählen, bis jemand die Glocke für sie läutet), seit 3.4.0
    der Basilisk (sein Blick versteinert langsam, ein Schild wirft ihn zurück), seit 3.4.1 die Mimik (eine Truhe, die beißt – mit Gold
-   gezähmt eine Truhe auf Beinen), seit 3.4.2 die Kobolde (kleine Diebe, die in den Höhlen Fackeln, Erz und aus der Tasche stehlen)
+   gezähmt eine Truhe auf Beinen), seit 3.4.2 die Kobolde (kleine Diebe, die in den Höhlen Fackeln, Erz und aus der Tasche stehlen),
+   seit 3.4.3 der Yeti (der Schneemensch der Gletscher wirft mit Eis – im Schneesturm auch am Tag)
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als

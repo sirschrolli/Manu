@@ -90,10 +90,10 @@ public class IceChunk extends ThrowableProjectile {
         this.damage = damage;
     }
 
-    /** Wo der Yeti ihn hält: zwischen den Händen über dem Kopf, ein wenig hinter dem Scheitel. */
+    /** Wo der Yeti ihn hält: zwischen den Händen über dem Kopf. */
     public static Vec3 held(Entity owner) {
         Vec3 look = Vec3.directionFromRotation(0.0f, owner instanceof LivingEntity l ? l.yBodyRot : owner.getYRot());
-        return owner.position().add(look.scale(-0.05)).add(0.0, owner.getBbHeight() + 0.3, 0.0);
+        return owner.position().add(look.scale(0.3)).add(0.0, owner.getBbHeight() + 0.55, 0.0);
     }
 
     @Override

@@ -87,30 +87,32 @@ public class YetiModel extends EntityModel<YetiRenderState> {
         }
         float up = Anim.bump(r, 0.25f, 1.85f, 2.2f);
         this.body.xRot -= 0.55f * up;
-        this.head.xRot -= 0.15f * up;
-        // erst trommeln (bis 0,8 s): abwechselnd schlagen die Fäuste vor die Brust
+        this.head.xRot += 0.45f * up;               // der Blick bleibt beim Aufrichten nach vorn
+        // erst trommeln (bis 0,8 s): die Ellbogen nach außen, die Unterarme quer vor der Brust – abwechselnd schlagen die Fäuste zu
         float beat = Anim.bump(r, 0.15f, 0.7f, 0.85f);
         if (beat > 0.0f) {
             float left = Math.max(0.0f, Mth.sin(r * 15.0f));
             float right = Math.max(0.0f, -Mth.sin(r * 15.0f));
-            this.leftArm.xRot = Mth.lerp(beat, this.leftArm.xRot, -1.25f - 0.45f * left);
-            this.rightArm.xRot = Mth.lerp(beat, this.rightArm.xRot, -1.25f - 0.45f * right);
-            this.leftArm.zRot = Mth.lerp(beat, this.leftArm.zRot, 0.35f);
-            this.rightArm.zRot = Mth.lerp(beat, this.rightArm.zRot, -0.35f);
-            this.leftForearm.xRot = Mth.lerp(beat, this.leftForearm.xRot, -1.5f + 0.3f * left);
-            this.rightForearm.xRot = Mth.lerp(beat, this.rightForearm.xRot, -1.5f + 0.3f * right);
+            this.leftArm.xRot = Mth.lerp(beat, this.leftArm.xRot, -1.3f - 0.35f * left);
+            this.rightArm.xRot = Mth.lerp(beat, this.rightArm.xRot, -1.3f - 0.35f * right);
+            this.leftArm.yRot = Mth.lerp(beat, this.leftArm.yRot, 1.05f);
+            this.rightArm.yRot = Mth.lerp(beat, this.rightArm.yRot, -1.05f);
+            this.leftArm.zRot = Mth.lerp(beat, this.leftArm.zRot, -0.37f);
+            this.rightArm.zRot = Mth.lerp(beat, this.rightArm.zRot, 0.37f);
+            this.leftForearm.xRot = Mth.lerp(beat, this.leftForearm.xRot, -1.5f + 0.25f * left);
+            this.rightForearm.xRot = Mth.lerp(beat, this.rightForearm.xRot, -1.5f + 0.25f * right);
         }
-        // dann brüllen (ab 0,7 s): die Arme hoch und weit, das Maul auf
+        // dann brüllen (ab 0,7 s): die Arme hoch und weit auseinander, der Kopf in den Nacken, das Maul auf
         float howl = Anim.bump(r - 0.7f, 0.25f, 1.1f, 1.5f);
         if (howl > 0.0f) {
             float shake = Mth.sin(t * 2.1f) * 0.05f;
-            this.leftArm.xRot = Mth.lerp(howl, this.leftArm.xRot, -3.0f + shake);
-            this.rightArm.xRot = Mth.lerp(howl, this.rightArm.xRot, -3.0f - shake);
-            this.leftArm.zRot = Mth.lerp(howl, this.leftArm.zRot, -0.55f);
-            this.rightArm.zRot = Mth.lerp(howl, this.rightArm.zRot, 0.55f);
-            this.leftForearm.xRot = Mth.lerp(howl, this.leftForearm.xRot, -0.35f);
-            this.rightForearm.xRot = Mth.lerp(howl, this.rightForearm.xRot, -0.35f);
-            this.head.xRot -= 0.3f * howl;
+            this.leftArm.xRot = Mth.lerp(howl, this.leftArm.xRot, -2.95f + shake);
+            this.rightArm.xRot = Mth.lerp(howl, this.rightArm.xRot, -2.95f - shake);
+            this.leftArm.zRot = Mth.lerp(howl, this.leftArm.zRot, 0.45f);
+            this.rightArm.zRot = Mth.lerp(howl, this.rightArm.zRot, -0.45f);
+            this.leftForearm.xRot = Mth.lerp(howl, this.leftForearm.xRot, -0.5f);
+            this.rightForearm.xRot = Mth.lerp(howl, this.rightForearm.xRot, -0.5f);
+            this.head.xRot -= 0.35f * howl;
             this.jaw.xRot += 0.75f * howl;
         }
     }
@@ -132,25 +134,25 @@ public class YetiModel extends EntityModel<YetiRenderState> {
             this.leftArm.zRot += 0.15f * bow;
             this.rightArm.zRot -= 0.15f * bow;
         }
+        // über dem Kopf: die Hände greifen den Brocken von beiden Seiten, die Ellbogen nach außen
         float hold = state.holding;
         if (hold > 0.0f) {
-            this.body.xRot -= 0.35f * hold;
-            this.head.xRot -= 0.1f * hold;
-            this.leftArm.xRot = Mth.lerp(hold, this.leftArm.xRot, -3.2f);
-            this.rightArm.xRot = Mth.lerp(hold, this.rightArm.xRot, -3.2f);
-            this.leftArm.zRot = Mth.lerp(hold, this.leftArm.zRot, 0.12f);
-            this.rightArm.zRot = Mth.lerp(hold, this.rightArm.zRot, -0.12f);
-            this.leftForearm.xRot = Mth.lerp(hold, this.leftForearm.xRot, -0.55f);
-            this.rightForearm.xRot = Mth.lerp(hold, this.rightForearm.xRot, -0.55f);
+            this.body.xRot -= 0.32f * hold;
+            this.head.xRot += 0.18f * hold;
+            this.leftArm.xRot = Mth.lerp(hold, this.leftArm.xRot, -3.05f);
+            this.rightArm.xRot = Mth.lerp(hold, this.rightArm.xRot, -3.05f);
+            this.leftArm.zRot = Mth.lerp(hold, this.leftArm.zRot, -0.3f);
+            this.rightArm.zRot = Mth.lerp(hold, this.rightArm.zRot, 0.3f);
+            this.leftForearm.xRot = Mth.lerp(hold, this.leftForearm.xRot, -0.75f);
+            this.rightForearm.xRot = Mth.lerp(hold, this.rightForearm.xRot, -0.75f);
             this.jaw.xRot += 0.2f * hold;
         }
+        // der Wurf: der ganze Leib geht mit nach vorn (die Arme schwingen von selbst herab, wenn der Brocken fort ist)
         float h = Anim.seconds(state.hurl, t);
         if (h >= 0.0f && h < 0.7f) {
             float lunge = Anim.bump(h, 0.12f, 0.22f, 0.7f);
-            this.body.xRot += 0.4f * lunge;
-            this.head.xRot -= 0.1f * lunge;
-            this.leftArm.xRot -= 0.5f * lunge;
-            this.rightArm.xRot -= 0.5f * lunge;
+            this.body.xRot += 0.3f * lunge;
+            this.head.xRot -= 0.2f * lunge;
             this.jaw.xRot += 0.35f * lunge;
         }
     }

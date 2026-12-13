@@ -685,3 +685,45 @@ zu den Biomen des Bauwerks oder gibt `DungeonSite.theme` (jetzt öffentlich) ein
 Biom am Tor kann vom Biom in der Chunkmitte abweichen. Der nächste Treffer im ersten Ring mit einem Treffer gewinnt; das Ziel ist die
 Mitte seines Umrisses, `tp` bringt einen wie bei `dungeon` vor das Tor. Spieltest `kaw_dungeon_kinds` (jede Art hat ihren Ort in der
 Oberwelt auf dem Bauwerk der Eingänge und kommt in einem seiner Biome vor).
+
+## Der Yeti (3.4.3)
+
+**Das Wesen** `entity/creature/yeti/Yeti` (`registry/Legends`: `yeti`, Kategorie Monster, 1,4 × 2,45, Augenhöhe 2,05, `notInPeaceful`;
+Spawn-Ei) ist ein `Monster`: 60 Leben, Tempo 0,26, Angriff 8, Rückstoß 1,2, Rüstung 4, Rückstoßfestigkeit 0,6, Spürweite 32, Stufen
+bis 1, 25 Erfahrung. Ziele: Schwimmen, `RoarGoal`, `ThrowGoal`, `MeleeAttackGoal` (1,2), Herumstreifen, Umsehen; Ziel Spieler (nur in
+Sicht), Soldaten, wer ihn trifft. **Brüllen** (`RoarGoal`): wen er als Ziel hat und noch nicht gewarnt hat (`warned`, die UUID), weiter
+als 4,5 Blöcke und in Sicht – stehen bleiben, `roar` (`EVENT_ROAR`, `entity.yeti.roar` laut, danach 400 Ticks Pause), `ROAR_TICKS` = 44
+lang hinsehen, bei den Schlägen auf die Brust stiebt Schnee aus dem Fell. **Wurf** (`ThrowGoal`): Pause vorbei, Ziel 6 bis 24 Blöcke weit
+und in Sicht, er steht auf dem Boden – `EVENT_GRAB`, nach `RIP` = 8 Ticks `rip` (ein `IceChunk` über dem Kopf, `DATA_HOLDING`, Splitter
+des Bodens, Glasklirren), bei `RELEASE` = 26 `hurl` (`IceChunk.lob` auf die Füße des Ziels, Kraft 0,85–1,45 nach der Weite,
+`EVENT_THROW`, `entity.yeti.throw`), danach 50–100 Ticks Pause; bricht der Wurf ab, zerfällt der Brocken. **Schlag**: `doHurtTarget`
+mit `EVENT_SLAM` (beide Fäuste hoch und herab). `canFreeze` nein (dazu `#minecraft:freeze_immune_entity_types` und
+`#minecraft:powder_snow_walkable_mobs`), Feuer (`#minecraft:is_fire`) × `FIRE_WEAKNESS` = 1,5; im Schneesturm alle 20 Ticks
+`STORM_SPEED` (+25 % Grundtempo). Spawnregel `checkYetiSpawnRules`: nicht im Frieden, unter freiem Himmel auf
+`kingdomsatwar:yeti_ground` (Schnee, Eis, Gletschereis, Fels der Oberwelt), kein anderer Yeti in 64 Blöcken; im Schneesturm jeder
+dritte Versuch (auch im Hellen, nur die Regeln jedes Wesens), sonst jeder achte und wie ein Monster (dunkel genug); Merkmal
+`kingdomsatwar:has_yetis` (Frostgipfel, vereiste Gipfel, Zackengipfel, verschneite Hänge, Eiszapfen), `add_yeti_spawns` (Gewicht 8,
+einzeln). Beute `entities/yeti` (1–3 Eisbrocken, 0–4 Schneebälle), Münzen über `kingdomsatwar:drops_coins`. **Der Eisbrocken**
+`IceChunk` (`ice_chunk`, Kategorie Verschiedenes, 0,7 Würfel, nicht gespeichert): gehalten (`DATA_HELD`) folgt er `held` (über dem Kopf,
+0,3 vor der Mitte), nach 120 Ticks zerfällt er; geworfen fliegt er mit `GRAVITY` 0,05, Yetis trifft der Brocken eines Yetis nicht;
+beim Aufschlag `entity.ice_chunk.shatter`, Packeis-Splitter, Schnee und Flocken, und jeder in `RADIUS` = 1,4 (+0,8) nimmt
+`CHUNK_DAMAGE` = 7 (`thrown`), Langsamkeit II für 3 s und friert (`setTicksFrozen` 180). Der kleine Brocken eines Spielers
+(`IceChunkItem`, `ice_chunk`, bis 16 im Stapel, 10 Ticks Pause, wie ein Schneeball geworfen: 1,15 schnell) trifft nur, was er berührt:
+4 Schaden, Langsamkeit I, frieren 100; trifft er einen Yeti, gibt es `adventure/yeti_return`. **Das Bild** `YetiRenderer` (Schatten 1,0,
+`EyesLayer` mit `yeti_glow.png`), `YetiModel` (Geometrie `tools/entitygen/models/yeti.py`, 64 Quader, 256 × 128 bei doppelter
+Auflösung: Fell in Büscheln wie Dachziegel, Mähne und Zotteln mit ausgefransten Enden, Raureif und Eiszapfen, nacktes blaugraues Gesicht,
+Hände und Sohlen): schweres Stapfen (der Leib wiegt sich, die Arme schwingen weit), Atmen; Brüllen (bis 0,8 s die Unterarme quer vor der
+Brust, abwechselnd schlagen die Fäuste zu – `yRot` dreht die Oberarme nach innen –, dann die Arme hoch und auseinander, der Kopf in den
+Nacken, das Maul auf); Wurf (bücken, über dem Kopf – `holding` über `Anim.follow` –, nach vorn); Schlag. `IceChunkRenderer`: ein
+Packeisblock (0,8, aus der Hand eines Spielers 0,42), im Flug überschlagen. **Schneesturm** `world/snowstorm/Snowstorm.at`: es regnet
+in der Oberwelt (`Sandstorm.raging`), die Stelle liegt höchstens drei Blöcke unter der Oberfläche, Biom in
+`kingdomsatwar:has_snowstorms` und kalt genug für Schnee. Im Client `client/snowstorm/SnowstormClient` (wie der Sandsturm): Stärke aus
+neun Proben im Abstand von zwölf Blöcken, gedämpft unter Dach und unter der Erde, weich nachgeführt; Dunst weiß-bläulich, Sicht
+`sight` 24 → 10 nach den Böen (`gust`), im Gewitter ein Viertel weniger; Teilchen `snow_flurry` (Flocken) und `snow_drift`
+(Schneestaub, nah vor der Kamera blasser) aus `SnowParticle`, mit dem Wind von `Sandstorm.wind`; der Wind (`wind_gale` in
+`BiomeAmbience`) heult so stark wie der stärkere der beiden Stürme. Texte `datagen/YetiLang`, Klänge `tools/audio/creature_sounds.py`
+(Schnaufen, Brusttrommeln und Brüllen, Knurren, Tod mit Fall in den Schnee, schwere Schritte, der Wurf, zerschellendes Eis), Spawn-Ei
+`tools/items_eggs.py`, Eisbrocken `tools/yeti_textures.py`. Erfolge `adventure/yeti` (besiegen) und `adventure/yeti_return`.
+Spieltests `yeti_throw` (er warnt, wirft, der Getroffene nimmt Schaden, wird langsamer und friert), `yeti_cold` (auf Pulverschnee, ohne
+einzusinken oder zu frieren; Feuer anderthalbfach), `yeti_return` (der Eisbrocken eines Spielers trifft, verlangsamt, der Erfolg
+kommt). Vorführung: `yeti`.
