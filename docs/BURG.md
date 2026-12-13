@@ -629,3 +629,59 @@ ausgerichtet, fest; wer neben ihr steht, den beißt sie nach zwei Sekunden), `mi
 Öffnen), `mimic_rest` (ohne Ziel wieder Truhe, ausgerichtet), `mimic_tame` (Gold statt Biss, zahm, Erfolg, ihr Herr sieht hinein, wartet
 als Truhe, beißt Fremde), `mimic_loot` (aus der Truhe eine Mimik mit deren Beute, die sie im Tod hergibt; die zahme nur ihr Inneres);
 dazu `dungeon_bane_chests` (die verfluchte Truhe wird zur Mimik mit der Beute). Vorführung: `mimik`.
+
+## Die Kobolde (3.4.2)
+
+**Das Wesen** `entity/creature/kobold/Kobold` (`registry/Legends`: `kobold`, Kategorie Monster, 0,5 × 0,85, Augenhöhe 0,62,
+`notInPeaceful`; Spawn-Ei) ist ein `Monster` ohne Angriff: 14 Leben, Tempo 0,28, 5 Erfahrung. Ziele: Schwimmen, `PanicGoal` (1,5),
+`AvoidEntityGoal` vor Spielern (10 Blöcke, 1,15 / 1,45, nicht Kreativ oder Zuschauer), sobald er sie `shuns` – nach einem Diebstahl oder
+Schlag (`fleeTicks`, `FLEE_TICKS` = 100) jeden, sonst den, der ihn aus weniger als sechs Blöcken ansieht –, `PickpocketGoal`, `RaidGoal`,
+Herumstreifen, Umsehen. Stehlen darf er nur, wenn `mayThieve`: keine Pause (`stealCooldown`), keine Flucht, Platz im Sack und
+`EventHooks.canEntityGrief` (die Spielregel `mobGriefing`). **Der Sack** ist ein `SimpleContainer(9)` mit höchstens `SACK_LIMIT` = 32
+Stück (`stash`: was nicht hineinpasst, fällt herunter); `sackChanged` meldet über `DATA_LOOT` die Menge (die Größe des Sacks im Bild) und
+über `DATA_TORCH` die erste Fackel darin (`TORCH_FIRE`, `TORCH_SOUL`, `TORCH_COPPER` – die trägt er in der Hand). Gespeichert als `Sack`;
+mit Beute `requiresCustomPersistence`. **Raub** (`RaidGoal`): `findPrize` sucht in ±8 Blöcken (Höhe −2 … +3) Fackeln (Merkmal
+`kingdomsatwar:kobold_torches`: Fackel, Seelen- und Kupferfackel samt Wandfackeln) und Erz (`#c:ores`) mit einer freien Seite (nicht das
+unter seinen Füßen) und nimmt von den drei nächsten das erste, an das er herankommt (`canReach`: waagerecht unter 1,7, Höhe −1,2 … +2,6 –
+eine Fackel höher als drei Blöcke über dem Boden nicht) oder zu dem ein Weg führt (der letzte Knoten höchstens einen Block daneben); nach
+400 Ticks gibt er auf. Eine Fackel nimmt er sofort (`takeTorch`: Block weg, `GameEvent.BLOCK_DESTROY`, in den Sack, `EVENT_SNATCH`), am
+Erz hackt er `DIG_TICKS` = 50 lang (`DATA_DIGGING`, `EVENT_HIT` je Schlag, `destroyBlockProgress` 0–9, Klang), dann `mineOre`:
+`Block.getDrops` ohne Werkzeug in den Sack, `LevelEvent.PARTICLES_AND_SOUND_DESTROY_BLOCK`, an der Stelle Stein, Tiefenschiefer
+(`#c:ores_in_ground/deepslate`) oder Netherrack (`#c:ores_in_ground/netherrack`). **Taschendiebstahl** (`PickpocketGoal`): der nächste
+Spieler in 16 Blöcken, den er bestehlen kann (`canRob`: nicht Kreativ oder Zuschauer, mit etwas aus `kingdomsatwar:kobold_loot` im
+Inventar – die drei Fackeln, `#minecraft:coals`, `#c:raw_materials`, `#c:ores`), höchstens 600 Ticks und 24 Blöcke weit; dabei
+`DATA_PROWLING` (geduckt, kein Laut, keine Schritte). `isWatchedBy` (Blickrichtung mal Richtung zu ihm über 0,5 und freie Sicht) hält ihn
+an („Ochs am Berg“); näher als 1,6 Blöcke `rob`: aus einem zufälligen Platz 2–6 Fackeln oder 1–3 Stück,
+`message.kingdomsatwar.kobold.stole` über der Schnellleiste, Flucht, 300–600 Ticks Pause. **Schläge**: jeder Treffer setzt `fleeTicks`,
+einer von einem Spieler zur Hälfte `spill` (ein halbes Häufchen fällt heraus); im Tod `dropCustomDeathLoot` mit dem ganzen Sack, dazu
+`entities/kobold` (0–3 Goldkörner, eine Silbermünze zu einem Viertel). Spawnregel `checkKoboldSpawnRules`: höchstens y = 40, ohne
+Himmel, jeder zweite Versuch, weniger als drei in 48 Blöcken, sonst wie ein Monster (aus Spawnern nur wie ein Monster); Merkmal
+`kingdomsatwar:has_kobolds` = `#minecraft:is_overworld`, `add_kobold_spawns` (Gewicht 10, zu ein bis zwei). **Das Bild**
+`client/renderer/creature/KoboldRenderer` (auf 0,8 verkleinert, Schatten 0,3, `EyesLayer` mit `kobold_glow.png`; `Anim.follow` glättet
+Sack, Schleichen, Hacken und Tragen), `client/model/creature/KoboldModel` (Geometrie `tools/entitygen/models/kobold.py`, 48 Quader,
+128 × 64 bei doppelter Auflösung: Kittel mit ausgefranstem Saum, Strick, Kragen, Beutel, Arschleder und Riemen, Kopf mit Stupsnase,
+Fledermausohren aus drei Stufen, Mütze in drei Gliedern mit Glöckchen, Arme und Beine in je zwei Gliedern mit Krallen, Sack, Schwanz mit
+Quaste; die Hacke zweimal – `pick` in der rechten Hand nur beim Hacken, sonst `pick_belt` im Gürtel): Gehen, Schleichen (geduckt, Arme
+und Ohren vor), Tragen (der linke Arm seitlich angewinkelt), Hacken (Arm hoch, Schlag im Takt von `EVENT_HIT`), Zugreifen
+(`EVENT_SNATCH`: der rechte Arm schnellt vor), Sack nach der Menge (Breite 0,55 + 0,5 · Füllung, Höhe und Tiefe 0,5 + 0,55 · Füllung),
+Mütze, Ohren und Schwanz wippen. Die **Fackel** (`torch` am linken Unterarm, drei Flammen `torch_fire`, `torch_soul`, `torch_copper`, nach
+`DATA_TORCH` sichtbar, flackernd über `yScale`) steht immer aufrecht: Ihre Drehung ist die Umkehrung der Kette Leib · Arm · Unterarm
+(`Quaternionf.rotationZYX(…).rotateZYX(…)`, dann `conjugate().getEulerAnglesZYX`). Texte `datagen/KoboldLang`, Klänge
+`tools/audio/creature_sounds.py` (Brabbeln, Kichern, Zugreifen, Schmerz, Tod, Trippeln, Hacken), Spawn-Ei `tools/items_eggs.py`. Erfolg
+`adventure/kobold` („Haltet den Dieb!“: einen Kobold erwischen). Spieltests `kobold_torch` (die Fackel am Boden holt er sich und trägt
+sie, die hoch oben nicht), `kobold_ore` (Eisenerz wird Stein, Tiefenschiefer-Eisenerz Tiefenschiefer, das rohe Eisen ist im Sack),
+`kobold_pickpocket` (wer ihm den Rücken kehrt, dem stiehlt er etwas, dann flieht er), `kobold_watch` (solange man ihn ansieht, stiehlt er
+nicht; kaum schaut man weg, greift er zu), `kobold_loot` (im Tod fällt der Sack heraus; ohne Beute darf er verschwinden, mit nicht).
+Vorführung: `kobold`.
+
+**Jede Art von Dungeon** (`command/KawPlaces`): `DUNGEONS` hält zu jedem `DungeonTheme` einen Ort `dungeon_<art>` (`dungeonId`: `gruft`,
+`schmiede`, `eisgewoelbe`, `versunkener_tempel`, `sandgrab`, `spinnennest`, `pilzhoehle`, `uhrwerk`; Namen in `datagen/PlaceLang`) auf dem
+Bauwerk der Dungeoneingänge. `/locate` kennt keine Art, darum sucht `dungeonOf` selbst: Die Eingänge liegen im Raster von
+`random_spread` (Abstand 58 Chunks), also geht die Suche Ring um Ring (bis `DUNGEON_RINGS` = 30) über die Zellen um den Spieler; je Zelle
+`RandomSpreadStructurePlacement.getPotentialStructureChunk` und `isStructureChunk` (die Sperrzone um die Königsburgen), dann das Biom an
+der Oberfläche in der Mitte des Chunks (`NestLocator.surfaceBiome` mit dem Klimasampler der Welt – billig, ohne Chunk): Passt es nicht
+zu den Biomen des Bauwerks oder gibt `DungeonSite.theme` (jetzt öffentlich) eine andere Art, geht es weiter. Erst für die übrigen
+(höchstens `DUNGEON_CHECKS` = 24) erzeugt `start` den Anfang des Bauwerks und liest die Art aus dem ersten `SitePiece` (`data(0)`) – das
+Biom am Tor kann vom Biom in der Chunkmitte abweichen. Der nächste Treffer im ersten Ring mit einem Treffer gewinnt; das Ziel ist die
+Mitte seines Umrisses, `tp` bringt einen wie bei `dungeon` vor das Tor. Spieltest `kaw_dungeon_kinds` (jede Art hat ihren Ort in der
+Oberwelt auf dem Bauwerk der Eingänge und kommt in einem seiner Biome vor).
