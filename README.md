@@ -8,6 +8,13 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.6.1 – Die Wahrsagerin.** Auf Wiesen und am Waldrand steht ein **Zelt in Violett und Gold** – drinnen, zwischen Samtvorhängen,
+> Kerzen und Amethyst, sitzt die **Wahrsagerin** hinter ihrer **Kristallkugel**. Für drei Silberlinge legt sie dir **drei verdeckte
+> Karten**: Du ziehst eine, sie dreht sich um – und gilt **bis zum nächsten Morgen**. Sieben **Segen** (Der Magier, Die Liebenden,
+> Der Wagen, Die Kraft, Der Eremit, Der Stern, Die Sonne) und fünf **Flüche** (Der Gehängte, Der Tod, Der Teufel, Der Turm, Der Mond),
+> jede mit eigenem Bild und eigener Prophezeiung; die Karte bleibt dir als Andenken. Eine Karte am Tag – und wer die Wahrsagerin
+> schlägt, den trifft ihr Fluch.
+>
 > **3.6.0 – Die Runenschmiede.** Das erste Kapitel von **Magie und Mystik** (3.6): An der **Runenschmiede** – einem Zwergenamboss
 > aus Tiefenschiefer mit glimmendem Runenkreis – setzt man **Runensteine** in Waffen und Rüstungen. Acht Runen aus dem alten Futhark:
 > **Thurisaz** schärft die Klinge, **Kenaz** setzt Getroffene in Brand und brennt Untote tiefer, **Isa** lässt sie erstarren, **Ansuz**
@@ -809,6 +816,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Die Wahrsagerin** (seit 3.6.1): das **Wahrsagerzelt** (Ebene, Sonnenblumenebene, Wiese, Blumenwald, Wald, Birkenwald, Kirschhain, Königswiesen; rundes Zelt mit violett-goldenen Bahnen, Samtblende mit Goldfransen, goldener Knauf und Wimpel; innen Samtfutter, Teppich, Tisch mit Samttuch, Kerzen, Amethyst, Laternen, Truhe, Fass mit Braustand, Lesepult mit dem *Buch der Karten*; Weg, Laternen und Schild davor; `/kaw structure wahrsagerzelt`); die **Wahrsagerin** (eigenes Modell auf dem Menschen-Skelett: Kopftuch mit Münzband und Knoten, Locken, Ohrringe, Bluse mit Puffärmeln, Fransentuch, Schärpe mit Quaste, Rock in zwei Lagen, Armreifen; drei Gestalten: Madame Zora, Madame Morgana, Mutter Sibylla) – bleibt an ihrem Platz, lässt die Hände über der Kugel kreisen, lässt sich nicht verletzen und **verflucht**, wer sie schlägt; **die Lesung**: drei Silberlinge, eine Karte am Tag (ein Tag beginnt am Morgen), ein Tuch mit drei verdeckten Karten – eine ziehen, sie dreht sich um, Name, Prophezeiung und Wirkung darunter; sie wirkt bis zum nächsten Morgen (mindestens zwei Minuten): **Segen** Der Magier (30 Erfahrungspunkte), Die Liebenden (zwei Herzen mehr), Der Wagen (Schnelligkeit), Die Kraft (Stärke), Der Eremit (Nachtsicht), Der Stern (Glück), Die Sonne (Eile); **Flüche** Der Gehängte (Langsamkeit), Der Tod (Schwäche), Der Teufel (Hunger), Der Turm (Abbaulähmung), Der Mond (Pech); die gezogene Karte als Andenken (zwölf **Tarotkarten** mit eigenen Bildern); die **Kristallkugel** (Glas auf goldenem Fuß mit leuchtendem Nebel, Licht 10, zeigt beim Hineinschauen ein Bild; aus drei Amethystsplittern, Glas und einem Goldbarren); Erfolge *Hinter dem Samtvorhang*, *Was die Karten sagen*, *Unter keinem guten Stern* und *Das ganze Blatt* (alle zwölf Karten) | ✅ fertig |
 | **Die Runenschmiede** (seit 3.6.0): ein Zwergenamboss aus Tiefenschiefer mit Goldkanten und glimmendem Runenkreis (auch in der Zwergenhalle an der großen Esse); darin wird ein Runenstein in eine Nahkampfwaffe oder ein Rüstungsteil gesetzt – eine Rune je Stück, eine neue ersetzt die alte, kostet fünf Stufen; acht Runen aus dem alten Futhark: Thurisaz (+1,5 Schaden), Kenaz (setzt 3 Sekunden in Brand, +2 gegen Untote), Isa (Langsamkeit II für 2 Sekunden), Ansuz (anderthalbmal so viel Erfahrung), Berkano (+1 Rüstung je Stück), Uruz (+1 Leben und 10 % Rückstoßfestigkeit je Stück), Ehwaz (4 % schneller je Stück), Laguz (Atem und Schwimmen); Runensteine aus Runenrohling und Zutat oder aus dem Hort der Zwergenhalle und vom Runenwächter; Stücke mit Rune glänzen, zeigen sie farbig in der Ecke des Fachs und im Tooltip; Erfolge *In Stein geritzt* und *Runenkrieger*; dazu zählt die Güte geschmiedeter Rüstung jetzt für jedes Teil | ✅ fertig |
 | **Die Wilde Jagd** (seit 3.5.2): In Gewitternächten reitet sie über den Himmel (nur in der Oberwelt, nur über Spielern unter freiem Himmel, höchstens einmal je Nacht) – ein Horn kündigt sie an („Duck dich!“); voraus die **Meute** (fahle, halb durchscheinende Geisterhunde mit blutroten Ohren und glühenden Augen), dann der **Wilde Jäger** (Hirschgeweih über der Kapuze, Silberreif, langer grauer Bart, Jagdspieß mit leuchtendem Blatt, Jagdhorn) auf seinem nachtblauen Geisterross mit Nebelmähne, dahinter seine **Geisterreiter** (eigene Modelle und Klänge: Horn, Hufschlag in den Wolken, Klagen, Geläut der Hunde); wer offen dasteht und sich nicht duckt, den **wittert** sie – wer sich duckt oder unter einem Dach ist, über den zieht sie hinweg; die Jagd: Reiter stürzen mit gesenktem Spieß herab (ein Lichtstrahl zeigt die Bahn), Hunde beißen (kalt, macht langsam), der Jäger (Mini-Boss mit eigener Bossleiste, 220 Lebenspunkte) reitet den **Sturmritt**, wirft den **Blitzspieß** (Warnkreise, dann Blitze), ruft mit dem **Jagdhorn** zwei Hunde mehr und reißt in Rage sein Wild in die Höhe (**Mitreißen** – wer ihn im Griff trifft, kommt los); zehn Sekunden unter einem Dach, und die Jagd verliert die Spur; mit dem Morgen oder dem Ende des Gewitters zieht sie davon; fällt der Jäger, zerstiebt die Jagd („Halali!“); Erfolge *Die Wilde Jagd*, *Kopf runter!* und *Halali* | ✅ fertig |
 | **Der Zyklop und die Zyklopeninsel** (seit 3.5.1): Polyphem, der Zyklop – ein Riese von gut dreieinhalb Blöcken mit sonnengegerbter Haut, einem großen, bernsteingelben Auge mitten in der Stirn (mit Lid: zu im Schlaf und geblendet), schwerem Brauenwulst, Hauern, wildem Bart, Schaffellschurz, Lederriemen und einer knorrigen Keule aus Olivenholz (eigenes Modell, eigene Stimme); Mini-Boss mit eigener Bossleiste, 240 Lebenspunkte; sitzt schlafend am Feuer in seiner Höhle auf der **Zyklopeninsel** (offenes Meer: Ozean, tiefer Ozean, kalter und lauer Ozean; Strand, Wiese, Olivenbäume, Felsbrocken im Wasser, der Felshügel mit der Höhle – Feuer mit Spieß unter dem Rauchloch, Schafpferch, Strohlager, Fässer, ein Kessel Milch, die Truhe mit dem, was von den Seefahrern blieb –, der große Stein am Eingang, ein gekentertes Boot und ein Warnschild; `/kaw structure zyklopeninsel`); **Felswurf** (ein Brocken hoch in der Linken, im Bogen geschleudert), **Keulenschlag** (Warnkreis, dann Risse im Boden), **Zupacken** (er hebt seine Beute vor sein Auge, drückt zu und schleudert sie fort) und in Rage der **Felsregen**; **das Auge**: ein Pfeil, ein Dreizack oder ein Schneeball von vorn ins Auge oder ein Hieb ins Gesicht (aus seiner Faust oder von einem Felsen herab) blendet ihn sieben Sekunden lang – er lässt los, taumelt heulend umher, schlägt blind um sich und nimmt **doppelten Schaden**, danach ist er eine Weile auf der Hut; Erfolge *Die einsame Insel*, *Mein Name ist Niemand* (ihn blenden) und *Der Riese fällt* | ✅ fertig |
@@ -903,6 +911,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Die Wahrsagerin (3.6.1): das Wahrsagerzelt in Violett und Gold auf einer Wiese mit Laternen, Weg und Blumen; drinnen hinter dem Samtvorhang der Tisch mit Samttuch, Kerzen, Amethyst und der Kristallkugel, dahinter die Wahrsagerin; die Kristallkugel aus der Nähe; das Tuch mit den drei verdeckten Karten („Madame Zora legt die Karten“); die aufgedeckte Karte Der Stern (Segen: Glück bis zum Morgen) und Der Turm (Fluch: Abbaulähmung bis zum Morgen); die Wahrsagerin hält die gezogene Karte hoch; ihre drei Gestalten vor dem Zelt; das Inventar mit den zwölf Tarotkarten und dem Tooltip des Sterns](docs/bilder/wahrsagerin_3_6_1.jpg)
 ![Die Runenschmiede (3.6.0): eine Zwergenschmiede aus Tiefenschiefer mit glühender Esse, in der Mitte die Runenschmiede; ihr glimmender Runenkreis aus der Nähe, Hammer und Meißel auf der Platte; die acht Runensteine und der Rohling in Leuchtrahmen an der Wand; das Rezept eines Runensteins (Rohling und Diamant ergeben Thurisaz); das Fenster der Runenschmiede mit Diamantschwert und Thurisaz-Stein, „Kosten: 5 Stufen“; der Tooltip des Schwerts mit der Rune und +1,5 Angriffsschaden; ein Wiedergänger brennt nach einem Hieb mit dem Kenaz-Schwert (aus eigener Sicht); das Inventar mit den farbigen Marken in den Ecken und dem Tooltip eines Kenaz-Schwerts; eine Diamantrüstung mit Runen am Ständer](docs/bilder/runenschmiede_3_6_0.jpg)
 ![Die Wilde Jagd (3.5.2): der Zug am Gewitterhimmel über der Kuppe mit dem Steinkreis – der Wilde Jäger, zwei Geisterreiter und drei Geisterhunde; die Formation aus der Nähe; der Wilde Jäger mit Hirschgeweih, Kapuze, Bart und Jagdspieß und seine Bossleiste; der Sturmritt mit gesenktem Spieß auf einen Ritter; der Blitzspieß – leuchtende Warnringe am Boden; der Einschlag; das Jagdhorn am Mund; das Mitreißen – ein Ritter im Griff des Jägers; die Meute hetzt den Ritter](docs/bilder/wilde_jagd_3_5_2.jpg)
 ![Der Zyklop (3.5.1): die Zyklopeninsel im Meer – Strand, Olivenbäume, Klippen und der Felshügel mit der Höhle; die Höhle von innen mit Feuer und Spieß, Schafpferch, Strohlager und einem Kessel Milch; Polyphem schläft am Feuer, die Keule neben sich; erwacht, mit seinem einen bernsteingelben Auge; der Felswurf – ein Brocken hoch über dem Kopf; der Keulenschlag mit Rissen im Boden; das Zupacken – ein Ritter vor sein Auge gehoben; der Felsregen in Rage; geblendet, die Hand auf dem Auge, die Keule blind schwingend](docs/bilder/zyklop_3_5_1.jpg)
@@ -1130,6 +1139,37 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.6.1: Die Wahrsagerin
+
+**Das Wahrsagerzelt.** Auf Ebenen und Wiesen, im Blumen-, Birken- und lichten Wald, im Kirschhain und auf den Königswiesen steht ein
+rundes Zelt in **violetten und goldenen Bahnen**, mit einer Blende aus Samt mit Goldfransen, einem goldenen Knauf und einem Wimpel
+obenauf; am Eingang sind die Samtvorhänge zur Seite gerafft, davor ein Weg, zwei Laternen, Blumen und ein Schild („Die Zukunft – aus
+den Karten – 3 Silberlinge“). Drinnen ist es dunkel und warm: Samt an Wänden und Decke, ein runder Teppich, Kerzen, Amethyst, zwei
+Laternen, eine Truhe, ein Fass mit Braustand, ein Lesepult mit dem *Buch der Karten* – und in der Mitte ein Tisch mit Samttuch, darauf
+die **Kristallkugel**. `/kaw structure wahrsagerzelt` zeigt das nächste.
+
+**Die Wahrsagerin.** Hinter dem Tisch steht sie und lässt die Hände über der Kugel kreisen – im Kopftuch mit einem Band aus Münzen,
+mit Locken, großen Ohrringen, Bluse mit Puffärmeln, Fransentuch, Schärpe mit Quaste und einem weiten Rock bis zum Boden; es gibt sie
+in drei Gestalten: **Madame Zora**, **Madame Morgana** und **Mutter Sibylla**. Sie verlässt ihren Platz nicht und lässt sich nicht
+verletzen – wer sie schlägt, den trifft ihr **Fluch** (eine der dunklen Karten, zwei Minuten lang).
+
+**Die Lesung.** Sprich sie an: Für **drei Silberlinge** legt sie dir drei verdeckte Karten auf ein Tuch aus Samt. Unter der Maus hebt
+sich eine Karte und schimmert; ein Klick zieht sie – sie dreht sich um, leuchtet in ihrer Farbe, und darunter stehen ihr Name, ihre
+**Prophezeiung** und was sie bewirkt. Jede Karte gilt **bis zum nächsten Morgen** (wer kurz vor Sonnenaufgang zieht, hat wenigstens
+zwei Minuten), und es gibt **eine Karte am Tag**. Die Karte nimmst du als Andenken mit. Ein Eimer Milch nimmt Segen wie Fluch.
+
+**Zwölf Karten:**
+- **Segen:** I Der Magier (30 Erfahrungspunkte), VI Die Liebenden (zwei Herzen mehr), VII Der Wagen (Schnelligkeit), VIII Die Kraft
+  (Stärke), IX Der Eremit (Nachtsicht), XVII Der Stern (Glück), XIX Die Sonne (Eile).
+- **Flüche:** XII Der Gehängte (Langsamkeit), XIII Der Tod (Schwäche), XV Der Teufel (Hunger), XVI Der Turm (Abbaulähmung), XVIII Der
+  Mond (Pech).
+
+**Die Kristallkugel.** Eine Kugel aus Glas auf einem goldenen Fuß, in der ein violetter Nebel leuchtet (Licht 10); Zeichen schweben
+hinein, hin und wieder klingt sie leise. Wer hineinschaut, sieht ein Bild – „Unter dem Sand glitzert Gold.“, „Hüte dich vor Truhen,
+die atmen.“ … Gebaut aus drei Amethystsplittern, Glas und einem Goldbarren; manchmal liegt eine in der Truhe des Zelts, öfter eine
+Tarotkarte. Erfolge: *Hinter dem Samtvorhang* (ein Zelt finden), *Was die Karten sagen* (eine Lesung), *Unter keinem guten Stern*
+(eine Fluchkarte ziehen) und *Das ganze Blatt* (alle zwölf Karten ziehen).
 
 ### Neu in 3.6.0: Die Runenschmiede
 
@@ -8693,7 +8733,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    Bündel zu Mitspielern und kommt wieder heim), seit 3.5.0 der Nekromant (auf seinem Totenacker ruft er die Toten aus den Gräbern),
    seit 3.5.1 der Zyklop (auf seiner einsamen Insel wirft er Felsen – ein Treffer ins Auge blendet ihn), seit 3.5.2 die Wilde Jagd
    (in Gewitternächten reitet sie über den Himmel – wer sich nicht duckt, den hetzt sie), seit 3.6.0 die Runenschmiede (acht Runen
-   aus dem alten Futhark, in Waffen und Rüstungen gesetzt)
+   aus dem alten Futhark, in Waffen und Rüstungen gesetzt), seit 3.6.1 die Wahrsagerin (in ihrem Zelt legt sie Tarotkarten – ein
+   Segen oder ein Fluch bis zum nächsten Morgen)
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als

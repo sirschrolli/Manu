@@ -1017,7 +1017,7 @@ def glow_texture() -> Image.Image:
     return cv.img
 
 
-TW, TH = 248, 212
+TW, TH = 248, 228
 
 
 def table() -> Image.Image:
@@ -1140,31 +1140,35 @@ def icon(name: str) -> Image.Image:
 # =============================================================================================
 
 def crystal_glass() -> Image.Image:
-    """Glas: blasses Lavendelblau, halb durchsichtig, oben links ein heller Glanz, zum Rand hin dichter."""
+    """Glas: oben helles Himmelblau, unten Lavendel, gut zur Hälfte deckend (zum Rand hin dichter), oben links ein heller Glanz."""
     cv = Canvas(16, 16)
     for y in range(16):
         for x in range(16):
-            d = math.hypot(x + 0.5 - 8, y + 0.5 - 8) / 8
-            a = 70 + round(70 * d ** 2)
-            c = mix(hexc("#d8e8ff"), hexc("#b8a0f0"), y / 16)
-            cv.put(x, y, (c[0], c[1], c[2], min(170, a)))
-    for (x, y) in ((4, 4), (5, 4), (4, 5), (5, 5), (6, 4), (4, 6), (7, 5), (5, 7), (10, 11), (11, 10)):
-        cv.put(x, y, (255, 255, 255, 220 if x < 8 else 140))
+            d = min(1.0, math.hypot(x + 0.5 - 8, y + 0.5 - 8) / 8)
+            a = 140 + round(85 * d ** 1.5)
+            c = mix(hexc("#d4e6ff"), hexc("#a084f0"), y / 15)
+            c = mix(c, hexc("#ffffff"), max(0.0, 0.3 - d))
+            if (x + y) % 7 == 0:
+                c = mix(c, hexc("#ffffff"), 0.18)
+            cv.put(x, y, (c[0], c[1], c[2], min(228, a)))
+    for (x, y, a) in ((4, 3, 240), (5, 3, 240), (3, 4, 240), (4, 4, 255), (5, 4, 235), (6, 4, 190), (3, 5, 220), (4, 5, 200),
+                      (6, 3, 170), (3, 6, 160), (7, 3, 120), (11, 11, 150), (12, 10, 120), (10, 12, 120)):
+        cv.put(x, y, (255, 255, 255, a))
     return cv.img
 
 
 def crystal_mist() -> Image.Image:
-    """Der Nebel im Innern: Violett und Rosa in Wirbeln, in der Mitte fast weiß."""
+    """Der Nebel im Innern: Violett und Magenta in Wirbeln, in der Mitte fast weiß – er leuchtet."""
     cv = Canvas(16, 16)
     for y in range(16):
         for x in range(16):
             a = math.atan2(y + 0.5 - 8, x + 0.5 - 8)
             r = math.hypot(x + 0.5 - 8, y + 0.5 - 8) / 8
             swirl = 0.5 + 0.5 * math.sin(a * 2 + r * 7)
-            v = (1 - r) * 0.6 + swirl * 0.4
-            c = mix(hexc("#5a1a9a"), hexc("#e070ff"), v)
-            if v > 0.78:
-                c = mix(c, hexc("#ffe8ff"), (v - 0.78) * 4)
+            v = (1 - r) * 0.65 + swirl * 0.45
+            c = mix(hexc("#7a28d0"), hexc("#ff7aff"), v)
+            if v > 0.72:
+                c = mix(c, hexc("#fff0ff"), (v - 0.72) * 3.2)
             cv.put(x, y, c)
     return cv.img
 

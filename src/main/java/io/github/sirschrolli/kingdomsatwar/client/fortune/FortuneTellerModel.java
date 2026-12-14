@@ -48,10 +48,10 @@ public class FortuneTellerModel extends HumanoidModel<FortuneTellerRenderState> 
         float idle = (1.0f - walk) * (1.0f - state.reading);
         if (idle > 0.001f) {
             float c = t * 0.08f;
-            this.rightArm.xRot = Mth.lerp(idle, this.rightArm.xRot, -0.78f + Mth.sin(c) * 0.07f);
-            this.rightArm.yRot = Mth.lerp(idle, this.rightArm.yRot, -0.38f + Mth.cos(c) * 0.09f);
-            this.leftArm.xRot = Mth.lerp(idle, this.leftArm.xRot, -0.78f + Mth.sin(c + Mth.PI) * 0.07f);
-            this.leftArm.yRot = Mth.lerp(idle, this.leftArm.yRot, 0.38f + Mth.cos(c + Mth.PI) * 0.09f);
+            this.rightArm.xRot = Mth.lerp(idle, this.rightArm.xRot, -0.58f + Mth.sin(c) * 0.07f);
+            this.rightArm.yRot = Mth.lerp(idle, this.rightArm.yRot, -0.3f + Mth.cos(c) * 0.09f);
+            this.leftArm.xRot = Mth.lerp(idle, this.leftArm.xRot, -0.58f + Mth.sin(c + Mth.PI) * 0.07f);
+            this.leftArm.yRot = Mth.lerp(idle, this.leftArm.yRot, 0.3f + Mth.cos(c + Mth.PI) * 0.09f);
         }
         // nach der Lesung: die Karte hoch, die andere Hand weist auf sie
         float r = state.reading;

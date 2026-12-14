@@ -37,13 +37,13 @@ public class TarotScreen extends Screen {
     static final Identifier BACK = KingdomsAtWar.id("textures/gui/tarot/back.png");
     static final Identifier GLOW = KingdomsAtWar.id("textures/gui/tarot/glow.png");
     static final int W = 248;
-    static final int H = 212;
+    static final int H = 228;
     static final int CARD_W = 64;
     static final int CARD_H = 104;
     static final int GLOW_W = 96;
     static final int GLOW_H = 136;
     static final int GAP = 14;
-    static final int CARDS_Y = 42;
+    static final int CARDS_Y = 45;
     static final int GOLD = 0xFFEACB72;
     static final int MUTED = 0xFFB9A7D6;
     static final int TEXT = 0xFFF2EAFF;
@@ -130,7 +130,7 @@ public class TarotScreen extends Screen {
         long now = Util.getMillis();
         int cx = this.left + W / 2;
         this.centered(g, Component.translatable("gui.kingdomsatwar.tarot.title", this.teller()), cx, this.top + 12, GOLD, 1.25f);
-        this.centered(g, Component.translatable("gui.kingdomsatwar.tarot.price", Coins.format(this.offer.price())), cx, this.top + 27, MUTED, 0.75f);
+        this.centered(g, Component.translatable("gui.kingdomsatwar.tarot.price", Coins.format(this.offer.price())), cx, this.top + 30, MUTED, 0.75f);
         // erst die verdeckten Karten, die gezogene zuletzt (sie liegt obenauf)
         for (int i = 0; i < 3; i++) {
             if (i != this.chosen) {
@@ -140,7 +140,7 @@ public class TarotScreen extends Screen {
         if (this.chosen >= 0) {
             this.card(g, this.chosen, mouseX, mouseY, now);
         }
-        int textY = this.top + CARDS_Y + CARD_H + 12;
+        int textY = this.top + CARDS_Y + CARD_H + 11;
         if (this.card == null) {
             // „Wähle eine Karte“ pulsiert leise, solange noch keine gezogen ist
             float pulse = this.chosen >= 0 ? 0.55f : 0.7f + 0.3f * Mth.sin(now / 320.0f);
@@ -161,9 +161,9 @@ public class TarotScreen extends Screen {
             g.text(this.font, line, cx - this.font.width(line) / 2, y, alpha(TEXT, q), false);
             y += 10;
         }
-        this.centered(g, this.card.effectText(), cx, y + 3, alpha(color, q), 0.85f);
+        this.centered(g, this.card.effectText(), cx, y + 2, alpha(color, q), 0.85f);
         if (q >= 1.0f) {
-            this.centered(g, Component.translatable("gui.kingdomsatwar.tarot.close"), cx, this.top + H - 14, alpha(MUTED, 0.55f + 0.2f * Mth.sin(now / 400.0f)),
+            this.centered(g, Component.translatable("gui.kingdomsatwar.tarot.close"), cx, this.top + H - 19, alpha(MUTED, 0.55f + 0.2f * Mth.sin(now / 400.0f)),
                     0.7f);
         }
     }

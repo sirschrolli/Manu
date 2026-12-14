@@ -171,6 +171,7 @@ In Schritten:
 
 - **Runenschmiede** – Runen in Waffen und Rüstungen setzen
 - **Wahrsagerin** – Tarotkarten: eine Prophezeiung für den Tag, Segen oder Fluch
+- **Talentbaum** – statt frei verteilter Punkte ein Baum mit Ästen, die sich erst öffnen, wenn man in ihre Richtung levelt
 - **Verfluchte Gegenstände** – stark, aber verflucht; nur ein Priester löst den Fluch
 - **Sternbilder** – nachts Sternbilder finden, jedes gibt einen Segen
 
@@ -179,9 +180,10 @@ In Schritten:
 | Schritt | Inhalt |
 |---|---|
 | 3.6.0 ✅ | **Runenschmiede:** Runen in Waffen und Rüstungen setzen. Die **Runenschmiede** ist ein Zwergenamboss aus Tiefenschiefer mit Goldkanten und einem glimmenden Runenkreis, auf der Platte Hammer und Meißel; in der Zwergenhalle steht jetzt eine an der großen Esse. Darin setzt man einen **Runenstein** in eine Nahkampfwaffe oder ein Rüstungsteil – je Stück eine Rune, eine neue ersetzt die alte, und das kostet fünf Erfahrungsstufen. Acht Runen aus dem alten Futhark: für Waffen **Thurisaz** (mehr Schaden), **Kenaz** (setzt in Brand, Untote nehmen mehr Schaden), **Isa** (macht langsam) und **Ansuz** (mehr Erfahrung); für Rüstungsteile **Berkano** (mehr Rüstung), **Uruz** (mehr Leben, fester Stand), **Ehwaz** (schneller zu Fuß) und **Laguz** (längerer Atem, schneller im Wasser). Runensteine schnitzt man aus einem **Runenrohling** und einer Zutat (Diamant, Lohenstaub, Blaueis, Lapislazuliblock, Eisenblock, Goldener Apfel, Sattel, Nautilusschale) oder findet sie im Hort der Zwergenhalle und beim Runenwächter. Ein Stück mit Rune glänzt, zeigt sie farbig in der Ecke seines Fachs und im Tooltip. Dazu: Die Güte geschmiedeter Rüstung zählt jetzt für jedes Teil (vorher nur für eines). |
-| 3.6.1 | **Wahrsagerin:** Tarotkarten: eine Prophezeiung für den Tag, Segen oder Fluch. |
-| 3.6.2 | **Verfluchte Gegenstände:** stark, aber verflucht; nur ein Priester löst den Fluch. |
-| 3.6.3 | **Sternbilder:** nachts Sternbilder finden, jedes gibt einen Segen. |
+| 3.6.1 ✅ | **Wahrsagerin:** Tarotkarten: eine Prophezeiung für den Tag, Segen oder Fluch. Auf Wiesen und am Waldrand steht das **Wahrsagerzelt** – rund, in violetten und goldenen Bahnen, innen mit Samt ausgeschlagen; hinter einem Tisch mit Samttuch und **Kristallkugel** steht die **Wahrsagerin** (drei Gestalten: Madame Zora, Madame Morgana, Mutter Sibylla). Für drei Silberlinge legt sie drei verdeckte Karten aus; man zieht eine, sie dreht sich um und wirkt **bis zum nächsten Morgen** – eine Karte am Tag. Zwölf Karten aus den großen Arkana, jede mit eigenem Bild und eigener Prophezeiung: sieben **Segen** (Magier: Erfahrung, Liebende: zwei Herzen mehr, Wagen: Schnelligkeit, Kraft: Stärke, Eremit: Nachtsicht, Stern: Glück, Sonne: Eile) und fünf **Flüche** (Gehängter: Langsamkeit, Tod: Schwäche, Teufel: Hunger, Turm: Abbaulähmung, Mond: Pech). Die Karte bleibt als Andenken; wer die Wahrsagerin schlägt, wird verflucht. Die Kristallkugel lässt sich bauen und zeigt beim Hineinschauen ein Bild. |
+| 3.6.2 | **Talentbaum:** statt frei verteilter Talentpunkte ein Baum – tiefere Knoten öffnen sich erst, wenn man in ihre Richtung gelevelt hat; die bisherigen Talente als Knoten, dazu neue (etwa mehr Glück auf Segen in Dungeons, bessere Schmiedegüte bei Waffen). |
+| 3.6.3 | **Verfluchte Gegenstände:** stark, aber verflucht; nur ein Priester löst den Fluch. |
+| 3.6.4 | **Sternbilder:** nachts Sternbilder finden, jedes gibt einen Segen. |
 
 ## 3.7 Welt und Leben
 

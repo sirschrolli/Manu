@@ -41,7 +41,7 @@ final class FortuneModels {
         b.element(e -> box(e, 6.5f, 1, 6.5f, 9.5f, 3, 9.5f, all(STAND)));
         b.element(e -> box(e, 5.5f, 3, 5.5f, 10.5f, 4.5f, 10.5f, all(STAND)));
         // der Nebel in der Mitte (leuchtet)
-        b.element(e -> box(e, 6.5f, 7, 6.5f, 9.5f, 10, 9.5f, all(MIST)).lightEmission(15).ambientOcclusion(false));
+        b.element(e -> box(e, 6, 6.8f, 6, 10, 10.2f, 10, all(MIST)).lightEmission(15).ambientOcclusion(false));
         // die Kugel in fünf Lagen: unten und oben schmal, in der Mitte breit
         Set<Direction> sides = EnumSet.of(Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST);
         layer(b, 6, 4.5f, 10, 5.5f, sides);

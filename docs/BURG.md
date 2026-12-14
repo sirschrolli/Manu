@@ -1164,3 +1164,65 @@ Stufen und einen Stein, falsche Art und gleiche Rune ergeben nichts, eine neue R
 herausnehmen), `rune_armor` (vier Berkano +4 Rüstung, vier meisterhaft geschmiedete Teile +6, Uruz, Ehwaz und Laguz an Rüstungsständern;
 abgelegt fehlt der Bonus), `rune_strike` (Thurisaz +1,5 nur in der Haupthand, Kenaz brennt und trifft Untote 2 härter, Isa
 Langsamkeit II, Dornen zählen nicht) und `rune_wisdom` (Ansuz × 1,5 Erfahrung, andere Runen nicht). Vorführung: `runes`.
+
+## Die Wahrsagerin (3.6.1)
+
+**Die Karten** `fortune/TarotCard` (Nummer, Segen oder Fluch, Wirkung als `Supplier<Holder<MobEffect>>` – beim Magier `null` –,
+Farbe; Texte `tarot.kingdomsatwar.<id>`, `.prophecy`, `.effect`): sieben Segen (MAGICIAN, LOVERS, CHARIOT, STRENGTH, HERMIT, STAR,
+SUN) und fünf Flüche (HANGED_MAN, DEATH, DEVIL, TOWER, MOON). **Die Lesung** `fortune/Tarot`: `PRICE` 27 Bronze (drei Silber),
+`day(level)` = Uhrzeit der Oberwelt / 24000 (ein Tag beginnt am Morgen), `untilDawn` (bis zum nächsten Morgen, mindestens
+`MIN_TICKS` 2400); der Tag der letzten Lesung steht im Anhang `ModAttachments.TAROT_DAY` (Long, bleibt über den Tod). `open` (die
+Wahrsagerin wurde angesprochen): heute schon gezogen oder kein Geld → eine Zeile über der Schnellleiste und ein Kopfschütteln, sonst
+`OpenTarotPayload` (Wesen, Preis). `draw(player, teller, slot)` (aus `DrawTarotPayload`): prüft Abstand (`REACH` 8), Platz, Tag und
+Geld, bezahlt, zieht zufällig, `bestow` (Magier: 30 Erfahrungspunkte, sonst die Wirkung bis zum Morgen, Stufe I, ohne Schwebeteilchen
+mit Symbol), vermerkt den Tag, legt die Karte als Andenken ins Inventar (`placeItemBackInInventory`), Klang (Segen: Amethyst und
+Stufenaufstieg; Fluch: Fluch des Großen Wächters), Funken, die Wahrsagerin hält die Karte hoch, `TarotResultPayload` (Platz, Karte);
+Erfolge `adventure/tarot`, `adventure/full_deck` (ein Kriterium je Karte) und bei Flüchen `adventure/cursed_card`. Pakete über
+`ModNetwork.send` (nur an Spiele, die den Kanal kennen).
+
+**Die Wahrsagerin** `fortune/FortuneTellerEntity` (`Fortune.FORTUNE_TELLER`, `MobCategory.MISC`, 0,6 × 1,95, ohne Beutetabelle,
+feuerfest; Gestalt `DATA_LOOK` 0–2 = zora, morgana, sibylla, `title()` „Madame Zora“ …; `DATA_READING`): Ziele Schwimmen, zurück an
+ihren Platz (`ReturnHomeGoal`, Heimplatz gespeichert), Spieler anschauen, umsehen; nicht schiebbar, nicht anleinbar, verschwindet nie.
+`mobInteract` → `Tarot.open`. `reading(player, card)`: 70 Takte lang hält sie die Karte (Haupthand, fällt nie) hoch und sieht den Spieler
+an. `hurtServer`: nur Kreativ und `BYPASSES_INVULNERABILITY` verletzen sie; ein Spieler, der sie schlägt, bekommt einen der fünf Flüche
+zwei Minuten lang (`CURSE_TICKS`, alle zwei Sekunden höchstens einmal). Stimme: der fahrende Händler, etwas höher. Im Spiel
+Zauberzeichen um sie herum (beim Hochhalten mehr). **Modell** `tools/entitygen/models/fortune_teller.py` → `FortuneTellerGeometry`
+(Menschen-Skelett: Kopf mit Ohrringen, Locken als `hat`, Kopftuch `scarf` mit Knoten und zwei Enden, Münzband `coins`, lange Haare,
+Bluse mit Schärpe und Quaste, Fransentuch `shawl`, Rock in zwei Lagen `skirt`, Arme mit Puffärmeln und zwei Armreifen; Textur
+128 × 128 in doppelter Auflösung, drei Paletten). `client/fortune/FortuneTellerModel`: Beine schwingen unter dem Rock nur zu 35 %,
+Arme etwas vom Rock weg, Haare und Tuchenden folgen der Kopfneigung und schwingen, das Münzband klimpert beim Gehen; im Stehen kreisen
+die Hände über der Kugel, nach einer Lesung hebt sie die Karte (`reading` weich über `Anim.follow`). `FortuneTellerRenderer`
+(`HumanoidMobRenderer`, Ebene `FortuneClient.LAYER`).
+
+**Das Fenster** `client/fortune/TarotScreen` (248 × 228; Bilder aus `tools/tarot_textures.py`: `gui/tarot/table` – das Samttuch
+mit Goldborte und Halbmonden –, `back`, je Karte `gui/tarot/<id>` 64 × 104 und `glow` 96 × 136): Titel mit dem Namen der
+Wahrsagerin, Preis; die drei Karten gleiten vom Stapel an ihren Platz (je 110 ms versetzt), heben sich unter der Maus und schimmern
+golden; ein Klick sendet `DrawTarotPayload`, die Karte bleibt angehoben und pulsiert, bis die Antwort kommt (nach 4 Sekunden ohne
+Antwort schließt sich das Tuch). `reveal(slot, card)`: sie dreht sich um (schmaler werden, Rücken; breiter werden, Bild), leuchtet in
+ihrer Farbe, darunter blenden Name mit Nummer, Prophezeiung und Wirkung ein; die anderen beiden dunkeln ab. Ein Klick schließt.
+**Die Kartenbilder:** Goldrahmen mit runden Ecken, oben eine Plakette mit der römischen Zahl (eigene 5-Pixel-Ziffern), unten ein Stein
+(golden bei Segen, rubinrot bei Flüchen), dazwischen das Bild auf einem Himmel in der Farbe der Karte – gewölbte Formen mit Licht von
+links oben und Umriss (`shade`), Schein, Funkeln. Die zwölf Gegenstände `tarot_<id>` (`fortune/TarotCardItem`, bis 16; Tooltip:
+Nummer und Name in der Farbe der Karte, Prophezeiung, Wirkung) als kleine Karten 16 × 16.
+
+**Die Kristallkugel** `fortune/CrystalBallBlock` (`Fortune.CRYSTAL_BALL`; Amethyst-Klang, Licht 10, durchscheinend): Rechtsklick zeigt
+eines von zehn Bildern (`message.kingdomsatwar.crystal_ball.<n>`) und klingt; Zeichen schweben in die Kugel, hin und wieder ein leiser
+Klang. Modell (`datagen/FortuneModels`): goldener Fuß (Platte, Hals, Schale), eine Glaskugel aus fünf Lagen (wo eine Lage auf einer
+breiteren liegt, fehlt ihre Unterseite, sonst flimmerten die Flächen), darin ein leuchtender Nebelkern (`lightEmission` 15). Rezept:
+drei Amethystsplitter, Glas, ein Goldbarren.
+
+**Das Wahrsagerzelt** `worldgen/site/FortuneTent` (`SiteKind.FORTUNE_TENT`, Verteilung 32/10, Ebene, Sonnenblumenebene, Wiese,
+Blumenwald, Wald, Birkenwald, Kirschhain, Königswiesen; `/kaw structure wahrsagerzelt`): eine ebene Fläche (Halbmesser 9), innen bis
+3,5 frei, bis 4,3 Samtfutter (unten mit Goldborte), bis 5,2 das Zelttuch in zwölf Bahnen (violett und gelb), Samtdecke in Höhe 4;
+darüber der Kegel aus denselben Bahnen, unten eine Blende aus Samt mit Fransen, obenauf ein Goldblock und ein Wimpel. Innen: Dielen,
+Teppich in drei Ringen, der Tisch (drei Samtblöcke mit Fransen) mit Kugel, Kerzen und Amethyst, ihr Stuhl, Truhe (`SITE_FORTUNE_TENT`:
+Kerzen, Amethyst, Glas, Tinte, Papier, Kräuter, Münzen, zu 35 % eine Tarotkarte, zu 8 % eine Kristallkugel), Fass mit Braustand,
+Lesepult mit dem *Buch der Karten* (`FortuneTent.book()`: eine Einleitung und je Seite drei Karten mit Wirkung), Regal, Vase,
+Kerzen, Amethyst, zwei Laternen. Draußen: Weg, zwei Laternen auf Pfosten, Schild, Blumen. Die Wahrsagerin hinter dem Tisch, Blick zum
+Eingang, ihr Platz gespeichert. Erfolg `adventure/fortune_tent` (betreten).
+
+Spieltests `tarot_reading` (ohne Geld nichts; drei Silber bezahlen, eine Karte, ihre Wirkung, das Andenken, der Tag vermerkt, die
+Wahrsagerin hält die Karte; am selben Tag nicht noch einmal, aus der Ferne nicht; am nächsten Tag wieder; sieben Segen, jede Karte mit
+Wirkung und Andenken), `tarot_curse` (sie nimmt keinen Schaden, wer sie schlägt, ist verflucht, sie verschwindet nicht) und
+`fortune_tent` (gebaut auf einer Wiese: genau eine Wahrsagerin an ihrem Platz und persistent, Kugel auf dem Tisch und leuchtend,
+Lesepult mit Buch, Truhe mit der Beute des Zelts, Weg zum Tisch frei). Vorführung: `fortune`.

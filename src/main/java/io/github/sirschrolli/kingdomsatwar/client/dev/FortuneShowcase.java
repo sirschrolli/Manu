@@ -94,6 +94,13 @@ final class FortuneShowcase {
         steps.add(Step.until(() -> stage.ready, 8000));
         steps.add(Step.until(() -> stage.lit, 8000));
         steps.add(Step.waitTicks(60));
+        steps.add((minecraft, ticks) -> {
+            if (stage.teller < 0 && ticks % 10 == 0) {
+                var server = minecraft.getSingleplayerServer();
+                server.execute(() -> find(server.overworld(), stage));
+            }
+            return stage.teller >= 0 || ticks > 600;
+        });
 
         // ---- das Zelt von außen: schräg von vorn, der Weg, die Laternen, die Blumen
         if (Step.wanted("wahr_zelt")) {
@@ -235,9 +242,15 @@ final class FortuneShowcase {
         BoundingBox all = new BoundingBox(box.minX(), level.getMinY(), box.minZ(), box.maxX(), level.getMaxY(), box.maxZ());
         piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), RandomSource.create(7), all,
                 ChunkPos.containing(C), C);
+    }
+
+    /** Die Wahrsagerin des Zelts (eben erschienene Wesen findet man erst nach ein paar Takten): Madame Zora. */
+    private static void find(ServerLevel level, Stage stage) {
         for (FortuneTellerEntity teller : level.getEntitiesOfClass(FortuneTellerEntity.class, new AABB(C).inflate(10.0), Entity::isAlive)) {
-            teller.setLook(0);
-            stage.teller = teller.getId();
+            if (!stage.extras.contains(teller.getId())) {
+                teller.setLook(0);
+                stage.teller = teller.getId();
+            }
         }
     }
 

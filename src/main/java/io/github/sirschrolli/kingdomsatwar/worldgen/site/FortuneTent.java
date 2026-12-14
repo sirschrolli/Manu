@@ -45,9 +45,10 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  * <p>Eigene Koordinaten: y = 0 ist der erste freie Block über dem Boden, (0, 0) die Mitte des Zelts; der Eingang liegt im Süden (+z).
  */
 public final class FortuneTent {
-    /** Der Halbmesser der Zeltwand (innen ist frei, was näher liegt als {@link #INNER}). */
-    static final double WALL = 4.5;
+    /** Innen ist frei, was näher als {@link #INNER} an der Mitte liegt; bis {@link #LINING} hängt Samt, bis {@link #WALL} das Zelttuch. */
     static final double INNER = 3.5;
+    static final double LINING = 4.3;
+    static final double WALL = 5.2;
     /** Wo die Wahrsagerin steht (hinter dem Tisch, Blick zum Eingang). */
     public static final BlockPos TELLER = new BlockPos(0, 0, -1);
     /** Die Kristallkugel auf dem Tisch. */
@@ -66,7 +67,7 @@ public final class FortuneTent {
     }
 
     static Optional<Structure.GenerationStub> plan(Structure.GenerationContext context, SiteTerrain terrain, long seed) {
-        BlockPos origin = Kit.land(context, terrain, 8, 3);
+        BlockPos origin = Kit.land(context, terrain, 9, 3);
         if (origin == null) {
             return Optional.empty();
         }
@@ -75,12 +76,12 @@ public final class FortuneTent {
 
     public static SitePiece piece(BlockPos origin, long seed) {
         Rotation rotation = Kit.rotation(seed);
-        return new SitePiece(SiteKind.FORTUNE_TENT, 0, origin, rotation, seed, new int[0], SitePiece.box(origin, rotation, -12, -6, -12, 12, 12, 12));
+        return new SitePiece(SiteKind.FORTUNE_TENT, 0, origin, rotation, seed, new int[0], SitePiece.box(origin, rotation, -14, -6, -14, 14, 14, 14));
     }
 
     /** Was das Zelt mit seinem Vorplatz einnimmt (Weltkoordinaten). */
     public static BoundingBox area(SitePiece piece) {
-        return SitePiece.box(piece.origin(), piece.rotation(), -6, -1, -6, 6, 10, 8);
+        return SitePiece.box(piece.origin(), piece.rotation(), -7, -1, -7, 7, 11, 10);
     }
 
     static void build(VillageBuilder b, SitePiece piece) {
@@ -128,7 +129,7 @@ public final class FortuneTent {
         }
 
         void build() {
-            Kit.pad(this.b, 8.0, this.top, Blocks.DIRT.defaultBlockState(), 11);
+            Kit.pad(this.b, 9.0, this.top, Blocks.DIRT.defaultBlockState(), 12);
             this.floor();
             this.walls();
             this.roof();
@@ -142,17 +143,17 @@ public final class FortuneTent {
             return Math.sqrt(x * x + z * z);
         }
 
-        /** Die Bahnen des Zelttuchs: 16 Streifen um die Mitte, abwechselnd violett und gold. */
+        /** Die Bahnen des Zelttuchs: 12 Streifen um die Mitte, abwechselnd violett und gold. */
         private static BlockState cloth(int x, int z) {
             double a = Math.atan2(x + 0.01, z + 0.013);
-            int sector = (int) Math.floor((a + Math.PI) / (Math.PI * 2.0) * 16.0);
+            int sector = (int) Math.floor((a + Math.PI) / (Math.PI * 2.0) * 12.0);
             return (sector % 2 == 0 ? Blocks.WOOL.purple() : Blocks.WOOL.yellow()).defaultBlockState();
         }
 
         /** Der Boden: Dielen aus dunkler Eiche, darauf ein runder Teppich – violett mit goldenem Ring. */
         private void floor() {
-            for (int x = -5; x <= 5; x++) {
-                for (int z = -5; z <= 5; z++) {
+            for (int x = -6; x <= 6; x++) {
+                for (int z = -6; z <= 6; z++) {
                     double d = dist(x, z);
                     if (d > WALL) {
                         continue;
@@ -161,7 +162,7 @@ public final class FortuneTent {
                     if (d <= INNER) {
                         Block carpet = d < 1.6 ? Blocks.CARPET.magenta() : d < 2.6 ? Blocks.CARPET.yellow() : Blocks.CARPET.purple();
                         this.b.set(x, 0, z, carpet.defaultBlockState());
-                        for (int y = 1; y <= 7; y++) {
+                        for (int y = 1; y <= 9; y++) {
                             this.b.set(x, y, z, Blocks.AIR.defaultBlockState());
                         }
                     }
@@ -169,43 +170,60 @@ public final class FortuneTent {
             }
         }
 
-        /** Die Wand: drei Blöcke hoch, ringsum gestreift. */
+        /**
+         * Die Wand: außen das gestreifte Zelttuch (drei Blöcke hoch), innen ein Futter aus Samt (vier Blöcke hoch, unten mit der
+         * Goldborte) und darüber eine Decke aus Samt – drinnen ist es dunkel und warm, nur Kerzen, Kugel und Laterne leuchten.
+         */
         private void walls() {
-            for (int x = -5; x <= 5; x++) {
-                for (int z = -5; z <= 5; z++) {
+            for (int x = -6; x <= 6; x++) {
+                for (int z = -6; z <= 6; z++) {
                     double d = dist(x, z);
                     if (d <= INNER || d > WALL) {
                         continue;
                     }
-                    for (int y = 0; y <= 2; y++) {
-                        this.b.set(x, y, z, cloth(x, z));
+                    boolean lining = d <= LINING;
+                    for (int y = 0; y <= (lining ? 3 : 2); y++) {
+                        BlockState state = !lining ? cloth(x, z) : y == 0 ? MystikBlocks.VELVET_CURTAIN_FRINGE.get().defaultBlockState()
+                                : MystikBlocks.VELVET_CURTAIN.get().defaultBlockState();
+                        this.b.set(x, y, z, state);
+                    }
+                }
+            }
+            for (int x = -4; x <= 4; x++) {
+                for (int z = -4; z <= 4; z++) {
+                    if (dist(x, z) <= 3.6) {
+                        this.b.set(x, 4, z, MystikBlocks.VELVET_CURTAIN.get().defaultBlockState());
                     }
                 }
             }
         }
 
-        /** Das Dach: ein Kegel aus denselben Bahnen, über den Rand hinaus; obenauf ein Wimpel. */
+        /**
+         * Das Dach: ein Kegel aus denselben Bahnen; ringsum über der Wand eine Blende aus Samt mit goldenen Fransen; obenauf ein
+         * goldener Knauf und ein Wimpel.
+         */
         private void roof() {
-            double[][] rings = {{3.6, 4.9}, {2.6, 3.9}, {1.6, 2.9}, {0.6, 1.9}, {-1.0, 1.0}};
+            double[][] rings = {{4.2, 5.7}, {3.6, 4.9}, {2.6, 4.0}, {1.7, 3.1}, {0.8, 2.2}, {-1.0, 1.3}};
             for (int i = 0; i < rings.length; i++) {
                 int y = 3 + i;
-                for (int x = -5; x <= 5; x++) {
-                    for (int z = -5; z <= 5; z++) {
+                for (int x = -6; x <= 6; x++) {
+                    for (int z = -6; z <= 6; z++) {
                         double d = dist(x, z);
                         if (d > rings[i][0] && d <= rings[i][1]) {
-                            this.b.set(x, y, z, cloth(x, z));
+                            this.b.set(x, y, z, i == 0 ? MystikBlocks.VELVET_CURTAIN_FRINGE.get().defaultBlockState() : cloth(x, z));
                         }
                     }
                 }
             }
-            this.b.set(0, 8, 0, Blocks.BANNER.purple().defaultBlockState().setValue(BannerBlock.ROTATION, 4));
+            this.b.set(0, 9, 0, Blocks.GOLD_BLOCK.defaultBlockState());
+            this.b.set(0, 10, 0, Blocks.BANNER.purple().defaultBlockState().setValue(BannerBlock.ROTATION, 0));
         }
 
         /** Der Eingang im Süden: drei Blöcke breit, die Vorhänge aus Samt zur Seite gerafft. */
         private void entrance() {
             for (int x = -1; x <= 1; x++) {
-                for (int z = 3; z <= 5; z++) {
-                    if (dist(x, z) > INNER && dist(x, z) <= WALL) {
+                for (int z = 3; z <= 6; z++) {
+                    if (dist(x, z) > INNER && dist(x, z) <= WALL + 0.3) {
                         for (int y = 0; y <= (x == 0 ? 2 : 1); y++) {
                             this.b.set(x, y, z, Blocks.AIR.defaultBlockState());
                         }
@@ -214,9 +232,13 @@ public final class FortuneTent {
                 }
             }
             for (int x : new int[] {-2, 2}) {
-                this.b.set(x, 0, 4, MystikBlocks.VELVET_CURTAIN_FRINGE.get().defaultBlockState());
-                this.b.set(x, 1, 4, MystikBlocks.VELVET_CURTAIN.get().defaultBlockState());
-                this.b.set(x, 2, 4, MystikBlocks.VELVET_CURTAIN.get().defaultBlockState());
+                for (int z = 4; z <= 5; z++) {
+                    if (dist(x, z) <= WALL) {
+                        this.b.set(x, 0, z, MystikBlocks.VELVET_CURTAIN_FRINGE.get().defaultBlockState());
+                        this.b.set(x, 1, z, MystikBlocks.VELVET_CURTAIN.get().defaultBlockState());
+                        this.b.set(x, 2, z, MystikBlocks.VELVET_CURTAIN.get().defaultBlockState());
+                    }
+                }
             }
         }
 
@@ -230,7 +252,7 @@ public final class FortuneTent {
             }
             this.b.set(BALL.getX(), BALL.getY(), BALL.getZ(), Fortune.CRYSTAL_BALL.get().defaultBlockState());
             Kit.candles(this.b, -1, 1, 0, Blocks.DYED_CANDLE.purple(), 3, true);
-            this.b.set(1, 1, 0, Blocks.AMETHYST_CLUSTER.defaultBlockState().setValue(AmethystClusterBlock.FACING, Direction.UP));
+            this.b.set(1, 1, 0, Blocks.MEDIUM_AMETHYST_BUD.defaultBlockState().setValue(AmethystClusterBlock.FACING, Direction.UP));
             // ihr Stuhl: Lehne im Norden
             this.b.set(0, 0, -2, Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH)
                     .setValue(StairBlock.HALF, Half.BOTTOM));
@@ -249,9 +271,10 @@ public final class FortuneTent {
             }
             Kit.candles(this.b, -1, 0, -3, Blocks.DYED_CANDLE.magenta(), 2, true);
             Kit.candles(this.b, 1, 0, -3, Blocks.DYED_CANDLE.purple(), 3, true);
-            this.b.set(-2, 0, -2, Blocks.AMETHYST_CLUSTER.defaultBlockState().setValue(AmethystClusterBlock.FACING, Direction.UP));
-            this.b.set(2, 0, -2, Blocks.LARGE_AMETHYST_BUD.defaultBlockState().setValue(AmethystClusterBlock.FACING, Direction.UP));
-            this.b.hangingLantern(0, 4, 0, Blocks.LANTERN);
+            this.b.set(-2, 0, -2, Blocks.LARGE_AMETHYST_BUD.defaultBlockState().setValue(AmethystClusterBlock.FACING, Direction.UP));
+            this.b.set(2, 0, -2, Blocks.MEDIUM_AMETHYST_BUD.defaultBlockState().setValue(AmethystClusterBlock.FACING, Direction.UP));
+            this.b.hangingLantern(-2, 3, -2, Blocks.LANTERN);
+            this.b.hangingLantern(2, 3, -2, Blocks.LANTERN);
         }
 
         private void lectern() {
@@ -268,7 +291,7 @@ public final class FortuneTent {
 
         /** Vor dem Zelt: ein Weg, zwei Laternen auf Pfosten, ein Schild, Blumen ringsum. */
         private void outside() {
-            for (int z = 5; z <= 9; z++) {
+            for (int z = 6; z <= 10; z++) {
                 for (int x = -1; x <= 1; x++) {
                     if (Math.abs(x) == 1 && this.b.noise(x, 311, z) < 0.3f) {
                         continue;
@@ -278,16 +301,16 @@ public final class FortuneTent {
                 }
             }
             for (int x : new int[] {-3, 3}) {
-                this.b.set(x, 0, 6, Blocks.DARK_OAK_FENCE.defaultBlockState());
-                this.b.set(x, 1, 6, Blocks.DARK_OAK_FENCE.defaultBlockState());
-                this.b.set(x, 2, 6, Blocks.LANTERN.defaultBlockState());
+                this.b.set(x, 0, 7, Blocks.DARK_OAK_FENCE.defaultBlockState());
+                this.b.set(x, 1, 7, Blocks.DARK_OAK_FENCE.defaultBlockState());
+                this.b.set(x, 2, 7, Blocks.LANTERN.defaultBlockState());
             }
-            this.sign(2, 0, 8);
+            this.sign(2, 0, 9);
             Block[] flowers = {Blocks.ALLIUM, Blocks.LILAC, Blocks.PEONY, Blocks.CORNFLOWER, Blocks.OXEYE_DAISY, Blocks.AZURE_BLUET};
-            for (int x = -8; x <= 8; x++) {
-                for (int z = -8; z <= 8; z++) {
+            for (int x = -9; x <= 9; x++) {
+                for (int z = -9; z <= 9; z++) {
                     double d = dist(x, z);
-                    if (d <= 5.2 || d > 7.6 || Math.abs(x) <= 2 && z > 0) {
+                    if (d <= 6.0 || d > 8.4 || Math.abs(x) <= 2 && z > 0) {
                         continue;
                     }
                     float n = this.b.noise(x, 313, z);
