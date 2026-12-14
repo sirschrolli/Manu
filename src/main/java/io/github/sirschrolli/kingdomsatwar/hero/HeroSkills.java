@@ -7,18 +7,26 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.BabyEntitySpawnEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 /**
  * Was die neuen Knoten des Talentbaums (seit 3.6.2) in der Welt bewirken, soweit sie nicht einfach Werte heben (Standhaft,
@@ -28,9 +36,14 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
  *
  * <ul>
  *   <li><b>Wuchtschlag:</b> Ein Hieb trifft mitunter anderthalbfach – mit Funken und einem dumpfen Klang.</li>
+ *   <li><b>Vollstrecker:</b> Angeschlagene Gegner (unter einem Drittel ihrer Lebenspunkte) trifft ein Hieb härter.</li>
  *   <li><b>Blutrausch:</b> Wer ein Monster erschlägt, heilt ein wenig.</li>
+ *   <li><b>Schatzsucher:</b> Erschlagene Monster lassen mitunter eine Münze fallen.</li>
+ *   <li><b>Zimmermann:</b> Bretter und Stöcke geraten reichlicher.</li>
+ *   <li><b>Hirte:</b> Beim Züchten kommen mitunter Zwillinge.</li>
  *   <li><b>Kochkunst:</b> Essen sättigt länger.</li>
  * </ul>
+ * (Manaquell wirkt im Stab, Schatzangler über das Glück beim Angeln.)
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class HeroSkills {
@@ -75,19 +88,48 @@ public final class HeroSkills {
         return source.is(DamageTypes.PLAYER_ATTACK) && source.getDirectEntity() instanceof Player && source.getEntity() == source.getDirectEntity();
     }
 
-    /** Wuchtschlag: mitunter trifft ein Hieb anderthalbfach. */
+    /** Vollstrecker: um welchen Anteil ein Hieb einen angeschlagenen Gegner härter trifft. */
+    public static float execution(Player player) {
+        return HeroSkill.EXECUTION_BONUS * rank(player, HeroSkill.EXECUTIONER);
+    }
+
+    /** Manaquell: die Aussicht, dass ein Zauber gar kein Mana kostet. */
+    public static float wellspring(Player player) {
+        return HeroSkill.WELLSPRING_CHANCE * rank(player, HeroSkill.WELLSPRING);
+    }
+
+    /** Schatzsucher: die Aussicht, dass ein erschlagenes Monster eine Münze fallen lässt. */
+    public static float treasure(Player player) {
+        return HeroSkill.TREASURE_COIN * rank(player, HeroSkill.TREASURE_HUNTER);
+    }
+
+    /** Zimmermann: um welchen Anteil Bretter und Stöcke reichlicher geraten. */
+    public static float carpenter(Player player) {
+        return HeroSkill.CARPENTER_BONUS * rank(player, HeroSkill.CARPENTER);
+    }
+
+    /** Hirte: die Aussicht auf Zwillinge beim Züchten. */
+    public static float herder(Player player) {
+        return HeroSkill.HERDER_TWINS * rank(player, HeroSkill.HERDER);
+    }
+
+    /** Vollstrecker und Wuchtschlag: Ein Hieb trifft einen angeschlagenen Gegner härter und mitunter anderthalbfach. */
     @SubscribeEvent
     static void onIncomingDamage(LivingIncomingDamageEvent event) {
         DamageSource source = event.getSource();
         if (!melee(source) || !(source.getEntity() instanceof ServerPlayer player) || event.getEntity() == player) {
             return;
         }
+        LivingEntity target = event.getEntity();
+        float execution = execution(player);
+        if (execution > 0.0f && target.getHealth() < target.getMaxHealth() * HeroSkill.EXECUTION_THRESHOLD) {
+            event.setAmount(event.getAmount() * (1.0f + execution));
+        }
         float chance = critChance(player);
         if (chance <= 0.0f || player.getRandom().nextFloat() >= chance) {
             return;
         }
         event.setAmount(event.getAmount() * HeroSkill.CRIT_FACTOR);
-        LivingEntity target = event.getEntity();
         ServerLevel level = player.level();
         level.sendParticles(ParticleTypes.ENCHANTED_HIT, target.getX(), target.getY(0.6), target.getZ(), 14, 0.35, 0.4, 0.35, 0.25);
         level.sendParticles(ParticleTypes.CRIT, target.getX(), target.getY(0.6), target.getZ(), 10, 0.3, 0.3, 0.3, 0.4);
@@ -108,6 +150,65 @@ public final class HeroSkills {
         player.heal(HeroSkill.BLOODLUST_HEAL * rank);
         player.level().sendParticles(new net.minecraft.core.particles.DustParticleOptions(0xC8202A, 1.0f), player.getX(), player.getY(1.0),
                 player.getZ(), 6 + rank * 2, 0.3, 0.4, 0.3, 0.0);
+    }
+
+    /** Schatzsucher: Ein Monster, das der Held erschlägt, lässt mitunter eine Münze fallen (meist Bronze, jede vierte Silber). */
+    @SubscribeEvent
+    static void onDrops(LivingDropsEvent event) {
+        if (!(event.getSource().getEntity() instanceof ServerPlayer player) || !(event.getEntity() instanceof Enemy)) {
+            return;
+        }
+        float chance = treasure(player);
+        if (chance <= 0.0f || player.getRandom().nextFloat() >= chance) {
+            return;
+        }
+        LivingEntity dead = event.getEntity();
+        io.github.sirschrolli.kingdomsatwar.economy.Coin coin = player.getRandom().nextInt(4) == 0
+                ? io.github.sirschrolli.kingdomsatwar.economy.Coin.SILVER : io.github.sirschrolli.kingdomsatwar.economy.Coin.BRONZE;
+        int count = coin == io.github.sirschrolli.kingdomsatwar.economy.Coin.SILVER ? 1 : 1 + player.getRandom().nextInt(3);
+        net.minecraft.world.entity.item.ItemEntity drop = new net.minecraft.world.entity.item.ItemEntity(dead.level(), dead.getX(), dead.getY(0.5),
+                dead.getZ(), new ItemStack(coin.item(), count));
+        drop.setDefaultPickUpDelay();
+        event.getDrops().add(drop);
+    }
+
+    /** Zimmermann: Bretter und Stöcke geraten reichlicher (im Mittel um den Anteil, auch beim Herstellen vieler auf einmal). */
+    @SubscribeEvent
+    static void onCrafted(PlayerEvent.ItemCraftedEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        ItemStack made = event.getCrafting();
+        float bonus = carpenter(player);
+        if (bonus <= 0.0f || made.isEmpty() || !(made.is(ItemTags.PLANKS) || made.is(Items.STICK))) {
+            return;
+        }
+        int extra = Mth.floor(made.getCount() * bonus + player.getRandom().nextFloat());
+        if (extra > 0) {
+            player.getInventory().placeItemBackInInventory(new ItemStack(made.getItem(), extra), net.minecraft.util.Prediction.SERVER_ONLY);
+        }
+    }
+
+    /** Hirte: Beim Züchten kommen mitunter Zwillinge – ein zweites Junges neben dem ersten, mit Herzen. */
+    @SubscribeEvent
+    static void onBaby(BabyEntitySpawnEvent event) {
+        if (!(event.getCausedByPlayer() instanceof ServerPlayer player) || !(event.getParentA() instanceof AgeableMob parent)
+                || !(event.getParentB() instanceof AgeableMob partner) || event.getChild() == null) {
+            return;
+        }
+        float chance = herder(player);
+        if (chance <= 0.0f || player.getRandom().nextFloat() >= chance || !(parent.level() instanceof ServerLevel level)) {
+            return;
+        }
+        AgeableMob twin = parent.getBreedOffspring(level, partner);
+        if (twin == null) {
+            return;
+        }
+        twin.setBaby(true);
+        twin.snapTo(parent.getX(), parent.getY(), parent.getZ(), parent.getYRot(), 0.0f);
+        level.addFreshEntityWithPassengers(twin);
+        level.sendParticles(ParticleTypes.HEART, parent.getX(), parent.getY(1.0), parent.getZ(), 5, 0.4, 0.3, 0.4, 0.0);
+        level.playSound(null, parent.getX(), parent.getY(), parent.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 0.8f, 1.5f);
     }
 
     /** Kochkunst: Was der Held isst, sättigt je Punkt 5 % länger. */

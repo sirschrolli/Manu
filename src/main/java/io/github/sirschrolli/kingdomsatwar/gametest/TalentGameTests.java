@@ -93,15 +93,28 @@ final class TalentGameTests {
         }
         for (HeroSkill skill : HeroSkill.values()) {
             HeroSkill parent = skill.parent();
-            if (parent != null) {
+            helper.assertTrue(skill.depth() >= 1 && skill.depth() <= 3 && skill.side() >= -1 && skill.side() <= 1, skill + " steht außerhalb des Baums");
+            if (parent == null) {
+                helper.assertTrue(skill.depth() == 1 && skill.side() == 0, skill + ": ein Anfang steht nicht unten in der Mitte seines Asts");
+            } else {
                 helper.assertTrue(parent.branch() == skill.branch(), skill + " hängt an einem anderen Ast");
-                helper.assertTrue(parent.row() < skill.row(), skill + " steht nicht unter seinem Vorgänger");
+                helper.assertTrue(skill.depth() == parent.depth() + 1, skill + " steht nicht eine Stufe über seinem Vorgänger");
+                helper.assertTrue(skill.side() != 0 && (parent.side() == 0 || parent.side() == skill.side()), skill + " steht nicht über seinem Vorgänger");
                 helper.assertTrue(skill.need() > 0 && skill.need() <= parent.max(), skill + " braucht mehr, als " + parent + " fasst");
             }
             helper.assertTrue(skill.max() > 0, skill + " fasst nichts");
-            float frac = skill.column() - 2.0f * skill.branch().index();
-            helper.assertTrue(frac >= 0.0f && frac <= 1.0f, skill + " steht außerhalb seiner Spalte: " + skill.column());
-            helper.assertTrue(places.add(skill.pot() + "/" + skill.column() + "/" + skill.row()), skill + " steht auf dem Platz eines anderen");
+            helper.assertTrue(places.add(skill.branch() + "/" + skill.depth() + "/" + skill.side()), skill + " steht auf dem Platz eines anderen");
+        }
+        // ein Baum: neun Plätze in der Krone, links die fünf des Kampfs, rechts die vier des Handwerks
+        Set<Integer> slots = new HashSet<>();
+        for (HeroSkill.Branch branch : HeroSkill.Branch.values()) {
+            helper.assertTrue(branch.slot() >= 0 && branch.slot() < HeroSkill.Branch.values().length && slots.add(branch.slot()),
+                    "Platz von " + branch + " in der Krone");
+            for (HeroSkill.Branch other : HeroSkill.Branch.values()) {
+                if (branch.pot() == HeroLevel.Pot.COMBAT && other.pot() == HeroLevel.Pot.CRAFT) {
+                    helper.assertTrue(branch.slot() < other.slot(), branch + " steht nicht links von " + other);
+                }
+            }
         }
         for (HeroLevel.Talent talent : HeroLevel.Talent.values()) {
             HeroSkill base = HeroSkill.base(talent);
@@ -195,7 +208,9 @@ final class TalentGameTests {
             HeroLevel.Hero hero = HeroLevel.Hero.withTalents(HeroLevel.total(500), List.of(), 0)
                     .with(HeroSkill.STEADFAST, 10).with(HeroSkill.FEATHERFALL, 10).with(HeroSkill.SEAFARER, 3).with(HeroSkill.MANA_FLOW, 10)
                     .with(HeroSkill.RUNE_LORE, 3).with(HeroSkill.HAGGLER, 10).with(HeroSkill.SMITHING, 10).with(HeroSkill.MASTER_SMITH, 10)
-                    .with(HeroSkill.CRITICAL, 10).with(HeroSkill.BLESSED, 10).with(HeroSkill.COOKING, 10).with(HeroSkill.FORESTER, 10);
+                    .with(HeroSkill.CRITICAL, 10).with(HeroSkill.BLESSED, 10).with(HeroSkill.COOKING, 10).with(HeroSkill.FORESTER, 10)
+                    .with(HeroSkill.EXECUTIONER, 5).with(HeroSkill.WELLSPRING, 10).with(HeroSkill.TREASURE_HUNTER, 10)
+                    .with(HeroSkill.TREASURE_ANGLER, 5).with(HeroSkill.CARPENTER, 10).with(HeroSkill.HERDER, 10);
             HeroLevel.set(player, hero);
             helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) - (knock + 0.4)) < 1.0e-6, "Standhaft: "
                     + player.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
@@ -212,7 +227,15 @@ final class TalentGameTests {
                     "Die breitere Zone fängt den Schlag knapp daneben nicht");
             helper.assertTrue(Math.abs(HeroSkills.masterSmith(player) - 0.2f) < 1.0e-5f && Math.abs(HeroSkills.critChance(player) - 0.15f) < 1.0e-5f
                     && Math.abs(HeroSkills.blessing(player) - 0.2f) < 1.0e-5f && Math.abs(HeroSkills.redraw(player) - 0.4f) < 1.0e-5f
-                    && Math.abs(HeroSkills.forester(player) - 0.3f) < 1.0e-5f, "Aussichten der Knoten");
+                    && Math.abs(HeroSkills.forester(player) - 0.3f) < 1.0e-5f && Math.abs(HeroSkills.execution(player) - 0.2f) < 1.0e-5f
+                    && Math.abs(HeroSkills.wellspring(player) - 0.3f) < 1.0e-5f && Math.abs(HeroSkills.treasure(player) - 0.3f) < 1.0e-5f
+                    && Math.abs(HeroSkills.herder(player) - 0.4f) < 1.0e-5f, "Aussichten der Knoten");
+            helper.assertTrue(Math.abs(HeroLevel.fishingLuck(player) - 0.75f) < 1.0e-5f, "Schatzangler: " + HeroLevel.fishingLuck(player));
+            // Zimmermann: vier Bretter geraten zu sechs
+            player.getInventory().clearContent();
+            NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerEvent.ItemCraftedEvent(player,
+                    new ItemStack(Items.OAK_PLANKS, 4), new net.minecraft.world.SimpleContainer(9)));
+            helper.assertValueEqual(player.getInventory().countItem(Items.OAK_PLANKS), 2, "Zimmermann: Bretter mehr");
             // Kochkunst: ein Steak sättigt die Hälfte länger
             ItemStack steak = new ItemStack(Items.COOKED_BEEF);
             FoodProperties food = steak.get(DataComponents.FOOD);

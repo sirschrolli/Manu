@@ -267,9 +267,13 @@ public final class HeroLevel {
         return FISHING_ZONE * of(player).points(Talent.FISHING);
     }
 
-    /** Angelkunst in der Meisterschaft: Glück beim Angeln (je Punkt über {@value #MASTERY} 0,1). */
+    /**
+     * Angelkunst in der Meisterschaft: Glück beim Angeln (je Punkt über {@value #MASTERY} 0,1) – seit 3.6.2 dazu der Schatzangler
+     * aus dem Talentbaum (je Punkt 0,15).
+     */
     public static float fishingLuck(Player player) {
-        return FISHING_LUCK * Math.max(0, of(player).points(Talent.FISHING) - MASTERY);
+        Hero hero = of(player);
+        return FISHING_LUCK * Math.max(0, hero.points(Talent.FISHING) - MASTERY) + HeroSkill.TREASURE_LUCK * hero.rank(HeroSkill.TREASURE_ANGLER);
     }
 
     /** Angelkunst: Fangzone je Punkt und Glück je Punkt der Meisterschaft. */
@@ -1117,6 +1121,27 @@ public final class HeroLevel {
     /** Alle Talentpunkte (Kampf) zurück – gegen eine Silbermünze je Punkt. */
     public static boolean reset(ServerPlayer player) {
         return reset(player, Pot.COMBAT);
+    }
+
+    /** Was das Neuverteilen des ganzen Talentbaums kostet – beider Töpfe (in Bronze). */
+    public static int resetCostAll(Hero hero) {
+        return (hero.spent(Pot.COMBAT) + hero.spent(Pot.CRAFT)) * RESET_PER_POINT;
+    }
+
+    /** Der ganze Talentbaum zurück (seit 3.6.2: ein Baum für Kampf und Handwerk) – gegen eine Silbermünze je Punkt. */
+    public static boolean resetAll(ServerPlayer player) {
+        Hero hero = of(player);
+        int cost = resetCostAll(hero);
+        if (cost == 0 || !player.hasInfiniteMaterials() && !Coins.canAfford(player, cost)) {
+            return false;
+        }
+        if (!player.hasInfiniteMaterials()) {
+            Coins.pay(player, cost);
+        }
+        player.setData(ModAttachments.HERO, hero.without(Pot.COMBAT).without(Pot.CRAFT));
+        apply(player);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0f, 0.9f);
+        return true;
     }
 
     /** Alle Punkte eines Topfs zurück – gegen eine Silbermünze je Punkt (der andere Topf bleibt, wie er ist). */

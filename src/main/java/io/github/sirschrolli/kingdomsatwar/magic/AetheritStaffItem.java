@@ -223,6 +223,13 @@ public class AetheritStaffItem extends Item {
             if (!spell.cast(server, player, spellLevel, StaffMastery.power(staff, charge))) {
                 return false;
             }
+            // Manaquell (Talentbaum, seit 3.6.2): mitunter kostet ein Zauber gar nichts
+            float free = io.github.sirschrolli.kingdomsatwar.hero.HeroSkills.wellspring(player);
+            if (free > 0.0f && player.getRandom().nextFloat() < free) {
+                cost = 0;
+                server.sendParticles(ParticleTypes.GLOW, player.getX(), player.getY(1.1), player.getZ(), 10, 0.35, 0.45, 0.35, 0.02);
+                server.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.7f, 1.6f);
+            }
             Mana.spend(player, cost);
             player.awardStat(Stats.ITEM_USED.get(staff.getItem()));
             if (player instanceof ServerPlayer serverPlayer) {

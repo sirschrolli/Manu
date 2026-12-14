@@ -19,6 +19,8 @@ public record HeroTalentPayload(int skill) implements CustomPacketPayload {
     public static final int RESET = -1;
     /** Die Handwerkspunkte neu verteilen (seit 1.11). */
     public static final int RESET_CRAFT = -2;
+    /** Den ganzen Talentbaum neu verteilen – beide Töpfe (seit 3.6.2). */
+    public static final int RESET_ALL = -3;
     public static final CustomPacketPayload.Type<HeroTalentPayload> TYPE = new CustomPacketPayload.Type<>(KingdomsAtWar.id("hero_talent"));
     public static final StreamCodec<RegistryFriendlyByteBuf, HeroTalentPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, HeroTalentPayload::skill, HeroTalentPayload::new);
@@ -37,6 +39,8 @@ public record HeroTalentPayload(int skill) implements CustomPacketPayload {
             HeroLevel.reset(player, HeroLevel.Pot.COMBAT);
         } else if (payload.skill() == RESET_CRAFT) {
             HeroLevel.reset(player, HeroLevel.Pot.CRAFT);
+        } else if (payload.skill() == RESET_ALL) {
+            HeroLevel.resetAll(player);
         } else if (payload.skill() >= 0 && payload.skill() < skills.length) {
             HeroLevel.spend(player, skills[payload.skill()]);
         }

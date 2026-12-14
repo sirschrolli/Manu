@@ -114,14 +114,14 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
                 // seit 3.6.2 öffnet das Plus den Talentbaum – an dem Knoten, in den der nächste Punkt dieses Talents ginge
                 this.plus.add(this.addRenderableWidget(HeroButton.plus(this.left + RIGHT_X + rw - 16, y,
                         Component.translatable("gui.kingdomsatwar.character.talent.tree"),
-                        button -> this.minecraft.gui.setScreen(new TalentTreeScreen(talent.pot(), next(talent))))));
+                        button -> this.minecraft.gui.setScreen(new TalentTreeScreen(next(talent))))));
             }
         }
         int bx = this.left + 12;
         Component treeLabel = Component.translatable("gui.kingdomsatwar.character.tree");
         int treeW = this.font.width(treeLabel) + 14;
         this.reset = this.addRenderableWidget(HeroButton.small(this.left + RIGHT_X + rw - treeW, this.top + CARD_Y - 16, treeW, 13, treeLabel,
-                button -> this.minecraft.gui.setScreen(new TalentTreeScreen(this.pot(), null))));
+                button -> this.minecraft.gui.setScreen(new TalentTreeScreen())));
         this.reset.visible = this.tab != Tab.ABILITIES;
         this.addRenderableWidget(HeroButton.text(bx, this.top + HEIGHT - 32, LEFT_W, Component.translatable("gui.kingdomsatwar.character.path"),
                 button -> this.minecraft.gui.setScreen(new HeroPathScreen())));

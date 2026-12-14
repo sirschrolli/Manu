@@ -368,11 +368,17 @@ final class HeroLang {
 
         // --- seit 3.6.2: der Talentbaum ---
         text.add("gui.kingdomsatwar.tree.title", "Talent Tree", "Talentbaum");
-        text.add("gui.kingdomsatwar.tree.subtitle.combat", "Combat – from your talent points", "Kampf – aus deinen Talentpunkten");
-        text.add("gui.kingdomsatwar.tree.subtitle.craft", "Craft – from your craft points", "Handwerk – aus deinen Handwerkspunkten");
+        text.add("gui.kingdomsatwar.tree.subtitle", "One tree: combat on the left, craft on the right", "Ein Baum: links der Kampf, rechts das Handwerk");
         text.add("gui.kingdomsatwar.tree.back", "Character", "Zum Charakter");
-        text.add("gui.kingdomsatwar.tree.hint", "Click: one point · Shift: five · Deeper nodes open once the way there has enough points",
-                "Klick: ein Punkt · Umschalt: fünf · Tiefere Knoten öffnen sich, wenn der Weg dorthin genug Punkte hat");
+        text.add("gui.kingdomsatwar.tree.hint", "Click: one point · Shift: five · Drag: move · Mouse wheel: zoom",
+                "Klick: ein Punkt · Umschalt: fünf · Ziehen: verschieben · Mausrad: zoomen");
+        text.add("gui.kingdomsatwar.tree.whole", "Whole tree", "Ganzer Baum");
+        text.add("gui.kingdomsatwar.tree.reset", "Take back every point of the tree – costs %s", "Alle Punkte des Baums zurücknehmen – kostet %s");
+        text.add("gui.kingdomsatwar.tree.root", "The root of your tree. Every branch grows from here – deeper nodes open once the way there has "
+                + "enough points.", "Die Wurzel deines Baums. Aus ihr wachsen alle Äste – tiefere Knoten öffnen sich, wenn der Weg dorthin genug "
+                + "Punkte hat.");
+        text.add("gui.kingdomsatwar.tree.costs_talent", "costs talent points", "kostet Talentpunkte");
+        text.add("gui.kingdomsatwar.tree.costs_craft", "costs craft points", "kostet Handwerkspunkte");
         text.add("gui.kingdomsatwar.tree.next", "Next point: %s", "Nächster Punkt: %s");
         text.add("gui.kingdomsatwar.tree.locked", "Opens with %s points in %s (%s/%s)", "Öffnet sich mit %s Punkten in %s (%s/%s)");
         text.add("gui.kingdomsatwar.tree.opens", "Opens %s at %s points", "Öffnet %s ab %s Punkten");
@@ -387,17 +393,21 @@ final class HeroLang {
                 + "character window and the talent tree.", "Neu: der Talentbaum! Punkte werden nicht mehr frei verteilt – jeder Ast öffnet "
                 + "sich Schritt für Schritt, wenn du in seine Richtung gehst. Du bekommst einmal alle Punkte kostenlos zurück: %s Talentpunkte "
                 + "und %s Handwerkspunkte. Öffne das Charakterfenster und den Talentbaum.");
-        branch(text, "warrior", "Warrior", "Krieger", "Strength, crushing blows and bloodlust", "Stärke, Wuchtschläge und Blutrausch");
+        branch(text, "warrior", "Warrior", "Krieger", "Strength, crushing blows, bloodlust and the executioner",
+                "Stärke, Wuchtschläge, Blutrausch und der Vollstrecker");
         branch(text, "guardian", "Guardian", "Wächter", "Vitality, toughness and standing firm", "Lebenskraft, Zähigkeit und Standhaftigkeit");
         branch(text, "ranger", "Ranger", "Waldläufer", "Agility, archery and light feet", "Gewandtheit, Bogenschießen und leichte Füße");
-        branch(text, "mystic", "Mystic", "Mystiker", "Arcana, mana flow and rune lore", "Zauberkunst, Manafluss und Runenkunde");
-        branch(text, "fortune", "Fortune Seeker", "Glücksritter", "Luck, blessings in dungeons and at the fortune teller, and haggling",
-                "Glück, Segen in Dungeons und bei der Wahrsagerin und Feilschen");
-        branch(text, "angler", "Angler", "Angler", "Angling and a seafarer's breath", "Angelkunst und der Atem des Seefahrers");
-        branch(text, "miner", "Miner & Smith", "Bergmann & Schmied", "Mining, smithing and the master smith's hand",
-                "Bergbau, Schmiedekunst und die Hand des Meisterschmieds");
-        branch(text, "woodcutter", "Woodcutter", "Holzfäller", "Woodcutting and the forester's eye", "Holzfällen und das Auge des Försters");
-        branch(text, "farmer", "Farmer", "Bauer", "Farming and cooking", "Ackerbau und Kochkunst");
+        branch(text, "mystic", "Mystic", "Mystiker", "Arcana, mana flow, rune lore and the mana spring",
+                "Zauberkunst, Manafluss, Runenkunde und der Manaquell");
+        branch(text, "fortune", "Fortune Seeker", "Glücksritter", "Luck, blessings in dungeons and at the fortune teller, haggling and treasure",
+                "Glück, Segen in Dungeons und bei der Wahrsagerin, Feilschen und Schätze");
+        branch(text, "angler", "Angler", "Angler", "Angling, a seafarer's breath and treasure from the water",
+                "Angelkunst, der Atem des Seefahrers und Schätze aus dem Wasser");
+        branch(text, "miner", "Smith", "Schmied", "Mining, smithing and the master smith's hand – from ore to masterwork",
+                "Bergbau, Schmiedekunst und die Hand des Meisterschmieds – vom Erz zum Meisterstück");
+        branch(text, "woodcutter", "Woodcutter", "Holzfäller", "Woodcutting, the forester's eye and the carpenter",
+                "Holzfällen, das Auge des Försters und der Zimmermann");
+        branch(text, "farmer", "Farmer", "Bauer", "Farming, cooking and herding", "Ackerbau, Kochkunst und Viehzucht");
         // die Grundknoten heißen wie ihre Talente (ihr Hinweis steht beim Talent)
         text.add("hero.kingdomsatwar.skill.strength", "Strength", "Stärke");
         text.add("hero.kingdomsatwar.skill.vitality", "Vitality", "Lebenskraft");
@@ -474,6 +484,24 @@ final class HeroLang {
         skill(text, "forester", "Forester", "Förster", "Per point a 3 % chance of a sapling of that tree when a log falls",
                 "Je Punkt 3 % Aussicht auf einen Setzling des Baums, wenn ein Stamm fällt");
         effect(text, "forester", "%s %% sapling", "%s %% Setzling");
+        skill(text, "executioner", "Executioner", "Vollstrecker", "Per point 4 % more weapon damage against foes below a third of their health",
+                "Je Punkt 4 % mehr Schaden mit der Waffe gegen Gegner unter einem Drittel ihrer Lebenspunkte");
+        effect(text, "executioner", "+%s %% against the wounded", "+%s %% gegen Angeschlagene");
+        skill(text, "wellspring", "Mana Spring", "Manaquell", "Per point a 3 % chance that a spell costs no mana at all",
+                "Je Punkt 3 % Aussicht, dass ein Zauber gar kein Mana kostet");
+        effect(text, "wellspring", "%s %% free spells", "%s %% freie Zauber");
+        skill(text, "treasure_hunter", "Treasure Hunter", "Schatzsucher", "Per point a 3 % chance that a slain monster drops a coin",
+                "Je Punkt 3 % Aussicht, dass ein erschlagenes Monster eine Münze fallen lässt");
+        effect(text, "treasure_hunter", "%s %% coin", "%s %% Münze");
+        skill(text, "treasure_angler", "Treasure Angler", "Schatzangler", "Per point 0.15 more luck when fishing – rarer fish, more chests",
+                "Je Punkt 0,15 Glück mehr beim Angeln – seltenere Fische, öfter eine Truhe");
+        effect(text, "treasure_angler", "+%s fishing luck", "+%s Angelglück");
+        skill(text, "carpenter", "Carpenter", "Zimmermann", "Planks and sticks turn out 5 % more plentiful per point",
+                "Bretter und Stöcke geraten je Punkt 5 % reichlicher");
+        effect(text, "carpenter", "+%s %% planks and sticks", "+%s %% Bretter und Stöcke");
+        skill(text, "herder", "Herder", "Hirte", "Per point a 4 % chance of twins when you breed animals",
+                "Je Punkt 4 % Aussicht auf Zwillinge, wenn du Tiere züchtest");
+        effect(text, "herder", "%s %% twins", "%s %% Zwillinge");
     }
 
     private static void branch(Text text, String id, String english, String deutsch, String descEn, String descDe) {

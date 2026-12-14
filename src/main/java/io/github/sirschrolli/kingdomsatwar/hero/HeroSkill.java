@@ -13,75 +13,88 @@ import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Die Knoten des Talentbaums (seit 3.6.2). Talentpunkte werden nicht mehr frei auf die Talente verteilt: Jeder Ast beginnt mit
- * einem Grundtalent, und die Knoten darunter öffnen sich erst, wenn man in ihre Richtung gegangen ist – wenn ihr Vorgänger
- * {@link #need()} Punkte hat. Die alten Talente stecken als Grundknoten (die ersten zwanzig Punkte) und Meisterschaft (die
- * zweiten zwanzig, offen erst, wenn der Grundknoten voll ist) im Baum; neu sind die Knoten ohne {@link #talent()}.
+ * Die Knoten des Talentbaums (seit 3.6.2) – ein einziger großer Baum. Talentpunkte werden nicht mehr frei auf die Talente verteilt:
+ * Aus der Wurzel (dem Helden) wachsen zwei Hauptäste, links der Kampf (aus den Talentpunkten), rechts das Handwerk (aus den
+ * Handwerkspunkten); aus ihnen neun Äste ({@link Branch}), und an jedem Ast öffnen sich die Knoten erst, wenn man in seine Richtung
+ * gegangen ist – wenn ihr Vorgänger {@link #need()} Punkte hat. Die alten Talente stecken als Grundknoten (die ersten zwanzig Punkte)
+ * und Meisterschaft (die zweiten zwanzig, offen erst, wenn der Grundknoten voll ist) im Baum; neu sind die Knoten ohne
+ * {@link #talent()}. Der Baum fasst mehr Punkte, als der ganze Heldenweg hergibt – man muss wählen.
  *
- * <p>Fünf Äste im Kampf ({@link Branch#WARRIOR Krieger}, {@link Branch#GUARDIAN Wächter}, {@link Branch#RANGER Waldläufer},
- * {@link Branch#MYSTIC Mystiker}, {@link Branch#FORTUNE Glücksritter}) aus den Talentpunkten, vier im Handwerk ({@link Branch#ANGLER
- * Angler}, {@link Branch#MINER Bergmann}, {@link Branch#WOODCUTTER Holzfäller}, {@link Branch#FARMER Bauer}) aus den
- * Handwerkspunkten. Der Baum fasst mehr Punkte, als der ganze Heldenweg hergibt – man muss wählen.
+ * <p>Jeder Knoten hat seine Stufe im Ast ({@link #depth()}: 1 der Anfang des Asts, 2 und 3 darüber) und seine Seite ({@link #side()}:
+ * −1 links, 0 Mitte, +1 rechts); ein Knoten auf Stufe 3 steht über seinem Vorgänger.
  *
  * <p>Die Reihenfolge ist die der gespeicherten Ränge: zuerst die elf Grundknoten in der Reihenfolge von {@link Talent}, dann die
  * Meisterschaften, dann die neuen Knoten (neue kommen hinten dazu).
  */
 public enum HeroSkill implements StringRepresentable {
     // ---------------------------------------------------------------- die Grundtalente (je 20 Punkte)
-    STRENGTH(Branch.WARRIOR, 0.5f, 0, 20, null, 0, Talent.STRENGTH, false, () -> Items.IRON_SWORD),
-    VITALITY(Branch.GUARDIAN, 2.5f, 0, 20, null, 0, Talent.VITALITY, false, () -> Items.GOLDEN_APPLE),
-    AGILITY(Branch.RANGER, 4.5f, 0, 20, null, 0, Talent.AGILITY, false, () -> Items.FEATHER),
-    TOUGHNESS(Branch.GUARDIAN, 3.0f, 1, 20, VITALITY, 10, Talent.TOUGHNESS, false, () -> Items.IRON_CHESTPLATE),
-    ARCANA(Branch.MYSTIC, 6.5f, 0, 20, null, 0, Talent.ARCANA, false,
+    STRENGTH(Branch.WARRIOR, 1, 0, 20, null, 0, Talent.STRENGTH, false, () -> Items.IRON_SWORD),
+    VITALITY(Branch.GUARDIAN, 1, 0, 20, null, 0, Talent.VITALITY, false, () -> Items.GOLDEN_APPLE),
+    AGILITY(Branch.RANGER, 1, 0, 20, null, 0, Talent.AGILITY, false, () -> Items.FEATHER),
+    TOUGHNESS(Branch.GUARDIAN, 2, 1, 20, VITALITY, 10, Talent.TOUGHNESS, false, () -> Items.IRON_CHESTPLATE),
+    ARCANA(Branch.MYSTIC, 1, 0, 20, null, 0, Talent.ARCANA, false,
             () -> io.github.sirschrolli.kingdomsatwar.registry.ModItems.MANA_CRYSTAL.get()),
-    FORTUNE(Branch.FORTUNE, 8.5f, 0, 20, null, 0, Talent.FORTUNE, false, () -> Items.RABBIT_FOOT),
-    FISHING(Branch.ANGLER, 0.5f, 0, 20, null, 0, Talent.FISHING, false, () -> Items.FISHING_ROD),
-    ARCHERY(Branch.RANGER, 5.0f, 1, 20, AGILITY, 10, Talent.ARCHERY, false, () -> Items.BOW),
-    MINING(Branch.MINER, 2.5f, 0, 20, null, 0, Talent.MINING, false, () -> Items.IRON_PICKAXE),
-    WOODCUTTING(Branch.WOODCUTTER, 4.5f, 0, 20, null, 0, Talent.WOODCUTTING, false, () -> Items.IRON_AXE),
-    FARMING(Branch.FARMER, 6.5f, 0, 20, null, 0, Talent.FARMING, false, () -> Items.IRON_HOE),
+    FORTUNE(Branch.FORTUNE, 1, 0, 20, null, 0, Talent.FORTUNE, false, () -> Items.RABBIT_FOOT),
+    FISHING(Branch.ANGLER, 1, 0, 20, null, 0, Talent.FISHING, false, () -> Items.FISHING_ROD),
+    ARCHERY(Branch.RANGER, 2, 1, 20, AGILITY, 10, Talent.ARCHERY, false, () -> Items.BOW),
+    MINING(Branch.MINER, 1, 0, 20, null, 0, Talent.MINING, false, () -> Items.IRON_PICKAXE),
+    WOODCUTTING(Branch.WOODCUTTER, 1, 0, 20, null, 0, Talent.WOODCUTTING, false, () -> Items.IRON_AXE),
+    FARMING(Branch.FARMER, 1, 0, 20, null, 0, Talent.FARMING, false, () -> Items.IRON_HOE),
     // ---------------------------------------------------------------- die Meisterschaften (je 20 Punkte, offen mit vollem Grundknoten)
-    STRENGTH_MASTERY(Branch.WARRIOR, 0.0f, 1, 20, STRENGTH, 20, Talent.STRENGTH, true, () -> Items.DIAMOND_SWORD),
-    VITALITY_MASTERY(Branch.GUARDIAN, 2.0f, 1, 20, VITALITY, 20, Talent.VITALITY, true, () -> Items.ENCHANTED_GOLDEN_APPLE),
-    AGILITY_MASTERY(Branch.RANGER, 4.0f, 1, 20, AGILITY, 20, Talent.AGILITY, true, () -> Items.SUGAR),
-    TOUGHNESS_MASTERY(Branch.GUARDIAN, 3.0f, 2, 20, TOUGHNESS, 20, Talent.TOUGHNESS, true, () -> Items.DIAMOND_CHESTPLATE),
-    ARCANA_MASTERY(Branch.MYSTIC, 6.0f, 1, 20, ARCANA, 20, Talent.ARCANA, true, () -> Items.AMETHYST_CLUSTER),
-    FORTUNE_MASTERY(Branch.FORTUNE, 8.0f, 1, 20, FORTUNE, 20, Talent.FORTUNE, true, () -> Items.DIAMOND),
-    FISHING_MASTERY(Branch.ANGLER, 0.0f, 1, 20, FISHING, 20, Talent.FISHING, true, () -> Items.TROPICAL_FISH),
-    ARCHERY_MASTERY(Branch.RANGER, 5.0f, 2, 20, ARCHERY, 20, Talent.ARCHERY, true, () -> Items.CROSSBOW),
-    MINING_MASTERY(Branch.MINER, 2.0f, 1, 20, MINING, 20, Talent.MINING, true, () -> Items.DIAMOND_PICKAXE),
-    WOODCUTTING_MASTERY(Branch.WOODCUTTER, 4.0f, 1, 20, WOODCUTTING, 20, Talent.WOODCUTTING, true, () -> Items.DIAMOND_AXE),
-    FARMING_MASTERY(Branch.FARMER, 6.0f, 1, 20, FARMING, 20, Talent.FARMING, true, () -> Items.GOLDEN_CARROT),
+    STRENGTH_MASTERY(Branch.WARRIOR, 2, -1, 20, STRENGTH, 20, Talent.STRENGTH, true, () -> Items.DIAMOND_SWORD),
+    VITALITY_MASTERY(Branch.GUARDIAN, 2, -1, 20, VITALITY, 20, Talent.VITALITY, true, () -> Items.ENCHANTED_GOLDEN_APPLE),
+    AGILITY_MASTERY(Branch.RANGER, 2, -1, 20, AGILITY, 20, Talent.AGILITY, true, () -> Items.SUGAR),
+    TOUGHNESS_MASTERY(Branch.GUARDIAN, 3, 1, 20, TOUGHNESS, 20, Talent.TOUGHNESS, true, () -> Items.DIAMOND_CHESTPLATE),
+    ARCANA_MASTERY(Branch.MYSTIC, 2, -1, 20, ARCANA, 20, Talent.ARCANA, true, () -> Items.AMETHYST_CLUSTER),
+    FORTUNE_MASTERY(Branch.FORTUNE, 2, -1, 20, FORTUNE, 20, Talent.FORTUNE, true, () -> Items.DIAMOND),
+    FISHING_MASTERY(Branch.ANGLER, 2, -1, 20, FISHING, 20, Talent.FISHING, true, () -> Items.TROPICAL_FISH),
+    ARCHERY_MASTERY(Branch.RANGER, 3, 1, 20, ARCHERY, 20, Talent.ARCHERY, true, () -> Items.CROSSBOW),
+    MINING_MASTERY(Branch.MINER, 2, -1, 20, MINING, 20, Talent.MINING, true, () -> Items.DIAMOND_PICKAXE),
+    WOODCUTTING_MASTERY(Branch.WOODCUTTER, 2, -1, 20, WOODCUTTING, 20, Talent.WOODCUTTING, true, () -> Items.DIAMOND_AXE),
+    FARMING_MASTERY(Branch.FARMER, 2, -1, 20, FARMING, 20, Talent.FARMING, true, () -> Items.GOLDEN_CARROT),
     // ---------------------------------------------------------------- neu im Baum
     /** Wuchtschlag: je Punkt 1,5 % Aussicht, dass ein Hieb anderthalbfach trifft. */
-    CRITICAL(Branch.WARRIOR, 1.0f, 1, 10, STRENGTH, 10, null, false, () -> Items.MACE),
+    CRITICAL(Branch.WARRIOR, 2, 1, 10, STRENGTH, 10, null, false, () -> Items.MACE),
     /** Blutrausch: Wer ein Monster erschlägt, heilt je Punkt einen Lebenspunkt. */
-    BLOODLUST(Branch.WARRIOR, 1.0f, 2, 5, CRITICAL, 5, null, false, () -> Items.REDSTONE),
+    BLOODLUST(Branch.WARRIOR, 3, 1, 5, CRITICAL, 5, null, false, () -> Items.REDSTONE),
     /** Standhaft: je Punkt 4 % Rückstoßfestigkeit. */
-    STEADFAST(Branch.GUARDIAN, 2.0f, 2, 10, VITALITY_MASTERY, 5, null, false, () -> Items.SHIELD),
+    STEADFAST(Branch.GUARDIAN, 3, -1, 10, VITALITY_MASTERY, 5, null, false, () -> Items.SHIELD),
     /** Leichtfuß: je Punkt 5 % weniger Fallschaden. */
-    FEATHERFALL(Branch.RANGER, 4.0f, 2, 10, AGILITY_MASTERY, 5, null, false, () -> Items.PHANTOM_MEMBRANE),
+    FEATHERFALL(Branch.RANGER, 3, -1, 10, AGILITY_MASTERY, 5, null, false, () -> Items.PHANTOM_MEMBRANE),
     /** Manafluss: Zauber kosten je Punkt 2 % weniger Mana. */
-    MANA_FLOW(Branch.MYSTIC, 7.0f, 1, 10, ARCANA, 10, null, false, () -> Items.LAPIS_LAZULI),
+    MANA_FLOW(Branch.MYSTIC, 2, 1, 10, ARCANA, 10, null, false, () -> Items.LAPIS_LAZULI),
     /** Runenkunde: Eine Rune zu setzen kostet je Punkt eine Stufe weniger (fünf werden bis zu zwei). */
-    RUNE_LORE(Branch.MYSTIC, 7.0f, 2, 3, MANA_FLOW, 5, null, false,
+    RUNE_LORE(Branch.MYSTIC, 3, 1, 3, MANA_FLOW, 5, null, false,
             () -> io.github.sirschrolli.kingdomsatwar.registry.Runes.BLANK.get()),
     /** Segensglück: Dungeons, die man öffnet, haben je Punkt 2 % öfter einen Segen; bei der Wahrsagerin je Punkt 4 % Aussicht, einen Fluch neu zu ziehen. */
-    BLESSED(Branch.FORTUNE, 9.0f, 1, 10, FORTUNE, 10, null, false,
+    BLESSED(Branch.FORTUNE, 2, 1, 10, FORTUNE, 10, null, false,
             () -> io.github.sirschrolli.kingdomsatwar.registry.Fortune.card(io.github.sirschrolli.kingdomsatwar.fortune.TarotCard.STAR).get()),
     /** Feilschen: Händler geben je Punkt 1,5 % Rabatt. */
-    HAGGLER(Branch.FORTUNE, 9.0f, 2, 10, BLESSED, 5, null, false,
+    HAGGLER(Branch.FORTUNE, 3, 1, 10, BLESSED, 5, null, false,
             () -> io.github.sirschrolli.kingdomsatwar.registry.ModItems.SILVER_COIN.get()),
     /** Schmiedekunst: Am Schmiedeamboss sind die Zonen je Punkt 3 % breiter. */
-    SMITHING(Branch.MINER, 3.0f, 1, 10, MINING, 10, null, false, () -> Items.ANVIL),
+    SMITHING(Branch.MINER, 2, 1, 10, MINING, 10, null, false, () -> Items.ANVIL),
     /** Meisterschmied: je Punkt 2 % Aussicht, dass ein geschmiedetes Stück eine Güte besser wird. */
-    MASTER_SMITH(Branch.MINER, 3.0f, 2, 10, SMITHING, 5, null, false, () -> Items.NETHERITE_INGOT),
+    MASTER_SMITH(Branch.MINER, 3, 1, 10, SMITHING, 5, null, false, () -> Items.NETHERITE_INGOT),
     /** Kochkunst: Essen sättigt je Punkt 5 % mehr. */
-    COOKING(Branch.FARMER, 7.0f, 1, 10, FARMING, 10, null, false, () -> Items.RABBIT_STEW),
+    COOKING(Branch.FARMER, 2, 1, 10, FARMING, 10, null, false, () -> Items.RABBIT_STEW),
     /** Seefahrer: je Punkt länger Atem unter Wasser (wie Atmung). */
-    SEAFARER(Branch.ANGLER, 1.0f, 1, 3, FISHING, 10, null, false, () -> Items.TURTLE_HELMET),
+    SEAFARER(Branch.ANGLER, 2, 1, 3, FISHING, 10, null, false, () -> Items.TURTLE_HELMET),
     /** Förster: Wer einen Stamm fällt, findet je Punkt mit 3 % Aussicht einen Setzling dieses Baums. */
-    FORESTER(Branch.WOODCUTTER, 5.0f, 1, 10, WOODCUTTING, 10, null, false, () -> Items.OAK_SAPLING);
+    FORESTER(Branch.WOODCUTTER, 2, 1, 10, WOODCUTTING, 10, null, false, () -> Items.OAK_SAPLING),
+    /** Vollstrecker: je Punkt 4 % mehr Schaden mit der Waffe gegen Gegner unter einem Drittel ihrer Lebenspunkte. */
+    EXECUTIONER(Branch.WARRIOR, 3, -1, 5, STRENGTH_MASTERY, 10, null, false, () -> Items.NETHERITE_AXE),
+    /** Manaquell: je Punkt 3 % Aussicht, dass ein Zauber gar kein Mana kostet. */
+    WELLSPRING(Branch.MYSTIC, 3, -1, 10, ARCANA_MASTERY, 10, null, false, () -> Items.EXPERIENCE_BOTTLE),
+    /** Schatzsucher: Monster lassen je Punkt mit 3 % Aussicht eine Münze fallen. */
+    TREASURE_HUNTER(Branch.FORTUNE, 3, -1, 10, FORTUNE_MASTERY, 10, null, false,
+            () -> io.github.sirschrolli.kingdomsatwar.registry.ModItems.GOLD_COIN.get()),
+    /** Schatzangler: je Punkt 0,15 Glück beim Angeln. */
+    TREASURE_ANGLER(Branch.ANGLER, 3, -1, 5, FISHING_MASTERY, 5, null, false, () -> Items.HEART_OF_THE_SEA),
+    /** Zimmermann: Bretter und Stöcke geraten je Punkt 5 % reichlicher. */
+    CARPENTER(Branch.WOODCUTTER, 3, 1, 10, FORESTER, 5, null, false, () -> Items.CRAFTING_TABLE),
+    /** Hirte: Beim Züchten kommen je Punkt mit 4 % Aussicht Zwillinge. */
+    HERDER(Branch.FARMER, 3, -1, 10, FARMING_MASTERY, 5, null, false, () -> Items.LEAD);
 
     // ---------------------------------------------------------------- was die neuen Knoten je Punkt bringen
     public static final float CRIT_CHANCE = 0.015f;
@@ -100,10 +113,18 @@ public enum HeroSkill implements StringRepresentable {
     public static final float COOKING_SATURATION = 0.05f;
     public static final double SEAFARER_OXYGEN = 1.0;
     public static final float FORESTER_SAPLING = 0.03f;
+    public static final float EXECUTION_BONUS = 0.04f;
+    /** Vollstrecker: unter diesem Anteil seiner Lebenspunkte ist ein Gegner angeschlagen. */
+    public static final float EXECUTION_THRESHOLD = 1.0f / 3.0f;
+    public static final float WELLSPRING_CHANCE = 0.03f;
+    public static final float TREASURE_COIN = 0.03f;
+    public static final float TREASURE_LUCK = 0.15f;
+    public static final float CARPENTER_BONUS = 0.05f;
+    public static final float HERDER_TWINS = 0.04f;
 
     private final Branch branch;
-    private final float column;
-    private final int row;
+    private final int depth;
+    private final int side;
     private final int max;
     private final @Nullable HeroSkill parent;
     private final int need;
@@ -111,11 +132,11 @@ public enum HeroSkill implements StringRepresentable {
     private final boolean mastery;
     private final Supplier<Item> icon;
 
-    HeroSkill(Branch branch, float column, int row, int max, @Nullable HeroSkill parent, int need, @Nullable Talent talent, boolean mastery,
+    HeroSkill(Branch branch, int depth, int side, int max, @Nullable HeroSkill parent, int need, @Nullable Talent talent, boolean mastery,
             Supplier<Item> icon) {
         this.branch = branch;
-        this.column = column;
-        this.row = row;
+        this.depth = depth;
+        this.side = side;
         this.max = max;
         this.parent = parent;
         this.need = need;
@@ -134,13 +155,14 @@ public enum HeroSkill implements StringRepresentable {
         return this.branch.pot();
     }
 
-    /** Wo er im Baum steht: Spalte (in halben Spalten: je Ast zwei) und Reihe (0 oben). */
-    public float column() {
-        return this.column;
+    /** Seine Stufe im Ast: 1 der Anfang des Asts (an der Wurzel), 2 und 3 darüber. */
+    public int depth() {
+        return this.depth;
     }
 
-    public int row() {
-        return this.row;
+    /** Seine Seite im Ast: −1 links, 0 in der Mitte (der Anfang des Asts), +1 rechts. */
+    public int side() {
+        return this.side;
     }
 
     /** So viele Punkte fasst er. */
@@ -148,7 +170,7 @@ public enum HeroSkill implements StringRepresentable {
         return this.max;
     }
 
-    /** Sein Vorgänger im Baum (null: der erste Knoten eines Asts). */
+    /** Sein Vorgänger im Baum (null: der Anfang eines Asts – er hängt an der Wurzel). */
     public @Nullable HeroSkill parent() {
         return this.parent;
     }
@@ -223,26 +245,29 @@ public enum HeroSkill implements StringRepresentable {
         return "hero.kingdomsatwar.skill." + this.getSerializedName();
     }
 
-    /** Die Äste des Baums: Topf, Lage (Spalte im Fenster), Farbe, Bild. */
+    /**
+     * Die Äste des Baums: Topf, Platz in der Krone (von links nach rechts: erst die fünf des Kampfs, dann die vier des Handwerks),
+     * Farbe, Bild.
+     */
     public enum Branch implements StringRepresentable {
         WARRIOR(Pot.COMBAT, 0, 0xFFE0584A, () -> Items.IRON_SWORD),
         GUARDIAN(Pot.COMBAT, 1, 0xFFF06A8A, () -> Items.SHIELD),
         RANGER(Pot.COMBAT, 2, 0xFF8FE07A, () -> Items.BOW),
         MYSTIC(Pot.COMBAT, 3, 0xFF6FA8FF, () -> io.github.sirschrolli.kingdomsatwar.registry.ModItems.MANA_CRYSTAL.get()),
         FORTUNE(Pot.COMBAT, 4, 0xFFF2C14E, () -> Items.RABBIT_FOOT),
-        ANGLER(Pot.CRAFT, 0, 0xFF4FC8D8, () -> Items.FISHING_ROD),
-        MINER(Pot.CRAFT, 1, 0xFFD08B5B, () -> Items.IRON_PICKAXE),
-        WOODCUTTER(Pot.CRAFT, 2, 0xFF9CC25A, () -> Items.IRON_AXE),
-        FARMER(Pot.CRAFT, 3, 0xFFF0D060, () -> Items.IRON_HOE);
+        ANGLER(Pot.CRAFT, 8, 0xFF4FC8D8, () -> Items.FISHING_ROD),
+        MINER(Pot.CRAFT, 5, 0xFFD08B5B, () -> Items.IRON_PICKAXE),
+        WOODCUTTER(Pot.CRAFT, 6, 0xFF9CC25A, () -> Items.IRON_AXE),
+        FARMER(Pot.CRAFT, 7, 0xFFF0D060, () -> Items.IRON_HOE);
 
         private final Pot pot;
-        private final int index;
+        private final int slot;
         private final int color;
         private final Supplier<Item> icon;
 
-        Branch(Pot pot, int index, int color, Supplier<Item> icon) {
+        Branch(Pot pot, int slot, int color, Supplier<Item> icon) {
             this.pot = pot;
-            this.index = index;
+            this.slot = slot;
             this.color = color;
             this.icon = icon;
         }
@@ -251,9 +276,9 @@ public enum HeroSkill implements StringRepresentable {
             return this.pot;
         }
 
-        /** Die wievielte Spalte im Fenster ihres Topfs. */
-        public int index() {
-            return this.index;
+        /** Sein Platz in der Krone, von links (0) nach rechts (8). */
+        public int slot() {
+            return this.slot;
         }
 
         public int color() {
@@ -264,10 +289,17 @@ public enum HeroSkill implements StringRepresentable {
             return new ItemStack(this.icon.get());
         }
 
-        /** Die Äste eines Topfs (in ihrer Reihenfolge im Fenster). */
+        /** Die Äste von links nach rechts. */
+        public static List<Branch> ordered() {
+            List<Branch> out = new ArrayList<>(List.of(values()));
+            out.sort(java.util.Comparator.comparingInt(Branch::slot));
+            return out;
+        }
+
+        /** Die Äste eines Topfs (von links nach rechts). */
         public static List<Branch> of(Pot pot) {
             List<Branch> out = new ArrayList<>();
-            for (Branch branch : values()) {
+            for (Branch branch : ordered()) {
                 if (branch.pot == pot) {
                     out.add(branch);
                 }

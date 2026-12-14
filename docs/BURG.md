@@ -1226,3 +1226,62 @@ Wahrsagerin hält die Karte; am selben Tag nicht noch einmal, aus der Ferne nich
 Wirkung und Andenken), `tarot_curse` (sie nimmt keinen Schaden, wer sie schlägt, ist verflucht, sie verschwindet nicht) und
 `fortune_tent` (gebaut auf einer Wiese: genau eine Wahrsagerin an ihrem Platz und persistent, Kugel auf dem Tisch und leuchtend,
 Lesepult mit Buch, Truhe mit der Beute des Zelts, Weg zum Tisch frei). Vorführung: `fortune`.
+
+## Der Talentbaum (3.6.2)
+
+Talentpunkte (Kampf) und Handwerkspunkte werden nicht mehr frei auf Talente verteilt, sondern in einen einzigen großen Baum gesteckt
+(`hero/HeroSkill`): aus der Wurzel (dem Helden) zwei Hauptäste, links der Kampf (aus den Talentpunkten), rechts das Handwerk (aus den
+Handwerkspunkten), daraus neun Äste (`HeroSkill.Branch` mit ihrem Platz in der Krone: Krieger, Wächter, Waldläufer, Mystiker,
+Glücksritter; Schmied, Holzfäller, Bauer, Angler). Jeder Knoten hat seine Stufe im Ast (`depth()` 1–3) und seine Seite
+(`side()` −1/0/+1), fasst `max()` Punkte und ist offen, wenn sein Vorgänger `need()` Punkte hat. Die elf alten Talente sind
+Grundknoten (je 20, in der Reihenfolge von `Talent`) und Meisterschaften (je 20, offen mit vollem Grundknoten) – `points(Talent)` zählt
+beide zusammen, alle Wirkungen der Talente bleiben, wie sie waren. Neu verschlossen: Zähigkeit (10 Punkte Lebenskraft) und
+Bogenschießen (10 Punkte Gewandtheit). Der Baum fasst in beiden Töpfen mehr, als der ganze Weg hergibt (Kampf 373 von 219, Handwerk
+228 von 125).
+
+**Die neuen Knoten** (Werte je Punkt in `HeroSkill`): Wuchtschlag (Krieger, 10; 1,5 % ein Hieb ×1,5 – `hero/HeroSkills`,
+`LivingIncomingDamageEvent`, nur Nahkampf), Blutrausch (5; ein Lebenspunkt je erschlagenem Monster), Standhaft (Wächter, an der
+Meisterschaft der Lebenskraft; 4 % Rückstoßfestigkeit), Leichtfuß (Waldläufer, an der Meisterschaft der Gewandtheit; −5 %
+Fallschaden über `FALL_DAMAGE_MULTIPLIER`), Manafluss (Mystiker; Zauber 2 % billiger: `Mana.cost(Player, …)` im Stab und in der
+Manaanzeige), Runenkunde (3; eine Erfahrungsstufe weniger an der Runenschmiede, nie unter zwei: `RuneForgeMenu.cost(Player)`),
+Segensglück (Glücksritter; ein Dungeon, den man öffnet, hat 2 % öfter einen Segen – `DungeonBane.roll(…, blessing)`: wäre es ein Fluch,
+entscheidet ein eigener Wurf aus dem Samen, ob doch ein Segen daraus wird; ohne Segensglück bleibt jeder Wurf, wie er war; bei der
+Wahrsagerin 4 % Aussicht, einen gezogenen Fluch zurückzulegen und neu zu ziehen), Feilschen (1,5 % Rabatt bei allen Händlern,
+`Trading.haggle`), Schmiedekunst (Schmied; die Zonen am Schmiedeamboss 3 % breiter: `ForgeRhythm.widen` im `ForgeScreen`),
+Meisterschmied (2 %: ein gelungenes Stück wird eine Güte besser, `Forging.finish`, mit eigener Meldung, Klang und Glanz), Seefahrer
+(Angler, 3; Atmung über `OXYGEN_BONUS`), Förster (Holzfäller; 3 % ein Setzling des Baums beim Fällen: `HeroCraft.sapling` sucht ihn
+über den Namen – Eiche, geschälte Stämme, Mangroven-Keimling, Karmesin-Pilz) und Kochkunst (Bauer; Essen sättigt 5 % länger). In
+der untersten Reihe dazu: Vollstrecker (Krieger, 5; 4 % mehr Schaden gegen Gegner unter einem Drittel ihrer Lebenspunkte), Manaquell
+(Mystiker; 3 %: ein Zauber kostet nichts, mit Glanz und Klang), Schatzsucher (Glücksritter; 3 %: ein erschlagenes Monster lässt eine
+Münze fallen, meist Bronze, jede vierte Silber – `LivingDropsEvent`), Schatzangler (Angler, 5; 0,15 Glück beim Angeln über
+`HeroLevel.fishingLuck`), Zimmermann (Holzfäller; Bretter und Stöcke 5 % reichlicher – im Mittel genau, auch beim Herstellen vieler auf
+einmal, `ItemCraftedEvent`) und Hirte (Bauer; 4 % Zwillinge beim Züchten, `BabyEntitySpawnEvent`).
+
+**Gespeichert** als `skills` (Ränge in der Reihenfolge von `HeroSkill`; neue Knoten kommen hinten dazu). Ein Held von vor dem Baum
+(`talents` ohne `skills`) bekommt beim Laden alle Punkte zurück und beim Einloggen die Nachricht `hero.kingdomsatwar.tree_refund`.
+`HeroLevel.settle` gibt einen Topf auch dann kostenlos zurück, wenn Punkte in einem Knoten stecken, der nicht offen ist.
+`HeroLevel.spend(player, HeroSkill)` prüft Punkte, Höchstwert und Vorgänger (`blocked`); öffnet ein Punkt einen neuen Knoten, klingt
+zusätzlich Amethyst. `spend(player, Talent)` (Befehle, Tests) füllt erst den Grundknoten, dann die Meisterschaft. `HeroTalentPayload`
+trägt jetzt die Nummer des Knotens.
+
+**Das Fenster** `client/hero/TalentTreeScreen` (fast der ganze Bildschirm, im Stil des Charakterfensters): ein Nachthimmel, darin der
+Baum – unten der Stamm mit Rinde und Wurzeln, auf ihm das Rangabzeichen des Helden mit seiner Stufe; zwei geschwungene Hauptäste zu
+den Gabelungen (goldene Medaillons mit Schwert bzw. Spitzhacke und den freien Punkten), von dort die Äste in einer gewölbten Krone
+(die mittleren höher), über jedem Ast sein Name und seine Punkte, dahinter ein Schein in seiner Farbe. Die Lage rechnet die Klasse
+einmal aus (Spalten je Ast, Abstand zwischen den Ästen, zwischen Kampf und Handwerk ein größerer). Runde Fassungen für die Talente,
+achteckige Wappen für die Meisterschaften (Grafiken `tools/talent_textures.py`: Eisen verschlossen, Silber offen, Gold voll, dazu ein
+grauer Ring, der in der Farbe des Asts getönt wird, und ein Schloss). Die Äste zwischen den Knoten sind geschwungen (Bézier, aus
+gedrehten Rechtecken), füllen sich mit den Punkten des Vorgängers, leuchten, sobald der Nachfolger offen ist, und ein Funke wandert
+hinüber; ein neuer Punkt blitzt auf, ein Knoten, der sich öffnet, schickt einen Lichtring aus, ein verbotener Klick schüttelt den
+Knoten. Beim Öffnen wächst der Baum von der Wurzel nach oben. Ziehen verschiebt, das Mausrad zoomt weich um die Maus, „Ganzer Baum“
+zeigt wieder alles. Hinweise: Name und Punkte, Ast und welche Punkte er kostet, was der Knoten tut, jetzt und mit dem nächsten Punkt,
+was ihn öffnet bzw. was er öffnet. Unten „Zum Charakter“ und „Neu verteilen“ (der ganze Baum, `HeroLevel.resetAll`, eine Silbermünze je
+Punkt). Im Charakterfenster öffnet das Plus einer Talentkarte den Baum an dem Knoten, in den der nächste Punkt ginge (er steht in der
+Mitte und zeigt sich mit Lichtringen); „Neu verteilen“ ist dort dem Knopf „Talentbaum“ gewichen.
+
+Spieltests `tree_shape` (je Ast ein Anfang, Vorgänger im selben Ast und höher, kein Platz doppelt, Talente als Grundknoten und
+Meisterschaft), `tree_rules` (verschlossene Knoten nehmen keine Punkte, Meisterschaft erst mit vollem Grundknoten, Höchstwerte,
+Neuverteilen), `tree_nodes` (Werte, Zauberkosten, Runenkosten, Rabatt, Schmiedezonen, Aussichten, Kochkunst, Setzlinge),
+`tree_blessing` (4000 Dungeons: ohne Glück unverändert, mit ganzem Glück nur Segen, mit 20 % etwa 40 % Segen) und `tree_bloodlust`;
+dazu `hero_levels` (alte Helden bekommen ihre Punkte zurück, ein Baum wird genau so geladen, wie er gespeichert wurde) und
+`hero_settle` (Punkte in verschlossenen Knoten). Vorführung: `talent`.
