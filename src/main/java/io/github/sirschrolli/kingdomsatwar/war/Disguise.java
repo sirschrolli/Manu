@@ -33,7 +33,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 /**
  * Die Verkleidung (seit 3.7.7): Wer einen Wappenrock oder Umhang in Farbe und Wappen eines Reichs trägt (vom Schneidertisch, mit dem
  * Banner des Reichs als Vorlage), den halten dessen Krieger für einen der Ihren – auch wenn er mit dem Reich im Krieg liegt: Er zieht an
- * Turmwachen und Heerhaufen vorbei, durchs Burgtor und bis vor den Thron. Doch wer einer Wache zu lange zu nah ist, macht sie
+ * Turmwachen und Heerhaufen vorbei, über den Burghof und bis vor den Thron. Doch wer einer Wache zu lange zu nah ist, macht sie
  * misstrauisch ({@link #watch}: Ritter und Hauptleute schauen genauer hin, der Herrscher am genauesten, wer rennt, fällt auf), und wer
  * einen der Ihren angreift, ist sofort enttarnt. Enttarnt erkennt ihn das Reich einen Tag lang ({@value #BURNT} Takte) auch in seinen
  * Farben. Das Banner eines Reichs hängt in seinen Dörfern und Burgen – und der Hauptmann am Tor trägt es bei sich.
@@ -96,6 +96,12 @@ public final class Disguise {
     /** Wie misstrauisch die Wachen gerade sind (0 bis {@link #LIMIT}). */
     public static int suspicion(Player player) {
         return SUSPICION.getOrDefault(player.getUUID(), 0);
+    }
+
+    /** Vergisst das Misstrauen der Wachen und wann er zuletzt gesagt bekam, dass sie ihn für einen der Ihren halten. */
+    public static void calm(Player player) {
+        SUSPICION.remove(player.getUUID());
+        TOLD.remove(player.getUUID());
     }
 
     // =====================================================================================

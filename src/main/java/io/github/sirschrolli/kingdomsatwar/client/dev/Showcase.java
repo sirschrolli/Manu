@@ -471,6 +471,8 @@ final class Showcase {
                         FletchingShowcase.fletching(steps);
                     } else if (scene.equals("fallensteller")) {
                         TrappingShowcase.trapping(steps);
+                    } else if (scene.equals("verkleidung")) {
+                        DisguiseShowcase.disguise(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {

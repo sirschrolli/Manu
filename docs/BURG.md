@@ -1695,3 +1695,37 @@ Spieler; draußen im Dunkeln geht in 400 Zufallstakten ein Hase in die Falle –
 gestellt hat). Unter der Testfläche ist übrigens nur Luft über Barrieren: wer unten dicht braucht, setzt selbst einen Boden.
 Vorführung: `fallensteller` (das Lager am Waldrand, Köder, Fang hinter der Gittertür, ein Fuchs läuft frei, Teppiche in der Hütte,
 der Laden, Fenster und Hand, die Dämmerung; dann ein Schneefeld und eine Wüste je 400 Blöcke entfernt – jedes mit eigenem Horizont).
+
+## Die Verkleidung (3.7.7)
+
+**Die Farben** (`war/Disguise.wears`): ein Wappenrock oder Umhang (`GarmentItem`, nicht die Kapuze) auf seinem Zubehörplatz, dessen
+Farbe `GarmentItem.rgb(realm.field())` ist und dessen Muster genau `realm.heraldry(...)` sind – so, wie `TailorTableMenu.tailor` das
+Stück mit dem Banner des Reichs (`Realm.banner`) macht. `fools(level, realm, player)`: in den Farben, kein Zuschauer, nicht enttarnt.
+Das Banner weht in den Dörfern des Reichs (`RealmVillages`) und hängt in seinen Burgen; ein Hauptmann, den ein Spieler besiegt, lässt
+es fallen (`LivingDropsEvent`). Wappenrock und Umhang mit Wappen sagen es im Fenster (`item.kingdomsatwar.garment.disguise`).
+
+**Die Krieger** (`entity/realm/RealmWarriorEntity`): `isIntruder` ist jetzt `intruder(target) && !fooledBy(target)` – für die
+Besatzung der Burgen, die Heerhaufen, den Alarm und die Turmwachen (`WatchTargetGoal`: `watchEnemy && watchSees && !fooledBy`).
+`fooledBy` ruft `Disguise.fooled`: der Erfolg `kingdoms/false_colors` und höchstens alle 6000 Takte die Meldung
+`message.kingdomsatwar.disguise.fooled` über der Leiste.
+
+**Misstrauen** (`Disguise.watch`, jede Sekunde aus `PlayerTickEvent.Post`; nicht im Kreativ- oder Zuschauermodus): Unter den Kriegern
+bis `NEAR` = 6 Blöcke mit freiem Blick, die er täuscht, zählt der genaueste – Fußknecht und Schütze 1, Ritter und Hauptmann 2,
+Herrscher 3 –, beim Rennen 1 mehr; ist keiner da, verfliegt es um 1. Der Wert liegt nur im Speicher (`SUSPICION` je Spieler, `calm`
+vergisst ihn). Steht er einem Herrscher eines Reichs, mit dem er im Krieg liegt (`RealmState.atWar`), näher als `THRONE` = 5 Blöcke:
+Erfolg `kingdoms/throne_spy`. Die Anzeige `meter` (zwölf ■ und □; gelb, ab 6 orange, ab 9 rot) kommt als Meldung über der Leiste.
+
+**Enttarnt** (`Disguise.unmask`): bei `LIMIT` = 12 oder sobald er in den Farben einen Krieger des Reichs verletzt
+(`LivingDamageEvent.Post`). Der Anhang `DISGUISE_BURNT` (Reich → bis wann, in Spielzeit; bleibt über den Tod hinaus) bekommt jetzt +
+`BURNT` = 24000 Takte; ein Horn (`RAID_HORN`), die Meldung `disguise.unmasked`, und die Krieger des Reichs bis `ALARM` = 24 Blöcke, die noch
+kein Ziel haben und ihn jetzt als Eindringling sehen, greifen an.
+
+Erfolge `kingdoms/false_colors` (*Unter falscher Flagge*) und `kingdoms/throne_spy` (*Bis vor den Thron*, eine Herausforderung), beide
+nach `kingdoms/coat_of_arms`. Spieltests: `disguise_colors` (nur Farbe und Wappen des Reichs zusammen zählen, nicht für ein anderes
+Reich, nicht die Kapuze; der Umhang zählt), `disguise_guard` (eine Wache von Silberau greift den Eindringling an, in ihren Farben nicht –
+„Unter falscher Flagge“ –, enttarnt wieder, nach dem Tag nicht mehr), `disguise_suspicion` (ein Fußknecht von Dornfels enttarnt nach
+zwölf Sekunden, ein Ritter von Eisenmark nach sechs, ein Ritter in neun Blöcken gar nicht; vor dem Herrscher von Silberau im Krieg
+„Bis vor den Thron“) und `disguise_strike` (wer zuschlägt, ist enttarnt; ein Hauptmann von Eisenmark lässt sein Banner fallen).
+Vorführung: `verkleidung` (eine Stammburg von Rabenstein auf dem Rasen: Schneidertisch und Fenster, im Tor, vor dem Torhaus, im Hof,
+auf dem Wehrgang, das Misstrauen im Thronsaal, vor dem Herrscher, enttarnt; für die Ansicht von außen rückt das Attribut
+`camera_distance` die Kamera weiter weg, und `ShowcaseRunner.Step.screenshot(name, true)` lässt einen eben erzielten Erfolg im Bild).

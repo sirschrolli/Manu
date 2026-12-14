@@ -318,6 +318,11 @@ public final class ShowcaseRunner {
         }
 
         static Step screenshot(String name) {
+            return screenshot(name, false);
+        }
+
+        /** Wie {@link #screenshot(String)}; mit {@code toasts} bleibt ein eben erzielter Fortschritt im Bild. */
+        static Step screenshot(String name, boolean toasts) {
             // drei Ticks und zwei gezeichnete Bilder warten, damit Änderungen (HUD aus, Chat geleert, was eben geschah) sicher
             // im Bild angekommen sind – sonst hielte der Screenshot das vorige Bild fest
             long[] since = {-1L};
@@ -327,7 +332,9 @@ public final class ShowcaseRunner {
                 }
                 if (ticks < 3 || frames - since[0] < 2) {
                     // Hinweise wie „Rezept freigeschaltet“ gehören nicht ins Bild
-                    minecraft.gui.toastManager().clear();
+                    if (!toasts) {
+                        minecraft.gui.toastManager().clear();
+                    }
                     return false;
                 }
                 LOGGER.info("[Showcase] Screenshot {}", name);
