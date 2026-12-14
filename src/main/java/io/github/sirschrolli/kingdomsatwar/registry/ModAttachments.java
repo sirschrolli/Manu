@@ -444,5 +444,16 @@ public final class ModAttachments {
             ATTACHMENTS.register("pigeon_post", () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.entity.creature.pigeon.PigeonPost::new)
                     .serialize(io.github.sirschrolli.kingdomsatwar.entity.creature.pigeon.PigeonPost.CODEC.fieldOf("post")).build());
 
+    /**
+     * Bei welchen Reichen ein Spieler in ihren Farben enttarnt ist – und bis wann (Spielzeit; seit 3.7.7, siehe
+     * {@code war.Disguise}). Bleibt nach dem Tod.
+     */
+    public static final Supplier<AttachmentType<java.util.Map<String, Long>>> DISGUISE_BURNT = ATTACHMENTS.register("disguise_burnt",
+            () -> AttachmentType.<java.util.Map<String, Long>>builder(() -> new java.util.HashMap<>())
+                    .serialize(Codec.unboundedMap(Codec.STRING, Codec.LONG)
+                            .xmap(map -> (java.util.Map<String, Long>) new java.util.HashMap<>(map), map -> map)
+                            .fieldOf("burnt"))
+                    .copyOnDeath().build());
+
     private ModAttachments() {}
 }

@@ -315,6 +315,7 @@ public final class ModGameTests {
         WildfireGameTests.init(); // seit 3.7.4: der Waldbrand
         FletchingGameTests.init(); // seit 3.7.5: der Pfeilmacher
         TrappingGameTests.init(); // seit 3.7.6: der Fallensteller
+        DisguiseGameTests.init(); // seit 3.7.7: die Verkleidung
         TradeGameTests.init();    // seit 2.3: Handel
         BountyGameTests.init();    // seit 2.3.2: gesuchte Banditen
         BloodMoonGameTests.init(); // seit 2.4.0: der Blutmond
@@ -547,6 +548,7 @@ public final class ModGameTests {
         WildfireGameTests.register(event, environment);
         FletchingGameTests.register(event, environment);
         TrappingGameTests.register(event, environment);
+        DisguiseGameTests.register(event, environment);
         TradeGameTests.register(event, environment);
         BountyGameTests.register(event, environment);
         BloodMoonGameTests.register(event);

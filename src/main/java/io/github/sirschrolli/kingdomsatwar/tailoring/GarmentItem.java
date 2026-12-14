@@ -83,6 +83,10 @@ public class GarmentItem extends Item {
             lines.accept(Component.translatable("item.kingdomsatwar.garment.plain").withStyle(ChatFormatting.GRAY));
         } else {
             lines.accept(Component.translatable("item.kingdomsatwar.garment.arms", patterns.layers().size()).withStyle(ChatFormatting.GOLD));
+            if (this.garment != Garment.HOOD) {
+                // seit 3.7.7: in den Farben eines Reichs halten einen dessen Krieger für einen der Ihren (siehe war.Disguise)
+                lines.accept(Component.translatable("item.kingdomsatwar.garment.disguise").withStyle(ChatFormatting.GRAY));
+            }
         }
         lines.accept(Component.translatable("item.kingdomsatwar.garment.wear").withStyle(ChatFormatting.DARK_GRAY));
     }

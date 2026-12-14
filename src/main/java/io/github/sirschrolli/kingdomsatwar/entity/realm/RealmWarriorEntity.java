@@ -310,7 +310,7 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
         if (first) {
             // die Turmwache schaut über die Brüstung: sie sieht, was vom Rand der Plattform aus zu sehen ist
             this.targetSelector.addGoal(2, new WatchTargetGoal<>(this, Player.class,
-                    (target, level) -> this.watchEnemy(target) && this.watchSees(target)));
+                    (target, level) -> this.watchEnemy(target) && this.watchSees(target) && !this.fooledBy(target)));
             this.targetSelector.addGoal(3, new WatchTargetGoal<>(this, SoldierEntity.class,
                     (target, level) -> this.watchEnemy(target) && this.watchSees(target)));
         }
@@ -528,8 +528,25 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
         };
     }
 
-    /** Wer in die Burg eindringt (oder mit dem Reich im Krieg liegt), ist Feind. */
+    /**
+     * Wer in die Burg eindringt (oder mit dem Reich im Krieg liegt), ist Feind – außer er trägt die Farben des Reichs (seit 3.7.7, siehe
+     * {@link io.github.sirschrolli.kingdomsatwar.war.Disguise}): dann hält ihn der Krieger für einen der Ihren.
+     */
     public boolean isIntruder(LivingEntity target) {
+        return this.intruder(target) && !this.fooledBy(target);
+    }
+
+    /** Hält ihn der Krieger in den Farben seines Reichs für einen der Ihren? (Fragt erst, wenn er ihn sonst angriffe.) */
+    private boolean fooledBy(LivingEntity target) {
+        if (target instanceof ServerPlayer player && this.level() instanceof ServerLevel level
+                && io.github.sirschrolli.kingdomsatwar.war.Disguise.fools(level, this.realm(), player)) {
+            io.github.sirschrolli.kingdomsatwar.war.Disguise.fooled(level, player, this.realm());
+            return true;
+        }
+        return false;
+    }
+
+    private boolean intruder(LivingEntity target) {
         if (target instanceof RealmWarriorEntity || !target.isAlive() || this.yielded > 0 || this.escortOf != null) {
             return false;
         }

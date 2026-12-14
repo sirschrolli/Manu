@@ -328,6 +328,17 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .goal().when("arms", p -> granted())
                 .text("Coat of Arms", "Wappenträger", "Put the coat of arms of a banner on a garment",
                         "Bring das Wappen eines Banners auf ein Kleidungsstück");
+        // die Verkleidung (3.7.7): in den Farben eines Reichs unerkannt an Kriegern vorbei, die einen sonst angriffen; unerkannt vor dem
+        // Herrscher eines Reichs, mit dem man im Krieg liegt (beides meldet die Verkleidung selbst)
+        node("kingdoms/false_colors", "kingdoms/coat_of_arms",
+                () -> net.minecraft.world.level.block.Blocks.BANNER.pick(net.minecraft.world.item.DyeColor.RED).asItem())
+                .when("fooled", p -> granted())
+                .text("False Colours", "Unter falscher Flagge", "Slip past the guards of a foreign realm, wearing its colours",
+                        "Zieh in den Farben eines fremden Reichs unerkannt an seinen Wachen vorbei");
+        node("kingdoms/throne_spy", "kingdoms/false_colors", () -> io.github.sirschrolli.kingdomsatwar.registry.ModItems.GEMSTONE_CROWN.get())
+                .challenge().when("throne", p -> granted())
+                .text("Before the Throne", "Bis vor den Thron", "Stand unrecognised before the ruler of a realm at war with you",
+                        "Steh unerkannt vor dem Herrscher eines Reichs, mit dem du im Krieg liegst");
         // die Glasbläserei (3.2.14)
         node("kingdoms/glassblower", "kingdoms/root", () -> io.github.sirschrolli.kingdomsatwar.registry.Glassworks.STAINED_WINDOW_ITEM.get())
                 .when("window", p -> granted())
