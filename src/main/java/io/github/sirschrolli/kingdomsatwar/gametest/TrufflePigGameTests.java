@@ -251,7 +251,8 @@ final class TrufflePigGameTests {
             pig.sniffOut();
         }).thenWaitUntil(() -> helper.assertTrue(dug(helper) == 1, "Es gräbt nicht")).thenExecute(() -> {
             helper.assertTrue(truffles(helper).isEmpty(), "Ein wildes Schwein lässt die Trüffel liegen");
-            helper.assertTrue(pig.truffleCooldown() >= 4000, "Wild sucht es gleich wieder: " + pig.truffleCooldown());
+            // mindestens 4000 Ticks – seit dem Graben sind schon ein paar davon verstrichen
+            helper.assertTrue(pig.truffleCooldown() >= 3960, "Wild sucht es gleich wieder: " + pig.truffleCooldown());
             pig.discard();
         }).thenSucceed();
     }

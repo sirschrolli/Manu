@@ -261,8 +261,11 @@ final class MerfolkGameTests {
         SharkEntity shark = helper.spawn(ModEntities.SHARK.get(), new BlockPos(9, 3, 4));
         // der Hai bleibt im Becken (sonst schwimmt er mitunter aus der Sicht der Wache, ehe sie ihn bemerkt)
         shark.setNoAi(true);
-        helper.succeedWhen(() -> helper.assertTrue(!shark.isAlive() || triton.getTarget() == shark || shark.getLastHurtByMob() == triton,
-                "Die Wache greift den Hai nicht an"));
+        // Die Wache späht weit (28 Blöcke): Schwimmt sie an den Beckenrand, kann ihr ein Hai, Anglerfisch oder Ertrunkener aus
+        // einem Nachbartest näher sein – auch das ist eine Bedrohung im Wasser, die sie richtig ins Visier nimmt.
+        helper.succeedWhen(() -> helper.assertTrue(!shark.isAlive() || triton.getTarget() == shark || shark.getLastHurtByMob() == triton
+                || triton.getTarget() != null && triton.getTarget().is(ModTags.EntityTypes.MERFOLK_THREATS)
+                        && triton.getTarget().isInWater(), "Die Wache greift den Hai nicht an"));
     }
 
     /**
