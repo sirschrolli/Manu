@@ -174,6 +174,15 @@ In Schritten:
 - **Verfluchte Gegenstände** – stark, aber verflucht; nur ein Priester löst den Fluch
 - **Sternbilder** – nachts Sternbilder finden, jedes gibt einen Segen
 
+In Schritten:
+
+| Schritt | Inhalt |
+|---|---|
+| 3.6.0 ✅ | **Runenschmiede:** Runen in Waffen und Rüstungen setzen. Die **Runenschmiede** ist ein Zwergenamboss aus Tiefenschiefer mit Goldkanten und einem glimmenden Runenkreis, auf der Platte Hammer und Meißel; in der Zwergenhalle steht jetzt eine an der großen Esse. Darin setzt man einen **Runenstein** in eine Nahkampfwaffe oder ein Rüstungsteil – je Stück eine Rune, eine neue ersetzt die alte, und das kostet fünf Erfahrungsstufen. Acht Runen aus dem alten Futhark: für Waffen **Thurisaz** (mehr Schaden), **Kenaz** (setzt in Brand, Untote nehmen mehr Schaden), **Isa** (macht langsam) und **Ansuz** (mehr Erfahrung); für Rüstungsteile **Berkano** (mehr Rüstung), **Uruz** (mehr Leben, fester Stand), **Ehwaz** (schneller zu Fuß) und **Laguz** (längerer Atem, schneller im Wasser). Runensteine schnitzt man aus einem **Runenrohling** und einer Zutat (Diamant, Lohenstaub, Blaueis, Lapislazuliblock, Eisenblock, Goldener Apfel, Sattel, Nautilusschale) oder findet sie im Hort der Zwergenhalle und beim Runenwächter. Ein Stück mit Rune glänzt, zeigt sie farbig in der Ecke seines Fachs und im Tooltip. Dazu: Die Güte geschmiedeter Rüstung zählt jetzt für jedes Teil (vorher nur für eines). |
+| 3.6.1 | **Wahrsagerin:** Tarotkarten: eine Prophezeiung für den Tag, Segen oder Fluch. |
+| 3.6.2 | **Verfluchte Gegenstände:** stark, aber verflucht; nur ein Priester löst den Fluch. |
+| 3.6.3 | **Sternbilder:** nachts Sternbilder finden, jedes gibt einen Segen. |
+
 ## 3.7 Welt und Leben
 
 - **Sonnenfinsternis** – selten wird es mittags Nacht, und die Monster erwachen

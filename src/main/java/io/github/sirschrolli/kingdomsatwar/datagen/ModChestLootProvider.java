@@ -79,6 +79,15 @@ public class ModChestLootProvider implements LootTableSubProvider {
         return LootItem.lootTableItem(item).setWeight(weight).apply(SetItemCountFunction.setCount(ContextIntProviders.between(min, max)));
     }
 
+    /** Ein Runenstein – welcher, ist Zufall – mit dieser Wahrscheinlichkeit (seit 3.6.0). */
+    static LootPool.Builder runeStone(float probability) {
+        LootPool.Builder pool = LootPool.lootPool().setRolls(ContextIntProviders.exactly(1));
+        for (io.github.sirschrolli.kingdomsatwar.rune.Rune rune : io.github.sirschrolli.kingdomsatwar.rune.Rune.values()) {
+            pool.add(LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.Runes.stone(rune).get()));
+        }
+        return pool.when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(probability));
+    }
+
     /**
      * Ein Pool mit {@code min}–{@code max} Ziehungen aus den Einträgen – karger als angegeben: eine Ziehung weniger und
      * höchstens zwei unter dem alten Höchstwert (die Truhen sollen sich verdient anfühlen).
@@ -559,17 +568,22 @@ public class ModChestLootProvider implements LootTableSubProvider {
                 .withPool(crystals(6, 6)), 2, 6, 0, 2, 0.1f)
                 .withPool(pool(1, 3, item(Items.STRING, 5, 3, 9), item(Items.TORCH, 4, 3, 8), item(Items.BREAD, 3, 1, 3), item(Items.IRON_INGOT, 3, 1, 3),
                         item(Items.SPIDER_EYE, 3, 1, 2), item(Items.LEAD, 1, 1, 1))));
+        // seit 3.6.0: Runenrohlinge in den Fässern, ein Runenstein im Hort
         this.output.accept(ModLootTables.SITE_DWARF_HALL, coins(LootTable.lootTable(), 1, 6, 0, 2, 0.05f)
                 .withPool(pool(2, 4, item(Items.IRON_INGOT, 5, 1, 4), item(Items.RAW_IRON, 4, 2, 6), item(Items.RAW_GOLD, 3, 1, 4), item(Items.COAL, 5, 3, 9),
                         item(Items.COPPER_INGOT, 4, 2, 6), item(ModItems.STEEL_INGOT.get(), 3, 1, 2), item(Items.IRON_PICKAXE, 1, 1, 1),
-                        item(Items.TORCH, 3, 4, 10))));
+                        item(Items.TORCH, 3, 4, 10)))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.Runes.BLANK.get()))
+                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.2f))));
         this.output.accept(ModLootTables.SITE_DWARF_HOARD, coins(LootTable.lootTable().withPool(crystals(15, 12)), 8, 20, 3, 8, 0.45f)
                 .withPool(pool(3, 5, item(Items.GOLD_INGOT, 6, 2, 6), item(ModItems.GEMSTONE.get(), 4, 1, 3), item(Items.EMERALD, 3, 1, 3),
                         item(Items.DIAMOND, 2, 1, 2), item(ModItems.STEEL_INGOT.get(), 3, 2, 4), item(Items.AMETHYST_SHARD, 3, 2, 5),
                         item(Items.GOLD_BLOCK, 1, 1, 1)))
                 .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
                         .add(LootItem.lootTableItem(Items.BOOK).apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.enchantments)))
-                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.5f))));
+                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.5f)))
+                .withPool(runeStone(0.6f)));
         this.output.accept(ModLootTables.SITE_TROLL_DEN, coins(LootTable.lootTable().withPool(crystals(8, 6)), 3, 10, 1, 4, 0.25f)
                 .withPool(pool(2, 4, item(Items.GOLD_INGOT, 4, 1, 4), item(Items.GOLD_NUGGET, 4, 3, 9), item(Items.IRON_INGOT, 3, 1, 3),
                         item(Items.LEATHER, 4, 2, 5), item(Items.BONE, 4, 2, 6), item(ModItems.GEMSTONE.get(), 2, 1, 2), item(Items.SADDLE, 1, 1, 1),

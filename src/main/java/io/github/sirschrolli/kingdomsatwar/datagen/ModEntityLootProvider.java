@@ -717,6 +717,7 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
                 .withPool(material(ModItems.GOLD_COIN.get(), 1, 2))
                 .withPool(material(ModItems.GEMSTONE.get(), 1, 2))
                 .withPool(chance(ModItems.RUNES.get(DragonType.EARTH).get(), 0.35f))
+                .withPool(ModChestLootProvider.runeStone(0.5f))   // seit 3.6.0: ein Runenstein der Runenschmiede
                 .withPool(hearts(1)));
         this.add(ModEntities.TROLL_FATHER.get(), LootTable.lootTable()
                 .withPool(drop(Items.LEATHER, 2, 5))

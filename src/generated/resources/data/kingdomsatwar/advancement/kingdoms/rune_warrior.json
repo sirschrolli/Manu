@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/runes",
+  "criteria": {
+    "warrior": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.rune_warrior.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:thurisaz_rune_stone"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.rune_warrior.title"
+    }
+  },
+  "requirements": [
+    [
+      "warrior"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -449,6 +449,8 @@ final class Showcase {
                         CyclopsShowcase.cyclops(steps);
                     } else if (scene.equals("wild_hunt")) {
                         WildHuntShowcase.hunt(steps);
+                    } else if (scene.equals("runes")) {
+                        RuneShowcase.runes(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {

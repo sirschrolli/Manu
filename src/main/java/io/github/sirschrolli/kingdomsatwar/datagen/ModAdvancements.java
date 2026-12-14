@@ -308,6 +308,16 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("kingdoms/legendary_forge", "kingdoms/masterwork", vanilla(Items.NETHERITE_SWORD)).challenge().when("legendary", p -> granted())
                 .text("Legend of the Forge", "Legende der Esse", "Forge something legendary – five perfect strikes",
                         "Schmiede etwas Legendäres – fünf meisterhafte Schläge");
+        // die Runenschmiede (3.6.0)
+        node("kingdoms/runes", "kingdoms/forge", () -> io.github.sirschrolli.kingdomsatwar.registry.Runes.RUNE_FORGE.get())
+                .when("runes", p -> granted())
+                .text("Carved in Stone", "In Stein geritzt", "Set a rune into a weapon or a piece of armour at a rune forge",
+                        "Setze an einer Runenschmiede eine Rune in eine Waffe oder ein Rüstungsteil");
+        node("kingdoms/rune_warrior", "kingdoms/runes",
+                () -> io.github.sirschrolli.kingdomsatwar.registry.Runes.stone(io.github.sirschrolli.kingdomsatwar.rune.Rune.THURISAZ).get())
+                .goal().when("warrior", p -> granted())
+                .text("Rune Warrior", "Runenkrieger", "Wear a rune in every piece of armour and wield a runed weapon",
+                        "Trage an jedem Rüstungsteil eine Rune und führe eine Runenwaffe");
         // die Schneiderei (2.2)
         node("kingdoms/tailor", "kingdoms/root", () -> io.github.sirschrolli.kingdomsatwar.registry.Tailoring.TAILOR_TABLE.get())
                 .when("tailor", p -> granted())

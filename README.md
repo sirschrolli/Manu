@@ -8,6 +8,13 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.6.0 – Die Runenschmiede.** Das erste Kapitel von **Magie und Mystik** (3.6): An der **Runenschmiede** – einem Zwergenamboss
+> aus Tiefenschiefer mit glimmendem Runenkreis – setzt man **Runensteine** in Waffen und Rüstungen. Acht Runen aus dem alten Futhark:
+> **Thurisaz** schärft die Klinge, **Kenaz** setzt Getroffene in Brand und brennt Untote tiefer, **Isa** lässt sie erstarren, **Ansuz**
+> schenkt mehr Erfahrung; in der Rüstung schützt **Berkano**, **Uruz** gibt Kraft und festen Stand, **Ehwaz** macht schneller und
+> **Laguz** lässt länger tauchen. Runensteine schnitzt man aus einem Rohling und einer Zutat – oder findet sie bei den Zwergen. Eine
+> Rune je Stück, und sie leuchtet in der Ecke seines Fachs.
+>
 > **3.5.2 – Die Wilde Jagd.** In Gewitternächten erschallt ein Horn in den Wolken – und die **Wilde Jagd** reitet über den Himmel:
 > der **Wilde Jäger** mit Hirschgeweih und leuchtendem Jagdspieß auf seinem Geisterross, hinter ihm seine **Geisterreiter**, voraus
 > die **Meute** – fahle Hunde mit blutroten Ohren. Wer offen dasteht, den **wittert** sie und hetzt ihn: Die Reiter stürzen mit gesenktem
@@ -802,6 +809,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Die Runenschmiede** (seit 3.6.0): ein Zwergenamboss aus Tiefenschiefer mit Goldkanten und glimmendem Runenkreis (auch in der Zwergenhalle an der großen Esse); darin wird ein Runenstein in eine Nahkampfwaffe oder ein Rüstungsteil gesetzt – eine Rune je Stück, eine neue ersetzt die alte, kostet fünf Stufen; acht Runen aus dem alten Futhark: Thurisaz (+1,5 Schaden), Kenaz (setzt 3 Sekunden in Brand, +2 gegen Untote), Isa (Langsamkeit II für 2 Sekunden), Ansuz (anderthalbmal so viel Erfahrung), Berkano (+1 Rüstung je Stück), Uruz (+1 Leben und 10 % Rückstoßfestigkeit je Stück), Ehwaz (4 % schneller je Stück), Laguz (Atem und Schwimmen); Runensteine aus Runenrohling und Zutat oder aus dem Hort der Zwergenhalle und vom Runenwächter; Stücke mit Rune glänzen, zeigen sie farbig in der Ecke des Fachs und im Tooltip; Erfolge *In Stein geritzt* und *Runenkrieger*; dazu zählt die Güte geschmiedeter Rüstung jetzt für jedes Teil | ✅ fertig |
 | **Die Wilde Jagd** (seit 3.5.2): In Gewitternächten reitet sie über den Himmel (nur in der Oberwelt, nur über Spielern unter freiem Himmel, höchstens einmal je Nacht) – ein Horn kündigt sie an („Duck dich!“); voraus die **Meute** (fahle, halb durchscheinende Geisterhunde mit blutroten Ohren und glühenden Augen), dann der **Wilde Jäger** (Hirschgeweih über der Kapuze, Silberreif, langer grauer Bart, Jagdspieß mit leuchtendem Blatt, Jagdhorn) auf seinem nachtblauen Geisterross mit Nebelmähne, dahinter seine **Geisterreiter** (eigene Modelle und Klänge: Horn, Hufschlag in den Wolken, Klagen, Geläut der Hunde); wer offen dasteht und sich nicht duckt, den **wittert** sie – wer sich duckt oder unter einem Dach ist, über den zieht sie hinweg; die Jagd: Reiter stürzen mit gesenktem Spieß herab (ein Lichtstrahl zeigt die Bahn), Hunde beißen (kalt, macht langsam), der Jäger (Mini-Boss mit eigener Bossleiste, 220 Lebenspunkte) reitet den **Sturmritt**, wirft den **Blitzspieß** (Warnkreise, dann Blitze), ruft mit dem **Jagdhorn** zwei Hunde mehr und reißt in Rage sein Wild in die Höhe (**Mitreißen** – wer ihn im Griff trifft, kommt los); zehn Sekunden unter einem Dach, und die Jagd verliert die Spur; mit dem Morgen oder dem Ende des Gewitters zieht sie davon; fällt der Jäger, zerstiebt die Jagd („Halali!“); Erfolge *Die Wilde Jagd*, *Kopf runter!* und *Halali* | ✅ fertig |
 | **Der Zyklop und die Zyklopeninsel** (seit 3.5.1): Polyphem, der Zyklop – ein Riese von gut dreieinhalb Blöcken mit sonnengegerbter Haut, einem großen, bernsteingelben Auge mitten in der Stirn (mit Lid: zu im Schlaf und geblendet), schwerem Brauenwulst, Hauern, wildem Bart, Schaffellschurz, Lederriemen und einer knorrigen Keule aus Olivenholz (eigenes Modell, eigene Stimme); Mini-Boss mit eigener Bossleiste, 240 Lebenspunkte; sitzt schlafend am Feuer in seiner Höhle auf der **Zyklopeninsel** (offenes Meer: Ozean, tiefer Ozean, kalter und lauer Ozean; Strand, Wiese, Olivenbäume, Felsbrocken im Wasser, der Felshügel mit der Höhle – Feuer mit Spieß unter dem Rauchloch, Schafpferch, Strohlager, Fässer, ein Kessel Milch, die Truhe mit dem, was von den Seefahrern blieb –, der große Stein am Eingang, ein gekentertes Boot und ein Warnschild; `/kaw structure zyklopeninsel`); **Felswurf** (ein Brocken hoch in der Linken, im Bogen geschleudert), **Keulenschlag** (Warnkreis, dann Risse im Boden), **Zupacken** (er hebt seine Beute vor sein Auge, drückt zu und schleudert sie fort) und in Rage der **Felsregen**; **das Auge**: ein Pfeil, ein Dreizack oder ein Schneeball von vorn ins Auge oder ein Hieb ins Gesicht (aus seiner Faust oder von einem Felsen herab) blendet ihn sieben Sekunden lang – er lässt los, taumelt heulend umher, schlägt blind um sich und nimmt **doppelten Schaden**, danach ist er eine Weile auf der Hut; Erfolge *Die einsame Insel*, *Mein Name ist Niemand* (ihn blenden) und *Der Riese fällt* | ✅ fertig |
 | **Der Nekromant und der Totenacker** (seit 3.5.0): Malachor, der Nekromant – ein großer, hagerer Totenbeschwörer in schwarzvioletter Robe mit grün glimmenden Runen, Rippenpanzer, Schulterschädeln, Knochenkrone auf der Kapuze, aschfahlem Gesicht mit grün glühenden Augen, einer Knochenhand und dem Totenstab mit gehörntem Schädel und grünem Feuer (eigenes Modell); Mini-Boss mit eigener Bossleiste, 180 Lebenspunkte, Untoter; schläft im Ritualkreis vor der Gruft des **Totenackers** (dunkler Wald, Blasser Garten, Wald, Birkenwald, Taiga, alte Kiefern-Taiga, Ebene, Nebelmoor; verfallene Mauer, Tor mit Seelenlaternen, Kiesweg, 26 Gräber, tote Bäume, die Gruft aus Tiefenschiefer mit Sarkophag und Grabbeigaben; `/kaw structure totenacker`); hält Abstand und zaubert: **Totenruf** (die Toten steigen aus den Gräbern nahe seinem Ziel – Gerippe mit Bögen und Wiedergänger mit alten Helmen, ohne Beute), **Seelenblitz** (drei Kugeln grünen Totenfeuers: Verdorren, Schwäche), **Griff der Toten** (Knochenhände aus dem Boden halten fest), **Schattenschritt** (fort von dem, der ihm zu nahe kommt) und in Rage die **Seelenernte** (er schwebt und heilt sich an seinen Toten); mit ihm vergehen die Toten; eigenes grünes Totenfeuer; Erfolge *Wo die Toten schlafen* und *Zurück ins Grab* | ✅ fertig |
@@ -895,6 +903,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Die Runenschmiede (3.6.0): eine Zwergenschmiede aus Tiefenschiefer mit glühender Esse, in der Mitte die Runenschmiede; ihr glimmender Runenkreis aus der Nähe, Hammer und Meißel auf der Platte; die acht Runensteine und der Rohling in Leuchtrahmen an der Wand; das Rezept eines Runensteins (Rohling und Diamant ergeben Thurisaz); das Fenster der Runenschmiede mit Diamantschwert und Thurisaz-Stein, „Kosten: 5 Stufen“; der Tooltip des Schwerts mit der Rune und +1,5 Angriffsschaden; eine Waffenrune in einem Harnisch – das rote Kreuz; das Inventar mit den farbigen Marken in den Ecken und dem Tooltip eines Kenaz-Schwerts; eine Diamantrüstung mit Runen am Ständer](docs/bilder/runenschmiede_3_6_0.jpg)
 ![Die Wilde Jagd (3.5.2): der Zug am Gewitterhimmel über der Kuppe mit dem Steinkreis – der Wilde Jäger, zwei Geisterreiter und drei Geisterhunde; die Formation aus der Nähe; der Wilde Jäger mit Hirschgeweih, Kapuze, Bart und Jagdspieß und seine Bossleiste; der Sturmritt mit gesenktem Spieß auf einen Ritter; der Blitzspieß – leuchtende Warnringe am Boden; der Einschlag; das Jagdhorn am Mund; das Mitreißen – ein Ritter im Griff des Jägers; die Meute hetzt den Ritter](docs/bilder/wilde_jagd_3_5_2.jpg)
 ![Der Zyklop (3.5.1): die Zyklopeninsel im Meer – Strand, Olivenbäume, Klippen und der Felshügel mit der Höhle; die Höhle von innen mit Feuer und Spieß, Schafpferch, Strohlager und einem Kessel Milch; Polyphem schläft am Feuer, die Keule neben sich; erwacht, mit seinem einen bernsteingelben Auge; der Felswurf – ein Brocken hoch über dem Kopf; der Keulenschlag mit Rissen im Boden; das Zupacken – ein Ritter vor sein Auge gehoben; der Felsregen in Rage; geblendet, die Hand auf dem Auge, die Keule blind schwingend](docs/bilder/zyklop_3_5_1.jpg)
 ![Der Nekromant (3.5.0): der Totenacker im dunklen Wald bei Sonnenuntergang – Mauer, Tor, Gräberreihen, tote Bäume und die Gruft; Malachor schläft im Ritualkreis, über seinen Stab gebeugt; erwacht vor der Gruft, mit grün glühenden Augen und der Knochenkrone; der Totenruf – ein Wiedergänger mit altem Helm wühlt sich aus dem Grab, Malachor hebt den Stab gen Himmel; der Seelenblitz aus grünem Totenfeuer; Knochenhände brechen unter einem Ritter hervor; die Seelenernte; seine Bossleiste; die Gruft von innen mit Sarkophag, Kerzen und Urnen](docs/bilder/nekromant_3_5_0.jpg)
@@ -1121,6 +1130,43 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.6.0: Die Runenschmiede
+
+**Die Runenschmiede.** Ein Zwergenamboss aus Tiefenschiefer: ein Sockel mit Goldkante, ein Hals mit leuchtenden Rauten und eine
+schwere Platte mit Goldkanten, auf der ein **Runenkreis** glimmt wie Glut; Hammer und Meißel liegen daneben, und Runenzeichen schweben
+in den Kreis. Gebaut aus Tiefenschieferfliesen, poliertem Tiefenschiefer, zwei Goldbarren und einem Amethystblock – oder gefunden in
+der **Zwergenhalle**, wo sie jetzt an der großen Esse steht.
+
+**Eine Rune setzen.** Im Fenster der Runenschmiede liegt links das Stück – eine Nahkampfwaffe (Schwert, Axt, Streitkolben, Dreizack,
+Speer) oder ein Rüstungsteil (Helm, Brustpanzer, Beinschutz, Stiefel) –, in der Mitte der Runenstein; oben zeigt eine Tafel die Rune
+groß in ihrer Farbe, was sie bedeutet und was sie bewirkt. Wer das Stück mit der Rune herausnimmt, zahlt **fünf Erfahrungsstufen** und
+den Stein. Jedes Stück trägt **eine Rune**; eine neue ersetzt die alte. Eine Waffenrune passt nicht in eine Rüstung (und umgekehrt) –
+dann zeigt das Fenster ein rotes Kreuz.
+
+**Acht Runen aus dem alten Futhark:**
+- **Thurisaz** ᚦ, Rune des Dorns (Waffe): +1,5 Angriffsschaden.
+- **Kenaz** ᚲ, Rune der Fackel (Waffe): setzt Getroffene 3 Sekunden in Brand; Untote nehmen 2 Schaden mehr.
+- **Isa** ᛁ, Rune des Eises (Waffe): Getroffene werden 2 Sekunden lang langsam (Langsamkeit II).
+- **Ansuz** ᚨ, Rune der Weisheit (Waffe): erschlagene Gegner geben anderthalbmal so viel Erfahrung.
+- **Berkano** ᛒ, Rune der Birke (Rüstung): +1 Rüstung je Stück.
+- **Uruz** ᚢ, Rune des Auerochsen (Rüstung): +1 Lebenspunkt und 10 % Rückstoßfestigkeit je Stück.
+- **Ehwaz** ᛖ, Rune des Pferdes (Rüstung): 4 % schneller zu Fuß je Stück.
+- **Laguz** ᛚ, Rune des Wassers (Rüstung): längerer Atem und schneller im Wasser je Stück.
+
+**Runensteine.** Ein flacher, polierter Kiesel aus Tiefenschiefer, darin die Rune eingeritzt und glimmend in ihrer Farbe. Man schnitzt
+ihn aus einem **Runenrohling** (polierter Tiefenschiefer, ein Amethystsplitter und Goldnuggets) und einer Zutat: Diamant (Thurisaz),
+Lohenstaub (Kenaz), Blaueis (Isa), Lapislazuliblock (Ansuz), Eisenblock (Berkano), Goldener Apfel (Uruz), Sattel (Ehwaz) oder
+Nautilusschale (Laguz). In der Zwergenhalle liegen Rohlinge in den Fässern und manchmal ein Runenstein im Hort, und der
+**Runenwächter** lässt mitunter einen fallen.
+
+**Was man sieht.** Ein Stück mit Rune glänzt, zeigt die Rune als farbige **Marke oben links in seinem Fach** und im Tooltip unter dem
+Namen („ᚦ Thurisaz – Rune des Dorns“); was die Rune als Eigenschaft gibt (Schaden, Rüstung, Leben, Tempo), steht dort wie jede andere
+Eigenschaft. Erfolge: *In Stein geritzt* (die erste Rune setzen) und *Runenkrieger* (Runen an allen vier Rüstungsteilen und eine
+Runenwaffe in der Hand).
+
+**Behoben.** Die Güte geschmiedeter Rüstung (Schmiedeamboss) zählt jetzt für **jedes** Rüstungsteil – bisher zählte von einer ganzen
+geschmiedeten Rüstung nur ein Teil.
 
 ### Neu in 3.5.2: Die Wilde Jagd
 
@@ -8646,7 +8692,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    Bluthund (mit einem Steckbrief folgt er der Fährte einer Bande bis in ihr Lager), seit 3.4.9 die Brieftaube (sie trägt Briefe und
    Bündel zu Mitspielern und kommt wieder heim), seit 3.5.0 der Nekromant (auf seinem Totenacker ruft er die Toten aus den Gräbern),
    seit 3.5.1 der Zyklop (auf seiner einsamen Insel wirft er Felsen – ein Treffer ins Auge blendet ihn), seit 3.5.2 die Wilde Jagd
-   (in Gewitternächten reitet sie über den Himmel – wer sich nicht duckt, den hetzt sie)
+   (in Gewitternächten reitet sie über den Himmel – wer sich nicht duckt, den hetzt sie), seit 3.6.0 die Runenschmiede (acht Runen
+   aus dem alten Futhark, in Waffen und Rüstungen gesetzt)
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als

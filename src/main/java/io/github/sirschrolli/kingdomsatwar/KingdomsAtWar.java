@@ -116,6 +116,7 @@ public final class KingdomsAtWar {
         io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.init();
         io.github.sirschrolli.kingdomsatwar.registry.FishingItems.init();
         io.github.sirschrolli.kingdomsatwar.registry.RelicItems.init();
+        io.github.sirschrolli.kingdomsatwar.registry.Runes.init();           // seit 3.6.0: die Runenschmiede
         ModBlocks.BLOCKS.register(modBus);
         io.github.sirschrolli.kingdomsatwar.registry.ModDataComponents.COMPONENTS.register(modBus);
         ModItems.ITEMS.register(modBus);

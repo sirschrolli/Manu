@@ -1107,3 +1107,60 @@ Mini-Bossen). Spieltests `wild_hunt_notice` (wer offen dasteht, wird gewittert: 
 `wild_hunt_duck` (wer sich duckt, über den zieht sie hinweg), `wild_hunt_cover` (unter einem Dach verliert sie nach 200 Takten die Spur),
 `wild_hunt_weather` (eine Sturmjagd zieht ohne Sturm davon), `wild_hunt_fallen` (fällt der Jäger, vergeht das Gefolge), `wild_hunt_horn`
 (das Horn ruft zwei Hunde) und bei den Mini-Bossen `wild_hunt_charge`, `…_bolt`, `…_snatch`. Vorführung: `wild_hunt`.
+
+## Die Runenschmiede (3.6.0)
+
+**Die Runen** `rune/Rune` (`StringRepresentable`, Kodierung über den Namen, im Netz die Ordnungszahl): `THURISAZ` ᚦ, `KENAZ` ᚲ,
+`ISA` ᛁ, `ANSUZ` ᚨ (Waffen) und `BERKANO` ᛒ, `URUZ` ᚢ, `EHWAZ` ᛖ, `LAGUZ` ᛚ (Rüstung), je mit Zeichen, Farbe, Art und Zutat; Texte
+`rune.kingdomsatwar.<id>`, `….meaning`, `….effect`. Runen mit Bezug zu NS-Symbolik (Sowilo, Tiwaz, Algiz, Othala) sind bewusst nicht
+dabei. Am Stück liegt die Rune als Datenkomponente `kingdomsatwar:rune` (`Runes.RUNE`, gespeichert und übertragen);
+`RuneEffects.inscribe` setzt sie (eine alte wird ersetzt) und dazu `enchantment_glint_override`. **Was eine Rune aufnimmt:** eine
+Nahkampfwaffe (`isWeapon`: einzeln, beschädigbar, mit Angriffsschaden in der Haupthand nach `ForgeQuality.weapon`, aber keine
+Spitzhacke, Schaufel oder Hacke) oder ein Rüstungsteil (`isArmor`: Kopf, Brust, Beine oder Füße mit Rüstungswert – kein Elytra, kein
+Kürbis). **Die Wirkungen** (`rune/RuneEffects`): als Eigenschaften über `ItemAttributeModifierEvent` – Thurisaz `attack_damage` +1,5
+(Haupthand, Kennung `rune_thurisaz`); Berkano `armor` +1, Uruz `max_health` +1 und `knockback_resistance` +0,1, Ehwaz
+`movement_speed` +4 % (`ADD_MULTIPLIED_BASE`), Laguz `oxygen_bonus` +1 und `water_movement_efficiency` +0,15 – je Rüstungsplatz eine
+eigene Kennung (`rune_<id>/<platz>`), sonst ersetzten sich gleiche Runen an mehreren Teilen. Als Ereignisse, nur bei Nahkampftreffern
+(Quelle und unmittelbare Quelle derselbe Angreifer, keine Dornen) mit der Rune in der Haupthand: Kenaz +2 Schaden gegen
+`minecraft:undead` (`LivingIncomingDamageEvent`, vor der Rüstung) und 3 Sekunden Feuer, Isa Langsamkeit II für 40 Takte (beides in
+`LivingDamageEvent.Post`, wenn Schaden ankam); Ansuz: `LivingExperienceDropEvent` × 1,5 (gerundet), wenn der Spieler, der den Gegner
+erschlug, sie in der Hand hält. Im Tooltip steht unter dem Namen die Rune in ihrer Farbe, bei Kenaz, Isa und Ansuz darunter die
+Wirkung. Erfolg `kingdoms/rune_warrior` aus `LivingEquipmentChangeEvent`: Runen an allen vier Rüstungsteilen und eine Waffenrune in
+der Haupthand.
+
+**Die Runenschmiede** `rune/RuneForgeBlock` (`registry/Runes`: `rune_forge`, Tiefenschiefer, Härte 5, nur mit Spitzhacke, Licht 6,
+Blickrichtung; im Reiter „Ausrüstung“): ein Amboss aus Sockel, Hals und Platte (Form je Achse), Rechtsklick öffnet
+`RuneForgeMenu` (Titel `container.kingdomsatwar.rune_forge`); `animateTick` lässt Zauberzeichen aus einem Ring über der Platte in den
+Kreis schweben, dann und wann eine kleine Flamme. Rezept: drei Tiefenschieferfliesen, zwei Goldbarren und ein Amethystblock über drei
+poliertem Tiefenschiefer. In der Zwergenhalle (`worldgen/site/DwarfHall`) steht sie statt des angeschlagenen Ambosses an der Esse.
+**Das Fenster** `RuneForgeMenu`: Fächer Stück (nur Waffen und Rüstungsteile, höchstens eins), Runenstein und Ergebnis
+(`forge(item, stone)`: nichts, wenn die Art nicht passt oder das Stück diese Rune schon trägt), dazu `cost` als `DataSlot` (5, sonst 0)
+und `problem()` (`WRONG_KIND`, `SAME_RUNE`); herausnehmen nur mit fünf Stufen (im Kreativmodus frei), dann kostet es fünf Stufen und
+einen Stein, das alte Stück ist fort, es klingt (Amboss, Amethyst, Zaubertisch) und funkelt in der Farbe der Rune; Erfolg
+`kingdoms/runes`. Umschalt-Klick sortiert Runensteine, Waffen und Rüstungen in ihre Fächer. `client/rune/RuneForgeScreen` (176 × 166,
+Bild `textures/gui/rune_forge.png` aus `tools/rune_textures.py`): dunkler Tiefenschiefer mit Goldrand, oben die Tafel – links in einer
+goldgefassten Mulde die Rune groß (16 × 20, gefärbt, mit pulsierendem Schein), daneben Name, Bedeutung und Wirkung (ohne Rune ein
+Hinweis) –, darunter Stück, „+“, Stein, der Pfeil (leuchtend in der Farbe der Rune, wenn etwas herauskommt, sonst ein rotes Kreuz) und
+das Ergebnis; darunter die Kosten (grün oder rot), „ersetzt …“ oder warum es nicht geht. **Die Marke im Fach**
+(`client/rune/RuneClient`, `RegisterItemDecorationsEvent` für alle Gegenstände – welche eine Rune aufnehmen, ließe sich dort noch
+nicht fragen): oben links eine 7 × 9 große Rune in ihrer Farbe mit dunklem Rand.
+
+**Runensteine** `rune/RuneStoneItem` (`<id>_rune_stone`, bis 16 je Stapel, ungewöhnlich; Tooltip: Rune, Art, Wirkung, Hinweis auf die
+Schmiede) und der **Runenrohling** `blank_rune_stone` (bis 16): Rohling aus vier poliertem Tiefenschiefer, vier Goldnuggets und einem
+Amethystsplitter; ein Runenstein formlos aus Rohling und Zutat (Diamant, Lohenstaub, Blaueis, Lapislazuliblock, Eisenblock, Goldener
+Apfel, Sattel, Nautilusschale). Beute (`ModChestLootProvider.runeStone(p)`: ein zufälliger Runenstein mit Wahrscheinlichkeit p): in
+den Fässern der Zwergenhalle zu 20 % ein Rohling, im Hort zu 60 % ein Runenstein, beim Runenwächter zu 50 %. **Die Bilder**
+(`tools/rune_textures.py`, in `tools/generate_textures.py` eingebunden): die Steine (ein schattierter Kiesel, die Rune in 1-Pixel-Strichen
+glühend, ihr Schein färbt den Stein), der Rohling mit eingelegtem Amethyst, die Schmiede (Platte mit Goldrahmen und der Rille des
+Kreises, Seiten in Bändern für Platte, Hals und Sockel, zwei Leuchtbilder: der Kreis mit vier hellen Kerben und je Seite eine Raute)
+und das Fenster samt Teilen. Das Modell (`datagen/RuneModels`): Sockel, Hals, Platte, darüber leuchtende Schichten (`lightEmission`
+15) für Kreis und Rauten, Hammer (Stiel aus entrindetem Schwarzeichenholz, Kopf aus Eisen) und Meißel.
+
+**Behoben:** `ForgeQuality` gibt Rüstung und Härte jetzt mit einer Kennung je Rüstungsplatz (`forge_quality_armor/<platz>`) – mit einer
+gemeinsamen ersetzte jedes geschmiedete Teil das vorige, und von einer ganzen Rüstung zählte nur ein Stück.
+
+Spieltests `rune_forge` (das Fenster: was hineinpasst, Stück und Stein ergeben das Stück mit der Rune, Umschalt-Klick kostet fünf
+Stufen und einen Stein, falsche Art und gleiche Rune ergeben nichts, eine neue Rune ersetzt die alte, mit zu wenig Stufen nicht
+herausnehmen), `rune_armor` (vier Berkano +4 Rüstung, vier meisterhaft geschmiedete Teile +6, Uruz, Ehwaz und Laguz an Rüstungsständern;
+abgelegt fehlt der Bonus), `rune_strike` (Thurisaz +1,5 nur in der Haupthand, Kenaz brennt und trifft Untote 2 härter, Isa
+Langsamkeit II, Dornen zählen nicht) und `rune_wisdom` (Ansuz × 1,5 Erfahrung, andere Runen nicht). Vorführung: `runes`.

@@ -47,6 +47,7 @@ import economy_textures  # noqa: E402
 import town_textures  # noqa: E402
 import waystone_textures  # noqa: E402
 import magic_textures  # noqa: E402
+import rune_textures  # noqa: E402
 import moor_textures  # noqa: E402
 import storm_textures  # noqa: E402
 import deep_textures  # noqa: E402
@@ -467,6 +468,7 @@ def build_all() -> dict[str, Image.Image]:
     town_textures.build(put)
     waystone_textures.build(put)
     magic_textures.build(put)
+    rune_textures.build(put)
     moor_textures.build(put)
     return GENERATED
 

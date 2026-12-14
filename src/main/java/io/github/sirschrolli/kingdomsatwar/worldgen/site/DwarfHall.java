@@ -33,8 +33,8 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 /**
  * Die Zwergenhalle (seit 1.15): eine große Halle, die ein verschollenes Zwergenvolk tief in den Fels gehauen hat. Zwei Reihen
  * mächtiger Pfeiler mit Kupferbändern tragen eine Decke mit steinernen Balken; ein Fries aus Runen und alten Kupferleuchten
- * läuft rund um die Wände. In der Mitte steht die große Esse – ein Lavakern hinter Gittern, Hochöfen, Ambosse, ein Schleifstein
- * und Löschbottiche –, im Süden laden lange Tafeln unter Kupferleuchtern zum Gelage, im Norden stehen Pulte und Bücherregale
+ * läuft rund um die Wände. In der Mitte steht die große Esse – ein Lavakern hinter Gittern, Hochöfen, ein Amboss und die
+ * Runenschmiede (seit 3.6.0), ein Schleifstein und Löschbottiche –, im Süden laden lange Tafeln unter Kupferleuchtern zum Gelage, im Norden stehen Pulte und Bücherregale
  * der Runenmeister. Zwei Stollen mit Schienen führen nach Osten und Westen zu kleinen Erzkammern. Am Nordende wacht der
  * Runenwächter auf seinem Sockel vor der Tür zur Schatzkammer (sie öffnet sich mit einem Knopf).
  *
@@ -235,7 +235,9 @@ final class DwarfHall {
                         .setValue(AbstractFurnaceBlock.LIT, true));
             }
             this.b.set(0, 1, 2, Blocks.ANVIL.defaultBlockState().setValue(AnvilBlock.FACING, Direction.EAST));
-            this.b.set(0, 1, -2, Blocks.CHIPPED_ANVIL.defaultBlockState().setValue(AnvilBlock.FACING, Direction.WEST));
+            // seit 3.6.0 steht hier die Runenschmiede der Runenmeister (vorher ein angeschlagener Amboss)
+            this.b.set(0, 1, -2, io.github.sirschrolli.kingdomsatwar.registry.Runes.RUNE_FORGE.get().defaultBlockState()
+                    .setValue(io.github.sirschrolli.kingdomsatwar.rune.RuneForgeBlock.FACING, Direction.NORTH));
             this.b.set(2, 1, 2, Blocks.SMITHING_TABLE);
             this.b.set(-2, 1, -2, Blocks.GRINDSTONE.defaultBlockState().setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR)
                     .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));

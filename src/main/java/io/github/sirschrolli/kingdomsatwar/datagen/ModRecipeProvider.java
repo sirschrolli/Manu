@@ -2391,6 +2391,7 @@ public class ModRecipeProvider extends RecipeProvider {
         pantry(garlic);
         // die Schneiderei (2.2): Schneidertisch, Kapuze, Wappenrock, Umhang – gefärbt wie Leder
         tailoring();
+        runes();
         glassworks();
         templeTraps();
         trade();
@@ -2412,6 +2413,30 @@ public class ModRecipeProvider extends RecipeProvider {
                 .requires(ItemTags.WOODEN_SLABS)
                 .unlockedBy(getHasName(ModItems.COOKED_VENISON.get()), has(ModItems.COOKED_VENISON.get()))
                 .save(output, key("feast"));
+    }
+
+    /**
+     * Die Runenschmiede (3.6.0): die Schmiede aus Tiefenschiefer, Gold und Amethyst; der Rohling (polierter Tiefenschiefer, ein
+     * Amethystsplitter, Goldnuggets); aus Rohling und Zutat einer der acht Runensteine.
+     */
+    private void runes() {
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Runes.RUNE_FORGE.get())
+                .pattern("TTT").pattern("GAG").pattern("PPP")
+                .define('T', Items.DEEPSLATE_TILES).define('G', Items.GOLD_INGOT).define('A', Items.AMETHYST_BLOCK)
+                .define('P', Items.POLISHED_DEEPSLATE)
+                .unlockedBy("has_amethyst_shard", has(Items.AMETHYST_SHARD))
+                .save(output, key("rune_forge"));
+        shaped(RecipeCategory.MISC, io.github.sirschrolli.kingdomsatwar.registry.Runes.BLANK.get())
+                .pattern("NPN").pattern("PAP").pattern("NPN")
+                .define('N', Items.GOLD_NUGGET).define('P', Items.POLISHED_DEEPSLATE).define('A', Items.AMETHYST_SHARD)
+                .unlockedBy("has_rune_forge", has(io.github.sirschrolli.kingdomsatwar.registry.Runes.RUNE_FORGE.get()))
+                .save(output, key("blank_rune_stone"));
+        for (io.github.sirschrolli.kingdomsatwar.rune.Rune rune : io.github.sirschrolli.kingdomsatwar.rune.Rune.values()) {
+            shapeless(RecipeCategory.MISC, io.github.sirschrolli.kingdomsatwar.registry.Runes.stone(rune).get())
+                    .requires(io.github.sirschrolli.kingdomsatwar.registry.Runes.BLANK.get()).requires(rune.catalyst())
+                    .unlockedBy("has_blank_rune_stone", has(io.github.sirschrolli.kingdomsatwar.registry.Runes.BLANK.get()))
+                    .save(output, key(rune.id() + "_rune_stone"));
+        }
     }
 
     /** Der Handel (2.3): der Marktstand – Markise aus Wolle, zwei Pfosten, Theke mit Fass; der Kartentisch (2.3.1). */

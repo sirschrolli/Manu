@@ -382,6 +382,8 @@ public class ModModelProvider extends ModelProvider {
         SmithingModels.register(blocks);
         TailoringModels.register(blocks);
         TailoringModels.registerItems(items);
+        RuneModels.register(blocks);        // seit 3.6.0: die Runenschmiede
+        RuneModels.registerItems(items);
         GlassworksModels.register(blocks);       // seit 3.2.14: Buntglasfenster und Glasbläsertisch
         GlassworksModels.registerItems(items);
         TempleModels.register(blocks);           // seit 3.3.0: Fallentempel

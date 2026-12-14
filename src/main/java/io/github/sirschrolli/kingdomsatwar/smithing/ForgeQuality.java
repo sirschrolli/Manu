@@ -207,10 +207,15 @@ public enum ForgeQuality {
         EquipmentSlot slot = armorSlot(stack);
         if (slot != null) {
             EquipmentSlotGroup group = EquipmentSlotGroup.bySlot(slot);
-            event.addModifier(Attributes.ARMOR, new AttributeModifier(ARMOR, quality.armor, AttributeModifier.Operation.ADD_VALUE), group);
+            // je Platz eine eigene Kennung (seit 3.6.0): mit einer gemeinsamen ersetzte jedes Teil das vorige, und von einer ganzen
+            // geschmiedeten Rüstung zählte nur ein Stück
+            String suffix = "/" + slot.getSerializedName();
+            event.addModifier(Attributes.ARMOR, new AttributeModifier(ARMOR.withSuffix(suffix), quality.armor, AttributeModifier.Operation.ADD_VALUE),
+                    group);
             if (quality.toughness > 0.0f) {
                 Holder<net.minecraft.world.entity.ai.attributes.Attribute> toughness = Attributes.ARMOR_TOUGHNESS;
-                event.addModifier(toughness, new AttributeModifier(TOUGHNESS, quality.toughness, AttributeModifier.Operation.ADD_VALUE), group);
+                event.addModifier(toughness, new AttributeModifier(TOUGHNESS.withSuffix(suffix), quality.toughness,
+                        AttributeModifier.Operation.ADD_VALUE), group);
             }
         }
     }

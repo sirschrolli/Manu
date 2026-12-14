@@ -305,6 +305,7 @@ public final class ModGameTests {
         NecromancerGameTests.init(); // seit 3.5.0: der Nekromant
         CyclopsGameTests.init(); // seit 3.5.1: der Zyklop
         WildHuntGameTests.init(); // seit 3.5.2: die Wilde Jagd
+        RuneGameTests.init(); // seit 3.6.0: die Runenschmiede
         TradeGameTests.init();    // seit 2.3: Handel
         BountyGameTests.init();    // seit 2.3.2: gesuchte Banditen
         BloodMoonGameTests.init(); // seit 2.4.0: der Blutmond
@@ -527,6 +528,7 @@ public final class ModGameTests {
         NecromancerGameTests.register(event, environment);
         CyclopsGameTests.register(event, environment);
         WildHuntGameTests.register(event, environment);
+        RuneGameTests.register(event, environment);
         TradeGameTests.register(event, environment);
         BountyGameTests.register(event, environment);
         BloodMoonGameTests.register(event);

@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/forge",
+  "criteria": {
+    "runes": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.runes.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:rune_forge"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.runes.title"
+    }
+  },
+  "requirements": [
+    [
+      "runes"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -152,6 +152,47 @@
         }
       ],
       "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.6
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:thurisaz_rune_stone"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:kenaz_rune_stone"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:isa_rune_stone"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:ansuz_rune_stone"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:berkano_rune_stone"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:uruz_rune_stone"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:ehwaz_rune_stone"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:laguz_rune_stone"
+        }
+      ],
+      "rolls": 1
     }
   ],
   "random_sequence": "kingdomsatwar:chests/site/dwarf_hoard"
