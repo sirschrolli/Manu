@@ -211,8 +211,8 @@ public final class KawPlaces {
     public static final Site CYCLOPS_ISLE = siteKind("zyklopeninsel", SiteKind.CYCLOPS_ISLE, Approach.FRONT, 16);
     // ---- Oberwelt: das Wahrsagerzelt (3.6.1), vor dem Eingang
     public static final Site FORTUNE_TENT = siteKind("wahrsagerzelt", SiteKind.FORTUNE_TENT, Approach.FRONT, 10);
-    // ---- Oberwelt: der Vulkan (3.7.1), am Fuß
-    public static final Site VOLCANO = siteKind("vulkan", SiteKind.VOLCANO, Approach.FRONT, 34);
+    // ---- Oberwelt: der Vulkan (3.7.1), vor seinem Fuß (so sieht man den ganzen Berg)
+    public static final Site VOLCANO = siteKind("vulkan", SiteKind.VOLCANO, Approach.FRONT, 48);
     // Abenteuer (3.1.2): vor der Tür des Hungerturms
     public static final Site DEEP_DUNGEON = siteKind("tiefer_kerker", SiteKind.DEEP_DUNGEON, Approach.FRONT, 8);
     // Abenteuer (3.1.3): an Deck des Piratenschiffs, mitten in der Bucht, auf dem Sand der Schatzinsel

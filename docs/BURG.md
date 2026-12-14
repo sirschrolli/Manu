@@ -1471,4 +1471,9 @@ Erfolge `adventure/volcano` (den Vulkan finden), `adventure/eruption` (einen Aus
 der Lauf nach der Uhr und auf Befehl), `volcano_bomb` (Gras glüht, Bretter und Wasser nicht, kein Feuer im Gras, der Flug endet am
 Ziel), `volcano_ash` (vier Zufallstakte, Gras und Blumen auf Erde und verbrannter Erde, auf Sand nichts, ohne Halt fort, Vulkanasche
 als Dünger) und `volcano_site` (fern gebaut: Lavasee, der nicht ausläuft, Kraterrand, Schlote; ein Ausbruch mit Zeugen – Bomben,
-Asche, der Erfolg). Vorführung: `vulkan` (in einer echten Welt; `vulkan_suche` zeigt den nächsten Vulkan von allen Seiten).
+Asche, der Erfolg). Vorführung: `vulkan` (eine gebaute Savanne in der leeren Vorführwelt; `vulkan_suche` sucht in einer echten Welt den
+nächsten Vulkan und zeigt ihn von allen Seiten).
+
+Nebenbei für die Spieltests: Plant ein Schritt, den ein Test mit `runAfterDelay` geplant hat, selbst einen weiteren, wuchs die Liste der
+geplanten Schritte, während Minecraft sie durchlief – musste sie dabei umziehen, stürzte der ganze Lauf ab („this.wrapped is null“, in
+etwa jedem zweiten vollen Lauf). `mixin/GameTestInfoMixin` hält solche Schritte zurück, bis der Durchlauf vorbei ist.
