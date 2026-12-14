@@ -457,6 +457,10 @@ public final class FishingContest {
             if (!CONTESTS.isEmpty()) {
                 finishAll(level);
             }
+            // ein Tag, ein Wettbewerb: Wer danach die Uhr zurückdreht, angelt nicht noch einmal um den Pokal
+            if (running == day && time(level) >= UNTIL) {
+                closedDay = day;
+            }
             return;
         }
         if (running != day) {

@@ -8,6 +8,11 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.7.8 – Der Angelwettbewerb.** Am siebten Tag jeder Jahreszeit lädt der Fischer im Dorf zum **Wettangeln**: Von sieben Uhr früh bis
+> Sonnenuntergang zählt der größte Fisch, den man am Wasser des Dorfs fängt. Der Fischer und seine Nachbarn angeln mit, und oben zeigt
+> eine Leiste, wer vorn liegt. Bei Sonnenuntergang gibt es den **goldenen, silbernen oder bronzenen Angelpokal** – beschriftet mit Dorf,
+> Fisch und Größe – und ein paar Münzen dazu.
+>
 > **3.7.7 – Verkleidung.** Wer am Schneidertisch einen **Wappenrock** oder **Umhang** mit dem Banner eines Reichs schneidert, trägt
 > dessen Farben – und dessen Krieger halten ihn für einen der Ihren, selbst im Krieg: vorbei an Turmwachen und Torwache, über den
 > Burghof bis vor den Thron. Doch wer den Wachen zu lange zu nah ist, macht sie **misstrauisch**, und wer einen der Ihren angreift, ist
@@ -884,6 +889,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Der Angelwettbewerb** (seit 3.7.8): am siebten Tag jeder Jahreszeit von sieben Uhr bis Sonnenuntergang in jedem Dorf mit Fischer; es zählt der größte Fisch, gefangen bis 80 Blöcke vom Dorfplatz; der Fischer und bis zu zwei Nachbarn angeln mit (ihr Fang wird nach und nach bekannt); eine Leiste oben zeigt, wer vorn liegt und wie lange es noch geht, der Chat den eigenen Platz nach jedem Fang; bei Sonnenuntergang die Rangliste und für die ersten drei der **Angelpokal** in Gold, Silber oder Bronze (beschriftet mit Dorf, Fisch und Größe; ein Block: Kelch mit Henkeln auf Nussholz, ein springender Fisch) mit drei Silber-, einer Silber- oder vier Bronzemünzen; `/kaw angelwettbewerb [start\|ende]`; Erfolge *Der größte Fisch* und *Anglerkönig* | ✅ fertig |
 | **Verkleidung** (seit 3.7.7): ein **Wappenrock** oder **Umhang** in Farbe und Wappen eines Reichs (am Schneidertisch mit dem Banner des Reichs) – dessen Krieger halten einen für einen der Ihren, auch im Krieg (Turmwachen, Heerhaufen, die Besatzung der Burg; eine Meldung sagt, dass es wirkt); wer ihnen näher als sechs Blöcke kommt, macht sie jede Sekunde misstrauischer (Fußknecht und Schütze um eins, Ritter und Hauptmann um zwei, der Herrscher um drei, rennend eins mehr; eine Anzeige mit zwölf Kästchen über der Leiste), bei zwölf – oder wenn man einen der Ihren angreift – ist man **enttarnt** (ein Horn, die Krieger in der Nähe greifen an; einen Tag lang erkennt einen das Reich auch in seinen Farben); das Banner weht in den Dörfern des Reichs und hängt in seinen Burgen, der Hauptmann lässt es fallen; Erfolge *Unter falscher Flagge* und *Bis vor den Thron* | ✅ fertig |
 | **Der Fallensteller** (seit 3.7.6): **Schlinge** (auf Erde, Gras, Sand oder Schnee; fängt Hasen – ein rohes Kaninchen und ein Kaninchenfell, selten eine Hasenpfote; jede fünfte reißt beim Leeren; zwei aus zwei Fäden und einem Stock) und **Kastenfalle** (ein Kasten aus Brettern mit Gitterfenstern und einer Falltür aus Gitter; Köder Karotte, goldene Karotte oder Löwenzahn für Hasen – zwei rohe Kaninchen und ein Fell –, Süß- oder Leuchtbeeren für Füchse – ihr Fell; hinter der Tür sieht man den Fang; aus sechs Brettern, zwei Eisengittern und einem Haken); Wild kommt nur draußen, im Dunkeln und ohne Menschen bis zwölf Blöcke – nachts etwa alle sechs Minuten, am Tag halb so oft; ein Hase, der durch die Schlinge läuft, bleibt hängen, der Mordshase zerreißt sie; welches Tier, sagt die Gegend (Schneehase und Polarfuchs im Schnee, Wüstenhase und Wüstenfuchs in Wüste und Tafelbergen, sonst Feldhase und Rotfuchs, selten der **Silberfuchs**); geduckt mit leerer Hand lässt man den Fang lebend laufen; vier **Fuchsfelle** (Rotfuchs, Silberfuchs, Polarfuchs, Wüstenfuchs) und aus Fell und Leder vier **Fellteppiche**; der Gerber kauft die Felle und verkauft Schlingen und Fallen; Erfolge *Fallensteller* und *Silberfell* | ✅ fertig |
 | **Der Pfeilmacher** (seit 3.7.5): vier Pfeile für Bogen, Armbrust und Spender – **Stahlpfeil** (Grundschaden 3 statt 2, wie „Stärke I“; aus Stahlbarren, Stock und Feder, je vier), **Silberpfeil** (doppelt so hart gegen Untote, Werwesen und Schattenwesen, die danach drei Sekunden silbern leuchten; funkelt im Flug; aus Seesilber), **Widerhakenpfeil** (das Ziel blutet: gut vier Sekunden lang jede Sekunde ein halbes Herz, durch jede Rüstung; Untote und Wesen ohne Blut – Golems, Schleime, Glutgeister … – bluten nicht; vier Pfeile und ein Eisenbarren) und **Brandpfeil** (brennt im Flug, das Ziel brennt acht Sekunden, beim Aufprall fängt alles bis anderthalb Blöcke daneben Feuer, nie der Schütze und nie ein Block; zündet Lagerfeuer, Kerzen und TNT; aufgehoben ein gewöhnlicher Pfeil; vier Pfeile, Kohle und Faden); der Pfeilmacher im Dorf verkauft alle vier; „Unendlichkeit“ gilt nur für gewöhnliche Pfeile; neuer Zustand *Blutung* („… ist verblutet“); Erfolge *Pfeilmacher* und *Silber gegen die Nacht* | ✅ fertig |
@@ -1229,6 +1235,27 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.7.8: Der Angelwettbewerb
+
+**Wann und wo.** Am siebten Tag jeder Jahreszeit – drei Tage nach dem Dorffest – lädt in jedem Dorf mit Fischer der Fischer zum
+Angelwettbewerb, von sieben Uhr früh bis Sonnenuntergang. Am Morgen sagt es der Chat an. Wer bis zu 80 Blöcke vom Dorfplatz entfernt
+angelt, ist dabei: Es zählt der größte Fisch, den man dort fängt. Seine Größe zeigt der Drill nach jedem Fang – und wer im Drill die
+Fangzone nie verliert, fängt größere.
+
+**Die Mitangler.** Der Fischer und bis zu zwei Nachbarn angeln mit. Ihr Fang des Tages wird nach und nach bekannt, und übernimmt einer
+von ihnen die Führung, sagt es der Chat. Oben zeigt eine Leiste, wer vorn liegt (mit Fisch und Größe) und wie lange es noch geht. Nach
+jedem eigenen Fang steht im Chat, auf welchem Platz man liegt; ein kleinerer Fisch als der bisher beste zählt nicht.
+
+**Die Siegerehrung.** Bei Sonnenuntergang wird die Rangliste verkündet. Die ersten drei Angler bekommen einen **Angelpokal** – Gold,
+Silber oder Bronze, beschriftet mit dem Dorf, dem Fisch und seiner Größe – und Münzen dazu: drei Silbermünzen, eine Silbermünze oder vier
+Bronzemünzen. Der Pokal ist ein Block zum Aufstellen: ein Kelch mit zwei Henkeln auf einem Sockel aus Nussholz, aus dem ein Fisch springt.
+
+**Befehl:** `/kaw angelwettbewerb` sagt, wann der nächste ist; mit Cheats springt `/kaw angelwettbewerb start` zum Morgen des nächsten,
+und `/kaw angelwettbewerb ende` beendet die laufenden gleich – mit Siegerehrung.
+
+**Erfolge:** *Der größte Fisch* (gewinne einen Angelwettbewerb im Dorf) und *Anglerkönig* (eine Herausforderung: gewinne einen im
+Frühling, im Sommer, im Herbst und im Winter).
 
 ### Neu in 3.7.7: Verkleidung
 
@@ -9148,7 +9175,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    stehen höchstens zwei am Himmel), seit 3.7.4 der Waldbrand (an Hitzetagen im Sommer entzünden Blitze die Wälder – danach blüht
    das Weidenröschen), seit 3.7.5 der Pfeilmacher (Pfeile mit Stahl- oder Silberspitze, mit Widerhaken oder Brandsatz), seit 3.7.6
    der Fallensteller (Schlingen und Kastenfallen für Fleisch und Felle – selten geht ein Silberfuchs hinein), seit 3.7.7 die
-   Verkleidung (in den Farben eines Reichs halten einen seine Krieger für einen der Ihren – bis vor den Thron)
+   Verkleidung (in den Farben eines Reichs halten einen seine Krieger für einen der Ihren – bis vor den Thron), seit 3.7.8 der
+   Angelwettbewerb (wer am siebten Tag jeder Jahreszeit im Dorf den größten Fisch fängt, gewinnt den goldenen Angelpokal)
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als

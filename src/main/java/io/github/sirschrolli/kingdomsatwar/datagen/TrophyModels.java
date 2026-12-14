@@ -83,7 +83,7 @@ final class TrophyModels {
     /** Der Pokal im Inventar und in der Hand (er ist mit dem Fisch höher als ein Block). */
     static ModelTemplate trophyItem() {
         return trophyBuilder()
-                .transform(ItemDisplayContext.GUI, t -> t.rotation(25, 210, 0).translation(0, -1.25f, 0).scale(0.62f))
+                .transform(ItemDisplayContext.GUI, t -> t.rotation(25, 210, 0).translation(0, -1.1f, 0).scale(0.72f))
                 .transform(ItemDisplayContext.GROUND, t -> t.translation(0, 3, 0).scale(0.3f))
                 .transform(ItemDisplayContext.FIXED, t -> t.rotation(0, 180, 0).translation(0, -1, 0).scale(0.55f))
                 .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, t -> t.rotation(75, 45, 0).translation(0, 2.5f, 0).scale(0.375f))

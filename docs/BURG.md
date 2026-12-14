@@ -1729,3 +1729,48 @@ zwölf Sekunden, ein Ritter von Eisenmark nach sechs, ein Ritter in neun Blöcke
 Vorführung: `verkleidung` (eine Stammburg von Rabenstein auf dem Rasen: Schneidertisch und Fenster, im Tor, vor dem Torhaus, im Hof,
 auf dem Wehrgang, das Misstrauen im Thronsaal, vor dem Herrscher, enttarnt; für die Ansicht von außen rückt das Attribut
 `camera_distance` die Kamera weiter weg, und `ShowcaseRunner.Step.screenshot(name, true)` lässt einen eben erzielten Erfolg im Bild).
+
+## Der Angelwettbewerb (3.7.8)
+
+**Der Kalender** (`fishing/FishingContest`): Wettbewerbstag ist `Seasons.dayOf(day) == DAY` (= 6, der siebte Tag jeder Jahreszeit, drei
+Tage nach dem Dorffest), geangelt wird von `FROM` = 1000 (sieben Uhr) bis `UNTIL` = 12000 (Sonnenuntergang). `open(level)` gilt nur mit
+Jahreszeiten (nicht im Spieltest-Server), außer der Befehl hat den Tag erzwungen (`force`) – oder vorzeitig beendet (`close`). Jede
+Sekunde (`LevelTickEvent.Post`, Oberwelt): am ersten Tick des Tages die Ansage an alle; alle fünf Sekunden laden die Dörfer um jeden
+Spieler ein (`invite`: je Dorfplatz mit einem Fischer, keine Vampirdörfer, bis `REACH` = 96 Blöcke); dann für jeden Wettbewerb `tick`.
+Ist es vorbei (Sonnenuntergang, neuer Tag, Befehl), endet jeder mit `finish`.
+
+**Ein Wettbewerb** (`FishingContest.Contest`, nur im Speicher, je Dorfplatz): die Mitangler (`Rival`: der Fischer zuerst, dann bis zu zwei
+Bewohner mit Namen, die dem Dorfplatz am nächsten sind) mit ihrem Fang des Tages – ausgewürfelt mit dem Samen aus Dorfplatz und Tag:
+der Fischer wirft viermal aus (zwei von drei Würfen „perfekt“), die anderen zwei- oder dreimal, jeder Fang zu einer Zeit zwischen
+`FROM` + 300 und `UNTIL` − 300; die Arten aus `pool` (im Kalten Forellen, Saiblinge, Hechte, Lachse; im Warmen Karpfen,
+Schlammspringer, Piranhas; sonst Karpfen, Barsche, Forellen, Hechte, Lachse; selten ein Stör oder Arapaima), die Größe mit
+`FishSpecies.rollSize`. Dazu die Angler (je Spieler der größte Fisch). `ranking(time)`: der größte zuerst, bei gleicher Größe der
+frühere. `tick` verkündet, wenn ein Bewohner die Führung übernimmt, und stellt die `ServerBossEvent`-Leiste (blau: Dorf, wer vorn liegt
+mit Fisch und Größe, die verbleibende Zeit) allen Spielern bis `RADIUS` = 80 Blöcke vom Dorfplatz (waagrecht) zu.
+
+**Der Fang** (`Fishing.land` → `FishingContest.caught`): Läuft der Wettbewerb, zählt ein Fisch, dessen Haken bis `RADIUS` vom Dorfplatz
+lag (beim nächsten Dorf). `enter`: nur ein größerer als der bisher beste des Spielers; die Meldung sagt Fisch, Größe und Platz, wer
+vorn liegt, bekommt „Du führst!“ (und die anderen am Wasser die Nachricht). Für Vorführungen: `Fishing.devSpecies` und `devCm` geben
+den nächsten Biss vor.
+
+**Die Siegerehrung** (`finish`): Die Rangliste geht an alle am Wasser und alle Angler; die ersten drei Spieler bekommen den Pokal
+(`trophy`: Gold, Silber, Bronze mit zwei Zeilen Beschriftung – Wettbewerb und Fang) und 3 Silber-, 1 Silber- oder 4 Bronzemünzen
+(`placeItemBackInInventory`), einen Titel („Erster Platz!“ …) und einen Klang; die anderen ihren Platz. Der Sieger bekommt
+`adventure/fishing_contest`; die Jahreszeiten seiner Siege stehen in den bleibenden Spielerdaten (`kingdomsatwar.fishing_contests`, ein
+Bit je Jahreszeit) – alle vier: `adventure/angler_king`. Befehl `/kaw angelwettbewerb` (wann; `start` springt zum Morgen des nächsten,
+`ende` beendet die laufenden).
+
+**Die Pokale** (`registry/Angling`, `fishing/AnglerTrophyBlock`): `gold_angler_trophy` (selten), `silver_angler_trophy`,
+`bronze_angler_trophy` im Reiter „Angeln“, mit der Spitzhacke; `facing` zum Spieler. Modell (`datagen/TrophyModels`, nach Norden):
+Sockel aus Nussholz mit einem Rand und einem Schild aus Metall, Fuß, Schaft mit Knauf, der Kelch (innen dunkel) mit zwei Henkeln, ein
+Fisch aus sechs um 32° gedrehten Quadern springt heraus; eigenes Modell für Inventar und Hand. Bilder aus `tools/trophy_textures.py`
+(poliertes Metall mit Glanzstreif, das dunkle Innere, Nussholz).
+
+Erfolge `adventure/fishing_contest` (*Der größte Fisch*) und `adventure/angler_king` (*Anglerkönig*, eine Herausforderung). Spieltests:
+`contest_calendar` (der siebte Tag, sieben Uhr bis Sonnenuntergang), `contest_rivals` (der Fischer zuerst und die zwei nächsten Nachbarn,
+viermal ausgeworfen, alles zur rechten Zeit, am selben Tag derselbe Fang), `contest_catch` (Platz zwei, dann vorn, ein kleinerer zählt
+nicht; über das Angeln nur während des Wettbewerbs und nur am Wasser des Dorfs) und `contest_prize` (Gold mit Beschriftung, drei
+Silbermünzen und „Der größte Fisch“; Silber für den Zweiten; vier Jahreszeiten: „Anglerkönig“). Vorführung: `angelwettbewerb` (ein
+Fachwerkdorf am Teich aus einzelnen Gebäuden – Fischerhütte mit Steg, Wohnhaus, Bäckerei, Windmühle –: die Ansage, der Fischer führt,
+der Steg, der Drill und der Fang, „Du führst!“, die Siegerehrung bei Sonnenuntergang, das Siegertreppchen, der Pokal im Fenster und in
+der Hand).
