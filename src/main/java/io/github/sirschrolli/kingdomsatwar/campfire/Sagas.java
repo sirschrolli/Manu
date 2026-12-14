@@ -40,7 +40,7 @@ public final class Sagas {
     /** So weit (Blöcke) reicht, wovon ein Wanderer gehört hat. */
     public static final double REACH = 2500.0;
     /** So nah muss man dem Ort einer Sage kommen, um ihn gefunden zu haben (waagrecht). */
-    public static final double FOUND = 40.0;
+    public static final double FOUND = 48.0;
     /** So viele verschiedene Sagen machen „Sagenkundig“. */
     public static final int KEEPER = 7;
     /** Die Orte, von denen es eine Sage gibt (Kennungen wie bei {@code /kaw structure}), alle in der Oberwelt. */

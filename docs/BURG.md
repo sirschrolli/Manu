@@ -1774,3 +1774,44 @@ Silbermünzen und „Der größte Fisch“; Silber für den Zweiten; vier Jahres
 Fachwerkdorf am Teich aus einzelnen Gebäuden – Fischerhütte mit Steg, Wohnhaus, Bäckerei, Windmühle –: die Ansage, der Fischer führt,
 der Steg, der Drill und der Fang, „Du führst!“, die Siegerehrung bei Sonnenuntergang, das Siegertreppchen, der Pokal im Fenster und in
 der Hand).
+
+## Die Lagerfeuer-Geschichten (3.7.9)
+
+**Die Lagerfeuernächte** (`campfire/Campfires`): Alle zehn Sekunden (`LevelTickEvent.Post`, Oberwelt) zwischen `FROM` = 13000 (Dämmerung)
+und `UNTIL` = 18000 (Mitternacht) wird jeder Spieler einmal je Nacht geprüft: `night(uuid, day)` – ein Hash aus Spieler und Tag, etwa jede
+dritte Nacht. Ist er dann draußen (`outdoors`: unter freiem Himmel, nicht im Wasser, nicht tiefer als vier Blöcke unter dem Meeresspiegel,
+kein Dorfbewohner bis 48 Blöcke) und lagert bis `CROWD` = 96 Blöcke noch kein Wanderer, sucht `spot` 20-mal einen Platz `NEAR` = 16 bis
+`FAR` = 28 Blöcke entfernt: `flat` – fünf mal fünf Blöcke fester Boden (kein Wasser, kein Laub, kein Eis), darüber zwei frei. `camp`
+setzt das brennende Lagerfeuer, im Süden zwei entrindete Fichtenstämme (Achse X) als Bank, im Westen zwei braune Teppiche als Decke –
+nur wo Luft oder Gras war – und den Wanderer 1,6 Blöcke nördlich vom Feuer, Blick nach Süden; der Spieler liest „In der Ferne flackert
+ein Lagerfeuer“. Befehl `/kaw lagerfeuer` (mit Cheats): ein Lager in der Nähe, jetzt.
+
+**Der Wanderer** (`campfire/WandererEntity`, `PathfinderMob`, `MISC`, 0,6 × 1,95): drei Gesichter (`DATA_VARIANT`; das letzte eine Frau),
+ein Name aus `TownNames.citizen`; `DATA_SITTING`, solange er auf seinem Platz ist (alle Sekunde geprüft; ein Treffer steht ihn auf, die
+`SeatGoal` bringt ihn zurück). Wer ihm bis `GREET` = 10 Blöcke nahe kommt, liest einmal „Am Feuer sitzt … und winkt dich heran“.
+`mobInteract` → `listen`: jedem Spieler eine Sage (die UUIDs in `Told`), sonst „Mehr weiß ich heute nicht“. Ab `DAWN` = 23000 und am Tag
+(`packUp`): Feuer, Stämme und Teppiche, die er gesetzt hat (`Placed`), verschwinden, er selbst auch. Bleibt, wenn man weggeht
+(`removeWhenFarAway` → false); keine Beute (`entities/wanderer` leer). Gezeichnet mit dem Bürgermodell (`WandererRenderer`: Gugel,
+Reisemantel, Tasche); sitzend in der Haltung der Reiter, 0,62 tiefer. Bilder `textures/entity/traveler/wanderer_1..3.png` aus
+`tools/generate_travelers.py` (Mantel in Moosgrün, Erdbraun oder Taubenblau, Gugel, Gurt quer über die Brust, Gürtel, Stiefel, die
+Tasche mit einer Kartenrolle).
+
+**Die Sagen** (`campfire/Sagas`): siebzehn Orte der Oberwelt (`SITES`, Kennungen wie bei `/kaw structure`: Sternensturz, Hexenbaum,
+Trollhöhle, Zwergenhalle, Gruft, Schlangentempel, verschüttetes Kloster, stille Kathedrale, Labyrinth, Frostgrotte, versunkener Tempel,
+Seedrachengebeine, Geisterdorf, Basiliskenbrunnen, Raubritterburg, Schatzinsel, Totenacker). `tell(player, teller, from, random,
+prefer)` nimmt die Orte, von denen der Spieler noch keine Sage gehört hat, in zufälliger Reihenfolge (`prefer` zuerst) und versucht
+vier: Der erste, dessen nächstes Bauwerk (`KawPlaces.Site.finder`) bis `REACH` = 2500 Blöcke vom Feuer liegt, ist die Sage – im Chat
+„… erzählt am Feuer:“, der Titel (golden, kursiv) und die Sage mit Richtung und Schritten (`VillageRumors.direction`/`distance`); dazu
+die **Sagenkarte** (`Maps.explorerMap` mit Kreuz, Name „Sagenkarte: Ort“, Titel der Sage als Beschriftung). Gibt es keinen, erzählt er
+die Sage vom Drachensiegel (ohne Karte). Gemerkt wird jede Sage in der Anhängsel-Liste `LEGENDS` (`Legend`: Ort, x, z, gefunden;
+bleibt über den Tod). Alle zwei Sekunden (`PlayerTickEvent.Post`, Oberwelt) prüft `check`: Wer einem Ort bis `FOUND` = 48 Blöcke
+(waagrecht) nahe kommt, liest „„…“ ist wahr – du hast den Ort gefunden“.
+
+Erfolge `adventure/campfire_tale` (*Am Lagerfeuer*: eine Sage gehört), `adventure/legend_true` (*Ein Körnchen Wahrheit*: einen Ort einer
+Sage gefunden) und `adventure/legend_keeper` (*Sagenkundig*, ein Ziel: sieben verschiedene Sagen). Spieltests: `campfire_nights` (etwa
+jede dritte Nacht, für Spieler und Tag immer gleich), `campfire_camp` (ein Platz auf ebenem Gras, keiner am Wasser; Feuer, Bank, Decke,
+der Wanderer sitzt nördlich; am Morgen ist alles fort), `campfire_legend` (die Sage vom Hexenbaum: Karte und „Am Lagerfeuer“, fern noch
+nicht, am Ort „Ein Körnchen Wahrheit“; sieben Sagen: „Sagenkundig“) und `campfire_once` (jedem nur eine Sage, ein zweiter Spieler bekommt
+seine). Vorführung: `lagerfeuer` (eine Lichtung im Fichtenwald: das Feuer in der Ferne, der Gruß, das Lager, der Wanderer, die Sage am
+Feuer, die Sagenkarte in der Hand und im Fenster, am nächsten Morgen vor dem Hexenbaum – in der flachen Vorführwelt mit
+`/place structure` gesetzt –, in einer anderen Nacht eine Wanderin).

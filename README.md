@@ -8,6 +8,11 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.7.9 – Lagerfeuer-Geschichten.** In etwa jeder dritten Nacht flackert in der Ferne ein **Lagerfeuer**: Dort sitzt ein
+> **Wanderer** und winkt dich heran. Setz dich zu ihm, und er erzählt dir eine **Sage** – vom Hexenbaum, vom Sternensturz, von der
+> Trollhöhle … – mit Richtung und Schritten, und er zeichnet dir den Ort auf eine **Sagenkarte**. Denn jede Sage verrät einen Ort, den es
+> wirklich gibt. Am Morgen ist er weitergezogen.
+>
 > **3.7.8 – Der Angelwettbewerb.** Am siebten Tag jeder Jahreszeit lädt der Fischer im Dorf zum **Wettangeln**: Von sieben Uhr früh bis
 > Sonnenuntergang zählt der größte Fisch, den man am Wasser des Dorfs fängt. Der Fischer und seine Nachbarn angeln mit, und oben zeigt
 > eine Leiste, wer vorn liegt. Bei Sonnenuntergang gibt es den **goldenen, silbernen oder bronzenen Angelpokal** – beschriftet mit Dorf,
@@ -889,6 +894,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Lagerfeuer-Geschichten** (seit 3.7.9): in etwa jeder dritten Nacht lagert 16 bis 28 Blöcke von einem Spieler, der draußen unterwegs ist, ein **Wanderer** am Lagerfeuer (mit Bank und Decke; „In der Ferne flackert ein Lagerfeuer“; drei Gesichter, eine davon eine Wanderin); angesprochen erzählt er jedem Spieler eine **Sage** von einem echten Ort bis 2500 Blöcke vom Feuer (siebzehn Orte: Sternensturz, Hexenbaum, Trollhöhle, Zwergenhalle, Gruft, Schlangentempel, verschüttetes Kloster, stille Kathedrale, Labyrinth, Frostgrotte, versunkener Tempel, Seedrachengebeine, Geisterdorf, Basiliskenbrunnen, Raubritterburg, Schatzinsel, Totenacker) mit Richtung und Schritten und gibt die **Sagenkarte** mit Kreuz; wer bis 48 Blöcke an den Ort kommt, erfährt: Die Sage ist wahr; am Morgen zieht er weiter; `/kaw lagerfeuer`; Erfolge *Am Lagerfeuer*, *Ein Körnchen Wahrheit* und *Sagenkundig* | ✅ fertig |
 | **Der Angelwettbewerb** (seit 3.7.8): am siebten Tag jeder Jahreszeit von sieben Uhr bis Sonnenuntergang in jedem Dorf mit Fischer; es zählt der größte Fisch, gefangen bis 80 Blöcke vom Dorfplatz; der Fischer und bis zu zwei Nachbarn angeln mit (ihr Fang wird nach und nach bekannt); eine Leiste oben zeigt, wer vorn liegt und wie lange es noch geht, der Chat den eigenen Platz nach jedem Fang; bei Sonnenuntergang die Rangliste und für die ersten drei der **Angelpokal** in Gold, Silber oder Bronze (beschriftet mit Dorf, Fisch und Größe; ein Block: Kelch mit Henkeln auf Nussholz, ein springender Fisch) mit drei Silber-, einer Silber- oder vier Bronzemünzen; `/kaw angelwettbewerb [start\|ende]`; Erfolge *Der größte Fisch* und *Anglerkönig* | ✅ fertig |
 | **Verkleidung** (seit 3.7.7): ein **Wappenrock** oder **Umhang** in Farbe und Wappen eines Reichs (am Schneidertisch mit dem Banner des Reichs) – dessen Krieger halten einen für einen der Ihren, auch im Krieg (Turmwachen, Heerhaufen, die Besatzung der Burg; eine Meldung sagt, dass es wirkt); wer ihnen näher als sechs Blöcke kommt, macht sie jede Sekunde misstrauischer (Fußknecht und Schütze um eins, Ritter und Hauptmann um zwei, der Herrscher um drei, rennend eins mehr; eine Anzeige mit zwölf Kästchen über der Leiste), bei zwölf – oder wenn man einen der Ihren angreift – ist man **enttarnt** (ein Horn, die Krieger in der Nähe greifen an; einen Tag lang erkennt einen das Reich auch in seinen Farben); das Banner weht in den Dörfern des Reichs und hängt in seinen Burgen, der Hauptmann lässt es fallen; Erfolge *Unter falscher Flagge* und *Bis vor den Thron* | ✅ fertig |
 | **Der Fallensteller** (seit 3.7.6): **Schlinge** (auf Erde, Gras, Sand oder Schnee; fängt Hasen – ein rohes Kaninchen und ein Kaninchenfell, selten eine Hasenpfote; jede fünfte reißt beim Leeren; zwei aus zwei Fäden und einem Stock) und **Kastenfalle** (ein Kasten aus Brettern mit Gitterfenstern und einer Falltür aus Gitter; Köder Karotte, goldene Karotte oder Löwenzahn für Hasen – zwei rohe Kaninchen und ein Fell –, Süß- oder Leuchtbeeren für Füchse – ihr Fell; hinter der Tür sieht man den Fang; aus sechs Brettern, zwei Eisengittern und einem Haken); Wild kommt nur draußen, im Dunkeln und ohne Menschen bis zwölf Blöcke – nachts etwa alle sechs Minuten, am Tag halb so oft; ein Hase, der durch die Schlinge läuft, bleibt hängen, der Mordshase zerreißt sie; welches Tier, sagt die Gegend (Schneehase und Polarfuchs im Schnee, Wüstenhase und Wüstenfuchs in Wüste und Tafelbergen, sonst Feldhase und Rotfuchs, selten der **Silberfuchs**); geduckt mit leerer Hand lässt man den Fang lebend laufen; vier **Fuchsfelle** (Rotfuchs, Silberfuchs, Polarfuchs, Wüstenfuchs) und aus Fell und Leder vier **Fellteppiche**; der Gerber kauft die Felle und verkauft Schlingen und Fallen; Erfolge *Fallensteller* und *Silberfell* | ✅ fertig |
@@ -996,6 +1002,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Lagerfeuer-Geschichten (3.7.9): in der Dämmerung flackert zwischen den Fichten in der Ferne ein Lagerfeuer – „In der Ferne flackert ein Lagerfeuer“; näher heran: „Am Feuer sitzt Ansgar und winkt dich heran“; das Lager auf der Lichtung in der Nacht – das Feuer, ein Stamm als Bank, die Decke; der Wanderer selbst mit Gugel, Reisemantel und Tasche, das Feuer im Gesicht; am Feuer erzählt er die Sage vom Hexenbaum („Er steht im Nordosten, etwa 1100 Schritte von hier“) und der Erfolg „Am Lagerfeuer“; die Sagenkarte in der Hand, ein Kreuz mitten im Sumpf; im Fenster „Sagenkarte: Hexenbaum“ mit dem Titel der Sage; am nächsten Morgen vor dem Hexenbaum: „„Die Sage vom Hexenbaum“ ist wahr“ und der Erfolg „Ein Körnchen Wahrheit“; in einer anderen Nacht sitzt die Wanderin Hedda am Feuer](docs/bilder/lagerfeuer_3_7_9.jpg)
 ![Der Angelwettbewerb (3.7.8): ein Fachwerkdorf am Teich – Fischerhütte mit Steg, Wohnhaus und Windmühle – am Morgen des Wettbewerbs, oben die Leiste „Angelwettbewerb in Birkenau – wer fängt den größten Fisch?“; der Fischer Hanno übernimmt mit einem Hecht von 104 cm die Führung; der Spieler wirft vom Steg aus, der Drill, ein Stör von 168 cm – eine neue Art; „Du führst beim Angelwettbewerb in Birkenau!“ und oben jetzt sein Name; bei Sonnenuntergang „Erster Platz!“ mit der Rangliste und dem Erfolg „Der größte Fisch“; die drei Angelpokale in Gold, Silber und Bronze auf einem Siegertreppchen; der goldene Pokal im Fenster, beschriftet mit Dorf, Fisch und Größe](docs/bilder/angelwettbewerb_3_7_8.jpg)
 ![Verkleidung (3.7.7): am Schneidertisch bekommt ein Wappenrock mit dem Banner von Rabenstein Farbe und Wappen – Rot, ein schwarzer Rabe, ein schwarzer Bord; im Fenster der Hinweis „In den Farben eines Reichs halten dich seine Krieger für einen der Ihren“; in Rabensteins Farben vor dem Torhaus der Burg; im Tor: „In den Farben von Rabenstein halten dich die Wachen für einen der Ihren“ und der Erfolg „Unter falscher Flagge“; von hinten im Burghof, der Rabe auf dem Umhang; auf dem Wehrgang neben einem Bogenschützen; im Thronsaal mustert einen ein Ritter, und die Anzeige des Misstrauens wächst; vor dem Herrscher der Erfolg „Bis vor den Thron“; enttarnt – die Ritter gehen auf einen los](docs/bilder/verkleidung_3_7_7.jpg)
 ![Der Fallensteller (3.7.6): das Lager am Waldrand in der Abenddämmerung – die Blockhütte mit rauchendem Schornstein, das Lagerfeuer, die Gerberin; eine leere Schlinge und eine mit einem Feldhasen; zwei offene Kastenfallen mit hochgezogener Gittertür, darin eine Karotte und Beeren als Köder; hinter der Gittertür ein Feldhase, ein Rotfuchs und ein Silberfuchs; ein Fuchs springt freigelassen aus der Falle; im Schnee der Schneehase in der Schlinge und der Polarfuchs in der Falle; in der Wüste der Wüstenhase und der Wüstenfuchs mit seinen großen Ohren; die vier Fellteppiche in der Hütte, an der Wand die Felle in Rahmen; der Laden der Gerberin mit den vier Fuchsfellen (die Maus auf dem Silberfuchsfell)](docs/bilder/fallensteller_3_7_6.jpg)
@@ -1236,6 +1243,27 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.7.9: Lagerfeuer-Geschichten
+
+**Das Lagerfeuer.** In etwa jeder dritten Nacht schlägt ein Wanderer sein Lager auf, wenn du draußen unterwegs bist – nicht im Dorf,
+nicht unter der Erde –, 16 bis 28 Blöcke entfernt auf ebenem Boden: ein Lagerfeuer, ein Stamm als Bank, seine Decke. „In der Ferne
+flackert ein Lagerfeuer“, sagt die Meldung. Kommst du näher, winkt er dich heran. Am Morgen löscht er das Feuer, räumt sein Lager und
+zieht weiter.
+
+**Die Sage.** Sprich ihn an, und er erzählt dir am Feuer eine Sage – jedem Spieler nur eine. Jede Sage handelt von einem Ort, den es
+wirklich gibt, bis 2500 Blöcke vom Feuer: vom Sternensturz, vom Hexenbaum, von der Trollhöhle, der Zwergenhalle, der Gruft, dem
+Schlangentempel, dem verschütteten Kloster, der stillen Kathedrale, dem Labyrinth, der Frostgrotte, dem versunkenen Tempel, dem
+Seedrachen, dem Geisterdorf, dem Basiliskenbrunnen, der Raubritterburg, der Schatzinsel oder dem Totenacker. Sie verrät die Richtung und
+wie viele Schritte es sind, und der Wanderer zeichnet dir den Ort auf eine **Sagenkarte** (mit einem Kreuz). Jeden Ort erzählt man dir nur
+einmal; kennt er keinen, von dem du noch nichts weißt, erzählt er die Sage vom Drachensiegel.
+
+**Ein Körnchen Wahrheit.** Kommst du an den Ort einer Sage, weißt du: Sie ist wahr.
+
+**Befehl:** `/kaw lagerfeuer` (mit Cheats) lässt einen Wanderer gleich in der Nähe lagern.
+
+**Erfolge:** *Am Lagerfeuer* (lausche der Sage eines Wanderers), *Ein Körnchen Wahrheit* (finde einen Ort, von dem dir eine Sage erzählt
+hat) und *Sagenkundig* (höre sieben verschiedene Sagen).
 
 ### Neu in 3.7.8: Der Angelwettbewerb
 
@@ -9177,7 +9205,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    das Weidenröschen), seit 3.7.5 der Pfeilmacher (Pfeile mit Stahl- oder Silberspitze, mit Widerhaken oder Brandsatz), seit 3.7.6
    der Fallensteller (Schlingen und Kastenfallen für Fleisch und Felle – selten geht ein Silberfuchs hinein), seit 3.7.7 die
    Verkleidung (in den Farben eines Reichs halten einen seine Krieger für einen der Ihren – bis vor den Thron), seit 3.7.8 der
-   Angelwettbewerb (wer am siebten Tag jeder Jahreszeit im Dorf den größten Fisch fängt, gewinnt den goldenen Angelpokal)
+   Angelwettbewerb (wer am siebten Tag jeder Jahreszeit im Dorf den größten Fisch fängt, gewinnt den goldenen Angelpokal), seit
+   3.7.9 die Lagerfeuer-Geschichten (nachts erzählen Wanderer am Feuer Sagen – von Orten, die es wirklich gibt)
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
