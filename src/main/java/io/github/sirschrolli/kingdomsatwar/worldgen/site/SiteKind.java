@@ -297,7 +297,12 @@ public enum SiteKind implements StringRepresentable {
      * Das Wahrsagerzelt (seit 3.6.1): ein rundes Zelt in Violett und Gold auf Wiesen und am Waldrand; drinnen legt die Wahrsagerin
      * hinter ihrer Kristallkugel die Karten ({@link FortuneTent}). Zuletzt gebaut.
      */
-    FORTUNE_TENT(GenerationStep.Decoration.TOP_LAYER_MODIFICATION);
+    FORTUNE_TENT(GenerationStep.Decoration.TOP_LAYER_MODIFICATION),
+    /**
+     * Der Vulkan (seit 3.7.1): ein Kegelberg aus Vulkangestein mit Lavasee im Krater, Lavaströmen und verkohlten Bäumen am Fuß; ab und zu
+     * bricht er aus ({@link Volcano}). Zuletzt gebaut.
+     */
+    VOLCANO(GenerationStep.Decoration.TOP_LAYER_MODIFICATION);
 
     public static final Codec<SiteKind> CODEC = StringRepresentable.fromEnum(SiteKind::values);
 

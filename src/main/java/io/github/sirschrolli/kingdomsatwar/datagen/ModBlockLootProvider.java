@@ -355,6 +355,12 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Smithing.SMITHING_ANVIL.get());
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Runes.RUNE_FORGE.get());   // seit 3.6.0
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Fortune.CRYSTAL_BALL.get());   // seit 3.6.1
+        // seit 3.7.1: frische Asche gibt jedes zweite Mal ein Häufchen Vulkanasche
+        add(io.github.sirschrolli.kingdomsatwar.registry.Volcanic.FRESH_ASH.get(), block -> LootTable.lootTable()
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1)).add(
+                        (net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer.Builder<?>) this.applyExplosionDecay(block,
+                                LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.Volcanic.VOLCANIC_ASH.get())
+                                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.5f))))));
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Tailoring.TAILOR_TABLE.get());
         // die Glasbläserei (3.2.14): der Tisch gibt sich selbst, das Fenster sich selbst mit Muster und Farben
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Glassworks.GLASS_BENCH.get());

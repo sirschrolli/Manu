@@ -84,6 +84,7 @@ public final class ModGameEvents {
                 .then(io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.command())
                 .then(bloodMoonCommand())
                 .then(eclipseCommand())
+                .then(eruptionCommand())
                 .then(seasonCommand())
                 .then(meteorCommand())
                 .then(festivalCommand()));
@@ -200,6 +201,25 @@ public final class ModGameEvents {
     private static int eclipse(net.minecraft.commands.CommandSourceStack source, boolean on) {
         io.github.sirschrolli.kingdomsatwar.sky.Eclipse.force(source.getServer().overworld(), on);
         source.sendSuccess(() -> Component.translatable(on ? "command.kingdomsatwar.eclipse.on" : "command.kingdomsatwar.eclipse.off"), true);
+        return 1;
+    }
+
+    /** {@code /kaw ausbruch} (seit 3.7.1): lässt den nächsten Vulkan (in den geladenen Chunks um die Spieler) jetzt ausbrechen. */
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> eruptionCommand() {
+        return Commands.literal("ausbruch").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .executes(context -> eruption(context.getSource()));
+    }
+
+    private static int eruption(net.minecraft.commands.CommandSourceStack source) {
+        net.minecraft.server.level.ServerLevel level = source.getServer().overworld();
+        net.minecraft.core.BlockPos crater = io.github.sirschrolli.kingdomsatwar.volcano.Volcanoes.nearest(level,
+                net.minecraft.core.BlockPos.containing(source.getPosition()));
+        if (crater == null) {
+            source.sendFailure(Component.translatable("command.kingdomsatwar.volcano.none"));
+            return 0;
+        }
+        io.github.sirschrolli.kingdomsatwar.volcano.Volcanoes.force(level, crater);
+        source.sendSuccess(() -> Component.translatable("command.kingdomsatwar.volcano.on", crater.getX(), crater.getY(), crater.getZ()), true);
         return 1;
     }
 

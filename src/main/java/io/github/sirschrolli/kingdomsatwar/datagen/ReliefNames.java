@@ -262,6 +262,7 @@ final class ReliefNames {
             "venom_fang",
             "vitality_belt",
             "void_shard",
+            "volcanic_ash",
             "warding_ring",
             "water_dragon_scale",
             "water_rune",

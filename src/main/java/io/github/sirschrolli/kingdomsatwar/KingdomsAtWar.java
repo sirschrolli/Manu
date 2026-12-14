@@ -120,6 +120,7 @@ public final class KingdomsAtWar {
         io.github.sirschrolli.kingdomsatwar.registry.Fortune.init();         // seit 3.6.1: die Wahrsagerin
         io.github.sirschrolli.kingdomsatwar.registry.Cursed.init();          // seit 3.6.3: verfluchte Gegenstände und der Priester
         io.github.sirschrolli.kingdomsatwar.registry.Starlore.init();        // seit 3.6.4: Sternbilder und die Sternkarte
+        io.github.sirschrolli.kingdomsatwar.registry.Volcanic.init();        // seit 3.7.1: Vulkanausbruch, Asche und Lavabomben
         ModBlocks.BLOCKS.register(modBus);
         io.github.sirschrolli.kingdomsatwar.registry.ModDataComponents.COMPONENTS.register(modBus);
         ModItems.ITEMS.register(modBus);

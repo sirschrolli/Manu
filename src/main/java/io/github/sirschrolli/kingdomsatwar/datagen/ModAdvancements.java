@@ -1247,6 +1247,15 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("adventure/eclipse_hunter", "adventure/eclipse", vanilla(Items.IRON_SWORD)).goal().when("hunted", p -> granted())
                 .text("Midday Ghosts", "Mittagsgespenster", "Defeat 10 monsters during a solar eclipse",
                         "Besiege während einer Sonnenfinsternis 10 Monster");
+        // der Vulkan (3.7.1): ihn finden; einen Ausbruch aus der Nähe überstehen (meldet der Ausbruch selbst); Vulkanasche sammeln
+        node("adventure/volcano", "adventure/root", vanilla(Items.MAGMA_BLOCK)).when("visited", p -> p.visit("volcano"))
+                .text("Fire Mountain", "Der Feuerberg", "Find a volcano", "Finde einen Vulkan");
+        node("adventure/eruption", "adventure/volcano", vanilla(Items.FIRE_CHARGE)).goal().when("witnessed", p -> granted())
+                .text("Ash and Embers", "Asche und Glut", "Live through a volcanic eruption up close", "Überstehe einen Vulkanausbruch aus der Nähe");
+        node("adventure/volcanic_ash", "adventure/eruption", () -> io.github.sirschrolli.kingdomsatwar.registry.Volcanic.VOLCANIC_ASH.get())
+                .when("ash", p -> p.has(io.github.sirschrolli.kingdomsatwar.registry.Volcanic.VOLCANIC_ASH.get()))
+                .text("From Ashes, Flowers", "Aus Asche wachsen Blumen", "Gather volcanic ash after an eruption",
+                        "Sammle nach einem Ausbruch Vulkanasche");
         // Sternschnuppen und Meteoriten (2.4.2)
         node("adventure/meteor_shower", "adventure/root", vanilla(Items.FIREWORK_STAR)).when("shower", p -> granted())
                 .text("Shooting Stars", "Sternschnuppen", "Watch a night of shooting stars", "Erlebe eine Sternschnuppennacht");

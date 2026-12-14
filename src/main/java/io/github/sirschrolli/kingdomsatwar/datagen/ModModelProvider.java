@@ -386,6 +386,8 @@ public class ModModelProvider extends ModelProvider {
         RuneModels.registerItems(items);
         FortuneModels.register(blocks);     // seit 3.6.1: die Kristallkugel und die Tarotkarten
         FortuneModels.registerItems(items);
+        freshAsh(blocks);                   // seit 3.7.1: der Vulkanausbruch – die frische Asche und die Vulkanasche
+        flat(items, io.github.sirschrolli.kingdomsatwar.registry.Volcanic.VOLCANIC_ASH.get());
         GlassworksModels.register(blocks);       // seit 3.2.14: Buntglasfenster und Glasbläsertisch
         GlassworksModels.registerItems(items);
         TempleModels.register(blocks);           // seit 3.3.0: Fallentempel
@@ -705,6 +707,13 @@ public class ModModelProvider extends ModelProvider {
     }
 
     /** Ascheschicht: sieben flache Modelle (2 bis 14 Pixel hoch), acht Lagen sind ein voller Aschenblock. */
+    /** Die frische Asche (3.7.1): ein Belag, ein Pixel hoch wie ein Teppich, in jedem Alter gleich. Kein Gegenstand (sie gibt Vulkanasche). */
+    static void freshAsh(BlockModelGenerators blocks) {
+        Block block = io.github.sirschrolli.kingdomsatwar.registry.Volcanic.FRESH_ASH.get();
+        Identifier model = ModelTemplates.CARPET.create(block, TextureMapping.wool(block), blocks.modelOutput);
+        blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, BlockModelGenerators.plainVariant(model)));
+    }
+
     static void ashLayer(BlockModelGenerators blocks, Block layer, Block full) {
         Material texture = TextureMapping.getBlockTexture(full);
         TextureMapping textures = new TextureMapping().put(TextureSlot.TEXTURE, texture).put(TextureSlot.PARTICLE, texture);

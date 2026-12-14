@@ -98,6 +98,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
 
         // --- Aschelande ---
         add(BlockTags.MINEABLE_WITH_SHOVEL, ModBlocks.ASH_BLOCK, ModBlocks.ASH_LAYER, ModBlocks.CINDER_SOIL);
+        add(BlockTags.MINEABLE_WITH_SHOVEL, io.github.sirschrolli.kingdomsatwar.registry.Volcanic.FRESH_ASH);   // seit 3.7.1: die frische Asche
         add(BlockTags.MINEABLE_WITH_PICKAXE, ModBlocks.GLOWING_VOLCANIC_ROCK, ModBlocks.EMBER_VENT);
         add(BlockTags.MINEABLE_WITH_AXE, ModBlocks.CHARRED_LOG);
         add(BlockTags.LOGS, ModBlocks.CHARRED_LOG);

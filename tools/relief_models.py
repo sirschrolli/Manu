@@ -110,6 +110,8 @@ GROUPS: dict[tuple[float, float], list[str]] = {
         "master_die",
         # der Edelstein der Krone der alten Könige (3.3.9)
         "crown_gem",
+        # die Vulkanasche (3.7.1): ein Häufchen mit einem Keimling
+        "volcanic_ash",
     ],
     (1.0, 0.5): [   # flache Dinge: Schuppen, Münzen, Runen, Tafeln, Muscheln
         "earth_dragon_scale", "fire_dragon_scale", "ice_dragon_scale", "lightning_dragon_scale", "nature_dragon_scale",

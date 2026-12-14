@@ -495,6 +495,10 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
                 .add(net.minecraft.world.level.biome.Biomes.FLOWER_FOREST).add(net.minecraft.world.level.biome.Biomes.FOREST)
                 .add(net.minecraft.world.level.biome.Biomes.BIRCH_FOREST).add(net.minecraft.world.level.biome.Biomes.CHERRY_GROVE)
                 .add(OverworldBiomes.ROYAL_MEADOWS);
+        // die Vulkane (3.7.1): in den Aschefeldern, auf Tafelbergen und Savannenhochebenen
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.VOLCANO)).add(OverworldBiomes.ASH_FIELDS)
+                .add(net.minecraft.world.level.biome.Biomes.BADLANDS).add(net.minecraft.world.level.biome.Biomes.ERODED_BADLANDS)
+                .add(net.minecraft.world.level.biome.Biomes.SAVANNA_PLATEAU).add(net.minecraft.world.level.biome.Biomes.WINDSWEPT_SAVANNA);
         // die Sandstürme (3.3.8): in der Wüste und auf den Tafelbergen
         this.tag(ModTags.Biomes.HAS_SANDSTORMS).add(net.minecraft.world.level.biome.Biomes.DESERT).add(net.minecraft.world.level.biome.Biomes.BADLANDS)
                 .add(net.minecraft.world.level.biome.Biomes.ERODED_BADLANDS).add(net.minecraft.world.level.biome.Biomes.WOODED_BADLANDS);
