@@ -1381,6 +1381,15 @@ final class ModAdvancements extends AdvancementSubProvider {
                         "Folge allen Versen einer Rätselkarte bis zu ihrem vergrabenen Schatz");
         node("adventure/fishing", "adventure/root", vanilla(Items.FISHING_ROD)).when("caught", ModAdvancements::fished)
                 .text("Gone Fishing", "Petri Heil", "Catch something with a fishing rod", "Fang etwas mit der Angel");
+        // die Lagerfeuer-Geschichten (3.7.9): eine Sage gehört, einen Ort aus einer Sage gefunden, sieben Sagen gehört (meldet alles der
+        // Wanderer bzw. die Sage selbst)
+        node("adventure/campfire_tale", "adventure/root", vanilla(Items.CAMPFIRE)).when("heard", p -> granted())
+                .text("By the Campfire", "Am Lagerfeuer", "Listen to a wanderer's tale at his campfire", "Lausche der Sage eines Wanderers an seinem Lagerfeuer");
+        node("adventure/legend_true", "adventure/campfire_tale", vanilla(Items.FILLED_MAP)).when("found", p -> granted())
+                .text("A Grain of Truth", "Ein Körnchen Wahrheit", "Find a place a legend told you about",
+                        "Finde einen Ort, von dem dir eine Sage erzählt hat");
+        node("adventure/legend_keeper", "adventure/legend_true", vanilla(Items.WRITABLE_BOOK)).goal().when("seven", p -> granted())
+                .text("Keeper of Legends", "Sagenkundig", "Hear seven different legends by the campfire", "Höre am Lagerfeuer sieben verschiedene Sagen");
         // der Angelwettbewerb (3.7.8): einen gewonnen; in allen vier Jahreszeiten einen gewonnen (beides meldet der Wettbewerb selbst)
         node("adventure/fishing_contest", "adventure/fishing", () -> io.github.sirschrolli.kingdomsatwar.registry.Angling.GOLD_TROPHY.get().asItem())
                 .when("won", p -> granted())

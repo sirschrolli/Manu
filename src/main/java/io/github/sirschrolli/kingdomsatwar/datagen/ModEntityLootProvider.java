@@ -55,6 +55,8 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         this.add(ModEntities.DUNGEON_TRADER.get(), LootTable.lootTable());
         // die Reisenden der Herbergen (3.2.12): bei ihnen ist nichts zu holen
         this.add(io.github.sirschrolli.kingdomsatwar.registry.Inns.TRAVELER.get(), LootTable.lootTable());
+        // der Wanderer am Lagerfeuer (3.7.9): was er hat, sind seine Sagen
+        this.add(ModEntities.WANDERER.get(), LootTable.lootTable());
         // der Archäologe (3.3.9): seine Funde verkauft er nur
         this.add(io.github.sirschrolli.kingdomsatwar.registry.Archaeology.ARCHAEOLOGIST.get(), LootTable.lootTable());
         // die Geister des Geisterdorfs (3.3.11): sie hinterlassen nichts (beim Abschied ein wenig Erfahrung)

@@ -128,6 +128,10 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.villager.VillagerEntity>> VILLAGER =
             ENTITIES.registerEntityType("villager", io.github.sirschrolli.kingdomsatwar.entity.villager.VillagerEntity::new, MobCategory.MISC,
                     builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).ridingOffset(-0.7f).clientTrackingRange(10));
+    /** Ein Wanderer (seit 3.7.9): lagert nachts an einem Lagerfeuer und erzählt Sagen von Orten, die es wirklich gibt. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.campfire.WandererEntity>> WANDERER =
+            ENTITIES.registerEntityType("wanderer", io.github.sirschrolli.kingdomsatwar.campfire.WandererEntity::new, MobCategory.MISC,
+                    builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).ridingOffset(-0.7f).clientTrackingRange(10));
 
     // ---------------------------------------------------------------- Eigene Hof- und Weidetiere (ersetzen Vanilla)
     public static final DeferredHolder<EntityType<?>, EntityType<Cattle>> CATTLE = ENTITIES.registerEntityType("cattle",
@@ -1201,6 +1205,7 @@ public final class ModEntities {
         event.put(DUNGEON_MASTER.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.DungeonMasterEntity.createAttributes().build());
         event.put(DUNGEON_TRADER.get(), io.github.sirschrolli.kingdomsatwar.entity.villager.DungeonTrader.createAttributes().build());
         event.put(Inns.TRAVELER.get(), io.github.sirschrolli.kingdomsatwar.inn.TravelerEntity.createAttributes().build());
+        event.put(WANDERER.get(), io.github.sirschrolli.kingdomsatwar.campfire.WandererEntity.createAttributes().build());
         event.put(Archaeology.ARCHAEOLOGIST.get(), io.github.sirschrolli.kingdomsatwar.entity.villager.Archaeologist.createAttributes().build());
         event.put(Ghosts.VILLAGE_GHOST.get(), io.github.sirschrolli.kingdomsatwar.entity.ghost.VillageGhost.createAttributes().build());
         event.put(GRAVE_WARDEN.get(), io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.GraveWarden.createAttributes().build());

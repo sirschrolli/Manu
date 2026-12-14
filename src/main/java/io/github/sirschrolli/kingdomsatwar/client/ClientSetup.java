@@ -246,6 +246,9 @@ public final class ClientSetup {
         // seit 3.2.12: die Reisenden der Herbergen (Menschen-Modell der Bürger)
         event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Inns.TRAVELER.get(),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.TravelerRenderer::new);
+        // seit 3.7.9: der Wanderer am Lagerfeuer (Menschen-Modell der Bürger)
+        event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.ModEntities.WANDERER.get(),
+                io.github.sirschrolli.kingdomsatwar.client.renderer.WandererRenderer::new);
         // seit 3.3.9: der Archäologe an seiner Grabung (Menschen-Modell der Bürger)
         event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Archaeology.ARCHAEOLOGIST.get(),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.ArchaeologistRenderer::new);

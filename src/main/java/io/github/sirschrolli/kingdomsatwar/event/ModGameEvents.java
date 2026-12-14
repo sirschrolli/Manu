@@ -90,7 +90,28 @@ public final class ModGameEvents {
                 .then(seasonCommand())
                 .then(meteorCommand())
                 .then(festivalCommand())
-                .then(fishingContestCommand()));
+                .then(fishingContestCommand())
+                .then(campfireCommand()));
+    }
+
+    /**
+     * {@code /kaw lagerfeuer} (seit 3.7.9, mit Cheats): Ein Wanderer schlägt gleich in der Nähe sein Lager auf (16 bis 28 Blöcke entfernt, auf
+     * ebenem Boden) – nachts; am Tag zieht er sofort weiter.
+     */
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> campfireCommand() {
+        return Commands.literal("lagerfeuer").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(context -> {
+            var level = context.getSource().getLevel();
+            var wanderer = io.github.sirschrolli.kingdomsatwar.campfire.Campfires.campNear(level,
+                    net.minecraft.core.BlockPos.containing(context.getSource().getPosition()), level.getRandom());
+            if (wanderer == null) {
+                context.getSource().sendFailure(Component.translatable("command.kingdomsatwar.campfire.none"));
+                return 0;
+            }
+            var fire = wanderer.fire();
+            context.getSource().sendSuccess(() -> Component.translatable("command.kingdomsatwar.campfire.camp", wanderer.getName(),
+                    fire == null ? 0 : fire.getX(), fire == null ? 0 : fire.getY(), fire == null ? 0 : fire.getZ()), true);
+            return 1;
+        });
     }
 
     /**

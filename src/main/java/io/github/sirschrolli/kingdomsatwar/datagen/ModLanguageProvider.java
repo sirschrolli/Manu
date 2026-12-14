@@ -61,6 +61,7 @@ public class ModLanguageProvider extends LanguageProvider {
         TrappingLang.register(this::text);      // seit 3.7.6: der Fallensteller
         DisguiseLang.register(this::text);      // seit 3.7.7: die Verkleidung
         AnglingLang.register(this::text);       // seit 3.7.8: der Angelwettbewerb
+        CampfireLang.register(this::text);      // seit 3.7.9: die Lagerfeuer-Geschichten
         GlassworksLang.register(this::text);     // seit 3.2.14: Glasbläserei
         TempleLang.register(this::text);         // seit 3.3.0: Fallentempel
         ArchaeologyLang.register(this::text);    // seit 3.3.9: Archäologie

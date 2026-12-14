@@ -448,6 +448,15 @@ public final class ModAttachments {
      * Bei welchen Reichen ein Spieler in ihren Farben enttarnt ist – und bis wann (Spielzeit; seit 3.7.7, siehe
      * {@code war.Disguise}). Bleibt nach dem Tod.
      */
+    /**
+     * Die Sagen vom Lagerfeuer (seit 3.7.9): von welchen Orten Wanderer dem Spieler erzählt haben, wo sie liegen und ob er schon dort war
+     * ({@link io.github.sirschrolli.kingdomsatwar.campfire.Sagas}).
+     */
+    public static final Supplier<AttachmentType<java.util.List<io.github.sirschrolli.kingdomsatwar.campfire.Sagas.Legend>>> LEGENDS =
+            ATTACHMENTS.register("legends", () -> AttachmentType.<java.util.List<io.github.sirschrolli.kingdomsatwar.campfire.Sagas.Legend>>builder(
+                    () -> java.util.List.of())
+                    .serialize(io.github.sirschrolli.kingdomsatwar.campfire.Sagas.Legend.CODEC.listOf().fieldOf("legends")).copyOnDeath().build());
+
     public static final Supplier<AttachmentType<java.util.Map<String, Long>>> DISGUISE_BURNT = ATTACHMENTS.register("disguise_burnt",
             () -> AttachmentType.<java.util.Map<String, Long>>builder(() -> new java.util.HashMap<>())
                     .serialize(Codec.unboundedMap(Codec.STRING, Codec.LONG)

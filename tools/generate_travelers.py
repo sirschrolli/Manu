@@ -94,6 +94,19 @@ MERCENARY_SASHES = (RED, pal("#3a2a08", "#5a4210", "#8a6a20", "#b48e30", "#d8b45
 BOOTS = pal("#160f0a", "#24180f", "#342418", "#463222", "#5a4430")
 RUST = hexc("#7a4a2a")
 
+# Wanderer (seit 3.7.9): verwitterter Reisemantel in Moosgrün, Erdbraun und Schieferblau, die Gugel je eine Spur dunkler; die Kartenrolle
+WANDERER_CLOAKS = (
+    pal("#262e1e", "#36412a", "#4a5638", "#5e6c48", "#768458"),
+    pal("#36281a", "#4a3826", "#614a34", "#7a5e44", "#927256"),
+    pal("#24283a", "#323a4c", "#444e64", "#58647a", "#6e7c92"),
+)
+WANDERER_HOODS = (
+    pal("#181e12", "#232c1a", "#303c24", "#3e4c30", "#505e3e"),
+    pal("#22180e", "#322416", "#443220", "#56422c", "#6a533a"),
+    pal("#161a26", "#202636", "#2c3446", "#3a4458", "#4c566c"),
+)
+PARCHMENT = pal("#7a6a4a", "#a08c64", "#c4b088", "#dccaa2", "#efe2c0")
+
 
 # =============================================================================
 # Kopfbedeckungen
@@ -349,6 +362,32 @@ def mercenary(look, feminine: bool) -> gs.Skin:
     return s
 
 
+def wanderer(look, feminine: bool) -> gs.Skin:
+    """Wanderer (seit 3.7.9, erzählt am Lagerfeuer Sagen): Gugel mit zurückgeschlagener Kapuze, langer verwitterter Reisemantel mit
+    Ledergürtel, Stiefel, die Umhängetasche mit einer Kartenrolle (Teile: Gugel, Kutte, Tasche)."""
+    s, skin, hair = base(look, feminine)
+    v = look[4]
+    cloak, hood_ramp = WANDERER_CLOAKS[v], WANDERER_HOODS[v]
+    gv.hood(s, hood_ramp, seed=f"whood{v}")
+    torso(s, cloth(cloak, 3, f"wrobe{v}", folds=(1, 6)), cloth(cloak, 3, f"wrobeb{v}", folds=(2, 5)), cloth(cloak, 3, f"wrobes{v}"),
+          top=cloak[3])
+    # der Riemen der Tasche quer über die Brust, darunter der Gürtel
+    gv.strap(s, LEATHER, front_part="body", rising=True)
+    belt(s, 8, ramp=LEATHER, buckle=BRASS)
+    arms(s, cloth(cloak, 3, f"wsleeve{v}", folds=(1,)), 11, skin, cuff=cloak[1])
+    skirt_flaps(s, cloak, f"wskirt{v}", hem=cloak[1])
+    dress_legs(s, cloak, BOOTS, f"wdress{v}")
+    gv.satchel(s, LEATHER, flap=pal("#2a1a0e", "#3e2818", "#563a22", "#6e4c2e", "#86603c"), buckle=BRASS)
+    # aus der Tasche schaut eine Kartenrolle
+    x0, y0, w, h = gs.face_rect("satchel", "top")
+    s.set(x0 + 1, y0, PARCHMENT[3])
+    s.set(x0 + 2, y0, PARCHMENT[4])
+    x0, y0, w, h = gs.face_rect("satchel", "back")
+    s.set(x0 + 1, y0, PARCHMENT[2])
+    s.set(x0 + 2, y0, PARCHMENT[3])
+    return s
+
+
 # Gesichter: (Hautton, Haare, Augen, Gesicht, Farbvariante)
 KINDS = {
     "pilgrim": (pilgrim, [("light", "gray", "blue", "fullbeard", 0), ("tan", "brown", "brown", "stubble", 1),
@@ -357,6 +396,8 @@ KINDS = {
                             ("light", "red", "blue", "woman", 2)]),
     "mercenary": (mercenary, [("tan", "brown", "gray", "stubble", 0), ("light", "red", "green", "fullbeard", 1),
                               ("medium", "black", "brown", "woman", 2)]),
+    "wanderer": (wanderer, [("light", "gray", "gray", "fullbeard", 0), ("tan", "black", "brown", "stubble", 1),
+                            ("light", "blond", "blue", "woman", 2)]),
 }
 
 
