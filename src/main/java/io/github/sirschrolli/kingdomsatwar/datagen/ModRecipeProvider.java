@@ -917,6 +917,33 @@ public class ModRecipeProvider extends RecipeProvider {
                 .requires(Items.STRING)
                 .unlockedBy(getHasName(Items.ARROW), has(Items.ARROW))
                 .save(output, key("fire_arrow"));
+        // der Fallensteller (3.7.6): zwei Schlingen aus Schnur und einem Stock; die Kastenfalle aus Brettern, zwei Eisengittern und einem
+        // Haken als Auslöser; ein Fellteppich aus einem Fell auf Leder
+        Item snare = io.github.sirschrolli.kingdomsatwar.registry.Trapping.SNARE.get().asItem();
+        Item animalTrap = io.github.sirschrolli.kingdomsatwar.registry.Trapping.ANIMAL_TRAP.get().asItem();
+        shapeless(RecipeCategory.TOOLS, snare, 2)
+                .requires(Items.STRING, 2)
+                .requires(Items.STICK)
+                .unlockedBy(getHasName(Items.STRING), has(Items.STRING))
+                .save(output, key("snare"));
+        shaped(RecipeCategory.TOOLS, animalTrap)
+                .pattern("PPP")
+                .pattern("BHB")
+                .pattern("PPP")
+                .define('P', this.tag(ItemTags.PLANKS))
+                .define('B', Items.IRON_BARS)
+                .define('H', Items.TRIPWIRE_HOOK)
+                .unlockedBy(getHasName(Items.TRIPWIRE_HOOK), has(Items.TRIPWIRE_HOOK))
+                .save(output, key("animal_trap"));
+        for (int i = 0; i < 4; i++) {
+            Item pelt = io.github.sirschrolli.kingdomsatwar.registry.Trapping.pelts().get(i).get();
+            Item rug = io.github.sirschrolli.kingdomsatwar.registry.Trapping.rugs().get(i).get().asItem();
+            shapeless(RecipeCategory.DECORATIONS, rug)
+                    .requires(pelt)
+                    .requires(Items.LEATHER)
+                    .unlockedBy(getHasName(pelt), has(pelt))
+                    .save(output, key(getItemName(rug)));
+        }
         // die Rossharnische (2.5.1): aus Ketten oder Stahl mit einem Lederpolster; der Mithrilharnisch auf einem Stahlharnisch.
         // Gefärbt tragen sie eine Schabracke (im Kessel wieder abzuwaschen)
         Item chainBarding = io.github.sirschrolli.kingdomsatwar.registry.Knights.CHAIN_BARDING.get();

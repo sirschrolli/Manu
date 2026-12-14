@@ -531,6 +531,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.Glassworks.GLASS_BENCH);   // seit 3.2.14
         add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.Runes.RUNE_FORGE);         // seit 3.6.0
         add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.Fortune.CRYSTAL_BALL);     // seit 3.6.1
+        add(BlockTags.MINEABLE_WITH_AXE, io.github.sirschrolli.kingdomsatwar.registry.Trapping.ANIMAL_TRAP);         // seit 3.7.6
         add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.TempleGear.TRAP_PLATE,      // seit 3.3.0
                 io.github.sirschrolli.kingdomsatwar.registry.TempleGear.DART_WALL, io.github.sirschrolli.kingdomsatwar.registry.TempleGear.BRITTLE_TILE,
                 io.github.sirschrolli.kingdomsatwar.registry.TempleGear.BOULDER_TRAP, io.github.sirschrolli.kingdomsatwar.registry.TempleGear.PENDULUM,

@@ -535,6 +535,7 @@
     "kingdomsatwar:static_block",
     "kingdomsatwar:creator_altar",
     "kingdomsatwar:rune_forge",
-    "kingdomsatwar:burnt_soil"
+    "kingdomsatwar:burnt_soil",
+    "kingdomsatwar:animal_trap"
   ]
 }

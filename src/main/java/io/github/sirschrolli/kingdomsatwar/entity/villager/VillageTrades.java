@@ -273,6 +273,11 @@ public final class VillageTrades {
                 list.add(Offer.sell(Items.LEATHER, 6, 8));
                 list.add(Offer.sell(Items.FLINT, 26, 8));
                 list.add(Offer.sell(Items.RABBIT_HIDE, 9, 8));
+                // seit 3.7.6: die Fuchsfelle (der Silberfuchs ist selten und teuer); Schlingen und Kastenfallen für den Fallensteller
+                list.add(Offer.sell(io.github.sirschrolli.kingdomsatwar.registry.Trapping.FOX_PELT.get(), 1, 5));
+                list.add(Offer.sell(io.github.sirschrolli.kingdomsatwar.registry.Trapping.DESERT_FOX_PELT.get(), 1, 6));
+                list.add(Offer.sell(io.github.sirschrolli.kingdomsatwar.registry.Trapping.ARCTIC_FOX_PELT.get(), 1, 8));
+                list.add(Offer.sell(io.github.sirschrolli.kingdomsatwar.registry.Trapping.SILVER_FOX_PELT.get(), 1, 27));
                 list.add(Offer.sell(Items.TURTLE_SCUTE, 4, 10));
                 list.add(Offer.sell(Items.ARMADILLO_SCUTE, 4, 10));
                 list.add(Offer.buy(dyed(Items.LEATHER_HELMET, random), 6));
@@ -283,6 +288,8 @@ public final class VillageTrades {
                 list.add(Offer.buy(Items.SADDLE, 1, 50));
                 list.add(Offer.buy(Items.BUNDLE, 1, 10));
                 list.add(Offer.buy(Items.LEAD, 1, 8));
+                list.add(Offer.buy(io.github.sirschrolli.kingdomsatwar.registry.Trapping.SNARE.get(), 2, 4));
+                list.add(Offer.buy(io.github.sirschrolli.kingdomsatwar.registry.Trapping.ANIMAL_TRAP.get(), 1, 18));
             }
             case MASON -> {
                 list.add(Offer.sell(Items.CLAY_BALL, 10, 8));

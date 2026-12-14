@@ -1372,6 +1372,14 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .text("Gone Fishing", "Petri Heil", "Catch something with a fishing rod", "Fang etwas mit der Angel");
         node("adventure/waystone", "adventure/root", ModItems.WAYSTONE_COMPASS).when("compass", p -> p.has(ModItems.WAYSTONE_COMPASS.get()))
                 .text("Waypoints", "Wegsteine", "Get a waystone compass", "Besorge dir einen Wegstein-Kompass");
+        // der Fallensteller (3.7.6): einen Fang aus Schlinge oder Kastenfalle genommen (oder freigelassen); ein Silberfuchs in der Falle
+        // (beides meldet die Falle selbst)
+        node("adventure/trapper", "adventure/root", () -> io.github.sirschrolli.kingdomsatwar.registry.Trapping.SNARE.get().asItem())
+                .when("caught", p -> granted())
+                .text("Trapper", "Fallensteller", "Take a catch from a snare or a box trap", "Nimm einen Fang aus einer Schlinge oder Kastenfalle");
+        node("adventure/silver_fox", "adventure/trapper", () -> io.github.sirschrolli.kingdomsatwar.registry.Trapping.SILVER_FOX_PELT.get())
+                .goal().when("caught", p -> granted())
+                .text("Silver Fur", "Silberfell", "Catch a silver fox in a box trap", "Fang einen Silberfuchs in einer Kastenfalle");
     }
 
     // =====================================================================================

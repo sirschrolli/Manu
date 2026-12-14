@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:adventure/trapper",
+  "criteria": {
+    "caught": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.silver_fox.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:silver_fox_pelt"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.silver_fox.title"
+    }
+  },
+  "requirements": [
+    [
+      "caught"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

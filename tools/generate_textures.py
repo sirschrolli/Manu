@@ -55,6 +55,7 @@ import star_chart_textures  # noqa: E402
 import volcano_textures  # noqa: E402
 import wildfire_textures  # noqa: E402
 import fletching_textures  # noqa: E402
+import trapping_textures  # noqa: E402
 import moor_textures  # noqa: E402
 import storm_textures  # noqa: E402
 import deep_textures  # noqa: E402
@@ -483,6 +484,7 @@ def build_all() -> dict[str, Image.Image]:
     volcano_textures.build(put)
     wildfire_textures.build(put)
     fletching_textures.build(put)
+    trapping_textures.build(put)
     moor_textures.build(put)
     return GENERATED
 

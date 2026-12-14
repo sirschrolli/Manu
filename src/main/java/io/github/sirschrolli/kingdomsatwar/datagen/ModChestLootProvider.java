@@ -197,7 +197,10 @@ public class ModChestLootProvider implements LootTableSubProvider {
                 .withPool(pool(2, 5,
                         item(Items.LEATHER, 10, 1, 4), item(Items.RABBIT_HIDE, 6, 1, 3), item(Items.LEATHER_CHESTPLATE, 2, 1, 1),
                         item(Items.LEATHER_BOOTS, 2, 1, 1), item(Items.LEATHER_HELMET, 2, 1, 1), item(Items.LEATHER_LEGGINGS, 2, 1, 1),
-                        item(Items.SADDLE, 1, 1, 1), item(Items.STRING, 5, 1, 4), item(Items.BREAD, 4, 1, 2))));
+                        item(Items.SADDLE, 1, 1, 1), item(Items.STRING, 5, 1, 4), item(Items.BREAD, 4, 1, 2),
+                        // seit 3.7.6: Schlingen und ein Fuchsfell
+                        item(io.github.sirschrolli.kingdomsatwar.registry.Trapping.SNARE.get().asItem(), 3, 1, 3),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.Trapping.FOX_PELT.get(), 2, 1, 1))));
         this.output.accept(ModLootTables.VILLAGE_MASONRY, coins(LootTable.lootTable(), 1, 6, 0, 2, 0.0f)
                 .withPool(pool(2, 5,
                         item(Items.CLAY_BALL, 8, 2, 6), item(Items.STONE_BRICKS, 6, 2, 6), item(Items.TERRACOTTA, 5, 1, 4),

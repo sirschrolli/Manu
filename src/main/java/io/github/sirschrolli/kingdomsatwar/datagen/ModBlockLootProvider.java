@@ -365,6 +365,12 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
         add(io.github.sirschrolli.kingdomsatwar.registry.Wildfire.BURNT_SOIL.get(),
                 block -> createSingleItemTableWithSilkTouch(block, net.minecraft.world.level.block.Blocks.DIRT));
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Tailoring.TAILOR_TABLE.get());
+        // seit 3.7.6: Schlinge, Kastenfalle und Fellteppiche geben sich selbst (den Fang gibt der Block beim Abbauen selbst heraus)
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Trapping.SNARE.get());
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Trapping.ANIMAL_TRAP.get());
+        for (var rug : io.github.sirschrolli.kingdomsatwar.registry.Trapping.rugs()) {
+            dropSelf(rug.get());
+        }
         // die Glasbläserei (3.2.14): der Tisch gibt sich selbst, das Fenster sich selbst mit Muster und Farben
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Glassworks.GLASS_BENCH.get());
         Block window = io.github.sirschrolli.kingdomsatwar.registry.Glassworks.STAINED_WINDOW.get();

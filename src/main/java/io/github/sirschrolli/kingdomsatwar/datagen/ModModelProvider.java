@@ -392,6 +392,10 @@ public class ModModelProvider extends ModelProvider {
         for (var arrow : io.github.sirschrolli.kingdomsatwar.registry.Fletching.arrows()) {
             flat(items, arrow.get());       // seit 3.7.5: die Pfeile des Pfeilmachers (flach wie die Pfeile von Minecraft)
         }
+        TrappingModels.register(blocks);    // seit 3.7.6: Schlinge, Kastenfalle und Fellteppiche
+        for (var pelt : io.github.sirschrolli.kingdomsatwar.registry.Trapping.pelts()) {
+            flat(items, pelt.get());        // die Fuchsfelle
+        }
         GlassworksModels.register(blocks);       // seit 3.2.14: Buntglasfenster und Glasbläsertisch
         GlassworksModels.registerItems(items);
         TempleModels.register(blocks);           // seit 3.3.0: Fallentempel
