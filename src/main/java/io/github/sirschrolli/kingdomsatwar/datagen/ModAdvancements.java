@@ -797,7 +797,9 @@ final class ModAdvancements extends AdvancementSubProvider {
                 // die Zyklopeninsel (3.5.1)
                 {io.github.sirschrolli.kingdomsatwar.registry.Foes.CYCLOPS, vanilla(Items.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE)),
                         "The Giant Falls", "Der Riese fällt",
-                        "Polyphemus, the Cyclops", "Polyphem, den Zyklopen"}};
+                        "Polyphemus, the Cyclops", "Polyphem, den Zyklopen"},
+                {io.github.sirschrolli.kingdomsatwar.registry.Foes.WILD_HUNTSMAN, vanilla(Items.GOAT_HORN), "Halali", "Halali",
+                        "the Wild Huntsman", "den Wilden Jäger"}};
         B firstMini = node("bosses/miniboss", "bosses/root", vanilla(Items.IRON_SWORD)).any();
         for (Object[] m : minis) {
             @SuppressWarnings("unchecked")
@@ -1069,6 +1071,13 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .text("The Lonely Isle", "Die einsame Insel", "Find the island of the Cyclops", "Finde die Insel des Zyklopen");
         node("adventure/nobody", "adventure/cyclops_isle", vanilla(Items.ARROW)).goal().when("blinded", p -> granted())
                 .text("My Name Is Nobody", "Mein Name ist Niemand", "Blind the Cyclops", "Blende den Zyklopen");
+        // die Wilde Jagd (3.5.2): sie sehen; sie über sich hinwegziehen lassen, ohne dass sie einen wittert (beides meldet der Jäger)
+        node("adventure/wild_hunt", "adventure/root", vanilla(Items.GOAT_HORN)).when("seen", p -> granted())
+                .text("The Wild Hunt", "Die Wilde Jagd", "See the Wild Hunt ride across the stormy sky",
+                        "Sieh die Wilde Jagd über den Sturmhimmel ziehen");
+        node("adventure/lie_low", "adventure/wild_hunt", vanilla(Items.LEATHER_HELMET)).goal().when("passed", p -> granted())
+                .text("Heads Down!", "Kopf runter!", "Let the Wild Hunt pass over you without being noticed",
+                        "Lass die Wilde Jagd über dich hinwegziehen, ohne dass sie dich wittert");
         // die Mimik (3.4.1): eine besiegen; eine mit Gold zähmen (das meldet sie selbst)
         node("adventure/mimic", "adventure/root", vanilla(Items.CHEST))
                 .when("killed", p -> p.kill(io.github.sirschrolli.kingdomsatwar.registry.Legends.MIMIC.get()))

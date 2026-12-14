@@ -167,6 +167,9 @@ public final class ModModelLayers {
     public static final ModelLayerLocation NECROMANCER = new ModelLayerLocation(KingdomsAtWar.id("necromancer"), "main");
     /** Der Zyklop (seit 3.5.1). */
     public static final ModelLayerLocation CYCLOPS = new ModelLayerLocation(KingdomsAtWar.id("cyclops"), "main");
+    /** Die Wilde Jagd (seit 3.5.2): Ross mit Reiter, und die Geisterhunde. */
+    public static final ModelLayerLocation WILD_HUNT = new ModelLayerLocation(KingdomsAtWar.id("wild_hunt"), "main");
+    public static final ModelLayerLocation GHOST_HOUND = new ModelLayerLocation(KingdomsAtWar.id("ghost_hound"), "main");
 
     private ModModelLayers() {}
 }

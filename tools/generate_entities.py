@@ -50,7 +50,7 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               spore_puffer, shroom_walker, fungal_colossus, mycelium_mother,
                               clockwork_soldier, gear_roller, brass_sentinel, clockmaker,
                               basilisk, mimic, kobold, yeti, mammoth, giant_turtle, centaur, truffle_pig, bloodhound,
-                              carrier_pigeon, necromancer, cyclops)
+                              carrier_pigeon, necromancer, cyclops, wild_hunt, ghost_hound)
 from entitygen.paint import paint_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -690,6 +690,17 @@ def main():
                 "(<seite>_arm, <seite>_forearm; links das Schulterfell, rechts ein Bronzering), die Keule (club), Beine (<seite>_leg, "
                 "<seite>_shin) mit nackten Füßen.",
                 "cyclops", cyclops.PALETTES, preview)
+    write_model(wild_hunt, "WildHuntGeometry", "Geometrie der Wilden Jagd (3.5.2): das Geisterross (body) mit Sattel und Decke, Hals "
+                "(neck) mit Kopf, Unterkiefer und Ohren (head, jaw, ear_<l/r>), drei Mähnenfahnen (mane_1..3), Schweif (tail, tail_hair, "
+                "tail_end) und Beinen (<seite>_<front/hind>_leg, …_shin); darauf der Reiter (rider) mit Beinen (<seite>_thigh, "
+                "<seite>_shin), Rumpf (torso), Umhang (cloak, cloak_2, cloak_3), Kopf unter der Kapuze (head_rider) – beim Jäger mit "
+                "Geweih (antler_<l/r> und Sprossen), Silberreif und Bart –, Armen (<seite>_arm, <seite>_forearm), dem Jagdspieß "
+                "(spear) und dem Horn (horn, horn_bell).",
+                "wild_hunt", wild_hunt.PALETTES, preview)
+    write_model(ghost_hound, "GhostHoundGeometry", "Geometrie des Geisterhunds (3.5.2): Leib mit tiefer Brust und Nebelkamm (body), "
+                "Hals (neck), Kopf mit langer Schnauze, Unterkiefer und roten Ohren (head, jaw, ear_<l/r>), Rute mit Nebelspitze (tail, "
+                "tail_tip), lange Läufe (<seite>_front_leg, <seite>_hind_leg, <seite>_hind_shin).",
+                "ghost_hound", ghost_hound.PALETTES, preview)
 
 
 # die Gegner der Dungeons (3.2.11): Modul, Klasse, Beschreibung

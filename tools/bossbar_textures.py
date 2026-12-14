@@ -4260,6 +4260,9 @@ ELEMENTS.update({
     # der Zyklop (3.5.1): Felsen seiner Insel und das Bernstein seines Auges
     "cyclops": dict(m0="#16120e", m1="#6a5c4c", m2="#e0d4bc", acc="#f0b040", glow="#fff0c0", deep="#1a0e04",
                     f0="#3a2004", f1="#a06010", f2="#f0b040", f3="#fff0c0"),
+    # der Wilde Jäger (3.5.2): Sturmwolken und Sturmlicht
+    "wild_huntsman": dict(m0="#0c1018", m1="#3a4658", m2="#b8c8d8", acc="#a8e8ff", glow="#f0fcff", deep="#060a12",
+                          f0="#0a2a3a", f1="#2a7aa0", f2="#a8e8ff", f3="#f0fcff"),
     # Manuel der Dungeon Master (3.2.8): violetter Samt mit Goldsaum, hinter dem Medaillon sein Spielleiterschirm, auf dem Rahmen
     # Würfel, unter der Leiste gewürfelte Würfel, als Spitze ein leuchtender Zwanzigseiter; Füllung aus Würfelflächen
     "dungeon_master": dict(m0="#140c1e", m1="#4a3470", m2="#d8c8f0", acc="#c79bff", glow="#f4eaff", deep="#0e061a",
@@ -4270,14 +4273,15 @@ ELEMENTS.update({
 MINI_STYLES = tuple(k for k in ("brood_mother", "crypt_king", "rune_warden", "troll_father", "gorrak", "chorus_warden",
                                 "shadow_archivist", "void_keeper", "chain_lord", "ghost_captain", "thorn_queen", "minotaur",
                                 "jackal_warden", "sand_pharaoh", "spider_knight", "spider_queen", "fungal_colossus",
-                                "mycelium_mother", "brass_sentinel", "clockmaker", "necromancer", "cyclops"))
+                                "mycelium_mother", "brass_sentinel", "clockmaker", "necromancer", "cyclops", "wild_huntsman"))
 PHASES.update({k: (0.4,) for k in MINI_STYLES})
 # Füllmuster der Elemente
 MINI_FILL = {"brood_mother": "nature", "crypt_king": "ice", "rune_warden": "lightning", "troll_father": "earth", "gorrak": "fire",
              "chorus_warden": "nature", "shadow_archivist": "shadow", "void_keeper": "void", "chain_lord": "earth",
              "ghost_captain": "water", "thorn_queen": "nature", "minotaur": "earth", "jackal_warden": "earth", "sand_pharaoh": "water",
              "spider_knight": "fire", "spider_queen": "nature", "fungal_colossus": "earth", "mycelium_mother": "nature",
-             "brass_sentinel": "lightning", "clockmaker": "void", "necromancer": "shadow", "cyclops": "earth"}
+             "brass_sentinel": "lightning", "clockmaker": "void", "necromancer": "shadow", "cyclops": "earth",
+             "wild_huntsman": "lightning"}
 # Bildnis: Modell, Bemalung, welche Knochen bleiben, Blick, Ausschnitt, Helligkeit
 MINI_PORTRAIT = {
     "brood_mother": ("spider", "brutmutter", None, ["head"], 1.0, -30, 22, 1.7),
@@ -4319,6 +4323,10 @@ MINI_PORTRAIT = {
                                                     "crown_4"}, ["head"], 1.25, -22, 4, 2.0),
     # der Zyklop (3.5.1): der Kopf mit dem offenen Auge, Bart und Schultern (ohne das Lid)
     "cyclops": ("cyclops", "cyclops", {"hips", "body", "head", "jaw"}, ["head"], 1.3, -14, 4, 1.6),
+    # der Wilde Jäger (3.5.2): Kopf unter der Kapuze mit Silberreif, Bart und Geweih, darunter die Schultern
+    "wild_huntsman": ("wild_hunt", "huntsman", {"torso", "head_rider", "antler_l", "antler_l_brow", "antler_l_top", "antler_l_tine",
+                                                "antler_l_crown", "antler_l_back", "antler_r", "antler_r_brow", "antler_r_top",
+                                                "antler_r_tine", "antler_r_crown", "antler_r_back"}, ["head_rider"], 1.0, -18, 4, 1.7),
     # Manuel der Dungeon Master (3.2.8; kein Mini-Boss – nur sein Bildnis entsteht wie bei ihnen)
     "dungeon_master": ("dungeon_master", "dungeon_master", {"body", "chest", "head", "hat", "hat_mid", "hat_tip", "collar"}, ["head"],
                        0.9, -26, 4, 1.5),
@@ -4540,6 +4548,8 @@ DECOS = {"schrolli": deco_schrolli, "schrolli_true": deco_schrolli, "schrolli_al
          "necromancer": deco_shadow,
          # der Zyklop (3.5.1): die Felsen seiner Insel, Bernstein wie sein Auge
          "cyclops": deco_earth,
+         # der Wilde Jäger (3.5.2): Blitze im Sturm
+         "wild_huntsman": deco_lightning,
          # Manuel der Dungeon Master (3.2.8)
          "dungeon_master": deco_dungeon_master}
 

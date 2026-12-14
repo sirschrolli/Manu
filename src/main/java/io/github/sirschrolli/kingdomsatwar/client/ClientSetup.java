@@ -105,6 +105,8 @@ public final class ClientSetup {
         event.registerLayerDefinition(ModModelLayers.MINOTAUR, io.github.sirschrolli.kingdomsatwar.client.model.geom.MinotaurGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.NECROMANCER, io.github.sirschrolli.kingdomsatwar.client.model.geom.NecromancerGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.CYCLOPS, io.github.sirschrolli.kingdomsatwar.client.model.geom.CyclopsGeometry::createLayer);
+        event.registerLayerDefinition(ModModelLayers.WILD_HUNT, io.github.sirschrolli.kingdomsatwar.client.model.geom.WildHuntGeometry::createLayer);
+        event.registerLayerDefinition(ModModelLayers.GHOST_HOUND, io.github.sirschrolli.kingdomsatwar.client.model.geom.GhostHoundGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.LINDWORM, LindwormGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.WEREWOLF, io.github.sirschrolli.kingdomsatwar.client.model.geom.WerewolfGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.VAMPIRE, io.github.sirschrolli.kingdomsatwar.client.model.geom.VampireGeometry::createLayer);
@@ -359,6 +361,13 @@ public final class ClientSetup {
                 io.github.sirschrolli.kingdomsatwar.client.renderer.miniboss.NecromancerRenderer::new);
         event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Foes.CYCLOPS.get(),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.miniboss.CyclopsRenderer::new);
+        // die Wilde Jagd (3.5.2): der Jäger etwas größer als seine Reiter
+        event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Foes.WILD_HUNTSMAN.get(),
+                context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.hunt.WildHuntRenderer<>(context, "huntsman", 1.15f));
+        event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Foes.GHOST_RIDER.get(),
+                context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.hunt.WildHuntRenderer<>(context, "rider", 1.0f));
+        event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Foes.GHOST_HOUND.get(),
+                io.github.sirschrolli.kingdomsatwar.client.renderer.hunt.GhostHoundRenderer::new);
         // das Spiegelbild (3.2.2)
         event.registerEntityRenderer(ModEntities.MIRROR_IMAGE.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.mirror.MirrorImageRenderer::new);
         event.registerEntityRenderer(ModEntities.TROLL_BOULDER.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.miniboss.TrollBoulderRenderer::new);

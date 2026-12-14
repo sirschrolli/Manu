@@ -264,6 +264,18 @@
         }
       },
       "trigger": "minecraft:player_killed_entity"
+    },
+    "wild_huntsman": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:wild_huntsman"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
     }
   },
   "display": {
@@ -300,7 +312,8 @@
       "brass_sentinel",
       "clockmaker",
       "necromancer",
-      "cyclops"
+      "cyclops",
+      "wild_huntsman"
     ]
   ],
   "sends_telemetry_event": true

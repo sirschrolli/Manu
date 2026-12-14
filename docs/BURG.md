@@ -1052,3 +1052,58 @@ Schild (`sign.kingdomsatwar.cyclops_isle.1` bis `.3`). Der Zyklop schläft auf s
 wieder und ist auf der Hut), `cyclops_blind_grab` (gepackt auf Augenhöhe gehalten, ein Hieb aus der Faust blendet ihn und befreit),
 `cyclops_isle` (der Zyklop schläft auf dem Sitz, Heimplatz, Platz über ihm, das Feuer brennt, der Eingang ist frei, eine Truhe, ein Schild,
 Schafe im Pferch, fester Strand) und bei den Mini-Bossen `cyclops_boulder`, `…_smash`, `…_grab`, `…_rockfall`. Vorführung: `cyclops`.
+
+## Die Wilde Jagd (3.5.2)
+
+**Der Auslöser** `sky/WildHunt` (`LevelTickEvent.Post`): alle 200 Takte in der Oberwelt, nicht im Friedlichen, in Gewitternächten
+(`isThundering`, Tageszeit 13000 bis 23000 über `getOverworldClockTime`) je Kämpfer (`MiniBossCore.fighter`) unter freiem Himmel
+(`Spectral.underSky`) mit 12 % – höchstens einmal je Nacht und Spieler (`HUNTED`, die Nacht ist die Tageszählung) und nicht, wenn binnen
+160 Blöcken schon eine Jagd reitet. `start`: eine Bahn in zufälliger Richtung (bis 5 Blöcke seitlich versetzt) von 56 Blöcken vor bis 56
+hinter dem Spieler, 20 über ihm oder dem Boden (höchstens 8 unter der Bauhöhe); alle Spieler binnen 96 Blöcken hören das Horn aus der
+Richtung, aus der sie kommt, lesen „…die Wilde Jagd! Duck dich!“ (`message.kingdomsatwar.wild_hunt.horn`) und gelten für diese Nacht als
+gejagt. `spawn(level, from, to, storm, riders, hounds)` ruft den Jäger mit zwei Geisterreitern und drei Geisterhunden (für Vorführung und
+Tests frei wählbar).
+
+**Der Wilde Jäger** `entity/hunt/WildHuntsmanEntity` (`registry/Foes`: `wild_huntsman`, 1,5 × 2,9, Augenhöhe 2,55, feuerfest; Spawn-Ei
+im Reiter „Legenden“) ist ein `SpectralRider` – abstrakt: ein `Monster` ohne Schwerkraft und Kollision (`noPhysics` um `super.tick`), ohne
+Fallschaden, Blitze lassen ihn kalt, nicht schiebbar, die Jagd ist sich verbündet; Haltung `DATA_POSE` (Sturmritt, Wurf, Horn, Zugriff),
+Ereignis 124 (Stoß), `DATA_LEAVING` (40 Takte steigt er auf und verweht) – und ein `MiniBoss` (`MiniBossCore`, blaue Leiste, 120
+Erfahrung): Leben 220, Rüstung 4 (Härte 1), Hieb 8, Rückstoßfestigkeit 0,8, Folgeweite 48; nicht in `c:bosses`. **Phasen** (gespeichert):
+`RIDE` – er reitet die Bahn (Tempo 0,8, mindestens 12 über dem Boden) und sucht alle 4 Takte Wild: einen Kämpfer binnen 26 Blöcken
+waagerecht, unter freiem Himmel, der weder schleicht noch schwimmt (`Spectral.lyingLow`); wen er überfliegt, ohne ihn zu wittern, der
+bekommt am Ende der Bahn `adventure/lie_low` („…passed“), dann zieht er davon. `notice`: der Heimplatz wandert mit dem Wild, er erwacht,
+`HUNT` – er kreist (Halbmesser 9, 6,5 hoch) um sein Wild, Hieb unter 3,4 Blöcken (alle 30 Takte); steht sein Wild 200 Takte unter einem
+Dach, verliert er die Spur (`lost`); eine Jagd, die mit dem Sturm kam, zieht mit der Dämmerung oder dem Ende des Gewitters davon (`dawn`,
+`calm`), ebenso, wenn der Kern einschläft (400 Takte niemand binnen 40). `leave(level, why)`: der Kern gibt auf, Meldung
+`message.kingdomsatwar.wild_hunt.<why>`, Horn, Abflug. Wer ihn im Ritt trifft, wird gewittert. **Künste** (`MiniSpecial`): `charge`
+(Sturmritt, Gewicht 5, 5 bis 30 Blöcke, Wild unter freiem Himmel und in Sicht): 16 Takte bäumt er sich auf und zielt, ein Lichtstrahl
+(`SpellFx BEAM`, 0,32) zeigt die Bahn, dann 18 Takte mit 1,25 im Sturz die Linie entlang – 11 Schaden und Stoß für jeden, den er streift
+(`sweep`, 1,4) –, danach wieder hinauf; Abklingen 80 bis 120. `bolt` (Blitzspieß, Gewicht 5, 3 bis 32 Blöcke, Wild unter freiem Himmel):
+ein Warnkreis (2,4) unter dem Wild, in Rage zwei weitere daneben; nach 26 Takten Blitze (nur Bild) und ein Bogen vom Spieß zum Einschlag,
+9 Schaden und 3 Sekunden Feuer für jeden im Kreis; Abklingen 70 bis 110. `horn` (Jagdhorn, Gewicht 3, solange weniger als 3 Hunde – in
+Rage 5 – laufen): zwei Hunde stoßen zur Meute (9 Blöcke um das Wild, 5 hoch), das Gefolge ist 6 Sekunden schneller; Abklingen 220 bis 280.
+`snatch` (Mitreißen, nur in Rage, Gewicht 4, unter 24 Blöcken, Wild unter freiem Himmel, nicht reitend, unter 2,6 hoch): er stürzt herab,
+packt nach 18 Takten zu (3 Blöcke), 4 Schaden, trägt sein Wild (`holdPoint`) mit 0,28 je Takt hinauf und lässt es bei Takt 46 fallen;
+trifft ihn das Wild im Griff, kommt es los; greift er daneben, endet die Kunst nach 28 Takten; Abklingen 180 bis 240. Fällt er: Meldung
+`fallen` („Halali!“), Donner, das Gefolge verweht. Beute: Leder, Kaninchenfell, Phantomhaut, Goldmünzen, selten ein Edelstein,
+`hearts(1)`. Gespeichert: `Storm`, `Phase`, `Followers`; eine Jagd, die mit dem Sturm kam, verschwindet in der Ferne.
+
+**Das Gefolge**: `GhostRiderEntity` (`ghost_rider`, 1,3 × 2,6, Leben 30, Rüstung 2, keine Erfahrung, leere Beute) reitet im Zug in seiner
+Reihe hinter dem Jäger (`formation`) und kreist auf der Jagd um das Wild; alle 90 bis 150 Takte ein Sturz (Lichtstrahl 0,22 als Warnung,
+12 Takte, dann 16 Takte mit 1,1, 6 Schaden). `GhostHoundEntity` (`ghost_hound`, 0,7 × 1,0, Leben 16; ein `Monster` mit eigenem Flug,
+Verwehen und Galopp) läuft voraus, umkreist auf der Jagd das Wild (3,5, im Anlauf 0,4) und beißt unter 1,8 Blöcken (3 Schaden,
+Langsamkeit 1,5 Sekunden, Abklingen 30 bis 43); unter einem Dach kreist er 2,5 über dem Boden und gibt Laut. Beide ziehen davon, wenn ihr
+Jäger fehlt oder abzieht, und nach dem Laden (eine Jagd lebt nur eine Nacht). Alle drei sind `minecraft:undead`. **Das Bild**
+`WildHuntRenderer` (Jäger und Reiter; Geometrie `tools/entitygen/models/wild_hunt.py`, 91 Quader, 256 × 256 bei doppelter Auflösung,
+Farbstellungen `huntsman` und `rider` – Geweih, Reif, Bart und Horn trägt nur der Jäger) und `GhostHoundRenderer` (`ghost_hound.py`, 28
+Quader): halb durchscheinend (`entityTranslucent`, Licht 15, Ein- und Ausblenden), ein Schimmer (`RenderTypes.eyes` mit dem Körperbild,
+eisblau getönt) und ein Leuchtbild (Augen, Spießblatt, Nebel an Mähne und Fesseln); Galopp aus der Bewegung, Mähne, Schweif und Umhang
+wehen, das Ross neigt sich im Steig- und Sinkflug (bis 30°), die Haltungen der Künste (der Spieß gesenkt, gen Himmel gereckt, das Horn am
+Mund, die Hand ausgestreckt); kein Umkippen im Tod. Spur aus Seelenfeuer, Endstab-Funken und weißer Asche. Eigene Klänge
+(`tools/audio/creature_sounds.py`: `entity.wild_hunt.horn`, `…gallop`, `…wail`, `…hurt`, `…death`, `…charge`, `entity.ghost_hound.bay`,
+`…hurt`, `…death`). Bossleiste `wild_huntsman` (Bildnis aus `tools/bossbar_textures.py`, Füllung mit Blitzen, Rauch und Funken). Erfolge
+`adventure/wild_hunt` (gesehen), `adventure/lie_low` (überflogen, ohne gewittert zu werden) und `bosses/wild_huntsman` („Halali“, bei den
+Mini-Bossen). Spieltests `wild_hunt_notice` (wer offen dasteht, wird gewittert: der Jäger erwacht, sein Wild ist der Spieler),
+`wild_hunt_duck` (wer sich duckt, über den zieht sie hinweg), `wild_hunt_cover` (unter einem Dach verliert sie nach 200 Takten die Spur),
+`wild_hunt_weather` (eine Sturmjagd zieht ohne Sturm davon), `wild_hunt_fallen` (fällt der Jäger, vergeht das Gefolge), `wild_hunt_horn`
+(das Horn ruft zwei Hunde) und bei den Mini-Bossen `wild_hunt_charge`, `…_bolt`, `…_snatch`. Vorführung: `wild_hunt`.

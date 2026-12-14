@@ -4799,6 +4799,53 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.flamingo.step"
   },
+  "entity.ghost_hound.bay": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/ghost_hound_bay1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/ghost_hound_bay2",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/ghost_hound_bay3",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.ghost_hound.bay"
+  },
+  "entity.ghost_hound.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/ghost_hound_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/ghost_hound_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.ghost_hound.death"
+  },
+  "entity.ghost_hound.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/ghost_hound_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/ghost_hound_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/ghost_hound_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.ghost_hound.hurt"
+  },
   "entity.giant_crab.clack": {
     "sounds": [
       {
@@ -12130,6 +12177,104 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.wild_boar.step"
+  },
+  "entity.wild_hunt.charge": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/wild_hunt_charge1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/wild_hunt_charge2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/wild_hunt_charge3",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.wild_hunt.charge"
+  },
+  "entity.wild_hunt.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/wild_hunt_death1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/wild_hunt_death2",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.wild_hunt.death"
+  },
+  "entity.wild_hunt.gallop": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/wild_hunt_gallop1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/wild_hunt_gallop2",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/wild_hunt_gallop3",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.wild_hunt.gallop"
+  },
+  "entity.wild_hunt.horn": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/wild_hunt_horn1",
+        "attenuation_distance": 128
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/wild_hunt_horn2",
+        "attenuation_distance": 128
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.wild_hunt.horn"
+  },
+  "entity.wild_hunt.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/wild_hunt_hurt1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/wild_hunt_hurt2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/wild_hunt_hurt3",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.wild_hunt.hurt"
+  },
+  "entity.wild_hunt.wail": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/wild_hunt_wail1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/wild_hunt_wail2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/wild_hunt_wail3",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/wild_hunt_wail4",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.wild_hunt.wail"
   },
   "entity.will_o_wisp.ambient": {
     "sounds": [

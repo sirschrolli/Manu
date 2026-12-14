@@ -108,6 +108,9 @@ final class AdventureModels {
         // der Nekromant (3.5.0)
         items.generateFlatItem(io.github.sirschrolli.kingdomsatwar.registry.Foes.NECROMANCER_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(io.github.sirschrolli.kingdomsatwar.registry.Foes.CYCLOPS_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
+        items.generateFlatItem(io.github.sirschrolli.kingdomsatwar.registry.Foes.WILD_HUNTSMAN_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
+        items.generateFlatItem(io.github.sirschrolli.kingdomsatwar.registry.Foes.GHOST_RIDER_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
+        items.generateFlatItem(io.github.sirschrolli.kingdomsatwar.registry.Foes.GHOST_HOUND_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(Adventures.PIRATE_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(Adventures.PIRATE_CAPTAIN_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
     }

@@ -123,7 +123,11 @@ final class MiniBossGameTests {
             new Case("cyclops_boulder", () -> io.github.sirschrolli.kingdomsatwar.registry.Foes.CYCLOPS.get(), "boulder", 10.0, Check.HURT),
             new Case("cyclops_smash", () -> io.github.sirschrolli.kingdomsatwar.registry.Foes.CYCLOPS.get(), "smash", 3.5, Check.HURT),
             new Case("cyclops_grab", () -> io.github.sirschrolli.kingdomsatwar.registry.Foes.CYCLOPS.get(), "grab", 2.6, Check.HURT),
-            new Case("cyclops_rockfall", () -> io.github.sirschrolli.kingdomsatwar.registry.Foes.CYCLOPS.get(), "rockfall", 6.0, Check.HURT));
+            new Case("cyclops_rockfall", () -> io.github.sirschrolli.kingdomsatwar.registry.Foes.CYCLOPS.get(), "rockfall", 6.0, Check.HURT),
+            // der Wilde Jäger (3.5.2)
+            new Case("wild_hunt_charge", () -> io.github.sirschrolli.kingdomsatwar.registry.Foes.WILD_HUNTSMAN.get(), "charge", 10.0, Check.HURT),
+            new Case("wild_hunt_bolt", () -> io.github.sirschrolli.kingdomsatwar.registry.Foes.WILD_HUNTSMAN.get(), "bolt", 8.0, Check.HURT),
+            new Case("wild_hunt_snatch", () -> io.github.sirschrolli.kingdomsatwar.registry.Foes.WILD_HUNTSMAN.get(), "snatch", 6.0, Check.HURT));
 
     private static final List<DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>>> SPECIALS = new ArrayList<>();
 

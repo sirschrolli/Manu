@@ -803,6 +803,17 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
                 .withPool(material(ModItems.GOLD_COIN.get(), 1, 2))
                 .withPool(rare(ModItems.GEMSTONE.get(), 0.4f, 0.05f))
                 .withPool(hearts(1)));
+        // der Wilde Jäger (3.5.2): Leder und Felle seiner Jagd, Phantomhaut, ein wenig Gold, selten ein Edelstein; seine Reiter und
+        // Hunde sind nur Geister und lassen nichts zurück
+        this.add(io.github.sirschrolli.kingdomsatwar.registry.Foes.WILD_HUNTSMAN.get(), LootTable.lootTable()
+                .withPool(drop(Items.LEATHER, 2, 4))
+                .withPool(drop(Items.RABBIT_HIDE, 1, 3))
+                .withPool(drop(Items.PHANTOM_MEMBRANE, 1, 2))
+                .withPool(material(ModItems.GOLD_COIN.get(), 2, 3))
+                .withPool(rare(ModItems.GEMSTONE.get(), 0.4f, 0.05f))
+                .withPool(hearts(1)));
+        this.add(io.github.sirschrolli.kingdomsatwar.registry.Foes.GHOST_RIDER.get(), LootTable.lootTable());
+        this.add(io.github.sirschrolli.kingdomsatwar.registry.Foes.GHOST_HOUND.get(), LootTable.lootTable());
         // das Spiegelbild (3.2.2): was es führt, ist nur eine Abschrift und zerspringt mit ihm; manchmal bleibt eine Scherbe
         this.add(ModEntities.MIRROR_IMAGE.get(), LootTable.lootTable()
                 .withPool(chance(io.github.sirschrolli.kingdomsatwar.registry.Mirrors.MIRROR_SHARD.get(), 0.5f)));

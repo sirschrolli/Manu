@@ -2066,6 +2066,131 @@ def cyclops_step(seed: int) -> np.ndarray:
     return y
 
 
+def wild_hunt_horn(seed: int) -> np.ndarray:
+    """Das Horn der Wilden Jagd: aus der Ferne, tief und hohl – ein Anstoß, ein langer Ruf, der aufsteigt, und ein fallender Nachruf."""
+    r = rng(seed)
+    y = np.zeros(int(4.2 * SR))
+    f0 = r.uniform(98.0, 108.0)
+    short = frames_len(0.34)
+    mix_at(y, horn(curve(short, [(0.0, f0 * 0.82), (0.25, f0), (1.0, f0 * 0.98)]),
+                   curve(short, [(0.0, 0.0), (0.12, 0.8), (0.7, 0.7), (1.0, 0.0)]), seed), 0.0, 0.7)
+    long_n = frames_len(r.uniform(1.6, 1.9))
+    mix_at(y, horn(curve(long_n, [(0.0, f0 * 0.84), (0.1, f0), (0.55, f0 * 1.02), (0.75, f0 * 1.33), (1.0, f0 * 1.34)]),
+                   curve(long_n, [(0.0, 0.0), (0.06, 0.9), (0.5, 1.0), (0.92, 1.0), (1.0, 0.0)]), seed + 1), 0.46, 1.0)
+    tail_n = frames_len(r.uniform(0.9, 1.1))
+    mix_at(y, horn(curve(tail_n, [(0.0, f0 * 1.33), (0.3, f0 * 1.3), (1.0, f0 * 0.9)]),
+                   curve(tail_n, [(0.0, 0.0), (0.1, 0.85), (0.6, 0.6), (1.0, 0.0)]), seed + 2), 2.35, 0.8)
+    # der Sturm trägt ihn
+    mix_at(y, gust(3.6, [(0.0, 300.0), (0.5, 520.0), (1.0, 260.0)], 1.6, [(0.0, 0.0), (0.2, 1.0), (0.8, 0.7), (1.0, 0.0)], seed + 3,
+                   flicker=0.4), 0.1, 0.12)
+    return filt(y, "low", 3000.0, SR, 2)
+
+
+def wild_hunt_gallop(seed: int) -> np.ndarray:
+    """Hufschlag in den Wolken: ein Galopp im Dreitakt, dumpf und hallend, darunter das Grollen des Sturms."""
+    r = rng(seed)
+    y = np.zeros(int(2.6 * SR))
+    stride = r.uniform(0.36, 0.42)
+    at = 0.05
+    for k in range(5):
+        for j, off in enumerate((0.0, 0.085, 0.16)):
+            mix_at(y, hoof(seed + 10 * k + j, r.uniform(70.0, 90.0), r.uniform(900.0, 1300.0), 1.4), at + off,
+                   (0.55 + 0.2 * (j == 2)) * (0.6 + 0.4 * np.sin(np.pi * (k + 0.5) / 5)))
+        at += stride
+    mix_at(y, rumble(2.4, seed + 99, 180.0, [(0.0, 0.0), (0.25, 1.0), (0.75, 0.9), (1.0, 0.0)]), 0.0, 0.35)
+    return filt(y, "low", 2600.0, SR, 2)
+
+
+def _ghost_voice(dur: float, seed: int, points, vowels, amp=None, breath: float = 0.85, size: float = 0.7) -> np.ndarray:
+    """Eine Geisterstimme: fast nur Atem, ein hohles Heulen ohne Kehle."""
+    n = frames_len(dur)
+    f = curve(n, points)
+    a = curve(n, amp or [(0.0, 0.0), (0.2, 1.0), (0.7, 0.8), (1.0, 0.0)])
+    voice = morph_voice(f, a, seed, vowels, size, jitter=0.02, shimmer=0.08, sub=0.0, breath=breath, bright=2200.0)
+    return filt(voice, "low", 2400.0, SR, 2)
+
+
+def wild_hunt_wail(seed: int) -> np.ndarray:
+    """Ein Klagen im Wind: eine hohle Stimme heult auf und sinkt, der Sturm pfeift mit."""
+    r = rng(seed)
+    y = np.zeros(int(3.0 * SR))
+    f0 = r.uniform(170.0, 210.0)
+    d = r.uniform(1.6, 2.1)
+    mix_at(y, _ghost_voice(d, seed, [(0.0, f0 * 0.8), (0.25, f0 * 1.15), (0.6, f0 * 1.05), (1.0, f0 * 0.7)],
+                           [(0.0, "u"), (0.4, "o"), (1.0, "u")]), 0.1, 0.8)
+    mix_at(y, gust(2.6, [(0.0, 700.0), (0.4, 1400.0), (1.0, 600.0)], 0.8, [(0.0, 0.0), (0.3, 1.0), (0.8, 0.6), (1.0, 0.0)], seed + 1,
+                   flicker=0.5), 0.0, 0.35)
+    return y
+
+
+def wild_hunt_hurt(seed: int) -> np.ndarray:
+    """Getroffen: ein kalter, zischender Aufschrei, der sofort im Wind verweht."""
+    r = rng(seed)
+    y = np.zeros(int(1.0 * SR))
+    f0 = r.uniform(220.0, 260.0)
+    mix_at(y, _ghost_voice(r.uniform(0.35, 0.45), seed, [(0.0, f0 * 1.2), (0.2, f0 * 1.35), (1.0, f0 * 0.8)], [(0.0, "a"), (1.0, "o")],
+                           amp=[(0.0, 0.0), (0.05, 1.0), (0.5, 0.6), (1.0, 0.0)], breath=0.7), 0.0, 1.0)
+    mix_at(y, gust(0.5, [(0.0, 2400.0), (1.0, 1200.0)], 1.0, [(0.0, 0.0), (0.1, 1.0), (1.0, 0.0)], seed + 1), 0.02, 0.3)
+    return y
+
+
+def wild_hunt_death(seed: int) -> np.ndarray:
+    """Er vergeht: ein langer Schrei, der in die Höhe steigt und sich im Sturm auflöst, dann ein letzter Windstoß."""
+    r = rng(seed)
+    y = np.zeros(int(3.4 * SR))
+    f0 = r.uniform(180.0, 200.0)
+    mix_at(y, _ghost_voice(2.0, seed, [(0.0, f0), (0.3, f0 * 1.4), (0.7, f0 * 1.8), (1.0, f0 * 2.2)], [(0.0, "a"), (0.5, "o"), (1.0, "u")],
+                           amp=[(0.0, 0.0), (0.05, 1.0), (0.6, 0.7), (1.0, 0.0)], breath=0.75), 0.0, 1.0)
+    mix_at(y, gust(2.6, [(0.0, 600.0), (0.5, 2000.0), (1.0, 3000.0)], 1.4, [(0.0, 0.0), (0.4, 1.0), (1.0, 0.0)], seed + 1, flicker=0.5),
+           0.4, 0.4)
+    return y
+
+
+def wild_hunt_charge(seed: int) -> np.ndarray:
+    """Der Sturmritt: ein anschwellendes Brausen, das vorbeifegt."""
+    r = rng(seed)
+    y = np.zeros(int(1.6 * SR))
+    mix_at(y, gust(1.3, [(0.0, 300.0), (0.6, 1600.0), (1.0, 500.0)], 1.5, [(0.0, 0.0), (0.6, 1.0), (1.0, 0.0)], seed, flicker=0.2), 0.0, 1.0)
+    mix_at(y, rumble(1.2, seed + 1, 160.0, [(0.0, 0.0), (0.5, 1.0), (1.0, 0.0)]), 0.05, 0.4)
+    return y
+
+
+def ghost_hound_bay(seed: int) -> np.ndarray:
+    """Das Geläut der Geisterhunde: ein heller, hohler Ruf, lang gezogen, aus der Ferne hallend."""
+    r = rng(seed)
+    y = np.zeros(int(2.4 * SR))
+    f0 = r.uniform(300.0, 340.0)
+    short = r.uniform(0.22, 0.28)
+    mix_at(y, _hound_voice(short, seed, [(0.0, f0 * 0.85), (0.3, f0 * 1.05), (1.0, f0 * 0.92)], [(0.0, "a"), (1.0, "o")],
+                           amp=[(0.0, 0.0), (0.1, 1.0), (0.6, 0.8), (1.0, 0.0)], breath=0.5), 0.0, 0.7)
+    long_d = r.uniform(1.2, 1.45)
+    mix_at(y, _hound_voice(long_d, seed + 1, [(0.0, f0 * 0.9), (0.15, f0 * 1.25), (0.5, f0 * 1.3), (0.85, f0 * 1.1), (1.0, f0 * 0.8)],
+                           [(0.0, "a"), (0.25, "o"), (0.7, "u"), (1.0, "u")],
+                           amp=[(0.0, 0.0), (0.06, 1.0), (0.6, 0.9), (0.85, 0.55), (1.0, 0.0)], breath=0.55), short + 0.1, 1.0)
+    return filt(y, "low", 2800.0, SR, 2)
+
+
+def ghost_hound_hurt(seed: int) -> np.ndarray:
+    """Ein kurzes Aufjaulen."""
+    r = rng(seed)
+    y = np.zeros(int(0.7 * SR))
+    f0 = r.uniform(420.0, 480.0)
+    mix_at(y, _hound_voice(r.uniform(0.18, 0.24), seed, [(0.0, f0 * 1.15), (0.3, f0 * 1.25), (1.0, f0 * 0.8)], [(0.0, "e"), (1.0, "a")],
+                           amp=[(0.0, 0.0), (0.08, 1.0), (0.5, 0.7), (1.0, 0.0)], breath=0.5), 0.0, 1.0)
+    return y
+
+
+def ghost_hound_death(seed: int) -> np.ndarray:
+    """Ein Winseln, das verweht."""
+    r = rng(seed)
+    y = np.zeros(int(1.8 * SR))
+    f0 = r.uniform(380.0, 420.0)
+    mix_at(y, _hound_voice(1.0, seed, [(0.0, f0 * 1.1), (0.4, f0), (1.0, f0 * 0.6)], [(0.0, "e"), (0.5, "u"), (1.0, "u")],
+                           amp=[(0.0, 0.0), (0.1, 1.0), (0.7, 0.5), (1.0, 0.0)], breath=0.7), 0.0, 1.0)
+    mix_at(y, gust(1.2, [(0.0, 800.0), (1.0, 2600.0)], 1.0, [(0.0, 0.0), (0.4, 1.0), (1.0, 0.0)], seed + 1), 0.3, 0.3)
+    return y
+
+
 def cyclops_throw(seed: int) -> np.ndarray:
     """Ein gepresstes „Hraah!“ aus voller Kraft und das Sausen des Arms."""
     r = rng(seed)
@@ -2209,6 +2334,15 @@ SYNTH = {
     "cyclops_death": (cyclops_death, 2, (1.0, 0.15), -15.0, "beast"),
     "cyclops_step": (cyclops_step, 4, None, -20.0, "beast"),
     "cyclops_throw": (cyclops_throw, 3, (0.6, 0.1), -16.0, "beast"),
+    "wild_hunt_horn": (wild_hunt_horn, 2, (2.4, 0.34), -14.0, "beast"),
+    "wild_hunt_gallop": (wild_hunt_gallop, 3, (1.8, 0.3), -17.0, "beast"),
+    "wild_hunt_wail": (wild_hunt_wail, 4, (1.8, 0.3), -21.0, "beast"),
+    "wild_hunt_hurt": (wild_hunt_hurt, 3, (1.0, 0.2), -17.0, "beast"),
+    "wild_hunt_death": (wild_hunt_death, 2, (2.0, 0.3), -15.5, "beast"),
+    "wild_hunt_charge": (wild_hunt_charge, 3, (1.0, 0.16), -16.0, "beast"),
+    "ghost_hound_bay": (ghost_hound_bay, 3, (2.0, 0.32), -16.0, "beast"),
+    "ghost_hound_hurt": (ghost_hound_hurt, 3, (0.8, 0.16), -18.0, "beast"),
+    "ghost_hound_death": (ghost_hound_death, 2, (1.4, 0.24), -17.0, "beast"),
 }
 
 # Ereignis: (Klang, Reichweite in Blöcken)
@@ -2336,6 +2470,15 @@ EVENTS = {
     "entity.cyclops.death": ("cyclops_death", 32),
     "entity.cyclops.step": ("cyclops_step", 16),
     "entity.cyclops.throw": ("cyclops_throw", 24),
+    "entity.wild_hunt.horn": ("wild_hunt_horn", 128),
+    "entity.wild_hunt.gallop": ("wild_hunt_gallop", 64),
+    "entity.wild_hunt.wail": ("wild_hunt_wail", 32),
+    "entity.wild_hunt.hurt": ("wild_hunt_hurt", 24),
+    "entity.wild_hunt.death": ("wild_hunt_death", 48),
+    "entity.wild_hunt.charge": ("wild_hunt_charge", 32),
+    "entity.ghost_hound.bay": ("ghost_hound_bay", 64),
+    "entity.ghost_hound.hurt": ("ghost_hound_hurt", 16),
+    "entity.ghost_hound.death": ("ghost_hound_death", 24),
 }
 
 

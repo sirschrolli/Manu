@@ -287,6 +287,9 @@ public final class BossBarRenderer {
         // der Zyklop (3.5.1): Staub und Steinchen rieseln vom Fels, das Bernstein seines Auges funkelt
         STYLES.put("cyclops", style("cyclops", 0xF0B040, rage, new Motes(Drift.DUST, 2.0f, 0xE0D4BC, 0x8A7A64),
                 new Motes(Drift.GLITTER, 1.0f, 0xFFF0C0, 0xF0B040)));
+        // der Wilde Jäger (3.5.2): Sturmwolken treiben um den Rahmen, Blitzfunken zucken
+        STYLES.put("wild_huntsman", style("wild_huntsman", 0xA8E8FF, rage, new Motes(Drift.SMOKE, 2.4f, 0xB8C8D4, 0x4A5A68, 0xE8F4FF),
+                new Motes(Drift.SPARK, 1.2f, 0xE8FAFF, 0xA8E8FF)));
     }
 
     private static Style style(String key, int color, float[] phases, Motes... motes) {

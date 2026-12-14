@@ -8,6 +8,13 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.5.2 – Die Wilde Jagd.** In Gewitternächten erschallt ein Horn in den Wolken – und die **Wilde Jagd** reitet über den Himmel:
+> der **Wilde Jäger** mit Hirschgeweih und leuchtendem Jagdspieß auf seinem Geisterross, hinter ihm seine **Geisterreiter**, voraus
+> die **Meute** – fahle Hunde mit blutroten Ohren. Wer offen dasteht, den **wittert** sie und hetzt ihn: Die Reiter stürzen mit gesenktem
+> Spieß herab, die Hunde beißen, der Jäger reitet Sturmangriffe, wirft **Blitze**, ruft mit dem Horn weitere Hunde und reißt in Rage
+> sein Wild in die Höhe. Wer sich aber **duckt** oder unter einem **Dach** Schutz sucht, über den zieht die Jagd hinweg. Damit sind die
+> **neuen Gegner** (3.5) vollständig.
+>
 > **3.5.1 – Der Zyklop.** Draußen im offenen Meer liegen jetzt einsame **Zyklopeninseln**: Strand, Wiese, knorrige Olivenbäume,
 > Felsbrocken bis weit ins Wasser – und ein Felshügel mit einer **Höhle**. Darin brennt ein Feuer unter dem Rauchloch, Schafe stehen im
 > Pferch, und am Feuer sitzt **Polyphem, der Zyklop**, und schläft. Geweckt **wirft er Felsen**, schmettert seine Keule in den Boden,
@@ -795,6 +802,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Die Wilde Jagd** (seit 3.5.2): In Gewitternächten reitet sie über den Himmel (nur in der Oberwelt, nur über Spielern unter freiem Himmel, höchstens einmal je Nacht) – ein Horn kündigt sie an („Duck dich!“); voraus die **Meute** (fahle, halb durchscheinende Geisterhunde mit blutroten Ohren und glühenden Augen), dann der **Wilde Jäger** (Hirschgeweih über der Kapuze, Silberreif, langer grauer Bart, Jagdspieß mit leuchtendem Blatt, Jagdhorn) auf seinem nachtblauen Geisterross mit Nebelmähne, dahinter seine **Geisterreiter** (eigene Modelle und Klänge: Horn, Hufschlag in den Wolken, Klagen, Geläut der Hunde); wer offen dasteht und sich nicht duckt, den **wittert** sie – wer sich duckt oder unter einem Dach ist, über den zieht sie hinweg; die Jagd: Reiter stürzen mit gesenktem Spieß herab (ein Lichtstrahl zeigt die Bahn), Hunde beißen (kalt, macht langsam), der Jäger (Mini-Boss mit eigener Bossleiste, 220 Lebenspunkte) reitet den **Sturmritt**, wirft den **Blitzspieß** (Warnkreise, dann Blitze), ruft mit dem **Jagdhorn** zwei Hunde mehr und reißt in Rage sein Wild in die Höhe (**Mitreißen** – wer ihn im Griff trifft, kommt los); zehn Sekunden unter einem Dach, und die Jagd verliert die Spur; mit dem Morgen oder dem Ende des Gewitters zieht sie davon; fällt der Jäger, zerstiebt die Jagd („Halali!“); Erfolge *Die Wilde Jagd*, *Kopf runter!* und *Halali* | ✅ fertig |
 | **Der Zyklop und die Zyklopeninsel** (seit 3.5.1): Polyphem, der Zyklop – ein Riese von gut dreieinhalb Blöcken mit sonnengegerbter Haut, einem großen, bernsteingelben Auge mitten in der Stirn (mit Lid: zu im Schlaf und geblendet), schwerem Brauenwulst, Hauern, wildem Bart, Schaffellschurz, Lederriemen und einer knorrigen Keule aus Olivenholz (eigenes Modell, eigene Stimme); Mini-Boss mit eigener Bossleiste, 240 Lebenspunkte; sitzt schlafend am Feuer in seiner Höhle auf der **Zyklopeninsel** (offenes Meer: Ozean, tiefer Ozean, kalter und lauer Ozean; Strand, Wiese, Olivenbäume, Felsbrocken im Wasser, der Felshügel mit der Höhle – Feuer mit Spieß unter dem Rauchloch, Schafpferch, Strohlager, Fässer, ein Kessel Milch, die Truhe mit dem, was von den Seefahrern blieb –, der große Stein am Eingang, ein gekentertes Boot und ein Warnschild; `/kaw structure zyklopeninsel`); **Felswurf** (ein Brocken hoch in der Linken, im Bogen geschleudert), **Keulenschlag** (Warnkreis, dann Risse im Boden), **Zupacken** (er hebt seine Beute vor sein Auge, drückt zu und schleudert sie fort) und in Rage der **Felsregen**; **das Auge**: ein Pfeil, ein Dreizack oder ein Schneeball von vorn ins Auge oder ein Hieb ins Gesicht (aus seiner Faust oder von einem Felsen herab) blendet ihn sieben Sekunden lang – er lässt los, taumelt heulend umher, schlägt blind um sich und nimmt **doppelten Schaden**, danach ist er eine Weile auf der Hut; Erfolge *Die einsame Insel*, *Mein Name ist Niemand* (ihn blenden) und *Der Riese fällt* | ✅ fertig |
 | **Der Nekromant und der Totenacker** (seit 3.5.0): Malachor, der Nekromant – ein großer, hagerer Totenbeschwörer in schwarzvioletter Robe mit grün glimmenden Runen, Rippenpanzer, Schulterschädeln, Knochenkrone auf der Kapuze, aschfahlem Gesicht mit grün glühenden Augen, einer Knochenhand und dem Totenstab mit gehörntem Schädel und grünem Feuer (eigenes Modell); Mini-Boss mit eigener Bossleiste, 180 Lebenspunkte, Untoter; schläft im Ritualkreis vor der Gruft des **Totenackers** (dunkler Wald, Blasser Garten, Wald, Birkenwald, Taiga, alte Kiefern-Taiga, Ebene, Nebelmoor; verfallene Mauer, Tor mit Seelenlaternen, Kiesweg, 26 Gräber, tote Bäume, die Gruft aus Tiefenschiefer mit Sarkophag und Grabbeigaben; `/kaw structure totenacker`); hält Abstand und zaubert: **Totenruf** (die Toten steigen aus den Gräbern nahe seinem Ziel – Gerippe mit Bögen und Wiedergänger mit alten Helmen, ohne Beute), **Seelenblitz** (drei Kugeln grünen Totenfeuers: Verdorren, Schwäche), **Griff der Toten** (Knochenhände aus dem Boden halten fest), **Schattenschritt** (fort von dem, der ihm zu nahe kommt) und in Rage die **Seelenernte** (er schwebt und heilt sich an seinen Toten); mit ihm vergehen die Toten; eigenes grünes Totenfeuer; Erfolge *Wo die Toten schlafen* und *Zurück ins Grab* | ✅ fertig |
 | **Brieftaube** (seit 3.4.9): eine rundliche Taube mit voller Brust, kleinem Kopf, schlankem Schnabel mit weißer Wachshaut, orangen Augen, grün und violett schillerndem Hals, langen spitzen Flügeln und korallenroten Füßen (eigenes Modell; drei Färbungen: blaugrau mit zwei schwarzen Flügelbinden und dunkler Schwanzbinde, weiß, rotgehämmert); 6 Lebenspunkte (zahm 10); in Trupps von zwei bis vier auf der Ebene, der Sonnenblumenebene und der Bergwiese; pickt, gurrt mit geblähtem Kropf, nickt beim Gehen und fliegt mit klatschenden Flügeln auf; geduckt mit Körnern gezähmt (jede dritte Handvoll im Schnitt) trägt sie einen blauen Fußring, folgt ihrem Herrn und sitzt auf Befehl; mit Papier, Buch und Feder, einem beschriebenen Buch, einer Karte oder einem Bündel in der Hand öffnet ein Rechtsklick das Fenster der **Taubenpost** (die Mitspieler mit Gesicht, Entfernung und Flugzeit): Die Taube nimmt den Brief im Messingröhrchen (das Bündel im Lederbeutel) ans Bein, steigt auf und ist fort; nach dem Flug (gut ein Block je Takt, 5 Sekunden bis 5 Minuten) flattert sie beim Empfänger heran, gibt ihm die Post (Meldung im Chat) und fliegt heim; ist er nicht in der Oberwelt, wartet sie bis zu einem Tag und bringt die Post dann zurück; unterwegs ist sie unverwundbar; eigene Klänge (Gurren, Flügelklatschen, Schmerz, Tod); Erfolge *Gurr!*, *Flieg, kleine Taube!* und *Post für dich!* | ✅ fertig |
@@ -887,6 +895,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Die Wilde Jagd (3.5.2): der Zug am Gewitterhimmel über der Kuppe mit dem Steinkreis – der Wilde Jäger, zwei Geisterreiter und drei Geisterhunde; die Formation aus der Nähe; der Wilde Jäger mit Hirschgeweih, Kapuze, Bart und Jagdspieß und seine Bossleiste; der Sturmritt mit gesenktem Spieß auf einen Ritter; der Blitzspieß – leuchtende Warnringe am Boden; der Einschlag; das Jagdhorn am Mund; das Mitreißen – ein Ritter im Griff des Jägers; die Meute hetzt den Ritter](docs/bilder/wilde_jagd_3_5_2.jpg)
 ![Der Zyklop (3.5.1): die Zyklopeninsel im Meer – Strand, Olivenbäume, Klippen und der Felshügel mit der Höhle; die Höhle von innen mit Feuer und Spieß, Schafpferch, Strohlager und einem Kessel Milch; Polyphem schläft am Feuer, die Keule neben sich; erwacht, mit seinem einen bernsteingelben Auge; der Felswurf – ein Brocken hoch über dem Kopf; der Keulenschlag mit Rissen im Boden; das Zupacken – ein Ritter vor sein Auge gehoben; der Felsregen in Rage; geblendet, die Hand auf dem Auge, die Keule blind schwingend](docs/bilder/zyklop_3_5_1.jpg)
 ![Der Nekromant (3.5.0): der Totenacker im dunklen Wald bei Sonnenuntergang – Mauer, Tor, Gräberreihen, tote Bäume und die Gruft; Malachor schläft im Ritualkreis, über seinen Stab gebeugt; erwacht vor der Gruft, mit grün glühenden Augen und der Knochenkrone; der Totenruf – ein Wiedergänger mit altem Helm wühlt sich aus dem Grab, Malachor hebt den Stab gen Himmel; der Seelenblitz aus grünem Totenfeuer; Knochenhände brechen unter einem Ritter hervor; die Seelenernte; seine Bossleiste; die Gruft von innen mit Sarkophag, Kerzen und Urnen](docs/bilder/nekromant_3_5_0.jpg)
 ![Die Brieftaube (3.4.9): ein Trupp Tauben auf einer Blumenwiese vor dem Taubenschlag – sie picken, zwei sitzen auf dem Flugbrett, eine fliegt heran; das Gesicht mit dem orangen Auge, der weißen Wachshaut und dem schillernden Hals; die drei Färbungen auf einem Zaun – blaugrau, weiß, rotgehämmert; aus eigener Sicht mit Körnern, Herzen über der Taube; das Fenster der Taubenpost mit den Mitspielern, ihrer Entfernung und der Flugzeit; der Abflug am Taubenschlag mit dem Briefröhrchen am Bein; die Ankunft beim Empfänger, die Meldung im Chat; eine weiße Taube mit dem Beutelchen am Bein; der Taubenschlag im Abendlicht](docs/bilder/brieftaube_3_4_9.jpg)
@@ -1112,6 +1121,35 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.5.2: Die Wilde Jagd
+
+**Ein Horn in den Wolken.** In Gewitternächten kann über jedem, der unter freiem Himmel steht, die **Wilde Jagd** heraufziehen –
+höchstens einmal in der Nacht, und nur in der Oberwelt. Ein Horn erschallt aus der Ferne („Ein Horn erschallt in den Sturmwolken – die
+Wilde Jagd! Duck dich!“), Hufschlag rollt durch die Wolken, Hunde geben Laut – und dann reitet sie heran, hoch über dem Land: voraus die
+**Meute**, fahle, halb durchscheinende Windhunde mit blutroten Ohren und glühenden Augen, dann der **Wilde Jäger** auf seinem
+Geisterross, hinter ihm seine **Geisterreiter**. Die Rosse sind nachtblau, ihre Mähnen und Schweife wehende Nebelfahnen, die Augen
+glühen eisblau; die Reiter tragen tiefe Kapuzen und zerfetzte Umhänge, in der Hand einen Jagdspieß mit leuchtendem Blatt. Der Jäger
+trägt dazu ein mächtiges **Hirschgeweih** über der Kapuze, einen Silberreif, einen langen grauen Bart und das **Jagdhorn**.
+
+**Duck dich!** Wer unter freiem Himmel steht und sich nicht duckt, den **wittert** die Jagd, wenn sie über ihn hinwegzieht – das Horn
+ruft, und die Jagd wendet sich gegen ihn (die blaue **Bossleiste** erscheint). Wer sich aber duckt oder unter einem **Dach** ist, über
+den zieht sie hinweg und verschwindet in der Nacht.
+
+**Die Jagd.** Der Jäger umkreist sein Wild hoch zu Ross, seine Reiter stürzen von Zeit zu Zeit mit gesenktem Spieß herab (ein
+Lichtstrahl zeigt vorher ihre Bahn), die Hunde umkreisen es und fahren immer wieder heran, um zu beißen – ihr Biss ist kalt und macht
+langsam. Der Jäger selbst:
+- **Sturmritt:** Ein Lichtstrahl zeigt die Bahn, dann stürzt er hindurch und reißt um, wer im Weg ist.
+- **Blitzspieß:** Er reckt den Spieß gen Himmel, Warnkreise erscheinen – dann schlagen Blitze ein (in Rage drei).
+- **Jagdhorn:** Er setzt das Horn an: zwei weitere Hunde stoßen zur Meute, und die ganze Jagd wird schneller.
+- **Mitreißen** (in Rage): Er stürzt herab, packt sein Wild, reißt es in die Höhe und lässt es fallen – wer ihn in seinem Griff trifft,
+  kommt los.
+
+**Das Ende der Jagd.** Zehn Sekunden unter einem Dach, und die Jagd verliert die Spur; mit dem Morgen oder dem Ende des Gewitters zieht
+sie davon. Fällt der Jäger (220 Lebenspunkte; Geister – Bann wirkt), zerstiebt die ganze Jagd im Wind: „Halali!“ Beute: Leder,
+Kaninchenfell, Phantomhaut, Goldmünzen, selten ein Edelstein oder ein Herzkristall; Reiter und Hunde lassen nichts zurück. Erfolge:
+*Die Wilde Jagd* (sie sehen), *Kopf runter!* (sie über sich hinwegziehen lassen, ohne dass sie einen wittert) und *Halali* (bei den
+Mini-Bossen).
 
 ### Neu in 3.5.1: Der Zyklop
 
@@ -8607,7 +8645,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    Champignons gezähmt gräbt es an den Wurzeln der Bäume Trüffel aus – für den Markt und das Trüffelragout), seit 3.4.8 der
    Bluthund (mit einem Steckbrief folgt er der Fährte einer Bande bis in ihr Lager), seit 3.4.9 die Brieftaube (sie trägt Briefe und
    Bündel zu Mitspielern und kommt wieder heim), seit 3.5.0 der Nekromant (auf seinem Totenacker ruft er die Toten aus den Gräbern),
-   seit 3.5.1 der Zyklop (auf seiner einsamen Insel wirft er Felsen – ein Treffer ins Auge blendet ihn)
+   seit 3.5.1 der Zyklop (auf seiner einsamen Insel wirft er Felsen – ein Treffer ins Auge blendet ihn), seit 3.5.2 die Wilde Jagd
+   (in Gewitternächten reitet sie über den Himmel – wer sich nicht duckt, den hetzt sie)
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als

@@ -793,6 +793,17 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> CYCLOPS_DEATH = register("entity.cyclops.death");
     public static final DeferredHolder<SoundEvent, SoundEvent> CYCLOPS_STEP = register("entity.cyclops.step");
     public static final DeferredHolder<SoundEvent, SoundEvent> CYCLOPS_THROW = register("entity.cyclops.throw");
+    // die Wilde Jagd (3.5.2): das Horn, Hufschlag in den Wolken, das Klagen der Reiter, Schmerz, Tod, das Brausen des Sturmritts;
+    // das Geläut der Geisterhunde, ihr Aufjaulen und Winseln
+    public static final DeferredHolder<SoundEvent, SoundEvent> WILD_HUNT_HORN = register("entity.wild_hunt.horn");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WILD_HUNT_GALLOP = register("entity.wild_hunt.gallop");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WILD_HUNT_WAIL = register("entity.wild_hunt.wail");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WILD_HUNT_HURT = register("entity.wild_hunt.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WILD_HUNT_DEATH = register("entity.wild_hunt.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WILD_HUNT_CHARGE = register("entity.wild_hunt.charge");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GHOST_HOUND_BAY = register("entity.ghost_hound.bay");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GHOST_HOUND_HURT = register("entity.ghost_hound.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GHOST_HOUND_DEATH = register("entity.ghost_hound.death");
 
     private ModSounds() {}
 
