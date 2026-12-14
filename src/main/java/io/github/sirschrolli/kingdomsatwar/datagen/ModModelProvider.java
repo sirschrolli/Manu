@@ -384,6 +384,8 @@ public class ModModelProvider extends ModelProvider {
         TailoringModels.registerItems(items);
         RuneModels.register(blocks);        // seit 3.6.0: die Runenschmiede
         RuneModels.registerItems(items);
+        FortuneModels.register(blocks);     // seit 3.6.1: die Kristallkugel und die Tarotkarten
+        FortuneModels.registerItems(items);
         GlassworksModels.register(blocks);       // seit 3.2.14: Buntglasfenster und Glasbläsertisch
         GlassworksModels.registerItems(items);
         TempleModels.register(blocks);           // seit 3.3.0: Fallentempel

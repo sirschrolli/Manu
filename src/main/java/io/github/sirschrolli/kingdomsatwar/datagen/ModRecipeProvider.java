@@ -2437,6 +2437,12 @@ public class ModRecipeProvider extends RecipeProvider {
                     .unlockedBy("has_blank_rune_stone", has(io.github.sirschrolli.kingdomsatwar.registry.Runes.BLANK.get()))
                     .save(output, key(rune.id() + "_rune_stone"));
         }
+        // die Kristallkugel (3.6.1): Glas zwischen drei Amethystsplittern auf einem goldenen Fuß
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Fortune.CRYSTAL_BALL.get())
+                .pattern(" A ").pattern("AGA").pattern(" I ")
+                .define('A', Items.AMETHYST_SHARD).define('G', Items.GLASS).define('I', Items.GOLD_INGOT)
+                .unlockedBy("has_amethyst_shard", has(Items.AMETHYST_SHARD))
+                .save(output, key("crystal_ball"));
     }
 
     /** Der Handel (2.3): der Marktstand – Markise aus Wolle, zwei Pfosten, Theke mit Fass; der Kartentisch (2.3.1). */

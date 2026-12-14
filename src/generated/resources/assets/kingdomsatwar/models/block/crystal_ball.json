@@ -1,0 +1,303 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#stand"
+        },
+        "east": {
+          "texture": "#stand"
+        },
+        "north": {
+          "texture": "#stand"
+        },
+        "south": {
+          "texture": "#stand"
+        },
+        "up": {
+          "texture": "#stand"
+        },
+        "west": {
+          "texture": "#stand"
+        }
+      },
+      "from": [
+        5,
+        0,
+        5
+      ],
+      "to": [
+        11,
+        1,
+        11
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#stand"
+        },
+        "east": {
+          "texture": "#stand"
+        },
+        "north": {
+          "texture": "#stand"
+        },
+        "south": {
+          "texture": "#stand"
+        },
+        "up": {
+          "texture": "#stand"
+        },
+        "west": {
+          "texture": "#stand"
+        }
+      },
+      "from": [
+        6.5,
+        1,
+        6.5
+      ],
+      "to": [
+        9.5,
+        3,
+        9.5
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#stand"
+        },
+        "east": {
+          "texture": "#stand"
+        },
+        "north": {
+          "texture": "#stand"
+        },
+        "south": {
+          "texture": "#stand"
+        },
+        "up": {
+          "texture": "#stand"
+        },
+        "west": {
+          "texture": "#stand"
+        }
+      },
+      "from": [
+        5.5,
+        3,
+        5.5
+      ],
+      "to": [
+        10.5,
+        4.5,
+        10.5
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#mist"
+        },
+        "east": {
+          "texture": "#mist"
+        },
+        "north": {
+          "texture": "#mist"
+        },
+        "south": {
+          "texture": "#mist"
+        },
+        "up": {
+          "texture": "#mist"
+        },
+        "west": {
+          "texture": "#mist"
+        }
+      },
+      "from": [
+        6.5,
+        7,
+        6.5
+      ],
+      "light_emission": 15,
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "to": [
+        9.5,
+        10,
+        9.5
+      ]
+    },
+    {
+      "faces": {
+        "east": {
+          "texture": "#glass"
+        },
+        "north": {
+          "texture": "#glass"
+        },
+        "south": {
+          "texture": "#glass"
+        },
+        "west": {
+          "texture": "#glass"
+        }
+      },
+      "from": [
+        6,
+        4.5,
+        6
+      ],
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "to": [
+        10,
+        5.5,
+        10
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#glass"
+        },
+        "east": {
+          "texture": "#glass"
+        },
+        "north": {
+          "texture": "#glass"
+        },
+        "south": {
+          "texture": "#glass"
+        },
+        "west": {
+          "texture": "#glass"
+        }
+      },
+      "from": [
+        5,
+        5.5,
+        5
+      ],
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "to": [
+        11,
+        6.5,
+        11
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#glass"
+        },
+        "east": {
+          "texture": "#glass"
+        },
+        "north": {
+          "texture": "#glass"
+        },
+        "south": {
+          "texture": "#glass"
+        },
+        "up": {
+          "texture": "#glass"
+        },
+        "west": {
+          "texture": "#glass"
+        }
+      },
+      "from": [
+        4,
+        6.5,
+        4
+      ],
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "to": [
+        12,
+        10.5,
+        12
+      ]
+    },
+    {
+      "faces": {
+        "east": {
+          "texture": "#glass"
+        },
+        "north": {
+          "texture": "#glass"
+        },
+        "south": {
+          "texture": "#glass"
+        },
+        "up": {
+          "texture": "#glass"
+        },
+        "west": {
+          "texture": "#glass"
+        }
+      },
+      "from": [
+        5,
+        10.5,
+        5
+      ],
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "to": [
+        11,
+        11.5,
+        11
+      ]
+    },
+    {
+      "faces": {
+        "east": {
+          "texture": "#glass"
+        },
+        "north": {
+          "texture": "#glass"
+        },
+        "south": {
+          "texture": "#glass"
+        },
+        "up": {
+          "texture": "#glass"
+        },
+        "west": {
+          "texture": "#glass"
+        }
+      },
+      "from": [
+        6,
+        11.5,
+        6
+      ],
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "to": [
+        10,
+        12.5,
+        10
+      ]
+    }
+  ],
+  "textures": {
+    "glass": "kingdomsatwar:block/crystal_ball_glass",
+    "mist": "kingdomsatwar:block/crystal_ball_mist",
+    "particle": "kingdomsatwar:block/crystal_ball_glass",
+    "stand": "kingdomsatwar:block/crystal_ball_stand"
+  }
+}

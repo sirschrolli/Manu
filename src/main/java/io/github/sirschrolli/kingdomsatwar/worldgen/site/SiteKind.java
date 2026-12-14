@@ -292,7 +292,12 @@ public enum SiteKind implements StringRepresentable {
      * Höhle des Zyklopen mit Feuerstelle, Schafpferch und Strohlager – dort sitzt Polyphem am Feuer und schläft ({@link CyclopsIsle}).
      * Zuletzt gebaut.
      */
-    CYCLOPS_ISLE(GenerationStep.Decoration.TOP_LAYER_MODIFICATION);
+    CYCLOPS_ISLE(GenerationStep.Decoration.TOP_LAYER_MODIFICATION),
+    /**
+     * Das Wahrsagerzelt (seit 3.6.1): ein rundes Zelt in Violett und Gold auf Wiesen und am Waldrand; drinnen legt die Wahrsagerin
+     * hinter ihrer Kristallkugel die Karten ({@link FortuneTent}). Zuletzt gebaut.
+     */
+    FORTUNE_TENT(GenerationStep.Decoration.TOP_LAYER_MODIFICATION);
 
     public static final Codec<SiteKind> CODEC = StringRepresentable.fromEnum(SiteKind::values);
 

@@ -557,6 +557,8 @@ public final class ModStructures {
                 case GRAVEYARD -> spread(40, 13, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_035, castles);
                 // die Zyklopeninseln (3.5.1): selten – einsam im offenen Meer
                 case CYCLOPS_ISLE -> spread(44, 14, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_037, castles);
+                // die Wahrsagerzelte (3.6.1): man soll eine Wahrsagerin finden können – etwa so oft wie die Ausgrabungen
+                case FORTUNE_TENT -> spread(32, 10, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_039, castles);
                 // die Bauwerke von 2.0 teilen sich je Dimension eine Verteilung (siehe unten)
                 default -> null;
             };

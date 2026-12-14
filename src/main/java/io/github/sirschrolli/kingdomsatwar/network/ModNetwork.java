@@ -81,6 +81,7 @@ public final class ModNetwork {
         toServer(registrar, DungeonWatchChoicePayload.TYPE, DungeonWatchChoicePayload.STREAM_CODEC, DungeonWatchChoicePayload::handle);
         toServer(registrar, TourneyActionPayload.TYPE, TourneyActionPayload.STREAM_CODEC, TourneyActionPayload::handle);
         toServer(registrar, SendPigeonPayload.TYPE, SendPigeonPayload.STREAM_CODEC, SendPigeonPayload::handle);
+        toServer(registrar, DrawTarotPayload.TYPE, DrawTarotPayload.STREAM_CODEC, DrawTarotPayload::handle);   // seit 3.6.1
         toClient(registrar, OpenSavePlanPayload.TYPE, OpenSavePlanPayload.STREAM_CODEC);
         toClient(registrar, ForgeStartPayload.TYPE, ForgeStartPayload.STREAM_CODEC);
         toClient(registrar, PlanListPayload.TYPE, PlanListPayload.STREAM_CODEC);
@@ -119,6 +120,8 @@ public final class ModNetwork {
         toClient(registrar, OpenDungeonMasterPayload.TYPE, OpenDungeonMasterPayload.STREAM_CODEC);
         toClient(registrar, DungeonWatchOfferPayload.TYPE, DungeonWatchOfferPayload.STREAM_CODEC);
         toClient(registrar, OpenPigeonPayload.TYPE, OpenPigeonPayload.STREAM_CODEC);
+        toClient(registrar, OpenTarotPayload.TYPE, OpenTarotPayload.STREAM_CODEC);       // seit 3.6.1: die Wahrsagerin
+        toClient(registrar, TarotResultPayload.TYPE, TarotResultPayload.STREAM_CODEC);
     }
 
     private static <T extends CustomPacketPayload> void toServer(PayloadRegistrar registrar, CustomPacketPayload.Type<T> type,

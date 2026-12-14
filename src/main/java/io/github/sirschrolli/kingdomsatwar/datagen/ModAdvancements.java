@@ -1081,6 +1081,28 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .text("The Lonely Isle", "Die einsame Insel", "Find the island of the Cyclops", "Finde die Insel des Zyklopen");
         node("adventure/nobody", "adventure/cyclops_isle", vanilla(Items.ARROW)).goal().when("blinded", p -> granted())
                 .text("My Name Is Nobody", "Mein Name ist Niemand", "Blind the Cyclops", "Blende den Zyklopen");
+        // die Wahrsagerin (3.6.1): ihr Zelt finden; sich die Karten legen lassen; eine Fluchkarte ziehen; alle zwölf Karten ziehen
+        // (die drei letzten meldet die Lesung selbst)
+        node("adventure/fortune_tent", "adventure/root", () -> io.github.sirschrolli.kingdomsatwar.registry.Fortune.CRYSTAL_BALL.get())
+                .when("visited", p -> p.visit("fortune_tent"))
+                .text("Behind the Velvet Curtain", "Hinter dem Samtvorhang", "Find a fortune teller's tent", "Finde das Zelt einer Wahrsagerin");
+        node("adventure/tarot", "adventure/fortune_tent",
+                () -> io.github.sirschrolli.kingdomsatwar.registry.Fortune.card(io.github.sirschrolli.kingdomsatwar.fortune.TarotCard.STAR).get())
+                .when("reading", p -> granted())
+                .text("What the Cards Say", "Was die Karten sagen", "Have a fortune teller read your cards",
+                        "Lass dir von einer Wahrsagerin die Karten legen");
+        node("adventure/cursed_card", "adventure/tarot",
+                () -> io.github.sirschrolli.kingdomsatwar.registry.Fortune.card(io.github.sirschrolli.kingdomsatwar.fortune.TarotCard.TOWER).get())
+                .when("cursed", p -> granted())
+                .text("Ill-Starred", "Unter keinem guten Stern", "Draw a curse card", "Zieh eine Fluchkarte");
+        B deck = node("adventure/full_deck", "adventure/tarot",
+                () -> io.github.sirschrolli.kingdomsatwar.registry.Fortune.card(io.github.sirschrolli.kingdomsatwar.fortune.TarotCard.MAGICIAN).get())
+                .challenge();
+        for (io.github.sirschrolli.kingdomsatwar.fortune.TarotCard card : io.github.sirschrolli.kingdomsatwar.fortune.TarotCard.values()) {
+            deck.when(card.id(), p -> granted());
+        }
+        deck.text("The Whole Deck", "Das ganze Blatt", "Draw each of the twelve tarot cards at least once",
+                "Zieh jede der zwölf Tarotkarten mindestens einmal");
         // die Wilde Jagd (3.5.2): sie sehen; sie über sich hinwegziehen lassen, ohne dass sie einen wittert (beides meldet der Jäger)
         node("adventure/wild_hunt", "adventure/root", vanilla(Items.GOAT_HORN)).when("seen", p -> granted())
                 .text("The Wild Hunt", "Die Wilde Jagd", "See the Wild Hunt ride across the stormy sky",

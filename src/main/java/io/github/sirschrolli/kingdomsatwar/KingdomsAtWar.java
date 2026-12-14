@@ -117,6 +117,7 @@ public final class KingdomsAtWar {
         io.github.sirschrolli.kingdomsatwar.registry.FishingItems.init();
         io.github.sirschrolli.kingdomsatwar.registry.RelicItems.init();
         io.github.sirschrolli.kingdomsatwar.registry.Runes.init();           // seit 3.6.0: die Runenschmiede
+        io.github.sirschrolli.kingdomsatwar.registry.Fortune.init();         // seit 3.6.1: die Wahrsagerin
         ModBlocks.BLOCKS.register(modBus);
         io.github.sirschrolli.kingdomsatwar.registry.ModDataComponents.COMPONENTS.register(modBus);
         ModItems.ITEMS.register(modBus);
@@ -152,6 +153,7 @@ public final class KingdomsAtWar {
         modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.Legends::registerAttributes);
         modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.Legends::registerSpawnPlacements);
         modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.Foes::registerAttributes);
+        modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.Fortune::registerAttributes);
         modBus.addListener(this::commonSetup);
         container.registerConfig(ModConfig.Type.CLIENT, ModClientConfig.SPEC);
         container.registerConfig(ModConfig.Type.SYNCED, ModServerConfig.SPEC);

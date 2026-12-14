@@ -417,6 +417,21 @@ public class ModChestLootProvider implements LootTableSubProvider {
                 .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
                         .add(LootItem.lootTableItem(Items.BOOK).apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.enchantments)))
                         .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.2f))));
+        // das Wahrsagerzelt (3.6.1): Kerzen, Amethyst, Glas, Tinte und Papier, Kräuter, ein paar Münzen; manchmal eine Tarotkarte,
+        // selten eine Kristallkugel
+        LootPool.Builder tarot = LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.35f));
+        for (io.github.sirschrolli.kingdomsatwar.fortune.TarotCard card : io.github.sirschrolli.kingdomsatwar.fortune.TarotCard.values()) {
+            tarot.add(LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.Fortune.card(card).get()));
+        }
+        this.output.accept(ModLootTables.SITE_FORTUNE_TENT, coins(LootTable.lootTable(), 3, 8, 0, 2, 0.0f)
+                .withPool(pool(2, 4, item(Items.CANDLE, 5, 1, 3), item(Items.AMETHYST_SHARD, 5, 1, 4), item(Items.GLASS_BOTTLE, 3, 1, 3),
+                        item(Items.INK_SAC, 3, 1, 2), item(Items.PAPER, 4, 1, 4), item(Items.GLOWSTONE_DUST, 2, 1, 3), item(Items.SUGAR, 2, 1, 2),
+                        item(Items.ALLIUM, 2, 1, 2), item(Items.GOLD_NUGGET, 3, 1, 4), item(Items.BOOK, 2, 1, 1)))
+                .withPool(tarot)
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.Fortune.CRYSTAL_BALL.get()))
+                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.08f))));
         // Hexenbaum: Zutaten der Hexe
         this.output.accept(ModLootTables.SITE_WITCH_TREE, coins(LootTable.lootTable(), 1, 5, 0, 2, 0.05f)
                 .withPool(pool(3, 6, item(Items.GLASS_BOTTLE, 6, 1, 4), item(Items.REDSTONE, 5, 1, 4), item(Items.GLOWSTONE_DUST, 4, 1, 3),

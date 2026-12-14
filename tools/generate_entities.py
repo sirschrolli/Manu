@@ -50,7 +50,7 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               spore_puffer, shroom_walker, fungal_colossus, mycelium_mother,
                               clockwork_soldier, gear_roller, brass_sentinel, clockmaker,
                               basilisk, mimic, kobold, yeti, mammoth, giant_turtle, centaur, truffle_pig, bloodhound,
-                              carrier_pigeon, necromancer, cyclops, wild_hunt, ghost_hound)
+                              carrier_pigeon, necromancer, cyclops, wild_hunt, ghost_hound, fortune_teller)
 from entitygen.paint import paint_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -701,6 +701,11 @@ def main():
                 "Hals (neck), Kopf mit langer Schnauze, Unterkiefer und roten Ohren (head, jaw, ear_<l/r>), Rute mit Nebelspitze (tail, "
                 "tail_tip), lange Läufe (<seite>_front_leg, <seite>_hind_leg, <seite>_hind_shin).",
                 "ghost_hound", ghost_hound.PALETTES, preview)
+    write_model(fortune_teller, "FortuneTellerGeometry", "Geometrie der Wahrsagerin (3.6.1) auf dem Menschen-Skelett: Kopf mit "
+                "Ohrringen (head), Locken als Überlage (hat), Kopftuch mit Knoten und zwei Enden (scarf, scarf_knot, scarf_tail_<l/r>), "
+                "Münzband über der Stirn (coins), lange Haare (long_hair), Bluse mit Schärpe und Quaste (body), Fransentuch (shawl), Rock "
+                "in zwei Lagen (skirt), Arme mit Puffärmeln und Armreifen (<seite>_arm), Beine (<seite>_leg).",
+                "fortune_teller", fortune_teller.PALETTES, preview)
 
 
 # die Gegner der Dungeons (3.2.11): Modul, Klasse, Beschreibung

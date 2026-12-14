@@ -354,6 +354,7 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKEHOUSE.get());
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Smithing.SMITHING_ANVIL.get());
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Runes.RUNE_FORGE.get());   // seit 3.6.0
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Fortune.CRYSTAL_BALL.get());   // seit 3.6.1
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Tailoring.TAILOR_TABLE.get());
         // die Glasbläserei (3.2.14): der Tisch gibt sich selbst, das Fenster sich selbst mit Muster und Farben
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Glassworks.GLASS_BENCH.get());

@@ -23,6 +23,10 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<Long>> WEAKENED_UNTIL = ATTACHMENTS.register("weakened_until",
             () -> AttachmentType.builder(() -> 0L).serialize(Codec.LONG.fieldOf("until")).build());
 
+    /** An welchem Tag der Spieler zuletzt bei der Wahrsagerin eine Karte zog (−1: nie; seit 3.6.1, siehe {@code Tarot}). */
+    public static final Supplier<AttachmentType<Long>> TAROT_DAY = ATTACHMENTS.register("tarot_day",
+            () -> AttachmentType.builder(() -> -1L).serialize(Codec.LONG.fieldOf("day")).copyOnDeath().build());
+
     /** Lage und Zustand der sechs Drachennester (an der Oberwelt). */
     public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.world.LairRecords>> LAIRS = ATTACHMENTS.register("lairs",
             () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.world.LairRecords::new)
