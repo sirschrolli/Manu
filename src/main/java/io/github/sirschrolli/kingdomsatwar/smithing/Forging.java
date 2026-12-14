@@ -127,10 +127,22 @@ public final class Forging {
         }
         int points = session.strikes().stream().mapToInt(Integer::intValue).sum();
         ForgeQuality quality = ForgeRhythm.tier(points);
+        // Meisterschmied (Talentbaum, seit 3.6.2): mitunter gerät ein gelungenes Stück noch eine Güte besser
+        boolean master = quality != ForgeQuality.NONE && quality != ForgeQuality.LEGENDARY
+                && player.getRandom().nextFloat() < io.github.sirschrolli.kingdomsatwar.hero.HeroSkills.masterSmith(player);
+        if (master) {
+            quality = ForgeQuality.values()[quality.ordinal() + 1];
+        }
         ForgeQuality.apply(stack, quality);
-        player.sendOverlayMessage(Component.translatable("block.kingdomsatwar.smithing_anvil.done",
-                Component.translatable("forge_quality.kingdomsatwar." + quality.key()), "★".repeat(quality.stars())).withStyle(quality.color()));
+        player.sendOverlayMessage(Component.translatable(master ? "block.kingdomsatwar.smithing_anvil.master_hand"
+                : "block.kingdomsatwar.smithing_anvil.done", Component.translatable("forge_quality.kingdomsatwar." + quality.key()),
+                "★".repeat(quality.stars())).withStyle(quality.color()));
         ServerLevel level = player.level();
+        if (master) {
+            level.playSound(null, session.anvil(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.0f, 1.3f);
+            level.sendParticles(ParticleTypes.WAX_OFF, session.anvil().getX() + 0.5, session.anvil().getY() + 1.1, session.anvil().getZ() + 0.5,
+                    12, 0.3, 0.2, 0.3, 0.6);
+        }
         level.playSound(null, session.anvil(), SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.8f, 0.6f);
         if (quality.ordinal() >= ForgeQuality.MASTER.ordinal()) {
             level.playSound(null, session.anvil(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 1.2f);

@@ -180,7 +180,7 @@ final class QuestChainShowcase {
         steps.add(Step.server(any -> {
             ServerLevel level = any.getServer().overworld();
             ServerPlayer player = player(any);
-            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(41) + 1200, player.getData(ModAttachments.HERO).talents(), 0));
+            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(41) + 1200, player.getData(ModAttachments.HERO).skills(), 0));
             GuildHerald herald = herald(level);
             if (herald == null) {
                 KingdomsAtWar.LOGGER.info("[Showcase] Kein Gildenherold im Dorf");

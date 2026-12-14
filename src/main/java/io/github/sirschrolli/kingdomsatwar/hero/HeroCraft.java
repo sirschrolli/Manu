@@ -85,6 +85,13 @@ public final class HeroCraft {
             if (random.nextFloat() < HeroLevel.woodExtra(player)) {
                 extra(level, pos, drops, drops.getFirst().getItem().getItem());
             }
+            // Förster (Talentbaum, seit 3.6.2): mitunter liegt ein Setzling dieses Baums dabei
+            if (random.nextFloat() < HeroSkills.forester(player)) {
+                Item sapling = sapling(state);
+                if (sapling != null) {
+                    extra(level, pos, drops, sapling);
+                }
+            }
         } else if (ripe(state)) {
             Item seed = state.getBlock().asItem();
             if (random.nextFloat() < HeroLevel.farmingExtra(player)) {
@@ -136,6 +143,32 @@ public final class HeroCraft {
     private static boolean silkTouch(ServerLevel level, ItemStack tool) {
         Holder<Enchantment> silk = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH);
         return EnchantmentHelper.getItemEnchantmentLevel(silk, tool) > 0;
+    }
+
+    /**
+     * Der Setzling zu einem Stamm (Eiche zu Eichensetzling, Mangrove zu Keimling, Karmesin zu Pilz – auch geschälte Stämme und Holz),
+     * oder null, wenn es keinen gibt.
+     */
+    public static @Nullable Item sapling(BlockState state) {
+        net.minecraft.resources.Identifier id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        String path = id.getPath().replace("stripped_", "");
+        String wood = null;
+        for (String suffix : List.of("_log", "_wood", "_stem", "_hyphae")) {
+            if (path.endsWith(suffix)) {
+                wood = path.substring(0, path.length() - suffix.length());
+                break;
+            }
+        }
+        if (wood == null) {
+            return null;
+        }
+        for (String suffix : List.of("_sapling", "_propagule", "_fungus")) {
+            var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(id.withPath(wood + suffix));
+            if (item.isPresent() && item.get() != net.minecraft.world.item.Items.AIR) {
+                return item.get();
+            }
+        }
+        return null;
     }
 
     /** Eine reife Feldfrucht? */

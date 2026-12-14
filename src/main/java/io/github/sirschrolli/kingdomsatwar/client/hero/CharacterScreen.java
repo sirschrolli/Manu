@@ -1,10 +1,8 @@
 package io.github.sirschrolli.kingdomsatwar.client.hero;
 
-import io.github.sirschrolli.kingdomsatwar.economy.Coins;
 import io.github.sirschrolli.kingdomsatwar.hero.Crystals;
 import io.github.sirschrolli.kingdomsatwar.hero.HeroLevel;
 import io.github.sirschrolli.kingdomsatwar.magic.Mana;
-import io.github.sirschrolli.kingdomsatwar.network.HeroTalentPayload;
 import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,7 +26,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -114,23 +111,17 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
             for (int i = 0; i < this.shown.size(); i++) {
                 HeroLevel.Talent talent = this.shown.get(i);
                 int y = this.top + CARD_Y + i * (CARD_H + CARD_GAP) + 4;
+                // seit 3.6.2 öffnet das Plus den Talentbaum – an dem Knoten, in den der nächste Punkt dieses Talents ginge
                 this.plus.add(this.addRenderableWidget(HeroButton.plus(this.left + RIGHT_X + rw - 16, y,
-                        Component.translatable("gui.kingdomsatwar.character.talent.spend"),
-                        button -> {
-                            // mit Umschalt gleich fünf Punkte (der Server prüft jeden einzeln)
-                            int times = this.minecraft.hasShiftDown() ? 5 : 1;
-                            for (int k = 0; k < times; k++) {
-                                ClientPacketDistributor.sendToServer(new HeroTalentPayload(talent.ordinal()));
-                            }
-                        })));
+                        Component.translatable("gui.kingdomsatwar.character.talent.tree"),
+                        button -> this.minecraft.gui.setScreen(new TalentTreeScreen(talent.pot(), next(talent))))));
             }
         }
         int bx = this.left + 12;
-        Component resetLabel = Component.translatable("gui.kingdomsatwar.character.reset");
-        int resetW = this.font.width(resetLabel) + 12;
-        this.reset = this.addRenderableWidget(HeroButton.small(this.left + RIGHT_X + rw - resetW, this.top + CARD_Y - 16, resetW, 13, resetLabel,
-                button -> ClientPacketDistributor.sendToServer(new HeroTalentPayload(this.pot() == HeroLevel.Pot.CRAFT ? HeroTalentPayload.RESET_CRAFT
-                        : HeroTalentPayload.RESET))));
+        Component treeLabel = Component.translatable("gui.kingdomsatwar.character.tree");
+        int treeW = this.font.width(treeLabel) + 14;
+        this.reset = this.addRenderableWidget(HeroButton.small(this.left + RIGHT_X + rw - treeW, this.top + CARD_Y - 16, treeW, 13, treeLabel,
+                button -> this.minecraft.gui.setScreen(new TalentTreeScreen(this.pot(), null))));
         this.reset.visible = this.tab != Tab.ABILITIES;
         this.addRenderableWidget(HeroButton.text(bx, this.top + HEIGHT - 32, LEFT_W, Component.translatable("gui.kingdomsatwar.character.path"),
                 button -> this.minecraft.gui.setScreen(new HeroPathScreen())));
@@ -139,6 +130,13 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
 
     private HeroLevel.Pot pot() {
         return this.tab == Tab.CRAFT ? HeroLevel.Pot.CRAFT : HeroLevel.Pot.COMBAT;
+    }
+
+    /** Der Knoten im Talentbaum, in den der nächste Punkt dieses Talents ginge: der Grundknoten, ist er voll, die Meisterschaft. */
+    private static io.github.sirschrolli.kingdomsatwar.hero.HeroSkill next(HeroLevel.Talent talent) {
+        var base = io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.base(talent);
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        return player != null && HeroLevel.of(player).rank(base) >= base.max() ? io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.mastery(talent) : base;
     }
 
     /** Wechselt den Reiter (die Karten gleiten neu herein). */
@@ -175,10 +173,15 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
             HeroLevel.Talent talent = this.shown.get(i);
             HeroButton button = this.plus.get(i);
             boolean full = hero.points(talent) >= HeroLevel.MAX_TALENT;
-            button.active = hero.unspent(pot) > 0 && !full;
-            button.setTooltip(Tooltip.create(Component.translatable(full ? "gui.kingdomsatwar.character.talent.full" : hero.unspent(pot) > 0
-                    ? "gui.kingdomsatwar.character.talent.spend" : pot == HeroLevel.Pot.CRAFT ? "gui.kingdomsatwar.character.talent.no_craft"
-                            : "gui.kingdomsatwar.character.talent.no_points", HeroLevel.MAX_TALENT)));
+            var node = next(talent);
+            boolean open = hero.unlocked(node);
+            button.active = hero.unspent(pot) > 0 && !full && open;
+            var parent = node.parent();
+            button.setTooltip(Tooltip.create(!open && parent != null ? Component.translatable("gui.kingdomsatwar.tree.locked", node.need(),
+                    Component.translatable(parent.translationKey()), hero.rank(parent), node.need())
+                    : Component.translatable(full ? "gui.kingdomsatwar.character.talent.full" : hero.unspent(pot) > 0
+                            ? "gui.kingdomsatwar.character.talent.tree" : pot == HeroLevel.Pot.CRAFT ? "gui.kingdomsatwar.character.talent.no_craft"
+                                    : "gui.kingdomsatwar.character.talent.no_points", HeroLevel.MAX_TALENT)));
         }
         for (HeroLevel.Talent talent : HeroLevel.Talent.values()) {
             int points = hero.points(talent);
@@ -188,14 +191,10 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
             }
             this.lastPoints[talent.ordinal()] = points;
         }
-        int cost = HeroLevel.resetCost(hero, pot);
-        boolean affordable = player.hasInfiniteMaterials() || Coins.canAfford(player, cost);
-        this.reset.active = hero.spent(pot) > 0 && affordable;
+        // der Knopf zum Talentbaum (seit 3.6.2; dort wird auch neu verteilt)
         Component spentLine = Component.translatable("gui.kingdomsatwar.character.spent", hero.spent(pot), hero.earned(pot));
-        this.reset.setTooltip(Tooltip.create(hero.spent(pot) == 0 ? Component.translatable("gui.kingdomsatwar.character.reset.none")
-                : spentLine.copy().withStyle(ChatFormatting.GOLD).append(Component.literal("\n")).append(Component.translatable(
-                        pot == HeroLevel.Pot.CRAFT ? "gui.kingdomsatwar.character.reset.hint_craft" : "gui.kingdomsatwar.character.reset.hint",
-                        Coins.format(cost)).withStyle(affordable ? ChatFormatting.WHITE : ChatFormatting.RED))));
+        this.reset.setTooltip(Tooltip.create(spentLine.copy().withStyle(ChatFormatting.GOLD).append(Component.literal("\n"))
+                .append(Component.translatable("gui.kingdomsatwar.character.tree.hint").withStyle(ChatFormatting.WHITE))));
     }
 
     @Override
@@ -726,7 +725,7 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
         g.text(this.font, count, -this.font.width(count), 0, points >= HeroLevel.MAX_TALENT ? HeroGui.GOLD : HeroGui.MUTED, false);
         g.pose().popMatrix();
         if (hover) {
-            g.setTooltipForNextFrame(this.font, this.lines(List.of(
+            List<Component> tip = new ArrayList<>(List.of(
                     Component.translatable(talent.translationKey()).withColor(color & 0xFFFFFF)
                             .append(Component.literal("  " + points + "/" + HeroLevel.MAX_TALENT).withStyle(ChatFormatting.YELLOW)),
                     Component.translatable(talent.translationKey() + ".desc").withStyle(ChatFormatting.GRAY),
@@ -734,8 +733,15 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
                             .withStyle(ChatFormatting.GOLD),
                     Component.translatable("gui.kingdomsatwar.character.talent.now", effect(talent, points)).withStyle(ChatFormatting.YELLOW),
                     Component.translatable("gui.kingdomsatwar.character.talent.max", HeroLevel.MAX_TALENT, effect(talent, HeroLevel.MAX_TALENT))
-                            .withStyle(ChatFormatting.DARK_GRAY))),
-                    mouseX, mouseY);
+                            .withStyle(ChatFormatting.DARK_GRAY)));
+            // seit 3.6.2: Zähigkeit und Bogenschießen öffnen sich erst im Talentbaum
+            var base = io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.base(talent);
+            var parent = base.parent();
+            if (parent != null && !hero.unlocked(base)) {
+                tip.add(Component.translatable("gui.kingdomsatwar.tree.locked", base.need(), Component.translatable(parent.translationKey()),
+                        hero.rank(parent), base.need()).withStyle(ChatFormatting.RED));
+            }
+            g.setTooltipForNextFrame(this.font, this.lines(tip), mouseX, mouseY);
         }
     }
 

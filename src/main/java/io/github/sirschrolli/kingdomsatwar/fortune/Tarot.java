@@ -84,6 +84,10 @@ public final class Tarot {
         ServerLevel level = player.level();
         TarotCard[] all = TarotCard.values();
         TarotCard card = all[level.getRandom().nextInt(all.length)];
+        // Segensglück (Talentbaum, seit 3.6.2): mitunter legt die Hand den Fluch zurück und zieht noch einmal
+        if (!card.blessing() && level.getRandom().nextFloat() < io.github.sirschrolli.kingdomsatwar.hero.HeroSkills.redraw(player)) {
+            card = all[level.getRandom().nextInt(all.length)];
+        }
         bestow(player, card);
         player.setData(ModAttachments.TAROT_DAY, day(level));
         player.getInventory().placeItemBackInInventory(new ItemStack(Fortune.card(card).get()), net.minecraft.util.Prediction.SERVER_ONLY);

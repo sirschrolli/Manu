@@ -73,7 +73,7 @@ public final class ManaHud {
             }
         }
         KnownSpells spells = KnownSpells.of(staff);
-        int cost = Mana.cost(spells.selected(), spells.selectedLevel(), 0.0f);
+        int cost = Mana.cost(player, spells.selected(), spells.selectedLevel(), 0.0f);
         float pulse = 0.5f + 0.5f * Mth.sin(now / 160.0f);
         if (player.hasInfiniteMaterials() || mana + 1.0e-3f >= cost) {
             // was der gewählte Zauber kosten würde

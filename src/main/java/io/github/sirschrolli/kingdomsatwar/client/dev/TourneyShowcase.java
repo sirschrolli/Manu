@@ -793,7 +793,7 @@ final class TourneyShowcase {
         // ein erfahrener Held, die Erfolge des Turniers schon errungen: sonst schöben sich ihre Meldungen und eine neue Heldenstufe
         // mitten ins Turnier
         // (Stufe 6: noch ohne Heldenkraft – deren Zeichen stünde sonst neben der Schnellleiste)
-        HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(6) + 200, player.getData(ModAttachments.HERO).talents(), 0));
+        HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(6) + 200, player.getData(ModAttachments.HERO).skills(), 0));
         for (String path : new String[] {"kingdoms/joust", "kingdoms/unhorse", "kingdoms/tourney", "kingdoms/first_knight", "kingdoms/gold"}) {
             Achievements.grant(player, path);
         }

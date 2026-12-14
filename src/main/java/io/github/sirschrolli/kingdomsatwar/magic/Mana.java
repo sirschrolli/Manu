@@ -97,6 +97,13 @@ public final class Mana {
         return Math.round(base * level * (1.0f + 0.5f * Mth.clamp(charge, 0.0f, 1.0f)));
     }
 
+    /** Was ein Zauber diesen Helden kostet: mit Manafluss (Talentbaum, seit 3.6.2) je Punkt 2 % weniger, mindestens 1. */
+    public static int cost(Player player, Spell spell, int spellLevel, float charge) {
+        int rank = io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.of(player).rank(io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.MANA_FLOW);
+        int full = cost(spell, spellLevel, charge);
+        return rank <= 0 ? full : Math.max(1, Math.round(full * (1.0f - io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.MANA_SAVE * rank)));
+    }
+
     /** Reicht das Mana für diese Kosten? */
     public static boolean has(Player player, int cost) {
         return player.hasInfiniteMaterials() || get(player) + 1.0e-3f >= cost;

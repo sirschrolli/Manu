@@ -92,7 +92,7 @@ final class HeroCraftGameTests {
         helper.getLevel().getServer().getPlayerList().remove(player);
     }
 
-    /** Ein Held auf dieser Stufe mit diesen Punkten in diesen Talenten. */
+    /** Ein Held auf dieser Stufe mit diesen Punkten in diesen Talenten (Grundknoten und Meisterschaft im Talentbaum). */
     private static HeroLevel.Hero with(int level, Object... talentsAndPoints) {
         List<Integer> points = new ArrayList<>();
         for (int i = 0; i < HeroLevel.Talent.values().length; i++) {
@@ -101,7 +101,7 @@ final class HeroCraftGameTests {
         for (int i = 0; i < talentsAndPoints.length; i += 2) {
             points.set(((HeroLevel.Talent) talentsAndPoints[i]).ordinal(), (Integer) talentsAndPoints[i + 1]);
         }
-        return new HeroLevel.Hero(HeroLevel.total(level), points, 0);
+        return HeroLevel.Hero.withTalents(HeroLevel.total(level), points, 0);
     }
 
     private static AABB area(GameTestHelper helper) {
@@ -157,7 +157,8 @@ final class HeroCraftGameTests {
             }
             helper.assertTrue(!HeroLevel.spend(player, HeroLevel.Talent.WOODCUTTING), "Mehr Handwerkspunkte als die Stufe hergibt");
             helper.assertValueEqual(HeroLevel.of(player).unspent(HeroLevel.Pot.COMBAT), HeroLevel.pointsFor(40), "Das Handwerk nimmt Talentpunkte");
-            helper.assertTrue(HeroLevel.spend(player, HeroLevel.Talent.ARCHERY), "Bogenschießen nimmt keinen Talentpunkt");
+            helper.assertTrue(!HeroLevel.spend(player, HeroLevel.Talent.ARCHERY), "Bogenschießen ist ohne zehn Punkte Gewandtheit offen");
+            helper.assertTrue(HeroLevel.spend(player, HeroLevel.Talent.STRENGTH), "Stärke nimmt keinen Talentpunkt");
             helper.assertValueEqual(HeroLevel.of(player).unspent(HeroLevel.Pot.CRAFT), 0, "Ein Kampftalent nimmt Handwerkspunkte");
             // neu verteilen: nur der Topf des Handwerks (eine Silbermünze je Punkt)
             player.getInventory().add(new ItemStack(ModItems.GOLD_COIN.get(), 9));
@@ -165,7 +166,7 @@ final class HeroCraftGameTests {
                     "Preis des Neuverteilens im Handwerk");
             helper.assertTrue(HeroLevel.reset(player, HeroLevel.Pot.CRAFT), "Handwerk neu verteilen geht nicht");
             hero = HeroLevel.of(player);
-            helper.assertTrue(hero.spent(HeroLevel.Pot.CRAFT) == 0 && hero.points(HeroLevel.Talent.ARCHERY) == 1,
+            helper.assertTrue(hero.spent(HeroLevel.Pot.CRAFT) == 0 && hero.points(HeroLevel.Talent.STRENGTH) == 1,
                     "Neu verteilen im Handwerk nimmt auch Kampftalente zurück");
             // ein Held von vor 1.11 mit Punkten in der Angelkunst: seine Talentpunkte sind wieder frei
             HeroLevel.set(player, with(320, HeroLevel.Talent.STRENGTH, 30, HeroLevel.Talent.FISHING, 26));

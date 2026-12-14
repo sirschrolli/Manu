@@ -13,6 +13,8 @@ final class SmithingLang {
                 "Halte eine Waffe, ein Werkzeug oder eine Rüstung in der Hand – und etwas von ihrem Material.");
         text.add("block.kingdomsatwar.smithing_anvil.material", "To forge this you need: %s", "Zum Schmieden brauchst du: %s");
         text.add("block.kingdomsatwar.smithing_anvil.done", "Forged: %s %s", "Geschmiedet: %s %s");
+        text.add("block.kingdomsatwar.smithing_anvil.master_hand", "✦ A master's hand – one quality better: %s %s",
+                "✦ Meisterhand – eine Güte besser: %s %s");
         text.add("forge_quality.kingdomsatwar.none", "Plain", "Schlicht");
         text.add("forge_quality.kingdomsatwar.solid", "Solid", "Solide");
         text.add("forge_quality.kingdomsatwar.fine", "Fine", "Fein");

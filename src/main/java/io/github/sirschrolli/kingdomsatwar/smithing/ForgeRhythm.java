@@ -49,8 +49,19 @@ public final class ForgeRhythm {
 
     /** Wie gut ein Schlag mit dem Zeiger bei {@code marker} trifft. */
     public static int rating(float marker, float zone, int strike) {
+        return rating(marker, zone, strike, 1.0f);
+    }
+
+    /** Wie oben, die Zone {@code widen}-mal so breit (Schmiedekunst, {@link #widen}). */
+    public static int rating(float marker, float zone, int strike, float widen) {
         float off = Math.abs(marker - zone);
-        return off <= perfectHalf(strike) ? PERFECT : off <= goodHalf(strike) ? GOOD : MISS;
+        return off <= perfectHalf(strike) * widen ? PERFECT : off <= goodHalf(strike) * widen ? GOOD : MISS;
+    }
+
+    /** Schmiedekunst (Talentbaum, seit 3.6.2): um welchen Faktor die Zonen dieses Schmieds breiter sind (je Punkt 3 %). */
+    public static float widen(net.minecraft.world.entity.player.Player player) {
+        int rank = io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.of(player).rank(io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.SMITHING);
+        return 1.0f + io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.SMITH_ZONE * rank;
     }
 
     /** Die Güte aus den Punkten aller fünf Schläge. */

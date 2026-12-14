@@ -96,7 +96,13 @@ public class ForgeScreen extends Screen {
         this.session = session;
         this.hand = hand;
         this.seed = seed;
+        // Schmiedekunst aus dem Talentbaum (seit 3.6.2): breitere Zonen
+        net.minecraft.world.entity.player.Player player = net.minecraft.client.Minecraft.getInstance().player;
+        this.widen = player == null ? 1.0f : ForgeRhythm.widen(player);
     }
+
+    /** Um welchen Faktor die Zonen breiter sind (Schmiedekunst). */
+    private final float widen;
 
     /** Für Vorführungen: schlägt von selbst, jeweils so gut wie {@code plan} (0 daneben, 1 gut, 2 meisterhaft). */
     public ForgeScreen auto(int... plan) {
@@ -177,11 +183,11 @@ public class ForgeScreen extends Screen {
             int want = this.auto[this.strike];
             float speed = ForgeRhythm.speed(this.strike);
             if (want == ForgeRhythm.MISS) {
-                if (this.strikeTime > 0.3f && ForgeRhythm.rating(this.marker(), this.zone(), this.strike) == ForgeRhythm.MISS) {
+                if (this.strikeTime > 0.3f && ForgeRhythm.rating(this.marker(), this.zone(), this.strike, this.widen) == ForgeRhythm.MISS) {
                     this.hit();
                 }
             } else {
-                float target = want == ForgeRhythm.PERFECT ? this.zone() : this.zone() + ForgeRhythm.goodHalf(this.strike) * 0.75f;
+                float target = want == ForgeRhythm.PERFECT ? this.zone() : this.zone() + ForgeRhythm.goodHalf(this.strike) * this.widen * 0.75f;
                 if (this.strikeTime * speed >= target) {
                     this.strikeTime = target / speed;
                     this.hit();
@@ -195,7 +201,7 @@ public class ForgeScreen extends Screen {
             return;
         }
         float marker = ForgeRhythm.marker(this.strikeTime, this.strike);
-        int rating = ForgeRhythm.rating(marker, this.zone(), this.strike);
+        int rating = ForgeRhythm.rating(marker, this.zone(), this.strike, this.widen);
         this.lastMarker = marker;
         this.results[this.strike] = rating;
         if (this.session > 0) {
@@ -370,10 +376,10 @@ public class ForgeScreen extends Screen {
         if (this.strike < ForgeRhythm.STRIKES && this.age >= INTRO) {
             float zone = this.zone();
             int s = this.strike;
-            int g0 = cx + Math.round((zone - ForgeRhythm.goodHalf(s)) * CHANNEL_W);
-            int g1 = cx + Math.round((zone + ForgeRhythm.goodHalf(s)) * CHANNEL_W);
-            int p0 = cx + Math.round((zone - ForgeRhythm.perfectHalf(s)) * CHANNEL_W);
-            int p1 = cx + Math.round((zone + ForgeRhythm.perfectHalf(s)) * CHANNEL_W);
+            int g0 = cx + Math.round((zone - ForgeRhythm.goodHalf(s) * this.widen) * CHANNEL_W);
+            int g1 = cx + Math.round((zone + ForgeRhythm.goodHalf(s) * this.widen) * CHANNEL_W);
+            int p0 = cx + Math.round((zone - ForgeRhythm.perfectHalf(s) * this.widen) * CHANNEL_W);
+            int p1 = cx + Math.round((zone + ForgeRhythm.perfectHalf(s) * this.widen) * CHANNEL_W);
             float pulse = 0.75f + 0.25f * Mth.sin(this.age * 6.0f);
             g.fill(g0, y + 4, g1, y + 14, ARGB.color(Math.round(150 * pulse), 90, 180, 96));
             g.fill(p0, y + 4, p1, y + 14, ARGB.color(Math.round(235 * pulse), 255, 204, 64));

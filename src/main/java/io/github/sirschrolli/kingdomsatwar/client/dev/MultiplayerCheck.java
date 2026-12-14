@@ -296,7 +296,7 @@ public final class MultiplayerCheck {
         STEPS.add(Step.screenshot("mp_held"));
         STEPS.add(Step.once(minecraft -> ClientPacketDistributor.sendToServer(new HeroTalentPayload(0))));
         barrier("Talent");
-        STEPS.add(waitFor("Talentpunkt kommt zurück", minecraft -> minecraft.player.getData(ModAttachments.HERO).talents().stream()
+        STEPS.add(waitFor("Talentpunkt kommt zurück", minecraft -> minecraft.player.getData(ModAttachments.HERO).skills().stream()
                 .anyMatch(points -> points > 0), 200));
         STEPS.add(pause(5));
         STEPS.add(Step.screenshot("mp_held_talent"));

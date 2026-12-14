@@ -333,7 +333,7 @@ final class HeroGameTests {
         }
         helper.assertValueEqual(HeroLevel.levelFor(Integer.MAX_VALUE / 2), HeroLevel.MAX_LEVEL, "höchste Heldenstufe");
         HeroLevel.Hero hero = new HeroLevel.Hero(HeroLevel.total(40), List.of(3, 2), 0);
-        helper.assertValueEqual(hero.talents().size(), HeroLevel.Talent.values().length, "Talente werden aufgefüllt");
+        helper.assertValueEqual(hero.skills().size(), io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.values().length, "Knoten werden aufgefüllt");
         helper.assertValueEqual(HeroLevel.pointsFor(40), 15 + 2 * HeroLevel.RANK_BONUS, "Talentpunkte auf Stufe 40");
         helper.assertValueEqual(hero.unspent(), HeroLevel.pointsFor(40) - 5, "freie Talentpunkte auf Stufe 40");
         helper.assertValueEqual(HeroLevel.MAX_LEVEL, 500, "höchste Heldenstufe (seit 1.9.1)");
@@ -402,6 +402,24 @@ final class HeroGameTests {
         net.minecraft.nbt.Tag again = HeroLevel.Hero.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, oldHero).getOrThrow();
         helper.assertValueEqual(HeroLevel.Hero.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, again).getOrThrow().experience(), oldHero.experience(),
                 "umgerechneter Held wird beim Laden nicht noch einmal umgerechnet");
+        // seit 3.6.2: frei verteilte Talentpunkte von vor dem Talentbaum kommen beim Laden zurück, Stufe und Erfahrung bleiben
+        net.minecraft.nbt.CompoundTag freeTag = new net.minecraft.nbt.CompoundTag();
+        freeTag.putInt("experience", HeroLevel.total(120));
+        freeTag.putInt("curve", HeroLevel.CURVE_VERSION);
+        freeTag.putInt("discoveries", 9);
+        net.minecraft.nbt.ListTag talentTag = new net.minecraft.nbt.ListTag();
+        for (int points : new int[] {12, 3, 0, 8, 0, 4, 6}) {
+            talentTag.add(net.minecraft.nbt.IntTag.valueOf(points));
+        }
+        freeTag.put("talents", talentTag);
+        HeroLevel.Hero freeHero = HeroLevel.Hero.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, freeTag).getOrThrow();
+        helper.assertTrue(freeHero.spent() == 0 && freeHero.spent(HeroLevel.Pot.CRAFT) == 0 && freeHero.level() == 120 && freeHero.discoveries() == 9,
+                "Held von vor dem Talentbaum nach dem Laden: " + freeHero);
+        HeroLevel.Hero treeHero = HeroLevel.Hero.withTalents(HeroLevel.total(120), List.of(12, 3), 9)
+                .with(io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.CRITICAL, 2);
+        net.minecraft.nbt.Tag treeTag = HeroLevel.Hero.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, treeHero).getOrThrow();
+        helper.assertValueEqual(HeroLevel.Hero.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, treeTag).getOrThrow(), treeHero,
+                "ein Held mit Talentbaum wird genau so geladen, wie er gespeichert wurde");
         // Ränge und ihre Punkte
         helper.assertValueEqual(HeroLevel.Rank.of(1), HeroLevel.Rank.SQUIRE, "Rang auf Stufe 1");
         helper.assertValueEqual(HeroLevel.Rank.of(19), HeroLevel.Rank.SQUIRE, "Rang auf Stufe 19");
@@ -425,6 +443,15 @@ final class HeroGameTests {
         helper.assertValueEqual(HeroLevel.pointsFor(500), 199 + 10 * HeroLevel.RANK_BONUS, "Talentpunkte auf Stufe 500 (wie bisher auf 200)");
         helper.assertTrue(HeroLevel.pointsFor(HeroLevel.MAX_LEVEL) < HeroLevel.Talent.of(HeroLevel.Pot.COMBAT).size() * HeroLevel.MAX_TALENT,
                 "mit allen Punkten ließe sich jedes Kampftalent meistern");
+        // der Talentbaum (3.6.2) fasst in beiden Töpfen mehr, als der ganze Weg hergibt – man muss wählen
+        for (HeroLevel.Pot pot : HeroLevel.Pot.values()) {
+            int room = 0;
+            for (var skill : io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.of(pot)) {
+                room += skill.max();
+            }
+            int all = pot == HeroLevel.Pot.COMBAT ? HeroLevel.pointsFor(HeroLevel.MAX_LEVEL) : HeroLevel.craftPointsFor(HeroLevel.MAX_LEVEL);
+            helper.assertTrue(room > all, "der Baum " + pot + " fasst nur " + room + " von " + all + " Punkten");
+        }
         helper.succeed();
     }
 
@@ -454,17 +481,24 @@ final class HeroGameTests {
             helper.assertValueEqual(HeroLevel.craftPointsFor(19), HeroLevel.Talent.of(HeroLevel.Pot.CRAFT).size(),
                     "Handwerkspunkte auf Stufe 19 (je Handwerk einer)");
             helper.assertValueEqual(player.totalExperience, vanilla, "die Minecraft-Erfahrung darf sich nicht ändern");
-            for (HeroLevel.Talent talent : HeroLevel.Talent.values()) {
-                helper.assertTrue(HeroLevel.spend(player, talent), "Punkt für " + talent + " geht nicht");
+            // seit 3.6.2 ein Baum: zuerst je ein Punkt in den Anfang jedes Asts, die Knoten darunter sind noch zu
+            for (var skill : io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.values()) {
+                if (skill.parent() == null) {
+                    helper.assertTrue(HeroLevel.spend(player, skill), "Punkt für " + skill + " geht nicht");
+                }
             }
+            helper.assertTrue(!HeroLevel.spend(player, io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.TOUGHNESS),
+                    "Zähigkeit ist ohne zehn Punkte Lebenskraft schon offen");
+            helper.assertTrue(HeroLevel.spend(player, HeroLevel.Talent.VITALITY) && HeroLevel.spend(player, HeroLevel.Talent.VITALITY),
+                    "die letzten Punkte in die Lebenskraft");
             helper.assertTrue(!HeroLevel.spend(player, HeroLevel.Talent.STRENGTH), "mehr Punkte als die Stufe hergibt");
             helper.assertTrue(!HeroLevel.spend(player, HeroLevel.Talent.MINING), "mehr Handwerkspunkte als die Stufe hergibt");
             double might = HeroLevel.levelDamage(19);
             helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - (damage + 0.3 + might)) < 1.0e-6, "Stärke");
-            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MAX_HEALTH) - (health + 1.0 + HeroLevel.levelHealth(19))) < 1.0e-6,
+            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MAX_HEALTH) - (health + 3.0 + HeroLevel.levelHealth(19))) < 1.0e-6,
                     "Lebenskraft");
             helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - speed * 1.0125) < 1.0e-6, "Gewandtheit");
-            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ARMOR) - (armor + 0.4)) < 1.0e-6, "Zähigkeit");
+            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ARMOR) - armor) < 1.0e-6, "Zähigkeit ohne Punkt");
             helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.LUCK) - (luck + 0.2)) < 1.0e-6, "Glück");
             helper.assertTrue(Math.abs(Mana.maxFor(player) - (mana + 8.0f + HeroLevel.levelMana(19))) < 1.0e-3f, "Zauberkunst");
             helper.assertTrue(Math.abs(HeroLevel.fishingHaste(player) - 0.015f) < 1.0e-6f && Math.abs(HeroLevel.fishingZone(player) - 0.01f) < 1.0e-6f,
@@ -588,6 +622,10 @@ final class HeroGameTests {
                     "nach dem Zurückgeben: " + hero);
             HeroLevel.set(player, new HeroLevel.Hero(xp, List.of(5, 5, 3, 0, 0, 0), 4));
             helper.assertTrue(!HeroLevel.settle(player) && HeroLevel.of(player).spent() == 13, "passende Verteilung wurde angetastet");
+            // seit 3.6.2: Punkte in einem Knoten, der gar nicht offen ist (Zähigkeit ohne zehn Punkte Lebenskraft), kommen auch zurück
+            HeroLevel.set(player, HeroLevel.Hero.withTalents(xp, List.of(0, 2, 0, 3, 0, 0), 4));
+            helper.assertTrue(!HeroLevel.of(player).valid(HeroLevel.Pot.COMBAT), "Zähigkeit ohne Lebenskraft gilt als richtig verteilt");
+            helper.assertTrue(HeroLevel.settle(player) && HeroLevel.of(player).spent() == 0, "Punkte in einem verschlossenen Knoten bleiben");
             HeroLevel.set(player, HeroLevel.Hero.NONE);
             helper.succeed();
         } finally {
@@ -790,7 +828,7 @@ final class HeroGameTests {
             helper.assertTrue(Math.abs(Mana.maxFor(player) - (mana + 298.0f)) < 1.0e-3f, "Heldenkraft: Mana " + Mana.maxFor(player));
             helper.assertTrue(Math.abs(HeroLevel.manaRegenFactor(player) - (1.0f + HeroLevel.levelRegen(375))) < 1.0e-4f, "Heldenkraft: Erholung");
             // Meisterschaft: Gewandtheit 30 Punkte = 25 % + 10 · 0,5 %; Zähigkeit 30 Punkte = 12 Rüstung und 2,5 Härte
-            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(375), List.of(0, 0, 30, 30, 0, 0), 0));
+            HeroLevel.set(player, HeroLevel.Hero.withTalents(HeroLevel.total(375), List.of(0, 0, 30, 30, 0, 0), 0));
             helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - speed * 1.30) < 1.0e-6,
                     "Gewandtheit in der Meisterschaft: " + player.getAttributeValue(Attributes.MOVEMENT_SPEED) / speed);
             helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ARMOR_TOUGHNESS) - (toughness + 5.0 + 2.5)) < 1.0e-6,

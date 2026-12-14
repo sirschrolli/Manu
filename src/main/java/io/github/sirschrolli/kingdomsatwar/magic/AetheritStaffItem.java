@@ -209,7 +209,7 @@ public class AetheritStaffItem extends Item {
         if (player.getCooldowns().isOnCooldown(staff) || !spell.canCast(level, player, spellLevel)) {
             return false;
         }
-        int cost = Mana.cost(spell, spellLevel, charge);
+        int cost = Mana.cost(player, spell, spellLevel, charge);
         if (!Mana.has(player, cost)) {
             if (level instanceof ServerLevel server) {
                 server.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.6f, 1.8f);

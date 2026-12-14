@@ -30,6 +30,14 @@ public class RuneForgeMenu extends AbstractContainerMenu {
     private static final int INVENTORY = 3;
     /** Was das Einsetzen kostet (Erfahrungsstufen). */
     public static final int COST = 5;
+    /** So wenig kostet es höchstens mit Runenkunde (Talentbaum, seit 3.6.2). */
+    public static final int MIN_COST = 2;
+
+    /** Was das Einsetzen diesen Helden kostet: je Punkt Runenkunde eine Stufe weniger, nie unter {@value #MIN_COST}. */
+    public static int cost(Player player) {
+        int rank = io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.of(player).rank(io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.RUNE_LORE);
+        return Math.max(MIN_COST, COST - io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.RUNE_LEVELS * rank);
+    }
 
     // Lage der Fächer im Fenster (siehe RuneForgeScreen)
     public static final int ITEM_X = 27;
@@ -92,7 +100,7 @@ public class RuneForgeMenu extends AbstractContainerMenu {
 
             @Override
             public boolean mayPickup(Player player) {
-                return this.hasItem() && (player.hasInfiniteMaterials() || player.experienceLevel >= COST);
+                return this.hasItem() && (player.hasInfiniteMaterials() || player.experienceLevel >= cost(player));
             }
 
             @Override
@@ -146,7 +154,7 @@ public class RuneForgeMenu extends AbstractContainerMenu {
         if (container == this.input) {
             ItemStack out = forge(this.input.getItem(ITEM), this.input.getItem(RUNE));
             this.result.setItem(0, out);
-            this.cost.set(out.isEmpty() ? 0 : COST);
+            this.cost.set(out.isEmpty() ? 0 : cost(this.player));
             this.broadcastChanges();
         }
     }
@@ -154,7 +162,7 @@ public class RuneForgeMenu extends AbstractContainerMenu {
     /** Herausgenommen: Erfahrung und Runenstein sind fort, das alte Stück auch; es klingt und funkelt. */
     private void take(Player player, ItemStack stack) {
         if (!player.hasInfiniteMaterials()) {
-            player.giveExperienceLevels(-COST);
+            player.giveExperienceLevels(-cost(player));
         }
         this.input.setItem(ITEM, ItemStack.EMPTY);
         this.input.removeItem(RUNE, 1);

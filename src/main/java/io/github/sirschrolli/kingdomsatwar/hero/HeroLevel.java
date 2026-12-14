@@ -458,36 +458,103 @@ public final class HeroLevel {
     }
 
     /**
-     * Was der Held gesammelt hat: Heldenerfahrung, die Punkte in jedem Talent (in der Reihenfolge von {@link Talent}) und
-     * wie viele Biome er schon entdeckt hat.
+     * Was der Held gesammelt hat: Heldenerfahrung, die Punkte in jedem Knoten des Talentbaums (in der Reihenfolge von
+     * {@link HeroSkill}; seit 3.6.2 – zuvor die Punkte der Talente) und wie viele Biome er schon entdeckt hat.
      */
-    public record Hero(int experience, List<Integer> talents, int discoveries) {
-        public static final Hero NONE = new Hero(0, List.of(0, 0, 0, 0, 0, 0), 0);
-        /** Gespeichert mit der Fassung der Stufenkurve; ältere Helden werden beim Laden auf die neue Kurve umgerechnet. */
+    public record Hero(int experience, List<Integer> skills, int discoveries) {
+        public static final Hero NONE = new Hero(0, List.of(), 0);
+        /**
+         * Gespeichert mit der Fassung der Stufenkurve; ältere Helden werden beim Laden auf die neue Kurve umgerechnet. Helden von vor
+         * dem Talentbaum (frei verteilte Talentpunkte unter {@code talents}) bekommen ihre Punkte zurück und verteilen im Baum neu.
+         */
         public static final Codec<Hero> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.optionalFieldOf("experience", 0).forGetter(Hero::experience),
-                Codec.INT.listOf().optionalFieldOf("talents", List.of()).forGetter(Hero::talents),
+                Codec.INT.listOf().optionalFieldOf("skills").forGetter(h -> java.util.Optional.of(h.skills())),
+                Codec.INT.listOf().optionalFieldOf("talents", List.of()).forGetter(h -> List.of()),
                 Codec.INT.optionalFieldOf("discoveries", 0).forGetter(Hero::discoveries),
-                Codec.INT.optionalFieldOf("curve", 1).forGetter(h -> CURVE_VERSION)).apply(i,
-                (experience, talents, discoveries, curve) -> curve < CURVE_VERSION ? upgraded(new Hero(upgrade(curve, experience), talents,
-                        discoveries)) : new Hero(experience, talents, discoveries)));
+                Codec.INT.optionalFieldOf("curve", 1).forGetter(h -> CURVE_VERSION)).apply(i, Hero::load));
         public static final StreamCodec<ByteBuf, Hero> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, Hero::experience,
-                ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(Talent.values().length)), Hero::talents,
+                ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(HeroSkill.values().length)), Hero::skills,
                 ByteBufCodecs.VAR_INT, Hero::discoveries,
                 Hero::new);
 
         public Hero {
-            List<Integer> fixed = new ArrayList<>(talents);
-            while (fixed.size() < Talent.values().length) {
+            List<Integer> fixed = new ArrayList<>(skills);
+            while (fixed.size() < HeroSkill.values().length) {
                 fixed.add(0);
             }
-            talents = List.copyOf(fixed.subList(0, Talent.values().length).stream().map(p -> Mth.clamp(p, 0, MAX_TALENT)).toList());
+            List<Integer> clamped = new ArrayList<>();
+            for (HeroSkill skill : HeroSkill.values()) {
+                clamped.add(Mth.clamp(fixed.get(skill.ordinal()), 0, skill.max()));
+            }
+            skills = List.copyOf(clamped);
             experience = Math.max(0, experience);
         }
 
+        private static Hero load(int experience, java.util.Optional<List<Integer>> skills, List<Integer> oldTalents, int discoveries, int curve) {
+            Hero hero = new Hero(curve < CURVE_VERSION ? upgrade(curve, experience) : experience, skills.orElse(List.of()), discoveries);
+            if (curve < CURVE_VERSION) {
+                upgraded(hero);
+            }
+            if (skills.isEmpty() && oldTalents.stream().anyMatch(p -> p > 0)) {
+                refunded(hero);
+            }
+            return hero;
+        }
+
+        /**
+         * Ein Held mit Punkten in den alten Talenten (Vorführungen, Tests): je Talent die ersten zwanzig in den Grundknoten, der Rest in
+         * die Meisterschaft – ohne auf die Vorgänger im Baum zu achten.
+         */
+        public static Hero withTalents(int experience, List<Integer> talents, int discoveries) {
+            List<Integer> list = new ArrayList<>();
+            for (int i = 0; i < HeroSkill.values().length; i++) {
+                list.add(0);
+            }
+            for (Talent talent : Talent.values()) {
+                int p = talent.ordinal() < talents.size() ? Mth.clamp(talents.get(talent.ordinal()), 0, MAX_TALENT) : 0;
+                list.set(HeroSkill.base(talent).ordinal(), Math.min(p, MASTERY));
+                list.set(HeroSkill.mastery(talent).ordinal(), Math.max(0, p - MASTERY));
+            }
+            return new Hero(experience, list, discoveries);
+        }
+
+        /** Die Punkte in einem Knoten. */
+        public int rank(HeroSkill skill) {
+            return this.skills.get(skill.ordinal());
+        }
+
+        /** Ist dieser Knoten offen (hat sein Vorgänger genug Punkte)? */
+        public boolean unlocked(HeroSkill skill) {
+            HeroSkill parent = skill.parent();
+            return parent == null || this.rank(parent) >= skill.need();
+        }
+
+        /** Stehen alle Punkte dieses Topfs in offenen Knoten (sonst stimmt etwas nicht – siehe {@link HeroLevel#settle})? */
+        public boolean valid(Pot pot) {
+            for (HeroSkill skill : HeroSkill.values()) {
+                if (skill.pot() == pot && this.rank(skill) > 0 && !this.unlocked(skill)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /** Die Punkte eines alten Talents: Grundknoten und Meisterschaft zusammen (0 bis 40). */
         public int points(Talent talent) {
-            return this.talents.get(talent.ordinal());
+            return this.rank(HeroSkill.base(talent)) + this.rank(HeroSkill.mastery(talent));
+        }
+
+        /** Die Punkte in einem Ast. */
+        public int points(HeroSkill.Branch branch) {
+            int sum = 0;
+            for (HeroSkill skill : HeroSkill.values()) {
+                if (skill.branch() == branch) {
+                    sum += this.rank(skill);
+                }
+            }
+            return sum;
         }
 
         public int level() {
@@ -502,9 +569,9 @@ public final class HeroLevel {
         /** Verteilte Punkte eines Topfs. */
         public int spent(Pot pot) {
             int sum = 0;
-            for (Talent talent : Talent.values()) {
-                if (talent.pot() == pot) {
-                    sum += this.points(talent);
+            for (HeroSkill skill : HeroSkill.values()) {
+                if (skill.pot() == pot) {
+                    sum += this.rank(skill);
                 }
             }
             return sum;
@@ -540,18 +607,19 @@ public final class HeroLevel {
             return Math.max(0, this.earned(pot) - this.spent(pot));
         }
 
-        Hero with(Talent talent, int points) {
-            List<Integer> list = new ArrayList<>(this.talents);
-            list.set(talent.ordinal(), points);
+        /** Derselbe Held mit {@code points} Punkten in diesem Knoten. */
+        public Hero with(HeroSkill skill, int points) {
+            List<Integer> list = new ArrayList<>(this.skills);
+            list.set(skill.ordinal(), points);
             return new Hero(this.experience, list, this.discoveries);
         }
 
         /** Derselbe Held mit leerem Topf (alle Punkte dieses Topfs zurück). */
         Hero without(Pot pot) {
-            List<Integer> list = new ArrayList<>(this.talents);
-            for (Talent talent : Talent.values()) {
-                if (talent.pot() == pot) {
-                    list.set(talent.ordinal(), 0);
+            List<Integer> list = new ArrayList<>(this.skills);
+            for (HeroSkill skill : HeroSkill.values()) {
+                if (skill.pot() == pot) {
+                    list.set(skill.ordinal(), 0);
                 }
             }
             return new Hero(this.experience, list, this.discoveries);
@@ -664,6 +732,16 @@ public final class HeroLevel {
         return hero;
     }
 
+    /** Helden von vor dem Talentbaum (3.6.2), deren frei verteilte Punkte beim Laden zurückgegeben wurden. */
+    private static final Set<Hero> REFUNDED = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
+    private static Hero refunded(Hero hero) {
+        synchronized (REFUNDED) {
+            REFUNDED.add(hero);
+        }
+        return hero;
+    }
+
     /**
      * Kraftstufen bis Heldenstufe {@code level}: 0 auf Stufe 1, {@value #MIGHT_STEPS} auf Stufe {@value #MAX_LEVEL} – etwa
      * eine alle zweieinhalb Stufen.
@@ -732,7 +810,7 @@ public final class HeroLevel {
             return;
         }
         int before = hero.level();
-        Hero next = new Hero((int) Math.min(cap, (long) hero.experience() + amount), hero.talents(), hero.discoveries());
+        Hero next = new Hero((int) Math.min(cap, (long) hero.experience() + amount), hero.skills(), hero.discoveries());
         player.setData(ModAttachments.HERO, next);
         if (next.level() > before) {
             celebrate(player, before, next.level());
@@ -966,7 +1044,7 @@ public final class HeroLevel {
         next.add(biome);
         player.setData(ModAttachments.HERO_BIOMES, List.copyOf(next));
         Hero hero = of(player);
-        player.setData(ModAttachments.HERO, new Hero(hero.experience(), hero.talents(), next.size()));
+        player.setData(ModAttachments.HERO, new Hero(hero.experience(), hero.skills(), next.size()));
         if (seen.isEmpty()) {
             return; // das Biom, in dem er erwacht, ist keine Entdeckung
         }
@@ -977,17 +1055,53 @@ public final class HeroLevel {
 
     // ------------------------------------------------------------------------------------------------ Talente
 
-    /** Einen Talentpunkt in {@code talent} stecken (wenn noch einer frei ist und das Talent nicht voll). */
-    public static boolean spend(ServerPlayer player, Talent talent) {
+    /** Warum ein Punkt nicht in einen Knoten passt (oder {@code null}, wenn er passt). */
+    public static String blocked(Hero hero, HeroSkill skill) {
+        if (!hero.unlocked(skill)) {
+            return "locked";
+        }
+        if (hero.rank(skill) >= skill.max()) {
+            return "full";
+        }
+        if (hero.unspent(skill.pot()) <= 0) {
+            return "no_points";
+        }
+        return null;
+    }
+
+    /**
+     * Einen Talentpunkt in einen Knoten des Talentbaums stecken (seit 3.6.2): nur, wenn noch einer frei ist, der Knoten nicht voll
+     * ist und sein Vorgänger genug Punkte hat – tiefer im Baum geht es erst weiter, wenn man in diese Richtung gelevelt hat.
+     */
+    public static boolean spend(ServerPlayer player, HeroSkill skill) {
         Hero hero = of(player);
-        if (hero.unspent(talent.pot()) <= 0 || hero.points(talent) >= MAX_TALENT) {
+        if (blocked(hero, skill) != null) {
             return false;
         }
-        player.setData(ModAttachments.HERO, hero.with(talent, hero.points(talent) + 1));
+        boolean opens = false;
+        Hero next = hero.with(skill, hero.rank(skill) + 1);
+        for (HeroSkill child : skill.children()) {
+            opens |= !hero.unlocked(child) && next.unlocked(child);
+        }
+        player.setData(ModAttachments.HERO, next);
         apply(player);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.6f,
                 1.3f);
+        if (opens) {
+            // ein neuer Weg im Baum ist frei
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS,
+                    0.9f, 1.2f);
+        }
         return true;
+    }
+
+    /**
+     * Einen Talentpunkt in ein altes Talent stecken: in den Grundknoten, ist der voll, in die Meisterschaft (Befehle, Tests und
+     * Vorführungen; im Spiel geht es über den Baum).
+     */
+    public static boolean spend(ServerPlayer player, Talent talent) {
+        HeroSkill base = HeroSkill.base(talent);
+        return of(player).rank(base) < base.max() ? spend(player, base) : spend(player, HeroSkill.mastery(talent));
     }
 
     /** Was das Neuverteilen der Kampftalente kostet (in Bronze). */
@@ -1028,7 +1142,7 @@ public final class HeroLevel {
     public static void setExperience(ServerPlayer player, int experience) {
         Hero hero = of(player);
         int before = hero.level();
-        Hero next = new Hero(Mth.clamp(experience, 0, total(MAX_LEVEL)), hero.talents(), hero.discoveries());
+        Hero next = new Hero(Mth.clamp(experience, 0, total(MAX_LEVEL)), hero.skills(), hero.discoveries());
         player.setData(ModAttachments.HERO, next);
         if (next.level() > before) {
             celebrate(player, before, next.level());
@@ -1172,6 +1286,10 @@ public final class HeroLevel {
     private static final Identifier LEVEL_DAMAGE_ID = KingdomsAtWar.id("hero_level_damage");
     private static final Identifier LEVEL_TOUGHNESS_ID = KingdomsAtWar.id("hero_level_toughness");
     private static final Identifier MASTERY_TOUGHNESS_ID = KingdomsAtWar.id("hero_toughness_mastery");
+    /** Kennungen der Knoten Standhaft, Leichtfuß und Seefahrer (seit 3.6.2). */
+    private static final Identifier STEADFAST_ID = KingdomsAtWar.id("hero_steadfast");
+    private static final Identifier FEATHERFALL_ID = KingdomsAtWar.id("hero_featherfall");
+    private static final Identifier SEAFARER_ID = KingdomsAtWar.id("hero_seafarer");
 
     /**
      * Gehört diese Steigerung des Schadens dem Helden selbst – der Heldenkraft seiner Stufe oder dem Talent Stärke? (Seit 2.2.4:
@@ -1200,6 +1318,13 @@ public final class HeroLevel {
                 AttributeModifier.Operation.ADD_VALUE);
         modifier(player, Attributes.LUCK, Talent.FORTUNE.modifierId(), Talent.FORTUNE.value(hero.points(Talent.FORTUNE)),
                 AttributeModifier.Operation.ADD_VALUE);
+        // die neuen Knoten des Talentbaums (seit 3.6.2), die einfach Werte heben
+        modifier(player, Attributes.KNOCKBACK_RESISTANCE, STEADFAST_ID, HeroSkill.STEADFAST_RESIST * hero.rank(HeroSkill.STEADFAST),
+                AttributeModifier.Operation.ADD_VALUE);
+        modifier(player, Attributes.FALL_DAMAGE_MULTIPLIER, FEATHERFALL_ID, -HeroSkill.FEATHERFALL_SAVE * hero.rank(HeroSkill.FEATHERFALL),
+                AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        modifier(player, Attributes.OXYGEN_BONUS, SEAFARER_ID, HeroSkill.SEAFARER_OXYGEN * hero.rank(HeroSkill.SEAFARER),
+                AttributeModifier.Operation.ADD_VALUE);
         // die Heldenkraft: wächst mit jeder Stufe von selbst
         modifier(player, Attributes.MAX_HEALTH, LEVEL_HEALTH_ID, levelHealth(level), AttributeModifier.Operation.ADD_VALUE);
         modifier(player, Attributes.ATTACK_DAMAGE, LEVEL_DAMAGE_ID, levelDamage(level), AttributeModifier.Operation.ADD_VALUE);
@@ -1214,7 +1339,7 @@ public final class HeroLevel {
         if (instance == null) {
             return;
         }
-        if (amount > 0.0) {
+        if (amount != 0.0) {
             instance.addOrReplacePermanentModifier(new AttributeModifier(id, amount, operation));
         } else {
             instance.removeModifier(id);
@@ -1299,6 +1424,15 @@ public final class HeroLevel {
                 player.sendSystemMessage(Component.translatable("hero.kingdomsatwar.stretched", MAX_LEVEL, of(player).level())
                         .withStyle(ChatFormatting.GOLD));
             }
+            boolean refunded;
+            synchronized (REFUNDED) {
+                refunded = REFUNDED.remove(of(player));
+            }
+            if (refunded) {
+                // der Talentbaum (3.6.2): die frei verteilten Punkte sind zurück – einmal kostenlos neu verteilen
+                player.sendSystemMessage(Component.translatable("hero.kingdomsatwar.tree_refund", of(player).unspent(Pot.COMBAT),
+                        of(player).unspent(Pot.CRAFT)).withStyle(ChatFormatting.GOLD));
+            }
             settle(player);
         }
         apply(event.getEntity());
@@ -1306,13 +1440,14 @@ public final class HeroLevel {
 
     /**
      * Stimmen verteilte Punkte und Stufe nicht mehr zusammen (ältere Spielstände: früher reichte weniger Erfahrung für eine
-     * Stufe, und ein Talent fasste weniger Punkte), bekommt der Held seine Punkte kostenlos zurück und verteilt neu.
+     * Stufe, und ein Talent fasste weniger Punkte) oder stecken Punkte in Knoten, die nicht offen sind, bekommt der Held seine
+     * Punkte kostenlos zurück und verteilt neu.
      */
     public static boolean settle(ServerPlayer player) {
         boolean settled = false;
         for (Pot pot : Pot.values()) {
             Hero hero = of(player);
-            if (hero.spent(pot) <= hero.earned(pot)) {
+            if (hero.spent(pot) <= hero.earned(pot) && hero.valid(pot)) {
                 continue;
             }
             player.setData(ModAttachments.HERO, hero.without(pot));

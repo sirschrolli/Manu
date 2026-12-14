@@ -745,7 +745,12 @@ public final class DungeonWorlds {
      * bei Manuel vor diesem Schlund gewählt wurde: Er würfelt Flüche und Segen dazu ({@link DungeonMastery}).
      */
     public Dungeon create(ResourceKey<Level> level, BlockPos gate, DungeonTheme theme, long seed, boolean group) {
-        DungeonBane main = DungeonBane.roll(seed, group, theme);
+        return this.create(level, gate, theme, seed, group, 0.0f);
+    }
+
+    /** Wie oben; {@code blessing}: das Segensglück dessen, der den Dungeon öffnet (Talentbaum, seit 3.6.2). */
+    public Dungeon create(ResourceKey<Level> level, BlockPos gate, DungeonTheme theme, long seed, boolean group, float blessing) {
+        DungeonBane main = DungeonBane.roll(seed, group, theme, blessing);
         int stage = this.choice(level, gate);
         List<String> extra = new ArrayList<>();
         for (DungeonBane bane : DungeonBane.rollExtra(seed, List.of(main), DungeonMastery.extraBanes(stage), group, theme)) {
@@ -830,7 +835,8 @@ public final class DungeonWorlds {
         }
         if (dungeon == null) {
             long seed = from.getSeed() ^ gate.asLong() * 0x9E3779B97F4A7C15L ^ from.dimension().identifier().hashCode() ^ 0xD06E0FL;
-            dungeon = worlds.create(from.dimension(), gate, theme, seed, server.getPlayerCount() > 1);
+            dungeon = worlds.create(from.dimension(), gate, theme, seed, server.getPlayerCount() > 1,
+                    io.github.sirschrolli.kingdomsatwar.hero.HeroSkills.blessing(player));
         } else if (dungeon.outdated()) {
             dungeon = worlds.renew(dungeon, server);
         }

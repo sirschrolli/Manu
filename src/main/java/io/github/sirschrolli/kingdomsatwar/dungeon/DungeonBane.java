@@ -397,12 +397,24 @@ public enum DungeonBane {
 
     /** Wie {@link #roll(long, boolean)}, nur unter denen, die zu dieser Dungeonart passen ({@link #fits}; {@code null}: alle). */
     public static DungeonBane roll(long seed, boolean group, @Nullable DungeonTheme theme) {
+        return roll(seed, group, theme, 0.0f);
+    }
+
+    /**
+     * Wie oben – mit Segensglück (Talentbaum, seit 3.6.2): Wäre es ein Fluch, wird mit der Aussicht {@code blessing} doch ein Segen
+     * daraus (aus einem eigenen Wurf, sodass ohne Segensglück alles bleibt, wie es war).
+     */
+    public static DungeonBane roll(long seed, boolean group, @Nullable DungeonTheme theme, float blessing) {
         // (der Samen erst gut durchmischt: Die ersten Würfe eines frischen Zufalls hängen sonst an ähnlichen Samen zusammen)
         long mixed = seed ^ 0xBA4EL;
         mixed = (mixed ^ mixed >>> 33) * 0xFF51AFD7ED558CCDL;
         mixed = (mixed ^ mixed >>> 33) * 0xC4CEB9FE1A85EC53L;
         RandomSource random = RandomSource.create(mixed ^ mixed >>> 33);
         boolean curse = random.nextInt(4) != 0;
+        if (curse && blessing > 0.0f) {
+            RandomSource luck = RandomSource.create(net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(seed ^ 0xB1E55EDL));
+            curse = luck.nextFloat() >= blessing;
+        }
         boolean fromGroup = group && random.nextBoolean();
         List<DungeonBane> pool = new ArrayList<>();
         for (DungeonBane bane : values()) {

@@ -1,0 +1,293 @@
+package io.github.sirschrolli.kingdomsatwar.gametest;
+
+import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonBane;
+import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme;
+import io.github.sirschrolli.kingdomsatwar.hero.HeroCraft;
+import io.github.sirschrolli.kingdomsatwar.hero.HeroLevel;
+import io.github.sirschrolli.kingdomsatwar.hero.HeroSkill;
+import io.github.sirschrolli.kingdomsatwar.hero.HeroSkills;
+import io.github.sirschrolli.kingdomsatwar.magic.Mana;
+import io.github.sirschrolli.kingdomsatwar.magic.Spell;
+import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+import io.github.sirschrolli.kingdomsatwar.rune.RuneForgeMenu;
+import io.github.sirschrolli.kingdomsatwar.smithing.ForgeRhythm;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.gametest.framework.FunctionGameTestInstance;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.TestData;
+import net.minecraft.gametest.framework.TestEnvironmentDefinition;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+
+/**
+ * Tests des Talentbaums (3.6.2): der Bau des Baums (jeder Knoten hat einen Vorgänger in seinem Ast, keiner steht auf dem Platz
+ * eines anderen), seine Regeln (tiefer geht es erst mit genug Punkten im Vorgänger, kein Knoten fasst mehr als sein Höchstwert,
+ * Neuverteilen gibt den Topf frei) und was die neuen Knoten bewirken – Werte, Zauber, Runen, Händler, Amboss, Dungeons, Essen,
+ * Blutrausch und Förster.
+ */
+final class TalentGameTests {
+    private static final Identifier ARENA = KingdomsAtWar.id("test_arena");
+
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHAPE =
+            ModGameTests.TEST_FUNCTIONS.register("tree_shape", () -> TalentGameTests::shape);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RULES =
+            ModGameTests.TEST_FUNCTIONS.register("tree_rules", () -> TalentGameTests::rules);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NODES =
+            ModGameTests.TEST_FUNCTIONS.register("tree_nodes", () -> TalentGameTests::nodes);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BLESSING =
+            ModGameTests.TEST_FUNCTIONS.register("tree_blessing", () -> TalentGameTests::blessing);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BLOODLUST =
+            ModGameTests.TEST_FUNCTIONS.register("tree_bloodlust", () -> TalentGameTests::bloodlust);
+
+    private TalentGameTests() {}
+
+    static void init() {}
+
+    static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
+        for (var test : List.of(SHAPE, RULES, NODES, BLESSING, BLOODLUST)) {
+            event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
+                    new TestData<>(environment, Level.OVERWORLD, ARENA, 200, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
+        }
+    }
+
+    private static void leave(GameTestHelper helper, ServerPlayer player) {
+        HeroLevel.set(player, HeroLevel.Hero.NONE);
+        helper.getLevel().getServer().getPlayerList().remove(player);
+    }
+
+    /**
+     * Der Bau: Jeder Ast beginnt mit genau einem Knoten ohne Vorgänger, jeder andere hat einen Vorgänger im selben Ast, der höher
+     * steht und die geforderten Punkte überhaupt fassen kann; kein Knoten steht auf dem Platz eines anderen; die Talente stecken
+     * als Grundknoten (in ihrer Reihenfolge) und Meisterschaft im Baum.
+     */
+    private static void shape(GameTestHelper helper) {
+        Set<String> places = new HashSet<>();
+        for (HeroSkill.Branch branch : HeroSkill.Branch.values()) {
+            int roots = 0;
+            for (HeroSkill skill : HeroSkill.values()) {
+                if (skill.branch() == branch && skill.parent() == null) {
+                    roots++;
+                }
+            }
+            helper.assertValueEqual(roots, 1, "Anfänge im Ast " + branch);
+        }
+        for (HeroSkill skill : HeroSkill.values()) {
+            HeroSkill parent = skill.parent();
+            if (parent != null) {
+                helper.assertTrue(parent.branch() == skill.branch(), skill + " hängt an einem anderen Ast");
+                helper.assertTrue(parent.row() < skill.row(), skill + " steht nicht unter seinem Vorgänger");
+                helper.assertTrue(skill.need() > 0 && skill.need() <= parent.max(), skill + " braucht mehr, als " + parent + " fasst");
+            }
+            helper.assertTrue(skill.max() > 0, skill + " fasst nichts");
+            float frac = skill.column() - 2.0f * skill.branch().index();
+            helper.assertTrue(frac >= 0.0f && frac <= 1.0f, skill + " steht außerhalb seiner Spalte: " + skill.column());
+            helper.assertTrue(places.add(skill.pot() + "/" + skill.column() + "/" + skill.row()), skill + " steht auf dem Platz eines anderen");
+        }
+        for (HeroLevel.Talent talent : HeroLevel.Talent.values()) {
+            HeroSkill base = HeroSkill.base(talent);
+            HeroSkill mastery = HeroSkill.mastery(talent);
+            helper.assertTrue(base.talent() == talent && !base.mastery() && base.max() == HeroLevel.MASTERY, "Grundknoten von " + talent);
+            helper.assertTrue(mastery.talent() == talent && mastery.mastery() && mastery.parent() == base && mastery.need() == base.max()
+                    && base.max() + mastery.max() == HeroLevel.MAX_TALENT, "Meisterschaft von " + talent);
+            helper.assertTrue(base.pot() == talent.pot(), "Topf von " + talent);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Die Regeln: Zähigkeit öffnet sich erst mit zehn Punkten Lebenskraft (vorher kein Punkt), die Meisterschaft erst mit vollem
+     * Grundknoten, kein Knoten nimmt mehr als seinen Höchstwert; Neuverteilen (mit Geld) gibt alle Punkte des Topfs zurück.
+     */
+    private static void rules(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        try {
+            player.setGameMode(GameType.SURVIVAL);
+            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(200), List.of(), 0));
+            helper.assertTrue("locked".equals(HeroLevel.blocked(HeroLevel.of(player), HeroSkill.TOUGHNESS)), "Zähigkeit ist ohne Lebenskraft offen");
+            helper.assertTrue(!HeroLevel.spend(player, HeroSkill.TOUGHNESS), "Punkt in die verschlossene Zähigkeit");
+            for (int i = 0; i < 9; i++) {
+                helper.assertTrue(HeroLevel.spend(player, HeroSkill.VITALITY), "Punkt " + (i + 1) + " in die Lebenskraft");
+            }
+            helper.assertTrue(!HeroLevel.spend(player, HeroSkill.TOUGHNESS), "Zähigkeit ist mit neun Punkten Lebenskraft schon offen");
+            helper.assertTrue(HeroLevel.spend(player, HeroSkill.VITALITY) && HeroLevel.spend(player, HeroSkill.TOUGHNESS),
+                    "Zähigkeit öffnet sich nicht mit zehn Punkten Lebenskraft");
+            helper.assertTrue(!HeroLevel.spend(player, HeroSkill.VITALITY_MASTERY), "Meisterschaft vor vollem Grundknoten");
+            while (HeroLevel.spend(player, HeroSkill.VITALITY)) {
+                // bis die Lebenskraft voll ist
+            }
+            HeroLevel.Hero hero = HeroLevel.of(player);
+            helper.assertValueEqual(hero.rank(HeroSkill.VITALITY), HeroSkill.VITALITY.max(), "Lebenskraft voll");
+            helper.assertTrue("full".equals(HeroLevel.blocked(hero, HeroSkill.VITALITY)), "Der volle Knoten nimmt noch Punkte");
+            helper.assertTrue(HeroLevel.spend(player, HeroSkill.VITALITY_MASTERY), "Meisterschaft mit vollem Grundknoten");
+            helper.assertValueEqual(HeroLevel.of(player).points(HeroLevel.Talent.VITALITY), HeroSkill.VITALITY.max() + 1,
+                    "Die Lebenskraft zählt Grundknoten und Meisterschaft zusammen");
+            // Standhaft hängt an der Meisterschaft der Lebenskraft (fünf Punkte)
+            helper.assertTrue(!HeroLevel.spend(player, HeroSkill.STEADFAST), "Standhaft vor fünf Punkten Meisterschaft");
+            for (int i = 0; i < 4; i++) {
+                HeroLevel.spend(player, HeroSkill.VITALITY_MASTERY);
+            }
+            helper.assertTrue(HeroLevel.spend(player, HeroSkill.STEADFAST), "Standhaft öffnet sich nicht");
+            // Runenkunde fasst nur drei
+            for (int i = 0; i < 10; i++) {
+                HeroLevel.spend(player, HeroSkill.ARCANA);
+            }
+            for (int i = 0; i < 5; i++) {
+                HeroLevel.spend(player, HeroSkill.MANA_FLOW);
+            }
+            int lore = 0;
+            while (HeroLevel.spend(player, HeroSkill.RUNE_LORE)) {
+                lore++;
+            }
+            helper.assertValueEqual(lore, HeroSkill.RUNE_LORE.max(), "Punkte in der Runenkunde");
+            // die Punkte des Topfs reichen nicht für alles: am Ende ist Schluss
+            hero = HeroLevel.of(player);
+            helper.assertValueEqual(hero.spent(HeroLevel.Pot.COMBAT) + hero.unspent(HeroLevel.Pot.COMBAT), HeroLevel.pointsFor(200),
+                    "Verteilt und frei ergeben nicht alle Punkte");
+            helper.assertTrue(hero.valid(HeroLevel.Pot.COMBAT), "Der Baum ist nach dem Verteilen nicht in Ordnung");
+            // neu verteilen (die Kosten zahlt der Spieler im Kreativmodus nicht – hier mit Geld)
+            player.getInventory().add(new ItemStack(io.github.sirschrolli.kingdomsatwar.registry.ModItems.GOLD_COIN.get(), 9));
+            helper.assertTrue(HeroLevel.reset(player, HeroLevel.Pot.COMBAT), "Neu verteilen geht nicht");
+            hero = HeroLevel.of(player);
+            helper.assertTrue(hero.spent(HeroLevel.Pot.COMBAT) == 0 && !hero.unlocked(HeroSkill.TOUGHNESS),
+                    "Nach dem Neuverteilen ist der Baum nicht leer: " + hero);
+            helper.succeed();
+        } finally {
+            leave(helper, player);
+        }
+    }
+
+    /**
+     * Die neuen Knoten: Standhaft, Leichtfuß und Seefahrer heben Werte; Manafluss macht Zauber billiger, Runenkunde die Rune (nie
+     * unter zwei Stufen), Feilschen die Händler; Schmiedekunst macht die Zonen breiter (ein Schlag knapp neben der Zone sitzt dann),
+     * Meisterschmied, Wuchtschlag und Segensglück geben ihre Aussichten; Kochkunst sättigt länger; der Förster kennt die Setzlinge.
+     */
+    private static void nodes(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        try {
+            player.setGameMode(GameType.SURVIVAL);
+            HeroLevel.set(player, HeroLevel.Hero.NONE);
+            double knock = player.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
+            double fall = player.getAttributeValue(Attributes.FALL_DAMAGE_MULTIPLIER);
+            double oxygen = player.getAttributeValue(Attributes.OXYGEN_BONUS);
+            int fullCost = Mana.cost(Spell.FIRE, 1, 0.0f);
+            helper.assertValueEqual(Mana.cost(player, Spell.FIRE, 1, 0.0f), fullCost, "Zauber ohne Manafluss");
+            helper.assertValueEqual(RuneForgeMenu.cost(player), RuneForgeMenu.COST, "Rune ohne Runenkunde");
+            HeroLevel.Hero hero = HeroLevel.Hero.withTalents(HeroLevel.total(500), List.of(), 0)
+                    .with(HeroSkill.STEADFAST, 10).with(HeroSkill.FEATHERFALL, 10).with(HeroSkill.SEAFARER, 3).with(HeroSkill.MANA_FLOW, 10)
+                    .with(HeroSkill.RUNE_LORE, 3).with(HeroSkill.HAGGLER, 10).with(HeroSkill.SMITHING, 10).with(HeroSkill.MASTER_SMITH, 10)
+                    .with(HeroSkill.CRITICAL, 10).with(HeroSkill.BLESSED, 10).with(HeroSkill.COOKING, 10).with(HeroSkill.FORESTER, 10);
+            HeroLevel.set(player, hero);
+            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) - (knock + 0.4)) < 1.0e-6, "Standhaft: "
+                    + player.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
+            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.FALL_DAMAGE_MULTIPLIER) - fall * 0.5) < 1.0e-6, "Leichtfuß: "
+                    + player.getAttributeValue(Attributes.FALL_DAMAGE_MULTIPLIER));
+            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.OXYGEN_BONUS) - (oxygen + 3.0)) < 1.0e-6, "Seefahrer");
+            helper.assertValueEqual(Mana.cost(player, Spell.FIRE, 1, 0.0f), Math.round(fullCost * 0.8f), "Manafluss: ein Fünftel billiger");
+            helper.assertValueEqual(RuneForgeMenu.cost(player), RuneForgeMenu.MIN_COST, "Runenkunde: zwei Stufen");
+            helper.assertValueEqual(io.github.sirschrolli.kingdomsatwar.economy.citizen.Trading.haggle(player), 15, "Feilschen: 15 %");
+            float widen = ForgeRhythm.widen(player);
+            helper.assertTrue(Math.abs(widen - 1.3f) < 1.0e-5f, "Schmiedekunst: " + widen);
+            float edge = 0.5f + ForgeRhythm.goodHalf(0) * 1.2f;
+            helper.assertTrue(ForgeRhythm.rating(edge, 0.5f, 0) == ForgeRhythm.MISS && ForgeRhythm.rating(edge, 0.5f, 0, widen) == ForgeRhythm.GOOD,
+                    "Die breitere Zone fängt den Schlag knapp daneben nicht");
+            helper.assertTrue(Math.abs(HeroSkills.masterSmith(player) - 0.2f) < 1.0e-5f && Math.abs(HeroSkills.critChance(player) - 0.15f) < 1.0e-5f
+                    && Math.abs(HeroSkills.blessing(player) - 0.2f) < 1.0e-5f && Math.abs(HeroSkills.redraw(player) - 0.4f) < 1.0e-5f
+                    && Math.abs(HeroSkills.forester(player) - 0.3f) < 1.0e-5f, "Aussichten der Knoten");
+            // Kochkunst: ein Steak sättigt die Hälfte länger
+            ItemStack steak = new ItemStack(Items.COOKED_BEEF);
+            FoodProperties food = steak.get(DataComponents.FOOD);
+            helper.assertTrue(food != null, "Das Steak sättigt nicht");
+            player.getFoodData().setFoodLevel(20);
+            player.getFoodData().setSaturation(0.0f);
+            player.getFoodData().eat(food);
+            float before = player.getFoodData().getSaturationLevel();
+            NeoForge.EVENT_BUS.post(new LivingEntityUseItemEvent.Finish(player, steak, 0, ItemStack.EMPTY));
+            float after = player.getFoodData().getSaturationLevel();
+            helper.assertTrue(Math.abs(after - Math.min(20.0f, before + food.saturation() * 0.5f)) < 1.0e-4f, "Kochkunst: " + before + " → " + after);
+            // Förster: der Setzling zum Stamm
+            helper.assertTrue(HeroCraft.sapling(Blocks.OAK_LOG.defaultBlockState()) == Items.OAK_SAPLING
+                    && HeroCraft.sapling(Blocks.STRIPPED_BIRCH_LOG.defaultBlockState()) == Items.BIRCH_SAPLING
+                    && HeroCraft.sapling(Blocks.MANGROVE_LOG.defaultBlockState()) == Items.MANGROVE_PROPAGULE
+                    && HeroCraft.sapling(Blocks.CRIMSON_STEM.defaultBlockState()) == Items.CRIMSON_FUNGUS
+                    && HeroCraft.sapling(Blocks.STONE.defaultBlockState()) == null, "Der Förster kennt die Setzlinge nicht");
+            // ohne Knoten ist alles wieder wie zuvor
+            HeroLevel.set(player, HeroLevel.Hero.NONE);
+            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) - knock) < 1.0e-6
+                    && Math.abs(player.getAttributeValue(Attributes.FALL_DAMAGE_MULTIPLIER) - fall) < 1.0e-6, "Die Werte bleiben nach dem Zurücksetzen");
+            helper.succeed();
+        } finally {
+            leave(helper, player);
+        }
+    }
+
+    /**
+     * Segensglück: Ohne bleibt der Wurf eines Dungeons, wie er war; mit ganzem Glück wird jeder Fluch ein Segen; mit zehn Punkten
+     * (20 %) gibt es deutlich öfter einen Segen als ohne (sonst einer von vier).
+     */
+    private static void blessing(GameTestHelper helper) {
+        int plain = 0;
+        int lucky = 0;
+        int seeds = 4000;
+        for (int n = 0; n < seeds; n++) {
+            long seed = n * 7919L + 13L;
+            DungeonBane old = DungeonBane.roll(seed, false, DungeonTheme.CRYPT);
+            helper.assertTrue(DungeonBane.roll(seed, false, DungeonTheme.CRYPT, 0.0f) == old, "Ohne Segensglück ändert sich der Wurf");
+            helper.assertTrue(!DungeonBane.roll(seed, false, DungeonTheme.CRYPT, 1.0f).curse(), "Volles Segensglück gibt noch Flüche");
+            if (!old.curse()) {
+                plain++;
+                helper.assertTrue(DungeonBane.roll(seed, false, DungeonTheme.CRYPT, 0.2f) == old, "Ein Segen wird durch Glück ein anderer");
+            }
+            if (!DungeonBane.roll(seed, false, DungeonTheme.CRYPT, 0.2f).curse()) {
+                lucky++;
+            }
+        }
+        float base = plain / (float) seeds;
+        float blessed = lucky / (float) seeds;
+        helper.assertTrue(base > 0.2f && base < 0.3f, "Ohne Glück einer von vier: " + base);
+        helper.assertTrue(blessed > 0.35f && blessed < 0.45f, "Mit zehn Punkten Segensglück: " + blessed);
+        helper.succeed();
+    }
+
+    /** Blutrausch: Wer ein Monster erschlägt, heilt je Punkt einen Lebenspunkt; ohne Knoten nicht. */
+    private static void bloodlust(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        try {
+            player.setGameMode(GameType.SURVIVAL);
+            HeroLevel.set(player, HeroLevel.Hero.NONE);
+            player.setHealth(10.0f);
+            var first = helper.spawn(ModEntities.ZOMBIE.get(), new BlockPos(2, 1, 2));
+            first.hurtServer(level, level.damageSources().playerAttack(player), 1000.0f);
+            helper.assertTrue(Math.abs(player.getHealth() - 10.0f) < 1.0e-4f, "Ohne Blutrausch heilt der Sieg: " + player.getHealth());
+            HeroLevel.set(player, HeroLevel.Hero.withTalents(HeroLevel.total(300), List.of(20), 0).with(HeroSkill.CRITICAL, 5)
+                    .with(HeroSkill.BLOODLUST, 5));
+            player.setHealth(10.0f);
+            var second = helper.spawn(ModEntities.ZOMBIE.get(), new BlockPos(4, 1, 2));
+            second.hurtServer(level, level.damageSources().playerAttack(player), 1000.0f);
+            helper.assertTrue(Math.abs(player.getHealth() - 15.0f) < 1.0e-4f, "Blutrausch mit fünf Punkten: " + player.getHealth());
+            helper.succeed();
+        } finally {
+            leave(helper, player);
+        }
+    }
+}

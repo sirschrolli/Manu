@@ -203,7 +203,15 @@ public final class Trading {
         if (trader instanceof io.github.sirschrolli.kingdomsatwar.entity.villager.VillagerEntity villager) {
             discount += io.github.sirschrolli.kingdomsatwar.war.RealmVillages.discount(player, villager);
         }
+        // seit 3.6.2: wer im Talentbaum feilschen gelernt hat, zahlt je Punkt anderthalb Prozent weniger
+        discount += haggle(player);
         return discount;
+    }
+
+    /** Feilschen (Talentbaum, seit 3.6.2): Rabatt in Prozent (je Punkt 1,5 %, abgerundet). */
+    public static int haggle(Player player) {
+        int rank = io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.of(player).rank(io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.HAGGLER);
+        return rank * io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.HAGGLE_TENTHS / 10;
     }
 
     /** Der gekrönte Herrscher bekommt bei den eigenen Bürgern alles umsonst. */

@@ -365,6 +365,131 @@ final class HeroLang {
         text.add("gui.kingdomsatwar.ability_wheel.locked", "from hero level %s", "ab Heldenstufe %s");
         text.add("gui.kingdomsatwar.ability_wheel.resting", "resting: %s s", "ruht noch %s s");
         text.add("gui.kingdomsatwar.ability_wheel.ready", "Ready", "Bereit");
+
+        // --- seit 3.6.2: der Talentbaum ---
+        text.add("gui.kingdomsatwar.tree.title", "Talent Tree", "Talentbaum");
+        text.add("gui.kingdomsatwar.tree.subtitle.combat", "Combat – from your talent points", "Kampf – aus deinen Talentpunkten");
+        text.add("gui.kingdomsatwar.tree.subtitle.craft", "Craft – from your craft points", "Handwerk – aus deinen Handwerkspunkten");
+        text.add("gui.kingdomsatwar.tree.back", "Character", "Zum Charakter");
+        text.add("gui.kingdomsatwar.tree.hint", "Click: one point · Shift: five · Deeper nodes open once the way there has enough points",
+                "Klick: ein Punkt · Umschalt: fünf · Tiefere Knoten öffnen sich, wenn der Weg dorthin genug Punkte hat");
+        text.add("gui.kingdomsatwar.tree.next", "Next point: %s", "Nächster Punkt: %s");
+        text.add("gui.kingdomsatwar.tree.locked", "Opens with %s points in %s (%s/%s)", "Öffnet sich mit %s Punkten in %s (%s/%s)");
+        text.add("gui.kingdomsatwar.tree.opens", "Opens %s at %s points", "Öffnet %s ab %s Punkten");
+        text.add("gui.kingdomsatwar.tree.full", "Full – this node holds no more points", "Voll – mehr Punkte fasst dieser Knoten nicht");
+        text.add("gui.kingdomsatwar.tree.branch_points", "%s points in this branch", "%s Punkte in diesem Ast");
+        text.add("gui.kingdomsatwar.character.tree", "Talent Tree", "Talentbaum");
+        text.add("gui.kingdomsatwar.character.tree.hint", "Spend points, start over and see what opens next",
+                "Punkte verteilen, neu verteilen und sehen, was sich als Nächstes öffnet");
+        text.add("gui.kingdomsatwar.character.talent.tree", "Click: spend in the talent tree", "Klick: im Talentbaum verteilen");
+        text.add("hero.kingdomsatwar.tree_refund", "New: the talent tree! Points are no longer spent freely – every branch opens step by step "
+                + "as you invest in it. You get all your points back once, free of charge: %s talent points and %s craft points. Open the "
+                + "character window and the talent tree.", "Neu: der Talentbaum! Punkte werden nicht mehr frei verteilt – jeder Ast öffnet "
+                + "sich Schritt für Schritt, wenn du in seine Richtung gehst. Du bekommst einmal alle Punkte kostenlos zurück: %s Talentpunkte "
+                + "und %s Handwerkspunkte. Öffne das Charakterfenster und den Talentbaum.");
+        branch(text, "warrior", "Warrior", "Krieger", "Strength, crushing blows and bloodlust", "Stärke, Wuchtschläge und Blutrausch");
+        branch(text, "guardian", "Guardian", "Wächter", "Vitality, toughness and standing firm", "Lebenskraft, Zähigkeit und Standhaftigkeit");
+        branch(text, "ranger", "Ranger", "Waldläufer", "Agility, archery and light feet", "Gewandtheit, Bogenschießen und leichte Füße");
+        branch(text, "mystic", "Mystic", "Mystiker", "Arcana, mana flow and rune lore", "Zauberkunst, Manafluss und Runenkunde");
+        branch(text, "fortune", "Fortune Seeker", "Glücksritter", "Luck, blessings in dungeons and at the fortune teller, and haggling",
+                "Glück, Segen in Dungeons und bei der Wahrsagerin und Feilschen");
+        branch(text, "angler", "Angler", "Angler", "Angling and a seafarer's breath", "Angelkunst und der Atem des Seefahrers");
+        branch(text, "miner", "Miner & Smith", "Bergmann & Schmied", "Mining, smithing and the master smith's hand",
+                "Bergbau, Schmiedekunst und die Hand des Meisterschmieds");
+        branch(text, "woodcutter", "Woodcutter", "Holzfäller", "Woodcutting and the forester's eye", "Holzfällen und das Auge des Försters");
+        branch(text, "farmer", "Farmer", "Bauer", "Farming and cooking", "Ackerbau und Kochkunst");
+        // die Grundknoten heißen wie ihre Talente (ihr Hinweis steht beim Talent)
+        text.add("hero.kingdomsatwar.skill.strength", "Strength", "Stärke");
+        text.add("hero.kingdomsatwar.skill.vitality", "Vitality", "Lebenskraft");
+        text.add("hero.kingdomsatwar.skill.agility", "Agility", "Gewandtheit");
+        text.add("hero.kingdomsatwar.skill.toughness", "Toughness", "Zähigkeit");
+        text.add("hero.kingdomsatwar.skill.arcana", "Arcana", "Zauberkunst");
+        text.add("hero.kingdomsatwar.skill.fortune", "Fortune", "Glück");
+        text.add("hero.kingdomsatwar.skill.fishing", "Angling", "Angelkunst");
+        text.add("hero.kingdomsatwar.skill.archery", "Archery", "Bogenschießen");
+        text.add("hero.kingdomsatwar.skill.mining", "Mining", "Bergbau");
+        text.add("hero.kingdomsatwar.skill.woodcutting", "Woodcutting", "Holzfällen");
+        text.add("hero.kingdomsatwar.skill.farming", "Farming", "Ackerbau");
+        skill(text, "strength_mastery", "Mastery of Strength", "Meisterschaft der Stärke",
+                "The second twenty points: +0.3 damage per point, as before", "Die zweiten zwanzig Punkte: +0,3 Schaden je Punkt wie bisher");
+        skill(text, "vitality_mastery", "Mastery of Vitality", "Meisterschaft der Lebenskraft",
+                "The second twenty points: +1 health per point", "Die zweiten zwanzig Punkte: +1 Leben je Punkt");
+        skill(text, "agility_mastery", "Mastery of Agility", "Meisterschaft der Gewandtheit",
+                "The second twenty points: +0.5 % walking speed per point", "Die zweiten zwanzig Punkte: +0,5 % Lauftempo je Punkt");
+        skill(text, "toughness_mastery", "Mastery of Toughness", "Meisterschaft der Zähigkeit",
+                "The second twenty points: +0.4 armour and +0.25 armour toughness per point",
+                "Die zweiten zwanzig Punkte: +0,4 Rüstung und +0,25 Rüstungshärte je Punkt");
+        skill(text, "arcana_mastery", "Mastery of Arcana", "Meisterschaft der Zauberkunst",
+                "The second twenty points: +8 mana and 4 % faster recovery per point",
+                "Die zweiten zwanzig Punkte: +8 Mana und 4 % schnellere Erholung je Punkt");
+        skill(text, "fortune_mastery", "Mastery of Fortune", "Meisterschaft des Glücks",
+                "The second twenty points: +0.2 luck per point", "Die zweiten zwanzig Punkte: +0,2 Glück je Punkt");
+        skill(text, "fishing_mastery", "Mastery of Angling", "Meisterschaft der Angelkunst",
+                "Per point fish bite 1 % sooner, the catch zone grows by 1 % and you get 0.1 luck for fishing",
+                "Je Punkt beißen die Fische 1 % schneller, die Fangzone wächst um 1 %, und beim Angeln gibt es 0,1 Glück");
+        skill(text, "archery_mastery", "Mastery of Archery", "Meisterschaft des Bogenschießens",
+                "Per point arrows hit 1.25 % harder and 1.5 % of your arrows are saved",
+                "Je Punkt treffen Pfeile 1,25 % härter, und 1,5 % der Pfeile bleiben dir");
+        skill(text, "mining_mastery", "Mastery of Mining", "Meisterschaft des Bergbaus",
+                "Per point 1 % faster and a 0.75 % chance of a second ore", "Je Punkt 1 % schneller und 0,75 % Aussicht auf ein zweites Erz");
+        skill(text, "woodcutting_mastery", "Mastery of Woodcutting", "Meisterschaft des Holzfällens",
+                "Per point 1.25 % faster and a 1 % chance of an extra log", "Je Punkt 1,25 % schneller und 1 % Aussicht auf einen Stamm mehr");
+        skill(text, "farming_mastery", "Mastery of Farming", "Meisterschaft des Ackerbaus",
+                "Per point 1.5 % more harvest and a 2.5 % chance to sow again at once",
+                "Je Punkt 1,5 % Mehrernte und 2,5 % Aussicht, gleich wieder auszusäen");
+        skill(text, "critical", "Crushing Blow", "Wuchtschlag", "Per point a 1.5 % chance that a blow hits one and a half times as hard",
+                "Je Punkt 1,5 % Aussicht, dass ein Hieb anderthalbfach trifft");
+        effect(text, "critical", "%s %% crushing blows", "%s %% Wuchtschlag");
+        skill(text, "bloodlust", "Bloodlust", "Blutrausch", "Slay a monster and heal half a heart per point",
+                "Wer ein Monster erschlägt, heilt je Punkt ein halbes Herz");
+        effect(text, "bloodlust", "+%s hearts per kill", "+%s Herzen je Sieg");
+        skill(text, "steadfast", "Steadfast", "Standhaft", "4 % knockback resistance per point", "Je Punkt 4 % Rückstoßfestigkeit");
+        effect(text, "steadfast", "%s %% knockback resistance", "%s %% Rückstoßfestigkeit");
+        skill(text, "featherfall", "Light Foot", "Leichtfuß", "5 % less fall damage per point", "Je Punkt 5 % weniger Fallschaden");
+        effect(text, "featherfall", "-%s %% fall damage", "-%s %% Fallschaden");
+        skill(text, "mana_flow", "Mana Flow", "Manafluss", "Spells cost 2 % less mana per point", "Zauber kosten je Punkt 2 % weniger Mana");
+        effect(text, "mana_flow", "-%s %% mana per spell", "-%s %% Mana je Zauber");
+        skill(text, "rune_lore", "Rune Lore", "Runenkunde", "Setting a rune at the rune forge costs one level less per point (at least two)",
+                "Eine Rune an der Runenschmiede zu setzen kostet je Punkt eine Stufe weniger (mindestens zwei)");
+        effect(text, "rune_lore", "runes -%s levels", "Runen -%s Stufen");
+        skill(text, "blessed", "Blessed Luck", "Segensglück", "Dungeons you open have a 2 % better chance of a blessing per point; at the "
+                + "fortune teller each point gives a 4 % chance to put a drawn curse back and draw again",
+                "Dungeons, die du öffnest, haben je Punkt 2 % öfter einen Segen; bei der Wahrsagerin legst du je Punkt mit 4 % Aussicht einen "
+                        + "gezogenen Fluch zurück und ziehst neu");
+        effect(text, "blessed", "+%s %% blessing · %s %% redraw", "+%s %% Segen · %s %% neu ziehen");
+        skill(text, "haggler", "Haggling", "Feilschen", "Traders give you 1.5 % off per point", "Händler geben dir je Punkt 1,5 % Rabatt");
+        effect(text, "haggler", "-%s %% prices", "-%s %% Preise");
+        skill(text, "smithing", "Smithing", "Schmiedekunst", "At the smithing anvil the zones are 3 % wider per point",
+                "Am Schmiedeamboss sind die Zonen je Punkt 3 % breiter");
+        effect(text, "smithing", "+%s %% wider zones", "+%s %% breitere Zonen");
+        skill(text, "master_smith", "Master Smith", "Meisterschmied", "Per point a 2 % chance that a forged piece turns out one quality better",
+                "Je Punkt 2 % Aussicht, dass ein geschmiedetes Stück eine Güte besser gerät");
+        effect(text, "master_smith", "%s %% one quality better", "%s %% eine Güte besser");
+        skill(text, "cooking", "Cooking", "Kochkunst", "Food keeps you full 5 % longer per point (saturation)",
+                "Essen sättigt je Punkt 5 % länger");
+        effect(text, "cooking", "+%s %% saturation", "+%s %% Sättigung");
+        skill(text, "seafarer", "Seafarer", "Seefahrer", "Longer breath under water per point – like Respiration",
+                "Je Punkt länger Atem unter Wasser – wie Atmung");
+        effect(text, "seafarer", "Respiration %s", "Atmung %s");
+        skill(text, "forester", "Forester", "Förster", "Per point a 3 % chance of a sapling of that tree when a log falls",
+                "Je Punkt 3 % Aussicht auf einen Setzling des Baums, wenn ein Stamm fällt");
+        effect(text, "forester", "%s %% sapling", "%s %% Setzling");
+    }
+
+    private static void branch(Text text, String id, String english, String deutsch, String descEn, String descDe) {
+        String key = "hero.kingdomsatwar.branch." + id;
+        text.add(key, english, deutsch);
+        text.add(key + ".desc", descEn, descDe);
+    }
+
+    private static void skill(Text text, String id, String english, String deutsch, String descEn, String descDe) {
+        String key = "hero.kingdomsatwar.skill." + id;
+        text.add(key, english, deutsch);
+        text.add(key + ".desc", descEn, descDe);
+    }
+
+    private static void effect(Text text, String id, String english, String deutsch) {
+        text.add("hero.kingdomsatwar.skill." + id + ".effect", english, deutsch);
     }
 
     private static void ability(Text text, String id, String english, String deutsch, String descEn, String descDe) {

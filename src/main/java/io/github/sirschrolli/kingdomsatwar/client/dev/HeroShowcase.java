@@ -164,8 +164,8 @@ final class HeroShowcase {
             ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
             Crystals.set(player, new Crystals.Count(6, 4));
             // Heldenstufe 47 (Ritter), zwei Punkte noch frei
-            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(47) + (HeroLevel.total(48) - HeroLevel.total(47)) * 3 / 5,
-                    java.util.List.of(5, 4, 3, 3, 3, 2), 23));
+            HeroLevel.set(player, HeroLevel.Hero.withTalents(HeroLevel.total(47) + (HeroLevel.total(48) - HeroLevel.total(47)) * 3 / 5,
+                    java.util.List.of(5, 10, 0, 3, 2, 0), 23));
             player.setHealth(player.getMaxHealth());
         }));
         steps.add(Step.command("gamemode survival"));
@@ -288,8 +288,8 @@ final class HeroShowcase {
             ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
             Crystals.set(player, new Crystals.Count(Crystals.MAX, 18));
             // Heldenstufe 157 (Halbgott): Stärke gemeistert, Lebenskraft und Zauberkunst in der Meisterschaft, zehn Punkte frei
-            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(157) + (HeroLevel.total(158) - HeroLevel.total(157)) * 2 / 3,
-                    java.util.List.of(40, 32, 20, 26, 30, 12), 61));
+            HeroLevel.set(player, HeroLevel.Hero.withTalents(HeroLevel.total(157) + (HeroLevel.total(158) - HeroLevel.total(157)) * 2 / 3,
+                    java.util.List.of(30, 20, 0, 5, 10, 0), 61));
             player.setData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.HERO_IMMORTAL, -1L);
             player.setHealth(player.getMaxHealth());
         }));
@@ -452,8 +452,8 @@ final class HeroShowcase {
     static void path(Deque<Step> steps) {
         steps.add(Step.server(level -> {
             ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
-            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(47) + (HeroLevel.total(48) - HeroLevel.total(47)) * 3 / 5,
-                    java.util.List.of(5, 4, 3, 3, 3, 2), 23));
+            HeroLevel.set(player, HeroLevel.Hero.withTalents(HeroLevel.total(47) + (HeroLevel.total(48) - HeroLevel.total(47)) * 3 / 5,
+                    java.util.List.of(5, 10, 0, 3, 2, 0), 23));
         }));
         steps.add(Step.command("gamemode survival"));
         steps.add(Step.hud(true));
@@ -650,7 +650,7 @@ final class HeroShowcase {
         steps.add(Step.server(level -> {
             ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
             HeroLevel.Hero hero = HeroLevel.of(player);
-            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(500), hero.talents(), hero.discoveries()));
+            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(500), hero.skills(), hero.discoveries()));
         }));
         steps.add(Step.waitTicks(5));
         for (String[] shot : new String[][] {{"WHIRLWIND", "3", "leveln_8_wirbelschlag"}, {"WAR_CRY", "6", "leveln_9_kampfschrei"},
@@ -688,7 +688,7 @@ final class HeroShowcase {
         steps.add(Step.server(level -> {
             ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
             HeroLevel.Hero hero = HeroLevel.of(player);
-            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(320) + (HeroLevel.total(321) - HeroLevel.total(320)) * 2 / 5, hero.talents(),
+            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(320) + (HeroLevel.total(321) - HeroLevel.total(320)) * 2 / 5, hero.skills(),
                     hero.discoveries()));
         }));
         steps.add(Step.screen(minecraft -> new io.github.sirschrolli.kingdomsatwar.client.hero.HeroPathScreen()));

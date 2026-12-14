@@ -144,7 +144,7 @@ final class HeraldShowcase {
         steps.add(Step.server(any -> {
             ServerPlayer player = player(any);
             ServerLevel level = any.getServer().overworld();
-            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(41) + 1200, player.getData(ModAttachments.HERO).talents(), 0));
+            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(41) + 1200, player.getData(ModAttachments.HERO).skills(), 0));
             player.getInventory().clearContent();
             player.getInventory().setItem(0, new ItemStack(Items.WHEAT, 26));
             player.getInventory().setItem(1, new ItemStack(EndBlocks.ENDERWOOD_LOG.get(), 16));
