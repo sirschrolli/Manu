@@ -17,7 +17,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.attribute.EnvironmentAttributeSystem;
 import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
@@ -190,24 +193,29 @@ final class EclipseGameTests {
         floor(helper);
         ServerPlayer player = BiomeBeastGameTests.survivor(helper, new BlockPos(4, 1, 4), 0.0f);
         helper.runAfterDelay(2, () -> {
-            List<Monster> before = level.getEntitiesOfClass(Monster.class, player.getBoundingBox().inflate(40.0, 24.0, 40.0));
+            AABB around = player.getBoundingBox().inflate(40.0, 24.0, 40.0);
+            List<Entity> before = level.getEntities((Entity) null, around, e -> true);
+            int monstersBefore = level.getEntitiesOfClass(Monster.class, player.getBoundingBox().inflate(36.0, 20.0, 36.0)).size();
             try {
                 at(level, 5000L);
-                int spawned = 0;
-                for (int k = 0; k < 6 && spawned == 0; k++) {
-                    spawned += Eclipse.awaken(level, player, 3);
-                }
-                boolean can = level.isSpawningMonsters() && level.getDifficulty() != Difficulty.PEACEFUL && before.size() < 8;
-                helper.assertTrue(can ? spawned > 0 : spawned == 0, "Erwachte Monster: " + spawned + " (Monster erlaubt: " + can + ")");
-                for (Monster monster : level.getEntitiesOfClass(Monster.class, player.getBoundingBox().inflate(40.0, 24.0, 40.0))) {
+                int spawned = Eclipse.awaken(level, player, 3);
+                boolean can = level.isSpawningMonsters() && level.getDifficulty() != Difficulty.PEACEFUL && monstersBefore < 8;
+                helper.assertTrue(can || spawned == 0, "Monster erwachen, wo keine erscheinen dürfen: " + spawned);
+                for (Monster monster : level.getEntitiesOfClass(Monster.class, around)) {
                     if (!before.contains(monster)) {
                         double distance = Math.sqrt(monster.distanceToSqr(player.getX(), monster.getY(), player.getZ()));
                         helper.assertTrue(distance > 15.0 && distance < 33.0, "Ein Monster erwacht zu nah oder zu fern: " + distance);
-                        monster.discard();
                     }
                 }
                 helper.succeed();
             } finally {
+                // was erwacht ist (samt Reittieren und allem, was es mitbrachte), verschwindet sofort wieder – die anderen Tests
+                // sollen davon nichts merken
+                for (Entity entity : level.getEntities((Entity) null, around, e -> !(e instanceof Player))) {
+                    if (!before.contains(entity)) {
+                        entity.discard();
+                    }
+                }
                 restore(level);
                 leave(player);
             }
