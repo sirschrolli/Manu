@@ -32,6 +32,8 @@ public final class ModDamageTypes {
     public static final ResourceKey<DamageType> QUICKSAND = key("quicksand");
     /** Morast über dem Kopf (seit 3.3.7): wie der Treibsand – „… versank im Morast“. */
     public static final ResourceKey<DamageType> QUAGMIRE = key("quagmire");
+    /** Die Blutung nach einem Widerhakenpfeil (seit 3.7.5): durch jede Rüstung, ohne Rückstoß – „… ist verblutet“. */
+    public static final ResourceKey<DamageType> BLEEDING = key("bleeding");
 
     private ModDamageTypes() {}
 
@@ -48,6 +50,7 @@ public final class ModDamageTypes {
         context.register(ROLLING_BOULDER, new DamageType(KingdomsAtWar.MODID + ".rolling_boulder", DamageScaling.NEVER, 0.1f));
         context.register(QUICKSAND, new DamageType(KingdomsAtWar.MODID + ".quicksand", DamageScaling.NEVER, 0.0f));
         context.register(QUAGMIRE, new DamageType(KingdomsAtWar.MODID + ".quagmire", DamageScaling.NEVER, 0.0f));
+        context.register(BLEEDING, new DamageType(KingdomsAtWar.MODID + ".bleeding", DamageScaling.NEVER, 0.0f));
     }
 
     private static ResourceKey<DamageType> key(String name) {

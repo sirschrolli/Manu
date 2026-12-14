@@ -407,6 +407,18 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .when("bullseye", p -> granted())
                 .text("Bullseye", "Ins Schwarze", "Hit a creature with a throwing knife from 20 blocks away",
                         "Triff ein Wesen mit einem Wurfmesser aus 20 Blöcken Entfernung");
+        // der Pfeilmacher (3.7.5): jeden der vier Pfeile einmal besessen; mit einem Silberpfeil einen Untoten oder ein Werwesen erlegt
+        // (meldet der Pfeil selbst)
+        B fletcher = node("kingdoms/fletcher", "kingdoms/bandit", () -> io.github.sirschrolli.kingdomsatwar.registry.Fletching.STEEL_ARROW.get());
+        for (var arrow : io.github.sirschrolli.kingdomsatwar.registry.Fletching.arrows()) {
+            fletcher.when(arrow.getId().getPath(), p -> p.has(arrow.get()));
+        }
+        fletcher.text("Fletcher", "Pfeilmacher", "Have a steel, a silver, a barbed and a fire arrow",
+                "Besitze einen Stahl-, einen Silber-, einen Widerhaken- und einen Brandpfeil");
+        node("kingdoms/silver_hunt", "kingdoms/fletcher", () -> io.github.sirschrolli.kingdomsatwar.registry.Fletching.SILVER_ARROW.get())
+                .goal().when("silver", p -> granted())
+                .text("Silver Against the Night", "Silber gegen die Nacht", "Slay an undead or a werebeast with a silver arrow",
+                        "Erlege einen Untoten oder ein Werwesen mit einem Silberpfeil");
         // der berittene Kampf (2.5.2)
         node("kingdoms/unhorse", "kingdoms/bandit", () -> io.github.sirschrolli.kingdomsatwar.registry.Knights.KNIGHT_LANCE.get())
                 .when("unhorse", p -> granted())

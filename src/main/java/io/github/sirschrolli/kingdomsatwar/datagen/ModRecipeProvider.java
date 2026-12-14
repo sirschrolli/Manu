@@ -891,6 +891,32 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('W', Items.STRING)
                 .unlockedBy(getHasName(Items.STRING), has(Items.STRING))
                 .save(output, key("bola"));
+        // der Pfeilmacher (3.7.5): Spitzen aus Stahl oder Seesilber wie beim Pfeil aus Feuerstein (je vier); Widerhaken aus einem
+        // Eisenbarren für vier Pfeile; der Brandsatz aus Kohle und Faden (Werg) für vier
+        Item seaSilverIngot = io.github.sirschrolli.kingdomsatwar.registry.Minerals.SEA_SILVER_INGOT.get();
+        for (Item[] head : new Item[][] {{io.github.sirschrolli.kingdomsatwar.registry.Fletching.STEEL_ARROW.get(), steelIngot},
+                {io.github.sirschrolli.kingdomsatwar.registry.Fletching.SILVER_ARROW.get(), seaSilverIngot}}) {
+            shaped(RecipeCategory.COMBAT, head[0], 4)
+                    .pattern("X")
+                    .pattern("#")
+                    .pattern("Y")
+                    .define('X', head[1])
+                    .define('#', Items.STICK)
+                    .define('Y', Items.FEATHER)
+                    .unlockedBy(getHasName(head[1]), has(head[1]))
+                    .save(output, key(getItemName(head[0])));
+        }
+        shapeless(RecipeCategory.COMBAT, io.github.sirschrolli.kingdomsatwar.registry.Fletching.BARBED_ARROW.get(), 4)
+                .requires(Items.ARROW, 4)
+                .requires(Items.IRON_INGOT)
+                .unlockedBy(getHasName(Items.ARROW), has(Items.ARROW))
+                .save(output, key("barbed_arrow"));
+        shapeless(RecipeCategory.COMBAT, io.github.sirschrolli.kingdomsatwar.registry.Fletching.FIRE_ARROW.get(), 4)
+                .requires(Items.ARROW, 4)
+                .requires(this.tag(ItemTags.COALS))
+                .requires(Items.STRING)
+                .unlockedBy(getHasName(Items.ARROW), has(Items.ARROW))
+                .save(output, key("fire_arrow"));
         // die Rossharnische (2.5.1): aus Ketten oder Stahl mit einem Lederpolster; der Mithrilharnisch auf einem Stahlharnisch.
         // Gefärbt tragen sie eine Schabracke (im Kessel wieder abzuwaschen)
         Item chainBarding = io.github.sirschrolli.kingdomsatwar.registry.Knights.CHAIN_BARDING.get();

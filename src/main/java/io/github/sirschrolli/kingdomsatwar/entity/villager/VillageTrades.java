@@ -124,6 +124,11 @@ public final class VillageTrades {
                 list.add(Offer.sell(Items.TRIPWIRE_HOOK, 8, 8));
                 list.add(Offer.buy(Items.ARROW, 16, 8));
                 list.add(Offer.buy(Items.SPECTRAL_ARROW, 8, 15));
+                // seit 3.7.5: die Pfeile mit Stahl- und Silberspitze, mit Widerhaken und mit Brandsatz
+                list.add(Offer.buy(io.github.sirschrolli.kingdomsatwar.registry.Fletching.STEEL_ARROW.get(), 8, 12));
+                list.add(Offer.buy(io.github.sirschrolli.kingdomsatwar.registry.Fletching.SILVER_ARROW.get(), 8, 16));
+                list.add(Offer.buy(io.github.sirschrolli.kingdomsatwar.registry.Fletching.BARBED_ARROW.get(), 8, 12));
+                list.add(Offer.buy(io.github.sirschrolli.kingdomsatwar.registry.Fletching.FIRE_ARROW.get(), 8, 10));
                 list.add(Offer.buy(Items.BOW, 1, 15));
                 list.add(Offer.buy(Items.CROSSBOW, 1, 25));
                 list.add(Offer.buy(Items.TARGET, 1, 6));

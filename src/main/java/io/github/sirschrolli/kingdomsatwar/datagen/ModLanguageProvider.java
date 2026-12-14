@@ -57,6 +57,7 @@ public class ModLanguageProvider extends LanguageProvider {
         EclipseLang.register(this::text);       // seit 3.7.0: die Sonnenfinsternis
         VolcanoLang.register(this::text);       // seit 3.7.1: der Vulkanausbruch
         WildfireLang.register(this::text);      // seit 3.7.4: der Waldbrand
+        FletchingLang.register(this::text);     // seit 3.7.5: der Pfeilmacher
         GlassworksLang.register(this::text);     // seit 3.2.14: Glasbläserei
         TempleLang.register(this::text);         // seit 3.3.0: Fallentempel
         ArchaeologyLang.register(this::text);    // seit 3.3.9: Archäologie

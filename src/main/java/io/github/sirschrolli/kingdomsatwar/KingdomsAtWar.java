@@ -121,7 +121,8 @@ public final class KingdomsAtWar {
         io.github.sirschrolli.kingdomsatwar.registry.Cursed.init();          // seit 3.6.3: verfluchte Gegenstände und der Priester
         io.github.sirschrolli.kingdomsatwar.registry.Starlore.init();        // seit 3.6.4: Sternbilder und die Sternkarte
         io.github.sirschrolli.kingdomsatwar.registry.Volcanic.init();        // seit 3.7.1: Vulkanausbruch, Asche und Lavabombe
-        io.github.sirschrolli.kingdomsatwar.registry.Wildfire.init();        // seit 3.7.4: Waldbrand, Waldfeuer und Brandbodenn
+        io.github.sirschrolli.kingdomsatwar.registry.Wildfire.init();        // seit 3.7.4: Waldbrand, Waldfeuer und Brandboden
+        io.github.sirschrolli.kingdomsatwar.registry.Fletching.init();       // seit 3.7.5: der Pfeilmacher und seine Pfeile
         ModBlocks.BLOCKS.register(modBus);
         io.github.sirschrolli.kingdomsatwar.registry.ModDataComponents.COMPONENTS.register(modBus);
         ModItems.ITEMS.register(modBus);
@@ -168,6 +169,8 @@ public final class KingdomsAtWar {
     private void commonSetup(FMLCommonSetupEvent event) {
         LOGGER.info("Kingdoms at War geladen: {} Blöcke, {} Gegenstände",
                 ModBlocks.BLOCKS.getEntries().size(), ModItems.ITEMS.getEntries().size());
+        // seit 3.7.5: Spender schießen die Pfeile des Pfeilmachers
+        event.enqueueWork(io.github.sirschrolli.kingdomsatwar.registry.Fletching::registerDispensers);
     }
 
     /** Erzeugt eine {@link Identifier} im Namensraum dieser Mod. */

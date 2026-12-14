@@ -1,0 +1,71 @@
+{
+  "parent": "kingdomsatwar:kingdoms/bandit",
+  "criteria": {
+    "barbed_arrow": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:barbed_arrow"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "fire_arrow": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:fire_arrow"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "silver_arrow": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:silver_arrow"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "steel_arrow": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:steel_arrow"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.fletcher.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:steel_arrow"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.fletcher.title"
+    }
+  },
+  "requirements": [
+    [
+      "steel_arrow"
+    ],
+    [
+      "silver_arrow"
+    ],
+    [
+      "barbed_arrow"
+    ],
+    [
+      "fire_arrow"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

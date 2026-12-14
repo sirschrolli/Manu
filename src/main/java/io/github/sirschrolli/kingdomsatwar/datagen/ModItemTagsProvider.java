@@ -586,6 +586,10 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
                         net.minecraft.world.item.Items.WRITTEN_BOOK.builtInRegistryHolder().key(),
                         net.minecraft.world.item.Items.FILLED_MAP.builtInRegistryHolder().key())
                 .addTag(ItemTags.BUNDLES);
+        // die Pfeile des Pfeilmachers (3.7.5): Bogen und Armbrust schießen sie wie jeden Pfeil
+        for (var arrow : io.github.sirschrolli.kingdomsatwar.registry.Fletching.arrows()) {
+            tag(ItemTags.ARROWS).add(arrow.getKey());
+        }
         fishing();
     }
 

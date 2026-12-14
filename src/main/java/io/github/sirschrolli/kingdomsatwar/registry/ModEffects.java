@@ -124,6 +124,13 @@ public final class ModEffects {
                     .addAttributeModifier(Attributes.KNOCKBACK_RESISTANCE, KingdomsAtWar.id("effect.petrified.knockback"), 1.0,
                             AttributeModifier.Operation.ADD_VALUE));
 
+    /**
+     * Blutung (seit 3.7.5): nach dem Treffer eines Widerhakenpfeils jede Sekunde ein halbes Herz, durch jede Rüstung – Untote und Wesen
+     * ohne Blut bluten nicht (siehe {@code fletching.Bleeding}).
+     */
+    public static final DeferredHolder<MobEffect, MobEffect> BLEEDING = EFFECTS.register("bleeding",
+            () -> new io.github.sirschrolli.kingdomsatwar.fletching.Bleeding(0x9A1414));
+
     private ModEffects() {}
 
     /** Ein Zustand ohne eigenes Verhalten (was er bewirkt, tun seine Merkmale oder die Ereignisse der Mod). */

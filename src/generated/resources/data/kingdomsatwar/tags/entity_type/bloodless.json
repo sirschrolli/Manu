@@ -1,0 +1,29 @@
+{
+  "values": [
+    "minecraft:iron_golem",
+    "minecraft:snow_golem",
+    "minecraft:copper_golem",
+    "minecraft:slime",
+    "minecraft:magma_cube",
+    "minecraft:blaze",
+    "minecraft:breeze",
+    "minecraft:creaking",
+    "minecraft:shulker",
+    "minecraft:vex",
+    "minecraft:allay",
+    "kingdomsatwar:iron_golem",
+    "kingdomsatwar:snow_golem",
+    "kingdomsatwar:copper_golem",
+    "kingdomsatwar:slime",
+    "kingdomsatwar:magma_cube",
+    "kingdomsatwar:blaze",
+    "kingdomsatwar:breeze",
+    "kingdomsatwar:creaking",
+    "kingdomsatwar:shulker",
+    "kingdomsatwar:vex",
+    "kingdomsatwar:allay",
+    "kingdomsatwar:slag_golem",
+    "kingdomsatwar:coral_golem",
+    "kingdomsatwar:brass_sentinel"
+  ]
+}

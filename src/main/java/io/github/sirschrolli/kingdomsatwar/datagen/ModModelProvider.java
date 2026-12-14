@@ -389,6 +389,9 @@ public class ModModelProvider extends ModelProvider {
         freshAsh(blocks);                   // seit 3.7.1: der Vulkanausbruch – die frische Asche und die Vulkanasche
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Volcanic.VOLCANIC_ASH.get());
         wildfire(blocks);                   // seit 3.7.4: der Waldbrand – das Waldfeuer und der Brandboden
+        for (var arrow : io.github.sirschrolli.kingdomsatwar.registry.Fletching.arrows()) {
+            flat(items, arrow.get());       // seit 3.7.5: die Pfeile des Pfeilmachers (flach wie die Pfeile von Minecraft)
+        }
         GlassworksModels.register(blocks);       // seit 3.2.14: Buntglasfenster und Glasbläsertisch
         GlassworksModels.registerItems(items);
         TempleModels.register(blocks);           // seit 3.3.0: Fallentempel

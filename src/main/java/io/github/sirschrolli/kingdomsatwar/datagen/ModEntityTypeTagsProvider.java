@@ -35,6 +35,21 @@ public class ModEntityTypeTagsProvider extends TagsProvider<EntityType<?>> {
                 .add(ModEntities.ELDER_GUARDIAN.key());
         // Werwesen: Mondsilber trifft sie besonders hart
         this.tag(ModTags.EntityTypes.WEREBEASTS).add(ModEntities.WEREWOLF.key());
+        // ohne Blut (3.7.5): Widerhaken lassen sie nicht bluten – Golems, Schleime, Lohen, Böen, Knarzer, Shulker, Plagegeister und
+        // Hausgeister (von Minecraft und die der Mod, die sie ersetzen), dazu die Golems der Dungeons und der Messingwächter
+        for (net.minecraft.world.entity.EntityType<?> type : java.util.List.of(net.minecraft.world.entity.EntityTypes.IRON_GOLEM,
+                net.minecraft.world.entity.EntityTypes.SNOW_GOLEM, net.minecraft.world.entity.EntityTypes.COPPER_GOLEM,
+                net.minecraft.world.entity.EntityTypes.SLIME, net.minecraft.world.entity.EntityTypes.MAGMA_CUBE,
+                net.minecraft.world.entity.EntityTypes.BLAZE, net.minecraft.world.entity.EntityTypes.BREEZE,
+                net.minecraft.world.entity.EntityTypes.CREAKING, net.minecraft.world.entity.EntityTypes.SHULKER,
+                net.minecraft.world.entity.EntityTypes.VEX, net.minecraft.world.entity.EntityTypes.ALLAY)) {
+            this.tag(ModTags.EntityTypes.BLOODLESS).add(type.builtInRegistryHolder().key());
+        }
+        this.tag(ModTags.EntityTypes.BLOODLESS).add(ModEntities.IRON_GOLEM.key()).add(ModEntities.SNOW_GOLEM.key())
+                .add(ModEntities.COPPER_GOLEM.key()).add(ModEntities.SLIME.key()).add(ModEntities.MAGMA_CUBE.key())
+                .add(ModEntities.BLAZE.key()).add(ModEntities.BREEZE.key()).add(ModEntities.CREAKING.key()).add(ModEntities.SHULKER.key())
+                .add(ModEntities.VEX.key()).add(ModEntities.ALLAY.key()).add(ModEntities.SLAG_GOLEM.key()).add(ModEntities.CORAL_GOLEM.key())
+                .add(ModEntities.BRASS_SENTINEL.key());
         this.tag(ModTags.EntityTypes.SHADOW_CREATURES)
                 .add(ModEntities.SHADE_STALKER.key())
                 .add(ModEntities.CRYSTAL_CRAWLER.key())

@@ -51,5 +51,9 @@ public class ModDamageTypeTagsProvider extends DamageTypeTagsProvider {
         this.tag(DamageTypeTags.BYPASSES_ARMOR).add(ModDamageTypes.QUAGMIRE);
         this.tag(DamageTypeTags.BYPASSES_SHIELD).add(ModDamageTypes.QUAGMIRE);
         this.tag(DamageTypeTags.NO_KNOCKBACK).add(ModDamageTypes.QUAGMIRE);
+        // die Blutung nach einem Widerhakenpfeil (3.7.5): durch jede Rüstung, an jedem Schild vorbei, ohne Rückstoß
+        this.tag(DamageTypeTags.BYPASSES_ARMOR).add(ModDamageTypes.BLEEDING);
+        this.tag(DamageTypeTags.BYPASSES_SHIELD).add(ModDamageTypes.BLEEDING);
+        this.tag(DamageTypeTags.NO_KNOCKBACK).add(ModDamageTypes.BLEEDING);
     }
 }

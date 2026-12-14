@@ -313,6 +313,7 @@ public final class ModGameTests {
         EclipseGameTests.init(); // seit 3.7.0: die Sonnenfinsternis
         VolcanoGameTests.init(); // seit 3.7.1: der Vulkanausbruch
         WildfireGameTests.init(); // seit 3.7.4: der Waldbrand
+        FletchingGameTests.init(); // seit 3.7.5: der Pfeilmacher
         TradeGameTests.init();    // seit 2.3: Handel
         BountyGameTests.init();    // seit 2.3.2: gesuchte Banditen
         BloodMoonGameTests.init(); // seit 2.4.0: der Blutmond
@@ -543,6 +544,7 @@ public final class ModGameTests {
         EclipseGameTests.register(event, environment);
         VolcanoGameTests.register(event, environment);
         WildfireGameTests.register(event, environment);
+        FletchingGameTests.register(event, environment);
         TradeGameTests.register(event, environment);
         BountyGameTests.register(event, environment);
         BloodMoonGameTests.register(event);
