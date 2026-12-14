@@ -36,8 +36,13 @@ import org.jspecify.annotations.Nullable;
  * beginnt in der Mitte: dort das Abzeichen des Helden in einer goldenen Windrose, um sie ein Kreis, auf dem die vier Gabelungen sitzen.
  * Von ihnen führen die Wege nach oben (Kampf), rechts (Mystik), unten (Handwerk) und links (Natur), jeder mit zwei oder drei Ästen, und
  * je weiter nach außen, desto tiefer im Ast. Hinter jedem Weg ein Nebel in seiner Farbe; an seinem Ende jeder Ast mit seinem Namen.
- * Runde Fassungen für die Talente, achteckige Wappen für die Meisterschaften; verschlossene Knoten sind dunkles Eisen mit einem Schloss,
- * offene Silber, Knoten mit Punkten tragen einen Ring in der Farbe ihres Asts, volle sind golden.
+ * Runde Fassungen für die Talente, achteckige Wappen für die Meisterschaften; offene Knoten sind Silber, Knoten mit Punkten tragen einen
+ * Ring in der Farbe ihres Asts, volle sind golden.
+ *
+ * <p>Seit 3.7.2 ist der Baum verborgen, wo man noch nicht war: Zu sehen ist nur, was man erforscht hat, und was sich als Nächstes
+ * öffnet ({@link HeroLevel.Hero#revealed}). Wohin ein Ast weiter führt, zeigt nur ein Ansatz, der sich im Dunkel verliert; hat der
+ * Knoten davor genug Punkte, wächst der Ast hinüber, und der neue Knoten tritt aus einem Lichtring hervor. Auch die Namen der Äste und
+ * „Ganzer Baum“ richten sich nach dem, was zu sehen ist.
  *
  * <p>Beim Öffnen wächst der Baum aus der Mitte nach außen. Die Äste füllen sich mit den Punkten des Vorgängers – ist der nächste Knoten
  * offen, leuchten sie, und ein Funke wandert hinüber. Ein Klick steckt einen Punkt hinein (mit Umschalt fünf), ein neuer Punkt blitzt
@@ -70,7 +75,8 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
 
     /** Wo jeder Knoten steht, wo die Äste ihren Namen haben, die Gabelungen und der Umriss des Baums. */
     private static final Map<HeroSkill, float[]> POS = new EnumMap<>(HeroSkill.class);
-    private static final Map<HeroSkill.Branch, float[]> LABEL = new EnumMap<>(HeroSkill.Branch.class);
+    /** Wie weit jeder Ast quer zu seinem Weg liegt (seine Bahn). */
+    private static final Map<HeroSkill.Branch, Float> ACROSS = new EnumMap<>(HeroSkill.Branch.class);
     private static final Map<HeroSkill.Arm, float[]> HUB_POS = new EnumMap<>(HeroSkill.Arm.class);
     private static final float[] BOUNDS = new float[4];
 
@@ -92,6 +98,7 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
             for (int j = 0; j < branches.size(); j++) {
                 HeroSkill.Branch branch = branches.get(j);
                 float across = (j - (branches.size() - 1) / 2.0f) * lane;
+                ACROSS.put(branch, across);
                 for (HeroSkill skill : HeroSkill.values()) {
                     if (skill.branch() == branch) {
                         float along = START + (skill.depth() - 1) * step;
@@ -116,7 +123,6 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
                     lx = arm.dx() * (outer + HALF + 8.0f);
                     ly = across - 4.0f;
                 }
-                LABEL.put(branch, new float[] {lx, ly, vertical ? 0.0f : arm.dx()});
                 minX = Math.min(minX, vertical ? lx - 40.0f : arm.dx() < 0 ? lx - 70.0f : lx);
                 maxX = Math.max(maxX, vertical ? lx + 40.0f : arm.dx() > 0 ? lx + 70.0f : lx);
                 minY = Math.min(minY, ly - 6.0f);
@@ -208,10 +214,11 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         Component whole = Component.translatable("gui.kingdomsatwar.tree.whole");
         this.wholeW = Math.max(80, this.font.width(whole) + 16);
         this.addRenderableWidget(HeroButton.text(this.left + this.width0 - 12 - rw - 6 - this.wholeW, by, this.wholeW, whole, button -> {
+            float[] bounds = this.bounds();
             this.targetZoom = this.fitZoom();
             this.anchored = false;
-            this.camX = (BOUNDS[0] + BOUNDS[1]) / 2.0f;
-            this.camY = (BOUNDS[2] + BOUNDS[3]) / 2.0f;
+            this.camX = (bounds[0] + bounds[1]) / 2.0f;
+            this.camY = (bounds[2] + bounds[3]) / 2.0f;
         }));
         this.updateButtons();
         this.track();
@@ -243,11 +250,81 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         return (this.viewY0() + this.viewY1()) / 2.0f;
     }
 
-    /** Der Zoom, bei dem der ganze Baum ins Fenster passt. */
+    /** Der Zoom, bei dem der ganze (sichtbare) Baum ins Fenster passt. */
     private float fitZoom() {
+        float[] bounds = this.bounds();
         float w = this.viewX1() - this.viewX0() - 10.0f;
         float h = this.viewY1() - this.viewY0() - 8.0f;
-        return Mth.clamp(Math.min(w / (BOUNDS[1] - BOUNDS[0]), h / (BOUNDS[3] - BOUNDS[2])), 0.3f, 1.2f);
+        return Mth.clamp(Math.min(w / (bounds[1] - bounds[0]), h / (bounds[3] - bounds[2])), 0.3f, 1.2f);
+    }
+
+    /**
+     * Der Umriss dessen, was zu sehen ist (links, rechts, oben, unten): die Mitte mit den Gabelungen, die Knoten, die man sieht, und die
+     * Namen der Äste dahinter – das Verborgene zählt nicht mit.
+     */
+    private float[] bounds() {
+        Player player = this.minecraft == null ? null : this.minecraft.player;
+        if (player == null) {
+            return BOUNDS;
+        }
+        HeroLevel.Hero hero = HeroLevel.of(player);
+        float minX = -HUB_R - 40.0f;
+        float maxX = HUB_R + 40.0f;
+        float minY = -HUB_R - 30.0f;
+        float maxY = HUB_R + 30.0f;
+        for (HeroSkill skill : HeroSkill.values()) {
+            if (hero.revealed(skill)) {
+                float[] p = POS.get(skill);
+                minX = Math.min(minX, p[0] - HALF);
+                maxX = Math.max(maxX, p[0] + HALF);
+                minY = Math.min(minY, p[1] - HALF);
+                maxY = Math.max(maxY, p[1] + HALF + 9.0f);
+            }
+        }
+        for (HeroSkill.Branch branch : HeroSkill.Branch.values()) {
+            float[] l = labelAt(hero, branch);
+            minX = Math.min(minX, l[2] == 0.0f ? l[0] - 40.0f : l[2] < 0 ? l[0] - 70.0f : l[0]);
+            maxX = Math.max(maxX, l[2] == 0.0f ? l[0] + 40.0f : l[2] > 0 ? l[0] + 70.0f : l[0]);
+            minY = Math.min(minY, l[1] - 6.0f);
+            maxY = Math.max(maxY, l[1] + 10.0f);
+        }
+        return new float[] {minX - 10.0f, maxX + 10.0f, minY - 8.0f, maxY + 8.0f};
+    }
+
+    /** Die tiefste Stufe eines Asts, die er schon sieht (mindestens 1: der Anfang ist immer zu sehen). */
+    private static int deepest(HeroLevel.Hero hero, HeroSkill.Branch branch) {
+        int deepest = 1;
+        for (HeroSkill skill : HeroSkill.values()) {
+            if (skill.branch() == branch && hero.revealed(skill)) {
+                deepest = Math.max(deepest, skill.depth());
+            }
+        }
+        return deepest;
+    }
+
+    /**
+     * Wo der Name eines Asts steht, so weit man ihn sieht: hinter seinem äußersten sichtbaren Knoten (x, y, Richtung des Texts) – und
+     * liegt dahinter noch Verborgenes, ein Stück weiter draußen, damit der Ansatz des Asts frei bleibt.
+     */
+    private static float[] labelAt(HeroLevel.Hero hero, HeroSkill.Branch branch) {
+        boolean more = false;
+        for (HeroSkill skill : HeroSkill.values()) {
+            more |= skill.branch() == branch && !hero.revealed(skill);
+        }
+        return labelAt(branch, deepest(hero, branch), more ? 10.0f : 0.0f);
+    }
+
+    /** Wo der Name eines Asts steht, wenn man ihn bis zur Stufe {@code depth} sieht ({@code extra}: so viel weiter draußen). */
+    private static float[] labelAt(HeroSkill.Branch branch, int depth, float extra) {
+        HeroSkill.Arm arm = branch.arm();
+        boolean vertical = arm.dx() == 0;
+        float step = vertical ? STEP_V : STEP_H;
+        float across = ACROSS.get(branch);
+        float outer = START + (depth - 1) * step + extra;
+        if (vertical) {
+            return new float[] {across, arm.dy() < 0 ? -outer - HALF - 11.0f : outer + HALF + 19.0f, 0.0f};
+        }
+        return new float[] {arm.dx() * (outer + HALF + 8.0f), across - 4.0f, arm.dx()};
     }
 
     /** Zum Anfang: die Mitte, groß genug, dass die Gabelungen und die Anfänge aller Äste zu sehen sind. */
@@ -265,8 +342,9 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
     }
 
     private void clampCamera() {
-        this.camX = Mth.clamp(this.camX, BOUNDS[0], BOUNDS[1]);
-        this.camY = Mth.clamp(this.camY, BOUNDS[2], BOUNDS[3]);
+        float[] bounds = this.bounds();
+        this.camX = Mth.clamp(this.camX, bounds[0], bounds[1]);
+        this.camY = Mth.clamp(this.camY, bounds[2], bounds[3]);
     }
 
     private float treeX(double screenX) {
@@ -290,9 +368,10 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         this.camY = y;
     }
 
-    /** Nur für Vorführungen: der ganze Baum. */
+    /** Nur für Vorführungen: der ganze (sichtbare) Baum. */
     public void devWhole() {
-        this.devView(this.fitZoom(), (BOUNDS[0] + BOUNDS[1]) / 2.0f, (BOUNDS[2] + BOUNDS[3]) / 2.0f);
+        float[] bounds = this.bounds();
+        this.devView(this.fitZoom(), (bounds[0] + bounds[1]) / 2.0f, (bounds[2] + bounds[3]) / 2.0f);
     }
 
     /** Nur für Vorführungen: die Lage eines Knotens im Baum. */
@@ -530,7 +609,7 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         if (this.devHover != null) {
             hovered = this.devHover;
         } else if (overView && !this.dragging) {
-            hovered = this.nodeAt(mx, my);
+            hovered = this.nodeAt(hero, mx, my);
         }
         g.enableScissor(this.viewX0(), this.viewY0(), this.viewX1(), this.viewY1());
         g.pose().pushMatrix();
@@ -547,7 +626,9 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
             HeroGui.light(g, HeroGui.GLOW, cx, cy, 330.0f, 0.0f, arm.color(), (used ? 0.16f : 0.1f) * k);
         }
         for (HeroSkill.Branch branch : HeroSkill.Branch.values()) {
-            float[] p = POS.get(this.mastery(branch));
+            // (in der Mitte des Asts – oder an seinem Anfang, solange die Mitte noch verborgen ist)
+            HeroSkill middle = this.mastery(branch);
+            float[] p = POS.get(hero.revealed(middle) ? middle : this.start(branch));
             HeroGui.light(g, HeroGui.GLOW, p[0], p[1], 120.0f, 0.0f, branch.color(), (hero.points(branch) > 0 ? 0.14f : 0.05f) * this.grown(3));
         }
         // der Kreis durch die Gabelungen und ein zweiter, weiter draußen (wie auf einem Astrolabium)
@@ -654,8 +735,12 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         return new float[] {p[0] + arm.dx() * d, p[1] + arm.dy() * d};
     }
 
-    private @Nullable HeroSkill nodeAt(float x, float y) {
+    /** Der Knoten an dieser Stelle des Baums – nur einer, den er sieht (verborgene lassen sich weder zeigen noch anklicken). */
+    private @Nullable HeroSkill nodeAt(HeroLevel.Hero hero, float x, float y) {
         for (HeroSkill skill : HeroSkill.values()) {
+            if (!hero.revealed(skill)) {
+                continue;
+            }
             float[] p = POS.get(skill);
             if (Math.abs(x - p[0]) <= HALF && Math.abs(y - p[1]) <= HALF) {
                 return skill;
@@ -728,13 +813,16 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         }
     }
 
-    /** Hinter dem äußersten Knoten eines Asts sein Name (auf einem weichen Schatten, damit er vor dem Nebel lesbar bleibt). */
+    /**
+     * Hinter dem äußersten Knoten eines Asts, den er schon sieht, sein Name (auf einem weichen Schatten, damit er vor dem Nebel lesbar
+     * bleibt) – zeigt sich ein neuer Knoten, rückt der Name mit hinaus.
+     */
     private void drawBranchLabel(GuiGraphicsExtractor g, HeroLevel.Hero hero, HeroSkill.Branch branch) {
         float k = this.grown(4);
         if (k < 0.3f) {
             return;
         }
-        float[] l = LABEL.get(branch);
+        float[] l = labelAt(hero, branch);
         Component name = Component.translatable(branch.translationKey());
         int color = ARGB.color(Math.round(255 * k), hero.points(branch) > 0 ? branch.color() : ARGB.srgbLerp(0.45f, branch.color(), HeroGui.MUTED));
         float w = this.font.width(name) * 0.8f;
@@ -774,7 +862,7 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
             }
         }
         for (HeroSkill.Branch branch : HeroSkill.Branch.values()) {
-            float[] l = LABEL.get(branch);
+            float[] l = labelAt(hero, branch);
             float w = this.font.width(Component.translatable(branch.translationKey())) * 0.8f;
             float x0 = l[2] == 0.0f ? l[0] - w / 2.0f : l[2] > 0 ? l[0] : l[0] - w;
             if (mx >= x0 - 2.0f && mx <= x0 + w + 2.0f && my >= l[1] - 3.0f && my <= l[1] + 9.0f) {
@@ -793,7 +881,7 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
      */
     private void drawLink(GuiGraphicsExtractor g, HeroLevel.Hero hero, HeroSkill child) {
         HeroSkill parent = child.parent();
-        if (parent == null) {
+        if (parent == null || !hero.revealed(parent)) {
             return;
         }
         float grow = this.grown(child.depth() + 1);
@@ -805,10 +893,31 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         int dy = arm.dy();
         float[] a = this.outer(arm, POS.get(parent));
         float[] b = this.inner(arm, POS.get(child));
+        float width = child.depth() == 2 ? 3.5f : 3.0f;
+        if (!hero.revealed(child)) {
+            // verborgen: nur ein Ansatz in der Farbe des Asts, der sich im Dunkel verliert – was dahinter liegt, zeigt sich, wenn der
+            // Knoten davor genug Punkte hat
+            int stub = ARGB.srgbLerp(0.4f, child.color(), 0xFF2A2438);
+            for (int k = 0; k < 5; k++) {
+                float fade = (1.0f - k / 5.0f) * grow;
+                float t0 = 0.06f * k * grow;
+                float t1 = 0.06f * (k + 1) * grow;
+                curve(g, a[0], a[1], b[0], b[1], dx, dy, width + 2.0f, ARGB.color(Math.round(200 * fade), 0x0B0910), t0, t1);
+                curve(g, a[0], a[1], b[0], b[1], dx, dy, width - 1.0f, ARGB.color(Math.round(230 * fade), stub), t0, t1);
+            }
+            return;
+        }
+        // eben erst sichtbar geworden: der Ast wächst hinüber
+        long revealed = this.openAt[child.ordinal()];
+        if (revealed > 0L) {
+            grow = Math.min(grow, HeroGui.easeOutCubic(Mth.clamp((Util.getMillis() - revealed) / 600.0f, 0.0f, 1.0f)));
+            if (grow <= 0.01f) {
+                return;
+            }
+        }
         boolean open = hero.unlocked(child);
         int color = child.color();
         float progress = Mth.clamp(hero.rank(parent) / (float) Math.max(1, child.need()), 0.0f, 1.0f);
-        float width = child.depth() == 2 ? 3.5f : 3.0f;
         if (open && hero.rank(parent) > 0) {
             curve(g, a[0], a[1], b[0], b[1], dx, dy, width + 6.0f, ARGB.color(46, color), 0.0f, grow);
         }
@@ -835,11 +944,18 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
 
     /** Ein Knoten: Fassung je nach Zustand, das Bild, das Schloss oder der Ring in der Farbe des Asts, darunter die Punkte. */
     private void drawNode(GuiGraphicsExtractor g, HeroLevel.Hero hero, HeroSkill skill, boolean hovered) {
+        if (!hero.revealed(skill)) {
+            return;
+        }
         int i = skill.ordinal();
         float[] p = POS.get(skill);
         float cx = p[0];
         float cy = p[1];
         float appear = HeroGui.easeOutBack(HeroGui.span(this.age(), 0.3f + skill.depth() * 0.15f, 0.6f + skill.depth() * 0.15f));
+        if (this.openAt[i] > 0L) {
+            // eben erst sichtbar geworden: er tritt aus dem Licht hervor, wenn der Ast bei ihm ankommt
+            appear = Math.min(appear, HeroGui.easeOutBack(Mth.clamp((Util.getMillis() - this.openAt[i] - 380L) / 420.0f, 0.0f, 1.0f)));
+        }
         if (appear <= 0.01f) {
             return;
         }
@@ -1038,11 +1154,15 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
                     hero.rank(parent), skill.need()).withStyle(ChatFormatting.RED));
             return lines;
         }
+        // was dahinter liegt, bleibt verborgen: nur, ab wie vielen Punkten sich etwas zeigt (je Schwelle einmal)
+        java.util.Set<Integer> needs = new java.util.TreeSet<>();
         for (HeroSkill child : skill.children()) {
-            if (!hero.unlocked(child)) {
-                lines.add(Component.translatable("gui.kingdomsatwar.tree.opens", Component.translatable(child.translationKey()), child.need())
-                        .withStyle(ChatFormatting.DARK_AQUA));
+            if (!hero.revealed(child)) {
+                needs.add(child.need());
             }
+        }
+        for (int need : needs) {
+            lines.add(Component.translatable("gui.kingdomsatwar.tree.opens_hidden", need, rank).withStyle(ChatFormatting.DARK_AQUA));
         }
         String blocked = HeroLevel.blocked(hero, skill);
         if (blocked == null) {
@@ -1131,9 +1251,10 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
             this.dragging = false;
             Player player = this.minecraft.player;
             if (click && player != null) {
-                HeroSkill skill = this.nodeAt(this.treeX(event.x()), this.treeY(event.y()));
+                HeroLevel.Hero hero = HeroLevel.of(player);
+                HeroSkill skill = this.nodeAt(hero, this.treeX(event.x()), this.treeY(event.y()));
                 if (skill != null) {
-                    this.spend(HeroLevel.of(player), skill);
+                    this.spend(hero, skill);
                 }
             }
             return true;

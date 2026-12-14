@@ -1477,3 +1477,26 @@ nächsten Vulkan und zeigt ihn von allen Seiten).
 Nebenbei für die Spieltests: Plant ein Schritt, den ein Test mit `runAfterDelay` geplant hat, selbst einen weiteren, wuchs die Liste der
 geplanten Schritte, während Minecraft sie durchlief – musste sie dabei umziehen, stürzte der ganze Lauf ab („this.wrapped is null“, in
 etwa jedem zweiten vollen Lauf). `mixin/GameTestInfoMixin` hält solche Schritte zurück, bis der Durchlauf vorbei ist.
+
+## Der verborgene Talentbaum (3.7.2)
+
+**Nur noch der Baum.** Das Charakterfenster (`client/hero/CharacterScreen`) hat statt der Reiter Kampf und Handwerk mit ihren
+Talentkarten und Plus-Knöpfen einen Reiter *Talentbaum* (Lesezeichen mit der Windrose des Baums): oben die freien Punkte beider Töpfe
+(zu breit: kleiner gezeichnet), darunter je Weg (`HeroSkill.Arm`) eine Karte – Streifen in seiner Farbe, Bild, Name, Punkte im Weg
+und Knoten mit Punkten; kann ein Knoten des Wegs gerade einen Punkt nehmen (`HeroLevel.blocked` ist null), leuchtet die Karte und
+zeigt „Punkte frei“. Ein Klick öffnet den Baum an einem Knoten dieses Wegs (`focus`: einer, der Punkte nehmen kann, sonst der äußerste
+sichtbare). Darunter der Knopf „Talentbaum öffnen“ (der Hinweis nennt beide Töpfe), dahinter ein goldener Schein, solange Punkte frei
+sind, und ein Satz, wie der Baum wächst. Die Zeilen beim Stufenaufstieg nennen den Talentbaum.
+
+**Verborgen.** `HeroLevel.Hero.revealed(knoten)`: zu sehen ist ein Knoten, wenn er offen ist (sein Vorgänger hat `need()` Punkte –
+die Anfänge der Äste immer) oder schon Punkte hat. `TalentTreeScreen` zeichnet nur diese Knoten und die Äste zu ihnen; zu einem
+verborgenen Nachfolger nur einen Ansatz (das erste Fünftel der Kurve in vier Stücken, die ins Dunkel verblassen). Verborgene Knoten
+lassen sich weder zeigen noch anklicken (`nodeAt`). Wird ein Knoten offen, solange das Fenster offen ist (`openAt`), wächst der Ast in
+0,6 Sekunden hinüber, ein heller Schein läuft mit, und der Knoten tritt ab 0,38 Sekunden aus einem Lichtring hervor. Der Hinweis
+eines Knotens nennt statt der Namen seiner verborgenen Nachfolger nur die Schwellen („Ab 20 Punkten zeigt sich dahinter etwas
+Verborgenes (19/20)“). Der Name eines Asts steht hinter seinem äußersten sichtbaren Knoten (`labelAt`, `deepest`), der Schein des
+Asts an seiner Meisterschaft erst, wenn sie zu sehen ist; „Ganzer Baum“, der Zoom, der alles zeigt, und die Grenzen beim Verschieben
+richten sich nach dem Sichtbaren (`bounds`).
+
+Spieltest `tree_hidden` (am Anfang nur die Anfänge der Äste, ein Knoten zeigt sich genau mit den nötigen Punkten, Verborgenes nimmt
+keine Punkte, nach dem Neuverteilen ist es wieder verborgen). Vorführung: `talent`.

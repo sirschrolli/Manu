@@ -14,7 +14,9 @@ import net.minecraft.server.level.ServerPlayer;
 /**
  * Vorführung ({@code talent}, seit 3.6.2): der Talentbaum. Ein frischer Held (alle Punkte frei, nur die Anfänge der Äste offen),
  * ein Held auf Stufe 330 mit halb gewachsenem Baum (Kampf und Handwerk), der Hinweis eines Knotens, ein Punkt, der die Meisterschaft
- * der Zauberkunst öffnet, und das Charakterfenster mit dem Weg in den Baum.
+ * der Zauberkunst öffnet, und das Charakterfenster mit dem Weg in den Baum. Seit 3.7.2 ist alles, was noch nicht offen ist, verborgen:
+ * der Hinweis der Zauberkunst sagt nur, ab wie vielen Punkten sich dahinter etwas zeigt, und der zwanzigste Punkt lässt die Meisterschaft
+ * hervortreten.
  */
 final class TalentShowcase {
     private TalentShowcase() {}
@@ -103,10 +105,11 @@ final class TalentShowcase {
             float[] p = TalentTreeScreen.devPos(HeroSkill.STRENGTH_MASTERY);
             screen.devView(1.1f, 0.0f, p[1] - 6.0f);
         }, null);
+        // (seit 3.7.2 der Hinweis der Zauberkunst: mit 19 von 20 Punkten ist ihre Meisterschaft noch verborgen)
         shot(steps, "baum_mystik", screen -> {
-            float[] p = TalentTreeScreen.devPos(HeroSkill.BLESSED);
-            screen.devView(1.15f, p[0] + 30.0f, 0.0f);
-        }, HeroSkill.BLESSED);
+            float[] p = TalentTreeScreen.devPos(HeroSkill.ARCANA);
+            screen.devView(1.15f, p[0] + 40.0f, p[1] + 20.0f);
+        }, HeroSkill.ARCANA);
         shot(steps, "baum_handwerk", screen -> {
             float[] p = TalentTreeScreen.devPos(HeroSkill.MINING_MASTERY);
             screen.devView(1.15f, 40.0f, p[1] + 8.0f);
@@ -127,9 +130,13 @@ final class TalentShowcase {
             }));
             steps.add(Step.waitTicks(5));
             steps.add(Step.server(level -> HeroLevel.spend(self(level), HeroSkill.ARCANA)));
-            steps.add(Step.waitTicks(13));
+            steps.add(Step.waitTicks(12));
             steps.add(clear());
             steps.add(Step.screenshot("baum_offen"));
+            // (seit 3.7.2) einen Augenblick später: die Meisterschaft ist aus dem Verborgenen getreten
+            steps.add(Step.waitTicks(30));
+            steps.add(clear());
+            steps.add(Step.screenshot("baum_offen2"));
         }
         // ---- das Charakterfenster: der Knopf in den Baum
         if (Step.wanted("baum_charakter")) {

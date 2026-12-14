@@ -535,6 +535,14 @@ public final class HeroLevel {
             return parent == null || this.rank(parent) >= skill.need();
         }
 
+        /**
+         * Sieht er diesen Knoten im Talentbaum (seit 3.7.2)? Nur, was er schon erforscht hat und was sich ihm als Nächstes öffnet – ein
+         * Knoten zeigt sich erst, wenn der davor genug Punkte hat; alles dahinter bleibt verborgen (ohne Bild, Namen und Ast).
+         */
+        public boolean revealed(HeroSkill skill) {
+            return this.unlocked(skill) || this.rank(skill) > 0;
+        }
+
         /** Stehen alle Punkte dieses Topfs in offenen Knoten (sonst stimmt etwas nicht – siehe {@link HeroLevel#settle})? */
         public boolean valid(Pot pot) {
             for (HeroSkill skill : HeroSkill.values()) {

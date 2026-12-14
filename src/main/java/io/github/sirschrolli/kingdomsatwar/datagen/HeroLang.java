@@ -137,8 +137,10 @@ final class HeroLang {
         text.add("gui.kingdomsatwar.character.biomes", "Biomes found: %s", "Entdeckte Biome: %s");
         text.add("hero.kingdomsatwar.level_up.title", "Hero Level %s", "Heldenstufe %s");
         text.add("hero.kingdomsatwar.level_up.rank", "New rank: %s", "Neuer Rang: %s");
-        text.add("hero.kingdomsatwar.level_up.point", "+%s talent point – press %s", "+%s Talentpunkt – drücke %s");
-        text.add("hero.kingdomsatwar.level_up.points", "+%s talent points – press %s", "+%s Talentpunkte – drücke %s");
+        text.add("hero.kingdomsatwar.level_up.point", "+%s talent point for the talent tree – press %s",
+                "+%s Talentpunkt für den Talentbaum – drücke %s");
+        text.add("hero.kingdomsatwar.level_up.points", "+%s talent points for the talent tree – press %s",
+                "+%s Talentpunkte für den Talentbaum – drücke %s");
         text.add("hero.kingdomsatwar.level_up.reward", "Reward unlocked: patting – Sneak + right-click or %s",
                 "Belohnung freigeschaltet: Streicheln – Schleichen + Rechtsklick oder %s");
         text.add("hero.kingdomsatwar.level_up.reward.immortal", "Reward unlocked: the light of immortality",
@@ -321,8 +323,8 @@ final class HeroLang {
                 + "Unsterblichen und aktive Fähigkeiten – das Charakterfenster öffnest du mit %s, eine Fähigkeit setzt du mit %s ein (halten: Rad).");
         text.add("hero.kingdomsatwar.settled.craft", "Your craft points no longer fit hero level %s – you get them back and can spend them anew.",
                 "Deine Handwerkspunkte passten nicht mehr zu Heldenstufe %s – du bekommst sie zurück und verteilst neu.");
-        text.add("hero.kingdomsatwar.level_up.craft_point", "+%s craft point", "+%s Handwerkspunkt");
-        text.add("hero.kingdomsatwar.level_up.craft_points", "+%s craft points", "+%s Handwerkspunkte");
+        text.add("hero.kingdomsatwar.level_up.craft_point", "+%s craft point for the talent tree", "+%s Handwerkspunkt für den Talentbaum");
+        text.add("hero.kingdomsatwar.level_up.craft_points", "+%s craft points for the talent tree", "+%s Handwerkspunkte für den Talentbaum");
         text.add("hero.kingdomsatwar.level_up.ability", "New ability: %s – %s", "Neue Fähigkeit: %s – %s");
         text.add("hero.kingdomsatwar.level_up.title_new", "New title: %s", "Neuer Titel: %s");
         text.add("hero.kingdomsatwar.level_up.goal", "Next goal: %s – hero level %s", "Nächstes Ziel: %s – Heldenstufe %s");
@@ -379,13 +381,14 @@ final class HeroLang {
         text.add("hero.kingdomsatwar.arm.nature", "Nature", "Natur");
         text.add("hero.kingdomsatwar.arm.nature.desc", "To the left: farmer and angler", "Nach links: Bauer und Angler");
         text.add("gui.kingdomsatwar.tree.back", "Character", "Zum Charakter");
-        text.add("gui.kingdomsatwar.tree.hint", "Click: one point · Shift: five · Drag: move · Mouse wheel: zoom",
-                "Klick: ein Punkt · Umschalt: fünf · Ziehen: verschieben · Mausrad: zoomen");
+        text.add("gui.kingdomsatwar.tree.hint", "Click: one point · Shift: five · Drag: move · Mouse wheel: zoom · What lies beyond shows "
+                + "itself once the node before it is explored", "Klick: ein Punkt · Umschalt: fünf · Ziehen: verschieben · Mausrad: zoomen · Was "
+                + "dahinter liegt, zeigt sich, wenn der Knoten davor erforscht ist");
         text.add("gui.kingdomsatwar.tree.whole", "Whole tree", "Ganzer Baum");
         text.add("gui.kingdomsatwar.tree.reset", "Take back every point of the tree – costs %s", "Alle Punkte des Baums zurücknehmen – kostet %s");
-        text.add("gui.kingdomsatwar.tree.root", "Here you start. Four ways lead outwards – the further out, the deeper; a node opens once the "
-                + "one before it has enough points.", "Hier beginnst du. Vier Wege führen nach außen – je weiter, desto tiefer; ein Knoten öffnet "
-                + "sich, wenn der vor ihm genug Punkte hat.");
+        text.add("gui.kingdomsatwar.tree.root", "Here you start. Four ways lead outwards – the further out, the deeper; a node shows itself "
+                + "only once the one before it has enough points.", "Hier beginnst du. Vier Wege führen nach außen – je weiter, desto tiefer; ein "
+                + "Knoten zeigt sich erst, wenn der vor ihm genug Punkte hat.");
         text.add("gui.kingdomsatwar.tree.costs_talent", "costs talent points", "kostet Talentpunkte");
         text.add("gui.kingdomsatwar.tree.costs_craft", "costs craft points", "kostet Handwerkspunkte");
         text.add("gui.kingdomsatwar.tree.next", "Next point: %s", "Nächster Punkt: %s");
@@ -397,6 +400,21 @@ final class HeroLang {
         text.add("gui.kingdomsatwar.character.tree.hint", "Spend points, start over and see what opens next",
                 "Punkte verteilen, neu verteilen und sehen, was sich als Nächstes öffnet");
         text.add("gui.kingdomsatwar.character.talent.tree", "Click: spend in the talent tree", "Klick: im Talentbaum verteilen");
+        // --- seit 3.7.2: nur noch der Talentbaum, und was dahinter liegt, ist verborgen ---
+        text.add("gui.kingdomsatwar.character.tab.tree", "Talent tree", "Talentbaum");
+        text.add("gui.kingdomsatwar.character.tab.tree.hint", "Your points go into the talent tree – here you see how far you have come on each way",
+                "Deine Punkte steckst du in den Talentbaum – hier siehst du, wie weit du auf jedem Weg gekommen bist");
+        text.add("gui.kingdomsatwar.character.tree.open", "Open the talent tree", "Talentbaum öffnen");
+        text.add("gui.kingdomsatwar.character.tree.spent_talent", "Talent points: %s of %s spent", "Talentpunkte: %s von %s verteilt");
+        text.add("gui.kingdomsatwar.character.tree.spent_craft", "Craft points: %s of %s spent", "Handwerkspunkte: %s von %s verteilt");
+        text.add("gui.kingdomsatwar.character.tree.arm", "%s points · %s nodes explored", "%s Punkte · %s Knoten erforscht");
+        text.add("gui.kingdomsatwar.character.tree.arm_ready", "points free", "Punkte frei");
+        text.add("gui.kingdomsatwar.character.tree.arm_click", "Click: show this way in the talent tree", "Klick: diesen Weg im Talentbaum zeigen");
+        text.add("gui.kingdomsatwar.character.tree.only", "Points are spent only in the talent tree. What lies further out shows itself once you "
+                + "have explored the node before it.", "Punkte verteilst du nur im Talentbaum. Was weiter draußen liegt, zeigt sich erst, wenn du "
+                + "den Knoten davor erforscht hast.");
+        text.add("gui.kingdomsatwar.tree.opens_hidden", "At %1$s points something hidden appears beyond it (%2$s/%1$s)",
+                "Ab %1$s Punkten zeigt sich dahinter etwas Verborgenes (%2$s/%1$s)");
         text.add("hero.kingdomsatwar.tree_refund", "New: the talent tree! Points are no longer spent freely – every branch opens step by step "
                 + "as you invest in it. You get all your points back once, free of charge: %s talent points and %s craft points. Open the "
                 + "character window and the talent tree.", "Neu: der Talentbaum! Punkte werden nicht mehr frei verteilt – jeder Ast öffnet "

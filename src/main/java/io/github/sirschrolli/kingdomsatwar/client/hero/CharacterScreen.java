@@ -17,6 +17,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
@@ -37,11 +38,10 @@ import org.jspecify.annotations.Nullable;
  *   <li>rechts oben das Rangabzeichen mit der Stufe (Strahlen drehen sich dahinter; darüber verrät ein Hinweis die
  *       Heldenkraft und das Licht der Unsterblichkeit) und die Leiste der Heldenerfahrung (sie füllt sich beim Öffnen) – die
  *       elf Ränge zeigt seit 2.0 nur noch der Heldenweg, das Fenster passt dafür bei 1080p in voller Größe;</li>
- *   <li>darunter, je nach Reiter (seit 1.11 hängen drei Lesezeichen am rechten Rand): die Kampftalente oder das Handwerk
- *       als Karten – Bild, Name, was die Punkte bringen, zwanzig Kästchen in der Farbe des Talents (in der Meisterschaft,
- *       ab Punkt 21, werden sie nacheinander golden) und ein goldener Plus-Knopf, der pulsiert, solange Punkte frei sind;
- *       ein neuer Punkt blitzt auf und sprüht Funken – oder die acht Fähigkeiten in zwei Spalten (gesperrte grau mit der
- *       Stufe, ab der sie kommen; ein Klick legt eine auf die Fähigkeitstaste).</li>
+ *   <li>darunter, je nach Reiter (zwei Lesezeichen am rechten Rand): der Talentbaum – die freien Talent- und Handwerkspunkte, die
+ *       vier Wege mit ihren Punkten und erforschten Knoten (ein Klick zeigt den Weg im Baum) und ein großer Knopf zum Baum; Punkte
+ *       verteilt man seit 3.7.2 nur noch dort – oder die acht Fähigkeiten in zwei Spalten (gesperrte grau mit der Stufe, ab der sie
+ *       kommen; ein Klick legt eine auf die Fähigkeitstaste).</li>
  * </ul>
  * Unter dem Rang steht ab Stufe 250 der Titel mit seinem Siegel. Im Hintergrund steigen langsam Glutfunken auf.
  */
@@ -59,16 +59,21 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
     private static final int TAB_H = 26;
     private static final int TAB_Y = 26;
     private static final int ABILITY_H = 36;
+    /** Die Karten der vier Wege im Reiter des Talentbaums, darunter der Knopf zum Baum. */
+    private static final int ARM_H = 24;
+    private static final int ARM_GAP = 3;
+    private static final int TREE_BUTTON_Y = CARD_Y + 4 * (ARM_H + ARM_GAP) + 5;
     private static final Identifier HEART = Identifier.withDefaultNamespace("hud/heart/full");
     private static final Identifier ARMOR = Identifier.withDefaultNamespace("hud/armor_full");
+    private static final Identifier ROSE = io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("hero/tree/rose");
 
-    /** Die Reiter: Kampftalente, Handwerk, Fähigkeiten. */
+    /** Die Reiter: der Talentbaum (seit 3.7.2 statt der Karten für Kampf und Handwerk) und die Fähigkeiten. */
     private enum Tab {
-        COMBAT, CRAFT, ABILITIES
+        TREE, ABILITIES
     }
 
     /** Welcher Reiter zuletzt offen war (bleibt, bis das Spiel endet). */
-    private static Tab lastTab = Tab.COMBAT;
+    private static Tab lastTab = Tab.TREE;
 
     private int left;
     private int top;
@@ -77,16 +82,11 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
     private long openedAt;
     private long tabAt;
     private Tab tab = lastTab;
-    private final List<HeroButton> plus = new ArrayList<>();
-    private final List<HeroLevel.Talent> shown = new ArrayList<>();
-    private @Nullable HeroButton reset;
-    /** Wann zuletzt ein Punkt in ein Talent ging (für das Aufblitzen), und welches Kästchen. */
-    private final long[] spentAt = new long[HeroLevel.Talent.values().length];
-    private final int[] lastPoints = new int[HeroLevel.Talent.values().length];
+    /** Der Knopf zum Talentbaum (nur im Reiter des Baums). */
+    private @Nullable HeroButton treeButton;
 
     public CharacterScreen() {
         super(Component.translatable("gui.kingdomsatwar.character.title"));
-        java.util.Arrays.fill(this.lastPoints, -1);
     }
 
     @Override
@@ -103,40 +103,44 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
             this.openedAt = Util.getMillis();
             this.tabAt = this.openedAt;
         }
-        this.plus.clear();
-        this.shown.clear();
         int rw = WIDTH - RIGHT_X - 12;
-        if (this.tab != Tab.ABILITIES) {
-            this.shown.addAll(HeroLevel.Talent.of(this.pot()));
-            for (int i = 0; i < this.shown.size(); i++) {
-                HeroLevel.Talent talent = this.shown.get(i);
-                int y = this.top + CARD_Y + i * (CARD_H + CARD_GAP) + 4;
-                // seit 3.6.2 öffnet das Plus den Talentbaum – an dem Knoten, in den der nächste Punkt dieses Talents ginge
-                this.plus.add(this.addRenderableWidget(HeroButton.plus(this.left + RIGHT_X + rw - 16, y,
-                        Component.translatable("gui.kingdomsatwar.character.talent.tree"),
-                        button -> this.minecraft.gui.setScreen(new TalentTreeScreen(next(talent))))));
-            }
-        }
         int bx = this.left + 12;
-        Component treeLabel = Component.translatable("gui.kingdomsatwar.character.tree");
-        int treeW = this.font.width(treeLabel) + 14;
-        this.reset = this.addRenderableWidget(HeroButton.small(this.left + RIGHT_X + rw - treeW, this.top + CARD_Y - 16, treeW, 13, treeLabel,
-                button -> this.minecraft.gui.setScreen(new TalentTreeScreen())));
-        this.reset.visible = this.tab != Tab.ABILITIES;
+        // seit 3.7.2 verteilt man Punkte nur noch im Talentbaum: hier nur der Weg dorthin
+        this.treeButton = null;
+        if (this.tab == Tab.TREE) {
+            this.treeButton = this.addRenderableWidget(HeroButton.text(this.left + RIGHT_X, this.top + TREE_BUTTON_Y, rw,
+                    Component.translatable("gui.kingdomsatwar.character.tree.open"), button -> this.minecraft.gui.setScreen(new TalentTreeScreen())));
+        }
         this.addRenderableWidget(HeroButton.text(bx, this.top + HEIGHT - 32, LEFT_W, Component.translatable("gui.kingdomsatwar.character.path"),
                 button -> this.minecraft.gui.setScreen(new HeroPathScreen())));
         this.updateButtons();
     }
 
-    private HeroLevel.Pot pot() {
-        return this.tab == Tab.CRAFT ? HeroLevel.Pot.CRAFT : HeroLevel.Pot.COMBAT;
-    }
-
-    /** Der Knoten im Talentbaum, in den der nächste Punkt dieses Talents ginge: der Grundknoten, ist er voll, die Meisterschaft. */
-    private static io.github.sirschrolli.kingdomsatwar.hero.HeroSkill next(HeroLevel.Talent talent) {
-        var base = io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.base(talent);
-        var player = net.minecraft.client.Minecraft.getInstance().player;
-        return player != null && HeroLevel.of(player).rank(base) >= base.max() ? io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.mastery(talent) : base;
+    /**
+     * Wo der Talentbaum aufgeht, wenn man einen Weg anklickt: an einem Knoten dieses Wegs, der gerade einen Punkt nehmen kann –
+     * sonst an seinem äußersten sichtbaren Knoten.
+     */
+    private static io.github.sirschrolli.kingdomsatwar.hero.HeroSkill focus(HeroLevel.Hero hero,
+            io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.Arm arm) {
+        io.github.sirschrolli.kingdomsatwar.hero.HeroSkill best = null;
+        io.github.sirschrolli.kingdomsatwar.hero.HeroSkill first = null;
+        for (io.github.sirschrolli.kingdomsatwar.hero.HeroSkill skill : io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.values()) {
+            if (skill.branch().arm() != arm) {
+                continue;
+            }
+            if (first == null && skill.parent() == null) {
+                first = skill;
+            }
+            if (!hero.revealed(skill)) {
+                continue;
+            }
+            boolean spendable = HeroLevel.blocked(hero, skill) == null;
+            boolean bestSpendable = best != null && HeroLevel.blocked(hero, best) == null;
+            if (best == null || spendable && !bestSpendable || spendable == bestSpendable && skill.depth() > best.depth()) {
+                best = skill;
+            }
+        }
+        return best != null ? best : java.util.Objects.requireNonNull(first);
     }
 
     /** Wechselt den Reiter (die Karten gleiten neu herein). */
@@ -152,7 +156,7 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
         this.rebuildWidgets();
     }
 
-    /** Nur für Vorführungen: einen Reiter öffnen (0 Kampf, 1 Handwerk, 2 Fähigkeiten). */
+    /** Nur für Vorführungen: einen Reiter öffnen (0 Talentbaum, 1 Fähigkeiten). */
     public void devTab(int index) {
         this.open(Tab.values()[Math.floorMod(index, Tab.values().length)]);
     }
@@ -164,37 +168,19 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
 
     private void updateButtons() {
         Player player = this.minecraft.player;
-        if (player == null || this.reset == null) {
+        if (player == null || this.treeButton == null) {
             return;
         }
+        // der Knopf zum Talentbaum: im Hinweis, wie viele Punkte beider Töpfe verteilt sind (dort wird auch neu verteilt)
         HeroLevel.Hero hero = HeroLevel.of(player);
-        HeroLevel.Pot pot = this.pot();
-        for (int i = 0; i < this.shown.size(); i++) {
-            HeroLevel.Talent talent = this.shown.get(i);
-            HeroButton button = this.plus.get(i);
-            boolean full = hero.points(talent) >= HeroLevel.MAX_TALENT;
-            var node = next(talent);
-            boolean open = hero.unlocked(node);
-            button.active = hero.unspent(pot) > 0 && !full && open;
-            var parent = node.parent();
-            button.setTooltip(Tooltip.create(!open && parent != null ? Component.translatable("gui.kingdomsatwar.tree.locked", node.need(),
-                    Component.translatable(parent.translationKey()), hero.rank(parent), node.need())
-                    : Component.translatable(full ? "gui.kingdomsatwar.character.talent.full" : hero.unspent(pot) > 0
-                            ? "gui.kingdomsatwar.character.talent.tree" : pot == HeroLevel.Pot.CRAFT ? "gui.kingdomsatwar.character.talent.no_craft"
-                                    : "gui.kingdomsatwar.character.talent.no_points", HeroLevel.MAX_TALENT)));
+        MutableComponent tip = Component.empty();
+        for (HeroLevel.Pot pot : HeroLevel.Pot.values()) {
+            tip.append(Component.translatable(pot == HeroLevel.Pot.CRAFT ? "gui.kingdomsatwar.character.tree.spent_craft"
+                    : "gui.kingdomsatwar.character.tree.spent_talent", hero.spent(pot), hero.earned(pot)).withStyle(ChatFormatting.GOLD))
+                    .append(Component.literal("\n"));
         }
-        for (HeroLevel.Talent talent : HeroLevel.Talent.values()) {
-            int points = hero.points(talent);
-            int before = this.lastPoints[talent.ordinal()];
-            if (before >= 0 && points > before) {
-                this.spentAt[talent.ordinal()] = Util.getMillis();
-            }
-            this.lastPoints[talent.ordinal()] = points;
-        }
-        // der Knopf zum Talentbaum (seit 3.6.2; dort wird auch neu verteilt)
-        Component spentLine = Component.translatable("gui.kingdomsatwar.character.spent", hero.spent(pot), hero.earned(pot));
-        this.reset.setTooltip(Tooltip.create(spentLine.copy().withStyle(ChatFormatting.GOLD).append(Component.literal("\n"))
-                .append(Component.translatable("gui.kingdomsatwar.character.tree.hint").withStyle(ChatFormatting.WHITE))));
+        tip.append(Component.translatable("gui.kingdomsatwar.character.tree.hint").withStyle(ChatFormatting.WHITE));
+        this.treeButton.setTooltip(Tooltip.create(tip));
     }
 
     @Override
@@ -334,45 +320,140 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
             this.drawAbilities(g, player, hero, rx, y0, rw, mouseX, mouseY);
             return;
         }
-        HeroLevel.Pot pot = this.pot();
-        int unspent = hero.unspent(pot);
-        boolean craft = pot == HeroLevel.Pot.CRAFT;
-        Component points = unspent > 0 ? Component.translatable(craft ? "gui.kingdomsatwar.character.craft_points" : "gui.kingdomsatwar.character.points",
-                unspent) : Component.translatable(craft ? "gui.kingdomsatwar.character.craft_points.none" : "gui.kingdomsatwar.character.points.none");
-        HeroGui.text(g, this.font, points, rx + 2, y0 + CARD_Y - 13, unspent > 0 ? HeroGui.GOOD : HeroGui.MUTED);
-        if (unspent > 0) {
-            float pulse = 0.5f + 0.5f * Mth.sin(HeroGui.seconds() * 4.5f);
-            int sx = rx + 2 + this.font.width(points) + 4;
-            HeroGui.light(g, HeroGui.GLOW, sx + 3.5f, y0 + CARD_Y - 9.5f, 18.0f, 0.0f, HeroGui.GOLD, 0.3f + 0.4f * pulse);
-            g.text(this.font, "★", sx, y0 + CARD_Y - 13, ARGB.color(Math.round(170 + 85 * pulse), 0xFFE7A0), false);
+        this.drawTreeTab(g, hero, rx, y0, rw, mouseX, mouseY);
+    }
+
+    /**
+     * Der Reiter des Talentbaums (seit 3.7.2): oben die freien Punkte beider Töpfe (ein Stern pulsiert, solange welche frei sind), darunter
+     * die vier Wege als Karten – Bild, Name, Punkte und wie viele Knoten erforscht sind; kann einer gerade Punkte nehmen, leuchtet seine
+     * Karte. Ein Klick zeigt den Weg im Baum. Darunter der Knopf zum Baum und ein Satz, wie er wächst.
+     */
+    private void drawTreeTab(GuiGraphicsExtractor g, HeroLevel.Hero hero, int rx, int y0, int rw, int mouseX, int mouseY) {
+        float pulse = 0.5f + 0.5f * Mth.sin(HeroGui.seconds() * 4.5f);
+        // die freien Punkte: links Talentpunkte, rechts Handwerkspunkte (zu breit: etwas kleiner)
+        Component[] free = new Component[2];
+        int[] unspent = new int[2];
+        for (HeroLevel.Pot pot : HeroLevel.Pot.values()) {
+            boolean craft = pot == HeroLevel.Pot.CRAFT;
+            int k = pot.ordinal();
+            unspent[k] = hero.unspent(pot);
+            free[k] = unspent[k] > 0 ? Component.translatable(craft ? "gui.kingdomsatwar.character.craft_points" : "gui.kingdomsatwar.character.points",
+                    unspent[k]) : Component.translatable(craft ? "gui.kingdomsatwar.character.craft_points.none" : "gui.kingdomsatwar.character.points.none");
         }
-        // (wie viele verteilt sind, steht im Hinweis von „Neu verteilen“ rechts daneben)
-        if (mouseX >= rx && mouseX < rx + this.font.width(points) + 14 && mouseY >= y0 + CARD_Y - 13 && mouseY < y0 + CARD_Y - 2) {
-            g.setTooltipForNextFrame(this.font, this.lines(List.of(Component.translatable("gui.kingdomsatwar.character.spent", hero.spent(pot),
-                    hero.earned(pot)).withStyle(ChatFormatting.GOLD), Component.translatable(craft ? "gui.kingdomsatwar.character.points.hint_craft"
-                    : "gui.kingdomsatwar.character.points.hint").withStyle(ChatFormatting.GRAY))), mouseX, mouseY);
-        }
-        for (int i = 0; i < this.shown.size(); i++) {
-            this.drawTalent(g, hero, this.shown.get(i), i, rx, y0 + CARD_Y + i * (CARD_H + CARD_GAP), rw, mouseX, mouseY);
-        }
-        if (craft) {
-            // unter den vier Karten: wie man Handwerkspunkte bekommt
-            int ty = y0 + CARD_Y + this.shown.size() * (CARD_H + CARD_GAP) + 8;
-            float in = HeroGui.easeOutCubic(HeroGui.span(this.tabAge(), 0.3f, 0.7f));
-            g.fillGradient(rx + 6, ty - 3, rx + rw / 2, ty - 2, 0x00B5832C, ARGB.color(Math.round(255 * in), 0xB5832C));
-            g.fillGradient(rx + rw / 2, ty - 3, rx + rw - 6, ty - 2, ARGB.color(Math.round(255 * in), 0xB5832C), 0x00B5832C);
-            List<FormattedCharSequence> lines = this.font.split(Component.translatable("gui.kingdomsatwar.character.craft.hint", HeroLevel.CRAFT_EVERY,
-                    HeroLevel.craftPointsFor(HeroLevel.MAX_LEVEL)), Math.round((rw - 12) / 0.75f));
+        float need = this.font.width(free[0]) + this.font.width(free[1]) + 30.0f;
+        float scale = Math.min(1.0f, (rw - 4) / need);
+        int py = y0 + CARD_Y - 13;
+        float px = rx + 2;
+        for (int k = 0; k < 2; k++) {
             g.pose().pushMatrix();
-            g.pose().translate(rx + 6, ty + 3);
-            g.pose().scale(0.75f, 0.75f);
-            int ly = 0;
-            for (FormattedCharSequence line : lines) {
-                g.text(this.font, line, 0, ly, ARGB.color(Math.round(255 * in), HeroGui.MUTED & 0xFFFFFF), false);
-                ly += 11;
+            g.pose().translate(px, py);
+            g.pose().scale(scale, scale);
+            HeroGui.text(g, this.font, free[k], 0, 0, unspent[k] > 0 ? HeroGui.GOOD : HeroGui.MUTED);
+            if (unspent[k] > 0) {
+                int sx = this.font.width(free[k]) + 3;
+                HeroGui.light(g, HeroGui.GLOW, sx + 3.5f, 3.5f, 18.0f, 0.0f, HeroGui.GOLD, 0.3f + 0.4f * pulse);
+                g.text(this.font, "★", sx, 0, ARGB.color(Math.round(170 + 85 * pulse), 0xFFE7A0), false);
             }
             g.pose().popMatrix();
+            float w = (this.font.width(free[k]) + 13) * scale;
+            HeroLevel.Pot pot = HeroLevel.Pot.values()[k];
+            if (mouseX >= px && mouseX < px + w && mouseY >= py - 1 && mouseY < py + 10) {
+                g.setTooltipForNextFrame(this.font, this.lines(List.of(Component.translatable("gui.kingdomsatwar.character.spent", hero.spent(pot),
+                        hero.earned(pot)).withStyle(ChatFormatting.GOLD), Component.translatable(pot == HeroLevel.Pot.CRAFT
+                        ? "gui.kingdomsatwar.character.points.hint_craft" : "gui.kingdomsatwar.character.points.hint").withStyle(ChatFormatting.GRAY))),
+                        mouseX, mouseY);
+            }
+            px = rx + rw - 2 - (this.font.width(free[1]) + 13) * scale;
         }
+        // die vier Wege
+        io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.Arm[] arms = io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.Arm.values();
+        for (int i = 0; i < arms.length; i++) {
+            this.drawArm(g, hero, arms[i], i, rx, y0 + CARD_Y + i * (ARM_H + ARM_GAP), rw, mouseX, mouseY);
+        }
+        // hinter dem Knopf ein goldener Schein, solange Punkte frei sind
+        if (unspent[0] + unspent[1] > 0) {
+            HeroGui.lightRect(g, HeroGui.GLOW, rx + rw / 2.0f, y0 + TREE_BUTTON_Y + 10.0f, rw + 16.0f, 34.0f, HeroGui.GOLD, 0.16f + 0.18f * pulse);
+        }
+        // wie er wächst
+        float in = HeroGui.easeOutCubic(HeroGui.span(this.tabAge(), 0.3f, 0.7f));
+        List<FormattedCharSequence> hint = this.font.split(Component.translatable("gui.kingdomsatwar.character.tree.only"), Math.round((rw - 6) / 0.7f));
+        g.pose().pushMatrix();
+        g.pose().translate(rx + 3, y0 + TREE_BUTTON_Y + 25);
+        g.pose().scale(0.7f, 0.7f);
+        for (int k = 0; k < Math.min(3, hint.size()); k++) {
+            g.text(this.font, hint.get(k), 0, k * 10, ARGB.color(Math.round(255 * in), HeroGui.MUTED & 0xFFFFFF), false);
+        }
+        g.pose().popMatrix();
+    }
+
+    /** Die Karte eines Wegs: Bild, Name in seiner Farbe, Punkte und erforschte Knoten; leuchtet, wenn er gerade einen Punkt nehmen kann. */
+    private void drawArm(GuiGraphicsExtractor g, HeroLevel.Hero hero, io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.Arm arm, int index, int x,
+            int y, int width, int mouseX, int mouseY) {
+        boolean hover = mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + ARM_H;
+        float slide = HeroGui.easeOutCubic(HeroGui.span(this.tabAge(), 0.05f + index * 0.06f, 0.35f + index * 0.06f));
+        x += Math.round(14 * (1.0f - slide));
+        int points = 0;
+        int explored = 0;
+        boolean spendable = false;
+        for (io.github.sirschrolli.kingdomsatwar.hero.HeroSkill skill : io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.values()) {
+            if (skill.branch().arm() == arm) {
+                int rank = hero.rank(skill);
+                points += rank;
+                explored += rank > 0 ? 1 : 0;
+                spendable |= HeroLevel.blocked(hero, skill) == null;
+            }
+        }
+        int color = arm.color();
+        if (spendable) {
+            float pulse = 0.5f + 0.5f * Mth.sin(HeroGui.seconds() * 3.0f + index);
+            HeroGui.lightRect(g, HeroGui.GLOW, x + width / 2.0f, y + ARM_H / 2.0f, width + 8.0f, ARM_H + 8.0f, color, (0.1f + 0.1f * pulse) * slide);
+        }
+        g.blitSprite(RenderPipelines.GUI_TEXTURED, hover ? HeroGui.CARD_HOVER : HeroGui.CARD, x, y, width, ARM_H, ARGB.white(slide));
+        if (slide < 0.5f) {
+            return;
+        }
+        // ein Streifen in der Farbe des Wegs am linken Rand
+        g.fill(x + 1, y + 2, x + 3, y + ARM_H - 2, ARGB.color(points > 0 ? 230 : 110, color));
+        g.item(arm.icon(), x + 6, y + (ARM_H - 16) / 2);
+        int tx = x + 26;
+        Component name = Component.translatable(arm.translationKey());
+        HeroGui.text(g, this.font, name, tx, y + 3, points > 0 ? ARGB.srgbLerp(0.2f, color, 0xFFFFF0D0) : HeroGui.MUTED);
+        Component line = Component.translatable("gui.kingdomsatwar.character.tree.arm", points, explored);
+        g.pose().pushMatrix();
+        g.pose().translate(tx, y + 14);
+        g.pose().scale(0.75f, 0.75f);
+        g.text(this.font, line, 0, 0, HeroGui.MUTED, false);
+        g.pose().popMatrix();
+        if (spendable) {
+            Component ready = Component.translatable("gui.kingdomsatwar.character.tree.arm_ready");
+            float pulse = 0.5f + 0.5f * Mth.sin(HeroGui.seconds() * 4.5f + index);
+            g.pose().pushMatrix();
+            g.pose().translate(x + width - 5, y + 8);
+            g.pose().scale(0.75f, 0.75f);
+            g.text(this.font, ready, -this.font.width(ready), 0, ARGB.color(Math.round(170 + 85 * pulse), 0xFFE7A0), false);
+            g.pose().popMatrix();
+        }
+        if (hover) {
+            g.setTooltipForNextFrame(this.font, this.lines(List.of(name.copy().withColor(color & 0xFFFFFF).withStyle(ChatFormatting.BOLD),
+                    Component.translatable(arm.translationKey() + ".desc").withStyle(ChatFormatting.GRAY),
+                    Component.translatable(arm.pot() == HeroLevel.Pot.CRAFT ? "gui.kingdomsatwar.tree.costs_craft" : "gui.kingdomsatwar.tree.costs_talent")
+                            .withStyle(ChatFormatting.DARK_AQUA),
+                    Component.translatable("gui.kingdomsatwar.character.tree.arm_click").withStyle(ChatFormatting.GOLD))), mouseX, mouseY);
+        }
+    }
+
+    /** Die Karte des Wegs unter der Maus im Reiter des Talentbaums (oder null). */
+    private io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.@Nullable Arm armAt(double mx, double my) {
+        int rx = this.left + RIGHT_X;
+        int rw = WIDTH - RIGHT_X - 12;
+        io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.Arm[] arms = io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.Arm.values();
+        for (int i = 0; i < arms.length; i++) {
+            int y = this.top + CARD_Y + i * (ARM_H + ARM_GAP);
+            if (mx >= rx && mx < rx + rw && my >= y && my < y + ARM_H) {
+                return arms[i];
+            }
+        }
+        return null;
     }
 
     private float tabAge() {
@@ -394,8 +475,7 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
         int ix = x + (w - 16) / 2 + 2;
         int iy = y + (TAB_H - 16) / 2;
         switch (t) {
-            case COMBAT -> g.item(new ItemStack(Items.IRON_SWORD), ix, iy);
-            case CRAFT -> g.item(new ItemStack(Items.IRON_PICKAXE), ix, iy);
+            case TREE -> g.blitSprite(RenderPipelines.GUI_TEXTURED, ROSE, ix - 3, iy - 3, 22, 22);
             case ABILITIES -> g.blitSprite(RenderPipelines.GUI_TEXTURED, io.github.sirschrolli.kingdomsatwar.hero.HeroAbility.WHIRLWIND.icon(), ix - 2,
                     iy - 2, 20, 20);
         }
@@ -444,6 +524,16 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
                 int y = this.top + TAB_Y + t.ordinal() * (TAB_H + 4);
                 if (event.x() >= x && event.x() < x + TAB_W + 2 && event.y() >= y && event.y() < y + TAB_H) {
                     this.open(t);
+                    return true;
+                }
+            }
+            if (this.tab == Tab.TREE && this.minecraft.player != null) {
+                // ein Weg: der Talentbaum geht dort auf
+                io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.Arm arm = this.armAt(event.x(), event.y());
+                if (arm != null) {
+                    this.minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                            net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN, 1.2f, 0.8f));
+                    this.minecraft.gui.setScreen(new TalentTreeScreen(focus(HeroLevel.of(this.minecraft.player), arm)));
                     return true;
                 }
             }
@@ -638,110 +728,6 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
             }
             lines.add(Component.translatable("gui.kingdomsatwar.character.sources").withStyle(ChatFormatting.GRAY));
             g.setTooltipForNextFrame(this.font, this.lines(lines), mouseX, mouseY);
-        }
-    }
-
-    /** Eine Talentkarte: Bild, Name, was die Punkte bringen, zwanzig Kästchen und die Zahl der Punkte. */
-    private void drawTalent(GuiGraphicsExtractor g, HeroLevel.Hero hero, HeroLevel.Talent talent, int index, int x, int y, int width, int mouseX,
-            int mouseY) {
-        int points = hero.points(talent);
-        boolean hover = mouseX >= x && mouseX < x + width - 18 && mouseY >= y && mouseY < y + CARD_H;
-        // die Karten gleiten nacheinander herein (auch nach einem Wechsel des Reiters)
-        float slide = HeroGui.easeOutCubic(HeroGui.span(this.tabAge(), 0.05f + index * 0.05f, 0.35f + index * 0.05f));
-        int dx = Math.round(14 * (1.0f - slide));
-        x += dx;
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, hover ? HeroGui.CARD_HOVER : HeroGui.CARD, x, y, width, CARD_H, ARGB.white(slide));
-        if (slide < 0.5f) {
-            return;
-        }
-        int color = talent.color();
-        g.item(talent.icon(), x + 2, y + 2);
-        int nx = x + 21;
-        Component name = Component.translatable(talent.translationKey());
-        HeroGui.text(g, this.font, name, nx, y + 2, points > 0 ? HeroGui.TEXT : HeroGui.MUTED);
-        int ex = x + width - 20;
-        if (talent == HeroLevel.Talent.TOUGHNESS && points > HeroLevel.MASTERY) {
-            // Rüstung und Härte passen nicht zusammen in eine Zeile: sie wechseln sich sanft ab, die Härte der Meisterschaft golden
-            float phase = (HeroGui.seconds() % 7.0f) / 7.0f;
-            float hard = HeroGui.easeInOut(Mth.clamp(phase < 0.5f ? (phase - 0.42f) / 0.08f : (1.0f - phase) / 0.08f, 0.0f, 1.0f));
-            Component armor = Component.translatable(talent.translationKey() + ".effect", HeroGui.decimal(talent.value(points)));
-            Component toughness = Component.translatable(talent.translationKey() + ".effect_hard", HeroGui.decimal(HeroLevel.masteryToughness(points)));
-            if (hard < 0.98f) {
-                g.text(this.font, armor, ex - this.font.width(armor), y + 2, ARGB.color(Math.round(255 * (1.0f - hard)), color), false);
-            }
-            if (hard > 0.02f) {
-                g.text(this.font, toughness, ex - this.font.width(toughness), y + 2, ARGB.color(Math.round(255 * hard), HeroGui.GOLD), false);
-            }
-        } else {
-            // (auf der Karte nur der Grundwert von Angeln, Bogen und Handwerk – was die Meisterschaft dazu bringt, steht im Hinweis)
-            boolean shortForm = talent == HeroLevel.Talent.FISHING || talent == HeroLevel.Talent.ARCHERY || talent.pot() == HeroLevel.Pot.CRAFT;
-            Component effect = shortForm
-                    ? Component.translatable(talent.translationKey() + ".effect", HeroGui.decimal(talent.value(points))) : effect(talent, points);
-            g.text(this.font, effect, ex - this.font.width(effect), y + 2, points > 0 ? color : HeroGui.MUTED, false);
-        }
-        // zwanzig Kästchen, nach je fünf ein Spalt; in der Meisterschaft (ab Punkt 21) werden sie nacheinander golden
-        long now = Util.getMillis();
-        float flash = 1.0f - Mth.clamp((now - this.spentAt[talent.ordinal()]) / 600.0f, 0.0f, 1.0f);
-        int py = y + 13;
-        int mastered = Math.max(0, points - HeroLevel.MASTERY);
-        int newest = points > HeroLevel.MASTERY ? mastered - 1 : points - 1;
-        float shimmer = HeroGui.seconds();
-        for (int i = 0; i < HeroLevel.MASTERY; i++) {
-            int px = nx + i * 4 + (i / 5) * 2;
-            if (i < mastered) {
-                // golden, mit einem Schimmer, der über die Meisterschaft wandert
-                float wave = 0.5f + 0.5f * Mth.sin(shimmer * 3.2f - i * 0.55f);
-                g.fillGradient(px, py, px + 3, py + 4, ARGB.srgbLerp(0.35f * wave, 0xFFFFE27A, 0xFFFFFFFF), 0xFFC07A18);
-                g.fill(px, py, px + 3, py + 1, ARGB.srgbLerp(0.5f + 0.5f * wave, 0xFFFFE7A0, 0xFFFFFFFF));
-                if (i == newest && flash > 0.0f) {
-                    g.fill(px - 1, py - 1, px + 4, py + 5, ARGB.color(Math.round(230 * flash), 255, 255, 255));
-                    HeroGui.light(g, HeroGui.GLOW, px + 1.5f, py + 2.0f, 30.0f, 0.0f, 0xFFFFD27A, flash);
-                    for (int k = 0; k < 4; k++) {
-                        float rise = 1.0f - flash;
-                        HeroGui.light(g, HeroGui.SPARKLE, px + 1.5f + (k - 1.5f) * 5.0f * rise, py - 11.0f * rise - k * 2.0f, 8.0f, rise * 3.0f,
-                                0xFFFFE7A0, flash);
-                    }
-                }
-            } else if (i < points) {
-                g.fillGradient(px, py, px + 3, py + 4, ARGB.srgbLerp(0.4f, color, 0xFFFFFFFF), ARGB.srgbLerp(0.25f, color, 0xFF000000));
-                if (i == newest && flash > 0.0f) {
-                    g.fill(px - 1, py - 1, px + 4, py + 5, ARGB.color(Math.round(230 * flash), 255, 255, 255));
-                    HeroGui.light(g, HeroGui.GLOW, px + 1.5f, py + 2.0f, 26.0f, 0.0f, color, flash);
-                    for (int k = 0; k < 3; k++) {
-                        float rise = 1.0f - flash;
-                        HeroGui.light(g, HeroGui.SPARKLE, px + 1.5f + (k - 1) * 5.0f * rise, py - 10.0f * rise - k * 2.0f, 7.0f, rise * 3.0f,
-                                0xFFFFFFFF, flash);
-                    }
-                }
-            } else {
-                g.fill(px, py, px + 3, py + 4, 0xFF15121F);
-                g.fill(px, py + 3, px + 3, py + 4, 0xFF2E2840);
-            }
-        }
-        String count = points + "/" + HeroLevel.MAX_TALENT;
-        g.pose().pushMatrix();
-        g.pose().translate(x + width - 20, y + 13);
-        g.pose().scale(0.75f, 0.75f);
-        g.text(this.font, count, -this.font.width(count), 0, points >= HeroLevel.MAX_TALENT ? HeroGui.GOLD : HeroGui.MUTED, false);
-        g.pose().popMatrix();
-        if (hover) {
-            List<Component> tip = new ArrayList<>(List.of(
-                    Component.translatable(talent.translationKey()).withColor(color & 0xFFFFFF)
-                            .append(Component.literal("  " + points + "/" + HeroLevel.MAX_TALENT).withStyle(ChatFormatting.YELLOW)),
-                    Component.translatable(talent.translationKey() + ".desc").withStyle(ChatFormatting.GRAY),
-                    Component.translatable("gui.kingdomsatwar.character.talent.mastery", HeroLevel.MASTERY + 1, HeroLevel.MAX_TALENT)
-                            .withStyle(ChatFormatting.GOLD),
-                    Component.translatable("gui.kingdomsatwar.character.talent.now", effect(talent, points)).withStyle(ChatFormatting.YELLOW),
-                    Component.translatable("gui.kingdomsatwar.character.talent.max", HeroLevel.MAX_TALENT, effect(talent, HeroLevel.MAX_TALENT))
-                            .withStyle(ChatFormatting.DARK_GRAY)));
-            // seit 3.6.2: Zähigkeit und Bogenschießen öffnen sich erst im Talentbaum
-            var base = io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.base(talent);
-            var parent = base.parent();
-            if (parent != null && !hero.unlocked(base)) {
-                tip.add(Component.translatable("gui.kingdomsatwar.tree.locked", base.need(), Component.translatable(parent.translationKey()),
-                        hero.rank(parent), base.need()).withStyle(ChatFormatting.RED));
-            }
-            g.setTooltipForNextFrame(this.font, this.lines(tip), mouseX, mouseY);
         }
     }
 

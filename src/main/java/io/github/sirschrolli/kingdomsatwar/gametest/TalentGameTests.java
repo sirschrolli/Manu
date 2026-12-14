@@ -58,13 +58,15 @@ final class TalentGameTests {
             ModGameTests.TEST_FUNCTIONS.register("tree_blessing", () -> TalentGameTests::blessing);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BLOODLUST =
             ModGameTests.TEST_FUNCTIONS.register("tree_bloodlust", () -> TalentGameTests::bloodlust);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HIDDEN =
+            ModGameTests.TEST_FUNCTIONS.register("tree_hidden", () -> TalentGameTests::hidden);
 
     private TalentGameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(SHAPE, RULES, NODES, BLESSING, BLOODLUST)) {
+        for (var test : List.of(SHAPE, RULES, NODES, BLESSING, BLOODLUST, HIDDEN)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 200, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -291,6 +293,44 @@ final class TalentGameTests {
         float blessed = lucky / (float) seeds;
         helper.assertTrue(base > 0.2f && base < 0.3f, "Ohne Glück einer von vier: " + base);
         helper.assertTrue(blessed > 0.35f && blessed < 0.45f, "Mit zehn Punkten Segensglück: " + blessed);
+        helper.succeed();
+    }
+
+    /**
+     * Der verborgene Baum (3.7.2): Zu sehen sind am Anfang nur die Anfänge der Äste; ein Knoten zeigt sich erst, wenn der davor genug
+     * Punkte hat (mit einem Punkt weniger bleibt er verborgen), und nach dem Neuverteilen ist wieder alles dahinter verborgen.
+     */
+    private static void hidden(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        try {
+            player.setGameMode(GameType.SURVIVAL);
+            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(300), List.of(), 0));
+            HeroLevel.Hero fresh = HeroLevel.of(player);
+            for (HeroSkill skill : HeroSkill.values()) {
+                helper.assertValueEqual(fresh.revealed(skill), skill.parent() == null, "zu Beginn sichtbar: " + skill);
+            }
+            // Zähigkeit zeigt sich mit zehn Punkten Lebenskraft – mit neun noch nicht
+            for (int i = 0; i < HeroSkill.TOUGHNESS.need() - 1; i++) {
+                HeroLevel.spend(player, HeroSkill.VITALITY);
+            }
+            helper.assertTrue(!HeroLevel.of(player).revealed(HeroSkill.TOUGHNESS), "Zähigkeit zeigt sich zu früh");
+            HeroLevel.spend(player, HeroSkill.VITALITY);
+            helper.assertTrue(HeroLevel.of(player).revealed(HeroSkill.TOUGHNESS), "Zähigkeit zeigt sich nicht");
+            helper.assertTrue(!HeroLevel.of(player).revealed(HeroSkill.VITALITY_MASTERY), "die Meisterschaft zeigt sich vor vollem Grundknoten");
+            // was sich zeigt, kann einen Punkt nehmen; was verborgen ist, nicht
+            for (HeroSkill skill : HeroSkill.values()) {
+                HeroLevel.Hero hero = HeroLevel.of(player);
+                if (!hero.revealed(skill)) {
+                    helper.assertTrue("locked".equals(HeroLevel.blocked(hero, skill)), "ein verborgener Knoten nimmt Punkte: " + skill);
+                }
+            }
+            player.getInventory().add(new ItemStack(io.github.sirschrolli.kingdomsatwar.registry.ModItems.GOLD_COIN.get(), 9));
+            helper.assertTrue(HeroLevel.resetAll(player), "Neu verteilen geht nicht");
+            HeroLevel.Hero again = HeroLevel.of(player);
+            helper.assertTrue(!again.revealed(HeroSkill.TOUGHNESS), "nach dem Neuverteilen ist die Zähigkeit noch zu sehen");
+        } finally {
+            leave(helper, player);
+        }
         helper.succeed();
     }
 
