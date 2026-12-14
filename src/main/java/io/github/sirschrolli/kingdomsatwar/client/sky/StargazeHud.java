@@ -69,9 +69,13 @@ public final class StargazeHud {
         if (progress >= 1.0f) {
             HeroGui.light(g, HeroGui.GLOW, w / 2.0f, by + 1, 70.0f, 0.0f, aimed.color(), 0.25f + 0.2f * pulse);
         }
-        if (Stargazing.WATCH_TICKS > 0 && progress < 1.0f) {
-            HeroGui.centered(g, minecraft.font, Component.translatable(known ? "gui.kingdomsatwar.constellation.known"
-                    : "gui.kingdomsatwar.constellation.watch"), w / 2.0f, by + 7, HeroGui.MUTED, 0.75f);
+        if (progress < 1.0f) {
+            // der Hinweis: wacht es heute Nacht schon über ihn, hat ihn schon ein anderes gesegnet, kennt er es schon – oder: hinschauen
+            Constellation tonight = minecraft.player.getData(Starlore.STARGAZER).blessedBy(Stargazing.night(minecraft.player.level()));
+            String hint = tonight == aimed ? "gui.kingdomsatwar.constellation.tonight"
+                    : tonight != null ? "gui.kingdomsatwar.constellation.blessed"
+                    : known ? "gui.kingdomsatwar.constellation.known" : "gui.kingdomsatwar.constellation.watch";
+            HeroGui.centered(g, minecraft.font, Component.translatable(hint), w / 2.0f, by + 7, HeroGui.MUTED, 0.75f);
         }
     }
 }

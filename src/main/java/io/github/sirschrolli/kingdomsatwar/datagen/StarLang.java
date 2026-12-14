@@ -26,6 +26,8 @@ final class StarLang {
         text.add("gui.kingdomsatwar.constellation.blessing", "Blessing: %s", "Segen: %s");
         text.add("gui.kingdomsatwar.constellation.watch", "Hold your gaze steady …", "Halte den Blick ruhig …");
         text.add("gui.kingdomsatwar.constellation.known", "Already on your star chart", "Schon auf deiner Sternkarte");
+        text.add("gui.kingdomsatwar.constellation.tonight", "Watches over you tonight", "Wacht heute Nacht über dich");
+        text.add("gui.kingdomsatwar.constellation.blessed", "You are already blessed tonight", "Heute Nacht bist du schon gesegnet");
         // die Sternkarte
         text.add("item.kingdomsatwar.star_chart", "Star Chart", "Sternkarte");
         text.add("lore.kingdomsatwar.star_chart.1", "Where the constellations stand at night", "Wo die Sternbilder nachts stehen");

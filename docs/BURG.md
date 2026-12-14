@@ -1372,7 +1372,8 @@ Drehung der Sterne. Hell wie die Sterne (`STAR_BRIGHTNESS` der Kamera), bei Rege
 Fernrohr angeschaute weich in seiner Farbe. **Das Fernrohr** zeigt nachts am Himmel ein 3,4-mal weiteres Feld (`ViewportEvent.ComputeFov`
 – Minecraft gibt beim Fernrohr 0,1 zurück, ohne `ComputeFovModifierEvent`; nur das Blickfeld der Welt, nie weiter als ohne Fernrohr,
 weich ein- und ausgeblendet). **Die Anzeige** (`client/sky/StargazeHud`, über den Kamera-Overlays): Name in seiner Farbe (gefunden mit
-✦), Segen, der Faden der zwei Sekunden und ein Hinweis.
+✦), Segen, der Faden der zwei Sekunden und ein Hinweis (hinschauen; schon auf der Karte; heute Nacht schon gesegnet; wacht heute Nacht
+über dich).
 
 **Die Sternkarte** (`sky/StarChartItem`, `Starlore.STAR_CHART`; Bild `tools/star_chart_textures.py`): Rechtsklick schickt
 `OpenStarChartPayload`, der Client öffnet `client/sky/StarChartScreen` – ein Nachthimmel (Sternenwinkel 108–247 von links nach rechts,
