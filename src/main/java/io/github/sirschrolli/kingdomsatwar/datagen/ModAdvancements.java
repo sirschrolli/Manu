@@ -1381,6 +1381,14 @@ final class ModAdvancements extends AdvancementSubProvider {
                         "Folge allen Versen einer Rätselkarte bis zu ihrem vergrabenen Schatz");
         node("adventure/fishing", "adventure/root", vanilla(Items.FISHING_ROD)).when("caught", ModAdvancements::fished)
                 .text("Gone Fishing", "Petri Heil", "Catch something with a fishing rod", "Fang etwas mit der Angel");
+        // der Angelwettbewerb (3.7.8): einen gewonnen; in allen vier Jahreszeiten einen gewonnen (beides meldet der Wettbewerb selbst)
+        node("adventure/fishing_contest", "adventure/fishing", () -> io.github.sirschrolli.kingdomsatwar.registry.Angling.GOLD_TROPHY.get().asItem())
+                .when("won", p -> granted())
+                .text("The Biggest Fish", "Der größte Fisch", "Win a village fishing contest", "Gewinne einen Angelwettbewerb im Dorf");
+        node("adventure/angler_king", "adventure/fishing_contest", () -> io.github.sirschrolli.kingdomsatwar.registry.ModItems.GEMSTONE_CROWN.get())
+                .challenge().when("year", p -> granted())
+                .text("Angler King", "Anglerkönig", "Win a fishing contest in spring, summer, autumn and winter",
+                        "Gewinne einen Angelwettbewerb im Frühling, im Sommer, im Herbst und im Winter");
         node("adventure/waystone", "adventure/root", ModItems.WAYSTONE_COMPASS).when("compass", p -> p.has(ModItems.WAYSTONE_COMPASS.get()))
                 .text("Waypoints", "Wegsteine", "Get a waystone compass", "Besorge dir einen Wegstein-Kompass");
         // der Fallensteller (3.7.6): einen Fang aus Schlinge oder Kastenfalle genommen (oder freigelassen); ein Silberfuchs in der Falle

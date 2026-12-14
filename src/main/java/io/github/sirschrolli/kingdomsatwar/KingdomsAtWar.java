@@ -124,6 +124,7 @@ public final class KingdomsAtWar {
         io.github.sirschrolli.kingdomsatwar.registry.Wildfire.init();        // seit 3.7.4: Waldbrand, Waldfeuer und Brandboden
         io.github.sirschrolli.kingdomsatwar.registry.Fletching.init();       // seit 3.7.5: der Pfeilmacher und seine Pfeile
         io.github.sirschrolli.kingdomsatwar.registry.Trapping.init();        // seit 3.7.6: Schlingen, Kastenfallen und Fuchsfelle
+        io.github.sirschrolli.kingdomsatwar.registry.Angling.init();         // seit 3.7.8: die Angelpokale des Angelwettbewerbs
         ModBlocks.BLOCKS.register(modBus);
         io.github.sirschrolli.kingdomsatwar.registry.ModDataComponents.COMPONENTS.register(modBus);
         ModItems.ITEMS.register(modBus);

@@ -371,6 +371,10 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
         for (var rug : io.github.sirschrolli.kingdomsatwar.registry.Trapping.rugs()) {
             dropSelf(rug.get());
         }
+        // seit 3.7.8: die Angelpokale geben sich selbst
+        for (var trophy : io.github.sirschrolli.kingdomsatwar.registry.Angling.trophies()) {
+            dropSelf(trophy.get());
+        }
         // die Glasbläserei (3.2.14): der Tisch gibt sich selbst, das Fenster sich selbst mit Muster und Farben
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Glassworks.GLASS_BENCH.get());
         Block window = io.github.sirschrolli.kingdomsatwar.registry.Glassworks.STAINED_WINDOW.get();

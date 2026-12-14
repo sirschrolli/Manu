@@ -93,6 +93,10 @@ public final class Fishing {
 
     private static final Map<UUID, Session> SESSIONS = new HashMap<>();
     private static int nextId = 1;
+    /** Nur für Vorführungen: Beim nächsten Biss beißt diese Art (ohne Kram und ohne Truhe) … */
+    public static @Nullable FishSpecies devSpecies;
+    /** … und der nächste Fang ist so groß (0: gewürfelt wie sonst). */
+    public static int devCm;
 
     private Fishing() {}
 
@@ -207,8 +211,9 @@ public final class Fishing {
         ItemStack baitStack = player.getItemInHand(hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
         Bait bait = Bait.of(baitStack);
         BlockPos pos = hook.blockPosition();
+        boolean staged = devSpecies != null;
         // Kram: nur im Wasser, rund jeder zehnte Fang – mit Glück und Köder seltener
-        if (medium == Medium.WATER && random.nextFloat() < Math.max(0.02f, 0.10f - 0.02f * luck) * (bait == Bait.NONE ? 1.0f : 0.5f)) {
+        if (!staged && medium == Medium.WATER && random.nextFloat() < Math.max(0.02f, 0.10f - 0.02f * luck) * (bait == Bait.NONE ? 1.0f : 0.5f)) {
             List<ItemStack> junk = loot(level, BuiltInLootTables.FISHING_JUNK, player, hook, rod, luck);
             if (!junk.isEmpty()) {
                 return deliver(player, hook, rod, junk, medium);
@@ -216,8 +221,9 @@ public final class Fishing {
         }
         FishSpecies.Spot spot = spot(level, pos, medium);
         boolean rain = level.isRainingAt(pos.above());
-        FishSpecies species = FishSpecies.pick(spot, level.isBrightOutside(), level.dimensionType().hasFixedTime(), rain,
+        FishSpecies species = devSpecies != null ? devSpecies : FishSpecies.pick(spot, level.isBrightOutside(), level.dimensionType().hasFixedTime(), rain,
                 rain && level.isThundering(), luck, bait, random);
+        devSpecies = null;
         if (species == null) {
             return null;
         }
@@ -225,7 +231,7 @@ public final class Fishing {
             baitStack.shrink(1);
         }
         // eine Truhe treibt mit: im Wasser nur über offenem Wasser (wie die Schätze von Minecraft), sonst immer möglich
-        boolean chest = (medium != Medium.WATER || hook.isOpenWaterFishing()) && random.nextFloat() < Math.min(0.45f, 0.10f + 0.05f * luck);
+        boolean chest = !staged && (medium != Medium.WATER || hook.isOpenWaterFishing()) && random.nextFloat() < Math.min(0.45f, 0.10f + 0.05f * luck);
         Session session = new Session(nextId++, hook, species, medium, hand, chest, level.getGameTime(), luck);
         SESSIONS.put(player.getUUID(), session);
         int angler = io.github.sirschrolli.kingdomsatwar.enchant.EnchantPower.level(rod, io.github.sirschrolli.kingdomsatwar.enchant.ModEnchantments.ANGLER);
@@ -357,7 +363,8 @@ public final class Fishing {
         ServerLevel level = player.level();
         FishingHook hook = session.hook;
         FishSpecies species = session.species;
-        int cm = species.rollSize(player.getRandom(), perfect);
+        int cm = devCm > 0 ? devCm : species.rollSize(player.getRandom(), perfect);
+        devCm = 0;
         List<ItemStack> items = new ArrayList<>();
         items.add(new ItemStack(species.item()));
         if (chest) {
@@ -375,6 +382,8 @@ public final class Fishing {
         }
         player.setData(ModAttachments.FISH_LOG, log);
         ModNetwork.send(player, new FishingCatchPayload(session.id, species.ordinal(), cm, news, chest, bagged[0]));
+        // seit 3.7.8: am Wasser eines Dorfs zählt der Fang im Angelwettbewerb
+        FishingContest.caught(player, species, cm, hook.position());
         if (bagged[0]) {
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BUNDLE_INSERT, SoundSource.PLAYERS, 0.7f, 1.0f);
         }

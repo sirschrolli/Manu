@@ -393,6 +393,7 @@ public class ModModelProvider extends ModelProvider {
             flat(items, arrow.get());       // seit 3.7.5: die Pfeile des Pfeilmachers (flach wie die Pfeile von Minecraft)
         }
         TrappingModels.register(blocks);    // seit 3.7.6: Schlinge, Kastenfalle und Fellteppiche
+        TrophyModels.register(blocks);      // seit 3.7.8: die Angelpokale
         for (var pelt : io.github.sirschrolli.kingdomsatwar.registry.Trapping.pelts()) {
             flat(items, pelt.get());        // die Fuchsfelle
         }

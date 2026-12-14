@@ -89,7 +89,43 @@ public final class ModGameEvents {
                 .then(wildfireCommand())
                 .then(seasonCommand())
                 .then(meteorCommand())
-                .then(festivalCommand()));
+                .then(festivalCommand())
+                .then(fishingContestCommand()));
+    }
+
+    /**
+     * {@code /kaw angelwettbewerb} (seit 3.7.8): ob heute Angelwettbewerb ist oder wann der nächste kommt; mit Cheats springt
+     * {@code /kaw angelwettbewerb start} zum Morgen des nächsten (läuft heute einer, bleibt alles, wie es ist), und
+     * {@code /kaw angelwettbewerb ende} beendet die laufenden gleich – mit Siegerehrung.
+     */
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> fishingContestCommand() {
+        var node = Commands.literal("angelwettbewerb").executes(context -> {
+            var level = context.getSource().getServer().overworld();
+            if (io.github.sirschrolli.kingdomsatwar.fishing.FishingContest.open(level)) {
+                context.getSource().sendSuccess(() -> Component.translatable("command.kingdomsatwar.fishing_contest.today"), false);
+                return 1;
+            }
+            long day = io.github.sirschrolli.kingdomsatwar.season.Seasons.day(level);
+            long time = io.github.sirschrolli.kingdomsatwar.fishing.FishingContest.time(level);
+            long until = io.github.sirschrolli.kingdomsatwar.fishing.FishingContest.contestDay(day)
+                    && time < io.github.sirschrolli.kingdomsatwar.fishing.FishingContest.FROM ? 0
+                    : io.github.sirschrolli.kingdomsatwar.fishing.FishingContest.daysUntil(day + 1) + 1;
+            context.getSource().sendSuccess(() -> until == 0 ? Component.translatable("command.kingdomsatwar.fishing_contest.morning")
+                    : until == 1 ? Component.translatable("command.kingdomsatwar.fishing_contest.tomorrow")
+                    : Component.translatable("command.kingdomsatwar.fishing_contest.next", until), false);
+            return 1;
+        });
+        node.then(Commands.literal("start").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(context -> {
+            io.github.sirschrolli.kingdomsatwar.fishing.FishingContest.jump(context.getSource().getServer().overworld());
+            context.getSource().sendSuccess(() -> Component.translatable("command.kingdomsatwar.fishing_contest.set"), true);
+            return 1;
+        }));
+        node.then(Commands.literal("ende").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(context -> {
+            io.github.sirschrolli.kingdomsatwar.fishing.FishingContest.close(context.getSource().getServer().overworld());
+            context.getSource().sendSuccess(() -> Component.translatable("command.kingdomsatwar.fishing_contest.ended"), true);
+            return 1;
+        }));
+        return node;
     }
 
     /**
