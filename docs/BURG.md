@@ -1343,3 +1343,45 @@ einen Lebenspunkt, gelöst und mit anderem Fluch keiner), `curse_burdens` (Nimme
 Ruhelos im Gepäck, Bindung), `curse_priest` (ohne Münzen nichts, zwei Goldmünzen für Diamant, die gebundene Rüstung am Leib, nur im
 Gepäck), `curse_loot` (je 400 Truhen von Totenacker und Krypta: Anzahl, passende Flüche, Bindung, abgenutzt) und `curse_chapel` (in
 jeder Bauweise ein Priester vor dem Pult, keiner im Vampirdorf). Vorführung: `verflucht`.
+
+## Sternbilder (3.6.4)
+
+**Die acht Sternbilder** (`sky/Constellation`) liegen im Raum der Sterne von Minecraft, bevor sie sich drehen: `hour` ist der
+Sternenwinkel, zu dem eines am höchsten steht (180 = Mitternacht; `bestHour()` rechnet ihn in die Uhrzeit um), `tilt`, wie weit es dann
+vom Zenit nach Süden (+) oder Norden (−) geneigt ist; dazu seine Farbe, sein Segen (ein `MobEffect`, Stufe I), seine Sterne in Grad um
+die Mitte und seine Linien. `center()` ist `(sin tilt, cos tilt, 0)` um −`hour` um die x-Achse gedreht; `offset(x, y)` legt einen Punkt
+des Bildes in die Tangentialebene – „oben“ zeigt zur Drehachse (Norden), „rechts“ ist `mitte × oben`, damit das Bild von unten
+gesehen nicht gespiegelt ist. `Constellation.sky` dreht wie der `SkyRenderer` die Sterne: erst um den Sternenwinkel um x, dann −90° um
+y. Am Himmel steht eines also bei `(−cos t · sin(w − h), cos t · cos(w − h), sin t)`.
+
+**Finden** (`sky/Stargazing`, `PlayerTickEvent.Post`): `canWatch` – Oberwelt, `isScoping()`, Sternenhelligkeit (`STAR_BRIGHTNESS` am
+Auge, mal Regen) mindestens 0,2, und über dem Auge nur Himmel; `aimed` – das Sternbild über dem Horizont, dessen Mitte höchstens 7° vom
+Blick liegt. Die Werte des Himmels (`STAR_ANGLE`, `STAR_BRIGHTNESS`) hängen am Ort und werden mit Position gelesen
+(`environmentAttributes().getValue(…, pos, null)`; `getDimensionValue` wirft in der Entwicklungsumgebung). 40 Takte auf dasselbe
+Sternbild (`watch`, je Spieler im Speicher des Servers) → `find`: Es kommt auf die Karte, und ist es das erste dieser Nacht
+(`Tarot.day` – die Nacht von Tag n endet am Morgen von Tag n + 1), wirkt sein Effekt bis zum Morgen (`Tarot.untilDawn`, ambient, mit
+Symbol), mit Amethystklang und dem Klang eines Leuchtfeuers; sonst eine Meldung über der Schnellleiste (neu, schon bekannt, oder: dieses
+wacht heute Nacht über dich). Was einer gefunden hat, ist die Anlage `kingdomsatwar:stargazer` am Spieler (`Stargazer`: gefundene als
+Bits, die Nacht des letzten Segens und welches; nur an ihn selbst übertragen, bleibt beim Tod; `registry/Starlore`). Erfolge
+`adventure/constellation` und `adventure/all_constellations` (ein Kriterium je Sternbild, `Achievements.grantCriterion`).
+
+**Am Himmel** (`client/sky/ConstellationSky`, `RenderLevelStageEvent.AfterSky`): je Sternbild drei feste Puffer im Raum der Sterne,
+100 Blöcke weit – ein weicher Schein je Stern, darüber ein funkelnder Kern (ein Achtstern), dazwischen Linien, die an den Sternen
+aussetzen –, gezeichnet mit einer eigenen Pipeline (`SUNRISE_SUNSET` als Dreiecke, Mischung wie der Blitz, beide Seiten) und der
+Drehung der Sterne. Hell wie die Sterne (`STAR_BRIGHTNESS` der Kamera), bei Regen blasser; gefundene Linien etwas deutlicher, das im
+Fernrohr angeschaute weich in seiner Farbe. **Das Fernrohr** zeigt nachts am Himmel ein 3,4-mal weiteres Feld (`ViewportEvent.ComputeFov`
+– Minecraft gibt beim Fernrohr 0,1 zurück, ohne `ComputeFovModifierEvent`; nur das Blickfeld der Welt, nie weiter als ohne Fernrohr,
+weich ein- und ausgeblendet). **Die Anzeige** (`client/sky/StargazeHud`, über den Kamera-Overlays): Name in seiner Farbe (gefunden mit
+✦), Segen, der Faden der zwei Sekunden und ein Hinweis.
+
+**Die Sternkarte** (`sky/StarChartItem`, `Starlore.STAR_CHART`; Bild `tools/star_chart_textures.py`): Rechtsklick schickt
+`OpenStarChartPayload`, der Client öffnet `client/sky/StarChartScreen` – ein Nachthimmel (Sternenwinkel 108–247 von links nach rechts,
+Neigung −50 bis 66 von oben nach unten, die Stunden darunter), gefundene Sternbilder mit Schein, Linien, Namen in ihrer Farbe, die
+anderen blasse Punkte mit „?“; Tooltip mit Segen und Stunde, unten der Segen dieser Nacht. Rezept: zweimal Papier, Leuchttintenbeutel,
+Amethystsplitter (formlos); in der Truhe der Sterndeuter am Sternensturz (Gewicht 3 von 49).
+
+Spieltests `constellation_sky` (zu seiner Stunde hoch oben, mittags unter dem Horizont, oben Norden und nicht gespiegelt, Sterne um die
+Mitte, Zielen in die Mitte trifft, 12° daneben nicht, die Stunden, weit genug auseinander), `constellation_find` (der erste Segen bis zum
+Morgen, die zweite nur auf die Karte, keiner doppelt, eine neue Nacht, beide Erfolge), `constellation_watch` (erst nach 40 Takten,
+Abschweifen und Wechseln setzen zurück, mit Fernrohr am Auge die Werte des Himmels am Ort) und `constellation_chart` (Rezept, Truhe der
+Sterndeuter, Aufschlagen). Vorführung: `sternbilder`.

@@ -457,6 +457,8 @@ final class Showcase {
                         TalentShowcase.talent(steps);
                     } else if (scene.equals("verflucht")) {
                         CursedItemShowcase.cursed(steps);
+                    } else if (scene.equals("sternbilder")) {
+                        StargazingShowcase.stargazing(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {

@@ -121,6 +121,7 @@ public final class ModNetwork {
         toClient(registrar, DungeonWatchOfferPayload.TYPE, DungeonWatchOfferPayload.STREAM_CODEC);
         toClient(registrar, OpenPigeonPayload.TYPE, OpenPigeonPayload.STREAM_CODEC);
         toClient(registrar, OpenTarotPayload.TYPE, OpenTarotPayload.STREAM_CODEC);       // seit 3.6.1: die Wahrsagerin
+        toClient(registrar, OpenStarChartPayload.TYPE, OpenStarChartPayload.STREAM_CODEC);   // seit 3.6.4: die Sternkarte
         toClient(registrar, TarotResultPayload.TYPE, TarotResultPayload.STREAM_CODEC);
     }
 

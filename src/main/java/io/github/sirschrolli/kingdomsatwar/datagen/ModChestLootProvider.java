@@ -247,11 +247,12 @@ public class ModChestLootProvider implements LootTableSubProvider {
      * Gebeinen eines Seedrachen immer die Seekarte, die zu einem Gezeitenschrein führt.
      */
     private void sites() {
-        // Sterndeuter: Vorräte, Schreibzeug, Kerzen, ein Fernrohr, selten eine Enderperle
+        // Sterndeuter: Vorräte, Schreibzeug, Kerzen, ein Fernrohr, selten eine Enderperle, seit 3.6.4 auch eine Sternkarte
         this.output.accept(ModLootTables.SITE_FALLEN_STAR_CAMP, coins(LootTable.lootTable(), 2, 8, 0, 2, 0.05f)
                 .withPool(pool(3, 6, item(Items.BREAD, 8, 1, 4), item(Items.APPLE, 6, 1, 3), item(Items.TORCH, 8, 3, 10), item(Items.PAPER, 6, 2, 6),
                         item(Items.BOOK, 4, 1, 2), item(Items.CANDLE, 5, 1, 3), item(ModItems.WAYSTONE_COMPASS.get(), 2, 1, 1), item(Items.SPYGLASS, 1, 1, 1),
-                        item(Items.ENDER_PEARL, 2, 1, 1), item(Items.AMETHYST_SHARD, 4, 1, 4))));
+                        item(Items.ENDER_PEARL, 2, 1, 1), item(Items.AMETHYST_SHARD, 4, 1, 4),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.Starlore.STAR_CHART.get(), 3, 1, 1))));
         // Kern des Sterns: Enderperlen und -augen, Obsidian, Amethyst, Gold, ein verzaubertes Buch der Sterndeuter
         this.output.accept(ModLootTables.SITE_FALLEN_STAR_CORE, coins(LootTable.lootTable().withPool(crystals(10, 20)), 0, 0, 2, 6, 0.4f)
                 .withPool(pool(1, 1, item(Items.ENDER_PEARL, 1, 2, 5)))

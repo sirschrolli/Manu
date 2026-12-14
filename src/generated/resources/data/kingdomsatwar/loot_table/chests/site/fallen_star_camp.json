@@ -148,6 +148,19 @@
           },
           "name": "minecraft:amethyst_shard",
           "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 1,
+              "min": 1
+            }
+          },
+          "name": "kingdomsatwar:star_chart",
+          "weight": 3
         }
       ],
       "rolls": {

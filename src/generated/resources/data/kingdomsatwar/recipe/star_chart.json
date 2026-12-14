@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:paper",
+    "minecraft:glow_ink_sac",
+    "minecraft:amethyst_shard"
+  ],
+  "result": {
+    "id": "kingdomsatwar:star_chart"
+  }
+}

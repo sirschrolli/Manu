@@ -37,6 +37,14 @@ public final class Achievements {
         }
     }
 
+    /** Verleiht ein einzelnes Kriterium von {@code kingdomsatwar:<path>} (seit 3.6.4, z. B. ein Sternbild von allen). */
+    public static void grantCriterion(ServerPlayer player, String path, String criterion) {
+        AdvancementHolder holder = player.level().getServer().getAdvancements().get(KingdomsAtWar.id(path));
+        if (holder != null) {
+            player.getAdvancements().award(holder, criterion);
+        }
+    }
+
     /** Alle Ränge und Titel bis zur Heldenstufe {@code level}. */
     public static void heroLevel(ServerPlayer player, int level) {
         for (HeroLevel.Rank rank : HeroLevel.Rank.values()) {

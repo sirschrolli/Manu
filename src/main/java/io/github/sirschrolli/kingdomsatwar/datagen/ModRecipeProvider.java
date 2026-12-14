@@ -2443,6 +2443,11 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('A', Items.AMETHYST_SHARD).define('G', Items.GLASS).define('I', Items.GOLD_INGOT)
                 .unlockedBy("has_amethyst_shard", has(Items.AMETHYST_SHARD))
                 .save(output, key("crystal_ball"));
+        // die Sternkarte (3.6.4): Papier, mit leuchtender Tinte bemalt, ein Amethystsplitter für die Sterne
+        shapeless(RecipeCategory.MISC, io.github.sirschrolli.kingdomsatwar.registry.Starlore.STAR_CHART.get())
+                .requires(Items.PAPER).requires(Items.PAPER).requires(Items.GLOW_INK_SAC).requires(Items.AMETHYST_SHARD)
+                .unlockedBy("has_spyglass", has(Items.SPYGLASS))
+                .save(output, key("star_chart"));
     }
 
     /** Der Handel (2.3): der Marktstand – Markise aus Wolle, zwei Pfosten, Theke mit Fass; der Kartentisch (2.3.1). */

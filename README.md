@@ -8,6 +8,13 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.6.4 – Sternbilder.** Am Nachthimmel stehen jetzt **acht Sternbilder** – Schiff, Krone, Hirsch, Bär, Drache, Eule, Bogen und
+> Wolf –, hellere, funkelnde Sterne mit zarten Linien, die mit dem Himmel durch die Nacht ziehen. Schau eines bei klarem Himmel **zwei
+> Sekunden lang durch ein Fernrohr** an, und du hast es gefunden: Das **erste Sternbild jeder Nacht segnet dich bis zum Morgen** – der
+> Drache mit Feuerresistenz, die Eule mit Nachtsicht, der Bogen mit Stärke … Welchen Segen du willst, entscheidest du also selbst. Die
+> **Sternkarte** (aus Papier, einem Leuchttintenbeutel und einem Amethystsplitter) zeigt, wo die Sternbilder stehen und wann sie am
+> höchsten sind – die gefundenen in ihrer Farbe.
+>
 > **3.6.3 – Verfluchte Gegenstände.** In Grüften, Krypten und den Schatzkammern der Dungeons liegen jetzt mitunter **verfluchte Waffen
 > und Rüstungen** – stärker als gewöhnliche (eine Waffe trifft **+3**, ein Rüstungsteil schützt **+2 Rüstung, +1 Härte**), aber mit
 > einem von fünf Flüchen: **Blutzoll** (jeder Hieb kostet ein halbes Herz), **Bindung** (lässt sich nicht ablegen), **Nimmersatt**
@@ -834,6 +841,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Sternbilder** (seit 3.6.4): acht Sternbilder am Nachthimmel – Schiff, Krone, Hirsch, Bär, Drache, Eule, Bogen, Wolf –, hellere, funkelnde Sterne mit zarten Linien, die mit dem Himmel ziehen, jedes zu seiner Stunde am höchsten (im Süden oder im Norden); nachts bei klarem Wetter unter freiem Himmel zwei Sekunden durchs Fernrohr angeschaut, ist eines gefunden (im Fernrohr leuchten seine Linien in seiner Farbe, dazu sein Name, sein Segen und ein Faden, der sich füllt; nachts am Himmel blickt das Fernrohr weiter, damit ein ganzes Sternbild hineinpasst); das erste Sternbild jeder Nacht segnet bis zum Morgen (Unterwasseratmung, Glück, Schnelligkeit, Extraenergie, Feuerresistenz, Nachtsicht, Stärke, Resistenz – je Stufe I), weitere kommen nur auf die Karte; die **Sternkarte** (zweimal Papier, Leuchttintenbeutel, Amethystsplitter; mitunter in den Truhen der Sterndeuter am Sternensturz) zeigt, wo und wann sie am höchsten stehen – die gefundenen in ihrer Farbe mit Linien, Namen und Segen – und welches heute Nacht segnet; Erfolge *In den Sternen geschrieben* und *Sterndeuter* | ✅ fertig |
 | **Verfluchte Gegenstände** (seit 3.6.3): Waffen (Schwert, Axt, Stahl, Diamant) und Rüstungsteile (Eisen, Kette, Stahl, Diamant), alt und abgenutzt, in den Truhen der Grüfte (Totenacker, Krypta), der Verschütteten Abtei, der Tiefen Dungeons und den Schatzkammern der Dungeons – stärker als gewöhnliche (Waffe **+3 Schaden**, Rüstungsteil **+2 Rüstung, +1 Härte**, als Eigenschaft am Stück), mit einem von fünf Flüchen: **Blutzoll** (nur Waffen; jeder Hieb kostet ein halbes Herz, nie unter einen Lebenspunkt), **Bindung** (nur Rüstung; der Fluch der Bindung), **Nimmersatt** (in der Hand bzw. am Leib hungrig wie mit dem Effekt Hunger), **Ruhelos** (solange es im Gepäck ist, kein Schlaf) und **Finsternis** (ab und zu fünf Sekunden Dunkelheit); im Tooltip der Fluch in Violett, ein violetter Schimmer, eine kleine violette Flamme oben rechts im Fach, ein violetter Hauch an der Hand, die eine verfluchte Waffe führt; auf Verfluchtem hält keine Rune; der **Priester** (eigene Gestalt: schwarze Soutane, weißer Kragen, violette Stola; drei Gesichter, eine Priesterin) steht in jeder Dorfkapelle vor dem Pult (nicht in der Gruftkapelle des Vampirdorfs) und löst den Fluch des Stücks in der Hand oder einer verfluchten Rüstung am Leib – eine Goldmünze, für Diamant zwei, für Netherit drei; er hebt die Hände, der Fluch fährt aus, **die Kraft bleibt**; Vampiren hilft er nicht; das Chorfenster der Dorfkapellen zeigt jetzt eine Sonne; Erfolge *Stark, aber verflucht* und *Der Fluch ist gebrochen* | ✅ fertig |
 | **Der Talentbaum** (seit 3.6.2): statt frei verteilter Talent- und Handwerkspunkte **ein einziger großer Baum**, in dessen **Mitte man beginnt** – das Heldenabzeichen auf einer goldenen Windrose; von dort vier Wege mit je einer Gabelung: **oben Kampf** und **rechts Mystik** (aus den Talentpunkten), **unten Handwerk** und **links Natur** (aus den Handwerkspunkten), und aus ihnen neun Äste: **Krieger** (Stärke, Wuchtschlag, Blutrausch, Vollstrecker), **Wächter** (Lebenskraft, Zähigkeit, Standhaft), **Waldläufer** (Gewandtheit, Bogenschießen, Leichtfuß), **Mystiker** (Zauberkunst, Manafluss, Runenkunde, Manaquell), **Glücksritter** (Glück, Segensglück, Feilschen, Schatzsucher), **Schmied** (Bergbau, Schmiedekunst, Meisterschmied), **Holzfäller** (Holzfällen, Förster, Zimmermann), **Bauer** (Ackerbau, Kochkunst, Hirte), **Angler** (Angelkunst, Seefahrer, Schatzangler); jeder Knoten öffnet sich erst, wenn sein Vorgänger genug Punkte hat (Zähigkeit mit zehn Punkten Lebenskraft, Bogenschießen mit zehn Punkten Gewandtheit, jede Meisterschaft mit vollem Grundknoten); die alten Talente als Grundknoten und Meisterschaften, 19 neue Knoten; der Baum fasst mehr, als der ganze Weg hergibt; das Fenster: der Baum wächst beim Öffnen aus der Mitte nach außen, Ziehen verschiebt, das Mausrad zoomt, „Ganzer Baum“ zeigt alles, Äste füllen sich mit Punkten und leuchten, ein neuer Punkt blitzt auf, ein Knoten, der sich öffnet, schickt einen Lichtring aus; „Neu verteilen“ nimmt den ganzen Baum zurück (eine Silbermünze je Punkt); wer schon Punkte verteilt hatte, bekommt sie einmal kostenlos zurück | ✅ fertig |
 | **Die Wahrsagerin** (seit 3.6.1): das **Wahrsagerzelt** (Ebene, Sonnenblumenebene, Wiese, Blumenwald, Wald, Birkenwald, Kirschhain, Königswiesen; rundes Zelt mit violett-goldenen Bahnen, Samtblende mit Goldfransen, goldener Knauf und Wimpel; innen Samtfutter, Teppich, Tisch mit Samttuch, Kerzen, Amethyst, Laternen, Truhe, Fass mit Braustand, Lesepult mit dem *Buch der Karten*; Weg, Laternen und Schild davor; `/kaw structure wahrsagerzelt`); die **Wahrsagerin** (eigenes Modell auf dem Menschen-Skelett: Kopftuch mit Münzband und Knoten, Locken, Ohrringe, Bluse mit Puffärmeln, Fransentuch, Schärpe mit Quaste, Rock in zwei Lagen, Armreifen; drei Gestalten: Madame Zora, Madame Morgana, Mutter Sibylla) – bleibt an ihrem Platz, lässt die Hände über der Kugel kreisen, lässt sich nicht verletzen und **verflucht**, wer sie schlägt; **die Lesung**: drei Silberlinge, eine Karte am Tag (ein Tag beginnt am Morgen), ein Tuch mit drei verdeckten Karten – eine ziehen, sie dreht sich um, Name, Prophezeiung und Wirkung darunter; sie wirkt bis zum nächsten Morgen (mindestens zwei Minuten): **Segen** Der Magier (30 Erfahrungspunkte), Die Liebenden (zwei Herzen mehr), Der Wagen (Schnelligkeit), Die Kraft (Stärke), Der Eremit (Nachtsicht), Der Stern (Glück), Die Sonne (Eile); **Flüche** Der Gehängte (Langsamkeit), Der Tod (Schwäche), Der Teufel (Hunger), Der Turm (Abbaulähmung), Der Mond (Pech); die gezogene Karte als Andenken (zwölf **Tarotkarten** mit eigenen Bildern); die **Kristallkugel** (Glas auf goldenem Fuß mit leuchtendem Nebel, Licht 10, zeigt beim Hineinschauen ein Bild; aus drei Amethystsplittern, Glas und einem Goldbarren); Erfolge *Hinter dem Samtvorhang*, *Was die Karten sagen*, *Unter keinem guten Stern* und *Das ganze Blatt* (alle zwölf Karten) | ✅ fertig |
@@ -931,6 +939,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Sternbilder (3.6.4): der Nachthimmel über einer Wiese mit Fichten, darin Sternbilder aus funkelnden Sternen mit zarten Linien; der Blick durchs Fernrohr auf den Drachen – seine Linien leuchten lachsrot, darüber sein Name, sein Segen Feuerresistenz und ein Faden, der sich füllt; der Augenblick, in dem er gefunden ist: „Das Sternbild Drache segnet dich bis zum Morgen: Feuerresistenz“; die Sternkarte mit sechs von acht Sternbildern und dem Tooltip des Drachen; die schon gefundene Eule im Fernrohr; ein unbekanntes Sternbild auf der Karte – blasse Sterne mit einem Fragezeichen; die Sternkarte in der Hand, darüber der Bogen; ein Spieler mit der Karte bei den Laternen unter dem Sternenhimmel; das Rezept aus zweimal Papier, Leuchttintenbeutel und Amethystsplitter](docs/bilder/sternbilder_3_6_4.jpg)
 ![Verfluchte Gegenstände (3.6.3): der Priester mit gefalteten Händen vor dem Pult der Dorfkapelle, unter dem Chorfenster mit der Sonne; er hebt die Hände und löst den Fluch einer Klinge – Seelen fahren aus, Lichtsterne; ein Held mit einer violett schimmernden, verfluchten Klinge in der Hand, hinter ihm der Priester; der Tooltip einer verfluchten Klinge (Blutzoll, +3 Angriffsschaden); eine Truhe aus der Gruft mit einem verfluchten Eisenschwert; ein geläuterter Diamantharnisch (der Fluch ist fort, +2 Rüstung und +1 Härte bleiben); das Fluchmal – eine violette Flamme – in der Schnellleiste; die drei Gesichter des Priesters vor der Kapelle; die Runenschmiede, die auf Verfluchtem keine Rune hält](docs/bilder/verflucht_3_6_3.jpg)
 ![Der Talentbaum (3.6.2): man beginnt in der Mitte – das Heldenabzeichen auf einer goldenen Windrose, von dort oben Kampf, rechts Mystik, unten Handwerk, links Natur; der ganze Baum; ein frischer Held, bei dem nur die Anfänge der Äste offen sind; der Weg des Kampfs (Waldläufer, Krieger, Wächter); die Mystik mit dem Hinweis von Segensglück; das Handwerk mit dem Hinweis des Meisterschmieds; die Natur (Bauer, Angler); der zwanzigste Punkt Zauberkunst öffnet die Meisterschaft mit einem Lichtring; das Charakterfenster mit dem Knopf „Talentbaum“](docs/bilder/talentbaum_3_6_2.jpg)
 ![Die Wahrsagerin (3.6.1): das Wahrsagerzelt in Violett und Gold auf einer Wiese mit Laternen, Weg und Blumen; drinnen hinter dem Samtvorhang der Tisch mit Samttuch, Kerzen, Amethyst und der Kristallkugel, dahinter die Wahrsagerin; die Kristallkugel aus der Nähe; das Tuch mit den drei verdeckten Karten („Madame Zora legt die Karten“); die aufgedeckte Karte Der Stern (Segen: Glück bis zum Morgen) und Der Turm (Fluch: Abbaulähmung bis zum Morgen); die Wahrsagerin hält die gezogene Karte hoch; ihre drei Gestalten vor dem Zelt; das Inventar mit den zwölf Tarotkarten und dem Tooltip des Sterns](docs/bilder/wahrsagerin_3_6_1.jpg)
@@ -1161,6 +1170,41 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.6.4: Sternbilder
+
+**Acht Sternbilder am Nachthimmel.** Zwischen den Sternen von Minecraft stehen jetzt acht Sternbilder aus helleren, funkelnden Sternen
+mit einem weichen Schein, verbunden durch zarte Linien. Sie ziehen mit den Sternen von Osten nach Westen über den Himmel, und jedes
+steht zu seiner Stunde am höchsten – die einen im Süden, die anderen im Norden:
+
+| Sternbild | am höchsten | Segen |
+|---|---|---|
+| **Schiff** | gegen 20 Uhr, fast über dir | Unterwasseratmung |
+| **Krone** | gegen 21 Uhr, im Norden | Glück |
+| **Hirsch** | gegen 22 Uhr, im Süden | Schnelligkeit |
+| **Bär** | gegen 23 Uhr, fast über dir | Extraenergie |
+| **Drache** | gegen Mitternacht, im Süden | Feuerresistenz |
+| **Eule** | gegen 1 Uhr, im Norden | Nachtsicht |
+| **Bogen** | gegen 2 Uhr, im Süden | Stärke |
+| **Wolf** | gegen 3 Uhr, im Norden | Resistenz |
+
+**Durchs Fernrohr finden.** Nachts, bei klarem Wetter und unter freiem Himmel: Nimm ein **Fernrohr** und schau ein Sternbild an. Seine
+Linien leuchten in seiner Farbe auf, oben erscheint sein Name, darunter sein Segen und ein Faden, der sich füllt. Halt den Blick **zwei
+Sekunden** ruhig, und es ist gefunden. Nachts am Himmel blickt das Fernrohr weiter als sonst, damit ein ganzes Sternbild hineinpasst.
+Bei Regen und unter einem Dach siehst du keine Sterne.
+
+**Ein Segen je Nacht.** Das **erste** Sternbild, das du in einer Nacht findest, segnet dich **bis zum Morgen** mit seinem Effekt
+(Stufe I) – welchen Segen du willst, wählst du also selbst: Feuerresistenz vom Drachen vor dem Weg in den Nether, Unterwasseratmung vom
+Schiff vor dem Tauchgang, Stärke vom Bogen vor dem Kampf. Weitere Sternbilder kannst du in derselben Nacht noch finden – sie kommen auf
+deine Karte –, gesegnet wirst du aber erst in der nächsten Nacht wieder.
+
+**Die Sternkarte.** Aus zweimal Papier, einem Leuchttintenbeutel und einem Amethystsplitter (mitunter auch in der Truhe der Sterndeuter
+am Sternensturz). Ein Rechtsklick entrollt sie: ein Nachthimmel von abends (links) bis morgens (rechts), oben Norden, unten Süden, und
+darauf die acht Sternbilder dort, wo und wann sie am höchsten stehen. Gefundene leuchten in ihrer Farbe, mit Linien, Namen und Segen;
+die anderen sind blasse Punkte mit einem Fragezeichen. Unter der Maus steht, gegen wie viel Uhr ein Sternbild am höchsten steht, und
+unten, welches dich heute Nacht segnet.
+
+**Erfolge:** *In den Sternen geschrieben* (finde nachts durch ein Fernrohr ein Sternbild) und *Sterndeuter* (finde alle acht).
 
 ### Neu in 3.6.3: Verfluchte Gegenstände
 
@@ -8856,7 +8900,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    aus dem alten Futhark, in Waffen und Rüstungen gesetzt), seit 3.6.1 die Wahrsagerin (in ihrem Zelt legt sie Tarotkarten – ein
    Segen oder ein Fluch bis zum nächsten Morgen), seit 3.6.2 der Talentbaum (ein großer Baum statt frei verteilter Punkte – man
    beginnt in der Mitte und wächst nach oben, rechts, unten oder links; die Knoten öffnen sich erst, wenn man in ihre Richtung
-   gelevelt hat), seit 3.6.3 die verfluchten Gegenstände (stark, aber verflucht – nur der Priester in der Dorfkapelle löst den Fluch)
+   gelevelt hat), seit 3.6.3 die verfluchten Gegenstände (stark, aber verflucht – nur der Priester in der Dorfkapelle löst den Fluch),
+   seit 3.6.4 die Sternbilder (nachts durchs Fernrohr gefunden – das erste jeder Nacht segnet bis zum Morgen)
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als

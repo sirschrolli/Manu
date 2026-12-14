@@ -1,0 +1,68 @@
+{
+  "parent": "kingdomsatwar:adventure/constellation",
+  "criteria": {
+    "bear": {
+      "trigger": "minecraft:impossible"
+    },
+    "bow": {
+      "trigger": "minecraft:impossible"
+    },
+    "crown": {
+      "trigger": "minecraft:impossible"
+    },
+    "dragon": {
+      "trigger": "minecraft:impossible"
+    },
+    "owl": {
+      "trigger": "minecraft:impossible"
+    },
+    "ship": {
+      "trigger": "minecraft:impossible"
+    },
+    "stag": {
+      "trigger": "minecraft:impossible"
+    },
+    "wolf": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.all_constellations.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "kingdomsatwar:star_chart"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.all_constellations.title"
+    }
+  },
+  "requirements": [
+    [
+      "ship"
+    ],
+    [
+      "crown"
+    ],
+    [
+      "stag"
+    ],
+    [
+      "bear"
+    ],
+    [
+      "dragon"
+    ],
+    [
+      "owl"
+    ],
+    [
+      "bow"
+    ],
+    [
+      "wolf"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

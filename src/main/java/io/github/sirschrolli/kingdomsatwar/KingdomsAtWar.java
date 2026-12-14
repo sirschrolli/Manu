@@ -119,6 +119,7 @@ public final class KingdomsAtWar {
         io.github.sirschrolli.kingdomsatwar.registry.Runes.init();           // seit 3.6.0: die Runenschmiede
         io.github.sirschrolli.kingdomsatwar.registry.Fortune.init();         // seit 3.6.1: die Wahrsagerin
         io.github.sirschrolli.kingdomsatwar.registry.Cursed.init();          // seit 3.6.3: verfluchte Gegenstände und der Priester
+        io.github.sirschrolli.kingdomsatwar.registry.Starlore.init();        // seit 3.6.4: Sternbilder und die Sternkarte
         ModBlocks.BLOCKS.register(modBus);
         io.github.sirschrolli.kingdomsatwar.registry.ModDataComponents.COMPONENTS.register(modBus);
         ModItems.ITEMS.register(modBus);
