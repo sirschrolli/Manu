@@ -361,6 +361,9 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
                         (net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer.Builder<?>) this.applyExplosionDecay(block,
                                 LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.Volcanic.VOLCANIC_ASH.get())
                                         .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.5f))))));
+        // seit 3.7.4: der Brandboden gibt Erde (mit Behutsamkeit sich selbst); das Waldfeuer gibt nichts
+        add(io.github.sirschrolli.kingdomsatwar.registry.Wildfire.BURNT_SOIL.get(),
+                block -> createSingleItemTableWithSilkTouch(block, net.minecraft.world.level.block.Blocks.DIRT));
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Tailoring.TAILOR_TABLE.get());
         // die Glasbläserei (3.2.14): der Tisch gibt sich selbst, das Fenster sich selbst mit Muster und Farben
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Glassworks.GLASS_BENCH.get());

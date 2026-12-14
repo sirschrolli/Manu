@@ -388,6 +388,7 @@ public class ModModelProvider extends ModelProvider {
         FortuneModels.registerItems(items);
         freshAsh(blocks);                   // seit 3.7.1: der Vulkanausbruch – die frische Asche und die Vulkanasche
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Volcanic.VOLCANIC_ASH.get());
+        wildfire(blocks);                   // seit 3.7.4: der Waldbrand – das Waldfeuer und der Brandboden
         GlassworksModels.register(blocks);       // seit 3.2.14: Buntglasfenster und Glasbläsertisch
         GlassworksModels.registerItems(items);
         TempleModels.register(blocks);           // seit 3.3.0: Fallentempel
@@ -716,6 +717,47 @@ public class ModModelProvider extends ModelProvider {
         Identifier model = ModelTemplates.CARPET.create(block, TextureMapping.wool(block), blocks.modelOutput);
         blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(block,
                 BlockModelGenerators.createRotatedVariants(BlockModelGenerators.plainModel(model))));
+    }
+
+    /**
+     * Der Waldbrand (3.7.4): Das Waldfeuer trägt die Flammen von Minecraft (dieselben Modelle wie das Feuer: am Boden, an den Seiten, wo
+     * etwas brennt, und an der Decke unter brennendem Laub). Der Brandboden: oben verkohlt und voller Asche, an den Seiten Erde mit einer
+     * schwarzen Kruste, unten Erde; zufällig gedreht wie Gras.
+     */
+    static void wildfire(BlockModelGenerators blocks) {
+        Block fire = io.github.sirschrolli.kingdomsatwar.registry.Wildfire.WILDFIRE.get();
+        MultiVariant floor = BlockModelGenerators.variants(fireModel("floor0"), fireModel("floor1"));
+        MultiVariant side = BlockModelGenerators.variants(fireModel("side0"), fireModel("side1"), fireModel("side_alt0"), fireModel("side_alt1"));
+        MultiVariant top = BlockModelGenerators.variants(fireModel("up0"), fireModel("up1"), fireModel("up_alt0"), fireModel("up_alt1"));
+        var noSides = BlockModelGenerators.condition()
+                .term(io.github.sirschrolli.kingdomsatwar.wildfire.WildfireBlock.NORTH, false)
+                .term(io.github.sirschrolli.kingdomsatwar.wildfire.WildfireBlock.EAST, false)
+                .term(io.github.sirschrolli.kingdomsatwar.wildfire.WildfireBlock.SOUTH, false)
+                .term(io.github.sirschrolli.kingdomsatwar.wildfire.WildfireBlock.WEST, false)
+                .term(io.github.sirschrolli.kingdomsatwar.wildfire.WildfireBlock.UP, false);
+        blocks.blockStateOutput.accept(MultiPartGenerator.multiPart(fire)
+                .with(noSides, floor)
+                .with(BlockModelGenerators.or(BlockModelGenerators.condition()
+                        .term(io.github.sirschrolli.kingdomsatwar.wildfire.WildfireBlock.NORTH, true), noSides), side)
+                .with(BlockModelGenerators.or(BlockModelGenerators.condition()
+                        .term(io.github.sirschrolli.kingdomsatwar.wildfire.WildfireBlock.EAST, true), noSides), side.with(BlockModelGenerators.Y_ROT_90))
+                .with(BlockModelGenerators.or(BlockModelGenerators.condition()
+                        .term(io.github.sirschrolli.kingdomsatwar.wildfire.WildfireBlock.SOUTH, true), noSides), side.with(BlockModelGenerators.Y_ROT_180))
+                .with(BlockModelGenerators.or(BlockModelGenerators.condition()
+                        .term(io.github.sirschrolli.kingdomsatwar.wildfire.WildfireBlock.WEST, true), noSides), side.with(BlockModelGenerators.Y_ROT_270))
+                .with(BlockModelGenerators.condition().term(io.github.sirschrolli.kingdomsatwar.wildfire.WildfireBlock.UP, true), top));
+        Block soil = io.github.sirschrolli.kingdomsatwar.registry.Wildfire.BURNT_SOIL.get();
+        Identifier model = ModelTemplates.CUBE_BOTTOM_TOP.create(soil, new TextureMapping()
+                .put(TextureSlot.TOP, TextureMapping.getBlockTexture(soil, "_top"))
+                .put(TextureSlot.SIDE, TextureMapping.getBlockTexture(soil, "_side"))
+                .put(TextureSlot.BOTTOM, vanilla("dirt")), blocks.modelOutput);
+        blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(soil,
+                BlockModelGenerators.createRotatedVariants(BlockModelGenerators.plainModel(model))));
+    }
+
+    /** Ein Flammenmodell von Minecraft (dasselbe, das auch gewöhnliches Feuer trägt). */
+    private static net.minecraft.client.renderer.block.dispatch.Variant fireModel(String name) {
+        return BlockModelGenerators.plainModel(Identifier.withDefaultNamespace("block/fire_" + name));
     }
 
     static void ashLayer(BlockModelGenerators blocks, Block layer, Block full) {

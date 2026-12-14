@@ -93,6 +93,13 @@ public final class ModTags {
         public static final TagKey<Block> KOBOLD_TORCHES = mod("kobold_torches");
         /** Yetis (seit 3.4.3): der Boden, auf dem sie erscheinen – Schnee, Eis, Gletschereis, Raureifstein und Fels. */
         public static final TagKey<Block> YETI_GROUND = mod("yeti_ground");
+        /** Der Waldbrand (seit 3.7.4): das Unterholz, durch das er am Boden läuft – Gräser, Farne, Büsche, Blumen, Laubstreu. */
+        public static final TagKey<Block> WILDFIRE_BRUSH = mod("wildfire/brush");
+        /**
+         * Der Waldbrand (seit 3.7.4): woran man Gebautes erkennt (Bretter, Türen, Betten, Glas, Truhen, Zäune, Fackeln …) – wo so etwas
+         * in der Nähe ist, greift er nicht hin: Häuser und Siedlungen bleiben verschont.
+         */
+        public static final TagKey<Block> WILDFIRE_SHELTER = mod("wildfire/shelter");
 
         private static TagKey<Block> mod(String path) {
             return TagKey.create(Registries.BLOCK, KingdomsAtWar.id(path));

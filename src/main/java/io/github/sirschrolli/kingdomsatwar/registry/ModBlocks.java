@@ -291,6 +291,8 @@ public final class ModBlocks {
             p -> p.mapColor(MapColor.COLOR_PINK).noCollision().instabreak().sound(SoundType.SPORE_BLOSSOM)
                     .offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.POPPED).lightLevel(state -> 10),
             ip -> ip.compostable(ContextIntProviders.COMPOSTABLE_MEDIUM), FARMING_TAB);
+    /** Weidenröschen (seit 3.7.4): hohe purpurne Blütenkerzen – das Erste, was nach einem Waldbrand auf dem Brandboden blüht. */
+    public static final DeferredBlock<FlowerBlock> FIREWEED = flower("fireweed", MobEffects.SATURATION, 0.35f);
 
     public static final DeferredBlock<FlowerPotBlock> POTTED_LAVENDER = pottedFlower("potted_lavender", LAVENDER);
     public static final DeferredBlock<FlowerPotBlock> POTTED_GARDEN_ROSE = pottedFlower("potted_garden_rose", GARDEN_ROSE);
@@ -299,6 +301,7 @@ public final class ModBlocks {
     public static final DeferredBlock<FlowerPotBlock> POTTED_MOONFLOWER = pottedFlower("potted_moonflower", MOONFLOWER, 7);
     public static final DeferredBlock<FlowerPotBlock> POTTED_GROVE_BELL = pottedFlower("potted_grove_bell", GROVE_BELL, 5);
     public static final DeferredBlock<FlowerPotBlock> POTTED_LIFE_BLOSSOM = pottedFlower("potted_life_blossom", LIFE_BLOSSOM, 10);
+    public static final DeferredBlock<FlowerPotBlock> POTTED_FIREWEED = pottedFlower("potted_fireweed", FIREWEED);
 
     /** Zierblumen mit ihrem Blumentopf (feste Reihenfolge, damit die erzeugten Dateien gleich bleiben). */
     public static final Map<DeferredBlock<FlowerBlock>, DeferredBlock<FlowerPotBlock>> FLOWERS;
@@ -312,6 +315,7 @@ public final class ModBlocks {
         flowers.put(MOONFLOWER, POTTED_MOONFLOWER);
         flowers.put(GROVE_BELL, POTTED_GROVE_BELL);
         flowers.put(LIFE_BLOSSOM, POTTED_LIFE_BLOSSOM);
+        flowers.put(FIREWEED, POTTED_FIREWEED);     // seit 3.7.4
         FLOWERS = Collections.unmodifiableMap(flowers);
     }
 

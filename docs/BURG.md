@@ -1542,3 +1542,67 @@ Himmel, ein anderer ein anderer, um Neumond eher zwei; heute Nacht der Kalender 
 diesen, achtzehn verschiedene Segen); `constellation_find` prüft dazu die Sternstunde, `constellation_sky` alle achtzehn am Himmel.
 Vorführung: `sternbilder` (der weite Himmel mit nur zwei Sternbildern, der Wal im Zenit, Einhorn, Harfe und Fuchs zu ihrer Stunde, die
 Sternkarte, eine leere Nacht).
+
+## Waldbrand (3.7.4)
+
+**Hitzetage** (`wildfire/ForestFires`): `heatDay(samen, tag)` – nur im Sommer (`Seasons.of(tag)`), aus Weltsamen und Tag gemischt
+(SplitMix64) jeder vierte Tag, im Schnitt um zwei je Sommer. Mit Jahreszeiten und ohne Regen meldet der Server an einem Hitzetag ab
+`WARN` (1000, sieben Uhr) die Warnung im Gespräch und ab `STORM_START` (8000, zwei Uhr nachmittags) „Donner grollt aus wolkenlosem
+Himmel …“; bis `STORM_END` (9200) tobt das Gewitter (`storming`; `/kaw waldbrand` ruft es 1200 Takte lang herbei, zu jeder
+Jahreszeit). Dann würfelt der Server jede Sekunde für jeden Spieler, der kein Zuschauer ist, mit 1 zu `STRIKE_ODDS` (8) einen
+Einschlag (`strike`): zehn zufällige Stellen 20 bis 72 Blöcke um ihn, die höchste gewinnt (Laub und Stämme zählen 16 Blöcke höher).
+Der Blitz ist nur zum Sehen und Hören (`setVisualOnly`: kein gewöhnliches Feuer, kein Schaden); er zündet mit `IGNITE_CHANCE` (35 %),
+nur wenn in `BLAZE_SPACING` (96 Blöcken) noch kein Brand ist, und nur, was brennt (`fuel`).
+
+**Ein Brand** (`Blaze`: Ursprung, Beginn und die letzten 48 Flammen als Front): `ignite` setzt eine Flamme in die Luft neben den
+getroffenen Block (am liebsten obendrauf) und meldet „Ein Blitz hat den Wald entzündet!“ über der Schnellleiste an Spieler bis 96
+Blöcke. Ausbreiten darf sich ein Brand nur bis `RADIUS` (28 Blöcke waagerecht, 40 senkrecht) um den Ursprung und `DURATION` (7200
+Takte) lang (`covered`); nach weiteren 2400 Takten wird er vergessen. Brände und Flammen merkt sich nur der laufende Server – nach
+einem Neustart brennen die Flammen bloß noch aus.
+
+**Was brennt** (`fuel`): gewachsenes Laub (nicht `persistent` – Hecken brennen nicht), Unterholz (`#kingdomsatwar:wildfire/brush`:
+kleine Blumen, Gras, Farne, Büsche, Laubstreu, Ranken, Glühwürmchenbusch, trockenes Gras, Blütenteppiche, hohe Blumen) und Stämme
+(`#overworld_natural_logs`), die zu einem Baum gehören (`trunk`: darunter liegt, durch Stämme und verkohlte Stämme hindurch,
+gewachsener Boden – `#substrate_overworld` oder Brandboden –, oder gleich daneben hängt gewachsenes Laub). Nie aber nah an Gebautem
+(`sheltered`: ein Block aus `#kingdomsatwar:wildfire/shelter` bis `SHELTER` (4) Blöcke weit – Bretter, Holztüren, Betten, Wolle,
+Holzzäune und -tore, Holztreppen, -stufen und -falltüren, Lagerfeuer, Kerzen, Schilder, Truhen, Fässer, Glas, Werkbank, Öfen,
+Bücherregal, Lesepult, Fackeln, Laternen, Heu, Leitern, Glocke, Komposter, Arbeitsblöcke, Ackerboden, Trampelpfad); die Antwort gilt
+für einen ganzen Würfel von vier Blöcken und wird alle 30 Sekunden vergessen.
+
+**Das Waldfeuer** (`WildfireBlock`, ein `BaseFireBlock` wie das Feuer, aber eigener Block im Tag `#fire`: Alter 0 bis 15, liegt auf
+dem Boden oder hängt an brennbaren Seiten; im Spiel die Bilder des gewöhnlichen Feuers, dazu Funken; ohne Beute, kein Portal): Alle
+22 bis 31 Takte ein Schritt (`step`), wenn ein Spieler nah genug ist (`canSpreadFireAround`). Regen löscht (30 % plus 3 % je Alter).
+Die Nachbarn brennen (`burn`): Laub zu einem Drittel – halb Flamme, halb fort; Unterholz zur Hälfte Flamme; ein Stamm zu einem
+Neuntel verkohlt (`charred_log`, die Achse bleibt); zu einem Drittel verbrennt der Boden darunter (`scorch`: Gras, Erde, grobe und
+wurzelige Erde, Podsol und Moos unter Luft, Flammen oder Unterholz werden Brandboden). Dann greift es weiter (`spread`): in die Luft
+rings um die Flamme (3 × 3, eins tiefer bis drei höher) neben Brennbares – Laub zählt 3, Unterholz 2, ein Stamm 1, je Punkt 7 %
+(höchstens 50 %), mehr als einen Block höher nur 45 % davon, ältere Flammen seltener. Ohne Nahrung erlischt eine Flamme (auf festem
+Grund erst ab Alter 4), mit Alter 15 bald sowieso. Gewöhnliches Feuer entsteht dabei nie.
+
+**Löschen.** Verdrängt Wasser eine Flamme (`affectNeighborsAfterRemoval`), zählt das für den nächsten Spieler bis 12 Blöcke,
+Ausschlagen (`playerWillDestroy`) für den, der schlägt; nach zwanzig gelöschten Flammen `adventure/firefighter` (je Spieler gezählt,
+beim Serverstart vergessen).
+
+**Rauch und Tiere.** Alle zwei Takte steigt über jedem Brand Rauch auf (`smoke`; Teilchen des Signalfeuers mit fester Geschwindigkeit
+nach oben, an alle Spieler bis 512 Blöcke): je nachdem, wie viel an der Front brennt, ein bis fünf Wölkchen, abwechselnd über der
+Mitte der brennenden Front (verstreut) und über einzelnen Flammen – immer über der obersten Schicht (Höhenkarte `MOTION_BLOCKING`;
+unter den Kronen blieben sie am Laub hängen) und mit einem Wind je Brand, der die Säule leicht neigt. Jede Sekunde fliehen die Tiere
+bis 20 Blöcke um die jüngste Flamme (`DefaultRandomPos.getPosAway`, schneller als sonst), und Spieler bis 64 Blöcke um den Ursprung
+bekommen `adventure/wildfire`.
+
+**Brandboden** (`wildfire/BurntSoilBlock`, `#dirt`, mit der Schaufel): gibt Erde (mit Behutsamkeit sich selbst). Bei jedem
+Zufallstakt wird er zu 1/40 wieder Gras (hell genug, nichts Festes darüber), zu 2/40 wächst ein Weidenröschen darauf, zu 1/400 ein
+Setzling nach dem Biom (Taiga Fichte, Birkenwald Birke, Dschungel, Savanne Akazie, Kirschhain Kirsche, sonst Eiche) – nicht, solange
+darüber eine Flamme brennt. **Weidenröschen** (`fireweed`): eine Blume wie die anderen (in der seltsamen Suppe Sättigung, magenta
+Farbstoff, im Topf `potted_fireweed`). Die Bilder von Weidenröschen und Brandboden zeichnet `tools/wildfire_textures.py`; das
+Waldfeuer nimmt die Modelle des gewöhnlichen Feuers.
+
+Erfolge `adventure/wildfire` (*Der Wald brennt*), `adventure/firefighter` (*Brandwache*, ein Ziel) und `adventure/fireweed` (*Aus der
+Asche*). Befehle `/kaw waldbrand` (ein Hitzegewitter jetzt) und `/kaw waldbrand blitz` (der Blitz in den nächsten Wipfel bis 48 Blöcke,
+nicht bei Gebautem). Spieltests: `wildfire_fuel` (Laub, Unterholz und Stämme brennen – gesetztes Laub, ein Stamm auf Stein ohne Laub
+und alles bei Brettern nicht), `wildfire_heat_days` (nur im Sommer, um zwei je Sommer, derselbe Samen dieselben Tage),
+`wildfire_strike` (in einen Wipfel: ein Brand; in Stein: nichts), `wildfire_douse` (ausschlagen und Wasser zählen für die
+Brandwache), `wildfire_regrowth` (Weidenröschen, dann Gras; unter einer Flamme nichts) und `wildfire_forest` (ein Wald fern der anderen
+Tests: Laub verbrennt, Stämme verkohlen, Brandboden – das Haus, die Hecke und der Baum außerhalb bleiben, gewöhnliches Feuer gibt es
+nirgends, der Zeuge hat den Erfolg). Vorführung: `waldbrand` (ein Sommerwald mit Wiese und Hütte in der leeren Vorführwelt; ein Blitz,
+der für die Bilder stehen bleibt, nur beim Zuschauer).

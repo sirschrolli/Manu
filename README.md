@@ -8,6 +8,12 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.7.4 – Waldbrand.** Im Sommer kommt hin und wieder ein **Hitzetag**: Morgens ist die Luft heiß und trocken, am Nachmittag zieht
+> ein **Hitzegewitter** auf – Donner aus wolkenlosem Himmel, und Blitze fahren in die höchsten Wipfel. Trifft einer, **brennt der
+> Wald**: Das Feuer frisst sich durch Kronen, Stämme und Unterholz, über dem Wald steht eine Rauchsäule, und die Tiere fliehen. Häuser
+> verschont es, Regen und Wasser löschen es. Zurück bleiben verkohlte Stämme auf **Brandboden** – und bald blüht dort das
+> **Weidenröschen**.
+>
 > **3.7.3 – Seltene Sternbilder.** Am Nachthimmel gibt es jetzt **achtzehn Sternbilder** – zehn neue wie Amboss, Fuchs, Einhorn, Wal
 > und Harfe, jedes mit eigenem Segen. Aber sie sind **selten**: In einer Nacht zeigen sich höchstens zwei, oft nur eines, manchmal gar
 > keins – in mondlosen Nächten eher zwei, bei Vollmond eher keins. In achtzehn Nächten steht jedes genau einmal am Himmel, und die
@@ -863,6 +869,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Waldbrand** (seit 3.7.4): an **Hitzetagen** im Sommer (etwa jeder vierte Sommertag, fest nach dem Weltsamen; mit Jahreszeiten, ohne Regen) morgens die Warnung im Gespräch, am Nachmittag knapp eine Minute lang ein **Hitzegewitter** – rings um die Spieler schlagen Blitze ein, am liebsten in die höchsten Wipfel, und etwa jeder dritte, der einen Baum trifft, entzündet einen **Brand** (in einer Gegend nur einen); das **Waldfeuer** frisst gewachsenes Laub, Unterholz und die Stämme gewachsener Bäume – bis 28 Blöcke um den Einschlag und sechs Minuten lang, dann brennt es aus; Laub verbrennt, Stämme verkohlen, der Boden wird zu **Brandboden**, über dem Brand steht eine Rauchsäule, die Tiere fliehen; nah an Gebautem (Bretter, Holztüren, Zäune, Betten, Wolle, Glas, Truhen, Fackeln, Laternen, Felder, Wege …) greift es nicht hin, gesetztes Laub (Hecken) brennt nicht; Regen und Wasser löschen, Ausschlagen auch; auf dem Brandboden wächst wieder Gras, das **Weidenröschen** (eine Blume: magenta Farbstoff, Blumentopf, seltsame Suppe) und mit etwas Glück ein Setzling; Erfolge *Der Wald brennt*, *Brandwache* (zwanzig Flammen gelöscht), *Aus der Asche*; `/kaw waldbrand [blitz]` | ✅ fertig |
 | **Seltene Sternbilder** (seit 3.7.3): **achtzehn Sternbilder** – zu den acht kommen Amboss (Eile), Fuchs (Sprungkraft), Einhorn (Regeneration), Rabe (Unsichtbarkeit), Schild (Absorption), Garbe (Sättigung), Feder (Sanfter Fall), Wal (Meereskraft), Schwan (Gunst des Delfins) und Harfe (Held des Dorfes), je Stufe I bis zum Morgen; **selten**: der Himmelskalender jeder Welt zeigt in einer Nacht höchstens zwei, oft eins, manchmal keins – in jedem Lauf von 18 Nächten fünf mit zwei, acht mit einem und fünf ohne, um Neumond eher zwei, um Vollmond eher keins, jedes Sternbild genau einmal; nur die dieser Nacht stehen am Himmel (sie blenden weich ein) und lassen sich durchs Fernrohr finden, in einer leeren Nacht sagt es das Fernrohr nach einer Weile leise; die Sternkarte zeigt alle achtzehn, die dieser Nacht mit goldenem Stern und sanftem Schein, unten, welche heute Nacht am Himmel stehen; das Fernrohr blickt nachts etwas weiter; Erfolg *Sternstunde* (zwei in derselben Nacht), *Sterndeuter* jetzt für alle achtzehn; `/kaw sternbilder [Name\|keins\|kalender]` | ✅ fertig |
 | **Der verborgene Talentbaum** (seit 3.7.2): gelevelt wird nur noch im Talentbaum – im Charakterfenster fallen die Talentkarten mit ihren Plus-Knöpfen (Kampf und Handwerk) weg; der Reiter **Talentbaum** zeigt die freien Talent- und Handwerkspunkte, die vier Wege (Kampf, Mystik, Handwerk, Natur) mit ihren Punkten und erforschten Knoten – leuchtend, wenn einer gerade Punkte nehmen kann, ein Klick zeigt den Weg im Baum – und einen großen Knopf in den Baum; **im Baum ist verborgen, was man noch nicht erforscht hat**: zu sehen sind die Knoten mit Punkten und die, die sich als Nächstes öffnen (am Anfang nur die Anfänge der neun Äste), dahinter nur ein Ansatz des Asts, der sich im Dunkel verliert; hat der Knoten davor genug Punkte, wächst der Ast hinüber, und der neue Knoten tritt aus einem Lichtring hervor; der Hinweis eines Knotens sagt nur, ab wie vielen Punkten sich dahinter etwas zeigt; die Namen der Äste rücken mit nach außen, „Ganzer Baum“ zeigt alles Sichtbare | ✅ fertig |
 | **Vulkanausbruch** (seit 3.7.1): der **Vulkan** (Savanne, Savannenhochebene, zerzauste Savanne, Tafelberge, zerklüftete Tafelberge, Aschefelder; auf ebenem Land) – ein Kegelberg aus Vulkangestein, gut 30 Blöcke hoch und unten 65 breit, oben steil und unten flach auslaufend, im Krater ein Lavasee mit drei rauchenden Schloten, an den Flanken Asche, Gestein und Basalt mit Felsbrocken und drei erkaltete Lavaströme mit glühenden Rissen, am Fuß verbrannte Erde unter Asche und verkohlte Bäume (`/kaw structure vulkan`); **der Ausbruch** im Schnitt jeden fünften Tag (frühestens am zweiten) zu einer festen Stunde zwischen sieben Uhr morgens und ein Uhr nachts, wenn jemand in der Nähe ist: 20 Sekunden Grollen (die Erde bebt, die Kamera zittert, Rauch), 80 Sekunden Ausbruch (Titel „Vulkanausbruch“, Lavaspritzer, ein Strahl aus Flammen, eine hohe Rauchsäule, alle halbe Sekunde eine **Lavabombe** im hohen Bogen 10 bis 40 Blöcke weit – sie birst beim Aufschlag, natürlicher Boden glüht danach, auf kahlem Gestein brennt es kurz; ringsum fällt Asche, auf Feldern düngt sie), 20 Sekunden Abklingen; die **frische Asche** liegt als grauer Hauch ein paar Minuten, dann sinkt sie ein – Erde und verbrannte Erde werden Gras, darauf wachsen Halme, Farne und Blumen (auf Sand und Stein verweht sie); abgebaut gibt sie jedes zweite Mal **Vulkanasche** (düngt wie Knochenmehl); Erfolge *Der Feuerberg*, *Asche und Glut* und *Aus Asche wachsen Blumen*; `/kaw ausbruch` | ✅ fertig |
@@ -965,6 +972,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Waldbrand (3.7.4): ein Hitzetag im Sommer – im Gespräch „Die Luft ist heiß und trocken – am Nachmittag droht den Wäldern ein Hitzegewitter“; der Blitz fährt in eine Eiche am Waldrand: „Ein Blitz hat den Wald entzündet!“; von fern die Rauchsäule über dem brennenden Wald; Feuer in den Kronen, Laub verbrennt, Stämme verkohlen auf Brandboden; die Glut in der Nacht; die Hütte am Waldrand bleibt verschont, während ringsum die Bäume brennen; löschen mit dem Wassereimer vor brennendem Gras; am Morgen danach verkohlte Stämme auf Brandboden; das Weidenröschen blüht auf dem Brandboden, ein junger Setzling keimt, ein Strauß in der Hand](docs/bilder/waldbrand_3_7_4.jpg)
 ![Seltene Sternbilder (3.7.3): nur zwei Sternbilder in dieser Nacht – Fuchs und Amboss über den Bäumen; der Wal im Zenit durchs Fernrohr, der Faden füllt sich; gefunden: „Das Sternbild Wal segnet dich bis zum Morgen: Meereskraft“; das Einhorn am Abend, die Harfe in der Nacht und der Fuchs am Morgen durchs Fernrohr; die Sternkarte mit allen achtzehn, die dieser Nacht mit goldenem Stern, der Wal unter der Maus; ein unbekanntes Sternbild dieser Nacht unter der Maus; eine Nacht ohne Sternbild: „Heute Nacht zeigt sich kein Sternbild“](docs/bilder/sternbilder_3_7_3.jpg)
 ![Der verborgene Talentbaum (3.7.2): das Charakterfenster mit dem Reiter „Talentbaum“ – oben die freien Talent- und Handwerkspunkte, darunter die vier Wege Kampf, Mystik, Handwerk und Natur mit ihren Punkten und erforschten Knoten, jede Karte mit „Punkte frei“, und der Knopf „Talentbaum öffnen“; ein frischer Held: nur die Mitte, die Gabelungen und die Anfänge der neun Äste, von jedem ein kurzer Ansatz ins Dunkel; ein gewachsener Baum, in dem nur das Erforschte und das Nächste zu sehen ist; der Hinweis der Zauberkunst mit 19 von 20 Punkten: „Ab 20 Punkten zeigt sich dahinter etwas Verborgenes“; der zwanzigste Punkt: der Ast wächst hinüber, und die Meisterschaft tritt in einem Lichtring hervor; „Ganzer Baum“ mit allem Sichtbaren; die Wege des Kampfes und des Handwerks aus der Nähe](docs/bilder/talentbaum_3_7_2.jpg)
 ![Vulkanausbruch (3.7.1): ein Vulkan in einer Savanne – ein dunkler Kegelberg mit glühenden Lavaströmen, verkohlten Bäumen am Fuß und einem Weizenfeld davor; der Blick in den Krater auf den Lavasee mit glühender Kraterwand und Zacken am Grat; der Berg grollt („Der Berg grollt – die Erde bebt unter deinen Füßen …“); der Titel „Vulkanausbruch – Geh in Deckung vor den Lavabomben!“; der Ausbruch in der Dämmerung mit Rauchsäule und Lavabomben im Bogen, darüber ein Sternbild; eine Lavabombe birst am Fuß des Bergs; bei Tag steigt die Rauchsäule, Bomben fliegen, und auf dem Gras liegt grauer Aschenhauch; danach blüht das Land voller Blumen; und die Vulkanasche in der Hand – auf dem Weizenfeld glitzert der Dünger](docs/bilder/vulkan_3_7_1.jpg)
@@ -1200,6 +1208,30 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.7.4: Waldbrand
+
+**Hitzetage.** Im Sommer ist hin und wieder ein Hitzetag – etwa jeder vierte Sommertag, in jeder Welt an anderen Tagen. Morgens um
+sieben steht im Gespräch: „Die Luft ist heiß und trocken – am Nachmittag droht den Wäldern ein Hitzegewitter“. Um zwei Uhr
+nachmittags grollt Donner aus wolkenlosem Himmel, und knapp eine Minute lang fahren rings um dich Blitze nieder – am liebsten in die
+höchsten Wipfel. (Das gibt es nur mit Jahreszeiten und nur, wenn es nicht regnet.)
+
+**Der Wald brennt.** Nicht jeder Blitz zündet, und ein Gewitter entfacht in einer Gegend nur einen Brand. Trifft er aber, frisst sich
+das Waldfeuer von der Krone aus durch Laub, Stämme und Unterholz – bis zu 28 Blöcke weit um den Einschlag und sechs Minuten lang,
+danach brennt es nur noch aus. Das Laub verbrennt, die Stämme verkohlen, und der Boden wird zu Brandboden. Über dem Brand steigt eine
+Rauchsäule auf, weithin zu sehen, und die Tiere fliehen vor den Flammen.
+
+**Häuser bleiben verschont.** Wo Gebautes in der Nähe ist – Bretter, Holztüren, Zäune, Betten, Wolle, Glas, Truhen, Fackeln,
+Laternen, Felder, Wege –, greift das Feuer nicht hin, und gesetztes Laub (eine Hecke) brennt nicht. Regen löscht den Brand, Wasser
+jede Flamme, und ausschlagen kann man sie auch.
+
+**Nach dem Brand.** Der Brandboden gibt Erde (mit Behutsamkeit sich selbst). Nach und nach wächst wieder Gras darauf, dazwischen blüht
+das **Weidenröschen** – eine neue Blume für magenta Farbstoff, den Blumentopf und die seltsame Suppe –, und mit etwas Glück keimt ein
+Setzling, der zur Gegend passt.
+
+**Erfolge:** *Der Wald brennt*, *Brandwache* (lösche zwanzig Flammen eines Waldbrands) und *Aus der Asche* (pflücke ein Weidenröschen).
+Für Spielleiter: `/kaw waldbrand` ruft gleich ein Hitzegewitter herbei, `/kaw waldbrand blitz` lässt den Blitz in den nächsten Wipfel
+fahren.
 
 ### Neu in 3.7.3: Seltene Sternbilder
 
@@ -9015,7 +9047,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    Sonnenfinsternis (selten wird es mittags Nacht, und die Monster erwachen), seit 3.7.1 der Vulkanausbruch (Lavabomben und Asche –
    danach blüht das Land), seit 3.7.2 der verborgene Talentbaum (gelevelt wird nur noch dort, und was dahinter liegt, zeigt sich
    erst, wenn man den Knoten davor erforscht hat), seit 3.7.3 die seltenen Sternbilder (achtzehn statt acht – doch in einer Nacht
-   stehen höchstens zwei am Himmel) ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
+   stehen höchstens zwei am Himmel), seit 3.7.4 der Waldbrand (an Hitzetagen im Sommer entzünden Blitze die Wälder – danach blüht
+   das Weidenröschen) ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
    eingebauter Bauplan und als .litematic) sind fertig.

@@ -99,6 +99,11 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         // --- Aschelande ---
         add(BlockTags.MINEABLE_WITH_SHOVEL, ModBlocks.ASH_BLOCK, ModBlocks.ASH_LAYER, ModBlocks.CINDER_SOIL);
         add(BlockTags.MINEABLE_WITH_SHOVEL, io.github.sirschrolli.kingdomsatwar.registry.Volcanic.FRESH_ASH);   // seit 3.7.1: die frische Asche
+        // seit 3.7.4: der Waldbrand – das Waldfeuer ist Feuer (Tiere meiden es, Wasserflaschen löschen es), der Brandboden ist Erde
+        add(BlockTags.FIRE, io.github.sirschrolli.kingdomsatwar.registry.Wildfire.WILDFIRE);
+        add(BlockTags.DIRT, io.github.sirschrolli.kingdomsatwar.registry.Wildfire.BURNT_SOIL);
+        add(BlockTags.MINEABLE_WITH_SHOVEL, io.github.sirschrolli.kingdomsatwar.registry.Wildfire.BURNT_SOIL);
+        wildfire();
         add(BlockTags.MINEABLE_WITH_PICKAXE, ModBlocks.GLOWING_VOLCANIC_ROCK, ModBlocks.EMBER_VENT);
         add(BlockTags.MINEABLE_WITH_AXE, ModBlocks.CHARRED_LOG);
         add(BlockTags.LOGS, ModBlocks.CHARRED_LOG);
@@ -709,6 +714,43 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
     private void yetis() {
         tag(ModTags.Blocks.YETI_GROUND).addTag(net.minecraft.tags.BlockTags.SNOW).addTag(net.minecraft.tags.BlockTags.ICE)
                 .addTag(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD).add(ModBlocks.GLACIER_ICE.key());
+    }
+
+    /**
+     * Der Waldbrand (3.7.4): das Unterholz, durch das er am Boden läuft (Gräser, Farne, Büsche, Laubstreu, Ranken, Blumen), und woran man
+     * Gebautes erkennt – wo so etwas in der Nähe ist, greift er nicht hin (Bretter, Türen, Betten, Wolle, Zäune, Glas, Truhen, Fackeln,
+     * Arbeitsblöcke, Ackerland und Wege).
+     */
+    private void wildfire() {
+        tag(ModTags.Blocks.WILDFIRE_BRUSH).addTag(net.minecraft.tags.BlockTags.SMALL_FLOWERS)
+                .add(vanilla(net.minecraft.world.level.block.Blocks.SHORT_GRASS), vanilla(net.minecraft.world.level.block.Blocks.TALL_GRASS),
+                        vanilla(net.minecraft.world.level.block.Blocks.FERN), vanilla(net.minecraft.world.level.block.Blocks.LARGE_FERN),
+                        vanilla(net.minecraft.world.level.block.Blocks.DEAD_BUSH), vanilla(net.minecraft.world.level.block.Blocks.BUSH),
+                        vanilla(net.minecraft.world.level.block.Blocks.LEAF_LITTER), vanilla(net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH),
+                        vanilla(net.minecraft.world.level.block.Blocks.VINE), vanilla(net.minecraft.world.level.block.Blocks.FIREFLY_BUSH),
+                        vanilla(net.minecraft.world.level.block.Blocks.SHORT_DRY_GRASS), vanilla(net.minecraft.world.level.block.Blocks.TALL_DRY_GRASS),
+                        vanilla(net.minecraft.world.level.block.Blocks.PINK_PETALS), vanilla(net.minecraft.world.level.block.Blocks.WILDFLOWERS),
+                        vanilla(net.minecraft.world.level.block.Blocks.SUNFLOWER), vanilla(net.minecraft.world.level.block.Blocks.LILAC),
+                        vanilla(net.minecraft.world.level.block.Blocks.ROSE_BUSH), vanilla(net.minecraft.world.level.block.Blocks.PEONY));
+        tag(ModTags.Blocks.WILDFIRE_SHELTER).addTag(net.minecraft.tags.BlockTags.PLANKS).addTag(net.minecraft.tags.BlockTags.WOODEN_DOORS)
+                .addTag(net.minecraft.tags.BlockTags.BEDS).addTag(net.minecraft.tags.BlockTags.WOOL).addTag(net.minecraft.tags.BlockTags.WOODEN_FENCES)
+                .addTag(net.minecraft.tags.BlockTags.FENCE_GATES).addTag(net.minecraft.tags.BlockTags.WOODEN_STAIRS)
+                .addTag(net.minecraft.tags.BlockTags.WOODEN_SLABS).addTag(net.minecraft.tags.BlockTags.WOODEN_TRAPDOORS)
+                .addTag(net.minecraft.tags.BlockTags.CAMPFIRES).addTag(net.minecraft.tags.BlockTags.CANDLES)
+                .addTag(net.minecraft.tags.BlockTags.ALL_SIGNS).addTag(net.neoforged.neoforge.common.Tags.Blocks.CHESTS)
+                .addTag(net.neoforged.neoforge.common.Tags.Blocks.BARRELS).addTag(net.neoforged.neoforge.common.Tags.Blocks.GLASS_BLOCKS)
+                .addTag(net.neoforged.neoforge.common.Tags.Blocks.GLASS_PANES)
+                .add(vanilla(net.minecraft.world.level.block.Blocks.CRAFTING_TABLE), vanilla(net.minecraft.world.level.block.Blocks.FURNACE),
+                        vanilla(net.minecraft.world.level.block.Blocks.SMOKER), vanilla(net.minecraft.world.level.block.Blocks.BLAST_FURNACE),
+                        vanilla(net.minecraft.world.level.block.Blocks.BOOKSHELF), vanilla(net.minecraft.world.level.block.Blocks.LECTERN),
+                        vanilla(net.minecraft.world.level.block.Blocks.TORCH), vanilla(net.minecraft.world.level.block.Blocks.WALL_TORCH),
+                        vanilla(net.minecraft.world.level.block.Blocks.LANTERN), vanilla(net.minecraft.world.level.block.Blocks.HAY_BLOCK),
+                        vanilla(net.minecraft.world.level.block.Blocks.LADDER), vanilla(net.minecraft.world.level.block.Blocks.BELL),
+                        vanilla(net.minecraft.world.level.block.Blocks.COMPOSTER), vanilla(net.minecraft.world.level.block.Blocks.LOOM),
+                        vanilla(net.minecraft.world.level.block.Blocks.CARTOGRAPHY_TABLE), vanilla(net.minecraft.world.level.block.Blocks.FLETCHING_TABLE),
+                        vanilla(net.minecraft.world.level.block.Blocks.SMITHING_TABLE), vanilla(net.minecraft.world.level.block.Blocks.STONECUTTER),
+                        vanilla(net.minecraft.world.level.block.Blocks.GRINDSTONE), vanilla(net.minecraft.world.level.block.Blocks.FARMLAND),
+                        vanilla(net.minecraft.world.level.block.Blocks.DIRT_PATH));
     }
 
     private static net.minecraft.resources.ResourceKey<Block> vanilla(Block block) {

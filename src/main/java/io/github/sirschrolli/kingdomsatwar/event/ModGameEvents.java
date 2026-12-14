@@ -86,6 +86,7 @@ public final class ModGameEvents {
                 .then(eclipseCommand())
                 .then(eruptionCommand())
                 .then(constellationCommand())
+                .then(wildfireCommand())
                 .then(seasonCommand())
                 .then(meteorCommand())
                 .then(festivalCommand()));
@@ -265,6 +266,32 @@ public final class ModGameEvents {
             return 1;
         }));
         return node;
+    }
+
+    /**
+     * {@code /kaw waldbrand} (seit 3.7.4): ruft gleich ein Hitzegewitter herbei (eine Minute Blitze rings um die Spieler, zu jeder
+     * Jahreszeit); {@code /kaw waldbrand blitz} lässt den Blitz in den nächsten Baum fahren (bis 48 Blöcke um den Rufenden).
+     */
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> wildfireCommand() {
+        return Commands.literal("waldbrand").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .executes(context -> {
+                    io.github.sirschrolli.kingdomsatwar.wildfire.ForestFires.storm(context.getSource().getServer().overworld());
+                    context.getSource().sendSuccess(() -> Component.translatable("command.kingdomsatwar.wildfire.storm"), true);
+                    return 1;
+                })
+                .then(Commands.literal("blitz").executes(context -> {
+                    net.minecraft.server.level.ServerLevel level = context.getSource().getServer().overworld();
+                    net.minecraft.core.BlockPos crown = io.github.sirschrolli.kingdomsatwar.wildfire.ForestFires.nearestCrown(level,
+                            net.minecraft.core.BlockPos.containing(context.getSource().getPosition()));
+                    if (crown == null) {
+                        context.getSource().sendFailure(Component.translatable("command.kingdomsatwar.wildfire.none"));
+                        return 0;
+                    }
+                    io.github.sirschrolli.kingdomsatwar.wildfire.ForestFires.strikeAt(level, crown);
+                    context.getSource().sendSuccess(() -> Component.translatable("command.kingdomsatwar.wildfire.strike", crown.getX(),
+                            crown.getY(), crown.getZ()), true);
+                    return 1;
+                }));
     }
 
     private static int bloodMoon(net.minecraft.commands.CommandSourceStack source, boolean on) {

@@ -345,6 +345,7 @@ public class ModRecipeProvider extends RecipeProvider {
         dye(ModBlocks.MOONFLOWER.get(), Items.DYE.pick(net.minecraft.world.item.DyeColor.WHITE), 1);
         dye(ModBlocks.GROVE_BELL.get(), Items.DYE.pick(net.minecraft.world.item.DyeColor.BLUE), 1);
         dye(ModBlocks.LIFE_BLOSSOM.get(), Items.DYE.pick(net.minecraft.world.item.DyeColor.PINK), 1);
+        dye(ModBlocks.FIREWEED.get(), Items.DYE.pick(net.minecraft.world.item.DyeColor.MAGENTA), 1);   // seit 3.7.4: das Weidenröschen
         dye(ModBlocks.GLOW_CORAL.get(), Items.DYE.pick(net.minecraft.world.item.DyeColor.CYAN), 2);
         dye(io.github.sirschrolli.kingdomsatwar.registry.ShadowBlocks.STAR_BLOSSOM.get(), Items.DYE.pick(net.minecraft.world.item.DyeColor.LIGHT_BLUE), 2);
         // Pilzsuppe auch mit Leuchtpilzen (einer davon muss ein Leuchtpilz sein)

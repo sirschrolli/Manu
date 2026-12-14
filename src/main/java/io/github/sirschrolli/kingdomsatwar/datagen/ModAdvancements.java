@@ -1260,6 +1260,16 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .when("ash", p -> p.has(io.github.sirschrolli.kingdomsatwar.registry.Volcanic.VOLCANIC_ASH.get()))
                 .text("From Ashes, Flowers", "Aus Asche wachsen Blumen", "Gather volcanic ash after an eruption",
                         "Sammle nach einem Ausbruch Vulkanasche");
+        // der Waldbrand (3.7.4): einen sehen, zwanzig Flammen löschen (beides meldet das Feuer selbst), ein Weidenröschen pflücken
+        node("adventure/wildfire", "adventure/root", () -> ModBlocks.CHARRED_LOG.get().asItem()).when("seen", p -> granted())
+                .text("The Forest Is Burning", "Der Wald brennt", "Witness a wildfire that lightning has started",
+                        "Sieh einen Waldbrand, den ein Blitz entzündet hat");
+        node("adventure/firefighter", "adventure/wildfire", vanilla(Items.WATER_BUCKET)).goal().when("doused", p -> granted())
+                .text("Fire Watch", "Brandwache", "Put out twenty flames of a wildfire", "Lösche zwanzig Flammen eines Waldbrands");
+        node("adventure/fireweed", "adventure/wildfire", () -> ModBlocks.FIREWEED.get().asItem())
+                .when("picked", p -> p.has(ModBlocks.FIREWEED.get().asItem()))
+                .text("Out of the Ashes", "Aus der Asche", "Pick a fireweed that blooms on burnt soil",
+                        "Pflücke ein Weidenröschen, das auf dem Brandboden blüht");
         // Sternschnuppen und Meteoriten (2.4.2)
         node("adventure/meteor_shower", "adventure/root", vanilla(Items.FIREWORK_STAR)).when("shower", p -> granted())
                 .text("Shooting Stars", "Sternschnuppen", "Watch a night of shooting stars", "Erlebe eine Sternschnuppennacht");
