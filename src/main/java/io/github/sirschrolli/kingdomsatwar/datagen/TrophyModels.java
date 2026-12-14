@@ -88,8 +88,8 @@ final class TrophyModels {
                 .transform(ItemDisplayContext.FIXED, t -> t.rotation(0, 180, 0).translation(0, -1, 0).scale(0.55f))
                 .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, t -> t.rotation(75, 45, 0).translation(0, 2.5f, 0).scale(0.375f))
                 .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, t -> t.rotation(75, 45, 0).translation(0, 2.5f, 0).scale(0.375f))
-                .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, t -> t.rotation(0, 45, 0).translation(0, 1.5f, 0).scale(0.4f))
-                .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, t -> t.rotation(0, 225, 0).translation(0, 1.5f, 0).scale(0.4f))
+                .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, t -> t.rotation(0, 45, 0).translation(0, 3.25f, 0).scale(0.3f))
+                .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, t -> t.rotation(0, 225, 0).translation(0, 3.25f, 0).scale(0.3f))
                 .build();
     }
 
