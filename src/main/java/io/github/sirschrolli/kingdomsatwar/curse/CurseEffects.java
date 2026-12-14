@@ -6,7 +6,6 @@ import io.github.sirschrolli.kingdomsatwar.smithing.ForgeQuality;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -23,7 +22,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
@@ -100,20 +98,19 @@ public final class CurseEffects {
         toll(player);
     }
 
-    /** Die Klinge trinkt: ein halber Herzpunkt (nie unter einen Lebenspunkt), ein paar dunkle Tropfen. */
+    /** Die Klinge trinkt: ein halber Herzpunkt (nie unter einen Lebenspunkt), ein paar dunkle Tropfen am Leib (nicht vor den Augen). */
     public static void toll(Player player) {
         float health = player.getHealth();
         if (health > 1.0f) {
             player.setHealth(Math.max(1.0f, health - Curses.BLOOD_TOLL));
         }
         if (player.level() instanceof ServerLevel level) {
-            Vec3 hand = player.getEyePosition().add(player.getLookAngle().scale(0.4)).add(0.0, -0.5, 0.0);
-            level.sendParticles(BLOOD, hand.x, hand.y, hand.z, 5, 0.12, 0.12, 0.12, 0.0);
+            level.sendParticles(BLOOD, player.getX(), player.getY() + 0.9, player.getZ(), 6, 0.22, 0.3, 0.22, 0.0);
         }
     }
 
     // =====================================================================================
-    // Nimmersatt und Finsternis (jede Sekunde), ein dunkler Hauch um die verfluchte Waffe
+    // Nimmersatt und Finsternis (jede Sekunde); den violetten Hauch um die verfluchte Waffe zeichnet der Client (CurseClient)
     // =====================================================================================
 
     @SubscribeEvent
@@ -137,11 +134,6 @@ public final class CurseEffects {
                 darken(player);
                 break;
             }
-        }
-        if (player.level() instanceof ServerLevel level && Curses.cursed(player.getMainHandItem()) && Curses.weapon(player.getMainHandItem())
-                && player.getRandom().nextInt(3) == 0) {
-            Vec3 hand = player.getEyePosition().add(player.getLookAngle().scale(0.5)).add(0.0, -0.6, 0.0);
-            level.sendParticles(ParticleTypes.WITCH, hand.x, hand.y, hand.z, 2, 0.15, 0.2, 0.15, 0.0);
         }
     }
 

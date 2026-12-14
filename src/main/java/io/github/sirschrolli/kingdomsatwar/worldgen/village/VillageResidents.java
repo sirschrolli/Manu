@@ -69,6 +69,7 @@ final class VillageResidents {
         priest.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, yaw, 0.0f);
         priest.setYHeadRot(yaw);
         priest.setYBodyRot(yaw);
+        priest.setHomeYaw(yaw);
         priest.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.STRUCTURE, null);
         level.addFreshEntityWithPassengers(priest);
     }

@@ -7,18 +7,15 @@ final class CurseLang {
     static void register(HeroLang.Text text) {
         // die Flüche
         text.add("curse.kingdomsatwar.blood", "Blood Toll", "Blutzoll");
-        text.add("curse.kingdomsatwar.blood.effect", "Every hit costs you half a heart", "Jeder Treffer kostet dich einen halben Herzpunkt");
+        text.add("curse.kingdomsatwar.blood.effect", "Every hit costs you half a heart", "Jeder Hieb kostet dich ein halbes Herz");
         text.add("curse.kingdomsatwar.binding", "Binding", "Bindung");
-        text.add("curse.kingdomsatwar.binding.effect", "Once put on, it cannot be taken off", "Einmal angelegt, lässt es sich nicht mehr ablegen");
+        text.add("curse.kingdomsatwar.binding.effect", "Cannot be taken off once worn", "Lässt sich nicht mehr ablegen");
         text.add("curse.kingdomsatwar.hunger", "Insatiable", "Nimmersatt");
-        text.add("curse.kingdomsatwar.hunger.effect", "In your hand or on your body, it makes you hungry",
-                "In der Hand oder am Leib macht es dich hungrig");
+        text.add("curse.kingdomsatwar.hunger.effect", "Makes you hungry faster", "Macht dich schneller hungrig");
         text.add("curse.kingdomsatwar.restless", "Restless", "Ruhelos");
-        text.add("curse.kingdomsatwar.restless.effect", "While you carry it, no bed brings you sleep",
-                "Solange du es bei dir trägst, findest du in keinem Bett Schlaf");
+        text.add("curse.kingdomsatwar.restless.effect", "No sleep while you carry it", "Solange du es bei dir hast, kein Schlaf");
         text.add("curse.kingdomsatwar.darkness", "Darkness", "Finsternis");
-        text.add("curse.kingdomsatwar.darkness.effect", "In your hand or on your body, darkness falls over you now and then",
-                "In der Hand oder am Leib legt sich ab und zu Dunkelheit über dich");
+        text.add("curse.kingdomsatwar.darkness.effect", "Now and then darkness falls over you", "Ab und zu legt sich Dunkelheit über dich");
         // der Tooltip
         text.add("tooltip.kingdomsatwar.curse", "Cursed: %s", "Verflucht: %s");
         text.add("tooltip.kingdomsatwar.curse.priest", "Only a priest can lift the curse", "Nur ein Priester löst den Fluch");

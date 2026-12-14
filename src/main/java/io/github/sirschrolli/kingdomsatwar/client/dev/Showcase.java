@@ -455,6 +455,8 @@ final class Showcase {
                         FortuneShowcase.fortune(steps);
                     } else if (scene.equals("talent")) {
                         TalentShowcase.talent(steps);
+                    } else if (scene.equals("verflucht")) {
+                        CursedItemShowcase.cursed(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {

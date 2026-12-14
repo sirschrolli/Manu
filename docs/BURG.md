@@ -1292,3 +1292,54 @@ dazu `hero_levels` (alte Helden bekommen ihre Punkte zurück, ein Baum wird gena
 `hero_settle` (Punkte in verschlossenen Knoten). Ältere Tests und Vorführungen, die einen Helden mit Punkten in den alten Talenten
 bauen (Angeln, Vampir, Heldenweg), nehmen dafür `Hero.withTalents` – je Talent die ersten zwanzig Punkte in den Grundknoten, der Rest
 in die Meisterschaft. Vorführung: `talent`.
+
+## Verfluchte Gegenstände (3.6.3)
+
+**Der Fluch am Stück** ist eine Datenkomponente `kingdomsatwar:curse` (`curse/CursedItem`: welcher `Curse`, und ob er `lifted` ist;
+registriert in `registry/Cursed`). Fünf Flüche (`curse/Curse`, mit `Kind`): `BLOOD` (nur Waffen), `BINDING` (nur Rüstung), `HUNGER`,
+`RESTLESS`, `DARKNESS` (beides). Was einen Fluch tragen kann, entscheiden dieselben Prüfungen wie bei den Runen
+(`RuneEffects.isWeapon` / `isArmor`); `Curses.choices` nennt die passenden Flüche. `Curses.curse` setzt die Komponente und den Schimmer
+(`ENCHANTMENT_GLINT_OVERRIDE`); die Bindung bringt den Fluch der Bindung von Minecraft mit (`Enchantments.BINDING_CURSE` – so halten
+Rüstungsfach, Tauschen und Mobs das Stück fest). `Curses.lift` setzt `lifted` und nimmt die Bindung wieder ab; der Schimmer bleibt.
+
+**Die Kraft** (`curse/CurseEffects`, `ItemAttributeModifierEvent`, wie die Runen): eine Waffe `ATTACK_DAMAGE` +3 in der Haupthand, ein
+Rüstungsteil `ARMOR` +2 und `ARMOR_TOUGHNESS` +1 in seinem Fach (je Fach eine eigene Kennung `curse_power/<fach>`); sie gilt, solange
+die Komponente da ist – auch gelöst. **Die Flüche:** Blutzoll in `LivingDamageEvent.Post` (Nahkampf, die Quelle ist der Spieler selbst,
+keine Dornen; `setHealth`, nie unter 1, ohne Schaden und ohne Unverwundbarkeit danach; dunkelrote Tropfen am Leib); Nimmersatt und
+Finsternis jede Sekunde in `PlayerTickEvent.Post` (`Curses.worn`: die verfluchte Waffe in der Haupthand oder das Rüstungsteil im Fach;
+Nimmersatt `causeFoodExhaustion` 0,1 je Stück – so viel wie der Effekt Hunger; Finsternis je Stück 1 zu 45 auf 110 Takte Dunkelheit
+und ein fernes Raunen); Ruhelos in `CanPlayerSleepEvent` (irgendwo im Inventar, `Curses.carries`; ein eigenes
+`BedSleepingProblem` mit Meldung). Tooltip: der Name violett, darunter „Verflucht: …“, was der Fluch tut, und wer ihn löst; gelöst eine
+goldene Zeile „Geläutert“. Erfolg `adventure/cursed_item` (`LivingEquipmentChangeEvent`: in die Haupthand bzw. ins Rüstungsfach).
+Die Runenschmiede kennt jetzt `Problem.CURSED` und setzt keine Rune auf Verfluchtes.
+
+**Im Client** (`client/curse/CurseClient`): das Fluchmal – eine violette Flamme (`gui/sprites/curse/mark`, `tools/curse_textures.py`)
+oben rechts im Fach, sie flackert leise (ein `IItemDecorator` für alle Gegenstände, wie die Rune oben links); der violette Hauch an der
+Hand jedes Spielers, der eine verfluchte Waffe führt (Staub und ab und zu ein Hexenfunke, im `ClientTickEvent` – beim eigenen Spieler
+nur, wenn man ihn von außen sieht, in der Ich-Sicht stünden die Funken groß vor den Augen).
+
+**Die Beute:** die Beutefunktion `kingdomsatwar:curse` (`curse/CurseFunction`, eingetragen in `Cursed.FUNCTIONS` für
+`LOOT_FUNCTION_TYPE`) verflucht ein Stück mit einem zufälligen passenden Fluch; `ModChestLootProvider.cursed(chance)` zieht aus
+Eisen- und Stahlwaffen, Diamantschwert und -axt, Eisen-, Ketten-, Stahl- und Diamantrüstung (abgenutzt: 45–90 % Haltbarkeit). Gezogen
+wird: Gruft des Totenackers 60 %, Hort der Krypta 45 %, Tiefes Dungeon 30 %, Verschüttete Abtei 20 %, Dungeon-Schatzkammer 8 %,
+verborgene Kammer 12 %, verschlossene Truhe 10 %, Kammer hinter dem Endgegner 20 % – die Kargheit (`LeanLootModifier`, Ausrüstung gilt als
+wertvoll) lässt davon außerhalb der verschlossenen Truhe und der Endkammer gut ein Viertel liegen.
+
+**Der Priester** (`curse/PriestEntity`, `Cursed.PRIEST`, Spawn-Ei): ein `PathfinderMob` mit dem Menschen-Modell der Bürger und Kutte
+(`client/curse/PriestRenderer`; die Priesterin dazu mit Gugel), drei Gesichter (`tools/priest_textures.py`: Soutane mit Knopfleiste,
+weißer Kragen, violette Stola ohne Zeichen mit goldenen Fransen, Kordelgürtel aus Hanf), Name „Priester …“/„Priesterin …“. Er bleibt an
+seinem Platz (`ReturnHomeGoal`), schaut Spieler an und, wenn keiner in der Nähe ist, wieder zur Tür (`homeYaw`), lässt sich nicht
+verletzen und schüttelt den Kopf, wenn ihn jemand schlägt. Im Stehen faltet er die Hände (`CitizenRenderState.folded`); löst er einen
+Fluch, hebt er sie zu einem V (`blessing`, 50 Takte) und Lichtsterne steigen von ihnen auf. `Curses.visit`: Vampiren hilft er nicht;
+sonst löst er den Fluch des Stücks in der Hand, sonst einer verfluchten Rüstung am Leib (die gebundene kann man ja nicht ablegen), für
+eine Goldmünze, Diamant zwei, Netherit drei (`Curses.price`, nach dem Namen des Gegenstands; im Kreativmodus kostenlos) – mit
+Glockenklang, Seelen, Hexenfunken und Lichtsternen und dem Erfolg `adventure/curse_lifted`. Zu wenig Münzen: er nennt den Preis; nur im
+Gepäck: er spürt den Fluch; sonst grüßt er. **In der Dorfkapelle** (`VillageLandmarks.chapel`, `KingdomVillagePiece.priest`,
+`VillageResidents.priest`) steht er vor dem Pult mit Blick zur Tür – nicht in der Gruftkapelle des Vampirdorfs. Das Chorfenster der
+Kapelle zeigt seitdem die Sonne statt eines Kreuzes.
+
+Spieltests `curse_items` (Flüche je Art, Kraft auch gelöst, Bindung, Preise, keine Rune auf Verfluchtem), `curse_toll` (Blutzoll, nie unter
+einen Lebenspunkt, gelöst und mit anderem Fluch keiner), `curse_burdens` (Nimmersatt am Leib und als Waffe in der Hand, Finsternis,
+Ruhelos im Gepäck, Bindung), `curse_priest` (ohne Münzen nichts, zwei Goldmünzen für Diamant, die gebundene Rüstung am Leib, nur im
+Gepäck), `curse_loot` (je 400 Truhen von Totenacker und Krypta: Anzahl, passende Flüche, Bindung, abgenutzt) und `curse_chapel` (in
+jeder Bauweise ein Priester vor dem Pult, keiner im Vampirdorf). Vorführung: `verflucht`.

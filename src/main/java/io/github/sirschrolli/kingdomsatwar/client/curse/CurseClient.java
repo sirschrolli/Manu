@@ -44,6 +44,41 @@ public final class CurseClient {
         }
     }
 
+    /**
+     * Ein violetter Hauch steigt von der Hand auf, die eine verfluchte Waffe führt – bei jedem Spieler in der Nähe; beim eigenen nur, wenn
+     * man ihn von außen sieht (in der Ich-Sicht stünden die Funken sonst groß vor den Augen).
+     */
+    @SubscribeEvent
+    static void onClientTick(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
+        net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
+        net.minecraft.client.multiplayer.ClientLevel level = minecraft.level;
+        if (level == null || minecraft.player == null || minecraft.isPaused()) {
+            return;
+        }
+        boolean firstPerson = minecraft.options.getCameraType().isFirstPerson();
+        net.minecraft.util.RandomSource random = level.getRandom();
+        for (net.minecraft.client.player.AbstractClientPlayer player : level.players()) {
+            ItemStack hand = player.getMainHandItem();
+            if (!Curses.cursed(hand) || !Curses.weapon(hand) || player.isInvisible() || player.distanceToSqr(minecraft.player) > 1024.0
+                    || (player == minecraft.player && firstPerson) || random.nextInt(4) != 0) {
+                continue;
+            }
+            float yaw = player.yBodyRot * Mth.DEG_TO_RAD;
+            double side = player.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? 1.0 : -1.0;
+            // (−cos, −sin) zeigt nach rechts, (−sin, cos) nach vorn
+            double x = player.getX() - Mth.cos(yaw) * 0.38 * side - Mth.sin(yaw) * 0.15;
+            double z = player.getZ() - Mth.sin(yaw) * 0.38 * side + Mth.cos(yaw) * 0.15;
+            double y = player.getY() + (player.isCrouching() ? 0.5 : 0.72) + random.nextDouble() * 0.6;
+            if (random.nextInt(5) == 0) {
+                level.addParticle(net.minecraft.core.particles.ParticleTypes.WITCH, x, y, z, 0.0, 0.0, 0.0);
+            } else {
+                level.addParticle(WISP, x + (random.nextDouble() - 0.5) * 0.18, y, z + (random.nextDouble() - 0.5) * 0.18, 0.0, 0.02, 0.0);
+            }
+        }
+    }
+
+    private static final net.minecraft.core.particles.DustParticleOptions WISP = new net.minecraft.core.particles.DustParticleOptions(0x9B3FD8, 0.6f);
+
     private static boolean mark(GuiGraphicsExtractor g, Font font, ItemStack stack, int x, int y) {
         if (!Curses.cursed(stack)) {
             return false;

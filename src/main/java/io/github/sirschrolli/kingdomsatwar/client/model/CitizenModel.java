@@ -192,15 +192,16 @@ public class CitizenModel extends HumanoidModel<CitizenRenderState> {
             this.leftArm.zRot = Mth.lerp(f, this.leftArm.zRot, 0.0f);
         }
         if (state.blessing > 0.001f) {
-            // seit 3.6.3, der Priester löst einen Fluch: beide Hände erhoben, leicht geöffnet, der Blick ein wenig nach oben
+            // seit 3.6.3, der Priester löst einen Fluch: beide Hände erhoben und weit auseinander (ein V über den Schultern, so bleibt
+            // das Gesicht frei), der Blick ein wenig nach oben
             float b = state.blessing;
             float lift = Mth.sin(state.ageInTicks * 0.12f) * 0.05f;
-            this.rightArm.xRot = Mth.lerp(b, this.rightArm.xRot, -2.35f + lift);
+            this.rightArm.xRot = Mth.lerp(b, this.rightArm.xRot, -2.55f + lift);
             this.rightArm.yRot = Mth.lerp(b, this.rightArm.yRot, 0.0f);
-            this.rightArm.zRot = Mth.lerp(b, this.rightArm.zRot, -0.32f);
-            this.leftArm.xRot = Mth.lerp(b, this.leftArm.xRot, -2.35f - lift);
+            this.rightArm.zRot = Mth.lerp(b, this.rightArm.zRot, -0.55f);
+            this.leftArm.xRot = Mth.lerp(b, this.leftArm.xRot, -2.55f - lift);
             this.leftArm.yRot = Mth.lerp(b, this.leftArm.yRot, 0.0f);
-            this.leftArm.zRot = Mth.lerp(b, this.leftArm.zRot, 0.32f);
+            this.leftArm.zRot = Mth.lerp(b, this.leftArm.zRot, 0.55f);
             this.head.xRot = Mth.lerp(b, this.head.xRot, Math.min(this.head.xRot, -0.18f));
         }
         if (state.ready > 0.001f) {

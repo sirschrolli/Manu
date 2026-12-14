@@ -61,9 +61,10 @@ final class VillageLandmarks {
             a.window(0, 2, z, Direction.WEST, 3);
             a.window(8, 2, z, Direction.EAST, 3);
         }
-        // das Chorfenster hinter dem Altar (seit 3.2.14 Buntglas): unten Rauten, darüber das Kreuz, oben die Rosette
+        // das Chorfenster hinter dem Altar (seit 3.2.14 Buntglas): unten Rauten, darüber die Sonne (seit 3.6.3, vorher ein Kreuz), oben
+        // die Rosette
         b.set(4, 3, 14, chapelGlass(a, WindowPattern.LOZENGE));
-        b.set(4, 4, 14, chapelGlass(a, WindowPattern.CROSS));
+        b.set(4, 4, 14, chapelGlass(a, WindowPattern.SUN));
         b.set(4, 5, 14, chapelGlass(a, WindowPattern.ROSE));
         // Turm aus Stein (Pfahlbau: Holz), Eingang unten
         BlockState tower = a.style == VillageStyle.STILT ? a.p.planks() : a.p.stone();

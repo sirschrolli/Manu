@@ -24,6 +24,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -31,7 +32,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -60,8 +60,10 @@ public class PriestEntity extends PathfinderMob {
 
     private String personName = "";
     private @Nullable BlockPos home;
+    /** Wohin er schaut, wenn niemand bei ihm ist (zur Tür der Kapelle); NaN: kein Blick vorgegeben. */
+    private float homeYaw = Float.NaN;
     private int blessTicks;
-    private @Nullable Player blessed;
+    private @Nullable LivingEntity blessed;
 
     public PriestEntity(EntityType<? extends PriestEntity> type, Level level) {
         super(type, level);
@@ -80,7 +82,6 @@ public class PriestEntity extends PathfinderMob {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(2, new ReturnHomeGoal());
         this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8.0f, 0.5f));
-        this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
     }
 
     @Override
@@ -128,6 +129,15 @@ public class PriestEntity extends PathfinderMob {
         return this.home;
     }
 
+    /** Wohin er schaut, wenn niemand bei ihm ist (Grad wie {@link #getYRot()}). */
+    public void setHomeYaw(float yaw) {
+        this.homeYaw = yaw;
+    }
+
+    public float homeYaw() {
+        return this.homeYaw;
+    }
+
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason,
             @Nullable SpawnGroupData data) {
@@ -155,12 +165,12 @@ public class PriestEntity extends PathfinderMob {
         return InteractionResult.SUCCESS;
     }
 
-    /** Er hebt die Hände über den Spieler: der Fluch fährt aus. */
-    public void bless(Player player) {
-        this.blessed = player;
+    /** Er hebt die Hände über den, dessen Fluch er löst (meist ein Spieler): der Fluch fährt aus. */
+    public void bless(LivingEntity target) {
+        this.blessed = target;
         this.blessTicks = BLESS_TICKS;
         this.entityData.set(DATA_BLESSING, true);
-        this.getLookControl().setLookAt(player, 30.0f, 30.0f);
+        this.getLookControl().setLookAt(target, 30.0f, 30.0f);
     }
 
     /** Hebt er gerade die Hände? (für das Modell) */
@@ -178,15 +188,21 @@ public class PriestEntity extends PathfinderMob {
     public void tick() {
         super.tick();
         if (this.level().isClientSide()) {
-            // während er einen Fluch löst: Lichtfunken steigen von seinen Händen auf
+            // während er einen Fluch löst: kleine Lichtsterne über seinen erhobenen Händen
             if (this.isBlessing() && this.random.nextInt(2) == 0) {
                 double yaw = Math.toRadians(this.yBodyRot);
-                double hx = this.getX() - Math.sin(yaw) * 0.35;
-                double hz = this.getZ() + Math.cos(yaw) * 0.35;
-                this.level().addParticle(ParticleTypes.END_ROD, hx + (this.random.nextDouble() - 0.5) * 0.7, this.getY() + 2.1,
-                        hz + (this.random.nextDouble() - 0.5) * 0.7, 0.0, 0.03, 0.0);
+                double hx = this.getX() - Math.sin(yaw) * 0.3;
+                double hz = this.getZ() + Math.cos(yaw) * 0.3;
+                double side = this.random.nextBoolean() ? 0.38 : -0.38;
+                this.level().addParticle(ParticleTypes.WAX_OFF, hx - Math.cos(yaw) * side, this.getY() + 2.05 + this.random.nextDouble() * 0.3,
+                        hz - Math.sin(yaw) * side, 0.0, 0.0, 0.0);
             }
             return;
+        }
+        // wenn niemand in der Nähe ist, schaut er wieder zur Tür
+        if (this.blessTicks == 0 && !Float.isNaN(this.homeYaw) && this.tickCount % 10 == 0 && this.level().getNearestPlayer(this, 6.0) == null) {
+            double rad = Math.toRadians(this.homeYaw);
+            this.getLookControl().setLookAt(this.getX() - Math.sin(rad) * 4.0, this.getEyeY(), this.getZ() + Math.cos(rad) * 4.0, 10.0f, 10.0f);
         }
         if (this.blessTicks > 0) {
             this.blessTicks--;
@@ -263,6 +279,9 @@ public class PriestEntity extends PathfinderMob {
         if (this.home != null) {
             output.store("Home", BlockPos.CODEC, this.home);
         }
+        if (!Float.isNaN(this.homeYaw)) {
+            output.putFloat("HomeYaw", this.homeYaw);
+        }
     }
 
     @Override
@@ -271,6 +290,7 @@ public class PriestEntity extends PathfinderMob {
         this.entityData.set(DATA_VARIANT, (byte) Mth.clamp(input.getIntOr("Variant", 0), 0, VARIANTS - 1));
         this.personName = input.getStringOr("PersonName", "");
         this.home = input.read("Home", BlockPos.CODEC).orElse(null);
+        this.homeYaw = input.getFloatOr("HomeYaw", Float.NaN);
     }
 
     /** Zurück an seinen Platz vor dem Pult, wenn ihn jemand fortgeschoben hat. */

@@ -98,6 +98,8 @@ public final class Curses {
     public static ItemStack curse(ItemStack stack, Curse curse, HolderLookup.Provider registries) {
         ItemStack out = stack.copyWithCount(1);
         out.set(Cursed.CURSE.get(), new CursedItem(curse, false));
+        // ein dunkler Schimmer – er bleibt, auch wenn der Fluch gelöst ist (die Kraft bleibt ja auch)
+        out.set(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
         if (curse == Curse.BINDING) {
             Holder<Enchantment> binding = registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.BINDING_CURSE);
             EnchantmentHelper.updateEnchantments(out, enchantments -> enchantments.set(binding, 1));
@@ -231,9 +233,9 @@ public final class Curses {
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 1.2f, 0.8f);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0f, 1.3f);
         // der Fluch fährt als dunkle Seelen aus, Licht umgibt den Spieler
-        level.sendParticles(ParticleTypes.SOUL, player.getX(), player.getY() + 1.0, player.getZ(), 14, 0.3, 0.5, 0.3, 0.04);
-        level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.0, player.getZ(), 24, 0.45, 0.7, 0.45, 0.02);
-        level.sendParticles(ParticleTypes.WITCH, player.getX(), player.getY() + 1.4, player.getZ(), 10, 0.3, 0.3, 0.3, 0.1);
+        level.sendParticles(ParticleTypes.SOUL, player.getX(), player.getY() + 1.0, player.getZ(), 8, 0.3, 0.5, 0.3, 0.04);
+        level.sendParticles(ParticleTypes.WITCH, player.getX(), player.getY() + 1.2, player.getZ(), 10, 0.3, 0.4, 0.3, 0.1);
+        level.sendParticles(ParticleTypes.WAX_OFF, player.getX(), player.getY() + 1.0, player.getZ(), 20, 0.5, 0.7, 0.5, 0.0);
         player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.priest.lifted", priest.title(), lifted.getHoverName())
                 .withStyle(ChatFormatting.GOLD));
         Achievements.grant(player, "adventure/curse_lifted");

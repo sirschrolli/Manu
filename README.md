@@ -8,6 +8,14 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.6.3 – Verfluchte Gegenstände.** In Grüften, Krypten und den Schatzkammern der Dungeons liegen jetzt mitunter **verfluchte Waffen
+> und Rüstungen** – stärker als gewöhnliche (eine Waffe trifft **+3**, ein Rüstungsteil schützt **+2 Rüstung, +1 Härte**), aber mit
+> einem von fünf Flüchen: **Blutzoll** (jeder Hieb kostet ein halbes Herz), **Bindung** (lässt sich nicht ablegen), **Nimmersatt**
+> (macht hungrig), **Ruhelos** (kein Schlaf) oder **Finsternis** (ab und zu wird es dunkel). Lösen kann den Fluch **nur ein Priester**:
+> In jeder Dorfkapelle steht jetzt einer vor dem Pult – halt ihm das Stück hin, und für eine Goldmünze (Diamant zwei, Netherit drei)
+> hebt er die Hände, und der Fluch fährt aus. **Die Kraft bleibt.** Verfluchte Stücke schimmern violett und tragen eine kleine violette
+> Flamme im Fach; auf Verfluchtem hält keine Rune.
+>
 > **3.6.2 – Der Talentbaum.** Talentpunkte verteilst du nicht mehr frei, sondern in **einen einzigen großen Baum**: Du **beginnst in
 > der Mitte** – bei deinem Heldenabzeichen auf einer goldenen Windrose – und gehst von dort in vier Richtungen: **oben Kampf**
 > (Krieger, Wächter, Waldläufer), **rechts Mystik** (Mystiker, Glücksritter), **unten Handwerk** (Schmied, Holzfäller), **links Natur**
@@ -826,6 +834,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Verfluchte Gegenstände** (seit 3.6.3): Waffen (Schwert, Axt, Stahl, Diamant) und Rüstungsteile (Eisen, Kette, Stahl, Diamant), alt und abgenutzt, in den Truhen der Grüfte (Totenacker, Krypta), der Verschütteten Abtei, der Tiefen Dungeons und den Schatzkammern der Dungeons – stärker als gewöhnliche (Waffe **+3 Schaden**, Rüstungsteil **+2 Rüstung, +1 Härte**, als Eigenschaft am Stück), mit einem von fünf Flüchen: **Blutzoll** (nur Waffen; jeder Hieb kostet ein halbes Herz, nie unter einen Lebenspunkt), **Bindung** (nur Rüstung; der Fluch der Bindung), **Nimmersatt** (in der Hand bzw. am Leib hungrig wie mit dem Effekt Hunger), **Ruhelos** (solange es im Gepäck ist, kein Schlaf) und **Finsternis** (ab und zu fünf Sekunden Dunkelheit); im Tooltip der Fluch in Violett, ein violetter Schimmer, eine kleine violette Flamme oben rechts im Fach, ein violetter Hauch an der Hand, die eine verfluchte Waffe führt; auf Verfluchtem hält keine Rune; der **Priester** (eigene Gestalt: schwarze Soutane, weißer Kragen, violette Stola; drei Gesichter, eine Priesterin) steht in jeder Dorfkapelle vor dem Pult (nicht in der Gruftkapelle des Vampirdorfs) und löst den Fluch des Stücks in der Hand oder einer verfluchten Rüstung am Leib – eine Goldmünze, für Diamant zwei, für Netherit drei; er hebt die Hände, der Fluch fährt aus, **die Kraft bleibt**; Vampiren hilft er nicht; das Chorfenster der Dorfkapellen zeigt jetzt eine Sonne; Erfolge *Stark, aber verflucht* und *Der Fluch ist gebrochen* | ✅ fertig |
 | **Der Talentbaum** (seit 3.6.2): statt frei verteilter Talent- und Handwerkspunkte **ein einziger großer Baum**, in dessen **Mitte man beginnt** – das Heldenabzeichen auf einer goldenen Windrose; von dort vier Wege mit je einer Gabelung: **oben Kampf** und **rechts Mystik** (aus den Talentpunkten), **unten Handwerk** und **links Natur** (aus den Handwerkspunkten), und aus ihnen neun Äste: **Krieger** (Stärke, Wuchtschlag, Blutrausch, Vollstrecker), **Wächter** (Lebenskraft, Zähigkeit, Standhaft), **Waldläufer** (Gewandtheit, Bogenschießen, Leichtfuß), **Mystiker** (Zauberkunst, Manafluss, Runenkunde, Manaquell), **Glücksritter** (Glück, Segensglück, Feilschen, Schatzsucher), **Schmied** (Bergbau, Schmiedekunst, Meisterschmied), **Holzfäller** (Holzfällen, Förster, Zimmermann), **Bauer** (Ackerbau, Kochkunst, Hirte), **Angler** (Angelkunst, Seefahrer, Schatzangler); jeder Knoten öffnet sich erst, wenn sein Vorgänger genug Punkte hat (Zähigkeit mit zehn Punkten Lebenskraft, Bogenschießen mit zehn Punkten Gewandtheit, jede Meisterschaft mit vollem Grundknoten); die alten Talente als Grundknoten und Meisterschaften, 19 neue Knoten; der Baum fasst mehr, als der ganze Weg hergibt; das Fenster: der Baum wächst beim Öffnen aus der Mitte nach außen, Ziehen verschiebt, das Mausrad zoomt, „Ganzer Baum“ zeigt alles, Äste füllen sich mit Punkten und leuchten, ein neuer Punkt blitzt auf, ein Knoten, der sich öffnet, schickt einen Lichtring aus; „Neu verteilen“ nimmt den ganzen Baum zurück (eine Silbermünze je Punkt); wer schon Punkte verteilt hatte, bekommt sie einmal kostenlos zurück | ✅ fertig |
 | **Die Wahrsagerin** (seit 3.6.1): das **Wahrsagerzelt** (Ebene, Sonnenblumenebene, Wiese, Blumenwald, Wald, Birkenwald, Kirschhain, Königswiesen; rundes Zelt mit violett-goldenen Bahnen, Samtblende mit Goldfransen, goldener Knauf und Wimpel; innen Samtfutter, Teppich, Tisch mit Samttuch, Kerzen, Amethyst, Laternen, Truhe, Fass mit Braustand, Lesepult mit dem *Buch der Karten*; Weg, Laternen und Schild davor; `/kaw structure wahrsagerzelt`); die **Wahrsagerin** (eigenes Modell auf dem Menschen-Skelett: Kopftuch mit Münzband und Knoten, Locken, Ohrringe, Bluse mit Puffärmeln, Fransentuch, Schärpe mit Quaste, Rock in zwei Lagen, Armreifen; drei Gestalten: Madame Zora, Madame Morgana, Mutter Sibylla) – bleibt an ihrem Platz, lässt die Hände über der Kugel kreisen, lässt sich nicht verletzen und **verflucht**, wer sie schlägt; **die Lesung**: drei Silberlinge, eine Karte am Tag (ein Tag beginnt am Morgen), ein Tuch mit drei verdeckten Karten – eine ziehen, sie dreht sich um, Name, Prophezeiung und Wirkung darunter; sie wirkt bis zum nächsten Morgen (mindestens zwei Minuten): **Segen** Der Magier (30 Erfahrungspunkte), Die Liebenden (zwei Herzen mehr), Der Wagen (Schnelligkeit), Die Kraft (Stärke), Der Eremit (Nachtsicht), Der Stern (Glück), Die Sonne (Eile); **Flüche** Der Gehängte (Langsamkeit), Der Tod (Schwäche), Der Teufel (Hunger), Der Turm (Abbaulähmung), Der Mond (Pech); die gezogene Karte als Andenken (zwölf **Tarotkarten** mit eigenen Bildern); die **Kristallkugel** (Glas auf goldenem Fuß mit leuchtendem Nebel, Licht 10, zeigt beim Hineinschauen ein Bild; aus drei Amethystsplittern, Glas und einem Goldbarren); Erfolge *Hinter dem Samtvorhang*, *Was die Karten sagen*, *Unter keinem guten Stern* und *Das ganze Blatt* (alle zwölf Karten) | ✅ fertig |
 | **Die Runenschmiede** (seit 3.6.0): ein Zwergenamboss aus Tiefenschiefer mit Goldkanten und glimmendem Runenkreis (auch in der Zwergenhalle an der großen Esse); darin wird ein Runenstein in eine Nahkampfwaffe oder ein Rüstungsteil gesetzt – eine Rune je Stück, eine neue ersetzt die alte, kostet fünf Stufen; acht Runen aus dem alten Futhark: Thurisaz (+1,5 Schaden), Kenaz (setzt 3 Sekunden in Brand, +2 gegen Untote), Isa (Langsamkeit II für 2 Sekunden), Ansuz (anderthalbmal so viel Erfahrung), Berkano (+1 Rüstung je Stück), Uruz (+1 Leben und 10 % Rückstoßfestigkeit je Stück), Ehwaz (4 % schneller je Stück), Laguz (Atem und Schwimmen); Runensteine aus Runenrohling und Zutat oder aus dem Hort der Zwergenhalle und vom Runenwächter; Stücke mit Rune glänzen, zeigen sie farbig in der Ecke des Fachs und im Tooltip; Erfolge *In Stein geritzt* und *Runenkrieger*; dazu zählt die Güte geschmiedeter Rüstung jetzt für jedes Teil | ✅ fertig |
@@ -922,6 +931,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Verfluchte Gegenstände (3.6.3): der Priester mit gefalteten Händen vor dem Pult der Dorfkapelle, unter dem Chorfenster mit der Sonne; er hebt die Hände und löst den Fluch einer Klinge – Seelen fahren aus, Lichtsterne; ein Held mit einer violett schimmernden, verfluchten Klinge in der Hand, hinter ihm der Priester; der Tooltip einer verfluchten Klinge (Blutzoll, +3 Angriffsschaden); eine Truhe aus der Gruft mit einem verfluchten Eisenschwert; ein geläuterter Diamantharnisch (der Fluch ist fort, +2 Rüstung und +1 Härte bleiben); das Fluchmal – eine violette Flamme – in der Schnellleiste; die drei Gesichter des Priesters vor der Kapelle; die Runenschmiede, die auf Verfluchtem keine Rune hält](docs/bilder/verflucht_3_6_3.jpg)
 ![Der Talentbaum (3.6.2): man beginnt in der Mitte – das Heldenabzeichen auf einer goldenen Windrose, von dort oben Kampf, rechts Mystik, unten Handwerk, links Natur; der ganze Baum; ein frischer Held, bei dem nur die Anfänge der Äste offen sind; der Weg des Kampfs (Waldläufer, Krieger, Wächter); die Mystik mit dem Hinweis von Segensglück; das Handwerk mit dem Hinweis des Meisterschmieds; die Natur (Bauer, Angler); der zwanzigste Punkt Zauberkunst öffnet die Meisterschaft mit einem Lichtring; das Charakterfenster mit dem Knopf „Talentbaum“](docs/bilder/talentbaum_3_6_2.jpg)
 ![Die Wahrsagerin (3.6.1): das Wahrsagerzelt in Violett und Gold auf einer Wiese mit Laternen, Weg und Blumen; drinnen hinter dem Samtvorhang der Tisch mit Samttuch, Kerzen, Amethyst und der Kristallkugel, dahinter die Wahrsagerin; die Kristallkugel aus der Nähe; das Tuch mit den drei verdeckten Karten („Madame Zora legt die Karten“); die aufgedeckte Karte Der Stern (Segen: Glück bis zum Morgen) und Der Turm (Fluch: Abbaulähmung bis zum Morgen); die Wahrsagerin hält die gezogene Karte hoch; ihre drei Gestalten vor dem Zelt; das Inventar mit den zwölf Tarotkarten und dem Tooltip des Sterns](docs/bilder/wahrsagerin_3_6_1.jpg)
 ![Die Runenschmiede (3.6.0): eine Zwergenschmiede aus Tiefenschiefer mit glühender Esse, in der Mitte die Runenschmiede; ihr glimmender Runenkreis aus der Nähe, Hammer und Meißel auf der Platte; die acht Runensteine und der Rohling in Leuchtrahmen an der Wand; das Rezept eines Runensteins (Rohling und Diamant ergeben Thurisaz); das Fenster der Runenschmiede mit Diamantschwert und Thurisaz-Stein, „Kosten: 5 Stufen“; der Tooltip des Schwerts mit der Rune und +1,5 Angriffsschaden; ein Wiedergänger brennt nach einem Hieb mit dem Kenaz-Schwert (aus eigener Sicht); das Inventar mit den farbigen Marken in den Ecken und dem Tooltip eines Kenaz-Schwerts; eine Diamantrüstung mit Runen am Ständer](docs/bilder/runenschmiede_3_6_0.jpg)
@@ -1151,6 +1161,37 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.6.3: Verfluchte Gegenstände
+
+**Stark, aber verflucht.** In den Truhen der Grüfte – der Gruft des Totenackers, dem Hort der Krypta –, der Verschütteten Abtei, der
+Tiefen Dungeons und den Schatzkammern der Dungeons liegen mitunter alte, abgenutzte **Waffen und Rüstungsteile, auf denen ein Fluch
+liegt**: Schwerter und Äxte aus Eisen, Stahl oder Diamant, Helme, Harnische, Beinschutz und Stiefel aus Eisen, Kette, Stahl oder
+Diamant. Sie sind stärker als gewöhnliche – eine verfluchte **Waffe trifft +3**, ein verfluchtes **Rüstungsteil schützt +2 Rüstung und
++1 Härte** –, aber jedes trägt einen von fünf Flüchen:
+
+| Fluch | woran | was er tut |
+|---|---|---|
+| **Blutzoll** | Waffen | jeder Hieb kostet dich ein halbes Herz (nie unter einen Lebenspunkt) |
+| **Bindung** | Rüstung | einmal angelegt, lässt es sich nicht mehr ablegen |
+| **Nimmersatt** | beides | in der Hand bzw. am Leib wirst du hungrig wie mit dem Effekt Hunger |
+| **Ruhelos** | beides | solange es in deinem Gepäck ist, findest du in keinem Bett Schlaf |
+| **Finsternis** | beides | in der Hand bzw. am Leib legt sich ab und zu für ein paar Sekunden Dunkelheit über dich |
+
+Ein verfluchtes Stück erkennst du am **violetten Schimmer**, an seinem violetten Namen, am Fluch im Tooltip und an einer kleinen
+**violetten Flamme** oben rechts in seinem Fach; wer eine verfluchte Waffe führt, von dessen Hand steigt ein violetter Hauch auf. Auf
+Verfluchtem hält keine Rune – die Runenschmiede verweigert es.
+
+**Nur ein Priester löst den Fluch.** In jeder **Dorfkapelle** steht jetzt ein **Priester** vor dem Pult – in schwarzer Soutane mit
+weißem Kragen, violetter Stola und Kordelgürtel, die Hände gefaltet (drei Gesichter, eine davon eine Priesterin). Halt ihm das verfluchte
+Stück hin – oder sprich ihn an, wenn du eine verfluchte Rüstung trägst, die du nicht mehr ablegen kannst. Für **eine Goldmünze** (für
+Diamant zwei, für Netherit drei) hebt er die Hände, Glocken klingen, und der Fluch fährt aus. **Die Kraft bleibt** – das Stück ist jetzt
+**geläutert**, und eine Rune hält wieder darauf. Kannst du nicht zahlen, nennt er den Preis; trägst du nur irgendwo im Gepäck etwas
+Verfluchtes, spürt er es. Vampiren hilft er nicht, und in der Gruftkapelle des Vampirdorfs gibt es keinen. Das Chorfenster der
+Dorfkapellen zeigt jetzt eine Sonne.
+
+**Erfolge:** *Stark, aber verflucht* (führe oder trage einen verfluchten Gegenstand) und *Der Fluch ist gebrochen* (lass einen Priester
+einen Fluch lösen).
 
 ### Neu in 3.6.2: Der Talentbaum
 
@@ -8815,7 +8856,7 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    aus dem alten Futhark, in Waffen und Rüstungen gesetzt), seit 3.6.1 die Wahrsagerin (in ihrem Zelt legt sie Tarotkarten – ein
    Segen oder ein Fluch bis zum nächsten Morgen), seit 3.6.2 der Talentbaum (ein großer Baum statt frei verteilter Punkte – man
    beginnt in der Mitte und wächst nach oben, rechts, unten oder links; die Knoten öffnen sich erst, wenn man in ihre Richtung
-   gelevelt hat)
+   gelevelt hat), seit 3.6.3 die verfluchten Gegenstände (stark, aber verflucht – nur der Priester in der Dorfkapelle löst den Fluch)
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
