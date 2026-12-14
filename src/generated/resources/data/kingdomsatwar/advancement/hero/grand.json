@@ -1,24 +1,25 @@
 {
-  "parent": "kingdomsatwar:hero/rank_legend",
+  "parent": "kingdomsatwar:hero/mastery",
   "criteria": {
-    "reached": {
+    "grand": {
       "trigger": "minecraft:impossible"
     }
   },
   "display": {
     "description": {
-      "translate": "advancements.kingdomsatwar.hero.rank_myth.description"
+      "translate": "advancements.kingdomsatwar.hero.grand.description"
     },
+    "frame": "goal",
     "icon": {
       "id": "minecraft:netherite_sword"
     },
     "title": {
-      "translate": "advancements.kingdomsatwar.hero.rank_myth.title"
+      "translate": "advancements.kingdomsatwar.hero.grand.title"
     }
   },
   "requirements": [
     [
-      "reached"
+      "grand"
     ]
   ],
   "sends_telemetry_event": true

@@ -15,8 +15,9 @@ import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Bekommt der Held Heldenerfahrung, erscheint oben links (seit 2.0; vorher über den Herzen) sein Rangabzeichen mit der Stufe,
- * der Rang, eine Leiste in seiner Farbe, die sich fließend füllt (das Neue leuchtet kurz auf), darunter wie viel bis zur
+ * Bekommt der Held Heldenerfahrung, erscheint oben links (seit 2.0; vorher über den Herzen) sein Abzeichen mit der Stufe,
+ * daneben die Stufe und die freien Talentpunkte (bis 3.7 der Rang), eine goldene Leiste, die sich fließend füllt (das Neue
+ * leuchtet kurz auf), darunter wie viel bis zur
  * nächsten Stufe fehlt und eine Zahl "+40", die hereinspringt – dann verblasst alles. Was schnell hintereinander kommt (im
  * Kampf), wird zusammengezählt.
  */
@@ -91,9 +92,8 @@ public final class HeroHud {
             return;
         }
         Font font = mc.font;
-        HeroLevel.Rank rank = hero.rank();
-        int color = HeroGui.rankColor(rank);
-        HeroGoals.Goal goal = HeroGoals.next(hero.level());
+        int color = HeroGui.levelColor();
+        HeroGoals.Goal goal = HeroGoals.next(hero);
         int remaining = goal == null ? 0 : goal.level() - hero.level();
         boolean near = goal != null && remaining <= NEAR;
         // seit 2.0 oben links (dort ist sonst nichts): über den Herzen stieß sie an die Statuszeile und an die Aufstiegs-Szene
@@ -116,24 +116,26 @@ public final class HeroHud {
         g.pose().translate(bcx, bcy);
         g.pose().scale(bump * bs, bump * bs);
         g.pose().translate(-7.5f, -7.5f);
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, HeroGui.badge(rank), 0, 0, HeroGui.BADGE, HeroGui.BADGE, ARGB.white(alpha));
+        g.blitSprite(RenderPipelines.GUI_TEXTURED, HeroGui.badge(), 0, 0, HeroGui.BADGE, HeroGui.BADGE, ARGB.white(alpha));
         String level = String.valueOf(hero.level());
         g.pose().translate(7.5f, 4.5f);
-        float s = level.length() >= 3 ? 0.55f : 0.75f;
+        float s = level.length() >= 4 ? 0.45f : level.length() >= 3 ? 0.55f : 0.75f;
         g.pose().scale(s, s);
         int lw = font.width(level);
         g.text(font, level, -lw / 2, 0, ARGB.color(Math.round(255 * alpha), color & 0xFFFFFF), false);
         g.pose().popMatrix();
 
-        // oben der Rang, rechts daneben klein die Stufe
-        Component name = Component.translatable(rank.translationKey());
+        // oben die Stufe (seit 3.8.0 ohne Rang), rechts daneben klein die freien Talentpunkte
+        Component name = Component.translatable("hud.kingdomsatwar.hero.level", hero.level());
         HeroGui.text(g, font, name, bx, y + 1, ARGB.color(Math.round(240 * alpha), color & 0xFFFFFF));
-        Component lv = Component.translatable("hud.kingdomsatwar.hero.level", hero.level());
-        g.pose().pushMatrix();
-        g.pose().translate(bx + font.width(name) + 4, y + 2.5f);
-        g.pose().scale(0.75f, 0.75f);
-        g.text(font, lv, 0, 0, ARGB.color(Math.round(200 * alpha), 0xC9BFA3), false);
-        g.pose().popMatrix();
+        if (hero.unspent() > 0) {
+            Component free = Component.translatable("hud.kingdomsatwar.hero.points", hero.unspent());
+            g.pose().pushMatrix();
+            g.pose().translate(bx + font.width(name) + 4, y + 2.5f);
+            g.pose().scale(0.75f, 0.75f);
+            g.text(font, free, 0, 0, ARGB.color(Math.round(200 * alpha), 0xC9BFA3), false);
+            g.pose().popMatrix();
+        }
 
         // die Leiste
         float flash = 1.0f - Mth.clamp((now - gainAt) / 900.0f, 0.0f, 1.0f);
@@ -175,7 +177,16 @@ public final class HeroHud {
         if (near) {
             float in = HeroGui.easeOutCubic(Math.min(1.0f, age / 400.0f));
             int a = Math.round(255 * alpha * in);
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, goal.icon(), bx, y + 28, 8, 8, ARGB.white(alpha * in));
+            net.minecraft.world.item.ItemStack icon = goal.icon();
+            if (icon != null) {
+                g.pose().pushMatrix();
+                g.pose().translate(bx, y + 28);
+                g.pose().scale(0.5f, 0.5f);
+                g.item(icon, 0, 0);
+                g.pose().popMatrix();
+            } else {
+                g.blitSprite(RenderPipelines.GUI_TEXTURED, TalentTreeScreen.LOCK, bx, y + 28, 8, 8, ARGB.white(alpha * in));
+            }
             Component hint = Component.translatable(remaining == 1 ? "hud.kingdomsatwar.hero.goal.one" : "hud.kingdomsatwar.hero.goal", remaining,
                     goal.label());
             g.pose().pushMatrix();

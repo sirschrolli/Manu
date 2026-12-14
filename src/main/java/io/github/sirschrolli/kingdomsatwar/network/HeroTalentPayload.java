@@ -12,14 +12,11 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * Spiel an Server: Der Spieler steckt einen Punkt in den Knoten {@code skill} des Talentbaums (Nummer in {@link HeroSkill}, seit
- * 3.6.2 – zuvor ein freies Talent) – oder verteilt mit {@code skill = -1} alle Talentpunkte (Kampf), mit {@code -2} alle
- * Handwerkspunkte neu. Der Server prüft alles noch einmal, auch, ob der Knoten schon offen ist.
+ * 3.6.2 – zuvor ein freies Talent) – oder verteilt mit {@code skill = -3} den ganzen Baum neu (seit 3.8.0 gibt es nur noch einen
+ * Topf; die alten Nummern −1 und −2 verteilen ebenfalls alles neu). Der Server prüft alles noch einmal, auch, ob der Knoten offen ist.
  */
 public record HeroTalentPayload(int skill) implements CustomPacketPayload {
-    public static final int RESET = -1;
-    /** Die Handwerkspunkte neu verteilen (seit 1.11). */
-    public static final int RESET_CRAFT = -2;
-    /** Den ganzen Talentbaum neu verteilen – beide Töpfe (seit 3.6.2). */
+    /** Den ganzen Talentbaum neu verteilen. */
     public static final int RESET_ALL = -3;
     public static final CustomPacketPayload.Type<HeroTalentPayload> TYPE = new CustomPacketPayload.Type<>(KingdomsAtWar.id("hero_talent"));
     public static final StreamCodec<RegistryFriendlyByteBuf, HeroTalentPayload> STREAM_CODEC = StreamCodec.composite(
@@ -35,12 +32,8 @@ public record HeroTalentPayload(int skill) implements CustomPacketPayload {
             return;
         }
         HeroSkill[] skills = HeroSkill.values();
-        if (payload.skill() == RESET) {
-            HeroLevel.reset(player, HeroLevel.Pot.COMBAT);
-        } else if (payload.skill() == RESET_CRAFT) {
-            HeroLevel.reset(player, HeroLevel.Pot.CRAFT);
-        } else if (payload.skill() == RESET_ALL) {
-            HeroLevel.resetAll(player);
+        if (payload.skill() < 0 && payload.skill() >= RESET_ALL) {
+            HeroLevel.reset(player);
         } else if (payload.skill() >= 0 && payload.skill() < skills.length) {
             HeroLevel.spend(player, skills[payload.skill()]);
         }

@@ -1,8 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.gametest;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
-import io.github.sirschrolli.kingdomsatwar.advancement.Achievements;
-import io.github.sirschrolli.kingdomsatwar.hero.HeroLevel;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -15,8 +13,6 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Rotation;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
@@ -24,8 +20,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
  * Tests der eigenen Fortschritte (2.0): Es gibt nur noch die sechs Reiter der Mod (jeder mit Wurzel, Bild und Hintergrund,
- * keiner leer) und keinen Fortschritt von Minecraft mehr außer den unsichtbaren Rezepten; die Ränge des Heldenwegs verleiht
- * die Mod selbst – ohne dass sie Heldenerfahrung bringen.
+ * keiner leer) und keinen Fortschritt von Minecraft mehr außer den unsichtbaren Rezepten; seit dem großen Talentbaum (3.8.0) auch
+ * keine Ränge und Titel des Heldenwegs mehr.
  */
 final class AdvancementGameTests {
     private static final Identifier ARENA = KingdomsAtWar.id("test_arena");
@@ -34,7 +30,7 @@ final class AdvancementGameTests {
 
     static {
         TESTS.add(ModGameTests.TEST_FUNCTIONS.register("advancements_tabs", () -> AdvancementGameTests::tabs));
-        TESTS.add(ModGameTests.TEST_FUNCTIONS.register("advancements_ranks", () -> AdvancementGameTests::ranks));
+        TESTS.add(ModGameTests.TEST_FUNCTIONS.register("advancements_no_ranks", () -> AdvancementGameTests::noRanks));
     }
 
     private AdvancementGameTests() {}
@@ -76,23 +72,13 @@ final class AdvancementGameTests {
         helper.succeed();
     }
 
-    @SuppressWarnings("removal")
-    private static void ranks(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        try {
-            player.setGameMode(GameType.SURVIVAL);
-            HeroLevel.set(player, HeroLevel.Hero.NONE);
-            int before = HeroLevel.of(player).experience();
-            Achievements.heroLevel(player, 100);
-            var manager = helper.getLevel().getServer().getAdvancements();
-            for (String done : List.of("hero/rank_warrior", "hero/rank_knight", "hero/rank_hero", "hero/rank_legend")) {
-                helper.assertTrue(player.getAdvancements().getOrStartProgress(manager.get(KingdomsAtWar.id(done))).isDone(), done + " fehlt");
-            }
-            helper.assertTrue(!player.getAdvancements().getOrStartProgress(manager.get(KingdomsAtWar.id("hero/rank_myth"))).isDone(),
-                    "Mythos (120) schon auf Stufe 100");
-            helper.assertValueEqual(HeroLevel.of(player).experience(), before, "Heldenerfahrung durch verliehene Ränge");
-        } finally {
-            helper.getLevel().getServer().getPlayerList().remove(player);
+    /** Seit dem großen Talentbaum (3.8.0) gibt es keine Ränge und Titel mehr – und auch keine Fortschritte dafür. */
+    private static void noRanks(GameTestHelper helper) {
+        var manager = helper.getLevel().getServer().getAdvancements();
+        for (AdvancementHolder holder : manager.getAllAdvancements()) {
+            Identifier id = holder.id();
+            boolean rank = id.getNamespace().equals(KingdomsAtWar.MODID) && (id.getPath().startsWith("hero/rank_") || id.getPath().startsWith("hero/title_"));
+            helper.assertTrue(!rank, "Fortschritt eines Rangs oder Titels ist noch da: " + id);
         }
         helper.succeed();
     }

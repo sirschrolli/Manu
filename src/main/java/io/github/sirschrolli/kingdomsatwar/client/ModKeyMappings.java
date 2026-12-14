@@ -83,10 +83,11 @@ public final class ModKeyMappings {
         Minecraft minecraft = Minecraft.getInstance();
         while (CHARACTER.consumeClick()) {
             if (minecraft.player != null && minecraft.gui.screen() == null) {
-                // ein Vampir sieht seinen Blutpfad (seit 2.3.1), von dort geht es zum Heldenweg
+                // ein Vampir sieht seinen Blutpfad (seit 2.3.1), von dort geht es zum Talentbaum; sonst das Charakterfenster (seit 3.8.0 –
+                // den Heldenweg mit seinen Rängen gibt es nicht mehr)
                 minecraft.gui.setScreen(io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.isVampire(minecraft.player)
                         ? new io.github.sirschrolli.kingdomsatwar.client.vampire.BloodPathScreen()
-                        : new io.github.sirschrolli.kingdomsatwar.client.hero.HeroPathScreen());
+                        : new io.github.sirschrolli.kingdomsatwar.client.hero.CharacterScreen());
             }
         }
         while (CHRONICLE.consumeClick()) {

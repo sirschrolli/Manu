@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:hero/first_talent",
+  "criteria": {
+    "ability": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.hero.ability.description"
+    },
+    "icon": {
+      "id": "minecraft:goat_horn"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hero.ability.title"
+    }
+  },
+  "requirements": [
+    [
+      "ability"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

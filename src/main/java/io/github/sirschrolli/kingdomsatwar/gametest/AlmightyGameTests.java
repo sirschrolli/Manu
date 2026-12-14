@@ -412,15 +412,19 @@ final class AlmightyGameTests {
     // Der Unsterbliche behält sein Hab und Gut
     // =====================================================================================
 
-    /** Auf Stufe 199 nicht, auf Stufe 200 schon: das Inventar wird verwahrt (dann ist es leer) und kehrt an seine Plätze zurück. */
+    /**
+     * Ohne das Licht der Unsterblichkeit nicht (auch nicht auf Stufe 1000), mit ihm schon (seit 3.8.0 ein Knoten im Talentbaum): das
+     * Inventar wird verwahrt (dann ist es leer) und kehrt an seine Plätze zurück.
+     */
     private static void keep(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ServerPlayer player = MageGameTests.survivalPlayer(helper, "test-hero-keep", new io.netty.channel.embedded.EmbeddedChannel[1], 0);
         try {
-            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(199), List.of(), 0));
-            helper.assertFalse(ImmortalKeep.keeps(player), "Stufe 199 behält das Inventar");
-            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(200), List.of(), 0));
-            helper.assertTrue(ImmortalKeep.keeps(player), "Stufe 200 behält das Inventar nicht");
+            // seit 3.8.0 behält, wer das Licht der Unsterblichkeit im Talentbaum gelernt hat – nicht die Stufe
+            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(HeroLevel.MAX_LEVEL), List.of(), 0));
+            helper.assertFalse(ImmortalKeep.keeps(player), "Ohne das Licht der Unsterblichkeit behält der Held das Inventar");
+            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(500), List.of(), 0).with(io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.IMMORTAL, 1));
+            helper.assertTrue(ImmortalKeep.keeps(player), "Mit dem Licht der Unsterblichkeit behält der Held das Inventar nicht");
             Inventory inventory = player.getInventory();
             inventory.setItem(0, new ItemStack(Items.DIAMOND_SWORD));
             inventory.setItem(7, new ItemStack(Items.BREAD, 32));

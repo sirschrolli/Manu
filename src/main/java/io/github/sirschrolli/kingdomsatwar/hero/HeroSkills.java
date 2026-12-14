@@ -42,6 +42,9 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
  *   <li><b>Zimmermann:</b> Bretter und Stöcke geraten reichlicher.</li>
  *   <li><b>Hirte:</b> Beim Züchten kommen mitunter Zwillinge.</li>
  *   <li><b>Kochkunst:</b> Essen sättigt länger.</li>
+ *   <li><b>Drachentöter</b> (seit 3.8.0): Bosse und Drachen trifft ein Hieb härter.</li>
+ *   <li><b>Berserker</b> (seit 3.8.0): Unter der Hälfte der eigenen Lebenspunkte trifft ein Hieb härter.</li>
+ *   <li><b>Manaschild</b> (seit 3.8.0): Einen Teil jedes Treffers zahlt das Mana statt des Lebens.</li>
  * </ul>
  * (Manaquell wirkt im Stab, Schatzangler über das Glück beim Angeln.)
  */
@@ -113,7 +116,49 @@ public final class HeroSkills {
         return HeroSkill.HERDER_TWINS * rank(player, HeroSkill.HERDER);
     }
 
-    /** Vollstrecker und Wuchtschlag: Ein Hieb trifft einen angeschlagenen Gegner härter und mitunter anderthalbfach. */
+    /** Drachentöter: um welchen Anteil ein Hieb Bosse und Drachen härter trifft. */
+    public static float dragonslayer(Player player) {
+        return HeroSkill.DRAGONSLAYER_BONUS * rank(player, HeroSkill.DRAGONSLAYER);
+    }
+
+    /** Berserker: um welchen Anteil ein Hieb härter trifft, solange der Held unter der Hälfte seiner Lebenspunkte ist. */
+    public static float berserker(Player player) {
+        if (player.getHealth() >= player.getMaxHealth() * HeroSkill.BERSERKER_THRESHOLD) {
+            return 0.0f;
+        }
+        return HeroSkill.BERSERKER_BONUS * rank(player, HeroSkill.BERSERKER);
+    }
+
+    /** Ein Boss oder Drache (für den Drachentöter)? */
+    static boolean mighty(LivingEntity target) {
+        return target instanceof io.github.sirschrolli.kingdomsatwar.entity.boss.ElementalBoss
+                || target.typeHolder().is(net.neoforged.neoforge.common.Tags.EntityTypes.BOSSES)
+                || target instanceof io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
+    }
+
+    /** Manaschild: Einen Teil jedes Treffers (je Punkt 2 %) zahlt das Mana statt des Lebens – vier Mana je Lebenspunkt, solange es reicht. */
+    @SubscribeEvent
+    static void onShield(LivingIncomingDamageEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.getAmount() <= 0.0f
+                || event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return;
+        }
+        int rank = rank(player, HeroSkill.MANA_SHIELD);
+        if (rank <= 0) {
+            return;
+        }
+        float share = event.getAmount() * HeroSkill.MANA_SHIELD_SHARE * rank;
+        float mana = io.github.sirschrolli.kingdomsatwar.magic.Mana.get(player);
+        float absorbed = Math.min(share, mana / HeroSkill.MANA_SHIELD_COST);
+        if (absorbed <= 0.01f) {
+            return;
+        }
+        io.github.sirschrolli.kingdomsatwar.magic.Mana.set(player, mana - absorbed * HeroSkill.MANA_SHIELD_COST);
+        event.setAmount(event.getAmount() - absorbed);
+        player.level().sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY(1.0), player.getZ(), 6 + rank, 0.35, 0.5, 0.35, 0.6);
+    }
+
+    /** Vollstrecker, Drachentöter, Berserker und Wuchtschlag: Ein Hieb trifft härter und mitunter anderthalbfach. */
     @SubscribeEvent
     static void onIncomingDamage(LivingIncomingDamageEvent event) {
         DamageSource source = event.getSource();
@@ -124,6 +169,14 @@ public final class HeroSkills {
         float execution = execution(player);
         if (execution > 0.0f && target.getHealth() < target.getMaxHealth() * HeroSkill.EXECUTION_THRESHOLD) {
             event.setAmount(event.getAmount() * (1.0f + execution));
+        }
+        float slayer = dragonslayer(player);
+        if (slayer > 0.0f && mighty(target)) {
+            event.setAmount(event.getAmount() * (1.0f + slayer));
+        }
+        float rage = berserker(player);
+        if (rage > 0.0f) {
+            event.setAmount(event.getAmount() * (1.0f + rage));
         }
         float chance = critChance(player);
         if (chance <= 0.0f || player.getRandom().nextFloat() >= chance) {

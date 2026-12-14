@@ -1,24 +1,25 @@
 {
-  "parent": "kingdomsatwar:hero/rank_hero",
+  "parent": "kingdomsatwar:hero/first_talent",
   "criteria": {
-    "reached": {
+    "mastery": {
       "trigger": "minecraft:impossible"
     }
   },
   "display": {
     "description": {
-      "translate": "advancements.kingdomsatwar.hero.rank_warlord.description"
+      "translate": "advancements.kingdomsatwar.hero.mastery.description"
     },
+    "frame": "goal",
     "icon": {
       "id": "minecraft:diamond_sword"
     },
     "title": {
-      "translate": "advancements.kingdomsatwar.hero.rank_warlord.title"
+      "translate": "advancements.kingdomsatwar.hero.mastery.title"
     }
   },
   "requirements": [
     [
-      "reached"
+      "mastery"
     ]
   ],
   "sends_telemetry_event": true

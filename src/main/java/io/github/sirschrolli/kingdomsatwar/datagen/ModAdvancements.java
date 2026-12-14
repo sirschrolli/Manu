@@ -2,7 +2,6 @@ package io.github.sirschrolli.kingdomsatwar.datagen;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
-import io.github.sirschrolli.kingdomsatwar.hero.HeroLevel;
 import io.github.sirschrolli.kingdomsatwar.registry.AbyssBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.AccessoryItems;
 import io.github.sirschrolli.kingdomsatwar.registry.Backpacks;
@@ -65,7 +64,7 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  *   <li><b>Königreiche</b> – Münzen, Dörfer, Banditen, Burgen, Belagerung, Aufträge, Rucksack und Schmuck;</li>
  *   <li><b>Drachen</b> – die Eier der sechs Elemente, Schlüpflinge, Reiten, Rüstung und die Elementardrachen;</li>
- *   <li><b>Heldenweg</b> – Ränge und Titel bis Stufe 500, Kristalle und (versteckt) das Leben als Vampir;</li>
+ *   <li><b>Heldenweg</b> – Kristalle, der Talentbaum (seit 3.8.0 statt der Ränge und Titel) und (versteckt) das Leben als Vampir;</li>
  *   <li><b>Welten</b> – Nether, End und die eigenen Welten, die neuen Biome des Endes;</li>
  *   <li><b>Bezwinger</b> – Mini-Bosse, die Magier der Elemente und die großen Gegner bis zum Schöpfer;</li>
  *   <li><b>Abenteuer</b> – Wunder und Ruinen, Kreaturen der Nacht, Küche, Taverne, Angeln, Wegsteine und Begleiter.</li>
@@ -648,55 +647,21 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .text("Stout Heart", "Beherztes Herz", "Find a heart crystal", "Finde einen Herzkristall");
         node("hero/mana_crystal", "hero/heart_crystal", ModItems.MANA_CRYSTAL).when("crystal", p -> p.has(ModItems.MANA_CRYSTAL.get()))
                 .text("Spark of Magic", "Funke der Magie", "Find a mana crystal", "Finde einen Manakristall");
-        Object[][] ranks = {
-                {HeroLevel.Rank.WARRIOR, vanilla(Items.STONE_SWORD), "Warrior", "Krieger"},
-                {HeroLevel.Rank.KNIGHT, vanilla(Items.IRON_SWORD), "Knight", "Ritter"},
-                {HeroLevel.Rank.HERO, ModItems.STEEL_SWORD, "Hero", "Held"},
-                {HeroLevel.Rank.WARLORD, vanilla(Items.DIAMOND_SWORD), "Warlord", "Kriegsherr"},
-                {HeroLevel.Rank.LEGEND, ModItems.DRACONIUM_SWORD, "Legend", "Legende"},
-                {HeroLevel.Rank.MYTH, vanilla(Items.NETHERITE_SWORD), "Myth", "Mythos"},
-                {HeroLevel.Rank.DEMIGOD, vanilla(Items.TRIDENT), "Demigod", "Halbgott"},
-                {HeroLevel.Rank.TITAN, ModItems.TROLL_CLUB, "Titan", "Titan"},
-                {HeroLevel.Rank.STARWALKER, vanilla(Items.NETHER_STAR), "Starwalker", "Sternenwanderer"},
-                {HeroLevel.Rank.IMMORTAL, vanilla(Items.TOTEM_OF_UNDYING), "Immortal", "Unsterblicher"}};
-        String parent = "hero/root";
-        for (Object[] r : ranks) {
-            HeroLevel.Rank rank = (HeroLevel.Rank) r[0];
-            @SuppressWarnings("unchecked")
-            Supplier<? extends ItemLike> icon = (Supplier<? extends ItemLike>) r[1];
-            String id = "hero/rank_" + rank.getSerializedName();
-            B b = node(id, parent, icon).when("reached", p -> granted());
-            if (rank == HeroLevel.Rank.LEGEND || rank == HeroLevel.Rank.TITAN) {
-                b.goal();
-            } else if (rank == HeroLevel.Rank.IMMORTAL) {
-                b.challenge();
-            }
-            b.text(r[2] + " (" + rank.minLevel() + ")", r[3] + " (" + rank.minLevel() + ")", "Reach hero level " + rank.minLevel() + " and become "
-                    + englishArticle((String) r[2]) + ((String) r[2]).toLowerCase(Locale.ROOT), "Erreiche Heldenstufe " + rank.minLevel() + ": Du bist " + article((String) r[3]) + r[3]);
-            parent = id;
-        }
-        Object[][] titles = {
-                {HeroLevel.Title.LIGHTBRINGER, vanilla(Items.GLOWSTONE), "Lightbringer", "Lichtbringer"},
-                {HeroLevel.Title.DRAGONSLAYER, ModItems.DRAGON_HORN, "Dragonslayer", "Drachentöter"},
-                {HeroLevel.Title.SUNWARDEN, vanilla(Items.SUNFLOWER), "Sunwarden", "Sonnenwächter"},
-                {HeroLevel.Title.STARFORGER, vanilla(Items.ANVIL), "Starforger", "Sternenschmied"},
-                {HeroLevel.Title.WORLDKEEPER, vanilla(Items.ENDER_EYE), "Worldkeeper", "Weltenhüter"},
-                {HeroLevel.Title.ETERNAL, vanilla(Items.BEACON), "The Eternal", "Der Ewige"}};
-        for (Object[] t : titles) {
-            HeroLevel.Title title = (HeroLevel.Title) t[0];
-            @SuppressWarnings("unchecked")
-            Supplier<? extends ItemLike> icon = (Supplier<? extends ItemLike>) t[1];
-            String id = "hero/title_" + title.getSerializedName();
-            B b = node(id, parent, icon).when("reached", p -> granted());
-            if (title == HeroLevel.Title.ETERNAL) {
-                b.challenge();
-            } else {
-                b.goal();
-            }
-            b.text(t[2] + " (" + title.minLevel() + ")", t[3] + " (" + title.minLevel() + ")", "Reach hero level " + title.minLevel()
-                    + " and earn the title " + t[2], "Erreiche Heldenstufe " + title.minLevel() + " und den Titel „" + t[3] + "“");
-            parent = id;
-        }
+        // (die Ränge und Titel des Heldenwegs gibt es seit dem großen Talentbaum, 3.8.0, nicht mehr – nur noch die Stufe); dafür der Baum
+        node("hero/first_talent", "hero/root", vanilla(Items.OAK_SAPLING)).when("talent", p -> granted())
+                .text("The First Branch", "Der erste Ast", "Spend your first talent point in the talent tree",
+                        "Verteile deinen ersten Talentpunkt im Talentbaum");
+        node("hero/ability", "hero/first_talent", vanilla(Items.GOAT_HORN)).when("ability", p -> granted())
+                .text("A Hero's Deed", "Heldentat", "Learn your first ability in the talent tree", "Lerne deine erste Fähigkeit im Talentbaum");
+        node("hero/pat", "hero/first_talent", vanilla(Items.COOKIE)).when("pat", p -> granted())
+                .text("A Gentle Hand", "Eine sanfte Hand", "Learn patting in the talent tree", "Lerne im Talentbaum das Streicheln");
+        node("hero/mastery", "hero/first_talent", vanilla(Items.DIAMOND_SWORD)).goal().when("mastery", p -> granted())
+                .text("Master", "Meister", "Fill a mastery in the talent tree", "Fülle eine Meisterschaft im Talentbaum");
+        node("hero/grand", "hero/mastery", vanilla(Items.NETHERITE_SWORD)).goal().when("grand", p -> granted())
+                .text("Grandmaster", "Großmeister", "Put a point into a grand mastery", "Stecke einen Punkt in eine Großmeisterschaft");
+        node("hero/immortal", "hero/ability", vanilla(Items.TOTEM_OF_UNDYING)).challenge().when("immortal", p -> granted())
+                .text("Light of Immortality", "Licht der Unsterblichkeit", "Learn the light of immortality in the talent tree",
+                        "Lerne im Talentbaum das Licht der Unsterblichkeit");
         // das Leben als Vampir (nur im Vampir-Modus – darum versteckt)
         node("hero/vampire", "hero/root", ModItems.BLOOD_VIAL).goal().hidden().when("turned", p -> granted())
                 .text("Child of the Night", "Kind der Nacht", "Become a vampire", "Werde zum Vampir");
@@ -716,14 +681,6 @@ final class ModAdvancements extends AdvancementSubProvider {
 
     private static String englishArticle(String en) {
         return "AEIOU".indexOf(en.charAt(0)) >= 0 ? "an " : "a ";
-    }
-
-    private static String article(String de) {
-        return switch (de) {
-            case "Legende" -> "eine ";
-            case "Titan", "Mythos" -> "ein ";
-            default -> "ein ";
-        };
     }
 
     // =====================================================================================

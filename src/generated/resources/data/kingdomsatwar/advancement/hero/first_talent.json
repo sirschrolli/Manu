@@ -1,24 +1,24 @@
 {
   "parent": "kingdomsatwar:hero/root",
   "criteria": {
-    "reached": {
+    "talent": {
       "trigger": "minecraft:impossible"
     }
   },
   "display": {
     "description": {
-      "translate": "advancements.kingdomsatwar.hero.rank_warrior.description"
+      "translate": "advancements.kingdomsatwar.hero.first_talent.description"
     },
     "icon": {
-      "id": "minecraft:stone_sword"
+      "id": "minecraft:oak_sapling"
     },
     "title": {
-      "translate": "advancements.kingdomsatwar.hero.rank_warrior.title"
+      "translate": "advancements.kingdomsatwar.hero.first_talent.title"
     }
   },
   "requirements": [
     [
-      "reached"
+      "talent"
     ]
   ],
   "sends_telemetry_event": true

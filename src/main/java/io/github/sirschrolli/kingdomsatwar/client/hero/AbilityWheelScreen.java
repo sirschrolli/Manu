@@ -76,8 +76,9 @@ public class AbilityWheelScreen extends Screen implements UiTheme.HeroStyle {
         return true;
     }
 
-    private int heroLevel() {
-        return this.minecraft.player == null ? 1 : HeroLevel.of(this.minecraft.player).level();
+    /** Der Held (seit 3.8.0 entscheiden seine Knoten im Talentbaum, welche Fähigkeiten er hat). */
+    private HeroLevel.Hero heroLevel() {
+        return this.minecraft.player == null ? HeroLevel.Hero.NONE : HeroLevel.of(this.minecraft.player);
     }
 
     private float openProgress() {
@@ -139,7 +140,7 @@ public class AbilityWheelScreen extends Screen implements UiTheme.HeroStyle {
         }
         float open = this.openProgress();
         float scale = 0.86f + 0.14f * open;
-        int level = this.heroLevel();
+        HeroLevel.Hero level = this.heroLevel();
         HeroAbilities.State state = HeroAbilities.state(player);
 
         g.pose().pushMatrix();
@@ -183,7 +184,7 @@ public class AbilityWheelScreen extends Screen implements UiTheme.HeroStyle {
         }
     }
 
-    private void drawPointer(GuiGraphicsExtractor g, int dx, int dy, float open, int level) {
+    private void drawPointer(GuiGraphicsExtractor g, int dx, int dy, float open, HeroLevel.Hero level) {
         double dist = Math.sqrt(dx * dx + dy * dy);
         if (dist < DEAD_ZONE) {
             return;
@@ -197,7 +198,8 @@ public class AbilityWheelScreen extends Screen implements UiTheme.HeroStyle {
         g.pose().popMatrix();
     }
 
-    private void drawSocket(GuiGraphicsExtractor g, Player player, int i, int level, HeroAbilities.State state, float open, float dt, float partial) {
+    private void drawSocket(GuiGraphicsExtractor g, Player player, int i, HeroLevel.Hero level, HeroAbilities.State state, float open, float dt,
+            float partial) {
         HeroAbility ability = ORDER[i];
         boolean unlocked = ability.unlocked(level);
         boolean selected = unlocked && ability == state.selectedAbility();
@@ -224,7 +226,7 @@ public class AbilityWheelScreen extends Screen implements UiTheme.HeroStyle {
         if (unlocked) {
             long rest = HeroAbilities.cooldown(player, ability);
             if (rest > 0L) {
-                int height = Mth.ceil(24.0f * Mth.clamp((rest - partial) / ability.cooldownTicks(), 0.0f, 1.0f));
+                int height = Mth.ceil(24.0f * Mth.clamp((rest - partial) / ability.cooldownTicks(HeroLevel.of(player)), 0.0f, 1.0f));
                 g.fill(-12, 12 - height, 12, 12, ARGB.color(Math.round(150 * open), 12, 8, 20));
             }
         } else {
@@ -246,7 +248,7 @@ public class AbilityWheelScreen extends Screen implements UiTheme.HeroStyle {
         g.pose().popMatrix();
     }
 
-    private void drawCenter(GuiGraphicsExtractor g, Player player, int level, HeroAbilities.State state, float open, float partial) {
+    private void drawCenter(GuiGraphicsExtractor g, Player player, HeroLevel.Hero level, HeroAbilities.State state, float open, float partial) {
         int index = this.hovered >= 0 ? this.hovered : state.selectedAbility().ordinal();
         HeroAbility ability = ORDER[index];
         boolean unlocked = ability.unlocked(level);
@@ -254,7 +256,7 @@ public class AbilityWheelScreen extends Screen implements UiTheme.HeroStyle {
         // kurz, was sie tut (die ganze Beschreibung steht im Charakterfenster)
         List<FormattedCharSequence> lines = this.font.split(Component.translatable(ability.translationKey() + ".short"), 108);
         lines = lines.subList(0, Math.min(3, lines.size()));
-        Component cooldown = unlocked ? Component.translatable("gui.kingdomsatwar.ability_wheel.cooldown", ability.cooldownSeconds())
+        Component cooldown = unlocked ? Component.translatable("gui.kingdomsatwar.ability_wheel.cooldown", Math.round(ability.cooldownTicks(level) / 20.0f))
                 : Component.translatable("gui.kingdomsatwar.ability_wheel.locked", ability.level());
         Component status = null;
         int statusColor = 0;

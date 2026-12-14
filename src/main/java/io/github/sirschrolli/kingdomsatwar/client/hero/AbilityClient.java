@@ -56,7 +56,7 @@ public final class AbilityClient {
         if (down) {
             if (minecraft.gui.screen() == null) {
                 held++;
-                if (held >= HOLD && !opened && HeroAbility.count(HeroLevel.of(player).level()) > 0) {
+                if (held >= HOLD && !opened && HeroAbility.count(HeroLevel.of(player)) > 0) {
                     opened = true;
                     minecraft.gui.setScreen(new AbilityWheelScreen());
                 }
@@ -73,7 +73,7 @@ public final class AbilityClient {
     /** Setzt die gewählte Fähigkeit ein (der Server prüft Stufe und Abklingzeit). */
     static void use(Player player) {
         HeroAbility ability = HeroAbilities.state(player).selectedAbility();
-        if (!ability.unlocked(HeroLevel.of(player).level())) {
+        if (!ability.unlocked(HeroLevel.of(player))) {
             HeroAbility first = HeroAbility.values()[0];
             player.sendOverlayMessage(Component.translatable("hero.kingdomsatwar.ability.none", first.level()).withStyle(ChatFormatting.GRAY));
             return;

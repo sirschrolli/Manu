@@ -1,7 +1,9 @@
 package io.github.sirschrolli.kingdomsatwar.advancement;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.hero.HeroAbility;
 import io.github.sirschrolli.kingdomsatwar.hero.HeroLevel;
+import io.github.sirschrolli.kingdomsatwar.hero.HeroSkill;
 import io.github.sirschrolli.kingdomsatwar.vampire.Vampirism;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,8 +15,9 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 /**
- * Verleiht die Fortschritte, die das Spiel selbst vergibt (seit 2.0): die Ränge und Titel des Heldenwegs, das Leben als Vampir
- * und die Aufträge. Beim Betreten der Welt wird nachgeholt, was ein Held schon erreicht hat (auch in älteren Welten).
+ * Verleiht die Fortschritte, die das Spiel selbst vergibt (seit 2.0): das Leben als Vampir, die Aufträge, den Talentbaum und was die
+ * Teile der Mod sonst feiern (bis 3.7 auch die Ränge und Titel des Heldenwegs – seit dem großen Talentbaum gibt es sie nicht mehr). Beim
+ * Betreten der Welt wird nachgeholt, was ein Held schon erreicht hat (auch in älteren Welten).
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class Achievements {
@@ -45,16 +48,31 @@ public final class Achievements {
         }
     }
 
-    /** Alle Ränge und Titel bis zur Heldenstufe {@code level}. */
-    public static void heroLevel(ServerPlayer player, int level) {
-        for (HeroLevel.Rank rank : HeroLevel.Rank.values()) {
-            if (rank != HeroLevel.Rank.SQUIRE && level >= rank.minLevel()) {
-                grant(player, "hero/rank_" + rank.getSerializedName());
-            }
+    /**
+     * Die Fortschritte des Talentbaums (seit 3.8.0): der erste Punkt, die erste Fähigkeit, das Streicheln, eine volle Meisterschaft,
+     * ein Punkt in einer Großmeisterschaft und das Licht der Unsterblichkeit.
+     */
+    public static void tree(ServerPlayer player) {
+        HeroLevel.Hero hero = HeroLevel.of(player);
+        if (hero.spent() <= 0) {
+            return;
         }
-        for (HeroLevel.Title title : HeroLevel.Title.values()) {
-            if (level >= title.minLevel()) {
-                grant(player, "hero/title_" + title.getSerializedName());
+        grant(player, "hero/first_talent");
+        if (HeroAbility.count(hero) > 0) {
+            grant(player, "hero/ability");
+        }
+        if (hero.rank(HeroSkill.PAT) > 0) {
+            grant(player, "hero/pat");
+        }
+        if (hero.rank(HeroSkill.IMMORTAL) > 0) {
+            grant(player, "hero/immortal");
+        }
+        for (HeroSkill skill : HeroSkill.values()) {
+            if (skill.mastery() && hero.rank(skill) >= skill.max()) {
+                grant(player, "hero/mastery");
+            }
+            if (skill.grand() && hero.rank(skill) > 0) {
+                grant(player, "hero/grand");
             }
         }
     }
@@ -62,10 +80,10 @@ public final class Achievements {
     @SubscribeEvent
     static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            heroLevel(player, HeroLevel.of(player).level());
             if (Vampirism.isVampire(player)) {
                 grant(player, "hero/vampire");
             }
+            tree(player);
         }
     }
 }

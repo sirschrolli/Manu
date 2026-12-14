@@ -40,10 +40,10 @@ import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
- * Tests des Talentbaums (3.6.2): der Bau des Baums (jeder Knoten hat einen Vorgänger in seinem Ast, keiner steht auf dem Platz
- * eines anderen), seine Regeln (tiefer geht es erst mit genug Punkten im Vorgänger, kein Knoten fasst mehr als sein Höchstwert,
- * Neuverteilen gibt den Topf frei) und was die neuen Knoten bewirken – Werte, Zauber, Runen, Händler, Amboss, Dungeons, Essen,
- * Blutrausch und Förster.
+ * Tests des Talentbaums (3.6.2, seit 3.8.0 das ganze Levelsystem): der Bau des Baums (jeder Knoten hat einen Vorgänger in seinem Ast,
+ * keiner steht auf dem Platz eines anderen), seine Regeln (tiefer geht es erst mit genug Punkten im Vorgänger und – für die stärkeren
+ * Knoten – auf einer höheren Stufe, kein Knoten fasst mehr als sein Höchstwert, Neuverteilen gibt alle Punkte frei) und was die neuen
+ * Knoten bewirken – Werte, Zauber, Runen, Händler, Amboss, Dungeons, Essen, Blutrausch und Förster.
  */
 final class TalentGameTests {
     private static final Identifier ARENA = KingdomsAtWar.id("test_arena");
@@ -60,13 +60,15 @@ final class TalentGameTests {
             ModGameTests.TEST_FUNCTIONS.register("tree_bloodlust", () -> TalentGameTests::bloodlust);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HIDDEN =
             ModGameTests.TEST_FUNCTIONS.register("tree_hidden", () -> TalentGameTests::hidden);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEALS =
+            ModGameTests.TEST_FUNCTIONS.register("tree_seals", () -> TalentGameTests::seals);
 
     private TalentGameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(SHAPE, RULES, NODES, BLESSING, BLOODLUST, HIDDEN)) {
+        for (var test : List.of(SHAPE, RULES, NODES, BLESSING, BLOODLUST, HIDDEN, SEALS)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 200, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -78,9 +80,11 @@ final class TalentGameTests {
     }
 
     /**
-     * Der Bau: Jeder Ast beginnt mit genau einem Knoten ohne Vorgänger, jeder andere hat einen Vorgänger im selben Ast, der höher
-     * steht und die geforderten Punkte überhaupt fassen kann; kein Knoten steht auf dem Platz eines anderen; die Talente stecken
-     * als Grundknoten (in ihrer Reihenfolge) und Meisterschaft im Baum.
+     * Der Bau: Jeder Ast beginnt mit genau einem Knoten ohne Vorgänger, jeder andere hat einen Vorgänger im selben Ast, der eine Stufe
+     * näher an der Mitte steht, in derselben Spalte (oder am Anfang des Asts), die geforderten Punkte überhaupt fassen kann und sich
+     * nicht später öffnet als er; kein Knoten steht auf dem Platz eines anderen; die Talente stecken als Grundknoten (in ihrer
+     * Reihenfolge), Meisterschaft und Großmeisterschaft im Baum; die Fähigkeiten, das Streicheln und das Licht der Unsterblichkeit sind
+     * Knoten, die sich erst auf einer höheren Stufe öffnen.
      */
     private static void shape(GameTestHelper helper) {
         Set<String> places = new HashSet<>();
@@ -95,14 +99,17 @@ final class TalentGameTests {
         }
         for (HeroSkill skill : HeroSkill.values()) {
             HeroSkill parent = skill.parent();
-            helper.assertTrue(skill.depth() >= 1 && skill.depth() <= 3 && skill.side() >= -1 && skill.side() <= 1, skill + " steht außerhalb des Baums");
+            helper.assertTrue(skill.depth() >= 1 && skill.depth() <= 7 && skill.side() >= -1 && skill.side() <= 1, skill + " steht außerhalb des Baums");
+            helper.assertTrue(skill.level() >= 1 && skill.level() < HeroLevel.MAX_LEVEL, skill + " öffnet sich nie");
             if (parent == null) {
-                helper.assertTrue(skill.depth() == 1 && skill.side() == 0, skill + ": ein Anfang steht nicht unten in der Mitte seines Asts");
+                helper.assertTrue(skill.depth() == 1 && skill.side() == 0 && skill.level() == 1, skill + ": ein Anfang steht nicht unten in der Mitte seines Asts");
             } else {
                 helper.assertTrue(parent.branch() == skill.branch(), skill + " hängt an einem anderen Ast");
                 helper.assertTrue(skill.depth() == parent.depth() + 1, skill + " steht nicht eine Stufe über seinem Vorgänger");
-                helper.assertTrue(skill.side() != 0 && (parent.side() == 0 || parent.side() == skill.side()), skill + " steht nicht über seinem Vorgänger");
+                helper.assertTrue(parent.side() == skill.side() || parent.parent() == null, skill + " steht nicht über seinem Vorgänger");
                 helper.assertTrue(skill.need() > 0 && skill.need() <= parent.max(), skill + " braucht mehr, als " + parent + " fasst");
+                helper.assertTrue(skill.level() >= parent.level(), skill + " öffnet sich vor seinem Vorgänger");
+                helper.assertTrue(skill.ordinal() > parent.ordinal(), skill + " steht in der Reihenfolge vor seinem Vorgänger");
             }
             helper.assertTrue(skill.max() > 0, skill + " fasst nichts");
             helper.assertTrue(places.add(skill.branch() + "/" + skill.depth() + "/" + skill.side()), skill + " steht auf dem Platz eines anderen");
@@ -116,7 +123,6 @@ final class TalentGameTests {
             helper.assertTrue(lanes.size() >= 2 && lanes.size() <= 3, arm + " hat " + lanes.size() + " Äste");
             for (int i = 0; i < lanes.size(); i++) {
                 helper.assertValueEqual(lanes.get(i).lane(), i, "Bahn von " + lanes.get(i));
-                helper.assertTrue(lanes.get(i).pot() == arm.pot(), lanes.get(i) + " nimmt andere Punkte als sein Weg");
             }
             branches += lanes.size();
         }
@@ -124,17 +130,28 @@ final class TalentGameTests {
         for (HeroLevel.Talent talent : HeroLevel.Talent.values()) {
             HeroSkill base = HeroSkill.base(talent);
             HeroSkill mastery = HeroSkill.mastery(talent);
-            helper.assertTrue(base.talent() == talent && !base.mastery() && base.max() == HeroLevel.MASTERY, "Grundknoten von " + talent);
+            HeroSkill grand = HeroSkill.grand(talent);
+            helper.assertTrue(base.talent() == talent && !base.mastery() && !base.grand() && base.max() == HeroLevel.MASTERY, "Grundknoten von " + talent);
             helper.assertTrue(mastery.talent() == talent && mastery.mastery() && mastery.parent() == base && mastery.need() == base.max()
-                    && base.max() + mastery.max() == HeroLevel.MAX_TALENT, "Meisterschaft von " + talent);
-            helper.assertTrue(base.pot() == talent.pot(), "Topf von " + talent);
+                    && mastery.max() == HeroLevel.GRAND - HeroLevel.MASTERY, "Meisterschaft von " + talent);
+            helper.assertTrue(grand.talent() == talent && grand.grand() && grand.branch() == base.branch() && grand.level() > 1
+                    && base.max() + mastery.max() + grand.max() == HeroLevel.MAX_TALENT, "Großmeisterschaft von " + talent);
+        }
+        // was bis 3.7 die Stufe von selbst brachte, steckt jetzt im Baum – und öffnet sich erst später
+        for (io.github.sirschrolli.kingdomsatwar.hero.HeroAbility ability : io.github.sirschrolli.kingdomsatwar.hero.HeroAbility.values()) {
+            helper.assertTrue(ability.skill().ability() == ability && ability.skill().level() > 1, "Knoten der Fähigkeit " + ability);
+        }
+        helper.assertTrue(HeroSkill.PAT.level() == 100 && HeroSkill.PAT.max() == 1, "Streicheln ab Stufe 100");
+        helper.assertTrue(HeroSkill.IMMORTAL.level() == 500, "Licht der Unsterblichkeit ab Stufe 500");
+        for (HeroSkill might : List.of(HeroSkill.HERO_HEART, HeroSkill.HERO_MIGHT, HeroSkill.HERO_HIDE, HeroSkill.HERO_SPIRIT)) {
+            helper.assertTrue(might.level() > 1 && might.max() >= 28, "Heldenkraft im Baum: " + might);
         }
         helper.succeed();
     }
 
     /**
      * Die Regeln: Zähigkeit öffnet sich erst mit zehn Punkten Lebenskraft (vorher kein Punkt), die Meisterschaft erst mit vollem
-     * Grundknoten, kein Knoten nimmt mehr als seinen Höchstwert; Neuverteilen (mit Geld) gibt alle Punkte des Topfs zurück.
+     * Grundknoten, kein Knoten nimmt mehr als seinen Höchstwert; Neuverteilen (mit Geld) gibt alle Punkte zurück.
      */
     private static void rules(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
@@ -177,17 +194,15 @@ final class TalentGameTests {
                 lore++;
             }
             helper.assertValueEqual(lore, HeroSkill.RUNE_LORE.max(), "Punkte in der Runenkunde");
-            // die Punkte des Topfs reichen nicht für alles: am Ende ist Schluss
+            // verteilt und frei ergeben alle Punkte der Stufe
             hero = HeroLevel.of(player);
-            helper.assertValueEqual(hero.spent(HeroLevel.Pot.COMBAT) + hero.unspent(HeroLevel.Pot.COMBAT), HeroLevel.pointsFor(200),
-                    "Verteilt und frei ergeben nicht alle Punkte");
-            helper.assertTrue(hero.valid(HeroLevel.Pot.COMBAT), "Der Baum ist nach dem Verteilen nicht in Ordnung");
+            helper.assertValueEqual(hero.spent() + hero.unspent(), HeroLevel.pointsFor(200), "Verteilt und frei ergeben nicht alle Punkte");
+            helper.assertTrue(hero.valid(), "Der Baum ist nach dem Verteilen nicht in Ordnung");
             // neu verteilen (die Kosten zahlt der Spieler im Kreativmodus nicht – hier mit Geld)
             player.getInventory().add(new ItemStack(io.github.sirschrolli.kingdomsatwar.registry.ModItems.GOLD_COIN.get(), 9));
-            helper.assertTrue(HeroLevel.reset(player, HeroLevel.Pot.COMBAT), "Neu verteilen geht nicht");
+            helper.assertTrue(HeroLevel.reset(player), "Neu verteilen geht nicht");
             hero = HeroLevel.of(player);
-            helper.assertTrue(hero.spent(HeroLevel.Pot.COMBAT) == 0 && !hero.unlocked(HeroSkill.TOUGHNESS),
-                    "Nach dem Neuverteilen ist der Baum nicht leer: " + hero);
+            helper.assertTrue(hero.spent() == 0 && !hero.unlocked(HeroSkill.TOUGHNESS), "Nach dem Neuverteilen ist der Baum nicht leer: " + hero);
             helper.succeed();
         } finally {
             leave(helper, player);
@@ -325,9 +340,41 @@ final class TalentGameTests {
                 }
             }
             player.getInventory().add(new ItemStack(io.github.sirschrolli.kingdomsatwar.registry.ModItems.GOLD_COIN.get(), 9));
-            helper.assertTrue(HeroLevel.resetAll(player), "Neu verteilen geht nicht");
+            helper.assertTrue(HeroLevel.reset(player), "Neu verteilen geht nicht");
             HeroLevel.Hero again = HeroLevel.of(player);
             helper.assertTrue(!again.revealed(HeroSkill.TOUGHNESS), "nach dem Neuverteilen ist die Zähigkeit noch zu sehen");
+        } finally {
+            leave(helper, player);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Die Siegel (3.8.0): Hat der Knoten davor genug Punkte, sieht man den nächsten – öffnet er sich erst auf einer höheren Stufe, ist er
+     * versiegelt: Er nimmt keinen Punkt („level“), bis der Held die Stufe erreicht; dann geht es. Beim Aufstieg nennt der Chat, was sich
+     * öffnet (nur, was der Held schon sieht).
+     */
+    private static void seals(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        try {
+            player.setGameMode(GameType.SURVIVAL);
+            HeroSkill skin = HeroSkill.IRON_SKIN;
+            HeroLevel.set(player, HeroLevel.Hero.withTalents(HeroLevel.total(skin.level() - 1), List.of(0, skin.need()), 0));
+            HeroLevel.Hero hero = HeroLevel.of(player);
+            helper.assertTrue(hero.revealed(skin) && hero.reached(skin) && !hero.unlocked(skin), "Die Eiserne Haut ist nicht versiegelt");
+            helper.assertValueEqual(HeroLevel.blocked(hero, skin), "level", "Warum die Eiserne Haut keinen Punkt nimmt");
+            helper.assertTrue(!HeroLevel.spend(player, skin), "Punkt in die versiegelte Eiserne Haut");
+            // der Aufstieg auf die Stufe: das Siegel fällt
+            HeroLevel.award(player, HeroLevel.total(skin.level()) - hero.experience());
+            hero = HeroLevel.of(player);
+            helper.assertTrue(hero.level() == skin.level() && hero.unlocked(skin) && HeroLevel.blocked(hero, skin) == null,
+                    "Das Siegel fällt nicht auf Stufe " + skin.level());
+            helper.assertTrue(HeroLevel.spend(player, skin), "Punkt in die Eiserne Haut auf ihrer Stufe");
+            // ein Knoten, dessen Vorgänger zu wenige Punkte hat, ist verschlossen – gleich welche Stufe
+            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(HeroLevel.MAX_LEVEL), List.of(), 0));
+            helper.assertValueEqual(HeroLevel.blocked(HeroLevel.of(player), HeroSkill.BERSERKER), "locked", "Der Berserker ohne Drachentöter");
+            // alle Knoten zusammen fassen mehr Punkte, als der ganze Heldenweg hergibt
+            helper.assertTrue(HeroSkill.capacity() > HeroLevel.pointsFor(HeroLevel.MAX_LEVEL), "Mit allen Punkten ist der Baum voll");
         } finally {
             leave(helper, player);
         }

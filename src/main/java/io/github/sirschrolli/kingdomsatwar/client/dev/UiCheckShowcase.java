@@ -50,8 +50,8 @@ final class UiCheckShowcase {
         steps.add(Step.waitTicks(40));
 
         // die Fenster des Helden
-        shot(steps, minecraft -> new io.github.sirschrolli.kingdomsatwar.client.hero.HeroPathScreen(), tag + "heldenweg", 30);
-        for (int tab = 0; tab < 3; tab++) {
+        shot(steps, minecraft -> new io.github.sirschrolli.kingdomsatwar.client.hero.TalentTreeScreen(), tag + "talentbaum", 30);
+        for (int tab = 0; tab < 2; tab++) {
             int t = tab;
             steps.add(Step.screen(minecraft -> new io.github.sirschrolli.kingdomsatwar.client.hero.CharacterScreen()));
             steps.add(Step.waitTicks(4));

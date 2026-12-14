@@ -14,7 +14,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
  * Ruhm (seit 1.12): Die Heldenstufe steht für alle sichtbar vor dem Namen – über dem Kopf, im Chat und in der Spielerliste,
- * die Zahl in der Farbe des Rangs („[47] Dev“). Dafür bekommt jeder Rechner die Stufe der anderen zugeschickt (nur die
+ * die Zahl golden („[47] Dev“). Dafür bekommt jeder Rechner die Stufe der anderen zugeschickt (nur die
  * Stufe, nicht die Talente), und zwar nur, wenn sie sich ändert. Titel wie der Weltenretter stehen dahinter.
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
@@ -35,11 +35,10 @@ public final class HeroFame {
         }
     }
 
-    /** Die Stufe vor dem Namen: „[47] Dev“, die Zahl in der Farbe des Rangs. */
+    /** Die Stufe vor dem Namen: „[47] Dev“, die Zahl golden (bis 3.7 in der Farbe des Rangs). */
     public static MutableComponent prefixed(Component name, int level) {
-        HeroLevel.Rank rank = HeroLevel.Rank.of(level);
         return Component.empty()
-                .append(Component.literal("[" + level + "]").withColor(rank.color() & 0xFFFFFF))
+                .append(Component.literal("[" + level + "]").withColor(HeroLevel.COLOR & 0xFFFFFF))
                 .append(Component.literal(" "))
                 .append(name);
     }

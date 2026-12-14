@@ -112,13 +112,13 @@ final class QuestGameTests {
             }
             helper.assertValueEqual(ids.size(), offers.size(), "Doppelte Angebote");
         }
-        // ab Stufe 15 kommt die zweite, ab 40 die dritte Stufe dazu
+        // ab Stufe 30 kommt die zweite, ab 80 die dritte Stufe dazu (bis 3.7: 15 und 40)
         level(player, QuestTemplate.TIER_2_LEVEL);
         List<Integer> tiers = Quests.offers(player, QuestLog.EMPTY, random).stream().map(q -> q.kind().tier()).sorted().toList();
-        helper.assertValueEqual(tiers, List.of(1, 2, 2), "Stufen ab Heldenstufe 15");
+        helper.assertValueEqual(tiers, List.of(1, 2, 2), "Stufen ab Heldenstufe " + QuestTemplate.TIER_2_LEVEL);
         level(player, QuestTemplate.TIER_3_LEVEL);
         tiers = Quests.offers(player, QuestLog.EMPTY, random).stream().map(q -> q.kind().tier()).sorted().toList();
-        helper.assertValueEqual(tiers, List.of(2, 3, 3), "Stufen ab Heldenstufe 40");
+        helper.assertValueEqual(tiers, List.of(2, 3, 3), "Stufen ab Heldenstufe " + QuestTemplate.TIER_3_LEVEL);
         // was man schon angenommen hat, wird nicht noch einmal angeboten
         QuestLog log = new QuestLog(List.of(), List.of(quest(QuestTemplate.HARVEST, 32)), 0L, 0);
         level(player, 1);

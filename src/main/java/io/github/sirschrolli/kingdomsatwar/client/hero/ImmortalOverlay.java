@@ -84,7 +84,7 @@ public final class ImmortalOverlay {
         float cx = w / 2.0f;
         float cy = Math.max(44.0f, h * 0.26f);
         float out = 1.0f - HeroGui.span(t, DURATION - FADE, DURATION);
-        int prism = HeroGui.rankColor(HeroLevel.Rank.IMMORTAL);
+        int prism = prism();
 
         // der Bildschirm wird weiß-golden und klärt sich; warmes Licht vom unteren Rand und von den Seiten
         float flash = 1.0f - HeroGui.easeOutCubic(HeroGui.span(t, 0.0f, 1.1f));
@@ -108,7 +108,8 @@ public final class ImmortalOverlay {
         float ey = cy - 10.0f * (1.0f - out);
         HeroGui.light(g, HeroGui.RAYS, cx, ey, 190.0f * scale, t * 0.25f, prism, 0.45f * alpha);
         HeroGui.light(g, HeroGui.RAYS, cx, ey, 150.0f * scale, -t * 0.4f, 0xFFFFF6DC, 0.3f * alpha);
-        HeroGui.emblem(g, font, HeroLevel.Rank.IMMORTAL, HeroLevel.IMMORTAL_LEVEL, cx, ey, scale, alpha, 1.0f, true);
+        int level = mc.player != null ? HeroLevel.of(mc.player).level() : 1;
+        HeroGui.emblem(g, font, level, cx, ey, scale, alpha, 1.0f, true, ARGB.srgbLerp(0.5f, prism, 0xFFFFFFFF));
         if (t > 0.7f && t < 1.15f) {
             HeroGui.light(g, HeroGui.GLOW, cx, ey, 100.0f * scale, 0.0f, 0xFFFFFFFF, 0.55f * (1.0f - HeroGui.span(t, 0.7f, 1.15f)));
         }
@@ -142,6 +143,14 @@ public final class ImmortalOverlay {
     }
 
     /** Ein Lichtring, der zwischen {@code from} und {@code to} Sekunden auf {@code size} anwächst und verblasst. */
+    /** Die schillernden Farben des Lichts (Weißgold, Himmelblau, Rosé) – bis 3.7 die Farbe des Unsterblichen. */
+    static int prism() {
+        float t = (HeroGui.seconds() * 0.35f) % 3.0f;
+        int[] colors = {0xFFFFE9A6, 0xFFA8E4FF, 0xFFFFB8E8};
+        int i = (int) t;
+        return ARGB.srgbLerp(HeroGui.easeInOut(t - i), colors[i % 3], colors[(i + 1) % 3]);
+    }
+
     private static void ring(GuiGraphicsExtractor g, float cx, float cy, float t, float from, float to, float size, int color) {
         float p = HeroGui.span(t, from, to);
         if (p <= 0.0f || p >= 1.0f) {

@@ -4,6 +4,7 @@ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.block.CrystalFormationBlock;
 import io.github.sirschrolli.kingdomsatwar.hero.Crystals;
 import io.github.sirschrolli.kingdomsatwar.hero.HeroLevel;
+import io.github.sirschrolli.kingdomsatwar.hero.HeroSkill;
 import io.github.sirschrolli.kingdomsatwar.loot.ModLootTables;
 import io.github.sirschrolli.kingdomsatwar.magic.Mana;
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
@@ -59,8 +60,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 /**
  * Tests zum eigenen Helden: Herz- und Manakristalle geben dauerhaft ein halbes Herz bzw. 10 Mana mehr (seit 1.9.1 höchstens 50
  * jeder Sorte), sie wachsen auf Höhlenböden (nie unter freiem Himmel, im Wasser oder auf Erde), lassen sich abbauen, und
- * Schatztruhen, Drachenbosse und Erzmagier geben sie her. Dazu die Heldenstufen bis 500, die Talente mit ihrer
- * Meisterschaft, die Heldenkraft und das Licht der Unsterblichkeit.
+ * Schatztruhen, Drachenbosse und Erzmagier geben sie her. Dazu die Heldenstufen bis 1000, die Talente mit Meisterschaft und
+ * Großmeisterschaft, die Heldenkraft und das Licht der Unsterblichkeit – seit dem großen Talentbaum (3.8.0) alles Knoten im Baum.
  */
 final class HeroGameTests {
     private static final Identifier ARENA = KingdomsAtWar.id("test_arena");
@@ -317,11 +318,11 @@ final class HeroGameTests {
     }
 
     /**
-     * Heldenstufen: steigende Schwellen bis Stufe 500 (Stufe 100: 1.171.566 Heldenerfahrung, Stufe 200: 4.307.066, Stufe 500:
-     * 20.913.566), jede Stufe zu genau ihrer Erfahrung, ein Talentpunkt je Kraftstufe (199 bis Stufe 500, etwa alle zweieinhalb
-     * Stufen) und zwei für jeden neuen Rang (Recke 20 … Unsterblicher 200); mit allen Punkten lässt sich nicht jedes Talent
-     * meistern. Auf Stufe 500 ist der Held so stark wie bis 1.9 auf Stufe 200; alte Helden werden auf die Stufe gehoben, die sie
-     * genauso stark macht.
+     * Heldenstufen (seit dem großen Talentbaum, 3.8.0, bis 1000): steigende Schwellen, jede Stufe zu genau ihrer Erfahrung; der Weg bis
+     * 1000 ist so lang wie bis 3.7 der bis 500 (20.913.566 Heldenerfahrung) – wer damals die Legende war (Stufe 100), steht jetzt auf
+     * 199, der Unsterbliche (200) auf 399. Ein Talentpunkt je Stufe (999 auf Stufe 1000), und der Baum fasst rund anderthalbmal so
+     * viele – man muss wählen. Alte Helden behalten ihre Erfahrung und bekommen ihre Punkte zurück; ein Held mit Talentbaum wird genau
+     * so geladen, wie er gespeichert wurde.
      */
     private static void levels(GameTestHelper helper) {
         helper.assertValueEqual(HeroLevel.total(1), 0, "Stufe 1 ohne Erfahrung");
@@ -332,133 +333,72 @@ final class HeroGameTests {
             helper.assertValueEqual(HeroLevel.levelFor(need - 1), level - 1, "Heldenstufe knapp unter der Schwelle " + need);
         }
         helper.assertValueEqual(HeroLevel.levelFor(Integer.MAX_VALUE / 2), HeroLevel.MAX_LEVEL, "höchste Heldenstufe");
+        helper.assertValueEqual(HeroLevel.MAX_LEVEL, 1000, "höchste Heldenstufe (seit 3.8.0)");
+        helper.assertValueEqual(HeroLevel.total(HeroLevel.MAX_LEVEL), 20_913_566, "Heldenerfahrung für Stufe 1000 (wie bis 3.7 für 500)");
+        helper.assertValueEqual(HeroLevel.levelFor(1_171_566), 199, "die alte Legende (100) nach 3.8.0");
+        helper.assertValueEqual(HeroLevel.levelFor(4_307_066), 399, "der alte Unsterbliche (200) nach 3.8.0");
+        helper.assertTrue(HeroLevel.total(101) - HeroLevel.total(100) > 3_000, "eine Stufe um 100 ist zu schnell erreicht");
+        // ein Punkt je Stufe
+        helper.assertTrue(HeroLevel.pointsFor(1) == 0 && HeroLevel.pointsFor(2) == 1 && HeroLevel.pointsFor(40) == 39
+                && HeroLevel.pointsFor(HeroLevel.MAX_LEVEL) == 999, "Talentpunkte je Stufe");
         HeroLevel.Hero hero = new HeroLevel.Hero(HeroLevel.total(40), List.of(3, 2), 0);
         helper.assertValueEqual(hero.skills().size(), io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.values().length, "Knoten werden aufgefüllt");
-        helper.assertValueEqual(HeroLevel.pointsFor(40), 15 + 2 * HeroLevel.RANK_BONUS, "Talentpunkte auf Stufe 40");
         helper.assertValueEqual(hero.unspent(), HeroLevel.pointsFor(40) - 5, "freie Talentpunkte auf Stufe 40");
-        helper.assertValueEqual(HeroLevel.MAX_LEVEL, 500, "höchste Heldenstufe (seit 1.9.1)");
-        helper.assertValueEqual(HeroLevel.total(HeroLevel.LEGEND_LEVEL), 1_171_566, "Heldenerfahrung für Stufe 100 (unverändert)");
-        helper.assertValueEqual(HeroLevel.total(101) - HeroLevel.total(100), 25_295 + HeroLevel.LATE_GROWTH, "Stufe 101: sanft weiter");
-        helper.assertValueEqual(HeroLevel.total(HeroLevel.IMMORTAL_LEVEL), 4_307_066, "Heldenerfahrung für Stufe 200 (unverändert)");
-        helper.assertValueEqual(HeroLevel.total(HeroLevel.MAX_LEVEL), 20_913_566, "Heldenerfahrung für Stufe 500");
-        helper.assertTrue(HeroLevel.total(51) - HeroLevel.total(50) > 10_000, "eine Stufe um 50 ist zu schnell erreicht");
-        // seit 0.61: alte Spielstände behalten Stufe und Fortschritt, nur der weitere Weg wird länger
-        for (int level = 1; level < HeroLevel.LEGEND_LEVEL; level += 7) {
-            int old = 40 * (level - 1) * (level - 1);
-            int half = old + (40 * level * level - old) / 2;
-            helper.assertValueEqual(HeroLevel.levelFor(HeroLevel.migrate(old)), level, "Stufe nach dem Umrechnen (Stufe " + level + ")");
-            helper.assertValueEqual(HeroLevel.levelFor(HeroLevel.migrate(half)), level, "halbe Stufe nach dem Umrechnen (Stufe " + level + ")");
-            float progress = HeroLevel.progress(HeroLevel.migrate(half));
-            helper.assertTrue(progress > 0.45f && progress < 0.55f, "Fortschritt nach dem Umrechnen: " + progress);
+        int capacity = io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.capacity();
+        int all = HeroLevel.pointsFor(HeroLevel.MAX_LEVEL);
+        helper.assertTrue(capacity > all * 13 / 10 && capacity < all * 2, "der Baum fasst " + capacity + " von " + all + " Punkten");
+        for (HeroLevel.Talent talent : HeroLevel.Talent.values()) {
+            int room = io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.base(talent).max() + io.github.sirschrolli.kingdomsatwar.hero.HeroSkill
+                    .mastery(talent).max() + io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.grand(talent).max();
+            helper.assertValueEqual(room, HeroLevel.MAX_TALENT, "Punkte im Talent " + talent);
         }
-        helper.assertValueEqual(HeroLevel.migrate(392_040), HeroLevel.total(HeroLevel.LEGEND_LEVEL), "Legende bleibt Legende");
+        // alte Spielstände: ganz alte Helden (vor 0.61 und vor 1.9.1) werden erst auf die Kurve von 3.7 gehoben
         net.minecraft.nbt.CompoundTag legacyTag = new net.minecraft.nbt.CompoundTag();
         legacyTag.putInt("experience", 3240);
         legacyTag.putInt("discoveries", 4);
         HeroLevel.Hero legacy = HeroLevel.Hero.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, legacyTag).getOrThrow();
-        helper.assertValueEqual(legacy.level(), HeroLevel.stretched(10), "alter Held (Stufe 10) nach dem Laden");
-        helper.assertValueEqual(legacy.experience(), HeroLevel.total(HeroLevel.stretched(10)), "alter Held: Erfahrung auf die neue Kurve umgerechnet");
+        helper.assertValueEqual(legacy.experience(), HeroLevel.stretch(HeroLevel.migrate(3240)), "alter Held: Erfahrung auf die Kurve umgerechnet");
+        helper.assertValueEqual(legacy.discoveries(), 4, "alter Held: Entdeckungen");
         net.minecraft.nbt.Tag saved = HeroLevel.Hero.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, legacy).getOrThrow();
         helper.assertValueEqual(HeroLevel.Hero.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, saved).getOrThrow().experience(),
                 legacy.experience(), "neuer Held wird beim Laden nicht noch einmal umgerechnet");
-        // seit 1.9.1: der Weg geht bis 500, die Kraft verteilt sich darauf – Stufe 500 ist so stark wie bisher Stufe 200
-        helper.assertValueEqual(HeroLevel.might(1), 0, "Kraftstufen auf Stufe 1");
-        helper.assertValueEqual(HeroLevel.might(HeroLevel.MAX_LEVEL), HeroLevel.MIGHT_STEPS, "Kraftstufen auf Stufe 500");
-        helper.assertValueEqual(HeroLevel.levelHealth(500), 38.0, "Heldenkraft auf Stufe 500: 19 Herzen");
-        helper.assertTrue(Math.abs(HeroLevel.levelDamage(500) - 7.96) < 1.0e-9, "Heldenkraft auf Stufe 500: Schaden " + HeroLevel.levelDamage(500));
-        helper.assertValueEqual(HeroLevel.levelToughness(500), 7.0, "Heldenkraft auf Stufe 500: Härte");
-        helper.assertValueEqual(HeroLevel.levelMana(500), 398, "Heldenkraft auf Stufe 500: Mana");
-        helper.assertTrue(Math.abs(HeroLevel.levelRegen(500) - 0.995f) < 1.0e-5f, "Heldenkraft auf Stufe 500: Erholung");
-        for (int level = 2; level <= HeroLevel.MAX_LEVEL; level++) {
-            int step = HeroLevel.might(level) - HeroLevel.might(level - 1);
-            helper.assertTrue(step == 0 || step == 1, "Stufe " + level + " bringt " + step + " Kraftstufen");
-            helper.assertTrue(HeroLevel.levelDamage(level) > HeroLevel.levelDamage(level - 1), "Stufe " + level + " bringt keinen Schaden");
-        }
-        // alte Helden (Fassung 2, Weg bis 200): auf die Stufe gehoben, die sie genauso stark macht – nichts geht verloren
-        for (int old = 1; old <= HeroLevel.IMMORTAL_LEVEL; old += old < 190 ? 7 : 1) {
-            int now = HeroLevel.stretched(old);
-            int oldRanks = HeroLevel.Rank.of(old).ordinal();
-            helper.assertValueEqual(HeroLevel.levelFor(HeroLevel.stretch(HeroLevel.total(old))), now, "Stufe nach dem Umrechnen (alte Stufe " + old + ")");
-            helper.assertTrue(HeroLevel.might(now) == old - 1 && (now == 1 || HeroLevel.might(now - 1) < old - 1),
-                    "alte Stufe " + old + " → " + now + ": nicht die erste gleich starke Stufe");
-            helper.assertTrue(HeroLevel.pointsFor(now) >= old - 1 + oldRanks * HeroLevel.RANK_BONUS, "Talentpunkte gehen verloren (alte Stufe " + old + ")");
-            helper.assertTrue(HeroLevel.levelHealth(now) >= 2.0 * ((old - 1) / 10) && HeroLevel.levelDamage(now) >= 0.04 * (old - 1) - 1.0e-9
-                    && HeroLevel.levelToughness(now) >= (old - 1) / 25 && HeroLevel.levelMana(now) >= 2 * (old - 1),
-                    "Heldenkraft geht verloren (alte Stufe " + old + " → " + now + ")");
-            helper.assertTrue(HeroLevel.Rank.of(now).ordinal() >= oldRanks, "Rang geht verloren (alte Stufe " + old + ")");
-            if (old < HeroLevel.IMMORTAL_LEVEL) {
-                int half = HeroLevel.total(old) + (HeroLevel.total(old + 1) - HeroLevel.total(old)) / 2;
-                int moved = HeroLevel.levelFor(HeroLevel.stretch(half));
-                helper.assertTrue(moved >= now && moved < HeroLevel.stretched(old + 1), "halbe alte Stufe " + old + " → " + moved);
-            }
-        }
-        helper.assertValueEqual(HeroLevel.stretched(200), 500, "Stufe 200 wird 500");
-        helper.assertValueEqual(HeroLevel.stretch(HeroLevel.total(200)), HeroLevel.total(500), "der Unsterbliche wird Stufe 500");
+        // ein Held von 3.7 (Fassung 3) mit verteilten Punkten: dieselbe Erfahrung, alle Punkte zurück
         net.minecraft.nbt.CompoundTag oldTag = new net.minecraft.nbt.CompoundTag();
-        oldTag.putInt("experience", HeroLevel.total(100));
-        oldTag.putInt("curve", 2);
+        oldTag.putInt("experience", 1_171_566);
+        oldTag.putInt("curve", 3);
+        oldTag.putInt("discoveries", 9);
+        net.minecraft.nbt.ListTag skillTag = new net.minecraft.nbt.ListTag();
+        for (int points : new int[] {20, 12, 0, 8, 0, 4, 6}) {
+            skillTag.add(net.minecraft.nbt.IntTag.valueOf(points));
+        }
+        oldTag.put("skills", skillTag);
         HeroLevel.Hero oldHero = HeroLevel.Hero.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, oldTag).getOrThrow();
-        helper.assertValueEqual(oldHero.level(), HeroLevel.stretched(100), "die alte Legende nach dem Laden");
-        net.minecraft.nbt.Tag again = HeroLevel.Hero.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, oldHero).getOrThrow();
-        helper.assertValueEqual(HeroLevel.Hero.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, again).getOrThrow().experience(), oldHero.experience(),
-                "umgerechneter Held wird beim Laden nicht noch einmal umgerechnet");
-        // seit 3.6.2: frei verteilte Talentpunkte von vor dem Talentbaum kommen beim Laden zurück, Stufe und Erfahrung bleiben
+        helper.assertTrue(oldHero.experience() == 1_171_566 && oldHero.level() == 199 && oldHero.spent() == 0 && oldHero.discoveries() == 9
+                && oldHero.unspent() == 198, "Held von 3.7 nach dem Laden: " + oldHero);
+        // seit 3.6.2: frei verteilte Talentpunkte von vor dem Talentbaum kommen beim Laden zurück
         net.minecraft.nbt.CompoundTag freeTag = new net.minecraft.nbt.CompoundTag();
-        freeTag.putInt("experience", HeroLevel.total(120));
-        freeTag.putInt("curve", HeroLevel.CURVE_VERSION);
-        freeTag.putInt("discoveries", 9);
+        freeTag.putInt("experience", 1_171_566);
+        freeTag.putInt("curve", 3);
         net.minecraft.nbt.ListTag talentTag = new net.minecraft.nbt.ListTag();
         for (int points : new int[] {12, 3, 0, 8, 0, 4, 6}) {
             talentTag.add(net.minecraft.nbt.IntTag.valueOf(points));
         }
         freeTag.put("talents", talentTag);
         HeroLevel.Hero freeHero = HeroLevel.Hero.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, freeTag).getOrThrow();
-        helper.assertTrue(freeHero.spent() == 0 && freeHero.spent(HeroLevel.Pot.CRAFT) == 0 && freeHero.level() == 120 && freeHero.discoveries() == 9,
-                "Held von vor dem Talentbaum nach dem Laden: " + freeHero);
+        helper.assertTrue(freeHero.spent() == 0 && freeHero.level() == 199, "Held von vor dem Talentbaum nach dem Laden: " + freeHero);
         HeroLevel.Hero treeHero = HeroLevel.Hero.withTalents(HeroLevel.total(120), List.of(12, 3), 9)
                 .with(io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.CRITICAL, 2);
         net.minecraft.nbt.Tag treeTag = HeroLevel.Hero.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, treeHero).getOrThrow();
         helper.assertValueEqual(HeroLevel.Hero.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, treeTag).getOrThrow(), treeHero,
                 "ein Held mit Talentbaum wird genau so geladen, wie er gespeichert wurde");
-        // Ränge und ihre Punkte
-        helper.assertValueEqual(HeroLevel.Rank.of(1), HeroLevel.Rank.SQUIRE, "Rang auf Stufe 1");
-        helper.assertValueEqual(HeroLevel.Rank.of(19), HeroLevel.Rank.SQUIRE, "Rang auf Stufe 19");
-        helper.assertValueEqual(HeroLevel.Rank.of(20), HeroLevel.Rank.WARRIOR, "Rang auf Stufe 20");
-        helper.assertValueEqual(HeroLevel.Rank.of(40), HeroLevel.Rank.KNIGHT, "Rang auf Stufe 40");
-        helper.assertValueEqual(HeroLevel.Rank.of(79), HeroLevel.Rank.HERO, "Rang auf Stufe 79");
-        helper.assertValueEqual(HeroLevel.Rank.of(99), HeroLevel.Rank.WARLORD, "Rang auf Stufe 99");
-        helper.assertValueEqual(HeroLevel.Rank.of(100), HeroLevel.Rank.LEGEND, "Rang auf Stufe 100");
-        helper.assertValueEqual(HeroLevel.Rank.of(119), HeroLevel.Rank.LEGEND, "Rang auf Stufe 119");
-        helper.assertValueEqual(HeroLevel.Rank.of(120), HeroLevel.Rank.MYTH, "Rang auf Stufe 120");
-        helper.assertValueEqual(HeroLevel.Rank.of(140), HeroLevel.Rank.DEMIGOD, "Rang auf Stufe 140");
-        helper.assertValueEqual(HeroLevel.Rank.of(160), HeroLevel.Rank.TITAN, "Rang auf Stufe 160");
-        helper.assertValueEqual(HeroLevel.Rank.of(199), HeroLevel.Rank.STARWALKER, "Rang auf Stufe 199");
-        helper.assertValueEqual(HeroLevel.Rank.of(200), HeroLevel.Rank.IMMORTAL, "Rang auf Stufe 200");
-        helper.assertValueEqual(HeroLevel.Rank.of(500), HeroLevel.Rank.IMMORTAL, "Rang auf Stufe 500");
-        helper.assertTrue(HeroLevel.Rank.IMMORTAL.next() == null, "nach dem Unsterblichen kommt kein Rang mehr");
-        helper.assertValueEqual(HeroLevel.pointsFor(19), 7, "Talentpunkte auf Stufe 19");
-        helper.assertValueEqual(HeroLevel.pointsFor(20), 7 + HeroLevel.RANK_BONUS, "Talentpunkte auf Stufe 20 (mit Rangbonus)");
-        helper.assertValueEqual(HeroLevel.pointsFor(100), 39 + 5 * HeroLevel.RANK_BONUS, "Talentpunkte auf Stufe 100");
-        helper.assertValueEqual(HeroLevel.pointsFor(200), 79 + 10 * HeroLevel.RANK_BONUS, "Talentpunkte auf Stufe 200");
-        helper.assertValueEqual(HeroLevel.pointsFor(500), 199 + 10 * HeroLevel.RANK_BONUS, "Talentpunkte auf Stufe 500 (wie bisher auf 200)");
-        helper.assertTrue(HeroLevel.pointsFor(HeroLevel.MAX_LEVEL) < HeroLevel.Talent.of(HeroLevel.Pot.COMBAT).size() * HeroLevel.MAX_TALENT,
-                "mit allen Punkten ließe sich jedes Kampftalent meistern");
-        // der Talentbaum (3.6.2) fasst in beiden Töpfen mehr, als der ganze Weg hergibt – man muss wählen
-        for (HeroLevel.Pot pot : HeroLevel.Pot.values()) {
-            int room = 0;
-            for (var skill : io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.of(pot)) {
-                room += skill.max();
-            }
-            int all = pot == HeroLevel.Pot.COMBAT ? HeroLevel.pointsFor(HeroLevel.MAX_LEVEL) : HeroLevel.craftPointsFor(HeroLevel.MAX_LEVEL);
-            helper.assertTrue(room > all, "der Baum " + pot + " fasst nur " + room + " von " + all + " Punkten");
-        }
         helper.succeed();
     }
 
     /**
-     * Talente: Punkte gibt es nur, so viele die Stufe hergibt, höchstens vierzig je Talent; jeder Punkt wirkt sofort (Schaden,
-     * Leben, Tempo, Rüstung, Mana, Glück). Neu verteilen kostet eine Silbermünze je Punkt – ohne Geld geht es nicht.
-     * Die Erfahrung von Minecraft bleibt dabei unberührt.
+     * Talente: Punkte gibt es nur, so viele die Stufe hergibt (einen je Stufe), höchstens achtzig je Talent – die Großmeisterschaft
+     * erst ab Stufe 350 und tief im Ast; jeder Punkt wirkt sofort (Schaden, Leben, Tempo, Rüstung, Mana, Glück). Die Stufe allein bringt
+     * seit 3.8.0 nichts mehr. Neu verteilen kostet drei Bronze je Punkt – ohne Geld geht es nicht. Die Erfahrung von Minecraft bleibt
+     * dabei unberührt.
      */
     private static void talents(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
@@ -474,52 +414,56 @@ final class HeroGameTests {
             float mana = Mana.maxFor(player);
             int vanilla = player.totalExperience;
             helper.assertTrue(!HeroLevel.spend(player, HeroLevel.Talent.STRENGTH), "Punkt ohne Heldenstufe");
-            HeroLevel.award(player, HeroLevel.total(19));
-            helper.assertValueEqual(HeroLevel.of(player).level(), 19, "Heldenstufe nach der Erfahrung");
-            helper.assertValueEqual(HeroLevel.pointsFor(19), HeroLevel.Talent.of(HeroLevel.Pot.COMBAT).size(),
-                    "Talentpunkte auf Stufe 19 (je Kampftalent einer)");
-            helper.assertValueEqual(HeroLevel.craftPointsFor(19), HeroLevel.Talent.of(HeroLevel.Pot.CRAFT).size(),
-                    "Handwerkspunkte auf Stufe 19 (je Handwerk einer)");
+            HeroLevel.award(player, HeroLevel.total(20));
+            helper.assertValueEqual(HeroLevel.of(player).level(), 20, "Heldenstufe nach der Erfahrung");
+            helper.assertValueEqual(HeroLevel.of(player).unspent(), 19, "Talentpunkte auf Stufe 20");
             helper.assertValueEqual(player.totalExperience, vanilla, "die Minecraft-Erfahrung darf sich nicht ändern");
-            // seit 3.6.2 ein Baum: zuerst je ein Punkt in den Anfang jedes Asts, die Knoten darunter sind noch zu
-            for (var skill : io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.values()) {
+            // die Stufe allein bringt nichts mehr (bis 3.7: die Heldenkraft)
+            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - damage) < 1.0e-6
+                    && Math.abs(player.getAttributeValue(Attributes.MAX_HEALTH) - health) < 1.0e-6, "Die Stufe allein macht stärker");
+            // ein Baum: zuerst je ein Punkt in den Anfang jedes Asts, die Knoten darunter sind noch zu
+            int roots = 0;
+            for (var skill : HeroSkill.values()) {
                 if (skill.parent() == null) {
                     helper.assertTrue(HeroLevel.spend(player, skill), "Punkt für " + skill + " geht nicht");
+                    roots++;
                 }
             }
-            helper.assertTrue(!HeroLevel.spend(player, io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.TOUGHNESS),
-                    "Zähigkeit ist ohne zehn Punkte Lebenskraft schon offen");
-            helper.assertTrue(HeroLevel.spend(player, HeroLevel.Talent.VITALITY) && HeroLevel.spend(player, HeroLevel.Talent.VITALITY),
-                    "die letzten Punkte in die Lebenskraft");
-            helper.assertTrue(!HeroLevel.spend(player, HeroLevel.Talent.STRENGTH), "mehr Punkte als die Stufe hergibt");
-            helper.assertTrue(!HeroLevel.spend(player, HeroLevel.Talent.MINING), "mehr Handwerkspunkte als die Stufe hergibt");
-            double might = HeroLevel.levelDamage(19);
-            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - (damage + 0.3 + might)) < 1.0e-6, "Stärke");
-            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MAX_HEALTH) - (health + 3.0 + HeroLevel.levelHealth(19))) < 1.0e-6,
-                    "Lebenskraft");
+            helper.assertValueEqual(roots, HeroSkill.Branch.values().length, "Anfänge der Äste");
+            helper.assertTrue(!HeroLevel.spend(player, HeroSkill.TOUGHNESS), "Zähigkeit ist ohne zehn Punkte Lebenskraft schon offen");
+            while (HeroLevel.spend(player, HeroLevel.Talent.VITALITY)) {
+                // die übrigen Punkte in die Lebenskraft
+            }
+            int vitality = HeroLevel.pointsFor(20) - roots + 1;
+            helper.assertValueEqual(HeroLevel.of(player).points(HeroLevel.Talent.VITALITY), vitality, "Lebenskraft mit den übrigen Punkten");
+            helper.assertTrue(!HeroLevel.spend(player, HeroLevel.Talent.STRENGTH) && !HeroLevel.spend(player, HeroLevel.Talent.MINING),
+                    "mehr Punkte als die Stufe hergibt");
+            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - (damage + 0.3)) < 1.0e-6, "Stärke");
+            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MAX_HEALTH) - (health + vitality)) < 1.0e-6, "Lebenskraft");
             helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - speed * 1.0125) < 1.0e-6, "Gewandtheit");
             helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ARMOR) - armor) < 1.0e-6, "Zähigkeit ohne Punkt");
             helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.LUCK) - (luck + 0.2)) < 1.0e-6, "Glück");
-            helper.assertTrue(Math.abs(Mana.maxFor(player) - (mana + 8.0f + HeroLevel.levelMana(19))) < 1.0e-3f, "Zauberkunst");
+            helper.assertTrue(Math.abs(Mana.maxFor(player) - (mana + 8.0f)) < 1.0e-3f, "Zauberkunst");
             helper.assertTrue(Math.abs(HeroLevel.fishingHaste(player) - 0.015f) < 1.0e-6f && Math.abs(HeroLevel.fishingZone(player) - 0.01f) < 1.0e-6f,
                     "Angelkunst: " + HeroLevel.fishingHaste(player));
-            // höchstens vierzig Punkte je Talent (seit 0.77; die zweiten zwanzig sind die Meisterschaft)
+            // vierzig Punkte gehen bis zur Meisterschaft – die Großmeisterschaft wartet tief im Ast (und erst ab Stufe 350)
             HeroLevel.award(player, HeroLevel.total(100));
             int spent = 0;
             while (HeroLevel.spend(player, HeroLevel.Talent.STRENGTH)) {
                 spent++;
             }
-            helper.assertValueEqual(HeroLevel.of(player).points(HeroLevel.Talent.STRENGTH), HeroLevel.MAX_TALENT, "Stärke voll");
-            helper.assertValueEqual(spent, HeroLevel.MAX_TALENT - 1, "Punkte bis zum vollen Talent");
-            double mightNow = HeroLevel.levelDamage(HeroLevel.of(player).level());
-            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - (damage + 12.0 + mightNow)) < 1.0e-6,
+            helper.assertValueEqual(HeroLevel.of(player).points(HeroLevel.Talent.STRENGTH), HeroLevel.GRAND, "Stärke bis zur Meisterschaft");
+            helper.assertValueEqual(spent, HeroLevel.GRAND - 1, "Punkte bis zur vollen Meisterschaft");
+            helper.assertTrue(!"full".equals(HeroLevel.blocked(HeroLevel.of(player), io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.STRENGTH_GRAND)),
+                    "Die Großmeisterschaft ist schon voll");
+            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - (damage + 12.0)) < 1.0e-6,
                     "Stärke gemeistert: " + player.getAttributeValue(Attributes.ATTACK_DAMAGE));
+            // die Großmeisterschaft: jeder Punkt halb so viel (achtzig Punkte: +18)
+            helper.assertTrue(Math.abs(HeroLevel.Talent.STRENGTH.value(HeroLevel.MAX_TALENT) - 18.0) < 1.0e-9, "Stärke mit achtzig Punkten");
             // die Werte kommen nach dem Wiedereinstieg zurück
             player.getAttribute(Attributes.ATTACK_DAMAGE).removeModifier(KingdomsAtWar.id("hero_strength"));
-            player.getAttribute(Attributes.ATTACK_DAMAGE).removeModifier(KingdomsAtWar.id("hero_level_damage"));
             HeroLevel.apply(player);
-            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - (damage + 12.0 + mightNow)) < 1.0e-6,
-                    "Stärke nach dem Wiedereinstieg");
+            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - (damage + 12.0)) < 1.0e-6, "Stärke nach dem Wiedereinstieg");
             // neu verteilen: erst ohne, dann mit Geld
             int cost = HeroLevel.resetCost(HeroLevel.of(player));
             helper.assertValueEqual(cost, HeroLevel.of(player).spent() * HeroLevel.RESET_PER_POINT, "Preis des Neuverteilens");
@@ -530,12 +474,8 @@ final class HeroGameTests {
             helper.assertValueEqual(io.github.sirschrolli.kingdomsatwar.economy.Coins.total(player), before - cost, "Münzen nach dem Neuverteilen");
             HeroLevel.Hero hero = HeroLevel.of(player);
             helper.assertTrue(hero.spent() == 0 && hero.unspent() == HeroLevel.pointsFor(hero.level()), "nach dem Neuverteilen sind alle Punkte frei");
-            helper.assertTrue(hero.spent(HeroLevel.Pot.CRAFT) == HeroLevel.Talent.of(HeroLevel.Pot.CRAFT).size(),
-                    "das Neuverteilen der Kampftalente nimmt auch das Handwerk zurück");
-            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - (damage + mightNow)) < 1.0e-6,
-                    "Stärke nach dem Neuverteilen (die Heldenkraft bleibt)");
-            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MAX_HEALTH) - (health + HeroLevel.levelHealth(hero.level()))) < 1.0e-6,
-                    "Leben nach dem Neuverteilen (die Heldenkraft bleibt)");
+            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - damage) < 1.0e-6, "Stärke nach dem Neuverteilen");
+            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MAX_HEALTH) - health) < 1.0e-6, "Leben nach dem Neuverteilen");
             helper.assertValueEqual(player.totalExperience, vanilla, "die Minecraft-Erfahrung darf sich nicht ändern");
             HeroLevel.set(player, HeroLevel.Hero.NONE);
             helper.succeed();
@@ -605,27 +545,33 @@ final class HeroGameTests {
     }
 
     /**
-     * Alte Spielstände: Wer nach den neuen Stufen weniger Punkte hat, als er verteilt hat, bekommt alle zurück (kostenlos);
-     * wer genug hat, behält seine Verteilung.
+     * Stimmen Stufe und Baum nicht zusammen, kommen alle Punkte zurück (kostenlos): mehr verteilt, als die Stufe hergibt, Punkte in
+     * einem Knoten, dessen Vorgänger zu wenige hat, oder (seit 3.8.0) in einem, der sich erst auf einer höheren Stufe öffnet. Wer
+     * passend verteilt hat, behält seine Verteilung.
      */
     private static void settle(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         try {
-            // mehr verteilte Punkte, als die Stufe hergibt: Stufe 30 hat nur dreizehn Punkte (elf Kraftstufen, zwei vom Recken)
+            // mehr verteilte Punkte, als die Stufe hergibt: Stufe 30 hat 29 Punkte
             int xp = HeroLevel.total(30) + 100;
-            helper.assertValueEqual(HeroLevel.pointsFor(30), 13, "Talentpunkte auf Stufe 30");
-            HeroLevel.set(player, new HeroLevel.Hero(xp, List.of(5, 5, 4, 0, 0, 0), 4));
+            helper.assertValueEqual(HeroLevel.pointsFor(30), 29, "Talentpunkte auf Stufe 30");
+            HeroLevel.set(player, new HeroLevel.Hero(xp, List.of(20, 10, 0), 4));
             helper.assertValueEqual(HeroLevel.of(player).level(), 30, "Stufe mit " + xp + " Heldenerfahrung");
             helper.assertTrue(HeroLevel.settle(player), "zu viele verteilte Punkte werden nicht zurückgegeben");
             HeroLevel.Hero hero = HeroLevel.of(player);
-            helper.assertTrue(hero.spent() == 0 && hero.experience() == xp && hero.discoveries() == 4 && hero.unspent() == 13,
+            helper.assertTrue(hero.spent() == 0 && hero.experience() == xp && hero.discoveries() == 4 && hero.unspent() == 29,
                     "nach dem Zurückgeben: " + hero);
-            HeroLevel.set(player, new HeroLevel.Hero(xp, List.of(5, 5, 3, 0, 0, 0), 4));
-            helper.assertTrue(!HeroLevel.settle(player) && HeroLevel.of(player).spent() == 13, "passende Verteilung wurde angetastet");
-            // seit 3.6.2: Punkte in einem Knoten, der gar nicht offen ist (Zähigkeit ohne zehn Punkte Lebenskraft), kommen auch zurück
+            HeroLevel.set(player, new HeroLevel.Hero(xp, List.of(20, 9, 0), 4));
+            helper.assertTrue(!HeroLevel.settle(player) && HeroLevel.of(player).spent() == 29, "passende Verteilung wurde angetastet");
+            // Punkte in einem Knoten, der gar nicht offen ist (Zähigkeit ohne zehn Punkte Lebenskraft), kommen auch zurück
             HeroLevel.set(player, HeroLevel.Hero.withTalents(xp, List.of(0, 2, 0, 3, 0, 0), 4));
-            helper.assertTrue(!HeroLevel.of(player).valid(HeroLevel.Pot.COMBAT), "Zähigkeit ohne Lebenskraft gilt als richtig verteilt");
+            helper.assertTrue(!HeroLevel.of(player).valid(), "Zähigkeit ohne Lebenskraft gilt als richtig verteilt");
             helper.assertTrue(HeroLevel.settle(player) && HeroLevel.of(player).spent() == 0, "Punkte in einem verschlossenen Knoten bleiben");
+            // ... und Punkte in einem Knoten, der sich erst auf einer höheren Stufe öffnet (die Eiserne Haut ab Stufe 100)
+            var ironSkin = io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.IRON_SKIN;
+            HeroLevel.set(player, HeroLevel.Hero.withTalents(xp, List.of(0, ironSkin.need()), 4).with(ironSkin, 1));
+            helper.assertTrue(HeroLevel.of(player).reached(ironSkin) && !HeroLevel.of(player).valid(), "Eiserne Haut vor ihrer Stufe gilt als richtig");
+            helper.assertTrue(HeroLevel.settle(player) && HeroLevel.of(player).spent() == 0, "Punkte in einem versiegelten Knoten bleiben");
             HeroLevel.set(player, HeroLevel.Hero.NONE);
             helper.succeed();
         } finally {
@@ -634,9 +580,9 @@ final class HeroGameTests {
     }
 
     /**
-     * Streicheln, die Belohnung der Legende: unter Stufe 100 geht es nicht; als Legende streichelt man das Wesen vor sich,
-     * nicht zweimal im selben Augenblick und nicht aus der Ferne. Ein eigenes, verletztes Tier bekommt ein halbes Herz
-     * zurück – aber nicht bei jedem Streicheln.
+     * Streicheln (seit 3.8.0 ein Knoten im Baum, ab Stufe 100 – bis dahin die Belohnung der Legende): ohne den Knoten geht es nicht,
+     * auch nicht auf Stufe 100; mit ihm streichelt man das Wesen vor sich, nicht zweimal im selben Augenblick und nicht aus der Ferne.
+     * Ein eigenes, verletztes Tier bekommt ein halbes Herz zurück.
      */
     private static void pat(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -655,13 +601,16 @@ final class HeroGameTests {
             far[0].snapTo(floor.getX() + 0.5, floor.getY(), floor.getZ() + 12.5, 0.0f, 0.0f);
             far[0].setNoAi(true);
             level.addFreshEntity(far[0]);
+            var pat = io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.PAT;
             HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(99), List.of(), 0));
+            helper.assertTrue(HeroLevel.spend(player, HeroLevel.Talent.FARMING) && !HeroLevel.spend(player, pat), "Streicheln vor Stufe 100");
             HeroPatCheck.locked(helper, player, wolf[0]);
-            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(100), List.of(), 0));
-            helper.assertValueEqual(HeroLevel.of(player).rank(), HeroLevel.Rank.LEGEND, "Rang auf Stufe 100");
+            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(100), HeroLevel.of(player).skills(), 0));
+            HeroPatCheck.locked(helper, player, wolf[0]);
+            helper.assertTrue(HeroLevel.spend(player, pat), "Streicheln auf Stufe 100 lässt sich nicht lernen");
             io.github.sirschrolli.kingdomsatwar.hero.HeroPat.forget(player);
             helper.assertValueEqual(io.github.sirschrolli.kingdomsatwar.hero.HeroPat.pat(player, wolf[0]),
-                    io.github.sirschrolli.kingdomsatwar.hero.HeroPat.Result.PATTED, "Streicheln als Legende");
+                    io.github.sirschrolli.kingdomsatwar.hero.HeroPat.Result.PATTED, "Streicheln mit dem Knoten");
             helper.assertValueEqual(io.github.sirschrolli.kingdomsatwar.hero.HeroPat.pat(player, wolf[0]),
                     io.github.sirschrolli.kingdomsatwar.hero.HeroPat.Result.WAIT, "gleich noch einmal");
             io.github.sirschrolli.kingdomsatwar.hero.HeroPat.forget(player);
@@ -708,7 +657,10 @@ final class HeroGameTests {
                     .withSuppressedOutput();
             run(helper, source, "kaw hero level 40");
             helper.assertValueEqual(HeroLevel.of(player).level(), 40, "Heldenstufe nach /kaw hero level 40");
-            helper.assertValueEqual(HeroLevel.of(player).rank(), HeroLevel.Rank.KNIGHT, "Rang nach /kaw hero level 40");
+            helper.assertValueEqual(HeroLevel.of(player).unspent(), 39, "Talentpunkte nach /kaw hero level 40");
+            run(helper, source, "kaw hero level 1000");
+            helper.assertValueEqual(HeroLevel.of(player).level(), HeroLevel.MAX_LEVEL, "Heldenstufe nach /kaw hero level 1000");
+            run(helper, source, "kaw hero level 40");
             run(helper, source, "kaw hero xp add 1000");
             helper.assertValueEqual(HeroLevel.of(player).experience(), HeroLevel.total(40) + 1000, "Heldenerfahrung nach xp add");
             run(helper, source, "kaw hero xp set " + HeroLevel.total(100));
@@ -739,12 +691,12 @@ final class HeroGameTests {
         helper.assertTrue(result > 0, "/" + command + " traf keinen Spieler");
     }
 
-    /** Unter Stufe 100: Streicheln geht nicht. */
+    /** Ohne den Knoten im Baum: Streicheln geht nicht. */
     private static final class HeroPatCheck {
         static void locked(GameTestHelper helper, ServerPlayer player, net.minecraft.world.entity.Entity target) {
             io.github.sirschrolli.kingdomsatwar.hero.HeroPat.forget(player);
             helper.assertValueEqual(io.github.sirschrolli.kingdomsatwar.hero.HeroPat.pat(player, target),
-                    io.github.sirschrolli.kingdomsatwar.hero.HeroPat.Result.LOCKED, "Streicheln unter Stufe 100");
+                    io.github.sirschrolli.kingdomsatwar.hero.HeroPat.Result.LOCKED, "Streicheln ohne den Knoten (Stufe " + HeroLevel.of(player).level() + ")");
         }
     }
 
@@ -804,9 +756,10 @@ final class HeroGameTests {
     }
 
     /**
-     * Heldenkraft und Meisterschaft (seit 0.77): Auf Stufe 375 (bis 1.9: Stufe 150) hat der Held von selbst 14 Herzen, knapp
-     * sechs Schaden, 298 Mana und 5 Rüstungshärte mehr; in der Meisterschaft gibt die Gewandtheit weniger, die Zähigkeit dazu
-     * Härte.
+     * Heldenkraft und Meisterschaft (seit 0.77; seit 3.8.0 im Baum): Die Stufe allein bringt nichts mehr – das Heldenherz gibt je Punkt
+     * einen Lebenspunkt (40: zwanzig Herzen), die Heldenhand 0,2 Schaden (40: acht), die Heldenhaut 0,25 Härte (28: sieben), der
+     * Heldengeist zehn Mana und 2,5 % Erholung (40: 400 Mana, doppelt so schnell). In der Meisterschaft gibt die Gewandtheit weniger,
+     * die Zähigkeit dazu Härte; in der Großmeisterschaft zählt jeder Punkt halb so viel wie einer der Meisterschaft.
      */
     private static void might(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
@@ -817,34 +770,43 @@ final class HeroGameTests {
             HeroLevel.set(player, HeroLevel.Hero.NONE);
             double damage = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
             double toughness = player.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
+            double armor = player.getAttributeValue(Attributes.ARMOR);
             double speed = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
             float mana = Mana.maxFor(player);
-            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(375), List.of(), 0));
-            helper.assertValueEqual(HeroLevel.of(player).level(), 375, "Stufe");
-            helper.assertTrue(near(player.getMaxHealth(), 20.0f + 28.0f), "Heldenkraft: 14 Herzen mehr auf Stufe 375: " + player.getMaxHealth());
-            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - (damage + HeroLevel.levelDamage(375))) < 1.0e-6
-                    && HeroLevel.levelDamage(375) > 5.9 && HeroLevel.levelDamage(375) < 6.0, "Heldenkraft: Schaden");
-            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ARMOR_TOUGHNESS) - (toughness + 5.0)) < 1.0e-6, "Heldenkraft: Härte");
-            helper.assertTrue(Math.abs(Mana.maxFor(player) - (mana + 298.0f)) < 1.0e-3f, "Heldenkraft: Mana " + Mana.maxFor(player));
-            helper.assertTrue(Math.abs(HeroLevel.manaRegenFactor(player) - (1.0f + HeroLevel.levelRegen(375))) < 1.0e-4f, "Heldenkraft: Erholung");
+            float regen = HeroLevel.manaRegenFactor(player);
+            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(800), List.of(), 0));
+            helper.assertTrue(near(player.getMaxHealth(), 20.0f) && Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - damage) < 1.0e-6
+                    && Math.abs(Mana.maxFor(player) - mana) < 1.0e-3f, "Stufe 800 macht ohne Talente stärker: " + player.getMaxHealth());
+            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(800), List.of(), 0).with(HeroSkill.HERO_HEART, 40).with(HeroSkill.HERO_MIGHT, 40)
+                    .with(HeroSkill.HERO_HIDE, 28).with(HeroSkill.HERO_SPIRIT, 40));
+            helper.assertTrue(near(player.getMaxHealth(), 20.0f + 40.0f), "Heldenherz: zwanzig Herzen mehr: " + player.getMaxHealth());
+            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - (damage + 8.0)) < 1.0e-6, "Heldenhand: acht Schaden");
+            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ARMOR_TOUGHNESS) - (toughness + 7.0)) < 1.0e-6, "Heldenhaut: sieben Härte");
+            helper.assertTrue(Math.abs(Mana.maxFor(player) - (mana + 400.0f)) < 1.0e-3f, "Heldengeist: Mana " + Mana.maxFor(player));
+            helper.assertTrue(Math.abs(HeroLevel.manaRegenFactor(player) - (regen + 1.0f)) < 1.0e-4f, "Heldengeist: Erholung "
+                    + HeroLevel.manaRegenFactor(player));
             // Meisterschaft: Gewandtheit 30 Punkte = 25 % + 10 · 0,5 %; Zähigkeit 30 Punkte = 12 Rüstung und 2,5 Härte
             HeroLevel.set(player, HeroLevel.Hero.withTalents(HeroLevel.total(375), List.of(0, 0, 30, 30, 0, 0), 0));
             helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - speed * 1.30) < 1.0e-6,
                     "Gewandtheit in der Meisterschaft: " + player.getAttributeValue(Attributes.MOVEMENT_SPEED) / speed);
-            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ARMOR_TOUGHNESS) - (toughness + 5.0 + 2.5)) < 1.0e-6,
+            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ARMOR_TOUGHNESS) - (toughness + 2.5)) < 1.0e-6,
                     "Zähigkeit in der Meisterschaft: Härte");
             helper.assertTrue(Math.abs(HeroLevel.Talent.TOUGHNESS.value(30) - 12.0) < 1.0e-9, "Zähigkeit: Rüstung");
             helper.assertValueEqual(HeroLevel.of(player).points(HeroLevel.Talent.AGILITY), 30, "Punkte über zwanzig bleiben");
-            // ein Aufstieg bringt die Heldenkraft sofort (und füllt das neue Herz)
-            int heart = HeroLevel.nextHeartLevel(400);
-            helper.assertValueEqual(heart, 403, "das sechzehnte Herz");
-            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(heart) - 10, List.of(), 0));
+            // Großmeisterschaft: Gewandtheit 60 Punkte = 25 % + 10 % + 20 · 0,25 %; Zähigkeit 60 Punkte = 20 Rüstung und 7,5 Härte
+            HeroLevel.set(player, HeroLevel.Hero.withTalents(HeroLevel.total(375), List.of(0, 0, 60, 60, 0, 0), 0));
+            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - speed * 1.40) < 1.0e-6,
+                    "Gewandtheit in der Großmeisterschaft: " + player.getAttributeValue(Attributes.MOVEMENT_SPEED) / speed);
+            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ARMOR) - (armor + 20.0)) < 1.0e-6
+                    && Math.abs(player.getAttributeValue(Attributes.ARMOR_TOUGHNESS) - (toughness + 7.5)) < 1.0e-6, "Zähigkeit in der Großmeisterschaft");
+            helper.assertValueEqual(HeroLevel.of(player).points(HeroLevel.Talent.TOUGHNESS), 60, "Punkte über vierzig bleiben");
+            // ein Punkt ins Heldenherz bringt das Leben sofort (und füllt es)
+            HeroLevel.set(player, HeroLevel.Hero.withTalents(HeroLevel.total(200), List.of(0, 20), 0).with(HeroSkill.IRON_SKIN, 1)
+                    .with(HeroSkill.FIREPROOF, 3));
             player.setHealth(player.getMaxHealth());
             float before = player.getMaxHealth();
-            HeroLevel.award(player, 20);
-            helper.assertValueEqual(HeroLevel.of(player).level(), heart, "Aufstieg auf " + heart);
-            helper.assertTrue(near(player.getMaxHealth(), before + 2.0f) && near(player.getHealth(), player.getMaxHealth()),
-                    "Stufe " + heart + " bringt ein Herz (gleich gefüllt): " + before + " → " + player.getMaxHealth() + ", " + player.getHealth());
+            helper.assertTrue(HeroLevel.spend(player, HeroSkill.HERO_HEART), "Heldenherz lässt sich nicht lernen");
+            helper.assertTrue(near(player.getMaxHealth(), before + 1.0f), "Heldenherz: ein Lebenspunkt mehr: " + before + " → " + player.getMaxHealth());
             HeroLevel.set(player, HeroLevel.Hero.NONE);
             helper.succeed();
         } finally {
@@ -853,13 +815,9 @@ final class HeroGameTests {
     }
 
     /**
-     * Das Licht der Unsterblichkeit: Auf Stufe 199 hilft es nicht; als Unsterblicher (200) übersteht man einen tödlichen
-     * Treffer einmal (halbe Herzen, Regeneration), danach ruht es – der nächste tödliche Treffer tötet. Ein echtes Totem
-     * wirkt zuerst (das Licht bleibt bereit).
-     */
-    /**
-     * Ruhm (seit 1.12): Die Heldenstufe steht vor dem Namen – über dem Kopf, im Chat und in der Spielerliste – in der Farbe
-     * des Rangs; nach einem Aufstieg die neue Stufe. Der Name selbst (für Rat und Einladungen) bleibt, wie er ist.
+     * Ruhm (seit 1.12): Die Heldenstufe steht vor dem Namen – über dem Kopf, im Chat und in der Spielerliste – in Gold (seit 3.8.0
+     * für alle gleich; bis dahin in der Farbe des Rangs); nach einem Aufstieg die neue Stufe. Der Name selbst (für Rat und Einladungen)
+     * bleibt, wie er ist.
      */
     private static void fame(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -872,7 +830,7 @@ final class HeroGameTests {
             helper.assertValueEqual(player.getName().getString(), "test-hero-fame", "Der Name selbst");
             net.minecraft.network.chat.Component tab = player.getTabListDisplayName();
             helper.assertTrue(tab != null && tab.getString().equals("[47] test-hero-fame"), "Spielerliste: " + (tab == null ? "–" : tab.getString()));
-            // die Zahl in der Farbe des Rangs (Ritter)
+            // die Zahl in Gold
             int[] color = {-1};
             player.getDisplayName().visit((style, text) -> {
                 if (text.contains("47") && style.getColor() != null) {
@@ -880,7 +838,7 @@ final class HeroGameTests {
                 }
                 return java.util.Optional.empty();
             }, net.minecraft.network.chat.Style.EMPTY);
-            helper.assertValueEqual(color[0], HeroLevel.Rank.KNIGHT.color() & 0xFFFFFF, "Farbe der Stufe");
+            helper.assertValueEqual(color[0], HeroLevel.COLOR & 0xFFFFFF, "Farbe der Stufe");
             // ein Aufstieg: die neue Stufe steht sofort vor dem Namen
             HeroLevel.award(player, HeroLevel.total(61) - HeroLevel.of(player).experience());
             helper.assertTrue(player.getDisplayName().getString().equals("[61] test-hero-fame"), "Nach dem Aufstieg: " + player.getDisplayName().getString());
@@ -890,24 +848,33 @@ final class HeroGameTests {
         }
     }
 
+    /**
+     * Das Licht der Unsterblichkeit (seit 3.8.0 ein Knoten im Baum, ab Stufe 500): Ohne den Knoten hilft es nicht, auch nicht auf
+     * Stufe 1000; mit ihm übersteht man einen tödlichen Treffer einmal (halbe Herzen, Regeneration), danach ruht es – der nächste
+     * tödliche Treffer tötet. Ein echtes Totem wirkt zuerst (das Licht bleibt bereit). Jeder Punkt nach dem ersten macht es zwei
+     * Minuten früher wieder bereit.
+     */
     private static void immortal(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        // Stufe 199: kein Licht
+        helper.assertTrue(HeroSkill.IMMORTAL.level() == 500 && HeroLevel.immortalMinutes(new HeroLevel.Hero(0, List.of(), 0).with(HeroSkill.IMMORTAL, 1))
+                == HeroLevel.IMMORTAL_MINUTES && HeroLevel.immortalMinutes(new HeroLevel.Hero(0, List.of(), 0).with(HeroSkill.IMMORTAL, 5))
+                == HeroLevel.IMMORTAL_MINUTES - 8, "Wie lange das Licht ruht");
+        // Stufe 1000 ohne den Knoten: kein Licht
         ServerPlayer mortal = MageGameTests.survivalPlayer(helper, "test-hero-mortal", new io.netty.channel.embedded.EmbeddedChannel[1], 0);
         try {
             vulnerable(mortal);
-            HeroLevel.set(mortal, new HeroLevel.Hero(HeroLevel.total(199), List.of(), 0));
+            HeroLevel.set(mortal, new HeroLevel.Hero(HeroLevel.total(HeroLevel.MAX_LEVEL), List.of(), 0));
             mortal.setHealth(mortal.getMaxHealth());
             mortal.hurtServer(level, level.damageSources().generic(), 10_000.0f);
-            helper.assertTrue(mortal.isDeadOrDying(), "Auf Stufe 199 sollte das Licht nicht helfen");
+            helper.assertTrue(mortal.isDeadOrDying(), "Ohne den Knoten sollte das Licht nicht helfen");
         } finally {
             level.getServer().getPlayerList().remove(mortal);
         }
         ServerPlayer player = MageGameTests.survivalPlayer(helper, "test-hero-immortal", new io.netty.channel.embedded.EmbeddedChannel[1], 0);
         try {
             vulnerable(player);
-            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(200), List.of(), 0));
-            helper.assertValueEqual(HeroLevel.of(player).rank(), HeroLevel.Rank.IMMORTAL, "Rang auf Stufe 200");
+            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(500), List.of(), 0).with(HeroSkill.IMMORTAL, 1));
+            helper.assertTrue(HeroLevel.immortal(player), "Mit dem Knoten hat der Held das Licht nicht");
             player.setHealth(player.getMaxHealth());
             // zuerst hilft ein Totem in der Hand
             player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(net.minecraft.world.item.Items.TOTEM_OF_UNDYING));

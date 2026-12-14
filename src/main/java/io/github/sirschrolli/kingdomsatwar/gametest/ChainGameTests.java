@@ -47,7 +47,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
  * Tests zu den Questreihen (3.1.0): die Karawane von der Spur über die Bande bis zur Schatulle (mit dem Lohn), der Hauptmann einer
- * Bande aus einer Reihe (er trägt die Schatulle statt des Siegelrings), die Unruhe der Toten (erst ab Heldenstufe 15; Jagd,
+ * Bande aus einer Reihe (er trägt die Schatulle statt des Siegelrings), die Unruhe der Toten (erst ab Heldenstufe 30; Jagd,
  * Gruftkönig, Bericht), Aufgeben und „schon eine andere Reihe“, und die Spur selbst (wie sie aussieht, und dass sie entsteht, wenn
  * jemand in die Nähe kommt).
  */
@@ -216,7 +216,7 @@ final class ChainGameTests {
     // =====================================================================================
 
     /**
-     * Erst ab Heldenstufe 15. Totenwache: 15 Untote (ein Skelett, das man nicht selbst erlegt, zählt nicht); der Gruftkönig – fällt
+     * Erst ab Heldenstufe 30 (bis 3.7: 15). Totenwache: 15 Untote (ein Skelett, das man nicht selbst erlegt, zählt nicht); der Gruftkönig – fällt
      * ein anderer Gegner, zählt es nicht; dann der Bericht. Der Lohn der Kapitel und der Reihe.
      */
     private static void crypt(GameTestHelper helper) {
@@ -225,7 +225,7 @@ final class ChainGameTests {
         ServerPlayer player = player(helper, 1);
         helper.assertTrue(QuestChains.state(QuestChains.of(player), 1, QuestChain.CRYPT) == QuestChains.State.LOCKED, "Nicht gesperrt");
         helper.assertFalse(QuestChains.start(player, QuestChain.CRYPT), "Beginnt ohne die Heldenstufe");
-        HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(15), List.of(), 0));
+        HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(QuestChain.CRYPT.level()), List.of(), 0));
         int coins = Coins.total(player);
         helper.assertTrue(QuestChains.start(player, QuestChain.CRYPT), "Die Reihe beginnt nicht");
         Vec3 at = helper.absoluteVec(new Vec3(6.5, 1, 6.5));
@@ -275,9 +275,10 @@ final class ChainGameTests {
     /** Aufgeben (danach kann sie neu beginnen); solange eine Reihe läuft, beginnt keine andere. Am Herold nur, was dort hingehört. */
     private static void abandon(GameTestHelper helper) {
         floor(helper);
-        ServerPlayer player = player(helper, 15);
+        int level = QuestChain.CRYPT.level();
+        ServerPlayer player = player(helper, level);
         helper.assertTrue(QuestChains.start(player, QuestChain.CARAVAN), "Die Reihe beginnt nicht");
-        helper.assertTrue(QuestChains.state(QuestChains.of(player), 15, QuestChain.CRYPT) == QuestChains.State.BUSY, "Nicht beschäftigt");
+        helper.assertTrue(QuestChains.state(QuestChains.of(player), level, QuestChain.CRYPT) == QuestChains.State.BUSY, "Nicht beschäftigt");
         helper.assertFalse(QuestChains.start(player, QuestChain.CRYPT), "Eine zweite Reihe beginnt");
         helper.assertFalse(QuestChains.turnIn(player), "Die Spur wird am Herold abgegeben");
         helper.assertTrue(QuestChains.abandon(player), "Aufgeben geht nicht");

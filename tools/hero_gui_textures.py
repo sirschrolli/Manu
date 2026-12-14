@@ -8,10 +8,9 @@ src/main/resources/licenses/patpat/NOTICE.md):
   gui/sprites/hero/card[_hover]     Zeile eines Talents (Neun-Teile)
   gui/sprites/hero/button[_highlighted|_disabled]   Knöpfe im selben Stil (Neun-Teile, 200 × 20 wie bei Minecraft)
   gui/sprites/hero/plus[_highlighted|_disabled]     runder Goldknopf mit Plus (13 × 13)
-  gui/sprites/hero/emblem/<rang>    Rangabzeichen 48 × 48: Knappe (Bronze), Recke (Silber, Lorbeer), Ritter (Gold, Krone),
-                                    Held (Gold und Smaragde), Kriegsherr (Platin, Schwingen, Diamant), Legende (Feuergold,
-                                    Strahlenkranz, Schwingen, Rubin)
-  gui/sprites/hero/badge/<rang>     dieselben Abzeichen klein (15 × 15) für Rangleiste und Anzeige
+  gui/sprites/hero/emblem/knight    das Abzeichen des Helden 48 × 48 (Gold, Krone) – bis 3.7 gab es eines je Rang (die Zeichnungen
+                                    der anderen stehen noch in emblem(); seit dem großen Talentbaum, 3.8.0, gibt es keine Ränge)
+  gui/sprites/hero/badge/knight     dasselbe Abzeichen klein (15 × 15) für die Anzeige
   gui/sprites/hero/rays|glow|ring|sparkle   Licht für die Aufstiegs-Szene – additiv gezeichnet, also vormultipliziert
                                     (Schwarz = nichts, Weiß = volles Licht)
 
@@ -983,7 +982,8 @@ def main() -> None:
         save(button(state), sprites / f"{name}.png", (200, 20, 4))
     for state, name in (("normal", "plus"), ("highlighted", "plus_highlighted"), ("disabled", "plus_disabled")):
         save(plus(state), sprites / f"{name}.png")
-    for rank in RANKS:
+    # seit dem großen Talentbaum (3.8.0) gibt es keine Ränge mehr – nur noch ein Abzeichen für alle (das alte des Ritters)
+    for rank in ("knight",):
         save(emblem(rank, 48), sprites / "emblem" / f"{rank}.png")
         save(emblem(rank, 15), sprites / "badge" / f"{rank}.png")
     save(light(64, rays), sprites / "rays.png")

@@ -72,7 +72,7 @@ public class BloodPathScreen extends Screen {
             this.plus.put(skill, button);
         }
         this.addRenderableWidget(HeroButton.text(this.left + 12, this.top + H - 26, 96, Component.translatable("gui.kingdomsatwar.blood_path.hero_path"),
-                b -> this.minecraft.gui.setScreen(new io.github.sirschrolli.kingdomsatwar.client.hero.HeroPathScreen())));
+                b -> this.minecraft.gui.setScreen(new io.github.sirschrolli.kingdomsatwar.client.hero.TalentTreeScreen())));
         this.addRenderableWidget(HeroButton.text(this.left + W - 12 - 76, this.top + H - 26, 76, Component.translatable("gui.done"),
                 b -> this.onClose()));
     }

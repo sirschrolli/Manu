@@ -199,20 +199,6 @@ final class HeroShowcase {
         steps.add(Step.server(level -> HeroLevel.spend(level.getServer().getPlayerList().getPlayers().getFirst(), HeroLevel.Talent.VITALITY)));
         steps.add(Step.waitTicks(3));
         steps.add(Step.screenshot("hero_2_spend"));
-        // der Weg zur Legende: erst im Anflug, dann angekommen, dann das Ende des Weges
-        steps.add(Step.screen(minecraft -> new io.github.sirschrolli.kingdomsatwar.client.hero.HeroPathScreen()));
-        steps.add(Step.once(Showcase::parkMouse));
-        steps.add(Step.waitTicks(17));
-        steps.add(Step.screenshot("hero_p0_flight"));
-        steps.add(Step.waitTicks(40));
-        steps.add(Step.screenshot("hero_p1_path"));
-        steps.add(Step.once(minecraft -> {
-            if (minecraft.gui.screen() instanceof io.github.sirschrolli.kingdomsatwar.client.hero.HeroPathScreen path) {
-                path.jumpTo(93.0f);
-            }
-        }));
-        steps.add(Step.waitTicks(10));
-        steps.add(Step.screenshot("hero_p2_legend"));
         steps.add(Step.screen(minecraft -> null));
 
         // 3. ein Sieg: die Anzeige über der Schnellleiste
@@ -339,22 +325,6 @@ final class HeroShowcase {
         steps.add(Step.server(level -> HeroLevel.spend(level.getServer().getPlayerList().getPlayers().getFirst(), HeroLevel.Talent.VITALITY)));
         steps.add(Step.waitTicks(3));
         steps.add(Step.screenshot("ascend_3b_spend"));
-
-        // der Heldenweg: der Held auf 157, dann die neuen Ränge bis zum Unsterblichen
-        steps.add(Step.screen(minecraft -> new io.github.sirschrolli.kingdomsatwar.client.hero.HeroPathScreen()));
-        steps.add(Step.once(Showcase::parkMouse));
-        steps.add(Step.waitTicks(60));
-        steps.add(Step.screenshot("ascend_4_path"));
-        for (float[] stop : new float[][] {{121.0f, 5}, {141.0f, 6}, {161.0f, 7}, {181.0f, 8}, {196.0f, 9}}) {
-            float at = stop[0];
-            steps.add(Step.once(minecraft -> {
-                if (minecraft.gui.screen() instanceof io.github.sirschrolli.kingdomsatwar.client.hero.HeroPathScreen path) {
-                    path.jumpTo(at);
-                }
-            }));
-            steps.add(Step.waitTicks(10));
-            steps.add(Step.screenshot("ascend_" + (int) stop[1] + "_path_" + (int) at));
-        }
         steps.add(Step.screen(minecraft -> null));
         steps.add(Step.waitTicks(10));
 
@@ -379,19 +349,14 @@ final class HeroShowcase {
         steps.add(Step.waitTicks(44));
         steps.add(Step.screenshot("ascend_11_immortal"));
         steps.add(Step.waitTicks(90));
-        // am Ziel: der Heldenweg des Unsterblichen, die Himmelszitadelle erreicht
-        steps.add(Step.screen(minecraft -> new io.github.sirschrolli.kingdomsatwar.client.hero.HeroPathScreen()));
-        steps.add(Step.once(Showcase::parkMouse));
-        steps.add(Step.waitTicks(70));
-        steps.add(Step.screenshot("ascend_11b_path_200"));
-        steps.add(Step.screen(minecraft -> null));
-        steps.add(Step.waitTicks(10));
 
         // das Licht der Unsterblichkeit: ein tödlicher Treffer – und er steht wieder (von vorn gesehen)
         steps.add(Step.command("kill @e[type=!minecraft:player]"));
         steps.add(Step.once(minecraft -> minecraft.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT)));
         steps.add(Step.server(level -> {
             ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+            // seit 3.8.0 ein Knoten im Talentbaum
+            HeroLevel.set(player, HeroLevel.of(player).with(io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.IMMORTAL, 1));
             player.setHealth(player.getMaxHealth());
             player.damageCooldownTime = 0;
         }));
@@ -408,126 +373,6 @@ final class HeroShowcase {
         steps.add(Step.screenshot("ascend_13_saved_late"));
         steps.add(Step.once(minecraft -> minecraft.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON)));
         steps.add(Step.waitTicks(20));
-        steps.add(Step.command("gamemode spectator"));
-        steps.add(Step.hud(false));
-    }
-
-    /**
-     * Der Heldenweg am Anfang (2.1, {@code pathstart}): ein neuer Held auf Stufe 1 und einer auf Stufe 6 – so sieht ihn,
-     * wer gerade erst anfängt; dazu dieselben Stufen in einem höheren Fenster (kleinere GUI-Skala).
-     */
-    static void pathStart(Deque<Step> steps) {
-        int[][] cases = {{1, 0}, {6, 2}};
-        for (int[] c : cases) {
-            int lvl = c[0];
-            steps.add(Step.server(level -> {
-                ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
-                HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(lvl) + (HeroLevel.total(lvl + 1) - HeroLevel.total(lvl)) / 3,
-                        java.util.List.of(0, 0, 0, 0, 0, 0), c[1]));
-            }));
-            steps.add(Step.command("gamemode survival"));
-            steps.add(Step.hud(true));
-            steps.add(Step.waitForChunks(200));
-            for (int scale : new int[] {3, 2}) {
-                steps.add(Step.once(minecraft -> {
-                    minecraft.options.guiScale().set(scale);
-                    minecraft.resizeGui();
-                }));
-                steps.add(Step.screen(minecraft -> new io.github.sirschrolli.kingdomsatwar.client.hero.HeroPathScreen()));
-                steps.add(Step.once(Showcase::parkMouse));
-                steps.add(Step.waitTicks(50));
-                steps.add(Step.screenshot("pathstart_" + lvl + "_gui" + scale));
-                steps.add(Step.screen(minecraft -> null));
-            }
-        }
-        steps.add(Step.once(minecraft -> {
-            minecraft.options.guiScale().set(0);
-            minecraft.resizeGui();
-        }));
-        steps.add(Step.command("gamemode spectator"));
-        steps.add(Step.hud(false));
-    }
-
-    /** Nur der Weg zur Legende (schnell zu prüfen). */
-    static void path(Deque<Step> steps) {
-        steps.add(Step.server(level -> {
-            ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
-            HeroLevel.set(player, HeroLevel.Hero.withTalents(HeroLevel.total(47) + (HeroLevel.total(48) - HeroLevel.total(47)) * 3 / 5,
-                    java.util.List.of(5, 10, 0, 3, 2, 0), 23));
-        }));
-        steps.add(Step.command("gamemode survival"));
-        steps.add(Step.hud(true));
-        steps.add(Step.waitForChunks(200));
-        steps.add(Step.screen(minecraft -> new io.github.sirschrolli.kingdomsatwar.client.hero.HeroPathScreen()));
-        steps.add(Step.once(Showcase::parkMouse));
-        steps.add(Step.waitTicks(17));
-        steps.add(Step.screenshot("hero_p0_flight"));
-        steps.add(Step.waitTicks(40));
-        steps.add(Step.screenshot("hero_p1_path"));
-        steps.add(Step.once(minecraft -> {
-            if (minecraft.gui.screen() instanceof io.github.sirschrolli.kingdomsatwar.client.hero.HeroPathScreen path) {
-                path.jumpTo(93.0f);
-            }
-        }));
-        steps.add(Step.waitTicks(10));
-        steps.add(Step.screenshot("hero_p2_legend"));
-        // eine gewählte Stufe: unten alle ihre Belohnungen (der Rang der Legende bei 100)
-        steps.add(Step.once(minecraft -> {
-            if (minecraft.gui.screen() instanceof io.github.sirschrolli.kingdomsatwar.client.hero.HeroPathScreen path) {
-                path.select(100);
-            }
-        }));
-        steps.add(Step.waitTicks(6));
-        steps.add(Step.screenshot("hero_p3_select"));
-        steps.add(Step.once(minecraft -> {
-            if (minecraft.gui.screen() instanceof io.github.sirschrolli.kingdomsatwar.client.hero.HeroPathScreen path) {
-                path.jumpTo(250.0f);
-                path.select(250);
-            }
-        }));
-        steps.add(Step.waitTicks(10));
-        steps.add(Step.screenshot("hero_p4_title"));
-        steps.add(Step.screen(minecraft -> null));
-        steps.add(Step.command("gamemode spectator"));
-        steps.add(Step.hud(false));
-    }
-
-    /**
-     * Der Heldenweg bis Stufe 500 (seit 1.9.1): ein Held auf Stufe 320 – das Charakterfenster mit seiner Heldenkraft, der Weg
-     * beim Unsterblichen (200), bei ihm und am Ende (500).
-     */
-    static void path500(Deque<Step> steps) {
-        steps.add(Step.server(level -> {
-            ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
-            HeroLevel.set(player, HeroLevel.Hero.withTalents(HeroLevel.total(320) + (HeroLevel.total(321) - HeroLevel.total(320)) * 2 / 5,
-                    java.util.List.of(30, 22, 12, 20, 14, 6, 26), 44));
-            player.setData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.HERO_IMMORTAL, -1L);
-        }));
-        steps.add(Step.command("gamemode survival"));
-        steps.add(Step.hud(true));
-        steps.add(Step.waitForChunks(200));
-        steps.add(Step.screen(minecraft -> new io.github.sirschrolli.kingdomsatwar.client.hero.CharacterScreen()));
-        steps.add(Step.waitTicks(6));
-        steps.add(Step.once(Showcase::parkMouse));
-        steps.add(Step.waitTicks(30));
-        steps.add(Step.screenshot("hero500_0_screen"));
-        steps.add(Step.once(minecraft -> hoverCharacter(minecraft, 141, 37)));
-        steps.add(Step.waitTicks(8));
-        steps.add(Step.screenshot("hero500_1_might"));
-        steps.add(Step.screen(minecraft -> new io.github.sirschrolli.kingdomsatwar.client.hero.HeroPathScreen()));
-        steps.add(Step.once(Showcase::parkMouse));
-        steps.add(Step.waitTicks(70));
-        steps.add(Step.screenshot("hero500_2_path"));
-        for (float at : new float[] {196.0f, 480.0f}) {
-            steps.add(Step.once(minecraft -> {
-                if (minecraft.gui.screen() instanceof io.github.sirschrolli.kingdomsatwar.client.hero.HeroPathScreen path) {
-                    path.jumpTo(at);
-                }
-            }));
-            steps.add(Step.waitTicks(10));
-            steps.add(Step.screenshot("hero500_path_" + (int) at));
-        }
-        steps.add(Step.screen(minecraft -> null));
         steps.add(Step.command("gamemode spectator"));
         steps.add(Step.hud(false));
     }
@@ -684,25 +529,7 @@ final class HeroShowcase {
         steps.add(Step.once(minecraft -> minecraft.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON)));
         steps.add(Step.server(level -> level.getEntitiesOfClass(net.minecraft.world.entity.monster.Monster.class, new net.minecraft.world.phys.AABB(
                 new BlockPos(0, Showcase.ground, oz)).inflate(30)).forEach(net.minecraft.world.entity.Entity::discard)));
-        // 6. der Heldenweg: Titelsteine und Fähigkeiten hinter dem Unsterblichen (wieder auf Stufe 320)
-        steps.add(Step.server(level -> {
-            ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
-            HeroLevel.Hero hero = HeroLevel.of(player);
-            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(320) + (HeroLevel.total(321) - HeroLevel.total(320)) * 2 / 5, hero.skills(),
-                    hero.discoveries()));
-        }));
-        steps.add(Step.screen(minecraft -> new io.github.sirschrolli.kingdomsatwar.client.hero.HeroPathScreen()));
-        steps.add(Step.once(Showcase::parkMouse));
-        steps.add(Step.waitTicks(70));
-        steps.add(Step.once(minecraft -> {
-            if (minecraft.gui.screen() instanceof io.github.sirschrolli.kingdomsatwar.client.hero.HeroPathScreen path) {
-                path.jumpTo(251.0f);
-            }
-        }));
-        steps.add(Step.waitTicks(12));
-        steps.add(Step.screenshot("leveln_14_weg"));
-        steps.add(Step.screen(minecraft -> null));
-        // 7. ein Aufstieg: von 249 auf 250 – Lichtbringer und Adlerblick
+        // 6. ein Aufstieg: von 249 auf 250
         steps.add(Step.server(level -> {
             ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
             HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(250) - 30, java.util.List.of(), 44));

@@ -55,9 +55,9 @@ public enum QuestTemplate {
     DEEP_SEA_HUNT("deep_sea_hunt", 3, null, null, QuestTarget.URMEER, 15, 21),
     BOUNTY("bounty", 3, null, null, QuestTarget.MINIBOSS, 1, 1);
 
-    /** Ab welcher Heldenstufe es Aufträge der zweiten und dritten Stufe gibt. */
-    public static final int TIER_2_LEVEL = 15;
-    public static final int TIER_3_LEVEL = 40;
+    /** Ab welcher Heldenstufe es Aufträge der zweiten und dritten Stufe gibt (seit 3.8.0 doppelt so hoch: die Stufen kommen doppelt so oft). */
+    public static final int TIER_2_LEVEL = 30;
+    public static final int TIER_3_LEVEL = 80;
 
     /** Bringen oder Jagen. */
     public enum Kind {

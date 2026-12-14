@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
 """
-Texturen der Heldenfähigkeiten und Heldentitel (seit 1.11):
+Texturen der Heldenfähigkeiten (seit 1.11; die Siegel der Titel gibt es seit dem großen Talentbaum, 3.8.0, nicht mehr):
 
 - hero/ability/<name>.png (24x24): die acht aktiven Fähigkeiten – Sturmlauf (geflügelter Stiefel mit Windstreifen),
   Kampfschrei (Kriegshorn mit Schallwellen), Eiserne Haut (Schild mit Nieten), Zweiter Atem (Herz mit Lebensfunken),
   Wirbelschlag (Schwert im Wirbel), Adlerblick (Auge mit Schwingen), Himmelssturz (ein Komet schlägt ein) und Letztes
   Gefecht (ein Schwert im Boden, umlodert);
-- hero/title/<name>.png (24x24): die Siegel der sechs Titel hinter dem Unsterblichen – Lichtbringer (Strahlensonne),
-  Drachenbezwinger (Drachenkopf), Sonnenwächter (Sonne über einem Schild), Sternenschmied (Stern über einem Hammer),
-  Weltenhüter (eine Welt mit Ring) und Ewiger (eine ewige Flamme in einem Lichtkranz);
 - hero_wheel/base.png (256x256, genutzt 200x200): das Fähigkeitenrad – dunkle Scheibe mit Goldringen und einem
   Achtstern aus warmem Licht (die Fassungen und Zeiger teilt es sich mit dem Zauberkreis).
 
@@ -34,7 +31,6 @@ ROOT = Path(__file__).resolve().parent.parent
 TEXTURES = ROOT / "src/main/resources/assets/kingdomsatwar/textures"
 
 ABILITIES = ("sprint", "war_cry", "iron_skin", "second_wind", "whirlwind", "eagle_eye", "skyfall", "last_stand")
-TITLES = ("lightbringer", "dragonslayer", "sunwarden", "starforger", "worldkeeper", "eternal")
 
 
 def canvas() -> Image.Image:
@@ -253,95 +249,6 @@ ABILITY_ICONS = {
 # Titel
 # =============================================================================================
 
-def seal(img: Image.Image, rim: tuple, well_top: tuple, well_bottom: tuple) -> None:
-    """Ein runder Siegelgrund: Metallrand mit Kerben, darin eine gewölbte Scheibe."""
-    disc = ellipse_mask(12.0, 12.0, 11.0, 11.0)
-    fill_mask(img, disc, radial(BIG, 9.0 * SS, 8.0 * SS, 16.0 * SS, mix(rim, rgba("#ffffff"), 0.55), mix(rim, rgba("#000000"), 0.45), 1.0))
-    for i in range(16):
-        a = math.radians(i * 22.5)
-        x, y = 12.0 + math.cos(a) * 10.2, 12.0 + math.sin(a) * 10.2
-        fill_mask(img, ellipse_mask(x, y, 0.55, 0.55), mix(rim, rgba("#ffffff"), 0.7))
-    fill_mask(img, ellipse_mask(12.0, 12.0, 8.6, 8.6), vertical(BIG, well_top, well_bottom, 3 * SS, 21 * SS))
-
-
-def title_lightbringer() -> Image.Image:
-    img = canvas()
-    seal(img, rgba("#f6dc96"), rgba("#3a2a5a"), rgba("#120a22"))
-    rays = poly_mask(star_points(12.0, 12.0, 8.2, 3.0, 12))
-    img.alpha_composite(glow_layer(rays, rgba("#fff6c8"), 0.8, 0.9))
-    fill_mask(img, rays, radial(BIG, 12.0 * SS, 12.0 * SS, 8.2 * SS, rgba("#ffffff"), rgba("#ffd25a"), 0.8))
-    fill_mask(img, ellipse_mask(12.0, 12.0, 2.6, 2.6), rgba("#ffffff"))
-    return finish_icon(img, outline=(40, 30, 10, 255), glow=rgba("#fff0a0"))
-
-
-def title_dragonslayer() -> Image.Image:
-    img = canvas()
-    seal(img, rgba("#d8a050"), rgba("#4a1414"), rgba("#1a0606"))
-    head = poly_mask([(6.0, 15.6), (8.6, 9.6), (12.2, 7.2), (15.0, 4.2), (14.6, 7.8), (17.6, 9.0), (18.6, 12.0), (15.4, 12.6),
-                      (17.4, 15.0), (12.6, 15.0), (10.6, 18.4)])
-    fill_mask(img, head, vertical(BIG, rgba("#ff7a5a"), rgba("#8a1a14"), 4 * SS, 19 * SS))
-    fill_mask(img, ellipse_mask(13.2, 9.8, 0.9, 0.7), rgba("#ffe07a"))
-    fill_mask(img, line_mask([(8.0, 18.6), (17.6, 5.8)], 1.2), rgba("#e8eef8"))
-    fill_mask(img, line_mask([(6.4, 16.0), (9.6, 19.6)], 1.2), rgba("#f2c14e"))
-    return finish_icon(img, outline=(40, 8, 6, 255), glow=rgba("#ff7a4a"))
-
-
-def title_sunwarden() -> Image.Image:
-    img = canvas()
-    seal(img, rgba("#ffb84a"), rgba("#4a2a10"), rgba("#1a0c04"))
-    sun = poly_mask(star_points(12.0, 9.4, 6.0, 3.4, 8))
-    fill_mask(img, sun, radial(BIG, 12.0 * SS, 9.4 * SS, 6.0 * SS, rgba("#fffbe0"), rgba("#ff9a20"), 0.8))
-    shield = poly_mask([(7.6, 11.6), (16.4, 11.6), (16.4, 15.0), (12.0, 19.6), (7.6, 15.0)])
-    fill_mask(img, shield, vertical(BIG, rgba("#e8eef8"), rgba("#6a748a"), 11 * SS, 20 * SS))
-    fill_mask(img, poly_mask([(11.4, 12.4), (12.6, 12.4), (12.6, 18.4), (11.4, 18.4)]), rgba("#ffb84a"))
-    return finish_icon(img, outline=(44, 22, 4, 255), glow=rgba("#ffb84a"))
-
-
-def title_starforger() -> Image.Image:
-    img = canvas()
-    seal(img, rgba("#b8a8ff"), rgba("#1a1848"), rgba("#08061a"))
-    star = poly_mask(star_points(12.0, 8.6, 5.4, 2.2, 5))
-    img.alpha_composite(glow_layer(star, rgba("#c8b8ff"), 0.8, 0.9))
-    fill_mask(img, star, radial(BIG, 12.0 * SS, 8.6 * SS, 5.4 * SS, rgba("#ffffff"), rgba("#9a7aff"), 0.8))
-    fill_mask(img, line_mask([(12.0, 13.4), (12.0, 19.6)], 1.4), rgba("#8a5a2a"))
-    fill_mask(img, poly_mask([(8.4, 12.2), (15.6, 12.2), (15.6, 15.0), (8.4, 15.0)]), vertical(BIG, rgba("#e8eef8"), rgba("#6a748a"),
-                                                                                                12 * SS, 15 * SS))
-    return finish_icon(img, outline=(14, 10, 40, 255), glow=rgba("#b0a0ff"))
-
-
-def title_worldkeeper() -> Image.Image:
-    img = canvas()
-    seal(img, rgba("#7ae8d8"), rgba("#0a2a3a"), rgba("#04101a"))
-    world = ellipse_mask(12.0, 12.0, 5.6, 5.6)
-    fill_mask(img, world, radial(BIG, 10.4 * SS, 10.4 * SS, 7.0 * SS, rgba("#9ad8ff"), rgba("#1a4ab0"), 1.0))
-    fill_mask(img, poly_mask([(8.0, 10.0), (10.6, 8.0), (12.4, 9.6), (11.0, 12.0), (12.6, 14.6), (10.0, 15.6), (8.4, 13.4)]),
-              rgba("#5ad06a"))
-    fill_mask(img, poly_mask([(13.6, 8.4), (16.0, 9.4), (16.8, 12.4), (14.6, 11.6)]), rgba("#5ad06a"))
-    ring = arc_mask(12.0, 12.0, 8.0, 160, 380, 1.2)
-    fill_mask(img, ring, rgba("#fff0b0"))
-    return finish_icon(img, outline=(4, 22, 30, 255), glow=rgba("#7ae8d8"))
-
-
-def title_eternal() -> Image.Image:
-    img = canvas()
-    seal(img, rgba("#fff4e0"), rgba("#2a1a4a"), rgba("#0a0618"))
-    for i in range(8):
-        a = math.radians(i * 45 - 90)
-        hue = (rgba("#ff9aaa"), rgba("#ffd27a"), rgba("#fff7a0"), rgba("#a8ffb0"), rgba("#9ae8ff"), rgba("#a8b8ff"), rgba("#d8a8ff"),
-               rgba("#ffb8e8"))[i]
-        fill_mask(img, ellipse_mask(12.0 + math.cos(a) * 7.0, 12.0 + math.sin(a) * 7.0, 1.1, 1.1), hue)
-    flame = poly_mask([(12.0, 4.6), (15.6, 10.6), (15.4, 14.6), (12.0, 17.6), (8.6, 14.6), (8.4, 10.6), (10.6, 11.6)])
-    img.alpha_composite(glow_layer(flame, rgba("#fff4c8"), 1.0, 1.0))
-    fill_mask(img, flame, vertical(BIG, rgba("#ffffff"), rgba("#ffb84a"), 4 * SS, 18 * SS))
-    fill_mask(img, poly_mask([(12.0, 9.0), (13.8, 12.4), (12.0, 15.6), (10.2, 12.4)]), rgba("#ffffff"))
-    return finish_icon(img, outline=(30, 20, 44, 255), glow=rgba("#fff0d0"))
-
-
-TITLE_SEALS = {
-    "lightbringer": title_lightbringer, "dragonslayer": title_dragonslayer, "sunwarden": title_sunwarden,
-    "starforger": title_starforger, "worldkeeper": title_worldkeeper, "eternal": title_eternal,
-}
-
 
 # =============================================================================================
 # Fähigkeitenrad
@@ -400,8 +307,6 @@ def main() -> None:
     icons = {}
     for name, fn in ABILITY_ICONS.items():
         icons["ability/" + name] = fn()
-    for name, fn in TITLE_SEALS.items():
-        icons["title/" + name] = fn()
     for name, img in icons.items():
         path = target / "gui/sprites/hero" / (name + ".png")
         path.parent.mkdir(parents=True, exist_ok=True)

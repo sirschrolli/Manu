@@ -491,9 +491,9 @@ final class VampireShowcase {
         steps.add(Step.once(minecraft -> hover(minecraft, -120, 46)));
         steps.add(Step.waitTicks(20));
         steps.add(Step.screenshot("v500_1_charakter"));
-        steps.add(Step.screen(minecraft -> new io.github.sirschrolli.kingdomsatwar.client.hero.HeroPathScreen()));
+        steps.add(Step.screen(minecraft -> new io.github.sirschrolli.kingdomsatwar.client.hero.TalentTreeScreen()));
         steps.add(Step.waitTicks(100));
-        steps.add(Step.screenshot("v500_2_heldenweg"));
+        steps.add(Step.screenshot("v500_2_talentbaum"));
         steps.add(Step.once(minecraft -> minecraft.gui.setScreen(null)));
         steps.add(Step.command("time set 6000"));
         steps.add(Step.command("effect give @s minecraft:resistance 30 4 true"));

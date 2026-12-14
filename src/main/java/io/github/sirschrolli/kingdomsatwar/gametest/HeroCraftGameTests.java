@@ -4,6 +4,9 @@ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.hero.HeroAbilities;
 import io.github.sirschrolli.kingdomsatwar.hero.HeroAbility;
 import io.github.sirschrolli.kingdomsatwar.hero.HeroLevel;
+import io.github.sirschrolli.kingdomsatwar.hero.HeroSkill;
+import io.github.sirschrolli.kingdomsatwar.hero.HeroSkills;
+import io.github.sirschrolli.kingdomsatwar.magic.Mana;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
 import java.util.ArrayList;
@@ -43,30 +46,31 @@ import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
- * Tests zum Leveln seit 1.11: die Handwerkspunkte (eigener Topf, die Angelkunst gehört dazu, Neuverteilen und Ausgleich je
- * Topf), was Bergbau, Holzfällen, Ackerbau und Bogenschießen bewirken, die aktiven Fähigkeiten (Stufe, Abklingzeit und jede
- * Wirkung) und die Titel hinter dem Unsterblichen.
+ * Tests zum Leveln seit 1.11 (seit dem großen Talentbaum, 3.8.0, alles in einem Baum): Kampf und Handwerk teilen sich einen Topf, was
+ * Bergbau, Holzfällen, Ackerbau und Bogenschießen bewirken (auch in der Großmeisterschaft), die aktiven Fähigkeiten (als Knoten im
+ * Baum: erst mit dem ersten Punkt, jeder weitere lässt sie schneller wieder bereit sein – und jede Wirkung) und die neuen Knoten des
+ * Kampfs: Drachentöter, Berserker, Manaschild, Kampfrausch, Schwertwind, Langer Arm und Lernbegierig.
  */
 final class HeroCraftGameTests {
     private static final Identifier ARENA = KingdomsAtWar.id("test_arena");
 
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> POT =
-            ModGameTests.TEST_FUNCTIONS.register("hero_craft_pot", () -> HeroCraftGameTests::pot);
+            ModGameTests.TEST_FUNCTIONS.register("hero_one_pot", () -> HeroCraftGameTests::onePot);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TOOLS =
             ModGameTests.TEST_FUNCTIONS.register("hero_craft_tools", () -> HeroCraftGameTests::tools);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HARVEST =
             ModGameTests.TEST_FUNCTIONS.register("hero_craft_harvest", () -> HeroCraftGameTests::harvest);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ABILITIES =
             ModGameTests.TEST_FUNCTIONS.register("hero_abilities", () -> HeroCraftGameTests::abilities);
-    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TITLES =
-            ModGameTests.TEST_FUNCTIONS.register("hero_titles", () -> HeroCraftGameTests::titles);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COMBAT =
+            ModGameTests.TEST_FUNCTIONS.register("hero_tree_combat", () -> HeroCraftGameTests::combat);
 
     private HeroCraftGameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(POT, TOOLS, HARVEST, ABILITIES, TITLES)) {
+        for (var test : List.of(POT, TOOLS, HARVEST, ABILITIES, COMBAT)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 400, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -92,7 +96,7 @@ final class HeroCraftGameTests {
         helper.getLevel().getServer().getPlayerList().remove(player);
     }
 
-    /** Ein Held auf dieser Stufe mit diesen Punkten in diesen Talenten (Grundknoten und Meisterschaft im Talentbaum). */
+    /** Ein Held auf dieser Stufe mit diesen Punkten in diesen Talenten (Grundknoten, Meisterschaft, Großmeisterschaft). */
     private static HeroLevel.Hero with(int level, Object... talentsAndPoints) {
         List<Integer> points = new ArrayList<>();
         for (int i = 0; i < HeroLevel.Talent.values().length; i++) {
@@ -130,57 +134,45 @@ final class HeroCraftGameTests {
     }
 
     // =====================================================================================
-    // Der Topf des Handwerks
+    // Ein Topf
     // =====================================================================================
 
     /**
-     * Handwerkspunkte: einer je vier Stufen (Stufe 500: 125 – nicht genug, um alles zu meistern); Handwerk und Kampf zählen
-     * getrennt; die Angelkunst gehört seit 1.11 zum Handwerk (wer früher Punkte darin hatte, hat seine Talentpunkte wieder
-     * frei); Neuverteilen nimmt nur einen Topf zurück; passt ein Topf nicht zur Stufe, wird nur er zurückgegeben.
+     * Ein Topf (seit 3.8.0): Kampf und Handwerk nehmen dieselben Talentpunkte (einer je Stufe); ist der Topf leer, nimmt kein Knoten
+     * mehr einen Punkt, gleich welcher Weg. Neu verteilen gibt den ganzen Baum zurück (drei Bronze je Punkt); passt die Verteilung nicht
+     * zur Stufe, kommt alles zurück.
      */
-    private static void pot(GameTestHelper helper) {
+    private static void onePot(GameTestHelper helper) {
         ServerPlayer player = hero(helper, new BlockPos(4, 1, 4), Items.AIR);
         try {
-            helper.assertTrue(HeroLevel.craftPointsFor(1) == 0 && HeroLevel.craftPointsFor(3) == 0 && HeroLevel.craftPointsFor(4) == 1
-                    && HeroLevel.craftPointsFor(100) == 25 && HeroLevel.craftPointsFor(500) == 125, "Handwerkspunkte je Stufe");
-            helper.assertTrue(HeroLevel.craftPointsFor(HeroLevel.MAX_LEVEL) < HeroLevel.Talent.of(HeroLevel.Pot.CRAFT).size() * HeroLevel.MAX_TALENT,
-                    "Mit allen Handwerkspunkten ließe sich alles meistern");
-            helper.assertTrue(HeroLevel.Talent.FISHING.pot() == HeroLevel.Pot.CRAFT && HeroLevel.Talent.ARCHERY.pot() == HeroLevel.Pot.COMBAT
-                    && HeroLevel.Talent.of(HeroLevel.Pot.COMBAT).size() == 7 && HeroLevel.Talent.of(HeroLevel.Pot.CRAFT).size() == 4,
-                    "Die Töpfe der Talente stimmen nicht");
-            HeroLevel.award(player, HeroLevel.total(40));
+            HeroLevel.award(player, HeroLevel.total(11));
             HeroLevel.Hero hero = HeroLevel.of(player);
-            helper.assertTrue(hero.earned(HeroLevel.Pot.CRAFT) == 10 && hero.earned(HeroLevel.Pot.COMBAT) == HeroLevel.pointsFor(40),
-                    "Punkte auf Stufe 40: " + hero.earned(HeroLevel.Pot.CRAFT));
-            for (int i = 0; i < 10; i++) {
-                helper.assertTrue(HeroLevel.spend(player, HeroLevel.Talent.MINING), "Handwerkspunkt " + (i + 1) + " geht nicht");
+            helper.assertTrue(hero.level() == 11 && hero.earned() == 10 && hero.unspent() == 10, "Punkte auf Stufe 11: " + hero.earned());
+            for (int i = 0; i < 6; i++) {
+                helper.assertTrue(HeroLevel.spend(player, HeroLevel.Talent.MINING), "Punkt " + (i + 1) + " in den Bergbau geht nicht");
             }
-            helper.assertTrue(!HeroLevel.spend(player, HeroLevel.Talent.WOODCUTTING), "Mehr Handwerkspunkte als die Stufe hergibt");
-            helper.assertValueEqual(HeroLevel.of(player).unspent(HeroLevel.Pot.COMBAT), HeroLevel.pointsFor(40), "Das Handwerk nimmt Talentpunkte");
-            helper.assertTrue(!HeroLevel.spend(player, HeroLevel.Talent.ARCHERY), "Bogenschießen ist ohne zehn Punkte Gewandtheit offen");
-            helper.assertTrue(HeroLevel.spend(player, HeroLevel.Talent.STRENGTH), "Stärke nimmt keinen Talentpunkt");
-            helper.assertValueEqual(HeroLevel.of(player).unspent(HeroLevel.Pot.CRAFT), 0, "Ein Kampftalent nimmt Handwerkspunkte");
-            // neu verteilen: nur der Topf des Handwerks (eine Silbermünze je Punkt)
+            for (int i = 0; i < 4; i++) {
+                helper.assertTrue(HeroLevel.spend(player, HeroLevel.Talent.STRENGTH), "Punkt " + (i + 1) + " in die Stärke geht nicht");
+            }
+            hero = HeroLevel.of(player);
+            helper.assertTrue(hero.spent() == 10 && hero.unspent() == 0, "Kampf und Handwerk teilen sich die Punkte nicht: " + hero.spent());
+            helper.assertTrue(!HeroLevel.spend(player, HeroLevel.Talent.WOODCUTTING) && !HeroLevel.spend(player, HeroLevel.Talent.VITALITY),
+                    "Mehr Punkte als die Stufe hergibt");
+            helper.assertTrue("no_points".equals(HeroLevel.blocked(hero, HeroSkill.FARMING)), "Warum der Ackerbau keinen Punkt nimmt");
+            // neu verteilen: der ganze Baum (drei Bronze je Punkt)
             player.getInventory().add(new ItemStack(ModItems.GOLD_COIN.get(), 9));
-            helper.assertTrue(HeroLevel.resetCost(HeroLevel.of(player), HeroLevel.Pot.CRAFT) == 10 * HeroLevel.RESET_PER_POINT,
-                    "Preis des Neuverteilens im Handwerk");
-            helper.assertTrue(HeroLevel.reset(player, HeroLevel.Pot.CRAFT), "Handwerk neu verteilen geht nicht");
+            helper.assertValueEqual(HeroLevel.resetCost(hero), 10 * HeroLevel.RESET_PER_POINT, "Preis des Neuverteilens");
+            helper.assertTrue(HeroLevel.reset(player), "Neu verteilen geht nicht");
             hero = HeroLevel.of(player);
-            helper.assertTrue(hero.spent(HeroLevel.Pot.CRAFT) == 0 && hero.points(HeroLevel.Talent.STRENGTH) == 1,
-                    "Neu verteilen im Handwerk nimmt auch Kampftalente zurück");
-            // ein Held von vor 1.11 mit Punkten in der Angelkunst: seine Talentpunkte sind wieder frei
-            HeroLevel.set(player, with(320, HeroLevel.Talent.STRENGTH, 30, HeroLevel.Talent.FISHING, 26));
+            helper.assertTrue(hero.spent() == 0 && hero.unspent() == 10, "Nach dem Neuverteilen: " + hero.spent());
+            // passt die Verteilung nicht zur Stufe, kommt alles zurück – Kampf und Handwerk
+            HeroLevel.set(player, with(20, HeroLevel.Talent.STRENGTH, 3, HeroLevel.Talent.FISHING, 18));
+            helper.assertTrue(HeroLevel.settle(player), "Zu viele Punkte werden nicht zurückgegeben");
             hero = HeroLevel.of(player);
-            helper.assertTrue(hero.spent(HeroLevel.Pot.COMBAT) == 30 && hero.spent(HeroLevel.Pot.CRAFT) == 26
-                    && hero.unspent(HeroLevel.Pot.COMBAT) == HeroLevel.pointsFor(320) - 30, "Die Angelkunst zählt noch als Kampftalent");
-            helper.assertTrue(!HeroLevel.settle(player) && HeroLevel.of(player).points(HeroLevel.Talent.FISHING) == 26,
-                    "Die Angelkunst passt zur Stufe und wurde trotzdem zurückgegeben");
-            // passt das Handwerk nicht zur Stufe, wird nur das Handwerk zurückgegeben
-            HeroLevel.set(player, with(20, HeroLevel.Talent.STRENGTH, 3, HeroLevel.Talent.FISHING, 12));
-            helper.assertTrue(HeroLevel.settle(player), "Zu viele Handwerkspunkte werden nicht zurückgegeben");
-            hero = HeroLevel.of(player);
-            helper.assertTrue(hero.points(HeroLevel.Talent.FISHING) == 0 && hero.points(HeroLevel.Talent.STRENGTH) == 3,
-                    "Der Ausgleich nimmt auch die Kampftalente zurück");
+            helper.assertTrue(hero.points(HeroLevel.Talent.FISHING) == 0 && hero.points(HeroLevel.Talent.STRENGTH) == 0,
+                    "Der Ausgleich lässt Punkte stehen");
+            HeroLevel.set(player, with(20, HeroLevel.Talent.STRENGTH, 3, HeroLevel.Talent.FISHING, 16));
+            helper.assertTrue(!HeroLevel.settle(player) && HeroLevel.of(player).spent() == 19, "Eine passende Verteilung wurde angetastet");
             helper.succeed();
         } finally {
             leave(helper, player);
@@ -192,8 +184,9 @@ final class HeroCraftGameTests {
     // =====================================================================================
 
     /**
-     * Bergbau: Die Spitzhacke baut schneller ab (40 Punkte: 60 %), nicht aber Holz. Holzfällen: Die Axt fällt Stämme schneller
-     * (40 Punkte: 75 %). Bogenschießen: Ein Pfeil aus dem Bogen trifft härter (40 Punkte: 75 %), ein Pfeil ohne Bogen nicht.
+     * Bergbau: Die Spitzhacke baut schneller ab (40 Punkte: 60 %, in der Großmeisterschaft 80 Punkte: 80 %), nicht aber Holz.
+     * Holzfällen: Die Axt fällt Stämme schneller (40 Punkte: 75 %). Bogenschießen: Ein Pfeil aus dem Bogen trifft härter (40 Punkte:
+     * 75 %), ein Pfeil ohne Bogen nicht.
      */
     private static void tools(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -208,7 +201,12 @@ final class HeroCraftGameTests {
             float stoneFast = player.getDestroySpeed(stone, pos);
             helper.assertTrue(Math.abs(stoneFast / stoneBase - 1.6f) < 0.01f, "Bergbau mit 40 Punkten: " + fmt(stoneFast / stoneBase));
             helper.assertTrue(Math.abs(player.getDestroySpeed(log, pos) - logPick) < 1.0e-4f, "Die Spitzhacke fällt Holz schneller");
+            HeroLevel.set(player, with(500, HeroLevel.Talent.MINING, 80));
+            float stoneGrand = player.getDestroySpeed(stone, pos);
+            helper.assertTrue(Math.abs(stoneGrand / stoneBase - 1.8f) < 0.01f, "Bergbau mit 80 Punkten: " + fmt(stoneGrand / stoneBase));
+            helper.assertTrue(Math.abs(HeroLevel.miningDouble(player) - 0.3f) < 1.0e-4f, "Zweites Erz mit 80 Punkten: " + HeroLevel.miningDouble(player));
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
+            HeroLevel.set(player, with(500, HeroLevel.Talent.MINING, 40, HeroLevel.Talent.WOODCUTTING, 40));
             float logFast = player.getDestroySpeed(log, pos);
             HeroLevel.set(player, HeroLevel.Hero.NONE);
             float logBase = player.getDestroySpeed(log, pos);
@@ -328,40 +326,55 @@ final class HeroCraftGameTests {
     // Fähigkeiten
     // =====================================================================================
 
+    /** Ein Held auf Stufe 1000 mit einem Punkt in jeder Fähigkeit. */
+    private static HeroLevel.Hero allAbilities() {
+        HeroLevel.Hero hero = with(HeroLevel.MAX_LEVEL);
+        for (HeroAbility ability : HeroAbility.values()) {
+            hero = hero.with(ability.skill(), 1);
+        }
+        return hero;
+    }
+
     /**
-     * Die Fähigkeiten: freigeschaltet erst auf ihrer Stufe (auch wählen lässt sich vorher keine), dann ruhen sie nach dem
-     * Einsatz; Sturmlauf (Tempo II, Sprungkraft), Eiserne Haut (Resistenz II), Zweiter Atem (drei Zehntel Leben, kein Gift
-     * mehr), Kampfschrei (Monster geschwächt, der eigene Wolf stärker), Wirbelschlag (trifft das Monster, nicht den Golem),
-     * Adlerblick (das Monster leuchtet), Himmelssturz (hoch hinaus, die Landung trifft) und Letztes Gefecht (ein tödlicher
-     * Schlag lässt ein halbes Herz).
+     * Die Fähigkeiten (seit 3.8.0 Knoten im Baum): ohne einen Punkt in ihrem Knoten geht keine (auch wählen lässt sich keine), der
+     * erste Punkt schaltet sie frei, jeder weitere lässt sie schneller wieder bereit sein; nach dem Einsatz ruhen sie. Sturmlauf (Tempo
+     * II, Sprungkraft), Eiserne Haut (Resistenz II), Zweiter Atem (drei Zehntel Leben, kein Gift mehr), Kampfschrei (Monster geschwächt,
+     * der eigene Wolf stärker), Wirbelschlag (trifft das Monster, nicht den Golem), Adlerblick (das Monster leuchtet), Himmelssturz (hoch
+     * hinaus, die Landung trifft) und Letztes Gefecht (ein tödlicher Schlag lässt ein halbes Herz).
      */
     private static void abilities(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ServerPlayer player = hero(helper, new BlockPos(4, 1, 4), Items.IRON_SWORD);
         List<Entity> spawned = new ArrayList<>();
         try {
-            int last = 0;
+            int last = 1;
             for (HeroAbility ability : HeroAbility.values()) {
                 helper.assertTrue(ability.level() > last && ability.level() <= HeroLevel.MAX_LEVEL, "Stufen der Fähigkeiten: " + ability);
+                helper.assertTrue(ability.skill().ability() == ability && ability.skill().max() > 1, "Knoten der Fähigkeit " + ability);
                 last = ability.level();
             }
-            // wer die erste Fähigkeit bekommt, erfährt es (und bekommt beim Einloggen keinen Hinweis mehr)
+            // wer die erste Fähigkeit lernt, erfährt es (und bekommt beim Einloggen keinen Hinweis mehr)
             player.setData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.HERO_ABILITIES, HeroAbilities.State.NONE);
-            HeroLevel.set(player, with(9));
-            HeroLevel.award(player, HeroLevel.total(10) - HeroLevel.total(9));
-            helper.assertTrue(HeroLevel.of(player).level() == 10 && HeroAbilities.state(player).introduced(),
+            HeroLevel.set(player, with(HeroSkill.SPRINT.level() - 1, HeroLevel.Talent.AGILITY, HeroSkill.SPRINT.need()));
+            helper.assertTrue("level".equals(HeroLevel.blocked(HeroLevel.of(player), HeroSkill.SPRINT)), "Sturmlauf vor seiner Stufe");
+            HeroLevel.set(player, with(HeroSkill.SPRINT.level() + 10, HeroLevel.Talent.AGILITY, HeroSkill.SPRINT.need()));
+            helper.assertTrue(!HeroAbilities.use(player, HeroAbility.SPRINT), "Sturmlauf ohne Punkt in seinem Knoten");
+            helper.assertTrue(!HeroAbilities.select(player, HeroAbility.SKYFALL), "Himmelssturz lässt sich ohne Punkt wählen");
+            helper.assertTrue(HeroLevel.spend(player, HeroSkill.SPRINT) && HeroAbilities.state(player).introduced(),
                     "Mit der ersten Fähigkeit gilt der Held nicht als eingeführt");
-            HeroLevel.set(player, with(9));
-            helper.assertTrue(!HeroAbilities.use(player, HeroAbility.SPRINT), "Sturmlauf vor Stufe 10");
-            helper.assertTrue(!HeroAbilities.select(player, HeroAbility.SKYFALL), "Himmelssturz lässt sich vor seiner Stufe wählen");
-            HeroLevel.set(player, with(10));
-            helper.assertTrue(HeroAbilities.use(player, HeroAbility.SPRINT), "Sturmlauf auf Stufe 10 geht nicht");
+            helper.assertTrue(HeroAbilities.use(player, HeroAbility.SPRINT), "Sturmlauf mit einem Punkt geht nicht");
             MobEffectInstance speed = player.getEffect(MobEffects.SPEED);
             helper.assertTrue(speed != null && speed.getAmplifier() == 1 && player.hasEffect(MobEffects.JUMP_BOOST), "Sturmlauf wirkt nicht: " + speed);
-            helper.assertTrue(HeroAbilities.cooldown(player, HeroAbility.SPRINT) > 0L && !HeroAbilities.use(player, HeroAbility.SPRINT),
-                    "Sturmlauf ruht nicht");
-            helper.assertTrue(!HeroAbilities.use(player, HeroAbility.WAR_CRY), "Kampfschrei vor Stufe 30");
-            HeroLevel.set(player, with(500));
+            long rest = HeroAbilities.cooldown(player, HeroAbility.SPRINT);
+            helper.assertTrue(rest > 0L && !HeroAbilities.use(player, HeroAbility.SPRINT), "Sturmlauf ruht nicht");
+            helper.assertValueEqual(HeroAbility.SPRINT.cooldownTicks(HeroLevel.of(player)), HeroAbility.SPRINT.cooldownTicks(), "Ruhe mit einem Punkt");
+            helper.assertTrue(!HeroAbilities.use(player, HeroAbility.WAR_CRY), "Kampfschrei ohne Punkt");
+            // jeder weitere Punkt: ein Zehntel schneller wieder bereit
+            HeroLevel.set(player, HeroLevel.of(player).with(HeroSkill.SPRINT, 5));
+            helper.assertValueEqual(HeroAbility.SPRINT.cooldownTicks(HeroLevel.of(player)), Math.round(HeroAbility.SPRINT.cooldownTicks() * 0.6f),
+                    "Ruhe mit fünf Punkten");
+            HeroLevel.set(player, allAbilities());
+            HeroAbilities.refresh(player);
             helper.assertTrue(HeroAbilities.select(player, HeroAbility.SKYFALL) && HeroAbilities.state(player).selectedAbility() == HeroAbility.SKYFALL,
                     "Wählen geht nicht");
             // Eiserne Haut, Zweiter Atem
@@ -438,21 +451,82 @@ final class HeroCraftGameTests {
     }
 
     // =====================================================================================
-    // Titel
+    // Die neuen Knoten des Kampfs
     // =====================================================================================
 
-    /** Die Titel: alle fünfzig Stufen hinter dem Unsterblichen, der letzte auf Stufe 500; der Unsterbliche bleibt der letzte Rang. */
-    private static void titles(GameTestHelper helper) {
-        helper.assertTrue(HeroLevel.Title.of(HeroLevel.IMMORTAL_LEVEL) == null && HeroLevel.Title.of(249) == null, "Ein Titel vor Stufe 250");
-        helper.assertTrue(HeroLevel.Title.of(250) == HeroLevel.Title.LIGHTBRINGER && HeroLevel.Title.of(499) == HeroLevel.Title.WORLDKEEPER
-                && HeroLevel.Title.of(HeroLevel.MAX_LEVEL) == HeroLevel.Title.ETERNAL, "Titel je Stufe");
-        int last = HeroLevel.IMMORTAL_LEVEL;
-        for (HeroLevel.Title title : HeroLevel.Title.values()) {
-            helper.assertTrue(title.minLevel() == last + 50, "Titel nicht alle fünfzig Stufen: " + title);
-            last = title.minLevel();
+    /**
+     * Die neuen Knoten (3.8.0): Kampfrausch, Schwertwind und Langer Arm heben Werte; der Drachentöter trifft Bosse härter (nicht aber
+     * einen Zombie), der Berserker erst unter der Hälfte der Lebenspunkte; der Manaschild zahlt einen Teil jedes Treffers mit Mana;
+     * Lernbegierig bringt mehr Heldenerfahrung.
+     */
+    private static void combat(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = hero(helper, new BlockPos(4, 1, 4), Items.AIR);
+        List<Entity> spawned = new ArrayList<>();
+        try {
+            double attackSpeed = player.getAttributeValue(Attributes.ATTACK_SPEED);
+            double sweep = player.getAttributeValue(Attributes.SWEEPING_DAMAGE_RATIO);
+            double reach = player.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE);
+            HeroLevel.set(player, with(HeroLevel.MAX_LEVEL).with(HeroSkill.FRENZY, 10).with(HeroSkill.SWEEP, 10).with(HeroSkill.REACH, 10)
+                    .with(HeroSkill.DRAGONSLAYER, 20).with(HeroSkill.BERSERKER, 20).with(HeroSkill.MANA_SHIELD, 10).with(HeroSkill.LEARNER, 10));
+            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ATTACK_SPEED) - attackSpeed * 1.2) < 1.0e-6, "Kampfrausch: "
+                    + player.getAttributeValue(Attributes.ATTACK_SPEED));
+            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.SWEEPING_DAMAGE_RATIO) - (sweep + 0.6)) < 1.0e-6, "Schwertwind");
+            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) - (reach + 1.0)) < 1.0e-6, "Langer Arm");
+            helper.assertTrue(Math.abs(HeroSkills.dragonslayer(player) - 0.3f) < 1.0e-5f, "Drachentöter mit zwanzig Punkten");
+            // der Berserker: erst unter der Hälfte der Lebenspunkte
+            player.setHealth(player.getMaxHealth());
+            helper.assertTrue(HeroSkills.berserker(player) == 0.0f, "Der Berserker rast bei vollem Leben");
+            player.setHealth(player.getMaxHealth() * 0.4f);
+            helper.assertTrue(Math.abs(HeroSkills.berserker(player) - 0.3f) < 1.0e-5f, "Berserker unter der Hälfte: " + HeroSkills.berserker(player));
+            player.setHealth(player.getMaxHealth());
+            // der Drachentöter trifft den Boss härter, nicht den Zombie (verglichen mit demselben Schlag ohne ihn)
+            LivingEntity zombie = creature(helper, ModEntities.ZOMBIE.get().create(level, EntitySpawnReason.EVENT), new Vec3(4.5, 1.0, 6.5), spawned);
+            LivingEntity boss = creature(helper, net.minecraft.world.entity.EntityTypes.WITHER.create(level, EntitySpawnReason.EVENT),
+                    new Vec3(7.5, 1.0, 6.5), spawned);
+            float zombieSlain = melee(level, player, zombie);
+            float bossSlain = melee(level, player, boss);
+            HeroLevel.set(player, HeroLevel.of(player).with(HeroSkill.DRAGONSLAYER, 0));
+            float zombiePlain = melee(level, player, zombie);
+            float bossPlain = melee(level, player, boss);
+            helper.assertTrue(bossPlain > 0.0f && Math.abs(bossSlain / bossPlain - 1.3f) < 0.02f, "Drachentöter gegen den Boss: " + fmt(bossSlain / bossPlain));
+            helper.assertTrue(zombiePlain > 0.0f && Math.abs(zombieSlain / zombiePlain - 1.0f) < 0.02f, "Drachentöter gegen den Zombie: "
+                    + fmt(zombieSlain / zombiePlain));
+            // der Manaschild: zehn Punkte – ein Fünftel des Treffers zahlt das Mana (vier Mana je Lebenspunkt)
+            player.connection.markClientLoaded();
+            player.getAbilities().invulnerable = false;
+            Mana.set(player, 100.0f);
+            float mana = Mana.get(player);
+            player.setHealth(player.getMaxHealth());
+            player.setInvulnerableTime(0);
+            player.damageCooldownTime = 0;
+            float before = player.getHealth();
+            player.hurtServer(level, level.damageSources().generic(), 10.0f);
+            helper.assertTrue(mana >= 8.0f && Math.abs(before - player.getHealth() - 8.0f) < 0.05f && Math.abs(mana - Mana.get(player) - 8.0f) < 0.05f,
+                    "Manaschild: " + (before - player.getHealth()) + " Leben, " + mana + " → " + Mana.get(player) + " Mana");
+            // Lernbegierig: zehn Punkte – ein Zehntel mehr Heldenerfahrung
+            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(500), HeroLevel.of(player).skills(), 0));
+            int xp = HeroLevel.of(player).experience();
+            HeroLevel.award(player, 100);
+            helper.assertValueEqual(HeroLevel.of(player).experience() - xp, 110, "Lernbegierig mit zehn Punkten");
+            helper.succeed();
+        } finally {
+            spawned.forEach(Entity::discard);
+            leave(helper, player);
         }
-        helper.assertTrue(HeroLevel.Rank.of(HeroLevel.MAX_LEVEL) == HeroLevel.Rank.IMMORTAL, "Der Unsterbliche ist nicht mehr der letzte Rang");
-        helper.assertTrue(new HeroLevel.Hero(HeroLevel.total(300), List.of(), 0).title() == HeroLevel.Title.DRAGONSLAYER, "Der Titel des Helden");
-        helper.succeed();
+    }
+
+    /** Ein Faustschlag des Helden mit fester Wucht – wie viel Leben er nimmt. */
+    private static float melee(ServerLevel level, ServerPlayer player, LivingEntity target) {
+        target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(500.0);
+        if (target.getAttribute(Attributes.ARMOR) != null) {
+            target.getAttribute(Attributes.ARMOR).setBaseValue(0.0);
+        }
+        target.setInvulnerableTime(0);
+        target.damageCooldownTime = 0;
+        target.setHealth(500.0f);
+        float before = target.getHealth();
+        target.hurtServer(level, level.damageSources().playerAttack(player), 10.0f);
+        return before - target.getHealth();
     }
 }

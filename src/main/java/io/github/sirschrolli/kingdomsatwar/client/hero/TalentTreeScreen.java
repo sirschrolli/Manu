@@ -44,11 +44,16 @@ import org.jspecify.annotations.Nullable;
  * Knoten davor genug Punkte, wächst der Ast hinüber, und der neue Knoten tritt aus einem Lichtring hervor. Auch die Namen der Äste und
  * „Ganzer Baum“ richten sich nach dem, was zu sehen ist.
  *
+ * <p>Seit dem großen Talentbaum (3.8.0) ist er das ganze Levelsystem: Jede Heldenstufe bringt einen Punkt (bis Stufe 1000), die Äste
+ * reichen bis zu sieben Knoten weit, und in ihrer Mitte läuft ein Rückgrat aus Fähigkeiten, Heldenkraft und dem, was am Ende des Wegs
+ * wartet. Die stärkeren Knoten öffnen sich erst ab einer Heldenstufe: Hat der Knoten davor genug Punkte, sieht man sie schon – versiegelt,
+ * mit der Stufe darunter, ab der sie sich öffnen.
+ *
  * <p>Beim Öffnen wächst der Baum aus der Mitte nach außen. Die Äste füllen sich mit den Punkten des Vorgängers – ist der nächste Knoten
  * offen, leuchten sie, und ein Funke wandert hinüber. Ein Klick steckt einen Punkt hinein (mit Umschalt fünf), ein neuer Punkt blitzt
  * auf, ein Knoten, der sich öffnet, schickt einen Lichtring aus; was nicht geht, schüttelt den Kopf. Mit gedrückter Maus verschiebt man
  * den Baum, das Mausrad zoomt; „Ganzer Baum“ zeigt alles. Unten führt ein Knopf zurück zum Charakter, ein anderer verteilt den ganzen
- * Baum neu (gegen Silber).
+ * Baum neu (gegen Bronze).
  */
 public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
     // ---------------------------------------------------------------- der Baum (Einheiten des Baums; die Mitte bei 0, y nach unten)
@@ -58,18 +63,22 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
     private static final float START = 130.0f;
     private static final float STEP_V = 52.0f;
     private static final float STEP_H = 58.0f;
-    /** Abstand der beiden Seiten eines Asts und der Äste eines Wegs – senkrecht bzw. waagerecht. */
-    private static final float COL_V = 32.0f;
-    private static final float LANE_V = 70.0f;
-    private static final float COL_H = 40.0f;
-    private static final float LANE_H = 80.0f;
+    /**
+     * Abstand der beiden äußeren Spalten eines Asts (die mittlere liegt dazwischen) und der Äste eines Wegs – senkrecht bzw.
+     * waagerecht (seit 3.8.0 drei Spalten: Meisterschaften, Rückgrat, was dazugehört).
+     */
+    private static final float COL_V = 68.0f;
+    private static final float LANE_V = 110.0f;
+    private static final float COL_H = 84.0f;
+    private static final float LANE_H = 136.0f;
     private static final int NODE = 28;
     private static final int HALF = NODE / 2;
     // ---------------------------------------------------------------- das Fenster
     private static final int HEADER = 40;
     private static final int FOOTER = 34;
     private static final float MAX_ZOOM = 1.8f;
-    private static final Identifier LOCK = KingdomsAtWar.id("hero/tree/lock");
+    /** Das Schloss eines versiegelten Knotens (auch im Charakterfenster und in der Heldenleiste). */
+    static final Identifier LOCK = KingdomsAtWar.id("hero/tree/lock");
     private static final Identifier ROSE = KingdomsAtWar.id("hero/tree/rose");
     private static final Identifier HUB = KingdomsAtWar.id("hero/tree/hub");
 
@@ -113,7 +122,7 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
                     }
                 }
                 // der Name des Asts hinter seinem äußersten Knoten
-                float outer = START + 2.0f * step;
+                float outer = START + (branch.reach() - 1) * step;
                 float lx;
                 float ly;
                 if (vertical) {
@@ -424,8 +433,8 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
             return;
         }
         HeroLevel.Hero hero = HeroLevel.of(player);
-        int cost = HeroLevel.resetCostAll(hero);
-        int spent = hero.spent(HeroLevel.Pot.COMBAT) + hero.spent(HeroLevel.Pot.CRAFT);
+        int cost = HeroLevel.resetCost(hero);
+        int spent = hero.spent();
         boolean affordable = player.hasInfiniteMaterials() || Coins.canAfford(player, cost);
         this.reset.active = spent > 0 && affordable;
         this.reset.setTooltip(Tooltip.create(spent == 0 ? Component.translatable("gui.kingdomsatwar.character.reset.none")
@@ -457,9 +466,9 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         return (Util.getMillis() - this.openedAt) / 1000.0f;
     }
 
-    /** Wie weit der Baum beim Öffnen gewachsen ist – für die Stufe {@code level} (0 die Mitte, 1 die Gabelungen, 2–4 die Knoten). */
+    /** Wie weit der Baum beim Öffnen gewachsen ist – für die Stufe {@code level} (0 die Mitte, 1 die Gabelungen, 2–8 die Knoten). */
     private float grown(int level) {
-        return HeroGui.easeOutCubic(HeroGui.span(this.age(), 0.05f + level * 0.15f, 0.32f + level * 0.15f));
+        return HeroGui.easeOutCubic(HeroGui.span(this.age(), 0.05f + level * 0.1f, 0.32f + level * 0.1f));
     }
 
     // ------------------------------------------------------------------------------------------------ Zeichnen
@@ -528,7 +537,10 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         }
     }
 
-    /** Kopf: „Talentbaum“ und wie er wächst; rechts die freien Punkte beider Töpfe (ein Stern pulsiert, solange welche frei sind). */
+    /**
+     * Kopf: „Talentbaum“ und wie er wächst; rechts die freien Punkte (ein Stern pulsiert, solange welche frei sind) und darunter klein
+     * die Heldenstufe und wie viele Punkte verteilt sind.
+     */
     private void drawHeader(GuiGraphicsExtractor g, HeroLevel.Hero hero, int mouseX, int mouseY) {
         int x = this.left + 16;
         int y = this.top + 11;
@@ -540,16 +552,11 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         g.text(this.font, title, 0, 0, 0xFFFFE7A0, false);
         g.pose().popMatrix();
         int right = this.left + this.width0 - 18;
-        List<Component> pointLines = new ArrayList<>();
-        int widest = 0;
-        for (HeroLevel.Pot pot : HeroLevel.Pot.values()) {
-            boolean craft = pot == HeroLevel.Pot.CRAFT;
-            int unspent = hero.unspent(pot);
-            Component points = unspent > 0 ? Component.translatable(craft ? "gui.kingdomsatwar.character.craft_points" : "gui.kingdomsatwar.character.points",
-                    unspent) : Component.translatable(craft ? "gui.kingdomsatwar.character.craft_points.none" : "gui.kingdomsatwar.character.points.none");
-            pointLines.add(points);
-            widest = Math.max(widest, this.font.width(points) + 11);
-        }
+        int unspent = hero.unspent();
+        Component points = unspent > 0 ? Component.translatable("gui.kingdomsatwar.character.points", unspent)
+                : Component.translatable("gui.kingdomsatwar.character.points.none");
+        Component spent = Component.translatable("gui.kingdomsatwar.tree.level_spent", hero.level(), hero.spent(), hero.earned());
+        int widest = Math.max(this.font.width(points) + 11, Math.round(this.font.width(spent) * 0.75f));
         // die Zeile darunter: so klein, dass sie vor den Punkten endet
         Component subtitle = Component.translatable("gui.kingdomsatwar.tree.subtitle");
         float room = right - widest - 14 - x;
@@ -561,24 +568,22 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         g.text(this.font, subtitle, 0, 0, HeroGui.MUTED, false);
         g.pose().popMatrix();
         float pulse = 0.5f + 0.5f * Mth.sin(HeroGui.seconds() * 4.5f);
-        int row = 0;
-        for (HeroLevel.Pot pot : HeroLevel.Pot.values()) {
-            boolean craft = pot == HeroLevel.Pot.CRAFT;
-            int unspent = hero.unspent(pot);
-            Component points = pointLines.get(row);
-            int ly = y + row * 12;
-            int px = right - this.font.width(points) - 11;
-            HeroGui.text(g, this.font, points, px, ly, unspent > 0 ? HeroGui.GOOD : HeroGui.MUTED);
-            if (unspent > 0) {
-                HeroGui.light(g, HeroGui.GLOW, right - 3.5f, ly + 3.5f, 18.0f, 0.0f, HeroGui.GOLD, 0.25f + 0.35f * pulse);
-                g.text(this.font, "★", right - 7, ly, ARGB.color(Math.round(170 + 85 * pulse), 0xFFE7A0), false);
-            }
-            if (mouseX >= px && mouseX < right + 2 && mouseY >= ly - 1 && mouseY < ly + 10) {
-                g.setTooltipForNextFrame(this.font, this.lines(List.of(Component.translatable("gui.kingdomsatwar.character.spent", hero.spent(pot),
-                        hero.earned(pot)).withStyle(ChatFormatting.GOLD), Component.translatable(craft ? "gui.kingdomsatwar.character.points.hint_craft"
-                        : "gui.kingdomsatwar.character.points.hint").withStyle(ChatFormatting.GRAY))), mouseX, mouseY);
-            }
-            row++;
+        int px = right - this.font.width(points) - 11;
+        HeroGui.text(g, this.font, points, px, y, unspent > 0 ? HeroGui.GOOD : HeroGui.MUTED);
+        if (unspent > 0) {
+            HeroGui.light(g, HeroGui.GLOW, right - 3.5f, y + 3.5f, 18.0f, 0.0f, HeroGui.GOLD, 0.25f + 0.35f * pulse);
+            g.text(this.font, "★", right - 7, y, ARGB.color(Math.round(170 + 85 * pulse), 0xFFE7A0), false);
+        }
+        g.pose().pushMatrix();
+        g.pose().translate(right + 2, y + 13);
+        g.pose().scale(0.75f, 0.75f);
+        g.text(this.font, spent, -this.font.width(spent), 0, HeroGui.MUTED, false);
+        g.pose().popMatrix();
+        if (mouseX >= right - widest && mouseX < right + 2 && mouseY >= y - 1 && mouseY < y + 20) {
+            g.setTooltipForNextFrame(this.font, this.lines(List.of(Component.translatable("gui.kingdomsatwar.character.spent", hero.spent(),
+                    hero.earned()).withStyle(ChatFormatting.GOLD), Component.translatable("gui.kingdomsatwar.character.points.hint", HeroLevel.MAX_LEVEL,
+                    HeroLevel.pointsFor(HeroLevel.MAX_LEVEL)).withStyle(ChatFormatting.GRAY), Component.translatable("gui.kingdomsatwar.tree.capacity",
+                    HeroSkill.capacity()).withStyle(ChatFormatting.DARK_AQUA))), mouseX, mouseY);
         }
     }
 
@@ -617,19 +622,30 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         g.pose().scale(this.zoom, this.zoom);
         g.pose().translate(-this.camX, -this.camY);
         float time = HeroGui.seconds();
-        // hinter jedem Weg ein Nebel in seiner Farbe, hinter jedem Ast ein Hauch der seinen
+        // hinter jedem Weg ein Nebel in seiner Farbe (er wächst mit dem, was man von ihm sieht), hinter jedem Ast ein Hauch der seinen
         for (HeroSkill.Arm arm : HeroSkill.Arm.values()) {
             float k = this.grown(1);
-            boolean used = hero.spent(arm.pot()) > 0;
-            float cx = arm.dx() * (START + STEP_H);
-            float cy = arm.dy() * (START + STEP_V);
-            HeroGui.light(g, HeroGui.GLOW, cx, cy, 330.0f, 0.0f, arm.color(), (used ? 0.16f : 0.1f) * k);
+            boolean used = hero.points(arm) > 0;
+            int reach = 1;
+            for (HeroSkill.Branch branch : arm.branches()) {
+                reach = Math.max(reach, deepest(hero, branch));
+            }
+            float step = arm.dx() == 0 ? STEP_V : STEP_H;
+            float along = START + (reach - 1) * step * 0.5f;
+            HeroGui.light(g, HeroGui.GLOW, arm.dx() * along, arm.dy() * along, 330.0f + (reach - 1) * 70.0f, 0.0f, arm.color(),
+                    (used ? 0.16f : 0.1f) * k);
         }
         for (HeroSkill.Branch branch : HeroSkill.Branch.values()) {
-            // (in der Mitte des Asts – oder an seinem Anfang, solange die Mitte noch verborgen ist)
-            HeroSkill middle = this.mastery(branch);
-            float[] p = POS.get(hero.revealed(middle) ? middle : this.start(branch));
-            HeroGui.light(g, HeroGui.GLOW, p[0], p[1], 120.0f, 0.0f, branch.color(), (hero.points(branch) > 0 ? 0.14f : 0.05f) * this.grown(3));
+            // in der Mitte dessen, was man vom Ast sieht
+            HeroSkill.Arm arm = branch.arm();
+            int deepest = deepest(hero, branch);
+            float step = arm.dx() == 0 ? STEP_V : STEP_H;
+            float along = START + (deepest - 1) * step * 0.5f;
+            float across = ACROSS.get(branch);
+            float bx = arm.dx() * along + (arm.dx() == 0 ? across : 0.0f);
+            float by = arm.dy() * along + (arm.dx() == 0 ? 0.0f : across);
+            HeroGui.light(g, HeroGui.GLOW, bx, by, 120.0f + (deepest - 1) * 34.0f, 0.0f, branch.color(),
+                    (hero.points(branch) > 0 ? 0.14f : 0.05f) * this.grown(3));
         }
         // der Kreis durch die Gabelungen und ein zweiter, weiter draußen (wie auf einem Astrolabium)
         this.orbit(g, HUB_R, 0x60C89A3C, this.grown(1), time * 0.05f);
@@ -638,7 +654,7 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         for (HeroSkill.Arm arm : HeroSkill.Arm.values()) {
             float[] h = HUB_POS.get(arm);
             float grow = this.grown(1);
-            boolean used = hero.spent(arm.pot()) > 0;
+            boolean used = hero.points(arm) > 0;
             float sx = arm.dx() * 30.0f;
             float sy = arm.dy() * 30.0f;
             float ex = Mth.lerp(grow, sx, h[0]);
@@ -713,16 +729,6 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         throw new IllegalStateException(branch.name());
     }
 
-    /** Die Meisterschaft eines Asts (für den Schein in seiner Mitte), sonst sein Anfang. */
-    private HeroSkill mastery(HeroSkill.Branch branch) {
-        for (HeroSkill skill : HeroSkill.values()) {
-            if (skill.branch() == branch && skill.depth() == 2) {
-                return skill;
-            }
-        }
-        return this.start(branch);
-    }
-
     /** Die Kante eines Knotens, die zur Mitte zeigt (unter seiner Zahl, wenn die Zahl zur Mitte hin steht). */
     private float[] inner(HeroSkill.Arm arm, float[] p) {
         float d = HALF - 1.0f + (arm.dy() < 0 ? 9.0f : 0.0f);
@@ -776,19 +782,27 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         g.pose().scale(k, k);
         g.blitSprite(RenderPipelines.GUI_TEXTURED, ROSE, -48, -48, 96, 96);
         g.pose().popMatrix();
-        HeroGui.emblem(g, this.font, hero.rank(), hero.level(), 0.0f, 0.0f, 0.74f * k, Math.min(1.0f, k), 1.0f, false);
+        HeroGui.emblem(g, this.font, hero.level(), 0.0f, 0.0f, 0.74f * k, Math.min(1.0f, k), 1.0f, false);
     }
 
-    /** Eine Gabelung: ein Medaillon mit dem Bild des Wegs, daneben sein Name. */
+    /** Eine Gabelung: ein Medaillon mit dem Bild des Wegs, daneben sein Name; es pulsiert, solange einer seiner Knoten einen Punkt nimmt. */
     private void drawHub(GuiGraphicsExtractor g, HeroLevel.Hero hero, HeroSkill.Arm arm) {
         float[] h = HUB_POS.get(arm);
         float k = HeroGui.easeOutBack(HeroGui.span(this.age(), 0.25f, 0.55f));
         if (k <= 0.01f) {
             return;
         }
-        int unspent = hero.unspent(arm.pot());
+        boolean spendable = false;
+        if (hero.unspent() > 0) {
+            for (HeroSkill skill : HeroSkill.values()) {
+                if (skill.branch().arm() == arm && HeroLevel.blocked(hero, skill) == null) {
+                    spendable = true;
+                    break;
+                }
+            }
+        }
         float pulse = 0.5f + 0.5f * Mth.sin(HeroGui.seconds() * 3.0f + arm.ordinal());
-        HeroGui.light(g, HeroGui.GLOW, h[0], h[1], 58.0f, 0.0f, arm.color(), (0.35f + (unspent > 0 ? 0.15f * pulse : 0.0f)) * k);
+        HeroGui.light(g, HeroGui.GLOW, h[0], h[1], 58.0f, 0.0f, arm.color(), (0.35f + (spendable ? 0.15f * pulse : 0.0f)) * k);
         g.pose().pushMatrix();
         g.pose().translate(h[0], h[1]);
         g.pose().scale(k, k);
@@ -844,20 +858,19 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
     /** Die Hinweise zu Mitte, Gabelungen und Namen der Äste. */
     private void otherTooltips(GuiGraphicsExtractor g, HeroLevel.Hero hero, float mx, float my, int mouseX, int mouseY) {
         if (mx * mx + my * my <= 24.0f * 24.0f) {
-            g.setTooltipForNextFrame(this.font, this.lines(List.of(Component.translatable("gui.kingdomsatwar.character.level", hero.level())
-                    .withStyle(ChatFormatting.GOLD), Component.translatable(hero.rank().translationKey()).withColor(hero.rank().color() & 0xFFFFFF),
-                    Component.translatable("gui.kingdomsatwar.tree.root").withStyle(ChatFormatting.GRAY))), mouseX, mouseY);
+            g.setTooltipForNextFrame(this.font, this.lines(List.of(Component.translatable("gui.kingdomsatwar.character.level.tip", hero.level(),
+                    HeroLevel.MAX_LEVEL).withStyle(ChatFormatting.GOLD), Component.translatable("gui.kingdomsatwar.character.spent", hero.spent(),
+                    hero.earned()).withStyle(ChatFormatting.YELLOW), Component.translatable("gui.kingdomsatwar.tree.root").withStyle(ChatFormatting.GRAY))),
+                    mouseX, mouseY);
             return;
         }
         for (HeroSkill.Arm arm : HeroSkill.Arm.values()) {
             float[] h = HUB_POS.get(arm);
             if (Math.abs(mx - h[0]) <= 18.0f && Math.abs(my - h[1]) <= 18.0f) {
-                boolean craft = arm.pot() == HeroLevel.Pot.CRAFT;
                 g.setTooltipForNextFrame(this.font, this.lines(List.of(Component.translatable(arm.translationKey()).withColor(arm.color() & 0xFFFFFF)
                         .withStyle(ChatFormatting.BOLD), Component.translatable(arm.translationKey() + ".desc").withStyle(ChatFormatting.GRAY),
-                        Component.translatable(craft ? "gui.kingdomsatwar.tree.costs_craft" : "gui.kingdomsatwar.tree.costs_talent")
-                                .withStyle(ChatFormatting.DARK_AQUA), Component.translatable("gui.kingdomsatwar.character.spent", hero.spent(arm.pot()),
-                        hero.earned(arm.pot())).withStyle(ChatFormatting.YELLOW))), mouseX, mouseY);
+                        Component.translatable("gui.kingdomsatwar.tree.arm_points", hero.points(arm)).withStyle(ChatFormatting.YELLOW))),
+                        mouseX, mouseY);
                 return;
             }
         }
@@ -951,7 +964,7 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         float[] p = POS.get(skill);
         float cx = p[0];
         float cy = p[1];
-        float appear = HeroGui.easeOutBack(HeroGui.span(this.age(), 0.3f + skill.depth() * 0.15f, 0.6f + skill.depth() * 0.15f));
+        float appear = HeroGui.easeOutBack(HeroGui.span(this.age(), 0.3f + skill.depth() * 0.1f, 0.6f + skill.depth() * 0.1f));
         if (this.openAt[i] > 0L) {
             // eben erst sichtbar geworden: er tritt aus dem Licht hervor, wenn der Ast bei ihm ankommt
             appear = Math.min(appear, HeroGui.easeOutBack(Mth.clamp((Util.getMillis() - this.openAt[i] - 380L) / 420.0f, 0.0f, 1.0f)));
@@ -961,6 +974,8 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         }
         int rank = hero.rank(skill);
         boolean open = hero.unlocked(skill);
+        // versiegelt (seit 3.8.0): Der Knoten davor hat genug Punkte, aber die Heldenstufe reicht noch nicht
+        boolean sealed = !open && hero.reached(skill);
         boolean full = rank >= skill.max();
         int color = skill.color();
         long now = Util.getMillis();
@@ -981,6 +996,8 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
             HeroGui.light(g, HeroGui.GLOW, cx, cy, 44.0f * appear, 0.0f, HeroGui.GOLD, 0.16f + 0.2f * pulse + 0.2f * hover);
         } else if (open) {
             HeroGui.light(g, HeroGui.GLOW, cx, cy, 36.0f * appear, 0.0f, 0xFFB8B2CC, 0.08f + 0.15f * hover);
+        } else if (sealed) {
+            HeroGui.light(g, HeroGui.GLOW, cx, cy, 36.0f * appear, 0.0f, 0xFFB8904A, 0.07f + 0.15f * hover);
         }
         if (skill == this.focus) {
             float since = (now - this.openedAt) / 1000.0f - 0.8f;
@@ -989,7 +1006,11 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
                 HeroGui.light(g, HeroGui.RING, cx, cy, 30.0f + 34.0f * k, 0.0f, HeroGui.GOLD, (1.0f - k) * 0.9f);
             }
         }
-        String shape = skill.mastery() ? "crest" : "round";
+        if (skill.grand() && (open || sealed)) {
+            // die Großmeisterschaften (seit 3.8.0): ein langsam drehender Strahlenkranz in der Farbe des Asts
+            HeroGui.light(g, HeroGui.RAYS, cx, cy, 54.0f * appear, time * 0.25f + i, color, open ? 0.2f : 0.08f);
+        }
+        String shape = skill.mastery() || skill.grand() ? "crest" : "round";
         String state = !open ? "locked" : full ? "full" : "open";
         g.pose().pushMatrix();
         g.pose().translate(cx + shake, cy);
@@ -1030,9 +1051,15 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
             }
         }
         if (appear > 0.6f) {
-            String text = rank + "/" + skill.max();
-            int textColor = full ? HeroGui.GOLD : rank > 0 ? HeroGui.TEXT : open ? HeroGui.MUTED : 0xFF5A5468;
-            HeroGui.centered(g, this.font, Component.literal(text), cx + 0.5f, cy + HALF * size + 2.0f, textColor, 0.75f);
+            if (sealed && rank == 0) {
+                // versiegelt: darunter die Stufe, ab der er sich öffnet
+                HeroGui.centered(g, this.font, Component.translatable("gui.kingdomsatwar.tree.from_level", skill.level()), cx + 0.5f,
+                        cy + HALF * size + 2.0f, 0xFFC8A45E, 0.75f);
+            } else {
+                String text = rank + "/" + skill.max();
+                int textColor = full ? HeroGui.GOLD : rank > 0 ? HeroGui.TEXT : open ? HeroGui.MUTED : 0xFF5A5468;
+                HeroGui.centered(g, this.font, Component.literal(text), cx + 0.5f, cy + HALF * size + 2.0f, textColor, 0.75f);
+            }
         }
     }
 
@@ -1126,11 +1153,17 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         int rank = hero.rank(skill);
         lines.add(Component.translatable(skill.translationKey()).withColor(skill.color() & 0xFFFFFF).withStyle(ChatFormatting.BOLD)
                 .append(Component.literal("  " + rank + "/" + skill.max()).withStyle(ChatFormatting.YELLOW)));
-        lines.add(Component.translatable(skill.branch().translationKey()).withColor(ARGB.srgbLerp(0.4f, skill.color(), HeroGui.MUTED) & 0xFFFFFF)
-                .append(Component.literal(" · ")).append(Component.translatable(skill.pot() == HeroLevel.Pot.CRAFT ? "gui.kingdomsatwar.tree.costs_craft"
-                        : "gui.kingdomsatwar.tree.costs_talent")));
+        MutableComponent where = Component.translatable(skill.branch().translationKey());
+        if (skill.mastery()) {
+            where.append(Component.literal(" · ")).append(Component.translatable("gui.kingdomsatwar.tree.mastery"));
+        } else if (skill.grand()) {
+            where.append(Component.literal(" · ")).append(Component.translatable("gui.kingdomsatwar.tree.grand"));
+        } else if (skill.ability() != null) {
+            where.append(Component.literal(" · ")).append(Component.translatable("gui.kingdomsatwar.tree.ability"));
+        }
+        lines.add(where.withColor(ARGB.srgbLerp(0.4f, skill.color(), HeroGui.MUTED) & 0xFFFFFF));
         HeroLevel.Talent talent = skill.talent();
-        boolean base = talent != null && !skill.mastery();
+        boolean base = talent != null && !skill.mastery() && !skill.grand();
         lines.add(Component.translatable(base ? talent.translationKey() + ".desc" : skill.translationKey() + ".desc").withStyle(ChatFormatting.GRAY));
         if (talent != null) {
             int points = hero.points(talent);
@@ -1149,9 +1182,16 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
             }
         }
         HeroSkill parent = skill.parent();
-        if (!hero.unlocked(skill) && parent != null) {
-            lines.add(Component.translatable("gui.kingdomsatwar.tree.locked", skill.need(), Component.translatable(parent.translationKey()),
-                    hero.rank(parent), skill.need()).withStyle(ChatFormatting.RED));
+        if (!hero.unlocked(skill)) {
+            if (parent != null && !hero.reached(skill)) {
+                lines.add(Component.translatable("gui.kingdomsatwar.tree.locked", skill.need(), Component.translatable(parent.translationKey()),
+                        hero.rank(parent), skill.need()).withStyle(ChatFormatting.RED));
+            } else {
+                // versiegelt: erst ab einer Heldenstufe
+                lines.add(Component.translatable("gui.kingdomsatwar.tree.sealed", skill.level(), hero.level()).withStyle(ChatFormatting.GOLD));
+                lines.add(Component.translatable("gui.kingdomsatwar.character.goal.experience",
+                        HeroGui.number(Math.max(0, HeroLevel.total(skill.level()) - hero.experience()))).withStyle(ChatFormatting.DARK_GRAY));
+            }
             return lines;
         }
         // was dahinter liegt, bleibt verborgen: nur, ab wie vielen Punkten sich etwas zeigt (je Schwelle einmal)
@@ -1170,16 +1210,44 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         } else if (blocked.equals("full")) {
             lines.add(Component.translatable("gui.kingdomsatwar.tree.full").withStyle(ChatFormatting.GOLD));
         } else {
-            lines.add(Component.translatable(skill.pot() == HeroLevel.Pot.CRAFT ? "gui.kingdomsatwar.character.talent.no_craft"
-                    : "gui.kingdomsatwar.character.talent.no_points").withStyle(ChatFormatting.DARK_GRAY));
+            lines.add(Component.translatable("gui.kingdomsatwar.character.talent.no_points").withStyle(ChatFormatting.DARK_GRAY));
         }
         return lines;
     }
 
-    /** Was die Punkte eines neuen Knotens bringen ("4,5 % Wuchtschlag"). */
+    /** Was die Punkte eines neuen Knotens bringen ("4,5 % Wuchtschlag"; eine Fähigkeit: wie lange sie ruht). */
     static MutableComponent effect(HeroSkill skill, int rank) {
         String key = skill.translationKey() + ".effect";
+        io.github.sirschrolli.kingdomsatwar.hero.HeroAbility ability = skill.ability();
+        if (ability != null) {
+            return Component.translatable("gui.kingdomsatwar.tree.ability_effect", HeroGui.decimal(ability.cooldownTicks(rank) / 20.0));
+        }
         return switch (skill) {
+            // seit 3.8.0
+            case FRENZY -> Component.translatable(key, HeroGui.decimal(rank * HeroSkill.FRENZY_SPEED * 100.0));
+            case SWEEP -> Component.translatable(key, HeroGui.decimal(rank * HeroSkill.SWEEP_RATIO * 100.0));
+            case HERO_MIGHT -> Component.translatable(key, HeroGui.decimal2(rank * HeroSkill.HERO_MIGHT_DAMAGE));
+            case REACH -> Component.translatable(key, HeroGui.decimal2(rank * HeroSkill.REACH_RANGE));
+            case DRAGONSLAYER -> Component.translatable(key, HeroGui.decimal(rank * HeroSkill.DRAGONSLAYER_BONUS * 100.0));
+            case BERSERKER -> Component.translatable(key, HeroGui.decimal(rank * HeroSkill.BERSERKER_BONUS * 100.0));
+            case FIREPROOF -> Component.translatable(key, HeroGui.decimal(rank * HeroSkill.FIREPROOF_BURN * 100.0));
+            case BULWARK -> Component.translatable(key, HeroGui.decimal(rank * HeroSkill.BULWARK_RESIST * 100.0));
+            case HERO_HEART -> Component.translatable(key, HeroGui.decimal(rank * HeroSkill.HERO_HEART_HEALTH / 2.0));
+            case HERO_HIDE -> Component.translatable(key, HeroGui.decimal2(rank * HeroSkill.HERO_HIDE_TOUGHNESS));
+            case IMMORTAL -> Component.translatable(key, HeroLevel.IMMORTAL_MINUTES - HeroSkill.IMMORTAL_STEP * Math.max(0, rank - 1));
+            case LEAP -> Component.translatable(key, HeroGui.decimal(rank * HeroSkill.LEAP_JUMP / 0.42 * 100.0));
+            case STALKER -> Component.translatable(key, HeroGui.decimal(rank * HeroSkill.STALKER_SNEAK / 0.3 * 100.0));
+            case SURE_FOOT -> Component.translatable(key, HeroGui.decimal2(rank * HeroSkill.SURE_FOOT_STEP));
+            case CLARITY -> Component.translatable(key, HeroGui.decimal(rank * HeroSkill.CLARITY_REGEN * 100.0));
+            case HERO_SPIRIT -> Component.translatable(key, rank * HeroSkill.HERO_SPIRIT_MANA, HeroGui.decimal(rank * HeroSkill.HERO_SPIRIT_REGEN * 100.0));
+            case MANA_SHIELD -> Component.translatable(key, HeroGui.decimal(rank * HeroSkill.MANA_SHIELD_SHARE * 100.0));
+            case LEARNER -> Component.translatable(key, HeroGui.decimal(rank * HeroSkill.LEARNER_XP * 100.0));
+            case TOOLCRAFT -> Component.translatable(key, HeroGui.decimal(rank * HeroSkill.TOOLCRAFT_EFFICIENCY));
+            case STONEBREAKER -> Component.translatable(key, HeroGui.decimal(rank * HeroSkill.STONEBREAKER_SPEED * 100.0));
+            case BUILDER -> Component.translatable(key, HeroGui.decimal2(rank * HeroSkill.BUILDER_RANGE));
+            case SWIMMER -> Component.translatable(key, HeroGui.decimal(rank * HeroSkill.SWIMMER_SPEED * 100.0));
+            case DIVER -> Component.translatable(key, HeroGui.decimal(Math.min(100.0, (0.2 + rank * HeroSkill.DIVER_SPEED) * 100.0)));
+            case PAT -> Component.translatable(key);
             case CRITICAL -> Component.translatable(key, HeroGui.decimal(rank * HeroSkill.CRIT_CHANCE * 100.0));
             case BLOODLUST -> Component.translatable(key, HeroGui.decimal(rank * HeroSkill.BLOODLUST_HEAL / 2.0));
             case STEADFAST -> Component.translatable(key, HeroGui.decimal(rank * HeroSkill.STEADFAST_RESIST * 100.0));
@@ -1283,7 +1351,7 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
             this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.CHAIN_PLACE, 0.6f, 0.7f));
             return;
         }
-        int times = this.minecraft.hasShiftDown() ? Math.min(5, Math.min(hero.unspent(skill.pot()), skill.max() - hero.rank(skill))) : 1;
+        int times = this.minecraft.hasShiftDown() ? Math.min(5, Math.min(hero.unspent(), skill.max() - hero.rank(skill))) : 1;
         for (int k = 0; k < times; k++) {
             ClientPacketDistributor.sendToServer(new HeroTalentPayload(skill.ordinal()));
         }

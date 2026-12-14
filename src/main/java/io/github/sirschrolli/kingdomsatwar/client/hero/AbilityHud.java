@@ -75,7 +75,7 @@ public final class AbilityHud {
         if (player == null || mc.gui.hud.isHidden() || player.isSpectator()) {
             return;
         }
-        int level = HeroLevel.of(player).level();
+        HeroLevel.Hero level = HeroLevel.of(player);
         if (HeroAbility.count(level) == 0) {
             return;
         }
@@ -102,7 +102,7 @@ public final class AbilityHud {
         g.blit(RenderPipelines.GUI_TEXTURED, PARTS, x, y, 0.0f, 72.0f, 28, 28, TEX, TEX);
         g.blitSprite(RenderPipelines.GUI_TEXTURED, ability.icon(), x + 2, y + 2, 24, 24, unlocked ? 0xFFFFFFFF : 0xFF4A4458);
         if (rest > 0L) {
-            float part = Mth.clamp((rest - partial) / ability.cooldownTicks(), 0.0f, 1.0f);
+            float part = Mth.clamp((rest - partial) / ability.cooldownTicks(io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.of(player)), 0.0f, 1.0f);
             int h = Mth.ceil(24 * part);
             g.fill(x + 2, y + 26 - h, x + 26, y + 26, ARGB.color(150, 12, 8, 20));
             String seconds = String.valueOf((rest + 19L) / 20L);

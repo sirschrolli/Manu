@@ -141,7 +141,7 @@ public final class HeroAbilities {
 
     /** Wählt die Fähigkeit für die Taste (nur freigeschaltete). */
     public static boolean select(ServerPlayer player, HeroAbility ability) {
-        if (!ability.unlocked(HeroLevel.of(player).level())) {
+        if (!ability.unlocked(HeroLevel.of(player))) {
             return false;
         }
         player.setData(ModAttachments.HERO_ABILITIES, state(player).select(ability));
@@ -158,8 +158,9 @@ public final class HeroAbilities {
             player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.bat.no_ability").withStyle(ChatFormatting.GRAY));
             return false;
         }
-        int level = HeroLevel.of(player).level();
-        if (!ability.unlocked(level)) {
+        HeroLevel.Hero hero = HeroLevel.of(player);
+        if (!ability.unlocked(hero)) {
+            // seit 3.8.0 ein Knoten im Talentbaum
             player.sendOverlayMessage(Component.translatable("hero.kingdomsatwar.ability.locked", Component.translatable(ability.translationKey()),
                     ability.level()).withStyle(ChatFormatting.GRAY));
             return false;
@@ -171,7 +172,7 @@ public final class HeroAbilities {
             return false;
         }
         perform(player, ability);
-        player.setData(ModAttachments.HERO_ABILITIES, state(player).used(ability, player.level().getGameTime() + ability.cooldownTicks()));
+        player.setData(ModAttachments.HERO_ABILITIES, state(player).used(ability, player.level().getGameTime() + ability.cooldownTicks(hero)));
         return true;
     }
 
@@ -181,24 +182,9 @@ public final class HeroAbilities {
         player.setData(ModAttachments.HERO_ABILITIES, new State(state.selected(), List.of(), state.introduced()));
     }
 
-    /** Der Held weiß jetzt, dass es Fähigkeiten gibt (bei der ersten oder beim ersten Einloggen seit 1.11). */
+    /** Der Held weiß jetzt, dass es Fähigkeiten gibt (seit 3.8.0: mit der ersten, die er im Talentbaum lernt). */
     static void introduced(ServerPlayer player) {
         player.setData(ModAttachments.HERO_ABILITIES, state(player).introduce());
-    }
-
-    /**
-     * Wer aus einem älteren Spielstand kommt und schon Fähigkeiten hat (oder Handwerkspunkte), erfährt beim Einloggen einmal,
-     * was es Neues gibt.
-     */
-    @SubscribeEvent
-    static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && !state(player).introduced()
-                && HeroAbility.count(HeroLevel.of(player).level()) > 0) {
-            introduced(player);
-            player.sendSystemMessage(Component.translatable("hero.kingdomsatwar.news_111", Component.keybind("key.kingdomsatwar.character")
-                    .copy().withStyle(ChatFormatting.YELLOW), Component.keybind("key.kingdomsatwar.ability").copy().withStyle(ChatFormatting.YELLOW))
-                    .withStyle(ChatFormatting.GOLD));
-        }
     }
 
     // ------------------------------------------------------------------------------------------------ Wirkungen

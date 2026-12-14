@@ -15,7 +15,7 @@ import net.minecraft.util.Util;
 
 /**
  * Was Charakterfenster, Anzeige und Aufstiegs-Szene gemeinsam zeichnen: die Grafiken (aus tools/hero_gui_textures.py),
- * Farben des dunkelgoldenen Stils, das Rangabzeichen mit Zahl und Licht dahinter und ein paar Bewegungskurven.
+ * Farben des dunkelgoldenen Stils, das Abzeichen des Helden mit Zahl und Licht dahinter und ein paar Bewegungskurven.
  */
 public final class HeroGui {
     public static final Identifier PANEL = sprite("panel");
@@ -53,12 +53,14 @@ public final class HeroGui {
         return KingdomsAtWar.id("hero/" + name);
     }
 
-    public static Identifier emblem(HeroLevel.Rank rank) {
-        return sprite("emblem/" + rank.getSerializedName());
+    /** Das Abzeichen des Helden (seit 3.8.0 eines für alle – bis dahin je Rang eines; es ist das alte des Ritters). */
+    public static Identifier emblem() {
+        return sprite("emblem/knight");
     }
 
-    public static Identifier badge(HeroLevel.Rank rank) {
-        return sprite("badge/" + rank.getSerializedName());
+    /** Das kleine Abzeichen (in der Anzeige oben links). */
+    public static Identifier badge() {
+        return sprite("badge/knight");
     }
 
     /**
@@ -85,50 +87,10 @@ public final class HeroGui {
         return (Util.getMillis() % 3_600_000L) / 1000.0f;
     }
 
-    /**
-     * Die Farbe eines Rangs; die Legende schimmert langsam zwischen Feuergold und Rosé, der Unsterbliche durch alle Farben
-     * des Lichts (Weißgold, Himmelblau, Rosé).
-     */
-    public static int rankColor(HeroLevel.Rank rank) {
-        if (rank == HeroLevel.Rank.LEGEND) {
-            float t = 0.5f + 0.5f * Mth.sin(seconds() * 2.2f);
-            return ARGB.srgbLerp(t, 0xFFFF9A3C, 0xFFFFD27A);
-        }
-        if (rank == HeroLevel.Rank.IMMORTAL) {
-            float t = (seconds() * 0.35f) % 3.0f;
-            int[] colors = {0xFFFFE9A6, 0xFFA8E4FF, 0xFFFFB8E8};
-            int i = (int) t;
-            return ARGB.srgbLerp(HeroGui.easeInOut(t - i), colors[i % 3], colors[(i + 1) % 3]);
-        }
-        return rank.color();
-    }
-
-    /**
-     * Was die Heldenkraft zwischen zwei Stufen dazugibt ("+1 Herz · +0,04 Schaden · +2 Mana") – leer, wenn nichts.
-     */
-    public static Component might(int from, int to) {
-        double hearts = (HeroLevel.levelHealth(to) - HeroLevel.levelHealth(from)) / 2.0;
-        double damage = HeroLevel.levelDamage(to) - HeroLevel.levelDamage(from);
-        int mana = HeroLevel.levelMana(to) - HeroLevel.levelMana(from);
-        double toughness = HeroLevel.levelToughness(to) - HeroLevel.levelToughness(from);
-        net.minecraft.network.chat.MutableComponent line = Component.empty();
-        boolean any = false;
-        if (hearts > 0.0) {
-            line.append(Component.translatable(hearts == 1.0 ? "hero.kingdomsatwar.might.heart" : "hero.kingdomsatwar.might.hearts", decimal(hearts)));
-            any = true;
-        }
-        if (damage > 0.0) {
-            line.append(any ? " · " : "").append(Component.translatable("hero.kingdomsatwar.might.damage", decimal2(damage)));
-            any = true;
-        }
-        if (mana > 0) {
-            line.append(any ? " · " : "").append(Component.translatable("hero.kingdomsatwar.might.mana", mana));
-            any = true;
-        }
-        if (toughness > 0.0) {
-            line.append(any ? " · " : "").append(Component.translatable("hero.kingdomsatwar.might.toughness", decimal(toughness)));
-        }
-        return line;
+    /** Die Farbe der Heldenstufe: ein Gold, das langsam zwischen Feuergold und hellem Gold schimmert (seit 3.8.0 für alle gleich). */
+    public static int levelColor() {
+        float t = 0.5f + 0.5f * Mth.sin(seconds() * 1.6f);
+        return ARGB.srgbLerp(t * 0.6f, HeroLevel.COLOR, 0xFFFFE6A0);
     }
 
     /** Eine Zahl mit bis zu zwei Nachkommastellen (für kleine Schritte wie 0,04), im Deutschen mit Komma. */
@@ -194,22 +156,22 @@ public final class HeroGui {
     // ------------------------------------------------------------------------------------------------ Abzeichen
 
     /**
-     * Das Rangabzeichen mit der Heldenstufe in der Mitte, mittig bei (cx, cy) in {@code scale}-facher Größe (48 Pixel bei
-     * 1), dahinter langsam drehende Strahlen und ein Glühen in der Farbe des Rangs. {@code alpha} blendet alles ein und
-     * aus, {@code numberScale} lässt die Zahl hüpfen.
+     * Das Abzeichen des Helden mit der Heldenstufe in der Mitte, mittig bei (cx, cy) in {@code scale}-facher Größe (48 Pixel bei
+     * 1), dahinter langsam drehende Strahlen und ein goldenes Glühen. {@code alpha} blendet alles ein und aus, {@code numberScale}
+     * lässt die Zahl hüpfen.
      */
-    public static void emblem(GuiGraphicsExtractor g, Font font, HeroLevel.Rank rank, int level, float cx, float cy, float scale, float alpha,
-            float numberScale, boolean light) {
-        emblem(g, font, rank, level, cx, cy, scale, alpha, numberScale, light, 0xFFFFFFFF);
+    public static void emblem(GuiGraphicsExtractor g, Font font, int level, float cx, float cy, float scale, float alpha, float numberScale,
+            boolean light) {
+        emblem(g, font, level, cx, cy, scale, alpha, numberScale, light, 0xFFFFFFFF);
     }
 
-    /** Wie oben, das Abzeichen in {@code tint} getönt (z. B. grau für noch nicht erreichte Ränge). */
-    public static void emblem(GuiGraphicsExtractor g, Font font, HeroLevel.Rank rank, int level, float cx, float cy, float scale, float alpha,
-            float numberScale, boolean light, int tint) {
+    /** Wie oben, das Abzeichen in {@code tint} getönt (z. B. in den Farben des Lichts der Unsterblichkeit). */
+    public static void emblem(GuiGraphicsExtractor g, Font font, int level, float cx, float cy, float scale, float alpha, float numberScale,
+            boolean light, int tint) {
         if (alpha <= 0.01f) {
             return;
         }
-        int color = tint == 0xFFFFFFFF ? rankColor(rank) : ARGB.multiply(rankColor(rank), tint);
+        int color = tint == 0xFFFFFFFF ? levelColor() : ARGB.multiply(levelColor(), tint);
         if (light) {
             float time = seconds();
             float pulse = 0.85f + 0.15f * Mth.sin(time * 2.4f);
@@ -220,7 +182,7 @@ public final class HeroGui {
         g.pose().pushMatrix();
         g.pose().translate(cx, cy);
         g.pose().scale(scale, scale);
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, emblem(rank), -EMBLEM / 2, -EMBLEM / 2, EMBLEM, EMBLEM, ARGB.multiplyAlpha(tint, alpha));
+        g.blitSprite(RenderPipelines.GUI_TEXTURED, emblem(), -EMBLEM / 2, -EMBLEM / 2, EMBLEM, EMBLEM, ARGB.multiplyAlpha(tint, alpha));
         // die Zahl in der Scheibe (die Scheibe sitzt einen Pixel unter der Mitte)
         String text = String.valueOf(level);
         float fit = Math.min(1.0f, 19.0f / Math.max(1, font.width(text)));
