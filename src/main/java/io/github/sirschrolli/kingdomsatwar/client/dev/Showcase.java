@@ -469,6 +469,8 @@ final class Showcase {
                         WildfireShowcase.wildfire(steps);
                     } else if (scene.equals("pfeilmacher")) {
                         FletchingShowcase.fletching(steps);
+                    } else if (scene.equals("fallensteller")) {
+                        TrappingShowcase.trapping(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {

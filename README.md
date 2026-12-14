@@ -8,6 +8,11 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.7.6 – Der Fallensteller.** Mit der **Schlinge** fängt man Hasen, mit der **Kastenfalle** Hasen und Füchse: Karotten locken
+> Hasen, Beeren locken Füchse – den Fuchs, der in der Gegend lebt, und ganz selten einen **Silberfuchs**. Wild kommt nur, wo es ruhig
+> und dunkel ist, am liebsten nachts. Den Fang nimmt man mit – Fleisch und Fell –, oder man lässt ihn lebend laufen. Aus den vier
+> **Fuchsfellen** werden Fellteppiche, und der Gerber im Dorf zahlt gut dafür.
+>
 > **3.7.5 – Der Pfeilmacher.** Vier neue Pfeile: Der **Stahlpfeil** trifft härter, der **Silberpfeil** trifft Untote, Werwesen und
 > Schattenwesen doppelt so hart und lässt sie silbern aufleuchten, nach dem **Widerhakenpfeil** blutet das Ziel – durch jede Rüstung –,
 > und der **Brandpfeil** brennt im Flug, setzt sein Ziel in Brand, und beim Aufprall fängt auch alles daneben Feuer. Man macht sie an
@@ -874,6 +879,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Der Fallensteller** (seit 3.7.6): **Schlinge** (auf Erde, Gras, Sand oder Schnee; fängt Hasen – ein rohes Kaninchen und ein Kaninchenfell, selten eine Hasenpfote; jede fünfte reißt beim Leeren; zwei aus zwei Fäden und einem Stock) und **Kastenfalle** (ein Kasten aus Brettern mit Gitterfenstern und einer Falltür aus Gitter; Köder Karotte, goldene Karotte oder Löwenzahn für Hasen – zwei rohe Kaninchen und ein Fell –, Süß- oder Leuchtbeeren für Füchse – ihr Fell; hinter der Tür sieht man den Fang; aus sechs Brettern, zwei Eisengittern und einem Haken); Wild kommt nur draußen, im Dunkeln und ohne Menschen bis zwölf Blöcke – nachts etwa alle sechs Minuten, am Tag halb so oft; ein Hase, der durch die Schlinge läuft, bleibt hängen, der Mordshase zerreißt sie; welches Tier, sagt die Gegend (Schneehase und Polarfuchs im Schnee, Wüstenhase und Wüstenfuchs in Wüste und Tafelbergen, sonst Feldhase und Rotfuchs, selten der **Silberfuchs**); geduckt mit leerer Hand lässt man den Fang lebend laufen; vier **Fuchsfelle** (Rotfuchs, Silberfuchs, Polarfuchs, Wüstenfuchs) und aus Fell und Leder vier **Fellteppiche**; der Gerber kauft die Felle und verkauft Schlingen und Fallen; Erfolge *Fallensteller* und *Silberfell* | ✅ fertig |
 | **Der Pfeilmacher** (seit 3.7.5): vier Pfeile für Bogen, Armbrust und Spender – **Stahlpfeil** (Grundschaden 3 statt 2, wie „Stärke I“; aus Stahlbarren, Stock und Feder, je vier), **Silberpfeil** (doppelt so hart gegen Untote, Werwesen und Schattenwesen, die danach drei Sekunden silbern leuchten; funkelt im Flug; aus Seesilber), **Widerhakenpfeil** (das Ziel blutet: gut vier Sekunden lang jede Sekunde ein halbes Herz, durch jede Rüstung; Untote und Wesen ohne Blut – Golems, Schleime, Glutgeister … – bluten nicht; vier Pfeile und ein Eisenbarren) und **Brandpfeil** (brennt im Flug, das Ziel brennt acht Sekunden, beim Aufprall fängt alles bis anderthalb Blöcke daneben Feuer, nie der Schütze und nie ein Block; zündet Lagerfeuer, Kerzen und TNT; aufgehoben ein gewöhnlicher Pfeil; vier Pfeile, Kohle und Faden); der Pfeilmacher im Dorf verkauft alle vier; „Unendlichkeit“ gilt nur für gewöhnliche Pfeile; neuer Zustand *Blutung* („… ist verblutet“); Erfolge *Pfeilmacher* und *Silber gegen die Nacht* | ✅ fertig |
 | **Waldbrand** (seit 3.7.4): an **Hitzetagen** im Sommer (etwa jeder vierte Sommertag, fest nach dem Weltsamen; mit Jahreszeiten, ohne Regen) morgens die Warnung im Gespräch, am Nachmittag knapp eine Minute lang ein **Hitzegewitter** – rings um die Spieler schlagen Blitze ein, am liebsten in die höchsten Wipfel, und etwa jeder dritte, der einen Baum trifft, entzündet einen **Brand** (in einer Gegend nur einen); das **Waldfeuer** frisst gewachsenes Laub, Unterholz und die Stämme gewachsener Bäume – bis 28 Blöcke um den Einschlag und sechs Minuten lang, dann brennt es aus; Laub verbrennt, Stämme verkohlen, der Boden wird zu **Brandboden**, über dem Brand steht eine Rauchsäule, die Tiere fliehen; nah an Gebautem (Bretter, Holztüren, Zäune, Betten, Wolle, Glas, Truhen, Fackeln, Laternen, Felder, Wege …) greift es nicht hin, gesetztes Laub (Hecken) brennt nicht; Regen und Wasser löschen, Ausschlagen auch; auf dem Brandboden wächst wieder Gras, das **Weidenröschen** (eine Blume: magenta Farbstoff, Blumentopf, seltsame Suppe) und mit etwas Glück ein Setzling; Erfolge *Der Wald brennt*, *Brandwache* (zwanzig Flammen gelöscht), *Aus der Asche*; `/kaw waldbrand [blitz]` | ✅ fertig |
 | **Seltene Sternbilder** (seit 3.7.3): **achtzehn Sternbilder** – zu den acht kommen Amboss (Eile), Fuchs (Sprungkraft), Einhorn (Regeneration), Rabe (Unsichtbarkeit), Schild (Absorption), Garbe (Sättigung), Feder (Sanfter Fall), Wal (Meereskraft), Schwan (Gunst des Delfins) und Harfe (Held des Dorfes), je Stufe I bis zum Morgen; **selten**: der Himmelskalender jeder Welt zeigt in einer Nacht höchstens zwei, oft eins, manchmal keins – in jedem Lauf von 18 Nächten fünf mit zwei, acht mit einem und fünf ohne, um Neumond eher zwei, um Vollmond eher keins, jedes Sternbild genau einmal; nur die dieser Nacht stehen am Himmel (sie blenden weich ein) und lassen sich durchs Fernrohr finden, in einer leeren Nacht sagt es das Fernrohr nach einer Weile leise; die Sternkarte zeigt alle achtzehn, die dieser Nacht mit goldenem Stern und sanftem Schein, unten, welche heute Nacht am Himmel stehen; das Fernrohr blickt nachts etwas weiter; Erfolg *Sternstunde* (zwei in derselben Nacht), *Sterndeuter* jetzt für alle achtzehn; `/kaw sternbilder [Name\|keins\|kalender]` | ✅ fertig |
@@ -978,6 +984,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Der Fallensteller (3.7.6): das Lager am Waldrand in der Abenddämmerung – die Blockhütte mit rauchendem Schornstein, das Lagerfeuer, die Gerberin; eine leere Schlinge und eine mit einem Feldhasen; zwei offene Kastenfallen mit hochgezogener Gittertür, darin eine Karotte und Beeren als Köder; hinter der Gittertür ein Feldhase, ein Rotfuchs und ein Silberfuchs; ein Fuchs springt freigelassen aus der Falle; im Schnee der Schneehase in der Schlinge und der Polarfuchs in der Falle; in der Wüste der Wüstenhase und der Wüstenfuchs mit seinen großen Ohren; die vier Fellteppiche in der Hütte, an der Wand die Felle in Rahmen; der Laden der Gerberin mit den vier Fuchsfellen (die Maus auf dem Silberfuchsfell)](docs/bilder/fallensteller_3_7_6.jpg)
 ![Der Pfeilmacher (3.7.5): in seiner Werkstatt im Dorf, an der Wand die vier neuen Pfeile in Rahmen, davor der Bognertisch; sein Laden mit Stahl-, Silber-, Widerhaken- und Brandpfeilen (die Maus auf dem Silberpfeil); der gespannte Bogen aus eigener Sicht, unten die vier Pfeile; der Stahlbolzen mit Rabenfedern im Flug; in der Nacht trifft ein Silberpfeil einen Werwolf – er leuchtet silbern auf, Funken stieben; ein Bandit blutet nach den Widerhaken; der Brandpfeil brennt im Flug, und der Brandsatz setzt alle drei Banditen in Brand; in der Dämmerung entzündet ein Brandpfeil ein Lagerfeuer](docs/bilder/pfeilmacher_3_7_5.jpg)
 ![Waldbrand (3.7.4): ein Hitzetag im Sommer – im Gespräch „Die Luft ist heiß und trocken – am Nachmittag droht den Wäldern ein Hitzegewitter“; der Blitz fährt in eine Eiche am Waldrand: „Ein Blitz hat den Wald entzündet!“; von fern die Rauchsäule über dem brennenden Wald; Feuer in den Kronen, Laub verbrennt, Stämme verkohlen auf Brandboden; die Glut in der Nacht; die Hütte am Waldrand bleibt verschont, während ringsum die Bäume brennen; löschen mit dem Wassereimer vor brennendem Gras; am Morgen danach verkohlte Stämme auf Brandboden; das Weidenröschen blüht auf dem Brandboden, ein junger Setzling keimt, ein Strauß in der Hand](docs/bilder/waldbrand_3_7_4.jpg)
 ![Seltene Sternbilder (3.7.3): nur zwei Sternbilder in dieser Nacht – Fuchs und Amboss über den Bäumen; der Wal im Zenit durchs Fernrohr, der Faden füllt sich; gefunden: „Das Sternbild Wal segnet dich bis zum Morgen: Meereskraft“; das Einhorn am Abend, die Harfe in der Nacht und der Fuchs am Morgen durchs Fernrohr; die Sternkarte mit allen achtzehn, die dieser Nacht mit goldenem Stern, der Wal unter der Maus; ein unbekanntes Sternbild dieser Nacht unter der Maus; eine Nacht ohne Sternbild: „Heute Nacht zeigt sich kein Sternbild“](docs/bilder/sternbilder_3_7_3.jpg)
@@ -1215,6 +1222,40 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.7.6: Der Fallensteller
+
+**Schlingen und Kastenfallen.** Man stellt sie dort auf, wo Wild läuft – die Schlinge auf Erde, Gras, Sand oder Schnee, die
+Kastenfalle auf jedem festen Boden – und kommt später wieder:
+
+| Falle | Köder | was hineingeht | was der Fang gibt |
+|---|---|---|---|
+| **Schlinge** | keiner | ein Hase | ein rohes Kaninchen und ein Kaninchenfell, selten eine Hasenpfote; danach ist sie wieder gestellt – jede fünfte reißt dabei |
+| **Kastenfalle** mit Grünzeug | Karotte, goldene Karotte oder Löwenzahn | ein Hase | zwei rohe Kaninchen und ein Kaninchenfell, etwas öfter eine Hasenpfote |
+| **Kastenfalle** mit Beeren | Süßbeeren oder Leuchtbeeren | ein Fuchs | sein Fell |
+
+**Wann Wild kommt.** Nur wo es ruhig ist: draußen (unter Bäumen auch, in Höhlen und Häusern nicht), im Dunkeln (kein Schein von
+Fackeln, Laternen oder Feuer) und ohne Menschen in der Nähe – wer näher als zwölf Blöcke steht, wartet vergebens. Nachts geht etwa alle
+sechs Minuten ein Tier hinein, am Tag halb so oft. Der Köder ist danach jedes Mal weg, die Kastenfalle selbst bleibt heil. Läuft ein Hase
+durch eine Schlinge, bleibt er hängen – nur der Mordshase zerreißt sie.
+
+**Welches Tier.** Das, was in der Gegend lebt: im Schnee der Schneehase und meist der Polarfuchs, in Wüste und Tafelbergen der Wüstenhase
+und der Wüstenfuchs (mit riesigen Ohren), sonst der Feldhase und der Rotfuchs – und ganz selten der **Silberfuchs** (in der Taiga etwa
+jeder zehnte Fuchs, anderswo jeder fünfundzwanzigste). Hinter der Gittertür der Kastenfalle sieht man, wer darin sitzt.
+
+**Nehmen oder laufen lassen.** Ein Rechtsklick nimmt den Fang. Wer sich duckt und die Hand frei hat, lässt das Tier lebend laufen – es
+springt aus der Tür (ein Fuchs zum Zähmen, ein Hase für das Gehege). Baut man eine volle Kastenfalle ab, läuft das Tier davon; aus einer
+vollen Schlinge bekommt man den Fang auch so.
+
+**Fuchsfelle und Fellteppiche.** Es gibt vier Felle: **Fuchsfell**, **Silberfuchsfell**, **Polarfuchsfell** und **Wüstenfuchsfell**.
+Ein Fell und ein Stück Leder ergeben einen **Fellteppich** – das ausgebreitete Fell auf Leder, flach auf dem Boden, der Kopf zeigt dorthin,
+wohin man beim Legen blickt.
+
+**Der Gerber** im Dorf kauft die Felle – am meisten zahlt er für das Silberfuchsfell – und verkauft Schlingen und Kastenfallen; in der
+Truhe seiner Gerberei liegen manchmal Schlingen und ein Fuchsfell. **Herstellen:** zwei Schlingen aus zwei Fäden und einem Stock; die
+Kastenfalle aus sechs Brettern (oben und unten je drei), zwei Eisengittern und einem Haken (in der Mitte: Gitter, Haken, Gitter).
+**Erfolge:** *Fallensteller* (nimm einen Fang aus einer Schlinge oder Kastenfalle) und *Silberfell* (fang einen Silberfuchs in einer
+Kastenfalle).
 
 ### Neu in 3.7.5: Der Pfeilmacher
 
@@ -9076,7 +9117,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    danach blüht das Land), seit 3.7.2 der verborgene Talentbaum (gelevelt wird nur noch dort, und was dahinter liegt, zeigt sich
    erst, wenn man den Knoten davor erforscht hat), seit 3.7.3 die seltenen Sternbilder (achtzehn statt acht – doch in einer Nacht
    stehen höchstens zwei am Himmel), seit 3.7.4 der Waldbrand (an Hitzetagen im Sommer entzünden Blitze die Wälder – danach blüht
-   das Weidenröschen), seit 3.7.5 der Pfeilmacher (Pfeile mit Stahl- oder Silberspitze, mit Widerhaken oder Brandsatz)
+   das Weidenröschen), seit 3.7.5 der Pfeilmacher (Pfeile mit Stahl- oder Silberspitze, mit Widerhaken oder Brandsatz), seit 3.7.6
+   der Fallensteller (Schlingen und Kastenfallen für Fleisch und Felle – selten geht ein Silberfuchs hinein)
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als

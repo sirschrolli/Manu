@@ -37,13 +37,14 @@ import net.neoforged.neoforge.client.model.generators.template.ExtendedModelTemp
  * <ul>
  * <li><b>Schlinge</b> – ein Pflock aus Fichte mit einem Knoten aus Schnur, daran hängt die offene Schlaufe eine Handbreit über dem Boden;
  * hat sie einen Hasen gefangen, sitzt er darin, die Schlaufe straff um den Hals.</li>
- * <li><b>Kastenfalle</b> – Boden, Dach und Rückwand aus Fichtenbrettern, die Seiten aus Drahtgitter, vorn zwei hohe Führungspfosten mit
- * einem Querholz; die Falltür (Gitter in einem Holzrahmen) hängt offen zwischen den Pfosten über der Falle und fällt zu, wenn ein Tier
- * auf das Trittbrett hinten tritt. Darauf liegt der Köder (Karotte mit Kraut oder Beeren auf einem Blatt); hinter der geschlossenen Tür
- * sitzt der Fang. Auf dem Dach ein Tragegriff aus Eisen.</li>
- * <li><b>Der Fang</b> – ein sitzender Hase (lange Ohren, weiße Blume) oder ein stehender Fuchs (helle Brust und Schwanzspitze, beim
- * Rotfuchs und Silberfuchs dunkle Läufe, beim Wüstenfuchs riesige Ohren), aus Quadern gebaut.</li>
- * <li><b>Fellteppich</b> – ein ausgebreitetes Fell, flach auf dem Boden.</li>
+ * <li><b>Kastenfalle</b> – ein länglicher Kasten aus Fichtenbrettern mit einem langen Fenster aus Drahtgitter in jeder Seitenwand, vorn
+ * zwei hohe Führungspfosten mit einem Querholz; die Falltür (Gitter in einem Holzrahmen) ist offen zwischen den Pfosten hochgezogen –
+ * darunter der Eingang – und fällt zu, wenn ein Tier auf das Trittbrett hinten tritt. Darauf liegt der Köder (Karotte mit Kraut oder
+ * Beeren auf einem Blatt); hinter der geschlossenen Tür sitzt der Fang. Auf dem Dach ein Tragegriff aus Eisen.</li>
+ * <li><b>Der Fang</b> – ein sitzender Hase (lange Ohren, in der Falle angelegt, weiße Blume) oder ein liegender Fuchs mit erhobenem
+ * Kopf (helle Brust und Schwanzspitze, beim Rotfuchs und Silberfuchs dunkle Pfoten, beim Wüstenfuchs riesige Ohren), aus Quadern
+ * gebaut.</li>
+ * <li><b>Fellteppich</b> – ein ausgebreitetes Fell auf Leder, flach auf dem Boden.</li>
  * </ul>
  */
 final class TrappingModels {
@@ -66,11 +67,15 @@ final class TrappingModels {
     static final TextureSlot RUG = TextureSlot.create("rug");
 
     /** Höhe von Dach (Unterkante) und Boden (Oberkante) der Kastenfalle. */
-    static final float ROOF = 10.5f;
+    static final float ROOF = 9.0f;
     static final float FLOOR = 1.0f;
-    /** Die Falltür: so hoch; offen hängt sie so weit oben. */
-    static final float DOOR = 9.5f;
-    static final float DOOR_OPEN = ROOF;
+    /** Das Fenster in den Seitenwänden: von … bis. */
+    static final float WINDOW_LOW = 4.5f;
+    static final float WINDOW_HIGH = 7.0f;
+    /** Die Falltür: so hoch; offen ist sie so weit hochgezogen (Unterkante); die Führungspfosten reichen so hoch. */
+    static final float DOOR = 8.0f;
+    static final float DOOR_OPEN = 7.5f;
+    static final float RAILS = 16.0f;
 
     private TrappingModels() {}
 
@@ -129,8 +134,11 @@ final class TrappingModels {
     // Der Fang
     // =====================================================================================
 
-    /** Ein sitzender Hase mit Blick nach Norden (Nase bei z 5,25, Blume bei z 14,75; die Ohren reichen bis 9 hoch). */
-    private static void hare(ExtendedModelTemplateBuilder b, float dy, float dz) {
+    /**
+     * Ein sitzender Hase mit Blick nach Norden (Nase bei z 5,25, Blume bei z 14,75); die Ohren stehen bis 9 hoch – oder liegen angelegt
+     * nach hinten ({@code folded}, in der engen Kastenfalle).
+     */
+    private static void hare(ExtendedModelTemplateBuilder b, float dy, float dz, boolean folded) {
         el(b, 6, 0, 8.5f, 10, 3.5f, 13.5f, dy, dz, d -> d == Direction.DOWN ? LIGHT : FUR);                 // Rumpf
         el(b, 5.5f, 0, 10.5f, 6.5f, 2.5f, 13.5f, dy, dz, all(FUR));                                          // Keulen
         el(b, 9.5f, 0, 10.5f, 10.5f, 2.5f, 13.5f, dy, dz, all(FUR));
@@ -143,44 +151,50 @@ final class TrappingModels {
         el(b, 7.6f, 3.75f, 5.3f, 8.4f, 4.35f, 5.5f, dy, dz, all(EAR));                                      // Nase (rosa)
         el(b, 6.4f, 4.25f, 6.25f, 6.5f, 5.0f, 7.0f, dy, dz, all(DARK));                                     // Augen
         el(b, 9.5f, 4.25f, 6.25f, 9.6f, 5.0f, 7.0f, dy, dz, all(DARK));
-        el(b, 6.75f, 5.5f, 7.25f, 7.75f, 9, 8, dy, dz, d -> d == Direction.NORTH ? EAR : FUR);           // Ohren
-        el(b, 8.25f, 5.5f, 7.25f, 9.25f, 9, 8, dy, dz, d -> d == Direction.NORTH ? EAR : FUR);
+        for (float x : new float[] {6.75f, 8.25f}) {                                                         // Ohren
+            if (folded) {
+                turned(b, x, 5.5f, 7.25f, x + 1, 9, 8, dy, dz, d -> d == Direction.NORTH ? EAR : FUR, x + 0.5f, 5.5f, 7.6f,
+                        Direction.Axis.X, 55);
+            } else {
+                el(b, x, 5.5f, 7.25f, x + 1, 9, 8, dy, dz, d -> d == Direction.NORTH ? EAR : FUR);
+            }
+        }
         el(b, 7.25f, 1.5f, 13.5f, 8.75f, 3, 14.75f, dy, dz, all(LIGHT));                                     // Blume
     }
 
     /**
-     * Ein stehender Fuchs mit Blick nach Norden (Nase bei z 1, Schwanzspitze bei z 15; mit {@code dy} = 1 bleiben die Ohren unter dem
-     * Dach der Falle). Der Wüstenfuchs hat riesige, schräg gestellte Ohren.
+     * Ein Fuchs, der mit erhobenem Kopf liegt (Blick nach Norden, die Vorderpfoten vor sich, der buschige Schwanz rechts am Körper entlang
+     * nach vorn gelegt, die Spitze hell; die Ohren reichen bis 7 hoch). Der Wüstenfuchs hat riesige, schräg gestellte Ohren.
      */
     private static void fox(ExtendedModelTemplateBuilder b, float dy, float dz, boolean fennec) {
-        for (float[] leg : new float[][] {{6.25f, 6.5f}, {8.75f, 6.5f}, {6.25f, 11}, {8.75f, 11}}) {
-            el(b, leg[0], 0, leg[1], leg[0] + 1, 2, leg[1] + 1, dy, dz, all(LEGS));                    // Läufe
-        }
-        el(b, 6, 2, 5.5f, 10, 5.5f, 12.5f, dy, dz, d -> d == Direction.DOWN ? LIGHT : FUR);                 // Rumpf
-        el(b, 6.75f, 2.25f, 5.25f, 9.25f, 5, 5.5f, dy, dz, all(LIGHT));                                     // Brust
-        el(b, 5.75f, 4.25f, 2.5f, 10.25f, 7.5f, 5.75f, dy, dz, d -> d == Direction.DOWN ? LIGHT : FUR);    // Kopf
-        el(b, 5.65f, 4.15f, 2.4f, 10.35f, 5.15f, 4.5f, dy, dz, all(LIGHT));                                // Wangen
-        el(b, 7, 4.25f, 1.25f, 9, 5.75f, 2.5f, dy, dz, d -> d == Direction.UP ? FUR : LIGHT);              // Schnauze
-        el(b, 7.5f, 5.25f, 1.0f, 8.5f, 6.0f, 1.25f, dy, dz, all(DARK));                                     // Nase
-        el(b, 6.5f, 6.25f, 2.4f, 7.5f, 6.75f, 2.5f, dy, dz, all(DARK));                                     // Augen
-        el(b, 8.5f, 6.25f, 2.4f, 9.5f, 6.75f, 2.5f, dy, dz, all(DARK));
+        el(b, 6, 0, 5.5f, 10, 3, 12.5f, dy, dz, d -> d == Direction.DOWN ? LIGHT : FUR);                     // Rumpf
+        el(b, 6.25f, 0, 2.75f, 7.25f, 1, 5.5f, dy, dz, all(LEGS));                                           // Vorderpfoten
+        el(b, 8.75f, 0, 2.75f, 9.75f, 1, 5.5f, dy, dz, all(LEGS));
+        el(b, 6.75f, 0.25f, 5.25f, 9.25f, 2.75f, 5.5f, dy, dz, all(LIGHT));                                  // Brust
+        el(b, 5.75f, 2, 2.5f, 10.25f, 5.25f, 5.75f, dy, dz, d -> d == Direction.DOWN ? LIGHT : FUR);        // Kopf
+        el(b, 5.65f, 1.9f, 2.4f, 10.35f, 2.9f, 4.5f, dy, dz, all(LIGHT));                                   // Wangen
+        el(b, 7, 2, 1.25f, 9, 3.5f, 2.5f, dy, dz, d -> d == Direction.UP ? FUR : LIGHT);                     // Schnauze
+        el(b, 7.5f, 3, 1.0f, 8.5f, 3.75f, 1.25f, dy, dz, all(DARK));                                         // Nase
+        el(b, 6.5f, 4, 2.4f, 7.5f, 4.5f, 2.5f, dy, dz, all(DARK));                                          // Augen
+        el(b, 8.5f, 4, 2.4f, 9.5f, 4.5f, 2.5f, dy, dz, all(DARK));
         if (fennec) {
-            turned(b, 5.25f, 7.25f, 3.75f, 7.25f, 9.5f, 4.25f, dy, dz, d -> d == Direction.NORTH ? EAR : FUR, 6.25f, 7.25f, 4,
+            turned(b, 5.25f, 5, 3.75f, 7.25f, 7.75f, 4.25f, dy, dz, d -> d == Direction.NORTH ? EAR : FUR, 6.25f, 5, 4,
                     Direction.Axis.Z, 18);
-            turned(b, 8.75f, 7.25f, 3.75f, 10.75f, 9.5f, 4.25f, dy, dz, d -> d == Direction.NORTH ? EAR : FUR, 9.75f, 7.25f, 4,
+            turned(b, 8.75f, 5, 3.75f, 10.75f, 7.75f, 4.25f, dy, dz, d -> d == Direction.NORTH ? EAR : FUR, 9.75f, 5, 4,
                     Direction.Axis.Z, -18);
         } else {
-            el(b, 6, 7.5f, 3.75f, 7.5f, 9.25f, 4.5f, dy, dz, d -> d == Direction.NORTH ? EAR : FUR);        // Ohren
-            el(b, 8.5f, 7.5f, 3.75f, 10, 9.25f, 4.5f, dy, dz, d -> d == Direction.NORTH ? EAR : FUR);
+            el(b, 6, 5.25f, 3.75f, 7.5f, 7, 4.5f, dy, dz, d -> d == Direction.NORTH ? EAR : FUR);           // Ohren
+            el(b, 8.5f, 5.25f, 3.75f, 10, 7, 4.5f, dy, dz, d -> d == Direction.NORTH ? EAR : FUR);
         }
-        // der buschige Schwanz hängt nach hinten herab, die Spitze hell
-        turned(b, 7, 3.25f, 12.5f, 9, 5.25f, 14.7f, dy, dz, all(FUR), 8, 5.25f, 12.5f, Direction.Axis.X, 35);
-        turned(b, 7, 3.25f, 14.7f, 9, 5.25f, 15.5f, dy, dz, all(LIGHT), 8, 5.25f, 12.5f, Direction.Axis.X, 35);
+        // der Schwanz: aus dem Rumpf hinten heraus, dann rechts am Körper entlang nach vorn, die Spitze hell
+        el(b, 8, 0.25f, 12.5f, 12, 2.5f, 14.25f, dy, dz, all(FUR));
+        el(b, 10, 0, 7.5f, 12.25f, 2.25f, 12.5f, dy, dz, all(FUR));
+        el(b, 10, 0, 5.75f, 12.25f, 2.25f, 7.5f, dy, dz, all(LIGHT));
     }
 
     private static void prey(ExtendedModelTemplateBuilder b, Prey prey, float dy, float dz) {
         if (prey.hare()) {
-            hare(b, dy, dz);
+            hare(b, dy, dz, true);
         } else if (prey.fox()) {
             fox(b, dy, dz, prey == Prey.DESERT_FOX);
         }
@@ -219,7 +233,7 @@ final class TrappingModels {
             // straff um den Hals des Hasen
             b.element(e -> box(e, 7.8f, 6.6f, 8.35f, 8.2f, 7.5f, 8.65f, all(CORD)));
             plane(b, 5.5f, 1.6f, 8.2f, 10.5f, 6.6f, 8.2f, LOOP, true);
-            hare(b, 0, 0);
+            hare(b, 0, 0, false);
         } else {
             plane(b, 5, 1.5f, 8.5f, 11, 7.5f, 8.5f, LOOP, true);                                             // offen, eine Handbreit hoch
         }
@@ -248,35 +262,35 @@ final class TrappingModels {
         }
         ExtendedModelTemplateBuilder b = builder(slots.toArray(TextureSlot[]::new));
         // Boden, Rückwand und Dach aus Brettern
-        b.element(e -> box(e, 1.5f, 0, 0, 14.5f, FLOOR, 16, all(WOOD)));
-        b.element(e -> box(e, 2.5f, FLOOR, 15, 13.5f, ROOF, 16, all(WOOD)));
-        b.element(e -> box(e, 1.5f, ROOF, 1, 14.5f, ROOF + 1, 16, all(WOOD)));
-        // die Eckpfosten; vorn hoch, als Führung der Falltür, oben ein Querholz
-        b.element(e -> box(e, 1.5f, FLOOR, 15, 2.5f, ROOF, 16, all(POST)));
-        b.element(e -> box(e, 13.5f, FLOOR, 15, 14.5f, ROOF, 16, all(POST)));
-        float top = DOOR_OPEN + DOOR;
-        for (float x : new float[] {1.5f, 13.5f}) {
-            // (in zwei Stücken: höher als ein Block passt eine Seite nicht in die Textur)
-            b.element(e -> box(e, x, FLOOR, 0, x + 1, ROOF + 1, 1, all(POST)));
-            b.element(e -> box(e, x, ROOF + 1, 0, x + 1, top, 1, all(POST)));
+        b.element(e -> box(e, 2, 0, 0, 14, FLOOR, 16, all(WOOD)));
+        b.element(e -> box(e, 3, FLOOR, 15, 13, ROOF, 16, all(WOOD)));
+        b.element(e -> box(e, 2, ROOF, 1, 14, ROOF + 1, 16, all(WOOD)));
+        // die Seitenwände aus Brettern, mit einem langen Fenster aus Drahtgitter
+        for (float x : new float[] {2, 13}) {
+            b.element(e -> box(e, x, FLOOR, 1, x + 1, WINDOW_LOW, 16, all(WOOD)));
+            b.element(e -> box(e, x, WINDOW_HIGH, 1, x + 1, ROOF, 16, all(WOOD)));
+            b.element(e -> box(e, x, WINDOW_LOW, 1, x + 1, WINDOW_HIGH, 3, all(WOOD)));
+            b.element(e -> box(e, x, WINDOW_LOW, 14, x + 1, WINDOW_HIGH, 16, all(WOOD)));
+            plane(b, x + 0.5f, WINDOW_LOW, 3, x + 0.5f, WINDOW_HIGH, 14, MESH, false);
         }
-        b.element(e -> box(e, 1.5f, top, 0, 14.5f, top + 1, 1, all(POST)));
-        // die Seiten aus Drahtgitter
-        plane(b, 2, FLOOR, 1, 2, ROOF, 15, MESH, false);
-        plane(b, 14, FLOOR, 1, 14, ROOF, 15, MESH, false);
+        // vorn zwei hohe Pfosten als Führung der Falltür, oben ein Querholz
+        for (float x : new float[] {2, 13}) {
+            b.element(e -> box(e, x, FLOOR, 0, x + 1, RAILS, 1, all(POST)));
+        }
+        b.element(e -> box(e, 2, RAILS, 0, 14, RAILS + 1, 1, all(POST)));
         // der Tragegriff auf dem Dach und die Stange zum Trittbrett
         b.element(e -> box(e, 6, ROOF + 1, 7.75f, 6.75f, ROOF + 2.75f, 8.25f, all(IRON)));
         b.element(e -> box(e, 9.25f, ROOF + 1, 7.75f, 10, ROOF + 2.75f, 8.25f, all(IRON)));
         b.element(e -> box(e, 6, ROOF + 2.75f, 7.75f, 10, ROOF + 3.25f, 8.25f, all(IRON)));
-        b.element(e -> box(e, 12, ROOF + 1, 2, 12.5f, ROOF + 1.4f, 14, all(IRON)));
+        b.element(e -> box(e, 11.5f, ROOF + 1, 2, 12, ROOF + 1.4f, 14, all(IRON)));
         // das Trittbrett hinten
         b.element(e -> box(e, 4, FLOOR, 10, 12, FLOOR + 0.5f, 14.5f, all(BOARD)));
-        // die Falltür: Gitter in einem Holzrahmen – offen oben zwischen den Pfosten, zu unten
+        // die Falltür: Gitter in einem Holzrahmen – offen hochgezogen zwischen den Pfosten (darunter der Eingang), zu ganz unten
         boolean closed = prey != Prey.NONE;
         float y0 = closed ? FLOOR : DOOR_OPEN;
-        b.element(e -> box(e, 2.5f, y0, 0.25f, 13.5f, y0 + 0.75f, 0.75f, all(WOOD)));
-        b.element(e -> box(e, 2.5f, y0 + DOOR - 0.75f, 0.25f, 13.5f, y0 + DOOR, 0.75f, all(WOOD)));
-        plane(b, 2.5f, y0 + 0.75f, 0.5f, 13.5f, y0 + DOOR - 0.75f, 0.5f, MESH, false);
+        b.element(e -> box(e, 3, y0, 0.25f, 13, y0 + 0.75f, 0.75f, all(WOOD)));
+        b.element(e -> box(e, 3, y0 + DOOR - 0.75f, 0.25f, 13, y0 + DOOR, 0.75f, all(WOOD)));
+        plane(b, 3, y0 + 0.75f, 0.5f, 13, y0 + DOOR - 0.75f, 0.5f, MESH, false);
         // der Köder auf dem Trittbrett
         float bait0 = FLOOR + 0.5f;
         if (bait == Bait.GREENS) {
@@ -300,13 +314,13 @@ final class TrappingModels {
     /** Die Falle im Inventar und in der Hand: offen und leer, etwas kleiner (sie ist mit der offenen Tür höher als ein Block). */
     static ModelTemplate trapItem() {
         return trapBuilder(Bait.NONE, Prey.NONE)
-                .transform(ItemDisplayContext.GUI, t -> t.rotation(30, 225, 0).translation(0, -1.75f, 0).scale(0.5f))
-                .transform(ItemDisplayContext.GROUND, t -> t.translation(0, 3, 0).scale(0.22f))
-                .transform(ItemDisplayContext.FIXED, t -> t.translation(0, -1.5f, 0).scale(0.42f))
-                .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, t -> t.rotation(75, 45, 0).translation(0, 2, 0).scale(0.3f))
-                .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, t -> t.rotation(75, 45, 0).translation(0, 2, 0).scale(0.3f))
-                .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, t -> t.rotation(0, 45, 0).translation(0, -1, 0).scale(0.32f))
-                .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, t -> t.rotation(0, 225, 0).translation(0, -1, 0).scale(0.32f))
+                .transform(ItemDisplayContext.GUI, t -> t.rotation(30, 225, 0).translation(0, -0.75f, 0).scale(0.56f))
+                .transform(ItemDisplayContext.GROUND, t -> t.translation(0, 3, 0).scale(0.24f))
+                .transform(ItemDisplayContext.FIXED, t -> t.translation(0, -0.5f, 0).scale(0.46f))
+                .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, t -> t.rotation(75, 45, 0).translation(0, 2, 0).scale(0.33f))
+                .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, t -> t.rotation(75, 45, 0).translation(0, 2, 0).scale(0.33f))
+                .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, t -> t.rotation(0, 45, 0).translation(0, 3.5f, 0).scale(0.28f))
+                .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, t -> t.rotation(0, 225, 0).translation(0, 3.5f, 0).scale(0.28f))
                 .build();
     }
 
@@ -371,14 +385,14 @@ final class TrappingModels {
         Identifier item = trapItem().createWithSuffix(trap, "_item", trapTextures(Prey.NONE), blocks.modelOutput);
         blocks.itemModelOutput.accept(trap.asItem(), ItemModelUtils.plainModel(item));
 
-        // die Fellteppiche (im Inventar flach liegend wie die Teppiche von Minecraft)
+        // die Fellteppiche (als Gegenstand das Bild des Teppichs – mit dem Leder darunter, so unterscheidet er sich vom Fell)
         for (var holder : Trapping.rugs()) {
             PeltRugBlock rug = holder.get();
             Material texture = tex(holder.getId().getPath());
             Identifier model = rug().create(rug, new TextureMapping().put(RUG, texture).put(TextureSlot.PARTICLE, texture), blocks.modelOutput);
             blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(rug, BlockModelGenerators.plainVariant(model))
                     .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
-            blocks.itemModelOutput.accept(rug.asItem(), ItemModelUtils.plainModel(model));
+            blocks.registerSimpleItemModel(rug.asItem(), blocks.createFlatItemModelWithBlockTexture(rug.asItem(), rug));
         }
     }
 

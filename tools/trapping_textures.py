@@ -204,6 +204,30 @@ RUG = [
 ]
 
 
+LEATHER = {"base": (132, 88, 54), "rim": (94, 60, 36), "stitch": (206, 172, 120)}
+
+
+def rug(palette: dict) -> Image.Image:
+    """Der Teppich: das ausgebreitete Fell auf einem Stück Leder mit gerundeten Ecken (dunkler Rand, helle Stiche)."""
+    img = Image.new("RGBA", (16, 16), CLEAR)
+    rnd = random.Random(41)
+    for x in range(16):
+        for y in range(16):
+            v = abs((x - 7.5) / 7.9) ** 3 + abs((y - 7.5) / 7.9) ** 3
+            if v > 1.0:
+                continue
+            if v > 0.78:
+                color = LEATHER["rim"]
+            elif 0.5 < v < 0.62 and (x + y) % 2 == 0:
+                color = LEATHER["stitch"]
+            else:
+                n = rnd.uniform(-0.05, 0.05)
+                color = tuple(max(0, min(255, round(c * (1 + n)))) for c in LEATHER["base"])
+            img.putpixel((x, y), color + (255,))
+    img.alpha_composite(art(RUG, palette))
+    return img
+
+
 def art(rows: list[str], palette: dict) -> Image.Image:
     img = Image.new("RGBA", (len(rows[0]), len(rows)), CLEAR)
     for y, row in enumerate(rows):
@@ -230,7 +254,7 @@ def build(put: Callable[[str, Image.Image], None]) -> None:
     put("block/snare_loop", loop())
     put("item/snare", art(SNARE_ICON, SNARE_PALETTE))
     for name, palette in PELTS.items():
-        put(f"block/{name}_rug", art(RUG, palette))
+        put(f"block/{name}_rug", rug(palette))
         put(f"item/{name}_pelt", art(RUG, palette))
 
 

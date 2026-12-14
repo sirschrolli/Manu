@@ -1644,3 +1644,54 @@ brennende Banditen, ein Lagerfeuer in der Dämmerung).
 
 Nebenbei: `vampire_bat_sun` wartet jetzt, bis der Schatten unter dem neuen Dach angekommen ist (bei voller Last rechnet das Licht
 manchmal länger als eine Sekunde nach), statt fest eine Sekunde.
+
+## Der Fallensteller (3.7.6)
+
+**Wann Wild kommt** (`trapping/Traps`): Schlinge und Kastenfalle ticken zufällig, aber nur, solange sie leer (und die Falle beködert)
+sind. Bei jedem Zufallstakt prüft `Traps.quiet`: Blocklicht unter 8 (kein Fackelschein), Himmelslicht ab 8 (draußen – unter Laub reicht
+es, in Höhlen und Häusern nicht; im Nether und End gibt es keins) und kein Spieler außer Zuschauern näher als 12 Blöcke. Dann geht mit
+`Traps.lucky` nachts (`isDarkOutside`) eins von 5, am Tag eins von 10 hinein – bei drei Zufallstakten je Takt etwa alle sechs bzw. zwölf
+Minuten. `Traps.hand` legt den Fang ins Inventar (was nicht passt, fällt zu Boden) und verleiht `adventure/trapper`, bei einem
+Silberfuchs auch `adventure/silver_fox`; `Traps.caught` (auch beim Freilassen) nur die Erfolge.
+
+**Der Fang** (`trapping/Prey`, im Blockzustand `prey`): `field_hare`, `snow_hare`, `desert_hare`, `red_fox`, `silver_fox`,
+`arctic_fox`, `desert_fox` – Hasen nach dem Biom (`WildAnimals.snowy` oder `#spawns_white_rabbits` Schneehase, `FarmAnimals.warm`, Wüste
+oder Tafelberge Wüstenhase, sonst Feldhase), Füchse wie die wilden Füchse (`WildFox.breedFor`: im Schnee 85 % Polarfuchs, in Wüste und
+Tafelbergen der Wüstenfuchs, in der Taiga 10 % Silberfuchs, sonst 4 %). `loot` gibt bei Hasen rohe Kaninchen und ein Kaninchenfell (die
+Pfote mit eins zu `FOOT`), bei Füchsen ihr Fell; `release` setzt einen `Hare` bzw. `WildFox` mit der passenden Rasse vor die Falle (ist
+dort kein Platz, darüber).
+
+**Schlinge** (`trapping/SnareBlock`, `snare`): `facing` und `prey` (nur Hasen); ohne Kollision, sofort abgebaut; hält sich nur auf
+`#substrate_overworld` (Erde, Gras, Moos, Schlamm), `#sand` und `#snow` mit fester Oberseite. Läuft ein echter `Hare` hindurch
+(`entityInside`), bleibt er hängen – der Mordshase zerreißt sie (übrig bleibt ein Faden), Hasen mit Namen, an der Leine und Junge
+nicht. Rechtsklick: ein Kaninchen, ein Fell, Pfote 1/20; danach reißt sie zu 1/5 (Meldung im Aktionsbalken), sonst ist sie wieder
+gestellt. Wer eine volle Schlinge abbaut, bekommt den Fang dazu (nicht im Kreativmodus).
+
+**Kastenfalle** (`trapping/AnimalTrapBlock`, `animal_trap`): `facing`, `bait` (`none`, `greens` – `#rabbit_food`; `berries` –
+`#fox_food`) und `prey`. Köder geht nur in eine leere Falle ohne Köder (einer wird verbraucht). `spring`: Grünzeug fängt den Hasen,
+Beeren den Fuchs der Gegend; der Köder ist weg, die Tür fällt (Klang der Eisenfalltür). Rechtsklick: Hase zwei Kaninchen und ein
+Fell (Pfote 1/10), Fuchs sein Fell; geduckt mit leerer Hand `release`. Abbauen einer vollen Falle lässt das Tier frei. Mit der Axt.
+
+**Felle und Teppiche** (`registry/Trapping`): `fox_pelt`, `silver_fox_pelt` (ungewöhnlich), `arctic_fox_pelt`, `desert_fox_pelt`; je
+ein `PeltRugBlock` (`fox_rug` …, wie ein Teppich: 1 Pixel hoch, braucht etwas darunter, `facing` nach dem Blick) aus Fell und Leder.
+Der Gerber (`VillageTrades`, `TANNER`) kauft die Felle für 5, 6, 8 und 27 Bronze (vor Rabatt) und verkauft 2 Schlingen für 4 und eine
+Falle für 18 Bronze; in der Gerbereitruhe auch Schlingen und ein Fuchsfell. Rezepte: 2 Fäden und ein Stock → 2 Schlingen; Bretter,
+Eisengitter und Haken (`PPP`/`BHB`/`PPP`) → Kastenfalle.
+
+**Modelle** (`datagen/TrappingModels`, alle nach Norden, gedreht über `facing`): die Schlinge mit Pflock, Knoten und der Schlaufe als
+beidseitige Fläche (straff um den Hals des Hasen, wenn einer darin sitzt); die Kastenfalle mit Brettern, Gitterfenstern in den
+Seitenwänden, zwei hohen Führungspfosten und der Falltür (offen hochgezogen, zu unten), Trittbrett, Köder und Fang aus Quadern
+(sitzender Hase mit angelegten Ohren, liegender Fuchs; der Wüstenfuchs mit gedrehten großen Ohren). Zehn Modelle für die Falle (offen
+ohne Köder, mit Grünzeug, mit Beeren; zu mit jedem der sieben Fänge) und ein eigenes für Inventar und Hand (die offene Falle, kleiner
+gehalten – mit den Pfosten ist sie höher als ein Block). Die Bilder (Fell und helles Fell je Tier, das
+Gitter, Köder, Schnur und Schlaufe, Felle, Teppiche auf Leder, die Schlinge als Gegenstand) zeichnet `tools/trapping_textures.py`.
+
+Erfolge `adventure/trapper` (*Fallensteller*) und `adventure/silver_fox` (*Silberfell*, ein Ziel). Spieltests: `traps_snare` (hält
+auf Gras, nicht auf Stein; ein Feldhase bleibt hängen, der Mordshase zerreißt sie und lässt Schnur zurück; der Fang gibt ein Kaninchen
+und ein Fell und „Fallensteller“), `traps_box` (die Waren des Gerbers; eine Karotte wird Köder, ein zweiter Köder passt nicht dazu;
+Grünzeug fängt einen Hasen – zwei Kaninchen und ein Fell –, Beeren einen Fuchs, der geduckt mit seinem Fell davonläuft; ein
+Silberfuchs gibt sein Fell und „Silberfell“) und `traps_quiet` (kein Wild neben einer Fackel, in einer Steinhütte oder neben einem
+Spieler; draußen im Dunkeln geht in 400 Zufallstakten ein Hase in die Falle – geprüft, wenn kein anderer Test jemanden in die Nähe
+gestellt hat). Unter der Testfläche ist übrigens nur Luft über Barrieren: wer unten dicht braucht, setzt selbst einen Boden.
+Vorführung: `fallensteller` (das Lager am Waldrand, Köder, Fang hinter der Gittertür, ein Fuchs läuft frei, Teppiche in der Hütte,
+der Laden, Fenster und Hand, die Dämmerung; dann ein Schneefeld und eine Wüste je 400 Blöcke entfernt – jedes mit eigenem Horizont).

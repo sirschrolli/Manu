@@ -31,7 +31,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Die Kastenfalle (seit 3.7.6): ein Drahtkäfig auf einem Holzboden mit einer Falltür aus Gitter. Mit Grünzeug als Köder (Karotte, goldene
+ * Die Kastenfalle (seit 3.7.6): ein Kasten aus Brettern mit Gitterfenstern und einer Falltür aus Gitter. Mit Grünzeug als Köder (Karotte, goldene
  * Karotte, Löwenzahn) lockt sie Hasen, mit Beeren (Süßbeeren, Leuchtbeeren) Füchse – den Fuchs, der in der Gegend lebt, selten den
  * Silberfuchs. Ist es ruhig ({@link Traps#quiet}), geht früher oder später ein Tier hinein und die Tür fällt zu. Rechtsklick nimmt den
  * Fang (ein Hase gibt zwei rohe Kaninchen und ein Fell, ein Fuchs sein Fell), geduckt mit leerer Hand lässt man ihn lebend frei. Die
@@ -60,7 +60,7 @@ public class AnimalTrapBlock extends HorizontalDirectionalBlock {
     public static final EnumProperty<Prey> PREY = EnumProperty.create("prey", Prey.class);
     /** Eine Hasenpfote gibt es mit einer Chance von eins zu so viel. */
     public static final int FOOT = 10;
-    private static final Map<Direction, VoxelShape> SHAPES = Shapes.rotateHorizontal(Block.box(1.5, 0.0, 0.0, 14.5, 10.5, 16.0));
+    private static final Map<Direction, VoxelShape> SHAPES = Shapes.rotateHorizontal(Block.box(2.0, 0.0, 0.0, 14.0, 10.0, 16.0));
 
     public AnimalTrapBlock(Properties properties) {
         super(properties);
