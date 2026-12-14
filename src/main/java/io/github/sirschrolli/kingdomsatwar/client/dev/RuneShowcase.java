@@ -141,7 +141,8 @@ final class RuneShowcase {
                 player.getInventory().clearContent();
                 player.getInventory().setItem(0, RuneEffects.inscribe(new ItemStack(Items.DIAMOND_SWORD), Rune.KENAZ));
                 player.getInventory().setSelectedSlot(0);
-                Mob zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+                // der eigene Wiedergänger (ein Zombie von Minecraft würde beim Betreten der Welt durch ihn ersetzt)
+                Mob zombie = io.github.sirschrolli.kingdomsatwar.registry.ModEntities.ZOMBIE.get().create(level, EntitySpawnReason.COMMAND);
                 if (zombie != null) {
                     Vec3 at = v(0.0, 1.0, 4.2);
                     zombie.snapTo(at.x, at.y, at.z, 180.0f, 0.0f);

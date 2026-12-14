@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.gametest;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.Runes;
 import io.github.sirschrolli.kingdomsatwar.rune.Rune;
 import io.github.sirschrolli.kingdomsatwar.rune.RuneEffects;
@@ -212,9 +213,10 @@ final class RuneGameTests {
         kenaz.setItemSlot(EquipmentSlot.MAINHAND, runed(Items.IRON_SWORD, Rune.KENAZ));
         plain.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
         isa.setItemSlot(EquipmentSlot.MAINHAND, runed(Items.IRON_SWORD, Rune.ISA));
-        Mob husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(1, 1, 6));
-        Mob control = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(4, 1, 6));
-        Mob pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(7, 1, 6));
+        // die eigenen Arten: Wüstenzombies und Schweine von Minecraft werden beim Betreten der Welt ersetzt
+        Mob husk = helper.spawnWithNoFreeWill(ModEntities.HUSK.get(), new BlockPos(1, 1, 6));
+        Mob control = helper.spawnWithNoFreeWill(ModEntities.HUSK.get(), new BlockPos(4, 1, 6));
+        Mob chilled = helper.spawnWithNoFreeWill(EntityTypes.WITHER_SKELETON, new BlockPos(7, 1, 6));
         for (Mob target : List.of(husk, control)) {
             for (EquipmentSlot slot : ARMOR_SLOTS) {
                 target.setItemSlot(slot, ItemStack.EMPTY);
@@ -233,17 +235,17 @@ final class RuneGameTests {
             float before = husk.getHealth();
             husk.hurtServer(level, level.damageSources().mobAttack(kenaz), 4.0f);
             control.hurtServer(level, level.damageSources().mobAttack(plain), 4.0f);
-            pig.hurtServer(level, level.damageSources().mobAttack(isa), 1.0f);
+            chilled.hurtServer(level, level.damageSources().mobAttack(isa), 1.0f);
             float extra = (before - husk.getHealth()) - (before - control.getHealth());
             helper.assertTrue(extra > 1.8f && extra < 2.1f, "Kenaz trifft Untote nicht härter: " + extra);
             helper.assertTrue(husk.isOnFire(), "Kenaz setzt nicht in Brand");
             helper.assertFalse(control.isOnFire(), "Ein schlichtes Schwert setzt in Brand");
-            MobEffectInstance slow = pig.getEffect(MobEffects.SLOWNESS);
+            MobEffectInstance slow = chilled.getEffect(MobEffects.SLOWNESS);
             helper.assertTrue(slow != null && slow.getAmplifier() == 1, "Isa macht nicht langsam");
             // Dornen zählen nicht
-            Mob thorny = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(7, 1, 4));
+            Mob thorny = helper.spawnWithNoFreeWill(ModEntities.HUSK.get(), new BlockPos(7, 1, 4));
             thorny.setItemSlot(EquipmentSlot.MAINHAND, runed(Items.IRON_SWORD, Rune.KENAZ));
-            Mob far = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(1, 1, 4));
+            Mob far = helper.spawnWithNoFreeWill(ModEntities.HUSK.get(), new BlockPos(1, 1, 4));
             far.hurtServer(level, level.damageSources().thorns(thorny), 2.0f);
             helper.assertFalse(far.isOnFire(), "Dornen setzen mit Kenaz in Brand");
             helper.succeed();
@@ -255,7 +257,7 @@ final class RuneGameTests {
         floor(helper);
         ServerPlayer player = BiomeBeastGameTests.survivor(helper, new BlockPos(4, 1, 2), 0.0f);
         player.setGameMode(GameType.SURVIVAL);
-        Mob husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(4, 1, 5));
+        Mob husk = helper.spawnWithNoFreeWill(ModEntities.HUSK.get(), new BlockPos(4, 1, 5));
         try {
             player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
             int plain = NeoForge.EVENT_BUS.post(new LivingExperienceDropEvent(husk, player, 10)).getDroppedExperience();
