@@ -459,6 +459,8 @@ final class Showcase {
                         CursedItemShowcase.cursed(steps);
                     } else if (scene.equals("sternbilder")) {
                         StargazingShowcase.stargazing(steps);
+                    } else if (scene.equals("finsternis")) {
+                        EclipseShowcase.eclipse(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {

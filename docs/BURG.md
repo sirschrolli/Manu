@@ -1386,3 +1386,39 @@ Mitte, Zielen in die Mitte trifft, 12° daneben nicht, die Stunden, weit genug a
 Morgen, die zweite nur auf die Karte, keiner doppelt, eine neue Nacht, beide Erfolge), `constellation_watch` (erst nach 40 Takten,
 Abschweifen und Wechseln setzen zurück, mit Fernrohr am Auge die Werte des Himmels am Ort) und `constellation_chart` (Rezept, Truhe der
 Sterndeuter, Aufschlagen). Vorführung: `sternbilder`.
+
+## Sonnenfinsternis (3.7.0)
+
+**Wann** (`sky/Eclipse`): `scheduled(seed, tag)` – nur an Neumondtagen (Tag mod 8 = 4, so liegt sie nie auf einem Blutmond, der am
+Vollmond kommt), ab Tag 10, aus Samen und Woche gestreut jeder vierte. Der Lauf hängt an der Tageszeit: Teilphase 3200–4400 (9:12 bis
+10:24 Uhr), ganz verdeckt 4400–5600 (bis 11:36 Uhr), Teilphase bis 6800 (12:48 Uhr). `coverage` steigt und fällt dazwischen
+gleichmäßig; die Dunkelheit ist `coverage`⁴ – das Licht sinkt erst, wenn fast alles verdeckt ist. `/kaw finsternis [an|aus]` ruft eine
+für heute (vor 11:36 Uhr) oder morgen herbei.
+
+**Die Welt in der Finsternis** ist eine eigene Schicht der Umgebungswerte, gebaut wie Minecrafts Wetter (`WeatherAttributes`): Ein Mixin
+(`EnvironmentAttributeSystemMixin`, am Ende von `addDynamicLayers`) hängt für die Oberwelt – auf dem Server wie im Spiel – je Wert eine
+zeitabhängige Schicht an, die die Abwandlung `Eclipse.DARKNESS` mit der Dunkelheit einblendet (`stateChangeLerp`; Ja/Nein-Werte kippen
+bei halber Dunkelheit): Himmel mal tiefem Blau, Dunst und Wolken wie nachts, `SKY_LIGHT_LEVEL` auf 4 (wie nachts – `skyDarken` steigt,
+draußen ist es dunkel, Monster erscheinen), Himmelslichtfarbe und -faktor wie nachts, Sterne (`STAR_BRIGHTNESS` mindestens 0,42),
+`MONSTERS_BURN` aus, Augenblüten offen, Knarze wach, Bienen im Stock, Glühwürmchenbusch zirpt. Der Server rechnet die Dunkelheit aus
+Samen und Uhr, das Spiel aus dem Tag, den ihm der Server sagt (`EclipsePayload`, bei Anmeldung, Weltwechsel und wenn sich etwas
+ändert), und seiner eigenen Uhr.
+
+**Der Lauf** (`LevelTickEvent`, jede Sekunde): morgens die Meldung der Sterndeuter, um 9:12 „Der Mond schiebt sich vor die Sonne …“,
+um 10:24 der Titel „Sonnenfinsternis“ mit tiefem Leuchtfeuerklang, wer dabei ist, wird Zeuge, und um jeden Spieler erwachen bis zu drei
+Monster (`awaken`: 16–32 Blöcke weit, unter freiem Himmel, von der Art, die dort nachts umgeht, nicht auf friedlich, höchstens acht in
+der Nähe; während der Finsternis alle fünf Sekunden eines nach). Um 11:36 „Die Sonne kehrt zurück“ und der Erfolg
+`adventure/eclipse` für jeden Zeugen, der lebt; wer in der Finsternis zehn Monster besiegt, `adventure/eclipse_hunter`. In
+`CanPlayerSleepEvent` legt sich niemand schlafen (Minecrafts Bettregel ließe es im Dunkeln zu).
+
+**Am Himmel** (`client/sky/EclipseSky`, `RenderLevelStageEvent.AfterSky`, im Raum der Sonne): Ein Mondquadrat (halbe Größe 9,5,
+der helle Kern der Sonne 7,5) zieht schräg über die Sonne; gezeichnet wird nur der Teil, der vor dem Kern steht – vor dem hellen Himmel
+bleibt der Mond unsichtbar, die Sonne wird zu einer Sichel. Kurz vor und nach der vollen Verdeckung funkelt die letzte Ecke (ein
+Achtstern und ein Schein: der Diamantring); ganz verdeckt steht die Korona hinter dem schwarzen Mond – ein bleicher, sacht atmender
+Schein, ein hellerer Ring und 14 feine Strahlen, die sich langsam drehen (additiv wie der Schein der Sternbilder). Bei Regen
+verblasst alles mit der Sonne.
+
+Spieltests `eclipse_schedule` (nur an Neumondtagen, nicht vor Tag 10, gut ein Viertel, nie mit dem Blutmond), `eclipse_curve` (vorher
+und nachher nichts, halb verdeckt, eine Stunde ganz, symmetrisch, das Licht sinkt spät), `eclipse_world` (mit herbeigerufener Finsternis
+und Testuhr: Himmelslicht wie nachts, Untote brennen nicht, Sterne, draußen dunkel, kein Schlaf, nicht im Nether, danach wie vorher)
+und `eclipse_awaken` (Monster erwachen 16–32 Blöcke weit, wenn Monster erscheinen dürfen). Vorführung: `finsternis`.

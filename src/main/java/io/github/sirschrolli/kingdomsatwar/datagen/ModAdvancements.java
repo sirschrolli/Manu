@@ -1241,6 +1241,12 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("adventure/blood_moon_hunter", "adventure/blood_moon", vanilla(Items.NETHERITE_SWORD)).challenge().when("hunted", p -> granted())
                 .text("Under a Red Sky", "Unter rotem Himmel", "Defeat 25 monsters during a single blood moon",
                         "Besiege in einer einzigen Blutmondnacht 25 Monster");
+        // die Sonnenfinsternis (3.7.0): sie erleben; in ihr zehn Monster besiegen (beides meldet die Finsternis selbst)
+        node("adventure/eclipse", "adventure/root", vanilla(Items.CLOCK)).when("witnessed", p -> granted())
+                .text("Broad Daylight", "Am helllichten Tag", "Live through a solar eclipse", "Erlebe eine Sonnenfinsternis");
+        node("adventure/eclipse_hunter", "adventure/eclipse", vanilla(Items.IRON_SWORD)).goal().when("hunted", p -> granted())
+                .text("Midday Ghosts", "Mittagsgespenster", "Defeat 10 monsters during a solar eclipse",
+                        "Besiege während einer Sonnenfinsternis 10 Monster");
         // Sternschnuppen und Meteoriten (2.4.2)
         node("adventure/meteor_shower", "adventure/root", vanilla(Items.FIREWORK_STAR)).when("shower", p -> granted())
                 .text("Shooting Stars", "Sternschnuppen", "Watch a night of shooting stars", "Erlebe eine Sternschnuppennacht");

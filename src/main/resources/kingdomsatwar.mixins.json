@@ -9,6 +9,7 @@
     "CraftingMenuMixin",
     "EnchantmentHelperMixin",
     "EnchantmentMenuMixin",
+    "EnvironmentAttributeSystemMixin",
     "FishingHookMixin",
     "HolderReferenceAccess",
     "OreFeatureMixin",

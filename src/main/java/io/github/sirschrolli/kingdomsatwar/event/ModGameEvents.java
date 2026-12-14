@@ -83,6 +83,7 @@ public final class ModGameEvents {
                 .then(io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.command())
                 .then(io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.command())
                 .then(bloodMoonCommand())
+                .then(eclipseCommand())
                 .then(seasonCommand())
                 .then(meteorCommand())
                 .then(festivalCommand()));
@@ -186,6 +187,20 @@ public final class ModGameEvents {
                 .executes(context -> bloodMoon(context.getSource(), true))
                 .then(Commands.literal("an").executes(context -> bloodMoon(context.getSource(), true)))
                 .then(Commands.literal("aus").executes(context -> bloodMoon(context.getSource(), false)));
+    }
+
+    /** {@code /kaw finsternis [an|aus]} (seit 3.7.0): ruft für heute (oder, ist der Vormittag vorbei, für morgen) eine Sonnenfinsternis. */
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> eclipseCommand() {
+        return Commands.literal("finsternis").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .executes(context -> eclipse(context.getSource(), true))
+                .then(Commands.literal("an").executes(context -> eclipse(context.getSource(), true)))
+                .then(Commands.literal("aus").executes(context -> eclipse(context.getSource(), false)));
+    }
+
+    private static int eclipse(net.minecraft.commands.CommandSourceStack source, boolean on) {
+        io.github.sirschrolli.kingdomsatwar.sky.Eclipse.force(source.getServer().overworld(), on);
+        source.sendSuccess(() -> Component.translatable(on ? "command.kingdomsatwar.eclipse.on" : "command.kingdomsatwar.eclipse.off"), true);
+        return 1;
     }
 
     private static int bloodMoon(net.minecraft.commands.CommandSourceStack source, boolean on) {
