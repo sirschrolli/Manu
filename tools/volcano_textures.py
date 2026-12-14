@@ -82,16 +82,24 @@ def _smooth(x: int, y: int, cell: int, seed: int) -> float:
 
 
 def fresh_ash() -> Image.Image:
-    """Frische Asche: hellgrau und pudrig, mit sanften Wolken, feinem Korn und vereinzelten dunklen Krümeln (nahtlos kachelbar)."""
-    img = Image.new("RGBA", (16, 16))
+    """
+    Frische Asche: ein Hauch, kein Teppich – hellgraue Flocken in weichen Flecken, dazwischen frei (durchsichtig), so dass Gras und
+    Gestein darunter durchscheinen; in der Mitte der Flecken heller, am Rand dunkler, dazu vereinzelte Krümel (nahtlos kachelbar).
+    """
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     for y in range(16):
         for x in range(16):
-            v = 0.55 * _smooth(x, y, 8, 7) + 0.3 * _smooth(x, y, 4, 11) + 0.15 * _hash(x, y, 3)
-            base = 150 + int(v * 62)
+            v = 0.45 * _smooth(x, y, 8, 7) + 0.35 * _smooth(x, y, 4, 11) + 0.2 * _smooth(x, y, 2, 13)
+            cover = v + (_hash(x, y, 3) - 0.5) * 0.36
+            if cover < 0.44:
+                if _hash(x, y, 31) > 0.9:   # eine einzelne Flocke in der Lücke
+                    base = 170
+                else:
+                    continue
+            else:
+                base = 146 + int(min(1.0, (cover - 0.44) * 2.4) * 58)
             if _hash(x, y, 19) > 0.95:      # ein dunkler Krümel
-                base -= 44
-            elif _hash(x, y, 23) > 0.93:    # ein heller Funke Bims
-                base += 18
+                base -= 46
             r, g, b = base + 2, base - 1, base - 6
             img.putpixel((x, y), (max(0, min(255, r)), max(0, min(255, g)), max(0, min(255, b)), 255))
     return img

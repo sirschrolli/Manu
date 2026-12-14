@@ -16,7 +16,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 
 /**
  * Der Vulkan (seit 3.7.1): ein einzelner Kegelberg aus Vulkangestein in den Aschefeldern, auf den Tafelbergen und Savannenhochebenen –
- * gut 25 Blöcke hoch, oben ein Krater mit einem Lavasee, aus dessen Rand Schlote rauchen. An den Flanken Asche, Gestein und Basalt,
+ * gut 30 Blöcke hoch und unten 65 Blöcke breit, oben ein Krater mit einem Lavasee, aus dessen Rand Schlote rauchen. An den Flanken Asche, Gestein und Basalt,
  * drei erkaltete Lavaströme mit glühenden Rissen, Felsbrocken; am Fuß verbrannte Erde unter einer Ascheschicht und verkohlte Bäume. Ab und
  * zu bricht er aus ({@link io.github.sirschrolli.kingdomsatwar.volcano.Volcanoes}).
  *
@@ -24,22 +24,22 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  */
 public final class Volcano {
     /** Halbmesser des Bergs am Fuß. */
-    static final int R = 26;
+    static final int R = 32;
     /** Höhe des Kraterrands. */
-    static final int H = 26;
+    static final int H = 30;
     /** Halbmesser des Kraterrands (des Grats). */
-    static final int RIM = 8;
+    public static final int RIM = 9;
     /** Halbmesser des Lavasees im Krater. */
-    static final int LAKE = 4;
+    static final int LAKE = 5;
     /** Die Höhe des Kraterbodens (des Lavasees). */
     public static final int FLOOR = H - 7;
     /** So weit um den Fuß liegt verbrannte Erde unter Asche. */
-    static final int SKIRT = 7;
+    static final int SKIRT = 8;
 
     private Volcano() {}
 
     static Optional<Structure.GenerationStub> plan(Structure.GenerationContext context, SiteTerrain terrain, long seed) {
-        BlockPos origin = Kit.land(context, terrain, 20, 10);
+        BlockPos origin = Kit.land(context, terrain, 24, 12);
         if (origin == null) {
             return Optional.empty();
         }
@@ -112,7 +112,8 @@ public final class Volcano {
                 return FLOOR + (H - FLOOR) * t * t * (3 - 2 * t);
             }
             if (d < R) {
-                return H * Math.pow((R - d) / (R - RIM), 1.35);
+                // hohl wie ein Schichtvulkan: oben steil, unten flach auslaufend
+                return H * Math.pow((R - d) / (R - RIM), 1.6);
             }
             return -1.0;
         }
@@ -159,9 +160,10 @@ public final class Volcano {
                 ground = 0;
             }
             double h = height(d);
-            // der Grat ist zackig, die Flanken wellig
-            if (d >= RIM - 0.6 && d < RIM + 1.6 && this.b.chance(x, 3, z, 0.35f)) {
-                h += 1 + (this.b.chance(x, 4, z, 0.4f) ? 1 : 0);
+            // der Grat hat Zacken (ein paar Blöcke breit, keine Nadeln), die Flanken sind wellig
+            if (d >= RIM - 0.6 && d < RIM + 1.6) {
+                float crag = this.smooth(x, z, 3, 29);
+                h += (crag > 0.58f ? 1 : 0) + (crag > 0.78f ? 1 : 0);
             } else if (d >= RIM) {
                 h += (this.smooth(x, z, 4, 23) - 0.5) * 2.2;
             }

@@ -79,7 +79,9 @@ public final class Volcanoes {
     public static final int BOMB_MIN = 10;
     public static final int BOMB_MAX = 40;
     /** So weit fällt Asche. */
-    public static final int ASH_RADIUS = 52;
+    public static final int ASH_RADIUS = 60;
+    /** So viele Flecken Asche alle vier Takte (über den ganzen Ausbruch gut ein Fünftel des Landes ringsum). */
+    static final int ASH_PER_STEP = 5;
     /** So weit hört man ihn, sieht man den Titel, bebt die Erde (abnehmend). */
     static final double HEARD = 160.0;
     static final double SHAKE = 96.0;
@@ -140,8 +142,13 @@ public final class Volcanoes {
 
     /** Lässt den Vulkan mit diesem Krater jetzt ausbrechen. */
     public static void force(ServerLevel level, BlockPos crater) {
+        force(level, crater, 0);
+    }
+
+    /** Wie {@link #force(ServerLevel, BlockPos)}, aber gleich bei diesem Schritt (für Vorführungen). */
+    public static void force(ServerLevel level, BlockPos crater, int phase) {
         forced = crater.immutable();
-        forcedAt = level.getGameTime();
+        forcedAt = level.getGameTime() - phase;
         if (!KNOWN.contains(forced)) {
             KNOWN.add(forced);
         }
@@ -249,7 +256,7 @@ public final class Volcanoes {
                 shake(near, top, 0.35f);
             }
             level.sendParticles(ParticleTypes.LARGE_SMOKE, true, true, top.x, top.y, top.z, 3, 1.8, 0.6, 1.8, 0.04);
-            level.sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, true, top.x, top.y, top.z, 1, 1.2, 0.4, 1.2, 0.02);
+            plume(level, top, random, 1, 1.5, 0.06);
             return;
         }
         if (phase < RUMBLE + ERUPT) {
@@ -268,11 +275,15 @@ public final class Volcanoes {
                 shake(near, top, 1.0f);
             }
             float peak = 1.0f - Math.abs((phase - RUMBLE) / (float) ERUPT - 0.4f) * 1.4f;
-            // die Fontäne und die Rauchsäule
+            // die Fontäne (Lavaspritzer, ein Strahl aus Flammen) und die Rauchsäule
             level.sendParticles(ParticleTypes.LAVA, true, true, top.x, top.y + 0.5, top.z, 5, 1.6, 1.2, 1.6, 0.0);
-            level.sendParticles(ParticleTypes.FLAME, true, true, top.x, top.y + 1.0, top.z, 6, 1.4, 1.6, 1.4, 0.08);
+            for (int k = 0; k < 6; k++) {
+                level.sendParticles(ParticleTypes.FLAME, true, true, top.x + (random.nextDouble() - 0.5) * 2.4, top.y + 0.3,
+                        top.z + (random.nextDouble() - 0.5) * 2.4, 0, (random.nextDouble() - 0.5) * 0.12, 0.35 + random.nextDouble() * 0.25,
+                        (random.nextDouble() - 0.5) * 0.12, 1.0);
+            }
             level.sendParticles(ParticleTypes.LARGE_SMOKE, true, true, top.x, top.y + 2.0, top.z, 5, 2.2, 1.5, 2.2, 0.12);
-            level.sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, true, top.x, top.y + 3.0, top.z, 3, 2.5, 2.0, 2.5, 0.05);
+            plume(level, top, random, 3, 2.2, 0.13);
             if (phase % 40 < 2) {
                 level.playSound(null, top.x, top.y, top.z, SoundEvents.AMBIENT_BASALT_DELTAS_ADDITIONS, SoundSource.AMBIENT, 6.0f, 0.6f);
                 level.playSound(null, top.x, top.y, top.z, SoundEvents.LAVA_AMBIENT, SoundSource.AMBIENT, 6.0f, 0.5f);
@@ -287,7 +298,7 @@ public final class Volcanoes {
             }
             // die Asche: auf den Boden, auf die Felder, und um die Spieler in der Luft
             if (phase % 4 < 2) {
-                for (int k = 0; k < 3; k++) {
+                for (int k = 0; k < ASH_PER_STEP; k++) {
                     ash(level, crater, random);
                 }
                 for (ServerPlayer player : near) {
@@ -303,6 +314,9 @@ public final class Volcanoes {
         }
         // ---- das Abklingen
         level.sendParticles(ParticleTypes.LARGE_SMOKE, true, true, top.x, top.y + 1.0, top.z, 2, 1.6, 1.0, 1.6, 0.06);
+        if (phase % 4 < 2) {
+            plume(level, top, random, 1, 1.8, 0.08);
+        }
         if (phase >= DURATION - 2 && TOLD.add(key + ":calm")) {
             Set<UUID> witnesses = WITNESSES.getOrDefault(crater, Set.of());
             for (ServerPlayer player : near) {
@@ -312,6 +326,19 @@ public final class Volcanoes {
                 }
             }
             WITNESSES.remove(crater);
+        }
+    }
+
+    /**
+     * Rauch, der als Säule aufsteigt: einzelne Teilchen des Signalfeuers mit einer Geschwindigkeit nach oben (Anzahl 0 – dann gilt die
+     * Richtung; sonst schwebten sie nur um den Krater). Sie leben gut eine Viertelminute und steigen dabei 20 bis 40 Blöcke.
+     */
+    private static void plume(ServerLevel level, Vec3 top, RandomSource random, int count, double spread, double rise) {
+        for (int k = 0; k < count; k++) {
+            double x = top.x + (random.nextDouble() - 0.5) * 2.0 * spread;
+            double z = top.z + (random.nextDouble() - 0.5) * 2.0 * spread;
+            level.sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, true, x, top.y + random.nextDouble(), z, 0,
+                    (random.nextDouble() - 0.5) * 0.02, rise * (0.8 + random.nextDouble() * 0.4), (random.nextDouble() - 0.5) * 0.02, 1.0);
         }
     }
 
@@ -348,7 +375,7 @@ public final class Volcanoes {
      * Ein Hauch Asche auf einen Fleck 8 bis {@value #ASH_RADIUS} Blöcke vom Krater: auf natürlichen, festen Boden als frische Asche, auf ein
      * Feld als Dünger (das Korn wächst ein Stück).
      */
-    static void ash(ServerLevel level, BlockPos crater, RandomSource random) {
+    public static void ash(ServerLevel level, BlockPos crater, RandomSource random) {
         double angle = random.nextDouble() * Math.PI * 2.0;
         double distance = 8.0 + Math.sqrt(random.nextDouble()) * (ASH_RADIUS - 8.0);
         int x = (int) Math.floor(crater.getX() + 0.5 + Math.cos(angle) * distance);

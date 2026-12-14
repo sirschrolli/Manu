@@ -461,6 +461,10 @@ final class Showcase {
                         StargazingShowcase.stargazing(steps);
                     } else if (scene.equals("finsternis")) {
                         EclipseShowcase.eclipse(steps);
+                    } else if (scene.equals("vulkan")) {
+                        VolcanoShowcase.volcano(steps);
+                    } else if (scene.equals("vulkan_suche")) {
+                        VolcanoShowcase.search(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {

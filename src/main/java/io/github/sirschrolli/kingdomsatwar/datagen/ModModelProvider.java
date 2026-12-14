@@ -707,11 +707,15 @@ public class ModModelProvider extends ModelProvider {
     }
 
     /** Ascheschicht: sieben flache Modelle (2 bis 14 Pixel hoch), acht Lagen sind ein voller Aschenblock. */
-    /** Die frische Asche (3.7.1): ein Belag, ein Pixel hoch wie ein Teppich, in jedem Alter gleich. Kein Gegenstand (sie gibt Vulkanasche). */
+    /**
+     * Die frische Asche (3.7.1): ein Belag, ein Pixel hoch wie ein Teppich, in jedem Alter gleich – ein Hauch mit Lücken (das Gras darunter
+     * scheint durch), zufällig gedreht, damit sich das Muster nicht wiederholt. Kein Gegenstand (sie gibt Vulkanasche).
+     */
     static void freshAsh(BlockModelGenerators blocks) {
         Block block = io.github.sirschrolli.kingdomsatwar.registry.Volcanic.FRESH_ASH.get();
         Identifier model = ModelTemplates.CARPET.create(block, TextureMapping.wool(block), blocks.modelOutput);
-        blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, BlockModelGenerators.plainVariant(model)));
+        blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(block,
+                BlockModelGenerators.createRotatedVariants(BlockModelGenerators.plainModel(model))));
     }
 
     static void ashLayer(BlockModelGenerators blocks, Block layer, Block full) {

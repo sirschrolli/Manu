@@ -297,7 +297,7 @@ final class VolcanoGameTests {
     private static void site(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos o = new BlockPos(-88_000, 120, 88_000);
-        int reach = 44;
+        int reach = 48;
         List<long[]> forced = new ArrayList<>();
         for (int cx = (o.getX() - reach - 8) >> 4; cx <= (o.getX() + reach + 8) >> 4; cx++) {
             for (int cz = (o.getZ() - reach - 8) >> 4; cz <= (o.getZ() + reach + 8) >> 4; cz++) {
@@ -332,8 +332,8 @@ final class VolcanoGameTests {
         // der Rand: ringsum gut über dem See
         for (int k = 0; k < 8; k++) {
             double angle = k * Math.PI / 4.0;
-            int x = crater.getX() + (int) Math.round(Math.cos(angle) * 8.0);
-            int z = crater.getZ() + (int) Math.round(Math.sin(angle) * 8.0);
+            int x = crater.getX() + (int) Math.round(Math.cos(angle) * Volcano.RIM);
+            int z = crater.getZ() + (int) Math.round(Math.sin(angle) * Volcano.RIM);
             int top = crater.getY() + 12;
             while (top > crater.getY() - 4 && level.getBlockState(new BlockPos(x, top, z)).isAir()) {
                 top--;
@@ -355,7 +355,7 @@ final class VolcanoGameTests {
         // der Zeuge am Fuß (unverwundbar – eine Bombe trifft ihn vielleicht)
         ServerPlayer witness = helper.makeMockServerPlayerInLevel();
         witness.setPermanentlyInvulnerable(true);
-        witness.teleportTo(level, o.getX() + 0.5, o.getY() + 1.0, o.getZ() - 41.5, java.util.Set.of(), 0.0f, 0.0f, true);
+        witness.teleportTo(level, o.getX() + 0.5, o.getY() + 1.0, o.getZ() - 45.5, java.util.Set.of(), 0.0f, 0.0f, true);
         List<Entity> before = level.getEntitiesOfClass(Entity.class, new AABB(o).inflate(reach + 8, 80, reach + 8), e -> true);
         try {
             Volcanoes.erupt(level, crater, 0);
