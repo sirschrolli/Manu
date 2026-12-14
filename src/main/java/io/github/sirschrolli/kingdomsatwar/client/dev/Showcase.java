@@ -467,6 +467,8 @@ final class Showcase {
                         VolcanoShowcase.search(steps);
                     } else if (scene.equals("waldbrand")) {
                         WildfireShowcase.wildfire(steps);
+                    } else if (scene.equals("pfeilmacher")) {
+                        FletchingShowcase.fletching(steps);
                     } else if (scene.equals("ventor_boss")) {
                         VentorShowcase.boss(steps);
                     } else if (scene.equals("quetzara_boss")) {

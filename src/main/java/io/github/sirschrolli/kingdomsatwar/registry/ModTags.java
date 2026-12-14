@@ -134,7 +134,7 @@ public final class ModTags {
         /** Wer sich an Dornenhecken nicht sticht (die Wesen der Dornenwildnis). */
         public static final TagKey<net.minecraft.world.entity.EntityType<?>> THORN_IMMUNE = TagKey.create(Registries.ENTITY_TYPE,
                 KingdomsAtWar.id("thorn_immune"));
-        /** Wesen ohne Blut (Golems, Schleime, Lohen …): Widerhaken lassen sie nicht bluten – Untote ohnehin nicht (seit 3.7.5). */
+        /** Wesen ohne Blut (Golems, Schleime, Glutgeister …): Widerhaken lassen sie nicht bluten – Untote ohnehin nicht (seit 3.7.5). */
         public static final TagKey<net.minecraft.world.entity.EntityType<?>> BLOODLESS = TagKey.create(Registries.ENTITY_TYPE,
                 KingdomsAtWar.id("bloodless"));
 

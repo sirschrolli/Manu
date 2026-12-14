@@ -20,8 +20,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Die Blutung (seit 3.7.5): Wen die Widerhaken eines Pfeils treffen, der blutet – jede Sekunde ein halbes Herz, durch jede Rüstung
- * ({@link ModDamageTypes#BLEEDING}: „… ist verblutet“), und dunkle Tropfen fallen. Untote und Wesen ohne Blut (Golems, Schleime, Lohen
- * …, Tag {@code kingdomsatwar:bloodless}) bluten nicht.
+ * ({@link ModDamageTypes#BLEEDING}: „… ist verblutet“), und dunkle Tropfen fallen. Untote und Wesen ohne Blut (Golems, Schleime,
+ * Glutgeister …, Tag {@code kingdomsatwar:bloodless}) bluten nicht.
  */
 public final class Bleeding extends MobEffect {
     /** Alle so viele Takte ein halbes Herz. */
@@ -57,8 +57,11 @@ public final class Bleeding extends MobEffect {
             return false;
         }
         mob.hurtServer(level, source(level), 1.0f + amplifier);
+        // dunkle Tropfen spritzen und fallen
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.NETHER_WART_BLOCK.defaultBlockState()), mob.getX(),
+                mob.getY(0.55), mob.getZ(), 6, mob.getBbWidth() * 0.25, mob.getBbHeight() * 0.15, mob.getBbWidth() * 0.25, 0.08);
         level.sendParticles(new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.REDSTONE_BLOCK.defaultBlockState()), mob.getX(),
-                mob.getY(0.55), mob.getZ(), 3, mob.getBbWidth() * 0.3, mob.getBbHeight() * 0.2, mob.getBbWidth() * 0.3, 0.0);
+                mob.getY(0.5), mob.getZ(), 4, mob.getBbWidth() * 0.3, mob.getBbHeight() * 0.2, mob.getBbWidth() * 0.3, 0.0);
         return true;
     }
 }

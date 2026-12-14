@@ -35,8 +35,8 @@ public class ModEntityTypeTagsProvider extends TagsProvider<EntityType<?>> {
                 .add(ModEntities.ELDER_GUARDIAN.key());
         // Werwesen: Mondsilber trifft sie besonders hart
         this.tag(ModTags.EntityTypes.WEREBEASTS).add(ModEntities.WEREWOLF.key());
-        // ohne Blut (3.7.5): Widerhaken lassen sie nicht bluten – Golems, Schleime, Lohen, Böen, Knarzer, Shulker, Plagegeister und
-        // Hausgeister (von Minecraft und die der Mod, die sie ersetzen), dazu die Golems der Dungeons und der Messingwächter
+        // ohne Blut (3.7.5): Widerhaken lassen sie nicht bluten – Golems, Schleime, Glutgeister, Windgeister, Knorze, Schreinlinge,
+        // Plagegeister und Wichtel (die der Mod und die von Minecraft, die sie ersetzen), dazu die Golems der Dungeons und der Messingwächter
         for (net.minecraft.world.entity.EntityType<?> type : java.util.List.of(net.minecraft.world.entity.EntityTypes.IRON_GOLEM,
                 net.minecraft.world.entity.EntityTypes.SNOW_GOLEM, net.minecraft.world.entity.EntityTypes.COPPER_GOLEM,
                 net.minecraft.world.entity.EntityTypes.SLIME, net.minecraft.world.entity.EntityTypes.MAGMA_CUBE,

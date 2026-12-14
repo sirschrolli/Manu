@@ -1606,3 +1606,38 @@ Brandwache), `wildfire_regrowth` (Weidenröschen, dann Gras; unter einer Flamme 
 Tests: Laub verbrennt, Stämme verkohlen, Brandboden – das Haus, die Hecke und der Baum außerhalb bleiben, gewöhnliches Feuer gibt es
 nirgends, der Zeuge hat den Erfolg). Vorführung: `waldbrand` (ein Sommerwald mit Wiese und Hütte in der leeren Vorführwelt; ein Blitz,
 der für die Bilder stehen bleibt, nur beim Zuschauer).
+
+## Der Pfeilmacher (3.7.5)
+
+**Die Pfeile** (`registry/Fletching`, `fletching/ArrowKind`): vier Gegenstände `steel_arrow`, `silver_arrow`, `barbed_arrow`,
+`fire_arrow` (`CraftedArrowItem`, ein `ArrowItem`, im Tag `#minecraft:arrows` – so nehmen Bogen und Armbrust sie wie jeden Pfeil; der
+Spender schießt sie, weil `Fletching.registerDispensers` sie beim Start als Geschosse anmeldet). Im Flug sind alle vier ein Wesen
+`crafted_arrow` (`CraftedArrowEntity`, ein `AbstractArrow` wie der Pfeil von Minecraft); welche Art, steht in einem gesendeten Byte
+(Reihenfolge von `ArrowKind`, im Spielstand `Kind` – nur hinten anhängen). `CraftedArrowRenderer` nimmt das Pfeilmodell von Minecraft mit
+dem Bild der Art. „Unendlichkeit“ wirkt nicht (sie gilt nur für `minecraft:arrow`).
+
+**Was sie können.** *Stahl*: Grundschaden 3 statt 2 (der Schaden ist Grundschaden mal Tempo, aufgerundet – mit voll gespanntem Bogen 9
+statt 6). *Silber*: gegen `MoonsilverBladeItem.isBane` (Untote, Werwesen, Schattenwesen) während des Treffers doppelter Grundschaden,
+danach Leuchten für 60 Takte, Funken und ein heller Klang; im Flug funkelt er. Fällt so ein Wesen, bekommt der Schütze
+`kingdoms/silver_hunt`. *Widerhaken*: `Bleeding.inflict` für 95 Takte – der Zustand `bleeding` (`fletching/Bleeding`) schadet jede
+20 Takte um 1 (Schadensart `bleeding`: durch Rüstung und Schild, ohne Rückstoß; „… ist verblutet“), der erste Tropfen 15 Takte nach dem
+Treffer (sonst schluckte ihn die Schutzzeit des Treffers), also viermal; Untote und `#kingdomsatwar:bloodless` (Golems, Schleime,
+Glutgeister, Windgeister, Knorze, Schreinlinge, Plagegeister, Wichtel, die Golems der Dungeons, der Messingwächter – dazu die Wesen
+von Minecraft, die sie ersetzen) bluten nicht. *Brandsatz*: Der Pfeil brennt vom Abschuss an (wie mit „Flamme“, also zündet er Lagerfeuer, Kerzen und
+TNT), sein Ziel brennt 8 Sekunden; beim ersten Aufprall (Wesen oder Block, nur solange er brennt – Wasser löscht ihn) fängt jedes Wesen
+bis 1,5 Blöcke um die Stelle 4 Sekunden Feuer, außer dem Schützen; Flammen, Rauch, das Zischen einer Feuerkugel. Im Boden brennt er
+höchstens noch 4 Sekunden; aufgehoben gibt er einen gewöhnlichen Pfeil.
+
+**Woher.** Werkbank: Stahl- bzw. Seesilberbarren über Stock über Feder (je 4); 4 Pfeile und ein Eisenbarren (4 Widerhakenpfeile);
+4 Pfeile, Kohle oder Holzkohle (`#minecraft:coals`) und Faden (4 Brandpfeile). Der Pfeilmacher im Dorf (`VillageTrades`) verkauft je 8
+für 12, 16, 12 und 10 Bronze. Erfolge `kingdoms/fletcher` (*Pfeilmacher*: jeden der vier einmal besessen) und `kingdoms/silver_hunt`
+(*Silber gegen die Nacht*, ein Ziel). Die Bilder (Gegenstände, im Flug, das Zeichen der Blutung) zeichnet `tools/fletching_textures.py`.
+
+Spieltests: `arrows_heads` (Stahl trifft ein Schwein um die Hälfte härter als ein gewöhnlicher Pfeil, Silber ein Schwein gleich, einen
+Untoten doppelt), `arrows_barbed` (das Schwein blutet durch 20 Rüstung um genau vier halbe Herzen mehr als ein Vergleichsschwein, die
+Art des Schadens stimmt, die Blutung endet; ein Untoter und ein Golem bluten nicht), `arrows_fire` (das Ziel brennt lange, das Schwein
+daneben kurz, das ferne nicht, kein Block brennt, ein Lagerfeuer wird entzündet, aufgehoben ein gewöhnlicher Pfeil), `arrows_shoot`
+(alle vier im Tag, jeder fliegt als seine Art mit seinem Grundschaden; der Bogen nimmt einen Stahlpfeil, der Spender schießt einen
+Silberpfeil) und `arrows_silver_hunt` (der Pfeilmacher verkauft alle vier; ein Silberpfeil erlegt einen Untoten – der Erfolg).
+Vorführung: `pfeilmacher` (Werkstatt, Laden, Fenster, gespannter Bogen, Stahlbolzen im Flug, Werwolf, Blutung, Brandpfeil und drei
+brennende Banditen, ein Lagerfeuer in der Dämmerung).

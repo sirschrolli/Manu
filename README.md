@@ -8,6 +8,11 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.7.5 – Der Pfeilmacher.** Vier neue Pfeile: Der **Stahlpfeil** trifft härter, der **Silberpfeil** trifft Untote, Werwesen und
+> Schattenwesen doppelt so hart und lässt sie silbern aufleuchten, nach dem **Widerhakenpfeil** blutet das Ziel – durch jede Rüstung –,
+> und der **Brandpfeil** brennt im Flug, setzt sein Ziel in Brand, und beim Aufprall fängt auch alles daneben Feuer. Man macht sie an
+> der Werkbank – oder kauft sie beim Pfeilmacher im Dorf.
+>
 > **3.7.4 – Waldbrand.** Im Sommer kommt hin und wieder ein **Hitzetag**: Morgens ist die Luft heiß und trocken, am Nachmittag zieht
 > ein **Hitzegewitter** auf – Donner aus wolkenlosem Himmel, und Blitze fahren in die höchsten Wipfel. Trifft einer, **brennt der
 > Wald**: Das Feuer frisst sich durch Kronen, Stämme und Unterholz, über dem Wald steht eine Rauchsäule, und die Tiere fliehen. Häuser
@@ -869,6 +874,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Der Pfeilmacher** (seit 3.7.5): vier Pfeile für Bogen, Armbrust und Spender – **Stahlpfeil** (Grundschaden 3 statt 2, wie „Stärke I“; aus Stahlbarren, Stock und Feder, je vier), **Silberpfeil** (doppelt so hart gegen Untote, Werwesen und Schattenwesen, die danach drei Sekunden silbern leuchten; funkelt im Flug; aus Seesilber), **Widerhakenpfeil** (das Ziel blutet: gut vier Sekunden lang jede Sekunde ein halbes Herz, durch jede Rüstung; Untote und Wesen ohne Blut – Golems, Schleime, Glutgeister … – bluten nicht; vier Pfeile und ein Eisenbarren) und **Brandpfeil** (brennt im Flug, das Ziel brennt acht Sekunden, beim Aufprall fängt alles bis anderthalb Blöcke daneben Feuer, nie der Schütze und nie ein Block; zündet Lagerfeuer, Kerzen und TNT; aufgehoben ein gewöhnlicher Pfeil; vier Pfeile, Kohle und Faden); der Pfeilmacher im Dorf verkauft alle vier; „Unendlichkeit“ gilt nur für gewöhnliche Pfeile; neuer Zustand *Blutung* („… ist verblutet“); Erfolge *Pfeilmacher* und *Silber gegen die Nacht* | ✅ fertig |
 | **Waldbrand** (seit 3.7.4): an **Hitzetagen** im Sommer (etwa jeder vierte Sommertag, fest nach dem Weltsamen; mit Jahreszeiten, ohne Regen) morgens die Warnung im Gespräch, am Nachmittag knapp eine Minute lang ein **Hitzegewitter** – rings um die Spieler schlagen Blitze ein, am liebsten in die höchsten Wipfel, und etwa jeder dritte, der einen Baum trifft, entzündet einen **Brand** (in einer Gegend nur einen); das **Waldfeuer** frisst gewachsenes Laub, Unterholz und die Stämme gewachsener Bäume – bis 28 Blöcke um den Einschlag und sechs Minuten lang, dann brennt es aus; Laub verbrennt, Stämme verkohlen, der Boden wird zu **Brandboden**, über dem Brand steht eine Rauchsäule, die Tiere fliehen; nah an Gebautem (Bretter, Holztüren, Zäune, Betten, Wolle, Glas, Truhen, Fackeln, Laternen, Felder, Wege …) greift es nicht hin, gesetztes Laub (Hecken) brennt nicht; Regen und Wasser löschen, Ausschlagen auch; auf dem Brandboden wächst wieder Gras, das **Weidenröschen** (eine Blume: magenta Farbstoff, Blumentopf, seltsame Suppe) und mit etwas Glück ein Setzling; Erfolge *Der Wald brennt*, *Brandwache* (zwanzig Flammen gelöscht), *Aus der Asche*; `/kaw waldbrand [blitz]` | ✅ fertig |
 | **Seltene Sternbilder** (seit 3.7.3): **achtzehn Sternbilder** – zu den acht kommen Amboss (Eile), Fuchs (Sprungkraft), Einhorn (Regeneration), Rabe (Unsichtbarkeit), Schild (Absorption), Garbe (Sättigung), Feder (Sanfter Fall), Wal (Meereskraft), Schwan (Gunst des Delfins) und Harfe (Held des Dorfes), je Stufe I bis zum Morgen; **selten**: der Himmelskalender jeder Welt zeigt in einer Nacht höchstens zwei, oft eins, manchmal keins – in jedem Lauf von 18 Nächten fünf mit zwei, acht mit einem und fünf ohne, um Neumond eher zwei, um Vollmond eher keins, jedes Sternbild genau einmal; nur die dieser Nacht stehen am Himmel (sie blenden weich ein) und lassen sich durchs Fernrohr finden, in einer leeren Nacht sagt es das Fernrohr nach einer Weile leise; die Sternkarte zeigt alle achtzehn, die dieser Nacht mit goldenem Stern und sanftem Schein, unten, welche heute Nacht am Himmel stehen; das Fernrohr blickt nachts etwas weiter; Erfolg *Sternstunde* (zwei in derselben Nacht), *Sterndeuter* jetzt für alle achtzehn; `/kaw sternbilder [Name\|keins\|kalender]` | ✅ fertig |
 | **Der verborgene Talentbaum** (seit 3.7.2): gelevelt wird nur noch im Talentbaum – im Charakterfenster fallen die Talentkarten mit ihren Plus-Knöpfen (Kampf und Handwerk) weg; der Reiter **Talentbaum** zeigt die freien Talent- und Handwerkspunkte, die vier Wege (Kampf, Mystik, Handwerk, Natur) mit ihren Punkten und erforschten Knoten – leuchtend, wenn einer gerade Punkte nehmen kann, ein Klick zeigt den Weg im Baum – und einen großen Knopf in den Baum; **im Baum ist verborgen, was man noch nicht erforscht hat**: zu sehen sind die Knoten mit Punkten und die, die sich als Nächstes öffnen (am Anfang nur die Anfänge der neun Äste), dahinter nur ein Ansatz des Asts, der sich im Dunkel verliert; hat der Knoten davor genug Punkte, wächst der Ast hinüber, und der neue Knoten tritt aus einem Lichtring hervor; der Hinweis eines Knotens sagt nur, ab wie vielen Punkten sich dahinter etwas zeigt; die Namen der Äste rücken mit nach außen, „Ganzer Baum“ zeigt alles Sichtbare | ✅ fertig |
@@ -972,6 +978,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Der Pfeilmacher (3.7.5): in seiner Werkstatt im Dorf, an der Wand die vier neuen Pfeile in Rahmen, davor der Bognertisch; sein Laden mit Stahl-, Silber-, Widerhaken- und Brandpfeilen (die Maus auf dem Silberpfeil); der gespannte Bogen aus eigener Sicht, unten die vier Pfeile; der Stahlbolzen mit Rabenfedern im Flug; in der Nacht trifft ein Silberpfeil einen Werwolf – er leuchtet silbern auf, Funken stieben; ein Bandit blutet nach den Widerhaken; der Brandpfeil brennt im Flug, und der Brandsatz setzt alle drei Banditen in Brand; in der Dämmerung entzündet ein Brandpfeil ein Lagerfeuer](docs/bilder/pfeilmacher_3_7_5.jpg)
 ![Waldbrand (3.7.4): ein Hitzetag im Sommer – im Gespräch „Die Luft ist heiß und trocken – am Nachmittag droht den Wäldern ein Hitzegewitter“; der Blitz fährt in eine Eiche am Waldrand: „Ein Blitz hat den Wald entzündet!“; von fern die Rauchsäule über dem brennenden Wald; Feuer in den Kronen, Laub verbrennt, Stämme verkohlen auf Brandboden; die Glut in der Nacht; die Hütte am Waldrand bleibt verschont, während ringsum die Bäume brennen; löschen mit dem Wassereimer vor brennendem Gras; am Morgen danach verkohlte Stämme auf Brandboden; das Weidenröschen blüht auf dem Brandboden, ein junger Setzling keimt, ein Strauß in der Hand](docs/bilder/waldbrand_3_7_4.jpg)
 ![Seltene Sternbilder (3.7.3): nur zwei Sternbilder in dieser Nacht – Fuchs und Amboss über den Bäumen; der Wal im Zenit durchs Fernrohr, der Faden füllt sich; gefunden: „Das Sternbild Wal segnet dich bis zum Morgen: Meereskraft“; das Einhorn am Abend, die Harfe in der Nacht und der Fuchs am Morgen durchs Fernrohr; die Sternkarte mit allen achtzehn, die dieser Nacht mit goldenem Stern, der Wal unter der Maus; ein unbekanntes Sternbild dieser Nacht unter der Maus; eine Nacht ohne Sternbild: „Heute Nacht zeigt sich kein Sternbild“](docs/bilder/sternbilder_3_7_3.jpg)
 ![Der verborgene Talentbaum (3.7.2): das Charakterfenster mit dem Reiter „Talentbaum“ – oben die freien Talent- und Handwerkspunkte, darunter die vier Wege Kampf, Mystik, Handwerk und Natur mit ihren Punkten und erforschten Knoten, jede Karte mit „Punkte frei“, und der Knopf „Talentbaum öffnen“; ein frischer Held: nur die Mitte, die Gabelungen und die Anfänge der neun Äste, von jedem ein kurzer Ansatz ins Dunkel; ein gewachsener Baum, in dem nur das Erforschte und das Nächste zu sehen ist; der Hinweis der Zauberkunst mit 19 von 20 Punkten: „Ab 20 Punkten zeigt sich dahinter etwas Verborgenes“; der zwanzigste Punkt: der Ast wächst hinüber, und die Meisterschaft tritt in einem Lichtring hervor; „Ganzer Baum“ mit allem Sichtbaren; die Wege des Kampfes und des Handwerks aus der Nähe](docs/bilder/talentbaum_3_7_2.jpg)
@@ -1208,6 +1215,27 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.7.5: Der Pfeilmacher
+
+**Vier neue Pfeile.** Bogen, Armbrust und Spender schießen sie wie jeden Pfeil:
+
+| Pfeil | was er kann | wie man ihn macht |
+|---|---|---|
+| **Stahlpfeil** | ein schlanker Bolzen mit Rabenfedern – trifft um die Hälfte härter | Stahlbarren, Stock und Feder übereinander: vier Stück |
+| **Silberpfeil** | trifft Untote, Werwesen und Schattenwesen doppelt so hart; sie leuchten danach drei Sekunden silbern auf und verbergen sich auch im Dunkeln nicht | Seesilberbarren, Stock und Feder übereinander: vier Stück |
+| **Widerhakenpfeil** | das Ziel blutet: gut vier Sekunden lang jede Sekunde ein halbes Herz, durch jede Rüstung | vier Pfeile und ein Eisenbarren: vier Stück |
+| **Brandpfeil** | brennt im Flug, setzt sein Ziel acht Sekunden in Brand, und beim Aufprall fängt alles daneben Feuer; zündet Lagerfeuer, Kerzen und TNT | vier Pfeile, Kohle und Faden: vier Stück |
+
+**Die Blutung** ist ein neuer Zustand. Untote bluten nicht, und auch Wesen ohne Blut – Golems, Schleime, Glutgeister, Windgeister, Knorze,
+Schreinlinge, Plagegeister und Wichtel – nicht. Wer daran stirbt, „ist verblutet“.
+
+**Der Brandsatz** setzt nie einen Block in Brand und auch nie den Schützen selbst. Steckt ein Brandpfeil im Boden, glimmt er noch ein
+paar Sekunden; hebt man ihn auf, ist es ein gewöhnlicher Pfeil – der Brandsatz ist verbrannt. „Unendlichkeit“ gilt nur für gewöhnliche
+Pfeile, nicht für die vier neuen.
+
+**Der Pfeilmacher** im Dorf verkauft jetzt auch die vier neuen Pfeile, je acht Stück. **Erfolge:** *Pfeilmacher* (besitze alle vier)
+und *Silber gegen die Nacht* (erlege einen Untoten oder ein Werwesen mit einem Silberpfeil).
 
 ### Neu in 3.7.4: Waldbrand
 
@@ -9048,7 +9076,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    danach blüht das Land), seit 3.7.2 der verborgene Talentbaum (gelevelt wird nur noch dort, und was dahinter liegt, zeigt sich
    erst, wenn man den Knoten davor erforscht hat), seit 3.7.3 die seltenen Sternbilder (achtzehn statt acht – doch in einer Nacht
    stehen höchstens zwei am Himmel), seit 3.7.4 der Waldbrand (an Hitzetagen im Sommer entzünden Blitze die Wälder – danach blüht
-   das Weidenröschen) ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
+   das Weidenröschen), seit 3.7.5 der Pfeilmacher (Pfeile mit Stahl- oder Silberspitze, mit Widerhaken oder Brandsatz)
+   ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
    eingebauter Bauplan und als .litematic) sind fertig.

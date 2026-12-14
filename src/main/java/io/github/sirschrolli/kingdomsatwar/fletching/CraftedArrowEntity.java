@@ -12,6 +12,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -32,7 +34,7 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  *   <li><b>Stahl</b> trifft härter (Grundschaden 3 statt 2).</li>
  *   <li><b>Silber</b> trifft Untote, Werwesen und Schattenwesen doppelt so hart (wie die Mondsilberklinge: {@link MoonsilverBladeItem#isBane});
- *   es funkelt im Flug, und getroffene leuchten silbern auf.</li>
+ *   es funkelt im Flug, und getroffene leuchten drei Sekunden lang silbern auf (sie verbergen sich auch im Dunkeln nicht).</li>
  *   <li><b>Widerhaken</b>: Das Ziel blutet ({@link Bleeding}) – gut vier Sekunden lang jede Sekunde ein halbes Herz.</li>
  *   <li><b>Brandsatz</b>: Der Pfeil brennt im Flug (zündet Lagerfeuer, Kerzen und TNT wie ein Flammenpfeil), sein Ziel brennt acht
  *   Sekunden, und beim Aufprall fängt alles bis anderthalb Blöcke daneben Feuer (nicht der Schütze, nie ein Block). Im Boden glimmt er
@@ -40,8 +42,10 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  */
 public class CraftedArrowEntity extends AbstractArrow {
-    /** Silber gegen Untote, Werwesen und Schattenwesen: so viel mal so hart. */
+    /** Silber gegen Untote, Werwesen und Schattenwesen: so viel mal so hart … */
     public static final double SILVER_BANE = 2.0;
+    /** … und so lange (Takte) leuchtet der Getroffene danach. */
+    public static final int SILVER_GLOW = 60;
     /** So lange (Takte) blutet, wen Widerhaken treffen: vier halbe Herzen, das erste, wenn der Treffer verklungen ist. */
     public static final int BLEED_TICKS = 95;
     /** So lange (Sekunden) brennt, wen ein Brandpfeil trifft … */
@@ -173,7 +177,11 @@ public class CraftedArrowEntity extends AbstractArrow {
         switch (this.kind()) {
             case SILVER -> {
                 if (MoonsilverBladeItem.isBane(target)) {
-                    level.sendParticles(ParticleTypes.END_ROD, target.getX(), target.getY(0.6), target.getZ(), 12, 0.3, 0.4, 0.3, 0.04);
+                    // es leuchtet silbern auf (wie unter der Mondsilberklinge: im Zwielicht verbirgt es sich nicht mehr)
+                    target.addEffect(new MobEffectInstance(MobEffects.GLOWING, SILVER_GLOW, 0), this.getEffectSource());
+                    level.sendParticles(ParticleTypes.END_ROD, target.getX(), target.getY(0.6), target.getZ(), 18, 0.3, 0.45, 0.3, 0.05);
+                    level.sendParticles(new DustParticleOptions(0xE6EEFF, 1.3f), target.getX(), target.getY(0.6), target.getZ(), 10, 0.35, 0.5,
+                            0.35, 0.0);
                     level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS,
                             1.2f, 1.5f);
                     if (target.isDeadOrDying() && this.getOwner() instanceof ServerPlayer player) {
