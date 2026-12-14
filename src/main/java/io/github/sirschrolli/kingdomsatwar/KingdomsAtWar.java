@@ -118,6 +118,7 @@ public final class KingdomsAtWar {
         io.github.sirschrolli.kingdomsatwar.registry.RelicItems.init();
         io.github.sirschrolli.kingdomsatwar.registry.Runes.init();           // seit 3.6.0: die Runenschmiede
         io.github.sirschrolli.kingdomsatwar.registry.Fortune.init();         // seit 3.6.1: die Wahrsagerin
+        io.github.sirschrolli.kingdomsatwar.registry.Cursed.init();          // seit 3.6.3: verfluchte Gegenstände und der Priester
         ModBlocks.BLOCKS.register(modBus);
         io.github.sirschrolli.kingdomsatwar.registry.ModDataComponents.COMPONENTS.register(modBus);
         ModItems.ITEMS.register(modBus);
@@ -141,6 +142,7 @@ public final class KingdomsAtWar {
         io.github.sirschrolli.kingdomsatwar.worldgen.tree.ModTrees.TRUNK_PLACERS.register(modBus);
         io.github.sirschrolli.kingdomsatwar.loot.ModLootModifiers.SERIALIZERS.register(modBus);
         io.github.sirschrolli.kingdomsatwar.loot.ModLootConditions.CONDITIONS.register(modBus);
+        io.github.sirschrolli.kingdomsatwar.registry.Cursed.FUNCTIONS.register(modBus);   // seit 3.6.3: die Beutefunktion des Fluchs
         io.github.sirschrolli.kingdomsatwar.worldgen.tree.ModTrees.FOLIAGE_PLACERS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
         ModGameTests.TEST_FUNCTIONS.register(modBus);
@@ -154,6 +156,7 @@ public final class KingdomsAtWar {
         modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.Legends::registerSpawnPlacements);
         modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.Foes::registerAttributes);
         modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.Fortune::registerAttributes);
+        modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.Cursed::registerAttributes);
         modBus.addListener(this::commonSetup);
         container.registerConfig(ModConfig.Type.CLIENT, ModClientConfig.SPEC);
         container.registerConfig(ModConfig.Type.SYNCED, ModServerConfig.SPEC);

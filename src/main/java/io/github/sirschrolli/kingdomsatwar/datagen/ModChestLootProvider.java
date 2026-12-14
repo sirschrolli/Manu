@@ -89,6 +89,27 @@ public class ModChestLootProvider implements LootTableSubProvider {
     }
 
     /**
+     * Ein verfluchtes Stück mit dieser Wahrscheinlichkeit (seit 3.6.3): meist Eisen und Stahl, seltener Diamant – Schwert, Axt oder ein
+     * Rüstungsteil, alt und abgenutzt, mit einem zufälligen Fluch (siehe {@link io.github.sirschrolli.kingdomsatwar.curse.CurseFunction}).
+     */
+    static LootPool.Builder cursed(float probability) {
+        Object[][] gear = {
+                {Items.IRON_SWORD, 6}, {Items.IRON_AXE, 3}, {ModItems.STEEL_SWORD.get(), 3}, {ModItems.STEEL_AXE.get(), 2},
+                {Items.DIAMOND_SWORD, 2}, {Items.DIAMOND_AXE, 1},
+                {Items.IRON_HELMET, 2}, {Items.IRON_CHESTPLATE, 2}, {Items.IRON_LEGGINGS, 2}, {Items.IRON_BOOTS, 2},
+                {Items.CHAINMAIL_HELMET, 1}, {Items.CHAINMAIL_CHESTPLATE, 1}, {ModItems.STEEL_HELMET.get(), 1},
+                {ModItems.STEEL_CHESTPLATE.get(), 1},
+                {Items.DIAMOND_HELMET, 1}, {Items.DIAMOND_CHESTPLATE, 1}, {Items.DIAMOND_LEGGINGS, 1}, {Items.DIAMOND_BOOTS, 1}};
+        LootPool.Builder pool = LootPool.lootPool().setRolls(ContextIntProviders.exactly(1));
+        for (Object[] entry : gear) {
+            pool.add(LootItem.lootTableItem((ItemLike) entry[0]).setWeight((Integer) entry[1])
+                    .apply(SetItemDamageFunction.setDamage(ContextFloatProviders.between(0.45f, 0.9f)))
+                    .apply(io.github.sirschrolli.kingdomsatwar.curse.CurseFunction.curse()));
+        }
+        return pool.when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(probability));
+    }
+
+    /**
      * Ein Pool mit {@code min}–{@code max} Ziehungen aus den Einträgen – karger als angegeben: eine Ziehung weniger und
      * höchstens zwei unter dem alten Höchstwert (die Truhen sollen sich verdient anfühlen).
      */
@@ -402,7 +423,8 @@ public class ModChestLootProvider implements LootTableSubProvider {
                         item(Items.ROTTEN_FLESH, 2, 1, 3), item(Items.BOOK, 2, 1, 1)))
                 .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
                         .add(LootItem.lootTableItem(Items.BOOK).apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.enchantments)))
-                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.25f))));
+                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.25f)))
+                .withPool(cursed(0.6f)));   // seit 3.6.3: die Waffe eines Toten, auf der sein Fluch liegt (nach der Kargheit gut jede sechste)
         // Zyklopenhöhle (3.5.1): was von den Seefahrern blieb – Münzen, eine alte Waffe, Wein (mit dem man ihn betrunken machte),
         // Hammelfleisch und Wolle seiner Herde
         this.output.accept(ModLootTables.SITE_CYCLOPS_CAVE, coins(LootTable.lootTable().withPool(crystals(8, 6)), 2, 8, 1, 3, 0.15f)
@@ -504,7 +526,8 @@ public class ModChestLootProvider implements LootTableSubProvider {
                 .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
                         .add(LootItem.lootTableItem(Items.BOOK).apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.enchantments)))
                         .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.5f)))
-                .withPool(riddleMap(0.08f)));
+                .withPool(riddleMap(0.08f))
+                .withPool(cursed(0.2f)));   // seit 3.6.3: was die Mönche verschlossen hielten
         this.greatSites();
     }
 
@@ -578,7 +601,8 @@ public class ModChestLootProvider implements LootTableSubProvider {
                         item(Items.DIAMOND, 1, 1, 1), item(Items.GOLDEN_APPLE, 1, 1, 1), item(Items.AMETHYST_SHARD, 2, 2, 4)))
                 .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
                         .add(LootItem.lootTableItem(Items.BOOK).apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.enchantments)))
-                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.5f))));
+                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.5f)))
+                .withPool(cursed(0.45f)));   // seit 3.6.3: die Grabbeigaben der Toten tragen ihren Fluch
         this.output.accept(ModLootTables.SITE_BROOD_GROTTO, coins(vanilla(net.minecraft.world.level.storage.loot.BuiltInLootTables.ABANDONED_MINESHAFT)
                 .withPool(crystals(6, 6)), 2, 6, 0, 2, 0.1f)
                 .withPool(pool(1, 3, item(Items.STRING, 5, 3, 9), item(Items.TORCH, 4, 3, 8), item(Items.BREAD, 3, 1, 3), item(Items.IRON_INGOT, 3, 1, 3),
@@ -635,7 +659,8 @@ public class ModChestLootProvider implements LootTableSubProvider {
                 .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
                         .add(LootItem.lootTableItem(Items.BOOK).apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.enchantments)))
                         .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.5f)))
-                .withPool(riddleMap(0.1f)));
+                .withPool(riddleMap(0.1f))
+                .withPool(cursed(0.3f)));   // seit 3.6.3
         this.pirates();
         this.mirrorRealm();
         this.secrets();

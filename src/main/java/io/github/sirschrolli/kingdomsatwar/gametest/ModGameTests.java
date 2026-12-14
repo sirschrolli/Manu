@@ -308,6 +308,7 @@ public final class ModGameTests {
         RuneGameTests.init(); // seit 3.6.0: die Runenschmiede
         FortuneGameTests.init(); // seit 3.6.1: die Wahrsagerin
         TalentGameTests.init(); // seit 3.6.2: der Talentbaum
+        CurseGameTests.init(); // seit 3.6.3: verfluchte Gegenstände und der Priester
         TradeGameTests.init();    // seit 2.3: Handel
         BountyGameTests.init();    // seit 2.3.2: gesuchte Banditen
         BloodMoonGameTests.init(); // seit 2.4.0: der Blutmond
@@ -533,6 +534,7 @@ public final class ModGameTests {
         RuneGameTests.register(event, environment);
         FortuneGameTests.register(event, environment);
         TalentGameTests.register(event, environment);
+        CurseGameTests.register(event, environment);
         TradeGameTests.register(event, environment);
         BountyGameTests.register(event, environment);
         BloodMoonGameTests.register(event);

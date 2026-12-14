@@ -90,5 +90,7 @@ final class FortuneModels {
             items.generateFlatItem(Fortune.card(card).get(), ModelTemplates.FLAT_ITEM);
         }
         items.generateFlatItem(Fortune.FORTUNE_TELLER_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
+        // seit 3.6.3: der Priester
+        items.generateFlatItem(io.github.sirschrolli.kingdomsatwar.registry.Cursed.PRIEST_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
     }
 }

@@ -53,6 +53,26 @@ final class VillageResidents {
         level.addFreshEntityWithPassengers(vampire);
     }
 
+    /**
+     * Der Priester der Kapelle (seit 3.6.3): steht bei {@code pos} vor dem Pult und schaut zu {@code facing} (zur Tür); dort bleibt er und
+     * löst Flüche.
+     */
+    static void priest(WorldGenLevel level, BlockPos pos, BlockPos facing, RandomSource random) {
+        io.github.sirschrolli.kingdomsatwar.curse.PriestEntity priest = io.github.sirschrolli.kingdomsatwar.registry.Cursed.PRIEST.get()
+                .create(level.getLevel(), EntitySpawnReason.STRUCTURE);
+        if (priest == null) {
+            return;
+        }
+        int variant = random.nextInt(io.github.sirschrolli.kingdomsatwar.curse.PriestEntity.VARIANTS);
+        priest.setup(variant, TownNames.citizen(random, variant == io.github.sirschrolli.kingdomsatwar.curse.PriestEntity.VARIANTS - 1), pos);
+        float yaw = (float) (net.minecraft.util.Mth.atan2(facing.getZ() - pos.getZ(), facing.getX() - pos.getX()) * (180.0 / Math.PI)) - 90.0f;
+        priest.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, yaw, 0.0f);
+        priest.setYHeadRot(yaw);
+        priest.setYBodyRot(yaw);
+        priest.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.STRUCTURE, null);
+        level.addFreshEntityWithPassengers(priest);
+    }
+
     /** Der Gildenherold des Dorfs (seit 2.0): steht auf dem Platz, hat dort sein Zuhause und verteilt Aufträge. */
     static void herald(WorldGenLevel level, BlockPos pos, RandomSource random) {
         io.github.sirschrolli.kingdomsatwar.entity.villager.GuildHerald herald = ModEntities.GUILD_HERALD.get().create(level.getLevel(),

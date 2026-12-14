@@ -50,6 +50,7 @@ import magic_textures  # noqa: E402
 import rune_textures  # noqa: E402
 import tarot_textures  # noqa: E402
 import talent_textures  # noqa: E402
+import curse_textures  # noqa: E402
 import moor_textures  # noqa: E402
 import storm_textures  # noqa: E402
 import deep_textures  # noqa: E402
@@ -473,6 +474,7 @@ def build_all() -> dict[str, Image.Image]:
     rune_textures.build(put)
     tarot_textures.build(put)
     talent_textures.build(put)
+    curse_textures.build(put)
     moor_textures.build(put)
     return GENERATED
 

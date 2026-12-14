@@ -51,7 +51,9 @@ public class RuneForgeMenu extends AbstractContainerMenu {
         /** Eine Waffenrune, aber kein passendes Stück (oder umgekehrt). */
         WRONG_KIND,
         /** Das Stück trägt diese Rune schon. */
-        SAME_RUNE
+        SAME_RUNE,
+        /** Seit 3.6.3: Auf dem Stück liegt ein Fluch – darauf hält keine Rune, bis ein Priester ihn löst. */
+        CURSED
     }
 
     private final ContainerLevelAccess access;
@@ -134,6 +136,9 @@ public class RuneForgeMenu extends AbstractContainerMenu {
         if (rune == null || item.isEmpty()) {
             return Problem.NONE;
         }
+        if (io.github.sirschrolli.kingdomsatwar.curse.Curses.cursed(item)) {
+            return Problem.CURSED;
+        }
         if (!RuneEffects.fits(item, rune)) {
             return Problem.WRONG_KIND;
         }
@@ -142,7 +147,8 @@ public class RuneForgeMenu extends AbstractContainerMenu {
 
     /** Das Stück mit der Rune – oder nichts, wenn es nicht passt. */
     public static ItemStack forge(ItemStack item, ItemStack stone) {
-        if (!(stone.getItem() instanceof RuneStoneItem rune) || !RuneEffects.fits(item, rune.rune()) || RuneEffects.of(item) == rune.rune()) {
+        if (!(stone.getItem() instanceof RuneStoneItem rune) || !RuneEffects.fits(item, rune.rune()) || RuneEffects.of(item) == rune.rune()
+                || io.github.sirschrolli.kingdomsatwar.curse.Curses.cursed(item)) {
             return ItemStack.EMPTY;
         }
         return RuneEffects.inscribe(item, rune.rune());

@@ -29,4 +29,8 @@ public class CitizenRenderState extends HumanoidRenderState {
     public float bob;
     /** Seit 3.4.0, ein Steinbild in der Zisterne des Basilisken: seine Haltung (−1: kein Steinbild). */
     public int statuePose = -1;
+    /** Seit 3.6.3, nur beim Priester: wie weit er im Stehen die Hände faltet (0..1, weich). */
+    public float folded;
+    /** Seit 3.6.3, nur beim Priester: wie weit er die Hände hebt, um einen Fluch zu lösen (0..1, weich). */
+    public float blessing;
 }

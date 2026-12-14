@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.datagen;
 
 import static io.github.sirschrolli.kingdomsatwar.datagen.ModChestLootProvider.coins;
 import static io.github.sirschrolli.kingdomsatwar.datagen.ModChestLootProvider.crystals;
+import static io.github.sirschrolli.kingdomsatwar.datagen.ModChestLootProvider.cursed;
 import static io.github.sirschrolli.kingdomsatwar.datagen.ModChestLootProvider.item;
 import static io.github.sirschrolli.kingdomsatwar.datagen.ModChestLootProvider.pool;
 import static io.github.sirschrolli.kingdomsatwar.datagen.ModChestLootProvider.riddleMap;
@@ -93,7 +94,8 @@ final class DungeonChestLoot {
                 .withPool(riddleMap(0.08f))
                 .withPool(this.minorSpoils(0.35f, 4))
                 .withPool(this.majorSpoils(0.04f))
-                .withPool(rare(DungeonSpoils.DEPTH_COMPASS.get(), 0.03f));
+                .withPool(rare(DungeonSpoils.DEPTH_COMPASS.get(), 0.03f))
+                .withPool(cursed(0.08f));   // seit 3.6.3: verfluchte Waffen und Rüstungen (die Kargheit nimmt die meisten wieder)
         perFloor(treasure, 1, k -> coinPool(k, 0.7f));
         perFloor(treasure, 1, k -> hoard(k, 0.55f));
         perFloor(treasure, 1, k -> this.gear(k, 0.05f));
@@ -117,7 +119,8 @@ final class DungeonChestLoot {
                 .withPool(this.minorSpoils(0.5f, 5))
                 .withPool(this.majorSpoils(0.08f))
                 .withPool(rare(DungeonSpoils.RETURN_SCROLL.get(), 0.02f))
-                .withPool(rare(DungeonSpoils.DEPTH_COMPASS.get(), 0.05f));
+                .withPool(rare(DungeonSpoils.DEPTH_COMPASS.get(), 0.05f))
+                .withPool(cursed(0.12f));
         perFloor(secret, 1, k -> coinPool(k, 0.7f));
         perFloor(secret, 1, k -> hoard(k, 0.6f));
         perFloor(secret, 1, k -> this.gear(k, 0.08f));
@@ -138,7 +141,8 @@ final class DungeonChestLoot {
                 .withPool(this.majorSpoils(0.4f))
                 .withPool(this.minorSpoils(1.0f, 5))
                 .withPool(rare(DungeonSpoils.RETURN_SCROLL.get(), 0.06f))
-                .withPool(rare(DungeonSpoils.DEPTH_COMPASS.get(), 0.06f));
+                .withPool(rare(DungeonSpoils.DEPTH_COMPASS.get(), 0.06f))
+                .withPool(cursed(0.1f));
         themedPools(locked, 0, 0.05f);
         perFloor(locked, 1, k -> coinPool(k, 0.8f));
         perFloor(locked, 1, k -> hoard(k, 0.7f));
@@ -173,7 +177,8 @@ final class DungeonChestLoot {
                 .withPool(rare(DungeonSpoils.RETURN_SCROLL.get(), 0.05f))
                 .withPool(rare(AccessoryItems.get(Accessory.MIRROR_RING), 0.01f))
                 .withPool(this.graveRest(0.01f))
-                .withPool(rare(AccessoryItems.get(Accessory.TRUTH_TALISMAN), 0.008f));
+                .withPool(rare(AccessoryItems.get(Accessory.TRUTH_TALISMAN), 0.008f))
+                .withPool(cursed(0.2f));
         themedPools(vault, 0, 0.15f);
         perFloor(vault, 1, k -> coinPool(k, 0.9f));
         perFloor(vault, 1, k -> hoard(k, 0.8f));

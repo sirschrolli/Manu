@@ -154,6 +154,9 @@ public class RuneForgeScreen extends AbstractContainerScreen<RuneForgeMenu> impl
         } else if (problem == RuneForgeMenu.Problem.SAME_RUNE) {
             line = Component.translatable("gui.kingdomsatwar.rune_forge.same");
             color = BAD;
+        } else if (problem == RuneForgeMenu.Problem.CURSED) {
+            line = Component.translatable("gui.kingdomsatwar.rune_forge.cursed");
+            color = BAD;
         }
         if (line != null) {
             int w = this.font.width(line);

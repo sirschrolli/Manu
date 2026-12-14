@@ -136,6 +136,8 @@ final class VillageLandmarks {
                     b.set(x, 1, z, a.bench(Direction.SOUTH));
                 }
             }
+            // der Priester (seit 3.6.3): vor dem Pult, den Blick zur Tür – er löst Flüche
+            piece.priest(b, 4, 1, 11, new BlockPos(4, 1, 5));
         }
         b.fill(3, 1, 13, 5, 1, 13, ModBlocks.LIMESTONE_BRICKS.base().get().defaultBlockState());
         b.set(3, 2, 13, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 3).setValue(CandleBlock.LIT, true));

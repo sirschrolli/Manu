@@ -354,6 +354,18 @@ public class KingdomVillagePiece extends StructurePiece {
     }
 
     /**
+     * Der Priester der Kapelle bei (x, y, z) mit Blick zu {@code facing} (beides in Gebäude-Koordinaten, seit 3.6.3); gesetzt nur in dem
+     * Chunk, in dem er steht. Im Vampirdorf gibt es keinen.
+     */
+    public void priest(VillageBuilder b, int x, int y, int z, BlockPos facing) {
+        BlockPos pos = b.world(x, y, z);
+        if (!b.inside(pos) || this.night()) {
+            return;
+        }
+        VillageResidents.priest(b.level, pos, b.world(facing.getX(), facing.getY(), facing.getZ()), b.random);
+    }
+
+    /**
      * Der Gildenherold des Dorfs bei (x, y, z) in Gebäude-Koordinaten (seit 2.0); gesetzt nur in dem Chunk, in dem er steht.
      * Im Vampirdorf gibt es keinen (die Gilde schickt niemanden zu Vampiren).
      */

@@ -1091,6 +1091,13 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .when("reading", p -> granted())
                 .text("What the Cards Say", "Was die Karten sagen", "Have a fortune teller read your cards",
                         "Lass dir von einer Wahrsagerin die Karten legen");
+        // die verfluchten Gegenstände (3.6.3)
+        node("adventure/cursed_item", "adventure/root", vanilla(Items.WITHER_ROSE))
+                .when("cursed", p -> granted())
+                .text("Strong, but Cursed", "Stark, aber verflucht", "Wield or wear a cursed item", "Führe oder trage einen verfluchten Gegenstand");
+        node("adventure/curse_lifted", "adventure/cursed_item", vanilla(Items.BELL)).goal()
+                .when("lifted", p -> granted())
+                .text("The Curse Is Broken", "Der Fluch ist gebrochen", "Have a priest lift a curse", "Lass einen Priester einen Fluch lösen");
         node("adventure/cursed_card", "adventure/tarot",
                 () -> io.github.sirschrolli.kingdomsatwar.registry.Fortune.card(io.github.sirschrolli.kingdomsatwar.fortune.TarotCard.TOWER).get())
                 .when("cursed", p -> granted())

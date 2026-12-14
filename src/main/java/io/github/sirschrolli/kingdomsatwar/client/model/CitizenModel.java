@@ -181,6 +181,28 @@ public class CitizenModel extends HumanoidModel<CitizenRenderState> {
         this.feather.xRot = -0.55f + Mth.sin(state.walkAnimationPos * 0.6662f * 2.0f) * state.walkAnimationSpeed * 0.12f;
         // die Haare schwingen mit dem Kopf nach (bleiben hinten am Rücken, wenn der Kopf nach unten schaut)
         this.hair.xRot = -0.24f - Math.max(0.0f, this.head.xRot) * 0.9f;
+        if (state.folded > 0.001f) {
+            // seit 3.6.3, der Priester im Stehen: die Hände vor dem Leib gefaltet
+            float f = state.folded;
+            this.rightArm.xRot = Mth.lerp(f, this.rightArm.xRot, -0.62f);
+            this.rightArm.yRot = Mth.lerp(f, this.rightArm.yRot, -0.42f);
+            this.rightArm.zRot = Mth.lerp(f, this.rightArm.zRot, 0.0f);
+            this.leftArm.xRot = Mth.lerp(f, this.leftArm.xRot, -0.62f);
+            this.leftArm.yRot = Mth.lerp(f, this.leftArm.yRot, 0.42f);
+            this.leftArm.zRot = Mth.lerp(f, this.leftArm.zRot, 0.0f);
+        }
+        if (state.blessing > 0.001f) {
+            // seit 3.6.3, der Priester löst einen Fluch: beide Hände erhoben, leicht geöffnet, der Blick ein wenig nach oben
+            float b = state.blessing;
+            float lift = Mth.sin(state.ageInTicks * 0.12f) * 0.05f;
+            this.rightArm.xRot = Mth.lerp(b, this.rightArm.xRot, -2.35f + lift);
+            this.rightArm.yRot = Mth.lerp(b, this.rightArm.yRot, 0.0f);
+            this.rightArm.zRot = Mth.lerp(b, this.rightArm.zRot, -0.32f);
+            this.leftArm.xRot = Mth.lerp(b, this.leftArm.xRot, -2.35f - lift);
+            this.leftArm.yRot = Mth.lerp(b, this.leftArm.yRot, 0.0f);
+            this.leftArm.zRot = Mth.lerp(b, this.leftArm.zRot, 0.32f);
+            this.head.xRot = Mth.lerp(b, this.head.xRot, Math.min(this.head.xRot, -0.18f));
+        }
         if (state.ready > 0.001f) {
             // Schmied und Steinmetz halten den Hammer bereit (weich hinein und heraus)
             this.rightArm.xRot = Mth.lerp(state.ready, this.rightArm.xRot, Math.min(this.rightArm.xRot, -0.45f));

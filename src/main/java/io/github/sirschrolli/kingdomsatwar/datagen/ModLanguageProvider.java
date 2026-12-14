@@ -52,6 +52,7 @@ public class ModLanguageProvider extends LanguageProvider {
         TailoringLang.register(this::text);
         RuneLang.register(this::text);          // seit 3.6.0: die Runenschmiede
         FortuneLang.register(this::text);       // seit 3.6.1: die Wahrsagerin
+        CurseLang.register(this::text);         // seit 3.6.3: verfluchte Gegenstände und der Priester
         GlassworksLang.register(this::text);     // seit 3.2.14: Glasbläserei
         TempleLang.register(this::text);         // seit 3.3.0: Fallentempel
         ArchaeologyLang.register(this::text);    // seit 3.3.9: Archäologie
