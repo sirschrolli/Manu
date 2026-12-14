@@ -8,6 +8,12 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.8.0 – Der große Talentbaum.** Die Heldenstufe geht jetzt bis **1000**, und jede Stufe bringt einen Talentpunkt – fürs Leveln
+> gibt es nur noch den **Talentbaum**. Er ist doppelt so groß geworden: **84 Knoten** mit Großmeisterschaften, Heldenkraft, Drachentöter
+> und Berserker, und was früher die Stufen von selbst brachten – die Fähigkeiten, das **Streicheln**, das **Licht der Unsterblichkeit** –,
+> lernt man jetzt im Baum. Das Stärkste trägt ein **Siegel** und öffnet sich erst auf hohen Stufen. Ränge, Titel und Handwerkspunkte sind
+> fort; wer schon gelevelt hat, steht auf etwa der doppelten Stufe und verteilt alle Punkte neu.
+>
 > **3.7.9 – Lagerfeuer-Geschichten.** In etwa jeder dritten Nacht flackert in der Ferne ein **Lagerfeuer**: Dort sitzt ein
 > **Wanderer** und winkt dich heran. Setz dich zu ihm, und er erzählt dir eine **Sage** – vom Hexenbaum, vom Sternensturz, von der
 > Trollhöhle … – mit Richtung und Schritten, und er zeichnet dir den Ort auf eine **Sagenkarte**. Denn jede Sage verrät einen Ort, den es
@@ -894,6 +900,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Der große Talentbaum** (seit 3.8.0): fürs Leveln nur noch der Talentbaum – Heldenstufe bis **1000** (dieselbe Kurve wie bis 3.7 bis 500, auf doppelt so viele Stufen verteilt), ein Talentpunkt je Stufe (999); **84 Knoten** (43 neu) mit 1.430 Punkten: die elf **Großmeisterschaften** (ab 350, je 40 Punkte zum halben Wert), die Heldenkraft als Knoten (Heldenhand, Heldenherz, Heldengeist, Heldenhaut), die acht Fähigkeiten als Knoten (ab 20 bis 850; jeder weitere Punkt 10 % kürzeres Ruhen), **Streicheln** (Bauer, ab 100) und **Licht der Unsterblichkeit** (Wächter, ab 500; je Punkt zwei Minuten früher bereit), dazu Kampfrausch, Schwertwind, Langer Arm, Drachentöter (ab 600), Berserker (ab 850), Feuerfest, Felsenfest, Sprungkraft, Schleicher, Trittsicher, Klarer Geist, Manaschild, Lernbegierig, Werkzeuggeschick, Steinbrecher, Weitgriff, Schwimmer und Taucher; **Siegel** auf den stärkeren Knoten („ab 850“), die Aufstiegs-Szene nennt, was sich öffnet, das nächste Ziel im Charakterfenster ist der nächste Knoten; Ränge, Titel, Handwerkspunkte und Heldenweg entfallen (K öffnet das Charakterfenster); alte Helden behalten ihre Heldenerfahrung (etwa doppelte Stufe) und bekommen alle Punkte zurück; Neu verteilen 3 Bronze je Punkt; Aufträge und Questreihen ab Stufe 30 und 80; sechs neue Fortschritte im *Heldenweg* | ✅ fertig |
 | **Lagerfeuer-Geschichten** (seit 3.7.9): in etwa jeder dritten Nacht lagert 16 bis 28 Blöcke von einem Spieler, der draußen unterwegs ist, ein **Wanderer** am Lagerfeuer (mit Bank und Decke; „In der Ferne flackert ein Lagerfeuer“; drei Gesichter, eine davon eine Wanderin); angesprochen erzählt er jedem Spieler eine **Sage** von einem echten Ort bis 2500 Blöcke vom Feuer (siebzehn Orte: Sternensturz, Hexenbaum, Trollhöhle, Zwergenhalle, Gruft, Schlangentempel, verschüttetes Kloster, stille Kathedrale, Labyrinth, Frostgrotte, versunkener Tempel, Seedrachengebeine, Geisterdorf, Basiliskenbrunnen, Raubritterburg, Schatzinsel, Totenacker) mit Richtung und Schritten und gibt die **Sagenkarte** mit Kreuz; wer bis 48 Blöcke an den Ort kommt, erfährt: Die Sage ist wahr; am Morgen zieht er weiter; `/kaw lagerfeuer`; Erfolge *Am Lagerfeuer*, *Ein Körnchen Wahrheit* und *Sagenkundig* | ✅ fertig |
 | **Der Angelwettbewerb** (seit 3.7.8): am siebten Tag jeder Jahreszeit von sieben Uhr bis Sonnenuntergang in jedem Dorf mit Fischer; es zählt der größte Fisch, gefangen bis 80 Blöcke vom Dorfplatz; der Fischer und bis zu zwei Nachbarn angeln mit (ihr Fang wird nach und nach bekannt); eine Leiste oben zeigt, wer vorn liegt und wie lange es noch geht, der Chat den eigenen Platz nach jedem Fang; bei Sonnenuntergang die Rangliste und für die ersten drei der **Angelpokal** in Gold, Silber oder Bronze (beschriftet mit Dorf, Fisch und Größe; ein Block: Kelch mit Henkeln auf Nussholz, ein springender Fisch) mit drei Silber-, einer Silber- oder vier Bronzemünzen; `/kaw angelwettbewerb [start\|ende]`; Erfolge *Der größte Fisch* und *Anglerkönig* | ✅ fertig |
 | **Verkleidung** (seit 3.7.7): ein **Wappenrock** oder **Umhang** in Farbe und Wappen eines Reichs (am Schneidertisch mit dem Banner des Reichs) – dessen Krieger halten einen für einen der Ihren, auch im Krieg (Turmwachen, Heerhaufen, die Besatzung der Burg; eine Meldung sagt, dass es wirkt); wer ihnen näher als sechs Blöcke kommt, macht sie jede Sekunde misstrauischer (Fußknecht und Schütze um eins, Ritter und Hauptmann um zwei, der Herrscher um drei, rennend eins mehr; eine Anzeige mit zwölf Kästchen über der Leiste), bei zwölf – oder wenn man einen der Ihren angreift – ist man **enttarnt** (ein Horn, die Krieger in der Nähe greifen an; einen Tag lang erkennt einen das Reich auch in seinen Farben); das Banner weht in den Dörfern des Reichs und hängt in seinen Burgen, der Hauptmann lässt es fallen; Erfolge *Unter falscher Flagge* und *Bis vor den Thron* | ✅ fertig |
@@ -1002,6 +1009,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Der große Talentbaum (3.8.0): der ganze Baum mit 84 Knoten auf vier Wegen auf Heldenstufe 640; ein junger Held auf Stufe 45 – nur das Nächste zeigt sich, darüber „ab 100“; der Kampf mit Waldläufer, Krieger und Wächter, Großmeisterschaften und versiegelten Knoten; das Siegel des Berserkers („Versiegelt – öffnet sich ab Heldenstufe 850“); die Großmeisterschaft der Stärke (vierzig Punkte mehr, je Punkt +0,15 Schaden); das Licht der Unsterblichkeit als Knoten des Wächters; das Charakterfenster „Heldenstufe 640 von 1000“ mit den vier Wegen und dem nächsten Ziel; die Fähigkeiten im Baum – Himmelssturz ab Stufe 650, Letztes Gefecht ab 850; der Aufstieg auf Stufe 850: „Öffnet sich im Baum: Berserker“ und „Letztes Gefecht“](docs/bilder/grosser_baum_3_8_0.jpg)
 ![Lagerfeuer-Geschichten (3.7.9): in der Dämmerung flackert zwischen den Fichten in der Ferne ein Lagerfeuer – „In der Ferne flackert ein Lagerfeuer“; näher heran: „Am Feuer sitzt Ansgar und winkt dich heran“; das Lager auf der Lichtung in der Nacht – das Feuer, ein Stamm als Bank, die Decke; der Wanderer selbst mit Gugel, Reisemantel und Tasche, das Feuer im Gesicht; am Feuer erzählt er die Sage vom Hexenbaum („Er steht im Nordosten, etwa 1100 Schritte von hier“) und der Erfolg „Am Lagerfeuer“; die Sagenkarte in der Hand, ein Kreuz mitten im Sumpf; im Fenster „Sagenkarte: Hexenbaum“ mit dem Titel der Sage; am nächsten Morgen vor dem Hexenbaum: „„Die Sage vom Hexenbaum“ ist wahr“ und der Erfolg „Ein Körnchen Wahrheit“; in einer anderen Nacht sitzt die Wanderin Hedda am Feuer](docs/bilder/lagerfeuer_3_7_9.jpg)
 ![Der Angelwettbewerb (3.7.8): ein Fachwerkdorf am Teich – Fischerhütte mit Steg, Wohnhaus und Windmühle – am Morgen des Wettbewerbs, oben die Leiste „Angelwettbewerb in Birkenau – wer fängt den größten Fisch?“; der Fischer Hanno übernimmt mit einem Hecht von 104 cm die Führung; der Spieler wirft vom Steg aus, der Drill, ein Stör von 168 cm – eine neue Art; „Du führst beim Angelwettbewerb in Birkenau!“ und oben jetzt sein Name; bei Sonnenuntergang „Erster Platz!“ mit der Rangliste und dem Erfolg „Der größte Fisch“; die drei Angelpokale in Gold, Silber und Bronze auf einem Siegertreppchen; der goldene Pokal im Fenster, beschriftet mit Dorf, Fisch und Größe](docs/bilder/angelwettbewerb_3_7_8.jpg)
 ![Verkleidung (3.7.7): am Schneidertisch bekommt ein Wappenrock mit dem Banner von Rabenstein Farbe und Wappen – Rot, ein schwarzer Rabe, ein schwarzer Bord; im Fenster der Hinweis „In den Farben eines Reichs halten dich seine Krieger für einen der Ihren“; in Rabensteins Farben vor dem Torhaus der Burg; im Tor: „In den Farben von Rabenstein halten dich die Wachen für einen der Ihren“ und der Erfolg „Unter falscher Flagge“; von hinten im Burghof, der Rabe auf dem Umhang; auf dem Wehrgang neben einem Bogenschützen; im Thronsaal mustert einen ein Ritter, und die Anzeige des Misstrauens wächst; vor dem Herrscher der Erfolg „Bis vor den Thron“; enttarnt – die Ritter gehen auf einen los](docs/bilder/verkleidung_3_7_7.jpg)
@@ -1243,6 +1251,49 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.8.0: Der große Talentbaum
+
+**Nur noch der Baum.** Eine Heldenstufe bringt seit 3.8.0 nur noch eines: einen **Talentpunkt**. Alles andere steckt im Talentbaum –
+die Heldenkraft, die acht Fähigkeiten, das Streicheln und das Licht der Unsterblichkeit sind jetzt Knoten, die man mit Punkten lernt.
+Die Ränge (vom Knappen bis zum Unsterblichen), die Titel, die eigenen Handwerkspunkte und der Heldenweg sind fort; die Taste **K**
+öffnet gleich das Charakterfenster, mit dem Talentbaum und den Fähigkeiten als Reitern.
+
+**Bis Stufe 1000.** Die Heldenstufe geht bis 1000 (bis 3.7: 500). Der Weg ist genauso lang wie bisher bis 500 – dieselbe Kurve, auf
+doppelt so viele Stufen verteilt –, und jede Stufe bringt einen Punkt: 999 auf Stufe 1000.
+
+**Ein doppelt so großer Baum.** 43 neue Knoten, zusammen **84**; der Baum fasst **1.430 Punkte** – anderthalbmal so viel, wie der ganze
+Weg hergibt, man muss also wählen. Neu sind:
+
+- die **Großmeisterschaften** der elf Talente (ab Stufe 350; je vierzig Punkte, jeder halb so stark wie einer der Meisterschaft – mit
+  allen achtzig Punkten etwa +18 Schaden, dreißig Herzen mehr oder doppelt so schnell gefällte Stämme),
+- die vier Knoten der **Heldenkraft**, die bis 3.7 die Stufen von selbst brachten: **Heldenhand** (Schaden), **Heldenherz** (Leben),
+  **Heldengeist** (Mana) und **Heldenhaut** (Härte),
+- im Kampf: **Kampfrausch** (schnellere Hiebe), **Schwertwind** (der Schwung trifft die Nachbarn härter), **Langer Arm** (mehr
+  Reichweite), **Drachentöter** (mehr Schaden gegen Bosse und Drachen, ab 600) und **Berserker** (mehr Schaden unter halbem Leben, ab 850)
+  beim Krieger; **Feuerfest** und **Felsenfest** beim Wächter; **Sprungkraft**, **Schleicher** und **Trittsicher** (ganze Blöcke
+  hinaufsteigen) beim Waldläufer,
+- **Klarer Geist** und der **Manaschild** (das Mana fängt einen Teil jedes Treffers ab) beim Mystiker, **Lernbegierig** (mehr
+  Heldenerfahrung) beim Glücksritter, **Werkzeuggeschick** und **Steinbrecher** beim Schmied, **Weitgriff** beim Holzfäller,
+  **Schwimmer** und **Taucher** beim Angler.
+
+**Siegel.** Die stärkeren Knoten tragen ein **Siegel** – einen goldenen Schein und „ab 850“ darunter –: Erst ab dieser Heldenstufe
+lassen sie sich lernen. Was dahinter liegt, bleibt wie bisher verborgen, bis der Knoten davor erforscht ist. Beim Aufstieg nennt die
+Szene, was sich auf dieser Stufe im Baum öffnet, und das Charakterfenster zeigt als **nächstes Ziel** den nächsten Knoten.
+
+**Fähigkeiten, Streicheln und Unsterblichkeit.** Die acht Fähigkeiten sind Knoten (der Sturmlauf ab Stufe 20 bis zum Letzten Gefecht
+ab 850); jeder Punkt nach dem ersten lässt eine **10 % schneller** wieder bereit sein. Das **Streicheln** ist ein Knoten des Bauern (ab
+Stufe 100), das **Licht der Unsterblichkeit** einer des Wächters (ab Stufe 500, hinter zwanzig Punkten im Heldenherz; jeder weitere
+Punkt: zwei Minuten früher wieder bereit).
+
+**Alte Helden** behalten ihre Heldenerfahrung und stehen damit auf etwa der doppelten Stufe (die alte Legende auf 199, der Unsterbliche
+auf 399, Stufe 500 auf 1000); alle Punkte kommen zurück und lassen sich kostenlos neu verteilen. Danach kostet **Neu verteilen** drei
+Bronzemünzen je Punkt. Die schwereren Aufträge und Questreihen des Gildenherolds kommen jetzt ab Heldenstufe 30 und 80 (bis 3.7: 15
+und 40).
+
+**Fortschritte:** Statt der Ränge und Titel hat der Reiter *Der Heldenweg* sechs neue: *Der erste Ast* (der erste Talentpunkt),
+*Heldentat* (die erste Fähigkeit), *Eine sanfte Hand* (das Streicheln), *Meister* (eine volle Meisterschaft), *Großmeister* (ein Punkt in
+einer Großmeisterschaft) und *Licht der Unsterblichkeit*.
 
 ### Neu in 3.7.9: Lagerfeuer-Geschichten
 
@@ -3333,11 +3384,11 @@ Stoffballen, Heu und eine aufgebrochene Kiste; von Westen kommen die Wagenspuren
 Bande, die den Wagen überfallen hat – ihr **Hauptmann** trägt das Diebesgut. *Heimkehr:* Die **Schatulle der Karawane** gehört zurück
 zu einem Gildenherold.
 
-**Die Unruhe der Toten** (ab Heldenstufe 15). *Totenwache:* 15 Untote erlegen – die Anzeige über der Leiste zählt mit. *Der
+**Die Unruhe der Toten** (ab Heldenstufe 30; bis 3.7: 15). *Totenwache:* 15 Untote erlegen – die Anzeige über der Leiste zählt mit. *Der
 Gruftkönig:* Der Herold nennt die nächste Gruft; dort schläft Morvan – wecke ihn und gib ihm Frieden. *Totenruhe:* beim Herold
 berichten.
 
-**Der Ruf der Meister** (ab Heldenstufe 40). *Meisterstahl:* sechs Mithrilbarren für die Meister. *Der Runenwächter* in einer Halle
+**Der Ruf der Meister** (ab Heldenstufe 80; bis 3.7: 40). *Meisterstahl:* sechs Mithrilbarren für die Meister. *Der Runenwächter* in einer Halle
 der Zwerge, *die Brutmutter* in ihrer Grotte – und dann steht dein Name *im Buch der Gilde*.
 
 **Karger Lohn.** Jedes Kapitel bringt für sich ein wenig (ein bis sechs Silber und etwas Heldenerfahrung), das Ende der Reihe etwas
@@ -8206,6 +8257,13 @@ Minecraft lieber mag, schaltet *Herzen in Schichten* unter *Mods → Kingdoms at
 
 ### Heldenstufe und Talente
 
+**Seit 3.8.0 gibt es nur noch den großen Talentbaum:** Die Heldenstufe geht bis **1000**, jede Stufe bringt einen
+**Talentpunkt**, und alles, was die Stufen früher von selbst brachten – die Heldenkraft, die Fähigkeiten, das Streicheln und das
+Licht der Unsterblichkeit –, sind jetzt **Knoten im Baum**; die stärkeren öffnen sich erst auf höheren Stufen. Ränge, Titel, die
+Handwerkspunkte und der Heldenweg sind fort. Die Bilder unten zeigen auch, wie es bis dahin aussah.
+
+![Der große Talentbaum seit 3.8.0: der ganze Baum, ein junger Held am Anfang, der Kampf, ein Siegel, eine Großmeisterschaft, das Licht der Unsterblichkeit, das Charakterfenster, die Fähigkeiten im Baum und der Aufstieg](docs/bilder/grosser_baum_3_8_0.jpg)
+
 ![Charakterfenster, Aufstieg, Legende und Streicheln](docs/bilder/heldenstufe.jpg)
 
 ![Der Weg zum Unsterblichen: Meisterschaft, Heldenkraft, die neuen Ränge und das Licht der Unsterblichkeit](docs/bilder/heldenstufe_200.jpg)
@@ -8214,12 +8272,12 @@ Minecraft lieber mag, schaltet *Herzen in Schichten* unter *Mods → Kingdoms at
 
 ![Glanz und Ruhm seit 1.12: das nächste Ziel im Charakterfenster, der Aufstieg zur Legende mit dem nächsten Ziel, ein Tooltip im Stil des Fensters und die Heldenstufe über dem Kopf](docs/bilder/glanz_und_ruhm.jpg)
 
-**Ziele und Ruhm (seit 1.12):** Unter deinen Werten im Charakterfenster steht das **nächste Ziel** auf dem Weg – der
-nächste Rang, die nächste Fähigkeit oder der nächste Titel – mit seinem Bild, wie viele Stufen noch fehlen und einer
-Leiste vom letzten erreichten Ziel bis dorthin; unter der Maus steht, was es bringt und welche drei Ziele danach kommen.
-Die Heldenleiste über den Herzen meldet ein Ziel, das nur noch drei Stufen entfernt ist, und die Aufstiegs-Szene nennt es
-am Ende. Deine **Heldenstufe steht vor deinem Namen** – über dem Kopf, im Chat und in der Spielerliste –, die Zahl in der
-Farbe deines Rangs; einen neuen Rang erfahren alle Mitspieler.
+**Ziele und Ruhm (seit 1.12):** Unter deinen Werten im Charakterfenster steht das **nächste Ziel** – seit 3.8.0 die nächste
+Stufe, ab der sich Knoten im Talentbaum öffnen – mit dem Bild des Knotens (siehst du ihn noch nicht, ein Schloss), wie viele
+Stufen noch fehlen und einer Leiste vom letzten erreichten Ziel bis dorthin; darunter klein die Ziele danach. Unter der Maus
+steht, was es bringt (welche Knoten – oder, solange sie verborgen sind, nur wie viele). Die Heldenleiste über den Herzen meldet
+ein Ziel, das nur noch drei Stufen entfernt ist, und die Aufstiegs-Szene nennt es am Ende. Deine **Heldenstufe steht vor deinem
+Namen** – über dem Kopf, im Chat und in der Spielerliste – in Gold.
 
 Dein Held hat ein **eigenes Levelsystem** – ganz getrennt von der Erfahrung von Minecraft: Erfahrungskugeln, Stufen und
 Verzaubern bleiben genau, wie sie sind. Stattdessen sammelst du **Heldenerfahrung**:
@@ -8233,164 +8291,140 @@ Verzaubern bleiben genau, wie sie sind. Stattdessen sammelst du **Heldenerfahrun
 | ein Biom zum ersten Mal betreten | 20 |
 | eine Stammburg erobern | 500 |
 
-Damit steigst du seit 1.9.1 bis **Heldenstufe 500** auf (seit 0.77 bis 200, davor bis 100) – ein sehr weiter Weg: Bis zur
-Legende braucht Stufe *L* 60 · (*L* − 1)^2,15 Heldenerfahrung, also Stufe 10 6.757, Stufe 20 33.688, Stufe 50 258.269 und
-**Stufe 100 1.171.566**; der hundertste Schritt allein kostet 25.295. Dahinter kostet jede Stufe so viel wie die
-hundertste und 120 mehr je Stufe über 100 – Stufe 150 braucht 2.589.316, **Stufe 200 4.307.066**, Stufe 300 8.642.566 und
-**Stufe 500 20.913.566** (der letzte Schritt allein 73.295). (Bis 0.60 waren es 40 · (*L* − 1)², für Stufe 100 also
-392.040; bis 0.76 endete der Weg bei 100, bis 1.9 bei 200. Die Erfahrung für Monster, Erz und Fortschritte ist immer gleich
-geblieben.)
+Damit steigst du seit 3.8.0 bis **Heldenstufe 1000** auf (seit 1.9.1 bis 500, seit 0.77 bis 200, davor bis 100) – ein sehr
+weiter Weg, genau so lang wie bis 3.7 der Weg bis 500: Die Kurve ist dieselbe, nur auf doppelt so viele Stufen verteilt. Stufe 20
+braucht 7.574 Heldenerfahrung, Stufe 100 263.401, Stufe 200 1.181.728 (etwa so viel wie bis 3.7 die Legende auf Stufe 100),
+Stufe 500 6.335.669 und **Stufe 1000 20.913.566** (der letzte Schritt allein 36.626). (Bis 0.60 war die Kurve 40 · (*L* − 1)², bis 3.7 bis zur
+alten Legende 60 · (*L* − 1)^2,15 und dahinter 120 mehr je Stufe. Die Erfahrung für Monster, Erz und Fortschritte ist immer
+gleich geblieben.)
 
-**Stärker wirst du dabei nicht als bisher – die Kraft verteilt sich nur auf den längeren Weg** (seit 1.9.1): Was bis 1.9
-die Stufen 2 bis 200 brachten, die 199 **Kraftstufen**, bringen jetzt die Stufen 2 bis 500 – eine etwa alle zweieinhalb
-Stufen. Erst auf **Stufe 500** bist du so stark wie bisher auf Stufe 200. Jede Kraftstufe bringt einen **Talentpunkt**,
-und unterwegs steigst du im **Rang** auf – jeder neue Rang bringt ein eigenes Abzeichen und **zwei Talentpunkte extra**;
-der Unsterbliche auf Stufe 200 bleibt der letzte Rang, dahinter geht der Weg in seinem Licht weiter bis 500. **Helden aus
-älteren Spielständen** werden beim ersten Laden auf die Stufe gehoben, die sie genauso stark macht wie bisher (samt dem
-Fortschritt zur nächsten) – aus Stufe 100 wird 250, aus Stufe 200 wird 500; niemand verliert Kraft, Talentpunkte oder
-Rang, und eine Nachricht sagt, auf welcher Stufe man jetzt steht.
+**Jede Stufe bringt einen Talentpunkt** – auf Stufe 1000 sind es 999. Die Stufe allein macht dich nicht stärker: Alles steckt
+im **Talentbaum** (siehe unten), und der fasst rund anderthalbmal so viele Punkte, wie der ganze Weg hergibt – du entscheidest,
+was für ein Held du bist. **Helden aus älteren Spielständen** behalten ihre Heldenerfahrung und stehen damit auf etwa der
+doppelten Stufe (aus der alten Legende, Stufe 100, wird 199, aus dem Unsterblichen, Stufe 200, wird 399, aus Stufe 500 wird
+1000); ihre Punkte bekommen sie alle zurück – einmal kostenlos neu verteilen –, und eine Nachricht sagt, wie es jetzt steht.
+Ränge und Titel gibt es seit 3.8.0 nicht mehr (auch nicht ihre Fortschritte); dafür hat der Reiter *Der Heldenweg* der
+Fortschritte sechs neue: den ersten Punkt, die erste Fähigkeit, das Streicheln, eine volle Meisterschaft, eine Großmeisterschaft
+und das Licht der Unsterblichkeit.
 
-| Rang | ab Stufe | Abzeichen |
-|---|---|---|
-| Knappe | 1 | Bronze |
-| Recke | 20 | Silber mit Lorbeer |
-| Ritter | 40 | Gold mit Krone und Rubin |
-| Held | 60 | Gold mit Smaragden |
-| Kriegsherr | 80 | Platin mit Schwingen und Diamant |
-| Legende | 100 | Feuergold mit Strahlenkranz – und die Belohnung: **Streicheln** |
-| Mythos | 120 | Violettes Silber mit Amethyst, zwölf Strahlen und Sternen |
-| Halbgott | 140 | Weißgold mit Diamant, 24 Strahlen und Heiligenschein |
-| Titan | 160 | Bronze und Glut mit Feuerrubin, Krone mit sieben Zacken |
-| Sternenwanderer | 180 | Sternenstahl mit Saphir und acht Sternenstrahlen |
-| Unsterblicher | 200 | Weißgold, das in allen Farben des Lichts schillert, mit Heiligenschein – und die Belohnung: das **Licht der Unsterblichkeit** |
+**Die Heldenkraft** (seit 0.77, seit 3.8.0 im Baum): Was bis 3.7 die Stufen **von selbst** brachten, sind jetzt vier Knoten mit je
+bis zu vierzig Punkten – das **Heldenherz** (je Punkt ein Lebenspunkt: zwanzig Herzen), die **Heldenhand** (je Punkt 0,2 Schaden:
++8), der **Heldengeist** (je Punkt 10 Mana und 2,5 % schnellere Erholung: 400 Mana, doppelt so schnell) und die **Heldenhaut** (je
+Punkt 0,25 Rüstungshärte, 28 Punkte: 7). Im Charakterfenster verrät ein Hinweis über dem Abzeichen (und über deinen Werten), was
+sie dir bringen.
 
-**Die Heldenkraft** (seit 0.77): Der Weg macht dich auch **von selbst** stärker, ohne Talentpunkte – je Kraftstufe +0,04
-Schaden, +2 Mana und ein halbes Prozent schnellere Erholung des Manas (mit jeder Stufe ein wenig davon), je zehn
-Kraftstufen ein Herz (etwa alle 25 Stufen, das erste auf Stufe 27) und je 25 Kraftstufen ein Punkt Rüstungshärte (etwa
-alle 63 Stufen). Auf Stufe 200 sind das 7 Herzen, gut 3 Schaden, 158 Mana und 3 Härte mehr, auf Stufe 250 9 Herzen, fast
-4 Schaden, 198 Mana und 3 Härte, auf **Stufe 500 19 Herzen, fast 8 Schaden, 398 Mana, doppelt so schnelle Erholung und 7
-Härte** – genau so viel wie bis 1.9 auf Stufe 200. Das neue Herz ist beim Aufstieg gleich gefüllt; die Aufstiegs-Szene
-zeigt, was die Stufe an Heldenkraft (und, wenn sie einen bringt, an Talentpunkten) bringt, und im Charakterfenster verrät
-ein Hinweis über dem Abzeichen (und über deinen Werten) deine ganze Heldenkraft und wann das nächste Herz kommt.
-
-**Das Licht der Unsterblichkeit – die Belohnung des Unsterblichen.** Wer Stufe 200 erreicht, den bewahrt das Licht einmal
-alle **20 Minuten** vor dem Tod: Wie bei einem Totem (es wirkt erst, wenn kein Totem mehr hilft) stehst du mit der Hälfte
+**Das Licht der Unsterblichkeit** – seit 3.8.0 ein Knoten im Ast des Wächters, ab Stufe 500 und hinter zwanzig Punkten im
+Heldenherz (bis 3.7 die Belohnung des Unsterblichen auf Stufe 200). Mit dem ersten Punkt bewahrt dich das Licht einmal alle **20 Minuten** vor dem Tod, mit jedem
+weiteren zwei Minuten früher (fünf Punkte: alle 12 Minuten): Wie bei einem Totem (es wirkt erst, wenn kein Totem mehr hilft) stehst du mit der Hälfte
 deiner Herzen wieder auf, mit Regeneration, Absorption und Feuerschutz – ein goldener Lichtring, Licht steigt an dir auf.
-Auf deinem Bildschirm wird es weiß-golden, aus dem Licht tritt das Abzeichen des Unsterblichen mit schillernden
+Auf deinem Bildschirm wird es weiß-golden, aus dem Licht tritt dein Abzeichen mit schillernden
 Strahlen, Lichtfunken steigen auf. Danach ruht es; im Charakterfenster steht, wie lange noch. Gegen /kill und die Leere
 hilft es nicht. Und seit 0.78 bewahrt es auch dein **Hab und Gut**: Fällt ein Unsterblicher doch einmal in einer
 Kampfdimension (wo sonst alles verloren ist), liegt beim Wiedererscheinen alles wieder an seinem Platz – Inventar, Rüstung
 und Zweithand.
 
-**Der Aufstieg:** Eine Lichtwelle läuft über den Bildschirm, das Rangabzeichen springt herein, die Stufe zählt hoch,
-Strahlen drehen sich dahinter, Funken sprühen, darunter erscheinen Stufe, Rang und die neuen Talentpunkte (seit 1.11 auch
-neue Handwerkspunkte, eine neue Fähigkeit mit ihrem Bild und ein neuer Titel mit seinem Siegel); bei einem neuen Rang mit
-Fanfare, zweiter Welle und Feuerwerk. Wer dabeisteht, sieht einen Lichtring über den Boden laufen und
-eine Spirale in der Farbe des Rangs am Helden aufsteigen. Was du an Heldenerfahrung bekommst, zeigt links über der
-Schnellleiste dein Abzeichen mit einer Leiste, die sich fließend füllt.
+**Der Aufstieg:** Eine Lichtwelle läuft über den Bildschirm, das Abzeichen springt herein, die Stufe zählt hoch, Strahlen drehen
+sich dahinter, Funken sprühen, darunter erscheinen die Stufe und der neue Talentpunkt – und seit 3.8.0, mit seinem Bild, jeder
+Knoten, der sich mit dieser Stufe im Baum öffnet („Öffnet sich im Baum: Berserker“; nur, was du schon siehst – das Verborgene
+bleibt verborgen); alle hundert Stufen mit Fanfare, zweiter Welle und Feuerwerk. Wer dabeisteht, sieht einen Lichtring über den
+Boden laufen und eine goldene Spirale am Helden aufsteigen. Was du an Heldenerfahrung bekommst, zeigt links über der
+Schnellleiste dein Abzeichen mit einer Leiste, die sich fließend füllt, und wie viele Punkte frei sind.
 
-**Der Heldenweg (Taste K):** Die Heldenstufe ist ein Pfad – ein Weg aus Steinen schlängelt sich über eine
-nächtliche Landschaft mit Sternenhimmel, Mond, fernen Bergen und Tannenhügeln, die beim Fahren verschieden schnell
-vorbeiziehen. Jede Stufe ist ein Stein, jede zehnte ein großer, jeder Rang sein Abzeichen mit Band und Belohnung; über
-jedem Rang steht sein Wahrzeichen am Horizont (Dorf, Wachturm, Burg, Schrein im Wald, Festung, Gipfel mit Kronenburg –
-seit 0.77 dahinter ein Tempel mit schwebendem Kristall, ein Wolkenpalast, ein Koloss mit glühenden Augen, eine Sternwarte
-mit Sternenstrahl und die Himmelszitadelle mit ihrem Lichtring) und färbt seinen Abschnitt. Der gegangene Weg glüht
-golden, Licht fließt auf ihm zu dir, erreichte Ränge tragen eine Lichtsäule; voraus liegt der Weg im Nebel. Hinter dem
-Unsterblichen (Stufe 200) geht er in dessen Licht weiter – seit 1.11 alle fünfzig Stufen mit einem **Titelstein** –, und
-ganz am Ende, auf Stufe 500, leuchtet ein Polarlicht. Wo eine **Fähigkeit** freigeschaltet wird, schwebt ihr Bild über dem
-Stein. Dein Kopf schwebt im
-Goldrahmen über deiner Stufe, das Stück bis zur nächsten leuchtet so weit, wie du gekommen bist. Beim Öffnen fliegt die
-Ansicht von Stufe 1 bis zu dir, die Steine leuchten nacheinander auf, dann sprühen Funken. Mausrad, Ziehen oder die
-Pfeiltasten fahren den Weg ab, unten zeigt eine Übersicht den ganzen Weg (anklicken springt dorthin); jeder Stein sagt,
-wie viel Heldenerfahrung er braucht.
+**Das Charakterfenster (Taste K)** – dunkel und gold (bis 3.7 hing es am **Heldenweg**, einem Pfad aus Steinen mit den Rängen;
+den gibt es seit 3.8.0 nicht mehr): links dein Held, seine Werte, Kristalle und Biome und das **nächste Ziel** (der nächste
+Knoten, der sich öffnet, mit der Leiste dorthin, darunter die folgenden); rechts das Abzeichen mit der Stufe „von 1000“, die
+Leiste bis zur nächsten (sie füllt sich beim Öffnen), die freien Talentpunkte und je eine Karte für die vier Wege des Baums – wie
+viele Punkte darin stecken, wie viele Knoten erforscht sind und ob dort Punkte frei sind – und der Knopf **Talentbaum öffnen**. Am
+rechten Rand hängen zwei Lesezeichen: der Baum und die **Fähigkeiten**. Seit 0.77 fasst jedes alte Talent **40 Punkte** – die
+zweiten zwanzig sind die **Meisterschaft** – und seit 3.8.0 **80**: Die letzten vierzig sind die **Großmeisterschaft** (ab Stufe 350),
+jeder Punkt halb so stark wie einer der Meisterschaft:
 
-**Talente & Werte** (Knopf auf dem Weg) – dunkel und gold: links dein Held, sein Rang (ab Stufe 250 darunter sein
-**Titel** mit Siegel), seine Werte, Kristalle und Biome; rechts das Abzeichen mit der Stufe, die Leiste bis zur nächsten
-(sie füllt sich beim Öffnen), die elf Ränge auf einer Linie und darunter, je nach **Reiter** (seit 1.11 hängen drei
-Lesezeichen am rechten Rand: Kampf, Handwerk, Fähigkeiten), die Talente als Karten mit je zwanzig Kästchen und einem
-goldenen Plus-Knopf, der pulsiert, solange Punkte frei sind (seit 3.6.2 öffnet er den **Talentbaum** an diesem Talent) – oder
-die Fähigkeiten. Seit 0.77 fasst jedes Talent
-**40 Punkte**: Die zweiten zwanzig sind die **Meisterschaft** – die Kästchen werden nacheinander golden, ein Schimmer
-wandert über sie. Die **Kampftalente** nehmen die Talentpunkte:
-
-| Talent | je Punkt (1–20) | in der Meisterschaft (21–40) | mit 40 Punkten |
-|---|---|---|---|
-| Stärke | +0,3 Schaden | +0,3 Schaden | +12 Schaden |
-| Lebenskraft | +1 Leben | +1 Leben | zwanzig Herzen mehr |
-| Gewandtheit | +1,25 % Lauftempo | +0,5 % | +35 % |
-| Zähigkeit | +0,4 Rüstung | +0,4 Rüstung und +0,25 Rüstungshärte | +16 Rüstung, +5 Härte |
-| Zauberkunst | +8 Mana und 4 % schnellere Erholung | ebenso | +320 Mana, +160 % |
-| Glück | +0,2 Glück – bessere Beute in Truhen | ebenso | +8 Glück |
-| **Bogenschießen** (seit 1.11) | Pfeile aus Bogen und Armbrust treffen 2,5 % härter | 1,25 % härter, und je Punkt werden 1,5 % der Pfeile gespart | 75 % härter, 30 % der Pfeile gespart |
-
-Bis Stufe 100 kommen 49 Talentpunkte zusammen, bis Stufe 200 99, bis Stufe 500 219 (wie bis 1.9 auf Stufe 200), alle
-sieben Kampftalente fassen 280 – du entscheidest, was für ein Held du bist.
-
-**Das Handwerk** (seit 1.11) hat **eigene Punkte**: alle vier Stufen einen **Handwerkspunkt** (auf Stufe 100 sind es 25,
-auf Stufe 500 125 – alle vier fassen 160, also lässt sich auch hier nicht alles meistern). So macht das Handwerk dich im
-Kampf weder stärker noch schwächer. Die Angelkunst gehört seit 1.11 dazu: Wer schon Punkte in ihr hatte, behält sie und
-hat seine Talentpunkte für den Kampf wieder frei.
-
-| Handwerk | je Punkt (1–20) | in der Meisterschaft (21–40) | mit 40 Punkten |
-|---|---|---|---|
-| **Angelkunst** (seit 1.9.2) | die Fische beißen 1,5 % schneller, die Fangzone im Drill wird 1 % größer | 1 % schneller, 1 % mehr Zone und +0,1 Glück beim Angeln (seltenere Fische, weniger Kram, öfter eine Truhe) | 50 % schnellerer Biss, 40 % größere Fangzone, +2 Glück beim Angeln |
-| **Bergbau** | die Spitzhacke baut 2 % schneller ab | 1 % schneller, und je Punkt 0,75 % Aussicht auf ein zweites Erz | 60 % schneller, 15 % ein zweites Erz |
-| **Holzfällen** | die Axt fällt Stämme 2,5 % schneller | 1,25 % schneller, und je Punkt 1 % Aussicht auf einen Stamm mehr | 75 % schneller, 20 % ein Stamm mehr |
-| **Ackerbau** | reife Feldfrüchte geben mit 2,5 % Aussicht eine Ernte mehr | 1,5 % mehr, und je Punkt 2,5 % Aussicht, gleich wieder auszusäen | 80 % eine Ernte mehr, 50 % gleich wieder gesät |
+| Talent | je Punkt (1–20) | in der Meisterschaft (21–40) | in der Großmeisterschaft (41–80) | mit 80 Punkten |
+|---|---|---|---|---|
+| Stärke | +0,3 Schaden | +0,3 Schaden | +0,15 Schaden | +18 Schaden |
+| Lebenskraft | +1 Leben | +1 Leben | +0,5 Leben | dreißig Herzen mehr |
+| Gewandtheit | +1,25 % Lauftempo | +0,5 % | +0,25 % | +45 % |
+| Zähigkeit | +0,4 Rüstung | +0,4 Rüstung und +0,25 Rüstungshärte | die Hälfte | +24 Rüstung, +10 Härte |
+| Zauberkunst | +8 Mana und 4 % schnellere Erholung | ebenso | +4 Mana und 2 % | +480 Mana, +240 % |
+| Glück | +0,2 Glück – bessere Beute in Truhen | ebenso | +0,1 Glück | +12 Glück |
+| **Bogenschießen** (seit 1.11) | Pfeile aus Bogen und Armbrust treffen 2,5 % härter | 1,25 % härter, und je Punkt werden 1,5 % der Pfeile gespart | die Hälfte | doppelt so hart, 60 % der Pfeile gespart |
+| **Angelkunst** (seit 1.9.2) | die Fische beißen 1,5 % schneller, die Fangzone im Drill wird 1 % größer | 1 % schneller, 1 % mehr Zone und +0,1 Glück beim Angeln (seltenere Fische, weniger Kram, öfter eine Truhe) | die Hälfte | 60 % schnellerer Biss (mehr geht nicht), 60 % größere Fangzone, +4 Glück beim Angeln |
+| **Bergbau** (seit 1.11) | die Spitzhacke baut 2 % schneller ab | 1 % schneller, und je Punkt 0,75 % Aussicht auf ein zweites Erz | die Hälfte | 80 % schneller, 30 % ein zweites Erz |
+| **Holzfällen** (seit 1.11) | die Axt fällt Stämme 2,5 % schneller | 1,25 % schneller, und je Punkt 1 % Aussicht auf einen Stamm mehr | die Hälfte | doppelt so schnell, 40 % ein Stamm mehr |
+| **Ackerbau** (seit 1.11) | reife Feldfrüchte geben mit 2,5 % Aussicht eine Ernte mehr | 1,5 % mehr, und je Punkt 2,5 % Aussicht, gleich wieder auszusäen | die Hälfte | immer eine Ernte mehr, immer gleich wieder gesät |
 
 Die Angelkunst wirkt mit Köder, Angel und Verzauberung zusammen (jedes kürzt die Wartezeit, die das andere übrig lässt);
 die Fangzone wächst auch mit ihr nie über 60 %. Ein zweites Erz gibt es nicht mit Behutsamkeit; der Ackerbau gilt für
-Weizen, Karotten, Kartoffeln, Rote Bete, Netherwarzen und Kakao (und sät nur aus, wenn ein Same in der Ernte ist).
+Weizen, Karotten, Kartoffeln, Rote Bete, Netherwarzen und Kakao (und sät nur aus, wenn ein Same in der Ernte ist). Bis 3.7 hatte
+das Handwerk eigene Punkte (alle vier Stufen einen Handwerkspunkt); seit 3.8.0 gibt es nur noch die Talentpunkte, einen je Stufe.
 
-**Der Talentbaum** (seit 3.6.2): Die Punkte steckst du nicht mehr frei in die Talente, sondern in **einen großen Baum** – du
-beginnst in der Mitte, oben liegt der Kampf, rechts die Mystik, unten das Handwerk, links die Natur, mit neun Ästen (mehr unter
-„Neu in 3.6.2“). Jedes Talent ist dort ein Knoten (die ersten
-zwanzig Punkte) mit seiner Meisterschaft darüber (die zweiten zwanzig, offen mit vollem Grundknoten); die **Zähigkeit** öffnet sich
-mit zehn Punkten Lebenskraft, das **Bogenschießen** mit zehn Punkten Gewandtheit. Dazu kommen 19 neue Knoten, vom Wuchtschlag bis
-zum Hirten.
+**Der Talentbaum** (seit 3.6.2, seit 3.8.0 das ganze Levelsystem): Alle Punkte steckst du in **einen großen Baum** – du beginnst
+in der Mitte, oben liegt der Kampf (Krieger, Wächter, Waldläufer), rechts die Mystik (Mystiker, Glücksritter), unten das Handwerk
+(Schmied, Holzfäller), links die Natur (Bauer, Angler). Jedes alte Talent ist dort ein Knoten (die ersten zwanzig Punkte) mit
+seiner Meisterschaft (die zweiten zwanzig, offen mit vollem Grundknoten) und seit 3.8.0 seiner Großmeisterschaft; die
+**Zähigkeit** öffnet sich mit zehn Punkten Lebenskraft, das **Bogenschießen** mit zehn Punkten Gewandtheit. Seit 3.8.0 hat der Baum
+**84 Knoten**, die zusammen **1.430 Punkte** fassen – anderthalbmal so viel, wie der ganze Weg bis 1000 hergibt. Ein Knoten zeigt
+sich, wenn sein Vorgänger genug Punkte hat (bis dahin ist nur ein Ansatz im Dunkel zu sehen), und die stärkeren weiter außen tragen
+ein **Siegel**: ein goldener Schein und darunter „ab 850“ – erst ab dieser Heldenstufe lassen sie sich lernen. So kommt das Stärkste
+erst spät:
 
-**Die Fähigkeiten** (seit 1.11): Unterwegs schaltest du acht **aktive Fähigkeiten** frei. Die gewählte setzt du mit der
+| ab Stufe | was sich öffnet (seit 3.8.0) |
+|---|---|
+| 20 | **Sturmlauf** (Waldläufer, die erste Fähigkeit) |
+| 30 | **Klarer Geist** (Mystiker): je Punkt erholt sich das Mana 4 % schneller |
+| 40 | **Kampfschrei** (Krieger) · **Weitgriff** (Holzfäller): je Punkt 0,15 Blöcke weiter bauen und abbauen |
+| 50 | **Lernbegierig** (Glücksritter): je Punkt 1 % mehr Heldenerfahrung |
+| 60 | **Sprungkraft** (Waldläufer): je Punkt höher springen · **Schwimmer** (Angler): je Punkt 5 % schneller schwimmen |
+| 80 | **Kampfrausch** (Krieger): je Punkt 2 % schnellere Hiebe · **Werkzeuggeschick** (Schmied): je Punkt so viel schneller abbauen wie eine Stufe Effizienz |
+| 100 | **Eiserne Haut** (Wächter) · **Streicheln** (Bauer) |
+| 120 | **Feuerfest** (Wächter): je Punkt 8 % kürzer brennen |
+| 150 | **Zweiter Atem** (Mystiker) · **Heldenhand** (Krieger) · **Heldenherz** (Wächter) · **Schwertwind** (Krieger): der Schwung des Schwerts trifft die Gegner daneben je Punkt mit 6 % des Schadens mehr · **Felsenfest** (Wächter): je Punkt 5 % weniger Rückstoß durch Explosionen · **Schleicher** (Waldläufer): geduckt je Punkt schneller · **Taucher** (Angler): unter Wasser je Punkt schneller abbauen, mit zehn Punkten wie an Land |
+| 200 | **Heldenhaut** (Wächter) · **Heldengeist** (Mystiker) · **Langer Arm** (Krieger): je Punkt 0,1 Blöcke mehr Reichweite für Hiebe · **Steinbrecher** (Schmied): je Punkt 3 % schneller abbauen, mit jedem Werkzeug |
+| 250 | **Trittsicher** (Waldläufer): je Punkt 0,1 Blöcke höher steigen, ohne zu springen – mit fünf Punkten ganze Blöcke |
+| 300 | **Wirbelschlag** (Krieger) |
+| 350 | die elf **Großmeisterschaften** |
+| 450 | **Adlerblick** (Waldläufer) · **Manaschild** (Mystiker): je Punkt zahlt das Mana 2 % jedes Treffers statt des Lebens (vier Mana je Lebenspunkt) |
+| 500 | **Licht der Unsterblichkeit** (Wächter, mit zwanzig Punkten im Heldenherz) |
+| 600 | **Drachentöter** (Krieger): je Punkt 1,5 % mehr Schaden gegen Bosse und Drachen |
+| 650 | **Himmelssturz** (Waldläufer) |
+| 850 | **Berserker** (Krieger): unter der Hälfte deiner Lebenspunkte je Punkt 1,5 % mehr Schaden · **Letztes Gefecht** (Wächter) |
+
+Fährst du im Baum über einen versiegelten Knoten, sagt er, ab welcher Stufe er sich öffnet und wie viel Heldenerfahrung dir noch
+fehlt; ein Klick auf eine versiegelte Fähigkeit im Charakterfenster öffnet den Baum an ihrem Knoten.
+
+**Die Fähigkeiten** (seit 1.11, seit 3.8.0 Knoten im Baum): Acht **aktive Fähigkeiten** liegen im Baum – der erste Punkt schaltet
+eine frei, und **jeder weitere** (bis zu vier) lässt sie **10 % schneller** wieder bereit sein. Die gewählte setzt du mit der
 **Fähigkeitstaste** ein (Standard: die Taste links unten neben der Umschalttaste – auf deutschen Tastaturen **Y**); hältst du
 sie gedrückt, öffnet sich das **Fähigkeitenrad** (Maus zur Fähigkeit, loslassen – sie liegt dann auf der Taste; Ziffern 1–8
-wählen direkt). Im Reiter „Fähigkeiten“ des Charakterfensters lässt sich eine auch anklicken. Nach jedem Einsatz **ruht**
-sie eine Weile; neben der Schnellleiste (auf der Seite der Nebenhand) zeigt eine goldene Fassung die gewählte Fähigkeit,
-wie lange sie noch ruht und die Taste.
+wählen direkt). Im Reiter „Fähigkeiten“ des Charakterfensters lässt sich eine auch anklicken; eine, deren Knoten offen ist, in der
+aber noch kein Punkt steckt, „wartet im Baum“. Nach jedem Einsatz **ruht** sie eine Weile; neben der Schnellleiste (auf der Seite
+der Nebenhand) zeigt eine goldene Fassung die gewählte Fähigkeit, wie lange sie noch ruht und die Taste.
 
-| Fähigkeit | ab Stufe | ruht | was sie bewirkt |
+| Fähigkeit | Knoten (ab Stufe) | ruht (mit fünf Punkten) | was sie bewirkt |
 |---|---|---|---|
-| **Sturmlauf** | 10 | 45 s | sechs Sekunden lang viel schneller (Tempo II) und höhere Sprünge |
-| **Kampfschrei** | 30 | 60 s | Monster bis acht Blöcke sind sechs Sekunden geschwächt und langsam; deine Soldaten und gezähmten Tiere bis 16 Blöcke werden stärker |
-| **Eiserne Haut** | 60 | 90 s | sechs Sekunden lang Resistenz II |
-| **Zweiter Atem** | 100 | 120 s | heilt sofort drei Zehntel deiner Lebenspunkte und nimmt alle schädlichen Wirkungen |
-| **Wirbelschlag** | 150 | 30 s | ein Rundumschlag: jeder Feind bis vier Blöcke nimmt anderthalbfachen Waffenschaden und fliegt zurück |
-| **Adlerblick** | 250 | 60 s | Feinde bis 48 Blöcke leuchten zwölf Sekunden lang durch Wände |
-| **Himmelssturz** | 350 | 45 s | ein Satz hoch und weit nach vorn; wo du landest, trifft eine Schockwelle alle Feinde bis fünf Blöcke (6 + halber Waffenschaden) und wirft sie hoch – kein Fallschaden |
-| **Letztes Gefecht** | 450 | 300 s | acht Sekunden lang sinkst du nicht unter ein halbes Herz – danach bist du sechs Sekunden erschöpft |
+| **Sturmlauf** | Waldläufer (20; bis 3.7: 10) | 45 s (27 s) | sechs Sekunden lang viel schneller (Tempo II) und höhere Sprünge |
+| **Kampfschrei** | Krieger (40; bis 3.7: 30) | 60 s (36 s) | Monster bis acht Blöcke sind sechs Sekunden geschwächt und langsam; deine Soldaten und gezähmten Tiere bis 16 Blöcke werden stärker |
+| **Eiserne Haut** | Wächter (100; bis 3.7: 60) | 90 s (54 s) | sechs Sekunden lang Resistenz II |
+| **Zweiter Atem** | Mystiker (150; bis 3.7: 100) | 120 s (72 s) | heilt sofort drei Zehntel deiner Lebenspunkte und nimmt alle schädlichen Wirkungen |
+| **Wirbelschlag** | Krieger (300; bis 3.7: 150) | 30 s (18 s) | ein Rundumschlag: jeder Feind bis vier Blöcke nimmt anderthalbfachen Waffenschaden und fliegt zurück |
+| **Adlerblick** | Waldläufer (450; bis 3.7: 250) | 60 s (36 s) | Feinde bis 48 Blöcke leuchten zwölf Sekunden lang durch Wände |
+| **Himmelssturz** | Waldläufer (650; bis 3.7: 350) | 45 s (27 s) | ein Satz hoch und weit nach vorn; wo du landest, trifft eine Schockwelle alle Feinde bis fünf Blöcke (6 + halber Waffenschaden) und wirft sie hoch – kein Fallschaden |
+| **Letztes Gefecht** | Wächter (850; bis 3.7: 450) | 300 s (180 s) | acht Sekunden lang sinkst du nicht unter ein halbes Herz – danach bist du sechs Sekunden erschöpft |
 
-Fähigkeiten treffen nur Monster (und wer dich gerade angreift) – nie deine Soldaten, deine Tiere oder andere Spieler.
+Fähigkeiten treffen nur Monster (und wer dich gerade angreift) – nie deine Soldaten, deine Tiere oder andere Spieler. (Die
+**Titel** hinter dem Unsterblichen, seit 1.11 alle fünfzig Stufen ab 250, gibt es seit 3.8.0 nicht mehr.)
 
-**Die Titel** (seit 1.11): Der Unsterbliche bleibt der letzte Rang, aber hinter ihm erwirbst du alle fünfzig Stufen einen
-**Titel** mit eigenem Siegel – auf dem Heldenweg als Titelstein, im Charakterfenster unter dem Rang, beim Aufstieg mit einer
-eigenen Zeile. Titel bringen keine Punkte; sie zeigen, wie weit du gekommen bist.
-
-| Titel | ab Stufe | Siegel |
-|---|---|---|
-| Lichtbringer | 250 | eine Strahlensonne in Gold |
-| Drachenbezwinger | 300 | ein Drachenkopf mit Schwert in Rot |
-| Sonnenwächter | 350 | eine Sonne über einem Schild |
-| Sternenschmied | 400 | ein Stern über einem Hammer |
-| Weltenhüter | 450 | eine Welt mit Ring |
-| Der Ewige | 500 | eine ewige Flamme in einem Lichtkranz |
-**Neu verteilen** (im Talentbaum: der ganze Baum auf einmal) kostet eine Silbermünze je verteiltem Punkt. Heldenerfahrung und
-Talente bleiben auch nach dem Tod.
+**Neu verteilen** (im Talentbaum: der ganze Baum auf einmal) kostet seit 3.8.0 **drei Bronzemünzen je verteiltem Punkt** (bis 3.7
+eine Silbermünze – es sind ja jetzt viel mehr Punkte). Heldenerfahrung und Talente bleiben auch nach dem Tod.
 Wer aus 0.52 kommt, steht mit derselben Heldenerfahrung auf einer neuen Stufe und bekommt seine Punkte kostenlos
 zurück, falls er mehr verteilt hatte, als die neue Stufe hergibt.
 
-**Streicheln – die Belohnung der Legende.** Genau wie in der Mod [PatPat](https://modrinth.com/mod/patpat): Schleiche
+**Streicheln** – seit 3.8.0 ein Knoten des Bauern (ab Stufe 100, ein Punkt; bis 3.7 die Belohnung der Legende). Genau wie in der
+Mod [PatPat](https://modrinth.com/mod/patpat): Schleiche
 und klicke ein Lebewesen mit leerer Hand rechts an (oder drücke **G**) – eine Hand tätschelt ihm den Kopf, es wird
 dabei kurz niedriger, sein Name verschwindet so lange, und es macht den PatPat-Tätschelton. Gedrückt halten streichelt
 weiter; wer selbst gestreichelt wird, dem wackelt kurz das Bild. Alle in der Nähe sehen und hören es. Eigene Soldaten,
-gezähmte Tiere und Drachen bekommen dabei ein halbes Herz zurück (höchstens alle drei Sekunden). Unter Stufe 100
+gezähmte Tiere und Drachen bekommen dabei ein halbes Herz zurück (höchstens alle drei Sekunden). Ohne den Knoten
 benutzt Schleichen + Rechtsklick die Wesen wie immer.
 
 ### Totems und Äpfel der Macht (seit 0.80)
@@ -9062,11 +9096,11 @@ Zahn und Scharte. Der **Kronleuchter** hängt an der Decke.
 | `/kaw raid [Reich]` · `/kaw raid stop` | (nur Operatoren) sofort einen Heerhaufen gegen die eigene Siedlung schicken (das Reich erklärt dafür den Krieg), alle Heerhaufen abziehen |
 | **R** | Drachenodem beim Reiten (änderbar unter Optionen → Steuerung) |
 | **V** (halten) | Zauberkreis: Zauber des Aetherit-Stabs wählen (änderbar unter Optionen → Steuerung) |
-| **K** | Der Heldenweg (die Heldenstufe als Pfad); von dort Talente & Werte (änderbar unter Optionen → Steuerung) |
+| **K** | Das Charakterfenster (Heldenstufe, Werte, Fähigkeiten) und von dort der Talentbaum; als Vampir der Blutpfad (änderbar unter Optionen → Steuerung) |
 | **J** | die Chronik des Siegels aufschlagen (seit 0.79 statt des Buchs; änderbar unter Optionen → Steuerung) |
 | **H** | das Fischbuch aufschlagen (änderbar unter Optionen → Steuerung) |
 | **N** | als Vampir: in eine Fledermaus verwandeln und zurück (seit 2.1.1; kostet Blut; änderbar unter Optionen → Steuerung) |
-| **G** / Schleichen + Rechtsklick | als Legende (Heldenstufe 100) das Wesen vor dir streicheln, gedrückt halten streichelt weiter (G änderbar unter Optionen → Steuerung) |
+| **G** / Schleichen + Rechtsklick | mit dem Knoten *Streicheln* im Talentbaum (ab Heldenstufe 100) das Wesen vor dir streicheln, gedrückt halten streichelt weiter (G änderbar unter Optionen → Steuerung) |
 | `showIntro` (Client) | Intro beim ersten Betreten einer Welt zeigen (Standard: an) |
 | `narratorVoice` (Client) | Der Erzähler spricht zu den Kapiteln der Geschichte (Standard: an; aus: nur der Text) |
 | `spiderLook` (Client) | Aussehen der Spinnen: `DETAILED` (eigenes Modell, Standard), `CLASSIC` (Minecrafts Spinne) oder `MOOSLING` (Arachnophobie-Modus: runde Moosbälle ohne Beine statt Spinnen) – im Spiel unter Mods → Kingdoms at War → Konfiguration |
@@ -9206,15 +9240,16 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    der Fallensteller (Schlingen und Kastenfallen für Fleisch und Felle – selten geht ein Silberfuchs hinein), seit 3.7.7 die
    Verkleidung (in den Farben eines Reichs halten einen seine Krieger für einen der Ihren – bis vor den Thron), seit 3.7.8 der
    Angelwettbewerb (wer am siebten Tag jeder Jahreszeit im Dorf den größten Fisch fängt, gewinnt den goldenen Angelpokal), seit
-   3.7.9 die Lagerfeuer-Geschichten (nachts erzählen Wanderer am Feuer Sagen – von Orten, die es wirklich gibt)
+   3.7.9 die Lagerfeuer-Geschichten (nachts erzählen Wanderer am Feuer Sagen – von Orten, die es wirklich gibt), seit
+   3.8.0 der große Talentbaum (Heldenstufe bis 1000, nur noch der Baum mit 84 Knoten – das Stärkste erst auf hohen Stufen)
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
    eingebauter Bauplan und als .litematic) sind fertig.
 4. **Der eigene Held** – Herz- und Manakristalle, die Kampferfahrung der Truppen und das eigene Levelsystem mit
-   200 Heldenstufen (seit 0.77; vorher 100), elf Rängen, Talenten mit Meisterschaft, der Heldenkraft, dem Streicheln
-   der Legende und dem Licht der Unsterblichkeit sind fertig; seit 0.61 dauert das Leveln
-   länger.
+   1000 Heldenstufen (seit 3.8.0; vorher 500, 200 und 100) und dem großen Talentbaum – Talente mit Meisterschaft und
+   Großmeisterschaft, die Heldenkraft, die Fähigkeiten, das Streicheln und das Licht der Unsterblichkeit als Knoten – sind
+   fertig; seit 0.61 dauert das Leveln länger.
 5. **Neue Welten und neue Gegner** – die Leere, der Zerbrochene König, die fünf Meereswesen und die Tiefe des Meeres
    (Landschaften am Meeresgrund, das Versunkene Atoll mit Karkinos und dem Gezeiten-Speer) sind fertig, ebenso:
    - **0.63 – Das Feenreich** (fertig): eine neue Dimension im ewigen Abendrot mit **Noctua, der Mottenkönigin**, und

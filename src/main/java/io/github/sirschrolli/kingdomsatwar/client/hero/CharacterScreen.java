@@ -416,8 +416,9 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
         if (spendable) {
             Component ready = Component.translatable("gui.kingdomsatwar.character.tree.arm_ready");
             float pulse = 0.5f + 0.5f * Mth.sin(HeroGui.seconds() * 4.5f + index);
+            // (auf der Höhe des Namens – darunter ist die Zeile mit Punkten und Knoten seit 3.8.0 länger)
             g.pose().pushMatrix();
-            g.pose().translate(x + width - 5, y + 8);
+            g.pose().translate(x + width - 5, y + 4.5f);
             g.pose().scale(0.75f, 0.75f);
             g.text(this.font, ready, -this.font.width(ready), 0, ARGB.color(Math.round(170 + 85 * pulse), 0xFFE7A0), false);
             g.pose().popMatrix();

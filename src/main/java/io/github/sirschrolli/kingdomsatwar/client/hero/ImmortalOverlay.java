@@ -22,8 +22,8 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  *
  * <ol>
  *   <li>der Bildschirm wird weiß-golden und klärt sich wieder, vom unteren Rand und von den Seiten leuchtet warmes Licht,</li>
- *   <li>drei Lichtringe laufen nach außen, aus dem Licht tritt das Abzeichen des Unsterblichen, hinter ihm drehen sich
- *       Strahlenkränze in den schillernden Farben seines Rangs,</li>
+ *   <li>drei Lichtringe laufen nach außen, aus dem Licht tritt das Abzeichen des Helden, hinter ihm drehen sich
+ *       Strahlenkränze in schillernden Farben,</li>
  *   <li>Lichtfunken steigen vom unteren Rand auf und funkeln,</li>
  *   <li>darunter gleiten "Das Licht der Unsterblichkeit" und wie lange es nun ruht herein.</li>
  * </ol>

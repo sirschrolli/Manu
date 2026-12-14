@@ -12283,7 +12283,7 @@
   "gui.kingdomsatwar.character.tree.arm_click": "Click: show this way in the talent tree",
   "gui.kingdomsatwar.character.tree.arm_ready": "points free",
   "gui.kingdomsatwar.character.tree.hint": "Spend points, start over and see what opens next",
-  "gui.kingdomsatwar.character.tree.only": "Points are spent only in the talent tree. What lies further out shows itself once you have explored the node before it – the strongest nodes open only at higher hero levels.",
+  "gui.kingdomsatwar.character.tree.only": "Points are spent only in the talent tree. What lies beyond shows itself bit by bit – the strongest only at high levels.",
   "gui.kingdomsatwar.character.tree.open": "Open the talent tree",
   "gui.kingdomsatwar.character.tree.spent_talent": "Talent points: %s of %s spent",
   "gui.kingdomsatwar.character.vampire.blood": "Blood: +%s damage",

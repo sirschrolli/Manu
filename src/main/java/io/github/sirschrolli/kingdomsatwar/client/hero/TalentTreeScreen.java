@@ -8,6 +8,7 @@ import io.github.sirschrolli.kingdomsatwar.hero.HeroLevel;
 import io.github.sirschrolli.kingdomsatwar.hero.HeroSkill;
 import io.github.sirschrolli.kingdomsatwar.network.HeroTalentPayload;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -594,7 +595,15 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         if (hw < 60) {
             return;
         }
-        List<FormattedCharSequence> hint = this.font.split(Component.translatable("gui.kingdomsatwar.tree.hint"), Math.round(hw / 0.75f));
+        // passt der ganze Hinweis nicht in zwei Zeilen (große GUI), fallen hintere Teile weg statt mitten im Satz abzubrechen
+        String[] parts = Component.translatable("gui.kingdomsatwar.tree.hint").getString().split(" · ");
+        List<FormattedCharSequence> hint = List.of();
+        for (int n = parts.length; n >= 1; n--) {
+            hint = this.font.split(Component.literal(String.join(" · ", Arrays.copyOf(parts, n))), Math.round(hw / 0.75f));
+            if (hint.size() <= 2) {
+                break;
+            }
+        }
         int hy = this.top + this.height0 - 28 + (hint.size() > 1 ? 0 : 5);
         for (int k = 0; k < Math.min(2, hint.size()); k++) {
             g.pose().pushMatrix();

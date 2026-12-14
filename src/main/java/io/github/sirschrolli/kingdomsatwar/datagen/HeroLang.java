@@ -324,10 +324,9 @@ final class HeroLang {
         text.add("gui.kingdomsatwar.character.tree.arm", "%s points · %s nodes explored", "%s Punkte · %s Knoten erforscht");
         text.add("gui.kingdomsatwar.character.tree.arm_ready", "points free", "Punkte frei");
         text.add("gui.kingdomsatwar.character.tree.arm_click", "Click: show this way in the talent tree", "Klick: diesen Weg im Talentbaum zeigen");
-        text.add("gui.kingdomsatwar.character.tree.only", "Points are spent only in the talent tree. What lies further out shows itself once you "
-                + "have explored the node before it – the strongest nodes open only at higher hero levels.", "Punkte verteilst du nur im "
-                + "Talentbaum. Was weiter draußen liegt, zeigt sich erst, wenn du den Knoten davor erforscht hast – die stärksten öffnen sich "
-                + "erst auf höheren Heldenstufen.");
+        text.add("gui.kingdomsatwar.character.tree.only", "Points are spent only in the talent tree. What lies beyond shows itself bit by bit – "
+                + "the strongest only at high levels.", "Punkte verteilst du nur im Talentbaum. Was dahinter liegt, zeigt sich nach und nach – "
+                + "das Stärkste erst auf hohen Stufen.");
         text.add("gui.kingdomsatwar.tree.opens_hidden", "At %1$s points something hidden appears beyond it (%2$s/%1$s)",
                 "Ab %1$s Punkten zeigt sich dahinter etwas Verborgenes (%2$s/%1$s)");
         branch(text, "warrior", "Warrior", "Krieger", "Strength, war cry and crushing blows, the hero's hand – and far out the dragonslayer and "

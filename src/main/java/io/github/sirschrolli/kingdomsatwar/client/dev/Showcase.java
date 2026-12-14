@@ -452,6 +452,8 @@ final class Showcase {
                         FortuneShowcase.fortune(steps);
                     } else if (scene.equals("talent")) {
                         TalentShowcase.talent(steps);
+                    } else if (scene.equals("grosser_baum")) {
+                        GreatTreeShowcase.tree(steps);
                     } else if (scene.equals("verflucht")) {
                         CursedItemShowcase.cursed(steps);
                     } else if (scene.equals("sternbilder")) {

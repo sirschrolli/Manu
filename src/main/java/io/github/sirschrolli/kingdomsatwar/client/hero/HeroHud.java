@@ -42,9 +42,16 @@ public final class HeroHud {
 
     private HeroHud() {}
 
-    /** Zeigt die Anzeige (z. B. beim Aufstieg) auch ohne neue Erfahrung. */
+    /**
+     * Zeigt die Anzeige (z. B. beim Aufstieg) auch ohne neue Erfahrung. War sie schon verblasst, beginnt die Zählung des Gewinns von
+     * vorn (sonst käme die Erfahrung des Aufstiegs, die gleich danach eintrifft, zu einem längst vergangenen Gewinn hinzu).
+     */
     static void ping() {
-        shownAt = Util.getMillis();
+        long now = Util.getMillis();
+        if (now - shownAt >= SHOW) {
+            gained = 0;
+        }
+        shownAt = now;
     }
 
     public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {

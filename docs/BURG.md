@@ -1815,3 +1815,54 @@ nicht, am Ort „Ein Körnchen Wahrheit“; sieben Sagen: „Sagenkundig“) und
 seine). Vorführung: `lagerfeuer` (eine Lichtung im Fichtenwald: das Feuer in der Ferne, der Gruß, das Lager, der Wanderer, die Sage am
 Feuer, die Sagenkarte in der Hand und im Fenster, am nächsten Morgen vor dem Hexenbaum – in der flachen Vorführwelt mit
 `/place structure` gesetzt –, in einer anderen Nacht eine Wanderin).
+
+## Der große Talentbaum (3.8.0)
+
+**Stufen und Punkte** (`hero/HeroLevel`): `MAX_LEVEL` = 1000. `total(level)` liest aus `TOTALS`, beim Laden der Klasse berechnet: die
+Kurve bis 3.7 (`legacy(old)`: bis `LEGEND_LEVEL` = 100 `CURVE` · (L − 1)^`CURVE_POWER`, dahinter je alte Stufe der hundertste Schritt
+plus `LATE_GROWTH` = 120 mehr – auch zwischen den Stufen) an der Stelle `old` = 1 + (L − 1) · 499 / 999; Stufe 1000 braucht wie die alte
+500 20.913.566 Heldenerfahrung. `pointsFor(level)` = level − 1 – ein einziger Topf: `earned()`, `spent()` (alle Ränge zusammen),
+`unspent()`. Die Handwerkspunkte, Ränge (`Rank`), Titel und die Kraftstufen sind fort. Gespeichert wird mit `curve` = `CURVE_VERSION`
+= 4; `Hero.load` rechnet Fassungen unter 3 wie bisher um (`upgrade`), und unter 4 bleibt die Heldenerfahrung, aber der Baum wird leer
+(`skills` = leer); hatte der Held Punkte verteilt, sagt `refunded` es ihm. `RESET_PER_POINT` = 3 Bronze je verteiltem Punkt.
+
+**Die Knoten** (`hero/HeroSkill`): 84 statt 41 (die Reihenfolge der gespeicherten Ränge: die alten Knoten vorn, die neuen dahinter), mit
+1.430 Punkten. Neu ist `level()` – ab dieser Heldenstufe öffnet sich der Knoten (1 bis 850) – und `grand()` (Stufe 2 des alten
+Talents: `STRENGTH_GRAND` … `FARMING_GRAND`, je 40 Punkte ab Stufe 350). `Talent.value(points)` zählt die Punkte 21 bis 40 ganz und die der
+Großmeisterschaft halb (`mastered`, `GRAND_SHARE` = 0,5; `counted` für die gleichmäßigen Werte wie Fangzone und Erholung des Manas);
+`Hero.points(talent)` ist Grund-, Meister- und Großmeisterknoten zusammen (0 bis 80). `Hero.reached(skill)`: hat der Vorgänger `need()`
+Punkte; `unlocked`: dazu `level() >= skill.level()`; `revealed`: reached oder schon Punkte darin (das Verborgene bleibt verborgen,
+versiegelte Knoten zeigt der Baum). `blocked(hero, skill)` liefert `locked`, `level`, `full` oder `no_points`. Die Heldenkraft aus
+Knoten: `HERO_MIGHT` (0,2 Schaden je Punkt), `HERO_HEART` (1 Leben), `HERO_SPIRIT` (10 Mana, 2,5 % Erholung), `HERO_HIDE` (0,25 Härte,
+28 Punkte) – als Attribut-Modifikatoren wie bisher die Kraftstufen. Neue Werte je Punkt als Konstanten in `HeroSkill` (`FRENZY_SPEED`,
+`SWEEP_RATIO`, `REACH_RANGE`, `DRAGONSLAYER_BONUS`, `BERSERKER_BONUS`/`BERSERKER_THRESHOLD`, `FIREPROOF_BURN`, `BULWARK_RESIST`, `LEAP_JUMP`,
+`STALKER_SNEAK`, `SURE_FOOT_STEP`, `CLARITY_REGEN`, `MANA_SHIELD_SHARE`/`MANA_SHIELD_COST`, `LEARNER_XP`, `TOOLCRAFT_EFFICIENCY`,
+`STONEBREAKER_SPEED`, `BUILDER_RANGE`, `SWIMMER_SPEED`, `DIVER_SPEED`); Attribute über `apply`, der Rest in `HeroSkills` (Drachentöter:
+`mighty` – Elementarbosse, Drachen und was in `c:bosses` steht, das Schlagwort nur gelesen; Berserker unter halbem Leben; Manaschild).
+
+**Fähigkeiten, Streicheln, Licht** (`hero/HeroAbility`, `HeroAbilities`, `PatClient`): `HeroAbility.skill()` ist ihr Knoten,
+`level()` dessen Stufe; `unlocked(hero)` = mindestens ein Punkt; `cooldownTicks(rank)` = Grundzeit · (1 − `ABILITY_HASTE` · (Rang − 1)),
+mindestens eine Sekunde. Streicheln braucht den Knoten `PAT`, das Licht der Unsterblichkeit `IMMORTAL` (`immortal(player)`; ruht
+`IMMORTAL_MINUTES` − `IMMORTAL_STEP` · (Rang − 1) Minuten; behält das Inventar in Kampfdimensionen wie bisher).
+
+**Bildschirme:** Taste K öffnet das Charakterfenster (`CharacterScreen`, Vampire den Blutpfad); `HeroPathScreen` (der Heldenweg) ist
+fort. Im Charakterfenster: Kopf „von 1000“ mit dem Namen in Gold, Werte (Heldenkraft-Zeilen nur, wenn > 0), das nächste Ziel aus
+`HeroGoals.next(hero)` (die nächste Stufe, auf der sich Knoten öffnen – mit Bild oder Schloss) und die Ziele danach, die vier Wege als
+Karten („Punkte frei“), Reiter Fähigkeiten mit „wartet im Baum“ und Schloss; ein Klick auf eine versiegelte öffnet `TalentTreeScreen`
+an ihrem Knoten. Im Baum (`TalentTreeScreen`): versiegelte Knoten mit goldenem Schein und „ab N“, Großmeisterschaften mit Strahlen und
+Wappenform, Tooltips mit Ast · Meisterschaft/Großmeisterschaft/Fähigkeit, „Versiegelt – öffnet sich ab Heldenstufe N“ und der fehlenden
+Heldenerfahrung; Nebel und Lichter wachsen mit dem tiefsten sichtbaren Knoten; der Hinweis unten verliert hintere Teile, wenn er nicht in
+zwei Zeilen passt. `HeroLevelUpOverlay` nennt die Knoten, die sich mit der Stufe öffnen (nur sichtbare; alle hundert Stufen größer),
+`celebrate` dasselbe im Chat. `HeroHud.ping()` setzt den Zuwachs zurück, wenn die letzte Anzeige vorbei ist (die Aufstiegs-Nachricht
+kommt vor dem Abgleich des Anhängsels).
+
+**Weiteres:** `QuestTemplate.TIER_2_LEVEL` = 30, `TIER_3_LEVEL` = 80 (Aufträge und Questreihen). Fortschritte: die Rang- und
+Titelfortschritte sind fort; neu `hero/first_talent`, `ability`, `pat`, `mastery`, `grand`, `immortal` (`Achievements.tree(player)` nach
+jedem verteilten Punkt und beim Anmelden). Bilder: die Rangabzeichen außer dem Ritter (`hero/emblem/knight`, `hero/badge/knight`), die
+Titelsiegel und die Bilder des Heldenwegs sind gelöscht (`tools/hero_trail_textures.py` auch); `hero/path/atlas_spacer.png` bleibt (sonst
+fehlt im Spiel das höchste Bild des GUI-Atlas). Spieltests: `hero_levels` (1000, Summen, alte Legende → 199, Unsterblicher → 399,
+Punkte, Fassung 3 → 4 mit Rückgabe), `hero_talents`, `hero_settle`, `hero_pat`, `hero_command`, `hero_might`, `hero_immortal`, `hero_fame`,
+`hero_one_pot`, `hero_craft_tools`, `hero_craft_harvest`, `hero_abilities`, `hero_tree_combat`, `hero_keep`, `tree_shape` (Tiefe bis 7,
+Spalten, Stufe nie unter der des Vorgängers, Großmeisterschaften), `tree_rules`, `tree_hidden`, `tree_seals` und `advancements_no_ranks`.
+Vorführung: `grosser_baum` (ein junger Held auf Stufe 45, der ganze Baum und der Kampf auf Stufe 640, ein Siegel, eine
+Großmeisterschaft, das Licht der Unsterblichkeit, Charakterfenster, Fähigkeiten und der Aufstieg auf Stufe 850 auf einer Birkenwiese).

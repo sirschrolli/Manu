@@ -12283,7 +12283,7 @@
   "gui.kingdomsatwar.character.tree.arm_click": "Klick: diesen Weg im Talentbaum zeigen",
   "gui.kingdomsatwar.character.tree.arm_ready": "Punkte frei",
   "gui.kingdomsatwar.character.tree.hint": "Punkte verteilen, neu verteilen und sehen, was sich als Nächstes öffnet",
-  "gui.kingdomsatwar.character.tree.only": "Punkte verteilst du nur im Talentbaum. Was weiter draußen liegt, zeigt sich erst, wenn du den Knoten davor erforscht hast – die stärksten öffnen sich erst auf höheren Heldenstufen.",
+  "gui.kingdomsatwar.character.tree.only": "Punkte verteilst du nur im Talentbaum. Was dahinter liegt, zeigt sich nach und nach – das Stärkste erst auf hohen Stufen.",
   "gui.kingdomsatwar.character.tree.open": "Talentbaum öffnen",
   "gui.kingdomsatwar.character.tree.spent_talent": "Talentpunkte: %s von %s verteilt",
   "gui.kingdomsatwar.character.vampire.blood": "Blut: +%s Schaden",
