@@ -567,15 +567,17 @@ final class VampireGameTests {
     }
 
     /**
-     * Ein Held auf Stufe 500 wird Vampir (seit 2.2.4): Heldenkraft und Stärke bleiben ihm ganz – der Tag schwächt nur Faust und
-     * Waffe, auch mit einem Schwert in der Hand und gleich nach dem Wechsel der Waffe.
+     * Ein Held auf Stufe 1000 wird Vampir (seit 2.2.4): Heldenkraft und Stärke bleiben ihm ganz – der Tag schwächt nur Faust und
+     * Waffe, auch mit einem Schwert in der Hand und gleich nach dem Wechsel der Waffe. (Seit 3.8.0 kommt die Heldenkraft aus dem Baum:
+     * die volle Heldenhand.)
      */
     private static void keepsMight(GameTestHelper helper) {
         time(helper, 6000);
         floor(helper, Blocks.STONE);
         ServerPlayer player = survivor(helper, new Vec3(4.5, 1, 4.5));
         io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.set(player, io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.Hero.withTalents(
-                io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.total(500), List.of(40, 40, 40, 40, 40, 40, 31, 31, 31, 31), 0));
+                io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.total(io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.MAX_LEVEL),
+                List.of(40, 40, 40, 40, 40, 40, 31, 31, 31, 31), 0).with(io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.HERO_MIGHT, 40));
         helper.runAfterDelay(2, () -> {
             double human = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
             double fist = player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE);

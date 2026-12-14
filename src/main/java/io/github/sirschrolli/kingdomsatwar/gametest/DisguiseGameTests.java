@@ -229,9 +229,18 @@ final class DisguiseGameTests {
             helper.assertTrue(Disguise.burnt(level, player, Realm.RABENSTEIN), "Wer zuschlägt, bleibt unerkannt");
             footman.discard();
 
-            RealmWarriorEntity captain = warrior(helper, WarriorRole.CAPTAIN, Realm.EISENMARK, new BlockPos(6, 1, 6));
-            captain.hurtServer(level, player.damageSources().playerAttack(player), 1000.0f);
-            helper.assertTrue(captain.isDeadOrDying(), "Der Hauptmann lebt noch");
+            // ein Hauptmann ergibt sich mitunter, statt zu fallen (Diplomacy.CAPTAIN_YIELDS) – dann der nächste
+            RealmWarriorEntity captain = null;
+            boolean hit = false;
+            for (int i = 0; i < 12 && (captain == null || captain.hasYielded()); i++) {
+                if (captain != null) {
+                    captain.discard();   // wer sich ergibt, lässt nichts fallen (Waffe und Schild bleiben beim Reich)
+                }
+                captain = warrior(helper, WarriorRole.CAPTAIN, Realm.EISENMARK, new BlockPos(6, 1, 6));
+                hit = captain.hurtServer(level, player.damageSources().playerAttack(player), 1000.0f);
+            }
+            helper.assertTrue(captain.isDeadOrDying(), "Der Hauptmann lebt noch (" + captain.getHealth() + " von " + captain.getMaxHealth()
+                    + ", getroffen: " + hit + ", ergeben: " + captain.hasYielded() + ")");
             BannerPatternLayers arms = Realm.EISENMARK.heraldry(level.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN));
             List<ItemEntity> banners = level.getEntitiesOfClass(ItemEntity.class, new AABB(captain.blockPosition()).inflate(3.0),
                     item -> arms.equals(item.getItem().get(DataComponents.BANNER_PATTERNS)));
