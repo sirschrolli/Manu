@@ -416,7 +416,8 @@ final class VampireGameTests {
 
     /**
      * In der Sonne verwandelt sich kein Vampir – im Schatten schon, und fliegt die Fledermaus ins Licht, holt es sie herunter.
-     * Das Dach steht von Anfang an (Licht und Schatten folgen einem neuen Block erst einige Ticks später).
+     * Das Dach steht von Anfang an (Licht und Schatten folgen einem neuen Block erst einige Ticks später – bei voller Last des
+     * Testservers auch einmal länger: geprüft wird, sobald der Schatten unter dem Dach angekommen ist).
      */
     private static void batSun(GameTestHelper helper) {
         time(helper, 6000);
@@ -427,23 +428,36 @@ final class VampireGameTests {
         ServerPlayer player = survivor(helper, open);
         Vampirism.turn(player, false);
         Vampirism.feed(player, 5);
-        helper.runAfterDelay(20, () -> {
-            try {
-                helper.assertTrue(Vampirism.inSun(player), "Unter freiem Himmel am Mittag keine Sonne");
-                helper.assertFalse(BatForm.transform(player), "In der Sonne zur Fledermaus geworden");
-                move(helper, player, shade);
-                helper.assertFalse(Vampirism.inSun(player), "Unter dem Dach noch Sonne");
-                helper.assertTrue(BatForm.transform(player), "Im Schatten keine Fledermaus");
-                BatForm.tick(player);
-                helper.assertTrue(BatForm.isBat(player), "Im Schatten zurückverwandelt");
-                move(helper, player, open);
-                BatForm.tick(player);
-                helper.assertFalse(BatForm.isBat(player), "In der Sonne noch Fledermaus");
-            } finally {
-                leave(player);
-            }
-            helper.succeed();
-        });
+        BlockPos roofed = BlockPos.containing(helper.absoluteVec(shade.add(0.0, 1.62, 0.0)));
+        boolean[] checked = new boolean[1];
+        for (int wait = 20; wait <= 200; wait += 5) {
+            int tick = wait;
+            helper.runAfterDelay(tick, () -> {
+                if (checked[0] || tick < 200 && helper.getLevel().canSeeSky(roofed)) {
+                    return;
+                }
+                checked[0] = true;
+                batSunCheck(helper, player, open, shade);
+            });
+        }
+    }
+
+    private static void batSunCheck(GameTestHelper helper, ServerPlayer player, Vec3 open, Vec3 shade) {
+        try {
+            helper.assertTrue(Vampirism.inSun(player), "Unter freiem Himmel am Mittag keine Sonne");
+            helper.assertFalse(BatForm.transform(player), "In der Sonne zur Fledermaus geworden");
+            move(helper, player, shade);
+            helper.assertFalse(Vampirism.inSun(player), "Unter dem Dach noch Sonne");
+            helper.assertTrue(BatForm.transform(player), "Im Schatten keine Fledermaus");
+            BatForm.tick(player);
+            helper.assertTrue(BatForm.isBat(player), "Im Schatten zurückverwandelt");
+            move(helper, player, open);
+            BatForm.tick(player);
+            helper.assertFalse(BatForm.isBat(player), "In der Sonne noch Fledermaus");
+        } finally {
+            leave(player);
+        }
+        helper.succeed();
     }
 
     private static void move(GameTestHelper helper, ServerPlayer player, Vec3 to) {

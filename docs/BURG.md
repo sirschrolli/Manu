@@ -1641,3 +1641,6 @@ daneben kurz, das ferne nicht, kein Block brennt, ein Lagerfeuer wird entzündet
 Silberpfeil) und `arrows_silver_hunt` (der Pfeilmacher verkauft alle vier; ein Silberpfeil erlegt einen Untoten – der Erfolg).
 Vorführung: `pfeilmacher` (Werkstatt, Laden, Fenster, gespannter Bogen, Stahlbolzen im Flug, Werwolf, Blutung, Brandpfeil und drei
 brennende Banditen, ein Lagerfeuer in der Dämmerung).
+
+Nebenbei: `vampire_bat_sun` wartet jetzt, bis der Schatten unter dem neuen Dach angekommen ist (bei voller Last rechnet das Licht
+manchmal länger als eine Sekunde nach), statt fest eine Sekunde.
