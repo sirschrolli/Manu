@@ -7,6 +7,8 @@ Grafiken des Talentbaums (seit 3.6.2), im dunkelgoldenen Stil des Charakterfenst
   gui/sprites/hero/tree/node_crest_<zustand>   dieselben als achteckiges Wappen für die Meisterschaften
   gui/sprites/hero/tree/ring_round|ring_crest  nur der Ring in Grau (wird in der Farbe des Asts getönt: Punkte darin)
   gui/sprites/hero/tree/lock                   ein kleines Vorhängeschloss (7 x 9) für verschlossene Knoten
+  gui/sprites/hero/tree/rose                   die Windrose in der Mitte (96 x 96): Goldring mit Kerben, vier lange, vier kurze Spitzen
+  gui/sprites/hero/tree/hub                    eine Gabelung (34 x 34): Medaillon mit doppeltem Goldring und Nieten
 
 Aufruf:  python3 tools/talent_textures.py [vorschau.png]      Vorschau aller Bilder (achtfach)
          python3 tools/talent_textures.py --install          schreibt die Grafiken in die Mod (wie generate_textures.py)
@@ -143,6 +145,92 @@ def node(shape: str, state: str, ring_only: bool = False) -> Image.Image:
     return img
 
 
+def rose() -> Image.Image:
+    """
+    Die Windrose in der Mitte des Baums (96 x 96): ein goldener Ring mit Kerben, vier lange Spitzen nach oben, rechts, unten und links
+    (je eine Hälfte im Licht, eine im Schatten – wie auf alten Karten), vier kurze dazwischen; innen frei für das Abzeichen.
+    """
+    size = 96
+    img = Image.new("RGBA", (size, size), CLEAR)
+    px = img.load()
+    c = (size - 1) / 2
+
+    def spike(phi: float, base: float, length: float, half: float, light: Color, dark: Color, rim: Color) -> None:
+        for y in range(size):
+            for x in range(size):
+                dx, dy = x - c, y - c
+                u = dx * math.cos(phi) + dy * math.sin(phi)
+                v = -dx * math.sin(phi) + dy * math.cos(phi)
+                if u < base or u > length:
+                    continue
+                w = half * (length - u) / (length - base)
+                if abs(v) <= w + 0.6:
+                    if abs(v) > w - 0.4:
+                        px[x, y] = rim
+                    else:
+                        px[x, y] = light if v < 0 else dark
+
+    gold_light, gold_dark = hexc("FFE7A0"), hexc("B5832C")
+    for k in range(4):
+        phi = math.radians(45 + 90 * k)
+        spike(phi, 30.0, 41.0, 3.4, mix(gold_light, gold_dark, 0.25), mix(gold_dark, INK, 0.35), INK)
+    # der Ring mit Kerben
+    for y in range(size):
+        for x in range(size):
+            d = math.hypot(x - c, y - c)
+            a = math.atan2(y - c, x - c)
+            if 29.2 <= d <= 33.6:
+                lit = 0.5 + 0.5 * math.cos(a + math.radians(135))
+                t = (d - 29.2) / 4.4
+                band = ramp3(GOLD, 0.35 + 0.45 * lit - 0.15 * abs(t - 0.5))
+                px[x, y] = INK if d < 30.0 or d > 32.9 else band
+            elif 34.6 <= d <= 36.4 and px[x, y][3] == 0:
+                tick = (math.degrees(a) + 7.5) % 15.0
+                if 6.6 <= tick <= 8.4:
+                    px[x, y] = hexc("C89A3C")
+    for k in range(4):
+        phi = math.radians(-90 + 90 * k)
+        spike(phi, 27.0, 47.0, 5.6, gold_light, gold_dark, INK)
+    # ein heller Punkt an jeder langen Spitze
+    for k in range(4):
+        phi = math.radians(-90 + 90 * k)
+        hx, hy = round(c + math.cos(phi) * 42), round(c + math.sin(phi) * 42)
+        px[hx, hy] = (255, 255, 255, 255)
+    return img
+
+
+def hub() -> Image.Image:
+    """Eine Gabelung (34 x 34): ein Medaillon mit doppeltem Goldring und acht Nieten, innen dunkel für das Bild des Wegs."""
+    size = 34
+    img = Image.new("RGBA", (size, size), CLEAR)
+    px = img.load()
+    c = (size - 1) / 2
+    for y in range(size):
+        for x in range(size):
+            dx, dy = x - c, y - c
+            d = math.hypot(dx, dy)
+            lit = 0.5 + 0.5 * (-dx - dy) / max(0.5, d) * 0.8
+            if d > 16.6:
+                continue
+            if d > 15.8:
+                px[x, y] = INK
+            elif d > 12.6:
+                px[x, y] = ramp3(GOLD, lit * 0.8 + 0.1)
+            elif d > 11.8:
+                px[x, y] = INK
+            elif d > 10.6:
+                px[x, y] = ramp3(GOLD, 0.9 - lit * 0.6)
+            elif d > 9.8:
+                px[x, y] = INK
+            else:
+                px[x, y] = mix(hexc("2E2448"), hexc("140F1E"), (y - (c - 10)) / 20)
+    for k in range(8):
+        a = math.radians(22.5 + 45 * k)
+        rx, ry = round(c + math.cos(a) * 14.2), round(c + math.sin(a) * 14.2)
+        px[rx, ry] = hexc("FFF6D8")
+    return img
+
+
 def lock() -> Image.Image:
     """Ein kleines Vorhängeschloss: Bügel aus Eisen, Körper aus dunklem Gold mit Schlüsselloch."""
     img = Image.new("RGBA", (7, 9), CLEAR)
@@ -173,6 +261,8 @@ def build(put: Callable[[str, Image.Image], None]) -> None:
             put(f"gui/sprites/hero/tree/node_{shape}_{state}", node(shape, state))
         put(f"gui/sprites/hero/tree/ring_{shape}", node(shape, "lit", ring_only=True))
     put("gui/sprites/hero/tree/lock", lock())
+    put("gui/sprites/hero/tree/rose", rose())
+    put("gui/sprites/hero/tree/hub", hub())
 
 
 def preview(images: dict[str, Image.Image], target: Path) -> None:

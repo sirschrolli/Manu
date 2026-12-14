@@ -81,7 +81,7 @@ final class TalentShowcase {
         }));
         steps.add(Step.waitTicks(20));
 
-        // ---- ein frischer Held auf Stufe 120: alle Punkte frei, nur die Anfänge der Äste offen – der ganze Baum
+        // ---- ein frischer Held auf Stufe 120: alle Punkte frei, nur die Anfänge der Äste offen – so öffnet sich der Baum: in der Mitte
         if (Step.wanted("baum_neu")) {
             steps.add(Step.server(level -> HeroLevel.set(self(level), new HeroLevel.Hero(HeroLevel.total(120), List.of(), 12))));
             steps.add(Step.waitTicks(5));
@@ -92,53 +92,38 @@ final class TalentShowcase {
             steps.add(Step.screenshot("baum_neu"));
             steps.add(Step.screen(minecraft -> null));
         }
-        // ---- der gewachsene Baum, ganz
+        // ---- der gewachsene Baum: die Mitte (wie beim Öffnen) und der ganze Baum
         steps.add(Step.server(level -> HeroLevel.set(self(level), grown())));
         steps.add(Step.waitTicks(5));
-        if (Step.wanted("baum_ganz")) {
-            steps.add(Step.screen(minecraft -> new TalentTreeScreen()));
-            steps.add(Step.once(Showcase::parkMouse));
-            steps.add(Step.waitTicks(50));
-            steps.add(clear());
-            steps.add(Step.screenshot("baum_ganz"));
-        }
-        // ---- näher heran: die Krone des Kampfs
-        if (Step.wanted("baum_kampf")) {
-            steps.add(Step.screen(minecraft -> new TalentTreeScreen()));
-            steps.add(Step.once(Showcase::parkMouse));
-            steps.add(Step.waitTicks(45));
-            steps.add(dev(screen -> {
-                float[] a = TalentTreeScreen.devPos(HeroSkill.VITALITY);
-                float[] b = TalentTreeScreen.devPos(HeroSkill.ARCANA);
-                screen.devView(1.05f, (a[0] + b[0]) / 2.0f, a[1] - 62.0f);
-            }));
-            steps.add(Step.waitTicks(8));
-            steps.add(clear());
-            steps.add(Step.screenshot("baum_kampf"));
-        }
-        // ---- der Hinweis eines Knotens: Segensglück
-        if (Step.wanted("baum_knoten")) {
-            steps.add(Step.screen(minecraft -> new TalentTreeScreen()));
-            steps.add(Step.once(Showcase::parkMouse));
-            steps.add(Step.waitTicks(45));
-            steps.add(dev(screen -> {
-                float[] p = TalentTreeScreen.devPos(HeroSkill.BLESSED);
-                screen.devView(1.3f, p[0] - 60.0f, p[1] - 10.0f);
-                screen.devHover(HeroSkill.BLESSED);
-            }));
-            steps.add(Step.waitTicks(10));
-            steps.add(clear());
-            steps.add(Step.screenshot("baum_knoten"));
-            steps.add(dev(screen -> screen.devHover(null)));
-        }
+        shot(steps, "baum_mitte", null, null);
+        shot(steps, "baum_ganz", TalentTreeScreen::devWhole, null);
+        // ---- die vier Wege aus der Nähe: Kampf (oben), Mystik (rechts, mit dem Hinweis des Segensglücks), Handwerk (unten, mit dem
+        // Hinweis des Meisterschmieds), Natur (links)
+        shot(steps, "baum_kampf", screen -> {
+            float[] p = TalentTreeScreen.devPos(HeroSkill.STRENGTH_MASTERY);
+            screen.devView(1.1f, 0.0f, p[1] - 6.0f);
+        }, null);
+        shot(steps, "baum_mystik", screen -> {
+            float[] p = TalentTreeScreen.devPos(HeroSkill.BLESSED);
+            screen.devView(1.15f, p[0] + 30.0f, 0.0f);
+        }, HeroSkill.BLESSED);
+        shot(steps, "baum_handwerk", screen -> {
+            float[] p = TalentTreeScreen.devPos(HeroSkill.MINING_MASTERY);
+            screen.devView(1.15f, 40.0f, p[1] + 8.0f);
+        }, HeroSkill.MASTER_SMITH);
+        shot(steps, "baum_natur", screen -> {
+            float[] p = TalentTreeScreen.devPos(HeroSkill.FARMING_MASTERY);
+            screen.devView(1.15f, p[0] - 10.0f, 0.0f);
+        }, null);
         // ---- der zwanzigste Punkt Zauberkunst öffnet die Meisterschaft: der Ast füllt sich, ein Lichtring
         if (Step.wanted("baum_offen")) {
             steps.add(Step.screen(minecraft -> new TalentTreeScreen()));
             steps.add(Step.once(Showcase::parkMouse));
             steps.add(Step.waitTicks(45));
+            steps.add(Step.once(Showcase::parkMouse));
             steps.add(dev(screen -> {
-                float[] p = TalentTreeScreen.devPos(HeroSkill.ARCANA);
-                screen.devView(1.25f, p[0], p[1] - 56.0f);
+                float[] p = TalentTreeScreen.devPos(HeroSkill.ARCANA_MASTERY);
+                screen.devView(1.4f, p[0] - 10.0f, p[1] + 10.0f);
             }));
             steps.add(Step.waitTicks(5));
             steps.add(Step.server(level -> HeroLevel.spend(self(level), HeroSkill.ARCANA)));
@@ -146,38 +131,13 @@ final class TalentShowcase {
             steps.add(clear());
             steps.add(Step.screenshot("baum_offen"));
         }
-        // ---- die Krone des Handwerks: Schmied, Holzfäller, Bauer, Angler – mit dem Hinweis des Meisterschmieds
-        if (Step.wanted("baum_handwerk")) {
-            steps.add(Step.screen(minecraft -> new TalentTreeScreen()));
-            steps.add(Step.once(Showcase::parkMouse));
-            steps.add(Step.waitTicks(45));
-            steps.add(dev(screen -> {
-                float[] a = TalentTreeScreen.devPos(HeroSkill.MINING);
-                float[] b = TalentTreeScreen.devPos(HeroSkill.FISHING);
-                screen.devView(1.05f, (a[0] + b[0]) / 2.0f, a[1] - 58.0f);
-            }));
-            steps.add(Step.waitTicks(8));
-            steps.add(clear());
-            steps.add(Step.screenshot("baum_handwerk"));
-        }
-        if (Step.wanted("baum_schmied")) {
-            steps.add(Step.screen(minecraft -> new TalentTreeScreen(HeroSkill.MASTER_SMITH)));
-            steps.add(Step.once(Showcase::parkMouse));
-            steps.add(Step.waitTicks(45));
-            steps.add(dev(screen -> {
-                float[] p = TalentTreeScreen.devPos(HeroSkill.MASTER_SMITH);
-                screen.devView(1.3f, p[0] + 70.0f, p[1] + 52.0f);
-                screen.devHover(HeroSkill.MASTER_SMITH);
-            }));
-            steps.add(Step.waitTicks(10));
-            steps.add(clear());
-            steps.add(Step.screenshot("baum_schmied"));
-        }
         // ---- das Charakterfenster: der Knopf in den Baum
         if (Step.wanted("baum_charakter")) {
             steps.add(Step.screen(minecraft -> new CharacterScreen()));
             steps.add(Step.once(Showcase::parkMouse));
             steps.add(Step.waitTicks(40));
+            steps.add(Step.once(Showcase::parkMouse));
+            steps.add(Step.waitTicks(2));
             steps.add(clear());
             steps.add(Step.screenshot("baum_charakter"));
         }
@@ -187,6 +147,28 @@ final class TalentShowcase {
             minecraft.resizeGui();
         }));
         steps.add(Step.quit());
+    }
+
+    /** Ein Bild des Baums: geöffnet, gewachsen, dann die Ansicht ({@code view}, null: wie beim Öffnen) und der Hinweis eines Knotens. */
+    private static void shot(Deque<Step> steps, String name, java.util.function.@org.jspecify.annotations.Nullable Consumer<TalentTreeScreen> view,
+            @org.jspecify.annotations.Nullable HeroSkill hover) {
+        if (!Step.wanted(name)) {
+            return;
+        }
+        steps.add(Step.screen(minecraft -> new TalentTreeScreen()));
+        steps.add(Step.once(Showcase::parkMouse));
+        steps.add(Step.waitTicks(50));
+        // das Schließen und Öffnen der Fenster stellt die Maus in die Mitte (das Ereignis kommt einen Moment später): noch einmal in die Ecke
+        steps.add(Step.once(Showcase::parkMouse));
+        if (view != null) {
+            steps.add(dev(view));
+        }
+        if (hover != null) {
+            steps.add(dev(screen -> screen.devHover(hover)));
+        }
+        steps.add(Step.waitTicks(8));
+        steps.add(clear());
+        steps.add(Step.screenshot(name));
     }
 
     private static ServerPlayer self(net.minecraft.server.level.ServerLevel level) {

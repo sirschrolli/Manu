@@ -105,17 +105,20 @@ final class TalentGameTests {
             helper.assertTrue(skill.max() > 0, skill + " fasst nichts");
             helper.assertTrue(places.add(skill.branch() + "/" + skill.depth() + "/" + skill.side()), skill + " steht auf dem Platz eines anderen");
         }
-        // ein Baum: neun Plätze in der Krone, links die fünf des Kampfs, rechts die vier des Handwerks
-        Set<Integer> slots = new HashSet<>();
-        for (HeroSkill.Branch branch : HeroSkill.Branch.values()) {
-            helper.assertTrue(branch.slot() >= 0 && branch.slot() < HeroSkill.Branch.values().length && slots.add(branch.slot()),
-                    "Platz von " + branch + " in der Krone");
-            for (HeroSkill.Branch other : HeroSkill.Branch.values()) {
-                if (branch.pot() == HeroLevel.Pot.COMBAT && other.pot() == HeroLevel.Pot.CRAFT) {
-                    helper.assertTrue(branch.slot() < other.slot(), branch + " steht nicht links von " + other);
-                }
+        // ein Baum: aus der Mitte vier Wege in die vier Richtungen, jeder mit zwei oder drei Ästen auf eigenen Bahnen
+        Set<String> directions = new HashSet<>();
+        int branches = 0;
+        for (HeroSkill.Arm arm : HeroSkill.Arm.values()) {
+            helper.assertTrue(Math.abs(arm.dx()) + Math.abs(arm.dy()) == 1 && directions.add(arm.dx() + "/" + arm.dy()), "Richtung von " + arm);
+            List<HeroSkill.Branch> lanes = arm.branches();
+            helper.assertTrue(lanes.size() >= 2 && lanes.size() <= 3, arm + " hat " + lanes.size() + " Äste");
+            for (int i = 0; i < lanes.size(); i++) {
+                helper.assertValueEqual(lanes.get(i).lane(), i, "Bahn von " + lanes.get(i));
+                helper.assertTrue(lanes.get(i).pot() == arm.pot(), lanes.get(i) + " nimmt andere Punkte als sein Weg");
             }
+            branches += lanes.size();
         }
+        helper.assertValueEqual(branches, HeroSkill.Branch.values().length, "Äste an den Wegen");
         for (HeroLevel.Talent talent : HeroLevel.Talent.values()) {
             HeroSkill base = HeroSkill.base(talent);
             HeroSkill mastery = HeroSkill.mastery(talent);

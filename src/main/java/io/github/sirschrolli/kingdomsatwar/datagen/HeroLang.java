@@ -368,15 +368,24 @@ final class HeroLang {
 
         // --- seit 3.6.2: der Talentbaum ---
         text.add("gui.kingdomsatwar.tree.title", "Talent Tree", "Talentbaum");
-        text.add("gui.kingdomsatwar.tree.subtitle", "One tree: combat on the left, craft on the right", "Ein Baum: links der Kampf, rechts das Handwerk");
+        text.add("gui.kingdomsatwar.tree.subtitle", "You start in the middle – up combat, right mystic, down craft, left nature",
+                "Du beginnst in der Mitte – oben Kampf, rechts Mystik, unten Handwerk, links Natur");
+        text.add("hero.kingdomsatwar.arm.combat", "Combat", "Kampf");
+        text.add("hero.kingdomsatwar.arm.combat.desc", "Upwards: warrior, guardian and ranger", "Nach oben: Krieger, Wächter und Waldläufer");
+        text.add("hero.kingdomsatwar.arm.mystic", "Mystic", "Mystik");
+        text.add("hero.kingdomsatwar.arm.mystic.desc", "To the right: mystic and fortune seeker", "Nach rechts: Mystiker und Glücksritter");
+        text.add("hero.kingdomsatwar.arm.craft", "Craft", "Handwerk");
+        text.add("hero.kingdomsatwar.arm.craft.desc", "Downwards: smith and woodcutter", "Nach unten: Schmied und Holzfäller");
+        text.add("hero.kingdomsatwar.arm.nature", "Nature", "Natur");
+        text.add("hero.kingdomsatwar.arm.nature.desc", "To the left: farmer and angler", "Nach links: Bauer und Angler");
         text.add("gui.kingdomsatwar.tree.back", "Character", "Zum Charakter");
         text.add("gui.kingdomsatwar.tree.hint", "Click: one point · Shift: five · Drag: move · Mouse wheel: zoom",
                 "Klick: ein Punkt · Umschalt: fünf · Ziehen: verschieben · Mausrad: zoomen");
         text.add("gui.kingdomsatwar.tree.whole", "Whole tree", "Ganzer Baum");
         text.add("gui.kingdomsatwar.tree.reset", "Take back every point of the tree – costs %s", "Alle Punkte des Baums zurücknehmen – kostet %s");
-        text.add("gui.kingdomsatwar.tree.root", "The root of your tree. Every branch grows from here – deeper nodes open once the way there has "
-                + "enough points.", "Die Wurzel deines Baums. Aus ihr wachsen alle Äste – tiefere Knoten öffnen sich, wenn der Weg dorthin genug "
-                + "Punkte hat.");
+        text.add("gui.kingdomsatwar.tree.root", "Here you start. Four ways lead outwards – the further out, the deeper; a node opens once the "
+                + "one before it has enough points.", "Hier beginnst du. Vier Wege führen nach außen – je weiter, desto tiefer; ein Knoten öffnet "
+                + "sich, wenn der vor ihm genug Punkte hat.");
         text.add("gui.kingdomsatwar.tree.costs_talent", "costs talent points", "kostet Talentpunkte");
         text.add("gui.kingdomsatwar.tree.costs_craft", "costs craft points", "kostet Handwerkspunkte");
         text.add("gui.kingdomsatwar.tree.next", "Next point: %s", "Nächster Punkt: %s");

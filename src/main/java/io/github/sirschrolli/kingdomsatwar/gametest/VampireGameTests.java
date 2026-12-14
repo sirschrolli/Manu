@@ -560,7 +560,7 @@ final class VampireGameTests {
         time(helper, 6000);
         floor(helper, Blocks.STONE);
         ServerPlayer player = survivor(helper, new Vec3(4.5, 1, 4.5));
-        io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.set(player, new io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.Hero(
+        io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.set(player, io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.Hero.withTalents(
                 io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.total(500), List.of(40, 40, 40, 40, 40, 40, 31, 31, 31, 31), 0));
         helper.runAfterDelay(2, () -> {
             double human = player.getAttributeValue(Attributes.ATTACK_DAMAGE);

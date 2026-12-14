@@ -475,7 +475,7 @@ final class VampireShowcase {
         steps.add(Step.command("item replace entity @s weapon.mainhand with kingdomsatwar:steel_sword"));
         steps.add(Step.server(level -> {
             ServerPlayer player = player(level);
-            io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.set(player, new io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.Hero(
+            io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.set(player, io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.Hero.withTalents(
                     io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.total(500), java.util.List.of(40, 40, 40, 40, 40, 40, 31, 31, 31, 31), 61));
             player.setData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.VAMPIRE, new Vampirism.State(true, java.util.List.of(), false));
             Vampirism.feed(player, 9);

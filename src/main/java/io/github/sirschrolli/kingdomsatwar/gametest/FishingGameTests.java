@@ -953,12 +953,12 @@ final class FishingGameTests {
                 player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.FISHING_ROD));
                 helper.assertTrue(Fishing.haste(hook) == 0.0f, "Die Angel von Minecraft beschleunigt: " + Fishing.haste(hook));
                 // die Angelkunst des Helden (seit 1.9.2): 20 Punkte – 30 % schneller, 20 % mehr Zone; 40 Punkte – 50 %, 40 %, +2 Glück
-                io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.set(player, new io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.Hero(
+                io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.set(player, io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.Hero.withTalents(
                         io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.total(300), List.of(0, 0, 0, 0, 0, 0, 20), 0));
                 helper.assertTrue(Math.abs(Fishing.haste(hook) - 0.3f) < 1.0e-4f
                         && Math.abs(io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.fishingZone(player) - 0.2f) < 1.0e-4f
                         && io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.fishingLuck(player) == 0.0f, "Angelkunst mit 20 Punkten: " + Fishing.haste(hook));
-                io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.set(player, new io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.Hero(
+                io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.set(player, io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.Hero.withTalents(
                         io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.total(500), List.of(0, 0, 0, 0, 0, 0, 40), 0));
                 helper.assertTrue(Math.abs(Fishing.haste(hook) - 0.5f) < 1.0e-4f
                         && Math.abs(io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.fishingZone(player) - 0.4f) < 1.0e-4f

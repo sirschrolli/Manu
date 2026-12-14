@@ -1230,10 +1230,11 @@ Lesepult mit Buch, Truhe mit der Beute des Zelts, Weg zum Tisch frei). Vorführu
 ## Der Talentbaum (3.6.2)
 
 Talentpunkte (Kampf) und Handwerkspunkte werden nicht mehr frei auf Talente verteilt, sondern in einen einzigen großen Baum gesteckt
-(`hero/HeroSkill`): aus der Wurzel (dem Helden) zwei Hauptäste, links der Kampf (aus den Talentpunkten), rechts das Handwerk (aus den
-Handwerkspunkten), daraus neun Äste (`HeroSkill.Branch` mit ihrem Platz in der Krone: Krieger, Wächter, Waldläufer, Mystiker,
-Glücksritter; Schmied, Holzfäller, Bauer, Angler). Jeder Knoten hat seine Stufe im Ast (`depth()` 1–3) und seine Seite
-(`side()` −1/0/+1), fasst `max()` Punkte und ist offen, wenn sein Vorgänger `need()` Punkte hat. Die elf alten Talente sind
+(`hero/HeroSkill`). Man beginnt in der Mitte; vier Wege (`HeroSkill.Arm`) führen nach oben (Kampf: Krieger, Wächter, Waldläufer),
+rechts (Mystik: Mystiker, Glücksritter) – beide aus den Talentpunkten –, unten (Handwerk: Schmied, Holzfäller) und links (Natur:
+Bauer, Angler) – beide aus den Handwerkspunkten. Jeder Ast (`HeroSkill.Branch`) hat seine Bahn im Weg (`lane()`), jeder Knoten seine
+Stufe im Ast (`depth()` 1–3, nach außen) und seine Seite quer zum Weg (`side()` −1/0/+1), fasst `max()` Punkte und ist offen, wenn sein
+Vorgänger `need()` Punkte hat. Die elf alten Talente sind
 Grundknoten (je 20, in der Reihenfolge von `Talent`) und Meisterschaften (je 20, offen mit vollem Grundknoten) – `points(Talent)` zählt
 beide zusammen, alle Wirkungen der Talente bleiben, wie sie waren. Neu verschlossen: Zähigkeit (10 Punkte Lebenskraft) und
 Bogenschießen (10 Punkte Gewandtheit). Der Baum fasst in beiden Töpfen mehr, als der ganze Weg hergibt (Kampf 373 von 219, Handwerk
@@ -1264,24 +1265,30 @@ einmal, `ItemCraftedEvent`) und Hirte (Bauer; 4 % Zwillinge beim Züchten, `Baby
 zusätzlich Amethyst. `spend(player, Talent)` (Befehle, Tests) füllt erst den Grundknoten, dann die Meisterschaft. `HeroTalentPayload`
 trägt jetzt die Nummer des Knotens.
 
-**Das Fenster** `client/hero/TalentTreeScreen` (fast der ganze Bildschirm, im Stil des Charakterfensters): ein Nachthimmel, darin der
-Baum – unten der Stamm mit Rinde und Wurzeln, auf ihm das Rangabzeichen des Helden mit seiner Stufe; zwei geschwungene Hauptäste zu
-den Gabelungen (goldene Medaillons mit Schwert bzw. Spitzhacke und den freien Punkten), von dort die Äste in einer gewölbten Krone
-(die mittleren höher), über jedem Ast sein Name und seine Punkte, dahinter ein Schein in seiner Farbe. Die Lage rechnet die Klasse
-einmal aus (Spalten je Ast, Abstand zwischen den Ästen, zwischen Kampf und Handwerk ein größerer). Runde Fassungen für die Talente,
+**Das Fenster** `client/hero/TalentTreeScreen` (fast der ganze Bildschirm, im Stil des Charakterfensters): ein Sternenhimmel, in der
+Mitte das Rangabzeichen des Helden in einer goldenen Windrose (Grafik `rose`), dahinter ein langsam drehender Strahlenkranz; um sie ein
+Kreis aus Strichen, auf dem die vier Gabelungen sitzen (Medaillons `hub` mit dem Bild des Wegs und seinem Namen), weiter draußen ein
+zweiter, schwächerer. Von den Gabelungen führen geschwungene Äste zu den Anfängen der Äste; hinter jedem Weg ein Nebel in seiner Farbe,
+hinter jedem Ast ein Hauch der seinen; außen an jedem Ast sein Name auf einem weichen Schatten. Die Lage rechnet die Klasse einmal aus
+(senkrechte Wege mit engeren Seiten, waagerechte mit weiteren – dort steht die Zahl unter dem Knoten quer zum Weg). Der Anfang eines
+Asts ist etwas größer. Beim Öffnen steht die Mitte im Bild, so groß, dass die Gabelungen und die Anfänge aller Äste zu sehen sind.
+Runde Fassungen für die Talente,
 achteckige Wappen für die Meisterschaften (Grafiken `tools/talent_textures.py`: Eisen verschlossen, Silber offen, Gold voll, dazu ein
 grauer Ring, der in der Farbe des Asts getönt wird, und ein Schloss). Die Äste zwischen den Knoten sind geschwungen (Bézier, aus
 gedrehten Rechtecken), füllen sich mit den Punkten des Vorgängers, leuchten, sobald der Nachfolger offen ist, und ein Funke wandert
 hinüber; ein neuer Punkt blitzt auf, ein Knoten, der sich öffnet, schickt einen Lichtring aus, ein verbotener Klick schüttelt den
-Knoten. Beim Öffnen wächst der Baum von der Wurzel nach oben. Ziehen verschiebt, das Mausrad zoomt weich um die Maus, „Ganzer Baum“
+Knoten. Beim Öffnen wächst der Baum aus der Mitte nach außen. Ziehen verschiebt, das Mausrad zoomt weich um die Maus, „Ganzer Baum“
 zeigt wieder alles. Hinweise: Name und Punkte, Ast und welche Punkte er kostet, was der Knoten tut, jetzt und mit dem nächsten Punkt,
 was ihn öffnet bzw. was er öffnet. Unten „Zum Charakter“ und „Neu verteilen“ (der ganze Baum, `HeroLevel.resetAll`, eine Silbermünze je
 Punkt). Im Charakterfenster öffnet das Plus einer Talentkarte den Baum an dem Knoten, in den der nächste Punkt ginge (er steht in der
 Mitte und zeigt sich mit Lichtringen); „Neu verteilen“ ist dort dem Knopf „Talentbaum“ gewichen.
 
-Spieltests `tree_shape` (je Ast ein Anfang, Vorgänger im selben Ast und höher, kein Platz doppelt, Talente als Grundknoten und
+Spieltests `tree_shape` (je Ast ein Anfang, Vorgänger im selben Ast eine Stufe weiter innen, kein Platz doppelt, vier Wege in vier
+Richtungen mit je zwei oder drei Ästen, die die Punkte ihres Wegs nehmen, Talente als Grundknoten und
 Meisterschaft), `tree_rules` (verschlossene Knoten nehmen keine Punkte, Meisterschaft erst mit vollem Grundknoten, Höchstwerte,
 Neuverteilen), `tree_nodes` (Werte, Zauberkosten, Runenkosten, Rabatt, Schmiedezonen, Aussichten, Kochkunst, Setzlinge),
 `tree_blessing` (4000 Dungeons: ohne Glück unverändert, mit ganzem Glück nur Segen, mit 20 % etwa 40 % Segen) und `tree_bloodlust`;
 dazu `hero_levels` (alte Helden bekommen ihre Punkte zurück, ein Baum wird genau so geladen, wie er gespeichert wurde) und
-`hero_settle` (Punkte in verschlossenen Knoten). Vorführung: `talent`.
+`hero_settle` (Punkte in verschlossenen Knoten). Ältere Tests und Vorführungen, die einen Helden mit Punkten in den alten Talenten
+bauen (Angeln, Vampir, Heldenweg), nehmen dafür `Hero.withTalents` – je Talent die ersten zwanzig Punkte in den Grundknoten, der Rest
+in die Meisterschaft. Vorführung: `talent`.

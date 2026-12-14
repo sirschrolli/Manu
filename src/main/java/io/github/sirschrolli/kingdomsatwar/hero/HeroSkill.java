@@ -14,14 +14,15 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Die Knoten des Talentbaums (seit 3.6.2) – ein einziger großer Baum. Talentpunkte werden nicht mehr frei auf die Talente verteilt:
- * Aus der Wurzel (dem Helden) wachsen zwei Hauptäste, links der Kampf (aus den Talentpunkten), rechts das Handwerk (aus den
- * Handwerkspunkten); aus ihnen neun Äste ({@link Branch}), und an jedem Ast öffnen sich die Knoten erst, wenn man in seine Richtung
- * gegangen ist – wenn ihr Vorgänger {@link #need()} Punkte hat. Die alten Talente stecken als Grundknoten (die ersten zwanzig Punkte)
- * und Meisterschaft (die zweiten zwanzig, offen erst, wenn der Grundknoten voll ist) im Baum; neu sind die Knoten ohne
- * {@link #talent()}. Der Baum fasst mehr Punkte, als der ganze Heldenweg hergibt – man muss wählen.
+ * Man beginnt in der Mitte (beim Helden), und von dort führen vier Wege ({@link Arm}) nach oben (Kampf), rechts (Mystik), unten
+ * (Handwerk) und links (Natur) – Kampf und Mystik aus den Talentpunkten, Handwerk und Natur aus den Handwerkspunkten. An jedem Weg
+ * wachsen zwei oder drei Äste ({@link Branch}), und an jedem Ast öffnen sich die Knoten erst, wenn man in seine Richtung gegangen ist –
+ * wenn ihr Vorgänger {@link #need()} Punkte hat. Die alten Talente stecken als Grundknoten (die ersten zwanzig Punkte) und
+ * Meisterschaft (die zweiten zwanzig, offen erst, wenn der Grundknoten voll ist) im Baum; neu sind die Knoten ohne {@link #talent()}.
+ * Der Baum fasst mehr Punkte, als der ganze Heldenweg hergibt – man muss wählen.
  *
- * <p>Jeder Knoten hat seine Stufe im Ast ({@link #depth()}: 1 der Anfang des Asts, 2 und 3 darüber) und seine Seite ({@link #side()}:
- * −1 links, 0 Mitte, +1 rechts); ein Knoten auf Stufe 3 steht über seinem Vorgänger.
+ * <p>Jeder Knoten hat seine Stufe im Ast ({@link #depth()}: 1 der Anfang des Asts, 2 und 3 weiter außen) und seine Seite
+ * ({@link #side()}: −1, 0 Mitte, +1 – quer zum Weg); ein Knoten auf Stufe 3 steht in der Verlängerung seines Vorgängers.
  *
  * <p>Die Reihenfolge ist die der gespeicherten Ränge: zuerst die elf Grundknoten in der Reihenfolge von {@link Talent}, dann die
  * Meisterschaften, dann die neuen Knoten (neue kommen hinten dazu).
@@ -246,39 +247,40 @@ public enum HeroSkill implements StringRepresentable {
     }
 
     /**
-     * Die Äste des Baums: Topf, Platz in der Krone (von links nach rechts: erst die fünf des Kampfs, dann die vier des Handwerks),
-     * Farbe, Bild.
+     * Die vier Wege aus der Mitte des Baums: nach oben der Kampf, nach rechts die Mystik (beide aus den Talentpunkten), nach unten
+     * das Handwerk, nach links die Natur (beide aus den Handwerkspunkten). Richtung, Topf, Farbe, Bild.
      */
-    public enum Branch implements StringRepresentable {
-        WARRIOR(Pot.COMBAT, 0, 0xFFE0584A, () -> Items.IRON_SWORD),
-        GUARDIAN(Pot.COMBAT, 1, 0xFFF06A8A, () -> Items.SHIELD),
-        RANGER(Pot.COMBAT, 2, 0xFF8FE07A, () -> Items.BOW),
-        MYSTIC(Pot.COMBAT, 3, 0xFF6FA8FF, () -> io.github.sirschrolli.kingdomsatwar.registry.ModItems.MANA_CRYSTAL.get()),
-        FORTUNE(Pot.COMBAT, 4, 0xFFF2C14E, () -> Items.RABBIT_FOOT),
-        ANGLER(Pot.CRAFT, 8, 0xFF4FC8D8, () -> Items.FISHING_ROD),
-        MINER(Pot.CRAFT, 5, 0xFFD08B5B, () -> Items.IRON_PICKAXE),
-        WOODCUTTER(Pot.CRAFT, 6, 0xFF9CC25A, () -> Items.IRON_AXE),
-        FARMER(Pot.CRAFT, 7, 0xFFF0D060, () -> Items.IRON_HOE);
+    public enum Arm implements StringRepresentable {
+        COMBAT(0, -1, Pot.COMBAT, 0xFFE0584A, () -> Items.IRON_SWORD),
+        MYSTIC(1, 0, Pot.COMBAT, 0xFF7FA6FF, () -> Items.AMETHYST_SHARD),
+        CRAFT(0, 1, Pot.CRAFT, 0xFFD89A5C, () -> Items.ANVIL),
+        NATURE(-1, 0, Pot.CRAFT, 0xFF8FD06A, () -> Items.WHEAT);
 
+        private final int dx;
+        private final int dy;
         private final Pot pot;
-        private final int slot;
         private final int color;
         private final Supplier<Item> icon;
 
-        Branch(Pot pot, int slot, int color, Supplier<Item> icon) {
+        Arm(int dx, int dy, Pot pot, int color, Supplier<Item> icon) {
+            this.dx = dx;
+            this.dy = dy;
             this.pot = pot;
-            this.slot = slot;
             this.color = color;
             this.icon = icon;
         }
 
-        public Pot pot() {
-            return this.pot;
+        /** Wohin der Weg führt (auf dem Bildschirm: x nach rechts, y nach unten). */
+        public int dx() {
+            return this.dx;
         }
 
-        /** Sein Platz in der Krone, von links (0) nach rechts (8). */
-        public int slot() {
-            return this.slot;
+        public int dy() {
+            return this.dy;
+        }
+
+        public Pot pot() {
+            return this.pot;
         }
 
         public int color() {
@@ -289,22 +291,72 @@ public enum HeroSkill implements StringRepresentable {
             return new ItemStack(this.icon.get());
         }
 
-        /** Die Äste von links nach rechts. */
-        public static List<Branch> ordered() {
-            List<Branch> out = new ArrayList<>(List.of(values()));
-            out.sort(java.util.Comparator.comparingInt(Branch::slot));
-            return out;
-        }
-
-        /** Die Äste eines Topfs (von links nach rechts). */
-        public static List<Branch> of(Pot pot) {
+        /** Die Äste dieses Wegs, nach ihrer Bahn geordnet (links nach rechts bzw. oben nach unten). */
+        public List<Branch> branches() {
             List<Branch> out = new ArrayList<>();
-            for (Branch branch : ordered()) {
-                if (branch.pot == pot) {
+            for (Branch branch : Branch.values()) {
+                if (branch.arm == this) {
                     out.add(branch);
                 }
             }
+            out.sort(java.util.Comparator.comparingInt(Branch::lane));
             return out;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return this.name().toLowerCase(Locale.ROOT);
+        }
+
+        public String translationKey() {
+            return "hero.kingdomsatwar.arm." + this.getSerializedName();
+        }
+    }
+
+    /** Die Äste des Baums: ihr Weg aus der Mitte, ihre Bahn darin (links nach rechts bzw. oben nach unten), Farbe, Bild. */
+    public enum Branch implements StringRepresentable {
+        WARRIOR(Arm.COMBAT, 1, 0xFFE0584A, () -> Items.IRON_SWORD),
+        GUARDIAN(Arm.COMBAT, 2, 0xFFF06A8A, () -> Items.SHIELD),
+        RANGER(Arm.COMBAT, 0, 0xFF8FE07A, () -> Items.BOW),
+        MYSTIC(Arm.MYSTIC, 0, 0xFF6FA8FF, () -> io.github.sirschrolli.kingdomsatwar.registry.ModItems.MANA_CRYSTAL.get()),
+        FORTUNE(Arm.MYSTIC, 1, 0xFFF2C14E, () -> Items.RABBIT_FOOT),
+        ANGLER(Arm.NATURE, 1, 0xFF4FC8D8, () -> Items.FISHING_ROD),
+        MINER(Arm.CRAFT, 1, 0xFFD08B5B, () -> Items.IRON_PICKAXE),
+        WOODCUTTER(Arm.CRAFT, 0, 0xFF9CC25A, () -> Items.IRON_AXE),
+        FARMER(Arm.NATURE, 0, 0xFFF0D060, () -> Items.IRON_HOE);
+
+        private final Arm arm;
+        private final int lane;
+        private final int color;
+        private final Supplier<Item> icon;
+
+        Branch(Arm arm, int lane, int color, Supplier<Item> icon) {
+            this.arm = arm;
+            this.lane = lane;
+            this.color = color;
+            this.icon = icon;
+        }
+
+        public Pot pot() {
+            return this.arm.pot();
+        }
+
+        /** Der Weg aus der Mitte, an dem er wächst. */
+        public Arm arm() {
+            return this.arm;
+        }
+
+        /** Seine Bahn im Weg (0 links bzw. oben). */
+        public int lane() {
+            return this.lane;
+        }
+
+        public int color() {
+            return this.color;
+        }
+
+        public ItemStack icon() {
+            return new ItemStack(this.icon.get());
         }
 
         @Override

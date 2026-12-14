@@ -361,7 +361,7 @@ final class HeroShowcase {
         // Aufstieg zum Titan (159 → 160)
         steps.add(Step.server(level -> {
             ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
-            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(160) - 30, java.util.List.of(40, 32, 20, 26, 30, 12), 61));
+            HeroLevel.set(player, HeroLevel.Hero.withTalents(HeroLevel.total(160) - 30, java.util.List.of(40, 32, 20, 26, 30, 12), 61));
         }));
         steps.add(Step.waitTicks(10));
         steps.add(Step.server(level -> HeroLevel.award(level.getServer().getPlayerList().getPlayers().getFirst(), 45)));
@@ -372,7 +372,7 @@ final class HeroShowcase {
         // Aufstieg zum Unsterblichen (199 → 200), mit der Belohnung
         steps.add(Step.server(level -> {
             ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
-            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(200) - 20, java.util.List.of(40, 32, 20, 26, 30, 12), 61));
+            HeroLevel.set(player, HeroLevel.Hero.withTalents(HeroLevel.total(200) - 20, java.util.List.of(40, 32, 20, 26, 30, 12), 61));
         }));
         steps.add(Step.waitTicks(10));
         steps.add(Step.server(level -> HeroLevel.award(level.getServer().getPlayerList().getPlayers().getFirst(), 40)));
@@ -499,7 +499,7 @@ final class HeroShowcase {
     static void path500(Deque<Step> steps) {
         steps.add(Step.server(level -> {
             ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
-            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(320) + (HeroLevel.total(321) - HeroLevel.total(320)) * 2 / 5,
+            HeroLevel.set(player, HeroLevel.Hero.withTalents(HeroLevel.total(320) + (HeroLevel.total(321) - HeroLevel.total(320)) * 2 / 5,
                     java.util.List.of(30, 22, 12, 20, 14, 6, 26), 44));
             player.setData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.HERO_IMMORTAL, -1L);
         }));
@@ -554,7 +554,7 @@ final class HeroShowcase {
             Crystals.set(player, new Crystals.Count(18, 12));
             // Heldenstufe 320 (Unsterblicher, Drachenbezwinger): Kampf mit Bogenschießen, Handwerk mit Angeln und Bergbau
             java.util.List<Integer> points = new java.util.ArrayList<>(java.util.List.of(30, 22, 12, 20, 14, 6, 26, 18, 22, 12, 8));
-            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(320) + (HeroLevel.total(321) - HeroLevel.total(320)) * 2 / 5, points, 44));
+            HeroLevel.set(player, HeroLevel.Hero.withTalents(HeroLevel.total(320) + (HeroLevel.total(321) - HeroLevel.total(320)) * 2 / 5, points, 44));
             player.setData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.HERO_IMMORTAL, -1L);
             io.github.sirschrolli.kingdomsatwar.hero.HeroAbilities.refresh(player);
             io.github.sirschrolli.kingdomsatwar.hero.HeroAbilities.select(player, io.github.sirschrolli.kingdomsatwar.hero.HeroAbility.WHIRLWIND);

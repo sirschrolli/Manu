@@ -8,6 +8,16 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.6.2 – Der Talentbaum.** Talentpunkte verteilst du nicht mehr frei, sondern in **einen einzigen großen Baum**: Du **beginnst in
+> der Mitte** – bei deinem Heldenabzeichen auf einer goldenen Windrose – und gehst von dort in vier Richtungen: **oben Kampf**
+> (Krieger, Wächter, Waldläufer), **rechts Mystik** (Mystiker, Glücksritter), **unten Handwerk** (Schmied, Holzfäller), **links Natur**
+> (Bauer, Angler). Jeder Ast beginnt mit einem Talent, und die Knoten weiter draußen **öffnen sich erst, wenn du in diese Richtung
+> gelevelt hast** (Zähigkeit braucht zehn Punkte Lebenskraft, jede Meisterschaft einen vollen Grundknoten). Die alten Talente stecken
+> als Knoten im Baum, dazu kommen **19 neue** – etwa **Segensglück** (Dungeons haben öfter einen Segen, bei der Wahrsagerin legst du
+> mitunter einen Fluch zurück), **Schmiedekunst** und **Meisterschmied** (breitere Zonen am Amboss, mitunter eine Güte besser),
+> Wuchtschlag, Manaquell, Feilschen, Schatzsucher, Förster oder Hirte. Ziehen verschiebt den Baum, das Mausrad zoomt. Wer schon
+> Punkte verteilt hatte, bekommt sie **einmal kostenlos zurück**.
+>
 > **3.6.1 – Die Wahrsagerin.** Auf Wiesen und am Waldrand steht ein **Zelt in Violett und Gold** – drinnen, zwischen Samtvorhängen,
 > Kerzen und Amethyst, sitzt die **Wahrsagerin** hinter ihrer **Kristallkugel**. Für drei Silberlinge legt sie dir **drei verdeckte
 > Karten**: Du ziehst eine, sie dreht sich um – und gilt **bis zum nächsten Morgen**. Sieben **Segen** (Der Magier, Die Liebenden,
@@ -816,6 +826,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Der Talentbaum** (seit 3.6.2): statt frei verteilter Talent- und Handwerkspunkte **ein einziger großer Baum**, in dessen **Mitte man beginnt** – das Heldenabzeichen auf einer goldenen Windrose; von dort vier Wege mit je einer Gabelung: **oben Kampf** und **rechts Mystik** (aus den Talentpunkten), **unten Handwerk** und **links Natur** (aus den Handwerkspunkten), und aus ihnen neun Äste: **Krieger** (Stärke, Wuchtschlag, Blutrausch, Vollstrecker), **Wächter** (Lebenskraft, Zähigkeit, Standhaft), **Waldläufer** (Gewandtheit, Bogenschießen, Leichtfuß), **Mystiker** (Zauberkunst, Manafluss, Runenkunde, Manaquell), **Glücksritter** (Glück, Segensglück, Feilschen, Schatzsucher), **Schmied** (Bergbau, Schmiedekunst, Meisterschmied), **Holzfäller** (Holzfällen, Förster, Zimmermann), **Bauer** (Ackerbau, Kochkunst, Hirte), **Angler** (Angelkunst, Seefahrer, Schatzangler); jeder Knoten öffnet sich erst, wenn sein Vorgänger genug Punkte hat (Zähigkeit mit zehn Punkten Lebenskraft, Bogenschießen mit zehn Punkten Gewandtheit, jede Meisterschaft mit vollem Grundknoten); die alten Talente als Grundknoten und Meisterschaften, 19 neue Knoten; der Baum fasst mehr, als der ganze Weg hergibt; das Fenster: der Baum wächst beim Öffnen aus der Mitte nach außen, Ziehen verschiebt, das Mausrad zoomt, „Ganzer Baum“ zeigt alles, Äste füllen sich mit Punkten und leuchten, ein neuer Punkt blitzt auf, ein Knoten, der sich öffnet, schickt einen Lichtring aus; „Neu verteilen“ nimmt den ganzen Baum zurück (eine Silbermünze je Punkt); wer schon Punkte verteilt hatte, bekommt sie einmal kostenlos zurück | ✅ fertig |
 | **Die Wahrsagerin** (seit 3.6.1): das **Wahrsagerzelt** (Ebene, Sonnenblumenebene, Wiese, Blumenwald, Wald, Birkenwald, Kirschhain, Königswiesen; rundes Zelt mit violett-goldenen Bahnen, Samtblende mit Goldfransen, goldener Knauf und Wimpel; innen Samtfutter, Teppich, Tisch mit Samttuch, Kerzen, Amethyst, Laternen, Truhe, Fass mit Braustand, Lesepult mit dem *Buch der Karten*; Weg, Laternen und Schild davor; `/kaw structure wahrsagerzelt`); die **Wahrsagerin** (eigenes Modell auf dem Menschen-Skelett: Kopftuch mit Münzband und Knoten, Locken, Ohrringe, Bluse mit Puffärmeln, Fransentuch, Schärpe mit Quaste, Rock in zwei Lagen, Armreifen; drei Gestalten: Madame Zora, Madame Morgana, Mutter Sibylla) – bleibt an ihrem Platz, lässt die Hände über der Kugel kreisen, lässt sich nicht verletzen und **verflucht**, wer sie schlägt; **die Lesung**: drei Silberlinge, eine Karte am Tag (ein Tag beginnt am Morgen), ein Tuch mit drei verdeckten Karten – eine ziehen, sie dreht sich um, Name, Prophezeiung und Wirkung darunter; sie wirkt bis zum nächsten Morgen (mindestens zwei Minuten): **Segen** Der Magier (30 Erfahrungspunkte), Die Liebenden (zwei Herzen mehr), Der Wagen (Schnelligkeit), Die Kraft (Stärke), Der Eremit (Nachtsicht), Der Stern (Glück), Die Sonne (Eile); **Flüche** Der Gehängte (Langsamkeit), Der Tod (Schwäche), Der Teufel (Hunger), Der Turm (Abbaulähmung), Der Mond (Pech); die gezogene Karte als Andenken (zwölf **Tarotkarten** mit eigenen Bildern); die **Kristallkugel** (Glas auf goldenem Fuß mit leuchtendem Nebel, Licht 10, zeigt beim Hineinschauen ein Bild; aus drei Amethystsplittern, Glas und einem Goldbarren); Erfolge *Hinter dem Samtvorhang*, *Was die Karten sagen*, *Unter keinem guten Stern* und *Das ganze Blatt* (alle zwölf Karten) | ✅ fertig |
 | **Die Runenschmiede** (seit 3.6.0): ein Zwergenamboss aus Tiefenschiefer mit Goldkanten und glimmendem Runenkreis (auch in der Zwergenhalle an der großen Esse); darin wird ein Runenstein in eine Nahkampfwaffe oder ein Rüstungsteil gesetzt – eine Rune je Stück, eine neue ersetzt die alte, kostet fünf Stufen; acht Runen aus dem alten Futhark: Thurisaz (+1,5 Schaden), Kenaz (setzt 3 Sekunden in Brand, +2 gegen Untote), Isa (Langsamkeit II für 2 Sekunden), Ansuz (anderthalbmal so viel Erfahrung), Berkano (+1 Rüstung je Stück), Uruz (+1 Leben und 10 % Rückstoßfestigkeit je Stück), Ehwaz (4 % schneller je Stück), Laguz (Atem und Schwimmen); Runensteine aus Runenrohling und Zutat oder aus dem Hort der Zwergenhalle und vom Runenwächter; Stücke mit Rune glänzen, zeigen sie farbig in der Ecke des Fachs und im Tooltip; Erfolge *In Stein geritzt* und *Runenkrieger*; dazu zählt die Güte geschmiedeter Rüstung jetzt für jedes Teil | ✅ fertig |
 | **Die Wilde Jagd** (seit 3.5.2): In Gewitternächten reitet sie über den Himmel (nur in der Oberwelt, nur über Spielern unter freiem Himmel, höchstens einmal je Nacht) – ein Horn kündigt sie an („Duck dich!“); voraus die **Meute** (fahle, halb durchscheinende Geisterhunde mit blutroten Ohren und glühenden Augen), dann der **Wilde Jäger** (Hirschgeweih über der Kapuze, Silberreif, langer grauer Bart, Jagdspieß mit leuchtendem Blatt, Jagdhorn) auf seinem nachtblauen Geisterross mit Nebelmähne, dahinter seine **Geisterreiter** (eigene Modelle und Klänge: Horn, Hufschlag in den Wolken, Klagen, Geläut der Hunde); wer offen dasteht und sich nicht duckt, den **wittert** sie – wer sich duckt oder unter einem Dach ist, über den zieht sie hinweg; die Jagd: Reiter stürzen mit gesenktem Spieß herab (ein Lichtstrahl zeigt die Bahn), Hunde beißen (kalt, macht langsam), der Jäger (Mini-Boss mit eigener Bossleiste, 220 Lebenspunkte) reitet den **Sturmritt**, wirft den **Blitzspieß** (Warnkreise, dann Blitze), ruft mit dem **Jagdhorn** zwei Hunde mehr und reißt in Rage sein Wild in die Höhe (**Mitreißen** – wer ihn im Griff trifft, kommt los); zehn Sekunden unter einem Dach, und die Jagd verliert die Spur; mit dem Morgen oder dem Ende des Gewitters zieht sie davon; fällt der Jäger, zerstiebt die Jagd („Halali!“); Erfolge *Die Wilde Jagd*, *Kopf runter!* und *Halali* | ✅ fertig |
@@ -911,6 +922,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Der Talentbaum (3.6.2): man beginnt in der Mitte – das Heldenabzeichen auf einer goldenen Windrose, von dort oben Kampf, rechts Mystik, unten Handwerk, links Natur; der ganze Baum; ein frischer Held, bei dem nur die Anfänge der Äste offen sind; der Weg des Kampfs (Waldläufer, Krieger, Wächter); die Mystik mit dem Hinweis von Segensglück; das Handwerk mit dem Hinweis des Meisterschmieds; die Natur (Bauer, Angler); der zwanzigste Punkt Zauberkunst öffnet die Meisterschaft mit einem Lichtring; das Charakterfenster mit dem Knopf „Talentbaum“](docs/bilder/talentbaum_3_6_2.jpg)
 ![Die Wahrsagerin (3.6.1): das Wahrsagerzelt in Violett und Gold auf einer Wiese mit Laternen, Weg und Blumen; drinnen hinter dem Samtvorhang der Tisch mit Samttuch, Kerzen, Amethyst und der Kristallkugel, dahinter die Wahrsagerin; die Kristallkugel aus der Nähe; das Tuch mit den drei verdeckten Karten („Madame Zora legt die Karten“); die aufgedeckte Karte Der Stern (Segen: Glück bis zum Morgen) und Der Turm (Fluch: Abbaulähmung bis zum Morgen); die Wahrsagerin hält die gezogene Karte hoch; ihre drei Gestalten vor dem Zelt; das Inventar mit den zwölf Tarotkarten und dem Tooltip des Sterns](docs/bilder/wahrsagerin_3_6_1.jpg)
 ![Die Runenschmiede (3.6.0): eine Zwergenschmiede aus Tiefenschiefer mit glühender Esse, in der Mitte die Runenschmiede; ihr glimmender Runenkreis aus der Nähe, Hammer und Meißel auf der Platte; die acht Runensteine und der Rohling in Leuchtrahmen an der Wand; das Rezept eines Runensteins (Rohling und Diamant ergeben Thurisaz); das Fenster der Runenschmiede mit Diamantschwert und Thurisaz-Stein, „Kosten: 5 Stufen“; der Tooltip des Schwerts mit der Rune und +1,5 Angriffsschaden; ein Wiedergänger brennt nach einem Hieb mit dem Kenaz-Schwert (aus eigener Sicht); das Inventar mit den farbigen Marken in den Ecken und dem Tooltip eines Kenaz-Schwerts; eine Diamantrüstung mit Runen am Ständer](docs/bilder/runenschmiede_3_6_0.jpg)
 ![Die Wilde Jagd (3.5.2): der Zug am Gewitterhimmel über der Kuppe mit dem Steinkreis – der Wilde Jäger, zwei Geisterreiter und drei Geisterhunde; die Formation aus der Nähe; der Wilde Jäger mit Hirschgeweih, Kapuze, Bart und Jagdspieß und seine Bossleiste; der Sturmritt mit gesenktem Spieß auf einen Ritter; der Blitzspieß – leuchtende Warnringe am Boden; der Einschlag; das Jagdhorn am Mund; das Mitreißen – ein Ritter im Griff des Jägers; die Meute hetzt den Ritter](docs/bilder/wilde_jagd_3_5_2.jpg)
@@ -1139,6 +1151,64 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.6.2: Der Talentbaum
+
+**Ein großer Baum – du beginnst in der Mitte.** Talent- und Handwerkspunkte verteilst du nicht mehr frei auf die Talente, sondern in
+einen einzigen Baum. In seiner **Mitte** steht dein Heldenabzeichen mit deiner Stufe auf einer **goldenen Windrose**, umgeben von zwei
+Kreisen wie auf einem Astrolabium. Von dort führen **vier Wege** nach außen, jeder mit einer Gabelung, einem eigenen Leuchten und
+seinem Namen:
+
+| Richtung | Weg | Punkte | Äste |
+|---|---|---|---|
+| oben | **Kampf** | Talentpunkte | **Waldläufer**, **Krieger**, **Wächter** |
+| rechts | **Mystik** | Talentpunkte | **Mystiker**, **Glücksritter** |
+| unten | **Handwerk** | Handwerkspunkte | **Holzfäller**, **Schmied** |
+| links | **Natur** | Handwerkspunkte | **Bauer**, **Angler** |
+
+Kampf und Mystik nehmen die Talentpunkte, Handwerk und Natur die Handwerkspunkte – so macht das Handwerk dich im Kampf weder stärker
+noch schwächer. Oben rechts im Fenster steht, wie viele Punkte jeder Art frei sind.
+
+**Erst in die Richtung leveln.** Jeder Ast beginnt mit einem Talent – Stärke, Lebenskraft, Gewandtheit, Zauberkunst, Glück, Bergbau,
+Holzfällen, Ackerbau, Angelkunst –, und die Knoten weiter draußen öffnen sich erst, wenn ihr Vorgänger genug Punkte hat: die **Zähigkeit**
+mit zehn Punkten Lebenskraft, das **Bogenschießen** mit zehn Punkten Gewandtheit, jede **Meisterschaft** (die zweiten zwanzig Punkte
+eines Talents) mit vollem Grundknoten, die neuen Knoten mit fünf oder zehn Punkten in ihrem Vorgänger. Alles, was die Talente bisher
+taten, tun sie weiter. Der Baum fasst mehr, als der ganze Heldenweg hergibt – du entscheidest, wohin du wächst.
+
+**Neunzehn neue Knoten:**
+
+| Ast | Knoten | je Punkt |
+|---|---|---|
+| Krieger | **Wuchtschlag** (10) | 1,5 % Aussicht, dass ein Hieb anderthalbfach trifft |
+| Krieger | **Blutrausch** (5) | wer ein Monster erschlägt, heilt ein halbes Herz |
+| Krieger | **Vollstrecker** (5) | 4 % mehr Schaden gegen Gegner unter einem Drittel ihrer Lebenspunkte |
+| Wächter | **Standhaft** (10) | 4 % Rückstoßfestigkeit |
+| Waldläufer | **Leichtfuß** (10) | 5 % weniger Fallschaden |
+| Mystiker | **Manafluss** (10) | Zauber kosten 2 % weniger Mana |
+| Mystiker | **Manaquell** (10) | 3 % Aussicht, dass ein Zauber gar nichts kostet |
+| Mystiker | **Runenkunde** (3) | eine Rune setzen kostet eine Stufe weniger (fünf werden bis zu zwei) |
+| Glücksritter | **Segensglück** (10) | Dungeons, die du öffnest, haben 2 % öfter einen Segen; bei der Wahrsagerin legst du mit 4 % Aussicht einen gezogenen Fluch zurück und ziehst neu |
+| Glücksritter | **Feilschen** (10) | 1,5 % Rabatt bei allen Händlern |
+| Glücksritter | **Schatzsucher** (10) | 3 % Aussicht, dass ein erschlagenes Monster eine Münze fallen lässt |
+| Schmied | **Schmiedekunst** (10) | die Zonen am Schmiedeamboss werden 3 % breiter |
+| Schmied | **Meisterschmied** (10) | 2 % Aussicht, dass ein geschmiedetes Stück eine Güte besser gerät |
+| Holzfäller | **Förster** (10) | 3 % Aussicht auf einen Setzling des Baums, wenn ein Stamm fällt |
+| Holzfäller | **Zimmermann** (10) | Bretter und Stöcke geraten 5 % reichlicher |
+| Bauer | **Kochkunst** (10) | Essen sättigt 5 % länger |
+| Bauer | **Hirte** (10) | 4 % Aussicht auf Zwillinge beim Züchten |
+| Angler | **Seefahrer** (3) | länger Atem unter Wasser (wie Atmung) |
+| Angler | **Schatzangler** (5) | 0,15 Glück beim Angeln – seltenere Fische, öfter eine Truhe |
+
+**Das Fenster.** Im Charakterfenster öffnet der Knopf **„Talentbaum“** den Baum, das Plus einer Talentkarte öffnet ihn an dem Knoten,
+in den der nächste Punkt ginge. Beim Öffnen wächst der Baum aus der Mitte in alle vier Richtungen. **Ziehen** verschiebt ihn, das
+**Mausrad** zoomt (dort, wo die Maus steht), „Ganzer Baum“ zeigt alles auf einmal. Verschlossene Knoten sind dunkles Eisen mit einem Schloss, offene Silber, Knoten mit Punkten tragen
+einen Ring in der Farbe ihres Asts, volle sind golden; die Äste füllen sich mit den Punkten des Vorgängers, und ist der nächste Knoten
+offen, wandert ein Funke hinüber. Ein Klick steckt einen Punkt hinein (mit Umschalt fünf), ein neuer Punkt blitzt auf, ein Knoten, der
+sich öffnet, schickt einen Lichtring aus. Unter der Maus steht, was ein Knoten jetzt bringt, was der nächste Punkt bringt und was ihn
+öffnet. **„Neu verteilen“** nimmt den ganzen Baum zurück – eine Silbermünze je Punkt.
+
+**Der Umstieg.** Wer schon Punkte verteilt hatte, bekommt sie beim ersten Einloggen **einmal kostenlos zurück** und pflanzt seinen
+Baum neu; Stufe und Heldenerfahrung bleiben, wie sie sind.
 
 ### Neu in 3.6.1: Die Wahrsagerin
 
@@ -7857,7 +7927,8 @@ wie viel Heldenerfahrung er braucht.
 **Titel** mit Siegel), seine Werte, Kristalle und Biome; rechts das Abzeichen mit der Stufe, die Leiste bis zur nächsten
 (sie füllt sich beim Öffnen), die elf Ränge auf einer Linie und darunter, je nach **Reiter** (seit 1.11 hängen drei
 Lesezeichen am rechten Rand: Kampf, Handwerk, Fähigkeiten), die Talente als Karten mit je zwanzig Kästchen und einem
-goldenen Plus-Knopf, der pulsiert, solange Punkte frei sind – oder die Fähigkeiten. Seit 0.77 fasst jedes Talent
+goldenen Plus-Knopf, der pulsiert, solange Punkte frei sind (seit 3.6.2 öffnet er den **Talentbaum** an diesem Talent) – oder
+die Fähigkeiten. Seit 0.77 fasst jedes Talent
 **40 Punkte**: Die zweiten zwanzig sind die **Meisterschaft** – die Kästchen werden nacheinander golden, ein Schimmer
 wandert über sie. Die **Kampftalente** nehmen die Talentpunkte:
 
@@ -7889,6 +7960,13 @@ hat seine Talentpunkte für den Kampf wieder frei.
 Die Angelkunst wirkt mit Köder, Angel und Verzauberung zusammen (jedes kürzt die Wartezeit, die das andere übrig lässt);
 die Fangzone wächst auch mit ihr nie über 60 %. Ein zweites Erz gibt es nicht mit Behutsamkeit; der Ackerbau gilt für
 Weizen, Karotten, Kartoffeln, Rote Bete, Netherwarzen und Kakao (und sät nur aus, wenn ein Same in der Ernte ist).
+
+**Der Talentbaum** (seit 3.6.2): Die Punkte steckst du nicht mehr frei in die Talente, sondern in **einen großen Baum** – du
+beginnst in der Mitte, oben liegt der Kampf, rechts die Mystik, unten das Handwerk, links die Natur, mit neun Ästen (mehr unter
+„Neu in 3.6.2“). Jedes Talent ist dort ein Knoten (die ersten
+zwanzig Punkte) mit seiner Meisterschaft darüber (die zweiten zwanzig, offen mit vollem Grundknoten); die **Zähigkeit** öffnet sich
+mit zehn Punkten Lebenskraft, das **Bogenschießen** mit zehn Punkten Gewandtheit. Dazu kommen 19 neue Knoten, vom Wuchtschlag bis
+zum Hirten.
 
 **Die Fähigkeiten** (seit 1.11): Unterwegs schaltest du acht **aktive Fähigkeiten** frei. Die gewählte setzt du mit der
 **Fähigkeitstaste** ein (Standard: die Taste links unten neben der Umschalttaste – auf deutschen Tastaturen **Y**); hältst du
@@ -7922,7 +8000,8 @@ eigenen Zeile. Titel bringen keine Punkte; sie zeigen, wie weit du gekommen bist
 | Sternenschmied | 400 | ein Stern über einem Hammer |
 | Weltenhüter | 450 | eine Welt mit Ring |
 | Der Ewige | 500 | eine ewige Flamme in einem Lichtkranz |
-**Neu verteilen** kostet eine Silbermünze je verteiltem Punkt. Heldenerfahrung und Talente bleiben auch nach dem Tod.
+**Neu verteilen** (im Talentbaum: der ganze Baum auf einmal) kostet eine Silbermünze je verteiltem Punkt. Heldenerfahrung und
+Talente bleiben auch nach dem Tod.
 Wer aus 0.52 kommt, steht mit derselben Heldenerfahrung auf einer neuen Stufe und bekommt seine Punkte kostenlos
 zurück, falls er mehr verteilt hatte, als die neue Stufe hergibt.
 
@@ -8734,7 +8813,9 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    seit 3.5.1 der Zyklop (auf seiner einsamen Insel wirft er Felsen – ein Treffer ins Auge blendet ihn), seit 3.5.2 die Wilde Jagd
    (in Gewitternächten reitet sie über den Himmel – wer sich nicht duckt, den hetzt sie), seit 3.6.0 die Runenschmiede (acht Runen
    aus dem alten Futhark, in Waffen und Rüstungen gesetzt), seit 3.6.1 die Wahrsagerin (in ihrem Zelt legt sie Tarotkarten – ein
-   Segen oder ein Fluch bis zum nächsten Morgen)
+   Segen oder ein Fluch bis zum nächsten Morgen), seit 3.6.2 der Talentbaum (ein großer Baum statt frei verteilter Punkte – man
+   beginnt in der Mitte und wächst nach oben, rechts, unten oder links; die Knoten öffnen sich erst, wenn man in ihre Richtung
+   gelevelt hat)
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
