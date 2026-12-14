@@ -1777,7 +1777,7 @@ der Hand).
 
 ## Die Lagerfeuer-Geschichten (3.7.9)
 
-**Die Lagerfeuernächte** (`campfire/Campfires`): Alle zehn Sekunden (`LevelTickEvent.Post`, Oberwelt) zwischen `FROM` = 13000 (Dämmerung)
+**Die Lagerfeuernächte** (`campfire/Campfires`): Alle zehn Sekunden (`LevelTickEvent.Post`, Oberwelt, nicht im Spieltest-Server) zwischen `FROM` = 13000 (Dämmerung)
 und `UNTIL` = 18000 (Mitternacht) wird jeder Spieler einmal je Nacht geprüft: `night(uuid, day)` – ein Hash aus Spieler und Tag, etwa jede
 dritte Nacht. Ist er dann draußen (`outdoors`: unter freiem Himmel, nicht im Wasser, nicht tiefer als vier Blöcke unter dem Meeresspiegel,
 kein Dorfbewohner bis 48 Blöcke) und lagert bis `CROWD` = 96 Blöcke noch kein Wanderer, sucht `spot` 20-mal einen Platz `NEAR` = 16 bis

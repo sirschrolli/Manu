@@ -66,7 +66,9 @@ public final class Campfires {
 
     @SubscribeEvent
     static void onLevelTick(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD || level.getGameTime() % 200L != 37L) {
+        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD || level.getGameTime() % 200L != 37L
+                // nicht im Spieltest-Server: Dort sind die „Spieler“ Testfiguren, und ein Lager landete mitten in den Aufbauten anderer Tests
+                || level.getServer() instanceof net.minecraft.gametest.framework.GameTestServer) {
             return;
         }
         long time = Math.floorMod(level.getOverworldClockTime(), 24000L);
