@@ -8,6 +8,11 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.7.3 – Seltene Sternbilder.** Am Nachthimmel gibt es jetzt **achtzehn Sternbilder** – zehn neue wie Amboss, Fuchs, Einhorn, Wal
+> und Harfe, jedes mit eigenem Segen. Aber sie sind **selten**: In einer Nacht zeigen sich höchstens zwei, oft nur eines, manchmal gar
+> keins – in mondlosen Nächten eher zwei, bei Vollmond eher keins. In achtzehn Nächten steht jedes genau einmal am Himmel, und die
+> Sternkarte verrät, welche heute Nacht zu sehen sind.
+>
 > **3.7.2 – Der verborgene Talentbaum.** Gelevelt wird **nur noch im Talentbaum**: Im Charakterfenster sind die Talentkarten mit den
 > Plus-Knöpfen fort – dort zeigt der Reiter *Talentbaum* jetzt die freien Punkte, die vier Wege mit ihren Punkten und einen großen
 > Knopf in den Baum. Und im Baum ist **verborgen, was du noch nicht erforscht hast**: Du siehst nur deine Knoten und die, die sich als
@@ -858,6 +863,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Seltene Sternbilder** (seit 3.7.3): **achtzehn Sternbilder** – zu den acht kommen Amboss (Eile), Fuchs (Sprungkraft), Einhorn (Regeneration), Rabe (Unsichtbarkeit), Schild (Absorption), Garbe (Sättigung), Feder (Sanfter Fall), Wal (Meereskraft), Schwan (Gunst des Delfins) und Harfe (Held des Dorfes), je Stufe I bis zum Morgen; **selten**: der Himmelskalender jeder Welt zeigt in einer Nacht höchstens zwei, oft eins, manchmal keins – in jedem Lauf von 18 Nächten fünf mit zwei, acht mit einem und fünf ohne, um Neumond eher zwei, um Vollmond eher keins, jedes Sternbild genau einmal; nur die dieser Nacht stehen am Himmel (sie blenden weich ein) und lassen sich durchs Fernrohr finden, in einer leeren Nacht sagt es das Fernrohr nach einer Weile leise; die Sternkarte zeigt alle achtzehn, die dieser Nacht mit goldenem Stern und sanftem Schein, unten, welche heute Nacht am Himmel stehen; das Fernrohr blickt nachts etwas weiter; Erfolg *Sternstunde* (zwei in derselben Nacht), *Sterndeuter* jetzt für alle achtzehn; `/kaw sternbilder [Name\|keins\|kalender]` | ✅ fertig |
 | **Der verborgene Talentbaum** (seit 3.7.2): gelevelt wird nur noch im Talentbaum – im Charakterfenster fallen die Talentkarten mit ihren Plus-Knöpfen (Kampf und Handwerk) weg; der Reiter **Talentbaum** zeigt die freien Talent- und Handwerkspunkte, die vier Wege (Kampf, Mystik, Handwerk, Natur) mit ihren Punkten und erforschten Knoten – leuchtend, wenn einer gerade Punkte nehmen kann, ein Klick zeigt den Weg im Baum – und einen großen Knopf in den Baum; **im Baum ist verborgen, was man noch nicht erforscht hat**: zu sehen sind die Knoten mit Punkten und die, die sich als Nächstes öffnen (am Anfang nur die Anfänge der neun Äste), dahinter nur ein Ansatz des Asts, der sich im Dunkel verliert; hat der Knoten davor genug Punkte, wächst der Ast hinüber, und der neue Knoten tritt aus einem Lichtring hervor; der Hinweis eines Knotens sagt nur, ab wie vielen Punkten sich dahinter etwas zeigt; die Namen der Äste rücken mit nach außen, „Ganzer Baum“ zeigt alles Sichtbare | ✅ fertig |
 | **Vulkanausbruch** (seit 3.7.1): der **Vulkan** (Savanne, Savannenhochebene, zerzauste Savanne, Tafelberge, zerklüftete Tafelberge, Aschefelder; auf ebenem Land) – ein Kegelberg aus Vulkangestein, gut 30 Blöcke hoch und unten 65 breit, oben steil und unten flach auslaufend, im Krater ein Lavasee mit drei rauchenden Schloten, an den Flanken Asche, Gestein und Basalt mit Felsbrocken und drei erkaltete Lavaströme mit glühenden Rissen, am Fuß verbrannte Erde unter Asche und verkohlte Bäume (`/kaw structure vulkan`); **der Ausbruch** im Schnitt jeden fünften Tag (frühestens am zweiten) zu einer festen Stunde zwischen sieben Uhr morgens und ein Uhr nachts, wenn jemand in der Nähe ist: 20 Sekunden Grollen (die Erde bebt, die Kamera zittert, Rauch), 80 Sekunden Ausbruch (Titel „Vulkanausbruch“, Lavaspritzer, ein Strahl aus Flammen, eine hohe Rauchsäule, alle halbe Sekunde eine **Lavabombe** im hohen Bogen 10 bis 40 Blöcke weit – sie birst beim Aufschlag, natürlicher Boden glüht danach, auf kahlem Gestein brennt es kurz; ringsum fällt Asche, auf Feldern düngt sie), 20 Sekunden Abklingen; die **frische Asche** liegt als grauer Hauch ein paar Minuten, dann sinkt sie ein – Erde und verbrannte Erde werden Gras, darauf wachsen Halme, Farne und Blumen (auf Sand und Stein verweht sie); abgebaut gibt sie jedes zweite Mal **Vulkanasche** (düngt wie Knochenmehl); Erfolge *Der Feuerberg*, *Asche und Glut* und *Aus Asche wachsen Blumen*; `/kaw ausbruch` | ✅ fertig |
 | **Sonnenfinsternis** (seit 3.7.0): selten (an einem Neumondtag, im Schnitt jedem vierten, frühestens in der zweiten Woche) schiebt sich am Vormittag der Mond vor die Sonne; morgens raunen es die Sterndeuter; die Sonne wird schmaler, ihre letzte Ecke funkelt (Diamantring), von halb elf bis halb zwölf ist sie ganz verdeckt – tiefblauer Himmel, Sterne, um die schwarze Sonne die Korona mit feinen Strahlen, die Welt im Licht der Nacht (eine eigene Schicht der Umgebungswerte wie das Wetter); Monster erscheinen wie nachts, um jeden Spieler ein paar mehr, Untote brennen nicht (erst wieder, wenn die Sonne zurückkehrt), Augenblüten öffnen sich, Knarze erwachen, Bienen bleiben im Stock; niemand legt sich schlafen; Titel „Sonnenfinsternis“; Erfolge *Am helllichten Tag* und *Mittagsgespenster*; `/kaw finsternis [an\|aus]` | ✅ fertig |
@@ -959,6 +965,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Seltene Sternbilder (3.7.3): nur zwei Sternbilder in dieser Nacht – Fuchs und Amboss über den Bäumen; der Wal im Zenit durchs Fernrohr, der Faden füllt sich; gefunden: „Das Sternbild Wal segnet dich bis zum Morgen: Meereskraft“; das Einhorn am Abend, die Harfe in der Nacht und der Fuchs am Morgen durchs Fernrohr; die Sternkarte mit allen achtzehn, die dieser Nacht mit goldenem Stern, der Wal unter der Maus; ein unbekanntes Sternbild dieser Nacht unter der Maus; eine Nacht ohne Sternbild: „Heute Nacht zeigt sich kein Sternbild“](docs/bilder/sternbilder_3_7_3.jpg)
 ![Der verborgene Talentbaum (3.7.2): das Charakterfenster mit dem Reiter „Talentbaum“ – oben die freien Talent- und Handwerkspunkte, darunter die vier Wege Kampf, Mystik, Handwerk und Natur mit ihren Punkten und erforschten Knoten, jede Karte mit „Punkte frei“, und der Knopf „Talentbaum öffnen“; ein frischer Held: nur die Mitte, die Gabelungen und die Anfänge der neun Äste, von jedem ein kurzer Ansatz ins Dunkel; ein gewachsener Baum, in dem nur das Erforschte und das Nächste zu sehen ist; der Hinweis der Zauberkunst mit 19 von 20 Punkten: „Ab 20 Punkten zeigt sich dahinter etwas Verborgenes“; der zwanzigste Punkt: der Ast wächst hinüber, und die Meisterschaft tritt in einem Lichtring hervor; „Ganzer Baum“ mit allem Sichtbaren; die Wege des Kampfes und des Handwerks aus der Nähe](docs/bilder/talentbaum_3_7_2.jpg)
 ![Vulkanausbruch (3.7.1): ein Vulkan in einer Savanne – ein dunkler Kegelberg mit glühenden Lavaströmen, verkohlten Bäumen am Fuß und einem Weizenfeld davor; der Blick in den Krater auf den Lavasee mit glühender Kraterwand und Zacken am Grat; der Berg grollt („Der Berg grollt – die Erde bebt unter deinen Füßen …“); der Titel „Vulkanausbruch – Geh in Deckung vor den Lavabomben!“; der Ausbruch in der Dämmerung mit Rauchsäule und Lavabomben im Bogen, darüber ein Sternbild; eine Lavabombe birst am Fuß des Bergs; bei Tag steigt die Rauchsäule, Bomben fliegen, und auf dem Gras liegt grauer Aschenhauch; danach blüht das Land voller Blumen; und die Vulkanasche in der Hand – auf dem Weizenfeld glitzert der Dünger](docs/bilder/vulkan_3_7_1.jpg)
 ![Sonnenfinsternis (3.7.0): am Morgen raunen die Sterndeuter im Gespräch „Heute Vormittag schiebt sich der Mond vor die Sonne …“; die Sonne wird schmaler – ein dunkles Quadrat schiebt sich schräg über sie; der Diamantring: nur ihre letzte Ecke funkelt noch im dunkelblauen Himmel; der Titel „Sonnenfinsternis – Mitten am Tag wird es Nacht, die Monster erwachen“; die schwarze Sonne mit der Korona aus bleichem Schein und feinen Strahlen, Sterne am Vormittag; Augenblüten, die sich in der Finsternis öffnen; zwei Zombies und ein Skelett auf der dunklen Wiese, die nicht brennen; ein Bett – „Mitten am Tag legt sich niemand schlafen – auch nicht in der Finsternis“; und wenn die Sonne zurückkehrt, brennen die Untoten](docs/bilder/finsternis_3_7_0.jpg)
@@ -1193,6 +1200,37 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.7.3: Seltene Sternbilder
+
+**Achtzehn Sternbilder.** Zu den acht Sternbildern kommen zehn neue, jedes mit eigenem Segen bis zum Morgen:
+
+| Sternbild | am höchsten | Segen |
+|---|---|---|
+| **Feder** | gegen 20 Uhr, im Norden | Sanfter Fall |
+| **Schwan** | gegen 20 Uhr, tief im Norden | Gunst des Delfins |
+| **Einhorn** | gegen 20 Uhr, im Süden | Regeneration |
+| **Rabe** | gegen 22 Uhr, fast über dir | Unsichtbarkeit |
+| **Garbe** | gegen 23 Uhr, tief im Norden | Sättigung |
+| **Amboss** | gegen Mitternacht, tief im Süden | Eile |
+| **Wal** | gegen 1 Uhr, genau über dir | Meereskraft |
+| **Harfe** | gegen 3 Uhr, fast über dir | Held des Dorfes |
+| **Fuchs** | gegen 4 Uhr, im Süden | Sprungkraft |
+| **Schild** | gegen 4 Uhr, tief im Norden | Absorption |
+
+**Aber sie sind selten.** Nicht mehr jede Nacht stehen alle am Himmel: In einer Nacht zeigen sich höchstens zwei Sternbilder, oft nur
+eines, manchmal gar keins. Jede Welt hat ihren eigenen Himmelskalender – in achtzehn Nächten steht jedes Sternbild genau einmal am
+Himmel: fünf Nächte zeigen zwei, acht eines und fünf keins, und in mondlosen Nächten zeigen sich eher zwei, bei Vollmond eher keins.
+Was nicht am Himmel steht, kann man auch nicht finden. Sucht man in einer leeren Nacht durchs Fernrohr, sagt es nach einer Weile leise:
+„Heute Nacht zeigt sich kein Sternbild“.
+
+**Die Sternkarte** zeigt jetzt alle achtzehn. Die Sternbilder dieser Nacht tragen einen goldenen Stern vor dem Namen und leuchten
+sanft – auch die, die du noch nicht kennst –, und unten steht, welche heute Nacht am Himmel stehen. Das Fernrohr blickt nachts etwas
+weiter, damit auch die höheren neuen ganz hineinpassen.
+
+**Erfolge:** *Sternstunde* (finde in derselben Nacht zwei Sternbilder); *Sterndeuter* verlangt jetzt alle achtzehn. Für Spielleiter:
+`/kaw sternbilder` sagt, welche heute Nacht am Himmel stehen; `/kaw sternbilder <Name>` stellt eines dazu (etwa `wal` oder `einhorn`),
+`/kaw sternbilder keins` leert den Himmel, und `/kaw sternbilder kalender` lässt wieder den Kalender entscheiden.
 
 ### Neu in 3.7.2: Der verborgene Talentbaum
 
@@ -8976,7 +9014,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    seit 3.6.4 die Sternbilder (nachts durchs Fernrohr gefunden – das erste jeder Nacht segnet bis zum Morgen), seit 3.7.0 die
    Sonnenfinsternis (selten wird es mittags Nacht, und die Monster erwachen), seit 3.7.1 der Vulkanausbruch (Lavabomben und Asche –
    danach blüht das Land), seit 3.7.2 der verborgene Talentbaum (gelevelt wird nur noch dort, und was dahinter liegt, zeigt sich
-   erst, wenn man den Knoten davor erforscht hat) ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
+   erst, wenn man den Knoten davor erforscht hat), seit 3.7.3 die seltenen Sternbilder (achtzehn statt acht – doch in einer Nacht
+   stehen höchstens zwei am Himmel) ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
    eingebauter Bauplan und als .litematic) sind fertig.

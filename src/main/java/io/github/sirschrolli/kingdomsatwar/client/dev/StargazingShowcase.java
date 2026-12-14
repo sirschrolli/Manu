@@ -37,16 +37,17 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 /**
- * Vorführung ({@code sternbilder}, seit 3.6.4): eine Wiese in einer mondlosen Nacht, zwei Laternen; der weite Himmel mit den
- * Sternbildern (die gefundenen deutlicher), der Blick durchs Fernrohr auf den Drachen (der Faden füllt sich), der Augenblick, in dem er
- * gefunden ist und segnet, die schon bekannte Eule; die Sternkarte (mit einem bekannten und einem unbekannten Sternbild unter der Maus),
- * ihr Rezept, und die Karte in der Hand – aus eigener Sicht und von vorn.
+ * Vorführung ({@code sternbilder}, seit 3.6.4, für 3.7.3 erneuert): eine Wiese in einer mondlosen Nacht, zwei Laternen; der weite Himmel
+ * mit den zwei Sternbildern dieser Nacht (Fuchs und Amboss), der Blick durchs Fernrohr auf den Wal (der Faden füllt sich), der Augenblick,
+ * in dem er gefunden ist und segnet; drei der neuen durchs Fernrohr zu ihrer Stunde (Einhorn am Abend, Harfe in der Nacht, Fuchs am
+ * Morgen); die Sternkarte mit allen achtzehn (die dieser Nacht mit goldenem Stern, ein bekanntes und ein unbekanntes unter der Maus); eine
+ * Nacht ohne Sternbild im Fernrohr; das Rezept, und die Karte in der Hand – aus eigener Sicht und von vorn.
  */
 final class StargazingShowcase {
     /** Die Mitte der Wiese (der erste freie Block über dem Boden). */
     private static final BlockPos C = new BlockPos(-27700, 120, 19700);
-    /** Mitternacht in der vierten Nacht – Neumond, nur die Sterne. */
-    private static final long MIDNIGHT = 4L * 24000L + 18000L;
+    /** Kurz nach eins in der vierten Nacht – Neumond, nur die Sterne; der Wal steht genau im Zenit. */
+    private static final long MIDNIGHT = 4L * 24000L + 19123L;
 
     private StargazingShowcase() {}
 
@@ -96,35 +97,36 @@ final class StargazingShowcase {
         }));
         steps.add(Step.until(() -> stage.ready, 8000));
         steps.add(Step.until(() -> stage.lit, 8000));
-        // was er schon kennt: Schiff, Krone, Bär, Eule, Bogen – nicht Hirsch, Drache, Wolf
+        // was er schon kennt: Schiff, Krone, Bär, Eule, Bogen und drei der neuen (Rabe, Feder, Schwan)
         steps.add(sync(level -> {
             ServerPlayer player = self(level, stage);
             int found = 0;
             for (Constellation c : new Constellation[] {Constellation.SHIP, Constellation.CROWN, Constellation.BEAR, Constellation.OWL,
-                    Constellation.BOW}) {
+                    Constellation.BOW, Constellation.RAVEN, Constellation.FEATHER, Constellation.SWAN}) {
                 found |= c.bit();
             }
             player.setData(Starlore.STARGAZER, new Stargazing.Stargazer(found, -1L, -1));
             Achievements.grant(player, "adventure/constellation");
             player.removeAllEffects();
+            // heute Nacht am Himmel: der Amboss und der Fuchs (beide tief im Süden, der Mond steht im Westen)
+            Stargazing.force(level, Constellation.ANVIL.bit() | Constellation.FOX.bit());
         }));
         steps.add(Step.waitTicks(120));
 
-        // ---- der weite Himmel: vom Gras aus nach oben, am Rand die Bäume
+        // ---- der weite Himmel: vom Gras aus nach Süden – heute Nacht nur zwei Sternbilder: links der Fuchs, rechts der Amboss
         if (Step.wanted("sternbilder_himmel")) {
-            // (nicht bis zum Zenit – dort steht um Mitternacht der Neumond)
-            steps.add(Step.once(minecraft -> minecraft.options.fov().set(85)));
-            steps.add(Step.server(level -> look(level, stage, new Vec3(C.getX() + 0.5, C.getY() + 0.35, C.getZ() + 0.5), 10.0f, -39.0f)));
+            steps.add(Step.once(minecraft -> minecraft.options.fov().set(80)));
+            steps.add(Step.server(level -> look(level, stage, new Vec3(C.getX() + 0.5, C.getY() + 0.35, C.getZ() + 0.5), -13.0f, -38.0f)));
             settle(steps, "sternbilder_himmel", 60);
             steps.add(Step.once(minecraft -> minecraft.options.fov().set(70)));
         }
 
-        // ---- durchs Fernrohr: der Drache (noch unbekannt) – der Faden füllt sich; dann ist er gefunden und segnet
-        boolean scope = Step.wanted("sternbilder_fernrohr") || Step.wanted("sternbilder_gefunden") || Step.wanted("sternbilder_eule");
-        if (scope) {
+        // ---- durchs Fernrohr: der Wal (noch unbekannt, genau im Zenit) – der Faden füllt sich; dann ist er gefunden und segnet
+        if (Step.wanted("sternbilder_fernrohr") || Step.wanted("sternbilder_gefunden")) {
             steps.add(sync(level -> {
+                Stargazing.force(level, Constellation.WHALE.bit() | Constellation.ANVIL.bit());
                 ServerPlayer player = equip(level, stage);
-                aim(level, player, Constellation.DRAGON);
+                aim(level, player, Constellation.WHALE);
             }));
             steps.add(Step.hud(true));
             steps.add(Step.once(minecraft -> {
@@ -143,26 +145,52 @@ final class StargazingShowcase {
             steps.add(Step.screenshot("sternbilder_gefunden"));
             steps.add(Step.once(minecraft -> minecraft.options.keyUse.setDown(false)));
             steps.add(Step.waitTicks(20));
-            // die Eule: schon bekannt (ein Stern vor dem Namen)
-            steps.add(sync(level -> aim(level, self(level, stage), Constellation.OWL)));
-            steps.add(Step.waitTicks(10));
+        }
+
+        // ---- drei der neuen durchs Fernrohr, jedes zu seiner Stunde: das Einhorn am Abend, die Harfe in der Nacht, der Fuchs am Morgen
+        // (die Zeiten: wann jedes am höchsten steht – der Sternenwinkel läuft nachts schneller als die Uhr)
+        for (Object[] shot : new Object[][] {{"sternbilder_einhorn", Constellation.UNICORN, 14588L},
+                {"sternbilder_harfe", Constellation.HARP, 20485L}, {"sternbilder_fuchs", Constellation.FOX, 21647L}}) {
+            String name = (String) shot[0];
+            Constellation target = (Constellation) shot[1];
+            long time = 4L * 24000L + (Long) shot[2];
+            if (!Step.wanted(name)) {
+                continue;
+            }
+            steps.add(Step.command("time set " + time));
+            steps.add(Step.waitTicks(5));
+            steps.add(sync(level -> {
+                Stargazing.force(level, target.bit());
+                ServerPlayer player = equip(level, stage);
+                aim(level, player, target);
+            }));
+            steps.add(Step.hud(true));
+            steps.add(Step.once(minecraft -> {
+                minecraft.options.guiScale().set(3);
+                minecraft.resizeGui();
+            }));
+            // es blendet am Himmel ein
+            steps.add(Step.waitTicks(60));
             steps.add(clearHud());
             steps.add(Step.once(minecraft -> minecraft.options.keyUse.setDown(true)));
             steps.add(Step.waitTicks(26));
-            steps.add(clearToasts());
-            steps.add(Step.screenshot("sternbilder_eule"));
+            // (auch den Titel eines Reichs fort, das sich nach dem Sprung meldet)
+            steps.add(clearHud());
+            steps.add(Step.screenshot(name));
             steps.add(Step.once(minecraft -> minecraft.options.keyUse.setDown(false)));
             steps.add(Step.waitTicks(10));
         }
+        steps.add(Step.command("time set " + MIDNIGHT));
 
-        // ---- die Sternkarte: ein bekanntes Sternbild unter der Maus, dann ein unbekanntes
+        // ---- die Sternkarte: heute Nacht Wal (gefunden, er segnet) und Harfe (noch unbekannt) – erst der Wal unter der Maus, dann die Harfe
         if (Step.wanted("sternbilder_karte") || Step.wanted("sternbilder_unbekannt")) {
             steps.add(sync(level -> {
+                Stargazing.force(level, Constellation.WHALE.bit() | Constellation.HARP.bit());
                 ServerPlayer player = equip(level, stage);
-                // falls das Fernrohr nicht dran war: der Drache gefunden, sein Segen heute Nacht
+                // falls das Fernrohr nicht dran war: der Wal gefunden, sein Segen heute Nacht
                 Stargazing.Stargazer gazer = player.getData(Starlore.STARGAZER);
-                if (!gazer.has(Constellation.DRAGON)) {
-                    Stargazing.find(player, Constellation.DRAGON);
+                if (!gazer.has(Constellation.WHALE)) {
+                    Stargazing.find(player, Constellation.WHALE);
                 }
             }));
             steps.add(Step.hud(true));
@@ -170,16 +198,40 @@ final class StargazingShowcase {
                 minecraft.options.guiScale().set(3);
                 minecraft.resizeGui();
             }));
+            steps.add(Step.waitTicks(10));
             steps.add(Step.screen(minecraft -> new StarChartScreen()));
             steps.add(Step.waitTicks(30));
-            hover(steps, 23, 8);
+            hover(steps, Constellation.WHALE);
             steps.add(clearHud());
             steps.add(Step.screenshot("sternbilder_karte"));
-            hover(steps, 163, -58);
+            hover(steps, Constellation.HARP);
             steps.add(clearHud());
             steps.add(Step.screenshot("sternbilder_unbekannt"));
             steps.add(Step.once(minecraft -> minecraft.gui.setScreen(null)));
             steps.add(Step.waitTicks(5));
+        }
+
+        // ---- eine Nacht ohne Sternbild: das Fernrohr sucht den Himmel ab und sagt es nach einer Weile leise
+        if (Step.wanted("sternbilder_leer")) {
+            steps.add(sync(level -> {
+                Stargazing.force(level, 0);
+                ServerPlayer player = equip(level, stage);
+                Vec3 feet = Vec3.atBottomCenterOf(C);
+                player.teleportTo(level, feet.x, feet.y, feet.z, java.util.Set.of(), 25.0f, -58.0f, true);
+            }));
+            steps.add(Step.hud(true));
+            steps.add(Step.once(minecraft -> {
+                minecraft.options.guiScale().set(3);
+                minecraft.resizeGui();
+            }));
+            steps.add(Step.waitTicks(60));
+            steps.add(clearHud());
+            steps.add(Step.once(minecraft -> minecraft.options.keyUse.setDown(true)));
+            steps.add(Step.waitTicks(95));
+            steps.add(clearToasts());
+            steps.add(Step.screenshot("sternbilder_leer"));
+            steps.add(Step.once(minecraft -> minecraft.options.keyUse.setDown(false)));
+            steps.add(Step.waitTicks(10));
         }
 
         // ---- das Rezept: Papier, leuchtende Tinte, Amethyst
@@ -357,11 +409,12 @@ final class StargazingShowcase {
         return player;
     }
 
-    /** Er richtet den Blick genau auf die Mitte dieses Sternbilds. */
+    /** Er richtet den Blick genau auf die Mitte dieses Sternbilds (steht es im Zenit: nach Süden gewandt, so steht es aufrecht). */
     private static void aim(ServerLevel level, ServerPlayer player, Constellation constellation) {
         Vector3f d = Stargazing.direction(constellation, Stargazing.starAngle(level, player.getEyePosition()));
-        float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
-        float pitch = (float) -Math.toDegrees(Math.asin(d.y));
+        boolean zenith = d.y > 0.9995f;
+        float yaw = zenith ? 0.0f : (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+        float pitch = zenith ? -90.0f : (float) -Math.toDegrees(Math.asin(d.y));
         Vec3 feet = Vec3.atBottomCenterOf(C);
         player.teleportTo(level, feet.x, feet.y, feet.z, java.util.Set.of(), yaw, pitch, true);
     }
@@ -432,21 +485,37 @@ final class StargazingShowcase {
     private static void hover(Deque<Step> steps, int fromCenterX, int fromCenterY) {
         for (int k = 0; k < 3; k++) {
             steps.add(Step.waitTicks(4));
+            steps.add(Step.once(minecraft -> mouse(minecraft, minecraft.getWindow().getGuiScaledWidth() / 2.0 + fromCenterX,
+                    minecraft.getWindow().getGuiScaledHeight() / 2.0 + fromCenterY)));
+        }
+        steps.add(Step.waitTicks(4));
+    }
+
+    /** Die Maus auf ein Sternbild der offenen Sternkarte, ein paar Mal, damit es sicher ankommt. */
+    private static void hover(Deque<Step> steps, Constellation constellation) {
+        for (int k = 0; k < 3; k++) {
+            steps.add(Step.waitTicks(4));
             steps.add(Step.once(minecraft -> {
-                double scale = minecraft.getWindow().getGuiScale();
-                double x = (minecraft.getWindow().getGuiScaledWidth() / 2.0 + fromCenterX) * scale;
-                double y = (minecraft.getWindow().getGuiScaledHeight() / 2.0 + fromCenterY) * scale;
-                try {
-                    for (String name : new String[] {"xpos", "ypos"}) {
-                        java.lang.reflect.Field field = minecraft.mouseHandler.getClass().getDeclaredField(name);
-                        field.setAccessible(true);
-                        field.setDouble(minecraft.mouseHandler, name.equals("xpos") ? x : y);
-                    }
-                } catch (ReflectiveOperationException e) {
-                    throw new IllegalStateException(e);
+                if (minecraft.gui.screen() instanceof StarChartScreen chart) {
+                    float[] at = chart.centerOf(constellation);
+                    mouse(minecraft, at[0], at[1]);
                 }
             }));
         }
         steps.add(Step.waitTicks(4));
+    }
+
+    /** Die Maus an diese Stelle (GUI-Punkte). */
+    private static void mouse(Minecraft minecraft, double guiX, double guiY) {
+        double scale = minecraft.getWindow().getGuiScale();
+        try {
+            for (String name : new String[] {"xpos", "ypos"}) {
+                java.lang.reflect.Field field = minecraft.mouseHandler.getClass().getDeclaredField(name);
+                field.setAccessible(true);
+                field.setDouble(minecraft.mouseHandler, (name.equals("xpos") ? guiX : guiY) * scale);
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 }

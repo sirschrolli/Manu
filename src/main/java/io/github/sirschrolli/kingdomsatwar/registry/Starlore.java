@@ -26,7 +26,7 @@ public final class Starlore {
                     .copyOnDeath()
                     .build());
 
-    /** Die Sternkarte: ein dunkelblaues Blatt mit den acht Sternbildern – die gefundenen leuchten golden. */
+    /** Die Sternkarte: ein dunkelblaues Blatt mit allen Sternbildern (seit 3.7.3 achtzehn) – die gefundenen leuchten in ihrer Farbe. */
     public static final DeferredItem<StarChartItem> STAR_CHART = ModItems.ITEMS.registerItem("star_chart", StarChartItem::new,
             p -> p.stacksTo(1).rarity(Rarity.UNCOMMON).component(DataComponents.LORE, ModItems.lore("star_chart", 2)));
 

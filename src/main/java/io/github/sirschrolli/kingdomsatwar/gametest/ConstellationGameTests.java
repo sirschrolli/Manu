@@ -44,7 +44,9 @@ import org.joml.Vector3f;
 /**
  * Tests der Sternbilder (3.6.4): wo sie am Himmel stehen (jedes zu seiner Stunde hoch oben, mittags unter dem Horizont, nicht gespiegelt,
  * weit genug auseinander) und das Zielen; das Finden (der Segen des ersten jeder Nacht, die anderen nur auf die Karte, eine neue Nacht, die
- * Erfolge); zwei Sekunden Hinschauen; die Sternkarte (Rezept, Truhe der Sterndeuter, Aufschlagen).
+ * Erfolge); zwei Sekunden Hinschauen; die Sternkarte (Rezept, Truhe der Sterndeuter, Aufschlagen). Seit 3.7.3 der Himmelskalender: selten,
+ * höchstens zwei in einer Nacht, jedes einmal im Lauf, um Neumond eher zwei; ein erzwungener Himmel, und getroffen wird nur, was am Himmel
+ * steht.
  */
 final class ConstellationGameTests {
     private static final Identifier ARENA = KingdomsAtWar.id("test_arena");
@@ -57,13 +59,15 @@ final class ConstellationGameTests {
             ModGameTests.TEST_FUNCTIONS.register("constellation_watch", () -> ConstellationGameTests::watch);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHART =
             ModGameTests.TEST_FUNCTIONS.register("constellation_chart", () -> ConstellationGameTests::chart);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NIGHTS =
+            ModGameTests.TEST_FUNCTIONS.register("constellation_nights", () -> ConstellationGameTests::nights);
 
     private ConstellationGameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(SKY, FIND, WATCH, CHART)) {
+        for (var test : List.of(SKY, FIND, WATCH, CHART, NIGHTS)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 200, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -190,14 +194,15 @@ final class ConstellationGameTests {
                 Stargazing.Stargazer gazer = player.getData(Starlore.STARGAZER);
                 helper.assertTrue(gazer.has(Constellation.DRAGON) && gazer.count() == 1 && gazer.blessedBy(night) == Constellation.DRAGON,
                         "Der Drache fehlt auf der Karte: " + gazer);
-                helper.assertTrue(done(player, "adventure/constellation") && !done(player, "adventure/all_constellations"),
-                        "Falsche Erfolge nach dem ersten Sternbild");
-                // die Eule in derselben Nacht: auf die Karte, aber kein zweiter Segen
+                helper.assertTrue(done(player, "adventure/constellation") && !done(player, "adventure/all_constellations")
+                        && !done(player, "adventure/star_hour"), "Falsche Erfolge nach dem ersten Sternbild");
+                // die Eule in derselben Nacht: auf die Karte, aber kein zweiter Segen – zwei in einer Nacht: eine Sternstunde
                 helper.assertFalse(Stargazing.find(player, Constellation.OWL), "Die Eule segnet in derselben Nacht noch einmal");
                 gazer = player.getData(Starlore.STARGAZER);
                 helper.assertTrue(gazer.has(Constellation.OWL) && gazer.count() == 2 && gazer.blessedBy(night) == Constellation.DRAGON,
                         "Die Eule fehlt auf der Karte: " + gazer);
                 helper.assertTrue(player.getEffect(MobEffects.NIGHT_VISION) == null, "Die Eule segnet doch");
+                helper.assertTrue(done(player, "adventure/star_hour"), "Zwei Sternbilder in einer Nacht – keine Sternstunde");
                 // noch einmal der Drache: nichts Neues
                 helper.assertFalse(Stargazing.find(player, Constellation.DRAGON), "Der Drache segnet zweimal");
                 helper.assertTrue(player.getData(Starlore.STARGAZER).count() == 2, "Der Drache zählt doppelt");
@@ -207,13 +212,14 @@ final class ConstellationGameTests {
                 helper.assertTrue(Stargazing.find(player, Constellation.OWL), "In einer neuen Nacht segnet die Eule nicht");
                 helper.assertTrue(player.getEffect(MobEffects.NIGHT_VISION) != null
                         && player.getData(Starlore.STARGAZER).blessedBy(night) == Constellation.OWL, "Der Segen der Eule fehlt");
-                // alle acht: der große Erfolg
+                // alle achtzehn: der große Erfolg
+                helper.assertTrue(Constellation.values().length == 18, "Nicht achtzehn Sternbilder: " + Constellation.values().length);
                 for (Constellation c : Constellation.values()) {
                     Stargazing.find(player, c);
                 }
                 helper.assertTrue(player.getData(Starlore.STARGAZER).count() == Constellation.values().length,
                         "Nicht alle auf der Karte: " + player.getData(Starlore.STARGAZER));
-                helper.assertTrue(done(player, "adventure/all_constellations"), "Der Erfolg für alle acht fehlt");
+                helper.assertTrue(done(player, "adventure/all_constellations"), "Der Erfolg für alle Sternbilder fehlt");
                 // die Strahlkraft: nichts stärker als Stufe I
                 for (Constellation c : Constellation.values()) {
                     helper.assertTrue(c.amplifier() == 0, c + " segnet zu stark");
@@ -314,5 +320,98 @@ final class ConstellationGameTests {
                 leave(player);
             }
         });
+    }
+
+    /**
+     * Der Himmelskalender: In jedem Lauf (achtzehn Nächte) steht jedes Sternbild genau einmal am Himmel, fünf Nächte zeigen zwei, fünf
+     * keins, die anderen eins – nie mehr als zwei; um Neumond eher zwei, um Vollmond eher keins; derselbe Samen gibt denselben Himmel, ein
+     * anderer einen anderen. Ein erzwungener Himmel gilt für diese Nacht, und das Fernrohr trifft nur, was dort steht.
+     */
+    private static void nights(GameTestHelper helper) {
+        int nights = Stargazing.cycle();
+        helper.assertTrue(nights == Constellation.values().length && nights == 18, "Ein Lauf dauert nicht achtzehn Nächte: " + nights);
+        List<String> problems = new ArrayList<>();
+        double pairLight = 0.0;
+        double emptyLight = 0.0;
+        int pairNights = 0;
+        int emptyNights = 0;
+        for (long seed : new long[] {0L, 12345L, -987654321L, helper.getLevel().getSeed()}) {
+            for (long run = 0; run < 30; run++) {
+                int[] counts = new int[3];
+                int union = 0;
+                int total = 0;
+                for (int i = 0; i < nights; i++) {
+                    long night = run * nights + i;
+                    int mask = Stargazing.schedule(seed, night);
+                    int n = Integer.bitCount(mask);
+                    if (n > 2) {
+                        problems.add("Nacht " + night + " zeigt " + n);
+                        continue;
+                    }
+                    if (mask != Stargazing.schedule(seed, night)) {
+                        problems.add("Nacht " + night + " ist nicht immer gleich");
+                    }
+                    counts[n]++;
+                    union |= mask;
+                    total += n;
+                    double light = Math.abs(4 - Math.floorMod(night, 8)) / 4.0;
+                    if (n == 2) {
+                        pairLight += light;
+                        pairNights++;
+                    } else if (n == 0) {
+                        emptyLight += light;
+                        emptyNights++;
+                    }
+                }
+                if (counts[0] != Stargazing.PAIRS || counts[2] != Stargazing.PAIRS || counts[1] != nights - 2 * Stargazing.PAIRS) {
+                    problems.add("Lauf " + run + ": " + counts[0] + "/" + counts[1] + "/" + counts[2] + " Nächte mit 0/1/2");
+                }
+                if (union != Stargazing.ALL || total != nights) {
+                    problems.add("Lauf " + run + ": nicht jedes genau einmal (" + Integer.bitCount(union) + ", " + total + ")");
+                }
+            }
+        }
+        helper.assertTrue(problems.isEmpty(), "Der Kalender: " + problems.subList(0, Math.min(4, problems.size())));
+        // um Neumond eher zwei, um Vollmond eher keins
+        double pair = pairLight / Math.max(1, pairNights);
+        double empty = emptyLight / Math.max(1, emptyNights);
+        helper.assertTrue(pair + 0.2 < empty, "Der Mond zählt nicht: zwei bei " + pair + ", keins bei " + empty);
+        // ein anderer Samen, ein anderer Himmel
+        int same = 0;
+        for (long night = 0; night < 36; night++) {
+            if (Stargazing.schedule(1L, night) == Stargazing.schedule(2L, night)) {
+                same++;
+            }
+        }
+        helper.assertTrue(same < 30, "Zwei Welten, derselbe Himmel: " + same + " von 36 Nächten gleich");
+        // heute Nacht: der Kalender dieser Welt – oder, was erzwungen ist; das Fernrohr trifft nur, was am Himmel steht
+        ServerLevel level = helper.getLevel();
+        try {
+            Stargazing.force(level, -1);
+            helper.assertTrue(Stargazing.tonight(level) == Stargazing.schedule(level.getSeed(), Stargazing.night(level)),
+                    "Heute Nacht gilt nicht der Kalender");
+            Stargazing.force(level, Constellation.WHALE.bit());
+            helper.assertTrue(Stargazing.tonight(level) == Constellation.WHALE.bit(), "Der erzwungene Himmel gilt nicht");
+            int mask = Stargazing.tonight(level);
+            Vec3 whale = vec(Stargazing.direction(Constellation.WHALE, Constellation.WHALE.hour()));
+            Vec3 dragon = vec(Stargazing.direction(Constellation.DRAGON, Constellation.DRAGON.hour()));
+            helper.assertTrue(Stargazing.aimed(whale, Constellation.WHALE.hour(), mask) == Constellation.WHALE, "Der Wal wird nicht getroffen");
+            helper.assertTrue(Stargazing.aimed(dragon, Constellation.DRAGON.hour(), mask) == null, "Der Drache wird getroffen, obwohl er fehlt");
+            helper.assertTrue(Stargazing.aimed(dragon, Constellation.DRAGON.hour()) == Constellation.DRAGON, "Unter allen fehlt der Drache");
+            helper.assertTrue(Stargazing.of(Constellation.WHALE.bit() | Constellation.HARP.bit())
+                    .equals(List.of(Constellation.WHALE, Constellation.HARP)), "Die Liste der Sternbilder stimmt nicht");
+            Stargazing.force(level, 0);
+            helper.assertTrue(Stargazing.tonight(level) == 0 && Stargazing.aimed(whale, Constellation.WHALE.hour(), 0) == null,
+                    "Ein leerer Himmel zeigt doch etwas");
+        } finally {
+            Stargazing.force(level, -1);
+        }
+        // die neuen segnen sanft: nichts über Stufe I, jedes ein anderer Segen
+        java.util.Set<Object> blessings = new java.util.HashSet<>();
+        for (Constellation c : Constellation.values()) {
+            blessings.add(c.blessing());
+        }
+        helper.assertTrue(blessings.size() == Constellation.values().length, "Zwei Sternbilder segnen gleich");
+        helper.succeed();
     }
 }

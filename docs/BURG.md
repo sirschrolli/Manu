@@ -1500,3 +1500,45 @@ richten sich nach dem Sichtbaren (`bounds`).
 
 Spieltest `tree_hidden` (am Anfang nur die Anfänge der Äste, ein Knoten zeigt sich genau mit den nötigen Punkten, Verborgenes nimmt
 keine Punkte, nach dem Neuverteilen ist es wieder verborgen). Vorführung: `talent`.
+
+Nebenbei: Zwei Spieltests, die selten zufällig scheiterten, sind robuster – `triton_defends` (die Wache darf auch eine Bedrohung aus
+einem Nachbartest ins Visier nehmen) und `truffle_pig_wild` (ein paar Takte der langen Pause sind schon vergangen).
+
+## Seltene Sternbilder (3.7.3)
+
+**Zehn neue.** `sky/Constellation` hat hinten zehn neue Einträge (die Reihenfolge ist die der Bits auf der Sternkarte des Spielers –
+neue nur hinten anhängen): Amboss, Fuchs, Einhorn, Rabe, Schild, Garbe, Feder, Wal, Schwan, Harfe, je mit Platz am Himmel, Farbe,
+Segen (Stufe I, alle achtzehn verschieden), Sternen und Linien. Die Plätze liegen zwischen den alten acht (je mindestens 21° von jedem
+anderen, am höchsten zwischen 20 und 4 Uhr) und so, dass sich auf der Sternkarte nichts überdeckt. `command()` gibt das Wort für den
+Befehl.
+
+**Der Himmelskalender.** `Stargazing.schedule(samen, nacht)` gibt die Bits der Sternbilder einer Nacht: Die Nächte zählen in Läufen zu
+`cycle()` (so viele, wie es Sternbilder gibt – achtzehn). Für jeden Lauf zieht ein Zufall aus Weltsamen und Lauf je Nacht die Helle
+des Monds (`|4 − nacht mod 8| / 4`, 1 bei Vollmond) plus etwas Zufall; die dunkelsten `PAIRS` (5) Nächte bekommen zwei Sternbilder,
+die hellsten fünf keins, die übrigen acht eins. Dann werden die Sternbilder gemischt und der Reihe nach verteilt – so steht jedes in
+jedem Lauf genau einmal am Himmel. `tonight(level)` fragt den Kalender (mit Merker für die Nacht) oder einen erzwungenen Himmel
+(`force(level, bits)`, −1 hebt ihn auf; gilt nur für die eine Nacht, beim Serverstart vergessen). Das Fernrohr trifft auf dem
+Server nur Sternbilder dieser Nacht (`aimed(blick, winkel, bits)`).
+
+**Das Spiel erfährt es.** `network/ConstellationsTonightPayload` (die Bits) schickt der Server bei der Anmeldung, jede Sekunde, wenn
+sich der Himmel geändert hat (eine neue Nacht beginnt um sechs Uhr morgens), und sofort nach `force`. `client/sky/ConstellationSky`
+merkt sich die Bits (`tonight()`), zeichnet nur diese Sternbilder und blendet jedes über zwei Sekunden ein oder aus (`PRESENCE`); es
+zielt auch nur auf sie. Schaut man in einer Nacht ohne Sternbild gut zweieinhalb Sekunden durchs Fernrohr zum Himmel (`skyward()`),
+blendet `StargazeHud` leise „Heute Nacht zeigt sich kein Sternbild“ ein. Das Fernrohr blickt nachts 4,4-mal weiter als sonst (statt
+3,4), damit auch die höheren neuen Bilder ganz hineinpassen.
+
+**Die Sternkarte** (`StarChartScreen`) zeigt alle achtzehn auf einem etwas weiteren Himmel (Sternenwinkel 104 bis 256, Neigung −56 bis
+66) und kleiner (`scale`). Die Sternbilder dieser Nacht bekommen einen goldenen Stern vor dem Namen (bzw. dem Fragezeichen) und einen
+sanft pulsierenden Schein, ihr Hinweis die Zeile „Heute Nacht am Himmel“. Unten steht, ob einen heute Nacht schon eines segnet – und
+welche heute Nacht am Himmel stehen („Wal und ein unbekanntes Sternbild“, „zwei unbekannte Sternbilder“, „kein Sternbild“); hat einen
+noch keins gesegnet, steht der Himmel oben und darunter der Hinweis, wie man sie findet.
+
+**Erfolge und Befehl.** *Sternstunde* (`adventure/star_hour`): ein zweites Sternbild in derselben Nacht gefunden (meldet `find`).
+*Sterndeuter* verlangt alle achtzehn (die Kriterien laufen über alle Sternbilder). `/kaw sternbilder` nennt die Sternbilder dieser
+Nacht; mit Cheats stellt `/kaw sternbilder <Name>` eines dazu, `keins` leert den Himmel, `kalender` gibt ihn dem Kalender zurück.
+
+Spieltests: `constellation_nights` (je Lauf jedes genau einmal, 5/8/5 Nächte mit 2/1/0, nie mehr als zwei, derselbe Samen derselbe
+Himmel, ein anderer ein anderer, um Neumond eher zwei; heute Nacht der Kalender oder der erzwungene Himmel, das Fernrohr trifft nur
+diesen, achtzehn verschiedene Segen); `constellation_find` prüft dazu die Sternstunde, `constellation_sky` alle achtzehn am Himmel.
+Vorführung: `sternbilder` (der weite Himmel mit nur zwei Sternbildern, der Wal im Zenit, Einhorn, Harfe und Fuchs zu ihrer Stunde, die
+Sternkarte, eine leere Nacht).

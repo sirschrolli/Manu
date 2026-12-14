@@ -20,16 +20,17 @@ import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Die Sternkarte (seit 3.6.4): ein Nachthimmel von abends (links) bis morgens (rechts), oben Norden, unten Süden – darauf die acht
- * Sternbilder, wo sie am höchsten stehen. Gefundene leuchten in ihrer Farbe, mit Linien, Namen und Segen; die anderen sind nur blasse
- * Punkte mit einem Fragezeichen. Unten steht, welches Sternbild einen in dieser Nacht gesegnet hat.
+ * Die Sternkarte (seit 3.6.4): ein Nachthimmel von abends (links) bis morgens (rechts), oben Norden, unten Süden – darauf alle Sternbilder
+ * (seit 3.7.3 achtzehn), wo sie am höchsten stehen. Gefundene leuchten in ihrer Farbe, mit Linien, Namen und Segen; die anderen sind nur
+ * blasse Punkte mit einem Fragezeichen. Die Sternbilder dieser Nacht tragen einen goldenen Stern vor dem Namen und einen sanften Schein;
+ * unten steht, welche heute Nacht am Himmel stehen und welches einen in dieser Nacht gesegnet hat.
  */
 public class StarChartScreen extends Screen {
     /** Abends links, morgens rechts: der Sternenwinkel am linken und rechten Rand. */
-    private static final float HOUR_FROM = 108.0f;
-    private static final float HOUR_TO = 247.0f;
+    private static final float HOUR_FROM = 104.0f;
+    private static final float HOUR_TO = 256.0f;
     /** Norden oben, Süden unten: die Neigung am oberen und unteren Rand (unten mehr Platz für die Namen). */
-    private static final float TILT_FROM = -50.0f;
+    private static final float TILT_FROM = -56.0f;
     private static final float TILT_TO = 66.0f;
     private static final int GOLD = 0xFFF2C14E;
 
@@ -83,9 +84,14 @@ public class StarChartScreen extends Screen {
         return new float[] {x, y};
     }
 
-    /** Grad im Bild in Punkte auf der Karte. */
+    /** Wo ein Sternbild auf der Karte steht (für die Vorführung: die Maus darauf). */
+    public float[] centerOf(Constellation c) {
+        return this.place(c);
+    }
+
+    /** Grad im Bild in Punkte auf der Karte (so klein, dass achtzehn nebeneinander Platz haben). */
     private float scale() {
-        return Math.max(1.1f, Math.min((this.skyX1() - this.skyX0()) / 135.0f, (this.skyY1() - this.skyY0()) / 75.0f));
+        return Math.max(0.9f, Math.min((this.skyX1() - this.skyX0()) / 270.0f, (this.skyY1() - this.skyY0()) / 131.0f));
     }
 
     private float age() {
@@ -182,9 +188,11 @@ public class StarChartScreen extends Screen {
         g.text(this.font, Component.translatable("gui.kingdomsatwar.star_chart.south"), 0,
                 Math.round((this.skyY1() - this.skyY0() - 8 - 9 * 0.7f) / 0.7f), 0xFF5E6A9A, false);
         g.pose().popMatrix();
+        int sky = ConstellationSky.tonight();
         for (Constellation c : Constellation.values()) {
             float[] at = this.place(c);
             boolean known = gazer.has(c);
+            boolean up = (sky & c.bit()) != 0;
             float[][] stars = c.stars();
             float minX = Float.MAX_VALUE;
             float maxX = -Float.MAX_VALUE;
@@ -203,6 +211,12 @@ public class StarChartScreen extends Screen {
                 hovered = c;
             }
             float lit = over ? 1.0f : 0.0f;
+            if (up) {
+                // heute Nacht am Himmel: ein sanft pulsierender Schein hinter dem ganzen Bild
+                float pulse = 0.5f + 0.5f * Mth.sin(time * 2.2f + c.ordinal());
+                HeroGui.light(g, HeroGui.GLOW, (minX + maxX) / 2.0f, (minY + maxY) / 2.0f, 34.0f + (maxX - minX) * 1.6f, 0.0f,
+                        known ? c.color() : 0xFFE8DCB0, 0.14f + 0.1f * pulse);
+            }
             if (known) {
                 HeroGui.light(g, HeroGui.GLOW, at[0], at[1], 70.0f * s, 0.0f, c.color(), 0.1f + 0.08f * lit);
                 for (int[] line : c.lines()) {
@@ -223,9 +237,12 @@ public class StarChartScreen extends Screen {
                             ARGB.color(Math.round((over ? 240 : 185) * twinkle), 0xD8D8F0));
                 }
             }
-            // der Name darunter (unbekannt: ein Fragezeichen)
+            // der Name darunter (unbekannt: ein Fragezeichen); vor denen dieser Nacht ein goldener Stern
             Component name = known ? c.displayName() : Component.literal("?");
-            HeroGui.centered(g, this.font, name, at[0], maxY + 4, known ? ARGB.color(255, c.color()) : 0xFF8A84A6, 0.75f);
+            if (up) {
+                name = Component.literal("✦ ").withColor(GOLD).append(name);
+            }
+            HeroGui.centered(g, this.font, name, at[0], maxY + 4, known ? ARGB.color(255, c.color()) : up ? 0xFFD8D0E8 : 0xFF8A84A6, 0.75f);
         }
         g.disableScissor();
         return hovered;
@@ -248,16 +265,21 @@ public class StarChartScreen extends Screen {
         }
     }
 
+    /**
+     * Unten: Hat ihn heute Nacht schon ein Sternbild gesegnet, steht das oben und darunter, welche am Himmel stehen; sonst oben, welche am
+     * Himmel stehen, und darunter, wie man sie findet.
+     */
     private void drawFooter(GuiGraphicsExtractor g, Stargazing.Stargazer gazer) {
         long night = Stargazing.night(this.minecraft.level);
         Constellation tonight = gazer.blessedBy(night);
-        Component line = tonight != null
+        Component sky = this.skyLine(gazer);
+        Component first = tonight != null
                 ? Component.translatable("gui.kingdomsatwar.star_chart.tonight", tonight.displayName(),
                         Component.translatable(tonight.blessing().value().getDescriptionId())).withColor(tonight.color())
-                : Component.translatable("gui.kingdomsatwar.star_chart.none").withStyle(ChatFormatting.GRAY);
-        HeroGui.centered(g, this.font, line, this.left + this.width0 / 2.0f, this.top + this.height0 - 26, HeroGui.TEXT, 0.85f);
-        Component hint = Component.translatable("gui.kingdomsatwar.star_chart.hint");
-        List<FormattedCharSequence> split = this.font.split(hint, Math.round((this.width0 - 40) / 0.7f));
+                : sky;
+        HeroGui.centered(g, this.font, first, this.left + this.width0 / 2.0f, this.top + this.height0 - 26, HeroGui.TEXT, 0.85f);
+        Component second = tonight != null ? sky : Component.translatable("gui.kingdomsatwar.star_chart.hint");
+        List<FormattedCharSequence> split = this.font.split(second, Math.round((this.width0 - 40) / 0.7f));
         if (!split.isEmpty()) {
             g.pose().pushMatrix();
             g.pose().translate(this.left + this.width0 / 2.0f, this.top + this.height0 - 15);
@@ -265,6 +287,24 @@ public class StarChartScreen extends Screen {
             g.text(this.font, split.getFirst(), -this.font.width(split.getFirst()) / 2, 0, HeroGui.MUTED, false);
             g.pose().popMatrix();
         }
+    }
+
+    /** „Heute Nacht am Himmel: Wal und ein unbekanntes Sternbild“ – oder: heute Nacht keins. */
+    private Component skyLine(Stargazing.Stargazer gazer) {
+        List<Constellation> up = Stargazing.of(ConstellationSky.tonight());
+        if (up.isEmpty()) {
+            return Component.translatable("gui.kingdomsatwar.star_chart.sky_none").withStyle(ChatFormatting.GRAY);
+        }
+        if (up.size() > 1 && up.stream().noneMatch(gazer::has)) {
+            return Component.translatable("gui.kingdomsatwar.star_chart.sky_two_unknown");
+        }
+        List<Component> names = new ArrayList<>();
+        for (Constellation c : up) {
+            names.add(gazer.has(c) ? c.displayName().withColor(c.color())
+                    : Component.translatable("gui.kingdomsatwar.star_chart.sky_unknown").withColor(0xFFD8D0E8));
+        }
+        return names.size() == 1 ? Component.translatable("gui.kingdomsatwar.star_chart.sky_one", names.getFirst())
+                : Component.translatable("gui.kingdomsatwar.star_chart.sky_two", names.get(0), names.get(1));
     }
 
     private List<Component> tooltip(Stargazing.Stargazer gazer, Constellation c) {
@@ -277,6 +317,9 @@ public class StarChartScreen extends Screen {
                     Component.translatable(c.blessing().value().getDescriptionId())).withStyle(ChatFormatting.BLUE));
         }
         lines.add(Component.translatable("gui.kingdomsatwar.star_chart.best", c.bestHour()).withStyle(ChatFormatting.GRAY));
+        boolean up = (ConstellationSky.tonight() & c.bit()) != 0;
+        lines.add(up ? Component.translatable("gui.kingdomsatwar.star_chart.up").withColor(GOLD)
+                : Component.translatable("gui.kingdomsatwar.star_chart.down").withStyle(ChatFormatting.DARK_GRAY));
         if (!known) {
             lines.add(Component.translatable("gui.kingdomsatwar.star_chart.find").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
         }

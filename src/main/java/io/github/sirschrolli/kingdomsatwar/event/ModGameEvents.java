@@ -85,6 +85,7 @@ public final class ModGameEvents {
                 .then(bloodMoonCommand())
                 .then(eclipseCommand())
                 .then(eruptionCommand())
+                .then(constellationCommand())
                 .then(seasonCommand())
                 .then(meteorCommand())
                 .then(festivalCommand()));
@@ -221,6 +222,49 @@ public final class ModGameEvents {
         io.github.sirschrolli.kingdomsatwar.volcano.Volcanoes.force(level, crater);
         source.sendSuccess(() -> Component.translatable("command.kingdomsatwar.volcano.on", crater.getX(), crater.getY(), crater.getZ()), true);
         return 1;
+    }
+
+    /**
+     * {@code /kaw sternbilder} (seit 3.7.3): welche Sternbilder heute Nacht am Himmel stehen; mit Cheats {@code /kaw sternbilder <Name>}
+     * stellt eines dazu, {@code /kaw sternbilder keins} leert den Himmel, {@code /kaw sternbilder kalender} lässt wieder den Kalender
+     * entscheiden (alles nur für diese Nacht).
+     */
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> constellationCommand() {
+        var node = Commands.literal("sternbilder").executes(context -> {
+            var level = context.getSource().getServer().overworld();
+            var up = io.github.sirschrolli.kingdomsatwar.sky.Stargazing.of(io.github.sirschrolli.kingdomsatwar.sky.Stargazing.tonight(level));
+            if (up.isEmpty()) {
+                context.getSource().sendSuccess(() -> Component.translatable("command.kingdomsatwar.constellations.none"), false);
+            } else {
+                net.minecraft.network.chat.MutableComponent names = Component.empty();
+                for (int i = 0; i < up.size(); i++) {
+                    names.append(i == 0 ? Component.empty() : Component.literal(", ")).append(up.get(i).displayName().withColor(up.get(i).color()));
+                }
+                context.getSource().sendSuccess(() -> Component.translatable("command.kingdomsatwar.constellations.tonight", names), false);
+            }
+            return up.size();
+        });
+        for (var constellation : io.github.sirschrolli.kingdomsatwar.sky.Constellation.values()) {
+            node.then(Commands.literal(constellation.command()).requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(context -> {
+                var level = context.getSource().getServer().overworld();
+                io.github.sirschrolli.kingdomsatwar.sky.Stargazing.force(level,
+                        io.github.sirschrolli.kingdomsatwar.sky.Stargazing.tonight(level) | constellation.bit());
+                context.getSource().sendSuccess(() -> Component.translatable("command.kingdomsatwar.constellations.added",
+                        constellation.displayName()), true);
+                return 1;
+            }));
+        }
+        node.then(Commands.literal("keins").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(context -> {
+            io.github.sirschrolli.kingdomsatwar.sky.Stargazing.force(context.getSource().getServer().overworld(), 0);
+            context.getSource().sendSuccess(() -> Component.translatable("command.kingdomsatwar.constellations.cleared"), true);
+            return 1;
+        }));
+        node.then(Commands.literal("kalender").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(context -> {
+            io.github.sirschrolli.kingdomsatwar.sky.Stargazing.force(context.getSource().getServer().overworld(), -1);
+            context.getSource().sendSuccess(() -> Component.translatable("command.kingdomsatwar.constellations.calendar"), true);
+            return 1;
+        }));
+        return node;
     }
 
     private static int bloodMoon(net.minecraft.commands.CommandSourceStack source, boolean on) {

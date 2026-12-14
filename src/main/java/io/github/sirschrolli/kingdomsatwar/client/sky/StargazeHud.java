@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.client.sky;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.client.hero.HeroGui;
+import io.github.sirschrolli.kingdomsatwar.network.ConstellationsTonightPayload;
 import io.github.sirschrolli.kingdomsatwar.network.OpenStarChartPayload;
 import io.github.sirschrolli.kingdomsatwar.registry.Starlore;
 import io.github.sirschrolli.kingdomsatwar.sky.Constellation;
@@ -22,7 +23,8 @@ import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlers
 
 /**
  * Im Fernrohr (seit 3.6.4): Schaut man ein Sternbild an, steht oben sein Name in seiner Farbe, darunter sein Segen und ein Faden, der sich
- * füllt, bis es gefunden ist; ein schon gefundenes trägt einen kleinen Stern. Dazu öffnet sich hier die Sternkarte.
+ * füllt, bis es gefunden ist; ein schon gefundenes trägt einen kleinen Stern. Dazu öffnet sich hier die Sternkarte. Seit 3.7.3: Steht heute
+ * Nacht kein Sternbild am Himmel, sagt es das Fernrohr nach einer Weile leise (damit niemand die ganze Nacht vergeblich sucht).
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID, value = Dist.CLIENT)
 public final class StargazeHud {
@@ -38,12 +40,30 @@ public final class StargazeHud {
     @SubscribeEvent
     static void registerHandlers(RegisterClientPayloadHandlersEvent event) {
         event.register(OpenStarChartPayload.TYPE, (payload, context) -> Minecraft.getInstance().gui.setScreen(new StarChartScreen()));
+        event.register(ConstellationsTonightPayload.TYPE, (payload, context) -> ConstellationSky.setTonight(payload.mask()));
     }
+
+    /** So lange (Takte) sucht man den leeren Himmel ab, bevor das Fernrohr sagt, dass heute Nacht keins da ist. */
+    private static final int EMPTY_AFTER = 50;
 
     public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft minecraft = Minecraft.getInstance();
         Constellation aimed = ConstellationSky.aimed();
-        if (aimed == null || minecraft.player == null || minecraft.gui.hud.isHidden()) {
+        if (minecraft.player == null || minecraft.gui.hud.isHidden()) {
+            return;
+        }
+        if (aimed == null) {
+            // eine Nacht ohne Sternbild: nach einer Weile am Fernrohr ein leiser Hinweis (er blendet sanft ein)
+            int up = ConstellationSky.skyward();
+            if (ConstellationSky.tonight() == 0 && up > EMPTY_AFTER) {
+                float fade = Math.min(1.0f, (up - EMPTY_AFTER) / 20.0f);
+                int w = g.guiWidth();
+                HeroGui.light(g, HeroGui.GLOW, w / 2.0f, 32, 110.0f, 0.0f, 0xFF8090C8, 0.12f * fade);
+                HeroGui.centered(g, minecraft.font, Component.translatable("gui.kingdomsatwar.constellation.empty"), w / 2.0f, 26,
+                        ARGB.color(Math.round(230 * fade), 0xC8D0F0), 1.15f);
+                HeroGui.centered(g, minecraft.font, Component.translatable("gui.kingdomsatwar.constellation.empty_hint"), w / 2.0f, 40,
+                        ARGB.color(Math.round(200 * fade), HeroGui.MUTED), 0.8f);
+            }
             return;
         }
         int w = g.guiWidth();

@@ -124,6 +124,7 @@ public final class ModNetwork {
         toClient(registrar, OpenStarChartPayload.TYPE, OpenStarChartPayload.STREAM_CODEC);   // seit 3.6.4: die Sternkarte
         toClient(registrar, EclipsePayload.TYPE, EclipsePayload.STREAM_CODEC);               // seit 3.7.0: die Sonnenfinsternis
         toClient(registrar, VolcanoShakePayload.TYPE, VolcanoShakePayload.STREAM_CODEC);     // seit 3.7.1: die Erde bebt
+        toClient(registrar, ConstellationsTonightPayload.TYPE, ConstellationsTonightPayload.STREAM_CODEC); // seit 3.7.3: der Himmel heute Nacht
         toClient(registrar, TarotResultPayload.TYPE, TarotResultPayload.STREAM_CODEC);
     }
 

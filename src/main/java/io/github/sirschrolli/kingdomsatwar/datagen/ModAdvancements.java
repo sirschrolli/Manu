@@ -1098,7 +1098,8 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("adventure/curse_lifted", "adventure/cursed_item", vanilla(Items.BELL)).goal()
                 .when("lifted", p -> granted())
                 .text("The Curse Is Broken", "Der Fluch ist gebrochen", "Have a priest lift a curse", "Lass einen Priester einen Fluch lösen");
-        // die Sternbilder (3.6.4): eines durchs Fernrohr finden; alle acht finden (beides meldet das Sternschauen selbst)
+        // die Sternbilder (3.6.4): eines durchs Fernrohr finden; alle finden (seit 3.7.3 achtzehn); seit 3.7.3 zwei in derselben Nacht
+        // (alles meldet das Sternschauen selbst)
         node("adventure/constellation", "adventure/root", vanilla(Items.SPYGLASS)).when("found", p -> granted())
                 .text("Written in the Stars", "In den Sternen geschrieben", "Find a constellation through a spyglass at night",
                         "Finde nachts durch ein Fernrohr ein Sternbild");
@@ -1107,7 +1108,10 @@ final class ModAdvancements extends AdvancementSubProvider {
         for (io.github.sirschrolli.kingdomsatwar.sky.Constellation constellation : io.github.sirschrolli.kingdomsatwar.sky.Constellation.values()) {
             stars.when(constellation.id(), p -> granted());
         }
-        stars.text("Stargazer", "Sterndeuter", "Find all eight constellations", "Finde alle acht Sternbilder");
+        stars.text("Stargazer", "Sterndeuter", "Find all eighteen constellations", "Finde alle achtzehn Sternbilder");
+        node("adventure/star_hour", "adventure/constellation", vanilla(Items.AMETHYST_CLUSTER)).goal()
+                .when("found", p -> granted())
+                .text("A Night of Stars", "Sternstunde", "Find two constellations in the same night", "Finde in derselben Nacht zwei Sternbilder");
         node("adventure/cursed_card", "adventure/tarot",
                 () -> io.github.sirschrolli.kingdomsatwar.registry.Fortune.card(io.github.sirschrolli.kingdomsatwar.fortune.TarotCard.TOWER).get())
                 .when("cursed", p -> granted())

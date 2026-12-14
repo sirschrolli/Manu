@@ -43,7 +43,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * Die Sternbilder am Nachthimmel (seit 3.6.4): ihre Sterne heller und größer als die von Minecraft, mit einem weichen Schein, dazwischen
  * zarte Linien; sie ziehen mit den Sternen über den Himmel. Schaut man eines durch das Fernrohr an, leuchten seine Linien in seiner Farbe
- * auf. Dazu, was das Fernrohr gerade anschaut und wie lange schon (für die Anzeige, {@link StargazeHud}).
+ * auf. Dazu, was das Fernrohr gerade anschaut und wie lange schon (für die Anzeige, {@link StargazeHud}). Seit 3.7.3 stehen nur die
+ * Sternbilder dieser Nacht am Himmel (das sagt der Server); kommt eines dazu oder geht, blendet es weich ein oder aus.
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID, value = Dist.CLIENT)
 public final class ConstellationSky {
@@ -66,11 +67,16 @@ public final class ConstellationSky {
     private static @Nullable Constellation aimed;
     private static int watched;
     private static final Map<Constellation, Float> HIGHLIGHT = new EnumMap<>(Constellation.class);
+    /** Welche Sternbilder heute Nacht am Himmel stehen (die Bits, vom Server) und wie sichtbar jedes gerade ist (weich, 0..1). */
+    private static int tonight;
+    private static final Map<Constellation, Float> PRESENCE = new EnumMap<>(Constellation.class);
+    /** Schaut er gerade durchs Fernrohr zum Nachthimmel hinauf (wie lange schon, Takte)? */
+    private static int skyward;
     /**
      * Wie viel weiter das Fernrohr nachts am Himmel blickt als sonst (sonst ein Zehntel des Blickfelds – so passt ein ganzes Sternbild
-     * hinein); weich, damit es nicht springt.
+     * mit etwas Himmel drumherum hinein; seit 3.7.3 etwas weiter, die neuen sind höher); weich, damit es nicht springt.
      */
-    static final float WIDEN = 3.4f;
+    static final float WIDEN = 4.4f;
     private static float widen = 1.0f;
     private static float oldWiden = 1.0f;
 
@@ -95,6 +101,21 @@ public final class ConstellationSky {
         return Math.min(1.0f, watched / (float) Stargazing.WATCH_TICKS);
     }
 
+    /** Welche Sternbilder heute Nacht am Himmel stehen (die Bits). */
+    public static int tonight() {
+        return tonight;
+    }
+
+    /** Der Server sagt, welche Sternbilder heute Nacht am Himmel stehen. */
+    public static void setTonight(int mask) {
+        tonight = mask;
+    }
+
+    /** Wie lange er schon durchs Fernrohr zum Nachthimmel hinaufschaut (Takte; 0: gar nicht). */
+    public static int skyward() {
+        return skyward;
+    }
+
     @SubscribeEvent
     static void onClientTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
@@ -104,13 +125,21 @@ public final class ConstellationSky {
             aimed = null;
             watched = 0;
             widen = 1.0f;
+            skyward = 0;
+            if (level == null) {
+                // abgemeldet: Was heute Nacht am Himmel steht, sagt der nächste Server
+                tonight = 0;
+                PRESENCE.clear();
+            }
             return;
         }
         boolean gazing = Stargazing.canWatch(minecraft.player);
-        Constellation now = gazing
-                ? Stargazing.aimed(minecraft.player.getViewVector(1.0f), Stargazing.starAngle(level, minecraft.player.getEyePosition())) : null;
+        Constellation now = gazing ? Stargazing.aimed(minecraft.player.getViewVector(1.0f),
+                Stargazing.starAngle(level, minecraft.player.getEyePosition()), tonight) : null;
         // zum Nachthimmel hinauf (nicht über die Landschaft): das weitere Feld
-        float wide = gazing && minecraft.player.getViewVector(1.0f).y > 0.2 && minecraft.options.getCameraType().isFirstPerson() ? WIDEN : 1.0f;
+        boolean up = gazing && minecraft.player.getViewVector(1.0f).y > 0.2 && minecraft.options.getCameraType().isFirstPerson();
+        skyward = up ? skyward + 1 : 0;
+        float wide = up ? WIDEN : 1.0f;
         widen += (wide - widen) * 0.3f;
         if (Math.abs(widen - wide) < 0.005f) {
             widen = wide;
@@ -126,6 +155,13 @@ public final class ConstellationSky {
             float target = c == aimed ? 1.0f : 0.0f;
             float value = HIGHLIGHT.getOrDefault(c, 0.0f);
             HIGHLIGHT.put(c, value + (target - value) * 0.18f);
+            // kommt eines an den Himmel oder geht es, blendet es über zwei Sekunden ein oder aus
+            float shown = PRESENCE.getOrDefault(c, -1.0f);
+            boolean there = (tonight & c.bit()) != 0;
+            if (shown < 0.0f) {
+                shown = there ? 1.0f : 0.0f;
+            }
+            PRESENCE.put(c, Mth.clamp(shown + (there ? 0.025f : -0.025f), 0.0f, 1.0f));
         }
     }
 
@@ -173,13 +209,18 @@ public final class ConstellationSky {
             pass.setPipeline(RenderSystem.getCompiledPipeline(GLOW));
             RenderSystem.bindDefaultUniforms(pass);
             for (Constellation c : Constellation.values()) {
+                // nur die Sternbilder dieser Nacht (weich ein- und ausgeblendet)
+                float shown = PRESENCE.getOrDefault(c, 0.0f);
+                if (shown <= 0.01f) {
+                    continue;
+                }
                 float lit = HIGHLIGHT.getOrDefault(c, 0.0f);
-                float twinkle = 0.88f + 0.12f * Mth.sin(time * 1.7f + c.ordinal() * 2.1f);
+                float twinkle = (0.88f + 0.12f * Mth.sin(time * 1.7f + c.ordinal() * 2.1f)) * shown;
                 float r = ARGB.redFloat(c.color());
                 float g = ARGB.greenFloat(c.color());
                 float b = ARGB.blueFloat(c.color());
                 // die Linien: zart, bei gefundenen etwas deutlicher, im Fernrohr hell in der Farbe des Sternbilds
-                float line = stars * (gazer.has(c) ? 0.3f : 0.18f) + stars * 0.65f * lit;
+                float line = (stars * (gazer.has(c) ? 0.3f : 0.18f) + stars * 0.65f * lit) * shown;
                 draw(pass, sky, LINES.get(c), new Vector4f(Mth.lerp(lit, 0.75f, r), Mth.lerp(lit, 0.82f, g), Mth.lerp(lit, 0.95f, b), line));
                 // der Schein um jeden Stern, darüber der helle Kern
                 draw(pass, sky, HALOS.get(c), new Vector4f(r, g, b, stars * (0.32f + 0.5f * lit) * twinkle));
