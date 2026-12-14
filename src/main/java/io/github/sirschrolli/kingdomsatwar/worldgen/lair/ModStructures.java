@@ -560,7 +560,7 @@ public final class ModStructures {
                 // die Wahrsagerzelte (3.6.1): man soll eine Wahrsagerin finden können – etwa so oft wie die Ausgrabungen
                 case FORTUNE_TENT -> spread(32, 10, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_039, castles);
                 // die Vulkane (3.7.1): selten – in den Aschefeldern, auf Tafelbergen und Savannenhochebenen
-                case VOLCANO -> spread(36, 12, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_041, castles);
+                case VOLCANO -> spread(24, 8, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_041, castles);
                 // die Bauwerke von 2.0 teilen sich je Dimension eine Verteilung (siehe unten)
                 default -> null;
             };

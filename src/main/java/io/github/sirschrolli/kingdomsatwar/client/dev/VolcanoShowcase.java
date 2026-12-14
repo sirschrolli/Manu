@@ -21,6 +21,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.ChatVisiblity;
@@ -47,22 +48,36 @@ import net.minecraft.world.phys.Vec3;
  * Dünger auf dem Feld.
  */
 final class VolcanoShowcase {
-    /** Die Mitte des Bergs (der erste freie Block über dem Boden). */
-    private static final BlockPos C = new BlockPos(-34_300, 120, 26_300);
-    private static final int REACH = 96;
+    /**
+     * Wo der Berg steht. Die Vorführwelt ist leer (nur Luft) – alles Land baut die Vorführung selbst: eine Savanne in einer weiten Mulde,
+     * deren Hügelkranz unregelmäßig ansteigt und die Leere dahinter verdeckt.
+     */
+    private static final int X = -34_300;
+    private static final int Z = 26_300;
+    private static final int REACH = 116;
     private static final long SEED = 11L;
-    /** Die Mitte des Weizenfelds (im Süden, wo noch Asche fällt). */
-    private static final BlockPos FIELD = C.offset(-5, 0, 45);
     private static final int DAY_TIME = 4600;
-    private static final int DUSK = 12900;
+    private static final int DUSK = 12700;
+    /** Der erste freie Block über dem Boden in der Mitte. */
+    private static final int BASE_Y = 100;
 
     private VolcanoShowcase() {}
+
+    /** Die Mitte des Bergs (der erste freie Block über dem Boden). */
+    private static BlockPos c() {
+        return new BlockPos(X, BASE_Y, Z);
+    }
+
+    /** Die Mitte des Weizenfelds (im Süden, wo noch Asche fällt). */
+    private static BlockPos field() {
+        return c().offset(-5, 0, 45);
+    }
 
     private static final class Stage {
         volatile boolean ready;
         volatile boolean lit;
         volatile UUID self;
-        volatile BlockPos crater = C.above(Volcano.FLOOR);
+        volatile BlockPos crater = c().above(Volcano.FLOOR);
     }
 
     static void volcano(Deque<Step> steps) {
@@ -81,9 +96,9 @@ final class VolcanoShowcase {
                 "time set " + DAY_TIME, "weather clear", "gamemode spectator", "effect clear @s"}) {
             steps.add(Step.command(command));
         }
-        steps.add(Step.command("tp @s " + (C.getX() + 2000) + " " + (C.getY() + 20) + " " + C.getZ() + " 0 20"));
+        steps.add(Step.command("tp @s " + (X + 2000) + " " + (BASE_Y + 20) + " " + Z + " 0 20"));
         steps.add(Step.waitForChunks(800));
-        steps.add(Step.command("tp @s " + C.getX() + " " + (C.getY() + 30) + " " + (C.getZ() + 70) + " 180 10"));
+        steps.add(Step.command("tp @s " + X + " " + (BASE_Y + 30) + " " + (Z + 70) + " 180 10"));
         steps.add(Step.waitForChunks(1600));
         steps.add(Step.server(level -> {
             try {
@@ -95,8 +110,8 @@ final class VolcanoShowcase {
             }
             List<CompletableFuture<?>> pending = new ArrayList<>();
             var light = level.getChunkSource().getLightEngine();
-            for (int cx = (C.getX() - REACH) >> 4; cx <= (C.getX() + REACH) >> 4; cx++) {
-                for (int cz = (C.getZ() - REACH) >> 4; cz <= (C.getZ() + REACH) >> 4; cz++) {
+            for (int cx = (X - REACH) >> 4; cx <= (X + REACH) >> 4; cx++) {
+                for (int cz = (Z - REACH) >> 4; cz <= (Z + REACH) >> 4; cz++) {
                     pending.add(light.waitForPendingTasks(cx, cz));
                 }
             }
@@ -108,7 +123,7 @@ final class VolcanoShowcase {
 
         // ---- der Berg bei Tag, von Süden über die Savanne
         if (Step.wanted("vulkan_ansicht")) {
-            steps.add(Step.server(level -> lookAt(level, stage, at(20.0, 15.0, 80.0), at(0.0, 13.0, 0.0))));
+            steps.add(Step.server(level -> lookAt(level, stage, at(15.0, 12.0, 66.0), at(0.0, 14.0, 0.0))));
             settle(steps, "vulkan_ansicht", 40);
         }
         // ---- der Krater: der Lavasee, die Schlote
@@ -142,6 +157,8 @@ final class VolcanoShowcase {
             steps.add(sync(level -> Volcanoes.force(level, stage.crater, Volcanoes.RUMBLE - 4)));
             steps.add(Step.waitTicks(34));
             steps.add(clearToasts());
+            // (das Grollen vom Anfang muss nicht noch einmal ins Bild)
+            steps.add(Step.once(minecraft -> minecraft.gui.hud.getChat().clearMessages(false)));
             steps.add(Step.screenshot("vulkan_titel"));
             steps.add(Step.hud(false));
         }
@@ -149,7 +166,7 @@ final class VolcanoShowcase {
         steps.add(Step.command("time set " + DUSK));
         steps.add(sync(level -> Volcanoes.force(level, stage.crater, Volcanoes.RUMBLE + 560)));
         if (Step.wanted("vulkan_ausbruch")) {
-            steps.add(Step.server(level -> lookAt(level, stage, at(-30.0, 12.0, 76.0), at(0.0, 20.0, 0.0))));
+            steps.add(Step.server(level -> lookAt(level, stage, at(-24.0, 13.0, 62.0), at(0.0, 19.0, 0.0))));
             steps.add(Step.waitTicks(80));
             steps.add(Step.waitForChunks(400));
             steps.add(clearHud());
@@ -197,8 +214,16 @@ final class VolcanoShowcase {
         if (Step.wanted("vulkan_hand") || Step.wanted("vulkan_dritte")) {
             steps.add(sync(level -> {
                 field(level, true);
+                // keine Blume direkt vor der Kamera (von vorn verdeckte sie die Hand)
+                BlockPos stand = field().offset(0, 0, 4);
+                for (BlockPos p : BlockPos.betweenClosed(stand.offset(-3, 0, -1), stand.offset(3, 1, 4))) {
+                    if (level.getBlockState(p).is(BlockTags.FLOWERS) || level.getBlockState(p).is(Blocks.SHORT_GRASS)
+                            || level.getBlockState(p).is(Blocks.TALL_GRASS) || level.getBlockState(p).is(Blocks.FERN)) {
+                        level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    }
+                }
                 ServerPlayer player = equip(level, stage);
-                Vec3 feet = Vec3.atBottomCenterOf(FIELD).add(0.6, 0.0, 4.2);
+                Vec3 feet = Vec3.atBottomCenterOf(field()).add(0.6, 0.0, 4.2);
                 player.teleportTo(level, feet.x, feet.y, feet.z, java.util.Set.of(), 172.0f, 6.0f, true);
             }));
             steps.add(Step.hud(true));
@@ -212,7 +237,8 @@ final class VolcanoShowcase {
             steps.add(Step.waitTicks(30));
             steps.add(sync(level -> {
                 ServerPlayer player = self(level, stage);
-                for (BlockPos crop : new BlockPos[] {FIELD.offset(0, 0, 1), FIELD.offset(1, 0, 1), FIELD.offset(-1, 0, 2)}) {
+                BlockPos field = field();
+                for (BlockPos crop : new BlockPos[] {field.offset(0, 0, 1), field.offset(1, 0, 1), field.offset(-1, 0, 2)}) {
                     BoneMealItem.applyBonemeal(new ItemStack(Volcanic.VOLCANIC_ASH.get()), level, crop, player);
                     BoneMealItem.applyBonemeal(new ItemStack(Volcanic.VOLCANIC_ASH.get()), level, crop, player);
                     level.levelEvent(1505, crop, 15);
@@ -252,13 +278,12 @@ final class VolcanoShowcase {
     }
 
     /**
-     * Erkundung ({@code vulkan_suche}): sucht in der Vorführwelt die nächsten echten Vulkane (von drei Ausgangspunkten), schreibt ihre Lage
-     * ins Protokoll und zeigt jeden von Süden und von Westen schräg von oben.
+     * Erkundung ({@code vulkan_suche}): sucht in der (echten, nicht flachen) Vorführwelt den nächsten Vulkan, schreibt seine Lage ins
+     * Protokoll und zeigt ihn von allen vier Seiten und von oben – so sieht man, wie er im Gelände steht.
      */
     static void search(Deque<Step> steps) {
         Stage stage = new Stage();
-        BlockPos[] origins = {BlockPos.ZERO, new BlockPos(3000, 0, -2500), new BlockPos(-3500, 0, 3000)};
-        BlockPos[] found = new BlockPos[origins.length];
+        BlockPos[] found = new BlockPos[1];
         steps.add(Step.hud(false));
         steps.add(Step.once(minecraft -> {
             minecraft.options.renderDistance().set(8);
@@ -271,69 +296,94 @@ final class VolcanoShowcase {
                 "time set 5000", "weather clear", "gamemode spectator"}) {
             steps.add(Step.command(command));
         }
-        for (int i = 0; i < origins.length; i++) {
-            int index = i;
-            steps.add(sync(level -> {
-                var structure = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
-                        .get(io.github.sirschrolli.kingdomsatwar.worldgen.lair.ModStructures.site(
-                                io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.VOLCANO));
-                if (structure.isEmpty()) {
-                    KingdomsAtWar.LOGGER.error("[Showcase] Vulkan-Suche: kein Bauwerk registriert");
-                    return;
-                }
-                var hit = level.getChunkSource().getGenerator().findNearestMapStructure(level,
-                        net.minecraft.core.HolderSet.direct(structure.get()), origins[index], 200, false);
-                found[index] = hit == null ? null : hit.getFirst();
-                KingdomsAtWar.LOGGER.info("[Showcase] Vulkan-Suche {}: von {} gefunden {}", index, origins[index], found[index]);
-                if (found[index] != null) {
-                    lookAt(level, stage, Vec3.atCenterOf(found[index]).add(0.0, 200.0, 90.0), Vec3.atCenterOf(found[index]).add(0.0, 100.0, 0.0));
+        // der nächste Vulkan vom Ursprung aus: erst hoch darüber, bis das Land ringsum geladen und gebaut ist
+        steps.add(sync(level -> {
+            BlockPos crater = locate(level);
+            found[0] = crater;
+            KingdomsAtWar.LOGGER.info("[Showcase] Vulkan-Suche: Krater bei {} (Biom {})", crater, crater == null ? "?"
+                    : level.getBiome(crater).unwrapKey().map(k -> k.identifier().toString()).orElse("?"));
+            if (crater != null) {
+                lookAt(level, stage, Vec3.atCenterOf(crater).add(0.0, 60.0, 1.0), Vec3.atCenterOf(crater));
+            }
+        }));
+        steps.add(waitForArea(7, 4800));
+        String[] sides = {"sued", "west", "nord", "ost"};
+        double[][] offsets = {{0.0, 85.0}, {-85.0, 0.0}, {0.0, -85.0}, {85.0, 0.0}};
+        for (int k = 0; k < sides.length; k++) {
+            double[] off = offsets[k];
+            steps.add(Step.server(level -> {
+                if (found[0] != null) {
+                    Vec3 eye = Vec3.atCenterOf(found[0]).add(off[0], 0.0, off[1]);
+                    int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(eye.x), (int) Math.floor(eye.z));
+                    eye = new Vec3(eye.x, Math.max(ground + 8.0, found[0].getY() - 4.0), eye.z);
+                    lookAt(level, stage, eye, Vec3.atCenterOf(found[0]).add(0.0, -10.0, 0.0));
                 }
             }));
-            steps.add(Step.waitForChunks(2400));
-            steps.add(sync(level -> {
-                if (found[index] == null) {
-                    return;
+            steps.add(waitForArea(6, 2400));
+            steps.add(Step.waitTicks(40));
+            steps.add(Step.screenshot("vulkan_suche_" + sides[k]));
+        }
+        steps.add(Step.server(level -> {
+            if (found[0] != null) {
+                lookAt(level, stage, Vec3.atCenterOf(found[0]).add(0.0, 70.0, 45.0), Vec3.atCenterOf(found[0]).add(0.0, -12.0, 0.0));
+            }
+        }));
+        steps.add(waitForArea(6, 2400));
+        steps.add(Step.waitTicks(40));
+        steps.add(Step.screenshot("vulkan_suche_oben"));
+        steps.add(Step.quit());
+    }
+
+    /** Der Krater des nächsten echten Vulkans vom Ursprung aus (null: keiner in Reichweite). */
+    static @org.jspecify.annotations.Nullable BlockPos locate(ServerLevel level) {
+        var lookup = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+        var structure = lookup.get(io.github.sirschrolli.kingdomsatwar.worldgen.lair.ModStructures.site(
+                io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.VOLCANO));
+        if (structure.isEmpty()) {
+            return null;
+        }
+        var hit = level.getChunkSource().getGenerator().findNearestMapStructure(level, net.minecraft.core.HolderSet.direct(structure.get()),
+                BlockPos.ZERO, 60, false);
+        if (hit == null) {
+            return null;
+        }
+        var chunk = level.getChunk(hit.getFirst().getX() >> 4, hit.getFirst().getZ() >> 4);
+        var start = chunk.getStartForStructure(structure.get().value());
+        if (start != null && start.isValid()) {
+            for (var piece : start.getPieces()) {
+                if (piece instanceof SitePiece site) {
+                    return Volcano.crater(site);
                 }
-                var structure = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
-                        .getValue(io.github.sirschrolli.kingdomsatwar.worldgen.lair.ModStructures.site(
-                                io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.VOLCANO));
-                var chunk = level.getChunk(found[index].getX() >> 4, found[index].getZ() >> 4);
-                var start = chunk.getStartForStructure(structure);
-                BlockPos crater = null;
-                if (start != null && start.isValid()) {
-                    for (var piece : start.getPieces()) {
-                        if (piece instanceof SitePiece site) {
-                            crater = Volcano.crater(site);
-                        }
+            }
+        }
+        return null;
+    }
+
+    /** Wartet, bis die Chunks im Umkreis (in Chunks) um die Kamera beim Zuschauer angekommen und gebaut sind. */
+    private static Step waitForArea(int radius, int maxTicks) {
+        return (minecraft, ticks) -> {
+            if (ticks > maxTicks) {
+                return true;
+            }
+            if (ticks < 20 || minecraft.level == null || minecraft.player == null) {
+                return false;
+            }
+            int cx = minecraft.player.chunkPosition().x();
+            int cz = minecraft.player.chunkPosition().z();
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    if (!minecraft.level.hasChunk(cx + dx, cz + dz)) {
+                        return false;
                     }
                 }
-                if (crater == null) {
-                    KingdomsAtWar.LOGGER.error("[Showcase] Vulkan-Suche {}: kein Krater bei {}", index, found[index]);
-                    return;
-                }
-                found[index] = crater;
-                KingdomsAtWar.LOGGER.info("[Showcase] Vulkan-Suche {}: Krater bei {} (Biom {})", index, crater,
-                        level.getBiome(crater).unwrapKey().map(k -> k.identifier().toString()).orElse("?"));
-                lookAt(level, stage, Vec3.atCenterOf(crater).add(0.0, 30.0, 85.0), Vec3.atCenterOf(crater).add(0.0, -8.0, 0.0));
-            }));
-            steps.add(Step.waitForChunks(2400));
-            steps.add(Step.waitTicks(60));
-            steps.add(Step.screenshot("vulkan_suche_" + i + "_sued"));
-            steps.add(Step.server(level -> {
-                if (found[index] != null) {
-                    lookAt(level, stage, Vec3.atCenterOf(found[index]).add(-85.0, 30.0, 0.0), Vec3.atCenterOf(found[index]).add(0.0, -8.0, 0.0));
-                }
-            }));
-            steps.add(Step.waitForChunks(2400));
-            steps.add(Step.waitTicks(40));
-            steps.add(Step.screenshot("vulkan_suche_" + i + "_west"));
-        }
-        steps.add(Step.quit());
+            }
+            return minecraft.levelRenderer.hasRenderedAllSections();
+        };
     }
 
     /** Ein Punkt relativ zur Mitte des Bergs (über dem Boden der Ebene). */
     private static Vec3 at(double x, double y, double z) {
-        return Vec3.atBottomCenterOf(C).add(x, y, z);
+        return Vec3.atBottomCenterOf(c()).add(x, y, z);
     }
 
     /** Eine Lavabombe aus dem Krater auf den Boden bei (x, z) – in {@code ticks} Takten, hoch im Bogen. */
@@ -349,7 +399,9 @@ final class VolcanoShowcase {
     // =====================================================================================
 
     private static void build(ServerLevel level, Stage stage) {
-        for (Entity e : level.getEntitiesOfClass(Entity.class, new AABB(C).inflate(REACH + 8, 80, REACH + 8), e -> !(e instanceof ServerPlayer))) {
+        BlockPos center = c();
+        for (Entity e : level.getEntitiesOfClass(Entity.class, new AABB(center).inflate(REACH + 64, 80, REACH + 64),
+                e -> !(e instanceof ServerPlayer))) {
             e.discard();
         }
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
@@ -360,9 +412,10 @@ final class VolcanoShowcase {
             for (int dz = -REACH; dz <= REACH; dz++) {
                 int top = surface(dx, dz);
                 for (int dy = -4; dy <= 50; dy++) {
-                    pos.set(C.getX() + dx, C.getY() + dy, C.getZ() + dz);
+                    pos.set(X + dx, BASE_Y + dy, Z + dz);
                     BlockState want = dy >= top ? air : dy == top - 1 ? grass : dirt;
-                    if (dy >= top && level.getBlockState(pos).isAir()) {
+                    BlockState old = level.getBlockState(pos);
+                    if (old == want || dy >= top && old.isAir()) {
                         continue;
                     }
                     level.setBlock(pos, want, Block.UPDATE_CLIENTS);
@@ -370,11 +423,11 @@ final class VolcanoShowcase {
             }
         }
         // der Berg
-        SitePiece piece = Volcano.piece(C, SEED);
+        SitePiece piece = Volcano.piece(center, SEED);
         BoundingBox box = piece.getBoundingBox();
         BoundingBox all = new BoundingBox(box.minX(), level.getMinY(), box.minZ(), box.maxX(), level.getMaxY(), box.maxZ());
         piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), RandomSource.create(7), all,
-                ChunkPos.containing(C), C);
+                ChunkPos.containing(center), center);
         stage.crater = Volcano.crater(piece);
         // Gras, ein paar Blumen, grobe Erde (nur auf der Savanne, nicht am Fuß des Bergs)
         RandomSource random = RandomSource.create(5L);
@@ -384,7 +437,7 @@ final class VolcanoShowcase {
                     continue;
                 }
                 int top = surface(dx, dz);
-                BlockPos ground = C.offset(dx, top - 1, dz);
+                BlockPos ground = center.offset(dx, top - 1, dz);
                 if (!level.getBlockState(ground).is(Blocks.GRASS_BLOCK)) {
                     continue;
                 }
@@ -400,25 +453,62 @@ final class VolcanoShowcase {
                 }
             }
         }
-        // Schirmakazien
+        // Schirmakazien – nah und weiter draußen bis zum Horizont
         int[][] trees = {{-45, 20}, {-60, -15}, {-38, -52}, {10, -64}, {48, -42}, {66, 6}, {54, 40}, {-32, 64}, {44, 68}, {-70, 46},
-                {76, -30}, {-22, -78}, {-58, 70}, {70, 64}};
+                {76, -30}, {-22, -78}, {-58, 70}, {70, 64}, {-96, 8}, {-84, 104}, {92, 96}, {104, -60}, {60, -108}, {-60, -104},
+                {-104, -48}, {100, 20}, {-20, 104}, {24, 100}, {-100, 70}};
         for (int i = 0; i < trees.length; i++) {
             int[] t = trees[i];
-            acacia(level, C.offset(t[0], surface(t[0], t[1]), t[1]), 4 + i % 2, Direction.from2DDataValue(i % 4), 1 + i % 2);
+            acacia(level, center.offset(t[0], surface(t[0], t[1]), t[1]), 4 + i % 2, Direction.from2DDataValue(i % 4), 1 + i % 2);
         }
         field(level, false);
     }
 
-    /** Die Höhe des Bodens (der erste freie Block über C) bei (dx, dz): eben, sacht gewellt, zum Rand der Mulde hin ansteigend. */
+    /**
+     * Die Höhe des Bodens (über dem ersten freien Block der Mitte) bei (dx, dz): nahe dem Berg sacht gewellt, ab 60 Blöcken ein Kranz von
+     * Hügeln, der ungleichmäßig ansteigt (mal flach, mal steil, mit Kuppen und Sätteln) und am Rand der Mulde die Leere verdeckt; das Feld
+     * liegt eben.
+     */
     private static int surface(int dx, int dz) {
-        if (Math.abs(dx - (FIELD.getX() - C.getX())) <= 6 && Math.abs(dz - (FIELD.getZ() - C.getZ())) <= 5) {
-            return 0;   // das Feld liegt eben
+        BlockPos field = field();
+        if (Math.abs(dx - (field.getX() - X)) <= 6 && Math.abs(dz - (field.getZ() - Z)) <= 5) {
+            return 0;
         }
         double r = Math.sqrt(dx * dx + dz * dz);
-        double rise = Math.min(12.0, Math.max(0.0, r - 64.0) / 3.2);
-        double wave = Math.sin(dx * 0.071 + 0.4) * Math.cos(dz * 0.063 - 0.9) * 1.3;
-        return (int) Math.round(rise + (r > 40.0 ? wave : 0.0));
+        if (r < 40.0) {
+            return 0;
+        }
+        double fade = Math.min(1.0, (r - 40.0) / 10.0);
+        double wave = (Math.sin(dx * 0.071 + 0.4) * Math.cos(dz * 0.063 - 0.9) * 1.6 + (noise(dx, dz, 9, 3) - 0.5) * 2.0) * fade;
+        double hills = 0.0;
+        if (r > 60.0) {
+            double t = (r - 60.0) / 50.0;
+            hills = Math.pow(t, 1.5) * 24.0 * (0.45 + 1.1 * noise(dx, dz, 26, 1)) + noise(dx, dz, 7, 2) * 3.0 * Math.min(1.0, t * 3.0);
+        }
+        return (int) Math.round(Math.min(30.0, hills) + wave);
+    }
+
+    /** Weiches Rauschen (0 bis 1) mit Gitterweite {@code cell}. */
+    private static double noise(int x, int z, int cell, int salt) {
+        int x0 = Math.floorDiv(x, cell);
+        int z0 = Math.floorDiv(z, cell);
+        double fx = (x - x0 * cell) / (double) cell;
+        double fz = (z - z0 * cell) / (double) cell;
+        fx = fx * fx * (3.0 - 2.0 * fx);
+        fz = fz * fz * (3.0 - 2.0 * fz);
+        double a = hash(x0, z0, salt);
+        double b = hash(x0 + 1, z0, salt);
+        double c = hash(x0, z0 + 1, salt);
+        double d = hash(x0 + 1, z0 + 1, salt);
+        return (a + (b - a) * fx) + ((c + (d - c) * fx) - (a + (b - a) * fx)) * fz;
+    }
+
+    private static double hash(int x, int z, int salt) {
+        long h = x * 0x9E3779B97F4A7C15L ^ z * 0xC2B2AE3D27D4EB4FL ^ salt * 0x165667B19E3779F9L;
+        h ^= h >>> 31;
+        h *= 0xBF58476D1CE4E5B9L;
+        h ^= h >>> 29;
+        return (h >>> 11) / (double) (1L << 53);
     }
 
     private static void tall(ServerLevel level, BlockPos pos, Block block) {
@@ -465,17 +555,18 @@ final class VolcanoShowcase {
     /** Das Weizenfeld: sieben mal fünf Beete um einen Wassergraben, junger Weizen (zur Probe der Asche wieder jung). */
     private static void field(ServerLevel level, boolean young) {
         RandomSource random = RandomSource.create(9L);
+        BlockPos field = field();
         for (int x = -3; x <= 3; x++) {
             for (int z = -2; z <= 2; z++) {
-                BlockPos ground = FIELD.offset(x, -1, z);
-                level.setBlock(FIELD.offset(x, 0, z), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                BlockPos ground = field.offset(x, -1, z);
+                level.setBlock(field.offset(x, 0, z), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
                 if (z == 0) {
                     level.setBlock(ground, Blocks.WATER.defaultBlockState(), Block.UPDATE_CLIENTS);
                     continue;
                 }
                 level.setBlock(ground, Blocks.FARMLAND.defaultBlockState().setValue(FarmlandBlock.MOISTURE, 7), Block.UPDATE_CLIENTS);
                 int age = young ? 1 + random.nextInt(2) : 1 + random.nextInt(3);
-                level.setBlock(FIELD.offset(x, 0, z), Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, age), Block.UPDATE_CLIENTS);
+                level.setBlock(field.offset(x, 0, z), Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, age), Block.UPDATE_CLIENTS);
             }
         }
     }

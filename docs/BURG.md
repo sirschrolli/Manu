@@ -1422,3 +1422,53 @@ Spieltests `eclipse_schedule` (nur an Neumondtagen, nicht vor Tag 10, gut ein Vi
 und nachher nichts, halb verdeckt, eine Stunde ganz, symmetrisch, das Licht sinkt spät), `eclipse_world` (mit herbeigerufener Finsternis
 und Testuhr: Himmelslicht wie nachts, Untote brennen nicht, Sterne, draußen dunkel, kein Schlaf, nicht im Nether, danach wie vorher)
 und `eclipse_awaken` (Monster erwachen 16–32 Blöcke weit, wenn Monster erscheinen dürfen). Vorführung: `finsternis`.
+
+## Vulkanausbruch (3.7.1)
+
+**Der Berg** (`worldgen/site/Volcano`, Bauwerk `volcano`, `SiteKind.VOLCANO`): in Aschefeldern, Badlands, zerklüfteten Badlands,
+Savanne, Savannenhochebene und zerzauster Savanne, gestreut im Raster 24/8 (verbreitert 38/17 Chunks, mit der Sperrzone um die
+Königsburgen). `Kit.land` will ebenes Land: im Umkreis 24 höchstens 12 Blöcke Höhenunterschied, kein Wasser. Ein Kegel mit
+Halbmesser 32 und dem Kraterrand in 30 Blöcken Höhe; das Profil ist hohl wie bei einem Schichtvulkan (`H · ((R − d) / (R − RIM))^1,6`,
+oben steil, unten flach auslaufend), der Abstand d mit weichem Rauschen verzogen, der Grat mit Zacken aus Rauschen (ein paar Blöcke
+breit, keine Nadeln), die Flanken wellig. Innen Vulkangestein mit Basalt und Schwarzstein; im Krater (Halbmesser 9) ein Lavasee
+(Halbmesser 5, auf Magma), die Kraterwand nah am See glühend, drei Schlote (Glutspalten) im obersten Block der Kraterwand – vom See
+aus der erste Block, der keine Lava ist. Drei erkaltete Lavaströme schlängeln sich hinab (oben glühendes Gestein und Magma, unten
+Basalt mit glühenden Rissen und Schwarzstein), die Flanken fleckig aus Asche (mit Ascheschichten), Gestein, Bruchstein und Basalt,
+dazu Felsbrocken; am Fuß (8 Blöcke) verbrannte Erde, grobe Erde und Asche unter Ascheschichten und neun verkohlte Bäume. Wo das Land
+schon höher ist als der Berg, bleibt es. `Volcano.crater` ist die Mitte des Lavasees.
+
+**Wann** (`volcano/Volcanoes`): Die Krater bei den Spielern sucht der Server alle zehn Sekunden in den geladenen Chunks (zehn um jeden
+Spieler, `getStartForStructure`). `start(samen, krater, tag)` streut aus Samen, Krater und Tag jeden fünften Tag (ab dem zweiten)
+eine Startzeit zwischen 1000 und 19000 (7 Uhr morgens bis 1 Uhr nachts). Ein Ausbruch dauert 2400 Takte – 400 Grollen, 1600 Ausbruch,
+400 Abklingen – und läuft alle zwei Takte, aber nur, wenn ein Spieler keine 160 Blöcke entfernt ist; steht die Uhr (`advance_time`
+aus), steht auch er (sonst flöge alle zwei Takte eine Bombe). `/kaw ausbruch` ruft beim nächsten bekannten Krater einen herbei.
+
+**Der Lauf.** Grollen: die Meldung „Der Berg grollt …“, das tiefe Grollen der Basaltdeltas, Rauch, und die Erde bebt
+(`VolcanoShakePayload` an die Spieler bis 96 Blöcke, je ferner, desto schwächer; im Spiel zittert die Kamera um gut ein Grad und klingt
+ab). Ausbruch: Titel „Vulkanausbruch“, ein Knall, starkes Beben; Lavaspritzer, ein Strahl aus Flammen und eine Rauchsäule (einzelne
+Teilchen des Signalfeuers mit einer Geschwindigkeit nach oben – mit einer Anzahl über null bekämen sie zufällige Richtungen und
+schwebten nur im Krater); alle halbe Sekunde eine Lavabombe, auf dem Höhepunkt manchmal zwei; alle vier Takte fünf Flecken Asche
+(8 bis 60 Blöcke weit, gleichmäßig über die Fläche): auf natürlichen festen Boden frische Asche, auf ein Feld Dünger; um jeden Spieler
+in der Nähe fallen Aschenflocken. Abklingen: dünnerer Rauch, dann „Der Vulkan verstummt …“ und für jeden Zeugen des Ausbruchs, der
+noch lebt, `adventure/eruption`.
+
+**Die Lavabombe** (`LavaBombEntity`, wird nicht gespeichert): ein festgelegter Bogen wie beim Meteoriten – geradeaus vom Krater zum Ziel
+(10 bis 40 Blöcke weit, auf der Höhenkarte) und ein Bogen nach oben (14 bis 38 Blöcke), 34 bis 80 Takte; im Spiel ein sich
+überschlagender Brocken glühendes Vulkangestein mit Feuerfahne (`VolcanoClient.LavaBombRenderer`). Beim Aufschlag zischt sie im Wasser
+nur. Sonst birst sie (Stärke 1,6, ohne Blöcke zu zerstören), natürlicher Boden darunter wird glühendes Gestein oder Magma, und ringsum
+brennt es kurz – nur auf kahlem Gestein und Asche, nicht auf Gras (sonst stünde gleich die Savanne in Flammen) und nicht auf Magma
+oder glühendem Gestein (darauf erlischt ein Feuer nie).
+
+**Die Asche** (`FreshAshBlock`): ein Belag, ein Pixel hoch, als Hauch mit Lücken gezeichnet (Gras und Gestein scheinen durch) und
+zufällig gedreht. Nach vier Zufallstakten – ein paar Minuten – sinkt sie ein (`bloom`): Erde, grobe, wurzelige und verbrannte Erde
+werden Gras, und auf Gras wachsen Halme (42 %), Farne (8 %) oder Blumen (35 %: Mohn, Löwenzahn, Kornblume, Margerite,
+Porzellansternchen, Zierlauch, rote und orange Tulpe); auf Sand und Stein verweht sie. Ohne festen Halt fällt sie. Abgebaut gibt sie
+jedes zweite Mal Vulkanasche (`VolcanicAshItem`, ein `BoneMealItem`: sie düngt wie Knochenmehl; in der Hand ein plastisches Häufchen
+mit Keimling).
+
+Erfolge `adventure/volcano` (den Vulkan finden), `adventure/eruption` (einen Ausbruch aus der Nähe überstehen) und
+`adventure/volcanic_ash`. Spieltests `volcano_schedule` (nicht vor dem zweiten Tag, etwa jeder fünfte, ganz innerhalb eines Tages,
+der Lauf nach der Uhr und auf Befehl), `volcano_bomb` (Gras glüht, Bretter und Wasser nicht, kein Feuer im Gras, der Flug endet am
+Ziel), `volcano_ash` (vier Zufallstakte, Gras und Blumen auf Erde und verbrannter Erde, auf Sand nichts, ohne Halt fort, Vulkanasche
+als Dünger) und `volcano_site` (fern gebaut: Lavasee, der nicht ausläuft, Kraterrand, Schlote; ein Ausbruch mit Zeugen – Bomben,
+Asche, der Erfolg). Vorführung: `vulkan` (in einer echten Welt; `vulkan_suche` zeigt den nächsten Vulkan von allen Seiten).

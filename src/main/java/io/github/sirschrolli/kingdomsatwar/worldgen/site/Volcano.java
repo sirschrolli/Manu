@@ -15,7 +15,8 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
 /**
- * Der Vulkan (seit 3.7.1): ein einzelner Kegelberg aus Vulkangestein in den Aschefeldern, auf den Tafelbergen und Savannenhochebenen –
+ * Der Vulkan (seit 3.7.1): ein einzelner Kegelberg aus Vulkangestein in den Aschefeldern, auf den Tafelbergen, in der Savanne und auf
+ * ihren Hochebenen –
  * gut 30 Blöcke hoch und unten 65 Blöcke breit, oben ein Krater mit einem Lavasee, aus dessen Rand Schlote rauchen. An den Flanken Asche, Gestein und Basalt,
  * drei erkaltete Lavaströme mit glühenden Rissen, Felsbrocken; am Fuß verbrannte Erde unter einer Ascheschicht und verkohlte Bäume. Ab und
  * zu bricht er aus ({@link io.github.sirschrolli.kingdomsatwar.volcano.Volcanoes}).
