@@ -45,13 +45,15 @@ final class VoiceGameTests {
             ModGameTests.TEST_FUNCTIONS.register("voices_fury", () -> VoiceGameTests::fury);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MONSTERS =
             ModGameTests.TEST_FUNCTIONS.register("voices_monsters", () -> VoiceGameTests::monsters);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPELLS =
+            ModGameTests.TEST_FUNCTIONS.register("voices_spells", () -> VoiceGameTests::spells);
 
     private VoiceGameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(OWN, WILD, FOLK, DRAGONS, MAGES, FURY, MONSTERS)) {
+        for (var test : List.of(OWN, WILD, FOLK, DRAGONS, MAGES, FURY, MONSTERS, SPELLS)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 100, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -275,6 +277,39 @@ final class VoiceGameTests {
                 new Fall(ModEntities.BRASS_SENTINEL, "brass_sentinel", false), new Fall(ModEntities.SLAG_GOLEM, "slag_golem", true),
                 new Fall(ModEntities.RUNE_WARDEN, "rune_warden", false), new Fall(ModEntities.HAMMER_THRALL, "hammer_thrall", true),
                 new Fall(ModEntities.GORRAK, "gorrak", false), new Fall(ModEntities.DUNGEON_MASTER, "dungeon_master", false)));
+    }
+
+    /**
+     * Seit 4.0.9: Wer bis dahin mit der Stimme des Illager-Magiers zauberte – Malachor, Manuel, der Knochenrufer, der Gruftkönig,
+     * der Sandpharao, der Schattenarchivar –, ruft und beschwört mit seiner eigenen („entity.&lt;wesen&gt;.cast“, „.chant“); die
+     * eigenen Monster der Mod rufen im Kampf mit ihrer eigenen Stimme, die übrigen Familien (sie treten an die Stelle der Wesen
+     * von Minecraft) behalten deren Laute.
+     */
+    private static void spells(GameTestHelper helper) {
+        for (var sound : List.of(io.github.sirschrolli.kingdomsatwar.registry.ModSounds.NECROMANCER_CAST,
+                io.github.sirschrolli.kingdomsatwar.registry.ModSounds.NECROMANCER_CHANT,
+                io.github.sirschrolli.kingdomsatwar.registry.ModSounds.DUNGEON_MASTER_CAST,
+                io.github.sirschrolli.kingdomsatwar.registry.ModSounds.DUNGEON_MASTER_CHANT,
+                io.github.sirschrolli.kingdomsatwar.registry.ModSounds.BONE_CALLER_CAST,
+                io.github.sirschrolli.kingdomsatwar.registry.ModSounds.BONE_CALLER_CHANT,
+                io.github.sirschrolli.kingdomsatwar.registry.ModSounds.CRYPT_KING_CHANT,
+                io.github.sirschrolli.kingdomsatwar.registry.ModSounds.SAND_PHARAOH_CAST,
+                io.github.sirschrolli.kingdomsatwar.registry.ModSounds.SAND_PHARAOH_CHANT,
+                io.github.sirschrolli.kingdomsatwar.registry.ModSounds.SHADOW_ARCHIVIST_CAST,
+                io.github.sirschrolli.kingdomsatwar.registry.ModSounds.SHADOW_ARCHIVIST_CHANT)) {
+            SoundEvent event = sound.get();
+            helper.assertTrue(KingdomsAtWar.MODID.equals(event.location().getNamespace()), "kein eigener Zauberklang: " + event.location());
+            helper.assertTrue(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.containsKey(event.location()),
+                    "Zauberklang nicht angemeldet: " + event.location());
+        }
+        var families = io.github.sirschrolli.kingdomsatwar.entity.combat.Family.values();
+        for (var family : families) {
+            boolean eigen = family.ordinal() >= io.github.sirschrolli.kingdomsatwar.entity.combat.Family.WERWOLF.ordinal();
+            helper.assertTrue(family.own() == eigen, family + ": eigene Stimme falsch zugeordnet");
+        }
+        helper.assertTrue(io.github.sirschrolli.kingdomsatwar.entity.combat.Family.BANDIT.own()
+                && !io.github.sirschrolli.kingdomsatwar.entity.combat.Family.UNTOTE.own(), "Banditen und Wiedergänger falsch zugeordnet");
+        helper.succeed();
     }
 
     private static void pruefeAlle(GameTestHelper helper, List<Fall> faelle) {

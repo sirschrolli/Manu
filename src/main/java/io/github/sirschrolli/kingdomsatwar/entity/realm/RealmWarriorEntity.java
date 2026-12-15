@@ -1079,7 +1079,7 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
             this.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 400, 0));
             this.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 400, 0));
             this.playSound(SoundEvents.GENERIC_DRINK.value(), 1.0f, 0.9f);
-            this.playSound(SoundEvents.RAVAGER_ROAR, 0.6f, 1.4f);
+            this.playSound(ModSounds.SOLDIER_WARCRY.get(), 0.9f, 1.0f);     // seit 4.0.9 sein Kampfschrei statt des Verwüsters
         }
     }
 

@@ -3523,6 +3523,36 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.bone_caller.ambient"
   },
+  "entity.bone_caller.cast": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/voice/bone_caller_cast1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/voice/bone_caller_cast2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/voice/bone_caller_cast3",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.bone_caller.cast"
+  },
+  "entity.bone_caller.chant": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/voice/bone_caller_chant1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/voice/bone_caller_chant2",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.bone_caller.chant"
+  },
   "entity.bone_caller.death": {
     "sounds": [
       {
@@ -4529,6 +4559,19 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.crypt_king.ambient"
   },
+  "entity.crypt_king.chant": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/voice/crypt_king_chant1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/voice/crypt_king_chant2",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.crypt_king.chant"
+  },
   "entity.crypt_king.death": {
     "sounds": [
       {
@@ -5245,6 +5288,36 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.dungeon_master.ambient"
+  },
+  "entity.dungeon_master.cast": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/voice/dungeon_master_cast1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/voice/dungeon_master_cast2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/voice/dungeon_master_cast3",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.dungeon_master.cast"
+  },
+  "entity.dungeon_master.chant": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/voice/dungeon_master_chant1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/voice/dungeon_master_chant2",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.dungeon_master.chant"
   },
   "entity.dungeon_master.death": {
     "sounds": [
@@ -10429,6 +10502,36 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.necromancer.ambient"
   },
+  "entity.necromancer.cast": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/voice/necromancer_cast1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/voice/necromancer_cast2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/voice/necromancer_cast3",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.necromancer.cast"
+  },
+  "entity.necromancer.chant": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/voice/necromancer_chant1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/voice/necromancer_chant2",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.necromancer.chant"
+  },
   "entity.necromancer.death": {
     "sounds": [
       {
@@ -12071,6 +12174,36 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.sand_pharaoh.ambient"
   },
+  "entity.sand_pharaoh.cast": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/voice/sand_pharaoh_cast1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/voice/sand_pharaoh_cast2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/voice/sand_pharaoh_cast3",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.sand_pharaoh.cast"
+  },
+  "entity.sand_pharaoh.chant": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/voice/sand_pharaoh_chant1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/voice/sand_pharaoh_chant2",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.sand_pharaoh.chant"
+  },
   "entity.sand_pharaoh.death": {
     "sounds": [
       {
@@ -13115,6 +13248,36 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.shadow_archivist.ambient"
+  },
+  "entity.shadow_archivist.cast": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/voice/shadow_archivist_cast1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/voice/shadow_archivist_cast2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/voice/shadow_archivist_cast3",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.shadow_archivist.cast"
+  },
+  "entity.shadow_archivist.chant": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/voice/shadow_archivist_chant1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/voice/shadow_archivist_chant2",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.shadow_archivist.chant"
   },
   "entity.shadow_archivist.death": {
     "sounds": [

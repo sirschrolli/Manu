@@ -114,11 +114,14 @@ public final class SpecialMoves {
                 case BORSTLING -> sound = SoundEvents.PIGLIN_ANGRY;
                 case HUENE -> sound = SoundEvents.PIGLIN_BRUTE_ANGRY;
                 case KEILER -> sound = mob instanceof Moderkeiler ? SoundEvents.ZOGLIN_ANGRY : SoundEvents.HOGLIN_ANGRY;
-                case BANDIT -> sound = SoundEvents.PILLAGER_CELEBRATE;
+                // Banditen und die übrigen eigenen Monster seit 4.0.9 mit ihrer eigenen Stimme (bis dahin Plünderer und Verwüster)
+                case BANDIT -> {
+                    sound = io.github.sirschrolli.kingdomsatwar.registry.ModSounds.BANDIT_AMBIENT.get();
+                    pitch = 0.95f;
+                }
                 default -> {
                     mob.playAmbientSound();
-                    sound = SoundEvents.RAVAGER_ROAR;
-                    pitch = 1.5f;
+                    return;
                 }
             }
             f.sound(sound, 2.2f, pitch);

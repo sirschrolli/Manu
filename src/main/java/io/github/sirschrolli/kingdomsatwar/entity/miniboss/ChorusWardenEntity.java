@@ -33,8 +33,6 @@ public class ChorusWardenEntity extends RealmBossEntity {
     public static final float MAX_HEALTH = 180.0f;
     public static final float SCALE = 1.2f;
     public static final int CHORUS = 0xC77DFF;
-    private static final RealmArts.Look PHASE = new RealmArts.Look(CHORUS, ParticleTypes.REVERSE_PORTAL, SoundEvents.ENDERMAN_STARE,
-            SoundEvents.ENDERMAN_TELEPORT, 0.8f);
     private static final RealmArts.Look BLOOM = new RealmArts.Look(0xE07AFF, ParticleTypes.PORTAL, SoundEvents.CHORUS_FLOWER_GROW,
             SoundEvents.CHORUS_FRUIT_TELEPORT, 0.7f);
 
@@ -44,7 +42,11 @@ public class ChorusWardenEntity extends RealmBossEntity {
 
     @Override
     protected void arts(MiniBossCore core) {
-        core.special(new RealmArts.Blink("phase", this, PHASE, 10.0f, 5, 90, 40, false, RealmArts.OnHit.effect(MobEffects.LEVITATION, 30, 1)))
+        // vor dem Sprung seit 4.0.9 sein eigener Schrei (bis dahin das Starren der Endermen); erst hier, wenn die Klänge sicher
+        // angemeldet sind
+        RealmArts.Look phase = new RealmArts.Look(CHORUS, ParticleTypes.REVERSE_PORTAL, ModSounds.CHORUS_WARDEN_SCREAM.get(),
+                SoundEvents.ENDERMAN_TELEPORT, 0.9f);
+        core.special(new RealmArts.Blink("phase", this, phase, 10.0f, 5, 90, 40, false, RealmArts.OnHit.effect(MobEffects.LEVITATION, 30, 1)))
                 .special(new RealmArts.Rift("hedge", this, BLOOM, SpellFxEntity.Kind.CRYSTAL, CHORUS, 0.9f, 7, 8.0f, 4, 130, 40, false,
                         RealmArts.OnHit.effect(MobEffects.LEVITATION, 25, 0)))
                 .special(new RealmArts.Barrage("blossoms", this, BLOOM, SpellFxEntity.Kind.PILLAR, 4, 4.0, 1.8, 22, 7.0f, 4, 120, 40, false,

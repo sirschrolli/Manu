@@ -36,10 +36,6 @@ public class ShadowArchivistEntity extends RealmBossEntity implements UmbrerLike
     public static final float MAX_HEALTH = 170.0f;
     public static final float SCALE = 1.3f;
     public static final int INK = 0x8A5CFF;
-    private static final RealmArts.Look CURSE = new RealmArts.Look(INK, ParticleTypes.ENCHANT, SoundEvents.EVOKER_PREPARE_ATTACK,
-            SoundEvents.EVOKER_CAST_SPELL, 0.7f);
-    private static final RealmArts.Look SHADOW = new RealmArts.Look(0x3A1E6A, ParticleTypes.SQUID_INK, SoundEvents.ILLUSIONER_PREPARE_BLINDNESS,
-            SoundEvents.SCULK_SHRIEKER_SHRIEK, 0.8f);
 
     public ShadowArchivistEntity(EntityType<? extends ShadowArchivistEntity> type, Level level) {
         super(type, level, BossEvent.BossBarColor.PURPLE);
@@ -47,12 +43,20 @@ public class ShadowArchivistEntity extends RealmBossEntity implements UmbrerLike
 
     @Override
     protected void arts(MiniBossCore core) {
-        core.special(new RealmArts.Barrage("pages", this, CURSE, SpellFxEntity.Kind.PILLAR, 5, 4.5, 1.6, 22, 6.0f, 5, 100, 40, false,
+        // seit 4.0.9 flüstert er seine Zauber selbst (bis dahin Illager-Magier und Illusionist); erst hier, wenn die Klänge sicher
+        // angemeldet sind – die Seiten schlagen bei jeder Säule auf, sein Zauberruf schließt den Wirbel
+        RealmArts.Look pages = new RealmArts.Look(INK, ParticleTypes.ENCHANT, ModSounds.SHADOW_ARCHIVIST_CHANT.get(),
+                SoundEvents.BOOK_PAGE_TURN, 1.0f);
+        RealmArts.Look curse = new RealmArts.Look(INK, ParticleTypes.ENCHANT, ModSounds.SHADOW_ARCHIVIST_CHANT.get(),
+                ModSounds.SHADOW_ARCHIVIST_CAST.get(), 1.0f);
+        RealmArts.Look shadow = new RealmArts.Look(0x3A1E6A, ParticleTypes.SQUID_INK, ModSounds.SHADOW_ARCHIVIST_CHANT.get(),
+                SoundEvents.SCULK_SHRIEKER_SHRIEK, 1.0f);
+        core.special(new RealmArts.Barrage("pages", this, pages, SpellFxEntity.Kind.PILLAR, 5, 4.5, 1.6, 22, 6.0f, 5, 100, 40, false,
                         RealmArts.OnHit.effect(MobEffects.BLINDNESS, 40, 0)))
-                .special(new RealmArts.Bind("shackle", this, SHADOW, SpellFxEntity.Kind.PRISON, 18, 50, 4.0f, 4, 150, 50, false,
+                .special(new RealmArts.Bind("shackle", this, shadow, SpellFxEntity.Kind.PRISON, 18, 50, 4.0f, 4, 150, 50, false,
                         RealmArts.OnHit.effect(MobEffects.DARKNESS, 80, 0)))
-                .special(new RealmArts.Nova("whirl", this, CURSE, 5.0, 18, 8.0f, 1.1, 4, 120, 40, false, RealmArts.OnHit.NONE))
-                .special(new RealmArts.Summon("readers", this, SHADOW, ModEntities.SHADE_STALKER::get, 2, 3, 26, 3, 320, 80, true, minion -> {}));
+                .special(new RealmArts.Nova("whirl", this, curse, 5.0, 18, 8.0f, 1.1, 4, 120, 40, false, RealmArts.OnHit.NONE))
+                .special(new RealmArts.Summon("readers", this, shadow, ModEntities.SHADE_STALKER::get, 2, 3, 26, 3, 320, 80, true, minion -> {}));
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -116,8 +120,7 @@ public class ShadowArchivistEntity extends RealmBossEntity implements UmbrerLike
     @Override
     public void onWake(ServerLevel level, @Nullable LivingEntity cause) {
         this.core.sound(SoundEvents.BOOK_PAGE_TURN, 2.6f, 0.5f);
-        this.core.sound(ModSounds.SHADOW_ARCHIVIST.ambient().get(), 2.2f, 0.9f);
-        this.core.sound(SoundEvents.EVOKER_PREPARE_SUMMON, 1.6f, 0.6f);
+        this.core.sound(ModSounds.SHADOW_ARCHIVIST_CHANT.get(), 2.2f, 1.0f);
         level.sendParticles(ParticleTypes.ENCHANT, this.getX(), this.getY(0.6), this.getZ(), 120, 1.2, 1.2, 1.2, 0.6);
     }
 

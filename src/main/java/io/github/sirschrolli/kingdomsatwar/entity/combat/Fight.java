@@ -356,7 +356,9 @@ public final class Fight {
             level.sendParticles(new DustParticleOptions(0xE01818, 1.6f), p.x, p.y + this.mob.getBbHeight() * 0.5, p.z, 26,
                     this.mob.getBbWidth() * 0.6, this.mob.getBbHeight() * 0.4, this.mob.getBbWidth() * 0.6, 0.0);
             this.mob.playAmbientSound();
-            this.sound(SoundEvents.RAVAGER_ROAR, 0.6f, 1.6f + this.random().nextFloat() * 0.2f);
+            if (!this.family.own()) {      // die eigenen Monster rasen seit 4.0.9 nur mit ihrer eigenen Stimme
+                this.sound(SoundEvents.RAVAGER_ROAR, 0.6f, 1.6f + this.random().nextFloat() * 0.2f);
+            }
             this.global = Math.min(this.global, 10);
         }
     }

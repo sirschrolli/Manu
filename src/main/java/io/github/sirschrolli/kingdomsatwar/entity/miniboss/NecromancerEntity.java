@@ -554,7 +554,8 @@ public class NecromancerEntity extends Monster implements MiniBoss {
         public void start(ServerLevel level, LivingEntity target) {
             NecromancerEntity self = NecromancerEntity.this;
             self.setCastPose(POSE_RAISE);
-            self.core.sound(SoundEvents.EVOKER_PREPARE_SUMMON, 2.0f, 0.6f);
+            // seit 4.0.9 mit seiner eigenen Stimme (bis dahin die des Illager-Magiers)
+            self.core.sound(ModSounds.NECROMANCER_CHANT.get(), 2.0f, 1.0f);
             self.core.sound(SoundEvents.SOUL_ESCAPE.value(), 2.0f, 0.5f);
             SpellFxEntity.create(level, SpellFxEntity.Kind.CAST_CIRCLE, self.position().add(0.0, 0.03, 0.0), null, GREEN, CALL + 6, 1.8f)
                     .param(1.0f).spawn();
@@ -662,7 +663,7 @@ public class NecromancerEntity extends Monster implements MiniBoss {
         @Override
         public void start(ServerLevel level, LivingEntity target) {
             NecromancerEntity.this.setCastPose(POSE_CAST);
-            NecromancerEntity.this.core.sound(SoundEvents.EVOKER_PREPARE_ATTACK, 1.8f, 0.7f);
+            NecromancerEntity.this.core.sound(ModSounds.NECROMANCER_CAST.get(), 1.8f, 1.0f);
         }
 
         @Override
@@ -680,8 +681,8 @@ public class NecromancerEntity extends Monster implements MiniBoss {
                 Vec3 dir = aim.subtract(from).normalize();
                 MonsterShot.shoot(level, self, MonsterShot.Kind.NECRO, from.add(dir.scale(0.3)), dir.scale(0.85),
                         self.isEnraged() ? BOLT_DAMAGE + 1.0f : BOLT_DAMAGE);
-                self.core.sound(SoundEvents.EVOKER_CAST_SPELL, 1.6f, 0.8f + t * 0.01f);
-                self.core.sound(SoundEvents.SOUL_ESCAPE.value(), 1.4f, 1.2f);
+                // (der Zauberruf kam schon beim Ausholen – jeder Blitz nur mit dem Seufzen der Seelen)
+                self.core.sound(SoundEvents.SOUL_ESCAPE.value(), 1.6f, 1.1f + t * 0.01f);
             }
         }
 
@@ -711,7 +712,7 @@ public class NecromancerEntity extends Monster implements MiniBoss {
             this.spot = target.position();
             SpellFxEntity.create(level, SpellFxEntity.Kind.CIRCLE, this.spot.add(0.0, 0.03, 0.0), null, GREEN, GRASP_WINDUP, (float) GRASP_RADIUS)
                     .spawn();
-            self.core.sound(SoundEvents.EVOKER_PREPARE_ATTACK, 1.6f, 0.5f);
+            self.core.sound(ModSounds.NECROMANCER_CAST.get(), 1.6f, 0.9f);
             level.playSound(null, this.spot.x, this.spot.y, this.spot.z, SoundEvents.WARDEN_DIG, net.minecraft.sounds.SoundSource.HOSTILE, 1.0f, 1.3f);
         }
 

@@ -335,8 +335,8 @@ public class CryptKingEntity extends AbstractSkeleton implements MiniBoss {
         public void start(ServerLevel level, LivingEntity target) {
             CryptKingEntity king = CryptKingEntity.this;
             king.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-            king.core.sound(SoundEvents.EVOKER_PREPARE_SUMMON, 1.6f, 0.55f);
-            king.core.sound(ModSounds.CRYPT_KING.ambient().get(), 2.0f, 0.8f);
+            // seit 4.0.9 beschwört er mit seiner eigenen Stimme (bis dahin der Illager-Magier unter seinem Raunen)
+            king.core.sound(ModSounds.CRYPT_KING_CHANT.get(), 2.0f, 1.0f);
             this.spots.clear();
             int n = Math.min(king.isEnraged() ? 3 : 2, MAX_GUARDS - king.core.minionCount(level));
             RandomSource random = king.getRandom();

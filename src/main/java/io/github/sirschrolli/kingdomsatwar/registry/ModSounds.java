@@ -890,6 +890,20 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> MIRROR_IMAGE_HURT = register("entity.mirror_image.hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> MIRROR_IMAGE_DEATH = register("entity.mirror_image.death");
 
+    // ---------------------------------------------------------------- Zauberstimmen (4.0.9)
+    // Zauberrufe und Beschwörungen mit der eigenen Stimme (tools/audio/spell_voices.py) – bis 4.0.8 die des Illager-Magiers
+    public static final DeferredHolder<SoundEvent, SoundEvent> NECROMANCER_CAST = register("entity.necromancer.cast");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NECROMANCER_CHANT = register("entity.necromancer.chant");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DUNGEON_MASTER_CAST = register("entity.dungeon_master.cast");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DUNGEON_MASTER_CHANT = register("entity.dungeon_master.chant");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BONE_CALLER_CAST = register("entity.bone_caller.cast");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BONE_CALLER_CHANT = register("entity.bone_caller.chant");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CRYPT_KING_CHANT = register("entity.crypt_king.chant");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SAND_PHARAOH_CAST = register("entity.sand_pharaoh.cast");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SAND_PHARAOH_CHANT = register("entity.sand_pharaoh.chant");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHADOW_ARCHIVIST_CAST = register("entity.shadow_archivist.cast");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHADOW_ARCHIVIST_CHANT = register("entity.shadow_archivist.chant");
+
     // ---------------------------------------------------------------- Drachen nach Element (4.0.5)
     /**
      * Die Stimme eines Drachen nach seinem Element: Ruhe, Schmerz, Tod und das Gebrüll („entity.&lt;element&gt;_dragon.*“) – für

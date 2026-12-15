@@ -373,7 +373,8 @@ public final class DungeonTraps {
                 case SUNKEN -> SoundEvents.FIRE_EXTINGUISH;
                 case CRYPT -> SoundEvents.SOUL_ESCAPE.value();
                 case TOMB -> SoundEvents.SAND_BREAK;
-                case NEST -> SoundEvents.SPIDER_AMBIENT;
+                // im Nest zischen seit 4.0.9 die Spinnlinge der Mod (bis dahin die Spinne von Minecraft)
+                case NEST -> io.github.sirschrolli.kingdomsatwar.registry.ModSounds.SPIDERLING.ambient().get();
                 case FUNGAL -> SoundEvents.PUFFER_FISH_BLOW_OUT;
                 case CLOCKWORK -> SoundEvents.LAVA_EXTINGUISH;
             };

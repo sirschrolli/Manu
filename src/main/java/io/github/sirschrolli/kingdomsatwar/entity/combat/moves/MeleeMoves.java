@@ -194,7 +194,9 @@ public final class MeleeMoves {
         @Override
         public void begin(Fight f) {
             f.mob.playAmbientSound();
-            f.sound(SoundEvents.RAVAGER_ATTACK, 0.5f, 1.4f);
+            if (!f.family.own()) {         // die eigenen Monster seit 4.0.9 nur mit ihrer eigenen Stimme
+                f.sound(SoundEvents.RAVAGER_ATTACK, 0.5f, 1.4f);
+            }
         }
 
         @Override
@@ -513,7 +515,12 @@ public final class MeleeMoves {
 
         @Override
         public void begin(Fight f) {
-            f.sound(SoundEvents.SPIDER_AMBIENT, 0.9f, 1.5f);
+            // Lindwurm und Kristallkriecher zischen seit 4.0.9 mit ihrer eigenen Stimme, die Spinnen behalten die von Minecraft
+            if (f.family.own()) {
+                f.mob.playAmbientSound();
+            } else {
+                f.sound(SoundEvents.SPIDER_AMBIENT, 0.9f, 1.5f);
+            }
         }
 
         @Override
@@ -537,7 +544,9 @@ public final class MeleeMoves {
                 }
                 f.level().sendParticles(new DustParticleOptions(0x58C030, 1.0f), victim.getX(), victim.getY() + victim.getBbHeight() * 0.5,
                         victim.getZ(), 8, 0.25, 0.25, 0.25, 0.0);
-                f.sound(SoundEvents.SPIDER_HURT, 0.6f, 1.6f);
+                if (!f.family.own()) {
+                    f.sound(SoundEvents.SPIDER_HURT, 0.6f, 1.6f);
+                }
             }
             return false;
         }

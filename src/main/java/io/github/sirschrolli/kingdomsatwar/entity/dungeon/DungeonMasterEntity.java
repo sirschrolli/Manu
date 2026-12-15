@@ -281,8 +281,7 @@ public class DungeonMasterEntity extends Monster implements io.github.sirschroll
         this.cooldown = 30;
         this.setHealth(this.getMaxHealth());
         this.begin(Attack.LAUGH);
-        laugh(level, this.position());
-        level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.EVOKER_PREPARE_SUMMON, SoundSource.HOSTILE, 1.6f, 0.7f);
+        laugh(level, this.position());     // (seit 4.0.9 nur sein Lachen, ohne den Illager-Magier darunter)
         level.sendParticles(VIOLET, this.getX(), this.getY(1.0), this.getZ(), 80, 1.2, 1.2, 1.2, 0.04);
         this.say(level, Component.translatable("message.kingdomsatwar.dungeon_master.challenge"));
         DungeonWorlds.Dungeon dungeon = this.dungeon(level);
@@ -818,7 +817,7 @@ public class DungeonMasterEntity extends Monster implements io.github.sirschroll
                     this.circles.add(Vec3.atBottomCenterOf(ground));
                 }
             }
-            level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.EVOKER_PREPARE_SUMMON, SoundSource.HOSTILE, 1.6f, 0.8f);
+            level.playSound(null, this.getX(), this.getY(), this.getZ(), ModSounds.DUNGEON_MASTER_CHANT.get(), SoundSource.HOSTILE, 1.6f, 1.0f);
         }
         if (t > 4 && t < 30 && t % 3 == 0) {
             for (Vec3 c : this.circles) {
@@ -840,7 +839,7 @@ public class DungeonMasterEntity extends Monster implements io.github.sirschroll
                 level.addFreshEntity(mob);
                 level.sendParticles(SMOKE, c.x, c.y + 0.6, c.z, 24, 0.3, 0.6, 0.3, 0.02);
             }
-            level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.EVOKER_CAST_SPELL, SoundSource.HOSTILE, 1.6f, 0.7f);
+            level.playSound(null, this.getX(), this.getY(), this.getZ(), ModSounds.DUNGEON_MASTER_CAST.get(), SoundSource.HOSTILE, 1.6f, 1.0f);
         }
         if (t >= 38) {
             this.end();
@@ -864,7 +863,7 @@ public class DungeonMasterEntity extends Monster implements io.github.sirschroll
     private void curse(ServerLevel level) {
         DungeonBane bane = CURSES[this.random.nextInt(CURSES.length)];
         clatter(level, this.position(), 1.2f);
-        level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.EVOKER_CAST_SPELL, SoundSource.HOSTILE, 1.8f, 0.6f);
+        level.playSound(null, this.getX(), this.getY(), this.getZ(), ModSounds.DUNGEON_MASTER_CAST.get(), SoundSource.HOSTILE, 1.8f, 0.95f);
         for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, this.getBoundingBox().inflate(RANGE * 0.8), this::hittable)) {
             int ticks = 200;
             switch (bane) {

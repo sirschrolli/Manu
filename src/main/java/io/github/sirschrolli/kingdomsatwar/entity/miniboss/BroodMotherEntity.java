@@ -284,8 +284,7 @@ public class BroodMotherEntity extends Spider implements MiniBoss {
 
     @Override
     public void onWake(ServerLevel level, @Nullable LivingEntity cause) {
-        this.core.sound(ModSounds.BROOD_MOTHER.ambient().get(), 3.0f, 0.8f);
-        this.core.sound(SoundEvents.EVOKER_PREPARE_SUMMON, 1.2f, 0.6f);
+        this.core.sound(ModSounds.BROOD_MOTHER.ambient().get(), 3.0f, 0.8f);     // (seit 4.0.9 ohne den Illager-Magier darunter)
         level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.COBWEB), this.getX(), this.getY(0.8), this.getZ(), 40,
                 this.getBbWidth() * 0.5, 0.6, this.getBbWidth() * 0.5, 0.15);
     }
@@ -382,7 +381,6 @@ public class BroodMotherEntity extends Spider implements MiniBoss {
             BroodMotherEntity mother = BroodMotherEntity.this;
             mother.setRearing(true);
             mother.core.sound(ModSounds.BROOD_MOTHER.ambient().get(), 3.0f, 0.75f);
-            mother.core.sound(SoundEvents.EVOKER_PREPARE_SUMMON, 1.0f, 0.8f);
             this.spots.clear();
             int n = Math.min(mother.isEnraged() ? 4 : 3, MAX_BROOD - mother.core.minionCount(level));
             RandomSource random = mother.getRandom();

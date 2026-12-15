@@ -1025,7 +1025,7 @@ public class PhasmorEntity extends Monster implements PhasmorLike, io.github.sir
     }
 
     /**
-     * Leerenblick: Er hebt die Linke vors Gesicht, seine Augen sammeln Licht (dazu das Starren der Endermen) – dann reißt er die
+     * Leerenblick: Er hebt die Linke vors Gesicht, seine Augen sammeln Licht (dazu sein hohler Atem) – dann reißt er die
      * Hand fort und starrt. Alle paar Ticks trifft die Leere jeden, der ihm in die Augen sieht (siehe {@link #meetsGaze}):
      * ein Strahl aus seinen Augen, Schaden durch Magie (Rüstung hilft nicht) und Dunkelheit. Er steht dabei still.
      */
@@ -1033,7 +1033,8 @@ public class PhasmorEntity extends Monster implements PhasmorLike, io.github.sir
         int t = this.attackTick;
         Vec3 eyes = this.eyes();
         if (t == 2) {
-            this.sound(level, SoundEvents.ENDERMAN_STARE, 2.8f, 0.55f);
+            // seit 4.0.9 sein hohler Atem und das Flüstern aus der Leere (bis dahin das Starren der Endermen)
+            this.sound(level, ModSounds.PHASMOR_AMBIENT.get(), 2.8f, 0.85f);
             SpellFxEntity.create(level, SpellFxEntity.Kind.ECHO, this.position().add(0.0, 0.05, 0.0), null, PHASIT, 30, 1.2f).param(0.5f).spawn();
         }
         if (t < GAZE_OPEN) {

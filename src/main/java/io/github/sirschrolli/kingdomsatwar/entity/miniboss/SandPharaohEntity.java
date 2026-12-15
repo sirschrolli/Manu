@@ -41,10 +41,6 @@ public class SandPharaohEntity extends TombBossEntity {
     public static final int TURQUOISE = 0x7AF0E0;
     private static final RealmArts.Look SAND = new RealmArts.Look(SAND_COLOR, new BlockParticleOption(ParticleTypes.BLOCK,
             Blocks.SAND.defaultBlockState()), SoundEvents.SAND_FALL, SoundEvents.SAND_BREAK, 0.6f);
-    private static final RealmArts.Look CURSE = new RealmArts.Look(0xF2C14A, ParticleTypes.WAX_ON, SoundEvents.ELDER_GUARDIAN_CURSE,
-            SoundEvents.EVOKER_CAST_SPELL, 0.7f);
-    private static final RealmArts.Look SOUL = new RealmArts.Look(TURQUOISE, ParticleTypes.SOUL, SoundEvents.EVOKER_PREPARE_ATTACK,
-            SoundEvents.ZOMBIE_VILLAGER_CONVERTED, 0.6f);
 
     public SandPharaohEntity(EntityType<? extends SandPharaohEntity> type, Level level) {
         super(type, level, BossEvent.BossBarColor.YELLOW);
@@ -52,11 +48,17 @@ public class SandPharaohEntity extends TombBossEntity {
 
     @Override
     protected void arts(MiniBossCore core) {
+        // Fluch und Beschwörung seit 4.0.9 mit seiner eigenen Stimme (bis dahin Großer Wächter und Illager-Magier); erst hier, wenn
+        // die Klänge sicher angemeldet sind
+        RealmArts.Look curse = new RealmArts.Look(0xF2C14A, ParticleTypes.WAX_ON, ModSounds.SAND_PHARAOH_CHANT.get(),
+                ModSounds.SAND_PHARAOH_CAST.get(), 1.0f);
+        RealmArts.Look soul = new RealmArts.Look(TURQUOISE, ParticleTypes.SOUL, ModSounds.SAND_PHARAOH_CHANT.get(),
+                SoundEvents.SOUL_ESCAPE.value(), 1.0f);
         core.special(new RealmArts.Barrage("sand_pillars", this, SAND, SpellFxEntity.Kind.PILLAR, 5, 4.5, 1.6, 22, 8.0f, 5, 100, 40, false,
                         RealmArts.OnHit.effect(MobEffects.SLOWNESS, 40, 1)))
-                .special(new RealmArts.Bind("curse", this, CURSE, SpellFxEntity.Kind.PRISON, 18, 50, 5.0f, 4, 150, 50, false,
+                .special(new RealmArts.Bind("curse", this, curse, SpellFxEntity.Kind.PRISON, 18, 50, 5.0f, 4, 150, 50, false,
                         RealmArts.OnHit.effect(MobEffects.WITHER, 80, 0)))
-                .special(new RealmArts.Summon("servants", this, SOUL, ModEntities.HUSK::get, 2, 4, 26, 3, 320, 80, false, minion -> {}))
+                .special(new RealmArts.Summon("servants", this, soul, ModEntities.HUSK::get, 2, 4, 26, 3, 320, 80, false, minion -> {}))
                 .special(new RealmArts.Rift("desert_rift", this, SAND, SpellFxEntity.Kind.SPIKE, SAND_COLOR, 1.0f, 6, 9.0f, 4, 120, 40, false,
                         RealmArts.OnHit.NONE))
                 .special(new RealmArts.Vortex("sandstorm", this, SAND, 10.0, 24, 0.2, 10.0f, 5, 160, 40, true,
@@ -131,9 +133,8 @@ public class SandPharaohEntity extends TombBossEntity {
 
     @Override
     public void onWake(ServerLevel level, @Nullable LivingEntity cause) {
-        this.core.sound(SoundEvents.ELDER_GUARDIAN_CURSE, 2.4f, 0.6f);
+        this.core.sound(ModSounds.SAND_PHARAOH_CHANT.get(), 2.4f, 0.95f);
         this.core.sound(SoundEvents.SAND_BREAK, 2.4f, 0.5f);
-        this.core.sound(ModSounds.SAND_PHARAOH.ambient().get(), 2.4f, 0.9f);
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SAND.defaultBlockState()), this.getX(), this.getY(0.5), this.getZ(),
                 120, 1.4, 1.2, 1.4, 0.2);
         level.sendParticles(ParticleTypes.SOUL, this.getX(), this.getY(0.8), this.getZ(), 30, 1.0, 1.0, 1.0, 0.05);
@@ -141,7 +142,7 @@ public class SandPharaohEntity extends TombBossEntity {
 
     @Override
     public void onEnrage(ServerLevel level) {
-        this.core.sound(SoundEvents.ELDER_GUARDIAN_CURSE, 2.6f, 0.45f);
+        this.core.sound(ModSounds.SAND_PHARAOH_CAST.get(), 2.6f, 0.9f);
         this.core.sound(ModSounds.SAND_PHARAOH.hurt().get(), 2.4f, 0.75f);
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SAND.defaultBlockState()), this.getX(), this.getY(0.5), this.getZ(),
                 200, 2.0, 1.4, 2.0, 0.3);

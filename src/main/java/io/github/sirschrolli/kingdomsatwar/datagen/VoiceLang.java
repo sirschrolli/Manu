@@ -109,6 +109,9 @@ final class VoiceLang {
     private static final String[][] ZAUBERN = {
             {"fire_mage", "Ignatius", "Ignatius"}, {"ice_mage", "Isolde", "Isolde"}, {"lightning_mage", "Fulgor", "Fulgor"},
             {"nature_mage", "Sylvana", "Sylvana"}, {"earth_mage", "Gorvan", "Gorvan"}, {"water_mage", "Marena", "Marena"},
+            // seit 4.0.9: wer bis dahin mit der Stimme des Illager-Magiers zauberte
+            {"necromancer", "Malachor", "Malachor"}, {"dungeon_master", "Manuel", "Manuel"}, {"bone_caller", "Bone Caller", "Knochenrufer"},
+            {"sand_pharaoh", "Sand Pharaoh", "Sandpharao"}, {"shadow_archivist", "Shadow Archivist", "Schattenarchivar"},
     };
 
     /** Die Drachen brüllen (seit 4.0.5): name, Name (en), Name (de). */
@@ -165,5 +168,7 @@ final class VoiceLang {
             text.add(p + "chant", z[1] + " chants", z[2] + " beschwört");
         }
         text.add("subtitles.kingdomsatwar.entity.soldier.warcry", "Warrior shouts a battle cry", "Krieger stößt einen Kampfschrei aus");
+        // 4.0.9
+        text.add("subtitles.kingdomsatwar.entity.crypt_king.chant", "Crypt King chants", "Gruftkönig beschwört");
     }
 }

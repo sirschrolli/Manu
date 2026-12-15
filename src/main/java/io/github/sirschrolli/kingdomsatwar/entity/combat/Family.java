@@ -173,6 +173,14 @@ public enum Family {
         return this.kind == Kind.OVERLAY;
     }
 
+    /**
+     * Ein eigenes Monster der Mod (ab dem Werwolf)? Es ruft seit 4.0.9 mit seiner eigenen Stimme; die übrigen Familien treten an
+     * die Stelle der Wesen von Minecraft und behalten deren Laute.
+     */
+    public boolean own() {
+        return this.ordinal() >= WERWOLF.ordinal();
+    }
+
     public boolean flying() {
         return this == GLUTGEIST || this == QUALLE || this == NACHTMAHR || this == SEELENREIHER || this == ASCHENGEIST;
     }

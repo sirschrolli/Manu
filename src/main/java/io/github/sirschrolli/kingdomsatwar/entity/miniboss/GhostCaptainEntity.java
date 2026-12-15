@@ -59,10 +59,6 @@ public class GhostCaptainEntity extends Drowned implements MiniBoss {
     public static final int TIDE = 0x2FD0C8;
     private static final EntityDataAccessor<Boolean> DATA_AWAKE = SynchedEntityData.defineId(GhostCaptainEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_ENRAGED = SynchedEntityData.defineId(GhostCaptainEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final RealmArts.Look CANNON = new RealmArts.Look(0xFF8A3A, ParticleTypes.BUBBLE_COLUMN_UP, SoundEvents.DROWNED_AMBIENT_WATER,
-            SoundEvents.GENERIC_EXPLODE.value(), 0.8f);
-    private static final RealmArts.Look SEA = new RealmArts.Look(TIDE, ParticleTypes.BUBBLE, SoundEvents.DROWNED_AMBIENT_WATER,
-            SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.7f);
 
     private final MiniBossCore core;
 
@@ -71,13 +67,19 @@ public class GhostCaptainEntity extends Drowned implements MiniBoss {
         this.refreshDimensions();
         this.xpReward = 120;
         this.setPersistenceRequired();
+        // er holt seit 4.0.9 mit seinem eigenen Gurgeln aus (bis dahin das eines Ertrunkenen); erst hier, wenn die Klänge sicher
+        // angemeldet sind
+        RealmArts.Look cannon = new RealmArts.Look(0xFF8A3A, ParticleTypes.BUBBLE_COLUMN_UP, ModSounds.GHOST_CAPTAIN.ambient().get(),
+                SoundEvents.GENERIC_EXPLODE.value(), 0.85f);
+        RealmArts.Look sea = new RealmArts.Look(TIDE, ParticleTypes.BUBBLE, ModSounds.GHOST_CAPTAIN.ambient().get(),
+                SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.8f);
         this.core = new MiniBossCore(this, BossEvent.BossBarColor.BLUE)
-                .special(new RealmArts.Barrage("cannonade", this, CANNON, SpellFxEntity.Kind.SHOCKWAVE, 4, 4.5, 2.0, 24, 8.0f, 5, 110, 40, false,
+                .special(new RealmArts.Barrage("cannonade", this, cannon, SpellFxEntity.Kind.SHOCKWAVE, 4, 4.5, 2.0, 24, 8.0f, 5, 110, 40, false,
                         (level1, boss, victim) -> MiniBossCore.knock(victim, victim.position().add(boss.getRandom().nextDouble() - 0.5, 0.0,
                                 boss.getRandom().nextDouble() - 0.5), 0.6, 0.4)))
-                .special(new RealmArts.Blink("board", this, SEA, 9.0f, 4, 90, 40, false, RealmArts.OnHit.effect(MobEffects.SLOWNESS, 50, 1)))
-                .special(new RealmArts.Summon("crew", this, SEA, ModEntities.DROWNED::get, 2, 4, 26, 3, 340, 80, false, minion -> {}))
-                .special(new RealmArts.Vortex("maelstrom", this, SEA, 10.0, 20, 0.2, 9.0f, 4, 160, 40, true,
+                .special(new RealmArts.Blink("board", this, sea, 9.0f, 4, 90, 40, false, RealmArts.OnHit.effect(MobEffects.SLOWNESS, 50, 1)))
+                .special(new RealmArts.Summon("crew", this, sea, ModEntities.DROWNED::get, 2, 4, 26, 3, 340, 80, false, minion -> {}))
+                .special(new RealmArts.Vortex("maelstrom", this, sea, 10.0, 20, 0.2, 9.0f, 4, 160, 40, true,
                         RealmArts.OnHit.effect(MobEffects.SLOWNESS, 60, 2)));
     }
 
@@ -280,7 +282,7 @@ public class GhostCaptainEntity extends Drowned implements MiniBoss {
     @Override
     public void onEnrage(ServerLevel level) {
         this.core.sound(ModSounds.GHOST_CAPTAIN.hurt().get(), 2.4f, 0.85f);
-        this.core.sound(SoundEvents.ELDER_GUARDIAN_CURSE, 1.2f, 0.8f);
+        this.core.sound(ModSounds.GHOST_CAPTAIN.ambient().get(), 1.8f, 0.75f);     // (bis 4.0.8 der Große Wächter)
         level.sendParticles(ParticleTypes.BUBBLE, this.getX(), this.getY(0.5), this.getZ(), 120, 1.2, 1.2, 1.2, 0.2);
         var speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {

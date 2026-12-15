@@ -93,7 +93,7 @@ public class BoneCaller extends DungeonMonster {
             MonsterShot.shoot(level, this, MonsterShot.Kind.BONE, hand, v, 4.0f);
         }
         this.playSound(SoundEvents.SKELETON_SHOOT, 1.2f, 0.6f);
-        this.playSound(SoundEvents.EVOKER_CAST_SPELL, 0.8f, 1.4f);
+        this.playSound(ModSounds.BONE_CALLER_CAST.get(), 1.0f, 1.0f);       // seit 4.0.9 seine Stimme statt des Illager-Magiers
     }
 
     /** Zwei Gebeine steigen links und rechts aus dem Boden. */
@@ -120,7 +120,7 @@ public class BoneCaller extends DungeonMonster {
             level.sendParticles(bone, at.getX() + 0.5, at.getY() + 0.3, at.getZ() + 0.5, 30, 0.3, 0.3, 0.3, 0.12);
             level.sendParticles(ParticleTypes.SOUL, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 8, 0.3, 0.5, 0.3, 0.03);
         }
-        this.playSound(SoundEvents.EVOKER_PREPARE_SUMMON, 1.2f, 0.7f);
+        this.playSound(ModSounds.BONE_CALLER_CHANT.get(), 1.2f, 1.0f);
         this.playSound(SoundEvents.BONE_BLOCK_BREAK, 1.2f, 0.5f);
     }
 
