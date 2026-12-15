@@ -85,6 +85,9 @@ ANSCHLAG_GEPRUEFT = {
     "entity/sea/reef_colossus_clack1.ogg", "entity/sea/reef_colossus_clack2.ogg", "entity/sea/reef_colossus_clack3.ogg",
     # Manuels rollende Würfel (seit 4.0.2)
     "entity/dungeon/dungeon_master_ambient3.ogg", "entity/dungeon/dungeon_master_ambient6.ogg",
+    # der Tod von Kristallkriecher und Skarabäus: zerspringende Kristalle, brechender Panzer, Klicken (seit 4.0.3)
+    "entity/wild/crystal_crawler_death1.ogg", "entity/wild/crystal_crawler_death2.ogg",
+    "entity/wild/scarab_death1.ogg", "entity/wild/scarab_death2.ogg",
 }
 
 STEP = re.compile(r"(^|_)(step|steps|walk|slither|crawl|scuttle|patter|hoof|hooves)$")

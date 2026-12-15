@@ -2066,3 +2066,47 @@ nachklingende Steinbrocken → „Music“ (jetzt unharmonisch und dumpf); tiefe
 (jetzt `f0 = 560/g^0,35`, `unter` 0,2, viel Hauch → „Gasp“). Beim Dornwicht schnitt das schmale Knarren besser ab als das breite
 (`natur` −0,42 gegen −0,51), es blieb. Abnahme über 115 Klänge, erste gegen letzte Fassung: `natur` −0,29 → −0,28, `abstand`
 −0,12 → −0,10, als „Ding“ gehört 9 → 1, Fehldeutungen (Ding, Musik, Peitsche, Fingerschnippen, Rülpsen, Pfeife …) 26 → 21.
+
+## Eigene Stimmen – Wildnis, Wüste und Meer (4.0.3)
+
+**Erzeugung:** `tools/audio/wild_voices.py` nach dem Muster von `dungeon_voices.py` (aus dem es die Bausteine `zischen`, `salve`,
+`klick`, `klirr`, `knochenschlag`, `hiss`, `puff`, `raunen`, `schmatz`, `matsch`, `gurgeln` und die Spinnen-Rezepte holt), 20
+Wesen, Dateien in `sounds/entity/wild/` (246, 3,8 MB), 78 Ereignisse. Neue Bausteine: `flattern` (Bandrauschen in Stößen im
+Flügeltakt, `spitz` = Exponent der Stöße), `sand` (Knistern 1,5–9 kHz über Rauschen), `binden` (flackerndes Bandrauschen
+2,2–3,5 kHz), `plopp` (Rauschstoß durch eine fallende Resonanz), `eis`/`eis_bruch` (helles Knistern ohne Nachklang, fallende
+Splitter als Klicks mit Güte 6), `spritzer`, `gleiten` (gleitendes Bandrauschen 0,8–1,4 kHz und ein Schmatzer), `panzer`
+(Modal „panzer“ mit kurzer Hüllkurve), `laub` (Knistern 1,2–8 kHz in Wellen), `zweig` (Holz mit 12 ms Hüllkurve und
+Knackser), `stier` (natur.stimme, nasal 0,7, Ansatz mit geschlossenem Mund), `kreischen`, `jaulen`, `winseln`, `fiepen`
+(Syrinx-Pfiff 3–5 kHz, fallend), `kichern`, `koralle_brummen`, `frost_atem`, `chorus_stimme` (Vibrato 6,5 Hz, Hochpass 150 Hz).
+Extra-Ereignisse: `entity.minotaur.roar` (3, Reichweite 48), `entity.minotaur.snore` (3, 12), `entity.jackal_warden.howl`
+(2, 48), `entity.chorus_warden.scream` (2, 40). Ohne Schritt: Frostgeist, Mondfalter, Nachtschwinge, Rußschwinge,
+Funkenkobold. Groß (24/24/32/16): Asterion, Sandpharao, Schakalwächter, Gartenhüter, Korallengolem, Frostpanzer.
+
+**Registrierung:** 20 `ModSounds.Voice` (fünf mit `voice(name, false)`), `MINOTAUR_ROAR`, `MINOTAUR_SNORE`, `JACKAL_WARDEN_HOWL`,
+`CHORUS_WARDEN_SCREAM`; `STAR_SPIDERLING` wird von Hand gebaut: seine Ruhe ist `STAR_WEAVER_SPIDERLING` (das Zirpen der
+Sternenweberin, Untertitel schon da), Schmerz, Tod und Schritt sind neu. `VoiceLang`: 20 Zeilen mehr (leerer Ruhetext = kein
+Untertitel für die Ruhe), vier Extra-Untertitel. Stimmhöhe (`getVoicePitch`) überall um 1,0 – die alten Werte (0,45–1,5) waren
+auf die geliehenen Klänge abgestimmt.
+
+**Wesen:** Asterion ruft wach seine Ruhe, schlafend das Schnarchen; Erwachen, Zorn, Anlauf zum Stiersturm und sein Brüllen nehmen
+`MINOTAUR_ROAR` (statt Verwüster), das Scharren und die Sprünge der Stampfer seine Ruhe und seinen Schmerz (statt Hoglin), die
+Schritte im Stiersturm und beim Stampfen seine Hufe, der Aufprall an der Mauer seinen Schmerz (statt `RAVAGER_STUNNED`).
+Schakalwächter: Erwachen und Zorn heulen (statt Verwüster). Gartenhüter: Erwachen und Zorn schreien (statt Enderman).
+Sandpharao: Erwachen mit seiner Ruhe, Zorn mit seinem Schmerz. Eigene Schritte bekommen Sandpharao, Schakalwächter und
+Gartenhüter (bisher die des Bodens). Der Frostatem des Frostgeists haucht mit seiner Ruhe (statt Breeze), der Funkenkobold
+springt mit Kichern zurück (statt Plagegeist), der Tiefenaal schnellt mit seinem Schmerz vor (statt Kabeljau), der Ruf des
+Skarabäus ist seine Ruhe, die Eisspinne spinnt mit ihrer Ruhe, der Frostpanzer igelt sich mit seiner Ruhe ein. Die Nachtschwinge
+(ein Phantom) behält das Rauschen beim Kreisen und Herabstoßen. Spieltest `voices_wild` (wie `voices_dungeon`, 20 Wesen).
+
+**Hörprobe:** Runden 14 bis 18 (97 Klänge in der ersten). Befunde: tiefe Stierlaute (Grundton um 90 Hz) → „Sound effect“, höher
+(110–190 Hz) und nasaler etwas besser; ein Schnauben mit tiefem Stoß → „Explosion“ (Hochpass 250 Hz); ein Knackser-Schauer im
+Schmerz des Korallengolems → „Fireworks“ 0,61; ein Schnauben mit Flattern beim Frostpanzer → „Caw“ (jetzt gleichmäßiges
+Ausatmen); die tiefe, raue Stimme des Gartenhüters → „Fart“/„Stomach rumble“ (jetzt 115–135 Hz, Hochpass); das dünne Knarren
+des Ranklings → „Speech“, nachklingende Zweige → „Music“ (jetzt `laub` und kurze `zweig`); ein langer Winselton → „Music“ (jetzt
+zwei, drei kurze). Das Knurren des Schakalwächters hörten beide Netze als Rülpsen – als `knurren` (AST „Burping“ 0,39/0,48,
+CLAP näher an „a man belching loudly“ als an „a dog growling“), rollend und nasal ebenso; jetzt hechelt er und faucht kurz
+(„Grunt“/„Gasp“, keine Verwechslung mit Rülpsen). Was nicht besser wurde, blieb: der Tiefenaal (eine Folge kleiner Schmatzer →
+„Machine gun“), der Mondfalter (weichere Flügelstöße → „Gunshot“). Abnahme über 97 Klänge, erste gegen letzte Fassung: `natur`
+−0,27 → −0,26, `abstand` −0,09 → −0,08, Fehldeutungen 26 → 21 (Rülpsen 4 → 1; Feuerwerk, Krähe, Furz fort). Lautheit:
+`klangmass.py` glich 22 Dateien an; der Tod von Kristallkriecher und Skarabäus (Knistern und Klicks am Anschlag) steht in
+`ANSCHLAG_GEPRUEFT`.

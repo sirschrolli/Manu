@@ -8,6 +8,13 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **4.0.3 – Eigene Stimmen: Wildnis, Wüste und Meer.** Weitere 20 Wesen klingen jetzt nach sich selbst statt nach Minecraft:
+> Asterion der Minotaurus schnaubt, brüllt wie ein Stier und schnarcht, solange er schläft; der Schakalwächter hechelt, faucht
+> und heult, wenn er erwacht; der Sandpharao raunt trocken zwischen raschelnden Binden und zerfällt zu Sand; im Eis knackt es um Eisspinne
+> und Frostpanzer, und der Frostgeist zerspringt; im Meer brummt der Korallengolem, der Muschelkrieger gurgelt, der Schlickkrake
+> schmatzt mit ploppenden Saugnäpfen; der Funkenkobold kichert, die Rußschwinge fiept, der Rankling raschelt, und der
+> Gartenhüter im End raunt mit schwankender Stimme.
+>
 > **4.0.2 – Eigene Stimmen: Dungeons und Kerker.** Die Wesen der Dungeons und Kerker liehen sich ihre Klänge bisher bei Minecraft
 > – die Spinnen bei der Spinne, die Gruft beim Skelett, Gorrak beim Piglin-Barbar. Jetzt hat jedes der 23 eine eigene Stimme für
 > Ruhe, Schmerz, Tod und Schritt: Die Spinnen zischen und klappern mit den Kiefern, Morvan der Gruftkönig keucht hohl, der
@@ -927,6 +934,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Eigene Stimmen: Wildnis, Wüste und Meer** (seit 4.0.3): 20 Wesen mit eigenen Klängen statt denen von Minecraft (`wild_voices.py`, 246 Dateien in 78 Ereignissen, je Wesen 4 Ruhe, 3 Schmerz, 2 Tod, 4 Schritte; was fliegt oder schwebt, ohne eigenen Schritt): Asterion der Minotaurus (Schnauben, Stierbrüllen, Hufe; eigenes Gebrüll beim Erwachen, im Zorn und im Stiersturm, Schnarchen im Schlaf), Sandpharao (trockenes Raunen, Binden, Sand), Sandgeist (Flüstern im Wind), Skarabäus (Klicken, Zirpen), Schakalwächter (Hecheln und Fauchen, Jaulen, Winseln; Heulen beim Erwachen), Eisspinne, Frostgeist und Frostpanzer (Zischen, kalter Hauch, knackendes und zerspringendes Eis), Korallengolem (Brummen, mahlender Stein, Blasen), Muschelkrieger (Gurgeln, Muschelschalen), Tiefenaal (Zischen, nasses Gleiten), Schlickkrake (Schmatzen, Saugnäpfe), Mondfalter (Flattern), Nachtschwinge (rauer Schrei, Flügelschläge), Rußschwinge (Fiepen, Glut), Funkenkobold (Kichern, Funken), Rankling (Laub, Zweige), Kristallkriecher (Klicken, Kristalle), Gartenhüter (schwankendes Raunen, Schrei beim Erwachen), Sternspinnling (Schmerz, Tod, Schritt); Untertitel für alle; Reichweite 16 Blöcke (Tod 24), Mini-Bosse und große Wesen 24 (Tod 32), Gebrüll und Heulen 48 | ✅ fertig |
 | **Eigene Stimmen: Dungeons und Kerker** (seit 4.0.2): 23 Wesen mit eigenen Klängen statt denen von Minecraft (`dungeon_voices.py`, 300 Dateien in 92 Ereignissen, je Wesen 4 Ruhe, 3 Schmerz, 2 Tod, 4 Schritte): Spinnling, Weberin, Spinnenritter, Brutmutter und Spinnenkönigin (Zischen, Kieferklappern und Schnarren nach Größe), Morvan der Gruftkönig, Kettenfürst, Grabwächter und Knochenrufer (Raunen und Flüstern, Knochen, Ketten, die Krone), Gruftkriecher (Gurgeln), Dornwicht und Dornenkönigin (knarrendes Holz, raschelnde Dornen), Myzelmutter, Pilzkoloss, Schreitpilz und Sporenbovist (Atem, Ächzen, Quietschen, Schmatzen, Puffen), Zahnradroller, Aufziehsoldat und Messingwächter (Ticken, Schnurren, Federn, Dampf), Schlackengolem (Blubbern), Runenwächter (Summen), Hammerknecht und Gorrak (Grunzen, Fußkette, Schlüsselbund), Manuel der Dungeon Master (6 Ruhe-Laute: „hm-hm“, Lachen, Würfel; eigenes Lachen, Schritte weiter nach dem Boden); auch Erwachen und Zorn der Mini-Bosse mit eigener Stimme statt Verwüster, Wärter und Wither; Untertitel für alle; Reichweite 16 Blöcke (Tod 24), Mini-Bosse und große Wesen 24 (Tod 32); Hörprobe in elf Runden | ✅ fertig |
 | **Natürlichere Klänge** (seit 4.0.1): neue Bausteine `natur.py` – Stimme (Glottis-Pulse mit Jitter, Shimmer, Hauch, Rauheit, Unterharmonischen und Knarren, Formanten nach Größe, Nase), Knurren, Atem, Syrinx-Pfiff, Aufschlag nach Werkstoff, Schritt nach Gewicht und Boden, Hall nach Ort; damit neu Eule, Krähe, Möwe, Kuckuck, Nachtigall und Rohrdommel in der Welt, Uhu, Rabe, Flamingo, Hirsch (Ruf, Tod), Höhlentroll (Grunzen, Schmerz), das Knurren von Werwolf und Greif, mit mehr Abwandlungen; Hörprobe `hoerprobe.py` (AST und CLAP, alt gegen neu) | ✅ fertig |
 | **Ein Maß für alle Klänge** (seit 4.0.0): alle 1.960 Klänge in 832 Ereignissen gemessen (Lautheitsspitze, 100 ms) und je einer Art mit Zielbereich zugeordnet (Stimme, Gebrüll, Schmerz, Tod, Angriff, Schritt, Flügel, Umgebung, Teppich, Gerät, Sanft, Musik); 43 Ereignisse mit 121 Dateien angeglichen, Abwandlungen herangeholt, höchstens −1 dBTP; Reichweite nach Größe: Drachen-Bosse 48 Blöcke, Mammut, Höhlentroll, Minotaurus, Splitter- und Runenwächter und Mini-Bosse 26, Yeti, Riesenschildkröte, Urelch, Zentaur, Werwolf und Leerenschlund 21; Prüfwerkzeug `klangmass.py` | ✅ fertig |
@@ -1041,6 +1049,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Eigene Stimmen: Wildnis, Wüste und Meer (4.0.3): die 20 Wesen in fünf Gruppen – Labyrinth und Wüste, Eis, Meer, Flügel und Funken, Ranken, Kristalle, End und Sterne –, wessen Klänge von Minecraft sie bis 4.0.2 trugen und wie sie jetzt klingen](docs/bilder/stimmen_4_0_3.jpg)
 ![Eigene Stimmen: Dungeons und Kerker (4.0.2): die 23 Wesen der Dungeons und Kerker in fünf Gruppen – Spinnen, Gruft, Dornen und Pilze, Uhrwerk, Stein und Glut, Kerker –, wessen Klänge von Minecraft sie bis 4.0.1 trugen und wie sie jetzt klingen](docs/bilder/stimmen_4_0_2.jpg)
 ![Natürlichere Klänge (4.0.1): für jeden neu gemachten Klang, wie sicher ein Hör-Programm, das an echten Aufnahmen gelernt hat, das richtige Tier hört – bis 4.0.0 (hohl) und jetzt (voll) –, und was es vorher und jetzt hört: aus der Pfeife wird eine Eule, aus der Hupe eine Krähe, aus der Peitsche ein Blöken](docs/bilder/natur_4_0_1.jpg)
 ![Ein Maß für alle Klänge (4.0.0): jedes Klangereignis der Mod als Punkt in seiner Art – Stimme, Gebrüll, Schmerz, Tod, Angriff, Schritt, Flügel, Umgebung, Teppich, Gerät, Sanft, Musik –, dahinter der Zielbereich der Art; die 43 angeglichenen Ereignisse mit ihrem alten Wert (hohl) und einer Linie zum neuen](docs/bilder/klangmass_4_0_0.jpg)
@@ -1288,6 +1297,33 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 4.0.3: Eigene Stimmen – Wildnis, Wüste und Meer
+
+**Weitere 20 Wesen klingen nach sich selbst.** Nach den Dungeons und Kerkern (4.0.2) sind jetzt die Wesen aus Labyrinth und
+Wüste, Eis und Meer an der Reihe, dazu die Flieger und einige aus anderen Welten. Bisher klangen sie wie Verwüster, Fuchs,
+Wüstenzombie, Silberfischchen, Spinne, Schildkröte, Ertrunkener, Wächter, Tintenfisch, Fledermaus, Phantom, Plagegeist oder
+Enderman. Jetzt hat jedes eigene Laute für Ruhe, Schmerz und Tod und – wenn es läuft – für seine Schritte:
+
+- **Asterion, der Minotaurus** schnaubt und brüllt wie ein Stier, seine Hufe schlagen auf Stein. Sein **Gebrüll** hört man,
+  wenn er erwacht, wenn er in Rage gerät, wenn er zum **Stiersturm** ansetzt und wenn er brüllt; solange er auf seinem
+  Strohlager schläft, **schnarcht** er.
+- **Wüste:** Der **Sandpharao** raunt trocken, seine Binden rascheln, und im Tod zerfällt er zu Sand. Der **Sandgeist**
+  flüstert im Wind, der **Skarabäus** klickt und zirpt, und der **Schakalwächter** hechelt und faucht durch die Zähne, jault vor
+  Schmerz, winselt im Tod – und wenn er erwacht, **heult** er.
+- **Eis:** Die **Eisspinne** zischt zwischen knackendem Eis, der **Frostgeist** haucht kalt und zerspringt im Tod, der
+  **Frostpanzer** zischt, und auf seinem Panzer knackt das Eis.
+- **Meer:** Der **Korallengolem** brummt tief, sein Korallenstein mahlt, Blasen steigen. Der **Muschelkrieger** gurgelt, seine
+  Muschelschalen klappern, der **Tiefenaal** zischt und gleitet nass, der **Schlickkrake** schmatzt, und seine Saugnäpfe ploppen.
+- **Flügel und Funken:** Der **Mondfalter** flattert, die **Nachtschwinge** schreit rau und schlägt tief mit den Flügeln, die
+  **Rußschwinge** fiept zwischen knisternder Glut, der **Funkenkobold** kichert boshaft und verzischt im Tod wie ein Funke.
+- Und: Der **Rankling** raschelt mit seinem Laub, seine Zweige knacken; der **Kristallkriecher** klickt, und die Kristalle auf
+  seinem Rücken klirren; der **Gartenhüter** im End raunt mit schwankender Stimme und schreit, wenn er erwacht; der
+  **Sternspinnling** kreischt, wenn man ihn trifft.
+
+Alle Laute haben **Untertitel**; große Wesen hört man weiter (24 Blöcke, im Tod 32, Gebrüll und Heulen 48). Abgehört wurde wieder
+mit den Hör-Programmen: Was dabei nach Feuerwerk (der Schmerz des Korallengolems), einer Krähe (das Zischen des Frostpanzers) oder
+Bauchgrummeln (der Gartenhüter) klang, wurde umgebaut; was durch einen Umbau nicht besser wurde, blieb.
 
 ### Neu in 4.0.2: Eigene Stimmen – Dungeons und Kerker
 
@@ -9482,8 +9518,9 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    3.9.0 der riesige Talentbaum (acht Wege, 358 Knoten und an jedem Ast eine Krone – mit Aura), seit 3.9.1 öffnet die Taste K
    gleich den Talentbaum (Charakter und Blutpfad als Knöpfe darin), seit 4.0.0 haben alle Klänge ein gemeinsames Maß (große
    Wesen hört man weiter), seit 4.0.1 klingen Vögel, Hirsch, Höhlentroll, Werwolf und Greif natürlicher (Stimmen, die
-   entstehen wie echte), seit 4.0.2 haben die 23 Wesen der Dungeons und Kerker eigene Stimmen statt der von Minecraft – mitten
-   in der großen Klang-Überarbeitung
+   entstehen wie echte), seit 4.0.2 haben die 23 Wesen der Dungeons und Kerker eigene Stimmen statt der von Minecraft, seit
+   4.0.3 auch die 20 aus Wildnis, Wüste und Meer (Asterion brüllt wie ein Stier und schnarcht im Schlaf) – mitten in der großen
+   Klang-Überarbeitung
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
@@ -9586,9 +9623,9 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    Damit ist der Weg der Geschichte vollständig – vom Siegel der sechs Drachen bis zum Weltenfresser im Abgrund.
 
    **Jetzt dran:** die Überarbeitung aller Klänge (4.0 – seit 4.0.0 haben alle ein gemeinsames Maß, seit 4.0.1 gibt es
-   natürlichere Bausteine, seit 4.0.2 haben die Wesen der Dungeons und Kerker eigene Stimmen; als Nächstes die Wesen von
-   Wildnis, Wüste und Meer, dann Menschen und Wesen der Nacht, Bosse und Drachen und neue Musik), danach weitere Bosse, Erze und
-   Bauwerke für die anderen Dimensionen (4.1).
+   natürlichere Bausteine, seit 4.0.2 haben die Wesen der Dungeons und Kerker eigene Stimmen, seit 4.0.3 auch die aus Wildnis,
+   Wüste und Meer; als Nächstes Menschen und Wesen der Nacht, dann Bosse und Drachen und neue Musik), danach weitere Bosse,
+   Erze und Bauwerke für die anderen Dimensionen (4.1).
 
    **Der Fahrplan ab 2.6** (Königreiche, Abenteuer, Burg und Garten und alles Weitere) steht in [docs/FAHRPLAN.md](docs/FAHRPLAN.md).
 

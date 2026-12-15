@@ -87,7 +87,7 @@ public class JackalWardenEntity extends TombBossEntity {
         return hit;
     }
 
-    /** Seine eigene Stimme (seit 4.0.3): Knurren, Jaulen und ein Heulen, wenn er erwacht. */
+    /** Seine eigene Stimme (seit 4.0.3): Hecheln und Fauchen, Jaulen, Winseln und ein Heulen, wenn er erwacht. */
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
         return this.isAwake() ? ModSounds.JACKAL_WARDEN.ambient().get() : null;

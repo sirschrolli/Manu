@@ -160,6 +160,7 @@ die meisten `--preview /pfad` (Spektrogramme und `.wav` zum Prüfen).
 | `sea_boss_sounds.py` | Kraken (Biss, Schmerz, Tinte, Schlag, Woge, Strudel), Karkinos, Nyxar |
 | `creature_sounds.py` | Höhlentroll, Lindwurm, Hirsch, Urelch, Gans, Flamingo (Schmerz, Tod), Moorschnapper, Hai, Anglerfisch, Mantarochen, Riesenkrabbe (Schritt), Leuchtqualle (Schmerz, Tod), Leerenschlund (Biss, Schmerz, Tod), Kommandostab |
 | `dungeon_voices.py` (seit 4.0.2) | die 23 Wesen der Dungeons und Kerker – Spinnen, Gruft, Dornwicht, Pilze, Uhrwerk, Schlackengolem, Runenwächter, Hammerknecht, Gorrak, Manuel – je Ruhe, Schmerz, Tod und Schritt (`sounds/entity/dungeon/`), Manuels Lachen |
+| `wild_voices.py` (seit 4.0.3) | 20 Wesen aus Wildnis, Wüste und Meer – Asterion (dazu Gebrüll und Schnarchen), Sandpharao, Sandgeist, Skarabäus, Schakalwächter (dazu Heulen), Eisspinne, Frostgeist, Frostpanzer, Korallengolem, Muschelkrieger, Tiefenaal, Schlickkrake, Mondfalter, Nachtschwinge, Rußschwinge, Funkenkobold, Rankling, Kristallkriecher, Gartenhüter (dazu Schrei), Sternspinnling (`sounds/entity/wild/`) |
 | `monster_sounds.py`, `beast_sounds.py`, `sea_creatures.py`, `void_creatures.py`, `kraken_sounds.py` und die Skripte der Bosse | die übrigen eigenen Klänge |
 | `../sound_events.py` | Verweise auf Klänge von Minecraft, wo sie gut passen (Wildschwein, Schneeleopard, Banditen, Soldaten …) |
 
@@ -244,6 +245,16 @@ der Dungeons (`dungeon_voices.py`).
 * **Federn und Brocken** nicht nachklingen lassen: eine Feder als reiner Ton oder Steine, die ausklingen, hört es als Musik
   (eine Tonfolge wie auf dem Xylophon) – unharmonische Teiltöne und eine kurze Hüllkurve.
 * **Schreie** rau und hauchig, nicht tief mit Unterharmonischen – sonst wird aus dem Schmerzschrei einer Spinne ein Rülpsen.
+
+**Und bei Wildnis, Wüste und Meer (4.0.3, `wild_voices.py`):**
+
+* Ein **Knurren** aus `natur.knurren` hört die Hörprobe bei einem großen Wesen (Werwolf, Greif) als Knurren, bei einem kleineren
+  Kopf (Schakal) als **Rülpsen** – auch nasal oder rollend. Hecheln und ein kurzes Fauchen durch die Zähne gehen.
+* Ein **Schnauben** ohne seinen tiefen Stoß (Hochpass 250 Hz), sonst „Explosion“; ein **Zischen** gleichmäßig, ohne das
+  Flattern der Nüstern, sonst „Krähe“.
+* **Tiefe Stimmen** (unter 100 Hz) mit Rauheit werden schnell zu „Bauchgrummeln“ oder „Furz“; lieber 110–190 Hz.
+* **Laub** aus vielen kleinen Knacksern (`laub`), nicht aus gleitendem Bandrauschen; **Zweige** kurz (12 ms), sonst eine Tonfolge.
+* Ein **Knackser-Schauer** auf einen Schlag gelegt klingt wie ein Feuerwerk.
 * Was mit Absicht hart bleibt (Manuels Würfel), steht in `klangmass.py` unter `ANSCHLAG_GEPRUEFT`.
 
 ## Hörprobe (`hoerprobe.py`, seit 4.0.1)
