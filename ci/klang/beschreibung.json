@@ -1,321 +1,289 @@
 {
- "abyss_1.ogg": {
-  "text": "heavy dark orchestral music with trombones, french horns, low strings, choir and a slow heartbeat drum",
+ "battle_beast_1_1.ogg": {
+  "text": "heavy primal orchestral battle music with taiko drums and roaring low brass",
   "ziel": [
-   "Scary music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "abyss_2.ogg": {
-  "text": "heavy dark orchestral music with trombones, french horns, low strings, choir and a slow heartbeat drum",
-  "ziel": [
-   "Scary music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "abyss_3.ogg": {
-  "text": "heavy dark orchestral music with trombones, french horns, low strings, choir and a slow heartbeat drum",
-  "ziel": [
-   "Scary music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "end_1.ogg": {
-  "text": "ethereal lonely orchestral music with choir, harp, a slow violin and an oboe",
-  "ziel": [
-   "Sad music",
-   "Tender music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "end_2.ogg": {
-  "text": "ethereal lonely orchestral music with choir, harp, a slow violin and an oboe",
-  "ziel": [
-   "Sad music",
-   "Tender music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "end_3.ogg": {
-  "text": "ethereal lonely orchestral music with choir, harp, a slow violin and an oboe",
-  "ziel": [
-   "Sad music",
-   "Tender music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "fae_realm_1.ogg": {
-  "text": "whimsical magical waltz with harp, flute and pizzicato strings",
-  "ziel": [
-   "Happy music",
-   "Tender music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "fae_realm_2.ogg": {
-  "text": "whimsical magical waltz with harp, flute and pizzicato strings",
-  "ziel": [
-   "Happy music",
-   "Tender music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "fae_realm_3.ogg": {
-  "text": "whimsical magical waltz with harp, flute and pizzicato strings",
-  "ziel": [
-   "Happy music",
-   "Tender music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "nether_1.ogg": {
-  "text": "dark ominous orchestral music with taiko drums, low strings and a mournful english horn",
-  "ziel": [
+   "Exciting music",
    "Scary music",
+   "Angry music",
+   "Soundtrack music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "battle_beast_1_2.ogg": {
+  "text": "heavy primal orchestral battle music with taiko drums and roaring low brass",
+  "ziel": [
+   "Exciting music",
+   "Scary music",
+   "Angry music",
+   "Soundtrack music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "battle_beast_2_1.ogg": {
+  "text": "heavy primal orchestral battle music with taiko drums and roaring low brass",
+  "ziel": [
+   "Exciting music",
+   "Scary music",
+   "Angry music",
+   "Soundtrack music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "battle_beast_2_2.ogg": {
+  "text": "heavy primal orchestral battle music with taiko drums and roaring low brass",
+  "ziel": [
+   "Exciting music",
+   "Scary music",
+   "Angry music",
+   "Soundtrack music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "battle_dark_1_1.ogg": {
+  "text": "dark gothic orchestral music with a choir, church bells and pounding low strings",
+  "ziel": [
+   "Exciting music",
+   "Scary music",
+   "Angry music",
+   "Soundtrack music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "battle_dark_1_2.ogg": {
+  "text": "dark gothic orchestral music with a choir, church bells and pounding low strings",
+  "ziel": [
+   "Exciting music",
+   "Scary music",
+   "Angry music",
+   "Soundtrack music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "battle_dark_2_1.ogg": {
+  "text": "dark gothic orchestral music with a choir, church bells and pounding low strings",
+  "ziel": [
+   "Exciting music",
+   "Scary music",
+   "Angry music",
+   "Soundtrack music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "battle_dark_2_2.ogg": {
+  "text": "dark gothic orchestral music with a choir, church bells and pounding low strings",
+  "ziel": [
+   "Exciting music",
+   "Scary music",
+   "Angry music",
+   "Soundtrack music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "battle_dragon_1_1.ogg": {
+  "text": "epic orchestral battle music with french horns, choir, galloping strings and war drums",
+  "ziel": [
+   "Exciting music",
+   "Scary music",
+   "Angry music",
+   "Soundtrack music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "battle_dragon_1_2.ogg": {
+  "text": "epic orchestral battle music with french horns, choir, galloping strings and war drums",
+  "ziel": [
+   "Exciting music",
+   "Scary music",
+   "Angry music",
+   "Soundtrack music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "battle_dragon_2_1.ogg": {
+  "text": "epic orchestral battle music with french horns, choir, galloping strings and war drums",
+  "ziel": [
+   "Exciting music",
+   "Scary music",
+   "Angry music",
+   "Soundtrack music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "battle_dragon_2_2.ogg": {
+  "text": "epic orchestral battle music with french horns, choir, galloping strings and war drums",
+  "ziel": [
+   "Exciting music",
+   "Scary music",
+   "Angry music",
+   "Soundtrack music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "battle_magic_1_1.ogg": {
+  "text": "a dark magical waltz with violin, pizzicato strings, harp and celesta",
+  "ziel": [
+   "Exciting music",
+   "Scary music",
+   "Angry music",
+   "Soundtrack music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "battle_magic_1_2.ogg": {
+  "text": "a dark magical waltz with violin, pizzicato strings, harp and celesta",
+  "ziel": [
+   "Exciting music",
+   "Scary music",
+   "Angry music",
+   "Soundtrack music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "battle_magic_2_1.ogg": {
+  "text": "a dark magical waltz with violin, pizzicato strings, harp and celesta",
+  "ziel": [
+   "Exciting music",
+   "Scary music",
+   "Angry music",
+   "Soundtrack music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "battle_magic_2_2.ogg": {
+  "text": "a dark magical waltz with violin, pizzicato strings, harp and celesta",
+  "ziel": [
+   "Exciting music",
+   "Scary music",
+   "Angry music",
+   "Soundtrack music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "battle_warrior_1_1.ogg": {
+  "text": "martial orchestral battle music with snare drums and trumpet fanfares",
+  "ziel": [
+   "Exciting music",
+   "Scary music",
+   "Angry music",
+   "Soundtrack music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "battle_warrior_1_2.ogg": {
+  "text": "martial orchestral battle music with snare drums and trumpet fanfares",
+  "ziel": [
+   "Exciting music",
+   "Scary music",
+   "Angry music",
+   "Soundtrack music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "battle_warrior_2_1.ogg": {
+  "text": "martial orchestral battle music with snare drums and trumpet fanfares",
+  "ziel": [
+   "Exciting music",
+   "Scary music",
+   "Angry music",
+   "Soundtrack music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "battle_warrior_2_2.ogg": {
+  "text": "martial orchestral battle music with snare drums and trumpet fanfares",
+  "ziel": [
+   "Exciting music",
+   "Scary music",
+   "Angry music",
+   "Soundtrack music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "victory_1.ogg": {
+  "text": "a short triumphant orchestral victory fanfare with trumpets and timpani",
+  "ziel": [
+   "Happy music",
    "Exciting music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "nether_2.ogg": {
-  "text": "dark ominous orchestral music with taiko drums, low strings and a mournful english horn",
-  "ziel": [
-   "Scary music",
-   "Exciting music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "nether_3.ogg": {
-  "text": "dark ominous orchestral music with taiko drums, low strings and a mournful english horn",
-  "ziel": [
-   "Scary music",
-   "Exciting music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "overworld_day_1.ogg": {
-  "text": "gentle pastoral orchestral music with piano, flute and strings, warm and peaceful",
-  "ziel": [
-   "Happy music",
-   "Tender music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "overworld_day_2.ogg": {
-  "text": "gentle pastoral orchestral music with piano, flute and strings, warm and peaceful",
-  "ziel": [
-   "Happy music",
-   "Tender music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "overworld_day_3.ogg": {
-  "text": "gentle pastoral orchestral music with piano, flute and strings, warm and peaceful",
-  "ziel": [
-   "Happy music",
-   "Tender music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "overworld_night_1.ogg": {
-  "text": "calm melancholic piano music at night with soft strings",
-  "ziel": [
-   "Tender music",
-   "Sad music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "overworld_night_2.ogg": {
-  "text": "calm melancholic piano music at night with soft strings",
-  "ziel": [
-   "Tender music",
-   "Sad music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "overworld_night_3.ogg": {
-  "text": "calm melancholic piano music at night with soft strings",
-  "ziel": [
-   "Tender music",
-   "Sad music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "shadow_world_1.ogg": {
-  "text": "dark mysterious music with a music box, a low cello and a ghostly choir",
-  "ziel": [
-   "Scary music",
-   "Sad music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "shadow_world_2.ogg": {
-  "text": "dark mysterious music with a music box, a low cello and a ghostly choir",
-  "ziel": [
-   "Scary music",
-   "Sad music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "shadow_world_3.ogg": {
-  "text": "dark mysterious music with a music box, a low cello and a ghostly choir",
-  "ziel": [
-   "Scary music",
-   "Sad music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "urmeer_1.ogg": {
-  "text": "flowing calm orchestral music with harp arpeggios, french horn and strings, like the deep sea",
-  "ziel": [
-   "Tender music",
-   "Ambient music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "urmeer_2.ogg": {
-  "text": "flowing calm orchestral music with harp arpeggios, french horn and strings, like the deep sea",
-  "ziel": [
-   "Tender music",
-   "Ambient music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "urmeer_3.ogg": {
-  "text": "flowing calm orchestral music with harp arpeggios, french horn and strings, like the deep sea",
-  "ziel": [
-   "Tender music",
-   "Ambient music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "void_1.ogg": {
-  "text": "floating ambient space music with a soft high piano, celesta, harp and strings",
-  "ziel": [
-   "Ambient music",
-   "New-age music",
-   "Tender music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "void_2.ogg": {
-  "text": "floating ambient space music with a soft high piano, celesta, harp and strings",
-  "ziel": [
-   "Ambient music",
-   "New-age music",
-   "Tender music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "void_3.ogg": {
-  "text": "floating ambient space music with a soft high piano, celesta, harp and strings",
-  "ziel": [
-   "Ambient music",
-   "New-age music",
-   "Tender music"
   ],
   "gegen": [
    "cheap general midi video game music",
