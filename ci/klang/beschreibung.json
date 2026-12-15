@@ -75,42 +75,6 @@
    "a car engine revving"
   ]
  },
- "earth_death1.ogg": {
-  "text": "a huge stone dragon's dying roar",
-  "ziel": [
-   "Roar",
-   "Groan",
-   "Animal",
-   "Growling"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "earth_death2.ogg": {
-  "text": "a huge stone dragon's dying roar",
-  "ziel": [
-   "Roar",
-   "Groan",
-   "Animal",
-   "Growling"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
  "earth_hurt1.ogg": {
   "text": "a huge stone dragon roaring in pain",
   "ziel": [
@@ -154,63 +118,6 @@
    "Growling",
    "Animal",
    "Screaming"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "earth_roar1.ogg": {
-  "text": "a huge stone dragon roaring loudly",
-  "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Wild animals",
-   "Roaring cats (lions, tigers)"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "earth_roar2.ogg": {
-  "text": "a huge stone dragon roaring loudly",
-  "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Wild animals",
-   "Roaring cats (lions, tigers)"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "earth_roar3.ogg": {
-  "text": "a huge stone dragon roaring loudly",
-  "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Wild animals",
-   "Roaring cats (lions, tigers)"
   ],
   "gegen": [
    "radio static",
@@ -298,42 +205,6 @@
    "a car engine revving"
   ]
  },
- "fire_death1.ogg": {
-  "text": "a huge fire-breathing dragon's dying roar",
-  "ziel": [
-   "Roar",
-   "Groan",
-   "Animal",
-   "Growling"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "fire_death2.ogg": {
-  "text": "a huge fire-breathing dragon's dying roar",
-  "ziel": [
-   "Roar",
-   "Groan",
-   "Animal",
-   "Growling"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
  "fire_hurt1.ogg": {
   "text": "a huge fire-breathing dragon roaring in pain",
   "ziel": [
@@ -377,63 +248,6 @@
    "Growling",
    "Animal",
    "Screaming"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "fire_roar1.ogg": {
-  "text": "a huge fire-breathing dragon roaring loudly",
-  "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Wild animals",
-   "Roaring cats (lions, tigers)"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "fire_roar2.ogg": {
-  "text": "a huge fire-breathing dragon roaring loudly",
-  "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Wild animals",
-   "Roaring cats (lions, tigers)"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "fire_roar3.ogg": {
-  "text": "a huge fire-breathing dragon roaring loudly",
-  "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Wild animals",
-   "Roaring cats (lions, tigers)"
   ],
   "gegen": [
    "radio static",
@@ -521,42 +335,6 @@
    "a car engine revving"
   ]
  },
- "ice_death1.ogg": {
-  "text": "a huge ice dragon's dying roar",
-  "ziel": [
-   "Roar",
-   "Groan",
-   "Animal",
-   "Growling"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "ice_death2.ogg": {
-  "text": "a huge ice dragon's dying roar",
-  "ziel": [
-   "Roar",
-   "Groan",
-   "Animal",
-   "Growling"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
  "ice_hurt1.ogg": {
   "text": "a huge ice dragon roaring in pain",
   "ziel": [
@@ -600,63 +378,6 @@
    "Growling",
    "Animal",
    "Screaming"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "ice_roar1.ogg": {
-  "text": "a huge ice dragon roaring loudly",
-  "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Wild animals",
-   "Roaring cats (lions, tigers)"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "ice_roar2.ogg": {
-  "text": "a huge ice dragon roaring loudly",
-  "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Wild animals",
-   "Roaring cats (lions, tigers)"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "ice_roar3.ogg": {
-  "text": "a huge ice dragon roaring loudly",
-  "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Wild animals",
-   "Roaring cats (lions, tigers)"
   ],
   "gegen": [
    "radio static",
@@ -744,42 +465,6 @@
    "a car engine revving"
   ]
  },
- "lightning_death1.ogg": {
-  "text": "a huge storm dragon crackling with electricity's dying roar",
-  "ziel": [
-   "Roar",
-   "Groan",
-   "Animal",
-   "Growling"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "lightning_death2.ogg": {
-  "text": "a huge storm dragon crackling with electricity's dying roar",
-  "ziel": [
-   "Roar",
-   "Groan",
-   "Animal",
-   "Growling"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
  "lightning_hurt1.ogg": {
   "text": "a huge storm dragon crackling with electricity roaring in pain",
   "ziel": [
@@ -823,63 +508,6 @@
    "Growling",
    "Animal",
    "Screaming"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "lightning_roar1.ogg": {
-  "text": "a huge storm dragon crackling with electricity roaring loudly",
-  "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Wild animals",
-   "Roaring cats (lions, tigers)"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "lightning_roar2.ogg": {
-  "text": "a huge storm dragon crackling with electricity roaring loudly",
-  "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Wild animals",
-   "Roaring cats (lions, tigers)"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "lightning_roar3.ogg": {
-  "text": "a huge storm dragon crackling with electricity roaring loudly",
-  "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Wild animals",
-   "Roaring cats (lions, tigers)"
   ],
   "gegen": [
    "radio static",
@@ -967,42 +595,6 @@
    "a car engine revving"
   ]
  },
- "nature_death1.ogg": {
-  "text": "a huge forest dragon's dying roar",
-  "ziel": [
-   "Roar",
-   "Groan",
-   "Animal",
-   "Growling"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "nature_death2.ogg": {
-  "text": "a huge forest dragon's dying roar",
-  "ziel": [
-   "Roar",
-   "Groan",
-   "Animal",
-   "Growling"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
  "nature_hurt1.ogg": {
   "text": "a huge forest dragon roaring in pain",
   "ziel": [
@@ -1046,63 +638,6 @@
    "Growling",
    "Animal",
    "Screaming"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "nature_roar1.ogg": {
-  "text": "a huge forest dragon roaring loudly",
-  "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Wild animals",
-   "Roaring cats (lions, tigers)"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "nature_roar2.ogg": {
-  "text": "a huge forest dragon roaring loudly",
-  "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Wild animals",
-   "Roaring cats (lions, tigers)"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "nature_roar3.ogg": {
-  "text": "a huge forest dragon roaring loudly",
-  "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Wild animals",
-   "Roaring cats (lions, tigers)"
   ],
   "gegen": [
    "radio static",
@@ -1417,42 +952,6 @@
    "a car engine revving"
   ]
  },
- "water_death1.ogg": {
-  "text": "a huge sea dragon's dying roar",
-  "ziel": [
-   "Roar",
-   "Groan",
-   "Animal",
-   "Growling"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "water_death2.ogg": {
-  "text": "a huge sea dragon's dying roar",
-  "ziel": [
-   "Roar",
-   "Groan",
-   "Animal",
-   "Growling"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
  "water_hurt1.ogg": {
   "text": "a huge sea dragon roaring in pain",
   "ziel": [
@@ -1496,63 +995,6 @@
    "Growling",
    "Animal",
    "Screaming"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "water_roar1.ogg": {
-  "text": "a huge sea dragon roaring loudly",
-  "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Wild animals",
-   "Roaring cats (lions, tigers)"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "water_roar2.ogg": {
-  "text": "a huge sea dragon roaring loudly",
-  "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Wild animals",
-   "Roaring cats (lions, tigers)"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "water_roar3.ogg": {
-  "text": "a huge sea dragon roaring loudly",
-  "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Wild animals",
-   "Roaring cats (lions, tigers)"
   ],
   "gegen": [
    "radio static",
