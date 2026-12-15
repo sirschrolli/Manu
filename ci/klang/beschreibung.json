@@ -1,25 +1,4 @@
 {
- "stone_keeper_death1.ogg": {
-  "text": "a giant stone golem dying",
-  "ziel": [
-   "Animal",
-   "Roar",
-   "Growling",
-   "Groan",
-   "Grunt",
-   "Wild animals",
-   "Rumble"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
  "yeti_death1.ogg": {
   "text": "a yeti dying",
   "ziel": [
@@ -64,95 +43,8 @@
    "a car engine"
   ]
  },
- "world_eater_death1.ogg": {
-  "text": "a gigantic monster dying",
-  "ziel": [
-   "Animal",
-   "Roar",
-   "Growling",
-   "Groan",
-   "Grunt",
-   "Wild animals",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "kraken_ambient1.ogg": {
-  "text": "a giant kraken making idle sounds",
-  "ziel": [
-   "Animal",
-   "Roar",
-   "Growling",
-   "Groan",
-   "Grunt",
-   "Wild animals",
-   "Whale vocalization",
-   "Bubble"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "kraken_ambient2.ogg": {
-  "text": "a giant kraken making idle sounds",
-  "ziel": [
-   "Animal",
-   "Roar",
-   "Growling",
-   "Groan",
-   "Grunt",
-   "Wild animals",
-   "Whale vocalization",
-   "Bubble"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "kraken_ambient3.ogg": {
-  "text": "a giant kraken making idle sounds",
-  "ziel": [
-   "Animal",
-   "Roar",
-   "Growling",
-   "Groan",
-   "Grunt",
-   "Wild animals",
-   "Whale vocalization",
-   "Bubble"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "shard_warden_slam1.ogg": {
-  "text": "a crystal golem slamming the ground",
+ "shard_warden_step1.ogg": {
+  "text": "a crystal golem walking",
   "ziel": [
    "Breaking",
    "Crack",
@@ -171,8 +63,8 @@
    "a car engine"
   ]
  },
- "shard_warden_slam2.ogg": {
-  "text": "a crystal golem slamming the ground",
+ "shard_warden_step2.ogg": {
+  "text": "a crystal golem walking",
   "ziel": [
    "Breaking",
    "Crack",
@@ -191,16 +83,15 @@
    "a car engine"
   ]
  },
- "world_eater_roar_b1.ogg": {
-  "text": "a gigantic monster roaring loudly",
+ "shard_warden_step3.ogg": {
+  "text": "a crystal golem walking",
   "ziel": [
-   "Animal",
-   "Roar",
-   "Growling",
-   "Groan",
-   "Grunt",
-   "Wild animals",
-   "Breathing"
+   "Breaking",
+   "Crack",
+   "Shatter",
+   "Walk, footsteps",
+   "Glass",
+   "Thump, thud"
   ],
   "gegen": [
    "radio static",
@@ -212,188 +103,15 @@
    "a car engine"
   ]
  },
- "world_eater_roar_b2.ogg": {
-  "text": "a gigantic monster roaring loudly",
+ "shard_warden_step4.ogg": {
+  "text": "a crystal golem walking",
   "ziel": [
-   "Animal",
-   "Roar",
-   "Growling",
-   "Groan",
-   "Grunt",
-   "Wild animals",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "world_eater_roar_b3.ogg": {
-  "text": "a gigantic monster roaring loudly",
-  "ziel": [
-   "Animal",
-   "Roar",
-   "Growling",
-   "Groan",
-   "Grunt",
-   "Wild animals",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "yeti_hurt_b1.ogg": {
-  "text": "a yeti crying out in pain",
-  "ziel": [
-   "Animal",
-   "Roar",
-   "Growling",
-   "Groan",
-   "Grunt",
-   "Wild animals",
-   "Snort",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "yeti_hurt_b2.ogg": {
-  "text": "a yeti crying out in pain",
-  "ziel": [
-   "Animal",
-   "Roar",
-   "Growling",
-   "Groan",
-   "Grunt",
-   "Wild animals",
-   "Snort",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "yeti_hurt_b3.ogg": {
-  "text": "a yeti crying out in pain",
-  "ziel": [
-   "Animal",
-   "Roar",
-   "Growling",
-   "Groan",
-   "Grunt",
-   "Wild animals",
-   "Snort",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "yeti_hurt_c1.ogg": {
-  "text": "a yeti crying out in pain",
-  "ziel": [
-   "Animal",
-   "Roar",
-   "Growling",
-   "Groan",
-   "Grunt",
-   "Wild animals",
-   "Snort",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "yeti_hurt_c2.ogg": {
-  "text": "a yeti crying out in pain",
-  "ziel": [
-   "Animal",
-   "Roar",
-   "Growling",
-   "Groan",
-   "Grunt",
-   "Wild animals",
-   "Snort",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "yeti_hurt_c3.ogg": {
-  "text": "a yeti crying out in pain",
-  "ziel": [
-   "Animal",
-   "Roar",
-   "Growling",
-   "Groan",
-   "Grunt",
-   "Wild animals",
-   "Snort",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "star_weaver_fury_b1.ogg": {
-  "text": "a giant spider screaming in rage",
-  "ziel": [
-   "Hiss",
-   "Insect",
-   "Animal",
-   "Screaming",
-   "Clicking"
+   "Breaking",
+   "Crack",
+   "Shatter",
+   "Walk, footsteps",
+   "Glass",
+   "Thump, thud"
   ],
   "gegen": [
    "radio static",
@@ -466,86 +184,6 @@
   ]
  },
  "shard_warden_step_b4.ogg": {
-  "text": "a crystal golem walking",
-  "ziel": [
-   "Breaking",
-   "Crack",
-   "Shatter",
-   "Walk, footsteps",
-   "Glass",
-   "Thump, thud"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "shard_warden_step_c1.ogg": {
-  "text": "a crystal golem walking",
-  "ziel": [
-   "Breaking",
-   "Crack",
-   "Shatter",
-   "Walk, footsteps",
-   "Glass",
-   "Thump, thud"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "shard_warden_step_c2.ogg": {
-  "text": "a crystal golem walking",
-  "ziel": [
-   "Breaking",
-   "Crack",
-   "Shatter",
-   "Walk, footsteps",
-   "Glass",
-   "Thump, thud"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "shard_warden_step_c3.ogg": {
-  "text": "a crystal golem walking",
-  "ziel": [
-   "Breaking",
-   "Crack",
-   "Shatter",
-   "Walk, footsteps",
-   "Glass",
-   "Thump, thud"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "shard_warden_step_c4.ogg": {
   "text": "a crystal golem walking",
   "ziel": [
    "Breaking",
