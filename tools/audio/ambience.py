@@ -34,6 +34,7 @@ from ambience_dsp import (Bed, apply_room, band, bell, curve, distance, env_ad, 
                           resonator, rng, room, saw, shaped_noise, smoothstep, tilt, tone, trim_tail, fade_edges,
                           colored_noise, soft_clip, pan_gains)
 from dsp import write_ogg  # noqa: E402
+import natur  # noqa: E402  – natürlichere Bausteine (seit 4.0.1)
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 OUT = ROOT / "src/main/resources/assets/kingdomsatwar/sounds/ambient"
@@ -194,63 +195,58 @@ def woodpecker(sr: int, seed: int) -> np.ndarray:
 
 
 def owl_hoot(sr: int, seed: int) -> np.ndarray:
-    """Waldkauz: „huuu … hu … hu-hu-huuuuu“ – tief, weich, am Ende bebend."""
+    """
+    Eule (seit 4.0.1): kurze, runde Rufe „hu – hu-hu – huu“ um 380 Hz aus der Syrinx (natur.pfiff), mit Luft und weichen
+    Obertönen – bis 4.0.0 lange, reine Pfiffe, die eher nach Pfeifen klangen (die Hörprobe hörte „Whistle“, jetzt „Owl“).
+    """
     r = rng(seed)
-    f = r.uniform(370, 440)
-    h = ((1, 1.0), (2, 0.1), (3, 0.03))
-    a = note(sr, 0.5, f * 1.02, f * 0.96, att=0.08, rel=0.15, harm=h, breath=0.35, seed=seed)
-    b = note(sr, 0.12, f * 0.98, f * 0.96, att=0.02, rel=0.05, harm=h, breath=0.3, seed=seed + 1)
-    c1 = note(sr, 0.09, f * 1.0, f * 0.98, att=0.015, rel=0.04, harm=h, breath=0.3, seed=seed + 2)
-    c2 = note(sr, 0.09, f * 1.01, f * 0.99, att=0.015, rel=0.04, harm=h, breath=0.3, seed=seed + 3)
-    d = note(sr, 0.95, f * 1.04, f * 0.95, vib=0.03, vib_rate=8.5, att=0.03, rel=0.4, harm=h, breath=0.35, seed=seed + 4)
-    return concat(sr, a, 0.9, b, 0.28, c1, 0.06, c2, 0.08, d)
-
-
-def owl_kewick(sr: int, seed: int) -> np.ndarray:
-    """Waldkauz-Weibchen: ein scharfes „ku-witt“."""
-    r = rng(seed)
-    f = r.uniform(1250, 1450)
-    src = saw(glide(int(0.26 * sr), f, f * 1.35, 0.6) * curve(int(0.26 * sr), [(0, 1), (0.6, 1.1), (1, 0.85)]),
-              env_asr(int(0.26 * sr), sr, 0.02, 0.09), sr, partials=8, rolloff=1.6)
-    y = formant_filter(src, sr, [(1600, 500, 1.0), (3000, 700, 0.4)])
-    return concat(sr, y, 0.5, y * 0.8) if r.random() < 0.4 else y
+    f0 = r.uniform(360, 420)
+    muster = [[0.22, 0.12, 0.12, 0.35], [0.24, 0.13, 0.3], [0.2, 0.11, 0.11, 0.11, 0.33]][seed % 3]
+    teile = []
+    for k, d in enumerate(muster):
+        bogen = r.uniform(-0.06, 0.12)
+        f = f0 * r.uniform(0.97, 1.03)
+        teile += [natur.pfiff(d, seed * 7 + k, f=[(0, f * 0.95), (d * 0.4, f * (1 + bogen)), (d, f * 0.92)],
+                              amp=[(0, 0), (d * 0.15, 1), (d * 0.55, 0.7), (d, 0)], oberton=0.3, hauch=0.1, weich=0.55,
+                              zittern=0.002, sr=sr),
+                  r.uniform(0.08, 0.2) if k < len(muster) - 1 else 0.05]
+    return natur.entfernung(natur.folge(teile, sr), 15, sr)
 
 
 def crow(sr: int, seed: int) -> np.ndarray:
-    """Krähe: ein heiseres „krah“, ein- bis dreimal."""
+    """
+    Krähe (seit 4.0.1): drei, vier heisere „krah“ aus einer rauen Stimme (natur.stimme: Rauheit, Unterharmonische, Hauch,
+    ein wenig Nase) – bis 4.0.0 ein Sägezahn durch feste Formanten, der eher nach einer Hupe klang (die Hörprobe hörte
+    „Air horn“, jetzt „Crow“).
+    """
     r = rng(seed)
-    parts = []
-    for i in range(int(r.integers(1, 4))):
-        n = int(r.uniform(0.28, 0.42) * sr)
-        t = np.arange(n) / sr
-        f0 = r.uniform(310, 420)
-        f = glide(n, f0 * 1.05, f0 * 0.92, 1.0) * (1 + 0.04 * np.sin(2 * np.pi * r.uniform(30, 45) * t))
-        rough = 1 + 0.5 * np.sin(2 * np.pi * r.uniform(40, 60) * t) * r.uniform(0.6, 1.0)
-        src = saw(f, env_asr(n, sr, 0.02, 0.09) * rough, sr, partials=18, rolloff=1.05)
-        src += 0.25 * rng(seed + i).standard_normal(n) * env_asr(n, sr, 0.01, 0.1)
-        y = formant_filter(src, sr, [(950, 260, 1.0), (1550, 320, 0.65), (2650, 450, 0.25)])
-        parts += [filt(y, "low", 4500, sr, 2), r.uniform(0.25, 0.45)]
-    return concat(sr, *parts)
+    rufe = []
+    for k in range(int(r.integers(3, 5))):
+        f0 = r.uniform(440, 600)
+        d = r.uniform(0.22, 0.32)
+        rufe += [natur.stimme(d, seed * 11 + k, f0=[(0, f0 * 0.95), (d * 0.3, f0), (d, f0 * 0.82)], vokale=[(0, "ä"), (d, "a")],
+                              groesse=0.58, rau=0.55, unter=0.35, hauch=0.25, jitter=0.03, shimmer=0.15, nase=0.3, neigung=0.2,
+                              lautstaerke=[(0, 0), (0.015, 1), (d * 0.7, 0.8), (d, 0)], sr=sr),
+                 r.uniform(0.22, 0.4)]
+    return natur.entfernung(natur.folge(rufe, sr), 15, sr)
 
 
 def gull(sr: int, seed: int) -> np.ndarray:
-    """Möwe: nasale „kiau“-Rufe oder ein lachendes „ha-ha-ha“."""
+    """
+    Möwe (seit 4.0.1): ein langer, steigender und fallender Ruf, dann ein kurzes, lachendes „ha-ha-ha“ – heiser und nasal
+    (natur.stimme um 900 Hz); bis 4.0.0 ein Sägezahn durch feste Formanten (die Hörprobe hörte „Sound effect“, jetzt „Squawk“).
+    """
     r = rng(seed)
-    parts = []
-    if r.random() < 0.5:
-        for i in range(int(r.integers(2, 4))):
-            n = int(r.uniform(0.28, 0.38) * sr)
-            f = curve(n, [(0, 880), (0.2, 1480), (1, 1050)]) * r.uniform(0.92, 1.08)
-            src = saw(f, env_asr(n, sr, 0.015, 0.08), sr, partials=12, rolloff=1.25)
-            parts += [formant_filter(src, sr, [(1350, 420, 1.0), (2700, 600, 0.45), (4100, 800, 0.15)]), r.uniform(0.12, 0.25)]
-    else:
-        f0 = r.uniform(1050, 1250)
-        for i in range(int(r.integers(6, 10))):
-            n = int(0.11 * sr)
-            f = glide(n, f0 * 1.04, f0 * 0.96) * (1 - i * 0.012)
-            src = saw(f, env_asr(n, sr, 0.01, 0.04), sr, partials=12, rolloff=1.3)
-            parts += [formant_filter(src, sr, [(1300, 400, 1.0), (2600, 600, 0.4)]), 0.055]
-    return concat(sr, *parts)
+    f0 = r.uniform(820, 950)
+    rufe = []
+    for k in range(int(r.integers(4, 7))):
+        d = 0.4 if k == 0 else r.uniform(0.12, 0.17)
+        k_f = [(0, f0 * 0.8), (d * 0.3, f0 * 1.12), (d, f0 * 0.85)] if k == 0 else [(0, f0 * 1.05), (d, f0 * 0.85)]
+        rufe += [natur.stimme(d, seed * 13 + k, f0=k_f, vokale=[(0, "ä"), (d, "a")], groesse=0.45, rau=0.3, unter=0.09, hauch=0.2,
+                              jitter=0.02, shimmer=0.12, nase=0.35, neigung=0.15, lautstaerke=[(0, 0), (0.012, 1), (d * 0.7, 0.8), (d, 0)],
+                              sr=sr),
+                 0.3 if k == 0 else r.uniform(0.05, 0.09)]
+    return natur.entfernung(natur.folge(rufe, sr), 20, sr)
 
 
 def curlew(sr: int, seed: int) -> np.ndarray:
@@ -1669,7 +1665,7 @@ SPOTS = {
     "bird_finch": (bird_finch, 3, FOREST, 44, "Fink schmettert", "Finch sings"),
     "bird_cuckoo": (bird_cuckoo, 2, FOREST, 80, "Kuckuck ruft", "Cuckoo calls"),
     "woodpecker": (woodpecker, 3, FOREST, 64, "Specht trommelt", "Woodpecker drums"),
-    "bird_owl": (lambda sr, s: owl_hoot(sr, s) if s % 3 else owl_kewick(sr, s), 3, FOREST, 64, "Eule ruft", "Owl hoots"),
+    "bird_owl": (owl_hoot, 3, FOREST, 64, "Eule ruft", "Owl hoots"),
     "bird_nightingale": (nightingale, 2, FOREST, 56, "Nachtigall singt", "Nightingale sings"),
     "bird_crow": (crow, 3, FIELD, 56, "Krähe krächzt", "Crow caws"),
     "bird_gull": (gull, 3, FIELD, 56, "Möwe kreischt", "Gull cries"),

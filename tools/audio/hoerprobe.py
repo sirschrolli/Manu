@@ -13,7 +13,12 @@ Läuft auf GitHub (die Netze brauchen Internet und viel Platz), siehe README; lo
 
 Aufruf:
     python3 hoerprobe.py ORDNER ERGEBNIS.json
-ORDNER enthält .ogg/.wav-Dateien (auch in Unterordnern) und darf eine beschreibung.json haben: {"pfad/datei.ogg": "an owl hooting"}.
+ORDNER enthält .ogg/.wav-Dateien (auch in Unterordnern) und darf eine beschreibung.json haben: {"pfad/datei.ogg": "an owl hooting"}
+oder mit Zielklassen von AudioSet {"pfad/datei.ogg": {"text": "an owl hooting", "ziel": ["Owl", "Hoot"]}} – dann steht im
+Ergebnis auch, wie sicher das Netz eine der Zielklassen hört („erkannt“, das Maß für die Arbeit an einem Klang) – und mit
+"gegen": ["gunshots", …] (Verwechslungen), um wie viel die Beschreibung für CLAP besser passt als die stärkste davon
+(„abstand“, über 0 heißt richtig verstanden) – und mit "vorbild": "andere/datei.wav" (eine echte Aufnahme im selben Ordner), wie
+ähnlich CLAP die beiden Klänge findet („naehe“, Kosinus der Klangmerkmale, 1 = gleich).
 """
 from __future__ import annotations
 
@@ -48,9 +53,17 @@ def laden(path: Path, sr: int, max_s: float = 10.0) -> np.ndarray:
 
 def main() -> None:
     ordner, ziel = Path(sys.argv[1]), Path(sys.argv[2])
-    beschreibung = {}
+    beschreibung, ziele, gegen, vorbild = {}, {}, {}, {}
     if (ordner / "beschreibung.json").exists():
-        beschreibung = json.loads((ordner / "beschreibung.json").read_text(encoding="utf-8"))
+        for k, v in json.loads((ordner / "beschreibung.json").read_text(encoding="utf-8")).items():
+            if isinstance(v, dict):
+                beschreibung[k] = v.get("text", k)
+                ziele[k] = list(v.get("ziel", []))
+                gegen[k] = list(v.get("gegen", []))
+                if v.get("vorbild"):
+                    vorbild[k] = v["vorbild"]
+            else:
+                beschreibung[k] = v
     dateien = sorted(p for p in ordner.rglob("*") if p.suffix in (".ogg", ".wav"))
     torch.set_num_threads(4)
 
@@ -67,13 +80,13 @@ def main() -> None:
         f = f if isinstance(f, torch.Tensor) else f.pooler_output
         return torch.nn.functional.normalize(f, dim=-1)
 
-    texte = sorted({NATUR, TECHNIK} | set(beschreibung.values()))
+    texte = sorted({NATUR, TECHNIK} | set(beschreibung.values()) | {g for gs in gegen.values() for g in gs})
     with torch.no_grad():
         t = proc.tokenizer(texte, return_tensors="pt", padding=True)
         temb = merkmale(clap.get_text_features(**t))
     tidx = {s: i for i, s in enumerate(texte)}
 
-    out = {}
+    out, klangmerkmale = {}, {}
     for p in dateien:
         rel = p.relative_to(ordner).as_posix()
         with torch.no_grad():
@@ -85,6 +98,7 @@ def main() -> None:
             a = proc.feature_extractor(x48, sampling_rate=48000, return_tensors="pt")
             aemb = merkmale(clap.get_audio_features(**a))
             sim = (aemb @ temb.T)[0].numpy()
+        klangmerkmale[rel] = aemb[0]
         eintrag = {
             "ast": [[labels[int(i)], round(float(prob[i]), 3)] for i in top],
             "kuenstlich": round(float(max(prob[i] for i in kuenstlich_ids)), 3),
@@ -94,8 +108,23 @@ def main() -> None:
         if rel in beschreibung:
             eintrag["passt"] = round(float(sim[tidx[beschreibung[rel]]]), 4)
             eintrag["beschreibung"] = beschreibung[rel]
+            if gegen.get(rel):
+                # wie viel besser die Beschreibung passt als die stärkste Verwechslung (über 0: richtig verstanden)
+                staerkste = max(gegen[rel], key=lambda g: sim[tidx[g]])
+                eintrag["abstand"] = round(float(sim[tidx[beschreibung[rel]]] - sim[tidx[staerkste]]), 4)
+                eintrag["verwechslung"] = staerkste
+        if ziele.get(rel):
+            ids = [i for i, n in labels.items() if n in ziele[rel]]
+            if ids:
+                best = max(ids, key=lambda i: prob[i])
+                eintrag["erkannt"] = round(float(prob[best]), 3)
+                eintrag["erkannt_klasse"] = labels[int(best)]
         out[rel] = eintrag
-        print(rel, eintrag["ast"][:3], eintrag["kuenstlich"], eintrag["natur"], eintrag.get("passt"), flush=True)
+        print(rel, eintrag["ast"][:3], eintrag["kuenstlich"], eintrag["natur"], eintrag.get("passt"), eintrag.get("erkannt"), flush=True)
+    for rel, vb in vorbild.items():
+        if rel in klangmerkmale and vb in klangmerkmale:
+            out[rel]["naehe"] = round(float(klangmerkmale[rel] @ klangmerkmale[vb]), 4)
+            out[rel]["vorbild"] = vb
     ziel.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
