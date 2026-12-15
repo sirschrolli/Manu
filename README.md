@@ -8,6 +8,12 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.9.0 – Der riesige Talentbaum.** Aus vier Wegen werden **acht** – wie die Strahlen eines Sterns führen sie aus der Mitte, mit
+> **zwanzig Ästen** und **358 Knoten**. Überall kleine Knoten, die einen Wert heben, **Rauten** für mehr Schaden in jeder Lage (nachts,
+> gegen Untote, von hinten, aus der Ferne …) und ganz außen an jedem Ast eine **Krone** mit einer besonderen Kraft – Kettenblitz,
+> Erzader, Baumfäller, Flammenklinge, Sternschnuppe und fünfzehn mehr. Eine Krone zu erringen wird gefeiert, ein voller Ast leuchtet
+> golden, und wer Kronen trägt, trägt ihre **Aura**. Alle Punkte kommen zurück und lassen sich neu verteilen.
+>
 > **3.8.0 – Der große Talentbaum.** Die Heldenstufe geht jetzt bis **1000**, und jede Stufe bringt einen Talentpunkt – fürs Leveln
 > gibt es nur noch den **Talentbaum**. Er ist doppelt so groß geworden: **84 Knoten** mit Großmeisterschaften, Heldenkraft, Drachentöter
 > und Berserker, und was früher die Stufen von selbst brachten – die Fähigkeiten, das **Streicheln**, das **Licht der Unsterblichkeit** –,
@@ -900,6 +906,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Der riesige Talentbaum** (seit 3.9.0): **acht Wege** aus der Mitte (neu Zauberklinge, Alchemie, Siedlung, Jagd), je mit einem Stamm aus drei kleinen Knoten, **20 Äste** (neu Runenritter, Sturmrufer, Sterndeuter, Alchemist, Verzauberer, Schmied, Koch, Hirte, Druide, Tierbändiger, Jäger; der alte Schmied heißt Bergmann); **358 Knoten** mit 2.317 Punkten: 208 **kleine Knoten** (16 Werte), 27 **Knoten der Lage** (Rauten, 3–5 % mehr Schaden je Punkt in einer Lage), 19 neue Knoten und **20 Kronen** (ab 300 bis 750 und mit 40 Punkten im Ast) – Pfeilhagel, Flammenklinge, Dornenpanzer, Arkane Klinge, Kettenblitz, Seelenquell, Sternschnuppe, Goldregen, Ewiger Trank, Weisheit der Alten, Meisterstück, Erzader, Baumfäller, Festmahl, Fruchtbare Herde, Große Ernte, Wurzelkraft, Kind des Meeres, Rudelführer, Blutspur; Feier beim Erringen (für alle zu sehen und im Chat), goldene volle Äste, **Aura** der Kronen (abschaltbar), der Baum rund und weiter zu zoomen, acht Karten im Charakterfenster; Drachentöter ab 550, Himmelssturz ab 600, Berserker und Letztes Gefecht ab 650; alle Punkte zurück; drei neue Fortschritte | ✅ fertig |
 | **Der große Talentbaum** (seit 3.8.0): fürs Leveln nur noch der Talentbaum – Heldenstufe bis **1000** (dieselbe Kurve wie bis 3.7 bis 500, auf doppelt so viele Stufen verteilt), ein Talentpunkt je Stufe (999); **84 Knoten** (43 neu) mit 1.430 Punkten: die elf **Großmeisterschaften** (ab 350, je 40 Punkte zum halben Wert), die Heldenkraft als Knoten (Heldenhand, Heldenherz, Heldengeist, Heldenhaut), die acht Fähigkeiten als Knoten (ab 20 bis 850; jeder weitere Punkt 10 % kürzeres Ruhen), **Streicheln** (Bauer, ab 100) und **Licht der Unsterblichkeit** (Wächter, ab 500; je Punkt zwei Minuten früher bereit), dazu Kampfrausch, Schwertwind, Langer Arm, Drachentöter (ab 600), Berserker (ab 850), Feuerfest, Felsenfest, Sprungkraft, Schleicher, Trittsicher, Klarer Geist, Manaschild, Lernbegierig, Werkzeuggeschick, Steinbrecher, Weitgriff, Schwimmer und Taucher; **Siegel** auf den stärkeren Knoten („ab 850“), die Aufstiegs-Szene nennt, was sich öffnet, das nächste Ziel im Charakterfenster ist der nächste Knoten; Ränge, Titel, Handwerkspunkte und Heldenweg entfallen (K öffnet das Charakterfenster); alte Helden behalten ihre Heldenerfahrung (etwa doppelte Stufe) und bekommen alle Punkte zurück; Neu verteilen 3 Bronze je Punkt; Aufträge und Questreihen ab Stufe 30 und 80; sechs neue Fortschritte im *Heldenweg* | ✅ fertig |
 | **Lagerfeuer-Geschichten** (seit 3.7.9): in etwa jeder dritten Nacht lagert 16 bis 28 Blöcke von einem Spieler, der draußen unterwegs ist, ein **Wanderer** am Lagerfeuer (mit Bank und Decke; „In der Ferne flackert ein Lagerfeuer“; drei Gesichter, eine davon eine Wanderin); angesprochen erzählt er jedem Spieler eine **Sage** von einem echten Ort bis 2500 Blöcke vom Feuer (siebzehn Orte: Sternensturz, Hexenbaum, Trollhöhle, Zwergenhalle, Gruft, Schlangentempel, verschüttetes Kloster, stille Kathedrale, Labyrinth, Frostgrotte, versunkener Tempel, Seedrachengebeine, Geisterdorf, Basiliskenbrunnen, Raubritterburg, Schatzinsel, Totenacker) mit Richtung und Schritten und gibt die **Sagenkarte** mit Kreuz; wer bis 48 Blöcke an den Ort kommt, erfährt: Die Sage ist wahr; am Morgen zieht er weiter; `/kaw lagerfeuer`; Erfolge *Am Lagerfeuer*, *Ein Körnchen Wahrheit* und *Sagenkundig* | ✅ fertig |
 | **Der Angelwettbewerb** (seit 3.7.8): am siebten Tag jeder Jahreszeit von sieben Uhr bis Sonnenuntergang in jedem Dorf mit Fischer; es zählt der größte Fisch, gefangen bis 80 Blöcke vom Dorfplatz; der Fischer und bis zu zwei Nachbarn angeln mit (ihr Fang wird nach und nach bekannt); eine Leiste oben zeigt, wer vorn liegt und wie lange es noch geht, der Chat den eigenen Platz nach jedem Fang; bei Sonnenuntergang die Rangliste und für die ersten drei der **Angelpokal** in Gold, Silber oder Bronze (beschriftet mit Dorf, Fisch und Größe; ein Block: Kelch mit Henkeln auf Nussholz, ein springender Fisch) mit drei Silber-, einer Silber- oder vier Bronzemünzen; `/kaw angelwettbewerb [start\|ende]`; Erfolge *Der größte Fisch* und *Anglerkönig* | ✅ fertig |
@@ -1009,6 +1016,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Der riesige Talentbaum (3.9.0): der ganze Baum mit 358 Knoten auf acht Wegen – ein Stern – auf Heldenstufe 820; die Mitte mit den acht Wegen, ihren Stämmen und dem Ring, auf dem sie sich teilen; der Schrägweg der Zauberklinge mit Runenritter und Sturmrufer und dem Kettenblitz; ein Knoten der Lage („Gegen die Übermacht: +9 % Schaden in der Unterzahl“); die Krone Kettenblitz („Diese Krone trägst du“); der Verzauberer ganz voll und golden; der Seelenquell wird errungen – „Eine Krone ist dein!“; das Charakterfenster mit acht Wegen, Kronen und dem Knopf der Aura; draußen die Feier der Krone mit Ring, Spirale und Lichtsäule](docs/bilder/riesiger_baum_3_9_0.jpg)
 ![Der große Talentbaum (3.8.0): der ganze Baum mit 84 Knoten auf vier Wegen auf Heldenstufe 640; ein junger Held auf Stufe 45 – nur das Nächste zeigt sich, darüber „ab 100“; der Kampf mit Waldläufer, Krieger und Wächter, Großmeisterschaften und versiegelten Knoten; das Siegel des Berserkers („Versiegelt – öffnet sich ab Heldenstufe 850“); die Großmeisterschaft der Stärke (vierzig Punkte mehr, je Punkt +0,15 Schaden); das Licht der Unsterblichkeit als Knoten des Wächters; das Charakterfenster „Heldenstufe 640 von 1000“ mit den vier Wegen und dem nächsten Ziel; die Fähigkeiten im Baum – Himmelssturz ab Stufe 650, Letztes Gefecht ab 850; der Aufstieg auf Stufe 850: „Öffnet sich im Baum: Berserker“ und „Letztes Gefecht“](docs/bilder/grosser_baum_3_8_0.jpg)
 ![Lagerfeuer-Geschichten (3.7.9): in der Dämmerung flackert zwischen den Fichten in der Ferne ein Lagerfeuer – „In der Ferne flackert ein Lagerfeuer“; näher heran: „Am Feuer sitzt Ansgar und winkt dich heran“; das Lager auf der Lichtung in der Nacht – das Feuer, ein Stamm als Bank, die Decke; der Wanderer selbst mit Gugel, Reisemantel und Tasche, das Feuer im Gesicht; am Feuer erzählt er die Sage vom Hexenbaum („Er steht im Nordosten, etwa 1100 Schritte von hier“) und der Erfolg „Am Lagerfeuer“; die Sagenkarte in der Hand, ein Kreuz mitten im Sumpf; im Fenster „Sagenkarte: Hexenbaum“ mit dem Titel der Sage; am nächsten Morgen vor dem Hexenbaum: „„Die Sage vom Hexenbaum“ ist wahr“ und der Erfolg „Ein Körnchen Wahrheit“; in einer anderen Nacht sitzt die Wanderin Hedda am Feuer](docs/bilder/lagerfeuer_3_7_9.jpg)
 ![Der Angelwettbewerb (3.7.8): ein Fachwerkdorf am Teich – Fischerhütte mit Steg, Wohnhaus und Windmühle – am Morgen des Wettbewerbs, oben die Leiste „Angelwettbewerb in Birkenau – wer fängt den größten Fisch?“; der Fischer Hanno übernimmt mit einem Hecht von 104 cm die Führung; der Spieler wirft vom Steg aus, der Drill, ein Stör von 168 cm – eine neue Art; „Du führst beim Angelwettbewerb in Birkenau!“ und oben jetzt sein Name; bei Sonnenuntergang „Erster Platz!“ mit der Rangliste und dem Erfolg „Der größte Fisch“; die drei Angelpokale in Gold, Silber und Bronze auf einem Siegertreppchen; der goldene Pokal im Fenster, beschriftet mit Dorf, Fisch und Größe](docs/bilder/angelwettbewerb_3_7_8.jpg)
@@ -1251,6 +1259,50 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.9.0: Der riesige Talentbaum
+
+**Acht Wege.** Der Talentbaum ist rund geworden: Aus der Mitte führen **acht Wege** wie die Strahlen eines Sterns – zu Kampf,
+Mystik, Handwerk und Natur kommen schräg dazwischen die **Zauberklinge** (Stahl und Zauber), die **Alchemie**, die **Siedlung** und die
+**Jagd**. Jeder Weg beginnt mit einem **Stamm** aus drei kleinen Knoten; auf einem Ring teilt er sich in zwei oder drei Äste, die
+fächerförmig nach außen wachsen. **Zwanzig Äste** sind es, elf davon neu: Runenritter, Sturmrufer, Sterndeuter, Alchemist,
+Verzauberer, Schmied, Koch, Hirte, Druide, Tierbändiger und Jäger (der alte Schmied heißt jetzt **Bergmann**, Schmiedekunst und
+Meisterschmied stehen beim neuen Schmied, die Kochkunst beim Koch, der Hirte beim Hirten, das Streicheln beim Tierbändiger).
+
+**358 Knoten** (bis 3.8: 84), zusammen **2.317 Punkte** – mehr als doppelt so viel, wie der ganze Weg bis Stufe 1000 hergibt:
+
+- **kleine Knoten** überall (208): Jeder hebt einen Wert ein Stück – Schärfe, Ausdauer, Panzerung, Härte, Flinkheit, Schwung, Manaader,
+  Sammlung, Glücksfall, Kraftgriff, Standfestigkeit, Schussgewalt, Wissbegier, Fallkunst, Heilkraft und Zauberkraft. Der Schaden ist
+  so über alle Äste verteilt;
+- **Knoten der Lage** (27 Rauten): je Punkt 3 bis 5 % mehr Schaden **nachts**, bei **Vollmond**, am Tag, gegen **Untote**, Spinnen,
+  Illager, Tiere oder Wasserwesen, **von hinten**, beim ersten Schlag, in der **Unterzahl**, im Regen, unter Tage, im Nether, im Sattel,
+  im Wald, mit vollem Mana, mit Schild … – der **Sturzhieb** nur im Fallen, der **Fernschuss** nur aus zwanzig Blöcken;
+- **19 neue Knoten**: Manahieb, Runenwacht, Sturmgewalt, Blitzableiter, Sternenglück, Nachtauge, Trankkunde, Heilkunde, Kugelsammler,
+  Zauberschutz, Rüstschmied, Feinschmecker, Ertrag des Viehs, Grüner Daumen, Selbstheilung, Giftfest, Scharfe Fänge, Dickes Fell und
+  Fährtenleser;
+- und ganz außen an jedem Ast seine **Krone**.
+
+**Zwanzig Kronen.** Jede ist ein einziger Punkt mit einer besonderen Kraft – und sie öffnet sich erst auf hoher Heldenstufe (300 bis
+750) **und** wenn 40 Punkte in ihrem Ast stecken: **Pfeilhagel** (zwei Pfeile mehr im Fächer), **Flammenklinge** (Hiebe setzen in
+Brand), **Dornenpanzer** (wer zuschlägt, trifft sich selbst), **Arkane Klinge** (Mana wird Schaden), **Kettenblitz** (ein Blitz springt
+von Feind zu Feind), **Seelenquell** (Mana wird Leben, wenn es eng wird), **Sternschnuppe** (nachts fällt ein Stern auf den Feind),
+**Goldregen** (doppelte Beute und Münzen), **Ewiger Trank**, **Weisheit der Alten**, **Meisterstück**, **Erzader** (die ganze Ader auf
+einmal), **Baumfäller** (der ganze Baum auf einmal), **Festmahl**, **Fruchtbare Herde**, **Große Ernte** (alles Reife ringsum),
+**Wurzelkraft**, **Kind des Meeres**, **Rudelführer** und **Blutspur**.
+
+**Es soll sich lohnen.** Wer eine Krone erringt, dem steigt sie im Baum in goldenem Licht auf – „Eine Krone ist dein!“ –, draußen
+leuchtet ein Ring zu seinen Füßen, eine Spirale und eine Lichtsäule steigen auf, und **alle Spieler** lesen im Chat, wer welche Krone
+errungen hat. Ist ein Ast ganz voll, leuchtet er **golden**. Wer Kronen trägt, trägt ihre **Aura**: ein kreisender Ring aus Licht in
+den Farben seiner Kronen, für die anderen dazu aufsteigende Funken (im Charakterfenster abschaltbar). Oben im Baum zählt eine kleine
+Krone, wie viele man trägt.
+
+**Baum und Charakterfenster.** Der Baum zoomt jetzt viel weiter hinaus („Ganzer Baum“ zeigt den ganzen Stern), die Namen der Wege
+stehen auf einem Ring um die Mitte, und gezeichnet wird nur, was im Bild ist. Im Charakterfenster stehen die acht Wege in zwei Spalten,
+jeder mit seinen Punkten und Kronen. Einige Siegel öffnen sich früher: Drachentöter ab 550, Himmelssturz ab 600, Berserker und Letztes
+Gefecht ab 650.
+
+**Alte Helden** behalten ihre Heldenstufe und bekommen alle Punkte zurück – einmal kostenlos neu verteilen. **Fortschritte:** *Gekrönt*
+(die erste Krone), *Jedes Blatt in Gold* (ein voller Ast) und *König des Baums* (fünf Kronen zugleich).
 
 ### Neu in 3.8.0: Der große Talentbaum
 
@@ -8257,11 +8309,13 @@ Minecraft lieber mag, schaltet *Herzen in Schichten* unter *Mods → Kingdoms at
 
 ### Heldenstufe und Talente
 
-**Seit 3.8.0 gibt es nur noch den großen Talentbaum:** Die Heldenstufe geht bis **1000**, jede Stufe bringt einen
-**Talentpunkt**, und alles, was die Stufen früher von selbst brachten – die Heldenkraft, die Fähigkeiten, das Streicheln und das
-Licht der Unsterblichkeit –, sind jetzt **Knoten im Baum**; die stärkeren öffnen sich erst auf höheren Stufen. Ränge, Titel, die
+**Seit 3.8.0 gibt es nur noch den Talentbaum, seit 3.9.0 einen riesigen:** Die Heldenstufe geht bis **1000**, jede Stufe bringt
+einen **Talentpunkt**, und alles, was die Stufen früher von selbst brachten – die Heldenkraft, die Fähigkeiten, das Streicheln und
+das Licht der Unsterblichkeit –, sind **Knoten im Baum**; die stärkeren öffnen sich erst auf höheren Stufen. Seit 3.9.0 führen
+**acht Wege** aus der Mitte, zwanzig Äste mit 358 Knoten, und am Ende jedes Asts wartet eine **Krone**. Ränge, Titel, die
 Handwerkspunkte und der Heldenweg sind fort. Die Bilder unten zeigen auch, wie es bis dahin aussah.
 
+![Der riesige Talentbaum seit 3.9.0: der ganze Baum, die acht Wege, ein Schrägweg, ein Knoten der Lage, eine Krone, ein voller Ast, eine Krone wird errungen, das Charakterfenster und die Aura](docs/bilder/riesiger_baum_3_9_0.jpg)
 ![Der große Talentbaum seit 3.8.0: der ganze Baum, ein junger Held am Anfang, der Kampf, ein Siegel, eine Großmeisterschaft, das Licht der Unsterblichkeit, das Charakterfenster, die Fähigkeiten im Baum und der Aufstieg](docs/bilder/grosser_baum_3_8_0.jpg)
 
 ![Charakterfenster, Aufstieg, Legende und Streicheln](docs/bilder/heldenstufe.jpg)
@@ -8299,13 +8353,15 @@ alten Legende 60 · (*L* − 1)^2,15 und dahinter 120 mehr je Stufe. Die Erfahru
 gleich geblieben.)
 
 **Jede Stufe bringt einen Talentpunkt** – auf Stufe 1000 sind es 999. Die Stufe allein macht dich nicht stärker: Alles steckt
-im **Talentbaum** (siehe unten), und der fasst rund anderthalbmal so viele Punkte, wie der ganze Weg hergibt – du entscheidest,
-was für ein Held du bist. **Helden aus älteren Spielständen** behalten ihre Heldenerfahrung und stehen damit auf etwa der
+im **Talentbaum** (siehe unten), und der fasst seit 3.9.0 mehr als doppelt so viele Punkte, wie der ganze Weg hergibt – du
+entscheidest, was für ein Held du bist. **Helden aus älteren Spielständen** behalten ihre Heldenerfahrung und stehen damit auf etwa der
 doppelten Stufe (aus der alten Legende, Stufe 100, wird 199, aus dem Unsterblichen, Stufe 200, wird 399, aus Stufe 500 wird
 1000); ihre Punkte bekommen sie alle zurück – einmal kostenlos neu verteilen –, und eine Nachricht sagt, wie es jetzt steht.
 Ränge und Titel gibt es seit 3.8.0 nicht mehr (auch nicht ihre Fortschritte); dafür hat der Reiter *Der Heldenweg* der
 Fortschritte sechs neue: den ersten Punkt, die erste Fähigkeit, das Streicheln, eine volle Meisterschaft, eine Großmeisterschaft
-und das Licht der Unsterblichkeit.
+und das Licht der Unsterblichkeit – und seit 3.9.0 drei für die Kronen: *Gekrönt* (die erste Krone), *Jedes Blatt in Gold* (ein
+voller Ast) und *König des Baums* (fünf Kronen zugleich). Wer schon im großen Baum (3.8.0) verteilt hatte, bekommt mit 3.9.0 alle
+Punkte kostenlos zurück.
 
 **Die Heldenkraft** (seit 0.77, seit 3.8.0 im Baum): Was bis 3.7 die Stufen **von selbst** brachten, sind jetzt vier Knoten mit je
 bis zu vierzig Punkten – das **Heldenherz** (je Punkt ein Lebenspunkt: zwanzig Herzen), die **Heldenhand** (je Punkt 0,2 Schaden:
@@ -8333,8 +8389,10 @@ Schnellleiste dein Abzeichen mit einer Leiste, die sich fließend füllt, und wi
 **Das Charakterfenster (Taste K)** – dunkel und gold (bis 3.7 hing es am **Heldenweg**, einem Pfad aus Steinen mit den Rängen;
 den gibt es seit 3.8.0 nicht mehr): links dein Held, seine Werte, Kristalle und Biome und das **nächste Ziel** (der nächste
 Knoten, der sich öffnet, mit der Leiste dorthin, darunter die folgenden); rechts das Abzeichen mit der Stufe „von 1000“, die
-Leiste bis zur nächsten (sie füllt sich beim Öffnen), die freien Talentpunkte und je eine Karte für die vier Wege des Baums – wie
-viele Punkte darin stecken, wie viele Knoten erforscht sind und ob dort Punkte frei sind – und der Knopf **Talentbaum öffnen**. Am
+Leiste bis zur nächsten (sie füllt sich beim Öffnen), die freien Talentpunkte und je eine Karte für die acht Wege des Baums (seit
+3.9.0 in zwei Spalten) – wie viele Punkte darin stecken, wie viele Kronen der Weg trägt (im Hinweis auch, wie viele Knoten erforscht
+sind) und mit einem Stern, ob dort Punkte frei sind – und der Knopf **Talentbaum öffnen**, daneben, wer eine Krone trägt, der Knopf
+für ihre **Aura**. Am
 rechten Rand hängen zwei Lesezeichen: der Baum und die **Fähigkeiten**. Seit 0.77 fasst jedes alte Talent **40 Punkte** – die
 zweiten zwanzig sind die **Meisterschaft** – und seit 3.8.0 **80**: Die letzten vierzig sind die **Großmeisterschaft** (ab Stufe 350),
 jeder Punkt halb so stark wie einer der Meisterschaft:
@@ -8358,36 +8416,93 @@ die Fangzone wächst auch mit ihr nie über 60 %. Ein zweites Erz gibt es nicht 
 Weizen, Karotten, Kartoffeln, Rote Bete, Netherwarzen und Kakao (und sät nur aus, wenn ein Same in der Ernte ist). Bis 3.7 hatte
 das Handwerk eigene Punkte (alle vier Stufen einen Handwerkspunkt); seit 3.8.0 gibt es nur noch die Talentpunkte, einen je Stufe.
 
-**Der Talentbaum** (seit 3.6.2, seit 3.8.0 das ganze Levelsystem): Alle Punkte steckst du in **einen großen Baum** – du beginnst
-in der Mitte, oben liegt der Kampf (Krieger, Wächter, Waldläufer), rechts die Mystik (Mystiker, Glücksritter), unten das Handwerk
-(Schmied, Holzfäller), links die Natur (Bauer, Angler). Jedes alte Talent ist dort ein Knoten (die ersten zwanzig Punkte) mit
-seiner Meisterschaft (die zweiten zwanzig, offen mit vollem Grundknoten) und seit 3.8.0 seiner Großmeisterschaft; die
-**Zähigkeit** öffnet sich mit zehn Punkten Lebenskraft, das **Bogenschießen** mit zehn Punkten Gewandtheit. Seit 3.8.0 hat der Baum
-**84 Knoten**, die zusammen **1.430 Punkte** fassen – anderthalbmal so viel, wie der ganze Weg bis 1000 hergibt. Ein Knoten zeigt
-sich, wenn sein Vorgänger genug Punkte hat (bis dahin ist nur ein Ansatz im Dunkel zu sehen), und die stärkeren weiter außen tragen
-ein **Siegel**: ein goldener Schein und darunter „ab 850“ – erst ab dieser Heldenstufe lassen sie sich lernen. So kommt das Stärkste
-erst spät:
+**Der Talentbaum** (seit 3.6.2, seit 3.8.0 das ganze Levelsystem, seit 3.9.0 riesig): Alle Punkte steckst du in **einen Baum** –
+du beginnst in der Mitte, und **acht Wege** führen wie die Strahlen eines Sterns hinaus: oben der Kampf (Waldläufer, Krieger,
+Wächter), rechts oben die Zauberklinge (Runenritter, Sturmrufer), rechts die Mystik (Mystiker, Sterndeuter, Glücksritter), rechts
+unten die Alchemie (Alchemist, Verzauberer), unten das Handwerk (Schmied, Bergmann, Holzfäller), links unten die Siedlung (Koch,
+Hirte), links die Natur (Bauer, Druide, Angler) und links oben die Jagd (Tierbändiger, Jäger). Jeder Weg beginnt mit einem **Stamm**
+aus drei kleinen Knoten; auf einem Ring teilt er sich in seine Äste. Jedes alte Talent ist dort ein Knoten (die ersten zwanzig
+Punkte) mit seiner Meisterschaft (die zweiten zwanzig, offen mit vollem Grundknoten) und seiner Großmeisterschaft; die **Zähigkeit**
+öffnet sich mit zehn Punkten Lebenskraft, das **Bogenschießen** mit zehn Punkten Gewandtheit. Seit 3.9.0 hat der Baum **358 Knoten**,
+die zusammen **2.317 Punkte** fassen – mehr als doppelt so viel, wie der ganze Weg bis 1000 hergibt:
 
-| ab Stufe | was sich öffnet (seit 3.8.0) |
+- **Kleine Knoten** (208, klein und rund) heben je einen Wert ein Stück – zwei bis drei Punkte, über den ganzen Baum verteilt:
+  Schärfe (+0,2 Schaden je Punkt), Ausdauer (+1 Leben), Panzerung (+0,5 Rüstung), Härte (+0,25 Rüstungshärte), Flinkheit (+1 %
+  Lauftempo), Schwung (+1,5 % Angriffstempo), Manaader (+10 Mana), Sammlung (+3 % Erholung des Manas), Glücksfall (+0,2 Glück),
+  Kraftgriff (+2 % Abbautempo), Standfestigkeit (+2 % Rückstoßfestigkeit), Schussgewalt (+2 % Pfeilschaden), Wissbegier (+1 %
+  Heldenerfahrung), Fallkunst (−4 % Fallschaden), Heilkraft (+3 % Heilung) und Zauberkraft (+3 % Zauberschaden).
+- **Knoten der Lage** (27 Rauten, je bis zu fünf Punkte): je Punkt 3 bis 5 % mehr Schaden mit Hieben, Pfeilen und Zaubern – nachts,
+  bei Vollmond, am Tag, gegen Untote, Spinnen, Illager, Tiere oder Wasserwesen, von hinten, beim ersten Schlag, bei vollem Leben, in
+  der Unterzahl, gegen Brennende oder Geschwächte, im Wasser, im Regen, unter Tage, im Nether, in anderen Welten, im Schleichen, im
+  Sattel, im Wald, mit vollem Mana, mit Schild oder satt; der **Sturzhieb** gilt nur für Hiebe im Fallen, der **Fernschuss** nur für
+  Pfeile aus zwanzig Blöcken.
+- **Die Kronen** (eine je Ast, ganz außen, ein Punkt): offen erst auf hoher Stufe (300 bis 750) **und** mit 40 Punkten in ihrem Ast –
+  jede eine besondere Kraft (siehe unten).
+
+Ein Knoten zeigt sich, wenn sein Vorgänger genug Punkte hat (bis dahin ist nur ein Ansatz im Dunkel zu sehen), und die stärkeren
+weiter außen tragen ein **Siegel**: ein goldener Schein und darunter „ab 650“ – erst ab dieser Heldenstufe lassen sie sich lernen.
+So kommt das Stärkste erst spät:
+
+| ab Stufe | was sich öffnet (seit 3.9.0) |
 |---|---|
 | 20 | **Sturmlauf** (Waldläufer, die erste Fähigkeit) |
 | 30 | **Klarer Geist** (Mystiker): je Punkt erholt sich das Mana 4 % schneller |
-| 40 | **Kampfschrei** (Krieger) · **Weitgriff** (Holzfäller): je Punkt 0,15 Blöcke weiter bauen und abbauen |
+| 40 | **Kampfschrei** (Krieger) · **Weitgriff** (Holzfäller): je Punkt 0,15 Blöcke weiter bauen und abbauen · **Dickes Fell** (Tierbändiger): deine Tiere und Drachen nehmen je Punkt 3 % weniger Schaden |
 | 50 | **Lernbegierig** (Glücksritter): je Punkt 1 % mehr Heldenerfahrung |
-| 60 | **Sprungkraft** (Waldläufer): je Punkt höher springen · **Schwimmer** (Angler): je Punkt 5 % schneller schwimmen |
-| 80 | **Kampfrausch** (Krieger): je Punkt 2 % schnellere Hiebe · **Werkzeuggeschick** (Schmied): je Punkt so viel schneller abbauen wie eine Stufe Effizienz |
-| 100 | **Eiserne Haut** (Wächter) · **Streicheln** (Bauer) |
-| 120 | **Feuerfest** (Wächter): je Punkt 8 % kürzer brennen |
-| 150 | **Zweiter Atem** (Mystiker) · **Heldenhand** (Krieger) · **Heldenherz** (Wächter) · **Schwertwind** (Krieger): der Schwung des Schwerts trifft die Gegner daneben je Punkt mit 6 % des Schadens mehr · **Felsenfest** (Wächter): je Punkt 5 % weniger Rückstoß durch Explosionen · **Schleicher** (Waldläufer): geduckt je Punkt schneller · **Taucher** (Angler): unter Wasser je Punkt schneller abbauen, mit zehn Punkten wie an Land |
-| 200 | **Heldenhaut** (Wächter) · **Heldengeist** (Mystiker) · **Langer Arm** (Krieger): je Punkt 0,1 Blöcke mehr Reichweite für Hiebe · **Steinbrecher** (Schmied): je Punkt 3 % schneller abbauen, mit jedem Werkzeug |
+| 60 | **Sprungkraft** (Waldläufer) · **Schwimmer** (Angler) · **Heilkunde** (Alchemist): je Punkt 3 % mehr Heilung · **Zauberschutz** (Verzauberer): je Punkt 4 % weniger Schaden durch Zauber · **Rüstschmied** (Schmied): all deine Rüstung zählt je Punkt 2 % mehr · **Feinschmecker** (Koch): jede Mahlzeit heilt · **Ertrag des Viehs** (Hirte): erlegte Tiere lassen mitunter alles doppelt fallen · **Selbstheilung** (Druide) |
+| 80 | **Kampfrausch** (Krieger): je Punkt 2 % schnellere Hiebe · **Werkzeuggeschick** (Bergmann): je Punkt so viel schneller abbauen wie eine Stufe Effizienz |
+| 100 | **Eiserne Haut** (Wächter) · **Streicheln** (Tierbändiger) · **Giftfest** (Druide): je Punkt 15 % Aussicht, Gift, Verdorren, Hunger und Blutung abzuschütteln |
+| 120 | **Feuerfest** (Wächter) · **Runenwacht** (Runenritter): mit mindestens halbem Mana je Punkt 3 % weniger Schaden · **Blitzableiter** (Sturmrufer): je Punkt 20 % weniger Blitzschaden |
+| 150 | **Zweiter Atem** (Mystiker) · **Heldenhand** (Krieger) · **Heldenherz** (Wächter) · **Schwertwind** (Krieger) · **Felsenfest** (Wächter) · **Schleicher** (Waldläufer) · **Taucher** (Angler) · **Nachtauge** (Sterndeuter): im Dunkeln sehen wie mit Nachtsicht |
+| 200 | **Heldenhaut** (Wächter) · **Heldengeist** (Mystiker) · **Langer Arm** (Krieger) · **Steinbrecher** (Bergmann) |
 | 250 | **Trittsicher** (Waldläufer): je Punkt 0,1 Blöcke höher steigen, ohne zu springen – mit fünf Punkten ganze Blöcke |
-| 300 | **Wirbelschlag** (Krieger) |
-| 350 | die elf **Großmeisterschaften** |
-| 450 | **Adlerblick** (Waldläufer) · **Manaschild** (Mystiker): je Punkt zahlt das Mana 2 % jedes Treffers statt des Lebens (vier Mana je Lebenspunkt) |
-| 500 | **Licht der Unsterblichkeit** (Wächter, mit zwanzig Punkten im Heldenherz) |
-| 600 | **Drachentöter** (Krieger): je Punkt 1,5 % mehr Schaden gegen Bosse und Drachen |
-| 650 | **Himmelssturz** (Waldläufer) |
-| 850 | **Berserker** (Krieger): unter der Hälfte deiner Lebenspunkte je Punkt 1,5 % mehr Schaden · **Letztes Gefecht** (Wächter) |
+| 300 | **Wirbelschlag** (Krieger) · Kronen: **Erzader**, **Baumfäller**, **Große Ernte** |
+| 350 | die elf **Großmeisterschaften** · Kronen: **Kind des Meeres**, **Fruchtbare Herde** |
+| 400 | Kronen: **Festmahl**, **Weisheit der Alten** |
+| 450 | **Adlerblick** (Waldläufer) · **Manaschild** (Mystiker) · Kronen: **Meisterstück**, **Ewiger Trank** |
+| 500 | **Licht der Unsterblichkeit** (Wächter, mit zwanzig Punkten im Heldenherz) · Kronen: **Goldregen**, **Wurzelkraft** |
+| 550 | **Drachentöter** (Krieger): je Punkt 1,5 % mehr Schaden gegen Bosse und Drachen |
+| 600 | **Himmelssturz** (Waldläufer) · Kronen: **Rudelführer**, **Blutspur** |
+| 650 | **Berserker** (Krieger): unter der Hälfte deiner Lebenspunkte je Punkt 1,5 % mehr Schaden · **Letztes Gefecht** (Wächter) · Kronen: **Pfeilhagel**, **Seelenquell**, **Arkane Klinge** |
+| 700 | Kronen: **Sternschnuppe**, **Dornenpanzer** |
+| 750 | Kronen: **Flammenklinge**, **Kettenblitz** |
+
+Dazu gibt es seit 3.9.0 von Anfang an (hinter den Stämmen): **Manahieb** (Runenritter: jeder Hieb bringt Mana), **Sturmgewalt**
+(Sturmrufer: je Punkt 4 % mehr Zauberschaden), **Sternenglück** (Sterndeuter: nachts mehr Glück), **Trankkunde** (Alchemist: Tränke
+wirken länger), **Kugelsammler** (Verzauberer: mehr aus Erfahrungskugeln), **Grüner Daumen** (Druide: Pflanzen ringsum wachsen
+schneller), **Scharfe Fänge** (Tierbändiger: deine Tiere und Drachen treffen härter) und **Fährtenleser** (Jäger: was du triffst,
+leuchtet). Die Schmiedekunst und der Meisterschmied stehen beim Schmied, die Kochkunst beim Koch, der Hirte beim Hirten.
+
+**Die Kronen** (seit 3.9.0) – ganz außen an jedem Ast, je ein Punkt:
+
+| Krone | Ast (ab Stufe) | was sie kann |
+|---|---|---|
+| **Pfeilhagel** | Waldläufer (650) | ein voll gespannter Bogen schießt zwei Pfeile mehr im Fächer |
+| **Flammenklinge** | Krieger (750) | Hiebe setzen vier Sekunden in Brand; Brennende triffst du 15 % härter |
+| **Dornenpanzer** | Wächter (700) | wer dich aus der Nähe trifft, nimmt 30 % des Schadens selbst |
+| **Arkane Klinge** | Runenritter (650) | Hiebe treffen um ein Hundertstel deines höchsten Manas härter |
+| **Kettenblitz** | Sturmrufer (750) | Hiebe und Zauber rufen mit 20 % Aussicht einen Blitz, der zu bis zu drei Feinden springt (je 6 Schaden) |
+| **Seelenquell** | Mystiker (650) | unter einem Viertel deines Lebens wird Mana zu Leben (bis zur Hälfte, einmal je Minute) |
+| **Sternschnuppe** | Sterndeuter (700) | nachts rufen deine Treffer mit 12 % Aussicht einen Stern herab – 10 Schaden ringsum |
+| **Goldregen** | Glücksritter (500) | erschlagene Monster lassen mit 20 % Aussicht alles doppelt fallen, und Münzen regnen (nicht Bosse und Drachen) |
+| **Ewiger Trank** | Alchemist (450) | Tränke wirken doppelt so lange, jedes vierte Mal bleibt die Flasche voll |
+| **Weisheit der Alten** | Verzauberer (400) | Erfahrungskugeln bringen doppelt so viel |
+| **Meisterstück** | Schmied (450) | jedes gelungene Stück am Amboss gerät eine Güte besser |
+| **Erzader** | Bergmann (300) | die Spitzhacke baut die ganze Ader ab – bis 24 Erze derselben Art (geduckt: nur einen Block) |
+| **Baumfäller** | Holzfäller (300) | die Axt fällt den ganzen Baum – bis 96 Stämme, nur echte Bäume mit Laub (geduckt: nur einen Stamm) |
+| **Festmahl** | Koch (400) | jede Mahlzeit stärkt eine Minute lang mit einer guten Wirkung |
+| **Fruchtbare Herde** | Hirte (350) | immer Zwillinge, und die Jungen wachsen doppelt so schnell |
+| **Große Ernte** | Bauer (300) | wer Reifes mit der Hacke erntet, erntet alles Reife ringsum mit – und sät immer gleich wieder aus |
+| **Wurzelkraft** | Druide (500) | auf Gras, Erde und Moos alle vier Sekunden ein Herz, Pflanzen ringsum wachsen viel schneller |
+| **Kind des Meeres** | Angler (350) | im Wasser ewig atmen, klar sehen und schwimmen wie ein Delfin |
+| **Rudelführer** | Tierbändiger (600) | deine Tiere und Drachen treffen 25 % härter, nehmen 20 % weniger Schaden und heilen sich bei dir |
+| **Blutspur** | Jäger (600) | Hiebe und Pfeile lassen bluten; Blutende triffst du 15 % härter |
+
+Wer eine Krone erringt, dem steigt sie im Baum in goldenem Licht auf („Eine Krone ist dein!“), draußen leuchtet ein Ring zu
+seinen Füßen, eine Spirale und eine Lichtsäule steigen auf – und alle Spieler lesen im Chat, wer welche Krone errungen hat. Ist
+ein Ast ganz voll, leuchtet er im Baum **golden**. Und wer Kronen trägt, trägt ihre **Aura**: ein kreisender Ring aus Licht in den
+Farben seiner Kronen zu den Füßen, für die anderen dazu aufsteigende Funken, mit einem vollen Ast goldene Lichtpunkte. Der kleine
+Knopf mit der Krone im Charakterfenster schaltet sie aus und wieder an.
 
 Fährst du im Baum über einen versiegelten Knoten, sagt er, ab welcher Stufe er sich öffnet und wie viel Heldenerfahrung dir noch
 fehlt; ein Klick auf eine versiegelte Fähigkeit im Charakterfenster öffnet den Baum an ihrem Knoten.
@@ -8408,8 +8523,8 @@ der Nebenhand) zeigt eine goldene Fassung die gewählte Fähigkeit, wie lange si
 | **Zweiter Atem** | Mystiker (150; bis 3.7: 100) | 120 s (72 s) | heilt sofort drei Zehntel deiner Lebenspunkte und nimmt alle schädlichen Wirkungen |
 | **Wirbelschlag** | Krieger (300; bis 3.7: 150) | 30 s (18 s) | ein Rundumschlag: jeder Feind bis vier Blöcke nimmt anderthalbfachen Waffenschaden und fliegt zurück |
 | **Adlerblick** | Waldläufer (450; bis 3.7: 250) | 60 s (36 s) | Feinde bis 48 Blöcke leuchten zwölf Sekunden lang durch Wände |
-| **Himmelssturz** | Waldläufer (650; bis 3.7: 350) | 45 s (27 s) | ein Satz hoch und weit nach vorn; wo du landest, trifft eine Schockwelle alle Feinde bis fünf Blöcke (6 + halber Waffenschaden) und wirft sie hoch – kein Fallschaden |
-| **Letztes Gefecht** | Wächter (850; bis 3.7: 450) | 300 s (180 s) | acht Sekunden lang sinkst du nicht unter ein halbes Herz – danach bist du sechs Sekunden erschöpft |
+| **Himmelssturz** | Waldläufer (600; bis 3.8: 650) | 45 s (27 s) | ein Satz hoch und weit nach vorn; wo du landest, trifft eine Schockwelle alle Feinde bis fünf Blöcke (6 + halber Waffenschaden) und wirft sie hoch – kein Fallschaden |
+| **Letztes Gefecht** | Wächter (650; bis 3.8: 850) | 300 s (180 s) | acht Sekunden lang sinkst du nicht unter ein halbes Herz – danach bist du sechs Sekunden erschöpft |
 
 Fähigkeiten treffen nur Monster (und wer dich gerade angreift) – nie deine Soldaten, deine Tiere oder andere Spieler. (Die
 **Titel** hinter dem Unsterblichen, seit 1.11 alle fünfzig Stufen ab 250, gibt es seit 3.8.0 nicht mehr.)
@@ -9241,15 +9356,16 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    Verkleidung (in den Farben eines Reichs halten einen seine Krieger für einen der Ihren – bis vor den Thron), seit 3.7.8 der
    Angelwettbewerb (wer am siebten Tag jeder Jahreszeit im Dorf den größten Fisch fängt, gewinnt den goldenen Angelpokal), seit
    3.7.9 die Lagerfeuer-Geschichten (nachts erzählen Wanderer am Feuer Sagen – von Orten, die es wirklich gibt), seit
-   3.8.0 der große Talentbaum (Heldenstufe bis 1000, nur noch der Baum mit 84 Knoten – das Stärkste erst auf hohen Stufen)
+   3.8.0 der große Talentbaum (Heldenstufe bis 1000, nur noch der Baum mit 84 Knoten – das Stärkste erst auf hohen Stufen), seit
+   3.9.0 der riesige Talentbaum (acht Wege, 358 Knoten und an jedem Ast eine Krone – mit Aura)
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
    eingebauter Bauplan und als .litematic) sind fertig.
 4. **Der eigene Held** – Herz- und Manakristalle, die Kampferfahrung der Truppen und das eigene Levelsystem mit
-   1000 Heldenstufen (seit 3.8.0; vorher 500, 200 und 100) und dem großen Talentbaum – Talente mit Meisterschaft und
-   Großmeisterschaft, die Heldenkraft, die Fähigkeiten, das Streicheln und das Licht der Unsterblichkeit als Knoten – sind
-   fertig; seit 0.61 dauert das Leveln länger.
+   1000 Heldenstufen (seit 3.8.0; vorher 500, 200 und 100) und dem riesigen Talentbaum (seit 3.9.0: acht Wege, 358 Knoten,
+   zwanzig Kronen mit Aura) – Talente mit Meisterschaft und Großmeisterschaft, die Heldenkraft, die Fähigkeiten, das Streicheln und
+   das Licht der Unsterblichkeit als Knoten – sind fertig; seit 0.61 dauert das Leveln länger.
 5. **Neue Welten und neue Gegner** – die Leere, der Zerbrochene König, die fünf Meereswesen und die Tiefe des Meeres
    (Landschaften am Meeresgrund, das Versunkene Atoll mit Karkinos und dem Gezeiten-Speer) sind fertig, ebenso:
    - **0.63 – Das Feenreich** (fertig): eine neue Dimension im ewigen Abendrot mit **Noctua, der Mottenkönigin**, und

@@ -1122,7 +1122,7 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         }
         float pop = HeroGui.easeOutBack(Mth.clamp(t / 0.45f, 0.0f, 1.0f));
         float cx = this.viewCX();
-        float cy = this.viewY0() + 30.0f - 6.0f * (1.0f - pop);
+        float cy = this.viewY0() + 46.0f - 6.0f * (1.0f - pop);
         float w = Math.max(this.font.width(this.bannerTitle) * 1.2f, this.font.width(this.bannerName)) + 46.0f;
         HeroGui.light(g, HeroGui.RAYS, cx, cy + 4.0f, 190.0f * pop, t * 0.35f, HeroGui.GOLD, 0.4f * alpha);
         HeroGui.light(g, HeroGui.GLOW, cx, cy + 4.0f, w + 60.0f, 0.0f, this.bannerColor, 0.5f * alpha);

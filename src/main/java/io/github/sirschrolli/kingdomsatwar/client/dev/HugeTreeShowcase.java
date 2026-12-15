@@ -190,7 +190,7 @@ final class HugeTreeShowcase {
 
         // ---- der ganze Baum, die Mitte, der Schrägweg der Zauberklinge, der goldene Ast
         shot(steps, "rb_ganz", TalentTreeScreen::devWhole, null);
-        shot(steps, "rb_mitte", screen -> screen.devView(0.92f, 0.0f, 0.0f), null);
+        shot(steps, "rb_mitte", screen -> screen.devView(0.72f, 0.0f, 0.0f), null);
         shot(steps, "rb_zauberklinge", screen -> {
             float[] p = TalentTreeScreen.devPos(HeroSkill.RUNE_GUARD);
             screen.devView(0.78f, p[0] + 20.0f, p[1] + 10.0f);
@@ -209,9 +209,9 @@ final class HugeTreeShowcase {
             screen.devView(1.15f, p[0] + 75.0f, p[1] + 45.0f);
         }, HeroSkill.CHAIN_LIGHTNING);
         shot(steps, "rb_lage", screen -> {
-            float[] p = TalentTreeScreen.devPos(HeroSkill.W_FIRST);
+            float[] p = TalentTreeScreen.devPos(HeroSkill.W_CROWD);
             screen.devView(1.15f, p[0] + 75.0f, p[1] + 45.0f);
-        }, HeroSkill.W_FIRST);
+        }, HeroSkill.W_CROWD);
         // ---- eine Krone wird errungen: der Seelenquell, während der Baum offen ist
         if (Step.wanted("rb_feier")) {
             steps.add(Step.screen(minecraft -> new TalentTreeScreen()));
@@ -264,10 +264,11 @@ final class HugeTreeShowcase {
             steps.add(Step.once(minecraft -> minecraft.options.setCameraType(CameraType.THIRD_PERSON_FRONT)));
             steps.add(Step.waitTicks(60));
             steps.add(Step.server(level -> HeroLevel.spend(GreatTreeShowcase.self(level), HeroSkill.SOUL_WELL)));
-            steps.add(Step.waitTicks(14));
+            steps.add(Step.waitTicks(8));
             steps.add(GreatTreeShowcase.clear());
             steps.add(Step.screenshot("rb_aura"));
-            steps.add(Step.waitTicks(60));
+            steps.add(Step.waitTicks(90));
+            steps.add(GreatTreeShowcase.clear());
             steps.add(Step.screenshot("rb_aura_ruhe"));
             steps.add(Step.once(minecraft -> minecraft.options.setCameraType(CameraType.FIRST_PERSON)));
             steps.add(Step.server(level -> HeroCrowns.devSelf = false));

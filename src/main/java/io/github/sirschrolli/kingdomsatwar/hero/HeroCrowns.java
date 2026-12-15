@@ -16,6 +16,7 @@ import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.DustColorTransitionOptions;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -27,6 +28,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
@@ -199,41 +201,47 @@ public final class HeroCrowns {
     }
 
     /**
-     * Licht um den Helden: Für ihn selbst ein Ring aus Staub zu seinen Füßen (vor den Augen flöge sonst alles vorbei), für die anderen
-     * dazu Totem-Funken, eine aufsteigende Spirale in der Farbe und, für eine Krone, ein Feuerwerk.
+     * Licht um den Helden: ein doppelter Ring zu seinen Füßen – in der Farbe und in Gold (für ihn selbst weiter draußen, vor den Augen
+     * flöge sonst alles vorbei); für die anderen dazu eine dreifache Spirale, die von der Farbe in Gold übergeht, eine Säule aus Licht
+     * und Totem-Funken und, für eine Krone, ein Feuerwerk über dem Kopf.
      */
     private static void burst(ServerPlayer player, int color, boolean fireworks) {
         ServerLevel level = player.level();
         double x = player.getX();
         double y = player.getY();
         double z = player.getZ();
-        DustParticleOptions dust = new DustParticleOptions(color, 1.1f);
-        DustColorTransitionOptions spiral = new DustColorTransitionOptions(color, 0xFFF6DC, 1.0f);
+        DustParticleOptions dust = new DustParticleOptions(color, 1.6f);
+        DustParticleOptions gold = new DustParticleOptions(0xF2C14E, 1.3f);
+        DustColorTransitionOptions spiral = new DustColorTransitionOptions(color, 0xFFE08A, 1.5f);
         for (ServerPlayer viewer : level.players()) {
             if (viewer.distanceToSqr(player) > 64.0 * 64.0) {
                 continue;
             }
-            for (int i = 0; i < 40; i++) {
-                double a = i * Mth.TWO_PI / 40.0;
-                double r = viewer == player ? 1.9 : 1.2;
-                level.sendParticles(viewer, dust, false, false, x + Math.cos(a) * r, y + 0.1, z + Math.sin(a) * r, 1, 0.0, 0.0, 0.0, 0.0);
+            boolean self = viewer == player && !devSelf;
+            double r = self ? 2.0 : 1.3;
+            for (int i = 0; i < 48; i++) {
+                double a = i * Mth.TWO_PI / 48.0;
+                level.sendParticles(viewer, dust, true, false, x + Math.cos(a) * r, y + 0.1, z + Math.sin(a) * r, 1, 0.0, 0.0, 0.0, 0.0);
+                level.sendParticles(viewer, gold, true, false, x + Math.cos(a + 0.07) * (r + 0.35), y + 0.1, z + Math.sin(a + 0.07) * (r + 0.35), 1,
+                        0.0, 0.0, 0.0, 0.0);
             }
-            if (viewer == player && !devSelf) {
+            if (self) {
                 continue;
             }
-            for (int i = 0; i < 60; i++) {
-                double t = i / 60.0;
-                double a = t * Mth.TWO_PI * 3.0;
-                double r = 1.0 - t * 0.5;
-                for (int k = 0; k < 2; k++) {
-                    double b = a + k * Math.PI;
-                    level.sendParticles(viewer, spiral, false, false, x + Math.cos(b) * r, y + 0.1 + t * 2.8, z + Math.sin(b) * r, 1, 0.0, 0.0, 0.0,
+            for (int i = 0; i < 40; i++) {
+                double t = i / 40.0;
+                double a = t * Mth.TWO_PI * 2.5;
+                double rr = 1.1 - t * 0.6;
+                for (int k = 0; k < 3; k++) {
+                    double b = a + k * Mth.TWO_PI / 3.0;
+                    level.sendParticles(viewer, spiral, true, false, x + Math.cos(b) * rr, y + 0.1 + t * 3.0, z + Math.sin(b) * rr, 1, 0.0, 0.0, 0.0,
                             0.0);
                 }
             }
-            level.sendParticles(viewer, ParticleTypes.TOTEM_OF_UNDYING, false, false, x, y + 1.3, z, 60, 0.4, 0.7, 0.4, 0.45);
+            level.sendParticles(viewer, ParticleTypes.END_ROD, true, false, x, y + 1.2, z, 40, 0.15, 1.0, 0.15, 0.03);
+            level.sendParticles(viewer, ParticleTypes.TOTEM_OF_UNDYING, true, false, x, y + 1.2, z, 30, 0.4, 0.6, 0.4, 0.3);
             if (fireworks) {
-                level.sendParticles(viewer, ParticleTypes.FIREWORK, false, false, x, y + 2.8, z, 60, 0.15, 0.15, 0.15, 0.25);
+                level.sendParticles(viewer, ParticleTypes.FIREWORK, true, false, x, y + 3.2, z, 40, 0.1, 0.1, 0.1, 0.12);
             }
         }
     }
@@ -404,7 +412,8 @@ public final class HeroCrowns {
 
     /** Goldregen: Ein erschlagenes Monster (kein Boss, kein Drache) lässt mitunter alles noch einmal fallen, dazu regnen Münzen. */
     static void loot(ServerPlayer player, LivingEntity dead, Collection<ItemEntity> drops) {
-        if (!has(player, HeroSkill.GOLDEN_RAIN) || HeroSkills.mighty(dead) || player.getRandom().nextFloat() >= GOLDEN_CHANCE) {
+        if (!(dead instanceof Enemy) || !has(player, HeroSkill.GOLDEN_RAIN) || HeroSkills.mighty(dead)
+                || player.getRandom().nextFloat() >= GOLDEN_CHANCE) {
             return;
         }
         for (ItemEntity drop : List.copyOf(drops)) {
@@ -596,7 +605,7 @@ public final class HeroCrowns {
         }
         int tick = player.tickCount;
         HeroLevel.Hero hero = HeroLevel.of(player);
-        if (tick % 10 == 0) {
+        if (tick % 2 == 0) {
             aura(player, hero);
         }
         if (tick % 20 == 0) {
@@ -671,9 +680,9 @@ public final class HeroCrowns {
     }
 
     /**
-     * Die Aura: ein langsam kreisender Ring aus Staub zu den Füßen, je Krone in der Farbe ihres Asts (ein voller Ast golden) – für alle,
-     * die nahe sind, auch für ihn selbst (er sieht ihn nur, wenn er nach unten schaut); für die anderen dazu ein leiser Schimmer, der am
-     * Helden aufsteigt.
+     * Die Aura (alle zwei Ticks): ein kreisender Ring aus Licht zu den Füßen, je Krone in der Farbe ihres Asts (ein voller Ast golden) –
+     * für alle, die nahe sind, auch für ihn selbst (er sieht ihn, wenn er nach unten schaut); für die anderen dazu Funken in denselben
+     * Farben, die am Helden aufsteigen, und mit einem vollen Ast ab und zu ein goldener Lichtpunkt.
      */
     private static void aura(ServerPlayer player, HeroLevel.Hero hero) {
         if (!player.getData(ModAttachments.HERO_AURA) || player.isInvisible()) {
@@ -699,26 +708,28 @@ public final class HeroCrowns {
         double z = player.getZ();
         long time = level.getGameTime();
         int count = Math.max(1, colors.size());
+        RandomSource random = level.getRandom();
         for (ServerPlayer viewer : level.players()) {
             if (viewer.distanceToSqr(player) > 32.0 * 32.0) {
                 continue;
             }
-            for (int k = 0; k < 2; k++) {
-                double a = time * 0.11 + k * Math.PI;
-                int color = colors.isEmpty() ? 0xF2C14E : colors.get((int) ((time / 10 + k) % count));
-                level.sendParticles(viewer, new DustParticleOptions(color, 0.7f), false, false, x + Math.cos(a) * 0.75, y + 0.08,
-                        z + Math.sin(a) * 0.75, 1, 0.0, 0.0, 0.0, 0.0);
+            for (int k = 0; k < 3; k++) {
+                double a = time * 0.3 + k * Mth.TWO_PI / 3.0;
+                int color = colors.isEmpty() ? 0xF2C14E : colors.get((int) ((time / 8 + k) % count));
+                level.sendParticles(viewer, new DustParticleOptions(color, 1.0f), false, false, x + Math.cos(a) * 0.8, y + 0.06,
+                        z + Math.sin(a) * 0.8, 1, 0.0, 0.0, 0.0, 0.0);
             }
             if (viewer == player && !devSelf) {
                 continue;
             }
-            RandomSource random = level.getRandom();
             int color = colors.isEmpty() ? 0xF2C14E : colors.get(random.nextInt(count));
-            level.sendParticles(viewer, new DustColorTransitionOptions(color, 0xFFF6DC, 0.6f), false, false, x + (random.nextDouble() - 0.5) * 0.9,
-                    y + 0.2 + random.nextDouble() * 1.6, z + (random.nextDouble() - 0.5) * 0.9, 1, 0.0, 0.0, 0.0, 0.0);
-            if (golden && time % 20 == 0) {
-                level.sendParticles(viewer, ParticleTypes.END_ROD, false, false, x + (random.nextDouble() - 0.5) * 0.8, y + 0.4 + random.nextDouble(),
-                        z + (random.nextDouble() - 0.5) * 0.8, 1, 0.0, 0.02, 0.0, 0.01);
+            double a = random.nextDouble() * Mth.TWO_PI;
+            double r = 0.35 + random.nextDouble() * 0.25;
+            level.sendParticles(viewer, ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, ARGB.color(220, color)), false, false,
+                    x + Math.cos(a) * r, y + 0.2 + random.nextDouble() * 1.4, z + Math.sin(a) * r, 1, 0.0, 0.0, 0.0, 0.0);
+            if (golden && time % 6 == 0) {
+                level.sendParticles(viewer, ParticleTypes.END_ROD, false, false, x + (random.nextDouble() - 0.5) * 0.9, y + 0.3 + random.nextDouble() * 1.4,
+                        z + (random.nextDouble() - 0.5) * 0.9, 0, 0.0, 1.0, 0.0, 0.015);
             }
         }
     }

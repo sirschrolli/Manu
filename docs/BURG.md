@@ -1866,3 +1866,72 @@ Punkte, Fassung 3 → 4 mit Rückgabe), `hero_talents`, `hero_settle`, `hero_pat
 Spalten, Stufe nie unter der des Vorgängers, Großmeisterschaften), `tree_rules`, `tree_hidden`, `tree_seals` und `advancements_no_ranks`.
 Vorführung: `grosser_baum` (ein junger Held auf Stufe 45, der ganze Baum und der Kampf auf Stufe 640, ein Siegel, eine
 Großmeisterschaft, das Licht der Unsterblichkeit, Charakterfenster, Fähigkeiten und der Aufstieg auf Stufe 850 auf einer Birkenwiese).
+
+## Der riesige Talentbaum (3.9.0)
+
+**Der Bau** (`hero/HeroSkill`): 358 Knoten mit 2.317 Punkten. `Arm` hat acht Wege mit einem Winkel in Grad auf dem Bildschirm
+(`angle()`, `dirX()`/`dirY()`; Kampf −90, Zauberklinge −45, Mystik 0, Alchemie 45, Handwerk 90, Siedlung 135, Natur 180, Jagd −135),
+`trunk()` und `branches()` (nach `offset()` sortiert). `Branch` hat 28 Einträge: je Weg ein Stamm (`TRUNK_*`, `trunk()` = wahr, drei
+kleine Knoten mit je zwei Punkten, ohne Vorgänger am Anfang) und zwanzig Äste im Abstand von 18 Grad. Ein Knoten hat `branch`, `depth`
+(Stamm 1–3, Ast 1–10), `side` (Stufe 1 nur 0, 2–6 ±1, ab 7 ±2), `max`, `parent`, `need`, `level`, `talent`, `tier` (0 Grund, 1
+Meisterschaft, 2 Großmeisterschaft, 3 Krone – `crown()`), dazu `stat()` (`Stat`, 16 Werte mit `perPoint()`, für die kleinen Knoten –
+`small()`) oder `situation()` (`Situation`, 27 Lagen mit 3–5 % je Punkt, höchstens fünf Punkte). Der Anfang jedes Asts hängt am dritten
+Knoten des Stamms seines Wegs (Bedarf 1). Die alten 84 Knoten sind alle noch da (Schmiedekunst und Meisterschmied beim Schmied, die
+Kochkunst beim Koch, der Hirte beim Hirten, das Streicheln beim Tierbändiger); `base/mastery/grand(talent)` suchen über `Tiers`
+(einmal aufgebaut). `CROWN_POINTS` = 40. Den Bau (Spalten, Vorgänger, Fächer, Kronen) prüft der Spieltest `tree_shape`.
+
+**Stufen und Punkte** (`hero/HeroLevel`): `CURVE_VERSION` = 5 – `Hero.load` leert den Baum aller älteren Helden; wer aus dem großen
+Baum (Fassung 4) kommt, landet in `HUGE` und bekommt beim Anmelden `hero.kingdomsatwar.huge_tree` mit seinen freien Punkten (Fassung
+unter 4 wie bisher `great_tree`). `unlocked` verlangt zusätzlich `filled(skill)`: eine Krone erst mit `CROWN_POINTS` Punkten in ihrem
+Ast (ohne sie selbst); `blocked` liefert dann `branch`. `stat(hero, Stat)` = Summe Rang · `perPoint`, `situation(hero, Situation)`
+ebenso. `apply` setzt je Wert eine Steigerung (`hero_stat_damage`, `_health`, `_armor`, `_toughness`, `_speed` und `_attack_speed` als
+Anteil der Basis, `_luck`, `_mining` als Anteil des Abbautempos, `_knockback`, `_fall` als weniger Fallschaden) und `hero_armorsmith`
+(ADD_MULTIPLIED_TOTAL auf alle Rüstung); Mana, Erholung, Pfeilschaden, Heldenerfahrung, Heilung und Zauberschaden lesen `stat()` an
+ihrer Stelle. `starLuck(player, amount)` ist eine flüchtige Steigerung des Glücks (nur nachts, nicht gespeichert). `spend` ruft für eine
+Krone `HeroCrowns.crowned`, und wird ein Ast (kein Stamm) voll (`full(hero, branch)`), `HeroCrowns.completed`. `Hero.withTrunk(arms…)`
+gibt Stämmen je einen Punkt (Vorführungen, Tests).
+
+**Die Knoten im Kampf** (`hero/HeroSkills`): `holds(situation, player, target, source)` prüft die Lagen (Nacht = Oberwelt und
+`isDarkOutside`, Vollmond über `EnvironmentAttributes.MOON_PHASE`, Untote/Gliederfüßer/Illager/Wasserwesen über die Tags, Sturzhieb nur
+Hiebe, Fernschuss nur Geschosse ab 20 Blöcken, hinten = Blickrichtung des Ziels weg vom Helden, Unterzahl = drei Monster in acht
+Blöcken …); `situational()` zählt alle zusammen und kommt in `onIncomingDamage` vor dem Wuchtschlag dazu, ebenso Sturmgewalt und
+Zauberkraft für Zauber, die Flammenklinge gegen Brennende, die Blutspur gegen Blutende und die Arkane Klinge (+ höchstes Mana ·
+`ARCANE_SHARE` für Hiebe). Runenwacht (ab halbem Mana), Zauberschutz und Blitzableiter mindern eingehenden Schaden (zusammen höchstens
+alles). `onDamaged` (LivingDamageEvent.Post): Manahieb, Fährtenleser (Leuchten), dann `HeroCrowns.hit`/`hurt`. Dazu Ertrag des Viehs
+(`onDrops`), Feinschmecker und Kugelsammler, Heilkunde/Heilkraft (`LivingHealEvent`), Giftfest (`MobEffectEvent.Applicable`, Gift,
+Verdorren, Hunger, Blutung), Scharfe Fänge und Dickes Fell (`packDamage`, `packArmor` – höchstens 60 %) für die gezähmten Tiere und
+Drachen.
+
+**Die Kronen** (`hero/HeroCrowns`): Pfeilhagel (`ArrowLooseEvent`, voll gespannt: zwei Pfeile mehr, ±8°, nur im Kreativmodus
+aufzuheben), Flammenklinge (4 s Brand, +15 %), Dornenpanzer (30 % zurück, nicht auf Dornenschaden), Kettenblitz (20 %, bis drei Feinde
+in acht Blöcken, je 6 Magieschaden, 1,5 s Ruhe), Seelenquell (unter einem Viertel: fünf Mana je Lebenspunkt bis zur Hälfte, einmal je
+Minute), Sternschnuppe (nachts 12 %, fällt 12 Ticks, 10 Schaden in drei Blöcken, 8 s Ruhe), Goldregen (20 %, stapelbare Beute doppelt
+und zwei bis fünf Münzen, nie Bosse und Drachen), Ewiger Trank (doppelte Dauer, 25 % volle Flasche), Weisheit der Alten (Erfahrung
+doppelt), Meisterstück, Erzader (`BreakBlockEvent`: bis 24 Erze derselben Art, auch über Ecken), Baumfäller (bis 96 Stämme, nur wenn
+natürliches Laub daran hängt), Große Ernte (Reifes in zwei Blöcken ringsum, sät immer), Festmahl (eine von sieben guten Wirkungen, eine
+Minute), Fruchtbare Herde (immer Zwillinge, `HERD_AGE`), Wurzelkraft (auf Erde, Moos und Myzel ein Herz alle vier Sekunden, mehr
+Wachstum), Kind des Meeres (Wasseratmung, Delfinsgunst, Nachtsicht unter Wasser), Rudelführer (+25 %, −20 %, heilt die Eigenen),
+Blutspur (Blutung, +15 %). Erzader und Baumfäller wirken nicht geduckt, das Werkzeug nutzt sich für jeden Block ab; `busy` verhindert,
+dass Kronen sich selbst auslösen. `crowned` sendet dem Helden eine Nachricht, allen anderen `crown.announce`, spielt drei Klänge und
+`burst` (doppelter Ring zu den Füßen, für die anderen Spirale, Lichtsäule, Totem-Funken und Feuerwerk); `completed` dasselbe in Gold.
+**Aura** (`ModAttachments.HERO_AURA`, an, mitgespeichert; `HeroTalentPayload.AURA` = −4 schaltet um): alle zwei Ticks drei kreisende
+Staubpunkte in den Farben der Kronen zu den Füßen (für alle), für die anderen dazu aufsteigende Funken (`ENTITY_EFFECT` in der Farbe),
+mit einem vollen Ast goldene Lichtpunkte. `devSelf` zeigt dem Helden selbst, was die anderen sehen (nur Vorführungen).
+
+**Bildschirme:** `TalentTreeScreen` ist rund: Gabelungen auf `HUB_R` = 74, die Namen der Wege auf `NAME_R` = 118 (auf dem Weg, mit
+Schatten), die Stämme ab 160 alle 42, der Ring `FORK_R` = 272, die Äste ab 300 alle 50; quer `side` · (37 + 10 · |cos θ|), die
+Seitenknoten 18 (±1) bzw. 9 (±2) weiter draußen, die Kronen 14. Kleine Knoten 0,72, Kronen 1,3 (mit kleiner Krone obenauf und
+Strahlenkranz), Anfänge der Äste 1,12; Rauten (`node_diamond_*`) für die Lagen. Die Äste zwischen den Knoten sind Bézier-Bögen in
+Richtung der Äste (einmal berechnet, `LINK`), was außerhalb des Felds liegt, wird nicht gezeichnet; der Zoom geht bis 0,12 hinunter.
+Ein voller Ast ist golden (Äste, Name mit Strahlen), eine Krone im Kopf mit Zähler, eine errungene Krone und ein vollendeter Ast zeigen
+oben einen Gruß. Kronen nennen im Hinweis „Braucht 40 Punkte in diesem Ast (x/40)“ und zeigen darunter x/40. `CharacterScreen`: acht
+Karten in zwei Spalten (Punkte, Kronen, Stern bei freien Punkten), rechts neben „Talentbaum öffnen“ der Knopf der Aura (erst mit einer
+Krone). Bilder (`tools/talent_textures.py`): `node_diamond_locked/open/full`, `ring_diamond`, `crown` (15 × 10).
+
+**Weiteres:** Texte für die kleinen Knoten und die Lagen werden je Knoten aus `STATS`/`SITUATIONS` erzeugt (Name, Hinweis, Wirkung).
+Fortschritte `hero/crown` (eine Krone), `hero/full_branch` (ein voller Ast), `hero/crowns` (fünf Kronen zugleich, Herausforderung).
+Spieltests: `tree_shape` (Stämme, Fächer, Kronen, alle Werte und Lagen, jeder Ast fasst seine 40 Punkte), `tree_rules`, `tree_hidden`
+(der Stamm zeigt sich Schritt für Schritt), `tree_small`, `tree_situations`, `tree_crowns`, `tree_vein`, `tree_crowned` und die
+angepassten `hero_*`. Vorführung: `riesiger_baum` (Stufe 820 mit sieben Kronen: der ganze Baum, die Mitte, die Zauberklinge, der
+goldene Verzauberer, die Hinweise einer Krone und einer Lage, die Feier des Seelenquells im Baum und draußen mit der Aura, das
+Charakterfenster).
