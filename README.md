@@ -8,6 +8,11 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **4.0.9 – Eigene Stimmen: die letzten Leihgaben.** Wer noch mit einer Stimme von Minecraft zauberte, rief oder raste, klingt
+> jetzt nach sich selbst: Malachor, Manuel, der Knochenrufer, der Gruftkönig, der Sandpharao und der Schattenarchivar rufen ihre
+> Zauber und beschwören mit ihrer eigenen Stimme statt der des Illager-Magiers, Phasmor atmet hohl statt wie ein Enderman zu
+> starren, Kapitän Schwarzflut gurgelt selbst, und die eigenen Monster der Mod rasen im Kampf mit ihrer eigenen Stimme.
+>
 > **4.0.8 – Eigene Stimmen: die Ungeheuer.** Wo die Hörprobe bei den großen Wesen einen Motor, Glocken, Rauschen oder Musik
 > hörte, atmen, knurren, zischen und brüllen sie jetzt wie Tiere: der Weltenfresser, der Kraken, der Riffkoloss und der Steinhüter
 > mit den Stimmen der Drachen (der Kraken ruft wie ein Wal), Quetzara und der Basilisk zischen, die Sternenweberin klappert mit
@@ -962,6 +967,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Eigene Stimmen: die letzten Leihgaben** (seit 4.0.9): Zauberrufe und Beschwörungen mit eigener Stimme statt der des Illager-Magiers (`spell_voices.py`, 27 Dateien in 11 Ereignissen, in `sounds/entity/voice/`): Malachor (ein tiefer, rauer Ruf, eine raunende Beschwörung, Seelenflüstern), Manuel (Bariton), der Knochenrufer und der Gruftkönig (hohl und gehaucht, Knochen, Krone), der Sandpharao (trocken und hohl, Sand), der Schattenarchivar (geflüstert); die Brutmutter mit ihrem Zischen; Phasmor (hohler Atem statt des Starrens der Endermen), der Gartenhüter (sein Schrei), Kapitän Schwarzflut (sein Gurgeln statt Ertrunkenem und Großem Wächter), der Herrscher eines Reichs (Kampfschrei statt Verwüster); die eigenen Monster der Mod im Kampf mit eigener Stimme (Raserei, Gebrüll, Ausholen, Biss), die Spinnlinge im Nest; Untertitel für alle; Hörprobe in drei Runden | ✅ fertig |
 | **Eigene Stimmen: die Ungeheuer** (seit 4.0.8): zwölf Bosse und große Wesen, bei denen die Hörprobe Fahrzeug, Kettensäge, Glocken, Rauschen, Musik oder Explosion statt eines Tiers hörte oder die sich Klänge von Minecraft liehen, mit natürlichen Stimmen aus `creature_voices.py` (132 Dateien in 54 Ereignissen, in `sounds/entity/voice/`): der Weltenfresser, der Kraken (ein Ruf wie ein Wal, Blasen), der Riffkoloss (Korallenstein, klickende Scheren), der Steinhüter (mahlender Fels), der Yeti und die Trolle mit den Stimmen der Drachen (Atem, Schnaufen, Knurren, Gebrüll, ein letztes Brüllen im Tod), Quetzara (Zischen aus dem Rachen, Federn, ein Raubvogelschrei), der Basilisk (Zischen, Rasseln in der Kehle), die Sternenweberin (Kieferklappern, Zischen, Schnarren), die Mottenkönigin (Flügelschläge, ein schriller Schrei); der Trollvater schnarcht und brüllt selbst statt wie Fuchs und Verwüster, der Riffkoloss stöhnt benommen selbst; der Scherbenwächter (Kristall, Schritte aus Stein, Splitterschuss, Stampfen, der Treffer seiner Splitter) und das Irrlicht (Hauchen, Seufzen, verlischt wie eine Kerze) ohne Klänge von Minecraft; Untertitel für alle; Hörprobe in fünf Runden | ✅ fertig |
 | **Eigene Stimmen: die Bosse in Menschengestalt** (seit 4.0.7): elf Bosse, bei denen die Hörprobe Glocken, Musik, Theremin, Motor, Explosion oder Furz statt einer Stimme hörte, mit natürlichen Stimmen aus `boss_voices.py` (100 Dateien in 47 Ereignissen, in `sounds/entity/voice/`): der Zyklop (Murmeln und Schnüffeln, Schnarchen, Gebrüll, Grunzen, gequältes Heulen, ein „Hraah!“ beim Wurf, Sterben mit Aufschlag), Malleus der Glutschmied (schwerer Atem, Brüllen wie ein großes Tier, ein Ruf an seine Gesellen, Grunzen statt eines Ambosses, Glut), der Zerbrochene König (hohl und gebrochen, Staub), Phasmor (hohler Atem, Flüstern aus der Leere), der Seelenhirte (hohler Atem durch den Widderschädel, Seelenflüstern), Kuno der Raubritter (Grunzen, Stöhnen, ein Schlachtruf „hu-raah!“), Sordin der Kantor (ein gesummtes „u“, Stöhnen, ein Seufzer), Ignara (ein gemurmeltes Gebet, ein Ruf, Schmerz und Tod mit verlöschenden Flammen), die Meerhexe (Murmeln und Flüstern, ein meckerndes Lachen, ein fauchender Schrei), MissMystik („hm“, „mh-hm“, Kichern, ein kurzes „ah!“) und Asteria (ein Schmerzensschrei); ihre übrigen Klänge – Amboss, Orgel, Hörner, Spieluhr, Sternenchor – bleiben; Hörprobe in sechs Runden | ✅ fertig |
 | **Eigene Stimmen: die Erzmagier und der Zorn der Bosse** (seit 4.0.6): die sechs Erzmagier mit eigenen Stimmen statt des „Uff“ des Spielers und der Stimme des Illager-Magiers (`mage_voices.py`, 84 Dateien in 30 Ereignissen, je Magier 4 Ruhe – geraunte Formeln, ein „hm“, ein sammelnder Atemzug, Geflüster –, 3 Schmerz, 2 Tod, 3 Zauberrufe „haa!“, „heyaa!“, „ho-haa!“ und 2 Beschwörungen): Ignatius (Feuer, kräftiger Bariton, Glut), Fulgor (Blitz, hell und schneidend, Funken), Gorvan (Erde, der tiefste, Kies), Isolde (Eis, klar und kühl, Eis), Sylvana (Natur, warm und gehaucht, Laub), Marena (Wasser, dunkel und ruhig, rauschendes Wasser); sie raunen, während sie meditieren und kämpfen, beschwören beim Erwachen, beim Phasenwechsel, bei ihrer großen Kunst und wenn sie etwas herbeirufen, rufen jeden Zauber und jede Kunst ihres Elements, ihre Abbilder rufen leiser und heller wie ein Echo, und sie sterben mit eigenem Todesschrei; der Zorn aller Bosse mit ihrer eigenen Stimme (Gebrüll, Schrei oder Lachen) statt Verwüster und Enderdrache, der Fürst eines Reichs mit einem Kampfschrei; das letzte Gefecht des Helden mit einem Kriegshorn; Untertitel für alle; Hörprobe in zehn Runden | ✅ fertig |
@@ -1082,6 +1088,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Eigene Stimmen: die letzten Leihgaben (4.0.9): die Zauberer, die bisher mit der Stimme des Illager-Magiers zauberten, und die weiteren Leihgaben – was bis 4.0.8 erklang und wie es jetzt klingt](docs/bilder/stimmen_4_0_9.jpg)
 ![Eigene Stimmen: die Ungeheuer (4.0.8): die großen Ungeheuer mit den Stimmen der Drachen, Schlangen, Spinnen und Falter, der Scherbenwächter und das Irrlicht – was die Hörprobe bis 4.0.7 bei ihnen hörte und wie sie jetzt klingen](docs/bilder/stimmen_4_0_8.jpg)
 ![Eigene Stimmen: die Bosse in Menschengestalt (4.0.7): Riesen und Krieger, Untote und Geister, die Frauen – was die Hörprobe bis 4.0.6 bei ihnen hörte und wie sie jetzt klingen](docs/bilder/stimmen_4_0_7.jpg)
 ![Eigene Stimmen: die Erzmagier (4.0.6): die sechs Erzmagier mit ihrem Element, wonach sie bis 4.0.5 klangen und wie jetzt; was sie sagen – Ruhe, Zauberruf, Beschwörung, Abbilder –, dazu der Zorn aller Bosse, der Kampfschrei der Fürsten und das letzte Gefecht](docs/bilder/stimmen_4_0_6.jpg)
@@ -1335,6 +1342,29 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 4.0.9: Eigene Stimmen – die letzten Leihgaben
+
+**Kein Wesen der Mod zaubert, ruft oder rast mehr mit einer Stimme von Minecraft.** Die Zauberer liehen sich bis 4.0.8 die
+Stimme des Illager-Magiers, einige Bosse das Starren der Endermen, das Gurgeln der Ertrunkenen oder das Gebrüll des Verwüsters.
+Jetzt klingen sie nach sich selbst:
+
+- **Malachor, der Nekromant,** ruft seine Seelenblitze mit einem tiefen, rauen Zauberruf und beschwört die Toten mit einer
+  Formel, die raunt, steigt und in einem Ruf endet – die Seelen flüstern dazu.
+- **Manuel, der Dungeon Master,** beschwört seine Monster im Bariton und ruft seine Zauber und Flüche; zur Herausforderung lacht
+  er nur noch sein eigenes dreckiges Lachen.
+- **Der Knochenrufer** und **Morvan, der Gruftkönig,** rufen und beschwören hohl und gehaucht, die Knochen klappern, die Krone
+  klirrt; **der Sandpharao** verflucht mit trockener, hohler Stimme, Sand rieselt; **der Schattenarchivar** flüstert seine Zauber.
+- **Die Brutmutter** ruft ihre Brut nur noch mit ihrem eigenen Zischen.
+- **Phasmor** sammelt das Licht für seinen Leerenblick mit hohlem Atem und Flüstern statt mit dem Starren der Endermen; **der
+  Gartenhüter** springt mit seinem eigenen Schrei; **Kapitän Schwarzflut** holt mit seinem eigenen Gurgeln aus und gerät damit
+  in Zorn; **der Herrscher eines Reichs** stößt einen Kampfschrei aus, wenn er seinen Trank trinkt.
+- **Die eigenen Monster der Mod** – Banditen, Werwolf, Lindwurm, Höhlentroll, Kristallkriecher und die anderen – rasen, brüllen,
+  holen aus und beißen im Kampf mit ihrer eigenen Stimme; im Nest eines Dungeons zischen die Spinnlinge der Mod.
+
+Die Tiere und Monster, die an die Stelle der Wesen von Minecraft treten – Wiedergänger, Gerippe, Spinnen, Verwüster und ihre
+Verwandten –, behalten deren echte Aufnahmen; ebenso bleibt, was kein Laut einer Stimme ist (Teleport, Feuerball, die Flüche
+und Banne der Dungeons).
 
 ### Neu in 4.0.8: Eigene Stimmen – die Ungeheuer
 
@@ -9683,8 +9713,9 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    Schattenarchivar flüstert), seit 4.0.5 klingt jeder Drache nach seinem Element (Thalassa ruft wie ein Wal), seit 4.0.6
    raunen, rufen und beschwören die Erzmagier mit eigener Stimme, und jeder Boss gerät mit seiner eigenen Stimme in Zorn, seit
    4.0.7 sprechen die Bosse in Menschengestalt natürlich (der Zyklop schnarcht, die Meerhexe meckert), seit 4.0.8 brüllen,
-   zischen und knurren die Ungeheuer wie Tiere (der Kraken ruft wie ein Wal, der Trollvater schnarcht selbst) – mitten in der
-   großen Klang-Überarbeitung
+   zischen und knurren die Ungeheuer wie Tiere (der Kraken ruft wie ein Wal, der Trollvater schnarcht selbst), seit 4.0.9
+   zaubert und ruft keines mehr mit einer Stimme von Minecraft (Malachor ruft seine Zauber selbst) – mitten in der großen
+   Klang-Überarbeitung
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
@@ -9789,9 +9820,9 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    **Jetzt dran:** die Überarbeitung aller Klänge (4.0 – seit 4.0.0 haben alle ein gemeinsames Maß, seit 4.0.1 gibt es
    natürlichere Bausteine, seit 4.0.2 haben die Wesen der Dungeons und Kerker eigene Stimmen, seit 4.0.3 auch die aus Wildnis,
    Wüste und Meer, seit 4.0.4 die Menschen und die Wesen der Nacht, seit 4.0.5 die Drachen, seit 4.0.6 die Erzmagier und der
-   Zorn aller Bosse, seit 4.0.7 die Bosse in Menschengestalt, seit 4.0.8 die Ungeheuer; als Nächstes die letzten geliehenen
-   Laute – Zauberrufe, Kampfschreie, Flüche –, dann neue Musik), danach weitere Bosse, Erze und Bauwerke für die anderen
-   Dimensionen (4.1).
+   Zorn aller Bosse, seit 4.0.7 die Bosse in Menschengestalt, seit 4.0.8 die Ungeheuer, seit 4.0.9 auch die letzten
+   geliehenen Zauberrufe und Kampfschreie; als Nächstes neue Musik für die Welten und die Kämpfe), danach weitere Bosse, Erze
+   und Bauwerke für die anderen Dimensionen (4.1).
 
    **Der Fahrplan ab 2.6** (Königreiche, Abenteuer, Burg und Garten und alles Weitere) steht in [docs/FAHRPLAN.md](docs/FAHRPLAN.md).
 

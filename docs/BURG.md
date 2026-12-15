@@ -2339,3 +2339,39 @@ Drachen klangen die großen Ungeheuer am natürlichsten (Riffkoloss in Ruhe −0
 des Projekts (Runde 49): `natur` −0,210; bei den 36 Ereignissen, die es schon gab, −0,334 → −0,213, Fehldeutungen 44 → 0
 (beim Stampfen „Explosion“ und bei einem Schritt „Bang“ bleiben – für einen Aufschlag richtig). Lautheit: `klangmass.py` glich 22
 Dateien an.
+
+## Eigene Stimmen – die letzten Leihgaben (4.0.9)
+
+**Erzeugung:** `tools/audio/spell_voices.py`, Dateien in `sounds/entity/voice/<wesen>_<art><n>.ogg` (27, in 11 neuen Ereignissen):
+Zauberruf (`cast`, 3, Reichweite 32 – beim Knochenrufer und Schattenarchivar 24) und Beschwörung (`chant`, 2, Reichweite 48 –
+beim Knochenrufer und Schattenarchivar 32) für `necromancer`, `dungeon_master`, `bone_caller`, `sand_pharaoh`,
+`shadow_archivist`, dazu `crypt_king.chant`. Malachor (`M(108, 1,05, Neigung 0,45, rau 0,5, Hauch 0,45)`) und Manuel
+(`M(128, 1,0, 0,38, 0,3, 0,3)`) mit `ruf`/`beschwoerung` nach dem Muster der Erzmagier (`silbe`, `hauchlaut`, `formel` aus
+`mage_voices.py`), Malachor mit Seelenflüstern (`whisper`) darunter; Knochenrufer (125/105 Hz, Rachen 1,0), Gruftkönig (92 Hz,
+1,35) und Sandpharao (100/80 Hz, 1,3) mit `hohl_ruf`/`hohl_beschwoerung` aus `raunen` (dungeon_voices.py: viel Atem, weicher
+Einsatz) und Knochen, Krone (`ketten`) oder Sand und Binden; der Schattenarchivar nur geflüstert (`fluester_silbe`, `zischlaut`,
+`fluestern` aus folk_voices.py, beim Ruf Seiten). Untertitel über die Tabelle `ZAUBERN` in `VoiceLang` („… ruft einen Zauber“,
+„… beschwört“) und „Gruftkönig beschwört“.
+
+**Java:** `ModSounds.NECROMANCER_CAST/CHANT`, `DUNGEON_MASTER_CAST/CHANT`, `BONE_CALLER_CAST/CHANT`, `CRYPT_KING_CHANT`,
+`SAND_PHARAOH_CAST/CHANT`, `SHADOW_ARCHIVIST_CAST/CHANT`. Statt `EVOKER_*`: `NecromancerEntity` (Beschwören → chant, Ausholen der
+Seelenblitze und des Griffs → cast; jeder Blitz nur `SOUL_ESCAPE`), `DungeonMasterEntity` (Herausforderung nur sein Lachen,
+Beschwörungskreise → chant, Monster erscheinen und Fluch → cast), `BoneCaller` (Knochensalve → cast, Gebeine → chant),
+`CryptKingEntity` (Wachen → chant statt Illager-Magier und Raunen), `BroodMotherEntity` (nur ihr Zischen). `SandPharaohEntity`,
+`ShadowArchivistEntity`, `ChorusWardenEntity` und `GhostCaptainEntity` legen die betroffenen `RealmArts.Look` jetzt in `arts()`
+bzw. im Konstruktor an (wie der Kettenfürst seit 4.0.2 – erst dann sind die Klänge sicher angemeldet), Tonhöhe 1,0 bzw. 0,8–0,9:
+Sandpharao Fluch (chant/cast), Diener (chant/`SOUL_ESCAPE`), Erwachen chant statt `ELDER_GUARDIAN_CURSE`, Zorn cast;
+Schattenarchivar Säulen (chant/`BOOK_PAGE_TURN`), Wirbel (chant/cast), Fesseln und Leser (chant/`SCULK_SHRIEKER_SHRIEK`),
+Erwachen chant; Gartenhüter Sprung `CHORUS_WARDEN_SCREAM` statt `ENDERMAN_STARE`; Kapitän Schwarzflut `GHOST_CAPTAIN.ambient()`
+statt `DROWNED_AMBIENT_WATER` und im Zorn statt `ELDER_GUARDIAN_CURSE`. `PhasmorEntity` Leerenblick `PHASMOR_AMBIENT` statt
+`ENDERMAN_STARE`; `RealmWarriorEntity` Trank `SOLDIER_WARCRY` statt `RAVAGER_ROAR`. Kampf: `Family.own()` (alle Familien ab
+`WERWOLF`); `Fight` Raserei, `MeleeMoves.Slam` und `MeleeMoves.Bite` spielen für eigene Monster nur deren Stimme
+(`playAmbientSound`), `SpecialMoves.Roar` für Banditen `BANDIT_AMBIENT`, für andere eigene Monster nur ihre Stimme;
+`DungeonTraps` im Nest `SPIDERLING.ambient()`. Gametest `voices_spells`: die elf Klänge angemeldet und eigen, `Family.own()` ab
+dem Werwolf.
+
+**Hörprobe:** Runde 50 bis 52. Befunde: ein langes, geflüstertes „aaah“ am Ende der Beschwörung mit gleichmäßig flatternden
+Seiten → „Music“ 0,52–0,78 (auch mit wenigen Seiten noch 0,34); ohne beides, mit einem kurzen geflüsterten Ruf am Ende
+„Speech“ 0,61–0,90. Die Beschwörung des Gruftkönigs um 78 Hz klang weniger natürlich als um 92 Hz. Abnahme über die 27 Dateien
+(Runde 52): `natur` −0,261, Fehldeutungen 0; die Rufe und Beschwörungen hört sie als Sprechen („Speech“ bis 0,89, „Male speech“).
+Lautheit: nichts anzugleichen.

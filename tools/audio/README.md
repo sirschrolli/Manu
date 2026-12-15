@@ -159,6 +159,7 @@ die meisten `--preview /pfad` (Spektrogramme und `.wav` zum Prüfen).
 | `dragon_sounds.py` | die Drachen (das Zirpen der Schlüpflinge, Wachsen, Schwingen, Schritte, Biss, Fressen, Atem aller sechs Elemente, das Ei) |
 | `dragon_voices.py` (seit 4.0.5) | die Stimmen der Drachen nach ihrem Element – Feuer, Eis, Blitz, Natur, Erde, Wasser und Schatten (Nyxar) – je Ruhe, Schmerz, Tod und Gebrüll (`sounds/entity/dragon/<element>_*`) |
 | `boss_voices.py` (seit 4.0.7) | die Stimmen der Bosse in Menschengestalt – Zyklop, Malleus, Zerbrochener König, Phasmor, Seelenhirte, Raubritter, Kantor, Ignara, Meerhexe, MissMystik, Asteria (`sounds/entity/voice/`; ihre übrigen Klänge bleiben bei ihren Skripten) |
+| `spell_voices.py` (seit 4.0.9) | Zauberrufe und Beschwörungen der Zauberer, die bis 4.0.8 mit der Stimme des Illager-Magiers zauberten – Malachor, Manuel, Knochenrufer, Gruftkönig, Sandpharao, Schattenarchivar (`sounds/entity/voice/`, gebaut wie die der Erzmagier aus `mage_voices.py`) |
 | `creature_voices.py` (seit 4.0.8) | die Stimmen der Ungeheuer – Mottenkönigin, Quetzara, Steinhüter, Yeti, Basilisk, Sternenweberin, Weltenfresser, Riffkoloss, Kraken, Höhlentroll (mit Schnarchen und Gebrüll des Trollvaters), Scherbenwächter und seine Splitter, Irrlicht (`sounds/entity/voice/`; die großen mit den Stimmen der Drachen aus `dragon_voices.py`; ihre übrigen Klänge bleiben bei ihren Skripten) |
 | `mage_voices.py` (seit 4.0.6) | die Stimmen der sechs Erzmagier – Ignatius, Fulgor, Gorvan, Isolde, Sylvana, Marena – je Ruhe (geraunte Formeln, „hm“, Atemzug, Geflüster), Schmerz, Tod, Zauberruf und Beschwörung (`sounds/entity/mage/<element>_*`) |
 | `sea_boss_sounds.py` | Kraken (Biss, Tinte, Schlag, Woge, Strudel), Karkinos, Nyxar (die Stimmen von Kraken und Karkinos seit 4.0.8 in `creature_voices.py`) |
@@ -332,6 +333,13 @@ der Dungeons (`dungeon_voices.py`).
   60 ms Einsatz) ein Seufzer.
 * **Schritte:** Der Schritt des Steinhüters (dumpfer Aufprall und Geröll, `keeper_sounds.step`) klang am natürlichsten (−0,04);
   Schritte aus `natur.schritt` auf Kies, Erde oder Stein hörte sie als Knall, die der Steinwesen als Klopfen an der Tür.
+
+**Und bei den Zauberern (4.0.9, `spell_voices.py`):**
+
+* **Geflüstert ohne langen Atem am Ende:** Eine geflüsterte Beschwörung, die in einem langen „aaah“ endet, mit gleichmäßig
+  flatternden Seiten darunter, hörte die Hörprobe als Musik; endet sie in einem kurzen geflüsterten Ruf („s“ und „haa“), ohne
+  Seiten, als Sprechen.
+* **Hohle Stimmen nicht zu tief:** Die hohle Beschwörung aus `raunen` klang um 92 Hz natürlicher als um 78 Hz.
 
 ## Hörprobe (`hoerprobe.py`, seit 4.0.1)
 
