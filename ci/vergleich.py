@@ -155,6 +155,12 @@ for i, (name, (gruppe, text, ziel, gegen)) in enumerate(KNURREN.items()):
     from natur import folge as folge_n, raum  # noqa: E402
     speichern(name, raum(folge_n(teile), "feld", 9200 + i), text, ziel, gegen)
 
+# Eichung der Nähe: zwei echte Aufnahmen derselben Art auf verschiedenem Boden (so nah kommt „verwandt, aber anders“)
+KREUZ = {"v_kies": "v_schnee", "v_gras": "v_sand", "v_holz": "v_stein", "v_kuh": "v_baer", "v_ravager": "v_sniffer", "v_wolf": "v_zombie",
+         "v_pferd_holz": "v_pferd_weich", "v_knurr_klassisch": "v_knurr_gross", "v_knurr_wuetend": "v_knurr_gross"}
+for a, b in KREUZ.items():
+    if a + ".wav" in besch and b + ".wav" in besch:
+        besch[a + ".wav"]["vorbild"] = b + ".wav"
 json.dump(besch, open(besch_pfad, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 json.dump(alle_merkmale, open(ziel_merkmale, "w", encoding="utf-8"), ensure_ascii=False)
 print(len(GAENGE) + len(KNURREN), "Vergleichsklänge,", sum(len(v) for v in alle_merkmale.values()), "Aufnahmen vermessen")

@@ -1,5 +1,5 @@
 {
- "s_kies.wav": {
+ "f_kies.wav": {
   "text": "footsteps walking on gravel",
   "ziel": [
    "Walk, footsteps",
@@ -17,7 +17,7 @@
   ],
   "vorbild": "v_kies.wav"
  },
- "s_kies_b.wav": {
+ "f_kies_b.wav": {
   "text": "footsteps walking on gravel",
   "ziel": [
    "Walk, footsteps",
@@ -35,7 +35,7 @@
   ],
   "vorbild": "v_kies_b.wav"
  },
- "s_gras.wav": {
+ "f_gras.wav": {
   "text": "footsteps walking on grass",
   "ziel": [
    "Walk, footsteps",
@@ -53,7 +53,7 @@
   ],
   "vorbild": "v_gras.wav"
  },
- "s_gras_b.wav": {
+ "f_gras_b.wav": {
   "text": "footsteps walking on grass",
   "ziel": [
    "Walk, footsteps",
@@ -71,7 +71,7 @@
   ],
   "vorbild": "v_gras_b.wav"
  },
- "s_schnee.wav": {
+ "f_schnee.wav": {
   "text": "footsteps in snow",
   "ziel": [
    "Walk, footsteps",
@@ -89,7 +89,7 @@
   ],
   "vorbild": "v_schnee.wav"
  },
- "s_holz.wav": {
+ "f_holz.wav": {
   "text": "footsteps walking on a wooden floor",
   "ziel": [
    "Walk, footsteps",
@@ -107,7 +107,7 @@
   ],
   "vorbild": "v_holz.wav"
  },
- "s_holz_b.wav": {
+ "f_holz_b.wav": {
   "text": "footsteps walking on a wooden floor",
   "ziel": [
    "Walk, footsteps",
@@ -125,7 +125,7 @@
   ],
   "vorbild": "v_holz_b.wav"
  },
- "s_stein.wav": {
+ "f_stein.wav": {
   "text": "footsteps walking on stone",
   "ziel": [
    "Walk, footsteps",
@@ -143,7 +143,7 @@
   ],
   "vorbild": "v_stein.wav"
  },
- "s_sand.wav": {
+ "f_sand.wav": {
   "text": "footsteps walking on sand",
   "ziel": [
    "Walk, footsteps",
@@ -161,7 +161,7 @@
   ],
   "vorbild": "v_sand.wav"
  },
- "s_kuh.wav": {
+ "f_kuh.wav": {
   "text": "a cow walking",
   "ziel": [
    "Walk, footsteps",
@@ -180,7 +180,7 @@
   ],
   "vorbild": "v_kuh.wav"
  },
- "s_kuh_b.wav": {
+ "f_kuh_b.wav": {
   "text": "a cow walking",
   "ziel": [
    "Walk, footsteps",
@@ -199,7 +199,7 @@
   ],
   "vorbild": "v_kuh_b.wav"
  },
- "s_pferd.wav": {
+ "f_pferd_holz.wav": {
   "text": "a horse walking on wood",
   "ziel": [
    "Clip-clop",
@@ -217,7 +217,25 @@
   ],
   "vorbild": "v_pferd_holz.wav"
  },
- "s_riese.wav": {
+ "f_pferd_weich.wav": {
+  "text": "a horse walking on soft ground",
+  "ziel": [
+   "Clip-clop",
+   "Horse",
+   "Walk, footsteps"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
+  ],
+  "vorbild": "v_pferd_weich.wav"
+ },
+ "f_ravager.wav": {
   "text": "heavy footsteps of a giant beast",
   "ziel": [
    "Walk, footsteps",
@@ -236,7 +254,7 @@
   ],
   "vorbild": "v_ravager.wav"
  },
- "s_baer.wav": {
+ "f_baer.wav": {
   "text": "a bear walking",
   "ziel": [
    "Walk, footsteps",
@@ -254,7 +272,7 @@
   ],
   "vorbild": "v_baer.wav"
  },
- "s_wolf.wav": {
+ "f_wolf.wav": {
   "text": "a dog walking",
   "ziel": [
    "Walk, footsteps",
@@ -272,12 +290,13 @@
   ],
   "vorbild": "v_wolf.wav"
  },
- "r4_kies_b.wav": {
-  "text": "footsteps walking on gravel",
+ "f_sniffer.wav": {
+  "text": "heavy footsteps of a large animal",
   "ziel": [
    "Walk, footsteps",
    "Run",
-   "Shuffle"
+   "Shuffle",
+   "Thump, thud"
   ],
   "gegen": [
    "gunshots",
@@ -288,14 +307,15 @@
    "applause",
    "rain on a roof"
   ],
-  "vorbild": "v_kies_b.wav"
+  "vorbild": "v_sniffer.wav"
  },
- "r4_gras_b.wav": {
-  "text": "footsteps walking on grass",
+ "f_golem.wav": {
+  "text": "heavy metal footsteps",
   "ziel": [
    "Walk, footsteps",
    "Run",
-   "Shuffle"
+   "Shuffle",
+   "Thump, thud"
   ],
   "gegen": [
    "gunshots",
@@ -306,9 +326,9 @@
    "applause",
    "rain on a roof"
   ],
-  "vorbild": "v_gras_b.wav"
+  "vorbild": "v_golem.wav"
  },
- "k_hauch30.wav": {
+ "knurr_a0.wav": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -325,7 +345,7 @@
   ],
   "vorbild": "v_knurr_gross.wav"
  },
- "k_hauch40.wav": {
+ "knurr_a1.wav": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -342,7 +362,7 @@
   ],
   "vorbild": "v_knurr_gross.wav"
  },
- "k_rau95.wav": {
+ "knurr_a2.wav": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -359,7 +379,7 @@
   ],
   "vorbild": "v_knurr_gross.wav"
  },
- "k_rau130.wav": {
+ "knurr_zwei.wav": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -376,134 +396,72 @@
   ],
   "vorbild": "v_knurr_gross.wav"
  },
- "k_zwei.wav": {
-  "text": "a dog growling",
+ "reh_schmerz0.wav": {
+  "text": "a deer crying out in pain",
   "ziel": [
-   "Growling",
-   "Dog",
-   "Canidae, dogs, wolves",
-   "Snarl",
-   "Animal"
+   "Animal",
+   "Bleat",
+   "Goat",
+   "Sheep",
+   "Livestock, farm animals, working animals",
+   "Wild animals"
   ],
   "gegen": [
-   "a person grunting",
-   "a man burping",
-   "an engine idling",
-   "a cat purring"
-  ],
-  "vorbild": "v_knurr_gross.wav"
- },
- "k_rassel25.wav": {
-  "text": "a dog growling",
-  "ziel": [
-   "Growling",
-   "Dog",
-   "Canidae, dogs, wolves",
-   "Snarl",
-   "Animal"
-  ],
-  "gegen": [
-   "a person grunting",
-   "a man burping",
-   "an engine idling",
-   "a cat purring"
-  ],
-  "vorbild": "v_knurr_gross.wav"
- },
- "k_rassel32.wav": {
-  "text": "a dog growling",
-  "ziel": [
-   "Growling",
-   "Dog",
-   "Canidae, dogs, wolves",
-   "Snarl",
-   "Animal"
-  ],
-  "gegen": [
-   "a person grunting",
-   "a man burping",
-   "an engine idling",
-   "a cat purring"
-  ],
-  "vorbild": "v_knurr_gross.wav"
- },
- "kuckuck0.wav": {
-  "text": "a cuckoo calling in the forest",
-  "ziel": [
-   "Bird vocalization, bird call, bird song",
-   "Bird",
-   "Hoot",
-   "Coo",
-   "Pigeon, dove"
-  ],
-  "gegen": [
-   "a whistle",
-   "a siren",
-   "a synthesizer",
-   "a car horn",
-   "a squeaky toy"
+   "a crow cawing",
+   "a person speaking",
+   "a squeaky toy",
+   "a car horn"
   ]
  },
- "kuckuck1.wav": {
-  "text": "a cuckoo calling in the forest",
+ "reh_schmerz1.wav": {
+  "text": "a deer crying out in pain",
   "ziel": [
-   "Bird vocalization, bird call, bird song",
-   "Bird",
-   "Hoot",
-   "Coo",
-   "Pigeon, dove"
+   "Animal",
+   "Bleat",
+   "Goat",
+   "Sheep",
+   "Livestock, farm animals, working animals",
+   "Wild animals"
   ],
   "gegen": [
-   "a whistle",
-   "a siren",
-   "a synthesizer",
-   "a car horn",
-   "a squeaky toy"
+   "a crow cawing",
+   "a person speaking",
+   "a squeaky toy",
+   "a car horn"
   ]
  },
- "kuckuck2.wav": {
-  "text": "a cuckoo calling in the forest",
+ "reh_tod0.wav": {
+  "text": "a deer dying",
   "ziel": [
-   "Bird vocalization, bird call, bird song",
-   "Bird",
-   "Hoot",
-   "Coo",
-   "Pigeon, dove"
+   "Animal",
+   "Bleat",
+   "Goat",
+   "Sheep",
+   "Livestock, farm animals, working animals",
+   "Wild animals"
   ],
   "gegen": [
-   "a whistle",
-   "a siren",
-   "a synthesizer",
-   "a car horn",
-   "a squeaky toy"
+   "a crow cawing",
+   "a person speaking",
+   "a squeaky toy",
+   "a car horn"
   ]
  },
- "uhu0.wav": {
-  "text": "an eagle owl hooting at night",
+ "reh_tod1.wav": {
+  "text": "a deer dying",
   "ziel": [
-   "Owl",
-   "Hoot"
+   "Animal",
+   "Bleat",
+   "Goat",
+   "Sheep",
+   "Livestock, farm animals, working animals",
+   "Wild animals"
   ],
   "gegen": [
-   "a whistle",
-   "a siren",
-   "a synthesizer",
-   "a car horn",
-   "a squeaky toy"
-  ]
- },
- "uhu1.wav": {
-  "text": "an eagle owl hooting at night",
-  "ziel": [
-   "Owl",
-   "Hoot"
-  ],
-  "gegen": [
-   "a whistle",
-   "a siren",
-   "a synthesizer",
-   "a car horn",
-   "a squeaky toy"
+   "a crow cawing",
+   "a person speaking",
+   "a squeaky toy",
+   "a car horn"
   ]
  },
  "rabe0.wav": {
@@ -534,31 +492,11 @@
    "a squeaky toy"
   ]
  },
- "flamingo0.wav": {
-  "text": "flamingos honking",
+ "rabe2.wav": {
+  "text": "a raven croaking",
   "ziel": [
-   "Goose",
-   "Honk",
-   "Duck",
-   "Quack",
-   "Bird"
-  ],
-  "gegen": [
-   "a whistle",
-   "a siren",
-   "a synthesizer",
-   "a car horn",
-   "a squeaky toy"
-  ]
- },
- "flamingo1.wav": {
-  "text": "flamingos honking",
-  "ziel": [
-   "Goose",
-   "Honk",
-   "Duck",
-   "Quack",
-   "Bird"
+   "Crow",
+   "Caw"
   ],
   "gegen": [
    "a whistle",
@@ -600,6 +538,22 @@
    "a squeaky toy"
   ]
  },
+ "bussard2.wav": {
+  "text": "a buzzard calling high in the sky",
+  "ziel": [
+   "Bird vocalization, bird call, bird song",
+   "Bird",
+   "Squawk",
+   "Chirp, tweet"
+  ],
+  "gegen": [
+   "a whistle",
+   "a siren",
+   "a synthesizer",
+   "a car horn",
+   "a squeaky toy"
+  ]
+ },
  "rohrdommel0.wav": {
   "text": "a bittern booming in a reed marsh",
   "ziel": [
@@ -607,7 +561,8 @@
    "Bird vocalization, bird call, bird song",
    "Hoot",
    "Coo",
-   "Animal"
+   "Animal",
+   "Foghorn"
   ],
   "gegen": [
    "a whistle",
@@ -625,7 +580,8 @@
    "Bird vocalization, bird call, bird song",
    "Hoot",
    "Coo",
-   "Animal"
+   "Animal",
+   "Foghorn"
   ],
   "gegen": [
    "a whistle",
@@ -634,121 +590,6 @@
    "a car horn",
    "a squeaky toy",
    "a foghorn"
-  ]
- },
- "nachtigall0.wav": {
-  "text": "a nightingale singing at night",
-  "ziel": [
-   "Bird vocalization, bird call, bird song",
-   "Bird",
-   "Chirp, tweet"
-  ],
-  "gegen": [
-   "a whistle",
-   "a siren",
-   "a synthesizer",
-   "a car horn",
-   "a squeaky toy"
-  ]
- },
- "nachtigall1.wav": {
-  "text": "a nightingale singing at night",
-  "ziel": [
-   "Bird vocalization, bird call, bird song",
-   "Bird",
-   "Chirp, tweet"
-  ],
-  "gegen": [
-   "a whistle",
-   "a siren",
-   "a synthesizer",
-   "a car horn",
-   "a squeaky toy"
-  ]
- },
- "reh_ruf0.wav": {
-  "text": "a deer calling",
-  "ziel": [
-   "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Livestock, farm animals, working animals",
-   "Wild animals"
-  ],
-  "gegen": [
-   "a crow cawing",
-   "a person speaking",
-   "a squeaky toy",
-   "a car horn"
-  ]
- },
- "reh_ruf1.wav": {
-  "text": "a deer calling",
-  "ziel": [
-   "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Livestock, farm animals, working animals",
-   "Wild animals"
-  ],
-  "gegen": [
-   "a crow cawing",
-   "a person speaking",
-   "a squeaky toy",
-   "a car horn"
-  ]
- },
- "reh_schmerz0.wav": {
-  "text": "a deer crying out in pain",
-  "ziel": [
-   "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Livestock, farm animals, working animals",
-   "Wild animals"
-  ],
-  "gegen": [
-   "a crow cawing",
-   "a person speaking",
-   "a squeaky toy",
-   "a car horn"
-  ]
- },
- "reh_schmerz1.wav": {
-  "text": "a deer crying out in pain",
-  "ziel": [
-   "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Livestock, farm animals, working animals",
-   "Wild animals"
-  ],
-  "gegen": [
-   "a crow cawing",
-   "a person speaking",
-   "a squeaky toy",
-   "a car horn"
-  ]
- },
- "reh_tod.wav": {
-  "text": "a deer dying",
-  "ziel": [
-   "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Livestock, farm animals, working animals",
-   "Wild animals"
-  ],
-  "gegen": [
-   "a crow cawing",
-   "a person speaking",
-   "a squeaky toy",
-   "a car horn"
   ]
  }
 }
