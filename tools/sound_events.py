@@ -106,18 +106,8 @@ EVENTS: dict[str, dict] = {
     ),
     "entity.ember_salamander.step": event("entity.ember_salamander.step", v("mob/frog/step", 4, pitch=1.3, volume=0.35)),
     "entity.ember_salamander.ignite": event("entity.ember_salamander.ignite", v("fire/ignite", 0, pitch=1.15, volume=0.8)),
-    "entity.will_o_wisp.ambient": event(
-        "entity.will_o_wisp.ambient",
-        v("block/amethyst/resonate", 4, pitch=1.6, volume=0.35),
-        v("block/amethyst/shimmer", 0, pitch=1.4, volume=0.4),
-    ),
-    "entity.will_o_wisp.hurt": event("entity.will_o_wisp.hurt", v("mob/allay/hurt", 2, pitch=1.4, volume=0.6)),
-    "entity.will_o_wisp.death": event("entity.will_o_wisp.death", v("mob/allay/death", 2, pitch=1.3, volume=0.7)),
-    "entity.will_o_wisp.vanish": event(
-        "entity.will_o_wisp.vanish",
-        v("block/amethyst/shimmer", 0, pitch=0.8, volume=0.6),
-        v("random/glass", 3, pitch=1.8, volume=0.25),
-    ),
+    # Das Irrlicht (bis 4.0.7 Amethyst, Glas und Hilfsgeist von Minecraft) hat seit 4.0.8 eine eigene Stimme:
+    # audio/creature_voices.py
 }
 
 

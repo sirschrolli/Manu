@@ -300,7 +300,17 @@ public class TrollFatherEntity extends CaveTrollEntity implements MiniBoss {
 
     @Override
     protected net.minecraft.sounds.@Nullable SoundEvent getAmbientSound() {
-        return this.isAwake() ? super.getAmbientSound() : SoundEvents.FOX_SLEEP;
+        return this.isAwake() ? super.getAmbientSound() : ModSounds.TROLL_SNORE.get();
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (this.isAwake()) {
+            super.playAmbientSound();
+        } else {
+            // sein Schnarchen etwas höher als seine Stimme (0,6) – so tief würde es zu einem dumpfen Brummen
+            this.playSound(ModSounds.TROLL_SNORE.get(), this.getSoundVolume(), 0.8f + (this.random.nextFloat() - 0.5f) * 0.06f);
+        }
     }
 
     @Override
@@ -310,14 +320,13 @@ public class TrollFatherEntity extends CaveTrollEntity implements MiniBoss {
 
     @Override
     public void onWake(ServerLevel level, @Nullable LivingEntity cause) {
-        this.core.sound(SoundEvents.RAVAGER_ROAR, 2.5f, 0.5f);
-        this.core.sound(ModSounds.TROLL_AMBIENT.get(), 2.5f, 0.55f);
+        this.core.sound(ModSounds.TROLL_ROAR.get(), 2.5f, 0.8f);
         level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, this.getX(), this.getY(0.9), this.getZ(), 10, 0.4, 0.2, 0.4, 0.01);
     }
 
     @Override
     public void onEnrage(ServerLevel level) {
-        this.core.sound(SoundEvents.RAVAGER_ROAR, 3.0f, 0.4f);
+        this.core.sound(ModSounds.TROLL_ROAR.get(), 3.0f, 0.75f);
         level.sendParticles(ParticleTypes.ANGRY_VILLAGER, this.getX(), this.getY(1.0), this.getZ(), 6, 0.6, 0.3, 0.6, 0.0);
         var speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {
@@ -493,7 +502,7 @@ public class TrollFatherEntity extends CaveTrollEntity implements MiniBoss {
         public void tick(ServerLevel level, LivingEntity target, int t) {
             TrollFatherEntity troll = TrollFatherEntity.this;
             if (t == SHOUT) {
-                troll.core.sound(SoundEvents.RAVAGER_ROAR, 3.0f, 0.45f);
+                troll.core.sound(ModSounds.TROLL_ROAR.get(), 3.0f, 0.75f);
                 Vec3 c = troll.position();
                 SpellFxEntity.create(level, SpellFxEntity.Kind.ECHO, c.add(0.0, 0.1, 0.0), null, 0xD8D0B0, 18, 1.2f).param(0.55f).spawn();
                 level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, troll.getX(), troll.getEyeY(), troll.getZ(), 8, 0.3, 0.1, 0.3, 0.03);

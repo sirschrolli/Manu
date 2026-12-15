@@ -355,11 +355,8 @@ def spiderling(seed: int) -> np.ndarray:
 
 # Name: (Funktion, Varianten, Raum (Nachhall s, Anteil) oder None, Ziel-Pegel dBFS)
 SYNTH = {
-    "ambient": (ambient, 3, (2.2, 0.35), -23.0),
-    "hurt": (hurt, 3, (1.0, 0.2), -17.0),
-    "death": (death, 1, (3.0, 0.45), -14.0),
+    # ihre Stimme (Ruhe, Schmerz, Tod, Erwachen, Zorn) erzeugt seit 4.0.8 creature_voices.py
     "step": (step, 4, (0.8, 0.2), -22.0),
-    "awaken": (awaken, 1, (2.6, 0.4), -15.0),
     "thread": (thread, 3, (1.4, 0.3), -18.0),
     "web": (web, 3, (1.0, 0.25), -17.0),
     "constellation": (constellation, 2, (2.4, 0.4), -16.0),
@@ -369,14 +366,13 @@ SYNTH = {
     "drop": (drop, 2, (1.6, 0.3), -14.0),
     "bite": (bite, 3, (0.8, 0.2), -16.0),
     "spindle": (spindle, 2, (1.6, 0.3), -16.0),
-    "fury": (fury, 1, (2.6, 0.4), -13.0),
     "spiderling": (spiderling, 4, (0.6, 0.15), -21.0),
 }
 
 # Ereignis: Reichweite
 EVENTS = {f"entity.star_weaver.{name}": reach for name, reach in (
-    ("ambient", 24), ("hurt", 32), ("death", 64), ("step", 20), ("awaken", 48), ("thread", 32), ("web", 32), ("constellation", 48),
-    ("starfall", 48), ("cocoon", 32), ("brood", 32), ("drop", 48), ("bite", 24), ("spindle", 40), ("fury", 64), ("spiderling", 16))}
+    ("step", 20), ("thread", 32), ("web", 32), ("constellation", 48), ("starfall", 48), ("cocoon", 32), ("brood", 32), ("drop", 48),
+    ("bite", 24), ("spindle", 40), ("spiderling", 16))}
 
 
 def render(name: str, preview: Path | None) -> list[str]:

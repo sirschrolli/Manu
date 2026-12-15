@@ -2471,6 +2471,8 @@ public class ModLanguageProvider extends LanguageProvider {
         subtitle("entity.cave_troll.step", "Heavy footsteps", "Schwere Schritte");
         subtitle("entity.cave_troll.smash", "Club smashes", "Keulenhieb");
         subtitle("entity.cave_troll.petrify", "Cave troll turns to stone", "Höhlentroll versteinert");
+        subtitle("entity.cave_troll.snore", "Troll snores", "Troll schnarcht");
+        subtitle("entity.cave_troll.roar", "Troll roars", "Troll brüllt");
         subtitle("entity.lindworm.ambient", "Lindworm hisses", "Lindwurm zischt");
         subtitle("entity.lindworm.hurt", "Lindworm hurts", "Lindwurm wird verletzt");
         subtitle("entity.lindworm.death", "Lindworm dies", "Lindwurm stirbt");

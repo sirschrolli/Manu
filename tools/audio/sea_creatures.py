@@ -294,11 +294,9 @@ SYNTH = {
     "giant_crab_hurt": (crab_hurt, 2, (0.4, 0.1), -17.0),
     "giant_crab_death": (crab_death, 1, (0.6, 0.15), -17.0),
     "reef_colossus_clack": (colossus_clack, 3, (0.8, 0.2), -15.0),
-    "reef_colossus_roar": (colossus_roar, 2, (1.6, 0.3), -13.0),
-    "reef_colossus_ambient": (colossus_ambient, 3, (1.0, 0.25), -18.0),
+    # die Stimme des Riffkolosses (Gebrüll, Ruhe, Tod) erzeugt seit 4.0.8 creature_voices.py
     "reef_colossus_roll": (colossus_roll, 2, (0.6, 0.15), -15.0),
     "reef_colossus_jet": (colossus_jet, 2, (0.8, 0.2), -15.0),
-    "reef_colossus_death": (colossus_death, 1, (1.8, 0.3), -13.0),
 }
 
 
@@ -320,8 +318,8 @@ def v(path: str, pitch: float = 1.0, volume: float = 1.0, reach: int | None = No
 # Ereignis: Liste der Klänge (eigene über ihren Namen in SYNTH, Vanilla über v(...)) und Reichweite der eigenen
 EVENTS = {
     # eigene Klänge in anderen Skripten: Hai, Mantarochen, Anglerfisch (Biss, Schmerz, Tod), Riesenkrabbe (Schritt) und
-    # Leuchtqualle (Schmerz, Tod) in creature_sounds.py; Karkinos (Schmerz, Schlag, Graben, Ausbruch, Schritt, Gezeiten,
-    # Lanze) in sea_boss_sounds.py
+    # Leuchtqualle (Schmerz, Tod) in creature_sounds.py; Karkinos (Schlag, Graben, Ausbruch, Schritt, Gezeiten, Lanze) in
+    # sea_boss_sounds.py, seine Stimme in creature_voices.py
     "entity.glow_jellyfish.ambient": (["glow_jellyfish_ambient"], 12),
     "entity.glow_jellyfish.sting": (["glow_jellyfish_sting"], 16),
     "entity.anglerfish.ambient": (["anglerfish_ambient"], 20),
@@ -329,9 +327,6 @@ EVENTS = {
     "entity.giant_crab.pinch": (["giant_crab_pinch"], 16),
     "entity.giant_crab.hurt": (["giant_crab_hurt"], 16),
     "entity.giant_crab.death": (["giant_crab_death"], 16),
-    "entity.reef_colossus.ambient": (["reef_colossus_ambient"], 32),
-    "entity.reef_colossus.death": (["reef_colossus_death"], 64),
-    "entity.reef_colossus.roar": (["reef_colossus_roar"], 64),
     "entity.reef_colossus.clack": (["reef_colossus_clack"], 40),
     "entity.reef_colossus.jet": (["reef_colossus_jet"], 40),
     "entity.reef_colossus.roll": (["reef_colossus_roll"], 40),
@@ -344,7 +339,7 @@ def files_of(name: str) -> list[str]:
 
 # Seit 1.1.4: diese sehr tiefen Klänge bekommen Obertöne ihres Basses, damit sie auch auf kleinen Lautsprechern
 # (Laptop, Fernseher, Kopfhörer ohne Bass) zu hören sind – siehe ambience_dsp.audible_bass.
-AUDIBLE = {"reef_colossus_death", "reef_colossus_roar"}
+AUDIBLE: set[str] = set()
 
 
 def render(name: str, preview: Path | None) -> list[str]:

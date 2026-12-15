@@ -307,12 +307,10 @@ def tentacle(seed: int) -> np.ndarray:
 
 # Name: (Funktion, Varianten, Raum (Nachhall s, Anteil), Ziel-Pegel dBFS)
 SYNTH = {
-    "kraken_roar": (roar, 2, (2.2, 0.35), -12.0),
-    "kraken_ambient": (ambient, 3, (1.4, 0.3), -18.0),
+    # seine Stimme (Gebrüll, Ruhe, Tod; Schmerz bis 4.0.7 in sea_boss_sounds.py) erzeugt seit 4.0.8 creature_voices.py
     "kraken_rise": (rise, 1, (2.0, 0.3), -12.0),
     "kraken_grab": (grab, 2, (0.8, 0.2), -14.0),
     "kraken_sweep": (sweep, 2, (1.0, 0.25), -15.0),
-    "kraken_death": (death, 1, (2.4, 0.35), -12.0),
     "kraken_swim": (swim, 3, (1.0, 0.25), -19.0),
     "kraken_charge": (charge, 2, (1.4, 0.3), -12.0),
     "kraken_dive": (dive, 2, (1.6, 0.3), -13.0),
@@ -335,11 +333,8 @@ def v(path: str, pitch: float = 1.0, volume: float = 1.0, reach: int | None = No
 
 # Ereignis: Liste der Klänge (eigene über ihren Namen in SYNTH, Vanilla über v(...)) und Reichweite der eigenen
 EVENTS = {
-    "entity.kraken.ambient": (["kraken_ambient"], 40),
-    # Biss, Schmerz, Tinte, Schlag, Welle und Strudel des Kraken: sea_boss_sounds.py
-    "entity.kraken.death": (["kraken_death"], 80),
+    # Biss, Tinte, Schlag, Welle und Strudel des Kraken: sea_boss_sounds.py; seine Stimme: creature_voices.py
     "entity.kraken.rise": (["kraken_rise"], 80),
-    "entity.kraken.roar": (["kraken_roar"], 80),
     "entity.kraken.sweep": (["kraken_sweep"], 48),
     "entity.kraken.grab": (["kraken_grab"], 40),
     "entity.kraken.swim": (["kraken_swim"], 40),
@@ -353,7 +348,7 @@ EVENTS = {
 
 # Seit 1.1.4: diese sehr tiefen Klänge bekommen Obertöne ihres Basses, damit sie auch auf kleinen Lautsprechern
 # (Laptop, Fernseher, Kopfhörer ohne Bass) zu hören sind – siehe ambience_dsp.audible_bass.
-AUDIBLE = {"kraken_death", "kraken_roar", "kraken_ambient"}
+AUDIBLE: set[str] = set()
 
 
 def files_of(name: str) -> list[str]:

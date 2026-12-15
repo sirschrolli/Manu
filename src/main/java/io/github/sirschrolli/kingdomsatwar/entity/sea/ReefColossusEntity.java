@@ -966,7 +966,8 @@ public class ReefColossusEntity extends Monster implements io.github.sirschrolli
         if (k >= 3) {
             this.entityData.set(DATA_ROLLING, false);
             this.setDeltaMovement(Vec3.ZERO);
-            level.playSound(null, this.blockPosition(), SoundEventsHolder.stun(), SoundSource.HOSTILE, 2.0f, 0.7f);
+            // benommen stöhnt er mit seiner eigenen Stimme (bis 4.0.7 mit der des Verwüsters)
+            level.playSound(null, this.blockPosition(), ModSounds.REEF_COLOSSUS_HURT.get(), SoundSource.HOSTILE, 2.0f, 0.75f);
             this.follow(level, Attack.DIZZY);
             return;
         }
@@ -1567,13 +1568,6 @@ public class ReefColossusEntity extends Monster implements io.github.sirschrolli
     @Override
     public int getAmbientSoundInterval() {
         return 140;
-    }
-
-    /** Vanilla-Klänge, die es nur als Holder gibt. */
-    private static final class SoundEventsHolder {
-        static SoundEvent stun() {
-            return net.minecraft.sounds.SoundEvents.RAVAGER_STUNNED;
-        }
     }
 
     // ------------------------------------------------------------------ Himmelswacht (0.82)

@@ -357,15 +357,14 @@ def nyxar_shriek(seed: int) -> np.ndarray:
 
 # Name: (Erzeuger, Varianten, Raum (Nachhall s, Anteil) oder None, Lautheit in LUFS, Ordner)
 SYNTH = {
+    # den Schmerzlaut des Kraken und des Riffkolosses erzeugt seit 4.0.8 creature_voices.py (mit ihrer übrigen Stimme)
     "kraken_bite": (kraken_bite, 3, (0.5, 0.1), -16.0, "sea"),
-    "kraken_hurt": (kraken_hurt, 4, (0.9, 0.14), -15.5, "sea"),
     "kraken_ink": (kraken_ink, 3, (0.8, 0.14), -18.0, "sea"),
     "kraken_slam": (kraken_slam, 3, (1.0, 0.14), -14.0, "sea"),
     "kraken_wave": (kraken_wave, 3, (1.0, 0.12), -15.5, "sea"),
     "kraken_whirl": (kraken_whirl, 3, (1.0, 0.15), -17.0, "sea"),
     "reef_colossus_burrow": (reef_burrow, 3, (0.5, 0.08), -18.0, "sea"),
     "reef_colossus_erupt": (reef_erupt, 2, (0.9, 0.12), -14.5, "sea"),
-    "reef_colossus_hurt": (reef_hurt, 4, (0.6, 0.1), -16.0, "sea"),
     "reef_colossus_lance": (reef_lance, 3, (0.9, 0.12), -15.0, "sea"),
     "reef_colossus_slam": (reef_slam, 3, (0.8, 0.12), -14.5, "sea"),
     "reef_colossus_step": (reef_step, 4, None, -20.0, "sea"),
@@ -377,14 +376,12 @@ SYNTH = {
 # Ereignis: (Klang, Reichweite in Blöcken)
 EVENTS = {
     "entity.kraken.bite": ("kraken_bite", 40),
-    "entity.kraken.hurt": ("kraken_hurt", 48),
     "entity.kraken.ink": ("kraken_ink", 32),
     "entity.kraken.slam": ("kraken_slam", 64),
     "entity.kraken.wave": ("kraken_wave", 64),
     "entity.kraken.whirl": ("kraken_whirl", 48),
     "entity.reef_colossus.burrow": ("reef_colossus_burrow", 32),
     "entity.reef_colossus.erupt": ("reef_colossus_erupt", 64),
-    "entity.reef_colossus.hurt": ("reef_colossus_hurt", 32),
     "entity.reef_colossus.lance": ("reef_colossus_lance", 48),
     "entity.reef_colossus.slam": ("reef_colossus_slam", 48),
     "entity.reef_colossus.step": ("reef_colossus_step", 24),

@@ -349,12 +349,8 @@ def shatter(seed: int) -> np.ndarray:
 
 # Name: (Funktion, Varianten, Raum (Nachhall s, Anteil) oder None, Ziel-Pegel dBFS)
 SYNTH = {
-    "ambient": (ambient, 3, (1.6, 0.3), -22.0),
-    "hurt": (hurt, 3, (1.0, 0.2), -17.0),
-    "death": (death, 1, (2.6, 0.4), -14.0),
+    # seine Stimme (Ruhe, Schmerz, Tod, Erwachen, Gebrüll) erzeugt seit 4.0.8 creature_voices.py
     "step": (step, 4, (0.6, 0.15), -21.0),
-    "awaken": (awaken, 1, (2.4, 0.35), -15.0),
-    "roar": (roar, 2, (2.4, 0.35), -14.0),
     "smash": (smash, 2, (2.0, 0.35), -13.0),
     "stomp": (stomp, 2, (2.2, 0.35), -13.0),
     "dig": (dig, 2, (1.2, 0.25), -16.0),
@@ -367,15 +363,13 @@ SYNTH = {
     "shatter": (shatter, 2, (1.8, 0.35), -13.0),
 }
 
-# Seit 1.1.4 nach Lautheit (LUFS) statt nach Effektivwert eingepegelt: der harte Aufschlag begrenzte den Pegel, der
-# Schmerz klang zu schwach. Name: Lautheit in LUFS
-LUFS = {"hurt": -18.0}
+# Seit 1.1.4 nach Lautheit (LUFS) statt nach Effektivwert eingepegelt (bis 4.0.7 der Schmerz). Name: Lautheit in LUFS
+LUFS: dict[str, float] = {}
 
 # Ereignis: (Klänge, Reichweite)
 EVENTS = {f"entity.stone_keeper.{name}": ([name], reach) for name, reach in (
-    ("ambient", 24), ("hurt", 32), ("death", 64), ("step", 16), ("awaken", 48), ("roar", 64), ("smash", 48), ("stomp", 48),
-    ("dig", 32), ("throw", 32), ("boulder", 40), ("crystal", 32), ("beam_charge", 40), ("beam", 48), ("armor", 48),
-    ("shatter", 48))}
+    ("step", 16), ("smash", 48), ("stomp", 48), ("dig", 32), ("throw", 32), ("boulder", 40), ("crystal", 32), ("beam_charge", 40),
+    ("beam", 48), ("armor", 48), ("shatter", 48))}
 
 
 def files_of(name: str) -> list[str]:

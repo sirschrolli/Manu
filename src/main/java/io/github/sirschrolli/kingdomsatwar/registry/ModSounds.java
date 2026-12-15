@@ -63,6 +63,9 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> TROLL_STEP = register("entity.cave_troll.step");
     public static final DeferredHolder<SoundEvent, SoundEvent> TROLL_SMASH = register("entity.cave_troll.smash");
     public static final DeferredHolder<SoundEvent, SoundEvent> TROLL_PETRIFY = register("entity.cave_troll.petrify");
+    /** 4.0.8: Der Trollvater schnarcht im Schlaf und brüllt beim Erwachen, im Zorn und beim Schrei selbst (statt Fuchs und Verwüster). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> TROLL_SNORE = register("entity.cave_troll.snore");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TROLL_ROAR = register("entity.cave_troll.roar");
     public static final DeferredHolder<SoundEvent, SoundEvent> LINDWORM_AMBIENT = register("entity.lindworm.ambient");
     public static final DeferredHolder<SoundEvent, SoundEvent> LINDWORM_HURT = register("entity.lindworm.hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> LINDWORM_DEATH = register("entity.lindworm.death");

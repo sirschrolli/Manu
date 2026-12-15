@@ -43,13 +43,15 @@ final class VoiceGameTests {
             ModGameTests.TEST_FUNCTIONS.register("voices_mages", () -> VoiceGameTests::mages);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FURY =
             ModGameTests.TEST_FUNCTIONS.register("voices_fury", () -> VoiceGameTests::fury);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MONSTERS =
+            ModGameTests.TEST_FUNCTIONS.register("voices_monsters", () -> VoiceGameTests::monsters);
 
     private VoiceGameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(OWN, WILD, FOLK, DRAGONS, MAGES, FURY)) {
+        for (var test : List.of(OWN, WILD, FOLK, DRAGONS, MAGES, FURY, MONSTERS)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 100, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -210,6 +212,52 @@ final class VoiceGameTests {
             }
         }
         helper.assertTrue(bosse >= 30, "nur " + bosse + " Bosse mit Zornangriffen gefunden");
+        helper.succeed();
+    }
+
+    /** Ein Ungeheuer, der Name seiner Stimme und ob es schon beim letzten Treffer schreit (die großen erst im Sterben). */
+    private record Ungeheuer(DeferredHolder<EntityType<?>, ? extends EntityType<?>> type, String voice, boolean todesschrei) {}
+
+    /**
+     * Seit 4.0.8: die Ungeheuer – Mottenkönigin, Quetzara, Steinhüter, Yeti, Basilisk, Sternenweberin, Weltenfresser, Riffkoloss,
+     * Kraken, Höhlentroll, Scherbenwächter, Irrlicht – klingen nach sich selbst (ihre Klänge sind neu, beim Scherbenwächter und
+     * beim Irrlicht statt Amethyst, Eisengolem und Hilfsgeist von Minecraft); der Trollvater schnarcht im Schlaf selbst (bis
+     * 4.0.7 wie ein Fuchs).
+     */
+    private static void monsters(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        try {
+            Method hurt = LivingEntity.class.getDeclaredMethod("getHurtSound", DamageSource.class);
+            Method death = LivingEntity.class.getDeclaredMethod("getDeathSound");
+            Method ambient = net.minecraft.world.entity.Mob.class.getDeclaredMethod("getAmbientSound");
+            hurt.setAccessible(true);
+            death.setAccessible(true);
+            ambient.setAccessible(true);
+            for (Ungeheuer u : List.of(
+                    new Ungeheuer(ModEntities.MOTH_QUEEN, "moth_queen", true), new Ungeheuer(ModEntities.QUETZARA, "quetzara", true),
+                    new Ungeheuer(ModEntities.STONE_KEEPER, "stone_keeper", true),
+                    new Ungeheuer(io.github.sirschrolli.kingdomsatwar.registry.Legends.YETI, "yeti", true),
+                    new Ungeheuer(io.github.sirschrolli.kingdomsatwar.registry.Legends.BASILISK, "basilisk", true),
+                    new Ungeheuer(ModEntities.STAR_WEAVER, "star_weaver", true), new Ungeheuer(ModEntities.WORLD_EATER, "world_eater", false),
+                    new Ungeheuer(ModEntities.REEF_COLOSSUS, "reef_colossus", false), new Ungeheuer(ModEntities.KRAKEN, "kraken", false),
+                    new Ungeheuer(ModEntities.CAVE_TROLL, "cave_troll", true), new Ungeheuer(ModEntities.SHARD_WARDEN, "shard_warden", true),
+                    new Ungeheuer(ModEntities.WILL_O_WISP, "will_o_wisp", true))) {
+                Entity e = u.type().get().create(level, EntitySpawnReason.COMMAND);
+                helper.assertTrue(e instanceof LivingEntity, "kein Lebewesen: " + u.voice());
+                pruefe(helper, (SoundEvent) hurt.invoke(e, level.damageSources().generic()), u.voice(), "hurt");
+                if (u.todesschrei()) {
+                    pruefe(helper, (SoundEvent) death.invoke(e), u.voice(), "death");
+                }
+                e.discard();
+            }
+            Entity troll = ModEntities.TROLL_FATHER.get().create(level, EntitySpawnReason.COMMAND);
+            helper.assertTrue(troll instanceof io.github.sirschrolli.kingdomsatwar.entity.miniboss.TrollFatherEntity father && !father.isAwake(),
+                    "der Trollvater schläft nicht");
+            pruefe(helper, (SoundEvent) ambient.invoke(troll), "cave_troll", "snore");
+            troll.discard();
+        } catch (ReflectiveOperationException ex) {
+            helper.fail("Stimmen nicht prüfbar: " + ex);
+        }
         helper.succeed();
     }
 

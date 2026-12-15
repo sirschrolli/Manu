@@ -336,10 +336,7 @@ def altar_offer(seed: int, i: int) -> np.ndarray:
 
 # Klang: (Erzeuger, Varianten, Raum (Nachhall, Anteil), Lautstärke in dB)
 SYNTH = {
-    "quetzara_ambient": (ambient, 3, (1.4, 0.3), -21.0),
-    "quetzara_hiss": (hiss_loud, 3, (1.6, 0.3), -15.0),
-    "quetzara_awaken": (awaken, 1, (2.4, 0.4), -13.0),
-    "quetzara_screech": (screech_call, 2, (2.2, 0.35), -13.0),
+    # ihre Stimme (Ruhe, Zischen, Erwachen, Schrei, Schmerz, Tod) erzeugt seit 4.0.8 creature_voices.py
     "quetzara_rattle": (rattle_call, 3, (1.2, 0.25), -16.0),
     "quetzara_strike": (strike, 3, (0.9, 0.2), -15.0),
     "quetzara_bite": (bite, 3, (1.0, 0.2), -14.0),
@@ -352,18 +349,12 @@ SYNTH = {
     "quetzara_molt": (molt, 2, (1.6, 0.3), -14.0),
     "quetzara_skin_burst": (skin_burst, 2, (1.4, 0.3), -14.0),
     "quetzara_slither": (slither, 3, (0.8, 0.15), -21.0),
-    "quetzara_hurt": (hurt, 3, (1.2, 0.25), -15.0),
-    "quetzara_death": (death, 1, (2.4, 0.4), -13.0),
     "serpent_altar_shatter": (altar_shatter, 1, (2.4, 0.4), -14.0),
     "serpent_altar_offer": (altar_offer, 1, (2.4, 0.4), -15.0),
 }
 
 # Ereignis: (Klang, Reichweite)
 EVENTS = {
-    "entity.quetzara.ambient": ("quetzara_ambient", 24),
-    "entity.quetzara.hiss": ("quetzara_hiss", 40),
-    "entity.quetzara.awaken": ("quetzara_awaken", 64),
-    "entity.quetzara.screech": ("quetzara_screech", 64),
     "entity.quetzara.rattle": ("quetzara_rattle", 40),
     "entity.quetzara.strike": ("quetzara_strike", 32),
     "entity.quetzara.bite": ("quetzara_bite", 32),
@@ -376,14 +367,12 @@ EVENTS = {
     "entity.quetzara.molt": ("quetzara_molt", 48),
     "entity.quetzara.skin_burst": ("quetzara_skin_burst", 40),
     "entity.quetzara.slither": ("quetzara_slither", 16),
-    "entity.quetzara.hurt": ("quetzara_hurt", 32),
-    "entity.quetzara.death": ("quetzara_death", 64),
     "block.serpent_altar.shatter": ("serpent_altar_shatter", 48),
     "block.serpent_altar.offer": ("serpent_altar_offer", 48),
 }
 
 # sehr tiefe Klänge bekommen Obertöne ihres Basses, damit man sie auch auf kleinen Lautsprechern hört
-AUDIBLE = {"quetzara_awaken", "quetzara_squeeze", "quetzara_death", "quetzara_whip"}
+AUDIBLE = {"quetzara_squeeze", "quetzara_whip"}
 
 
 def files_of(name: str) -> list[str]:
