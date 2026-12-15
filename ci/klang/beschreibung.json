@@ -1,61 +1,4 @@
 {
- "moth_queen_ambient1.ogg": {
-  "text": "a giant moth monster making idle sounds",
-  "ziel": [
-   "Insect",
-   "Screaming",
-   "Animal",
-   "Flap",
-   "Bird"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "moth_queen_ambient2.ogg": {
-  "text": "a giant moth monster making idle sounds",
-  "ziel": [
-   "Insect",
-   "Screaming",
-   "Animal",
-   "Flap",
-   "Bird"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "moth_queen_ambient3.ogg": {
-  "text": "a giant moth monster making idle sounds",
-  "ziel": [
-   "Insect",
-   "Screaming",
-   "Animal",
-   "Flap",
-   "Bird"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
  "moth_queen_hurt1.ogg": {
   "text": "a giant moth monster crying out in pain",
   "ziel": [
@@ -170,348 +113,6 @@
    "a car engine"
   ]
  },
- "moth_queen_awaken1.ogg": {
-  "text": "a giant moth monster waking up",
-  "ziel": [
-   "Insect",
-   "Screaming",
-   "Animal",
-   "Flap",
-   "Bird"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "quetzara_ambient1.ogg": {
-  "text": "a giant feathered serpent making idle sounds",
-  "ziel": [
-   "Hiss",
-   "Snake",
-   "Animal",
-   "Bird of prey",
-   "Bird",
-   "Screaming"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "quetzara_ambient2.ogg": {
-  "text": "a giant feathered serpent making idle sounds",
-  "ziel": [
-   "Hiss",
-   "Snake",
-   "Animal",
-   "Bird of prey",
-   "Bird",
-   "Screaming"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "quetzara_ambient3.ogg": {
-  "text": "a giant feathered serpent making idle sounds",
-  "ziel": [
-   "Hiss",
-   "Snake",
-   "Animal",
-   "Bird of prey",
-   "Bird",
-   "Screaming"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "quetzara_hiss1.ogg": {
-  "text": "a giant feathered serpent hissing",
-  "ziel": [
-   "Hiss",
-   "Snake",
-   "Animal",
-   "Bird of prey",
-   "Bird",
-   "Screaming"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "quetzara_hiss2.ogg": {
-  "text": "a giant feathered serpent hissing",
-  "ziel": [
-   "Hiss",
-   "Snake",
-   "Animal",
-   "Bird of prey",
-   "Bird",
-   "Screaming"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "quetzara_hiss3.ogg": {
-  "text": "a giant feathered serpent hissing",
-  "ziel": [
-   "Hiss",
-   "Snake",
-   "Animal",
-   "Bird of prey",
-   "Bird",
-   "Screaming"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "quetzara_hurt1.ogg": {
-  "text": "a giant feathered serpent crying out in pain",
-  "ziel": [
-   "Hiss",
-   "Snake",
-   "Animal",
-   "Bird of prey",
-   "Bird",
-   "Screaming"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "quetzara_hurt2.ogg": {
-  "text": "a giant feathered serpent crying out in pain",
-  "ziel": [
-   "Hiss",
-   "Snake",
-   "Animal",
-   "Bird of prey",
-   "Bird",
-   "Screaming"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "quetzara_hurt3.ogg": {
-  "text": "a giant feathered serpent crying out in pain",
-  "ziel": [
-   "Hiss",
-   "Snake",
-   "Animal",
-   "Bird of prey",
-   "Bird",
-   "Screaming"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "quetzara_death1.ogg": {
-  "text": "a giant feathered serpent dying",
-  "ziel": [
-   "Hiss",
-   "Snake",
-   "Animal",
-   "Bird of prey",
-   "Bird",
-   "Screaming"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "quetzara_screech1.ogg": {
-  "text": "a giant feathered serpent screeching",
-  "ziel": [
-   "Hiss",
-   "Snake",
-   "Animal",
-   "Bird of prey",
-   "Bird",
-   "Screaming"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "quetzara_screech2.ogg": {
-  "text": "a giant feathered serpent screeching",
-  "ziel": [
-   "Hiss",
-   "Snake",
-   "Animal",
-   "Bird of prey",
-   "Bird",
-   "Screaming"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "quetzara_awaken1.ogg": {
-  "text": "a giant feathered serpent waking up",
-  "ziel": [
-   "Hiss",
-   "Snake",
-   "Animal",
-   "Bird of prey",
-   "Bird",
-   "Screaming"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "stone_keeper_ambient1.ogg": {
-  "text": "a giant stone golem making idle sounds",
-  "ziel": [
-   "Animal",
-   "Roar",
-   "Growling",
-   "Groan",
-   "Grunt",
-   "Wild animals",
-   "Rumble"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "stone_keeper_ambient2.ogg": {
-  "text": "a giant stone golem making idle sounds",
-  "ziel": [
-   "Animal",
-   "Roar",
-   "Growling",
-   "Groan",
-   "Grunt",
-   "Wild animals",
-   "Rumble"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "stone_keeper_ambient3.ogg": {
-  "text": "a giant stone golem making idle sounds",
-  "ziel": [
-   "Animal",
-   "Roar",
-   "Growling",
-   "Groan",
-   "Grunt",
-   "Wild animals",
-   "Rumble"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
  "stone_keeper_hurt1.ogg": {
   "text": "a giant stone golem crying out in pain",
   "ziel": [
@@ -577,48 +178,6 @@
  },
  "stone_keeper_death1.ogg": {
   "text": "a giant stone golem dying",
-  "ziel": [
-   "Animal",
-   "Roar",
-   "Growling",
-   "Groan",
-   "Grunt",
-   "Wild animals",
-   "Rumble"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "stone_keeper_roar1.ogg": {
-  "text": "a giant stone golem roaring loudly",
-  "ziel": [
-   "Animal",
-   "Roar",
-   "Growling",
-   "Groan",
-   "Grunt",
-   "Wild animals",
-   "Rumble"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "stone_keeper_roar2.ogg": {
-  "text": "a giant stone golem roaring loudly",
   "ziel": [
    "Animal",
    "Roar",
@@ -846,376 +405,6 @@
    "Wild animals",
    "Snort",
    "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "yeti_roar1.ogg": {
-  "text": "a yeti roaring loudly",
-  "ziel": [
-   "Animal",
-   "Roar",
-   "Growling",
-   "Groan",
-   "Grunt",
-   "Wild animals",
-   "Snort",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "yeti_roar2.ogg": {
-  "text": "a yeti roaring loudly",
-  "ziel": [
-   "Animal",
-   "Roar",
-   "Growling",
-   "Groan",
-   "Grunt",
-   "Wild animals",
-   "Snort",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "yeti_throw1.ogg": {
-  "text": "a yeti grunting",
-  "ziel": [
-   "Animal",
-   "Roar",
-   "Growling",
-   "Groan",
-   "Grunt",
-   "Wild animals",
-   "Snort",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "yeti_throw2.ogg": {
-  "text": "a yeti grunting",
-  "ziel": [
-   "Animal",
-   "Roar",
-   "Growling",
-   "Groan",
-   "Grunt",
-   "Wild animals",
-   "Snort",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "yeti_throw3.ogg": {
-  "text": "a yeti grunting",
-  "ziel": [
-   "Animal",
-   "Roar",
-   "Growling",
-   "Groan",
-   "Grunt",
-   "Wild animals",
-   "Snort",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "basilisk_ambient1.ogg": {
-  "text": "a giant lizard making idle sounds",
-  "ziel": [
-   "Hiss",
-   "Snake",
-   "Reptile",
-   "Animal",
-   "Screaming",
-   "Growling"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "basilisk_ambient2.ogg": {
-  "text": "a giant lizard making idle sounds",
-  "ziel": [
-   "Hiss",
-   "Snake",
-   "Reptile",
-   "Animal",
-   "Screaming",
-   "Growling"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "basilisk_ambient3.ogg": {
-  "text": "a giant lizard making idle sounds",
-  "ziel": [
-   "Hiss",
-   "Snake",
-   "Reptile",
-   "Animal",
-   "Screaming",
-   "Growling"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "basilisk_ambient4.ogg": {
-  "text": "a giant lizard making idle sounds",
-  "ziel": [
-   "Hiss",
-   "Snake",
-   "Reptile",
-   "Animal",
-   "Screaming",
-   "Growling"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "basilisk_hurt1.ogg": {
-  "text": "a giant lizard crying out in pain",
-  "ziel": [
-   "Hiss",
-   "Snake",
-   "Reptile",
-   "Animal",
-   "Screaming",
-   "Growling"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "basilisk_hurt2.ogg": {
-  "text": "a giant lizard crying out in pain",
-  "ziel": [
-   "Hiss",
-   "Snake",
-   "Reptile",
-   "Animal",
-   "Screaming",
-   "Growling"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "basilisk_hurt3.ogg": {
-  "text": "a giant lizard crying out in pain",
-  "ziel": [
-   "Hiss",
-   "Snake",
-   "Reptile",
-   "Animal",
-   "Screaming",
-   "Growling"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "basilisk_hurt4.ogg": {
-  "text": "a giant lizard crying out in pain",
-  "ziel": [
-   "Hiss",
-   "Snake",
-   "Reptile",
-   "Animal",
-   "Screaming",
-   "Growling"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "basilisk_death1.ogg": {
-  "text": "a giant lizard dying",
-  "ziel": [
-   "Hiss",
-   "Snake",
-   "Reptile",
-   "Animal",
-   "Screaming",
-   "Growling"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "basilisk_death2.ogg": {
-  "text": "a giant lizard dying",
-  "ziel": [
-   "Hiss",
-   "Snake",
-   "Reptile",
-   "Animal",
-   "Screaming",
-   "Growling"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "basilisk_rear1.ogg": {
-  "text": "a giant lizard rearing up and hissing",
-  "ziel": [
-   "Hiss",
-   "Snake",
-   "Reptile",
-   "Animal",
-   "Screaming",
-   "Growling"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "basilisk_rear2.ogg": {
-  "text": "a giant lizard rearing up and hissing",
-  "ziel": [
-   "Hiss",
-   "Snake",
-   "Reptile",
-   "Animal",
-   "Screaming",
-   "Growling"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "basilisk_rear3.ogg": {
-  "text": "a giant lizard rearing up and hissing",
-  "ziel": [
-   "Hiss",
-   "Snake",
-   "Reptile",
-   "Animal",
-   "Screaming",
-   "Growling"
   ],
   "gegen": [
    "radio static",
@@ -2092,72 +1281,6 @@
    "a car engine"
   ]
  },
- "cave_troll_snore1.ogg": {
-  "text": "a cave troll snoring",
-  "ziel": [
-   "Animal",
-   "Roar",
-   "Growling",
-   "Groan",
-   "Grunt",
-   "Wild animals",
-   "Snoring",
-   "Snort"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "cave_troll_snore2.ogg": {
-  "text": "a cave troll snoring",
-  "ziel": [
-   "Animal",
-   "Roar",
-   "Growling",
-   "Groan",
-   "Grunt",
-   "Wild animals",
-   "Snoring",
-   "Snort"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "cave_troll_snore3.ogg": {
-  "text": "a cave troll snoring",
-  "ziel": [
-   "Animal",
-   "Roar",
-   "Growling",
-   "Groan",
-   "Grunt",
-   "Wild animals",
-   "Snoring",
-   "Snort"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
  "cave_troll_roar1.ogg": {
   "text": "a cave troll roaring loudly",
   "ziel": [
@@ -2209,7 +1332,8 @@
    "Crack",
    "Shatter",
    "Walk, footsteps",
-   "Glass"
+   "Glass",
+   "Thump, thud"
   ],
   "gegen": [
    "radio static",
@@ -2228,7 +1352,8 @@
    "Crack",
    "Shatter",
    "Walk, footsteps",
-   "Glass"
+   "Glass",
+   "Thump, thud"
   ],
   "gegen": [
    "radio static",
@@ -2247,26 +1372,8 @@
    "Crack",
    "Shatter",
    "Walk, footsteps",
-   "Glass"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "shard_warden_death1.ogg": {
-  "text": "a crystal golem dying",
-  "ziel": [
-   "Breaking",
-   "Crack",
-   "Shatter",
-   "Walk, footsteps",
-   "Glass"
+   "Glass",
+   "Thump, thud"
   ],
   "gegen": [
    "radio static",
@@ -2285,7 +1392,8 @@
    "Crack",
    "Shatter",
    "Walk, footsteps",
-   "Glass"
+   "Glass",
+   "Thump, thud"
   ],
   "gegen": [
    "radio static",
@@ -2304,7 +1412,8 @@
    "Crack",
    "Shatter",
    "Walk, footsteps",
-   "Glass"
+   "Glass",
+   "Thump, thud"
   ],
   "gegen": [
    "radio static",
@@ -2323,7 +1432,8 @@
    "Crack",
    "Shatter",
    "Walk, footsteps",
-   "Glass"
+   "Glass",
+   "Thump, thud"
   ],
   "gegen": [
    "radio static",
@@ -2342,7 +1452,8 @@
    "Crack",
    "Shatter",
    "Walk, footsteps",
-   "Glass"
+   "Glass",
+   "Thump, thud"
   ],
   "gegen": [
    "radio static",
@@ -2354,13 +1465,15 @@
    "a car engine"
   ]
  },
- "will_o_wisp_ambient1.ogg": {
-  "text": "a ghostly wisp making idle sounds",
+ "shard_warden_shoot1.ogg": {
+  "text": "a crystal golem shooting crystal shards",
   "ziel": [
-   "Whispering",
-   "Breathing",
-   "Sigh",
-   "Wind"
+   "Breaking",
+   "Crack",
+   "Shatter",
+   "Walk, footsteps",
+   "Glass",
+   "Thump, thud"
   ],
   "gegen": [
    "radio static",
@@ -2372,13 +1485,15 @@
    "a car engine"
   ]
  },
- "will_o_wisp_ambient2.ogg": {
-  "text": "a ghostly wisp making idle sounds",
+ "shard_warden_shoot2.ogg": {
+  "text": "a crystal golem shooting crystal shards",
   "ziel": [
-   "Whispering",
-   "Breathing",
-   "Sigh",
-   "Wind"
+   "Breaking",
+   "Crack",
+   "Shatter",
+   "Walk, footsteps",
+   "Glass",
+   "Thump, thud"
   ],
   "gegen": [
    "radio static",
@@ -2390,13 +1505,15 @@
    "a car engine"
   ]
  },
- "will_o_wisp_ambient3.ogg": {
-  "text": "a ghostly wisp making idle sounds",
+ "shard_warden_shoot3.ogg": {
+  "text": "a crystal golem shooting crystal shards",
   "ziel": [
-   "Whispering",
-   "Breathing",
-   "Sigh",
-   "Wind"
+   "Breaking",
+   "Crack",
+   "Shatter",
+   "Walk, footsteps",
+   "Glass",
+   "Thump, thud"
   ],
   "gegen": [
    "radio static",
@@ -2408,13 +1525,15 @@
    "a car engine"
   ]
  },
- "will_o_wisp_ambient4.ogg": {
-  "text": "a ghostly wisp making idle sounds",
+ "shard_warden_shoot4.ogg": {
+  "text": "a crystal golem shooting crystal shards",
   "ziel": [
-   "Whispering",
-   "Breathing",
-   "Sigh",
-   "Wind"
+   "Breaking",
+   "Crack",
+   "Shatter",
+   "Walk, footsteps",
+   "Glass",
+   "Thump, thud"
   ],
   "gegen": [
    "radio static",
@@ -2426,13 +1545,15 @@
    "a car engine"
   ]
  },
- "will_o_wisp_hurt1.ogg": {
-  "text": "a ghostly wisp crying out in pain",
+ "shard_warden_slam1.ogg": {
+  "text": "a crystal golem slamming the ground",
   "ziel": [
-   "Whispering",
-   "Breathing",
-   "Sigh",
-   "Wind"
+   "Breaking",
+   "Crack",
+   "Shatter",
+   "Walk, footsteps",
+   "Glass",
+   "Thump, thud"
   ],
   "gegen": [
    "radio static",
@@ -2444,49 +1565,15 @@
    "a car engine"
   ]
  },
- "will_o_wisp_hurt2.ogg": {
-  "text": "a ghostly wisp crying out in pain",
+ "shard_warden_slam2.ogg": {
+  "text": "a crystal golem slamming the ground",
   "ziel": [
-   "Whispering",
-   "Breathing",
-   "Sigh",
-   "Wind"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "will_o_wisp_death1.ogg": {
-  "text": "a ghostly wisp dying",
-  "ziel": [
-   "Whispering",
-   "Breathing",
-   "Sigh",
-   "Wind"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "will_o_wisp_death2.ogg": {
-  "text": "a ghostly wisp dying",
-  "ziel": [
-   "Whispering",
-   "Breathing",
-   "Sigh",
-   "Wind"
+   "Breaking",
+   "Crack",
+   "Shatter",
+   "Walk, footsteps",
+   "Glass",
+   "Thump, thud"
   ],
   "gegen": [
    "radio static",
@@ -2499,7 +1586,7 @@
   ]
  },
  "will_o_wisp_vanish1.ogg": {
-  "text": "a ghostly wisp vanishing with a soft whoosh",
+  "text": "a ghostly wisp vanishing with a soft puff",
   "ziel": [
    "Whispering",
    "Breathing",
@@ -2517,7 +1604,7 @@
   ]
  },
  "will_o_wisp_vanish2.ogg": {
-  "text": "a ghostly wisp vanishing with a soft whoosh",
+  "text": "a ghostly wisp vanishing with a soft puff",
   "ziel": [
    "Whispering",
    "Breathing",
@@ -2535,7 +1622,7 @@
   ]
  },
  "will_o_wisp_vanish3.ogg": {
-  "text": "a ghostly wisp vanishing with a soft whoosh",
+  "text": "a ghostly wisp vanishing with a soft puff",
   "ziel": [
    "Whispering",
    "Breathing",
@@ -2552,14 +1639,16 @@
    "a car engine"
   ]
  },
- "ember_salamander_ambient1.ogg": {
-  "text": "a small fire salamander making idle sounds",
+ "stone_keeper_ambient_b1.ogg": {
+  "text": "a giant stone golem making idle sounds",
   "ziel": [
    "Animal",
-   "Frog",
-   "Croak",
-   "Squeak",
-   "Walk, footsteps"
+   "Roar",
+   "Growling",
+   "Groan",
+   "Grunt",
+   "Wild animals",
+   "Rumble"
   ],
   "gegen": [
    "radio static",
@@ -2571,14 +1660,16 @@
    "a car engine"
   ]
  },
- "ember_salamander_ambient2.ogg": {
-  "text": "a small fire salamander making idle sounds",
+ "stone_keeper_ambient_b2.ogg": {
+  "text": "a giant stone golem making idle sounds",
   "ziel": [
    "Animal",
-   "Frog",
-   "Croak",
-   "Squeak",
-   "Walk, footsteps"
+   "Roar",
+   "Growling",
+   "Groan",
+   "Grunt",
+   "Wild animals",
+   "Rumble"
   ],
   "gegen": [
    "radio static",
@@ -2590,14 +1681,16 @@
    "a car engine"
   ]
  },
- "ember_salamander_ambient3.ogg": {
-  "text": "a small fire salamander making idle sounds",
+ "stone_keeper_ambient_b3.ogg": {
+  "text": "a giant stone golem making idle sounds",
   "ziel": [
    "Animal",
-   "Frog",
-   "Croak",
-   "Squeak",
-   "Walk, footsteps"
+   "Roar",
+   "Growling",
+   "Groan",
+   "Grunt",
+   "Wild animals",
+   "Rumble"
   ],
   "gegen": [
    "radio static",
@@ -2609,14 +1702,16 @@
    "a car engine"
   ]
  },
- "ember_salamander_ambient4.ogg": {
-  "text": "a small fire salamander making idle sounds",
+ "world_eater_hurt_a1.ogg": {
+  "text": "a gigantic monster crying out in pain",
   "ziel": [
    "Animal",
-   "Frog",
-   "Croak",
-   "Squeak",
-   "Walk, footsteps"
+   "Roar",
+   "Growling",
+   "Groan",
+   "Grunt",
+   "Wild animals",
+   "Breathing"
   ],
   "gegen": [
    "radio static",
@@ -2628,14 +1723,16 @@
    "a car engine"
   ]
  },
- "ember_salamander_ambient5.ogg": {
-  "text": "a small fire salamander making idle sounds",
+ "world_eater_hurt_a2.ogg": {
+  "text": "a gigantic monster crying out in pain",
   "ziel": [
    "Animal",
-   "Frog",
-   "Croak",
-   "Squeak",
-   "Walk, footsteps"
+   "Roar",
+   "Growling",
+   "Groan",
+   "Grunt",
+   "Wild animals",
+   "Breathing"
   ],
   "gegen": [
    "radio static",
@@ -2647,166 +1744,16 @@
    "a car engine"
   ]
  },
- "ember_salamander_hurt1.ogg": {
-  "text": "a small fire salamander crying out in pain",
+ "world_eater_hurt_a3.ogg": {
+  "text": "a gigantic monster crying out in pain",
   "ziel": [
    "Animal",
-   "Frog",
-   "Croak",
-   "Squeak",
-   "Walk, footsteps"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "ember_salamander_hurt2.ogg": {
-  "text": "a small fire salamander crying out in pain",
-  "ziel": [
-   "Animal",
-   "Frog",
-   "Croak",
-   "Squeak",
-   "Walk, footsteps"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "ember_salamander_hurt3.ogg": {
-  "text": "a small fire salamander crying out in pain",
-  "ziel": [
-   "Animal",
-   "Frog",
-   "Croak",
-   "Squeak",
-   "Walk, footsteps"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "ember_salamander_death1.ogg": {
-  "text": "a small fire salamander dying",
-  "ziel": [
-   "Animal",
-   "Frog",
-   "Croak",
-   "Squeak",
-   "Walk, footsteps"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "ember_salamander_death2.ogg": {
-  "text": "a small fire salamander dying",
-  "ziel": [
-   "Animal",
-   "Frog",
-   "Croak",
-   "Squeak",
-   "Walk, footsteps"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "ember_salamander_step1.ogg": {
-  "text": "a small fire salamander walking",
-  "ziel": [
-   "Animal",
-   "Frog",
-   "Croak",
-   "Squeak",
-   "Walk, footsteps"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "ember_salamander_step2.ogg": {
-  "text": "a small fire salamander walking",
-  "ziel": [
-   "Animal",
-   "Frog",
-   "Croak",
-   "Squeak",
-   "Walk, footsteps"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "ember_salamander_step3.ogg": {
-  "text": "a small fire salamander walking",
-  "ziel": [
-   "Animal",
-   "Frog",
-   "Croak",
-   "Squeak",
-   "Walk, footsteps"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "ember_salamander_step4.ogg": {
-  "text": "a small fire salamander walking",
-  "ziel": [
-   "Animal",
-   "Frog",
-   "Croak",
-   "Squeak",
-   "Walk, footsteps"
+   "Roar",
+   "Growling",
+   "Groan",
+   "Grunt",
+   "Wild animals",
+   "Breathing"
   ],
   "gegen": [
    "radio static",
