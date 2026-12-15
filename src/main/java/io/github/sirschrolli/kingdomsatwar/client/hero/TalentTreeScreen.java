@@ -52,8 +52,10 @@ import org.jspecify.annotations.Nullable;
  * <p>Beim Öffnen wächst der Baum aus der Mitte nach außen. Die Äste füllen sich mit den Punkten des Vorgängers – ist der nächste Knoten
  * offen, leuchten sie, und ein Funke wandert hinüber. Ein Klick steckt einen Punkt hinein (mit Umschalt fünf), ein neuer Punkt blitzt
  * auf, ein Knoten, der sich öffnet, schickt einen Lichtring aus; was nicht geht, schüttelt den Kopf. Mit gedrückter Maus verschiebt man
- * den Baum, das Mausrad zoomt; „Ganzer Baum“ zeigt alles. Unten führt ein Knopf zurück zum Charakter, ein anderer verteilt den ganzen
- * Baum neu (gegen Bronze).
+ * den Baum, das Mausrad zoomt; „Ganzer Baum“ zeigt alles. Ein Knopf unten rechts verteilt den ganzen Baum neu (gegen Bronze).
+ *
+ * <p>Seit 3.9.1 öffnet die Taste K nur noch den Baum (bis dahin kam zuerst das Charakterfenster, für Vampire der Blutpfad): Unten
+ * links führt ein Knopf zum Charakter, für Vampire daneben einer zum Blutpfad – er glüht rot, solange dort ein Punkt frei ist.
  */
 public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
     // ---------------------------------------------------------------- der Baum (Einheiten des Baums; die Mitte bei 0, y nach unten)
@@ -266,6 +268,10 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
     private @Nullable HeroButton reset;
     private int resetW = 100;
     private int wholeW = 80;
+    /** Wie breit die Knöpfe unten links zusammen sind (Charakter, für Vampire auch Blutpfad). */
+    private int leftW = 100;
+    /** Der Knopf zum Blutpfad (seit 3.9.1, nur für Vampire). */
+    private @Nullable HeroButton bloodButton;
     private @Nullable HeroSkill devHover;
     /** Was im Feld zu sehen ist (Baum, mit etwas Rand) – nur das wird gezeichnet. */
     private float seeX0;
@@ -307,16 +313,45 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         } else {
             this.clampCamera();
         }
+        // unten links der Weg zum Charakter und für Vampire der zum Blutpfad (seit 3.9.1 öffnet K nur noch den Baum), rechts „Ganzer
+        // Baum“ und „Neu verteilen“ – jeder Knopf so breit wie sein Text mit etwas Luft; ist das Fenster dafür zu schmal (große
+        // GUI-Skalierung), rücken sie knapper zusammen
         int by = this.top + this.height0 - 29;
-        this.addRenderableWidget(HeroButton.text(this.left + 12, by, 100, Component.translatable("gui.kingdomsatwar.tree.back"),
-                button -> this.minecraft.gui.setScreen(new CharacterScreen())));
+        Player player = this.minecraft.player;
+        boolean vampire = player != null && io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.isVampire(player);
+        Component character = Component.translatable("gui.kingdomsatwar.tree.character");
+        Component blood = Component.translatable("gui.kingdomsatwar.tree.blood_path");
         Component resetLabel = Component.translatable("gui.kingdomsatwar.character.reset");
-        int rw = Math.max(100, this.font.width(resetLabel) + 16);
+        Component whole = Component.translatable("gui.kingdomsatwar.tree.whole");
+        boolean tight = 12 + this.footerWidth(character, 76, false) + (vampire ? 4 + this.footerWidth(blood, 64, false) : 0) + 10
+                + this.footerWidth(whole, 80, false) + 6 + this.footerWidth(resetLabel, 100, false) + 12 > this.width0;
+        int cw = this.footerWidth(character, 76, tight);
+        int bw = vampire ? this.footerWidth(blood, 64, tight) : 0;
+        this.leftW = cw + (vampire ? 4 + bw : 0);
+        this.addRenderableWidget(HeroButton.text(this.left + 12, by, cw, character, button -> this.minecraft.gui.setScreen(new CharacterScreen())))
+                .setTooltip(Tooltip.create(Component.translatable("gui.kingdomsatwar.tree.character.hint")));
+        if (vampire) {
+            this.bloodButton = this.addRenderableWidget(new HeroButton(this.left + 12 + cw + 4, by, bw, 20, blood,
+                    button -> this.minecraft.gui.setScreen(new io.github.sirschrolli.kingdomsatwar.client.vampire.BloodPathScreen()), false) {
+                @Override
+                protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+                    super.extractContents(g, mouseX, mouseY, a);
+                    // ist auf dem Blutpfad ein Punkt frei, glüht der Knopf blutrot
+                    if (TalentTreeScreen.this.bloodFree() > 0) {
+                        float pulse = 0.5f + 0.5f * Mth.sin(HeroGui.seconds() * 4.0f);
+                        HeroGui.lightRect(g, HeroGui.GLOW, this.getX() + this.getWidth() / 2.0f, this.getY() + this.getHeight() / 2.0f,
+                                this.getWidth() + 26.0f, this.getHeight() + 20.0f, 0xFFC0182A, 0.45f + 0.3f * pulse);
+                    }
+                }
+            });
+        } else {
+            this.bloodButton = null;
+        }
+        int rw = this.footerWidth(resetLabel, 100, tight);
         this.resetW = rw;
         this.reset = this.addRenderableWidget(HeroButton.text(this.left + this.width0 - 12 - rw, by, rw, resetLabel,
                 button -> ClientPacketDistributor.sendToServer(new HeroTalentPayload(HeroTalentPayload.RESET_ALL))));
-        Component whole = Component.translatable("gui.kingdomsatwar.tree.whole");
-        this.wholeW = Math.max(80, this.font.width(whole) + 16);
+        this.wholeW = this.footerWidth(whole, 80, tight);
         this.addRenderableWidget(HeroButton.text(this.left + this.width0 - 12 - rw - 6 - this.wholeW, by, this.wholeW, whole, button -> {
             float[] bounds = this.bounds();
             this.targetZoom = this.fitZoom();
@@ -326,6 +361,21 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         }));
         this.updateButtons();
         this.track();
+    }
+
+    /**
+     * Wie breit ein Knopf unten ist: sein Text mit Luft, aber mindestens {@code min} – im schmalen Fenster ({@code tight}) knapper und
+     * ohne Mindestbreite.
+     */
+    private int footerWidth(Component label, int min, boolean tight) {
+        return tight ? this.font.width(label) + 10 : Math.max(min, this.font.width(label) + 16);
+    }
+
+    /** Wie viele Punkte ein Vampir auf seinem Blutpfad frei hat (0 für alle anderen). */
+    private int bloodFree() {
+        Player player = this.minecraft == null ? null : this.minecraft.player;
+        return player != null && io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.isVampire(player)
+                ? io.github.sirschrolli.kingdomsatwar.vampire.BloodPath.of(player).unspent() : 0;
     }
 
     // ------------------------------------------------------------------------------------------------ Ansicht
@@ -561,6 +611,16 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         this.reset.setTooltip(Tooltip.create(spent == 0 ? Component.translatable("gui.kingdomsatwar.character.reset.none")
                 : Component.translatable("gui.kingdomsatwar.tree.reset", Coins.format(cost)).withStyle(affordable ? ChatFormatting.WHITE
                         : ChatFormatting.RED)));
+        if (this.bloodButton != null) {
+            // der Blutpfad: was dort ist und ob ein Punkt frei ist
+            int free = this.bloodFree();
+            MutableComponent tip = Component.translatable("gui.kingdomsatwar.tree.blood_path.hint").withStyle(ChatFormatting.WHITE);
+            if (free > 0) {
+                tip.append(Component.literal("\n")).append(Component.translatable(free == 1 ? "gui.kingdomsatwar.blood_path.point"
+                        : "gui.kingdomsatwar.blood_path.points", free).withStyle(ChatFormatting.RED));
+            }
+            this.bloodButton.setTooltip(Tooltip.create(tip));
+        }
     }
 
     @Override
@@ -734,8 +794,8 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
 
     /** Unten zwischen den Knöpfen: wie es geht. */
     private void drawFooterHint(GuiGraphicsExtractor g) {
-        int hx = this.left + 12 + 100 + 8;
-        int hw = this.width0 - (12 + 100 + 8) - (12 + this.resetW + 6 + this.wholeW + 8);
+        int hx = this.left + 12 + this.leftW + 8;
+        int hw = this.width0 - (12 + this.leftW + 8) - (12 + this.resetW + 6 + this.wholeW + 8);
         if (hw < 60) {
             return;
         }

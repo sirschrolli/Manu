@@ -37,7 +37,8 @@ final class HeroLang {
 
         // --- Heldenstufe und Charakterfenster ---
         text.add("key.category.kingdomsatwar.hero", "Kingdoms at War: Hero", "Kingdoms at War: Held");
-        text.add("key.kingdomsatwar.character", "Character & talent tree", "Charakter & Talentbaum");
+        // seit 3.9.1 öffnet die Taste nur noch den Talentbaum (Kennung unverändert, damit eigene Belegungen bleiben)
+        text.add("key.kingdomsatwar.character", "Talent tree", "Talentbaum");
         text.add("key.kingdomsatwar.pat", "Pat (talent)", "Streicheln (Talent)");
         text.add("key.kingdomsatwar.chronicle", "Open the Chronicle of the Seal", "Chronik des Siegels aufschlagen");
         text.add("gui.kingdomsatwar.character.title", "Character", "Charakter");
@@ -108,12 +109,11 @@ final class HeroLang {
         text.add("hero.kingdomsatwar.great_tree", "The great talent tree! The hero's path now leads up to level %2$s, and every level brings a "
                 + "talent point. With the same hero experience you are now hero level %1$s. Everything the levels used to bring by themselves – "
                 + "hero's might, abilities, patting, the light of immortality – is now in the tree, the stronger nodes opening only at higher "
-                + "levels. You get all your points back, free of charge: %3$s talent points. Open the character window and the talent tree.",
+                + "levels. You get all your points back, free of charge: %3$s talent points. Open the talent tree (K).",
                 "Der große Talentbaum! Der Heldenweg führt jetzt bis Stufe %2$s, und jede Stufe bringt einen Talentpunkt. Mit derselben "
                         + "Heldenerfahrung bist du jetzt Heldenstufe %1$s. Alles, was die Stufen früher von selbst brachten – Heldenkraft, "
                         + "Fähigkeiten, Streicheln, das Licht der Unsterblichkeit –, steckt jetzt im Baum; die stärkeren Knoten öffnen sich erst "
-                        + "auf höheren Stufen. Du bekommst alle Punkte kostenlos zurück: %3$s Talentpunkte. Öffne das Charakterfenster und den "
-                        + "Talentbaum.");
+                        + "auf höheren Stufen. Du bekommst alle Punkte kostenlos zurück: %3$s Talentpunkte. Öffne den Talentbaum (K).");
         text.add("hero.kingdomsatwar.settled", "Your talent points no longer fit hero level %s – you get them all back to spend anew (free of "
                 + "charge).", "Deine Talentpunkte passten nicht mehr zu Heldenstufe %s – du bekommst alle zurück und verteilst neu (kostenlos).");
         text.add("hero.kingdomsatwar.reward.immortal", "The light of immortality is yours! Once every %s minutes it saves you from death – "
@@ -295,7 +295,13 @@ final class HeroLang {
         arm(text, "settler", "Settlement", "Siedlung", "Down and to the left: cook and herdsman", "Nach links unten: Koch und Hirte");
         arm(text, "nature", "Nature", "Natur", "To the left: farmer, druid and angler", "Nach links: Bauer, Druide und Angler");
         arm(text, "hunt", "Hunt", "Jagd", "Up and to the left: tamer and hunter", "Nach links oben: Tierbändiger und Jäger");
-        text.add("gui.kingdomsatwar.tree.back", "Character", "Zum Charakter");
+        // unten links im Baum (seit 3.9.1, als K nur noch den Baum öffnet): der Charakter und für Vampire der Blutpfad
+        text.add("gui.kingdomsatwar.tree.character", "Character", "Charakter");
+        text.add("gui.kingdomsatwar.tree.character.hint", "Your hero: values, finds, abilities and the aura of your crowns",
+                "Dein Held: Werte, Funde, Fähigkeiten und die Aura deiner Kronen");
+        text.add("gui.kingdomsatwar.tree.blood_path", "Blood path", "Blutpfad");
+        text.add("gui.kingdomsatwar.tree.blood_path.hint", "Your vampire powers: blood level, drops and the five abilities",
+                "Deine Vampirkräfte: Blutstufe, Tropfen und die fünf Fähigkeiten");
         text.add("gui.kingdomsatwar.tree.hint", "Click: one point · Shift: five · Drag: move · Mouse wheel: zoom · What lies beyond shows "
                 + "itself once the node before it is explored", "Klick: ein Punkt · Umschalt: fünf · Ziehen: verschieben · Mausrad: zoomen · Was "
                 + "dahinter liegt, zeigt sich, wenn der Knoten davor erforscht ist");
@@ -736,10 +742,10 @@ final class HeroLang {
         text.add("gui.kingdomsatwar.tree.full_branch", "★ Completed – every node is full", "★ Vollendet – jeder Knoten ist voll");
         text.add("hero.kingdomsatwar.huge_tree", "The huge talent tree! Eight ways now lead out of the middle, twenty branches with 358 nodes – small "
                 + "ones that raise a value, nodes for every situation and at the end of every branch a crown with a special power. You get all "
-                + "your points back, free of charge: %s talent points. Open the character window and the talent tree.", "Der riesige "
+                + "your points back, free of charge: %s talent points. Open the talent tree (K).", "Der riesige "
                 + "Talentbaum! Acht Wege führen jetzt aus der Mitte, zwanzig Äste mit 358 Knoten – kleine, die einen Wert heben, Knoten für jede "
                 + "Lage und am Ende jedes Asts eine Krone mit einer besonderen Kraft. Du bekommst alle Punkte kostenlos zurück: %s Talentpunkte. "
-                + "Öffne das Charakterfenster und den Talentbaum.");
+                + "Öffne den Talentbaum (K).");
     }
 
     /** Die Namen der Wege (für die Stämme). */

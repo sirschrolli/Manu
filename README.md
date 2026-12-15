@@ -8,6 +8,10 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **3.9.1 – Taste K: der Talentbaum.** Die Taste **K** öffnet jetzt sofort den **Talentbaum** – für Helden wie für Vampire. Unten
+> links im Baum führt ein Knopf zum **Charakter** (Werte, Funde, Fähigkeiten und die Aura der Kronen), für Vampire daneben einer zum
+> **Blutpfad**, der rot glüht, solange dort ein Punkt frei ist.
+>
 > **3.9.0 – Der riesige Talentbaum.** Aus vier Wegen werden **acht** – wie die Strahlen eines Sterns führen sie aus der Mitte, mit
 > **zwanzig Ästen** und **358 Knoten**. Überall kleine Knoten, die einen Wert heben, **Rauten** für mehr Schaden in jeder Lage (nachts,
 > gegen Untote, von hinten, aus der Ferne …) und ganz außen an jedem Ast eine **Krone** mit einer besonderen Kraft – Kettenblitz,
@@ -906,6 +910,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Taste K: der Talentbaum** (seit 3.9.1): K öffnet sofort den Talentbaum, für Helden wie für Vampire (bis 3.9.0 zuerst das Charakterfenster, für Vampire der Blutpfad); unten links im Baum die Knöpfe **Charakter** und, für Vampire, **Blutpfad** (glüht rot, solange ein Blutpunkt frei ist); aus dem Blutpfad der Knopf **Talentbaum** zurück; K schließt Baum, Charakterfenster und Blutpfad; die Taste heißt „Talentbaum“ (eigene Belegung bleibt), Meldungen der Vampire und des Baums angepasst | ✅ fertig |
 | **Der riesige Talentbaum** (seit 3.9.0): **acht Wege** aus der Mitte (neu Zauberklinge, Alchemie, Siedlung, Jagd), je mit einem Stamm aus drei kleinen Knoten, **20 Äste** (neu Runenritter, Sturmrufer, Sterndeuter, Alchemist, Verzauberer, Schmied, Koch, Hirte, Druide, Tierbändiger, Jäger; der alte Schmied heißt Bergmann); **358 Knoten** mit 2.317 Punkten: 208 **kleine Knoten** (16 Werte), 27 **Knoten der Lage** (Rauten, 3–5 % mehr Schaden je Punkt in einer Lage), 19 neue Knoten und **20 Kronen** (ab 300 bis 750 und mit 40 Punkten im Ast) – Pfeilhagel, Flammenklinge, Dornenpanzer, Arkane Klinge, Kettenblitz, Seelenquell, Sternschnuppe, Goldregen, Ewiger Trank, Weisheit der Alten, Meisterstück, Erzader, Baumfäller, Festmahl, Fruchtbare Herde, Große Ernte, Wurzelkraft, Kind des Meeres, Rudelführer, Blutspur; Feier beim Erringen (für alle zu sehen und im Chat), goldene volle Äste, **Aura** der Kronen (abschaltbar), der Baum rund und weiter zu zoomen, acht Karten im Charakterfenster; Drachentöter ab 550, Himmelssturz ab 600, Berserker und Letztes Gefecht ab 650; alle Punkte zurück; drei neue Fortschritte | ✅ fertig |
 | **Der große Talentbaum** (seit 3.8.0): fürs Leveln nur noch der Talentbaum – Heldenstufe bis **1000** (dieselbe Kurve wie bis 3.7 bis 500, auf doppelt so viele Stufen verteilt), ein Talentpunkt je Stufe (999); **84 Knoten** (43 neu) mit 1.430 Punkten: die elf **Großmeisterschaften** (ab 350, je 40 Punkte zum halben Wert), die Heldenkraft als Knoten (Heldenhand, Heldenherz, Heldengeist, Heldenhaut), die acht Fähigkeiten als Knoten (ab 20 bis 850; jeder weitere Punkt 10 % kürzeres Ruhen), **Streicheln** (Bauer, ab 100) und **Licht der Unsterblichkeit** (Wächter, ab 500; je Punkt zwei Minuten früher bereit), dazu Kampfrausch, Schwertwind, Langer Arm, Drachentöter (ab 600), Berserker (ab 850), Feuerfest, Felsenfest, Sprungkraft, Schleicher, Trittsicher, Klarer Geist, Manaschild, Lernbegierig, Werkzeuggeschick, Steinbrecher, Weitgriff, Schwimmer und Taucher; **Siegel** auf den stärkeren Knoten („ab 850“), die Aufstiegs-Szene nennt, was sich öffnet, das nächste Ziel im Charakterfenster ist der nächste Knoten; Ränge, Titel, Handwerkspunkte und Heldenweg entfallen (K öffnet das Charakterfenster); alte Helden behalten ihre Heldenerfahrung (etwa doppelte Stufe) und bekommen alle Punkte zurück; Neu verteilen 3 Bronze je Punkt; Aufträge und Questreihen ab Stufe 30 und 80; sechs neue Fortschritte im *Heldenweg* | ✅ fertig |
 | **Lagerfeuer-Geschichten** (seit 3.7.9): in etwa jeder dritten Nacht lagert 16 bis 28 Blöcke von einem Spieler, der draußen unterwegs ist, ein **Wanderer** am Lagerfeuer (mit Bank und Decke; „In der Ferne flackert ein Lagerfeuer“; drei Gesichter, eine davon eine Wanderin); angesprochen erzählt er jedem Spieler eine **Sage** von einem echten Ort bis 2500 Blöcke vom Feuer (siebzehn Orte: Sternensturz, Hexenbaum, Trollhöhle, Zwergenhalle, Gruft, Schlangentempel, verschüttetes Kloster, stille Kathedrale, Labyrinth, Frostgrotte, versunkener Tempel, Seedrachengebeine, Geisterdorf, Basiliskenbrunnen, Raubritterburg, Schatzinsel, Totenacker) mit Richtung und Schritten und gibt die **Sagenkarte** mit Kreuz; wer bis 48 Blöcke an den Ort kommt, erfährt: Die Sage ist wahr; am Morgen zieht er weiter; `/kaw lagerfeuer`; Erfolge *Am Lagerfeuer*, *Ein Körnchen Wahrheit* und *Sagenkundig* | ✅ fertig |
@@ -1016,6 +1021,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Taste K: der Talentbaum (3.9.1): K gedrückt – gleich der Talentbaum, unten links der Knopf „Charakter“ mit seinem Hinweis; das Charakterfenster nach einem Klick darauf; als Vampir unten daneben der Knopf „Blutpfad“, rot glühend („3 Punkte frei“); der Blutpfad mit dem Knopf „Talentbaum“ zurück](docs/bilder/taste_k_3_9_1.jpg)
 ![Der riesige Talentbaum (3.9.0): der ganze Baum mit 358 Knoten auf acht Wegen – ein Stern – auf Heldenstufe 820; die Mitte mit den acht Wegen, ihren Stämmen und dem Ring, auf dem sie sich teilen; der Schrägweg der Zauberklinge mit Runenritter und Sturmrufer und dem Kettenblitz; ein Knoten der Lage („Gegen die Übermacht: +9 % Schaden in der Unterzahl“); die Krone Kettenblitz („Diese Krone trägst du“); der Verzauberer ganz voll und golden; der Seelenquell wird errungen – „Eine Krone ist dein!“; das Charakterfenster mit acht Wegen, Kronen und dem Knopf der Aura; draußen die Feier der Krone mit Ring, Spirale und Lichtsäule](docs/bilder/riesiger_baum_3_9_0.jpg)
 ![Der große Talentbaum (3.8.0): der ganze Baum mit 84 Knoten auf vier Wegen auf Heldenstufe 640; ein junger Held auf Stufe 45 – nur das Nächste zeigt sich, darüber „ab 100“; der Kampf mit Waldläufer, Krieger und Wächter, Großmeisterschaften und versiegelten Knoten; das Siegel des Berserkers („Versiegelt – öffnet sich ab Heldenstufe 850“); die Großmeisterschaft der Stärke (vierzig Punkte mehr, je Punkt +0,15 Schaden); das Licht der Unsterblichkeit als Knoten des Wächters; das Charakterfenster „Heldenstufe 640 von 1000“ mit den vier Wegen und dem nächsten Ziel; die Fähigkeiten im Baum – Himmelssturz ab Stufe 650, Letztes Gefecht ab 850; der Aufstieg auf Stufe 850: „Öffnet sich im Baum: Berserker“ und „Letztes Gefecht“](docs/bilder/grosser_baum_3_8_0.jpg)
 ![Lagerfeuer-Geschichten (3.7.9): in der Dämmerung flackert zwischen den Fichten in der Ferne ein Lagerfeuer – „In der Ferne flackert ein Lagerfeuer“; näher heran: „Am Feuer sitzt Ansgar und winkt dich heran“; das Lager auf der Lichtung in der Nacht – das Feuer, ein Stamm als Bank, die Decke; der Wanderer selbst mit Gugel, Reisemantel und Tasche, das Feuer im Gesicht; am Feuer erzählt er die Sage vom Hexenbaum („Er steht im Nordosten, etwa 1100 Schritte von hier“) und der Erfolg „Am Lagerfeuer“; die Sagenkarte in der Hand, ein Kreuz mitten im Sumpf; im Fenster „Sagenkarte: Hexenbaum“ mit dem Titel der Sage; am nächsten Morgen vor dem Hexenbaum: „„Die Sage vom Hexenbaum“ ist wahr“ und der Erfolg „Ein Körnchen Wahrheit“; in einer anderen Nacht sitzt die Wanderin Hedda am Feuer](docs/bilder/lagerfeuer_3_7_9.jpg)
@@ -1259,6 +1265,18 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 3.9.1: Taste K – der Talentbaum
+
+**Nur noch der Baum.** Die Taste **K** öffnet jetzt gleich den **Talentbaum** – bis 3.9.0 kam zuerst das Charakterfenster und von
+dort ein Knopf zum Baum, Vampire sahen zuerst ihren Blutpfad. Jetzt ist es für alle derselbe Griff: K auf, K zu.
+
+**Unten im Baum.** Links führt der Knopf **Charakter** zum Charakterfenster – dein Held mit seinen Werten, den Kristallen und Biomen,
+den Fähigkeiten und dem Knopf für die **Aura** deiner Kronen; „Talentbaum öffnen“ bringt dich von dort zurück. Für **Vampire** steht
+daneben der Knopf **Blutpfad**: Er glüht blutrot, solange auf dem Blutpfad ein Punkt frei ist, und im Hinweis steht, wie viele. Aus
+dem Blutpfad führt der Knopf **Talentbaum** zurück. K schließt jedes dieser Fenster. Die Taste heißt in der Steuerung jetzt
+„Talentbaum“ (eine eigene Belegung bleibt erhalten), und die Meldungen sagen, wo es langgeht: „Ein Punkt ist frei – Taste K, dann
+‚Blutpfad‘.“
 
 ### Neu in 3.9.0: Der riesige Talentbaum
 
@@ -8315,6 +8333,7 @@ das Licht der Unsterblichkeit –, sind **Knoten im Baum**; die stärkeren öffn
 **acht Wege** aus der Mitte, zwanzig Äste mit 358 Knoten, und am Ende jedes Asts wartet eine **Krone**. Ränge, Titel, die
 Handwerkspunkte und der Heldenweg sind fort. Die Bilder unten zeigen auch, wie es bis dahin aussah.
 
+![Seit 3.9.1 öffnet die Taste K gleich den Talentbaum: unten links die Knöpfe „Charakter“ und, für Vampire, „Blutpfad“](docs/bilder/taste_k_3_9_1.jpg)
 ![Der riesige Talentbaum seit 3.9.0: der ganze Baum, die acht Wege, ein Schrägweg, ein Knoten der Lage, eine Krone, ein voller Ast, eine Krone wird errungen, das Charakterfenster und die Aura](docs/bilder/riesiger_baum_3_9_0.jpg)
 ![Der große Talentbaum seit 3.8.0: der ganze Baum, ein junger Held am Anfang, der Kampf, ein Siegel, eine Großmeisterschaft, das Licht der Unsterblichkeit, das Charakterfenster, die Fähigkeiten im Baum und der Aufstieg](docs/bilder/grosser_baum_3_8_0.jpg)
 
@@ -8386,8 +8405,9 @@ bleibt verborgen); alle hundert Stufen mit Fanfare, zweiter Welle und Feuerwerk.
 Boden laufen und eine goldene Spirale am Helden aufsteigen. Was du an Heldenerfahrung bekommst, zeigt links über der
 Schnellleiste dein Abzeichen mit einer Leiste, die sich fließend füllt, und wie viele Punkte frei sind.
 
-**Das Charakterfenster (Taste K)** – dunkel und gold (bis 3.7 hing es am **Heldenweg**, einem Pfad aus Steinen mit den Rängen;
-den gibt es seit 3.8.0 nicht mehr): links dein Held, seine Werte, Kristalle und Biome und das **nächste Ziel** (der nächste
+**Das Charakterfenster** (bis 3.9.0 auf der Taste K; seit 3.9.1 öffnet K gleich den Talentbaum, und das Charakterfenster liegt hinter
+dem Knopf **Charakter** unten links im Baum) – dunkel und gold (bis 3.7 hing es am **Heldenweg**, einem Pfad aus Steinen mit den
+Rängen; den gibt es seit 3.8.0 nicht mehr): links dein Held, seine Werte, Kristalle und Biome und das **nächste Ziel** (der nächste
 Knoten, der sich öffnet, mit der Leiste dorthin, darunter die folgenden); rechts das Abzeichen mit der Stufe „von 1000“, die
 Leiste bis zur nächsten (sie füllt sich beim Öffnen), die freien Talentpunkte und je eine Karte für die acht Wege des Baums (seit
 3.9.0 in zwei Spalten) – wie viele Punkte darin stecken, wie viele Kronen der Weg trägt (im Hinweis auch, wie viele Knoten erforscht
@@ -8416,7 +8436,8 @@ die Fangzone wächst auch mit ihr nie über 60 %. Ein zweites Erz gibt es nicht 
 Weizen, Karotten, Kartoffeln, Rote Bete, Netherwarzen und Kakao (und sät nur aus, wenn ein Same in der Ernte ist). Bis 3.7 hatte
 das Handwerk eigene Punkte (alle vier Stufen einen Handwerkspunkt); seit 3.8.0 gibt es nur noch die Talentpunkte, einen je Stufe.
 
-**Der Talentbaum** (seit 3.6.2, seit 3.8.0 das ganze Levelsystem, seit 3.9.0 riesig): Alle Punkte steckst du in **einen Baum** –
+**Der Talentbaum** (seit 3.6.2, seit 3.8.0 das ganze Levelsystem, seit 3.9.0 riesig, seit 3.9.1 gleich auf der Taste **K**): Alle
+Punkte steckst du in **einen Baum** –
 du beginnst in der Mitte, und **acht Wege** führen wie die Strahlen eines Sterns hinaus: oben der Kampf (Waldläufer, Krieger,
 Wächter), rechts oben die Zauberklinge (Runenritter, Sturmrufer), rechts die Mystik (Mystiker, Sterndeuter, Glücksritter), rechts
 unten die Alchemie (Alchemist, Verzauberer), unten das Handwerk (Schmied, Bergmann, Holzfäller), links unten die Siedlung (Koch,
@@ -9211,7 +9232,7 @@ Zahn und Scharte. Der **Kronleuchter** hängt an der Decke.
 | `/kaw raid [Reich]` · `/kaw raid stop` | (nur Operatoren) sofort einen Heerhaufen gegen die eigene Siedlung schicken (das Reich erklärt dafür den Krieg), alle Heerhaufen abziehen |
 | **R** | Drachenodem beim Reiten (änderbar unter Optionen → Steuerung) |
 | **V** (halten) | Zauberkreis: Zauber des Aetherit-Stabs wählen (änderbar unter Optionen → Steuerung) |
-| **K** | Das Charakterfenster (Heldenstufe, Werte, Fähigkeiten) und von dort der Talentbaum; als Vampir der Blutpfad (änderbar unter Optionen → Steuerung) |
+| **K** | Der Talentbaum (seit 3.9.1 gleich, für Helden wie für Vampire); unten darin die Knöpfe zum Charakterfenster (Heldenstufe, Werte, Fähigkeiten, Aura) und, als Vampir, zum Blutpfad (änderbar unter Optionen → Steuerung) |
 | **J** | die Chronik des Siegels aufschlagen (seit 0.79 statt des Buchs; änderbar unter Optionen → Steuerung) |
 | **H** | das Fischbuch aufschlagen (änderbar unter Optionen → Steuerung) |
 | **N** | als Vampir: in eine Fledermaus verwandeln und zurück (seit 2.1.1; kostet Blut; änderbar unter Optionen → Steuerung) |
@@ -9357,15 +9378,16 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    Angelwettbewerb (wer am siebten Tag jeder Jahreszeit im Dorf den größten Fisch fängt, gewinnt den goldenen Angelpokal), seit
    3.7.9 die Lagerfeuer-Geschichten (nachts erzählen Wanderer am Feuer Sagen – von Orten, die es wirklich gibt), seit
    3.8.0 der große Talentbaum (Heldenstufe bis 1000, nur noch der Baum mit 84 Knoten – das Stärkste erst auf hohen Stufen), seit
-   3.9.0 der riesige Talentbaum (acht Wege, 358 Knoten und an jedem Ast eine Krone – mit Aura)
+   3.9.0 der riesige Talentbaum (acht Wege, 358 Knoten und an jedem Ast eine Krone – mit Aura), seit 3.9.1 öffnet die Taste K
+   gleich den Talentbaum (Charakter und Blutpfad als Knöpfe darin)
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
    eingebauter Bauplan und als .litematic) sind fertig.
 4. **Der eigene Held** – Herz- und Manakristalle, die Kampferfahrung der Truppen und das eigene Levelsystem mit
    1000 Heldenstufen (seit 3.8.0; vorher 500, 200 und 100) und dem riesigen Talentbaum (seit 3.9.0: acht Wege, 358 Knoten,
-   zwanzig Kronen mit Aura) – Talente mit Meisterschaft und Großmeisterschaft, die Heldenkraft, die Fähigkeiten, das Streicheln und
-   das Licht der Unsterblichkeit als Knoten – sind fertig; seit 0.61 dauert das Leveln länger.
+   zwanzig Kronen mit Aura; seit 3.9.1 auf der Taste K) – Talente mit Meisterschaft und Großmeisterschaft, die Heldenkraft, die
+   Fähigkeiten, das Streicheln und das Licht der Unsterblichkeit als Knoten – sind fertig; seit 0.61 dauert das Leveln länger.
 5. **Neue Welten und neue Gegner** – die Leere, der Zerbrochene König, die fünf Meereswesen und die Tiefe des Meeres
    (Landschaften am Meeresgrund, das Versunkene Atoll mit Karkinos und dem Gezeiten-Speer) sind fertig, ebenso:
    - **0.63 – Das Feenreich** (fertig): eine neue Dimension im ewigen Abendrot mit **Noctua, der Mottenkönigin**, und

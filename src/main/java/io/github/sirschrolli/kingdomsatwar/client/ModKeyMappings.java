@@ -27,7 +27,10 @@ public final class ModKeyMappings {
             InputConstants.Type.KEYBOARD, InputConstants.KEY_V, MAGIC);
 
     public static final KeyMapping.Category HERO = new KeyMapping.Category(KingdomsAtWar.id("hero"));
-    /** Der Weg zur Legende (Heldenstufe als Pfad), von dort Talente und Werte (Standard: K). */
+    /**
+     * Der Talentbaum (Standard: K) – seit 3.9.1 direkt, für Helden wie für Vampire; der Charakter und der Blutpfad sind Knöpfe unten
+     * im Baum (Name und Kennung der Taste bleiben, damit eine eigene Belegung erhalten bleibt).
+     */
     public static final KeyMapping CHARACTER = new KeyMapping("key.kingdomsatwar.character", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYBOARD, InputConstants.KEY_K, HERO);
     /** Streicheln, die Belohnung der Legende: das Wesen vor einem (Standard: G; gedrückt halten streichelt weiter). */
@@ -83,11 +86,9 @@ public final class ModKeyMappings {
         Minecraft minecraft = Minecraft.getInstance();
         while (CHARACTER.consumeClick()) {
             if (minecraft.player != null && minecraft.gui.screen() == null) {
-                // ein Vampir sieht seinen Blutpfad (seit 2.3.1), von dort geht es zum Talentbaum; sonst das Charakterfenster (seit 3.8.0 –
-                // den Heldenweg mit seinen Rängen gibt es nicht mehr)
-                minecraft.gui.setScreen(io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.isVampire(minecraft.player)
-                        ? new io.github.sirschrolli.kingdomsatwar.client.vampire.BloodPathScreen()
-                        : new io.github.sirschrolli.kingdomsatwar.client.hero.CharacterScreen());
+                // seit 3.9.1 nur noch der Talentbaum – für alle; unten darin führen Knöpfe zum Charakterfenster und, für Vampire, zum
+                // Blutpfad (bis 3.9.0 kam zuerst das Charakterfenster, für Vampire der Blutpfad)
+                minecraft.gui.setScreen(new io.github.sirschrolli.kingdomsatwar.client.hero.TalentTreeScreen());
             }
         }
         while (CHRONICLE.consumeClick()) {

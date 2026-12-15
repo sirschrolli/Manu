@@ -87,8 +87,11 @@ final class HugeTreeShowcase {
         return sum;
     }
 
-    /** Der Held: Stufe 820, sechs Kronen, der Verzauberer ganz voll – und der Seelenquell wartet darauf, errungen zu werden. */
-    private static HeroLevel.Hero grown() {
+    /**
+     * Der Held: Stufe 820, sechs Kronen, der Verzauberer ganz voll – und der Seelenquell wartet darauf, errungen zu werden (auch für die
+     * Taste K, {@link KeyTreeShowcase}).
+     */
+    static HeroLevel.Hero grown() {
         Map<HeroSkill, Integer> ranks = new EnumMap<>(HeroSkill.class);
         // Kampf: Krieger mit der Flammenklinge, Wächter, Waldläufer
         ranks.put(HeroSkill.STRENGTH, 20);

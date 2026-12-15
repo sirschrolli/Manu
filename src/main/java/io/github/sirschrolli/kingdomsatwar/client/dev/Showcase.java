@@ -456,6 +456,8 @@ final class Showcase {
                         GreatTreeShowcase.tree(steps);
                     } else if (scene.equals("riesiger_baum")) {
                         HugeTreeShowcase.tree(steps);
+                    } else if (scene.equals("taste_k")) {
+                        KeyTreeShowcase.keyTree(steps);
                     } else if (scene.equals("verflucht")) {
                         CursedItemShowcase.cursed(steps);
                     } else if (scene.equals("sternbilder")) {

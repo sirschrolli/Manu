@@ -30,7 +30,8 @@ import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Das Charakterfenster (Taste K) im dunkelgoldenen Stil der Heldenstufe:
+ * Das Charakterfenster im dunkelgoldenen Stil der Heldenstufe – seit 3.9.1 über den Knopf „Charakter“ unten im Talentbaum (die Taste K
+ * öffnet seitdem gleich den Baum; K schließt auch dieses Fenster):
  *
  * <ul>
  *   <li>links der Held selbst (er folgt der Maus) in goldenem Licht, darunter sein Name, seine Werte mit Namen (Leben, Mana,

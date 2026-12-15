@@ -58,13 +58,14 @@ final class VampireLang {
         text.add("gui.kingdomsatwar.blood_path.rank", "Rank %s: %s", "Rang %s: %s");
         text.add("gui.kingdomsatwar.blood_path.locked", "From blood level %s", "Ab Blutstufe %s");
         text.add("gui.kingdomsatwar.blood_path.learn", "A point is free – click +", "Ein Punkt ist frei – klick auf +");
-        text.add("gui.kingdomsatwar.blood_path.hero_path", "Hero's path", "Heldenweg");
+        // seit 3.9.1 kommt man aus dem Talentbaum hierher – der Knopf führt zurück
+        text.add("gui.kingdomsatwar.blood_path.hero_path", "Talent tree", "Talentbaum");
         text.add("vampire.kingdomsatwar.path.level_up", "Blood level %s!", "Blutstufe %s!");
         text.add("vampire.kingdomsatwar.path.title", "Blood level %s", "Blutstufe %s");
-        text.add("vampire.kingdomsatwar.path.level_up.hint", "A point is free – the K key opens the blood path.",
-                "Ein Punkt ist frei – Taste K öffnet den Blutpfad.");
-        text.add("vampire.kingdomsatwar.path.reset", "The blood path now demands far more blood: you are blood level %s, your points have been returned – spend them anew (K).",
-                "Der Blutpfad verlangt jetzt viel mehr Blut: Du bist Blutstufe %s, deine Punkte sind zurückgegeben – verteile sie neu (K).");
+        text.add("vampire.kingdomsatwar.path.level_up.hint", "A point is free – K, then “Blood path”.",
+                "Ein Punkt ist frei – Taste K, dann „Blutpfad“.");
+        text.add("vampire.kingdomsatwar.path.reset", "The blood path now demands far more blood: you are blood level %s, your points have been returned – spend them anew (K, then “Blood path”).",
+                "Der Blutpfad verlangt jetzt viel mehr Blut: Du bist Blutstufe %s, deine Punkte sind zurückgegeben – verteile sie neu (K, dann „Blutpfad“).");
         text.add("hud.kingdomsatwar.vampire.path","Blood level %s · %s drops to go", "Blutstufe %s · noch %s Tropfen");
         text.add("hud.kingdomsatwar.vampire.path.max", "Blood level %s · complete", "Blutstufe %s · vollendet");
         text.add("hud.kingdomsatwar.vampire.path.points", "+%s (%s)", "+%s (%s)");

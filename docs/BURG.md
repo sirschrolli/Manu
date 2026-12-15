@@ -1935,3 +1935,21 @@ Spieltests: `tree_shape` (Stämme, Fächer, Kronen, alle Werte und Lagen, jeder 
 angepassten `hero_*`. Vorführung: `riesiger_baum` (Stufe 820 mit sieben Kronen: der ganze Baum, die Mitte, die Zauberklinge, der
 goldene Verzauberer, die Hinweise einer Krone und einer Lage, die Feier des Seelenquells im Baum und draußen mit der Aura, das
 Charakterfenster).
+
+## Taste K: der Talentbaum (3.9.1)
+
+**Taste:** `ModKeyMappings.CHARACTER` (Kennung `key.kingdomsatwar.character` und Standard K unverändert, damit eigene Belegungen
+bleiben; der Name heißt jetzt „Talentbaum“) öffnet ohne offenes Fenster immer `TalentTreeScreen` – für Vampire wie für alle (bis 3.9.0
+`CharacterScreen`, für Vampire `BloodPathScreen`). Baum, Charakterfenster und Blutpfad schließen sich auf K und die Inventartaste
+(`BloodPathScreen.keyPressed` neu).
+
+**Fußleiste des Baums:** links `gui.kingdomsatwar.tree.character` (öffnet `CharacterScreen`, Hinweis `….character.hint`), für
+Vampire (`Vampirism.isVampire`) daneben `gui.kingdomsatwar.tree.blood_path` (öffnet `BloodPathScreen`; Hinweis mit den freien
+Blutpunkten aus `BloodPath.of(player).unspent()`, solange welche frei sind, ein pulsierender blutroter Schein über dem Knopf). Alle
+vier Knöpfe sind so breit wie ihr Text + 16 (Charakter mindestens 76, Blutpfad 64, „Ganzer Baum“ 80, „Neu verteilen“ 100); passt das
+nicht ins Fenster, Text + 10 ohne Mindestbreite (`footerWidth`). Der Hinweis in der Mitte rechnet mit der Breite der linken Knöpfe
+(`leftW`). `gui.kingdomsatwar.tree.back` ist fort; im Blutpfad heißt `blood_path.hero_path` jetzt „Talentbaum“.
+
+**Texte:** `vampire.kingdomsatwar.path.level_up.hint` („Ein Punkt ist frei – Taste K, dann „Blutpfad“.“) und `….path.reset`;
+`hero.kingdomsatwar.great_tree`/`huge_tree` schließen mit „Öffne den Talentbaum (K).“ Vorführung: `taste_k` (drückt K wie im Spiel
+über `KeyMapping.click`, klickt die Knöpfe und schreibt nach jedem Schritt ins Log, welches Fenster offen ist – `[Taste K] …`).

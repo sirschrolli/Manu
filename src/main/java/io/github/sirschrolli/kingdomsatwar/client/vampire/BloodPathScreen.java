@@ -24,9 +24,11 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /**
- * Der Blutpfad (seit 2.3.1, Taste K für Vampire): oben die Fledermaus, die Blutstufe und wie viele Tropfen bis zur nächsten
+ * Der Blutpfad (seit 2.3.1; seit 3.9.1 über den Knopf „Blutpfad“ unten im Talentbaum, den die Taste K öffnet – bis dahin öffnete K
+ * für Vampire gleich den Blutpfad): oben die Fledermaus, die Blutstufe und wie viele Tropfen bis zur nächsten
  * fehlen; darunter die fünf Fähigkeiten als kleiner Baum in drei Reihen (ab Stufe 1, 5 und 10), jede mit drei Rängen und dem
- * Plus-Knopf, solange ein Punkt frei ist. Unter der Maus steht, was jeder Rang bringt. Von hier geht es zum Heldenweg.
+ * Plus-Knopf, solange ein Punkt frei ist. Unter der Maus steht, was jeder Rang bringt. Von hier geht es zurück zum Talentbaum; K
+ * schließt das Fenster wie den Baum.
  */
 public class BloodPathScreen extends Screen {
     private static final int W = 300;
@@ -89,6 +91,17 @@ public class BloodPathScreen extends Screen {
             entry.getValue().active = path.canLearn(entry.getKey());
             entry.getValue().visible = path.level() >= entry.getKey().level() && path.rank(entry.getKey()) < Skill.MAX_RANK;
         }
+    }
+
+    @Override
+    public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+        // K (die Taste des Talentbaums) und die Inventartaste schließen das Fenster wie den Baum
+        if (this.minecraft.options.keyInventory.matches(event)
+                || io.github.sirschrolli.kingdomsatwar.client.ModKeyMappings.CHARACTER.matches(event)) {
+            this.onClose();
+            return true;
+        }
+        return super.keyPressed(event);
     }
 
     @Override
