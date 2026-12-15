@@ -1,6 +1,6 @@
 {
  "abyss_1.ogg": {
-  "text": "heavy dark orchestral music with church organ, trombones, choir and a slow heartbeat drum",
+  "text": "heavy dark orchestral music with trombones, french horns, low strings, choir and a slow heartbeat drum",
   "ziel": [
    "Scary music"
   ],
@@ -11,7 +11,7 @@
   ]
  },
  "abyss_2.ogg": {
-  "text": "heavy dark orchestral music with church organ, trombones, choir and a slow heartbeat drum",
+  "text": "heavy dark orchestral music with trombones, french horns, low strings, choir and a slow heartbeat drum",
   "ziel": [
    "Scary music"
   ],
@@ -22,7 +22,7 @@
   ]
  },
  "abyss_3.ogg": {
-  "text": "heavy dark orchestral music with church organ, trombones, choir and a slow heartbeat drum",
+  "text": "heavy dark orchestral music with trombones, french horns, low strings, choir and a slow heartbeat drum",
   "ziel": [
    "Scary music"
   ],
@@ -33,7 +33,7 @@
   ]
  },
  "end_1.ogg": {
-  "text": "ethereal lonely orchestral music with choir, harp and a slow violin",
+  "text": "ethereal lonely orchestral music with choir, harp, a slow violin and an oboe",
   "ziel": [
    "Sad music",
    "Tender music"
@@ -45,7 +45,7 @@
   ]
  },
  "end_2.ogg": {
-  "text": "ethereal lonely orchestral music with choir, harp and a slow violin",
+  "text": "ethereal lonely orchestral music with choir, harp, a slow violin and an oboe",
   "ziel": [
    "Sad music",
    "Tender music"
@@ -57,7 +57,7 @@
   ]
  },
  "end_3.ogg": {
-  "text": "ethereal lonely orchestral music with choir, harp and a slow violin",
+  "text": "ethereal lonely orchestral music with choir, harp, a slow violin and an oboe",
   "ziel": [
    "Sad music",
    "Tender music"
@@ -68,8 +68,224 @@
    "8-bit chiptune music"
   ]
  },
+ "fae_realm_1.ogg": {
+  "text": "whimsical magical waltz with harp, flute and pizzicato strings",
+  "ziel": [
+   "Happy music",
+   "Tender music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "fae_realm_2.ogg": {
+  "text": "whimsical magical waltz with harp, flute and pizzicato strings",
+  "ziel": [
+   "Happy music",
+   "Tender music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "fae_realm_3.ogg": {
+  "text": "whimsical magical waltz with harp, flute and pizzicato strings",
+  "ziel": [
+   "Happy music",
+   "Tender music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "nether_1.ogg": {
+  "text": "dark ominous orchestral music with taiko drums, low strings and a mournful english horn",
+  "ziel": [
+   "Scary music",
+   "Exciting music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "nether_2.ogg": {
+  "text": "dark ominous orchestral music with taiko drums, low strings and a mournful english horn",
+  "ziel": [
+   "Scary music",
+   "Exciting music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "nether_3.ogg": {
+  "text": "dark ominous orchestral music with taiko drums, low strings and a mournful english horn",
+  "ziel": [
+   "Scary music",
+   "Exciting music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "overworld_day_1.ogg": {
+  "text": "gentle pastoral orchestral music with piano, flute and strings, warm and peaceful",
+  "ziel": [
+   "Happy music",
+   "Tender music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "overworld_day_2.ogg": {
+  "text": "gentle pastoral orchestral music with piano, flute and strings, warm and peaceful",
+  "ziel": [
+   "Happy music",
+   "Tender music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "overworld_day_3.ogg": {
+  "text": "gentle pastoral orchestral music with piano, flute and strings, warm and peaceful",
+  "ziel": [
+   "Happy music",
+   "Tender music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "overworld_night_1.ogg": {
+  "text": "calm melancholic piano music at night with soft strings",
+  "ziel": [
+   "Tender music",
+   "Sad music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "overworld_night_2.ogg": {
+  "text": "calm melancholic piano music at night with soft strings",
+  "ziel": [
+   "Tender music",
+   "Sad music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "overworld_night_3.ogg": {
+  "text": "calm melancholic piano music at night with soft strings",
+  "ziel": [
+   "Tender music",
+   "Sad music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "shadow_world_1.ogg": {
+  "text": "dark mysterious music with a music box, a low cello and a ghostly choir",
+  "ziel": [
+   "Scary music",
+   "Sad music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "shadow_world_2.ogg": {
+  "text": "dark mysterious music with a music box, a low cello and a ghostly choir",
+  "ziel": [
+   "Scary music",
+   "Sad music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "shadow_world_3.ogg": {
+  "text": "dark mysterious music with a music box, a low cello and a ghostly choir",
+  "ziel": [
+   "Scary music",
+   "Sad music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "urmeer_1.ogg": {
+  "text": "flowing calm orchestral music with harp arpeggios, french horn and strings, like the deep sea",
+  "ziel": [
+   "Tender music",
+   "Ambient music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "urmeer_2.ogg": {
+  "text": "flowing calm orchestral music with harp arpeggios, french horn and strings, like the deep sea",
+  "ziel": [
+   "Tender music",
+   "Ambient music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "urmeer_3.ogg": {
+  "text": "flowing calm orchestral music with harp arpeggios, french horn and strings, like the deep sea",
+  "ziel": [
+   "Tender music",
+   "Ambient music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
  "void_1.ogg": {
-  "text": "floating ambient space music with vibraphone, soft pads and celesta",
+  "text": "floating ambient space music with a soft high piano, celesta, harp and strings",
   "ziel": [
    "Ambient music",
    "New-age music",
@@ -82,7 +298,7 @@
   ]
  },
  "void_2.ogg": {
-  "text": "floating ambient space music with vibraphone, soft pads and celesta",
+  "text": "floating ambient space music with a soft high piano, celesta, harp and strings",
   "ziel": [
    "Ambient music",
    "New-age music",
@@ -95,7 +311,7 @@
   ]
  },
  "void_3.ogg": {
-  "text": "floating ambient space music with vibraphone, soft pads and celesta",
+  "text": "floating ambient space music with a soft high piano, celesta, harp and strings",
   "ziel": [
    "Ambient music",
    "New-age music",
