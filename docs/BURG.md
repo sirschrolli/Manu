@@ -2168,3 +2168,46 @@ gleitende Todesschrei des Kobolds mit dumpfem Aufschlag → „Music“/„Drum�
 erste gegen letzte Fassung: `natur` −0,226 → −0,217, `abstand` −0,168 → −0,169, Fehldeutungen 9 → 0 (Ente 4, Musik 2, Klopfen,
 Krähe, Boing), Klänge mit „Speech“ ≥ 0,3 unter den ersten drei 25 → 28. Lautheit: `klangmass.py` glich 8 Dateien an; Riss und
 Zerspringen des Spiegelbilds (Klicks am Anschlag) stehen in `ANSCHLAG_GEPRUEFT`.
+
+## Eigene Stimmen – die Drachen (4.0.5)
+
+**Erzeugung:** `tools/audio/dragon_voices.py`, Dateien in `sounds/entity/dragon/<element>_<art><n>.ogg` (84, 2,2 MB), 28
+Ereignisse `entity.<element>_dragon.ambient/hurt/death/roar` (Reichweite 32/32/64/96 wie bisher). Ein Element ist
+`E(f0, groesse, rau, unter, hauch, nase, jitter, neigung, hall)`: Feuer 255 Hz/1,7, Eis 300/1,55, Blitz 275/1,6 (rau 0,9),
+Natur 235/1,75 (Nase 0,25), Erde 215/1,85 (rau 0,85), Wasser 240/1,8, Schatten 245/1,7 (Hauch 0,85, Hall ×1,25). `ruf` =
+`natur.stimme` mit Kurven relativ zur Dauer, Zittern 3 % bei 6,5 Hz, Hochpass 120 Hz; `brust` = `natur.knurren` (Rachen 1,6,
+Puls 38) unter Gebrüll und Tod; `knurren` (Rachen 1,35) in Ruhe; `atem` und `schnauben` mit Hochpass; `textur` je Element:
+Glut (Knistern 1,5–6,5 kHz und Fauchen), Eis (`eis`, Zischen 3–9 kHz), Funken (Knistern 2,5–9 kHz, `zap`), Laub (`laub`),
+Kies (Knistern 0,5–3,5 kHz), Blasen (`bubbles`), Flüstern (`whisper`). Ruhe nach seed % 4: Einatmen, Knurren, Ausatmen; Schnauben
+und kurzes Knurren; Knurren mit Textur; ein ferner Ruf (Wasser: ein langer, gleitender Walruf, rau 0,2). Schmerz: ein Schrei
+f0 · 1,15–1,25, rauer und gehauchter. Tod: das Gebrüll fällt auf 45 %, Knarren 0,7, Brust, ein letzter Atem, `aufschlag("erde")`.
+Gebrüll: 2,0–2,6 s, „o → a → a → ɔ“, Brust 0,45, Atem 0,3, Textur 0,18. `dragon_sounds.py` erzeugt die alte Stimme nicht mehr
+(Ereignisse `entity.dragon.ambient/hurt/death/roar` und ihre 14 Dateien entfernt; `dragon_roar` bleibt für `ambience.py`).
+
+**Registrierung:** `ModSounds.DragonVoice(voice, roarEvent)` mit `ambient()`, `hurt()`, `death()`, `roar()`; `DRAGON_VOICES`
+(EnumMap nach `DragonType`) und `SHADOW_DRAGON`; `ModSounds.dragon(type)` (null = Schatten). `VoiceLang`: sieben Zeilen
+(„Feuerdrache knurrt“ … „Nyxar haucht“) und `BRUELLEN` („… brüllt“).
+
+**Wesen:** `DragonBossEntity.voice()`; `getHurtSound` = Schmerz des Elements (bis dahin `GENERIC_HURT`, das „Uff“ des
+Spielers, mit Lautstärke 3), `playHurtSound` höchstens alle 30 Ticks, `getDeathSound` = null (den Todesschrei spielt
+`tickDeathEffects` im ersten Tick; vorher kam beim letzten Treffer noch `GENERIC_DEATH`), `getVoicePitch` 0,95–1,05. Alle
+Gebrüll-, Ruhe-, Schmerz- und Todeslaute der sieben Bosse und ihrer Angriffe (`CommonAttacks`, `FireAttacks`, `MeteorRain`,
+`IceAttacks`, `FrostAttacks`, `LightningAttacks`, `StormAttacks`, `NatureAttacks`, `GroveAttacks`, `EarthAttacks`, `RockAttacks`,
+`WaterAttacks`, `ShadowAttacks`) nehmen `voice()`; die alten Tonhöhen (0,35–1,2, damit sich die geteilte Stimme je Drache
+unterschied) wurden auf 0,9–1,33 umgerechnet (1 + (alt − Grundton des Drachen) / 2). Fort fallen `ENDER_DRAGON_GROWL` unter
+Erwachen, Phasenwechsel, Meteorregen und Tod, `RAVAGER_ROAR`/`RAVAGER_DEATH`/`RAVAGER_ATTACK` bei Terragon, `WARDEN_ROAR`/
+`WARDEN_DEATH` bei Nyxar, `ELDER_GUARDIAN_DEATH`/`ELDER_GUARDIAN_AMBIENT` bei Thalassa (die Effekte des Wärters – Auftauchen,
+Graben, Herzschlag, Schallschlag – und der Fluch des Großen Wächters bleiben). `DragonEntity`: Ruhe (ab Stufe 3; die Kleinen
+zirpen), Schmerz, Tod und Gebrüll nach `dragonType`, Tonhöhe weiter nach Alter. `IntroFlight`: Nyxar und die Drachen brüllen mit
+ihrer Stimme. `CaravanLeader` (Männerstimme), `TourneyKnightEntity` (Soldat), `WandererEntity` (Mann oder Frau, Ruhe alle 30 s
+im Mittel). Spieltest `voices_dragons` (Schmerz, Gebrüll, Tod null bei den Bossen; Schmerz und Tod bei den eigenen Drachen; Nyxar)
+und drei Fälle mehr in `voices_folk`.
+
+**Hörprobe:** Runden 23 bis 26 (98 Klänge in der ersten, darunter 14 der alten Stimme). Befunde: die alte Stimme → „Vehicle“,
+„Car“, „Accelerating, revving“, „Explosion“; die erste neue (110–170 Hz, Rachen 2–2,7, Unterharmonische 0,25–0,5) → „Fart“
+(Erde 0,57), „Stomach rumble“, „Sound effect“; ein Versuch mit sechs Rezepten (Runde 24): hoch und rau mit Zittern (260 Hz,
+Rachen 1,7) `natur` −0,11, ein Knurren als Gebrüll → „Vehicle“, zwei Töne (Quinte) → „Explosion“, Knurren mit Rachen 1,3 besser
+als 1,7 („Motorcycle“). Ruhe: ein geschlossenes „hmm“ −0,39 → Schnauben und Knurren −0,17; der Ruf des Eisdrachen um 285 Hz →
+„Bird“/„Pigeon“ (jetzt höchstens 240 Hz). Ein kurzes Brüllen mit Knurren als Schmerz war nicht besser als der Schrei (zurück).
+Abnahme über 84 Klänge, erste gegen letzte Fassung: `natur` −0,270 → −0,204 (die alte Stimme −0,265), `abstand` +0,099 → +0,134
+(alt +0,085), Fehldeutungen 13 → 0 (alt 5 von 14: Motor, Explosion). Lautheit: `klangmass.py` glich 5 Dateien an.

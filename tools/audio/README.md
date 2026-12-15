@@ -156,7 +156,8 @@ die meisten `--preview /pfad` (Spektrogramme und `.wav` zum Prüfen).
 
 | Skript | Wesen |
 |---|---|
-| `dragon_sounds.py` | die Drachen (Stimme, Schwingen, Schritte, Biss, Atem aller sechs Elemente, das Ei) |
+| `dragon_sounds.py` | die Drachen (das Zirpen der Schlüpflinge, Wachsen, Schwingen, Schritte, Biss, Fressen, Atem aller sechs Elemente, das Ei) |
+| `dragon_voices.py` (seit 4.0.5) | die Stimmen der Drachen nach ihrem Element – Feuer, Eis, Blitz, Natur, Erde, Wasser und Schatten (Nyxar) – je Ruhe, Schmerz, Tod und Gebrüll (`sounds/entity/dragon/<element>_*`) |
 | `sea_boss_sounds.py` | Kraken (Biss, Schmerz, Tinte, Schlag, Woge, Strudel), Karkinos, Nyxar |
 | `creature_sounds.py` | Höhlentroll, Lindwurm, Hirsch, Urelch, Gans, Flamingo (Schmerz, Tod), Moorschnapper, Hai, Anglerfisch, Mantarochen, Riesenkrabbe (Schritt), Leuchtqualle (Schmerz, Tod), Leerenschlund (Biss, Schmerz, Tod), Kommandostab |
 | `dungeon_voices.py` (seit 4.0.2) | die 23 Wesen der Dungeons und Kerker – Spinnen, Gruft, Dornwicht, Pilze, Uhrwerk, Schlackengolem, Runenwächter, Hammerknecht, Gorrak, Manuel – je Ruhe, Schmerz, Tod und Schritt (`sounds/entity/dungeon/`), Manuels Lachen |
@@ -269,6 +270,18 @@ der Dungeons (`dungeon_voices.py`).
   hinauf; ein dumpfer Aufschlag nach einem langen Ton wird zur **Trommel**.
 * Weiches Lachen braucht einen **weichen Einsatz** (sonst „Klopfen“), ein Klagegeist einen gleichmäßigen Atem statt Stößen
   (sonst „Krähe“).
+
+**Und bei den Drachen (4.0.5, `dragon_voices.py`):**
+
+* **Groß klingt nicht tief:** Ein Gebrüll um 110–170 Hz durch einen riesigen Rachen (`groesse` 2–2,7) hörte die Hörprobe als
+  Furz, Motorrad oder Geräusch – die alte Stimme (Pulse um 50–140 Hz) als Motor und Explosion. Am natürlichsten klang ein Gebrüll
+  um 220–300 Hz durch einen mittelgroßen Rachen (1,5–1,9), rau (0,5–0,9), stark gehaucht (0,6–0,85), mit wenig Unterharmonischen
+  (0,1–0,2) und einem leichten Zittern (3 % bei 6,5 Hz); die Größe kommt von einem Knurren darunter (`natur.knurren`, Rachen 1,6),
+  dem Atem und dem Hall.
+* Ein **Knurren in Ruhe** mit kleinem Rachen (1,35); mit großem (1,7 und mehr) klang es wie ein Motorrad.
+* Ein **geschlossenes „hmm“** hörte die Hörprobe als Geräusch, ein **hoher Ruf** um 285 Hz als Taube; tiefes Grollen (braunes
+  Rauschen) unter dem Kies der Erde als Furz.
+* Mit **viel Hall** wird aus einem langen Todesschrei Musik.
 
 ## Hörprobe (`hoerprobe.py`, seit 4.0.1)
 
