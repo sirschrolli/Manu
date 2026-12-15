@@ -457,6 +457,16 @@ final class FaeGameTests {
         queen.setDeltaMovement(Vec3.ZERO);
         queen.setTarget(mark);
         queen.forceAttack(MothQueenEntity.Attack.SPIRAL);
+        // sie bleibt über dem Feld: Kreiste sie wie im Kampf 9 bis 11 Blöcke weit, geriete sie je nach Lage des Tests in einen
+        // Abschnitt, der nicht mehr tickt – dann fiele der Strahl nie (die Mitte der Spirale hängt nur am Ziel, nicht an ihr)
+        for (int i = 1; i <= MothQueenEntity.SPIRAL_START + 30; i++) {
+            helper.runAfterDelay(i, () -> {
+                if (queen.isAlive() && queen.currentAttack() == MothQueenEntity.Attack.SPIRAL) {
+                    queen.snapTo(mark.getX() + 2.0, mark.getY() + 6.0, mark.getZ() + 4.0, queen.getYRot(), 0.0f);
+                    queen.setDeltaMovement(Vec3.ZERO);
+                }
+            });
+        }
         helper.runAfterDelay(6, () -> {
             Vec3 c = queen.spiralCenter();
             helper.assertTrue(c != null && Math.hypot(c.x - mark.getX(), c.z - mark.getZ()) < 0.5, "Die Mondlichtspirale beginnt nicht beim Ritter: "
