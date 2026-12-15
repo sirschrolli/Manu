@@ -1,5 +1,5 @@
 {
- "soldier_warcry1.ogg": {
+ "warcry_a1.ogg": {
   "text": "a medieval warrior shouting a battle cry",
   "ziel": [
    "Battle cry",
@@ -17,7 +17,7 @@
    "a duck quacking"
   ]
  },
- "soldier_warcry2.ogg": {
+ "warcry_a2.ogg": {
   "text": "a medieval warrior shouting a battle cry",
   "ziel": [
    "Battle cry",
@@ -35,7 +35,169 @@
    "a duck quacking"
   ]
  },
- "soldier_warcry3.ogg": {
+ "warcry_a3.ogg": {
+  "text": "a medieval warrior shouting a battle cry",
+  "ziel": [
+   "Battle cry",
+   "Shout",
+   "Yell",
+   "Screaming"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "warcry_b1.ogg": {
+  "text": "a medieval warrior shouting a battle cry",
+  "ziel": [
+   "Battle cry",
+   "Shout",
+   "Yell",
+   "Screaming"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "warcry_b2.ogg": {
+  "text": "a medieval warrior shouting a battle cry",
+  "ziel": [
+   "Battle cry",
+   "Shout",
+   "Yell",
+   "Screaming"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "warcry_b3.ogg": {
+  "text": "a medieval warrior shouting a battle cry",
+  "ziel": [
+   "Battle cry",
+   "Shout",
+   "Yell",
+   "Screaming"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "warcry_c1.ogg": {
+  "text": "a medieval warrior shouting a battle cry",
+  "ziel": [
+   "Battle cry",
+   "Shout",
+   "Yell",
+   "Screaming"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "warcry_c2.ogg": {
+  "text": "a medieval warrior shouting a battle cry",
+  "ziel": [
+   "Battle cry",
+   "Shout",
+   "Yell",
+   "Screaming"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "warcry_c3.ogg": {
+  "text": "a medieval warrior shouting a battle cry",
+  "ziel": [
+   "Battle cry",
+   "Shout",
+   "Yell",
+   "Screaming"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "warcry_d1.ogg": {
+  "text": "a medieval warrior shouting a battle cry",
+  "ziel": [
+   "Battle cry",
+   "Shout",
+   "Yell",
+   "Screaming"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "warcry_d2.ogg": {
+  "text": "a medieval warrior shouting a battle cry",
+  "ziel": [
+   "Battle cry",
+   "Shout",
+   "Yell",
+   "Screaming"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "warcry_d3.ogg": {
   "text": "a medieval warrior shouting a battle cry",
   "ziel": [
    "Battle cry",
