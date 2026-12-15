@@ -461,6 +461,29 @@ public class ModLanguageProvider extends LanguageProvider {
         text("kingdomsatwar.configuration.narratorVoice.tooltip",
                 "The narrator speaks at the start of every chapter of the story (otherwise only his words appear).",
                 "Der Erzähler spricht zu Beginn jedes Kapitels der Geschichte (sonst erscheinen nur seine Worte).");
+        // seit 4.0.10: die Musik der Welten
+        String worldMusicEn = "Every world has its own piece of music (the Overworld one for the day and one for the night). It plays"
+                + " between Minecraft's pieces: in the mod's worlds every second piece, in the Overworld, the Nether and the End every third.";
+        String worldMusicDe = "Jede Welt hat ihr eigenes Musikstück (die Oberwelt eines für den Tag und eines für die Nacht). Es spielt"
+                + " zwischen den Stücken von Minecraft: in den Welten der Mod jedes zweite Stück, in Oberwelt, Nether und End jedes dritte.";
+        text("kingdomsatwar.configuration.worldMusic", "World music", "Musik der Welten");
+        text("kingdomsatwar.configuration.worldMusic.tooltip", worldMusicEn, worldMusicDe);
+        text("kingdomsatwar.options.worldMusic", "World music", "Musik der Welten");
+        text("kingdomsatwar.options.worldMusic.tooltip", worldMusicEn, worldMusicDe);
+        // die Titel der eigenen Musik (für die Anzeige „Jetzt läuft“ von Minecraft)
+        text("kingdomsatwar.music.overworld_day", "Kingdoms at War – Over the Fields", "Kingdoms at War – Über den Feldern");
+        text("kingdomsatwar.music.overworld_night", "Kingdoms at War – Starwatch", "Kingdoms at War – Sternenwacht");
+        text("kingdomsatwar.music.nether", "Kingdoms at War – Ash and Ember", "Kingdoms at War – Asche und Glut");
+        text("kingdomsatwar.music.end", "Kingdoms at War – At the End of the World", "Kingdoms at War – Am Ende der Welt");
+        text("kingdomsatwar.music.shadow_world", "Kingdoms at War – The Sunless Land", "Kingdoms at War – Das Land ohne Sonne");
+        text("kingdomsatwar.music.void", "Kingdoms at War – Between the Stars", "Kingdoms at War – Zwischen den Sternen");
+        text("kingdomsatwar.music.fae_realm", "Kingdoms at War – The Glimmerwood", "Kingdoms at War – Der Glimmerwald");
+        text("kingdomsatwar.music.urmeer", "Kingdoms at War – Depths of the Primordial Sea", "Kingdoms at War – Die Tiefe des Urmeers");
+        text("kingdomsatwar.music.abyss", "Kingdoms at War – Heart of the Abyss", "Kingdoms at War – Das Herz des Abgrunds");
+        text("kingdomsatwar.music.creation", "Kingdoms at War – The Silent Creation", "Kingdoms at War – Die stille Schöpfung");
+        text("kingdomsatwar.music.creation_battle", "Kingdoms at War – Schrolli the Creator", "Kingdoms at War – Schrolli der Schöpfer");
+        text("kingdomsatwar.music.creation_true", "Kingdoms at War – The True Form", "Kingdoms at War – Die Wahre Gestalt");
+        text("kingdomsatwar.music.creation_almighty", "Kingdoms at War – The Almighty", "Kingdoms at War – Der Allmächtige");
 
         // --- Armee: Soldaten, Banditen, Feldherrentisch, Kommandostab ---
         army();

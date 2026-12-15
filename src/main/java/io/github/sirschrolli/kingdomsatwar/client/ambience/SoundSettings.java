@@ -18,7 +18,7 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
  * Der eigene Regler der Biom-Klänge (seit 0.79): In „Optionen → Musik &amp; Geräusche“ steht unter den Reglern von Minecraft
  * eine Zeile „Kingdoms at War“ mit dem Regler <b>Biom-Klänge</b> (0 % = aus). Er schreibt denselben Wert wie die Einstellung
  * der Mod ({@link ModClientConfig#BIOME_AMBIENCE_VOLUME}) und wirkt sofort – die Klangwelten hängen damit nicht mehr am
- * Regler „Umgebung“.
+ * Regler „Umgebung“. Darunter (seit 4.0.10) der Schalter <b>Musik der Welten</b> ({@link ModClientConfig#WORLD_MUSIC}).
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID, value = Dist.CLIENT)
 public final class SoundSettings {
@@ -28,6 +28,12 @@ public final class SoundSettings {
             SoundSettings::label, OptionInstance.UnitDouble.INSTANCE, 0.7, value -> {
                 if (!loading) {
                     store(value);
+                }
+            });
+    private static final OptionInstance<Boolean> WORLD_MUSIC = OptionInstance.createBoolean("kingdomsatwar.options.worldMusic",
+            OptionInstance.cachedConstantTooltip(Component.translatable("kingdomsatwar.options.worldMusic.tooltip")), true, value -> {
+                if (!loading) {
+                    storeMusic(value);
                 }
             });
 
@@ -43,11 +49,13 @@ public final class SoundSettings {
                 loading = true;
                 try {
                     BIOME_VOLUME.set(current());
+                    WORLD_MUSIC.set(currentMusic());
                 } finally {
                     loading = false;
                 }
                 list.addHeader(Component.translatable("kingdomsatwar.options.sounds"));
                 list.addBig(BIOME_VOLUME);
+                list.addBig(WORLD_MUSIC);
                 return;
             }
         }
@@ -65,6 +73,23 @@ public final class SoundSettings {
             return ModClientConfig.BIOME_AMBIENCE.get() ? ModClientConfig.BIOME_AMBIENCE_VOLUME.get() / 100.0 : 0.0;
         } catch (IllegalStateException e) {
             return 0.7;
+        }
+    }
+
+    private static boolean currentMusic() {
+        try {
+            return ModClientConfig.WORLD_MUSIC.get();
+        } catch (IllegalStateException e) {
+            return true;
+        }
+    }
+
+    private static void storeMusic(boolean value) {
+        try {
+            ModClientConfig.WORLD_MUSIC.set(value);
+            ModClientConfig.WORLD_MUSIC.save();
+        } catch (IllegalStateException e) {
+            KingdomsAtWar.LOGGER.debug("Einstellungen noch nicht geladen – Musik der Welten nicht gespeichert");
         }
     }
 

@@ -20,6 +20,8 @@ public final class ModClientConfig {
     public static final ModConfigSpec.IntValue BIOME_AMBIENCE_VOLUME;
     /** Ab 21 Herzen die Lebensleiste als eine Reihe in farbigen Schichten zeigen (sonst stapelt Minecraft die Reihen). */
     public static final ModConfigSpec.BooleanValue HERO_HEARTS;
+    /** Die eigenen Musikstücke der Welten im Wechsel mit der Musik von Minecraft spielen (seit 4.0.10). */
+    public static final ModConfigSpec.BooleanValue WORLD_MUSIC;
 
     /** Aussehen der Spinnen. */
     public enum SpiderLook implements net.neoforged.neoforge.common.TranslatableEnum {
@@ -66,6 +68,11 @@ public final class ModClientConfig {
                         + " Herzen bzw. zwanzig Punkte eine Farbe) und daneben die Zahl, statt die Herzen zu einer Wand aus Reihen zu stapeln.")
                 .translation("kingdomsatwar.configuration.heroHearts")
                 .define("heroHearts", true);
+        WORLD_MUSIC = builder
+                .comment("Spielt die eigenen Musikstücke der Welten (Oberwelt bei Tag und Nacht, Nether, End, Schattenwelt, Leere,"
+                        + " Feenreich, Urmeer, Abgrund) im Wechsel mit der Musik von Minecraft.")
+                .translation("kingdomsatwar.configuration.worldMusic")
+                .define("worldMusic", true);
         SPEC = builder.build();
     }
 

@@ -38,14 +38,81 @@ final class AmbienceGameTests {
 
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BIOME_AMBIENCE =
             ModGameTests.TEST_FUNCTIONS.register("biome_ambience", () -> AmbienceGameTests::biomeAmbience);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORLD_MUSIC =
+            ModGameTests.TEST_FUNCTIONS.register("world_music", () -> AmbienceGameTests::worldMusic);
 
     private AmbienceGameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        event.registerTest(BIOME_AMBIENCE.getId(), new FunctionGameTestInstance(BIOME_AMBIENCE.key(),
-                new TestData<>(environment, Level.OVERWORLD, ARENA, 100, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
+        for (var test : List.of(BIOME_AMBIENCE, WORLD_MUSIC)) {
+            event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
+                    new TestData<>(environment, Level.OVERWORLD, ARENA, 100, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
+        }
+    }
+
+    /**
+     * Seit 4.0.10, die Musik der Welten: Oberwelt (Tag und Nacht), Nether, End und die fünf Welten der Mod haben ein eigenes
+     * Stück; jedes steht gestreamt in sounds.json, seine Datei liegt bei und es hat einen Titel für die Anzeige „Jetzt läuft“.
+     * Der Wechsel mit Minecraft: das erste Stück einer Welt ist ihr eigenes, danach in den Welten der Mod jedes zweite, in der
+     * Oberwelt jedes dritte.
+     */
+    private static void worldMusic(GameTestHelper helper) {
+        var themes = io.github.sirschrolli.kingdomsatwar.world.music.WorldMusicThemes.THEMES;
+        ResourceKey<Level> shadow = io.github.sirschrolli.kingdomsatwar.world.ShadowGate.SHADOW_WORLD;
+        Set<ResourceKey<Level>> worlds = Set.of(Level.OVERWORLD, Level.NETHER, Level.END, shadow,
+                io.github.sirschrolli.kingdomsatwar.voidrealm.VoidGate.THE_VOID, io.github.sirschrolli.kingdomsatwar.fae.FaeGate.FAE_REALM,
+                io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerDimension.LEVEL, io.github.sirschrolli.kingdomsatwar.abyss.AbyssGate.THE_ABYSS);
+        helper.assertTrue(themes.keySet().equals(worlds), "Welten mit eigener Musik: " + themes.keySet());
+        JsonObject sounds = readSoundsJson(helper);
+        JsonObject en = readJson(helper, "/assets/" + KingdomsAtWar.MODID + "/lang/en_us.json");
+        JsonObject de = readJson(helper, "/assets/" + KingdomsAtWar.MODID + "/lang/de_de.json");
+        List<String> pieces = io.github.sirschrolli.kingdomsatwar.world.music.WorldMusicThemes.pieces();
+        helper.assertTrue(pieces.size() == 9 && Set.copyOf(pieces).size() == 9, "Neun verschiedene Stücke erwartet: " + pieces);
+        List<String> all = new ArrayList<>(pieces);
+        all.addAll(List.of("music.creation", "music.creation_battle", "music.creation_true", "music.creation_almighty"));
+        for (String piece : all) {
+            helper.assertTrue(sounds.has(piece), "Stück fehlt in sounds.json: " + piece);
+            for (JsonElement element : sounds.getAsJsonObject(piece).getAsJsonArray("sounds")) {
+                JsonObject entry = element.getAsJsonObject();
+                helper.assertTrue(entry.has("stream") && entry.get("stream").getAsBoolean(), "Stück wird nicht gestreamt: " + piece);
+                String path = Identifier.parse(entry.get("name").getAsString()).getPath();
+                String file = "/assets/" + KingdomsAtWar.MODID + "/sounds/" + path + ".ogg";
+                helper.assertTrue(AmbienceGameTests.class.getResource(file) != null, "Musikdatei fehlt: " + file);
+                String title = KingdomsAtWar.MODID + "." + path.replace('/', '.');
+                helper.assertTrue(en.has(title) && de.has(title), "Titel für „Jetzt läuft“ fehlt: " + title);
+            }
+            helper.assertTrue(io.github.sirschrolli.kingdomsatwar.world.music.WorldMusicThemes.isPiece(KingdomsAtWar.id(piece))
+                    == pieces.contains(piece), "Stück falsch erkannt: " + piece);
+        }
+        var overworld = themes.get(Level.OVERWORLD);
+        helper.assertTrue("music.overworld_day".equals(overworld.pick(false)) && "music.overworld_night".equals(overworld.pick(true))
+                && overworld.keepUnderwater(), "Oberwelt: Tag- und Nachtstück");
+        helper.assertTrue("music.nether".equals(themes.get(Level.NETHER).pick(true)), "Nether: ein Stück für Tag und Nacht");
+        var rotation = new io.github.sirschrolli.kingdomsatwar.world.music.WorldMusicThemes.Rotation();
+        var shadowTheme = themes.get(shadow);
+        helper.assertTrue(rotation.ownTurn(shadow, shadowTheme), "Das erste Stück einer Welt ist ihr eigenes");
+        rotation.started(shadow, true);
+        helper.assertTrue(!rotation.ownTurn(shadow, shadowTheme), "Nach dem eigenen Stück eines von Minecraft");
+        rotation.started(shadow, false);
+        helper.assertTrue(rotation.ownTurn(shadow, shadowTheme), "In den Welten der Mod jedes zweite Stück");
+        rotation.started(Level.OVERWORLD, true);
+        rotation.started(Level.OVERWORLD, false);
+        helper.assertTrue(!rotation.ownTurn(Level.OVERWORLD, overworld), "In der Oberwelt erst nach zwei Stücken von Minecraft");
+        rotation.started(Level.OVERWORLD, false);
+        helper.assertTrue(rotation.ownTurn(Level.OVERWORLD, overworld), "In der Oberwelt jedes dritte Stück");
+        helper.assertTrue(rotation.ownTurn(Level.END, themes.get(Level.END)), "Jede Welt zählt für sich");
+        helper.succeed();
+    }
+
+    private static JsonObject readJson(GameTestHelper helper, String resource) {
+        try (InputStream in = AmbienceGameTests.class.getResourceAsStream(resource)) {
+            helper.assertTrue(in != null, resource + " fehlt");
+            return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private static void biomeAmbience(GameTestHelper helper) {
