@@ -1,4 +1,404 @@
 {
+ "cyclops_ambient1.ogg": {
+  "text": "a giant making idle sounds",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Roar",
+   "Snoring"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "cyclops_ambient2.ogg": {
+  "text": "a giant making idle sounds",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Roar",
+   "Snoring"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "cyclops_ambient3.ogg": {
+  "text": "a giant making idle sounds",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Roar",
+   "Snoring"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "cyclops_ambient4.ogg": {
+  "text": "a giant making idle sounds",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Roar",
+   "Snoring"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "cyclops_snore1.ogg": {
+  "text": "a giant snoring",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Roar",
+   "Snoring"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "cyclops_snore2.ogg": {
+  "text": "a giant snoring",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Roar",
+   "Snoring"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "cyclops_snore3.ogg": {
+  "text": "a giant snoring",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Roar",
+   "Snoring"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "cyclops_roar1.ogg": {
+  "text": "a giant roaring loudly",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Roar",
+   "Snoring"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "cyclops_roar2.ogg": {
+  "text": "a giant roaring loudly",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Roar",
+   "Snoring"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "cyclops_hurt1.ogg": {
+  "text": "a giant crying out in pain",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Roar",
+   "Snoring"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "cyclops_hurt2.ogg": {
+  "text": "a giant crying out in pain",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Roar",
+   "Snoring"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "cyclops_hurt3.ogg": {
+  "text": "a giant crying out in pain",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Roar",
+   "Snoring"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "cyclops_blind1.ogg": {
+  "text": "a giant howling in pain",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Roar",
+   "Snoring"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "cyclops_blind2.ogg": {
+  "text": "a giant howling in pain",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Roar",
+   "Snoring"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "cyclops_death1.ogg": {
+  "text": "a giant dying",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Roar",
+   "Snoring"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "cyclops_death2.ogg": {
+  "text": "a giant dying",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Roar",
+   "Snoring"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
  "cyclops_throw1.ogg": {
   "text": "a giant grunting as he throws a rock",
   "ziel": [
@@ -74,6 +474,156 @@
    "a car engine"
   ]
  },
+ "glutschmied_ambient1.ogg": {
+  "text": "a giant blacksmith making idle sounds",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Roar",
+   "Growling"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "glutschmied_ambient2.ogg": {
+  "text": "a giant blacksmith making idle sounds",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Roar",
+   "Growling"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "glutschmied_ambient3.ogg": {
+  "text": "a giant blacksmith making idle sounds",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Roar",
+   "Growling"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "glutschmied_hurt1.ogg": {
+  "text": "a giant blacksmith crying out in pain",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Roar",
+   "Growling"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "glutschmied_hurt2.ogg": {
+  "text": "a giant blacksmith crying out in pain",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Roar",
+   "Growling"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "glutschmied_hurt3.ogg": {
+  "text": "a giant blacksmith crying out in pain",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Roar",
+   "Growling"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
  "glutschmied_death1.ogg": {
   "text": "a giant blacksmith dying",
   "ziel": [
@@ -88,6 +638,181 @@
    "Battle cry",
    "Roar",
    "Growling"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "glutschmied_roar1.ogg": {
+  "text": "a giant blacksmith roaring loudly",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Roar",
+   "Growling"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "glutschmied_roar2.ogg": {
+  "text": "a giant blacksmith roaring loudly",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Roar",
+   "Growling"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "glutschmied_call1.ogg": {
+  "text": "a giant blacksmith calling out loudly",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Roar",
+   "Growling"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "glutschmied_call2.ogg": {
+  "text": "a giant blacksmith calling out loudly",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Roar",
+   "Growling"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "shattered_king_ambient1.ogg": {
+  "text": "an undead king making idle sounds",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Wail, moan",
+   "Roar"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "shattered_king_ambient2.ogg": {
+  "text": "an undead king making idle sounds",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Wail, moan",
+   "Roar"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "shattered_king_ambient3.ogg": {
+  "text": "an undead king making idle sounds",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Wail, moan",
+   "Roar"
   ],
   "gegen": [
    "radio static",
@@ -163,6 +888,506 @@
    "Battle cry",
    "Wail, moan",
    "Roar"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "shattered_king_death1.ogg": {
+  "text": "an undead king dying",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Wail, moan",
+   "Roar"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "shattered_king_awaken1.ogg": {
+  "text": "an undead king waking up with a shout",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Wail, moan",
+   "Roar"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "shattered_king_roar1.ogg": {
+  "text": "an undead king roaring loudly",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Wail, moan",
+   "Roar"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "shattered_king_roar2.ogg": {
+  "text": "an undead king roaring loudly",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Wail, moan",
+   "Roar"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "phasmor_ambient1.ogg": {
+  "text": "an armored phantom knight making idle sounds",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Whispering",
+   "Roar"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "phasmor_ambient2.ogg": {
+  "text": "an armored phantom knight making idle sounds",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Whispering",
+   "Roar"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "phasmor_ambient3.ogg": {
+  "text": "an armored phantom knight making idle sounds",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Whispering",
+   "Roar"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "phasmor_hurt1.ogg": {
+  "text": "an armored phantom knight crying out in pain",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Whispering",
+   "Roar"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "phasmor_hurt2.ogg": {
+  "text": "an armored phantom knight crying out in pain",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Whispering",
+   "Roar"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "phasmor_hurt3.ogg": {
+  "text": "an armored phantom knight crying out in pain",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Whispering",
+   "Roar"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "phasmor_death1.ogg": {
+  "text": "an armored phantom knight dying",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Whispering",
+   "Roar"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "phasmor_awaken1.ogg": {
+  "text": "an armored phantom knight waking up with a shout",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Whispering",
+   "Roar"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "soul_shepherd_ambient1.ogg": {
+  "text": "a ghostly giant with a ram skull making idle sounds",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Wail, moan",
+   "Whispering"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "soul_shepherd_ambient2.ogg": {
+  "text": "a ghostly giant with a ram skull making idle sounds",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Wail, moan",
+   "Whispering"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "soul_shepherd_hurt1.ogg": {
+  "text": "a ghostly giant with a ram skull crying out in pain",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Wail, moan",
+   "Whispering"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "soul_shepherd_hurt2.ogg": {
+  "text": "a ghostly giant with a ram skull crying out in pain",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Wail, moan",
+   "Whispering"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "soul_shepherd_hurt3.ogg": {
+  "text": "a ghostly giant with a ram skull crying out in pain",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Wail, moan",
+   "Whispering"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "soul_shepherd_death1.ogg": {
+  "text": "a ghostly giant with a ram skull dying",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Wail, moan",
+   "Whispering"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "soul_shepherd_awaken1.ogg": {
+  "text": "a ghostly giant with a ram skull waking up with a shout",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Wail, moan",
+   "Whispering"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "soul_shepherd_fury1.ogg": {
+  "text": "a ghostly giant with a ram skull screaming in rage",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Wail, moan",
+   "Whispering"
   ],
   "gegen": [
    "radio static",
@@ -266,6 +1491,738 @@
    "a car engine"
   ]
  },
+ "robber_knight_charge1.ogg": {
+  "text": "an armored knight shouting a battle cry",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "robber_knight_charge2.ogg": {
+  "text": "an armored knight shouting a battle cry",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "sordin_ambient1.ogg": {
+  "text": "a ghostly monk humming",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Humming",
+   "Singing",
+   "Sigh"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "sordin_ambient2.ogg": {
+  "text": "a ghostly monk humming",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Humming",
+   "Singing",
+   "Sigh"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "sordin_ambient3.ogg": {
+  "text": "a ghostly monk humming",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Humming",
+   "Singing",
+   "Sigh"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "sordin_hurt1.ogg": {
+  "text": "a ghostly monk crying out in pain",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Humming",
+   "Singing",
+   "Sigh"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "sordin_hurt2.ogg": {
+  "text": "a ghostly monk crying out in pain",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Humming",
+   "Singing",
+   "Sigh"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "sordin_hurt3.ogg": {
+  "text": "a ghostly monk crying out in pain",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Humming",
+   "Singing",
+   "Sigh"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "sordin_death1.ogg": {
+  "text": "a ghostly monk dying",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Grunt",
+   "Groan",
+   "Screaming",
+   "Breathing",
+   "Battle cry",
+   "Humming",
+   "Singing",
+   "Sigh"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "ignara_pray1.ogg": {
+  "text": "a fire priestess praying",
+  "ziel": [
+   "Speech",
+   "Female speech, woman speaking",
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Groan",
+   "Gasp",
+   "Breathing",
+   "Laughter",
+   "Giggle",
+   "Chant",
+   "Singing"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "ignara_pray2.ogg": {
+  "text": "a fire priestess praying",
+  "ziel": [
+   "Speech",
+   "Female speech, woman speaking",
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Groan",
+   "Gasp",
+   "Breathing",
+   "Laughter",
+   "Giggle",
+   "Chant",
+   "Singing"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "ignara_hurt1.ogg": {
+  "text": "a fire priestess crying out in pain",
+  "ziel": [
+   "Speech",
+   "Female speech, woman speaking",
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Groan",
+   "Gasp",
+   "Breathing",
+   "Laughter",
+   "Giggle",
+   "Chant",
+   "Singing"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "ignara_hurt2.ogg": {
+  "text": "a fire priestess crying out in pain",
+  "ziel": [
+   "Speech",
+   "Female speech, woman speaking",
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Groan",
+   "Gasp",
+   "Breathing",
+   "Laughter",
+   "Giggle",
+   "Chant",
+   "Singing"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "ignara_hurt3.ogg": {
+  "text": "a fire priestess crying out in pain",
+  "ziel": [
+   "Speech",
+   "Female speech, woman speaking",
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Groan",
+   "Gasp",
+   "Breathing",
+   "Laughter",
+   "Giggle",
+   "Chant",
+   "Singing"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "ignara_death1.ogg": {
+  "text": "a fire priestess dying",
+  "ziel": [
+   "Speech",
+   "Female speech, woman speaking",
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Groan",
+   "Gasp",
+   "Breathing",
+   "Laughter",
+   "Giggle",
+   "Chant",
+   "Singing"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "ignara_awaken1.ogg": {
+  "text": "a fire priestess waking up with a shout",
+  "ziel": [
+   "Speech",
+   "Female speech, woman speaking",
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Groan",
+   "Gasp",
+   "Breathing",
+   "Laughter",
+   "Giggle",
+   "Chant",
+   "Singing"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "ignara_call1.ogg": {
+  "text": "a fire priestess calling out loudly",
+  "ziel": [
+   "Speech",
+   "Female speech, woman speaking",
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Groan",
+   "Gasp",
+   "Breathing",
+   "Laughter",
+   "Giggle",
+   "Chant",
+   "Singing"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "ignara_call2.ogg": {
+  "text": "a fire priestess calling out loudly",
+  "ziel": [
+   "Speech",
+   "Female speech, woman speaking",
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Groan",
+   "Gasp",
+   "Breathing",
+   "Laughter",
+   "Giggle",
+   "Chant",
+   "Singing"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "sea_witch_ambient1.ogg": {
+  "text": "an old sea witch making idle sounds",
+  "ziel": [
+   "Speech",
+   "Female speech, woman speaking",
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Groan",
+   "Gasp",
+   "Breathing",
+   "Laughter",
+   "Giggle",
+   "Whispering",
+   "Cackle",
+   "Chuckle, chortle"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "sea_witch_ambient2.ogg": {
+  "text": "an old sea witch making idle sounds",
+  "ziel": [
+   "Speech",
+   "Female speech, woman speaking",
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Groan",
+   "Gasp",
+   "Breathing",
+   "Laughter",
+   "Giggle",
+   "Whispering",
+   "Cackle",
+   "Chuckle, chortle"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "sea_witch_hurt1.ogg": {
+  "text": "an old sea witch crying out in pain",
+  "ziel": [
+   "Speech",
+   "Female speech, woman speaking",
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Groan",
+   "Gasp",
+   "Breathing",
+   "Laughter",
+   "Giggle",
+   "Whispering",
+   "Cackle",
+   "Chuckle, chortle"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "sea_witch_hurt2.ogg": {
+  "text": "an old sea witch crying out in pain",
+  "ziel": [
+   "Speech",
+   "Female speech, woman speaking",
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Groan",
+   "Gasp",
+   "Breathing",
+   "Laughter",
+   "Giggle",
+   "Whispering",
+   "Cackle",
+   "Chuckle, chortle"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "sea_witch_hurt3.ogg": {
+  "text": "an old sea witch crying out in pain",
+  "ziel": [
+   "Speech",
+   "Female speech, woman speaking",
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Groan",
+   "Gasp",
+   "Breathing",
+   "Laughter",
+   "Giggle",
+   "Whispering",
+   "Cackle",
+   "Chuckle, chortle"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "sea_witch_death1.ogg": {
+  "text": "an old sea witch dying",
+  "ziel": [
+   "Speech",
+   "Female speech, woman speaking",
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Groan",
+   "Gasp",
+   "Breathing",
+   "Laughter",
+   "Giggle",
+   "Whispering",
+   "Cackle",
+   "Chuckle, chortle"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "sea_witch_awaken1.ogg": {
+  "text": "an old sea witch waking up with a shout",
+  "ziel": [
+   "Speech",
+   "Female speech, woman speaking",
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Groan",
+   "Gasp",
+   "Breathing",
+   "Laughter",
+   "Giggle",
+   "Whispering",
+   "Cackle",
+   "Chuckle, chortle"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "sea_witch_laugh1.ogg": {
+  "text": "an old sea witch laughing",
+  "ziel": [
+   "Speech",
+   "Female speech, woman speaking",
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Groan",
+   "Gasp",
+   "Breathing",
+   "Laughter",
+   "Giggle",
+   "Whispering",
+   "Cackle",
+   "Chuckle, chortle"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "sea_witch_laugh2.ogg": {
+  "text": "an old sea witch laughing",
+  "ziel": [
+   "Speech",
+   "Female speech, woman speaking",
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Groan",
+   "Gasp",
+   "Breathing",
+   "Laughter",
+   "Giggle",
+   "Whispering",
+   "Cackle",
+   "Chuckle, chortle"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "sea_witch_fury1.ogg": {
+  "text": "an old sea witch screaming in rage",
+  "ziel": [
+   "Speech",
+   "Female speech, woman speaking",
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Groan",
+   "Gasp",
+   "Breathing",
+   "Laughter",
+   "Giggle",
+   "Whispering",
+   "Cackle",
+   "Chuckle, chortle"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
  "miss_mystik_ambient1.ogg": {
   "text": "a female stage magician making idle sounds",
   "ziel": [
@@ -330,6 +2287,228 @@
    "Laughter",
    "Giggle",
    "Humming"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "miss_mystik_laugh1.ogg": {
+  "text": "a female stage magician laughing",
+  "ziel": [
+   "Speech",
+   "Female speech, woman speaking",
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Groan",
+   "Gasp",
+   "Breathing",
+   "Laughter",
+   "Giggle",
+   "Humming"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "miss_mystik_laugh2.ogg": {
+  "text": "a female stage magician laughing",
+  "ziel": [
+   "Speech",
+   "Female speech, woman speaking",
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Groan",
+   "Gasp",
+   "Breathing",
+   "Laughter",
+   "Giggle",
+   "Humming"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "miss_mystik_laugh3.ogg": {
+  "text": "a female stage magician laughing",
+  "ziel": [
+   "Speech",
+   "Female speech, woman speaking",
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Groan",
+   "Gasp",
+   "Breathing",
+   "Laughter",
+   "Giggle",
+   "Humming"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "miss_mystik_hurt1.ogg": {
+  "text": "a female stage magician crying out in pain",
+  "ziel": [
+   "Speech",
+   "Female speech, woman speaking",
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Groan",
+   "Gasp",
+   "Breathing",
+   "Laughter",
+   "Giggle",
+   "Humming"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "miss_mystik_hurt2.ogg": {
+  "text": "a female stage magician crying out in pain",
+  "ziel": [
+   "Speech",
+   "Female speech, woman speaking",
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Groan",
+   "Gasp",
+   "Breathing",
+   "Laughter",
+   "Giggle",
+   "Humming"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "miss_mystik_hurt3.ogg": {
+  "text": "a female stage magician crying out in pain",
+  "ziel": [
+   "Speech",
+   "Female speech, woman speaking",
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Groan",
+   "Gasp",
+   "Breathing",
+   "Laughter",
+   "Giggle",
+   "Humming"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "asteria_hurt1.ogg": {
+  "text": "a female knight crying out in pain",
+  "ziel": [
+   "Speech",
+   "Female speech, woman speaking",
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Groan",
+   "Gasp",
+   "Breathing",
+   "Laughter",
+   "Giggle"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "asteria_hurt2.ogg": {
+  "text": "a female knight crying out in pain",
+  "ziel": [
+   "Speech",
+   "Female speech, woman speaking",
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Groan",
+   "Gasp",
+   "Breathing",
+   "Laughter",
+   "Giggle"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "asteria_hurt3.ogg": {
+  "text": "a female knight crying out in pain",
+  "ziel": [
+   "Speech",
+   "Female speech, woman speaking",
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Groan",
+   "Gasp",
+   "Breathing",
+   "Laughter",
+   "Giggle"
   ],
   "gegen": [
    "radio static",
