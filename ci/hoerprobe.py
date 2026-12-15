@@ -13,7 +13,9 @@ Läuft auf GitHub (die Netze brauchen Internet und viel Platz), siehe README; lo
 
 Aufruf:
     python3 hoerprobe.py ORDNER ERGEBNIS.json
-ORDNER enthält .ogg/.wav-Dateien (auch in Unterordnern) und darf eine beschreibung.json haben: {"pfad/datei.ogg": "an owl hooting"}.
+ORDNER enthält .ogg/.wav-Dateien (auch in Unterordnern) und darf eine beschreibung.json haben: {"pfad/datei.ogg": "an owl hooting"}
+oder mit Zielklassen von AudioSet {"pfad/datei.ogg": {"text": "an owl hooting", "ziel": ["Owl", "Hoot"]}} – dann steht im
+Ergebnis auch, wie sicher das Netz eine der Zielklassen hört („erkannt“, das Maß für die Arbeit an einem Klang).
 """
 from __future__ import annotations
 
@@ -48,9 +50,14 @@ def laden(path: Path, sr: int, max_s: float = 10.0) -> np.ndarray:
 
 def main() -> None:
     ordner, ziel = Path(sys.argv[1]), Path(sys.argv[2])
-    beschreibung = {}
+    beschreibung, ziele = {}, {}
     if (ordner / "beschreibung.json").exists():
-        beschreibung = json.loads((ordner / "beschreibung.json").read_text(encoding="utf-8"))
+        for k, v in json.loads((ordner / "beschreibung.json").read_text(encoding="utf-8")).items():
+            if isinstance(v, dict):
+                beschreibung[k] = v.get("text", k)
+                ziele[k] = list(v.get("ziel", []))
+            else:
+                beschreibung[k] = v
     dateien = sorted(p for p in ordner.rglob("*") if p.suffix in (".ogg", ".wav"))
     torch.set_num_threads(4)
 
@@ -94,8 +101,14 @@ def main() -> None:
         if rel in beschreibung:
             eintrag["passt"] = round(float(sim[tidx[beschreibung[rel]]]), 4)
             eintrag["beschreibung"] = beschreibung[rel]
+        if ziele.get(rel):
+            ids = [i for i, n in labels.items() if n in ziele[rel]]
+            if ids:
+                best = max(ids, key=lambda i: prob[i])
+                eintrag["erkannt"] = round(float(prob[best]), 3)
+                eintrag["erkannt_klasse"] = labels[int(best)]
         out[rel] = eintrag
-        print(rel, eintrag["ast"][:3], eintrag["kuenstlich"], eintrag["natur"], eintrag.get("passt"), flush=True)
+        print(rel, eintrag["ast"][:3], eintrag["kuenstlich"], eintrag["natur"], eintrag.get("passt"), eintrag.get("erkannt"), flush=True)
     ziel.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 
 

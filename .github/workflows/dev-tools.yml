@@ -18,16 +18,25 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      - name: Zwischenspeicher (Pakete und Netze)
+        uses: actions/cache@v4
+        with:
+          path: |
+            /tmp/v
+            ~/.cache/huggingface
+          key: hoerprobe-v1
       - name: Werkzeuge
         run: |
           set -o pipefail
-          python -m venv /tmp/v
-          /tmp/v/bin/pip install -q --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu 2>&1 | tail -2
-          /tmp/v/bin/pip install -q --no-cache-dir "transformers==4.46.3" soundfile scipy numpy 2>&1 | tail -2
+          if [ ! -x /tmp/v/bin/python ]; then
+            python -m venv /tmp/v
+            /tmp/v/bin/pip install -q --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu 2>&1 | tail -2
+            /tmp/v/bin/pip install -q --no-cache-dir "transformers==4.46.3" soundfile scipy numpy 2>&1 | tail -2
+          fi
       - name: Hören
         env:
           HF_HUB_DISABLE_PROGRESS_BARS: '1'
-        run: /tmp/v/bin/python ci/hoerprobe.py ci/klang ergebnis.json 2>&1 | grep -v "it/s\]" | tail -40
+        run: /tmp/v/bin/python ci/hoerprobe.py ci/klang ergebnis.json 2>&1 | grep -v "it/s\]" | tail -60
       - name: Zurückgeben
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
