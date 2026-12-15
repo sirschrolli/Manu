@@ -159,8 +159,9 @@ die meisten `--preview /pfad` (Spektrogramme und `.wav` zum Prüfen).
 | `dragon_sounds.py` | die Drachen (das Zirpen der Schlüpflinge, Wachsen, Schwingen, Schritte, Biss, Fressen, Atem aller sechs Elemente, das Ei) |
 | `dragon_voices.py` (seit 4.0.5) | die Stimmen der Drachen nach ihrem Element – Feuer, Eis, Blitz, Natur, Erde, Wasser und Schatten (Nyxar) – je Ruhe, Schmerz, Tod und Gebrüll (`sounds/entity/dragon/<element>_*`) |
 | `boss_voices.py` (seit 4.0.7) | die Stimmen der Bosse in Menschengestalt – Zyklop, Malleus, Zerbrochener König, Phasmor, Seelenhirte, Raubritter, Kantor, Ignara, Meerhexe, MissMystik, Asteria (`sounds/entity/voice/`; ihre übrigen Klänge bleiben bei ihren Skripten) |
+| `creature_voices.py` (seit 4.0.8) | die Stimmen der Ungeheuer – Mottenkönigin, Quetzara, Steinhüter, Yeti, Basilisk, Sternenweberin, Weltenfresser, Riffkoloss, Kraken, Höhlentroll (mit Schnarchen und Gebrüll des Trollvaters), Scherbenwächter und seine Splitter, Irrlicht (`sounds/entity/voice/`; die großen mit den Stimmen der Drachen aus `dragon_voices.py`; ihre übrigen Klänge bleiben bei ihren Skripten) |
 | `mage_voices.py` (seit 4.0.6) | die Stimmen der sechs Erzmagier – Ignatius, Fulgor, Gorvan, Isolde, Sylvana, Marena – je Ruhe (geraunte Formeln, „hm“, Atemzug, Geflüster), Schmerz, Tod, Zauberruf und Beschwörung (`sounds/entity/mage/<element>_*`) |
-| `sea_boss_sounds.py` | Kraken (Biss, Schmerz, Tinte, Schlag, Woge, Strudel), Karkinos, Nyxar |
+| `sea_boss_sounds.py` | Kraken (Biss, Tinte, Schlag, Woge, Strudel), Karkinos, Nyxar (die Stimmen von Kraken und Karkinos seit 4.0.8 in `creature_voices.py`) |
 | `creature_sounds.py` | Höhlentroll, Lindwurm, Hirsch, Urelch, Gans, Flamingo (Schmerz, Tod), Moorschnapper, Hai, Anglerfisch, Mantarochen, Riesenkrabbe (Schritt), Leuchtqualle (Schmerz, Tod), Leerenschlund (Biss, Schmerz, Tod), Kommandostab |
 | `dungeon_voices.py` (seit 4.0.2) | die 23 Wesen der Dungeons und Kerker – Spinnen, Gruft, Dornwicht, Pilze, Uhrwerk, Schlackengolem, Runenwächter, Hammerknecht, Gorrak, Manuel – je Ruhe, Schmerz, Tod und Schritt (`sounds/entity/dungeon/`), Manuels Lachen |
 | `wild_voices.py` (seit 4.0.3) | 20 Wesen aus Wildnis, Wüste und Meer – Asterion (dazu Gebrüll und Schnarchen), Sandpharao, Sandgeist, Skarabäus, Schakalwächter (dazu Heulen), Eisspinne, Frostgeist, Frostpanzer, Korallengolem, Muschelkrieger, Tiefenaal, Schlickkrake, Mondfalter, Nachtschwinge, Rußschwinge, Funkenkobold, Rankling, Kristallkriecher, Gartenhüter (dazu Schrei), Sternspinnling (`sounds/entity/wild/`) |
@@ -315,6 +316,22 @@ der Dungeons (`dungeon_voices.py`).
   „hm“, „mh-hm“ oder einen Seufzer; ein fragendes „hm?“ um 270 Hz wurde zum „Boing“.
 * **Hohl heißt nicht nur Atem:** Ein Klagen oder Schrei fast nur aus Hauch (`hohl`) hörte sie als Schnauben oder gar nicht als
   Stimme – im Schrei mehr Stimme (`hauch` 0,6) und den Atem daneben.
+
+**Und bei den Ungeheuern (4.0.8, `creature_voices.py`):**
+
+* **Große Ungeheuer rufen wie Drachen:** Weltenfresser, Kraken, Riffkoloss, Steinhüter, Yeti und Trolle mit `dragon_voices.ruf`
+  und eigenem Grundton (195–235 Hz) klangen am natürlichsten (Riffkoloss in Ruhe −0,05, Gebrüll −0,07); tiefer (175 Hz) durch
+  einen größeren Rachen mit großem Hall hörte die Hörprobe als Explosion oder Fahrzeug. Größe kommt aus Knurren, Atem und Hall.
+* **Kein kurzes, tiefes Brummen:** `koralle_brummen` um 90 Hz als Schmerz klang wie ein Furz (bis 0,67) – lieber ein kurzer,
+  rauer Aufschrei wie bei den Drachen, darunter das Beiwerk (Splitter, Knirschen).
+* **Steine klingen nach Musik, auch rasch verklingend:** Im Tod lieber ein Aufschlag auf Erde und rieselnder Staub. Und kein
+  Kies unter einem langen Schrei – das ist Rauschen.
+* **Blasen nicht unter einem Walruf** (Magenknurren), ein Schritt im Schnee nicht als Fall eines Körpers (Explosion).
+* **Flügelschläge langsam:** 14–18 Schläge je Sekunde unter einem Schrei klangen wie ein Maschinengewehr, 6–12 natürlicher.
+* **Ein Verlöschen weich einsetzen:** ein Luftstoß mit hartem Einsatz war eine Peitsche, ein weiches „fff“ (Atem durch „u“,
+  60 ms Einsatz) ein Seufzer.
+* **Schritte:** Der Schritt des Steinhüters (dumpfer Aufprall und Geröll, `keeper_sounds.step`) klang am natürlichsten (−0,04);
+  Schritte aus `natur.schritt` auf Kies, Erde oder Stein hörte sie als Knall, die der Steinwesen als Klopfen an der Tür.
 
 ## Hörprobe (`hoerprobe.py`, seit 4.0.1)
 

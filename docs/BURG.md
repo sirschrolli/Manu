@@ -2297,3 +2297,45 @@ und mit Kettenhemd), Rüstung im Takt beim Ansturm → „Music“ 0,73, zwei du
 → „Grunt“/„Groan“; MissMystiks gesummte Melodie → „Mosquito“, „Music“, ihr „hm?“ → „Boing“; ein fast nur gehauchter Zorn des
 Hirten → „Snort“. Abnahme über die 100 Dateien des Projekts gegen die alten Stimmen derselben Ereignisse (Runde 29, 86 Dateien):
 `natur` −0,302 → −0,231, `abstand` −0,233 → −0,141, Fehldeutungen 67 → 0. Lautheit: `klangmass.py` glich 8 Dateien an.
+
+## Eigene Stimmen – die Ungeheuer (4.0.8)
+
+**Erzeugung:** `tools/audio/creature_voices.py`, Dateien in `sounds/entity/voice/<wesen>_<art><n>.ogg` (132, in 54 Ereignissen,
+52 mit den bisherigen Namen): Mottenkönigin (Ruhe 3, Schmerz 3, Tod 1, Schrei 2, Erwachen 1), Quetzara (Ruhe 3,
+Zischen 3, Schmerz 3, Tod 1, Schrei 2, Erwachen 1), Steinhüter (Ruhe 3, Schmerz 3, Tod 1, Gebrüll 2, Erwachen 1), Yeti (Ruhe 4,
+Tod 2, Gebrüll 2, Wurf 3), Basilisk (Ruhe 4, Schmerz 4, Tod 2, Aufrichten 3), Sternenweberin (Ruhe 3, Schmerz 3, Tod 1,
+Erwachen 1, Zorn 1), Weltenfresser (Ruhe 3, Schmerz 3, Tod 1, Gebrüll 3), Riffkoloss (Ruhe 3, Schmerz 4, Tod 1, Gebrüll 2),
+Kraken (Ruhe 3, Schmerz 4, Tod 1, Gebrüll 2), Höhlentroll (Tod 2, neu: Schnarchen 3 und Gebrüll 2), Scherbenwächter (Schmerz 3,
+Tod 1, Schritt 4, Schuss 4, Stampfen 2), Splitter des Scherbenwächters (Treffer 4), Irrlicht (Ruhe 4, Schmerz 2, Tod 2,
+Verschwinden 3). Die großen Ungeheuer rufen mit `dragon_voices.ruf` und einem eigenen `E(f0, groesse, rau, unter, hauch, nase)`:
+Weltenfresser 210/1,8 (sein Gebrüll 235/1,75), Steinhüter 195/1,7, Kraken 225/1,8, Riffkoloss 235/1,7, Troll 215/1,55,
+Yeti 205/1,55. `tier_ruhe` (wie bei den Drachen vier Arten: Atem mit leisem Knurren durch einen kleinen Rachen 1,35, Schnauben
+und Knurren, Knurren, ein ferner Ruf oder ein Walruf), `tier_schmerz`, `tier_tod` (mit einem Fall: Aufschlag auf Erde 3,0 und
+Staub), `tier_gebruell`, jeweils mit Beiwerk (`t_blasen` 220–800 Hz, `t_kies`, `t_splitter`, `t_riff` aus Knirschen, Klicken
+und Blasen). Der Schmerz des Weltenfressers bleibt tiefer (175 Hz × 1,15–1,25, Rachen 1,7). Mottenkönigin, Quetzara, Basilisk:
+`schrei` (rau, viel Hauch), `zischen` aus `dungeon_voices.py`, `flattern`; Sternenweberin: `spinne_ruhe/schmerz/tod` aus
+`dungeon_voices.py` (Größe 1,8 in Ruhe, 2,2 bei Schmerz und Tod); Scherbenwächter: `eis`, `eis_bruch`, der Schritt des
+Steinhüters (`keeper_sounds.step`) mit leisem Eisknistern; Irrlicht: `whisper` und Atem, verlischt als weiches „fff“.
+Raum je Ereignis klein (die großen 0,9–2,0 s, Anteil 0,12–0,22). Aus den alten Skripten (`fae_sounds.py`, `quetzara_sounds.py`,
+`keeper_sounds.py`, `creature_sounds.py`, `star_weaver_sounds.py`, `void_creatures.py`, `sea_boss_sounds.py`, `kraken_sounds.py`,
+`sea_creatures.py`; `tools/sound_events.py` für das Irrlicht) sind diese Ereignisse und ihre 98 eigenen Dateien entfernt (beim
+Scherbenwächter und Irrlicht die Verweise auf Minecraft); der Schmerzlaut des Yetis bleibt in `creature_sounds.py`.
+
+**Java:** `ModSounds.TROLL_SNORE` („entity.cave_troll.snore“) und `TROLL_ROAR` („entity.cave_troll.roar“) mit Untertiteln
+(„Troll schnarcht“, „Troll brüllt“). `TrollFatherEntity`: schlafend `getAmbientSound` = Schnarchen, `playAmbientSound` spielt es
+mit Tonhöhe 0,8 (seine Stimme liegt bei 0,6 – so tief würde es zu einem Brummen); Erwachen (2,5/0,8), Zorn (3,0/0,75) und sein
+Schrei (3,0/0,75) mit `TROLL_ROAR` statt `RAVAGER_ROAR` (beim Erwachen ohne das Grollen darüber). `ReefColossusEntity`: benommen
+nach dem Panzerwirbel `REEF_COLOSSUS_HURT` (2,0/0,75) statt `RAVAGER_STUNNED`. Gametest `voices_monsters`: die zwölf Wesen klingen
+bei Schmerz (und wo sie schon beim letzten Treffer schreien, im Tod) nach ihrer eigenen Stimme, der schlafende Trollvater
+schnarcht mit „entity.cave_troll.snore“.
+
+**Hörprobe:** Runde 45 bis 49 (Runde 29 war der Bestand). Befunde: Brüllen um 175 Hz durch einen Rachen von 1,75 mit großem Hall
+→ „Explosion“, „Vehicle“; ein Knurren mit großem Rachen → „Machine gun“, „Explosion“; ein kurzes, tiefes Brummen
+(`koralle_brummen` um 90 Hz) → „Fart“ 0,47–0,67; Steinbrocken, auch rasch verklingend → „Music“ 0,35–0,41; Kies unter dem ganzen
+Todesschrei → „Static“; ein dichtes Knistern → „Fireworks“; Flügelschläge 14–18 je Sekunde → „Machine gun“; Blasen unter dem
+Walruf → „Stomach rumble“ 0,50; ein Schritt im Schnee → „Explosion“ (auch als Fall eines Körpers); ein Luftstoß mit hartem
+Einsatz → „Whip“; Schritte auf Kies, Erde oder Stein → „Bang“, die der Steinwesen aus 4.0.2 → „Knock“. Mit den Stimmen der
+Drachen klangen die großen Ungeheuer am natürlichsten (Riffkoloss in Ruhe −0,05, Gebrüll −0,07). Abnahme über die 132 Dateien
+des Projekts (Runde 49): `natur` −0,210; bei den 36 Ereignissen, die es schon gab, −0,334 → −0,213, Fehldeutungen 44 → 0
+(beim Stampfen „Explosion“ und bei einem Schritt „Bang“ bleiben – für einen Aufschlag richtig). Lautheit: `klangmass.py` glich 22
+Dateien an.
