@@ -55,62 +55,6 @@
    "8-bit chiptune music"
   ]
  },
- "battle_dark_1_1.ogg": {
-  "text": "dark gothic orchestral music with a choir, church bells and pounding low strings",
-  "ziel": [
-   "Exciting music",
-   "Scary music",
-   "Angry music",
-   "Soundtrack music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "battle_dark_1_2.ogg": {
-  "text": "dark gothic orchestral music with a choir, church bells and pounding low strings",
-  "ziel": [
-   "Exciting music",
-   "Scary music",
-   "Angry music",
-   "Soundtrack music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "battle_dark_2_1.ogg": {
-  "text": "dark gothic orchestral music with a choir, church bells and pounding low strings",
-  "ziel": [
-   "Exciting music",
-   "Scary music",
-   "Angry music",
-   "Soundtrack music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "battle_dark_2_2.ogg": {
-  "text": "dark gothic orchestral music with a choir, church bells and pounding low strings",
-  "ziel": [
-   "Exciting music",
-   "Scary music",
-   "Angry music",
-   "Soundtrack music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
  "battle_dragon_1_1.ogg": {
   "text": "epic orchestral battle music with french horns, choir, galloping strings and war drums",
   "ziel": [
@@ -155,62 +99,6 @@
  },
  "battle_dragon_2_2.ogg": {
   "text": "epic orchestral battle music with french horns, choir, galloping strings and war drums",
-  "ziel": [
-   "Exciting music",
-   "Scary music",
-   "Angry music",
-   "Soundtrack music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "battle_magic_1_1.ogg": {
-  "text": "a dark magical waltz with violin, pizzicato strings, harp and celesta",
-  "ziel": [
-   "Exciting music",
-   "Scary music",
-   "Angry music",
-   "Soundtrack music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "battle_magic_1_2.ogg": {
-  "text": "a dark magical waltz with violin, pizzicato strings, harp and celesta",
-  "ziel": [
-   "Exciting music",
-   "Scary music",
-   "Angry music",
-   "Soundtrack music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "battle_magic_2_1.ogg": {
-  "text": "a dark magical waltz with violin, pizzicato strings, harp and celesta",
-  "ziel": [
-   "Exciting music",
-   "Scary music",
-   "Angry music",
-   "Soundtrack music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "battle_magic_2_2.ogg": {
-  "text": "a dark magical waltz with violin, pizzicato strings, harp and celesta",
   "ziel": [
    "Exciting music",
    "Scary music",
