@@ -158,11 +158,12 @@ die meisten `--preview /pfad` (Spektrogramme und `.wav` zum Prüfen).
 |---|---|
 | `dragon_sounds.py` | die Drachen (das Zirpen der Schlüpflinge, Wachsen, Schwingen, Schritte, Biss, Fressen, Atem aller sechs Elemente, das Ei) |
 | `dragon_voices.py` (seit 4.0.5) | die Stimmen der Drachen nach ihrem Element – Feuer, Eis, Blitz, Natur, Erde, Wasser und Schatten (Nyxar) – je Ruhe, Schmerz, Tod und Gebrüll (`sounds/entity/dragon/<element>_*`) |
+| `mage_voices.py` (seit 4.0.6) | die Stimmen der sechs Erzmagier – Ignatius, Fulgor, Gorvan, Isolde, Sylvana, Marena – je Ruhe (geraunte Formeln, „hm“, Atemzug, Geflüster), Schmerz, Tod, Zauberruf und Beschwörung (`sounds/entity/mage/<element>_*`) |
 | `sea_boss_sounds.py` | Kraken (Biss, Schmerz, Tinte, Schlag, Woge, Strudel), Karkinos, Nyxar |
 | `creature_sounds.py` | Höhlentroll, Lindwurm, Hirsch, Urelch, Gans, Flamingo (Schmerz, Tod), Moorschnapper, Hai, Anglerfisch, Mantarochen, Riesenkrabbe (Schritt), Leuchtqualle (Schmerz, Tod), Leerenschlund (Biss, Schmerz, Tod), Kommandostab |
 | `dungeon_voices.py` (seit 4.0.2) | die 23 Wesen der Dungeons und Kerker – Spinnen, Gruft, Dornwicht, Pilze, Uhrwerk, Schlackengolem, Runenwächter, Hammerknecht, Gorrak, Manuel – je Ruhe, Schmerz, Tod und Schritt (`sounds/entity/dungeon/`), Manuels Lachen |
 | `wild_voices.py` (seit 4.0.3) | 20 Wesen aus Wildnis, Wüste und Meer – Asterion (dazu Gebrüll und Schnarchen), Sandpharao, Sandgeist, Skarabäus, Schakalwächter (dazu Heulen), Eisspinne, Frostgeist, Frostpanzer, Korallengolem, Muschelkrieger, Tiefenaal, Schlickkrake, Mondfalter, Nachtschwinge, Rußschwinge, Funkenkobold, Rankling, Kristallkriecher, Gartenhüter (dazu Schrei), Sternspinnling (`sounds/entity/wild/`) |
-| `folk_voices.py` (seit 4.0.4) | die Menschen – eine Männer- und eine Frauenstimme (Ruhe, Schmerz, Tod, Ja, Nein), Soldaten, Banditen – und die Wesen der Nacht: Vampir, Malachor (dazu Lachen), Schattenarchivar, Schattenpirscher, Klagegeist (dazu Schrei), die Geister im Geisterdorf, Kapitän Schwarzflut, Umbrer, Goblin-Händler, Spiegelbild (`sounds/entity/folk/`) |
+| `folk_voices.py` (seit 4.0.4) | die Menschen – eine Männer- und eine Frauenstimme (Ruhe, Schmerz, Tod, Ja, Nein), Soldaten (seit 4.0.6 mit Kampfschrei), Banditen – und die Wesen der Nacht: Vampir, Malachor (dazu Lachen), Schattenarchivar, Schattenpirscher, Klagegeist (dazu Schrei), die Geister im Geisterdorf, Kapitän Schwarzflut, Umbrer, Goblin-Händler, Spiegelbild (`sounds/entity/folk/`) |
 | `monster_sounds.py`, `beast_sounds.py`, `sea_creatures.py`, `void_creatures.py`, `kraken_sounds.py` und die Skripte der Bosse | die übrigen eigenen Klänge |
 | `../sound_events.py` | Verweise auf Klänge von Minecraft, wo sie gut passen (Wildschwein, Schneeleopard, Rüstung der Soldaten …) |
 
@@ -282,6 +283,21 @@ der Dungeons (`dungeon_voices.py`).
 * Ein **geschlossenes „hmm“** hörte die Hörprobe als Geräusch, ein **hoher Ruf** um 285 Hz als Taube; tiefes Grollen (braunes
   Rauschen) unter dem Kies der Erde als Furz.
 * Mit **viel Hall** wird aus einem langen Todesschrei Musik.
+
+**Und bei den Erzmagiern (4.0.6, `mage_voices.py`; der Kampfschrei in `folk_voices.py`):**
+
+* **Kein Rauschen als Zauber:** Ein steigendes oder fallendes Rauschen unter der Stimme (der „Zauber“) hörte die Hörprobe als
+  schwappendes Wasser, Geräusch, Knall oder Explosion. Die Magie tragen das Element (leise, 0,1–0,14) und die Stimme selbst.
+* **Rufe nicht zu kurz:** Ein „ha!“ von 0,26–0,34 s mit hartem Einsatz (12 ms) klang wie Knall oder Grunzen; mit 0,42–0,52 s,
+  weichem Einsatz (30 ms) und einem „h“ davor hört sie es als Sprechen.
+* **Frauenstimmen nicht rau und nicht lange hoch:** Ein hohes „hya“ oder ein Todesschrei, der lange um 350–400 Hz bleibt, klang
+  wie eine Krähe – gleich ob rau oder gehaucht; ein Schrei, der bald fällt, nicht. Mit 192 Hz und großem Trakt (0,9) hörte sie
+  eine Frau als Mann (jetzt 200 Hz, 0,86).
+* **Tiefe Stimmen weich einsetzen:** Gorvans Silben (95 Hz) mit hartem Einsatz, ein kurzes „m“ oder ein „h“ vor dem Ruf klangen
+  wie ein Knall; weicher Einsatz (45 ms), Hochpass 110 Hz und kein Kies darunter halfen.
+* **Viele Blasen** klingen nach Geräusch – Wasser darf rauschen (Bandrauschen in Wellen) mit nur wenigen Blasen.
+* **Ein Kampfschrei braucht Silben:** Ein einziger, lang gehaltener Vokal – tief und rau – hörte sie als Hund, hoch geschrien als
+  Krähe; zwei Silben („hu-raah!“), die zweite um 210 Hz und kaum rau, als Sprechen.
 
 ## Hörprobe (`hoerprobe.py`, seit 4.0.1)
 

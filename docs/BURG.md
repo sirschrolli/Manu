@@ -2211,3 +2211,62 @@ als 1,7 („Motorcycle“). Ruhe: ein geschlossenes „hmm“ −0,39 → Schnau
 „Bird“/„Pigeon“ (jetzt höchstens 240 Hz). Ein kurzes Brüllen mit Knurren als Schmerz war nicht besser als der Schrei (zurück).
 Abnahme über 84 Klänge, erste gegen letzte Fassung: `natur` −0,270 → −0,204 (die alte Stimme −0,265), `abstand` +0,099 → +0,134
 (alt +0,085), Fehldeutungen 13 → 0 (alt 5 von 14: Motor, Explosion). Lautheit: `klangmass.py` glich 5 Dateien an.
+
+## Eigene Stimmen – die Erzmagier und der Zorn der Bosse (4.0.6)
+
+**Erzeugung:** `tools/audio/mage_voices.py`, Dateien in `sounds/entity/mage/<element>_<art><n>.ogg` (84, 1,8 MB), 30 Ereignisse
+`entity.<element>_mage.ambient/hurt/death/cast/chant` (Reichweite 16/24/48/32/48, Pegel −21/−15/−14/−14/−14 LUFS). Ein Magier
+ist `M(f0, groesse, neigung, rau, hauch, frau, jitter)`: Ignatius 112 Hz/1,04 (rau 0,3), Fulgor 128/0,98 (Zittern 2 %), Gorvan
+95/1,1 (rau 0,45), Isolde 222/0,86, Sylvana 212/0,88 (Hauch 0,38), Marena 200/0,86 (Neigung 0,37). `silbe` = `natur.stimme` mit
+Tonhöhe fa → (fmitte) → fb relativ zu f0; `formel` = geraunte Silben ohne Wörter (Vokale wechseln, ab und zu ein weiches „m“,
+ein „h“ oder ein „s“ davor, Tonhöhe und Stärke laufen von … bis, weicher Einsatz 45 ms, wahlweise mit echtem Flüstern gemischt);
+`textur` je Element leise darunter: Glut (Knistern, Fauchen), Funken (Knistern, `zap`), Kies (Knistern 0,5–3,5 kHz), Eis (`eis`,
+Zischen), Laub (`laub`), Wasser (Bandrauschen 0,3–3 kHz in Wellen, wenige Blasen). Ruhe nach seed % 4: geraunte Formel
+1,1–1,5 s; ein „hm“ (Nase 0,95) und Ausatmen; Einatmen und ein langes, gehauchtes „haa“; Geflüster (`fluester_silbe`,
+`zischlaut` aus `folk_voices.py`). Schmerz: „ah!“/„äh!“/„uh!“ 0,2–0,28 s, f0 · 1,4 → 1,55 → 1,0 (Frauen 1,3, weniger rau, mehr
+Hauch; Gorvan fällt nur bis 1,3). Tod: Männer ein Schrei, der lange oben bleibt (f0 · 1,85, 1,2–1,5 s), Frauen einer, der bald
+fällt (· 1,6, 1,0–1,3 s); ein letzter Atem, Isolde dazu zerspringendes Eis. Zauberruf: „haa!“, „heyaa!“, „ho-haa!“, 0,42–0,52 s,
+f0 · 1,3 → 1,42 → 0,95 (Frauen 1,2), Einsatz 30 ms mit „h“ davor. Beschwörung: eine Formel 1,2–1,6 s, die von f0 · 0,95 auf 1,15
+steigt und lauter wird (Frauen 0,98–1,18), dann ein langer Ruf (0,5–0,65 s); bei Gorvan ohne „h“, ohne Kies, Hochpass 110 Hz.
+Der **Kampfschrei** der Krieger (`entity.soldier.warcry`, 3 Dateien in `sounds/entity/folk/`, Reichweite 48, −14 LUFS) steht in
+`folk_voices.py` (`krieger_ruf`): Einatmen, „hu“ (f0 · 1,35 → 1,5), „raah“ (· 1,7 → 1,9 → 1,3, 0,55–0,65 s, rau 0,12).
+
+**Registrierung:** `ModSounds.MageVoice(voice, castEvent, chantEvent)` mit `ambient()`, `hurt()`, `death()`, `cast()`, `chant()`;
+`MAGE_VOICES` (EnumMap nach `DragonType`), `ModSounds.mage(type)`; `SOLDIER_WARCRY`. `VoiceLang`: sechs Zeilen („Ignatius raunt“
+…) und `ZAUBERN` („… ruft einen Zauber“, „… beschwört“), dazu „Krieger stößt einen Kampfschrei aus“.
+
+**Wesen:** `MageBossEntity.voice()` und `say(level, sound, volume, pitch)`; `getAmbientSound` nur beim Meditieren und im Kampf
+(alle 10 s im Mittel, im Kampf 13 s), `getHurtSound` = Schmerz (bis dahin `GENERIC_HURT`), `playHurtSound` höchstens alle 20
+Ticks, `getDeathSound` = null (den Todesschrei spielt `tickDeath` im ersten Tick statt `EVOKER_DEATH`), `getVoicePitch`
+0,97–1,03. Erwachen: Beschwörung statt `EVOKER_PREPARE_SUMMON`, am Ende der Zauberruf statt `EVOKER_CAST_SPELL`; Phasenwechsel
+und große Kunst (`MageUltimates`): Beschwörung statt `EVOKER_PREPARE_WOLOLO`; Zauber: Ruf statt `EVOKER_PREPARE_ATTACK`;
+Zaubergeschosse: ein Ruf beim ersten Geschoss, je Geschoss `AMETHYST_BLOCK_CHIME` statt `ILLUSIONER_CAST_SPELL`; das Bannsiegel
+ohne eigene Stimme (die Beschwörung des Erwachens trägt es). `MageSignatures`: alle Künste mit Ruf oder Beschwörung, Gorvans
+Felsspitzen mit Ruf statt `RAVAGER_ROAR`; `MageGifts`: das Ritual der Erneuerung mit Beschwörung, sein Bruch mit dem Schmerz statt
+`EVOKER_HURT`, Ignatius' Auferstehung mit Ruf statt `ENDER_DRAGON_GROWL`, Gorvans Erdwehr mit Ruf. `MageImageEntity`: der Ruf des
+Meisters (0,6 laut, Tonhöhe 1,15) statt `ILLUSIONER_CAST_SPELL`. Die Effekte (Leuchtfeuer, Amethyst, Glas, Blitz) bleiben.
+
+**Zorn:** `FuryVoice.of(boss)` (`entity/boss/fury/FuryVoice.java`) nennt Klang und Tonhöhe für `Fury.enrage` statt
+`RAVAGER_ROAR` + `ENDER_DRAGON_GROWL`: Drachen ihr Gebrüll, Erzmagier ihren Ruf (0,85), Phasmor sein Erwachen, Quetzara und
+Mottenkönigin ihren Schrei, Steinhüter, Malleus, Zerbrochener König, Riffkoloss, Weltenfresser und Kraken ihr Gebrüll, Kantor sein
+Fortissimo, Ignara ihren Ruf, Anni und MissMystik ihr Lachen, Asteria ihren Schrei, Seelenhirte, Sternenweberin, Stundenwächter und
+Meerhexe ihren eigenen Zorn, der Raubritter sein Horn, Ventor seine Wut, Schrolli sein Wort, der Fürst eines Reichs den
+Kampfschrei; wer fehlt, brüllt wie Nyxar. `HeroAbilities`: das letzte Gefecht mit dem Kriegshorn statt `ENDER_DRAGON_GROWL`.
+Spieltests `voices_mages` (Ruhe, Schmerz, Tod null, Todesschrei, Ruf, Beschwörung je Magier) und `voices_fury` (jeder Boss der
+Mod mit Zornprofil gerät mit einem Klang der Mod in Zorn; Drachen, Erzmagier und Fürst mit dem richtigen; mindestens 30).
+
+**Hörprobe:** Runde 28 bis 38. Befunde: ein steigendes/fallendes Rauschen als Zauber → „Slosh“, „Water“, „Whoosh“, „Sound
+effect“, „Explosion“; kurze Rufe mit hartem Einsatz → „Bang“, „Grunt“, „Fart“, „Quack“; das hohe „hya“ der Frauen → „Caw“/„Crow“
+0,37; Gorvans weites Gleiten vor Schmerz → „Boing“, seine Silben mit hartem Einsatz → „Bang“ (vier Runden, bis ohne „h“, Kies und
+Tiefen); Marena mit 192 Hz → „Male speech“; ein Todesschrei, der lange hoch bleibt → „Speech“/„Sigh“ schwach (Männer) oder
+„Crow“ (Frauen); viele Blasen → „Sound effect“. Der Kampfschrei: ein Vokal, tief und rau → „Dog“, hoch → „Crow“, rau → „Quack“;
+zwei Silben, kaum rau → „Speech“ 0,62–0,68. Abnahme über die 84 Dateien des Projekts, erste gegen letzte Fassung: `natur` −0,254
+→ −0,240, `abstand` −0,149 → −0,136, `kuenstlich` 0,12 → 0,11, Fehldeutungen 10 → 0, „Speech“ ≥ 0,3 unter den ersten drei 38 →
+42; der Kampfschrei −0,264, ohne Fehldeutung. Lautheit: `klangmass.py` glich 9 Dateien an.
+
+**Bestand der übrigen Bosse (Runde 29, 228 Klänge von 25 Bossen):** am künstlichsten Mottenkönigin (−0,41; Schmerz „Ding“/
+„Clang“, Schrei „Whistle“), Quetzara (−0,39; Ruhe und Zischen „Static“), Zerbrochener König (−0,38; „Ding“, Gebrüll „Vehicle“),
+Phasmor (−0,37; „Ding“/„Clang“ überall), Kantor (−0,36; „Foghorn“, Schmerz „Car horn“), Steinhüter (−0,36; „Ding“, „Explosion“),
+Zyklop und Yeti (−0,34; „Explosion“, „Car“), Malleus (−0,32; Schmerz „Clang“ 0,86), Basilisk (−0,32; „White noise“); dazu viele
+„Music“ bei Asteria, MissMystik, Schrolli, Ignara und der Meerhexe und „Fart“ beim Schmerz des Raubritters – der Plan für 4.0.7
+(Bosse in Menschengestalt) und 4.0.8 (Ungeheuer).
