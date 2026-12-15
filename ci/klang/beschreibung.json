@@ -2016,16 +2016,34 @@
    "a video game sound effect"
   ]
  },
- "dungeon_master_step1.ogg": {
-  "text": "footsteps",
+ "dungeon_master_laugh1.ogg": {
+  "text": "a man laughing a dirty laugh",
   "ziel": [
    "Chuckle, chortle",
    "Laughter",
    "Male speech, man speaking",
    "Grunt",
    "Groan",
-   "Humming",
-   "Walk, footsteps"
+   "Humming"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "dungeon_master_laugh2.ogg": {
+  "text": "a man laughing a dirty laugh",
+  "ziel": [
+   "Chuckle, chortle",
+   "Laughter",
+   "Male speech, man speaking",
+   "Grunt",
+   "Groan",
+   "Humming"
   ],
   "gegen": [
    "radio static",
