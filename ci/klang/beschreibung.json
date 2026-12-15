@@ -1,142 +1,14 @@
 {
- "earth_ambient1.ogg": {
-  "text": "a huge stone dragon breathing and growling softly",
-  "ziel": [
-   "Growling",
-   "Breathing",
-   "Snort",
-   "Animal",
-   "Roar"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "earth_ambient2.ogg": {
-  "text": "a huge stone dragon breathing and growling softly",
-  "ziel": [
-   "Growling",
-   "Breathing",
-   "Snort",
-   "Animal",
-   "Roar"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "earth_ambient3.ogg": {
-  "text": "a huge stone dragon breathing and growling softly",
-  "ziel": [
-   "Growling",
-   "Breathing",
-   "Snort",
-   "Animal",
-   "Roar"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "earth_ambient4.ogg": {
-  "text": "a huge stone dragon breathing and growling softly",
-  "ziel": [
-   "Growling",
-   "Breathing",
-   "Snort",
-   "Animal",
-   "Roar"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "earth_hurt1.ogg": {
-  "text": "a huge stone dragon roaring in pain",
-  "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Screaming"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "earth_hurt2.ogg": {
-  "text": "a huge stone dragon roaring in pain",
-  "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Screaming"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "earth_hurt3.ogg": {
-  "text": "a huge stone dragon roaring in pain",
-  "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Screaming"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
  "fire_ambient1.ogg": {
-  "text": "a huge fire-breathing dragon breathing and growling softly",
+  "text": "an old male wizard murmuring an incantation quietly",
   "ziel": [
-   "Growling",
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
    "Breathing",
-   "Snort",
-   "Animal",
-   "Roar"
+   "Chant",
+   "Male speech, man speaking"
   ],
   "gegen": [
    "radio static",
@@ -144,18 +16,20 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
  "fire_ambient2.ogg": {
-  "text": "a huge fire-breathing dragon breathing and growling softly",
+  "text": "an old male wizard murmuring an incantation quietly",
   "ziel": [
-   "Growling",
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
    "Breathing",
-   "Snort",
-   "Animal",
-   "Roar"
+   "Chant",
+   "Male speech, man speaking"
   ],
   "gegen": [
    "radio static",
@@ -163,18 +37,20 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
  "fire_ambient3.ogg": {
-  "text": "a huge fire-breathing dragon breathing and growling softly",
+  "text": "an old male wizard murmuring an incantation quietly",
   "ziel": [
-   "Growling",
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
    "Breathing",
-   "Snort",
-   "Animal",
-   "Roar"
+   "Chant",
+   "Male speech, man speaking"
   ],
   "gegen": [
    "radio static",
@@ -182,18 +58,20 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
  "fire_ambient4.ogg": {
-  "text": "a huge fire-breathing dragon breathing and growling softly",
+  "text": "an old male wizard murmuring an incantation quietly",
   "ziel": [
-   "Growling",
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
    "Breathing",
-   "Snort",
-   "Animal",
-   "Roar"
+   "Chant",
+   "Male speech, man speaking"
   ],
   "gegen": [
    "radio static",
@@ -201,17 +79,19 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
  "fire_hurt1.ogg": {
-  "text": "a huge fire-breathing dragon roaring in pain",
+  "text": "an old male wizard crying out in pain",
   "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Screaming"
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Male speech, man speaking"
   ],
   "gegen": [
    "radio static",
@@ -219,17 +99,19 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
  "fire_hurt2.ogg": {
-  "text": "a huge fire-breathing dragon roaring in pain",
+  "text": "an old male wizard crying out in pain",
   "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Screaming"
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Male speech, man speaking"
   ],
   "gegen": [
    "radio static",
@@ -237,17 +119,19 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
  "fire_hurt3.ogg": {
-  "text": "a huge fire-breathing dragon roaring in pain",
+  "text": "an old male wizard crying out in pain",
   "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Screaming"
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Male speech, man speaking"
   ],
   "gegen": [
    "radio static",
@@ -255,18 +139,18 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
- "ice_ambient1.ogg": {
-  "text": "a huge ice dragon breathing and growling softly",
+ "fire_death1.ogg": {
+  "text": "an old male wizard screaming as they die",
   "ziel": [
-   "Growling",
-   "Breathing",
-   "Snort",
-   "Animal",
-   "Roar"
+   "Screaming",
+   "Groan",
+   "Shout",
+   "Wail, moan",
+   "Male speech, man speaking"
   ],
   "gegen": [
    "radio static",
@@ -274,18 +158,18 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
- "ice_ambient2.ogg": {
-  "text": "a huge ice dragon breathing and growling softly",
+ "fire_death2.ogg": {
+  "text": "an old male wizard screaming as they die",
   "ziel": [
-   "Growling",
-   "Breathing",
-   "Snort",
-   "Animal",
-   "Roar"
+   "Screaming",
+   "Groan",
+   "Shout",
+   "Wail, moan",
+   "Male speech, man speaking"
   ],
   "gegen": [
    "radio static",
@@ -293,18 +177,18 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
- "ice_ambient3.ogg": {
-  "text": "a huge ice dragon breathing and growling softly",
+ "fire_cast1.ogg": {
+  "text": "an old male wizard shouting a battle cry as they cast a spell",
   "ziel": [
-   "Growling",
-   "Breathing",
-   "Snort",
-   "Animal",
-   "Roar"
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Male speech, man speaking"
   ],
   "gegen": [
    "radio static",
@@ -312,18 +196,18 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
- "ice_ambient4.ogg": {
-  "text": "a huge ice dragon breathing and growling softly",
+ "fire_cast2.ogg": {
+  "text": "an old male wizard shouting a battle cry as they cast a spell",
   "ziel": [
-   "Growling",
-   "Breathing",
-   "Snort",
-   "Animal",
-   "Roar"
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Male speech, man speaking"
   ],
   "gegen": [
    "radio static",
@@ -331,17 +215,18 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
- "ice_hurt1.ogg": {
-  "text": "a huge ice dragon roaring in pain",
+ "fire_cast3.ogg": {
+  "text": "an old male wizard shouting a battle cry as they cast a spell",
   "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Screaming"
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Male speech, man speaking"
   ],
   "gegen": [
    "radio static",
@@ -349,17 +234,19 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
- "ice_hurt2.ogg": {
-  "text": "a huge ice dragon roaring in pain",
+ "fire_chant1.ogg": {
+  "text": "an old male wizard chanting a spell and shouting",
   "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Screaming"
+   "Chant",
+   "Speech",
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Male speech, man speaking"
   ],
   "gegen": [
    "radio static",
@@ -367,17 +254,19 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
- "ice_hurt3.ogg": {
-  "text": "a huge ice dragon roaring in pain",
+ "fire_chant2.ogg": {
+  "text": "an old male wizard chanting a spell and shouting",
   "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Screaming"
+   "Chant",
+   "Speech",
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Male speech, man speaking"
   ],
   "gegen": [
    "radio static",
@@ -385,18 +274,20 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
  "lightning_ambient1.ogg": {
-  "text": "a huge storm dragon crackling with electricity breathing and growling softly",
+  "text": "a male wizard murmuring an incantation quietly",
   "ziel": [
-   "Growling",
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
    "Breathing",
-   "Snort",
-   "Animal",
-   "Roar"
+   "Chant",
+   "Male speech, man speaking"
   ],
   "gegen": [
    "radio static",
@@ -404,18 +295,20 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
  "lightning_ambient2.ogg": {
-  "text": "a huge storm dragon crackling with electricity breathing and growling softly",
+  "text": "a male wizard murmuring an incantation quietly",
   "ziel": [
-   "Growling",
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
    "Breathing",
-   "Snort",
-   "Animal",
-   "Roar"
+   "Chant",
+   "Male speech, man speaking"
   ],
   "gegen": [
    "radio static",
@@ -423,18 +316,20 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
  "lightning_ambient3.ogg": {
-  "text": "a huge storm dragon crackling with electricity breathing and growling softly",
+  "text": "a male wizard murmuring an incantation quietly",
   "ziel": [
-   "Growling",
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
    "Breathing",
-   "Snort",
-   "Animal",
-   "Roar"
+   "Chant",
+   "Male speech, man speaking"
   ],
   "gegen": [
    "radio static",
@@ -442,18 +337,20 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
  "lightning_ambient4.ogg": {
-  "text": "a huge storm dragon crackling with electricity breathing and growling softly",
+  "text": "a male wizard murmuring an incantation quietly",
   "ziel": [
-   "Growling",
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
    "Breathing",
-   "Snort",
-   "Animal",
-   "Roar"
+   "Chant",
+   "Male speech, man speaking"
   ],
   "gegen": [
    "radio static",
@@ -461,17 +358,19 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
  "lightning_hurt1.ogg": {
-  "text": "a huge storm dragon crackling with electricity roaring in pain",
+  "text": "a male wizard crying out in pain",
   "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Screaming"
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Male speech, man speaking"
   ],
   "gegen": [
    "radio static",
@@ -479,17 +378,19 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
  "lightning_hurt2.ogg": {
-  "text": "a huge storm dragon crackling with electricity roaring in pain",
+  "text": "a male wizard crying out in pain",
   "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Screaming"
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Male speech, man speaking"
   ],
   "gegen": [
    "radio static",
@@ -497,17 +398,19 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
  "lightning_hurt3.ogg": {
-  "text": "a huge storm dragon crackling with electricity roaring in pain",
+  "text": "a male wizard crying out in pain",
   "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Screaming"
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Male speech, man speaking"
   ],
   "gegen": [
    "radio static",
@@ -515,18 +418,713 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "lightning_death1.ogg": {
+  "text": "a male wizard screaming as they die",
+  "ziel": [
+   "Screaming",
+   "Groan",
+   "Shout",
+   "Wail, moan",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "lightning_death2.ogg": {
+  "text": "a male wizard screaming as they die",
+  "ziel": [
+   "Screaming",
+   "Groan",
+   "Shout",
+   "Wail, moan",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "lightning_cast1.ogg": {
+  "text": "a male wizard shouting a battle cry as they cast a spell",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "lightning_cast2.ogg": {
+  "text": "a male wizard shouting a battle cry as they cast a spell",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "lightning_cast3.ogg": {
+  "text": "a male wizard shouting a battle cry as they cast a spell",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "lightning_chant1.ogg": {
+  "text": "a male wizard chanting a spell and shouting",
+  "ziel": [
+   "Chant",
+   "Speech",
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "lightning_chant2.ogg": {
+  "text": "a male wizard chanting a spell and shouting",
+  "ziel": [
+   "Chant",
+   "Speech",
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "earth_ambient1.ogg": {
+  "text": "an old male wizard with a deep voice murmuring an incantation quietly",
+  "ziel": [
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
+   "Breathing",
+   "Chant",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "earth_ambient2.ogg": {
+  "text": "an old male wizard with a deep voice murmuring an incantation quietly",
+  "ziel": [
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
+   "Breathing",
+   "Chant",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "earth_ambient3.ogg": {
+  "text": "an old male wizard with a deep voice murmuring an incantation quietly",
+  "ziel": [
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
+   "Breathing",
+   "Chant",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "earth_ambient4.ogg": {
+  "text": "an old male wizard with a deep voice murmuring an incantation quietly",
+  "ziel": [
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
+   "Breathing",
+   "Chant",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "earth_hurt1.ogg": {
+  "text": "an old male wizard with a deep voice crying out in pain",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "earth_hurt2.ogg": {
+  "text": "an old male wizard with a deep voice crying out in pain",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "earth_hurt3.ogg": {
+  "text": "an old male wizard with a deep voice crying out in pain",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "earth_death1.ogg": {
+  "text": "an old male wizard with a deep voice screaming as they die",
+  "ziel": [
+   "Screaming",
+   "Groan",
+   "Shout",
+   "Wail, moan",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "earth_death2.ogg": {
+  "text": "an old male wizard with a deep voice screaming as they die",
+  "ziel": [
+   "Screaming",
+   "Groan",
+   "Shout",
+   "Wail, moan",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "earth_cast1.ogg": {
+  "text": "an old male wizard with a deep voice shouting a battle cry as they cast a spell",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "earth_cast2.ogg": {
+  "text": "an old male wizard with a deep voice shouting a battle cry as they cast a spell",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "earth_cast3.ogg": {
+  "text": "an old male wizard with a deep voice shouting a battle cry as they cast a spell",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "earth_chant1.ogg": {
+  "text": "an old male wizard with a deep voice chanting a spell and shouting",
+  "ziel": [
+   "Chant",
+   "Speech",
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "earth_chant2.ogg": {
+  "text": "an old male wizard with a deep voice chanting a spell and shouting",
+  "ziel": [
+   "Chant",
+   "Speech",
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "ice_ambient1.ogg": {
+  "text": "a female sorceress murmuring an incantation quietly",
+  "ziel": [
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
+   "Breathing",
+   "Chant",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "ice_ambient2.ogg": {
+  "text": "a female sorceress murmuring an incantation quietly",
+  "ziel": [
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
+   "Breathing",
+   "Chant",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "ice_ambient3.ogg": {
+  "text": "a female sorceress murmuring an incantation quietly",
+  "ziel": [
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
+   "Breathing",
+   "Chant",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "ice_ambient4.ogg": {
+  "text": "a female sorceress murmuring an incantation quietly",
+  "ziel": [
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
+   "Breathing",
+   "Chant",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "ice_hurt1.ogg": {
+  "text": "a female sorceress crying out in pain",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "ice_hurt2.ogg": {
+  "text": "a female sorceress crying out in pain",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "ice_hurt3.ogg": {
+  "text": "a female sorceress crying out in pain",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "ice_death1.ogg": {
+  "text": "a female sorceress screaming as they die",
+  "ziel": [
+   "Screaming",
+   "Groan",
+   "Shout",
+   "Wail, moan",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "ice_death2.ogg": {
+  "text": "a female sorceress screaming as they die",
+  "ziel": [
+   "Screaming",
+   "Groan",
+   "Shout",
+   "Wail, moan",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "ice_cast1.ogg": {
+  "text": "a female sorceress shouting a battle cry as they cast a spell",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "ice_cast2.ogg": {
+  "text": "a female sorceress shouting a battle cry as they cast a spell",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "ice_cast3.ogg": {
+  "text": "a female sorceress shouting a battle cry as they cast a spell",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "ice_chant1.ogg": {
+  "text": "a female sorceress chanting a spell and shouting",
+  "ziel": [
+   "Chant",
+   "Speech",
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "ice_chant2.ogg": {
+  "text": "a female sorceress chanting a spell and shouting",
+  "ziel": [
+   "Chant",
+   "Speech",
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
   ]
  },
  "nature_ambient1.ogg": {
-  "text": "a huge forest dragon breathing and growling softly",
+  "text": "a female druid murmuring an incantation quietly",
   "ziel": [
-   "Growling",
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
    "Breathing",
-   "Snort",
-   "Animal",
-   "Roar"
+   "Chant",
+   "Female speech, woman speaking"
   ],
   "gegen": [
    "radio static",
@@ -534,18 +1132,20 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
  "nature_ambient2.ogg": {
-  "text": "a huge forest dragon breathing and growling softly",
+  "text": "a female druid murmuring an incantation quietly",
   "ziel": [
-   "Growling",
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
    "Breathing",
-   "Snort",
-   "Animal",
-   "Roar"
+   "Chant",
+   "Female speech, woman speaking"
   ],
   "gegen": [
    "radio static",
@@ -553,18 +1153,20 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
  "nature_ambient3.ogg": {
-  "text": "a huge forest dragon breathing and growling softly",
+  "text": "a female druid murmuring an incantation quietly",
   "ziel": [
-   "Growling",
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
    "Breathing",
-   "Snort",
-   "Animal",
-   "Roar"
+   "Chant",
+   "Female speech, woman speaking"
   ],
   "gegen": [
    "radio static",
@@ -572,18 +1174,20 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
  "nature_ambient4.ogg": {
-  "text": "a huge forest dragon breathing and growling softly",
+  "text": "a female druid murmuring an incantation quietly",
   "ziel": [
-   "Growling",
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
    "Breathing",
-   "Snort",
-   "Animal",
-   "Roar"
+   "Chant",
+   "Female speech, woman speaking"
   ],
   "gegen": [
    "radio static",
@@ -591,17 +1195,19 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
  "nature_hurt1.ogg": {
-  "text": "a huge forest dragon roaring in pain",
+  "text": "a female druid crying out in pain",
   "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Screaming"
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Female speech, woman speaking"
   ],
   "gegen": [
    "radio static",
@@ -609,17 +1215,19 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
  "nature_hurt2.ogg": {
-  "text": "a huge forest dragon roaring in pain",
+  "text": "a female druid crying out in pain",
   "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Screaming"
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Female speech, woman speaking"
   ],
   "gegen": [
    "radio static",
@@ -627,111 +1235,19 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
  "nature_hurt3.ogg": {
-  "text": "a huge forest dragon roaring in pain",
+  "text": "a female druid crying out in pain",
   "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Screaming"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "shadow_ambient1.ogg": {
-  "text": "a huge shadow dragon breathing and growling softly",
-  "ziel": [
-   "Growling",
-   "Breathing",
-   "Snort",
-   "Animal",
-   "Roar"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "shadow_ambient2.ogg": {
-  "text": "a huge shadow dragon breathing and growling softly",
-  "ziel": [
-   "Growling",
-   "Breathing",
-   "Snort",
-   "Animal",
-   "Roar"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "shadow_ambient3.ogg": {
-  "text": "a huge shadow dragon breathing and growling softly",
-  "ziel": [
-   "Growling",
-   "Breathing",
-   "Snort",
-   "Animal",
-   "Roar"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "shadow_ambient4.ogg": {
-  "text": "a huge shadow dragon breathing and growling softly",
-  "ziel": [
-   "Growling",
-   "Breathing",
-   "Snort",
-   "Animal",
-   "Roar"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping",
-   "a car engine revving"
-  ]
- },
- "shadow_death1.ogg": {
-  "text": "a huge shadow dragon's dying roar",
-  "ziel": [
-   "Roar",
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
    "Groan",
-   "Animal",
-   "Growling"
+   "Female speech, woman speaking"
   ],
   "gegen": [
    "radio static",
@@ -739,17 +1255,18 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
- "shadow_death2.ogg": {
-  "text": "a huge shadow dragon's dying roar",
+ "nature_death1.ogg": {
+  "text": "a female druid screaming as they die",
   "ziel": [
-   "Roar",
+   "Screaming",
    "Groan",
-   "Animal",
-   "Growling"
+   "Shout",
+   "Wail, moan",
+   "Female speech, woman speaking"
   ],
   "gegen": [
    "radio static",
@@ -757,17 +1274,18 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
- "shadow_hurt1.ogg": {
-  "text": "a huge shadow dragon roaring in pain",
+ "nature_death2.ogg": {
+  "text": "a female druid screaming as they die",
   "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Screaming"
+   "Screaming",
+   "Groan",
+   "Shout",
+   "Wail, moan",
+   "Female speech, woman speaking"
   ],
   "gegen": [
    "radio static",
@@ -775,17 +1293,18 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
- "shadow_hurt2.ogg": {
-  "text": "a huge shadow dragon roaring in pain",
+ "nature_cast1.ogg": {
+  "text": "a female druid shouting a battle cry as they cast a spell",
   "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Screaming"
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Female speech, woman speaking"
   ],
   "gegen": [
    "radio static",
@@ -793,17 +1312,18 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
- "shadow_hurt3.ogg": {
-  "text": "a huge shadow dragon roaring in pain",
+ "nature_cast2.ogg": {
+  "text": "a female druid shouting a battle cry as they cast a spell",
   "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Screaming"
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Female speech, woman speaking"
   ],
   "gegen": [
    "radio static",
@@ -811,18 +1331,18 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
- "shadow_roar1.ogg": {
-  "text": "a huge shadow dragon roaring loudly",
+ "nature_cast3.ogg": {
+  "text": "a female druid shouting a battle cry as they cast a spell",
   "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Wild animals",
-   "Roaring cats (lions, tigers)"
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Female speech, woman speaking"
   ],
   "gegen": [
    "radio static",
@@ -830,18 +1350,19 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
- "shadow_roar2.ogg": {
-  "text": "a huge shadow dragon roaring loudly",
+ "nature_chant1.ogg": {
+  "text": "a female druid chanting a spell and shouting",
   "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Wild animals",
-   "Roaring cats (lions, tigers)"
+   "Chant",
+   "Speech",
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Female speech, woman speaking"
   ],
   "gegen": [
    "radio static",
@@ -849,18 +1370,19 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
- "shadow_roar3.ogg": {
-  "text": "a huge shadow dragon roaring loudly",
+ "nature_chant2.ogg": {
+  "text": "a female druid chanting a spell and shouting",
   "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Wild animals",
-   "Roaring cats (lions, tigers)"
+   "Chant",
+   "Speech",
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Female speech, woman speaking"
   ],
   "gegen": [
    "radio static",
@@ -868,19 +1390,20 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
  "water_ambient1.ogg": {
-  "text": "a huge sea dragon breathing and growling softly",
+  "text": "a female sorceress murmuring an incantation quietly",
   "ziel": [
-   "Growling",
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
    "Breathing",
-   "Snort",
-   "Animal",
-   "Roar",
-   "Whale vocalization"
+   "Chant",
+   "Female speech, woman speaking"
   ],
   "gegen": [
    "radio static",
@@ -888,19 +1411,20 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
  "water_ambient2.ogg": {
-  "text": "a huge sea dragon breathing and growling softly",
+  "text": "a female sorceress murmuring an incantation quietly",
   "ziel": [
-   "Growling",
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
    "Breathing",
-   "Snort",
-   "Animal",
-   "Roar",
-   "Whale vocalization"
+   "Chant",
+   "Female speech, woman speaking"
   ],
   "gegen": [
    "radio static",
@@ -908,19 +1432,20 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
  "water_ambient3.ogg": {
-  "text": "a huge sea dragon breathing and growling softly",
+  "text": "a female sorceress murmuring an incantation quietly",
   "ziel": [
-   "Growling",
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
    "Breathing",
-   "Snort",
-   "Animal",
-   "Roar",
-   "Whale vocalization"
+   "Chant",
+   "Female speech, woman speaking"
   ],
   "gegen": [
    "radio static",
@@ -928,19 +1453,20 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
  "water_ambient4.ogg": {
-  "text": "a huge sea dragon breathing and growling softly",
+  "text": "a female sorceress murmuring an incantation quietly",
   "ziel": [
-   "Growling",
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
    "Breathing",
-   "Snort",
-   "Animal",
-   "Roar",
-   "Whale vocalization"
+   "Chant",
+   "Female speech, woman speaking"
   ],
   "gegen": [
    "radio static",
@@ -948,17 +1474,19 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
  "water_hurt1.ogg": {
-  "text": "a huge sea dragon roaring in pain",
+  "text": "a female sorceress crying out in pain",
   "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Screaming"
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Female speech, woman speaking"
   ],
   "gegen": [
    "radio static",
@@ -966,17 +1494,19 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
  "water_hurt2.ogg": {
-  "text": "a huge sea dragon roaring in pain",
+  "text": "a female sorceress crying out in pain",
   "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Screaming"
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Female speech, woman speaking"
   ],
   "gegen": [
    "radio static",
@@ -984,17 +1514,19 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
   ]
  },
  "water_hurt3.ogg": {
-  "text": "a huge sea dragon roaring in pain",
+  "text": "a female sorceress crying out in pain",
   "ziel": [
-   "Roar",
-   "Growling",
-   "Animal",
-   "Screaming"
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Female speech, woman speaking"
   ],
   "gegen": [
    "radio static",
@@ -1002,8 +1534,143 @@
    "a synthesizer",
    "a video game sound effect",
    "a robot voice",
-   "a person burping",
-   "a car engine revving"
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "water_death1.ogg": {
+  "text": "a female sorceress screaming as they die",
+  "ziel": [
+   "Screaming",
+   "Groan",
+   "Shout",
+   "Wail, moan",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "water_death2.ogg": {
+  "text": "a female sorceress screaming as they die",
+  "ziel": [
+   "Screaming",
+   "Groan",
+   "Shout",
+   "Wail, moan",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "water_cast1.ogg": {
+  "text": "a female sorceress shouting a battle cry as they cast a spell",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "water_cast2.ogg": {
+  "text": "a female sorceress shouting a battle cry as they cast a spell",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "water_cast3.ogg": {
+  "text": "a female sorceress shouting a battle cry as they cast a spell",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "water_chant1.ogg": {
+  "text": "a female sorceress chanting a spell and shouting",
+  "ziel": [
+   "Chant",
+   "Speech",
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "water_chant2.ogg": {
+  "text": "a female sorceress chanting a spell and shouting",
+  "ziel": [
+   "Chant",
+   "Speech",
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
   ]
  }
 }
