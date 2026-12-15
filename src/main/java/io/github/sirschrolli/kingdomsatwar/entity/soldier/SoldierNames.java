@@ -20,4 +20,9 @@ public final class SoldierNames {
         List<String> names = feminine ? FEMININE : MASCULINE;
         return names.get(random.nextInt(names.size()));
     }
+
+    /** Ob der Name einer Frau gehört (für die Stimme, seit 4.0.4). */
+    public static boolean isFeminine(String name) {
+        return FEMININE.contains(name);
+    }
 }

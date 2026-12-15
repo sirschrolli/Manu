@@ -45,14 +45,24 @@ public interface CoinTrader {
         return TradeFace.HUMAN;
     }
 
-    /** Der Laut beim Öffnen des Handelsfensters. */
-    default net.minecraft.sounds.SoundEvent openSound() {
-        return net.minecraft.sounds.SoundEvents.VILLAGER_TRADE;
+    /** Ob eine Frau handelt (für die Stimme; seit 4.0.4 sprechen Händler mit eigenen Menschenstimmen statt mit dem „Hrm“ von Minecraft). */
+    default boolean feminineVoice() {
+        return false;
     }
 
-    /** Der Laut nach einem Handel. */
+    /** Der Laut beim Öffnen des Handelsfensters: ein „hm?“ oder „mh-hm“. */
+    default net.minecraft.sounds.SoundEvent openSound() {
+        return io.github.sirschrolli.kingdomsatwar.registry.ModSounds.human(this.feminineVoice()).ambient().get();
+    }
+
+    /** Der Laut nach einem Handel: ein zufriedenes „aha“. */
     default net.minecraft.sounds.SoundEvent agreeSound() {
-        return net.minecraft.sounds.SoundEvents.VILLAGER_YES;
+        return io.github.sirschrolli.kingdomsatwar.registry.ModSounds.humanYes(this.feminineVoice());
+    }
+
+    /** Der Laut, wenn ein Angebot nicht geht (zu wenig Münzen, ausverkauft): ein „mm-mm“. */
+    default net.minecraft.sounds.SoundEvent refuseSound() {
+        return io.github.sirschrolli.kingdomsatwar.registry.ModSounds.humanNo(this.feminineVoice());
     }
 
     /** Übersetzungsschlüssel des Berufs. */

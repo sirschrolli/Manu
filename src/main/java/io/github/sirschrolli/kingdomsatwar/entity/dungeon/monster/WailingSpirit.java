@@ -117,8 +117,8 @@ public class WailingSpirit extends DungeonMonster {
             level.sendParticles(ParticleTypes.SCULK_SOUL, this.getX(), this.getY(0.8), this.getZ(), 12, 0.6 + k * 0.8, 0.4, 0.6 + k * 0.8, 0.02);
         }
         level.sendParticles(ParticleTypes.SONIC_BOOM, this.getX(), this.getY(0.8), this.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
-        this.playSound(SoundEvents.GHAST_SCREAM, 2.0f, 0.5f);
-        this.playSound(SoundEvents.SOUL_ESCAPE.value(), 2.0f, 0.6f);
+        this.playSound(io.github.sirschrolli.kingdomsatwar.registry.ModSounds.WAILING_SPIRIT_WAIL.get(), 2.2f, 1.0f);
+        this.playSound(SoundEvents.SOUL_ESCAPE.value(), 1.6f, 0.6f);
     }
 
     /** Lebensentzug: ein kalter Griff, der ihr das Leben des Opfers zuführt. */
@@ -157,23 +157,24 @@ public class WailingSpirit extends DungeonMonster {
         return false;
     }
 
+    /** Seit 4.0.4 eine eigene Stimme: leises Klagen und Seufzen, ein gehauchtes „ooh“ – statt der Laute der Plagegeister. */
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.SOUL_ESCAPE.value();
+        return io.github.sirschrolli.kingdomsatwar.registry.ModSounds.WAILING_SPIRIT.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.VEX_HURT;
+        return io.github.sirschrolli.kingdomsatwar.registry.ModSounds.WAILING_SPIRIT.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.VEX_DEATH;
+        return io.github.sirschrolli.kingdomsatwar.registry.ModSounds.WAILING_SPIRIT.death().get();
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.55f + this.random.nextFloat() * 0.1f;
+        return 0.96f + this.random.nextFloat() * 0.08f;
     }
 }

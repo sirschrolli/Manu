@@ -2,12 +2,15 @@ package io.github.sirschrolli.kingdomsatwar.entity.miniboss;
 
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.BossEvent;
@@ -34,6 +37,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
@@ -234,21 +238,49 @@ public class GhostCaptainEntity extends Drowned implements MiniBoss {
         this.core.load(input);
     }
 
+    // seit 4.0.4 eine eigene Stimme: ein gurgelndes Grollen, ein Seemannsruf, schwere nasse Stiefel – statt der des Ertrunkenen
+
+    @Override
+    protected @Nullable SoundEvent getAmbientSound() {
+        return this.isAwake() ? ModSounds.GHOST_CAPTAIN.ambient().get() : null;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return ModSounds.GHOST_CAPTAIN.hurt().get();
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return ModSounds.GHOST_CAPTAIN.death().get();
+    }
+
+    @Override
+    protected SoundEvent getStepSound() {
+        return ModSounds.GHOST_CAPTAIN.step().get();
+    }
+
+    @Override
+    protected void playStepSound(BlockPos pos, BlockState state) {
+        this.playSound(this.getStepSound(), 0.5f, 1.0f);
+    }
+
     @Override
     public float getVoicePitch() {
-        return 0.6f + this.random.nextFloat() * 0.08f;
+        return 0.96f + this.random.nextFloat() * 0.08f;
     }
 
     @Override
     public void onWake(ServerLevel level, @Nullable LivingEntity cause) {
-        this.core.sound(SoundEvents.DROWNED_AMBIENT_WATER, 2.6f, 0.5f);
+        this.core.sound(ModSounds.GHOST_CAPTAIN.ambient().get(), 2.6f, 0.92f);
         this.core.sound(SoundEvents.BELL_BLOCK, 2.0f, 0.5f);
         level.sendParticles(ParticleTypes.BUBBLE_COLUMN_UP, this.getX(), this.getY(0.3), this.getZ(), 60, 1.0, 0.5, 1.0, 0.1);
     }
 
     @Override
     public void onEnrage(ServerLevel level) {
-        this.core.sound(SoundEvents.ELDER_GUARDIAN_CURSE, 1.4f, 0.8f);
+        this.core.sound(ModSounds.GHOST_CAPTAIN.hurt().get(), 2.4f, 0.85f);
+        this.core.sound(SoundEvents.ELDER_GUARDIAN_CURSE, 1.2f, 0.8f);
         level.sendParticles(ParticleTypes.BUBBLE, this.getX(), this.getY(0.5), this.getZ(), 120, 1.2, 1.2, 1.2, 0.2);
         var speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {

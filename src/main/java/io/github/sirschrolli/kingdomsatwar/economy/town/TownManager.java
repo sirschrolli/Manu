@@ -268,7 +268,8 @@ public final class TownManager {
         level.addFreshEntity(citizen);
         assignHomes(level, town);
         level.sendParticles(ParticleTypes.HAPPY_VILLAGER, spot.x, spot.y + 1.0, spot.z, 14, 0.4, 0.6, 0.4, 0.0);
-        level.playSound(null, spot.x, spot.y, spot.z, SoundEvents.VILLAGER_CELEBRATE, SoundSource.NEUTRAL, 0.8f, 1.0f);
+        level.playSound(null, spot.x, spot.y, spot.z, io.github.sirschrolli.kingdomsatwar.registry.ModSounds.humanYes(citizen.isFeminine()),
+                SoundSource.NEUTRAL, 0.8f, 1.05f);
         Towns.of(level.getServer()).save(level.getServer());
         return citizen;
     }

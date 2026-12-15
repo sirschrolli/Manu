@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.mirror;
 
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.UUIDUtil;
@@ -213,7 +214,7 @@ public class MirrorImageEntity extends Monster implements RangedAttackMob, Cross
             // es verblasst: ein Klirren, ein paar Splitter, fort
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.GLASS.defaultBlockState()), this.getX(), this.getY(0.5),
                     this.getZ(), 30, 0.3, 0.7, 0.3, 0.08);
-            level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0f, 1.4f);
+            level.playSound(null, this.getX(), this.getY(), this.getZ(), ModSounds.MIRROR_IMAGE_DEATH.get(), SoundSource.PLAYERS, 0.7f, 1.4f);
             this.discard();
             return;
         }
@@ -322,7 +323,7 @@ public class MirrorImageEntity extends Monster implements RangedAttackMob, Cross
         if (!(source.getEntity() instanceof Player)) {
             return;
         }
-        level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.HOSTILE, 1.0f, 1.6f);
+        level.playSound(null, this.getX(), this.getY(), this.getZ(), ModSounds.MIRROR_IMAGE_HURT.get(), SoundSource.HOSTILE, 0.8f, 1.5f);
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.GLASS.defaultBlockState()), this.getX(), this.getY(0.6),
                 this.getZ(), 8, 0.25, 0.4, 0.25, 0.05);
         if (source.getEntity() instanceof ServerPlayer player && this.tickCount - this.lastHint >= 30) {
@@ -341,19 +342,19 @@ public class MirrorImageEntity extends Monster implements RangedAttackMob, Cross
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.GLASS.defaultBlockState()), this.getX(), this.getY(0.5),
                     this.getZ(), 60, 0.35, 0.8, 0.35, 0.1);
             level.sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY(0.5), this.getZ(), 16, 0.3, 0.7, 0.3, 0.05);
-            level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 1.2f, 0.8f);
+            // das Zerspringen selbst ist der Todeslaut (seit 4.0.4 ein eigener)
             MirrorWorlds.imageGone(level, this);
         }
     }
 
     @Override
     protected @Nullable SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.AMETHYST_BLOCK_BREAK;
+        return ModSounds.MIRROR_IMAGE_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.GLASS_BREAK;
+        return ModSounds.MIRROR_IMAGE_DEATH.get();
     }
 
     @Override

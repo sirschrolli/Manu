@@ -8,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import org.jspecify.annotations.Nullable;
@@ -30,7 +29,8 @@ public final class VillageRumors {
         Component line = line(player.level(), villager, villager.getRandom());
         player.sendSystemMessage(Component.translatable("message.kingdomsatwar.villager.says", villager.describe().copy().withStyle(ChatFormatting.GOLD),
                 line.copy().withStyle(ChatFormatting.WHITE)));
-        villager.level().playSound(null, villager.getX(), villager.getY(), villager.getZ(), SoundEvents.VILLAGER_AMBIENT, SoundSource.NEUTRAL, 0.5f,
+        villager.level().playSound(null, villager.getX(), villager.getY(), villager.getZ(),
+                io.github.sirschrolli.kingdomsatwar.registry.ModSounds.human(villager.isFeminine()).ambient().get(), SoundSource.NEUTRAL, 0.6f,
                 villager.getVoicePitch());
     }
 

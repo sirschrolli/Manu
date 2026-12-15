@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.shadow;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -10,7 +11,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
@@ -166,21 +166,21 @@ public class ShadeStalkerEntity extends Monster {
                 && checkMobSpawnRules(type, level, reason, pos, random);
     }
 
-    // ------------------------------------------------------------------ Geräusche
+    // ------------------------------------------------------------------ Geräusche (seit 4.0.4 eigene: Atmen und Wispern aus dem Dunkel)
 
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        return SoundEvents.ENDERMAN_AMBIENT;
+        return ModSounds.SHADE_STALKER.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.ENDERMAN_HURT;
+        return ModSounds.SHADE_STALKER.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.ENDERMAN_DEATH;
+        return ModSounds.SHADE_STALKER.death().get();
     }
 
     @Override
@@ -190,6 +190,6 @@ public class ShadeStalkerEntity extends Monster {
 
     @Override
     public float getVoicePitch() {
-        return 0.55f + (this.random.nextFloat() - 0.5f) * 0.1f;
+        return 1.0f + (this.random.nextFloat() - 0.5f) * 0.1f;
     }
 }

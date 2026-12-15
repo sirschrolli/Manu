@@ -76,6 +76,26 @@ final class VoiceLang {
                     "Gartenhüter schreitet"},
             // seine Ruhe (Zirpen) hat schon einen Untertitel von der Sternenweberin
             {"star_spiderling", "Star Spiderling", "Sternspinnling", "", "", "Star Spiderling scuttles", "Sternspinnling krabbelt"},
+            // seit 4.0.4: Menschen und Wesen der Nacht (Soldaten und Banditen haben ihre Untertitel schon seit langem)
+            {"human_male", "Man", "Mann", "Man murmurs", "Mann murmelt", "", ""},
+            {"human_female", "Woman", "Frau", "Woman murmurs", "Frau murmelt", "", ""},
+            {"vampire", "Vampire", "Vampir", "Vampire chuckles softly", "Vampir lacht leise", "", ""},
+            {"necromancer", "Malachor", "Malachor", "Malachor mutters", "Malachor raunt", "", ""},
+            {"shadow_archivist", "Shadow Archivist", "Schattenarchivar", "Shadow Archivist whispers", "Schattenarchivar flüstert", "", ""},
+            {"shade_stalker", "Shade Stalker", "Schattenpirscher", "Shade Stalker breathes", "Schattenpirscher atmet", "", ""},
+            {"wailing_spirit", "Wailing Spirit", "Klagegeist", "Wailing Spirit moans", "Klagegeist klagt", "", ""},
+            {"ghost_captain", "Captain Blacktide", "Kapitän Schwarzflut", "Captain Blacktide gurgles", "Kapitän Schwarzflut gurgelt",
+                    "Wet boots stomp", "Nasse Stiefel stapfen"},
+            {"umbrer", "Umbrer", "Umbrer", "Umbrer whispers", "Umbrer flüstert", "", ""},
+            {"goblin", "Goblin", "Goblin", "Goblin chatters", "Goblin schnattert", "", ""},
+    };
+
+    /** Wer außerdem zustimmt und ablehnt (seit 4.0.4): name, Name (en), Name (de). */
+    private static final String[][] HAENDLER = {
+            {"human_male", "Man", "Mann"},
+            {"human_female", "Woman", "Frau"},
+            {"umbrer", "Umbrer", "Umbrer"},
+            {"goblin", "Goblin", "Goblin"},
     };
 
     static void register(HeroLang.Text text) {
@@ -95,5 +115,16 @@ final class VoiceLang {
         text.add("subtitles.kingdomsatwar.entity.minotaur.snore", "Asterion snores", "Asterion schnarcht");
         text.add("subtitles.kingdomsatwar.entity.jackal_warden.howl", "Jackal Warden howls", "Schakalwächter heult");
         text.add("subtitles.kingdomsatwar.entity.chorus_warden.scream", "Chorus Warden screams", "Gartenhüter schreit");
+        // 4.0.4
+        for (String[] h : HAENDLER) {
+            String p = "subtitles.kingdomsatwar.entity." + h[0] + ".";
+            text.add(p + "yes", h[1] + " agrees", h[2] + " stimmt zu");
+            text.add(p + "no", h[1] + " disagrees", h[2] + " lehnt ab");
+        }
+        text.add("subtitles.kingdomsatwar.entity.necromancer.laugh", "Malachor laughs", "Malachor lacht");
+        text.add("subtitles.kingdomsatwar.entity.wailing_spirit.wail", "Wailing Spirit wails", "Klagegeist schreit");
+        text.add("subtitles.kingdomsatwar.entity.village_ghost.ambient", "Ghost sighs", "Geist seufzt");
+        text.add("subtitles.kingdomsatwar.entity.mirror_image.hurt", "Mirror Image cracks", "Spiegelbild bekommt einen Riss");
+        text.add("subtitles.kingdomsatwar.entity.mirror_image.death", "Mirror Image shatters", "Spiegelbild zerspringt");
     }
 }

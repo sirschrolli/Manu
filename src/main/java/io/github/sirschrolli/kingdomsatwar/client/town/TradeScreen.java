@@ -111,7 +111,10 @@ public class TradeScreen extends Screen implements UiTheme.ParchmentStyle {
                 this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
                 net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new TradePayload(this.data.entity(), index));
             } else {
-                this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.VILLAGER_NO, 1.0f));
+                // seit 4.0.4 mit der Stimme des Händlers (Mann, Frau, Kobold, Vampir …)
+                Entity e = this.minecraft.level == null ? null : this.minecraft.level.getEntity(this.data.entity());
+                this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(e instanceof CoinTrader trader ? trader.refuseSound()
+                        : SoundEvents.VILLAGER_NO, e instanceof net.minecraft.world.entity.LivingEntity living ? living.getVoicePitch() : 1.0f));
             }
             return true;
         }

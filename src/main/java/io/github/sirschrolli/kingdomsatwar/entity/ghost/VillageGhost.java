@@ -223,7 +223,8 @@ public class VillageGhost extends PathfinderMob {
 
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        return this.shown() ? SoundEvents.SOUL_ESCAPE.value() : null;
+        // seit 4.0.4 ein eigenes, leises Seufzen statt des Seelenhauchs
+        return this.shown() ? io.github.sirschrolli.kingdomsatwar.registry.ModSounds.VILLAGE_GHOST_SIGH.get() : null;
     }
 
     @Override
@@ -238,7 +239,7 @@ public class VillageGhost extends PathfinderMob {
 
     @Override
     public float getVoicePitch() {
-        return 0.55f + this.random.nextFloat() * 0.15f;
+        return 0.92f + this.random.nextFloat() * 0.12f;
     }
 
     @Override
@@ -376,7 +377,8 @@ public class VillageGhost extends PathfinderMob {
         for (ServerPlayer player : this.listeners(level, HEAR_RANGE)) {
             player.sendSystemMessage(message);
         }
-        level.playSound(null, this.getX(), this.getY() + 1.0, this.getZ(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.NEUTRAL, 1.0f, pitch);
+        level.playSound(null, this.getX(), this.getY() + 1.0, this.getZ(), io.github.sirschrolli.kingdomsatwar.registry.ModSounds.VILLAGE_GHOST_SIGH.get(),
+                SoundSource.NEUTRAL, 0.9f, 0.9f + (pitch - 0.7f) * 0.4f);
     }
 
     /** Wer seine Geschichte zu Ende gehört hat (wer noch in Hörweite ist), hat diesen Geist gehört. */

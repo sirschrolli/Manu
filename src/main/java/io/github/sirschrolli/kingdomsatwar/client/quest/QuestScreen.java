@@ -15,6 +15,7 @@ import io.github.sirschrolli.kingdomsatwar.quest.QuestChain;
 import io.github.sirschrolli.kingdomsatwar.quest.QuestChains;
 import io.github.sirschrolli.kingdomsatwar.quest.QuestTemplate;
 import io.github.sirschrolli.kingdomsatwar.quest.Quests;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -164,7 +165,9 @@ public class QuestScreen extends Screen implements UiTheme.ParchmentStyle {
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         for (Hotspot spot : this.hotspots) {
             if (event.x() >= spot.x() && event.x() < spot.x() + spot.w() && event.y() >= spot.y() && event.y() < spot.y() + spot.h()) {
+                Entity e = this.minecraft.level == null ? null : this.minecraft.level.getEntity(this.data.entity());
                 this.minecraft.getSoundManager().play(spot.active() ? SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f)
+                        : e instanceof GuildHerald herald ? SimpleSoundInstance.forUI(ModSounds.humanNo(herald.isFeminine()), herald.getVoicePitch())
                         : SimpleSoundInstance.forUI(SoundEvents.VILLAGER_NO, 1.0f));
                 if (spot.active()) {
                     spot.action().run();

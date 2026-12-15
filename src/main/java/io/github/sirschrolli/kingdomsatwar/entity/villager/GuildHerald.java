@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.villager;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.economy.town.TownNames;
 import io.github.sirschrolli.kingdomsatwar.quest.Quests;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -153,7 +154,7 @@ public class GuildHerald extends PathfinderMob {
                 // für Vampire hat der Herold keine Aufträge (seit 2.1)
                 server.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.kingdomsatwar.herald.vampire", this.getName())
                         .withStyle(net.minecraft.ChatFormatting.DARK_RED));
-                this.playSound(SoundEvents.VILLAGER_NO, 1.0f, 0.9f);
+                this.playSound(ModSounds.humanNo(this.isFeminine()), 1.0f, this.getVoicePitch());
                 return InteractionResult.SUCCESS;
             }
             this.playSound(SoundEvents.BOOK_PAGE_TURN, 0.8f, 1.0f);
@@ -188,12 +189,18 @@ public class GuildHerald extends PathfinderMob {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.VILLAGER_HURT;
+        return ModSounds.human(this.isFeminine()).hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.VILLAGER_DEATH;
+        return ModSounds.human(this.isFeminine()).death().get();
+    }
+
+    /** Seit 4.0.4 eine eigene Menschenstimme (Herold oder Heroldin). */
+    @Override
+    public float getVoicePitch() {
+        return 0.94f + ((this.getUUID().hashCode() & 0xff) / 255.0f) * 0.12f;
     }
 
     // =====================================================================================

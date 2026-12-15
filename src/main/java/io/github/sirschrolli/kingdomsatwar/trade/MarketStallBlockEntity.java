@@ -301,7 +301,9 @@ public class MarketStallBlockEntity extends BlockEntity implements WorldlyContai
         if (customer != null) {
             customer.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
             level.playSound(null, customer.getX(), customer.getY(), customer.getZ(),
-                    customer instanceof VillagerEntity ? SoundEvents.VILLAGER_YES : SoundEvents.VILLAGER_TRADE, SoundSource.NEUTRAL, 0.6f, 1.1f);
+                    io.github.sirschrolli.kingdomsatwar.registry.ModSounds.humanYes(customer instanceof VillagerEntity villager ? villager.isFeminine()
+                            : customer instanceof CitizenEntity citizen && citizen.isFeminine()),
+                    SoundSource.NEUTRAL, 0.6f, 1.05f);
             level.sendParticles(ParticleTypes.HAPPY_VILLAGER, customer.getX(), customer.getEyeY() + 0.4, customer.getZ(), 4, 0.25, 0.15, 0.25, 0.0);
         }
         // Fortschritte für den Besitzer (wenn er gerade da ist)

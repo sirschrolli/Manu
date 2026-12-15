@@ -1,12 +1,12 @@
 package io.github.sirschrolli.kingdomsatwar.entity.umbrer;
 
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import io.github.sirschrolli.kingdomsatwar.registry.ModTags;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -158,23 +158,24 @@ public class UmbrerGuardEntity extends PathfinderMob implements UmbrerLike {
         this.angerTicks = input.getIntOr("anger", 0);
     }
 
+    /** Seit 4.0.4 die Stimme der Umbrer, tiefer gestimmt. */
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.WANDERING_TRADER_AMBIENT;
+        return ModSounds.UMBRER.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.WANDERING_TRADER_HURT;
+        return ModSounds.UMBRER.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.WANDERING_TRADER_DEATH;
+        return ModSounds.UMBRER.death().get();
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.62f + this.random.nextFloat() * 0.08f;
+        return 0.82f + this.random.nextFloat() * 0.06f;
     }
 }

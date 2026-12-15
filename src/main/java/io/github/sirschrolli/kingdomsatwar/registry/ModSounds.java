@@ -861,6 +861,48 @@ public final class ModSounds {
     public static final Voice STAR_SPIDERLING = new Voice("star_spiderling", STAR_WEAVER_SPIDERLING, register("entity.star_spiderling.hurt"),
             register("entity.star_spiderling.death"), register("entity.star_spiderling.step"));
 
+    // ---------------------------------------------------------------- Eigene Stimmen (4.0.4): Menschen und Wesen der Nacht
+    // (tools/audio/folk_voices.py) – Menschen ohne eigenen Schritt (sie klingen nach dem Boden); Soldaten und Banditen seit 4.0.4
+    // mit eigenen Stimmen in entity.soldier.hurt/death und entity.bandit.* (bis dahin Verweise auf Minecraft)
+    public static final Voice HUMAN_MALE = voice("human_male", false);
+    public static final DeferredHolder<SoundEvent, SoundEvent> HUMAN_MALE_YES = register("entity.human_male.yes");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HUMAN_MALE_NO = register("entity.human_male.no");
+    public static final Voice HUMAN_FEMALE = voice("human_female", false);
+    public static final DeferredHolder<SoundEvent, SoundEvent> HUMAN_FEMALE_YES = register("entity.human_female.yes");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HUMAN_FEMALE_NO = register("entity.human_female.no");
+    public static final Voice VAMPIRE = voice("vampire", false);
+    public static final Voice NECROMANCER = voice("necromancer", false);
+    public static final DeferredHolder<SoundEvent, SoundEvent> NECROMANCER_LAUGH = register("entity.necromancer.laugh");
+    public static final Voice SHADOW_ARCHIVIST = voice("shadow_archivist", false);
+    public static final Voice SHADE_STALKER = voice("shade_stalker", false);
+    public static final Voice WAILING_SPIRIT = voice("wailing_spirit", false);
+    public static final DeferredHolder<SoundEvent, SoundEvent> WAILING_SPIRIT_WAIL = register("entity.wailing_spirit.wail");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VILLAGE_GHOST_SIGH = register("entity.village_ghost.ambient");
+    public static final Voice GHOST_CAPTAIN = voice("ghost_captain");
+    public static final Voice UMBRER = voice("umbrer", false);
+    public static final DeferredHolder<SoundEvent, SoundEvent> UMBRER_YES = register("entity.umbrer.yes");
+    public static final DeferredHolder<SoundEvent, SoundEvent> UMBRER_NO = register("entity.umbrer.no");
+    public static final Voice GOBLIN = voice("goblin", false);
+    public static final DeferredHolder<SoundEvent, SoundEvent> GOBLIN_YES = register("entity.goblin.yes");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GOBLIN_NO = register("entity.goblin.no");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MIRROR_IMAGE_HURT = register("entity.mirror_image.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MIRROR_IMAGE_DEATH = register("entity.mirror_image.death");
+
+    /** Die Stimme eines Menschen: eine Frauen- oder eine Männerstimme (seit 4.0.4). */
+    public static Voice human(boolean feminine) {
+        return feminine ? HUMAN_FEMALE : HUMAN_MALE;
+    }
+
+    /** Ein zustimmendes „aha“ oder „mh-hm!“ (seit 4.0.4). */
+    public static SoundEvent humanYes(boolean feminine) {
+        return (feminine ? HUMAN_FEMALE_YES : HUMAN_MALE_YES).get();
+    }
+
+    /** Ein ablehnendes „hm-hm“ oder „nä“ (seit 4.0.4). */
+    public static SoundEvent humanNo(boolean feminine) {
+        return (feminine ? HUMAN_FEMALE_NO : HUMAN_MALE_NO).get();
+    }
+
     private ModSounds() {}
 
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {

@@ -181,7 +181,8 @@ public final class Quests {
             default -> false;
         };
         if (!done) {
-            player.level().playSound(null, herald.getX(), herald.getY(), herald.getZ(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 0.6f, 1.0f);
+            player.level().playSound(null, herald.getX(), herald.getY(), herald.getZ(),
+                    io.github.sirschrolli.kingdomsatwar.registry.ModSounds.humanNo(herald.isFeminine()), SoundSource.NEUTRAL, 0.6f, herald.getVoicePitch());
         }
         open(player, herald);
     }

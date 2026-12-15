@@ -5,6 +5,7 @@ import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
 import io.github.sirschrolli.kingdomsatwar.economy.town.TownFood;
 import io.github.sirschrolli.kingdomsatwar.economy.town.TownManager;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Towns;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -16,7 +17,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -312,7 +312,7 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
         for (Mob mob : level.getEntitiesOfClass(Mob.class, this.getBoundingBox().inflate(32.0), m -> m.getTarget() == this)) {
             mob.setTarget(null);
         }
-        level.playSound(null, this.blockPosition(), SoundEvents.VILLAGER_NO, this.getSoundSource(), 1.0f, this.getVoicePitch());
+        level.playSound(null, this.blockPosition(), ModSounds.humanNo(this.isFeminine()), this.getSoundSource(), 1.0f, this.getVoicePitch());
         level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, this.getX(), this.getY() + 0.6, this.getZ(), 6, 0.3, 0.2, 0.3, 0.01);
         io.github.sirschrolli.kingdomsatwar.war.Reign.rebelDown(level, this, by);
     }
@@ -627,19 +627,36 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
         return false;
     }
 
+    /** Seit 4.0.4 eigene Stimmen (Mann oder Frau) statt des „Uff“ des Spielers. */
+    @Override
+    protected @Nullable SoundEvent getAmbientSound() {
+        return this.isSleeping() ? null : ModSounds.human(this.isFeminine()).ambient().get();
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 480;
+    }
+
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.PLAYER_HURT;
+        return ModSounds.human(this.isFeminine()).hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.PLAYER_DEATH;
+        return ModSounds.human(this.isFeminine()).death().get();
     }
 
     @Override
+    public boolean feminineVoice() {
+        return this.isFeminine();
+    }
+
+    /** Jeder hat seine eigene Stimmlage (die Stimmen selbst sind schon Mann oder Frau). */
+    @Override
     public float getVoicePitch() {
-        return this.isFeminine() ? 1.35f : 0.95f;
+        return 0.94f + ((this.getUUID().hashCode() & 0xff) / 255.0f) * 0.12f;
     }
 
 }

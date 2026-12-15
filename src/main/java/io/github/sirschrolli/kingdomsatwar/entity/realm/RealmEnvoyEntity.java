@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.realm;
 
 import io.github.sirschrolli.kingdomsatwar.network.ModNetwork;
 import io.github.sirschrolli.kingdomsatwar.network.OpenEnvoyPayload;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import io.github.sirschrolli.kingdomsatwar.war.Diplomacy;
 import io.github.sirschrolli.kingdomsatwar.war.Realm;
 import io.github.sirschrolli.kingdomsatwar.war.RealmState;
@@ -14,7 +15,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -131,7 +131,7 @@ public class RealmEnvoyEntity extends PathfinderMob {
         }
         this.getLookControl().setLookAt(player);
         ModNetwork.send(server, OpenEnvoyPayload.of(level, server, this, null, false));
-        this.playSound(SoundEvents.VILLAGER_AMBIENT, 0.6f, 0.85f);
+        this.playSound(ModSounds.HUMAN_MALE.ambient().get(), 0.7f, 0.92f);
         return InteractionResult.CONSUME;
     }
 
@@ -164,12 +164,18 @@ public class RealmEnvoyEntity extends PathfinderMob {
 
     @Override
     protected @Nullable SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.VILLAGER_HURT;
+        return ModSounds.HUMAN_MALE.hurt().get();
     }
 
     @Override
     protected @Nullable SoundEvent getDeathSound() {
-        return SoundEvents.VILLAGER_DEATH;
+        return ModSounds.HUMAN_MALE.death().get();
+    }
+
+    /** Seit 4.0.4 eine eigene, etwas tiefere Männerstimme. */
+    @Override
+    public float getVoicePitch() {
+        return 0.92f + this.random.nextFloat() * 0.04f;
     }
 
     // =====================================================================================

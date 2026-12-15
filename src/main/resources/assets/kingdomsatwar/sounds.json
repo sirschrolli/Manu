@@ -3259,20 +3259,20 @@
   "entity.bandit.ambient": {
     "sounds": [
       {
-        "name": "minecraft:mob/pillager/idle1",
-        "pitch": 0.92
+        "name": "kingdomsatwar:entity/folk/bandit_ambient1",
+        "attenuation_distance": 16
       },
       {
-        "name": "minecraft:mob/pillager/idle2",
-        "pitch": 0.92
+        "name": "kingdomsatwar:entity/folk/bandit_ambient2",
+        "attenuation_distance": 16
       },
       {
-        "name": "minecraft:mob/pillager/idle3",
-        "pitch": 0.92
+        "name": "kingdomsatwar:entity/folk/bandit_ambient3",
+        "attenuation_distance": 16
       },
       {
-        "name": "minecraft:mob/pillager/idle4",
-        "pitch": 0.92
+        "name": "kingdomsatwar:entity/folk/bandit_ambient4",
+        "attenuation_distance": 16
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.bandit.ambient"
@@ -3280,12 +3280,12 @@
   "entity.bandit.death": {
     "sounds": [
       {
-        "name": "minecraft:mob/pillager/death1",
-        "pitch": 0.92
+        "name": "kingdomsatwar:entity/folk/bandit_death1",
+        "attenuation_distance": 24
       },
       {
-        "name": "minecraft:mob/pillager/death2",
-        "pitch": 0.92
+        "name": "kingdomsatwar:entity/folk/bandit_death2",
+        "attenuation_distance": 24
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.bandit.death"
@@ -3293,16 +3293,16 @@
   "entity.bandit.hurt": {
     "sounds": [
       {
-        "name": "minecraft:mob/pillager/hurt1",
-        "pitch": 0.92
+        "name": "kingdomsatwar:entity/folk/bandit_hurt1",
+        "attenuation_distance": 16
       },
       {
-        "name": "minecraft:mob/pillager/hurt2",
-        "pitch": 0.92
+        "name": "kingdomsatwar:entity/folk/bandit_hurt2",
+        "attenuation_distance": 16
       },
       {
-        "name": "minecraft:mob/pillager/hurt3",
-        "pitch": 0.92
+        "name": "kingdomsatwar:entity/folk/bandit_hurt3",
+        "attenuation_distance": 16
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.bandit.hurt"
@@ -5983,6 +5983,78 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.gear_roller.step"
   },
+  "entity.ghost_captain.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/ghost_captain_ambient1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/ghost_captain_ambient2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/ghost_captain_ambient3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/ghost_captain_ambient4",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.ghost_captain.ambient"
+  },
+  "entity.ghost_captain.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/ghost_captain_death1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/ghost_captain_death2",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.ghost_captain.death"
+  },
+  "entity.ghost_captain.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/ghost_captain_hurt1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/ghost_captain_hurt2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/ghost_captain_hurt3",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.ghost_captain.hurt"
+  },
+  "entity.ghost_captain.step": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/ghost_captain_step1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/ghost_captain_step2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/ghost_captain_step3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/ghost_captain_step4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.ghost_captain.step"
+  },
   "entity.ghost_hound.bay": {
     "sounds": [
       {
@@ -6528,6 +6600,83 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.glutschmied.thrust"
+  },
+  "entity.goblin.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/goblin_ambient1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/goblin_ambient2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/goblin_ambient3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/goblin_ambient4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.goblin.ambient"
+  },
+  "entity.goblin.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/goblin_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/goblin_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.goblin.death"
+  },
+  "entity.goblin.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/goblin_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/goblin_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/goblin_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.goblin.hurt"
+  },
+  "entity.goblin.no": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/goblin_no1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/goblin_no2",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.goblin.no"
+  },
+  "entity.goblin.yes": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/goblin_yes1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/goblin_yes2",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.goblin.yes"
   },
   "entity.goose.ambient": {
     "sounds": [
@@ -7194,6 +7343,176 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.hour_warden.toll"
+  },
+  "entity.human_female.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/human_female_ambient1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/human_female_ambient2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/human_female_ambient3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/human_female_ambient4",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/human_female_ambient5",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/human_female_ambient6",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.human_female.ambient"
+  },
+  "entity.human_female.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/human_female_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/human_female_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.human_female.death"
+  },
+  "entity.human_female.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/human_female_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/human_female_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/human_female_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.human_female.hurt"
+  },
+  "entity.human_female.no": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/human_female_no1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/human_female_no2",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.human_female.no"
+  },
+  "entity.human_female.yes": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/human_female_yes1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/human_female_yes2",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.human_female.yes"
+  },
+  "entity.human_male.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/human_male_ambient1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/human_male_ambient2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/human_male_ambient3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/human_male_ambient4",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/human_male_ambient5",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/human_male_ambient6",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.human_male.ambient"
+  },
+  "entity.human_male.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/human_male_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/human_male_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.human_male.death"
+  },
+  "entity.human_male.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/human_male_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/human_male_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/human_male_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.human_male.hurt"
+  },
+  "entity.human_male.no": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/human_male_no1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/human_male_no2",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.human_male.no"
+  },
+  "entity.human_male.yes": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/human_male_yes1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/human_male_yes2",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.human_male.yes"
   },
   "entity.ice_chunk.shatter": {
     "sounds": [
@@ -8778,6 +9097,36 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.mire_snapper.step"
   },
+  "entity.mirror_image.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/mirror_image_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/mirror_image_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.mirror_image.death"
+  },
+  "entity.mirror_image.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/mirror_image_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/mirror_image_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/mirror_image_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.mirror_image.hurt"
+  },
   "entity.miss_mystik.ambient": {
     "sounds": [
       {
@@ -9359,6 +9708,74 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.mycelium_mother.step"
+  },
+  "entity.necromancer.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/necromancer_ambient1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/necromancer_ambient2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/necromancer_ambient3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/necromancer_ambient4",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.necromancer.ambient"
+  },
+  "entity.necromancer.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/necromancer_death1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/necromancer_death2",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.necromancer.death"
+  },
+  "entity.necromancer.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/necromancer_hurt1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/necromancer_hurt2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/necromancer_hurt3",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.necromancer.hurt"
+  },
+  "entity.necromancer.laugh": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/necromancer_laugh1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/necromancer_laugh2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/necromancer_laugh3",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.necromancer.laugh"
   },
   "entity.night_ram.ambient": {
     "sounds": [
@@ -11928,6 +12345,108 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.seraphling.shoot"
   },
+  "entity.shade_stalker.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/shade_stalker_ambient1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/shade_stalker_ambient2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/shade_stalker_ambient3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/shade_stalker_ambient4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.shade_stalker.ambient"
+  },
+  "entity.shade_stalker.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/shade_stalker_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/shade_stalker_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.shade_stalker.death"
+  },
+  "entity.shade_stalker.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/shade_stalker_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/shade_stalker_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/shade_stalker_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.shade_stalker.hurt"
+  },
+  "entity.shadow_archivist.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/shadow_archivist_ambient1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/shadow_archivist_ambient2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/shadow_archivist_ambient3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/shadow_archivist_ambient4",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.shadow_archivist.ambient"
+  },
+  "entity.shadow_archivist.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/shadow_archivist_death1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/shadow_archivist_death2",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.shadow_archivist.death"
+  },
+  "entity.shadow_archivist.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/shadow_archivist_hurt1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/shadow_archivist_hurt2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/shadow_archivist_hurt3",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.shadow_archivist.hurt"
+  },
   "entity.shard_warden.ambient": {
     "sounds": [
       {
@@ -12767,25 +13286,30 @@
   "entity.soldier.death": {
     "sounds": [
       {
-        "name": "minecraft:damage/hit1",
-        "pitch": 0.85
+        "name": "kingdomsatwar:entity/folk/soldier_death1",
+        "attenuation_distance": 24
       },
       {
-        "name": "minecraft:damage/hit2",
-        "pitch": 0.85
-      },
-      {
-        "name": "minecraft:damage/hit3",
-        "pitch": 0.85
+        "name": "kingdomsatwar:entity/folk/soldier_death2",
+        "attenuation_distance": 24
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.soldier.death"
   },
   "entity.soldier.hurt": {
     "sounds": [
-      "minecraft:damage/hit1",
-      "minecraft:damage/hit2",
-      "minecraft:damage/hit3"
+      {
+        "name": "kingdomsatwar:entity/folk/soldier_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/soldier_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/soldier_hurt3",
+        "attenuation_distance": 16
+      }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.soldier.hurt"
   },
@@ -14468,6 +14992,134 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.truffle_pig.sniff"
   },
+  "entity.umbrer.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/umbrer_ambient1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/umbrer_ambient2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/umbrer_ambient3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/umbrer_ambient4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.umbrer.ambient"
+  },
+  "entity.umbrer.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/umbrer_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/umbrer_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.umbrer.death"
+  },
+  "entity.umbrer.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/umbrer_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/umbrer_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/umbrer_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.umbrer.hurt"
+  },
+  "entity.umbrer.no": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/umbrer_no1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/umbrer_no2",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.umbrer.no"
+  },
+  "entity.umbrer.yes": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/umbrer_yes1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/umbrer_yes2",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.umbrer.yes"
+  },
+  "entity.vampire.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/vampire_ambient1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/vampire_ambient2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/vampire_ambient3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/vampire_ambient4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.vampire.ambient"
+  },
+  "entity.vampire.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/vampire_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/vampire_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.vampire.death"
+  },
+  "entity.vampire.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/vampire_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/vampire_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/vampire_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.vampire.hurt"
+  },
   "entity.ventor.ambient": {
     "sounds": [
       {
@@ -14753,6 +15405,27 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.ventor.vortex"
   },
+  "entity.village_ghost.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/village_ghost_ambient1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/village_ghost_ambient2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/village_ghost_ambient3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/village_ghost_ambient4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.village_ghost.ambient"
+  },
   "entity.vineling.ambient": {
     "sounds": [
       {
@@ -14897,6 +15570,70 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.void_maw.inhale"
+  },
+  "entity.wailing_spirit.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/wailing_spirit_ambient1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/wailing_spirit_ambient2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/wailing_spirit_ambient3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/wailing_spirit_ambient4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.wailing_spirit.ambient"
+  },
+  "entity.wailing_spirit.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/wailing_spirit_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/wailing_spirit_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.wailing_spirit.death"
+  },
+  "entity.wailing_spirit.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/wailing_spirit_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/wailing_spirit_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/wailing_spirit_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.wailing_spirit.hurt"
+  },
+  "entity.wailing_spirit.wail": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/wailing_spirit_wail1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/wailing_spirit_wail2",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.wailing_spirit.wail"
   },
   "entity.warden_shard.hit": {
     "sounds": [

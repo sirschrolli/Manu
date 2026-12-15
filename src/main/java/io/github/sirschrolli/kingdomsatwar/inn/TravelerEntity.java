@@ -7,6 +7,7 @@ import io.github.sirschrolli.kingdomsatwar.economy.town.TownNames;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.Companions;
 import io.github.sirschrolli.kingdomsatwar.entity.villager.VillageTrades;
 import io.github.sirschrolli.kingdomsatwar.registry.Inns;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -26,7 +27,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
@@ -600,7 +600,7 @@ public class TravelerEntity extends PathfinderMob implements CoinTrader {
             if (io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.shunned(player)) {
                 server.sendOverlayMessage(Component.translatable("message.kingdomsatwar.merchant.vampire", this.getName())
                         .withStyle(ChatFormatting.DARK_RED));
-                this.playSound(SoundEvents.VILLAGER_NO, 1.0f, 0.9f);
+                this.playSound(ModSounds.humanNo(this.isFeminine()), 1.0f, this.getVoicePitch());
                 return InteractionResult.SUCCESS;
             }
             this.getLookControl().setLookAt(player, 30.0f, 30.0f);
@@ -610,8 +610,7 @@ public class TravelerEntity extends PathfinderMob implements CoinTrader {
             if (this.news != null) {
                 server.sendSystemMessage(says(this, this.news));
             }
-            this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.VILLAGER_AMBIENT, SoundSource.NEUTRAL, 0.5f,
-                    this.isFeminine() ? 1.25f : 0.9f);
+            // die Begrüßung („hm?“ mit eigener Stimme) spielt Trading.open
             Trading.open(server, this);
         }
         return InteractionResult.SUCCESS;
@@ -1009,12 +1008,23 @@ public class TravelerEntity extends PathfinderMob implements CoinTrader {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.VILLAGER_HURT;
+        return ModSounds.human(this.isFeminine()).hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.VILLAGER_DEATH;
+        return ModSounds.human(this.isFeminine()).death().get();
+    }
+
+    @Override
+    public boolean feminineVoice() {
+        return this.isFeminine();
+    }
+
+    /** Seit 4.0.4 eigene Menschenstimmen; jeder Reisende hat seine Stimmlage. */
+    @Override
+    public float getVoicePitch() {
+        return 0.94f + ((this.getUUID().hashCode() & 0xff) / 255.0f) * 0.12f;
     }
 
     // =====================================================================================

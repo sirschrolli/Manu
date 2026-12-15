@@ -4,6 +4,7 @@ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.economy.citizen.CoinTrader;
 import io.github.sirschrolli.kingdomsatwar.economy.citizen.TradeFace;
 import io.github.sirschrolli.kingdomsatwar.economy.citizen.Trading;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
@@ -14,7 +15,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -227,12 +227,17 @@ public class GoblinTrader extends AbstractVillager implements CoinTrader {
 
     @Override
     public SoundEvent openSound() {
-        return SoundEvents.WANDERING_TRADER_TRADE;
+        return ModSounds.GOBLIN.ambient().get();
     }
 
     @Override
     public SoundEvent agreeSound() {
-        return SoundEvents.WANDERING_TRADER_YES;
+        return ModSounds.GOBLIN_YES.get();
+    }
+
+    @Override
+    public SoundEvent refuseSound() {
+        return ModSounds.GOBLIN_NO.get();
     }
 
     @Override
@@ -319,9 +324,10 @@ public class GoblinTrader extends AbstractVillager implements CoinTrader {
         this.floor = input.getIntOr("Floor", 1);
     }
 
+    /** Seit 4.0.4 eine eigene Koboldstimme (Kichern, Murmeln, „hehe“) statt der des fahrenden Händlers. */
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        return this.isTrading() ? SoundEvents.WANDERING_TRADER_TRADE : SoundEvents.WANDERING_TRADER_AMBIENT;
+        return ModSounds.GOBLIN.ambient().get();
     }
 
     @Override
@@ -330,18 +336,28 @@ public class GoblinTrader extends AbstractVillager implements CoinTrader {
     }
 
     @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return ModSounds.GOBLIN.hurt().get();
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return ModSounds.GOBLIN.death().get();
+    }
+
+    @Override
     protected SoundEvent getTradeUpdatedSound(boolean validTrade) {
-        return validTrade ? SoundEvents.WANDERING_TRADER_YES : SoundEvents.WANDERING_TRADER_NO;
+        return validTrade ? ModSounds.GOBLIN_YES.get() : ModSounds.GOBLIN_NO.get();
     }
 
     @Override
     public SoundEvent getNotifyTradeSound() {
-        return SoundEvents.WANDERING_TRADER_YES;
+        return ModSounds.GOBLIN_YES.get();
     }
 
-    /** Eine hohe, krächzende Stimme. */
+    /** Die Koboldstimme ist schon hoch und krächzend; nur ein wenig Schwankung. */
     @Override
     public float getVoicePitch() {
-        return 1.45f + this.random.nextFloat() * 0.15f;
+        return 0.96f + this.random.nextFloat() * 0.1f;
     }
 }

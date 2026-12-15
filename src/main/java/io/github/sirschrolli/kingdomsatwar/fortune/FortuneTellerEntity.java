@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.fortune;
 
 import io.github.sirschrolli.kingdomsatwar.registry.Fortune;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.EnumSet;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -153,13 +154,13 @@ public class FortuneTellerEntity extends PathfinderMob {
     /** Wer heute schon gezogen hat oder nicht zahlen kann: ein Kopfschütteln. */
     public void refuse(Player player) {
         this.getLookControl().setLookAt(player);
-        this.playSound(SoundEvents.WANDERING_TRADER_NO, 0.7f, this.getVoicePitch());
+        this.playSound(ModSounds.humanNo(true), 0.7f, this.getVoicePitch());
     }
 
     /** Sie legt die Karten aus. */
     public void greet(Player player) {
         this.getLookControl().setLookAt(player);
-        this.playSound(SoundEvents.WANDERING_TRADER_YES, 0.7f, this.getVoicePitch());
+        this.playSound(ModSounds.humanYes(true), 0.7f, this.getVoicePitch());
     }
 
     /** Die Karte ist gezogen: sie hält sie eine Weile hoch und schaut den Spieler an. */
@@ -231,7 +232,7 @@ public class FortuneTellerEntity extends PathfinderMob {
         player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.tarot.curse", this.title(), card.displayName())
                 .withStyle(ChatFormatting.DARK_PURPLE));
         this.getLookControl().setLookAt(player);
-        this.playSound(SoundEvents.WANDERING_TRADER_HURT, 0.8f, this.getVoicePitch());
+        this.playSound(ModSounds.humanNo(true), 0.9f, this.getVoicePitch() * 0.85f);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.HOSTILE, 0.3f, 1.4f);
         level.sendParticles(ParticleTypes.WITCH, player.getX(), player.getY() + 1.0, player.getZ(), 20, 0.4, 0.6, 0.4, 0.05);
         return card;
@@ -254,28 +255,28 @@ public class FortuneTellerEntity extends PathfinderMob {
 
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        return SoundEvents.WANDERING_TRADER_AMBIENT;
+        return ModSounds.HUMAN_FEMALE.ambient().get();
     }
 
     @Override
     public int getAmbientSoundInterval() {
-        return 240;
+        return 360;
     }
 
     @Override
     protected @Nullable SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.WANDERING_TRADER_HURT;
+        return ModSounds.HUMAN_FEMALE.hurt().get();
     }
 
     @Override
     protected @Nullable SoundEvent getDeathSound() {
-        return SoundEvents.WANDERING_TRADER_DEATH;
+        return ModSounds.HUMAN_FEMALE.death().get();
     }
 
-    /** Eine helle, raunende Stimme. */
+    /** Eine helle, raunende Stimme (seit 4.0.4 eine eigene Frauenstimme statt der des fahrenden Händlers). */
     @Override
     public float getVoicePitch() {
-        return 1.18f + this.random.nextFloat() * 0.1f;
+        return 1.0f + this.random.nextFloat() * 0.08f;
     }
 
     // =====================================================================================

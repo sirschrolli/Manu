@@ -5,6 +5,7 @@ import io.github.sirschrolli.kingdomsatwar.economy.citizen.CoinTrader;
 import io.github.sirschrolli.kingdomsatwar.economy.citizen.Trading;
 import io.github.sirschrolli.kingdomsatwar.economy.town.TownNames;
 import io.github.sirschrolli.kingdomsatwar.registry.Archaeology;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -18,7 +19,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
@@ -319,12 +319,23 @@ public class Archaeologist extends PathfinderMob implements CoinTrader {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.VILLAGER_HURT;
+        return ModSounds.human(this.isFeminine()).hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.VILLAGER_DEATH;
+        return ModSounds.human(this.isFeminine()).death().get();
+    }
+
+    @Override
+    public boolean feminineVoice() {
+        return this.isFeminine();
+    }
+
+    /** Seit 4.0.4 eine eigene Menschenstimme. */
+    @Override
+    public float getVoicePitch() {
+        return 0.94f + ((this.getUUID().hashCode() & 0xff) / 255.0f) * 0.12f;
     }
 
     // =====================================================================================

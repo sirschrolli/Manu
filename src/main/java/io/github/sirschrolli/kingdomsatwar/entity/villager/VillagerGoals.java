@@ -723,7 +723,8 @@ public final class VillagerGoals {
                 return;
             }
             this.v.getJumpControl().jump();
-            this.v.playSound(net.minecraft.sounds.SoundEvents.VILLAGER_CELEBRATE, 0.8f, 0.9f + this.v.getRandom().nextFloat() * 0.25f);
+            this.v.playSound(io.github.sirschrolli.kingdomsatwar.registry.ModSounds.humanYes(this.v.isFeminine()), 0.9f,
+                    1.05f + this.v.getRandom().nextFloat() * 0.15f);
             level.sendParticles(ParticleTypes.HAPPY_VILLAGER, this.v.getX(), this.v.getY() + 2.1, this.v.getZ(), 4, 0.3, 0.2, 0.3, 0.0);
         }
 

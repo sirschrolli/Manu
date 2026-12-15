@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.entity.umbrer;
 
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import io.github.sirschrolli.kingdomsatwar.registry.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -9,7 +10,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -150,7 +150,7 @@ public class UmbrerEntity extends AbstractVillager implements UmbrerLike {
         if (!this.level().isClientSide()) {
             if (this.getOffers().isEmpty()) {
                 this.setUnhappyCounter(40);
-                this.makeSound(SoundEvents.WANDERING_TRADER_NO);
+                this.makeSound(ModSounds.UMBRER_NO.get());
                 return InteractionResult.CONSUME;
             }
             this.setTradingPlayer(player);
@@ -268,34 +268,35 @@ public class UmbrerEntity extends AbstractVillager implements UmbrerLike {
         this.restockCooldown = input.getIntOr("restock", RESTOCK_INTERVAL);
     }
 
+    /** Seit 4.0.4 eine eigene, gehauchte Stimme der Schattenwelt statt der des fahrenden Händlers. */
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        return this.isTrading() ? SoundEvents.WANDERING_TRADER_TRADE : SoundEvents.WANDERING_TRADER_AMBIENT;
+        return ModSounds.UMBRER.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.WANDERING_TRADER_HURT;
+        return ModSounds.UMBRER.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.WANDERING_TRADER_DEATH;
+        return ModSounds.UMBRER.death().get();
     }
 
     @Override
     protected SoundEvent getTradeUpdatedSound(boolean validTrade) {
-        return validTrade ? SoundEvents.WANDERING_TRADER_YES : SoundEvents.WANDERING_TRADER_NO;
+        return validTrade ? ModSounds.UMBRER_YES.get() : ModSounds.UMBRER_NO.get();
     }
 
     @Override
     public SoundEvent getNotifyTradeSound() {
-        return SoundEvents.WANDERING_TRADER_YES;
+        return ModSounds.UMBRER_YES.get();
     }
 
     @Override
     public float getVoicePitch() {
-        // tiefere, ruhigere Stimmen als die der Händler aus der Oberwelt
-        return 0.72f + this.random.nextFloat() * 0.12f;
+        // die eigene Stimme ist schon tief und ruhig; nur ein wenig Schwankung
+        return 0.94f + this.random.nextFloat() * 0.1f;
     }
 }

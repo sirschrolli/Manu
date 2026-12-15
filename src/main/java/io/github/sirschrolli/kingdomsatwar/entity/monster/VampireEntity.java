@@ -254,7 +254,12 @@ public class VampireEntity extends Monster implements CoinTrader {
 
     @Override
     public SoundEvent openSound() {
-        return SoundEvents.ILLUSIONER_AMBIENT;
+        return io.github.sirschrolli.kingdomsatwar.registry.ModSounds.VAMPIRE.ambient().get();
+    }
+
+    @Override
+    public SoundEvent refuseSound() {
+        return io.github.sirschrolli.kingdomsatwar.registry.ModSounds.VAMPIRE.hurt().get();
     }
 
     @Override
@@ -413,7 +418,7 @@ public class VampireEntity extends Monster implements CoinTrader {
 
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        return this.isSleeping() ? null : SoundEvents.ILLUSIONER_AMBIENT;
+        return this.isSleeping() ? null : io.github.sirschrolli.kingdomsatwar.registry.ModSounds.VAMPIRE.ambient().get();
     }
 
     /** Seinesgleichen stört er nicht im Sarg. */
@@ -615,20 +620,21 @@ public class VampireEntity extends Monster implements CoinTrader {
     }
 
     // ------------------------------------------------------------------ Geräusche (die eines Edelmanns, der keiner mehr ist)
+    // seit 4.0.4 eine eigene Stimme: ein leises Lachen, ein Zischen, ein Raunen – statt der Stimmen der Illager
 
     @Override
     public float getVoicePitch() {
-        return super.getVoicePitch() * 0.8f;
+        return 0.95f + this.random.nextFloat() * 0.08f;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.EVOKER_HURT;
+        return io.github.sirschrolli.kingdomsatwar.registry.ModSounds.VAMPIRE.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.ILLUSIONER_DEATH;
+        return io.github.sirschrolli.kingdomsatwar.registry.ModSounds.VAMPIRE.death().get();
     }
 
     @Override

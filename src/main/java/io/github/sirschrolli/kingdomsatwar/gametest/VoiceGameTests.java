@@ -35,13 +35,15 @@ final class VoiceGameTests {
             ModGameTests.TEST_FUNCTIONS.register("voices_dungeon", () -> VoiceGameTests::own);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WILD =
             ModGameTests.TEST_FUNCTIONS.register("voices_wild", () -> VoiceGameTests::wild);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FOLK =
+            ModGameTests.TEST_FUNCTIONS.register("voices_folk", () -> VoiceGameTests::folk);
 
     private VoiceGameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(OWN, WILD)) {
+        for (var test : List.of(OWN, WILD, FOLK)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 100, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -68,6 +70,29 @@ final class VoiceGameTests {
                 new Fall(ModEntities.SOOT_WING, "soot_wing", true), new Fall(ModEntities.SPARK_IMP, "spark_imp", true),
                 new Fall(ModEntities.VINELING, "vineling", true), new Fall(ModEntities.CRYSTAL_CRAWLER, "crystal_crawler", true),
                 new Fall(ModEntities.CHORUS_WARDEN, "chorus_warden", false), new Fall(ModEntities.STAR_SPIDERLING, "star_spiderling", false)));
+    }
+
+    /**
+     * Seit 4.0.4: die Menschen (Mann oder Frau, je nach Gesicht) – Dorfbewohner, Bürger, fahrender Händler, Priester,
+     * Wahrsagerin, Reisende, Gildenherold, Gesandter, Archäologe, Kerkerhändler –, Soldaten und Banditen, und die Wesen der Nacht:
+     * Vampir, Malachor, Schattenarchivar, Schattenpirscher, Klagegeist, Kapitän Schwarzflut, Umbrer, Goblin-Händler, Spiegelbild.
+     */
+    private static void folk(GameTestHelper helper) {
+        String mensch = "human_male|human_female";
+        pruefeAlle(helper, List.of(
+                new Fall(ModEntities.VILLAGER, mensch, true), new Fall(ModEntities.CITIZEN, mensch, true),
+                new Fall(ModEntities.WANDERING_TRADER, mensch, true), new Fall(io.github.sirschrolli.kingdomsatwar.registry.Cursed.PRIEST, mensch, false),
+                new Fall(io.github.sirschrolli.kingdomsatwar.registry.Fortune.FORTUNE_TELLER, "human_female", true),
+                new Fall(io.github.sirschrolli.kingdomsatwar.registry.Inns.TRAVELER, mensch, false), new Fall(ModEntities.GUILD_HERALD, mensch, false),
+                new Fall(io.github.sirschrolli.kingdomsatwar.registry.Envoys.REALM_ENVOY, "human_male", false),
+                new Fall(io.github.sirschrolli.kingdomsatwar.registry.Archaeology.ARCHAEOLOGIST, mensch, false),
+                new Fall(ModEntities.DUNGEON_TRADER, mensch, false),
+                new Fall(ModEntities.SOLDIERS.values().iterator().next(), "soldier|human_female", false), new Fall(ModEntities.BANDIT, "bandit", true),
+                new Fall(ModEntities.VAMPIRE, "vampire", true), new Fall(io.github.sirschrolli.kingdomsatwar.registry.Foes.NECROMANCER, "necromancer", false),
+                new Fall(ModEntities.SHADOW_ARCHIVIST, "shadow_archivist", false), new Fall(ModEntities.SHADE_STALKER, "shade_stalker", true),
+                new Fall(ModEntities.WAILING_SPIRIT, "wailing_spirit", true), new Fall(ModEntities.GHOST_CAPTAIN, "ghost_captain", false),
+                new Fall(ModEntities.UMBRER, "umbrer", true), new Fall(ModEntities.UMBRER_GUARD, "umbrer", true),
+                new Fall(ModEntities.GOBLIN_TRADER, "goblin", true), new Fall(ModEntities.MIRROR_IMAGE, "mirror_image", false)));
     }
 
     private static void own(GameTestHelper helper) {
@@ -112,10 +137,15 @@ final class VoiceGameTests {
         helper.succeed();
     }
 
+    /** voice darf mehrere Stimmen nennen („human_male|human_female“): dann passt jede davon. */
     private static void pruefe(GameTestHelper helper, SoundEvent sound, String voice, String art) {
         helper.assertTrue(sound != null, voice + ": kein Klang für " + art);
         Identifier id = sound.location();
-        helper.assertTrue(KingdomsAtWar.MODID.equals(id.getNamespace()) && id.getPath().equals("entity." + voice + "." + art),
+        boolean eigen = false;
+        for (String v : voice.split("\\|")) {
+            eigen |= id.getPath().equals("entity." + v + "." + art);
+        }
+        helper.assertTrue(KingdomsAtWar.MODID.equals(id.getNamespace()) && eigen,
                 voice + ": " + art + " klingt nach " + id + " statt nach seiner eigenen Stimme");
     }
 }

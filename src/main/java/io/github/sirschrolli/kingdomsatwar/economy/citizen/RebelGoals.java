@@ -3,7 +3,6 @@ package io.github.sirschrolli.kingdomsatwar.economy.citizen;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.player.Player;
@@ -138,7 +137,7 @@ final class RebelGoals {
             }
             if (--this.shout <= 0) {
                 this.shout = 50 + this.citizen.getRandom().nextInt(90);
-                this.citizen.playSound(SoundEvents.VILLAGER_NO, 0.9f, this.citizen.getVoicePitch() * (0.9f + this.citizen.getRandom().nextFloat() * 0.2f));
+                this.citizen.playSound(io.github.sirschrolli.kingdomsatwar.registry.ModSounds.humanNo(this.citizen.isFeminine()), 0.9f, this.citizen.getVoicePitch() * (0.9f + this.citizen.getRandom().nextFloat() * 0.2f));
             }
         }
 

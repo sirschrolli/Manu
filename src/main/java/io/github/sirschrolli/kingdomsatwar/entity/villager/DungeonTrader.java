@@ -8,6 +8,7 @@ import io.github.sirschrolli.kingdomsatwar.economy.citizen.Trading;
 import io.github.sirschrolli.kingdomsatwar.economy.town.TownNames;
 import io.github.sirschrolli.kingdomsatwar.registry.AccessoryItems;
 import io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -20,7 +21,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
@@ -193,7 +193,7 @@ public class DungeonTrader extends PathfinderMob implements CoinTrader {
                 // mit einem Vampir handelt er nicht – er weiß, was in den Grüften umgeht
                 server.sendOverlayMessage(Component.translatable("message.kingdomsatwar.dungeon_trader.vampire", this.getName())
                         .withStyle(ChatFormatting.DARK_RED));
-                this.playSound(SoundEvents.VILLAGER_NO, 1.0f, 0.8f);
+                this.playSound(ModSounds.humanNo(this.isFeminine()), 1.0f, this.getVoicePitch());
                 return InteractionResult.SUCCESS;
             }
             Trading.open(server, this);
@@ -323,12 +323,23 @@ public class DungeonTrader extends PathfinderMob implements CoinTrader {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.VILLAGER_HURT;
+        return ModSounds.human(this.isFeminine()).hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.VILLAGER_DEATH;
+        return ModSounds.human(this.isFeminine()).death().get();
+    }
+
+    @Override
+    public boolean feminineVoice() {
+        return this.isFeminine();
+    }
+
+    /** Seit 4.0.4 eine eigene, etwas rauere Menschenstimme. */
+    @Override
+    public float getVoicePitch() {
+        return 0.9f + ((this.getUUID().hashCode() & 0xff) / 255.0f) * 0.1f;
     }
 
     // =====================================================================================

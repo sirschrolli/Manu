@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.curse;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.economy.town.TownNames;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.EnumSet;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -15,7 +16,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
@@ -181,7 +181,7 @@ public class PriestEntity extends PathfinderMob {
     /** Ein Kopfschütteln (zu wenig Münzen, kein Fluch, ein Vampir). */
     public void refuse(Player player) {
         this.getLookControl().setLookAt(player, 30.0f, 30.0f);
-        this.playSound(SoundEvents.VILLAGER_NO, 0.8f, this.getVoicePitch());
+        this.playSound(ModSounds.humanNo(this.isFeminine()), 0.8f, this.getVoicePitch());
     }
 
     @Override
@@ -253,18 +253,18 @@ public class PriestEntity extends PathfinderMob {
 
     @Override
     protected @Nullable SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.VILLAGER_HURT;
+        return ModSounds.human(this.isFeminine()).hurt().get();
     }
 
     @Override
     protected @Nullable SoundEvent getDeathSound() {
-        return SoundEvents.VILLAGER_DEATH;
+        return ModSounds.human(this.isFeminine()).death().get();
     }
 
-    /** Eine ruhige, tiefe Stimme (die Priesterin etwas heller). */
+    /** Eine ruhige, tiefe Stimme (seit 4.0.4 eine eigene Männer- oder Frauenstimme, etwas tiefer gestimmt). */
     @Override
     public float getVoicePitch() {
-        return (this.isFeminine() ? 1.05f : 0.85f) + this.random.nextFloat() * 0.08f;
+        return (this.isFeminine() ? 0.95f : 0.9f) + this.random.nextFloat() * 0.06f;
     }
 
     // =====================================================================================

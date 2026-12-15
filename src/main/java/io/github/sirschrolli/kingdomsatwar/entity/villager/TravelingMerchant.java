@@ -5,6 +5,7 @@ import io.github.sirschrolli.kingdomsatwar.economy.citizen.CoinTrader;
 import io.github.sirschrolli.kingdomsatwar.economy.citizen.Trading;
 import io.github.sirschrolli.kingdomsatwar.economy.town.TownNames;
 import io.github.sirschrolli.kingdomsatwar.entity.ReplacesVanilla;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -12,11 +13,13 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.SpawnGroupData;
@@ -148,7 +151,7 @@ public class TravelingMerchant extends WanderingTrader implements CoinTrader, Re
                 // mit einem Vampir handelt er nicht (seit 2.1)
                 serverPlayer.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.kingdomsatwar.merchant.vampire", this.getName())
                         .withStyle(net.minecraft.ChatFormatting.DARK_RED));
-                this.playSound(net.minecraft.sounds.SoundEvents.VILLAGER_NO, 1.0f, 0.9f);
+                this.playSound(ModSounds.humanNo(this.isFeminine()), 1.0f, this.getVoicePitch());
                 return InteractionResult.SUCCESS;
             }
             Trading.open(serverPlayer, this);
@@ -230,5 +233,44 @@ public class TravelingMerchant extends WanderingTrader implements CoinTrader, Re
                 && (--this.customerTicks <= 0 || !this.customer.isAlive() || this.customer.distanceToSqr(this) > 64.0)) {
             this.setCustomer(null);
         }
+    }
+
+    // =====================================================================================
+    // Stimme (seit 4.0.4 eine eigene Menschenstimme statt der des Vanilla-Händlers; Trinken und Verschwinden bleiben)
+    // =====================================================================================
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return ModSounds.human(this.isFeminine()).ambient().get();
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return ModSounds.human(this.isFeminine()).hurt().get();
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return ModSounds.human(this.isFeminine()).death().get();
+    }
+
+    @Override
+    protected SoundEvent getTradeUpdatedSound(boolean validTrade) {
+        return validTrade ? ModSounds.humanYes(this.isFeminine()) : ModSounds.humanNo(this.isFeminine());
+    }
+
+    @Override
+    public SoundEvent getNotifyTradeSound() {
+        return ModSounds.humanYes(this.isFeminine());
+    }
+
+    @Override
+    public boolean feminineVoice() {
+        return this.isFeminine();
+    }
+
+    @Override
+    public float getVoicePitch() {
+        return 0.94f + ((this.getUUID().hashCode() & 0xff) / 255.0f) * 0.12f;
     }
 }

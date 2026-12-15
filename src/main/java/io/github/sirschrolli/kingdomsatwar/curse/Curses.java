@@ -207,7 +207,8 @@ public final class Curses {
                 player.sendOverlayMessage(Component.translatable(held != null ? "message.kingdomsatwar.priest.clean"
                         : "message.kingdomsatwar.priest.greet", priest.title()).withStyle(ChatFormatting.GOLD));
             }
-            priest.playSound(SoundEvents.VILLAGER_AMBIENT, 0.6f, priest.getVoicePitch());
+            priest.playSound(io.github.sirschrolli.kingdomsatwar.registry.ModSounds.human(priest.isFeminine()).ambient().get(), 0.6f,
+                    priest.getVoicePitch());
             return false;
         }
         int price = price(spot.stack());

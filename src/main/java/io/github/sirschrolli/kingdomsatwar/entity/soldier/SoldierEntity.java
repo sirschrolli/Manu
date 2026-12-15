@@ -1724,14 +1724,21 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
         return null; // Soldaten sprechen über speak()
     }
 
+    /** Seit 4.0.4 eigene Stimmen: Soldaten grunzen und stöhnen, Soldatinnen haben die Frauenstimme. */
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return ModSounds.SOLDIER_HURT.get();
+        return this.feminineVoice() ? ModSounds.HUMAN_FEMALE.hurt().get() : ModSounds.SOLDIER_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return ModSounds.SOLDIER_DEATH.get();
+        return this.feminineVoice() ? ModSounds.HUMAN_FEMALE.death().get() : ModSounds.SOLDIER_DEATH.get();
+    }
+
+    /** Eine Frau – am Namen zu erkennen, ohne Namen am Gesicht (unter einem geschlossenen Helm sieht man es nicht). */
+    private boolean feminineVoice() {
+        return this.personalName.isEmpty() ? !this.soldierType.helmeted() && this.soldierType.isFeminine(this.getVariant())
+                : SoldierNames.isFeminine(this.personalName);
     }
 
     @Override

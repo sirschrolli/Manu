@@ -4,6 +4,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.umbrer.UmbrerLike;
 import io.github.sirschrolli.kingdomsatwar.entity.umbrer.UmbrerProfession;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -91,36 +92,39 @@ public class ShadowArchivistEntity extends RealmBossEntity implements UmbrerLike
         return hit;
     }
 
+    /** Seit 4.0.4 eine eigene Stimme: Flüstern zwischen raschelnden Seiten statt der Stimme des Magiers der Illager. */
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        return this.isAwake() ? SoundEvents.EVOKER_AMBIENT : null;
+        return this.isAwake() ? ModSounds.SHADOW_ARCHIVIST.ambient().get() : null;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.EVOKER_HURT;
+        return ModSounds.SHADOW_ARCHIVIST.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.EVOKER_DEATH;
+        return ModSounds.SHADOW_ARCHIVIST.death().get();
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.6f + this.random.nextFloat() * 0.08f;
+        return 0.96f + this.random.nextFloat() * 0.08f;
     }
 
     @Override
     public void onWake(ServerLevel level, @Nullable LivingEntity cause) {
         this.core.sound(SoundEvents.BOOK_PAGE_TURN, 2.6f, 0.5f);
-        this.core.sound(SoundEvents.EVOKER_PREPARE_SUMMON, 2.0f, 0.6f);
+        this.core.sound(ModSounds.SHADOW_ARCHIVIST.ambient().get(), 2.2f, 0.9f);
+        this.core.sound(SoundEvents.EVOKER_PREPARE_SUMMON, 1.6f, 0.6f);
         level.sendParticles(ParticleTypes.ENCHANT, this.getX(), this.getY(0.6), this.getZ(), 120, 1.2, 1.2, 1.2, 0.6);
     }
 
     @Override
     public void onEnrage(ServerLevel level) {
-        this.core.sound(SoundEvents.SCULK_SHRIEKER_SHRIEK, 2.0f, 0.7f);
+        this.core.sound(ModSounds.SHADOW_ARCHIVIST.hurt().get(), 2.2f, 0.85f);
+        this.core.sound(SoundEvents.SCULK_SHRIEKER_SHRIEK, 1.6f, 0.7f);
         level.sendParticles(ParticleTypes.SQUID_INK, this.getX(), this.getY(0.5), this.getZ(), 60, 1.0, 1.0, 1.0, 0.05);
         this.speed(0.32);
     }

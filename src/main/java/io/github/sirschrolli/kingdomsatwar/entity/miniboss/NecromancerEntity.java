@@ -5,6 +5,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.monster.MonsterShot;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.ModParticles;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
@@ -386,30 +387,31 @@ public class NecromancerEntity extends Monster implements MiniBoss {
         input.read("Graves", BlockPos.CODEC.listOf()).ifPresent(this.graves::addAll);
     }
 
+    /** Seit 4.0.4 Malachors eigene Stimme: ein tiefes Raunen, ein kaltes Lachen – statt der Stimme des Magiers der Illager. */
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        return this.isAwake() ? SoundEvents.EVOKER_AMBIENT : null;
+        return this.isAwake() ? ModSounds.NECROMANCER.ambient().get() : null;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.EVOKER_HURT;
+        return ModSounds.NECROMANCER.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.EVOKER_DEATH;
+        return ModSounds.NECROMANCER.death().get();
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.62f + (this.random.nextFloat() - 0.5f) * 0.06f;
+        return 1.0f + (this.random.nextFloat() - 0.5f) * 0.06f;
     }
 
     /** Er erwacht: ein kaltes Lachen, das Feuer auf dem Stab lodert auf, grüner Rauch steigt von den Gräbern. */
     @Override
     public void onWake(ServerLevel level, @Nullable LivingEntity cause) {
-        this.core.sound(SoundEvents.EVOKER_CELEBRATE, 2.2f, 0.55f);
+        this.core.sound(ModSounds.NECROMANCER_LAUGH.get(), 2.2f, 1.0f);
         this.core.sound(SoundEvents.SOUL_ESCAPE.value(), 2.0f, 0.6f);
         Vec3 tip = this.staffTip();
         level.sendParticles(ModParticles.NECRO_FLAME.get(), tip.x, tip.y, tip.z, 20, 0.15, 0.2, 0.15, 0.03);
@@ -424,8 +426,8 @@ public class NecromancerEntity extends Monster implements MiniBoss {
     /** Er gerät in Rage: das Seelenlicht in seiner Brust lodert, er wird schneller und erntet bald die Seelen seiner Toten. */
     @Override
     public void onEnrage(ServerLevel level) {
-        this.core.sound(SoundEvents.WITHER_AMBIENT, 1.4f, 0.8f);
-        this.core.sound(SoundEvents.EVOKER_CELEBRATE, 2.0f, 0.5f);
+        this.core.sound(ModSounds.NECROMANCER.ambient().get(), 2.0f, 0.85f);
+        this.core.sound(ModSounds.NECROMANCER_LAUGH.get(), 2.4f, 0.9f);
         level.sendParticles(ModParticles.NECRO_FLAME.get(), this.getX(), this.getY(0.6), this.getZ(), 50, 0.7, 0.9, 0.7, 0.05);
         var speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {

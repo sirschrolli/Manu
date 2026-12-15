@@ -51,30 +51,11 @@ def event(subtitle: str, *groups: list) -> dict:
 EVENTS: dict[str, dict] = {
     # Eigene Klänge statt Verweisen: Drachen und Dracheneier in audio/dragon_sounds.py; Höhlentroll, Lindwurm, Hirsch, Gans,
     # Urelch, Moorschnapper, Flamingo (Schmerz, Tod) und Kommandostab in audio/creature_sounds.py
-    # --- Soldaten und Banditen ---
-    "entity.soldier.hurt": event(
-        "entity.soldier.hurt",
-        v("damage/hit", 3),
-    ),
-    "entity.soldier.death": event(
-        "entity.soldier.death",
-        v("damage/hit", 3, pitch=0.85),
-    ),
+    # --- Soldaten ---
+    # Seit 4.0.4 haben Soldaten und Banditen eigene Stimmen (audio/folk_voices.py: entity.soldier.hurt/death, entity.bandit.*)
     "entity.soldier.armor": event(
         "entity.soldier.armor",
         v("block/chain/step", 6, volume=0.6),
-    ),
-    "entity.bandit.ambient": event(
-        "entity.bandit.ambient",
-        v("mob/pillager/idle", 4, pitch=0.92),
-    ),
-    "entity.bandit.hurt": event(
-        "entity.bandit.hurt",
-        v("mob/pillager/hurt", 3, pitch=0.92),
-    ),
-    "entity.bandit.death": event(
-        "entity.bandit.death",
-        v("mob/pillager/death", 2, pitch=0.92),
     ),
     # --- Wilde Kreaturen ---
     "entity.wild_boar.ambient": event(

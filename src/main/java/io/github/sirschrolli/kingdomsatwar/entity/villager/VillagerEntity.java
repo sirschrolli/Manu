@@ -7,6 +7,7 @@ import io.github.sirschrolli.kingdomsatwar.economy.citizen.Trading;
 import io.github.sirschrolli.kingdomsatwar.economy.town.TownNames;
 import io.github.sirschrolli.kingdomsatwar.entity.monster.VampireEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import io.github.sirschrolli.kingdomsatwar.vampire.VampireTrades;
 import io.github.sirschrolli.kingdomsatwar.vampire.Vampirism;
 import java.util.List;
@@ -540,7 +541,7 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader {
         this.getLookControl().setLookAt(player);
         String key = this.isVampire() ? "message.kingdomsatwar.villager.human" : "message.kingdomsatwar.villager.vampire";
         player.sendOverlayMessage(Component.translatable(key, this.getName()).withStyle(ChatFormatting.DARK_RED));
-        this.playSound(this.isVampire() ? SoundEvents.ILLUSIONER_AMBIENT : SoundEvents.VILLAGER_NO, 1.0f, this.getVoicePitch());
+        this.playSound(this.isVampire() ? ModSounds.VAMPIRE.ambient().get() : ModSounds.humanNo(this.isFeminine()), 1.0f, this.getVoicePitch());
         if (!player.isCreative()) {
             this.callGuards(player);
             this.alarmUntil = this.tickCount + ALARM_TICKS;
@@ -563,7 +564,8 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader {
             this.callGuards(player);
             player.sendOverlayMessage(Component.translatable(this.isVampire() ? "message.kingdomsatwar.villager.alarm_human"
                     : "message.kingdomsatwar.villager.alarm_vampire", this.getName()).withStyle(ChatFormatting.DARK_RED));
-            this.playSound(this.isVampire() ? SoundEvents.ILLUSIONER_PREPARE_MIRROR : SoundEvents.VILLAGER_NO, 1.2f, this.getVoicePitch());
+            this.playSound(this.isVampire() ? SoundEvents.ILLUSIONER_PREPARE_MIRROR : ModSounds.human(this.isFeminine()).hurt().get(), 1.2f,
+                    this.getVoicePitch());
         }
     }
 
@@ -633,18 +635,41 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader {
         return false;
     }
 
+    /**
+     * Seit 4.0.4 eigene Stimmen: eine Männer- oder Frauenstimme („hm“, „hm?“, ein Seufzer …, „ah!“ vor Schmerz), die Bewohner
+     * der Nacht die eines Vampirs – statt des „Uff“ des Spielers.
+     */
+    @Override
+    protected @Nullable SoundEvent getAmbientSound() {
+        if (this.isSleeping()) {
+            return null;
+        }
+        return this.isVampire() ? ModSounds.VAMPIRE.ambient().get() : ModSounds.human(this.isFeminine()).ambient().get();
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 480;
+    }
+
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.PLAYER_HURT;
+        return this.isVampire() ? ModSounds.VAMPIRE.hurt().get() : ModSounds.human(this.isFeminine()).hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.PLAYER_DEATH;
+        return this.isVampire() ? ModSounds.VAMPIRE.death().get() : ModSounds.human(this.isFeminine()).death().get();
     }
 
     @Override
+    public boolean feminineVoice() {
+        return this.isFeminine();
+    }
+
+    /** Jeder hat seine eigene Stimmlage (die Stimmen selbst sind schon Mann oder Frau). */
+    @Override
     public float getVoicePitch() {
-        return this.isFeminine() ? 1.35f : 0.95f;
+        return 0.94f + ((this.getUUID().hashCode() & 0xff) / 255.0f) * 0.12f;
     }
 }

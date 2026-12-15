@@ -299,7 +299,8 @@ public final class Trading {
     /** Öffnet das Handelsfenster (auf dem Server). */
     public static <T extends LivingEntity & CoinTrader> void open(ServerPlayer player, T trader) {
         trader.setCustomer(player);
-        trader.level().playSound(null, trader.getX(), trader.getY(), trader.getZ(), trader.openSound(), SoundSource.NEUTRAL, 0.6f, 1.0f);
+        trader.level().playSound(null, trader.getX(), trader.getY(), trader.getZ(), trader.openSound(), SoundSource.NEUTRAL, 0.6f,
+                trader.getVoicePitch());
         send(player, trader);
     }
 
@@ -408,7 +409,8 @@ public final class Trading {
         // jeder Handel zählt zur Handelsgrenze des Ladens – seit 1.9.2 auch die Erweiterung des Fischbeutels
         citizen.recordTrade(limit(), pauseMillis());
         Reputation.add(player, Reputation.TRADE);
-        citizen.level().playSound(null, citizen.getX(), citizen.getY(), citizen.getZ(), citizen.agreeSound(), SoundSource.NEUTRAL, 0.6f, 1.0f);
+        citizen.level().playSound(null, citizen.getX(), citizen.getY(), citizen.getZ(), citizen.agreeSound(), SoundSource.NEUTRAL, 0.6f,
+                citizen.getVoicePitch());
         citizen.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 0.5f, 1.7f);
         if (citizen.isClosed()) {
             player.sendSystemMessage(Component.translatable("message.kingdomsatwar.trade.closing", citizen.getName(),

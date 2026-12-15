@@ -529,7 +529,7 @@ public class BanditEntity extends Monster implements RangedAttackMob {
     }
 
     // =====================================================================================
-    // Geräusche – raue Stimmen wie die der Plünderer
+    // Geräusche – raue Stimmen (bis 4.0.3 die der Plünderer, seit 4.0.4 eigene: tools/audio/folk_voices.py)
     // =====================================================================================
 
     @Override
