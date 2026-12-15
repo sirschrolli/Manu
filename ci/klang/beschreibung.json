@@ -1,569 +1,4 @@
 {
- "chorus_warden_ambient1.ogg": {
-  "text": "an eerie warbling otherworldly voice",
-  "ziel": [
-   "Groan",
-   "Wail, moan",
-   "Hum"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "chorus_warden_ambient2.ogg": {
-  "text": "an eerie warbling otherworldly voice",
-  "ziel": [
-   "Groan",
-   "Wail, moan",
-   "Hum"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "chorus_warden_death1.ogg": {
-  "text": "an otherworldly creature's dying moan and crumbling",
-  "ziel": [
-   "Groan",
-   "Wail, moan",
-   "Crack",
-   "Breaking"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "chorus_warden_hurt1.ogg": {
-  "text": "an otherworldly creature groaning in pain",
-  "ziel": [
-   "Groan",
-   "Grunt",
-   "Wail, moan"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "chorus_warden_scream1.ogg": {
-  "text": "an eerie otherworldly scream",
-  "ziel": [
-   "Screaming",
-   "Yell",
-   "Wail, moan"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "chorus_warden_step1.ogg": {
-  "text": "footsteps on stone",
-  "ziel": [
-   "Walk, footsteps"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "coral_golem_ambient1.ogg": {
-  "text": "a deep rumbling stone giant underwater with bubbles",
-  "ziel": [
-   "Rumble",
-   "Gurgling",
-   "Groan"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "coral_golem_ambient2.ogg": {
-  "text": "a deep rumbling stone giant underwater with bubbles",
-  "ziel": [
-   "Rumble",
-   "Gurgling",
-   "Groan"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "coral_golem_death1.ogg": {
-  "text": "rocks crumbling and bubbles rising",
-  "ziel": [
-   "Rumble",
-   "Crack",
-   "Breaking",
-   "Gurgling"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "coral_golem_hurt1.ogg": {
-  "text": "stone cracking underwater",
-  "ziel": [
-   "Crack",
-   "Gurgling",
-   "Thump, thud"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "coral_golem_step1.ogg": {
-  "text": "heavy stone footsteps",
-  "ziel": [
-   "Walk, footsteps",
-   "Thump, thud"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "crystal_crawler_ambient1.ogg": {
-  "text": "a crawling creature clicking with crystals clinking",
-  "ziel": [
-   "Clicking",
-   "Chink, clink",
-   "Insect"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "crystal_crawler_ambient2.ogg": {
-  "text": "a crawling creature clicking with crystals clinking",
-  "ziel": [
-   "Clicking",
-   "Chink, clink",
-   "Insect"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "crystal_crawler_death1.ogg": {
-  "text": "crystals shattering",
-  "ziel": [
-   "Shatter",
-   "Glass",
-   "Breaking",
-   "Chink, clink"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "crystal_crawler_hurt1.ogg": {
-  "text": "crystal cracking and clicking",
-  "ziel": [
-   "Crack",
-   "Chink, clink",
-   "Clicking"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "crystal_crawler_step1.ogg": {
-  "text": "tiny claws clicking on stone",
-  "ziel": [
-   "Clicking",
-   "Patter",
-   "Insect"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "deep_eel_ambient1.ogg": {
-  "text": "an eel hissing and slithering wetly",
-  "ziel": [
-   "Hiss",
-   "Squish",
-   "Gurgling"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "deep_eel_ambient2.ogg": {
-  "text": "an eel hissing and slithering wetly",
-  "ziel": [
-   "Hiss",
-   "Squish",
-   "Gurgling"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "deep_eel_death1.ogg": {
-  "text": "an eel's weak hiss and wet flops",
-  "ziel": [
-   "Hiss",
-   "Squish",
-   "Splash, splatter"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "deep_eel_hurt1.ogg": {
-  "text": "an eel hissing and thrashing in water",
-  "ziel": [
-   "Hiss",
-   "Splash, splatter"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "deep_eel_step1.ogg": {
-  "text": "something wet slithering",
-  "ziel": [
-   "Squish",
-   "Rustle"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "frost_spirit_ambient1.ogg": {
-  "text": "a cold wind breathing with crackling ice",
-  "ziel": [
-   "Wind",
-   "Breathing",
-   "Whoosh, swoosh, swish"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "frost_spirit_ambient2.ogg": {
-  "text": "a cold wind breathing with crackling ice",
-  "ziel": [
-   "Wind",
-   "Breathing",
-   "Whoosh, swoosh, swish"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "frost_spirit_death1.ogg": {
-  "text": "ice shattering and a cold wind fading",
-  "ziel": [
-   "Shatter",
-   "Glass",
-   "Crack",
-   "Wind"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "frost_spirit_hurt1.ogg": {
-  "text": "ice cracking and a gasp",
-  "ziel": [
-   "Crack",
-   "Glass",
-   "Gasp"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "frost_tortoise_ambient1.ogg": {
-  "text": "a big tortoise hissing and grunting",
-  "ziel": [
-   "Hiss",
-   "Grunt",
-   "Breathing",
-   "Snort"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "frost_tortoise_ambient2.ogg": {
-  "text": "a big tortoise hissing and grunting",
-  "ziel": [
-   "Hiss",
-   "Grunt",
-   "Breathing",
-   "Snort"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "frost_tortoise_death1.ogg": {
-  "text": "a large animal's long last hiss and heavy fall",
-  "ziel": [
-   "Hiss",
-   "Groan",
-   "Thump, thud"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "frost_tortoise_hurt1.ogg": {
-  "text": "a shell struck and an animal hissing",
-  "ziel": [
-   "Hiss",
-   "Grunt",
-   "Thump, thud"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "frost_tortoise_step1.ogg": {
-  "text": "heavy footsteps crunching in snow",
-  "ziel": [
-   "Walk, footsteps",
-   "Crunch"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "ice_spider_ambient1.ogg": {
-  "text": "a spider hissing and clicking with crackling ice",
-  "ziel": [
-   "Hiss",
-   "Insect",
-   "Clicking",
-   "Crack"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "ice_spider_ambient2.ogg": {
-  "text": "a spider hissing and clicking with crackling ice",
-  "ziel": [
-   "Hiss",
-   "Insect",
-   "Clicking",
-   "Crack"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "ice_spider_death1.ogg": {
-  "text": "a dying spider and shattering ice",
-  "ziel": [
-   "Hiss",
-   "Insect",
-   "Shatter",
-   "Crack"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "ice_spider_hurt1.ogg": {
-  "text": "a spider screeching with cracking ice",
-  "ziel": [
-   "Hiss",
-   "Insect",
-   "Crack",
-   "Gasp"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "ice_spider_step1.ogg": {
-  "text": "spider legs clicking on ice",
-  "ziel": [
-   "Insect",
-   "Clicking",
-   "Patter",
-   "Crack"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
  "jackal_warden_ambient1.ogg": {
   "text": "a dog growling",
   "ziel": [
@@ -613,12 +48,12 @@
    "a video game sound effect"
   ]
  },
- "jackal_warden_howl1.ogg": {
-  "text": "a jackal howling",
+ "coral_golem_hurt1.ogg": {
+  "text": "stone cracking underwater",
   "ziel": [
-   "Howl",
-   "Canidae, dogs, wolves",
-   "Dog"
+   "Crack",
+   "Gurgling",
+   "Thump, thud"
   ],
   "gegen": [
    "radio static",
@@ -629,13 +64,13 @@
    "a video game sound effect"
   ]
  },
- "jackal_warden_hurt1.ogg": {
-  "text": "a dog yelping in pain",
+ "coral_golem_death1.ogg": {
+  "text": "rocks crumbling and bubbles rising",
   "ziel": [
-   "Yip",
-   "Whimper (dog)",
-   "Dog",
-   "Bark"
+   "Rumble",
+   "Crack",
+   "Breaking",
+   "Gurgling"
   ],
   "gegen": [
    "radio static",
@@ -646,12 +81,464 @@
    "a video game sound effect"
   ]
  },
- "jackal_warden_step1.ogg": {
-  "text": "padded paws walking on stone",
+ "moon_moth_ambient1.ogg": {
+  "text": "a moth fluttering its wings",
+  "ziel": [
+   "Insect",
+   "Bird flight, flapping wings",
+   "Flap",
+   "Buzz"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "moon_moth_ambient2.ogg": {
+  "text": "a moth fluttering its wings",
+  "ziel": [
+   "Insect",
+   "Bird flight, flapping wings",
+   "Flap",
+   "Buzz"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "moon_moth_hurt1.ogg": {
+  "text": "a moth fluttering frantically",
+  "ziel": [
+   "Insect",
+   "Bird flight, flapping wings",
+   "Flap",
+   "Buzz"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "moon_moth_death1.ogg": {
+  "text": "a moth's wings slowing and stopping",
+  "ziel": [
+   "Insect",
+   "Bird flight, flapping wings",
+   "Flap"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "vineling_ambient1.ogg": {
+  "text": "rustling leaves and creaking vines",
+  "ziel": [
+   "Rustle",
+   "Rustling leaves",
+   "Creak"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "vineling_ambient2.ogg": {
+  "text": "rustling leaves and creaking vines",
+  "ziel": [
+   "Rustle",
+   "Rustling leaves",
+   "Creak"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "vineling_hurt1.ogg": {
+  "text": "a twig snapping and leaves rustling",
+  "ziel": [
+   "Crack",
+   "Rustle",
+   "Breaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "vineling_death1.ogg": {
+  "text": "branches snapping and leaves falling",
+  "ziel": [
+   "Crack",
+   "Breaking",
+   "Rustling leaves"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "vineling_step1.ogg": {
+  "text": "footsteps in leaves",
   "ziel": [
    "Walk, footsteps",
-   "Dog",
-   "Patter"
+   "Rustling leaves",
+   "Rustle"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "deep_eel_ambient1.ogg": {
+  "text": "an eel hissing and slithering wetly",
+  "ziel": [
+   "Hiss",
+   "Squish",
+   "Gurgling"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "deep_eel_ambient2.ogg": {
+  "text": "an eel hissing and slithering wetly",
+  "ziel": [
+   "Hiss",
+   "Squish",
+   "Gurgling"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "deep_eel_hurt1.ogg": {
+  "text": "an eel hissing and thrashing in water",
+  "ziel": [
+   "Hiss",
+   "Splash, splatter"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "deep_eel_death1.ogg": {
+  "text": "an eel's weak hiss and wet flops",
+  "ziel": [
+   "Hiss",
+   "Squish",
+   "Splash, splatter"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "deep_eel_step1.ogg": {
+  "text": "something wet slithering",
+  "ziel": [
+   "Squish",
+   "Rustle"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "chorus_warden_ambient1.ogg": {
+  "text": "an eerie warbling otherworldly voice",
+  "ziel": [
+   "Groan",
+   "Wail, moan",
+   "Hum"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "chorus_warden_ambient2.ogg": {
+  "text": "an eerie warbling otherworldly voice",
+  "ziel": [
+   "Groan",
+   "Wail, moan",
+   "Hum"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "chorus_warden_hurt1.ogg": {
+  "text": "an otherworldly creature groaning in pain",
+  "ziel": [
+   "Groan",
+   "Grunt",
+   "Wail, moan"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "sand_pharaoh_hurt1.ogg": {
+  "text": "a mummy groaning in pain",
+  "ziel": [
+   "Groan",
+   "Grunt",
+   "Gasp"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "sand_wraith_hurt1.ogg": {
+  "text": "a gust of sand and a hiss",
+  "ziel": [
+   "Wind",
+   "Hiss",
+   "Whoosh, swoosh, swish"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "sand_wraith_step1.ogg": {
+  "text": "soft footsteps in sand",
+  "ziel": [
+   "Walk, footsteps",
+   "Rustle",
+   "Shuffle"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "frost_tortoise_ambient1.ogg": {
+  "text": "a big tortoise hissing and grunting",
+  "ziel": [
+   "Hiss",
+   "Grunt",
+   "Breathing",
+   "Snort"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "frost_tortoise_ambient2.ogg": {
+  "text": "a big tortoise hissing and grunting",
+  "ziel": [
+   "Hiss",
+   "Grunt",
+   "Breathing",
+   "Snort"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "frost_tortoise_hurt1.ogg": {
+  "text": "a shell struck and an animal hissing",
+  "ziel": [
+   "Hiss",
+   "Grunt",
+   "Thump, thud"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "frost_tortoise_death1.ogg": {
+  "text": "a large animal's long last hiss and heavy fall",
+  "ziel": [
+   "Hiss",
+   "Groan",
+   "Thump, thud"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "soot_wing_death1.ogg": {
+  "text": "a bat's dying squeal and a puff of ash",
+  "ziel": [
+   "Squeak",
+   "Chirp, tweet",
+   "Crackle"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "night_wing_ambient1.ogg": {
+  "text": "a large flying creature screeching and flapping",
+  "ziel": [
+   "Screaming",
+   "Squawk",
+   "Bird flight, flapping wings",
+   "Hiss"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "night_wing_ambient2.ogg": {
+  "text": "a large flying creature screeching and flapping",
+  "ziel": [
+   "Screaming",
+   "Squawk",
+   "Bird flight, flapping wings",
+   "Hiss"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "night_wing_hurt1.ogg": {
+  "text": "a flying creature shrieking in pain",
+  "ziel": [
+   "Screaming",
+   "Squawk"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "night_wing_death1.ogg": {
+  "text": "a flying creature's dying shriek and falling wings",
+  "ziel": [
+   "Screaming",
+   "Squawk",
+   "Bird flight, flapping wings"
   ],
   "gegen": [
    "radio static",
@@ -698,40 +585,6 @@
    "a video game sound effect"
   ]
  },
- "minotaur_death1.ogg": {
-  "text": "a bull bellowing as it dies and collapses",
-  "ziel": [
-   "Moo",
-   "Roar",
-   "Groan",
-   "Cattle, bovinae"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "minotaur_hurt1.ogg": {
-  "text": "a bull grunting in pain",
-  "ziel": [
-   "Moo",
-   "Grunt",
-   "Roar",
-   "Cattle, bovinae"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
  "minotaur_roar1.ogg": {
   "text": "a huge bull bellowing in rage",
   "ziel": [
@@ -749,823 +602,12 @@
    "a video game sound effect"
   ]
  },
- "minotaur_snore1.ogg": {
-  "text": "a large animal snoring",
-  "ziel": [
-   "Snoring",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "minotaur_step1.ogg": {
-  "text": "heavy hooves stomping on stone",
-  "ziel": [
-   "Horse",
-   "Clip-clop",
-   "Walk, footsteps"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "moon_moth_ambient1.ogg": {
-  "text": "a moth fluttering its wings",
-  "ziel": [
-   "Insect",
-   "Bird flight, flapping wings",
-   "Flap",
-   "Buzz"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "moon_moth_ambient2.ogg": {
-  "text": "a moth fluttering its wings",
-  "ziel": [
-   "Insect",
-   "Bird flight, flapping wings",
-   "Flap",
-   "Buzz"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "moon_moth_death1.ogg": {
-  "text": "a moth's wings slowing and stopping",
-  "ziel": [
-   "Insect",
-   "Bird flight, flapping wings",
-   "Flap"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "moon_moth_hurt1.ogg": {
-  "text": "a moth fluttering frantically",
-  "ziel": [
-   "Insect",
-   "Bird flight, flapping wings",
-   "Flap",
-   "Buzz"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "night_wing_ambient1.ogg": {
-  "text": "a large flying creature screeching and flapping",
-  "ziel": [
-   "Screaming",
-   "Squawk",
-   "Bird flight, flapping wings",
-   "Hiss"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "night_wing_ambient2.ogg": {
-  "text": "a large flying creature screeching and flapping",
-  "ziel": [
-   "Screaming",
-   "Squawk",
-   "Bird flight, flapping wings",
-   "Hiss"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "night_wing_death1.ogg": {
-  "text": "a flying creature's dying shriek and falling wings",
-  "ziel": [
-   "Screaming",
-   "Squawk",
-   "Bird flight, flapping wings"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "night_wing_hurt1.ogg": {
-  "text": "a flying creature shrieking in pain",
-  "ziel": [
-   "Screaming",
-   "Squawk"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "sand_pharaoh_ambient1.ogg": {
-  "text": "a dry raspy undead whisper and rustling cloth",
-  "ziel": [
-   "Whispering",
-   "Breathing",
-   "Rustle",
-   "Groan"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "sand_pharaoh_ambient2.ogg": {
-  "text": "a dry raspy undead whisper and rustling cloth",
-  "ziel": [
-   "Whispering",
-   "Breathing",
-   "Rustle",
-   "Groan"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "sand_pharaoh_death1.ogg": {
-  "text": "a mummy's last breath as it crumbles to sand",
-  "ziel": [
-   "Groan",
-   "Breathing",
-   "Rustle",
-   "Pour"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "sand_pharaoh_hurt1.ogg": {
-  "text": "a mummy groaning in pain",
-  "ziel": [
-   "Groan",
-   "Grunt",
-   "Gasp"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "sand_pharaoh_step1.ogg": {
-  "text": "shuffling footsteps on sand",
-  "ziel": [
-   "Walk, footsteps",
-   "Shuffle",
-   "Rustle"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "sand_wraith_ambient1.ogg": {
-  "text": "a ghostly whisper in the desert wind",
-  "ziel": [
-   "Whispering",
-   "Wind",
-   "Howl (wind)"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "sand_wraith_ambient2.ogg": {
-  "text": "a ghostly whisper in the desert wind",
-  "ziel": [
-   "Whispering",
-   "Wind",
-   "Howl (wind)"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "sand_wraith_death1.ogg": {
-  "text": "the wind dying down and sand pouring",
-  "ziel": [
-   "Wind",
-   "Pour",
-   "Rustle"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "sand_wraith_hurt1.ogg": {
-  "text": "a gust of sand and a hiss",
-  "ziel": [
-   "Wind",
-   "Hiss",
-   "Whoosh, swoosh, swish"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "sand_wraith_step1.ogg": {
-  "text": "soft footsteps in sand",
-  "ziel": [
-   "Walk, footsteps",
-   "Rustle",
-   "Shuffle"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "scarab_ambient1.ogg": {
-  "text": "a beetle clicking and chirping",
-  "ziel": [
-   "Insect",
-   "Clicking",
-   "Cricket",
-   "Rattle"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "scarab_ambient2.ogg": {
-  "text": "a beetle clicking and chirping",
-  "ziel": [
-   "Insect",
-   "Clicking",
-   "Cricket",
-   "Rattle"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "scarab_death1.ogg": {
-  "text": "a beetle crushed, its legs twitching",
-  "ziel": [
-   "Insect",
-   "Crushing",
-   "Crack",
-   "Clicking"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "scarab_hurt1.ogg": {
-  "text": "a beetle's shell cracking",
-  "ziel": [
-   "Insect",
-   "Crack",
-   "Clicking"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "scarab_step1.ogg": {
-  "text": "tiny insect legs skittering on stone",
-  "ziel": [
-   "Insect",
-   "Clicking",
-   "Patter"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "shell_warrior_ambient1.ogg": {
-  "text": "a fish-man gurgling",
-  "ziel": [
-   "Gurgling",
-   "Croak",
-   "Grunt"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "shell_warrior_ambient2.ogg": {
-  "text": "a fish-man gurgling",
-  "ziel": [
-   "Gurgling",
-   "Croak",
-   "Grunt"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "shell_warrior_death1.ogg": {
-  "text": "a fish-man gurgling as it dies, shells clattering",
-  "ziel": [
-   "Gurgling",
-   "Groan",
-   "Clatter"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "shell_warrior_hurt1.ogg": {
-  "text": "a fish-man gurgling in pain",
-  "ziel": [
-   "Gurgling",
-   "Grunt",
-   "Gasp"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
  "shell_warrior_step1.ogg": {
   "text": "wet footsteps",
   "ziel": [
    "Walk, footsteps",
    "Splash, splatter",
    "Squish"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "silt_kraken_ambient1.ogg": {
-  "text": "an octopus squelching and popping its suckers",
-  "ziel": [
-   "Squish",
-   "Pop",
-   "Gurgling"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "silt_kraken_ambient2.ogg": {
-  "text": "an octopus squelching and popping its suckers",
-  "ziel": [
-   "Squish",
-   "Pop",
-   "Gurgling"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "silt_kraken_death1.ogg": {
-  "text": "a squishy creature deflating",
-  "ziel": [
-   "Squish",
-   "Gurgling",
-   "Pop"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "silt_kraken_hurt1.ogg": {
-  "text": "a squelch and a squirt of ink",
-  "ziel": [
-   "Squish",
-   "Splash, splatter",
-   "Spray"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "silt_kraken_step1.ogg": {
-  "text": "suction cups popping",
-  "ziel": [
-   "Pop",
-   "Squish"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "soot_wing_ambient1.ogg": {
-  "text": "a bat squeaking with crackling embers",
-  "ziel": [
-   "Squeak",
-   "Chirp, tweet",
-   "Crackle"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "soot_wing_ambient2.ogg": {
-  "text": "a bat squeaking with crackling embers",
-  "ziel": [
-   "Squeak",
-   "Chirp, tweet",
-   "Crackle"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "soot_wing_death1.ogg": {
-  "text": "a bat's dying squeal and a puff of ash",
-  "ziel": [
-   "Squeak",
-   "Chirp, tweet",
-   "Crackle"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "soot_wing_hurt1.ogg": {
-  "text": "a bat squealing",
-  "ziel": [
-   "Squeak",
-   "Chirp, tweet"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "spark_imp_ambient1.ogg": {
-  "text": "a small imp giggling with crackling sparks",
-  "ziel": [
-   "Giggle",
-   "Laughter",
-   "Crackle",
-   "Chuckle, chortle"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "spark_imp_ambient2.ogg": {
-  "text": "a small imp giggling with crackling sparks",
-  "ziel": [
-   "Giggle",
-   "Laughter",
-   "Crackle",
-   "Chuckle, chortle"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "spark_imp_death1.ogg": {
-  "text": "a squeal and a fizzling spark going out",
-  "ziel": [
-   "Sizzle",
-   "Hiss",
-   "Squeak",
-   "Crackle"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "spark_imp_hurt1.ogg": {
-  "text": "a small creature squeaking in pain with sparks",
-  "ziel": [
-   "Squeak",
-   "Crackle",
-   "Yell"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "star_spiderling_death1.ogg": {
-  "text": "a small spider dying, its legs curling",
-  "ziel": [
-   "Hiss",
-   "Insect",
-   "Clicking"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "star_spiderling_hurt1.ogg": {
-  "text": "a small spider screeching",
-  "ziel": [
-   "Hiss",
-   "Insect",
-   "Clicking",
-   "Gasp"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "star_spiderling_step1.ogg": {
-  "text": "tiny spider legs clicking",
-  "ziel": [
-   "Insect",
-   "Clicking",
-   "Patter"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "vineling_ambient1.ogg": {
-  "text": "rustling leaves and creaking vines",
-  "ziel": [
-   "Rustle",
-   "Rustling leaves",
-   "Creak"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "vineling_ambient2.ogg": {
-  "text": "rustling leaves and creaking vines",
-  "ziel": [
-   "Rustle",
-   "Rustling leaves",
-   "Creak"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "vineling_death1.ogg": {
-  "text": "branches snapping and leaves falling",
-  "ziel": [
-   "Crack",
-   "Breaking",
-   "Rustling leaves"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "vineling_hurt1.ogg": {
-  "text": "a twig snapping and leaves rustling",
-  "ziel": [
-   "Crack",
-   "Rustle",
-   "Breaking"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "vineling_step1.ogg": {
-  "text": "footsteps in leaves",
-  "ziel": [
-   "Walk, footsteps",
-   "Rustling leaves",
-   "Rustle"
   ],
   "gegen": [
    "radio static",
