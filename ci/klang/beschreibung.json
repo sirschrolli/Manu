@@ -1,5 +1,5 @@
 {
- "jackal_warden_ambient1.ogg": {
+ "r14_jackal_ambient1.ogg": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -7,15 +7,15 @@
    "Canidae, dogs, wolves"
   ],
   "gegen": [
+   "a person burping",
+   "a man belching loudly",
+   "a stomach rumbling",
    "radio static",
-   "white noise",
-   "a vacuum cleaner",
    "a synthesizer",
-   "rain falling",
    "a video game sound effect"
   ]
  },
- "jackal_warden_ambient2.ogg": {
+ "r14_jackal_ambient2.ogg": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -23,31 +23,15 @@
    "Canidae, dogs, wolves"
   ],
   "gegen": [
+   "a person burping",
+   "a man belching loudly",
+   "a stomach rumbling",
    "radio static",
-   "white noise",
-   "a vacuum cleaner",
    "a synthesizer",
-   "rain falling",
    "a video game sound effect"
   ]
  },
- "jackal_warden_ambient3.ogg": {
-  "text": "a dog growling",
-  "ziel": [
-   "Growling",
-   "Dog",
-   "Canidae, dogs, wolves"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "minotaur_ambient1.ogg": {
+ "r14_minotaur_ambient1.ogg": {
   "text": "a bull snorting and bellowing",
   "ziel": [
    "Cattle, bovinae",
@@ -57,15 +41,47 @@
    "Roar"
   ],
   "gegen": [
+   "a person burping",
+   "a man belching loudly",
+   "a stomach rumbling",
    "radio static",
-   "white noise",
-   "a vacuum cleaner",
    "a synthesizer",
-   "rain falling",
    "a video game sound effect"
   ]
  },
- "minotaur_ambient2.ogg": {
+ "r16_jackal_ambient1.ogg": {
+  "text": "a dog growling",
+  "ziel": [
+   "Growling",
+   "Dog",
+   "Canidae, dogs, wolves"
+  ],
+  "gegen": [
+   "a person burping",
+   "a man belching loudly",
+   "a stomach rumbling",
+   "radio static",
+   "a synthesizer",
+   "a video game sound effect"
+  ]
+ },
+ "r16_jackal_ambient2.ogg": {
+  "text": "a dog growling",
+  "ziel": [
+   "Growling",
+   "Dog",
+   "Canidae, dogs, wolves"
+  ],
+  "gegen": [
+   "a person burping",
+   "a man belching loudly",
+   "a stomach rumbling",
+   "radio static",
+   "a synthesizer",
+   "a video game sound effect"
+  ]
+ },
+ "r16_minotaur_ambient1.ogg": {
   "text": "a bull snorting and bellowing",
   "ziel": [
    "Cattle, bovinae",
@@ -75,97 +91,11 @@
    "Roar"
   ],
   "gegen": [
+   "a person burping",
+   "a man belching loudly",
+   "a stomach rumbling",
    "radio static",
-   "white noise",
-   "a vacuum cleaner",
    "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "minotaur_ambient3.ogg": {
-  "text": "a bull snorting and bellowing",
-  "ziel": [
-   "Cattle, bovinae",
-   "Moo",
-   "Snort",
-   "Grunt",
-   "Roar"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "minotaur_hurt1.ogg": {
-  "text": "a bull grunting in pain",
-  "ziel": [
-   "Moo",
-   "Grunt",
-   "Roar",
-   "Cattle, bovinae"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "minotaur_death1.ogg": {
-  "text": "a bull bellowing as it dies and collapses",
-  "ziel": [
-   "Moo",
-   "Roar",
-   "Groan",
-   "Cattle, bovinae"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "minotaur_roar1.ogg": {
-  "text": "a huge bull bellowing in rage",
-  "ziel": [
-   "Roar",
-   "Moo",
-   "Bellow",
-   "Cattle, bovinae"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
-   "a video game sound effect"
-  ]
- },
- "minotaur_roar2.ogg": {
-  "text": "a huge bull bellowing in rage",
-  "ziel": [
-   "Roar",
-   "Moo",
-   "Bellow",
-   "Cattle, bovinae"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a vacuum cleaner",
-   "a synthesizer",
-   "rain falling",
    "a video game sound effect"
   ]
  }
