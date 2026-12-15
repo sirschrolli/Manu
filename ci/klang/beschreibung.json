@@ -1,519 +1,4 @@
 {
- "necromancer_cast1.ogg": {
-  "text": "a dark sorcerer shouting a magic spell",
-  "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "necromancer_cast2.ogg": {
-  "text": "a dark sorcerer shouting a magic spell",
-  "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "necromancer_cast3.ogg": {
-  "text": "a dark sorcerer shouting a magic spell",
-  "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "necromancer_chant1.ogg": {
-  "text": "a dark sorcerer chanting an incantation",
-  "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "necromancer_chant2.ogg": {
-  "text": "a dark sorcerer chanting an incantation",
-  "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "dungeon_master_cast1.ogg": {
-  "text": "a man shouting a magic spell",
-  "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "dungeon_master_cast2.ogg": {
-  "text": "a man shouting a magic spell",
-  "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "dungeon_master_cast3.ogg": {
-  "text": "a man shouting a magic spell",
-  "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "dungeon_master_chant1.ogg": {
-  "text": "a man chanting an incantation",
-  "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "dungeon_master_chant2.ogg": {
-  "text": "a man chanting an incantation",
-  "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "bone_caller_cast1.ogg": {
-  "text": "an undead skeleton shouting a magic spell",
-  "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan",
-   "Whispering",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "bone_caller_cast2.ogg": {
-  "text": "an undead skeleton shouting a magic spell",
-  "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan",
-   "Whispering",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "bone_caller_cast3.ogg": {
-  "text": "an undead skeleton shouting a magic spell",
-  "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan",
-   "Whispering",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "bone_caller_chant1.ogg": {
-  "text": "an undead skeleton chanting an incantation",
-  "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan",
-   "Whispering",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "bone_caller_chant2.ogg": {
-  "text": "an undead skeleton chanting an incantation",
-  "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan",
-   "Whispering",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "crypt_king_chant1.ogg": {
-  "text": "an undead king chanting an incantation",
-  "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan",
-   "Whispering",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "crypt_king_chant2.ogg": {
-  "text": "an undead king chanting an incantation",
-  "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan",
-   "Whispering",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "sand_pharaoh_cast1.ogg": {
-  "text": "a mummy shouting a magic spell",
-  "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan",
-   "Whispering",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "sand_pharaoh_cast2.ogg": {
-  "text": "a mummy shouting a magic spell",
-  "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan",
-   "Whispering",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "sand_pharaoh_cast3.ogg": {
-  "text": "a mummy shouting a magic spell",
-  "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan",
-   "Whispering",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "sand_pharaoh_chant1.ogg": {
-  "text": "a mummy chanting an incantation",
-  "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan",
-   "Whispering",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "sand_pharaoh_chant2.ogg": {
-  "text": "a mummy chanting an incantation",
-  "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan",
-   "Whispering",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "shadow_archivist_cast1.ogg": {
-  "text": "a man shouting a magic spell",
-  "ziel": [
-   "Whispering",
-   "Speech",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "shadow_archivist_cast2.ogg": {
-  "text": "a man shouting a magic spell",
-  "ziel": [
-   "Whispering",
-   "Speech",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
- "shadow_archivist_cast3.ogg": {
-  "text": "a man shouting a magic spell",
-  "ziel": [
-   "Whispering",
-   "Speech",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
-  ]
- },
  "shadow_archivist_chant1.ogg": {
   "text": "a man chanting an incantation",
   "ziel": [
@@ -536,6 +21,128 @@
   "ziel": [
    "Whispering",
    "Speech",
+   "Breathing"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "shadow_archivist_chant_b1.ogg": {
+  "text": "a man chanting an incantation",
+  "ziel": [
+   "Whispering",
+   "Speech",
+   "Breathing"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "shadow_archivist_chant_b2.ogg": {
+  "text": "a man chanting an incantation",
+  "ziel": [
+   "Whispering",
+   "Speech",
+   "Breathing"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "sand_pharaoh_chant_b1.ogg": {
+  "text": "a mummy chanting an incantation",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Chant",
+   "Groan",
+   "Whispering",
+   "Breathing"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "sand_pharaoh_chant_b2.ogg": {
+  "text": "a mummy chanting an incantation",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Chant",
+   "Groan",
+   "Whispering",
+   "Breathing"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "crypt_king_chant_b1.ogg": {
+  "text": "an undead king chanting an incantation",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Chant",
+   "Groan",
+   "Whispering",
+   "Breathing"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a car engine"
+  ]
+ },
+ "crypt_king_chant_b2.ogg": {
+  "text": "an undead king chanting an incantation",
+  "ziel": [
+   "Speech",
+   "Male speech, man speaking",
+   "Shout",
+   "Yell",
+   "Chant",
+   "Groan",
+   "Whispering",
    "Breathing"
   ],
   "gegen": [
