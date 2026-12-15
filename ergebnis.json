@@ -1,0 +1,362 @@
+{
+ "battle_dragon_1_1.ogg": {
+  "ast": [
+   [
+    "Music",
+    0.702
+   ],
+   [
+    "Theme music",
+    0.448
+   ],
+   [
+    "Background music",
+    0.128
+   ],
+   [
+    "Video game music",
+    0.113
+   ],
+   [
+    "Soundtrack music",
+    0.106
+   ],
+   [
+    "Musical instrument",
+    0.045
+   ],
+   [
+    "Orchestra",
+    0.032
+   ],
+   [
+    "Tender music",
+    0.025
+   ]
+  ],
+  "kuenstlich": 0.113,
+  "kuenstlich_klasse": "Video game music",
+  "natur": 0.3053,
+  "passt": 0.7117,
+  "beschreibung": "epic orchestral battle music with french horns, choir, galloping strings and war drums",
+  "abstand": 0.3611,
+  "verwechslung": "cheap general midi video game music",
+  "erkannt": 0.106,
+  "erkannt_klasse": "Soundtrack music"
+ },
+ "battle_dragon_1_2.ogg": {
+  "ast": [
+   [
+    "Music",
+    0.568
+   ],
+   [
+    "Brass instrument",
+    0.132
+   ],
+   [
+    "Theme music",
+    0.113
+   ],
+   [
+    "Trombone",
+    0.106
+   ],
+   [
+    "Trumpet",
+    0.08
+   ],
+   [
+    "Vehicle",
+    0.07
+   ],
+   [
+    "Musical instrument",
+    0.062
+   ],
+   [
+    "Soundtrack music",
+    0.049
+   ]
+  ],
+  "kuenstlich": 0.041,
+  "kuenstlich_klasse": "Video game music",
+  "natur": 0.1966,
+  "passt": 0.7041,
+  "beschreibung": "epic orchestral battle music with french horns, choir, galloping strings and war drums",
+  "abstand": 0.3841,
+  "verwechslung": "cheap general midi video game music",
+  "erkannt": 0.049,
+  "erkannt_klasse": "Soundtrack music"
+ },
+ "battle_dragon_2_1.ogg": {
+  "ast": [
+   [
+    "Music",
+    0.585
+   ],
+   [
+    "Theme music",
+    0.105
+   ],
+   [
+    "Brass instrument",
+    0.09
+   ],
+   [
+    "Trumpet",
+    0.082
+   ],
+   [
+    "Musical instrument",
+    0.066
+   ],
+   [
+    "Vehicle",
+    0.058
+   ],
+   [
+    "Video game music",
+    0.055
+   ],
+   [
+    "Trombone",
+    0.045
+   ]
+  ],
+  "kuenstlich": 0.055,
+  "kuenstlich_klasse": "Video game music",
+  "natur": 0.1866,
+  "passt": 0.6201,
+  "beschreibung": "epic orchestral battle music with french horns, choir, galloping strings and war drums",
+  "abstand": 0.3448,
+  "verwechslung": "cheap general midi video game music",
+  "erkannt": 0.042,
+  "erkannt_klasse": "Soundtrack music"
+ },
+ "battle_dragon_2_2.ogg": {
+  "ast": [
+   [
+    "Music",
+    0.6
+   ],
+   [
+    "Theme music",
+    0.207
+   ],
+   [
+    "Scary music",
+    0.087
+   ],
+   [
+    "Brass instrument",
+    0.07
+   ],
+   [
+    "Trumpet",
+    0.066
+   ],
+   [
+    "Soundtrack music",
+    0.064
+   ],
+   [
+    "Trombone",
+    0.051
+   ],
+   [
+    "Video game music",
+    0.05
+   ]
+  ],
+  "kuenstlich": 0.05,
+  "kuenstlich_klasse": "Video game music",
+  "natur": 0.1593,
+  "passt": 0.6878,
+  "beschreibung": "epic orchestral battle music with french horns, choir, galloping strings and war drums",
+  "abstand": 0.3432,
+  "verwechslung": "cheap general midi video game music",
+  "erkannt": 0.087,
+  "erkannt_klasse": "Scary music"
+ },
+ "battle_warrior_1_1.ogg": {
+  "ast": [
+   [
+    "Music",
+    0.641
+   ],
+   [
+    "Theme music",
+    0.233
+   ],
+   [
+    "Video game music",
+    0.203
+   ],
+   [
+    "Background music",
+    0.094
+   ],
+   [
+    "Musical instrument",
+    0.086
+   ],
+   [
+    "Soundtrack music",
+    0.079
+   ],
+   [
+    "Electronic music",
+    0.037
+   ],
+   [
+    "Orchestra",
+    0.028
+   ]
+  ],
+  "kuenstlich": 0.203,
+  "kuenstlich_klasse": "Video game music",
+  "natur": 0.2886,
+  "passt": 0.5909,
+  "beschreibung": "martial orchestral battle music with snare drums and trumpet fanfares",
+  "abstand": 0.1842,
+  "verwechslung": "cheap general midi video game music",
+  "erkannt": 0.079,
+  "erkannt_klasse": "Soundtrack music"
+ },
+ "battle_warrior_1_2.ogg": {
+  "ast": [
+   [
+    "Music",
+    0.556
+   ],
+   [
+    "Theme music",
+    0.092
+   ],
+   [
+    "Video game music",
+    0.088
+   ],
+   [
+    "Speech",
+    0.082
+   ],
+   [
+    "Musical instrument",
+    0.08
+   ],
+   [
+    "Background music",
+    0.066
+   ],
+   [
+    "Soundtrack music",
+    0.044
+   ],
+   [
+    "Brass instrument",
+    0.041
+   ]
+  ],
+  "kuenstlich": 0.088,
+  "kuenstlich_klasse": "Video game music",
+  "natur": 0.2228,
+  "passt": 0.5809,
+  "beschreibung": "martial orchestral battle music with snare drums and trumpet fanfares",
+  "abstand": 0.1768,
+  "verwechslung": "cheap general midi video game music",
+  "erkannt": 0.044,
+  "erkannt_klasse": "Soundtrack music"
+ },
+ "battle_warrior_2_1.ogg": {
+  "ast": [
+   [
+    "Music",
+    0.585
+   ],
+   [
+    "Theme music",
+    0.232
+   ],
+   [
+    "Video game music",
+    0.181
+   ],
+   [
+    "Background music",
+    0.101
+   ],
+   [
+    "Soundtrack music",
+    0.099
+   ],
+   [
+    "Musical instrument",
+    0.086
+   ],
+   [
+    "Orchestra",
+    0.055
+   ],
+   [
+    "Electronic music",
+    0.048
+   ]
+  ],
+  "kuenstlich": 0.181,
+  "kuenstlich_klasse": "Video game music",
+  "natur": 0.2471,
+  "passt": 0.6354,
+  "beschreibung": "martial orchestral battle music with snare drums and trumpet fanfares",
+  "abstand": 0.2041,
+  "verwechslung": "cheap general midi video game music",
+  "erkannt": 0.099,
+  "erkannt_klasse": "Soundtrack music"
+ },
+ "battle_warrior_2_2.ogg": {
+  "ast": [
+   [
+    "Music",
+    0.595
+   ],
+   [
+    "Theme music",
+    0.126
+   ],
+   [
+    "Video game music",
+    0.109
+   ],
+   [
+    "Choir",
+    0.067
+   ],
+   [
+    "Soundtrack music",
+    0.057
+   ],
+   [
+    "Musical instrument",
+    0.057
+   ],
+   [
+    "Orchestra",
+    0.05
+   ],
+   [
+    "Background music",
+    0.048
+   ]
+  ],
+  "kuenstlich": 0.109,
+  "kuenstlich_klasse": "Video game music",
+  "natur": 0.2213,
+  "passt": 0.6234,
+  "beschreibung": "martial orchestral battle music with snare drums and trumpet fanfares",
+  "abstand": 0.2151,
+  "verwechslung": "cheap general midi video game music",
+  "erkannt": 0.057,
+  "erkannt_klasse": "Soundtrack music"
+ }
+}
