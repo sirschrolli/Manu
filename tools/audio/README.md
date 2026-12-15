@@ -209,3 +209,43 @@ einmal `--apply`.**
 Wie weit man ein Wesen hört, regelt der Code: `getSoundVolume()` über 1 verlängert die Reichweite (16 Blöcke mal Lautstärke),
 ohne den Klang lauter zu machen. Seit 4.0.0 gilt: große Wesen (Mammut, Höhlentroll, Minotaurus, Splitter- und Runenwächter,
 die Mini-Bosse) 1,6, größere (Yeti, Riesenschildkröte, Urelch, Zentaur, Werwolf, Leerenschlund) 1,3, die Drachen-Bosse 3,0.
+
+## Natürlichere Bausteine (`natur.py`, seit 4.0.1)
+
+Die älteren Skripte bauen Stimmen aus Sägezahn oder Pulsen durch feste Formanten – das klingt sauber, aber oft nach Gerät.
+`natur.py` ahmt nach, **wie** ein Klang entsteht, und jedes Skript kann es mit `import natur` nutzen:
+
+| Baustein | was |
+|---|---|
+| `stimme(dauer, seed, f0=[(s, Hz)…], vokale=[(s, "a")…], …)` | Stimmlippen Puls für Puls (Glottis nach Klatt) mit Jitter, Shimmer, Hauch, Rauheit, Unterharmonischen und Knarren am Ende; darüber ein Vokaltrakt aus gleitenden Formanten, der mit `groesse` wächst, wahlweise mit Nase |
+| `knurren(dauer, seed, puls=30, …)` | langsame, unregelmäßige Pulse mit viel Atem, der Mund fast zu – Werwolf, Greif |
+| `atem(…)` | Ein- und Ausatmen, Schnauben |
+| `pfiff(dauer, seed, f=[(s, Hz)…], …)` | eine Silbe aus der Syrinx: fast reiner Ton mit Zittern, Obertönen, die mit der Lautstärke wachsen, Flattern und Luft – Eule, Kuckuck, Nachtigall |
+| `aufschlag(werkstoff, seed)` | Modalsynthese: Stein, Holz, Metall, Knochen, Erde, Fleisch, Panzer |
+| `schritt(seed, gewicht, boden, fuss)` | Stoß ohne Ton, zweites Aufsetzen, Rascheln und Körner des Bodens, Schleifen |
+| `raum(x, ort)`, `entfernung(x, meter)` | Hall nach Ort (Feld, Wald, Höhle, Halle, unter Wasser); die Luft schluckt in der Ferne die Höhen |
+| `folge([klang, pause, …])` | Klänge und Pausen hintereinander |
+
+Bewährte Einstellungen stehen in den Skripten: Eule, Kuckuck, Nachtigall, Krähe, Möwe, Rohrdommel (`ambience.py`), Uhu, Rabe,
+Flamingo, Greif (`beast_sounds.py`), Hirsch und Höhlentroll (`creature_sounds.py`), Werwolf (`monster_sounds.py`).
+
+## Hörprobe (`hoerprobe.py`, seit 4.0.1)
+
+Die Klänge entstehen ohne Kopfhörer. Als Ohr dienen zwei vortrainierte Netze, die auf GitHub laufen (sie brauchen Internet und
+viel Platz; lokal genügt das Lesen des Ergebnisses):
+
+* **AST** (auf AudioSet trainiert, 527 Klassen): Was meint es zu hören? „erkannt“ ist die Wahrscheinlichkeit der Zielklassen
+  (etwa „Owl“, „Hoot“), „kuenstlich“ die der Klassen, die nach Technik klingen (Sinuston, Synthesizer, Sound effect …).
+* **CLAP** (Klang und Text im selben Raum): „natur“ – klingt es eher nach einer Aufnahme draußen als nach einem erzeugten
+  Klang? „abstand“ – passt die Beschreibung besser als die stärkste Verwechslung („gunshots“, „a car horn“ …)? „naehe“ – wie
+  ähnlich ist es einer echten Aufnahme (Kosinus der Klangmerkmale)?
+
+```bash
+python3 hoerprobe.py ORDNER ERGEBNIS.json   # ORDNER mit .ogg/.wav und beschreibung.json
+```
+
+`beschreibung.json`: `{"datei.wav": {"text": "an owl hooting", "ziel": ["Owl", "Hoot"], "gegen": ["a whistle"], "vorbild": "echt.wav"}}`.
+Zum Eichen hat die Arbeit an 4.0.1 auch Schritte und Knurren von Minecraft mitbewerten lassen – nur auf GitHub geladen, nur
+Zahlen zurück, nichts davon liegt im Repo. Dabei zeigte sich: Auch echte Schritt-Aufnahmen erkennt AST kaum als „Walk,
+footsteps“ (eher „Knock“ oder „Sound effect“); für Schritte zählen deshalb „naehe“ und „natur“. Zwei echte Aufnahmen
+derselben Art auf verschiedenem Boden kommen auf eine Nähe um 0,7 – so nah liegen die Schritte der Mod schon, sie blieben.

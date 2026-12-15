@@ -4072,10 +4072,6 @@
       {
         "name": "kingdomsatwar:entity/beast/deer_hurt3",
         "attenuation_distance": 16
-      },
-      {
-        "name": "kingdomsatwar:entity/beast/deer_hurt4",
-        "attenuation_distance": 16
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.deer.hurt"

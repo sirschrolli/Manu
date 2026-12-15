@@ -1980,3 +1980,38 @@ Uhrwerk-Dungeons) 1,6; `Mammoth` 1,6 (Kalb 0,8 wie ein Pferd – bisher erbte da
 eigene Lautstärke hatte (die Bosse 2–5, die kleinen Wesen 0,4–0,6), behält sie. `jar_check` prüft: Jede Datei aus sounds.json
 liegt im JAR, jedes Ereignis außer Teppich, Musik und Erzähler hat einen Untertitel mit deutschem Text, und die neuen
 `getSoundVolume`-Überschreibungen sind da.
+
+## Natürlichere Bausteine (4.0.1)
+
+**Bausteine:** `tools/audio/natur.py` (nur numpy/scipy, alles mit `seed` reproduzierbar). `glottis()` erzeugt Puls für Puls
+die abgeleitete KLGLOTT88-Welle (Fluss (t/Te)²(1−t/Te), offene Phase `offen`·T) mit Jitter (Periode), Shimmer (log-normal),
+`rau` (zusätzliche Unruhe), `unter` (jeder zweite Puls schwächer und verspätet), `hauch` (Rauschen im Takt des Flusses),
+`neigung` (einpoliger Tiefpass). `vokaltrakt()` schaltet vier Klatt-Resonatoren hintereinander, deren Frequenz und Bandbreite
+sich alle 64 Abtastwerte ändern (Formanten nach Peterson & Barney ÷ `groesse`, gleitend zwischen Vokalen, leicht wackelnd),
+dazu F5, wahlweise Nasal-Pol/-Nullstelle (270/450 Hz) und die Abstrahlung. `stimme()` = beides mit Tonhöhenverlauf, Drift,
+Vibrato und `knarren` (zum Ende sinkt f0 um bis zu 55 %, der Jitter wächst). `knurren()` = `stimme()` mit f0 um 30 Hz, viel
+Hauch, fast geschlossenem Mund und Sättigung (`dicht`, tanh – so liegt der Scheitelfaktor bei ~6,5 wie bei nah aufgenommenem
+Knurren statt 12). `pfiff()` = Syrinx: Sinus mit gefiltertem Zufallspfad als Zittern, 2./3. Oberton mit a^1,6, `flattern`,
+`hauch`, `weich` (Tiefpass). `aufschlag()` (Modalsynthese nach `MATERIAL`), `schritt()` (Stoß aus tiefpassgefiltertem Rauschen,
+zweites Aufsetzen, Boden-Rascheln und Körner, Schleifen), `raum()` (Rauschnachhall mit frühen Reflexionen nach `RAEUME`),
+`entfernung()` (Tiefpass 18 kHz/(1+m/18)).
+
+**Verwendet:** `ambience.py` (`owl_hoot`, `crow`, `gull`, `bird_cuckoo`, `nightingale`, `bittern`; `owl_kewick` ist fort, alle
+Eulen-Abwandlungen rufen), `beast_sounds.py` (`owl_hoot` = Uhu, `raven_caw`, `flamingo_call`, `griffin_growl`),
+`creature_sounds.py` (`deer_call`/`deer_ambient`, `deer_death`, `troll_grunz`/`troll_ambient`/`troll_hurt`),
+`monster_sounds.py` (`werewolf_growl`). Mehr Abwandlungen: Eule, Krähe, Möwe 4, Kuckuck, Nachtigall, Rohrdommel 3, Hirschruf 5
+(mit Schnauben nur noch etwa jeder fünfte), Trollgrunzen und -schmerz 5, Werwolf- und Greifknurren 4. Pegel: Uhu −21,5 dBFS
+(die runden Töne sind laut für ihren Effektivwert), Werwolf −13,5. `deer_hurt` und `troll_death` bleiben wie in 4.0.0 (Dateien
+unverändert aus 47537d9e).
+
+**Hörprobe:** `tools/audio/hoerprobe.py` lässt AST (`MIT/ast-finetuned-audioset-10-10-0.4593`) und CLAP
+(`laion/clap-htsat-unfused`, transformers 4.46.3) abhören: `erkannt` = max. Wahrscheinlichkeit der Zielklassen, `kuenstlich` =
+max. über Technik-Klassen, `natur` = sim(„a natural field recording …“) − sim(„a synthesized electronic sound effect“),
+`abstand` = sim(Beschreibung) − stärkste Verwechslung, `naehe` = Kosinus der CLAP-Klangmerkmale zu einem `vorbild`. Sie lief in
+acht Runden über einen vorübergehenden Workflow auf dem Zweig `ci/dev-tools` (Ergebnis auf `ci/probe-output`); zum Eichen lud
+der Workflow einige Schritte und Knurrlaute von Minecraft herunter (nur dort, nur Zahlen zurück). Befunde: AST erkennt auch
+echte Schritte kaum als „Walk, footsteps“; zwei echte Schritte auf verschiedenem Boden haben `naehe` ≈ 0,7–0,8, zwei echte
+Knurrlaute ≈ 0,86–0,88; die Schritte der Mod liegen bei 0,5–0,7 und blieben. Abnahme (Mittel über alle Abwandlungen, `erkannt`
+alt → neu): Möwe 0,00 → 0,63, Flamingo 0,21 → 0,59, Uhu 0,03 → 0,49, Nachtigall 0,09 → 0,49, Eule 0,01 → 0,44, Trollgrunzen
+0,01 → 0,31, Kuckuck 0,00 → 0,29, Hirschruf 0,02 → 0,29, Trollschmerz 0,38 → 0,26 (dafür `kuenstlich` 0,25 → 0,09), Greif
+0,00 → 0,16, Krähe 0,00 → 0,15, Hirschtod 0,05 → 0,13, Werwolf 0,00 → 0,12, Rabe 0,02 → 0,06; Rohrdommel `natur` −0,43 → −0,16.

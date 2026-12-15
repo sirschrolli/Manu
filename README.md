@@ -8,6 +8,12 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **4.0.1 – Natürlichere Klänge.** Neue Bausteine bauen Stimmen so, wie sie im Körper entstehen – Stimmlippen, die Puls für Puls
+> schwingen, Atem, Rachen und Nase –, und Vogelrufe aus der Syrinx. Damit neu: Eule, Krähe, Möwe, Kuckuck, Nachtigall und
+> Rohrdommel in der Welt, Uhu, Rabe und Flamingos, der Ruf des Hirschs, die Grunzer des Höhlentrolls und das Knurren von Werwolf
+> und Greif. Ein Hör-Programm, das an echten Aufnahmen gelernt hat, hört jetzt eine Eule statt einer Pfeife, eine Krähe statt
+> einer Hupe und ein Blöken statt einer Peitsche.
+>
 > **4.0.0 – Ein Maß für alle Klänge.** Der Anfang der großen Klang-Überarbeitung: Alle 1.960 Klänge der Mod sind gemessen und
 > haben jetzt ein gemeinsames Maß – was zu laut war (der Ruf der Eule, das Funkeln der Glöckchen, das Lachen der Meerhexe), ist
 > leiser, was kaum zu hören war (das Klappern des Riffkolosses, die Glut, die Schritte der Rothirsche), ist lauter. Große Wesen
@@ -915,6 +921,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Natürlichere Klänge** (seit 4.0.1): neue Bausteine `natur.py` – Stimme (Glottis-Pulse mit Jitter, Shimmer, Hauch, Rauheit, Unterharmonischen und Knarren, Formanten nach Größe, Nase), Knurren, Atem, Syrinx-Pfiff, Aufschlag nach Werkstoff, Schritt nach Gewicht und Boden, Hall nach Ort; damit neu Eule, Krähe, Möwe, Kuckuck, Nachtigall und Rohrdommel in der Welt, Uhu, Rabe, Flamingo, Hirsch (Ruf, Tod), Höhlentroll (Grunzen, Schmerz), das Knurren von Werwolf und Greif, mit mehr Abwandlungen; Hörprobe `hoerprobe.py` (AST und CLAP, alt gegen neu) | ✅ fertig |
 | **Ein Maß für alle Klänge** (seit 4.0.0): alle 1.960 Klänge in 832 Ereignissen gemessen (Lautheitsspitze, 100 ms) und je einer Art mit Zielbereich zugeordnet (Stimme, Gebrüll, Schmerz, Tod, Angriff, Schritt, Flügel, Umgebung, Teppich, Gerät, Sanft, Musik); 43 Ereignisse mit 121 Dateien angeglichen, Abwandlungen herangeholt, höchstens −1 dBTP; Reichweite nach Größe: Drachen-Bosse 48 Blöcke, Mammut, Höhlentroll, Minotaurus, Splitter- und Runenwächter und Mini-Bosse 26, Yeti, Riesenschildkröte, Urelch, Zentaur, Werwolf und Leerenschlund 21; Prüfwerkzeug `klangmass.py` | ✅ fertig |
 | **Taste K: der Talentbaum** (seit 3.9.1): K öffnet sofort den Talentbaum, für Helden wie für Vampire (bis 3.9.0 zuerst das Charakterfenster, für Vampire der Blutpfad); unten links im Baum die Knöpfe **Charakter** und, für Vampire, **Blutpfad** (glüht rot, solange ein Blutpunkt frei ist); aus dem Blutpfad der Knopf **Talentbaum** zurück; K schließt Baum, Charakterfenster und Blutpfad; die Taste heißt „Talentbaum“ (eigene Belegung bleibt), Meldungen der Vampire und des Baums angepasst | ✅ fertig |
 | **Der riesige Talentbaum** (seit 3.9.0): **acht Wege** aus der Mitte (neu Zauberklinge, Alchemie, Siedlung, Jagd), je mit einem Stamm aus drei kleinen Knoten, **20 Äste** (neu Runenritter, Sturmrufer, Sterndeuter, Alchemist, Verzauberer, Schmied, Koch, Hirte, Druide, Tierbändiger, Jäger; der alte Schmied heißt Bergmann); **358 Knoten** mit 2.317 Punkten: 208 **kleine Knoten** (16 Werte), 27 **Knoten der Lage** (Rauten, 3–5 % mehr Schaden je Punkt in einer Lage), 19 neue Knoten und **20 Kronen** (ab 300 bis 750 und mit 40 Punkten im Ast) – Pfeilhagel, Flammenklinge, Dornenpanzer, Arkane Klinge, Kettenblitz, Seelenquell, Sternschnuppe, Goldregen, Ewiger Trank, Weisheit der Alten, Meisterstück, Erzader, Baumfäller, Festmahl, Fruchtbare Herde, Große Ernte, Wurzelkraft, Kind des Meeres, Rudelführer, Blutspur; Feier beim Erringen (für alle zu sehen und im Chat), goldene volle Äste, **Aura** der Kronen (abschaltbar), der Baum rund und weiter zu zoomen, acht Karten im Charakterfenster; Drachentöter ab 550, Himmelssturz ab 600, Berserker und Letztes Gefecht ab 650; alle Punkte zurück; drei neue Fortschritte | ✅ fertig |
@@ -1027,6 +1034,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Natürlichere Klänge (4.0.1): für jeden neu gemachten Klang, wie sicher ein Hör-Programm, das an echten Aufnahmen gelernt hat, das richtige Tier hört – bis 4.0.0 (hohl) und jetzt (voll) –, und was es vorher und jetzt hört: aus der Pfeife wird eine Eule, aus der Hupe eine Krähe, aus der Peitsche ein Blöken](docs/bilder/natur_4_0_1.jpg)
 ![Ein Maß für alle Klänge (4.0.0): jedes Klangereignis der Mod als Punkt in seiner Art – Stimme, Gebrüll, Schmerz, Tod, Angriff, Schritt, Flügel, Umgebung, Teppich, Gerät, Sanft, Musik –, dahinter der Zielbereich der Art; die 43 angeglichenen Ereignisse mit ihrem alten Wert (hohl) und einer Linie zum neuen](docs/bilder/klangmass_4_0_0.jpg)
 ![Taste K: der Talentbaum (3.9.1): K gedrückt – gleich der Talentbaum, unten links der Knopf „Charakter“ mit seinem Hinweis; das Charakterfenster nach einem Klick darauf; als Vampir unten daneben der Knopf „Blutpfad“, rot glühend („3 Punkte frei“); der Blutpfad mit dem Knopf „Talentbaum“ zurück](docs/bilder/taste_k_3_9_1.jpg)
 ![Der riesige Talentbaum (3.9.0): der ganze Baum mit 358 Knoten auf acht Wegen – ein Stern – auf Heldenstufe 820; die Mitte mit den acht Wegen, ihren Stämmen und dem Ring, auf dem sie sich teilen; der Schrägweg der Zauberklinge mit Runenritter und Sturmrufer und dem Kettenblitz; ein Knoten der Lage („Gegen die Übermacht: +9 % Schaden in der Unterzahl“); die Krone Kettenblitz („Diese Krone trägst du“); der Verzauberer ganz voll und golden; der Seelenquell wird errungen – „Eine Krone ist dein!“; das Charakterfenster mit acht Wegen, Kronen und dem Knopf der Aura; draußen die Feier der Krone mit Ring, Spirale und Lichtsäule](docs/bilder/riesiger_baum_3_9_0.jpg)
@@ -1272,6 +1280,31 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 4.0.1: Natürlichere Klänge
+
+**Klänge, die entstehen wie echte.** Bisher waren die Stimmen der Mod Töne durch feste Klangfilter – sauber, aber oft eher wie
+ein Gerät. Die neuen Bausteine (`tools/audio/natur.py`) ahmen nach, wie ein Laut im Körper entsteht: Die Stimmlippen schwingen
+Puls für Puls, nie ganz gleichmäßig, mit Atem dazwischen, mal rau, mal knarrend; darüber Rachen, Mund und Nase, deren
+Resonanzen mit der Größe des Wesens tiefer werden. Vögel rufen mit der Syrinx – fast reine Töne, die leicht zittern, mit
+Obertönen, die mit der Kraft wachsen, und etwas Luft. Ein Knurren besteht aus langsamen Stößen der Stimmlippen mit viel Atem.
+Dazu kommen Aufschläge nach Werkstoff, Schritte nach Gewicht und Boden und Hall nach Ort.
+
+**Damit neu** – und mit mehr Abwandlungen, damit sich nichts wiederholt:
+
+- in der Welt der Ruf der **Eule** („hu – hu-hu – huu“), die heisere **Krähe**, die lachende **Möwe**, der **Kuckuck**, die
+  **Nachtigall** mit Strophen aus Trillern und Pfiffen und das dumpfe „u-WUMB“ der **Rohrdommel** im Schilf;
+- der **Uhu** und der **Rabe** als Begleiter, das Schnattern der **Flamingos**;
+- der **Hirsch**: sein Ruf, ein nasales Blöken, und sein Sterben mit dem letzten Atemzug;
+- der **Höhlentroll**: tiefe, behäbige Grunzer und sein Aufgrunzen vor Schmerz;
+- das Knurren des **Werwolfs** und das Grollen des **Greifs**.
+
+**Abgehört von einem Ohr, das echte Aufnahmen kennt.** Weil die Klänge ohne Kopfhörer entstehen, hat ein Hör-Programm, das an
+Millionen echter Tonaufnahmen gelernt hat (`tools/audio/hoerprobe.py`), alte und neue Fassungen abgehört: Wo es früher eine
+Pfeife, eine Hupe, eine Sirene, eine Peitsche oder bloß ein „Geräusch“ hörte, hört es jetzt Eule, Krähe, Möwe, Zwitschern,
+Blöken, Grunzen und Brüllen (Bild unten). Was dabei nicht besser wurde, blieb, wie es war: der Schmerzlaut des Hirschs und das
+Sterben des Trolls. Auch die **Schritte** der Wesen blieben – zum Vergleich mitgehört, kommen sie echten Aufnahmen schon so nahe
+wie zwei echte Schritte auf verschiedenem Boden einander.
 
 ### Neu in 4.0.0: Ein Maß für alle Klänge
 
@@ -9411,7 +9444,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    3.8.0 der große Talentbaum (Heldenstufe bis 1000, nur noch der Baum mit 84 Knoten – das Stärkste erst auf hohen Stufen), seit
    3.9.0 der riesige Talentbaum (acht Wege, 358 Knoten und an jedem Ast eine Krone – mit Aura), seit 3.9.1 öffnet die Taste K
    gleich den Talentbaum (Charakter und Blutpfad als Knöpfe darin), seit 4.0.0 haben alle Klänge ein gemeinsames Maß (große
-   Wesen hört man weiter) – der Anfang der großen Klang-Überarbeitung
+   Wesen hört man weiter), seit 4.0.1 klingen Vögel, Hirsch, Höhlentroll, Werwolf und Greif natürlicher (Stimmen, die
+   entstehen wie echte) – der Anfang der großen Klang-Überarbeitung
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
@@ -9513,9 +9547,9 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
 
    Damit ist der Weg der Geschichte vollständig – vom Siegel der sechs Drachen bis zum Weltenfresser im Abgrund.
 
-   **Jetzt dran:** die Überarbeitung aller Klänge (4.0 – seit 4.0.0 haben alle ein gemeinsames Maß; als Nächstes natürlichere
-   Bausteine, eigene Stimmen für alle Wesen, die noch wie Minecraft klingen, und neue Musik), danach weitere Bosse, Erze und
-   Bauwerke für die anderen Dimensionen (4.1).
+   **Jetzt dran:** die Überarbeitung aller Klänge (4.0 – seit 4.0.0 haben alle ein gemeinsames Maß, seit 4.0.1 gibt es
+   natürlichere Bausteine; als Nächstes eigene Stimmen für alle Wesen, die noch wie Minecraft klingen, und neue Musik), danach
+   weitere Bosse, Erze und Bauwerke für die anderen Dimensionen (4.1).
 
    **Der Fahrplan ab 2.6** (Königreiche, Abenteuer, Burg und Garten und alles Weitere) steht in [docs/FAHRPLAN.md](docs/FAHRPLAN.md).
 
