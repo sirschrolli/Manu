@@ -1,6 +1,114 @@
 {
- "f_kies.wav": {
-  "text": "footsteps walking on gravel",
+ "a_hirsch.wav": {
+  "text": "a deer walking",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
+  ],
+  "vorbild": "v_pferd_weich.wav"
+ },
+ "n_hirsch_f.wav": {
+  "text": "a deer walking",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
+  ],
+  "vorbild": "v_pferd_weich.wav"
+ },
+ "n_hirsch_s.wav": {
+  "text": "a deer walking",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
+  ],
+  "vorbild": "v_pferd_weich.wav"
+ },
+ "a_elch.wav": {
+  "text": "a large elk walking",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
+  ],
+  "vorbild": "v_pferd_weich.wav"
+ },
+ "n_elch_f.wav": {
+  "text": "a large elk walking",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
+  ],
+  "vorbild": "v_pferd_weich.wav"
+ },
+ "n_elch_k.wav": {
+  "text": "a large elk walking",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
+  ],
+  "vorbild": "v_pferd_weich.wav"
+ },
+ "a_troll.wav": {
+  "text": "heavy barefoot footsteps on gravel",
   "ziel": [
    "Walk, footsteps",
    "Run",
@@ -17,8 +125,8 @@
   ],
   "vorbild": "v_kies.wav"
  },
- "f_kies_b.wav": {
-  "text": "footsteps walking on gravel",
+ "n_troll_s.wav": {
+  "text": "heavy barefoot footsteps on gravel",
   "ziel": [
    "Walk, footsteps",
    "Run",
@@ -33,10 +141,10 @@
    "applause",
    "rain on a roof"
   ],
-  "vorbild": "v_kies_b.wav"
+  "vorbild": "v_kies.wav"
  },
- "f_gras.wav": {
-  "text": "footsteps walking on grass",
+ "n_troll_f.wav": {
+  "text": "heavy barefoot footsteps on gravel",
   "ziel": [
    "Walk, footsteps",
    "Run",
@@ -51,10 +159,10 @@
    "applause",
    "rain on a roof"
   ],
-  "vorbild": "v_gras.wav"
+  "vorbild": "v_kies.wav"
  },
- "f_gras_b.wav": {
-  "text": "footsteps walking on grass",
+ "a_mammut.wav": {
+  "text": "heavy footsteps of a mammoth",
   "ziel": [
    "Walk, footsteps",
    "Run",
@@ -69,10 +177,46 @@
    "applause",
    "rain on a roof"
   ],
-  "vorbild": "v_gras_b.wav"
+  "vorbild": "v_ravager.wav"
  },
- "f_schnee.wav": {
-  "text": "footsteps in snow",
+ "n_mammut_s.wav": {
+  "text": "heavy footsteps of a mammoth",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
+  ],
+  "vorbild": "v_ravager.wav"
+ },
+ "n_mammut_f.wav": {
+  "text": "heavy footsteps of a mammoth",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
+  ],
+  "vorbild": "v_ravager.wav"
+ },
+ "a_yeti.wav": {
+  "text": "heavy footsteps in snow",
   "ziel": [
    "Walk, footsteps",
    "Run",
@@ -89,8 +233,8 @@
   ],
   "vorbild": "v_schnee.wav"
  },
- "f_holz.wav": {
-  "text": "footsteps walking on a wooden floor",
+ "n_yeti_f.wav": {
+  "text": "heavy footsteps in snow",
   "ziel": [
    "Walk, footsteps",
    "Run",
@@ -105,10 +249,10 @@
    "applause",
    "rain on a roof"
   ],
-  "vorbild": "v_holz.wav"
+  "vorbild": "v_schnee.wav"
  },
- "f_holz_b.wav": {
-  "text": "footsteps walking on a wooden floor",
+ "n_yeti_s.wav": {
+  "text": "heavy footsteps in snow",
   "ziel": [
    "Walk, footsteps",
    "Run",
@@ -123,10 +267,64 @@
    "applause",
    "rain on a roof"
   ],
-  "vorbild": "v_holz_b.wav"
+  "vorbild": "v_schnee.wav"
  },
- "f_stein.wav": {
-  "text": "footsteps walking on stone",
+ "a_werwolf.wav": {
+  "text": "a large wolf walking",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
+  ],
+  "vorbild": "v_wolf.wav"
+ },
+ "n_werwolf_f.wav": {
+  "text": "a large wolf walking",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
+  ],
+  "vorbild": "v_wolf.wav"
+ },
+ "n_werwolf_s.wav": {
+  "text": "a large wolf walking",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
+  ],
+  "vorbild": "v_wolf.wav"
+ },
+ "a_greif.wav": {
+  "text": "a big bird with claws walking on rock",
   "ziel": [
    "Walk, footsteps",
    "Run",
@@ -143,8 +341,44 @@
   ],
   "vorbild": "v_stein.wav"
  },
- "f_sand.wav": {
-  "text": "footsteps walking on sand",
+ "n_greif_s.wav": {
+  "text": "a big bird with claws walking on rock",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
+  ],
+  "vorbild": "v_stein.wav"
+ },
+ "n_greif_f.wav": {
+  "text": "a big bird with claws walking on rock",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
+  ],
+  "vorbild": "v_stein.wav"
+ },
+ "a_moewe.wav": {
+  "text": "a bird walking on sand",
   "ziel": [
    "Walk, footsteps",
    "Run",
@@ -161,101 +395,8 @@
   ],
   "vorbild": "v_sand.wav"
  },
- "f_kuh.wav": {
-  "text": "a cow walking",
-  "ziel": [
-   "Walk, footsteps",
-   "Run",
-   "Shuffle",
-   "Cattle, bovinae"
-  ],
-  "gegen": [
-   "gunshots",
-   "fireworks",
-   "knocking on a door",
-   "a drum being hit",
-   "machine gun fire",
-   "applause",
-   "rain on a roof"
-  ],
-  "vorbild": "v_kuh.wav"
- },
- "f_kuh_b.wav": {
-  "text": "a cow walking",
-  "ziel": [
-   "Walk, footsteps",
-   "Run",
-   "Shuffle",
-   "Cattle, bovinae"
-  ],
-  "gegen": [
-   "gunshots",
-   "fireworks",
-   "knocking on a door",
-   "a drum being hit",
-   "machine gun fire",
-   "applause",
-   "rain on a roof"
-  ],
-  "vorbild": "v_kuh_b.wav"
- },
- "f_pferd_holz.wav": {
-  "text": "a horse walking on wood",
-  "ziel": [
-   "Clip-clop",
-   "Horse",
-   "Walk, footsteps"
-  ],
-  "gegen": [
-   "gunshots",
-   "fireworks",
-   "knocking on a door",
-   "a drum being hit",
-   "machine gun fire",
-   "applause",
-   "rain on a roof"
-  ],
-  "vorbild": "v_pferd_holz.wav"
- },
- "f_pferd_weich.wav": {
-  "text": "a horse walking on soft ground",
-  "ziel": [
-   "Clip-clop",
-   "Horse",
-   "Walk, footsteps"
-  ],
-  "gegen": [
-   "gunshots",
-   "fireworks",
-   "knocking on a door",
-   "a drum being hit",
-   "machine gun fire",
-   "applause",
-   "rain on a roof"
-  ],
-  "vorbild": "v_pferd_weich.wav"
- },
- "f_ravager.wav": {
-  "text": "heavy footsteps of a giant beast",
-  "ziel": [
-   "Walk, footsteps",
-   "Run",
-   "Shuffle",
-   "Thump, thud"
-  ],
-  "gegen": [
-   "gunshots",
-   "fireworks",
-   "knocking on a door",
-   "a drum being hit",
-   "machine gun fire",
-   "applause",
-   "rain on a roof"
-  ],
-  "vorbild": "v_ravager.wav"
- },
- "f_baer.wav": {
-  "text": "a bear walking",
+ "n_moewe_f.wav": {
+  "text": "a bird walking on sand",
   "ziel": [
    "Walk, footsteps",
    "Run",
@@ -270,9 +411,171 @@
    "applause",
    "rain on a roof"
   ],
-  "vorbild": "v_baer.wav"
+  "vorbild": "v_sand.wav"
  },
- "f_wolf.wav": {
+ "a_schildkroete.wav": {
+  "text": "heavy footsteps of a giant turtle",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
+  ],
+  "vorbild": "v_sniffer.wav"
+ },
+ "n_schildkroete_f.wav": {
+  "text": "heavy footsteps of a giant turtle",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
+  ],
+  "vorbild": "v_sniffer.wav"
+ },
+ "n_schildkroete_b.wav": {
+  "text": "heavy footsteps of a giant turtle",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
+  ],
+  "vorbild": "v_sniffer.wav"
+ },
+ "a_kobold.wav": {
+  "text": "small footsteps on stone",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
+  ],
+  "vorbild": "v_stein.wav"
+ },
+ "n_kobold_s.wav": {
+  "text": "small footsteps on stone",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
+  ],
+  "vorbild": "v_stein.wav"
+ },
+ "n_kobold_f.wav": {
+  "text": "small footsteps on stone",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
+  ],
+  "vorbild": "v_stein.wav"
+ },
+ "a_nachtwidder.wav": {
+  "text": "a ram walking on hard ground",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
+  ],
+  "vorbild": "v_pferd_holz.wav"
+ },
+ "n_nachtwidder_f.wav": {
+  "text": "a ram walking on hard ground",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
+  ],
+  "vorbild": "v_pferd_holz.wav"
+ },
+ "n_nachtwidder_s.wav": {
+  "text": "a ram walking on hard ground",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
+  ],
+  "vorbild": "v_pferd_holz.wav"
+ },
+ "a_riftwolf.wav": {
   "text": "a dog walking",
   "ziel": [
    "Walk, footsteps",
@@ -290,13 +593,12 @@
   ],
   "vorbild": "v_wolf.wav"
  },
- "f_sniffer.wav": {
-  "text": "heavy footsteps of a large animal",
+ "n_riftwolf_f.wav": {
+  "text": "a dog walking",
   "ziel": [
    "Walk, footsteps",
    "Run",
-   "Shuffle",
-   "Thump, thud"
+   "Shuffle"
   ],
   "gegen": [
    "gunshots",
@@ -307,28 +609,9 @@
    "applause",
    "rain on a roof"
   ],
-  "vorbild": "v_sniffer.wav"
+  "vorbild": "v_wolf.wav"
  },
- "f_golem.wav": {
-  "text": "heavy metal footsteps",
-  "ziel": [
-   "Walk, footsteps",
-   "Run",
-   "Shuffle",
-   "Thump, thud"
-  ],
-  "gegen": [
-   "gunshots",
-   "fireworks",
-   "knocking on a door",
-   "a drum being hit",
-   "machine gun fire",
-   "applause",
-   "rain on a roof"
-  ],
-  "vorbild": "v_golem.wav"
- },
- "knurr_a0.wav": {
+ "knurr_h30_lang.wav": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -345,7 +628,7 @@
   ],
   "vorbild": "v_knurr_gross.wav"
  },
- "knurr_a1.wav": {
+ "knurr_h30_zwei.wav": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -362,7 +645,7 @@
   ],
   "vorbild": "v_knurr_gross.wav"
  },
- "knurr_a2.wav": {
+ "knurr_h30_n8.wav": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -379,7 +662,7 @@
   ],
   "vorbild": "v_knurr_gross.wav"
  },
- "knurr_zwei.wav": {
+ "knurr_h45_g13.wav": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -396,72 +679,101 @@
   ],
   "vorbild": "v_knurr_gross.wav"
  },
- "reh_schmerz0.wav": {
-  "text": "a deer crying out in pain",
+ "knurr_h25_h95.wav": {
+  "text": "a dog growling",
   "ziel": [
+   "Growling",
+   "Dog",
+   "Canidae, dogs, wolves",
+   "Snarl",
+   "Animal"
+  ],
+  "gegen": [
+   "a person grunting",
+   "a man burping",
+   "an engine idling",
+   "a cat purring"
+  ],
+  "vorbild": "v_knurr_gross.wav"
+ },
+ "troll_ambient0.wav": {
+  "text": "a large troll grunting",
+  "ziel": [
+   "Grunt",
+   "Groan",
+   "Roar",
    "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Livestock, farm animals, working animals",
-   "Wild animals"
+   "Growling"
   ],
   "gegen": [
-   "a crow cawing",
-   "a person speaking",
-   "a squeaky toy",
-   "a car horn"
+   "a person grunting",
+   "a man burping",
+   "an engine idling",
+   "a cat purring"
   ]
  },
- "reh_schmerz1.wav": {
-  "text": "a deer crying out in pain",
+ "troll_hurt0.wav": {
+  "text": "a large troll grunting in pain",
   "ziel": [
+   "Grunt",
+   "Groan",
+   "Roar",
    "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Livestock, farm animals, working animals",
-   "Wild animals"
+   "Growling"
   ],
   "gegen": [
-   "a crow cawing",
-   "a person speaking",
-   "a squeaky toy",
-   "a car horn"
+   "a person grunting",
+   "a man burping",
+   "an engine idling",
+   "a cat purring"
   ]
  },
- "reh_tod0.wav": {
-  "text": "a deer dying",
+ "troll_ambient1.wav": {
+  "text": "a large troll grunting",
   "ziel": [
+   "Grunt",
+   "Groan",
+   "Roar",
    "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Livestock, farm animals, working animals",
-   "Wild animals"
+   "Growling"
   ],
   "gegen": [
-   "a crow cawing",
-   "a person speaking",
-   "a squeaky toy",
-   "a car horn"
+   "a person grunting",
+   "a man burping",
+   "an engine idling",
+   "a cat purring"
   ]
  },
- "reh_tod1.wav": {
-  "text": "a deer dying",
+ "troll_hurt1.wav": {
+  "text": "a large troll grunting in pain",
   "ziel": [
+   "Grunt",
+   "Groan",
+   "Roar",
    "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Livestock, farm animals, working animals",
-   "Wild animals"
+   "Growling"
   ],
   "gegen": [
-   "a crow cawing",
-   "a person speaking",
-   "a squeaky toy",
-   "a car horn"
+   "a person grunting",
+   "a man burping",
+   "an engine idling",
+   "a cat purring"
+  ]
+ },
+ "troll_death.wav": {
+  "text": "a large troll dying with a long groan",
+  "ziel": [
+   "Grunt",
+   "Groan",
+   "Roar",
+   "Animal",
+   "Growling"
+  ],
+  "gegen": [
+   "a person grunting",
+   "a man burping",
+   "an engine idling",
+   "a cat purring"
   ]
  },
  "rabe0.wav": {
@@ -475,7 +787,8 @@
    "a siren",
    "a synthesizer",
    "a car horn",
-   "a squeaky toy"
+   "a squeaky toy",
+   "a person speaking"
   ]
  },
  "rabe1.wav": {
@@ -489,107 +802,8 @@
    "a siren",
    "a synthesizer",
    "a car horn",
-   "a squeaky toy"
-  ]
- },
- "rabe2.wav": {
-  "text": "a raven croaking",
-  "ziel": [
-   "Crow",
-   "Caw"
-  ],
-  "gegen": [
-   "a whistle",
-   "a siren",
-   "a synthesizer",
-   "a car horn",
-   "a squeaky toy"
-  ]
- },
- "bussard0.wav": {
-  "text": "a buzzard calling high in the sky",
-  "ziel": [
-   "Bird vocalization, bird call, bird song",
-   "Bird",
-   "Squawk",
-   "Chirp, tweet"
-  ],
-  "gegen": [
-   "a whistle",
-   "a siren",
-   "a synthesizer",
-   "a car horn",
-   "a squeaky toy"
-  ]
- },
- "bussard1.wav": {
-  "text": "a buzzard calling high in the sky",
-  "ziel": [
-   "Bird vocalization, bird call, bird song",
-   "Bird",
-   "Squawk",
-   "Chirp, tweet"
-  ],
-  "gegen": [
-   "a whistle",
-   "a siren",
-   "a synthesizer",
-   "a car horn",
-   "a squeaky toy"
-  ]
- },
- "bussard2.wav": {
-  "text": "a buzzard calling high in the sky",
-  "ziel": [
-   "Bird vocalization, bird call, bird song",
-   "Bird",
-   "Squawk",
-   "Chirp, tweet"
-  ],
-  "gegen": [
-   "a whistle",
-   "a siren",
-   "a synthesizer",
-   "a car horn",
-   "a squeaky toy"
-  ]
- },
- "rohrdommel0.wav": {
-  "text": "a bittern booming in a reed marsh",
-  "ziel": [
-   "Bird",
-   "Bird vocalization, bird call, bird song",
-   "Hoot",
-   "Coo",
-   "Animal",
-   "Foghorn"
-  ],
-  "gegen": [
-   "a whistle",
-   "a siren",
-   "a synthesizer",
-   "a car horn",
    "a squeaky toy",
-   "a foghorn"
-  ]
- },
- "rohrdommel1.wav": {
-  "text": "a bittern booming in a reed marsh",
-  "ziel": [
-   "Bird",
-   "Bird vocalization, bird call, bird song",
-   "Hoot",
-   "Coo",
-   "Animal",
-   "Foghorn"
-  ],
-  "gegen": [
-   "a whistle",
-   "a siren",
-   "a synthesizer",
-   "a car horn",
-   "a squeaky toy",
-   "a foghorn"
+   "a person speaking"
   ]
  }
 }
