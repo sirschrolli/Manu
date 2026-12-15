@@ -1,60 +1,4 @@
 {
- "battle_beast_1_1.ogg": {
-  "text": "heavy primal orchestral battle music with taiko drums and roaring low brass",
-  "ziel": [
-   "Exciting music",
-   "Scary music",
-   "Angry music",
-   "Soundtrack music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "battle_beast_1_2.ogg": {
-  "text": "heavy primal orchestral battle music with taiko drums and roaring low brass",
-  "ziel": [
-   "Exciting music",
-   "Scary music",
-   "Angry music",
-   "Soundtrack music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "battle_beast_2_1.ogg": {
-  "text": "heavy primal orchestral battle music with taiko drums and roaring low brass",
-  "ziel": [
-   "Exciting music",
-   "Scary music",
-   "Angry music",
-   "Soundtrack music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "battle_beast_2_2.ogg": {
-  "text": "heavy primal orchestral battle music with taiko drums and roaring low brass",
-  "ziel": [
-   "Exciting music",
-   "Scary music",
-   "Angry music",
-   "Soundtrack music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
  "battle_dragon_1_1.ogg": {
   "text": "epic orchestral battle music with french horns, choir, galloping strings and war drums",
   "ziel": [
@@ -160,18 +104,6 @@
    "Scary music",
    "Angry music",
    "Soundtrack music"
-  ],
-  "gegen": [
-   "cheap general midi video game music",
-   "a cheesy synthesizer ringtone",
-   "8-bit chiptune music"
-  ]
- },
- "victory_1.ogg": {
-  "text": "a short triumphant orchestral victory fanfare with trumpets and timpani",
-  "ziel": [
-   "Happy music",
-   "Exciting music"
   ],
   "gegen": [
    "cheap general midi video game music",
