@@ -1,10 +1,11 @@
 {
- "r14_jackal_ambient1.ogg": {
+ "a_nasal1.ogg": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
    "Dog",
-   "Canidae, dogs, wolves"
+   "Canidae, dogs, wolves",
+   "Pant"
   ],
   "gegen": [
    "a person burping",
@@ -15,12 +16,13 @@
    "a video game sound effect"
   ]
  },
- "r14_jackal_ambient2.ogg": {
+ "a_nasal2.ogg": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
    "Dog",
-   "Canidae, dogs, wolves"
+   "Canidae, dogs, wolves",
+   "Pant"
   ],
   "gegen": [
    "a person burping",
@@ -31,30 +33,13 @@
    "a video game sound effect"
   ]
  },
- "r14_minotaur_ambient1.ogg": {
-  "text": "a bull snorting and bellowing",
-  "ziel": [
-   "Cattle, bovinae",
-   "Moo",
-   "Snort",
-   "Grunt",
-   "Roar"
-  ],
-  "gegen": [
-   "a person burping",
-   "a man belching loudly",
-   "a stomach rumbling",
-   "radio static",
-   "a synthesizer",
-   "a video game sound effect"
-  ]
- },
- "r16_jackal_ambient1.ogg": {
+ "a_nasal3.ogg": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
    "Dog",
-   "Canidae, dogs, wolves"
+   "Canidae, dogs, wolves",
+   "Pant"
   ],
   "gegen": [
    "a person burping",
@@ -65,12 +50,13 @@
    "a video game sound effect"
   ]
  },
- "r16_jackal_ambient2.ogg": {
+ "b_hecheln1.ogg": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
    "Dog",
-   "Canidae, dogs, wolves"
+   "Canidae, dogs, wolves",
+   "Pant"
   ],
   "gegen": [
    "a person burping",
@@ -81,14 +67,30 @@
    "a video game sound effect"
   ]
  },
- "r16_minotaur_ambient1.ogg": {
-  "text": "a bull snorting and bellowing",
+ "b_hecheln2.ogg": {
+  "text": "a dog growling",
   "ziel": [
-   "Cattle, bovinae",
-   "Moo",
-   "Snort",
-   "Grunt",
-   "Roar"
+   "Growling",
+   "Dog",
+   "Canidae, dogs, wolves",
+   "Pant"
+  ],
+  "gegen": [
+   "a person burping",
+   "a man belching loudly",
+   "a stomach rumbling",
+   "radio static",
+   "a synthesizer",
+   "a video game sound effect"
+  ]
+ },
+ "b_hecheln3.ogg": {
+  "text": "a dog growling",
+  "ziel": [
+   "Growling",
+   "Dog",
+   "Canidae, dogs, wolves",
+   "Pant"
   ],
   "gegen": [
    "a person burping",
