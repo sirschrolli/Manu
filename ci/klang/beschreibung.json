@@ -1,71 +1,4 @@
 {
- "goblin_ambient1.ogg": {
-  "text": "a goblin chattering and giggling",
-  "ziel": [
-   "Babbling",
-   "Giggle",
-   "Speech",
-   "Laughter"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping"
-  ]
- },
- "goblin_ambient2.ogg": {
-  "text": "a goblin chattering and giggling",
-  "ziel": [
-   "Babbling",
-   "Giggle",
-   "Speech",
-   "Laughter"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping"
-  ]
- },
- "goblin_ambient3.ogg": {
-  "text": "a goblin chattering and giggling",
-  "ziel": [
-   "Babbling",
-   "Giggle",
-   "Speech",
-   "Laughter"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping"
-  ]
- },
- "goblin_hurt1.ogg": {
-  "text": "a goblin squealing in pain",
-  "ziel": [
-   "Squeal",
-   "Screaming",
-   "Yell"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping"
-  ]
- },
  "goblin_death1.ogg": {
   "text": "a goblin's dying squeal",
   "ziel": [
@@ -82,158 +15,12 @@
    "a person burping"
   ]
  },
- "goblin_yes1.ogg": {
-  "text": "a goblin saying yes cheerfully",
-  "ziel": [
-   "Speech",
-   "Babbling",
-   "Giggle"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping"
-  ]
- },
- "goblin_yes2.ogg": {
-  "text": "a goblin saying yes cheerfully",
-  "ziel": [
-   "Speech",
-   "Babbling",
-   "Giggle"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping"
-  ]
- },
- "goblin_no1.ogg": {
-  "text": "a goblin saying nah",
-  "ziel": [
-   "Speech",
-   "Babbling"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping"
-  ]
- },
- "goblin_no2.ogg": {
-  "text": "a goblin saying nah",
-  "ziel": [
-   "Speech",
-   "Babbling"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping"
-  ]
- },
- "wailing_spirit_hurt1.ogg": {
-  "text": "a ghost crying out",
+ "goblin_death2.ogg": {
+  "text": "a goblin's dying squeal",
   "ziel": [
    "Screaming",
-   "Wail, moan",
-   "Yell"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping"
-  ]
- },
- "wailing_spirit_hurt2.ogg": {
-  "text": "a ghost crying out",
-  "ziel": [
-   "Screaming",
-   "Wail, moan",
-   "Yell"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping"
-  ]
- },
- "vampire_ambient1.ogg": {
-  "text": "a vampire hissing and chuckling softly",
-  "ziel": [
-   "Hiss",
-   "Chuckle, chortle",
-   "Laughter",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping"
-  ]
- },
- "vampire_ambient2.ogg": {
-  "text": "a vampire hissing and chuckling softly",
-  "ziel": [
-   "Hiss",
-   "Chuckle, chortle",
-   "Laughter",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping"
-  ]
- },
- "vampire_ambient3.ogg": {
-  "text": "a vampire hissing and chuckling softly",
-  "ziel": [
-   "Hiss",
-   "Chuckle, chortle",
-   "Laughter",
-   "Breathing"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping"
-  ]
- },
- "vampire_ambient4.ogg": {
-  "text": "a vampire hissing and chuckling softly",
-  "ziel": [
-   "Hiss",
-   "Chuckle, chortle",
-   "Laughter",
-   "Breathing"
+   "Squeal",
+   "Wail, moan"
   ],
   "gegen": [
    "radio static",
@@ -276,6 +63,38 @@
    "a person burping"
   ]
  },
+ "shadow_archivist_ambient3.ogg": {
+  "text": "a ghostly whisper and turning pages",
+  "ziel": [
+   "Whispering",
+   "Rustle",
+   "Speech"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "a person burping"
+  ]
+ },
+ "shadow_archivist_ambient4.ogg": {
+  "text": "a ghostly whisper and turning pages",
+  "ziel": [
+   "Whispering",
+   "Rustle",
+   "Speech"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "a person burping"
+  ]
+ },
  "shadow_archivist_death1.ogg": {
   "text": "whispers fading and pages scattering",
   "ziel": [
@@ -292,28 +111,12 @@
    "a person burping"
   ]
  },
- "bandit_hurt1.ogg": {
-  "text": "a rough man crying out in pain",
+ "shadow_archivist_death2.ogg": {
+  "text": "whispers fading and pages scattering",
   "ziel": [
-   "Male speech, man speaking",
-   "Shout",
-   "Grunt"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping"
-  ]
- },
- "bandit_hurt2.ogg": {
-  "text": "a rough man crying out in pain",
-  "ziel": [
-   "Male speech, man speaking",
-   "Shout",
-   "Grunt"
+   "Whispering",
+   "Rustle",
+   "Wind"
   ],
   "gegen": [
    "radio static",
