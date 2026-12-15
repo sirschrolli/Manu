@@ -274,7 +274,8 @@ public class ChainLordEntity extends AbstractSkeleton implements MiniBoss {
 
     @Override
     public void onEnrage(ServerLevel level) {
-        this.core.sound(SoundEvents.WITHER_AMBIENT, 1.6f, 0.6f);
+        this.core.sound(ModSounds.CHAIN_LORD.hurt().get(), 2.2f, 0.7f);
+        this.core.sound(ModSounds.CHAIN_LORD.ambient().get(), 2.2f, 0.7f);
         level.sendParticles(ParticleTypes.REVERSE_PORTAL, this.getX(), this.getY(0.5), this.getZ(), 100, 1.0, 1.2, 1.0, 0.1);
         var speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {

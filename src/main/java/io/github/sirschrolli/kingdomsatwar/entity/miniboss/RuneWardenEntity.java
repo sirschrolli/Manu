@@ -373,6 +373,7 @@ public class RuneWardenEntity extends Monster implements MiniBoss {
     public void onWake(ServerLevel level, @Nullable LivingEntity cause) {
         this.core.sound(SoundEvents.BEACON_ACTIVATE, 2.5f, 0.6f);
         this.core.sound(SoundEvents.IRON_GOLEM_REPAIR, 2.0f, 0.5f);
+        this.core.sound(ModSounds.RUNE_WARDEN.ambient().get(), 2.4f, 0.85f);
         level.sendParticles(new DustParticleOptions(RUNE, 1.2f), this.getX(), this.getY(0.5), this.getZ(), 50, 0.7, 1.2, 0.7, 0.0);
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DEEPSLATE.defaultBlockState()), this.getX(), this.getY(0.6), this.getZ(),
                 40, 0.6, 1.0, 0.6, 0.1);
@@ -381,6 +382,7 @@ public class RuneWardenEntity extends Monster implements MiniBoss {
     @Override
     public void onEnrage(ServerLevel level) {
         this.core.sound(SoundEvents.BEACON_POWER_SELECT, 2.5f, 0.5f);
+        this.core.sound(ModSounds.RUNE_WARDEN.hurt().get(), 2.4f, 0.75f);
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, this.getX(), this.getY(0.6), this.getZ(), 50, 0.8, 1.0, 0.8, 0.2);
         var speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {

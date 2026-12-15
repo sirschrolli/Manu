@@ -2015,3 +2015,54 @@ Knurrlaute ≈ 0,86–0,88; die Schritte der Mod liegen bei 0,5–0,7 und bliebe
 alt → neu): Möwe 0,00 → 0,63, Flamingo 0,21 → 0,59, Uhu 0,03 → 0,49, Nachtigall 0,09 → 0,49, Eule 0,01 → 0,44, Trollgrunzen
 0,01 → 0,31, Kuckuck 0,00 → 0,29, Hirschruf 0,02 → 0,29, Trollschmerz 0,38 → 0,26 (dafür `kuenstlich` 0,25 → 0,09), Greif
 0,00 → 0,16, Krähe 0,00 → 0,15, Hirschtod 0,05 → 0,13, Werwolf 0,00 → 0,12, Rabe 0,02 → 0,06; Rohrdommel `natur` −0,43 → −0,16.
+
+## Eigene Stimmen – Dungeons und Kerker (4.0.2)
+
+**Erzeugung:** `tools/audio/dungeon_voices.py`, ein Skript für alle 23 Wesen. `SYNTH` ordnet jedem Klang
+(`<wesen>_<art>`) Funktion, Zahl der Abwandlungen, Raum (Größe, Anteil) und Pegel (`fit_lufs`) zu: Ruhe 4 (−19,5 … −22 LUFS),
+Schmerz 3 (−15,5 … −17), Tod 2 (−15 … −16,5), Schritt 4 (−20,5 … −24); Manuel Ruhe 6 (Abwandlung `seed % 3`: Lachen,
+„hm-hm“, Würfel) und `laugh` 3 (−17), ohne `step` (`OHNE_SCHRITT` nimmt das Ereignis aus `sounds.json` – seine Schritte
+bleiben die des Bodens). Dateien `sounds/entity/dungeon/<wesen>_<art><n>.ogg` (300 Stück, 4,7 MB), Ereignisse
+`entity.<wesen>.<art>` (92) mit `attenuation_distance` 16/16/24/12 (Ruhe/Schmerz/Tod/Schritt), für die elf großen (`GROSS`:
+Spinnenkönigin, Brutmutter, Spinnenritter, Gruftkönig, Kettenfürst, Myzelmutter, Pilzkoloss, Messingwächter, Runenwächter,
+Gorrak, Manuel) 24/24/32/16, Lachen 32. Bausteine: `natur.stimme`/`atem` (Raunen, Grunzen, Schreie, Atem), eigene in
+`dungeon_voices.py` – `zischen` (Atem durch einen engen Mund in Stößen), `salve`/`klick` (Kieferklappern, Ratschen),
+`knochenschlag` (trockenes „tock“, Güte 4,5, mit Rauschanstoß), `klirr`/`ketten` (Teiltöne 1 : 1,59 : 2,27 : 3,13, ~20 ms),
+`blech` (Modal „metall“ mit Hüllkurve 0,045·g^0,5 s), `holzknarren` (Ruckgleiten durch Resonatoren 310/720/1290/2150 Hz, Güte
+9–12; `breit=True` für den Pilzkoloss: Rauschstöße, Güte 4–6, Reibung nur beim Rutschen), `feder` (vier unharmonische
+Teiltöne, die oberen gleiten stärker), `ticken` (gleichmäßiges Tick – Tack mit Klirren), `schnurren` (Rauschen 300–2500 Hz im
+Zahntakt), `blubbern`, `puff`, `quietschen`, `schmatz`, `matsch`, `rascheln`.
+
+**Registrierung:** `ModSounds.Voice` (Record: name, ambient, hurt, death, step) mit `voice(name)` und `voice(name, false)`
+(ohne Schritt); 23 Stimmen `SPIDERLING` … `DUNGEON_MASTER`, dazu `DUNGEON_MASTER_LAUGH`. Untertitel aus
+`datagen/VoiceLang.java` (Tabelle: Name, englisch/deutsch, Ruhe- und Schritttext; Schmerz „… nimmt Schaden“, Tod „… stirbt“;
+ein leerer Schritttext – Manuel – heißt kein Schritt), in `ModLanguageProvider` nach `CampfireLang`.
+
+**Wesen:** Jede Klasse gibt in `getAmbientSound`/`getHurtSound`/`getDeathSound` die eigene Stimme zurück und spielt eigene
+Schritte (`getStepSound` oder `playStepSound`, Gruftkönig 0,6, Kettenfürst 0,7); Stimmhöhe um 0,92–1,1. Was in Fähigkeiten
+nach Minecraft klang, nimmt jetzt die eigene Stimme: der Sprung des Gruftkriechers (Schmerz), der Rollangriff des Zahnradrollers
+(Schritt), der Rundumschlag des Aufziehsoldaten (Ruhe), der Ausholer des Hammerknechts (Schmerz), das Erwachen und der Zorn von
+Spinnenkönigin, Spinnenritter, Brutmutter, Gruftkönig, Kettenfürst, Myzelmutter, Pilzkoloss, Gorrak und Dornenkönigin (bisher
+Verwüster, Wärter, Wither, Knarz), Erwachen und Zorn von Messing- und Runenwächter (dazu), Manuels Lachen (`laugh()`, Tonhöhe
+über `level.getRandom()` – `Level.random` ist geschützt) und sein Patzer (Schmerz). Die Dornenkönigin leiht sich die Stimme des
+Dornwichts. **Achtung:** Ein `RealmArts.Look` mit Klang der Mod greift beim Bau mit `.get()` auf den `DeferredHolder` zu – als
+statisches Feld wäre das vor der Registrierung; deshalb entstehen diese Looks jetzt im Konstruktor (Kettenfürst `QUAKE`, Gorrak
+`GLUT`, Dornenkönigin) oder in `arts()` (Spinnenkönigin, Spinnenritter).
+
+**Prüfen:** Spieltest `voices_dungeon` (`VoiceGameTests`) ruft für 24 Wesen (die Dornenkönigin mit der Stimme des Dornwichts)
+die geschützten Klang-Methoden per Reflexion auf und erwartet `kingdomsatwar:entity.<stimme>.<art>`. `jar_check` prüft
+Abwandlungen, Ordner, Reichweite und deutsche Untertitel aller 92 Ereignisse, dass Manuel keinen eigenen Schritt hat, und dass in
+neun Klassen keine Spinne, kein Skelett, Wither, Verwüster, Knarz oder Piglin-Barbar mehr steckt. `klangmass.py` glich nach dem
+Erzeugen an (Tod von Weberin, Spinnenkönigin und Spinnling 0,6–1,2 dB leiser, einige Spitzen begrenzt, Manuels Würfel lauter); die beiden
+Würfel-Abwandlungen (`dungeon_master_ambient3/6`) stehen in `ANSCHLAG_GEPRUEFT` – lauter ginge nur mit zerdrückten Klicks.
+
+**Hörprobe:** Runden 9 bis 13 der Hörprobe (`ci/dev-tools`, wie in 4.0.1): erst alle 116 Klänge (je Ereignis die erste
+Abwandlung, bei Ruhe zwei), dann nur, was schlecht abschnitt. Befunde, die in die Bausteine eingingen: lange harmonische
+Metall-Teiltöne → „Ding“/„Telephone“ (jetzt `klirr`/`blech`); unregelmäßige Klicks → „Rain“/„Finger snapping“ (jetzt
+gleichmäßiges `ticken`); ein Zahnrad-Surren aus Tönen → „Music“ (jetzt Rauschen mit Zahntakt); ein Quietschen des Bovists →
+„Caw“ (fort); tiefes, unruhiges Knarren → „Burping“, höheres → „Sound effect“ (jetzt `holzknarren`); ein Wischer nach oben im
+Pilzschmerz → „Whip“ (jetzt Riss und Matsch); Grollen beim Grabwächter → „Explosion“ (fort); die Feder als reiner Ton und
+nachklingende Steinbrocken → „Music“ (jetzt unharmonisch und dumpf); tiefe Spinnenschreie mit Unterharmonischen → „Burping“
+(jetzt `f0 = 560/g^0,35`, `unter` 0,2, viel Hauch → „Gasp“). Beim Dornwicht schnitt das schmale Knarren besser ab als das breite
+(`natur` −0,42 gegen −0,51), es blieb. Abnahme über 115 Klänge, erste gegen letzte Fassung: `natur` −0,29 → −0,28, `abstand`
+−0,12 → −0,10, als „Ding“ gehört 9 → 1, Fehldeutungen (Ding, Musik, Peitsche, Fingerschnippen, Rülpsen, Pfeife …) 26 → 21.

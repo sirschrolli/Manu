@@ -126,6 +126,7 @@ public class BrassSentinelEntity extends ClockworkBossEntity {
     public void onWake(ServerLevel level, @Nullable LivingEntity cause) {
         this.core.sound(SoundEvents.ANVIL_LAND, 1.6f, 0.5f);
         this.core.sound(SoundEvents.LAVA_EXTINGUISH, 2.0f, 0.5f);
+        this.core.sound(ModSounds.BRASS_SENTINEL.ambient().get(), 2.2f, 0.9f);
         level.sendParticles(ParticleTypes.CLOUD, this.getX(), this.getY(0.9), this.getZ(), 60, 1.0, 0.6, 1.0, 0.08);
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, this.getX(), this.getY(0.5), this.getZ(), 30, 0.8, 0.8, 0.8, 0.2);
     }
@@ -134,6 +135,7 @@ public class BrassSentinelEntity extends ClockworkBossEntity {
     public void onEnrage(ServerLevel level) {
         this.core.sound(SoundEvents.BEACON_ACTIVATE, 2.0f, 0.6f);
         this.core.sound(SoundEvents.LAVA_EXTINGUISH, 2.4f, 0.4f);
+        this.core.sound(ModSounds.BRASS_SENTINEL.hurt().get(), 2.2f, 0.8f);
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, this.getX(), this.getY(0.6), this.getZ(), 80, 1.4, 1.2, 1.4, 0.3);
         level.sendParticles(ParticleTypes.CLOUD, this.getX(), this.getY(0.9), this.getZ(), 80, 1.4, 0.8, 1.4, 0.1);
         this.speed(0.28);

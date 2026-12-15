@@ -117,7 +117,8 @@ public class SpiderKnightEntity extends NestBossEntity {
 
     @Override
     public void onEnrage(ServerLevel level) {
-        this.core.sound(SoundEvents.RAVAGER_ROAR, 2.4f, 1.0f);
+        this.core.sound(ModSounds.SPIDER_KNIGHT.hurt().get(), 2.4f, 0.75f);
+        this.core.sound(ModSounds.SPIDER_KNIGHT.ambient().get(), 2.4f, 0.8f);
         level.sendParticles(ParticleTypes.ITEM_COBWEB, this.getX(), this.getY(0.5), this.getZ(), 120, 1.6, 1.2, 1.6, 0.2);
         this.speed(0.33);
     }

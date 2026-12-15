@@ -159,6 +159,7 @@ die meisten `--preview /pfad` (Spektrogramme und `.wav` zum Prüfen).
 | `dragon_sounds.py` | die Drachen (Stimme, Schwingen, Schritte, Biss, Atem aller sechs Elemente, das Ei) |
 | `sea_boss_sounds.py` | Kraken (Biss, Schmerz, Tinte, Schlag, Woge, Strudel), Karkinos, Nyxar |
 | `creature_sounds.py` | Höhlentroll, Lindwurm, Hirsch, Urelch, Gans, Flamingo (Schmerz, Tod), Moorschnapper, Hai, Anglerfisch, Mantarochen, Riesenkrabbe (Schritt), Leuchtqualle (Schmerz, Tod), Leerenschlund (Biss, Schmerz, Tod), Kommandostab |
+| `dungeon_voices.py` (seit 4.0.2) | die 23 Wesen der Dungeons und Kerker – Spinnen, Gruft, Dornwicht, Pilze, Uhrwerk, Schlackengolem, Runenwächter, Hammerknecht, Gorrak, Manuel – je Ruhe, Schmerz, Tod und Schritt (`sounds/entity/dungeon/`), Manuels Lachen |
 | `monster_sounds.py`, `beast_sounds.py`, `sea_creatures.py`, `void_creatures.py`, `kraken_sounds.py` und die Skripte der Bosse | die übrigen eigenen Klänge |
 | `../sound_events.py` | Verweise auf Klänge von Minecraft, wo sie gut passen (Wildschwein, Schneeleopard, Banditen, Soldaten …) |
 
@@ -227,7 +228,20 @@ Die älteren Skripte bauen Stimmen aus Sägezahn oder Pulsen durch feste Formant
 | `folge([klang, pause, …])` | Klänge und Pausen hintereinander |
 
 Bewährte Einstellungen stehen in den Skripten: Eule, Kuckuck, Nachtigall, Krähe, Möwe, Rohrdommel (`ambience.py`), Uhu, Rabe,
-Flamingo, Greif (`beast_sounds.py`), Hirsch und Höhlentroll (`creature_sounds.py`), Werwolf (`monster_sounds.py`).
+Flamingo, Greif (`beast_sounds.py`), Hirsch und Höhlentroll (`creature_sounds.py`), Werwolf (`monster_sounds.py`), die Wesen
+der Dungeons (`dungeon_voices.py`).
+
+**Was sich bei den Dungeon-Stimmen (4.0.2) bewährt hat** – die Hörprobe hat jeden Fehlgriff benannt:
+
+* **Metall** nicht als Glocke: ein kurzes Klirren mit unharmonischen Teiltönen (1 : 1,59 : 2,27 : 3,13), die in etwa 20 ms
+  verklingen (`klirr`), schwere Teile dumpf (`blech`) – lange, harmonische Teiltöne hört es als „Ding“ oder Telefon.
+* **Ticken** gleichmäßig als Tick – Tack mit zwei Tonhöhen und etwas Nachklang; unregelmäßige Klicks klingen nach Regen oder
+  Fingerschnippen. Surrende Zahnräder als Rauschen mit Zahn-Modulation, nicht als Ton – Töne hört es als Musik.
+* **Knochen** trocken und tief gedämpft (`knochenschlag`), sonst klingen sie wie Glas.
+* **Holz** knarrt mit Resonatoren bei 35 bis 120 Hz und wenig Zittern (`holzknarren`) – zu tief und zu unruhig klingt es wie
+  Rülpsen.
+* **Nasses** (Pilze): ein Riss mit Matsch statt eines Wischers nach oben – der klingt wie eine Peitsche.
+* Was mit Absicht hart bleibt (Manuels Würfel), steht in `klangmass.py` unter `ANSCHLAG_GEPRUEFT`.
 
 ## Hörprobe (`hoerprobe.py`, seit 4.0.1)
 

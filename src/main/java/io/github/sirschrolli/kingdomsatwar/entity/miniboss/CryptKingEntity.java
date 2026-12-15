@@ -290,7 +290,8 @@ public class CryptKingEntity extends AbstractSkeleton implements MiniBoss {
 
     @Override
     public void onEnrage(ServerLevel level) {
-        this.core.sound(SoundEvents.WITHER_AMBIENT, 1.6f, 0.7f);
+        this.core.sound(ModSounds.CRYPT_KING.hurt().get(), 2.2f, 0.7f);
+        this.core.sound(ModSounds.CRYPT_KING.ambient().get(), 2.2f, 0.75f);
         level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, this.getX(), this.getY(0.5), this.getZ(), 60, 1.0, 1.0, 1.0, 0.06);
         var speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {

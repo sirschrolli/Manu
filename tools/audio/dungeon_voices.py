@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Eigene Stimmen für die Wesen der Dungeons und Kerker (4.0.2). Bis 4.0.1 liehen sie sich Klänge von Minecraft – Spinne,
-Skelett, Wither-Skelett, Zombie, Eisen- und Kupfergolem, Piglin-Brute, Magier, Knarz, Blöcke. Jetzt hat jedes Wesen seine
+Skelett, Wither-Skelett, Zombie, Eisen- und Kupfergolem, Piglin-Barbar, Magier, Knarz, Blöcke. Jetzt hat jedes Wesen seine
 eigenen Laute für Ruhe, Schmerz, Tod und Schritt, gebaut aus den natürlicheren Bausteinen (natur.py) und den bewährten aus
 monster_sounds.py; Größe und Art bestimmen Stimme, Tonhöhe und Gewicht.
 
@@ -169,21 +169,35 @@ def quietschen(d: float, seed: int, f: float, rate=(150, 260)) -> np.ndarray:
     return creak(d, [(0, rate[0]), (0.5, rate[1]), (1, rate[0])], seed, modes=modes)
 
 
-def holzknarren(d: float, seed: int, rates, staerke=None) -> np.ndarray:
+def holzknarren(d: float, seed: int, rates, staerke=None, breit: bool = False) -> np.ndarray:
     """Holz knarrt: Ruckgleiten mit gleichmäßigem, langsam wanderndem Takt (rates: [(Anteil, Rucke je Sekunde)], kaum Zittern
-    – ein unruhiger Takt klingt nach Rülpsen) durch die gedämpften Eigenfrequenzen eines Astes, dazu etwas Reibung."""
+    – ein unruhiger Takt klingt nach Rülpsen) durch die gedämpften Eigenfrequenzen eines Astes, dazu etwas Reibung.
+    breit: ein dicker Stamm (Pilzkoloss) – jeder Ruck ein kurzer Rauschstoß, mal kräftig, mal schwach, durch breite, unharmonisch
+    verteilte Eigenfrequenzen, und Reibung, die nur rauscht, während das Holz rutscht. (Beim Dornwicht klang das weniger nach Holz
+    als die schmalen Eigenfrequenzen eines Astes.)"""
     r = rng(seed)
     n = int(d * SR)
     rate = np.interp(np.arange(n) / n, [p for p, _ in rates], [v for _, v in rates]) * natur.drift(n, SR, seed + 1, 0.06, 3.0)
     ph = np.cumsum(rate) / SR
     exc = np.zeros(n)
     idx = np.nonzero(np.diff(np.floor(ph)) > 0)[0]
-    exc[idx] = r.uniform(0.6, 1.0, len(idx))
-    exc = filt(exc, "low", 3000, SR, 2)
     y = np.zeros(n)
-    for f, q, g in ((310, 9, 1.0), (720, 10, 0.7), (1290, 11, 0.45), (2150, 12, 0.25)):
-        y += g * natur._resonator_block(exc, SR, np.full(n, f * r.uniform(0.92, 1.08)), np.full(n, f / q))
-    y = norm(y) + 0.12 * norm(filt(r.standard_normal(n), "band", [500, 3000], SR, 2))
+    if not breit:
+        exc[idx] = r.uniform(0.6, 1.0, len(idx))
+        exc = filt(exc, "low", 3000, SR, 2)
+        for f, q, g in ((310, 9, 1.0), (720, 10, 0.7), (1290, 11, 0.45), (2150, 12, 0.25)):
+            y += g * natur._resonator_block(exc, SR, np.full(n, f * r.uniform(0.92, 1.08)), np.full(n, f / q))
+        y = norm(y) + 0.12 * norm(filt(r.standard_normal(n), "band", [500, 3000], SR, 2))
+    else:
+        exc[idx] = r.uniform(0.25, 1.0, len(idx)) ** 1.5
+        k = int(0.0015 * SR)
+        stoss = r.standard_normal(k) * np.exp(-np.arange(k) / (k / 3))
+        exc = filt(np.convolve(exc, stoss)[:n], "low", 4500, SR, 2)
+        for f, q, g in ((240, 4, 0.8), (520, 4.5, 1.0), (930, 5, 0.7), (1480, 5.5, 0.5), (2300, 6, 0.3), (3400, 6, 0.15)):
+            y += g * natur._resonator_block(exc, SR, np.full(n, f * r.uniform(0.9, 1.1)), np.full(n, f / q))
+        gleiten = filt(np.abs(exc), "low", 25, SR, 2).clip(0, None)
+        reibung = filt(r.standard_normal(n), "band", [400, 3500], SR, 2) * gleiten / (gleiten.max() + 1e-9)
+        y = norm(y) + 0.25 * norm(reibung)
     amps = staerke or [(0, 0), (0.15, 1), (0.8, 0.8), (1, 0)]
     return norm(y * np.interp(np.arange(n) / n, [p for p, _ in amps], [v for _, v in amps]))
 
@@ -208,13 +222,18 @@ def stein(seed: int, groesse: float = 1.0, kraft: float = 1.0) -> np.ndarray:
 
 
 def feder(seed: int, f: float = 220.0, d: float = 0.5) -> np.ndarray:
-    """Eine Feder schnellt („boing“): ein gedämpfter Ton, der rasch absinkt, mit kurzem metallischem Anschlag."""
+    """Eine Feder schnellt: ein kurzes, metallisches „dzoing“ – die unharmonischen Teiltöne einer Schraubenfeder, die oberen
+    gleiten stärker und verklingen schneller (ein einzelner reiner Ton klingt nach Musik), mit kurzem Anschlag."""
+    r = rng(seed)
     n = int(d * SR)
     t = np.arange(n) / SR
-    ff = f * (1 + 0.6 * np.exp(-t / 0.04)) * (1 + 0.03 * np.sin(2 * np.pi * 9 * t))
-    y = np.sin(2 * np.pi * np.cumsum(ff) / SR) * np.exp(-t / (d / 4))
+    y = np.zeros(n)
+    for v, g in ((1.0, 1.0), (2.37, 0.6), (4.05, 0.4), (6.3, 0.25)):
+        ff = f * v * r.uniform(0.97, 1.03) * (1 + 0.5 * v ** 0.5 * np.exp(-t / 0.03))
+        y += g * np.sin(2 * np.pi * np.cumsum(ff) / SR + r.uniform(0, 6.3)) * np.exp(-t / (d / (5 * v ** 0.5)))
+    y = norm(y) * (1 + 0.4 * natur.drift(n, SR, seed + 3, 1.0, 30.0).clip(0, 2) / 2)
     k = klirr(seed, 3000, 0.015)
-    y[:len(k)] += 0.3 * k[:n]
+    y[:len(k)] += 0.5 * k[:n]
     return norm(y)
 
 
@@ -260,9 +279,11 @@ def spinne_schmerz(seed: int, g: float) -> np.ndarray:
     mix_at(y, zischen(0.3, seed, g, 1), 0.0, 0.7)
     mix_at(y, salve(0.18, seed + 1, 34, 3000 / g ** 0.5), 0.02, 0.6)
     d = r.uniform(0.22, 0.32)
-    f0 = 650 / g ** 0.6
-    kreisch = natur.stimme(d, seed + 2, f0=[(0, f0 * 1.15), (d * 0.3, f0 * 1.25), (d, f0 * 0.8)], vokale=[(0, "i"), (d, "ä")],
-                           groesse=0.5 * g ** 0.4, rau=0.9, unter=0.4, hauch=0.7, jitter=0.05, shimmer=0.3, neigung=0.2,
+    # ein rauer, hauchiger Schrei – je reiner und höher, desto mehr klingt er nach einer Pfeife; tief und mit Unterharmonischen
+    # nach Rülpsen
+    f0 = 560 / g ** 0.35
+    kreisch = natur.stimme(d, seed + 2, f0=[(0, f0 * 1.15), (d * 0.3, f0 * 1.25), (d, f0 * 0.8)], vokale=[(0, "ä"), (d, "e")],
+                           groesse=0.5 * g ** 0.4, rau=0.8, unter=0.2, hauch=0.95, jitter=0.07, shimmer=0.35, neigung=0.2,
                            lautstaerke=[(0, 0), (0.01, 1), (d * 0.5, 0.7), (d, 0)], sr=SR)
     mix_at(y, kreisch, 0.01, 0.55 if g < 1 else 0.75)
     return y
@@ -557,7 +578,7 @@ def koloss_ruhe(seed: int) -> np.ndarray:
                      rau=0.5, unter=0.3, offen=0.3, jitter=0.08, shimmer=0.3, neigung=0.5,
                      lautstaerke=[(0, 0), (d * 0.25, 1), (d * 0.8, 0.8), (d, 0)], sr=SR)
     mix_at(y, g, 0.0, 0.9)
-    mix_at(y, creak(d, [(0, 70), (0.5, 120), (1, 80)], seed + 1, modes=((160, 14, 1.0), (380, 16, 0.6), (700, 18, 0.3))), 0.0, 0.5)
+    mix_at(y, holzknarren(d, seed + 1, [(0, 50), (0.5, 85), (1, 60)], breit=True), 0.0, 0.45)
     for k in range(int(r.integers(1, 3))):
         mix_at(y, puff(seed + 5 + k, 2.2, d=0.6), r.uniform(0.4, d), 0.6)
     return y
@@ -651,19 +672,18 @@ def uhrwerk_schmerz(seed: int, groesse: float) -> np.ndarray:
     r = rng(seed)
     y = leer(1.0)
     mix_at(y, blech(seed, groesse), 0.0, 0.8)
-    mix_at(y, feder(seed + 1, 260 / groesse ** 0.5, 0.45), 0.03, 0.5)
+    mix_at(y, feder(seed + 1, 260 / groesse ** 0.5, 0.3), 0.03, 0.35)
     mix_at(y, ticken(0.2, seed + 2, 30, 4200 / groesse ** 0.3), 0.0, 0.4)
     return y
 
 
 def uhrwerk_tod(seed: int, groesse: float) -> np.ndarray:
-    """Das Werk läuft aus: die Zähne ticken langsamer und langsamer, eine Feder schnellt, dann fällt alles scheppernd um."""
+    """Das Werk läuft aus: die Zähne ticken langsamer und langsamer, dann fällt alles scheppernd um."""
     r = rng(seed)
     d = r.uniform(1.1, 1.4)
     y = leer(d + 1.4)
     mix_at(y, ticken(d, seed, 16, 3600 / groesse ** 0.3, schwund=0.9), 0.0, 0.7)
     mix_at(y, schnurren(d, seed + 1, 60 / groesse ** 0.3, [(0, 1), (1, 0)]), 0.0, 0.4)
-    mix_at(y, feder(seed + 2, 200 / groesse ** 0.5, 0.6), d * 0.85, 0.5)
     for k in range(int(r.integers(3, 6))):
         mix_at(y, blech(seed + 10 + k, groesse * r.uniform(0.6, 1.1)), d + 0.05 + 0.09 * k + r.uniform(0, 0.04), 0.7 - 0.1 * k)
     mix_at(y, thud(0.4, 110 / groesse ** 0.4, 65 / groesse ** 0.4, seed + 20, noise_hi=500, grit=0.6), d + 0.05, 0.5)
@@ -755,7 +775,12 @@ def stein_tod(seed: int, groesse: float, zischen: bool) -> np.ndarray:
     y = leer(2.6)
     mix_at(y, crackle(0.7, seed, 120, lo=600, hi=5000), 0.0, 0.6)
     for k in range(int(r.integers(4, 7))):
-        mix_at(y, stein(seed + 10 + k, groesse * r.uniform(0.8, 1.3)), 0.3 + 0.15 * k + r.uniform(0, 0.08), 0.8 - 0.08 * k)
+        # Brocken poltern dumpf (klingen sie nach, hört man eine Tonfolge wie auf einem Xylophon)
+        s = stein(seed + 10 + k, groesse * r.uniform(0.8, 1.3))
+        s = s * np.exp(-np.arange(len(s)) / SR / 0.045)
+        t = 0.3 + 0.15 * k + r.uniform(0, 0.08)
+        mix_at(y, s, t, 0.8 - 0.08 * k)
+        mix_at(y, crackle(0.12, seed + 40 + k, 200, lo=500, hi=4000), t, 0.3)
     mix_at(y, thud(0.8, 70 / groesse ** 0.3, 40 / groesse ** 0.3, seed + 30, noise_hi=300, grit=0.8), 0.35, 0.7)
     if zischen:
         mix_at(y, hiss(1.6, seed + 31, 2000, 8000, wellen=1), 0.2, 0.4)
@@ -816,12 +841,15 @@ def knecht_schmerz(seed: int, f0: float, groesse: float) -> np.ndarray:
 
 def knecht_tod(seed: int, f0: float, groesse: float, schluessel: bool) -> np.ndarray:
     r = rng(seed)
-    d = r.uniform(1.3, 1.6)
+    d = r.uniform(1.0, 1.3)
+    # rau und hauchig (eine glatte, lange Stimme klingt wie Gesang), am Ende entweicht der letzte Atem
     v = natur.stimme(d, seed, f0=[(0, f0 * 1.3), (d * 0.2, f0 * 1.4), (d * 0.6, f0 * 1.0), (d, f0 * 0.6)], vokale=[(0, "ʌ"), (d * 0.4, "o"), (d, "u")],
-                     groesse=groesse, rau=0.45, unter=0.3, hauch=0.4, jitter=0.03, shimmer=0.12, neigung=0.35,
-                     lautstaerke=[(0, 0), (d * 0.08, 1), (d * 0.55, 0.8), (d * 0.85, 0.35), (d, 0)], knarren=0.6, sr=SR)
+                     groesse=groesse, rau=0.7, unter=0.45, hauch=0.55, jitter=0.045, shimmer=0.18, neigung=0.4,
+                     lautstaerke=[(0, 0), (d * 0.08, 1), (d * 0.55, 0.8), (d * 0.85, 0.35), (d, 0)], knarren=0.8, sr=SR)
     y = leer(d + 1.2)
     mix_at(y, v, 0.0, 1.0)
+    # luftig, ohne Tiefen (ein tiefes Ausatmen klingt nach etwas anderem)
+    mix_at(y, filt(natur.atem(0.5, seed + 3, groesse=groesse, vokal="o", sr=SR), "high", 500, SR, 2), d * 0.9, 0.35)
     mix_at(y, thud(0.7, 70, 40, seed + 1, noise_hi=320, grit=0.8), d * 0.85, 0.8)
     mix_at(y, ketten(0.5, seed + 2, 4, 0.25 if schluessel else 0.4), d * 0.85, 0.4)
     return y
