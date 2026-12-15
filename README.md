@@ -8,6 +8,11 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **4.0.7 – Eigene Stimmen: die Bosse in Menschengestalt.** Wo die Hörprobe bei den Bossen Glocken, Musik, ein Theremin, einen
+> Motor oder sogar einen Furz hörte, sprechen, rufen, stöhnen und lachen sie jetzt mit natürlichen Stimmen: der Zyklop murmelt,
+> schnüffelt und schnarcht, Malleus brüllt wie ein großes Tier, der Zerbrochene König klagt hohl, Phasmor und der Seelenhirte
+> atmen durch Helm und Schädel, der Kantor summt, Ignara betet und ruft, die Meerhexe meckert, MissMystik kichert.
+>
 > **4.0.6 – Eigene Stimmen: die Erzmagier.** Bis 4.0.5 stöhnten die sechs Erzmagier bei Treffern das „Uff“ des Spielers und
 > zauberten mit der Stimme des Illager-Magiers. Jetzt raunen sie ihre Formeln, rufen ihre Zauber mit einem kraftvollen „haa!“ und
 > beschwören mit eigener Stimme – Ignatius, Fulgor und Gorvan als Männer, Isolde, Sylvana und Marena als Frauen, jede Stimme mit
@@ -952,6 +957,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Eigene Stimmen: die Bosse in Menschengestalt** (seit 4.0.7): elf Bosse, bei denen die Hörprobe Glocken, Musik, Theremin, Motor, Explosion oder Furz statt einer Stimme hörte, mit natürlichen Stimmen aus `boss_voices.py` (100 Dateien in 47 Ereignissen, in `sounds/entity/voice/`): der Zyklop (Murmeln und Schnüffeln, Schnarchen, Gebrüll, Grunzen, gequältes Heulen, ein „Hraah!“ beim Wurf, Sterben mit Aufschlag), Malleus der Glutschmied (schwerer Atem, Brüllen wie ein großes Tier, ein Ruf an seine Gesellen, Grunzen statt eines Ambosses, Glut), der Zerbrochene König (hohl und gebrochen, Staub), Phasmor (hohler Atem, Flüstern aus der Leere), der Seelenhirte (hohler Atem durch den Widderschädel, Seelenflüstern), Kuno der Raubritter (Grunzen, Stöhnen, ein Schlachtruf „hu-raah!“), Sordin der Kantor (ein gesummtes „u“, Stöhnen, ein Seufzer), Ignara (ein gemurmeltes Gebet, ein Ruf, Schmerz und Tod mit verlöschenden Flammen), die Meerhexe (Murmeln und Flüstern, ein meckerndes Lachen, ein fauchender Schrei), MissMystik („hm“, „mh-hm“, Kichern, ein kurzes „ah!“) und Asteria (ein Schmerzensschrei); ihre übrigen Klänge – Amboss, Orgel, Hörner, Spieluhr, Sternenchor – bleiben; Hörprobe in sechs Runden | ✅ fertig |
 | **Eigene Stimmen: die Erzmagier und der Zorn der Bosse** (seit 4.0.6): die sechs Erzmagier mit eigenen Stimmen statt des „Uff“ des Spielers und der Stimme des Illager-Magiers (`mage_voices.py`, 84 Dateien in 30 Ereignissen, je Magier 4 Ruhe – geraunte Formeln, ein „hm“, ein sammelnder Atemzug, Geflüster –, 3 Schmerz, 2 Tod, 3 Zauberrufe „haa!“, „heyaa!“, „ho-haa!“ und 2 Beschwörungen): Ignatius (Feuer, kräftiger Bariton, Glut), Fulgor (Blitz, hell und schneidend, Funken), Gorvan (Erde, der tiefste, Kies), Isolde (Eis, klar und kühl, Eis), Sylvana (Natur, warm und gehaucht, Laub), Marena (Wasser, dunkel und ruhig, rauschendes Wasser); sie raunen, während sie meditieren und kämpfen, beschwören beim Erwachen, beim Phasenwechsel, bei ihrer großen Kunst und wenn sie etwas herbeirufen, rufen jeden Zauber und jede Kunst ihres Elements, ihre Abbilder rufen leiser und heller wie ein Echo, und sie sterben mit eigenem Todesschrei; der Zorn aller Bosse mit ihrer eigenen Stimme (Gebrüll, Schrei oder Lachen) statt Verwüster und Enderdrache, der Fürst eines Reichs mit einem Kampfschrei; das letzte Gefecht des Helden mit einem Kriegshorn; Untertitel für alle; Hörprobe in zehn Runden | ✅ fertig |
 | **Eigene Stimmen: die Drachen** (seit 4.0.5): jeder Drache mit der Stimme seines Elements statt einer geteilten (`dragon_voices.py`, 84 Dateien in 28 Ereignissen, je Element 4 Ruhe – Atem und Knurren, Schnauben, ein ferner Ruf –, 3 Schmerz, 2 Tod, 3 Gebrüll): Feuer (kräftig, rau, Fauchen und Glut), Eis (heller, zischend, knackendes Eis), Blitz (schnarrend, Funken), Natur (warm, brummend, Laub), Erde (die tiefste und rauste, Kies), Wasser (gurgelnd, Walruf, Blasen), Schatten für Nyxar (hohl, gehaucht, Flüstern); die sechs Elementardrachen und Nyxar brüllen beim Erwachen, beim Phasenwechsel und bei ihren Angriffen mit ihrer eigenen Stimme (ohne Enderdrache, Verwüster, Wärter und Großen Wächter darunter), schreien bei Treffern ihren Schmerz statt des „Uff“ des Spielers (höchstens alle anderthalb Sekunden) und sterben mit ihrem eigenen Todesschrei; die eigenen Drachen klingen wie ihre Ahnen, nach dem Alter gestimmt; Karawanenführer, Turnierritter und Wanderer am Lagerfeuer mit Menschen- und Soldatenstimmen; Untertitel für alle; Hörprobe in vier Runden | ✅ fertig |
 | **Eigene Stimmen: Menschen und Wesen der Nacht** (seit 4.0.4): eine Männer- und eine Frauenstimme für alle Menschen statt „Hrm“ und „Uff“ von Minecraft (`folk_voices.py`, 142 Dateien in 49 Ereignissen; 6 Ruhe-Laute – „hm“, „hm?“, „mh-hm“, Seufzer, „na ja“, Räuspern –, Schmerz, Tod, „aha“ und „hm-hm“): Dorfbewohner, Bürger, fahrender Händler, Priester, Wahrsagerin, Reisende, Gildenherold, Gesandter, Archäologe und Kerkerhändler, jeder in eigener Stimmlage (die Frauen nach ihrem Gesicht); auch das „Nein“ im Handels- und Auftragsfenster mit der Stimme dessen, der handelt; Soldaten (Grunzen und Stöhnen, Soldatinnen mit Frauenstimme) und Banditen (raues Murren) statt Schlaggeräusch und Plünderer; dazu die Wesen der Nacht: Vampir (leises Lachen, Hauch, Zischen, Asche), Malachor der Nekromant (beschwörendes Raunen, kaltes Lachen beim Erwachen und in Rage), Schattenarchivar (echtes Flüstern zwischen raschelnden Seiten), Schattenpirscher (rauer Atem, Kreischen), Klagegeist (Klagen, Schrei), die Geister im Geisterdorf (Seufzen), Kapitän Schwarzflut (Gurgeln, Seemannsgrollen, nasse Stiefel), Umbrer und ihre Wächter (gehaucht), Goblin-Händler (Schnattern, Kichern, „hehe!“) und das Spiegelbild (Riss, Zerspringen); Untertitel für alle; Hörprobe in drei Runden | ✅ fertig |
@@ -1070,6 +1076,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Eigene Stimmen: die Bosse in Menschengestalt (4.0.7): Riesen und Krieger, Untote und Geister, die Frauen – was die Hörprobe bis 4.0.6 bei ihnen hörte und wie sie jetzt klingen](docs/bilder/stimmen_4_0_7.jpg)
 ![Eigene Stimmen: die Erzmagier (4.0.6): die sechs Erzmagier mit ihrem Element, wonach sie bis 4.0.5 klangen und wie jetzt; was sie sagen – Ruhe, Zauberruf, Beschwörung, Abbilder –, dazu der Zorn aller Bosse, der Kampfschrei der Fürsten und das letzte Gefecht](docs/bilder/stimmen_4_0_6.jpg)
 ![Eigene Stimmen: die Drachen (4.0.5): die sieben Drachen mit ihrem Element, wonach sie bis 4.0.4 klangen und wie jetzt; dazu die eigenen Drachen, Karawanenführer, Turnierritter und Wanderer](docs/bilder/stimmen_4_0_5.jpg)
 ![Eigene Stimmen: Menschen und Wesen der Nacht (4.0.4): Menschen, Wesen der Nacht und die aus Schattenwelt, Kerker und Spiegel – wessen Klänge von Minecraft sie bis 4.0.3 trugen und wie sie jetzt klingen](docs/bilder/stimmen_4_0_4.jpg)
@@ -1321,6 +1328,26 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 4.0.7: Eigene Stimmen – die Bosse in Menschengestalt
+
+**Natürliche Stimmen für elf Bosse.** Eine Hörprobe aller Bossstimmen zeigte, wo es am künstlichsten klang: Bei den Bossen in
+Menschengestalt hörte sie Glocken, Musik, ein Theremin, einen Motor, eine Explosion – beim Raubritter sogar einen Furz –, wo eine
+Stimme sein sollte. Ihre Stimmen entstehen jetzt aus denselben Bausteinen wie die der Menschen, Drachen und Erzmagier:
+
+- **Der Zyklop** murmelt mit sich selbst und schnüffelt (er wittert Menschen), schnarcht im Schlaf, brüllt nach einem tiefen
+  Atemzug, heult geblendet auf und keucht, grunzt beim Wurf „Hraah!“ und fällt mit einem gewaltigen Aufschlag.
+- **Malleus, der Glutschmied,** atmet schwer und rasselnd, brüllt wie ein großes Tier, ruft seine Gesellen und grunzt vor
+  Schmerz – statt des Ambossklangs, der bisher sein Schmerz war; die Glut in seiner Brust knistert dazu.
+- **Der Zerbrochene König** klagt hohl und gebrochen, Staub rieselt von ihm.
+- **Phasmor** atmet hohl durch den Helm, aus der Leere flüstert es; **der Seelenhirte** atmet durch den Widderschädel.
+- **Kuno, der Raubritter,** grunzt, stöhnt und stürmt mit einem Schlachtruf „hu-raah!“ heran.
+- **Sordin, der Kantor,** summt ein tiefes „u“, stöhnt und stirbt mit einem Seufzer.
+- **Ignara** murmelt ihr Gebet und endet in einem gehaltenen Ton, ruft die Glutgeister, schreit vor Schmerz.
+- **Die Meerhexe** murmelt und flüstert, lacht meckernd und faucht.
+- **MissMystik** sagt „hm“ und „mh-hm“, kichert und schreit kurz auf; **Asteria** schreit vor Schmerz.
+
+Was nicht Stimme ist – der Amboss, die Orgel, die Hörner, die Spieluhr, der Sternenchor –, bleibt, wie es war.
 
 ### Neu in 4.0.6: Eigene Stimmen – die Erzmagier
 
@@ -9625,8 +9652,9 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    4.0.3 auch die 20 aus Wildnis, Wüste und Meer (Asterion brüllt wie ein Stier und schnarcht im Schlaf), seit 4.0.4 sprechen die
    Menschen mit einer eigenen Männer- und Frauenstimme und die Wesen der Nacht mit ihren eigenen (Malachor lacht kalt, der
    Schattenarchivar flüstert), seit 4.0.5 klingt jeder Drache nach seinem Element (Thalassa ruft wie ein Wal), seit 4.0.6
-   raunen, rufen und beschwören die Erzmagier mit eigener Stimme, und jeder Boss gerät mit seiner eigenen Stimme in Zorn – mitten
-   in der großen Klang-Überarbeitung
+   raunen, rufen und beschwören die Erzmagier mit eigener Stimme, und jeder Boss gerät mit seiner eigenen Stimme in Zorn, seit
+   4.0.7 sprechen die Bosse in Menschengestalt natürlich (der Zyklop schnarcht, die Meerhexe meckert) – mitten in der großen
+   Klang-Überarbeitung
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
@@ -9731,8 +9759,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    **Jetzt dran:** die Überarbeitung aller Klänge (4.0 – seit 4.0.0 haben alle ein gemeinsames Maß, seit 4.0.1 gibt es
    natürlichere Bausteine, seit 4.0.2 haben die Wesen der Dungeons und Kerker eigene Stimmen, seit 4.0.3 auch die aus Wildnis,
    Wüste und Meer, seit 4.0.4 die Menschen und die Wesen der Nacht, seit 4.0.5 die Drachen, seit 4.0.6 die Erzmagier und der
-   Zorn aller Bosse; als Nächstes die Bosse in Menschengestalt und die Ungeheuer natürlicher, dann neue Musik), danach weitere
-   Bosse, Erze und Bauwerke für die anderen Dimensionen (4.1).
+   Zorn aller Bosse, seit 4.0.7 die Bosse in Menschengestalt; als Nächstes die Ungeheuer natürlicher, dann neue Musik), danach
+   weitere Bosse, Erze und Bauwerke für die anderen Dimensionen (4.1).
 
    **Der Fahrplan ab 2.6** (Königreiche, Abenteuer, Burg und Garten und alles Weitere) steht in [docs/FAHRPLAN.md](docs/FAHRPLAN.md).
 

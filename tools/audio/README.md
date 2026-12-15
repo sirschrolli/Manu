@@ -158,6 +158,7 @@ die meisten `--preview /pfad` (Spektrogramme und `.wav` zum Prüfen).
 |---|---|
 | `dragon_sounds.py` | die Drachen (das Zirpen der Schlüpflinge, Wachsen, Schwingen, Schritte, Biss, Fressen, Atem aller sechs Elemente, das Ei) |
 | `dragon_voices.py` (seit 4.0.5) | die Stimmen der Drachen nach ihrem Element – Feuer, Eis, Blitz, Natur, Erde, Wasser und Schatten (Nyxar) – je Ruhe, Schmerz, Tod und Gebrüll (`sounds/entity/dragon/<element>_*`) |
+| `boss_voices.py` (seit 4.0.7) | die Stimmen der Bosse in Menschengestalt – Zyklop, Malleus, Zerbrochener König, Phasmor, Seelenhirte, Raubritter, Kantor, Ignara, Meerhexe, MissMystik, Asteria (`sounds/entity/voice/`; ihre übrigen Klänge bleiben bei ihren Skripten) |
 | `mage_voices.py` (seit 4.0.6) | die Stimmen der sechs Erzmagier – Ignatius, Fulgor, Gorvan, Isolde, Sylvana, Marena – je Ruhe (geraunte Formeln, „hm“, Atemzug, Geflüster), Schmerz, Tod, Zauberruf und Beschwörung (`sounds/entity/mage/<element>_*`) |
 | `sea_boss_sounds.py` | Kraken (Biss, Schmerz, Tinte, Schlag, Woge, Strudel), Karkinos, Nyxar |
 | `creature_sounds.py` | Höhlentroll, Lindwurm, Hirsch, Urelch, Gans, Flamingo (Schmerz, Tod), Moorschnapper, Hai, Anglerfisch, Mantarochen, Riesenkrabbe (Schritt), Leuchtqualle (Schmerz, Tod), Leerenschlund (Biss, Schmerz, Tod), Kommandostab |
@@ -298,6 +299,22 @@ der Dungeons (`dungeon_voices.py`).
 * **Viele Blasen** klingen nach Geräusch – Wasser darf rauschen (Bandrauschen in Wellen) mit nur wenigen Blasen.
 * **Ein Kampfschrei braucht Silben:** Ein einziger, lang gehaltener Vokal – tief und rau – hörte sie als Hund, hoch geschrien als
   Krähe; zwei Silben („hu-raah!“), die zweite um 210 Hz und kaum rau, als Sprechen.
+
+**Und bei den Bossen in Menschengestalt (4.0.7, `boss_voices.py`):**
+
+* **Keine Rüstung, keine Glocke unter der Stimme:** Jeder Ton einer Plattenrüstung – auch gedämpft und mit Kettenhemd – hörte die
+  Hörprobe als Glocke („Ding“), mehrere im Takt als Musik, dumpfe Schläge nacheinander als Trommel. Wer Rüstung trägt, klingt nur
+  mit seiner Stimme; wer fällt, fällt auf Erde (`aufschlag("erde")`).
+* **Steine nicht im Takt:** Gleiche Brocken (`stein`) in gleichem Abstand klangen wie Musik, ein einzelner unter einem Schmerz wie
+  eine Explosion – lieber rieselnder Staub (`sand`) und wenige Brocken in unregelmäßigem Abstand.
+* **Ein großes Wesen brüllt wie ein Tier:** Malleus' menschlich tiefes Brüllen (120–200 Hz) klang wie ein Geräusch; wie die
+  Drachen (um 200 Hz, weiter Rachen 1,55, rau 0,75, gehaucht 0,65, Zittern, Knurren und Atem darunter) natürlich (−0,17 statt −0,32).
+* **Kein „h“ aus einem großen Rachen vor einem kurzen Ruf:** Der Wurf des Zyklopen mit einem „h“ davor oder höher gerufen hörte
+  sie als Furz (bis 0,91); als langes Grunzen wie vor Schmerz, nur mit offenem Mund, als Grunzen und Stöhnen.
+* **Eine gesummte Melodie ist Musik:** Hoch und nasal klang sie wie eine Mücke, tiefer immer noch wie Musik – für die Ruhe lieber
+  „hm“, „mh-hm“ oder einen Seufzer; ein fragendes „hm?“ um 270 Hz wurde zum „Boing“.
+* **Hohl heißt nicht nur Atem:** Ein Klagen oder Schrei fast nur aus Hauch (`hohl`) hörte sie als Schnauben oder gar nicht als
+  Stimme – im Schrei mehr Stimme (`hauch` 0,6) und den Atem daneben.
 
 ## Hörprobe (`hoerprobe.py`, seit 4.0.1)
 

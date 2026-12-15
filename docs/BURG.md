@@ -2270,3 +2270,30 @@ Phasmor (−0,37; „Ding“/„Clang“ überall), Kantor (−0,36; „Foghorn�
 Zyklop und Yeti (−0,34; „Explosion“, „Car“), Malleus (−0,32; Schmerz „Clang“ 0,86), Basilisk (−0,32; „White noise“); dazu viele
 „Music“ bei Asteria, MissMystik, Schrolli, Ignara und der Meerhexe und „Fart“ beim Schmerz des Raubritters – der Plan für 4.0.7
 (Bosse in Menschengestalt) und 4.0.8 (Ungeheuer).
+
+## Eigene Stimmen – die Bosse in Menschengestalt (4.0.7)
+
+**Erzeugung:** `tools/audio/boss_voices.py`, Dateien in `sounds/entity/voice/<boss>_<art><n>.ogg` (100, in 47 Ereignissen mit den
+bisherigen Namen und Reichweiten): Zyklop (Ruhe 4, Schnarchen 3, Gebrüll 2, Schmerz 3, Geblendet 2, Tod 2, Wurf 3), Malleus
+(Ruhe 3, Schmerz 3, Tod 1, Gebrüll 2, Ruf 2), Zerbrochener König (Ruhe 3, Schmerz 3, Tod 1, Erwachen 1, Gebrüll 2), Phasmor
+(Ruhe 3, Schmerz 3, Tod 1, Erwachen 1), Seelenhirte (Ruhe 2, Schmerz 3, Tod 1, Erwachen 1, Zorn 1), Raubritter (Schmerz 3, Tod 1,
+Ansturm 2), Kantor (Ruhe 3, Schmerz 3, Tod 1), Ignara (Gebet 2, Schmerz 3, Tod 1, Erwachen 1, Ruf 2), Meerhexe (Ruhe 2,
+Schmerz 3, Tod 1, Erwachen 1, Lachen 2, Zorn 1), MissMystik (Ruhe 3, Lachen 3, Schmerz 3), Asteria (Schmerz 3). Eine Stimme ist
+`V(f0, groesse, neigung, rau, hauch, unter, jitter, frau)`: Zyklop 100 Hz/1,25, Malleus 92/1,3 (rau 0,55; sein Gebrüll und Tod
+wie ein großes Tier: um 200 Hz, Rachen 1,55, rau 0,75, Hauch 0,65, Zittern 3 %, `natur.knurren` als Brust und Atem darunter),
+König 88/1,25 und Hirte 84/1,3 (hohl: `hohl` = Stimme mit Hauch 0,95 plus Atem, in den Schreien mehr Stimme), Phasmor 104/1,15,
+Raubritter 112/1,05, Kantor 98/1,1, Ignara 215, Meerhexe 195 (rau 0,3), MissMystik 232, Asteria 222. Bausteine: `stimme` (Kurven
+relativ zu Dauer und Grundton), `grunz`, `schrei`, `h` (ein „h“), `summen`, `glut`, `wasser`, `steine` (Staub und wenige Brocken in
+unregelmäßigem Abstand); `mensch_ruhe`, `fluester_silbe` und `zischlaut` aus `folk_voices.py`, `whisper`, `sand`, `knochen`.
+Aus den alten Skripten (`creature_sounds.py`, `forge_sounds.py`, `void_creatures.py`, `phasmor_sounds.py`, `soul_shepherd_sounds.py`,
+`robber_knight_sounds.py`, `sordin_sounds.py`, `flame_priest_sounds.py`, `sea_witch_sounds.py`, `mystik_sounds.py`,
+`star_sounds.py`) sind diese Ereignisse und ihre 100 Dateien entfernt; ihre übrigen Klänge bleiben dort (die Funktionen der alten
+Stimmen ebenfalls, ungenutzt). Kein Java-Code geändert – die Ereignisse heißen wie bisher.
+
+**Hörprobe:** Runde 39 bis 44 (Runde 29 war der Bestand). Befunde: Plattenrüstung unter Schmerz und Tod → „Ding“ (auch gedämpft
+und mit Kettenhemd), Rüstung im Takt beim Ansturm → „Music“ 0,73, zwei dumpfe Schläge → „Drum“; gleiche Steinbrocken im Takt →
+„Music“, ein Brocken oder knackender Marmor unter dem Schmerz des Königs → „Explosion“; Malleus menschlich tief → „Sound effect“
+0,45, wie ein Tier −0,17; der Wurf des Zyklopen mit „h“ davor → „Fart“ 0,34 bis 0,91, höher gerufen → „Crow“, als langes Grunzen
+→ „Grunt“/„Groan“; MissMystiks gesummte Melodie → „Mosquito“, „Music“, ihr „hm?“ → „Boing“; ein fast nur gehauchter Zorn des
+Hirten → „Snort“. Abnahme über die 100 Dateien des Projekts gegen die alten Stimmen derselben Ereignisse (Runde 29, 86 Dateien):
+`natur` −0,302 → −0,231, `abstand` −0,233 → −0,141, Fehldeutungen 67 → 0. Lautheit: `klangmass.py` glich 8 Dateien an.

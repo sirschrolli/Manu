@@ -37,7 +37,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ambience_dsp import apply_room, fade_edges, filt, rng, room, trim_tail  # noqa: E402
 from dragon_sounds import fit_lufs  # noqa: E402
 from dsp import write_ogg  # noqa: E402
-from dungeon_voices import hiss, ketten, knochen, leer, stein  # noqa: E402
+from dungeon_voices import hiss, knochen, leer, stein  # noqa: E402
 from folk_voices import P, fluester_silbe, mensch_ruhe, zischlaut  # noqa: E402
 from monster_sounds import SR, bubbles, crackle, mix_at, norm, whisper  # noqa: E402
 from wild_voices import sand  # noqa: E402
@@ -131,13 +131,8 @@ def glut(d: float, seed: int, staerke=None) -> np.ndarray:
     return norm(y * natur.kurve(n, SR, staerke or [(0, 0), (d * 0.2, 1), (d * 0.8, 0.8), (d, 0)]))
 
 
-def ruestung(seed: int, kraft: float = 1.0) -> np.ndarray:
-    """Plattenrüstung klirrt – gedämpft, mit dem Rasseln des Kettenhemds (Runde 39: der helle Panzerton klang wie eine Glocke,
-    mehrere hintereinander wie Musik)."""
-    p = filt(natur.aufschlag("panzer", seed, kraft=kraft, groesse=1.4), "low", 1600, SR, 2)
-    k = ketten(0.18, seed + 1, 2, 0.3)
-    n = max(len(p), len(k))
-    return norm(np.pad(p, (0, n - len(p))) * 0.6 + np.pad(k, (0, n - len(k))) * 0.5)
+# (Runde 39–43: Rüstung unter einer Stimme – der Panzerton, auch gedämpft und mit Kettenhemd – hörte die Hörprobe als Glocke,
+# mehrere hintereinander als Musik; die Bosse in Rüstung klingen jetzt nur mit ihrer Stimme)
 
 
 def steine(d: float, seed: int, anzahl: int, groesse: float = 1.2) -> np.ndarray:
@@ -755,11 +750,11 @@ def hexe_zorn(seed: int) -> np.ndarray:
 
 def mystik_ruhe(seed: int) -> np.ndarray:
     """
-    Die Laute der Frauenstimme aus 4.0.4 („hm“, „hm?“, „mh-hm“, ein Seufzer, „na ja“) in ihrer hellen Stimmlage. (Runde 39–42: eine
-    gesummte Melodie – hoch und nasal wie eine Mücke, tiefer und gehaucht wie Musik – und eigene „mm-hm“ oder ein gehauchtes Lachen
-    hörte die Hörprobe als Musik, Mann oder Geräusch.)
+    Laute der Frauenstimme aus 4.0.4 in ihrer hellen Stimmlage: „hm“, „mh-hm“, ein Seufzer. (Runde 39–42: eine gesummte Melodie –
+    hoch und nasal wie eine Mücke, tiefer und gehaucht wie Musik – und eigene „mm-hm“ oder ein gehauchtes Lachen hörte die Hörprobe
+    als Musik, Mann oder Geräusch; Runde 43: das fragende „hm?“ so hoch als „Boing“.)
     """
-    return mensch_ruhe(seed, MYSTIK.p())
+    return mensch_ruhe(seed * 6 + (0, 2, 3)[seed % 3], MYSTIK.p())
 
 
 def mystik_lachen(seed: int) -> np.ndarray:
@@ -789,17 +784,13 @@ def mystik_schmerz(seed: int) -> np.ndarray:
 # ====================================================================================================== Asteria
 
 def asteria_schmerz(seed: int) -> np.ndarray:
-    """Ein kurzer Schmerzensschrei; die Rüstung klirrt leise."""
+    """Ein kurzer Schmerzensschrei (Runde 43: auch leise klang ihre Rüstung dazu wie eine Glocke)."""
     v = ASTERIA
     r = rng(seed)
     d = r.uniform(0.22, 0.28)
     s = stimme(v, d, seed, [(0, 1.3), (0.25, 1.45), (1, 1.0)], [(0, ["a", "ä", "ʌ"][seed % 3]), (1, "ə")],
                laut=[(0, 0), (0.06, 1), (0.5, 0.7), (1, 0)], rau=0.15, hauch=0.45, knarren=0.2)
-    y = leer(d + 0.5)
-    mix_at(y, 0.4 * h(v, seed + 1, "a", 0.04), 0.0, 1.0)
-    mix_at(y, s, 0.04, 1.0)
-    mix_at(y, ruestung(seed + 2, 0.5), 0.0, 0.2)
-    return y
+    return natur.folge([0.4 * h(v, seed + 1, "a", 0.04), s, 0.4], SR)
 
 
 # ====================================================================================================== Tabelle
