@@ -86,7 +86,10 @@ def mensch_ruhe(seed: int, p: P) -> np.ndarray:
     if art == 0:
         teile = [silbe(r.uniform(0.25, 0.35), seed, p, 1.0, 0.9, "u", "u", nase=0.95, hauch=0.1)]
     elif art == 1:
-        teile = [silbe(0.3, seed, p, 0.95, 1.3, "u", "u", nase=0.95)]
+        # „hm?“ – erst gleich, erst am Ende fragend hinauf (ein durchgehendes Gleiten hörte die Hörprobe als „Boing“)
+        teile = [natur.stimme(0.32, seed, f0=[(0, p.f0 * 0.98), (0.18, p.f0 * 0.96), (0.32, p.f0 * 1.17)], vokale="u", groesse=p.groesse,
+                              nase=0.95, hauch=max(0.2, p.hauch), rau=p.rau, jitter=0.012, shimmer=0.05, neigung=p.neigung,
+                              lautstaerke=[(0, 0), (0.03, 1), (0.22, 0.85), (0.32, 0)], sr=SR)]
     elif art == 2:
         teile = [silbe(0.16, seed, p, 0.95, 0.92, "u", "u", nase=0.95), 0.07, silbe(0.22, seed + 1, p, 1.12, 0.9, "u", "u", nase=0.95)]
     elif art == 3:
@@ -504,8 +507,11 @@ def umbrer_tod(seed: int) -> np.ndarray:
 
 
 def umbrer_ja(seed: int) -> np.ndarray:
-    return natur.folge([silbe(0.12, seed, UMBRER, 1.0, 1.0, "a", "a", hauch=0.98), 0.05, silbe(0.2, seed + 1, UMBRER, 1.2, 1.05, "a", "a", hauch=0.98),
-                        0.25], SR)
+    """Ein gehauchtes „a-ha“ – mit hörbarem „h“ (ohne hörte die Hörprobe eine Ente)."""
+    return natur.folge([0.35 * natur.atem(0.05, seed + 5, groesse=UMBRER.groesse, vokal="a", sr=SR),
+                        silbe(0.12, seed, UMBRER, 1.0, 1.0, "a", "a", hauch=0.98), 0.03,
+                        0.35 * natur.atem(0.05, seed + 6, groesse=UMBRER.groesse, vokal="a", sr=SR),
+                        silbe(0.2, seed + 1, UMBRER, 1.12, 0.98, "a", "ə", hauch=0.98), 0.25], SR)
 
 
 def umbrer_nein(seed: int) -> np.ndarray:
@@ -525,11 +531,14 @@ def kobold_schnattern(seed: int) -> np.ndarray:
 
 
 def kobold_kichern(seed: int) -> np.ndarray:
+    """Kichern: kurze helle Silben, jede mit einem Hauch davor („hi-hi-hi“; ohne Hauch hörte die Hörprobe ein „Boing“)."""
     r = rng(seed)
     teile = []
     for k in range(int(r.integers(3, 5))):
-        d = r.uniform(0.07, 0.09)
-        teile += [silbe(d, seed * 3 + k, KOBOLD, 1.25 - 0.05 * k, 1.1 - 0.05 * k, "i", "ä", nase=KOBOLD_NASE, hauch=0.5), r.uniform(0.05, 0.07)]
+        d = r.uniform(0.06, 0.08)
+        teile += [0.4 * natur.atem(0.035, seed * 3 + k + 50, groesse=KOBOLD.groesse, vokal="i", sr=SR),
+                  silbe(d, seed * 3 + k, KOBOLD, 1.25 - 0.05 * k, 1.15 - 0.05 * k, "i", "e", nase=KOBOLD_NASE, hauch=0.6),
+                  r.uniform(0.04, 0.06)]
     return natur.folge(teile + [0.3], SR)
 
 

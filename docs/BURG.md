@@ -2110,3 +2110,61 @@ CLAP näher an „a man belching loudly“ als an „a dog growling“), rollend
 −0,27 → −0,26, `abstand` −0,09 → −0,08, Fehldeutungen 26 → 21 (Rülpsen 4 → 1; Feuerwerk, Krähe, Furz fort). Lautheit:
 `klangmass.py` glich 22 Dateien an; der Tod von Kristallkriecher und Skarabäus (Knistern und Klicks am Anschlag) steht in
 `ANSCHLAG_GEPRUEFT`.
+
+## Eigene Stimmen – Menschen und Wesen der Nacht (4.0.4)
+
+**Erzeugung:** `tools/audio/folk_voices.py` (Bausteine aus `natur`, `dungeon_voices`, `monster_sounds`, `wild_voices`), Dateien
+in `sounds/entity/folk/` (142, 1,7 MB), 49 Ereignisse. Eine Stimme ist `P(f0, groesse, neigung, rau, hauch)`: `MANN` 118 Hz,
+`FRAU` 212 Hz (Trakt 0,86), `KRIEGER` 112 Hz rau, `BANDIT` 102 Hz rau (vor Schmerz weniger rau – sonst ein Räuspern), `UMBRER`
+150 Hz gehaucht, `KOBOLD` 245 Hz (Trakt 0,72, Nase 0,15), `ARCHIVAR`. `silbe` = `natur.stimme` von fa·f0 nach fb·f0 und Vokal
+va → vb (nase 0,95 = „m“). Menschen: `mensch_ruhe` (sechs Arten nach seed % 6: „hm“, „hm?“ – erst am Ende hinauf –, „mh-hm“,
+Seufzer mit Einatmen, „na ja“, Räuspern), `mensch_schmerz` („ah!“/„uh!“, rasch hinauf und fallend), `mensch_tod` (fallendes
+„aaah“ mit Knarren und letztem Atem), `mensch_ja` („aha“ oder „mh-hm!“), `mensch_nein` („hm-hm“ oder „nä“). Flüstern:
+`fluester_silbe` (Bandrauschen 0,3–8 kHz durch `natur.vokaltrakt`, keine Glottis) und `zischlaut` („s“ 4,2–9,5 kHz, „sch“
+1,8–5,2 kHz). Dazu `seiten` (Bandrauschen 1,5–7 kHz in Stößen), `klagen`, `malachor_raunen`, `kobold_schnattern`/`kichern`
+(mit Hauch vor jeder Silbe), `spiegel_schmerz`/`tod` (Eis-Knistern, `eis_bruch`). Extra-Ereignisse: `entity.human_male/female.yes/no`,
+`entity.umbrer.yes/no`, `entity.goblin.yes/no` (je 2, Reichweite 12), `entity.necromancer.laugh` (3, 32),
+`entity.wailing_spirit.wail` (2, 32), `entity.village_ghost.ambient` (4), `entity.ghost_captain.step` (4). Groß (24/24/32):
+Malachor, Schattenarchivar, Kapitän Schwarzflut. `entity.soldier.hurt/death` und `entity.bandit.*` kommen nicht mehr aus
+`tools/sound_events.py` (Schlag, Plünderer), sondern aus `folk_voices.py`; `entity.soldier.armor` bleibt dort.
+
+**Registrierung:** `ModSounds.HUMAN_MALE`/`HUMAN_FEMALE` (`voice(name, false)`, ohne Schritt) mit `…_YES`/`…_NO`, `VAMPIRE`,
+`NECROMANCER` (+ `NECROMANCER_LAUGH`), `SHADOW_ARCHIVIST`, `SHADE_STALKER`, `WAILING_SPIRIT` (+ `WAILING_SPIRIT_WAIL`),
+`VILLAGE_GHOST_SIGH`, `GHOST_CAPTAIN` (mit Schritt), `UMBRER` (+ Ja/Nein), `GOBLIN` (+ Ja/Nein), `MIRROR_IMAGE_HURT/DEATH`;
+Helfer `ModSounds.human(feminin)`, `humanYes(feminin)`, `humanNo(feminin)`. `VoiceLang`: zehn Zeilen mehr (Mann, Frau, …,
+Goblin), `HAENDLER` für „stimmt zu“/„lehnt ab“, Extra-Untertitel für Lachen, Schrei, Seufzen und das Spiegelbild („bekommt
+einen Riss“, „zerspringt“).
+
+**Wer welche Stimme hat:** Männer- oder Frauenstimme nach `isFeminine()` (Gesicht/Variante): `VillagerEntity` (dazu Ruhe alle
+24 s im Mittel, nicht im Schlaf; Bewohner der Nacht mit der Stimme des Vampirs), `CitizenEntity` (statt `PLAYER_HURT`),
+`TravelingMerchant` (überschreibt Ruhe, Schmerz, Tod, `getTradeUpdatedSound`, `getNotifyTradeSound` des fahrenden Händlers;
+Trinken und Verschwinden bleiben), `PriestEntity`, `TravelerEntity`, `GuildHerald`, `Archaeologist`, `DungeonTrader`; die
+Wahrsagerin immer mit der Frauenstimme, der Gesandte mit der Männerstimme; Soldaten nach `SoldierNames.isFeminine(name)` (ohne
+Namen: unbehelmt und weibliche Variante). Stimmlage `getVoicePitch()` = 0,94 + (UUID-Hash & 0xff)/255 · 0,12 (fest je Person;
+die alten Werte 0,6–1,45 waren auf geliehene Klänge abgestimmt). `CoinTrader` bekommt `feminineVoice()`, `openSound()`
+(Ruhe-Laut), `agreeSound()` (Ja) und neu `refuseSound()` (Nein; Goblin, Vampir eigene); `Trading.open` und der Handel spielen
+sie mit der Stimmlage des Händlers, das `TradeScreen` spielt `refuseSound()` und das `QuestScreen` das Nein des Herolds statt
+`VILLAGER_NO`. Ebenso umgestellt: Feiern im Dorf (`VillagerGoals`), Gerüchte (`VillageRumors`), der neue Bürger (`TownManager`),
+der Kunde am Marktstand, Aufstand und Kapitulation der Bürger (`RebelGoals`, `CitizenEntity`), Priester-Gruß (`Curses`),
+Herold-Nein (`Quests`). Nicht umgestellt: Fehlertöne beim Bauplan, Vermessungsstab und Meisterwürfel (kein Wesen spricht).
+
+**Wesen der Nacht:** Vampir (Ruhe, Schmerz, Tod, Händlerlaute; nicht mehr `ILLUSIONER_*`/`EVOKER_HURT`), Malachor (Ruhe nur
+wach; Erwachen mit Lachen statt `EVOKER_CELEBRATE`, Rage mit Raunen und Lachen statt `WITHER_AMBIENT`, die Seelenernte mit
+seinem Raunen), Schattenarchivar (Erwachen mit Flüstern, Rage mit Schmerz und leiserem Kreischer), Schattenpirscher (statt
+Enderman), Klagegeist (Ruhe statt `SOUL_ESCAPE`, Klageschrei statt `GHAST_SCREAM`, Schmerz und Tod statt Plagegeist),
+Geister im Geisterdorf (Seufzen als Ruhe und zu jedem Satz, Tonhöhe 0,9–1,02 statt 0,7–1,0), Kapitän Schwarzflut (Ruhe nur
+wach, Schmerz, Tod, Schritt 0,5 statt Ertrunkener; Erwachen mit seiner Ruhe, Rage mit seinem Schmerz), Umbrer und
+Umbrer-Wächter (Wächter 0,82–0,88), Goblin-Händler (bisher ohne Schmerz und Tod), Spiegelbild (Riss als Schmerz und beim
+Abprallen, Zerspringen als Tod und beim Verblassen; das Glas in `die()` fällt weg, sonst doppelt). Spieltest `voices_folk`
+(22 Wesen; „human_male|human_female“ und „soldier|human_female“ als erlaubte Stimmen).
+
+**Hörprobe:** Runden 19 bis 22 (77 Klänge in der ersten). Befunde: nasale kurze Silben bei Kobold und Umbrer → „Quack“/„Duck“
+0,36–0,87 (jetzt mit hörbarem „h“ und helleren Vokalen: „Speech“ 0,69–0,78, „Throat clearing“); der harte Einsatz im Lachen des
+Vampirs → „Knock“ 0,48 (weicher Einsatz); stoßweiser Atem des Klagegeists → „Caw“ 0,55 (gleichmäßiges gehauchtes „ooh“); das
+Flüstern des Archivars als gefiltertes Rauschen → „Sound effect“ 0,54–0,67, als stark gehauchte Stimme (`hauch` 0,98 – die
+Glottis schwingt weiter) → „Music“ 0,52–0,58, als echtes Flüstern → „Speech“ 0,47–0,86, „Music“ ≤ 0,15; ein durchgehend
+gleitendes „hm?“ der Frauenstimme und das Kichern des Kobolds → „Boing“ (fragend erst am Ende, Hauch vor jeder Silbe); der lange
+gleitende Todesschrei des Kobolds mit dumpfem Aufschlag → „Music“/„Drum“ (Schrei, Stöhnen, Atem). Abnahme über 77 Klänge,
+erste gegen letzte Fassung: `natur` −0,226 → −0,217, `abstand` −0,168 → −0,169, Fehldeutungen 9 → 0 (Ente 4, Musik 2, Klopfen,
+Krähe, Boing), Klänge mit „Speech“ ≥ 0,3 unter den ersten drei 25 → 28. Lautheit: `klangmass.py` glich 8 Dateien an; Riss und
+Zerspringen des Spiegelbilds (Klicks am Anschlag) stehen in `ANSCHLAG_GEPRUEFT`.

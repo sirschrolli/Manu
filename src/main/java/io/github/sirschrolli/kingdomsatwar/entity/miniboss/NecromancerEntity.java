@@ -836,7 +836,8 @@ public class NecromancerEntity extends Monster implements MiniBoss {
             self.setCastPose(POSE_HARVEST);
             this.victims.clear();
             this.victims.addAll(level.getEntitiesOfClass(Mob.class, self.getBoundingBox().inflate(24.0), self.core::isMinion));
-            self.core.sound(SoundEvents.WITHER_AMBIENT, 1.2f, 1.3f);
+            // er raunt die Beschwörung (seit 4.0.4 mit seiner eigenen Stimme statt der des Withers)
+            self.core.sound(ModSounds.NECROMANCER.ambient().get(), 2.0f, 0.9f);
             self.core.sound(SoundEvents.SOUL_ESCAPE.value(), 2.0f, 0.4f);
         }
 

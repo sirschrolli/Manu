@@ -88,6 +88,9 @@ ANSCHLAG_GEPRUEFT = {
     # der Tod von Kristallkriecher und Skarabäus: zerspringende Kristalle, brechender Panzer, Klicken (seit 4.0.3)
     "entity/wild/crystal_crawler_death1.ogg", "entity/wild/crystal_crawler_death2.ogg",
     "entity/wild/scarab_death1.ogg", "entity/wild/scarab_death2.ogg",
+    # das Spiegelbild: ein Riss im Glas, ein Zerspringen (seit 4.0.4)
+    "entity/folk/mirror_image_hurt1.ogg", "entity/folk/mirror_image_hurt2.ogg", "entity/folk/mirror_image_hurt3.ogg",
+    "entity/folk/mirror_image_death1.ogg", "entity/folk/mirror_image_death2.ogg",
 }
 
 STEP = re.compile(r"(^|_)(step|steps|walk|slither|crawl|scuttle|patter|hoof|hooves)$")

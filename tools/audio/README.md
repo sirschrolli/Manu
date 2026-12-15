@@ -161,8 +161,9 @@ die meisten `--preview /pfad` (Spektrogramme und `.wav` zum Prüfen).
 | `creature_sounds.py` | Höhlentroll, Lindwurm, Hirsch, Urelch, Gans, Flamingo (Schmerz, Tod), Moorschnapper, Hai, Anglerfisch, Mantarochen, Riesenkrabbe (Schritt), Leuchtqualle (Schmerz, Tod), Leerenschlund (Biss, Schmerz, Tod), Kommandostab |
 | `dungeon_voices.py` (seit 4.0.2) | die 23 Wesen der Dungeons und Kerker – Spinnen, Gruft, Dornwicht, Pilze, Uhrwerk, Schlackengolem, Runenwächter, Hammerknecht, Gorrak, Manuel – je Ruhe, Schmerz, Tod und Schritt (`sounds/entity/dungeon/`), Manuels Lachen |
 | `wild_voices.py` (seit 4.0.3) | 20 Wesen aus Wildnis, Wüste und Meer – Asterion (dazu Gebrüll und Schnarchen), Sandpharao, Sandgeist, Skarabäus, Schakalwächter (dazu Heulen), Eisspinne, Frostgeist, Frostpanzer, Korallengolem, Muschelkrieger, Tiefenaal, Schlickkrake, Mondfalter, Nachtschwinge, Rußschwinge, Funkenkobold, Rankling, Kristallkriecher, Gartenhüter (dazu Schrei), Sternspinnling (`sounds/entity/wild/`) |
+| `folk_voices.py` (seit 4.0.4) | die Menschen – eine Männer- und eine Frauenstimme (Ruhe, Schmerz, Tod, Ja, Nein), Soldaten, Banditen – und die Wesen der Nacht: Vampir, Malachor (dazu Lachen), Schattenarchivar, Schattenpirscher, Klagegeist (dazu Schrei), die Geister im Geisterdorf, Kapitän Schwarzflut, Umbrer, Goblin-Händler, Spiegelbild (`sounds/entity/folk/`) |
 | `monster_sounds.py`, `beast_sounds.py`, `sea_creatures.py`, `void_creatures.py`, `kraken_sounds.py` und die Skripte der Bosse | die übrigen eigenen Klänge |
-| `../sound_events.py` | Verweise auf Klänge von Minecraft, wo sie gut passen (Wildschwein, Schneeleopard, Banditen, Soldaten …) |
+| `../sound_events.py` | Verweise auf Klänge von Minecraft, wo sie gut passen (Wildschwein, Schneeleopard, Rüstung der Soldaten …) |
 
 **Lautheit:** Die neueren Skripte pegeln nach Lautheit (`fit_lufs` in `dragon_sounds.py`, LUFS mit sanftem Begrenzer),
 die älteren nach Effektivwert (`fit_level`); sehr kurze, harte Klänge, die dabei zu leise blieben, stehen dort in `LUFS`.
@@ -256,6 +257,18 @@ der Dungeons (`dungeon_voices.py`).
 * **Laub** aus vielen kleinen Knacksern (`laub`), nicht aus gleitendem Bandrauschen; **Zweige** kurz (12 ms), sonst eine Tonfolge.
 * Ein **Knackser-Schauer** auf einen Schlag gelegt klingt wie ein Feuerwerk.
 * Was mit Absicht hart bleibt (Manuels Würfel), steht in `klangmass.py` unter `ANSCHLAG_GEPRUEFT`.
+
+**Und bei Menschen und Wesen der Nacht (4.0.4, `folk_voices.py`):**
+
+* **Flüstern** ist Atem ohne Stimme: Rauschen durch den Trakt (`fluester_silbe`), ab und zu ein „s“ oder „sch“. `natur.stimme`
+  mit `hauch` nahe 1 flüstert nicht – die Stimmlippen schwingen weiter, nur mit Rauschen darüber, und lange Folgen davon hört
+  die Hörprobe als **Musik**; gefiltertes Rauschen allein (`whisper`) als Geräusch.
+* Kurze, nasale Silben mit klarem Einsatz („ja“, „nä“) werden bei kleinen Köpfen und hohen Stimmen zur **Ente**: ein hörbares
+  „h“ davor (`natur.atem`, 40–50 ms) und hellere Vokale („e“ statt „a“) helfen.
+* Ein **durchgehendes Gleiten** der Tonhöhe auf einem gesummten „m“ klingt wie eine Feder („Boing“) – fragend erst am Ende
+  hinauf; ein dumpfer Aufschlag nach einem langen Ton wird zur **Trommel**.
+* Weiches Lachen braucht einen **weichen Einsatz** (sonst „Klopfen“), ein Klagegeist einen gleichmäßigen Atem statt Stößen
+  (sonst „Krähe“).
 
 ## Hörprobe (`hoerprobe.py`, seit 4.0.1)
 
