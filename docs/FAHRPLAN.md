@@ -213,3 +213,33 @@ In Schritten:
 | 3.8.0 ✅ | **Der große Talentbaum** (ein Wunsch zwischendurch): Fürs Leveln gibt es nur noch den Talentbaum. Die Heldenstufe geht bis **1000** (dieselbe Kurve wie bisher bis 500, auf doppelt so viele Stufen verteilt), und jede Stufe bringt genau einen **Talentpunkt**. Der Baum wächst auf **84 Knoten** mit 1.430 Punkten – anderthalbmal so viel, wie der Weg hergibt: die elf **Großmeisterschaften** (ab Stufe 350, vierzig Punkte zum halben Wert), die **Heldenkraft** als vier Knoten (Heldenhand, Heldenherz, Heldengeist, Heldenhaut), die acht **Fähigkeiten** als Knoten (jeder weitere Punkt: 10 % kürzer ruhen), das **Streicheln** (ab 100) und das **Licht der Unsterblichkeit** (ab 500), dazu Kampfrausch, Schwertwind, Langer Arm, Drachentöter, Berserker, Feuerfest, Felsenfest, Sprungkraft, Schleicher, Trittsicher, Klarer Geist, Manaschild, Lernbegierig, Werkzeuggeschick, Steinbrecher, Weitgriff, Schwimmer und Taucher. Die stärkeren Knoten tragen ein **Siegel** und öffnen sich erst ab ihrer Heldenstufe (bis 850); die Aufstiegs-Szene nennt, was sich öffnet, und das nächste Ziel ist der nächste Knoten. Ränge, Titel, Handwerkspunkte und der Heldenweg entfallen; alte Helden behalten ihre Heldenerfahrung (etwa doppelte Stufe) und bekommen alle Punkte zurück. Sechs neue Fortschritte. |
 | 3.9.0 ✅ | **Der riesige Talentbaum** (ein Wunsch zwischendurch): mehr in alle Richtungen, größer, und es soll sich lohnen. Aus vier Wegen werden **acht** – wie die Strahlen eines Sterns kommen die **Zauberklinge**, die **Alchemie**, die **Siedlung** und die **Jagd** schräg dazwischen –, jeder mit einem **Stamm** aus drei kleinen Knoten, der sich auf einem Ring in zwei oder drei Äste teilt: **20 Äste** (neu Runenritter, Sturmrufer, Sterndeuter, Alchemist, Verzauberer, Schmied, Koch, Hirte, Druide, Tierbändiger und Jäger; der alte Schmied heißt jetzt Bergmann) mit **358 Knoten** und 2.317 Punkten – mehr als doppelt so viel, wie der Weg hergibt. Überall **kleine Knoten** (208, je ein Wert: Schärfe, Ausdauer, Panzerung, Flinkheit, Manaader, Schussgewalt …), **27 Knoten der Lage** als Rauten (mehr Schaden nachts, bei Vollmond, gegen Untote, von hinten, im Fallen, aus der Ferne …), 19 neue Knoten (Manahieb, Runenwacht, Sturmgewalt, Blitzableiter, Sternenglück, Nachtauge, Trankkunde, Heilkunde, Kugelsammler, Zauberschutz, Rüstschmied, Feinschmecker, Ertrag des Viehs, Grüner Daumen, Selbstheilung, Giftfest, Scharfe Fänge, Dickes Fell, Fährtenleser) und ganz außen an jedem Ast eine **Krone** (ab Stufe 300 bis 750 und mit 40 Punkten im Ast): Pfeilhagel, Flammenklinge, Dornenpanzer, Arkane Klinge, Kettenblitz, Seelenquell, Sternschnuppe, Goldregen, Ewiger Trank, Weisheit der Alten, Meisterstück, Erzader, Baumfäller, Festmahl, Fruchtbare Herde, Große Ernte, Wurzelkraft, Kind des Meeres, Rudelführer, Blutspur. Eine Krone zu erringen wird gefeiert (Licht, Klang, alle hören davon), ein voller Ast leuchtet golden, und wer Kronen trägt, trägt eine **Aura** in ihren Farben (abschaltbar). Alle Helden bekommen ihre Punkte zurück. Drei neue Fortschritte. |
 | 3.9.1 ✅ | **Taste K: der Talentbaum** (ein Wunsch zwischendurch): Wer K drückt, sieht nur noch den **Talentbaum** – für Helden wie für Vampire (bis 3.9.0 kam zuerst das Charakterfenster, Vampire sahen ihren Blutpfad). Unten links im Baum führt der Knopf **Charakter** zum Charakterfenster (Werte, Funde, Fähigkeiten, Aura der Kronen), für Vampire daneben der Knopf **Blutpfad**, der rot glüht, solange ein Blutpunkt frei ist; aus dem Blutpfad führt „Talentbaum“ zurück. K schließt jedes dieser Fenster; die Taste heißt jetzt „Talentbaum“, eigene Belegungen bleiben. |
+
+## 4.0 Klänge
+
+Am 15. Dezember 2026 wünschte sich der Spieler, mit dem alten Plan weiterzumachen – erst **alle Klänge überarbeiten**, danach
+Bosse, Erze und Bauwerke für die anderen Dimensionen (4.1). Bei den Klängen soll alles besser werden:
+
+- **Eigene Stimmen für alle** – kein Wesen der Mod klingt mehr wie eines aus Minecraft (über sechzig tun es noch)
+- **Natürlicher** – die Klänge werden aus Rauschen und Tönen berechnet; sie sollen echter und weniger künstlich klingen
+- **Lautstärke angleichen** – nichts zu laut, nichts zu leise, und große Wesen hört man weiter als kleine
+- **Mehr Musik** – für die Welten und für die Kämpfe (bisher gibt es vier Stücke)
+
+Alle Klänge entstehen weiter ohne fremde Aufnahmen: aus Rauschen und Tönen (`tools/audio`), die Musik aus eigenen Noten mit
+einem freien Soundfont.
+
+In Schritten:
+
+| Schritt | Inhalt |
+|---|---|
+| 4.0.0 | **Ein Maß für alle Klänge:** alle 1.960 Klangdateien gemessen; Zielbereiche je Art (Stimmen, Schritte, Schläge, Umgebung, Gegenstände, Musik, Erzähler); was zu laut oder zu leise ist, wird angeglichen; die Reichweite richtet sich nach der Größe des Wesens; jeder Klang hat einen Untertitel. Ein Prüfwerkzeug hält es so. |
+| 4.0.1 | **Natürlichere Bausteine:** Stimmen mit Atem, leichtem Zittern und Rauheit, Aufschläge nach Werkstoff (Stein, Holz, Metall, Knochen, Erde), Schritte nach Gewicht und Boden, Hall nach Ort, und mehr Abwandlungen je Klang, damit sich nichts wiederholt. Damit neu: die Klänge, die man am häufigsten hört. |
+| 4.0.2 | **Eigene Stimmen – Dungeons und Kerker:** Spinnenkönigin, Spinnenritter, Spinnling, Weberin, Morvan der Gruftkönig, Gruftkriecher, Kettenfürst, Grabwächter, Knochenrufer, Dornwicht, Myzelmutter, Schreitpilz, Sporenbovist, Pilzkoloss, Zahnradroller, Aufziehsoldat, Messingwächter, Schlackengolem, Hammerknecht, Gorrak, Manuel und die übrigen. |
+| 4.0.3 | **Eigene Stimmen – Wildnis, Wüste und Meer:** Asterion der Minotaurus, Sandpharao, Sandgeist, Skarabäus, Schakalwächter, Eisspinne, Frostgeist, Frostpanzer, Korallengolem, Muschelkrieger, Tiefenaal, Schlickkrake, Mondfalter, Nachtschwinge, Rußschwinge, Funkenkobold, Rankling, Kristallkriecher, Gartenhüter und die übrigen. |
+| 4.0.4 | **Eigene Stimmen – Menschen und Wesen der Nacht:** Bürger, Dorfbewohner, Händler, Priester, Gildenherold, Gesandter, Reisender, Wahrsagerin, Archäologe, Spiegelbild, Vampire, Malachor der Nekromant, Umbrer, Schattenpirscher, Schattenarchivar, Klagegeist, Geist und die übrigen. |
+| 4.0.5 | **Bosse und Drachen natürlicher:** ihre Stimmen und Angriffe mit den neuen Bausteinen neu. |
+| 4.0.6 | **Musik der Welten:** eigene Stücke für die Dimensionen – Schattenwelt, Leere, Feenreich, Urmeer, Abgrund, Nether, End – und für die Oberwelt bei Tag und bei Nacht. |
+| 4.0.7 | **Musik der Kämpfe:** eigene Musik, wenn ein Boss erwacht, die mit dem Kampf wächst und mit seinem Fall endet. |
+
+## 4.1 Die anderen Dimensionen
+
+Weitere Bosse, Erze und Bauwerke für die anderen Dimensionen – der genaue Plan folgt, wenn die Klänge fertig sind.
