@@ -662,6 +662,16 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("hero/immortal", "hero/ability", vanilla(Items.TOTEM_OF_UNDYING)).challenge().when("immortal", p -> granted())
                 .text("Light of Immortality", "Licht der Unsterblichkeit", "Learn the light of immortality in the talent tree",
                         "Lerne im Talentbaum das Licht der Unsterblichkeit");
+        // seit 3.9.0: die Kronen am Ende der Äste und vollendete Äste
+        node("hero/crown", "hero/grand", vanilla(Items.GOLDEN_HELMET)).goal().when("crown", p -> granted())
+                .text("Crowned", "Gekrönt", "Win the crown at the end of a branch of the talent tree",
+                        "Erringe die Krone am Ende eines Asts im Talentbaum");
+        node("hero/full_branch", "hero/crown", vanilla(Items.GOLD_BLOCK)).goal().when("full", p -> granted())
+                .text("Every Leaf in Gold", "Jedes Blatt in Gold", "Fill every node of a branch, crown and all",
+                        "Fülle jeden Knoten eines Asts, mit seiner Krone");
+        node("hero/crowns", "hero/crown", vanilla(Items.NETHER_STAR)).challenge().when("crowns", p -> granted())
+                .text("King of the Tree", "König des Baums", "Wear five crowns of the talent tree at once",
+                        "Trage fünf Kronen des Talentbaums zugleich");
         // das Leben als Vampir (nur im Vampir-Modus – darum versteckt)
         node("hero/vampire", "hero/root", ModItems.BLOOD_VIAL).goal().hidden().when("turned", p -> granted())
                 .text("Child of the Night", "Kind der Nacht", "Become a vampire", "Werde zum Vampir");

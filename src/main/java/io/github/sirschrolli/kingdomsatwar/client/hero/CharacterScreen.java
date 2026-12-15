@@ -39,8 +39,9 @@ import org.jspecify.annotations.Nullable;
  *   <li>rechts oben das Abzeichen mit der Stufe (Strahlen drehen sich dahinter) und die Leiste der Heldenerfahrung (sie füllt sich
  *       beim Öffnen) – Ränge, Titel und die Heldenkraft der Stufen gibt es seit dem großen Talentbaum (3.8.0) nicht mehr, alles
  *       steckt im Baum;</li>
- *   <li>darunter, je nach Reiter (zwei Lesezeichen am rechten Rand): der Talentbaum – die freien Talentpunkte, die vier Wege mit
- *       ihren Punkten und erforschten Knoten (ein Klick zeigt den Weg im Baum) und ein großer Knopf zum Baum – oder die acht
+ *   <li>darunter, je nach Reiter (zwei Lesezeichen am rechten Rand): der Talentbaum – die freien Talentpunkte, seit 3.9.0 die acht
+ *       Wege in zwei Spalten mit ihren Punkten und Kronen (ein Klick zeigt den Weg im Baum), ein großer Knopf zum Baum und daneben, wer
+ *       eine Krone trägt, der Knopf für ihre Aura – oder die acht
  *       Fähigkeiten in zwei Spalten (gesperrte grau: ab welcher Stufe sich ihr Knoten öffnet bzw. dass er im Baum wartet; ein Klick
  *       legt eine auf die Fähigkeitstaste oder zeigt ihren Knoten).</li>
  * </ul>
@@ -60,10 +61,13 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
     private static final int TAB_H = 26;
     private static final int TAB_Y = 26;
     private static final int ABILITY_H = 36;
-    /** Die Karten der vier Wege im Reiter des Talentbaums, darunter der Knopf zum Baum. */
+    /** Die Karten der acht Wege im Reiter des Talentbaums (seit 3.9.0 in zwei Spalten), darunter der Knopf zum Baum. */
     private static final int ARM_H = 24;
     private static final int ARM_GAP = 3;
+    private static final int ARM_COLS = 2;
     private static final int TREE_BUTTON_Y = CARD_Y + 4 * (ARM_H + ARM_GAP) + 5;
+    /** Der Knopf für die Aura der Kronen (rechts neben dem Knopf zum Baum, sobald der Held eine Krone trägt). */
+    private static final int AURA_W = 22;
     private static final Identifier HEART = Identifier.withDefaultNamespace("hud/heart/full");
     private static final Identifier ARMOR = Identifier.withDefaultNamespace("hud/armor_full");
     private static final Identifier ROSE = io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("hero/tree/rose");
@@ -85,6 +89,8 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
     private Tab tab = lastTab;
     /** Der Knopf zum Talentbaum (nur im Reiter des Baums). */
     private @Nullable HeroButton treeButton;
+    /** Der Knopf für die Aura der Kronen (seit 3.9.0; nur zu sehen, wenn der Held eine Krone trägt). */
+    private @Nullable HeroButton auraButton;
 
     public CharacterScreen() {
         super(Component.translatable("gui.kingdomsatwar.character.title"));
@@ -107,9 +113,30 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
         int rw = WIDTH - RIGHT_X - 12;
         // seit 3.7.2 verteilt man Punkte nur noch im Talentbaum: hier nur der Weg dorthin
         this.treeButton = null;
+        this.auraButton = null;
         if (this.tab == Tab.TREE) {
             this.treeButton = this.addRenderableWidget(HeroButton.text(this.left + RIGHT_X, this.top + TREE_BUTTON_Y, rw,
                     Component.translatable("gui.kingdomsatwar.character.tree.open"), button -> this.minecraft.gui.setScreen(new TalentTreeScreen())));
+            // die Aura der Kronen an- und ausschalten: ein kleiner Knopf mit einer Krone, die leuchtet, solange die Aura an ist
+            this.auraButton = this.addRenderableWidget(new HeroButton(this.left + RIGHT_X + rw - AURA_W, this.top + TREE_BUTTON_Y, AURA_W, 20,
+                    Component.empty(), button -> net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(
+                            new io.github.sirschrolli.kingdomsatwar.network.HeroTalentPayload(
+                                    io.github.sirschrolli.kingdomsatwar.network.HeroTalentPayload.AURA)), false) {
+                @Override
+                protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+                    super.extractContents(g, mouseX, mouseY, a);
+                    Player player = CharacterScreen.this.minecraft.player;
+                    boolean on = player != null && player.getData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.HERO_AURA);
+                    float cx = this.getX() + this.getWidth() / 2.0f;
+                    float cy = this.getY() + this.getHeight() / 2.0f;
+                    if (on) {
+                        float pulse = 0.5f + 0.5f * Mth.sin(HeroGui.seconds() * 3.0f);
+                        HeroGui.light(g, HeroGui.GLOW, cx, cy, 26.0f, 0.0f, HeroGui.GOLD, 0.35f + 0.2f * pulse);
+                    }
+                    g.blitSprite(RenderPipelines.GUI_TEXTURED, TalentTreeScreen.CROWN, Math.round(cx - 7.5f), Math.round(cy - 5.0f), 15, 10,
+                            on ? 0xFFFFFFFF : 0xFF6E6880);
+                }
+            });
         }
         this.updateButtons();
     }
@@ -176,6 +203,20 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
                 .withStyle(ChatFormatting.GOLD)).append(Component.literal("\n"));
         tip.append(Component.translatable("gui.kingdomsatwar.character.tree.hint").withStyle(ChatFormatting.WHITE));
         this.treeButton.setTooltip(Tooltip.create(tip));
+        // der Knopf der Aura: erst, wenn der Held eine Krone trägt (der Knopf zum Baum macht ihm dann Platz)
+        boolean crowned = false;
+        for (io.github.sirschrolli.kingdomsatwar.hero.HeroSkill crown : io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.crowns()) {
+            crowned |= hero.rank(crown) > 0;
+        }
+        int rw = WIDTH - RIGHT_X - 12;
+        this.treeButton.setWidth(crowned ? rw - AURA_W - 4 : rw);
+        if (this.auraButton != null) {
+            this.auraButton.visible = crowned;
+            boolean on = player.getData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.HERO_AURA);
+            this.auraButton.setTooltip(Tooltip.create(Component.translatable(on ? "gui.kingdomsatwar.character.aura.on"
+                    : "gui.kingdomsatwar.character.aura.off").withStyle(ChatFormatting.GOLD).append(Component.literal("\n"))
+                    .append(Component.translatable("gui.kingdomsatwar.character.aura.hint").withStyle(ChatFormatting.GRAY))));
+        }
     }
 
     @Override
@@ -320,8 +361,8 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
 
     /**
      * Der Reiter des Talentbaums (seit 3.7.2): oben links die freien Talentpunkte (ein Stern pulsiert, solange welche frei sind), rechts
-     * wie viele schon verteilt sind; darunter die vier Wege als Karten – Bild, Name, Punkte und wie viele Knoten erforscht sind; kann einer
-     * gerade Punkte nehmen, leuchtet seine Karte. Ein Klick zeigt den Weg im Baum. Darunter der Knopf zum Baum und ein Satz, wie er wächst.
+     * wie viele schon verteilt sind; darunter die acht Wege als Karten – Bild, Name, Punkte und Kronen; kann einer gerade Punkte nehmen,
+     * leuchtet seine Karte. Ein Klick zeigt den Weg im Baum. Darunter der Knopf zum Baum und ein Satz, wie er wächst.
      */
     private void drawTreeTab(GuiGraphicsExtractor g, HeroLevel.Hero hero, int rx, int y0, int rw, int mouseX, int mouseY) {
         float pulse = 0.5f + 0.5f * Mth.sin(HeroGui.seconds() * 4.5f);
@@ -354,10 +395,12 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
                     hero.earned()).withStyle(ChatFormatting.GOLD), Component.translatable("gui.kingdomsatwar.character.points.hint", HeroLevel.MAX_LEVEL,
                     HeroLevel.pointsFor(HeroLevel.MAX_LEVEL)).withStyle(ChatFormatting.GRAY))), mouseX, mouseY);
         }
-        // die vier Wege
+        // die acht Wege (seit 3.9.0 in zwei Spalten)
         io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.Arm[] arms = io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.Arm.values();
+        int cw = armWidth(rw);
         for (int i = 0; i < arms.length; i++) {
-            this.drawArm(g, hero, arms[i], i, rx, y0 + CARD_Y + i * (ARM_H + ARM_GAP), rw, mouseX, mouseY);
+            this.drawArm(g, hero, arms[i], i, rx + (i % ARM_COLS) * (cw + ARM_GAP), y0 + CARD_Y + i / ARM_COLS * (ARM_H + ARM_GAP), cw, mouseX,
+                    mouseY);
         }
         // hinter dem Knopf ein goldener Schein, solange Punkte frei sind
         if (unspent > 0) {
@@ -375,11 +418,20 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
         g.pose().popMatrix();
     }
 
-    /** Die Karte eines Wegs: Bild, Name in seiner Farbe, Punkte und erforschte Knoten; leuchtet, wenn er gerade einen Punkt nehmen kann. */
+    /** Wie breit eine Karte eines Wegs ist (zwei nebeneinander). */
+    private static int armWidth(int rw) {
+        return (rw - ARM_GAP * (ARM_COLS - 1)) / ARM_COLS;
+    }
+
+    /**
+     * Die Karte eines Wegs: Bild, Name in seiner Farbe, darunter die Punkte und (seit 3.9.0) seine Kronen – eine kleine Krone, golden,
+     * sobald er eine trägt; ein pulsierender Stern, wenn er gerade einen Punkt nehmen kann. Im Hinweis auch, wie viele Knoten erforscht
+     * sind.
+     */
     private void drawArm(GuiGraphicsExtractor g, HeroLevel.Hero hero, io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.Arm arm, int index, int x,
             int y, int width, int mouseX, int mouseY) {
         boolean hover = mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + ARM_H;
-        float slide = HeroGui.easeOutCubic(HeroGui.span(this.tabAge(), 0.05f + index * 0.06f, 0.35f + index * 0.06f));
+        float slide = HeroGui.easeOutCubic(HeroGui.span(this.tabAge(), 0.05f + index * 0.04f, 0.35f + index * 0.04f));
         x += Math.round(14 * (1.0f - slide));
         int points = 0;
         int explored = 0;
@@ -390,6 +442,15 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
                 points += rank;
                 explored += rank > 0 ? 1 : 0;
                 spendable |= HeroLevel.blocked(hero, skill) == null;
+            }
+        }
+        int crowns = 0;
+        int worn = 0;
+        for (io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.Branch branch : arm.branches()) {
+            io.github.sirschrolli.kingdomsatwar.hero.HeroSkill crown = branch.crown();
+            if (crown != null) {
+                crowns++;
+                worn += hero.rank(crown) > 0 ? 1 : 0;
             }
         }
         int color = arm.color();
@@ -403,30 +464,42 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
         }
         // ein Streifen in der Farbe des Wegs am linken Rand
         g.fill(x + 1, y + 2, x + 3, y + ARM_H - 2, ARGB.color(points > 0 ? 230 : 110, color));
-        g.item(arm.icon(), x + 6, y + (ARM_H - 16) / 2);
-        int tx = x + 26;
+        g.item(arm.icon(), x + 5, y + (ARM_H - 16) / 2);
+        int tx = x + 23;
         Component name = Component.translatable(arm.translationKey());
-        HeroGui.text(g, this.font, name, tx, y + 3, points > 0 ? ARGB.srgbLerp(0.2f, color, 0xFFFFF0D0) : HeroGui.MUTED);
-        Component line = Component.translatable("gui.kingdomsatwar.character.tree.arm", points, explored);
+        float nameScale = Math.min(0.9f, (width - 23 - 10) / (float) Math.max(1, this.font.width(name)));
         g.pose().pushMatrix();
-        g.pose().translate(tx, y + 14);
-        g.pose().scale(0.75f, 0.75f);
+        g.pose().translate(tx, y + 3.5f);
+        g.pose().scale(nameScale, nameScale);
+        HeroGui.text(g, this.font, name, 0, 0, points > 0 ? ARGB.srgbLerp(0.2f, color, 0xFFFFF0D0) : HeroGui.MUTED);
+        g.pose().popMatrix();
+        // darunter: die Punkte, dann die Kronen dieses Wegs
+        Component line = Component.translatable("gui.kingdomsatwar.character.tree.arm_points", points);
+        g.pose().pushMatrix();
+        g.pose().translate(tx, y + 14.5f);
+        g.pose().scale(0.7f, 0.7f);
         g.text(this.font, line, 0, 0, HeroGui.MUTED, false);
+        int lx = this.font.width(line) + 6;
+        g.blitSprite(RenderPipelines.GUI_TEXTURED, TalentTreeScreen.CROWN, lx, -2, 15, 10, worn > 0 ? 0xFFFFFFFF : 0xFF6E6880);
+        g.text(this.font, worn + "/" + crowns, lx + 15, 0, worn > 0 ? HeroGui.GOLD : HeroGui.MUTED, false);
         g.pose().popMatrix();
         if (spendable) {
-            Component ready = Component.translatable("gui.kingdomsatwar.character.tree.arm_ready");
             float pulse = 0.5f + 0.5f * Mth.sin(HeroGui.seconds() * 4.5f + index);
-            // (auf der Höhe des Namens – darunter ist die Zeile mit Punkten und Knoten seit 3.8.0 länger)
-            g.pose().pushMatrix();
-            g.pose().translate(x + width - 5, y + 4.5f);
-            g.pose().scale(0.75f, 0.75f);
-            g.text(this.font, ready, -this.font.width(ready), 0, ARGB.color(Math.round(170 + 85 * pulse), 0xFFE7A0), false);
-            g.pose().popMatrix();
+            HeroGui.light(g, HeroGui.GLOW, x + width - 6.5f, y + 6.5f, 14.0f, 0.0f, HeroGui.GOLD, 0.25f + 0.3f * pulse);
+            g.text(this.font, "★", x + width - 10, y + 3, ARGB.color(Math.round(170 + 85 * pulse), 0xFFE7A0), false);
         }
         if (hover) {
-            g.setTooltipForNextFrame(this.font, this.lines(List.of(name.copy().withColor(color & 0xFFFFFF).withStyle(ChatFormatting.BOLD),
-                    Component.translatable(arm.translationKey() + ".desc").withStyle(ChatFormatting.GRAY),
-                    Component.translatable("gui.kingdomsatwar.character.tree.arm_click").withStyle(ChatFormatting.GOLD))), mouseX, mouseY);
+            List<Component> tip = new ArrayList<>();
+            tip.add(name.copy().withColor(color & 0xFFFFFF).withStyle(ChatFormatting.BOLD));
+            tip.add(Component.translatable(arm.translationKey() + ".desc").withStyle(ChatFormatting.GRAY));
+            tip.add(Component.translatable("gui.kingdomsatwar.character.tree.arm", points, explored).withStyle(ChatFormatting.YELLOW));
+            tip.add(Component.translatable("gui.kingdomsatwar.tree.crowns", worn, crowns).withStyle(worn > 0 ? ChatFormatting.GOLD
+                    : ChatFormatting.DARK_GRAY));
+            if (spendable) {
+                tip.add(Component.translatable("gui.kingdomsatwar.character.tree.arm_ready").withStyle(ChatFormatting.GREEN));
+            }
+            tip.add(Component.translatable("gui.kingdomsatwar.character.tree.arm_click").withStyle(ChatFormatting.GOLD));
+            g.setTooltipForNextFrame(this.font, this.lines(tip), mouseX, mouseY);
         }
     }
 
@@ -434,10 +507,12 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
     private io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.@Nullable Arm armAt(double mx, double my) {
         int rx = this.left + RIGHT_X;
         int rw = WIDTH - RIGHT_X - 12;
+        int cw = armWidth(rw);
         io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.Arm[] arms = io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.Arm.values();
         for (int i = 0; i < arms.length; i++) {
-            int y = this.top + CARD_Y + i * (ARM_H + ARM_GAP);
-            if (mx >= rx && mx < rx + rw && my >= y && my < y + ARM_H) {
+            int x = rx + (i % ARM_COLS) * (cw + ARM_GAP);
+            int y = this.top + CARD_Y + i / ARM_COLS * (ARM_H + ARM_GAP);
+            if (mx >= x && mx < x + cw && my >= y && my < y + ARM_H) {
                 return arms[i];
             }
         }

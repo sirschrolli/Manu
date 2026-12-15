@@ -313,6 +313,16 @@ public final class ModAttachments {
                     .copyOnDeath()
                     .build());
     /**
+     * Zeigt der Held seine Aura (seit 3.9.0: wer eine Krone trägt, leuchtet in den Farben seiner Äste, ein voller Ast golden)? Er kann sie
+     * im Charakterfenster abschalten; nur er selbst bekommt den Schalter zugeschickt.
+     */
+    public static final Supplier<AttachmentType<Boolean>> HERO_AURA = ATTACHMENTS.register("hero_aura",
+            () -> AttachmentType.builder(() -> Boolean.TRUE)
+                    .serialize(Codec.BOOL.fieldOf("on"))
+                    .sync((holder, to) -> holder == to, net.minecraft.network.codec.ByteBufCodecs.BOOL)
+                    .copyOnDeath()
+                    .build());
+    /**
      * Wie viele Herz- und Manakristalle der Spieler aufgenommen hat (bleibt nach dem Tod; nur er selbst bekommt es
      * zugeschickt – für die Mana-Leiste und die Anzeige im Tooltip).
      */

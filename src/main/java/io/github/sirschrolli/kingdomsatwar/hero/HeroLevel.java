@@ -65,9 +65,10 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * <p>Seit 3.8.0 gibt jede Stufe genau einen <b>Talentpunkt</b> – sonst nichts. Alles, was früher die Stufe von selbst brachte, ist ein
  * Knoten im Talentbaum ({@link HeroSkill}): die Heldenkraft (Heldenherz, Heldenhand, Heldengeist, Heldenhaut), die acht Fähigkeiten, das
  * Streicheln und das Licht der Unsterblichkeit. Ränge, Titel und Handwerkspunkte gibt es nicht mehr; die Punkte kommen aus einem Topf.
- * Die stärkeren Knoten weit außen öffnen sich erst ab einer Heldenstufe. Der Baum fasst rund anderthalbmal so viele Punkte, wie der
- * ganze Weg hergibt – man muss wählen. Neu verteilen kostet {@value #RESET_PER_POINT} Bronze je verteiltem Punkt. Helden aus älteren
- * Spielständen behalten ihre Erfahrung und bekommen beim Laden alle Punkte zurück.
+ * Die stärkeren Knoten weit außen öffnen sich erst ab einer Heldenstufe. Seit 3.9.0 ist der Baum riesig: acht Wege, zwanzig Äste mit je
+ * einer Krone, kleine Knoten und Knoten der Lage überall – er fasst gut doppelt so viele Punkte, wie der ganze Weg hergibt; man muss
+ * wählen. Neu verteilen kostet {@value #RESET_PER_POINT} Bronze je verteiltem Punkt. Helden aus älteren Spielständen behalten ihre
+ * Erfahrung und bekommen beim Laden alle Punkte zurück.
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class HeroLevel {
@@ -96,9 +97,10 @@ public final class HeroLevel {
     public static final double CURVE_POWER = 2.15;
     /**
      * Fassung der Stufenkurve in gespeicherten Helden (1: bis 0.60 – 40 · (L − 1)², 2: seit 0.61, 3: seit 1.9.1 bis Stufe 500, 4: seit
-     * 3.8.0 bis Stufe 1000 – dieselbe Erfahrung, doppelt so viele Stufen, und der neue Baum).
+     * 3.8.0 bis Stufe 1000 – dieselbe Erfahrung, doppelt so viele Stufen, und der neue Baum; 5: seit 3.9.0 der riesige Baum mit acht
+     * Wegen – dieselbe Erfahrung, alle Punkte zurück).
      */
-    public static final int CURVE_VERSION = 4;
+    public static final int CURVE_VERSION = 5;
     /** Neu verteilen: ein Drittel einer Silbermünze (3 Bronze) je verteiltem Punkt. */
     public static final int RESET_PER_POINT = 3;
     /** Heldenerfahrung für einen Sieg: die Hälfte der Lebenspunkte, Bosse doppelt, höchstens so viel. */
@@ -262,9 +264,9 @@ public final class HeroLevel {
         return (float) (talent.value(of(player).points(talent)) / 100.0);
     }
 
-    /** Bogenschießen: um welchen Anteil Pfeile härter treffen (40 Punkte: 75 %, 80 Punkte: 100 %). */
+    /** Bogenschießen: um welchen Anteil Pfeile härter treffen (40 Punkte: 75 %, 80 Punkte: 100 %; dazu die Schussgewalt, seit 3.9.0). */
     public static float archeryBonus(Player player) {
-        return share(player, Talent.ARCHERY);
+        return share(player, Talent.ARCHERY) + (float) stat(of(player), HeroSkill.Stat.ARROW);
     }
 
     /** Bogenschießen in der Meisterschaft: Aussicht, dass ein Pfeil nicht verbraucht wird (40 Punkte: 30 %, 80 Punkte: 60 %). */
@@ -297,8 +299,11 @@ public final class HeroLevel {
         return Math.min(1.0f, share(player, Talent.FARMING));
     }
 
-    /** Ackerbau in der Meisterschaft: Aussicht, dass gleich wieder ausgesät wird (40 Punkte: 50 %, 80 Punkte: immer). */
+    /** Ackerbau in der Meisterschaft: Aussicht, dass gleich wieder ausgesät wird (40 Punkte: 50 %, 80 Punkte und mit der Großen Ernte: immer). */
     public static float farmingReplant(Player player) {
+        if (of(player).rank(HeroSkill.HARVEST) > 0) {
+            return 1.0f;
+        }
         return (float) Math.min(1.0, FARM_REPLANT * mastery(player, Talent.FARMING));
     }
 
@@ -350,9 +355,14 @@ public final class HeroLevel {
             int xp = curve < 3 ? upgrade(curve, experience) : experience;
             if (curve < CURVE_VERSION) {
                 // der große Talentbaum (3.8.0): dieselbe Erfahrung, aber ein neuer Baum – alle Punkte zurück
+                // (seit 3.9.0 der riesige Talentbaum: wer schon im großen Baum war, bekommt die Punkte wieder zurück)
                 boolean spent = skills.map(list -> list.stream().anyMatch(p -> p > 0)).orElse(false) || oldTalents.stream().anyMatch(p -> p > 0);
                 Hero hero = new Hero(xp, List.of(), discoveries);
-                upgraded(hero);
+                if (curve < 4) {
+                    upgraded(hero);
+                } else {
+                    huge(hero);
+                }
                 if (spent) {
                     refunded(hero);
                 }
@@ -468,6 +478,22 @@ public final class HeroLevel {
         public Hero with(HeroSkill skill, int points) {
             List<Integer> list = new ArrayList<>(this.skills);
             list.set(skill.ordinal(), points);
+            return new Hero(this.experience, list, this.discoveries);
+        }
+
+        /**
+         * Derselbe Held mit je einem Punkt in den Stämmen dieser Wege (seit 3.9.0 führt jeder Weg erst durch seinen Stamm – für
+         * Vorführungen und Tests, die einem Helden Punkte in Äste geben). Was schon mehr hat, bleibt.
+         */
+        public Hero withTrunk(HeroSkill.Arm... arms) {
+            List<Integer> list = new ArrayList<>(this.skills);
+            for (HeroSkill.Arm arm : arms) {
+                for (HeroSkill skill : HeroSkill.values()) {
+                    if (skill.branch() == arm.trunk()) {
+                        list.set(skill.ordinal(), Math.max(1, list.get(skill.ordinal())));
+                    }
+                }
+            }
             return new Hero(this.experience, list, this.discoveries);
         }
 
@@ -616,6 +642,16 @@ public final class HeroLevel {
         return hero;
     }
 
+    /** Helden aus dem großen Talentbaum (3.8.0), die beim Laden in den riesigen Baum (3.9.0) kamen – sie erfahren es beim Einloggen. */
+    private static final Set<Hero> HUGE = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
+    private static Hero huge(Hero hero) {
+        synchronized (HUGE) {
+            HUGE.add(hero);
+        }
+        return hero;
+    }
+
     /** Talentpunkte auf dieser Stufe (seit 3.8.0): einer je Stufe – auf Stufe 1000 also 999. */
     public static int pointsFor(int level) {
         return Math.max(0, Math.min(level, MAX_LEVEL) - 1);
@@ -667,10 +703,10 @@ public final class HeroLevel {
         // in einem Dungeon, den Manuel schwerer gemacht hat (seit 3.2.8): je Stufe mehr
         amount = io.github.sirschrolli.kingdomsatwar.dungeon.DungeonMastery.scaleExperience(player, amount);
         Hero hero = of(player);
-        // Lernbegierig (seit 3.8.0): je Punkt 1 % mehr
-        int learner = hero.rank(HeroSkill.LEARNER);
-        if (learner > 0) {
-            amount = Mth.ceil(amount * (1.0f + HeroSkill.LEARNER_XP * learner));
+        // Lernbegierig (seit 3.8.0) und die kleinen Knoten der Wissbegier (seit 3.9.0): je Punkt 1 % mehr
+        double learner = HeroSkill.LEARNER_XP * hero.rank(HeroSkill.LEARNER) + stat(hero, HeroSkill.Stat.XP);
+        if (learner > 0.0) {
+            amount = Mth.ceil(amount * (1.0 + learner));
         }
         int cap = total(MAX_LEVEL);
         if (hero.experience() >= cap) {
@@ -952,6 +988,22 @@ public final class HeroLevel {
                 player.sendSystemMessage(Component.translatable("hero.kingdomsatwar.ability_up", Component.translatable(ability.translationKey())
                         .withColor(ability.color() & 0xFFFFFF).withStyle(ChatFormatting.BOLD), Component.keybind("key.kingdomsatwar.ability")
                         .copy().withStyle(ChatFormatting.YELLOW)).withStyle(ChatFormatting.AQUA));
+            } else if (skill.crown()) {
+                // die Krone eines Asts (seit 3.9.0): eine eigene Feier, und alle hören davon
+                HeroCrowns.crowned(player, skill);
+            }
+        }
+        if (full(next, skill.branch()) && !full(hero, skill.branch()) && !skill.branch().trunk()) {
+            HeroCrowns.completed(player, skill.branch());
+        }
+        return true;
+    }
+
+    /** Ist dieser Ast ganz voll – jeder Knoten mit allen Punkten (seit 3.9.0: dann leuchtet er golden, im Baum und am Helden)? */
+    public static boolean full(Hero hero, HeroSkill.Branch branch) {
+        for (HeroSkill skill : HeroSkill.values()) {
+            if (skill.branch() == branch && hero.rank(skill) < skill.max()) {
+                return false;
             }
         }
         return true;
@@ -1084,17 +1136,39 @@ public final class HeroLevel {
     /** Erholung des Manas: je Punkt Zauberkunst 4 % schneller (in der Großmeisterschaft 2 %). */
     public static final float REGEN_PER_ARCANA = 0.04f;
 
-    /** Mana mehr durch Zauberkunst und Heldengeist. */
+    /** Mana mehr durch Zauberkunst, Heldengeist und die kleinen Knoten der Manaader. */
     public static float bonusMana(Player player) {
         Hero hero = of(player);
-        return (float) Talent.ARCANA.value(hero.points(Talent.ARCANA)) + spiritMana(hero);
+        return (float) (Talent.ARCANA.value(hero.points(Talent.ARCANA)) + spiritMana(hero) + stat(hero, HeroSkill.Stat.MANA));
     }
 
-    /** Erholung des Manas: Zauberkunst, Klarer Geist und Heldengeist. */
+    /** Erholung des Manas: Zauberkunst, Klarer Geist, Heldengeist und die kleinen Knoten der Sammlung. */
     public static float manaRegenFactor(Player player) {
         Hero hero = of(player);
         return 1.0f + (float) counted(hero.points(Talent.ARCANA)) * REGEN_PER_ARCANA + HeroSkill.CLARITY_REGEN * hero.rank(HeroSkill.CLARITY)
-                + HeroSkill.HERO_SPIRIT_REGEN * hero.rank(HeroSkill.HERO_SPIRIT);
+                + HeroSkill.HERO_SPIRIT_REGEN * hero.rank(HeroSkill.HERO_SPIRIT) + (float) stat(hero, HeroSkill.Stat.MANA_REGEN);
+    }
+
+    /** Was die kleinen Knoten (seit 3.9.0) zusammen für {@code stat} bringen: je Punkt {@link HeroSkill.Stat#perPoint()}. */
+    public static double stat(Hero hero, HeroSkill.Stat stat) {
+        double sum = 0.0;
+        for (HeroSkill skill : HeroSkill.values()) {
+            if (skill.stat() == stat) {
+                sum += hero.rank(skill);
+            }
+        }
+        return sum * stat.perPoint();
+    }
+
+    /** Was die Knoten der Lage (seit 3.9.0) für {@code situation} zusammen an Schaden bringen (Anteil). */
+    public static float situation(Hero hero, HeroSkill.Situation situation) {
+        int sum = 0;
+        for (HeroSkill skill : HeroSkill.values()) {
+            if (skill.situation() == situation) {
+                sum += hero.rank(skill);
+            }
+        }
+        return sum * situation.perPoint();
     }
 
     // ------------------------------------------------------------------------------------------------ Heldenkraft (seit 3.8.0 im Baum)
@@ -1144,13 +1218,25 @@ public final class HeroLevel {
     private static final Identifier BUILDER_ID = KingdomsAtWar.id("hero_builder");
     private static final Identifier SWIMMER_ID = KingdomsAtWar.id("hero_swimmer");
     private static final Identifier DIVER_ID = KingdomsAtWar.id("hero_diver");
+    /** Kennungen seit 3.9.0: die kleinen Knoten (je Wert eine Steigerung) und der Rüstschmied. */
+    private static final Identifier STAT_DAMAGE_ID = KingdomsAtWar.id("hero_stat_damage");
+    private static final Identifier STAT_HEALTH_ID = KingdomsAtWar.id("hero_stat_health");
+    private static final Identifier STAT_ARMOR_ID = KingdomsAtWar.id("hero_stat_armor");
+    private static final Identifier STAT_TOUGHNESS_ID = KingdomsAtWar.id("hero_stat_toughness");
+    private static final Identifier STAT_SPEED_ID = KingdomsAtWar.id("hero_stat_speed");
+    private static final Identifier STAT_ATTACK_SPEED_ID = KingdomsAtWar.id("hero_stat_attack_speed");
+    private static final Identifier STAT_LUCK_ID = KingdomsAtWar.id("hero_stat_luck");
+    private static final Identifier STAT_MINING_ID = KingdomsAtWar.id("hero_stat_mining");
+    private static final Identifier STAT_KNOCKBACK_ID = KingdomsAtWar.id("hero_stat_knockback");
+    private static final Identifier STAT_FALL_ID = KingdomsAtWar.id("hero_stat_fall");
+    private static final Identifier ARMORSMITH_ID = KingdomsAtWar.id("hero_armorsmith");
 
     /**
-     * Gehört diese Steigerung des Schadens dem Helden selbst – der Heldenhand oder dem Talent Stärke? (Seit 2.2.4: Tag und Nacht
-     * des Vampirs wirken nicht darauf – was der Held erkämpft hat, behält er.)
+     * Gehört diese Steigerung des Schadens dem Helden selbst – der Heldenhand, dem Talent Stärke oder seit 3.9.0 den kleinen Knoten der
+     * Schärfe? (Seit 2.2.4: Tag und Nacht des Vampirs wirken nicht darauf – was der Held erkämpft hat, behält er.)
      */
     public static boolean heroDamage(Identifier id) {
-        return id.equals(LEVEL_DAMAGE_ID) || id.equals(Talent.STRENGTH.modifierId());
+        return id.equals(LEVEL_DAMAGE_ID) || id.equals(Talent.STRENGTH.modifierId()) || id.equals(STAT_DAMAGE_ID);
     }
 
     /** Die Talente als dauerhafte Steigerungen der Werte des Spielers. */
@@ -1207,6 +1293,25 @@ public final class HeroLevel {
                 AttributeModifier.Operation.ADD_VALUE);
         modifier(player, Attributes.SUBMERGED_MINING_SPEED, DIVER_ID, HeroSkill.DIVER_SPEED * hero.rank(HeroSkill.DIVER),
                 AttributeModifier.Operation.ADD_VALUE);
+        // die kleinen Knoten (seit 3.9.0): je Wert eine Steigerung, die alle Knoten dieses Werts zusammenfasst
+        modifier(player, Attributes.ATTACK_DAMAGE, STAT_DAMAGE_ID, stat(hero, HeroSkill.Stat.DAMAGE), AttributeModifier.Operation.ADD_VALUE);
+        modifier(player, Attributes.MAX_HEALTH, STAT_HEALTH_ID, stat(hero, HeroSkill.Stat.HEALTH), AttributeModifier.Operation.ADD_VALUE);
+        modifier(player, Attributes.ARMOR, STAT_ARMOR_ID, stat(hero, HeroSkill.Stat.ARMOR), AttributeModifier.Operation.ADD_VALUE);
+        modifier(player, Attributes.ARMOR_TOUGHNESS, STAT_TOUGHNESS_ID, stat(hero, HeroSkill.Stat.TOUGHNESS),
+                AttributeModifier.Operation.ADD_VALUE);
+        modifier(player, Attributes.MOVEMENT_SPEED, STAT_SPEED_ID, stat(hero, HeroSkill.Stat.SPEED), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        modifier(player, Attributes.ATTACK_SPEED, STAT_ATTACK_SPEED_ID, stat(hero, HeroSkill.Stat.ATTACK_SPEED),
+                AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        modifier(player, Attributes.LUCK, STAT_LUCK_ID, stat(hero, HeroSkill.Stat.LUCK), AttributeModifier.Operation.ADD_VALUE);
+        modifier(player, Attributes.BLOCK_BREAK_SPEED, STAT_MINING_ID, stat(hero, HeroSkill.Stat.MINING),
+                AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        modifier(player, Attributes.KNOCKBACK_RESISTANCE, STAT_KNOCKBACK_ID, stat(hero, HeroSkill.Stat.KNOCKBACK),
+                AttributeModifier.Operation.ADD_VALUE);
+        modifier(player, Attributes.FALL_DAMAGE_MULTIPLIER, STAT_FALL_ID, -stat(hero, HeroSkill.Stat.FALL),
+                AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        // Rüstschmied: mehr von aller Rüstung (vom Ganzen, auch von dem, was man trägt)
+        modifier(player, Attributes.ARMOR, ARMORSMITH_ID, HeroSkill.ARMORSMITH_BONUS * hero.rank(HeroSkill.ARMORSMITH),
+                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         if (player.getHealth() > player.getMaxHealth()) {
             player.setHealth(player.getMaxHealth());
         }
@@ -1221,6 +1326,24 @@ public final class HeroLevel {
             instance.addOrReplacePermanentModifier(new AttributeModifier(id, amount, operation));
         } else {
             instance.removeModifier(id);
+        }
+    }
+
+    private static final Identifier STAR_LUCK_ID = KingdomsAtWar.id("hero_star_luck");
+
+    /** Sternenglück (seit 3.9.0): nachts mehr Glück – nur solange es Nacht ist, darum nicht gespeichert (aus {@link HeroCrowns}). */
+    static void starLuck(Player player, double amount) {
+        AttributeInstance instance = player.getAttribute(Attributes.LUCK);
+        if (instance == null) {
+            return;
+        }
+        AttributeModifier now = instance.getModifier(STAR_LUCK_ID);
+        if (amount == 0.0) {
+            if (now != null) {
+                instance.removeModifier(STAR_LUCK_ID);
+            }
+        } else if (now == null || now.amount() != amount) {
+            instance.addOrUpdateTransientModifier(new AttributeModifier(STAR_LUCK_ID, amount, AttributeModifier.Operation.ADD_VALUE));
         }
     }
 
@@ -1313,10 +1436,17 @@ public final class HeroLevel {
             synchronized (REFUNDED) {
                 refunded = REFUNDED.remove(of(player));
             }
+            boolean huge;
+            synchronized (HUGE) {
+                huge = HUGE.remove(of(player));
+            }
             if (upgraded && (refunded || of(player).level() > 1)) {
                 // der große Talentbaum (3.8.0): Stufen bis 1000, ein Punkt je Stufe, alle Punkte zurück – einmal kostenlos neu verteilen
                 player.sendSystemMessage(Component.translatable("hero.kingdomsatwar.great_tree", of(player).level(), MAX_LEVEL,
                         of(player).unspent()).withStyle(ChatFormatting.GOLD));
+            } else if (huge && refunded) {
+                // der riesige Talentbaum (3.9.0): acht Wege, zwanzig Äste, Kronen – alle Punkte zurück
+                player.sendSystemMessage(Component.translatable("hero.kingdomsatwar.huge_tree", of(player).unspent()).withStyle(ChatFormatting.GOLD));
             }
             settle(player);
         }

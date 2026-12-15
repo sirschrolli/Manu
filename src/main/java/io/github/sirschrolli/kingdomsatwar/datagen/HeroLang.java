@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.datagen;
 
+import io.github.sirschrolli.kingdomsatwar.hero.HeroSkill;
 import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
 
 /**
@@ -278,29 +279,33 @@ final class HeroLang {
 
         // --- seit 3.6.2: der Talentbaum (seit 3.8.0 der große, bis Stufe 1000) ---
         text.add("gui.kingdomsatwar.tree.title", "Talent Tree", "Talentbaum");
-        text.add("gui.kingdomsatwar.tree.subtitle", "You start in the middle – up combat, right mystic, down craft, left nature",
-                "Du beginnst in der Mitte – oben Kampf, rechts Mystik, unten Handwerk, links Natur");
+        text.add("gui.kingdomsatwar.tree.subtitle", "You start in the middle – eight ways lead outwards like the rays of a star, and every "
+                + "branch ends in a crown", "Du beginnst in der Mitte – acht Wege führen hinaus wie die Strahlen eines Sterns, und jeder Ast endet "
+                + "in einer Krone");
         text.add("gui.kingdomsatwar.tree.level_spent", "Hero level %s · %s of %s spent", "Heldenstufe %s · %s von %s verteilt");
-        text.add("gui.kingdomsatwar.tree.capacity", "The tree holds %s points – more than the whole path gives: you have to choose",
-                "Der Baum fasst %s Punkte – mehr, als der ganze Weg hergibt: Du musst wählen");
-        text.add("hero.kingdomsatwar.arm.combat", "Combat", "Kampf");
-        text.add("hero.kingdomsatwar.arm.combat.desc", "Upwards: warrior, guardian and ranger", "Nach oben: Krieger, Wächter und Waldläufer");
-        text.add("hero.kingdomsatwar.arm.mystic", "Mystic", "Mystik");
-        text.add("hero.kingdomsatwar.arm.mystic.desc", "To the right: mystic and fortune seeker", "Nach rechts: Mystiker und Glücksritter");
-        text.add("hero.kingdomsatwar.arm.craft", "Craft", "Handwerk");
-        text.add("hero.kingdomsatwar.arm.craft.desc", "Downwards: smith and woodcutter", "Nach unten: Schmied und Holzfäller");
-        text.add("hero.kingdomsatwar.arm.nature", "Nature", "Natur");
-        text.add("hero.kingdomsatwar.arm.nature.desc", "To the left: farmer and angler", "Nach links: Bauer und Angler");
+        text.add("gui.kingdomsatwar.tree.capacity", "The tree holds %s points – more than twice what the whole path gives: you have to choose",
+                "Der Baum fasst %s Punkte – mehr als doppelt so viele, wie der ganze Weg hergibt: Du musst wählen");
+        // seit 3.9.0: acht Wege
+        arm(text, "combat", "Combat", "Kampf", "Upwards: ranger, warrior and guardian", "Nach oben: Waldläufer, Krieger und Wächter");
+        arm(text, "spellblade", "Spellblade", "Zauberklinge", "Up and to the right: rune knight and storm caller – steel and magic in one",
+                "Nach rechts oben: Runenritter und Sturmrufer – Stahl und Zauber in einem");
+        arm(text, "mystic", "Mystic", "Mystik", "To the right: mystic, stargazer and fortune seeker", "Nach rechts: Mystiker, Sterndeuter und Glücksritter");
+        arm(text, "alchemy", "Alchemy", "Alchemie", "Down and to the right: alchemist and enchanter", "Nach rechts unten: Alchemist und Verzauberer");
+        arm(text, "craft", "Craft", "Handwerk", "Downwards: smith, miner and woodcutter", "Nach unten: Schmied, Bergmann und Holzfäller");
+        arm(text, "settler", "Settlement", "Siedlung", "Down and to the left: cook and herdsman", "Nach links unten: Koch und Hirte");
+        arm(text, "nature", "Nature", "Natur", "To the left: farmer, druid and angler", "Nach links: Bauer, Druide und Angler");
+        arm(text, "hunt", "Hunt", "Jagd", "Up and to the left: tamer and hunter", "Nach links oben: Tierbändiger und Jäger");
         text.add("gui.kingdomsatwar.tree.back", "Character", "Zum Charakter");
         text.add("gui.kingdomsatwar.tree.hint", "Click: one point · Shift: five · Drag: move · Mouse wheel: zoom · What lies beyond shows "
                 + "itself once the node before it is explored", "Klick: ein Punkt · Umschalt: fünf · Ziehen: verschieben · Mausrad: zoomen · Was "
                 + "dahinter liegt, zeigt sich, wenn der Knoten davor erforscht ist");
         text.add("gui.kingdomsatwar.tree.whole", "Whole tree", "Ganzer Baum");
         text.add("gui.kingdomsatwar.tree.reset", "Take back every point of the tree – costs %s", "Alle Punkte des Baums zurücknehmen – kostet %s");
-        text.add("gui.kingdomsatwar.tree.root", "Here you start. Four ways lead outwards – the further out, the deeper and the stronger; a node "
-                + "shows itself only once the one before it has enough points, and the strongest open only at higher hero levels.", "Hier "
-                + "beginnst du. Vier Wege führen nach außen – je weiter, desto tiefer und stärker; ein Knoten zeigt sich erst, wenn der vor ihm "
-                + "genug Punkte hat, und die stärksten öffnen sich erst auf höheren Heldenstufen.");
+        text.add("gui.kingdomsatwar.tree.root", "Here you start. Eight ways lead outwards – the further out, the deeper and the stronger; a node "
+                + "shows itself only once the one before it has enough points, and the strongest open only at higher hero levels. At the very "
+                + "end of every branch waits its crown.", "Hier beginnst du. Acht Wege führen nach außen – je weiter, desto tiefer und stärker; "
+                + "ein Knoten zeigt sich erst, wenn der vor ihm genug Punkte hat, und die stärksten öffnen sich erst auf höheren Heldenstufen. "
+                + "Ganz am Ende jedes Asts wartet seine Krone.");
         text.add("gui.kingdomsatwar.tree.arm_points", "%s points on this way", "%s Punkte auf diesem Weg");
         text.add("gui.kingdomsatwar.tree.mastery", "Mastery", "Meisterschaft");
         text.add("gui.kingdomsatwar.tree.grand", "Grand mastery", "Großmeisterschaft");
@@ -329,23 +334,65 @@ final class HeroLang {
                 + "das Stärkste erst auf hohen Stufen.");
         text.add("gui.kingdomsatwar.tree.opens_hidden", "At %1$s points something hidden appears beyond it (%2$s/%1$s)",
                 "Ab %1$s Punkten zeigt sich dahinter etwas Verborgenes (%2$s/%1$s)");
-        branch(text, "warrior", "Warrior", "Krieger", "Strength, war cry and crushing blows, the hero's hand – and far out the dragonslayer and "
-                + "the berserker", "Stärke, Kampfschrei und Wuchtschläge, die Heldenhand – und weit draußen Drachentöter und Berserker");
-        branch(text, "guardian", "Guardian", "Wächter", "Vitality, toughness, iron skin, the hero's heart – and far out the light of immortality",
-                "Lebenskraft, Zähigkeit, eiserne Haut, das Heldenherz – und weit draußen das Licht der Unsterblichkeit");
-        branch(text, "ranger", "Ranger", "Waldläufer", "Agility, archery, light feet and the storm run – and far out the eagle eye and the skyfall",
-                "Gewandtheit, Bogenschießen, leichte Füße und der Sturmlauf – und weit draußen Adlerblick und Himmelssturz");
-        branch(text, "mystic", "Mystic", "Mystiker", "Arcana, mana flow, rune lore, the mana spring and the hero's spirit – and far out the "
-                + "mana shield", "Zauberkunst, Manafluss, Runenkunde, der Manaquell und der Heldengeist – und weit draußen der Manaschild");
-        branch(text, "fortune", "Fortune Seeker", "Glücksritter", "Luck, blessings in dungeons and at the fortune teller, haggling, treasure and "
-                + "an eager mind", "Glück, Segen in Dungeons und bei der Wahrsagerin, Feilschen, Schätze und ein lernbegieriger Kopf");
-        branch(text, "angler", "Angler", "Angler", "Angling, a seafarer's breath, treasure from the water, swimming and diving",
-                "Angelkunst, der Atem des Seefahrers, Schätze aus dem Wasser, Schwimmen und Tauchen");
-        branch(text, "miner", "Smith", "Schmied", "Mining, smithing, tool skill and the master smith's hand – from ore to masterwork",
-                "Bergbau, Schmiedekunst, Werkzeuggeschick und die Hand des Meisterschmieds – vom Erz zum Meisterstück");
-        branch(text, "woodcutter", "Woodcutter", "Holzfäller", "Woodcutting, the forester's eye, the carpenter and a long reach",
-                "Holzfällen, das Auge des Försters, der Zimmermann und ein weiter Griff");
-        branch(text, "farmer", "Farmer", "Bauer", "Farming, cooking, herding and patting", "Ackerbau, Kochkunst, Viehzucht und Streicheln");
+        // seit 3.9.0 zwanzig Äste, jeder mit seiner Krone ganz außen (die Stämme der Wege heißen wie ihre Wege)
+        branch(text, "ranger", "Ranger", "Waldläufer", "Agility, archery, light feet, the storm run, eagle eye and skyfall – and at the very end "
+                + "the crown: Arrow Hail", "Gewandtheit, Bogenschießen, leichte Füße, Sturmlauf, Adlerblick und Himmelssturz – und ganz außen die "
+                + "Krone: Pfeilhagel");
+        branch(text, "warrior", "Warrior", "Krieger", "Strength, war cry and crushing blows, the hero's hand, dragonslayer and berserker – and at "
+                + "the very end the crown: Flame Blade", "Stärke, Kampfschrei und Wuchtschläge, die Heldenhand, Drachentöter und Berserker – und "
+                + "ganz außen die Krone: Flammenklinge");
+        branch(text, "guardian", "Guardian", "Wächter", "Vitality, toughness, iron skin, the hero's heart and the light of immortality – and at the "
+                + "very end the crown: Thorn Armour", "Lebenskraft, Zähigkeit, eiserne Haut, das Heldenherz und das Licht der Unsterblichkeit – und "
+                + "ganz außen die Krone: Dornenpanzer");
+        branch(text, "runeknight", "Rune Knight", "Runenritter", "Blows that bring mana, runes that shield you while your mana lasts, strength "
+                + "against the undead – and at the very end the crown: Arcane Blade", "Hiebe, die Mana bringen, Runen, die schützen, solange das "
+                + "Mana reicht, Kraft gegen Untote – und ganz außen die Krone: Arkane Klinge");
+        branch(text, "stormcaller", "Storm Caller", "Sturmrufer", "Storm power for your spells, a lightning rod and strength in the rain – and at "
+                + "the very end the crown: Chain Lightning", "Sturmgewalt für deine Zauber, ein Blitzableiter und Kraft im Regen – und ganz außen "
+                + "die Krone: Kettenblitz");
+        branch(text, "mystic", "Mystic", "Mystiker", "Arcana, mana flow, rune lore, the mana spring, the hero's spirit and the mana shield – and at "
+                + "the very end the crown: Soul Well", "Zauberkunst, Manafluss, Runenkunde, der Manaquell, der Heldengeist und der Manaschild – und "
+                + "ganz außen die Krone: Seelenquell");
+        branch(text, "stargazer", "Stargazer", "Sterndeuter", "Luck under the stars, the night eye and strength by night and full moon – and at the "
+                + "very end the crown: Shooting Star", "Glück unter den Sternen, das Nachtauge und Kraft bei Nacht und Vollmond – und ganz außen die "
+                + "Krone: Sternschnuppe");
+        branch(text, "fortune", "Fortune Seeker", "Glücksritter", "Luck, blessings in dungeons and at the fortune teller, haggling, treasure and an "
+                + "eager mind – and at the very end the crown: Golden Rain", "Glück, Segen in Dungeons und bei der Wahrsagerin, Feilschen, Schätze "
+                + "und ein lernbegieriger Kopf – und ganz außen die Krone: Goldregen");
+        branch(text, "alchemist", "Alchemist", "Alchemist", "Potions that last longer, stronger healing, strength against the afflicted and in the "
+                + "Nether – and at the very end the crown: Eternal Draught", "Tränke, die länger wirken, stärkere Heilung, Kraft gegen Geschwächte "
+                + "und im Nether – und ganz außen die Krone: Ewiger Trank");
+        branch(text, "enchanter", "Enchanter", "Verzauberer", "More from experience orbs and a ward against spells – and at the very end the crown: "
+                + "Wisdom of the Ancients", "Mehr aus Erfahrungskugeln und ein Schutz vor Zaubern – und ganz außen die Krone: Weisheit der Alten");
+        branch(text, "smith", "Smith", "Schmied", "Smithing, the master smith's hand and the armoursmith – and at the very end the crown: Masterwork",
+                "Schmiedekunst, die Hand des Meisterschmieds und der Rüstschmied – und ganz außen die Krone: Meisterstück");
+        branch(text, "miner", "Miner", "Bergmann", "Mining, tool skill and the stonebreaker, strength underground and against spiders – and at the "
+                + "very end the crown: Ore Vein", "Bergbau, Werkzeuggeschick und Steinbrecher, Kraft unter Tage und gegen Spinnen – und ganz außen "
+                + "die Krone: Erzader");
+        branch(text, "woodcutter", "Woodcutter", "Holzfäller", "Woodcutting, the forester's eye, the carpenter and a long reach – and at the very end "
+                + "the crown: Timber", "Holzfällen, das Auge des Försters, der Zimmermann und ein weiter Griff – und ganz außen die Krone: Baumfäller");
+        branch(text, "cook", "Cook", "Koch", "Cooking, the gourmet and strength on a full stomach – and at the very end the crown: Feast",
+                "Kochkunst, der Feinschmecker und Kraft mit vollem Magen – und ganz außen die Krone: Festmahl");
+        branch(text, "herdsman", "Herdsman", "Hirte", "Herding, the yield of the herd and strength in the saddle – and at the very end the crown: "
+                + "Fruitful Herd", "Viehzucht, der Ertrag des Viehs und Kraft im Sattel – und ganz außen die Krone: Fruchtbare Herde");
+        branch(text, "farmer", "Farmer", "Bauer", "Farming and strength by day – and at the very end the crown: Great Harvest",
+                "Ackerbau und Kraft am Tag – und ganz außen die Krone: Große Ernte");
+        branch(text, "druid", "Druid", "Druide", "A green thumb, mending flesh, a ward against poison and strength in the forest – and at the very end "
+                + "the crown: Root Power", "Grüner Daumen, Selbstheilung, ein Schutz vor Gift und Kraft im Wald – und ganz außen die Krone: "
+                + "Wurzelkraft");
+        branch(text, "angler", "Angler", "Angler", "Angling, a seafarer's breath, treasure from the water, swimming, diving and strength in the "
+                + "water – and at the very end the crown: Child of the Sea", "Angelkunst, der Atem des Seefahrers, Schätze aus dem Wasser, "
+                + "Schwimmen, Tauchen und Kraft im Wasser – und ganz außen die Krone: Kind des Meeres");
+        branch(text, "tamer", "Tamer", "Tierbändiger", "Stronger and tougher companions, and patting – and at the very end the crown: Pack Leader",
+                "Stärkere und zähere Gefährten und das Streicheln – und ganz außen die Krone: Rudelführer");
+        branch(text, "hunter", "Hunter", "Jäger", "Tracks, strength against beasts and from behind – and at the very end the crown: Blood Trail",
+                "Spuren, Kraft gegen wilde Tiere und von hinten – und ganz außen die Krone: Blutspur");
+        for (HeroSkill.Arm arm : HeroSkill.Arm.values()) {
+            String id = arm.getSerializedName();
+            text.add(arm.trunk().translationKey(), "Trunk of " + ARMS_EN.get(id), "Stamm: " + ARMS_DE.get(id));
+            text.add(arm.trunk().translationKey() + ".desc", "Three small nodes from the middle to the fork of the branches",
+                    "Drei kleine Knoten von der Mitte bis zur Gabelung der Äste");
+        }
         // die Grundknoten heißen wie ihre Talente (ihr Hinweis steht beim Talent)
         text.add("hero.kingdomsatwar.skill.strength", "Strength", "Stärke");
         text.add("hero.kingdomsatwar.skill.vitality", "Vitality", "Lebenskraft");
@@ -540,6 +587,280 @@ final class HeroLang {
         skill(text, "diver", "Diver", "Taucher", "Under water you dig faster per point – with ten points as fast as on land",
                 "Unter Wasser baust du je Punkt schneller ab – mit zehn Punkten wie an Land");
         effect(text, "diver", "%s %% of your speed on land", "%s %% des Tempos an Land");
+
+        // --- seit 3.9.0: der riesige Talentbaum – neue Knoten, kleine Knoten, Knoten der Lage, Kronen ---
+        skill(text, "mana_strike", "Mana Strike", "Manahieb", "Every blow that hits brings back 0.5 mana per point",
+                "Jeder Hieb, der trifft, bringt je Punkt 0,5 Mana zurück");
+        effect(text, "mana_strike", "+%s mana per blow", "+%s Mana je Hieb");
+        skill(text, "rune_guard", "Rune Guard", "Runenwacht", "While at least half your mana is left, you take 3 % less damage per point",
+                "Solange dir mindestens die Hälfte deines Manas bleibt, nimmst du je Punkt 3 % weniger Schaden");
+        effect(text, "rune_guard", "-%s %% damage taken", "-%s %% Schaden");
+        skill(text, "spell_power", "Storm Power", "Sturmgewalt", "Your spells hit 4 % harder per point", "Je Punkt treffen deine Zauber 4 % härter");
+        effect(text, "spell_power", "+%s %% spell damage", "+%s %% Zauberschaden");
+        skill(text, "lightning_rod", "Lightning Rod", "Blitzableiter", "Lightning harms you 20 % less per point – with five points not at all",
+                "Blitze schaden dir je Punkt 20 % weniger – mit fünf Punkten gar nicht");
+        effect(text, "lightning_rod", "-%s %% lightning damage", "-%s %% Blitzschaden");
+        skill(text, "star_luck", "Star Luck", "Sternenglück", "At night in the overworld you have 0.5 more luck per point",
+                "Nachts in der Oberwelt hast du je Punkt 0,5 Glück mehr");
+        effect(text, "star_luck", "+%s luck at night", "+%s Glück bei Nacht");
+        skill(text, "starsight", "Night Eye", "Nachtauge", "In the dark – at night and deep underground – you see as by night vision",
+                "Im Dunkeln – nachts und tief unter Tage – siehst du wie mit Nachtsicht");
+        skill(text, "potion_time", "Potion Lore", "Trankkunde", "Potions you drink last 5 % longer per point",
+                "Tränke, die du trinkst, wirken je Punkt 5 % länger");
+        effect(text, "potion_time", "+%s %% potion duration", "+%s %% Wirkdauer");
+        skill(text, "healing_power", "Healer's Lore", "Heilkunde", "Every healing heals you 3 % more per point",
+                "Jede Heilung heilt dich je Punkt 3 % mehr");
+        effect(text, "healing_power", "+%s %% healing", "+%s %% Heilung");
+        skill(text, "orb_bonus", "Orb Collector", "Kugelsammler", "Experience orbs bring 5 % more experience per point",
+                "Erfahrungskugeln bringen je Punkt 5 % mehr Erfahrung");
+        effect(text, "orb_bonus", "+%s %% experience", "+%s %% Erfahrung");
+        skill(text, "spell_ward", "Spell Ward", "Zauberschutz", "Spells and magic harm you 4 % less per point",
+                "Zauber und Magie schaden dir je Punkt 4 % weniger");
+        effect(text, "spell_ward", "-%s %% magic damage", "-%s %% Zauberschaden");
+        skill(text, "armorsmith", "Armoursmith", "Rüstschmied", "All your armour – also what you wear – counts 2 % more per point",
+                "All deine Rüstung – auch die, die du trägst – zählt je Punkt 2 % mehr");
+        effect(text, "armorsmith", "+%s %% armour", "+%s %% Rüstung");
+        skill(text, "gourmet", "Gourmet", "Feinschmecker", "Every meal heals a quarter heart per point", "Jede Mahlzeit heilt je Punkt ein Viertelherz");
+        effect(text, "gourmet", "+%s hearts per meal", "+%s Herzen je Mahlzeit");
+        skill(text, "animal_yield", "Yield of the Herd", "Ertrag des Viehs", "Per point a 10 % chance that an animal you slay drops everything "
+                + "once more", "Je Punkt 10 % Aussicht, dass ein Tier, das du erlegst, alles noch einmal fallen lässt");
+        effect(text, "animal_yield", "%s %% double yield", "%s %% doppelter Ertrag");
+        skill(text, "growth", "Green Thumb", "Grüner Daumen", "Plants within four blocks of you grow faster – every point a little more",
+                "Pflanzen bis vier Blöcke um dich wachsen schneller – jeder Punkt ein Stück mehr");
+        effect(text, "growth", "growth power %s", "Wuchskraft %s");
+        skill(text, "mending_flesh", "Mending Flesh", "Selbstheilung", "Every five seconds you heal a tenth of a heart per point",
+                "Alle fünf Sekunden heilst du je Punkt ein Zehntelherz");
+        effect(text, "mending_flesh", "+%s hearts every 5 s", "+%s Herzen alle 5 s");
+        skill(text, "poison_ward", "Poison Ward", "Giftfest", "Per point a 15 % chance to shrug off poison, wither, hunger and bleeding",
+                "Je Punkt 15 % Aussicht, Gift, Verdorren, Hunger und Blutung abzuschütteln");
+        effect(text, "poison_ward", "%s %% shrugged off", "%s %% abgeschüttelt");
+        skill(text, "pack_damage", "Sharp Fangs", "Scharfe Fänge", "Your tamed creatures and dragons hit 3 % harder per point",
+                "Deine gezähmten Tiere und Drachen treffen je Punkt 3 % härter");
+        effect(text, "pack_damage", "+%s %% companion damage", "+%s %% Schaden der Gefährten");
+        skill(text, "pack_armor", "Thick Hide", "Dickes Fell", "Your tamed creatures and dragons take 3 % less damage per point",
+                "Deine gezähmten Tiere und Drachen nehmen je Punkt 3 % weniger Schaden");
+        effect(text, "pack_armor", "-%s %% companion damage taken", "-%s %% Schaden an Gefährten");
+        skill(text, "hunt_track", "Tracker", "Fährtenleser", "Whatever you hit glows for a second per point – also through walls",
+                "Was du triffst, leuchtet je Punkt eine Sekunde lang – auch durch Wände");
+        effect(text, "hunt_track", "glows %s s", "leuchtet %s s");
+        // die Kronen
+        crown(text, "hail", "Arrow Hail", "Pfeilhagel", "A fully drawn bow shoots two more arrows in a fan (they cannot be picked up).",
+                "Ein voll gespannter Bogen schießt zwei Pfeile mehr im Fächer (aufheben kann man sie nicht).");
+        crown(text, "flame_blade", "Flame Blade", "Flammenklinge", "Your blows set foes on fire for 4 seconds – and you hit burning foes 15 % "
+                + "harder.", "Deine Hiebe setzen Feinde 4 Sekunden in Brand – und Brennende triffst du 15 % härter.");
+        crown(text, "thorn_armor", "Thorn Armour", "Dornenpanzer", "Whoever strikes you up close takes 30 % of the damage back.",
+                "Wer dich aus der Nähe trifft, nimmt 30 % des Schadens selbst.");
+        crown(text, "arcane_blade", "Arcane Blade", "Arkane Klinge", "Your blows hit harder by a hundredth of your highest mana (300 mana: +3 "
+                + "damage).", "Deine Hiebe treffen um ein Hundertstel deines höchsten Manas härter (300 Mana: +3 Schaden).");
+        crown(text, "chain_lightning", "Chain Lightning", "Kettenblitz", "Blows and spells have a 20 % chance to call a lightning that leaps to up "
+                + "to three foes around (6 damage each).", "Hiebe und Zauber rufen mit 20 % Aussicht einen Blitz, der zu bis zu drei Feinden "
+                + "ringsum springt (je 6 Schaden).");
+        crown(text, "soul_well", "Soul Well", "Seelenquell", "When you fall below a quarter of your health, your mana becomes life (five mana per "
+                + "health point, up to half your health) – once a minute.", "Fällst du unter ein Viertel deiner Lebenspunkte, wird dein Mana zu "
+                + "Leben (fünf Mana je Lebenspunkt, bis zur Hälfte deiner Lebenspunkte) – einmal je Minute.");
+        crown(text, "shooting_star", "Shooting Star", "Sternschnuppe", "At night your hits have a 12 % chance to call down a star on the foe – "
+                + "10 damage to all foes around where it strikes.", "Nachts rufen deine Treffer mit 12 % Aussicht einen Stern auf den Feind herab – "
+                + "10 Schaden für alle Feinde, wo er einschlägt.");
+        crown(text, "golden_rain", "Golden Rain", "Goldregen", "Monsters you slay have a 20 % chance to drop everything twice – and coins rain "
+                + "down (not bosses and dragons).", "Monster, die du erschlägst, lassen mit 20 % Aussicht alles doppelt fallen – und Münzen regnen "
+                + "(nicht Bosse und Drachen).");
+        crown(text, "eternal_draught", "Eternal Draught", "Ewiger Trank", "Potions you drink last twice as long – and a quarter of the time the "
+                + "bottle stays full.", "Tränke, die du trinkst, wirken doppelt so lange – und jedes vierte Mal bleibt die Flasche voll.");
+        crown(text, "ancient_wisdom", "Wisdom of the Ancients", "Weisheit der Alten", "Experience orbs bring twice as much experience.",
+                "Erfahrungskugeln bringen doppelt so viel Erfahrung.");
+        crown(text, "masterwork", "Masterwork", "Meisterstück", "Every piece you forge well turns out one quality better.",
+                "Jedes Stück, das dir am Amboss gelingt, gerät eine Güte besser.");
+        crown(text, "ore_vein", "Ore Vein", "Erzader", "A pickaxe breaks the whole vein at once – up to 24 ores of the same kind (sneak: just the "
+                + "one block).", "Eine Spitzhacke baut die ganze Ader auf einmal ab – bis zu 24 Erze derselben Art (geduckt: nur der eine Block).");
+        crown(text, "timber", "Timber", "Baumfäller", "An axe fells the whole tree at once – up to 96 logs, only real trees with their leaves "
+                + "(sneak: just the one log).", "Eine Axt fällt den ganzen Baum auf einmal – bis zu 96 Stämme, nur echte Bäume mit ihrem Laub "
+                + "(geduckt: nur der eine Stamm).");
+        crown(text, "feast", "Feast", "Festmahl", "Every meal strengthens you for a minute with a good effect.",
+                "Jede Mahlzeit stärkt dich eine Minute lang mit einer guten Wirkung.");
+        crown(text, "herd_blessing", "Fruitful Herd", "Fruchtbare Herde", "Animals you breed always get twins, and the young grow up twice as "
+                + "fast.", "Tiere, die du züchtest, bekommen immer Zwillinge, und die Jungen wachsen doppelt so schnell.");
+        crown(text, "harvest", "Great Harvest", "Große Ernte", "Harvest ripe crops with a hoe and you harvest everything ripe around too – and "
+                + "always sow again.", "Wer Reifes mit der Hacke erntet, erntet alles Reife ringsum mit – und sät immer gleich wieder aus.");
+        crown(text, "root_power", "Root Power", "Wurzelkraft", "On grass, earth and moss you heal a heart every four seconds, and plants around "
+                + "you grow much faster.", "Auf Gras, Erde und Moos heilst du alle vier Sekunden ein Herz, und Pflanzen ringsum wachsen viel "
+                + "schneller.");
+        crown(text, "sea_child", "Child of the Sea", "Kind des Meeres", "In the water you breathe for ever, see clearly and swim like a dolphin.",
+                "Im Wasser atmest du ewig, siehst klar und schwimmst wie ein Delfin.");
+        crown(text, "pack_leader", "Pack Leader", "Rudelführer", "Your tamed creatures and dragons hit 25 % harder, take 20 % less damage and "
+                + "heal themselves near you.", "Deine gezähmten Tiere und Drachen treffen 25 % härter, nehmen 20 % weniger Schaden und heilen sich "
+                + "in deiner Nähe.");
+        crown(text, "blood_trail", "Blood Trail", "Blutspur", "Your blows and arrows make foes bleed – and you hit bleeding foes 15 % harder.",
+                "Deine Hiebe und Pfeile lassen Feinde bluten – und Blutende triffst du 15 % härter.");
+        // die kleinen Knoten und die Knoten der Lage: je Knoten Name, Hinweis und Wirkung nach seinem Wert bzw. seiner Lage
+        for (HeroSkill skill : HeroSkill.values()) {
+            HeroSkill.Stat stat = skill.stat();
+            HeroSkill.Situation situation = skill.situation();
+            String[] t = stat != null ? STATS.get(stat) : situation != null ? SITUATIONS.get(situation) : null;
+            if (t == null) {
+                continue;
+            }
+            String key = skill.translationKey();
+            text.add(key, t[0], t[1]);
+            text.add(key + ".desc", t[2], t[3]);
+            text.add(key + ".effect", t[4], t[5]);
+        }
+        // Feiern, Aura, Baum
+        text.add("hero.kingdomsatwar.crown.won", "♛ A crown is yours! %s: %s", "♛ Eine Krone ist dein! %s: %s");
+        text.add("hero.kingdomsatwar.crown.announce", "♛ %1$s has won a crown – %2$s: %3$s", "♛ %1$s hat eine Krone errungen – %2$s: %3$s");
+        text.add("hero.kingdomsatwar.crown.full", "★ Branch completed: %s – every node is full", "★ Ast vollendet: %s – jeder Knoten ist voll");
+        text.add("hero.kingdomsatwar.crown.full_announce", "★ %1$s has completed a branch: %2$s", "★ %1$s hat einen Ast vollendet: %2$s");
+        text.add("hero.kingdomsatwar.crown.soul_well", "Soul Well: your mana becomes life", "Seelenquell: dein Mana wird zu Leben");
+        text.add("hero.kingdomsatwar.crown.feast", "Feast: %s for a minute", "Festmahl: eine Minute %s");
+        text.add("hero.kingdomsatwar.crown.eternal", "Eternal Draught: the bottle stays full", "Ewiger Trank: die Flasche bleibt voll");
+        text.add("hero.kingdomsatwar.aura.on", "♛ Aura of your crowns: on", "♛ Aura deiner Kronen: an");
+        text.add("hero.kingdomsatwar.aura.off", "Aura of your crowns: off", "Aura deiner Kronen: aus");
+        text.add("gui.kingdomsatwar.character.aura.on", "Aura of your crowns: on", "Aura deiner Kronen: an");
+        text.add("gui.kingdomsatwar.character.aura.off", "Aura of your crowns: off", "Aura deiner Kronen: aus");
+        text.add("gui.kingdomsatwar.character.aura.hint", "Click: switch it – a ring of light in the colours of your crowns at your feet, a full "
+                + "branch golden; others see it rise around you", "Klick: umschalten – ein Ring aus Licht in den Farben deiner Kronen zu deinen "
+                + "Füßen, ein voller Ast golden; die anderen sehen es um dich aufsteigen");
+        text.add("gui.kingdomsatwar.character.tree.arm_points", "%s points", "%s Punkte");
+        text.add("gui.kingdomsatwar.tree.crown", "Crown", "Krone");
+        text.add("gui.kingdomsatwar.tree.situation", "Situation", "Lage");
+        text.add("gui.kingdomsatwar.tree.crown_won", "A crown is yours!", "Eine Krone ist dein!");
+        text.add("gui.kingdomsatwar.tree.branch_full", "Branch completed", "Ast vollendet");
+        text.add("gui.kingdomsatwar.tree.crowns", "Crowns: %s of %s", "Kronen: %s von %s");
+        text.add("gui.kingdomsatwar.tree.crowns.hint", "At the very end of every branch waits its crown: one point, a special power – opened only "
+                + "at a high hero level. Whoever wears crowns wears their aura (switch it in the character window).", "Ganz am Ende jedes Asts "
+                + "wartet seine Krone: ein Punkt, eine besondere Kraft – offen erst auf hoher Heldenstufe. Wer Kronen trägt, trägt ihre Aura "
+                + "(umschalten im Charakterfenster).");
+        text.add("gui.kingdomsatwar.tree.crown_of", "Crown: %s", "Krone: %s");
+        text.add("gui.kingdomsatwar.tree.crown_hidden", "Crown: still hidden", "Krone: noch verborgen");
+        text.add("gui.kingdomsatwar.tree.crown_worn", "You wear this crown", "Diese Krone trägst du");
+        text.add("gui.kingdomsatwar.tree.full_branch", "★ Completed – every node is full", "★ Vollendet – jeder Knoten ist voll");
+        text.add("hero.kingdomsatwar.huge_tree", "The huge talent tree! Eight ways now lead out of the middle, twenty branches with 358 nodes – small "
+                + "ones that raise a value, nodes for every situation and at the end of every branch a crown with a special power. You get all "
+                + "your points back, free of charge: %s talent points. Open the character window and the talent tree.", "Der riesige "
+                + "Talentbaum! Acht Wege führen jetzt aus der Mitte, zwanzig Äste mit 358 Knoten – kleine, die einen Wert heben, Knoten für jede "
+                + "Lage und am Ende jedes Asts eine Krone mit einer besonderen Kraft. Du bekommst alle Punkte kostenlos zurück: %s Talentpunkte. "
+                + "Öffne das Charakterfenster und den Talentbaum.");
+    }
+
+    /** Die Namen der Wege (für die Stämme). */
+    private static final java.util.Map<String, String> ARMS_EN = new java.util.HashMap<>();
+    private static final java.util.Map<String, String> ARMS_DE = new java.util.HashMap<>();
+
+    private static void arm(Text text, String id, String english, String deutsch, String descEn, String descDe) {
+        String key = "hero.kingdomsatwar.arm." + id;
+        text.add(key, english, deutsch);
+        text.add(key + ".desc", descEn, descDe);
+        ARMS_EN.put(id, english);
+        ARMS_DE.put(id, deutsch);
+    }
+
+    private static void crown(Text text, String id, String english, String deutsch, String descEn, String descDe) {
+        skill(text, id, english, deutsch, descEn, descDe);
+    }
+
+    /** Die kleinen Knoten (seit 3.9.0): Name, Hinweis und Wirkung je Wert – englisch und deutsch im Wechsel. */
+    private static final java.util.Map<HeroSkill.Stat, String[]> STATS = new java.util.EnumMap<>(HeroSkill.Stat.class);
+    /** Die Knoten der Lage (seit 3.9.0): Name, Hinweis und Wirkung je Lage. */
+    private static final java.util.Map<HeroSkill.Situation, String[]> SITUATIONS = new java.util.EnumMap<>(HeroSkill.Situation.class);
+
+    static {
+        stat(HeroSkill.Stat.DAMAGE, "Edge", "Schärfe", "+0.2 damage per point", "+0,2 Schaden je Punkt", "+%s damage", "+%s Schaden");
+        stat(HeroSkill.Stat.HEALTH, "Endurance", "Ausdauer", "+1 health per point – half a heart", "+1 Leben je Punkt – ein halbes Herz",
+                "+%s hearts", "+%s Herzen");
+        stat(HeroSkill.Stat.ARMOR, "Plating", "Panzerung", "+0.5 armour per point", "+0,5 Rüstung je Punkt", "+%s armour", "+%s Rüstung");
+        stat(HeroSkill.Stat.TOUGHNESS, "Hardness", "Härte", "+0.25 armour toughness per point", "+0,25 Rüstungshärte je Punkt", "+%s toughness",
+                "+%s Rüstungshärte");
+        stat(HeroSkill.Stat.SPEED, "Swiftness", "Flinkheit", "+1 % walking speed per point", "+1 % Lauftempo je Punkt", "+%s %% speed",
+                "+%s %% Lauftempo");
+        stat(HeroSkill.Stat.ATTACK_SPEED, "Swing", "Schwung", "+1.5 % attack speed per point", "+1,5 % Angriffstempo je Punkt",
+                "+%s %% attack speed", "+%s %% Angriffstempo");
+        stat(HeroSkill.Stat.MANA, "Mana Vein", "Manaader", "+10 mana per point", "+10 Mana je Punkt", "+%s mana", "+%s Mana");
+        stat(HeroSkill.Stat.MANA_REGEN, "Composure", "Sammlung", "Your mana recovers 3 % faster per point", "Dein Mana erholt sich je Punkt 3 % "
+                + "schneller", "+%s %% mana recovery", "+%s %% Erholung des Manas");
+        stat(HeroSkill.Stat.LUCK, "Lucky Break", "Glücksfall", "+0.2 luck per point", "+0,2 Glück je Punkt", "+%s luck", "+%s Glück");
+        stat(HeroSkill.Stat.MINING, "Strong Grip", "Kraftgriff", "You break blocks 2 % faster per point", "Je Punkt baust du 2 % schneller ab",
+                "+%s %% breaking speed", "+%s %% Abbautempo");
+        stat(HeroSkill.Stat.KNOCKBACK, "Footing", "Standfestigkeit", "+2 % knockback resistance per point", "+2 % Rückstoßfestigkeit je Punkt",
+                "+%s %% knockback resistance", "+%s %% Rückstoßfestigkeit");
+        stat(HeroSkill.Stat.ARROW, "Draw Strength", "Schussgewalt", "Your arrows hit 2 % harder per point", "Je Punkt treffen deine Pfeile 2 % "
+                + "härter", "+%s %% arrow damage", "+%s %% Pfeilschaden");
+        stat(HeroSkill.Stat.XP, "Curiosity", "Wissbegier", "+1 % hero experience per point", "+1 % Heldenerfahrung je Punkt",
+                "+%s %% hero experience", "+%s %% Heldenerfahrung");
+        stat(HeroSkill.Stat.FALL, "Tumbling", "Fallkunst", "4 % less fall damage per point", "Je Punkt 4 % weniger Fallschaden",
+                "-%s %% fall damage", "-%s %% Fallschaden");
+        stat(HeroSkill.Stat.HEAL, "Restoration", "Heilkraft", "Every healing heals you 3 % more per point", "Jede Heilung heilt dich je Punkt 3 % "
+                + "mehr", "+%s %% healing", "+%s %% Heilung");
+        stat(HeroSkill.Stat.SPELL, "Spell Might", "Zauberkraft", "Your spells hit 3 % harder per point", "Je Punkt treffen deine Zauber 3 % härter",
+                "+%s %% spell damage", "+%s %% Zauberschaden");
+        situation(HeroSkill.Situation.NIGHT, "Night Hunter", "Nachtjäger", "at night in the overworld", "nachts in der Oberwelt", "at night", "bei Nacht");
+        situation(HeroSkill.Situation.FULL_MOON, "Moon Fury", "Mondzorn", "in a full moon night", "in einer Vollmondnacht", "at full moon",
+                "bei Vollmond");
+        situation(HeroSkill.Situation.DAY, "Sun Strength", "Sonnenkraft", "by day under the open sky", "am Tag unter freiem Himmel", "by day",
+                "am Tag");
+        situation(HeroSkill.Situation.UNDEAD, "Bane of the Dead", "Totenbann", "against the undead", "gegen Untote", "against the undead",
+                "gegen Untote");
+        situation(HeroSkill.Situation.ARTHROPOD, "Spider Bane", "Spinnenfeind", "against spiders, insects and their kin", "gegen Spinnen, "
+                + "Insekten und ihresgleichen", "against arthropods", "gegen Gliederfüßer");
+        situation(HeroSkill.Situation.ILLAGER, "Raider's Bane", "Plünderertod", "against illagers and witches", "gegen Illager und Hexen",
+                "against illagers", "gegen Illager");
+        situation(HeroSkill.Situation.BEAST, "Big Game", "Großwild", "against animals", "gegen Tiere", "against beasts", "gegen Tiere");
+        situation(HeroSkill.Situation.AQUATIC, "Deep Bane", "Tiefenbann", "against creatures of the water", "gegen Wesen des Wassers",
+                "against sea creatures", "gegen Wasserwesen");
+        situation(HeroSkill.Situation.AIRBORNE, "Plunging Blow", "Sturzhieb", "with blows while you fall", "mit Hieben im Fallen",
+                "while falling", "im Fallen");
+        situation(HeroSkill.Situation.BEHIND, "Ambush", "Hinterhalt", "from behind", "von hinten", "from behind", "von hinten");
+        situation(HeroSkill.Situation.FIRST_STRIKE, "First Strike", "Erstschlag", "against foes still unhurt", "gegen noch unverletzte Feinde",
+                "on the first strike", "beim ersten Schlag");
+        situation(HeroSkill.Situation.FULL_HEALTH, "Unbroken", "Ungebrochen", "while your health is full", "solange deine Lebenspunkte voll sind",
+                "at full health", "bei vollem Leben");
+        situation(HeroSkill.Situation.OUTNUMBERED, "Against the Odds", "Gegen die Übermacht", "when three or more monsters are near",
+                "wenn drei oder mehr Monster nahe sind", "outnumbered", "in der Unterzahl");
+        situation(HeroSkill.Situation.BURNING, "Fanned Flames", "Glutschlag", "against burning foes", "gegen brennende Feinde",
+                "against the burning", "gegen Brennende");
+        situation(HeroSkill.Situation.IN_WATER, "Water Fighter", "Wasserkämpfer", "while you are in water", "solange du im Wasser bist",
+                "in the water", "im Wasser");
+        situation(HeroSkill.Situation.RAIN, "Storm Strength", "Sturmkraft", "in rain and thunderstorms", "bei Regen und Gewitter", "in the rain",
+                "im Regen");
+        situation(HeroSkill.Situation.UNDERGROUND, "Deep Delver", "Tiefengräber", "underground, below the sea level", "unter Tage, unterhalb "
+                + "des Meeresspiegels", "underground", "unter Tage");
+        situation(HeroSkill.Situation.NETHER, "Hellfire", "Höllenglut", "in the Nether", "im Nether", "in the Nether", "im Nether");
+        situation(HeroSkill.Situation.FOREIGN, "Wanderer of Worlds", "Weltenwanderer", "in other worlds than the overworld and the Nether",
+                "in anderen Welten als Oberwelt und Nether", "in other worlds", "in anderen Welten");
+        situation(HeroSkill.Situation.SNEAKING, "Silent Blade", "Leise Klinge", "while you sneak", "solange du schleichst", "while sneaking",
+                "im Schleichen");
+        situation(HeroSkill.Situation.MOUNTED, "Rider's Might", "Reiterkraft", "in the saddle", "im Sattel", "mounted", "im Sattel");
+        situation(HeroSkill.Situation.FOREST, "Forest Strength", "Waldkraft", "in forests, taigas and jungles", "in Wäldern, Taigas und "
+                + "Dschungeln", "in the forest", "im Wald");
+        situation(HeroSkill.Situation.AFFLICTED, "Twist the Knife", "Nachsetzen", "against foes under a harmful effect", "gegen Feinde unter "
+                + "einer schädlichen Wirkung", "against the afflicted", "gegen Geschwächte");
+        situation(HeroSkill.Situation.FULL_MANA, "Brimming", "Randvoll", "while your mana is nearly full", "solange dein Mana fast voll ist",
+                "with full mana", "mit vollem Mana");
+        situation(HeroSkill.Situation.SHIELD, "Shield Bearer", "Schildträger", "with a shield in your off hand", "mit einem Schild in der "
+                + "Zweithand", "with a shield", "mit Schild");
+        situation(HeroSkill.Situation.FAR_SHOT, "Far Shot", "Fernschuss", "with arrows and bolts from twenty blocks away", "mit Pfeilen und "
+                + "Bolzen aus zwanzig Blöcken Entfernung", "from afar", "aus der Ferne");
+        situation(HeroSkill.Situation.FULL_FOOD, "Well Fed", "Wohlgenährt", "while you are full", "solange du satt bist", "when well fed",
+                "wenn satt");
+    }
+
+    private static void stat(HeroSkill.Stat stat, String english, String deutsch, String descEn, String descDe, String effectEn, String effectDe) {
+        STATS.put(stat, new String[] {english, deutsch, descEn, descDe, effectEn, effectDe});
+    }
+
+    /** Ein Knoten der Lage: je Punkt so viel mehr Schaden ({@code whenEn}/{@code whenDe} im Hinweis, {@code shortEn}/{@code shortDe} in der Wirkung). */
+    private static void situation(HeroSkill.Situation situation, String english, String deutsch, String whenEn, String whenDe, String shortEn,
+            String shortDe) {
+        String per = decimal(situation.perPoint() * 100.0);
+        // der Sturzhieb gilt nur für Hiebe, der Fernschuss nur für Geschosse – das steht schon in ihrer Lage
+        boolean all = situation != HeroSkill.Situation.AIRBORNE && situation != HeroSkill.Situation.FAR_SHOT;
+        SITUATIONS.put(situation, new String[] {english, deutsch, "Per point " + per.replace(',', '.') + " % more damage " + whenEn
+                + (all ? " – with blows, arrows and spells" : ""), "Je Punkt " + per + " % mehr Schaden " + whenDe
+                + (all ? " – mit Hieben, Pfeilen und Zaubern" : ""), "+%s %% damage " + shortEn, "+%s %% Schaden " + shortDe});
+    }
+
+    /** Eine Zahl mit höchstens einer Nachkommastelle, deutsch geschrieben (3 oder 2,5). */
+    private static String decimal(double value) {
+        double rounded = Math.round(value * 10.0) / 10.0;
+        return rounded == Math.rint(rounded) ? String.valueOf((long) Math.rint(rounded)) : String.valueOf(rounded).replace('.', ',');
     }
 
     private static void branch(Text text, String id, String english, String deutsch, String descEn, String descDe) {

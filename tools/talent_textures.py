@@ -4,8 +4,10 @@ Grafiken des Talentbaums (seit 3.6.2), im dunkelgoldenen Stil des Charakterfenst
 
   gui/sprites/hero/tree/node_round_<zustand>   runde Fassung eines Knotens (28 x 28): locked (dunkles Eisen), open (Silber),
                                                full (Gold mit Glanz) – innen ein dunkles Feld für das Bild
-  gui/sprites/hero/tree/node_crest_<zustand>   dieselben als achteckiges Wappen für die Meisterschaften
-  gui/sprites/hero/tree/ring_round|ring_crest  nur der Ring in Grau (wird in der Farbe des Asts getönt: Punkte darin)
+  gui/sprites/hero/tree/node_crest_<zustand>   dieselben als achteckiges Wappen für die Meisterschaften (und seit 3.9.0 die Kronen)
+  gui/sprites/hero/tree/node_diamond_<zustand> dieselben als Raute für die Knoten der Lage (seit 3.9.0)
+  gui/sprites/hero/tree/ring_round|ring_crest|ring_diamond  nur der Ring in Grau (wird in der Farbe des Asts getönt: Punkte darin)
+  gui/sprites/hero/tree/crown                  die kleine Krone über den Kronen des Baums (15 x 9, seit 3.9.0)
   gui/sprites/hero/tree/lock                   ein kleines Vorhängeschloss (7 x 9) für verschlossene Knoten
   gui/sprites/hero/tree/rose                   die Windrose in der Mitte (96 x 96): Goldring mit Kerben, vier lange, vier kurze Spitzen
   gui/sprites/hero/tree/hub                    eine Gabelung (34 x 34): Medaillon mit doppeltem Goldring und Nieten
@@ -75,17 +77,26 @@ def crest_dist(x: float, y: float) -> float:
     return max(dx, dy, (dx + dy) / math.sqrt(2) * 1.0824)
 
 
+def diamond_dist(x: float, y: float) -> float:
+    """Abstand von der Mitte für eine Raute (Spitzen oben, unten, links, rechts) – die Knoten der Lage (seit 3.9.0)."""
+    c = (SIZE - 1) / 2
+    return abs(x - c) + abs(y - c)
+
+
+SHAPES = {"round": round_dist, "crest": crest_dist, "diamond": diamond_dist}
+
+
 def node(shape: str, state: str, ring_only: bool = False) -> Image.Image:
     """
     Eine Fassung: ganz außen eine dunkle Kante, dann der Ring (von oben links beleuchtet, mit einer Fase), innen das dunkle Feld.
-    {@code ring_only}: nur der Ring, grau (zum Tönen).
+    {@code ring_only}: nur der Ring, grau (zum Tönen). Die Raute bekommt einen breiteren Ring (ihre Seiten liegen schräg).
     """
     img = Image.new("RGBA", (SIZE, SIZE), CLEAR)
     px = img.load()
-    dist = round_dist if shape == "round" else crest_dist
+    dist = SHAPES[shape]
     r_out = SIZE / 2 - 0.5
-    r_ink = r_out - 0.9
-    r_in = r_ink - 3.2
+    r_ink = r_out - (1.2 if shape == "diamond" else 0.9)
+    r_in = r_ink - (4.4 if shape == "diamond" else 3.2)
     if ring_only:
         ring, field = GREY, None
     elif state == "locked":
@@ -231,6 +242,49 @@ def hub() -> Image.Image:
     return img
 
 
+def crown() -> Image.Image:
+    """
+    Die kleine Krone über den Kronen des Baums (15 x 10, seit 3.9.0): drei Zacken mit Perlen – die mittlere höher – auf einem Reif mit
+    einem Rubin in der Mitte und zwei Saphiren, Gold von oben links beleuchtet, rundum eine dunkle Kante (vor jedem Grund zu lesen).
+    """
+    w, h = 15, 10
+    img = Image.new("RGBA", (w, h), CLEAR)
+    px = img.load()
+    mask = [[False] * w for _ in range(h)]
+    for y in range(6, 9):
+        for x in range(1, 14):
+            mask[y][x] = True
+    # die Zacken: (Spitze x, Zeile der Spitze) – sie werden nach unten breiter, bis sie im Reif aufgehen
+    tips = ((7, 1), (2, 2), (12, 2))
+    for tip, top in tips:
+        for y in range(top, 6):
+            half = (y - top) * 0.8
+            for x in range(1, 14):
+                if abs(x - tip) <= half:
+                    mask[y][x] = True
+        mask[top - 1][tip] = True
+    for y in range(h):
+        for x in range(w):
+            if mask[y][x]:
+                t = 0.95 - 0.045 * y - 0.32 * x / (w - 1)
+                if y == 8:
+                    t -= 0.2
+                px[x, y] = ramp3(GOLD, t)
+            elif any(0 <= x + dx < w and 0 <= y + dy < h and mask[y + dy][x + dx] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                px[x, y] = INK
+    # die Perlen auf den Spitzen, die Steine im Reif, ein Glanz oben links
+    for tip, top in tips:
+        px[tip, top - 1] = hexc("FFFBE6")
+    px[7, 7] = hexc("E0303A")
+    px[6, 7] = hexc("8A1520")
+    px[8, 7] = hexc("8A1520")
+    px[7, 6] = hexc("FF9AA0")
+    px[3, 7] = hexc("4A7CE8")
+    px[11, 7] = hexc("4A7CE8")
+    px[1, 6] = GOLD[2]
+    return img
+
+
 def lock() -> Image.Image:
     """Ein kleines Vorhängeschloss: Bügel aus Eisen, Körper aus dunklem Gold mit Schlüsselloch."""
     img = Image.new("RGBA", (7, 9), CLEAR)
@@ -256,10 +310,11 @@ def lock() -> Image.Image:
 # =============================================================================================
 
 def build(put: Callable[[str, Image.Image], None]) -> None:
-    for shape in ("round", "crest"):
+    for shape in ("round", "crest", "diamond"):
         for state in ("locked", "open", "full"):
             put(f"gui/sprites/hero/tree/node_{shape}_{state}", node(shape, state))
         put(f"gui/sprites/hero/tree/ring_{shape}", node(shape, "lit", ring_only=True))
+    put("gui/sprites/hero/tree/crown", crown())
     put("gui/sprites/hero/tree/lock", lock())
     put("gui/sprites/hero/tree/rose", rose())
     put("gui/sprites/hero/tree/hub", hub())

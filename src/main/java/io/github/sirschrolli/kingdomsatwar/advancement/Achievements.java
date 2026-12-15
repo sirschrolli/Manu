@@ -67,12 +67,29 @@ public final class Achievements {
         if (hero.rank(HeroSkill.IMMORTAL) > 0) {
             grant(player, "hero/immortal");
         }
+        int crowns = 0;
         for (HeroSkill skill : HeroSkill.values()) {
             if (skill.mastery() && hero.rank(skill) >= skill.max()) {
                 grant(player, "hero/mastery");
             }
             if (skill.grand() && hero.rank(skill) > 0) {
                 grant(player, "hero/grand");
+            }
+            if (skill.crown() && hero.rank(skill) > 0) {
+                crowns++;
+            }
+        }
+        // seit 3.9.0: die Kronen und die vollendeten Äste
+        if (crowns > 0) {
+            grant(player, "hero/crown");
+        }
+        if (crowns >= 5) {
+            grant(player, "hero/crowns");
+        }
+        for (HeroSkill.Branch branch : HeroSkill.Branch.values()) {
+            if (!branch.trunk() && HeroLevel.full(hero, branch)) {
+                grant(player, "hero/full_branch");
+                break;
             }
         }
     }

@@ -346,7 +346,8 @@ final class HeroGameTests {
         helper.assertValueEqual(hero.unspent(), HeroLevel.pointsFor(40) - 5, "freie Talentpunkte auf Stufe 40");
         int capacity = io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.capacity();
         int all = HeroLevel.pointsFor(HeroLevel.MAX_LEVEL);
-        helper.assertTrue(capacity > all * 13 / 10 && capacity < all * 2, "der Baum fasst " + capacity + " von " + all + " Punkten");
+        // seit 3.9.0 (der riesige Baum) fasst er mehr als doppelt so viele Punkte, wie der ganze Heldenweg hergibt
+        helper.assertTrue(capacity > all * 2 && capacity < all * 3, "der Baum fasst " + capacity + " von " + all + " Punkten");
         for (HeroLevel.Talent talent : HeroLevel.Talent.values()) {
             int room = io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.base(talent).max() + io.github.sirschrolli.kingdomsatwar.hero.HeroSkill
                     .mastery(talent).max() + io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.grand(talent).max();
@@ -391,6 +392,19 @@ final class HeroGameTests {
         net.minecraft.nbt.Tag treeTag = HeroLevel.Hero.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, treeHero).getOrThrow();
         helper.assertValueEqual(HeroLevel.Hero.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, treeTag).getOrThrow(), treeHero,
                 "ein Held mit Talentbaum wird genau so geladen, wie er gespeichert wurde");
+        // ein Held aus dem großen Talentbaum (3.8.0, Fassung 4): dieselbe Erfahrung, im riesigen Baum (3.9.0) alle Punkte zurück
+        net.minecraft.nbt.CompoundTag greatTag = new net.minecraft.nbt.CompoundTag();
+        greatTag.putInt("experience", HeroLevel.total(300));
+        greatTag.putInt("curve", 4);
+        greatTag.putInt("discoveries", 7);
+        net.minecraft.nbt.ListTag greatSkills = new net.minecraft.nbt.ListTag();
+        for (int points : new int[] {20, 20, 5, 10, 3}) {
+            greatSkills.add(net.minecraft.nbt.IntTag.valueOf(points));
+        }
+        greatTag.put("skills", greatSkills);
+        HeroLevel.Hero greatHero = HeroLevel.Hero.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, greatTag).getOrThrow();
+        helper.assertTrue(greatHero.experience() == HeroLevel.total(300) && greatHero.level() == 300 && greatHero.spent() == 0
+                && greatHero.discoveries() == 7 && greatHero.unspent() == 299, "Held aus dem großen Baum nach dem Laden: " + greatHero);
         helper.succeed();
     }
 
@@ -421,7 +435,7 @@ final class HeroGameTests {
             // die Stufe allein bringt nichts mehr (bis 3.7: die Heldenkraft)
             helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - damage) < 1.0e-6
                     && Math.abs(player.getAttributeValue(Attributes.MAX_HEALTH) - health) < 1.0e-6, "Die Stufe allein macht stärker");
-            // ein Baum: zuerst je ein Punkt in den Anfang jedes Asts, die Knoten darunter sind noch zu
+            // ein Baum (seit 3.9.0 acht Wege): zuerst je ein Punkt in den Anfang jedes Stamms – dahinter ist noch alles zu
             int roots = 0;
             for (var skill : HeroSkill.values()) {
                 if (skill.parent() == null) {
@@ -429,23 +443,29 @@ final class HeroGameTests {
                     roots++;
                 }
             }
-            helper.assertValueEqual(roots, HeroSkill.Branch.values().length, "Anfänge der Äste");
+            helper.assertValueEqual(roots, HeroSkill.Arm.values().length, "Anfänge der Stämme");
+            helper.assertTrue(!HeroLevel.spend(player, HeroLevel.Talent.STRENGTH), "Stärke vor dem Ende des Stamms");
+            // der Stamm des Kampfes bis zur Gabelung, dann ein Punkt Stärke, der Rest in die Lebenskraft
+            helper.assertTrue(HeroLevel.spend(player, HeroSkill.COMBAT_2) && HeroLevel.spend(player, HeroSkill.COMBAT_3)
+                    && HeroLevel.spend(player, HeroLevel.Talent.STRENGTH), "der Stamm des Kampfes führt nicht zur Stärke");
             helper.assertTrue(!HeroLevel.spend(player, HeroSkill.TOUGHNESS), "Zähigkeit ist ohne zehn Punkte Lebenskraft schon offen");
             while (HeroLevel.spend(player, HeroLevel.Talent.VITALITY)) {
                 // die übrigen Punkte in die Lebenskraft
             }
-            int vitality = HeroLevel.pointsFor(20) - roots + 1;
+            int vitality = HeroLevel.pointsFor(20) - roots - 3;
             helper.assertValueEqual(HeroLevel.of(player).points(HeroLevel.Talent.VITALITY), vitality, "Lebenskraft mit den übrigen Punkten");
-            helper.assertTrue(!HeroLevel.spend(player, HeroLevel.Talent.STRENGTH) && !HeroLevel.spend(player, HeroLevel.Talent.MINING),
+            helper.assertTrue(!HeroLevel.spend(player, HeroLevel.Talent.STRENGTH) && !HeroLevel.spend(player, HeroSkill.SPELLBLADE_2),
                     "mehr Punkte als die Stufe hergibt");
-            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - (damage + 0.3)) < 1.0e-6, "Stärke");
-            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MAX_HEALTH) - (health + vitality)) < 1.0e-6, "Lebenskraft");
-            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - speed * 1.0125) < 1.0e-6, "Gewandtheit");
+            // Stärke +0,3; die kleinen Knoten der Stämme: Schärfe (Kampf 1 und 3) je +0,2, Ausdauer (Kampf 2, Alchemie 1, Siedlung 1) je
+            // +1 Leben, Flinkheit (Jagd 1) +1 % Tempo, Glücksfall (Natur 1) +0,2 Glück, Manaader (Zauberklinge 1, Mystik 1) je +10 Mana
+            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - (damage + 0.7)) < 1.0e-6, "Stärke und Schärfe: "
+                    + (player.getAttributeValue(Attributes.ATTACK_DAMAGE) - damage));
+            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MAX_HEALTH) - (health + vitality + 3.0)) < 1.0e-6, "Lebenskraft und "
+                    + "Ausdauer: " + (player.getAttributeValue(Attributes.MAX_HEALTH) - health));
+            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - speed * 1.01) < 1.0e-6, "Flinkheit");
             helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ARMOR) - armor) < 1.0e-6, "Zähigkeit ohne Punkt");
-            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.LUCK) - (luck + 0.2)) < 1.0e-6, "Glück");
-            helper.assertTrue(Math.abs(Mana.maxFor(player) - (mana + 8.0f)) < 1.0e-3f, "Zauberkunst");
-            helper.assertTrue(Math.abs(HeroLevel.fishingHaste(player) - 0.015f) < 1.0e-6f && Math.abs(HeroLevel.fishingZone(player) - 0.01f) < 1.0e-6f,
-                    "Angelkunst: " + HeroLevel.fishingHaste(player));
+            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.LUCK) - (luck + 0.2)) < 1.0e-6, "Glücksfall");
+            helper.assertTrue(Math.abs(Mana.maxFor(player) - (mana + 20.0f)) < 1.0e-3f, "Manaader: " + (Mana.maxFor(player) - mana));
             // vierzig Punkte gehen bis zur Meisterschaft – die Großmeisterschaft wartet tief im Ast (und erst ab Stufe 350)
             HeroLevel.award(player, HeroLevel.total(100));
             int spent = 0;
@@ -456,14 +476,14 @@ final class HeroGameTests {
             helper.assertValueEqual(spent, HeroLevel.GRAND - 1, "Punkte bis zur vollen Meisterschaft");
             helper.assertTrue(!"full".equals(HeroLevel.blocked(HeroLevel.of(player), io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.STRENGTH_GRAND)),
                     "Die Großmeisterschaft ist schon voll");
-            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - (damage + 12.0)) < 1.0e-6,
+            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - (damage + 12.4)) < 1.0e-6,
                     "Stärke gemeistert: " + player.getAttributeValue(Attributes.ATTACK_DAMAGE));
             // die Großmeisterschaft: jeder Punkt halb so viel (achtzig Punkte: +18)
             helper.assertTrue(Math.abs(HeroLevel.Talent.STRENGTH.value(HeroLevel.MAX_TALENT) - 18.0) < 1.0e-9, "Stärke mit achtzig Punkten");
             // die Werte kommen nach dem Wiedereinstieg zurück
             player.getAttribute(Attributes.ATTACK_DAMAGE).removeModifier(KingdomsAtWar.id("hero_strength"));
             HeroLevel.apply(player);
-            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - (damage + 12.0)) < 1.0e-6, "Stärke nach dem Wiedereinstieg");
+            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - (damage + 12.4)) < 1.0e-6, "Stärke nach dem Wiedereinstieg");
             // neu verteilen: erst ohne, dann mit Geld
             int cost = HeroLevel.resetCost(HeroLevel.of(player));
             helper.assertValueEqual(cost, HeroLevel.of(player).spent() * HeroLevel.RESET_PER_POINT, "Preis des Neuverteilens");
@@ -603,7 +623,14 @@ final class HeroGameTests {
             level.addFreshEntity(far[0]);
             var pat = io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.PAT;
             HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(99), List.of(), 0));
-            helper.assertTrue(HeroLevel.spend(player, HeroLevel.Talent.FARMING) && !HeroLevel.spend(player, pat), "Streicheln vor Stufe 100");
+            // (seit 3.9.0 beim Tierbändiger: der Stamm der Jagd, Scharfe Fänge, Ausdauer – dann das Streicheln)
+            boolean path = HeroLevel.spend(player, HeroSkill.HUNT_1) && HeroLevel.spend(player, HeroSkill.HUNT_2)
+                    && HeroLevel.spend(player, HeroSkill.HUNT_3);
+            for (int i = 0; i < HeroSkill.T_HP_1.need(); i++) {
+                path &= HeroLevel.spend(player, HeroSkill.PACK_DAMAGE);
+            }
+            path &= HeroLevel.spend(player, HeroSkill.T_HP_1);
+            helper.assertTrue(path && HeroLevel.of(player).reached(pat) && !HeroLevel.spend(player, pat), "Streicheln vor Stufe 100");
             HeroPatCheck.locked(helper, player, wolf[0]);
             HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(100), HeroLevel.of(player).skills(), 0));
             HeroPatCheck.locked(helper, player, wolf[0]);
@@ -802,7 +829,7 @@ final class HeroGameTests {
             helper.assertValueEqual(HeroLevel.of(player).points(HeroLevel.Talent.TOUGHNESS), 60, "Punkte über vierzig bleiben");
             // ein Punkt ins Heldenherz bringt das Leben sofort (und füllt es)
             HeroLevel.set(player, HeroLevel.Hero.withTalents(HeroLevel.total(200), List.of(0, 20), 0).with(HeroSkill.IRON_SKIN, 1)
-                    .with(HeroSkill.FIREPROOF, 3));
+                    .with(HeroSkill.FIREPROOF, 3).with(HeroSkill.G_ARMOR_1, 2));
             player.setHealth(player.getMaxHealth());
             float before = player.getMaxHealth();
             helper.assertTrue(HeroLevel.spend(player, HeroSkill.HERO_HEART), "Heldenherz lässt sich nicht lernen");

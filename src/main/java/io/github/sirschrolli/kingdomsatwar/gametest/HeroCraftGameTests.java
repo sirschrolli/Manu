@@ -148,17 +148,25 @@ final class HeroCraftGameTests {
             HeroLevel.award(player, HeroLevel.total(11));
             HeroLevel.Hero hero = HeroLevel.of(player);
             helper.assertTrue(hero.level() == 11 && hero.earned() == 10 && hero.unspent() == 10, "Punkte auf Stufe 11: " + hero.earned());
-            for (int i = 0; i < 6; i++) {
+            // (seit 3.9.0 führt jeder Weg erst durch seinen Stamm: drei kleine Knoten)
+            for (HeroSkill trunk : List.of(HeroSkill.CRAFT_1, HeroSkill.CRAFT_2, HeroSkill.CRAFT_3)) {
+                helper.assertTrue(HeroLevel.spend(player, trunk), "Punkt in den Stamm des Handwerks: " + trunk);
+            }
+            for (int i = 0; i < 2; i++) {
                 helper.assertTrue(HeroLevel.spend(player, HeroLevel.Talent.MINING), "Punkt " + (i + 1) + " in den Bergbau geht nicht");
             }
-            for (int i = 0; i < 4; i++) {
+            for (HeroSkill trunk : List.of(HeroSkill.COMBAT_1, HeroSkill.COMBAT_2, HeroSkill.COMBAT_3)) {
+                helper.assertTrue(HeroLevel.spend(player, trunk), "Punkt in den Stamm des Kampfes: " + trunk);
+            }
+            for (int i = 0; i < 2; i++) {
                 helper.assertTrue(HeroLevel.spend(player, HeroLevel.Talent.STRENGTH), "Punkt " + (i + 1) + " in die Stärke geht nicht");
             }
             hero = HeroLevel.of(player);
             helper.assertTrue(hero.spent() == 10 && hero.unspent() == 0, "Kampf und Handwerk teilen sich die Punkte nicht: " + hero.spent());
             helper.assertTrue(!HeroLevel.spend(player, HeroLevel.Talent.WOODCUTTING) && !HeroLevel.spend(player, HeroLevel.Talent.VITALITY),
                     "Mehr Punkte als die Stufe hergibt");
-            helper.assertTrue("no_points".equals(HeroLevel.blocked(hero, HeroSkill.FARMING)), "Warum der Ackerbau keinen Punkt nimmt");
+            helper.assertTrue("no_points".equals(HeroLevel.blocked(hero, HeroSkill.WOODCUTTING)), "Warum das Holzfällen keinen Punkt nimmt");
+            helper.assertTrue("locked".equals(HeroLevel.blocked(hero, HeroSkill.FARMING)), "Der Ackerbau ist ohne den Stamm der Natur offen");
             // neu verteilen: der ganze Baum (drei Bronze je Punkt)
             player.getInventory().add(new ItemStack(ModItems.GOLD_COIN.get(), 9));
             helper.assertValueEqual(HeroLevel.resetCost(hero), 10 * HeroLevel.RESET_PER_POINT, "Preis des Neuverteilens");
@@ -171,7 +179,8 @@ final class HeroCraftGameTests {
             hero = HeroLevel.of(player);
             helper.assertTrue(hero.points(HeroLevel.Talent.FISHING) == 0 && hero.points(HeroLevel.Talent.STRENGTH) == 0,
                     "Der Ausgleich lässt Punkte stehen");
-            HeroLevel.set(player, with(20, HeroLevel.Talent.STRENGTH, 3, HeroLevel.Talent.FISHING, 16));
+            HeroLevel.set(player, with(20, HeroLevel.Talent.STRENGTH, 3, HeroLevel.Talent.FISHING, 10).withTrunk(HeroSkill.Arm.COMBAT,
+                    HeroSkill.Arm.NATURE));
             helper.assertTrue(!HeroLevel.settle(player) && HeroLevel.of(player).spent() == 19, "Eine passende Verteilung wurde angetastet");
             helper.succeed();
         } finally {
