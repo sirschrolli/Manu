@@ -33,6 +33,8 @@ jobs:
             /tmp/v/bin/pip install -q --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu 2>&1 | tail -2
             /tmp/v/bin/pip install -q --no-cache-dir "transformers==4.46.3" soundfile scipy numpy 2>&1 | tail -2
           fi
+      - name: Vergleichsaufnahmen (nur zum Vergleich, sie landen nirgends im Repo)
+        run: /tmp/v/bin/python ci/vergleich.py ci/vergleich.json ci/klang merkmale.json
       - name: Hören
         env:
           HF_HUB_DISABLE_PROGRESS_BARS: '1'
@@ -41,7 +43,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          mkdir out && cp ergebnis.json out/ && cd out
+          mkdir out && cp ergebnis.json out/ && (cp merkmale.json out/ || true) && cd out
           git init -q && git checkout -q -b ci/probe-output && git add .
           git -c user.name=ci -c user.email=ci@localhost commit -q -m "hoerprobe ${{ github.run_id }}"
           git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci/probe-output
