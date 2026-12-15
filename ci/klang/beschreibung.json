@@ -1,5 +1,1679 @@
 {
- "warcry_a1.ogg": {
+ "fire_ambient1.ogg": {
+  "text": "an old male wizard murmuring an incantation quietly",
+  "ziel": [
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
+   "Breathing",
+   "Chant",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "fire_ambient2.ogg": {
+  "text": "an old male wizard murmuring an incantation quietly",
+  "ziel": [
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
+   "Breathing",
+   "Chant",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "fire_ambient3.ogg": {
+  "text": "an old male wizard murmuring an incantation quietly",
+  "ziel": [
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
+   "Breathing",
+   "Chant",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "fire_ambient4.ogg": {
+  "text": "an old male wizard murmuring an incantation quietly",
+  "ziel": [
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
+   "Breathing",
+   "Chant",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "fire_hurt1.ogg": {
+  "text": "an old male wizard crying out in pain",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "fire_hurt2.ogg": {
+  "text": "an old male wizard crying out in pain",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "fire_hurt3.ogg": {
+  "text": "an old male wizard crying out in pain",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "fire_death1.ogg": {
+  "text": "an old male wizard screaming as they die",
+  "ziel": [
+   "Screaming",
+   "Groan",
+   "Shout",
+   "Wail, moan",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "fire_death2.ogg": {
+  "text": "an old male wizard screaming as they die",
+  "ziel": [
+   "Screaming",
+   "Groan",
+   "Shout",
+   "Wail, moan",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "fire_cast1.ogg": {
+  "text": "an old male wizard shouting a battle cry as they cast a spell",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "fire_cast2.ogg": {
+  "text": "an old male wizard shouting a battle cry as they cast a spell",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "fire_cast3.ogg": {
+  "text": "an old male wizard shouting a battle cry as they cast a spell",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "fire_chant1.ogg": {
+  "text": "an old male wizard chanting a spell and shouting",
+  "ziel": [
+   "Chant",
+   "Speech",
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "fire_chant2.ogg": {
+  "text": "an old male wizard chanting a spell and shouting",
+  "ziel": [
+   "Chant",
+   "Speech",
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "lightning_ambient1.ogg": {
+  "text": "a male wizard murmuring an incantation quietly",
+  "ziel": [
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
+   "Breathing",
+   "Chant",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "lightning_ambient2.ogg": {
+  "text": "a male wizard murmuring an incantation quietly",
+  "ziel": [
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
+   "Breathing",
+   "Chant",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "lightning_ambient3.ogg": {
+  "text": "a male wizard murmuring an incantation quietly",
+  "ziel": [
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
+   "Breathing",
+   "Chant",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "lightning_ambient4.ogg": {
+  "text": "a male wizard murmuring an incantation quietly",
+  "ziel": [
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
+   "Breathing",
+   "Chant",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "lightning_hurt1.ogg": {
+  "text": "a male wizard crying out in pain",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "lightning_hurt2.ogg": {
+  "text": "a male wizard crying out in pain",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "lightning_hurt3.ogg": {
+  "text": "a male wizard crying out in pain",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "lightning_death1.ogg": {
+  "text": "a male wizard screaming as they die",
+  "ziel": [
+   "Screaming",
+   "Groan",
+   "Shout",
+   "Wail, moan",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "lightning_death2.ogg": {
+  "text": "a male wizard screaming as they die",
+  "ziel": [
+   "Screaming",
+   "Groan",
+   "Shout",
+   "Wail, moan",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "lightning_cast1.ogg": {
+  "text": "a male wizard shouting a battle cry as they cast a spell",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "lightning_cast2.ogg": {
+  "text": "a male wizard shouting a battle cry as they cast a spell",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "lightning_cast3.ogg": {
+  "text": "a male wizard shouting a battle cry as they cast a spell",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "lightning_chant1.ogg": {
+  "text": "a male wizard chanting a spell and shouting",
+  "ziel": [
+   "Chant",
+   "Speech",
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "lightning_chant2.ogg": {
+  "text": "a male wizard chanting a spell and shouting",
+  "ziel": [
+   "Chant",
+   "Speech",
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "earth_ambient1.ogg": {
+  "text": "an old male wizard with a deep voice murmuring an incantation quietly",
+  "ziel": [
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
+   "Breathing",
+   "Chant",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "earth_ambient2.ogg": {
+  "text": "an old male wizard with a deep voice murmuring an incantation quietly",
+  "ziel": [
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
+   "Breathing",
+   "Chant",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "earth_ambient3.ogg": {
+  "text": "an old male wizard with a deep voice murmuring an incantation quietly",
+  "ziel": [
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
+   "Breathing",
+   "Chant",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "earth_ambient4.ogg": {
+  "text": "an old male wizard with a deep voice murmuring an incantation quietly",
+  "ziel": [
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
+   "Breathing",
+   "Chant",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "earth_hurt1.ogg": {
+  "text": "an old male wizard with a deep voice crying out in pain",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "earth_hurt2.ogg": {
+  "text": "an old male wizard with a deep voice crying out in pain",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "earth_hurt3.ogg": {
+  "text": "an old male wizard with a deep voice crying out in pain",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "earth_death1.ogg": {
+  "text": "an old male wizard with a deep voice screaming as they die",
+  "ziel": [
+   "Screaming",
+   "Groan",
+   "Shout",
+   "Wail, moan",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "earth_death2.ogg": {
+  "text": "an old male wizard with a deep voice screaming as they die",
+  "ziel": [
+   "Screaming",
+   "Groan",
+   "Shout",
+   "Wail, moan",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "earth_cast1.ogg": {
+  "text": "an old male wizard with a deep voice shouting a battle cry as they cast a spell",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "earth_cast2.ogg": {
+  "text": "an old male wizard with a deep voice shouting a battle cry as they cast a spell",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "earth_cast3.ogg": {
+  "text": "an old male wizard with a deep voice shouting a battle cry as they cast a spell",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "earth_chant1.ogg": {
+  "text": "an old male wizard with a deep voice chanting a spell and shouting",
+  "ziel": [
+   "Chant",
+   "Speech",
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "earth_chant2.ogg": {
+  "text": "an old male wizard with a deep voice chanting a spell and shouting",
+  "ziel": [
+   "Chant",
+   "Speech",
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Male speech, man speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "ice_ambient1.ogg": {
+  "text": "a female sorceress murmuring an incantation quietly",
+  "ziel": [
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
+   "Breathing",
+   "Chant",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "ice_ambient2.ogg": {
+  "text": "a female sorceress murmuring an incantation quietly",
+  "ziel": [
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
+   "Breathing",
+   "Chant",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "ice_ambient3.ogg": {
+  "text": "a female sorceress murmuring an incantation quietly",
+  "ziel": [
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
+   "Breathing",
+   "Chant",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "ice_ambient4.ogg": {
+  "text": "a female sorceress murmuring an incantation quietly",
+  "ziel": [
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
+   "Breathing",
+   "Chant",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "ice_hurt1.ogg": {
+  "text": "a female sorceress crying out in pain",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "ice_hurt2.ogg": {
+  "text": "a female sorceress crying out in pain",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "ice_hurt3.ogg": {
+  "text": "a female sorceress crying out in pain",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "ice_death1.ogg": {
+  "text": "a female sorceress screaming as they die",
+  "ziel": [
+   "Screaming",
+   "Groan",
+   "Shout",
+   "Wail, moan",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "ice_death2.ogg": {
+  "text": "a female sorceress screaming as they die",
+  "ziel": [
+   "Screaming",
+   "Groan",
+   "Shout",
+   "Wail, moan",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "ice_cast1.ogg": {
+  "text": "a female sorceress shouting a battle cry as they cast a spell",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "ice_cast2.ogg": {
+  "text": "a female sorceress shouting a battle cry as they cast a spell",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "ice_cast3.ogg": {
+  "text": "a female sorceress shouting a battle cry as they cast a spell",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "ice_chant1.ogg": {
+  "text": "a female sorceress chanting a spell and shouting",
+  "ziel": [
+   "Chant",
+   "Speech",
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "ice_chant2.ogg": {
+  "text": "a female sorceress chanting a spell and shouting",
+  "ziel": [
+   "Chant",
+   "Speech",
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "nature_ambient1.ogg": {
+  "text": "a female druid murmuring an incantation quietly",
+  "ziel": [
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
+   "Breathing",
+   "Chant",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "nature_ambient2.ogg": {
+  "text": "a female druid murmuring an incantation quietly",
+  "ziel": [
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
+   "Breathing",
+   "Chant",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "nature_ambient3.ogg": {
+  "text": "a female druid murmuring an incantation quietly",
+  "ziel": [
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
+   "Breathing",
+   "Chant",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "nature_ambient4.ogg": {
+  "text": "a female druid murmuring an incantation quietly",
+  "ziel": [
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
+   "Breathing",
+   "Chant",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "nature_hurt1.ogg": {
+  "text": "a female druid crying out in pain",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "nature_hurt2.ogg": {
+  "text": "a female druid crying out in pain",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "nature_hurt3.ogg": {
+  "text": "a female druid crying out in pain",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "nature_death1.ogg": {
+  "text": "a female druid screaming as they die",
+  "ziel": [
+   "Screaming",
+   "Groan",
+   "Shout",
+   "Wail, moan",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "nature_death2.ogg": {
+  "text": "a female druid screaming as they die",
+  "ziel": [
+   "Screaming",
+   "Groan",
+   "Shout",
+   "Wail, moan",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "nature_cast1.ogg": {
+  "text": "a female druid shouting a battle cry as they cast a spell",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "nature_cast2.ogg": {
+  "text": "a female druid shouting a battle cry as they cast a spell",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "nature_cast3.ogg": {
+  "text": "a female druid shouting a battle cry as they cast a spell",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "nature_chant1.ogg": {
+  "text": "a female druid chanting a spell and shouting",
+  "ziel": [
+   "Chant",
+   "Speech",
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "nature_chant2.ogg": {
+  "text": "a female druid chanting a spell and shouting",
+  "ziel": [
+   "Chant",
+   "Speech",
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "water_ambient1.ogg": {
+  "text": "a female sorceress murmuring an incantation quietly",
+  "ziel": [
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
+   "Breathing",
+   "Chant",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "water_ambient2.ogg": {
+  "text": "a female sorceress murmuring an incantation quietly",
+  "ziel": [
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
+   "Breathing",
+   "Chant",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "water_ambient3.ogg": {
+  "text": "a female sorceress murmuring an incantation quietly",
+  "ziel": [
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
+   "Breathing",
+   "Chant",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "water_ambient4.ogg": {
+  "text": "a female sorceress murmuring an incantation quietly",
+  "ziel": [
+   "Speech",
+   "Whispering",
+   "Humming",
+   "Sigh",
+   "Breathing",
+   "Chant",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "water_hurt1.ogg": {
+  "text": "a female sorceress crying out in pain",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "water_hurt2.ogg": {
+  "text": "a female sorceress crying out in pain",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "water_hurt3.ogg": {
+  "text": "a female sorceress crying out in pain",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Screaming",
+   "Grunt",
+   "Groan",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "water_death1.ogg": {
+  "text": "a female sorceress screaming as they die",
+  "ziel": [
+   "Screaming",
+   "Groan",
+   "Shout",
+   "Wail, moan",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "water_death2.ogg": {
+  "text": "a female sorceress screaming as they die",
+  "ziel": [
+   "Screaming",
+   "Groan",
+   "Shout",
+   "Wail, moan",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "water_cast1.ogg": {
+  "text": "a female sorceress shouting a battle cry as they cast a spell",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "water_cast2.ogg": {
+  "text": "a female sorceress shouting a battle cry as they cast a spell",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "water_cast3.ogg": {
+  "text": "a female sorceress shouting a battle cry as they cast a spell",
+  "ziel": [
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Speech",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "water_chant1.ogg": {
+  "text": "a female sorceress chanting a spell and shouting",
+  "ziel": [
+   "Chant",
+   "Speech",
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "water_chant2.ogg": {
+  "text": "a female sorceress chanting a spell and shouting",
+  "ziel": [
+   "Chant",
+   "Speech",
+   "Shout",
+   "Yell",
+   "Battle cry",
+   "Female speech, woman speaking"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "music",
+   "a duck quacking"
+  ]
+ },
+ "soldier_warcry1.ogg": {
   "text": "a medieval warrior shouting a battle cry",
   "ziel": [
    "Battle cry",
@@ -17,7 +1691,7 @@
    "a duck quacking"
   ]
  },
- "warcry_a2.ogg": {
+ "soldier_warcry2.ogg": {
   "text": "a medieval warrior shouting a battle cry",
   "ziel": [
    "Battle cry",
@@ -35,169 +1709,7 @@
    "a duck quacking"
   ]
  },
- "warcry_a3.ogg": {
-  "text": "a medieval warrior shouting a battle cry",
-  "ziel": [
-   "Battle cry",
-   "Shout",
-   "Yell",
-   "Screaming"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a duck quacking"
-  ]
- },
- "warcry_b1.ogg": {
-  "text": "a medieval warrior shouting a battle cry",
-  "ziel": [
-   "Battle cry",
-   "Shout",
-   "Yell",
-   "Screaming"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a duck quacking"
-  ]
- },
- "warcry_b2.ogg": {
-  "text": "a medieval warrior shouting a battle cry",
-  "ziel": [
-   "Battle cry",
-   "Shout",
-   "Yell",
-   "Screaming"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a duck quacking"
-  ]
- },
- "warcry_b3.ogg": {
-  "text": "a medieval warrior shouting a battle cry",
-  "ziel": [
-   "Battle cry",
-   "Shout",
-   "Yell",
-   "Screaming"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a duck quacking"
-  ]
- },
- "warcry_c1.ogg": {
-  "text": "a medieval warrior shouting a battle cry",
-  "ziel": [
-   "Battle cry",
-   "Shout",
-   "Yell",
-   "Screaming"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a duck quacking"
-  ]
- },
- "warcry_c2.ogg": {
-  "text": "a medieval warrior shouting a battle cry",
-  "ziel": [
-   "Battle cry",
-   "Shout",
-   "Yell",
-   "Screaming"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a duck quacking"
-  ]
- },
- "warcry_c3.ogg": {
-  "text": "a medieval warrior shouting a battle cry",
-  "ziel": [
-   "Battle cry",
-   "Shout",
-   "Yell",
-   "Screaming"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a duck quacking"
-  ]
- },
- "warcry_d1.ogg": {
-  "text": "a medieval warrior shouting a battle cry",
-  "ziel": [
-   "Battle cry",
-   "Shout",
-   "Yell",
-   "Screaming"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a duck quacking"
-  ]
- },
- "warcry_d2.ogg": {
-  "text": "a medieval warrior shouting a battle cry",
-  "ziel": [
-   "Battle cry",
-   "Shout",
-   "Yell",
-   "Screaming"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a duck quacking"
-  ]
- },
- "warcry_d3.ogg": {
+ "soldier_warcry3.ogg": {
   "text": "a medieval warrior shouting a battle cry",
   "ziel": [
    "Battle cry",
