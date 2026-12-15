@@ -176,7 +176,7 @@ public class PyrrhonEntity extends DragonBossEntity {
                 BossFx.sound(level, c, SoundEvents.LAVA_AMBIENT, 3.0f, 0.6f);
             }
             if (tick == 30) {
-                BossFx.sound(level, c, ModSounds.DRAGON_AMBIENT.get(), 5.0f, 0.4f);
+                BossFx.sound(level, c, this.voice().ambient(), 5.0f, 0.95f);
             }
         } else if (tick < 125) {
             if (tick == 50) {
@@ -193,8 +193,8 @@ public class PyrrhonEntity extends DragonBossEntity {
             }
         } else {
             if (tick == 132) {
-                BossFx.sound(level, this.position(), ModSounds.DRAGON_ROAR.get(), 8.0f, 0.42f);
-                BossFx.sound(level, this.position(), SoundEvents.ENDER_DRAGON_GROWL, 5.0f, 0.5f);
+                // seit 4.0.5 sein eigenes Gebrüll (bis dahin das geteilte, mit dem Enderdrachen darunter)
+                BossFx.sound(level, this.position(), this.voice().roar(), 8.0f, 0.92f);
                 this.shake(level, 90, 0.9f, 35);
             }
             if (tick > 132) {
@@ -217,8 +217,7 @@ public class PyrrhonEntity extends DragonBossEntity {
     protected void tickDeathEffects(ServerLevel level, int tick) {
         Vec3 body = this.position().add(0, 3.0 * this.collapse(), 0);
         if (tick == 1) {
-            BossFx.sound(level, body, ModSounds.DRAGON_DEATH.get(), 8.0f, 0.4f);
-            BossFx.sound(level, body, SoundEvents.ENDER_DRAGON_GROWL, 5.0f, 0.4f);
+            BossFx.sound(level, body, this.voice().death(), 8.0f, 0.95f);
         }
         if (tick < 60) {
             BossFx.burst(level, ParticleTypes.FLAME, body, 6, 3.0, 0.05);
@@ -229,7 +228,7 @@ public class PyrrhonEntity extends DragonBossEntity {
                 BossFx.sound(level, p, SoundEvents.GENERIC_EXPLODE.value(), 2.0f, 0.9f);
             }
             if (tick == 30) {
-                BossFx.sound(level, body, ModSounds.DRAGON_HURT.get(), 6.0f, 0.4f);
+                BossFx.sound(level, body, this.voice().hurt(), 6.0f, 0.9f);
             }
         } else if (tick < 130) {
             BossFx.burst(level, ParticleTypes.LARGE_SMOKE, body.add(0, 1.5, 0), 4, 3.0, 0.04);

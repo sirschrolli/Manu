@@ -338,7 +338,7 @@ public final class FrostAttacks {
         public void tick(ServerLevel level, DragonBossEntity boss, LivingEntity target, int tick) {
             Vec3 mouth = boss.mouthPosition();
             if (tick == 0) {
-                BossFx.sound(level, boss.position(), ModSounds.DRAGON_ROAR.get(), 5.0f, 1.2f);
+                BossFx.sound(level, boss.position(), boss.voice().roar(), 5.0f, 1.3f);
             }
             if (tick < WINDUP) {
                 // Kälte sammelt sich im Maul

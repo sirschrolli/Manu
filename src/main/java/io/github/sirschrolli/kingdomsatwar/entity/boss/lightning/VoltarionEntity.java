@@ -247,7 +247,7 @@ public class VoltarionEntity extends DragonBossEntity {
                 BossFx.sound(level, this.position(), SoundEvents.LIGHTNING_BOLT_IMPACT, 1.5f, 1.5f);
             }
         } else if (tick == 132) {
-            BossFx.sound(level, this.position(), ModSounds.DRAGON_ROAR.get(), 8.0f, 0.7f);
+            BossFx.sound(level, this.position(), this.voice().roar(), 8.0f, 0.95f);
             BossFx.sound(level, this.position(), SoundEvents.LIGHTNING_BOLT_THUNDER, 6.0f, 0.8f);
             this.shake(level, 90, 0.9f, 30);
             Vec3 mouth = this.mouthPosition();
@@ -268,7 +268,7 @@ public class VoltarionEntity extends DragonBossEntity {
             }
         }
         if (tick == 20) {
-            BossFx.sound(level, this.position(), ModSounds.DRAGON_ROAR.get(), 6.0f, 0.8f);
+            BossFx.sound(level, this.position(), this.voice().roar(), 6.0f, 1.05f);
         }
         if (tick == 58) {
             LightningAttacks.visualBolt(level, this.position());
@@ -284,7 +284,7 @@ public class VoltarionEntity extends DragonBossEntity {
     protected void tickDeathEffects(ServerLevel level, int tick) {
         Vec3 body = this.position().add(0, 3.0 * this.collapse(), 0);
         if (tick == 1) {
-            BossFx.sound(level, body, ModSounds.DRAGON_DEATH.get(), 8.0f, 0.7f);
+            BossFx.sound(level, body, this.voice().death(), 8.0f, 0.95f);
             BossFx.sound(level, body, SoundEvents.LIGHTNING_BOLT_THUNDER, 5.0f, 0.6f);
         }
         if (tick < 130) {
@@ -297,7 +297,7 @@ public class VoltarionEntity extends DragonBossEntity {
                 LightningAttacks.visualBolt(level, new Vec3(x, this.groundY(x, z), z));
             }
             if (tick == 30) {
-                BossFx.sound(level, body, ModSounds.DRAGON_HURT.get(), 6.0f, 0.7f);
+                BossFx.sound(level, body, this.voice().hurt(), 6.0f, 0.9f);
             }
         } else if (tick == 160) {
             for (int i = 0; i < 3; i++) {

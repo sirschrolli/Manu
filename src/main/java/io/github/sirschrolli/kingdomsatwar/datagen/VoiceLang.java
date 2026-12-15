@@ -88,6 +88,21 @@ final class VoiceLang {
                     "Wet boots stomp", "Nasse Stiefel stapfen"},
             {"umbrer", "Umbrer", "Umbrer", "Umbrer whispers", "Umbrer flüstert", "", ""},
             {"goblin", "Goblin", "Goblin", "Goblin chatters", "Goblin schnattert", "", ""},
+            // seit 4.0.5: die Drachen nach ihrem Element (Schritt und Schwingen bleiben die gemeinsamen)
+            {"fire_dragon", "Fire Dragon", "Feuerdrache", "Fire Dragon growls", "Feuerdrache knurrt", "", ""},
+            {"ice_dragon", "Ice Dragon", "Eisdrache", "Ice Dragon hisses", "Eisdrache faucht", "", ""},
+            {"lightning_dragon", "Lightning Dragon", "Blitzdrache", "Lightning Dragon growls", "Blitzdrache knurrt", "", ""},
+            {"nature_dragon", "Nature Dragon", "Naturdrache", "Nature Dragon rumbles", "Naturdrache brummt", "", ""},
+            {"earth_dragon", "Earth Dragon", "Erddrache", "Earth Dragon growls", "Erddrache grollt", "", ""},
+            {"water_dragon", "Water Dragon", "Wasserdrache", "Water Dragon gurgles", "Wasserdrache gurgelt", "", ""},
+            {"shadow_dragon", "Nyxar", "Nyxar", "Nyxar breathes", "Nyxar haucht", "", ""},
+    };
+
+    /** Die Drachen brüllen (seit 4.0.5): name, Name (en), Name (de). */
+    private static final String[][] BRUELLEN = {
+            {"fire_dragon", "Fire Dragon", "Feuerdrache"}, {"ice_dragon", "Ice Dragon", "Eisdrache"},
+            {"lightning_dragon", "Lightning Dragon", "Blitzdrache"}, {"nature_dragon", "Nature Dragon", "Naturdrache"},
+            {"earth_dragon", "Earth Dragon", "Erddrache"}, {"water_dragon", "Water Dragon", "Wasserdrache"}, {"shadow_dragon", "Nyxar", "Nyxar"},
     };
 
     /** Wer außerdem zustimmt und ablehnt (seit 4.0.4): name, Name (en), Name (de). */
@@ -126,5 +141,9 @@ final class VoiceLang {
         text.add("subtitles.kingdomsatwar.entity.village_ghost.ambient", "Ghost sighs", "Geist seufzt");
         text.add("subtitles.kingdomsatwar.entity.mirror_image.hurt", "Mirror Image cracks", "Spiegelbild bekommt einen Riss");
         text.add("subtitles.kingdomsatwar.entity.mirror_image.death", "Mirror Image shatters", "Spiegelbild zerspringt");
+        // 4.0.5
+        for (String[] b : BRUELLEN) {
+            text.add("subtitles.kingdomsatwar.entity." + b[0] + ".roar", b[1] + " roars", b[2] + " brüllt");
+        }
     }
 }

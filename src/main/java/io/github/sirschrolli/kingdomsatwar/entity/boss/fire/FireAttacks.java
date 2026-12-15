@@ -8,7 +8,6 @@ import io.github.sirschrolli.kingdomsatwar.entity.boss.DragonBossEntity;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModParticles;
-import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -109,7 +108,7 @@ public final class FireAttacks {
         @Override
         public void tick(ServerLevel level, DragonBossEntity boss, LivingEntity target, int tick) {
             if (tick == 4) {
-                BossFx.sound(level, boss.position(), ModSounds.DRAGON_ROAR.get(), 6.0f, 0.55f);
+                BossFx.sound(level, boss.position(), boss.voice().roar(), 6.0f, 1.07f);
                 boss.shake(level, 50, 0.25f, 20);
             }
             float grow = Mth.clamp(tick / 24.0f, 0.0f, 1.0f);
@@ -276,7 +275,7 @@ public final class FireAttacks {
         public void tick(ServerLevel level, DragonBossEntity boss, LivingEntity target, int tick) {
             if (tick == IMPACT) {
                 BossFx.sound(level, boss.position(), SoundEvents.GENERIC_EXPLODE.value(), 4.0f, 0.5f);
-                BossFx.sound(level, boss.position(), ModSounds.DRAGON_ROAR.get(), 5.0f, 0.7f);
+                BossFx.sound(level, boss.position(), boss.voice().roar(), 5.0f, 1.14f);
                 boss.shake(level, 60, 0.6f, 25);
                 BossFx.groundDust(level, boss.position(), 6.0, 80);
                 int n = count(boss);

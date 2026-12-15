@@ -239,8 +239,8 @@ public class NyxarEntity extends DragonBossEntity {
             return;
         }
         if (tick == FORM_TICK) {
-            BossFx.sound(level, c, SoundEvents.WARDEN_ROAR, 8.0f, 0.55f);
-            BossFx.sound(level, c, ModSounds.DRAGON_ROAR.get(), 8.0f, 0.5f);
+            // seit 4.0.5 sein eigenes, hohles Gebrüll (bis dahin das geteilte, mit dem Wärter darunter)
+            BossFx.sound(level, c, this.voice().roar(), 8.0f, 0.9f);
             BossFx.burst(level, ParticleTypes.SCULK_SOUL, c.add(0, 4, 0), 160, 6.0, 0.4);
             BossFx.burst(level, ModParticles.BOSS_SHADOW.get(), c.add(0, 3, 0), 60, 5.0, 0.15);
             this.shake(level, 90, 1.1f, 30);
@@ -253,7 +253,7 @@ public class NyxarEntity extends DragonBossEntity {
                 BossFx.burst(level, ParticleTypes.SCULK_SOUL, this.position().add(0, 4, 0), 4, 3.5, 0.08);
             }
         } else if (tick == 168) {
-            BossFx.sound(level, this.position(), ModSounds.DRAGON_ROAR.get(), 8.0f, 0.45f);
+            BossFx.sound(level, this.position(), this.voice().roar(), 8.0f, 0.97f);
             this.shake(level, 90, 0.8f, 30);
             BossFx.ring(level, ModParticles.BOSS_SHADOW.get(), c.add(0, 0.3, 0), 10.0, 40, 0.1);
         }
@@ -278,8 +278,7 @@ public class NyxarEntity extends DragonBossEntity {
     protected void tickDeathEffects(ServerLevel level, int tick) {
         Vec3 body = this.position().add(0, 3.0 * this.collapse(), 0);
         if (tick == 1) {
-            BossFx.sound(level, body, ModSounds.DRAGON_DEATH.get(), 8.0f, 0.55f);
-            BossFx.sound(level, body, SoundEvents.WARDEN_DEATH, 6.0f, 0.6f);
+            BossFx.sound(level, body, this.voice().death(), 8.0f, 0.95f);
         }
         if (tick < 130) {
             if (tick % 2 == 0) {
@@ -290,7 +289,7 @@ public class NyxarEntity extends DragonBossEntity {
                         (this.random.nextDouble() - 0.5) * 8), 12, 1.0, 0.08);
             }
             if (tick == 30 || tick == 90) {
-                BossFx.sound(level, body, ModSounds.DRAGON_HURT.get(), 6.0f, 0.6f);
+                BossFx.sound(level, body, this.voice().hurt(), 6.0f, 0.9f);
             }
         } else if (tick == 160) {
             level.sendParticles(net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.FLASH, 0xFFF0E0FF),

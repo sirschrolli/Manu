@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.trade;
 
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import io.github.sirschrolli.kingdomsatwar.registry.Trade;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,6 +13,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -240,6 +242,22 @@ public class CaravanLeader extends PathfinderMob {
         this.pack.clear();
         level.sendParticles(ParticleTypes.POOF, this.getX(), this.getY(0.5), this.getZ(), 5, 0.3, 0.4, 0.3, 0.01);
         this.discard();
+    }
+
+    /** Seit 4.0.5 die Männerstimme der Menschen (bis dahin das „Uff“ des Spielers). */
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return ModSounds.HUMAN_MALE.hurt().get();
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return ModSounds.HUMAN_MALE.death().get();
+    }
+
+    @Override
+    public float getVoicePitch() {
+        return 0.94f + ((this.getUUID().hashCode() & 0xff) / 255.0f) * 0.12f;
     }
 
     @Override

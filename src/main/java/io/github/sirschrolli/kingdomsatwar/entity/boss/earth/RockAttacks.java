@@ -6,7 +6,6 @@ import io.github.sirschrolli.kingdomsatwar.entity.boss.BossFx;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.DragonBossEntity;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
-import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -90,7 +89,7 @@ public final class RockAttacks {
             int count = 2 + boss.getPhase();
             if (tick == 16) {
                 BossFx.sound(level, boss.position(), SoundEvents.GENERIC_EXPLODE.value(), 4.0f, 0.45f);
-                BossFx.sound(level, boss.position(), ModSounds.DRAGON_ROAR.get(), 4.0f, 0.6f);
+                BossFx.sound(level, boss.position(), boss.voice().roar(), 4.0f, 1.1f);
                 boss.shake(level, 50, 0.5f, 18);
                 List<LivingEntity> enemies = boss.enemiesAround(BossFx.arena(boss), DragonBossEntity.ARENA_RADIUS + 6.0, 40);
                 for (int i = 0; i < count; i++) {

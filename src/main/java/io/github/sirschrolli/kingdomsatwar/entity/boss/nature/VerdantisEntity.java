@@ -215,8 +215,8 @@ public class VerdantisEntity extends DragonBossEntity {
             }
         } else {
             if (tick == 142) {
-                BossFx.sound(level, this.position(), ModSounds.DRAGON_ROAR.get(), 8.0f, 0.55f);
-                BossFx.sound(level, this.position(), SoundEvents.ENDER_DRAGON_GROWL, 5.0f, 0.55f);
+                // seit 4.0.5 sein eigenes Gebrüll (bis dahin das geteilte, mit dem Enderdrachen darunter)
+                BossFx.sound(level, this.position(), this.voice().roar(), 8.0f, 0.95f);
                 BossFx.sound(level, this.position(), SoundEvents.SPORE_BLOSSOM_BREAK, 4.0f, 0.5f);
                 this.shake(level, 90, 0.85f, 30);
                 BossFx.burst(level, ModParticles.BOSS_SPORE.get(), this.position().add(0, 4, 0), 80, 6.0, 0.1);
@@ -255,7 +255,7 @@ public class VerdantisEntity extends DragonBossEntity {
             BossFx.sound(level, c, SoundEvents.ROOTED_DIRT_BREAK, 3.0f, 0.4f + tick * 0.004f);
         }
         if (tick == 30) {
-            BossFx.sound(level, c, ModSounds.DRAGON_AMBIENT.get(), 5.0f, 0.45f);
+            BossFx.sound(level, c, this.voice().ambient(), 5.0f, 0.95f);
         }
         if (tick >= 56 && tick % 6 == 2) {
             // eine Wurzelranke reißt
@@ -370,8 +370,7 @@ public class VerdantisEntity extends DragonBossEntity {
     protected void tickDeathEffects(ServerLevel level, int tick) {
         Vec3 body = this.position().add(0, 3.0 * this.collapse(), 0);
         if (tick == 1) {
-            BossFx.sound(level, body, ModSounds.DRAGON_DEATH.get(), 8.0f, 0.5f);
-            BossFx.sound(level, body, SoundEvents.ENDER_DRAGON_GROWL, 5.0f, 0.5f);
+            BossFx.sound(level, body, this.voice().death(), 8.0f, 0.95f);
         }
         if (tick < 60) {
             BossFx.burst(level, ParticleTypes.SPORE_BLOSSOM_AIR, body, 8, 3.5, 0.04);
@@ -381,7 +380,7 @@ public class VerdantisEntity extends DragonBossEntity {
                 BossFx.sound(level, body, SoundEvents.AZALEA_LEAVES_BREAK, 3.0f, 0.5f);
             }
             if (tick == 30) {
-                BossFx.sound(level, body, ModSounds.DRAGON_HURT.get(), 6.0f, 0.5f);
+                BossFx.sound(level, body, this.voice().hurt(), 6.0f, 0.9f);
             }
         } else if (tick < 140) {
             BossFx.burst(level, ParticleTypes.COMPOSTER, body.add(0, 1.5, 0), 4, 3.5, 0.02);

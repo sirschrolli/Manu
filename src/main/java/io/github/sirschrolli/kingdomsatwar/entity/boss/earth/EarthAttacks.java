@@ -115,7 +115,7 @@ public final class EarthAttacks {
             }
             BossFx.burst(level, ModParticles.BOSS_DUST.get(), c.add(0, 1, 0), 6, 3.5, 0.03);
             if (this.stageTick == 2) {
-                BossFx.sound(level, c, ModSounds.DRAGON_ROAR.get(), 5.0f, 0.5f);
+                BossFx.sound(level, c, boss.voice().roar(), 5.0f, 1.05f);
             }
             if (this.stageTick % 5 == 0) {
                 BossFx.sound(level, c, SoundEvents.GRAVEL_BREAK, 3.0f, 0.5f);
@@ -175,7 +175,7 @@ public final class EarthAttacks {
             boss.setPos(this.spot.x, this.spot.y - 8 + 8 * Math.min(1.0, u), this.spot.z);
             if (this.stageTick == 1) {
                 BossFx.sound(level, this.spot, SoundEvents.GENERIC_EXPLODE.value(), 5.0f, 0.5f);
-                BossFx.sound(level, this.spot, ModSounds.DRAGON_ROAR.get(), 6.0f, 0.5f);
+                BossFx.sound(level, this.spot, boss.voice().roar(), 6.0f, 1.05f);
                 boss.shake(level, 50, 1.0f, 18);
                 BossFx.burst(level, ParticleTypes.EXPLOSION, this.spot.add(0, 1, 0), 5, 3.0, 0.0);
                 BlockState ground = level.getBlockState(BlockPos.containing(this.spot.x, this.spot.y - 1, this.spot.z));
@@ -437,7 +437,7 @@ public final class EarthAttacks {
             Vec3 velocity = new Vec3(d.x / horizontal * speed, vy, d.z / horizontal * speed);
             BossProjectile.shoot(level, boss, BossProjectile.Kind.BOULDER, mouth, velocity, velocity.length(), this.damage);
             BossFx.sound(level, mouth, SoundEvents.STONE_BREAK, 3.0f, 0.4f);
-            BossFx.sound(level, mouth, SoundEvents.RAVAGER_ATTACK, 2.0f, 0.5f);
+            BossFx.sound(level, mouth, boss.voice().hurt(), 1.6f, 1.15f);
         }
     }
 
@@ -474,7 +474,7 @@ public final class EarthAttacks {
         public void tick(ServerLevel level, DragonBossEntity boss, LivingEntity target, int tick) {
             Vec3 back = boss.bodyPoint(0, 5.0, 0);
             if (tick == 4) {
-                BossFx.sound(level, back, ModSounds.DRAGON_ROAR.get(), 6.0f, 0.45f);
+                BossFx.sound(level, back, boss.voice().roar(), 6.0f, 1.03f);
                 BossFx.sound(level, back, SoundEvents.AMETHYST_BLOCK_RESONATE, 4.0f, 0.5f);
             }
             if (tick < 40) {

@@ -37,13 +37,15 @@ final class VoiceGameTests {
             ModGameTests.TEST_FUNCTIONS.register("voices_wild", () -> VoiceGameTests::wild);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FOLK =
             ModGameTests.TEST_FUNCTIONS.register("voices_folk", () -> VoiceGameTests::folk);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DRAGONS =
+            ModGameTests.TEST_FUNCTIONS.register("voices_dragons", () -> VoiceGameTests::dragons);
 
     private VoiceGameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(OWN, WILD, FOLK)) {
+        for (var test : List.of(OWN, WILD, FOLK, DRAGONS)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 100, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -92,7 +94,47 @@ final class VoiceGameTests {
                 new Fall(ModEntities.SHADOW_ARCHIVIST, "shadow_archivist", false), new Fall(ModEntities.SHADE_STALKER, "shade_stalker", true),
                 new Fall(ModEntities.WAILING_SPIRIT, "wailing_spirit", true), new Fall(ModEntities.GHOST_CAPTAIN, "ghost_captain", false),
                 new Fall(ModEntities.UMBRER, "umbrer", true), new Fall(ModEntities.UMBRER_GUARD, "umbrer", true),
-                new Fall(ModEntities.GOBLIN_TRADER, "goblin", true), new Fall(ModEntities.MIRROR_IMAGE, "mirror_image", false)));
+                new Fall(ModEntities.GOBLIN_TRADER, "goblin", true), new Fall(ModEntities.MIRROR_IMAGE, "mirror_image", false),
+                // seit 4.0.5 auch der Karawanenführer, die Turnierritter und die Wanderer am Lagerfeuer
+                new Fall(io.github.sirschrolli.kingdomsatwar.registry.Trade.CARAVAN_LEADER, "human_male", false),
+                new Fall(io.github.sirschrolli.kingdomsatwar.registry.Tourneys.TOURNEY_KNIGHT, "soldier", false),
+                new Fall(ModEntities.WANDERER, mensch, true)));
+    }
+
+    /**
+     * Seit 4.0.5: Jeder Drache klingt nach seinem Element – die sechs Elementardrachen (Schmerz statt des „Uff“ des Spielers,
+     * Gebrüll; den Todesschrei spielt die Todesanimation, nicht schon der letzte Treffer), Nyxar mit der Stimme des Schattens und
+     * die eigenen Drachen des Spielers jeder Art (Schmerz, Tod, Gebrüll).
+     */
+    private static void dragons(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        try {
+            Method hurt = LivingEntity.class.getDeclaredMethod("getHurtSound", DamageSource.class);
+            Method death = LivingEntity.class.getDeclaredMethod("getDeathSound");
+            hurt.setAccessible(true);
+            death.setAccessible(true);
+            for (io.github.sirschrolli.kingdomsatwar.dragon.DragonType type : io.github.sirschrolli.kingdomsatwar.dragon.DragonType.values()) {
+                String voice = type.id() + "_dragon";
+                Entity boss = ModEntities.bossType(type).create(level, EntitySpawnReason.COMMAND);
+                helper.assertTrue(boss instanceof io.github.sirschrolli.kingdomsatwar.entity.boss.DragonBossEntity, "kein Drachenboss: " + type);
+                pruefe(helper, (SoundEvent) hurt.invoke(boss, level.damageSources().generic()), voice, "hurt");
+                helper.assertTrue(death.invoke(boss) == null, voice + ": der Boss schreit schon beim letzten Treffer");
+                pruefe(helper, ((io.github.sirschrolli.kingdomsatwar.entity.boss.DragonBossEntity) boss).voice().roar(), voice, "roar");
+                boss.discard();
+                Entity own = ModEntities.DRAGONS.get(type).get().create(level, EntitySpawnReason.COMMAND);
+                helper.assertTrue(own instanceof LivingEntity, "kein Drache: " + type);
+                pruefe(helper, (SoundEvent) hurt.invoke(own, level.damageSources().generic()), voice, "hurt");
+                pruefe(helper, (SoundEvent) death.invoke(own), voice, "death");
+                own.discard();
+            }
+            Entity nyxar = ModEntities.NYXAR.get().create(level, EntitySpawnReason.COMMAND);
+            pruefe(helper, (SoundEvent) hurt.invoke(nyxar, level.damageSources().generic()), "shadow_dragon", "hurt");
+            pruefe(helper, ((io.github.sirschrolli.kingdomsatwar.entity.boss.DragonBossEntity) nyxar).voice().roar(), "shadow_dragon", "roar");
+            nyxar.discard();
+        } catch (ReflectiveOperationException ex) {
+            helper.fail("Stimmen nicht prüfbar: " + ex);
+        }
+        helper.succeed();
     }
 
     private static void own(GameTestHelper helper) {

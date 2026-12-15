@@ -8,7 +8,6 @@ import io.github.sirschrolli.kingdomsatwar.entity.boss.BossProjectile;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.DragonBossEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.ModParticles;
-import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import io.github.sirschrolli.kingdomsatwar.world.TemporaryBlocks;
 import java.util.ArrayList;
 import java.util.List;
@@ -68,7 +67,7 @@ public final class IceAttacks {
         @Override
         public void tick(ServerLevel level, DragonBossEntity boss, LivingEntity target, int tick) {
             if (tick == 8) {
-                BossFx.sound(level, boss.position(), ModSounds.DRAGON_ROAR.get(), 6.0f, 0.55f);
+                BossFx.sound(level, boss.position(), boss.voice().roar(), 6.0f, 1.0f);
                 BossFx.sound(level, boss.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 4.0f, 0.5f);
                 boss.shake(level, 70, 0.3f, 25);
             }
@@ -226,7 +225,7 @@ public final class IceAttacks {
         public void tick(ServerLevel level, DragonBossEntity boss, LivingEntity target, int tick) {
             Vec3 c = boss.position();
             if (tick == 6) {
-                BossFx.sound(level, c, ModSounds.DRAGON_ROAR.get(), 5.0f, 0.6f);
+                BossFx.sound(level, c, boss.voice().roar(), 5.0f, 1.03f);
             }
             if (tick < 16 || tick > 92) {
                 return;

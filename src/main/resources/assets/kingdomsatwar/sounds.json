@@ -4979,27 +4979,6 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.distortling.hurt"
   },
-  "entity.dragon.ambient": {
-    "sounds": [
-      {
-        "name": "kingdomsatwar:entity/dragon/ambient1",
-        "attenuation_distance": 32
-      },
-      {
-        "name": "kingdomsatwar:entity/dragon/ambient2",
-        "attenuation_distance": 32
-      },
-      {
-        "name": "kingdomsatwar:entity/dragon/ambient3",
-        "attenuation_distance": 32
-      },
-      {
-        "name": "kingdomsatwar:entity/dragon/ambient4",
-        "attenuation_distance": 32
-      }
-    ],
-    "subtitle": "subtitles.kingdomsatwar.entity.dragon.ambient"
-  },
   "entity.dragon.baby_ambient": {
     "sounds": [
       {
@@ -5140,19 +5119,6 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.dragon.breath.water"
   },
-  "entity.dragon.death": {
-    "sounds": [
-      {
-        "name": "kingdomsatwar:entity/dragon/death1",
-        "attenuation_distance": 64
-      },
-      {
-        "name": "kingdomsatwar:entity/dragon/death2",
-        "attenuation_distance": 64
-      }
-    ],
-    "subtitle": "subtitles.kingdomsatwar.entity.dragon.death"
-  },
   "entity.dragon.eat": {
     "sounds": [
       {
@@ -5199,48 +5165,6 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.dragon.grow"
-  },
-  "entity.dragon.hurt": {
-    "sounds": [
-      {
-        "name": "kingdomsatwar:entity/dragon/hurt1",
-        "attenuation_distance": 32
-      },
-      {
-        "name": "kingdomsatwar:entity/dragon/hurt2",
-        "attenuation_distance": 32
-      },
-      {
-        "name": "kingdomsatwar:entity/dragon/hurt3",
-        "attenuation_distance": 32
-      },
-      {
-        "name": "kingdomsatwar:entity/dragon/hurt4",
-        "attenuation_distance": 32
-      }
-    ],
-    "subtitle": "subtitles.kingdomsatwar.entity.dragon.hurt"
-  },
-  "entity.dragon.roar": {
-    "sounds": [
-      {
-        "name": "kingdomsatwar:entity/dragon/roar1",
-        "attenuation_distance": 96
-      },
-      {
-        "name": "kingdomsatwar:entity/dragon/roar2",
-        "attenuation_distance": 96
-      },
-      {
-        "name": "kingdomsatwar:entity/dragon/roar3",
-        "attenuation_distance": 96
-      },
-      {
-        "name": "kingdomsatwar:entity/dragon/roar4",
-        "attenuation_distance": 96
-      }
-    ],
-    "subtitle": "subtitles.kingdomsatwar.entity.dragon.roar"
   },
   "entity.dragon.step": {
     "sounds": [
@@ -5338,6 +5262,74 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.dungeon_master.laugh"
+  },
+  "entity.earth_dragon.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dragon/earth_ambient1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/earth_ambient2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/earth_ambient3",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/earth_ambient4",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.earth_dragon.ambient"
+  },
+  "entity.earth_dragon.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dragon/earth_death1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/earth_death2",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.earth_dragon.death"
+  },
+  "entity.earth_dragon.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dragon/earth_hurt1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/earth_hurt2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/earth_hurt3",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.earth_dragon.hurt"
+  },
+  "entity.earth_dragon.roar": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dragon/earth_roar1",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/earth_roar2",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/earth_roar3",
+        "attenuation_distance": 96
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.earth_dragon.roar"
   },
   "entity.ember_salamander.ambient": {
     "sounds": [
@@ -5626,6 +5618,74 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.fairy.hurt"
+  },
+  "entity.fire_dragon.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dragon/fire_ambient1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/fire_ambient2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/fire_ambient3",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/fire_ambient4",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.fire_dragon.ambient"
+  },
+  "entity.fire_dragon.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dragon/fire_death1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/fire_death2",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.fire_dragon.death"
+  },
+  "entity.fire_dragon.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dragon/fire_hurt1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/fire_hurt2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/fire_hurt3",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.fire_dragon.hurt"
+  },
+  "entity.fire_dragon.roar": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dragon/fire_roar1",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/fire_roar2",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/fire_roar3",
+        "attenuation_distance": 96
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.fire_dragon.roar"
   },
   "entity.flamingo.call": {
     "sounds": [
@@ -7531,6 +7591,74 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.ice_chunk.shatter"
   },
+  "entity.ice_dragon.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dragon/ice_ambient1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/ice_ambient2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/ice_ambient3",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/ice_ambient4",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.ice_dragon.ambient"
+  },
+  "entity.ice_dragon.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dragon/ice_death1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/ice_death2",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.ice_dragon.death"
+  },
+  "entity.ice_dragon.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dragon/ice_hurt1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/ice_hurt2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/ice_hurt3",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.ice_dragon.hurt"
+  },
+  "entity.ice_dragon.roar": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dragon/ice_roar1",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/ice_roar2",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/ice_roar3",
+        "attenuation_distance": 96
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.ice_dragon.roar"
+  },
   "entity.ice_spider.ambient": {
     "sounds": [
       {
@@ -8274,6 +8402,74 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.kraken.whirl"
+  },
+  "entity.lightning_dragon.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dragon/lightning_ambient1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/lightning_ambient2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/lightning_ambient3",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/lightning_ambient4",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.lightning_dragon.ambient"
+  },
+  "entity.lightning_dragon.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dragon/lightning_death1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/lightning_death2",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.lightning_dragon.death"
+  },
+  "entity.lightning_dragon.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dragon/lightning_hurt1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/lightning_hurt2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/lightning_hurt3",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.lightning_dragon.hurt"
+  },
+  "entity.lightning_dragon.roar": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dragon/lightning_roar1",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/lightning_roar2",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/lightning_roar3",
+        "attenuation_distance": 96
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.lightning_dragon.roar"
   },
   "entity.lindworm.ambient": {
     "sounds": [
@@ -9708,6 +9904,74 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.mycelium_mother.step"
+  },
+  "entity.nature_dragon.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dragon/nature_ambient1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/nature_ambient2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/nature_ambient3",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/nature_ambient4",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.nature_dragon.ambient"
+  },
+  "entity.nature_dragon.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dragon/nature_death1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/nature_death2",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.nature_dragon.death"
+  },
+  "entity.nature_dragon.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dragon/nature_hurt1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/nature_hurt2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/nature_hurt3",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.nature_dragon.hurt"
+  },
+  "entity.nature_dragon.roar": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dragon/nature_roar1",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/nature_roar2",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/nature_roar3",
+        "attenuation_distance": 96
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.nature_dragon.roar"
   },
   "entity.necromancer.ambient": {
     "sounds": [
@@ -12446,6 +12710,74 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.shadow_archivist.hurt"
+  },
+  "entity.shadow_dragon.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dragon/shadow_ambient1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/shadow_ambient2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/shadow_ambient3",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/shadow_ambient4",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.shadow_dragon.ambient"
+  },
+  "entity.shadow_dragon.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dragon/shadow_death1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/shadow_death2",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.shadow_dragon.death"
+  },
+  "entity.shadow_dragon.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dragon/shadow_hurt1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/shadow_hurt2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/shadow_hurt3",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.shadow_dragon.hurt"
+  },
+  "entity.shadow_dragon.roar": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dragon/shadow_roar1",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/shadow_roar2",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/shadow_roar3",
+        "attenuation_distance": 96
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.shadow_dragon.roar"
   },
   "entity.shard_warden.ambient": {
     "sounds": [
@@ -15659,6 +15991,74 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.warden_shard.hit"
+  },
+  "entity.water_dragon.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dragon/water_ambient1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/water_ambient2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/water_ambient3",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/water_ambient4",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.water_dragon.ambient"
+  },
+  "entity.water_dragon.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dragon/water_death1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/water_death2",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.water_dragon.death"
+  },
+  "entity.water_dragon.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dragon/water_hurt1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/water_hurt2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/water_hurt3",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.water_dragon.hurt"
+  },
+  "entity.water_dragon.roar": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dragon/water_roar1",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/water_roar2",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "kingdomsatwar:entity/dragon/water_roar3",
+        "attenuation_distance": 96
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.water_dragon.roar"
   },
   "entity.web_weaver.ambient": {
     "sounds": [

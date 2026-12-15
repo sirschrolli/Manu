@@ -9,7 +9,6 @@ import io.github.sirschrolli.kingdomsatwar.entity.boss.DragonBossEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.ModParticles;
-import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import io.github.sirschrolli.kingdomsatwar.world.TemporaryBlocks;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -80,7 +79,7 @@ public final class NatureAttacks {
         @Override
         public void tick(ServerLevel level, DragonBossEntity boss, LivingEntity target, int tick) {
             if (tick == 4) {
-                BossFx.sound(level, boss.position(), ModSounds.DRAGON_ROAR.get(), 5.0f, 0.7f);
+                BossFx.sound(level, boss.position(), boss.voice().roar(), 5.0f, 1.08f);
             }
             if (tick == 22) {
                 BossFx.sound(level, boss.position(), SoundEvents.ROOTED_DIRT_BREAK, 4.0f, 0.5f);
@@ -320,7 +319,7 @@ public final class NatureAttacks {
         @Override
         public void tick(ServerLevel level, DragonBossEntity boss, LivingEntity target, int tick) {
             if (tick == 6) {
-                BossFx.sound(level, boss.position(), ModSounds.DRAGON_ROAR.get(), 6.0f, 0.65f);
+                BossFx.sound(level, boss.position(), boss.voice().roar(), 6.0f, 1.05f);
             }
             if (tick < 16 || tick > 88 || tick % 3 != 0) {
                 return;
@@ -478,11 +477,11 @@ public final class NatureAttacks {
             Vec3 chest = boss.bodyPoint(0, 3.5, 2);
             if (tick == 4) {
                 BossFx.sound(level, chest, SoundEvents.BEACON_POWER_SELECT, 3.0f, 0.6f);
-                BossFx.sound(level, chest, ModSounds.DRAGON_AMBIENT.get(), 5.0f, 0.6f);
+                BossFx.sound(level, chest, boss.voice().ambient(), 5.0f, 1.03f);
             }
             if (this.damageTaken > boss.getMaxHealth() * 0.07f && tick < CHANNEL) {
                 // unterbrochen: die Hüterin taumelt
-                BossFx.sound(level, chest, ModSounds.DRAGON_HURT.get(), 6.0f, 0.5f);
+                BossFx.sound(level, chest, boss.voice().hurt(), 6.0f, 0.98f);
                 BossFx.sound(level, chest, SoundEvents.AZALEA_LEAVES_BREAK, 3.0f, 0.5f);
                 BossFx.burst(level, ParticleTypes.SMOKE, chest, 30, 2.0, 0.05);
                 boss.finishAttack(level);
@@ -522,7 +521,7 @@ public final class NatureAttacks {
                         level.sendParticles(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 8, 0.2, 0.2, 0.2, 0.01);
                     }
                 }
-                BossFx.sound(level, chest, ModSounds.DRAGON_ROAR.get(), 6.0f, 0.6f);
+                BossFx.sound(level, chest, boss.voice().roar(), 6.0f, 1.03f);
                 BossFx.burst(level, ParticleTypes.HAPPY_VILLAGER, chest, 40, 3.0, 0.1);
             }
             this.lastHealth = boss.getHealth();

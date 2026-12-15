@@ -8,7 +8,6 @@ import io.github.sirschrolli.kingdomsatwar.entity.boss.DragonBossEntity;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModParticles;
-import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -250,7 +249,7 @@ public final class GroveAttacks {
             Vec3 end = this.end(boss, mouth);
             if (t == 0) {
                 BossFx.sound(level, mouth, SoundEvents.BEACON_ACTIVATE, 5.0f, 0.8f);
-                BossFx.sound(level, mouth, ModSounds.DRAGON_ROAR.get(), 4.0f, 1.1f);
+                BossFx.sound(level, mouth, boss.voice().roar(), 4.0f, 1.25f);
             }
             float width = t < 4 ? (t + 1) / 4.0f : t > BEAM - 5 ? (BEAM - t) / 5.0f : 1.0f;
             // ein dicker, gleißender Strahl: heller Kern, goldener Mantel, Funken drumherum

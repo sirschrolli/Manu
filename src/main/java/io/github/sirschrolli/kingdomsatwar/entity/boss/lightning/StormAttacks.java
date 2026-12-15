@@ -424,7 +424,7 @@ public final class StormAttacks {
                     this.lines.add(new GridLine(new Vec3(a.x, center.y, a.z), new Vec3(b.x, center.y, b.z), tick));
                 }
                 BossFx.sound(level, center, SoundEvents.BEACON_ACTIVATE, 4.0f, 1.6f);
-                BossFx.sound(level, boss.position(), ModSounds.DRAGON_ROAR.get(), 5.0f, 1.1f);
+                BossFx.sound(level, boss.position(), boss.voice().roar(), 5.0f, 1.2f);
             }
             for (GridLine line : this.lines) {
                 int age = tick - line.born();

@@ -362,7 +362,7 @@ public class ThalassaEntity extends DragonBossEntity {
                 BossFx.sound(level, c, SoundEvents.CONDUIT_AMBIENT, 3.0f, 0.5f);
             }
             if (tick == 40) {
-                BossFx.sound(level, c, ModSounds.DRAGON_AMBIENT.get(), 5.0f, 0.5f);
+                BossFx.sound(level, c, this.voice().ambient(), 5.0f, 0.95f);
             }
             return;
         }
@@ -378,7 +378,8 @@ public class ThalassaEntity extends DragonBossEntity {
                 DragonBossEntity.pushAway(e, c, 1.3, 0.6);
             }
         } else if (tick == 132) {
-            BossFx.sound(level, this.position(), ModSounds.DRAGON_ROAR.get(), 8.0f, 0.55f);
+            // seit 4.0.5 ihr eigenes Gebrüll (bis dahin das geteilte)
+            BossFx.sound(level, this.position(), this.voice().roar(), 8.0f, 0.95f);
             BossFx.sound(level, this.position(), SoundEvents.ELDER_GUARDIAN_CURSE, 3.0f, 0.6f);
             this.shake(level, 90, 0.9f, 30);
             Vec3 mouth = this.mouthPosition();
@@ -407,8 +408,7 @@ public class ThalassaEntity extends DragonBossEntity {
     protected void tickDeathEffects(ServerLevel level, int tick) {
         Vec3 body = this.position().add(0, 1.5, 0);
         if (tick == 1) {
-            BossFx.sound(level, body, ModSounds.DRAGON_DEATH.get(), 8.0f, 0.6f);
-            BossFx.sound(level, body, SoundEvents.ELDER_GUARDIAN_DEATH, 4.0f, 0.6f);
+            BossFx.sound(level, body, this.voice().death(), 8.0f, 0.95f);
         }
         if (tick < 50) {
             level.sendParticles(ParticleTypes.SPLASH, body.x, body.y + 2, body.z, 12, 2.5, 0.5, 2.5, 0.3);

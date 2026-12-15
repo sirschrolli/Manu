@@ -5,11 +5,9 @@ import io.github.sirschrolli.kingdomsatwar.entity.boss.BossAttack;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.BossFx;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.BossProjectile;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.DragonBossEntity;
-import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -54,8 +52,7 @@ public final class MeteorRain extends BossAttack {
     @Override
     public void tick(ServerLevel level, DragonBossEntity boss, LivingEntity target, int tick) {
         if (tick == 8) {
-            BossFx.sound(level, boss.position(), ModSounds.DRAGON_ROAR.get(), 6.0f, 0.4f);
-            BossFx.sound(level, boss.position(), SoundEvents.ENDER_DRAGON_GROWL, 4.0f, 0.5f);
+            BossFx.sound(level, boss.position(), boss.voice().roar(), 6.0f, 0.97f);
             boss.shake(level, 70, 0.4f, 30);
         }
         if (tick < 18 || tick > 96 || tick % 5 != 0) {

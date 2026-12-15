@@ -17,11 +17,8 @@ public final class ModSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, KingdomsAtWar.MODID);
 
     // ---------------------------------------------------------------- Drachen
-    public static final DeferredHolder<SoundEvent, SoundEvent> DRAGON_AMBIENT = register("entity.dragon.ambient");
+    // (Ruhe, Schmerz, Tod und Gebrüll seit 4.0.5 nach dem Element, siehe DRAGON_VOICES; der Schlüpfling zirpt für alle)
     public static final DeferredHolder<SoundEvent, SoundEvent> DRAGON_BABY_AMBIENT = register("entity.dragon.baby_ambient");
-    public static final DeferredHolder<SoundEvent, SoundEvent> DRAGON_HURT = register("entity.dragon.hurt");
-    public static final DeferredHolder<SoundEvent, SoundEvent> DRAGON_DEATH = register("entity.dragon.death");
-    public static final DeferredHolder<SoundEvent, SoundEvent> DRAGON_ROAR = register("entity.dragon.roar");
     public static final DeferredHolder<SoundEvent, SoundEvent> DRAGON_FLAP = register("entity.dragon.flap");
     public static final DeferredHolder<SoundEvent, SoundEvent> DRAGON_STEP = register("entity.dragon.step");
     public static final DeferredHolder<SoundEvent, SoundEvent> DRAGON_EAT = register("entity.dragon.eat");
@@ -887,6 +884,47 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> GOBLIN_NO = register("entity.goblin.no");
     public static final DeferredHolder<SoundEvent, SoundEvent> MIRROR_IMAGE_HURT = register("entity.mirror_image.hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> MIRROR_IMAGE_DEATH = register("entity.mirror_image.death");
+
+    // ---------------------------------------------------------------- Drachen nach Element (4.0.5)
+    /**
+     * Die Stimme eines Drachen nach seinem Element: Ruhe, Schmerz, Tod und das Gebrüll („entity.&lt;element&gt;_dragon.*“) – für
+     * die Elementardrachen wie für die eigenen Drachen des Spielers; Nyxar hat die Stimme des Schattens.
+     */
+    public record DragonVoice(Voice voice, DeferredHolder<SoundEvent, SoundEvent> roarEvent) {
+        public SoundEvent ambient() {
+            return this.voice.ambient().get();
+        }
+
+        public SoundEvent hurt() {
+            return this.voice.hurt().get();
+        }
+
+        public SoundEvent death() {
+            return this.voice.death().get();
+        }
+
+        public SoundEvent roar() {
+            return this.roarEvent.get();
+        }
+    }
+
+    public static final Map<DragonType, DragonVoice> DRAGON_VOICES = new EnumMap<>(DragonType.class);
+    public static final DragonVoice SHADOW_DRAGON = dragonVoice("shadow");
+
+    static {
+        for (DragonType type : DragonType.values()) {
+            DRAGON_VOICES.put(type, dragonVoice(type.id()));
+        }
+    }
+
+    /** Die Stimme eines Drachen dieses Elements (ohne Element: die des Schattens, Nyxar). */
+    public static DragonVoice dragon(@org.jspecify.annotations.Nullable DragonType type) {
+        return type == null ? SHADOW_DRAGON : DRAGON_VOICES.get(type);
+    }
+
+    private static DragonVoice dragonVoice(String element) {
+        return new DragonVoice(voice(element + "_dragon", false), register("entity." + element + "_dragon.roar"));
+    }
 
     /** Die Stimme eines Menschen: eine Frauen- oder eine Männerstimme (seit 4.0.4). */
     public static Voice human(boolean feminine) {

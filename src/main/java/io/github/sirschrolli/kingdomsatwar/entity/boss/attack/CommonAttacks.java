@@ -58,7 +58,7 @@ public final class CommonAttacks {
         @Override
         public void tick(ServerLevel level, DragonBossEntity boss, LivingEntity target, int tick) {
             if (tick == 6) {
-                BossFx.sound(level, boss.mouthPosition(), ModSounds.DRAGON_ROAR.get(), 1.6f, 0.8f);
+                BossFx.sound(level, boss.mouthPosition(), boss.voice().roar(), 1.6f, 1.1f);
             }
             if (tick == 12) {
                 Vec3 mouth = boss.mouthPosition();
@@ -255,8 +255,7 @@ public final class CommonAttacks {
         @Override
         public void tick(ServerLevel level, DragonBossEntity boss, LivingEntity target, int tick) {
             if (tick == 12) {
-                BossFx.sound(level, boss.position(), ModSounds.DRAGON_ROAR.get(), 6.0f, 0.45f);
-                BossFx.sound(level, boss.position(), SoundEvents.ENDER_DRAGON_GROWL, 4.0f, 0.6f);
+                BossFx.sound(level, boss.position(), boss.voice().roar(), 6.0f, 0.95f);
                 boss.shake(level, 50, 0.45f, 25);
                 for (LivingEntity e : boss.enemiesAround(boss.position(), this.radius, 10)) {
                     e.addEffect(BossEffects.debuff(MobEffects.SLOWNESS, 50, 1), boss);

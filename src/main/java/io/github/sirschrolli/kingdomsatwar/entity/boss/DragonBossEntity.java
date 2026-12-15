@@ -27,6 +27,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
@@ -95,6 +96,8 @@ public abstract class DragonBossEntity extends Mob implements Enemy, ElementalBo
     /** Drachenart des Bosses – {@code null} bei Nyxar, dem Schattendrachen (keine der sechs Arten). */
     protected final @Nullable DragonType element;
     protected final BossPart[] parts;
+    /** Wann er zuletzt vor Schmerz schrie (nicht bei jedem Treffer eines ganzen Heeres). */
+    private int lastHurtSound = -100;
     private final List<BossAttack> attacks = new ArrayList<>();
     private final ServerBossEvent bossEvent;
     private final Set<ServerPlayer> barPlayers = new HashSet<>();
@@ -231,6 +234,36 @@ public abstract class DragonBossEntity extends Mob implements Enemy, ElementalBo
     @Override
     protected float getSoundVolume() {
         return 3.0f;
+    }
+
+    /** Seit 4.0.5 die Stimme seines Elements (Nyxar: die des Schattens) – bis dahin teilten sich alle eine. */
+    public io.github.sirschrolli.kingdomsatwar.registry.ModSounds.DragonVoice voice() {
+        return io.github.sirschrolli.kingdomsatwar.registry.ModSounds.dragon(this.element);
+    }
+
+    /** Ein Schmerzensschrei seines Elements (bis 4.0.4 das „Uff“ des Spielers) – höchstens alle anderthalb Sekunden. */
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return this.voice().hurt();
+    }
+
+    @Override
+    protected void playHurtSound(DamageSource source) {
+        if (this.tickCount - this.lastHurtSound >= 30) {
+            this.lastHurtSound = this.tickCount;
+            super.playHurtSound(source);
+        }
+    }
+
+    /** Der Todesschrei kommt mit der Todesanimation ({@link #tickDeathEffects}), nicht schon beim letzten Treffer. */
+    @Override
+    protected @Nullable SoundEvent getDeathSound() {
+        return null;
+    }
+
+    @Override
+    public float getVoicePitch() {
+        return 0.95f + this.random.nextFloat() * 0.1f;
     }
 
     /** Kennung für Übersetzungen und Texturen, z. B. {@code fire} oder {@code shadow}. */
@@ -868,8 +901,8 @@ public abstract class DragonBossEntity extends Mob implements Enemy, ElementalBo
         }
         if (t == 12) {
             Vec3 feet = this.position();
-            BossFx.sound(level, feet, io.github.sirschrolli.kingdomsatwar.registry.ModSounds.DRAGON_ROAR.get(), 8.0f, 0.42f);
-            BossFx.sound(level, feet, net.minecraft.sounds.SoundEvents.ENDER_DRAGON_GROWL, 6.0f, 0.5f);
+            // seit 4.0.5 das Gebrüll seines Elements (statt des geteilten Gebrülls mit dem Enderdrachen darunter)
+            BossFx.sound(level, feet, this.voice().roar(), 8.0f, 0.92f);
             BossFx.sound(level, feet, net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE.value(), 3.0f, 0.5f);
             this.shake(level, 70.0, this.transitionPhase >= 3 ? 1.0f : 0.7f, 30);
             double radius = this.transitionPhase >= 3 ? 14.0 : 11.0;

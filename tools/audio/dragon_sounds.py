@@ -481,11 +481,8 @@ def egg_hatch(seed: int) -> np.ndarray:
 
 # Name: (Erzeuger, Varianten, Raum (Nachhall s, Anteil) oder None, Lautheit in LUFS)
 SYNTH = {
-    "ambient": (dragon_ambient, 4, (0.9, 0.12), -19.0),
+    # Ruhe, Schmerz, Tod und Gebrüll seit 4.0.5 nach dem Element in dragon_voices.py (dragon_roar braucht noch ambience.py)
     "baby_ambient": (dragon_baby_ambient, 4, (0.5, 0.1), -19.0),
-    "hurt": (dragon_hurt, 4, (0.8, 0.12), -15.0),
-    "death": (dragon_death, 2, (1.6, 0.2), -14.0),
-    "roar": (dragon_roar, 4, (1.8, 0.2), -13.0),
     "grow": (dragon_grow, 1, (1.2, 0.2), -16.0),
     "flap": (dragon_flap, 4, (0.5, 0.08), -18.0),
     "step": (dragon_step, 4, None, -20.0),
@@ -503,11 +500,7 @@ SYNTH = {
 
 # Ereignis: (Klänge, Reichweite in Blöcken)
 EVENTS = {
-    "entity.dragon.ambient": (["ambient"], 32),
     "entity.dragon.baby_ambient": (["baby_ambient"], 16),
-    "entity.dragon.hurt": (["hurt"], 32),
-    "entity.dragon.death": (["death"], 64),
-    "entity.dragon.roar": (["roar"], 96),
     "entity.dragon.grow": (["grow"], 24),
     "entity.dragon.flap": (["flap"], 48),
     "entity.dragon.step": (["step"], 24),

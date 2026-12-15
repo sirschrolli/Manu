@@ -224,7 +224,7 @@ public final class ShadowAttacks {
                 BossFx.burst(level, ParticleTypes.SCULK_SOUL, this.to.add(0, 3, 0), 80, 4.0, 0.2);
                 BossFx.burst(level, ModParticles.BOSS_SHADOW.get(), this.to.add(0, 2, 0), 30, 4.0, 0.05);
                 BossFx.sound(level, this.to, SoundEvents.WARDEN_EMERGE, 4.0f, 1.2f);
-                BossFx.sound(level, this.to, ModSounds.DRAGON_ROAR.get(), 5.0f, 0.75f);
+                BossFx.sound(level, this.to, boss.voice().roar(), 5.0f, 1.12f);
                 boss.shake(level, 30, 0.4f, 10);
                 return;
             }
@@ -428,7 +428,7 @@ public final class ShadowAttacks {
             if (tick < 24) {
                 BossFx.burst(level, ParticleTypes.SCULK_SOUL, body, 8, 4.0, 0.04);
                 if (tick == 4) {
-                    BossFx.sound(level, body, SoundEvents.WARDEN_ROAR, 6.0f, 0.5f);
+                    BossFx.sound(level, body, boss.voice().roar(), 6.0f, 0.92f);
                     boss.setEmpowered(true);
                 }
                 return;
@@ -646,7 +646,7 @@ public final class ShadowAttacks {
         public void tick(ServerLevel level, DragonBossEntity boss, LivingEntity target, int tick) {
             if (tick == 8) {
                 BossFx.sound(level, boss.position(), ModSounds.NYXAR_SHRIEK.get(), 7.0f, 0.5f);
-                BossFx.sound(level, boss.position(), SoundEvents.WARDEN_ROAR, 5.0f, 0.6f);
+                BossFx.sound(level, boss.position(), boss.voice().roar(), 5.0f, 1.0f);
                 boss.shake(level, 70, 0.35f, 25);
             }
             if (tick < 20 || tick > 106 || tick % 3 != 0) {
@@ -796,7 +796,7 @@ public final class ShadowAttacks {
                 }
                 if (!this.chained.isEmpty()) {
                     BossFx.sound(level, chest, SoundEvents.SOUL_ESCAPE.value(), 5.0f, 0.6f);
-                    BossFx.sound(level, chest, ModSounds.DRAGON_ROAR.get(), 4.0f, 0.8f);
+                    BossFx.sound(level, chest, boss.voice().roar(), 4.0f, 1.15f);
                 }
                 this.chained.clear();
             }

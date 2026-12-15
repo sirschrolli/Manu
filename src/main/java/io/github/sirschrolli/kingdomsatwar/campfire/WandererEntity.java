@@ -235,6 +235,32 @@ public class WandererEntity extends PathfinderMob {
         return super.finalizeSpawn(level, difficulty, reason, data);
     }
 
+    /** Seit 4.0.5 eine Menschenstimme (Mann oder Frau) statt des „Uff“ des Spielers – beim Erzählen ein „hm“ dann und wann. */
+    @Override
+    protected net.minecraft.sounds.@Nullable SoundEvent getAmbientSound() {
+        return io.github.sirschrolli.kingdomsatwar.registry.ModSounds.human(this.isFeminine()).ambient().get();
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 600;
+    }
+
+    @Override
+    protected net.minecraft.sounds.SoundEvent getHurtSound(DamageSource source) {
+        return io.github.sirschrolli.kingdomsatwar.registry.ModSounds.human(this.isFeminine()).hurt().get();
+    }
+
+    @Override
+    protected net.minecraft.sounds.SoundEvent getDeathSound() {
+        return io.github.sirschrolli.kingdomsatwar.registry.ModSounds.human(this.isFeminine()).death().get();
+    }
+
+    @Override
+    public float getVoicePitch() {
+        return 0.94f + ((this.getUUID().hashCode() & 0xff) / 255.0f) * 0.12f;
+    }
+
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);

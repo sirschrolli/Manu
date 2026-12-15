@@ -6,7 +6,6 @@ import io.github.sirschrolli.kingdomsatwar.entity.boss.BossEffects;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.BossFx;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.DragonBossEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModParticles;
-import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.particles.ColorParticleOption;
@@ -291,7 +290,7 @@ public final class LightningAttacks {
                 BossFx.warnDisc(level, ModParticles.BOSS_SPARK.get(), new Vec3(this.spot.x, ground, this.spot.z), 4.0, 6);
                 if (tick == 28) {
                     this.start = boss.position();
-                    BossFx.sound(level, boss.position(), ModSounds.DRAGON_ROAR.get(), 6.0f, 0.8f);
+                    BossFx.sound(level, boss.position(), boss.voice().roar(), 6.0f, 1.05f);
                     boss.setEmpowered(true);
                 }
                 return;
@@ -379,7 +378,7 @@ public final class LightningAttacks {
         @Override
         public void tick(ServerLevel level, DragonBossEntity boss, LivingEntity target, int tick) {
             if (tick == 6) {
-                BossFx.sound(level, boss.position(), ModSounds.DRAGON_ROAR.get(), 6.0f, 0.75f);
+                BossFx.sound(level, boss.position(), boss.voice().roar(), 6.0f, 1.03f);
                 BossFx.sound(level, boss.position(), SoundEvents.LIGHTNING_BOLT_THUNDER, 4.0f, 0.6f);
                 boss.setEmpowered(true);
                 level.getServer().setWeatherParameters(0, 900, true, true);   // aus dem Regen wird ein Gewitter
@@ -462,7 +461,7 @@ public final class LightningAttacks {
         public void tick(ServerLevel level, DragonBossEntity boss, LivingEntity target, int tick) {
             if (tick == 14) {
                 Vec3 mouth = boss.mouthPosition();
-                BossFx.sound(level, mouth, ModSounds.DRAGON_ROAR.get(), 8.0f, 0.7f);
+                BossFx.sound(level, mouth, boss.voice().roar(), 8.0f, 1.0f);
                 BossFx.sound(level, mouth, SoundEvents.LIGHTNING_BOLT_THUNDER, 6.0f, 0.7f);
                 boss.shake(level, 70, 0.9f, 25);
                 level.sendParticles(ColorParticleOption.create(ParticleTypes.FLASH, 0xFFE8F8FF), mouth.x, mouth.y, mouth.z, 1, 0, 0, 0, 0);

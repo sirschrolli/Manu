@@ -6,7 +6,6 @@ import io.github.sirschrolli.kingdomsatwar.entity.boss.BossEffects;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.BossFx;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.DragonBossEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModParticles;
-import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -85,7 +84,7 @@ public final class WaterAttacks {
             ThalassaEntity t = thalassa(boss);
             if (tick < 20) {
                 if (tick == 4) {
-                    BossFx.sound(level, boss.position(), ModSounds.DRAGON_ROAR.get(), 5.0f, 0.6f);
+                    BossFx.sound(level, boss.position(), boss.voice().roar(), 5.0f, 1.03f);
                 }
                 level.sendParticles(ParticleTypes.FALLING_WATER, boss.getX(), boss.getY() + 5, boss.getZ(), 10, 2.0, 2.0, 2.0, 0.0);
                 return;
@@ -190,7 +189,7 @@ public final class WaterAttacks {
             t.swimTowards(goal, 0.5 + 0.4 * power, 0.12);
             if (tick == 6) {
                 BossFx.sound(level, c, SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_AMBIENT, 5.0f, 0.5f);
-                BossFx.sound(level, c, ModSounds.DRAGON_ROAR.get(), 5.0f, 0.65f);
+                BossFx.sound(level, c, boss.voice().roar(), 5.0f, 1.05f);
             }
             if (tick % 10 == 0) {
                 BossFx.sound(level, c, SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_INSIDE, 4.0f, 0.6f);
@@ -281,7 +280,7 @@ public final class WaterAttacks {
         @Override
         public void tick(ServerLevel level, DragonBossEntity boss, LivingEntity target, int tick) {
             if (tick == 4) {
-                BossFx.sound(level, boss.mouthPosition(), SoundEvents.ELDER_GUARDIAN_AMBIENT, 4.0f, 0.7f);
+                BossFx.sound(level, boss.mouthPosition(), boss.voice().ambient(), 4.0f, 1.05f);
             }
             if (tick == 22) {
                 this.victims.add(target);
@@ -406,7 +405,7 @@ public final class WaterAttacks {
                 if (tick == 23) {
                     this.from = boss.position();
                     this.to = t.clampToLake(new Vec3(target.getX(), c.y - 1.5, target.getZ()), 4.0);
-                    BossFx.sound(level, boss.position(), ModSounds.DRAGON_ROAR.get(), 5.0f, 0.7f);
+                    BossFx.sound(level, boss.position(), boss.voice().roar(), 5.0f, 1.08f);
                 }
                 return;
             }

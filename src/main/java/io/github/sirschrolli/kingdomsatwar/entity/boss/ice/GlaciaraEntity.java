@@ -200,7 +200,7 @@ public class GlaciaraEntity extends DragonBossEntity {
                         c.x, c.y + 4, c.z, 20, 2.0, 3.0, 2.0, 0.1);
             }
             if (tick == 40) {
-                BossFx.sound(level, c, ModSounds.DRAGON_AMBIENT.get(), 5.0f, 0.55f);
+                BossFx.sound(level, c, this.voice().ambient(), 5.0f, 0.95f);
             }
         } else if (tick == SHATTER_TICK) {
             this.shatterCrystal(level, home);
@@ -208,8 +208,8 @@ public class GlaciaraEntity extends DragonBossEntity {
             BossFx.burst(level, ParticleTypes.SNOWFLAKE, this.position().add(0, 3, 0), 8, 4.0, 0.08);
         } else {
             if (tick == 134) {
-                BossFx.sound(level, this.position(), ModSounds.DRAGON_ROAR.get(), 8.0f, 0.55f);
-                BossFx.sound(level, this.position(), SoundEvents.ENDER_DRAGON_GROWL, 5.0f, 0.65f);
+                // seit 4.0.5 ihr eigenes Gebrüll (bis dahin das geteilte, mit dem Enderdrachen darunter)
+                BossFx.sound(level, this.position(), this.voice().roar(), 8.0f, 0.95f);
                 this.shake(level, 90, 0.8f, 30);
             }
             if (tick > 134) {
@@ -257,8 +257,7 @@ public class GlaciaraEntity extends DragonBossEntity {
     protected void tickDeathEffects(ServerLevel level, int tick) {
         Vec3 body = this.position().add(0, 3.0 * this.collapse(), 0);
         if (tick == 1) {
-            BossFx.sound(level, body, ModSounds.DRAGON_DEATH.get(), 8.0f, 0.55f);
-            BossFx.sound(level, body, SoundEvents.ENDER_DRAGON_GROWL, 5.0f, 0.6f);
+            BossFx.sound(level, body, this.voice().death(), 8.0f, 0.95f);
         }
         if (tick < 60) {
             BossFx.burst(level, ParticleTypes.SNOWFLAKE, body, 8, 3.0, 0.06);
@@ -269,7 +268,7 @@ public class GlaciaraEntity extends DragonBossEntity {
                 BossFx.sound(level, p, SoundEvents.GLASS_BREAK, 2.0f, 0.7f);
             }
             if (tick == 30) {
-                BossFx.sound(level, body, ModSounds.DRAGON_HURT.get(), 6.0f, 0.55f);
+                BossFx.sound(level, body, this.voice().hurt(), 6.0f, 0.9f);
             }
         } else if (tick < 130) {
             BossFx.burst(level, ParticleTypes.SNOWFLAKE, body.add(0, 1.5, 0), 6, 3.5, 0.03);

@@ -330,6 +330,17 @@ public class TourneyKnightEntity extends PathfinderMob {
         return false;
     }
 
+    /** Seit 4.0.5 die Stimme der Soldaten (bis dahin das „Uff“ des Spielers): ein Grunzen unter dem Helm. */
+    @Override
+    protected net.minecraft.sounds.SoundEvent getHurtSound(DamageSource source) {
+        return io.github.sirschrolli.kingdomsatwar.registry.ModSounds.SOLDIER_HURT.get();
+    }
+
+    @Override
+    protected net.minecraft.sounds.SoundEvent getDeathSound() {
+        return io.github.sirschrolli.kingdomsatwar.registry.ModSounds.SOLDIER_DEATH.get();
+    }
+
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);

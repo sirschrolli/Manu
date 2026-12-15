@@ -333,11 +333,8 @@ public class ModLanguageProvider extends LanguageProvider {
         lore("dragon_food", "Heals dragons and makes them grow faster", "Heilt Drachen und lässt sie schneller wachsen");
 
         // --- Geräusche (Untertitel) ---
-        subtitle("entity.dragon.ambient", "Dragon growls", "Drache knurrt");
+        // (Ruhe, Schmerz, Tod und Gebrüll seit 4.0.5 nach dem Element, siehe VoiceLang)
         subtitle("entity.dragon.baby_ambient", "Young dragon chirps", "Junger Drache fiept");
-        subtitle("entity.dragon.hurt", "Dragon hurts", "Drache nimmt Schaden");
-        subtitle("entity.dragon.death", "Dragon dies", "Drache stirbt");
-        subtitle("entity.dragon.roar", "Dragon roars", "Drache brüllt");
         subtitle("entity.dragon.flap", "Dragon flaps its wings", "Drache schlägt mit den Flügeln");
         subtitle("entity.dragon.step", "Dragon walks", "Drache läuft");
         subtitle("entity.dragon.eat", "Dragon eats", "Drache frisst");

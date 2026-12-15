@@ -834,7 +834,7 @@ public class DragonEntity extends TamableAnimal {
     /** Brüllen mit Animation. */
     public void roar() {
         this.level().broadcastEntityEvent(this, EVENT_ROAR);
-        this.playSound(ModSounds.DRAGON_ROAR.get(), 1.0f + this.getStage().scale(), this.getVoicePitch());
+        this.playSound(ModSounds.dragon(this.dragonType).roar(), 1.0f + this.getStage().scale(), this.getVoicePitch());
     }
 
     @Override
@@ -1180,19 +1180,20 @@ public class DragonEntity extends TamableAnimal {
     // Geräusche
     // =====================================================================================
 
+    /** Seit 4.0.5 klingt jeder Drache nach seinem Element (der Schlüpfling zirpt noch, wie alle Kleinen). */
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        return this.getStage().number() <= 2 ? ModSounds.DRAGON_BABY_AMBIENT.get() : ModSounds.DRAGON_AMBIENT.get();
+        return this.getStage().number() <= 2 ? ModSounds.DRAGON_BABY_AMBIENT.get() : ModSounds.dragon(this.dragonType).ambient();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return ModSounds.DRAGON_HURT.get();
+        return ModSounds.dragon(this.dragonType).hurt();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return ModSounds.DRAGON_DEATH.get();
+        return ModSounds.dragon(this.dragonType).death();
     }
 
     @Override

@@ -313,7 +313,8 @@ final class IntroFlight {
         }
         if (this.once(1, t, this.lineStart[0] + 3.0) && this.nyxar != null) {
             this.nyxar.cinematicAnim(BossAnims.ROAR);
-            this.sounds.play(ModSounds.DRAGON_ROAR.get(), 0.9f, 0.5f);
+            // seit 4.0.5 brüllt jeder Drache mit der Stimme seines Elements
+            this.sounds.play(ModSounds.SHADOW_DRAGON.roar(), 0.9f, 0.9f);
         }
         if (this.once(2, t, this.spreadStart)) {
             this.sounds.play(SoundEvents.AMBIENT_SOUL_SAND_VALLEY_MOOD.value(), 0.8f, 0.7f);
@@ -325,7 +326,7 @@ final class IntroFlight {
                     dragon.cinematicAnim(BossAnims.ROAR);
                 }
                 if (i % 2 == 0) {
-                    this.sounds.play(ModSounds.DRAGON_ROAR.get(), 0.6f, 0.8f + i * 0.05f);
+                    this.sounds.play((dragon != null ? dragon.voice() : ModSounds.dragon(DragonType.FIRE)).roar(), 0.6f, 1.0f + i * 0.03f);
                 }
             }
         }
@@ -334,7 +335,7 @@ final class IntroFlight {
         }
         if (this.once(10, t, this.sinkStart) && this.nyxar != null) {
             this.nyxar.cinematicAnim(BossAnims.ROAR);
-            this.sounds.play(ModSounds.DRAGON_ROAR.get(), 0.8f, 0.42f);
+            this.sounds.play(ModSounds.SHADOW_DRAGON.roar(), 0.8f, 0.85f);
         }
         if (this.once(11, t, this.seal)) {
             this.sounds.play(SoundEvents.LIGHTNING_BOLT_THUNDER, 0.8f, 0.75f);
@@ -352,7 +353,7 @@ final class IntroFlight {
             if (fire != null) {
                 fire.cinematicAnim(BossAnims.ROAR);
             }
-            this.sounds.play(ModSounds.DRAGON_ROAR.get(), 0.9f, 0.68f);
+            this.sounds.play((fire != null ? fire.voice() : ModSounds.dragon(DragonType.FIRE)).roar(), 0.9f, 0.95f);
         }
         for (int j = 0; j < 6; j++) {
             if (this.once(19 + j, t, this.cuts[1 + j])) {
@@ -376,7 +377,7 @@ final class IntroFlight {
             }
         }
         if (this.once(31, t, this.finalStart + 1.5)) {
-            this.sounds.play(ModSounds.DRAGON_ROAR.get(), 0.35f, 0.7f);
+            this.sounds.play(ModSounds.dragon(DragonType.FIRE).roar(), 0.35f, 1.0f);
         }
     }
 
