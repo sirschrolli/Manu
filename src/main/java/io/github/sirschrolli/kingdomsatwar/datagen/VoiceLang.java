@@ -47,18 +47,53 @@ final class VoiceLang {
                     "Hammerknecht stapft"},
             {"gorrak", "Gorrak", "Gorrak", "Gorrak grunts", "Gorrak grunzt", "Gorrak stomps", "Gorrak stampft"},
             {"dungeon_master", "Manuel", "Manuel", "Manuel chuckles", "Manuel schmunzelt", "", ""},
+            // seit 4.0.3: Wildnis, Wüste und Meer (was fliegt oder schwebt, hat keinen eigenen Schritt)
+            {"minotaur", "Asterion", "Asterion", "Asterion snorts", "Asterion schnaubt", "Hooves stomp", "Hufe stampfen"},
+            {"sand_pharaoh", "Sand Pharaoh", "Sandpharao", "Sand Pharaoh rasps", "Sandpharao raunt", "Sand Pharaoh shuffles",
+                    "Sandpharao schlurft"},
+            {"sand_wraith", "Sand Wraith", "Sandgeist", "Sand Wraith whispers", "Sandgeist flüstert", "Sand trickles", "Sand rieselt"},
+            {"scarab", "Scarab", "Skarabäus", "Scarab clicks", "Skarabäus klickt", "Scarab skitters", "Skarabäus krabbelt"},
+            {"jackal_warden", "Jackal Warden", "Schakalwächter", "Jackal Warden growls", "Schakalwächter knurrt", "Jackal Warden pads",
+                    "Schakalwächter schleicht"},
+            {"ice_spider", "Ice Spider", "Eisspinne", "Ice Spider hisses", "Eisspinne zischt", "Ice Spider scuttles", "Eisspinne krabbelt"},
+            {"frost_spirit", "Frost Spirit", "Frostgeist", "Frost Spirit breathes", "Frostgeist haucht", "", ""},
+            {"frost_tortoise", "Frost Tortoise", "Frostpanzer", "Frost Tortoise hisses", "Frostpanzer zischt", "Frost Tortoise stomps",
+                    "Frostpanzer stapft"},
+            {"coral_golem", "Coral Golem", "Korallengolem", "Coral Golem rumbles", "Korallengolem brummt", "Coral Golem stomps",
+                    "Korallengolem stampft"},
+            {"shell_warrior", "Shell Warrior", "Muschelkrieger", "Shell Warrior gurgles", "Muschelkrieger gurgelt", "Shell Warrior splashes",
+                    "Muschelkrieger patscht"},
+            {"deep_eel", "Deep Eel", "Tiefenaal", "Deep Eel hisses", "Tiefenaal zischt", "Deep Eel slithers", "Tiefenaal gleitet"},
+            {"silt_kraken", "Silt Kraken", "Schlickkrake", "Silt Kraken squelches", "Schlickkrake schmatzt", "Suckers pop", "Saugnäpfe ploppen"},
+            {"moon_moth", "Moon Moth", "Mondfalter", "Moon Moth flutters", "Mondfalter flattert", "", ""},
+            {"night_wing", "Night Wing", "Nachtschwinge", "Night Wing screeches", "Nachtschwinge kreischt", "", ""},
+            {"soot_wing", "Soot Wing", "Rußschwinge", "Soot Wing squeaks", "Rußschwinge fiept", "", ""},
+            {"spark_imp", "Spark Imp", "Funkenkobold", "Spark Imp giggles", "Funkenkobold kichert", "", ""},
+            {"vineling", "Vineling", "Rankling", "Vineling rustles", "Rankling raschelt", "Vineling scurries", "Rankling huscht"},
+            {"crystal_crawler", "Crystal Crawler", "Kristallkriecher", "Crystal Crawler clicks", "Kristallkriecher klickt",
+                    "Crystal Crawler scuttles", "Kristallkriecher krabbelt"},
+            {"chorus_warden", "Chorus Warden", "Gartenhüter", "Chorus Warden murmurs", "Gartenhüter raunt", "Chorus Warden walks",
+                    "Gartenhüter schreitet"},
+            // seine Ruhe (Zirpen) hat schon einen Untertitel von der Sternenweberin
+            {"star_spiderling", "Star Spiderling", "Sternspinnling", "", "", "Star Spiderling scuttles", "Sternspinnling krabbelt"},
     };
 
     static void register(HeroLang.Text text) {
         for (String[] w : WESEN) {
             String p = "subtitles.kingdomsatwar.entity." + w[0] + ".";
-            text.add(p + "ambient", w[3], w[4]);
+            if (!w[3].isEmpty()) {
+                text.add(p + "ambient", w[3], w[4]);
+            }
             text.add(p + "hurt", w[1] + " hurts", w[2] + " nimmt Schaden");
             text.add(p + "death", w[1] + " dies", w[2] + " stirbt");
-            if (!w[5].isEmpty()) {     // Menschen (Manuel) haben keinen eigenen Schritt: er klingt nach dem Boden
+            if (!w[5].isEmpty()) {     // Menschen (Manuel) und was fliegt haben keinen eigenen Schritt
                 text.add(p + "step", w[5], w[6]);
             }
         }
         text.add("subtitles.kingdomsatwar.entity.dungeon_master.laugh", "Manuel laughs", "Manuel lacht");
+        text.add("subtitles.kingdomsatwar.entity.minotaur.roar", "Asterion bellows", "Asterion brüllt");
+        text.add("subtitles.kingdomsatwar.entity.minotaur.snore", "Asterion snores", "Asterion schnarcht");
+        text.add("subtitles.kingdomsatwar.entity.jackal_warden.howl", "Jackal Warden howls", "Schakalwächter heult");
+        text.add("subtitles.kingdomsatwar.entity.chorus_warden.scream", "Chorus Warden screams", "Gartenhüter schreit");
     }
 }

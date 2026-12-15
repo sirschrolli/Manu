@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster;
 
 import io.github.sirschrolli.kingdomsatwar.entity.monster.MonsterShot;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -80,7 +81,7 @@ public class IceSpider extends DungeonMonster {
         Vec3 v = MonsterShot.lob(from, to, ticks, 0.03);
         MonsterShot.shoot(level, this, MonsterShot.Kind.WEB, from, v, 2.0f);
         level.sendParticles(ParticleTypes.SNOWFLAKE, from.x, from.y, from.z, 8, 0.2, 0.2, 0.2, 0.05);
-        this.playSound(SoundEvents.SPIDER_AMBIENT, 1.2f, 0.6f);
+        this.playSound(ModSounds.ICE_SPIDER.ambient().get(), 1.2f, 0.9f);
         this.playSound(SoundEvents.POWDER_SNOW_PLACE, 1.0f, 1.2f);
     }
 
@@ -104,28 +105,29 @@ public class IceSpider extends DungeonMonster {
         }
     }
 
+    /** Ihre eigene Stimme (seit 4.0.3): Zischen und Kieferklappern zwischen knackendem Eis. */
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.SPIDER_AMBIENT;
+        return ModSounds.ICE_SPIDER.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.SPIDER_HURT;
+        return ModSounds.ICE_SPIDER.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.SPIDER_DEATH;
+        return ModSounds.ICE_SPIDER.death().get();
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.65f + this.random.nextFloat() * 0.1f;
+        return 0.95f + this.random.nextFloat() * 0.1f;
     }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEvents.SPIDER_STEP, 0.4f, 0.8f);
+        this.playSound(ModSounds.ICE_SPIDER.step().get(), 0.4f, 1.0f);
     }
 }

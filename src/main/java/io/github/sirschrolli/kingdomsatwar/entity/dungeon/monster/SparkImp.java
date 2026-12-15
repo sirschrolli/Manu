@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster;
 
 import io.github.sirschrolli.kingdomsatwar.entity.monster.MonsterShot;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -70,7 +71,7 @@ public class SparkImp extends DungeonMonster {
         Vec3 dir = away.yRot(turn);
         this.setDeltaMovement(dir.x * 0.8, 0.45, dir.z * 0.8);
         this.needsSync = true;
-        this.playSound(SoundEvents.VEX_CHARGE, 0.8f, 1.6f);
+        this.playSound(ModSounds.SPARK_IMP.ambient().get(), 0.8f, 1.15f);
     }
 
     @Override
@@ -96,23 +97,24 @@ public class SparkImp extends DungeonMonster {
         }
     }
 
+    /** Seine eigene Stimme (seit 4.0.3): ein boshaftes Kichern, Funken; im Tod verzischt er. */
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.VEX_AMBIENT;
+        return ModSounds.SPARK_IMP.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.VEX_HURT;
+        return ModSounds.SPARK_IMP.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.VEX_DEATH;
+        return ModSounds.SPARK_IMP.death().get();
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.9f + this.random.nextFloat() * 0.2f;
+        return 0.92f + this.random.nextFloat() * 0.16f;
     }
 }

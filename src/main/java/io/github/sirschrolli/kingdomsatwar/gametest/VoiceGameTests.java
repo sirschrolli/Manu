@@ -33,22 +33,45 @@ final class VoiceGameTests {
 
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> OWN =
             ModGameTests.TEST_FUNCTIONS.register("voices_dungeon", () -> VoiceGameTests::own);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WILD =
+            ModGameTests.TEST_FUNCTIONS.register("voices_wild", () -> VoiceGameTests::wild);
 
     private VoiceGameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        event.registerTest(OWN.getId(), new FunctionGameTestInstance(OWN.key(),
-                new TestData<>(environment, Level.OVERWORLD, ARENA, 100, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
+        for (var test : List.of(OWN, WILD)) {
+            event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
+                    new TestData<>(environment, Level.OVERWORLD, ARENA, 100, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
+        }
     }
 
     /** Wesen, Name der Stimme, ob es schon ohne Kampf ruft (Bosse rufen erst, wenn sie erwacht sind). */
     private record Fall(DeferredHolder<EntityType<?>, ? extends EntityType<?>> type, String voice, boolean ruft) {}
 
+    /**
+     * Seit 4.0.3: Wildnis, Wüste und Meer – Asterion (schlafend schnarcht er), Sandpharao, Sandgeist, Skarabäus,
+     * Schakalwächter, Eisspinne, Frostgeist, Frostpanzer, Korallengolem, Muschelkrieger, Tiefenaal, Schlickkrake, Mondfalter,
+     * Nachtschwinge, Rußschwinge, Funkenkobold, Rankling, Kristallkriecher, Gartenhüter, Sternspinnling (seine Ruhe ist die der
+     * Sternenweberin).
+     */
+    private static void wild(GameTestHelper helper) {
+        pruefeAlle(helper, List.of(
+                new Fall(ModEntities.MINOTAUR, "minotaur", false), new Fall(ModEntities.SAND_PHARAOH, "sand_pharaoh", false),
+                new Fall(ModEntities.SAND_WRAITH, "sand_wraith", true), new Fall(ModEntities.SCARAB, "scarab", true),
+                new Fall(ModEntities.JACKAL_WARDEN, "jackal_warden", false), new Fall(ModEntities.ICE_SPIDER, "ice_spider", true),
+                new Fall(ModEntities.FROST_SPIRIT, "frost_spirit", true), new Fall(ModEntities.FROST_TORTOISE, "frost_tortoise", true),
+                new Fall(ModEntities.CORAL_GOLEM, "coral_golem", true), new Fall(ModEntities.SHELL_WARRIOR, "shell_warrior", true),
+                new Fall(ModEntities.DEEP_EEL, "deep_eel", true), new Fall(ModEntities.SILT_KRAKEN, "silt_kraken", true),
+                new Fall(ModEntities.MOON_MOTH, "moon_moth", true), new Fall(ModEntities.NIGHT_WING, "night_wing", true),
+                new Fall(ModEntities.SOOT_WING, "soot_wing", true), new Fall(ModEntities.SPARK_IMP, "spark_imp", true),
+                new Fall(ModEntities.VINELING, "vineling", true), new Fall(ModEntities.CRYSTAL_CRAWLER, "crystal_crawler", true),
+                new Fall(ModEntities.CHORUS_WARDEN, "chorus_warden", false), new Fall(ModEntities.STAR_SPIDERLING, "star_spiderling", false)));
+    }
+
     private static void own(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        List<Fall> faelle = List.of(
+        pruefeAlle(helper, List.of(
                 new Fall(ModEntities.SPIDERLING, "spiderling", true), new Fall(ModEntities.WEB_WEAVER, "web_weaver", true),
                 new Fall(ModEntities.SPIDER_KNIGHT, "spider_knight", false), new Fall(ModEntities.BROOD_MOTHER, "brood_mother", false),
                 new Fall(ModEntities.SPIDER_QUEEN, "spider_queen", false), new Fall(ModEntities.CRYPT_KING, "crypt_king", false),
@@ -60,7 +83,11 @@ final class VoiceGameTests {
                 new Fall(ModEntities.GEAR_ROLLER, "gear_roller", true), new Fall(ModEntities.CLOCKWORK_SOLDIER, "clockwork_soldier", true),
                 new Fall(ModEntities.BRASS_SENTINEL, "brass_sentinel", false), new Fall(ModEntities.SLAG_GOLEM, "slag_golem", true),
                 new Fall(ModEntities.RUNE_WARDEN, "rune_warden", false), new Fall(ModEntities.HAMMER_THRALL, "hammer_thrall", true),
-                new Fall(ModEntities.GORRAK, "gorrak", false), new Fall(ModEntities.DUNGEON_MASTER, "dungeon_master", false));
+                new Fall(ModEntities.GORRAK, "gorrak", false), new Fall(ModEntities.DUNGEON_MASTER, "dungeon_master", false)));
+    }
+
+    private static void pruefeAlle(GameTestHelper helper, List<Fall> faelle) {
+        ServerLevel level = helper.getLevel();
         try {
             Method hurt = LivingEntity.class.getDeclaredMethod("getHurtSound", DamageSource.class);
             Method death = LivingEntity.class.getDeclaredMethod("getDeathSound");

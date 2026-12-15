@@ -1,8 +1,8 @@
 package io.github.sirschrolli.kingdomsatwar.entity.shadow;
 
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
@@ -52,18 +52,24 @@ public class NightWingEntity extends Phantom {
         return level.getDifficulty() != Difficulty.PEACEFUL && (EntitySpawnReason.isSpawner(reason) || level.canSeeSky(pos));
     }
 
+    /** Ihre eigene Stimme (seit 4.0.3): ein rauer Schrei und tiefe Flügelschläge; das Rauschen beim Kreisen bleibt das des Phantoms. */
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.PHANTOM_AMBIENT;
+        return ModSounds.NIGHT_WING.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.PHANTOM_HURT;
+        return ModSounds.NIGHT_WING.hurt().get();
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return ModSounds.NIGHT_WING.death().get();
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.6f + (this.random.nextFloat() - 0.5f) * 0.1f;
+        return 1.0f + (this.random.nextFloat() - 0.5f) * 0.1f;
     }
 }

@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.miniboss;
 
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -86,29 +87,35 @@ public class JackalWardenEntity extends TombBossEntity {
         return hit;
     }
 
+    /** Seine eigene Stimme (seit 4.0.3): Knurren, Jaulen und ein Heulen, wenn er erwacht. */
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        return this.isAwake() ? SoundEvents.FOX_AGGRO : null;
+        return this.isAwake() ? ModSounds.JACKAL_WARDEN.ambient().get() : null;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.FOX_HURT;
+        return ModSounds.JACKAL_WARDEN.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.FOX_DEATH;
+        return ModSounds.JACKAL_WARDEN.death().get();
+    }
+
+    @Override
+    protected void playStepSound(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        this.playSound(ModSounds.JACKAL_WARDEN.step().get(), 0.5f, 1.0f);
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.45f + this.random.nextFloat() * 0.06f;
+        return 0.97f + this.random.nextFloat() * 0.06f;
     }
 
     @Override
     public void onWake(ServerLevel level, @Nullable LivingEntity cause) {
-        this.core.sound(SoundEvents.RAVAGER_ROAR, 2.2f, 1.3f);
+        this.core.sound(ModSounds.JACKAL_WARDEN_HOWL.get(), 2.6f, 1.0f);
         this.core.sound(SoundEvents.BELL_RESONATE, 2.0f, 0.6f);
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SAND.defaultBlockState()), this.getX(), this.getY(0.4), this.getZ(),
                 80, 1.2, 0.8, 1.2, 0.15);
@@ -117,7 +124,8 @@ public class JackalWardenEntity extends TombBossEntity {
 
     @Override
     public void onEnrage(ServerLevel level) {
-        this.core.sound(SoundEvents.RAVAGER_ROAR, 2.4f, 0.9f);
+        this.core.sound(ModSounds.JACKAL_WARDEN_HOWL.get(), 2.6f, 0.9f);
+        this.core.sound(ModSounds.JACKAL_WARDEN.ambient().get(), 2.4f, 0.9f);
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SAND.defaultBlockState()), this.getX(), this.getY(0.5), this.getZ(),
                 140, 1.6, 1.2, 1.6, 0.25);
         this.speed(0.33);

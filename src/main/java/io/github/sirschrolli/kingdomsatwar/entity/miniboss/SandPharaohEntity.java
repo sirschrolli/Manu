@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.miniboss;
 
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -102,30 +103,37 @@ public class SandPharaohEntity extends TombBossEntity {
         return hit;
     }
 
+    /** Seine eigene Stimme (seit 4.0.3): ein trockenes Raunen, rasselnde Binden, rieselnder Sand. */
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        return this.isAwake() ? SoundEvents.HUSK_AMBIENT : null;
+        return this.isAwake() ? ModSounds.SAND_PHARAOH.ambient().get() : null;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.HUSK_HURT;
+        return ModSounds.SAND_PHARAOH.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.HUSK_DEATH;
+        return ModSounds.SAND_PHARAOH.death().get();
+    }
+
+    @Override
+    protected void playStepSound(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        this.playSound(ModSounds.SAND_PHARAOH.step().get(), 0.6f, 1.0f);
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.5f + this.random.nextFloat() * 0.06f;
+        return 0.97f + this.random.nextFloat() * 0.06f;
     }
 
     @Override
     public void onWake(ServerLevel level, @Nullable LivingEntity cause) {
         this.core.sound(SoundEvents.ELDER_GUARDIAN_CURSE, 2.4f, 0.6f);
         this.core.sound(SoundEvents.SAND_BREAK, 2.4f, 0.5f);
+        this.core.sound(ModSounds.SAND_PHARAOH.ambient().get(), 2.4f, 0.9f);
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SAND.defaultBlockState()), this.getX(), this.getY(0.5), this.getZ(),
                 120, 1.4, 1.2, 1.4, 0.2);
         level.sendParticles(ParticleTypes.SOUL, this.getX(), this.getY(0.8), this.getZ(), 30, 1.0, 1.0, 1.0, 0.05);
@@ -134,7 +142,7 @@ public class SandPharaohEntity extends TombBossEntity {
     @Override
     public void onEnrage(ServerLevel level) {
         this.core.sound(SoundEvents.ELDER_GUARDIAN_CURSE, 2.6f, 0.45f);
-        this.core.sound(SoundEvents.RAVAGER_ROAR, 2.0f, 0.6f);
+        this.core.sound(ModSounds.SAND_PHARAOH.hurt().get(), 2.4f, 0.75f);
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SAND.defaultBlockState()), this.getX(), this.getY(0.5), this.getZ(),
                 200, 2.0, 1.4, 2.0, 0.3);
         this.speed(0.3);

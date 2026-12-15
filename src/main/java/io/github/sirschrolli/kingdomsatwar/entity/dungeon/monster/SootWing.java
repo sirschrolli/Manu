@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster;
 
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -145,23 +146,24 @@ public class SootWing extends DungeonMonster {
         return false;
     }
 
+    /** Ihre eigene Stimme (seit 4.0.3): Fiepen, raschelnde Flughäute, knisternde Glut. */
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.BAT_AMBIENT;
+        return ModSounds.SOOT_WING.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.BAT_HURT;
+        return ModSounds.SOOT_WING.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.BAT_DEATH;
+        return ModSounds.SOOT_WING.death().get();
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.55f + this.random.nextFloat() * 0.1f;
+        return 0.95f + this.random.nextFloat() * 0.1f;
     }
 }

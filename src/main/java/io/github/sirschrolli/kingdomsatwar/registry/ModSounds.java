@@ -832,6 +832,35 @@ public final class ModSounds {
     public static final Voice DUNGEON_MASTER = voice("dungeon_master", false);   // ein Mensch: seine Schritte klingen nach dem Boden
     public static final DeferredHolder<SoundEvent, SoundEvent> DUNGEON_MASTER_LAUGH = register("entity.dungeon_master.laugh");
 
+    // ---------------------------------------------------------------- Eigene Stimmen (4.0.3): Wildnis, Wüste und Meer
+    // (tools/audio/wild_voices.py) – was fliegt oder schwebt, ohne eigenen Schritt
+    public static final Voice MINOTAUR = voice("minotaur");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MINOTAUR_ROAR = register("entity.minotaur.roar");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MINOTAUR_SNORE = register("entity.minotaur.snore");
+    public static final Voice SAND_PHARAOH = voice("sand_pharaoh");
+    public static final Voice SAND_WRAITH = voice("sand_wraith");
+    public static final Voice SCARAB = voice("scarab");
+    public static final Voice JACKAL_WARDEN = voice("jackal_warden");
+    public static final DeferredHolder<SoundEvent, SoundEvent> JACKAL_WARDEN_HOWL = register("entity.jackal_warden.howl");
+    public static final Voice ICE_SPIDER = voice("ice_spider");
+    public static final Voice FROST_SPIRIT = voice("frost_spirit", false);
+    public static final Voice FROST_TORTOISE = voice("frost_tortoise");
+    public static final Voice CORAL_GOLEM = voice("coral_golem");
+    public static final Voice SHELL_WARRIOR = voice("shell_warrior");
+    public static final Voice DEEP_EEL = voice("deep_eel");
+    public static final Voice SILT_KRAKEN = voice("silt_kraken");
+    public static final Voice MOON_MOTH = voice("moon_moth", false);
+    public static final Voice NIGHT_WING = voice("night_wing", false);
+    public static final Voice SOOT_WING = voice("soot_wing", false);
+    public static final Voice SPARK_IMP = voice("spark_imp", false);
+    public static final Voice VINELING = voice("vineling");
+    public static final Voice CRYSTAL_CRAWLER = voice("crystal_crawler");
+    public static final Voice CHORUS_WARDEN = voice("chorus_warden");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CHORUS_WARDEN_SCREAM = register("entity.chorus_warden.scream");
+    /** Seine Ruhe (Zirpen und Klicken) kam schon mit der Sternenweberin. */
+    public static final Voice STAR_SPIDERLING = new Voice("star_spiderling", STAR_WEAVER_SPIDERLING, register("entity.star_spiderling.hurt"),
+            register("entity.star_spiderling.death"), register("entity.star_spiderling.step"));
+
     private ModSounds() {}
 
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {

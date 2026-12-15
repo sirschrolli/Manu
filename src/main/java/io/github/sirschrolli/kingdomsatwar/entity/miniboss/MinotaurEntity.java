@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.miniboss;
 
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import net.minecraft.core.BlockPos;
@@ -366,42 +367,42 @@ public class MinotaurEntity extends Monster implements MiniBoss {
         return 1.6f;
     }
 
+    /** Seine eigene Stimme (seit 4.0.3): Schnauben und Stierbrüllen, im Schlaf ein Schnarchen. */
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        return this.isAwake() ? SoundEvents.RAVAGER_AMBIENT : SoundEvents.FOX_SLEEP;
+        return this.isAwake() ? ModSounds.MINOTAUR.ambient().get() : ModSounds.MINOTAUR_SNORE.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.RAVAGER_HURT;
+        return ModSounds.MINOTAUR.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.RAVAGER_DEATH;
+        return ModSounds.MINOTAUR.death().get();
     }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEvents.RAVAGER_STEP, 0.6f, 0.8f);
+        this.playSound(ModSounds.MINOTAUR.step().get(), 0.6f, 1.0f);
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.7f + (this.random.nextFloat() - 0.5f) * 0.08f;
+        return 1.0f + (this.random.nextFloat() - 0.5f) * 0.08f;
     }
 
     @Override
     public void onWake(ServerLevel level, @Nullable LivingEntity cause) {
-        this.core.sound(SoundEvents.RAVAGER_ROAR, 2.5f, 0.6f);
-        this.core.sound(SoundEvents.HOGLIN_ANGRY, 2.0f, 0.5f);
+        this.core.sound(ModSounds.MINOTAUR_ROAR.get(), 2.5f, 1.0f);
         level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, this.getX(), this.getY(0.85), this.getZ(), 8, 0.3, 0.1, 0.3, 0.01);
     }
 
     /** Er gerät in Rage: Schnauben und roter Dunst, er wird schneller (gleich darauf brüllt er meist). */
     @Override
     public void onEnrage(ServerLevel level) {
-        this.core.sound(SoundEvents.RAVAGER_ROAR, 3.0f, 0.45f);
+        this.core.sound(ModSounds.MINOTAUR_ROAR.get(), 3.0f, 0.85f);
         level.sendParticles(new DustParticleOptions(COLOR, 1.6f), this.getX(), this.getEyeY(), this.getZ(), 30, 0.8, 0.5, 0.8, 0.0);
         level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, this.getX(), this.getEyeY(), this.getZ(), 6, 0.2, 0.1, 0.2, 0.04);
         var speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
@@ -455,7 +456,7 @@ public class MinotaurEntity extends Monster implements MiniBoss {
             this.done = false;
             this.dir = flat(target.position().subtract(MinotaurEntity.this.position()));
             MinotaurEntity.this.setBullPose(POSE_PAW);
-            MinotaurEntity.this.core.sound(SoundEvents.HOGLIN_ANGRY, 2.2f, 0.55f);
+            MinotaurEntity.this.core.sound(ModSounds.MINOTAUR.ambient().get(), 2.2f, 1.0f);
         }
 
         @Override
@@ -479,11 +480,11 @@ public class MinotaurEntity extends Monster implements MiniBoss {
                                 0.1);
                     }
                     if (t % 8 == 0) {
-                        bull.core.sound(SoundEvents.RAVAGER_STEP, 1.2f, 0.6f);
+                        bull.core.sound(ModSounds.MINOTAUR.step().get(), 1.2f, 0.9f);
                     }
                 }
                 if (t == CHARGE_WINDUP - 10) {
-                    bull.core.sound(SoundEvents.HOGLIN_ANGRY, 2.2f, 0.45f);
+                    bull.core.sound(ModSounds.MINOTAUR.hurt().get(), 2.2f, 0.8f);
                     level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, bull.getX() + this.dir.x * 1.2, bull.getEyeY() - 0.3,
                             bull.getZ() + this.dir.z * 1.2, 4, 0.1, 0.05, 0.1, 0.03);
                 }
@@ -503,7 +504,7 @@ public class MinotaurEntity extends Monster implements MiniBoss {
             }
             if (t == CHARGE_WINDUP) {
                 bull.setBullPose(POSE_CHARGE);
-                bull.core.sound(SoundEvents.RAVAGER_ROAR, 2.5f, 0.7f);
+                bull.core.sound(ModSounds.MINOTAUR_ROAR.get(), 2.5f, 1.05f);
             }
             if (this.stunnedAt >= 0) {
                 // betäubt: er taumelt, die Sterne kreisen
@@ -532,7 +533,7 @@ public class MinotaurEntity extends Monster implements MiniBoss {
                     level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), bull.getX(), bull.getY() + 0.1, bull.getZ(), 10, 0.5, 0.05,
                             0.5, 0.15);
                 }
-                bull.core.sound(SoundEvents.RAVAGER_STEP, 1.6f, 0.75f);
+                bull.core.sound(ModSounds.MINOTAUR.step().get(), 1.6f, 1.0f);
             }
             for (LivingEntity victim : bull.core.foes(bull.getBoundingBox().inflate(0.7, 0.2, 0.7))) {
                 if (this.hit.add(victim.getId()) && bull.core.hurt(level, victim, CHARGE_DAMAGE)) {
@@ -560,7 +561,7 @@ public class MinotaurEntity extends Monster implements MiniBoss {
             level.sendParticles(ParticleTypes.CRIT, front.x, front.y + 0.6, front.z, 20, 0.4, 0.4, 0.4, 0.3);
             bull.core.sound(SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, 2.2f, 0.5f);
             bull.core.sound(SoundEvents.ANVIL_LAND, 1.2f, 0.6f);
-            bull.core.sound(SoundEvents.RAVAGER_STUNNED, 2.0f, 0.7f);
+            bull.core.sound(ModSounds.MINOTAUR.hurt().get(), 2.0f, 0.75f);
         }
 
         @Override
@@ -598,7 +599,7 @@ public class MinotaurEntity extends Monster implements MiniBoss {
         @Override
         public void start(ServerLevel level, LivingEntity target) {
             MinotaurEntity.this.setBullPose(POSE_RAISE);
-            MinotaurEntity.this.core.sound(SoundEvents.RAVAGER_AMBIENT, 2.0f, 0.6f);
+            MinotaurEntity.this.core.sound(ModSounds.MINOTAUR.hurt().get(), 2.0f, 0.9f);
         }
 
         @Override
@@ -665,7 +666,7 @@ public class MinotaurEntity extends Monster implements MiniBoss {
             bull.setBullPose(POSE_REAR);
             SpellFxEntity.create(level, SpellFxEntity.Kind.CIRCLE, bull.position().add(0.0, 0.03, 0.0), null, COLOR, STOMP_WINDUP, (float) STOMP_RADIUS)
                     .spawn();
-            bull.core.sound(SoundEvents.RAVAGER_AMBIENT, 2.0f, 0.5f);
+            bull.core.sound(ModSounds.MINOTAUR.ambient().get(), 2.0f, 0.9f);
         }
 
         @Override
@@ -686,7 +687,7 @@ public class MinotaurEntity extends Monster implements MiniBoss {
                         STOMP_RADIUS * 0.45, 0.25);
             }
             bull.core.sound(SoundEvents.GENERIC_EXPLODE.value(), 1.6f, 0.5f);
-            bull.core.sound(SoundEvents.RAVAGER_STEP, 2.5f, 0.5f);
+            bull.core.sound(ModSounds.MINOTAUR.step().get(), 2.5f, 0.75f);
             // nur wer am Boden steht (wer springt, bleibt verschont)
             for (LivingEntity victim : bull.core.foesAround(c, STOMP_RADIUS, 1.0, 1.0)) {
                 if (!victim.onGround()) {
@@ -731,7 +732,7 @@ public class MinotaurEntity extends Monster implements MiniBoss {
         @Override
         public void start(ServerLevel level, LivingEntity target) {
             MinotaurEntity.this.setBullPose(POSE_ROAR);
-            MinotaurEntity.this.core.sound(SoundEvents.HOGLIN_ANGRY, 2.2f, 0.5f);
+            MinotaurEntity.this.core.sound(ModSounds.MINOTAUR.ambient().get(), 2.2f, 0.95f);
         }
 
         @Override
@@ -740,7 +741,7 @@ public class MinotaurEntity extends Monster implements MiniBoss {
             if (t != SHOUT) {
                 return;
             }
-            bull.core.sound(SoundEvents.RAVAGER_ROAR, 3.0f, 0.45f);
+            bull.core.sound(ModSounds.MINOTAUR_ROAR.get(), 3.0f, 0.85f);
             Vec3 c = bull.position();
             SpellFxEntity.create(level, SpellFxEntity.Kind.ECHO, c.add(0.0, 0.1, 0.0), null, COLOR, 18, 1.2f).param(0.55f).spawn();
             level.sendParticles(new DustParticleOptions(COLOR, 1.6f), bull.getX(), bull.getEyeY(), bull.getZ(), 30, 0.8, 0.5, 0.8, 0.0);

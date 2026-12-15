@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster;
 
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.List;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -74,7 +75,7 @@ public class Scarab extends DungeonMonster {
         this.addEffect(new MobEffectInstance(MobEffects.SPEED, 80, 0, false, false));
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SAND.defaultBlockState()), this.getX(), this.getY() + 0.2,
                 this.getZ(), 12, 0.4, 0.1, 0.4, 0.05);
-        this.playSound(SoundEvents.SILVERFISH_AMBIENT, 1.2f, 0.6f);
+        this.playSound(ModSounds.SCARAB.ambient().get(), 1.4f, 0.85f);
     }
 
     @Override
@@ -108,28 +109,29 @@ public class Scarab extends DungeonMonster {
         }
     }
 
+    /** Seine eigene Stimme (seit 4.0.3): Klicken und ein kurzes Zirpen der Deckflügel. */
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.SILVERFISH_AMBIENT;
+        return ModSounds.SCARAB.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.SILVERFISH_HURT;
+        return ModSounds.SCARAB.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.SILVERFISH_DEATH;
+        return ModSounds.SCARAB.death().get();
     }
 
     @Override
     protected void playStepSound(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
-        this.playSound(SoundEvents.SPIDER_STEP, 0.12f, 1.6f);
+        this.playSound(ModSounds.SCARAB.step().get(), 0.25f, 1.0f);
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.7f + this.random.nextFloat() * 0.2f;
+        return 0.92f + this.random.nextFloat() * 0.16f;
     }
 }

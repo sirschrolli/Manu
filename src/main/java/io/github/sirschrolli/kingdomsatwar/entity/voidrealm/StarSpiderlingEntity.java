@@ -6,7 +6,6 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -116,28 +115,29 @@ public class StarSpiderlingEntity extends Monster {
         return true;
     }
 
+    /** Seine Stimme: das Zirpen der Sternenweberin, seit 4.0.3 auch eigener Schmerz, Tod und Schritt. */
     @Override
     protected SoundEvent getAmbientSound() {
-        return ModSounds.STAR_WEAVER_SPIDERLING.get();
+        return ModSounds.STAR_SPIDERLING.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.SPIDER_HURT;
+        return ModSounds.STAR_SPIDERLING.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.SPIDER_DEATH;
+        return ModSounds.STAR_SPIDERLING.death().get();
     }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEvents.SPIDER_STEP, 0.15f, 1.6f);
+        this.playSound(ModSounds.STAR_SPIDERLING.step().get(), 0.2f, 1.0f);
     }
 
     @Override
     public float getVoicePitch() {
-        return 1.5f + (this.random.nextFloat() - 0.5f) * 0.2f;
+        return 1.0f + (this.random.nextFloat() - 0.5f) * 0.2f;
     }
 }

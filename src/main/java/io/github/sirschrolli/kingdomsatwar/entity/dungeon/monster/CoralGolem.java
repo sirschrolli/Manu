@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster;
 
 import io.github.sirschrolli.kingdomsatwar.entity.monster.MonsterShot;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -115,28 +116,29 @@ public class CoralGolem extends DungeonMonster {
         }
     }
 
+    /** Seine eigene Stimme (seit 4.0.3): ein tiefes Brummen aus dem Riff, mahlender Korallenstein, Blasen. */
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.CONDUIT_AMBIENT_SHORT;
+        return ModSounds.CORAL_GOLEM.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.CORAL_BLOCK_HIT;
+        return ModSounds.CORAL_GOLEM.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.CORAL_BLOCK_BREAK;
+        return ModSounds.CORAL_GOLEM.death().get();
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.5f + this.random.nextFloat() * 0.1f;
+        return 0.95f + this.random.nextFloat() * 0.1f;
     }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEvents.CORAL_BLOCK_STEP, 1.0f, 0.5f);
+        this.playSound(ModSounds.CORAL_GOLEM.step().get(), 0.8f, 1.0f);
     }
 }

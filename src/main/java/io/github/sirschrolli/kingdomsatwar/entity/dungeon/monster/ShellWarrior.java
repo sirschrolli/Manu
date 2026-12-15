@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster;
 
 import io.github.sirschrolli.kingdomsatwar.entity.monster.MonsterShot;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -132,28 +133,29 @@ public class ShellWarrior extends DungeonMonster {
         return true;
     }
 
+    /** Seine eigene Stimme (seit 4.0.3): ein gurgelndes Krächzen, klappernde Muschelschalen, nasse Schritte. */
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.DROWNED_AMBIENT;
+        return ModSounds.SHELL_WARRIOR.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.DROWNED_HURT;
+        return ModSounds.SHELL_WARRIOR.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.DROWNED_DEATH;
+        return ModSounds.SHELL_WARRIOR.death().get();
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.7f + this.random.nextFloat() * 0.1f;
+        return 0.95f + this.random.nextFloat() * 0.1f;
     }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEvents.DROWNED_STEP, 0.4f, 0.9f);
+        this.playSound(ModSounds.SHELL_WARRIOR.step().get(), 0.4f, 1.0f);
     }
 }

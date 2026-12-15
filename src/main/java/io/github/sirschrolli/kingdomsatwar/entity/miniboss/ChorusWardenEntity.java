@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.miniboss;
 
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -92,36 +93,42 @@ public class ChorusWardenEntity extends RealmBossEntity {
         return hit;
     }
 
+    /** Seine eigene Stimme (seit 4.0.3): ein schwankendes Raunen, knackender Chorus, ein Schrei, wenn er erwacht. */
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        return this.isAwake() ? SoundEvents.ENDERMAN_AMBIENT : null;
+        return this.isAwake() ? ModSounds.CHORUS_WARDEN.ambient().get() : null;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.ENDERMAN_HURT;
+        return ModSounds.CHORUS_WARDEN.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.ENDERMAN_DEATH;
+        return ModSounds.CHORUS_WARDEN.death().get();
+    }
+
+    @Override
+    protected void playStepSound(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        this.playSound(ModSounds.CHORUS_WARDEN.step().get(), 0.5f, 1.0f);
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.65f + this.random.nextFloat() * 0.08f;
+        return 0.97f + this.random.nextFloat() * 0.06f;
     }
 
     @Override
     public void onWake(ServerLevel level, @Nullable LivingEntity cause) {
-        this.core.sound(SoundEvents.ENDERMAN_SCREAM, 2.4f, 0.6f);
+        this.core.sound(ModSounds.CHORUS_WARDEN_SCREAM.get(), 2.4f, 1.0f);
         this.core.sound(SoundEvents.CHORUS_FLOWER_GROW, 2.0f, 0.5f);
         level.sendParticles(ParticleTypes.REVERSE_PORTAL, this.getX(), this.getY(0.5), this.getZ(), 60, 0.8, 1.2, 0.8, 0.08);
     }
 
     @Override
     public void onEnrage(ServerLevel level) {
-        this.core.sound(SoundEvents.ENDERMAN_SCREAM, 2.4f, 0.4f);
+        this.core.sound(ModSounds.CHORUS_WARDEN_SCREAM.get(), 2.4f, 0.8f);
         level.sendParticles(ParticleTypes.PORTAL, this.getX(), this.getY(0.5), this.getZ(), 120, 1.0, 1.4, 1.0, 0.6);
         this.speed(0.36);
     }

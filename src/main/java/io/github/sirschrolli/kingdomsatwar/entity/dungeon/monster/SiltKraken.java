@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster;
 
 import io.github.sirschrolli.kingdomsatwar.entity.monster.MonsterShot;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -127,28 +128,29 @@ public class SiltKraken extends DungeonMonster {
         }
     }
 
+    /** Seine eigene Stimme (seit 4.0.3): Schmatzen und das „Plopp“ seiner Saugnäpfe. */
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.SQUID_AMBIENT;
+        return ModSounds.SILT_KRAKEN.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.SQUID_HURT;
+        return ModSounds.SILT_KRAKEN.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.SQUID_DEATH;
+        return ModSounds.SILT_KRAKEN.death().get();
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.8f + this.random.nextFloat() * 0.15f;
+        return 0.93f + this.random.nextFloat() * 0.14f;
     }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEvents.SLIME_SQUISH_SMALL, 0.3f, 0.9f);
+        this.playSound(ModSounds.SILT_KRAKEN.step().get(), 0.3f, 1.0f);
     }
 }

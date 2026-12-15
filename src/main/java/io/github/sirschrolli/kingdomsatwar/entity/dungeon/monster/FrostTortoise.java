@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster;
 
 import io.github.sirschrolli.kingdomsatwar.entity.monster.MonsterShot;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -82,7 +83,7 @@ public class FrostTortoise extends DungeonMonster {
 
     void shellUp() {
         this.setFlag(true);
-        this.playSound(SoundEvents.TURTLE_AMBIENT_LAND, 1.4f, 0.5f);
+        this.playSound(ModSounds.FROST_TORTOISE.ambient().get(), 1.4f, 0.9f);
         this.playSound(SoundEvents.POWDER_SNOW_PLACE, 1.4f, 0.6f);
     }
 
@@ -165,28 +166,29 @@ public class FrostTortoise extends DungeonMonster {
         return false;
     }
 
+    /** Seine eigene Stimme (seit 4.0.3): Zischen durch die Nase, ein tiefes Grunzen, knackendes Eis auf dem Panzer. */
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.TURTLE_AMBIENT_LAND;
+        return ModSounds.FROST_TORTOISE.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.TURTLE_HURT;
+        return ModSounds.FROST_TORTOISE.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.TURTLE_DEATH;
+        return ModSounds.FROST_TORTOISE.death().get();
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.5f + this.random.nextFloat() * 0.1f;
+        return 0.95f + this.random.nextFloat() * 0.1f;
     }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEvents.POLAR_BEAR_STEP, 0.6f, 0.6f);
+        this.playSound(ModSounds.FROST_TORTOISE.step().get(), 0.6f, 1.0f);
     }
 }

@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster;
 
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -111,7 +112,7 @@ public class DeepEel extends DungeonMonster {
         this.setDeltaMovement(new Vec3(dir.x, 0.0, dir.z).normalize().scale(this.isInWater() ? 1.1 : 0.85).add(0.0, y, 0.0));
         this.needsSync = true;
         this.lungeTicks = 14;
-        this.playSound(SoundEvents.COD_FLOP, 1.2f, 0.6f);
+        this.playSound(ModSounds.DEEP_EEL.hurt().get(), 1.2f, 1.1f);
     }
 
     @Override
@@ -138,28 +139,29 @@ public class DeepEel extends DungeonMonster {
         }
     }
 
+    /** Seine eigene Stimme (seit 4.0.3): Zischen, ein nasses Gleiten, Blasen. */
     @Override
     protected SoundEvent getAmbientSound() {
-        return this.isInWater() ? SoundEvents.GUARDIAN_AMBIENT : SoundEvents.GUARDIAN_AMBIENT_LAND;
+        return ModSounds.DEEP_EEL.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return this.isInWater() ? SoundEvents.GUARDIAN_HURT : SoundEvents.GUARDIAN_HURT_LAND;
+        return ModSounds.DEEP_EEL.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return this.isInWater() ? SoundEvents.GUARDIAN_DEATH : SoundEvents.GUARDIAN_DEATH_LAND;
+        return ModSounds.DEEP_EEL.death().get();
     }
 
     @Override
     public float getVoicePitch() {
-        return 1.3f + this.random.nextFloat() * 0.1f;
+        return 0.95f + this.random.nextFloat() * 0.1f;
     }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEvents.SLIME_SQUISH_SMALL, 0.25f, 0.6f);
+        this.playSound(ModSounds.DEEP_EEL.step().get(), 0.3f, 1.0f);
     }
 }

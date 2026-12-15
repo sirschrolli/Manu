@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.entity.shadow;
 
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -163,28 +164,29 @@ public class CrystalCrawlerEntity extends Monster {
 
     // ------------------------------------------------------------------ Geräusche
 
+    /** Seine eigene Stimme (seit 4.0.3): Klicken, leise klirrende Kristalle auf dem Rücken; im Tod zerspringen sie. */
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.SILVERFISH_AMBIENT;
+        return ModSounds.CRYSTAL_CRAWLER.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.AMETHYST_BLOCK_HIT;
+        return ModSounds.CRYSTAL_CRAWLER.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.AMETHYST_BLOCK_BREAK;
+        return ModSounds.CRYSTAL_CRAWLER.death().get();
     }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEvents.SPIDER_STEP, 0.15f, 1.3f);
+        this.playSound(ModSounds.CRYSTAL_CRAWLER.step().get(), 0.25f, 1.0f);
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.7f + (this.random.nextFloat() - 0.5f) * 0.1f;
+        return 1.0f + (this.random.nextFloat() - 0.5f) * 0.1f;
     }
 }

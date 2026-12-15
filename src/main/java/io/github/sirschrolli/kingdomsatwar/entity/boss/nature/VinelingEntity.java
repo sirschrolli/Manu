@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.boss.nature;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.BossEffects;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.DragonBossEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -138,24 +139,25 @@ public class VinelingEntity extends Monster {
         return !(target instanceof DragonBossEntity) && !(target instanceof VinelingEntity) && super.canAttack(target);
     }
 
+    /** Seine eigene Stimme (seit 4.0.3): raschelndes Laub, knarrende Ranken, knackende Zweige. */
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.CAVE_VINES_STEP;
+        return ModSounds.VINELING.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.AZALEA_LEAVES_HIT;
+        return ModSounds.VINELING.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.SWEET_BERRY_BUSH_BREAK;
+        return ModSounds.VINELING.death().get();
     }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEvents.MOSS_STEP, 0.4f, 1.2f);
+        this.playSound(ModSounds.VINELING.step().get(), 0.4f, 1.0f);
     }
 
     @Override

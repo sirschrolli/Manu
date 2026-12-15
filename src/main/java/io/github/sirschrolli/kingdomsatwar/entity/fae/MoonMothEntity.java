@@ -1,10 +1,10 @@
 package io.github.sirschrolli.kingdomsatwar.entity.fae;
 
 import io.github.sirschrolli.kingdomsatwar.registry.ModParticles;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -106,24 +106,25 @@ public class MoonMothEntity extends Monster {
         return false;
     }
 
+    /** Ihre eigene Stimme (seit 4.0.3): das weiche Flattern ihrer Flügel (Falter rufen nicht). */
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        return SoundEvents.BAT_AMBIENT;
+        return ModSounds.MOON_MOTH.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.BAT_HURT;
+        return ModSounds.MOON_MOTH.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.BAT_DEATH;
+        return ModSounds.MOON_MOTH.death().get();
     }
 
     @Override
     public float getVoicePitch() {
-        return 1.5f + this.random.nextFloat() * 0.2f;
+        return 0.92f + this.random.nextFloat() * 0.16f;
     }
 
     @Override

@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster;
 
 import io.github.sirschrolli.kingdomsatwar.entity.monster.MonsterShot;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -138,7 +139,7 @@ public class FrostSpirit extends DungeonMonster {
             }
         }
         if (tick == 0) {
-            this.playSound(SoundEvents.BREEZE_IDLE_AIR, 2.0f, 0.5f);
+            this.playSound(ModSounds.FROST_SPIRIT.ambient().get(), 2.0f, 0.85f);
             this.playSound(SoundEvents.POWDER_SNOW_BREAK, 1.5f, 0.6f);
         }
     }
@@ -174,23 +175,24 @@ public class FrostSpirit extends DungeonMonster {
         return false;
     }
 
+    /** Seine eigene Stimme (seit 4.0.3): ein kalter Hauch zwischen knisterndem Eis; im Tod zerspringt er. */
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.AMETHYST_BLOCK_RESONATE;
+        return ModSounds.FROST_SPIRIT.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.GLASS_HIT;
+        return ModSounds.FROST_SPIRIT.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.GLASS_BREAK;
+        return ModSounds.FROST_SPIRIT.death().get();
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.6f + this.random.nextFloat() * 0.15f;
+        return 0.93f + this.random.nextFloat() * 0.14f;
     }
 }

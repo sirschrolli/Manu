@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster;
 
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -127,28 +128,29 @@ public class SandWraith extends DungeonMonster {
         }
     }
 
+    /** Seine eigene Stimme (seit 4.0.3): ein Flüstern im Wind, Sand, der um ihn kreist. */
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.HUSK_AMBIENT;
+        return ModSounds.SAND_WRAITH.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.SAND_HIT;
+        return ModSounds.SAND_WRAITH.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.HUSK_DEATH;
+        return ModSounds.SAND_WRAITH.death().get();
     }
 
     @Override
     protected void playStepSound(BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
-        this.playSound(SoundEvents.SAND_STEP, 0.2f, 0.6f);
+        this.playSound(ModSounds.SAND_WRAITH.step().get(), 0.3f, 1.0f);
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.6f + this.random.nextFloat() * 0.1f;
+        return 0.95f + this.random.nextFloat() * 0.1f;
     }
 }
