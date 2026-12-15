@@ -667,15 +667,18 @@ public final class HeroCrowns {
         }
     }
 
-    /** Nachtauge und Kind des Meeres: Nachtsicht, solange es dunkel ist (oder unter Wasser) – leise, ohne Bild; danach weg. */
+    /**
+     * Nachtauge und Kind des Meeres: Nachtsicht, solange es dunkel ist (oder unter Wasser) – leise, ohne Bild, immer nur ein Stück
+     * weit; danach verklingt sie von selbst (genommen wird nichts – auch keine Nachtsicht, die von woanders kommt, wie die Katzenaugen
+     * eines Dungeons).
+     */
     private static void sight(ServerPlayer player, boolean on) {
+        if (!on) {
+            return;
+        }
         MobEffectInstance night = player.getEffect(MobEffects.NIGHT_VISION);
-        if (on) {
-            if (night == null || night.isAmbient() && night.getDuration() < 400) {
-                player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 600, 0, true, false, false));
-            }
-        } else if (night != null && night.isAmbient() && !night.isVisible()) {
-            player.removeEffect(MobEffects.NIGHT_VISION);
+        if (night == null || night.isAmbient() && !night.isVisible() && !night.isInfiniteDuration() && night.getDuration() < 240) {
+            player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 320, 0, true, false, false));
         }
     }
 
@@ -689,18 +692,18 @@ public final class HeroCrowns {
             return;
         }
         List<Integer> colors = new ArrayList<>();
-        boolean golden = false;
         for (HeroSkill crown : worn(hero)) {
             colors.add(crown.color() & 0xFFFFFF);
         }
+        if (colors.isEmpty()) {
+            return;   // (ohne Krone auch kein voller Ast – die Krone gehört dazu)
+        }
+        boolean golden = false;
         for (HeroSkill.Branch branch : HeroSkill.Branch.values()) {
             if (!branch.trunk() && HeroLevel.full(hero, branch)) {
                 golden = true;
                 break;
             }
-        }
-        if (colors.isEmpty() && !golden) {
-            return;
         }
         ServerLevel level = player.level();
         double x = player.getX();
