@@ -1,551 +1,398 @@
 {
- "necromancer_cast1.ogg": {
-  "text": "a dark sorcerer shouting a magic spell",
+ "abyss_1.ogg": {
+  "text": "heavy dark orchestral music with church organ, trombones, choir and a slow heartbeat drum",
   "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan"
+   "Scary music"
   ],
   "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
   ]
  },
- "necromancer_cast2.ogg": {
-  "text": "a dark sorcerer shouting a magic spell",
+ "abyss_2.ogg": {
+  "text": "heavy dark orchestral music with church organ, trombones, choir and a slow heartbeat drum",
   "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan"
+   "Scary music"
   ],
   "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
   ]
  },
- "necromancer_cast3.ogg": {
-  "text": "a dark sorcerer shouting a magic spell",
+ "abyss_3.ogg": {
+  "text": "heavy dark orchestral music with church organ, trombones, choir and a slow heartbeat drum",
   "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan"
+   "Scary music"
   ],
   "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
   ]
  },
- "necromancer_chant1.ogg": {
-  "text": "a dark sorcerer chanting an incantation",
+ "end_1.ogg": {
+  "text": "ethereal lonely orchestral music with choir, harp and a slow violin",
   "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan"
+   "Sad music",
+   "Tender music"
   ],
   "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
   ]
  },
- "necromancer_chant2.ogg": {
-  "text": "a dark sorcerer chanting an incantation",
+ "end_2.ogg": {
+  "text": "ethereal lonely orchestral music with choir, harp and a slow violin",
   "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan"
+   "Sad music",
+   "Tender music"
   ],
   "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
   ]
  },
- "dungeon_master_cast1.ogg": {
-  "text": "a man shouting a magic spell",
+ "end_3.ogg": {
+  "text": "ethereal lonely orchestral music with choir, harp and a slow violin",
   "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan"
+   "Sad music",
+   "Tender music"
   ],
   "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
   ]
  },
- "dungeon_master_cast2.ogg": {
-  "text": "a man shouting a magic spell",
+ "fae_realm_1.ogg": {
+  "text": "whimsical magical waltz with harp, flute and pizzicato strings",
   "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan"
+   "Happy music",
+   "Tender music"
   ],
   "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
   ]
  },
- "dungeon_master_cast3.ogg": {
-  "text": "a man shouting a magic spell",
+ "fae_realm_2.ogg": {
+  "text": "whimsical magical waltz with harp, flute and pizzicato strings",
   "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan"
+   "Happy music",
+   "Tender music"
   ],
   "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
   ]
  },
- "dungeon_master_chant1.ogg": {
-  "text": "a man chanting an incantation",
+ "fae_realm_3.ogg": {
+  "text": "whimsical magical waltz with harp, flute and pizzicato strings",
   "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan"
+   "Happy music",
+   "Tender music"
   ],
   "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
   ]
  },
- "dungeon_master_chant2.ogg": {
-  "text": "a man chanting an incantation",
+ "nether_1.ogg": {
+  "text": "dark ominous orchestral music with taiko drums, low strings and a mournful english horn",
   "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan"
+   "Scary music",
+   "Exciting music"
   ],
   "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
   ]
  },
- "bone_caller_cast1.ogg": {
-  "text": "an undead skeleton shouting a magic spell",
+ "nether_2.ogg": {
+  "text": "dark ominous orchestral music with taiko drums, low strings and a mournful english horn",
   "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan",
-   "Whispering",
-   "Breathing"
+   "Scary music",
+   "Exciting music"
   ],
   "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
   ]
  },
- "bone_caller_cast2.ogg": {
-  "text": "an undead skeleton shouting a magic spell",
+ "nether_3.ogg": {
+  "text": "dark ominous orchestral music with taiko drums, low strings and a mournful english horn",
   "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan",
-   "Whispering",
-   "Breathing"
+   "Scary music",
+   "Exciting music"
   ],
   "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
   ]
  },
- "bone_caller_cast3.ogg": {
-  "text": "an undead skeleton shouting a magic spell",
+ "overworld_day_1.ogg": {
+  "text": "gentle pastoral orchestral music with piano, flute and strings, warm and peaceful",
   "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan",
-   "Whispering",
-   "Breathing"
+   "Happy music",
+   "Tender music"
   ],
   "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
   ]
  },
- "bone_caller_chant1.ogg": {
-  "text": "an undead skeleton chanting an incantation",
+ "overworld_day_2.ogg": {
+  "text": "gentle pastoral orchestral music with piano, flute and strings, warm and peaceful",
   "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan",
-   "Whispering",
-   "Breathing"
+   "Happy music",
+   "Tender music"
   ],
   "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
   ]
  },
- "bone_caller_chant2.ogg": {
-  "text": "an undead skeleton chanting an incantation",
+ "overworld_day_3.ogg": {
+  "text": "gentle pastoral orchestral music with piano, flute and strings, warm and peaceful",
   "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan",
-   "Whispering",
-   "Breathing"
+   "Happy music",
+   "Tender music"
   ],
   "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
   ]
  },
- "crypt_king_chant1.ogg": {
-  "text": "an undead king chanting an incantation",
+ "overworld_night_1.ogg": {
+  "text": "calm melancholic piano music at night with soft strings",
   "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan",
-   "Whispering",
-   "Breathing"
+   "Tender music",
+   "Sad music"
   ],
   "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
   ]
  },
- "crypt_king_chant2.ogg": {
-  "text": "an undead king chanting an incantation",
+ "overworld_night_2.ogg": {
+  "text": "calm melancholic piano music at night with soft strings",
   "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan",
-   "Whispering",
-   "Breathing"
+   "Tender music",
+   "Sad music"
   ],
   "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
   ]
  },
- "sand_pharaoh_cast1.ogg": {
-  "text": "a mummy shouting a magic spell",
+ "overworld_night_3.ogg": {
+  "text": "calm melancholic piano music at night with soft strings",
   "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan",
-   "Whispering",
-   "Breathing"
+   "Tender music",
+   "Sad music"
   ],
   "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
   ]
  },
- "sand_pharaoh_cast2.ogg": {
-  "text": "a mummy shouting a magic spell",
+ "ref_creation_1.ogg": {
+  "text": "a heavenly calm choir with harp and celesta",
   "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan",
-   "Whispering",
-   "Breathing"
+   "Tender music",
+   "Ambient music"
   ],
   "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
   ]
  },
- "sand_pharaoh_cast3.ogg": {
-  "text": "a mummy shouting a magic spell",
+ "ref_creation_2.ogg": {
+  "text": "a heavenly calm choir with harp and celesta",
   "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan",
-   "Whispering",
-   "Breathing"
+   "Tender music",
+   "Ambient music"
   ],
   "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
   ]
  },
- "sand_pharaoh_chant1.ogg": {
-  "text": "a mummy chanting an incantation",
+ "ref_creation_3.ogg": {
+  "text": "a heavenly calm choir with harp and celesta",
   "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan",
-   "Whispering",
-   "Breathing"
+   "Tender music",
+   "Ambient music"
   ],
   "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
   ]
  },
- "sand_pharaoh_chant2.ogg": {
-  "text": "a mummy chanting an incantation",
+ "ref_intro_1.ogg": {
+  "text": "epic orchestral film score with horns, strings and timpani",
   "ziel": [
-   "Speech",
-   "Male speech, man speaking",
-   "Shout",
-   "Yell",
-   "Chant",
-   "Groan",
-   "Whispering",
-   "Breathing"
+   "Exciting music",
+   "Soundtrack music"
   ],
   "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
   ]
  },
- "shadow_archivist_cast1.ogg": {
-  "text": "a man shouting a magic spell",
+ "ref_intro_2.ogg": {
+  "text": "epic orchestral film score with horns, strings and timpani",
   "ziel": [
-   "Whispering",
-   "Speech",
-   "Breathing"
+   "Exciting music",
+   "Soundtrack music"
   ],
   "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
   ]
  },
- "shadow_archivist_cast2.ogg": {
-  "text": "a man shouting a magic spell",
+ "ref_intro_3.ogg": {
+  "text": "epic orchestral film score with horns, strings and timpani",
   "ziel": [
-   "Whispering",
-   "Speech",
-   "Breathing"
+   "Exciting music",
+   "Soundtrack music"
   ],
   "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
   ]
  },
- "shadow_archivist_cast3.ogg": {
-  "text": "a man shouting a magic spell",
+ "shadow_world_1.ogg": {
+  "text": "dark mysterious music with a music box, a low cello and a ghostly choir",
   "ziel": [
-   "Whispering",
-   "Speech",
-   "Breathing"
+   "Scary music",
+   "Sad music"
   ],
   "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
   ]
  },
- "shadow_archivist_chant1.ogg": {
-  "text": "a man chanting an incantation",
+ "shadow_world_2.ogg": {
+  "text": "dark mysterious music with a music box, a low cello and a ghostly choir",
   "ziel": [
-   "Whispering",
-   "Speech",
-   "Breathing"
+   "Scary music",
+   "Sad music"
   ],
   "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
   ]
  },
- "shadow_archivist_chant2.ogg": {
-  "text": "a man chanting an incantation",
+ "shadow_world_3.ogg": {
+  "text": "dark mysterious music with a music box, a low cello and a ghostly choir",
   "ziel": [
-   "Whispering",
-   "Speech",
-   "Breathing"
+   "Scary music",
+   "Sad music"
   ],
   "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a car engine"
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "urmeer_1.ogg": {
+  "text": "flowing calm orchestral music with harp arpeggios, french horn and strings, like the deep sea",
+  "ziel": [
+   "Tender music",
+   "Ambient music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "urmeer_2.ogg": {
+  "text": "flowing calm orchestral music with harp arpeggios, french horn and strings, like the deep sea",
+  "ziel": [
+   "Tender music",
+   "Ambient music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "urmeer_3.ogg": {
+  "text": "flowing calm orchestral music with harp arpeggios, french horn and strings, like the deep sea",
+  "ziel": [
+   "Tender music",
+   "Ambient music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "void_1.ogg": {
+  "text": "floating ambient space music with vibraphone, soft pads and celesta",
+  "ziel": [
+   "Ambient music",
+   "New-age music",
+   "Tender music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "void_2.ogg": {
+  "text": "floating ambient space music with vibraphone, soft pads and celesta",
+  "ziel": [
+   "Ambient music",
+   "New-age music",
+   "Tender music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
+  ]
+ },
+ "void_3.ogg": {
+  "text": "floating ambient space music with vibraphone, soft pads and celesta",
+  "ziel": [
+   "Ambient music",
+   "New-age music",
+   "Tender music"
+  ],
+  "gegen": [
+   "cheap general midi video game music",
+   "a cheesy synthesizer ringtone",
+   "8-bit chiptune music"
   ]
  }
 }
