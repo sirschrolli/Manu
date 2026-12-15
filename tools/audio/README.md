@@ -241,6 +241,9 @@ der Dungeons (`dungeon_voices.py`).
 * **Holz** knarrt mit Resonatoren bei 35 bis 120 Hz und wenig Zittern (`holzknarren`) – zu tief und zu unruhig klingt es wie
   Rülpsen.
 * **Nasses** (Pilze): ein Riss mit Matsch statt eines Wischers nach oben – der klingt wie eine Peitsche.
+* **Federn und Brocken** nicht nachklingen lassen: eine Feder als reiner Ton oder Steine, die ausklingen, hört es als Musik
+  (eine Tonfolge wie auf dem Xylophon) – unharmonische Teiltöne und eine kurze Hüllkurve.
+* **Schreie** rau und hauchig, nicht tief mit Unterharmonischen – sonst wird aus dem Schmerzschrei einer Spinne ein Rülpsen.
 * Was mit Absicht hart bleibt (Manuels Würfel), steht in `klangmass.py` unter `ANSCHLAG_GEPRUEFT`.
 
 ## Hörprobe (`hoerprobe.py`, seit 4.0.1)
