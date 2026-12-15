@@ -1,197 +1,249 @@
 {
- "tritt_holz_a1_h2_o.wav": {
-  "text": "footsteps on holz",
+ "holz0.wav": {
+  "text": "footsteps walking on a wooden floor",
   "ziel": [
    "Walk, footsteps",
    "Run",
    "Shuffle"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
   ]
  },
- "tritt_holz_a1_h2_t.wav": {
-  "text": "footsteps on holz",
+ "holz1.wav": {
+  "text": "footsteps walking on a wooden floor",
   "ziel": [
    "Walk, footsteps",
    "Run",
    "Shuffle"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
   ]
  },
- "tritt_holz_a1_h7_o.wav": {
-  "text": "footsteps on holz",
+ "holz2.wav": {
+  "text": "footsteps walking on a wooden floor",
   "ziel": [
    "Walk, footsteps",
    "Run",
    "Shuffle"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
   ]
  },
- "tritt_holz_a1_h7_t.wav": {
-  "text": "footsteps on holz",
+ "kies0.wav": {
+  "text": "footsteps walking on gravel",
   "ziel": [
    "Walk, footsteps",
    "Run",
    "Shuffle"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
   ]
  },
- "tritt_holz_a6_h2_o.wav": {
-  "text": "footsteps on holz",
+ "kies1.wav": {
+  "text": "footsteps walking on gravel",
   "ziel": [
    "Walk, footsteps",
    "Run",
    "Shuffle"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
   ]
  },
- "tritt_holz_a6_h2_t.wav": {
-  "text": "footsteps on holz",
+ "kies2.wav": {
+  "text": "footsteps walking on gravel",
   "ziel": [
    "Walk, footsteps",
    "Run",
    "Shuffle"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
   ]
  },
- "tritt_holz_a6_h7_o.wav": {
-  "text": "footsteps on holz",
+ "schnee0.wav": {
+  "text": "footsteps in snow",
   "ziel": [
    "Walk, footsteps",
    "Run",
    "Shuffle"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
   ]
  },
- "tritt_holz_a6_h7_t.wav": {
-  "text": "footsteps on holz",
+ "schnee1.wav": {
+  "text": "footsteps in snow",
   "ziel": [
    "Walk, footsteps",
    "Run",
    "Shuffle"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
   ]
  },
- "tritt_kies_a1_h2_o.wav": {
-  "text": "footsteps on kies",
+ "gras0.wav": {
+  "text": "footsteps walking on grass",
   "ziel": [
    "Walk, footsteps",
    "Run",
    "Shuffle"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
   ]
  },
- "tritt_kies_a1_h2_t.wav": {
-  "text": "footsteps on kies",
+ "gras1.wav": {
+  "text": "footsteps walking on grass",
   "ziel": [
    "Walk, footsteps",
    "Run",
    "Shuffle"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
   ]
  },
- "tritt_kies_a1_h7_o.wav": {
-  "text": "footsteps on kies",
+ "huf0.wav": {
+  "text": "a horse walking on cobblestones",
+  "ziel": [
+   "Clip-clop",
+   "Horse",
+   "Walk, footsteps"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
+  ]
+ },
+ "huf1.wav": {
+  "text": "a horse walking on cobblestones",
+  "ziel": [
+   "Clip-clop",
+   "Horse",
+   "Walk, footsteps"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof"
+  ]
+ },
+ "riese0.wav": {
+  "text": "heavy footsteps of a giant",
   "ziel": [
    "Walk, footsteps",
    "Run",
-   "Shuffle"
+   "Shuffle",
+   "Thump, thud"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof",
+   "an explosion",
+   "thunder"
   ]
  },
- "tritt_kies_a1_h7_t.wav": {
-  "text": "footsteps on kies",
+ "riese1.wav": {
+  "text": "heavy footsteps of a giant",
   "ziel": [
    "Walk, footsteps",
    "Run",
-   "Shuffle"
+   "Shuffle",
+   "Thump, thud"
+  ],
+  "gegen": [
+   "gunshots",
+   "fireworks",
+   "knocking on a door",
+   "a drum being hit",
+   "machine gun fire",
+   "applause",
+   "rain on a roof",
+   "an explosion",
+   "thunder"
   ]
  },
- "tritt_kies_a6_h2_o.wav": {
-  "text": "footsteps on kies",
-  "ziel": [
-   "Walk, footsteps",
-   "Run",
-   "Shuffle"
-  ]
- },
- "tritt_kies_a6_h2_t.wav": {
-  "text": "footsteps on kies",
-  "ziel": [
-   "Walk, footsteps",
-   "Run",
-   "Shuffle"
-  ]
- },
- "tritt_kies_a6_h7_o.wav": {
-  "text": "footsteps on kies",
-  "ziel": [
-   "Walk, footsteps",
-   "Run",
-   "Shuffle"
-  ]
- },
- "tritt_kies_a6_h7_t.wav": {
-  "text": "footsteps on kies",
-  "ziel": [
-   "Walk, footsteps",
-   "Run",
-   "Shuffle"
-  ]
- },
- "tritt_erde_a1_h2_o.wav": {
-  "text": "footsteps on erde",
-  "ziel": [
-   "Walk, footsteps",
-   "Run",
-   "Shuffle"
-  ]
- },
- "tritt_erde_a1_h2_t.wav": {
-  "text": "footsteps on erde",
-  "ziel": [
-   "Walk, footsteps",
-   "Run",
-   "Shuffle"
-  ]
- },
- "tritt_erde_a1_h7_o.wav": {
-  "text": "footsteps on erde",
-  "ziel": [
-   "Walk, footsteps",
-   "Run",
-   "Shuffle"
-  ]
- },
- "tritt_erde_a1_h7_t.wav": {
-  "text": "footsteps on erde",
-  "ziel": [
-   "Walk, footsteps",
-   "Run",
-   "Shuffle"
-  ]
- },
- "tritt_erde_a6_h2_o.wav": {
-  "text": "footsteps on erde",
-  "ziel": [
-   "Walk, footsteps",
-   "Run",
-   "Shuffle"
-  ]
- },
- "tritt_erde_a6_h2_t.wav": {
-  "text": "footsteps on erde",
-  "ziel": [
-   "Walk, footsteps",
-   "Run",
-   "Shuffle"
-  ]
- },
- "tritt_erde_a6_h7_o.wav": {
-  "text": "footsteps on erde",
-  "ziel": [
-   "Walk, footsteps",
-   "Run",
-   "Shuffle"
-  ]
- },
- "tritt_erde_a6_h7_t.wav": {
-  "text": "footsteps on erde",
-  "ziel": [
-   "Walk, footsteps",
-   "Run",
-   "Shuffle"
-  ]
- },
- "knurr_f90_r4_h5_m0.wav": {
+ "knurr_f35_g8_h15_n2.wav": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -199,9 +251,15 @@
    "Canidae, dogs, wolves",
    "Snarl",
    "Animal"
+  ],
+  "gegen": [
+   "a person grunting",
+   "a man burping",
+   "an engine idling",
+   "a cat purring"
   ]
  },
- "knurr_f90_r4_h5_m28.wav": {
+ "knurr_f35_g8_h15_n6.wav": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -209,9 +267,15 @@
    "Canidae, dogs, wolves",
    "Snarl",
    "Animal"
+  ],
+  "gegen": [
+   "a person grunting",
+   "a man burping",
+   "an engine idling",
+   "a cat purring"
   ]
  },
- "knurr_f90_r4_h25_m0.wav": {
+ "knurr_f35_g8_h40_n2.wav": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -219,9 +283,15 @@
    "Canidae, dogs, wolves",
    "Snarl",
    "Animal"
+  ],
+  "gegen": [
+   "a person grunting",
+   "a man burping",
+   "an engine idling",
+   "a cat purring"
   ]
  },
- "knurr_f90_r4_h25_m28.wav": {
+ "knurr_f35_g8_h40_n6.wav": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -229,9 +299,15 @@
    "Canidae, dogs, wolves",
    "Snarl",
    "Animal"
+  ],
+  "gegen": [
+   "a person grunting",
+   "a man burping",
+   "an engine idling",
+   "a cat purring"
   ]
  },
- "knurr_f90_r8_h5_m0.wav": {
+ "knurr_f35_g11_h15_n2.wav": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -239,9 +315,15 @@
    "Canidae, dogs, wolves",
    "Snarl",
    "Animal"
+  ],
+  "gegen": [
+   "a person grunting",
+   "a man burping",
+   "an engine idling",
+   "a cat purring"
   ]
  },
- "knurr_f90_r8_h5_m28.wav": {
+ "knurr_f35_g11_h15_n6.wav": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -249,9 +331,15 @@
    "Canidae, dogs, wolves",
    "Snarl",
    "Animal"
+  ],
+  "gegen": [
+   "a person grunting",
+   "a man burping",
+   "an engine idling",
+   "a cat purring"
   ]
  },
- "knurr_f90_r8_h25_m0.wav": {
+ "knurr_f35_g11_h40_n2.wav": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -259,9 +347,15 @@
    "Canidae, dogs, wolves",
    "Snarl",
    "Animal"
+  ],
+  "gegen": [
+   "a person grunting",
+   "a man burping",
+   "an engine idling",
+   "a cat purring"
   ]
  },
- "knurr_f90_r8_h25_m28.wav": {
+ "knurr_f35_g11_h40_n6.wav": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -269,9 +363,15 @@
    "Canidae, dogs, wolves",
    "Snarl",
    "Animal"
+  ],
+  "gegen": [
+   "a person grunting",
+   "a man burping",
+   "an engine idling",
+   "a cat purring"
   ]
  },
- "knurr_f140_r4_h5_m0.wav": {
+ "knurr_f50_g8_h15_n2.wav": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -279,9 +379,15 @@
    "Canidae, dogs, wolves",
    "Snarl",
    "Animal"
+  ],
+  "gegen": [
+   "a person grunting",
+   "a man burping",
+   "an engine idling",
+   "a cat purring"
   ]
  },
- "knurr_f140_r4_h5_m28.wav": {
+ "knurr_f50_g8_h15_n6.wav": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -289,9 +395,15 @@
    "Canidae, dogs, wolves",
    "Snarl",
    "Animal"
+  ],
+  "gegen": [
+   "a person grunting",
+   "a man burping",
+   "an engine idling",
+   "a cat purring"
   ]
  },
- "knurr_f140_r4_h25_m0.wav": {
+ "knurr_f50_g8_h40_n2.wav": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -299,9 +411,15 @@
    "Canidae, dogs, wolves",
    "Snarl",
    "Animal"
+  ],
+  "gegen": [
+   "a person grunting",
+   "a man burping",
+   "an engine idling",
+   "a cat purring"
   ]
  },
- "knurr_f140_r4_h25_m28.wav": {
+ "knurr_f50_g8_h40_n6.wav": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -309,9 +427,15 @@
    "Canidae, dogs, wolves",
    "Snarl",
    "Animal"
+  ],
+  "gegen": [
+   "a person grunting",
+   "a man burping",
+   "an engine idling",
+   "a cat purring"
   ]
  },
- "knurr_f140_r8_h5_m0.wav": {
+ "knurr_f50_g11_h15_n2.wav": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -319,9 +443,15 @@
    "Canidae, dogs, wolves",
    "Snarl",
    "Animal"
+  ],
+  "gegen": [
+   "a person grunting",
+   "a man burping",
+   "an engine idling",
+   "a cat purring"
   ]
  },
- "knurr_f140_r8_h5_m28.wav": {
+ "knurr_f50_g11_h15_n6.wav": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -329,9 +459,15 @@
    "Canidae, dogs, wolves",
    "Snarl",
    "Animal"
+  ],
+  "gegen": [
+   "a person grunting",
+   "a man burping",
+   "an engine idling",
+   "a cat purring"
   ]
  },
- "knurr_f140_r8_h25_m0.wav": {
+ "knurr_f50_g11_h40_n2.wav": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -339,9 +475,15 @@
    "Canidae, dogs, wolves",
    "Snarl",
    "Animal"
+  ],
+  "gegen": [
+   "a person grunting",
+   "a man burping",
+   "an engine idling",
+   "a cat purring"
   ]
  },
- "knurr_f140_r8_h25_m28.wav": {
+ "knurr_f50_g11_h40_n6.wav": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -349,9 +491,15 @@
    "Canidae, dogs, wolves",
    "Snarl",
    "Animal"
+  ],
+  "gegen": [
+   "a person grunting",
+   "a man burping",
+   "an engine idling",
+   "a cat purring"
   ]
  },
- "knurr_f200_r4_h5_m0.wav": {
+ "knurr_f70_g8_h15_n2.wav": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -359,9 +507,15 @@
    "Canidae, dogs, wolves",
    "Snarl",
    "Animal"
+  ],
+  "gegen": [
+   "a person grunting",
+   "a man burping",
+   "an engine idling",
+   "a cat purring"
   ]
  },
- "knurr_f200_r4_h5_m28.wav": {
+ "knurr_f70_g8_h15_n6.wav": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -369,9 +523,15 @@
    "Canidae, dogs, wolves",
    "Snarl",
    "Animal"
+  ],
+  "gegen": [
+   "a person grunting",
+   "a man burping",
+   "an engine idling",
+   "a cat purring"
   ]
  },
- "knurr_f200_r4_h25_m0.wav": {
+ "knurr_f70_g8_h40_n2.wav": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -379,9 +539,15 @@
    "Canidae, dogs, wolves",
    "Snarl",
    "Animal"
+  ],
+  "gegen": [
+   "a person grunting",
+   "a man burping",
+   "an engine idling",
+   "a cat purring"
   ]
  },
- "knurr_f200_r4_h25_m28.wav": {
+ "knurr_f70_g8_h40_n6.wav": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -389,9 +555,15 @@
    "Canidae, dogs, wolves",
    "Snarl",
    "Animal"
+  ],
+  "gegen": [
+   "a person grunting",
+   "a man burping",
+   "an engine idling",
+   "a cat purring"
   ]
  },
- "knurr_f200_r8_h5_m0.wav": {
+ "knurr_f70_g11_h15_n2.wav": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -399,9 +571,15 @@
    "Canidae, dogs, wolves",
    "Snarl",
    "Animal"
+  ],
+  "gegen": [
+   "a person grunting",
+   "a man burping",
+   "an engine idling",
+   "a cat purring"
   ]
  },
- "knurr_f200_r8_h5_m28.wav": {
+ "knurr_f70_g11_h15_n6.wav": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -409,9 +587,15 @@
    "Canidae, dogs, wolves",
    "Snarl",
    "Animal"
+  ],
+  "gegen": [
+   "a person grunting",
+   "a man burping",
+   "an engine idling",
+   "a cat purring"
   ]
  },
- "knurr_f200_r8_h25_m0.wav": {
+ "knurr_f70_g11_h40_n2.wav": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -419,9 +603,15 @@
    "Canidae, dogs, wolves",
    "Snarl",
    "Animal"
+  ],
+  "gegen": [
+   "a person grunting",
+   "a man burping",
+   "an engine idling",
+   "a cat purring"
   ]
  },
- "knurr_f200_r8_h25_m28.wav": {
+ "knurr_f70_g11_h40_n6.wav": {
   "text": "a dog growling",
   "ziel": [
    "Growling",
@@ -429,402 +619,12 @@
    "Canidae, dogs, wolves",
    "Snarl",
    "Animal"
-  ]
- },
- "moewe_f500_r3_g45.wav": {
-  "text": "a seagull calling",
-  "ziel": [
-   "Gull, seagull",
-   "Squawk",
-   "Bird vocalization, bird call, bird song",
-   "Bird"
-  ]
- },
- "moewe_f500_r3_g60.wav": {
-  "text": "a seagull calling",
-  "ziel": [
-   "Gull, seagull",
-   "Squawk",
-   "Bird vocalization, bird call, bird song",
-   "Bird"
-  ]
- },
- "moewe_f500_r6_g45.wav": {
-  "text": "a seagull calling",
-  "ziel": [
-   "Gull, seagull",
-   "Squawk",
-   "Bird vocalization, bird call, bird song",
-   "Bird"
-  ]
- },
- "moewe_f500_r6_g60.wav": {
-  "text": "a seagull calling",
-  "ziel": [
-   "Gull, seagull",
-   "Squawk",
-   "Bird vocalization, bird call, bird song",
-   "Bird"
-  ]
- },
- "moewe_f700_r3_g45.wav": {
-  "text": "a seagull calling",
-  "ziel": [
-   "Gull, seagull",
-   "Squawk",
-   "Bird vocalization, bird call, bird song",
-   "Bird"
-  ]
- },
- "moewe_f700_r3_g60.wav": {
-  "text": "a seagull calling",
-  "ziel": [
-   "Gull, seagull",
-   "Squawk",
-   "Bird vocalization, bird call, bird song",
-   "Bird"
-  ]
- },
- "moewe_f700_r6_g45.wav": {
-  "text": "a seagull calling",
-  "ziel": [
-   "Gull, seagull",
-   "Squawk",
-   "Bird vocalization, bird call, bird song",
-   "Bird"
-  ]
- },
- "moewe_f700_r6_g60.wav": {
-  "text": "a seagull calling",
-  "ziel": [
-   "Gull, seagull",
-   "Squawk",
-   "Bird vocalization, bird call, bird song",
-   "Bird"
-  ]
- },
- "moewe_f900_r3_g45.wav": {
-  "text": "a seagull calling",
-  "ziel": [
-   "Gull, seagull",
-   "Squawk",
-   "Bird vocalization, bird call, bird song",
-   "Bird"
-  ]
- },
- "moewe_f900_r3_g60.wav": {
-  "text": "a seagull calling",
-  "ziel": [
-   "Gull, seagull",
-   "Squawk",
-   "Bird vocalization, bird call, bird song",
-   "Bird"
-  ]
- },
- "moewe_f900_r6_g45.wav": {
-  "text": "a seagull calling",
-  "ziel": [
-   "Gull, seagull",
-   "Squawk",
-   "Bird vocalization, bird call, bird song",
-   "Bird"
-  ]
- },
- "moewe_f900_r6_g60.wav": {
-  "text": "a seagull calling",
-  "ziel": [
-   "Gull, seagull",
-   "Squawk",
-   "Bird vocalization, bird call, bird song",
-   "Bird"
-  ]
- },
- "grunz_f90_a_h1_k0.wav": {
-  "text": "a large creature grunting",
-  "ziel": [
-   "Grunt",
-   "Growling",
-   "Roar",
-   "Animal",
-   "Groan",
-   "Pig",
-   "Oink"
-  ]
- },
- "grunz_f90_a_h1_k5.wav": {
-  "text": "a large creature grunting",
-  "ziel": [
-   "Grunt",
-   "Growling",
-   "Roar",
-   "Animal",
-   "Groan",
-   "Pig",
-   "Oink"
-  ]
- },
- "grunz_f90_a_h3_k0.wav": {
-  "text": "a large creature grunting",
-  "ziel": [
-   "Grunt",
-   "Growling",
-   "Roar",
-   "Animal",
-   "Groan",
-   "Pig",
-   "Oink"
-  ]
- },
- "grunz_f90_a_h3_k5.wav": {
-  "text": "a large creature grunting",
-  "ziel": [
-   "Grunt",
-   "Growling",
-   "Roar",
-   "Animal",
-   "Groan",
-   "Pig",
-   "Oink"
-  ]
- },
- "grunz_f90_o_h1_k0.wav": {
-  "text": "a large creature grunting",
-  "ziel": [
-   "Grunt",
-   "Growling",
-   "Roar",
-   "Animal",
-   "Groan",
-   "Pig",
-   "Oink"
-  ]
- },
- "grunz_f90_o_h1_k5.wav": {
-  "text": "a large creature grunting",
-  "ziel": [
-   "Grunt",
-   "Growling",
-   "Roar",
-   "Animal",
-   "Groan",
-   "Pig",
-   "Oink"
-  ]
- },
- "grunz_f90_o_h3_k0.wav": {
-  "text": "a large creature grunting",
-  "ziel": [
-   "Grunt",
-   "Growling",
-   "Roar",
-   "Animal",
-   "Groan",
-   "Pig",
-   "Oink"
-  ]
- },
- "grunz_f90_o_h3_k5.wav": {
-  "text": "a large creature grunting",
-  "ziel": [
-   "Grunt",
-   "Growling",
-   "Roar",
-   "Animal",
-   "Groan",
-   "Pig",
-   "Oink"
-  ]
- },
- "grunz_f130_a_h1_k0.wav": {
-  "text": "a large creature grunting",
-  "ziel": [
-   "Grunt",
-   "Growling",
-   "Roar",
-   "Animal",
-   "Groan",
-   "Pig",
-   "Oink"
-  ]
- },
- "grunz_f130_a_h1_k5.wav": {
-  "text": "a large creature grunting",
-  "ziel": [
-   "Grunt",
-   "Growling",
-   "Roar",
-   "Animal",
-   "Groan",
-   "Pig",
-   "Oink"
-  ]
- },
- "grunz_f130_a_h3_k0.wav": {
-  "text": "a large creature grunting",
-  "ziel": [
-   "Grunt",
-   "Growling",
-   "Roar",
-   "Animal",
-   "Groan",
-   "Pig",
-   "Oink"
-  ]
- },
- "grunz_f130_a_h3_k5.wav": {
-  "text": "a large creature grunting",
-  "ziel": [
-   "Grunt",
-   "Growling",
-   "Roar",
-   "Animal",
-   "Groan",
-   "Pig",
-   "Oink"
-  ]
- },
- "grunz_f130_o_h1_k0.wav": {
-  "text": "a large creature grunting",
-  "ziel": [
-   "Grunt",
-   "Growling",
-   "Roar",
-   "Animal",
-   "Groan",
-   "Pig",
-   "Oink"
-  ]
- },
- "grunz_f130_o_h1_k5.wav": {
-  "text": "a large creature grunting",
-  "ziel": [
-   "Grunt",
-   "Growling",
-   "Roar",
-   "Animal",
-   "Groan",
-   "Pig",
-   "Oink"
-  ]
- },
- "grunz_f130_o_h3_k0.wav": {
-  "text": "a large creature grunting",
-  "ziel": [
-   "Grunt",
-   "Growling",
-   "Roar",
-   "Animal",
-   "Groan",
-   "Pig",
-   "Oink"
-  ]
- },
- "grunz_f130_o_h3_k5.wav": {
-  "text": "a large creature grunting",
-  "ziel": [
-   "Grunt",
-   "Growling",
-   "Roar",
-   "Animal",
-   "Groan",
-   "Pig",
-   "Oink"
-  ]
- },
- "grunz_f180_a_h1_k0.wav": {
-  "text": "a large creature grunting",
-  "ziel": [
-   "Grunt",
-   "Growling",
-   "Roar",
-   "Animal",
-   "Groan",
-   "Pig",
-   "Oink"
-  ]
- },
- "grunz_f180_a_h1_k5.wav": {
-  "text": "a large creature grunting",
-  "ziel": [
-   "Grunt",
-   "Growling",
-   "Roar",
-   "Animal",
-   "Groan",
-   "Pig",
-   "Oink"
-  ]
- },
- "grunz_f180_a_h3_k0.wav": {
-  "text": "a large creature grunting",
-  "ziel": [
-   "Grunt",
-   "Growling",
-   "Roar",
-   "Animal",
-   "Groan",
-   "Pig",
-   "Oink"
-  ]
- },
- "grunz_f180_a_h3_k5.wav": {
-  "text": "a large creature grunting",
-  "ziel": [
-   "Grunt",
-   "Growling",
-   "Roar",
-   "Animal",
-   "Groan",
-   "Pig",
-   "Oink"
-  ]
- },
- "grunz_f180_o_h1_k0.wav": {
-  "text": "a large creature grunting",
-  "ziel": [
-   "Grunt",
-   "Growling",
-   "Roar",
-   "Animal",
-   "Groan",
-   "Pig",
-   "Oink"
-  ]
- },
- "grunz_f180_o_h1_k5.wav": {
-  "text": "a large creature grunting",
-  "ziel": [
-   "Grunt",
-   "Growling",
-   "Roar",
-   "Animal",
-   "Groan",
-   "Pig",
-   "Oink"
-  ]
- },
- "grunz_f180_o_h3_k0.wav": {
-  "text": "a large creature grunting",
-  "ziel": [
-   "Grunt",
-   "Growling",
-   "Roar",
-   "Animal",
-   "Groan",
-   "Pig",
-   "Oink"
-  ]
- },
- "grunz_f180_o_h3_k5.wav": {
-  "text": "a large creature grunting",
-  "ziel": [
-   "Grunt",
-   "Growling",
-   "Roar",
-   "Animal",
-   "Groan",
-   "Pig",
-   "Oink"
+  ],
+  "gegen": [
+   "a person grunting",
+   "a man burping",
+   "an engine idling",
+   "a cat purring"
   ]
  }
 }
