@@ -1239,8 +1239,10 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         }
         int rank = hero.rank(skill);
         boolean open = hero.unlocked(skill);
-        // versiegelt (seit 3.8.0): Der Knoten davor hat genug Punkte, aber die Heldenstufe reicht noch nicht
+        // versiegelt (seit 3.8.0): Der Knoten davor hat genug Punkte, aber die Heldenstufe reicht noch nicht – oder (eine Krone, seit
+        // 3.9.0) es stecken noch zu wenige Punkte in ihrem Ast
         boolean sealed = !open && hero.reached(skill);
+        boolean waiting = sealed && hero.level() >= skill.level();
         boolean full = rank >= skill.max();
         int color = skill.color();
         long now = Util.getMillis();
@@ -1354,7 +1356,12 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         }
         if (appear > 0.6f) {
             float textScale = skill.small() ? 0.62f : 0.75f;
-            if (sealed && rank == 0) {
+            if (waiting && rank == 0) {
+                // eine Krone, der noch Punkte im Ast fehlen: darunter, wie viele schon drin sind
+                int in = hero.points(skill.branch());
+                HeroGui.centered(g, this.font, Component.literal(Math.min(in, HeroSkill.CROWN_POINTS) + "/" + HeroSkill.CROWN_POINTS), cx + 0.5f,
+                        cy + HALF * size + 2.0f, 0xFFC8A45E, textScale);
+            } else if (sealed && rank == 0) {
                 // versiegelt: darunter die Stufe, ab der er sich öffnet
                 HeroGui.centered(g, this.font, Component.translatable("gui.kingdomsatwar.tree.from_level", skill.level()), cx + 0.5f,
                         cy + HALF * size + 2.0f, 0xFFC8A45E, textScale);
@@ -1479,11 +1486,17 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
             }
         }
         HeroSkill parent = skill.parent();
+        if (skill.crown() && hero.rank(skill) == 0) {
+            // eine Krone braucht dazu Punkte in ihrem Ast
+            int in = hero.points(skill.branch());
+            lines.add(Component.translatable("gui.kingdomsatwar.tree.crown_points", HeroSkill.CROWN_POINTS, Math.min(in, HeroSkill.CROWN_POINTS),
+                    HeroSkill.CROWN_POINTS).withStyle(in >= HeroSkill.CROWN_POINTS ? ChatFormatting.GREEN : ChatFormatting.GOLD));
+        }
         if (!hero.unlocked(skill)) {
             if (parent != null && !hero.reached(skill)) {
                 lines.add(Component.translatable("gui.kingdomsatwar.tree.locked", skill.need(), Component.translatable(parent.translationKey()),
                         hero.rank(parent), skill.need()).withStyle(ChatFormatting.RED));
-            } else {
+            } else if (hero.level() < skill.level()) {
                 // versiegelt: erst ab einer Heldenstufe
                 lines.add(Component.translatable("gui.kingdomsatwar.tree.sealed", skill.level(), hero.level()).withStyle(ChatFormatting.GOLD));
                 lines.add(Component.translatable("gui.kingdomsatwar.character.goal.experience",

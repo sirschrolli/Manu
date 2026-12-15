@@ -135,6 +135,8 @@ public final class HeroCrowns {
     private static final List<Star> STARS = new ArrayList<>();
     /** Solange eine Krone selbst Schaden tut oder Blöcke abbaut, wirkt sie nicht noch einmal. */
     private static boolean busy;
+    /** Nur für Vorführungen: Der Held sieht seine Aura und seine Feier so, wie die anderen sie sehen. */
+    public static volatile boolean devSelf;
 
     private record Star(ServerLevel level, Vec3 from, Vec3 to, UUID owner, int[] left) {}
 
@@ -216,7 +218,7 @@ public final class HeroCrowns {
                 double r = viewer == player ? 1.9 : 1.2;
                 level.sendParticles(viewer, dust, false, false, x + Math.cos(a) * r, y + 0.1, z + Math.sin(a) * r, 1, 0.0, 0.0, 0.0, 0.0);
             }
-            if (viewer == player) {
+            if (viewer == player && !devSelf) {
                 continue;
             }
             for (int i = 0; i < 60; i++) {
@@ -707,7 +709,7 @@ public final class HeroCrowns {
                 level.sendParticles(viewer, new DustParticleOptions(color, 0.7f), false, false, x + Math.cos(a) * 0.75, y + 0.08,
                         z + Math.sin(a) * 0.75, 1, 0.0, 0.0, 0.0, 0.0);
             }
-            if (viewer == player) {
+            if (viewer == player && !devSelf) {
                 continue;
             }
             RandomSource random = level.getRandom();

@@ -726,10 +726,11 @@ final class HeroLang {
         text.add("gui.kingdomsatwar.tree.branch_full", "Branch completed", "Ast vollendet");
         text.add("gui.kingdomsatwar.tree.crowns", "Crowns: %s of %s", "Kronen: %s von %s");
         text.add("gui.kingdomsatwar.tree.crowns.hint", "At the very end of every branch waits its crown: one point, a special power – opened only "
-                + "at a high hero level. Whoever wears crowns wears their aura (switch it in the character window).", "Ganz am Ende jedes Asts "
-                + "wartet seine Krone: ein Punkt, eine besondere Kraft – offen erst auf hoher Heldenstufe. Wer Kronen trägt, trägt ihre Aura "
-                + "(umschalten im Charakterfenster).");
+                + "at a high hero level and with 40 points in its branch. Whoever wears crowns wears their aura (switch it in the character "
+                + "window).", "Ganz am Ende jedes Asts wartet seine Krone: ein Punkt, eine besondere Kraft – offen erst auf hoher Heldenstufe und "
+                + "mit 40 Punkten in ihrem Ast. Wer Kronen trägt, trägt ihre Aura (umschalten im Charakterfenster).");
         text.add("gui.kingdomsatwar.tree.crown_of", "Crown: %s", "Krone: %s");
+        text.add("gui.kingdomsatwar.tree.crown_points", "Needs %s points in this branch (%s/%s)", "Braucht %s Punkte in diesem Ast (%s/%s)");
         text.add("gui.kingdomsatwar.tree.crown_hidden", "Crown: still hidden", "Krone: noch verborgen");
         text.add("gui.kingdomsatwar.tree.crown_worn", "You wear this crown", "Diese Krone trägst du");
         text.add("gui.kingdomsatwar.tree.full_branch", "★ Completed – every node is full", "★ Vollendet – jeder Knoten ist voll");

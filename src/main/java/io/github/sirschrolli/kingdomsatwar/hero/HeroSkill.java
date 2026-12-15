@@ -617,6 +617,8 @@ public enum HeroSkill implements StringRepresentable {
     public static final float PACK_ARMOR_SHARE = 0.03f;
     /** Fährtenleser: so lange (Ticks) leuchtet ein getroffener Feind je Punkt. */
     public static final int HUNT_TRACK_TICKS = 20;
+    /** Eine Krone öffnet sich erst, wenn so viele Punkte in ihrem Ast stecken (dazu ihre Stufe und ihr Vorgänger). */
+    public static final int CROWN_POINTS = 40;
 
     private final Branch branch;
     private final int depth;

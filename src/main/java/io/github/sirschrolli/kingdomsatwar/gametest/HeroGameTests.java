@@ -341,9 +341,9 @@ final class HeroGameTests {
         // ein Punkt je Stufe
         helper.assertTrue(HeroLevel.pointsFor(1) == 0 && HeroLevel.pointsFor(2) == 1 && HeroLevel.pointsFor(40) == 39
                 && HeroLevel.pointsFor(HeroLevel.MAX_LEVEL) == 999, "Talentpunkte je Stufe");
-        HeroLevel.Hero hero = new HeroLevel.Hero(HeroLevel.total(40), List.of(3, 2), 0);
+        HeroLevel.Hero hero = new HeroLevel.Hero(HeroLevel.total(40), List.of(2, 1), 0);
         helper.assertValueEqual(hero.skills().size(), io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.values().length, "Knoten werden aufgefüllt");
-        helper.assertValueEqual(hero.unspent(), HeroLevel.pointsFor(40) - 5, "freie Talentpunkte auf Stufe 40");
+        helper.assertValueEqual(hero.unspent(), HeroLevel.pointsFor(40) - 3, "freie Talentpunkte auf Stufe 40");
         int capacity = io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.capacity();
         int all = HeroLevel.pointsFor(HeroLevel.MAX_LEVEL);
         // seit 3.9.0 (der riesige Baum) fasst er mehr als doppelt so viele Punkte, wie der ganze Heldenweg hergibt
@@ -575,13 +575,16 @@ final class HeroGameTests {
             // mehr verteilte Punkte, als die Stufe hergibt: Stufe 30 hat 29 Punkte
             int xp = HeroLevel.total(30) + 100;
             helper.assertValueEqual(HeroLevel.pointsFor(30), 29, "Talentpunkte auf Stufe 30");
-            HeroLevel.set(player, new HeroLevel.Hero(xp, List.of(20, 10, 0), 4));
+            // (seit 3.9.0 erst der Stamm des Kampfes, dann Stärke und Lebenskraft: 3 + 20 + 7 = 30)
+            HeroLevel.set(player, new HeroLevel.Hero(xp, List.of(), 4).withTrunk(HeroSkill.Arm.COMBAT).with(HeroSkill.STRENGTH, 20)
+                    .with(HeroSkill.VITALITY, 7));
             helper.assertValueEqual(HeroLevel.of(player).level(), 30, "Stufe mit " + xp + " Heldenerfahrung");
             helper.assertTrue(HeroLevel.settle(player), "zu viele verteilte Punkte werden nicht zurückgegeben");
             HeroLevel.Hero hero = HeroLevel.of(player);
             helper.assertTrue(hero.spent() == 0 && hero.experience() == xp && hero.discoveries() == 4 && hero.unspent() == 29,
                     "nach dem Zurückgeben: " + hero);
-            HeroLevel.set(player, new HeroLevel.Hero(xp, List.of(20, 9, 0), 4));
+            HeroLevel.set(player, new HeroLevel.Hero(xp, List.of(), 4).withTrunk(HeroSkill.Arm.COMBAT).with(HeroSkill.STRENGTH, 20)
+                    .with(HeroSkill.VITALITY, 6));
             helper.assertTrue(!HeroLevel.settle(player) && HeroLevel.of(player).spent() == 29, "passende Verteilung wurde angetastet");
             // Punkte in einem Knoten, der gar nicht offen ist (Zähigkeit ohne zehn Punkte Lebenskraft), kommen auch zurück
             HeroLevel.set(player, HeroLevel.Hero.withTalents(xp, List.of(0, 2, 0, 3, 0, 0), 4));

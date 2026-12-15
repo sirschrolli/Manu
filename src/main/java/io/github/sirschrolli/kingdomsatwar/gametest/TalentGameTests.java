@@ -170,6 +170,12 @@ final class TalentGameTests {
                 HeroSkill crown = branch.crown();
                 helper.assertTrue(crown != null && crown.max() == 1 && crown.depth() == branch.reach() && crown.side() == 0 && crown.level() >= 300,
                         "Krone von " + branch + ": " + crown);
+                // jede Krone ist zu erreichen: ihr Ast fasst (ohne sie) mindestens die Punkte, die sie braucht
+                int room = 0;
+                for (HeroSkill skill : HeroSkill.values()) {
+                    room += skill.branch() == branch && !skill.crown() ? skill.max() : 0;
+                }
+                helper.assertTrue(room >= HeroSkill.CROWN_POINTS, "Der Ast " + branch + " fasst zu wenig für seine Krone: " + room);
             }
             branches += fan.size();
         }
@@ -602,13 +608,15 @@ final class TalentGameTests {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         try {
             player.setGameMode(GameType.SURVIVAL);
+            level.getServer().setDifficulty(net.minecraft.world.Difficulty.HARD, true);   // (auf „Friedlich“ schmerzt kein Monster)
+            player.connection.markClientLoaded();   // sonst ist der Spieler unverwundbar
             HeroLevel.Hero base = new HeroLevel.Hero(HeroLevel.total(800), List.of(), 0);
             // Dornenpanzer: der Zombie, der zuschlägt, trifft sich selbst
             HeroLevel.set(player, base.with(HeroSkill.THORN_ARMOR, 1));
             Mob zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(2, 1, 2));
             zombie.setNoAi(true);
             float zombieBefore = zombie.getHealth();
-            player.setInvulnerableTime(0);
+            player.damageCooldownTime = 0;
             player.hurtServer(level, level.damageSources().mobAttack(zombie), 10.0f);
             helper.assertTrue(zombie.getHealth() < zombieBefore - 1.0f, "Dornenpanzer: " + zombieBefore + " → " + zombie.getHealth());
             // Flammenklinge und Blutspur: ein Hieb setzt das Schwein in Brand und lässt es bluten
@@ -641,7 +649,7 @@ final class TalentGameTests {
             player.setHealth(player.getMaxHealth());
             Mana.set(player, Mana.maxFor(player));
             float manaBefore = Mana.get(player);
-            player.setInvulnerableTime(0);
+            player.damageCooldownTime = 0;
             player.hurtServer(level, level.damageSources().generic(), player.getMaxHealth() - 4.0f);
             float healed = player.getMaxHealth() * 0.5f - 4.0f;
             helper.assertTrue(Math.abs(player.getHealth() - player.getMaxHealth() * 0.5f) < 0.01f
@@ -756,6 +764,13 @@ final class TalentGameTests {
             player.setGameMode(GameType.SURVIVAL);
             HeroSkill.Branch branch = HeroSkill.Branch.ENCHANTER;
             HeroSkill crown = java.util.Objects.requireNonNull(branch.crown());
+            // nur der kürzeste Weg zur Krone: Stufe und Vorgänger reichen, aber zu wenige Punkte im Ast
+            HeroLevel.Hero path = new HeroLevel.Hero(HeroLevel.total(HeroLevel.MAX_LEVEL), List.of(), 0).withTrunk(branch.arm());
+            for (HeroSkill at = crown; at.parent() != null && at.parent().branch() == branch; at = at.parent()) {
+                path = path.with(at.parent(), Math.max(path.rank(at.parent()), at.need()));
+            }
+            helper.assertTrue(path.reached(crown) && path.points(branch) < HeroSkill.CROWN_POINTS, "der kürzeste Weg zur Krone: " + path.points(branch));
+            helper.assertValueEqual(HeroLevel.blocked(path, crown), "branch", "Warum die Krone ohne genug Punkte im Ast keinen Punkt nimmt");
             HeroLevel.Hero hero = new HeroLevel.Hero(HeroLevel.total(crown.level() - 1), List.of(), 0).withTrunk(branch.arm());
             for (HeroSkill skill : HeroSkill.values()) {
                 if (skill.branch() == branch && !skill.crown()) {

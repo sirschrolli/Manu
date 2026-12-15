@@ -129,14 +129,8 @@ final class GreatTreeShowcase {
     }
 
     private static HeroLevel.Hero hero(int level, Map<HeroSkill, Integer> ranks) {
-        HeroLevel.Hero hero = new HeroLevel.Hero(HeroLevel.total(level) + (HeroLevel.total(level + 1) - HeroLevel.total(level)) * 2 / 5, List.of(), 38);
-        for (Map.Entry<HeroSkill, Integer> entry : ranks.entrySet()) {
-            hero = hero.with(entry.getKey(), entry.getValue());
-        }
-        if (!hero.valid() || hero.spent() > hero.earned()) {
-            throw new IllegalStateException("Der Held der Vorführung ist nicht richtig verteilt: " + hero.spent() + " von " + hero.earned());
-        }
-        return hero;
+        // (seit 3.9.0 führen die Wege erst durch ihre Stämme – der Weg dorthin kommt von selbst dazu)
+        return HugeTreeShowcase.hero(level, ranks);
     }
 
     static void tree(Deque<Step> steps) {
@@ -240,7 +234,7 @@ final class GreatTreeShowcase {
     }
 
     /** Eine Wiese am Waldrand: Gras und Blumen, ringsum Birken und Eichen (in der flachen Welt der Vorführungen). */
-    private static void meadow(ServerLevel level) {
+    static void meadow(ServerLevel level) {
         int y = Showcase.ground;
         BlockState grass = Blocks.GRASS_BLOCK.defaultBlockState();
         BlockState dirt = Blocks.DIRT.defaultBlockState();
@@ -327,11 +321,11 @@ final class GreatTreeShowcase {
         steps.add(Step.screen(minecraft -> null));
     }
 
-    private static ServerPlayer self(ServerLevel level) {
+    static ServerPlayer self(ServerLevel level) {
         return level.getServer().getPlayerList().getPlayers().getFirst();
     }
 
-    private static Step dev(Consumer<TalentTreeScreen> action) {
+    static Step dev(Consumer<TalentTreeScreen> action) {
         return Step.once(minecraft -> {
             if (minecraft.gui.screen() instanceof TalentTreeScreen screen) {
                 action.accept(screen);
@@ -339,7 +333,7 @@ final class GreatTreeShowcase {
         });
     }
 
-    private static Step clear() {
+    static Step clear() {
         return Step.once(minecraft -> {
             minecraft.gui.toastManager().clear();
             minecraft.gui.hud.clearTitles();

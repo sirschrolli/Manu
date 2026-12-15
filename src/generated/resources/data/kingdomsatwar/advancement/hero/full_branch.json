@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:hero/crown",
+  "criteria": {
+    "full": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.hero.full_branch.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:gold_block"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hero.full_branch.title"
+    }
+  },
+  "requirements": [
+    [
+      "full"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -400,9 +400,17 @@ public final class HeroLevel {
             return parent == null || this.rank(parent) >= skill.need();
         }
 
-        /** Ist dieser Knoten offen – hat sein Vorgänger genug Punkte, und ist der Held stufenhoch genug (seit 3.8.0)? */
+        /**
+         * Ist dieser Knoten offen – hat sein Vorgänger genug Punkte, ist der Held stufenhoch genug (seit 3.8.0) und, für eine Krone
+         * (seit 3.9.0), stecken genug Punkte in ihrem Ast?
+         */
         public boolean unlocked(HeroSkill skill) {
-            return this.reached(skill) && this.level() >= skill.level();
+            return this.reached(skill) && this.level() >= skill.level() && this.filled(skill);
+        }
+
+        /** Stecken genug Punkte im Ast dieser Krone ({@link HeroSkill#CROWN_POINTS}, die Krone selbst nicht mitgezählt)? Andere Knoten: ja. */
+        public boolean filled(HeroSkill skill) {
+            return !skill.crown() || this.points(skill.branch()) - this.rank(skill) >= HeroSkill.CROWN_POINTS;
         }
 
         /**
@@ -933,13 +941,19 @@ public final class HeroLevel {
 
     // ------------------------------------------------------------------------------------------------ Talente
 
-    /** Warum ein Punkt nicht in einen Knoten passt (oder {@code null}, wenn er passt). */
+    /**
+     * Warum ein Punkt nicht in einen Knoten passt (oder {@code null}, wenn er passt): "locked" (der Vorgänger hat zu wenig), "level"
+     * (versiegelt bis zu einer Stufe), "branch" (eine Krone: zu wenige Punkte in ihrem Ast, seit 3.9.0), "full" oder "no_points".
+     */
     public static String blocked(Hero hero, HeroSkill skill) {
         if (!hero.reached(skill)) {
             return "locked";
         }
         if (hero.level() < skill.level()) {
             return "level";
+        }
+        if (!hero.filled(skill)) {
+            return "branch";
         }
         if (hero.rank(skill) >= skill.max()) {
             return "full";
