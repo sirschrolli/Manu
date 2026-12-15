@@ -246,8 +246,9 @@ public final class Fury {
         this.bonus(true);
         ServerLevel level = this.level();
         Vec3 c = this.boss.position();
-        this.sound(SoundEvents.RAVAGER_ROAR, 4.0f, 0.55f);
-        this.sound(SoundEvents.ENDER_DRAGON_GROWL, 2.5f, 1.3f);
+        // mit seiner eigenen Stimme (bis 4.0.5 ein Verwüster mit einem Enderdrachen darüber)
+        FuryVoice voice = FuryVoice.of(this.boss);
+        this.sound(voice.sound().get(), 4.0f, voice.pitch());
         Vec3 g = this.groundCenter();
         SpellFxEntity.create(level, SpellFxEntity.Kind.SHOCKWAVE, g.add(0.0, 0.05, 0.0), this.element().dragon(), this.element().color(), 16, 1.5f)
                 .param(0.75f).spawn();

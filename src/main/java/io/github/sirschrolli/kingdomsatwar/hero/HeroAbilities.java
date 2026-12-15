@@ -276,7 +276,9 @@ public final class HeroAbilities {
                 LAST_STAND.put(player.getUUID(), level.getGameTime() + LAST_STAND_TICKS);
                 level.sendParticles(dust, x, y + 1.0, z, 30, 0.5, 0.8, 0.5, 0.0);
                 level.sendParticles(ParticleTypes.FLAME, x, y + 0.2, z, 24, 0.6, 0.1, 0.6, 0.02);
-                level.playSound(null, x, y, z, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.PLAYERS, 0.5f, 1.5f);
+                // ein Kriegshorn ruft (bis 4.0.5 knurrte hier der Enderdrache)
+                level.playSound(null, x, y, z, io.github.sirschrolli.kingdomsatwar.registry.ModSounds.ROBBER_KNIGHT_HORN.get(), SoundSource.PLAYERS,
+                        0.5f, 1.1f);
                 level.playSound(null, x, y, z, SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.4f, 0.7f);
             }
         }

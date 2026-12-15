@@ -39,13 +39,17 @@ final class VoiceGameTests {
             ModGameTests.TEST_FUNCTIONS.register("voices_folk", () -> VoiceGameTests::folk);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DRAGONS =
             ModGameTests.TEST_FUNCTIONS.register("voices_dragons", () -> VoiceGameTests::dragons);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MAGES =
+            ModGameTests.TEST_FUNCTIONS.register("voices_mages", () -> VoiceGameTests::mages);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FURY =
+            ModGameTests.TEST_FUNCTIONS.register("voices_fury", () -> VoiceGameTests::fury);
 
     private VoiceGameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(OWN, WILD, FOLK, DRAGONS)) {
+        for (var test : List.of(OWN, WILD, FOLK, DRAGONS, MAGES, FURY)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 100, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -134,6 +138,78 @@ final class VoiceGameTests {
         } catch (ReflectiveOperationException ex) {
             helper.fail("Stimmen nicht prüfbar: " + ex);
         }
+        helper.succeed();
+    }
+
+    /**
+     * Seit 4.0.6: die sechs Erzmagier mit eigener Stimme – Ruhe (solange sie meditieren), Schmerz statt des „Uff“ des Spielers,
+     * kein Schrei schon beim letzten Treffer (den Todesschrei spielt das Sterben), Zauberruf und Beschwörung.
+     */
+    private static void mages(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        try {
+            Method hurt = LivingEntity.class.getDeclaredMethod("getHurtSound", DamageSource.class);
+            Method death = LivingEntity.class.getDeclaredMethod("getDeathSound");
+            Method ambient = net.minecraft.world.entity.Mob.class.getDeclaredMethod("getAmbientSound");
+            hurt.setAccessible(true);
+            death.setAccessible(true);
+            ambient.setAccessible(true);
+            for (io.github.sirschrolli.kingdomsatwar.dragon.DragonType type : io.github.sirschrolli.kingdomsatwar.dragon.DragonType.values()) {
+                String voice = type.id() + "_mage";
+                Entity e = ModEntities.MAGES.get(type).get().create(level, EntitySpawnReason.COMMAND);
+                helper.assertTrue(e instanceof io.github.sirschrolli.kingdomsatwar.entity.boss.mage.MageBossEntity, "kein Erzmagier: " + type);
+                var mage = (io.github.sirschrolli.kingdomsatwar.entity.boss.mage.MageBossEntity) e;
+                pruefe(helper, (SoundEvent) hurt.invoke(mage, level.damageSources().generic()), voice, "hurt");
+                helper.assertTrue(death.invoke(mage) == null, voice + ": der Magier schreit schon beim letzten Treffer");
+                pruefe(helper, (SoundEvent) ambient.invoke(mage), voice, "ambient");
+                pruefe(helper, mage.voice().death(), voice, "death");
+                pruefe(helper, mage.voice().cast(), voice, "cast");
+                pruefe(helper, mage.voice().chant(), voice, "chant");
+                e.discard();
+            }
+        } catch (ReflectiveOperationException ex) {
+            helper.fail("Stimmen nicht prüfbar: " + ex);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Seit 4.0.6: Jeder Boss mit Zornangriffen gerät mit seiner eigenen Stimme in Zorn (bis 4.0.5 alle mit Verwüster und
+     * Enderdrache) – die Drachen mit ihrem Gebrüll, die Erzmagier mit ihrem Zauberruf, der Fürst eines Reichs mit einem Kampfschrei.
+     */
+    private static void fury(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        int bosse = 0;
+        for (EntityType<?> type : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE) {
+            Identifier id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type);
+            if (!KingdomsAtWar.MODID.equals(id.getNamespace())) {
+                continue;
+            }
+            Entity e;
+            try {
+                e = type.create(level, EntitySpawnReason.COMMAND);
+            } catch (RuntimeException ex) {
+                continue;
+            }
+            if (e instanceof LivingEntity living && io.github.sirschrolli.kingdomsatwar.entity.boss.fury.FuryProfile.of(living) != null) {
+                bosse++;
+                SoundEvent sound = io.github.sirschrolli.kingdomsatwar.entity.boss.fury.FuryVoice.of(living).sound().get();
+                helper.assertTrue(sound != null && KingdomsAtWar.MODID.equals(sound.location().getNamespace()),
+                        id + " gerät mit " + (sound == null ? "nichts" : sound.location()) + " in Zorn statt mit seiner eigenen Stimme");
+                if (living instanceof io.github.sirschrolli.kingdomsatwar.entity.boss.DragonBossEntity dragon) {
+                    helper.assertTrue(sound == dragon.voice().roar(), id + ": der Drache brüllt im Zorn nicht mit seiner Stimme");
+                } else if (living instanceof io.github.sirschrolli.kingdomsatwar.entity.boss.mage.MageBossEntity mage) {
+                    helper.assertTrue(sound == mage.voice().cast(), id + ": der Erzmagier ruft im Zorn nicht mit seiner Stimme");
+                } else if (living instanceof io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity) {
+                    helper.assertTrue(sound == io.github.sirschrolli.kingdomsatwar.registry.ModSounds.SOLDIER_WARCRY.get(),
+                            id + ": der Fürst stößt keinen Kampfschrei aus");
+                }
+            }
+            if (e != null) {
+                e.discard();
+            }
+        }
+        helper.assertTrue(bosse >= 30, "nur " + bosse + " Bosse mit Zornangriffen gefunden");
         helper.succeed();
     }
 

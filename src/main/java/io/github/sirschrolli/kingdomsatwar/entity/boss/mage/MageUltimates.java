@@ -55,7 +55,7 @@ final class MageUltimates {
 
     static void tick(ServerLevel level, MageBossEntity mage, LivingEntity target, int t) {
         if (t == 0) {
-            BossFx.sound(level, mage.position(), SoundEvents.EVOKER_PREPARE_WOLOLO, 2.4f, 0.5f);
+            BossFx.sound(level, mage.position(), mage.voice().chant(), 2.4f, 0.95f);
             BossFx.sound(level, mage.position(), SoundEvents.BEACON_POWER_SELECT, 2.0f, 0.6f);
         }
         if (t < 16 && t % 2 == 0) {

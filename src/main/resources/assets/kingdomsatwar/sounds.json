@@ -5331,6 +5331,87 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.earth_dragon.roar"
   },
+  "entity.earth_mage.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/mage/earth_ambient1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/earth_ambient2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/earth_ambient3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/earth_ambient4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.earth_mage.ambient"
+  },
+  "entity.earth_mage.cast": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/mage/earth_cast1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/earth_cast2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/earth_cast3",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.earth_mage.cast"
+  },
+  "entity.earth_mage.chant": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/mage/earth_chant1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/earth_chant2",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.earth_mage.chant"
+  },
+  "entity.earth_mage.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/mage/earth_death1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/earth_death2",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.earth_mage.death"
+  },
+  "entity.earth_mage.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/mage/earth_hurt1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/earth_hurt2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/earth_hurt3",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.earth_mage.hurt"
+  },
   "entity.ember_salamander.ambient": {
     "sounds": [
       {
@@ -5686,6 +5767,87 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.fire_dragon.roar"
+  },
+  "entity.fire_mage.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/mage/fire_ambient1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/fire_ambient2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/fire_ambient3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/fire_ambient4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.fire_mage.ambient"
+  },
+  "entity.fire_mage.cast": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/mage/fire_cast1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/fire_cast2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/fire_cast3",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.fire_mage.cast"
+  },
+  "entity.fire_mage.chant": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/mage/fire_chant1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/fire_chant2",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.fire_mage.chant"
+  },
+  "entity.fire_mage.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/mage/fire_death1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/fire_death2",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.fire_mage.death"
+  },
+  "entity.fire_mage.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/mage/fire_hurt1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/fire_hurt2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/fire_hurt3",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.fire_mage.hurt"
   },
   "entity.flamingo.call": {
     "sounds": [
@@ -7659,6 +7821,87 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.ice_dragon.roar"
   },
+  "entity.ice_mage.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/mage/ice_ambient1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/ice_ambient2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/ice_ambient3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/ice_ambient4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.ice_mage.ambient"
+  },
+  "entity.ice_mage.cast": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/mage/ice_cast1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/ice_cast2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/ice_cast3",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.ice_mage.cast"
+  },
+  "entity.ice_mage.chant": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/mage/ice_chant1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/ice_chant2",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.ice_mage.chant"
+  },
+  "entity.ice_mage.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/mage/ice_death1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/ice_death2",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.ice_mage.death"
+  },
+  "entity.ice_mage.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/mage/ice_hurt1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/ice_hurt2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/ice_hurt3",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.ice_mage.hurt"
+  },
   "entity.ice_spider.ambient": {
     "sounds": [
       {
@@ -8470,6 +8713,87 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.lightning_dragon.roar"
+  },
+  "entity.lightning_mage.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/mage/lightning_ambient1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/lightning_ambient2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/lightning_ambient3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/lightning_ambient4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.lightning_mage.ambient"
+  },
+  "entity.lightning_mage.cast": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/mage/lightning_cast1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/lightning_cast2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/lightning_cast3",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.lightning_mage.cast"
+  },
+  "entity.lightning_mage.chant": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/mage/lightning_chant1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/lightning_chant2",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.lightning_mage.chant"
+  },
+  "entity.lightning_mage.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/mage/lightning_death1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/lightning_death2",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.lightning_mage.death"
+  },
+  "entity.lightning_mage.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/mage/lightning_hurt1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/lightning_hurt2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/lightning_hurt3",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.lightning_mage.hurt"
   },
   "entity.lindworm.ambient": {
     "sounds": [
@@ -9972,6 +10296,87 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.nature_dragon.roar"
+  },
+  "entity.nature_mage.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/mage/nature_ambient1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/nature_ambient2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/nature_ambient3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/nature_ambient4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.nature_mage.ambient"
+  },
+  "entity.nature_mage.cast": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/mage/nature_cast1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/nature_cast2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/nature_cast3",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.nature_mage.cast"
+  },
+  "entity.nature_mage.chant": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/mage/nature_chant1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/nature_chant2",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.nature_mage.chant"
+  },
+  "entity.nature_mage.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/mage/nature_death1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/nature_death2",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.nature_mage.death"
+  },
+  "entity.nature_mage.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/mage/nature_hurt1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/nature_hurt2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/nature_hurt3",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.nature_mage.hurt"
   },
   "entity.necromancer.ambient": {
     "sounds": [
@@ -13645,6 +14050,23 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.soldier.hurt"
   },
+  "entity.soldier.warcry": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/folk/soldier_warcry1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/soldier_warcry2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/folk/soldier_warcry3",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.soldier.warcry"
+  },
   "entity.soot_wing.ambient": {
     "sounds": [
       {
@@ -16059,6 +16481,87 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.water_dragon.roar"
+  },
+  "entity.water_mage.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/mage/water_ambient1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/water_ambient2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/water_ambient3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/water_ambient4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.water_mage.ambient"
+  },
+  "entity.water_mage.cast": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/mage/water_cast1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/water_cast2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/water_cast3",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.water_mage.cast"
+  },
+  "entity.water_mage.chant": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/mage/water_chant1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/water_chant2",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.water_mage.chant"
+  },
+  "entity.water_mage.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/mage/water_death1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/water_death2",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.water_mage.death"
+  },
+  "entity.water_mage.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/mage/water_hurt1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/water_hurt2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/mage/water_hurt3",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.water_mage.hurt"
   },
   "entity.web_weaver.ambient": {
     "sounds": [

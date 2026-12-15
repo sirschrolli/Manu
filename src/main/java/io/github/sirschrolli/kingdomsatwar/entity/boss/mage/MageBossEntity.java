@@ -11,6 +11,7 @@ import io.github.sirschrolli.kingdomsatwar.magic.Spell;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.network.ScreenShakePayload;
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -36,6 +37,7 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
@@ -155,6 +157,7 @@ public class MageBossEntity extends Monster implements Enemy, ElementalBoss, Mag
     private @Nullable Attack attack;
     private int attackTicks;
     private int idle = 30;
+    private int lastHurtSound = -100;
     private int lostTicks;
     private int transition;
     private int shieldHits;
@@ -581,6 +584,54 @@ public class MageBossEntity extends Monster implements Enemy, ElementalBoss, Mag
         this.playSound(SoundEvents.AMETHYST_BLOCK_HIT, 1.0f, 1.4f + this.random.nextFloat() * 0.3f);
     }
 
+    // ------------------------------------------------------------------ Stimme (seit 4.0.6)
+
+    /** Seine eigene Stimme (Ruhe, Schmerz, Tod, Zauberruf, Beschwörung) – bis 4.0.5 das „Uff“ des Spielers und der Illager-Magier. */
+    public ModSounds.MageVoice voice() {
+        return ModSounds.mage(this.element);
+    }
+
+    /** Spielt einen Laut seiner Stimme von seinem Platz aus (für alle in der Nähe). */
+    void say(ServerLevel level, SoundEvent sound, float volume, float pitch) {
+        level.playSound(null, this.getX(), this.getY(), this.getZ(), sound, SoundSource.HOSTILE, volume, pitch);
+    }
+
+    @Override
+    protected @Nullable SoundEvent getAmbientSound() {
+        // er raunt seine Formeln, solange er meditiert und kämpft – nicht beim Erwachen und nicht im Sterben
+        State state = this.state();
+        return state == State.DORMANT || state == State.FIGHT ? this.voice().ambient() : null;
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return this.state() == State.FIGHT ? 260 : 200;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return this.voice().hurt();
+    }
+
+    @Override
+    protected void playHurtSound(DamageSource source) {
+        // nicht bei jedem Treffer eines ganzen Heeres: höchstens jede Sekunde
+        if (this.tickCount - this.lastHurtSound >= 20) {
+            this.lastHurtSound = this.tickCount;
+            super.playHurtSound(source);
+        }
+    }
+
+    @Override
+    protected @Nullable SoundEvent getDeathSound() {
+        return null;   // den Todesschrei spielt tickDeath
+    }
+
+    @Override
+    public float getVoicePitch() {
+        return 0.97f + this.random.nextFloat() * 0.06f;
+    }
+
     @Override
     public boolean canBeAffected(MobEffectInstance effect) {
         return effect.getEffect().value().isBeneficial();
@@ -763,7 +814,7 @@ public class MageBossEntity extends Monster implements Enemy, ElementalBoss, Mag
             player.connection.send(new ClientboundSetTitleTextPacket(title));
             player.connection.send(new ClientboundSetSubtitleTextPacket(subtitle));
         }
-        level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.EVOKER_PREPARE_SUMMON, SoundSource.HOSTILE, 2.0f, 0.6f);
+        this.say(level, this.voice().chant(), 2.0f, 1.0f);
         level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 2.0f, 0.7f);
     }
 
@@ -784,7 +835,7 @@ public class MageBossEntity extends Monster implements Enemy, ElementalBoss, Mag
             level.sendParticles(ParticleTypes.ENCHANT, this.getX(), this.getY() + 1.6, this.getZ(), 6, 1.2, 0.8, 1.2, 0.6);
         }
         if (t == AWAKEN_TICKS - 8) {
-            level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.EVOKER_CAST_SPELL, SoundSource.HOSTILE, 2.0f, 0.7f);
+            this.say(level, this.voice().cast(), 2.0f, 0.95f);
             BossFx.impact(level, this.element.particle(), this.position().add(0, 1.2, 0), 60, 1.2, 1.0, 1.2, 0.08);
             this.shake(level, 20.0, 0.4f, 12);
         }
@@ -930,7 +981,7 @@ public class MageBossEntity extends Monster implements Enemy, ElementalBoss, Mag
         this.attack = null;
         this.signature.clear();
         this.setGesture(ANIM_TRANSITION);
-        level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.EVOKER_PREPARE_WOLOLO, SoundSource.HOSTILE, 2.2f, 0.6f);
+        this.say(level, this.voice().chant(), 2.2f, 0.95f);
         level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.HOSTILE, 2.0f, 0.5f);
         Component line = Component.translatable("boss.kingdomsatwar." + this.bossId() + ".phase" + this.phase()).withColor(this.element.color());
         for (ServerPlayer player : this.nearbyPlayers(level, LEASH_RADIUS)) {
@@ -1117,7 +1168,10 @@ public class MageBossEntity extends Monster implements Enemy, ElementalBoss, Mag
             Vec3 dir = target.getBoundingBox().getCenter().subtract(from).normalize();
             Vec3 spread = new Vec3(-dir.z, 0.35, dir.x).scale((this.random.nextDouble() - 0.5) * 0.9);
             MagicMissile.shoot(level, this, target, from, dir.add(spread), 0.55, 4.5f * this.damageMultiplier());
-            level.playSound(null, from.x, from.y, from.z, SoundEvents.ILLUSIONER_CAST_SPELL, SoundSource.HOSTILE, 1.2f,
+            if (t == 8) {
+                this.say(level, this.voice().cast(), 1.4f, 1.0f);
+            }
+            level.playSound(null, from.x, from.y, from.z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.HOSTILE, 1.2f,
                     1.2f + this.random.nextFloat() * 0.3f);
         }
     }
@@ -1125,7 +1179,7 @@ public class MageBossEntity extends Monster implements Enemy, ElementalBoss, Mag
     /** Der Zauber seines Elements (auf der Stufe seiner Kampfphase). */
     private void tickSpell(ServerLevel level, LivingEntity target, int t) {
         if (t == 4) {
-            level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.EVOKER_PREPARE_ATTACK, SoundSource.HOSTILE, 1.5f, 1.1f);
+            this.say(level, this.voice().cast(), 1.5f, 1.0f);
         }
         if (t < 12 && t % 2 == 0) {
             Vec3 tip = this.staffTip();
@@ -1265,8 +1319,8 @@ public class MageBossEntity extends Monster implements Enemy, ElementalBoss, Mag
             this.sealed = true;
         }
         if (this.sealed) {
+            // (seine Stimme dazu ist die Beschwörung beim Erwachen)
             level.playSound(null, this.home, SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 2.0f, 1.4f);
-            level.playSound(null, this.home, SoundEvents.ILLUSIONER_CAST_SPELL, SoundSource.HOSTILE, 1.5f, 0.8f);
         }
     }
 
@@ -1397,7 +1451,7 @@ public class MageBossEntity extends Monster implements Enemy, ElementalBoss, Mag
                     image.vanish(level);
                 }
             }
-            level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.EVOKER_DEATH, SoundSource.HOSTILE, 2.0f, 0.6f);
+            this.say(level, this.voice().death(), 2.0f, 1.0f);
         }
         if (this.deathTime % 3 == 0) {
             Vec3 body = new Vec3(this.getX(), this.getY(0.5), this.getZ());

@@ -239,7 +239,7 @@ final class MageGifts {
                     .onTick(fx -> fx.setParam(Math.min(1.0f, fx.tickCount / (float) RENEW_TICKS))).spawn();
             g.renewPillar = SpellFxEntity.create(level, SpellFxEntity.Kind.PILLAR, ground, element, RENEW_TICKS + 4, 0.95f).param(5.5f).spawn();
             sound(level, mage.position(), SoundEvents.BEACON_ACTIVATE, 2.0f, 1.3f);
-            sound(level, mage.position(), SoundEvents.EVOKER_PREPARE_SUMMON, 1.6f, 1.2f);
+            sound(level, mage.position(), mage.voice().chant(), 1.6f, 1.05f);
             Component name = Component.translatable(mage.getType().getDescriptionId()).withColor(element.color());
             tell(level, mage, Component.translatable("boss.kingdomsatwar.mage.renew", name).withStyle(ChatFormatting.LIGHT_PURPLE));
         }
@@ -276,7 +276,7 @@ final class MageGifts {
         mage.interruptAttack();
         g.stagger = STAGGER_TICKS;
         sound(level, mage.position(), SoundEvents.GLASS_BREAK, 2.0f, 0.6f);
-        sound(level, mage.position(), SoundEvents.EVOKER_HURT, 1.6f, 0.6f);
+        sound(level, mage.position(), mage.voice().hurt(), 1.6f, 0.9f);
         BossFx.impact(level, new DustParticleOptions(mage.element().color(), 1.6f), mage.position().add(0, 1.0, 0), 40, 1.0, 1.0, 1.0, 0.1);
         BossFx.impact(level, ParticleTypes.ENCHANTED_HIT, mage.position().add(0, 1.0, 0), 30, 0.8, 0.8, 0.8, 0.3);
         Component name = Component.translatable(mage.getType().getDescriptionId()).withColor(mage.element().color());
@@ -343,7 +343,7 @@ final class MageGifts {
         BossFx.impact(level, ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFF8A30), c, 1, 0, 0, 0, 0);
         BossFx.impact(level, ParticleTypes.FLAME, c, 120, 2.2, 1.2, 2.2, 0.2);
         BossFx.ring(level, ParticleTypes.FLAME, mage.position().add(0, 0.2, 0), 6.0, 60, 0.0);
-        sound(level, mage.position(), SoundEvents.ENDER_DRAGON_GROWL, 1.4f, 1.6f);
+        sound(level, mage.position(), mage.voice().cast(), 2.0f, 0.9f);
         sound(level, mage.position(), SoundEvents.BLAZE_SHOOT, 2.0f, 0.5f);
         mage.shake(level, 26.0, 0.7f, 16);
         float damage = 8.0f * mage.damageMultiplier();
@@ -527,7 +527,7 @@ final class MageGifts {
         g.lastEarthWard = mage.tickCount;
         Vec3 spot = MageSignatures.ground(level, shooter.position());
         float damage = 10.0f * mage.damageMultiplier();
-        sound(level, mage.position(), SoundEvents.EVOKER_PREPARE_ATTACK, 1.4f, 0.5f);
+        sound(level, mage.position(), mage.voice().cast(), 1.4f, 0.95f);
         SpellFxEntity.create(level, SpellFxEntity.Kind.CIRCLE, spot.add(0, 0.02, 0), DragonType.EARTH, 16, 1.9f).onExpire(fx -> {
             SpellFxEntity.create(level, SpellFxEntity.Kind.FIST, spot, DragonType.EARTH, 30, 1.15f).facing(mage.getYRot() + 180.0f).spawn();
             sound(level, spot, SoundEvents.GENERIC_EXPLODE.value(), 1.4f, 0.55f);

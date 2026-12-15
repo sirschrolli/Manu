@@ -165,6 +165,27 @@ def krieger_tod(seed: int) -> np.ndarray:
     return y
 
 
+def krieger_ruf(seed: int) -> np.ndarray:
+    """
+    Ein Kampfschrei (seit 4.0.6, der Fürst eines Reichs gerät in Zorn): ein langes, raues „raaah!“ oder „hoo-aaah!“, das oben
+    bleibt und am Ende fällt; davor ein scharfer Atemzug.
+    """
+    r = rng(seed)
+    f = KRIEGER.f0
+    # zwei Silben wie „hu-raah!“, die zweite hoch geschrien (um 210 Hz), kaum rau und fallend (Runde 34–37: ein einziger, lang
+    # gehaltener Vokal – tief und rau oder hoch – hörte die Hörprobe als Hund oder Krähe, ein rauer Schrei als Ente)
+    d1, d2 = r.uniform(0.15, 0.2), r.uniform(0.55, 0.65)
+    v1 = natur.stimme(d1, seed, f0=[(0, f * 1.35), (d1, f * 1.5)], vokale=[(0, "u"), (d1, "o")], groesse=KRIEGER.groesse, rau=0.12,
+                      hauch=0.35, jitter=0.03, shimmer=0.08, neigung=0.4, lautstaerke=[(0, 0), (0.03, 0.8), (d1 * 0.7, 0.7), (d1, 0)], sr=SR)
+    v2 = natur.stimme(d2, seed + 3, f0=[(0, f * 1.7), (d2 * 0.25, f * 1.9), (d2 * 0.6, f * 1.75), (d2, f * 1.3)],
+                      vokale=[(0, "a"), (d2 * 0.7, "a"), (d2, "ʌ")], groesse=KRIEGER.groesse, rau=0.12, hauch=0.35, jitter=0.03,
+                      shimmer=0.1, neigung=0.4, knarren=0.15, lautstaerke=[(0, 0), (0.03, 1), (d2 * 0.55, 0.85), (d2, 0)], sr=SR)
+    teile = [0.5 * natur.atem(0.18, seed + 1, ein=True, groesse=KRIEGER.groesse, sr=SR), 0.04,
+             0.4 * natur.atem(0.05, seed + 2, groesse=KRIEGER.groesse, vokal="u", sr=SR), v1, 0.03,
+             0.45 * natur.atem(0.05, seed + 4, groesse=KRIEGER.groesse, vokal="a", sr=SR), v2]
+    return natur.folge(teile + [0.3], SR)
+
+
 def bandit_ruhe(seed: int) -> np.ndarray:
     """Ein Bandit murrt: ein raues „hmpf“, ein kurzes, hämisches „heh“ oder ein Räuspern und Ausspucken."""
     r = rng(seed)
@@ -611,6 +632,7 @@ for _name, _p in (("human_male", MANN), ("human_female", FRAU)):
 SYNTH.update({
     "soldier_hurt": (krieger_schmerz, 3, (0.5, 0.08), -16.0),
     "soldier_death": (krieger_tod, 2, (0.6, 0.1), -15.5),
+    "soldier_warcry": (krieger_ruf, 3, (0.8, 0.14), -14.0),
     "bandit_ambient": (bandit_ruhe, 4, (0.6, 0.1), -20.0),
     "bandit_hurt": (lambda s: mensch_schmerz(s, BANDIT_SCHMERZ), 3, (0.5, 0.08), -16.0),
     "bandit_death": (lambda s: mensch_tod(s, BANDIT), 2, (0.6, 0.1), -15.5),
@@ -653,7 +675,7 @@ WESEN = sorted({k.rsplit("_", 1)[0] for k in SYNTH})
 # Reichweite (Blöcke): die Mini-Bosse weiter
 GROSS = {"necromancer", "shadow_archivist", "ghost_captain"}
 WEIT = {"ambient": (16, 24), "hurt": (16, 24), "death": (24, 32), "step": (12, 16), "yes": (12, 12), "no": (12, 12),
-        "laugh": (32, 32), "wail": (32, 32)}
+        "laugh": (32, 32), "wail": (32, 32), "warcry": (48, 48)}
 EVENTS = {}
 for _w in WESEN:
     for _art, (_klein, _gross) in WEIT.items():

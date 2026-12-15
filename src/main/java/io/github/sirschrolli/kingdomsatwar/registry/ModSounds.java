@@ -32,6 +32,8 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> SOLDIER_HURT = register("entity.soldier.hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> SOLDIER_DEATH = register("entity.soldier.death");
     public static final DeferredHolder<SoundEvent, SoundEvent> SOLDIER_ARMOR = register("entity.soldier.armor");
+    /** Ein Kampfschrei (seit 4.0.6): der Fürst eines Reichs, wenn er in Zorn gerät. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> SOLDIER_WARCRY = register("entity.soldier.warcry");
     public static final DeferredHolder<SoundEvent, SoundEvent> BANDIT_AMBIENT = register("entity.bandit.ambient");
     public static final DeferredHolder<SoundEvent, SoundEvent> BANDIT_HURT = register("entity.bandit.hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> BANDIT_DEATH = register("entity.bandit.death");
@@ -924,6 +926,50 @@ public final class ModSounds {
 
     private static DragonVoice dragonVoice(String element) {
         return new DragonVoice(voice(element + "_dragon", false), register("entity." + element + "_dragon.roar"));
+    }
+
+    // ---------------------------------------------------------------- Erzmagier (4.0.6)
+    /**
+     * Die Stimme eines Erzmagiers: Ruhe (eine geraunte Beschwörung, ein „hm“, ein Atemzug, Geflüster), Schmerz, Tod, der Zauberruf
+     * („haa!“) und die Beschwörung (ein Raunen, das steigt und in einem Ruf endet) – „entity.&lt;element&gt;_mage.*“. Ignatius,
+     * Fulgor und Gorvan sprechen mit Männer-, Isolde, Sylvana und Marena mit Frauenstimmen.
+     */
+    public record MageVoice(Voice voice, DeferredHolder<SoundEvent, SoundEvent> castEvent, DeferredHolder<SoundEvent, SoundEvent> chantEvent) {
+        public SoundEvent ambient() {
+            return this.voice.ambient().get();
+        }
+
+        public SoundEvent hurt() {
+            return this.voice.hurt().get();
+        }
+
+        public SoundEvent death() {
+            return this.voice.death().get();
+        }
+
+        /** Der kurze, kraftvolle Ruf, mit dem er einen Zauber wirft. */
+        public SoundEvent cast() {
+            return this.castEvent.get();
+        }
+
+        /** Die Beschwörung: beim Erwachen, bei der großen Kunst, wenn er etwas herbeiruft. */
+        public SoundEvent chant() {
+            return this.chantEvent.get();
+        }
+    }
+
+    public static final Map<DragonType, MageVoice> MAGE_VOICES = new EnumMap<>(DragonType.class);
+
+    static {
+        for (DragonType type : DragonType.values()) {
+            String p = "entity." + type.id() + "_mage.";
+            MAGE_VOICES.put(type, new MageVoice(voice(type.id() + "_mage", false), register(p + "cast"), register(p + "chant")));
+        }
+    }
+
+    /** Die Stimme des Erzmagiers dieses Elements. */
+    public static MageVoice mage(DragonType type) {
+        return MAGE_VOICES.get(type);
     }
 
     /** Die Stimme eines Menschen: eine Frauen- oder eine Männerstimme (seit 4.0.4). */

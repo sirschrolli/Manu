@@ -96,6 +96,19 @@ final class VoiceLang {
             {"earth_dragon", "Earth Dragon", "Erddrache", "Earth Dragon growls", "Erddrache grollt", "", ""},
             {"water_dragon", "Water Dragon", "Wasserdrache", "Water Dragon gurgles", "Wasserdrache gurgelt", "", ""},
             {"shadow_dragon", "Nyxar", "Nyxar", "Nyxar breathes", "Nyxar haucht", "", ""},
+            // seit 4.0.6: die Erzmagier
+            {"fire_mage", "Ignatius", "Ignatius", "Ignatius murmurs", "Ignatius raunt", "", ""},
+            {"ice_mage", "Isolde", "Isolde", "Isolde murmurs", "Isolde raunt", "", ""},
+            {"lightning_mage", "Fulgor", "Fulgor", "Fulgor murmurs", "Fulgor raunt", "", ""},
+            {"nature_mage", "Sylvana", "Sylvana", "Sylvana murmurs", "Sylvana raunt", "", ""},
+            {"earth_mage", "Gorvan", "Gorvan", "Gorvan murmurs", "Gorvan raunt", "", ""},
+            {"water_mage", "Marena", "Marena", "Marena murmurs", "Marena raunt", "", ""},
+    };
+
+    /** Die Erzmagier rufen ihre Zauber und beschwören (seit 4.0.6): name, Name (en), Name (de). */
+    private static final String[][] ZAUBERN = {
+            {"fire_mage", "Ignatius", "Ignatius"}, {"ice_mage", "Isolde", "Isolde"}, {"lightning_mage", "Fulgor", "Fulgor"},
+            {"nature_mage", "Sylvana", "Sylvana"}, {"earth_mage", "Gorvan", "Gorvan"}, {"water_mage", "Marena", "Marena"},
     };
 
     /** Die Drachen brüllen (seit 4.0.5): name, Name (en), Name (de). */
@@ -145,5 +158,12 @@ final class VoiceLang {
         for (String[] b : BRUELLEN) {
             text.add("subtitles.kingdomsatwar.entity." + b[0] + ".roar", b[1] + " roars", b[2] + " brüllt");
         }
+        // 4.0.6
+        for (String[] z : ZAUBERN) {
+            String p = "subtitles.kingdomsatwar.entity." + z[0] + ".";
+            text.add(p + "cast", z[1] + " shouts a spell", z[2] + " ruft einen Zauber");
+            text.add(p + "chant", z[1] + " chants", z[2] + " beschwört");
+        }
+        text.add("subtitles.kingdomsatwar.entity.soldier.warcry", "Warrior shouts a battle cry", "Krieger stößt einen Kampfschrei aus");
     }
 }

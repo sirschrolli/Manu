@@ -162,7 +162,7 @@ final class MageSignatures {
     /** Phönixflug: ein Feuervogel je Phase, jeder auf ein eigenes Ziel. */
     private static void phoenix(ServerLevel level, MageBossEntity mage, LivingEntity target, int t) {
         if (t == 2) {
-            sound(level, mage.position(), SoundEvents.EVOKER_PREPARE_ATTACK, 1.8f, 0.7f);
+            sound(level, mage.position(), mage.voice().cast(), 1.8f, 0.95f);
             sound(level, mage.position(), SoundEvents.BLAZE_AMBIENT, 1.6f, 0.6f);
         }
         if (t < 16) {
@@ -191,7 +191,7 @@ final class MageSignatures {
     /** Flammensäulen: glühende Kreise unter allen Gegnern – in der letzten Phase eine zweite Welle. */
     private static void flamePillars(ServerLevel level, MageBossEntity mage, int t) {
         if (t == 0) {
-            sound(level, mage.position(), SoundEvents.EVOKER_PREPARE_SUMMON, 1.8f, 0.8f);
+            sound(level, mage.position(), mage.voice().chant(), 1.8f, 1.0f);
         }
         if (t == 4 || (t == 30 && mage.phase() >= 3)) {
             List<Vec3> spots = new ArrayList<>();
@@ -262,7 +262,7 @@ final class MageSignatures {
         if (t != 2) {
             return;
         }
-        sound(level, mage.position(), SoundEvents.EVOKER_PREPARE_ATTACK, 1.6f, 1.3f);
+        sound(level, mage.position(), mage.voice().cast(), 1.6f, 1.05f);
         for (LivingEntity victim : victims(mage, target, mage.phase() >= 3 ? 2 : 1)) {
             Vec3 spot = ground(level, victim.position());
             SpellFxEntity.create(level, SpellFxEntity.Kind.CIRCLE, spot.add(0, 0.02, 0), DragonType.ICE, 18, 1.5f).onExpire(fx -> {
@@ -397,7 +397,7 @@ final class MageSignatures {
     /** Dornenranken: unter jedem Gegner ein Kreis, dann peitschen Ranken aus dem Boden. */
     private static void thornVines(ServerLevel level, MageBossEntity mage, int t) {
         if (t == 0) {
-            sound(level, mage.position(), SoundEvents.EVOKER_PREPARE_ATTACK, 1.6f, 0.9f);
+            sound(level, mage.position(), mage.voice().cast(), 1.6f, 1.0f);
         }
         if (t != 4) {
             return;
@@ -441,7 +441,7 @@ final class MageSignatures {
     /** Giftblüte: wächst beim Ziel, öffnet sich und stößt Sporen aus – und nährt Sylvana, solange sie blüht. */
     private static void poisonBloom(ServerLevel level, MageBossEntity mage, LivingEntity target, int t) {
         if (t == 0) {
-            sound(level, mage.position(), SoundEvents.EVOKER_PREPARE_SUMMON, 1.6f, 1.1f);
+            sound(level, mage.position(), mage.voice().chant(), 1.6f, 1.0f);
         }
         if (t != 6) {
             return;
@@ -501,7 +501,7 @@ final class MageSignatures {
     private static void stoneSpikes(ServerLevel level, MageBossEntity mage, LivingEntity target, int t) {
         MageBossEntity.SignatureState s = mage.signature;
         if (t == 2) {
-            sound(level, mage.position(), SoundEvents.RAVAGER_ROAR, 1.2f, 0.6f);
+            sound(level, mage.position(), mage.voice().cast(), 1.6f, 0.9f);
         }
         if (t < 10) {
             gather(level, mage, t);
@@ -544,7 +544,7 @@ final class MageSignatures {
     /** Steinfaust: aus dem Kreis unter dem Ziel schlägt eine Faust aus Fels und schleudert es in die Luft. */
     private static void stoneFist(ServerLevel level, MageBossEntity mage, LivingEntity target, int t) {
         if (t == 0) {
-            sound(level, mage.position(), SoundEvents.EVOKER_PREPARE_ATTACK, 1.6f, 0.6f);
+            sound(level, mage.position(), mage.voice().cast(), 1.6f, 0.95f);
         }
         if (t != 4) {
             return;
@@ -620,7 +620,7 @@ final class MageSignatures {
         if (t != 2) {
             return;
         }
-        sound(level, mage.position(), SoundEvents.EVOKER_PREPARE_ATTACK, 1.6f, 1.2f);
+        sound(level, mage.position(), mage.voice().cast(), 1.6f, 1.05f);
         float damage = 1.8f * mage.damageMultiplier();
         for (LivingEntity victim : victims(mage, target, mage.phase() >= 3 ? 2 : 1)) {
             Vec3 spot = ground(level, victim.position());

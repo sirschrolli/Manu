@@ -8,6 +8,11 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **4.0.6 – Eigene Stimmen: die Erzmagier.** Bis 4.0.5 stöhnten die sechs Erzmagier bei Treffern das „Uff“ des Spielers und
+> zauberten mit der Stimme des Illager-Magiers. Jetzt raunen sie ihre Formeln, rufen ihre Zauber mit einem kraftvollen „haa!“ und
+> beschwören mit eigener Stimme – Ignatius, Fulgor und Gorvan als Männer, Isolde, Sylvana und Marena als Frauen, jede Stimme mit
+> ihrem Element. Und jeder Boss gerät mit seiner eigenen Stimme in Zorn, nicht mehr mit Verwüster und Enderdrache.
+>
 > **4.0.5 – Eigene Stimmen: die Drachen.** Bis 4.0.4 teilten sich alle Drachen eine Stimme, nur höher oder tiefer gestimmt,
 > und die Elementardrachen stöhnten bei jedem Treffer das „Uff“ des Spielers. Jetzt klingt jeder Drache nach seinem Element:
 > Pyrrhon faucht rau mit knisternder Glut, Glaciara zischt, und im Atem knackt das Eis, Voltarion schnarrt wie unter Strom,
@@ -947,6 +952,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Eigene Stimmen: die Erzmagier und der Zorn der Bosse** (seit 4.0.6): die sechs Erzmagier mit eigenen Stimmen statt des „Uff“ des Spielers und der Stimme des Illager-Magiers (`mage_voices.py`, 84 Dateien in 30 Ereignissen, je Magier 4 Ruhe – geraunte Formeln, ein „hm“, ein sammelnder Atemzug, Geflüster –, 3 Schmerz, 2 Tod, 3 Zauberrufe „haa!“, „heyaa!“, „ho-haa!“ und 2 Beschwörungen): Ignatius (Feuer, kräftiger Bariton, Glut), Fulgor (Blitz, hell und schneidend, Funken), Gorvan (Erde, der tiefste, Kies), Isolde (Eis, klar und kühl, Eis), Sylvana (Natur, warm und gehaucht, Laub), Marena (Wasser, dunkel und ruhig, rauschendes Wasser); sie raunen, während sie meditieren und kämpfen, beschwören beim Erwachen, beim Phasenwechsel, bei ihrer großen Kunst und wenn sie etwas herbeirufen, rufen jeden Zauber und jede Kunst ihres Elements, ihre Abbilder rufen leiser und heller wie ein Echo, und sie sterben mit eigenem Todesschrei; der Zorn aller Bosse mit ihrer eigenen Stimme (Gebrüll, Schrei oder Lachen) statt Verwüster und Enderdrache, der Fürst eines Reichs mit einem Kampfschrei; das letzte Gefecht des Helden mit einem Kriegshorn; Untertitel für alle; Hörprobe in zehn Runden | ✅ fertig |
 | **Eigene Stimmen: die Drachen** (seit 4.0.5): jeder Drache mit der Stimme seines Elements statt einer geteilten (`dragon_voices.py`, 84 Dateien in 28 Ereignissen, je Element 4 Ruhe – Atem und Knurren, Schnauben, ein ferner Ruf –, 3 Schmerz, 2 Tod, 3 Gebrüll): Feuer (kräftig, rau, Fauchen und Glut), Eis (heller, zischend, knackendes Eis), Blitz (schnarrend, Funken), Natur (warm, brummend, Laub), Erde (die tiefste und rauste, Kies), Wasser (gurgelnd, Walruf, Blasen), Schatten für Nyxar (hohl, gehaucht, Flüstern); die sechs Elementardrachen und Nyxar brüllen beim Erwachen, beim Phasenwechsel und bei ihren Angriffen mit ihrer eigenen Stimme (ohne Enderdrache, Verwüster, Wärter und Großen Wächter darunter), schreien bei Treffern ihren Schmerz statt des „Uff“ des Spielers (höchstens alle anderthalb Sekunden) und sterben mit ihrem eigenen Todesschrei; die eigenen Drachen klingen wie ihre Ahnen, nach dem Alter gestimmt; Karawanenführer, Turnierritter und Wanderer am Lagerfeuer mit Menschen- und Soldatenstimmen; Untertitel für alle; Hörprobe in vier Runden | ✅ fertig |
 | **Eigene Stimmen: Menschen und Wesen der Nacht** (seit 4.0.4): eine Männer- und eine Frauenstimme für alle Menschen statt „Hrm“ und „Uff“ von Minecraft (`folk_voices.py`, 142 Dateien in 49 Ereignissen; 6 Ruhe-Laute – „hm“, „hm?“, „mh-hm“, Seufzer, „na ja“, Räuspern –, Schmerz, Tod, „aha“ und „hm-hm“): Dorfbewohner, Bürger, fahrender Händler, Priester, Wahrsagerin, Reisende, Gildenherold, Gesandter, Archäologe und Kerkerhändler, jeder in eigener Stimmlage (die Frauen nach ihrem Gesicht); auch das „Nein“ im Handels- und Auftragsfenster mit der Stimme dessen, der handelt; Soldaten (Grunzen und Stöhnen, Soldatinnen mit Frauenstimme) und Banditen (raues Murren) statt Schlaggeräusch und Plünderer; dazu die Wesen der Nacht: Vampir (leises Lachen, Hauch, Zischen, Asche), Malachor der Nekromant (beschwörendes Raunen, kaltes Lachen beim Erwachen und in Rage), Schattenarchivar (echtes Flüstern zwischen raschelnden Seiten), Schattenpirscher (rauer Atem, Kreischen), Klagegeist (Klagen, Schrei), die Geister im Geisterdorf (Seufzen), Kapitän Schwarzflut (Gurgeln, Seemannsgrollen, nasse Stiefel), Umbrer und ihre Wächter (gehaucht), Goblin-Händler (Schnattern, Kichern, „hehe!“) und das Spiegelbild (Riss, Zerspringen); Untertitel für alle; Hörprobe in drei Runden | ✅ fertig |
 | **Eigene Stimmen: Wildnis, Wüste und Meer** (seit 4.0.3): 20 Wesen mit eigenen Klängen statt denen von Minecraft (`wild_voices.py`, 246 Dateien in 78 Ereignissen, je Wesen 4 Ruhe, 3 Schmerz, 2 Tod, 4 Schritte; was fliegt oder schwebt, ohne eigenen Schritt): Asterion der Minotaurus (Schnauben, Stierbrüllen, Hufe; eigenes Gebrüll beim Erwachen, im Zorn und im Stiersturm, Schnarchen im Schlaf), Sandpharao (trockenes Raunen, Binden, Sand), Sandgeist (Flüstern im Wind), Skarabäus (Klicken, Zirpen), Schakalwächter (Hecheln und Fauchen, Jaulen, Winseln; Heulen beim Erwachen), Eisspinne, Frostgeist und Frostpanzer (Zischen, kalter Hauch, knackendes und zerspringendes Eis), Korallengolem (Brummen, mahlender Stein, Blasen), Muschelkrieger (Gurgeln, Muschelschalen), Tiefenaal (Zischen, nasses Gleiten), Schlickkrake (Schmatzen, Saugnäpfe), Mondfalter (Flattern), Nachtschwinge (rauer Schrei, Flügelschläge), Rußschwinge (Fiepen, Glut), Funkenkobold (Kichern, Funken), Rankling (Laub, Zweige), Kristallkriecher (Klicken, Kristalle), Gartenhüter (schwankendes Raunen, Schrei beim Erwachen), Sternspinnling (Schmerz, Tod, Schritt); Untertitel für alle; Reichweite 16 Blöcke (Tod 24), Mini-Bosse und große Wesen 24 (Tod 32), Gebrüll und Heulen 48 | ✅ fertig |
@@ -1064,6 +1070,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Eigene Stimmen: die Erzmagier (4.0.6): die sechs Erzmagier mit ihrem Element, wonach sie bis 4.0.5 klangen und wie jetzt; was sie sagen – Ruhe, Zauberruf, Beschwörung, Abbilder –, dazu der Zorn aller Bosse, der Kampfschrei der Fürsten und das letzte Gefecht](docs/bilder/stimmen_4_0_6.jpg)
 ![Eigene Stimmen: die Drachen (4.0.5): die sieben Drachen mit ihrem Element, wonach sie bis 4.0.4 klangen und wie jetzt; dazu die eigenen Drachen, Karawanenführer, Turnierritter und Wanderer](docs/bilder/stimmen_4_0_5.jpg)
 ![Eigene Stimmen: Menschen und Wesen der Nacht (4.0.4): Menschen, Wesen der Nacht und die aus Schattenwelt, Kerker und Spiegel – wessen Klänge von Minecraft sie bis 4.0.3 trugen und wie sie jetzt klingen](docs/bilder/stimmen_4_0_4.jpg)
 ![Eigene Stimmen: Wildnis, Wüste und Meer (4.0.3): die 20 Wesen in fünf Gruppen – Labyrinth und Wüste, Eis, Meer, Flügel und Funken, Ranken, Kristalle, End und Sterne –, wessen Klänge von Minecraft sie bis 4.0.2 trugen und wie sie jetzt klingen](docs/bilder/stimmen_4_0_3.jpg)
@@ -1314,6 +1321,31 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 4.0.6: Eigene Stimmen – die Erzmagier
+
+**Die Erzmagier sprechen mit eigener Stimme.** Bis 4.0.5 stöhnten die sechs Erzmagier bei Treffern das „Uff“ des Spielers;
+ihre Zauber bereiteten sie mit der Stimme des Illager-Magiers vor, und beim Phasenwechsel riefen sie dessen „Wololo“. Jetzt hat
+jeder eine eigene Stimme – ohne Wörter, aber wie ein Mensch, der eine Beschwörung raunt –, und jede trägt ihr Element:
+
+- **Ignatius, Feuer:** ein kräftiger Bariton, etwas rau; dazu knistert die Glut.
+- **Fulgor, Blitz:** heller und schneidend; dazu springen Funken.
+- **Gorvan, Erde:** der tiefste, rau und schwer; dazu mahlt der Kies.
+- **Isolde, Eis:** klar und kühl; dazu knistert das Eis.
+- **Sylvana, Natur:** warm und weich, gehaucht; dazu raschelt das Laub.
+- **Marena, Wasser:** dunkel und ruhig; dazu rauscht das Wasser.
+
+Solange sie meditieren und kämpfen, **raunen** sie ihre Formeln, sagen nachdenklich „hm“, sammeln sich mit einem Atemzug oder
+flüstern. Jeden Zauber und jede Kunst ihres Elements werfen sie mit einem kraftvollen **Ruf** („haa!“, „heyaa!“, „ho-haa!“);
+beim Erwachen, beim Phasenwechsel, bei ihrer großen Kunst und wenn sie etwas herbeirufen, **beschwören** sie – ein Raunen, das
+steigt, lauter wird und in einem langen Ruf endet. Ihre Abbilder rufen wie ein Echo, leiser und heller. Getroffen schreien sie
+kurz auf (höchstens einmal je Sekunde), und sie sterben mit ihrem eigenen Todesschrei.
+
+**Der Zorn mit eigener Stimme.** Gerät ein Boss in Zorn, brüllte bisher bei allen ein Verwüster mit einem Enderdrachen darüber.
+Jetzt gerät jeder mit seiner eigenen Stimme in Zorn: die Drachen mit ihrem Gebrüll, die Erzmagier mit ihrem Ruf, Kraken,
+Riffkoloss, Steinhüter und Weltenfresser mit ihrem Gebrüll, Mottenkönigin und Quetzara mit ihrem Schrei, MissMystik und Anni
+mit ihrem Lachen – und der Fürst eines Reichs mit einem Kampfschrei. Das **letzte Gefecht** des Helden ruft jetzt mit einem
+Kriegshorn statt mit dem Knurren des Enderdrachen.
 
 ### Neu in 4.0.5: Eigene Stimmen – die Drachen
 
@@ -9592,8 +9624,9 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    entstehen wie echte), seit 4.0.2 haben die 23 Wesen der Dungeons und Kerker eigene Stimmen statt der von Minecraft, seit
    4.0.3 auch die 20 aus Wildnis, Wüste und Meer (Asterion brüllt wie ein Stier und schnarcht im Schlaf), seit 4.0.4 sprechen die
    Menschen mit einer eigenen Männer- und Frauenstimme und die Wesen der Nacht mit ihren eigenen (Malachor lacht kalt, der
-   Schattenarchivar flüstert), seit 4.0.5 klingt jeder Drache nach seinem Element (Thalassa ruft wie ein Wal) – mitten in der
-   großen Klang-Überarbeitung
+   Schattenarchivar flüstert), seit 4.0.5 klingt jeder Drache nach seinem Element (Thalassa ruft wie ein Wal), seit 4.0.6
+   raunen, rufen und beschwören die Erzmagier mit eigener Stimme, und jeder Boss gerät mit seiner eigenen Stimme in Zorn – mitten
+   in der großen Klang-Überarbeitung
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
@@ -9697,8 +9730,9 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
 
    **Jetzt dran:** die Überarbeitung aller Klänge (4.0 – seit 4.0.0 haben alle ein gemeinsames Maß, seit 4.0.1 gibt es
    natürlichere Bausteine, seit 4.0.2 haben die Wesen der Dungeons und Kerker eigene Stimmen, seit 4.0.3 auch die aus Wildnis,
-   Wüste und Meer, seit 4.0.4 die Menschen und die Wesen der Nacht, seit 4.0.5 die Drachen; als Nächstes die Erzmagier und die
-   übrigen Bosse, dann neue Musik), danach weitere Bosse, Erze und Bauwerke für die anderen Dimensionen (4.1).
+   Wüste und Meer, seit 4.0.4 die Menschen und die Wesen der Nacht, seit 4.0.5 die Drachen, seit 4.0.6 die Erzmagier und der
+   Zorn aller Bosse; als Nächstes die Bosse in Menschengestalt und die Ungeheuer natürlicher, dann neue Musik), danach weitere
+   Bosse, Erze und Bauwerke für die anderen Dimensionen (4.1).
 
    **Der Fahrplan ab 2.6** (Königreiche, Abenteuer, Burg und Garten und alles Weitere) steht in [docs/FAHRPLAN.md](docs/FAHRPLAN.md).
 

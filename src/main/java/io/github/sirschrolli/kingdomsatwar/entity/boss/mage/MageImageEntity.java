@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.boss.mage;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.BossFx;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.UUID;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -172,7 +173,8 @@ public class MageImageEntity extends Monster implements MageMinion, MageLike {
                 this.gestureTimer = 14;
                 Vec3 from = this.position().add(0, 2.4, 0);
                 MagicMissile.shoot(level, this, target, from, target.getBoundingBox().getCenter().subtract(from), 0.45, 2.0f);
-                level.playSound(null, from.x, from.y, from.z, SoundEvents.ILLUSIONER_CAST_SPELL, SoundSource.HOSTILE, 0.8f, 1.6f);
+                // wie ein Echo seines Meisters: dessen Zauberruf, leiser und heller
+                level.playSound(null, from.x, from.y, from.z, ModSounds.mage(this.element()).cast(), SoundSource.HOSTILE, 0.6f, 1.15f);
             }
         }
         if (this.gestureTimer > 0 && --this.gestureTimer == 0) {
