@@ -341,6 +341,35 @@ der Dungeons (`dungeon_voices.py`).
   Seiten, als Sprechen.
 * **Hohle Stimmen nicht zu tief:** Die hohle Beschwörung aus `raunen` klang um 92 Hz natürlicher als um 78 Hz.
 
+## Musik der Welten (`world_music.py`, seit 4.0.10)
+
+Neun Stücke, je etwa zwei Minuten, für die Oberwelt (Tag und Nacht), den Nether, das End und die fünf Welten der Mod – im Code
+komponiert wie die Musik des Intros (`music.py`) und der Schöpfung (`creator_music.py`) und mit FluidR3_GM gespielt:
+
+```bash
+python3 tools/audio/world_music.py --sf2 /usr/share/sounds/sf2/FluidR3_GM.sf2 [--only nether end …] [--pruefen]
+    [--out ORDNER --wav ORDNER --keine-json]   # zum Probehören außerhalb der Mod
+```
+
+Akkordfolgen und Melodien stehen als Text in der Partitur (`"D | G | Bm | A"`, `"A4:1 D5:1 F#5:1.5 E5:.5 | …"`); `--pruefen`
+prüft vor dem Spielen jeden Takt auf seine Länge, jede lange Melodienote auf ihren Akkord und alle gehaltenen Töne auf
+Reibungen (kleine Sekunde, kleine None). Im Spiel wählt `client/music/WorldMusic` sie im Wechsel mit der Musik von Minecraft
+(siehe docs/BURG.md).
+
+**Was die Hörprobe dabei lehrte (Runde 53 bis 56):**
+
+* **Soloinstrumente statt Streichersatz:** Melodien in Flöte, Cello, Horn, Englischhorn, Oboe oder der langsamen Geige lagen
+  weit von „billiger MIDI-Musik“, Melodien im Streichersatz („Strings“) und mit Celesta in Oktaven nah daran.
+* **Keine Orgel, keine Synthesizer-Flächen:** Die Kirchenorgel hörte sie als Hammondorgel; Halo-Fläche und Vibraphon klangen
+  nach Computerspiel. Langsame Streicher, ein hohes Klavier und Celesta tragen die Leere besser.
+* **Kräftig anschlagen, leise mischen:** Ein leise angeschlagenes Klavier wählt im Soundfont die dumpfen Proben und klingt wie
+  ein E-Piano; da die Mischung jede Spur ohnehin auf ihren Pegel bringt, schlagen Klavier und Solisten kräftiger an.
+* **Kein Tiefbass-Dröhnen:** Taiko, Bass und Tuba bekommen einen Hochpass, sonst lagen unter 80 Hz nur 4–6 dB unter der
+  Gesamtenergie (Nether, Abgrund).
+* **Die Beschreibung muss stimmen:** Der Abstand zur Verwechslung hängt an der Beschreibung – nach dem Umbesetzen sank er
+  scheinbar, bis die Beschreibung die neuen Instrumente nannte. Die Nähe zur Verwechslung selbst (passt − abstand) ist das
+  ehrlichere Maß.
+
 ## Hörprobe (`hoerprobe.py`, seit 4.0.1)
 
 Die Klänge entstehen ohne Kopfhörer. Als Ohr dienen zwei vortrainierte Netze, die auf GitHub laufen (sie brauchen Internet und

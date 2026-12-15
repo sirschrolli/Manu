@@ -2375,3 +2375,50 @@ Seiten → „Music“ 0,52–0,78 (auch mit wenigen Seiten noch 0,34); ohne bei
 „Speech“ 0,61–0,90. Die Beschwörung des Gruftkönigs um 78 Hz klang weniger natürlich als um 92 Hz. Abnahme über die 27 Dateien
 (Runde 52): `natur` −0,261, Fehldeutungen 0; die Rufe und Beschwörungen hört sie als Sprechen („Speech“ bis 0,89, „Male speech“).
 Lautheit: nichts anzugleichen.
+
+## Musik der Welten (4.0.10)
+
+**Komponist:** `tools/audio/world_music.py` schreibt neun Partituren (`Stueck`: Spuren, Takte, Akkordraster) und spielt sie
+mit `music.render_stems` und FluidR3_GM. Akkordfolgen als Text (`"D | G | Bm | A | Em7 A | D"`, je Takt ein oder mehrere
+Akkorde; `"D/C"` mit eigenem Basston; Arten `m`, `7`, `maj7`, `m7`, `sus2`, `sus4`, `add9`, `m9` …), Melodien als Text
+(`"A4:1 D5:1 F#5:1.5 E5:.5 | …"`, r = Pause, _ = Haltebogen). Begleitung: `flaeche` (gehaltene Akkorde, gemeinsame Töne
+gebunden – aber nie über eine Lücke hinweg; `auswahl=(1, 2)` für Glas über Akkorden mit großer Septime), `bass`
+(Basston, auf Wunsch mit Quinte), `gebrochen` (Muster in die Tonfolge Basston + Akkordtöne ab der Quinte; Zusatztöne erst ab
+C4; nichts klingt über den nächsten Akkord hinaus, wie ein Pedalwechsel), `rolle` (gerollter Akkord), `funken` (vereinzelte
+hohe Akkordtöne), `wirbel` (Pauke), `atem` (Ausdruck CC11, je Phrase an- und abschwellend), `schwelle`. Die Lagen meiden
+kleine Sekunde und kleine None (`voicing`). Anschlag je Instrument (`ANSCHLAG`, Klavier ×1,45, Solisten ×1,25 …): Die
+Mischung gleicht jede Spur ohnehin auf ihren Pegel an, ein kräftiger Anschlag wählt aber die helleren Proben des Soundfonts –
+ein leises Klavier klang dumpf wie ein E-Piano. **Prüfung** vor dem Spielen (`--pruefen`): jeder Takt hat seine Länge, jede
+lange Melodienote (ab 1,5 Schlägen) passt in ihren Akkord, keine gehaltenen Töne reiben in kleiner Sekunde oder None
+(Durchgangsnoten der Melodie dürfen). **Mischung:** je Spur Pegel (`LEVELS`) und Hallanteil (`SENDS`), Klangregelung für
+Taiko, Pauke, Bass und Tuba (kein Tiefbass-Dröhnen) und Glas, je Stück Lautheit (−20 bis −21 LUFS, Art „musik“),
+Nachhall 2,4–4,8 s, Höhen und Tiefen; Ogg Vorbis Qualität 4 (zusammen etwa 16,6 MB). In `sounds.json` als `music.<welt>`
+mit `"stream": true`.
+
+**Die Stücke:** `overworld_day` (D-Dur, 72 BPM, 40 Takte), `overworld_night` (a-Moll, 60), `nether` (e-phrygisch mit
+andalusischer Kadenz, 70), `end` (h-Moll, 56), `shadow_world` (d-Moll mit phrygischem Es, 58), `void` (C-lydisch, 52),
+`fae_realm` (G-lydisch, ¾, 84, 56 Takte), `urmeer` (d-dorisch, 62, Harfe in Triolen), `abyss` (c-Moll mit neapolitanischem
+Des, 60). Form je Stück: Einleitung – A – B – A' – Ausklang.
+
+**Im Spiel:** `world/music/WorldMusicThemes` (gemeinsam für Server und Client): `THEMES` (Welt → `Theme(day, night, every,
+keepUnderwater)`) für Oberwelt (Tag/Nacht, jedes dritte Stück, unter Wasser bleibt Minecraft), Nether und End (jedes dritte)
+und die fünf Welten der Mod (jedes zweite); `Rotation` zählt je Welt die Stücke von Minecraft seit dem letzten eigenen, das
+erste Stück einer Welt ist ihr eigenes. `client/music/WorldMusic` hört auf `SelectMusicEvent` mit niedrigster Vorrangstufe
+(die Kampfmusik des Schöpfers bricht das Ereignis vorher ab): Läuft ein Stück, zählt es nur (und hält im End das eigene
+End-Stück gegen Minecrafts End-Musik, die sonst jede laufende Musik ersetzt); in der Pause entscheidet es einmal je Welt und
+setzt dann `Music(eigenes Stück, min, max wie Minecraft, false)` – nachts (`isDarkOutside`) das Nachtstück. Nichts ändert sich
+im Menü, bei Musik, die die laufende ersetzt (außer der gewöhnlichen End-Musik), wenn eine andere Mod gewählt hat, und wenn
+`ModClientConfig.WORLD_MUSIC` aus ist (auch als Schalter „Musik der Welten“ in Musik & Geräusche, `SoundSettings`). Titel
+für die Anzeige „Jetzt läuft“: `kingdomsatwar.music.<stück>` (aus dem Pfad der Datei), auch für die vier Stücke der Schöpfung.
+Gametest `world_music`: neun verschiedene Stücke für genau diese acht Welten, gestreamt, mit Datei und Titel, Tag/Nacht, der
+Wechsel. Probelauf `music` (Szene im Client, mit `ALSOFT_CONF` als WAV mitgeschnitten): in jeder Welt spielt zuerst das eigene
+Stück, die Anzeige nennt den Titel.
+
+**Hörprobe:** Runde 53 bis 56, je drei Ausschnitte von 10 s je Stück, Beschreibung und Verwechslungen („cheap general midi video
+game music“, „a cheesy synthesizer ringtone“, „8-bit chiptune music“). Befunde: die Kirchenorgel im Abgrund hörte sie als
+„Hammond organ“ (0,38) – ersetzt durch tiefe Streicher; Melodien im Streichersatz (Geigen) und Synthesizer-Flächen lagen nahe
+an „billiger MIDI-Musik“, Soloinstrumente (Flöte, Cello, Horn, Englischhorn, langsame Geige) weit davon – Mittelteile neu
+besetzt (Cello in der Nacht, Flöte und Cello in der Oberwelt, Flöte im Urmeer, Oboe im End, Hörner im Abgrund, Klavier statt
+Vibraphon und Halo-Fläche in der Leere). Abnahme (Runde 56, 27 Ausschnitte): „Music“ 0,56–0,90, künstlich höchstens 0,03,
+Abstand zur MIDI-Musik +0,09 bis +0,31 (Mittel +0,19, die Musik der Schöpfung +0,05 bis +0,19); Stimmung meist „Sad“ und
+„Tender music“, die Leere „New-age music“. Lautheit: nichts anzugleichen.

@@ -8,6 +8,11 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **4.0.10 – Musik der Welten.** Jede Welt hat jetzt ihr eigenes Musikstück: die Oberwelt eines für den Tag („Über den
+> Feldern“) und eines für die Nacht („Sternenwacht“), der Nether, das End, die Schattenwelt, die Leere, das Feenreich, das Urmeer
+> und der Abgrund je eines – neun Stücke, im Code komponiert. Sie laufen im Wechsel mit der Musik von Minecraft, und die Anzeige
+> „Jetzt läuft“ nennt ihren Titel.
+>
 > **4.0.9 – Eigene Stimmen: die letzten Leihgaben.** Wer noch mit einer Stimme von Minecraft zauberte, rief oder raste, klingt
 > jetzt nach sich selbst: Malachor, Manuel, der Knochenrufer, der Gruftkönig, der Sandpharao und der Schattenarchivar rufen ihre
 > Zauber und beschwören mit ihrer eigenen Stimme statt der des Illager-Magiers, Phasmor atmet hohl statt wie ein Enderman zu
@@ -967,6 +972,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Musik der Welten** (seit 4.0.10): neun eigene Stücke (`world_music.py`, in `sounds/music/`, je etwa zwei Minuten, im Code komponiert und mit FluidR3_GM gespielt): „Über den Feldern“ (Oberwelt am Tag: Klavier, Flöte, Cello), „Sternenwacht“ (Oberwelt bei Nacht: Klavier, hohes Cello), „Asche und Glut“ (Nether: tiefe Streicher, Taiko, Englischhorn, Hörner), „Am Ende der Welt“ (End: langsame Geige, Oboe, Chor, Glas), „Das Land ohne Sonne“ (Schattenwelt: Cello, Spieluhr, Stimmen, Kirchenglocke), „Zwischen den Sternen“ (Leere: hohes Klavier, Celesta, Harfe), „Der Glimmerwald“ (Feenreich: Walzer mit Harfe, Flöte, Pizzicato), „Die Tiefe des Urmeers“ (Harfe in Wellen, Horn, Flöte, Chor), „Das Herz des Abgrunds“ (Posaunenchoral, Hörner, Tuba, Taiko); im Wechsel mit der Musik von Minecraft – in den Welten der Mod jedes zweite, in Oberwelt, Nether und End jedes dritte Stück, das erste in einer Welt immer das eigene, nachts das Nachtstück; Titel für „Jetzt läuft“; Schalter „Musik der Welten“; Hörprobe in vier Runden, Probelauf im Spiel | ✅ fertig |
 | **Eigene Stimmen: die letzten Leihgaben** (seit 4.0.9): Zauberrufe und Beschwörungen mit eigener Stimme statt der des Illager-Magiers (`spell_voices.py`, 27 Dateien in 11 Ereignissen, in `sounds/entity/voice/`): Malachor (ein tiefer, rauer Ruf, eine raunende Beschwörung, Seelenflüstern), Manuel (Bariton), der Knochenrufer und der Gruftkönig (hohl und gehaucht, Knochen, Krone), der Sandpharao (trocken und hohl, Sand), der Schattenarchivar (geflüstert); die Brutmutter mit ihrem Zischen; Phasmor (hohler Atem statt des Starrens der Endermen), der Gartenhüter (sein Schrei), Kapitän Schwarzflut (sein Gurgeln statt Ertrunkenem und Großem Wächter), der Herrscher eines Reichs (Kampfschrei statt Verwüster); die eigenen Monster der Mod im Kampf mit eigener Stimme (Raserei, Gebrüll, Ausholen, Biss), die Spinnlinge im Nest; Untertitel für alle; Hörprobe in drei Runden | ✅ fertig |
 | **Eigene Stimmen: die Ungeheuer** (seit 4.0.8): zwölf Bosse und große Wesen, bei denen die Hörprobe Fahrzeug, Kettensäge, Glocken, Rauschen, Musik oder Explosion statt eines Tiers hörte oder die sich Klänge von Minecraft liehen, mit natürlichen Stimmen aus `creature_voices.py` (132 Dateien in 54 Ereignissen, in `sounds/entity/voice/`): der Weltenfresser, der Kraken (ein Ruf wie ein Wal, Blasen), der Riffkoloss (Korallenstein, klickende Scheren), der Steinhüter (mahlender Fels), der Yeti und die Trolle mit den Stimmen der Drachen (Atem, Schnaufen, Knurren, Gebrüll, ein letztes Brüllen im Tod), Quetzara (Zischen aus dem Rachen, Federn, ein Raubvogelschrei), der Basilisk (Zischen, Rasseln in der Kehle), die Sternenweberin (Kieferklappern, Zischen, Schnarren), die Mottenkönigin (Flügelschläge, ein schriller Schrei); der Trollvater schnarcht und brüllt selbst statt wie Fuchs und Verwüster, der Riffkoloss stöhnt benommen selbst; der Scherbenwächter (Kristall, Schritte aus Stein, Splitterschuss, Stampfen, der Treffer seiner Splitter) und das Irrlicht (Hauchen, Seufzen, verlischt wie eine Kerze) ohne Klänge von Minecraft; Untertitel für alle; Hörprobe in fünf Runden | ✅ fertig |
 | **Eigene Stimmen: die Bosse in Menschengestalt** (seit 4.0.7): elf Bosse, bei denen die Hörprobe Glocken, Musik, Theremin, Motor, Explosion oder Furz statt einer Stimme hörte, mit natürlichen Stimmen aus `boss_voices.py` (100 Dateien in 47 Ereignissen, in `sounds/entity/voice/`): der Zyklop (Murmeln und Schnüffeln, Schnarchen, Gebrüll, Grunzen, gequältes Heulen, ein „Hraah!“ beim Wurf, Sterben mit Aufschlag), Malleus der Glutschmied (schwerer Atem, Brüllen wie ein großes Tier, ein Ruf an seine Gesellen, Grunzen statt eines Ambosses, Glut), der Zerbrochene König (hohl und gebrochen, Staub), Phasmor (hohler Atem, Flüstern aus der Leere), der Seelenhirte (hohler Atem durch den Widderschädel, Seelenflüstern), Kuno der Raubritter (Grunzen, Stöhnen, ein Schlachtruf „hu-raah!“), Sordin der Kantor (ein gesummtes „u“, Stöhnen, ein Seufzer), Ignara (ein gemurmeltes Gebet, ein Ruf, Schmerz und Tod mit verlöschenden Flammen), die Meerhexe (Murmeln und Flüstern, ein meckerndes Lachen, ein fauchender Schrei), MissMystik („hm“, „mh-hm“, Kichern, ein kurzes „ah!“) und Asteria (ein Schmerzensschrei); ihre übrigen Klänge – Amboss, Orgel, Hörner, Spieluhr, Sternenchor – bleiben; Hörprobe in sechs Runden | ✅ fertig |
@@ -1088,6 +1094,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Musik der Welten (4.0.10): die neun Stücke – Welt, Titel, Tonart, Tempo, Besetzung und eine kleine Notenrolle (Melodie hell, Begleitung gedämpft)](docs/bilder/musik_4_0_10.jpg)
 ![Eigene Stimmen: die letzten Leihgaben (4.0.9): die Zauberer, die bisher mit der Stimme des Illager-Magiers zauberten, und die weiteren Leihgaben – was bis 4.0.8 erklang und wie es jetzt klingt](docs/bilder/stimmen_4_0_9.jpg)
 ![Eigene Stimmen: die Ungeheuer (4.0.8): die großen Ungeheuer mit den Stimmen der Drachen, Schlangen, Spinnen und Falter, der Scherbenwächter und das Irrlicht – was die Hörprobe bis 4.0.7 bei ihnen hörte und wie sie jetzt klingen](docs/bilder/stimmen_4_0_8.jpg)
 ![Eigene Stimmen: die Bosse in Menschengestalt (4.0.7): Riesen und Krieger, Untote und Geister, die Frauen – was die Hörprobe bis 4.0.6 bei ihnen hörte und wie sie jetzt klingen](docs/bilder/stimmen_4_0_7.jpg)
@@ -1342,6 +1349,32 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 4.0.10: Musik der Welten
+
+**Jede Welt hat ihre eigene Musik.** Bis 4.0.9 spielten die Welten der Mod geliehene Stücke von Minecraft – die Schattenwelt die
+des Tiefen Dunkels, das Urmeer die Unterwassermusik. Jetzt gibt es neun eigene Stücke, je etwa zwei Minuten, im Code komponiert
+und mit einem Orchester-Soundfont gespielt:
+
+- **Oberwelt am Tag – „Über den Feldern“:** ein Klavier in gebrochenen Akkorden, darüber singt die Flöte; im Mittelteil antwortet
+  ein Cello, zum Schluss singen Flöte und Cello gemeinsam.
+- **Oberwelt bei Nacht – „Sternenwacht“:** ein einsames Klavier unter den Sternen, im Mittelteil ein hohes Cello.
+- **Nether – „Asche und Glut“:** tiefe Streicher pochen, eine Taiko schlägt wie ein Herz, das Englischhorn klagt; in der Mitte
+  erheben sich Hörner über dem Chor.
+- **End – „Am Ende der Welt“:** Chor und gestrichenes Glas, eine langsame Geige, eine einsame Oboe, ferne Glocken.
+- **Schattenwelt – „Das Land ohne Sonne“:** ein tiefer Bordun, ein Cello, eine Spieluhr wie aus einem verlassenen Haus,
+  geisterhafte Stimmen und eine Kirchenglocke.
+- **Leere – „Zwischen den Sternen“:** ein Klavier hoch oben, wie schwerelos, mit Celesta, Harfe und hohen Streichern.
+- **Feenreich – „Der Glimmerwald“:** ein Walzer mit Harfe, Flöte, Pizzicato und Glockenspiel.
+- **Urmeer – „Die Tiefe des Urmeers“:** die Harfe in Wellen, ein fernes Horn, die Flöte wie Licht im Wasser, ein Chor.
+- **Abgrund – „Das Herz des Abgrunds“:** ein Posaunenchoral, Hörner, Tuba und Chor, darunter pocht die Tiefe wie ein Herz.
+
+Die Stücke laufen **im Wechsel mit der Musik von Minecraft**: In den Welten der Mod ist jedes zweite Stück ein eigenes, in
+Oberwelt, Nether und End jedes dritte – das erste Stück nach dem Betreten einer Welt ist immer ihr eigenes. Wann Musik spielt und
+wie lang die Pausen sind, bleibt wie bei Minecraft. Unter Wasser in der Oberwelt, beim Enderdrachen und bei den Bossen ändert sich
+nichts. Die
+Anzeige **„Jetzt läuft“** von Minecraft nennt die Titel (jetzt auch die der vier Stücke der Schöpfung). Wer lieber nur die Musik
+von Minecraft hört, schaltet unter **Optionen → Musik & Geräusche → Musik der Welten** (oder in den Einstellungen der Mod) aus.
 
 ### Neu in 4.0.9: Eigene Stimmen – die letzten Leihgaben
 
@@ -9714,8 +9747,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    raunen, rufen und beschwören die Erzmagier mit eigener Stimme, und jeder Boss gerät mit seiner eigenen Stimme in Zorn, seit
    4.0.7 sprechen die Bosse in Menschengestalt natürlich (der Zyklop schnarcht, die Meerhexe meckert), seit 4.0.8 brüllen,
    zischen und knurren die Ungeheuer wie Tiere (der Kraken ruft wie ein Wal, der Trollvater schnarcht selbst), seit 4.0.9
-   zaubert und ruft keines mehr mit einer Stimme von Minecraft (Malachor ruft seine Zauber selbst) – mitten in der großen
-   Klang-Überarbeitung
+   zaubert und ruft keines mehr mit einer Stimme von Minecraft (Malachor ruft seine Zauber selbst), seit 4.0.10 hat jede Welt
+   ihre eigene Musik (die Oberwelt eine für den Tag und eine für die Nacht) – mitten in der großen Klang-Überarbeitung
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
@@ -9821,8 +9854,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    natürlichere Bausteine, seit 4.0.2 haben die Wesen der Dungeons und Kerker eigene Stimmen, seit 4.0.3 auch die aus Wildnis,
    Wüste und Meer, seit 4.0.4 die Menschen und die Wesen der Nacht, seit 4.0.5 die Drachen, seit 4.0.6 die Erzmagier und der
    Zorn aller Bosse, seit 4.0.7 die Bosse in Menschengestalt, seit 4.0.8 die Ungeheuer, seit 4.0.9 auch die letzten
-   geliehenen Zauberrufe und Kampfschreie; als Nächstes neue Musik für die Welten und die Kämpfe), danach weitere Bosse, Erze
-   und Bauwerke für die anderen Dimensionen (4.1).
+   geliehenen Zauberrufe und Kampfschreie, seit 4.0.10 hat jede Welt ihre eigene Musik; als Nächstes Musik für die Kämpfe),
+   danach weitere Bosse, Erze und Bauwerke für die anderen Dimensionen (4.1).
 
    **Der Fahrplan ab 2.6** (Königreiche, Abenteuer, Burg und Garten und alles Weitere) steht in [docs/FAHRPLAN.md](docs/FAHRPLAN.md).
 
