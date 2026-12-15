@@ -578,7 +578,7 @@ def end() -> Stueck:
     st.spur("glass", 92, pan=70)
     st.spur("harp", 46, pan=38)
     st.spur("violin", 40, bank=8, pan=58, melodie=True)
-    st.spur("voices", 53, pan=66, melodie=True)
+    st.spur("oboe", 68, pan=66, melodie=True)
     st.spur("celesta", 8, pan=86)
     st.spur("bells", 14, pan=50)
     st.spur("bass", 43, pan=72)
@@ -603,15 +603,15 @@ def end() -> Stueck:
     st.melodie("violin", st.beat, thema, 62, legato=1.03)
     st.atem("violin", st.beat, 8, 86, 112)
     st.weiter(8)
-    # B: Stimmen ohne Worte, die Harfe fließt, Celesta-Funken
+    # B: eine einsame Oboe über dem Chor, die Harfe fließt, Celesta-Funken
     ak = st.akkorde("Em | G | D | A | G | A | Bm | F#")
     st.flaeche("choir", ak, 55, 72, 3, 36)
     st.gebrochen("harp", ak, [0, 1, 2, 3, 4, 3, 2, 1], 0.5, 36, 2.0, 40, 79)
     st.funken("celesta", ak, 79, 95, 0.18, 34, raster=1.0, dur=2.0)
     st.bass("bass", ak, 28, 38)
-    st.melodie("voices", st.beat, "G5:2 F#5:1 E5:1 | D5:2 B4:2 | A4:1 D5:1 F#5:2 | E5:4 | "
-                                  "B5:2 A5:1 G5:1 | A5:2 E5:2 | F#5:1 D5:1 B4:2 | C#5:2 A#4:2", 72, legato=1.02)
-    st.atem("voices", st.beat, 8, 86, 110)
+    st.melodie("oboe", st.beat, "G5:2 F#5:1 E5:1 | D5:2 B4:2 | A4:1 D5:1 F#5:2 | E5:4 | "
+                                "B5:2 A5:1 G5:1 | A5:2 E5:2 | F#5:1 D5:1 B4:2 | C#5:2 A#4:2", 64)
+    st.atem("oboe", st.beat, 8, 88, 112)
     st.weiter(8)
     # A': die Geige kehrt zurück, Streicher wärmen, der Schluss löst sich nach h-Moll
     ak = st.akkorde("Bm | G | D | A | Bm | Em | F#sus4 F# | Bm")
@@ -706,47 +706,52 @@ def void() -> Stueck:
     st = Stueck("void", "Zwischen den Sternen", 52.0, 4, 4627)
     st.spur("himmel", 49, pan=64)                 # hohe, langsame Streicher statt eines Synthesizer-Teppichs
     st.spur("glass", 92, pan=74)
-    st.spur("vibes", 11, pan=56, melodie=True)
-    st.spur("piano", 0, pan=70)
-    st.spur("voices", 53, pan=60, melodie=True)
+    st.spur("piano", 0, pan=56, melodie=True)     # ein Klavier hoch oben, wie in der Schwerelosigkeit
+    st.spur("piano_lh", 0, pan=62)
     st.spur("celesta", 8, pan=86)
+    st.spur("harp", 46, pan=40)
     st.spur("lowstr", 49, pan=60)
     a = "Cmaj7 | D/C | Em7 | D | Cmaj7 | D/C | Bm7 | Esus4"
     thema = ("G5:2 B5:2 | A5:2 F#5:2 | G5:1 E5:1 B4:2 | A4:4 | "
              "E5:2 G5:1 B5:1 | D6:2 A5:2 | F#5:2 D5:1 B4:1 | A4:2 B4:2")
-    # Einleitung: Flächen, Funken
+    offen = [0, 1, 2, 3]
+    # Einleitung: Flächen, Funken, das Klavier tastet sich herein
     ak = st.akkorde("Cmaj7 | D/C | Cmaj7 | D/C")
     st.flaeche("himmel", ak, 52, 72, 4, 40)
     st.schwelle("himmel", 0, 12, 30, 100)
     st.flaeche("glass", ak, 64, 79, 2, 30, auswahl=(1, 2))
     st.funken("celesta", ak, 76, 96, 0.16, 32, raster=1.0, dur=2.5)
+    st.gebrochen("piano_lh", ak[2:], offen, 1.0, 28, 3.0, 36, 72, accent=4)
     st.bass("lowstr", ak, 36, 34)
     st.weiter(4)
-    # A: Vibraphon und Klavier
+    # A: das Klavier singt, die Celesta eine Oktave darüber wie ein ferner Stern
     ak = st.akkorde(a)
     st.flaeche("himmel", ak, 52, 72, 4, 38)
     st.flaeche("glass", ak, 64, 79, 2, 26, auswahl=(1, 2))
+    st.gebrochen("piano_lh", ak, offen, 1.0, 30, 3.0, 36, 72, accent=4)
     st.bass("lowstr", ak, 36, 34)
-    st.melodie("vibes", st.beat, thema, 56, legato=1.0)
-    st.melodie("piano", st.beat, thema, 24, transpose=12, legato=1.0)
+    st.melodie("piano", st.beat, thema, 52, legato=1.0)
+    st.melodie("celesta", st.beat, thema, 24, transpose=12)
     st.weiter(8)
-    # B: ein Chor ohne Worte, die Celesta antwortet
+    # B: die Harfe fließt, Klavier und Celesta singen in Oktaven
     ak = st.akkorde("Am9 | G/B | Cmaj7 | D | Am9 | G/B | Cmaj7 | D/C")
     st.flaeche("himmel", ak, 52, 72, 4, 36)
+    st.gebrochen("harp", ak, [0, 1, 2, 3, 4, 3, 2, 1], 0.5, 34, 1.8, 40, 76)
     st.bass("lowstr", ak, 36, 36)
     zweit = ("B5:2 C6:1 E6:1 | D6:2 B5:2 | E6:2 G5:2 | F#5:4 | "
              "E5:1 G5:1 B5:2 | B5:2 D5:2 | B5:1 G5:1 E5:2 | F#5:4")
-    st.melodie("voices", st.beat, zweit, 54, legato=1.02)
-    st.melodie("celesta", st.beat, zweit, 30, transpose=12)
-    st.atem("voices", st.beat, 8, 86, 108)
+    st.melodie("piano", st.beat, zweit, 50, transpose=-12, legato=1.0)
+    st.melodie("celesta", st.beat, zweit, 32)
     st.weiter(8)
     # A': das Thema noch einmal, Funken darüber
     ak = st.akkorde(a)
     st.flaeche("himmel", ak, 52, 72, 4, 40)
     st.flaeche("glass", ak, 64, 79, 2, 28, auswahl=(1, 2))
+    st.gebrochen("piano_lh", ak, offen, 1.0, 30, 3.0, 36, 72, accent=4)
+    for b, d, nm in ak:
+        st.rolle("harp", b, nm, 43, 69, 30, gap=0.12, dur=d)
     st.bass("lowstr", ak, 36, 36)
-    st.melodie("vibes", st.beat, thema, 58, legato=1.0)
-    st.melodie("piano", st.beat, thema, 26, transpose=12, legato=1.0)
+    st.melodie("piano", st.beat, thema, 54, legato=1.0)
     st.funken("celesta", ak, 79, 96, 0.1, 28, raster=1.0, dur=2.5)
     st.weiter(8)
     # Ausklang
@@ -754,8 +759,9 @@ def void() -> Stueck:
     st.flaeche("himmel", ak, 52, 72, 4, 38)
     st.schwelle("himmel", st.beat, st.beat + 16, 100, 30)
     st.flaeche("glass", ak, 64, 79, 2, 28, auswahl=(1, 2))
+    st.gebrochen("piano_lh", ak[:3], offen, 1.0, 28, 3.2, 36, 72, accent=4, dyn=(1.0, 0.7))
     st.bass("lowstr", ak, 36, 32)
-    st.melodie("vibes", st.beat, "G5:2 B5:2 | A5:2 F#5:2 | E5:4 | r:4", 46, legato=1.0)
+    st.melodie("piano", st.beat, "G5:2 B5:2 | A5:2 F#5:2 | E5:4 | r:4", 44, legato=1.0)
     st.weiter(4)
     return st
 
@@ -905,7 +911,8 @@ def abyss() -> Stueck:
     st.spur("trombone", 57, pan=60, melodie=True)
     st.spur("tuba", 58, pan=70)
     st.spur("bass", 43, pan=58)
-    st.spur("choir", 52, pan=64, melodie=True)
+    st.spur("choir", 52, pan=64)
+    st.spur("horns", 60, pan=80, melodie=True)
     st.spur("trem", 44, pan=52)
     st.spur("timpani", 47, pan=64, schlag=True)
     st.spur("taiko", 116, pan=64, schlag=True)
@@ -941,17 +948,19 @@ def abyss() -> Stueck:
     st.ton("timpani", st.beat + 16, 2.0, n("C2"), 58)
     st.wirbel("timpani", st.beat + 28, 4, n("G1") + 12, 30, 76)
     st.weiter(8)
-    # B: der Chor erhebt sich, Tremolo der Streicher
+    # B: die Hörner erheben sich über dem Chor, Tremolo der Streicher
     ak = st.akkorde("Ab | Bb | Gm | Cm | Ab | Bb | G | G")
     herz(st.beat, 8, 62)
     st.ton("bell", st.beat, 8.0, n("C3"), 40)
     st.flaeche("dunkel", ak, 48, 64, 3, 38)
+    st.flaeche("choir", ak, 55, 69, 3, 44)
+    st.schwelle("choir", st.beat, st.beat + 16, 70, 110)
     st.bass("trem", ak, 36, 40, quinte=True)
     st.bass("bass", ak, 28, 46)
     st.bass("tuba", ak, 28, 42)
-    st.melodie("choir", st.beat, "C5:2 Eb5:2 | D5:2 F5:2 | G5:2 D5:1 Bb4:1 | C5:4 | "
-                                 "Eb5:2 Ab5:2 | F5:2 D5:2 | D5:2 B4:2 | G4:4", 64, legato=1.02)
-    st.atem("choir", st.beat, 8, 86, 116)
+    st.melodie("horns", st.beat, "C5:2 Eb5:2 | D5:2 F5:2 | G5:2 D5:1 Bb4:1 | C5:4 | "
+                                 "Eb5:2 Ab5:2 | F5:2 D5:2 | D5:2 B4:2 | G4:4", 70, transpose=-12, legato=1.0)
+    st.atem("horns", st.beat, 8, 90, 116)
     st.wirbel("timpani", st.beat + 12, 4, n("C2"), 30, 80)
     st.wirbel("timpani", st.beat + 28, 4, n("G1") + 12, 34, 90)
     st.weiter(8)

@@ -86,6 +86,7 @@ final class Showcase {
             switch (scene.trim()) {
                 case "blocks" -> blocks(steps);
                 case "ambience" -> AmbienceShowcase.listen(steps, "");
+                case "music" -> MusicShowcase.listen(steps);
                 case "house" -> house(steps);
                 case "samples" -> samples(steps);
                 case "intro" -> intro(steps);

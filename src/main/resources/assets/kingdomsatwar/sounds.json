@@ -18066,6 +18066,14 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.item.tuning_fork.resonate"
   },
+  "music.abyss": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:music/abyss",
+        "stream": true
+      }
+    ]
+  },
   "music.creation": {
     "sounds": [
       {
@@ -18094,6 +18102,70 @@
     "sounds": [
       {
         "name": "kingdomsatwar:music/creation_true",
+        "stream": true
+      }
+    ]
+  },
+  "music.end": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:music/end",
+        "stream": true
+      }
+    ]
+  },
+  "music.fae_realm": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:music/fae_realm",
+        "stream": true
+      }
+    ]
+  },
+  "music.nether": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:music/nether",
+        "stream": true
+      }
+    ]
+  },
+  "music.overworld_day": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:music/overworld_day",
+        "stream": true
+      }
+    ]
+  },
+  "music.overworld_night": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:music/overworld_night",
+        "stream": true
+      }
+    ]
+  },
+  "music.shadow_world": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:music/shadow_world",
+        "stream": true
+      }
+    ]
+  },
+  "music.urmeer": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:music/urmeer",
+        "stream": true
+      }
+    ]
+  },
+  "music.void": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:music/void",
         "stream": true
       }
     ]

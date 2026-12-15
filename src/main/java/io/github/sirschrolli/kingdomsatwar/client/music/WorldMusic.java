@@ -9,9 +9,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.Holder;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.Music;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
@@ -32,6 +34,7 @@ import org.jspecify.annotations.Nullable;
 @EventBusSubscriber(modid = KingdomsAtWar.MODID, value = Dist.CLIENT)
 public final class WorldMusic {
     private static final WorldMusicThemes.Rotation ROTATION = new WorldMusicThemes.Rotation();
+    private static final Identifier END_PIECE = KingdomsAtWar.id(WorldMusicThemes.THEMES.get(Level.END).day());
     private static final Map<String, Holder<SoundEvent>> SOUNDS = new HashMap<>();
     /** Für welche Welt die laufende Pause entschieden ist, und wie. */
     private static @Nullable ResourceKey<Level> gapLevel;
@@ -50,14 +53,26 @@ public final class WorldMusic {
                 lastPlaying = playing;
                 if (level != null) {
                     ROTATION.started(level.dimension(), WorldMusicThemes.isPiece(playing.getIdentifier()));
+                    KingdomsAtWar.LOGGER.debug("[WorldMusic] Stück begonnen in {}: {}", level.dimension().identifier(),
+                            playing.getIdentifier());
                 }
             }
             gapLevel = null;
+            // Im End ersetzt Minecrafts gewöhnliche Musik jedes andere Stück sofort – das eigene Stück des Ends darf aber
+            // zu Ende spielen
+            Music music = event.getMusic();
+            if (music != null && music == event.getOriginalMusic() && isEndMusic(music) && END_PIECE.equals(playing.getIdentifier())) {
+                event.setMusic(new Music(sound(END_PIECE.getPath()), music.minDelay(), music.maxDelay(), false));
+            }
             return;
         }
         Music music = event.getMusic();
-        if (music == null || music != event.getOriginalMusic() || music.replaceCurrentMusic() || level == null
-                || minecraft.player == null || !enabled()) {
+        if (music == null || music != event.getOriginalMusic() || level == null || minecraft.player == null || !enabled()) {
+            return;
+        }
+        // Musik, die die laufende ersetzt (Menü, Abspann, Enderdrache, Bosse), bleibt – nur die gewöhnliche Musik des Ends
+        // ersetzt bei Minecraft ebenfalls, sie darf wechseln
+        if (music.replaceCurrentMusic() && !isEndMusic(music)) {
             return;
         }
         WorldMusicThemes.Theme theme = WorldMusicThemes.THEMES.get(level.dimension());
@@ -67,10 +82,16 @@ public final class WorldMusic {
         if (level.dimension() != gapLevel) {
             gapLevel = level.dimension();
             gapOwn = ROTATION.ownTurn(gapLevel, theme);
+            KingdomsAtWar.LOGGER.debug("[WorldMusic] Pause in {}: eigenes Stück {} ({})", gapLevel.identifier(), gapOwn,
+                    music.sound().value().location());
         }
         if (gapOwn) {
             event.setMusic(new Music(sound(theme.pick(level.isDarkOutside())), music.minDelay(), music.maxDelay(), false));
         }
+    }
+
+    private static boolean isEndMusic(Music music) {
+        return music.sound().value().location().equals(SoundEvents.MUSIC_END.value().location());
     }
 
     private static boolean enabled() {
