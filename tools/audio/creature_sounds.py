@@ -46,6 +46,7 @@ from ambience_dsp import apply_room, curve, fade_edges, filt, formant_filter, rn
 from beast_sounds import _honk  # noqa: E402
 from dragon_sounds import fit, fit_lufs, gust, morph_voice, saturate, snort, sparkle  # noqa: E402
 from dsp import write_ogg  # noqa: E402
+import natur  # noqa: E402  – natürlichere Bausteine (seit 4.0.1)
 from monster_sounds import (SR, bubbles, clack, crackle, frames_len, mix_at, norm, pulse_voice, ring_mod, rumble,  # noqa: E402
                             squelch, swept, thud, tone_voice)
 from sea_creatures import soft_bell  # noqa: E402
@@ -61,52 +62,49 @@ FOLDERS = {"beast": "entity/beast", "sea": "entity/sea", "void": "entity/void", 
 # Höhlentroll
 # =====================================================================================
 
+def troll_grunz(seed: int, f0: float, d: float, knarren: float = 0.0, groesse: float = 1.4) -> np.ndarray:
+    """
+    Ein Grunzen aus großer Brust (seit 4.0.1): eine raue Stimme mit Unterharmonischen und Hauch, Vokal ʌ → ə, die zum Ende
+    hin knarrend in einzelne Pulse zerfällt (natur.stimme) – die Hörprobe hört darin „Grunt“, bis 4.0.0 „Sound effect“.
+    """
+    return natur.stimme(d, seed, f0=[(0, f0 * 0.9), (d * 0.3, f0 * 1.1), (d, f0 * 0.75)], vokale=[(0, "ʌ"), (d, "ə")], groesse=groesse,
+                        rau=0.35, unter=0.25, hauch=0.3, jitter=0.025, shimmer=0.1, neigung=0.35,
+                        lautstaerke=[(0, 0), (0.02, 1), (d * 0.5, 0.8), (d, 0)], knarren=knarren, sr=SR)
+
+
 def troll_ambient(seed: int) -> np.ndarray:
-    """Ein tiefes, behäbiges Grummeln durch die Nase, das Maul halb offen – manchmal mit einem Schniefen davor."""
+    """Zwei, drei tiefe, behäbige Grunzer (troll_grunz) – manchmal mit einem Schniefen davor."""
     r = rng(seed)
-    dur = r.uniform(1.3, 1.8)
-    n = frames_len(dur)
-    base = r.uniform(78.0, 92.0)
-    f = curve(n, [(0.0, base), (0.3, base * r.uniform(1.08, 1.18)), (0.65, base * 0.98), (1.0, base * 0.86)])
-    amp = curve(n, [(0.0, 0.0), (0.12, 1.0), (0.5, 0.8), (0.8, 0.75), (1.0, 0.0)])
-    voice = morph_voice(f, amp, seed, [(0.0, "u"), (0.35, "o"), (0.75, "o"), (1.0, "u")], 0.62, jitter=0.07, shimmer=0.16,
-                        sub=0.3, breath=0.35, bright=2200.0)
-    y = np.zeros(n + int(0.6 * SR))
-    lead = 0.0
-    if r.random() < 0.5:
-        mix_at(y, snort(0.35, seed + 1, 0.8), 0.0, 0.25)
-        lead = 0.32
-    mix_at(y, saturate(voice, 1.5), lead, 1.0)
-    return y
+    teile = []
+    if r.random() < 0.4:
+        teile += [0.3 * snort(0.35, seed + 1, 0.8), 0.05]
+    for k in range(int(r.integers(2, 4))):
+        teile += [troll_grunz(seed * 5 + k, r.uniform(84.0, 98.0), r.uniform(0.3, 0.45), knarren=r.uniform(0.0, 0.35), groesse=1.5),
+                  r.uniform(0.25, 0.45)]
+    return natur.folge(teile, SR)
 
 
 def troll_hurt(seed: int) -> np.ndarray:
-    """Ein kurzes, dumpfes Aufgrunzen vor Schmerz."""
+    """Ein kurzes, kehliges Aufgrunzen vor Schmerz, manchmal ein zweites, leiseres hinterher (troll_grunz)."""
     r = rng(seed)
-    dur = r.uniform(0.45, 0.6)
-    n = frames_len(dur)
-    top = r.uniform(130.0, 150.0)
-    f = curve(n, [(0.0, top * 0.8), (0.18, top), (1.0, top * 0.62)])
-    amp = curve(n, [(0.0, 0.0), (0.06, 1.0), (0.4, 0.75), (1.0, 0.0)])
-    voice = morph_voice(f, amp, seed, [(0.0, "a"), (0.5, "o"), (1.0, "u")], 0.66, jitter=0.1, shimmer=0.24, sub=0.35,
-                        breath=0.5, bright=2600.0)
-    y = np.zeros(n + int(0.3 * SR))
-    mix_at(y, saturate(voice, 2.0), 0.0, 1.0)
-    mix_at(y, gust(0.2, [(0.0, 900.0), (1.0, 600.0)], 1.4, [(0.0, 0.0), (0.2, 1.0), (1.0, 0.0)], seed + 1), 0.0, 0.18)
-    return y
+    teile = [troll_grunz(seed * 5, r.uniform(125.0, 140.0), r.uniform(0.3, 0.4), knarren=0.5)]
+    if r.random() < 0.4:
+        teile += [r.uniform(0.08, 0.14), 0.6 * troll_grunz(seed * 5 + 1, r.uniform(110.0, 120.0), 0.25, knarren=0.6)]
+    return natur.folge(teile + [0.25], SR)
 
 
 def troll_death(seed: int) -> np.ndarray:
-    """Ein langes, sinkendes Stöhnen, ein letzter Atemzug – dann fällt der schwere Leib, und Steinchen rieseln."""
+    """Ein langes, sinkendes Stöhnen, das knarrend zerfällt (natur.stimme) – dann fällt der schwere Leib, und Steinchen rieseln."""
     r = rng(seed)
     dur = r.uniform(1.8, 2.1)
+    k = r.uniform(0.95, 1.05)
+    voice = natur.stimme(dur, seed, f0=[(0, 120.0 * k), (dur * 0.2, 132.0 * k), (dur * 0.6, 96.0 * k), (dur, 62.0 * k)],
+                         vokale=[(0, "ʌ"), (dur * 0.4, "o"), (dur, "u")], groesse=1.5, rau=0.4, unter=0.3, hauch=0.4, jitter=0.03,
+                         shimmer=0.12, neigung=0.35, lautstaerke=[(0, 0), (dur * 0.08, 1), (dur * 0.55, 0.8), (dur * 0.85, 0.35), (dur, 0)],
+                         knarren=0.6, sr=SR)
     n = frames_len(dur)
-    f = curve(n, [(0.0, 120.0), (0.2, 132.0), (0.6, 96.0), (1.0, 62.0)]) * r.uniform(0.95, 1.05)
-    amp = curve(n, [(0.0, 0.0), (0.08, 1.0), (0.55, 0.8), (0.85, 0.35), (1.0, 0.0)])
-    voice = morph_voice(f, amp, seed, [(0.0, "a"), (0.4, "o"), (1.0, "u")], 0.62, jitter=0.08, shimmer=0.2, sub=0.4,
-                        breath=0.6, bright=2400.0)
     y = np.zeros(n + int(1.4 * SR))
-    mix_at(y, saturate(voice, 1.6), 0.0, 1.0)
+    mix_at(y, voice, 0.0, 1.0)
     fall = dur * 0.86
     mix_at(y, thud(0.8, 58.0, 32.0, seed + 1, noise_hi=320.0, grit=0.8), fall, 0.9)
     mix_at(y, crackle(0.9, seed + 2, 600.0, lo=500.0, hi=3000.0, env=[(0.0, 1.0), (0.3, 0.5), (1.0, 0.0)]), fall + 0.02, 0.45)
@@ -275,25 +273,27 @@ def hoof(seed: int, body: float, click: float, size: float = 1.0) -> np.ndarray:
 # Hirsch
 # =====================================================================================
 
-def deer_bleat(seed: int, f0: float, dur: float, harsh: float = 0.0, fall: float = 0.82) -> np.ndarray:
-    """Ein nasales Fiepen, wie es Hirschkühe und Kälber rufen: hoch, kurz, mit viel Luft; bei Schmerz rau und gepresst."""
-    n = frames_len(dur)
-    f = curve(n, [(0.0, f0 * 0.9), (0.2, f0 * 1.08), (0.65, f0), (1.0, f0 * fall)])
-    amp = curve(n, [(0.0, 0.0), (0.1, 1.0), (0.6, 0.8), (1.0, 0.0)])
-    v = morph_voice(f, amp, seed, [(0.0, "e"), (0.45, "a"), (1.0, "e")], 1.2, jitter=0.03 + 0.05 * harsh,
-                    shimmer=0.08 + 0.12 * harsh, sub=0.1 + 0.2 * harsh, breath=0.5, bright=5200.0)
-    return saturate(v, 1.2 + 1.3 * harsh)
+def deer_call(seed: int, f0: float, d: float) -> np.ndarray:
+    """
+    Der Ruf einer Hirschkuh (seit 4.0.1): ein nasales, leicht bebendes Blöken „mä-e“ aus einer echten Stimme (natur.stimme:
+    Glottis-Pulse, Atem, Nase, Formanten ä → e → ə). Tiefer als bis 4.0.0 (um 240 statt 400 Hz) – höher hält es die Hörprobe
+    für eine Krähe, so für ein Blöken („Bleat“, „Sheep“).
+    """
+    return natur.stimme(d, seed, f0=[(0, f0 * 0.9), (0.06, f0 * 1.08), (d * 0.6, f0), (d, f0 * 0.8)],
+                        vokale=[(0, "ä"), (d * 0.5, "e"), (d, "ə")], groesse=1.2, nase=0.55, hauch=0.15, jitter=0.015, shimmer=0.09,
+                        rau=0.25, neigung=0.3, lautstaerke=[(0, 0), (0.03, 1), (d * 0.6, 0.75), (d, 0)], vibrato=0.02, vibrato_hz=7,
+                        sr=SR)
 
 
 def deer_ambient(seed: int) -> np.ndarray:
-    """Meist ein, zwei leise Fieptöne; manchmal schnaubt der Hirsch nur kurz durch die Nüstern."""
+    """Meist ein, zwei Rufe (seit 4.0.1 aus deer_call); manchmal schnaubt der Hirsch nur kurz durch die Nüstern."""
     r = rng(seed)
-    y = np.zeros(int(1.6 * SR))
-    if r.random() < 0.65:
+    y = np.zeros(int(1.9 * SR))
+    if r.random() < 0.82:
         t = 0.0
         for i in range(1 if r.random() < 0.55 else 2):
-            d = r.uniform(0.26, 0.4)
-            mix_at(y, deer_bleat(seed + i, r.uniform(360.0, 450.0), d), t, 1.0 - 0.25 * i)
+            d = r.uniform(0.5, 0.65)
+            mix_at(y, deer_call(seed * 3 + i, r.uniform(225.0, 250.0), d), t, 1.0 - 0.25 * i)
             t += d + r.uniform(0.2, 0.34)
     else:
         mix_at(y, snort(0.3, seed, 1.0), 0.0, 1.0)
@@ -303,19 +303,31 @@ def deer_ambient(seed: int) -> np.ndarray:
 
 
 def deer_hurt(seed: int) -> np.ndarray:
-    """Ein gepresster, hoher Klagelaut."""
+    """Ein kurzer, gepresster Schmerzlaut (seit 4.0.1 aus derselben Stimme wie der Ruf, rau und mit hartem Einsatz)."""
     r = rng(seed)
+    f0 = r.uniform(222.0, 240.0)
+    d = r.uniform(0.29, 0.35)
+    v = natur.stimme(d, seed, f0=[(0, f0 * 1.05), (0.04, f0 * 1.15), (d, f0 * 0.85)], vokale=[(0, "ä"), (d * 0.5, "e"), (d, "ə")], groesse=1.2,
+                     nase=0.5, hauch=0.25, jitter=0.03, shimmer=0.12, rau=0.45, unter=0.12, neigung=0.3,
+                     lautstaerke=[(0, 0), (0.012, 1), (d * 0.5, 0.85), (d, 0)], sr=SR)
     y = np.zeros(int(0.7 * SR))
-    mix_at(y, deer_bleat(seed, r.uniform(520.0, 600.0), r.uniform(0.24, 0.32), harsh=0.7, fall=0.75), 0.0, 1.0)
+    mix_at(y, v, 0.0, 1.0)
     return y
 
 
 def deer_death(seed: int) -> np.ndarray:
-    """Ein langer, sinkender Klagelaut; dann sinkt der Körper ins Laub."""
+    """Ein langer, sinkender, zuletzt knarrender Klagelaut und ein letzter Atemzug (seit 4.0.1); dann sinkt der Körper ins Laub."""
     r = rng(seed)
-    dur = r.uniform(0.75, 0.9)
-    y = np.zeros(int((dur + 0.8) * SR))
-    mix_at(y, deer_bleat(seed, r.uniform(560.0, 620.0), dur, harsh=0.45, fall=0.5), 0.0, 1.0)
+    dur = r.uniform(0.9, 1.0)
+    f0 = r.uniform(228.0, 245.0)
+    v = natur.stimme(dur, seed, f0=[(0, f0 * 0.95), (0.08, f0 * 1.08), (dur * 0.5, f0 * 0.9), (dur, f0 * 0.62)],
+                     vokale=[(0, "ä"), (dur * 0.4, "e"), (dur, "ə")], groesse=1.2, nase=0.55, hauch=0.3, jitter=0.025, shimmer=0.12, rau=0.3,
+                     neigung=0.35, lautstaerke=[(0, 0), (0.03, 1), (dur * 0.45, 0.75), (dur, 0)], vibrato=0.025, vibrato_hz=6, knarren=0.35,
+                     sr=SR)
+    v = natur.folge([v, 0.08, 0.3 * natur.atem(0.5, seed + 5, groesse=1.2, sr=SR)], SR)
+    dur = len(v) / SR - 0.1
+    y = np.zeros(int((dur + 0.9) * SR))
+    mix_at(y, v, 0.0, 1.0)
     mix_at(y, thud(0.35, 130.0, 75.0, seed + 1, noise_hi=500.0, grit=0.7), dur + 0.08, 0.5)
     mix_at(y, crackle(0.35, seed + 2, 500.0, lo=1500.0, hi=6000.0, env=[(0.0, 1.0), (1.0, 0.0)]), dur + 0.09, 0.3)
     return y
@@ -2209,8 +2221,8 @@ def cyclops_throw(seed: int) -> np.ndarray:
 
 # Name: (Erzeuger, Varianten, Raum (Nachhall s, Anteil) oder None, Lautheit in LUFS, Ordner – siehe FOLDERS)
 SYNTH = {
-    "cave_troll_ambient": (troll_ambient, 4, (0.6, 0.12), -20.0, "beast"),
-    "cave_troll_hurt": (troll_hurt, 4, (0.5, 0.1), -16.5, "beast"),
+    "cave_troll_ambient": (troll_ambient, 5, (0.6, 0.12), -20.0, "beast"),
+    "cave_troll_hurt": (troll_hurt, 5, (0.5, 0.1), -16.5, "beast"),
     "cave_troll_death": (troll_death, 2, (0.8, 0.14), -16.0, "beast"),
     "cave_troll_petrify": (troll_petrify, 3, (0.7, 0.12), -17.5, "beast"),
     "cave_troll_smash": (troll_smash, 3, (0.6, 0.1), -15.5, "beast"),
@@ -2221,8 +2233,8 @@ SYNTH = {
     "lindworm_death": (worm_death, 2, (0.8, 0.14), -16.0, "beast"),
     "lindworm_slither": (worm_slither, 4, None, -23.0, "beast"),
     # seit 1.1.4
-    "deer_ambient": (deer_ambient, 4, (0.5, 0.1), -24.0, "beast"),
-    "deer_hurt": (deer_hurt, 3, (0.4, 0.08), -19.0, "beast"),
+    "deer_ambient": (deer_ambient, 5, (0.5, 0.1), -24.0, "beast"),
+    "deer_hurt": (deer_hurt, 4, (0.4, 0.08), -19.0, "beast"),
     "deer_death": (deer_death, 2, (0.6, 0.1), -19.0, "beast"),
     "deer_step": (deer_step, 5, None, -27.0, "beast"),
     "primeval_elk_ambient": (elk_ambient, 4, (0.7, 0.12), -21.0, "beast"),

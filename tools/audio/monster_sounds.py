@@ -36,6 +36,7 @@ from ambience_dsp import (apply_room, band, colored_noise, curve, fade_edges, fi
                           trim_tail)
 from ambience_dsp import audible_bass  # noqa: E402
 from dsp import write_ogg  # noqa: E402
+import natur  # noqa: E402  – natürlichere Bausteine (seit 4.0.1)
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 OUT = ROOT / "src/main/resources/assets/kingdomsatwar/sounds/entity/monster"
@@ -343,14 +344,13 @@ def squelch(dur: float, seed: int, hi: float = 1500.0, lo: float = 330.0, width:
 # =====================================================================================
 
 def werewolf_growl(seed: int) -> np.ndarray:
-    """Ein tiefes, rollendes Knurren aus der Brust, das in zwei, drei Atemzügen an- und abschwillt."""
+    """
+    Ein tiefes, rollendes Knurren aus der Brust (seit 4.0.1 natur.knurren: langsame, unregelmäßige Pulse der Stimmlippen, viel
+    Atem, der Mund fast zu) – bis 4.0.0 Pulse durch feste Formanten (die Hörprobe hörte „Sound effect“ und „Clatter“).
+    """
     r = rng(seed)
-    n = int(r.uniform(1.3, 1.7) * SR)
-    u = np.linspace(0.0, 1.0, n)
-    f = r.uniform(58, 68) * curve(n, [(0, 0.9), (0.3, 1.06), (0.65, 1.0), (1, 0.88)]) * (1 + 0.04 * smooth_env(n, r.uniform(-1, 1, 8)))
-    swells = int(r.integers(2, 4))
-    amp = curve(n, [(0, 0), (0.07, 1), (0.85, 0.85), (1, 0)]) * (0.55 + 0.45 * np.sin(np.pi * swells * u + 0.3) ** 2)
-    return pulse_voice(f, amp, seed, vowel="r", size=0.72, jitter=0.12, shimmer=0.35, sub=0.35, breath=0.4, bright=2800)
+    d = r.uniform(1.6, 2.1)
+    return natur.knurren(d, seed, puls=r.uniform(26.0, 32.0), groesse=1.2, hauch=r.uniform(0.8, 0.9), nase=0.5, sr=SR)
 
 
 def werewolf_howl(seed: int) -> np.ndarray:
@@ -1094,7 +1094,7 @@ def maw_death(seed: int) -> np.ndarray:
 
 # Name: (Funktion, Varianten, Raum (Nachhall s, Anteil) oder None, Ziel-Pegel dBFS)
 SYNTH = {
-    "werewolf_growl": (werewolf_growl, 3, (0.8, 0.15), -17.0),
+    "werewolf_growl": (werewolf_growl, 4, (0.8, 0.15), -13.5),
     "werewolf_howl": (werewolf_howl, 2, (2.8, 0.4), -14.0),
     "werewolf_snarl": (werewolf_snarl, 3, (0.6, 0.12), -15.0),
     "werewolf_hurt": (werewolf_hurt, 3, (0.6, 0.12), -15.0),

@@ -160,17 +160,25 @@ def bird_finch(sr: int, seed: int) -> np.ndarray:
 
 
 def bird_cuckoo(sr: int, seed: int) -> np.ndarray:
-    """Kuckuck: zwei weiche Töne in einer kleinen Terz, zwei- bis dreimal."""
+    """
+    Kuckuck (seit 4.0.1): „ku – kuu“, zwei runde Rufe aus der Syrinx wie bei der Eule (natur.pfiff, weicher Bogen, etwas Luft),
+    der zweite eine große Terz tiefer, zwei- bis viermal; bis 4.0.0 zwei glatte Töne (die Hörprobe hörte „Siren“).
+    """
     r = rng(seed)
-    f1 = r.uniform(640, 760)
-    f2 = f1 * r.uniform(0.8, 0.84)
-    parts = []
-    for i in range(int(r.integers(2, 4))):
-        parts += [note(sr, 0.16, f1 * 1.01, f1 * 0.97, att=0.03, rel=0.05, harm=((1, 1.0), (2, 0.16), (3, 0.04)), breath=0.25,
-                       seed=seed + i), 0.12,
-                  note(sr, 0.28, f2 * 1.01, f2 * 0.96, att=0.035, rel=0.12, harm=((1, 1.0), (2, 0.14), (3, 0.03)), breath=0.25,
-                       seed=seed + 7 + i), 0.45]
-    return concat(sr, *parts)
+    hoch = r.uniform(640, 720)
+    tief = hoch / r.uniform(1.22, 1.27)
+    teile = []
+    for k in range(int(r.integers(2, 5))):
+        d1, d2 = r.uniform(0.14, 0.17), r.uniform(0.27, 0.32)
+        teile += [natur.pfiff(d1, seed * 17 + 2 * k, f=[(0, hoch * 0.95), (d1 * 0.4, hoch * 1.02), (d1, hoch * 0.95)],
+                              amp=[(0, 0), (d1 * 0.15, 1), (d1 * 0.6, 0.8), (d1, 0)], oberton=0.3, hauch=0.1, weich=0.55, zittern=0.002,
+                              sr=sr),
+                  r.uniform(0.07, 0.09),
+                  natur.pfiff(d2, seed * 17 + 2 * k + 1, f=[(0, tief * 0.97), (d2 * 0.3, tief * 1.01), (d2, tief * 0.93)],
+                              amp=[(0, 0), (d2 * 0.12, 0.9), (d2 * 0.55, 0.65), (d2, 0)], oberton=0.3, hauch=0.1, weich=0.55,
+                              zittern=0.002, sr=sr),
+                  r.uniform(0.45, 0.6)]
+    return natur.entfernung(natur.folge(teile, sr), 30, sr)
 
 
 def woodpecker(sr: int, seed: int) -> np.ndarray:
@@ -266,16 +274,22 @@ def curlew(sr: int, seed: int) -> np.ndarray:
 
 
 def bittern(sr: int, seed: int) -> np.ndarray:
-    """Rohrdommel: dumpfes, tiefes „u-WUMB“ aus dem Schilf, drei- bis viermal."""
+    """
+    Rohrdommel (seit 4.0.1): dumpfes, tiefes „u-WUMB“ aus dem Schilf, drei- bis viermal – ein leiser Vorschlag und ein runder,
+    voller Ruf aus der Syrinx (natur.pfiff mit kräftigen Obertönen und Luft), fern über dem Wasser; bis 4.0.0 glatte Töne (die
+    Hörprobe hörte „Synthesizer“, jetzt klingt es deutlich natürlicher).
+    """
     r = rng(seed)
-    parts = []
-    f = r.uniform(140, 160)
-    for i in range(int(r.integers(3, 5))):
-        u = note(sr, 0.12, f * 1.12, f * 1.1, att=0.03, rel=0.05, harm=((1, 1.0), (2, 0.2)), amp=0.4)
-        w = note(sr, 0.38, f, f * 0.84, att=0.05, rel=0.16, harm=((1, 1.0), (2, 0.38), (3, 0.14), (4, 0.05)))
-        w = np.tanh(w * 1.6) / 1.6
-        parts += [u, 0.05, w, r.uniform(0.75, 1.0)]
-    return filt(concat(sr, *parts), "low", 900, sr, 2)
+    f0 = r.uniform(165, 190)
+    teile = []
+    for k in range(int(r.integers(3, 5))):
+        a = natur.pfiff(0.14, seed * 29 + 2 * k, f=[(0, f0 * 1.05), (0.14, f0 * 1.12)], amp=[(0, 0), (0.04, 0.4), (0.14, 0)], oberton=0.3,
+                        hauch=0.15, weich=0.3, sr=sr)
+        d = r.uniform(0.38, 0.46)
+        b = natur.pfiff(d, seed * 29 + 2 * k + 1, f=[(0, f0 * 1.02), (0.08, f0), (d, f0 * 0.86)], amp=[(0, 0), (0.05, 1), (d * 0.6, 0.8), (d, 0)],
+                        oberton=0.5, hauch=0.15, weich=0.3, sr=sr)
+        teile += [a, 0.04, b, r.uniform(0.75, 1.0)]
+    return natur.entfernung(natur.folge(teile, sr), 60, sr)
 
 
 def buzzard(sr: int, seed: int) -> np.ndarray:
@@ -292,22 +306,33 @@ def buzzard(sr: int, seed: int) -> np.ndarray:
 
 
 def nightingale(sr: int, seed: int) -> np.ndarray:
-    """Nachtigall: anschwellende „piu“-Rufe, ein schnalzender Triller, ein gluckerndes Motiv."""
+    """
+    Nachtigall (seit 4.0.1): drei Strophen aus der Syrinx (natur.pfiff) – kurze, fallende „tjuk-tjuk“, anschwellende Pfiffe,
+    ein schneller Triller –, jede Strophe mit eigener Tonhöhe; bis 4.0.0 glatte Töne (die Hörprobe hörte „Sound effect“,
+    jetzt „Chirp, tweet“).
+    """
     r = rng(seed)
-    parts = []
-    k = int(r.integers(4, 7))
-    for i in range(k):
-        n = int(0.17 * sr)
-        f = curve(n, [(0, 1150), (0.45, 1650), (1, 1200)]) * r.uniform(0.97, 1.03)
-        parts += [tone(f, env_asr(n, sr, 0.03, 0.06) * (0.35 + 0.65 * i / (k - 1)), sr, ((1, 1.0), (2, 0.08))), 0.07]
-    parts.append(0.08)
-    for i in range(int(r.integers(8, 15))):
-        f0 = 3400 if i % 2 == 0 else 3700
-        parts += [note(sr, 0.03, f0, f0 * 0.8, att=0.002, rel=0.008, harm=((1, 1.0), (2, 0.12))), 0.025]
-    parts.append(0.1)
-    for i in range(int(r.integers(3, 6))):
-        parts += [note(sr, 0.07, 1850, 1450, att=0.006, rel=0.02, harm=((1, 1.0), (2, 0.2), (3, 0.05))), 0.05]
-    return concat(sr, *parts)
+    teile = []
+    for strophe in range(3):
+        s = seed * 101 + 10 * strophe
+        art = (strophe + seed) % 3
+        if art == 0:     # tjuk-tjuk: kurze, fallende Silben
+            for k in range(int(r.integers(4, 7))):
+                f = r.uniform(1800, 2400)
+                teile += [natur.pfiff(0.05, s + k, f=[(0, f * 1.6), (0.05, f)], amp=[(0, 0), (0.005, 1), (0.05, 0)], oberton=0.2,
+                                      hauch=0.05, sr=sr), 0.07]
+        elif art == 1:   # anschwellender Pfiff, wiederholt
+            f = r.uniform(2800, 3600)
+            for k in range(4):
+                teile += [natur.pfiff(0.2, s + k, f=[(0, f), (0.2, f * 1.03)], amp=[(0, 0), (0.17, 0.3 + 0.2 * k), (0.2, 0)],
+                                      oberton=0.1, hauch=0.03, sr=sr), 0.08]
+        else:            # schneller Triller
+            f = r.uniform(3500, 4500)
+            for k in range(int(r.integers(10, 16))):
+                teile += [natur.pfiff(0.025, s + k, f=[(0, f * 1.3), (0.025, f * 0.85)], amp=[(0, 0), (0.003, 1), (0.025, 0)],
+                                      oberton=0.15, hauch=0.04, sr=sr), 0.012]
+        teile.append(r.uniform(0.5, 0.8))
+    return natur.entfernung(natur.folge(teile, sr), 20, sr)
 
 
 def skylark_line(sr: int, seconds: float, seed: int) -> np.ndarray:
@@ -1663,14 +1688,14 @@ SPOTS = {
     "bird_blackbird": (bird_blackbird, 4, FOREST, 48, "Amsel singt", "Blackbird sings"),
     "bird_tit": (bird_tit, 3, FOREST, 40, "Meise ruft", "Tit calls"),
     "bird_finch": (bird_finch, 3, FOREST, 44, "Fink schmettert", "Finch sings"),
-    "bird_cuckoo": (bird_cuckoo, 2, FOREST, 80, "Kuckuck ruft", "Cuckoo calls"),
+    "bird_cuckoo": (bird_cuckoo, 3, FOREST, 80, "Kuckuck ruft", "Cuckoo calls"),
     "woodpecker": (woodpecker, 3, FOREST, 64, "Specht trommelt", "Woodpecker drums"),
-    "bird_owl": (owl_hoot, 3, FOREST, 64, "Eule ruft", "Owl hoots"),
-    "bird_nightingale": (nightingale, 2, FOREST, 56, "Nachtigall singt", "Nightingale sings"),
-    "bird_crow": (crow, 3, FIELD, 56, "Krähe krächzt", "Crow caws"),
-    "bird_gull": (gull, 3, FIELD, 56, "Möwe kreischt", "Gull cries"),
+    "bird_owl": (owl_hoot, 4, FOREST, 64, "Eule ruft", "Owl hoots"),
+    "bird_nightingale": (nightingale, 3, FOREST, 56, "Nachtigall singt", "Nightingale sings"),
+    "bird_crow": (crow, 4, FIELD, 56, "Krähe krächzt", "Crow caws"),
+    "bird_gull": (gull, 4, FIELD, 56, "Möwe kreischt", "Gull cries"),
     "bird_curlew": (curlew, 2, FIELD, 80, "Brachvogel ruft", "Curlew calls"),
-    "bird_bittern": (bittern, 2, FIELD, 72, "Rohrdommel dröhnt", "Bittern booms"),
+    "bird_bittern": (bittern, 3, FIELD, 72, "Rohrdommel dröhnt", "Bittern booms"),
     "bird_buzzard": (buzzard, 2, CANYON, 96, "Bussard schreit", "Buzzard cries"),
     "wolf_howl": (wolf_howl, 3, VAST, 96, "Wolf heult in der Ferne", "Distant wolf howls"),
     "wood_creak": (wood_creak, 3, FOREST, 32, "Baum knarrt", "Tree creaks"),

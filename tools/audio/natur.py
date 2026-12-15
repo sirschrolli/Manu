@@ -228,6 +228,24 @@ def atem(dauer: float, seed: int, *, ein: bool = False, groesse: float = 1.0, st
     return staerke * y / (np.max(np.abs(y)) + 1e-9)
 
 
+def knurren(dauer: float, seed: int, *, puls: float = 30.0, groesse: float = 1.1, hauch: float = 0.8, nase: float = 0.5,
+            vokale: list[tuple[float, str]] | None = None, lautstaerke: list[tuple[float, float]] | None = None, dicht: float = 2.2,
+            sr: int = SR) -> np.ndarray:
+    """
+    Ein Knurren: Die Stimmlippen schlagen nur noch in langsamen, unregelmäßigen Pulsen (puls je Sekunde, um 30), dazwischen
+    strömt viel Atem (hauch); der Mund fast zu (ɔ → ʌ → ɔ), etwas Nase. Die Hörprobe hört darin „Roar“ und „Grunt“, und es kommt
+    echten Aufnahmen eines knurrenden großen Hundes so nahe wie diese einander (Runde 7). dicht: eine sanfte Sättigung, die die
+    Spitzen der Pulse rundet – nah aufgenommenes Knurren ist dicht, sonst bliebe es bei gleicher Spitze zu leise.
+    """
+    d = dauer
+    y = stimme(d, seed, f0=[(0, puls), (d * 0.5, puls * 1.1), (d, puls * 0.95)], vokale=vokale or [(0, "ɔ"), (d * 0.5, "ʌ"), (d, "ɔ")],
+               groesse=groesse, rau=0.5, unter=0.2, hauch=hauch, jitter=0.1, shimmer=0.3, offen=0.3, neigung=0.15, nase=nase,
+               lautstaerke=lautstaerke or [(0, 0), (min(0.15, d * 0.2), 1), (d * 0.85, 0.9), (d, 0)], schwanken=0.05, sr=sr)
+    if dicht > 0:
+        y = np.tanh(dicht * y) / math.tanh(dicht)
+    return y
+
+
 # ======================================================================================================== Vögel
 
 def pfiff(dauer: float, seed: int, *, f: list[tuple[float, float]], amp: list[tuple[float, float]] | None = None,

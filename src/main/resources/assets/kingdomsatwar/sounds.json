@@ -381,6 +381,10 @@
       {
         "name": "kingdomsatwar:ambient/spot/bird_bittern2",
         "attenuation_distance": 72
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/bird_bittern3",
+        "attenuation_distance": 72
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.bird_bittern"
@@ -432,6 +436,10 @@
       {
         "name": "kingdomsatwar:ambient/spot/bird_crow3",
         "attenuation_distance": 56
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/bird_crow4",
+        "attenuation_distance": 56
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.bird_crow"
@@ -444,6 +452,10 @@
       },
       {
         "name": "kingdomsatwar:ambient/spot/bird_cuckoo2",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/bird_cuckoo3",
         "attenuation_distance": 80
       }
     ],
@@ -492,6 +504,10 @@
       {
         "name": "kingdomsatwar:ambient/spot/bird_gull3",
         "attenuation_distance": 56
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/bird_gull4",
+        "attenuation_distance": 56
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.bird_gull"
@@ -504,6 +520,10 @@
       },
       {
         "name": "kingdomsatwar:ambient/spot/bird_nightingale2",
+        "attenuation_distance": 56
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/bird_nightingale3",
         "attenuation_distance": 56
       }
     ],
@@ -521,6 +541,10 @@
       },
       {
         "name": "kingdomsatwar:ambient/spot/bird_owl3",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/bird_owl4",
         "attenuation_distance": 64
       }
     ],
@@ -3563,6 +3587,10 @@
       {
         "name": "kingdomsatwar:entity/beast/cave_troll_ambient4",
         "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/cave_troll_ambient5",
+        "attenuation_distance": 24
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.cave_troll.ambient"
@@ -3596,6 +3624,10 @@
       },
       {
         "name": "kingdomsatwar:entity/beast/cave_troll_hurt4",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/cave_troll_hurt5",
         "attenuation_distance": 24
       }
     ],
@@ -4006,6 +4038,10 @@
       {
         "name": "kingdomsatwar:entity/beast/deer_ambient4",
         "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/deer_ambient5",
+        "attenuation_distance": 16
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.deer.ambient"
@@ -4035,6 +4071,10 @@
       },
       {
         "name": "kingdomsatwar:entity/beast/deer_hurt3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/deer_hurt4",
         "attenuation_distance": 16
       }
     ],
@@ -5434,6 +5474,10 @@
       },
       {
         "name": "kingdomsatwar:entity/beast/griffin_growl3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/griffin_growl4",
         "attenuation_distance": 24
       }
     ],
@@ -11942,6 +11986,10 @@
       },
       {
         "name": "kingdomsatwar:entity/monster/werewolf_growl3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/monster/werewolf_growl4",
         "attenuation_distance": 24
       }
     ],

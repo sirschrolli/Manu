@@ -26,6 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from ambience_dsp import apply_room, curve, fade_edges, fit_level, rng, room, soft_clip, trim_tail  # noqa: E402
 from dsp import write_ogg  # noqa: E402
+import natur  # noqa: E402  – natürlichere Bausteine (seit 4.0.1)
 from monster_sounds import SR, clack, mix_at, pulse_voice, swept, tone_voice  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -112,12 +113,13 @@ def griffin_screech(seed: int) -> np.ndarray:
 
 
 def griffin_growl(seed: int) -> np.ndarray:
-    """Drohen: ein tiefes, rollendes Löwengrollen, darüber ein heiseres Zischen aus dem Schnabel."""
+    """
+    Drohen: ein tiefes, rollendes Löwengrollen (seit 4.0.1 natur.knurren, groß und mit viel Atem), darüber ein heiseres
+    Zischen aus dem Schnabel.
+    """
     r = rng(seed)
-    n = int(r.uniform(0.9, 1.2) * SR)
-    f = r.uniform(70, 82) * curve(n, [(0, 0.9), (0.3, 1.1), (1, 0.85)])
-    y = pulse_voice(f, curve(n, [(0, 0), (0.15, 1), (0.7, 0.85), (1, 0)]), seed, vowel="o", size=0.75, jitter=0.22, shimmer=0.5,
-                    sub=0.45, breath=0.35, bright=1800)
+    n = int(r.uniform(1.2, 1.5) * SR)
+    y = natur.knurren(n / SR, seed, puls=r.uniform(26.0, 30.0), groesse=1.35, hauch=0.85, nase=0.4, sr=SR)
     hiss = swept(n / SR, [(0, 2600), (1, 3600)], 1.2, [(0, 0), (0.3, 0.6), (1, 0)], seed + 3)
     out = np.zeros(max(len(y), len(hiss)))
     mix_at(out, y, 0.0, 1.0)
@@ -193,18 +195,23 @@ def _honk(seed: int, f0: float, dur: float, shape, vowel: str = "a") -> np.ndarr
 
 
 def flamingo_call(seed: int) -> np.ndarray:
-    """Das Schnattern einer Schar: zwei bis vier kurze, nasale "ga-gag", dazwischen ein längeres "gaaag"."""
+    """
+    Das Schnattern einer Schar (seit 4.0.1): kurze, nasale „ga-gag“, dazwischen ein längeres „gaaag“ – eine Stimme mit Nase
+    und etwas Rauheit (natur.stimme); bis 4.0.0 Pulse durch feste Formanten (die Hörprobe hörte „Sound effect“, jetzt
+    „Quack“ und „Duck“).
+    """
     r = rng(seed)
-    y = np.zeros(int(1.6 * SR))
-    t = 0.02
-    base = r.uniform(300, 360)
-    for k in range(2 + int(r.integers(0, 3))):
-        long = k == 1
-        dur = r.uniform(0.24, 0.3) if long else r.uniform(0.09, 0.12)
-        shape = [(0, 0.95), (0.3, 1.12), (1, 0.85)] if long else [(0, 1.0), (0.5, 1.1), (1, 0.9)]
-        mix_at(y, _honk(seed + k, base * r.uniform(0.95, 1.08), dur, shape), t, 1.0 if long else 0.8)
-        t += dur + r.uniform(0.06, 0.12)
-    return y
+    f0 = r.uniform(300, 345)
+    teile = []
+    lang = int(r.integers(1, 4))
+    for k in range(int(r.integers(4, 7))):
+        d = r.uniform(0.3, 0.37) if k == lang else r.uniform(0.09, 0.13)
+        f = f0 * r.uniform(0.94, 1.06)
+        teile += [natur.stimme(d, seed * 19 + k, f0=[(0, f * 0.92), (d * 0.3, f * 1.05), (d, f * 0.9)], vokale=[(0, "ä"), (d, "a")],
+                               groesse=0.85, rau=0.3, unter=0.15, hauch=0.12, jitter=0.02, shimmer=0.1, nase=0.7, neigung=0.3,
+                               lautstaerke=[(0, 0), (0.01, 1), (d * 0.7, 0.8), (d, 0)], sr=SR),
+                  r.uniform(0.05, 0.12) if k != lang - 1 else 0.2]
+    return natur.entfernung(natur.folge(teile, SR), 10, SR)
 
 
 def flamingo_flap(seed: int) -> np.ndarray:
@@ -240,17 +247,21 @@ def _croak(seed: int, f0: float, dur: float, shape, vowel: str = "a") -> np.ndar
 
 
 def raven_caw(seed: int) -> np.ndarray:
-    """Der Ruf des Kolkraben: zwei, drei tiefe, hohle "krok – krok", das dritte etwas höher."""
+    """
+    Der Ruf des Kolkraben (seit 4.0.1): zwei, drei heisere „krah – krah“, das dritte etwas höher – dieselbe raue Stimme wie die
+    Krähe der Biome (natur.stimme), nur etwas tiefer. Bis 4.0.0 Pulse durch feste Formanten (die Hörprobe hörte „Sound effect“,
+    jetzt „Caw“ und „Crow“); noch tiefer hält sie es für Sprache.
+    """
     r = rng(seed)
-    y = np.zeros(int(1.8 * SR))
-    t = 0.02
-    base = r.uniform(380, 460)
+    rufe = []
     for k in range(2 + int(r.integers(0, 2))):
-        f0 = base * r.uniform(0.95, 1.06) * (1.08 if k == 2 else 1.0)
-        mix_at(y, _croak(seed + k, f0, r.uniform(0.22, 0.3), [(0, 0.92), (0.25, 1.08), (1, 0.86)], "o" if k == 1 else "a"), t,
-               1.0 - k * 0.08)
-        t += r.uniform(0.38, 0.5)
-    return y
+        f0 = r.uniform(470, 580) * (1.08 if k == 2 else 1.0)
+        d = r.uniform(0.22, 0.32)
+        rufe += [natur.stimme(d, seed * 31 + k, f0=[(0, f0 * 0.95), (d * 0.3, f0), (d, f0 * 0.82)], vokale=[(0, "ä"), (d, "a")], groesse=0.6,
+                              rau=0.55, unter=0.35, hauch=0.25, jitter=0.03, shimmer=0.15, nase=0.3, neigung=0.2,
+                              lautstaerke=[(0, 0), (0.015, 1), (d * 0.7, 0.8), (d, 0)], sr=SR),
+                 r.uniform(0.32, 0.48)]
+    return natur.entfernung(natur.folge(rufe, SR), 10, SR)
 
 
 def raven_hurt(seed: int) -> np.ndarray:
@@ -281,21 +292,22 @@ def _hoo(seed: int, f: np.ndarray, amp: np.ndarray) -> np.ndarray:
 
 
 def owl_hoot(seed: int) -> np.ndarray:
-    """Der Ruf des Uhus: ein tiefes, weiches "u-huu" – die erste Silbe kurz und leise, die zweite voll und leicht absinkend;
-    manchmal folgt nach einer Pause ein zweites."""
+    """
+    Der Ruf des Uhus (seit 4.0.1): ein tiefes, weiches „u-huu“ aus der Syrinx (natur.pfiff, runder Bogen, etwas Luft) – die
+    erste Silbe kurz und leise, die zweite voll und leicht absinkend; manchmal folgt nach einer Pause ein zweites. Bis 4.0.0
+    glatte Töne (die Hörprobe hörte „Sound effect“, jetzt „Owl“ und „Hoot“).
+    """
     r = rng(seed)
-    y = np.zeros(int(2.8 * SR))
-    base = r.uniform(300, 340)
-    t = 0.02
-    for rep in range(1 + int(r.integers(0, 2))):
-        n1 = int(0.14 * SR)
-        mix_at(y, _hoo(seed + rep * 2, base * 1.08 * curve(n1, [(0, 0.96), (0.4, 1.0), (1, 0.98)]),
-                       curve(n1, [(0, 0), (0.3, 1), (1, 0)])), t, 0.55)
-        n2 = int(r.uniform(0.38, 0.46) * SR)
-        mix_at(y, _hoo(seed + rep * 2 + 1, base * curve(n2, [(0, 0.98), (0.2, 1.03), (1, 0.9)]),
-                       curve(n2, [(0, 0), (0.12, 1), (0.6, 0.85), (1, 0)])), t + 0.2, 1.0)
-        t += 1.2 + r.uniform(0, 0.2)
-    return y
+    f0 = r.uniform(300, 340)
+    teile = []
+    for k in range(1 + int(r.integers(0, 2))):
+        a = natur.pfiff(0.18, seed * 23 + 2 * k, f=[(0, f0 * 0.95), (0.07, f0 * 1.02), (0.18, f0 * 0.95)],
+                        amp=[(0, 0), (0.03, 0.6), (0.1, 0.5), (0.18, 0)], oberton=0.25, hauch=0.12, weich=0.6, zittern=0.002, sr=SR)
+        d = r.uniform(0.45, 0.55)
+        b = natur.pfiff(d, seed * 23 + 2 * k + 1, f=[(0, f0 * 0.97), (0.12, f0 * 1.04), (d, f0 * 0.9)],
+                        amp=[(0, 0), (0.06, 1), (d * 0.6, 0.75), (d, 0)], oberton=0.3, hauch=0.12, weich=0.6, zittern=0.002, sr=SR)
+        teile += [a, r.uniform(0.1, 0.14), b, r.uniform(1.0, 1.3)]
+    return natur.entfernung(natur.folge(teile, SR), 12, SR)
 
 
 def owl_hurt(seed: int) -> np.ndarray:
@@ -346,7 +358,7 @@ SYNTH = {
     "storm_gull_flap": (gull_flap, 3, (0.4, 0.08), -19.0),
     "storm_gull_step": (gull_step, 4, None, -26.0),
     "griffin_screech": (griffin_screech, 3, (2.4, 0.35), -13.0),
-    "griffin_growl": (griffin_growl, 3, (0.9, 0.15), -15.0),
+    "griffin_growl": (griffin_growl, 4, (0.9, 0.15), -15.0),
     "griffin_wings": (griffin_wings, 3, (0.9, 0.15), -16.0),
     "griffin_hurt": (griffin_hurt, 3, (0.8, 0.15), -14.0),
     "griffin_death": (griffin_death, 1, (1.8, 0.3), -14.0),
@@ -359,7 +371,7 @@ SYNTH = {
     "raven_hurt": (raven_hurt, 3, (0.5, 0.1), -15.0),
     "raven_death": (raven_death, 1, (0.9, 0.15), -15.0),
     "raven_flap": (raven_flap, 3, (0.4, 0.08), -19.0),
-    "owl_hoot": (owl_hoot, 4, (2.2, 0.3), -15.0),
+    "owl_hoot": (owl_hoot, 4, (2.2, 0.3), -21.5),
     "owl_hurt": (owl_hurt, 3, (0.5, 0.1), -15.0),
     "owl_death": (owl_death, 1, (1.2, 0.2), -16.0),
     "owl_flap": (owl_flap, 3, (0.4, 0.08), -27.0),
