@@ -1953,3 +1953,30 @@ nicht ins Fenster, Text + 10 ohne Mindestbreite (`footerWidth`). Der Hinweis in 
 **Texte:** `vampire.kingdomsatwar.path.level_up.hint` („Ein Punkt ist frei – Taste K, dann „Blutpfad“.“) und `….path.reset`;
 `hero.kingdomsatwar.great_tree`/`huge_tree` schließen mit „Öffne den Talentbaum (K).“ Vorführung: `taste_k` (drückt K wie im Spiel
 über `KeyMapping.click`, klickt die Knöpfe und schreibt nach jedem Schritt ins Log, welches Fenster offen ist – `[Taste K] …`).
+
+## Ein Maß für alle Klänge (4.0.0)
+
+**Werkzeug:** `tools/audio/klangmass.py` liest `sounds.json`, misst jede `kingdomsatwar:`-Datei (Verweise auf Minecraft nicht)
+und ordnet jedes Ereignis nach seinem Namen einer Art zu (`art()`: `music.` → musik, `intro.`/`story.` → erzähler, `voice.` →
+sprache, `ambient.bed.` → teppich, Muster in `SANFT` → sanft, `ambient.` → umgebung, `item.`/`block.`/`hero.`/`boss.` → gerät,
+sonst nach dem letzten Teil: step/slither … → schritt, flap/wings … → flügel, death, hurt, roar/awaken/howl/screech … → gebrüll,
+ambient/call/hiss/laugh … → stimme, alles andere → angriff). Maß: Lautheitsspitze = max. K-gewichtete Leistung im 100-ms-Fenster
+(Schritt 25 ms; kürzere Dateien mit Stille aufgefüllt) als LUFS; teppich/musik integriert (BS.1770, pyloudnorm). Eine
+`volume` aus sounds.json zählt als 20·log10.
+
+**Angleichen:** Ereignis-Mitte (Median seiner Dateien) außerhalb `[unten, oben]` seiner Art → alle Dateien um denselben Betrag
+bis 0,5 dB in den Bereich (`RAND`); eine Datei mehr als 4,5 dB (`STREUUNG`) neben der neuen Mitte → bis 3 dB (`NAEHER`) heran;
+true peak über −1 dBTP (`DECKE`) → Begrenzer (`dsp.limiter`, 4-fach überabgetastet). `anwenden()` legt nach, wenn der Begrenzer
+Lautheit nimmt (bis zu vier Runden im Speicher), und kodiert dann einmal neu (libvorbis q6). Nicht angefasst: `patpat/`
+(LGPL-3.0), Erzähler und Sprache (nur geprüft), die harten Klicks in `ANSCHLAG_GEPRUEFT` (Riesenkrabbe, Riffkoloss: schon so
+laut, wie es ohne Zerdrücken geht). Eine Datei in zwei Ereignissen mit verschiedenen Wünschen bleibt (Bericht). `--check`:
+Fehlercode 1 bei Angleichbedarf, fehlender Datei oder fehlendem Untertitel/Text (ohne Teppich, Musik, Erzähler).
+
+**Reichweite:** In Minecraft reicht ein Klang 16 Blöcke × max(Lautstärke, 1); `getSoundVolume()` über 1 macht nicht lauter,
+nur weiter hörbar. Neu: `DragonBossEntity` 3,0; `RealmBossEntity` (alle Mini-Bosse der Reiche, Grüfte, Nester, Pilz- und
+Uhrwerk-Dungeons) 1,6; `Mammoth` 1,6 (Kalb 0,8 wie ein Pferd – bisher erbte das Mammut 0,8 von `AbstractHorse`),
+`CaveTrollEntity` (auch Grumbold) 1,6, `MinotaurEntity` 1,6, `ShardWardenEntity` 1,6, `RuneWardenEntity` 1,6; `Yeti`,
+`GiantTurtle` (Junge 1,0), `PrimevalElkEntity` (Kalb 0,8), `Centaur`, `WerewolfEntity`, `VoidMawEntity` 1,3. Wer schon eine
+eigene Lautstärke hatte (die Bosse 2–5, die kleinen Wesen 0,4–0,6), behält sie. `jar_check` prüft: Jede Datei aus sounds.json
+liegt im JAR, jedes Ereignis außer Teppich, Musik und Erzähler hat einen Untertitel mit deutschem Text, und die neuen
+`getSoundVolume`-Überschreibungen sind da.

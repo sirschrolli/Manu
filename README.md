@@ -8,6 +8,11 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **4.0.0 – Ein Maß für alle Klänge.** Der Anfang der großen Klang-Überarbeitung: Alle 1.960 Klänge der Mod sind gemessen und
+> haben jetzt ein gemeinsames Maß – was zu laut war (der Ruf der Eule, das Funkeln der Glöckchen, das Lachen der Meerhexe), ist
+> leiser, was kaum zu hören war (das Klappern des Riffkolosses, die Glut, die Schritte der Rothirsche), ist lauter. Große Wesen
+> hört man weiter: Drachen auf fast 50 Blöcke, Mammut, Höhlentroll, Minotaurus und die Mini-Bosse auf gut 25.
+>
 > **3.9.1 – Taste K: der Talentbaum.** Die Taste **K** öffnet jetzt sofort den **Talentbaum** – für Helden wie für Vampire. Unten
 > links im Baum führt ein Knopf zum **Charakter** (Werte, Funde, Fähigkeiten und die Aura der Kronen), für Vampire daneben einer zum
 > **Blutpfad**, der rot glüht, solange dort ein Punkt frei ist.
@@ -910,6 +915,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Ein Maß für alle Klänge** (seit 4.0.0): alle 1.960 Klänge in 832 Ereignissen gemessen (Lautheitsspitze, 100 ms) und je einer Art mit Zielbereich zugeordnet (Stimme, Gebrüll, Schmerz, Tod, Angriff, Schritt, Flügel, Umgebung, Teppich, Gerät, Sanft, Musik); 43 Ereignisse mit 121 Dateien angeglichen, Abwandlungen herangeholt, höchstens −1 dBTP; Reichweite nach Größe: Drachen-Bosse 48 Blöcke, Mammut, Höhlentroll, Minotaurus, Splitter- und Runenwächter und Mini-Bosse 26, Yeti, Riesenschildkröte, Urelch, Zentaur, Werwolf und Leerenschlund 21; Prüfwerkzeug `klangmass.py` | ✅ fertig |
 | **Taste K: der Talentbaum** (seit 3.9.1): K öffnet sofort den Talentbaum, für Helden wie für Vampire (bis 3.9.0 zuerst das Charakterfenster, für Vampire der Blutpfad); unten links im Baum die Knöpfe **Charakter** und, für Vampire, **Blutpfad** (glüht rot, solange ein Blutpunkt frei ist); aus dem Blutpfad der Knopf **Talentbaum** zurück; K schließt Baum, Charakterfenster und Blutpfad; die Taste heißt „Talentbaum“ (eigene Belegung bleibt), Meldungen der Vampire und des Baums angepasst | ✅ fertig |
 | **Der riesige Talentbaum** (seit 3.9.0): **acht Wege** aus der Mitte (neu Zauberklinge, Alchemie, Siedlung, Jagd), je mit einem Stamm aus drei kleinen Knoten, **20 Äste** (neu Runenritter, Sturmrufer, Sterndeuter, Alchemist, Verzauberer, Schmied, Koch, Hirte, Druide, Tierbändiger, Jäger; der alte Schmied heißt Bergmann); **358 Knoten** mit 2.317 Punkten: 208 **kleine Knoten** (16 Werte), 27 **Knoten der Lage** (Rauten, 3–5 % mehr Schaden je Punkt in einer Lage), 19 neue Knoten und **20 Kronen** (ab 300 bis 750 und mit 40 Punkten im Ast) – Pfeilhagel, Flammenklinge, Dornenpanzer, Arkane Klinge, Kettenblitz, Seelenquell, Sternschnuppe, Goldregen, Ewiger Trank, Weisheit der Alten, Meisterstück, Erzader, Baumfäller, Festmahl, Fruchtbare Herde, Große Ernte, Wurzelkraft, Kind des Meeres, Rudelführer, Blutspur; Feier beim Erringen (für alle zu sehen und im Chat), goldene volle Äste, **Aura** der Kronen (abschaltbar), der Baum rund und weiter zu zoomen, acht Karten im Charakterfenster; Drachentöter ab 550, Himmelssturz ab 600, Berserker und Letztes Gefecht ab 650; alle Punkte zurück; drei neue Fortschritte | ✅ fertig |
 | **Der große Talentbaum** (seit 3.8.0): fürs Leveln nur noch der Talentbaum – Heldenstufe bis **1000** (dieselbe Kurve wie bis 3.7 bis 500, auf doppelt so viele Stufen verteilt), ein Talentpunkt je Stufe (999); **84 Knoten** (43 neu) mit 1.430 Punkten: die elf **Großmeisterschaften** (ab 350, je 40 Punkte zum halben Wert), die Heldenkraft als Knoten (Heldenhand, Heldenherz, Heldengeist, Heldenhaut), die acht Fähigkeiten als Knoten (ab 20 bis 850; jeder weitere Punkt 10 % kürzeres Ruhen), **Streicheln** (Bauer, ab 100) und **Licht der Unsterblichkeit** (Wächter, ab 500; je Punkt zwei Minuten früher bereit), dazu Kampfrausch, Schwertwind, Langer Arm, Drachentöter (ab 600), Berserker (ab 850), Feuerfest, Felsenfest, Sprungkraft, Schleicher, Trittsicher, Klarer Geist, Manaschild, Lernbegierig, Werkzeuggeschick, Steinbrecher, Weitgriff, Schwimmer und Taucher; **Siegel** auf den stärkeren Knoten („ab 850“), die Aufstiegs-Szene nennt, was sich öffnet, das nächste Ziel im Charakterfenster ist der nächste Knoten; Ränge, Titel, Handwerkspunkte und Heldenweg entfallen (K öffnet das Charakterfenster); alte Helden behalten ihre Heldenerfahrung (etwa doppelte Stufe) und bekommen alle Punkte zurück; Neu verteilen 3 Bronze je Punkt; Aufträge und Questreihen ab Stufe 30 und 80; sechs neue Fortschritte im *Heldenweg* | ✅ fertig |
@@ -1021,6 +1027,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Ein Maß für alle Klänge (4.0.0): jedes Klangereignis der Mod als Punkt in seiner Art – Stimme, Gebrüll, Schmerz, Tod, Angriff, Schritt, Flügel, Umgebung, Teppich, Gerät, Sanft, Musik –, dahinter der Zielbereich der Art; die 43 angeglichenen Ereignisse mit ihrem alten Wert (hohl) und einer Linie zum neuen](docs/bilder/klangmass_4_0_0.jpg)
 ![Taste K: der Talentbaum (3.9.1): K gedrückt – gleich der Talentbaum, unten links der Knopf „Charakter“ mit seinem Hinweis; das Charakterfenster nach einem Klick darauf; als Vampir unten daneben der Knopf „Blutpfad“, rot glühend („3 Punkte frei“); der Blutpfad mit dem Knopf „Talentbaum“ zurück](docs/bilder/taste_k_3_9_1.jpg)
 ![Der riesige Talentbaum (3.9.0): der ganze Baum mit 358 Knoten auf acht Wegen – ein Stern – auf Heldenstufe 820; die Mitte mit den acht Wegen, ihren Stämmen und dem Ring, auf dem sie sich teilen; der Schrägweg der Zauberklinge mit Runenritter und Sturmrufer und dem Kettenblitz; ein Knoten der Lage („Gegen die Übermacht: +9 % Schaden in der Unterzahl“); die Krone Kettenblitz („Diese Krone trägst du“); der Verzauberer ganz voll und golden; der Seelenquell wird errungen – „Eine Krone ist dein!“; das Charakterfenster mit acht Wegen, Kronen und dem Knopf der Aura; draußen die Feier der Krone mit Ring, Spirale und Lichtsäule](docs/bilder/riesiger_baum_3_9_0.jpg)
 ![Der große Talentbaum (3.8.0): der ganze Baum mit 84 Knoten auf vier Wegen auf Heldenstufe 640; ein junger Held auf Stufe 45 – nur das Nächste zeigt sich, darüber „ab 100“; der Kampf mit Waldläufer, Krieger und Wächter, Großmeisterschaften und versiegelten Knoten; das Siegel des Berserkers („Versiegelt – öffnet sich ab Heldenstufe 850“); die Großmeisterschaft der Stärke (vierzig Punkte mehr, je Punkt +0,15 Schaden); das Licht der Unsterblichkeit als Knoten des Wächters; das Charakterfenster „Heldenstufe 640 von 1000“ mit den vier Wegen und dem nächsten Ziel; die Fähigkeiten im Baum – Himmelssturz ab Stufe 650, Letztes Gefecht ab 850; der Aufstieg auf Stufe 850: „Öffnet sich im Baum: Berserker“ und „Letztes Gefecht“](docs/bilder/grosser_baum_3_8_0.jpg)
@@ -1265,6 +1272,30 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 4.0.0: Ein Maß für alle Klänge
+
+**Der Anfang der großen Klang-Überarbeitung (4.0).** Alle Klänge der Mod entstehen aus Rauschen und Tönen – jedes Wesen, jeder
+Boss, jede Gegend mit eigenem Werkzeug und eigenem Pegel. Jetzt haben sie ein gemeinsames **Maß**: Alle **1.960 Klänge** in 832
+Klangereignissen sind gemessen (wie laut ihr lautestes Zehntel einer Sekunde ist – so zählt ein kurzer Klick so viel wie ein
+langer Ruf), jedes Ereignis gehört zu einer **Art** – Stimme, Gebrüll, Schmerz, Tod, Angriff, Schritt, Flügel, Umgebung,
+Klangteppich, Gerät, Musik und „sanft“ für das, was mit Absicht leise ist (Schrollis warme Klänge, Ticken und Summen) –, und
+jede Art hat ihren Bereich.
+
+**Was nicht passte, passt jetzt** (43 Ereignisse, 121 Dateien): leiser der Ruf der **Eule**, das **Funkeln der Glöckchen**, das
+Lachen der **Meerhexe** und der Ruf Ignaras; lauter das Klappern und Zwicken von **Riffkoloss** und **Riesenkrabbe**, die
+**Glut**, das Gewitter, das sich auflädt, die Schritte von **Rothirsch**, **Sturmmöwe** und Rissjäger, das Knarren der
+**Mimik**, die Flügel der Eule und der Schmerz des Seelenhirten. Abwandlungen eines Klangs, die
+weit von ihren Geschwistern abwichen, sind herangeholt, und kein Klang kratzt mehr an der Grenze (höchstens −1 dB).
+
+**Große Wesen hört man weiter.** Die Reichweite eines Klangs wächst mit dem Wesen: die **Drachen-Bosse** auf fast 50 Blöcke,
+**Mammut**, **Höhlentroll** und Grumbold, **Asterion der Minotaurus**, Splitter- und Runenwächter und alle **Mini-Bosse** der
+Reiche, Grüfte und Dungeons auf gut 25, **Yeti**, **Riesenschildkröte**, **Urelch**, **Zentaur**, **Werwolf** und Leerenschlund
+auf gut 20 (bisher alle 16, das Mammut als Pferd gar nur 13). Laut werden sie dadurch nicht – nur weiter zu hören.
+
+**Ein Werkzeug hält es so** (`tools/audio/klangmass.py`): Es prüft vor jeder Veröffentlichung jedes Ereignis, findet fehlende
+Dateien und Untertitel und gleicht an, was neu herausfällt – auch für alles, was in den nächsten Schritten kommt: eigene Stimmen
+für die Wesen, die noch wie Minecraft klingen, natürlichere Klänge und neue Musik (siehe [Fahrplan](docs/FAHRPLAN.md)).
 
 ### Neu in 3.9.1: Taste K – der Talentbaum
 
@@ -9379,7 +9410,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    3.7.9 die Lagerfeuer-Geschichten (nachts erzählen Wanderer am Feuer Sagen – von Orten, die es wirklich gibt), seit
    3.8.0 der große Talentbaum (Heldenstufe bis 1000, nur noch der Baum mit 84 Knoten – das Stärkste erst auf hohen Stufen), seit
    3.9.0 der riesige Talentbaum (acht Wege, 358 Knoten und an jedem Ast eine Krone – mit Aura), seit 3.9.1 öffnet die Taste K
-   gleich den Talentbaum (Charakter und Blutpfad als Knöpfe darin)
+   gleich den Talentbaum (Charakter und Blutpfad als Knöpfe darin), seit 4.0.0 haben alle Klänge ein gemeinsames Maß (große
+   Wesen hört man weiter) – der Anfang der großen Klang-Überarbeitung
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
@@ -9481,7 +9513,9 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
 
    Damit ist der Weg der Geschichte vollständig – vom Siegel der sechs Drachen bis zum Weltenfresser im Abgrund.
 
-   **Als Nächstes geplant:** die Überarbeitung aller Klänge, danach weitere Bosse, Erze und Bauwerke für die anderen Dimensionen.
+   **Jetzt dran:** die Überarbeitung aller Klänge (4.0 – seit 4.0.0 haben alle ein gemeinsames Maß; als Nächstes natürlichere
+   Bausteine, eigene Stimmen für alle Wesen, die noch wie Minecraft klingen, und neue Musik), danach weitere Bosse, Erze und
+   Bauwerke für die anderen Dimensionen (4.1).
 
    **Der Fahrplan ab 2.6** (Königreiche, Abenteuer, Burg und Garten und alles Weitere) steht in [docs/FAHRPLAN.md](docs/FAHRPLAN.md).
 

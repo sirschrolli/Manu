@@ -169,3 +169,43 @@ die älteren nach Effektivwert (`fit_level`); sehr kurze, harte Klänge, die dab
 Fernsehern und manchen Kopfhörern fast alles. Die Skripte führen sie in `AUDIBLE`; `ambience_dsp.audible_bass` gibt
 ihnen dann so viele Obertöne ihres Basses, dass oberhalb von 200 Hz höchstens 8 dB Lautheit verloren gehen – das Ohr hört
 den tiefen Grundton daraus wieder hinzu.
+
+## Ein Maß für alle Klänge (`klangmass.py`, seit 4.0.0)
+
+Jedes Skript pegelt nach seinen eigenen Zielen. Damit am Ende nichts zu laut oder zu leise ist, misst `klangmass.py` jede
+Klangdatei, ordnet jedes Ereignis aus `sounds.json` einer **Art** zu und prüft, ob es im Bereich dieser Art liegt:
+
+| Art | Ziel | Bereich | was |
+|---|---|---|---|
+| Stimme | −15,5 | −20 … −11 | Rufe, Grunzen, Zischen, Lachen |
+| Gebrüll | −12 | −16 … −8,5 | Brüllen, Erwachen, Heulen, Kreischen, Hörner |
+| Schmerz | −13 | −17 … −9,5 | |
+| Tod | −12,5 | −16,5 … −9 | |
+| Angriff | −13 | −18 … −8,5 | Bisse, Hiebe, Würfe, Zauber, Aufschläge |
+| Schritt | −17,5 | −23 … −12,5 | |
+| Flügel | −14,5 | −20 … −10 | |
+| Umgebung | −14,5 | −20,5 … −9,5 | einzelne Klänge der Biome |
+| Teppich | −23 | −27 … −19,5 | Umgebungsschleifen (integriert) |
+| Gerät | −13,5 | −19,5 … −8,5 | Blöcke, Gegenstände |
+| Sanft | −22 | −30 … −14 | mit Absicht leise: Summen, Ticken, Schrollis warme Klänge |
+| Musik | −20 | −22,5 … −17,5 | integriert |
+| Erzähler, Sprache | −11,5 | −14,5 … −9 | nur geprüft, nie verändert |
+
+Gemessen wird die **Lautheitsspitze** in LUFS: die K-gewichtete Lautheit (BS.1770) im lautesten 100-ms-Fenster – so zählt ein
+kurzer Klick oder Schritt nicht weniger, nur weil er kürzer ist als das 400-ms-Fenster der Momentan-Lautheit. Teppiche und
+Musik misst es über die ganze Länge.
+
+```bash
+python3 tools/audio/klangmass.py            # Bericht
+python3 tools/audio/klangmass.py --check    # Fehlercode 1, wenn etwas außerhalb liegt, fehlt oder keinen Untertitel hat
+python3 tools/audio/klangmass.py --apply    # Ausreißer angleichen
+```
+
+`--apply` verschiebt ein Ereignis, das im Mittel außerhalb liegt, als Ganzes knapp in seinen Bereich, holt einzelne
+Abwandlungen heran, die mehr als 4,5 dB von ihren Geschwistern abweichen, und begrenzt jede Datei auf −1 dBTP; die Datei wird
+dafür einmal neu kodiert. Die Klänge von PatPat (LGPL-3.0) bleiben unberührt. **Nach jedem Skript, das Klänge neu schreibt:
+einmal `--apply`.**
+
+Wie weit man ein Wesen hört, regelt der Code: `getSoundVolume()` über 1 verlängert die Reichweite (16 Blöcke mal Lautstärke),
+ohne den Klang lauter zu machen. Seit 4.0.0 gilt: große Wesen (Mammut, Höhlentroll, Minotaurus, Splitter- und Runenwächter,
+die Mini-Bosse) 1,6, größere (Yeti, Riesenschildkröte, Urelch, Zentaur, Werwolf, Leerenschlund) 1,3, die Drachen-Bosse 3,0.

@@ -227,6 +227,12 @@ public abstract class DragonBossEntity extends Mob implements Enemy, ElementalBo
         return element;
     }
 
+    /** Seit 4.0.0 hört man große Wesen weiter: einen Drachen von fünf, sechs Blöcken auf fast 50 Blöcke. */
+    @Override
+    protected float getSoundVolume() {
+        return 3.0f;
+    }
+
     /** Kennung für Übersetzungen und Texturen, z. B. {@code fire} oder {@code shadow}. */
     public String bossId() {
         return this.element != null ? this.element.id() : "shadow";

@@ -204,6 +204,12 @@ public class VoidMawEntity extends Monster {
 
     // ------------------------------------------------------------------ Geräusche
 
+    /** Seit 4.0.0 hört man große Wesen weiter: den Leerenschlund auf gut 20 Blöcke. */
+    @Override
+    protected float getSoundVolume() {
+        return 1.3f;
+    }
+
     @Override
     protected SoundEvent getAmbientSound() {
         return ModSounds.VOID_MAW_AMBIENT.get();

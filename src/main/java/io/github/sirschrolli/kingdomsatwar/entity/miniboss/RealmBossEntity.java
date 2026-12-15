@@ -82,6 +82,12 @@ public abstract class RealmBossEntity extends Monster implements MiniBoss {
         return this.core;
     }
 
+    /** Seit 4.0.0 hört man die Mini-Bosse der Reiche, Grüfte und Dungeons weiter: auf gut 25 Blöcke. */
+    @Override
+    protected float getSoundVolume() {
+        return 1.6f;
+    }
+
     @Override
     public boolean isAwake() {
         return this.entityData.get(DATA_AWAKE);

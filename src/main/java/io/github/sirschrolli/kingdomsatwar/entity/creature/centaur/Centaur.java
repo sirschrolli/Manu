@@ -437,6 +437,12 @@ public class Centaur extends PathfinderMob implements RangedAttackMob {
 
     // ------------------------------------------------------------------ Geräusche
 
+    /** Seit 4.0.0 hört man große Wesen weiter: einen Zentauren auf gut 20 Blöcke. */
+    @Override
+    protected float getSoundVolume() {
+        return 1.3f;
+    }
+
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
         return ModSounds.CENTAUR_AMBIENT.get();

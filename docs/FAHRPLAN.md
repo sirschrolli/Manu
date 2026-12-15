@@ -225,13 +225,14 @@ Bosse, Erze und Bauwerke für die anderen Dimensionen (4.1). Bei den Klängen so
 - **Mehr Musik** – für die Welten und für die Kämpfe (bisher gibt es vier Stücke)
 
 Alle Klänge entstehen weiter ohne fremde Aufnahmen: aus Rauschen und Tönen (`tools/audio`), die Musik aus eigenen Noten mit
-einem freien Soundfont.
+einem freien Soundfont. Die Tiere und Monster, die an die Stelle der Wesen von Minecraft treten (Hausrind, Wiedergänger, Gerippe
+…), behalten deren Aufnahmen – echte Tierstimmen klingen natürlicher, als es berechnete je könnten.
 
 In Schritten:
 
 | Schritt | Inhalt |
 |---|---|
-| 4.0.0 | **Ein Maß für alle Klänge:** alle 1.960 Klangdateien gemessen; Zielbereiche je Art (Stimmen, Schritte, Schläge, Umgebung, Gegenstände, Musik, Erzähler); was zu laut oder zu leise ist, wird angeglichen; die Reichweite richtet sich nach der Größe des Wesens; jeder Klang hat einen Untertitel. Ein Prüfwerkzeug hält es so. |
+| 4.0.0 ✅ | **Ein Maß für alle Klänge:** alle 1.960 Klangdateien in 832 Ereignissen gemessen – als Lautheitsspitze (das lauteste Zehntel einer Sekunde, damit kurze Klicks nicht zu leise zählen), Teppiche und Musik über die ganze Länge. Jedes Ereignis gehört zu einer Art mit Zielbereich (Stimme, Gebrüll, Schmerz, Tod, Angriff, Schritt, Flügel, Umgebung, Teppich, Gerät, Musik, Erzähler – und „sanft“ für das, was mit Absicht leise ist, etwa Schrollis warme Klänge seit 0.76). 43 Ereignisse mit 121 Dateien angeglichen (leiser etwa Eule, Glöckchen und Meerhexe, lauter Riffkoloss, Riesenkrabbe, Glut und manche Schritte), Ausreißer unter den Abwandlungen herangeholt, nichts über −1 dBTP. Große Wesen hört man weiter: Drachen-Bosse 48 Blöcke, Mammut, Höhlentroll, Minotaurus, Splitter- und Runenwächter und alle Mini-Bosse 26, Yeti, Riesenschildkröte, Urelch, Zentaur, Werwolf und Leerenschlund 21. Untertitel hatten schon alle. Das Prüfwerkzeug `tools/audio/klangmass.py` hält es so. |
 | 4.0.1 | **Natürlichere Bausteine:** Stimmen mit Atem, leichtem Zittern und Rauheit, Aufschläge nach Werkstoff (Stein, Holz, Metall, Knochen, Erde), Schritte nach Gewicht und Boden, Hall nach Ort, und mehr Abwandlungen je Klang, damit sich nichts wiederholt. Damit neu: die Klänge, die man am häufigsten hört. |
 | 4.0.2 | **Eigene Stimmen – Dungeons und Kerker:** Spinnenkönigin, Spinnenritter, Spinnling, Weberin, Morvan der Gruftkönig, Gruftkriecher, Kettenfürst, Grabwächter, Knochenrufer, Dornwicht, Myzelmutter, Schreitpilz, Sporenbovist, Pilzkoloss, Zahnradroller, Aufziehsoldat, Messingwächter, Schlackengolem, Hammerknecht, Gorrak, Manuel und die übrigen. |
 | 4.0.3 | **Eigene Stimmen – Wildnis, Wüste und Meer:** Asterion der Minotaurus, Sandpharao, Sandgeist, Skarabäus, Schakalwächter, Eisspinne, Frostgeist, Frostpanzer, Korallengolem, Muschelkrieger, Tiefenaal, Schlickkrake, Mondfalter, Nachtschwinge, Rußschwinge, Funkenkobold, Rankling, Kristallkriecher, Gartenhüter und die übrigen. |

@@ -301,6 +301,12 @@ public class PrimevalElkEntity extends AbstractChestedHorse {
 
     // ------------------------------------------------------------------ Geräusche
 
+    /** Seit 4.0.0 hört man große Wesen weiter: einen ausgewachsenen Urelch auf gut 20 Blöcke (ein Kalb wie ein Pferd). */
+    @Override
+    protected float getSoundVolume() {
+        return this.isBaby() ? 0.8f : 1.3f;
+    }
+
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
         return ModSounds.PRIMEVAL_ELK_AMBIENT.get();

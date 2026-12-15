@@ -282,6 +282,12 @@ public class GiantTurtle extends AbstractNautilus {
 
     // ------------------------------------------------------------------ Geräusche
 
+    /** Seit 4.0.0 hört man große Wesen weiter: eine ausgewachsene Riesenschildkröte auf gut 20 Blöcke. */
+    @Override
+    protected float getSoundVolume() {
+        return this.isBaby() ? 1.0f : 1.3f;
+    }
+
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
         return this.isBaby() ? null : ModSounds.GIANT_TURTLE_AMBIENT.get();

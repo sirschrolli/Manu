@@ -161,6 +161,12 @@ public class CaveTrollEntity extends Monster {
 
     // ------------------------------------------------------------------ Geräusche
 
+    /** Seit 4.0.0 hört man große Wesen weiter: einen Höhlentroll (und Grumbold) auf gut 25 Blöcke. */
+    @Override
+    protected float getSoundVolume() {
+        return 1.6f;
+    }
+
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
         return ModSounds.TROLL_AMBIENT.get();

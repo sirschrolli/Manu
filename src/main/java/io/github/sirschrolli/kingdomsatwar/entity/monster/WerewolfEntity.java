@@ -292,6 +292,12 @@ public class WerewolfEntity extends Monster {
 
     // ------------------------------------------------------------------ Geräusche
 
+    /** Seit 4.0.0 hört man große Wesen weiter: den Werwolf auf gut 20 Blöcke. */
+    @Override
+    protected float getSoundVolume() {
+        return 1.3f;
+    }
+
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
         return ModSounds.WEREWOLF_GROWL.get();

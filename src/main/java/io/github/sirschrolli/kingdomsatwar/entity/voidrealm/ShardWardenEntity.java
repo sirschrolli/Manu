@@ -329,6 +329,12 @@ public class ShardWardenEntity extends Monster {
                 || level.getBlockState(pos.below()).isSolid() && random.nextInt(3) == 0);
     }
 
+    /** Seit 4.0.0 hört man große Wesen weiter: den Splitterwächter auf gut 25 Blöcke. */
+    @Override
+    protected float getSoundVolume() {
+        return 1.6f;
+    }
+
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
         return this.isDormant() ? null : ModSounds.SHARD_WARDEN_AMBIENT.get();

@@ -491,6 +491,12 @@ public class Mammoth extends AbstractChestedHorse {
 
     // ------------------------------------------------------------------ Geräusche
 
+    /** Seit 4.0.0 hört man große Wesen weiter: ein ausgewachsenes Mammut auf gut 25 Blöcke (ein Kalb wie ein Pferd). */
+    @Override
+    protected float getSoundVolume() {
+        return this.isBaby() ? 0.8f : 1.6f;
+    }
+
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
         return ModSounds.MAMMOTH_AMBIENT.get();

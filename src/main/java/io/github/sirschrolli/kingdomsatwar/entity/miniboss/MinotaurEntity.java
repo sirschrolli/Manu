@@ -360,6 +360,12 @@ public class MinotaurEntity extends Monster implements MiniBoss {
         this.core.load(input);
     }
 
+    /** Seit 4.0.0 hört man große Wesen weiter: Asterion auf gut 25 Blöcke. */
+    @Override
+    protected float getSoundVolume() {
+        return 1.6f;
+    }
+
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
         return this.isAwake() ? SoundEvents.RAVAGER_AMBIENT : SoundEvents.FOX_SLEEP;
