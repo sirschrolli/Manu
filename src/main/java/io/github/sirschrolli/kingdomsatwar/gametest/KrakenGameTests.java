@@ -539,9 +539,11 @@ final class KrakenGameTests {
             helper.assertTrue(sounds.has(key), "Klang fehlt: " + key);
             helper.assertTrue(german.has("subtitles.kingdomsatwar." + key), "Untertitel fehlt: " + key);
         }
-        for (String file : List.of("kraken_roar1", "kraken_roar2", "kraken_ambient1", "kraken_rise1", "kraken_grab1", "kraken_sweep1", "kraken_death1",
-                "kraken_swim1", "kraken_charge1", "kraken_dive1", "kraken_breach1", "kraken_geyser1", "kraken_tentacle1")) {
-            helper.assertTrue(KrakenGameTests.class.getResource("/assets/kingdomsatwar/sounds/entity/sea/" + file + ".ogg") != null,
+        // seine Stimme (Gebrüll, Ruhe, Schmerz, Tod) seit 4.0.8 bei den Stimmen der Ungeheuer in entity/voice
+        for (String file : List.of("voice/kraken_roar1", "voice/kraken_roar2", "voice/kraken_ambient1", "voice/kraken_hurt1", "voice/kraken_death1",
+                "sea/kraken_rise1", "sea/kraken_grab1", "sea/kraken_sweep1", "sea/kraken_swim1", "sea/kraken_charge1", "sea/kraken_dive1",
+                "sea/kraken_breach1", "sea/kraken_geyser1", "sea/kraken_tentacle1")) {
+            helper.assertTrue(KrakenGameTests.class.getResource("/assets/kingdomsatwar/sounds/entity/" + file + ".ogg") != null,
                     "Aufnahme fehlt: " + file);
         }
         helper.assertTrue(level.getServer().reloadableRegistries().getLootTable(ModEntities.KRAKEN.get().getDefaultLootTable().orElseThrow())
