@@ -1,44 +1,4 @@
 {
- "earth_chant1.ogg": {
-  "text": "an old male wizard with a deep voice chanting a spell and shouting",
-  "ziel": [
-   "Chant",
-   "Speech",
-   "Shout",
-   "Yell",
-   "Battle cry",
-   "Male speech, man speaking"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a duck quacking"
-  ]
- },
- "earth_chant2.ogg": {
-  "text": "an old male wizard with a deep voice chanting a spell and shouting",
-  "ziel": [
-   "Chant",
-   "Speech",
-   "Shout",
-   "Yell",
-   "Battle cry",
-   "Male speech, man speaking"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "music",
-   "a duck quacking"
-  ]
- },
  "soldier_warcry1.ogg": {
   "text": "a medieval warrior shouting a battle cry",
   "ziel": [
