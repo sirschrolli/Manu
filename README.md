@@ -8,6 +8,10 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **4.0.11 – Musik der Kämpfe.** Erscheint die Leiste eines Bosses, beginnt seine Kampfmusik – fünf Themen für Drachen, Magier,
+> Ungeheuer, die Mächte der Finsternis und Krieger. Sinkt sein Leben unter die Hälfte, wird sie voller; fällt er, endet sie mit
+> einer Siegesfanfare. Damit ist die große Klang-Überarbeitung (4.0) abgeschlossen.
+>
 > **4.0.10 – Musik der Welten.** Jede Welt hat jetzt ihr eigenes Musikstück: die Oberwelt eines für den Tag („Über den
 > Feldern“) und eines für die Nacht („Sternenwacht“), der Nether, das End, die Schattenwelt, die Leere, das Feenreich, das Urmeer
 > und der Abgrund je eines – neun Stücke, im Code komponiert. Sie laufen im Wechsel mit der Musik von Minecraft, und die Anzeige
@@ -972,6 +976,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Musik der Kämpfe** (seit 4.0.11): fünf Kampfthemen in je zwei Stufen und ein Siegesklang (`battle_music.py`, 11 Stücke in `sounds/music/`): „Drachenkampf“ (Drachen und Nyxar), „Duell der Magie“ (Erzmagier, Hexen, Zauberinnen), „Ungeheuer“ (die großen Wesen), „Mächte der Finsternis“ (Untote, Geister, Schatten), „Schwert und Schild“ (Ritter, Gladiatoren, Herrscher, Wächter); erkannt an der Bossleiste (über 60 Bosse und Mini-Bosse), Stufe 2 unter halbem Leben, „Sieg“ nach dem Fall; Schrolli behält seine Musik; Schalter „Musik der Kämpfe“; Hörprobe in drei Runden, Probelauf im Spiel | ✅ fertig |
 | **Musik der Welten** (seit 4.0.10): neun eigene Stücke (`world_music.py`, in `sounds/music/`, je etwa zwei Minuten, im Code komponiert und mit FluidR3_GM gespielt): „Über den Feldern“ (Oberwelt am Tag: Klavier, Flöte, Cello), „Sternenwacht“ (Oberwelt bei Nacht: Klavier, hohes Cello), „Asche und Glut“ (Nether: tiefe Streicher, Taiko, Englischhorn, Hörner), „Am Ende der Welt“ (End: langsame Geige, Oboe, Chor, Glas), „Das Land ohne Sonne“ (Schattenwelt: Cello, Spieluhr, Stimmen, Kirchenglocke), „Zwischen den Sternen“ (Leere: hohes Klavier, Celesta, Harfe), „Der Glimmerwald“ (Feenreich: Walzer mit Harfe, Flöte, Pizzicato), „Die Tiefe des Urmeers“ (Harfe in Wellen, Horn, Flöte, Chor), „Das Herz des Abgrunds“ (Posaunenchoral, Hörner, Tuba, Taiko); im Wechsel mit der Musik von Minecraft – in den Welten der Mod jedes zweite, in Oberwelt, Nether und End jedes dritte Stück, das erste in einer Welt immer das eigene, nachts das Nachtstück; Titel für „Jetzt läuft“; Schalter „Musik der Welten“; Hörprobe in vier Runden, Probelauf im Spiel | ✅ fertig |
 | **Eigene Stimmen: die letzten Leihgaben** (seit 4.0.9): Zauberrufe und Beschwörungen mit eigener Stimme statt der des Illager-Magiers (`spell_voices.py`, 27 Dateien in 11 Ereignissen, in `sounds/entity/voice/`): Malachor (ein tiefer, rauer Ruf, eine raunende Beschwörung, Seelenflüstern), Manuel (Bariton), der Knochenrufer und der Gruftkönig (hohl und gehaucht, Knochen, Krone), der Sandpharao (trocken und hohl, Sand), der Schattenarchivar (geflüstert); die Brutmutter mit ihrem Zischen; Phasmor (hohler Atem statt des Starrens der Endermen), der Gartenhüter (sein Schrei), Kapitän Schwarzflut (sein Gurgeln statt Ertrunkenem und Großem Wächter), der Herrscher eines Reichs (Kampfschrei statt Verwüster); die eigenen Monster der Mod im Kampf mit eigener Stimme (Raserei, Gebrüll, Ausholen, Biss), die Spinnlinge im Nest; Untertitel für alle; Hörprobe in drei Runden | ✅ fertig |
 | **Eigene Stimmen: die Ungeheuer** (seit 4.0.8): zwölf Bosse und große Wesen, bei denen die Hörprobe Fahrzeug, Kettensäge, Glocken, Rauschen, Musik oder Explosion statt eines Tiers hörte oder die sich Klänge von Minecraft liehen, mit natürlichen Stimmen aus `creature_voices.py` (132 Dateien in 54 Ereignissen, in `sounds/entity/voice/`): der Weltenfresser, der Kraken (ein Ruf wie ein Wal, Blasen), der Riffkoloss (Korallenstein, klickende Scheren), der Steinhüter (mahlender Fels), der Yeti und die Trolle mit den Stimmen der Drachen (Atem, Schnaufen, Knurren, Gebrüll, ein letztes Brüllen im Tod), Quetzara (Zischen aus dem Rachen, Federn, ein Raubvogelschrei), der Basilisk (Zischen, Rasseln in der Kehle), die Sternenweberin (Kieferklappern, Zischen, Schnarren), die Mottenkönigin (Flügelschläge, ein schriller Schrei); der Trollvater schnarcht und brüllt selbst statt wie Fuchs und Verwüster, der Riffkoloss stöhnt benommen selbst; der Scherbenwächter (Kristall, Schritte aus Stein, Splitterschuss, Stampfen, der Treffer seiner Splitter) und das Irrlicht (Hauchen, Seufzen, verlischt wie eine Kerze) ohne Klänge von Minecraft; Untertitel für alle; Hörprobe in fünf Runden | ✅ fertig |
@@ -1094,6 +1099,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Musik der Kämpfe (4.0.11): die fünf Kampfthemen – wer sie bekommt, Tonart, Tempo, Besetzung und die Notenrolle der zweiten Stufe – und wie die Musik mit dem Kampf wächst](docs/bilder/musik_4_0_11.jpg)
 ![Musik der Welten (4.0.10): die neun Stücke – Welt, Titel, Tonart, Tempo, Besetzung und eine kleine Notenrolle (Melodie hell, Begleitung gedämpft)](docs/bilder/musik_4_0_10.jpg)
 ![Eigene Stimmen: die letzten Leihgaben (4.0.9): die Zauberer, die bisher mit der Stimme des Illager-Magiers zauberten, und die weiteren Leihgaben – was bis 4.0.8 erklang und wie es jetzt klingt](docs/bilder/stimmen_4_0_9.jpg)
 ![Eigene Stimmen: die Ungeheuer (4.0.8): die großen Ungeheuer mit den Stimmen der Drachen, Schlangen, Spinnen und Falter, der Scherbenwächter und das Irrlicht – was die Hörprobe bis 4.0.7 bei ihnen hörte und wie sie jetzt klingen](docs/bilder/stimmen_4_0_8.jpg)
@@ -1349,6 +1355,27 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 4.0.11: Musik der Kämpfe
+
+**Jeder Bosskampf hat seine Musik.** Sobald die Leiste eines Bosses der Mod erscheint, ersetzt sein Kampfthema die laufende
+Musik:
+
+- **„Drachenkampf“** – für die sechs Elementardrachen und Nyxar: galoppierende Streicher, die Hörner mit dem Thema, Chor, Pauken
+  und Taiko.
+- **„Duell der Magie“** – für die Erzmagier, MissMystik, die Meerhexe, Ignara, Asteria, Manuel und den Runenwächter: ein
+  Totentanz im Dreivierteltakt mit Geige, Pizzicato, Harfe und Celesta.
+- **„Ungeheuer“** – für Weltenfresser, Kraken, Karkinos, Quetzara, Noctua, Steinhüter, Zyklop, Minotaurus, Trollvater und die
+  anderen großen Wesen: schwere Taiko, tiefes Blech, Hörner wie ein Gebrüll.
+- **„Mächte der Finsternis“** – für Malachor, den Gruftkönig, den Sandpharao, den Schattenarchivar, den Seelenhirten, Phasmor, den
+  Zerbrochenen König, den Wilden Jäger und die anderen Untoten und Schatten: ein Chor ohne Worte, Glocken, Posaunen.
+- **„Schwert und Schild“** – für Kuno von Rabenfels, Ventor, Malleus, den Stundenwächter, die Herrscher der Reiche und die
+  Wächter aus Messing und Stein: Marschtrommel und Hörner.
+
+**Die Musik wächst mit dem Kampf:** Sinkt das Leben des Bosses unter die Hälfte, wechselt sein Thema in die zweite, vollere Stufe
+(mit mehr Blech, Chor und Trommeln) – und bleibt dort, auch wenn er sich heilt. **Fällt er, endet die Kampfmusik mit „Sieg“**,
+einer kurzen Fanfare. Wer flieht oder stirbt, hört die Musik ohne Sieg enden. Schrolli der Schöpfer behält seine eigene Musik.
+Abschalten lässt sie sich unter **Optionen → Musik & Geräusche → Musik der Kämpfe**.
 
 ### Neu in 4.0.10: Musik der Welten
 
@@ -9748,7 +9775,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    4.0.7 sprechen die Bosse in Menschengestalt natürlich (der Zyklop schnarcht, die Meerhexe meckert), seit 4.0.8 brüllen,
    zischen und knurren die Ungeheuer wie Tiere (der Kraken ruft wie ein Wal, der Trollvater schnarcht selbst), seit 4.0.9
    zaubert und ruft keines mehr mit einer Stimme von Minecraft (Malachor ruft seine Zauber selbst), seit 4.0.10 hat jede Welt
-   ihre eigene Musik (die Oberwelt eine für den Tag und eine für die Nacht) – mitten in der großen Klang-Überarbeitung
+   ihre eigene Musik (die Oberwelt eine für den Tag und eine für die Nacht), seit 4.0.11 jeder Bosskampf (sie wächst mit dem
+   Kampf und endet mit einer Siegesfanfare) – damit ist die große Klang-Überarbeitung abgeschlossen
    ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
@@ -9850,12 +9878,12 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
 
    Damit ist der Weg der Geschichte vollständig – vom Siegel der sechs Drachen bis zum Weltenfresser im Abgrund.
 
-   **Jetzt dran:** die Überarbeitung aller Klänge (4.0 – seit 4.0.0 haben alle ein gemeinsames Maß, seit 4.0.1 gibt es
+   **Gerade abgeschlossen:** die Überarbeitung aller Klänge (4.0 – seit 4.0.0 haben alle ein gemeinsames Maß, seit 4.0.1 gibt es
    natürlichere Bausteine, seit 4.0.2 haben die Wesen der Dungeons und Kerker eigene Stimmen, seit 4.0.3 auch die aus Wildnis,
    Wüste und Meer, seit 4.0.4 die Menschen und die Wesen der Nacht, seit 4.0.5 die Drachen, seit 4.0.6 die Erzmagier und der
    Zorn aller Bosse, seit 4.0.7 die Bosse in Menschengestalt, seit 4.0.8 die Ungeheuer, seit 4.0.9 auch die letzten
-   geliehenen Zauberrufe und Kampfschreie, seit 4.0.10 hat jede Welt ihre eigene Musik; als Nächstes Musik für die Kämpfe),
-   danach weitere Bosse, Erze und Bauwerke für die anderen Dimensionen (4.1).
+   geliehenen Zauberrufe und Kampfschreie, seit 4.0.10 hat jede Welt ihre eigene Musik, seit 4.0.11 jeder Bosskampf).
+   **Jetzt dran:** weitere Bosse, Erze und Bauwerke für die anderen Dimensionen (4.1).
 
    **Der Fahrplan ab 2.6** (Königreiche, Abenteuer, Burg und Garten und alles Weitere) steht in [docs/FAHRPLAN.md](docs/FAHRPLAN.md).
 

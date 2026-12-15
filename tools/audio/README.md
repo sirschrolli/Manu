@@ -370,6 +370,28 @@ Reibungen (kleine Sekunde, kleine None). Im Spiel wählt `client/music/WorldMusi
   scheinbar, bis die Beschreibung die neuen Instrumente nannte. Die Nähe zur Verwechslung selbst (passt − abstand) ist das
   ehrlichere Maß.
 
+## Musik der Kämpfe (`battle_music.py`, seit 4.0.11)
+
+Fünf Kampfthemen in je zwei Stufen und ein Siegesklang, mit den Hilfen der Weltmusik (`world_music.Stueck`, dazu Schlagzeug-Spuren
+mit dem Orchester-Set):
+
+```bash
+python3 tools/audio/battle_music.py --sf2 /usr/share/sounds/sf2/FluidR3_GM.sf2 [--only battle_dragon_1 victory …] [--pruefen]
+    [--out ORDNER --wav ORDNER --keine-json]
+```
+
+Stufe 2 hat dieselbe Form wie Stufe 1, nur schneller und voller – so klingt der Wechsel mitten im Kampf wie ein Einsatz des
+Orchesters. Im Spiel wählt `client/music/BattleMusic` das Thema nach der Bossleiste (siehe docs/BURG.md).
+
+**Was die Hörprobe dabei lehrte (Runde 57 bis 59):**
+
+* **Trompeten nicht über die Hörner:** Eine Oktave über dem Thema klangen sie grell und nach Videospiel; in der Lage der Hörner
+  machen sie den Klang voller, ohne zu schreien.
+* **Marschtrommel sparsam:** Eine kleine Trommel in jedem Takt mit Fanfare hörte sie als Videospielmusik; in jedem zweiten Takt,
+  dazwischen nur Basstrommel und ein Schlag auf die Vier, und Pauken statt mehr Trommel in Stufe 2.
+* **Kein Dauerfeuer in der Tiefe:** Taiko in Achteln oder Sechzehnteln über tiefem Blech grollte wie ein Motor; wenige
+  Schläge und unten etwas weniger reichen für die Wucht.
+
 ## Hörprobe (`hoerprobe.py`, seit 4.0.1)
 
 Die Klänge entstehen ohne Kopfhörer. Als Ohr dienen zwei vortrainierte Netze, die auf GitHub laufen (sie brauchen Internet und

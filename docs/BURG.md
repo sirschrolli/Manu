@@ -2422,3 +2422,38 @@ besetzt (Cello in der Nacht, Flöte und Cello in der Oberwelt, Flöte im Urmeer,
 Vibraphon und Halo-Fläche in der Leere). Abnahme (Runde 56, 27 Ausschnitte): „Music“ 0,56–0,90, künstlich höchstens 0,03,
 Abstand zur MIDI-Musik +0,09 bis +0,31 (Mittel +0,19, die Musik der Schöpfung +0,05 bis +0,19); Stimmung meist „Sad“ und
 „Tender music“, die Leere „New-age music“. Lautheit: nichts anzugleichen.
+
+## Musik der Kämpfe (4.0.11)
+
+**Komponist:** `tools/audio/battle_music.py` nutzt die Partitur der Weltmusik (`world_music.Stueck`, jetzt auch mit
+Schlagzeug-Spuren: `spur(…, drums=True)` auf Kanal 10, das Orchester-Set Bank 128/48 mit Konzert-Basstrommel 36, kleiner Trommel
+38, Becken 49/55). Je Thema eine Funktion mit `stufe` 1 oder 2: dieselbe Form und dieselben Melodien, in Stufe 2 schneller
+(+6 bis +8 BPM) und voller (Trompeten in der Lage der Hörner, Chor, mehr Pauken, hohe Tremolo-Streicher, Becken). Hilfen:
+`galopp` (Achtel und zwei Sechzehntel auf Grundton und Quinte), `trommeln`/`schlaege` (Pauke und Taiko), `stoesse`/`blech`
+(Akkordstöße der Posaunen), `drohen` (tiefes Blech: Grundton, Nachbarton in c-phrygisch, Grundton), `walzer` (Pizzicato auf
+Eins, Akkord auf Zwei und Drei), `pochen` (Achtel der tiefen Streicher), `marsch` (Marschtrommel; in „Schwert und Schild“ nur in
+jedem zweiten Takt ganz), `bogen` (Streicher im Schritt statt Dauerfeuer). Mischung −19 LUFS (der Sieg −18,5), Nachhall 1,9 s,
+Drachen und Ungeheuer unten −2,5 dB; je Stück 55–93 s (Schleife), zusammen etwa 9,4 MB. In `sounds.json` als
+`music.battle_<thema>_<stufe>` und `music.victory`, gestreamt.
+
+**Im Spiel:** `world/music/BattleThemes` ordnet die Übersetzungsschlüssel der Bossleisten den Themen zu – `boss.kingdomsatwar.<boss>`
+(Drachen, Erzmagier, die großen Bosse), `boss.kingdomsatwar.<art>.named` (Mini-Bosse) und `entity.kingdomsatwar.realm_warrior.of`
+(die Herrscher der Reiche); Schrolli (`schrolli*`) behält seine Musik. `client/music/BattleMusic` liest die Leisten der Anzeige
+(`BossHealthOverlay.events`, privat – per Reflexion; ohne Zugriff gibt es einfach keine Kampfmusik) und setzt im
+`SelectMusicEvent` (Vorrang LOW, wie die Musik des Schöpfers) `Music(battle_<thema>_<stufe>, 0, 0, true)`: Sie ersetzt die
+laufende Musik sofort und beginnt nach ihrem Ende gleich wieder. Die Stufe richtet sich nach dem Anteil des Lebens (unter
+`STAGE_TWO` 0,5 die zweite) und bleibt je Leiste auf der höchsten erreichten. Im `ClientTickEvent`: Ist der Kampf vorbei, hält
+es eine laufende Kampfmusik an; lag das Leben zuletzt unter `FALLEN` (0,12) und lebt der Spieler, spielt es `music.victory`
+als einzelnen Klang (`SimpleSoundInstance.forMusic`). `WorldMusic` zählt die Kampfmusik nicht im Wechsel mit. Schalter
+`ModClientConfig.BATTLE_MUSIC` (auch in Musik & Geräusche neben „Musik der Welten“). Titel für „Jetzt läuft“ („Drachenkampf“,
+„Drachenkampf (Raserei)“ …). Gametest `battle_music`: jede Bossleiste der Sprachdatei (außer Schrolli) hat ein Thema, jede
+Zuordnung eine Leiste; elf Stücke gestreamt mit Datei und Titel; die Stufen. Probelauf `battlemusic` (nachgestellte Leisten im
+Client): Drache bei 90 % Stufe 1, bei 40 % Stufe 2, bei 60 % bleibt Stufe 2, gefallen: Stille und der Siegesklang (im
+Mitschnitt zu hören); Malachor „Finsternis“, ein Herrscher „Krieger“, beim Fortgehen ohne Sieg; Schrolli ohne Kampfmusik.
+
+**Hörprobe:** Runde 57 bis 59, je zwei Ausschnitte von 10 s je Stück. Befunde: in Drachenkampf und Ungeheuer der zweiten Stufe
+hörte sie ein Fahrzeug (0,10–0,19) – Taiko in Achteln und Sechzehnteln und das tiefe Blech; weniger Taiko und −2,5 dB unten
+nahmen es ganz. „Video game music“ bei grellen Trompeten über den Hörnern und Dauer-Marschtrommel (Krieger bis 0,40, Drachen 0,19)
+– die Trompeten in die Lage der Hörner, im Krieger der Chor statt der Trompeten und die Trommel nur in jedem zweiten Takt: Drachen
+0,05–0,11, Krieger 0,09–0,20; der Sieg mit Geigen und Hörnern statt Trompeten-Arpeggio 0,17 → 0,06. Abstand zur MIDI-Musik
+überall positiv (+0,13 bis +0,39). Lautheit: nichts anzugleichen.
