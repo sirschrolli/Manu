@@ -357,7 +357,7 @@ def star_smash(seed: int, i: int) -> np.ndarray:
 # Name: (Funktion, Varianten, Raum (Nachhall s, Anteil), Ziel-Pegel dBFS)
 SYNTH = {
     "robber_knight_awaken": (awaken, 1, (1.8, 0.35), -13.0),
-    "robber_knight_charge": (charge, 2, (1.4, 0.3), -14.0),
+    # Schlachtruf, Schmerz und Tod erzeugt seit 4.0.7 boss_voices.py
     "robber_knight_lance_hit": (lance_hit, 3, (1.0, 0.22), -14.0),
     "robber_knight_lance_break": (lance_break, 2, (1.2, 0.25), -14.0),
     "robber_knight_stomp": (stomp, 3, (1.2, 0.25), -14.0),
@@ -367,8 +367,6 @@ SYNTH = {
     "robber_knight_whirl": (whirl, 2, (0.9, 0.18), -16.0),
     "robber_knight_bash": (bash, 3, (0.9, 0.18), -15.0),
     "robber_knight_fall": (fall, 2, (1.2, 0.25), -14.0),
-    "robber_knight_hurt": (hurt, 3, (0.9, 0.2), -16.0),
-    "robber_knight_death": (death, 1, (1.8, 0.35), -14.0),
     "robber_knight_step": (step, 3, (0.5, 0.12), -22.0),
     "raven_banner_tear": (tear, 2, (1.4, 0.3), -16.0),
     "morning_star_smash": (star_smash, 3, (1.0, 0.2), -15.0),
@@ -377,7 +375,6 @@ SYNTH = {
 # Ereignis: (Klang, Reichweite)
 EVENTS = {
     "entity.robber_knight.awaken": ("robber_knight_awaken", 64),
-    "entity.robber_knight.charge": ("robber_knight_charge", 56),
     "entity.robber_knight.lance_hit": ("robber_knight_lance_hit", 40),
     "entity.robber_knight.lance_break": ("robber_knight_lance_break", 48),
     "entity.robber_knight.stomp": ("robber_knight_stomp", 40),
@@ -387,16 +384,13 @@ EVENTS = {
     "entity.robber_knight.whirl": ("robber_knight_whirl", 32),
     "entity.robber_knight.bash": ("robber_knight_bash", 32),
     "entity.robber_knight.fall": ("robber_knight_fall", 48),
-    "entity.robber_knight.hurt": ("robber_knight_hurt", 32),
-    "entity.robber_knight.death": ("robber_knight_death", 64),
     "entity.robber_knight.step": ("robber_knight_step", 16),
     "block.raven_banner.tear": ("raven_banner_tear", 40),
     "item.morning_star.smash": ("morning_star_smash", 24),
 }
 
 # sehr tiefe Klänge bekommen Obertöne ihres Basses, damit man sie auch auf kleinen Lautsprechern hört
-AUDIBLE = {"robber_knight_stomp", "robber_knight_smash", "robber_knight_fall", "robber_knight_death", "morning_star_smash",
-           "robber_knight_lance_hit"}
+AUDIBLE = {"robber_knight_stomp", "robber_knight_smash", "robber_knight_fall", "morning_star_smash", "robber_knight_lance_hit"}
 
 
 def files_of(name: str) -> list[str]:

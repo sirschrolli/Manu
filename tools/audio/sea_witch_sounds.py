@@ -297,11 +297,7 @@ def tail(seed: int) -> np.ndarray:
 
 # Name: (Funktion, Varianten, Raum (Nachhall s, Anteil) oder None, Ziel-Pegel dBFS)
 SYNTH = {
-    "ambient": (ambient, 2, (1.6, 0.3), -22.0),
-    "hurt": (hurt, 3, (1.0, 0.2), -17.0),
-    "death": (death, 1, (2.6, 0.4), -14.0),
-    "awaken": (awaken, 1, (2.4, 0.4), -16.0),
-    "laugh": (laugh, 2, (1.8, 0.35), -16.0),
+    # ihre Stimme (Ruhe, Schmerz, Tod, Erwachen, Lachen, Zorn) erzeugt seit 4.0.7 boss_voices.py
     "song": (song, 1, (2.8, 0.45), -16.0),
     "cast": (cast, 2, (1.4, 0.3), -18.0),
     "ink": (ink, 3, (0.8, 0.2), -18.0),
@@ -312,13 +308,12 @@ SYNTH = {
     "coral": (coral, 3, (1.2, 0.25), -16.0),
     "curse": (curse, 1, (2.4, 0.4), -16.0),
     "tail": (tail, 2, (0.9, 0.2), -16.0),
-    "fury": (fury, 1, (2.4, 0.4), -13.0),
 }
 
 # Ereignis: Reichweite
 EVENTS = {f"entity.sea_witch.{name}": reach for name, reach in (
-    ("ambient", 24), ("hurt", 32), ("death", 64), ("awaken", 48), ("laugh", 48), ("song", 48), ("cast", 32), ("ink", 32),
-    ("ink_hit", 24), ("whirlpool", 40), ("bubble", 32), ("summon", 48), ("coral", 32), ("curse", 40), ("tail", 32), ("fury", 64))}
+    ("song", 48), ("cast", 32), ("ink", 32), ("ink_hit", 24), ("whirlpool", 40), ("bubble", 32), ("summon", 48), ("coral", 32),
+    ("curse", 40), ("tail", 32))}
 
 
 def render(name: str, preview: Path | None) -> list[str]:

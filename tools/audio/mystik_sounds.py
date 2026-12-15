@@ -446,9 +446,7 @@ def hat_vanish(seed: int) -> np.ndarray:
 
 # Name: (Funktion, Varianten, Raum (Nachhall s, Anteil) oder None, Ziel-Pegel dBFS)
 SYNTH = {
-    "ambient": (ambient, 3, (1.8, 0.35), -22.0),
-    "laugh": (laugh, 3, (1.4, 0.3), -17.0),
-    "hurt": (hurt, 3, (1.0, 0.2), -17.0),
+    # ihr Summen, Kichern und Schmerz erzeugt seit 4.0.7 boss_voices.py (die Spieluhr im Tod bleibt hier)
     "death": (death, 1, (2.4, 0.4), -16.0),
     "drumroll": (drumroll, 1, (1.4, 0.25), -15.0),
     "tada": (tada, 2, (2.2, 0.35), -13.0),
@@ -472,7 +470,7 @@ SYNTH = {
 
 # Ereignis: (Klänge, Reichweite)
 EVENTS = {f"entity.miss_mystik.{name}": ([name], reach) for name, reach in (
-    ("ambient", 32), ("laugh", 48), ("hurt", 32), ("death", 96), ("drumroll", 64), ("tada", 96), ("applause", 64),
+    ("death", 96), ("drumroll", 64), ("tada", 96), ("applause", 64),
     ("card_throw", 32), ("card_hit", 24), ("doves", 48), ("vanish", 48), ("reappear", 48), ("mirrors", 48), ("hat_throw", 32),
     ("vortex", 48), ("swords", 48), ("stab", 48), ("spotlight", 64), ("card_trick", 64), ("firework", 96))}
 EVENTS["item.mystic_deck.throw"] = (["deck_throw"], 16)

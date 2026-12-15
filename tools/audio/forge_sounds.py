@@ -291,24 +291,19 @@ def step(seed: int) -> np.ndarray:
 # Name: (Funktion, Varianten, Raum (Nachhall s, Anteil) oder None, Ziel-Pegel dBFS)
 SYNTH = {
     "clang": (clang, 4, (1.6, 0.3), -15.0),
-    "roar": (roar, 2, (2.2, 0.35), -14.0),
     "thrust": (thrust, 3, (1.0, 0.2), -17.0),
     "slam": (slam, 2, (2.0, 0.35), -13.0),
     "sparks": (sparks, 3, (1.2, 0.25), -17.0),
     "throw": (throw, 3, (1.0, 0.2), -18.0),
     "glob": (glob, 3, (1.2, 0.25), -17.0),
-    "call": (call, 2, (2.4, 0.4), -15.0),
     "stoke": (stoke, 2, (2.0, 0.35), -14.0),
-    "ambient": (ambient, 3, (1.4, 0.3), -22.0),
-    "hurt": (hurt, 3, (1.0, 0.2), -17.0),
-    "death": (death, 1, (2.6, 0.4), -14.0),
     "step": (step, 4, (0.6, 0.15), -21.0),
 }
+# seine Stimme (Brüllen, Ruf, Atem, Schmerz, Tod) erzeugt seit 4.0.7 boss_voices.py
 
 # Ereignis: (Klänge, Reichweite)
 EVENTS = {f"entity.glutschmied.{name}": ([name], reach) for name, reach in (
-    ("clang", 32), ("roar", 64), ("thrust", 32), ("slam", 48), ("sparks", 32), ("throw", 32), ("glob", 24), ("call", 64),
-    ("stoke", 48), ("ambient", 24), ("hurt", 32), ("death", 64), ("step", 16))}
+    ("clang", 32), ("thrust", 32), ("slam", 48), ("sparks", 32), ("throw", 32), ("glob", 24), ("stoke", 48), ("step", 16))}
 
 
 # Seit 1.1.4: diese sehr tiefen Klänge bekommen Obertöne ihres Basses, damit sie auch auf kleinen Lautsprechern

@@ -334,11 +334,8 @@ def dash(seed: int, v: int) -> np.ndarray:
 
 # Klang: (Funktion, Varianten, Raum (Größe, Anteil) oder None, Lautheit LUFS)
 SYNTH = {
-    "phasmor_ambient": (ambient, 3, (1.4, 0.3), -20.0),
+    # seine Stimme (Ruhe, Schmerz, Tod, Erwachen) erzeugt seit 4.0.7 boss_voices.py
     "phasmor_guard": (guard, 2, (1.6, 0.35), -22.0),
-    "phasmor_hurt": (hurt, 3, (0.8, 0.2), -16.0),
-    "phasmor_death": (death, 1, (2.0, 0.35), -15.0),
-    "phasmor_awaken": (awaken, 1, (2.0, 0.35), -14.0),
     "phasmor_crown": (crown, 2, (2.0, 0.4), -15.0),
     "phasmor_swing": (swing, 3, (0.8, 0.15), -18.0),
     "phasmor_slash": (slash, 3, (0.9, 0.2), -15.0),
@@ -356,11 +353,7 @@ SYNTH = {
 
 # Ereignis: (Klang, Reichweite)
 EVENTS = {
-    "entity.phasmor.ambient": ("phasmor_ambient", 24),
     "entity.phasmor.guard": ("phasmor_guard", 32),
-    "entity.phasmor.hurt": ("phasmor_hurt", 32),
-    "entity.phasmor.death": ("phasmor_death", 64),
-    "entity.phasmor.awaken": ("phasmor_awaken", 64),
     "entity.phasmor.crown": ("phasmor_crown", 64),
     "entity.phasmor.swing": ("phasmor_swing", 32),
     "entity.phasmor.slash": ("phasmor_slash", 40),

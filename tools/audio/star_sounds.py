@@ -441,7 +441,7 @@ SYNTH = {
     "supernova_charge": (supernova_charge, 1, (2.8, 0.4), -15.0),
     "supernova": (supernova, 1, (3.4, 0.5), -12.0),
     "ambient": (ambient, 3, (2.2, 0.4), -23.0),
-    "hurt": (hurt, 3, (1.0, 0.2), -17.0),
+    # ihr Schmerzensschrei erzeugt seit 4.0.7 boss_voices.py
     "death": (death, 1, (3.4, 0.5), -14.0),
     "boost": (boost, 2, (1.0, 0.2), -17.0),
     "black_hole": (black_hole, 1, (2.4, 0.35), -15.0),
@@ -453,7 +453,7 @@ SYNTH = {
 EVENTS = {f"entity.asteria.{name}": ([name], reach) for name, reach in (
     ("cry", 96), ("descent", 96), ("charge", 64), ("impact", 32), ("starfall", 64), ("star_impact", 48), ("constellation", 48),
     ("comet_throw", 48), ("comet_impact", 64), ("wingbeat", 48), ("supernova_charge", 96), ("supernova", 128), ("ambient", 32),
-    ("hurt", 32), ("death", 96), ("black_hole", 64), ("collapse", 80), ("crescent", 40))}
+    ("death", 96), ("black_hole", 64), ("collapse", 80), ("crescent", 40))}
 EVENTS["item.star_wings.boost"] = (["boost"], 24)
 
 

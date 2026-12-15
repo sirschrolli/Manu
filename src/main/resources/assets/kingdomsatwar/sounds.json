@@ -3164,15 +3164,15 @@
   "entity.asteria.hurt": {
     "sounds": [
       {
-        "name": "kingdomsatwar:star/asteria_hurt1",
+        "name": "kingdomsatwar:entity/voice/asteria_hurt1",
         "attenuation_distance": 32
       },
       {
-        "name": "kingdomsatwar:star/asteria_hurt2",
+        "name": "kingdomsatwar:entity/voice/asteria_hurt2",
         "attenuation_distance": 32
       },
       {
-        "name": "kingdomsatwar:star/asteria_hurt3",
+        "name": "kingdomsatwar:entity/voice/asteria_hurt3",
         "attenuation_distance": 32
       }
     ],
@@ -4625,19 +4625,19 @@
   "entity.cyclops.ambient": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/beast/cyclops_ambient1",
+        "name": "kingdomsatwar:entity/voice/cyclops_ambient1",
         "attenuation_distance": 24
       },
       {
-        "name": "kingdomsatwar:entity/beast/cyclops_ambient2",
+        "name": "kingdomsatwar:entity/voice/cyclops_ambient2",
         "attenuation_distance": 24
       },
       {
-        "name": "kingdomsatwar:entity/beast/cyclops_ambient3",
+        "name": "kingdomsatwar:entity/voice/cyclops_ambient3",
         "attenuation_distance": 24
       },
       {
-        "name": "kingdomsatwar:entity/beast/cyclops_ambient4",
+        "name": "kingdomsatwar:entity/voice/cyclops_ambient4",
         "attenuation_distance": 24
       }
     ],
@@ -4646,11 +4646,11 @@
   "entity.cyclops.blind": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/beast/cyclops_blind1",
+        "name": "kingdomsatwar:entity/voice/cyclops_blind1",
         "attenuation_distance": 48
       },
       {
-        "name": "kingdomsatwar:entity/beast/cyclops_blind2",
+        "name": "kingdomsatwar:entity/voice/cyclops_blind2",
         "attenuation_distance": 48
       }
     ],
@@ -4659,11 +4659,11 @@
   "entity.cyclops.death": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/beast/cyclops_death1",
+        "name": "kingdomsatwar:entity/voice/cyclops_death1",
         "attenuation_distance": 32
       },
       {
-        "name": "kingdomsatwar:entity/beast/cyclops_death2",
+        "name": "kingdomsatwar:entity/voice/cyclops_death2",
         "attenuation_distance": 32
       }
     ],
@@ -4672,15 +4672,15 @@
   "entity.cyclops.hurt": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/beast/cyclops_hurt1",
+        "name": "kingdomsatwar:entity/voice/cyclops_hurt1",
         "attenuation_distance": 24
       },
       {
-        "name": "kingdomsatwar:entity/beast/cyclops_hurt2",
+        "name": "kingdomsatwar:entity/voice/cyclops_hurt2",
         "attenuation_distance": 24
       },
       {
-        "name": "kingdomsatwar:entity/beast/cyclops_hurt3",
+        "name": "kingdomsatwar:entity/voice/cyclops_hurt3",
         "attenuation_distance": 24
       }
     ],
@@ -4689,11 +4689,11 @@
   "entity.cyclops.roar": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/beast/cyclops_roar1",
+        "name": "kingdomsatwar:entity/voice/cyclops_roar1",
         "attenuation_distance": 64
       },
       {
-        "name": "kingdomsatwar:entity/beast/cyclops_roar2",
+        "name": "kingdomsatwar:entity/voice/cyclops_roar2",
         "attenuation_distance": 64
       }
     ],
@@ -4702,15 +4702,15 @@
   "entity.cyclops.snore": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/beast/cyclops_snore1",
+        "name": "kingdomsatwar:entity/voice/cyclops_snore1",
         "attenuation_distance": 16
       },
       {
-        "name": "kingdomsatwar:entity/beast/cyclops_snore2",
+        "name": "kingdomsatwar:entity/voice/cyclops_snore2",
         "attenuation_distance": 16
       },
       {
-        "name": "kingdomsatwar:entity/beast/cyclops_snore3",
+        "name": "kingdomsatwar:entity/voice/cyclops_snore3",
         "attenuation_distance": 16
       }
     ],
@@ -4740,15 +4740,15 @@
   "entity.cyclops.throw": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/beast/cyclops_throw1",
+        "name": "kingdomsatwar:entity/voice/cyclops_throw1",
         "attenuation_distance": 24
       },
       {
-        "name": "kingdomsatwar:entity/beast/cyclops_throw2",
+        "name": "kingdomsatwar:entity/voice/cyclops_throw2",
         "attenuation_distance": 24
       },
       {
-        "name": "kingdomsatwar:entity/beast/cyclops_throw3",
+        "name": "kingdomsatwar:entity/voice/cyclops_throw3",
         "attenuation_distance": 24
       }
     ],
@@ -6621,15 +6621,15 @@
   "entity.glutschmied.ambient": {
     "sounds": [
       {
-        "name": "kingdomsatwar:forge/glutschmied_ambient1",
+        "name": "kingdomsatwar:entity/voice/glutschmied_ambient1",
         "attenuation_distance": 24
       },
       {
-        "name": "kingdomsatwar:forge/glutschmied_ambient2",
+        "name": "kingdomsatwar:entity/voice/glutschmied_ambient2",
         "attenuation_distance": 24
       },
       {
-        "name": "kingdomsatwar:forge/glutschmied_ambient3",
+        "name": "kingdomsatwar:entity/voice/glutschmied_ambient3",
         "attenuation_distance": 24
       }
     ],
@@ -6638,11 +6638,11 @@
   "entity.glutschmied.call": {
     "sounds": [
       {
-        "name": "kingdomsatwar:forge/glutschmied_call1",
+        "name": "kingdomsatwar:entity/voice/glutschmied_call1",
         "attenuation_distance": 64
       },
       {
-        "name": "kingdomsatwar:forge/glutschmied_call2",
+        "name": "kingdomsatwar:entity/voice/glutschmied_call2",
         "attenuation_distance": 64
       }
     ],
@@ -6672,7 +6672,7 @@
   "entity.glutschmied.death": {
     "sounds": [
       {
-        "name": "kingdomsatwar:forge/glutschmied_death1",
+        "name": "kingdomsatwar:entity/voice/glutschmied_death1",
         "attenuation_distance": 64
       }
     ],
@@ -6698,15 +6698,15 @@
   "entity.glutschmied.hurt": {
     "sounds": [
       {
-        "name": "kingdomsatwar:forge/glutschmied_hurt1",
+        "name": "kingdomsatwar:entity/voice/glutschmied_hurt1",
         "attenuation_distance": 32
       },
       {
-        "name": "kingdomsatwar:forge/glutschmied_hurt2",
+        "name": "kingdomsatwar:entity/voice/glutschmied_hurt2",
         "attenuation_distance": 32
       },
       {
-        "name": "kingdomsatwar:forge/glutschmied_hurt3",
+        "name": "kingdomsatwar:entity/voice/glutschmied_hurt3",
         "attenuation_distance": 32
       }
     ],
@@ -6715,11 +6715,11 @@
   "entity.glutschmied.roar": {
     "sounds": [
       {
-        "name": "kingdomsatwar:forge/glutschmied_roar1",
+        "name": "kingdomsatwar:entity/voice/glutschmied_roar1",
         "attenuation_distance": 64
       },
       {
-        "name": "kingdomsatwar:forge/glutschmied_roar2",
+        "name": "kingdomsatwar:entity/voice/glutschmied_roar2",
         "attenuation_distance": 64
       }
     ],
@@ -7994,7 +7994,7 @@
   "entity.ignara.awaken": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/nether/ignara_awaken1",
+        "name": "kingdomsatwar:entity/voice/ignara_awaken1",
         "attenuation_distance": 64
       }
     ],
@@ -8003,11 +8003,11 @@
   "entity.ignara.call": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/nether/ignara_call1",
+        "name": "kingdomsatwar:entity/voice/ignara_call1",
         "attenuation_distance": 64
       },
       {
-        "name": "kingdomsatwar:entity/nether/ignara_call2",
+        "name": "kingdomsatwar:entity/voice/ignara_call2",
         "attenuation_distance": 64
       }
     ],
@@ -8029,7 +8029,7 @@
   "entity.ignara.death": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/nether/ignara_death1",
+        "name": "kingdomsatwar:entity/voice/ignara_death1",
         "attenuation_distance": 64
       }
     ],
@@ -8051,15 +8051,15 @@
   "entity.ignara.hurt": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/nether/ignara_hurt1",
+        "name": "kingdomsatwar:entity/voice/ignara_hurt1",
         "attenuation_distance": 32
       },
       {
-        "name": "kingdomsatwar:entity/nether/ignara_hurt2",
+        "name": "kingdomsatwar:entity/voice/ignara_hurt2",
         "attenuation_distance": 32
       },
       {
-        "name": "kingdomsatwar:entity/nether/ignara_hurt3",
+        "name": "kingdomsatwar:entity/voice/ignara_hurt3",
         "attenuation_distance": 32
       }
     ],
@@ -8111,11 +8111,11 @@
   "entity.ignara.pray": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/nether/ignara_pray1",
+        "name": "kingdomsatwar:entity/voice/ignara_pray1",
         "attenuation_distance": 32
       },
       {
-        "name": "kingdomsatwar:entity/nether/ignara_pray2",
+        "name": "kingdomsatwar:entity/voice/ignara_pray2",
         "attenuation_distance": 32
       }
     ],
@@ -9650,15 +9650,15 @@
   "entity.miss_mystik.ambient": {
     "sounds": [
       {
-        "name": "kingdomsatwar:mystik/miss_mystik_ambient1",
+        "name": "kingdomsatwar:entity/voice/miss_mystik_ambient1",
         "attenuation_distance": 32
       },
       {
-        "name": "kingdomsatwar:mystik/miss_mystik_ambient2",
+        "name": "kingdomsatwar:entity/voice/miss_mystik_ambient2",
         "attenuation_distance": 32
       },
       {
-        "name": "kingdomsatwar:mystik/miss_mystik_ambient3",
+        "name": "kingdomsatwar:entity/voice/miss_mystik_ambient3",
         "attenuation_distance": 32
       }
     ],
@@ -9784,15 +9784,15 @@
   "entity.miss_mystik.hurt": {
     "sounds": [
       {
-        "name": "kingdomsatwar:mystik/miss_mystik_hurt1",
+        "name": "kingdomsatwar:entity/voice/miss_mystik_hurt1",
         "attenuation_distance": 32
       },
       {
-        "name": "kingdomsatwar:mystik/miss_mystik_hurt2",
+        "name": "kingdomsatwar:entity/voice/miss_mystik_hurt2",
         "attenuation_distance": 32
       },
       {
-        "name": "kingdomsatwar:mystik/miss_mystik_hurt3",
+        "name": "kingdomsatwar:entity/voice/miss_mystik_hurt3",
         "attenuation_distance": 32
       }
     ],
@@ -9801,15 +9801,15 @@
   "entity.miss_mystik.laugh": {
     "sounds": [
       {
-        "name": "kingdomsatwar:mystik/miss_mystik_laugh1",
+        "name": "kingdomsatwar:entity/voice/miss_mystik_laugh1",
         "attenuation_distance": 48
       },
       {
-        "name": "kingdomsatwar:mystik/miss_mystik_laugh2",
+        "name": "kingdomsatwar:entity/voice/miss_mystik_laugh2",
         "attenuation_distance": 48
       },
       {
-        "name": "kingdomsatwar:mystik/miss_mystik_laugh3",
+        "name": "kingdomsatwar:entity/voice/miss_mystik_laugh3",
         "attenuation_distance": 48
       }
     ],
@@ -10739,15 +10739,15 @@
   "entity.phasmor.ambient": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/end/phasmor_ambient1",
+        "name": "kingdomsatwar:entity/voice/phasmor_ambient1",
         "attenuation_distance": 24
       },
       {
-        "name": "kingdomsatwar:entity/end/phasmor_ambient2",
+        "name": "kingdomsatwar:entity/voice/phasmor_ambient2",
         "attenuation_distance": 24
       },
       {
-        "name": "kingdomsatwar:entity/end/phasmor_ambient3",
+        "name": "kingdomsatwar:entity/voice/phasmor_ambient3",
         "attenuation_distance": 24
       }
     ],
@@ -10756,7 +10756,7 @@
   "entity.phasmor.awaken": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/end/phasmor_awaken1",
+        "name": "kingdomsatwar:entity/voice/phasmor_awaken1",
         "attenuation_distance": 64
       }
     ],
@@ -10795,7 +10795,7 @@
   "entity.phasmor.death": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/end/phasmor_death1",
+        "name": "kingdomsatwar:entity/voice/phasmor_death1",
         "attenuation_distance": 64
       }
     ],
@@ -10817,15 +10817,15 @@
   "entity.phasmor.hurt": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/end/phasmor_hurt1",
+        "name": "kingdomsatwar:entity/voice/phasmor_hurt1",
         "attenuation_distance": 32
       },
       {
-        "name": "kingdomsatwar:entity/end/phasmor_hurt2",
+        "name": "kingdomsatwar:entity/voice/phasmor_hurt2",
         "attenuation_distance": 32
       },
       {
-        "name": "kingdomsatwar:entity/end/phasmor_hurt3",
+        "name": "kingdomsatwar:entity/voice/phasmor_hurt3",
         "attenuation_distance": 32
       }
     ],
@@ -11779,11 +11779,11 @@
   "entity.robber_knight.charge": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/castle/robber_knight_charge1",
+        "name": "kingdomsatwar:entity/voice/robber_knight_charge1",
         "attenuation_distance": 56
       },
       {
-        "name": "kingdomsatwar:entity/castle/robber_knight_charge2",
+        "name": "kingdomsatwar:entity/voice/robber_knight_charge2",
         "attenuation_distance": 56
       }
     ],
@@ -11792,7 +11792,7 @@
   "entity.robber_knight.death": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/castle/robber_knight_death1",
+        "name": "kingdomsatwar:entity/voice/robber_knight_death1",
         "attenuation_distance": 64
       }
     ],
@@ -11827,15 +11827,15 @@
   "entity.robber_knight.hurt": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/castle/robber_knight_hurt1",
+        "name": "kingdomsatwar:entity/voice/robber_knight_hurt1",
         "attenuation_distance": 32
       },
       {
-        "name": "kingdomsatwar:entity/castle/robber_knight_hurt2",
+        "name": "kingdomsatwar:entity/voice/robber_knight_hurt2",
         "attenuation_distance": 32
       },
       {
-        "name": "kingdomsatwar:entity/castle/robber_knight_hurt3",
+        "name": "kingdomsatwar:entity/voice/robber_knight_hurt3",
         "attenuation_distance": 32
       }
     ],
@@ -12761,11 +12761,11 @@
   "entity.sea_witch.ambient": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/sea/sea_witch_ambient1",
+        "name": "kingdomsatwar:entity/voice/sea_witch_ambient1",
         "attenuation_distance": 24
       },
       {
-        "name": "kingdomsatwar:entity/sea/sea_witch_ambient2",
+        "name": "kingdomsatwar:entity/voice/sea_witch_ambient2",
         "attenuation_distance": 24
       }
     ],
@@ -12774,7 +12774,7 @@
   "entity.sea_witch.awaken": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/sea/sea_witch_awaken1",
+        "name": "kingdomsatwar:entity/voice/sea_witch_awaken1",
         "attenuation_distance": 48
       }
     ],
@@ -12835,7 +12835,7 @@
   "entity.sea_witch.death": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/sea/sea_witch_death1",
+        "name": "kingdomsatwar:entity/voice/sea_witch_death1",
         "attenuation_distance": 64
       }
     ],
@@ -12844,7 +12844,7 @@
   "entity.sea_witch.fury": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/sea/sea_witch_fury1",
+        "name": "kingdomsatwar:entity/voice/sea_witch_fury1",
         "attenuation_distance": 64
       }
     ],
@@ -12853,15 +12853,15 @@
   "entity.sea_witch.hurt": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/sea/sea_witch_hurt1",
+        "name": "kingdomsatwar:entity/voice/sea_witch_hurt1",
         "attenuation_distance": 32
       },
       {
-        "name": "kingdomsatwar:entity/sea/sea_witch_hurt2",
+        "name": "kingdomsatwar:entity/voice/sea_witch_hurt2",
         "attenuation_distance": 32
       },
       {
-        "name": "kingdomsatwar:entity/sea/sea_witch_hurt3",
+        "name": "kingdomsatwar:entity/voice/sea_witch_hurt3",
         "attenuation_distance": 32
       }
     ],
@@ -12904,11 +12904,11 @@
   "entity.sea_witch.laugh": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/sea/sea_witch_laugh1",
+        "name": "kingdomsatwar:entity/voice/sea_witch_laugh1",
         "attenuation_distance": 48
       },
       {
-        "name": "kingdomsatwar:entity/sea/sea_witch_laugh2",
+        "name": "kingdomsatwar:entity/voice/sea_witch_laugh2",
         "attenuation_distance": 48
       }
     ],
@@ -13374,15 +13374,15 @@
   "entity.shattered_king.ambient": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/void/shattered_king_ambient1",
+        "name": "kingdomsatwar:entity/voice/shattered_king_ambient1",
         "attenuation_distance": 48
       },
       {
-        "name": "kingdomsatwar:entity/void/shattered_king_ambient2",
+        "name": "kingdomsatwar:entity/voice/shattered_king_ambient2",
         "attenuation_distance": 48
       },
       {
-        "name": "kingdomsatwar:entity/void/shattered_king_ambient3",
+        "name": "kingdomsatwar:entity/voice/shattered_king_ambient3",
         "attenuation_distance": 48
       }
     ],
@@ -13391,7 +13391,7 @@
   "entity.shattered_king.awaken": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/void/shattered_king_awaken1",
+        "name": "kingdomsatwar:entity/voice/shattered_king_awaken1",
         "attenuation_distance": 96
       }
     ],
@@ -13409,7 +13409,7 @@
   "entity.shattered_king.death": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/void/shattered_king_death1",
+        "name": "kingdomsatwar:entity/voice/shattered_king_death1",
         "attenuation_distance": 96
       }
     ],
@@ -13444,15 +13444,15 @@
   "entity.shattered_king.hurt": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/void/shattered_king_hurt1",
+        "name": "kingdomsatwar:entity/voice/shattered_king_hurt1",
         "attenuation_distance": 40
       },
       {
-        "name": "kingdomsatwar:entity/void/shattered_king_hurt2",
+        "name": "kingdomsatwar:entity/voice/shattered_king_hurt2",
         "attenuation_distance": 40
       },
       {
-        "name": "kingdomsatwar:entity/void/shattered_king_hurt3",
+        "name": "kingdomsatwar:entity/voice/shattered_king_hurt3",
         "attenuation_distance": 40
       }
     ],
@@ -13487,11 +13487,11 @@
   "entity.shattered_king.roar": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/void/shattered_king_roar1",
+        "name": "kingdomsatwar:entity/voice/shattered_king_roar1",
         "attenuation_distance": 96
       },
       {
-        "name": "kingdomsatwar:entity/void/shattered_king_roar2",
+        "name": "kingdomsatwar:entity/voice/shattered_king_roar2",
         "attenuation_distance": 96
       }
     ],
@@ -14121,15 +14121,15 @@
   "entity.sordin.ambient": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/deep/sordin_ambient1",
+        "name": "kingdomsatwar:entity/voice/sordin_ambient1",
         "attenuation_distance": 24
       },
       {
-        "name": "kingdomsatwar:entity/deep/sordin_ambient2",
+        "name": "kingdomsatwar:entity/voice/sordin_ambient2",
         "attenuation_distance": 24
       },
       {
-        "name": "kingdomsatwar:entity/deep/sordin_ambient3",
+        "name": "kingdomsatwar:entity/voice/sordin_ambient3",
         "attenuation_distance": 24
       }
     ],
@@ -14160,7 +14160,7 @@
   "entity.sordin.death": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/deep/sordin_death1",
+        "name": "kingdomsatwar:entity/voice/sordin_death1",
         "attenuation_distance": 64
       }
     ],
@@ -14195,15 +14195,15 @@
   "entity.sordin.hurt": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/deep/sordin_hurt1",
+        "name": "kingdomsatwar:entity/voice/sordin_hurt1",
         "attenuation_distance": 32
       },
       {
-        "name": "kingdomsatwar:entity/deep/sordin_hurt2",
+        "name": "kingdomsatwar:entity/voice/sordin_hurt2",
         "attenuation_distance": 32
       },
       {
-        "name": "kingdomsatwar:entity/deep/sordin_hurt3",
+        "name": "kingdomsatwar:entity/voice/sordin_hurt3",
         "attenuation_distance": 32
       }
     ],
@@ -14413,11 +14413,11 @@
   "entity.soul_shepherd.ambient": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/shadow/soul_shepherd_ambient1",
+        "name": "kingdomsatwar:entity/voice/soul_shepherd_ambient1",
         "attenuation_distance": 24
       },
       {
-        "name": "kingdomsatwar:entity/shadow/soul_shepherd_ambient2",
+        "name": "kingdomsatwar:entity/voice/soul_shepherd_ambient2",
         "attenuation_distance": 24
       }
     ],
@@ -14426,7 +14426,7 @@
   "entity.soul_shepherd.awaken": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/shadow/soul_shepherd_awaken1",
+        "name": "kingdomsatwar:entity/voice/soul_shepherd_awaken1",
         "attenuation_distance": 48
       }
     ],
@@ -14461,7 +14461,7 @@
   "entity.soul_shepherd.death": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/shadow/soul_shepherd_death1",
+        "name": "kingdomsatwar:entity/voice/soul_shepherd_death1",
         "attenuation_distance": 64
       }
     ],
@@ -14483,7 +14483,7 @@
   "entity.soul_shepherd.fury": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/shadow/soul_shepherd_fury1",
+        "name": "kingdomsatwar:entity/voice/soul_shepherd_fury1",
         "attenuation_distance": 64
       }
     ],
@@ -14505,15 +14505,15 @@
   "entity.soul_shepherd.hurt": {
     "sounds": [
       {
-        "name": "kingdomsatwar:entity/shadow/soul_shepherd_hurt1",
+        "name": "kingdomsatwar:entity/voice/soul_shepherd_hurt1",
         "attenuation_distance": 32
       },
       {
-        "name": "kingdomsatwar:entity/shadow/soul_shepherd_hurt2",
+        "name": "kingdomsatwar:entity/voice/soul_shepherd_hurt2",
         "attenuation_distance": 32
       },
       {
-        "name": "kingdomsatwar:entity/shadow/soul_shepherd_hurt3",
+        "name": "kingdomsatwar:entity/voice/soul_shepherd_hurt3",
         "attenuation_distance": 32
       }
     ],

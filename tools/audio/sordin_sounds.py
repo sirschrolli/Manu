@@ -311,10 +311,8 @@ def resonate(seed: int, i: int) -> np.ndarray:
 
 # Name: (Funktion, Varianten, Raum (Nachhall s, Anteil), Ziel-Pegel dBFS)
 SYNTH = {
-    "sordin_ambient": (ambient, 3, (2.0, 0.4), -20.0),
+    # seine Stimme (Summen, Schmerz, Tod) erzeugt seit 4.0.7 boss_voices.py
     "sordin_organ": (organ, 3, (3.2, 0.55), -19.0),
-    "sordin_hurt": (hurt, 3, (1.6, 0.35), -16.0),
-    "sordin_death": (death, 1, (3.0, 0.45), -14.0),
     "sordin_step": (step, 3, (0.6, 0.15), -22.0),
     "sordin_awaken": (awaken, 1, (3.0, 0.45), -13.0),
     "sordin_swing": (swing, 3, (0.9, 0.2), -18.0),
@@ -331,10 +329,7 @@ SYNTH = {
 
 # Ereignis: (Klang, Reichweite)
 EVENTS = {
-    "entity.sordin.ambient": ("sordin_ambient", 24),
     "entity.sordin.organ": ("sordin_organ", 48),
-    "entity.sordin.hurt": ("sordin_hurt", 32),
-    "entity.sordin.death": ("sordin_death", 64),
     "entity.sordin.step": ("sordin_step", 16),
     "entity.sordin.awaken": ("sordin_awaken", 64),
     "entity.sordin.swing": ("sordin_swing", 32),

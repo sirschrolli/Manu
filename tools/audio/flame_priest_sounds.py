@@ -465,11 +465,7 @@ def ignite(seed: int, v: int) -> np.ndarray:
 # Name: (Funktion, Varianten, Raum (Nachhall s, Anteil) oder None, Ziel-Pegel dBFS)
 SYNTH = {
     "ignara_ambient": (ambient, 3, (1.2, 0.25), -22.0),
-    "ignara_pray": (pray, 2, (2.6, 0.4), -19.0),
-    "ignara_hurt": (hurt, 3, (0.9, 0.2), -17.0),
-    "ignara_death": (death, 1, (2.8, 0.45), -14.0),
-    "ignara_awaken": (awaken, 1, (2.6, 0.4), -14.0),
-    "ignara_call": (call, 2, (2.6, 0.45), -15.0),
+    # Gebet, Schmerz, Tod, Erwachen und Ruf erzeugt seit 4.0.7 boss_voices.py
     "ignara_lash": (lash, 3, (1.0, 0.25), -15.0),
     "ignara_swing": (swing, 3, (0.8, 0.15), -19.0),
     "ignara_wave": (wave, 2, (1.8, 0.3), -13.0),
@@ -485,11 +481,6 @@ SYNTH = {
 # Ereignis: (Klang, Reichweite)
 EVENTS = {
     "entity.ignara.ambient": ("ignara_ambient", 24),
-    "entity.ignara.pray": ("ignara_pray", 32),
-    "entity.ignara.hurt": ("ignara_hurt", 32),
-    "entity.ignara.death": ("ignara_death", 64),
-    "entity.ignara.awaken": ("ignara_awaken", 64),
-    "entity.ignara.call": ("ignara_call", 64),
     "entity.ignara.lash": ("ignara_lash", 40),
     "entity.ignara.swing": ("ignara_swing", 32),
     "entity.ignara.wave": ("ignara_wave", 48),

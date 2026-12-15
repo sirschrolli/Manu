@@ -339,11 +339,8 @@ def storm(seed: int) -> np.ndarray:
 
 # Name: (Funktion, Varianten, Raum (Nachhall s, Anteil) oder None, Ziel-Pegel dBFS)
 SYNTH = {
-    "ambient": (ambient, 2, (1.8, 0.3), -22.0),
-    "hurt": (hurt, 3, (1.0, 0.2), -17.0),
-    "death": (death, 1, (2.8, 0.4), -14.0),
+    # seine Stimme (Ruhe, Schmerz, Tod, Erwachen, Zorn) erzeugt seit 4.0.7 boss_voices.py
     "step": (step, 4, None, -21.0),
-    "awaken": (awaken, 1, (2.4, 0.4), -16.0),
     "bell": (bell_toll, 2, (2.6, 0.35), -14.0),
     "hook": (hook, 2, (1.0, 0.2), -17.0),
     "lantern": (lantern, 2, (1.2, 0.25), -16.0),
@@ -353,13 +350,12 @@ SYNTH = {
     "pen": (pen, 1, (1.8, 0.3), -15.0),
     "crash": (crash, 2, (1.4, 0.3), -14.0),
     "storm": (storm, 1, (2.2, 0.35), -15.0),
-    "fury": (fury, 1, (2.4, 0.4), -13.0),
 }
 
 # Ereignis: Reichweite
 EVENTS = {f"entity.soul_shepherd.{name}": reach for name, reach in (
-    ("ambient", 24), ("hurt", 32), ("death", 64), ("step", 20), ("awaken", 48), ("bell", 64), ("hook", 32), ("lantern", 32),
-    ("wisps", 40), ("wisp_hit", 24), ("fog", 32), ("pen", 40), ("crash", 48), ("storm", 48), ("fury", 64))}
+    ("step", 20), ("bell", 64), ("hook", 32), ("lantern", 32), ("wisps", 40), ("wisp_hit", 24), ("fog", 32), ("pen", 40), ("crash", 48),
+    ("storm", 48))}
 
 
 # Seit 1.1.4: diese sehr tiefen Klänge bekommen Obertöne ihres Basses, damit sie auch auf kleinen Lautsprechern
