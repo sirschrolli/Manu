@@ -1,10 +1,11 @@
 {
- "goblin_death1.ogg": {
-  "text": "a goblin's dying squeal",
+ "goblin_ambient2.ogg": {
+  "text": "a goblin chattering and giggling",
   "ziel": [
-   "Screaming",
-   "Squeal",
-   "Wail, moan"
+   "Babbling",
+   "Giggle",
+   "Speech",
+   "Laughter"
   ],
   "gegen": [
    "radio static",
@@ -15,12 +16,16 @@
    "a person burping"
   ]
  },
- "goblin_death2.ogg": {
-  "text": "a goblin's dying squeal",
+ "human_female_ambient6.ogg": {
+  "text": "a woman murmuring hmm to herself",
   "ziel": [
-   "Screaming",
-   "Squeal",
-   "Wail, moan"
+   "Female speech, woman speaking",
+   "Speech",
+   "Humming",
+   "Sigh",
+   "Throat clearing",
+   "Babbling",
+   "Grunt"
   ],
   "gegen": [
    "radio static",
@@ -31,11 +36,30 @@
    "a person burping"
   ]
  },
- "shadow_archivist_ambient1.ogg": {
-  "text": "a ghostly whisper and turning pages",
+ "human_male_ambient1.ogg": {
+  "text": "a man murmuring hmm to himself",
+  "ziel": [
+   "Male speech, man speaking",
+   "Speech",
+   "Humming",
+   "Sigh",
+   "Throat clearing",
+   "Babbling",
+   "Grunt"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a synthesizer",
+   "a video game sound effect",
+   "a robot voice",
+   "a person burping"
+  ]
+ },
+ "umbrer_yes1.ogg": {
+  "text": "someone whispering aha",
   "ziel": [
    "Whispering",
-   "Rustle",
    "Speech"
   ],
   "gegen": [
@@ -47,76 +71,11 @@
    "a person burping"
   ]
  },
- "shadow_archivist_ambient2.ogg": {
-  "text": "a ghostly whisper and turning pages",
+ "umbrer_yes2.ogg": {
+  "text": "someone whispering aha",
   "ziel": [
    "Whispering",
-   "Rustle",
    "Speech"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping"
-  ]
- },
- "shadow_archivist_ambient3.ogg": {
-  "text": "a ghostly whisper and turning pages",
-  "ziel": [
-   "Whispering",
-   "Rustle",
-   "Speech"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping"
-  ]
- },
- "shadow_archivist_ambient4.ogg": {
-  "text": "a ghostly whisper and turning pages",
-  "ziel": [
-   "Whispering",
-   "Rustle",
-   "Speech"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping"
-  ]
- },
- "shadow_archivist_death1.ogg": {
-  "text": "whispers fading and pages scattering",
-  "ziel": [
-   "Whispering",
-   "Rustle",
-   "Wind"
-  ],
-  "gegen": [
-   "radio static",
-   "white noise",
-   "a synthesizer",
-   "a video game sound effect",
-   "a robot voice",
-   "a person burping"
-  ]
- },
- "shadow_archivist_death2.ogg": {
-  "text": "whispers fading and pages scattering",
-  "ziel": [
-   "Whispering",
-   "Rustle",
-   "Wind"
   ],
   "gegen": [
    "radio static",
