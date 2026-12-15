@@ -1,251 +1,298 @@
 {
- "schritt_hirsch_neu.wav": {
-  "text": "a deer walking on grass",
-  "ziel": [
-   "Walk, footsteps",
-   "Run",
-   "Shuffle"
-  ]
- },
- "schritt_hirsch_alt.wav": {
-  "text": "a deer walking on grass",
-  "ziel": [
-   "Walk, footsteps",
-   "Run",
-   "Shuffle"
-  ]
- },
- "schritt_mammut_neu.wav": {
-  "text": "a heavy elephant walking",
-  "ziel": [
-   "Walk, footsteps",
-   "Run",
-   "Shuffle"
-  ]
- },
- "schritt_mammut_alt.wav": {
-  "text": "a heavy elephant walking",
-  "ziel": [
-   "Walk, footsteps",
-   "Run",
-   "Shuffle"
-  ]
- },
- "schritt_troll_neu.wav": {
-  "text": "a heavy giant walking barefoot on stone",
-  "ziel": [
-   "Walk, footsteps",
-   "Run",
-   "Shuffle"
-  ]
- },
- "schritt_troll_alt.wav": {
-  "text": "a heavy giant walking barefoot on stone",
-  "ziel": [
-   "Walk, footsteps",
-   "Run",
-   "Shuffle"
-  ]
- },
- "schritt_yeti_neu.wav": {
-  "text": "a large creature walking in snow",
-  "ziel": [
-   "Walk, footsteps",
-   "Run",
-   "Shuffle"
-  ]
- },
- "schritt_yeti_alt.wav": {
-  "text": "a large creature walking in snow",
-  "ziel": [
-   "Walk, footsteps",
-   "Run",
-   "Shuffle"
-  ]
- },
- "schritt_werwolf_neu.wav": {
-  "text": "a wolf walking on soil",
-  "ziel": [
-   "Walk, footsteps",
-   "Run",
-   "Shuffle"
-  ]
- },
- "schritt_werwolf_alt.wav": {
-  "text": "a wolf walking on soil",
-  "ziel": [
-   "Walk, footsteps",
-   "Run",
-   "Shuffle"
-  ]
- },
- "schritt_kobold_neu.wav": {
-  "text": "small footsteps on gravel",
-  "ziel": [
-   "Walk, footsteps",
-   "Run",
-   "Shuffle"
-  ]
- },
- "schritt_kobold_alt.wav": {
-  "text": "small footsteps on gravel",
-  "ziel": [
-   "Walk, footsteps",
-   "Run",
-   "Shuffle"
-  ]
- },
- "schritt_greif_neu.wav": {
-  "text": "a big bird with claws walking on rock",
-  "ziel": [
-   "Walk, footsteps",
-   "Run",
-   "Shuffle"
-  ]
- },
- "schritt_greif_alt.wav": {
-  "text": "a big bird with claws walking on rock",
-  "ziel": [
-   "Walk, footsteps",
-   "Run",
-   "Shuffle"
-  ]
- },
- "schritt_krabbe_neu.wav": {
-  "text": "a crab walking on sand",
-  "ziel": [
-   "Walk, footsteps",
-   "Run",
-   "Shuffle"
-  ]
- },
- "schritt_krabbe_alt.wav": {
-  "text": "a crab walking on sand",
-  "ziel": [
-   "Walk, footsteps",
-   "Run",
-   "Shuffle"
-  ]
- },
- "eule_neu0.wav": {
+ "eule0.wav": {
   "text": "an owl hooting at night",
   "ziel": [
    "Owl",
    "Hoot"
   ]
  },
- "eule_neu1.wav": {
+ "eule1.wav": {
   "text": "an owl hooting at night",
   "ziel": [
    "Owl",
    "Hoot"
   ]
  },
- "eule_neu2.wav": {
+ "eule2.wav": {
   "text": "an owl hooting at night",
   "ziel": [
    "Owl",
    "Hoot"
   ]
  },
- "eule_alt1.wav": {
+ "eule3.wav": {
   "text": "an owl hooting at night",
   "ziel": [
    "Owl",
    "Hoot"
   ]
  },
- "eule_alt2.wav": {
+ "eule4.wav": {
   "text": "an owl hooting at night",
   "ziel": [
    "Owl",
    "Hoot"
   ]
  },
- "kraehe_neu0.wav": {
-  "text": "a crow cawing",
+ "eule5.wav": {
+  "text": "an owl hooting at night",
   "ziel": [
-   "Crow",
-   "Caw"
+   "Owl",
+   "Hoot"
   ]
  },
- "kraehe_neu1.wav": {
-  "text": "a crow cawing",
-  "ziel": [
-   "Crow",
-   "Caw"
-  ]
- },
- "kraehe_neu2.wav": {
-  "text": "a crow cawing",
-  "ziel": [
-   "Crow",
-   "Caw"
-  ]
- },
- "kraehe_alt1.wav": {
-  "text": "a crow cawing",
-  "ziel": [
-   "Crow",
-   "Caw"
-  ]
- },
- "kraehe_alt2.wav": {
-  "text": "a crow cawing",
-  "ziel": [
-   "Crow",
-   "Caw"
-  ]
- },
- "moewe_neu0.wav": {
+ "moewe0.wav": {
   "text": "a seagull calling at the coast",
   "ziel": [
    "Gull, seagull",
-   "Bird vocalization, bird call, bird song",
-   "Squawk"
+   "Squawk",
+   "Bird vocalization, bird call, bird song"
   ]
  },
- "moewe_neu1.wav": {
+ "moewe1.wav": {
   "text": "a seagull calling at the coast",
   "ziel": [
    "Gull, seagull",
-   "Bird vocalization, bird call, bird song",
-   "Squawk"
+   "Squawk",
+   "Bird vocalization, bird call, bird song"
   ]
  },
- "moewe_alt1.wav": {
+ "moewe2.wav": {
   "text": "a seagull calling at the coast",
   "ziel": [
    "Gull, seagull",
-   "Bird vocalization, bird call, bird song",
-   "Squawk"
+   "Squawk",
+   "Bird vocalization, bird call, bird song"
   ]
  },
- "kuckuck_neu0.wav": {
+ "moewe3.wav": {
+  "text": "a seagull calling at the coast",
+  "ziel": [
+   "Gull, seagull",
+   "Squawk",
+   "Bird vocalization, bird call, bird song"
+  ]
+ },
+ "kuckuck0.wav": {
   "text": "a cuckoo calling in the forest",
   "ziel": [
    "Bird vocalization, bird call, bird song",
    "Bird",
-   "Cuckoo"
+   "Cuckoo",
+   "Chirp, tweet"
   ]
  },
- "kuckuck_neu1.wav": {
+ "kuckuck1.wav": {
   "text": "a cuckoo calling in the forest",
   "ziel": [
    "Bird vocalization, bird call, bird song",
    "Bird",
-   "Cuckoo"
+   "Cuckoo",
+   "Chirp, tweet"
   ]
  },
- "kuckuck_alt1.wav": {
+ "kuckuck2.wav": {
   "text": "a cuckoo calling in the forest",
   "ziel": [
    "Bird vocalization, bird call, bird song",
    "Bird",
-   "Cuckoo"
+   "Cuckoo",
+   "Chirp, tweet"
   ]
  },
- "hirsch_neu0.wav": {
+ "schritt_hirsch0.wav": {
+  "text": "footsteps of a hirsch",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ]
+ },
+ "schritt_hirsch1.wav": {
+  "text": "footsteps of a hirsch",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ]
+ },
+ "schritt_mammut0.wav": {
+  "text": "footsteps of a mammut",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ]
+ },
+ "schritt_mammut1.wav": {
+  "text": "footsteps of a mammut",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ]
+ },
+ "schritt_werwolf0.wav": {
+  "text": "footsteps of a werwolf",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ]
+ },
+ "schritt_werwolf1.wav": {
+  "text": "footsteps of a werwolf",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ]
+ },
+ "schritt_kobold0.wav": {
+  "text": "footsteps of a kobold",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ]
+ },
+ "schritt_kobold1.wav": {
+  "text": "footsteps of a kobold",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ]
+ },
+ "schritt_troll0.wav": {
+  "text": "footsteps of a troll",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ]
+ },
+ "schritt_troll1.wav": {
+  "text": "footsteps of a troll",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ]
+ },
+ "schritt_yeti0.wav": {
+  "text": "footsteps of a yeti",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ]
+ },
+ "schritt_yeti1.wav": {
+  "text": "footsteps of a yeti",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ]
+ },
+ "schritt_mensch_holz.wav": {
+  "text": "a person walking on a wooden floor",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ]
+ },
+ "schritt_mensch_kies.wav": {
+  "text": "a person walking on gravel",
+  "ziel": [
+   "Walk, footsteps",
+   "Run",
+   "Shuffle"
+  ]
+ },
+ "troll0.wav": {
+  "text": "a large troll grunting",
+  "ziel": [
+   "Grunt",
+   "Growling",
+   "Roar",
+   "Animal",
+   "Groan"
+  ]
+ },
+ "troll1.wav": {
+  "text": "a large troll grunting",
+  "ziel": [
+   "Grunt",
+   "Growling",
+   "Roar",
+   "Animal",
+   "Groan"
+  ]
+ },
+ "troll2.wav": {
+  "text": "a large troll grunting",
+  "ziel": [
+   "Grunt",
+   "Growling",
+   "Roar",
+   "Animal",
+   "Groan"
+  ]
+ },
+ "troll3.wav": {
+  "text": "a large troll grunting",
+  "ziel": [
+   "Grunt",
+   "Growling",
+   "Roar",
+   "Animal",
+   "Groan"
+  ]
+ },
+ "wolf0.wav": {
+  "text": "a wolf growling",
+  "ziel": [
+   "Growling",
+   "Dog",
+   "Canidae, dogs, wolves",
+   "Snarl",
+   "Animal"
+  ]
+ },
+ "wolf1.wav": {
+  "text": "a wolf growling",
+  "ziel": [
+   "Growling",
+   "Dog",
+   "Canidae, dogs, wolves",
+   "Snarl",
+   "Animal"
+  ]
+ },
+ "wolf2.wav": {
+  "text": "a wolf growling",
+  "ziel": [
+   "Growling",
+   "Dog",
+   "Canidae, dogs, wolves",
+   "Snarl",
+   "Animal"
+  ]
+ },
+ "wolf3.wav": {
+  "text": "a wolf growling",
+  "ziel": [
+   "Growling",
+   "Dog",
+   "Canidae, dogs, wolves",
+   "Snarl",
+   "Animal"
+  ]
+ },
+ "hirsch0.wav": {
   "text": "a deer calling",
   "ziel": [
    "Animal",
@@ -253,13 +300,10 @@
    "Goat",
    "Sheep",
    "Livestock, farm animals, working animals",
-   "Wild animals",
-   "Roar",
-   "Grunt",
-   "Growling"
+   "Wild animals"
   ]
  },
- "hirsch_neu1.wav": {
+ "hirsch1.wav": {
   "text": "a deer calling",
   "ziel": [
    "Animal",
@@ -267,13 +311,10 @@
    "Goat",
    "Sheep",
    "Livestock, farm animals, working animals",
-   "Wild animals",
-   "Roar",
-   "Grunt",
-   "Growling"
+   "Wild animals"
   ]
  },
- "hirsch_neu2.wav": {
+ "hirsch2.wav": {
   "text": "a deer calling",
   "ziel": [
    "Animal",
@@ -281,120 +322,7 @@
    "Goat",
    "Sheep",
    "Livestock, farm animals, working animals",
-   "Wild animals",
-   "Roar",
-   "Grunt",
-   "Growling"
-  ]
- },
- "hirsch_alt1.wav": {
-  "text": "a deer calling",
-  "ziel": [
-   "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Livestock, farm animals, working animals",
-   "Wild animals",
-   "Roar",
-   "Grunt",
-   "Growling"
-  ]
- },
- "troll_neu0.wav": {
-  "text": "a large troll grunting and growling",
-  "ziel": [
-   "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Livestock, farm animals, working animals",
-   "Wild animals",
-   "Roar",
-   "Grunt",
-   "Growling"
-  ]
- },
- "troll_neu1.wav": {
-  "text": "a large troll grunting and growling",
-  "ziel": [
-   "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Livestock, farm animals, working animals",
-   "Wild animals",
-   "Roar",
-   "Grunt",
-   "Growling"
-  ]
- },
- "troll_neu2.wav": {
-  "text": "a large troll grunting and growling",
-  "ziel": [
-   "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Livestock, farm animals, working animals",
-   "Wild animals",
-   "Roar",
-   "Grunt",
-   "Growling"
-  ]
- },
- "troll_alt1.wav": {
-  "text": "a large troll grunting and growling",
-  "ziel": [
-   "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Livestock, farm animals, working animals",
-   "Wild animals",
-   "Roar",
-   "Grunt",
-   "Growling"
-  ]
- },
- "wolf_neu0.wav": {
-  "text": "a wolf growling",
-  "ziel": [
-   "Growling",
-   "Dog",
-   "Canidae, dogs, wolves",
-   "Animal",
-   "Snarl"
-  ]
- },
- "wolf_neu1.wav": {
-  "text": "a wolf growling",
-  "ziel": [
-   "Growling",
-   "Dog",
-   "Canidae, dogs, wolves",
-   "Animal",
-   "Snarl"
-  ]
- },
- "wolf_neu2.wav": {
-  "text": "a wolf growling",
-  "ziel": [
-   "Growling",
-   "Dog",
-   "Canidae, dogs, wolves",
-   "Animal",
-   "Snarl"
-  ]
- },
- "wolf_alt1.wav": {
-  "text": "a wolf growling",
-  "ziel": [
-   "Growling",
-   "Dog",
-   "Canidae, dogs, wolves",
-   "Animal",
-   "Snarl"
+   "Wild animals"
   ]
  }
 }
