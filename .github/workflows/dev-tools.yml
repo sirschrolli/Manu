@@ -34,7 +34,7 @@ jobs:
             /tmp/v/bin/pip install -q --no-cache-dir "transformers==4.46.3" soundfile scipy numpy 2>&1 | tail -2
           fi
       - name: Vergleichsaufnahmen (nur zum Vergleich, sie landen nirgends im Repo)
-        run: /tmp/v/bin/python ci/vergleich.py ci/vergleich.json ci/klang merkmale.json
+        run: if [ -f ci/klang/vergleich_an ]; then /tmp/v/bin/python ci/vergleich.py ci/vergleich.json ci/klang merkmale.json; fi
       - name: Hören
         env:
           HF_HUB_DISABLE_PROGRESS_BARS: '1'

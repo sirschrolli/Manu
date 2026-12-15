@@ -1,1167 +1,2039 @@
 {
- "neu_eule_1.wav": {
-  "text": "an owl hooting at night",
+ "spiderling_ambient1.ogg": {
+  "text": "a small spider hissing and clicking its mandibles",
   "ziel": [
-   "Owl",
-   "Hoot"
-  ]
- },
- "alt_eule_1.wav": {
-  "text": "an owl hooting at night",
-  "ziel": [
-   "Owl",
-   "Hoot"
-  ]
- },
- "neu_eule_2.wav": {
-  "text": "an owl hooting at night",
-  "ziel": [
-   "Owl",
-   "Hoot"
-  ]
- },
- "alt_eule_2.wav": {
-  "text": "an owl hooting at night",
-  "ziel": [
-   "Owl",
-   "Hoot"
-  ]
- },
- "neu_eule_3.wav": {
-  "text": "an owl hooting at night",
-  "ziel": [
-   "Owl",
-   "Hoot"
-  ]
- },
- "alt_eule_3.wav": {
-  "text": "an owl hooting at night",
-  "ziel": [
-   "Owl",
-   "Hoot"
-  ]
- },
- "neu_eule_4.wav": {
-  "text": "an owl hooting at night",
-  "ziel": [
-   "Owl",
-   "Hoot"
-  ]
- },
- "neu_kraehe_1.wav": {
-  "text": "a crow cawing",
-  "ziel": [
-   "Crow",
-   "Caw"
-  ]
- },
- "alt_kraehe_1.wav": {
-  "text": "a crow cawing",
-  "ziel": [
-   "Crow",
-   "Caw"
-  ]
- },
- "neu_kraehe_2.wav": {
-  "text": "a crow cawing",
-  "ziel": [
-   "Crow",
-   "Caw"
-  ]
- },
- "alt_kraehe_2.wav": {
-  "text": "a crow cawing",
-  "ziel": [
-   "Crow",
-   "Caw"
-  ]
- },
- "neu_kraehe_3.wav": {
-  "text": "a crow cawing",
-  "ziel": [
-   "Crow",
-   "Caw"
-  ]
- },
- "alt_kraehe_3.wav": {
-  "text": "a crow cawing",
-  "ziel": [
-   "Crow",
-   "Caw"
-  ]
- },
- "neu_kraehe_4.wav": {
-  "text": "a crow cawing",
-  "ziel": [
-   "Crow",
-   "Caw"
-  ]
- },
- "neu_moewe_1.wav": {
-  "text": "a seagull calling at the coast",
-  "ziel": [
-   "Squawk",
-   "Gull, seagull",
-   "Bird vocalization, bird call, bird song",
-   "Bird"
-  ]
- },
- "alt_moewe_1.wav": {
-  "text": "a seagull calling at the coast",
-  "ziel": [
-   "Squawk",
-   "Gull, seagull",
-   "Bird vocalization, bird call, bird song",
-   "Bird"
-  ]
- },
- "neu_moewe_2.wav": {
-  "text": "a seagull calling at the coast",
-  "ziel": [
-   "Squawk",
-   "Gull, seagull",
-   "Bird vocalization, bird call, bird song",
-   "Bird"
-  ]
- },
- "alt_moewe_2.wav": {
-  "text": "a seagull calling at the coast",
-  "ziel": [
-   "Squawk",
-   "Gull, seagull",
-   "Bird vocalization, bird call, bird song",
-   "Bird"
-  ]
- },
- "neu_moewe_3.wav": {
-  "text": "a seagull calling at the coast",
-  "ziel": [
-   "Squawk",
-   "Gull, seagull",
-   "Bird vocalization, bird call, bird song",
-   "Bird"
-  ]
- },
- "alt_moewe_3.wav": {
-  "text": "a seagull calling at the coast",
-  "ziel": [
-   "Squawk",
-   "Gull, seagull",
-   "Bird vocalization, bird call, bird song",
-   "Bird"
-  ]
- },
- "neu_moewe_4.wav": {
-  "text": "a seagull calling at the coast",
-  "ziel": [
-   "Squawk",
-   "Gull, seagull",
-   "Bird vocalization, bird call, bird song",
-   "Bird"
-  ]
- },
- "neu_kuckuck_1.wav": {
-  "text": "a cuckoo calling in the forest",
-  "ziel": [
-   "Bird vocalization, bird call, bird song",
-   "Bird",
-   "Hoot",
-   "Coo",
-   "Pigeon, dove",
-   "Owl"
-  ]
- },
- "alt_kuckuck_1.wav": {
-  "text": "a cuckoo calling in the forest",
-  "ziel": [
-   "Bird vocalization, bird call, bird song",
-   "Bird",
-   "Hoot",
-   "Coo",
-   "Pigeon, dove",
-   "Owl"
-  ]
- },
- "neu_kuckuck_2.wav": {
-  "text": "a cuckoo calling in the forest",
-  "ziel": [
-   "Bird vocalization, bird call, bird song",
-   "Bird",
-   "Hoot",
-   "Coo",
-   "Pigeon, dove",
-   "Owl"
-  ]
- },
- "alt_kuckuck_2.wav": {
-  "text": "a cuckoo calling in the forest",
-  "ziel": [
-   "Bird vocalization, bird call, bird song",
-   "Bird",
-   "Hoot",
-   "Coo",
-   "Pigeon, dove",
-   "Owl"
-  ]
- },
- "neu_kuckuck_3.wav": {
-  "text": "a cuckoo calling in the forest",
-  "ziel": [
-   "Bird vocalization, bird call, bird song",
-   "Bird",
-   "Hoot",
-   "Coo",
-   "Pigeon, dove",
-   "Owl"
-  ]
- },
- "neu_nachtigall_1.wav": {
-  "text": "a nightingale singing at night",
-  "ziel": [
-   "Bird vocalization, bird call, bird song",
-   "Bird",
-   "Chirp, tweet"
-  ]
- },
- "alt_nachtigall_1.wav": {
-  "text": "a nightingale singing at night",
-  "ziel": [
-   "Bird vocalization, bird call, bird song",
-   "Bird",
-   "Chirp, tweet"
-  ]
- },
- "neu_nachtigall_2.wav": {
-  "text": "a nightingale singing at night",
-  "ziel": [
-   "Bird vocalization, bird call, bird song",
-   "Bird",
-   "Chirp, tweet"
-  ]
- },
- "alt_nachtigall_2.wav": {
-  "text": "a nightingale singing at night",
-  "ziel": [
-   "Bird vocalization, bird call, bird song",
-   "Bird",
-   "Chirp, tweet"
-  ]
- },
- "neu_nachtigall_3.wav": {
-  "text": "a nightingale singing at night",
-  "ziel": [
-   "Bird vocalization, bird call, bird song",
-   "Bird",
-   "Chirp, tweet"
-  ]
- },
- "neu_rohrdommel_1.wav": {
-  "text": "a bittern booming in a reed marsh",
-  "ziel": [
-   "Bird vocalization, bird call, bird song",
-   "Bird",
-   "Hoot",
-   "Coo",
-   "Animal"
-  ]
- },
- "alt_rohrdommel_1.wav": {
-  "text": "a bittern booming in a reed marsh",
-  "ziel": [
-   "Bird vocalization, bird call, bird song",
-   "Bird",
-   "Hoot",
-   "Coo",
-   "Animal"
-  ]
- },
- "neu_rohrdommel_2.wav": {
-  "text": "a bittern booming in a reed marsh",
-  "ziel": [
-   "Bird vocalization, bird call, bird song",
-   "Bird",
-   "Hoot",
-   "Coo",
-   "Animal"
-  ]
- },
- "alt_rohrdommel_2.wav": {
-  "text": "a bittern booming in a reed marsh",
-  "ziel": [
-   "Bird vocalization, bird call, bird song",
-   "Bird",
-   "Hoot",
-   "Coo",
-   "Animal"
-  ]
- },
- "neu_rohrdommel_3.wav": {
-  "text": "a bittern booming in a reed marsh",
-  "ziel": [
-   "Bird vocalization, bird call, bird song",
-   "Bird",
-   "Hoot",
-   "Coo",
-   "Animal"
-  ]
- },
- "neu_uhu_1.wav": {
-  "text": "an eagle owl hooting at night",
-  "ziel": [
-   "Owl",
-   "Hoot"
-  ]
- },
- "alt_uhu_1.wav": {
-  "text": "an eagle owl hooting at night",
-  "ziel": [
-   "Owl",
-   "Hoot"
-  ]
- },
- "neu_uhu_2.wav": {
-  "text": "an eagle owl hooting at night",
-  "ziel": [
-   "Owl",
-   "Hoot"
-  ]
- },
- "alt_uhu_2.wav": {
-  "text": "an eagle owl hooting at night",
-  "ziel": [
-   "Owl",
-   "Hoot"
-  ]
- },
- "neu_uhu_3.wav": {
-  "text": "an eagle owl hooting at night",
-  "ziel": [
-   "Owl",
-   "Hoot"
-  ]
- },
- "alt_uhu_3.wav": {
-  "text": "an eagle owl hooting at night",
-  "ziel": [
-   "Owl",
-   "Hoot"
-  ]
- },
- "neu_uhu_4.wav": {
-  "text": "an eagle owl hooting at night",
-  "ziel": [
-   "Owl",
-   "Hoot"
-  ]
- },
- "alt_uhu_4.wav": {
-  "text": "an eagle owl hooting at night",
-  "ziel": [
-   "Owl",
-   "Hoot"
-  ]
- },
- "neu_rabe_1.wav": {
-  "text": "a raven croaking",
-  "ziel": [
-   "Crow",
-   "Caw"
-  ]
- },
- "alt_rabe_1.wav": {
-  "text": "a raven croaking",
-  "ziel": [
-   "Crow",
-   "Caw"
-  ]
- },
- "neu_rabe_2.wav": {
-  "text": "a raven croaking",
-  "ziel": [
-   "Crow",
-   "Caw"
-  ]
- },
- "alt_rabe_2.wav": {
-  "text": "a raven croaking",
-  "ziel": [
-   "Crow",
-   "Caw"
-  ]
- },
- "neu_rabe_3.wav": {
-  "text": "a raven croaking",
-  "ziel": [
-   "Crow",
-   "Caw"
-  ]
- },
- "alt_rabe_3.wav": {
-  "text": "a raven croaking",
-  "ziel": [
-   "Crow",
-   "Caw"
-  ]
- },
- "neu_rabe_4.wav": {
-  "text": "a raven croaking",
-  "ziel": [
-   "Crow",
-   "Caw"
-  ]
- },
- "alt_rabe_4.wav": {
-  "text": "a raven croaking",
-  "ziel": [
-   "Crow",
-   "Caw"
-  ]
- },
- "neu_flamingo_1.wav": {
-  "text": "flamingos honking",
-  "ziel": [
-   "Goose",
-   "Honk",
-   "Duck",
-   "Quack",
-   "Fowl",
-   "Bird"
-  ]
- },
- "alt_flamingo_1.wav": {
-  "text": "flamingos honking",
-  "ziel": [
-   "Goose",
-   "Honk",
-   "Duck",
-   "Quack",
-   "Fowl",
-   "Bird"
-  ]
- },
- "neu_flamingo_2.wav": {
-  "text": "flamingos honking",
-  "ziel": [
-   "Goose",
-   "Honk",
-   "Duck",
-   "Quack",
-   "Fowl",
-   "Bird"
-  ]
- },
- "alt_flamingo_2.wav": {
-  "text": "flamingos honking",
-  "ziel": [
-   "Goose",
-   "Honk",
-   "Duck",
-   "Quack",
-   "Fowl",
-   "Bird"
-  ]
- },
- "neu_flamingo_3.wav": {
-  "text": "flamingos honking",
-  "ziel": [
-   "Goose",
-   "Honk",
-   "Duck",
-   "Quack",
-   "Fowl",
-   "Bird"
-  ]
- },
- "alt_flamingo_3.wav": {
-  "text": "flamingos honking",
-  "ziel": [
-   "Goose",
-   "Honk",
-   "Duck",
-   "Quack",
-   "Fowl",
-   "Bird"
-  ]
- },
- "neu_flamingo_4.wav": {
-  "text": "flamingos honking",
-  "ziel": [
-   "Goose",
-   "Honk",
-   "Duck",
-   "Quack",
-   "Fowl",
-   "Bird"
-  ]
- },
- "alt_flamingo_4.wav": {
-  "text": "flamingos honking",
-  "ziel": [
-   "Goose",
-   "Honk",
-   "Duck",
-   "Quack",
-   "Fowl",
-   "Bird"
-  ]
- },
- "neu_greif_grollen_1.wav": {
-  "text": "a lion growling",
-  "ziel": [
-   "Growling",
-   "Roar",
-   "Dog",
-   "Canidae, dogs, wolves",
-   "Snarl",
-   "Animal",
-   "Roaring cats (lions, tigers)"
+   "Hiss",
+   "Insect",
+   "Clicking",
+   "Rattle"
   ],
-  "vorbild": "v_knurr_gross.wav"
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
  },
- "alt_greif_grollen_1.wav": {
-  "text": "a lion growling",
+ "spiderling_ambient2.ogg": {
+  "text": "a small spider hissing and clicking its mandibles",
   "ziel": [
-   "Growling",
-   "Roar",
-   "Dog",
-   "Canidae, dogs, wolves",
-   "Snarl",
-   "Animal",
-   "Roaring cats (lions, tigers)"
+   "Hiss",
+   "Insect",
+   "Clicking",
+   "Rattle"
   ],
-  "vorbild": "v_knurr_gross.wav"
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
  },
- "neu_greif_grollen_2.wav": {
-  "text": "a lion growling",
+ "spiderling_hurt1.ogg": {
+  "text": "a small spider screeching",
   "ziel": [
-   "Growling",
-   "Roar",
-   "Dog",
-   "Canidae, dogs, wolves",
-   "Snarl",
-   "Animal",
-   "Roaring cats (lions, tigers)"
+   "Hiss",
+   "Insect",
+   "Clicking",
+   "Rattle"
   ],
-  "vorbild": "v_knurr_gross.wav"
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
  },
- "alt_greif_grollen_2.wav": {
-  "text": "a lion growling",
+ "spiderling_death1.ogg": {
+  "text": "a small spider dying",
   "ziel": [
-   "Growling",
-   "Roar",
-   "Dog",
-   "Canidae, dogs, wolves",
-   "Snarl",
-   "Animal",
-   "Roaring cats (lions, tigers)"
+   "Hiss",
+   "Insect",
+   "Clicking",
+   "Rattle"
   ],
-  "vorbild": "v_knurr_gross.wav"
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
  },
- "neu_greif_grollen_3.wav": {
-  "text": "a lion growling",
+ "spiderling_step1.ogg": {
+  "text": "tiny spider legs tapping",
   "ziel": [
-   "Growling",
-   "Roar",
-   "Dog",
-   "Canidae, dogs, wolves",
-   "Snarl",
-   "Animal",
-   "Roaring cats (lions, tigers)"
+   "Hiss",
+   "Insect",
+   "Clicking",
+   "Rattle",
+   "Walk, footsteps"
   ],
-  "vorbild": "v_knurr_gross.wav"
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
  },
- "alt_greif_grollen_3.wav": {
-  "text": "a lion growling",
+ "web_weaver_ambient1.ogg": {
+  "text": "a spider hissing and clicking its mandibles",
   "ziel": [
-   "Growling",
-   "Roar",
-   "Dog",
-   "Canidae, dogs, wolves",
-   "Snarl",
-   "Animal",
-   "Roaring cats (lions, tigers)"
+   "Hiss",
+   "Insect",
+   "Clicking",
+   "Rattle"
   ],
-  "vorbild": "v_knurr_gross.wav"
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
  },
- "neu_greif_grollen_4.wav": {
-  "text": "a lion growling",
+ "web_weaver_ambient2.ogg": {
+  "text": "a spider hissing and clicking its mandibles",
   "ziel": [
-   "Growling",
-   "Roar",
-   "Dog",
-   "Canidae, dogs, wolves",
-   "Snarl",
-   "Animal",
-   "Roaring cats (lions, tigers)"
+   "Hiss",
+   "Insect",
+   "Clicking",
+   "Rattle"
   ],
-  "vorbild": "v_knurr_gross.wav"
- },
- "neu_hirsch_ruf_1.wav": {
-  "text": "a deer calling",
-  "ziel": [
-   "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Groan",
-   "Grunt",
-   "Wild animals"
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
   ]
  },
- "alt_hirsch_ruf_1.wav": {
-  "text": "a deer calling",
+ "web_weaver_hurt1.ogg": {
+  "text": "a spider screeching in pain",
   "ziel": [
-   "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Groan",
-   "Grunt",
-   "Wild animals"
-  ]
- },
- "neu_hirsch_ruf_2.wav": {
-  "text": "a deer calling",
-  "ziel": [
-   "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Groan",
-   "Grunt",
-   "Wild animals"
-  ]
- },
- "alt_hirsch_ruf_2.wav": {
-  "text": "a deer calling",
-  "ziel": [
-   "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Groan",
-   "Grunt",
-   "Wild animals"
-  ]
- },
- "neu_hirsch_ruf_3.wav": {
-  "text": "a deer calling",
-  "ziel": [
-   "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Groan",
-   "Grunt",
-   "Wild animals"
-  ]
- },
- "alt_hirsch_ruf_3.wav": {
-  "text": "a deer calling",
-  "ziel": [
-   "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Groan",
-   "Grunt",
-   "Wild animals"
-  ]
- },
- "neu_hirsch_ruf_4.wav": {
-  "text": "a deer calling",
-  "ziel": [
-   "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Groan",
-   "Grunt",
-   "Wild animals"
-  ]
- },
- "alt_hirsch_ruf_4.wav": {
-  "text": "a deer calling",
-  "ziel": [
-   "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Groan",
-   "Grunt",
-   "Wild animals"
-  ]
- },
- "neu_hirsch_ruf_5.wav": {
-  "text": "a deer calling",
-  "ziel": [
-   "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Groan",
-   "Grunt",
-   "Wild animals"
-  ]
- },
- "neu_hirsch_schmerz_1.wav": {
-  "text": "a deer crying out in pain",
-  "ziel": [
-   "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Groan",
-   "Grunt",
-   "Wild animals"
-  ]
- },
- "alt_hirsch_schmerz_1.wav": {
-  "text": "a deer crying out in pain",
-  "ziel": [
-   "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Groan",
-   "Grunt",
-   "Wild animals"
-  ]
- },
- "neu_hirsch_schmerz_2.wav": {
-  "text": "a deer crying out in pain",
-  "ziel": [
-   "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Groan",
-   "Grunt",
-   "Wild animals"
-  ]
- },
- "alt_hirsch_schmerz_2.wav": {
-  "text": "a deer crying out in pain",
-  "ziel": [
-   "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Groan",
-   "Grunt",
-   "Wild animals"
-  ]
- },
- "neu_hirsch_schmerz_3.wav": {
-  "text": "a deer crying out in pain",
-  "ziel": [
-   "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Groan",
-   "Grunt",
-   "Wild animals"
-  ]
- },
- "alt_hirsch_schmerz_3.wav": {
-  "text": "a deer crying out in pain",
-  "ziel": [
-   "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Groan",
-   "Grunt",
-   "Wild animals"
-  ]
- },
- "neu_hirsch_schmerz_4.wav": {
-  "text": "a deer crying out in pain",
-  "ziel": [
-   "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Groan",
-   "Grunt",
-   "Wild animals"
-  ]
- },
- "neu_hirsch_tod_1.wav": {
-  "text": "a deer dying",
-  "ziel": [
-   "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Groan",
-   "Grunt",
-   "Wild animals"
-  ]
- },
- "alt_hirsch_tod_1.wav": {
-  "text": "a deer dying",
-  "ziel": [
-   "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Groan",
-   "Grunt",
-   "Wild animals"
-  ]
- },
- "neu_hirsch_tod_2.wav": {
-  "text": "a deer dying",
-  "ziel": [
-   "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Groan",
-   "Grunt",
-   "Wild animals"
-  ]
- },
- "alt_hirsch_tod_2.wav": {
-  "text": "a deer dying",
-  "ziel": [
-   "Animal",
-   "Bleat",
-   "Goat",
-   "Sheep",
-   "Groan",
-   "Grunt",
-   "Wild animals"
-  ]
- },
- "neu_troll_ruf_1.wav": {
-  "text": "a large troll grunting",
-  "ziel": [
-   "Grunt",
-   "Groan",
-   "Roar",
-   "Animal",
-   "Growling"
-  ]
- },
- "alt_troll_ruf_1.wav": {
-  "text": "a large troll grunting",
-  "ziel": [
-   "Grunt",
-   "Groan",
-   "Roar",
-   "Animal",
-   "Growling"
-  ]
- },
- "neu_troll_ruf_2.wav": {
-  "text": "a large troll grunting",
-  "ziel": [
-   "Grunt",
-   "Groan",
-   "Roar",
-   "Animal",
-   "Growling"
-  ]
- },
- "alt_troll_ruf_2.wav": {
-  "text": "a large troll grunting",
-  "ziel": [
-   "Grunt",
-   "Groan",
-   "Roar",
-   "Animal",
-   "Growling"
-  ]
- },
- "neu_troll_ruf_3.wav": {
-  "text": "a large troll grunting",
-  "ziel": [
-   "Grunt",
-   "Groan",
-   "Roar",
-   "Animal",
-   "Growling"
-  ]
- },
- "alt_troll_ruf_3.wav": {
-  "text": "a large troll grunting",
-  "ziel": [
-   "Grunt",
-   "Groan",
-   "Roar",
-   "Animal",
-   "Growling"
-  ]
- },
- "neu_troll_ruf_4.wav": {
-  "text": "a large troll grunting",
-  "ziel": [
-   "Grunt",
-   "Groan",
-   "Roar",
-   "Animal",
-   "Growling"
-  ]
- },
- "alt_troll_ruf_4.wav": {
-  "text": "a large troll grunting",
-  "ziel": [
-   "Grunt",
-   "Groan",
-   "Roar",
-   "Animal",
-   "Growling"
-  ]
- },
- "neu_troll_ruf_5.wav": {
-  "text": "a large troll grunting",
-  "ziel": [
-   "Grunt",
-   "Groan",
-   "Roar",
-   "Animal",
-   "Growling"
-  ]
- },
- "neu_troll_schmerz_1.wav": {
-  "text": "a large troll grunting in pain",
-  "ziel": [
-   "Grunt",
-   "Groan",
-   "Roar",
-   "Animal",
-   "Growling"
-  ]
- },
- "alt_troll_schmerz_1.wav": {
-  "text": "a large troll grunting in pain",
-  "ziel": [
-   "Grunt",
-   "Groan",
-   "Roar",
-   "Animal",
-   "Growling"
-  ]
- },
- "neu_troll_schmerz_2.wav": {
-  "text": "a large troll grunting in pain",
-  "ziel": [
-   "Grunt",
-   "Groan",
-   "Roar",
-   "Animal",
-   "Growling"
-  ]
- },
- "alt_troll_schmerz_2.wav": {
-  "text": "a large troll grunting in pain",
-  "ziel": [
-   "Grunt",
-   "Groan",
-   "Roar",
-   "Animal",
-   "Growling"
-  ]
- },
- "neu_troll_schmerz_3.wav": {
-  "text": "a large troll grunting in pain",
-  "ziel": [
-   "Grunt",
-   "Groan",
-   "Roar",
-   "Animal",
-   "Growling"
-  ]
- },
- "alt_troll_schmerz_3.wav": {
-  "text": "a large troll grunting in pain",
-  "ziel": [
-   "Grunt",
-   "Groan",
-   "Roar",
-   "Animal",
-   "Growling"
-  ]
- },
- "neu_troll_schmerz_4.wav": {
-  "text": "a large troll grunting in pain",
-  "ziel": [
-   "Grunt",
-   "Groan",
-   "Roar",
-   "Animal",
-   "Growling"
-  ]
- },
- "alt_troll_schmerz_4.wav": {
-  "text": "a large troll grunting in pain",
-  "ziel": [
-   "Grunt",
-   "Groan",
-   "Roar",
-   "Animal",
-   "Growling"
-  ]
- },
- "neu_troll_schmerz_5.wav": {
-  "text": "a large troll grunting in pain",
-  "ziel": [
-   "Grunt",
-   "Groan",
-   "Roar",
-   "Animal",
-   "Growling"
-  ]
- },
- "neu_troll_tod_1.wav": {
-  "text": "a large troll dying with a long groan",
-  "ziel": [
-   "Grunt",
-   "Groan",
-   "Roar",
-   "Animal",
-   "Growling"
-  ]
- },
- "alt_troll_tod_1.wav": {
-  "text": "a large troll dying with a long groan",
-  "ziel": [
-   "Grunt",
-   "Groan",
-   "Roar",
-   "Animal",
-   "Growling"
-  ]
- },
- "neu_troll_tod_2.wav": {
-  "text": "a large troll dying with a long groan",
-  "ziel": [
-   "Grunt",
-   "Groan",
-   "Roar",
-   "Animal",
-   "Growling"
-  ]
- },
- "alt_troll_tod_2.wav": {
-  "text": "a large troll dying with a long groan",
-  "ziel": [
-   "Grunt",
-   "Groan",
-   "Roar",
-   "Animal",
-   "Growling"
-  ]
- },
- "neu_werwolf_knurren_1.wav": {
-  "text": "a large wolf growling",
-  "ziel": [
-   "Growling",
-   "Roar",
-   "Dog",
-   "Canidae, dogs, wolves",
-   "Snarl",
-   "Animal"
+   "Hiss",
+   "Insect",
+   "Clicking",
+   "Rattle"
   ],
-  "vorbild": "v_knurr_gross.wav"
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
  },
- "alt_werwolf_knurren_1.wav": {
-  "text": "a large wolf growling",
+ "web_weaver_death1.ogg": {
+  "text": "a spider dying",
   "ziel": [
-   "Growling",
-   "Roar",
-   "Dog",
-   "Canidae, dogs, wolves",
-   "Snarl",
-   "Animal"
+   "Hiss",
+   "Insect",
+   "Clicking",
+   "Rattle"
   ],
-  "vorbild": "v_knurr_gross.wav"
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
  },
- "neu_werwolf_knurren_2.wav": {
-  "text": "a large wolf growling",
+ "web_weaver_step1.ogg": {
+  "text": "spider legs tapping",
   "ziel": [
-   "Growling",
-   "Roar",
-   "Dog",
-   "Canidae, dogs, wolves",
-   "Snarl",
-   "Animal"
+   "Hiss",
+   "Insect",
+   "Clicking",
+   "Rattle",
+   "Walk, footsteps"
   ],
-  "vorbild": "v_knurr_gross.wav"
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
  },
- "alt_werwolf_knurren_2.wav": {
-  "text": "a large wolf growling",
+ "spider_knight_ambient1.ogg": {
+  "text": "a giant spider hissing and rasping",
   "ziel": [
-   "Growling",
-   "Roar",
-   "Dog",
-   "Canidae, dogs, wolves",
-   "Snarl",
-   "Animal"
+   "Hiss",
+   "Insect",
+   "Clicking",
+   "Rattle"
   ],
-  "vorbild": "v_knurr_gross.wav"
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
  },
- "neu_werwolf_knurren_3.wav": {
-  "text": "a large wolf growling",
+ "spider_knight_ambient2.ogg": {
+  "text": "a giant spider hissing and rasping",
   "ziel": [
-   "Growling",
-   "Roar",
-   "Dog",
-   "Canidae, dogs, wolves",
-   "Snarl",
-   "Animal"
+   "Hiss",
+   "Insect",
+   "Clicking",
+   "Rattle"
   ],
-  "vorbild": "v_knurr_gross.wav"
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
  },
- "alt_werwolf_knurren_3.wav": {
-  "text": "a large wolf growling",
+ "spider_knight_hurt1.ogg": {
+  "text": "a giant spider screeching in pain",
   "ziel": [
-   "Growling",
-   "Roar",
-   "Dog",
-   "Canidae, dogs, wolves",
-   "Snarl",
-   "Animal"
+   "Hiss",
+   "Insect",
+   "Clicking",
+   "Rattle"
   ],
-  "vorbild": "v_knurr_gross.wav"
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
  },
- "neu_werwolf_knurren_4.wav": {
-  "text": "a large wolf growling",
+ "spider_knight_death1.ogg": {
+  "text": "a giant spider dying",
   "ziel": [
-   "Growling",
-   "Roar",
-   "Dog",
-   "Canidae, dogs, wolves",
-   "Snarl",
-   "Animal"
+   "Hiss",
+   "Insect",
+   "Clicking",
+   "Rattle"
   ],
-  "vorbild": "v_knurr_gross.wav"
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
  },
- "fauchen0.wav": {
-  "text": "a large wolf snarling",
+ "spider_knight_step1.ogg": {
+  "text": "a giant spider walking with many legs",
   "ziel": [
-   "Growling",
-   "Roar",
-   "Dog",
-   "Canidae, dogs, wolves",
-   "Snarl",
-   "Animal"
+   "Hiss",
+   "Insect",
+   "Clicking",
+   "Rattle",
+   "Walk, footsteps"
   ],
-  "vorbild": "v_knurr_wuetend.wav"
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
  },
- "fauchen1.wav": {
-  "text": "a large wolf snarling",
+ "brood_mother_ambient1.ogg": {
+  "text": "a huge spider hissing and rasping",
   "ziel": [
-   "Growling",
-   "Roar",
-   "Dog",
-   "Canidae, dogs, wolves",
-   "Snarl",
-   "Animal"
+   "Hiss",
+   "Insect",
+   "Clicking",
+   "Rattle"
   ],
-  "vorbild": "v_knurr_wuetend.wav"
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "brood_mother_ambient2.ogg": {
+  "text": "a huge spider hissing and rasping",
+  "ziel": [
+   "Hiss",
+   "Insect",
+   "Clicking",
+   "Rattle"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "brood_mother_hurt1.ogg": {
+  "text": "a huge spider screeching in pain",
+  "ziel": [
+   "Hiss",
+   "Insect",
+   "Clicking",
+   "Rattle"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "brood_mother_death1.ogg": {
+  "text": "a huge spider dying",
+  "ziel": [
+   "Hiss",
+   "Insect",
+   "Clicking",
+   "Rattle"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "brood_mother_step1.ogg": {
+  "text": "a huge spider walking with many legs",
+  "ziel": [
+   "Hiss",
+   "Insect",
+   "Clicking",
+   "Rattle",
+   "Walk, footsteps"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "spider_queen_ambient1.ogg": {
+  "text": "an enormous spider hissing and rasping",
+  "ziel": [
+   "Hiss",
+   "Insect",
+   "Clicking",
+   "Rattle"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "spider_queen_ambient2.ogg": {
+  "text": "an enormous spider hissing and rasping",
+  "ziel": [
+   "Hiss",
+   "Insect",
+   "Clicking",
+   "Rattle"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "spider_queen_hurt1.ogg": {
+  "text": "an enormous spider screeching",
+  "ziel": [
+   "Hiss",
+   "Insect",
+   "Clicking",
+   "Rattle"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "spider_queen_death1.ogg": {
+  "text": "an enormous spider dying",
+  "ziel": [
+   "Hiss",
+   "Insect",
+   "Clicking",
+   "Rattle"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "spider_queen_step1.ogg": {
+  "text": "an enormous spider walking",
+  "ziel": [
+   "Hiss",
+   "Insect",
+   "Clicking",
+   "Rattle",
+   "Walk, footsteps"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "crypt_king_ambient1.ogg": {
+  "text": "an undead skeleton king breathing with a hollow rasp, bones rattling",
+  "ziel": [
+   "Rattle",
+   "Clatter",
+   "Wood block",
+   "Breathing",
+   "Wheeze",
+   "Groan"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "crypt_king_ambient2.ogg": {
+  "text": "an undead skeleton king breathing with a hollow rasp, bones rattling",
+  "ziel": [
+   "Rattle",
+   "Clatter",
+   "Wood block",
+   "Breathing",
+   "Wheeze",
+   "Groan"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "crypt_king_hurt1.ogg": {
+  "text": "a skeleton being hit, bones clattering",
+  "ziel": [
+   "Rattle",
+   "Clatter",
+   "Wood block",
+   "Breathing",
+   "Wheeze",
+   "Groan"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "crypt_king_death1.ogg": {
+  "text": "a skeleton collapsing into a pile of bones",
+  "ziel": [
+   "Rattle",
+   "Clatter",
+   "Wood block",
+   "Breathing",
+   "Wheeze",
+   "Groan"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "crypt_king_step1.ogg": {
+  "text": "a skeleton walking on stone",
+  "ziel": [
+   "Rattle",
+   "Clatter",
+   "Wood block",
+   "Breathing",
+   "Wheeze",
+   "Groan",
+   "Walk, footsteps"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "chain_lord_ambient1.ogg": {
+  "text": "chains rattling and a deep undead rasp",
+  "ziel": [
+   "Rattle",
+   "Clatter",
+   "Wood block",
+   "Breathing",
+   "Wheeze",
+   "Groan",
+   "Chink, clink"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "chain_lord_ambient2.ogg": {
+  "text": "chains rattling and a deep undead rasp",
+  "ziel": [
+   "Rattle",
+   "Clatter",
+   "Wood block",
+   "Breathing",
+   "Wheeze",
+   "Groan",
+   "Chink, clink"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "chain_lord_hurt1.ogg": {
+  "text": "chains clattering and an undead groan",
+  "ziel": [
+   "Rattle",
+   "Clatter",
+   "Wood block",
+   "Breathing",
+   "Wheeze",
+   "Groan",
+   "Chink, clink"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "chain_lord_death1.ogg": {
+  "text": "a skeleton in chains collapsing",
+  "ziel": [
+   "Rattle",
+   "Clatter",
+   "Wood block",
+   "Breathing",
+   "Wheeze",
+   "Groan",
+   "Chink, clink"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "chain_lord_step1.ogg": {
+  "text": "a skeleton in chains walking",
+  "ziel": [
+   "Rattle",
+   "Clatter",
+   "Wood block",
+   "Breathing",
+   "Wheeze",
+   "Groan",
+   "Chink, clink",
+   "Walk, footsteps"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "grave_warden_ambient1.ogg": {
+  "text": "a stone guardian grinding and rumbling",
+  "ziel": [
+   "Rattle",
+   "Clatter",
+   "Wood block",
+   "Breathing",
+   "Wheeze",
+   "Groan"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "grave_warden_ambient2.ogg": {
+  "text": "a stone guardian grinding and rumbling",
+  "ziel": [
+   "Rattle",
+   "Clatter",
+   "Wood block",
+   "Breathing",
+   "Wheeze",
+   "Groan"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "grave_warden_hurt1.ogg": {
+  "text": "stone cracking",
+  "ziel": [
+   "Rattle",
+   "Clatter",
+   "Wood block",
+   "Breathing",
+   "Wheeze",
+   "Groan"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "grave_warden_death1.ogg": {
+  "text": "a stone skeleton collapsing",
+  "ziel": [
+   "Rattle",
+   "Clatter",
+   "Wood block",
+   "Breathing",
+   "Wheeze",
+   "Groan"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "grave_warden_step1.ogg": {
+  "text": "heavy stone footsteps",
+  "ziel": [
+   "Rattle",
+   "Clatter",
+   "Wood block",
+   "Breathing",
+   "Wheeze",
+   "Groan",
+   "Walk, footsteps"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "bone_caller_ambient1.ogg": {
+  "text": "an undead necromancer whispering",
+  "ziel": [
+   "Rattle",
+   "Clatter",
+   "Wood block",
+   "Breathing",
+   "Wheeze",
+   "Groan",
+   "Whispering"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "bone_caller_ambient2.ogg": {
+  "text": "an undead necromancer whispering",
+  "ziel": [
+   "Rattle",
+   "Clatter",
+   "Wood block",
+   "Breathing",
+   "Wheeze",
+   "Groan",
+   "Whispering"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "bone_caller_hurt1.ogg": {
+  "text": "a skeleton being hit",
+  "ziel": [
+   "Rattle",
+   "Clatter",
+   "Wood block",
+   "Breathing",
+   "Wheeze",
+   "Groan",
+   "Whispering"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "bone_caller_death1.ogg": {
+  "text": "a skeleton collapsing into bones",
+  "ziel": [
+   "Rattle",
+   "Clatter",
+   "Wood block",
+   "Breathing",
+   "Wheeze",
+   "Groan",
+   "Whispering"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "bone_caller_step1.ogg": {
+  "text": "a skeleton walking",
+  "ziel": [
+   "Rattle",
+   "Clatter",
+   "Wood block",
+   "Breathing",
+   "Wheeze",
+   "Groan",
+   "Whispering",
+   "Walk, footsteps"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "crypt_crawler_ambient1.ogg": {
+  "text": "a ghoul gurgling and groaning",
+  "ziel": [
+   "Groan",
+   "Growling",
+   "Gurgling",
+   "Grunt"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "crypt_crawler_ambient2.ogg": {
+  "text": "a ghoul gurgling and groaning",
+  "ziel": [
+   "Groan",
+   "Growling",
+   "Gurgling",
+   "Grunt"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "crypt_crawler_hurt1.ogg": {
+  "text": "a ghoul snarling in pain",
+  "ziel": [
+   "Groan",
+   "Growling",
+   "Gurgling",
+   "Grunt"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "crypt_crawler_death1.ogg": {
+  "text": "a ghoul dying with a gurgle",
+  "ziel": [
+   "Groan",
+   "Growling",
+   "Gurgling",
+   "Grunt"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "crypt_crawler_step1.ogg": {
+  "text": "something dragging itself over stone",
+  "ziel": [
+   "Groan",
+   "Growling",
+   "Gurgling",
+   "Grunt",
+   "Walk, footsteps"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "thorn_wight_ambient1.ogg": {
+  "text": "a wooden creature creaking",
+  "ziel": [
+   "Creak",
+   "Crack",
+   "Wood",
+   "Rustle"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "thorn_wight_ambient2.ogg": {
+  "text": "a wooden creature creaking",
+  "ziel": [
+   "Creak",
+   "Crack",
+   "Wood",
+   "Rustle"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "thorn_wight_hurt1.ogg": {
+  "text": "wood cracking",
+  "ziel": [
+   "Creak",
+   "Crack",
+   "Wood",
+   "Rustle"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "thorn_wight_death1.ogg": {
+  "text": "branches snapping and falling",
+  "ziel": [
+   "Creak",
+   "Crack",
+   "Wood",
+   "Rustle"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "thorn_wight_step1.ogg": {
+  "text": "wooden footsteps",
+  "ziel": [
+   "Creak",
+   "Crack",
+   "Wood",
+   "Rustle",
+   "Walk, footsteps"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "mycelium_mother_ambient1.ogg": {
+  "text": "a huge fungus breathing and puffing spores",
+  "ziel": [
+   "Squish",
+   "Breathing",
+   "Gurgling"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "mycelium_mother_ambient2.ogg": {
+  "text": "a huge fungus breathing and puffing spores",
+  "ziel": [
+   "Squish",
+   "Breathing",
+   "Gurgling"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "mycelium_mother_hurt1.ogg": {
+  "text": "a squishy fungus being torn",
+  "ziel": [
+   "Squish",
+   "Breathing",
+   "Gurgling"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "mycelium_mother_death1.ogg": {
+  "text": "a giant mushroom collapsing",
+  "ziel": [
+   "Squish",
+   "Breathing",
+   "Gurgling"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "mycelium_mother_step1.ogg": {
+  "text": "a squishy footstep",
+  "ziel": [
+   "Squish",
+   "Breathing",
+   "Gurgling",
+   "Walk, footsteps"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "fungal_colossus_ambient1.ogg": {
+  "text": "a giant fungal monster groaning",
+  "ziel": [
+   "Groan",
+   "Squish",
+   "Creak"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "fungal_colossus_ambient2.ogg": {
+  "text": "a giant fungal monster groaning",
+  "ziel": [
+   "Groan",
+   "Squish",
+   "Creak"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "fungal_colossus_hurt1.ogg": {
+  "text": "a squishy fungus being torn",
+  "ziel": [
+   "Groan",
+   "Squish",
+   "Creak"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "fungal_colossus_death1.ogg": {
+  "text": "a giant mushroom monster collapsing",
+  "ziel": [
+   "Groan",
+   "Squish",
+   "Creak"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "fungal_colossus_step1.ogg": {
+  "text": "a heavy squishy footstep",
+  "ziel": [
+   "Groan",
+   "Squish",
+   "Creak",
+   "Walk, footsteps"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "shroom_walker_ambient1.ogg": {
+  "text": "a mushroom creature squeaking",
+  "ziel": [
+   "Squeak",
+   "Squish",
+   "Creak"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "shroom_walker_ambient2.ogg": {
+  "text": "a mushroom creature squeaking",
+  "ziel": [
+   "Squeak",
+   "Squish",
+   "Creak"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "shroom_walker_hurt1.ogg": {
+  "text": "a squishy fungus being torn",
+  "ziel": [
+   "Squeak",
+   "Squish",
+   "Creak"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "shroom_walker_death1.ogg": {
+  "text": "a mushroom creature collapsing",
+  "ziel": [
+   "Squeak",
+   "Squish",
+   "Creak"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "shroom_walker_step1.ogg": {
+  "text": "a squishy footstep",
+  "ziel": [
+   "Squeak",
+   "Squish",
+   "Creak",
+   "Walk, footsteps"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "spore_puffer_ambient1.ogg": {
+  "text": "a puffball releasing puffs of spores",
+  "ziel": [
+   "Squish",
+   "Puff",
+   "Hiss"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "spore_puffer_ambient2.ogg": {
+  "text": "a puffball releasing puffs of spores",
+  "ziel": [
+   "Squish",
+   "Puff",
+   "Hiss"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "spore_puffer_hurt1.ogg": {
+  "text": "air hissing out of a puffball",
+  "ziel": [
+   "Squish",
+   "Puff",
+   "Hiss"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "spore_puffer_death1.ogg": {
+  "text": "a puffball bursting",
+  "ziel": [
+   "Squish",
+   "Puff",
+   "Hiss"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "spore_puffer_step1.ogg": {
+  "text": "a tiny squishy hop",
+  "ziel": [
+   "Squish",
+   "Puff",
+   "Hiss",
+   "Walk, footsteps"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "gear_roller_ambient1.ogg": {
+  "text": "clockwork gears ticking",
+  "ziel": [
+   "Tick",
+   "Tick-tock",
+   "Ratchet, pawl",
+   "Clock",
+   "Mechanisms",
+   "Gears"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "gear_roller_ambient2.ogg": {
+  "text": "clockwork gears ticking",
+  "ziel": [
+   "Tick",
+   "Tick-tock",
+   "Ratchet, pawl",
+   "Clock",
+   "Mechanisms",
+   "Gears"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "gear_roller_hurt1.ogg": {
+  "text": "metal clanging and a spring boinging",
+  "ziel": [
+   "Tick",
+   "Tick-tock",
+   "Ratchet, pawl",
+   "Clock",
+   "Mechanisms",
+   "Gears"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "gear_roller_death1.ogg": {
+  "text": "a clockwork machine winding down and falling apart",
+  "ziel": [
+   "Tick",
+   "Tick-tock",
+   "Ratchet, pawl",
+   "Clock",
+   "Mechanisms",
+   "Gears"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "gear_roller_step1.ogg": {
+  "text": "a clockwork machine rolling",
+  "ziel": [
+   "Tick",
+   "Tick-tock",
+   "Ratchet, pawl",
+   "Clock",
+   "Mechanisms",
+   "Gears",
+   "Walk, footsteps"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "clockwork_soldier_ambient1.ogg": {
+  "text": "a wind-up toy soldier ratcheting and ticking",
+  "ziel": [
+   "Tick",
+   "Tick-tock",
+   "Ratchet, pawl",
+   "Clock",
+   "Mechanisms"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "clockwork_soldier_ambient2.ogg": {
+  "text": "a wind-up toy soldier ratcheting and ticking",
+  "ziel": [
+   "Tick",
+   "Tick-tock",
+   "Ratchet, pawl",
+   "Clock",
+   "Mechanisms"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "clockwork_soldier_hurt1.ogg": {
+  "text": "metal clanging and a spring boinging",
+  "ziel": [
+   "Tick",
+   "Tick-tock",
+   "Ratchet, pawl",
+   "Clock",
+   "Mechanisms"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "clockwork_soldier_death1.ogg": {
+  "text": "a wind-up toy winding down and falling apart",
+  "ziel": [
+   "Tick",
+   "Tick-tock",
+   "Ratchet, pawl",
+   "Clock",
+   "Mechanisms"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "clockwork_soldier_step1.ogg": {
+  "text": "metal footsteps",
+  "ziel": [
+   "Tick",
+   "Tick-tock",
+   "Ratchet, pawl",
+   "Clock",
+   "Mechanisms",
+   "Walk, footsteps"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "brass_sentinel_ambient1.ogg": {
+  "text": "a large brass machine whirring and ticking",
+  "ziel": [
+   "Tick",
+   "Tick-tock",
+   "Mechanisms",
+   "Gears",
+   "Clang"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "brass_sentinel_ambient2.ogg": {
+  "text": "a large brass machine whirring and ticking",
+  "ziel": [
+   "Tick",
+   "Tick-tock",
+   "Mechanisms",
+   "Gears",
+   "Clang"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "brass_sentinel_hurt1.ogg": {
+  "text": "a large metal bell-like clang",
+  "ziel": [
+   "Tick",
+   "Tick-tock",
+   "Mechanisms",
+   "Gears",
+   "Clang"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "brass_sentinel_death1.ogg": {
+  "text": "a large machine falling apart",
+  "ziel": [
+   "Tick",
+   "Tick-tock",
+   "Mechanisms",
+   "Gears",
+   "Clang"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "brass_sentinel_step1.ogg": {
+  "text": "heavy metal footsteps",
+  "ziel": [
+   "Tick",
+   "Tick-tock",
+   "Mechanisms",
+   "Gears",
+   "Clang",
+   "Walk, footsteps"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "slag_golem_ambient1.ogg": {
+  "text": "molten lava bubbling and hissing",
+  "ziel": [
+   "Boiling",
+   "Sizzle",
+   "Hiss",
+   "Crack"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "slag_golem_ambient2.ogg": {
+  "text": "molten lava bubbling and hissing",
+  "ziel": [
+   "Boiling",
+   "Sizzle",
+   "Hiss",
+   "Crack"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "slag_golem_hurt1.ogg": {
+  "text": "rock cracking and steam hissing",
+  "ziel": [
+   "Boiling",
+   "Sizzle",
+   "Hiss",
+   "Crack"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "slag_golem_death1.ogg": {
+  "text": "a rock golem crumbling",
+  "ziel": [
+   "Boiling",
+   "Sizzle",
+   "Hiss",
+   "Crack"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "slag_golem_step1.ogg": {
+  "text": "heavy stone footsteps",
+  "ziel": [
+   "Boiling",
+   "Sizzle",
+   "Hiss",
+   "Crack",
+   "Walk, footsteps"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "rune_warden_ambient1.ogg": {
+  "text": "a stone golem humming with magic",
+  "ziel": [
+   "Hum",
+   "Crack",
+   "Rumble"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "rune_warden_ambient2.ogg": {
+  "text": "a stone golem humming with magic",
+  "ziel": [
+   "Hum",
+   "Crack",
+   "Rumble"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "rune_warden_hurt1.ogg": {
+  "text": "rock cracking",
+  "ziel": [
+   "Hum",
+   "Crack",
+   "Rumble"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "rune_warden_death1.ogg": {
+  "text": "a stone golem crumbling",
+  "ziel": [
+   "Hum",
+   "Crack",
+   "Rumble"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "rune_warden_step1.ogg": {
+  "text": "heavy stone footsteps",
+  "ziel": [
+   "Hum",
+   "Crack",
+   "Rumble",
+   "Walk, footsteps"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "hammer_thrall_ambient1.ogg": {
+  "text": "a brute grunting",
+  "ziel": [
+   "Grunt",
+   "Groan"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "hammer_thrall_ambient2.ogg": {
+  "text": "a brute grunting",
+  "ziel": [
+   "Grunt",
+   "Groan"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "hammer_thrall_hurt1.ogg": {
+  "text": "a brute grunting in pain",
+  "ziel": [
+   "Grunt",
+   "Groan"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "hammer_thrall_death1.ogg": {
+  "text": "a brute dying with a groan",
+  "ziel": [
+   "Grunt",
+   "Groan"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "hammer_thrall_step1.ogg": {
+  "text": "heavy boots with a chain",
+  "ziel": [
+   "Grunt",
+   "Groan",
+   "Walk, footsteps"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "gorrak_ambient1.ogg": {
+  "text": "a huge jailer grunting, keys jingling",
+  "ziel": [
+   "Grunt",
+   "Groan",
+   "Keys jangling"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "gorrak_ambient2.ogg": {
+  "text": "a huge jailer grunting, keys jingling",
+  "ziel": [
+   "Grunt",
+   "Groan",
+   "Keys jangling"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "gorrak_hurt1.ogg": {
+  "text": "a huge brute grunting in pain",
+  "ziel": [
+   "Grunt",
+   "Groan",
+   "Keys jangling"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "gorrak_death1.ogg": {
+  "text": "a huge brute dying with a groan",
+  "ziel": [
+   "Grunt",
+   "Groan",
+   "Keys jangling"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "gorrak_step1.ogg": {
+  "text": "heavy boots stomping",
+  "ziel": [
+   "Grunt",
+   "Groan",
+   "Keys jangling",
+   "Walk, footsteps"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "dungeon_master_ambient1.ogg": {
+  "text": "a man laughing",
+  "ziel": [
+   "Chuckle, chortle",
+   "Laughter",
+   "Male speech, man speaking",
+   "Grunt",
+   "Groan",
+   "Humming"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "dungeon_master_ambient2.ogg": {
+  "text": "a man humming with amusement",
+  "ziel": [
+   "Chuckle, chortle",
+   "Laughter",
+   "Male speech, man speaking",
+   "Grunt",
+   "Groan",
+   "Humming"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "dungeon_master_ambient3.ogg": {
+  "text": "dice rolling on a wooden table",
+  "ziel": [
+   "Chuckle, chortle",
+   "Laughter",
+   "Male speech, man speaking",
+   "Grunt",
+   "Groan",
+   "Humming"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "dungeon_master_hurt1.ogg": {
+  "text": "a man grunting in pain",
+  "ziel": [
+   "Chuckle, chortle",
+   "Laughter",
+   "Male speech, man speaking",
+   "Grunt",
+   "Groan",
+   "Humming"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "dungeon_master_death1.ogg": {
+  "text": "a man dying with a long groan",
+  "ziel": [
+   "Chuckle, chortle",
+   "Laughter",
+   "Male speech, man speaking",
+   "Grunt",
+   "Groan",
+   "Humming"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
+ },
+ "dungeon_master_step1.ogg": {
+  "text": "footsteps",
+  "ziel": [
+   "Chuckle, chortle",
+   "Laughter",
+   "Male speech, man speaking",
+   "Grunt",
+   "Groan",
+   "Humming",
+   "Walk, footsteps"
+  ],
+  "gegen": [
+   "radio static",
+   "white noise",
+   "a vacuum cleaner",
+   "a synthesizer",
+   "rain falling",
+   "a video game sound effect"
+  ]
  }
 }
