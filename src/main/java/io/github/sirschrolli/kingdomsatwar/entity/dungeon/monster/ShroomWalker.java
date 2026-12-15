@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster;
 
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -115,26 +116,26 @@ public class ShroomWalker extends DungeonMonster {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.FUNGUS_STEP;
+        return ModSounds.SHROOM_WALKER.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.NYLIUM_HIT;
+        return ModSounds.SHROOM_WALKER.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.WART_BLOCK_BREAK;
+        return ModSounds.SHROOM_WALKER.death().get();
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.6f + this.random.nextFloat() * 0.1f;
+        return 0.95f + this.random.nextFloat() * 0.1f;
     }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEvents.FUNGUS_STEP, 0.6f, 0.7f);
+        this.playSound(ModSounds.SHROOM_WALKER.step().get(), 0.5f, 1.0f);
     }
 }

@@ -115,7 +115,7 @@ public class ClockworkSoldier extends DungeonMonster {
                 }
             }
         }
-        this.playSound(SoundEvents.COPPER_GOLEM_SPIN, 1.4f, 1.1f);
+        this.playSound(ModSounds.CLOCKWORK_SOLDIER.ambient().get(), 1.4f, 1.15f);
         this.playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.0f, 0.8f);
     }
 
@@ -165,26 +165,26 @@ public class ClockworkSoldier extends DungeonMonster {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.COPPER_GOLEM_STEP;
+        return ModSounds.CLOCKWORK_SOLDIER.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.COPPER_GOLEM_HURT;
+        return ModSounds.CLOCKWORK_SOLDIER.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.COPPER_GOLEM_DEATH;
+        return ModSounds.CLOCKWORK_SOLDIER.death().get();
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.8f + this.random.nextFloat() * 0.1f;
+        return 0.95f + this.random.nextFloat() * 0.1f;
     }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEvents.COPPER_GOLEM_STEP, 0.5f, 0.9f);
+        this.playSound(ModSounds.CLOCKWORK_SOLDIER.step().get(), 0.5f, 1.0f);
     }
 }

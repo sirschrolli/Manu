@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster;
 
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -99,7 +100,7 @@ public class CryptCrawler extends DungeonMonster {
         this.setDeltaMovement(dir.scale(Math.min(1.3, 0.4 + d * 0.13)).add(0.0, 0.42 + Math.max(0.0, to.y) * 0.08, 0.0));
         this.needsSync = true;
         this.leapTicks = 20;
-        this.playSound(SoundEvents.SPIDER_AMBIENT, 1.4f, 0.5f);
+        this.playSound(ModSounds.CRYPT_CRAWLER.hurt().get(), 1.4f, 0.85f);
     }
 
     @Override
@@ -110,31 +111,31 @@ public class CryptCrawler extends DungeonMonster {
 
     @Override
     protected void onSkillStart(int index, LivingEntity target) {
-        this.playSound(SoundEvents.ZOMBIE_AMBIENT, 1.2f, 1.5f);
+        this.playSound(ModSounds.CRYPT_CRAWLER.ambient().get(), 1.2f, 1.1f);
     }
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.ZOMBIE_AMBIENT;
+        return ModSounds.CRYPT_CRAWLER.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.ZOMBIE_HURT;
+        return ModSounds.CRYPT_CRAWLER.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.ZOMBIE_DEATH;
+        return ModSounds.CRYPT_CRAWLER.death().get();
     }
 
     @Override
     public float getVoicePitch() {
-        return 1.35f + this.random.nextFloat() * 0.15f;
+        return 0.95f + this.random.nextFloat() * 0.12f;
     }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEvents.SPIDER_STEP, 0.35f, 0.8f);
+        this.playSound(ModSounds.CRYPT_CRAWLER.step().get(), 0.5f, 1.0f);
     }
 }

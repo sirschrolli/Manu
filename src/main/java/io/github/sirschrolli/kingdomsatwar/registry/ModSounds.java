@@ -805,9 +805,53 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> GHOST_HOUND_HURT = register("entity.ghost_hound.hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> GHOST_HOUND_DEATH = register("entity.ghost_hound.death");
 
+    // ---------------------------------------------------------------- Eigene Stimmen (4.0.2): die Wesen der Dungeons und Kerker
+    // je Wesen Ruhe, Schmerz, Tod und Schritt (tools/audio/dungeon_voices.py) – bis 4.0.1 Klänge von Minecraft
+    public static final Voice SPIDERLING = voice("spiderling");
+    public static final Voice WEB_WEAVER = voice("web_weaver");
+    public static final Voice SPIDER_KNIGHT = voice("spider_knight");
+    public static final Voice BROOD_MOTHER = voice("brood_mother");
+    public static final Voice SPIDER_QUEEN = voice("spider_queen");
+    public static final Voice CRYPT_KING = voice("crypt_king");
+    public static final Voice CHAIN_LORD = voice("chain_lord");
+    public static final Voice GRAVE_WARDEN = voice("grave_warden");
+    public static final Voice BONE_CALLER = voice("bone_caller");
+    public static final Voice CRYPT_CRAWLER = voice("crypt_crawler");
+    public static final Voice THORN_WIGHT = voice("thorn_wight");
+    public static final Voice MYCELIUM_MOTHER = voice("mycelium_mother");
+    public static final Voice FUNGAL_COLOSSUS = voice("fungal_colossus");
+    public static final Voice SHROOM_WALKER = voice("shroom_walker");
+    public static final Voice SPORE_PUFFER = voice("spore_puffer");
+    public static final Voice GEAR_ROLLER = voice("gear_roller");
+    public static final Voice CLOCKWORK_SOLDIER = voice("clockwork_soldier");
+    public static final Voice BRASS_SENTINEL = voice("brass_sentinel");
+    public static final Voice SLAG_GOLEM = voice("slag_golem");
+    public static final Voice RUNE_WARDEN = voice("rune_warden");
+    public static final Voice HAMMER_THRALL = voice("hammer_thrall");
+    public static final Voice GORRAK = voice("gorrak");
+    public static final Voice DUNGEON_MASTER = voice("dungeon_master", false);   // ein Mensch: seine Schritte klingen nach dem Boden
+    public static final DeferredHolder<SoundEvent, SoundEvent> DUNGEON_MASTER_LAUGH = register("entity.dungeon_master.laugh");
+
     private ModSounds() {}
 
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUNDS.register(name, id -> SoundEvent.createVariableRangeEvent(id));
+    }
+
+    /**
+     * Die Laute eines Wesens: „entity.&lt;name&gt;.ambient“, „.hurt“, „.death“ und – außer bei Menschen, deren Schritte nach dem
+     * Boden klingen – „.step“ (seit 4.0.2).
+     */
+    public record Voice(String name, DeferredHolder<SoundEvent, SoundEvent> ambient, DeferredHolder<SoundEvent, SoundEvent> hurt,
+                        DeferredHolder<SoundEvent, SoundEvent> death, DeferredHolder<SoundEvent, SoundEvent> step) {
+    }
+
+    private static Voice voice(String name) {
+        return voice(name, true);
+    }
+
+    private static Voice voice(String name, boolean steps) {
+        String p = "entity." + name + ".";
+        return new Voice(name, register(p + "ambient"), register(p + "hurt"), register(p + "death"), steps ? register(p + "step") : null);
     }
 }

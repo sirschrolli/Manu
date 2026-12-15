@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.miniboss;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.Boneman;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import io.github.sirschrolli.kingdomsatwar.registry.ShadowItems;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
@@ -251,32 +252,37 @@ public class CryptKingEntity extends AbstractSkeleton implements MiniBoss {
 
     @Override
     protected SoundEvent getStepSound() {
-        return SoundEvents.SKELETON_STEP;
+        return ModSounds.CRYPT_KING.step().get();
+    }
+
+    @Override
+    protected void playStepSound(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        this.playSound(this.getStepSound(), 0.6f, 1.0f);
     }
 
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        return this.isAwake() ? SoundEvents.SKELETON_AMBIENT : null;
+        return this.isAwake() ? ModSounds.CRYPT_KING.ambient().get() : null;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.SKELETON_HURT;
+        return ModSounds.CRYPT_KING.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.SKELETON_DEATH;
+        return ModSounds.CRYPT_KING.death().get();
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.55f + this.random.nextFloat() * 0.08f;
+        return 0.94f + this.random.nextFloat() * 0.08f;
     }
 
     @Override
     public void onWake(ServerLevel level, @Nullable LivingEntity cause) {
-        this.core.sound(SoundEvents.SKELETON_AMBIENT, 2.5f, 0.4f);
+        this.core.sound(ModSounds.CRYPT_KING.ambient().get(), 2.5f, 0.85f);
         this.core.sound(SoundEvents.SOUL_ESCAPE.value(), 2.0f, 0.6f);
         level.sendParticles(ParticleTypes.SOUL, this.getX(), this.getY(0.6), this.getZ(), 30, 0.6, 1.0, 0.6, 0.04);
         level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, this.getX(), this.getY(0.3), this.getZ(), 40, 1.2, 0.2, 1.2, 0.02);
@@ -329,7 +335,7 @@ public class CryptKingEntity extends AbstractSkeleton implements MiniBoss {
             CryptKingEntity king = CryptKingEntity.this;
             king.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
             king.core.sound(SoundEvents.EVOKER_PREPARE_SUMMON, 1.6f, 0.55f);
-            king.core.sound(SoundEvents.SKELETON_AMBIENT, 2.0f, 0.4f);
+            king.core.sound(ModSounds.CRYPT_KING.ambient().get(), 2.0f, 0.8f);
             this.spots.clear();
             int n = Math.min(king.isEnraged() ? 3 : 2, MAX_GUARDS - king.core.minionCount(level));
             RandomSource random = king.getRandom();
@@ -380,7 +386,7 @@ public class CryptKingEntity extends AbstractSkeleton implements MiniBoss {
                             0.2, 0.35, 0.1);
                 }
                 king.core.sound(SoundEvents.ZOMBIE_VILLAGER_CURE, 1.0f, 0.5f);
-                king.core.sound(SoundEvents.SKELETON_STEP, 2.0f, 0.6f);
+                king.core.sound(ModSounds.CRYPT_KING.step().get(), 2.0f, 0.85f);
             }
         }
 
@@ -563,7 +569,7 @@ public class CryptKingEntity extends AbstractSkeleton implements MiniBoss {
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BONE_BLOCK.defaultBlockState()), g.x, g.y + 0.4, g.z, 10, 0.4, 0.3, 0.4,
                     0.1);
             if (k % 2 == 0) {
-                king.core.sound(SoundEvents.SKELETON_HURT, 1.4f, 0.6f);
+                king.core.sound(ModSounds.CRYPT_KING.hurt().get(), 1.4f, 0.9f);
             }
             for (LivingEntity victim : king.core.foesAround(g, 1.4, 1.5, 3.0)) {
                 if (this.struck.add(victim.getId()) && king.core.hurt(level, victim, BONE_DAMAGE)) {

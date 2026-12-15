@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster;
 
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -93,7 +94,7 @@ public class GraveWarden extends DungeonMonster {
             entity.needsSync = true;
             level.sendParticles(bone, entity.getX(), entity.getY() + 0.2, entity.getZ(), 24, 0.3, 0.15, 0.3, 0.1);
         }
-        this.playSound(SoundEvents.SKELETON_AMBIENT, 1.6f, 0.5f);
+        this.playSound(ModSounds.GRAVE_WARDEN.ambient().get(), 1.6f, 0.85f);
         this.playSound(SoundEvents.BONE_BLOCK_BREAK, 1.4f, 0.6f);
         this.playSound(SoundEvents.ANVIL_LAND, 0.6f, 0.5f);
     }
@@ -113,26 +114,26 @@ public class GraveWarden extends DungeonMonster {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.SKELETON_AMBIENT;
+        return ModSounds.GRAVE_WARDEN.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.IRON_GOLEM_HURT;
+        return ModSounds.GRAVE_WARDEN.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.SKELETON_DEATH;
+        return ModSounds.GRAVE_WARDEN.death().get();
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.6f + this.random.nextFloat() * 0.1f;
+        return 0.95f + this.random.nextFloat() * 0.1f;
     }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEvents.IRON_GOLEM_STEP, 0.4f, 1.2f);
+        this.playSound(ModSounds.GRAVE_WARDEN.step().get(), 0.6f, 1.0f);
     }
 }

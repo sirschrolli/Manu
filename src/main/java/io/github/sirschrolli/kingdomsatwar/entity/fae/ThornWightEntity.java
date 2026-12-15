@@ -135,27 +135,27 @@ public class ThornWightEntity extends Monster {
 
     @Override
     public float getVoicePitch() {
-        return super.getVoicePitch() * 0.75f;
+        return 0.95f + this.random.nextFloat() * 0.1f;
     }
 
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        return SoundEvents.CREAKING_AMBIENT;
+        return ModSounds.THORN_WIGHT.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.CREAKING_SWAY;
+        return ModSounds.THORN_WIGHT.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.CREAKING_DEATH;
+        return ModSounds.THORN_WIGHT.death().get();
     }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEvents.CREAKING_STEP, 0.4f, 0.7f);
+        this.playSound(ModSounds.THORN_WIGHT.step().get(), 0.5f, 1.0f);
     }
 
     /**

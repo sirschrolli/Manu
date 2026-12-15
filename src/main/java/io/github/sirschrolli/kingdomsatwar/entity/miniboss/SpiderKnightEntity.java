@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.miniboss;
 
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -37,26 +38,24 @@ public class SpiderKnightEntity extends NestBossEntity {
     public static final float SCALE = 1.25f;
     public static final int SILK = 0xEDEBE0;
     public static final int VENOM = 0x7AC943;
-    private static final RealmArts.Look SILK_LOOK = new RealmArts.Look(SILK, ParticleTypes.ITEM_COBWEB, SoundEvents.SPIDER_AMBIENT,
-            SoundEvents.WOOL_BREAK, 0.6f);
-    private static final RealmArts.Look VENOM_LOOK = new RealmArts.Look(VENOM, new DustParticleOptions(VENOM, 1.2f), SoundEvents.SPIDER_AMBIENT,
-            SoundEvents.SLIME_SQUISH, 0.7f);
-    private static final RealmArts.Look BROOD_LOOK = new RealmArts.Look(0xD8D2C0, ParticleTypes.ITEM_COBWEB, SoundEvents.FROGSPAWN_HATCH,
-            SoundEvents.SPIDER_AMBIENT, 1.4f);
-
     public SpiderKnightEntity(EntityType<? extends SpiderKnightEntity> type, Level level) {
         super(type, level, BossEvent.BossBarColor.RED);
     }
 
     @Override
     protected void arts(MiniBossCore core) {
-        core.special(new RealmArts.Blink("rappel", this, SILK_LOOK, 9.0f, 5, 90, 40, false, RealmArts.OnHit.effect(MobEffects.POISON, 60, 0)))
-                .special(new RealmArts.Bind("web_throw", this, SILK_LOOK, SpellFxEntity.Kind.WEB, 16, 45, 4.0f, 4, 150, 50, false,
+        // seit 4.0.2 mit seiner eigenen Stimme (die Looks erst hier, wenn die Klänge sicher angemeldet sind)
+        SoundEvent hiss = ModSounds.SPIDER_KNIGHT.ambient().get();
+        RealmArts.Look silk = new RealmArts.Look(SILK, ParticleTypes.ITEM_COBWEB, hiss, SoundEvents.WOOL_BREAK, 0.85f);
+        RealmArts.Look venom = new RealmArts.Look(VENOM, new DustParticleOptions(VENOM, 1.2f), hiss, SoundEvents.SLIME_SQUISH, 0.9f);
+        RealmArts.Look brood = new RealmArts.Look(0xD8D2C0, ParticleTypes.ITEM_COBWEB, SoundEvents.FROGSPAWN_HATCH, hiss, 1.05f);
+        core.special(new RealmArts.Blink("rappel", this, silk, 9.0f, 5, 90, 40, false, RealmArts.OnHit.effect(MobEffects.POISON, 60, 0)))
+                .special(new RealmArts.Bind("web_throw", this, silk, SpellFxEntity.Kind.WEB, 16, 45, 4.0f, 4, 150, 50, false,
                         RealmArts.OnHit.effect(MobEffects.SLOWNESS, 60, 1)))
-                .special(new RealmArts.Nova("venom_thrust", this, VENOM_LOOK, 5.0, 20, 8.0f, 0.8, 4, 130, 40, false,
+                .special(new RealmArts.Nova("venom_thrust", this, venom, 5.0, 20, 8.0f, 0.8, 4, 130, 40, false,
                         RealmArts.OnHit.effect(MobEffects.POISON, 100, 1)))
-                .special(new RealmArts.Summon("brood", this, BROOD_LOOK, ModEntities.SPIDERLING::get, 3, 6, 24, 3, 300, 80, false, minion -> {}))
-                .special(new RealmArts.Vortex("silk_storm", this, SILK_LOOK, 9.0, 20, 0.18, 8.0f, 4, 170, 40, true,
+                .special(new RealmArts.Summon("brood", this, brood, ModEntities.SPIDERLING::get, 3, 6, 24, 3, 300, 80, false, minion -> {}))
+                .special(new RealmArts.Vortex("silk_storm", this, silk, 9.0, 20, 0.18, 8.0f, 4, 170, 40, true,
                         RealmArts.OnHit.effect(MobEffects.SLOWNESS, 80, 1)));
     }
 
@@ -85,33 +84,33 @@ public class SpiderKnightEntity extends NestBossEntity {
 
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        return this.isAwake() ? SoundEvents.SPIDER_AMBIENT : null;
+        return this.isAwake() ? ModSounds.SPIDER_KNIGHT.ambient().get() : null;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.SPIDER_HURT;
+        return ModSounds.SPIDER_KNIGHT.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.SPIDER_DEATH;
+        return ModSounds.SPIDER_KNIGHT.death().get();
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.55f + this.random.nextFloat() * 0.06f;
+        return 0.94f + this.random.nextFloat() * 0.08f;
     }
 
     @Override
     protected void playStepSound(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
-        this.playSound(SoundEvents.SPIDER_STEP, 0.5f, 0.7f);
+        this.playSound(ModSounds.SPIDER_KNIGHT.step().get(), 0.7f, 1.0f);
     }
 
     @Override
     public void onWake(ServerLevel level, @Nullable LivingEntity cause) {
-        this.core.sound(SoundEvents.RAVAGER_ROAR, 2.2f, 1.4f);
-        this.core.sound(SoundEvents.SPIDER_AMBIENT, 2.4f, 0.5f);
+        this.core.sound(ModSounds.SPIDER_KNIGHT.hurt().get(), 2.2f, 0.85f);
+        this.core.sound(ModSounds.SPIDER_KNIGHT.ambient().get(), 2.4f, 0.9f);
         level.sendParticles(ParticleTypes.ITEM_COBWEB, this.getX(), this.getY(0.6), this.getZ(), 60, 1.2, 1.0, 1.2, 0.1);
         level.sendParticles(new DustParticleOptions(VENOM, 1.4f), this.getX(), this.getY(0.8), this.getZ(), 30, 0.8, 0.8, 0.8, 0.05);
     }

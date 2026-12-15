@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster;
 
 import io.github.sirschrolli.kingdomsatwar.entity.monster.MonsterShot;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -163,26 +164,26 @@ public class BoneCaller extends DungeonMonster {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.SKELETON_AMBIENT;
+        return ModSounds.BONE_CALLER.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.SKELETON_HURT;
+        return ModSounds.BONE_CALLER.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.SKELETON_DEATH;
+        return ModSounds.BONE_CALLER.death().get();
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.75f + this.random.nextFloat() * 0.1f;
+        return 0.95f + this.random.nextFloat() * 0.1f;
     }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEvents.SKELETON_STEP, 0.3f, 0.9f);
+        this.playSound(ModSounds.BONE_CALLER.step().get(), 0.4f, 1.0f);
     }
 }

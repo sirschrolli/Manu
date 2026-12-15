@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster;
 
 import io.github.sirschrolli.kingdomsatwar.entity.monster.MonsterShot;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import io.github.sirschrolli.kingdomsatwar.world.TemporaryBlocks;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -86,7 +87,7 @@ public class WebWeaver extends DungeonMonster {
         int ticks = (int) Math.max(8, this.distanceTo(target) * 1.3);
         MonsterShot.shoot(level, this, MonsterShot.Kind.WEB, from, MonsterShot.lob(from, to, ticks, 0.03), 2.0f);
         level.sendParticles(ParticleTypes.ITEM_COBWEB, from.x, from.y, from.z, 8, 0.2, 0.2, 0.2, 0.05);
-        this.playSound(SoundEvents.SPIDER_AMBIENT, 1.0f, 0.8f);
+        this.playSound(ModSounds.WEB_WEAVER.ambient().get(), 1.0f, 0.95f);
         this.playSound(SoundEvents.WOOL_PLACE, 0.9f, 1.4f);
     }
 
@@ -104,7 +105,7 @@ public class WebWeaver extends DungeonMonster {
             }
         }
         level.sendParticles(ParticleTypes.ITEM_COBWEB, target.getX(), target.getY(0.5), target.getZ(), 24, 0.8, 0.6, 0.8, 0.05);
-        this.playSound(SoundEvents.SPIDER_AMBIENT, 1.2f, 0.6f);
+        this.playSound(ModSounds.WEB_WEAVER.ambient().get(), 1.2f, 0.85f);
         if (placed > 0) {
             target.playSound(SoundEvents.WOOL_PLACE, 1.0f, 0.8f);
         }
@@ -131,26 +132,26 @@ public class WebWeaver extends DungeonMonster {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.SPIDER_AMBIENT;
+        return ModSounds.WEB_WEAVER.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.SPIDER_HURT;
+        return ModSounds.WEB_WEAVER.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.SPIDER_DEATH;
+        return ModSounds.WEB_WEAVER.death().get();
     }
 
     @Override
     public float getVoicePitch() {
-        return 1.15f + this.random.nextFloat() * 0.1f;
+        return 0.95f + this.random.nextFloat() * 0.1f;
     }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEvents.SPIDER_STEP, 0.3f, 1.2f);
+        this.playSound(ModSounds.WEB_WEAVER.step().get(), 0.4f, 1.0f);
     }
 }

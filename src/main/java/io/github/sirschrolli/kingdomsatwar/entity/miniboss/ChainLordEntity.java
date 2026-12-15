@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.miniboss;
 
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -58,8 +59,6 @@ public class ChainLordEntity extends AbstractSkeleton implements MiniBoss {
     private static final EntityDataAccessor<Boolean> DATA_ENRAGED = SynchedEntityData.defineId(ChainLordEntity.class, EntityDataSerializers.BOOLEAN);
     private static final RealmArts.Look CHAIN = new RealmArts.Look(CHAOS, new DustParticleOptions(0x7A6A8E, 1.3f), SoundEvents.CHAIN_PLACE,
             SoundEvents.ANVIL_LAND, 0.6f);
-    private static final RealmArts.Look QUAKE = new RealmArts.Look(CHAOS, ParticleTypes.REVERSE_PORTAL, SoundEvents.WITHER_SKELETON_AMBIENT,
-            SoundEvents.MACE_SMASH_GROUND_HEAVY, 0.7f);
 
     private final MiniBossCore core;
 
@@ -68,12 +67,15 @@ public class ChainLordEntity extends AbstractSkeleton implements MiniBoss {
         this.refreshDimensions();
         this.xpReward = 120;
         this.setPersistenceRequired();
+        // das Beben mit seiner eigenen Stimme (seit 4.0.2; erst hier, wenn die Klänge sicher angemeldet sind)
+        RealmArts.Look quake = new RealmArts.Look(CHAOS, ParticleTypes.REVERSE_PORTAL, ModSounds.CHAIN_LORD.ambient().get(),
+                SoundEvents.MACE_SMASH_GROUND_HEAVY, 0.85f);
         this.core = new MiniBossCore(this, BossEvent.BossBarColor.PURPLE)
                 .special(new RealmArts.Rift("whip", this, CHAIN, SpellFxEntity.Kind.SPIKE, 0x4A4458, 0.8f, 6, 9.0f, 5, 110, 40, false,
                         RealmArts.OnHit.effect(MobEffects.SLOWNESS, 50, 1)))
                 .special(new RealmArts.Bind("shackle", this, CHAIN, SpellFxEntity.Kind.PRISON, 18, 45, 5.0f, 4, 150, 50, false,
                         RealmArts.OnHit.effect(MobEffects.MINING_FATIGUE, 100, 1)))
-                .special(new RealmArts.Nova("quake", this, QUAKE, 5.0, 18, 10.0f, 1.1, 4, 120, 40, false, RealmArts.OnHit.NONE))
+                .special(new RealmArts.Nova("quake", this, quake, 5.0, 18, 10.0f, 1.1, 4, 120, 40, false, RealmArts.OnHit.NONE))
                 .special(new RealmArts.Vortex("drag", this, CHAIN, 10.0, 18, 0.18, 9.0f, 4, 160, 40, true,
                         RealmArts.OnHit.effect(MobEffects.SLOWNESS, 60, 2)));
     }
@@ -235,33 +237,38 @@ public class ChainLordEntity extends AbstractSkeleton implements MiniBoss {
 
     @Override
     protected SoundEvent getStepSound() {
-        return SoundEvents.WITHER_SKELETON_STEP;
+        return ModSounds.CHAIN_LORD.step().get();
+    }
+
+    @Override
+    protected void playStepSound(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        this.playSound(this.getStepSound(), 0.7f, 1.0f);
     }
 
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        return this.isAwake() ? SoundEvents.WITHER_SKELETON_AMBIENT : null;
+        return this.isAwake() ? ModSounds.CHAIN_LORD.ambient().get() : null;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.WITHER_SKELETON_HURT;
+        return ModSounds.CHAIN_LORD.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.WITHER_SKELETON_DEATH;
+        return ModSounds.CHAIN_LORD.death().get();
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.55f + this.random.nextFloat() * 0.08f;
+        return 0.94f + this.random.nextFloat() * 0.08f;
     }
 
     @Override
     public void onWake(ServerLevel level, @Nullable LivingEntity cause) {
         this.core.sound(SoundEvents.CHAIN_PLACE, 2.6f, 0.4f);
-        this.core.sound(SoundEvents.WITHER_SKELETON_AMBIENT, 2.4f, 0.5f);
+        this.core.sound(ModSounds.CHAIN_LORD.ambient().get(), 2.4f, 0.85f);
         level.sendParticles(ParticleTypes.REVERSE_PORTAL, this.getX(), this.getY(0.5), this.getZ(), 60, 0.8, 1.0, 0.8, 0.06);
     }
 

@@ -83,6 +83,8 @@ UNBERUEHRT = ("patpat/",)
 ANSCHLAG_GEPRUEFT = {
     "entity/sea/giant_crab_pinch1.ogg", "entity/sea/giant_crab_pinch2.ogg", "entity/sea/giant_crab_death1.ogg",
     "entity/sea/reef_colossus_clack1.ogg", "entity/sea/reef_colossus_clack2.ogg", "entity/sea/reef_colossus_clack3.ogg",
+    # Manuels rollende Würfel (seit 4.0.2)
+    "entity/dungeon/dungeon_master_ambient3.ogg", "entity/dungeon/dungeon_master_ambient6.ogg",
 }
 
 STEP = re.compile(r"(^|_)(step|steps|walk|slither|crawl|scuttle|patter|hoof|hooves)$")

@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.miniboss;
 
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -97,32 +98,32 @@ public class MyceliumMotherEntity extends FungalBossEntity {
 
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        return this.isAwake() ? SoundEvents.SCULK_VEIN_STEP : null;
+        return this.isAwake() ? ModSounds.MYCELIUM_MOTHER.ambient().get() : null;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.MOSS_BREAK;
+        return ModSounds.MYCELIUM_MOTHER.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.SHROOMLIGHT_BREAK;
+        return ModSounds.MYCELIUM_MOTHER.death().get();
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.5f + this.random.nextFloat() * 0.06f;
+        return 0.94f + this.random.nextFloat() * 0.08f;
     }
 
     @Override
     protected void playStepSound(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
-        this.playSound(SoundEvents.MOSS_STEP, 1.0f, 0.6f);
+        this.playSound(ModSounds.MYCELIUM_MOTHER.step().get(), 0.8f, 1.0f);
     }
 
     @Override
     public void onWake(ServerLevel level, @Nullable LivingEntity cause) {
-        this.core.sound(SoundEvents.WARDEN_ROAR, 1.6f, 1.2f);
+        this.core.sound(ModSounds.MYCELIUM_MOTHER.ambient().get(), 2.2f, 0.8f);
         this.core.sound(SoundEvents.SPORE_BLOSSOM_PLACE, 2.4f, 0.5f);
         level.sendParticles(new DustParticleOptions(GLOW, 1.8f), this.getX(), this.getY(0.8), this.getZ(), 80, 1.4, 1.2, 1.4, 0.05);
         level.sendParticles(ParticleTypes.SPORE_BLOSSOM_AIR, this.getX(), this.getY(0.8), this.getZ(), 60, 2.0, 1.4, 2.0, 0.02);
@@ -130,7 +131,7 @@ public class MyceliumMotherEntity extends FungalBossEntity {
 
     @Override
     public void onEnrage(ServerLevel level) {
-        this.core.sound(SoundEvents.WARDEN_ROAR, 2.0f, 0.9f);
+        this.core.sound(ModSounds.MYCELIUM_MOTHER.hurt().get(), 2.2f, 0.75f);
         level.sendParticles(new DustParticleOptions(GLOW, 2.4f), this.getX(), this.getY(0.6), this.getZ(), 140, 2.0, 1.4, 2.0, 0.08);
         this.speed(0.3);
     }

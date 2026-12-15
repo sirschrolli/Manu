@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster;
 
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -114,26 +115,26 @@ public class SporePuffer extends DungeonMonster {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.SLIME_SQUISH_SMALL;
+        return ModSounds.SPORE_PUFFER.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.PUFFER_FISH_HURT;
+        return ModSounds.SPORE_PUFFER.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.PUFFER_FISH_DEATH;
+        return ModSounds.SPORE_PUFFER.death().get();
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.7f + this.random.nextFloat() * 0.1f;
+        return 0.95f + this.random.nextFloat() * 0.1f;
     }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEvents.SLIME_SQUISH_SMALL, 0.25f, 0.8f);
+        this.playSound(ModSounds.SPORE_PUFFER.step().get(), 0.3f, 1.0f);
     }
 }

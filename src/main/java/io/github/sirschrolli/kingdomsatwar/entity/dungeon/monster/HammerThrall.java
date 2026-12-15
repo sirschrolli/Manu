@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster;
 
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -89,31 +90,31 @@ public class HammerThrall extends DungeonMonster {
 
     @Override
     protected void onSkillStart(int index, LivingEntity target) {
-        this.playSound(SoundEvents.PIGLIN_BRUTE_ANGRY, 1.2f, 0.6f);
+        this.playSound(ModSounds.HAMMER_THRALL.hurt().get(), 1.2f, 0.9f);
     }
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.PIGLIN_BRUTE_AMBIENT;
+        return ModSounds.HAMMER_THRALL.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.PIGLIN_BRUTE_HURT;
+        return ModSounds.HAMMER_THRALL.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.PIGLIN_BRUTE_DEATH;
+        return ModSounds.HAMMER_THRALL.death().get();
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.55f + this.random.nextFloat() * 0.1f;
+        return 0.95f + this.random.nextFloat() * 0.1f;
     }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEvents.PIGLIN_BRUTE_STEP, 0.6f, 0.7f);
+        this.playSound(ModSounds.HAMMER_THRALL.step().get(), 0.6f, 1.0f);
     }
 }

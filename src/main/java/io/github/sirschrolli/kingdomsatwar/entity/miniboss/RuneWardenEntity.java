@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.miniboss;
 
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import java.util.ArrayList;
@@ -345,27 +346,27 @@ public class RuneWardenEntity extends Monster implements MiniBoss {
 
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        return null;
+        return this.isAwake() ? ModSounds.RUNE_WARDEN.ambient().get() : null;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.IRON_GOLEM_HURT;
+        return ModSounds.RUNE_WARDEN.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.IRON_GOLEM_DEATH;
+        return ModSounds.RUNE_WARDEN.death().get();
     }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEvents.IRON_GOLEM_STEP, 1.2f, 0.6f);
+        this.playSound(ModSounds.RUNE_WARDEN.step().get(), 0.9f, 1.0f);
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.5f + this.random.nextFloat() * 0.08f;
+        return 0.94f + this.random.nextFloat() * 0.08f;
     }
 
     @Override

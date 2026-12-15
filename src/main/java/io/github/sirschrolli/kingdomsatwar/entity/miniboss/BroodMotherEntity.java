@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.miniboss;
 import io.github.sirschrolli.kingdomsatwar.entity.monster.MonsterShot;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -253,12 +254,27 @@ public class BroodMotherEntity extends Spider implements MiniBoss {
 
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        return this.isAwake() ? SoundEvents.SPIDER_AMBIENT : null;
+        return this.isAwake() ? ModSounds.BROOD_MOTHER.ambient().get() : null;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return ModSounds.BROOD_MOTHER.hurt().get();
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return ModSounds.BROOD_MOTHER.death().get();
+    }
+
+    @Override
+    protected void playStepSound(BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        this.playSound(ModSounds.BROOD_MOTHER.step().get(), 0.8f, 1.0f);
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.5f + this.random.nextFloat() * 0.08f;
+        return 0.92f + this.random.nextFloat() * 0.08f;
     }
 
     @Override
@@ -268,7 +284,7 @@ public class BroodMotherEntity extends Spider implements MiniBoss {
 
     @Override
     public void onWake(ServerLevel level, @Nullable LivingEntity cause) {
-        this.core.sound(SoundEvents.SPIDER_AMBIENT, 3.0f, 0.35f);
+        this.core.sound(ModSounds.BROOD_MOTHER.ambient().get(), 3.0f, 0.8f);
         this.core.sound(SoundEvents.EVOKER_PREPARE_SUMMON, 1.2f, 0.6f);
         level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.COBWEB), this.getX(), this.getY(0.8), this.getZ(), 40,
                 this.getBbWidth() * 0.5, 0.6, this.getBbWidth() * 0.5, 0.15);
@@ -276,7 +292,7 @@ public class BroodMotherEntity extends Spider implements MiniBoss {
 
     @Override
     public void onEnrage(ServerLevel level) {
-        this.core.sound(SoundEvents.SPIDER_AMBIENT, 3.0f, 0.3f);
+        this.core.sound(ModSounds.BROOD_MOTHER.hurt().get(), 3.0f, 0.75f);
         level.sendParticles(new DustParticleOptions(0x7FD04F, 1.6f), this.getX(), this.getY(0.6), this.getZ(), 40, 1.4, 0.6, 1.4, 0.0);
     }
 
@@ -304,7 +320,7 @@ public class BroodMotherEntity extends Spider implements MiniBoss {
         @Override
         public void start(ServerLevel level, LivingEntity target) {
             BroodMotherEntity.this.setRearing(true);
-            BroodMotherEntity.this.core.sound(SoundEvents.SPIDER_AMBIENT, 2.0f, 0.45f);
+            BroodMotherEntity.this.core.sound(ModSounds.BROOD_MOTHER.ambient().get(), 2.0f, 0.85f);
         }
 
         @Override
@@ -365,7 +381,7 @@ public class BroodMotherEntity extends Spider implements MiniBoss {
         public void start(ServerLevel level, LivingEntity target) {
             BroodMotherEntity mother = BroodMotherEntity.this;
             mother.setRearing(true);
-            mother.core.sound(SoundEvents.SPIDER_AMBIENT, 3.0f, 0.3f);
+            mother.core.sound(ModSounds.BROOD_MOTHER.ambient().get(), 3.0f, 0.75f);
             mother.core.sound(SoundEvents.EVOKER_PREPARE_SUMMON, 1.0f, 0.8f);
             this.spots.clear();
             int n = Math.min(mother.isEnraged() ? 4 : 3, MAX_BROOD - mother.core.minionCount(level));
@@ -415,7 +431,7 @@ public class BroodMotherEntity extends Spider implements MiniBoss {
                             0.3, 0.3, 0.3, 0.12);
                 }
                 mother.core.sound(SoundEvents.TURTLE_EGG_HATCH, 2.0f, 0.7f);
-                mother.core.sound(SoundEvents.SPIDER_STEP, 2.0f, 1.6f);
+                mother.core.sound(ModSounds.SPIDERLING.step().get(), 2.0f, 1.0f);
             }
             if (t == 30) {
                 mother.setRearing(false);
@@ -452,7 +468,7 @@ public class BroodMotherEntity extends Spider implements MiniBoss {
         @Override
         public void start(ServerLevel level, LivingEntity target) {
             this.impact = false;
-            BroodMotherEntity.this.core.sound(SoundEvents.SPIDER_AMBIENT, 2.0f, 0.7f);
+            BroodMotherEntity.this.core.sound(ModSounds.BROOD_MOTHER.ambient().get(), 2.0f, 1.0f);
         }
 
         @Override
@@ -477,7 +493,7 @@ public class BroodMotherEntity extends Spider implements MiniBoss {
                 double speed = Math.min(1.6, MiniBossCore.leap(mother, h, FLIGHT));
                 mother.setDeltaMovement(dir.x * speed, 0.78, dir.z * speed);
                 mother.needsSync = true;
-                mother.core.sound(SoundEvents.SPIDER_AMBIENT, 2.0f, 0.9f);
+                mother.core.sound(ModSounds.BROOD_MOTHER.hurt().get(), 2.0f, 1.1f);
                 return;
             }
             if (!this.impact && (t > WINDUP + 3 && mother.onGround() || t >= this.duration() - 2)) {
@@ -494,8 +510,8 @@ public class BroodMotherEntity extends Spider implements MiniBoss {
                 level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), c.x, c.y + 0.1, c.z, 50, 1.6, 0.1, 1.6, 0.2);
             }
             SpellFxEntity.create(level, SpellFxEntity.Kind.SHOCKWAVE, c.add(0.0, 0.05, 0.0), null, COLOR, 10, 0.8f).param(0.28f).spawn();
-            mother.core.sound(SoundEvents.RAVAGER_STEP, 2.5f, 0.6f);
-            mother.core.sound(SoundEvents.SPIDER_HURT, 1.5f, 0.5f);
+            mother.core.sound(ModSounds.BROOD_MOTHER.step().get(), 2.5f, 0.75f);
+            mother.core.sound(ModSounds.BROOD_MOTHER.hurt().get(), 1.5f, 0.85f);
             for (LivingEntity victim : mother.core.foesAround(c, POUNCE_RADIUS, 1.5, 3.0)) {
                 if (mother.core.hurt(level, victim, POUNCE_DAMAGE)) {
                     victim.addEffect(new MobEffectInstance(MobEffects.POISON, 120, 1), mother);

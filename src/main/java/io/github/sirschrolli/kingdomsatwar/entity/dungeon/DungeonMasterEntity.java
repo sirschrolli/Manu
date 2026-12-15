@@ -7,6 +7,7 @@ import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonWorlds;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.BossFx;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -232,10 +233,9 @@ public class DungeonMasterEntity extends Monster implements io.github.sirschroll
         laugh(level, this.position());
     }
 
-    /** Das dreckige Lachen (das Kichern einer Hexe, tief). */
+    /** Das dreckige Lachen – seit 4.0.2 seine eigene Stimme (bis 4.0.1 das Kichern einer Hexe, tief). */
     public static void laugh(ServerLevel level, Vec3 at) {
-        level.playSound(null, at.x, at.y, at.z, SoundEvents.WITCH_CELEBRATE, SoundSource.HOSTILE, 2.0f, 0.62f);
-        level.playSound(null, at.x, at.y, at.z, SoundEvents.WITCH_AMBIENT, SoundSource.HOSTILE, 1.0f, 0.55f);
+        level.playSound(null, at.x, at.y, at.z, ModSounds.DUNGEON_MASTER_LAUGH.get(), SoundSource.HOSTILE, 2.0f, 0.95f + level.getRandom().nextFloat() * 0.1f);
     }
 
     /** Fort in einer Rauchwolke (mit Lachen, wenn {@code laughing}). */
@@ -735,7 +735,7 @@ public class DungeonMasterEntity extends Monster implements io.github.sirschroll
     void fumbled(ServerLevel level) {
         this.fumble = FUMBLE_TICKS;
         this.say(level, Component.translatable("message.kingdomsatwar.dungeon_master.fumble"));
-        level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.VILLAGER_NO, SoundSource.HOSTILE, 1.5f, 0.6f);
+        level.playSound(null, this.getX(), this.getY(), this.getZ(), ModSounds.DUNGEON_MASTER.hurt().get(), SoundSource.HOSTILE, 1.5f, 0.9f);
     }
 
     /** Fallen würfeln: drei Linien vom Ziel aus quer durch die Halle glühen rot, dann schnellen Stacheln aus ihnen. */
@@ -1050,21 +1050,21 @@ public class DungeonMasterEntity extends Monster implements io.github.sirschroll
 
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        return this.mode() == Mode.BOSS ? SoundEvents.EVOKER_AMBIENT : null;
+        return this.mode() == Mode.BOSS ? ModSounds.DUNGEON_MASTER.ambient().get() : null;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.EVOKER_HURT;
+        return ModSounds.DUNGEON_MASTER.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.EVOKER_DEATH;
+        return ModSounds.DUNGEON_MASTER.death().get();
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.75f;
+        return 0.97f + this.random.nextFloat() * 0.06f;
     }
 }

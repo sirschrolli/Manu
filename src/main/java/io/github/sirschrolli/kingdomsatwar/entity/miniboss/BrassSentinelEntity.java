@@ -96,27 +96,27 @@ public class BrassSentinelEntity extends ClockworkBossEntity {
 
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        return this.isAwake() ? ModSounds.HOUR_WARDEN_GEARS.get() : null;
+        return this.isAwake() ? ModSounds.BRASS_SENTINEL.ambient().get() : null;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.IRON_GOLEM_HURT;
+        return ModSounds.BRASS_SENTINEL.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.IRON_GOLEM_DEATH;
+        return ModSounds.BRASS_SENTINEL.death().get();
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.6f + this.random.nextFloat() * 0.06f;
+        return 0.95f + this.random.nextFloat() * 0.06f;
     }
 
     @Override
     protected void playStepSound(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
-        this.playSound(SoundEvents.IRON_GOLEM_STEP, 1.0f, 0.6f);
+        this.playSound(ModSounds.BRASS_SENTINEL.step().get(), 0.9f, 1.0f);
         if (this.random.nextInt(3) == 0) {
             this.playSound(SoundEvents.PISTON_CONTRACT, 0.3f, 1.4f);
         }

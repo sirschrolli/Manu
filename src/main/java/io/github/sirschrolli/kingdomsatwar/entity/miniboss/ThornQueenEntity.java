@@ -4,6 +4,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.fae.ThornWightEntity;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.ModParticles;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -55,10 +56,6 @@ public class ThornQueenEntity extends ThornWightEntity implements MiniBoss {
     public static final int ROSE = 0xE0457B;
     private static final EntityDataAccessor<Boolean> DATA_AWAKE = SynchedEntityData.defineId(ThornQueenEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_ENRAGED = SynchedEntityData.defineId(ThornQueenEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final RealmArts.Look THORNS = new RealmArts.Look(ROSE, new DustParticleOptions(ROSE, 1.2f), SoundEvents.CREAKING_ACTIVATE,
-            SoundEvents.SWEET_BERRY_BUSH_BREAK, 0.7f);
-    private static final RealmArts.Look BLOOM = new RealmArts.Look(0xFF7AB0, ParticleTypes.CHERRY_LEAVES, SoundEvents.CREAKING_SWAY,
-            SoundEvents.BIG_DRIPLEAF_TILT_DOWN, 0.8f);
 
     private final MiniBossCore core;
 
@@ -68,13 +65,18 @@ public class ThornQueenEntity extends ThornWightEntity implements MiniBoss {
         this.xpReward = 120;
         this.setPersistenceRequired();
         RealmArts.OnHit poison = RealmArts.OnHit.effect(MobEffects.POISON, 60, 1);
+        // seit 4.0.2 mit der Stimme der Dornwichte (erst hier, wenn die Klänge sicher angemeldet sind)
+        RealmArts.Look thorns = new RealmArts.Look(ROSE, new DustParticleOptions(ROSE, 1.2f), ModSounds.THORN_WIGHT.hurt().get(),
+                SoundEvents.SWEET_BERRY_BUSH_BREAK, 0.8f);
+        RealmArts.Look bloom = new RealmArts.Look(0xFF7AB0, ParticleTypes.CHERRY_LEAVES, ModSounds.THORN_WIGHT.ambient().get(),
+                SoundEvents.BIG_DRIPLEAF_TILT_DOWN, 0.85f);
         this.core = new MiniBossCore(this, BossEvent.BossBarColor.PINK)
-                .special(new RealmArts.Rift("vines", this, THORNS, SpellFxEntity.Kind.VINE, ROSE, 0.9f, 7, 8.0f, 4, 120, 40, false, poison))
-                .special(new RealmArts.Barrage("roses", this, BLOOM, SpellFxEntity.Kind.FLOWER, 3, 4.0, 2.0, 26, 7.0f, 4, 130, 40, false,
+                .special(new RealmArts.Rift("vines", this, thorns, SpellFxEntity.Kind.VINE, ROSE, 0.9f, 7, 8.0f, 4, 120, 40, false, poison))
+                .special(new RealmArts.Barrage("roses", this, bloom, SpellFxEntity.Kind.FLOWER, 3, 4.0, 2.0, 26, 7.0f, 4, 130, 40, false,
                         poison.and(RealmArts.OnHit.effect(MobEffects.SLOWNESS, 40, 1))))
-                .special(new RealmArts.Bind("bramble", this, THORNS, SpellFxEntity.Kind.VINE, 18, 50, 4.0f, 3, 150, 50, false, poison))
+                .special(new RealmArts.Bind("bramble", this, thorns, SpellFxEntity.Kind.VINE, 18, 50, 4.0f, 3, 150, 50, false, poison))
                 .special(new Volley())
-                .special(new RealmArts.Summon("court", this, THORNS, ModEntities.THORN_WIGHT::get, 2, 3, 26, 3, 320, 80, true, minion -> {}));
+                .special(new RealmArts.Summon("court", this, thorns, ModEntities.THORN_WIGHT::get, 2, 3, 26, 3, 320, 80, true, minion -> {}));
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -216,7 +218,7 @@ public class ThornQueenEntity extends ThornWightEntity implements MiniBoss {
 
     @Override
     public void onWake(ServerLevel level, @Nullable LivingEntity cause) {
-        this.core.sound(SoundEvents.CREAKING_ACTIVATE, 2.6f, 0.7f);
+        this.core.sound(ModSounds.THORN_WIGHT.death().get(), 2.6f, 0.8f);
         this.core.sound(SoundEvents.SWEET_BERRY_BUSH_BREAK, 2.0f, 0.5f);
         level.sendParticles(ParticleTypes.CHERRY_LEAVES, this.getX(), this.getY(0.6), this.getZ(), 60, 1.0, 1.2, 1.0, 0.02);
         level.sendParticles(ModParticles.FAE_SPARK.get(), this.getX(), this.getY(0.6), this.getZ(), 40, 1.0, 1.2, 1.0, 0.05);
@@ -224,7 +226,7 @@ public class ThornQueenEntity extends ThornWightEntity implements MiniBoss {
 
     @Override
     public void onEnrage(ServerLevel level) {
-        this.core.sound(SoundEvents.CREAKING_ACTIVATE, 2.6f, 0.5f);
+        this.core.sound(ModSounds.THORN_WIGHT.hurt().get(), 2.6f, 0.7f);
         level.sendParticles(new DustParticleOptions(ROSE, 1.6f), this.getX(), this.getY(0.5), this.getZ(), 90, 1.0, 1.2, 1.0, 0.05);
         var speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {
@@ -254,7 +256,7 @@ public class ThornQueenEntity extends ThornWightEntity implements MiniBoss {
         @Override
         public void start(ServerLevel level, LivingEntity target) {
             level.broadcastEntityEvent(ThornQueenEntity.this, EVENT_VOLLEY);
-            ThornQueenEntity.this.core.sound(SoundEvents.CREAKING_SWAY, 2.0f, 0.8f);
+            ThornQueenEntity.this.core.sound(ModSounds.THORN_WIGHT.ambient().get(), 2.0f, 0.85f);
         }
 
         @Override

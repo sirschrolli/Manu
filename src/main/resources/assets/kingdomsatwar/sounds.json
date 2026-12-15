@@ -3502,6 +3502,222 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.bloodhound.sniff"
   },
+  "entity.bone_caller.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/bone_caller_ambient1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/bone_caller_ambient2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/bone_caller_ambient3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/bone_caller_ambient4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.bone_caller.ambient"
+  },
+  "entity.bone_caller.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/bone_caller_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/bone_caller_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.bone_caller.death"
+  },
+  "entity.bone_caller.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/bone_caller_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/bone_caller_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/bone_caller_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.bone_caller.hurt"
+  },
+  "entity.bone_caller.step": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/bone_caller_step1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/bone_caller_step2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/bone_caller_step3",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/bone_caller_step4",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.bone_caller.step"
+  },
+  "entity.brass_sentinel.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/brass_sentinel_ambient1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/brass_sentinel_ambient2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/brass_sentinel_ambient3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/brass_sentinel_ambient4",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.brass_sentinel.ambient"
+  },
+  "entity.brass_sentinel.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/brass_sentinel_death1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/brass_sentinel_death2",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.brass_sentinel.death"
+  },
+  "entity.brass_sentinel.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/brass_sentinel_hurt1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/brass_sentinel_hurt2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/brass_sentinel_hurt3",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.brass_sentinel.hurt"
+  },
+  "entity.brass_sentinel.step": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/brass_sentinel_step1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/brass_sentinel_step2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/brass_sentinel_step3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/brass_sentinel_step4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.brass_sentinel.step"
+  },
+  "entity.brood_mother.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/brood_mother_ambient1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/brood_mother_ambient2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/brood_mother_ambient3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/brood_mother_ambient4",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.brood_mother.ambient"
+  },
+  "entity.brood_mother.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/brood_mother_death1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/brood_mother_death2",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.brood_mother.death"
+  },
+  "entity.brood_mother.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/brood_mother_hurt1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/brood_mother_hurt2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/brood_mother_hurt3",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.brood_mother.hurt"
+  },
+  "entity.brood_mother.step": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/brood_mother_step1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/brood_mother_step2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/brood_mother_step3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/brood_mother_step4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.brood_mother.step"
+  },
   "entity.carrier_pigeon.coo": {
     "sounds": [
       {
@@ -3769,6 +3985,78 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.centaur.hurt"
   },
+  "entity.chain_lord.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/chain_lord_ambient1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/chain_lord_ambient2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/chain_lord_ambient3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/chain_lord_ambient4",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.chain_lord.ambient"
+  },
+  "entity.chain_lord.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/chain_lord_death1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/chain_lord_death2",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.chain_lord.death"
+  },
+  "entity.chain_lord.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/chain_lord_hurt1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/chain_lord_hurt2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/chain_lord_hurt3",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.chain_lord.hurt"
+  },
+  "entity.chain_lord.step": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/chain_lord_step1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/chain_lord_step2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/chain_lord_step3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/chain_lord_step4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.chain_lord.step"
+  },
   "entity.chorus_maw.ambient": {
     "sounds": [
       {
@@ -3888,6 +4176,222 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.chorus_maw.teleport"
+  },
+  "entity.clockwork_soldier.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/clockwork_soldier_ambient1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/clockwork_soldier_ambient2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/clockwork_soldier_ambient3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/clockwork_soldier_ambient4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.clockwork_soldier.ambient"
+  },
+  "entity.clockwork_soldier.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/clockwork_soldier_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/clockwork_soldier_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.clockwork_soldier.death"
+  },
+  "entity.clockwork_soldier.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/clockwork_soldier_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/clockwork_soldier_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/clockwork_soldier_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.clockwork_soldier.hurt"
+  },
+  "entity.clockwork_soldier.step": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/clockwork_soldier_step1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/clockwork_soldier_step2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/clockwork_soldier_step3",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/clockwork_soldier_step4",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.clockwork_soldier.step"
+  },
+  "entity.crypt_crawler.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/crypt_crawler_ambient1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/crypt_crawler_ambient2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/crypt_crawler_ambient3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/crypt_crawler_ambient4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.crypt_crawler.ambient"
+  },
+  "entity.crypt_crawler.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/crypt_crawler_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/crypt_crawler_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.crypt_crawler.death"
+  },
+  "entity.crypt_crawler.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/crypt_crawler_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/crypt_crawler_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/crypt_crawler_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.crypt_crawler.hurt"
+  },
+  "entity.crypt_crawler.step": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/crypt_crawler_step1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/crypt_crawler_step2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/crypt_crawler_step3",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/crypt_crawler_step4",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.crypt_crawler.step"
+  },
+  "entity.crypt_king.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/crypt_king_ambient1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/crypt_king_ambient2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/crypt_king_ambient3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/crypt_king_ambient4",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.crypt_king.ambient"
+  },
+  "entity.crypt_king.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/crypt_king_death1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/crypt_king_death2",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.crypt_king.death"
+  },
+  "entity.crypt_king.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/crypt_king_hurt1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/crypt_king_hurt2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/crypt_king_hurt3",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.crypt_king.hurt"
+  },
+  "entity.crypt_king.step": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/crypt_king_step1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/crypt_king_step2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/crypt_king_step3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/crypt_king_step4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.crypt_king.step"
   },
   "entity.cyclops.ambient": {
     "sounds": [
@@ -4458,6 +4962,82 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.dragon.step"
   },
+  "entity.dungeon_master.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/dungeon_master_ambient1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/dungeon_master_ambient2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/dungeon_master_ambient3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/dungeon_master_ambient4",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/dungeon_master_ambient5",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/dungeon_master_ambient6",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.dungeon_master.ambient"
+  },
+  "entity.dungeon_master.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/dungeon_master_death1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/dungeon_master_death2",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.dungeon_master.death"
+  },
+  "entity.dungeon_master.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/dungeon_master_hurt1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/dungeon_master_hurt2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/dungeon_master_hurt3",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.dungeon_master.hurt"
+  },
+  "entity.dungeon_master.laugh": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/dungeon_master_laugh1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/dungeon_master_laugh2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/dungeon_master_laugh3",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.dungeon_master.laugh"
+  },
   "entity.ember_salamander.ambient": {
     "sounds": [
       {
@@ -4834,6 +5414,150 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.flamingo.step"
+  },
+  "entity.fungal_colossus.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/fungal_colossus_ambient1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/fungal_colossus_ambient2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/fungal_colossus_ambient3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/fungal_colossus_ambient4",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.fungal_colossus.ambient"
+  },
+  "entity.fungal_colossus.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/fungal_colossus_death1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/fungal_colossus_death2",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.fungal_colossus.death"
+  },
+  "entity.fungal_colossus.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/fungal_colossus_hurt1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/fungal_colossus_hurt2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/fungal_colossus_hurt3",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.fungal_colossus.hurt"
+  },
+  "entity.fungal_colossus.step": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/fungal_colossus_step1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/fungal_colossus_step2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/fungal_colossus_step3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/fungal_colossus_step4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.fungal_colossus.step"
+  },
+  "entity.gear_roller.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/gear_roller_ambient1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/gear_roller_ambient2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/gear_roller_ambient3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/gear_roller_ambient4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.gear_roller.ambient"
+  },
+  "entity.gear_roller.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/gear_roller_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/gear_roller_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.gear_roller.death"
+  },
+  "entity.gear_roller.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/gear_roller_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/gear_roller_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/gear_roller_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.gear_roller.hurt"
+  },
+  "entity.gear_roller.step": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/gear_roller_step1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/gear_roller_step2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/gear_roller_step3",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/gear_roller_step4",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.gear_roller.step"
   },
   "entity.ghost_hound.bay": {
     "sounds": [
@@ -5449,6 +6173,150 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.goose.hurt"
   },
+  "entity.gorrak.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/gorrak_ambient1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/gorrak_ambient2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/gorrak_ambient3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/gorrak_ambient4",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.gorrak.ambient"
+  },
+  "entity.gorrak.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/gorrak_death1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/gorrak_death2",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.gorrak.death"
+  },
+  "entity.gorrak.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/gorrak_hurt1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/gorrak_hurt2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/gorrak_hurt3",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.gorrak.hurt"
+  },
+  "entity.gorrak.step": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/gorrak_step1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/gorrak_step2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/gorrak_step3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/gorrak_step4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.gorrak.step"
+  },
+  "entity.grave_warden.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/grave_warden_ambient1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/grave_warden_ambient2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/grave_warden_ambient3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/grave_warden_ambient4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.grave_warden.ambient"
+  },
+  "entity.grave_warden.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/grave_warden_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/grave_warden_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.grave_warden.death"
+  },
+  "entity.grave_warden.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/grave_warden_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/grave_warden_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/grave_warden_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.grave_warden.hurt"
+  },
+  "entity.grave_warden.step": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/grave_warden_step1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/grave_warden_step2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/grave_warden_step3",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/grave_warden_step4",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.grave_warden.step"
+  },
   "entity.griffin.death": {
     "sounds": [
       {
@@ -5567,6 +6435,78 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.griffin.wings"
+  },
+  "entity.hammer_thrall.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/hammer_thrall_ambient1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/hammer_thrall_ambient2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/hammer_thrall_ambient3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/hammer_thrall_ambient4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.hammer_thrall.ambient"
+  },
+  "entity.hammer_thrall.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/hammer_thrall_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/hammer_thrall_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.hammer_thrall.death"
+  },
+  "entity.hammer_thrall.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/hammer_thrall_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/hammer_thrall_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/hammer_thrall_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.hammer_thrall.hurt"
+  },
+  "entity.hammer_thrall.step": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/hammer_thrall_step1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/hammer_thrall_step2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/hammer_thrall_step3",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/hammer_thrall_step4",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.hammer_thrall.step"
   },
   "entity.hour_warden.ambient": {
     "sounds": [
@@ -7610,6 +8550,78 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.mushroomling.puff"
   },
+  "entity.mycelium_mother.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/mycelium_mother_ambient1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/mycelium_mother_ambient2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/mycelium_mother_ambient3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/mycelium_mother_ambient4",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.mycelium_mother.ambient"
+  },
+  "entity.mycelium_mother.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/mycelium_mother_death1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/mycelium_mother_death2",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.mycelium_mother.death"
+  },
+  "entity.mycelium_mother.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/mycelium_mother_hurt1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/mycelium_mother_hurt2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/mycelium_mother_hurt3",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.mycelium_mother.hurt"
+  },
+  "entity.mycelium_mother.step": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/mycelium_mother_step1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/mycelium_mother_step2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/mycelium_mother_step3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/mycelium_mother_step4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.mycelium_mother.step"
+  },
   "entity.night_ram.ambient": {
     "sounds": [
       {
@@ -9061,6 +10073,78 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.robber_knight.whirl"
   },
+  "entity.rune_warden.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/rune_warden_ambient1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/rune_warden_ambient2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/rune_warden_ambient3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/rune_warden_ambient4",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.rune_warden.ambient"
+  },
+  "entity.rune_warden.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/rune_warden_death1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/rune_warden_death2",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.rune_warden.death"
+  },
+  "entity.rune_warden.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/rune_warden_hurt1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/rune_warden_hurt2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/rune_warden_hurt3",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.rune_warden.hurt"
+  },
+  "entity.rune_warden.step": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/rune_warden_step1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/rune_warden_step2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/rune_warden_step3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/rune_warden_step4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.rune_warden.step"
+  },
   "entity.schrolli.ambient": {
     "sounds": [
       {
@@ -10165,6 +11249,150 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.shattered_king.sweep"
   },
+  "entity.shroom_walker.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/shroom_walker_ambient1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/shroom_walker_ambient2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/shroom_walker_ambient3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/shroom_walker_ambient4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.shroom_walker.ambient"
+  },
+  "entity.shroom_walker.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/shroom_walker_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/shroom_walker_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.shroom_walker.death"
+  },
+  "entity.shroom_walker.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/shroom_walker_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/shroom_walker_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/shroom_walker_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.shroom_walker.hurt"
+  },
+  "entity.shroom_walker.step": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/shroom_walker_step1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/shroom_walker_step2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/shroom_walker_step3",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/shroom_walker_step4",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.shroom_walker.step"
+  },
+  "entity.slag_golem.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/slag_golem_ambient1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/slag_golem_ambient2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/slag_golem_ambient3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/slag_golem_ambient4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.slag_golem.ambient"
+  },
+  "entity.slag_golem.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/slag_golem_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/slag_golem_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.slag_golem.death"
+  },
+  "entity.slag_golem.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/slag_golem_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/slag_golem_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/slag_golem_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.slag_golem.hurt"
+  },
+  "entity.slag_golem.step": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/slag_golem_step1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/slag_golem_step2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/slag_golem_step3",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/slag_golem_step4",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.slag_golem.step"
+  },
   "entity.snow_leopard.ambient": {
     "sounds": [
       {
@@ -10895,6 +12123,294 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.soul_shepherd.wisps"
   },
+  "entity.spider_knight.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/spider_knight_ambient1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spider_knight_ambient2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spider_knight_ambient3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spider_knight_ambient4",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.spider_knight.ambient"
+  },
+  "entity.spider_knight.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/spider_knight_death1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spider_knight_death2",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.spider_knight.death"
+  },
+  "entity.spider_knight.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/spider_knight_hurt1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spider_knight_hurt2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spider_knight_hurt3",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.spider_knight.hurt"
+  },
+  "entity.spider_knight.step": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/spider_knight_step1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spider_knight_step2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spider_knight_step3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spider_knight_step4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.spider_knight.step"
+  },
+  "entity.spider_queen.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/spider_queen_ambient1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spider_queen_ambient2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spider_queen_ambient3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spider_queen_ambient4",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.spider_queen.ambient"
+  },
+  "entity.spider_queen.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/spider_queen_death1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spider_queen_death2",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.spider_queen.death"
+  },
+  "entity.spider_queen.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/spider_queen_hurt1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spider_queen_hurt2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spider_queen_hurt3",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.spider_queen.hurt"
+  },
+  "entity.spider_queen.step": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/spider_queen_step1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spider_queen_step2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spider_queen_step3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spider_queen_step4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.spider_queen.step"
+  },
+  "entity.spiderling.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/spiderling_ambient1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spiderling_ambient2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spiderling_ambient3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spiderling_ambient4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.spiderling.ambient"
+  },
+  "entity.spiderling.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/spiderling_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spiderling_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.spiderling.death"
+  },
+  "entity.spiderling.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/spiderling_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spiderling_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spiderling_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.spiderling.hurt"
+  },
+  "entity.spiderling.step": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/spiderling_step1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spiderling_step2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spiderling_step3",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spiderling_step4",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.spiderling.step"
+  },
+  "entity.spore_puffer.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/spore_puffer_ambient1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spore_puffer_ambient2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spore_puffer_ambient3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spore_puffer_ambient4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.spore_puffer.ambient"
+  },
+  "entity.spore_puffer.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/spore_puffer_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spore_puffer_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.spore_puffer.death"
+  },
+  "entity.spore_puffer.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/spore_puffer_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spore_puffer_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spore_puffer_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.spore_puffer.hurt"
+  },
+  "entity.spore_puffer.step": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/spore_puffer_step1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spore_puffer_step2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spore_puffer_step3",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/spore_puffer_step4",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.spore_puffer.step"
+  },
   "entity.star_ray.ambient": {
     "sounds": [
       {
@@ -11467,6 +12983,78 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.storm_gull.step"
   },
+  "entity.thorn_wight.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/thorn_wight_ambient1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/thorn_wight_ambient2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/thorn_wight_ambient3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/thorn_wight_ambient4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.thorn_wight.ambient"
+  },
+  "entity.thorn_wight.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/thorn_wight_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/thorn_wight_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.thorn_wight.death"
+  },
+  "entity.thorn_wight.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/thorn_wight_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/thorn_wight_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/thorn_wight_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.thorn_wight.hurt"
+  },
+  "entity.thorn_wight.step": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/thorn_wight_step1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/thorn_wight_step2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/thorn_wight_step3",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/thorn_wight_step4",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.thorn_wight.step"
+  },
   "entity.thorn_wight.volley": {
     "sounds": [
       {
@@ -11960,6 +13548,78 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.warden_shard.hit"
+  },
+  "entity.web_weaver.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/web_weaver_ambient1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/web_weaver_ambient2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/web_weaver_ambient3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/web_weaver_ambient4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.web_weaver.ambient"
+  },
+  "entity.web_weaver.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/web_weaver_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/web_weaver_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.web_weaver.death"
+  },
+  "entity.web_weaver.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/web_weaver_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/web_weaver_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/web_weaver_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.web_weaver.hurt"
+  },
+  "entity.web_weaver.step": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/dungeon/web_weaver_step1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/web_weaver_step2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/web_weaver_step3",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:entity/dungeon/web_weaver_step4",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.web_weaver.step"
   },
   "entity.werewolf.death": {
     "sounds": [

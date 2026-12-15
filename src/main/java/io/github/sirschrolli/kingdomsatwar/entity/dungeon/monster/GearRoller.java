@@ -96,7 +96,7 @@ public class GearRoller extends DungeonMonster {
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK, this.getX(), this.getY() + 0.1, this.getZ(), 4, 0.3, 0.05, 0.3, 0.1);
         }
         if (tick % 5 == 0) {
-            this.playSound(SoundEvents.COPPER_GOLEM_SPIN, 0.8f, 1.4f);
+            this.playSound(ModSounds.GEAR_ROLLER.step().get(), 0.8f, 1.2f);
         }
         for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(0.4),
                 e -> this.foe(e) && !this.struck.contains(e.getId()))) {
@@ -154,22 +154,22 @@ public class GearRoller extends DungeonMonster {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.COPPER_GOLEM_SPIN;
+        return ModSounds.GEAR_ROLLER.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.COPPER_GOLEM_HURT;
+        return ModSounds.GEAR_ROLLER.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.COPPER_GOLEM_DEATH;
+        return ModSounds.GEAR_ROLLER.death().get();
     }
 
     @Override
     public float getVoicePitch() {
-        return 1.1f + this.random.nextFloat() * 0.1f;
+        return 0.95f + this.random.nextFloat() * 0.1f;
     }
 
     @Override
@@ -179,6 +179,6 @@ public class GearRoller extends DungeonMonster {
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEvents.CHAIN_STEP, 0.4f, 1.3f);
+        this.playSound(ModSounds.GEAR_ROLLER.step().get(), 0.4f, 1.0f);
     }
 }

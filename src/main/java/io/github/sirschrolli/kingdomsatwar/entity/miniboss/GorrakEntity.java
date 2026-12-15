@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.miniboss;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.CastleGear;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -59,8 +60,6 @@ public class GorrakEntity extends PiglinBrute implements MiniBoss {
     private static final EntityDataAccessor<Boolean> DATA_ENRAGED = SynchedEntityData.defineId(GorrakEntity.class, EntityDataSerializers.BOOLEAN);
     private static final RealmArts.Look CHAINS = new RealmArts.Look(0xB0B0B8, new DustParticleOptions(0x6E6E78, 1.3f), SoundEvents.CHAIN_PLACE,
             SoundEvents.MACE_SMASH_GROUND, 0.6f);
-    private static final RealmArts.Look GLUT = new RealmArts.Look(EMBER, ParticleTypes.FLAME, SoundEvents.PIGLIN_BRUTE_ANGRY,
-            SoundEvents.GENERIC_EXPLODE.value(), 0.7f);
 
     private final MiniBossCore core;
 
@@ -70,12 +69,14 @@ public class GorrakEntity extends PiglinBrute implements MiniBoss {
         this.xpReward = 120;
         this.setPersistenceRequired();
         this.setImmuneToZombification(true);
+        // die Glut mit seiner eigenen Stimme (seit 4.0.2; erst hier, wenn die Klänge sicher angemeldet sind)
+        RealmArts.Look glut = new RealmArts.Look(EMBER, ParticleTypes.FLAME, ModSounds.GORRAK.hurt().get(), SoundEvents.GENERIC_EXPLODE.value(), 0.85f);
         this.core = new MiniBossCore(this, BossEvent.BossBarColor.RED)
                 .special(new RealmArts.Vortex("chain", this, CHAINS, 9.0, 18, 0.17, 9.0f, 4, 150, 50, false,
                         RealmArts.OnHit.effect(MobEffects.SLOWNESS, 60, 1)))
-                .special(new RealmArts.Nova("stomp", this, GLUT, 5.0, 18, 9.0f, 0.9, 5, 110, 40, false, RealmArts.OnHit.fire(4)))
-                .special(new RealmArts.Summon("prisoners", this, GLUT, ModEntities.ZOMBIFIED_PIGLIN::get, 2, 4, 26, 3, 360, 80, false, minion -> {}))
-                .special(new RealmArts.Rift("brand", this, GLUT, SpellFxEntity.Kind.PILLAR, EMBER, 0.9f, 7, 8.0f, 4, 150, 40, true,
+                .special(new RealmArts.Nova("stomp", this, glut, 5.0, 18, 9.0f, 0.9, 5, 110, 40, false, RealmArts.OnHit.fire(4)))
+                .special(new RealmArts.Summon("prisoners", this, glut, ModEntities.ZOMBIFIED_PIGLIN::get, 2, 4, 26, 3, 360, 80, false, minion -> {}))
+                .special(new RealmArts.Rift("brand", this, glut, SpellFxEntity.Kind.PILLAR, EMBER, 0.9f, 7, 8.0f, 4, 150, 40, true,
                         RealmArts.OnHit.fire(5)));
     }
 
@@ -246,17 +247,37 @@ public class GorrakEntity extends PiglinBrute implements MiniBoss {
 
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        return this.isAwake() ? SoundEvents.PIGLIN_BRUTE_AMBIENT : null;
+        return this.isAwake() ? ModSounds.GORRAK.ambient().get() : null;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return ModSounds.GORRAK.hurt().get();
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return ModSounds.GORRAK.death().get();
+    }
+
+    @Override
+    protected void playStepSound(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        this.playSound(ModSounds.GORRAK.step().get(), 0.8f, 1.0f);
+    }
+
+    @Override
+    protected void playAngrySound() {
+        this.makeSound(ModSounds.GORRAK.hurt().get());
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.6f + this.random.nextFloat() * 0.08f;
+        return 0.94f + this.random.nextFloat() * 0.08f;
     }
 
     @Override
     public void onWake(ServerLevel level, @Nullable LivingEntity cause) {
-        this.core.sound(SoundEvents.PIGLIN_BRUTE_ANGRY, 2.6f, 0.5f);
+        this.core.sound(ModSounds.GORRAK.hurt().get(), 2.6f, 0.8f);
         this.core.sound(SoundEvents.CHAIN_PLACE, 2.0f, 0.5f);
         level.sendParticles(ParticleTypes.LAVA, this.getX(), this.getY(0.5), this.getZ(), 16, 0.8, 0.6, 0.8, 0.0);
         level.sendParticles(ParticleTypes.FLAME, this.getX(), this.getY(0.2), this.getZ(), 50, 1.4, 0.2, 1.4, 0.03);
@@ -264,7 +285,7 @@ public class GorrakEntity extends PiglinBrute implements MiniBoss {
 
     @Override
     public void onEnrage(ServerLevel level) {
-        this.core.sound(SoundEvents.RAVAGER_ROAR, 2.0f, 0.8f);
+        this.core.sound(ModSounds.GORRAK.hurt().get(), 2.4f, 0.7f);
         level.sendParticles(ParticleTypes.FLAME, this.getX(), this.getY(0.5), this.getZ(), 80, 1.0, 1.0, 1.0, 0.08);
         var speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {

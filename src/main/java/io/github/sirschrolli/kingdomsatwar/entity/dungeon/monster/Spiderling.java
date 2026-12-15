@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster;
 
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -83,7 +84,7 @@ public class Spiderling extends DungeonMonster {
         double reach = Math.min(1.1, 0.3 + flat * 0.12);
         this.setDeltaMovement(to.x / flat * reach, 0.38 + Math.min(0.2, Math.max(0.0, to.y) * 0.1), to.z / flat * reach);
         this.needsSync = true;
-        this.playSound(SoundEvents.SPIDER_AMBIENT, 0.6f, 1.9f);
+        this.playSound(ModSounds.SPIDERLING.ambient().get(), 0.6f, 1.15f);
     }
 
     /** Der Ruf: Alle Spinnlinge ringsum fallen über dasselbe Ziel her, flinker als sonst. */
@@ -95,7 +96,7 @@ public class Spiderling extends DungeonMonster {
         }
         this.addEffect(new MobEffectInstance(MobEffects.SPEED, 80, 0, false, false));
         level.sendParticles(ParticleTypes.ITEM_COBWEB, this.getX(), this.getY() + 0.2, this.getZ(), 6, 0.3, 0.1, 0.3, 0.02);
-        this.playSound(SoundEvents.SPIDER_AMBIENT, 1.0f, 2.0f);
+        this.playSound(ModSounds.SPIDERLING.ambient().get(), 1.0f, 1.2f);
     }
 
     @Override
@@ -134,17 +135,17 @@ public class Spiderling extends DungeonMonster {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.SPIDER_AMBIENT;
+        return ModSounds.SPIDERLING.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.SPIDER_HURT;
+        return ModSounds.SPIDERLING.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.SPIDER_DEATH;
+        return ModSounds.SPIDERLING.death().get();
     }
 
     @Override
@@ -154,11 +155,11 @@ public class Spiderling extends DungeonMonster {
 
     @Override
     public float getVoicePitch() {
-        return 1.6f + this.random.nextFloat() * 0.3f;
+        return 0.95f + this.random.nextFloat() * 0.15f;
     }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEvents.SPIDER_STEP, 0.08f, 1.8f);
+        this.playSound(ModSounds.SPIDERLING.step().get(), 0.25f, 1.0f);
     }
 }
