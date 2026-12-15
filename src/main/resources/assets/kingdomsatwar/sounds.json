@@ -18074,6 +18074,86 @@
       }
     ]
   },
+  "music.battle_beast_1": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:music/battle_beast_1",
+        "stream": true
+      }
+    ]
+  },
+  "music.battle_beast_2": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:music/battle_beast_2",
+        "stream": true
+      }
+    ]
+  },
+  "music.battle_dark_1": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:music/battle_dark_1",
+        "stream": true
+      }
+    ]
+  },
+  "music.battle_dark_2": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:music/battle_dark_2",
+        "stream": true
+      }
+    ]
+  },
+  "music.battle_dragon_1": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:music/battle_dragon_1",
+        "stream": true
+      }
+    ]
+  },
+  "music.battle_dragon_2": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:music/battle_dragon_2",
+        "stream": true
+      }
+    ]
+  },
+  "music.battle_magic_1": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:music/battle_magic_1",
+        "stream": true
+      }
+    ]
+  },
+  "music.battle_magic_2": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:music/battle_magic_2",
+        "stream": true
+      }
+    ]
+  },
+  "music.battle_warrior_1": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:music/battle_warrior_1",
+        "stream": true
+      }
+    ]
+  },
+  "music.battle_warrior_2": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:music/battle_warrior_2",
+        "stream": true
+      }
+    ]
+  },
   "music.creation": {
     "sounds": [
       {
@@ -18158,6 +18238,14 @@
     "sounds": [
       {
         "name": "kingdomsatwar:music/urmeer",
+        "stream": true
+      }
+    ]
+  },
+  "music.victory": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:music/victory",
         "stream": true
       }
     ]

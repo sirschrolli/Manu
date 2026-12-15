@@ -40,13 +40,15 @@ final class AmbienceGameTests {
             ModGameTests.TEST_FUNCTIONS.register("biome_ambience", () -> AmbienceGameTests::biomeAmbience);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORLD_MUSIC =
             ModGameTests.TEST_FUNCTIONS.register("world_music", () -> AmbienceGameTests::worldMusic);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATTLE_MUSIC =
+            ModGameTests.TEST_FUNCTIONS.register("battle_music", () -> AmbienceGameTests::battleMusic);
 
     private AmbienceGameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(BIOME_AMBIENCE, WORLD_MUSIC)) {
+        for (var test : List.of(BIOME_AMBIENCE, WORLD_MUSIC, BATTLE_MUSIC)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 100, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -103,6 +105,66 @@ final class AmbienceGameTests {
         rotation.started(Level.OVERWORLD, false);
         helper.assertTrue(rotation.ownTurn(Level.OVERWORLD, overworld), "In der Oberwelt jedes dritte Stück");
         helper.assertTrue(rotation.ownTurn(Level.END, themes.get(Level.END)), "Jede Welt zählt für sich");
+        helper.succeed();
+    }
+
+    /**
+     * Seit 4.0.11, die Musik der Kämpfe: Jeder Boss und Mini-Boss mit eigener Leiste (außer Schrolli mit seiner eigenen Musik) hat
+     * ein Kampfthema, und jedes zugeordnete Wesen hat wirklich eine Leiste; die zehn Stücke und der Siegesklang stehen gestreamt in
+     * sounds.json, mit Datei und Titel; die Stufen und der Sieg.
+     */
+    private static void battleMusic(GameTestHelper helper) {
+        JsonObject sounds = readSoundsJson(helper);
+        JsonObject en = readJson(helper, "/assets/" + KingdomsAtWar.MODID + "/lang/en_us.json");
+        JsonObject de = readJson(helper, "/assets/" + KingdomsAtWar.MODID + "/lang/de_de.json");
+        String prefix = "boss.kingdomsatwar.";
+        Set<String> bars = new HashSet<>();
+        for (String key : de.keySet()) {
+            if (!key.startsWith(prefix)) {
+                continue;
+            }
+            String rest = key.substring(prefix.length());
+            boolean named = rest.endsWith(".named") && rest.indexOf('.') == rest.length() - ".named".length();
+            boolean plain = rest.indexOf('.') < 0 && !de.get(key).getAsString().contains("%");
+            String boss = named ? rest.substring(0, rest.length() - ".named".length()) : rest;
+            if ((named || plain) && !io.github.sirschrolli.kingdomsatwar.world.music.BattleThemes.ownMusic(boss)) {
+                bars.add(key);
+                helper.assertTrue(io.github.sirschrolli.kingdomsatwar.world.music.BattleThemes.themeOf(key) != null,
+                        "Boss ohne Kampfmusik: " + key);
+            }
+        }
+        helper.assertTrue(bars.size() >= 60, "Zu wenige Bossleisten gefunden: " + bars.size());
+        for (String boss : io.github.sirschrolli.kingdomsatwar.world.music.BattleThemes.bosses().keySet()) {
+            helper.assertTrue(de.has(prefix + boss), "Kampfmusik für einen Boss ohne Leiste: " + boss);
+        }
+        for (String boss : io.github.sirschrolli.kingdomsatwar.world.music.BattleThemes.miniBosses().keySet()) {
+            helper.assertTrue(de.has(prefix + boss + ".named"), "Kampfmusik für einen Mini-Boss ohne Leiste: " + boss);
+        }
+        helper.assertTrue("warrior".equals(io.github.sirschrolli.kingdomsatwar.world.music.BattleThemes.themeOf("entity.kingdomsatwar.realm_warrior.of"))
+                        && io.github.sirschrolli.kingdomsatwar.world.music.BattleThemes.themeOf("boss.kingdomsatwar.schrolli") == null
+                        && io.github.sirschrolli.kingdomsatwar.world.music.BattleThemes.themeOf("boss.kingdomsatwar.enraged") == null
+                        && io.github.sirschrolli.kingdomsatwar.world.music.BattleThemes.themeOf("raid.kingdomsatwar.x") == null,
+                "Zuordnung der Leisten falsch");
+        List<String> pieces = io.github.sirschrolli.kingdomsatwar.world.music.BattleThemes.pieces();
+        helper.assertTrue(pieces.size() == 11 && Set.copyOf(pieces).size() == 11, "Zehn Stücke und ein Siegesklang erwartet: " + pieces);
+        for (String piece : pieces) {
+            helper.assertTrue(sounds.has(piece), "Stück fehlt in sounds.json: " + piece);
+            for (JsonElement element : sounds.getAsJsonObject(piece).getAsJsonArray("sounds")) {
+                JsonObject entry = element.getAsJsonObject();
+                helper.assertTrue(entry.has("stream") && entry.get("stream").getAsBoolean(), "Stück wird nicht gestreamt: " + piece);
+                String path = Identifier.parse(entry.get("name").getAsString()).getPath();
+                helper.assertTrue(AmbienceGameTests.class.getResource("/assets/" + KingdomsAtWar.MODID + "/sounds/" + path + ".ogg") != null,
+                        "Musikdatei fehlt: " + path);
+                String title = KingdomsAtWar.MODID + "." + path.replace('/', '.');
+                helper.assertTrue(en.has(title) && de.has(title), "Titel fehlt: " + title);
+            }
+            helper.assertTrue(io.github.sirschrolli.kingdomsatwar.world.music.BattleThemes.isPiece(piece), "Stück nicht erkannt: " + piece);
+        }
+        helper.assertTrue(!io.github.sirschrolli.kingdomsatwar.world.music.BattleThemes.isPiece("music.nether"), "Weltmusik als Kampfmusik erkannt");
+        helper.assertTrue(io.github.sirschrolli.kingdomsatwar.world.music.BattleThemes.stage(0.8f) == 1
+                        && io.github.sirschrolli.kingdomsatwar.world.music.BattleThemes.stage(0.49f) == 2
+                        && io.github.sirschrolli.kingdomsatwar.world.music.BattleThemes.FALLEN < io.github.sirschrolli.kingdomsatwar.world.music.BattleThemes.STAGE_TWO,
+                "Stufen falsch");
         helper.succeed();
     }
 

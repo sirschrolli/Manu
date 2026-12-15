@@ -18,7 +18,8 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
  * Der eigene Regler der Biom-Klänge (seit 0.79): In „Optionen → Musik &amp; Geräusche“ steht unter den Reglern von Minecraft
  * eine Zeile „Kingdoms at War“ mit dem Regler <b>Biom-Klänge</b> (0 % = aus). Er schreibt denselben Wert wie die Einstellung
  * der Mod ({@link ModClientConfig#BIOME_AMBIENCE_VOLUME}) und wirkt sofort – die Klangwelten hängen damit nicht mehr am
- * Regler „Umgebung“. Darunter (seit 4.0.10) der Schalter <b>Musik der Welten</b> ({@link ModClientConfig#WORLD_MUSIC}).
+ * Regler „Umgebung“. Darunter die Schalter <b>Musik der Welten</b> (seit 4.0.10, {@link ModClientConfig#WORLD_MUSIC}) und
+ * <b>Musik der Kämpfe</b> (seit 4.0.11, {@link ModClientConfig#BATTLE_MUSIC}).
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID, value = Dist.CLIENT)
 public final class SoundSettings {
@@ -33,7 +34,13 @@ public final class SoundSettings {
     private static final OptionInstance<Boolean> WORLD_MUSIC = OptionInstance.createBoolean("kingdomsatwar.options.worldMusic",
             OptionInstance.cachedConstantTooltip(Component.translatable("kingdomsatwar.options.worldMusic.tooltip")), true, value -> {
                 if (!loading) {
-                    storeMusic(value);
+                    storeMusic(ModClientConfig.WORLD_MUSIC, value);
+                }
+            });
+    private static final OptionInstance<Boolean> BATTLE_MUSIC = OptionInstance.createBoolean("kingdomsatwar.options.battleMusic",
+            OptionInstance.cachedConstantTooltip(Component.translatable("kingdomsatwar.options.battleMusic.tooltip")), true, value -> {
+                if (!loading) {
+                    storeMusic(ModClientConfig.BATTLE_MUSIC, value);
                 }
             });
 
@@ -49,13 +56,14 @@ public final class SoundSettings {
                 loading = true;
                 try {
                     BIOME_VOLUME.set(current());
-                    WORLD_MUSIC.set(currentMusic());
+                    WORLD_MUSIC.set(currentMusic(ModClientConfig.WORLD_MUSIC));
+                    BATTLE_MUSIC.set(currentMusic(ModClientConfig.BATTLE_MUSIC));
                 } finally {
                     loading = false;
                 }
                 list.addHeader(Component.translatable("kingdomsatwar.options.sounds"));
                 list.addBig(BIOME_VOLUME);
-                list.addBig(WORLD_MUSIC);
+                list.addSmall(WORLD_MUSIC, BATTLE_MUSIC);
                 return;
             }
         }
@@ -76,20 +84,20 @@ public final class SoundSettings {
         }
     }
 
-    private static boolean currentMusic() {
+    private static boolean currentMusic(net.neoforged.neoforge.common.ModConfigSpec.BooleanValue option) {
         try {
-            return ModClientConfig.WORLD_MUSIC.get();
+            return option.get();
         } catch (IllegalStateException e) {
             return true;
         }
     }
 
-    private static void storeMusic(boolean value) {
+    private static void storeMusic(net.neoforged.neoforge.common.ModConfigSpec.BooleanValue option, boolean value) {
         try {
-            ModClientConfig.WORLD_MUSIC.set(value);
-            ModClientConfig.WORLD_MUSIC.save();
+            option.set(value);
+            option.save();
         } catch (IllegalStateException e) {
-            KingdomsAtWar.LOGGER.debug("Einstellungen noch nicht geladen – Musik der Welten nicht gespeichert");
+            KingdomsAtWar.LOGGER.debug("Einstellungen noch nicht geladen – Schalter der Musik nicht gespeichert");
         }
     }
 

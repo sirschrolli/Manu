@@ -484,6 +484,24 @@ public class ModLanguageProvider extends LanguageProvider {
         text("kingdomsatwar.music.creation_battle", "Kingdoms at War – Schrolli the Creator", "Kingdoms at War – Schrolli der Schöpfer");
         text("kingdomsatwar.music.creation_true", "Kingdoms at War – The True Form", "Kingdoms at War – Die Wahre Gestalt");
         text("kingdomsatwar.music.creation_almighty", "Kingdoms at War – The Almighty", "Kingdoms at War – Der Allmächtige");
+        // seit 4.0.11: die Musik der Kämpfe
+        String battleMusicEn = "Battle music as soon as the health bar of one of the mod's bosses appears – fuller below half his health, and"
+                + " a victory fanfare when he falls.";
+        String battleMusicDe = "Kampfmusik, sobald die Leiste eines Bosses der Mod erscheint – unter der Hälfte seines Lebens voller, und"
+                + " ein Siegesklang, wenn er fällt.";
+        text("kingdomsatwar.configuration.battleMusic", "Battle music", "Musik der Kämpfe");
+        text("kingdomsatwar.configuration.battleMusic.tooltip", battleMusicEn, battleMusicDe);
+        text("kingdomsatwar.options.battleMusic", "Battle music", "Musik der Kämpfe");
+        text("kingdomsatwar.options.battleMusic.tooltip", battleMusicEn, battleMusicDe);
+        String[][] battles = {{"dragon", "Dragon Battle", "Drachenkampf"}, {"magic", "Duel of Magic", "Duell der Magie"},
+                {"beast", "Monsters", "Ungeheuer"}, {"dark", "Powers of Darkness", "Mächte der Finsternis"},
+                {"warrior", "Sword and Shield", "Schwert und Schild"}};
+        for (String[] battle : battles) {
+            text("kingdomsatwar.music.battle_" + battle[0] + "_1", "Kingdoms at War – " + battle[1], "Kingdoms at War – " + battle[2]);
+            text("kingdomsatwar.music.battle_" + battle[0] + "_2", "Kingdoms at War – " + battle[1] + " (Frenzy)",
+                    "Kingdoms at War – " + battle[2] + " (Raserei)");
+        }
+        text("kingdomsatwar.music.victory", "Kingdoms at War – Victory", "Kingdoms at War – Sieg");
 
         // --- Armee: Soldaten, Banditen, Feldherrentisch, Kommandostab ---
         army();

@@ -51,7 +51,10 @@ public final class WorldMusic {
         if (playing != null) {
             if (playing != lastPlaying) {
                 lastPlaying = playing;
-                if (level != null) {
+                // die Musik der Kämpfe zählt nicht mit (seit 4.0.11)
+                boolean battle = KingdomsAtWar.MODID.equals(playing.getIdentifier().getNamespace())
+                        && io.github.sirschrolli.kingdomsatwar.world.music.BattleThemes.isPiece(playing.getIdentifier().getPath());
+                if (level != null && !battle) {
                     ROTATION.started(level.dimension(), WorldMusicThemes.isPiece(playing.getIdentifier()));
                     KingdomsAtWar.LOGGER.debug("[WorldMusic] Stück begonnen in {}: {}", level.dimension().identifier(),
                             playing.getIdentifier());

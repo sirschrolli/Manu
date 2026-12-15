@@ -156,13 +156,16 @@ class Stueck:
 
     # ------------------------------------------------------------------ Spuren und Töne
     def spur(self, name: str, program: int, bank: int = 0, pan: int = 64, melodie: bool = False, schlag: bool = False,
-             anschlag: float | None = None) -> None:
+             anschlag: float | None = None, drums: bool = False) -> None:
         """anschlag: Faktor auf die Anschlagstärke. Die Lautstärke jeder Spur gleicht die Mischung ohnehin an; ein kräftigerer
         Anschlag wählt aber die helleren, lebendigeren Proben des Soundfonts (ein leise angeschlagenes Klavier klingt dort
-        dumpf wie ein E-Piano). Solostimmen, Klavier, Harfe und Schlagwerk bekommen mehr, Flächen nur wenig."""
+        dumpf wie ein E-Piano). Solostimmen, Klavier, Harfe und Schlagwerk bekommen mehr, Flächen nur wenig.
+        drums: ein Schlagzeug (Kanal 10, etwa das Orchester-Set: Bank 128, Programm 48)."""
         ch = self._ch if self._ch < 9 else self._ch + 1
         self._ch += 1
-        self.sc.track(name, ch, program, bank=bank, pan=pan, volume=100)
+        if drums:
+            schlag = True
+        self.sc.track(name, 9 if drums else ch, program, bank=bank, drums=drums, pan=pan, volume=100)
         if anschlag is None:
             anschlag = ANSCHLAG.get(program, 1.1) if bank == 0 else 1.25
         self._anschlag[name] = anschlag

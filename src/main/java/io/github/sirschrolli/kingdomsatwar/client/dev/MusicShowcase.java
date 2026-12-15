@@ -79,4 +79,90 @@ final class MusicShowcase {
     private static Step stop() {
         return Step.once(minecraft -> minecraft.getMusicManager().stopPlaying());
     }
+
+    /**
+     * Die Musik der Kämpfe (4.0.11), ohne echte Bosse: Leisten erscheinen in der Anzeige wie vom Server geschickt – ein Drache
+     * (bei 90 %, dann 40 %: die zweite Stufe; wieder 60 %: sie bleibt), sein Fall (5 %, die Leiste verschwindet: Stille und der
+     * Siegesklang), ein Mini-Boss (Malachor), der Herrscher eines Reichs und Schrolli (der seine eigene Musik behält). Im Log
+     * ("[Music]") steht jeweils, was spielt.
+     */
+    static void battle(Deque<Step> steps) {
+        steps.add(Step.once(minecraft -> {
+            for (SoundSource source : SoundSource.values()) {
+                minecraft.options.getSoundSourceOptionInstance(source).set(
+                        source == SoundSource.MASTER || source == SoundSource.MUSIC ? 1.0 : 0.0);
+            }
+            minecraft.options.musicToast().set(MusicToastDisplayState.PAUSE_AND_TOAST);
+            minecraft.options.musicFrequency().set(MusicManager.MusicFrequency.DEFAULT);
+        }));
+        steps.add(Step.hud(true));
+        steps.add(Step.command("gamemode spectator"));
+        steps.add(Step.command("time set 6000"));
+        steps.add(Step.waitTicks(20));
+        steps.add(stop());
+        net.minecraft.world.BossEvent dragon = bar("boss.kingdomsatwar.fire", 0.9f);
+        steps.add(Step.once(minecraft -> minecraft.gui.hud.getBossOverlay().update(
+                net.minecraft.network.protocol.game.ClientboundBossEventPacket.createAddPacket(dragon))));
+        steps.add(Step.until(() -> Minecraft.getInstance().getMusicManager().getCurrentMusicTranslationKey() != null, 200));
+        log(steps, "Drache 90 %");
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.screenshot("music_battle_dragon", true));
+        progress(steps, dragon, 0.4f);
+        steps.add(Step.waitTicks(40));
+        log(steps, "Drache 40 %");
+        progress(steps, dragon, 0.6f);
+        steps.add(Step.waitTicks(40));
+        log(steps, "Drache wieder 60 %");
+        progress(steps, dragon, 0.05f);
+        steps.add(Step.waitTicks(20));
+        remove(steps, dragon);
+        steps.add(Step.waitTicks(5));
+        log(steps, "Drache gefallen");
+        steps.add(Step.waitTicks(200));
+        record Kampf(String key, Object arg, String name) {}
+        for (Kampf kampf : List.of(new Kampf("boss.kingdomsatwar.necromancer.named", "Malachor", "Malachor (Mini-Boss)"),
+                new Kampf("entity.kingdomsatwar.realm_warrior.of", "Herrscher", "Herrscher eines Reichs"),
+                new Kampf("boss.kingdomsatwar.schrolli", null, "Schrolli (eigene Musik)"))) {
+            steps.add(stop());
+            net.minecraft.world.BossEvent event = kampf.arg() == null ? bar(kampf.key(), 0.9f)
+                    : bar(net.minecraft.network.chat.Component.translatable(kampf.key(), kampf.arg(), "Reich"), 0.9f);
+            steps.add(Step.once(minecraft -> minecraft.gui.hud.getBossOverlay().update(
+                    net.minecraft.network.protocol.game.ClientboundBossEventPacket.createAddPacket(event))));
+            steps.add(Step.waitTicks(60));
+            log(steps, kampf.name());
+            remove(steps, event);
+            steps.add(Step.waitTicks(5));
+            log(steps, kampf.name() + " fort (80 %, kein Sieg)");
+        }
+        steps.add(Step.once(minecraft -> KingdomsAtWar.LOGGER.info("[Music] Ende {}", System.currentTimeMillis())));
+    }
+
+    private static net.minecraft.world.BossEvent bar(String key, float progress) {
+        return bar(net.minecraft.network.chat.Component.translatable(key), progress);
+    }
+
+    private static net.minecraft.world.BossEvent bar(net.minecraft.network.chat.Component name, float progress) {
+        net.minecraft.world.BossEvent event = new net.minecraft.world.BossEvent(java.util.UUID.randomUUID(), name,
+                net.minecraft.world.BossEvent.BossBarColor.RED, net.minecraft.world.BossEvent.BossBarOverlay.NOTCHED_10) {};
+        event.setProgress(progress);
+        return event;
+    }
+
+    private static void progress(Deque<Step> steps, net.minecraft.world.BossEvent event, float progress) {
+        steps.add(Step.once(minecraft -> {
+            event.setProgress(progress);
+            minecraft.gui.hud.getBossOverlay().update(
+                    net.minecraft.network.protocol.game.ClientboundBossEventPacket.createUpdateProgressPacket(event));
+        }));
+    }
+
+    private static void remove(Deque<Step> steps, net.minecraft.world.BossEvent event) {
+        steps.add(Step.once(minecraft -> minecraft.gui.hud.getBossOverlay().update(
+                net.minecraft.network.protocol.game.ClientboundBossEventPacket.createRemovePacket(event.getId()))));
+    }
+
+    private static void log(Deque<Step> steps, String what) {
+        steps.add(Step.once(minecraft -> KingdomsAtWar.LOGGER.info("[Music] {} {}: {}", what, System.currentTimeMillis(),
+                minecraft.getMusicManager().getCurrentMusicTranslationKey())));
+    }
 }

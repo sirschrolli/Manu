@@ -22,6 +22,8 @@ public final class ModClientConfig {
     public static final ModConfigSpec.BooleanValue HERO_HEARTS;
     /** Die eigenen Musikstücke der Welten im Wechsel mit der Musik von Minecraft spielen (seit 4.0.10). */
     public static final ModConfigSpec.BooleanValue WORLD_MUSIC;
+    /** Kampfmusik bei den Bossen der Mod, mit Siegesklang (seit 4.0.11). */
+    public static final ModConfigSpec.BooleanValue BATTLE_MUSIC;
 
     /** Aussehen der Spinnen. */
     public enum SpiderLook implements net.neoforged.neoforge.common.TranslatableEnum {
@@ -73,6 +75,11 @@ public final class ModClientConfig {
                         + " Feenreich, Urmeer, Abgrund) im Wechsel mit der Musik von Minecraft.")
                 .translation("kingdomsatwar.configuration.worldMusic")
                 .define("worldMusic", true);
+        BATTLE_MUSIC = builder
+                .comment("Spielt Kampfmusik, sobald die Leiste eines Bosses der Mod erscheint – unter der Hälfte seines Lebens voller, und"
+                        + " wenn er fällt, ein Siegesklang.")
+                .translation("kingdomsatwar.configuration.battleMusic")
+                .define("battleMusic", true);
         SPEC = builder.build();
     }
 

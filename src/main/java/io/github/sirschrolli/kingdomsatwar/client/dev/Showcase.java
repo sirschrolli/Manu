@@ -87,6 +87,7 @@ final class Showcase {
                 case "blocks" -> blocks(steps);
                 case "ambience" -> AmbienceShowcase.listen(steps, "");
                 case "music" -> MusicShowcase.listen(steps);
+                case "battlemusic" -> MusicShowcase.battle(steps);
                 case "house" -> house(steps);
                 case "samples" -> samples(steps);
                 case "intro" -> intro(steps);
