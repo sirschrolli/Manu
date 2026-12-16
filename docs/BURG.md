@@ -2481,3 +2481,8 @@ Worauf achten, So kommst du hin, Ergebnis als Auswahlliste (Klappt, Teilweise, F
 
 **Bildtafel:** `docs/bilder/beta_1_0.jpg` – die Punkte der Prüfliste je Bereich und die Mod in Zahlen: 8 Welten, über 50 Bosse
 und Mini-Bosse, über 130 Bauwerke, 358 Talentknoten, 8369 Fischarten, 24 eigene Musikstücke.
+
+**Prüfung:** voller Gametest zweimal, je 1196 von 1197 bestanden; die beiden Ausreißer (`temple_boulder` im ersten,
+`soul_shepherd_fight` im zweiten Lauf) bestehen allein (3 von 3 und 1 von 1) und im jeweils anderen Lauf – unter Last wackelig,
+am Code hat sich seit 4.0.11 nichts geändert. JAR 142.946.143 Bytes, jar_check OK (48.689 Einträge), check20 13 wie bisher,
+Server bereit nach 7,1 s, Lautheit: nichts anzugleichen.
