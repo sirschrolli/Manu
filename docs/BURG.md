@@ -2457,3 +2457,27 @@ nahmen es ganz. „Video game music“ bei grellen Trompeten über den Hörnern 
 – die Trompeten in die Lage der Hörner, im Krieger der Chor statt der Trompeten und die Trommel nur in jedem zweiten Takt: Drachen
 0,05–0,11, Krieger 0,09–0,20; der Sieg mit Geigen und Hörnern statt Trompeten-Arpeggio 0,17 → 0,06. Abstand zur MIDI-Musik
 überall positiv (+0,13 bis +0,39). Lautheit: nichts anzugleichen.
+
+## Alles drin – die 1.0 Beta (1.0 Beta)
+
+**Version:** `mod_version=1.0-beta` in `gradle.properties` – in `neoforge.mods.toml` steht `version="1.0-beta"`, das JAR heißt
+`kingdomsatwar-1.0-beta.jar`. Am Code ändert sich nichts: Die Beta ist der Stand von 4.0.11. Nichts im Code liest oder vergleicht
+die Versionsnummer (keine Umrechnung alter Spielstände hängt an `mod_version`), deshalb laden Welten aus 4.0.11 unverändert,
+obwohl die Nummer kleiner ist. Die alte 1.0 („Der Kraken erwacht“, nach 0.99) bleibt in den Texten als „seit 1.0“ stehen; die
+neue heißt „1.0 Beta“ und später „1.0“ mit Hinweis.
+
+**Prüfliste:** `tools/pruefliste/inhalt.py` hält die Punkte (`BEREICHE`: je Blatt eine Liste aus Was, Worauf achten, So kommst
+du hin, Seit), zusammengestellt aus der Tabelle „Entwicklungsstand“ und den Abschnitten „Neu in …“ im heutigen Stand – ohne
+das, was seit 3.8.0 fort ist (Ränge, Titel, Handwerkspunkte, Heldenweg), doppelte Zeilen zusammengelegt. Die Wege stammen aus
+dem Code: `/kaw boss` und `/kaw structure` aus `KawPlaces` (Bosse mit `tp` und, wo es geht, `awaken`; 144 Ziele bei den
+Bauwerken), `/kaw dim` aus `DimensionCommand`, die Ereignisse aus `ModGameEvents`, die Namen für `/summon` aus der Sprachdatei,
+die Tasten aus `ModKeyMappings` (J Chronik, K Talentbaum, Z Fähigkeit – tippen setzt ein, halten öffnet das Rad –, G
+Streicheln, V Zauberkreis, R Drachenodem, H Fischbuch, I Zubehör, B Rucksack, N Fledermausgestalt). `tools/pruefliste/bauen.py
+inhalt.py ziel.xlsx` (openpyxl) baut daraus die Tabelle: „Übersicht“ (je Bereich die Zeilen mit `COUNTA`, Geprüft mit
+`COUNTIF(…,TRUE)`, die vier Ergebnisse mit `COUNTIF(…,"Klappt")` usw., Fortschritt in Prozent, eine Gesamtzeile), „Tipps“ und
+je Bereich ein Blatt mit einer Tabelle A:H – Nr fortlaufend über alle Blätter, Geprüft als FALSE (wird zum Kästchen), Was,
+Worauf achten, So kommst du hin, Ergebnis als Auswahlliste (Klappt, Teilweise, Fehler, Nicht gefunden), Notiz, Seit als Text.
+238 Punkte in 14 Bereichen.
+
+**Bildtafel:** `docs/bilder/beta_1_0.jpg` – die Punkte der Prüfliste je Bereich und die Mod in Zahlen: 8 Welten, über 50 Bosse
+und Mini-Bosse, über 130 Bauwerke, 358 Talentknoten, 8369 Fischarten, 24 eigene Musikstücke.

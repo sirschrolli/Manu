@@ -8,6 +8,10 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **1.0 Beta – alles drin.** Die Mod ist fertig: Es kommen keine neuen Inhalte mehr dazu. Die 1.0 Beta ist der Stand von 4.0.11
+> unter dem Namen, unter dem die Mod fertig wird – jetzt wird alles getestet, mit einer Prüfliste von 238 Punkten in 14 Bereichen.
+> Was beim Test nicht passt, wird angepasst; danach kommt die 1.0. Spielstände von 4.0.11 laufen unverändert weiter.
+>
 > **4.0.11 – Musik der Kämpfe.** Erscheint die Leiste eines Bosses, beginnt seine Kampfmusik – fünf Themen für Drachen, Magier,
 > Ungeheuer, die Mächte der Finsternis und Krieger. Sinkt sein Leben unter die Hälfte, wird sie voller; fällt er, endet sie mit
 > einer Siegesfanfare. Damit ist die große Klang-Überarbeitung (4.0) abgeschlossen.
@@ -976,6 +980,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Alles drin – die 1.0 Beta** (seit 1.0 Beta): keine neuen Inhalte mehr, der Stand von 4.0.11 als Beta zum Testen (danach die 1.0; nicht die alte 1.0 „Der Kraken erwacht“); Prüfliste mit 238 Punkten in 14 Bereichen – je Punkt, worauf zu achten ist, wie man hinkommt, Ergebnis und Notiz; Spielstände von 4.0.11 laufen weiter | ✅ fertig |
 | **Musik der Kämpfe** (seit 4.0.11): fünf Kampfthemen in je zwei Stufen und ein Siegesklang (`battle_music.py`, 11 Stücke in `sounds/music/`): „Drachenkampf“ (Drachen und Nyxar), „Duell der Magie“ (Erzmagier, Hexen, Zauberinnen), „Ungeheuer“ (die großen Wesen), „Mächte der Finsternis“ (Untote, Geister, Schatten), „Schwert und Schild“ (Ritter, Gladiatoren, Herrscher, Wächter); erkannt an der Bossleiste (über 60 Bosse und Mini-Bosse), Stufe 2 unter halbem Leben, „Sieg“ nach dem Fall; Schrolli behält seine Musik; Schalter „Musik der Kämpfe“; Hörprobe in drei Runden, Probelauf im Spiel | ✅ fertig |
 | **Musik der Welten** (seit 4.0.10): neun eigene Stücke (`world_music.py`, in `sounds/music/`, je etwa zwei Minuten, im Code komponiert und mit FluidR3_GM gespielt): „Über den Feldern“ (Oberwelt am Tag: Klavier, Flöte, Cello), „Sternenwacht“ (Oberwelt bei Nacht: Klavier, hohes Cello), „Asche und Glut“ (Nether: tiefe Streicher, Taiko, Englischhorn, Hörner), „Am Ende der Welt“ (End: langsame Geige, Oboe, Chor, Glas), „Das Land ohne Sonne“ (Schattenwelt: Cello, Spieluhr, Stimmen, Kirchenglocke), „Zwischen den Sternen“ (Leere: hohes Klavier, Celesta, Harfe), „Der Glimmerwald“ (Feenreich: Walzer mit Harfe, Flöte, Pizzicato), „Die Tiefe des Urmeers“ (Harfe in Wellen, Horn, Flöte, Chor), „Das Herz des Abgrunds“ (Posaunenchoral, Hörner, Tuba, Taiko); im Wechsel mit der Musik von Minecraft – in den Welten der Mod jedes zweite, in Oberwelt, Nether und End jedes dritte Stück, das erste in einer Welt immer das eigene, nachts das Nachtstück; Titel für „Jetzt läuft“; Schalter „Musik der Welten“; Hörprobe in vier Runden, Probelauf im Spiel | ✅ fertig |
 | **Eigene Stimmen: die letzten Leihgaben** (seit 4.0.9): Zauberrufe und Beschwörungen mit eigener Stimme statt der des Illager-Magiers (`spell_voices.py`, 27 Dateien in 11 Ereignissen, in `sounds/entity/voice/`): Malachor (ein tiefer, rauer Ruf, eine raunende Beschwörung, Seelenflüstern), Manuel (Bariton), der Knochenrufer und der Gruftkönig (hohl und gehaucht, Knochen, Krone), der Sandpharao (trocken und hohl, Sand), der Schattenarchivar (geflüstert); die Brutmutter mit ihrem Zischen; Phasmor (hohler Atem statt des Starrens der Endermen), der Gartenhüter (sein Schrei), Kapitän Schwarzflut (sein Gurgeln statt Ertrunkenem und Großem Wächter), der Herrscher eines Reichs (Kampfschrei statt Verwüster); die eigenen Monster der Mod im Kampf mit eigener Stimme (Raserei, Gebrüll, Ausholen, Biss), die Spinnlinge im Nest; Untertitel für alle; Hörprobe in drei Runden | ✅ fertig |
@@ -1099,6 +1104,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Alles drin (1.0 Beta): die Prüfliste mit ihren Punkten je Bereich und die Mod in Zahlen – Welten, Bosse, Bauwerke, Talentknoten, Fischarten und Musikstücke](docs/bilder/beta_1_0.jpg)
 ![Musik der Kämpfe (4.0.11): die fünf Kampfthemen – wer sie bekommt, Tonart, Tempo, Besetzung und die Notenrolle der zweiten Stufe – und wie die Musik mit dem Kampf wächst](docs/bilder/musik_4_0_11.jpg)
 ![Musik der Welten (4.0.10): die neun Stücke – Welt, Titel, Tonart, Tempo, Besetzung und eine kleine Notenrolle (Melodie hell, Begleitung gedämpft)](docs/bilder/musik_4_0_10.jpg)
 ![Eigene Stimmen: die letzten Leihgaben (4.0.9): die Zauberer, die bisher mit der Stimme des Illager-Magiers zauberten, und die weiteren Leihgaben – was bis 4.0.8 erklang und wie es jetzt klingt](docs/bilder/stimmen_4_0_9.jpg)
@@ -1355,6 +1361,22 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 1.0 Beta: Alles drin
+
+**Fertig.** Mit der Überarbeitung aller Klänge (4.0) ist alles in der Mod, was hineinsoll – es kommen keine neuen Inhalte mehr
+dazu, und an Bestehendem ändert sich nichts. Die **1.0 Beta** ist der Stand von 4.0.11 unter dem Namen, unter dem die Mod fertig
+wird: erst die Beta zum Testen, dann die **1.0**. (Nicht zu verwechseln mit der alten 1.0 „Der Kraken erwacht“, die nach 0.99
+kam.)
+
+**Jetzt wird getestet.** Für den Test gibt es eine **Prüfliste** mit 238 Punkten in 14 Bereichen: Start und Held, Reiche und
+Krieg, Siedlung und Dorf, Drachen und Magie, Bosse, Welten, Natur und Ereignisse, Dungeons und Bauwerke, Wesen, Ausrüstung und
+Handwerk, Angeln, Vampire, Klang und Musik, Mehrspieler und Regeln. Jeder Punkt sagt, worauf zu achten ist und wie man schnell
+hinkommt – meist mit `/kaw boss <Boss> tp`, `/kaw structure <Bauwerk> tp`, `/kaw dim <Welt>` oder `/summon kingdomsatwar:<Wesen>`.
+Abgehakt wird mit „Klappt“, „Teilweise“, „Fehler“ oder „Nicht gefunden“, und eine Übersicht zählt mit. Was beim Test nicht
+passt, wird bis zur 1.0 angepasst.
+
+**Spielstände** aus 4.0.11 laufen unverändert weiter – die Beta ändert nur die Versionsnummer.
 
 ### Neu in 4.0.11: Musik der Kämpfe
 
@@ -9776,8 +9798,8 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    zischen und knurren die Ungeheuer wie Tiere (der Kraken ruft wie ein Wal, der Trollvater schnarcht selbst), seit 4.0.9
    zaubert und ruft keines mehr mit einer Stimme von Minecraft (Malachor ruft seine Zauber selbst), seit 4.0.10 hat jede Welt
    ihre eigene Musik (die Oberwelt eine für den Tag und eine für die Nacht), seit 4.0.11 jeder Bosskampf (sie wächst mit dem
-   Kampf und endet mit einer Siegesfanfare) – damit ist die große Klang-Überarbeitung abgeschlossen
-   ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
+   Kampf und endet mit einer Siegesfanfare) – damit ist die große Klang-Überarbeitung abgeschlossen, und seit der 1.0 Beta
+   ist alles drin: Jetzt wird getestet ([docs/FAHRPLAN.md](docs/FAHRPLAN.md)).
 3. **Dragon Architect** – Teil 1 (vermessen, als eigenen Bauplan zeichnen, nachbauen lassen), Teil 2 (Schematiken
    einlesen und ablegen), Teil 3 (Großbaustellen mit vielen Baumeistern) und die Königsburg (300 × 300 Blöcke als
    eingebauter Bauplan und als .litematic) sind fertig.
@@ -9882,8 +9904,10 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    natürlichere Bausteine, seit 4.0.2 haben die Wesen der Dungeons und Kerker eigene Stimmen, seit 4.0.3 auch die aus Wildnis,
    Wüste und Meer, seit 4.0.4 die Menschen und die Wesen der Nacht, seit 4.0.5 die Drachen, seit 4.0.6 die Erzmagier und der
    Zorn aller Bosse, seit 4.0.7 die Bosse in Menschengestalt, seit 4.0.8 die Ungeheuer, seit 4.0.9 auch die letzten
-   geliehenen Zauberrufe und Kampfschreie, seit 4.0.10 hat jede Welt ihre eigene Musik, seit 4.0.11 jeder Bosskampf).
-   **Jetzt dran:** weitere Bosse, Erze und Bauwerke für die anderen Dimensionen (4.1).
+   geliehenen Zauberrufe und Kampfschreie, seit 4.0.10 hat jede Welt ihre eigene Musik, seit 4.0.11 jeder Bosskampf) – und
+   damit alles, was in die Mod soll: Die **1.0 Beta** ist da, es kommen keine neuen Inhalte mehr dazu.
+   **Jetzt dran:** der große Test der 1.0 Beta mit der Prüfliste (238 Punkte in 14 Bereichen); was nicht passt, wird
+   angepasst – danach kommt die **1.0**.
 
    **Der Fahrplan ab 2.6** (Königreiche, Abenteuer, Burg und Garten und alles Weitere) steht in [docs/FAHRPLAN.md](docs/FAHRPLAN.md).
 
